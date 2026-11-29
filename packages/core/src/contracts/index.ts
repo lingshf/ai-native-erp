@@ -5,10 +5,12 @@ import { aiOpenApi } from "./ai-assistant.ts";
 import { tradeMasterOpenApi } from "./trade-master.ts";
 import { tradeDocumentsOpenApi } from "./trade-documents.ts";
 import { tradeQuotesOpenApi } from "./trade-quotes.ts";
+import { inventoryOpenApi } from "./inventory.ts";
 import { tradeReportingOpenApi } from "./trade-reporting.ts";
 export * from "./trade-reporting.ts";
 export * from "./trade-documents.ts";
 export * from "./trade-quotes.ts";
+export * from "./inventory.ts";
 export * from "./trade-master.ts";
 export * from "./ai-assistant.ts";
 import { masterDataOpenApi } from "./master-data.ts";
@@ -110,6 +112,7 @@ export const openApiDocument = {
     ...tradeMasterOpenApi.paths,
     ...tradeDocumentsOpenApi.paths,
     ...tradeQuotesOpenApi.paths,
+    ...inventoryOpenApi.paths,
     ...tradeReportingOpenApi.paths,
     ...aiOpenApi.paths,
     ...reportsOpenApi.paths,
@@ -150,6 +153,7 @@ export const openApiDocument = {
       ...tradeMasterOpenApi.schemas,
       ...tradeDocumentsOpenApi.schemas,
       ...tradeQuotesOpenApi.schemas,
+      ...inventoryOpenApi.schemas,
       ...tradeReportingOpenApi.schemas,
       ...aiOpenApi.schemas,
       ...reportsOpenApi.schemas,

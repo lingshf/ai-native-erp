@@ -8,6 +8,7 @@ import type { AiContextService } from "./ai-assistant.ts";
 import type { TradeMasterService } from "./trade-master.ts";
 import type { TradeDocumentService } from "./trade-documents.ts";
 import type { TradeQuoteService } from "./trade-quotes.ts";
+import type { InventoryService } from "./inventory.ts";
 
 export type ExecutionLane = "write" | "heavy" | "light";
 export interface ApplicationServices {
@@ -37,6 +38,7 @@ export interface ApplicationServices {
     TradeQuoteService,
     "createQuote" | "quote" | "listQuotes" | "previewQuote" | "convertQuote" | "currentBusinessDay"
   >;
+  inventory: Pick<InventoryService, "balances" | "balance" | "movements" | "layers">;
   masterData: Pick<
     MasterDataService,
     | "initialize"
@@ -105,6 +107,7 @@ export const applicationLanes = {
     convertQuote: "write",
     currentBusinessDay: "light",
   },
+  inventory: { balances: "light", balance: "light", movements: "light", layers: "light" },
   masterData: {
     initialize: "write",
     createCompany: "write",

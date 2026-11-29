@@ -1,0 +1,105 @@
+import { useSearchParams } from "react-router-dom";
+import type { Preferences } from "./ui/index.ts";
+import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
+import { type InventoryText, inventoryText } from "./ui/inventory-labels.ts";
+import { nextAddress } from "./inventory/inventory-link.ts";
+import type { PageState } from "./inventory/paged.tsx";
+import { InventoryWorkspace } from "./inventory/inventory-workspace.tsx";
+import { useCompanies } from "./inventory/use-inventory.ts";
+import "./pages/inventory.css";
+
+function CompanySelect({
+  t,
+  value,
+  codes,
+  onChange,
+}: {
+  t: InventoryText;
+  value: string;
+  codes: readonly { code: string; name: string }[];
+  onChange: (code: string) => void;
+}) {
+  return (
+    <div className="field">
+      <label htmlFor="inv-company">{t("master.company")}</label>
+      <select id="inv-company" value={value} onChange={(event) => onChange(event.target.value)}>
+        {/* An unknown company in the address selects this, so picking any real one fires change. */}
+        {value === "" && (
+          <option value="" disabled>
+            {t("inv.company.choose")}
+          </option>
+        )}
+        {codes.map((row) => (
+          <option key={row.code} value={row.code}>
+            {row.code} · {row.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+/** Loading, failure with retry, and a company code from the address that does not exist. */
+function CompaniesStatus({
+  t,
+  companies,
+  missing,
+}: {
+  t: InventoryText;
+  companies: PageState;
+  missing: string | null;
+}) {
+  return (
+    <>
+      {companies.isPending && <p role="status">{t("master.loading")}</p>}
+      {companies.isError && (
+        <MessageBar tone="danger" role="alert">
+          <p>{t("master.error")}</p>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => void companies.refetch()}
+          >
+            {t("master.retry")}
+          </button>
+        </MessageBar>
+      )}
+      {missing !== null && companies.isSuccess && (
+        <MessageBar tone="danger" role="alert">
+          <p>
+            {t("inv.deepLink.company")} · {missing}
+          </p>
+        </MessageBar>
+      )}
+    </>
+  );
+}
+
+/** INV-06: stock by product; the address names company, filters and the open product. */
+export function Inventory({ preferences }: { preferences: Preferences }) {
+  const t = inventoryText(preferences.language);
+  const [params, setParams] = useSearchParams();
+  const { pages: companies, rows } = useCompanies();
+  const asked = params.get("company");
+  const company = rows.find((row) => row.code === (asked ?? rows[0]?.code));
+  const switchTo = (code: string) =>
+    setParams(nextAddress({ company: code, product: null }), { replace: true });
+  return (
+    <section className="page inventory">
+      <PageHeader
+        title={t("inv.title")}
+        description={t("inv.description")}
+        context={
+          <CompanySelect t={t} value={company?.code ?? ""} codes={rows} onChange={switchTo} />
+        }
+      />
+      <TeachingTip teaching={preferences.teaching} title={t("inv.teachingTitle")}>
+        {t("inv.teaching")}
+      </TeachingTip>
+      <CompaniesStatus t={t} companies={companies} missing={company ? null : asked} />
+      {company && (
+        <InventoryWorkspace key={company.code} company={company} preferences={preferences} t={t} />
+      )}
+    </section>
+  );
+}
