@@ -914,6 +914,25 @@ M1-R3（#78）、M1-R4（#81）已完成。
 
 计划、演练前置、泳道与决定见 [S33.md](S33.md)（计划，待 TL 确认 D634–D641）。依据用户授权 D633：M2-05 真实演练（只在私有临时目标库上执行，不切换，不停 4173，不改旧源；前置输入 P1–P7 待用户提供，D635）；v0.22.0 从本计划合并后的 main 新切 RC，含 BUG-05（D636）；Dependabot 的评审与 QA 可在 tag 前做，v0.22.0 tag 之后按 #389 → #390 或其替代 PR → #11 逐个在最新 main 上复核合并，每项合并 SHA 的 Full 变绿后再合并下一项（D637）；#390 的替代 PR 继承其顺位与门禁，可开发、评审、QA，合并前须另获用户授权，TL 已提出、待答复（D642）。P12 已决为不采用本机模型（D638）；KGAP-15 复查仍未找到专页（D639）；不排 ② 存量拆分，开发名额占 2（D640）；新功能候选写入 [backlog/FEAT.md](backlog/FEAT.md) 供 S34（D641）。无迁移。决定 B（M2-06）仍未授权，不纳入承诺。
 
+## S34：库存与成本（INV-A）、销售报价单（QUO-01）
+
+范围、切片表与决定见 [S34.md](S34.md)（已结束，无单独计划 PR；选题按 D641，切片按[库存设计 §11](../inventory-design.md#11-任务切片d653)，D643–D674）。迁移 021（库存）、022（报价）；发布候选 v0.23.0 RC1 [#502](https://github.com/lingshf/ai-native-erp/pull/502)，tag 与 Release 未执行。
+
+- **Sprint 评审与回顾**：[S34 评审](../reviews/S34-review.md)（accepted，带一项已知限制：订单页的商品建议不含库存商品，记为 FEAT-04；INV-AC-1..16 与 QUO-01 都达成，独立 QA 结论都在合并前发在 PR 上；打回 17 次；12 个合并提交的 main Full 都绿；D658 原文待 TL 补正）、[S34 回顾](../reviews/S34-retro.md)（行动 1 R3 共用对话框处理、界面内跳转走路由器，行动 2 夹具时钟与 ID 注入，行动 3 Demo 用锁定依赖，行动 4 决定索引检查进 CI）。
+
+| ID | 标题 | 类型 | 优先级 | 依赖 | 冲突域 | 迁移 | 浏览器时段 | 状态 | PR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [QUO-01](QUO-01-sales-quote.md) | 销售报价单：录入、列表、详情、转销售订单（D654、D659） | 功能（贸易） | P1 | — | `trade-quotes` 存储与路由、`TradeQuotes.tsx`；共享 `migrations.ts`、`http/index.ts`、`App.tsx` | 022 | 需要 | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/492#issuecomment-7250741349)） | [#492](https://github.com/lingshf/ai-native-erp/pull/492) |
+| [INV-01a](INV-01a-inventory-migration-storage.md) | 库存迁移与库存三表存储读写（AC-1） | 功能（基础设施） | P1 | — | 新迁移、`migrations.ts`、`storage/inventory-*.ts` | 021 | 不需要 | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/493#issuecomment-7250380675)） | [#493](https://github.com/lingshf/ai-native-erp/pull/493) |
+| [INV-02](INV-02-inventory-fifo.md) | FIFO 纯函数（AC-3） | 功能（core 领域） | P1 | — | `domain/inventory-fifo.ts` | 不加 | 不需要 | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/494#issuecomment-7250604007)） | [#494](https://github.com/lingshf/ai-native-erp/pull/494) |
+| [INV-01b](INV-01b-inventory-item-master.md) | 库存商品主数据（AC-2、AC-14） | 功能 | P1 | INV-01a | `trade-master` 契约、校验、存储、HTTP 与页面 | 不加 | 需要 | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/495#issuecomment-7251055462)） | [#495](https://github.com/lingshf/ai-native-erp/pull/495) |
+| [INV-06](INV-06-inventory-page.md) | 库存页与只读 API（AC-11） | 功能（页面） | P1 | INV-01a | `Inventory.tsx`、`inventory/`、库存路由 | 不加 | 需要 | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/496#issuecomment-7251356165)） | [#496](https://github.com/lingshf/ai-native-erp/pull/496) |
+| [INV-03](INV-03-purchase-receipt-posting.md) | 采购入库过账与采购发票取消（AC-4、6、7、8、15） | 功能（过账） | P1 | INV-01a、01b、02 | `trade-inventory-*.ts`、`posting-adapters.ts`、`contracts/trade-documents.ts` | 不加 | 不需要 | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/497#issuecomment-7251461204)） | [#497](https://github.com/lingshf/ai-native-erp/pull/497) |
+| [INV-04](INV-04-sales-issue-cogs.md) | 销售出库与销货成本、销售发票取消（AC-5、6、7、10、15、16；D662） | 功能（过账） | P1 | INV-03 | 同 INV-03 | 不加 | 不需要 | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/498#issuecomment-7251877688)） | [#498](https://github.com/lingshf/ai-native-erp/pull/498) |
+| [INV-05](INV-05-inventory-reconciliation.md) | 存货核对与历史时点（AC-9） | 功能（报表） | P1 | INV-01a、04 | `trade-reporting-*.ts`、报表页核对节 | 不加 | 需要 | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/499#issuecomment-7252174321)） | [#499](https://github.com/lingshf/ai-native-erp/pull/499) |
+| [INV-07](INV-07-invoice-inventory-display.md) | 发票页的成本、毛利与错误提示（AC-12；D663、D668） | 功能（页面） | P1 | INV-03、04 | `trade-invoices/`、`trade-adjustments/` 挂接点 | 不加 | 需要 | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/500#issuecomment-7252704648)） | [#500](https://github.com/lingshf/ai-native-erp/pull/500) |
+| [INV-08](INV-08-inventory-bench.md) | 库存基准与确定性夹具（AC-13；D672） | 基准 | P1 | INV-04、05、06 | `infra/bench/inventory*.ts`、`bench.yml` | 不加 | 不需要 | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/501#issuecomment-7252900245)） | [#501](https://github.com/lingshf/ai-native-erp/pull/501) |
+
 ## 知识与文档待办（KDOC，D556）
 
 已移至 [backlog/KDOC.md](backlog/KDOC.md)（MCF-16，D584）。
@@ -932,7 +951,7 @@ M1-R3（#78）、M1-R4（#81）已完成。
 
 ## 新功能候选（D641）
 
-见 [backlog/FEAT.md](backlog/FEAT.md)（S33 写入，供 S34 选题）。
+见 [backlog/FEAT.md](backlog/FEAT.md)（S33 写入；FEAT-01、FEAT-02 已在 S34 完成，S34 收尾加 FEAT-04）。
 
 ## 里程碑收尾检查与回顾（D566）
 
