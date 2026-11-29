@@ -1272,19 +1272,29 @@ describe("trade invoice list filters (TINV-05)", () => {
 // INV-07: stock cost and margin in the preview and receipt, and the inventory rejections.
 describe("trade invoice inventory", () => {
   type Stock = TradeInvoicePreviewDto["inventory"];
-  const receiptLine = { kind: "receipt", lineId: "L1", lineNo: 1, product: "RAW", quantity: "10" };
-  const receipt = (cost: number) => ({ ...receiptLine, inventoryAccount: "1400", cost }) as const;
-  const issue = (cost: number, margin: number) =>
-    ({
-      ...receiptLine,
-      kind: "issue",
-      cogsAccount: "6401",
-      cost,
-      margin,
-      consumptions: [{ layerSequence: 1, inventoryAccount: "1400", quantity: "10", cost }],
-    }) as const;
+  type StockLine = Stock["lines"][number];
+  const receiptLine = { lineId: "L1", lineNo: 1, product: "RAW", quantity: "10" };
+  const receipt = (cost: number): StockLine => ({
+    ...receiptLine,
+    kind: "receipt",
+    inventoryAccount: "1400",
+    cost,
+  });
+  const issue = (cost: number, margin: number): StockLine => ({
+    ...receiptLine,
+    kind: "issue",
+    cogsAccount: "6401",
+    cost,
+    margin,
+    consumptions: [{ layerSequence: 1, inventoryAccount: "1400", quantity: "10", cost }],
+  });
   // Two calculation lines; only the lines named in `stock` move inventory.
-  const stockPreview = (documentId: string, side: "AP" | "AR", stock: Stock, print = fingerprint) => {
+  const stockPreview = (
+    documentId: string,
+    side: "AP" | "AR",
+    stock: Stock,
+    print = fingerprint,
+  ) => {
     const base = preview(documentId);
     const second = { ...base.calculation.lines[0]!, id: "L2" };
     return {
@@ -1362,7 +1372,8 @@ describe("trade invoice inventory", () => {
       fireEvent.change(screen.getByLabelText(`${t(field)} L1`), { target: { value } });
     fireEvent.click(screen.getByRole("button", { name: t("tinv.preview") }));
   };
-  const confirmButton = () => screen.getByRole<HTMLButtonElement>("button", { name: t("tinv.confirm") });
+  const confirmButton = () =>
+    screen.getByRole<HTMLButtonElement>("button", { name: t("tinv.confirm") });
   const previewRows = async () => {
     const region = await screen.findByRole("region", { name: t("tinv.previewTitle") });
     const table = within(region).getByRole("table", { name: t("tinv.previewTitle") });
@@ -1382,13 +1393,17 @@ describe("trade invoice inventory", () => {
     );
     await fillAndPreview();
     const [header, first, second, total] = await previewRows();
-    expect(within(header!).getByRole("columnheader", { name: t("tinv.inventory.receiptCost") })).toBeTruthy();
+    expect(
+      within(header!).getByRole("columnheader", { name: t("tinv.inventory.receiptCost") }),
+    ).toBeTruthy();
     expect(cells(first).at(-1)).toBe("0.00");
     expect(cells(second).at(-1)).toBe("—");
     expect(cells(total).at(-1)).toBe("0.00");
     fireEvent.click(confirmButton());
-    const status = await screen.findByRole("status");
-    expect(status.textContent).toContain(`L1 RAW × 10 · ${t("tinv.inventory.receiptCost")} 0.00`);
+    const status = (await screen.findByText(new RegExp(t("tinv.posted")))).closest<HTMLElement>(
+      "[role=status]",
+    );
+    expect(status?.textContent).toContain(`L1 RAW × 10 · ${t("tinv.inventory.receiptCost")} 0.00`);
   });
 
   it("shows issue cost and margin, marks a negative margin and follows the English labels", async () => {
@@ -1453,7 +1468,14 @@ describe("trade invoice inventory", () => {
     const posts = stubInvoices(
       (id) => {
         previews += 1;
-        return response(stockPreview(id, "AR", { lines: [issue(9000, 1000)] }, previews > 1 ? fresh : fingerprint));
+        return response(
+          stockPreview(
+            id,
+            "AR",
+            { lines: [issue(9000, 1000)] },
+            previews > 1 ? fresh : fingerprint,
+          ),
+        );
       },
       (id, body) =>
         (body as { fingerprint: string }).fingerprint === fresh
@@ -1467,7 +1489,7 @@ describe("trade invoice inventory", () => {
     await waitFor(() => expect(previews).toBe(2));
     await waitFor(() => expect(confirmButton().disabled).toBe(false));
     fireEvent.click(confirmButton());
-    await screen.findByRole("status");
+    await screen.findByText(new RegExp(t("tinv.posted")));
     expect(posts.map((post) => post.fingerprint)).toEqual([fingerprint, fresh]);
   });
 
