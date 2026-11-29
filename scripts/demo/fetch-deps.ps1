@@ -11,7 +11,8 @@
 #   3 download failed
 #   4 manifest does not match (commit, lock hash, platform, arch, ABI, archive hash)
 #   5 archive member refused, nothing unpacked; or a reparse point found after unpacking
-#   6 workspace link rebuild or target assertion failed
+#   6 workspace link outside node_modules/<name> or pointing outside packages/ (checked before
+#     anything is written), or link rebuild / final target assertion failed
 #   7 worktree changed (git status not empty, or HEAD moved)
 #   8 native module failed to load
 param(
@@ -193,18 +194,49 @@ function Move-FromStaging([string]$Wt) {
   Write-Step "moved $($Roots -join ' and ') into $Wt"
 }
 
-# npm creates junctions on Windows; each must resolve to this worktree's own package.
+# npm creates junctions on Windows. Every directory from the worktree down to $Path must be a
+# real directory, so a link can neither sit in nor point through a redirected parent.
+function Assert-NoReparsePoint([string]$Wt, [string]$Path, [string]$What) {
+  for ($dir = $Path; $dir.Length -gt $Wt.Length; $dir = Split-Path $dir -Parent) {
+    $item = Get-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue
+    if ($item -and $item.Attributes.HasFlag([IO.FileAttributes]::ReparsePoint)) {
+      Stop-Fetch $ExitLinks "$What passes through a reparse point: $dir"
+    }
+  }
+}
+
+# Each lock-file link must sit at node_modules/<name> or node_modules/@scope/<name> of this
+# worktree and point to an existing directory under its packages/ (acceptance 4b). Checked
+# before anything is written.
+function Resolve-WorkspaceLink([string]$Wt, $Links) {
+  $packages = Join-Path $Wt 'packages'
+  foreach ($link in $Links) {
+    $relative = $link.Path.Replace('/', '\')
+    $path = [IO.Path]::GetFullPath((Join-Path $Wt $relative))
+    if ($link.Path -cnotmatch '^node_modules/(@[^/\\:]+/)?[^/\\:]+$' -or $path -ne (Join-Path $Wt $relative)) {
+      Stop-Fetch $ExitLinks "link location is not node_modules/<name> in this worktree: $($link.Path)"
+    }
+    $target = [IO.Path]::GetFullPath((Join-Path $Wt "$($link.Resolved)"))
+    if (-not $target.StartsWith("$packages\", [StringComparison]::OrdinalIgnoreCase)) {
+      Stop-Fetch $ExitLinks "link $($link.Path) points outside $packages`: '$($link.Resolved)'"
+    }
+    if (-not (Test-Path -LiteralPath $target -PathType Container)) { Stop-Fetch $ExitLinks "link target missing: $target" }
+    Assert-NoReparsePoint $Wt $target "link target of $($link.Path)"
+    [pscustomobject]@{ Path = $link.Path; FullPath = $path; Target = $target }
+  }
+}
+
+# Creates the checked links, then asserts each junction's final target once more.
 function Restore-WorkspaceLink([string]$Wt, $Links) {
   foreach ($link in $Links) {
-    $path = Join-Path $Wt $link.Path
-    $expected = [IO.Path]::GetFullPath((Join-Path $Wt $link.Resolved))
+    $parent = Split-Path $link.FullPath -Parent
     try {
-      if (-not (Test-Path -LiteralPath $expected -PathType Container)) { throw "link target missing: $expected" }
-      New-Item -ItemType Directory -Force -Path (Split-Path $path -Parent) | Out-Null
-      New-Item -ItemType Junction -Path $path -Target $expected | Out-Null
-      $actual = (Get-Item -LiteralPath $path -Force).ResolveLinkTarget($true).FullName
+      New-Item -ItemType Directory -Force -Path $parent | Out-Null
+      Assert-NoReparsePoint $Wt $parent "location of $($link.Path)"
+      New-Item -ItemType Junction -Path $link.FullPath -Target $link.Target | Out-Null
+      $actual = (Get-Item -LiteralPath $link.FullPath -Force).ResolveLinkTarget($true).FullName
     } catch { Stop-Fetch $ExitLinks "cannot link $($link.Path): $($_.Exception.Message)" }
-    if ($actual -ne $expected) { Stop-Fetch $ExitLinks "$($link.Path) resolves to $actual, expected $expected" }
+    if ($actual -ne $link.Target) { Stop-Fetch $ExitLinks "$($link.Path) resolves to $actual, expected $($link.Target)" }
     Write-Step "link $($link.Path) -> $actual"
   }
 }
@@ -240,12 +272,13 @@ try {
   $wt = Resolve-Worktree
   $head = Assert-CleanTarget $wt
   $lock = Read-LockFile $wt
+  $links = @(Resolve-WorkspaceLink $wt $lock.Links)
   $runtime = Get-NodeRuntime
   $archive = Assert-Manifest (Get-ArtifactSource $head) $head $lock $runtime
   Assert-ArchiveMember $archive $lock.Forbidden
   Expand-ToStaging $wt $archive
   Move-FromStaging $wt
-  Restore-WorkspaceLink $wt $lock.Links
+  Restore-WorkspaceLink $wt $links
   Assert-WorktreeUnchanged $wt $head
   Test-NativeModule $wt
   Write-Step "PASS exit=$ExitOk"

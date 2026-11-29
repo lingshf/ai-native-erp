@@ -6,8 +6,10 @@
 // Uses only Node built-ins and the system tar, so it can pack commits that predate it.
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, posix, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 const ARCHIVE_NAME = "demo-deps.tar.gz";
@@ -19,7 +21,8 @@ const ALLOWED_PREFIXES = ROOTS.map((root) => `${root}/`);
 const ALLOWED_TYPES = new Set(["-", "d"]);
 const SHA = /^[0-9a-f]{40}$/;
 const NON_ASCII = /[^\x20-\x7e]/u;
-// Directory names that hold a package's tests, never loaded at run time (D682).
+// Directories inside a package (below its root, never the package name) that hold tests and
+// are never loaded at run time (D682).
 const TEST_DIRS = new Set(["test", "tests", "__tests__", "fixtures", "__fixtures__"]);
 // The Windows tar is bsdtar; a GNU tar earlier on PATH would list members differently.
 const TAR =
@@ -91,9 +94,17 @@ const isExcluded = (name, excluded) => {
   return excluded.some((dir) => path === dir || path.startsWith(`${dir}/`));
 };
 
-function packArchive(target, archive, excluded) {
-  const excludeArgs = excluded.flatMap((dir) => ["--exclude", dir]);
-  runTar(["-czf", archive, "-C", target, ...excludeArgs, ...ROOTS]);
+// tar gets the exact member list: `-T` names are literal paths (`--exclude` takes patterns, and
+// `[` `]` are legal in Windows file names), and `-n` stops it adding unlisted children.
+function packArchive(target, archive, names) {
+  const listDir = mkdtempSync(join(tmpdir(), "pack-deps-"));
+  try {
+    const list = join(listDir, "members");
+    writeFileSync(list, names.join("\0"));
+    runTar(["-czf", archive, "-C", target, "--null", "-n", "-T", list]);
+  } finally {
+    rmSync(listDir, { recursive: true, force: true });
+  }
 }
 
 // Names come from `tar -t` (exact), types from the same line of `tar -tv`.
@@ -121,6 +132,25 @@ function assertMembers(members, excluded, needles) {
   if (problems.length) throw new Error(`archive members refused:\n${problems.join("\n")}`);
 }
 
+export function compareMembers(members, expected) {
+  const packed = new Set(members.map(({ name }) => name.replace(/\/$/u, "")));
+  const wanted = new Set(expected);
+  return {
+    missing: expected.filter((name) => !packed.has(name)),
+    extra: [...packed].filter((name) => !wanted.has(name)),
+  };
+}
+
+// The archive must hold exactly the walked tree minus the exclusions: nothing more, nothing less.
+function assertMembersMatch(members, expected) {
+  const { missing, extra } = compareMembers(members, expected);
+  const sample = (names) => `${names.length} [${names.slice(0, 20).join(", ")}]`;
+  if (missing.length || extra.length)
+    throw new Error(
+      `archive differs from the expected member list: missing ${sample(missing)}, extra ${sample(extra)}`,
+    );
+}
+
 // The CI checkout path as it may be written into files: native, forward slashes, JSON-escaped.
 function workspaceNeedles() {
   const workspace = process.env.GITHUB_WORKSPACE;
@@ -133,9 +163,10 @@ function workspaceNeedles() {
 function* walkEntries(root, rel, excluded) {
   for (const entry of readdirSync(join(root, rel), { withFileTypes: true })) {
     const path = posix.join(rel, entry.name);
-    if (entry.isSymbolicLink() || isExcluded(path, excluded)) continue;
+    if (isExcluded(path, excluded)) continue;
+    // Links are listed, so the member type check refuses them, but never followed.
     yield { path, isFile: entry.isFile() };
-    if (entry.isDirectory()) yield* walkEntries(root, path, excluded);
+    if (entry.isDirectory() && !entry.isSymbolicLink()) yield* walkEntries(root, path, excluded);
   }
 }
 
@@ -146,7 +177,7 @@ const walkRoots = (target, excluded) =>
 // and mangles them when unpacking (libarchive#3695). Such paths are left out of the archive and
 // listed in the manifest, but only when they sit under a test or fixture directory of a package:
 // silently dropping a runtime file would break the Demo instead of failing here.
-function selectNonAsciiExclusions(entries) {
+export function selectNonAsciiExclusions(entries) {
   const nonAscii = entries.map(({ path }) => path).filter((path) => NON_ASCII.test(path));
   const topmost = nonAscii.filter(
     (path) =>
@@ -163,10 +194,17 @@ function selectNonAsciiExclusions(entries) {
   return topmost;
 }
 
-function isTestOnlyPath(path) {
-  const parents = path.split("/").slice(0, -1);
-  return path.startsWith("node_modules/") && parents.some((dir) => TEST_DIRS.has(dir));
+// Directories between the innermost package root (node_modules/<name> or
+// node_modules/@scope/<name>) and the entry itself.
+function packageInternalDirs(path) {
+  const segments = path.split("/");
+  const modules = segments.lastIndexOf("node_modules");
+  const nameLength = segments[modules + 1]?.startsWith("@") ? 2 : 1;
+  return segments.slice(modules + 1 + nameLength, -1);
 }
+
+const isTestOnlyPath = (path) =>
+  path.startsWith("node_modules/") && packageInternalDirs(path).some((dir) => TEST_DIRS.has(dir));
 
 // Logged, not fatal (CI-05 decision 8): native build metadata may record the build path harmlessly.
 function reportContentMentions(target, entries, needles) {
@@ -226,10 +264,12 @@ function main() {
 
   const entries = walkRoots(target, excluded);
   const nonAscii = selectNonAsciiExclusions(entries);
-  packArchive(target, archive, [...excluded, ...nonAscii]);
+  const packed = entries.filter(({ path }) => !isExcluded(path, nonAscii));
+  const expected = [...ROOTS, ...packed.map(({ path }) => path)];
+  packArchive(target, archive, expected);
   const members = listMembers(archive);
   assertMembers(members, excluded, needles);
-  const packed = entries.filter(({ path }) => !isExcluded(path, nonAscii));
+  assertMembersMatch(members, expected);
   reportContentMentions(target, packed, needles);
 
   const manifest = buildManifest({ target, toolCommit, links, nonAscii, archive, members });
@@ -241,9 +281,11 @@ function main() {
   console.log(`packed ${archive} (${manifest.bytes} bytes)`);
 }
 
-try {
-  main();
-} catch (error) {
-  console.error(`pack-deps: ${error.message}`);
-  process.exit(1);
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  try {
+    main();
+  } catch (error) {
+    console.error(`pack-deps: ${error.message}`);
+    process.exit(1);
+  }
 }
