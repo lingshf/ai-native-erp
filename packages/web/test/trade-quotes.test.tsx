@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type TradeDto, tradeQuoteCommandSchema } from "@erp/core/contracts";
 import { App } from "../src/App.tsx";
@@ -108,15 +108,16 @@ const masterData: Record<string, TradeDto> = {
   taxCode: tax,
 };
 
-/** Answers master data from fixtures and sends every /trade/quotes call to `onQuotes`. */
-function stubQuotes(onQuotes: Handler) {
+/** Answers master data from fixtures, the business day from `businessDay`, and sends every
+ * /trade/quotes call to `onQuotes`. */
+function stubQuotes(onQuotes: Handler, businessDay = () => SERVER_DAY) {
   const posts: { url: string; body: unknown }[] = [];
   const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (path, init) => {
     const url = String(path);
     const kind = /^\/api\/v1\/trade\/(\w+)\?/u.exec(url)?.[1] ?? "";
     if (url.startsWith("/api/v1/companies"))
       return response({ items: [company], nextCursor: null });
-    if (url === "/api/v1/trade/business-day") return response({ businessDay: SERVER_DAY });
+    if (url === "/api/v1/trade/business-day") return response({ businessDay: businessDay() });
     if (kind in masterData) return response({ items: [masterData[kind]], nextCursor: null });
     if (url.startsWith("/api/v1/trade/quotes")) {
       if (init?.method === "POST") posts.push({ url, body: JSON.parse(String(init.body)) });
@@ -334,5 +335,38 @@ describe("sales quotes (QUO-01)", () => {
       { quoteDate: SERVER_DAY, validUntil: SERVER_DAY },
       { orderId: "Q-1", orderDate: SERVER_DAY },
     ]);
+  });
+
+  // Review of D659: the app caches queries forever, yet a tab left open across UTC midnight must
+  // date each newly opened form by the new day, without touching dates the user already typed.
+  it("reads the business day again whenever a form opens, keeping dates the user typed", async () => {
+    let serverDay = "2026-11-29";
+    stubQuotes(quoteServer([quoteOf("Q-OPEN", FUTURE)]), () => serverDay);
+    const entryDates = () => [field("tquo.quoteDate").value, field("tquo.validUntil").value];
+    const openPage = (key: "shell.tradeOrders" | "shell.tradeQuotes") =>
+      fireEvent.click(screen.getByRole("link", { name: label("zh", key) }));
+    render(<App />);
+    await screen.findByRole("form", { name: t("tord.entry") });
+    expect(entryDates()).toEqual(["2026-11-29", "2026-11-29"]);
+
+    serverDay = "2026-11-30";
+    openPage("shell.tradeOrders");
+    await waitFor(() => expect(screen.queryByRole("table", { name: t("tquo.list") })).toBeNull());
+    openPage("shell.tradeQuotes");
+    await screen.findByRole("table", { name: t("tquo.list") });
+    await screen.findByRole("form", { name: t("tord.entry") });
+    expect(entryDates()).toEqual(["2026-11-30", "2026-11-30"]);
+
+    type(field("tquo.quoteDate"), "2026-12-05");
+    serverDay = "2026-12-01";
+    const list = screen.getByRole("table", { name: t("tquo.list") });
+    fireEvent.click(within(list).getByRole("button", { name: "Q-OPEN" }));
+    const convert = await within(await quoteDetail("Q-OPEN")).findByRole("form", {
+      name: t("tquo.convertTitle"),
+    });
+    expect(within(convert).getByLabelText<HTMLInputElement>(t("tquo.orderDate")).value).toBe(
+      "2026-12-01",
+    );
+    expect(entryDates()).toEqual(["2026-12-05", "2026-11-30"]);
   });
 });
