@@ -23,6 +23,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     strategy: # PROBE ONLY: PR head, and 1fb06d3 which has no pack script
+      fail-fast: false
       matrix:
         probe-target: [pr-head, 1fb06d3b1293728f299871bbcff22a4cf50d61b5]
     steps:
