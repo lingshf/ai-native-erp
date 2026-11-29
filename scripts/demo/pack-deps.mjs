@@ -127,24 +127,38 @@ function workspaceNeedles() {
   ];
 }
 
-function* walkFiles(root, rel, excluded) {
+function* walkEntries(root, rel, excluded) {
   for (const entry of readdirSync(join(root, rel), { withFileTypes: true })) {
-    const child = posix.join(rel, entry.name);
-    if (entry.isSymbolicLink() || isExcluded(child, excluded)) continue;
-    if (entry.isDirectory()) yield* walkFiles(root, child, excluded);
-    else if (entry.isFile()) yield child;
+    const path = posix.join(rel, entry.name);
+    if (entry.isSymbolicLink() || isExcluded(path, excluded)) continue;
+    yield { path, isFile: entry.isFile() };
+    if (entry.isDirectory()) yield* walkEntries(root, path, excluded);
   }
 }
 
+const walkRoots = (target, excluded) =>
+  ROOTS.flatMap((root) => [...walkEntries(target, root, excluded)]);
+
+// Windows bsdtar 3.8.9 crashes (0xC0000005) when packing names outside the ANSI code page and
+// mangles them when unpacking (libarchive#3695), so such names are refused before tar runs.
+function assertTarSafeNames(entries) {
+  const unsafe = entries.map(({ path }) => path).filter((path) => /[^\x20-\x7e]/u.test(path));
+  if (unsafe.length)
+    throw new Error(
+      `${unsafe.length} path(s) with non-ASCII characters; Windows tar cannot pack them (libarchive#3695):\n${unsafe.join("\n")}`,
+    );
+}
+
 // Logged, not fatal (CI-05 decision 8): native build metadata may record the build path harmlessly.
-function reportContentMentions(target, excluded, needles) {
+function reportContentMentions(target, entries, needles) {
   if (!needles.length) return console.log("content scan skipped: GITHUB_WORKSPACE is not set");
-  const hits = ROOTS.flatMap((root) =>
-    [...walkFiles(target, root, excluded)].filter((file) => {
+  const hits = entries
+    .filter(({ isFile }) => isFile)
+    .map(({ path }) => path)
+    .filter((file) => {
       const content = readFileSync(join(target, file));
       return needles.some((needle) => content.includes(needle));
-    }),
-  );
+    });
   console.log(`files whose content mentions the CI checkout path: ${hits.length}`);
   for (const file of hits) console.log(`  ${file}`);
 }
@@ -188,10 +202,12 @@ function main() {
   const archive = join(out, ARCHIVE_NAME);
   mkdirSync(out, { recursive: true });
 
+  const entries = walkRoots(target, excluded);
+  assertTarSafeNames(entries);
   packArchive(target, archive, excluded);
   const members = listMembers(archive);
   assertMembers(members, excluded, needles);
-  reportContentMentions(target, excluded, needles);
+  reportContentMentions(target, entries, needles);
 
   const manifest = buildManifest({ target, toolCommit, links, archive, members });
   const manifestText = `${JSON.stringify(manifest, null, 2)}\n`;
