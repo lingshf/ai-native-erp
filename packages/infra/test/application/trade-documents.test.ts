@@ -4221,8 +4221,30 @@ describe("trade invoices on real SQLite", () => {
     });
 
     describe("backfilled by migrations 019 and 020", () => {
-      /** Every row of every user table except `excluded`, keyed by table, in a stable order. */
-      function rowsByTable(file: string, excluded: readonly string[]) {
+      /** The column list of every user table in `file`, keyed by table. */
+      function columnLists(file: string): Record<string, string> {
+        const db = new Database(file, { readonly: true });
+        try {
+          const rows = db
+            .prepare(
+              "SELECT m.name AS tableName, group_concat('\"' || c.name || '\"', ',') AS list FROM sqlite_schema m, pragma_table_info(m.name) c WHERE m.type='table' GROUP BY m.name",
+            )
+            .all() as { tableName: string; list: string }[];
+          return Object.fromEntries(rows.map(({ tableName, list }) => [tableName, list]));
+        } finally {
+          db.close();
+        }
+      }
+      /**
+       * Every row of every user table except `excluded`, keyed by table, in a stable order. Tables
+       * in `columns` are read on those columns only, so columns a later migration appends (e.g.
+       * INV-01a's product accounts) do not count as changed rows.
+       */
+      function rowsByTable(
+        file: string,
+        excluded: readonly string[],
+        columns: Record<string, string> = {},
+      ) {
         const db = new Database(file, { readonly: true });
         try {
           db.defaultSafeIntegers(true);
@@ -4239,7 +4261,11 @@ describe("trade invoices on real SQLite", () => {
           return Object.fromEntries(
             names.map((name) => [
               name,
-              db.prepare(`SELECT * FROM "${name}"`).all().map(key).sort(),
+              db
+                .prepare(`SELECT ${columns[name] ?? "*"} FROM "${name}"`)
+                .all()
+                .map(key)
+                .sort(),
             ]),
           );
         } finally {
@@ -4313,7 +4339,9 @@ describe("trade invoices on real SQLite", () => {
         } finally {
           legacy.close();
         }
-        const snapshot = () => rowsByTable(at019, ["schema_migrations", "trade_order_invoicing"]);
+        const columns = columnLists(at019);
+        const snapshot = () =>
+          rowsByTable(at019, ["schema_migrations", "trade_order_invoicing"], columns);
         const before = snapshot();
         const storage = createSqliteStorage({ filename: at019 });
         try {
@@ -4336,7 +4364,9 @@ describe("trade invoices on real SQLite", () => {
             .all();
           expect(fingerprints).toHaveLength(2);
           expect(fingerprints[1]).toBe(fingerprints[0]);
-          expect(db.prepare("SELECT count(*) FROM schema_migrations").pluck().get()).toBe(20);
+          expect(db.prepare("SELECT count(*) FROM schema_migrations").pluck().get()).toBe(
+            latestMigrationVersion,
+          );
         } finally {
           db.close();
         }
