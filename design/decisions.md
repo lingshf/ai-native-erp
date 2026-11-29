@@ -672,7 +672,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D640 | 表 | S33 不排 ② 存量拆分，第 3 个开发名额空着：演练、发布、依赖升级都要求 main 稳定 | [design/tasks/S33.md:156](tasks/S33.md) |
 | D641 | 表 | 新功能候选按序写入 backlog/FEAT.md：FEAT-01 库存与成本（OQ-01 下一项，S34 先出设计与切… | [design/tasks/S33.md:157](tasks/S33.md) |
 | D642 | 表 | #390 的替代 PR 继承 #390 的顺位与门禁（D637） | [design/tasks/S33.md:158](tasks/S33.md) |
-| D643 | 表 | 库存成本方法定为 FIFO，按法人 × 库存商品一个成本池 | [design/inventory-design.md:276](inventory-design.md)；[design/reviews/S34-review.md:15](reviews/S34-review.md) |
+| D643 | 表 | 库存成本方法定为 FIFO，按法人 × 库存商品一个成本池 | [design/inventory-design.md:276](inventory-design.md)；[design/reviews/S34-review.md:16](reviews/S34-review.md) |
 | D644 | 表 | 库存商品是 `trade_products` 的第三种类型 `stock`，必填存货科目（INVENTORY 控制科目）… | [design/inventory-design.md:277](inventory-design.md) |
 | D645 | 表 | INV-A 采用“开票即收发”：采购发票过账即入库，销售发票过账即出库；物理收发分离与暂估留到 INV-E | [design/inventory-design.md:278](inventory-design.md) |
 | D646 | 表 | 日期链：商品的日期高水位取其全部移动（含冲回）的最大记账日期 | [design/inventory-design.md:279](inventory-design.md) |
@@ -691,7 +691,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D659 | 表 | 新建报价与转订单表单的日期默认取服务器业务日（`GET /api/v1/trade/business-day`），不用浏… | [design/tasks/S34.md:38](tasks/S34.md)；[design/tasks/QUO-01-sales-quote.md:41](tasks/QUO-01-sales-quote.md) |
 | D660 | 表 | INV-06 再跑一次 R3（4207 时段，`b119a4e`），只跑一次，并披露第一次失败（焦点竞争） | [design/tasks/S34.md:39](tasks/S34.md) |
 | D661 | 表 | INV-06 第三次 R3（`b119a4e`），先预检外部计数进程；结果 48/48 通过 | [design/tasks/S34.md:40](tasks/S34.md) |
-| D662 | 表 | 销货成本与存货的分录按科目与必要维度（发票行显式维度与主数据默认维度）合计，每张发票每组一行，不按发票行或成本层分行 | [design/inventory-design.md:291](inventory-design.md)；[design/tasks/INV-04-sales-issue-cogs.md:26](tasks/INV-04-sales-issue-cogs.md) |
+| D662 | 表 | 销货成本与存货的分录按科目与必要维度（发票行显式维度与主数据默认维度）合计，每张发票每组一行，不按发票行或成本层分行 | [design/inventory-design.md:291](inventory-design.md)；[design/reviews/S34-review.md:13](reviews/S34-review.md)；[design/tasks/INV-04-sales-issue-cogs.md:26](tasks/INV-04-sales-issue-cogs.md) |
 | D663 | 表 | INV-07 的范围扩到 `trade-adjustments/action-commands.ts` 的 `repor`… | [design/tasks/S34.md:41](tasks/S34.md)；[design/tasks/INV-07-invoice-inventory-display.md:10](tasks/INV-07-invoice-inventory-display.md) |
 | D664 | 表 | 批准 INV-05 一次 R3（4207 时段）：构建、预演、正式各一次 | [design/tasks/S34.md:42](tasks/S34.md) |
 | D665 | 表 | INV-05 界面文案改动后，批准对受影响截图在 `9ec9249` 重拍一次；结果 16/16 通过 | [design/tasks/S34.md:43](tasks/S34.md) |
@@ -703,4 +703,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D671 | 表 | 改用 Router `Link` 修复后，在新的最终 head `96a8637` 上做一次正式 R3 | [design/tasks/S34.md:49](tasks/S34.md) |
 | D672 | 表 | INV-08 修复后，在最终完整 SHA 上手动触发一次每晚 Bench（基线为空，`sweep=false`），作为 … | [design/tasks/S34.md:50](tasks/S34.md) |
 | D673 | 表 | v0.23.0 RC1 的 Demo 单次实跑，不走完整时段流程 | [design/tasks/S34.md:51](tasks/S34.md) |
-| D674 | 表 | Demo 依赖安装失败时，用 `npm ci --registry=https://registry.npmjs.org`… | [design/tasks/S34.md:52](tasks/S34.md)；[design/reviews/S34-review.md:15](reviews/S34-review.md) |
+| D674 | 表 | Demo 依赖安装失败时，用 `npm ci --registry=https://registry.npmjs.org`… | [design/tasks/S34.md:52](tasks/S34.md)；[design/reviews/S34-review.md:16](reviews/S34-review.md) |

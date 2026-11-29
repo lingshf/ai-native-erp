@@ -7,9 +7,10 @@
 
 ## 1. 结论
 
-**S34 accepted，带一项已知限制。** INV-AC-1..16 全部达成，QUO-01 达成；10 个开发 PR 都有独立 QA 的 PASS，留在合并前的 PR 评论中（§2.2）。发布候选 v0.23.0 RC1（#502）已合并，Demo 按 D673、D674 单次实跑。本收尾不打 tag，不发版。
+**S34 accepted，带一项已知限制和一项已知边界，都不阻塞。** INV-AC-1..16 全部达成，QUO-01 达成；10 个开发 PR 都有独立 QA 的 PASS，留在合并前的 PR 评论中（§2.2）。发布候选 v0.23.0 RC1（#502）已合并，但 accepted 不代表 Demo 全部通过：D673 的唯一一次实跑 22/23 符合、退出码 1，之后没有复跑（§2.1 末两行）。本收尾不打 tag，不发版。
 
 - **已知限制**：订单页的商品建议只列费用商品（采购）与服务商品（销售），库存商品不出现（`packages/web/src/trade-orders/order-option-lists.tsx:24`）。库存商品只能在发票上按编码录入。用户文档已写明（`docs/user/inventory.md:23`、`docs/user/trade.md:187`）。这不违反任何 INV-AC：INV-A 只定义了发票上的收发（D645）。已作为 FEAT-04 写入 Backlog（§4）。
+- **已知边界（D662）**：销货成本与存货分录按科目与维度合计后，控制行、收入行、税行仍按发票行逐行生成。100 行发票若每行维度都不同，合计后仍可能超过 500 行，这时按原有的凭证行数校验拒绝（[INV-04 任务书](../tasks/INV-04-sales-issue-cogs.md) 第 28 行；[#498 QA](https://github.com/lingshf/ai-native-erp/pull/498#issuecomment-7251877688)）。这是原有上限，不违反 INV-AC，不另立任务。
 - **用户可见变化**：库存商品主数据、发票上的入库 / 出库成本与毛利、库存页、核对表的存货行、销售报价单。清单见 `CHANGELOG.md` 的 `[0.23.0]` 一节。
 - **迁移 2 个**：`021-inventory.sql`（INV-01a）、`022-trade-quotes.sql`（QUO-01），见 `packages/infra/src/storage/migrations.ts:110-111`。下一个迁移号为 023。
 - **新增决定 D643–D674**：
@@ -44,12 +45,12 @@
 | INV-AC-10 完整重放 | accepted | #498，QA 同上 |
 | INV-AC-11 库存页 | accepted | [#496](https://github.com/lingshf/ai-native-erp/pull/496)，QA [PASS](https://github.com/lingshf/ai-native-erp/pull/496#issuecomment-7251356165)（D661，真实 Chrome 48/48） |
 | INV-AC-12 发票成本、毛利与错误提示 | accepted | [#500](https://github.com/lingshf/ai-native-erp/pull/500)，QA [PASS](https://github.com/lingshf/ai-native-erp/pull/500#issuecomment-7252704648)（D671，32 张截图 / 36 项检查） |
-| INV-AC-13 性能 S1–S6 | accepted | [#501](https://github.com/lingshf/ai-native-erp/pull/501)，QA [PASS](https://github.com/lingshf/ai-native-erp/pull/501#issuecomment-7252900245)。D672 的 [Linux Bench](https://github.com/lingshf/ai-native-erp/actions/runs/46240458850) 上 p95 为 S1 48.5、S2 209.7、S3 6.6、S4 6.8、S5 7.6、S6 353.8 ms，都低于 2,000 / 1,000 ms 的预算。本机 Windows 的 S2 p95 为 1,101.7 ms，仅作参考 |
+| INV-AC-13 性能 S1–S6 | accepted | [#501](https://github.com/lingshf/ai-native-erp/pull/501)，QA [PASS](https://github.com/lingshf/ai-native-erp/pull/501#issuecomment-7252900245)。D672：在候选头 `d49fec7` 上手动触发（`workflow_dispatch`）的一次 [Linux Bench](https://github.com/lingshf/ai-native-erp/actions/runs/46240458850)，作为 AC-13 的验收证据，不是合并后 main 的定时结果，不需重跑。其中 p95 为 S1 48.5、S2 209.7、S3 6.6、S4 6.8、S5 7.6、S6 353.8 ms，都低于 2,000 / 1,000 ms 的预算。本机 Windows 的 S2 p95 为 1,101.7 ms，仅作参考 |
 | INV-AC-14 主数据页 | accepted | #495，QA 同 AC-2 |
 | INV-AC-15 事务回滚 | accepted | 采购 #497、销售 #498，QA 同上 |
 | INV-AC-16 预览与确认分开（C1–C3） | accepted | #498，QA 同上 |
 | QUO-01 报价录入、列表、详情、转订单 | accepted | [#492](https://github.com/lingshf/ai-native-erp/pull/492)，QA [PASS](https://github.com/lingshf/ai-native-erp/pull/492#issuecomment-7250741349)。默认日期取服务器业务日（D659） |
-| 发布候选 v0.23.0 RC1 | accepted（未发版） | [#502](https://github.com/lingshf/ai-native-erp/pull/502)。Demo 按 D673 单次实跑；本机装不了锁定依赖，按 D674 沿用 v0.22.0 的依赖（`docs/demo/v0.23.0/run-through.md:22-30`）。远端最新 tag 仍为 `v0.22.0` |
+| 发布候选 v0.23.0 RC1 | accepted（未发版；Demo 未全部通过） | [#502](https://github.com/lingshf/ai-native-erp/pull/502)，[RC DoD](https://github.com/lingshf/ai-native-erp/pull/502#issuecomment-7253209214)（DoD PASS，含 D674 例外）。<br>• D673：Demo 唯一一次实跑，23 条 API 步骤中 22 条符合，退出码 1。步骤 2 是脚本错用 POST，改回 PUT 后**没有复跑**；`typeLocked` 由基线 HTTP 用例 `trade-master.test.ts` 覆盖，不算作 Demo 实跑（`docs/demo/v0.23.0/run-through.md:16-20`）。<br>• D674：此后按锁定依赖安装重试一次，仍失败；于是接受 D673 那次用 v0.22.0 旧依赖的运行作为本版例外，**不是第二次 Demo**（`run-through.md:22-30`）。<br>• 远端最新 tag 仍为 `v0.22.0` |
 | 门禁：覆盖最后一个合并提交的 main Full 为绿 | 达成 | `7ac5841` 的 [Full 46243402317](https://github.com/lingshf/ai-native-erp/actions/runs/46243402317) success |
 
 ### 2.2 各 PR 评审
@@ -68,7 +69,7 @@
 | INV-04 #498 | `f225114`；打回 6101711167、6101751334，批准 6101766555 | [绿](https://github.com/lingshf/ai-native-erp/actions/runs/46234132365) | FAIL 7251716736 → [PASS](https://github.com/lingshf/ai-native-erp/pull/498#issuecomment-7251877688) | • 第 1 轮：凭证 501 行，超过 500 行上限（→ D662）；<br>• 第 2 轮：写事务内按“层 × 消耗”扫描 |
 | INV-05 #499 | `12f03ee`；打回 6101825353，批准 6101861238 | [绿](https://github.com/lingshf/ai-native-erp/actions/runs/46236894615) | [PASS](https://github.com/lingshf/ai-native-erp/pull/499#issuecomment-7252174321) | 用户指南没有同步；“截止日前”措辞不准 |
 | INV-07 #500 | `2c50e47`；打回 6101858818、6101937358，批准 6101868787、6101967564 | [绿](https://github.com/lingshf/ai-native-erp/actions/runs/46239700957) | FAIL 7252602620 → [PASS](https://github.com/lingshf/ai-native-erp/pull/500#issuecomment-7252704648) | • 第 1 轮：超出 D663 的范围（→ D668）；<br>• 第 2 轮：原生 hash 链接让离开确认弹两次（→ Router `Link`） |
-| INV-08 #501 | `4a93b76`；打回 6101981061，批准 6102021174 | [绿](https://github.com/lingshf/ai-native-erp/actions/runs/46241118845) | BLOCKED 7252753504 → [PASS](https://github.com/lingshf/ai-native-erp/pull/501#issuecomment-7252900245) | 种子数据写入墙钟时间（`recorded_at`、`journalTools.now`） |
+| INV-08 #501 | `4a93b76`；打回 6101981061，批准 6102021174 | [绿](https://github.com/lingshf/ai-native-erp/actions/runs/46241118845) | BLOCKED 7252753504（缺少 Linux Bench 工件）→ [PASS](https://github.com/lingshf/ai-native-erp/pull/501#issuecomment-7252900245) | 种子数据写入墙钟时间（`recorded_at`、`journalTools.now`） |
 | RC #502 | `7ac5841`；打回 6102089139，批准 6102106835 | [绿](https://github.com/lingshf/ai-native-erp/actions/runs/46243402317) | — | Demo 第 2 步用了 POST，应为 PUT（脚本错误）；CHANGELOG 的 Bench 措辞 |
 
 ## 3. 补充裁定与偏差
@@ -81,8 +82,9 @@ S34 期间的决定，原文见 [S34 决定表](../tasks/S34.md#s34-期间决定
 - D662：销货成本与存货分录按科目与维度合计；
 - D663、D668：INV-07 的挂接范围两次扩大，都只做最小改动；
 - R3 浏览器时段的额外运行：D660、D661（INV-06），D664、D665（INV-05），D666、D667、D669–D671（INV-07）；
-- D672：INV-08 的同修订 Linux Bench；
-- D673、D674：Demo 单次实跑；锁定依赖装不上时沿用旧依赖的例外。
+- D662 的保留边界：维度各异时凭证仍可能超过 500 行，见 §1；
+- D672：在 INV-08 候选头 `d49fec7` 上手动运行一次 Linux Bench，作为 AC-13 证据；
+- D673：Demo 单次实跑（22/23，退出码 1，未复跑）；D674：之后锁定依赖重试仍失败，接受旧依赖运行为例外。
 
 **偏差**：
 
@@ -90,7 +92,7 @@ S34 期间的决定，原文见 [S34 决定表](../tasks/S34.md#s34-期间决定
 - 设计 §14 的“D658–D661 已在其他文档使用”与事实不符：D658 只记在看板，D660 之前没有入档。本收尾把 §14 的编号指针移到 S34.md。
 - 决定索引曾在 main 上报错：#493 合并后，在干净的 main 上运行 `--check` 也会失败，到 #502 改写 INV-01a 任务书第 30 行才恢复。见回顾议题 4。
 
-**缺陷**：已知限制只有一项，即订单页不建议库存商品，见 §1。评审与 QA 在合并前修复了 9 处产品缺陷，合并后没有发现新的产品缺陷。
+**缺陷**：已知限制一项（订单页不建议库存商品）、已知边界一项（D662 下凭证仍可能超过 500 行），见 §1。评审与 QA 在合并前修复了 9 处产品缺陷，合并后没有发现新的产品缺陷。
 
 ## 4. 未完成与遗留
 

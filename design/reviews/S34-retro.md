@@ -55,7 +55,12 @@ INV-06 也多用了两次时段：第一次遇到焦点竞争，D660 那次被�
 
 ## 议题 2：种子数据用了墙钟（#501）
 
-**发生了什么（观察）**：INV-08 的基准夹具把墙钟时间写进 `recorded_at` 与 `journalTools.now`（评审 [6101981061](https://github.com/lingshf/ai-native-erp/pull/501#pullrequestreview-6101981061)），QA 因此给出 BLOCKED。改为固定时钟和顺序 ID 后通过。
+**发生了什么（观察）**：#501 有两个独立的阻塞，原因不同：
+
+- **代码评审阻塞**：INV-08 的基准夹具把墙钟时间写进 `recorded_at` 与 `journalTools.now`（评审 [6101981061](https://github.com/lingshf/ai-native-erp/pull/501#pullrequestreview-6101981061)）。改为固定时钟和顺序 ID 后批准。
+- **QA 阻塞**：[QA BLOCKED](https://github.com/lingshf/ai-native-erp/pull/501#issuecomment-7252753504) 的直接原因是缺少该修订的 Linux Bench 工件，无法判定 AC-13；与墙钟无关。按 D672 在候选头 `d49fec7` 上手动运行一次 Bench 后转为 PASS。
+
+本议题只讨论前者。
 
 **根因（推断）**：设计 §11 写了“夹具不用当前时间”，但没有落到 R4 检查。按字面写法做的 grep 查不出经工具函数（如 `journalTools.now`）间接取得的当前时间。S32 行动 2 只把 D630–D632 吸收进“不改行为”任务的 R4，基准与新功能夹具没有覆盖到。
 
@@ -65,9 +70,10 @@ INV-06 也多用了两次时段：第一次遇到焦点竞争，D660 那次被�
 
 **发生了什么（观察）**（`docs/demo/v0.23.0/run-through.md:22-30`）：
 
-- 本机包源对 vitest 5.1.2 返回 404，公共源 SSL 握手失败，`npm ci` 失败 3 次；
-- 按 D674 重试一次仍失败，Demo 沿用 v0.22.0 的 `node_modules`（vitest 5.1.0、vite 8.3.6、copilot-sdk 1.0.31）；
-- 同一问题在 #492、#501 中也出现过：开发临时改用 vitest 5.1.0 才装上依赖。
+1. 本机包源对 vitest 5.1.2 返回 404，公共源 SSL 握手失败，`npm ci` 失败；
+2. D673：改用 v0.22.0 的 `node_modules`（vitest 5.1.0、vite 8.3.6、copilot-sdk 1.0.31）实跑一次 Demo，22/23 符合，退出码 1；
+3. D674：之后按锁定依赖重试安装一次，仍失败，于是不复跑，接受第 2 步的旧依赖运行为例外（`npm ci` 共失败 3 次，含这一次）；
+4. 同一问题在 #492、#501 中也出现过：开发临时改用 vitest 5.1.0 才装上依赖。
 
 **根因（推断）**：Demo 依赖本机现装依赖，而本机包源不保证包含锁定版本；Dependabot 升级后，这一差距立刻暴露。CI 可以装锁定依赖，但 Demo 没有使用 CI 的构建产物。
 
