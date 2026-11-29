@@ -50,6 +50,9 @@ jobs:
       - name: Check public npm registry
         if: steps.gate.outputs.run == 'true'
         run: node scripts/check-lockfile-registry.mjs
+      - name: Decisions index
+        if: steps.gate.outputs.run == 'true' && matrix.lane == 'unit' && matrix.shard == 1
+        run: node scripts/gen-decisions-index.mjs --check
       - name: Install dependencies
         if: steps.gate.outputs.run == 'true'
         run: npm ci --no-audit --no-fund
