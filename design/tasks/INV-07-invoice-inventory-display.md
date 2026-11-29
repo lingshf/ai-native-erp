@@ -37,7 +37,7 @@
 - 拒绝提示：沿用 `InvoiceErrorBar`，在原文案下加一组固定标签的事实（不用占位符，与现有标签体系一致）：
   - 日期链：最早可用日期；教学模式下解释 INV-A 为什么不允许补录。
   - 库存不足：商品、可用量、需求量。
-  - 取消被拒：之后的发票，逐张链接到 `#/trade-invoices?company=<c>&invoice=<documentId>`。
+  - 取消被拒：之后的发票，逐张链接到 `#/trade-invoices?company=<c>&invoice=<documentId>`。用 React Router `Link`（与来源订单链接相同），不用原生 `<a href="#…">`：原生链接按 Enter 时，先经过页面的离开守卫，地址变化后又经过常驻的历史守卫，脏草稿会被问两次，第二次被拒就留在原页（QA 6101937358）。用 `Link` 只问一次。
   - 贷项不支持：只显示文案。
   - 有字段位置时给“转到字段”按钮，聚焦对应输入框（行输入框新增 `id="tinv-line-<序号>-<字段>"`）。
 - 确认时（设计 §5 C1–C3）：
@@ -72,7 +72,7 @@
 | 6 | 确认时 C2：自动重新预览，提示库存成本已变化，确认可再次使用且用新指纹 | 组件测试 | 同上 | “refreshes the preview when inventory cost changed …” |
 | 7 | 确认时 C3：提示同预览，预览清除，确认不可用 | 组件测试 | 同上 | “withdraws the preview when confirm finds …”（参数齐全；库存不足、日期链各缺参数一例） |
 | 8 | 回执显示库存行数量与成本 | 组件测试 | 同上 | “shows receipt cost …” |
-| 9 | 调整页取消被拒：文案 + 之后的发票链接（href 正确）；贷项不支持：文案 | 组件测试 | 同上 | `trade-adjustments.test.tsx`“explains inventory rejections …” |
+| 9 | 调整页取消被拒：文案 + 之后的发票链接（href 正确）；贷项不支持：文案 | 组件测试 | 同上 | `trade-adjustments.test.tsx`“explains inventory rejections …”；脏草稿时离开只问一次：拒绝则留在原页并保留草稿，接受则打开目标发票的详情。见 `trade-invoice-links.test.tsx` 中的“INV-07 later-invoice link from a rejected cancel”。改回原生 `<a>` 时，“接受”用例会失败（问了 2 次） |
 | 10 | 英文标签渲染 | 组件测试 | 同上 | 验收 2 用例切英文断言 |
 | 11 | 390 与 1440：页面级 `scrollWidth <= innerWidth`；中 / 红、英 / 绿；键盘 Tab 到“转到字段”Enter 聚焦 | 真实 Chrome 取证 | Windows 本机 Chrome（R3/4207，协调者批准后） | “证据要求” |
 
@@ -120,7 +120,7 @@
 ## 证据要求
 
 - 门禁：`npm run typecheck`、`npm run check`、`npm run check:boundaries`、`npm run build`；相关 vitest（`trade-invoices`、`trade-adjustments`）。本机缺 vitest 5.1.2 时临时用 5.1.0，以 CI 为准。
-- 真实 Chrome（验收 11）：获批 R3/4207 后，在最终 head 上 build，固定数据：一个库存商品先采购后销售（含一次负毛利），一次超量销售触发库存不足。脚本在 `INV-07-evidence/`（取证用，非产品代码）：`steps-inv07.ps1` 交给 `scripts/slot/slot-run.ps1`；`run-inv07.ps1 -SkipCapture` 用作 dry-run。按 D670，打开调整页“之后的发票”链接（截图 08）放在所有组合的 01–07 之后统一执行；对话框与导航等待都有 15 秒上限，超时即失败退出，不会挂住。
+- 真实 Chrome（验收 11）：获批 R3/4207 后，在最终 head 上 build，固定数据：一个库存商品先采购后销售（含一次负毛利），一次超量销售触发库存不足。脚本在 `INV-07-evidence/`（取证用，非产品代码）：`steps-inv07.ps1` 交给 `scripts/slot/slot-run.ps1`；`run-inv07.ps1 -SkipCapture` 用作 dry-run。按 D670，打开调整页“之后的发票”链接（截图 08）放在所有组合的 01–07 之后统一执行；对话框与导航等待都有 15 秒上限，超时即失败退出，不会挂住。第 8 步会记录并接受每一个对话框，并断言只弹出一次 confirm。
 
   | 视口 | 测量 | 阈值 | 来源 |
   | --- | --- | --- | --- |

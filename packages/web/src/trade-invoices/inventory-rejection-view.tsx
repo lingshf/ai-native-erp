@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import type { LabelKey } from "../ui/index.ts";
 import {
   fieldId,
-  invoiceLink,
+  invoicePath,
   rejectionKey,
   type InventoryRejection,
 } from "./inventory-rejection.ts";
@@ -34,11 +35,13 @@ function facts(
   }
 }
 
+// Router links, like the source order link: a native fragment link would pass the leave guard twice
+// (the click, then the address change), so one accepted leave could still be refused.
 function laterLinks(rejection: { laterDocuments: string[] }, company: string) {
   return rejection.laterDocuments.map((documentId, index) => (
     <span key={documentId}>
       {index > 0 && ", "}
-      <a href={invoiceLink(company, documentId)}>{documentId}</a>
+      <Link to={invoicePath(company, documentId)}>{documentId}</Link>
     </span>
   ));
 }

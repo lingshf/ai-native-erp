@@ -58,8 +58,9 @@ export function inventoryRejection(error: unknown): InventoryRejection | null {
   return fromParams(error.detail.params);
 }
 
-export const invoiceLink = (company: string, documentId: string) =>
-  `#/trade-invoices?${new URLSearchParams({ company, invoice: documentId })}`;
+/** Router path of an invoice's detail on the invoice page (it reads `company` and `invoice`). */
+export const invoicePath = (company: string, documentId: string) =>
+  `/trade-invoices?${new URLSearchParams({ company, invoice: documentId })}`;
 
 /** The id of the entry input an error path points at: header fields and line fields. */
 export function fieldId(path: string): string {

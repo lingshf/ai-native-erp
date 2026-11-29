@@ -164,14 +164,14 @@ async function openLaterLink(page, hrefs) {
   const tabs = await tabTo(page, (f) => f.tag === "A" && hrefs.includes(f.href), "later invoice link");
   const href = (await focused(page)).href;
   // With a dialog listener present, Enter stalls until the handler runs, so register it before pressing.
+  // Every dialog is recorded and accepted: leaving must ask exactly once (QA 6101937358).
   page.removeAllListeners("dialog");
-  let leave = null;
-  page.once("dialog", async (dialog) => {
-    leave = { type: dialog.type(), message: dialog.message() };
+  const asked = [];
+  page.on("dialog", async (dialog) => {
+    asked.push({ type: dialog.type(), message: dialog.message() });
     await dialog.accept();
   });
   await within(WAIT_MS, "Enter on later invoice link", page.keyboard.press("Enter"));
-  must(leave?.type === "confirm", `leave guard ${JSON.stringify(leave)}`);
   const id = new URLSearchParams(href.split("?")[1]).get("invoice");
   // The list rewrites its filters into the address, so compare the `invoice` parameter, not the whole hash.
   await page.waitForFunction(
@@ -181,7 +181,8 @@ async function openLaterLink(page, hrefs) {
   );
   const detail = page.getByRole("dialog");
   await detail.waitFor({ timeout: WAIT_MS });
-  return { tabs, opened: href, leaveGuard: leave.message, hash: await page.evaluate(() => location.hash), detail: (await detail.textContent()).slice(0, 160) };
+  must(asked.length === 1 && asked[0].type === "confirm", `leave guard asked ${JSON.stringify(asked)}`);
+  return { tabs, opened: href, leaveGuard: asked, hash: await page.evaluate(() => location.hash), detail: (await detail.textContent()).slice(0, 160) };
 }
 
 const errorsByTag = new Map();
