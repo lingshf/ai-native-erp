@@ -18,6 +18,9 @@ const ALLOWED_PREFIXES = ROOTS.map((root) => `${root}/`);
 // FIFOs are refused, so unpacking can never write through a link.
 const ALLOWED_TYPES = new Set(["-", "d"]);
 const SHA = /^[0-9a-f]{40}$/;
+const NON_ASCII = /[^\x20-\x7e]/u;
+// Directory names that hold a package's tests, never loaded at run time (D682).
+const TEST_DIRS = new Set(["test", "tests", "__tests__", "fixtures", "__fixtures__"]);
 // The Windows tar is bsdtar; a GNU tar earlier on PATH would list members differently.
 const TAR =
   process.platform === "win32"
@@ -139,14 +142,30 @@ function* walkEntries(root, rel, excluded) {
 const walkRoots = (target, excluded) =>
   ROOTS.flatMap((root) => [...walkEntries(target, root, excluded)]);
 
-// Windows bsdtar 3.8.9 crashes (0xC0000005) when packing names outside the ANSI code page and
-// mangles them when unpacking (libarchive#3695), so such names are refused before tar runs.
-function assertTarSafeNames(entries) {
-  const unsafe = entries.map(({ path }) => path).filter((path) => /[^\x20-\x7e]/u.test(path));
-  if (unsafe.length)
+// D682: Windows bsdtar 3.8.9 crashes (0xC0000005) when packing names outside the ANSI code page
+// and mangles them when unpacking (libarchive#3695). Such paths are left out of the archive and
+// listed in the manifest, but only when they sit under a test or fixture directory of a package:
+// silently dropping a runtime file would break the Demo instead of failing here.
+function selectNonAsciiExclusions(entries) {
+  const nonAscii = entries.map(({ path }) => path).filter((path) => NON_ASCII.test(path));
+  const topmost = nonAscii.filter(
+    (path) =>
+      !isExcluded(
+        path,
+        nonAscii.filter((dir) => dir !== path),
+      ),
+  );
+  const runtime = topmost.filter((path) => !isTestOnlyPath(path));
+  if (runtime.length)
     throw new Error(
-      `${unsafe.length} path(s) with non-ASCII characters; Windows tar cannot pack them (libarchive#3695):\n${unsafe.join("\n")}`,
+      `non-ASCII path(s) outside test or fixture directories; Windows tar cannot pack them (libarchive#3695, D682):\n${runtime.join("\n")}`,
     );
+  return topmost;
+}
+
+function isTestOnlyPath(path) {
+  const parents = path.split("/").slice(0, -1);
+  return path.startsWith("node_modules/") && parents.some((dir) => TEST_DIRS.has(dir));
 }
 
 // Logged, not fatal (CI-05 decision 8): native build metadata may record the build path harmlessly.
@@ -163,7 +182,7 @@ function reportContentMentions(target, entries, needles) {
   for (const file of hits) console.log(`  ${file}`);
 }
 
-function buildManifest({ target, toolCommit, links, archive, members }) {
+function buildManifest({ target, toolCommit, links, nonAscii, archive, members }) {
   const archiveBytes = readFileSync(archive);
   return {
     commit: git(target, "rev-parse", "HEAD"),
@@ -179,6 +198,7 @@ function buildManifest({ target, toolCommit, links, archive, members }) {
     bytes: archiveBytes.length,
     archiveSha256: sha256(archiveBytes),
     excludedLinks: links,
+    excludedNonAscii: nonAscii,
     workflowRunId: process.env.GITHUB_RUN_ID ?? null,
   };
 }
@@ -192,6 +212,8 @@ function summarize(members, manifest) {
       `  ${prefix}: ${members.filter((member) => member.name.startsWith(prefix)).length}`,
     );
   console.log(`excluded workspace links: ${manifest.excludedLinks.join(", ")}`);
+  console.log(`excluded non-ASCII paths (D682): ${manifest.excludedNonAscii.length}`);
+  for (const path of manifest.excludedNonAscii) console.log(`  ${path}`);
   console.log(JSON.stringify(manifest, null, 2));
 }
 
@@ -203,13 +225,14 @@ function main() {
   mkdirSync(out, { recursive: true });
 
   const entries = walkRoots(target, excluded);
-  assertTarSafeNames(entries);
-  packArchive(target, archive, excluded);
+  const nonAscii = selectNonAsciiExclusions(entries);
+  packArchive(target, archive, [...excluded, ...nonAscii]);
   const members = listMembers(archive);
   assertMembers(members, excluded, needles);
-  reportContentMentions(target, entries, needles);
+  const packed = entries.filter(({ path }) => !isExcluded(path, nonAscii));
+  reportContentMentions(target, packed, needles);
 
-  const manifest = buildManifest({ target, toolCommit, links, archive, members });
+  const manifest = buildManifest({ target, toolCommit, links, nonAscii, archive, members });
   const manifestText = `${JSON.stringify(manifest, null, 2)}\n`;
   if (needles.some((needle) => manifestText.includes(needle)))
     throw new Error("manifest contains the CI checkout path");

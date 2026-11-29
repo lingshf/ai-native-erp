@@ -132,6 +132,10 @@ function Assert-Manifest([string]$Dir, [string]$Head, $Lock, $Runtime) {
   if ($mismatches) { Stop-Fetch $ExitManifest "manifest does not match: $($mismatches -join '; ')" }
   Write-Step "manifest ok: $(($ManifestChecks | ForEach-Object { "$_=$($expected[$_])" }) -join ' ')"
   Write-Step "manifest run=$($manifest.workflowRunId) event=$($manifest.event) toolCommit=$($manifest.toolCommit) files=$($manifest.files) bytes=$($manifest.bytes)"
+  # D682: paths Windows tar cannot pack (libarchive#3695) are left out at pack time; list them.
+  $nonAscii = @($manifest.excludedNonAscii | Where-Object { $_ })
+  Write-Step "excluded non-ASCII paths (D682): $($nonAscii.Count)"
+  foreach ($path in $nonAscii) { Write-Step "  $path" }
   $archive
 }
 
