@@ -32,8 +32,8 @@ import {
   type TradeHistoryExpected,
 } from "./trade-history.ts";
 
-const warmups = 4;
-const samples = 24;
+export const warmups = 4;
+export const samples = 24;
 const repeats = 3;
 const concurrentReports = 3;
 const output = resolve("artifacts", "ci", "trade");
@@ -71,7 +71,7 @@ export function summarizeTradeSamples(rawMs: readonly number[], budgetMs: number
   };
 }
 
-function machine() {
+export function machine() {
   return {
     hostname: hostname(),
     node: process.version,
@@ -115,7 +115,7 @@ async function stopChild(child: ChildProcess) {
   }
 }
 
-async function startProduction(filename: string) {
+export async function startProduction(filename: string) {
   const port = await unusedPort();
   const origin = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [join(root, "packages", "infra", "src", "main.ts")], {
