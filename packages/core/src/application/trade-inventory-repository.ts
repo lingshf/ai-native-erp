@@ -1,12 +1,13 @@
 // INV-03: the inventory rows and the reads / writes trade posting needs, always inside the
 // posting transaction. Infra storage maps these to `inventory_*` (migration 021).
+import type { InventoryMovementKind } from "./inventory.ts";
+
 export const inventoryMovementKinds = [
   "receipt",
   "issue",
   "receipt_reversal",
   "issue_reversal",
-] as const;
-export type InventoryMovementKind = (typeof inventoryMovementKinds)[number];
+] as const satisfies readonly InventoryMovementKind[];
 
 /** One row of `inventory_movements`; `sequence` is assigned on insert. */
 export interface InventoryMovement {

@@ -1,20 +1,20 @@
 # INV-03 采购入库过账与采购发票取消
 
-- Sprint：S34（[库存设计 §11](../inventory-design.md#11-任务切片d653)）　依赖：INV-01a、INV-01b、INV-02（均已合并，main `9d7dcfb`）　分支：`lingshf-inv-03-purchase-receipt-posting`
+- Sprint：S34（[库存设计 §11](../inventory-design.md#11-任务切片d653)）　依赖：INV-01a、INV-01b、INV-02（均已合并）；rebase 到 main `d3d923f`（含 INV-06 #496）　分支：`lingshf-inv-03-purchase-receipt-posting`
 - 冲突域（逐个列文件）：
   - 新增（core）：`packages/core/src/application/trade-inventory-{repository,errors,lines,dates,receipt,cancel,credit}.ts`；
   - 新增（infra）：`packages/infra/src/storage/inventory-repository.ts`（把 INV-01a 的读写原语组合成 core 接口，并加高水位、之后发票、取层三个查询）；
   - 新增测试：`packages/infra/test/application/trade-inventory-receipt.test.ts`、`packages/infra/test/http/inventory-errors.test.ts`；
   - 热点挂接点：`packages/core/src/application/trade-documents.ts`、`packages/core/src/domain/trade-documents.ts`（规则名与库存类型）；
   - 契约：`packages/core/src/contracts/trade-documents.ts`，定义预览与回执中 `inventory` 的整体结构，以及入库行；
-  - 小改动：`posting-adapters.ts`（TRADE 登记 INVENTORY）、`trade-action-{cancel,context,credit}.ts`、`trade-adjustments.ts`、`trade-invoice-{calculation,account-roles}.ts`、`master-data.ts`（core 仓储接口加库存）、`application/index.ts`（导出）；`infra/src/storage/{inventory-rows,master-data}.ts`、`infra/src/http/errors.ts`（`params` 透传）；
+  - 小改动：`posting-adapters.ts`（TRADE 登记 INVENTORY）、`trade-action-{cancel,context,credit}.ts`、`trade-adjustments.ts`、`trade-invoice-{calculation,account-roles}.ts`、`master-data.ts`（core 仓储接口加库存）、`application/index.ts`（导出）；`infra/src/storage/{inventory-rows,master-data}.ts`、`infra/src/http/errors.ts`（`params` 透传）、`infra/src/workers/protocol.ts`（worker 错误载荷新增 `inventory` 一种，跨线程保留 `reason` 与参数）；
   - 共享单文件：`scripts/test-shard-weights.json`，新增两个测试文件各一行；
   - 受影响的 Web 测试：`packages/web/test/trade-invoices.test.tsx` 的预览夹具补 `inventory: { lines: [] }`，因为契约要求必填。页面代码不改，INV-07 负责显示；
   - **不涉及**：迁移；`http/index.ts`、`App.tsx`、Web 库存页（INV-06，PR #496）；销售出库与销货成本（INV-04）。
 - 类型：应用层过账编排 + 契约
 - 优先级：P1（INV-04、INV-07 的前置）
 
-## 现状（main `9d7dcfb`）
+## 现状（main `9d7dcfb`；rebase 后 `d3d923f`）
 
 - 库存三表与读写原语见 INV-01a（`infra/src/storage/inventory-*.ts`），库存商品主数据见 INV-01b（`type='stock'`，含 `inventoryAccount`、`cogsAccount`），FIFO 纯函数见 INV-02（`domain/inventory-fifo.ts`）。
 - 发票的准备与确认在 `application/trade-documents.ts` 中。`resolveLines` 对 AP 只接受 `expense` 商品，库存商品一律被拒为 `product`。
@@ -29,11 +29,11 @@
 5. **取消（R5–R9）**：现有门槛先行。之后对每个涉及的商品，该发票必须是有效序列中的最后一组，否则拒绝 `INVENTORY_CANCEL_ORDER`；`params.laterDocuments` 列出之后的发票，最多 `INVENTORY_LATER_DOCUMENTS_SHOWN = 10` 张，以逗号分隔。满足条件时，用 FIFO `reverseReceipt` 把层剩余归零（剩余 ≠ 原始时断言失败），并写入 `receipt_reversal` 移动，日期为取消日（R4）。层记录保留。
 6. **贷项**：贷项行指向库存商品发票行时拒绝 `INVENTORY_CREDIT_UNSUPPORTED`，路径为 `lines.<i>.sourceLineId`。
 7. **写入顺序（D656）**：在同一事务内，按发票、凭证、未结项，然后库存移动，最后成本层的顺序写入。取消时先写动作记录，再写冲回移动。审计在最后写入，任何一步失败都整笔回滚。
-8. **错误传输**：`TradeInventoryError` 是 `DomainError("INVALID_INPUT")` 的子类，携带 `tradeDocument` 规则名（`inventoryDateOrder` / `inventoryCancelOrder` / `inventoryCreditUnsupported`）。HTTP 错误体的 `params` 为 `{ reason, ...params }`，其他错误的 `params` 仍为 `{}`。
+8. **错误传输**：`TradeInventoryError` 是 `DomainError("INVALID_INPUT")` 的子类，携带 `tradeDocument` 规则名（`inventoryDateOrder` / `inventoryCancelOrder` / `inventoryCreditUnsupported`）。HTTP 错误体的 `params` 为 `{ reason, ...params }`，其他错误的 `params` 仍为 `{}`。生产环境经 SQLite worker 执行（`main.ts`），worker 只回传安全载荷：`workers/protocol.ts` 为它新增显式的 `kind: "inventory"`，只带 `reason`、`path` 与白名单参数 `earliestDate`、`laterDocuments`（`INVENTORY_ERROR_PARAMS`），主线程据此重建 `TradeInventoryError`。
 
 ## 用户可见变化
 
-- 采购发票与采购订单可以选库存商品；销售方向仍拒绝库存商品（规则 `product`），由 INV-04 开放。
+- 采购发票与采购订单的 API 接受库存商品（页面入口不在本片：采购订单下拉仍只列费用商品）；销售方向仍拒绝库存商品（规则 `product`），由 INV-04 开放。
 - 采购发票含库存商品时，凭证借方由费用科目改为存货科目（含不可抵扣税），并生成一层。
 - 发票预览响应新增 `inventory` 块；含库存行的发票，回执也带 `inventory`。页面暂不显示，由 INV-07 负责。
 - 新增三种拒绝，对应的 `messageKey` 与 `params` 如下：
@@ -79,7 +79,8 @@
 | INV-AC-8 | 对库存行开贷项被拒绝（`INVENTORY_CREDIT_UNSUPPORTED`，路径 `lines.0.sourceLineId`）；非库存行的贷项照常过账，并照旧阻止取消 | 集成测试 | Linux CI | R `AC-8 refuses a credit on a stock line…` |
 | INV-AC-15（采购） | 测试替身让库存写入之后的审计步骤抛错：之后库存三表、凭证、未结项、发票均与事务前相同；同一幂等键重试后只产生一组；重放返回同一回执，也不再写入 | 集成测试 | Linux CI | R `AC-15 a failure after the inventory writes…` |
 | 03-1 零成本与非库存 | 零价入库生成成本 0 的层；非库存发票的计划为空，回执不带 `inventory`，不写入移动 | 集成测试 | Linux CI | R `records a zero-cost receipt…` |
-| 03-2 错误参数 | HTTP 错误体中 `params.reason` 与 `params.earliestDate` 透传，`fieldErrors` 为 `inventoryDateOrder`；其他领域拒绝的 `params` 为 `{}` | 单元测试 | Linux CI | E（两例） |
+| 03-2 错误参数（生产路径） | 经真实 `SqliteExecutor` worker 与 HTTP：发票预览早于高水位返回 400，`params` 为 `{reason: INVENTORY_DATE_ORDER, earliestDate}`；取消非最后一组返回 `{reason: INVENTORY_CANCEL_ORDER, laterDocuments}`；字段错误各自正确。去掉 protocol 修复时该用例失败（`params: {}`） | 集成测试（worker + HTTP） | Linux CI | R `keeps reason, earliestDate and laterDocuments across the SQLite executor` |
+| 03-3 错误格式 | formatter 对 `TradeInventoryError` 输出 `params`；其他领域拒绝的 `params` 为 `{}` | 单元测试 | Linux CI | E（两例） |
 
 ## 边界用例
 
@@ -138,8 +139,8 @@
 
 | 验收 | 命令 | 取证位置 | 核对 |
 | --- | --- | --- | --- |
-| AC-4/6/7/8/15、03-1 | `npx vitest run packages/infra/test/application/trade-inventory-receipt.test.ts` | 本机 + CI | QA |
-| 03-2 | `npx vitest run packages/infra/test/http/inventory-errors.test.ts` | 本机 + CI | QA |
+| AC-4/6/7/8/15、03-1、03-2 | `npx vitest run packages/infra/test/application/trade-inventory-receipt.test.ts` | 本机 + CI | QA |
+| 03-3 | `npx vitest run packages/infra/test/http/inventory-errors.test.ts` | 本机 + CI | QA |
 | 回归 | `npx vitest run packages/infra/test/application/trade-documents.test.ts packages/web/test/trade-invoices.test.tsx` | 本机 + CI | QA |
 | 门禁 | `npm run typecheck`、`npx biome ci .`、`npm run check:boundaries`、`npm run test:boundaries`、`npm run build` | 本机 + CI | Reviewer |
 

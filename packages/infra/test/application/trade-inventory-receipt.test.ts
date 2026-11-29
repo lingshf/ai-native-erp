@@ -16,6 +16,8 @@ import {
 import type { TradeInvoiceCommand, TradeInvoiceLineInput, TradeWrite } from "@erp/core/domain";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { journalTools } from "../../src/storage/journals.ts";
+import { createApi } from "../../src/http/index.ts";
+import { SqliteExecutor } from "../../src/workers/executor.ts";
 import {
   configBase,
   configWindow,
@@ -135,8 +137,8 @@ const purchase = (n: number, day: string, lines: TradeInvoiceLineInput[]): Trade
 const keyOf = (command: TradeInvoiceCommand) => `1${command.documentId.slice(1)}`;
 const postFixed = (command: TradeInvoiceCommand) => post(command, keyOf(command));
 
-async function cancelOn(itemId: string, actionNo: number, day: string) {
-  const command = {
+async function cancelCommand(itemId: string, actionNo: number, day: string) {
+  return {
     company: "DEFAULT",
     actionId: fixedId(actionNo),
     accountingDate: day,
@@ -148,6 +150,9 @@ async function cancelOn(itemId: string, actionNo: number, day: string) {
     relatedRevision: null,
     reason: "Fictional cancellation",
   };
+}
+async function cancelOn(itemId: string, actionNo: number, day: string) {
+  const command = await cancelCommand(itemId, actionNo, day);
   const preview = await ledger.service.previewAction(command);
   return ledger.service.confirmAction({
     command,
@@ -412,5 +417,53 @@ describe("INV-03 rollback (real SQLite)", () => {
     const { movements, layers } = await inventoryRows();
     expect([movements.length, layers.length]).toEqual([1, 1]);
     expect(await foreignKeyProblems()).toEqual([]);
+  });
+});
+
+describe("INV-03 rejection params through the production worker and HTTP", () => {
+  it("keeps reason, earliestDate and laterDocuments across the SQLite executor", async () => {
+    const first = purchase(60, "2026-02-01", [stockLine("L1", "BOLT", "1", "1.00")]);
+    const second = purchase(61, "2026-02-10", [stockLine("L1", "BOLT", "1", "1.00")]);
+    for (const command of [first, second]) await postFixed(command);
+    const early = purchase(62, "2026-02-05", [stockLine("L1", "BOLT", "1", "1.00")]);
+    const cancelFirst = await cancelCommand(first.documentId, 160, "2026-02-10");
+    // The executor owns the writer; reopen an in-process store afterwards for afterEach.
+    await store.close();
+    const executor = await SqliteExecutor.create({ filename: ledger.filename, readers: 2 });
+    const api = await createApi({
+      environment: { ERP_PORT: "0" },
+      allowPortZero: true,
+      ...executor.services(),
+      logError: () => undefined,
+    });
+    try {
+      const host = new URL(await api.listen()).host;
+      const postJson = (url: string, payload: unknown) =>
+        api.app.inject({ method: "POST", url, headers: { host }, payload });
+      const date = await postJson("/api/v1/trade/invoices/preview", early);
+      expect([date.statusCode, date.json()]).toEqual([
+        400,
+        expect.objectContaining({
+          params: { reason: "INVENTORY_DATE_ORDER", earliestDate: "2026-02-10" },
+          fieldErrors: [
+            { path: "accountingDate", messageKey: "api.error.tradeDocument.inventoryDateOrder" },
+          ],
+        }),
+      ]);
+      const order = await postJson("/api/v1/trade/actions/preview", cancelFirst);
+      expect([order.statusCode, order.json()]).toEqual([
+        400,
+        expect.objectContaining({
+          params: { reason: "INVENTORY_CANCEL_ORDER", laterDocuments: second.documentId },
+          fieldErrors: [
+            { path: "itemId", messageKey: "api.error.tradeDocument.inventoryCancelOrder" },
+          ],
+        }),
+      ]);
+    } finally {
+      await api.close();
+      await executor.close();
+      store = createMasterDataStore({ filename: ledger.filename });
+    }
   });
 });
