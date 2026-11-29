@@ -216,7 +216,9 @@ for (const [lang, theme] of langs)
     await shoot(page, `07-cancel-order-${tag}`, want);
     const linkTabs = await tabTo(page, (f) => f.tag === "A" && hrefs.includes(f.href), "later invoice link");
     const linkHref = (await focused(page)).href;
-    // The cancel draft is unsaved, so the page's leave guard asks first; Playwright would dismiss it.
+    // The cancel draft is unsaved, so the page's leave guard asks first. Drop the page-wide
+    // auto-dismiss so this one confirm can be accepted.
+    page.removeAllListeners("dialog");
     const guard = page.waitForEvent("dialog");
     await page.keyboard.press("Enter");
     const leave = await guard;
