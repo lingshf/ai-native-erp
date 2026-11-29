@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import {
   openItemPageSchema,
@@ -22,7 +22,7 @@ export function useActionDraft(company: CompanyDto, onGuard: (guard: Guard) => v
   const [storageFailed, setStorageFailed] = useState(loaded.failed);
   const [preview, setPreview] = useState<TradeActionPreviewDto | null>(null);
   const [receipt, setReceipt] = useState<TradeActionReceiptDto | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ReactNode>(null);
   const [busy, setBusy] = useState(false);
   // The outcome is unknown only after a send failed without a server answer (or on reload),
   // never while the first send is still in flight.

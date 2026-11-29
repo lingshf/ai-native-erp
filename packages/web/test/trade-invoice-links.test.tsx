@@ -744,3 +744,68 @@ describe("TINV-07 company switch, leave confirmation and history", () => {
     expect(go).not.toHaveBeenCalled();
   });
 });
+
+// INV-07 (QA 6101937358): the adjustments page's "later invoices" link leaves a dirty cancel draft
+// through the router, so the shared leave guard asks exactly once per activation.
+describe("INV-07 later-invoice link from a rejected cancel", () => {
+  const rejection = response(
+    {
+      code: "INVALID_REQUEST",
+      messageKey: "api.error.invalidInput",
+      params: { reason: "INVENTORY_CANCEL_ORDER", laterDocuments: documentId },
+      fieldErrors: [{ path: "itemId", messageKey: "api.error.tradeDocument.inventoryCancelOrder" }],
+      requestId: uuid(9),
+      retryable: false,
+    },
+    400,
+  );
+  // A keyboard Enter on a focused link makes the browser dispatch a click with detail 0.
+  const pressEnter = (link: HTMLElement) => {
+    link.focus();
+    if (fireEvent.keyDown(link, { key: "Enter" })) fireEvent.click(link, { detail: 0 });
+  };
+  async function rejectedCancel() {
+    setUp({
+      route: (url) => {
+        if (url.startsWith("/api/v1/trade/open-items"))
+          return response({ items: [detail().openItem], nextCursor: null });
+        if (url === "/api/v1/trade/actions/preview") return rejection.clone();
+        return undefined;
+      },
+    });
+    window.history.replaceState(null, "", "/#/trade-adjustments?company=DEFAULT");
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText(t("tadj.kind")), { target: { value: "cancel" } });
+    const source = await screen.findByRole<HTMLOptionElement>("option", { name: /INV-1/ });
+    fireEvent.change(screen.getByLabelText(t("tadj.source")), { target: { value: source.value } });
+    fireEvent.change(screen.getByLabelText(t("tadj.reason")), { target: { value: "Fictional" } });
+    fireEvent.click(screen.getByRole("button", { name: t("tinv.preview") }));
+    const alert = await screen.findByRole("alert");
+    return () => within(alert).getByRole("link", { name: documentId });
+  }
+
+  it("asks once and stays with the draft when leaving is refused", async () => {
+    const link = await rejectedCancel();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const here = window.location.href;
+    pressEnter(link());
+    await settle();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(confirm).toHaveBeenCalledWith(t("trade.leaveConfirm"));
+    expect(window.location.href).toBe(here);
+    expect(screen.getByLabelText<HTMLInputElement>(t("tadj.reason")).value).toBe("Fictional");
+  });
+
+  it("asks once and opens the later invoice's detail when leaving is accepted", async () => {
+    const link = await rejectedCancel();
+    expect(link().getAttribute("href")).toBe(
+      `#/trade-invoices?company=DEFAULT&invoice=${documentId}`,
+    );
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    pressEnter(link());
+    await screen.findByRole("dialog", { name: dialogTitle });
+    await settle();
+    expect(query().get("invoice")).toBe(documentId);
+    expect(confirm).toHaveBeenCalledTimes(1);
+  });
+});

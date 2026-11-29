@@ -1268,3 +1268,263 @@ describe("trade invoice list filters (TINV-05)", () => {
     expect(confirm).not.toHaveBeenCalled();
   });
 });
+
+// INV-07: stock cost and margin in the preview and receipt, and the inventory rejections.
+describe("trade invoice inventory", () => {
+  type Stock = TradeInvoicePreviewDto["inventory"];
+  type StockLine = Stock["lines"][number];
+  const receiptLine = { lineId: "L1", lineNo: 1, product: "RAW", quantity: "10" };
+  const receipt = (cost: number): StockLine => ({
+    ...receiptLine,
+    kind: "receipt",
+    inventoryAccount: "1400",
+    cost,
+  });
+  const issue = (cost: number, margin: number): StockLine => ({
+    ...receiptLine,
+    kind: "issue",
+    cogsAccount: "6401",
+    cost,
+    margin,
+    consumptions: [{ layerSequence: 1, inventoryAccount: "1400", quantity: "10", cost }],
+  });
+  // Two calculation lines; only the lines named in `stock` move inventory.
+  const stockPreview = (
+    documentId: string,
+    side: "AP" | "AR",
+    stock: Stock,
+    print = fingerprint,
+  ) => {
+    const base = preview(documentId);
+    const second = { ...base.calculation.lines[0]!, id: "L2" };
+    return {
+      ...base,
+      fingerprint: print,
+      side,
+      calculation: { ...base.calculation, lines: [...base.calculation.lines, second] },
+      inventory: stock,
+    };
+  };
+  const rejection = (rule: string, path: string, params: Record<string, string>, status = 400) =>
+    response(
+      {
+        code: status === 409 ? "CONFLICT" : "INVALID_REQUEST",
+        messageKey: "api.error.invalidInput",
+        params,
+        fieldErrors: [{ path, messageKey: `api.error.tradeDocument.${rule}` }],
+        requestId: "00000000-0000-4000-8000-000000000001",
+        retryable: false,
+      },
+      status,
+    );
+  const posted = (documentId: string, inventory?: Stock) =>
+    response(
+      {
+        company: "DEFAULT",
+        documentId,
+        idempotencyKey: "00000000-0000-4000-8000-000000000009",
+        fingerprint,
+        sourceRef: `TRADE:${documentId}`,
+        journalIds: [documentId],
+        poMatch: "matched",
+        gross: 11300,
+        postedAt: "2026-03-31T00:00:00.000Z",
+        ...(inventory ? { inventory } : {}),
+      },
+      201,
+    );
+  type Handler = (documentId: string, body: unknown) => Response;
+  const stubInvoices = (onPreview: Handler, onPost: Handler = (id) => posted(id)) => {
+    const posts: ReturnType<typeof tradeInvoiceConfirmSchema.parse>[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockImplementation(async (path, init) => {
+        const url = String(path);
+        if (url.startsWith("/api/v1/companies"))
+          return response({ items: [company], nextCursor: null });
+        if (url === "/api/v1/trade/invoices/preview") {
+          const command = tradeInvoiceCommandSchema.parse(JSON.parse(String(init?.body)));
+          return onPreview(command.documentId, command);
+        }
+        if (url === "/api/v1/trade/invoices" && init?.method === "POST") {
+          const body = tradeInvoiceConfirmSchema.parse(JSON.parse(String(init.body)));
+          posts.push(body);
+          return onPost(body.command.documentId, body);
+        }
+        if (url.startsWith("/api/v1/trade/invoices?"))
+          return response({ items: [], nextCursor: null });
+        return response({}, 404);
+      }),
+    );
+    return posts;
+  };
+  const fillAndPreview = async () => {
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText(t("tinv.party")), { target: { value: "V1" } });
+    fireEvent.change(screen.getByLabelText(t("tinv.externalInvoice")), {
+      target: { value: "inv-1" },
+    });
+    for (const [field, value] of [
+      ["tinv.product", "RAW"],
+      ["tinv.quantity", "10"],
+      ["tinv.unitPrice", "10"],
+    ] as const)
+      fireEvent.change(screen.getByLabelText(`${t(field)} L1`), { target: { value } });
+    fireEvent.click(screen.getByRole("button", { name: t("tinv.preview") }));
+  };
+  const confirmButton = () =>
+    screen.getByRole<HTMLButtonElement>("button", { name: t("tinv.confirm") });
+  const previewRows = async () => {
+    const region = await screen.findByRole("region", { name: t("tinv.previewTitle") });
+    const table = within(region).getByRole("table", { name: t("tinv.previewTitle") });
+    return within(table).getAllByRole("row");
+  };
+  const cells = (row: HTMLElement | undefined) =>
+    within(row!)
+      .getAllByRole("cell")
+      .map((cell) => cell.textContent);
+  afterEach(() => window.localStorage.clear());
+
+  it("shows receipt cost per stock line, a dash on other lines, zero cost and the posted stock", async () => {
+    const stock = { lines: [receipt(0)] };
+    stubInvoices(
+      (id) => response(stockPreview(id, "AP", stock)),
+      (id) => posted(id, stock),
+    );
+    await fillAndPreview();
+    const [header, first, second, total] = await previewRows();
+    expect(
+      within(header!).getByRole("columnheader", { name: t("tinv.inventory.receiptCost") }),
+    ).toBeTruthy();
+    expect(cells(first).at(-1)).toBe("0.00");
+    expect(cells(second).at(-1)).toBe("—");
+    expect(cells(total).at(-1)).toBe("0.00");
+    fireEvent.click(confirmButton());
+    const status = (await screen.findByText(new RegExp(t("tinv.posted")))).closest<HTMLElement>(
+      "[role=status]",
+    );
+    expect(status?.textContent).toContain(`L1 RAW × 10 · ${t("tinv.inventory.receiptCost")} 0.00`);
+  });
+
+  it("shows issue cost and margin, marks a negative margin and follows the English labels", async () => {
+    stubInvoices((id) => response(stockPreview(id, "AR", { lines: [issue(12000, -2000)] })));
+    await fillAndPreview();
+    const [, first, , total] = await previewRows();
+    expect(cells(first).slice(-2)).toEqual(["120.00", "-20.00"]);
+    expect(cells(total).slice(-2)).toEqual(["120.00", "-20.00"]);
+    expect(within(first!).getByText("-20.00").classList.contains("tinv-negative")).toBe(true);
+    expect(within(first!).getByText("120.00").classList.contains("tinv-negative")).toBe(false);
+    fireEvent.change(screen.getByLabelText(t("shell.language")), { target: { value: "en" } });
+    for (const key of ["tinv.inventory.issueCost", "tinv.inventory.margin"] as const)
+      expect(screen.getByRole("columnheader", { name: label("en", key) })).toBeTruthy();
+  });
+
+  it("explains insufficient stock with the quantities and moves focus to the line quantity", async () => {
+    stubInvoices(() =>
+      rejection("inventoryInsufficientStock", "lines.0.quantity", {
+        reason: "INSUFFICIENT_STOCK",
+        product: "RAW",
+        availableQuantity: "4",
+        requiredQuantity: "10",
+      }),
+    );
+    await fillAndPreview();
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(t("tinv.issue.inventoryInsufficientStock"));
+    for (const fact of [
+      `${t("tinv.product")} RAW`,
+      `${t("tinv.inventory.available")} 4`,
+      `${t("tinv.inventory.required")} 10`,
+    ])
+      expect(alert.textContent).toContain(fact);
+    expect(confirmButton().disabled).toBe(true);
+    fireEvent.click(within(alert).getByRole("button", { name: t("tinv.inventory.locate") }));
+    expect(document.activeElement).toBe(screen.getByLabelText(`${t("tinv.quantity")} L1`));
+  });
+
+  it("explains the inventory date chain, locates the accounting date and teaches why", async () => {
+    window.localStorage.setItem(
+      "erp.workspace.preferences.v1",
+      JSON.stringify({ language: "zh", theme: "red", teaching: true }),
+    );
+    stubInvoices(() =>
+      rejection("inventoryDateOrder", "accountingDate", {
+        reason: "INVENTORY_DATE_ORDER",
+        earliestDate: "2026-04-02",
+      }),
+    );
+    await fillAndPreview();
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(`${t("tinv.inventory.earliestDate")} 2026-04-02`);
+    fireEvent.click(within(alert).getByRole("button", { name: t("tinv.inventory.locate") }));
+    expect(document.activeElement?.id).toBe("tinv-accountingDate");
+    const tip = screen.getByRole("complementary", { name: t("master.teachingTitle") });
+    expect(tip.textContent).toContain(t("tinv.inventory.teachingDateOrder"));
+  });
+
+  it("refreshes the preview when inventory cost changed before confirm and posts the new fingerprint", async () => {
+    let previews = 0;
+    const fresh = "b".repeat(64);
+    const posts = stubInvoices(
+      (id) => {
+        previews += 1;
+        return response(
+          stockPreview(
+            id,
+            "AR",
+            { lines: [issue(9000, 1000)] },
+            previews > 1 ? fresh : fingerprint,
+          ),
+        );
+      },
+      (id, body) =>
+        (body as { fingerprint: string }).fingerprint === fresh
+          ? posted(id)
+          : rejection("stale", "fingerprint", {}, 409),
+    );
+    await fillAndPreview();
+    await previewRows();
+    fireEvent.click(confirmButton());
+    expect((await screen.findByRole("alert")).textContent).toContain(t("tinv.issue.stale"));
+    await waitFor(() => expect(previews).toBe(2));
+    await waitFor(() => expect(confirmButton().disabled).toBe(false));
+    fireEvent.click(confirmButton());
+    await screen.findByText(new RegExp(t("tinv.posted")));
+    expect(posts.map((post) => post.fingerprint)).toEqual([fingerprint, fresh]);
+  });
+
+  // Design §5 C3 keys the withdrawal on the rule; params only decide which facts are shown.
+  it.each([
+    [
+      "too little stock",
+      "inventoryInsufficientStock",
+      "lines.0.quantity",
+      {
+        reason: "INSUFFICIENT_STOCK",
+        product: "RAW",
+        availableQuantity: "0",
+        requiredQuantity: "10",
+      },
+    ],
+    ["too little stock without params", "inventoryInsufficientStock", "lines.0.quantity", {}],
+    [
+      "a date chain break without params",
+      "inventoryDateOrder",
+      "accountingDate",
+      {
+        reason: "INVENTORY_DATE_ORDER",
+      },
+    ],
+  ] as const)("withdraws the preview when confirm finds %s", async (_, rule, path, params) => {
+    stubInvoices(
+      (id) => response(stockPreview(id, "AR", { lines: [issue(9000, 1000)] })),
+      () => rejection(rule, path, params),
+    );
+    await fillAndPreview();
+    await previewRows();
+    fireEvent.click(confirmButton());
+    expect((await screen.findByRole("alert")).textContent).toContain(t(`tinv.issue.${rule}`));
+    expect(screen.queryByRole("region", { name: t("tinv.previewTitle") })).toBeNull();
+    expect(confirmButton().disabled).toBe(true);
+  });
+});

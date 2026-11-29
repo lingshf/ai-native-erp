@@ -4,6 +4,12 @@ import { Badge } from "../ui/components/index.tsx";
 import { poMatchTone } from "../trade-invoice-status.ts";
 import { formatDecimal } from "../decimal-format.ts";
 import type { T } from "./invoice-model.ts";
+import {
+  StockAmountCells,
+  StockHeaderCells,
+  stockAmounts,
+  stockColumns,
+} from "./inventory-columns.tsx";
 
 export function PreviewPanel({
   preview,
@@ -18,6 +24,7 @@ export function PreviewPanel({
 }) {
   const calc = preview.calculation;
   const amountKeys = ["net", "tax", "gross", "deductibleTax", "expense"] as const;
+  const stock = stockColumns(preview);
   return (
     <section className="tinv-preview" aria-label={t("tinv.previewTitle")}>
       <dl className="kpis">
@@ -59,6 +66,7 @@ export function PreviewPanel({
                   {t(`tinv.${key}`)}
                 </th>
               ))}
+              {stock && <StockHeaderCells t={t} columns={stock} />}
             </tr>
           </thead>
           <tbody>
@@ -69,6 +77,13 @@ export function PreviewPanel({
                 {amountKeys.map((key) => (
                   <td key={key}>{money(line[key])}</td>
                 ))}
+                {stock && (
+                  <StockAmountCells
+                    columns={stock}
+                    values={stockAmounts(stock, line.id)}
+                    money={money}
+                  />
+                )}
               </tr>
             ))}
             <tr className="tinv-total">
@@ -78,6 +93,7 @@ export function PreviewPanel({
               {amountKeys.map((key) => (
                 <td key={key}>{money(calc[key])}</td>
               ))}
+              {stock && <StockAmountCells columns={stock} values={stock.totals} money={money} />}
             </tr>
           </tbody>
         </table>

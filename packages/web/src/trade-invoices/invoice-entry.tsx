@@ -1,8 +1,9 @@
-import type { CompanyDto } from "@erp/core/contracts";
+import { Fragment } from "react";
+import type { CompanyDto, TradeInvoicePreviewDto } from "@erp/core/contracts";
 import type { Preferences } from "../ui/index.ts";
 import { formatMinor } from "../reports-data.ts";
 import { MessageBar, TeachingTip } from "../ui/components/index.tsx";
-import type { Guard, T } from "./invoice-model.ts";
+import type { Failure, Guard, T } from "./invoice-model.ts";
 import { bindInvoiceCommands, invoiceEntryContext } from "./invoice-entry-commands.ts";
 import { InvoiceCommandBar } from "./invoice-command-bar.tsx";
 import { InvoiceErrorBar, InvoiceReceiptBar, OrderIntakeBar } from "./invoice-messages.tsx";
@@ -10,6 +11,19 @@ import { InvoiceGeneralTab } from "./invoice-general-tab.tsx";
 import { InvoiceLinesTab } from "./invoice-lines-tab.tsx";
 import { InvoicePreviewTab } from "./invoice-preview-tab.tsx";
 import { useAddLineShortcut, useInvoiceEntryState, useOrderIntake } from "./use-invoice-entry.ts";
+
+// Teaching lines for stock invoices (design §8): the posting effect, and why dates cannot go back.
+const kindTeaching = {
+  receipt: "tinv.inventory.teachingReceipt",
+  issue: "tinv.inventory.teachingIssue",
+} as const;
+function inventoryTeaching(preview: TradeInvoicePreviewDto | null, error: Failure | null) {
+  const kind = preview?.inventory.lines[0]?.kind;
+  const keys = kind ? [kindTeaching[kind]] : [];
+  return error?.inventory?.reason === "INVENTORY_DATE_ORDER"
+    ? [...keys, "tinv.inventory.teachingDateOrder" as const]
+    : keys;
+}
 
 type InvoiceEntryProps = {
   company: CompanyDto;
@@ -54,9 +68,13 @@ export function InvoiceEntry(props: InvoiceEntryProps) {
           pending={pending}
           busy={busy}
           onRetry={commands.post}
+          company={company.code}
+          language={preferences.language}
         />
       )}
-      {receipt && <InvoiceReceiptBar t={t} receipt={receipt} money={money} />}
+      {receipt && (
+        <InvoiceReceiptBar t={t} receipt={receipt} money={money} language={preferences.language} />
+      )}
       {fromOrder && (
         <OrderIntakeBar t={t} fromOrder={fromOrder} busy={busy} onRetry={commands.fillFromOrder} />
       )}
@@ -73,6 +91,12 @@ export function InvoiceEntry(props: InvoiceEntryProps) {
             {t("tinv.fromOrder.teaching")}
           </>
         )}
+        {inventoryTeaching(preview?.value ?? null, error).map((key) => (
+          <Fragment key={key}>
+            <br />
+            {t(key)}
+          </Fragment>
+        ))}
       </TeachingTip>
       <InvoiceGeneralTab
         t={t}

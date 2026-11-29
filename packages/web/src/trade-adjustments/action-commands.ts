@@ -17,6 +17,8 @@ import {
   type T,
 } from "./action-draft.ts";
 import type { ActionDraftState, ActionItemsState } from "./use-action-entry.ts";
+import { inventoryRejection } from "../trade-invoices/inventory-rejection.ts";
+import { adjustmentRejection } from "../trade-invoices/inventory-rejection-view.tsx";
 
 // Everything one render of ActionEntry knows; commands read these render-time values.
 export type ActionEntryContext = ActionDraftState &
@@ -116,7 +118,13 @@ function buildCommand({ company, draft, rows }: ActionEntryContext): TradeAction
   }
 }
 
-function report({ t, setError }: ActionEntryContext, error: unknown) {
+function report({ t, company, setError }: ActionEntryContext, error: unknown) {
+  // INV-07 (D663): inventory rejections of a cancel or credit name the later invoices to link.
+  const rejection = inventoryRejection(error);
+  if (rejection) {
+    setError(adjustmentRejection(t, company.code, rejection));
+    return;
+  }
   const detail = error instanceof MasterDataFailure ? error.detail?.fieldErrors[0] : null;
   setError(
     detail ? `${t("master.error")} ${detail.path}: ${detail.messageKey}` : t("master.error"),
