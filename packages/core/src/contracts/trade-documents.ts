@@ -224,18 +224,44 @@ export const tradeLineMatchSchema = z.strictObject({
   variance: signed,
   withinTolerance: z.boolean(),
 });
-// INV-03 defines the inventory block; INV-04 adds an "issue" variant (cost of sales, margin).
+// The inventory block: INV-03 receipt lines (purchases), INV-04 issue lines (sales).
+const inventoryLineNo = z.number().int().min(1).max(100);
 export const tradeInventoryReceiptLineSchema = z.strictObject({
   kind: z.literal("receipt"),
   lineId,
-  lineNo: z.number().int().min(1).max(100),
+  lineNo: inventoryLineNo,
   product: companyCodeSchema,
   quantity: decimal,
   inventoryAccount: accountCodeSchema,
   cost: minor,
 });
+export const tradeInventoryConsumptionSchema = z.strictObject({
+  layerSequence: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+  inventoryAccount: accountCodeSchema,
+  quantity: decimal,
+  cost: minor,
+});
+export const tradeInventoryIssueLineSchema = z.strictObject({
+  kind: z.literal("issue"),
+  lineId,
+  lineNo: inventoryLineNo,
+  product: companyCodeSchema,
+  quantity: decimal,
+  cogsAccount: accountCodeSchema,
+  cost: minor,
+  /** Line net minus cost; negative when sold below cost. */
+  margin: signed,
+  consumptions: z.array(tradeInventoryConsumptionSchema).min(1),
+});
 export const tradeInventoryPlanSchema = z.strictObject({
-  lines: z.array(z.discriminatedUnion("kind", [tradeInventoryReceiptLineSchema])).max(100),
+  lines: z
+    .array(
+      z.discriminatedUnion("kind", [
+        tradeInventoryReceiptLineSchema,
+        tradeInventoryIssueLineSchema,
+      ]),
+    )
+    .max(100),
 });
 export const tradeInvoicePreviewSchema = z.strictObject({
   fingerprint,

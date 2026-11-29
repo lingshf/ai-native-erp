@@ -1,184 +1,35 @@
 // INV-03: purchase invoices of stock products open FIFO layers in the same transaction and
 // journal (AC-4), keep the per-product date chain (AC-6), cancel only as the last valid group
 // (AC-7), refuse stock credits (AC-8) and roll back as a whole (AC-15). Fixtures are fixed ids.
-import { copyFile, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import Database from "better-sqlite3";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import type { TradeInvoiceCommand, TradeInvoiceLineInput } from "@erp/core/domain";
 import {
-  JournalService,
-  MasterDataService,
-  type MasterDataRepository,
-  TradeDocumentService,
-  TradeMasterService,
-} from "@erp/core/application";
-import type { TradeInvoiceCommand, TradeInvoiceLineInput, TradeWrite } from "@erp/core/domain";
-import { createMasterDataStore } from "../../src/storage/master-data.ts";
-import { journalTools } from "../../src/storage/journals.ts";
-import { createApi } from "../../src/http/index.ts";
-import { SqliteExecutor } from "../../src/workers/executor.ts";
-import {
-  configBase,
-  configWindow,
-  invoice,
-  line,
-  seedTradeTemplate,
-  type TradeLedger,
-  tradeSteps,
-  withReadonly,
-} from "../support/trade-ledger.ts";
+  fixedId,
+  INVENTORY_ACCOUNT,
+  inventoryRejection,
+  inventorySteps,
+  invoiceOnDay,
+  keyOf,
+  stockLine,
+  useInventoryLedger,
+} from "../support/inventory-ledger.ts";
+import { line } from "../support/trade-ledger.ts";
 
-const INVENTORY_ACCOUNT = "1310";
-const stockProduct = (code: string): TradeWrite => ({
-  ...configBase,
-  kind: "tradeProduct",
-  code,
-  data: {
-    ...configWindow,
-    type: "stock",
-    expenseAccount: null,
-    revenueAccount: "4000",
-    inventoryAccount: INVENTORY_ACCOUNT,
-    cogsAccount: "5000",
-    allowedTaxCodes: ["VAT"],
-    defaultDimensions: {},
-  },
-});
-
-/** The trade template plus an INVENTORY control account, two stock products and 50 % deductible VAT. */
-async function seedInventoryTemplate(filename: string) {
-  await seedTradeTemplate(filename);
-  const seedStore = createMasterDataStore({ filename });
-  try {
-    await new MasterDataService(seedStore).saveAccount(
-      "DEFAULT",
-      {
-        code: INVENTORY_ACCOUNT,
-        name: "Inventory",
-        category: "ASSET",
-        reportGroup: "inventory",
-        controlModule: "INVENTORY",
-        purpose: "control",
-        normalSide: "DEBIT",
-        contraOf: null,
-        active: true,
-        manualAllowed: false,
-      },
-      0,
-    );
-    const trade = new TradeMasterService(seedStore);
-    for (const code of ["BOLT", "NUT"]) await trade.save(stockProduct(code));
-    const vat = await trade.get("DEFAULT", "taxCode", "VAT");
-    if (vat.kind !== "taxCode") throw new Error("Missing VAT");
-    await trade.save({
-      ...configBase,
-      kind: "taxCode",
-      code: "VAT",
-      expectedRevision: vat.revision,
-      data: { ...vat.data, deductiblePercent: "50" },
-    });
-  } finally {
-    await seedStore.close();
-  }
-  // Fold the WAL into the file so per-test copies of the template see the extra seed.
-  const raw = new Database(filename);
-  try {
-    raw.pragma("wal_checkpoint(TRUNCATE)");
-  } finally {
-    raw.close();
-  }
-}
-
-let templateDirectory: string, template: string, directory: string;
-let store: ReturnType<typeof createMasterDataStore>;
-const ledger = {} as { -readonly [K in keyof TradeLedger]: TradeLedger[K] };
-beforeAll(async () => {
-  templateDirectory = await mkdtemp(join(tmpdir(), "erp-inv03-template-"));
-  template = join(templateDirectory, "template.sqlite");
-  await seedInventoryTemplate(template);
-});
-afterAll(async () => {
-  if (templateDirectory) await rm(templateDirectory, { recursive: true, force: true });
-});
-beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), "erp-inv03-"));
-  const filename = join(directory, "ledger.sqlite");
-  await copyFile(template, filename);
-  store = createMasterDataStore({ filename });
-  const journals = new JournalService(store, journalTools);
-  Object.assign(ledger, {
-    filename,
-    journals,
-    service: new TradeDocumentService(store, journals, journalTools),
-  });
-});
-afterEach(async () => {
-  await store?.close();
-  if (directory) await rm(directory, { recursive: true, force: true });
-});
-const { counts, post, current } = tradeSteps(ledger);
-
-/** A fixed version-4 uuid per number: documents, actions and idempotency keys. */
-const fixedId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const stockLine = (lineId: string, product: string, quantity: string, unitPrice: string) =>
-  line({ lineId, product, quantity, unitPrice });
+const env = useInventoryLedger("erp-inv03");
+const { ledger } = env;
+const {
+  counts,
+  postFixed,
+  cancelCommand,
+  cancelOn,
+  inventoryRows,
+  foreignKeyProblems,
+  withFailingAudit,
+  overHttp,
+} = inventorySteps(env);
 /** An AP invoice dated `day` throughout. */
 const purchase = (n: number, day: string, lines: TradeInvoiceLineInput[]): TradeInvoiceCommand =>
-  invoice({
-    documentId: fixedId(n),
-    externalInvoice: `INV03-${n}`,
-    accountingDate: day,
-    documentDate: day,
-    taxDate: day,
-    lines,
-  });
-/** Each document's idempotency key: its id with the first digit changed. */
-const keyOf = (command: TradeInvoiceCommand) => `1${command.documentId.slice(1)}`;
-const postFixed = (command: TradeInvoiceCommand) => post(command, keyOf(command));
-
-async function cancelCommand(itemId: string, actionNo: number, day: string) {
-  return {
-    company: "DEFAULT",
-    actionId: fixedId(actionNo),
-    accountingDate: day,
-    documentDate: day,
-    taxDate: day,
-    kind: "cancel" as const,
-    itemId,
-    revision: (await current(itemId)).revision,
-    relatedRevision: null,
-    reason: "Fictional cancellation",
-  };
-}
-async function cancelOn(itemId: string, actionNo: number, day: string) {
-  const command = await cancelCommand(itemId, actionNo, day);
-  const preview = await ledger.service.previewAction(command);
-  return ledger.service.confirmAction({
-    command,
-    fingerprint: preview.fingerprint,
-    idempotencyKey: fixedId(actionNo + 5000),
-    confirmation: "POST",
-  });
-}
-
-const inventoryRows = () =>
-  withReadonly(ledger.filename, (raw) => ({
-    movements: raw
-      .prepare(
-        "SELECT kind,product_id,accounting_date,document_id,line_id,quantity_micros,cost_minor,reverses_sequence FROM inventory_movements ORDER BY sequence",
-      )
-      .all(),
-    layers: raw
-      .prepare(
-        "SELECT product_id,inventory_account,original_quantity_micros,original_cost_minor,remaining_quantity_micros,remaining_cost_minor FROM inventory_layers ORDER BY sequence",
-      )
-      .all(),
-  }));
-const foreignKeyProblems = () =>
-  withReadonly(ledger.filename, (raw) => raw.prepare("PRAGMA foreign_key_check").all());
-const inventoryRejection = (reason: string, path: string, params: object = {}) =>
-  expect.objectContaining({ reason, params, issue: expect.objectContaining({ path }) });
+  invoiceOnDay(n, day, lines);
 
 describe("INV-03 purchase receipts (real SQLite)", () => {
   it("AC-4 debits inventory with the non-deductible tax in the invoice journal and opens one layer", async () => {
@@ -385,32 +236,8 @@ describe("INV-03 rollback (real SQLite)", () => {
         confirmation: "POST",
       });
     const before = { counts: counts(), rows: await inventoryRows() };
-    const failingAudit =
-      <T>(work: (repo: MasterDataRepository) => Promise<T>) =>
-      (repo: MasterDataRepository) =>
-        work(
-          new Proxy(repo, {
-            get(target, key, receiver) {
-              if (key === "businessAudit") return () => Promise.reject(new Error("audit down"));
-              return Reflect.get(target, key, receiver);
-            },
-          }),
-        );
-    const working = ledger.service;
-    ledger.service = new TradeDocumentService(
-      {
-        read: (work) => store.read(work),
-        write: (work) => store.write(failingAudit(work)),
-      },
-      ledger.journals,
-      journalTools,
-    );
-    try {
-      // The store reports the injected failure as a storage error and rolls back.
-      await expect(confirm()).rejects.toMatchObject({ name: "StorageError" });
-    } finally {
-      ledger.service = working;
-    }
+    // The store reports the injected failure as a storage error and rolls back.
+    await withFailingAudit(confirm);
     expect({ counts: counts(), rows: await inventoryRows() }).toEqual(before);
     const receipt = await confirm();
     expect(await confirm()).toEqual(receipt);
@@ -427,21 +254,9 @@ describe("INV-03 rejection params through the production worker and HTTP", () =>
     for (const command of [first, second]) await postFixed(command);
     const early = purchase(62, "2026-02-05", [stockLine("L1", "BOLT", "1", "1.00")]);
     const cancelFirst = await cancelCommand(first.documentId, 160, "2026-02-10");
-    // The executor owns the writer; reopen an in-process store afterwards for afterEach.
-    await store.close();
-    const executor = await SqliteExecutor.create({ filename: ledger.filename, readers: 2 });
-    const api = await createApi({
-      environment: { ERP_PORT: "0" },
-      allowPortZero: true,
-      ...executor.services(),
-      logError: () => undefined,
-    });
-    try {
-      const host = new URL(await api.listen()).host;
-      const postJson = (url: string, payload: unknown) =>
-        api.app.inject({ method: "POST", url, headers: { host }, payload });
+    await overHttp(async (postJson) => {
       const date = await postJson("/api/v1/trade/invoices/preview", early);
-      expect([date.statusCode, date.json()]).toEqual([
+      expect([date.statusCode, date.body]).toEqual([
         400,
         expect.objectContaining({
           params: { reason: "INVENTORY_DATE_ORDER", earliestDate: "2026-02-10" },
@@ -451,7 +266,7 @@ describe("INV-03 rejection params through the production worker and HTTP", () =>
         }),
       ]);
       const order = await postJson("/api/v1/trade/actions/preview", cancelFirst);
-      expect([order.statusCode, order.json()]).toEqual([
+      expect([order.statusCode, order.body]).toEqual([
         400,
         expect.objectContaining({
           params: { reason: "INVENTORY_CANCEL_ORDER", laterDocuments: second.documentId },
@@ -460,10 +275,6 @@ describe("INV-03 rejection params through the production worker and HTTP", () =>
           ],
         }),
       ]);
-    } finally {
-      await api.close();
-      await executor.close();
-      store = createMasterDataStore({ filename: ledger.filename });
-    }
+    });
   });
 });

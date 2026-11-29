@@ -1,4 +1,5 @@
 import { DomainError, type TradeDocumentIssue } from "@erp/core/domain";
+import { INSUFFICIENT_STOCK } from "../domain/inventory-fifo.ts";
 
 // design/inventory-design.md §5: the error codes INV-A names; HTTP returns them as params.reason.
 export const INVENTORY_DATE_ORDER = "INVENTORY_DATE_ORDER";
@@ -9,6 +10,7 @@ const issueRules = {
   [INVENTORY_DATE_ORDER]: "inventoryDateOrder",
   [INVENTORY_CANCEL_ORDER]: "inventoryCancelOrder",
   [INVENTORY_CREDIT_UNSUPPORTED]: "inventoryCreditUnsupported",
+  [INSUFFICIENT_STOCK]: "inventoryInsufficientStock",
 } as const satisfies Record<string, TradeDocumentIssue["rule"]>;
 export type TradeInventoryReason = keyof typeof issueRules;
 

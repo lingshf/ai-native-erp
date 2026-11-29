@@ -1,0 +1,283 @@
+// INV-03/INV-04: the real-SQLite inventory ledger shared by the receipt and issue tests — the
+// trade template plus an INVENTORY account, stock products BOLT / NUT and 50 % deductible VAT,
+// fixed ids, raw inventory rows, cancellation and a confirm whose audit write fails.
+import { copyFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import Database from "better-sqlite3";
+import { afterAll, afterEach, beforeAll, beforeEach, expect } from "vitest";
+import {
+  JournalService,
+  MasterDataService,
+  type MasterDataRepository,
+  TradeDocumentService,
+  TradeMasterService,
+} from "@erp/core/application";
+import type { TradeInvoiceCommand, TradeInvoiceLineInput, TradeWrite } from "@erp/core/domain";
+import { journalTools } from "../../src/storage/journals.ts";
+import { createMasterDataStore } from "../../src/storage/master-data.ts";
+import { createApi } from "../../src/http/index.ts";
+import { SqliteExecutor } from "../../src/workers/executor.ts";
+import {
+  configBase,
+  configWindow,
+  invoice,
+  line,
+  seedTradeTemplate,
+  type TradeLedger,
+  tradeSteps,
+  withReadonly,
+} from "./trade-ledger.ts";
+
+export const INVENTORY_ACCOUNT = "1310";
+const stockProduct = (code: string): TradeWrite => ({
+  ...configBase,
+  kind: "tradeProduct",
+  code,
+  data: {
+    ...configWindow,
+    type: "stock",
+    expenseAccount: null,
+    revenueAccount: "4000",
+    inventoryAccount: INVENTORY_ACCOUNT,
+    cogsAccount: "5000",
+    allowedTaxCodes: ["VAT"],
+    defaultDimensions: {},
+  },
+});
+
+async function seedInventoryTemplate(filename: string) {
+  await seedTradeTemplate(filename);
+  const seedStore = createMasterDataStore({ filename });
+  try {
+    await new MasterDataService(seedStore).saveAccount(
+      "DEFAULT",
+      {
+        code: INVENTORY_ACCOUNT,
+        name: "Inventory",
+        category: "ASSET",
+        reportGroup: "inventory",
+        controlModule: "INVENTORY",
+        purpose: "control",
+        normalSide: "DEBIT",
+        contraOf: null,
+        active: true,
+        manualAllowed: false,
+      },
+      0,
+    );
+    const trade = new TradeMasterService(seedStore);
+    for (const code of ["BOLT", "NUT"]) await trade.save(stockProduct(code));
+    const vat = await trade.get("DEFAULT", "taxCode", "VAT");
+    if (vat.kind !== "taxCode") throw new Error("Missing VAT");
+    await trade.save({
+      ...configBase,
+      kind: "taxCode",
+      code: "VAT",
+      expectedRevision: vat.revision,
+      data: { ...vat.data, deductiblePercent: "50" },
+    });
+  } finally {
+    await seedStore.close();
+  }
+  // Fold the WAL into the file so per-test copies of the template see the extra seed.
+  const raw = new Database(filename);
+  try {
+    raw.pragma("wal_checkpoint(TRUNCATE)");
+  } finally {
+    raw.close();
+  }
+}
+
+/** A fixed version-4 uuid per number: documents, actions and idempotency keys. */
+export const fixedId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+export const stockLine = (lineId: string, product: string, quantity: string, unitPrice: string) =>
+  line({ lineId, product, quantity, unitPrice });
+/** An invoice dated `day` throughout; AP from V1 unless `changes` says otherwise. */
+export const invoiceOnDay = (
+  n: number,
+  day: string,
+  lines: TradeInvoiceLineInput[],
+  changes: Partial<TradeInvoiceCommand> = {},
+): TradeInvoiceCommand =>
+  invoice({
+    documentId: fixedId(n),
+    externalInvoice: `INV-${n}`,
+    accountingDate: day,
+    documentDate: day,
+    taxDate: day,
+    lines,
+    ...changes,
+  });
+/** Each document's idempotency key: its id with the first digit changed. */
+export const keyOf = (command: TradeInvoiceCommand) => `1${command.documentId.slice(1)}`;
+export const inventoryRejection = (reason: string, path: string, params: object = {}) =>
+  expect.objectContaining({ reason, params, issue: expect.objectContaining({ path }) });
+
+/** The test's ledger on a fresh copy of the seeded template, with its open store. */
+export interface InventoryTestLedger {
+  readonly ledger: TradeLedger;
+  store: ReturnType<typeof createMasterDataStore>;
+}
+
+/** Registers the vitest hooks that give every test its own copy of the inventory template. */
+export function useInventoryLedger(prefix: string): InventoryTestLedger {
+  let templateDirectory: string, template: string, directory: string;
+  const ledger = {} as { -readonly [K in keyof TradeLedger]: TradeLedger[K] };
+  const env = { ledger } as InventoryTestLedger;
+  beforeAll(async () => {
+    templateDirectory = await mkdtemp(join(tmpdir(), `${prefix}-template-`));
+    template = join(templateDirectory, "template.sqlite");
+    await seedInventoryTemplate(template);
+  });
+  afterAll(async () => {
+    if (templateDirectory) await rm(templateDirectory, { recursive: true, force: true });
+  });
+  beforeEach(async () => {
+    directory = await mkdtemp(join(tmpdir(), `${prefix}-`));
+    const filename = join(directory, "ledger.sqlite");
+    await copyFile(template, filename);
+    env.store = createMasterDataStore({ filename });
+    const journals = new JournalService(env.store, journalTools);
+    Object.assign(ledger, {
+      filename,
+      journals,
+      service: new TradeDocumentService(env.store, journals, journalTools),
+    });
+  });
+  afterEach(async () => {
+    await env.store?.close();
+    if (directory) await rm(directory, { recursive: true, force: true });
+  });
+  return env;
+}
+
+/** Posting, cancellation, raw rows and failure injection on the test's ledger. */
+export function inventorySteps(env: InventoryTestLedger) {
+  const { ledger } = env;
+  const steps = tradeSteps(ledger);
+  const postFixed = (command: TradeInvoiceCommand) => steps.post(command, keyOf(command));
+  async function cancelCommand(itemId: string, actionNo: number, day: string) {
+    return {
+      company: "DEFAULT",
+      actionId: fixedId(actionNo),
+      accountingDate: day,
+      documentDate: day,
+      taxDate: day,
+      kind: "cancel" as const,
+      itemId,
+      revision: (await steps.current(itemId)).revision,
+      relatedRevision: null,
+      reason: "Fictional cancellation",
+    };
+  }
+  async function cancelOn(itemId: string, actionNo: number, day: string) {
+    const command = await cancelCommand(itemId, actionNo, day);
+    const preview = await ledger.service.previewAction(command);
+    return ledger.service.confirmAction({
+      command,
+      fingerprint: preview.fingerprint,
+      idempotencyKey: fixedId(actionNo + 5000),
+      confirmation: "POST",
+    });
+  }
+  const inventoryRows = () =>
+    withReadonly(ledger.filename, (raw) => ({
+      movements: raw
+        .prepare(
+          "SELECT kind,product_id,accounting_date,document_id,line_id,quantity_micros,cost_minor,reverses_sequence FROM inventory_movements ORDER BY sequence",
+        )
+        .all(),
+      layers: raw
+        .prepare(
+          "SELECT product_id,inventory_account,original_quantity_micros,original_cost_minor,remaining_quantity_micros,remaining_cost_minor FROM inventory_layers ORDER BY sequence",
+        )
+        .all(),
+    }));
+  const consumptionRows = () =>
+    withReadonly(ledger.filename, (raw) =>
+      raw
+        .prepare(
+          "SELECT movement_sequence,layer_sequence,inventory_account,quantity_micros,cost_minor FROM inventory_consumptions ORDER BY movement_sequence,layer_sequence",
+        )
+        .all(),
+    );
+  const foreignKeyProblems = () =>
+    withReadonly(ledger.filename, (raw) => raw.prepare("PRAGMA foreign_key_check").all());
+  /** Everything a refused or rolled-back write must leave unchanged. */
+  const snapshot = async () => ({
+    counts: steps.counts(),
+    rows: await inventoryRows(),
+    consumptions: await consumptionRows(),
+  });
+  /** Runs `write` with every audit write failing: the store rolls the transaction back. */
+  async function withFailingAudit(write: () => Promise<unknown>) {
+    const failingAudit =
+      <T>(work: (repo: MasterDataRepository) => Promise<T>) =>
+      (repo: MasterDataRepository) =>
+        work(
+          new Proxy(repo, {
+            get(target, key, receiver) {
+              if (key === "businessAudit") return () => Promise.reject(new Error("audit down"));
+              return Reflect.get(target, key, receiver);
+            },
+          }),
+        );
+    const working = ledger.service;
+    ledger.service = new TradeDocumentService(
+      {
+        read: (work) => env.store.read(work),
+        write: (work) => env.store.write(failingAudit(work)),
+      },
+      ledger.journals,
+      journalTools,
+    );
+    try {
+      await expect(write()).rejects.toMatchObject({ name: "StorageError" });
+    } finally {
+      ledger.service = working;
+    }
+  }
+  /** Runs `requests` against the production worker executor and HTTP API on the ledger file. */
+  async function overHttp(
+    requests: (postJson: (url: string, payload: unknown) => Promise<HttpReply>) => Promise<void>,
+  ) {
+    // The executor owns the writer; reopen an in-process store afterwards for afterEach.
+    await env.store.close();
+    const executor = await SqliteExecutor.create({ filename: ledger.filename, readers: 2 });
+    const api = await createApi({
+      environment: { ERP_PORT: "0" },
+      allowPortZero: true,
+      ...executor.services(),
+      logError: () => undefined,
+    });
+    try {
+      const host = new URL(await api.listen()).host;
+      await requests(async (url, payload) => {
+        const reply = await api.app.inject({ method: "POST", url, headers: { host }, payload });
+        return { statusCode: reply.statusCode, body: reply.json() };
+      });
+    } finally {
+      await api.close();
+      await executor.close();
+      env.store = createMasterDataStore({ filename: ledger.filename });
+    }
+  }
+  return {
+    ...steps,
+    postFixed,
+    cancelCommand,
+    cancelOn,
+    inventoryRows,
+    consumptionRows,
+    foreignKeyProblems,
+    snapshot,
+    withFailingAudit,
+    overHttp,
+  };
+}
+
+export interface HttpReply {
+  readonly statusCode: number;
+  readonly body: unknown;
+}

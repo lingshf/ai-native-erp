@@ -1,7 +1,12 @@
 import type { TradeInventoryRepository } from "@erp/core/application";
 import { inventoryLayerRow } from "./inventory-rows.ts";
-import { inventoryMovementsOfDocument } from "./inventory-reads.ts";
 import {
+  inventoryConsumptionsOfMovement,
+  inventoryMovementsOfDocument,
+  openInventoryLayers,
+} from "./inventory-reads.ts";
+import {
+  insertInventoryConsumption,
   insertInventoryLayer,
   insertInventoryMovement,
   updateInventoryLayerRemaining,
@@ -44,8 +49,12 @@ export function inventoryRepository(db: Connection): TradeInventoryRepository {
       );
       return row ? inventoryLayerRow(row) : null;
     },
+    inventoryOpenLayers: (company, product) => openInventoryLayers(db, company, product),
+    inventoryConsumptions: (company, movementSequence) =>
+      inventoryConsumptionsOfMovement(db, company, movementSequence),
     insertInventoryMovement: (movement) => insertInventoryMovement(db, movement),
     insertInventoryLayer: (layer) => insertInventoryLayer(db, layer),
+    insertInventoryConsumption: (consumption) => insertInventoryConsumption(db, consumption),
     updateInventoryLayerRemaining: (layer) => updateInventoryLayerRemaining(db, layer),
   };
 }
