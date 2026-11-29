@@ -37,9 +37,9 @@ test("rejects invalid expectations before acting", async () => {
     [[], { settleMs: 1.5 }, /^step "bad": settleMs must be a positive integer/],
   ];
   for (const [expected, options, message] of invalid) {
-    await assert.rejects(async () => dialogs.step("bad", act, expected, options), (error) => {
-      return error instanceof TypeError && message.test(error.message);
-    });
+    const isExpected = (error: unknown) =>
+      error instanceof TypeError && message.test(error.message);
+    await assert.rejects(async () => dialogs.step("bad", act, expected, options), isExpected);
   }
   assert.equal(acted, false);
   assert.throws(() => watchDialogs(page), /already has a dialog listener/);
