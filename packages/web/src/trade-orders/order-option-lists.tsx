@@ -9,8 +9,16 @@ type OptionQueries = { parties: OptionsQuery; products: OptionsQuery; taxes: Opt
 const active = (query: OptionsQuery, keep: (item: TradeDto) => boolean) =>
   (query.data?.items ?? []).filter((item) => item.active && keep(item));
 
+type ProductType = Extract<TradeDto, { kind: "tradeProduct" }>["data"]["type"];
+
+/** Product types an order or quote on this side may carry (D676). */
+export function allowedProductTypes(side: Draft["side"]): readonly ProductType[] {
+  return side === "AP" ? ["expense", "stock"] : ["service", "stock"];
+}
+
 // The datalist options for the draft's side, and whether any of the three queries failed.
 export function orderOptions({ parties, products, taxes }: OptionQueries, side: Draft["side"]) {
+  const productTypes = allowedProductTypes(side);
   return {
     parties: active(
       parties,
@@ -20,8 +28,7 @@ export function orderOptions({ parties, products, taxes }: OptionQueries, side: 
     ),
     products: active(
       products,
-      (item) =>
-        item.kind === "tradeProduct" && item.data.type === (side === "AP" ? "expense" : "service"),
+      (item) => item.kind === "tradeProduct" && productTypes.includes(item.data.type),
     ),
     taxes: active(taxes, (item) => item.kind === "taxCode"),
     failed: parties.isError || products.isError || taxes.isError,
