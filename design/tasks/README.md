@@ -943,7 +943,7 @@ M1-R3（#78）、M1-R4（#81）已完成。
 | CI-04 | 决定索引 `--check` 进 CI（D680） | 工具（CI） | P1 | — | `.github/workflows/ci.yml`、`full.yml` | 不加 | 不需要 | todo | — |
 | [PROC-10](PROC-10-r3-dialogs.md) | R3 共用对话框模块（D678） | 工具（取证） | P1 | 任务书 | `scripts/r3/`、tooling 测试 | 不加 | 不需要（浏览器证据取自 Linux CI） | todo（任务书评审中） | — |
 | [CI-05](CI-05-demo-bundle.md) | Demo 锁定依赖包：Windows 工件与取包脚本（D681）；合并前为可行性探针，合并后正式取证 | 工具（发布） | P2 | 任务书；CI-04 | 新工作流、`scripts/demo/`、`docs/demo/TEMPLATE.md`、`docs/release/README.md` | 不加 | 需要（正式取证，D442 时段 2） | todo（任务书评审中） | — |
-| PROC-09 | 任务书模板条款：界面内跳转、R3 对话框、夹具时间与 ID（D677–D679） | 流程（文档） | P2 | PROC-10 定模块路径 | `design/tasks/TEMPLATE.md` | 不加 | 不需要 | todo | — |
+| PROC-09 | 任务书模板条款：界面内跳转、R3 对话框、夹具时间与 ID（D677–D679） | 流程（文档） | P2 | PROC-10 定模块路径 | `design/tasks/TEMPLATE.md` | 不加 | 不需要 | 评审中 | — |
 
 ## 知识与文档待办（KDOC，D556）
 
