@@ -59,21 +59,56 @@ export function AccountPicker({
   props: SelectProps;
   t: T;
 }) {
+  // Nested under the accounts page key so its invalidation after a save also refreshes this list.
   const accounts = useQuery({
-    queryKey: ["trade-product-accounts", company.code],
+    queryKey: ["accounts", company.code, "trade-picker"],
     queryFn: ({ signal }) => allAccounts(company.code, signal),
+    refetchOnMount: true,
   });
   const options = (accounts.data ?? []).filter(pickableAccount[field]);
   const savedElsewhere = props.value && !options.some((item) => item.code === props.value);
+  const errorId = `${props.id}-accounts-error`;
   return (
-    <select {...props} required aria-busy={accounts.isPending || undefined}>
-      <option value="">{t("trade.chooseAccount")}</option>
-      {savedElsewhere && <option value={props.value}>{props.value}</option>}
-      {options.map((item) => (
-        <option key={item.code} value={item.code}>
-          {item.code} · {item.name}
-        </option>
-      ))}
-    </select>
+    <>
+      <select
+        {...props}
+        required
+        aria-busy={accounts.isFetching || undefined}
+        aria-describedby={describedBy(props["aria-describedby"], accounts.isError && errorId)}
+      >
+        <option value="">{t(placeholderKey(accounts, options.length))}</option>
+        {savedElsewhere && <option value={props.value}>{props.value}</option>}
+        {options.map((item) => (
+          <option key={item.code} value={item.code}>
+            {item.code} · {item.name}
+          </option>
+        ))}
+      </select>
+      {accounts.isError && (
+        <p role="alert" id={errorId} className="ui-master-error">
+          {t("trade.accountsUnavailable")}{" "}
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => void accounts.refetch()}
+          >
+            {t("master.retry")}
+          </button>
+        </p>
+      )}
+    </>
   );
+}
+
+function placeholderKey(
+  { status }: { status: "pending" | "error" | "success" },
+  optionCount: number,
+): "master.loading" | "trade.noEligibleAccount" | "trade.chooseAccount" {
+  if (status === "pending") return "master.loading";
+  if (status === "success" && optionCount === 0) return "trade.noEligibleAccount";
+  return "trade.chooseAccount";
+}
+
+function describedBy(...ids: (string | false | undefined)[]): string | undefined {
+  return ids.filter(Boolean).join(" ") || undefined;
 }

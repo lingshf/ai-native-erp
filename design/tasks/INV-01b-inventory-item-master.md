@@ -60,6 +60,7 @@
 | AC-14.2 | 存货科目只列 `INVENTORY` 控制科目；销货成本只列 EXPENSE 普通科目 | 组件 + 真实 Chrome | 同上 | 同上 |
 | AC-14.3 | 已保存商品的类型锁定（库存只能选库存，非库存不出现库存） | 组件 + 真实 Chrome | 同上 | 同上 |
 | AC-14.4 | 键盘可完成选择与保存；中英文文案齐全 | 真实 Chrome | 同上 | 取证脚本 |
+| AC-14.5 | 同一标签页在科目页保存后回到商品编辑，下拉立即反映变化；读取失败显示错误与“重试”，加载中、无可用科目各有占位 | 组件（生产 QueryClient） | Linux CI | web `INV-01b refreshes…`、`INV-01b reports a failed…` |
 
 ## 边界用例
 
@@ -69,11 +70,13 @@
 | 已保存的科目不在过滤后的列表（停用或改了用途） | 下拉仍显示该代码，可保留或改选 | AC-14.2 |
 | 隐藏字段残留草稿值 | 提交时按 `null` 发出 | AC-14.1 |
 | 停用、抵减、模块不符的科目 | 不出现在下拉 | AC-14.2 |
+| 科目页停用 / 新增后回到编辑器 | 下拉重读，停用科目消失；无可用科目时占位为“没有可用的启用科目” | AC-14.5 |
+| 科目读取失败 | 下拉下方显示“科目加载失败。”与“重试”，已存代码仍保留 | AC-14.5 |
 | 科目多于一页 | 按 `ACCOUNT_PAGE_SIZE` = 500 翻页取全 | `allAccounts` |
 
 ## 性能考虑
 
-- 科目下拉每法人一次查询（React Query 缓存，键 `trade-product-accounts`），翻页上限 500；不在已测预算路径上。
+- 科目下拉每法人一次查询，键 `['accounts', 法人, 'trade-picker']` 挂在科目页键下，科目页保存后的失效会带上它，编辑器重开时重读；翻页上限 500；不在已测预算路径上。
 
 ## 可读性
 
@@ -97,7 +100,7 @@
 | 验收 | 命令 | 取证位置 | 核对 |
 | --- | --- | --- | --- |
 | AC-2.x | `npx vitest run packages/core/test/domain/trade-master.test.ts packages/infra/test/http/trade-master.test.ts` | 本机 + CI | QA |
-| AC-14.1–14.3 | `npx vitest run packages/web/test/trade-master-stock.test.tsx packages/web/test/trade-master.test.tsx` | 本机 + CI | QA |
+| AC-14.1–14.3、14.5 | `npx vitest run packages/web/test/trade-master-stock.test.tsx packages/web/test/trade-master.test.tsx` | 本机 + CI | QA |
 | AC-14.x | 真实 Chrome（R3/4207 时段，经协调者批准）：中 / 英、红 / 绿主题、键盘路径截图 | PR 评论 | QA |
 | 门禁 | `npm run typecheck`、`npm run check`、`npm run check:boundaries`、`npm run build` | 本机 + CI | Reviewer |
 
