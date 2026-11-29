@@ -6,7 +6,7 @@
   - 紧耦合（不改则行为或测试断开）：`packages/core/src/application/trade-master.ts`（保存时补齐空科目、调用类型锁）；`packages/web/test/trade-orders-fixtures.ts`、`packages/web/test/trade-quotes.test.tsx`（#492 新增的商品 DTO 夹具）与 `packages/infra/test/support/trade-gui/seed.ts`（商品载荷新增两个 `null` 字段，夹具与 GUI 重放指纹须同步）；
   - 共享单文件：`scripts/test-shard-weights.json`（追加新测试文件 `packages/web/test/trade-master-stock.test.tsx` 一行，估计 600 ms）；
   - 受影响的 e2e 断言：真实浏览器的 trade-GUI 场景（`trade-gui-*.slow.test.ts`）比对商品写入指纹，已随 `seed.ts` 更新；
-  - 受影响的文档：无（`docs/` 未描述商品类型枚举）；
+  - 受影响的文档：`docs/user/trade.md` 第 19 行（“配置类型”下拉说明）；配置类型名“非库存商品 / Non-stock products”改为“商品 / Products”，因库存商品也在其中；
   - **不涉及**：迁移（INV-01a 已建列）、`packages/infra/src/http/index.ts`、`App.tsx`、发票过账（INV-03/04）。
 - 类型：主数据（契约 + 校验 + 存储 + HTTP + 页面）
 - 优先级：P1（INV-03、04 的前置）
@@ -24,7 +24,7 @@
 3. **类型锁（D655）**：已保存商品的任何新版本不得改入或改出 `stock`（规则 `typeLocked`）；费用 ↔ 服务照旧允许。
 4. **兼容**：契约把两个新字段默认为 `null`，旧载荷照常解析；保存时补齐为 `null`，使 CAS 停用的“数据未变”比较与存储读回一致。
 5. **页面**：类型下拉加“库存商品 / Stock item”；类型不需要的科目字段隐藏并按 `null` 提交；存货与销货成本改为下拉，只列符合角色的科目；已保存商品的类型下拉只列允许的值。
-6. **用户可见变化**：主数据页商品可选“库存商品”；选中后出现“存货科目”“销货成本科目”两个下拉；已保存的库存商品不能改成其他类型，反之亦然。
+6. **用户可见变化**：配置类型“非库存商品”改名为“商品”（Products）；商品可选“库存商品”；选中后出现“存货科目”“销货成本科目”两个下拉；已保存的库存商品不能改成其他类型，反之亦然。
 
 ## 导航与历史
 
