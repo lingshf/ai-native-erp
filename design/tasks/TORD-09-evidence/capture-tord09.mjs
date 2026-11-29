@@ -156,14 +156,18 @@ async function savedNoticeLink({ page, dialogs, combo, tag }) {
  */
 async function dirtyDraftLeave({ page, dialogs, combo, tag }) {
   await openOrders(page);
-  await page.locator("#tord-orderId").fill(`PO-DIRTY-${combo.lang}`);
+  const draftId = `PO-DIRTY-${combo.lang}`;
+  const orderIdInput = page.locator("#tord-orderId");
+  await orderIdInput.fill(draftId);
   const sidebarLink = page.getByRole("link", { name: L.invoicesNav[combo.lang], exact: true });
   const seen = await dialogs.step("sidebar link with a dirty draft", () => sidebarLink.click(), [
     { type: "confirm", respond: "dismiss", message: L.leaveConfirm[combo.lang] },
   ]);
   const stayed = await hash(page);
   must(stayed.startsWith("#/trade-orders"), `${tag} dismissed leave still navigated: ${stayed}`);
-  log.push({ scene: `${tag} dirty draft leave`, dialogs: seen, hash: stayed });
+  const kept = await orderIdInput.inputValue();
+  must(kept === draftId, `${tag} dismissed leave lost the draft: ${kept}`);
+  log.push({ scene: `${tag} dirty draft leave`, dialogs: seen, hash: stayed, draftOrderId: kept });
 }
 
 /** @param {Page} page */

@@ -52,8 +52,8 @@ const fromOrder = (
   const line = { ...stockLine("L1", "BOLT", quantity, unitPrice), orderLineId: "OL1" };
   return invoiceOnDay(n, day, [line], { orderId, ...changes });
 };
-const receiveBolts = (quantity: string) =>
-  postFixed(invoiceOnDay(1, "2026-02-01", [stockLine("L1", "BOLT", quantity, "2.00")]));
+const receiveBolts = (quantity: string, unitPrice = "2.00", n = 1, day = "2026-02-01") =>
+  postFixed(invoiceOnDay(n, day, [stockLine("L1", "BOLT", quantity, unitPrice)]));
 const layers = async () =>
   (await inventoryRows()).layers.map((row) => {
     const layer = row as { original_quantity_micros: number; original_cost_minor: number };
@@ -107,16 +107,26 @@ describe("TORD-09 invoicing stock order lines (real SQLite)", () => {
   });
 
   it("issues stock invoiced from a sales order at FIFO cost", async () => {
-    await receiveBolts("10");
+    await receiveBolts("4", "2.00", 1, "2026-02-01");
+    await receiveBolts("6", "3.00", 2, "2026-02-02");
+    expect(await layers()).toEqual([
+      [4_000_000, 852],
+      [6_000_000, 1917],
+    ]);
     await ledger.service.createOrder(salesOrder("6"));
-    const { preview } = await postFixed(fromOrder(2, "2026-02-03", "SO-S", "6", "5.00", sales));
+    const { preview } = await postFixed(fromOrder(3, "2026-02-03", "SO-S", "6", "5.00", sales));
+    // FIFO takes all 4 old units (8.52) and 2 of the 6 new ones (19.17 × 2/6 = 6.39): 14.91.
+    // LIFO would give 6 new units (19.17), the moving average 27.69 × 6/10 = 16.61.
+    const fifoCost = 852 + 639;
     expect(preview.inventory).toMatchObject({
-      lines: [{ kind: "issue", product: "BOLT", quantity: "6", cogsAccount: "5000", cost: 1278 }],
+      lines: [
+        { kind: "issue", product: "BOLT", quantity: "6", cogsAccount: "5000", cost: fifoCost },
+      ],
     });
     expect(preview.journal.journals[0].lines).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ account: "5000", debit: 1278, credit: 0 }),
-        expect.objectContaining({ account: INVENTORY_ACCOUNT, debit: 0, credit: 1278 }),
+        expect.objectContaining({ account: "5000", debit: fifoCost, credit: 0 }),
+        expect.objectContaining({ account: INVENTORY_ACCOUNT, debit: 0, credit: fifoCost }),
       ]),
     );
     await expectStored({ "SO-S": "full" });
