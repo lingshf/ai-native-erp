@@ -216,15 +216,17 @@ for (const [lang, theme] of langs)
     await shoot(page, `07-cancel-order-${tag}`, want);
     const linkTabs = await tabTo(page, (f) => f.tag === "A" && hrefs.includes(f.href), "later invoice link");
     const linkHref = (await focused(page)).href;
-    // The cancel draft is unsaved, so the page's leave guard asks first. Drop the page-wide
-    // auto-dismiss so this one confirm can be accepted.
+    // The cancel draft is unsaved, so the page's leave guard asks first. Swap the page-wide
+    // auto-dismiss for one accepting handler: with a listener present, Enter stalls until it runs.
     page.removeAllListeners("dialog");
-    const guard = page.waitForEvent("dialog");
+    let leave = null;
+    page.once("dialog", async (dialog) => {
+      leave = { type: dialog.type(), message: dialog.message() };
+      await dialog.accept();
+    });
     await page.keyboard.press("Enter");
-    const leave = await guard;
-    must(leave.type() === "confirm", `leave guard ${leave.type()}`);
-    const leaveText = leave.message();
-    await leave.accept();
+    must(leave?.type === "confirm", `leave guard ${JSON.stringify(leave)}`);
+    const leaveText = leave.message;
     const linkedId = new URLSearchParams(linkHref.split("?")[1]).get("invoice");
     // The list rewrites its filters into the address, so compare the `invoice` parameter, not the whole hash.
     await page.waitForFunction(
