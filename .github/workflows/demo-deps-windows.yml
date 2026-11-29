@@ -1,0 +1,78 @@
+name: Demo deps Windows
+
+# Packs a commit's locked dependencies and web build for the Demo machine (CI-05, D681).
+# Tools and target are separate checkouts: the pack script runs from tools/ so it can pack
+# commits that predate it; npm ci and the build run only in target/.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full 40-digit SHA of the commit to pack
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  ARTIFACT_RETENTION_DAYS: 14
+
+jobs:
+  pack:
+    runs-on: windows-latest
+    # Probe run 46249385612 took 1m37s and 2m13s per job; 15 leaves room for a cold npm cache.
+    timeout-minutes: 15
+    steps:
+      - name: Resolve tool and target commits
+        id: refs
+        shell: pwsh
+        env:
+          EVENT: ${{ github.event_name }}
+          WORKFLOW_SHA: ${{ github.sha }}
+          INPUT_COMMIT: ${{ inputs.commit }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          switch ($env:EVENT) {
+            'workflow_dispatch' { $tool = $env:WORKFLOW_SHA; $target = $env:INPUT_COMMIT }
+            default { throw "unsupported event: $env:EVENT" }
+          }
+          if ($target -cnotmatch '^[0-9a-f]{40}$') { throw "commit must be a full 40-digit lowercase hex SHA: '$target'" }
+          gh api "repos/$env:GITHUB_REPOSITORY/commits/$target" --silent
+          if ($LASTEXITCODE) { throw "commit not found in $($env:GITHUB_REPOSITORY): $target" }
+          "tool=$tool" >> $env:GITHUB_OUTPUT
+          "target=$target" >> $env:GITHUB_OUTPUT
+          "event=$env:EVENT tool=$tool target=$target"
+      - name: Check out tool commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.refs.outputs.tool }}
+          path: tools
+          persist-credentials: false
+      - name: Check out target commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.refs.outputs.target }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+          cache: npm
+          cache-dependency-path: target/package-lock.json
+      - name: Check public npm registry (target lock file)
+        run: node tools/scripts/check-lockfile-registry.mjs target/package-lock.json
+      - name: Install dependencies (target)
+        working-directory: target
+        run: npm ci --no-audit --no-fund
+      - name: Web build (target)
+        working-directory: target
+        run: npm run build
+      - name: Pack dependencies and web build
+        run: node tools/scripts/demo/pack-deps.mjs --target target --tool-commit ${{ steps.refs.outputs.tool }} --out demo-deps
+      - uses: actions/upload-artifact@v7
+        with:
+          name: demo-deps-${{ steps.refs.outputs.target }}
+          path: demo-deps/
+          if-no-files-found: error
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+          compression-level: 0
