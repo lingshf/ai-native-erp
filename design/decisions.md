@@ -704,3 +704,10 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D672 | 表 | INV-08 修复后，在最终完整 SHA 上手动触发一次每晚 Bench（基线为空，`sweep=false`），作为 … | [design/tasks/S34.md:50](tasks/S34.md) |
 | D673 | 表 | v0.23.0 RC1 的 Demo 单次实跑，不走完整时段流程 | [design/tasks/S34.md:51](tasks/S34.md) |
 | D674 | 表 | Demo 依赖安装失败时，用 `npm ci --registry=https://registry.npmjs.org`… | [design/tasks/S34.md:52](tasks/S34.md)；[design/reviews/S34-review.md:16](reviews/S34-review.md) |
+| D675 | 表 | 接受 S35 计划：选 TORD-09（FEAT-04）与 S34 回顾行动 1–4（CI-04、PROC-10、CI-… | [design/tasks/S35.md:163](tasks/S35.md) |
+| D676 | 表 | 订单与报价支持库存商品：采购建议列费用与库存商品，销售订单与报价建议列服务与库存商品 | [design/tasks/S35.md:164](tasks/S35.md) |
+| D677 | 表 | 界面内跳转一律用路由器的 `Link` 或 `navigate`，不用原生 `href="#/…"` | [design/tasks/S35.md:165](tasks/S35.md) |
+| D678 | 表 | R3 取证的对话框一律经共用模块按步骤处理：每步写明期待的类型、次数与处理方式 | [design/tasks/S35.md:166](tasks/S35.md) |
+| D679 | 表 | 夹具的确定性规则只管“写进账套、之后要比较的数据”：这类数据的时钟与 ID 一律由参数注入，PR 附两次生成结果的哈希 | [design/tasks/S35.md:167](tasks/S35.md) |
+| D680 | 表 | 决定索引检查进 CI：PR 的 `verify` 作业与 main 的 Full 都无条件运行 `node script`… | [design/tasks/S35.md:168](tasks/S35.md) |
+| D681 | 表 | Demo 默认用 CI 在 Windows 上按锁文件构建的依赖包（工件附清单，本机取包时核对提交、锁文件哈希与 Nod… | [design/tasks/S35.md:169](tasks/S35.md) |

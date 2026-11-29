@@ -933,6 +933,18 @@ M1-R3（#78）、M1-R4（#81）已完成。
 | [INV-07](INV-07-invoice-inventory-display.md) | 发票页的成本、毛利与错误提示（AC-12；D663、D668） | 功能（页面） | P1 | INV-03、04 | `trade-invoices/`、`trade-adjustments/` 挂接点 | 不加 | 需要 | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/500#issuecomment-7252704648)） | [#500](https://github.com/lingshf/ai-native-erp/pull/500) |
 | [INV-08](INV-08-inventory-bench.md) | 库存基准与确定性夹具（AC-13；D672） | 基准 | P1 | INV-04、05、06 | `infra/bench/inventory*.ts`、`bench.yml` | 不加 | 不需要 | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/501#issuecomment-7252900245)） | [#501](https://github.com/lingshf/ai-native-erp/pull/501) |
 
+## S35：订单页支持库存商品（TORD-09）、S34 回顾行动
+
+计划、验收与决定见 [S35.md](S35.md)（计划中，D675–D681）。不加迁移，不定版本号；开发名额占 3（泳道 B、C、D）。
+
+| ID | 标题 | 类型 | 优先级 | 依赖 | 冲突域 | 迁移 | 浏览器时段 | 状态 | PR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TORD-09 | 订单与报价的商品建议加入库存商品；保存提示跳转改用路由器（FEAT-04；D676、D677） | 功能（贸易页面） | P1 | 任务书；R3 依赖 PROC-10 | `web-ui:trade-orders`、`docs/user`、`CHANGELOG.md` | 不加 | 需要 | todo（先写任务书） | — |
+| CI-04 | 决定索引 `--check` 进 CI（D680） | 工具（CI） | P1 | — | `.github/workflows/ci.yml`、`full.yml` | 不加 | 不需要 | todo | — |
+| PROC-10 | R3 共用对话框模块（D678） | 工具（取证） | P1 | 任务书 | `scripts/r3/`、tooling 测试 | 不加 | 不需要 | todo（先写任务书） | — |
+| CI-05 | Demo 锁定依赖包：Windows 工件与取包脚本（D681） | 工具（发布） | P2 | 任务书；CI-04 | 新工作流、`scripts/demo/`、`docs/demo/TEMPLATE.md` | 不加 | 不需要 | todo（先写任务书） | — |
+| PROC-09 | 任务书模板条款：界面内跳转、R3 对话框、夹具时间与 ID（D677–D679） | 流程（文档） | P2 | PROC-10 定模块路径 | `design/tasks/TEMPLATE.md` | 不加 | 不需要 | todo | — |
+
 ## 知识与文档待办（KDOC，D556）
 
 已移至 [backlog/KDOC.md](backlog/KDOC.md)（MCF-16，D584）。
