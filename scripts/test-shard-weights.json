@@ -99,5 +99,7 @@
   "packages/infra/test/application/trade-quotes.test.ts": 2814,
   "packages/infra/test/http/trade-quotes.test.ts": 1416,
   "packages/infra/test/trade-quotes-migration.test.ts": 1192,
-  "packages/web/test/trade-quotes.test.tsx": 1763
+  "packages/web/test/trade-quotes.test.tsx": 1763,
+  "packages/infra/test/http/inventory.test.ts": 1500,
+  "packages/web/test/inventory.test.tsx": 6700
 }

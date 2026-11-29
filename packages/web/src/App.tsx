@@ -35,6 +35,9 @@ const TradeInvoices = lazy(() =>
 const TradeQuotes = lazy(() =>
   import("./TradeQuotes.tsx").then((module) => ({ default: module.TradeQuotes })),
 );
+const Inventory = lazy(() =>
+  import("./Inventory.tsx").then((module) => ({ default: module.Inventory })),
+);
 const TradeOrders = lazy(() =>
   import("./TradeOrders.tsx").then((module) => ({ default: module.TradeOrders })),
 );
@@ -224,6 +227,7 @@ function Workspace() {
               <NavLink to="/trade-invoices">{t("tinv.title")}</NavLink>
               <NavLink to="/trade-settlements">{t("tset.title")}</NavLink>
               <NavLink to="/trade-adjustments">{t("tadj.title")}</NavLink>
+              <NavLink to="/inventory">{t("shell.inventory")}</NavLink>
               <NavLink to="/trade-reports">{t("trpt.title")}</NavLink>
             </div>
             <div className="nav-group" role="group" aria-labelledby="nav-group-ledger">
@@ -283,6 +287,14 @@ function Workspace() {
                 element={
                   <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
                     <TradeReports preferences={preferences} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/inventory"
+                element={
+                  <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
+                    <Inventory preferences={preferences} />
                   </Suspense>
                 }
               />

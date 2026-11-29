@@ -1,0 +1,76 @@
+/* INV-06 库存页。所有选择器以 .inventory 开头，只作用于本页；颜色、间距、圆角只取主题变量，
+   因此红 / 绿主题与中英文都无需单独规则。表格只在各自 .grid-wrap 内横向滚动，页面本身不溢出。 */
+
+/* 行内“打开详情”按钮外观为链接（不带 .btn）：无 padding / border，不改变行高与列宽。 */
+.inventory .cell-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* 详情对话框：宽 min(94vw, 1100px)，390 px 下不超过视口；内容超出时对话框自身纵向滚动。 */
+.inventory .inventory-detail {
+  width: min(94vw, 1100px);
+  max-height: 85vh;
+  overflow: auto;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-3);
+}
+.inventory .inventory-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.inventory .inventory-detail-head h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.inventory .inventory-detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+/* 网格项默认 min-width: auto 会被表格最小内容宽度撑开；置 0 后表格只在自身 .grid-wrap 内滚动。 */
+.inventory .inventory-detail-body > * {
+  min-width: 0;
+}
+.inventory .inventory-detail-body h4 {
+  margin: 0 0 var(--space-2);
+}
+
+/* 余额要点：自动换列，窄屏一列一项。 */
+.inventory .inventory-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+.inventory .inventory-facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+.inventory .inventory-facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* 教学模式：先进先出顺序说明。 */
+.inventory .inventory-fifo {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+  color: var(--color-text-muted);
+}

@@ -261,6 +261,12 @@ export class SqliteExecutor implements ApplicationExecutor {
         convertQuote: bind("tradeQuotes", "convertQuote"),
         currentBusinessDay: bind("tradeQuotes", "currentBusinessDay"),
       },
+      inventory: {
+        balances: bind("inventory", "balances"),
+        balance: bind("inventory", "balance"),
+        movements: bind("inventory", "movements"),
+        layers: bind("inventory", "layers"),
+      },
       masterData: {
         initialize: bind("masterData", "initialize"),
         createCompany: bind("masterData", "createCompany"),
