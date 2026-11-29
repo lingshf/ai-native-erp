@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -544,5 +544,61 @@ describe("typed trade adjustments", () => {
   });
   it("clears busy when a superseded preview fails and shows no stale error", async () => {
     await supersedePreview(500);
+  });
+  // INV-07 (D663): the later invoices a cancel must wait for are links back to the invoice page.
+  it("explains inventory rejections with links to the later invoices", async () => {
+    mockApi();
+    const answer = vi.mocked(fetch).getMockImplementation()!;
+    const later = ["00000000-0000-4000-8000-00000000000a", "00000000-0000-4000-8000-00000000000b"];
+    const reject = (kind: string, params: Record<string, string>) =>
+      response(
+        {
+          code: "INVALID_REQUEST",
+          messageKey: "api.error.invalidInput",
+          params,
+          fieldErrors: [{ path: "itemId", messageKey: `api.error.tradeDocument.${kind}` }],
+          requestId: "00000000-0000-4000-8000-000000000009",
+          retryable: false,
+        },
+        400,
+      );
+    vi.mocked(fetch).mockImplementation(async (path, init) => {
+      if (String(path) !== "/api/v1/trade/actions/preview") return answer(path, init);
+      const { kind } = JSON.parse(String(init?.body)) as { kind: string };
+      return kind === "cancel"
+        ? reject("inventoryCancelOrder", {
+            reason: "INVENTORY_CANCEL_ORDER",
+            laterDocuments: later.join(","),
+          })
+        : reject("inventoryCreditUnsupported", { reason: "INVENTORY_CREDIT_UNSUPPORTED" });
+    });
+    await open();
+    fireEvent.change(screen.getByLabelText(t("tadj.kind")), { target: { value: "cancel" } });
+    await screen.findByRole("option", { name: /INV-1/ });
+    fireEvent.change(screen.getByLabelText(t("tadj.source")), { target: { value: invoiceId } });
+    fireEvent.change(screen.getByLabelText(t("tadj.reason")), {
+      target: { value: "Fictional correction" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: t("tinv.preview") }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(t("tinv.issue.inventoryCancelOrder"));
+    expect(alert.textContent).toContain(t("tinv.inventory.laterInvoices"));
+    expect(
+      within(alert)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(later.map((id) => `#/trade-invoices?company=DEFAULT&invoice=${id}`));
+
+    fireEvent.change(screen.getByLabelText(t("tadj.kind")), { target: { value: "credit" } });
+    fireEvent.change(screen.getByLabelText(t("tadj.source")), { target: { value: invoiceId } });
+    fireEvent.change(screen.getByLabelText(t("tadj.sourceLine")), { target: { value: "L1" } });
+    fireEvent.change(screen.getByLabelText(t("tinv.quantity")), { target: { value: "0.5" } });
+    fireEvent.click(screen.getByRole("button", { name: t("tinv.preview") }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toContain(
+        t("tinv.issue.inventoryCreditUnsupported"),
+      ),
+    );
+    expect(within(screen.getByRole("alert")).queryByRole("link")).toBeNull();
   });
 });

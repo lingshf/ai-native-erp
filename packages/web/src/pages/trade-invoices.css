@@ -274,3 +274,7 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+/* INV-07 负毛利：危险色，负号本身已表达负值（不只靠颜色） */
+.trade-invoices .tinv-negative {
+  color: var(--color-danger);
+}

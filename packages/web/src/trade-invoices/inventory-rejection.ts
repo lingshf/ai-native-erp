@@ -1,0 +1,64 @@
+import { MasterDataFailure } from "../master-data-client.ts";
+
+// design/inventory-design.md §5: the inventory rejections and the params each one carries.
+export type InventoryRejection =
+  | { reason: "INVENTORY_DATE_ORDER"; earliestDate: string }
+  | {
+      reason: "INSUFFICIENT_STOCK";
+      product: string;
+      availableQuantity: string;
+      requiredQuantity: string;
+    }
+  | { reason: "INVENTORY_CANCEL_ORDER"; laterDocuments: string[] }
+  | { reason: "INVENTORY_CREDIT_UNSUPPORTED" };
+
+export const rejectionKey = {
+  INVENTORY_DATE_ORDER: "tinv.issue.inventoryDateOrder",
+  INSUFFICIENT_STOCK: "tinv.issue.inventoryInsufficientStock",
+  INVENTORY_CANCEL_ORDER: "tinv.issue.inventoryCancelOrder",
+  INVENTORY_CREDIT_UNSUPPORTED: "tinv.issue.inventoryCreditUnsupported",
+} as const satisfies Record<InventoryRejection["reason"], string>;
+
+type Params = Record<string, unknown>;
+const text = (params: Params, name: string) =>
+  typeof params[name] === "string" ? params[name] : null;
+
+function fromParams(params: Params): InventoryRejection | null {
+  switch (params.reason) {
+    case "INVENTORY_DATE_ORDER": {
+      const earliestDate = text(params, "earliestDate");
+      return earliestDate ? { reason: params.reason, earliestDate } : null;
+    }
+    case "INSUFFICIENT_STOCK": {
+      const product = text(params, "product");
+      const availableQuantity = text(params, "availableQuantity");
+      const requiredQuantity = text(params, "requiredQuantity");
+      return product && availableQuantity && requiredQuantity
+        ? { reason: params.reason, product, availableQuantity, requiredQuantity }
+        : null;
+    }
+    case "INVENTORY_CANCEL_ORDER": {
+      const laterDocuments = (text(params, "laterDocuments") ?? "").split(",").filter(Boolean);
+      return { reason: params.reason, laterDocuments };
+    }
+    case "INVENTORY_CREDIT_UNSUPPORTED":
+      return { reason: params.reason };
+    default:
+      return null;
+  }
+}
+
+/** The inventory rejection an API failure carries, or null when it is anything else. */
+export function inventoryRejection(error: unknown): InventoryRejection | null {
+  if (!(error instanceof MasterDataFailure) || !error.detail) return null;
+  return fromParams(error.detail.params);
+}
+
+export const invoiceLink = (company: string, documentId: string) =>
+  `#/trade-invoices?${new URLSearchParams({ company, invoice: documentId })}`;
+
+/** The id of the entry input an error path points at: header fields and line fields. */
+export function fieldId(path: string): string {
+  const line = /^lines\.(\d+)\.(\w+)$/u.exec(path);
+  return line ? `tinv-line-${line[1]}-${line[2]}` : `tinv-${path}`;
+}

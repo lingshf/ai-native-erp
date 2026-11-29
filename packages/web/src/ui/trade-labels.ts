@@ -248,7 +248,29 @@ export const tradeEn = {
   "tinv.issue.exception":
     "A matching exception is only allowed with a valid reason when variance exceeds 1%.",
   "tinv.issue.idempotency": "This request key was already used for a different invoice.",
-  "tinv.issue.stale": "Configuration changed since preview. Preview again.",
+  "tinv.issue.stale":
+    "Configuration or inventory cost changed since preview. The preview was refreshed; check it and confirm again.",
+  "tinv.issue.inventoryDateOrder":
+    "Inventory dates cannot go back: this date is before the latest stock movement of a product.",
+  "tinv.issue.inventoryInsufficientStock": "Not enough stock to issue this quantity.",
+  "tinv.issue.inventoryCancelOrder":
+    "Later invoices move the same products. Cancel them first, latest first.",
+  "tinv.issue.inventoryCreditUnsupported":
+    "Credits on stock product lines are not supported; returns come in a later release.",
+  "tinv.inventory.receiptCost": "Receipt cost",
+  "tinv.inventory.issueCost": "Issue cost (FIFO)",
+  "tinv.inventory.margin": "Margin",
+  "tinv.inventory.available": "Available",
+  "tinv.inventory.required": "Required",
+  "tinv.inventory.earliestDate": "Earliest allowed date",
+  "tinv.inventory.laterInvoices": "Later invoices",
+  "tinv.inventory.locate": "Go to field",
+  "tinv.inventory.teachingReceipt":
+    "Stock purchase: inventory and payables go up; non-deductible input tax is part of the cost.",
+  "tinv.inventory.teachingIssue":
+    "Stock sale: FIFO takes the oldest cost layers first; cost of goods sold goes up and inventory down. Margin = net amount − cost.",
+  "tinv.inventory.teachingDateOrder":
+    "This release never back-dates stock movements: an earlier date would change costs that later sales already used.",
   "tinv.issue.period": "The accounting period is not open.",
   "tinv.issue.tax": "No unique effective tax code or rate for the tax date.",
   "tinv.issue.decimal": "Invalid amount or quantity precision.",
@@ -489,7 +511,24 @@ export const tradeZh: Record<keyof typeof tradeEn, string> = {
   "tinv.issue.price": "价格与订单差异超过 1%。请填写原因并确认匹配例外。",
   "tinv.issue.exception": "仅当差异超过 1% 时才允许填写匹配例外及有效原因。",
   "tinv.issue.idempotency": "该请求键已用于其他发票。",
-  "tinv.issue.stale": "预览后配置已变化，请重新预览。",
+  "tinv.issue.stale": "预览后配置或库存成本已变化，已重新预览，请核对后再确认。",
+  "tinv.issue.inventoryDateOrder": "库存日期不能倒退：该日期早于某商品最后一次库存移动的日期。",
+  "tinv.issue.inventoryInsufficientStock": "库存不足，无法按此数量出库。",
+  "tinv.issue.inventoryCancelOrder": "之后还有涉及相同商品的发票，请从最晚的一张开始逆序取消。",
+  "tinv.issue.inventoryCreditUnsupported": "库存商品行暂不支持贷项，退货将在后续版本提供。",
+  "tinv.inventory.receiptCost": "入库成本",
+  "tinv.inventory.issueCost": "出库成本（FIFO）",
+  "tinv.inventory.margin": "毛利",
+  "tinv.inventory.available": "可用量",
+  "tinv.inventory.required": "需求量",
+  "tinv.inventory.earliestDate": "最早可用日期",
+  "tinv.inventory.laterInvoices": "之后的发票",
+  "tinv.inventory.locate": "转到字段",
+  "tinv.inventory.teachingReceipt": "库存采购：存货 ↑、应付 ↑，进项税不可抵扣部分计入成本。",
+  "tinv.inventory.teachingIssue":
+    "库存销售：按 FIFO 先消耗最早的成本层；销货成本 ↑、存货 ↓。毛利 = 净额 − 成本。",
+  "tinv.inventory.teachingDateOrder":
+    "本版本不允许补录库存移动：更早的日期会改变之后销售已经使用的成本。",
   "tinv.issue.period": "记账期间未开放。",
   "tinv.issue.tax": "税务日期没有唯一生效的税码或税率。",
   "tinv.issue.decimal": "金额或数量精度无效。",

@@ -1,7 +1,14 @@
 import type { TradeInvoiceReceiptDto } from "@erp/core/contracts";
 import { MessageBar } from "../ui/components/index.tsx";
+import type { Language } from "../ui/index.ts";
+import { formatDecimal } from "../decimal-format.ts";
 import type { Failure, Pending, T } from "./invoice-model.ts";
+import { InventoryReceiptLines } from "./inventory-receipt.tsx";
+import { InventoryRejectionFacts, LocateFieldButton } from "./inventory-rejection-view.tsx";
 import type { IntakeState } from "./use-invoice-entry.ts";
+
+// Rejections whose path names an entry input on this page.
+const locatable = new Set(["INVENTORY_DATE_ORDER", "INSUFFICIENT_STOCK"]);
 
 const intakeTone = {
   loaded: "success",
@@ -18,6 +25,8 @@ export function InvoiceErrorBar({
   pending,
   busy,
   onRetry,
+  company,
+  language,
 }: {
   t: T;
   error: Failure;
@@ -25,13 +34,27 @@ export function InvoiceErrorBar({
   pending: Pending | null;
   busy: boolean;
   onRetry: (request: Pending) => Promise<void>;
+  company: string;
+  language: Language;
 }) {
+  const { inventory, path } = error;
   return (
     <MessageBar tone={error.key === "tinv.uncertain" ? "warning" : "danger"} role="alert">
       <p>
         {t(error.key)}
-        {error.path ? ` (${error.path})` : ""}
+        {path ? ` (${path})` : ""}
       </p>
+      {inventory && (
+        <InventoryRejectionFacts
+          t={t}
+          rejection={inventory}
+          company={company}
+          quantity={(value) => formatDecimal(value, language)}
+        />
+      )}
+      {inventory && path && locatable.has(inventory.reason) && (
+        <LocateFieldButton t={t} path={path} />
+      )}
       {retry && pending && (
         <button
           type="button"
@@ -50,14 +73,21 @@ export function InvoiceReceiptBar({
   t,
   receipt,
   money,
+  language,
 }: {
   t: T;
   receipt: TradeInvoiceReceiptDto;
   money: (value: number) => string;
+  language: Language;
 }) {
   return (
     <MessageBar tone="success" role="status">
-      {t("tinv.posted")} {receipt.journalIds.join(", ")} · {money(receipt.gross)}
+      <p>
+        {t("tinv.posted")} {receipt.journalIds.join(", ")} · {money(receipt.gross)}
+      </p>
+      {receipt.inventory && (
+        <InventoryReceiptLines t={t} plan={receipt.inventory} money={money} language={language} />
+      )}
     </MessageBar>
   );
 }

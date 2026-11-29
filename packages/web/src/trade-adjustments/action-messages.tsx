@@ -1,13 +1,15 @@
+import type { ReactNode } from "react";
 import type { TradeActionReceiptDto } from "@erp/core/contracts";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { T } from "./action-draft.ts";
 
-// Storage, open-item and request failures, in that order; each text appears at most once.
-export function ActionErrors({ texts }: { texts: (string | false | null)[] }) {
+// Storage, open-item and request failures, in that order; each slot shows at most one bar.
+export function ActionErrors({ texts }: { texts: ReactNode[] }) {
   return texts.map(
-    (text) =>
+    (text, slot) =>
       text && (
-        <MessageBar key={text} tone="danger" role="alert">
+        // biome-ignore lint/suspicious/noArrayIndexKey: Each slot is a fixed failure source.
+        <MessageBar key={slot} tone="danger" role="alert">
           {text}
         </MessageBar>
       ),

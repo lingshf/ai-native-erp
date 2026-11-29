@@ -2,10 +2,12 @@ import type { TradeInvoiceCommandDto, TradeOrderInvoicingDto } from "@erp/core/c
 import type { LabelKey } from "../ui/index.ts";
 import { tradeEn } from "../ui/trade-labels.ts";
 import { MasterDataFailure } from "../master-data-client.ts";
+import { inventoryRejection, type InventoryRejection } from "./inventory-rejection.ts";
 
 type Key = Exclude<LabelKey, "shell.httpError">;
 export type T = (key: Key) => string;
-export type Failure = { key: Key; path: string | null };
+// `inventory` holds the values an inventory rejection names (design §5), when it is one.
+export type Failure = { key: Key; path: string | null; inventory?: InventoryRejection | null };
 type LineDraft = {
   lineId: string;
   product: string;
@@ -107,7 +109,8 @@ export function failure(error: unknown): Failure {
     const field = error.detail?.fieldErrors[0];
     const rule = field?.messageKey.split(".").at(-1) ?? "";
     const key = `tinv.issue.${rule}`;
-    if (field && isIssueKey(key)) return { key, path: field.path };
+    if (field && isIssueKey(key))
+      return { key, path: field.path, inventory: inventoryRejection(error) };
     if (error.status === 409) return { key: "master.conflict", path: null };
     if (error.status === 400 || error.kind === "invalid")
       return { key: "tinv.issue.shape", path: field?.path ?? null };

@@ -1,6 +1,7 @@
 import { FastTab } from "../ui/components/index.tsx";
 import type { Draft, T } from "./invoice-model.ts";
 import { lineFields, MAX_INVOICE_LINES, type LineField } from "./invoice-entry-commands.ts";
+import { fieldId } from "./inventory-rejection.ts";
 
 const ADD_LINE_SHORTCUT = "Alt+Shift+N";
 const LINE_INPUT_MAX_LENGTH = 60;
@@ -26,6 +27,7 @@ function InvoiceLineRow({
       {lineFields.map((field) => (
         <td key={field}>
           <input
+            id={fieldId(`lines.${index}.${field}`)}
             aria-label={`${t(`tinv.${field}`)} ${line.lineId}`}
             inputMode={
               field === "product" || field === "taxCode" || field === "orderLineId"

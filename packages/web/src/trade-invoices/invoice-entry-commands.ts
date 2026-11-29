@@ -14,6 +14,7 @@ import {
   failure,
   uncertain,
   type Draft,
+  type Failure,
   type Pending,
   type T,
 } from "./invoice-model.ts";
@@ -155,24 +156,41 @@ async function fillFromOrder(entry: InvoiceEntryContext, orderId: string) {
   }
 }
 
+// Stores the preview of `command`, or clears the preview and returns why it failed.
+async function fetchPreview(
+  entry: InvoiceEntryContext,
+  command: TradeInvoiceCommandDto,
+): Promise<Failure | null> {
+  try {
+    const value = await masterRequest("/api/v1/trade/invoices/preview", tradeInvoicePreviewSchema, {
+      method: "POST",
+      body: command,
+    });
+    entry.setPreview({ value, command: JSON.stringify(command) });
+    return null;
+  } catch (issue) {
+    entry.setPreview(null);
+    return failure(issue);
+  }
+}
+
 async function runPreview(entry: InvoiceEntryContext, event: FormEvent) {
   event.preventDefault();
   if (entry.locked) return;
   entry.setBusy(true);
   entry.setError(null);
   entry.setReceipt(null);
-  try {
-    const value = await masterRequest("/api/v1/trade/invoices/preview", tradeInvoicePreviewSchema, {
-      method: "POST",
-      body: entry.command,
-    });
-    entry.setPreview({ value, command: entry.serialized });
-  } catch (issue) {
-    entry.setPreview(null);
-    entry.setError(failure(issue));
-  } finally {
-    entry.setBusy(false);
-  }
+  entry.setError(await fetchPreview(entry, entry.command));
+  entry.setBusy(false);
+}
+
+// Design §5 C2 / C3: a stale fingerprint (inventory cost moved) previews again; an inventory
+// rejection withdraws the preview, so confirm stays unavailable until the draft is fixed.
+async function confirmRejected(entry: InvoiceEntryContext, request: Pending, issue: Failure) {
+  if (issue.key === "tinv.issue.stale")
+    return (await fetchPreview(entry, request.command)) ?? issue;
+  if (issue.inventory) entry.setPreview(null);
+  return issue;
 }
 
 async function postInvoice(entry: InvoiceEntryContext, request: Pending) {
@@ -204,7 +222,7 @@ async function postInvoice(entry: InvoiceEntryContext, request: Pending) {
       entry.setError({ key: "tinv.uncertain", path: null });
     } else {
       entry.setPending(null);
-      entry.setError(failure(issue));
+      entry.setError(await confirmRejected(entry, request, failure(issue)));
     }
   } finally {
     entry.setBusy(false);
