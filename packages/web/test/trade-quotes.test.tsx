@@ -104,7 +104,8 @@ function stubQuotes(onQuotes: Handler) {
   const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (path, init) => {
     const url = String(path);
     const kind = /^\/api\/v1\/trade\/(\w+)\?/u.exec(url)?.[1] ?? "";
-    if (url.startsWith("/api/v1/companies")) return response({ items: [company], nextCursor: null });
+    if (url.startsWith("/api/v1/companies"))
+      return response({ items: [company], nextCursor: null });
     if (kind in masterData) return response({ items: [masterData[kind]], nextCursor: null });
     if (url.startsWith("/api/v1/trade/quotes")) {
       if (init?.method === "POST") posts.push({ url, body: JSON.parse(String(init.body)) });
