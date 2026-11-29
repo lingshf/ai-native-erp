@@ -65,6 +65,8 @@ export const tradeQuotePageSchema = z.strictObject({
     .max(500),
   nextCursor: companyCodeSchema.nullable(),
 });
+/** D659: the server's business day (UTC date); quote expiry uses it and forms default to it. */
+export const tradeBusinessDaySchema = z.strictObject({ businessDay: day });
 export type TradeQuoteCommandDto = z.infer<typeof tradeQuoteCommandSchema>;
 export type TradeQuoteDto = z.infer<typeof tradeQuoteSchema>;
 export type TradeQuotePageDto = z.infer<typeof tradeQuotePageSchema>;
@@ -72,6 +74,19 @@ export type TradeQuotePageDto = z.infer<typeof tradeQuotePageSchema>;
 const quoteParameters = [pathParam("quoteId", companyCodeSchema)];
 export const tradeQuotesOpenApi = {
   paths: {
+    "/api/v1/trade/business-day": {
+      get: {
+        operationId: "getTradeBusinessDay",
+        responses: {
+          200: {
+            description:
+              "The server's business day (UTC date). Quotes expire after it passes validUntil, and new quote and conversion forms default to it.",
+            ...ref("TradeBusinessDay"),
+          },
+          ...errors([403, 405, 500, 503]),
+        },
+      },
+    },
     "/api/v1/trade/quotes": {
       get: {
         operationId: "listTradeQuotes",
@@ -140,5 +155,6 @@ export const tradeQuotesOpenApi = {
     TradeQuote: z.toJSONSchema(tradeQuoteSchema),
     TradeQuotePage: z.toJSONSchema(tradeQuotePageSchema),
     TradeQuoteConvert: z.toJSONSchema(tradeQuoteConvertBodySchema),
+    TradeBusinessDay: z.toJSONSchema(tradeBusinessDaySchema),
   },
 };

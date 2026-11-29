@@ -4,7 +4,7 @@ import type { CompanyDto, TradeOrderPreviewDto } from "@erp/core/contracts";
 import { type Guard, idleGuard } from "../trade-orders/order-model.ts";
 import type { Failure } from "../trade-orders/order-draft.ts";
 import { useTradeOptions } from "../trade-orders/use-order-entry.ts";
-import { type QuoteDraft, blankQuoteDraft } from "./quote-draft.ts";
+import { blankQuoteDraft } from "./quote-draft.ts";
 import type { Quote } from "./quote-model.ts";
 
 // Same focus rules as the order form: the saved notice after a save; the preview result after a
@@ -24,8 +24,12 @@ function useEntryFocus(saved: Quote | null) {
   return { setPreviewFocus, savedNotice, previewButton, previewResult };
 }
 
-export function useQuoteEntryState(company: CompanyDto, onGuard: (guard: Guard) => void) {
-  const [draft, setDraft] = useState(blankQuoteDraft);
+export function useQuoteEntryState(
+  company: CompanyDto,
+  businessDay: string,
+  onGuard: (guard: Guard) => void,
+) {
+  const [draft, setDraft] = useState(() => blankQuoteDraft(businessDay));
   const [dirty, setDirty] = useState(false);
   const [working, setWorking] = useState<"save" | "preview" | null>(null);
   const busy = working !== null;
@@ -40,6 +44,7 @@ export function useQuoteEntryState(company: CompanyDto, onGuard: (guard: Guard) 
   useLayoutEffect(() => onGuard({ busy, unsaved: dirty }), [onGuard, busy, dirty]);
   useLayoutEffect(() => () => onGuard(idleGuard), [onGuard]);
   return {
+    businessDay,
     draft,
     setDraft,
     dirty,

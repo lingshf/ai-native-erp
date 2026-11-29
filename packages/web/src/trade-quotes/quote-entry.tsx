@@ -13,6 +13,7 @@ import {
 import { OrderLinesTab } from "../trade-orders/order-lines-tab.tsx";
 import { formatMinor } from "../reports-data.ts";
 import { useQuoteEntryState } from "./use-quote-entry.ts";
+import { WithBusinessDay } from "./business-day.tsx";
 import { bindQuoteCommands } from "./quote-entry-commands.ts";
 import { QuoteGeneralTab } from "./quote-general-tab.tsx";
 import type { QT, Quote } from "./quote-model.ts";
@@ -38,8 +39,24 @@ type QuoteEntryProps = {
   onSaved: (quote: Quote) => void;
 };
 
-export function QuoteEntry({ company, language, t, onGuard, onSaved }: QuoteEntryProps) {
-  const entry = useQuoteEntryState(company, onGuard);
+/** The new-quote form, dated by the server's business day once it has answered (D659). */
+export function QuoteEntry(props: QuoteEntryProps) {
+  return (
+    <WithBusinessDay language={props.language}>
+      {(businessDay) => <QuoteEntryForm {...props} businessDay={businessDay} />}
+    </WithBusinessDay>
+  );
+}
+
+function QuoteEntryForm({
+  company,
+  language,
+  t,
+  onGuard,
+  onSaved,
+  businessDay,
+}: QuoteEntryProps & { businessDay: string }) {
+  const entry = useQuoteEntryState(company, businessDay, onGuard);
   const commands = bindQuoteCommands({ ...entry, company, t, onSaved });
   const { draft, busy, failure, saved, preview } = entry;
   const options = orderOptions(entry, "AR");

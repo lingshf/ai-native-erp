@@ -154,5 +154,24 @@ describe("QUO-01 quote routes", () => {
     expect((await send("GET", "/api/v1/trade/quotes?company=DEFAULT&limit=10")).statusCode).toBe(
       503,
     );
+    expect((await send("GET", "/api/v1/trade/business-day")).statusCode).toBe(503);
+  });
+
+  // D659: forms default to the server's business day, so a quote saved with the defaults is open
+  // and converts even when the browser's local date is still the day before.
+  it("serves the business day; a quote dated and valid only on it is open and converts", async () => {
+    const send = await startApi(await quoteServices("2026-11-29"));
+    const day = await send("GET", "/api/v1/trade/business-day");
+    expect(day.statusCode).toBe(200);
+    expect(day.json()).toEqual({ businessDay: "2026-11-29" });
+    const onDay = { quoteDate: "2026-11-29", validUntil: "2026-11-29" };
+    const created = await send("POST", "/api/v1/trade/quotes", { ...command, ...onDay });
+    expect(created.json()).toMatchObject({ status: "open" });
+    const order = await send("POST", "/api/v1/trade/quotes/Q-1/convert", {
+      ...convert,
+      orderDate: "2026-11-29",
+    });
+    expect(order.statusCode).toBe(201);
+    expect((await send("POST", "/api/v1/trade/business-day", {})).statusCode).toBe(405);
   });
 });

@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { ApplicationServices } from "@erp/core/application";
 import {
   companyCodeSchema,
+  tradeBusinessDaySchema,
   tradeCompanyQuerySchema,
   tradeOrderPreviewSchema,
   tradeOrderSchema,
@@ -16,13 +17,18 @@ import { parse, tradeDocumentReady } from "./trade-document-http.ts";
 
 type QuoteRoute = { Params: { quoteId: string } };
 
-/** QUO-01 sales quotes: list, add, preview, read and convert to an order. */
+/** QUO-01 sales quotes: list, add, preview, read and convert to an order; the business day. */
 export function registerTradeQuoteRoutes(
   server: FastifyInstance,
   service: ApplicationServices["tradeQuotes"] | undefined,
   boundary: LocalFinanceBoundary,
 ): void {
   const ready = tradeDocumentReady(service);
+  server.all("/api/v1/trade/business-day", async (request, reply) => {
+    boundary.assert(request, reply, ["GET"]);
+    const businessDay = await ready(request).currentBusinessDay();
+    return tradeBusinessDaySchema.parse({ businessDay });
+  });
   server.all("/api/v1/trade/quotes", async (request, reply) => {
     boundary.assert(request, reply, ["GET", "POST"]);
     const app = ready(request);

@@ -2,12 +2,16 @@ import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { tradeOrderSchema, type CompanyDto } from "@erp/core/contracts";
 import { MessageBar } from "../ui/components/index.tsx";
+import type { Preferences } from "../ui/index.ts";
 import { masterRequest } from "../master-data-client.ts";
-import { type Failure, localToday } from "../trade-orders/order-draft.ts";
+import type { Failure } from "../trade-orders/order-draft.ts";
 import { fieldErrors, ORDER_TEXT_MAX_LENGTH } from "../trade-orders/order-entry-fields.tsx";
 import { OrderErrorBar } from "../trade-orders/order-messages.tsx";
 import { requestFailure } from "../trade-orders/order-failure.ts";
 import { type QT, type Quote, orderLink, quoteListKey } from "./quote-model.ts";
+import { WithBusinessDay } from "./business-day.tsx";
+
+type Language = Preferences["language"];
 
 const convertFieldKeys = { orderId: "tquo.orderId", orderDate: "tquo.orderDate" } as const;
 const convertFieldName = (t: QT) => (path: string) =>
@@ -50,21 +54,37 @@ function useConvert(company: CompanyDto, quote: Quote, t: QT) {
   return { working, failure, submit };
 }
 
-type QuoteConvertProps = { company: CompanyDto; quote: Quote; t: QT };
+type QuoteConvertProps = { company: CompanyDto; quote: Quote; language: Language; t: QT };
 
-export function QuoteConvert({ company, quote, t }: QuoteConvertProps) {
+export function QuoteConvert({ company, quote, language, t }: QuoteConvertProps) {
+  if (quote.orderId)
+    return <ConvertedNotice t={t} company={company.code} orderId={quote.orderId} />;
+  if (quote.status === "expired")
+    return <p className="ui-hint">{t("tquo.expiredReason", { validUntil: quote.validUntil })}</p>;
+  return (
+    <WithBusinessDay language={language}>
+      {(businessDay) => (
+        <ConvertForm company={company} quote={quote} t={t} businessDay={businessDay} />
+      )}
+    </WithBusinessDay>
+  );
+}
+
+/** An open quote's conversion, dated by default on the server's business day (D659). */
+function ConvertForm({
+  company,
+  quote,
+  t,
+  businessDay,
+}: Omit<QuoteConvertProps, "language"> & { businessDay: string }) {
   const [orderId, setOrderId] = useState(quote.quoteId);
-  const [orderDate, setOrderDate] = useState(localToday);
+  const [orderDate, setOrderDate] = useState(businessDay);
   const { working, failure, submit } = useConvert(company, quote, t);
   const errors = fieldErrors(failure, t);
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!working) void submit({ orderId: orderId.trim(), orderDate });
   };
-  if (quote.orderId)
-    return <ConvertedNotice t={t} company={company.code} orderId={quote.orderId} />;
-  if (quote.status === "expired")
-    return <p className="ui-hint">{t("tquo.expiredReason", { validUntil: quote.validUntil })}</p>;
   return (
     <form className="tquo-convert" aria-label={t("tquo.convertTitle")} onSubmit={onSubmit}>
       <h4>{t("tquo.convertTitle")}</h4>

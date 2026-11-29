@@ -35,7 +35,7 @@ export interface ApplicationServices {
   >;
   tradeQuotes: Pick<
     TradeQuoteService,
-    "createQuote" | "quote" | "listQuotes" | "previewQuote" | "convertQuote"
+    "createQuote" | "quote" | "listQuotes" | "previewQuote" | "convertQuote" | "currentBusinessDay"
   >;
   masterData: Pick<
     MasterDataService,
@@ -103,6 +103,7 @@ export const applicationLanes = {
     listQuotes: "light",
     previewQuote: "light",
     convertQuote: "write",
+    currentBusinessDay: "light",
   },
   masterData: {
     initialize: "write",

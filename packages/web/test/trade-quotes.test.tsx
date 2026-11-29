@@ -12,6 +12,8 @@ const t = (key: TradeQuoteKey | TradeOrderKey, params?: Record<string, string>) 
   quoteLabel("zh", key, params);
 const FUTURE = "2099-12-31";
 const PAST = "2020-01-31";
+/** The server's business day (UTC date) the stubbed API answers; D659 forms default to it. */
+const SERVER_DAY = "2026-11-29";
 
 const customer: TradeDto = {
   kind: "tradeParty",
@@ -114,6 +116,7 @@ function stubQuotes(onQuotes: Handler) {
     const kind = /^\/api\/v1\/trade\/(\w+)\?/u.exec(url)?.[1] ?? "";
     if (url.startsWith("/api/v1/companies"))
       return response({ items: [company], nextCursor: null });
+    if (url === "/api/v1/trade/business-day") return response({ businessDay: SERVER_DAY });
     if (kind in masterData) return response({ items: [masterData[kind]], nextCursor: null });
     if (url.startsWith("/api/v1/trade/quotes")) {
       if (init?.method === "POST") posts.push({ url, body: JSON.parse(String(init.body)) });
@@ -125,7 +128,8 @@ function stubQuotes(onQuotes: Handler) {
   return posts;
 }
 
-/** A store of saved quotes behind GET list/detail and POST create/convert. */
+/** A store of saved quotes behind GET list/detail and POST create/convert; it dates like the
+ * server, so a new quote is expired only once SERVER_DAY passes its validUntil. */
 function quoteServer(initial: Quote[] = []) {
   const quotes = new Map(initial.map((quote) => [quote.quoteId, quote]));
   const handler: Handler = (url, init) => {
@@ -141,7 +145,11 @@ function quoteServer(initial: Quote[] = []) {
       return response(orderOf(body.orderId, body.orderDate), 201);
     }
     const command = JSON.parse(String(init.body)) as { quoteId: string; validUntil: string };
-    const saved = quoteOf(command.quoteId, command.validUntil);
+    const saved = quoteOf(
+      command.quoteId,
+      command.validUntil,
+      command.validUntil < SERVER_DAY ? "expired" : "open",
+    );
     quotes.set(saved.quoteId, saved);
     return response(saved, 201);
   };
@@ -175,6 +183,7 @@ afterEach(() => {
   window.localStorage.clear();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("sales quotes (QUO-01)", () => {
@@ -294,5 +303,36 @@ describe("sales quotes (QUO-01)", () => {
       await within(detail).findByText(t("tquo.expiredReason", { validUntil: "2026-03-31" })),
     ).toBeTruthy();
     expect(within(detail).queryByRole("form")).toBeNull();
+  });
+
+  // D659: the browser's local date (noon UTC on 11-28 is 11-28 in every zone from UTC-11 to
+  // UTC+11) is a day behind the server's; the defaults follow the server, so the quote is open.
+  it("dates a new quote and its conversion by the server's business day, not the local date", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-28T12:00:00.000Z"));
+    const posts = stubQuotes(quoteServer());
+    render(<App />);
+    await screen.findByRole("form", { name: t("tord.entry") });
+    expect(field("tquo.quoteDate").value).toBe(SERVER_DAY);
+    expect(field("tquo.validUntil").value).toBe(SERVER_DAY);
+    type(field("tquo.quoteId"), "Q-1");
+    type(field("tquo.customer"), "CUST");
+    type(field("tord.product", "L1"), "GOODS");
+    type(field("tord.taxCode", "L1"), "VAT");
+    type(field("tord.quantity", "L1"), "10");
+    type(field("tord.unitPrice", "L1"), "10");
+    save();
+    const detail = await quoteDetail("Q-1");
+    expect(await within(detail).findByText(t("tquo.status.open"))).toBeTruthy();
+    const form = await within(detail).findByRole("form", { name: t("tquo.convertTitle") });
+    expect(within(form).getByLabelText<HTMLInputElement>(t("tquo.orderDate")).value).toBe(
+      SERVER_DAY,
+    );
+    fireEvent.click(within(form).getByRole("button", { name: t("tquo.convert") }));
+    expect(await within(detail).findByRole("link", { name: t("tquo.toOrder") })).toBeTruthy();
+    expect(posts.map((post) => post.body)).toMatchObject([
+      { quoteDate: SERVER_DAY, validUntil: SERVER_DAY },
+      { orderId: "Q-1", orderDate: SERVER_DAY },
+    ]);
   });
 });

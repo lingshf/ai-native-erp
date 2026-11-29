@@ -141,7 +141,13 @@ export function QuoteView({ company, quoteId, language, money, t, onClose }: Quo
           <OrderKpis order={quote.data} money={money} t={t} />
           <QuoteFacts quote={quote.data} t={t} />
           <QuoteLines quote={quote.data} language={language} money={money} t={t} />
-          <QuoteConvert key={quote.data.quoteId} company={company} quote={quote.data} t={t} />
+          <QuoteConvert
+            key={quote.data.quoteId}
+            company={company}
+            quote={quote.data}
+            language={language}
+            t={t}
+          />
         </>
       )}
     </section>

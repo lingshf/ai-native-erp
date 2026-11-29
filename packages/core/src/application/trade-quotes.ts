@@ -139,6 +139,11 @@ export class TradeQuoteService {
     return { ...page, items: page.items.map((quote) => this.withStatus(quote)) };
   }
 
+  /** The server's business day (UTC date): it decides expiry and dates new forms (D659). */
+  async currentBusinessDay(): Promise<string> {
+    return this.businessDay();
+  }
+
   private businessDay(): string {
     return businessDay(this.tools.now());
   }

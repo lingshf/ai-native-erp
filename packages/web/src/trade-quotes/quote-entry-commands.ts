@@ -39,7 +39,7 @@ function removeLine(entry: QuoteEntryContext, lineId: string) {
 
 function discard(entry: QuoteEntryContext) {
   if (entry.busy || !window.confirm(entry.t("tord.discardConfirm"))) return;
-  entry.setDraft(blankQuoteDraft());
+  entry.setDraft(blankQuoteDraft(entry.businessDay));
   entry.setDirty(false);
   entry.setFailure(null);
   entry.setPreview(null);
@@ -95,7 +95,7 @@ async function save(entry: QuoteEntryContext, event: FormEvent) {
     const quote = await masterRequest("/api/v1/trade/quotes", tradeQuoteSchema, body);
     entry.setSaved(quote);
     entry.setPreview(null);
-    entry.setDraft(blankQuoteDraft());
+    entry.setDraft(blankQuoteDraft(entry.businessDay));
     entry.setDirty(false);
     void entry.client.resetQueries({ queryKey: quoteListKey(entry.company.code) });
     entry.onSaved(quote);

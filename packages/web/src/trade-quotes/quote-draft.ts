@@ -1,5 +1,5 @@
 import type { CompanyDto, TradeQuoteCommandDto } from "@erp/core/contracts";
-import { type Draft, blankLine, localToday, toCommandLines } from "../trade-orders/order-draft.ts";
+import { type Draft, blankLine, toCommandLines } from "../trade-orders/order-draft.ts";
 
 /** An order draft's terms and lines, numbered and dated as a quote; always a sale. */
 export type QuoteDraft = Pick<Draft, "party" | "priceIncludesTax" | "rounding" | "lines"> & {
@@ -8,11 +8,12 @@ export type QuoteDraft = Pick<Draft, "party" | "priceIncludesTax" | "rounding" |
   validUntil: string;
 };
 
-export const blankQuoteDraft = (): QuoteDraft => ({
+/** A new quote dated and valid on the server's business day (D659). */
+export const blankQuoteDraft = (businessDay: string): QuoteDraft => ({
   quoteId: "",
   party: "",
-  quoteDate: localToday(),
-  validUntil: localToday(),
+  quoteDate: businessDay,
+  validUntil: businessDay,
   priceIncludesTax: false,
   rounding: "line",
   lines: [blankLine(1)],
