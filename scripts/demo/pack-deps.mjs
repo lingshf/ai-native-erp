@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+// Demo locked-dependency bundle, CI side (CI-05, D681). Packs a target checkout's installed
+// node_modules and web build into one .tar.gz plus a manifest; scripts/demo/fetch-deps.ps1
+// checks and unpacks it on the Demo machine.
+// Usage: node scripts/demo/pack-deps.mjs --target <dir> --tool-commit <sha> [--out <dir>]
+// Uses only Node built-ins and the system tar, so it can pack commits that predate it.
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, posix, resolve } from "node:path";
+import { parseArgs } from "node:util";
+
+const ARCHIVE_NAME = "demo-deps.tar.gz";
+const MANIFEST_NAME = "demo-deps-manifest.json";
+const ROOTS = ["node_modules", "packages/web/dist"];
+const ALLOWED_PREFIXES = ROOTS.map((root) => `${root}/`);
+// First letter of a `tar -tv` line: "-" regular file, "d" directory. Links, devices and
+// FIFOs are refused, so unpacking can never write through a link.
+const ALLOWED_TYPES = new Set(["-", "d"]);
+const SHA = /^[0-9a-f]{40}$/;
+// The Windows tar is bsdtar; a GNU tar earlier on PATH would list members differently.
+const TAR =
+  process.platform === "win32"
+    ? join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe")
+    : "tar";
+
+function parseCli() {
+  const { values } = parseArgs({
+    options: {
+      target: { type: "string" },
+      "tool-commit": { type: "string" },
+      out: { type: "string", default: "demo-deps" },
+    },
+  });
+  if (!values.target) throw new Error("--target <dir> is required");
+  if (!SHA.test(values["tool-commit"] ?? ""))
+    throw new Error("--tool-commit must be a 40-digit lowercase hex SHA");
+  return { target: resolve(values.target), toolCommit: values["tool-commit"], out: resolve(values.out) };
+}
+
+const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
+const git = (dir, ...args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8" }).trim();
+const tarLines = (args) =>
+  execFileSync(TAR, args, { encoding: "utf8", maxBuffer: 1 << 30 })
+    .split(/\r?\n/u)
+    .filter(Boolean);
+
+// Workspace links (`"link": true` in the lock file) and their scope directories. They are left
+// out of the archive and rebuilt on the Demo machine: copying them is how v0.23.0 overwrote
+// another worktree's packages (docs/demo/v0.23.0/run-through.md:29).
+function readWorkspaceLinks(target) {
+  const { packages } = JSON.parse(readFileSync(join(target, "package-lock.json"), "utf8"));
+  const links = Object.keys(packages).filter((key) => packages[key].link).sort();
+  const scopes = [...new Set(links.map(posix.dirname).filter((dir) => posix.basename(dir).startsWith("@")))];
+  for (const scope of scopes) {
+    const mixed = Object.keys(packages).find((key) => posix.dirname(key) === scope && !packages[key].link);
+    if (mixed) throw new Error(`${scope} mixes workspace links with installed package ${mixed}; not supported`);
+  }
+  return { links, excluded: [...scopes, ...links] };
+}
+
+const isExcluded = (name, excluded) => {
+  const path = name.replace(/\/$/u, "");
+  return excluded.some((dir) => path === dir || path.startsWith(`${dir}/`));
+};
+
+function packArchive(target, archive, excluded) {
+  const excludeArgs = excluded.flatMap((dir) => ["--exclude", dir]);
+  execFileSync(TAR, ["-czf", archive, "-C", target, ...excludeArgs, ...ROOTS], { stdio: "inherit" });
+}
+
+// Names come from `tar -t` (exact), types from the same line of `tar -tv`.
+function listMembers(archive) {
+  const names = tarLines(["-tzf", archive]);
+  const verbose = tarLines(["-tvzf", archive]);
+  if (names.length !== verbose.length)
+    throw new Error(`tar -t listed ${names.length} members but tar -tv listed ${verbose.length}`);
+  return names.map((name, i) => ({ name, type: verbose[i][0] }));
+}
+
+function memberProblems({ name, type }, excluded, needles) {
+  const problems = [];
+  if (!ALLOWED_TYPES.has(type)) problems.push(`type "${type}" is not a regular file or directory`);
+  if (!ALLOWED_PREFIXES.some((prefix) => name.startsWith(prefix)))
+    problems.push(`outside ${ALLOWED_PREFIXES.join(" and ")}`);
+  if (isExcluded(name, excluded)) problems.push("inside a workspace link");
+  if (needles.some((needle) => name.includes(needle))) problems.push("contains the CI checkout path");
+  return problems.map((problem) => `${name}: ${problem}`);
+}
+
+function assertMembers(members, excluded, needles) {
+  const problems = members.flatMap((member) => memberProblems(member, excluded, needles));
+  if (problems.length) throw new Error(`archive members refused:\n${problems.join("\n")}`);
+}
+
+// The CI checkout path as it may be written into files: native, forward slashes, JSON-escaped.
+function workspaceNeedles() {
+  const workspace = process.env.GITHUB_WORKSPACE;
+  if (!workspace) return [];
+  return [...new Set([workspace, workspace.replaceAll("\\", "/"), workspace.replaceAll("\\", "\\\\")])];
+}
+
+function* walkFiles(root, rel, excluded) {
+  for (const entry of readdirSync(join(root, rel), { withFileTypes: true })) {
+    const child = posix.join(rel, entry.name);
+    if (entry.isSymbolicLink() || isExcluded(child, excluded)) continue;
+    if (entry.isDirectory()) yield* walkFiles(root, child, excluded);
+    else if (entry.isFile()) yield child;
+  }
+}
+
+// Logged, not fatal (CI-05 decision 8): native build metadata may record the build path harmlessly.
+function reportContentMentions(target, excluded, needles) {
+  if (!needles.length) return console.log("content scan skipped: GITHUB_WORKSPACE is not set");
+  const hits = ROOTS.flatMap((root) =>
+    [...walkFiles(target, root, excluded)].filter((file) => {
+      const content = readFileSync(join(target, file));
+      return needles.some((needle) => content.includes(needle));
+    }),
+  );
+  console.log(`files whose content mentions the CI checkout path: ${hits.length}`);
+  for (const file of hits) console.log(`  ${file}`);
+}
+
+function buildManifest({ target, toolCommit, links, archive, members }) {
+  const archiveBytes = readFileSync(archive);
+  return {
+    commit: git(target, "rev-parse", "HEAD"),
+    toolCommit,
+    event: process.env.GITHUB_EVENT_NAME ?? "local",
+    lockSha256: sha256(readFileSync(join(target, "package-lock.json"))),
+    node: process.version,
+    platform: process.platform,
+    arch: process.arch,
+    abi: process.versions.modules,
+    packedAt: new Date().toISOString(),
+    files: members.filter((member) => member.type === "-").length,
+    bytes: archiveBytes.length,
+    archiveSha256: sha256(archiveBytes),
+    excludedLinks: links,
+    workflowRunId: process.env.GITHUB_RUN_ID ?? null,
+  };
+}
+
+function summarize(members, manifest) {
+  console.log(`members: ${members.length} (files ${manifest.files}, directories ${members.length - manifest.files})`);
+  for (const prefix of ALLOWED_PREFIXES)
+    console.log(`  ${prefix}: ${members.filter((member) => member.name.startsWith(prefix)).length}`);
+  console.log(`excluded workspace links: ${manifest.excludedLinks.join(", ")}`);
+  console.log(JSON.stringify(manifest, null, 2));
+}
+
+function main() {
+  const { target, toolCommit, out } = parseCli();
+  const needles = workspaceNeedles();
+  const { links, excluded } = readWorkspaceLinks(target);
+  const archive = join(out, ARCHIVE_NAME);
+  mkdirSync(out, { recursive: true });
+
+  packArchive(target, archive, excluded);
+  const members = listMembers(archive);
+  assertMembers(members, excluded, needles);
+  reportContentMentions(target, excluded, needles);
+
+  const manifest = buildManifest({ target, toolCommit, links, archive, members });
+  const manifestText = `${JSON.stringify(manifest, null, 2)}\n`;
+  if (needles.some((needle) => manifestText.includes(needle)))
+    throw new Error("manifest contains the CI checkout path");
+  writeFileSync(join(out, MANIFEST_NAME), manifestText);
+  summarize(members, manifest);
+  console.log(`packed ${archive} (${manifest.bytes} bytes)`);
+}
+
+try {
+  main();
+} catch (error) {
+  console.error(`pack-deps: ${error.message}`);
+  process.exit(1);
+}
