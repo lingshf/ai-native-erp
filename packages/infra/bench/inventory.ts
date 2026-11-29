@@ -126,8 +126,15 @@ function assertReconciliation(rows: ReconciliationRows, inventorySubledger: numb
       row.tradeGlMinor + row.openingGlMinor - row.subledgerMinor,
     );
   }
+  // The synthetic movements carry no GL and S6 runs before S1/S2 post anything, so account 1250
+  // has no GL at all: its difference is exactly minus the subledger.
   const inventory = rows.find((row) => row.account === INVENTORY_ACCOUNT);
-  assert.equal(inventory?.subledgerMinor, inventorySubledger);
+  assert.ok(inventory, `reconciliation has no ${INVENTORY_ACCOUNT} row`);
+  assert.equal(inventory.glMinor, 0);
+  assert.equal(inventory.tradeGlMinor, 0);
+  assert.equal(inventory.openingGlMinor, 0);
+  assert.equal(inventory.subledgerMinor, inventorySubledger);
+  assert.equal(inventory.tradeDifferenceMinor, -inventorySubledger);
 }
 
 /**

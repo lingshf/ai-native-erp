@@ -23,7 +23,7 @@
 1. **沿用 `trade-http` 的口径**：复用 `generateTradeFixture`（100 万 GL 行）、`startProduction`（生产进程，环回 HTTP/1.1 keep-alive），以及热身数、采样数和 `summarizeTradeSamples`。只把这几个符号导出，不复制代码。
 2. **工作量与 §12 一致**：2,000 个库存商品，每个 100 条移动，共 200,000 条；结束时每个商品 10 个剩余层，共 20,000 个。
 3. **夹具只写已经过 FIFO 纯函数计算的行**：每个商品按同一份计划（`movementPlan()`）生成移动。消耗与冲回由 `inventory-fifo.ts` 的 `receive`、`consume`、`restore`、`reverseReceipt` 计算，然后直接写库存三表。数据库触发器和外键照常启用，不能写出非法行。这些移动挂在两张锚点发票上（一张采购、一张销售，经服务过账），以满足外键。移动没有 GL 行，所以核对中存货行的 `glMinor` 为 0，差异等于负的子账。这一点按公式断言，不要求差异为 0。
-4. **确定性**：id 用 `fixedId(n)`，日期和单价由序号算出（`800 + (7p + 13r) mod 400` 分）。不用随机数、当前时间或 `randomUUID`。核对场景固定 `month=2026-06`，不依赖运行当天的日期。
+4. **确定性**：id 用 `fixedId(n)`，日期和单价由序号算出（`800 + (7p + 13r) mod 400` 分）。不用随机数、当前时间或 `randomUUID`。经服务写入的种子（科目、商品、锚点发票）注入固定时钟 `SEED_CLOCK` 和顺序 id（`seedTools()`），夹具断言会检查商品配置历史和锚点凭证的时间都等于该时钟。被测的生产进程仍用真实时钟。核对场景固定 `month=2026-06`，不依赖运行当天的日期。
 5. **场景顺序**：先跑读场景 S3–S6，让它们只读到生成的夹具；再跑 S1、S2。S2 每次先做一次不计时的预览，取得指纹，只对确认计时。
 6. **每次采样都要校验结果**：解析契约，校验条数、余额、消耗层数和核对公式，防止返回错误数据却计为快速通过。
 7. **只跑一轮**：`trade-http` 跑三轮是为了比较三次重复；这里六个场景各自已有 24 个样本，一轮就够判定。
@@ -60,7 +60,7 @@
 | INV-AC-13 S3 | 库存列表一页（100 行），数量和金额逐行等于夹具的期望当前余额，并有下一页游标，p95 ≤ 1,000 ms | 基准 | 同上 | J `S3-inventory-list-100` |
 | INV-AC-13 S4 | 历史时点列表一页（`asOf=2026-03-31`），逐行等于截至该日的期望余额，p95 ≤ 1,000 ms | 基准 | 同上 | J `S4-inventory-list-as-of-100` |
 | INV-AC-13 S5 | `SKU1000` 的移动账一页（100 条），末行的累计数量和金额等于期望当前余额，p95 ≤ 1,000 ms | 基准 | 同上 | J `S5-inventory-movements-100` |
-| INV-AC-13 S6 | 含存货行的核对（`month=2026-06`）：每行满足 D25 公式，存货科目 1250 行的子账等于夹具剩余层成本，p95 ≤ 1,000 ms | 基准 | 同上 | J `S6-reconciliation-with-inventory` |
+| INV-AC-13 S6 | 含存货行的核对（`month=2026-06`）：每行满足 D25 公式；存货科目 1250 行直接断言夹具已知值：`glMinor`、`tradeGlMinor`、`openingGlMinor` 都为 0，子账等于夹具剩余层成本，差异等于负的子账（错误的非零 GL 会使采样失败），p95 ≤ 1,000 ms | 基准 | 同上 | J `S6-reconciliation-with-inventory` |
 | 夹具 | 2,000 个商品、200,000 条移动（按种类计数）、20,000 个剩余层；剩余层成本等于子账；`foreign_key_check` 为空，`quick_check` 为 `ok` | 基准前置断言 | 同上 | `inventory-fixture.json` 的 `shape`（`assertInventoryFixture`） |
 | 每晚运行 | `bench.yml` 的 `inventory` 任务运行本基准，并上传 `artifacts/ci/inventory*.json` | 工作流 | GitHub Actions | `.github/workflows/bench.yml` |
 

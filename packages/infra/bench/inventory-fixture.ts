@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import Database from "better-sqlite3";
 import {
   JournalService,
+  type JournalTools,
   MasterDataService,
   TradeDocumentService,
   TradeMasterService,
@@ -31,6 +32,16 @@ export const COGS_ACCOUNT = "5100";
 const ANCHOR_DAY = "2026-01-01";
 const ANCHOR_IDS = { receipts: 1, issues: 2 } as const;
 const IDEMPOTENCY_OFFSET = 500_000;
+const SEED_ID_OFFSET = 600_000;
+/** Recorded/posted time for every seeded row; the measured production process keeps its real clock. */
+const SEED_CLOCK = "2026-01-01T00:00:00.000Z";
+const seedNow = () => SEED_CLOCK;
+
+/** Production journal tools with the seed's fixed clock and sequential fixed ids. */
+function seedTools(): JournalTools {
+  let next = SEED_ID_OFFSET;
+  return { ...journalTools, now: seedNow, id: () => fixedId(++next) };
+}
 const window = { from: "2025-01-01", to: "2026-12-31" };
 const lineDimensions = { DEPT: "A", COST: "A", SITE: siteCode(0) };
 
@@ -126,9 +137,12 @@ async function postAnchor(service: TradeDocumentService, side: "AP" | "AR") {
 async function seedThroughServices(filename: string): Promise<InventoryAnchors> {
   const store = createMasterDataStore({ filename });
   try {
-    await saveInventoryMasters(new MasterDataService(store), new TradeMasterService(store));
-    const journals = new JournalService(store, journalTools);
-    const service = new TradeDocumentService(store, journals, journalTools);
+    await saveInventoryMasters(
+      new MasterDataService(store, seedNow),
+      new TradeMasterService(store, seedNow),
+    );
+    const tools = seedTools();
+    const service = new TradeDocumentService(store, new JournalService(store, tools), tools);
     return { receipts: await postAnchor(service, "AP"), issues: await postAnchor(service, "AR") };
   } finally {
     await store.close();
@@ -152,7 +166,11 @@ function cloneStockProducts(db: Database.Database) {
 }
 
 /** Exact row counts the plan implies, plus the database's own integrity checks. */
-export function assertInventoryFixture(filename: string, expected: readonly ProductExpectation[]) {
+export function assertInventoryFixture(
+  filename: string,
+  anchors: InventoryAnchors,
+  expected: readonly ProductExpectation[],
+) {
   const plan = movementPlan();
   const db = new Database(filename, { readonly: true });
   try {
@@ -165,8 +183,16 @@ export function assertInventoryFixture(filename: string, expected: readonly Prod
         (SELECT count(*) FROM inventory_movements WHERE kind='receipt_reversal') receiptReversals,
         (SELECT count(*) FROM inventory_movements WHERE kind='issue_reversal') issueReversals,
         (SELECT count(*) FROM inventory_layers WHERE remaining_quantity_micros>0) openLayers,
-        (SELECT sum(remaining_cost_minor) FROM inventory_layers) remainingValue`)
-      .get() as Record<string, number>;
+        (SELECT sum(remaining_cost_minor) FROM inventory_layers) remainingValue,
+        (SELECT count(*) FROM trade_config_history
+          WHERE config_key LIKE 'SKU%' AND recorded_at<>@clock) productsOffClock,
+        (SELECT count(*) FROM journal_entries
+          WHERE id IN (@receipts,@issues) AND posted_at<>@clock) anchorsOffClock`)
+      .get({
+        clock: SEED_CLOCK,
+        receipts: anchors.receipts.journalId,
+        issues: anchors.issues.journalId,
+      }) as Record<string, number>;
     const count = (kind: PlannedStep["kind"]) =>
       plan.filter((step) => step.kind === kind).length * inventoryLoad.products;
     assert.equal(shape.products, inventoryLoad.products);
@@ -177,6 +203,8 @@ export function assertInventoryFixture(filename: string, expected: readonly Prod
     assert.equal(shape.issueReversals, count("issue_reversal"));
     assert.equal(shape.openLayers, inventoryLoad.products * inventoryLoad.openLayersPerProduct);
     assert.equal(shape.remainingValue, subledgerMinor(expected));
+    assert.equal(shape.productsOffClock, 0);
+    assert.equal(shape.anchorsOffClock, 0);
     assert.deepEqual(db.pragma("foreign_key_check"), []);
     assert.equal(db.pragma("quick_check", { simple: true }), "ok");
     return shape;
@@ -210,7 +238,7 @@ export async function generateInventoryFixture(filename: string) {
     trade,
     load: inventoryLoad,
     anchors,
-    shape: assertInventoryFixture(filename, expected),
+    shape: assertInventoryFixture(filename, anchors, expected),
     expected,
     note: "Synthetic capacity projection: inventory movements, layers and consumptions are written directly (triggers and foreign keys on) and reference two posted anchor invoices; they carry no GL lines, so the inventory account's trade difference equals minus its subledger. Measured invoices use normal production posting.",
   };
