@@ -1,6 +1,7 @@
 // INV-03/INV-04: the real-SQLite inventory ledger shared by the receipt and issue tests — the
 // trade template plus an INVENTORY account, stock products BOLT / NUT and 50 % deductible VAT,
 // fixed ids, raw inventory rows, cancellation and a confirm whose audit write fails.
+import type { UUID } from "node:crypto";
 import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -110,7 +111,8 @@ export const invoiceOnDay = (
     ...changes,
   });
 /** Each document's idempotency key: its id with the first digit changed. */
-export const keyOf = (command: TradeInvoiceCommand) => `1${command.documentId.slice(1)}`;
+/** The idempotency key of a fixed-id command: its document id with the first digit set to 1. */
+export const keyOf = (command: TradeInvoiceCommand) => `1${command.documentId.slice(1)}` as UUID;
 export const inventoryRejection = (reason: string, path: string, params: object = {}) =>
   expect.objectContaining({ reason, params, issue: expect.objectContaining({ path }) });
 
@@ -240,7 +242,7 @@ export function inventorySteps(env: InventoryTestLedger) {
   }
   /** Runs `requests` against the production worker executor and HTTP API on the ledger file. */
   async function overHttp(
-    requests: (postJson: (url: string, payload: unknown) => Promise<HttpReply>) => Promise<void>,
+    requests: (postJson: (url: string, payload: object) => Promise<HttpReply>) => Promise<void>,
   ) {
     // The executor owns the writer; reopen an in-process store afterwards for afterEach.
     await env.store.close();
