@@ -549,7 +549,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D517 | 表 | SLOT-06：`slot-run.ps1` 在所有退出码 4 的检查之后、端口检查之前自动起 `gate-snapsh`… | [design/tasks/S23.md:167](tasks/S23.md) |
 | D518 | 表 | TSET-01 焦点方案 | [design/reviews/S22-review.md:78](reviews/S22-review.md)；[design/tasks/S23.md:168](tasks/S23.md) |
 | D519 | 表 | DEMO-22 体积例外 | [design/reviews/S22-review.md:79](reviews/S22-review.md)；[design/tasks/S23.md:169](tasks/S23.md) |
-| D520 | 表 | TSET-01 N7 首屏预算口径 | [design/reviews/S22-review.md:80](reviews/S22-review.md)；[design/tasks/S23.md:170](tasks/S23.md)；[design/tasks/TEMPLATE.md:124](tasks/TEMPLATE.md) |
+| D520 | 表 | TSET-01 N7 首屏预算口径 | [design/reviews/S22-review.md:80](reviews/S22-review.md)；[design/tasks/S23.md:170](tasks/S23.md)；[design/tasks/TEMPLATE.md:145](tasks/TEMPLATE.md) |
 | D521 | 表 | DEMO-22 K2 金额断言作废，改由 TLIST-06 S3 证明 | [design/reviews/S22-review.md:81](reviews/S22-review.md)；[design/tasks/S23.md:171](tasks/S23.md)；[design/reviews/S22-retro.md:25](reviews/S22-retro.md) |
 | D522 | 表 | SLOT-06 快照日志命名 `.stdout.log` / `.stderr.log` | [design/reviews/S22-review.md:82](reviews/S22-review.md)；[design/tasks/S23.md:172](tasks/S23.md) |
 | D523 | 表 | TSET-01 测试行数超上限，接受 | [design/reviews/S22-review.md:83](reviews/S22-review.md)；[design/tasks/S23.md:173](tasks/S23.md) |
@@ -603,7 +603,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D571 | 表 | SEC-02 R6b：Windows 防火墙下的运行不计入验收，只记为流程偏差 | [design/tasks/S24.md:212](tasks/S24.md) |
 | D572 | 表 | MCLOSE-01 R1：Delivery/Release 用一个只改文档的 PR 补齐 CHANGELOG `[Unr`… | [design/tasks/S24.md:213](tasks/S24.md) |
 | D573 | 表 | MCLOSE-01 R2：v0.22.0 改基于从当前 main 新切的 RC，DEMO-23 RC `3566ddb`… | [design/tasks/S24.md:214](tasks/S24.md) |
-| D574 | 表 | MCLOSE-01 K3：修订 D561，钉版本在同一 PR 的下一轮完成，或每个里程碑批量钉 | [design/tasks/S24.md:215](tasks/S24.md)；[design/tasks/TEMPLATE.md:130](tasks/TEMPLATE.md) |
+| D574 | 表 | MCLOSE-01 K3：修订 D561，钉版本在同一 PR 的下一轮完成，或每个里程碑批量钉 | [design/tasks/S24.md:215](tasks/S24.md)；[design/tasks/TEMPLATE.md:151](tasks/TEMPLATE.md) |
 | D575 | 表 | MCLOSE-01：其余 P2/P3 发现转为 Backlog 候选，各带负责人、优先级、验收标准与目标里程碑 | [design/tasks/S24.md:216](tasks/S24.md) |
 | D576 | 表 | MCLOSE-01 R8b：REFAC-31、REFAC-34 的 R8b 不用 main Full 绿灯补记，记为“未… | [design/tasks/S24.md:217](tasks/S24.md) |
 | D577 | 表 | MCLOSE-01：Backlog 中 SEC-01 的“现在只去掉……”改为历史基线措辞，由设计在收尾 PR 中修改 | [design/tasks/S24.md:218](tasks/S24.md) |
@@ -620,11 +620,11 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D588 | 表 | M1 之后的贸易设计（订单 TORD、从订单开票 TINV、TSET-01 等）散在各 Sprint 任务书，没有一页汇… | [design/tasks/S25.md:57](tasks/S25.md) |
 | D589 | 表 | 关闭 C1（ADR-SME-001 等历史页与现行架构冲突）：这些页已有 D560 的“已取代”页首 | [design/tasks/S25.md:58](tasks/S25.md) |
 | D590 | 表 | 授权 Release + Knowledge Lead（同一会话，以 KL 身份落文）为 MCF-12 修改根 `REA`… | [design/tasks/S25.md:59](tasks/S25.md) |
-| D591 | 表 | 采纳 S25 回顾的三条行动：行动 3（生成器对“提及”只记文件、不记行号）并入 MCF-21 | [design/tasks/S25.md:60](tasks/S25.md)；[design/tasks/TEMPLATE.md:129](tasks/TEMPLATE.md)；[design/tasks/TEMPLATE.md:130](tasks/TEMPLATE.md) |
+| D591 | 表 | 采纳 S25 回顾的三条行动：行动 3（生成器对“提及”只记文件、不记行号）并入 MCF-21 | [design/tasks/S25.md:60](tasks/S25.md)；[design/tasks/TEMPLATE.md:150](tasks/TEMPLATE.md)；[design/tasks/TEMPLATE.md:151](tasks/TEMPLATE.md) |
 | D592 | 表 | 接受 S26 计划：目标、范围顺序、A–D 泳道与开发名额按本文件 | [design/tasks/S26.md:59](tasks/S26.md) |
 | D593 | 表 | MCF-21 统一采用严格规则：不设豁免表，不改验收口径 | [design/tasks/S26.md:60](tasks/S26.md) |
 | D594 | 表 | MCF-20 PR 照常评审，不在该 PR 内修统计预览崩溃：验收 3 标为 partial（GUI 只验到预览请求），… | [design/tasks/S26.md:61](tasks/S26.md) |
-| D595 | 表 | 采纳 S26 回顾三项行动：① 需要开发的任务书逐条验收写明 PR 正文证据计划（证据类型 → 命令或产物 → 取证位置… | [design/tasks/S26.md:62](tasks/S26.md)；[design/tasks/TEMPLATE.md:131](tasks/TEMPLATE.md)；[design/tasks/TEMPLATE.md:132](tasks/TEMPLATE.md) |
+| D595 | 表 | 采纳 S26 回顾三项行动：① 需要开发的任务书逐条验收写明 PR 正文证据计划（证据类型 → 命令或产物 → 取证位置… | [design/tasks/S26.md:62](tasks/S26.md)；[design/tasks/TEMPLATE.md:152](tasks/TEMPLATE.md)；[design/tasks/TEMPLATE.md:153](tasks/TEMPLATE.md) |
 | D596 | 表 | 接受 S27 计划：目标、范围（KGAP-06 至 KGAP-09）、A–C 泳道与开发名额按本文件 | [design/tasks/S27.md:103](tasks/S27.md)；[design/reviews/S27-review.md:14](reviews/S27-review.md) |
 | D597 | 表 | TORD-05 订单列表筛选（补登编号，规则不变）：`party`、`side`、订单日期 `from` / `to`（… | [design/tasks/S27.md:104](tasks/S27.md) |
 | D598 | 表 | TINV-05 发票列表筛选（补登编号，规则不变）：`party`、`side`、记账日期 `from` / `to`（… | [design/tasks/S27.md:105](tasks/S27.md) |
