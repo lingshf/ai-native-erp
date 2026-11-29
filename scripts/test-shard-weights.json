@@ -65,6 +65,7 @@
   "packages/infra/test/tooling/bundle-compare.test.ts": 1400,
   "packages/infra/test/tooling/ci.test.ts": 6,
   "packages/infra/test/tooling/decisions-index.test.ts": 3000,
+  "packages/infra/test/tooling/demo-pack-deps.test.ts": 20,
   "packages/web/test/App.test.tsx": 1294,
   "packages/web/test/accounts.test.tsx": 1244,
   "packages/web/test/business-events.test.tsx": 775,
