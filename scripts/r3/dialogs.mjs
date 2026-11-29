@@ -191,7 +191,7 @@ function validateStep(name, action, expected) {
     throw new TypeError(`step "${name}": action must be a function`);
   }
   if (!Array.isArray(expected)) throw new TypeError(`step "${name}": expected must be an array`);
-  expected.forEach((dialog, index) => validateExpectation(name, dialog, index));
+  for (const [index, dialog] of expected.entries()) validateExpectation(name, dialog, index);
 }
 
 function validateExpectation(name, dialog, index) {
