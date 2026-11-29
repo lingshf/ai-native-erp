@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  assertProductTypeKept,
   assertTradeAccount,
   selectTradeTax,
   validateTradeConfig,
@@ -124,7 +125,7 @@ describe("FR-T01 trade master rules", () => {
       ).not.toThrow();
     },
   );
-  it("rejects wrong-role references, stock products and redundant accounting roles", () => {
+  it("rejects wrong-role references and redundant accounting roles", () => {
     expect(() =>
       validateTradeConfig({ ...party, data: { ...party.data, role: "vendor" } }),
     ).toThrow();
@@ -135,18 +136,14 @@ describe("FR-T01 trade master rules", () => {
       validateTradeConfig({ ...party, data: { ...party.data, allowedTaxCodes: ["VAT", "VAT"] } }),
     ).toThrow();
     const { revision: _productRevision, ...productCommand } = product;
-    for (const data of [
-      { ...product.data, type: "stock" },
-      { ...product.data, group: "UNUSED" },
-    ])
-      expect(
-        tradeWriteSchema.safeParse({
-          company: "DEFAULT",
-          ...productCommand,
-          expectedRevision: 0,
-          data,
-        }).success,
-      ).toBe(false);
+    expect(
+      tradeWriteSchema.safeParse({
+        company: "DEFAULT",
+        ...productCommand,
+        expectedRevision: 0,
+        data: { ...product.data, group: "UNUSED" },
+      }).success,
+    ).toBe(false);
     const { revision: _, ...command } = terms;
     expect(
       tradeWriteSchema.safeParse({
@@ -240,6 +237,7 @@ describe("FR-T01 trade master rules", () => {
     ["advanceAccount", "AR", "LIABILITY", "otherLiabilities", "AR"],
     ["inputAccount", undefined, "ASSET", "otherAssets", "TAX"],
     ["outputAccount", undefined, "LIABILITY", "taxLiabilities", "TAX"],
+    ["inventoryAccount", undefined, "ASSET", "inventory", "INVENTORY"],
   ] as const)(
     "validates %s %s by category, module, report group and active state",
     (role, side, category, reportGroup, controlModule) => {
@@ -290,5 +288,62 @@ describe("FR-T01 trade master rules", () => {
         "expenseAccount",
       ),
     ).not.toThrow();
+  });
+});
+describe("INV-01b stock products", () => {
+  const stock: TradeConfig<"tradeProduct"> = {
+    ...product,
+    data: {
+      ...product.data,
+      type: "stock",
+      expenseAccount: null,
+      revenueAccount: "4000",
+      inventoryAccount: "1300",
+      cogsAccount: "5100",
+    },
+  };
+  const issue = (rule: string) =>
+    expect.objectContaining({ issue: expect.objectContaining({ path: "data.type", rule }) });
+  it("accepts a stock product with revenue, inventory and cost-of-sales accounts", () => {
+    expect(() => validateTradeConfig(stock)).not.toThrow();
+  });
+  it.each([
+    { inventoryAccount: null },
+    { cogsAccount: null },
+    { revenueAccount: null },
+    { expenseAccount: "5000" },
+  ])("rejects a stock product with %j", (change) => {
+    expect(() => validateTradeConfig({ ...stock, data: { ...stock.data, ...change } })).toThrow(
+      issue("shape"),
+    );
+  });
+  it("rejects stock-only accounts on expense and service products", () => {
+    for (const change of [{ inventoryAccount: "1300" }, { cogsAccount: "5100" }])
+      expect(() =>
+        validateTradeConfig({ ...product, data: { ...product.data, ...change } }),
+      ).toThrow(issue("shape"));
+  });
+  it("defaults stock-only accounts to null so earlier payloads still parse", () => {
+    const { revision: _, ...command } = product;
+    const parsed = tradeWriteSchema.parse({ ...command, company: "DEFAULT", expectedRevision: 0 });
+    expect(parsed.data).toMatchObject({ inventoryAccount: null, cogsAccount: null });
+  });
+  it("accepts only an ordinary expense account as cost of sales", () => {
+    const expense: Account = { ...account, category: "EXPENSE", reportGroup: "costOfSales" };
+    expect(() => assertTradeAccount(expense, "cogsAccount")).not.toThrow();
+    for (const invalid of [
+      account,
+      { ...expense, purpose: "control" as const, controlModule: "INVENTORY" as const },
+      { ...expense, normalSide: "CREDIT" as const },
+    ])
+      expect(() => assertTradeAccount(invalid, "cogsAccount")).toThrow();
+  });
+  it("D655 locks the stock type across saved revisions", () => {
+    const service = { ...stock.data, type: "service" as const, inventoryAccount: null };
+    expect(() => assertProductTypeKept(stock.data, service)).toThrow(issue("typeLocked"));
+    expect(() => assertProductTypeKept(product.data, stock.data)).toThrow(issue("typeLocked"));
+    expect(() => assertProductTypeKept(stock.data, stock.data)).not.toThrow();
+    expect(() => assertProductTypeKept(undefined, stock.data)).not.toThrow();
+    expect(() => assertProductTypeKept(product.data, service)).not.toThrow();
   });
 });

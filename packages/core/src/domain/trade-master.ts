@@ -8,15 +8,25 @@ import {
 } from "./index.ts";
 import type { DimensionConfig } from "./dimensions.ts";
 import { checkedTradeWindow, tradeError } from "./trade-master-checks.ts";
+import { validateTradeProduct, type TradeProductType } from "./trade-master-product.ts";
 import {
   validateTaxCode,
   validateTradeParty,
-  validateTradeProduct,
   validateTradeProfile,
   validateTradeTerms,
 } from "./trade-master-validation.ts";
 
 export { tradeError, checkedTradePercent, checkedTradeWindow } from "./trade-master-checks.ts";
+export {
+  assertProductTypeKept,
+  productAccount,
+  requiredProductAccounts,
+  tradeProductAccountRoles,
+  tradeProductTypes,
+  withProductAccounts,
+  type TradeProductAccountRole,
+  type TradeProductType,
+} from "./trade-master-product.ts";
 
 export const tradeKinds = [
   "tradeParty",
@@ -40,9 +50,12 @@ export interface TradePartyData extends TradeWindow {
   readonly defaultDimensions: DimensionMap;
 }
 export interface TradeProductData extends TradeWindow {
-  readonly type: "expense" | "service";
+  readonly type: TradeProductType;
   readonly expenseAccount: string | null;
   readonly revenueAccount: string | null;
+  /** Stock products only (INV-01b); absent and null both mean "not used". */
+  readonly inventoryAccount?: string | null;
+  readonly cogsAccount?: string | null;
   readonly allowedTaxCodes: readonly string[];
   readonly defaultDimensions: DimensionMap;
 }
@@ -101,7 +114,14 @@ export type TradeWrite = {
 export interface TradeIssue {
   readonly scope: "trade";
   readonly path: string;
-  readonly rule: "shape" | "window" | "reference" | "account" | "missingTax" | "ambiguousTax";
+  readonly rule:
+    | "shape"
+    | "window"
+    | "reference"
+    | "account"
+    | "missingTax"
+    | "ambiguousTax"
+    | "typeLocked";
 }
 /**
  * M1-01 default-dimension check for parties and products: a plain map of at most 32 keys whose
@@ -169,8 +189,55 @@ export type TradeAccountRole =
   | "discountAccount"
   | "expenseAccount"
   | "revenueAccount"
+  | "inventoryAccount"
+  | "cogsAccount"
   | "inputAccount"
   | "outputAccount";
+function controlAccount(
+  account: Account,
+  category: Account["category"],
+  module: Account["controlModule"],
+  group: string,
+): boolean {
+  return (
+    account.category === category &&
+    account.purpose === "control" &&
+    account.controlModule === module &&
+    !account.manualAllowed &&
+    account.reportGroup === group
+  );
+}
+function generalAccount(account: Account, category: Account["category"]): boolean {
+  return (
+    account.category === category && account.purpose === "general" && account.controlModule === null
+  );
+}
+function fitsTradeRole(account: Account, role: TradeAccountRole, side?: "AP" | "AR"): boolean {
+  switch (role) {
+    case "controlAccount":
+      return side === "AP"
+        ? controlAccount(account, "LIABILITY", "AP", "payables")
+        : side === "AR" && controlAccount(account, "ASSET", "AR", "receivables");
+    case "advanceAccount":
+      return side === "AP"
+        ? controlAccount(account, "ASSET", "AP", "prepayments")
+        : side === "AR" && controlAccount(account, "LIABILITY", "AR", "otherLiabilities");
+    case "cashAccount":
+      return generalAccount(account, "ASSET") && account.reportGroup === "cash";
+    case "discountAccount":
+    case "revenueAccount":
+      return generalAccount(account, "REVENUE");
+    case "expenseAccount":
+    case "cogsAccount":
+      return generalAccount(account, "EXPENSE");
+    case "inventoryAccount":
+      return controlAccount(account, "ASSET", "INVENTORY", "inventory");
+    case "inputAccount":
+      return controlAccount(account, "ASSET", "TAX", "otherAssets");
+    case "outputAccount":
+      return controlAccount(account, "LIABILITY", "TAX", "taxLiabilities");
+  }
+}
 export function assertTradeAccount(
   account: Account | null,
   role: TradeAccountRole,
@@ -179,40 +246,8 @@ export function assertTradeAccount(
   if (!account?.active || account.contraOf !== null) tradeError(`data.${role}`, "account");
   const normal =
     account.category === "ASSET" || account.category === "EXPENSE" ? "DEBIT" : "CREDIT";
-  if (account.normalSide !== normal) tradeError(`data.${role}`, "account");
-  const control = (
-    category: Account["category"],
-    module: Account["controlModule"],
-    group: string,
-  ) =>
-    account.category === category &&
-    account.purpose === "control" &&
-    account.controlModule === module &&
-    !account.manualAllowed &&
-    account.reportGroup === group;
-  const general = (category: Account["category"]) =>
-    account.category === category &&
-    account.purpose === "general" &&
-    account.controlModule === null;
-  const valid =
-    role === "controlAccount"
-      ? side === "AP"
-        ? control("LIABILITY", "AP", "payables")
-        : side === "AR" && control("ASSET", "AR", "receivables")
-      : role === "advanceAccount"
-        ? side === "AP"
-          ? control("ASSET", "AP", "prepayments")
-          : side === "AR" && control("LIABILITY", "AR", "otherLiabilities")
-        : role === "cashAccount"
-          ? general("ASSET") && account.reportGroup === "cash"
-          : role === "discountAccount" || role === "revenueAccount"
-            ? general("REVENUE")
-            : role === "expenseAccount"
-              ? general("EXPENSE")
-              : role === "inputAccount"
-                ? control("ASSET", "TAX", "otherAssets")
-                : control("LIABILITY", "TAX", "taxLiabilities");
-  if (!valid) tradeError(`data.${role}`, "account");
+  if (account.normalSide !== normal || !fitsTradeRole(account, role, side))
+    tradeError(`data.${role}`, "account");
 }
 export function selectTradeTax(
   party: TradeConfig<"tradeParty">,

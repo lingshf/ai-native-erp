@@ -1,13 +1,15 @@
 import { FastTab } from "../ui/components/index.tsx";
 import { TradeEditorActions } from "./trade-editor-actions.tsx";
+import { isHiddenTradeField } from "./trade-draft.ts";
 import { TradeField } from "./trade-field.tsx";
 import type { TradeEditorProps } from "./trade-master-types.ts";
 import { useTradeEditor } from "./use-trade-editor.ts";
 
 export function TradeEditor(props: TradeEditorProps) {
-  const { kind, initial, t } = props;
+  const { company, kind, initial, t } = props;
   const editor = useTradeEditor(props);
   const { error, busy, uncertain } = editor;
+  const savedType = initial && "type" in initial.data ? String(initial.data.type) : undefined;
   return (
     <form className="ui-master-editor" onSubmit={editor.submit}>
       <FastTab
@@ -42,16 +44,20 @@ export function TradeEditor(props: TradeEditorProps) {
               onChange={(event) => editor.setCode(event.target.value)}
             />
           </div>
-          {editor.fields.map((field) => (
-            <TradeField
-              key={field}
-              field={field}
-              draft={editor.draft}
-              setDraft={editor.setDraft}
-              error={error}
-              t={t}
-            />
-          ))}
+          {editor.fields
+            .filter((field) => !isHiddenTradeField(kind, field, editor.draft))
+            .map((field) => (
+              <TradeField
+                key={field}
+                field={field}
+                company={company}
+                savedType={savedType}
+                draft={editor.draft}
+                setDraft={editor.setDraft}
+                error={error}
+                t={t}
+              />
+            ))}
           <label className="ui-check" htmlFor="trade-active">
             <input
               id="trade-active"

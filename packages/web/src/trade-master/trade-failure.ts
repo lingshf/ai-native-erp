@@ -14,6 +14,7 @@ export function failure(error: unknown): Failure {
       "account",
       "missingTax",
       "ambiguousTax",
+      "typeLocked",
     ] as const)
       if (field?.messageKey === `api.error.trade.${rule}`)
         return { path: field.path, key: `trade.issue.${rule}`, conflict: false };

@@ -2,7 +2,7 @@ import type { Dispatch, FormEvent, MutableRefObject, SetStateAction } from "reac
 import type { QueryClient } from "@tanstack/react-query";
 import { tradeWriteSchema, tradeConfigSchema, type TradeCommand } from "@erp/core/contracts";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
-import { tradeFieldValue, type TradeFieldName } from "./trade-draft.ts";
+import { isHiddenTradeField, tradeFieldValue, type TradeFieldName } from "./trade-draft.ts";
 import { failure, type Failure } from "./trade-failure.ts";
 import { TradeFieldIssue } from "./trade-field-issue.ts";
 import type { TradeEditorProps } from "./trade-master-types.ts";
@@ -29,6 +29,10 @@ export async function submitTradeDraft(editor: TradeEditorRender, event: FormEve
   if (busy || uncertain) return;
   const data: Record<string, unknown> = {};
   for (const field of fields) {
+    if (isHiddenTradeField(kind, field, draft)) {
+      data[field] = null;
+      continue;
+    }
     const value = draft[field];
     try {
       data[field] = tradeFieldValue(field, value);

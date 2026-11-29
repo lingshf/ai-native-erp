@@ -366,6 +366,81 @@ describe("trade master HTTP and SQLite", () => {
       issue: { path: "data.defaultDimensions.DEPT", rule: "reference" },
     });
   });
+  it("INV-01b saves stock products with inventory and cost-of-sales accounts and locks their type", async () => {
+    await seed();
+    await master.saveAccount(
+      "DEFAULT",
+      {
+        code: "1310",
+        name: "Inventory",
+        category: "ASSET",
+        reportGroup: "inventory",
+        controlModule: "INVENTORY",
+        purpose: "control",
+        normalSide: "DEBIT",
+        contraOf: null,
+        manualAllowed: false,
+        active: true,
+      },
+      0,
+    );
+    const url = "/api/v1/trade/tradeProduct";
+    const stockData = {
+      ...product.data,
+      type: "stock",
+      expenseAccount: null,
+      revenueAccount: "4000",
+      inventoryAccount: "1310",
+      cogsAccount: "5000",
+    };
+    const write = (method: "POST" | "PUT", payload: object) =>
+      api.app.inject({ method, url, headers: { host }, payload });
+    const fieldError = async (reply: ReturnType<typeof write>) => {
+      const result = await reply;
+      expect(result.statusCode).toBe(400);
+      return result.json().fieldErrors;
+    };
+    const created = await write("POST", { ...product, code: "STOCK", data: stockData });
+    expect(created.statusCode).toBe(201);
+    const read = await api.app.inject({ url: `${url}/STOCK?company=DEFAULT`, headers: { host } });
+    expect(read.json().data).toMatchObject({
+      type: "stock",
+      inventoryAccount: "1310",
+      cogsAccount: "5000",
+    });
+    for (const [change, path] of [
+      [{ inventoryAccount: "1400" }, "data.inventoryAccount"],
+      [{ cogsAccount: "4000" }, "data.cogsAccount"],
+    ] as const)
+      expect(
+        await fieldError(
+          write("POST", { ...product, code: "BAD", data: { ...stockData, ...change } }),
+        ),
+      ).toEqual([{ path, messageKey: "api.error.trade.account" }]);
+    const { cogsAccount: _, ...missingCogs } = stockData;
+    expect(await fieldError(write("POST", { ...product, code: "BAD", data: missingCogs }))).toEqual(
+      [{ path: "data.type", messageKey: "api.error.trade.shape" }],
+    );
+    const locked = [{ path: "data.type", messageKey: "api.error.trade.typeLocked" }];
+    const service = { ...stockData, type: "service", inventoryAccount: null, cogsAccount: null };
+    expect(
+      await fieldError(
+        write("PUT", { ...product, code: "STOCK", expectedRevision: 1, data: service }),
+      ),
+    ).toEqual(locked);
+    expect(
+      await fieldError(write("PUT", { ...product, expectedRevision: 1, data: stockData })),
+    ).toEqual(locked);
+    const history = await api.app.inject({
+      url: `${url}/A?company=DEFAULT&at=2026-01-01T00%3A00%3A00.000Z`,
+      headers: { host },
+    });
+    expect(history.json().data).toMatchObject({
+      type: "expense",
+      inventoryAccount: null,
+      cogsAccount: null,
+    });
+  });
   it("persists the final safe revision and rejects a further save rather than committing an unreadable record", async () => {
     await service.save(terms);
     const db = new Database(filename);

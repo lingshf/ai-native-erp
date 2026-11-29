@@ -25,9 +25,12 @@ const party = z.strictObject({
 });
 const product = z.strictObject({
   ...window,
-  type: z.enum(["expense", "service"]),
+  type: z.enum(["expense", "service", "stock"]),
   expenseAccount: accountCodeSchema.nullable(),
   revenueAccount: accountCodeSchema.nullable(),
+  // INV-01b: stock-only accounts default to null so earlier clients and history snapshots still parse.
+  inventoryAccount: accountCodeSchema.nullable().default(null),
+  cogsAccount: accountCodeSchema.nullable().default(null),
   allowedTaxCodes,
   defaultDimensions,
 });
