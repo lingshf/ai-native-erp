@@ -1,10 +1,10 @@
 import type { TradeInventoryRepository } from "@erp/core/application";
-import { inventoryLayerRow } from "./inventory-rows.ts";
 import {
-  inventoryConsumptionsOfMovement,
-  inventoryMovementsOfDocument,
-  openInventoryLayers,
-} from "./inventory-reads.ts";
+  inventoryConsumptionsOf,
+  inventoryLayersOf,
+  openInventoryLayersOf,
+} from "./inventory-batch-reads.ts";
+import { inventoryMovementsOfDocument } from "./inventory-reads.ts";
 import {
   insertInventoryConsumption,
   insertInventoryLayer,
@@ -42,16 +42,9 @@ export function inventoryRepository(db: Connection): TradeInventoryRepository {
       );
       return rows.map((row) => str(row.document_id));
     },
-    async inventoryLayer(company, sequence) {
-      const [row] = await db.query(
-        "SELECT * FROM inventory_layers WHERE company_id=? AND sequence=?",
-        [company, sequence],
-      );
-      return row ? inventoryLayerRow(row) : null;
-    },
-    inventoryOpenLayers: (company, product) => openInventoryLayers(db, company, product),
-    inventoryConsumptions: (company, movementSequence) =>
-      inventoryConsumptionsOfMovement(db, company, movementSequence),
+    inventoryLayers: (company, sequences) => inventoryLayersOf(db, company, sequences),
+    inventoryOpenLayers: (company, products) => openInventoryLayersOf(db, company, products),
+    inventoryConsumptions: (company, movements) => inventoryConsumptionsOf(db, company, movements),
     insertInventoryMovement: (movement) => insertInventoryMovement(db, movement),
     insertInventoryLayer: (layer) => insertInventoryLayer(db, layer),
     insertInventoryConsumption: (consumption) => insertInventoryConsumption(db, consumption),

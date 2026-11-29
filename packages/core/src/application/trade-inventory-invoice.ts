@@ -5,7 +5,8 @@ import type {
   TradeInvoiceReceipt,
 } from "@erp/core/domain";
 import type { InvoiceResolvedLine } from "./trade-invoice-calculation.ts";
-import { planInventoryIssue, writeIssueLine } from "./trade-inventory-issue.ts";
+import { planInventoryIssue } from "./trade-inventory-issue.ts";
+import { writeIssueLines } from "./trade-inventory-issue-write.ts";
 import type { PostedInvoice } from "./trade-inventory-lines.ts";
 import { planInventoryReceipt, writeReceiptLine } from "./trade-inventory-receipt.ts";
 import type { TradeInventoryRepository } from "./trade-inventory-repository.ts";
@@ -29,7 +30,8 @@ export async function writeInvoiceInventory(
 ): Promise<void> {
   for (const line of plan.lines)
     if (line.kind === "receipt") await writeReceiptLine(repo, posted, line);
-    else await writeIssueLine(repo, posted, line);
+  const issues = plan.lines.flatMap((line) => (line.kind === "issue" ? [line] : []));
+  if (issues.length) await writeIssueLines(repo, posted, issues);
 }
 
 /** The receipt's inventory block: present only when the invoice moved stock. */

@@ -1,6 +1,6 @@
 import { tradeDocumentError } from "@erp/core/domain";
 import { type FifoLayer, restore, reverseReceipt } from "../domain/inventory-fifo.ts";
-import { required, type TradeActionContext } from "./trade-action-context.ts";
+import type { TradeActionContext } from "./trade-action-context.ts";
 import { assertInventoryDate } from "./trade-inventory-dates.ts";
 import { INVENTORY_CANCEL_ORDER, TradeInventoryError } from "./trade-inventory-errors.ts";
 import { distinct } from "./trade-inventory-lines.ts";
@@ -76,17 +76,17 @@ async function reversedLayers(
   movements: readonly ReversibleMovement[],
 ): Promise<InventoryLayerRemaining[]> {
   const issues = movements.filter((movement) => movement.kind === "issue");
-  const consumptions = (
-    await Promise.all(issues.map((issue) => repo.inventoryConsumptions(company, issue.sequence)))
-  ).flat();
+  const consumptions = await repo.inventoryConsumptions(
+    company,
+    issues.map((issue) => issue.sequence),
+  );
   const receipts = movements.filter((movement) => movement.kind === "receipt");
   const sequences = distinct([
     ...consumptions.map((consumption) => consumption.layerSequence),
     ...receipts.map((receipt) => receipt.sequence),
   ]);
-  const before = await Promise.all(
-    sequences.map(async (sequence) => required(await repo.inventoryLayer(company, sequence))),
-  );
+  const before = await repo.inventoryLayers(company, sequences);
+  if (before.length !== sequences.length) tradeDocumentError("reference", "reference");
   const after = receipts.reduce<FifoLayer[]>(
     (layers, receipt) => reverseReceipt(layers, receipt.sequence).layers,
     restore(before, consumptions),

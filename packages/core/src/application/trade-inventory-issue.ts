@@ -15,17 +15,8 @@ import { required } from "./trade-action-context.ts";
 import type { InvoiceResolvedLine } from "./trade-invoice-calculation.ts";
 import { assertInventoryDate } from "./trade-inventory-dates.ts";
 import { TradeInventoryError } from "./trade-inventory-errors.ts";
-import {
-  distinct,
-  inventoryQuantityMicros,
-  type PostedInvoice,
-  type StockLine,
-  stockLines,
-} from "./trade-inventory-lines.ts";
-import type {
-  InventoryConsumption,
-  TradeInventoryRepository,
-} from "./trade-inventory-repository.ts";
+import { distinct, type StockLine, stockLines } from "./trade-inventory-lines.ts";
+import type { InventoryLayer, TradeInventoryRepository } from "./trade-inventory-repository.ts";
 
 type IssueReads = Pick<TradeInventoryRepository, "inventoryHighWater" | "inventoryOpenLayers">;
 
@@ -42,11 +33,12 @@ export async function planInventoryIssue(
   const stock = stockLines(command, resolved);
   const products = distinct(stock.map(({ product }) => product.code));
   await assertInventoryDate(repo, command.company, products, command.accountingDate);
+  const layers = await repo.inventoryOpenLayers(command.company, products);
   const issues = new Map<number, FifoIssue>();
   for (const product of products) {
     const group = stock.filter((line) => line.product.code === product);
-    for (const [lineNo, issue] of await issueGroup(repo, command.company, group))
-      issues.set(lineNo, issue);
+    const own = layers.filter((layer) => layer.product === product);
+    for (const [lineNo, issue] of issueGroup(own, group)) issues.set(lineNo, issue);
   }
   const lines = stock.map((line) =>
     issueLine(line, required(issues.get(line.index + 1) ?? null), calculation),
@@ -55,13 +47,11 @@ export async function planInventoryIssue(
 }
 
 /** One product's lines consumed together, so a short total refuses the whole group. */
-async function issueGroup(
-  repo: IssueReads,
-  company: string,
+function issueGroup(
+  layers: readonly InventoryLayer[],
   group: readonly StockLine[],
-): Promise<ReadonlyMap<number, FifoIssue>> {
+): ReadonlyMap<number, FifoIssue> {
   const [first] = group;
-  const layers = await repo.inventoryOpenLayers(company, first.product.code);
   const result = consumeLines(
     layers,
     group.map((line) => ({ lineNumber: line.index + 1, quantityMicros: line.quantityMicros })),
@@ -99,51 +89,4 @@ function issueLine(
       cost: taken.costMinor,
     })),
   };
-}
-
-type IssueWrites = Pick<
-  TradeInventoryRepository,
-  | "insertInventoryMovement"
-  | "insertInventoryConsumption"
-  | "inventoryLayer"
-  | "updateInventoryLayerRemaining"
->;
-
-/** D656: one issue movement, then what it takes from each layer. */
-export async function writeIssueLine(
-  repo: IssueWrites,
-  posted: PostedInvoice,
-  line: TradeInventoryIssueLine,
-): Promise<void> {
-  const movementSequence = await repo.insertInventoryMovement({
-    ...posted,
-    kind: "issue",
-    product: line.product,
-    lineId: line.lineId,
-    quantityMicros: inventoryQuantityMicros(line.quantity, line.lineId),
-    costMinor: line.cost,
-    reversesSequence: null,
-  });
-  for (const taken of line.consumptions)
-    await takeFromLayer(repo, {
-      company: posted.company,
-      movementSequence,
-      layerSequence: taken.layerSequence,
-      inventoryAccount: taken.inventoryAccount,
-      quantityMicros: inventoryQuantityMicros(taken.quantity, line.lineId),
-      costMinor: taken.cost,
-    });
-}
-
-/** Records one consumption and lowers its layer's remaining by the same quantity and cost. */
-async function takeFromLayer(repo: IssueWrites, consumption: InventoryConsumption): Promise<void> {
-  await repo.insertInventoryConsumption(consumption);
-  const { company, layerSequence } = consumption;
-  const layer = required(await repo.inventoryLayer(company, layerSequence));
-  await repo.updateInventoryLayerRemaining({
-    company,
-    sequence: layerSequence,
-    remainingQuantityMicros: layer.remainingQuantityMicros - consumption.quantityMicros,
-    remainingCostMinor: layer.remainingCostMinor - consumption.costMinor,
-  });
 }

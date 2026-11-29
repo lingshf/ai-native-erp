@@ -1,6 +1,7 @@
 // INV-03/INV-04: the real-SQLite inventory ledger shared by the receipt and issue tests — the
 // trade template plus an INVENTORY account, stock products BOLT / NUT and 50 % deductible VAT,
-// fixed ids, raw inventory rows, cancellation and a confirm whose audit write fails.
+// fixed ids, raw inventory rows, cancellation, account rebinding, repository call counts and a
+// confirm whose audit write fails.
 import type { UUID } from "node:crypto";
 import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -14,7 +15,12 @@ import {
   TradeDocumentService,
   TradeMasterService,
 } from "@erp/core/application";
-import type { TradeInvoiceCommand, TradeInvoiceLineInput, TradeWrite } from "@erp/core/domain";
+import type {
+  AccountInput,
+  TradeInvoiceCommand,
+  TradeInvoiceLineInput,
+  TradeWrite,
+} from "@erp/core/domain";
 import { journalTools } from "../../src/storage/journals.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { createApi } from "../../src/http/index.ts";
@@ -31,7 +37,7 @@ import {
 } from "./trade-ledger.ts";
 
 export const INVENTORY_ACCOUNT = "1310";
-const stockProduct = (code: string): TradeWrite => ({
+const stockProduct = (code: string, inventoryAccount = INVENTORY_ACCOUNT): TradeWrite => ({
   ...configBase,
   kind: "tradeProduct",
   code,
@@ -40,11 +46,24 @@ const stockProduct = (code: string): TradeWrite => ({
     type: "stock",
     expenseAccount: null,
     revenueAccount: "4000",
-    inventoryAccount: INVENTORY_ACCOUNT,
+    inventoryAccount,
     cogsAccount: "5000",
     allowedTaxCodes: ["VAT"],
     defaultDimensions: {},
   },
+});
+
+const inventoryAccount = (code: string): AccountInput => ({
+  code,
+  name: `Inventory ${code}`,
+  category: "ASSET" as const,
+  reportGroup: "inventory",
+  controlModule: "INVENTORY" as const,
+  purpose: "control" as const,
+  normalSide: "DEBIT" as const,
+  contraOf: null,
+  active: true,
+  manualAllowed: false,
 });
 
 async function seedInventoryTemplate(filename: string) {
@@ -53,18 +72,7 @@ async function seedInventoryTemplate(filename: string) {
   try {
     await new MasterDataService(seedStore).saveAccount(
       "DEFAULT",
-      {
-        code: INVENTORY_ACCOUNT,
-        name: "Inventory",
-        category: "ASSET",
-        reportGroup: "inventory",
-        controlModule: "INVENTORY",
-        purpose: "control",
-        normalSide: "DEBIT",
-        contraOf: null,
-        active: true,
-        manualAllowed: false,
-      },
+      inventoryAccount(INVENTORY_ACCOUNT),
       0,
     );
     const trade = new TradeMasterService(seedStore);
@@ -212,33 +220,66 @@ export function inventorySteps(env: InventoryTestLedger) {
     rows: await inventoryRows(),
     consumptions: await consumptionRows(),
   });
-  /** Runs `write` with every audit write failing: the store rolls the transaction back. */
-  async function withFailingAudit(write: () => Promise<unknown>) {
-    const failingAudit =
-      <T>(work: (repo: MasterDataRepository) => Promise<T>) =>
+  /** Runs `write` on a service whose repository is wrapped by `wrap`, then restores the service. */
+  async function withRepository<T>(
+    wrap: (repo: MasterDataRepository) => MasterDataRepository,
+    write: () => Promise<T>,
+  ): Promise<T> {
+    const wrapped =
+      <R>(work: (repo: MasterDataRepository) => Promise<R>) =>
       (repo: MasterDataRepository) =>
-        work(
-          new Proxy(repo, {
-            get(target, key, receiver) {
-              if (key === "businessAudit") return () => Promise.reject(new Error("audit down"));
-              return Reflect.get(target, key, receiver);
-            },
-          }),
-        );
+        work(wrap(repo));
     const working = ledger.service;
     ledger.service = new TradeDocumentService(
       {
-        read: (work) => env.store.read(work),
-        write: (work) => env.store.write(failingAudit(work)),
+        read: (work) => env.store.read(wrapped(work)),
+        write: (work) => env.store.write(wrapped(work)),
       },
       ledger.journals,
       journalTools,
     );
     try {
-      await expect(write()).rejects.toMatchObject({ name: "StorageError" });
+      return await write();
     } finally {
       ledger.service = working;
     }
+  }
+  /** Runs `write` with every audit write failing: the store rolls the transaction back. */
+  async function withFailingAudit(write: () => Promise<unknown>) {
+    const failing = (repo: MasterDataRepository) =>
+      new Proxy(repo, {
+        get(target, key, receiver) {
+          if (key === "businessAudit") return () => Promise.reject(new Error("audit down"));
+          return Reflect.get(target, key, receiver);
+        },
+      });
+    await withRepository(failing, () =>
+      expect(write()).rejects.toMatchObject({ name: "StorageError" }),
+    );
+  }
+  /** How often `write` called each of the repository `methods`, across preview and confirm. */
+  async function countedCalls(methods: readonly string[], write: () => Promise<unknown>) {
+    const counts = Object.fromEntries(methods.map((method) => [method, 0]));
+    const counting = (repo: MasterDataRepository) =>
+      new Proxy(repo, {
+        get(target, key, receiver) {
+          const value = Reflect.get(target, key, receiver);
+          if (typeof key !== "string" || !(key in counts)) return value;
+          return (...args: unknown[]) => {
+            counts[key] += 1;
+            return value.apply(target, args);
+          };
+        },
+      });
+    await withRepository(counting, write);
+    return counts;
+  }
+  /** D655: opens INVENTORY control `account` and rebinds `product` to it for later receipts. */
+  async function rebindInventory(product: string, account: string) {
+    await new MasterDataService(env.store).saveAccount("DEFAULT", inventoryAccount(account), 0);
+    const trade = new TradeMasterService(env.store);
+    const { revision } = await trade.get("DEFAULT", "tradeProduct", product);
+    await trade.save({ ...stockProduct(product, account), expectedRevision: revision });
   }
   /** Runs `requests` against the production worker executor and HTTP API on the ledger file. */
   async function overHttp(
@@ -275,6 +316,8 @@ export function inventorySteps(env: InventoryTestLedger) {
     foreignKeyProblems,
     snapshot,
     withFailingAudit,
+    countedCalls,
+    rebindInventory,
     overHttp,
   };
 }

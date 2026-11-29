@@ -75,11 +75,15 @@ export interface TradeInventoryRepository {
     readonly documentId: string;
     readonly limit: number;
   }): Promise<string[]>;
-  inventoryLayer(company: string, sequence: number): Promise<InventoryLayer | null>;
-  /** INV-04: the product's layers with quantity left, oldest first (FIFO order). */
-  inventoryOpenLayers(company: string, product: string): Promise<InventoryLayer[]>;
-  /** INV-04: what one issue movement took from each layer. */
-  inventoryConsumptions(company: string, movementSequence: number): Promise<InventoryConsumption[]>;
+  /** The layers with these sequences, in sequence order; unknown sequences are absent. */
+  inventoryLayers(company: string, sequences: readonly number[]): Promise<InventoryLayer[]>;
+  /** INV-04: the products' layers with quantity left, per product oldest first (FIFO order). */
+  inventoryOpenLayers(company: string, products: readonly string[]): Promise<InventoryLayer[]>;
+  /** INV-04: what these issue movements took from each layer, by movement then layer. */
+  inventoryConsumptions(
+    company: string,
+    movementSequences: readonly number[],
+  ): Promise<InventoryConsumption[]>;
   /** Inserts one movement and returns its global sequence. */
   insertInventoryMovement(movement: NewInventoryMovement): Promise<number>;
   /** Opens the layer of a receipt movement with its whole quantity and cost remaining. */

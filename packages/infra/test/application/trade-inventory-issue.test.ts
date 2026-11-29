@@ -1,10 +1,11 @@
 // INV-04: sales invoices of stock products issue FIFO with cost of sales in the same journal
 // (AC-5), keep the date chain (AC-6), cancel in reverse order restoring the layers (AC-7),
 // replay to the same state (AC-10), roll back as a whole (AC-15) and re-plan at confirm
-// (AC-16 C1–C3). Fixtures are fixed ids; receipt costs include the non-deductible half of the
+// (AC-16 C1–C3); cost of sales posts once per account and dimensions (D662) and reads in batches.
+// Fixtures are fixed ids; receipt costs include the non-deductible half of the
 // VAT, so one unit at 2.00 costs 2.13 at the 13 % rate and 2.09 at 9 % (from 03-15).
 import { describe, expect, it } from "vitest";
-import { InventoryService } from "@erp/core/application";
+import { DimensionService, InventoryService } from "@erp/core/application";
 import type { TradeInvoiceCommand, TradeInvoiceLineInput } from "@erp/core/domain";
 import {
   consume,
@@ -118,10 +119,8 @@ describe("INV-04 sales issues (real SQLite)", () => {
       { account: "2200", debit: 0, credit: 390 },
       { account: "4000", debit: 0, credit: 3000 },
       { account: "2200", debit: 0, credit: 390 },
-      { account: "5000", debit: 1278, credit: 0 },
-      { account: INVENTORY_ACCOUNT, debit: 0, credit: 1278 },
-      { account: "5000", debit: 1704, credit: 0 },
-      { account: INVENTORY_ACCOUNT, debit: 0, credit: 1704 },
+      { account: "5000", debit: 2982, credit: 0 },
+      { account: INVENTORY_ACCOUNT, debit: 0, credit: 2982 },
     ]);
     expect(await remaining()).toEqual([
       [0, 0],
@@ -391,6 +390,120 @@ describe("INV-04 rollback and confirm-time re-planning (real SQLite)", () => {
   });
 });
 
+describe("INV-04 D662 journal aggregation and batched reads (real SQLite)", () => {
+  const { countedCalls, rebindInventory } = inventorySteps(env);
+  const reads = ["inventoryOpenLayers", "inventoryLayers", "inventoryConsumptions"];
+  /** Lines per journal entry, largest first. */
+  const journalSizes = () =>
+    withReadonly(ledger.filename, (raw) =>
+      raw
+        .prepare("SELECT COUNT(*) AS n FROM journal_lines GROUP BY entry_id ORDER BY n DESC")
+        .all()
+        .map((row) => (row as { n: number }).n),
+    );
+  const balances = () =>
+    withReadonly(ledger.filename, (raw) =>
+      raw
+        .prepare(
+          "SELECT account_code AS account, SUM(debit_minor) AS debit, SUM(credit_minor) AS credit FROM journal_lines WHERE account_code IN ('1310','1320','5000') GROUP BY account_code ORDER BY account_code",
+        )
+        .all(),
+    );
+
+  it("posts and cancels a 100-line taxed sale crossing two layer accounts inside the 500-line limit, reading in batches", async () => {
+    await postFixed(purchase(90, "2026-02-01", [stockLine("L1", "BOLT", "50.5", "2.00")]));
+    await rebindInventory("BOLT", "1320");
+    await postFixed(purchase(91, "2026-02-02", [stockLine("L1", "BOLT", "60", "2.00")]));
+    const layersBefore = await remaining();
+    const [old, rebound] = (await inventoryRows()).layers as { original_cost_minor: number }[];
+    const lines = Array.from({ length: 100 }, (_, i) =>
+      stockLine(`L${i + 1}`, "BOLT", "1", "5.00"),
+    );
+    const command = sale(92, "2026-02-03", lines);
+    let posted: Awaited<ReturnType<typeof postFixed>> | undefined;
+    const posting = await countedCalls(reads, async () => {
+      posted = await postFixed(command);
+    });
+    expect(posting).toEqual({
+      inventoryOpenLayers: 2,
+      inventoryLayers: 1,
+      inventoryConsumptions: 0,
+    });
+    const issued = posted?.receipt.inventory?.lines ?? [];
+    expect(issued[50]).toMatchObject({
+      consumptions: [
+        { inventoryAccount: INVENTORY_ACCOUNT, quantity: "0.5" },
+        { inventoryAccount: "1320", quantity: "0.5" },
+      ],
+    });
+    const fromRebound = issued
+      .flatMap((line) => (line.kind === "issue" ? line.consumptions : []))
+      .reduce((sum, taken) => sum + (taken.inventoryAccount === "1320" ? taken.cost : 0), 0);
+    const cogs = old.original_cost_minor + fromRebound;
+    expect(issued.reduce((sum, line) => sum + line.cost, 0)).toBe(cogs);
+    expect((await journalSizes())[0]).toBe(303);
+    const purchased = [
+      { account: INVENTORY_ACCOUNT, debit: old.original_cost_minor },
+      { account: "1320", debit: rebound.original_cost_minor },
+    ];
+    expect(await balances()).toEqual([
+      { ...purchased[0], credit: old.original_cost_minor },
+      { ...purchased[1], credit: fromRebound },
+      { account: "5000", debit: cogs, credit: 0 },
+    ]);
+    const cancelling = await countedCalls(reads, () =>
+      cancelOn(command.documentId, 900, "2026-02-04"),
+    );
+    expect(cancelling).toEqual({
+      inventoryOpenLayers: 0,
+      inventoryLayers: 2,
+      inventoryConsumptions: 2,
+    });
+    expect((await journalSizes()).slice(0, 2)).toEqual([303, 303]);
+    expect(await balances()).toEqual([
+      {
+        account: INVENTORY_ACCOUNT,
+        debit: 2 * old.original_cost_minor,
+        credit: old.original_cost_minor,
+      },
+      { account: "1320", debit: rebound.original_cost_minor + fromRebound, credit: fromRebound },
+      { account: "5000", debit: cogs, credit: cogs },
+    ]);
+    expect(await remaining()).toEqual(layersBefore);
+    expect(await foreignKeyProblems()).toEqual([]);
+  });
+
+  it("keeps lines with different dimensions apart and adds up lines with the same ones", async () => {
+    const dimensions = new DimensionService(env.store);
+    const range = { revision: 0, active: true, from: "2026-01-01", to: "2026-12-31" };
+    await dimensions.save("DEFAULT", { ...range, kind: "dimension", code: "DEPT", name: "Dept" });
+    for (const code of ["D1", "D2"])
+      await dimensions.save("DEFAULT", {
+        ...range,
+        kind: "value",
+        dimension: "DEPT",
+        code,
+        name: code,
+      });
+    await postFixed(purchase(95, "2026-02-01", [stockLine("L1", "BOLT", "10", "2.00")]));
+    const inDept = (lineId: string, code: string) => ({
+      ...stockLine(lineId, "BOLT", "1", "5.00"),
+      dimensions: { DEPT: code },
+    });
+    const { preview } = await postFixed(
+      sale(96, "2026-02-02", [inDept("L1", "D1"), inDept("L2", "D2"), inDept("L3", "D1")]),
+    );
+    const costLines = preview.journal.journals[0].lines
+      .filter(({ account }) => account === "5000" || account === INVENTORY_ACCOUNT)
+      .map(({ account, debit, credit, dimensions }) => ({ account, debit, credit, dimensions }));
+    expect(costLines).toEqual([
+      { account: "5000", debit: 426, credit: 0, dimensions: { DEPT: "D1" } },
+      { account: "5000", debit: 213, credit: 0, dimensions: { DEPT: "D2" } },
+      { account: INVENTORY_ACCOUNT, debit: 0, credit: 426, dimensions: { DEPT: "D1" } },
+      { account: INVENTORY_ACCOUNT, debit: 0, credit: 213, dimensions: { DEPT: "D2" } },
+    ]);
+  });
+});
 describe("INV-04 rejection params through the production worker and HTTP", () => {
   it("keeps reason, product, availableQuantity and requiredQuantity across the SQLite executor", async () => {
     await postFixed(purchase(80, "2026-02-01", [stockLine("L1", "BOLT", "1.5", "2.00")]));
