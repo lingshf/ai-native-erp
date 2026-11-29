@@ -42,6 +42,8 @@ const goods: TradeDto = {
     type: "service",
     expenseAccount: null,
     revenueAccount: "6000",
+    inventoryAccount: null,
+    cogsAccount: null,
     allowedTaxCodes: ["VAT"],
     defaultDimensions: {},
   },

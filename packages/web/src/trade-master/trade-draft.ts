@@ -8,6 +8,8 @@ export const specific = {
     "type",
     "expenseAccount",
     "revenueAccount",
+    "inventoryAccount",
+    "cogsAccount",
     "allowedTaxCodes",
     "defaultDimensions",
   ],
@@ -17,7 +19,7 @@ export const specific = {
 } as const;
 export const choices = {
   role: ["vendor", "customer", "both"],
-  type: ["expense", "service"],
+  type: ["expense", "service", "stock"],
   side: ["AP", "AR"],
   mode: ["ordinary", "zero", "exempt"],
 } as const;
@@ -26,10 +28,41 @@ export const nullable = new Set([
   "arProfile",
   "expenseAccount",
   "revenueAccount",
+  "inventoryAccount",
+  "cogsAccount",
   "inputAccount",
   "outputAccount",
 ]);
 export type TradeFieldName = "name" | "from" | "to" | (typeof specific)[TradeKind][number];
+
+/** Mirrors the domain's `requiredProductAccounts` (web may not import the domain); the server stays authoritative. */
+const accountsByProductType: Record<string, readonly string[]> = {
+  expense: ["expenseAccount"],
+  service: ["revenueAccount"],
+  stock: ["revenueAccount", "inventoryAccount", "cogsAccount"],
+};
+const productAccountFields = new Set(Object.values(accountsByProductType).flat());
+
+/** A product account the chosen type does not use: hidden on the form and saved as null. */
+export function isHiddenTradeField(kind: TradeKind, field: string, draft: Record<string, string>) {
+  return (
+    kind === "tradeProduct" &&
+    productAccountFields.has(field) &&
+    !accountsByProductType[draft.type]?.includes(field)
+  );
+}
+
+type ChoiceValue = (typeof choices)[keyof typeof choices][number];
+/** D655: a saved product never moves into or out of stock, so only compatible types are offered. */
+export function fieldChoices(
+  field: string,
+  savedType: string | undefined,
+): readonly ChoiceValue[] | null {
+  if (!(field in choices)) return null;
+  const options: readonly ChoiceValue[] = choices[field as keyof typeof choices];
+  if (field !== "type" || savedType === undefined) return options;
+  return options.filter((option) => (option === "stock") === (savedType === "stock"));
+}
 
 export function isJsonField(field: string) {
   return field === "rates" || field === "defaultDimensions";

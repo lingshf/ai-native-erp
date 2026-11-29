@@ -1,14 +1,18 @@
 import {
   DomainError,
+  assertProductTypeKept,
   assertTradeAccount,
   checkedCode,
   checkedExpectedRevision,
   checkedName,
   checkedPage,
   checkTradeDefaultDimensions,
+  productAccount,
   tradeError,
   tradeKinds,
+  tradeProductAccountRoles,
   validateTradeConfig,
+  withProductAccounts,
   type Page,
   type PageQuery,
   type TradeConfig,
@@ -80,7 +84,7 @@ export class TradeMasterService {
       code: command.code,
       active: command.active,
       revision: command.expectedRevision + 1,
-      data: command.data,
+      data: command.kind === "tradeProduct" ? withProductAccounts(command.data) : command.data,
     } as TradeConfig;
     validateTradeConfig(config);
     return this.store.write(async (repo) => {
@@ -127,9 +131,11 @@ export class TradeMasterService {
             tradeError(side === "AP" ? "data.apProfile" : "data.arProfile", "reference");
         }
       } else if (config.kind === "tradeProduct") {
-        const d = config.data;
-        if (d.expenseAccount !== null) await account(d.expenseAccount, "expenseAccount");
-        if (d.revenueAccount !== null) await account(d.revenueAccount, "revenueAccount");
+        assertProductTypeKept(old?.kind === "tradeProduct" ? old.data : undefined, config.data);
+        for (const role of tradeProductAccountRoles) {
+          const code = productAccount(config.data, role);
+          if (code !== null) await account(code, role);
+        }
       } else if (config.kind === "tradeProfile") {
         const d = config.data;
         for (const role of [

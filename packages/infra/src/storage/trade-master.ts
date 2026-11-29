@@ -1,6 +1,6 @@
 import { StorageError, type TradeRepository } from "@erp/core/application";
 import { tradeConfigSchema } from "@erp/core/contracts";
-import type { TradeKind, TradeConfig } from "@erp/core/domain";
+import { productAccount, type TradeKind, type TradeConfig } from "@erp/core/domain";
 import type { Connection, Row, Parameters } from "./types.ts";
 
 export const tradeTables = {
@@ -43,6 +43,8 @@ export function tradeConfigRow(kind: TradeKind, row: Row): TradeConfig {
             type: row.type,
             expenseAccount: row.expense_account,
             revenueAccount: row.revenue_account,
+            inventoryAccount: row.inventory_account,
+            cogsAccount: row.cogs_account,
             allowedTaxCodes: json(row.allowed_tax_codes),
             defaultDimensions: json(row.default_dimensions),
           }
@@ -104,6 +106,8 @@ function fields(config: TradeConfig): Record<string, Parameters[number]> {
         type: config.data.type,
         expense_account: config.data.expenseAccount,
         revenue_account: config.data.revenueAccount,
+        inventory_account: productAccount(config.data, "inventoryAccount"),
+        cogs_account: productAccount(config.data, "cogsAccount"),
         allowed_tax_codes: JSON.stringify(config.data.allowedTaxCodes),
         default_dimensions: JSON.stringify(config.data.defaultDimensions),
       };

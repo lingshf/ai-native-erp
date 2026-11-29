@@ -2,7 +2,6 @@ import { checkedCode } from "./index.ts";
 import { checkedTradePercent, checkedTradeWindow, tradeError } from "./trade-master-checks.ts";
 import type {
   TradePartyData,
-  TradeProductData,
   TradeProfileData,
   TradeTaxData,
   TradeTermsData,
@@ -23,15 +22,6 @@ export function validateTradeParty(data: TradePartyData): void {
   if (data.apProfile !== null) checkedCode(data.apProfile);
   if (data.arProfile !== null) checkedCode(data.arProfile);
   checkedCode(data.terms);
-  checkedAllowedTaxCodes(data.allowedTaxCodes);
-}
-export function validateTradeProduct(data: TradeProductData): void {
-  if (
-    !["expense", "service"].includes(data.type) ||
-    (data.type === "expense") !== (data.expenseAccount !== null) ||
-    (data.type === "service") !== (data.revenueAccount !== null)
-  )
-    tradeError("data.type", "shape");
   checkedAllowedTaxCodes(data.allowedTaxCodes);
 }
 export function validateTradeProfile(data: TradeProfileData): void {
