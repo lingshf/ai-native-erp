@@ -711,3 +711,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D679 | 表 | 夹具的确定性规则只管“写进账套、之后要比较的数据”：这类数据的时钟与 ID 一律由参数注入，PR 附两次生成结果的哈希 | [design/tasks/S35.md:185](tasks/S35.md) |
 | D680 | 表 | 决定索引检查进 CI：PR 的 `verify` 作业（单作业）每次运行一次 `node scripts/gen-dec`… | [design/tasks/S35.md:186](tasks/S35.md) |
 | D681 | 表 | Demo 默认用 CI 在 Windows 上按锁文件构建的依赖包（工件附清单 | [design/tasks/S35.md:187](tasks/S35.md) |
+| D682 | 表 | Demo 依赖包打包时排除含非 ASCII 字符的路径，逐条列入清单字段 `excludedNonAscii`，CI 日… | [design/tasks/S35.md:188](tasks/S35.md) |
