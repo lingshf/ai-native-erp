@@ -19,6 +19,10 @@ export const rejectionKey = {
   INVENTORY_CREDIT_UNSUPPORTED: "tinv.issue.inventoryCreditUnsupported",
 } as const satisfies Record<InventoryRejection["reason"], string>;
 
+const rejectionKeys: ReadonlySet<string> = new Set(Object.values(rejectionKey));
+/** Whether an issue key is an inventory rejection, whether or not its display facts parsed. */
+export const isInventoryRejectionKey = (key: string) => rejectionKeys.has(key);
+
 type Params = Record<string, unknown>;
 const text = (params: Params, name: string) =>
   typeof params[name] === "string" ? params[name] : null;

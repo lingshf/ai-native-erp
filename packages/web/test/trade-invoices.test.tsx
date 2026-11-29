@@ -1493,23 +1493,37 @@ describe("trade invoice inventory", () => {
     expect(posts.map((post) => post.fingerprint)).toEqual([fingerprint, fresh]);
   });
 
-  it("withdraws the preview when confirm finds too little stock", async () => {
+  // Design §5 C3 keys the withdrawal on the rule; params only decide which facts are shown.
+  it.each([
+    [
+      "too little stock",
+      "inventoryInsufficientStock",
+      "lines.0.quantity",
+      {
+        reason: "INSUFFICIENT_STOCK",
+        product: "RAW",
+        availableQuantity: "0",
+        requiredQuantity: "10",
+      },
+    ],
+    ["too little stock without params", "inventoryInsufficientStock", "lines.0.quantity", {}],
+    [
+      "a date chain break without params",
+      "inventoryDateOrder",
+      "accountingDate",
+      {
+        reason: "INVENTORY_DATE_ORDER",
+      },
+    ],
+  ] as const)("withdraws the preview when confirm finds %s", async (_, rule, path, params) => {
     stubInvoices(
       (id) => response(stockPreview(id, "AR", { lines: [issue(9000, 1000)] })),
-      () =>
-        rejection("inventoryInsufficientStock", "lines.0.quantity", {
-          reason: "INSUFFICIENT_STOCK",
-          product: "RAW",
-          availableQuantity: "0",
-          requiredQuantity: "10",
-        }),
+      () => rejection(rule, path, params),
     );
     await fillAndPreview();
     await previewRows();
     fireEvent.click(confirmButton());
-    expect((await screen.findByRole("alert")).textContent).toContain(
-      t("tinv.issue.inventoryInsufficientStock"),
-    );
+    expect((await screen.findByRole("alert")).textContent).toContain(t(`tinv.issue.${rule}`));
     expect(screen.queryByRole("region", { name: t("tinv.previewTitle") })).toBeNull();
     expect(confirmButton().disabled).toBe(true);
   });

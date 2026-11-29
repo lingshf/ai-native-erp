@@ -18,6 +18,7 @@ import {
   type Pending,
   type T,
 } from "./invoice-model.ts";
+import { isInventoryRejectionKey } from "./inventory-rejection.ts";
 import { storeSaved } from "./invoice-session.ts";
 import type { InvoiceEntryState } from "./use-invoice-entry.ts";
 
@@ -186,10 +187,11 @@ async function runPreview(entry: InvoiceEntryContext, event: FormEvent) {
 
 // Design §5 C2 / C3: a stale fingerprint (inventory cost moved) previews again; an inventory
 // rejection withdraws the preview, so confirm stays unavailable until the draft is fixed.
+// The rule decides by key: missing display params only hide facts, never keep the preview.
 async function confirmRejected(entry: InvoiceEntryContext, request: Pending, issue: Failure) {
   if (issue.key === "tinv.issue.stale")
     return (await fetchPreview(entry, request.command)) ?? issue;
-  if (issue.inventory) entry.setPreview(null);
+  if (isInventoryRejectionKey(issue.key)) entry.setPreview(null);
   return issue;
 }
 

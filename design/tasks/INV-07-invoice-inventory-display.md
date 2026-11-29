@@ -7,7 +7,7 @@
     - 文案：`packages/web/src/ui/trade-labels.ts`（`tinv.inventory.*` 与 4 个 `tinv.issue.inventory*`，中英各一份）；
     - 样式：`packages/web/src/pages/trade-invoices.css` 只加负毛利一条规则（发票页自己的样式文件）；
     - 测试：`packages/web/test/trade-invoices.test.tsx`、`packages/web/test/trade-adjustments.test.tsx`。
-  - **范围扩大（协调者 D663 批准）**：取消与贷项的拒绝只从“预付、贷项与专用纠错”页发出，所以挂接点扩到 `trade-adjustments/action-commands.ts` 的 `report()`（约 +10 行）；文案与格式化放在 `trade-invoices/inventory-rejection*.ts(x)`。为让提示带发票链接，错误状态从字符串改为 `ReactNode`，连带两行类型改动：`trade-adjustments/use-action-entry.ts`（`useState` 类型一行）与 `trade-adjustments/action-messages.tsx`（`ActionErrors` 的入参类型与 key）。这两行超出“只改 `report()`”的字面，PR 中单独列出。
+  - **范围扩大（协调者 D663 批准）**：取消与贷项的拒绝只从“预付、贷项与专用纠错”页发出，所以挂接点扩到 `trade-adjustments/action-commands.ts` 的 `report()`（约 +10 行）；文案与格式化放在 `trade-invoices/inventory-rejection*.ts(x)`。为让提示带发票链接，错误状态从字符串改为 `ReactNode`，连带两行类型改动：`trade-adjustments/use-action-entry.ts`（`useState` 类型一行）与 `trade-adjustments/action-messages.tsx`（`ActionErrors` 的入参类型与 key）。这两处超出“只改 `report()`”的字面，已由协调者 D668 显式批准，条件是只做传递和渲染链接所必需的最小改动、不借机重构。收不回 `report()` 一处：`report()` 只能经 `setError` 写状态，状态类型不放宽就无法携带链接；`ActionErrors` 原先以文本做 key，`ReactNode` 不能作 key，所以改为按固定槽位做 key。
   - **不涉及**：契约（只读消费 `contracts/trade-documents.ts` 的 `inventory` 块与错误 `params`）；INV-05 的报表存储、报表领域类型与报表页；`http/index.ts`；`App.tsx`；`ui/labels.ts`。
   - 受影响的组件断言：`trade-invoices.test.tsx:196` 期望错误文本 `"<文案> (lines.0.unitPrice)"`，本片保持该格式不变。受影响的 e2e 断言：无（`git grep -n "inventory" -- packages/*/test/**/*.slow.test.*` 无发票页断言）。
   - 受影响的文档：无；用户手册的库存章节由 Knowledge Lead 在 INV-A 验收批次补写。
@@ -42,7 +42,7 @@
   - 有字段位置时给“转到字段”按钮，聚焦对应输入框（行输入框新增 `id="tinv-line-<序号>-<字段>"`）。
 - 确认时（设计 §5 C1–C3）：
   - C2 指纹过期：自动重新预览，并提示“预览后配置或库存成本已变化，已重新预览”；重新预览失败时显示那次失败。
-  - C3 库存不足、日期链：清掉预览，确认按钮不可用，提示与预览时相同。
+  - C3 库存不足、日期链：清掉预览，确认按钮不可用，提示与预览时相同。是否清预览按错误规则（本地化 key）判断，不依赖展示参数；`params` 缺字段时同样清掉，只是不显示事实。
 - 不新增“使用最早日期”按钮：转到字段后用户自行修改，少一个状态分支。
 
 ## 范围
@@ -70,7 +70,7 @@
 | 4 | 预览库存不足：文案 + 商品 / 可用量 / 需求量；确认不可用；“转到字段”聚焦该行数量 | 组件测试 | 同上 | “explains insufficient stock …” |
 | 5 | 日期链：文案 + 最早可用日期；“转到字段”聚焦记账日期；教学模式说明 | 组件测试 | 同上 | “explains the inventory date chain …” |
 | 6 | 确认时 C2：自动重新预览，提示库存成本已变化，确认可再次使用且用新指纹 | 组件测试 | 同上 | “refreshes the preview when inventory cost changed …” |
-| 7 | 确认时 C3：提示同预览，预览清除，确认不可用 | 组件测试 | 同上 | “withdraws the preview when confirm finds too little stock” |
+| 7 | 确认时 C3：提示同预览，预览清除，确认不可用 | 组件测试 | 同上 | “withdraws the preview when confirm finds …”（参数齐全；库存不足、日期链各缺参数一例） |
 | 8 | 回执显示库存行数量与成本 | 组件测试 | 同上 | “shows receipt cost …” |
 | 9 | 调整页取消被拒：文案 + 之后的发票链接（href 正确）；贷项不支持：文案 | 组件测试 | 同上 | `trade-adjustments.test.tsx`“explains inventory rejections …” |
 | 10 | 英文标签渲染 | 组件测试 | 同上 | 验收 2 用例切英文断言 |
