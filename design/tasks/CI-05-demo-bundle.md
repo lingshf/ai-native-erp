@@ -24,6 +24,7 @@
 - `run-main.ps1` 的外层退出码不反映干跑结果：`-SkipCapture` 分支只**打印** `dry-run exit $LASTEXITCODE`（`:27`），不据此抛错。可判定的日志行：就绪 `ready port=<N> pid=… start=…`（`:25`，迁移失败会在此之前以 `migrate` 抛错，`:18`）、`dry-run exit <码>`（`:27`）、端口释放 `port <N> released`（`:37`；未释放打印 `port still listening`）。
 - 锁文件包源检查 `scripts/check-lockfile-registry.mjs` 从第一个参数读锁文件路径（`:3`，缺省 `package-lock.json`），可以检查另一棵 checkout 的锁文件。
 - 旧提交没有本任务的脚本：例如 `1fb06d3` 上 `git ls-files scripts/demo` 只有两个 `.ps1`，没有 `pack-deps.mjs`。所以打包工具不能取自被打包的提交（决定 2）。
+- 真实时段运行 `scripts/slot/slot-run.ps1` 在任何步骤之前无条件本机构建（`npm run build`，`:233-235`，失败即 `ABORT`），再做 dist 检查（`:231`）。
 - 现行流程中与取包冲突的条款：模板第 12 条（`:19`）与检查清单 `:244` 要求“先 build”；第 17、19、20、22 条（`:24,26,27,29`）要求本机 `npm ci` 及其输出；发布检查清单 `:104`（两处 `npm ci` 开窗前完成）、`:107` 第 (1) 项（`npm ci` 输出 `Tee-Object`）、`:111`（字节基线贴 `npm ci` 输出）。
 - GitHub 只在工作流文件位于默认分支时才能用 `workflow_dispatch` 触发它（[GitHub 文档：workflow_dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)）。所以 PR 合并前无法用正式触发方式运行新工作流，这决定了下面的两类证据。
 - `scripts/demo/` 目前只有 `assert-web-dist.ps1` 与 `selftest-web-dist.ps1`（`git ls-files scripts/demo`）。
@@ -47,10 +48,14 @@
    - 通过后展开到工作树内的临时目录 `.demo-deps-staging-<guid>`，展开后用 `Get-ChildItem -Recurse -Force -Attributes ReparsePoint` 扫描，出现重解析点（联接、符号链接等）即退出 5；无误才把两个前缀目录移入工作树。临时目录在每条退出路径上删除（`finally`）。
    - `git status --porcelain` 与归档哈希核对不能代替上面的检查：前者看不到被忽略路径与工作树外的写入，后者只证明归档没被换过，不证明其内容安全。
 8. **路径中的绝对路径**：归档成员名与清单不得含 CI checkout 路径（`$env:GITHUB_WORKSPACE`），工作流内检索并失败。第三方文件**内容**中出现该路径的，工作流列出命中文件并写入日志，不判失败；它们若影响运行，会在验收 4d 与 5 中暴露。理由：原生模块的构建元数据可能记录构建路径，强制为零会把无害的记录变成阻断。
-9. **RC 头移动**：取包脚本要求工件提交等于工作树 HEAD。RC 头又多一个提交时，对新提交重跑工作流取新工件，不在本机 `npm ci` 或 `npm run build` 补齐。
+9. **RC 头移动**：取包脚本要求工件提交等于工作树 HEAD。RC 头又多一个提交时，对新提交重跑工作流取新工件，不在本机 `npm ci` 补齐依赖；本机构建是否进行按决定 10 的边界，不因 RC 头移动而增减。
 10. **现行流程条款怎么改**（同 PR 改写，历史记录 `docs/demo/v*/` 与版本发布记录不改）：
-    - 模板第 12 条（`:19`）与检查清单 `:244`：用取包时，dist 来自工件，由 `assert-web-dist.ps1` 断言严格晚于 HEAD 提交时间；**不再本机 build**。保留“断言 dist 新鲜度、失败即中止”。
-    - 第 17 条（`:24`）：“干跑前先 build”与“两处 `npm ci` 在开窗前完成”改为“两处各取自己提交的工件并核对，开窗前完成”；开窗申请所附的 `npm ci` 退出码改为取包脚本退出码、工作流运行号与清单；保留 lock blob、安装后 `git status --porcelain` 为空、窗口内不安装。RC 头多一个提交时按决定 9 重跑工作流，替换原文“窗口内重新构建一次”。
+    - **“不在本机 build”的边界**（评审 6102264336，TL 决定维持现有门禁）：
+      - 只适用于 CI-05 的 `-SkipCapture` 工件预演（验收 5，以及模板第 12、17 条中开窗前的 `-SkipCapture` 无浏览器演练）：dist 来自工件，由 `assert-web-dist.ps1` 断言严格晚于 HEAD 提交时间，不本机构建。
+      - 真实 `slot-run` 不变：仍无条件本机构建（`slot-run.ps1:233-235`）并做 dist 检查；取包只替代 `npm ci`，锁定依赖来自工件。窗口内的 capture 干跑与真实运行照现行条款构建。
+      - 本任务不改任何既有门禁（`slot-run.ps1`、`assert-web-dist.ps1`、`run-main.ps1`、时段批准与真实运行前门槛）；要改须另行批准。
+    - 模板第 12 条（`:19`）与检查清单 `:244`：在上面的边界内，`-SkipCapture` 工件预演不先 build，改为“dist 来自工件并通过新鲜度断言”；其余情形保留“先 build”。两处都保留“断言 dist 新鲜度、失败即中止”。
+    - 第 17 条（`:24`）：“两处 `npm ci` 在开窗前完成”改为“两处各取自己提交的工件并核对，开窗前完成”；“干跑前先 build”只对开窗前的 `-SkipCapture` 工件预演豁免（见上面的边界），时段内的 build、capture 干跑与真实 `slot-run` 不变；开窗申请所附的 `npm ci` 退出码改为取包脚本退出码、工作流运行号与清单；保留 lock blob、安装后 `git status --porcelain` 为空、窗口内不安装。RC 头多一个提交时按决定 9 重跑工作流取新工件；原文“窗口内在干跑前重新构建一次”保留（`slot-run` 本来就会构建）。
     - 第 19 条（`:26`）与发布清单 `:111`（字节基线）：两侧依赖各取自己提交的工件，贴取包输出代替 `npm ci` 输出；**保留**两侧用相同的本机构建命令（`npm run build`）、相同 lock 文件与产物 SHA-256。基线工作树只用于测量，本机构建在这里是要求，不与决定 9 冲突。
     - 第 20 条 (c)（`:27`）与发布清单 `:104`：“`npm ci` 在开窗前完成”改为“取包在开窗前完成”，引用第 17 条。
     - 第 22 条（`:29`）与发布清单 `:107` 第 (1) 项：用 `Tee-Object` 保存的对象由 `npm ci` 输出改为取包脚本输出，退出码照旧立即记录。
@@ -95,8 +100,8 @@
 | 4 | 取包脚本（从工具工作树运行）在一棵**与 CI checkout 路径不同**、新建的干净工作树（目标提交）中：a 核对提交、锁文件哈希、平台、架构、ABI、归档哈希，任一不符非零退出；b 按锁文件 `link: true` 重建 `node_modules/@erp/*` 链接，每条断言解析后指向本工作树的 `packages/*`；c `git status --porcelain` 为空、HEAD 未变；d 在本工作树内加载 `better-sqlite3` 并打开内存库 | 脚本输出与退出码 | Windows 本机（不启动应用，不占 D442 时段，但只在没有时段时运行） | 探针 + 正式 |
 | 4e | 失败路径各演示一次：篡改清单中的 `abi` → 退出 4；目标工作树已有 `node_modules` → 退出 2 | 脚本输出与退出码 | Windows 本机 | 探针 |
 | 4f | 拒绝构造的归档：`selftest-fetch-deps.mjs` 构造 6 个归档，每个只含一个坏成员——`node_modules/../../escape.txt`、绝对路径 `/escape.txt`、盘符路径 `C:/escape.txt`、指向工作树外的符号链接、指向工作树外的硬链接、前缀外的 `packages/core/x.txt`——每个都退出 5。每个用例前后各列一次哨兵目录（工作树的上一级目录，递归，含隐藏项，记路径与 SHA-256）和工作树（`git status --porcelain --ignored`），前后完全相同：工作树外没有新文件，工作树内没有 `node_modules`、`packages/web/dist` 或残留的 `.demo-deps-staging-*` | 自测输出、两次清单的 diff、退出码 | Windows 本机 | 探针 |
-| 5 | 按 Demo 实际路径：在干净的 RC 工作树上用取下的包运行 `run-main.ps1 -SkipCapture -Shots <…> -Port <非 4173>`。外层退出码不足以判定（`dry-run exit` 只打印，`run-main.ps1:27`），日志必须依次含：没有 `web dist check exit`（dist 新鲜度通过，`:13`）、`ready port=<N>`（迁移与启动成功，`:18,25`）、`dry-run exit 0`（`:27`）、`port <N> released`（`:37`），且没有抛出的错误。**不运行 `npm run build`，不改文件时间**；记录工件大小与工作流耗时。不启动 Chrome，但会启动 node 服务，所以在 TL 安排的 D442 时段 2 内运行 | 运行日志 | Windows 本机，D442 时段 2 | **仅正式**（需要 main 上的工作流） |
-| 6 | 按决定 10 改写模板第 12、17、19、20、22 条与检查清单 `:244`，以及发布清单 `:104`、`:107` (1)、`:111`：开窗申请附应用与 tooling 两处的工作流运行号、清单、取包脚本退出码与 `git status --porcelain` 输出；字节基线两侧各用自己提交的工件、保留本机构建命令与产物 SHA-256；`Tee-Object` 保存取包脚本输出。改后用冲突域中的检索命令复查，命中的每一处要么已改，要么在 PR 正文说明为何保留（例如字节基线的本机构建）；不留下与新做法矛盾的条款 | `git diff` + 检索输出 | — | 本 PR |
+| 5 | 按 Demo 实际路径：在干净的 RC 工作树上用取下的包运行 `run-main.ps1 -SkipCapture -Shots <…> -Port <非 4173>`。外层退出码不足以判定（`dry-run exit` 只打印，`run-main.ps1:27`），日志必须依次含：没有 `web dist check exit`（dist 新鲜度通过，`:13`）、`ready port=<N>`（迁移与启动成功，`:18,25`）、`dry-run exit 0`（`:27`）、`port <N> released`（`:37`），且没有抛出的错误。**不运行 `npm run build`，不改文件时间**（只限本预演，见决定 10 的边界）；记录工件大小与工作流耗时。不启动 Chrome，但会启动 node 服务，所以在 TL 安排的 D442 时段 2 内运行 | 运行日志 | Windows 本机，D442 时段 2 | **仅正式**（需要 main 上的工作流） |
+| 6 | 按决定 10 改写（含“不在本机 build”的边界：只限 `-SkipCapture` 工件预演，真实 `slot-run` 仍本机构建，既有门禁不改）模板第 12、17、19、20、22 条与检查清单 `:244`，以及发布清单 `:104`、`:107` (1)、`:111`：开窗申请附应用与 tooling 两处的工作流运行号、清单、取包脚本退出码与 `git status --porcelain` 输出；字节基线两侧各用自己提交的工件、保留本机构建命令与产物 SHA-256；`Tee-Object` 保存取包脚本输出。改后用冲突域中的检索命令复查，命中的每一处要么已改，要么在 PR 正文说明为何保留（例如字节基线的本机构建）；不留下与新做法矛盾的条款 | `git diff` + 检索输出 | — | 本 PR |
 | 7 | 两棵工作树按顺序取包：一处结束并记录退出码后再开始另一处；任何时候不在工作树之间复制 `node_modules`（写入模板第 17 条） | `git diff` + 正式取证日志的时间顺序 | — | 本 PR（条款）+ 正式（日志） |
 | 8 | 取包或核对失败时停下报 TL，不沿用旧依赖（写入模板第 17 条）；正式取证失败时，任务不标完成，TL 决定修复或回退模板条款 | `git diff` | — | 本 PR |
 
