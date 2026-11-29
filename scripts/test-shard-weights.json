@@ -94,5 +94,9 @@
   "packages/infra/test/trade-order-invoicing-migration.test.ts": 1000,
   "packages/web/test/trade-invoice-links.test.tsx": 1546,
   "packages/infra/test/inventory-migration.test.ts": 9000,
-  "packages/infra/test/inventory-storage.test.ts": 3000
+  "packages/infra/test/inventory-storage.test.ts": 3000,
+  "packages/infra/test/application/trade-quotes.test.ts": 2814,
+  "packages/infra/test/http/trade-quotes.test.ts": 1416,
+  "packages/infra/test/trade-quotes-migration.test.ts": 1192,
+  "packages/web/test/trade-quotes.test.tsx": 1763
 }

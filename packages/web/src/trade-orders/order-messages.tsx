@@ -5,7 +5,18 @@ import type { T, Order } from "./order-model.ts";
 import type { Failure } from "./order-draft.ts";
 import { amountKeys, fieldLabel } from "./order-entry-fields.tsx";
 
-export function OrderErrorBar({ t, failure }: { t: T; failure: Failure }) {
+type OrderErrorBarProps = {
+  t: T;
+  failure: Failure;
+  /** Names the field an issue's path points at; the order form's names by default. */
+  fieldName?: (path: string) => string;
+};
+
+export function OrderErrorBar({
+  t,
+  failure,
+  fieldName = (path) => fieldLabel(t, path),
+}: OrderErrorBarProps) {
   return (
     <MessageBar tone={failure.uncertain ? "warning" : "danger"} role="alert">
       <p>{failure.message}</p>
@@ -13,7 +24,7 @@ export function OrderErrorBar({ t, failure }: { t: T; failure: Failure }) {
         <ul>
           {failure.issues.map((issue) => (
             <li key={`${issue.path}:${issue.key}`}>
-              {[fieldLabel(t, issue.path), t(issue.key)].filter(Boolean).join(": ")}
+              {[fieldName(issue.path), t(issue.key)].filter(Boolean).join(": ")}
             </li>
           ))}
         </ul>

@@ -57,6 +57,9 @@ const journalNames = [
     (name) => [`trigger:${name}_no_update`, `trigger:${name}_no_delete`],
   ),
 ];
+const quoteNames = ["trade_quotes", "trade_quote_lines", "trade_quote_conversions"].flatMap(
+  (name) => [`table:${name}`, `trigger:${name}_no_update`, `trigger:${name}_no_delete`],
+);
 const businessNames = [
   ...[
     "business_services",
@@ -105,7 +108,9 @@ const filenames = [
   "019-trade-order-invoicing.sql",
   "020-trade-order-invoicing-credits.sql",
   "021-inventory.sql",
+  "022-trade-quotes.sql",
 ];
+export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 const inventoryMigration = "021-inventory.sql";
 export const inventoryMigrationVersion = filenames.indexOf(inventoryMigration) + 1;
 // The inventory migration rebuilds this parent table (design/inventory-design.md §7).
@@ -435,6 +440,7 @@ export async function inspectSchema(
           ]
         : []),
       ...(latest >= inventoryMigrationVersion ? inventoryNames : []),
+      ...(latest >= quoteMigrationVersion ? quoteNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");

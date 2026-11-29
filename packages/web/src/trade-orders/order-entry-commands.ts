@@ -6,18 +6,17 @@ import {
   type CompanyDto,
 } from "@erp/core/contracts";
 import type { TradeOrderKey } from "../ui/trade-order-labels.ts";
-import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
+import { masterRequest } from "../master-data-client.ts";
 import type { T } from "./order-model.ts";
+import { type Command, type Draft, blankDraft, toCommand } from "./order-draft.ts";
+import type { LineField } from "./order-entry-fields.tsx";
 import {
-  type Command,
-  type Draft,
-  blankLine,
-  blankDraft,
-  toCommand,
-  stablePath,
-  ruleKey,
-} from "./order-draft.ts";
-import { MAX_ORDER_LINES, type LineField } from "./order-entry-fields.tsx";
+  withAddedLine,
+  withLineValue,
+  withoutLine,
+  withoutLineIssues,
+} from "./order-line-edits.ts";
+import { requestFailure, shapeFailure } from "./order-failure.ts";
 import type { OrderEntryState } from "./use-order-entry.ts";
 
 // One render's state and props; every command reads this snapshot, as the inline closures did.
@@ -36,31 +35,16 @@ function editDraft(entry: OrderEntryContext, change: Partial<Draft>) {
 }
 
 function editLine(entry: OrderEntryContext, index: number, field: LineField, value: string) {
-  editDraft(entry, {
-    lines: entry.draft.lines.map((line, i) => (i === index ? { ...line, [field]: value } : line)),
-  });
+  editDraft(entry, { lines: withLineValue(entry.draft.lines, index, field, value) });
 }
 
 function addLine(entry: OrderEntryContext) {
-  const { lines } = entry.draft;
-  if (lines.length >= MAX_ORDER_LINES) return;
-  const used = new Set(lines.map((line) => line.lineId));
-  let n = lines.length + 1;
-  while (used.has(`L${n}`)) n += 1;
-  editDraft(entry, { lines: [...lines, blankLine(n)] });
+  editDraft(entry, { lines: withAddedLine(entry.draft.lines) });
 }
 
 function removeLine(entry: OrderEntryContext, lineId: string) {
-  editDraft(entry, { lines: entry.draft.lines.filter((line) => line.lineId !== lineId) });
-  entry.setFailure(
-    (current) =>
-      current && {
-        ...current,
-        issues: current.issues.filter(
-          (issue) => issue.path !== `line:${lineId}` && !issue.path.startsWith(`line:${lineId}.`),
-        ),
-      },
-  );
+  editDraft(entry, { lines: withoutLine(entry.draft.lines, lineId) });
+  entry.setFailure((current) => withoutLineIssues(current, lineId));
 }
 
 function discardDraft(entry: OrderEntryContext) {
@@ -78,31 +62,16 @@ function failed(
   invalid: TradeOrderKey,
   other: TradeOrderKey,
 ) {
-  const fields = error instanceof MasterDataFailure ? (error.detail?.fieldErrors ?? []) : [];
-  const definite =
-    error instanceof MasterDataFailure && error.kind === "http" && (error.status ?? 500) < 500;
-  entry.setFailure({
-    message: fields.length ? entry.t(invalid) : entry.t(definite ? "tord.issue.other" : other),
-    issues: fields.map((field) => ({
-      path: stablePath(field.path, lines),
-      key: ruleKey(field.messageKey),
-    })),
-    uncertain: !definite,
-  });
+  entry.setFailure(
+    requestFailure(entry.t, error, lines, { invalid: entry.t(invalid), other: entry.t(other) }),
+  );
 }
 
 function checkedCommand(entry: OrderEntryContext, invalid: TradeOrderKey) {
   const command = toCommand(entry.company, entry.draft);
   const checked = tradeOrderCommandSchema.safeParse(command);
   if (checked.success) return checked.data;
-  entry.setFailure({
-    message: entry.t(invalid),
-    issues: checked.error.issues.map((issue) => ({
-      path: stablePath(issue.path.join("."), command.lines),
-      key: "tord.issue.shape",
-    })),
-    uncertain: false,
-  });
+  entry.setFailure(shapeFailure(entry.t(invalid), checked.error.issues, command.lines));
   return null;
 }
 

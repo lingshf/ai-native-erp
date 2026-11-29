@@ -26,6 +26,7 @@ import type { ReportRepository } from "./reports.ts";
 import type { PeriodCloseRepository } from "./period-close.ts";
 import type { TradeRepository } from "./trade-master.ts";
 import type { TradeDocumentRepository } from "./trade-documents.ts";
+import type { TradeQuoteRepository } from "./trade-quotes.ts";
 import type { TradeReportingRepository } from "./trade-reporting.ts";
 import { businessError } from "@erp/core/domain";
 
@@ -47,6 +48,7 @@ export interface MasterDataRepository
     PeriodCloseRepository,
     TradeRepository,
     TradeDocumentRepository,
+    TradeQuoteRepository,
     TradeReportingRepository {
   company(code: string): Promise<Company | null>;
   companies(query: PageQuery): Promise<Page<Company>>;

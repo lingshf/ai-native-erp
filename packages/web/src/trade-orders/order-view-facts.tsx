@@ -9,7 +9,7 @@ export function OrderKpis({
   money,
   t,
 }: {
-  order: Order;
+  order: Pick<Order, "lines">;
   money: (value: number) => string;
   t: T;
 }) {

@@ -775,3 +775,15 @@ export const tradeDocumentsOpenApi = {
     OpenItemPage: z.toJSONSchema(openItemPageSchema),
   },
 };
+/** Building blocks shared with the QUO-01 quote contracts (trade-quotes.ts). */
+export const tradeContractParts = {
+  day,
+  currency,
+  rounding,
+  minor,
+  fingerprint,
+  limit,
+  lines,
+  orderLineInput,
+};
+export const tradeOpenApiParts = { ref, errors, query, pathParam };

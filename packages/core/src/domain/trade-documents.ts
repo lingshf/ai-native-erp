@@ -25,7 +25,10 @@ export interface TradeDocumentIssue {
     | "price"
     | "exception"
     | "idempotency"
-    | "stale";
+    | "stale"
+    | "validity"
+    | "expired"
+    | "converted";
 }
 export function tradeDocumentError(
   path: string,
@@ -468,7 +471,11 @@ export function checkedTradeAction(command: TradeActionCommand): void {
   if (!command || typeof command !== "object") tradeDocumentError("command", "shape");
   switch (command.kind) {
     case "advance":
-      plain(command, [...shared, "side", "party", "currency", "gross", "dimensions"], "command");
+      checkedKeys(
+        command,
+        [...shared, "side", "party", "currency", "gross", "dimensions"],
+        "command",
+      );
       if (command.side !== "AP" && command.side !== "AR") tradeDocumentError("side", "shape");
       text(command.party, orderCode, "party");
       text(command.currency, /^[A-Z]{3}$/u, "currency");
@@ -476,7 +483,7 @@ export function checkedTradeAction(command: TradeActionCommand): void {
       positive(command.gross, "gross");
       break;
     case "credit":
-      plain(command, [...shared, "invoiceId", "revision", "lines"], "command");
+      checkedKeys(command, [...shared, "invoiceId", "revision", "lines"], "command");
       checkedJournalId(command.invoiceId);
       positive(command.revision, "revision");
       if (!Array.isArray(command.lines) || command.lines.length < 1 || command.lines.length > 100)
@@ -484,13 +491,13 @@ export function checkedTradeAction(command: TradeActionCommand): void {
       if (new Set(command.lines.map((l) => l.sourceLineId)).size !== command.lines.length)
         tradeDocumentError("lines", "duplicate");
       command.lines.forEach((line, index) => {
-        plain(line, ["sourceLineId", "quantity"], `lines.${index}`);
+        checkedKeys(line, ["sourceLineId", "quantity"], `lines.${index}`);
         text(line.sourceLineId, identifier, `lines.${index}.sourceLineId`);
         quantity(line.quantity, `lines.${index}.quantity`);
       });
       break;
     case "apply":
-      plain(
+      checkedKeys(
         command,
         [...shared, "sourceId", "sourceRevision", "targetId", "targetRevision", "gross"],
         "command",
@@ -502,20 +509,24 @@ export function checkedTradeAction(command: TradeActionCommand): void {
       positive(command.gross, "gross");
       break;
     case "cancel":
-      plain(command, [...shared, "itemId", "revision", "relatedRevision", "reason"], "command");
+      checkedKeys(
+        command,
+        [...shared, "itemId", "revision", "relatedRevision", "reason"],
+        "command",
+      );
       checkedJournalId(command.itemId);
       positive(command.revision, "revision");
       if (command.relatedRevision !== null) positive(command.relatedRevision, "relatedRevision");
       break;
     case "reverse":
-      plain(command, [...shared, "settlementId", "items", "reason"], "command");
+      checkedKeys(command, [...shared, "settlementId", "items", "reason"], "command");
       checkedJournalId(command.settlementId);
       if (!Array.isArray(command.items) || command.items.length < 1 || command.items.length > 100)
         tradeDocumentError("items", "shape");
       if (new Set(command.items.map((i) => i.itemId)).size !== command.items.length)
         tradeDocumentError("items", "duplicate");
       for (const item of command.items) {
-        plain(item, ["itemId", "revision"], "items");
+        checkedKeys(item, ["itemId", "revision"], "items");
         checkedJournalId(item.itemId);
         positive(item.revision, "revision");
       }
@@ -541,7 +552,7 @@ function positive(value: number, path: string): void {
   if (!Number.isSafeInteger(value) || value <= 0) tradeDocumentError(path, "shape");
 }
 export function checkedTradeSettlement(command: TradeSettlementCommand): void {
-  plain(
+  checkedKeys(
     command,
     [
       "company",
@@ -568,7 +579,7 @@ export function checkedTradeSettlement(command: TradeSettlementCommand): void {
   const seen = new Set<string>();
   for (const [index, item] of command.items.entries()) {
     const path = `items.${index}`;
-    plain(item, ["itemId", "revision", "gross", "takeDiscount"], path);
+    checkedKeys(item, ["itemId", "revision", "gross", "takeDiscount"], path);
     checkedJournalId(item.itemId);
     if (seen.has(item.itemId)) tradeDocumentError(path, "duplicate");
     seen.add(item.itemId);
@@ -612,7 +623,7 @@ export function addTradeDays(day: string, days: number): string {
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }
-function plain(value: unknown, keys: readonly string[], path: string): void {
+export function checkedKeys(value: unknown, keys: readonly string[], path: string): void {
   if (
     !value ||
     typeof value !== "object" ||
@@ -624,6 +635,10 @@ function plain(value: unknown, keys: readonly string[], path: string): void {
 }
 function text(value: unknown, pattern: RegExp, path: string): void {
   if (typeof value !== "string" || !pattern.test(value)) tradeDocumentError(path, "shape");
+}
+/** A document number or master-data code: upper-case letters, digits and _ . : - (1–60). */
+export function checkedOrderCode(value: unknown, path: string): void {
+  text(value, orderCode, path);
 }
 function quantity(value: unknown, path: string): void {
   text(value, amount, path);
@@ -665,7 +680,7 @@ function header(command: TradeOrderCommand | TradeInvoiceCommand): void {
     tradeDocumentError("lines", "duplicate");
 }
 export function checkedTradeOrder(command: TradeOrderCommand): void {
-  plain(
+  checkedKeys(
     command,
     [
       "company",
@@ -685,7 +700,7 @@ export function checkedTradeOrder(command: TradeOrderCommand): void {
   header(command);
   command.lines.forEach((line, index) => {
     const path = `lines.${index}`;
-    plain(
+    checkedKeys(
       line,
       ["lineId", "product", "taxCode", "quantity", "unitPrice", "discountPercent", "taxableCharge"],
       path,
@@ -695,7 +710,7 @@ export function checkedTradeOrder(command: TradeOrderCommand): void {
   });
 }
 export function checkedTradeInvoice(command: TradeInvoiceCommand): void {
-  plain(
+  checkedKeys(
     command,
     [
       "company",
@@ -736,7 +751,7 @@ export function checkedTradeInvoice(command: TradeInvoiceCommand): void {
   if (command.orderId !== null) text(command.orderId, orderCode, "orderId");
   dimensions(command.headerDimensions, "headerDimensions");
   if (command.matchingException !== null) {
-    plain(command.matchingException, ["confirmed", "reason"], "matchingException");
+    checkedKeys(command.matchingException, ["confirmed", "reason"], "matchingException");
     const reason = command.matchingException.reason;
     if (
       command.matchingException.confirmed !== true ||
@@ -750,7 +765,7 @@ export function checkedTradeInvoice(command: TradeInvoiceCommand): void {
   }
   command.lines.forEach((line, index) => {
     const path = `lines.${index}`;
-    plain(
+    checkedKeys(
       line,
       [
         "lineId",

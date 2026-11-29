@@ -76,7 +76,7 @@ function OrderLineRow(props: OrderLineRowProps) {
 }
 
 type OrderLinesTabProps = Omit<OrderLineRowProps, "line" | "index" | "lineCount"> & {
-  draft: Draft;
+  draft: Pick<Draft, "lines">;
   busy: boolean;
 };
 

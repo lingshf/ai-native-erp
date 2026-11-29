@@ -1,7 +1,7 @@
 import type { tradeOrderCommandSchema, CompanyDto } from "@erp/core/contracts";
 import type { TradeOrderKey } from "../ui/trade-order-labels.ts";
 export type Command = ReturnType<typeof tradeOrderCommandSchema.parse>;
-type LineDraft = {
+export type LineDraft = {
   lineId: string;
   product: string;
   taxCode: string;
@@ -32,6 +32,9 @@ const rules = [
   "missingTax",
   "ambiguousTax",
   "quantity",
+  "validity",
+  "expired",
+  "converted",
 ] as const;
 
 export const blankLine = (n: number): LineDraft => ({
@@ -42,7 +45,7 @@ export const blankLine = (n: number): LineDraft => ({
   unitPrice: "",
   discountPercent: "0",
 });
-const localToday = () => {
+export const localToday = () => {
   const now = new Date();
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     .map((part) => String(part).padStart(2, "0"))
@@ -57,6 +60,16 @@ export const blankDraft = (): Draft => ({
   rounding: "line",
   lines: [blankLine(1)],
 });
+export const toCommandLines = (lines: readonly LineDraft[]): Command["lines"] =>
+  lines.map((line) => ({
+    lineId: line.lineId,
+    product: line.product.trim(),
+    taxCode: line.taxCode.trim(),
+    quantity: line.quantity.trim(),
+    unitPrice: line.unitPrice.trim(),
+    discountPercent: line.discountPercent.trim(),
+    taxableCharge: "0",
+  }));
 export const toCommand = (company: CompanyDto, draft: Draft): Command => ({
   company: company.code,
   orderId: draft.orderId.trim(),
@@ -66,15 +79,7 @@ export const toCommand = (company: CompanyDto, draft: Draft): Command => ({
   orderDate: draft.orderDate,
   priceIncludesTax: draft.priceIncludesTax,
   rounding: draft.rounding,
-  lines: draft.lines.map((line) => ({
-    lineId: line.lineId,
-    product: line.product.trim(),
-    taxCode: line.taxCode.trim(),
-    quantity: line.quantity.trim(),
-    unitPrice: line.unitPrice.trim(),
-    discountPercent: line.discountPercent.trim(),
-    taxableCharge: "0",
-  })),
+  lines: toCommandLines(draft.lines),
 });
 // Line errors arrive by array index ("lines.0.taxCode"); keep them on the submitted line's stable
 // lineId so removing a line can never move an error onto the line that shifts into its place.

@@ -4,6 +4,7 @@ import {
   MasterDataService,
   TradeMasterService,
   TradeDocumentService,
+  TradeQuoteService,
   DimensionService,
   JournalService,
   BusinessEventService,
@@ -35,9 +36,11 @@ try {
   }
   store = createMasterDataStore({ filename: config.filename, readonly: !config.writer });
   const journals = new JournalService(store, journalTools);
+  const tradeDocs = new TradeDocumentService(store, journals, journalTools);
   const services: ApplicationServices = {
     trade: new TradeMasterService(store),
-    tradeDocs: new TradeDocumentService(store, journals, journalTools),
+    tradeDocs,
+    tradeQuotes: new TradeQuoteService(store, tradeDocs, journalTools),
     masterData: new MasterDataService(store),
     dimensions: new DimensionService(store),
     journals,

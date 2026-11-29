@@ -4,9 +4,11 @@ export * from "./migration.ts";
 import { aiOpenApi } from "./ai-assistant.ts";
 import { tradeMasterOpenApi } from "./trade-master.ts";
 import { tradeDocumentsOpenApi } from "./trade-documents.ts";
+import { tradeQuotesOpenApi } from "./trade-quotes.ts";
 import { tradeReportingOpenApi } from "./trade-reporting.ts";
 export * from "./trade-reporting.ts";
 export * from "./trade-documents.ts";
+export * from "./trade-quotes.ts";
 export * from "./trade-master.ts";
 export * from "./ai-assistant.ts";
 import { masterDataOpenApi } from "./master-data.ts";
@@ -107,6 +109,7 @@ export const openApiDocument = {
     "/api/v1/migration": legacyOperation("getMigrationStatus", "MigrationStatusResponse"),
     ...tradeMasterOpenApi.paths,
     ...tradeDocumentsOpenApi.paths,
+    ...tradeQuotesOpenApi.paths,
     ...tradeReportingOpenApi.paths,
     ...aiOpenApi.paths,
     ...reportsOpenApi.paths,
@@ -146,6 +149,7 @@ export const openApiDocument = {
       MigrationStatusResponse: z.toJSONSchema(migrationStatusSchema, { target: "draft-2020-12" }),
       ...tradeMasterOpenApi.schemas,
       ...tradeDocumentsOpenApi.schemas,
+      ...tradeQuotesOpenApi.schemas,
       ...tradeReportingOpenApi.schemas,
       ...aiOpenApi.schemas,
       ...reportsOpenApi.schemas,

@@ -32,6 +32,9 @@ const TradeSettlements = lazy(() =>
 const TradeInvoices = lazy(() =>
   import("./TradeInvoices.tsx").then((module) => ({ default: module.TradeInvoices })),
 );
+const TradeQuotes = lazy(() =>
+  import("./TradeQuotes.tsx").then((module) => ({ default: module.TradeQuotes })),
+);
 const TradeOrders = lazy(() =>
   import("./TradeOrders.tsx").then((module) => ({ default: module.TradeOrders })),
 );
@@ -216,6 +219,7 @@ function Workspace() {
             </div>
             <div className="nav-group" role="group" aria-labelledby="nav-group-trade">
               <span id="nav-group-trade">{t("shell.nav.trade")}</span>
+              <NavLink to="/trade-quotes">{t("shell.tradeQuotes")}</NavLink>
               <NavLink to="/trade-orders">{t("shell.tradeOrders")}</NavLink>
               <NavLink to="/trade-invoices">{t("tinv.title")}</NavLink>
               <NavLink to="/trade-settlements">{t("tset.title")}</NavLink>
@@ -279,6 +283,14 @@ function Workspace() {
                 element={
                   <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
                     <TradeReports preferences={preferences} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/trade-quotes"
+                element={
+                  <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
+                    <TradeQuotes preferences={preferences} />
                   </Suspense>
                 }
               />
