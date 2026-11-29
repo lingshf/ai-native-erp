@@ -6,6 +6,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TradeDto } from "@erp/core/contracts";
 import { App } from "../src/App.tsx";
+import { quoteLabel } from "../src/ui/trade-quote-labels.ts";
 import {
   company,
   fillOrder,
@@ -65,11 +66,12 @@ const suggestedProducts = () =>
   [...document.querySelectorAll<HTMLOptionElement>("#tord-product-options option")].map(
     (option) => option.value,
   );
-const openPage = async (hash: string) => {
+/** Opens `hash` and waits for its entry form, which the quote page names "new quote". */
+const openPage = async (hash: string, formName: string) => {
   window.history.replaceState(null, "", `/#/${hash}`);
   stubPages();
   render(<App />);
-  await screen.findByRole("form", { name: t("tord.entry") });
+  await screen.findByRole("form", { name: formName });
 };
 
 afterEach(() => {
@@ -82,14 +84,14 @@ afterEach(() => {
 
 describe("trade orders with stock products (TORD-09)", () => {
   it("lists stock products for purchase and sales orders", async () => {
-    await openPage("trade-orders");
+    await openPage("trade-orders", t("tord.entry"));
     await waitFor(() => expect(suggestedProducts()).toEqual(["EXPENSE", "BOLT"]));
     fireEvent.change(screen.getByLabelText(t("tord.side")), { target: { value: "AR" } });
     expect(suggestedProducts()).toEqual(["SERVICE", "BOLT"]);
   });
 
   it("lists stock products on the quote page", async () => {
-    await openPage("trade-quotes");
+    await openPage("trade-quotes", quoteLabel("zh", "tord.entry"));
     await waitFor(() => expect(suggestedProducts()).toEqual(["SERVICE", "BOLT"]));
   });
 
