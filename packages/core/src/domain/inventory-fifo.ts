@@ -101,8 +101,16 @@ function requireCost(value: number): void {
   if (!Number.isSafeInteger(value) || value < 0) invalid("cost");
 }
 
+const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
+
+/**
+ * Adds in BigInt so a total past 2^53 cannot silently round; such a total is rejected with
+ * `DomainError("OVERFLOW")`, the same contract as `checkedMinor`.
+ */
 function sum(values: readonly number[]): number {
-  return values.reduce((total, value) => total + value, 0);
+  const total = values.reduce((exact, value) => exact + BigInt(value), 0n);
+  if (total > MAX_SAFE || total < -MAX_SAFE) throw new DomainError("OVERFLOW");
+  return Number(total);
 }
 
 /** Total remaining quantity across the layers. */
@@ -247,8 +255,8 @@ function consumptionFrom(layer: FifoLayer, quantityMicros: number): FifoConsumpt
 function withRemaining(layer: FifoLayer, quantityDelta: number, costDelta: number): FifoLayer {
   return {
     ...layer,
-    remainingQuantityMicros: layer.remainingQuantityMicros + quantityDelta,
-    remainingCostMinor: layer.remainingCostMinor + costDelta,
+    remainingQuantityMicros: sum([layer.remainingQuantityMicros, quantityDelta]),
+    remainingCostMinor: sum([layer.remainingCostMinor, costDelta]),
   };
 }
 

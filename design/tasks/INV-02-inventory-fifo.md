@@ -27,6 +27,7 @@
 4. **`reverseReceipt`**（契约补充，不与 §4 冲突）：R8“取消采购发票，该层剩余归零”与 R6“实现仍断言剩余 = 原始”的纯函数落点；AC-3 的四种移动序列需要它。剩余 ≠ 原始时拒绝（`layer-consumed`）。
 5. **`restore` 的防护**：消耗指向不存在的层、科目与层的固化科目不同（D655）、或退回后剩余超过原始时，拒绝且不改任何层。
 6. **错误**：输入非法抛 `FifoInputError`（`DomainError("INVALID_INPUT")` 子类，带 `rule`）；库存不足不是异常，按 §4 以结果值返回 `{ ok: false, code: "INSUFFICIENT_STOCK", availableMicros, requiredMicros }`，错误码为具名常量 `INSUFFICIENT_STOCK`。
+   - **合计溢出**（评审 #494）：在库量、多行需求量、跨层出库成本与层剩余的加减都用 BigInt 精确累加；结果超出安全整数（`Number.MAX_SAFE_INTEGER`）时抛 `DomainError("OVERFLOW")`（与 `checkedMinor`，`packages/core/src/domain/index.ts:54-62` 同一约定），不静默舍入。
 7. **用户可见变化**：无（只新增 core 纯函数，尚无调用方）。
 
 ## 导航与历史
@@ -66,6 +67,7 @@
 | 02-8 零成本 | 零成本层被消耗时照写消耗记录，成本 0 | 单元测试 | Linux CI | `consume › records a consumption with zero cost…` |
 | 02-9 舍入精度 | `成本 × 数量` 超过 2^53 时结果仍精确（3,002,399,751） | 单元测试 | Linux CI | `consume › keeps exact rational precision…` |
 | 02-10 采购冲回 | 未动层归零并返回原始数量与成本；已被消耗或不存在的层被拒绝 | 单元测试 | Linux CI | `reverseReceipt › …`（两例） |
+| 02-11 合计溢出 | 在库量（`MAX_SAFE_INTEGER` 层 + 2 层）、跨层出库成本、多行需求量超出安全整数时抛 `OVERFLOW`，不返回舍入值；恰为 `MAX_SAFE_INTEGER` 的合计精确返回 | 单元测试（改前 3 例失败） | Linux CI | `safe integer totals › …`（四例） |
 
 ## 边界用例
 
@@ -76,7 +78,7 @@
 | 数量不足（单行、多行、空层） | `INSUFFICIENT_STOCK`，可用量与需求量，不扣层 | AC-3.4 |
 | 舍入（partial half-up） | 33.33→33、33.5→34 | AC-3.3 |
 | 尾差（吃尽层） | 取剩余成本，三次合计等于原成本 | AC-3.3 |
-| 大数 | BigInt 中间值，无精度损失 | 02-9 |
+| 大数 | BigInt 中间值，无精度损失；合计超出安全整数抛 `OVERFLOW` | 02-9、02-11 |
 | 已清空层、乱序入参 | 跳过；按顺序号 | `consume › orders by sequence and skips emptied layers…` |
 
 ## 性能考虑

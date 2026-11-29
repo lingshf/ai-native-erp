@@ -224,6 +224,47 @@ describe("reverseReceipt", () => {
   });
 });
 
+describe("safe integer totals", () => {
+  const MAX = Number.MAX_SAFE_INTEGER;
+  const overflow = { code: "OVERFLOW" };
+  const twoLayers = (quantities: [number, number], costs: [number, number]) =>
+    [1, 2].reduce<FifoLayer[]>(
+      (layers, sequence, index) =>
+        receive(layers, {
+          sequence,
+          inventoryAccount: STOCK,
+          quantityMicros: quantities[index],
+          costMinor: costs[index],
+        }),
+      [],
+    );
+
+  it("rejects available stock whose total passes the safe range instead of rounding", () => {
+    const layers = twoLayers([MAX, 2], [0, 0]);
+    expect(() => consume(layers, 1)).toThrowError(expect.objectContaining(overflow));
+  });
+
+  it("rejects an issue cost across layers that passes the safe range", () => {
+    const layers = twoLayers([1, 1], [MAX, 2]);
+    expect(() => consume(layers, 2)).toThrowError(expect.objectContaining(overflow));
+  });
+
+  it("rejects a line group whose required total passes the safe range", () => {
+    const lines = [
+      { lineNumber: 1, quantityMicros: MAX },
+      { lineNumber: 2, quantityMicros: 2 },
+    ];
+    expect(() => consumeLines(layersOf([1, 1, 0]), lines)).toThrowError(
+      expect.objectContaining(overflow),
+    );
+  });
+
+  it("keeps totals exact up to the safe limit", () => {
+    const result = consumed(consume(twoLayers([MAX - 1, 1], [MAX - 1, 1]), MAX));
+    expect(result.issue.costMinor).toBe(MAX);
+  });
+});
+
 type MovementKind = "receipt" | "receipt_reversal" | "issue" | "issue_reversal";
 type Group =
   | { kind: "receipt"; layerSequence: number }
