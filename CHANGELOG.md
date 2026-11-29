@@ -36,7 +36,7 @@
 ### Changed（无用户可见变化）
 
 - **库存纯函数 FIFO（INV-02，[#494](https://github.com/lingshf/ai-native-erp/pull/494)，合并提交 `759ca92`）**：新增 `packages/core/src/domain/inventory-fifo.ts`，由 INV-03/04 调用。
-- **库存基准与夜间任务（INV-08，[#501](https://github.com/lingshf/ai-native-erp/pull/501)，合并提交 `4a93b76`）**：新增 `packages/infra/bench/inventory.ts` 和 `.github/workflows/bench.yml` 的 `inventory` 任务，只在 main 的每晚 Linux Bench 上跑；PR 正文的本机（Windows）p95 实测 S2 为 1,101.7 ms（预算 2,000 ms），Linux 数值以每晚 Bench 为准。
+- **库存基准与夜间任务（INV-08，[#501](https://github.com/lingshf/ai-native-erp/pull/501)，合并提交 `4a93b76`）**：新增 `packages/infra/bench/inventory.ts` 和 `.github/workflows/bench.yml` 的 `inventory` 任务，不进入 PR 快速套件，由 `bench.yml` 的每晚定时任务或对指定候选修订的手动触发在 Linux 上运行；PR 正文的本机（Windows）p95 实测 S2 为 1,101.7 ms（预算 2,000 ms），Linux 数值以每晚 Bench 为准。
 - **S34 设计（[#491](https://github.com/lingshf/ai-native-erp/pull/491)）与 v0.22.0 日期 PR（[#490](https://github.com/lingshf/ai-native-erp/pull/490)，合并提交 `c87d0b2`）**：只改 `design/` 与文档，无用户可见变化。
 
 ### 已知限制
