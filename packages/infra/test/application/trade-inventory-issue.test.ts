@@ -410,14 +410,27 @@ describe("INV-04 D662 journal aggregation and batched reads (real SQLite)", () =
         .all(),
     );
 
-  it("posts and cancels a 100-line taxed sale crossing two layer accounts inside the 500-line limit, reading in batches", async () => {
-    await postFixed(purchase(90, "2026-02-01", [stockLine("L1", "BOLT", "50.5", "2.00")]));
+  it("posts and cancels a 100-line taxed sale of two SKUs crossing two layer accounts inside the 500-line limit, reading in batches", async () => {
+    await postFixed(
+      purchase(90, "2026-02-01", [
+        stockLine("L1", "BOLT", "50.5", "2.00"),
+        stockLine("L2", "NUT", "5", "3.00"),
+      ]),
+    );
     await rebindInventory("BOLT", "1320");
-    await postFixed(purchase(91, "2026-02-02", [stockLine("L1", "BOLT", "60", "2.00")]));
+    await postFixed(
+      purchase(91, "2026-02-02", [
+        stockLine("L1", "BOLT", "60", "2.00"),
+        stockLine("L2", "NUT", "5", "4.00"),
+      ]),
+    );
     const layersBefore = await remaining();
-    const [old, rebound] = (await inventoryRows()).layers as { original_cost_minor: number }[];
+    const [old, nut1, rebound, nut2] = (await inventoryRows()).layers as {
+      original_cost_minor: number;
+    }[];
+    const nut = nut1.original_cost_minor + nut2.original_cost_minor;
     const lines = Array.from({ length: 100 }, (_, i) =>
-      stockLine(`L${i + 1}`, "BOLT", "1", "5.00"),
+      stockLine(`L${i + 1}`, i < 90 ? "BOLT" : "NUT", "1", "5.00"),
     );
     const command = sale(92, "2026-02-03", lines);
     let posted: Awaited<ReturnType<typeof postFixed>> | undefined;
@@ -439,15 +452,15 @@ describe("INV-04 D662 journal aggregation and batched reads (real SQLite)", () =
     const fromRebound = issued
       .flatMap((line) => (line.kind === "issue" ? line.consumptions : []))
       .reduce((sum, taken) => sum + (taken.inventoryAccount === "1320" ? taken.cost : 0), 0);
-    const cogs = old.original_cost_minor + fromRebound;
+    const cogs = old.original_cost_minor + nut + fromRebound;
     expect(issued.reduce((sum, line) => sum + line.cost, 0)).toBe(cogs);
     expect((await journalSizes())[0]).toBe(303);
     const purchased = [
-      { account: INVENTORY_ACCOUNT, debit: old.original_cost_minor },
+      { account: INVENTORY_ACCOUNT, debit: old.original_cost_minor + nut },
       { account: "1320", debit: rebound.original_cost_minor },
     ];
     expect(await balances()).toEqual([
-      { ...purchased[0], credit: old.original_cost_minor },
+      { ...purchased[0], credit: old.original_cost_minor + nut },
       { ...purchased[1], credit: fromRebound },
       { account: "5000", debit: cogs, credit: 0 },
     ]);
@@ -463,8 +476,8 @@ describe("INV-04 D662 journal aggregation and batched reads (real SQLite)", () =
     expect(await balances()).toEqual([
       {
         account: INVENTORY_ACCOUNT,
-        debit: 2 * old.original_cost_minor,
-        credit: old.original_cost_minor,
+        debit: 2 * (old.original_cost_minor + nut),
+        credit: old.original_cost_minor + nut,
       },
       { account: "1320", debit: rebound.original_cost_minor + fromRebound, credit: fromRebound },
       { account: "5000", debit: cogs, credit: cogs },

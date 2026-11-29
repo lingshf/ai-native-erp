@@ -6,7 +6,7 @@
   - 新增（infra）：`packages/infra/src/storage/inventory-batch-reads.ts`（按批读取层与消耗）；
   - 改写（core，INV-03 已有）：`trade-inventory-{receipt,cancel,lines,errors,repository}.ts`；
   - 热点挂接点：`application/trade-documents.ts`（`prepare` 与 `confirm` 改调发票级分派）、`domain/trade-documents.ts`（规则名与出库行类型）；
-  - 小改动：`application/trade-invoice-journal.ts`（第三遍压入销货成本行）、`contracts/trade-documents.ts`（`kind: "issue"`、所耗层、出库成本与毛利）、`infra/src/storage/inventory-repository.ts`（三个批量读接到 core 接口）、`infra/src/workers/protocol.ts`（白名单参数加三项）；
+  - 小改动：`application/trade-invoice-journal.ts`（第三遍压入销货成本行）、`contracts/trade-documents.ts`（`kind: "issue"`、所耗层、出库成本与毛利）、`infra/src/storage/inventory-repository.ts`（三个批量读接到 core 接口）、`infra/src/workers/protocol.ts`（白名单参数加三项）、`domain/inventory-fifo.ts`（`restore` 按层序号建 `Map`，行为不变）；
   - 新增测试：`packages/infra/test/application/trade-inventory-issue.test.ts`、`packages/infra/test/support/inventory-ledger.ts`（INV-03 与 INV-04 共用的夹具，INV-03 测试改为引用，用例不变）；
   - 共享单文件：`scripts/test-shard-weights.json`，新增一行；
   - **不涉及**：迁移；Web；`http/*`（INV-03 已透传 `params`）；`posting-adapters.ts`（INV-03 已登记 `INVENTORY`）。
@@ -78,9 +78,9 @@
 | INV-AC-16 C3 | B 使余量不足：A 返回 `INSUFFICIENT_STOCK`（先于指纹检查），不写任何东西 | 集成测试 | Linux CI | I `AC-16 C3…` |
 | 04-1 零成本 | 零成本层出库：计划成本 0、毛利等于净额；写消耗，凭证无销货成本行 | 集成测试 | Linux CI | I `writes the consumptions of a zero-cost issue…` |
 | 04-2 错误参数（生产路径） | 经真实 `SqliteExecutor` worker 与 HTTP：库存不足返回 400，`params` 为 `{reason, product, availableQuantity, requiredQuantity}`，字段错误路径正确 | 集成测试（worker + HTTP） | Linux CI | I `keeps reason, product…` |
-| 04-3 D662 上限（确认与取消） | BOLT 先入 50.5 个（科目 1310），改绑到 1320 后再入 60 个；100 行应税销售各 1 个，第 51 行跨两个科目的层：确认成功，凭证 303 行（≤ 500）；1310 贷方等于第一层原成本，1320 贷方等于从第二层取走的成本，5000 借方等于计划成本合计；取消也成功，冲回凭证 303 行，三科目净额回到销售前，层剩余与销售前相同。去掉合计时该用例失败（501 行） | 集成测试 | Linux CI | I `posts and cancels a 100-line taxed sale…` |
+| 04-3 D662 上限（确认与取消） | BOLT 先入 50.5 个（科目 1310），改绑到 1320 后再入 60 个；NUT 分两层各入 5 个（均为 1310）；100 行应税销售各 1 个（前 90 行 BOLT，后 10 行 NUT），第 51 行跨两个科目的层：确认成功，凭证 303 行（≤ 500）；1310 贷方等于 BOLT 第一层与 NUT 两层原成本之和，1320 贷方等于从第二层取走的成本，5000 借方等于计划成本合计；取消也成功，冲回凭证 303 行，三科目净额回到销售前，层剩余与销售前相同。去掉合计时该用例失败（501 行） | 集成测试 | Linux CI | I `posts and cancels a 100-line taxed sale of two SKUs…` |
 | 04-4 D662 维度 | DEPT 为 D1、D2、D1 的三行：销货成本与存货各两行，D1 组合计 2 个的成本，D2 组一行 | 集成测试 | Linux CI | I `keeps lines with different dimensions apart…` |
-| 04-5 按批读取 | 上述 100 行发票：预览 + 确认共读未耗尽层 2 次、读层 1 次；取消的预览 + 确认共读消耗 2 次、读层 2 次（每次调用一条 SQL），与行数无关 | 集成测试 | Linux CI | I `posts and cancels a 100-line taxed sale…` |
+| 04-5 按批读取 | 上述 100 行发票：预览 + 确认共读未耗尽层 2 次、读层 1 次；取消的预览 + 确认共读消耗 2 次、读层 2 次（每次调用一条 SQL），与行数和 SKU 数无关（两个 SKU 仍各 1 次） | 集成测试 | Linux CI | I `posts and cancels a 100-line taxed sale of two SKUs…` |
 | 回归 | INV-03 的 AC-4/6/7/8/15 全部照旧通过（夹具迁到共用模块，用例不变） | 集成测试 | Linux CI | R（9 例） |
 
 ## 边界用例
@@ -103,6 +103,7 @@
 ## 性能考虑
 
 - 规划一次读出发票所涉商品的未耗尽层（`inventory_layers_open` 部分索引，商品数 ≤ 100，逐个占位符）；写入一次按主键读被消耗的层；取消一次读消耗、一次读层（序列表以一个 JSON 参数经 `json_each` 传入，不受变量个数限制）。不再有按商品、按层或按移动的逐条查询（评审 #498 的 N+1）。
+- 内存归集也是线性：写入一趟遍历全部消耗，按层序号用 `Map` 累加数量与成本，再按层序号的 `Map` 取层，缺层仍拒绝，每层只更新一次；取消用的 `restore`（`domain/inventory-fifo.ts`）同样按层序号建 `Map`，不再对每条消耗扫描全部层。单行跨 20,000 层时比较次数从约 4 亿降到约 4 万（评审 #498 第二轮）。
 - 写入的插入条数随出库行与所耗层数线性增长，层更新每层一次，都在同一个事务内。
 - 预算由 INV-08 的 S1/S2 测量；本片不单测耗时。
 
@@ -116,7 +117,7 @@
 - **新模块（②）**：每个文件一个职责。
   - `trade-inventory-invoice`（40 行）：按发票方向分派规划，按行种类分派写入；
   - `trade-inventory-issue`（92 行）：出库的规划（`planInventoryIssue` → `issueGroup` → `issueLine`）；
-  - `trade-inventory-issue-write`（83 行）：出库的写入（`writeIssueLines` → `writeIssueLine`，层剩余由 `lowered` 算出）；
+  - `trade-inventory-issue-write`（89 行）：出库的写入（`writeIssueLines` → `writeIssueLine`；`tallied` 一趟按层归集，`lowered` 算层剩余）；
   - `trade-inventory-journal`（79 行）：出库计划按 D662 合计成分录金额（`inventoryIssuePostings` → `summed`）与科目角色；“维度相同”由调用方以 `DimensionGroup` 显式传入，本文件不读发票；
   - infra `inventory-batch-reads`（58 行）：三个批量读，各一条 SQL。
 

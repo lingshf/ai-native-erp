@@ -1,6 +1,6 @@
 import type { TradeInventoryIssueLine } from "@erp/core/domain";
 import { required } from "./trade-action-context.ts";
-import { distinct, inventoryQuantityMicros, type PostedInvoice } from "./trade-inventory-lines.ts";
+import { inventoryQuantityMicros, type PostedInvoice } from "./trade-inventory-lines.ts";
 import type {
   InventoryConsumption,
   InventoryLayer,
@@ -16,6 +16,8 @@ type IssueWrites = Pick<
   | "updateInventoryLayerRemaining"
 >;
 
+type Taken = { readonly quantityMicros: number; readonly costMinor: number };
+
 /**
  * D656: one issue movement per line with what it took from each layer, then every touched layer
  * read once and lowered once by all the invoice took from it.
@@ -27,11 +29,12 @@ export async function writeIssueLines(
 ): Promise<void> {
   const consumptions: InventoryConsumption[] = [];
   for (const line of lines) consumptions.push(...(await writeIssueLine(repo, posted, line)));
-  const sequences = distinct(consumptions.map((taken) => taken.layerSequence));
-  const layers = await repo.inventoryLayers(posted.company, sequences);
-  for (const sequence of sequences) {
-    const layer = required(layers.find((candidate) => candidate.sequence === sequence) ?? null);
-    await repo.updateInventoryLayerRemaining(lowered(layer, consumptions));
+  const takenByLayer = tallied(consumptions);
+  const layers = await repo.inventoryLayers(posted.company, [...takenByLayer.keys()]);
+  const bySequence = new Map(layers.map((layer) => [layer.sequence, layer]));
+  for (const [sequence, taken] of takenByLayer) {
+    const layer = required(bySequence.get(sequence) ?? null);
+    await repo.updateInventoryLayerRemaining(lowered(layer, taken));
   }
 }
 
@@ -62,22 +65,25 @@ async function writeIssueLine(
   return consumptions;
 }
 
-/** The layer's remaining after every consumption of it; the plan guarantees it stays ≥ 0. */
-function lowered(
-  layer: InventoryLayer,
-  consumptions: readonly InventoryConsumption[],
-): InventoryLayerRemaining {
-  const own = consumptions.filter((taken) => taken.layerSequence === layer.sequence);
+/** Quantity and cost taken from each layer, summed in one pass (insertion order kept). */
+function tallied(consumptions: readonly InventoryConsumption[]): Map<number, Taken> {
+  const totals = new Map<number, Taken>();
+  for (const { layerSequence, quantityMicros, costMinor } of consumptions) {
+    const total = totals.get(layerSequence) ?? { quantityMicros: 0, costMinor: 0 };
+    totals.set(layerSequence, {
+      quantityMicros: total.quantityMicros + quantityMicros,
+      costMinor: total.costMinor + costMinor,
+    });
+  }
+  return totals;
+}
+
+/** The layer's remaining after all that was taken from it; the plan guarantees it stays >= 0. */
+function lowered(layer: InventoryLayer, taken: Taken): InventoryLayerRemaining {
   return {
     company: layer.company,
     sequence: layer.sequence,
-    remainingQuantityMicros: own.reduce(
-      (left, taken) => left - taken.quantityMicros,
-      layer.remainingQuantityMicros,
-    ),
-    remainingCostMinor: own.reduce(
-      (left, taken) => left - taken.costMinor,
-      layer.remainingCostMinor,
-    ),
+    remainingQuantityMicros: layer.remainingQuantityMicros - taken.quantityMicros,
+    remainingCostMinor: layer.remainingCostMinor - taken.costMinor,
   };
 }
