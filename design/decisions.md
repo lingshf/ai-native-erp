@@ -471,7 +471,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D439 | 表 | REFAC-03b 的 P7 路由预算放宽：五个路由（凭证、业务事件、总账报表、期末结账、贸易报表）按同一口径（屏蔽哈希… | [design/tasks/S13.md:384](tasks/S13.md)；[design/reviews/S12-retro.md:61](reviews/S12-retro.md)；[design/reviews/S13.md:88](reviews/S13.md) 等 4 处 |
 | D440 | 表 | DEMO-12 再给一次时段，不降级。“卡片标题与筛选栏间距 16 px”断言改为只记录实测值 | [design/tasks/S13.md:385](tasks/S13.md)；[design/reviews/S12.md:81](reviews/S12.md) |
 | D441 | 表 | 上一次失败（准入徽标的正则把可访问名称中的 “trade” 当成原始键）按脚本问题处理，再给一次时段，排在 REFAC-… | [design/tasks/S13.md:386](tasks/S13.md)；[design/reviews/S12.md:81](reviews/S12.md) |
-| D442 | 表 | 浏览器时段独占：本地 node / npm / vitest 只能在自己的修订轮次内运行 | [design/tasks/S13.md:387](tasks/S13.md)；[design/roadmap.md:141](roadmap.md)；[design/tasks/S14.md:43](tasks/S14.md) 等 13 处 |
+| D442 | 表 | 浏览器时段独占：本地 node / npm / vitest 只能在自己的修订轮次内运行 | [design/tasks/S13.md:387](tasks/S13.md)；[design/roadmap.md:141](roadmap.md)；[design/tasks/S14.md:43](tasks/S14.md) 等 14 处 |
 | D443 | 表 | M2-05b 例外（方案 A）：允许新增 `packages/infra/test/legacy-opening-bat`… | [design/tasks/S13.md:388](tasks/S13.md)；[design/reviews/S12-retro.md:62](reviews/S12-retro.md)；[design/reviews/S13.md:89](reviews/S13.md) |
 | D444 | 条目 |  | [design/reviews/S12.md:81](reviews/S12.md)；[design/roadmap.md:144](roadmap.md)；[design/tasks/S15.md:48](tasks/S15.md) 等 12 处 |
 | D445 | 条目 |  | [design/tasks/README.md:623](tasks/README.md) |
@@ -704,3 +704,10 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D672 | 表 | INV-08 修复后，在最终完整 SHA 上手动触发一次每晚 Bench（基线为空，`sweep=false`），作为 … | [design/tasks/S34.md:50](tasks/S34.md) |
 | D673 | 表 | v0.23.0 RC1 的 Demo 单次实跑，不走完整时段流程 | [design/tasks/S34.md:51](tasks/S34.md) |
 | D674 | 表 | Demo 依赖安装失败时，用 `npm ci --registry=https://registry.npmjs.org`… | [design/tasks/S34.md:52](tasks/S34.md)；[design/reviews/S34-review.md:16](reviews/S34-review.md) |
+| D675 | 表 | 接受 S35 计划：选 TORD-09（FEAT-04）与 S34 回顾行动 1–4（CI-04、PROC-10、CI-… | [design/tasks/S35.md:181](tasks/S35.md) |
+| D676 | 表 | 订单与报价支持库存商品：采购建议列费用与库存商品，销售订单与报价建议列服务与库存商品 | [design/tasks/S35.md:182](tasks/S35.md) |
+| D677 | 表 | 界面内跳转一律用路由器的 `Link` 或 `navigate`，不用原生 `href="#/…"` | [design/tasks/S35.md:183](tasks/S35.md) |
+| D678 | 表 | R3 取证的对话框一律经共用模块按步骤处理：每步写明期待的类型、次数、处理方式与超时上限 | [design/tasks/S35.md:184](tasks/S35.md) |
+| D679 | 表 | 夹具的确定性规则只管“写进账套、之后要比较的数据”：这类数据的时钟与 ID 一律由参数注入，PR 附两次生成结果的哈希 | [design/tasks/S35.md:185](tasks/S35.md) |
+| D680 | 表 | 决定索引检查进 CI：PR 的 `verify` 作业（单作业）每次运行一次 `node scripts/gen-dec`… | [design/tasks/S35.md:186](tasks/S35.md) |
+| D681 | 表 | Demo 默认用 CI 在 Windows 上按锁文件构建的依赖包（工件附清单 | [design/tasks/S35.md:187](tasks/S35.md) |
