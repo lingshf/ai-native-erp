@@ -57,7 +57,14 @@ const line = {
   tax: 1300,
   gross: 11300,
 };
-const quoteOf = (quoteId: string, validUntil: string, orderId: string | null = null) => ({
+type QuoteStatus = "open" | "expired" | "converted";
+/** A stored quote as the server answers it; the status is the server's, never the browser's. */
+const quoteOf = (
+  quoteId: string,
+  validUntil: string,
+  status: QuoteStatus = "open",
+  orderId: string | null = null,
+) => ({
   quoteId,
   party: "CUST",
   currency: "CNY",
@@ -67,6 +74,7 @@ const quoteOf = (quoteId: string, validUntil: string, orderId: string | null = n
   rounding: "line" as const,
   recordedAt: "2020-01-01T08:00:00.000Z",
   orderId,
+  status,
   commandHash: "c".repeat(64),
   lines: [line],
 });
@@ -129,7 +137,7 @@ function quoteServer(initial: Quote[] = []) {
       return quotes.has(id) ? response(quotes.get(id)) : failure(404, "NOT_FOUND", []);
     if (path.endsWith("/convert")) {
       const body = JSON.parse(String(init.body)) as { orderId: string; orderDate: string };
-      quotes.set(id, { ...(quotes.get(id) as Quote), orderId: body.orderId });
+      quotes.set(id, { ...(quotes.get(id) as Quote), orderId: body.orderId, status: "converted" });
       return response(orderOf(body.orderId, body.orderDate), 201);
     }
     const command = JSON.parse(String(init.body)) as { quoteId: string; validUntil: string };
@@ -224,8 +232,8 @@ describe("sales quotes (QUO-01)", () => {
     stubQuotes(
       quoteServer([
         quoteOf("Q-OPEN", FUTURE),
-        quoteOf("Q-OLD", PAST),
-        quoteOf("Q-DONE", PAST, "SO-9"),
+        quoteOf("Q-OLD", PAST, "expired"),
+        quoteOf("Q-DONE", PAST, "converted", "SO-9"),
       ]),
     );
     render(<App />);
@@ -254,11 +262,36 @@ describe("sales quotes (QUO-01)", () => {
 
   it("explains why an expired quote cannot be converted", async () => {
     window.history.replaceState(null, "", "/#/trade-quotes?company=DEFAULT&quote=Q-OLD");
-    stubQuotes(quoteServer([quoteOf("Q-OLD", PAST)]));
+    stubQuotes(quoteServer([quoteOf("Q-OLD", PAST, "expired")]));
     render(<App />);
     const detail = await quoteDetail("Q-OLD");
     expect(
       await within(detail).findByText(t("tquo.expiredReason", { validUntil: PAST })),
+    ).toBeTruthy();
+    expect(within(detail).queryByRole("form")).toBeNull();
+  });
+
+  it("shows the expiry the server finds on convert and drops the convert form", async () => {
+    window.history.replaceState(null, "", "/#/trade-quotes?company=DEFAULT&quote=Q-LATE");
+    const quote = quoteOf("Q-LATE", "2026-03-31");
+    let expired = false;
+    stubQuotes((url, init) => {
+      if (url.endsWith("/convert")) {
+        expired = true;
+        return failure(409, "CONFLICT", [
+          { path: "quoteId", messageKey: "api.error.tradeDocument.expired" },
+        ]);
+      }
+      return quoteServer([expired ? { ...quote, status: "expired" } : quote])(url, init);
+    });
+    render(<App />);
+    const detail = await quoteDetail("Q-LATE");
+    const form = await within(detail).findByRole("form", { name: t("tquo.convertTitle") });
+    const orderDate = within(form).getByLabelText(t("tquo.orderDate"));
+    fireEvent.change(orderDate, { target: { value: "2026-03-31" } });
+    fireEvent.click(within(form).getByRole("button", { name: t("tquo.convert") }));
+    expect(
+      await within(detail).findByText(t("tquo.expiredReason", { validUntil: "2026-03-31" })),
     ).toBeTruthy();
     expect(within(detail).queryByRole("form")).toBeNull();
   });

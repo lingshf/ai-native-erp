@@ -25,6 +25,8 @@ const recorded = {
   recordedAt: z.iso.datetime({ precision: 3 }),
   /** The order the quote was converted to; null while it is open. */
   orderId: companyCodeSchema.nullable(),
+  /** Derived on read: expired once the server's business day (UTC date) passes validUntil. */
+  status: z.enum(["open", "expired", "converted"]),
 };
 export const tradeQuoteCommandSchema = z.strictObject({
   company: companyCodeSchema,
@@ -37,7 +39,7 @@ export const tradeQuoteSchema = z.strictObject({
   commandHash: fingerprint,
   lines: tradeOrderSchema.shape.lines,
 });
-/** The quote number is the path's; the order date must lie within the quote's validity. */
+/** The quote number is the path's; the quote must not be expired and the order date must lie within its validity. */
 export const tradeQuoteConvertBodySchema = z.strictObject({
   company: companyCodeSchema,
   orderId: companyCodeSchema,
@@ -125,7 +127,7 @@ export const tradeQuotesOpenApi = {
         responses: {
           201: {
             description:
-              "The sales order, priced on its order date; a quote converts once and an identical retry returns the same order.",
+              "The sales order, priced on its order date; a quote converts once and an identical retry returns the same order. An open quote whose validUntil is before the server's business day (UTC date) is refused with 409 expired on quoteId.",
             ...ref("TradeOrder"),
           },
           ...errors([400, 403, 404, 405, 409, 415, 500, 503]),

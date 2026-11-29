@@ -1,11 +1,14 @@
 import {
   DomainError,
+  businessDay,
   checkedCode,
   checkedConversionDate,
+  checkedConvertible,
   checkedPage,
   checkedQuoteConversion,
   checkedTradeQuote,
   quoteOrderCommand,
+  quoteStatus,
   tradeDocumentError,
   type Page,
   type PageQuery,
@@ -16,6 +19,7 @@ import {
   type TradeQuoteCommand,
   type TradeQuoteConvertCommand,
   type TradeQuoteSummary,
+  type WithQuoteStatus,
 } from "@erp/core/domain";
 import type { JournalTools } from "./journals.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
@@ -71,14 +75,14 @@ export class TradeQuoteService {
     return this.orders.previewOrder(quoteAsOrder(command));
   }
 
-  async createQuote(command: TradeQuoteCommand): Promise<TradeQuote> {
+  async createQuote(command: TradeQuoteCommand): Promise<WithQuoteStatus<TradeQuote>> {
     checkedTradeQuote(command);
     const commandHash = this.tools.hash(["trade-quote-v1", command]);
     return this.store.write(async (repo) => {
       const existing = await repo.tradeQuote(command.company, command.quoteId);
       if (existing) {
         if (existing.commandHash !== commandHash) tradeDocumentError("quoteId", "duplicate", true);
-        return existing;
+        return this.withStatus(existing);
       }
       const calculation = await this.orders.priceOrder(repo, quoteAsOrder(command));
       const quote = this.pricedQuote(command, commandHash, calculation);
@@ -90,7 +94,7 @@ export class TradeQuoteService {
         { commandHash, party: command.party, lines: command.lines.length },
         quote.recordedAt,
       );
-      return quote;
+      return this.withStatus(quote);
     });
   }
 
@@ -102,6 +106,7 @@ export class TradeQuoteService {
       const quote = required(await repo.tradeQuote(command.company, command.quoteId));
       const converted = await repo.tradeQuoteConversion(command.company, command.quoteId);
       if (converted) return this.replayedConversion(repo, command.company, converted, commandHash);
+      checkedConvertible(quote, this.businessDay());
       checkedConversionDate(quote, command.orderDate);
       if (await repo.tradeOrder(command.company, command.orderId))
         tradeDocumentError("orderId", "duplicate", true);
@@ -111,20 +116,38 @@ export class TradeQuoteService {
     });
   }
 
-  async quote(company: string, quoteId: string): Promise<TradeQuote> {
+  async quote(company: string, quoteId: string): Promise<WithQuoteStatus<TradeQuote>> {
     checkedCode(company);
     checkedCode(quoteId);
-    return this.store.read(async (repo) => required(await repo.tradeQuote(company, quoteId)));
+    const quote = await this.store.read(async (repo) =>
+      required(await repo.tradeQuote(company, quoteId)),
+    );
+    return this.withStatus(quote);
   }
 
-  async listQuotes(company: string, query: PageQuery): Promise<Page<TradeQuoteSummary>> {
+  async listQuotes(
+    company: string,
+    query: PageQuery,
+  ): Promise<Page<WithQuoteStatus<TradeQuoteSummary>>> {
     checkedCode(company);
     checkedPage(query);
     if (query.cursor !== undefined) checkedCode(query.cursor);
-    return this.store.read(async (repo) => {
+    const page = await this.store.read(async (repo) => {
       required(await repo.company(company));
       return repo.tradeQuotePage(company, query);
     });
+    return { ...page, items: page.items.map((quote) => this.withStatus(quote)) };
+  }
+
+  private businessDay(): string {
+    return businessDay(this.tools.now());
+  }
+
+  /** Status is derived on every read, so it follows the business day without a stored flag. */
+  private withStatus<T extends Pick<TradeQuote, "orderId" | "validUntil">>(
+    quote: T,
+  ): WithQuoteStatus<T> {
+    return { ...quote, status: quoteStatus(quote, this.businessDay()) };
   }
 
   private pricedQuote(

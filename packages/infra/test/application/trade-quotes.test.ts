@@ -13,6 +13,9 @@ import { order, orderLine, seedTradeTemplate } from "../support/trade-ledger.ts"
 let templateDirectory: string, template: string, directory: string;
 let store: ReturnType<typeof createMasterDataStore>;
 let orders: TradeDocumentService, quotes: TradeQuoteService;
+// The server's business day is the UTC date of its clock; tests move it explicitly.
+let today: string;
+const clock = { ...journalTools, now: () => `${today}T23:59:59.000Z` };
 beforeAll(async () => {
   templateDirectory = await mkdtemp(join(tmpdir(), "erp-quo01-template-"));
   template = join(templateDirectory, "template.sqlite");
@@ -26,8 +29,9 @@ beforeEach(async () => {
   const filename = join(directory, "ledger.sqlite");
   await copyFile(template, filename);
   store = createMasterDataStore({ filename });
+  today = "2026-03-20";
   orders = new TradeDocumentService(store, new JournalService(store, journalTools), journalTools);
-  quotes = new TradeQuoteService(store, orders, journalTools);
+  quotes = new TradeQuoteService(store, orders, clock);
 });
 afterEach(async () => {
   await store?.close();
@@ -66,7 +70,7 @@ const issue = (path: string, rule: string, code = "INVALID_INPUT") => ({
 describe("QUO-01 creating quotes", () => {
   it("stores the quote with its priced lines, lists its totals and replays identical retries", async () => {
     const created = await quotes.createQuote(quote());
-    expect(created).toMatchObject({ quoteId: "Q-1", orderId: null, validUntil: "2026-03-31" });
+    expect(created).toMatchObject({ quoteId: "Q-1", orderId: null, status: "open" });
     expect(created.lines).toMatchObject([{ lineNo: 1, net: 10000, tax: 1300, gross: 11300 }]);
     expect(await quotes.quote("DEFAULT", "Q-1")).toEqual(created);
     expect(await quotes.createQuote(quote())).toEqual(created);
@@ -141,6 +145,34 @@ describe("QUO-01 converting quotes", () => {
     expect(results.map((result) => result.status).sort()).toEqual(["fulfilled", "rejected"]);
     const page = await orders.listOrders("DEFAULT", { limit: 10 });
     expect(page.items).toHaveLength(1);
+  });
+
+  it("reads a quote as open through its last valid day and expired from the next business day", async () => {
+    today = "2026-03-31";
+    expect(await quotes.quote("DEFAULT", "Q-1")).toMatchObject({ status: "open" });
+    today = "2026-04-01";
+    expect(await quotes.quote("DEFAULT", "Q-1")).toMatchObject({ status: "expired" });
+    const page = await quotes.listQuotes("DEFAULT", { limit: 10 });
+    expect(page.items).toMatchObject([{ quoteId: "Q-1", status: "expired" }]);
+  });
+
+  it("refuses an expired quote even for an order date within its validity, writing nothing", async () => {
+    today = "2026-04-01";
+    await expect(quotes.convertQuote(conversion())).rejects.toMatchObject(
+      issue("quoteId", "expired", "CONFLICT"),
+    );
+    expect((await orders.listOrders("DEFAULT", { limit: 10 })).items).toEqual([]);
+    expect(await quotes.quote("DEFAULT", "Q-1")).toMatchObject({
+      orderId: null,
+      status: "expired",
+    });
+  });
+
+  it("still replays a conversion made before the quote expired", async () => {
+    const created = await quotes.convertQuote(conversion());
+    today = "2026-04-01";
+    expect(await quotes.convertQuote(conversion())).toEqual(created);
+    expect(await quotes.quote("DEFAULT", "Q-1")).toMatchObject({ status: "converted" });
   });
 
   it("rejects order dates outside the validity and leaves the quote open", async () => {

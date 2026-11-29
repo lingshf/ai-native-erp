@@ -26,7 +26,8 @@ afterAll(async () => {
   if (templateDirectory) await rm(templateDirectory, { recursive: true, force: true });
 });
 
-async function quoteServices(): Promise<ApplicationServices["tradeQuotes"]> {
+/** The quote service on a fresh ledger whose server clock reads `today` (a UTC business day). */
+async function quoteServices(today = "2026-03-20"): Promise<ApplicationServices["tradeQuotes"]> {
   const directory = await mkdtemp(join(tmpdir(), "erp-quo01-http-"));
   const filename = join(directory, "ledger.sqlite");
   await copyFile(template, filename);
@@ -40,7 +41,10 @@ async function quoteServices(): Promise<ApplicationServices["tradeQuotes"]> {
     new JournalService(store, journalTools),
     journalTools,
   );
-  return new TradeQuoteService(store, orders, journalTools);
+  return new TradeQuoteService(store, orders, {
+    ...journalTools,
+    now: () => `${today}T12:00:00.000Z`,
+  });
 }
 
 async function startApi(tradeQuotes?: ApplicationServices["tradeQuotes"]) {
@@ -78,11 +82,11 @@ describe("QUO-01 quote routes", () => {
 
     const created = await send("POST", "/api/v1/trade/quotes", command);
     expect(created.statusCode, created.body).toBe(201);
-    expect(created.json()).toMatchObject({ quoteId: "Q-1", orderId: null });
+    expect(created.json()).toMatchObject({ quoteId: "Q-1", orderId: null, status: "open" });
 
     const list = await send("GET", "/api/v1/trade/quotes?company=DEFAULT&limit=10");
     expect(list.json()).toMatchObject({
-      items: [{ quoteId: "Q-1", gross: 11300 }],
+      items: [{ quoteId: "Q-1", gross: 11300, status: "open" }],
       nextCursor: null,
     });
 
@@ -91,7 +95,19 @@ describe("QUO-01 quote routes", () => {
     expect(order.json()).toMatchObject({ orderId: "SO-1", side: "AR", orderDate: "2026-03-20" });
 
     const detail = await send("GET", "/api/v1/trade/quotes/Q-1?company=DEFAULT");
-    expect(detail.json()).toMatchObject({ quoteId: "Q-1", orderId: "SO-1" });
+    expect(detail.json()).toMatchObject({ quoteId: "Q-1", orderId: "SO-1", status: "converted" });
+  });
+
+  it("answers 409 expired on quoteId once the business day passes validUntil", async () => {
+    const send = await startApi(await quoteServices("2026-04-01"));
+    await send("POST", "/api/v1/trade/quotes", command);
+    const late = await send("POST", "/api/v1/trade/quotes/Q-1/convert", convert);
+    expect(late.statusCode).toBe(409);
+    expect(late.json()).toMatchObject({
+      fieldErrors: [{ path: "quoteId", messageKey: "api.error.tradeDocument.expired" }],
+    });
+    const detail = await send("GET", "/api/v1/trade/quotes/Q-1?company=DEFAULT");
+    expect(detail.json()).toMatchObject({ orderId: null, status: "expired" });
   });
 
   it("answers a second conversion with 409 on quoteId", async () => {
@@ -108,7 +124,7 @@ describe("QUO-01 quote routes", () => {
     });
   });
 
-  it("answers an expired conversion with 400 on orderDate", async () => {
+  it("answers an order date after validUntil with 400 on orderDate", async () => {
     const send = await startApi(await quoteServices());
     await send("POST", "/api/v1/trade/quotes", command);
     const late = await send("POST", "/api/v1/trade/quotes/Q-1/convert", {

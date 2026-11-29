@@ -106,6 +106,26 @@ export function checkedQuoteConversion(command: TradeQuoteConvertCommand): void 
   checkedJournalDay(command.orderDate, "orderDate");
 }
 
+export type TradeQuoteStatus = "open" | "expired" | "converted";
+export type WithQuoteStatus<T> = T & { readonly status: TradeQuoteStatus };
+
+/** The business day is the UTC date of the server clock, as for every other recorded time. */
+export const businessDay = (now: string) => now.slice(0, 10);
+
+/** Only conversion is stored; an open quote is expired once the business day passes valid-until. */
+export function quoteStatus(
+  quote: Pick<TradeQuote, "orderId" | "validUntil">,
+  day: string,
+): TradeQuoteStatus {
+  if (quote.orderId !== null) return "converted";
+  return day > quote.validUntil ? "expired" : "open";
+}
+
+/** D654: an expired quote is never converted, whatever order date the request names. */
+export function checkedConvertible(quote: Pick<TradeQuote, "orderId" | "validUntil">, day: string) {
+  if (quoteStatus(quote, day) === "expired") tradeDocumentError("quoteId", "expired", true);
+}
+
 /** The order date must fall within the quote's validity: from its quote date to valid-until. */
 export function checkedConversionDate(
   quote: Pick<TradeQuote, "quoteDate" | "validUntil">,

@@ -9,14 +9,7 @@ export type QT = (
 ) => string;
 export type Quote = TradeQuoteDto;
 export type QuoteRow = TradeQuotePageDto["items"][number];
-export type QuoteStatus = "open" | "expired" | "converted";
 export type Money = (value: number) => string;
-
-/** Only "converted" is stored; "expired" is an open quote whose validity ended before `today`. */
-export const quoteStatus = (
-  quote: Pick<Quote, "orderId" | "validUntil">,
-  today: string,
-): QuoteStatus => (quote.orderId ? "converted" : quote.validUntil < today ? "expired" : "open");
 
 export const quoteStatusTone = { open: "success", expired: "warning", converted: "info" } as const;
 

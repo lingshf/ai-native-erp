@@ -3,14 +3,12 @@ import { tradeQuotePageSchema, type CompanyDto } from "@erp/core/contracts";
 import { label, type Preferences } from "../ui/index.ts";
 import { Badge, FastTab } from "../ui/components/index.tsx";
 import { masterRequest } from "../master-data-client.ts";
-import { localToday } from "../trade-orders/order-draft.ts";
 import { OrderListFailure, OrderListMore } from "../trade-orders/order-list-bars.tsx";
 import {
   type Money,
   type QT,
   type QuoteRow,
   quoteListKey,
-  quoteStatus,
   quoteStatusTone,
 } from "./quote-model.ts";
 
@@ -30,11 +28,9 @@ function useQuoteRows(company: string) {
   return { page, rows: page.data?.pages.flatMap((value) => value.items) ?? [] };
 }
 
-type StatusFacts = Pick<QuoteRow, "orderId" | "validUntil">;
-
-export function QuoteStatusBadge({ t, quote }: { t: QT; quote: StatusFacts }) {
-  const status = quoteStatus(quote, localToday());
-  return <Badge tone={quoteStatusTone[status]}>{t(`tquo.status.${status}`)}</Badge>;
+/** The status is the server's, derived from its business day, so page and API agree. */
+export function QuoteStatusBadge({ t, quote }: { t: QT; quote: Pick<QuoteRow, "status"> }) {
+  return <Badge tone={quoteStatusTone[quote.status]}>{t(`tquo.status.${quote.status}`)}</Badge>;
 }
 
 type QuoteTableProps = { t: QT; money: Money; rows: QuoteRow[]; onOpen: (quoteId: string) => void };

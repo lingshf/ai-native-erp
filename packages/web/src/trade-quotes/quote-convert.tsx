@@ -7,7 +7,7 @@ import { type Failure, localToday } from "../trade-orders/order-draft.ts";
 import { fieldErrors, ORDER_TEXT_MAX_LENGTH } from "../trade-orders/order-entry-fields.tsx";
 import { OrderErrorBar } from "../trade-orders/order-messages.tsx";
 import { requestFailure } from "../trade-orders/order-failure.ts";
-import { type QT, type Quote, orderLink, quoteListKey, quoteStatus } from "./quote-model.ts";
+import { type QT, type Quote, orderLink, quoteListKey } from "./quote-model.ts";
 
 const convertFieldKeys = { orderId: "tquo.orderId", orderDate: "tquo.orderDate" } as const;
 const convertFieldName = (t: QT) => (path: string) =>
@@ -41,6 +41,8 @@ function useConvert(company: CompanyDto, quote: Quote, t: QT) {
     } catch (error) {
       const messages = { invalid: t("tord.invalid"), other: t("tquo.convertUncertain") };
       setFailure(requestFailure(t, error, [], messages));
+      // The server may have found the quote expired or converted meanwhile; show its current status.
+      void client.invalidateQueries({ queryKey: quoteListKey(company.code) });
     } finally {
       setWorking(false);
     }
@@ -61,7 +63,7 @@ export function QuoteConvert({ company, quote, t }: QuoteConvertProps) {
   };
   if (quote.orderId)
     return <ConvertedNotice t={t} company={company.code} orderId={quote.orderId} />;
-  if (quoteStatus(quote, localToday()) === "expired")
+  if (quote.status === "expired")
     return <p className="ui-hint">{t("tquo.expiredReason", { validUntil: quote.validUntil })}</p>;
   return (
     <form className="tquo-convert" aria-label={t("tquo.convertTitle")} onSubmit={onSubmit}>
