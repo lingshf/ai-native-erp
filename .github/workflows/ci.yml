@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - name: Check public npm registry
         run: node scripts/check-lockfile-registry.mjs
+      - name: Decisions index
+        run: node scripts/gen-decisions-index.mjs --check
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Smoke-test Full Chromium channel on the current runner
