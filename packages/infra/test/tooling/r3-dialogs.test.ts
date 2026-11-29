@@ -47,6 +47,24 @@ test("rejects invalid expectations before acting", async () => {
   dialogs.close();
 });
 
+test("fails when the dialog response is rejected", async () => {
+  const page = new EventEmitter();
+  const dialogs = watchDialogs(page, { settleMs: 1 });
+  const closedPage = async () => {
+    throw new Error("Target page closed");
+  };
+  const dialog = { type: () => "confirm", message: () => "leave?", accept: closedPage };
+  const opensDialog = async () => {
+    page.emit("dialog", dialog);
+  };
+  await assert.rejects(dialogs.step("answer", opensDialog, confirmStep("accept")), {
+    message:
+      'step "answer": 期待 1、实际 1 (confirm accept failed: Target page closed); ' +
+      'dialogs: confirm "leave?" -> accept',
+  });
+  dialogs.close();
+});
+
 describe("in Chrome", () => {
   let browser: Browser;
   let page: Page | undefined;
@@ -62,8 +80,8 @@ describe("in Chrome", () => {
     await browser?.close();
   });
 
-  /** Opens a page whose focused button runs `onPress`, and runs one step that presses Enter. */
-  async function pressStep(onPress: string, expected: object[], options?: object) {
+  /** Opens a page whose focused button runs `onPress`; `step` presses Enter as one step. */
+  async function openPressPage(onPress: string) {
     page = await browser.newPage();
     await page.setContent(`<button id="go">go</button><output id="result"></output>
       <script>document.getElementById("go").onclick = () => { ${onPress} };</script>`);
@@ -71,9 +89,15 @@ describe("in Chrome", () => {
     const dialogs = watchDialogs(page);
     const target = page;
     return {
-      step: dialogs.step("press go", () => target.keyboard.press("Enter"), expected, options),
+      step: (expected: object[], options?: object) =>
+        dialogs.step("press go", () => target.keyboard.press("Enter"), expected, options),
       result: () => target.textContent("#result"),
     };
+  }
+
+  async function pressStep(onPress: string, expected: object[], options?: object) {
+    const run = await openPressPage(onPress);
+    return { step: run.step(expected, options), result: run.result };
   }
 
   const writeConfirm = 'document.getElementById("result").textContent = String(confirm("leave?"));';
@@ -88,6 +112,16 @@ describe("in Chrome", () => {
     const run = await pressStep(writeConfirm, confirmStep("dismiss"));
     assert.deepEqual(await run.step, [{ type: "confirm", message: "leave?", response: "dismiss" }]);
     assert.equal(await run.result(), "false");
+  });
+
+  test("reuses a global RegExp expectation across steps", async () => {
+    const run = await openPressPage(writeConfirm);
+    const leave = /leave/g;
+    const expected = [{ type: "confirm", respond: "accept", message: leave }];
+    const accepted = [{ type: "confirm", message: "leave?", response: "accept" }];
+    assert.deepEqual(await run.step(expected), accepted);
+    assert.deepEqual(await run.step(expected), accepted);
+    assert.equal(leave.lastIndex, 0);
   });
 
   /** The step's error text: dialog counts, the reason, then every dialog seen. */

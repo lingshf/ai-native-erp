@@ -13,8 +13,10 @@
  * A step fails as soon as a dialog it did not declare opens (the dialog is dismissed, and
  * the step still fails), when the declared dialogs do not all open within `timeoutMs`, or
  * when an extra one opens within `settleMs` after them. Dialogs outside any step fail the
- * next `step()` or `close()`. The listener never awaits keyboard, mouse or page actions,
- * so a step whose action awaits the key press that opens the dialog cannot deadlock (D669).
+ * next `step()` or `close()`. A step succeeds only after every accept/dismiss it sent has
+ * completed; a rejected response fails the step. The listener never awaits keyboard, mouse
+ * or page actions, so a step whose action awaits the key press that opens the dialog cannot
+ * deadlock (D669).
  */
 
 export const DEFAULT_DIALOG_TIMEOUT_MS = 5000;
@@ -73,16 +75,28 @@ function onDialog(state, dialog) {
   const expectation = step?.expected[step.seen.length];
   const problem = step ? dialogProblem(expectation, seen) : "no step in progress";
   const response = problem ? "dismiss" : expectation.respond;
-  // Fire and forget: awaiting here would hold up the next dialog. A failed response means
-  // the page closed, which the step's own action reports.
-  dialog[response]().catch(() => {});
+  // Not awaited: awaiting here would hold up the next dialog. The step tracks it instead.
+  const responded = dialog[response]();
   if (!step) {
+    responded.catch(() => {}); // already reported as a stray by the next step() or close()
     state.strays.push(describeDialog({ ...seen, response }));
     return;
   }
   step.seen.push({ ...seen, response });
+  trackResponse(step, responded, `${seen.type} ${response}`);
   if (problem) fail(step, stepError(step, problem));
   else step.wake();
+}
+
+function trackResponse(step, responded, what) {
+  step.responding += 1;
+  responded.then(
+    () => {
+      step.responding -= 1;
+      step.wake();
+    },
+    (error) => fail(step, stepError(step, `${what} failed: ${error?.message ?? error}`, error)),
+  );
 }
 
 function dialogProblem(expectation, seen) {
@@ -96,7 +110,9 @@ function dialogProblem(expectation, seen) {
 
 function messageMatches(pattern, message) {
   if (pattern === undefined) return true;
-  return typeof pattern === "string" ? message === pattern : pattern.test(message);
+  if (typeof pattern === "string") return message === pattern;
+  // A fresh copy without g/y, so matching neither reads nor moves the caller's lastIndex.
+  return new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, "")).test(message);
 }
 
 async function runStep(state, { name, action, expected, limits }) {
@@ -117,7 +133,15 @@ async function runStep(state, { name, action, expected, limits }) {
 }
 
 function createStep(name, expected) {
-  return { name, expected, seen: [], actionDone: false, failure: null, wake: () => {} };
+  return {
+    name,
+    expected,
+    seen: [],
+    responding: 0,
+    actionDone: false,
+    failure: null,
+    wake: () => {},
+  };
 }
 
 function startAction(step, action) {
@@ -139,13 +163,17 @@ function fail(step, error) {
 
 /** Waits until the action finished and every declared dialog opened, then settles. */
 async function waitForDialogs(step, { timeoutMs, settleMs }) {
-  const complete = () => step.actionDone && step.seen.length >= step.expected.length;
+  const complete = () =>
+    step.actionDone && step.responding === 0 && step.seen.length >= step.expected.length;
   const reached = await waitUntil(step, complete, Date.now() + timeoutMs);
-  if (!reached) {
-    const reason = step.actionDone ? "timed out" : "action did not finish";
-    throw stepError(step, `${reason} within ${timeoutMs} ms`);
-  }
+  if (!reached) throw stepError(step, `${pendingReason(step)} within ${timeoutMs} ms`);
   await waitUntil(step, () => false, Date.now() + settleMs);
+}
+
+function pendingReason(step) {
+  if (!step.actionDone) return "action did not finish";
+  if (step.responding > 0) return "dialog response did not finish";
+  return "timed out";
 }
 
 /** Resolves true once `done()` holds, false at `deadline`; throws the step's failure at once. */
