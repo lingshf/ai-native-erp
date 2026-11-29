@@ -40,7 +40,7 @@ const stock = await master("tradeProduct", "STOCK", {
   allowedTaxCodes: ["VAT"], defaultDimensions: {},
 });
 record(1, "新增库存商品 STOCK", "201", stock, stock.status === 201);
-const lock = await call("PUT", "/api/v1/trade/tradeProduct/STOCK", {
+const lock = await call("POST", "/api/v1/trade/tradeProduct", {
   company: "DEFAULT", code: "STOCK", active: true, expectedRevision: 1, kind: "tradeProduct",
   data: { name: "虚构 STOCK", ...span, type: "service", expenseAccount: null, revenueAccount: "4000", inventoryAccount: null, cogsAccount: null, allowedTaxCodes: ["VAT"], defaultDimensions: {} },
 });
