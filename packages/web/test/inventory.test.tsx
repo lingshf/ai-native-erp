@@ -15,6 +15,8 @@ const widget = {
   quantityMicros: 6_000_000,
   valueMinor: 60000,
 };
+/** What the server holds for WIDGET; a test may change it between requests. */
+let stock = widget;
 const gadget = { product: "GADGET", name: "Fictional gadget", quantityMicros: 0, valueMinor: 0 };
 const purchase = "00000000-0000-4000-8000-000000000001";
 const sale = "00000000-0000-4000-8000-000000000002";
@@ -63,10 +65,10 @@ function serve() {
     const path = url.pathname;
     if (path === "/api/v1/companies") return page([company]);
     if (path === root) {
-      if (url.searchParams.get("prefix") === "WID") return page([widget]);
-      return url.searchParams.get("cursor") ? page([widget]) : page([gadget], "GADGET");
+      if (url.searchParams.get("prefix") === "WID") return page([stock]);
+      return url.searchParams.get("cursor") ? page([stock]) : page([gadget], "GADGET");
     }
-    if (path === `${root}/WIDGET`) return response(widget);
+    if (path === `${root}/WIDGET`) return response(stock);
     if (path === `${root}/WIDGET/movements`) return page(movementsOf);
     if (path === `${root}/WIDGET/layers`)
       return page([layer(1, "2026-06-01"), layer(2, "2026-06-02")]);
@@ -106,6 +108,7 @@ beforeAll(() => {
 });
 afterAll(() => Object.assign(HTMLDialogElement.prototype, dialogStub));
 beforeEach(() => {
+  stock = widget;
   open("");
   prefer("zh", false);
 });
@@ -128,6 +131,16 @@ describe("inventory list", () => {
     const before = urls.length;
     fireEvent.click(screen.getByRole("button", { name: zh("inv.listRefresh") }));
     await waitFor(() => expect(urls.length).toBeGreaterThan(before));
+  });
+
+  it("formats a unit cost past the safe-integer range from safe inputs", async () => {
+    stock = { ...widget, quantityMicros: 1, valueMinor: 10_000_000_000 };
+    open("?product=WIDGET");
+    serve();
+    render(<App />);
+    const detail = await dialog();
+    expect(await within(detail).findByText("100,000,000,000,000.00")).toBeTruthy();
+    expect(within(detail).getByText("0.000001")).toBeTruthy();
   });
 
   it("applies filters on Enter into the address and clears them", async () => {
@@ -172,6 +185,27 @@ describe("inventory detail", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it("refresh makes a reopened detail agree with the refreshed list", async () => {
+    const urls = serve();
+    render(<App />);
+    await listRow("GADGET");
+    fireEvent.click(loadMore());
+    fireEvent.click(await listRow("WIDGET"));
+    expect(await within(await dialog()).findByText("600.00")).toBeTruthy();
+    fireEvent.keyDown(await dialog(), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    stock = { ...widget, quantityMicros: 8_000_000, valueMinor: 80000 };
+    fireEvent.click(screen.getByRole("button", { name: zh("inv.listRefresh") }));
+    const row = (await listRow("WIDGET")).closest("tr") as HTMLElement;
+    await within(row).findByText("800.00");
+    const before = urls.length;
+    fireEvent.click(await listRow("WIDGET"));
+    expect(await within(await dialog()).findByText("800.00")).toBeTruthy();
+    const reread = urls.slice(before).map((url) => url.pathname);
+    for (const part of ["", "/movements", "/layers"])
+      expect(reread).toContain(`${root}/WIDGET${part}`);
+  });
+
   it("opens a deep link directly", async () => {
     open("?company=DEFAULT&product=WIDGET");
     serve();
@@ -197,6 +231,20 @@ describe("inventory address problems", () => {
     render(<App />);
     expect(await screen.findByText(new RegExp(zh(key)))).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("an unknown company in a one-company book is recovered by choosing that company", async () => {
+    open("?company=NOPE");
+    serve();
+    render(<App />);
+    await screen.findByText(new RegExp(zh("inv.deepLink.company")));
+    const select = screen.getByLabelText(zh("master.company")) as HTMLSelectElement;
+    expect(select.value).toBe("");
+    expect(select.options[0]?.textContent).toBe(zh("inv.company.choose"));
+    expect(select.options[0]?.disabled).toBe(true);
+    fireEvent.change(select, { target: { value: "DEFAULT" } });
+    await waitFor(() => expect(address().get("company")).toBe("DEFAULT"));
+    expect(await listRow("GADGET")).toBeTruthy();
   });
 
   it("a product that is not stock says so inside the dialog", async () => {

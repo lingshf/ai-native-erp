@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   type ContractSchema,
   companiesPageSchema,
@@ -39,30 +39,42 @@ function usePages<T>(
 }
 
 const productPath = (product: string) => `${root}/${encodeURIComponent(product)}`;
+/** Balance, movements and layers of every product of one company share this key prefix. */
+const detailKey = (company: string, ...rest: unknown[]) => ["inventory-detail", company, ...rest];
 
 export const useCompanies = () =>
   usePages(["companies"], "/api/v1/companies", { limit: COMPANY_PAGE_SIZE }, companiesPageSchema);
 
+/**
+ * The list plus `refresh`: refetches the list and drops the company's cached details, so the next
+ * open of any product reads balance, movements and layers fresh (queries never go stale, see App.tsx).
+ */
 export function useInventoryRows(company: string, filter: InventoryFilter) {
+  const client = useQueryClient();
   const query = { company, limit: LIST_PAGE_SIZE, ...filter };
-  return usePages(["inventory", company, filter], root, query, inventoryPageSchema);
+  const list = usePages(["inventory", company, filter], root, query, inventoryPageSchema);
+  const refresh = () => {
+    client.removeQueries({ queryKey: detailKey(company) });
+    void list.pages.refetch();
+  };
+  return { ...list, refresh };
 }
 
 export function useInventoryMovements(company: string, product: string, asOf: string) {
   const query = { company, limit: DETAIL_PAGE_SIZE, asOf };
-  const key = ["inventory-movements", company, product, asOf];
+  const key = detailKey(company, "movements", product, asOf);
   return usePages(key, `${productPath(product)}/movements`, query, inventoryMovementPageSchema);
 }
 
 export function useInventoryLayers(company: string, product: string) {
   const query = { company, limit: DETAIL_PAGE_SIZE };
-  const key = ["inventory-layers", company, product];
+  const key = detailKey(company, "layers", product);
   return usePages(key, `${productPath(product)}/layers`, query, inventoryLayerPageSchema);
 }
 
 export function useInventoryBalance(company: string, product: string, asOf: string) {
   return useQuery({
-    queryKey: ["inventory-balance", company, product, asOf],
+    queryKey: detailKey(company, "balance", product, asOf),
     queryFn: ({ signal }) => {
       const params = new URLSearchParams({ company, ...(asOf ? { asOf } : {}) });
       return masterRequest(`${productPath(product)}?${params}`, inventoryBalanceSchema, { signal });

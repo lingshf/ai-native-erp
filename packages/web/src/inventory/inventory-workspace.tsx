@@ -99,7 +99,7 @@ function AddressWarnings({ t, address }: { t: InventoryText; address: Address })
 export function InventoryWorkspace({ company, preferences, t }: WorkspaceProps) {
   const address = useInventoryAddress(company.code);
   const { applied, link, write } = address;
-  const { pages, rows } = useInventoryRows(company.code, applied);
+  const { pages, rows, refresh } = useInventoryRows(company.code, applied);
   const { open, close } = useOpenProduct(address);
   return (
     <>
@@ -109,7 +109,7 @@ export function InventoryWorkspace({ company, preferences, t }: WorkspaceProps) 
         applied={applied}
         onApply={write}
         onClear={address.clear}
-        onRefresh={() => void pages.refetch()}
+        onRefresh={refresh}
       />
       <AddressWarnings t={t} address={address} />
       <InventoryList

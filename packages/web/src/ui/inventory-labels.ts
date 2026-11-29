@@ -17,6 +17,7 @@ export const inventoryEn = {
   "inv.filterLinkInvalid":
     "The filters in the address are not valid and were ignored; the list shows current stock.",
   "inv.deepLink.company": "No company with this code",
+  "inv.company.choose": "Choose a company",
   "inv.deepLink.product": "The product in the address is not a valid code",
   "inv.deepLink.dismiss": "Close",
   "inv.list": "Stock products",
@@ -72,6 +73,7 @@ export const inventoryZh: Record<keyof typeof inventoryEn, string> = {
   "inv.listRefresh": "刷新列表",
   "inv.filterLinkInvalid": "地址中的筛选条件无效，已忽略；列表显示当前库存。",
   "inv.deepLink.company": "没有此编码的公司",
+  "inv.company.choose": "请选择公司",
   "inv.deepLink.product": "地址中的商品编码无效",
   "inv.deepLink.dismiss": "关闭",
   "inv.list": "库存商品",

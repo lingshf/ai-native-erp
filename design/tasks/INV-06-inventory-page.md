@@ -38,7 +38,7 @@
    - `GET /api/v1/trade/inventory/{product}/movements?company=&asOf=&limit=&cursor=`：移动账，按 `(日期, 顺序号)` 升序，每行带有符号的数量与成本、结余数量与结余金额、来源发票（`documentId`、`side`、`externalNo`）。`asOf` 只截止，不改变结余口径。
    - `GET /api/v1/trade/inventory/{product}/layers?company=&limit=&cursor=`：当前剩余成本层，FIFO 顺序（顺序号升序），每行带入库日期、层科目、原始与剩余数量 / 成本。**层永远是当前状态**，不随 `asOf` 变化；界面在层表上写明“当前”。
 2. **筛选“商品”**：按编码前缀（`prefix`，与商品编码同一字符集校验）。地址参数名用 `prefix`，与深链参数 `product` 区分。
-3. **平均单位成本**只在界面计算显示：`在库金额 ÷ 在库数量`，四舍五入到公司币种精度；数量为 0 时显示“—”。不进接口。
+3. **平均单位成本**只在界面计算显示：`在库金额 ÷ 在库数量`，四舍五入到公司币种精度；数量为 0 时显示“—”。不进接口。合法数量与金额的商可以超出 JavaScript 安全整数（如 0.000001 件、金额 1 亿），格式化全程用 BigInt，不经 `formatMinor`，不抛错。
 4. **数量显示**：微单位转为最多 6 位小数，去掉末尾的 0，整数部分按语言分组。
 5. **来源发票链接**：`#/trade-invoices?company=<公司>&invoice=<documentId>`（发票页已支持该深链，TINV-06），显示 `AP/AR · 外部单号`。
 6. **用户可见变化**：
@@ -65,13 +65,14 @@
 
 | 参数 | 情形 | 表现（提示文案键） | 恢复路径（可操作） |
 | --- | --- | --- | --- |
-| `company` | 不在已加载列表 | 红色提示 `inv.deepLink.company` · 原值；公司下拉仍可用 | 在下拉中选一个公司（只有一个公司时下拉仍可选它，选后地址改写） |
+| `company` | 不在已加载列表 | 红色提示 `inv.deepLink.company` · 原值；公司下拉仍可用 | 下拉显示禁用的占位项“请选择公司”，在下拉中选一个公司（只有一个公司时也能触发选择），选后地址改写 |
 | `company` | 缺省 | 取第一个公司，不提示 | — |
 | `asOf` | 非法日期（与接口同一 schema 校验） | 黄色提示 `inv.filterLinkInvalid`，整组筛选忽略，列表按“当前、无前缀”显示 | 提示内“清除筛选”按钮，或改筛选后应用 |
 | `prefix` | 非法（不符合编码字符集） | 同上 `inv.filterLinkInvalid` | 同上 |
 | `product` | 格式非法 | 黄色提示 `inv.deepLink.product` · 原值，不打开对话框 | 提示内“关闭”按钮去掉该参数；或在列表中点商品 |
 | `product` | 不存在或不是库存商品（接口 404） | 对话框内提示 `inv.detail.notFound` | 关闭对话框（Esc 或“关闭”），地址去掉 `product` |
 | — | 列表 / 详情其他失败 | `master.error` + “重试” | 重试 |
+| — | 刷新列表 | 列表重新请求，并丢弃该公司已缓存的详情（汇总、移动账、层），再打开任一商品时重新读取 | — |
 | — | 列表为空 | `inv.listEmpty`（有筛选时 `inv.listEmptyFiltered`） | 清除筛选 |
 
 ## 不在范围
@@ -91,9 +92,9 @@
 | 4 | 移动账：升序、有符号数量与成本、结余逐行累计；第二页的结余承接第一页（开头结余由游标之前的移动汇总）；`asOf` 截止；来源发票字段正确 | HTTP 集成测试 | Linux CI | 同上“pages the signed movement ledger …” |
 | 5 | 剩余层：只含剩余 > 0 的层，FIFO 顺序，带入库日期与科目，分页 | HTTP 集成测试 | Linux CI | 同上 |
 | 6 | 异常：非库存商品 / 不存在商品 404；未知公司 404；非法 `asOf`、`prefix`、`limit`、`cursor`、多余参数 400；服务未就绪 503；非 GET 405 | HTTP 集成测试 | Linux CI | 同上“answers 404 … 400 …”与“answers 405 … 503 …” |
-| 7 | 页面：列表与平均单位成本显示；筛选 Enter 应用并写入地址（replace）；清除；加载更多；刷新列表重新请求 | 组件测试 | Linux CI（jsdom） | 新增 `packages/web/test/inventory.test.tsx` |
+| 7 | 页面：列表与平均单位成本显示；筛选 Enter 应用并写入地址（replace）；清除；加载更多；刷新列表重新请求，并使再打开的详情与刷新后的列表一致；单位成本超出安全整数时正常显示 | 组件测试 | Linux CI（jsdom） | 新增 `packages/web/test/inventory.test.tsx`（含“refresh makes a reopened detail agree with the refreshed list”“formats a unit cost past the safe-integer range from safe inputs”） |
 | 8 | 详情：点击与 Enter 打开，地址带 `product`；移动账与层表显示，来源发票链接正确；Esc 关闭并把焦点还给触发行；深链 `?product=` 直接打开 | 组件测试 | Linux CI（jsdom） | 同上 |
-| 9 | 地址异常逐参数按上表：`company`、`asOf`、`prefix`、`product`（非法格式、404） | 组件测试 | Linux CI（jsdom） | 同上 |
+| 9 | 地址异常逐参数按上表：`company`、`asOf`、`prefix`、`product`（非法格式、404）；单公司账套的未知公司可通过选择该公司恢复 | 组件测试 | Linux CI（jsdom） | 同上（含“an unknown company in a one-company book is recovered by choosing that company”） |
 | 10 | 中英文与教学模式：英文标签渲染；教学模式下层表逐层说明 FIFO 顺序，关闭时不显示 | 组件测试 | Linux CI（jsdom） | 同上 |
 | 11 | 390 与 1440：页面级 `scrollWidth <= innerWidth`（列表与打开的对话框）；中 / 英；红 / 绿主题；键盘 Tab 到行、Enter 打开、Esc 关闭焦点回行 | 真实 Chrome 取证 | Windows 本机 Chrome（R3/4207 时段，经协调者批准） | 取证步骤见“证据要求”；截图与日志附 PR |
 

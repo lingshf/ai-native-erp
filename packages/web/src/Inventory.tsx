@@ -23,6 +23,12 @@ function CompanySelect({
     <div className="field">
       <label htmlFor="inv-company">{t("master.company")}</label>
       <select id="inv-company" value={value} onChange={(event) => onChange(event.target.value)}>
+        {/* An unknown company in the address selects this, so picking any real one fires change. */}
+        {value === "" && (
+          <option value="" disabled>
+            {t("inv.company.choose")}
+          </option>
+        )}
         {codes.map((row) => (
           <option key={row.code} value={row.code}>
             {row.code} · {row.name}
