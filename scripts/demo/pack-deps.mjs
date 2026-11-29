@@ -4,7 +4,7 @@
 // checks and unpacks it on the Demo machine.
 // Usage: node scripts/demo/pack-deps.mjs --target <dir> --tool-commit <sha> [--out <dir>]
 // Uses only Node built-ins and the system tar, so it can pack commits that predate it.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, posix, resolve } from "node:path";
@@ -35,26 +35,50 @@ function parseCli() {
   if (!values.target) throw new Error("--target <dir> is required");
   if (!SHA.test(values["tool-commit"] ?? ""))
     throw new Error("--tool-commit must be a 40-digit lowercase hex SHA");
-  return { target: resolve(values.target), toolCommit: values["tool-commit"], out: resolve(values.out) };
+  return {
+    target: resolve(values.target),
+    toolCommit: values["tool-commit"],
+    out: resolve(values.out),
+  };
 }
 
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
-const git = (dir, ...args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8" }).trim();
-const tarLines = (args) =>
-  execFileSync(TAR, args, { encoding: "utf8", maxBuffer: 1 << 30 })
-    .split(/\r?\n/u)
-    .filter(Boolean);
+const git = (dir, ...args) =>
+  execFileSync("git", ["-C", dir, ...args], { encoding: "utf8" }).trim();
+
+// Returns tar's stdout; on failure the error carries tar's own stderr and exit status.
+function runTar(args) {
+  const result = spawnSync(TAR, args, { encoding: "utf8", maxBuffer: 1 << 30 });
+  if (result.error) throw result.error;
+  if (result.stderr) process.stderr.write(result.stderr);
+  if (result.status !== 0)
+    throw new Error(
+      `${TAR} ${args.join(" ")} exited ${result.status}: ${result.stderr.trim() || "(no stderr)"}`,
+    );
+  return result.stdout;
+}
+
+const tarLines = (args) => runTar(args).split(/\r?\n/u).filter(Boolean);
 
 // Workspace links (`"link": true` in the lock file) and their scope directories. They are left
 // out of the archive and rebuilt on the Demo machine: copying them is how v0.23.0 overwrote
 // another worktree's packages (docs/demo/v0.23.0/run-through.md:29).
 function readWorkspaceLinks(target) {
   const { packages } = JSON.parse(readFileSync(join(target, "package-lock.json"), "utf8"));
-  const links = Object.keys(packages).filter((key) => packages[key].link).sort();
-  const scopes = [...new Set(links.map(posix.dirname).filter((dir) => posix.basename(dir).startsWith("@")))];
+  const links = Object.keys(packages)
+    .filter((key) => packages[key].link)
+    .sort();
+  const scopes = [
+    ...new Set(links.map(posix.dirname).filter((dir) => posix.basename(dir).startsWith("@"))),
+  ];
   for (const scope of scopes) {
-    const mixed = Object.keys(packages).find((key) => posix.dirname(key) === scope && !packages[key].link);
-    if (mixed) throw new Error(`${scope} mixes workspace links with installed package ${mixed}; not supported`);
+    const mixed = Object.keys(packages).find(
+      (key) => posix.dirname(key) === scope && !packages[key].link,
+    );
+    if (mixed)
+      throw new Error(
+        `${scope} mixes workspace links with installed package ${mixed}; not supported`,
+      );
   }
   return { links, excluded: [...scopes, ...links] };
 }
@@ -66,7 +90,7 @@ const isExcluded = (name, excluded) => {
 
 function packArchive(target, archive, excluded) {
   const excludeArgs = excluded.flatMap((dir) => ["--exclude", dir]);
-  execFileSync(TAR, ["-czf", archive, "-C", target, ...excludeArgs, ...ROOTS], { stdio: "inherit" });
+  runTar(["-czf", archive, "-C", target, ...excludeArgs, ...ROOTS]);
 }
 
 // Names come from `tar -t` (exact), types from the same line of `tar -tv`.
@@ -84,7 +108,8 @@ function memberProblems({ name, type }, excluded, needles) {
   if (!ALLOWED_PREFIXES.some((prefix) => name.startsWith(prefix)))
     problems.push(`outside ${ALLOWED_PREFIXES.join(" and ")}`);
   if (isExcluded(name, excluded)) problems.push("inside a workspace link");
-  if (needles.some((needle) => name.includes(needle))) problems.push("contains the CI checkout path");
+  if (needles.some((needle) => name.includes(needle)))
+    problems.push("contains the CI checkout path");
   return problems.map((problem) => `${name}: ${problem}`);
 }
 
@@ -97,7 +122,9 @@ function assertMembers(members, excluded, needles) {
 function workspaceNeedles() {
   const workspace = process.env.GITHUB_WORKSPACE;
   if (!workspace) return [];
-  return [...new Set([workspace, workspace.replaceAll("\\", "/"), workspace.replaceAll("\\", "\\\\")])];
+  return [
+    ...new Set([workspace, workspace.replaceAll("\\", "/"), workspace.replaceAll("\\", "\\\\")]),
+  ];
 }
 
 function* walkFiles(root, rel, excluded) {
@@ -143,9 +170,13 @@ function buildManifest({ target, toolCommit, links, archive, members }) {
 }
 
 function summarize(members, manifest) {
-  console.log(`members: ${members.length} (files ${manifest.files}, directories ${members.length - manifest.files})`);
+  console.log(
+    `members: ${members.length} (files ${manifest.files}, directories ${members.length - manifest.files})`,
+  );
   for (const prefix of ALLOWED_PREFIXES)
-    console.log(`  ${prefix}: ${members.filter((member) => member.name.startsWith(prefix)).length}`);
+    console.log(
+      `  ${prefix}: ${members.filter((member) => member.name.startsWith(prefix)).length}`,
+    );
   console.log(`excluded workspace links: ${manifest.excludedLinks.join(", ")}`);
   console.log(JSON.stringify(manifest, null, 2));
 }
