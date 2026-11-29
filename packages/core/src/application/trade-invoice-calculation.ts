@@ -6,6 +6,7 @@ import {
   type TradeCalculation,
   type TradeConfig,
   type TradeInvoiceCommand,
+  type TradeProductAccountRole,
   type TradeTaxRate,
 } from "@erp/core/domain";
 
@@ -13,6 +14,7 @@ import {
 export interface InvoiceResolvedLine {
   readonly product: TradeConfig<"tradeProduct">;
   readonly account: string;
+  readonly role: TradeProductAccountRole;
   readonly tax: { readonly tax: TradeConfig<"taxCode">; readonly rate: TradeTaxRate };
 }
 

@@ -6,6 +6,7 @@ import {
   type TradeCommandOf,
 } from "./trade-action-context.ts";
 import { changed } from "./trade-action-item-changes.ts";
+import { planInventoryCancel } from "./trade-inventory-cancel.ts";
 
 export async function prepareCancel(
   ctx: TradeActionContext,
@@ -26,6 +27,8 @@ export async function prepareCancel(
     (await repo.tradeCreditLines(companyCode, original.itemId)).length
   )
     tradeDocumentError("itemId", "reference");
+  const inventory =
+    original.kind === "invoice" ? await planInventoryCancel(ctx, original.itemId) : null;
   if (source.originalId !== null) {
     if (command.relatedRevision === null) tradeDocumentError("relatedRevision", "shape");
     const invoice = await ctx.item(source.originalId, command.relatedRevision);
@@ -46,5 +49,6 @@ export async function prepareCancel(
     historical: true,
     originalId: source.journalId,
     emptyReverse: false,
+    inventory,
   };
 }

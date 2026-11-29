@@ -31,6 +31,7 @@ import {
   type TradeDocumentSummary,
   type TradeInvoiceCommand,
   type TradeInvoiceConfirm,
+  type TradeInventoryPlan,
   type TradeInvoiceReceipt,
   type TradeLineMatch,
   type TradeOrder,
@@ -54,7 +55,14 @@ import {
 import { readTradeReport, readTradeReconciliation, tradeReportDates } from "./trade-reporting.ts";
 import { prepareTradeAction } from "./trade-adjustments.ts";
 import { invoiceAccountRoleInputs } from "./trade-invoice-account-roles.ts";
-import { calculateInvoice } from "./trade-invoice-calculation.ts";
+import { calculateInvoice, type InvoiceResolvedLine } from "./trade-invoice-calculation.ts";
+import { writeInventoryCancel } from "./trade-inventory-cancel.ts";
+import { invoiceLineAccount } from "./trade-inventory-lines.ts";
+import {
+  inventoryReceiptField,
+  planInventoryReceipt,
+  writeInventoryReceipt,
+} from "./trade-inventory-receipt.ts";
 import { invoiceDraft, invoiceJournalLines } from "./trade-invoice-journal.ts";
 import { invoicePoMatch, matchInvoiceOrder } from "./trade-invoice-order-match.ts";
 import {
@@ -210,6 +218,7 @@ export interface TradeInvoicePreview {
   readonly dueDate: string;
   readonly discountDate: string;
   readonly controlAccount: string;
+  readonly inventory: TradeInventoryPlan;
   readonly journal: JournalPreview["plan"];
 }
 export interface TradeInvoiceDetail {
@@ -364,6 +373,8 @@ export class TradeDocumentService {
           );
       }
       await repo.insertTradeAction(command.company, { command, commandHash, receipt });
+      if (prepared.inventory)
+        await writeInventoryCancel(repo, prepared.inventory, posted.journalIds[0]);
       await repo.businessAudit(
         command.company,
         posted.sourceRef,
@@ -565,16 +576,14 @@ export class TradeDocumentService {
         ])
       ).map((product) => [product.code, product]),
     );
-    const checked = new Map<string, { product: TradeConfig<"tradeProduct">; account: string }>();
+    type Checked = Omit<InvoiceResolvedLine, "tax">;
+    const checked = new Map<string, Checked>();
     for (const [index, line] of lines.entries()) {
       if (checked.has(line.product)) continue;
       const path = `lines.${index}.product`;
       const product = products.get(line.product);
       if (!product || !tradeEffective(product, day)) tradeDocumentError(path, "reference");
-      const account = side === "AP" ? product.data.expenseAccount : product.data.revenueAccount;
-      if (product.data.type !== (side === "AP" ? "expense" : "service") || account === null)
-        tradeDocumentError(path, "product");
-      checked.set(line.product, { product, account });
+      checked.set(line.product, { product, ...invoiceLineAccount(side, product, path) });
     }
     const taxCodes = new Set(
       [...checked.values()].flatMap(({ product }) =>
@@ -583,13 +592,10 @@ export class TradeDocumentService {
     );
     const taxes = await repo.tradeConfigsByCodes(company, "taxCode", [...taxCodes].sort());
     const resolved = lines.map((line, index) => {
-      const { product, account } = checked.get(line.product) as {
-        product: TradeConfig<"tradeProduct">;
-        account: string;
-      };
+      const { product, ...posting } = checked.get(line.product) as Checked;
       return {
         product,
-        account,
+        ...posting,
         tax: this.select(party, product, taxes, taxDay, line.taxCode, `lines.${index}`),
       };
     });
@@ -798,6 +804,7 @@ export class TradeDocumentService {
       command.taxDate,
     );
     const calculation = calculateInvoice(command, company, resolved);
+    const inventory = await planInventoryReceipt(repo, command, resolved, calculation);
     const { order, matches } = await matchInvoiceOrder(repo, command, calculation);
     const poMatch = invoicePoMatch(command, order, matches);
     const { journalLines, master, controlIndexes, lines } = invoiceJournalLines({
@@ -830,6 +837,7 @@ export class TradeDocumentService {
       accounts,
       order,
       matches,
+      inventory,
     ]);
     return {
       commandHash,
@@ -850,6 +858,7 @@ export class TradeDocumentService {
         dueDate,
         discountDate,
         controlAccount: profile.data.controlAccount,
+        inventory,
         journal: journal.plan,
       },
     };
@@ -933,6 +942,7 @@ export class TradeDocumentService {
         poMatch: preview.poMatch,
         gross: preview.calculation.gross,
         postedAt: journal.postedAt,
+        ...inventoryReceiptField(preview.inventory),
       };
       const record: TradeDocumentRecord = {
         documentId: command.documentId,
@@ -976,6 +986,11 @@ export class TradeDocumentService {
         },
       };
       await repo.insertTradeDocument(command.company, record);
+      await writeInventoryReceipt(
+        repo,
+        { ...command, journalId: record.journalId },
+        preview.inventory,
+      );
       await repo.businessAudit(
         command.company,
         journal.sourceRef,

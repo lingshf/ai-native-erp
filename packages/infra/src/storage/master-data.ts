@@ -18,6 +18,7 @@ import { tradeDocumentRepository } from "./trade-documents.ts";
 import { tradeQuoteRepository } from "./trade-quotes.ts";
 import { inventoryPageRepository } from "./inventory-page.ts";
 import { tradeReportingRepository } from "./trade-reporting.ts";
+import { inventoryRepository } from "./inventory-repository.ts";
 import { companyRepository } from "./master-data-companies.ts";
 import { accountRepository } from "./master-data-accounts.ts";
 import { periodRepository } from "./master-data-periods.ts";
@@ -25,7 +26,7 @@ import { configHistoryRepository } from "./master-data-history.ts";
 import type { Connection, SqliteStorageConfig } from "./types.ts";
 
 export function masterDataRepository(db: Connection): MasterDataRepository {
-  // Spread order defines Object.keys order: the nine composed repositories first, then
+  // Spread order defines Object.keys order: the ten composed repositories first, then
   // the master-data groups in their original order (companies, accounts, periods, history).
   return {
     ...tradeRepository(db),
@@ -33,6 +34,7 @@ export function masterDataRepository(db: Connection): MasterDataRepository {
     ...tradeQuoteRepository(db),
     ...inventoryPageRepository(db),
     ...tradeReportingRepository(db),
+    ...inventoryRepository(db),
     ...dimensionRepository(db),
     ...journalRepository(db),
     ...businessRepository(db),

@@ -87,6 +87,7 @@ const preview = (documentId: string): TradeInvoicePreviewDto =>
     dueDate: "2026-04-30",
     discountDate: "2026-04-07",
     controlAccount: "2100",
+    inventory: { lines: [] },
     journal: {
       version: 1,
       company: "DEFAULT",

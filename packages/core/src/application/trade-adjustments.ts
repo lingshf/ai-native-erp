@@ -16,13 +16,18 @@ import {
 import { prepareCredit } from "./trade-action-credit.ts";
 import { emptyReversePlan, planTradeJournal, tradeJournalDraft } from "./trade-action-journal.ts";
 import { prepareApply, prepareReverse } from "./trade-action-settlement.ts";
+import type { InventoryCancelPlan } from "./trade-inventory-cancel.ts";
 
 export async function prepareTradeAction(
   repo: Repo,
   journals: JournalService,
   tools: JournalTools,
   command: TradeActionCommand,
-): Promise<{ preview: TradeActionPreview; journal: JournalPreview }> {
+): Promise<{
+  preview: TradeActionPreview;
+  journal: JournalPreview;
+  inventory: InventoryCancelPlan | null;
+}> {
   const { company: companyCode, actionId } = command;
   const company = required(await repo.company(companyCode));
   if (
@@ -55,6 +60,7 @@ export async function prepareTradeAction(
   journal = { ...journal, fingerprint };
   return {
     journal,
+    inventory: outcome.inventory ?? null,
     preview: {
       fingerprint,
       kind: command.kind,

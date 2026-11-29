@@ -29,6 +29,7 @@ import type { TradeDocumentRepository } from "./trade-documents.ts";
 import type { TradeQuoteRepository } from "./trade-quotes.ts";
 import type { InventoryPageRepository } from "./inventory.ts";
 import type { TradeReportingRepository } from "./trade-reporting.ts";
+import type { TradeInventoryRepository } from "./trade-inventory-repository.ts";
 import { businessError } from "@erp/core/domain";
 
 export interface PeriodChangeCommand {
@@ -51,7 +52,8 @@ export interface MasterDataRepository
     TradeDocumentRepository,
     TradeQuoteRepository,
     InventoryPageRepository,
-    TradeReportingRepository {
+    TradeReportingRepository,
+    TradeInventoryRepository {
   company(code: string): Promise<Company | null>;
   companies(query: PageQuery): Promise<Page<Company>>;
   currencyScale(currency: string): Promise<number | null>;

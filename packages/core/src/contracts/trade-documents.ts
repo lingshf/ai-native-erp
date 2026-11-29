@@ -224,6 +224,19 @@ export const tradeLineMatchSchema = z.strictObject({
   variance: signed,
   withinTolerance: z.boolean(),
 });
+// INV-03 defines the inventory block; INV-04 adds an "issue" variant (cost of sales, margin).
+export const tradeInventoryReceiptLineSchema = z.strictObject({
+  kind: z.literal("receipt"),
+  lineId,
+  lineNo: z.number().int().min(1).max(100),
+  product: companyCodeSchema,
+  quantity: decimal,
+  inventoryAccount: accountCodeSchema,
+  cost: minor,
+});
+export const tradeInventoryPlanSchema = z.strictObject({
+  lines: z.array(z.discriminatedUnion("kind", [tradeInventoryReceiptLineSchema])).max(100),
+});
 export const tradeInvoicePreviewSchema = z.strictObject({
   fingerprint,
   side,
@@ -235,6 +248,7 @@ export const tradeInvoicePreviewSchema = z.strictObject({
   discountDate: day,
   controlAccount: accountCodeSchema,
   journal: journalPlanSchema,
+  inventory: tradeInventoryPlanSchema,
 });
 export const tradeInvoiceReceiptSchema = z.strictObject({
   company: companyCodeSchema,
@@ -246,6 +260,8 @@ export const tradeInvoiceReceiptSchema = z.strictObject({
   poMatch,
   gross: minor,
   postedAt: z.iso.datetime({ precision: 3 }),
+  /** Only on invoices with stock lines. */
+  inventory: tradeInventoryPlanSchema.optional(),
 });
 export const openItemSchema = z.strictObject({
   kind: z.enum(["invoice", "advance", "credit"]),
