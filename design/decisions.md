@@ -687,7 +687,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D655 | 表 | 存货科目在入库时固化到成本层 | [design/inventory-design.md:288](inventory-design.md)；[design/tasks/INV-01b-inventory-item-master.md:24](tasks/INV-01b-inventory-item-master.md)；[design/tasks/INV-05-inventory-reconciliation.md:28](tasks/INV-05-inventory-reconciliation.md) |
 | D656 | 表 | 同一事务内先写父记录（发票、凭证、未结项与状态）再写库存，普通外键，不用延迟外键 | [design/inventory-design.md:289](inventory-design.md)；[design/tasks/INV-03-purchase-receipt-posting.md:31](tasks/INV-03-purchase-receipt-posting.md)；[design/tasks/INV-04-sales-issue-cogs.md:30](tasks/INV-04-sales-issue-cogs.md) |
 | D657 | 表 | 库存迁移与报价迁移谁后合并，谁按实际前序出迁移证据：从 020 起的全链升级（经过先合并的迁移）与从实际 base 最新… | [design/inventory-design.md:290](inventory-design.md)；[design/inventory-design.md:166](inventory-design.md)；[design/inventory-design.md:267](inventory-design.md) 等 5 处 |
-| D658 | 表 | （原文未入档）编号在 #491 批准时预留，仓库与 PR 中都找不到决定原文；请 TL 补正，补正前不得引用 | [design/tasks/S34.md:37](tasks/S34.md)；[design/reviews/S34-review.md:97](reviews/S34-review.md) |
+| D658 | 表 | Dependabot 泳道排序：先处理 #11，再处理 #489（#489 替代 #390） | [design/tasks/S34.md:37](tasks/S34.md) |
 | D659 | 表 | 新建报价与转订单表单的日期默认取服务器业务日（`GET /api/v1/trade/business-day`），不用浏… | [design/tasks/S34.md:38](tasks/S34.md)；[design/tasks/QUO-01-sales-quote.md:41](tasks/QUO-01-sales-quote.md) |
 | D660 | 表 | INV-06 再跑一次 R3（4207 时段，`b119a4e`），只跑一次，并披露第一次失败（焦点竞争） | [design/tasks/S34.md:39](tasks/S34.md) |
 | D661 | 表 | INV-06 第三次 R3（`b119a4e`），先预检外部计数进程；结果 48/48 通过 | [design/tasks/S34.md:40](tasks/S34.md) |
