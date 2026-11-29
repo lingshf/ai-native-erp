@@ -111,8 +111,10 @@ function dialogProblem(expectation, seen) {
 function messageMatches(pattern, message) {
   if (pattern === undefined) return true;
   if (typeof pattern === "string") return message === pattern;
-  // A fresh copy without g/y, so matching neither reads nor moves the caller's lastIndex.
-  return new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, "")).test(message);
+  // A copy with the same flags, matched from the start: the caller's lastIndex is never used.
+  const copy = new RegExp(pattern);
+  copy.lastIndex = 0;
+  return copy.test(message);
 }
 
 async function runStep(state, { name, action, expected, limits }) {

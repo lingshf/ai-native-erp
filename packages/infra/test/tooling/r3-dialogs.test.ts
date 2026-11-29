@@ -114,7 +114,12 @@ describe("in Chrome", () => {
     assert.equal(await run.result(), "false");
   });
 
-  test("reuses a global RegExp expectation across steps", async () => {
+  /** The step's error text: dialog counts, the reason, then every dialog seen. */
+  const stepFailure = (counts: string, reason: string, dialogs: string) => ({
+    message: `step "press go": ${counts} (${reason}); dialogs: ${dialogs}`,
+  });
+
+  test("matches RegExp expectations from the start, keeping the caller's lastIndex", async () => {
     const run = await openPressPage(writeConfirm);
     const leave = /leave/g;
     const expected = [{ type: "confirm", respond: "accept", message: leave }];
@@ -122,11 +127,14 @@ describe("in Chrome", () => {
     assert.deepEqual(await run.step(expected), accepted);
     assert.deepEqual(await run.step(expected), accepted);
     assert.equal(leave.lastIndex, 0);
-  });
-
-  /** The step's error text: dialog counts, the reason, then every dialog seen. */
-  const stepFailure = (counts: string, reason: string, dialogs: string) => ({
-    message: `step "press go": ${counts} (${reason}); dialogs: ${dialogs}`,
+    // Sticky still anchors at 0: /eave/y must not match "leave?", even from the caller's index 1.
+    const eave = /eave/y;
+    eave.lastIndex = 1;
+    const sticky = [{ type: "confirm", respond: "accept", message: eave }];
+    const dismissed = 'confirm "leave?" -> dismiss';
+    const mismatch = "confirm message does not match /eave/y";
+    await assert.rejects(run.step(sticky), stepFailure("期待 1、实际 1", mismatch, dismissed));
+    assert.equal(eave.lastIndex, 1);
   });
 
   test("fails on an unexpected dialog", async () => {
