@@ -110,7 +110,7 @@ const filenames = [
   "021-inventory.sql",
   "022-trade-quotes.sql",
 ];
-const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
+export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 const inventoryMigration = "021-inventory.sql";
 export const inventoryMigrationVersion = filenames.indexOf(inventoryMigration) + 1;
 // The inventory migration rebuilds this parent table (design/inventory-design.md §7).

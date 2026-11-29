@@ -1,28 +1,103 @@
-// QUO-01: migration 021 adds the three quote tables and their immutability triggers, and nothing
-// else; an 020 ledger upgrades in place and keeps its version rows and every existing row (D657).
-import assert from "node:assert/strict";
+// QUO-01 (D657): migration 022 adds only the three quote tables and their immutability triggers.
+// A ledger with posted trade documents upgrades along both paths — the full chain from 020 and the
+// adjacent step from 021 with stock on hand — keeping its version rows and every existing row, and
+// afterwards takes a quote whose line references an existing product.
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import Database from "better-sqlite3";
-import { afterEach, beforeEach, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { JournalService, TradeDocumentService, TradeQuoteService } from "@erp/core/application";
 import { createSqliteStorage } from "../src/storage/index.ts";
-import { latestMigrationVersion } from "../src/storage/migrations.ts";
-import { ledgerAtVersion } from "./support/trade-invoice-list-fixture.ts";
+import { insertInventoryLayer, insertInventoryMovement } from "../src/storage/inventory-writes.ts";
+import { journalTools } from "../src/storage/journals.ts";
+import { createMasterDataStore } from "../src/storage/master-data.ts";
+import { latestMigrationVersion, quoteMigrationVersion } from "../src/storage/migrations.ts";
+import { sqliteBackend } from "../src/storage/sqlite.ts";
+import {
+  columnsOf,
+  postedTradeLedger,
+  pragmaChecks,
+  schemaObjects,
+  schemaVersion,
+} from "./support/inventory-fixture.ts";
+import { copyLedgerRows, ledgerAtVersion } from "./support/trade-invoice-list-fixture.ts";
+import { orderLine } from "./support/trade-ledger.ts";
+import Database from "better-sqlite3";
 
+const predecessorVersion = quoteMigrationVersion - 1;
+const paths = [
+  { path: "full chain", from: 20 },
+  { path: "adjacent", from: predecessorVersion },
+];
 const quoteTables = ["trade_quote_conversions", "trade_quote_lines", "trade_quotes"];
-const added = [
+const quoteObjects = [
   ...quoteTables.map((table) => `table:${table}`),
   ...quoteTables.flatMap((table) => [`trigger:${table}_no_delete`, `trigger:${table}_no_update`]),
 ].sort();
+const company = "DEFAULT";
 
-let directory: string;
-beforeEach(async () => {
+let directory: string, source: string;
+beforeAll(async () => {
   directory = await mkdtemp(join(tmpdir(), "erp-quo01-migration-"));
+  source = join(directory, "posted.sqlite");
+  await postedTradeLedger(source);
+  // A full posted ledger exceeds the default hook timeout under a loaded full suite.
+}, 60_000);
+afterAll(async () => {
+  if (directory) await rm(directory, { recursive: true, force: true });
 });
-afterEach(async () => {
-  await rm(directory, { recursive: true, force: true });
-});
+
+/** A new ledger at `version` holding every row of the posted ledger. */
+async function olderCopy(version: number): Promise<string> {
+  const filename = join(directory, `${version}.sqlite`);
+  await ledgerAtVersion(filename, version);
+  copyLedgerRows(source, filename);
+  return filename;
+}
+
+/** Adds a stock product with one receipt and its open layer (021's inventory tables). */
+async function addStockOnHand(filename: string): Promise<void> {
+  const backend = sqliteBackend({ filename });
+  // `migrating` access: the ledger is deliberately one version behind the code.
+  const db = await backend.acquire(false, true);
+  try {
+    await db.query(
+      "INSERT INTO trade_products SELECT company_id,'WIDGET','Fictional widget',1,1,valid_from,valid_to,'stock',NULL,revenue_account,allowed_tax_codes,default_dimensions,'1000',(SELECT expense_account FROM trade_products WHERE company_id=? AND code='RENT') FROM trade_products WHERE company_id=? AND code='CONSULT'",
+      [company, company],
+    );
+    const [line] = await db.query(
+      "SELECT document_id,line_id FROM trade_document_lines WHERE company_id=? ORDER BY document_id,line_id LIMIT 1",
+      [company],
+    );
+    const [journal] = await db.query(
+      "SELECT id FROM journal_entries WHERE company_id=? ORDER BY id LIMIT 1",
+      [company],
+    );
+    const receipt = { quantityMicros: 2_000_000, costMinor: 600 };
+    const sequence = await insertInventoryMovement(db, {
+      company,
+      kind: "receipt",
+      product: "WIDGET",
+      accountingDate: "2026-04-20",
+      documentId: String(line.document_id),
+      lineId: String(line.line_id),
+      journalId: String(journal.id),
+      reversesSequence: null,
+      ...receipt,
+    });
+    await insertInventoryLayer(db, {
+      company,
+      sequence,
+      product: "WIDGET",
+      inventoryAccount: "1000",
+      originalQuantityMicros: receipt.quantityMicros,
+      originalCostMinor: receipt.costMinor,
+    });
+  } finally {
+    await db.release();
+    await backend.close();
+  }
+}
 
 function readOnly<T>(filename: string, read: (db: Database.Database) => T): T {
   const db = new Database(filename, { readonly: true });
@@ -32,16 +107,33 @@ function readOnly<T>(filename: string, read: (db: Database.Database) => T): T {
     db.close();
   }
 }
-const schemaObjects = (filename: string) =>
-  readOnly(filename, (db) =>
-    db
-      .prepare(
-        "SELECT type,name,sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY type,name",
-      )
-      .all(),
-  ) as { type: string; name: string; sql: string | null }[];
-const versions = (filename: string) =>
+const tablesOf = (filename: string) =>
+  readOnly(
+    filename,
+    (db) =>
+      db
+        .prepare(
+          "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' AND name<>'schema_migrations' ORDER BY name",
+        )
+        .pluck()
+        .all() as string[],
+  );
+const versionsOf = (filename: string) =>
   readOnly(filename, (db) => db.prepare("SELECT * FROM schema_migrations ORDER BY version").all());
+/** Sorted rows of each of `columns`' tables, reading only the listed columns. */
+const rowsOf = (filename: string, columns: Record<string, string[]>) =>
+  readOnly(filename, (db) =>
+    Object.fromEntries(
+      Object.entries(columns).map(([table, names]) => [
+        table,
+        db
+          .prepare(`SELECT ${names.map((name) => `"${name}"`).join(",")} FROM "${table}"`)
+          .all()
+          .map((row) => JSON.stringify(row))
+          .sort(),
+      ]),
+    ),
+  );
 
 async function migrated(filename: string): Promise<void> {
   const storage = createSqliteStorage({ filename });
@@ -53,82 +145,73 @@ async function migrated(filename: string): Promise<void> {
   }
 }
 
-test("021 upgrades an 020 ledger by adding only the quote tables and their triggers", async () => {
-  const filename = join(directory, "020.sqlite");
-  await ledgerAtVersion(filename, 20);
-  const before = { objects: schemaObjects(filename), versions: versions(filename) };
-  assert.equal(before.versions.length, 20);
-
-  await migrated(filename);
-
-  const after = schemaObjects(filename);
-  const isNew = (object: { name: string }) => !before.objects.some((o) => o.name === object.name);
-  assert.deepEqual(
-    after.filter(isNew).map((object) => `${object.type}:${object.name}`),
-    added,
-  );
-  assert.deepEqual(
-    after.filter((object) => !isNew(object)),
-    before.objects,
-  );
-  const upgraded = versions(filename);
-  assert.equal(upgraded.length, latestMigrationVersion);
-  assert.deepEqual(upgraded.slice(0, 20), before.versions);
-});
-
-const seed020 = `INSERT INTO tenants(tenant_id) VALUES('LOCAL');
-INSERT INTO books(tenant_id,book_id) VALUES('LOCAL','LOCAL');
-INSERT INTO companies(tenant_id,book_id,company_id) VALUES('LOCAL','LOCAL','F');
-INSERT INTO ledger_companies(company_id,name,currency,scale,year,close_mode,revision) VALUES('F','Fictional','CNY',2,2026,'annual',1);
-INSERT INTO accounts VALUES('F','1200','Receivables','ASSET','receivables','DEBIT','control','AR',NULL,0,1,0,1);
-INSERT INTO accounts VALUES('F','6000','Revenue','REVENUE','sales','CREDIT','general',NULL,NULL,1,1,0,1);
-INSERT INTO trade_profiles VALUES('F','REC','AR profile',1,1,'2026-01-01','2026-12-31','AR','1200','1200','1200','6000');
-INSERT INTO trade_terms VALUES('F','N30','Net 30',1,1,'2026-01-01','2026-12-31',30,0,'0',0);
-INSERT INTO trade_tax_codes VALUES('F','EX','Exempt',1,1,'2026-01-01','2026-12-31','exempt','[]','0',NULL,NULL);
-INSERT INTO trade_products VALUES('F','GOODS','Goods',1,1,'2026-01-01','2026-12-31','service',NULL,'6000','["EX"]','{}');
-INSERT INTO trade_parties VALUES('F','C1','Customer',1,1,'2026-01-01','2026-12-31','customer',NULL,'REC','N30','["EX"]','{}');
-INSERT INTO trade_orders VALUES('F','SO-1','AR','C1','CNY','2026-02-01',0,'line','${"a".repeat(64)}','2026-02-01T08:00:00.000Z');
-INSERT INTO trade_order_lines VALUES('F','SO-1','L1',1,'GOODS','EX','2','5.00','0','0',1000,0,1000);`;
-
-/** Every row of every table except schema_migrations, keyed by table. */
-const rowsByTable = (filename: string) =>
-  readOnly(filename, (db) => {
-    const tables = db
-      .prepare(
-        "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' AND name<>'schema_migrations' ORDER BY name",
-      )
-      .pluck()
-      .all() as string[];
-    const rows = (table: string) =>
-      db
-        .prepare(`SELECT * FROM "${table}"`)
-        .all()
-        .map((row) => JSON.stringify(row))
-        .sort();
-    return Object.fromEntries(tables.map((table) => [table, rows(table)]));
-  });
-
-test("D657: an 020 ledger with product-referencing orders upgrades with every row unchanged", async () => {
-  const filename = join(directory, "020-seeded.sqlite");
-  await ledgerAtVersion(filename, 20);
-  const db = new Database(filename);
+/** Creates a quote on CONSULT and converts it, so quote and order lines reference the product. */
+async function quoteAndConvert(filename: string) {
+  const store = createMasterDataStore({ filename });
   try {
-    db.pragma("foreign_keys = ON");
-    db.exec(seed020);
+    const clock = { ...journalTools, now: () => "2026-04-25T12:00:00.000Z" };
+    const orders = new TradeDocumentService(store, new JournalService(store, clock), clock);
+    const quotes = new TradeQuoteService(store, orders, clock);
+    await quotes.createQuote({
+      company,
+      quoteId: "Q-MIGRATED",
+      party: "C1",
+      currency: "CNY",
+      quoteDate: "2026-04-25",
+      validUntil: "2026-04-30",
+      priceIncludesTax: false,
+      rounding: "line",
+      lines: [{ ...orderLine("L1", "2", "50.00"), product: "CONSULT" }],
+    });
+    await quotes.convertQuote({
+      company,
+      quoteId: "Q-MIGRATED",
+      orderId: "SO-MIGRATED",
+      orderDate: "2026-04-25",
+    });
+    return await quotes.quote(company, "Q-MIGRATED");
   } finally {
-    db.close();
+    await store.close();
   }
-  const before = rowsByTable(filename);
-  assert.equal(before.trade_order_lines?.length, 1);
+}
 
-  await migrated(filename);
+describe.each(paths)("022 upgrades a posted ledger along the $path from $from", ({ from }) => {
+  it("adds only the quote objects, keeps every row and then takes a product-referencing quote", async () => {
+    const filename = await olderCopy(from);
+    if (from === predecessorVersion) await addStockOnHand(filename);
+    const columns = Object.fromEntries(
+      tablesOf(filename).map((table) => [table, columnsOf(filename, table)]),
+    );
+    const before = {
+      objects: schemaObjects(filename),
+      rows: rowsOf(filename, columns),
+      versions: versionsOf(filename),
+    };
+    expect(before.versions).toHaveLength(from);
+    if (from === predecessorVersion) {
+      expect(before.rows.inventory_movements).toHaveLength(1);
+      expect(before.rows.inventory_layers).toHaveLength(1);
+    }
 
-  const after = rowsByTable(filename);
-  for (const table of quoteTables) assert.deepEqual([table, after[table]], [table, []]);
-  for (const table of Object.keys(before))
-    assert.deepEqual([table, after[table]], [table, before[table]]);
-  readOnly(filename, (check) => {
-    assert.deepEqual(check.pragma("foreign_key_check"), []);
-    assert.equal(check.pragma("integrity_check", { simple: true }), "ok");
+    await migrated(filename);
+
+    const added = schemaObjects(filename).filter((name) => !before.objects.includes(name));
+    expect(added).toEqual(
+      from === predecessorVersion ? quoteObjects : expect.arrayContaining(quoteObjects),
+    );
+    expect(schemaObjects(filename)).toEqual(schemaObjects(source));
+    expect(versionsOf(filename).slice(0, from)).toEqual(before.versions);
+    expect(schemaVersion(filename)).toBe(latestMigrationVersion);
+    expect(rowsOf(filename, columns)).toEqual(before.rows);
+    const quoteColumns = Object.fromEntries(quoteTables.map((t) => [t, columnsOf(filename, t)]));
+    expect(rowsOf(filename, quoteColumns)).toEqual(
+      Object.fromEntries(quoteTables.map((t) => [t, []])),
+    );
+    expect(pragmaChecks(filename)).toEqual({ foreignKeyCheck: [], integrityCheck: "ok" });
+
+    const quoted = await quoteAndConvert(filename);
+    expect(quoted).toMatchObject({ status: "converted", orderId: "SO-MIGRATED" });
+    expect(quoted.lines).toMatchObject([{ product: "CONSULT" }]);
+    expect(pragmaChecks(filename)).toEqual({ foreignKeyCheck: [], integrityCheck: "ok" });
   });
 });

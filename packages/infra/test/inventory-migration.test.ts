@@ -8,7 +8,11 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createSqliteStorage } from "../src/storage/index.ts";
-import { inventoryMigrationVersion, migrateConnection } from "../src/storage/migrations.ts";
+import {
+  inventoryMigrationVersion,
+  latestMigrationVersion,
+  migrateConnection,
+} from "../src/storage/migrations.ts";
 import { sqliteBackend } from "../src/storage/sqlite.ts";
 import {
   columnsOf,
@@ -88,6 +92,14 @@ async function migrate(filename: string): Promise<void> {
 }
 const withoutInventory = (rows: Record<string, string[]>) =>
   Object.fromEntries(Object.entries(rows).filter(([table]) => !isInventory(table)));
+/** `after` without inventory tables, and without product-referencing tables a later migration
+ * added (e.g. 022's trade_quote_lines) while they are still empty. */
+const comparable = (after: Record<string, string[]>, before: Record<string, string[]>) =>
+  Object.fromEntries(
+    Object.entries(withoutInventory(after)).filter(
+      ([table, rows]) => table in before || rows.length > 0,
+    ),
+  );
 
 describe.for(paths)("$path upgrade from version $from", ({ path, from }) => {
   it.for(["posted", "legacy"] as const)("keeps every %s product row", async (source) => {
@@ -105,7 +117,7 @@ describe.for(paths)("$path upgrade from version $from", ({ path, from }) => {
     console.info(`INV-AC-1 ${source} ${from}→${schemaVersion(filename)}`, JSON.stringify(checks));
     expect(checks).toEqual({ foreignKeyCheck: [], integrityCheck: "ok" });
     const after = productTableRows(filename, productColumns);
-    expect(withoutInventory(after)).toEqual(before);
+    expect(comparable(after, before)).toEqual(before);
     expect(Object.values(after).flat().length).toBe(Object.values(before).flat().length);
     expect(columnsOf(filename, "trade_products")).toEqual([
       ...productColumns,
@@ -161,5 +173,8 @@ it("restores immediate foreign key checks before the next step of the migration 
     await db.release();
     await backend.close();
   }
-  expect(deferredAtRecord).toEqual([0]);
+  // One record per pending migration (021 and every later one), each with immediate checks.
+  expect(deferredAtRecord).toEqual(
+    Array.from({ length: latestMigrationVersion - predecessorVersion }, () => 0),
+  );
 });
