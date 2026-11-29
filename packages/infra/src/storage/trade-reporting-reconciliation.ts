@@ -1,5 +1,6 @@
 import type { TradeReportingRepository } from "@erp/core/application";
 import type { TradeReconciliationRow } from "@erp/core/domain";
+import { inventorySubledger } from "./trade-reporting-inventory.ts";
 import { projection } from "./trade-reporting-projection.ts";
 import { integer, text } from "./trade-reporting-rows.ts";
 import type { Connection, Row } from "./types.ts";
@@ -27,14 +28,21 @@ export function tradeReconciliationRepository(
   return {
     async tradeReconciliation(company, cutoff) {
       const p = projection(company, {}, cutoff, cutoff, { detail: false });
+      const inventory = inventorySubledger(company, cutoff);
       const rows = await db.query(
-        `${p.sql}, subledger AS MATERIALIZED (
+        `${p.sql}, open_item_subledger AS MATERIALIZED (
         SELECT control_account account,
           sum(balance_gross * CASE WHEN (side='AR' AND kind='invoice') OR (side='AP' AND kind<>'invoice') THEN 1 ELSE -1 END) balance
         FROM aged GROUP BY control_account
+      ), ${inventory.sql}, subledger AS MATERIALIZED (
+        SELECT account,sum(balance) balance FROM (
+          SELECT account,balance FROM open_item_subledger
+          UNION ALL SELECT account,balance FROM inventory_subledger
+        ) GROUP BY account
       ), accounts_in_scope AS MATERIALIZED (
         SELECT account FROM subledger UNION
-        SELECT code FROM accounts WHERE company_id=? AND purpose='control' AND control_module IN('AP','AR')
+        SELECT code FROM accounts WHERE company_id=? AND purpose='control'
+          AND control_module IN('AP','AR','INVENTORY')
       ), opening AS (
         SELECT o.control_account account,
           sum(o.gross_minor * CASE WHEN (o.side='AR' AND s.kind='invoice') OR (o.side='AP' AND s.kind<>'invoice') THEN 1 ELSE -1 END) balance
@@ -71,6 +79,7 @@ export function tradeReconciliationRepository(
         LEFT JOIN opening o USING(account) ORDER BY a.account`,
         [
           ...p.values,
+          ...inventory.values,
           company,
           company,
           cutoff,

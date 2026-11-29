@@ -272,7 +272,7 @@ describe("trade historical reports", () => {
     expect(table.textContent).toContain("-7.00");
     expect(within(table).getByRole("columnheader", { name: "Opening" })).toBeTruthy();
     expect(table.textContent).toContain("-11.97");
-    expect(screen.getByText(/all company parties and AP\/AR/u)).toBeTruthy();
+    expect(screen.getByText(/AP\/AR and inventory control accounts/u)).toBeTruthy();
     expect(reads.find((url) => url.includes("/reconciliation"))).not.toContain("party=");
   });
   it("does not paint an abandoned month's delayed response over the current month", async () => {

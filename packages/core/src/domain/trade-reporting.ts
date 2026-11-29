@@ -57,6 +57,10 @@ export interface TradeReport extends Page<TradeReportItem> {
 }
 export interface TradeReconciliationRow {
   readonly account: string;
+  /**
+   * AP/AR: signed open-item balance. INVENTORY (INV-05): signed movement cost through the
+   * cutoff, by the account frozen on the layer; its opening is always 0.
+   */
   readonly subledgerMinor: number;
   readonly tradeGlMinor: number;
   /** P: signed original amount of legacy-opening items on or before the cutoff (D25). */

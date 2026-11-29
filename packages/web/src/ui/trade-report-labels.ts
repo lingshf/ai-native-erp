@@ -15,7 +15,7 @@ export const tradeReportZh = {
   "trpt.teaching":
     "历史余额按会计日截止，未来核销不改写早月。当前版本用于新操作，不能把历史版本用于提交。",
   "trpt.reconcileNote":
-    "核对范围：本公司全部伙伴、全部 AP/AR，截止日累计；借方减贷方。伙伴/方向筛选不适用于 GL 核对。“期初”为旧账期初未结项的原始金额，用于解释导入的旧账 GL；其他来源与差异单列，不自动抵平。",
+    "核对范围：本公司全部伙伴、全部 AP/AR 与存货控制科目，截止日累计；借方减贷方。伙伴/方向筛选不适用于 GL 核对。“期初”为旧账期初未结项的原始金额，用于解释导入的旧账 GL；存货子账为截止日前库存移动成本按层固化科目的合计，期初为 0，旧账导入的存货余额只计入其他来源。其他来源与差异单列，不自动抵平。",
   "trpt.invoiceGrossMinor": "发票未结总额",
   "trpt.creditGrossMinor": "信用未结总额",
   "trpt.advanceGrossMinor": "预付/预收未结总额",
@@ -83,7 +83,7 @@ export const tradeReportEn: Record<keyof typeof tradeReportZh, string> = {
   "trpt.teaching":
     "History uses accounting-date cutoffs; future settlements do not rewrite earlier months. New actions require current, not historical, versions.",
   "trpt.reconcileNote":
-    "Scope: all company parties and AP/AR, cumulative through cutoff; debit minus credit. Party/side filters do not apply to GL reconciliation. 'Opening' is the original amount of legacy opening items and explains imported legacy GL; other sources and differences remain separate; no automatic balancing.",
+    "Scope: all company parties, AP/AR and inventory control accounts, cumulative through cutoff; debit minus credit. Party/side filters do not apply to GL reconciliation. 'Opening' is the original amount of legacy opening items and explains imported legacy GL. The inventory subledger is the cost of stock movements through the cutoff by each layer's frozen account; its opening is 0 and legacy inventory balances count only as other sources. Other sources and differences remain separate; no automatic balancing.",
   "trpt.invoiceGrossMinor": "Open invoice gross",
   "trpt.creditGrossMinor": "Open credit gross",
   "trpt.advanceGrossMinor": "Open advance gross",
