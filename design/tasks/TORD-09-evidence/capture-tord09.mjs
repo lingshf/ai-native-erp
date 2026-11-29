@@ -140,9 +140,8 @@ async function invoiceFromStockOrder({ page, combo, tag }) {
  */
 async function savedNoticeLink({ page, dialogs, combo, tag }) {
   await openOrders(page);
-  await fillOrder(page, combo, `PO-NOTICE-${combo.lang}`);
-  await page.getByRole("button", { name: L.save[combo.lang], exact: true }).click();
-  await page.locator(".tord-saved:focus").waitFor();
+  await fillOrder(page, combo, orderIdFor("PO-NOTICE", combo));
+  await saveOrder(page, combo, tag);
   await page.keyboard.press("Tab");
   const focused = await page.evaluate(() => document.activeElement?.textContent);
   must(focused === L.toInvoices[combo.lang], `${tag} Tab from notice focused ${focused}`);
@@ -156,7 +155,7 @@ async function savedNoticeLink({ page, dialogs, combo, tag }) {
  */
 async function dirtyDraftLeave({ page, dialogs, combo, tag }) {
   await openOrders(page);
-  const draftId = `PO-DIRTY-${combo.lang}`;
+  const draftId = orderIdFor("PO-DIRTY", combo);
   const orderIdInput = page.locator("#tord-orderId");
   await orderIdInput.fill(draftId);
   const sidebarLink = page.getByRole("link", { name: L.invoicesNav[combo.lang], exact: true });
@@ -168,6 +167,32 @@ async function dirtyDraftLeave({ page, dialogs, combo, tag }) {
   const kept = await orderIdInput.inputValue();
   must(kept === draftId, `${tag} dismissed leave lost the draft: ${kept}`);
   log.push({ scene: `${tag} dirty draft leave`, dialogs: seen, hash: stayed, draftOrderId: kept });
+}
+
+/**
+ * Saves the order and waits for the focused saved notice; a rejected save fails with its alert.
+ * @param {Page} page
+ * @param {Combo} combo
+ * @param {string} tag
+ */
+async function saveOrder(page, combo, tag) {
+  await page.getByRole("button", { name: L.save[combo.lang], exact: true }).click();
+  const notice = page.locator(".tord-saved:focus");
+  const saved = await notice.waitFor().then(
+    () => true,
+    () => false,
+  );
+  const alerts = await page.getByRole("alert").evaluateAll((all) => all.map((a) => a.outerHTML));
+  must(saved, `${tag} save showed no focused notice; alerts ${JSON.stringify(alerts)}`);
+}
+
+/**
+ * Order codes allow only upper-case letters, digits and `_.:-`.
+ * @param {string} prefix
+ * @param {Combo} combo
+ */
+function orderIdFor(prefix, combo) {
+  return `${prefix}-${combo.lang.toUpperCase()}`;
 }
 
 /** @param {Page} page */
