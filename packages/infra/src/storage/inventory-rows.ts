@@ -1,53 +1,22 @@
-import { StorageError } from "@erp/core/application";
+import {
+  StorageError,
+  inventoryMovementKinds,
+  type InventoryConsumption,
+  type InventoryLayer,
+  type InventoryMovement,
+  type InventoryMovementKind,
+} from "@erp/core/application";
 import { int, str } from "./trade-document-rows.ts";
 import type { Row } from "./types.ts";
 
-export const inventoryMovementKinds = [
-  "receipt",
-  "issue",
-  "receipt_reversal",
-  "issue_reversal",
-] as const;
-export type InventoryMovementKind = (typeof inventoryMovementKinds)[number];
-
-/** One row of `inventory_movements`; `sequence` is assigned on insert. */
-export interface InventoryMovement {
-  readonly sequence: number;
-  readonly company: string;
-  readonly kind: InventoryMovementKind;
-  readonly product: string;
-  readonly accountingDate: string;
-  readonly documentId: string;
-  readonly lineId: string;
-  readonly quantityMicros: number;
-  readonly costMinor: number;
-  readonly journalId: string;
-  readonly reversesSequence: number | null;
-}
-export type NewInventoryMovement = Omit<InventoryMovement, "sequence">;
-
-/** One row of `inventory_layers`; `sequence` is the receipt movement that created it. */
-export interface InventoryLayer {
-  readonly company: string;
-  readonly sequence: number;
-  readonly product: string;
-  readonly inventoryAccount: string;
-  readonly originalQuantityMicros: number;
-  readonly originalCostMinor: number;
-  readonly remainingQuantityMicros: number;
-  readonly remainingCostMinor: number;
-}
-
-/** One row of `inventory_consumptions`: what an issue movement took from one layer. */
-export interface InventoryConsumption {
-  readonly company: string;
-  readonly movementSequence: number;
-  readonly layerSequence: number;
-  readonly inventoryAccount: string;
-  readonly quantityMicros: number;
-  readonly costMinor: number;
-}
-
+export {
+  inventoryMovementKinds,
+  type InventoryConsumption,
+  type InventoryLayer,
+  type InventoryMovement,
+  type InventoryMovementKind,
+  type NewInventoryMovement,
+} from "@erp/core/application";
 function movementKind(value: unknown): InventoryMovementKind {
   const kind = inventoryMovementKinds.find((candidate) => candidate === value);
   if (!kind) throw new StorageError("STORAGE_FAILURE");

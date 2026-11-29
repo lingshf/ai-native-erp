@@ -38,3 +38,5 @@ export * from "./trade-documents.ts";
 export * from "./trade-quotes.ts";
 export * from "./inventory.ts";
 export * from "./trade-reporting.ts";
+export * from "./trade-inventory-repository.ts";
+export * from "./trade-inventory-errors.ts";

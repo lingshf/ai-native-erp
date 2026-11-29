@@ -28,12 +28,12 @@ export function invoiceAccountRoleInputs(
       side: command.side,
       path: "party",
     },
-    ...resolved.flatMap(({ account, tax }, index): InvoiceAccountUse[] => {
+    ...resolved.flatMap(({ account, role, tax }, index): InvoiceAccountUse[] => {
       const taxPosting = invoiceTaxPosting(command, calculation.lines[index], tax);
       return [
         {
           code: account,
-          role: (command.side === "AP" ? "expenseAccount" : "revenueAccount") as TradeAccountRole,
+          role,
           path: `lines.${index}.product`,
         },
         ...(taxPosting.minor > 0 && taxPosting.account !== null

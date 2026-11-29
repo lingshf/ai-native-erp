@@ -14,6 +14,7 @@ import {
   type TradeItemChange,
 } from "@erp/core/domain";
 import type { MasterDataRepository } from "./master-data.ts";
+import type { InventoryCancelPlan } from "./trade-inventory-cancel.ts";
 
 export type Repo = MasterDataRepository;
 export type TradeCommandOf<K extends TradeActionCommand["kind"]> = Extract<
@@ -26,6 +27,8 @@ export interface TradeBranchOutcome {
   readonly historical: boolean;
   readonly originalId: string | null;
   readonly emptyReverse: boolean;
+  /** Cancelling a purchase that moved stock (INV-03). */
+  readonly inventory?: InventoryCancelPlan | null;
 }
 export const journalOutcome = (gross: number): TradeBranchOutcome => ({
   gross,

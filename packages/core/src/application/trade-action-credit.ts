@@ -12,6 +12,7 @@ import {
   type TradeCommandOf,
 } from "./trade-action-context.ts";
 import { creditLine, type CreditPosting } from "./trade-action-credit-line.ts";
+import { assertNoInventoryCredit } from "./trade-inventory-credit.ts";
 
 type CreditCommand = TradeCommandOf<"credit">;
 type CreditSource = Awaited<ReturnType<typeof creditSource>>;
@@ -20,6 +21,11 @@ export async function prepareCredit(
   command: CreditCommand,
 ): Promise<TradeBranchOutcome> {
   const source = await creditSource(ctx, command);
+  await assertNoInventoryCredit(
+    ctx,
+    command.invoiceId,
+    command.lines.map((line) => line.sourceLineId),
+  );
   const { original } = source;
   const { creditControls, postings } = await collectCreditLines(ctx, command, source);
   const sum = (key: "net" | "tax") => {

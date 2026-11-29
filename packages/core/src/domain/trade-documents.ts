@@ -28,7 +28,10 @@ export interface TradeDocumentIssue {
     | "stale"
     | "validity"
     | "expired"
-    | "converted";
+    | "converted"
+    | "inventoryDateOrder"
+    | "inventoryCancelOrder"
+    | "inventoryCreditUnsupported";
 }
 export function tradeDocumentError(
   path: string,
@@ -189,6 +192,20 @@ export interface OpenItem {
   readonly status: "open" | "settled" | "cancelled";
   readonly revision: number;
 }
+/** INV-03: what one stock line receives; INV-04 adds the issue variant (cost of sales, margin). */
+export interface TradeInventoryReceiptLine {
+  readonly kind: "receipt";
+  readonly lineId: string;
+  readonly lineNo: number;
+  readonly product: string;
+  readonly quantity: string;
+  readonly inventoryAccount: string;
+  readonly cost: number;
+}
+export type TradeInventoryLine = TradeInventoryReceiptLine;
+export interface TradeInventoryPlan {
+  readonly lines: readonly TradeInventoryLine[];
+}
 export interface TradeInvoiceReceipt {
   readonly company: string;
   readonly documentId: string;
@@ -199,6 +216,8 @@ export interface TradeInvoiceReceipt {
   readonly poMatch: PoMatch;
   readonly gross: number;
   readonly postedAt: string;
+  /** Only on invoices with stock lines (INV-03 and later). */
+  readonly inventory?: TradeInventoryPlan;
 }
 export interface TradeDocumentSummary {
   readonly documentId: string;
