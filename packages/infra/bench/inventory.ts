@@ -11,11 +11,7 @@ import {
   type InventoryBalanceDto,
 } from "@erp/core/contracts";
 import type { TradeInvoiceCommand } from "@erp/core/domain";
-import {
-  fixedId,
-  generateInventoryFixture,
-  subledgerMinor,
-} from "./inventory-fixture.ts";
+import { fixedId, generateInventoryFixture, subledgerMinor } from "./inventory-fixture.ts";
 import {
   INVENTORY_ACCOUNT,
   inventoryLoad,
@@ -24,13 +20,7 @@ import {
   type StockBalance,
 } from "./inventory-history.ts";
 import { partyCode, siteCode } from "./trade-fixture.ts";
-import {
-  machine,
-  samples,
-  startProduction,
-  summarizeTradeSamples,
-  warmups,
-} from "./trade-http.ts";
+import { machine, samples, startProduction, summarizeTradeSamples, warmups } from "./trade-http.ts";
 
 /** INV-AC-13 budgets (inventory design §12): hot reads and 100-line posting. */
 const READ_BUDGET_MS = 1_000;

@@ -34,7 +34,8 @@ export const productCode = (index: number) => `SKU${String(index).padStart(4, "0
 
 type Reversal = "receipt_reversal" | "issue_reversal";
 export type PlannedStep =
-  | { readonly kind: "receipt" | "issue"; readonly units: number }
+  | { readonly kind: "receipt"; readonly units: number }
+  | { readonly kind: "issue"; readonly units: number }
   | { readonly kind: Reversal; readonly reverses: number };
 
 /**
@@ -113,7 +114,8 @@ function prepareRows(db: Database.Database, anchors: InventoryAnchors) {
   const movement = db.prepare(`INSERT INTO inventory_movements(company_id,kind,product_id,
     accounting_date,document_id,line_id,quantity_micros,cost_minor,journal_id,reverses_sequence)
     VALUES('DEFAULT',?,?,?,?,?,?,?,?,?)`);
-  const layer = db.prepare(`INSERT INTO inventory_layers VALUES('DEFAULT',?,?,'${INVENTORY_ACCOUNT}',
+  const layer =
+    db.prepare(`INSERT INTO inventory_layers VALUES('DEFAULT',?,?,'${INVENTORY_ACCOUNT}',
     ?,?,?,?)`);
   const consumption = db.prepare("INSERT INTO inventory_consumptions VALUES('DEFAULT',?,?,?,?,?)");
   return {

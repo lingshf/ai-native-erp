@@ -20,16 +20,19 @@ import {
   productCode,
   writeInventoryHistory,
 } from "./inventory-history.ts";
-import { generateTradeFixture, partyCode } from "./trade-fixture.ts";
+import { generateTradeFixture, partyCode, siteCode } from "./trade-fixture.ts";
 
-/** A fixed version-4 uuid per number, as in the inventory tests (no randomUUID, R4). */
-export const fixedId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+/**
+ * A fixed version-4 uuid per number (no randomUUID, R4). The `80000000` prefix keeps these apart
+ * from the ledger's journal ids (`00000000-…`) and the trade fixture's ids.
+ */
+export const fixedId = (n: number) => `80000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 export const COGS_ACCOUNT = "5100";
 const ANCHOR_DAY = "2026-01-01";
 const ANCHOR_IDS = { receipts: 1, issues: 2 } as const;
 const IDEMPOTENCY_OFFSET = 500_000;
 const window = { from: "2025-01-01", to: "2026-12-31" };
-const lineDimensions = { DEPT: "A", COST: "A", SITE: "S000" };
+const lineDimensions = { DEPT: "A", COST: "A", SITE: siteCode(0) };
 
 async function saveInventoryMasters(master: MasterDataService, trade: TradeMasterService) {
   await master.saveAccount(
@@ -149,10 +152,7 @@ function cloneStockProducts(db: Database.Database) {
 }
 
 /** Exact row counts the plan implies, plus the database's own integrity checks. */
-export function assertInventoryFixture(
-  filename: string,
-  expected: readonly ProductExpectation[],
-) {
+export function assertInventoryFixture(filename: string, expected: readonly ProductExpectation[]) {
   const plan = movementPlan();
   const db = new Database(filename, { readonly: true });
   try {
