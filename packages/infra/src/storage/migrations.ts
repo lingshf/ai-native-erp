@@ -115,6 +115,7 @@ const inventoryNames = [
     (name) => `table:${name}`,
   ),
   "index:inventory_movements_product_date",
+  "index:inventory_movements_document",
   "index:inventory_layers_open",
   ...[
     "inventory_movements_stock_product",
@@ -473,7 +474,11 @@ async function backfillOrderInvoicing(connection: Connection) {
 // INV-01a: migrations run inside BEGIN IMMEDIATE with foreign keys on (sqlite.ts, core.ts), where
 // PRAGMA foreign_keys=OFF is ignored. Rebuilding a referenced parent therefore runs with deferred
 // foreign keys; afterwards the parent and every table referencing it must check clean, otherwise
-// the whole migration transaction is rolled back.
+// the whole migration transaction is rolled back. Setting defer_foreign_keys (either way) discards
+// the deferred violations counted so far (SQLite 3.53.4 of better-sqlite3 13.0.3), so the checks
+// run before the reset. They cover all the script can violate: it only writes trade_products rows,
+// and statements before it ran with immediate checks. The reset is explicit because SQLite only
+// clears the pragma at COMMIT, and every later pending migration runs in this same transaction.
 async function rebuildingParent(connection: Connection, run: () => Promise<void>) {
   await connection.query("PRAGMA defer_foreign_keys=ON");
   await run();

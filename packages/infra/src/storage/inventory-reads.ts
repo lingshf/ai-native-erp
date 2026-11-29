@@ -21,14 +21,18 @@ export async function inventoryMovementsOfDocument(
   return rows.map(inventoryMovementRow);
 }
 
-/** Layers of a product with quantity left, oldest receipt first (FIFO order). */
+/**
+ * Layers of a product with quantity left, oldest receipt first (FIFO order). INDEXED BY as in
+ * TORD-05: without ANALYZE statistics SQLite prefers the primary key, which would walk every layer
+ * of the company; the partial index holds only open layers of the product, already in order.
+ */
 export async function openInventoryLayers(
   connection: Pick<Connection, "query">,
   company: string,
   product: string,
 ): Promise<InventoryLayer[]> {
   const rows = await connection.query(
-    "SELECT * FROM inventory_layers WHERE company_id=? AND product_id=? AND remaining_quantity_micros>0 ORDER BY sequence",
+    "SELECT * FROM inventory_layers INDEXED BY inventory_layers_open WHERE company_id=? AND product_id=? AND remaining_quantity_micros>0 ORDER BY sequence",
     [company, product],
   );
   return rows.map(inventoryLayerRow);

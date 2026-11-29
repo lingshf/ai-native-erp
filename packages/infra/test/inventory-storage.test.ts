@@ -161,6 +161,45 @@ it("reports a missing layer when its remainder is updated", async () => {
   await expect(setRemaining(999, 0, 0)).rejects.toMatchObject({ code: "NOT_FOUND" });
 });
 
+/** The query plan of the statement `read` sends, which then reads no rows. */
+async function planOf(
+  read: (connection: Pick<Connection, "query">) => Promise<unknown>,
+): Promise<string[]> {
+  const details: string[] = [];
+  await read({
+    async query(sql, parameters) {
+      for (const row of await db.query(`EXPLAIN QUERY PLAN ${sql}`, parameters))
+        details.push(String(row.detail));
+      return [];
+    },
+  });
+  return details;
+}
+// One SEARCH line and no "USE TEMP B-TREE FOR ORDER BY": each read is bounded by its index and
+// already in the order it returns.
+it.for([
+  {
+    read: "one invoice's movements",
+    plan: () => planOf((c) => inventoryMovementsOfDocument(c, company, "AP-1")),
+    expected:
+      "SEARCH inventory_movements USING INDEX inventory_movements_document (company_id=? AND document_id=?)",
+  },
+  {
+    read: "a product's open layers",
+    plan: () => planOf((c) => openInventoryLayers(c, company, stock)),
+    expected:
+      "SEARCH inventory_layers USING INDEX inventory_layers_open (company_id=? AND product_id=?)",
+  },
+  {
+    read: "one issue's consumptions",
+    plan: () => planOf((c) => inventoryConsumptionsOfMovement(c, company, 1)),
+    expected:
+      "SEARCH inventory_consumptions USING PRIMARY KEY (company_id=? AND movement_sequence=?)",
+  },
+])("reads $read through its index, already in order", async ({ plan, expected }) => {
+  expect(await plan()).toEqual([expected]);
+});
+
 describe("triggers reject", () => {
   it("a movement of a product that is not stock", async () => {
     await expect(insertInventoryMovement(db, await movement({ product: "RENT" }))).rejects.toThrow(

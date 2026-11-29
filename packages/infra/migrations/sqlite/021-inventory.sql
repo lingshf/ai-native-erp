@@ -53,6 +53,8 @@ CREATE TABLE inventory_movements (
   FOREIGN KEY(company_id,journal_id) REFERENCES journal_entries(company_id,id)
 );
 CREATE INDEX inventory_movements_product_date ON inventory_movements(company_id,product_id,accounting_date,sequence);
+-- Reading one invoice's movements in posting order (inventory-reads.ts) is bounded by the invoice.
+CREATE INDEX inventory_movements_document ON inventory_movements(company_id,document_id,sequence);
 CREATE TRIGGER inventory_movements_stock_product BEFORE INSERT ON inventory_movements
 WHEN NOT EXISTS (SELECT 1 FROM trade_products WHERE company_id=NEW.company_id AND code=NEW.product_id AND type='stock')
 BEGIN SELECT RAISE(ABORT,'inventory movement needs a stock product'); END;

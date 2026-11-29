@@ -229,11 +229,7 @@ export function legacyFixture(
   const before = captureDirectory(directory);
   const target = join(directory, "snapshot");
   fs.mkdirSync(target);
-  const ledgers = {};
-  for (const [kind, source, file] of [
-    ["teaching", teaching, "teaching.sqlite"],
-    ["enterprise", enterprise, "erp.sqlite"],
-  ]) {
+  const snapshotLedger = (kind, source, file) => {
     const output = join(target, file);
     const db = new DatabaseSync(source, { readOnly: true });
     try {
@@ -243,13 +239,18 @@ export function legacyFixture(
     }
     const bytes = fs.readFileSync(output);
     assert.deepEqual([...bytes.subarray(18, 20)], [1, 1]);
-    ledgers[kind] = {
+    return {
       file,
       bytes: bytes.length,
       sha256: createHash("sha256").update(bytes).digest("hex"),
       ...inspectLedger(output, kind),
     };
-  }
+  };
+  // Both entries are named in the literal, so the manifest type carries them (LegacyImportSnapshot).
+  const ledgers = {
+    teaching: snapshotLedger("teaching", teaching, "teaching.sqlite"),
+    enterprise: snapshotLedger("enterprise", enterprise, "erp.sqlite"),
+  };
   const manifest = { version: 1, status: "verified", crossDatabaseAtomic: false, ledgers };
   fs.writeFileSync(join(target, "manifest.json"), JSON.stringify(manifest));
   assert.deepEqual(verifyLedgerSnapshot(target), manifest);

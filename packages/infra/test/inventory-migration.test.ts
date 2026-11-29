@@ -8,7 +8,8 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createSqliteStorage } from "../src/storage/index.ts";
-import { inventoryMigrationVersion } from "../src/storage/migrations.ts";
+import { inventoryMigrationVersion, migrateConnection } from "../src/storage/migrations.ts";
+import { sqliteBackend } from "../src/storage/sqlite.ts";
 import {
   columnsOf,
   copyLegacyLedgerRows,
@@ -29,6 +30,7 @@ const paths = [
 ];
 const inventoryObjects = [
   "index:inventory_layers_open",
+  "index:inventory_movements_document",
   "index:inventory_movements_product_date",
   "table:inventory_consumptions",
   "table:inventory_layers",
@@ -133,4 +135,31 @@ it("rejects an orphaned product reference and stays at the predecessor version",
 
   expect(schemaVersion(filename)).toBe(predecessorVersion);
   expect(schemaObjects(filename)).toEqual(objectsBefore);
+});
+
+// All pending migrations share one transaction, and SQLite only resets defer_foreign_keys at
+// COMMIT: without the explicit reset, every later migration would run with deferred checks.
+it("restores immediate foreign key checks before the next step of the migration transaction", async () => {
+  const filename = await olderCopy("posted", predecessorVersion, "reset");
+  const backend = sqliteBackend({ filename });
+  const db = await backend.acquire(false, true);
+  const deferredAtRecord: unknown[] = [];
+  try {
+    await db.begin();
+    await migrateConnection({
+      ...db,
+      async query(sql, parameters) {
+        if (sql.startsWith("INSERT INTO schema_migrations")) {
+          const [row] = await db.query("PRAGMA defer_foreign_keys");
+          deferredAtRecord.push(Number(row.defer_foreign_keys));
+        }
+        return db.query(sql, parameters);
+      },
+    });
+    await db.rollback();
+  } finally {
+    await db.release();
+    await backend.close();
+  }
+  expect(deferredAtRecord).toEqual([0]);
 });
