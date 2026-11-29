@@ -216,7 +216,13 @@ for (const [lang, theme] of langs)
     await shoot(page, `07-cancel-order-${tag}`, want);
     const linkTabs = await tabTo(page, (f) => f.tag === "A" && hrefs.includes(f.href), "later invoice link");
     const linkHref = (await focused(page)).href;
+    // The cancel draft is unsaved, so the page's leave guard asks first; Playwright would dismiss it.
+    const guard = page.waitForEvent("dialog");
     await page.keyboard.press("Enter");
+    const leave = await guard;
+    must(leave.type() === "confirm", `leave guard ${leave.type()}`);
+    const leaveText = leave.message();
+    await leave.accept();
     const linkedId = new URLSearchParams(linkHref.split("?")[1]).get("invoice");
     // The list rewrites its filters into the address, so compare the `invoice` parameter, not the whole hash.
     await page.waitForFunction(
@@ -226,7 +232,7 @@ for (const [lang, theme] of langs)
     const detail = page.getByRole("dialog");
     await detail.waitFor();
     const detailText = await detail.textContent();
-    log.push({ scene: `${tag} cancel order`, text: laterText, hrefs, tabs: linkTabs, opened: linkHref, hash: await page.evaluate(() => location.hash), detail: detailText.slice(0, 160) });
+    log.push({ scene: `${tag} cancel order`, text: laterText, hrefs, tabs: linkTabs, opened: linkHref, leaveGuard: leaveText, hash: await page.evaluate(() => location.hash), detail: detailText.slice(0, 160) });
     await shoot(page, `08-cancel-link-opened-${tag}`, want);
     await context.close();
 
