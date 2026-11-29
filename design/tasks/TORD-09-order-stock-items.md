@@ -6,13 +6,14 @@
     - `packages/web/src/trade-orders/order-option-lists.tsx`：`orderOptions` 的商品过滤（`:21-25`）；
     - `packages/web/src/trade-orders/order-messages.tsx`：`OrderSavedNotice` 的 `<a>`（`:44`）改为路由器 `Link`。
   - 新增测试文件（预先允许，不另申请）：
-    - `packages/web/test/trade-orders-stock.test.tsx`：建议列表、报价页建议、保存提示 `Link`、侧栏 `NavLink` 离开确认次数、`href="#/` 守卫；
+    - `packages/web/test/trade-orders-stock.test.tsx`：建议列表、报价页建议、保存提示 `Link`、`href="#/` 守卫（侧栏离开确认不在此重复，见下一条）；
     - `packages/infra/test/application/trade-order-stock-invoicing.test.ts`：订单 → 发票的库存过账、在库不足、报价转单跨税率。
-  - 改动已有测试（只改一处断言的前提，不加用例）：`packages/web/test/trade-orders.test.tsx:66-70`（见“受影响的 e2e 断言”）。
+  - 改动已有测试（不加用例，净增 0 行）：`packages/web/test/trade-orders.test.tsx:183`，把 `expect(confirm).toHaveBeenCalledWith(t("tord.leaveConfirm"))` 原处改为 `expect(confirm.mock.calls).toEqual([[t("tord.leaveConfirm")]])`，即“恰好一次、文字相同”（验收 6b）。同一用例 `:168-189` 的其余断言不动。
+  - 改动已有测试夹具：`packages/web/test/trade-orders-fixtures.ts`（202 行，不是热点）只追加一个启用的库存商品与一个停用的库存商品（`type: "stock"`，写法照已有费用商品夹具），净增 ≤ 40 行，不改已有夹具。infra 测试支撑文件 `packages/infra/test/support/inventory-ledger.ts`、`trade-ledger.ts` **只读**：库存订单行在新测试文件中用 `order({ lines: [...] })`（`trade-ledger.ts:202-234`，`lines` 可覆盖）构造，不改这两个文件。
   - 共享单文件：`scripts/test-shard-weights.json`（登记上面两个新文件）。与 PROC-10 共用，**PROC-10 先合并**，本任务 rebase 后重新登记（[S35 泳道](S35.md#泳道按冲突域)）。
   - 取证：`design/tasks/TORD-09-evidence/`（R3 脚本与截图，D446 例外，不属于产品代码），必须使用 PROC-10 的 `scripts/r3/dialogs.mjs`。
   - 受影响的 e2e 断言：
-    - 必须继续成立：`packages/web/test/trade-orders.test.tsx:66-70`（保存提示中的链接，`href` 仍为 `#/trade-invoices`：`Link` 在 `HashRouter` 下渲染的 `href` 带 `#`）；`:168-189`（未保存草稿点侧栏发票链接时确认，取消后草稿不变）；`packages/infra/test/support/trade-gui/scenario/orders.ts:16`（订单 GUI 场景用 datalist 组合框录入商品，选项变多不影响按编码录入）。
+    - 必须继续成立：`packages/web/test/trade-orders.test.tsx:66-70`（保存提示中的链接，`href` 仍为 `#/trade-invoices`：`Link` 在 `HashRouter` 下渲染的 `href` 带 `#`）；`:168-189`（未保存草稿点侧栏发票链接时确认，取消后草稿不变；本任务只把 `:183` 收紧为恰好一次）；`packages/infra/test/support/trade-gui/scenario/orders.ts:16`（订单 GUI 场景用 datalist 组合框录入商品，选项变多不影响按编码录入）。
     - 须随本任务改：无。检索：`git grep -n "tord-product-options\|toInvoices\|#/trade-invoices" -- packages/web/test packages/infra/test`，命中只有上面几处与 `trade-orders.test.tsx:188,832,1459`（地址断言，与本任务无关）。
   - 受影响的文档（同 PR 修改）：
     - `docs/user/inventory.md:23`：删去“订单页不列库存商品”，改为“订单页与报价页的建议列表含库存商品；保存订单不查库存，开票过账时才按库存规则校验”；
@@ -77,7 +78,7 @@
 | 4 | 不查库存：在库为 0 时，含 `BOLT` 数量 10 的销售订单与报价都能保存 | 集成 | Linux CI | 新增：`saves orders and quotes regardless of stock on hand` |
 | 5 | 报价转单：报价日 2026-03-01（VAT 13%）含 `BOLT` 行，订单日 2026-03-20（VAT 9%）转单；订单行的商品、数量、单价、折扣、税码与报价相同；税额按 9% 计算，不断言净额、税额、总额与报价相等 | 集成 | Linux CI | 新增：`converts a stock quote keeping its inputs and taxing on the order date` |
 | 6a | 保存后用键盘 Tab 到“前往发票页”并按 Enter，进入发票页，`window.confirm` 调用 0 次 | 单元（jsdom） | Linux CI | 新增：`opens invoices from the saved notice without asking` |
-| 6b | 草稿有改动时点侧栏 `NavLink`“采购与销售发票”（`packages/web/src/App.tsx:227`；S35 计划第 6 条引的 `:3,206-215` 有误，以此为准），`window.confirm` 恰好 1 次（`toHaveBeenCalledTimes(1)`）；取消后地址仍为 `#/trade-orders`，草稿不变 | 单元（jsdom） | Linux CI | 新增：`asks exactly once when leaving a dirty draft through the sidebar`（`trade-orders.test.tsx:168-189` 继续成立，不改） |
+| 6b | 草稿有改动时点侧栏 `NavLink`“采购与销售发票”（`packages/web/src/App.tsx:227`；S35 计划第 6 条引的 `:3,206-215` 有误，以此为准），`window.confirm` 恰好 1 次、文字为 `tord.leaveConfirm`；取消后地址仍为 `#/trade-orders`，草稿不变 | 单元（jsdom） | Linux CI | 已有 `asks before leaving an unsaved draft`（`trade-orders.test.tsx:168-189`），`:183` 原处收紧，不新增同路径用例 |
 | 6c | 6a、6b 的同一行为在真实 Chrome 中成立：6a 弹窗 0 次，6b 恰好 1 次 | 真实 Chrome（R3） | Windows 本机，D442 时段 1 | `design/tasks/TORD-09-evidence/capture-tord09.mjs`（新增），用 `scripts/r3/dialogs.mjs` 声明每步期待的对话框 |
 | 7 | `packages/web/src` 中没有 `href="#/`；测试读取源码检索，命中时报出文件与行号 | 单元 | Linux CI | 新增：`keeps in-app links on the router` |
 | 8 | 范围：`git diff --stat origin/main` 不含 `packages/core`、`packages/infra/src`、迁移、`ui/*-labels.ts` | `git diff` | — | PR 正文附输出 |
@@ -93,8 +94,8 @@
 
 ## 可读性
 
-- **热点文件**（路线图 §5 ③，`wc -l` 实测于 `1fb06d3`）：`packages/web/test/trade-orders.test.tsx` 1787 行，本任务允许净增 **0**（`:66-70` 继续成立，无需改；新用例一律进新文件）。其余被改文件不是热点：`order-option-lists.tsx` 66 行、`order-messages.tsx` 80 行、`scripts/test-shard-weights.json`、`docs/user/trade.md`、`docs/user/inventory.md`；`CHANGELOG.md` 是热点但只在 `[Unreleased]` 加条目，净增远小于 ③ 的上限。
-- **结构要求**（② ④）：类型判断写成一个按方向返回允许类型集合的小函数（例如 `allowedProductTypes(side)`），`orderOptions` 只调用它，不在 JSX 中写条件。两个新测试文件复用 `packages/infra/test/support/inventory-ledger.ts` 与 `packages/web/test/trade-orders-fixtures.ts`，新增的库存商品夹具放进 `trade-orders-fixtures.ts`，不复制种子；订单 → 发票 → 过账的断言流程若在新文件中出现第三次，抽成文件内具名函数。
+- **热点文件**（路线图 §5 ③，`wc -l` 实测于 `1fb06d3`）：`packages/web/test/trade-orders.test.tsx` 1787 行，本任务允许净增 **0**（只改 `:183` 一行；`:66-70` 继续成立，无需改；新用例一律进新文件）。其余被改文件不是热点：`order-option-lists.tsx` 66 行、`order-messages.tsx` 80 行、`trade-orders-fixtures.ts` 202 行（净增 ≤ 40）、`scripts/test-shard-weights.json`、`docs/user/trade.md`、`docs/user/inventory.md`；`CHANGELOG.md` 是热点但只在 `[Unreleased]` 加条目，净增远小于 ③ 的上限。
+- **结构要求**（② ④）：类型判断写成一个按方向返回允许类型集合的小函数（例如 `allowedProductTypes(side)`），`orderOptions` 只调用它，不在 JSX 中写条件。两个新测试文件复用 `packages/infra/test/support/inventory-ledger.ts`、`trade-ledger.ts`（只读）与 `packages/web/test/trade-orders-fixtures.ts`，新增的库存商品夹具只放进 `trade-orders-fixtures.ts`（写入范围见冲突域），不在测试文件里复制种子；订单 → 发票 → 过账的断言流程若在新文件中出现第三次，抽成文件内具名函数。
 - **搬移类任务**：不适用，无搬移。
 - **验收**：PR 正文“可读性”一节按路线图 §5 ①–⑥ 填写。
 
@@ -109,7 +110,7 @@
 
 | 验收 | 证据类型 | 命令或产物 | 取证位置 | 核对人 |
 | --- | --- | --- | --- | --- |
-| 1、6a、6b、7 | jsdom 测试 | `npx vitest run --project web packages/web/test/trade-orders-stock.test.tsx`，附汇总行 | 本机 + CI 成功 run（PR verify） | QA |
+| 1、6a、6b、7 | jsdom 测试 | `npx vitest run --project web packages/web/test/trade-orders-stock.test.tsx packages/web/test/trade-orders.test.tsx`，附汇总行；6b 另附 `git diff --numstat` 中 `trade-orders.test.tsx` 为 `1 1` | 本机 + CI 成功 run（PR verify） | QA |
 | 2–5 | SQLite 集成 | `npx vitest run --project infra packages/infra/test/application/trade-order-stock-invoicing.test.ts`，附汇总行 | 本机 + CI 成功 run | QA |
 | 6c、10 | 真实 Chrome | `capture-tord09.mjs` 日志（含每步对话框记录）与截图 | Windows 本机，D442 时段 1（PROC-10 合并、本分支 rebase 之后） | QA |
 | 8、9 | diff | `git diff --stat origin/main` | PR 正文 | Reviewer |
