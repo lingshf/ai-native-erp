@@ -10,7 +10,6 @@ on:
         description: Full 40-digit SHA of the commit to pack
         required: true
         type: string
-  pull_request: # PROBE ONLY (CI-05 decision 1): removed before merge
 
 permissions:
   contents: read
@@ -23,10 +22,6 @@ jobs:
     runs-on: windows-latest
     # Probe run 46249385612 took 1m37s and 2m13s per job; 15 leaves room for a cold npm cache.
     timeout-minutes: 15
-    strategy: # PROBE ONLY: PR head, and 1fb06d3 which has no pack script
-      fail-fast: false
-      matrix:
-        probe-target: [pr-head, 1fb06d3b1293728f299871bbcff22a4cf50d61b5]
     steps:
       - name: Resolve tool and target commits
         id: refs
@@ -35,13 +30,10 @@ jobs:
           EVENT: ${{ github.event_name }}
           WORKFLOW_SHA: ${{ github.sha }}
           INPUT_COMMIT: ${{ inputs.commit }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }} # PROBE ONLY
-          PROBE_TARGET: ${{ matrix.probe-target }} # PROBE ONLY
           GH_TOKEN: ${{ github.token }}
         run: |
           switch ($env:EVENT) {
             'workflow_dispatch' { $tool = $env:WORKFLOW_SHA; $target = $env:INPUT_COMMIT }
-            'pull_request' { $tool = $env:PR_HEAD; $target = if ($env:PROBE_TARGET -eq 'pr-head') { $env:PR_HEAD } else { $env:PROBE_TARGET } } # PROBE ONLY
             default { throw "unsupported event: $env:EVENT" }
           }
           if ($target -cnotmatch '^[0-9a-f]{40}$') { throw "commit must be a full 40-digit lowercase hex SHA: '$target'" }
