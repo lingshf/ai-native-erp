@@ -187,19 +187,31 @@ export function ledgerAt018(filename: string): Promise<void> {
 export function ledgerAt019(filename: string): Promise<void> {
   return ledgerBefore(filename, "TINV-09", 19);
 }
-// Applies every pending migration in order until the first script that mentions `marker`, which
-// is rejected with its whole transaction step; the ledger is left at `version`.
-async function ledgerBefore(filename: string, marker: string, version: number): Promise<void> {
+/** Runs the real migrations on a new file up to and including `version`, and stops there. */
+export function ledgerAtVersion(filename: string, version: number): Promise<void> {
+  let scripts = 0;
+  return migrateUntil(filename, () => scripts++ === version, version);
+}
+function ledgerBefore(filename: string, marker: string, version: number): Promise<void> {
+  return migrateUntil(filename, (sql) => sql.includes(marker), version);
+}
+// Applies every pending migration in order until the first script for which `stopBefore` holds,
+// which is rejected with its whole transaction step; the ledger is left at `version`.
+async function migrateUntil(
+  filename: string,
+  stopBefore: (sql: string) => boolean,
+  version: number,
+): Promise<void> {
   const backend = sqliteBackend({ filename });
   const db = await backend.acquire(false, true),
-    stop = Error(`stop before ${marker}`);
+    stop = Error(`stop after version ${version}`);
   try {
     await db.begin();
     await assert.rejects(
       migrateConnection({
         ...db,
         async script(sql) {
-          if (sql.includes(marker)) throw stop;
+          if (stopBefore(sql)) throw stop;
           await db.script(sql);
         },
       }),
@@ -220,7 +232,8 @@ async function ledgerBefore(filename: string, marker: string, version: number): 
  * for row (all columns) and that no foreign key is broken. Tables the older target does not have
  * yet (e.g. 019's trade_order_invoicing) are skipped: its upgrade must create them. Rows produced
  * by INSERT triggers in the target (e.g. 019's 'none' seed per order) are replaced by the copied
- * ones; REPLACE fires no DELETE trigger while recursive_triggers is off.
+ * ones; REPLACE fires no DELETE trigger while recursive_triggers is off. Only the target's columns
+ * are copied; columns the source added later (e.g. INV-01a's product accounts) must be NULL.
  */
 export function copyLedgerRows(source: string, target: string): void {
   const db = new Database(target);
@@ -233,6 +246,7 @@ export function copyLedgerRows(source: string, target: string): void {
       )
       .pluck()
       .all() as string[];
+    const columns = new Map(tables.map((table) => [table, sharedColumns(db, table)]));
     // INSERT triggers check cross-table state (e.g. a seal needs its journal lines), so a table
     // rejected in one pass is retried after the others; each failed statement rolls back alone.
     db.transaction(() => {
@@ -242,7 +256,9 @@ export function copyLedgerRows(source: string, target: string): void {
       while (pending.length) {
         const failed = pending.filter((table) => {
           try {
-            db.exec(`INSERT OR REPLACE INTO main."${table}" SELECT * FROM src."${table}"`);
+            db.exec(
+              `INSERT OR REPLACE INTO main."${table}"(${columns.get(table)}) SELECT ${columns.get(table)} FROM src."${table}"`,
+            );
             return false;
           } catch {
             return true;
@@ -252,28 +268,40 @@ export function copyLedgerRows(source: string, target: string): void {
         pending = failed;
       }
     })();
-    for (const table of tables)
-      assert.equal(
-        db.prepare(`SELECT count(*) FROM main."${table}"`).pluck().get(),
-        db.prepare(`SELECT count(*) FROM src."${table}"`).pluck().get(),
-        table,
-      );
-    for (const table of tables)
-      assert.deepEqual(
-        db.prepare(`SELECT * FROM main."${table}" EXCEPT SELECT * FROM src."${table}"`).all(),
-        [],
-        table,
-      );
-    for (const table of tables)
-      assert.deepEqual(
-        db.prepare(`SELECT * FROM src."${table}" EXCEPT SELECT * FROM main."${table}"`).all(),
-        [],
-        table,
-      );
+    for (const [table, list] of columns) assertSameRows(db, table, list);
     db.exec("DETACH DATABASE src");
     db.pragma("foreign_keys = ON");
     assert.deepEqual(db.pragma("foreign_key_check"), []);
   } finally {
     db.close();
   }
+}
+
+// main."table" equals src."table" on `columns`: same row count, and no row only on either side.
+function assertSameRows(db: Database.Database, table: string, columns: string): void {
+  const count = (schema: string) =>
+    db.prepare(`SELECT count(*) FROM ${schema}."${table}"`).pluck().get();
+  const only = (schema: string, other: string) =>
+    db
+      .prepare(
+        `SELECT ${columns} FROM ${schema}."${table}" EXCEPT SELECT ${columns} FROM ${other}."${table}"`,
+      )
+      .all();
+  assert.equal(count("main"), count("src"), table);
+  assert.deepEqual(only("main", "src"), [], table);
+  assert.deepEqual(only("src", "main"), [], table);
+}
+
+// The target's column list for `table`, after asserting every source-only column is NULL.
+function sharedColumns(db: Database.Database, table: string): string {
+  const names = (schema: string) =>
+    db.prepare(`SELECT name FROM ${schema}.pragma_table_info(?)`).pluck().all(table) as string[];
+  const target = names("main");
+  for (const extra of names("src").filter((name) => !target.includes(name)))
+    assert.equal(
+      db.prepare(`SELECT count(*) FROM src."${table}" WHERE "${extra}" IS NOT NULL`).pluck().get(),
+      0,
+      `${table}.${extra}`,
+    );
+  return target.map((name) => `"${name}"`).join(",");
 }

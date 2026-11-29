@@ -104,6 +104,31 @@ const filenames = [
   "018-trade-invoice-filters.sql",
   "019-trade-order-invoicing.sql",
   "020-trade-order-invoicing-credits.sql",
+  "021-inventory.sql",
+];
+const inventoryMigration = "021-inventory.sql";
+export const inventoryMigrationVersion = filenames.indexOf(inventoryMigration) + 1;
+// The inventory migration rebuilds this parent table (design/inventory-design.md §7).
+const rebuiltParentTable = "trade_products";
+const inventoryNames = [
+  ...["inventory_movements", "inventory_layers", "inventory_consumptions"].map(
+    (name) => `table:${name}`,
+  ),
+  "index:inventory_movements_product_date",
+  "index:inventory_movements_document",
+  "index:inventory_layers_open",
+  ...[
+    "inventory_movements_stock_product",
+    "inventory_movements_reversal_source",
+    "inventory_layers_receipt",
+    "inventory_layers_remaining_only",
+    "inventory_layers_no_delete",
+    ...["inventory_movements", "inventory_consumptions"].flatMap((name) => [
+      `${name}_no_update`,
+      `${name}_no_delete`,
+    ]),
+    "inventory_consumptions_issue",
+  ].map((name) => `trigger:${name}`),
 ];
 // TORD-06 / TINV-09: migrations after which every stored order invoicing status is recomputed.
 const invoicingBackfills = new Set([
@@ -409,6 +434,7 @@ export async function inspectSchema(
             "trigger:trade_orders_invoicing_seed",
           ]
         : []),
+      ...(latest >= inventoryMigrationVersion ? inventoryNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");
@@ -445,6 +471,28 @@ async function backfillOrderInvoicing(connection: Connection) {
     await refreshTradeOrderInvoicing(connection, company, orderIds);
 }
 
+// INV-01a: migrations run inside BEGIN IMMEDIATE with foreign keys on (sqlite.ts, core.ts), where
+// PRAGMA foreign_keys=OFF is ignored. Rebuilding a referenced parent therefore runs with deferred
+// foreign keys; afterwards the parent and every table referencing it must check clean, otherwise
+// the whole migration transaction is rolled back. Setting defer_foreign_keys (either way) discards
+// the deferred violations counted so far (SQLite 3.53.4 of better-sqlite3 13.0.3), so the checks
+// run before the reset. They cover all the script can violate: it only writes trade_products rows,
+// and statements before it ran with immediate checks. The reset is explicit because SQLite only
+// clears the pragma at COMMIT, and every later pending migration runs in this same transaction.
+async function rebuildingParent(connection: Connection, run: () => Promise<void>) {
+  await connection.query("PRAGMA defer_foreign_keys=ON");
+  await run();
+  const children = await connection.query(
+    "SELECT DISTINCT m.name FROM sqlite_schema m, pragma_foreign_key_list(m.name) f WHERE m.type='table' AND f.\"table\"=? ORDER BY m.name",
+    [rebuiltParentTable],
+  );
+  for (const table of [rebuiltParentTable, ...children.map((row) => String(row.name))]) {
+    const violations = await connection.query(`PRAGMA foreign_key_check("${table}")`);
+    if (violations.length) throw new StorageError("SCHEMA_MISMATCH");
+  }
+  await connection.query("PRAGMA defer_foreign_keys=OFF");
+}
+
 export async function migrateConnection(connection: Connection): Promise<void> {
   const applied = await inspectSchema(connection, true);
   for (let index = applied; index < filenames.length; index++) {
@@ -453,7 +501,9 @@ export async function migrateConnection(connection: Connection): Promise<void> {
       filenames[index] === "011-trade-settlements.sql"
         ? await recoverLegacyTradeTerms(connection)
         : [];
-    await connection.script(current.sql);
+    if (filenames[index] === inventoryMigration)
+      await rebuildingParent(connection, () => connection.script(current.sql));
+    else await connection.script(current.sql);
     for (const terms of legacyTerms)
       await connection.query(
         "INSERT INTO trade_invoice_terms(company_id,item_id,discount_percent,allow_partial_discount) VALUES(?,?,?,?)",

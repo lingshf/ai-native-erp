@@ -525,7 +525,7 @@ describe("trade master HTTP and SQLite", () => {
         "INSERT INTO trade_parties SELECT company_id,?, ?, active,revision,valid_from,valid_to,role,ap_profile,ar_profile,terms,allowed_tax_codes,default_dimensions FROM trade_parties WHERE company_id='DEFAULT' AND code='A'",
       );
       const insertProduct = db.prepare(
-        "INSERT INTO trade_products SELECT company_id,?, ?, active,revision,valid_from,valid_to,type,expense_account,revenue_account,allowed_tax_codes,default_dimensions FROM trade_products WHERE company_id='DEFAULT' AND code='A'",
+        "INSERT INTO trade_products(company_id,code,name,active,revision,valid_from,valid_to,type,expense_account,revenue_account,allowed_tax_codes,default_dimensions) SELECT company_id,?, ?, active,revision,valid_from,valid_to,type,expense_account,revenue_account,allowed_tax_codes,default_dimensions FROM trade_products WHERE company_id='DEFAULT' AND code='A'",
       );
       db.transaction(() => {
         for (let index = 1; index < 200; index++) {
