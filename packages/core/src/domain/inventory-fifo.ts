@@ -204,11 +204,13 @@ export function restore(
   layers: readonly FifoLayer[],
   consumptions: readonly FifoConsumption[],
 ): FifoLayer[] {
-  requireRestorable(layers, consumptions);
-  return consumptions.reduce(
-    (current, consumption) => current.map((layer) => restoredLayer(layer, consumption)),
-    [...layers],
-  );
+  const bySequence = new Map(layers.map((layer) => [layer.sequence, layer]));
+  requireRestorable(bySequence, consumptions);
+  for (const consumption of consumptions) {
+    const layer = bySequence.get(consumption.layerSequence) ?? invalid("layer");
+    bySequence.set(layer.sequence, restoredLayer(layer, consumption));
+  }
+  return layers.map((layer) => bySequence.get(layer.sequence) ?? layer);
 }
 
 /**
@@ -261,13 +263,13 @@ function withRemaining(layer: FifoLayer, quantityDelta: number, costDelta: numbe
 }
 
 function requireRestorable(
-  layers: readonly FifoLayer[],
+  bySequence: ReadonlyMap<number, FifoLayer>,
   consumptions: readonly FifoConsumption[],
 ): void {
   for (const consumption of consumptions) {
     requireQuantity(consumption.quantityMicros);
     requireCost(consumption.costMinor);
-    const layer = layers.find((candidate) => candidate.sequence === consumption.layerSequence);
+    const layer = bySequence.get(consumption.layerSequence);
     if (!layer) invalid("layer");
     if (layer.inventoryAccount !== consumption.inventoryAccount) invalid("layer-account");
   }
@@ -275,7 +277,6 @@ function requireRestorable(
 
 /** A restore that would lift a layer above its original quantity or cost is rejected. */
 function restoredLayer(layer: FifoLayer, consumption: FifoConsumption): FifoLayer {
-  if (layer.sequence !== consumption.layerSequence) return layer;
   const restored = withRemaining(layer, consumption.quantityMicros, consumption.costMinor);
   if (
     restored.remainingQuantityMicros > restored.originalQuantityMicros ||

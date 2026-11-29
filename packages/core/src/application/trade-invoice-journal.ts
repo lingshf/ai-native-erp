@@ -9,10 +9,12 @@ import {
   type TradeConfig,
   type TradeDocumentLine,
   type TradeInvoiceCommand,
+  type TradeInventoryPlan,
   type TradeInvoiceLineInput,
   type TradeLineMatch,
 } from "@erp/core/domain";
 import { invoiceTaxPosting, type InvoiceResolvedLine } from "./trade-invoice-calculation.ts";
+import { inventoryIssuePostings } from "./trade-inventory-journal.ts";
 
 export interface InvoiceJournalInput {
   readonly command: TradeInvoiceCommand;
@@ -21,6 +23,7 @@ export interface InvoiceJournalInput {
   readonly resolved: readonly InvoiceResolvedLine[];
   readonly calculation: TradeCalculation;
   readonly matches: readonly TradeLineMatch[];
+  readonly inventory: TradeInventoryPlan;
   readonly scale: number;
 }
 
@@ -66,7 +69,8 @@ function journalLinePusher(scale: number): Pusher {
 }
 
 /**
- * Two passes: every control-account line first, then each line's expense / revenue and tax lines.
+ * Three passes: every control-account line first, then each line's expense / revenue and tax lines,
+ * then a sale's cost of sales lines, one per account and dimension group (D662).
  * `confirm` reads the open item's control line through `controlIndexes[0]`.
  */
 export function invoiceJournalLines(input: InvoiceJournalInput): InvoiceJournalLines {
@@ -78,14 +82,28 @@ export function invoiceJournalLines(input: InvoiceJournalInput): InvoiceJournalL
   const lines: TradeDocumentLine[] = command.lines.map((line, index) =>
     pushDocumentLine(input, pusher, lineSide, line, index),
   );
+  const group = (index: number) =>
+    sortedJson([command.lines[index].dimensions, lineDefaults(input, index)]);
+  for (const { index, account, side, minor } of inventoryIssuePostings(input.inventory, group))
+    pusher.push(account, side, minor, command.lines[index].dimensions, lineDefaults(input, index));
   return { journalLines: pusher.journalLines, master: pusher.master, controlIndexes, lines };
 }
 
+/** Lines with the same explicit and default dimensions resolve to the same journal dimensions. */
+const sortedJson = (maps: readonly DimensionMap[]): string =>
+  JSON.stringify(maps.map((map) => Object.entries(map).sort(([a], [b]) => (a < b ? -1 : 1))));
+
+/** Master-data default dimensions of one invoice line: the party's, overridden by the product's. */
+function lineDefaults({ party, resolved }: InvoiceJournalInput, index: number): DimensionMap {
+  return { ...party.data.defaultDimensions, ...resolved[index].product.data.defaultDimensions };
+}
+
 function pushControlLines(
-  { command, party, profile, resolved, calculation }: InvoiceJournalInput,
+  input: InvoiceJournalInput,
   { journalLines, push }: Pusher,
   controlSide: "debit" | "credit",
 ): number[] {
+  const { command, profile, calculation } = input;
   const controlIndexes: number[] = [];
   for (const [index, line] of command.lines.entries()) {
     if (!calculation.lines[index].gross) continue;
@@ -95,22 +113,23 @@ function pushControlLines(
       controlSide,
       calculation.lines[index].gross,
       line.dimensions,
-      { ...party.data.defaultDimensions, ...resolved[index].product.data.defaultDimensions },
+      lineDefaults(input, index),
     );
   }
   return controlIndexes;
 }
 
 function pushDocumentLine(
-  { command, party, resolved, calculation, matches }: InvoiceJournalInput,
+  input: InvoiceJournalInput,
   { push }: Pusher,
   lineSide: "debit" | "credit",
   line: TradeInvoiceLineInput,
   index: number,
 ): TradeDocumentLine {
+  const { command, resolved, calculation, matches } = input;
   const calc = calculation.lines[index];
-  const { product, account, tax } = resolved[index];
-  const defaults = { ...party.data.defaultDimensions, ...product.data.defaultDimensions };
+  const { account, tax } = resolved[index];
+  const defaults = lineDefaults(input, index);
   push(
     account,
     lineSide,

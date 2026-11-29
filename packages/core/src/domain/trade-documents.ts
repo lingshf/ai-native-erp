@@ -31,7 +31,8 @@ export interface TradeDocumentIssue {
     | "converted"
     | "inventoryDateOrder"
     | "inventoryCancelOrder"
-    | "inventoryCreditUnsupported";
+    | "inventoryCreditUnsupported"
+    | "inventoryInsufficientStock";
 }
 export function tradeDocumentError(
   path: string,
@@ -192,7 +193,7 @@ export interface OpenItem {
   readonly status: "open" | "settled" | "cancelled";
   readonly revision: number;
 }
-/** INV-03: what one stock line receives; INV-04 adds the issue variant (cost of sales, margin). */
+/** INV-03: what one stock line of a purchase receives. */
 export interface TradeInventoryReceiptLine {
   readonly kind: "receipt";
   readonly lineId: string;
@@ -202,7 +203,26 @@ export interface TradeInventoryReceiptLine {
   readonly inventoryAccount: string;
   readonly cost: number;
 }
-export type TradeInventoryLine = TradeInventoryReceiptLine;
+/** INV-04: what one issue takes from one layer, credited to the layer's fixed account (D655). */
+export interface TradeInventoryConsumption {
+  readonly layerSequence: number;
+  readonly inventoryAccount: string;
+  readonly quantity: string;
+  readonly cost: number;
+}
+/** INV-04: what one stock line of a sale issues, its FIFO cost of sales and margin (net − cost). */
+export interface TradeInventoryIssueLine {
+  readonly kind: "issue";
+  readonly lineId: string;
+  readonly lineNo: number;
+  readonly product: string;
+  readonly quantity: string;
+  readonly cogsAccount: string;
+  readonly cost: number;
+  readonly margin: number;
+  readonly consumptions: readonly TradeInventoryConsumption[];
+}
+export type TradeInventoryLine = TradeInventoryReceiptLine | TradeInventoryIssueLine;
 export interface TradeInventoryPlan {
   readonly lines: readonly TradeInventoryLine[];
 }

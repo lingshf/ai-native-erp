@@ -1,4 +1,4 @@
-// INV-03: the inventory rows and the reads / writes trade posting needs, always inside the
+// INV-03/INV-04: the inventory rows and the reads / writes trade posting needs, always inside the
 // posting transaction. Infra storage maps these to `inventory_*` (migration 021).
 import type { InventoryMovementKind } from "./inventory.ts";
 
@@ -75,10 +75,19 @@ export interface TradeInventoryRepository {
     readonly documentId: string;
     readonly limit: number;
   }): Promise<string[]>;
-  inventoryLayer(company: string, sequence: number): Promise<InventoryLayer | null>;
+  /** The layers with these sequences, in sequence order; unknown sequences are absent. */
+  inventoryLayers(company: string, sequences: readonly number[]): Promise<InventoryLayer[]>;
+  /** INV-04: the products' layers with quantity left, per product oldest first (FIFO order). */
+  inventoryOpenLayers(company: string, products: readonly string[]): Promise<InventoryLayer[]>;
+  /** INV-04: what these issue movements took from each layer, by movement then layer. */
+  inventoryConsumptions(
+    company: string,
+    movementSequences: readonly number[],
+  ): Promise<InventoryConsumption[]>;
   /** Inserts one movement and returns its global sequence. */
   insertInventoryMovement(movement: NewInventoryMovement): Promise<number>;
   /** Opens the layer of a receipt movement with its whole quantity and cost remaining. */
   insertInventoryLayer(layer: NewInventoryLayer): Promise<void>;
+  insertInventoryConsumption(consumption: InventoryConsumption): Promise<void>;
   updateInventoryLayerRemaining(layer: InventoryLayerRemaining): Promise<void>;
 }

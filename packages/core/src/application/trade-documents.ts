@@ -60,9 +60,10 @@ import { writeInventoryCancel } from "./trade-inventory-cancel.ts";
 import { invoiceLineAccount } from "./trade-inventory-lines.ts";
 import {
   inventoryReceiptField,
-  planInventoryReceipt,
-  writeInventoryReceipt,
-} from "./trade-inventory-receipt.ts";
+  planInvoiceInventory,
+  writeInvoiceInventory,
+} from "./trade-inventory-invoice.ts";
+import { inventoryIssueAccountUses } from "./trade-inventory-journal.ts";
 import { invoiceDraft, invoiceJournalLines } from "./trade-invoice-journal.ts";
 import { invoicePoMatch, matchInvoiceOrder } from "./trade-invoice-order-match.ts";
 import {
@@ -804,7 +805,7 @@ export class TradeDocumentService {
       command.taxDate,
     );
     const calculation = calculateInvoice(command, company, resolved);
-    const inventory = await planInventoryReceipt(repo, command, resolved, calculation);
+    const inventory = await planInvoiceInventory(repo, command, resolved, calculation);
     const { order, matches } = await matchInvoiceOrder(repo, command, calculation);
     const poMatch = invoicePoMatch(command, order, matches);
     const { journalLines, master, controlIndexes, lines } = invoiceJournalLines({
@@ -814,14 +815,14 @@ export class TradeDocumentService {
       resolved,
       calculation,
       matches,
+      inventory,
       scale: company.scale,
     });
     const external = normalizeExternalInvoice(command.externalInvoice);
-    const accounts = await this.accountRoles(
-      repo,
-      command.company,
-      invoiceAccountRoleInputs(command, profile, resolved, calculation),
-    );
+    const accounts = await this.accountRoles(repo, command.company, [
+      ...invoiceAccountRoleInputs(command, profile, resolved, calculation),
+      ...inventoryIssueAccountUses(inventory),
+    ]);
     const draft = invoiceDraft(command, external, journalLines);
     const journal = await this.journals.adapter("TRADE").plan(repo, command.company, draft, master);
     const dueDate = addTradeDays(command.documentDate, terms.data.dueDays);
@@ -986,11 +987,9 @@ export class TradeDocumentService {
         },
       };
       await repo.insertTradeDocument(command.company, record);
-      await writeInventoryReceipt(
-        repo,
-        { ...command, journalId: record.journalId },
-        preview.inventory,
-      );
+      const { company, documentId, accountingDate } = command;
+      const posted = { company, documentId, accountingDate, journalId: record.journalId };
+      await writeInvoiceInventory(repo, posted, preview.inventory);
       await repo.businessAudit(
         command.company,
         journal.sourceRef,
