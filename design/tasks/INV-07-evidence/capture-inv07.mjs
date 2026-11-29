@@ -3,6 +3,8 @@
 // FIFO issue cost and a negative margin (AR); INSUFFICIENT_STOCK and INVENTORY_DATE_ORDER messages with the
 // keyboard path Tab → "Go to field" → Enter landing on the field; the adjustments page cancel rejection with
 // links to later invoices, opened by keyboard. zh/red and en/green, 1440 and 390 wide.
+// D670: opening the later-invoice link (shot 08) runs last, after shots 01–07 for every combination, and every
+// wait is bounded so a stuck dialog or navigation fails the run instead of hanging it.
 // Usage: node capture-inv07.mjs <address> <outDir> <yyyy-mm-dd>   (cwd = app worktree, for playwright)
 import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -44,6 +46,7 @@ const langs = [
 ];
 const widths = [1440, 390];
 const monthStart = `${day.slice(0, 7)}-01`;
+const WAIT_MS = 15_000;
 const expected = (e) =>
   /HTTP 400 POST \/api\/v1\/trade\/(invoices|actions)\/preview/u.test(e) || /status of 400/u.test(e);
 
@@ -57,6 +60,8 @@ async function contextFor(lang, theme, width) {
 }
 async function newPage(context, errors) {
   const page = await context.newPage();
+  page.setDefaultTimeout(WAIT_MS);
+  page.setDefaultNavigationTimeout(WAIT_MS);
   page.on("pageerror", (e) => errors.push(`pageerror ${e}`));
   page.on("console", (m) => m.type() === "error" && errors.push(`${m.text()} @ ${page.url()}`));
   page.on("response", (r) => r.status() >= 400 && errors.push(`HTTP ${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`));
@@ -125,17 +130,67 @@ async function openInvoices(page, want) {
   const got = await state(page);
   must(got.heading === L.title[want.lang], `invoice page heading ${JSON.stringify(got)}`);
 }
+/** Fails after `ms` instead of waiting forever; Playwright default timeouts do not cover a stalled keypress. */
+function within(ms, what, promise) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`timeout ${ms}ms: ${what}`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
 async function rejectionAlert(page, text) {
   const alert = page.getByRole("alert").filter({ hasText: text });
   await alert.first().waitFor();
   return alert.first();
 }
 
+async function cancelRejection(page, lang) {
+  await page.goto(`${base}/#/trade-adjustments?company=DEFAULT`);
+  await page.locator("#tadj-kind").selectOption("cancel");
+  const source = page.locator("#tadj-sourceId option", { hasText: "AP-STOCK" });
+  await source.waitFor({ state: "attached" });
+  await page.locator("#tadj-sourceId").selectOption(await source.getAttribute("value"));
+  if (await page.locator("#tadj-reason").count()) await page.locator("#tadj-reason").fill("Fictional cancellation");
+  await previewButton(page, lang).click();
+  const later = await rejectionAlert(page, L.laterInvoices[lang]);
+  const text = await later.textContent();
+  if (L.cancelOrder[lang]) must(text.includes(L.cancelOrder[lang]), `cancel order text ${text}`);
+  const hrefs = await later.getByRole("link").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  must(hrefs.length >= 1 && hrefs.every((h) => h.startsWith("#/trade-invoices?company=DEFAULT&invoice=")), `later links ${JSON.stringify(hrefs)}`);
+  return { text, hrefs };
+}
+/** Opens a later-invoice link by keyboard, accepting the unsaved-draft leave guard. */
+async function openLaterLink(page, hrefs) {
+  const tabs = await tabTo(page, (f) => f.tag === "A" && hrefs.includes(f.href), "later invoice link");
+  const href = (await focused(page)).href;
+  // With a dialog listener present, Enter stalls until the handler runs, so register it before pressing.
+  page.removeAllListeners("dialog");
+  let leave = null;
+  page.once("dialog", async (dialog) => {
+    leave = { type: dialog.type(), message: dialog.message() };
+    await dialog.accept();
+  });
+  await within(WAIT_MS, "Enter on later invoice link", page.keyboard.press("Enter"));
+  must(leave?.type === "confirm", `leave guard ${JSON.stringify(leave)}`);
+  const id = new URLSearchParams(href.split("?")[1]).get("invoice");
+  // The list rewrites its filters into the address, so compare the `invoice` parameter, not the whole hash.
+  await page.waitForFunction(
+    (wanted) => location.hash.startsWith("#/trade-invoices?") && new URLSearchParams(location.hash.split("?")[1]).get("invoice") === wanted,
+    id,
+    { timeout: WAIT_MS },
+  );
+  const detail = page.getByRole("dialog");
+  await detail.waitFor({ timeout: WAIT_MS });
+  return { tabs, opened: href, leaveGuard: leave.message, hash: await page.evaluate(() => location.hash), detail: (await detail.textContent()).slice(0, 160) };
+}
+
+const errorsByTag = new Map();
 for (const [lang, theme] of langs)
   for (const width of widths) {
     const tag = `${lang}-${theme}-${width}`;
     const want = { lang, theme, width };
     const errors = [];
+    errorsByTag.set(tag, errors);
 
     // Scene 1: AP receipt cost, then post and read the receipt list.
     let context = await contextFor(lang, theme, width);
@@ -198,55 +253,43 @@ for (const [lang, theme] of langs)
     await shoot(page, `06-date-order-focus-${tag}`, want);
     await context.close();
 
-    // Scene 5: adjustments cancel rejected by later invoices; open one by keyboard.
+    // Scene 5: adjustments cancel rejected by later invoices (the link is opened in the final pass).
     context = await contextFor(lang, theme, width);
     page = await newPage(context, errors);
-    await page.goto(`${base}/#/trade-adjustments?company=DEFAULT`);
-    await page.locator("#tadj-kind").selectOption("cancel");
-    const source = page.locator("#tadj-sourceId option", { hasText: "AP-STOCK" });
-    await source.waitFor({ state: "attached" });
-    await page.locator("#tadj-sourceId").selectOption(await source.getAttribute("value"));
-    if (await page.locator("#tadj-reason").count()) await page.locator("#tadj-reason").fill("Fictional cancellation");
-    await previewButton(page, lang).click();
-    const later = await rejectionAlert(page, L.laterInvoices[lang]);
-    const laterText = await later.textContent();
-    if (L.cancelOrder[lang]) must(laterText.includes(L.cancelOrder[lang]), `cancel order text ${laterText}`);
-    const hrefs = await later.getByRole("link").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
-    must(hrefs.length >= 1 && hrefs.every((h) => h.startsWith("#/trade-invoices?company=DEFAULT&invoice=")), `later links ${JSON.stringify(hrefs)}`);
+    const later = await cancelRejection(page, lang);
     await shoot(page, `07-cancel-order-${tag}`, want);
-    const linkTabs = await tabTo(page, (f) => f.tag === "A" && hrefs.includes(f.href), "later invoice link");
-    const linkHref = (await focused(page)).href;
-    // The cancel draft is unsaved, so the page's leave guard asks first. Swap the page-wide
-    // auto-dismiss for one accepting handler: with a listener present, Enter stalls until it runs.
-    page.removeAllListeners("dialog");
-    let leave = null;
-    page.once("dialog", async (dialog) => {
-      leave = { type: dialog.type(), message: dialog.message() };
-      await dialog.accept();
-    });
-    await page.keyboard.press("Enter");
-    must(leave?.type === "confirm", `leave guard ${JSON.stringify(leave)}`);
-    const leaveText = leave.message;
-    const linkedId = new URLSearchParams(linkHref.split("?")[1]).get("invoice");
-    // The list rewrites its filters into the address, so compare the `invoice` parameter, not the whole hash.
-    await page.waitForFunction(
-      (id) => location.hash.startsWith("#/trade-invoices?") && new URLSearchParams(location.hash.split("?")[1]).get("invoice") === id,
-      linkedId,
-    );
-    const detail = page.getByRole("dialog");
-    await detail.waitFor();
-    const detailText = await detail.textContent();
-    log.push({ scene: `${tag} cancel order`, text: laterText, hrefs, tabs: linkTabs, opened: linkHref, leaveGuard: leaveText, hash: await page.evaluate(() => location.hash), detail: detailText.slice(0, 160) });
-    await shoot(page, `08-cancel-link-opened-${tag}`, want);
+    log.push({ scene: `${tag} cancel order`, text: later.text, hrefs: later.hrefs });
     await context.close();
-
-    const unexpected = errors.filter((e) => !expected(e));
-    check(`${tag} no unexpected console/HTTP errors`, unexpected.length === 0, unexpected);
-    must(!unexpected.some((e) => e.startsWith("pageerror")), `${tag} page errors ${JSON.stringify(unexpected)}`);
-    log.push({ scene: `${tag} errors`, expected: errors.filter(expected).length, unexpected });
   }
 
+// Final pass (D670): open a later invoice from the cancel rejection, after all other shots exist.
+let linkFailure = null;
+try {
+  for (const [lang, theme] of langs)
+    for (const width of widths) {
+      const tag = `${lang}-${theme}-${width}`;
+      const want = { lang, theme, width };
+      const context = await contextFor(lang, theme, width);
+      const page = await newPage(context, errorsByTag.get(tag));
+      const later = await cancelRejection(page, lang);
+      log.push({ scene: `${tag} cancel link`, ...(await openLaterLink(page, later.hrefs)) });
+      await shoot(page, `08-cancel-link-opened-${tag}`, want);
+      await context.close();
+    }
+} catch (error) {
+  linkFailure = String(error?.stack ?? error);
+  console.log(`LINK-STEP-FAILED: ${linkFailure}`);
+}
+
+for (const [tag, errors] of errorsByTag) {
+  const unexpected = errors.filter((e) => !expected(e));
+  check(`${tag} no unexpected console/HTTP errors`, unexpected.length === 0, unexpected);
+  must(!unexpected.some((e) => e.startsWith("pageerror")), `${tag} page errors ${JSON.stringify(unexpected)}`);
+  log.push({ scene: `${tag} errors`, expected: errors.filter(expected).length, unexpected });
+}
+
 await browser.close();
-await writeFile(join(out, "capture-log.json"), JSON.stringify({ day, log, checks }, null, 2));
+await writeFile(join(out, "capture-log.json"), JSON.stringify({ day, log, checks, linkFailure }, null, 2));
 const failed = checks.filter((c) => !c.ok);
 console.log(`capture done shots=${log.filter((e) => e.shot).length} checks=${checks.length} failed-checks=${failed.length}`);
+if (linkFailure) process.exit(1);

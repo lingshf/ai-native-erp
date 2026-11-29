@@ -120,7 +120,7 @@
 ## 证据要求
 
 - 门禁：`npm run typecheck`、`npm run check`、`npm run check:boundaries`、`npm run build`；相关 vitest（`trade-invoices`、`trade-adjustments`）。本机缺 vitest 5.1.2 时临时用 5.1.0，以 CI 为准。
-- 真实 Chrome（验收 11）：获批 R3/4207 后，在最终 head 上 build，固定数据：一个库存商品先采购后销售（含一次负毛利），一次超量销售触发库存不足。脚本在 `INV-07-evidence/`（取证用，非产品代码）：`steps-inv07.ps1` 交给 `scripts/slot/slot-run.ps1`；`run-inv07.ps1 -SkipCapture` 用作 dry-run。
+- 真实 Chrome（验收 11）：获批 R3/4207 后，在最终 head 上 build，固定数据：一个库存商品先采购后销售（含一次负毛利），一次超量销售触发库存不足。脚本在 `INV-07-evidence/`（取证用，非产品代码）：`steps-inv07.ps1` 交给 `scripts/slot/slot-run.ps1`；`run-inv07.ps1 -SkipCapture` 用作 dry-run。按 D670，打开调整页“之后的发票”链接（截图 08）放在所有组合的 01–07 之后统一执行；对话框与导航等待都有 15 秒上限，超时即失败退出，不会挂住。
 
   | 视口 | 测量 | 阈值 | 来源 |
   | --- | --- | --- | --- |
