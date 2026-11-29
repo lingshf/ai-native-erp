@@ -14,6 +14,8 @@
 | [legacy-import-flow.md](legacy-import-flow.md) | 旧账导入（M2-03，命令行） |
 | [settlement-flow.md](settlement-flow.md) | 付款与收款页：选择与折扣规则、预览与确认、结果未知、刷新列表（v0.21.0；另标注其后 main 的 TSET-01 提示） |
 | [period-close-flow.md](period-close-flow.md) | 期末结账向导 |
+| [inventory-flow.md](inventory-flow.md) | 库存与成本：总图、销售发票预览与确认、取消与库存页（v0.23.0） |
+| [quote-flow.md](quote-flow.md) | 销售报价单：录入、列表、详情、转销售订单（v0.23.0） |
 | [teaching-toggle.md](teaching-toggle.md) | 教学说明开关 |
 | [ui-shell-and-templates.md](ui-shell-and-templates.md) | UI-1 外壳、导航与页面模板 |
 | [migration-page-flow.md](migration-page-flow.md) | 迁移核对页与 D26 门禁 |

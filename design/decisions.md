@@ -50,7 +50,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D18 | 提及 | | [design/reviews/M1.md](reviews/M1.md)；[design/reviews/S25-retro.md](reviews/S25-retro.md)；[design/tasks/M1-R3-trade-report-capacity.md](tasks/M1-R3-trade-report-capacity.md) 等 7 处 |
 | D19 | 无 | | |
 | D20 | 提及 | SemVer，tag 写作 `vX.Y.Z`，修复用 Z 位；“按里程碑划分 Sprint”已由 D555 取代（同页第 5 行） | [docs/release/README.md](../docs/release/README.md)；[design/reviews/S25-retro.md](reviews/S25-retro.md)；[design/reviews/S25-review.md](reviews/S25-review.md) 等 6 处 |
-| D21 | 提及 | tag 打在发布 PR 合并后的 squash 提交上 | [docs/release/README.md](../docs/release/README.md)；[design/reviews/S7.md](reviews/S7.md)；[design/tasks/PROC-01-release-claims-and-demo.md](tasks/PROC-01-release-claims-and-demo.md) 等 18 处 |
+| D21 | 提及 | tag 打在发布 PR 合并后的 squash 提交上 | [docs/release/README.md](../docs/release/README.md)；[design/reviews/S7.md](reviews/S7.md)；[design/tasks/PROC-01-release-claims-and-demo.md](tasks/PROC-01-release-claims-and-demo.md) 等 19 处 |
 | D22 | 无 | | |
 | D23 | 无 | | |
 | D24 | 无 | | |
@@ -677,13 +677,19 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D645 | 表 | INV-A 采用“开票即收发”：采购发票过账即入库，销售发票过账即出库；物理收发分离与暂估留到 INV-E | [design/inventory-design.md:278](inventory-design.md) |
 | D646 | 表 | 日期链：商品的日期高水位取其全部移动（含冲回）的最大记账日期 | [design/inventory-design.md:279](inventory-design.md) |
 | D647 | 表 | 取消按发票组：一张发票只有在它涉及的每个商品的有效序列（未取消的发票组）中都是最后一组时才可取消，可连续逆序取消 | [design/inventory-design.md:280](inventory-design.md) |
-| D648 | 表 | 库存与发票在同一事务、同一张凭证中过账 | [design/inventory-design.md:281](inventory-design.md) |
-| D649 | 表 | 存货控制科目用与 AP/AR 相同的核对公式与报表行，INV-A 的 `openingGlMinor` 为 0 | [design/inventory-design.md:282](inventory-design.md) |
+| D648 | 表 | 库存与发票在同一事务、同一张凭证中过账 | [design/inventory-design.md:281](inventory-design.md)；[design/tasks/INV-04-sales-issue-cogs.md:24](tasks/INV-04-sales-issue-cogs.md) |
+| D649 | 表 | 存货控制科目用与 AP/AR 相同的核对公式与报表行，INV-A 的 `openingGlMinor` 为 0 | [design/inventory-design.md:282](inventory-design.md)；[design/tasks/INV-05-inventory-reconciliation.md:29](tasks/INV-05-inventory-reconciliation.md) |
 | D650 | 表 | FIFO 层内成本：未扣完时按剩余成本 × 消耗量 / 剩余量 half-up 舍入，层的最后一次消耗吃尽尾差 | [design/inventory-design.md:283](inventory-design.md) |
 | D651 | 表 | 界面流程：主数据加库存商品类型 | [design/inventory-design.md:284](inventory-design.md) |
 | D652 | 表 | 性能工作量假设为每法人 2,000 库存商品、200,000 移动、≤ 20,000 剩余层，叠加 100 万 GL 行 | [design/inventory-design.md:285](inventory-design.md) |
 | D653 | 表 | INV-A 切成 INV-01a、01b、02–08 九片，按冲突域并行（01a 与 02 先行 | [design/inventory-design.md:286](inventory-design.md) |
-| D654 | 表 | 销售报价单（FEAT-02）可作为 S34 第一个开发切片 QUO-01，与本设计评审并行 | [design/inventory-design.md:287](inventory-design.md) |
-| D655 | 表 | 存货科目在入库时固化到成本层 | [design/inventory-design.md:288](inventory-design.md) |
-| D656 | 表 | 同一事务内先写父记录（发票、凭证、未结项与状态）再写库存，普通外键，不用延迟外键 | [design/inventory-design.md:289](inventory-design.md) |
-| D657 | 表 | 库存迁移与报价迁移谁后合并，谁按实际前序出迁移证据：从 020 起的全链升级（经过先合并的迁移）与从实际 base 最新… | [design/inventory-design.md:290](inventory-design.md)；[design/inventory-design.md:166](inventory-design.md)；[design/inventory-design.md:267](inventory-design.md) |
+| D654 | 表 | 销售报价单（FEAT-02）可作为 S34 第一个开发切片 QUO-01，与本设计评审并行 | [design/inventory-design.md:287](inventory-design.md)；[design/tasks/INV-01a-inventory-migration-storage.md:29](tasks/INV-01a-inventory-migration-storage.md) |
+| D655 | 表 | 存货科目在入库时固化到成本层 | [design/inventory-design.md:288](inventory-design.md)；[design/tasks/INV-01b-inventory-item-master.md:24](tasks/INV-01b-inventory-item-master.md)；[design/tasks/INV-05-inventory-reconciliation.md:28](tasks/INV-05-inventory-reconciliation.md) |
+| D656 | 表 | 同一事务内先写父记录（发票、凭证、未结项与状态）再写库存，普通外键，不用延迟外键 | [design/inventory-design.md:289](inventory-design.md)；[design/tasks/INV-03-purchase-receipt-posting.md:31](tasks/INV-03-purchase-receipt-posting.md)；[design/tasks/INV-04-sales-issue-cogs.md:30](tasks/INV-04-sales-issue-cogs.md) |
+| D657 | 表 | 库存迁移与报价迁移谁后合并，谁按实际前序出迁移证据：从 020 起的全链升级（经过先合并的迁移）与从实际 base 最新… | [design/inventory-design.md:290](inventory-design.md)；[design/inventory-design.md:166](inventory-design.md)；[design/inventory-design.md:267](inventory-design.md) 等 5 处 |
+| D658 | 提及 | | [design/inventory-design.md](inventory-design.md) |
+| D659 | 条目 |  | [design/tasks/QUO-01-sales-quote.md:41](tasks/QUO-01-sales-quote.md) |
+| D660 | 无 | | |
+| D661 | 提及 | | [design/inventory-design.md](inventory-design.md) |
+| D662 | 表 | 销货成本与存货的分录按科目与必要维度（发票行显式维度与主数据默认维度）合计，每张发票每组一行，不按发票行或成本层分行 | [design/inventory-design.md:291](inventory-design.md)；[design/tasks/INV-04-sales-issue-cogs.md:26](tasks/INV-04-sales-issue-cogs.md) |
+| D663 | 条目 |  | [design/tasks/INV-07-invoice-inventory-display.md:10](tasks/INV-07-invoice-inventory-display.md) |

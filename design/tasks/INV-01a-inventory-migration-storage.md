@@ -27,7 +27,7 @@
 
 1. schema 按 [§3](../inventory-design.md#3-领域模型)、[§7](../inventory-design.md#7-迁移与-schemad644)（D644、D655）。
 2. **编号**（D654、D657）：送审前 `git fetch` 并按实际 base 取下一个号；报价迁移已合并则 rebase 改号，前序随之变为报价迁移。代码与测试不写死编号：`inspectSchema` 用 `filenames.indexOf(库存迁移)+1`（同 014 的写法），导出为 `inventoryMigrationVersion`；测试的紧邻路径从 `inventoryMigrationVersion - 1` 起，全链路径从 020（TINV-09）起，均由 `ledgerAtVersion` 建库。
-3. **执行器外键处理**（D657 的“先补执行器”）：只对库存迁移，在脚本前 `PRAGMA defer_foreign_keys=ON`，脚本后对 `trade_products` 及所有以外键引用它的表逐个 `PRAGMA foreign_key_check(<表>)`，非空即抛 `StorageError("SCHEMA_MISMATCH")`（整笔回滚），再把 `defer_foreign_keys` 复位。迁移脚本内按“试跑 3”的顺序重建；与 §7 写的 12 步顺序不同，原因见“现状”试跑 1、2，PR 正文写明。
+3. **执行器外键处理**（D657）：即 D657 要求的先补执行器。只对库存迁移，在脚本前 `PRAGMA defer_foreign_keys=ON`，脚本后对 `trade_products` 及所有以外键引用它的表逐个 `PRAGMA foreign_key_check(<表>)`，非空即抛 `StorageError("SCHEMA_MISMATCH")`（整笔回滚），再把 `defer_foreign_keys` 复位。迁移脚本内按“试跑 3”的顺序重建；与 §7 写的 12 步顺序不同，原因见“现状”试跑 1、2，PR 正文写明。
    - **复位行为**（评审 3，在仓库锁定的 better-sqlite3 13.0.3 / SQLite 3.53.4 上试跑）：A 未修复的延迟违约在 `COMMIT` 时失败，之后 pragma 为 0；B 已修复的违约正常提交，`COMMIT` 自动把 pragma 复位为 0；C 开启期间，同一事务里后续的坏外键语句也被延迟、不立即报错；D 未修复违约后执行 `defer_foreign_keys=OFF`，`COMMIT` 成功——设置该 pragma 会丢弃已累计的延迟违约；E 复位后，坏外键语句立即被拒。
    - 结论：`migrateConnection` 把所有待执行迁移放在同一事务，SQLite 只在 `COMMIT` 时复位，所以显式复位必须保留，否则后续迁移都在延迟检查下运行（C）；又因复位会丢弃违约（D），检查必须在复位之前。检查能覆盖脚本可能造成的全部违约：开启前的语句都是立即检查；脚本只写 `trade_products` 与无外键的临时表，新库存表为空；对 `trade_products` 及所有引用它的表做 `foreign_key_check` 即覆盖全部。测试在库存迁移登记 `schema_migrations` 时读取该 pragma，断言为 0（去掉复位后读到 1）。
 4. 存储模块只提供读写原语，不含 FIFO 计算与过账编排（INV-03/04）；行类型在 infra 内部定义，不导出到 core。

@@ -6,6 +6,45 @@
 
 ## [Unreleased]
 
+## [0.23.0] - 待定
+
+> **草稿（RC1）**：未发布，没有 tag，没有 GitHub Release；tag 与 Release 须等协调者授权。tag 目标按 D21 与 `docs/release/README.md` 第 4 步：RC PR 合并后、该 squash 提交的 main Full 为绿时，打在该 squash 提交上。
+>
+> **版本号**：minor（0.22.0 → 0.23.0）：S34 新功能——库存与成本（FEAT-01）与销售报价单（QUO-01）。
+>
+> **RC 范围终点**固定为完整 SHA `4a93b76558dddc7517cdb4f695f954686ca57dc5`（[#501](https://github.com/lingshf/ai-native-erp/pull/501)，INV-08，main 上该提交的 Full 为绿，run [46241118845](https://github.com/lingshf/ai-native-erp/actions/runs/46241118845)）。范围起点是 v0.22.0 的 tag 目标 `c53a1e08780cc6b2abbac83eca0615c512e60be3`；二者合并基就是起点，所以两点与三点差异相同。`git rev-list --count --first-parent c53a1e08780cc6b2abbac83eca0615c512e60be3..4a93b76558dddc7517cdb4f695f954686ca57dc5` 为 14，即下列 14 个 PR；`git diff --shortstat c53a1e08780cc6b2abbac83eca0615c512e60be3 4a93b76558dddc7517cdb4f695f954686ca57dc5` 为 186 个文件，+14694/−456（无路径过滤，含 `design/` 与测试；其中 `packages` 为 161 个文件，+12205/−311，`design`+`docs` 为 20 个文件，+2202/−9）。
+>
+> **迁移与依赖（与 v0.22.0 不同）**：**新增迁移 021（库存）与 022（销售报价单）**，已有账套须先显式 migrate 到 022，启动不自动迁移，见[库存与成本](docs/user/inventory.md)。依赖有小版本更新（见下）。核对命令：`git diff --name-only c53a1e08780cc6b2abbac83eca0615c512e60be3 4a93b76558dddc7517cdb4f695f954686ca57dc5 -- package.json package-lock.json "packages/*/package.json" packages/infra/migrations`。
+
+### Added（用户可见）
+
+- **库存与成本（FEAT-01，设计 [#491](https://github.com/lingshf/ai-native-erp/pull/491)，D643–D668）**：采购发票上的库存商品行过账入库并生成成本层，销售发票上的库存商品行按 FIFO 出库并结转销货成本，库存页显示在库数量与金额，发票预览与回执显示成本与毛利，存货科目并入 GL 核对。用户文档见[库存与成本](docs/user/inventory.md)，流程图见 [inventory-flow](docs/flows/inventory-flow.md)。分片如下：
+  - **库存商品主数据（INV-01b，[#495](https://github.com/lingshf/ai-native-erp/pull/495)，合并提交 `9d7dcfb`）**：配置类型“非库存商品”改名为“商品”；商品类型多“库存商品”，须选存货科目与销货成本科目；已保存商品的类型不能改入或改出库存商品（`typeLocked`）。费用、服务商品行为不变。
+  - **采购入库与采购发票取消（INV-03，[#497](https://github.com/lingshf/ai-native-erp/pull/497)，合并提交 `5a4f422`）**：采购发票库存行借记存货科目（行净额 + 不可抵扣税）、贷记应付，生成成本层；新增三种拒绝：`inventoryDateOrder`（带最早可用日期）、`inventoryCancelOrder`（带之后的发票，最多 10 张）、`inventoryCreditUnsupported`（库存行的贷项）；取消采购发票须是涉及商品的最后一组。
+  - **销售出库、销货成本与销售发票取消（INV-04，[#498](https://github.com/lingshf/ai-native-erp/pull/498)，合并提交 `f225114`）**：销售发票接受库存商品；同一张凭证多出“借销货成本、贷存货”，按 D662 按科目与维度合计（每张发票每组一行）；新拒绝 `inventoryInsufficientStock`；销售发票可取消，须逆序；预览后确认前库存被别的销售消耗时，确认返回 `fingerprint stale` 或库存不足。
+  - **库存页与只读接口（INV-06，[#496](https://github.com/lingshf/ai-native-erp/pull/496)，合并提交 `d3d923f`）**：侧栏“贸易”组新增“库存”（`#/inventory?company=`）：在库数量、金额、平均单位成本，编码前缀与截至日期筛选，详情含移动账与成本层。新接口 `GET /api/v1/trade/inventory`、`/{product}`、`/{product}/movements`、`/{product}/layers`。
+  - **存货核对（INV-05，[#499](https://github.com/lingshf/ai-native-erp/pull/499)，合并提交 `12f03ee`）**：“往来未结项与账龄”页 GL 核对多出存货控制科目行，历史月末按截至月末的移动计算；`GET /api/v1/trade/reports/reconciliation` 的 `rows` 多出存货科目行，行结构不变，AP/AR 行不变。
+  - **发票上的成本、毛利与拒绝提示（INV-07，[#500](https://github.com/lingshf/ai-native-erp/pull/500)，合并提交 `2c50e47`）**：采购预览“入库成本”；销售预览“出库成本（FIFO）”和“毛利”（负毛利标红）；回执逐行列出库存行；库存拒绝提示中英文、带“转到字段”；调整页取消被拒时显示同样提示和“之后的发票”链接（D663、D668）。
+- **销售报价单（QUO-01，[#492](https://github.com/lingshf/ai-native-erp/pull/492)，合并提交 `795edee`）**：侧栏“贸易”组新增“销售报价单”（`#/trade-quotes?company=&quote=`）：录入（先预览）、列表（有效 / 已过期 / 已转订单）、只读详情、转为销售订单（按订单日重新计价，一张报价只转一次）。报价只增不改；默认日期取服务端业务日（新接口 `GET /api/v1/trade/business-day`，D659），不是浏览器本地日期。新接口 `GET/POST /api/v1/trade/quotes`、`POST …/quotes/preview`、`GET …/quotes/{quoteId}`、`POST …/quotes/{quoteId}/convert`。不过账、不生成未结项；订单页无变化。
+
+### Changed（面向调用方 / 运维）
+
+- **迁移 021、022**：021（INV-01a，[#493](https://github.com/lingshf/ai-native-erp/pull/493)，合并提交 `b1c22ac`）重建 `trade_products`（类型允许 `stock`，末尾加 `inventory_account`、`cogs_account`）并新增 `inventory_movements`、`inventory_layers`、`inventory_consumptions` 三表；022（QUO-01）新增报价三表。已有账套须先 migrate（README 与[迁移手册](docs/migration-runbook.md)第 10 节）；最新迁移 020 → 022。
+- **发票预览与回执响应**：新增必填 `inventory: { lines }`（INV-03、INV-04），采购行 `kind: "receipt"`，销售行 `kind: "issue"`（含 `cogsAccount`、`cost`、`margin`、`consumptions`）。
+- **依赖小版本更新**（Dependabot）：`@github/copilot-sdk` 1.0.31 → 1.0.34（[#11](https://github.com/lingshf/ai-native-erp/pull/11)，合并提交 `cd12ac2`）；`vitest` 5.1.0 → 5.1.2、`vite` 8.3.6 → 8.3.8（[#389](https://github.com/lingshf/ai-native-erp/pull/389)，合并提交 `014d954`）。两个 PR 的合并提交都在上述范围内，没有对应的取证记录；本 RC 没有单独验证 SDK 升级对 AI 助手真实认证的影响（D571 的“真实认证未验证”仍然成立）。
+
+### Changed（无用户可见变化）
+
+- **库存纯函数 FIFO（INV-02，[#494](https://github.com/lingshf/ai-native-erp/pull/494)，合并提交 `759ca92`）**：新增 `packages/core/src/domain/inventory-fifo.ts`，由 INV-03/04 调用。
+- **库存基准与夜间任务（INV-08，[#501](https://github.com/lingshf/ai-native-erp/pull/501)，合并提交 `4a93b76`）**：新增 `packages/infra/bench/inventory.ts` 和 `.github/workflows/bench.yml` 的 `inventory` 任务，不进入 PR 快速套件，由 `bench.yml` 的每晚定时任务或对指定候选修订的手动触发在 Linux 上运行；PR 正文的本机（Windows）p95 实测 S2 为 1,101.7 ms（预算 2,000 ms），Linux 数值以每晚 Bench 为准。
+- **S34 设计（[#491](https://github.com/lingshf/ai-native-erp/pull/491)）与 v0.22.0 日期 PR（[#490](https://github.com/lingshf/ai-native-erp/pull/490)，合并提交 `c87d0b2`）**：只改 `design/` 与文档，无用户可见变化。
+
+### 已知限制
+
+- 库存首版不含：收货与开票分离（暂估）、库存商品的贷项与实物退货、盘点与调整、期初库存、仓库 / 库位、批次 / 序列号、其他成本方法、外币采购成本（设计 §1）。日期不能早于商品已有的最晚移动，取消只能逆序（D646、D647，有意限制）。
+- **订单页的商品建议列表不含库存商品**（采购只列费用商品、销售只列服务商品，`packages/web/src/trade-orders/order-option-lists.tsx:21-25`）；库存商品只能在发票上按编码录入。
+- **Demo 已按 D673 单次实跑，有偏差**：见 [docs/demo/v0.23.0 的 run-through](docs/demo/v0.23.0/run-through.md)（依赖未按锁文件 `npm ci` 安装、未走完整时段流程、1 步脚本缺陷未验证、截图在取消步骤之后拍摄）。库存页、核对与发票成本的真实 Chrome 取证另见各 PR 的评论（INV-05 [#499 评论](https://github.com/lingshf/ai-native-erp/pull/499#issuecomment-7252316357)、INV-01b [#495 评论](https://github.com/lingshf/ai-native-erp/pull/495#issuecomment-7250910125)）。
+
 ## [0.22.0] - 2026-11-27
 
 > **已发布**：tag `v0.22.0`（annotated，tag 对象 `8582d9ec2e8d63629c2ba853974c1344891edd7e`）打在 `c53a1e08780cc6b2abbac83eca0615c512e60be3`（[#488](https://github.com/lingshf/ai-native-erp/pull/488) 的 squash 提交，位于 main；该提交的 main Full 为绿，run [46118556458](https://github.com/lingshf/ai-native-erp/actions/runs/46118556458)）；发布日 2026-11-27（本地日期，GitHub 记录为 2026-11-28T06:53:54Z，与此前各版本同一口径）。RC 范围终点 `1957bd587e20a2b2955d06eaddbb614dac7f8dee`（[#487](https://github.com/lingshf/ai-native-erp/pull/487)）；其后只有 #488 这一个提交，只改文档与发布文件，`git diff --stat 1957bd5 v0.22.0 -- packages package.json package-lock.json .github` 无输出。Release：<https://github.com/lingshf/ai-native-erp/releases/tag/v0.22.0>。tag 对 tag 的版本差异（D483，`git diff --shortstat`，无路径过滤）：[v0.21.0..v0.22.0](https://github.com/lingshf/ai-native-erp/compare/v0.21.0..v0.22.0)（两点）448 个文件，+34168/−10517；[v0.21.0...v0.22.0](https://github.com/lingshf/ai-native-erp/compare/v0.21.0...v0.22.0)（三点，合并基 `3ae4848d36c4c06c2e208173e58ed2cac3771564`）486 个文件，+36927/−10514；`git rev-list --count` 两点 168、三点 178。RC 的历史（取代 RC2 [#401](https://github.com/lingshf/ai-native-erp/pull/401)；基于 d83a006 的 [#486](https://github.com/lingshf/ai-native-erp/pull/486) 已关闭，D636）见 [#488](https://github.com/lingshf/ai-native-erp/pull/488)。
@@ -781,7 +820,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/lingshf/ai-native-erp/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/lingshf/ai-native-erp/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/lingshf/ai-native-erp/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/lingshf/ai-native-erp/compare/v0.19.0...v0.20.0
