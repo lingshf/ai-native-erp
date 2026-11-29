@@ -43,7 +43,7 @@
 
 - 库存首版不含：收货与开票分离（暂估）、库存商品的贷项与实物退货、盘点与调整、期初库存、仓库 / 库位、批次 / 序列号、其他成本方法、外币采购成本（设计 §1）。日期不能早于商品已有的最晚移动，取消只能逆序（D646、D647，有意限制）。
 - **订单页的商品建议列表不含库存商品**（采购只列费用商品、销售只列服务商品，`packages/web/src/trade-orders/order-option-lists.tsx:21-25`）；库存商品只能在发票上按编码录入。
-- **Demo 尚未在真实浏览器里实跑本版本**：见 [docs/demo/v0.23.0](docs/demo/v0.23.0/README.md)，真实运行需要协调者批准的独占时段（D442）。库存页、核对与发票成本的真实 Chrome 取证来自各 PR 的评论（INV-05 [#499 评论](https://github.com/lingshf/ai-native-erp/pull/499#issuecomment-7252316357)、INV-01b [#495 评论](https://github.com/lingshf/ai-native-erp/pull/495#issuecomment-7250910125)）。
+- **Demo 已按 D673 单次实跑，有偏差**：见 [docs/demo/v0.23.0 的 run-through](docs/demo/v0.23.0/run-through.md)（依赖未按锁文件 `npm ci` 安装、未走完整时段流程、1 步脚本缺陷未验证、截图在取消步骤之后拍摄）。库存页、核对与发票成本的真实 Chrome 取证另见各 PR 的评论（INV-05 [#499 评论](https://github.com/lingshf/ai-native-erp/pull/499#issuecomment-7252316357)、INV-01b [#495 评论](https://github.com/lingshf/ai-native-erp/pull/495#issuecomment-7250910125)）。
 
 ## [0.22.0] - 2026-11-27
 

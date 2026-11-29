@@ -1,0 +1,122 @@
+[
+  {
+    "file": "inventory-zh-red-1440.png",
+    "hash": "#/inventory?company=DEFAULT",
+    "width": 1440,
+    "lang": "zh",
+    "theme": "red",
+    "heading": "库存",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "file": "quotes-zh-red-1440.png",
+    "hash": "#/trade-quotes?company=DEFAULT",
+    "width": 1440,
+    "lang": "zh",
+    "theme": "red",
+    "heading": "销售报价单",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "file": "invoices-zh-red-1440.png",
+    "hash": "#/trade-invoices?company=DEFAULT",
+    "width": 1440,
+    "lang": "zh",
+    "theme": "red",
+    "heading": "采购与销售发票",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "file": "reports-zh-red-1440.png",
+    "hash": "#/trade-reports?company=DEFAULT",
+    "width": 1440,
+    "lang": "zh",
+    "theme": "red",
+    "heading": "往来未结项与账龄",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "file": "adjustments-zh-red-1440.png",
+    "hash": "#/trade-adjustments?company=DEFAULT",
+    "width": 1440,
+    "lang": "zh",
+    "theme": "red",
+    "heading": "预付、贷项与专用纠错",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "file": "inventory-zh-red-390.png",
+    "hash": "#/inventory?company=DEFAULT",
+    "width": 390,
+    "lang": "zh",
+    "theme": "red",
+    "heading": "库存",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "file": "inventory-en-green-1440.png",
+    "hash": "#/inventory?company=DEFAULT",
+    "width": 1440,
+    "lang": "en",
+    "theme": "green",
+    "heading": "Inventory",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "file": "quotes-en-green-1440.png",
+    "hash": "#/trade-quotes?company=DEFAULT",
+    "width": 1440,
+    "lang": "en",
+    "theme": "green",
+    "heading": "Sales quotes",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "file": "invoices-en-green-1440.png",
+    "hash": "#/trade-invoices?company=DEFAULT",
+    "width": 1440,
+    "lang": "en",
+    "theme": "green",
+    "heading": "Purchase and sales invoices",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "file": "reports-en-green-1440.png",
+    "hash": "#/trade-reports?company=DEFAULT",
+    "width": 1440,
+    "lang": "en",
+    "theme": "green",
+    "heading": "Trade open items and ageing",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "file": "adjustments-en-green-1440.png",
+    "hash": "#/trade-adjustments?company=DEFAULT",
+    "width": 1440,
+    "lang": "en",
+    "theme": "green",
+    "heading": "Advances, credits and corrections",
+    "overflowPx": 0,
+    "errors": []
+  },
+  {
+    "file": "inventory-en-green-390.png",
+    "hash": "#/inventory?company=DEFAULT",
+    "width": 390,
+    "lang": "en",
+    "theme": "green",
+    "heading": "Inventory",
+    "overflowPx": 0,
+    "errors": []
+  }
+]

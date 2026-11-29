@@ -1,0 +1,685 @@
+[
+  {
+    "no": 1,
+    "what": "新增库存商品 STOCK",
+    "expect": "201",
+    "status": 201,
+    "ok": true
+  },
+  {
+    "no": 2,
+    "what": "把已保存的库存商品改类型",
+    "expect": "400 typeLocked",
+    "status": 400,
+    "ok": false,
+    "body": {
+      "code": "INVALID_REQUEST",
+      "messageKey": "api.error.invalidRequest",
+      "params": {},
+      "fieldErrors": [],
+      "requestId": "e2b9b880-05a1-4aad-af9c-072250898af1",
+      "retryable": false
+    }
+  },
+  {
+    "no": "2b",
+    "what": "新增服务商品 SERVICE（报价用）",
+    "expect": "201",
+    "status": 201,
+    "ok": true
+  },
+  {
+    "no": 3,
+    "what": "采购发票：5 件库存商品，预览",
+    "expect": "200，入库成本",
+    "status": 200,
+    "ok": true,
+    "inventory": {
+      "lines": [
+        {
+          "kind": "receipt",
+          "lineId": "L1",
+          "lineNo": 1,
+          "product": "STOCK",
+          "quantity": "5",
+          "inventoryAccount": "1310",
+          "cost": 5000
+        }
+      ]
+    }
+  },
+  {
+    "no": 4,
+    "what": "确认过账采购发票",
+    "expect": "201，成本层 L1",
+    "status": 201,
+    "ok": true,
+    "inventory": {
+      "lines": [
+        {
+          "kind": "receipt",
+          "lineId": "L1",
+          "lineNo": 1,
+          "product": "STOCK",
+          "quantity": "5",
+          "inventoryAccount": "1310",
+          "cost": 5000
+        }
+      ]
+    }
+  },
+  {
+    "no": 6,
+    "what": "销售发票：3 件，预览",
+    "expect": "200，出库成本与毛利",
+    "status": 200,
+    "ok": true,
+    "inventory": {
+      "lines": [
+        {
+          "kind": "issue",
+          "lineId": "L1",
+          "lineNo": 1,
+          "product": "STOCK",
+          "quantity": "3",
+          "cogsAccount": "5000",
+          "cost": 3000,
+          "margin": 6000,
+          "consumptions": [
+            {
+              "layerSequence": 1,
+              "inventoryAccount": "1310",
+              "quantity": "3",
+              "cost": 3000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "no": 9,
+    "what": "确认过账销售发票",
+    "expect": "201，回执含成本",
+    "status": 201,
+    "ok": true,
+    "inventory": {
+      "lines": [
+        {
+          "kind": "issue",
+          "lineId": "L1",
+          "lineNo": 1,
+          "product": "STOCK",
+          "quantity": "3",
+          "cogsAccount": "5000",
+          "cost": 3000,
+          "margin": 6000,
+          "consumptions": [
+            {
+              "layerSequence": 1,
+              "inventoryAccount": "1310",
+              "quantity": "3",
+              "cost": 3000
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "no": 7,
+    "what": "销售发票：10 件（库存只有 2 件），预览",
+    "expect": "4xx 库存不足",
+    "status": 400,
+    "ok": true,
+    "body": {
+      "code": "INVALID_REQUEST",
+      "messageKey": "api.error.invalidRequest",
+      "params": {
+        "reason": "INSUFFICIENT_STOCK",
+        "product": "STOCK",
+        "availableQuantity": "2",
+        "requiredQuantity": "10"
+      },
+      "fieldErrors": [
+        {
+          "path": "lines.0.quantity",
+          "messageKey": "api.error.tradeDocument.inventoryInsufficientStock"
+        }
+      ],
+      "requestId": "fbb7c311-af6f-45c6-a3d0-234b90241247",
+      "retryable": false
+    }
+  },
+  {
+    "no": 8,
+    "what": "销售发票：记账日期取当月 1 日（可能早于入库日）",
+    "expect": "若与入库同日则不会被拒；以 body 为准",
+    "status": 400,
+    "ok": true,
+    "body": {
+      "code": "INVALID_REQUEST",
+      "messageKey": "api.error.invalidRequest",
+      "params": {
+        "reason": "INVENTORY_DATE_ORDER",
+        "earliestDate": "2026-11-29"
+      },
+      "fieldErrors": [
+        {
+          "path": "accountingDate",
+          "messageKey": "api.error.tradeDocument.inventoryDateOrder"
+        }
+      ],
+      "requestId": "1bb9e3e9-019f-4e06-83a1-77056c173bab",
+      "retryable": false
+    }
+  },
+  {
+    "no": 5,
+    "what": "库存列表",
+    "expect": "STOCK 在库 2 件",
+    "status": 200,
+    "ok": true,
+    "body": {
+      "items": [
+        {
+          "product": "STOCK",
+          "name": "虚构 STOCK",
+          "quantityMicros": 2000000,
+          "valueMinor": 2000
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  {
+    "no": "5b",
+    "what": "库存移动账",
+    "expect": "receipt + issue",
+    "status": 200,
+    "ok": true,
+    "body": {
+      "items": [
+        {
+          "sequence": 1,
+          "kind": "receipt",
+          "accountingDate": "2026-11-29",
+          "documentId": "6d013020-001c-4ee3-845b-2779d164139b",
+          "side": "AP",
+          "externalNo": "AP-STOCK-1",
+          "quantityMicros": 5000000,
+          "costMinor": 5000,
+          "balanceQuantityMicros": 5000000,
+          "balanceValueMinor": 5000
+        },
+        {
+          "sequence": 2,
+          "kind": "issue",
+          "accountingDate": "2026-11-29",
+          "documentId": "4ae91145-cd4a-436c-953f-19e3e04ca0b7",
+          "side": "AR",
+          "externalNo": "AR-STOCK-1",
+          "quantityMicros": -3000000,
+          "costMinor": -3000,
+          "balanceQuantityMicros": 2000000,
+          "balanceValueMinor": 2000
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  {
+    "no": "5c",
+    "what": "成本层",
+    "expect": "1 层剩余 2 件",
+    "status": 200,
+    "ok": true,
+    "body": {
+      "items": [
+        {
+          "sequence": 1,
+          "receivedOn": "2026-11-29",
+          "inventoryAccount": "1310",
+          "originalQuantityMicros": 5000000,
+          "originalCostMinor": 5000,
+          "remainingQuantityMicros": 2000000,
+          "remainingCostMinor": 2000
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  {
+    "no": 10,
+    "what": "GL 核对",
+    "expect": "含存货科目、差异 0",
+    "status": 200,
+    "ok": true,
+    "body": {
+      "company": "DEFAULT",
+      "asOf": null,
+      "basis": "debitMinusCredit",
+      "scope": "companyAllParties",
+      "rows": [
+        {
+          "account": "1250",
+          "subledgerMinor": 0,
+          "tradeGlMinor": 0,
+          "openingGlMinor": 0,
+          "otherSourceMinor": 0,
+          "glMinor": 0,
+          "tradeDifferenceMinor": 0,
+          "differenceMinor": 0
+        },
+        {
+          "account": "1300",
+          "subledgerMinor": 10170,
+          "tradeGlMinor": 10170,
+          "openingGlMinor": 0,
+          "otherSourceMinor": 0,
+          "glMinor": 10170,
+          "tradeDifferenceMinor": 0,
+          "differenceMinor": 0
+        },
+        {
+          "account": "1310",
+          "subledgerMinor": 2000,
+          "tradeGlMinor": 2000,
+          "openingGlMinor": 0,
+          "otherSourceMinor": 0,
+          "glMinor": 2000,
+          "tradeDifferenceMinor": 0,
+          "differenceMinor": 0
+        },
+        {
+          "account": "2100",
+          "subledgerMinor": -28250,
+          "tradeGlMinor": -28250,
+          "openingGlMinor": 0,
+          "otherSourceMinor": 0,
+          "glMinor": -28250,
+          "tradeDifferenceMinor": 0,
+          "differenceMinor": 0
+        },
+        {
+          "account": "2300",
+          "subledgerMinor": 0,
+          "tradeGlMinor": 0,
+          "openingGlMinor": 0,
+          "otherSourceMinor": 0,
+          "glMinor": 0,
+          "tradeDifferenceMinor": 0,
+          "differenceMinor": 0
+        }
+      ]
+    }
+  },
+  {
+    "no": 11,
+    "what": "先取消采购发票（有后续销售）",
+    "expect": "预览被拒",
+    "status": 400,
+    "ok": true,
+    "body": {
+      "code": "INVALID_REQUEST",
+      "messageKey": "api.error.invalidRequest",
+      "params": {
+        "reason": "INVENTORY_CANCEL_ORDER",
+        "laterDocuments": "4ae91145-cd4a-436c-953f-19e3e04ca0b7"
+      },
+      "fieldErrors": [
+        {
+          "path": "itemId",
+          "messageKey": "api.error.tradeDocument.inventoryCancelOrder"
+        }
+      ],
+      "requestId": "14e94643-2a23-47a5-8b4f-013fe310fa6b",
+      "retryable": false
+    }
+  },
+  {
+    "no": "12a",
+    "what": "取消销售发票",
+    "expect": "2xx",
+    "status": 201,
+    "ok": true,
+    "body": {
+      "fingerprint": "3f813195421628f9c4ae291236637251223741ebc2476d02d09ccfce3f4e2b32",
+      "kind": "cancel",
+      "gross": 10170,
+      "changes": [
+        {
+          "before": {
+            "kind": "invoice",
+            "segments": [
+              {
+                "dimensions": {},
+                "gross": 10170,
+                "remainingGross": 10170
+              }
+            ],
+            "discountPercent": "1.5",
+            "allowPartialDiscount": true,
+            "itemId": "4ae91145-cd4a-436c-953f-19e3e04ca0b7",
+            "side": "AR",
+            "party": "PARTY2",
+            "externalNo": "AR-STOCK-1",
+            "controlAccount": "1300",
+            "dimensions": {},
+            "currency": "CNY",
+            "accountingDate": "2026-11-29",
+            "documentDate": "2026-11-29",
+            "dueDate": "2026-12-29",
+            "discountDate": "2026-12-06",
+            "gross": 10170,
+            "net": 9000,
+            "tax": 1170,
+            "remainingGross": 10170,
+            "remainingNet": 9000,
+            "remainingTax": 1170,
+            "status": "open",
+            "revision": 1
+          },
+          "after": {
+            "kind": "invoice",
+            "segments": [
+              {
+                "dimensions": {},
+                "gross": 10170,
+                "remainingGross": 0
+              }
+            ],
+            "discountPercent": "1.5",
+            "allowPartialDiscount": true,
+            "itemId": "4ae91145-cd4a-436c-953f-19e3e04ca0b7",
+            "side": "AR",
+            "party": "PARTY2",
+            "externalNo": "AR-STOCK-1",
+            "controlAccount": "1300",
+            "dimensions": {},
+            "currency": "CNY",
+            "accountingDate": "2026-11-29",
+            "documentDate": "2026-11-29",
+            "dueDate": "2026-12-29",
+            "discountDate": "2026-12-06",
+            "gross": 10170,
+            "net": 9000,
+            "tax": 1170,
+            "remainingGross": 0,
+            "remainingNet": 0,
+            "remainingTax": 0,
+            "status": "cancelled",
+            "revision": 2
+          }
+        }
+      ],
+      "creditLines": [],
+      "links": [
+        "4ae91145-cd4a-436c-953f-19e3e04ca0b7"
+      ],
+      "company": "DEFAULT",
+      "actionId": "c666bd85-5486-4dfa-bc0e-66fca05c6ceb",
+      "idempotencyKey": "aee9c252-2ef5-491d-8204-db584fd01249",
+      "sourceRef": "TRADE-CANCEL:c666bd85-5486-4dfa-bc0e-66fca05c6ceb",
+      "journalIds": [
+        "c666bd85-5486-4dfa-bc0e-66fca05c6ceb"
+      ],
+      "postedAt": "2026-11-29T08:24:18.606Z"
+    }
+  },
+  {
+    "no": "12b",
+    "what": "再取消采购发票",
+    "expect": "2xx",
+    "status": 201,
+    "ok": true,
+    "body": {
+      "fingerprint": "ad0c5e8556a7257978b5c28c0c5b3ee27615ffa8d3e0c7329e1dd6ccb89528ca",
+      "kind": "cancel",
+      "gross": 5650,
+      "changes": [
+        {
+          "before": {
+            "kind": "invoice",
+            "segments": [
+              {
+                "dimensions": {},
+                "gross": 5650,
+                "remainingGross": 5650
+              }
+            ],
+            "discountPercent": "1.5",
+            "allowPartialDiscount": true,
+            "itemId": "6d013020-001c-4ee3-845b-2779d164139b",
+            "side": "AP",
+            "party": "PARTY",
+            "externalNo": "AP-STOCK-1",
+            "controlAccount": "2100",
+            "dimensions": {},
+            "currency": "CNY",
+            "accountingDate": "2026-11-29",
+            "documentDate": "2026-11-29",
+            "dueDate": "2026-12-29",
+            "discountDate": "2026-12-06",
+            "gross": 5650,
+            "net": 5000,
+            "tax": 650,
+            "remainingGross": 5650,
+            "remainingNet": 5000,
+            "remainingTax": 650,
+            "status": "open",
+            "revision": 1
+          },
+          "after": {
+            "kind": "invoice",
+            "segments": [
+              {
+                "dimensions": {},
+                "gross": 5650,
+                "remainingGross": 0
+              }
+            ],
+            "discountPercent": "1.5",
+            "allowPartialDiscount": true,
+            "itemId": "6d013020-001c-4ee3-845b-2779d164139b",
+            "side": "AP",
+            "party": "PARTY",
+            "externalNo": "AP-STOCK-1",
+            "controlAccount": "2100",
+            "dimensions": {},
+            "currency": "CNY",
+            "accountingDate": "2026-11-29",
+            "documentDate": "2026-11-29",
+            "dueDate": "2026-12-29",
+            "discountDate": "2026-12-06",
+            "gross": 5650,
+            "net": 5000,
+            "tax": 650,
+            "remainingGross": 0,
+            "remainingNet": 0,
+            "remainingTax": 0,
+            "status": "cancelled",
+            "revision": 2
+          }
+        }
+      ],
+      "creditLines": [],
+      "links": [
+        "6d013020-001c-4ee3-845b-2779d164139b"
+      ],
+      "company": "DEFAULT",
+      "actionId": "50c8432c-7490-464c-ac42-ac534a6b3057",
+      "idempotencyKey": "c67d8456-4fb1-46f3-a8ab-f3ad88b225e5",
+      "sourceRef": "TRADE-CANCEL:50c8432c-7490-464c-ac42-ac534a6b3057",
+      "journalIds": [
+        "50c8432c-7490-464c-ac42-ac534a6b3057"
+      ],
+      "postedAt": "2026-11-29T08:24:18.727Z"
+    }
+  },
+  {
+    "no": "12c",
+    "what": "取消后库存",
+    "expect": "在库 0",
+    "status": 200,
+    "ok": true,
+    "body": {
+      "items": [
+        {
+          "product": "STOCK",
+          "name": "虚构 STOCK",
+          "quantityMicros": 0,
+          "valueMinor": 0
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  {
+    "no": 13,
+    "what": "服务器业务日",
+    "expect": "200",
+    "status": 200,
+    "ok": true,
+    "body": {
+      "businessDay": "2026-11-29"
+    }
+  },
+  {
+    "no": "13a",
+    "what": "报价预览",
+    "expect": "200",
+    "status": 200,
+    "ok": true,
+    "body": {
+      "lines": [
+        {
+          "lineId": "L1",
+          "lineNo": 1,
+          "net": 20000,
+          "tax": 2600,
+          "gross": 22600
+        }
+      ],
+      "net": 20000,
+      "tax": 2600,
+      "gross": 22600
+    }
+  },
+  {
+    "no": "13b",
+    "what": "保存报价",
+    "expect": "201，状态 open",
+    "status": 201,
+    "ok": true,
+    "body": {
+      "quoteId": "Q-DEMO-1",
+      "party": "PARTY2",
+      "currency": "CNY",
+      "quoteDate": "2026-11-29",
+      "validUntil": "2026-12-13",
+      "priceIncludesTax": false,
+      "rounding": "line",
+      "recordedAt": "2026-11-29T08:24:18.849Z",
+      "orderId": null,
+      "status": "open",
+      "commandHash": "fa600cdc452fad3f89c9c5358dbc3fdd71f63b394d02f4f82af47fdd908f1625",
+      "lines": [
+        {
+          "lineId": "L1",
+          "product": "SERVICE",
+          "taxCode": "VAT",
+          "quantity": "2",
+          "unitPrice": "100",
+          "discountPercent": "0",
+          "taxableCharge": "0",
+          "lineNo": 1,
+          "net": 20000,
+          "tax": 2600,
+          "gross": 22600
+        }
+      ]
+    }
+  },
+  {
+    "no": 14,
+    "what": "转为销售订单",
+    "expect": "201",
+    "status": 201,
+    "ok": true,
+    "body": {
+      "orderId": "Q-DEMO-1",
+      "side": "AR",
+      "party": "PARTY2",
+      "currency": "CNY",
+      "orderDate": "2026-11-29",
+      "priceIncludesTax": false,
+      "rounding": "line",
+      "commandHash": "a6225f16e9705c3cc16efc9be3bd426812a4ade4bf630d6284309fbfc1dbbf54",
+      "recordedAt": "2026-11-29T08:24:18.909Z",
+      "lines": [
+        {
+          "lineId": "L1",
+          "product": "SERVICE",
+          "taxCode": "VAT",
+          "quantity": "2",
+          "unitPrice": "100",
+          "discountPercent": "0",
+          "taxableCharge": "0",
+          "lineNo": 1,
+          "net": 20000,
+          "tax": 2600,
+          "gross": 22600
+        }
+      ]
+    }
+  },
+  {
+    "no": "14b",
+    "what": "再次转换同一报价",
+    "expect": "4xx（只能转一次）",
+    "status": 409,
+    "ok": true,
+    "body": {
+      "code": "CONFLICT",
+      "messageKey": "api.error.conflict",
+      "params": {},
+      "fieldErrors": [
+        {
+          "path": "quoteId",
+          "messageKey": "api.error.tradeDocument.converted"
+        }
+      ],
+      "requestId": "4fc62279-25e9-40b6-9b2f-5abe217d6403",
+      "retryable": false
+    }
+  },
+  {
+    "no": "14c",
+    "what": "报价列表",
+    "expect": "Q-DEMO-1 已转订单",
+    "status": 200,
+    "ok": true,
+    "body": {
+      "items": [
+        {
+          "quoteId": "Q-DEMO-1",
+          "party": "PARTY2",
+          "currency": "CNY",
+          "quoteDate": "2026-11-29",
+          "validUntil": "2026-12-13",
+          "priceIncludesTax": false,
+          "rounding": "line",
+          "recordedAt": "2026-11-29T08:24:18.849Z",
+          "orderId": "Q-DEMO-1",
+          "status": "converted",
+          "lineCount": 1,
+          "net": 20000,
+          "tax": 2600,
+          "gross": 22600
+        }
+      ],
+      "nextCursor": null
+    }
+  }
+]

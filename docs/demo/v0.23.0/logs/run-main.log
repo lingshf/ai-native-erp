@@ -1,0 +1,52 @@
+web-dist: ok C:\GithubCopilot\copilot-worktrees\ai-native-erp\lingshf-animated-disco\packages\web\dist\index.html dist-index=2026-11-29T08:23:57.6605975Z head-commit=2026-11-29T08:23:55.0000000Z
+demo-account-path=C:\Users\shaoling\AppData\Local\Temp\erp-demo-f8a0f533-4a77-4229-970c-e79f9b1145b6
+prepared C:\Users\shaoling\AppData\Local\Temp\erp-demo-f8a0f533-4a77-4229-970c-e79f9b1145b6\demo.sqlite 2026
+ready port=4411 pid=8864 start=00:24:16
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+OK   1 新增库存商品 STOCK -> HTTP 201
+FAIL 2 把已保存的库存商品改类型 -> HTTP 400 {"code":"INVALID_REQUEST","messageKey":"api.error.invalidRequest","params":{},"fieldErrors":[],"requestId":"e2b9b880-05a1-4aad-af9c-072250898af1","retryable":false}
+OK   2b 新增服务商品 SERVICE（报价用） -> HTTP 201
+OK   3 采购发票：5 件库存商品，预览 -> HTTP 200
+OK   4 确认过账采购发票 -> HTTP 201
+OK   6 销售发票：3 件，预览 -> HTTP 200
+OK   9 确认过账销售发票 -> HTTP 201
+OK   7 销售发票：10 件（库存只有 2 件），预览 -> HTTP 400
+OK   8 销售发票：记账日期取当月 1 日（可能早于入库日） -> HTTP 400
+OK   5 库存列表 -> HTTP 200
+OK   5b 库存移动账 -> HTTP 200
+OK   5c 成本层 -> HTTP 200
+OK   10 GL 核对 -> HTTP 200
+OK   11 先取消采购发票（有后续销售） -> HTTP 400
+OK   12a 取消销售发票 -> HTTP 201
+OK   12b 再取消采购发票 -> HTTP 201
+OK   12c 取消后库存 -> HTTP 200
+OK   13 服务器业务日 -> HTTP 200
+OK   13a 报价预览 -> HTTP 200
+OK   13b 保存报价 -> HTTP 201
+OK   14 转为销售订单 -> HTTP 201
+OK   14b 再次转换同一报价 -> HTTP 409
+OK   14c 报价列表 -> HTTP 200
+shot inventory-zh-red-1440.png {"lang":"zh","theme":"red","heading":"库存","overflowPx":0}
+shot quotes-zh-red-1440.png {"lang":"zh","theme":"red","heading":"销售报价单","overflowPx":0}
+shot invoices-zh-red-1440.png {"lang":"zh","theme":"red","heading":"采购与销售发票","overflowPx":0}
+shot reports-zh-red-1440.png {"lang":"zh","theme":"red","heading":"往来未结项与账龄","overflowPx":0}
+shot adjustments-zh-red-1440.png {"lang":"zh","theme":"red","heading":"预付、贷项与专用纠错","overflowPx":0}
+shot inventory-zh-red-390.png {"lang":"zh","theme":"red","heading":"库存","overflowPx":0}
+shot inventory-en-green-1440.png {"lang":"en","theme":"green","heading":"Inventory","overflowPx":0}
+shot quotes-en-green-1440.png {"lang":"en","theme":"green","heading":"Sales quotes","overflowPx":0}
+shot invoices-en-green-1440.png {"lang":"en","theme":"green","heading":"Purchase and sales invoices","overflowPx":0}
+shot reports-en-green-1440.png {"lang":"en","theme":"green","heading":"Trade open items and ageing","overflowPx":0}
+shot adjustments-en-green-1440.png {"lang":"en","theme":"green","heading":"Advances, credits and corrections","overflowPx":0}
+shot inventory-en-green-390.png {"lang":"en","theme":"green","heading":"Inventory","overflowPx":0}
+run-demo exit 1
+inventory-before-delete path=C:\Users\shaoling\AppData\Local\Temp\erp-demo-f8a0f533-4a77-4229-970c-e79f9b1145b6 at=2026-11-29 00:24:47
+inventory file=C:\Users\shaoling\AppData\Local\Temp\erp-demo-f8a0f533-4a77-4229-970c-e79f9b1145b6\demo.sqlite bytes=712704 sha256=AF06D2819DB0A413DED342BFE6AAAA9DFEDE0CB12ED5413DBF0911F9163E3D26
+inventory file=C:\Users\shaoling\AppData\Local\Temp\erp-demo-f8a0f533-4a77-4229-970c-e79f9b1145b6\demo.sqlite-shm bytes=32768 sha256=5735263E3FCD7B8CFA2F57A4266B0A607BC68BAD14C0B778AFF9C9A8A6E849C8
+inventory file=C:\Users\shaoling\AppData\Local\Temp\erp-demo-f8a0f533-4a77-4229-970c-e79f9b1145b6\demo.sqlite-wal bytes=1413192 sha256=A3944C85AA3ECC929FA101BA3F4E034144109F52EDF828A30DA04BA95D9CBEF8
+inventory file=C:\Users\shaoling\AppData\Local\Temp\erp-demo-f8a0f533-4a77-4229-970c-e79f9b1145b6\demo.sqlite.users\8864-6df33653-53c9-4162-8fcb-390868e6a364 bytes=0 sha256=E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+inventory file=C:\Users\shaoling\AppData\Local\Temp\erp-demo-f8a0f533-4a77-4229-970c-e79f9b1145b6\demo.sqlite.users\8864-cc2772d2-d265-4925-bb5d-204d074f994d bytes=0 sha256=E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+inventory file=C:\Users\shaoling\AppData\Local\Temp\erp-demo-f8a0f533-4a77-4229-970c-e79f9b1145b6\demo.sqlite.users\8864-e0d222d8-6f24-427b-8909-2d287e6f5cf2 bytes=0 sha256=E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+inventory file=C:\Users\shaoling\AppData\Local\Temp\erp-demo-f8a0f533-4a77-4229-970c-e79f9b1145b6\demo.sqlite.users\8864-e2c0fb59-5b44-4b02-a981-20cadf862f84 bytes=0 sha256=E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855
+inventory-end
+port 4411 released
