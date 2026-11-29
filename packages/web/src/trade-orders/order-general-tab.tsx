@@ -39,7 +39,11 @@ function OrderSideField(props: {
   );
 }
 
-function OrderRoundingField(props: { t: T; rounding: Draft["rounding"]; onEdit: EditDraft }) {
+export function OrderRoundingField(props: {
+  t: T;
+  rounding: Draft["rounding"];
+  onEdit: (change: { rounding: Draft["rounding"] }) => void;
+}) {
   const { t, rounding, onEdit } = props;
   return (
     <div className="ui-field">

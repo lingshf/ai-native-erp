@@ -7,6 +7,7 @@ import type { PeriodCloseService } from "./period-close.ts";
 import type { AiContextService } from "./ai-assistant.ts";
 import type { TradeMasterService } from "./trade-master.ts";
 import type { TradeDocumentService } from "./trade-documents.ts";
+import type { TradeQuoteService } from "./trade-quotes.ts";
 
 export type ExecutionLane = "write" | "heavy" | "light";
 export interface ApplicationServices {
@@ -31,6 +32,10 @@ export interface ApplicationServices {
     | "report"
     | "reconciliation"
     | "itemDetail"
+  >;
+  tradeQuotes: Pick<
+    TradeQuoteService,
+    "createQuote" | "quote" | "listQuotes" | "previewQuote" | "convertQuote"
   >;
   masterData: Pick<
     MasterDataService,
@@ -91,6 +96,13 @@ export const applicationLanes = {
     list: "light",
     detail: "light",
     openItems: "light",
+  },
+  tradeQuotes: {
+    createQuote: "write",
+    quote: "light",
+    listQuotes: "light",
+    previewQuote: "light",
+    convertQuote: "write",
   },
   masterData: {
     initialize: "write",

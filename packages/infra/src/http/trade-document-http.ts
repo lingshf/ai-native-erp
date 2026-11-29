@@ -24,8 +24,8 @@ export function parseTradeId(value: string): string {
   return value;
 }
 
-export function tradeDocumentReady(service: ApplicationServices["tradeDocs"] | undefined) {
-  return (request: FastifyRequest) => {
+export function tradeDocumentReady<S = ApplicationServices["tradeDocs"]>(service: S | undefined) {
+  return (request: FastifyRequest): S => {
     if (!service) throw httpError(503);
     if (request.method !== "GET") {
       if (
@@ -41,4 +41,4 @@ export function tradeDocumentReady(service: ApplicationServices["tradeDocs"] | u
   };
 }
 
-export type TradeDocumentReady = ReturnType<typeof tradeDocumentReady>;
+export type TradeDocumentReady = (request: FastifyRequest) => ApplicationServices["tradeDocs"];

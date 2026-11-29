@@ -701,8 +701,7 @@ export class TradeDocumentService {
   async previewOrder(command: TradeOrderCommand): Promise<TradeOrderPreview> {
     checkedTradeOrder(command);
     return this.store.read(async (repo) => {
-      const company = await this.company(repo, command.company, command.currency);
-      const calculation = await this.calculateOrder(repo, command, company);
+      const calculation = await this.priceOrder(repo, command);
       const lines = command.lines.map((line, index) => ({
         lineId: line.lineId,
         lineNo: index + 1,
@@ -718,7 +717,7 @@ export class TradeDocumentService {
 
   async createOrder(command: TradeOrderCommand): Promise<TradeOrder> {
     checkedTradeOrder(command);
-    const commandHash = this.tools.hash(["trade-order-v1", command]);
+    const commandHash = this.orderHash(command);
     return this.store.write(async (repo) => {
       const company = await this.company(repo, command.company, command.currency);
       const existing = await repo.tradeOrder(command.company, command.orderId);
@@ -727,29 +726,54 @@ export class TradeDocumentService {
         return existing;
       }
       const calculation = await this.calculateOrder(repo, command, company);
-      const { company: _, lines, ...header } = command;
-      const order: TradeOrder = {
-        ...header,
-        commandHash,
-        recordedAt: this.tools.now(),
-        lines: lines.map((line, index) => ({
-          ...line,
-          lineNo: index + 1,
-          net: calculation.lines[index].net,
-          tax: calculation.lines[index].tax,
-          gross: calculation.lines[index].gross,
-        })),
-      };
-      await repo.insertTradeOrder(command.company, order);
-      await repo.businessAudit(
-        command.company,
-        `TRADE-ORDER:${command.orderId}`,
-        "trade.order.create",
-        { commandHash, side: command.side, party: command.party, lines: lines.length },
-        order.recordedAt,
-      );
-      return order;
+      return this.insertOrder(repo, command, calculation);
     });
+  }
+
+  /** The idempotency hash of an order command; a converted quote's order uses it too (QUO-01). */
+  orderHash(command: TradeOrderCommand): string {
+    return this.tools.hash(["trade-order-v1", command]);
+  }
+
+  /** Checks the company's currency and prices a valid order inside the caller's transaction. */
+  async priceOrder(repo: Repo, command: TradeOrderCommand): Promise<TradeCalculation> {
+    const company = await this.company(repo, command.company, command.currency);
+    return this.calculateOrder(repo, command, company);
+  }
+
+  /** Stores a priced, not yet existing order and its audit inside the caller's write transaction. */
+  async insertOrder(
+    repo: Repo,
+    command: TradeOrderCommand,
+    calculation: TradeCalculation,
+  ): Promise<TradeOrder> {
+    const { company: _, lines, ...header } = command;
+    const order: TradeOrder = {
+      ...header,
+      commandHash: this.orderHash(command),
+      recordedAt: this.tools.now(),
+      lines: lines.map((line, index) => ({
+        ...line,
+        lineNo: index + 1,
+        net: calculation.lines[index].net,
+        tax: calculation.lines[index].tax,
+        gross: calculation.lines[index].gross,
+      })),
+    };
+    await repo.insertTradeOrder(command.company, order);
+    await repo.businessAudit(
+      command.company,
+      `TRADE-ORDER:${command.orderId}`,
+      "trade.order.create",
+      {
+        commandHash: order.commandHash,
+        side: command.side,
+        party: command.party,
+        lines: lines.length,
+      },
+      order.recordedAt,
+    );
+    return order;
   }
 
   private async prepare(repo: Repo, command: TradeInvoiceCommand): Promise<Prepared> {

@@ -367,7 +367,14 @@ describe("UI-14 sidebar navigation groups", () => {
     ["shell.nav.posting", ["journal.title", "business.title"]],
     [
       "shell.nav.trade",
-      ["shell.tradeOrders", "tinv.title", "tset.title", "tadj.title", "trpt.title"],
+      [
+        "shell.tradeQuotes",
+        "shell.tradeOrders",
+        "tinv.title",
+        "tset.title",
+        "tadj.title",
+        "trpt.title",
+      ],
     ],
     ["shell.nav.ledger", ["ledger.title", "ledger.detail", "close.title"]],
     ["reports.group", ["reports.trial"]],
@@ -380,6 +387,7 @@ describe("UI-14 sidebar navigation groups", () => {
     "trade.title",
     "journal.title",
     "business.title",
+    "shell.tradeQuotes",
     "shell.tradeOrders",
     "tinv.title",
     "tset.title",

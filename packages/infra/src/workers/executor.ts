@@ -253,6 +253,13 @@ export class SqliteExecutor implements ApplicationExecutor {
         detail: bind("tradeDocs", "detail"),
         openItems: bind("tradeDocs", "openItems"),
       },
+      tradeQuotes: {
+        createQuote: bind("tradeQuotes", "createQuote"),
+        quote: bind("tradeQuotes", "quote"),
+        listQuotes: bind("tradeQuotes", "listQuotes"),
+        previewQuote: bind("tradeQuotes", "previewQuote"),
+        convertQuote: bind("tradeQuotes", "convertQuote"),
+      },
       masterData: {
         initialize: bind("masterData", "initialize"),
         createCompany: bind("masterData", "createCompany"),

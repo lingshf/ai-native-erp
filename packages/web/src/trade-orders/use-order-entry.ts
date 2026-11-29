@@ -10,7 +10,7 @@ import { masterRequest } from "../master-data-client.ts";
 import { type Order, type Guard, type Opened, idleGuard } from "./order-model.ts";
 import { type Failure, blankDraft } from "./order-draft.ts";
 
-function useOptions(company: string, kind: TradeDto["kind"]) {
+export function useTradeOptions(company: string, kind: TradeDto["kind"]) {
   return useQuery({
     queryKey: ["trade-order-options", company, kind],
     refetchOnMount: true,
@@ -22,7 +22,7 @@ function useOptions(company: string, kind: TradeDto["kind"]) {
       ),
   });
 }
-export type OptionsQuery = ReturnType<typeof useOptions>;
+export type OptionsQuery = ReturnType<typeof useTradeOptions>;
 
 // Every hook of the entry form, in the order OrderWorkspace has always called them.
 export function useOrderEntryState(
@@ -51,9 +51,9 @@ export function useOrderEntryState(
   const savedNotice = useRef<HTMLDivElement>(null);
   const previewButton = useRef<HTMLButtonElement>(null);
   const previewResult = useRef<HTMLElement>(null);
-  const parties = useOptions(company.code, "tradeParty");
-  const products = useOptions(company.code, "tradeProduct");
-  const taxes = useOptions(company.code, "taxCode");
+  const parties = useTradeOptions(company.code, "tradeParty");
+  const products = useTradeOptions(company.code, "tradeProduct");
+  const taxes = useTradeOptions(company.code, "taxCode");
   useLayoutEffect(() => onGuard({ busy, unsaved: dirty }), [onGuard, busy, dirty]);
   useLayoutEffect(() => () => onGuard(idleGuard), [onGuard]);
   // Layout effect: focus moves inside the commit, so the notice never appears with focus elsewhere (D92).

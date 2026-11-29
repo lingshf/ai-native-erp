@@ -1,0 +1,116 @@
+import { checkedJournalDay } from "./journals.ts";
+import {
+  checkedKeys,
+  checkedOrderCode,
+  checkedTradeOrder,
+  tradeDocumentError,
+  type TradeOrderCommand,
+  type TradeOrderLine,
+  type TradeOrderLineInput,
+} from "./trade-documents.ts";
+
+/** QUO-01: a sales (AR) quote. Its lines and pricing options are exactly an order's. */
+export interface TradeQuoteCommand {
+  readonly company: string;
+  readonly quoteId: string;
+  readonly party: string;
+  readonly currency: string;
+  readonly quoteDate: string;
+  readonly validUntil: string;
+  readonly priceIncludesTax: boolean;
+  readonly rounding: "line" | "document";
+  readonly lines: readonly TradeOrderLineInput[];
+}
+export interface TradeQuote extends Omit<TradeQuoteCommand, "company" | "lines"> {
+  readonly commandHash: string;
+  readonly recordedAt: string;
+  readonly lines: readonly TradeOrderLine[];
+  /** The order this quote was converted to; null while it is still open. */
+  readonly orderId: string | null;
+}
+export interface TradeQuoteSummary extends Omit<TradeQuote, "commandHash" | "lines"> {
+  readonly lineCount: number;
+  readonly net: number;
+  readonly tax: number;
+  readonly gross: number;
+}
+export interface TradeQuoteConvertCommand {
+  readonly company: string;
+  readonly quoteId: string;
+  readonly orderId: string;
+  readonly orderDate: string;
+}
+type QuoteTerms = Pick<
+  TradeQuoteCommand,
+  "party" | "currency" | "priceIncludesTax" | "rounding" | "lines"
+>;
+
+const quoteKeys = [
+  "company",
+  "quoteId",
+  "party",
+  "currency",
+  "quoteDate",
+  "validUntil",
+  "priceIncludesTax",
+  "rounding",
+  "lines",
+] as const;
+const conversionKeys = ["company", "quoteId", "orderId", "orderDate"] as const;
+
+/** The sales order a quote's terms describe; also how a quote reuses order validation and pricing. */
+export function quoteOrderCommand(
+  company: string,
+  quote: QuoteTerms,
+  order: Pick<TradeOrderCommand, "orderId" | "orderDate">,
+): TradeOrderCommand {
+  return {
+    company,
+    orderId: order.orderId,
+    side: "AR",
+    party: quote.party,
+    currency: quote.currency,
+    orderDate: order.orderDate,
+    priceIncludesTax: quote.priceIncludesTax,
+    rounding: quote.rounding,
+    lines: quote.lines.map(orderLineInput),
+  };
+}
+
+function orderLineInput(line: TradeOrderLineInput): TradeOrderLineInput {
+  const { lineId, product, taxCode, quantity, unitPrice, discountPercent, taxableCharge } = line;
+  return { lineId, product, taxCode, quantity, unitPrice, discountPercent, taxableCharge };
+}
+
+export function checkedTradeQuote(command: TradeQuoteCommand): void {
+  checkedKeys(command, quoteKeys, "command");
+  checkedOrderCode(command.quoteId, "quoteId");
+  checkedJournalDay(command.quoteDate, "quoteDate");
+  checkedJournalDay(command.validUntil, "validUntil");
+  if (command.validUntil < command.quoteDate) tradeDocumentError("validUntil", "validity");
+  // Lines must reach the order check as sent, so extra line keys are still rejected.
+  checkedTradeOrder({
+    ...quoteOrderCommand(command.company, command, {
+      orderId: command.quoteId,
+      orderDate: command.quoteDate,
+    }),
+    lines: command.lines,
+  });
+}
+
+export function checkedQuoteConversion(command: TradeQuoteConvertCommand): void {
+  checkedKeys(command, conversionKeys, "command");
+  checkedOrderCode(command.company, "company");
+  checkedOrderCode(command.quoteId, "quoteId");
+  checkedOrderCode(command.orderId, "orderId");
+  checkedJournalDay(command.orderDate, "orderDate");
+}
+
+/** The order date must fall within the quote's validity: from its quote date to valid-until. */
+export function checkedConversionDate(
+  quote: Pick<TradeQuote, "quoteDate" | "validUntil">,
+  orderDate: string,
+): void {
+  if (orderDate < quote.quoteDate) tradeDocumentError("orderDate", "validity");
+  if (orderDate > quote.validUntil) tradeDocumentError("orderDate", "expired");
+}

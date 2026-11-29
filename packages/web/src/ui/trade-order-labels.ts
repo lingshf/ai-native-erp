@@ -111,6 +111,9 @@ export const tradeOrderEn = {
   "tord.issue.missingTax": "No effective tax code or rate on the order date.",
   "tord.issue.ambiguousTax": "More than one tax rate is effective; choose the tax code explicitly.",
   "tord.issue.quantity": "Quantity must be greater than zero.",
+  "tord.issue.validity": "The date is outside the quote's validity.",
+  "tord.issue.expired": "The quote has expired.",
+  "tord.issue.converted": "The quote has already been converted to an order.",
   "tord.issue.other": "The server rejected this value.",
 } as const;
 
@@ -214,6 +217,9 @@ export const tradeOrderZh: Record<keyof typeof tradeOrderEn, string> = {
   "tord.issue.missingTax": "订单日期没有生效的税码或税率。",
   "tord.issue.ambiguousTax": "生效的税率不止一个，请明确选择税码。",
   "tord.issue.quantity": "数量必须大于零。",
+  "tord.issue.validity": "日期不在报价有效期内。",
+  "tord.issue.expired": "报价已过期。",
+  "tord.issue.converted": "报价已转为订单。",
   "tord.issue.other": "服务端拒绝了该值。",
 };
 

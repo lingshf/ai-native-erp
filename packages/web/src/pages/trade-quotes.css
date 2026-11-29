@@ -1,0 +1,29 @@
+/*
+ * QUO-01 销售报价页：页面根同时带 .trade-orders，复用订单页的操作栏、行表格与事实区；
+ * 这里只补报价详情的标题栏与转订单区。
+ */
+.trade-quotes .tquo-view {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.trade-quotes .tquo-view-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.trade-quotes .tquo-view-head .btn {
+  margin-left: auto;
+}
+
+.trade-quotes .tquo-convert {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.trade-quotes .tquo-convert h4 {
+  margin: 0;
+}
