@@ -947,6 +947,21 @@ M1-R3（#78）、M1-R4（#81）已完成。
 | [CI-05](CI-05-demo-bundle.md) | Demo 锁定依赖包：Windows 工件与取包脚本（D681）；合并前为可行性探针，合并后正式取证 | 工具（发布） | P2 | 任务书；CI-04 | 新工作流、`scripts/demo/`、`docs/demo/TEMPLATE.md`、`docs/release/README.md` | 不加 | 需要（正式取证，D442 时段 2） | done（合并前 QA [PASS](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7254325825)；正式取证 QA [PASS](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7272846406)；D682） | [#508](https://github.com/lingshf/ai-native-erp/pull/508) |
 | PROC-09 | 任务书模板条款：界面内跳转、R3 对话框、夹具时间与 ID（D677–D679） | 流程（文档） | P2 | PROC-10 定模块路径 | `design/tasks/TEMPLATE.md` | 不加 | 不需要 | done | [#509](https://github.com/lingshf/ai-native-erp/pull/509) |
 
+## S36：库存退货与贷项（INV-B）、税结算与盘点设计、外币设计、存量拆分
+
+计划、验收与决定见 [S36.md](S36.md)（计划中；基线 main `5794792`，rebase 到 `7099901`；D684–D693，其中 D690–D693 为 TL 决定的发布与 Demo 事项）。最多加一个迁移（INV-B 占 023，D685），不定版本号；开发名额上限 3（泳道 B、C、D，见 [泳道](S36.md#泳道按冲突域)）。
+
+| ID | 标题 | 类型 | 优先级 | 依赖 | 冲突域 | 迁移 | 浏览器时段 | 状态 | PR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [INVB-DES](INVB-DES-inventory-returns-design.md) | INV-B 设计：库存退货与贷项（FEAT-05；D686） | 设计 | P1 | 本计划 | `design/inventory-design.md` §15 | 草案（023） | 不需要 | todo | — |
+| INV-09… | INV-B 开发切片（切片由设计定） | 功能（过账、页面） | P1 | INVB-DES | 由设计定（泳道 B） | 只一片加 023 | INV-B 界面切片需要（D442） | todo | — |
+| [TAX-DES](TAX-DES-monthly-tax-settlement-design.md) | 月度税结算设计（FEAT-06；D687） | 设计 | P2 | 本计划 | 新文件 `design/tax-design.md` | 草案（S37+） | 不需要 | todo | — |
+| [INVC-DES](INVC-DES-stocktake-design.md) | INV-C 设计：盘点与调整（FEAT-07） | 设计 | P2 | INVB-DES 合并 | `design/inventory-design.md` §16 | 草案（S37+） | 不需要 | todo | — |
+| [FX-DES](FX-DES-foreign-currency-design.md) | FEAT-03 外币设计 | 设计 | P2 | 本计划 | 新文件 `design/fx-design.md` | 草案（S37+） | 不需要 | todo | — |
+| [REFAC-44](REFAC-44-master-settings-split.md) | 拆分 `MasterSettings`，不改行为（D688） | 重构（web） | P2 | 本计划 | `business-events/settings.tsx` 与新 `master-settings-*.tsx`（泳道 C） | 不加 | 不需要 | todo | — |
+| [REFAC-45](REFAC-45-trade-period-admission-split.md) | 拆分 `TradePeriodAdmission`，不改行为（D688） | 重构（web） | P2 | 本计划 | `TradePeriodAdmission.tsx` 与新 `trade-period-admission/`（泳道 D） | 不加 | 不需要 | todo | — |
+| PROC-11 | 模板条款：工具输入边界、界面的预期 bundle 增长（D689） | 流程（文档） | P2 | 本计划 | `design/tasks/TEMPLATE.md` | 不加 | 不需要 | todo | — |
+
 ## 知识与文档待办（KDOC，D556）
 
 已移至 [backlog/KDOC.md](backlog/KDOC.md)（MCF-16，D584）。
