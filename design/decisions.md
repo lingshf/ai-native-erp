@@ -802,7 +802,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D770 | 表 | 未结项 U 按（未实现损益科目，维度键）分桶记流水 | [design/fx-design.md:682](fx-design.md) |
 | D771 | 表 | `fx_settings` 每个修订带业务生效日 | [design/fx-design.md:683](fx-design.md) |
 | D772 | 表 | 重估分批单元 = 控制键 + 其全部对方分录；控制行为净额、对方行按损益科目分别保留，净额为零时只出对方行；单元不拆分 | [design/fx-design.md:684](fx-design.md) |
-| D773 | 无 | | |
+| D773 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
 | D774 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
-| D775 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
-| D776 | 表 | 外币 H、U 的释放，所有动作（结算、核销、原发票贷项）一律按累计舍入式取份额：round(H₀×累计消耗/G) − 已… | [design/tasks/S36.md:192](tasks/S36.md) |
+| D775 | 表 | INV-09 迁移 023 在 200k 规模下冷启动 migrate() 实测 10,321 ms，略超 10 s 预… | [design/tasks/S36.md:192](tasks/S36.md) |
+| D776 | 表 | 外币 H、U 的释放，所有动作（结算、核销、原发票贷项）一律按累计舍入式取份额：round(H₀×累计消耗/G) − 已… | [design/tasks/S36.md:193](tasks/S36.md) |
