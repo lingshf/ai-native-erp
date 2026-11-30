@@ -96,10 +96,31 @@ describe("salesReturnPlan", () => {
     });
   });
 
-  it("sales return rejects malformed quantities", () => {
+  it("sales return rejects malformed quantities and unordered consumptions", () => {
     const invalidQuantity = expect.objectContaining({ code: "INVALID_INPUT", rule: "quantity" });
     expect(() => salesReturnPlan(issue, 0, 0)).toThrowError(invalidQuantity);
     expect(() => salesReturnPlan(issue, -1, UNIT)).toThrowError(invalidQuantity);
+    expect(() => salesReturnPlan([...issue].reverse(), 0, UNIT)).toThrowError(
+      expect.objectContaining({ code: "INVALID_INPUT", rule: "sequence-order" }),
+    );
+  });
+
+  it("sales return is linear: each consumption is read a constant number of times", () => {
+    const count = 50_000;
+    const sameAccount = Array.from({ length: count }, (_, index) =>
+      consumption(index + 1, "1310", 1, 3),
+    );
+    let reads = 0;
+    const counted = new Proxy(sameAccount, {
+      get(target, key, receiver) {
+        if (typeof key === "string" && /^\d+$/.test(key)) reads += 1;
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    const result = salesReturnPlan(counted, 0, count * UNIT);
+    expect(reads).toBeLessThanOrEqual(3 * count);
+    expect(result.ok && result.lines[0]?.parts.length).toBe(count);
+    expect(planCost(result)).toBe(3 * count);
   });
 
   it("sales return cumulative quota (seed 20261130): cost depends only on the cumulative quantity", () => {

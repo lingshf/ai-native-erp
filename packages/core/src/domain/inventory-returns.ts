@@ -71,6 +71,9 @@ export function purchaseReturnCost(
  * Sales return (D698): allocates returns to the original issue's consumptions newest layer
  * first. Each consumption's returned cost is a cumulative quota, so this return's cost is
  * `quota(after) − quota(before)` and depends only on the cumulative quantity returned.
+ *
+ * `consumptions` must be in ascending `layerSequence`, the order FIFO issues and storage reads
+ * produce; the plan walks them once from the end, so it is linear in their number.
  */
 export function salesReturnPlan(
   consumptions: readonly FifoConsumption[],
@@ -88,76 +91,69 @@ export function salesReturnPlan(
       requiredMicros: returnedMicros,
     };
   }
-  const parts = newestFirst(consumptions).flatMap((slice) =>
-    returnPart(slice, previousReturnedMicros, returnedMicros),
-  );
-  return { ok: true, lines: linesByAccount(parts) };
+  return {
+    ok: true,
+    lines: allocateNewestFirst(consumptions, previousReturnedMicros, returnedMicros),
+  };
 }
 
-interface ConsumptionSlice {
-  readonly consumption: FifoConsumption;
-  /** Quantity of the newer consumptions, which are returned before this one starts. */
-  readonly returnedBeforeMicros: number;
-}
-
-interface AccountPart extends SalesReturnPart {
+interface AccountLine {
   readonly inventoryAccount: string;
+  quantityMicros: number;
+  costMinor: number;
+  readonly parts: SalesReturnPart[];
 }
 
-function newestFirst(consumptions: readonly FifoConsumption[]): ConsumptionSlice[] {
-  const ordered = [...consumptions].sort((left, right) => right.layerSequence - left.layerSequence);
-  let returnedBeforeMicros = 0;
-  return ordered.map((consumption) => {
-    const slice = { consumption, returnedBeforeMicros };
-    returnedBeforeMicros += consumption.quantityMicros;
-    return slice;
-  });
-}
-
-/** The slice's share of this return; empty when the return does not reach the slice. */
-function returnPart(
-  slice: ConsumptionSlice,
+/** One pass from the newest consumption; `newerMicros` is what newer layers absorb first. */
+function allocateNewestFirst(
+  consumptions: readonly FifoConsumption[],
   previousReturnedMicros: number,
   returnedMicros: number,
-): AccountPart[] {
-  const { consumption } = slice;
-  const before = returnedFromSlice(slice, previousReturnedMicros);
-  const after = returnedFromSlice(slice, returnedMicros);
-  if (after === before) return [];
-  return [
-    {
-      inventoryAccount: consumption.inventoryAccount,
-      layerSequence: consumption.layerSequence,
-      quantityMicros: after - before,
-      costMinor: quotaCost(consumption, after) - quotaCost(consumption, before),
-    },
-  ];
+): SalesReturnLine[] {
+  const lines = new Map<string, AccountLine>();
+  consumptions.reduceRight((newerMicros, consumption) => {
+    const before = returnedFrom(consumption, previousReturnedMicros - newerMicros);
+    const after = returnedFrom(consumption, returnedMicros - newerMicros);
+    if (after > before) addPart(lines, consumption, before, after);
+    return newerMicros + consumption.quantityMicros;
+  }, 0);
+  return [...lines.values()];
 }
 
-function returnedFromSlice(slice: ConsumptionSlice, totalReturnedMicros: number): number {
-  const reaching = totalReturnedMicros - slice.returnedBeforeMicros;
-  return Math.min(slice.consumption.quantityMicros, Math.max(0, reaching));
+/** How much of the consumption a cumulative return reaching `reachingMicros` into it covers. */
+function returnedFrom(consumption: FifoConsumption, reachingMicros: number): number {
+  return Math.min(consumption.quantityMicros, Math.max(0, reachingMicros));
+}
+
+/** Appends this return's share of one consumption to its account's line, in allocation order. */
+function addPart(
+  lines: Map<string, AccountLine>,
+  consumption: FifoConsumption,
+  beforeMicros: number,
+  afterMicros: number,
+): void {
+  const { inventoryAccount, layerSequence } = consumption;
+  const part = {
+    layerSequence,
+    quantityMicros: afterMicros - beforeMicros,
+    costMinor: quotaCost(consumption, afterMicros) - quotaCost(consumption, beforeMicros),
+  };
+  const line = lines.get(inventoryAccount) ?? {
+    inventoryAccount,
+    quantityMicros: 0,
+    costMinor: 0,
+    parts: [],
+  };
+  line.quantityMicros += part.quantityMicros;
+  line.costMinor += part.costMinor;
+  line.parts.push(part);
+  lines.set(inventoryAccount, line);
 }
 
 /** `round_half_up(cost × returned / quantity)`; returning everything yields exactly the cost. */
 function quotaCost(consumption: FifoConsumption, returnedMicros: number): number {
   const exact = BigInt(consumption.costMinor) * BigInt(returnedMicros);
   return Number(halfUp(exact, BigInt(consumption.quantityMicros)));
-}
-
-/** Groups parts by account in allocation order; each account becomes one movement. */
-function linesByAccount(parts: readonly AccountPart[]): SalesReturnLine[] {
-  const lines = new Map<string, SalesReturnLine>();
-  for (const { inventoryAccount, ...part } of parts) {
-    const line = lines.get(inventoryAccount);
-    lines.set(inventoryAccount, {
-      inventoryAccount,
-      quantityMicros: (line?.quantityMicros ?? 0) + part.quantityMicros,
-      costMinor: (line?.costMinor ?? 0) + part.costMinor,
-      parts: [...(line?.parts ?? []), part],
-    });
-  }
-  return [...lines.values()];
 }
 
 /** Contract validation rejects these first; the assertions only guard the pure function. */
@@ -168,9 +164,13 @@ function requireReturnInput(
 ): void {
   assert(isWhole(quantityMicros) && quantityMicros > 0, "quantity");
   assert(isWhole(previousReturnedMicros), "quantity");
+  let previousSequence = Number.NEGATIVE_INFINITY;
   for (const consumption of consumptions) {
+    assert(Number.isSafeInteger(consumption.layerSequence), "sequence");
+    assert(consumption.layerSequence > previousSequence, "sequence-order");
     assert(isWhole(consumption.quantityMicros) && consumption.quantityMicros > 0, "quantity");
     assert(isWhole(consumption.costMinor), "cost");
+    previousSequence = consumption.layerSequence;
   }
 }
 
