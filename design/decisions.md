@@ -704,7 +704,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D672 | 表 | INV-08 修复后，在最终完整 SHA 上手动触发一次每晚 Bench（基线为空，`sweep=false`），作为 … | [design/tasks/S34.md:50](tasks/S34.md) |
 | D673 | 表 | v0.23.0 RC1 的 Demo 单次实跑，不走完整时段流程 | [design/tasks/S34.md:51](tasks/S34.md) |
 | D674 | 表 | Demo 依赖安装失败时，用 `npm ci --registry=https://registry.npmjs.org`… | [design/tasks/S34.md:52](tasks/S34.md)；[design/reviews/S34-review.md:16](reviews/S34-review.md) |
-| D675 | 表 | 接受 S35 计划：选 TORD-09（FEAT-04）与 S34 回顾行动 1–4（CI-04、PROC-10、CI-… | [design/tasks/S35.md:181](tasks/S35.md)；[design/reviews/S35-review.md:17](reviews/S35-review.md) |
+| D675 | 表 | 接受 S35 计划：选 TORD-09（FEAT-04）与 S34 回顾行动 1–4（CI-04、PROC-10、CI-… | [design/tasks/S35.md:181](tasks/S35.md)；[design/reviews/S35-review.md:22](reviews/S35-review.md) |
 | D676 | 表 | 订单与报价支持库存商品：采购建议列费用与库存商品，销售订单与报价建议列服务与库存商品 | [design/tasks/S35.md:182](tasks/S35.md)；[design/tasks/TORD-09-order-stock-items.md:41](tasks/TORD-09-order-stock-items.md) |
 | D677 | 表 | 界面内跳转一律用路由器的 `Link` 或 `navigate`，不用原生 `href="#/…"` | [design/tasks/S35.md:183](tasks/S35.md)；[design/tasks/TORD-09-order-stock-items.md:43](tasks/TORD-09-order-stock-items.md) |
 | D678 | 表 | R3 取证的对话框一律经共用模块按步骤处理：每步写明期待的类型、次数、处理方式与超时上限 | [design/tasks/S35.md:184](tasks/S35.md) |
@@ -712,4 +712,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D680 | 表 | 决定索引检查进 CI：PR 的 `verify` 作业（单作业）每次运行一次 `node scripts/gen-dec`… | [design/tasks/S35.md:186](tasks/S35.md) |
 | D681 | 表 | Demo 默认用 CI 在 Windows 上按锁文件构建的依赖包（工件附清单 | [design/tasks/S35.md:187](tasks/S35.md) |
 | D682 | 表 | Demo 依赖包打包时排除含非 ASCII 字符的路径，逐条列入清单字段 `excludedNonAscii`，CI 日… | [design/tasks/S35.md:188](tasks/S35.md) |
-| D683 | 表 | TORD-09 首屏 gzip ±0 已满足 | [design/tasks/S35.md:189](tasks/S35.md)；[design/reviews/S35-review.md:13](reviews/S35-review.md)；[design/reviews/S35-review.md:17](reviews/S35-review.md) |
+| D683 | 表 | TORD-09 首屏 gzip ±0 已满足 | [design/tasks/S35.md:189](tasks/S35.md)；[design/reviews/S35-review.md:18](reviews/S35-review.md)；[design/reviews/S35-review.md:22](reviews/S35-review.md) |
