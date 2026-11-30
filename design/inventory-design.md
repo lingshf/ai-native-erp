@@ -683,3 +683,519 @@ D703 只覆盖退货部分；贷项本身的收入、税和往来分录沿用 FR
 | D707 | 界面沿用调整页：库存行由未结项响应的 `stockLines` 识别（不加请求）；只读“实物退货”标签、退货成本与毛利影响两列、拒绝文案与教学文案；首屏 ±0，各 chunk 增长按 §15.11 估算，超出即报 TL | 问题 11 | [§15.11](#1511-界面d707) |
 
 [S36 期间决定](tasks/S36.md#s36-期间决定) 注明 D696–D707 以本节为准；下一个可用编号见该表之后的指针。
+
+## 16. INV-C 盘点与调整（D750–D765）
+
+INV-A、INV-B 只让库存随发票与贷项变化；账实不符（损耗、短缺、多出）时没有调整入口（§9 第 2 项）。INV-C 新增**盘点单**：录入实盘数量，与账面快照比较得出差异，经模拟批准后在同一事务、同一张凭证中按 FIFO 冲减（盘亏）或建新层（盘盈），并可整单取消冲回。任务书：[INVC-DES](tasks/INVC-DES-stocktake-design.md)。本节基于 INV-B 合并后的 schema（§15.4 的 023 草案）；开发排在 S37 及以后（D684），迁移按合并顺序取号（D685），下文记作 `0NN`。
+
+术语（中英对照，文案与代码命名一致）：
+
+| 中文 | English | 代码 |
+| --- | --- | --- |
+| 盘点、盘点单 | stocktake, stock count | `count` |
+| 实盘数量 | counted quantity | `countedQuantity` |
+| 账面数量 | book quantity | `bookQuantity` |
+| 盘盈 | surplus (overage) | `count_surplus` |
+| 盘亏 | shortage (shrinkage) | `count_shortage` |
+| 批准、退回 | approve, reject | `approved`、`rejected` |
+| 模拟制单人、模拟批准人 | simulated preparer, simulated approver | `simulated-preparer`、`simulated-approver` |
+
+现状（`c03abc8`；INV-B 的 023 尚在 INV-09 实现中）：
+- 移动种类只有发票四种（`packages/infra/migrations/sqlite/021-inventory.sql:41`），INV-B 再加四种退货（§15.4）；`document_id`、`line_id` 均为 NOT NULL 并以外键引用发票行（`021-inventory.sql:44-45,52`）。
+- 库存页的移动分页以内连接取发票号（`packages/infra/src/storage/inventory-page.ts:39`），符号只在 `inventory-page.ts:19-21` 写一次。
+- FIFO 纯函数 `consume`、`receive`、`restore` 在 `packages/core/src/domain/inventory-fifo.ts:133,155,203`；不足时返回 `INSUFFICIENT_STOCK`（`:9`）。
+- 代码中没有任何批准或角色机制；OQ-02 要求审批是明确标注的模拟角色、不冒充独立授权（`design/requirements.md:134`），OQ-04 要求盘点须批准（`:136`）。
+- 商品的存货、销货成本科目是 `trade_products` 的列，以复合外键引用科目（`021-inventory.sql:20-26`）；缺科目在配置校验阶段拒绝（§5，本文件 `:105`）。
+
+### 16.1 单据与状态（D750、D751）
+
+**D750 一种单据：盘点单**
+
+- 一张盘点单 = 公司、盘点日 `countDate`、备注、1–2,000 行；每行一个库存商品（同单内不重复）与实盘数量（≥ 0，6 位小数，同 D644 的 micros）。
+- 差异 = 实盘 − 账面快照（§16.3）。差异 > 0 为盘盈，< 0 为盘亏，= 0 不产生移动。
+- 不另设“直接调整单”：报损、报溢就是只盘相关商品的一张盘点单（录入实际剩余量）。一条入口、一套批准与取消规则。
+- 单号 `SC-000001` 起按公司顺序分配，在提交事务内取 `max+1`。
+
+理由：OQ-04 只要求“盘点须批准”；两种单据会复制批准、取消与核对规则，而小企业的报损也是“数一下还剩多少”。
+
+否决的方案：
+- 盘点单与直接调整单分开：两套状态机与界面，差异只在“录入实盘”还是“录入差异”。
+- 录入差异数量而非实盘：用户要先自己算账面，且无法在批准时核对账面是否已变。
+
+**D751 状态由不可变事件推出**
+
+| 状态 | 条件 | 允许的动作 |
+| --- | --- | --- |
+| 草稿 | 只在浏览器 `sessionStorage`（同 `trade-adjustments/use-action-entry.ts:43`） | 提交 |
+| 待批准 `submitted` | 已提交，无事件 | 批准、退回 |
+| 已过账 `posted` | 有 `approved` 事件 | 取消 |
+| 已退回 `rejected` | 有 `rejected` 事件（终态） | 无；界面提供“复制为新草稿” |
+| 已取消 `cancelled` | 有 `approved` 与 `cancelled` 事件（终态） | 无 |
+
+```mermaid
+stateDiagram-v2
+  [*] --> 草稿
+  草稿 --> 待批准: 提交（模拟制单人）
+  待批准 --> 已过账: 批准并过账（模拟批准人）
+  待批准 --> 已退回: 退回（须写原因）
+  已过账 --> 已取消: 取消（冲回）
+  已退回 --> [*]
+  已取消 --> [*]
+```
+
+- 批准与过账是**同一个动作**，在一个事务里完成：不存在“已批准未过账”的中间态，因此也没有“未批准就过账”的路径。
+- 提交后单头与行不可改（触发器）；要改就退回后复制为新草稿。
+- 状态转换只在 `domain/inventory-counts.ts` 的一个函数里校验（`nextCountState(state, action)`），HTTP 与界面都不另写；非法转换报 `INVENTORY_COUNT_STATE`（参数 `state`、`action`）。存储层列表按状态筛选用一处 SQL CASE 推出状态，测试断言它与领域函数逐一相等。
+
+否决的方案：
+- 在单头上存可变的 `status` 列：要放开 UPDATE，违背库存表全部不可改的约定（`021-inventory.sql:67-68`）。
+- 批准与过账分两步：多一个中间态与一套取消规则，且 OQ-04 不要求。
+
+### 16.2 批准：模拟角色（D752）
+
+- 提交记录 `prepared_role='simulated-preparer'`；批准、退回、取消记录 `role='simulated-approver'`；`actor` 一律为 `LOCAL`（单用户、不做登录）。
+- 批准命令必须带 `acknowledgeSimulated: true`，否则按形状错误拒绝（路径 `acknowledgeSimulated`）。
+- 界面在批准对话框顶部显示固定横幅“模拟批准：本系统单人使用，制单与批准由同一操作者以两个模拟角色完成，不代表独立人员的授权”，并要求勾选确认后“批准并过账”才可用。
+- 数据库兜底：盘点种类的移动只能在存在同一 `journal_id` 的 `approved` 事件时写入（触发器，§16.7）；冲回移动要求同一 `journal_id` 的 `cancelled` 事件。
+- 退回须写原因（1–200 字符）；退回不产生凭证。
+- 审计沿用动作确认的写入顺序，事件行本身即审计记录（FR-C08 的模拟批准审计，`design/requirements.md:159`）。
+
+理由：OQ-02 明确不让模拟审批冒充独立授权；把“模拟”写进数据（角色列）与界面（横幅 + 勾选），而不是只在文档里说明。
+
+否决的方案：
+- 不做批准、提交即过账：违反 OQ-04。
+- 做真正的制单人/批准人分离（两个账户）：产品不做登录（项目约束），只能是假象。
+
+### 16.3 账面快照与过账日（D753）
+
+- **账面快照**：提交时按 `countDate` 取每行商品的历史在库量（与库存页 `asOf` 同一口径，`inventory-page.ts:38`），写入 `book_quantity_micros`，之后不变。`countDate` 可以早于今天，也可以早于商品高水位：快照只是读数，不写移动，不违反 R3。
+- **过账日**：批准命令带 `accountingDate`（界面默认今天），须 ≥ `countDate`，且 ≥ 每个**有差异**商品的高水位（R2）；否则报 `INVENTORY_DATE_ORDER`，最早可用日期 = max(`countDate`, 各商品高水位)。
+- **账面变化检查**：批准时按 `countDate` 重读有行商品的在库量；任一行与快照不同（只可能是提交后又写入了记账日 = `countDate` 的移动），报 `INVENTORY_COUNT_BOOK_CHANGED`（参数：前 20 个商品与总数），无写入；用户退回后重新盘点。
+- 差异数量在提交时就已确定；成本在批准时按当时的层计算（§16.4、§16.5）。
+
+例：6/30 盘点 P，账面 20、实盘 13，6/30 提交；7/2 批准前，7/1 已销售出库 5。7/2 批准：差异 −7 不变，FIFO 从 7/2 的剩余层扣 7，记账日 7/2。若 7/1 已卖掉 15，7/2 只剩 5 < 7，按 C3 报 `INSUFFICIENT_STOCK`。
+
+理由：盘点数的是盘点那一刻；批准常在几天后，期间照常出入库。差异按盘点日计、按批准日入账，是永续盘存的通行做法，也不必倒填移动。
+
+否决的方案：
+- 移动记在 `countDate`：盘点后只要有一笔出入库，批准就会被 R2 挡住，实用中几乎总被拒。
+- 批准时按当时账面重算差异：会把盘点后的正常业务算成盘盈盘亏。
+
+### 16.4 盘亏成本（D754）
+
+- 盘亏数量按 FIFO 从最早的剩余层扣减，直接调用 `inventory-fifo.ts` 的 `consume`（`:155`），舍入按 D650，与销售出库完全相同；不足时由 `consume` 返回 `INSUFFICIENT_STOCK`（C3）。
+- 每行盘亏写一条 `count_shortage` 移动，所耗各层写消耗记录（科目取层固化的存货科目，D655）。
+
+例：P 有层 L1（10 件 / 1,000 分）、L2（10 件 / 1,300 分）。盘亏 7 → 耗 L1 7 件，成本 round(1000×7/10)=700。盘亏 12 → L1 全部 1,000 + L2 2 件 round(1300×2/10)=260，合计 1,260。
+
+否决的方案：允许指定层——引入第二种出库成本规则，与“出库一律 FIFO”（§4）冲突，也让取消顺序更难判断。
+
+### 16.5 盘盈成本（D755）
+
+- 盘盈数量建一个新层，排在 FIFO 最新位置（与 INV-B 销售退货新层同理）。
+- 成本取值按顺序：
+  1. 行上的**手工成本**（该行盘盈总额，分，≥ 0）：有则用；显式 0 允许，代表“无价值的多出”；
+  2. 否则取该商品**最近一层**（按 `sequence` 最大的 `receipt`、`sales_return` 或 `count_surplus` 层，含已耗尽的层）的原始成本 ÷ 原始数量 × 盘盈数量，按 D650 half-up；
+  3. 两者都没有（商品从未有过层）：报 `INVENTORY_COUNT_COST_MISSING`（参数：前 20 个商品与总数），无写入。不隐式按 0 计（OQ-01 不臆造数据）。
+- 成本来源写入预览与指纹：`manual` 或 `latestLayer`（附层号）。
+
+例：最近层 L2 为 10 件 / 1,300 分，盘盈 3 → round(1300×3/10)=390。最近层 3 件 / 100 分，盘盈 1 → round(100/3)=33。手工填 0 → 层成本 0，凭证中该行金额为 0 不写，移动与层照写（D648）。
+
+理由：最近入库成本最接近现时成本、可由账内证据复核；手工成本覆盖“新商品首次出现”与“明知价值不同”的情况。
+
+否决的方案：
+- 一律按最近成本、不许手工：首次出现的商品无法盘盈。
+- 按全部剩余层的加权平均：引入第二种成本口径，与 FIFO 不一致。
+- 无成本时按 0：会悄悄低估存货与收益。
+
+### 16.6 科目配置（D756）
+
+- `trade_products` 新增两列：`shrinkage_account`（盘亏科目，类别须为 EXPENSE）与 `overage_account`（盘盈科目，EXPENSE 或 REVENUE）。只有库存商品可填，非库存商品必须为空（CHECK）。
+- 配置校验（`packages/core/src/domain/trade-master.ts:230-234` 同一处校验存货、销货成本科目的类别；盘亏科目同销货成本用 `generalAccount(account,"EXPENSE")`，盘盈科目接受 EXPENSE 或 REVENUE）：**新建或修改**库存商品版本时两列必填，与 §5“缺科目在配置校验阶段拒绝”一致。
+- 迁移前已存在的库存商品两列为空（迁移无法替用户选科目）。这些商品在盘点批准的预览中报 `INVENTORY_COUNT_ACCOUNT_MISSING`（参数：前 20 个**有差异**的商品与总数，`account` 为 `shrinkage`/`overage`），无写入；提示“请为这些商品保存一个新版本并填写盘盈、盘亏科目”。无差异的行不需要科目。
+- 取值按记账日的有效配置（与存货、销货成本科目同一口径，§5）；商品快照是 JSON，配置历史不需改结构。
+
+理由：存货与销货成本科目已在商品上（`021-inventory.sql:20-21`），盘盈盘亏放在同一处，校验、历史、界面都复用；不新增设置表，也不新增 `trade_config_history.kind`（其 CHECK 在 `009-trade-master.sql:100`，改它要重建该不可变表）。
+
+否决的方案：
+- 法人级设置（每公司一对科目）：要新表与新的配置历史种类，且需重建 `trade_config_history`；粒度也无法按商品类别区分损耗科目。
+- 盘点单上临时选科目：每次可能选得不同，账务口径不稳定，且绕开配置校验。
+- 迁移时回填默认科目：迁移不知道用户的科目表。
+
+已知代价：已有库存商品要各保存一个新版本才能盘出差异；批量改科目不在本节范围，列为风险（§16.15）。
+
+### 16.7 种类、schema 与迁移 0NN（D757、D758）
+
+**D757 种类、表与约束**
+
+- `inventory_movements.kind` 增加四种：`count_surplus`、`count_shortage`、`count_surplus_reversal`、`count_shortage_reversal`。
+- `inventory_movements` 的 `document_id`、`line_id` 改为可空；新列 `count_id`、`count_line_no`，复合外键引用盘点行。盘点种类的移动不填发票列，其余种类不填盘点列（CHECK 双向约束）。
+- 新增三张不可变表：`inventory_counts`（单头）、`inventory_count_lines`（行）、`inventory_count_events`（批准、退回、取消）。
+- 触发器：
+  - 三张新表不可改、不可删；
+  - 有事件后不得再插入盘点行；
+  - `approved` 与 `rejected` 互斥；`cancelled` 须已有 `approved`；
+  - 盘点移动的商品须等于所指盘点行的商品；
+  - `count_surplus`/`count_shortage` 须存在同 `count_id`、同 `journal_id` 的 `approved` 事件；两种盘点冲回须存在同 `journal_id` 的 `cancelled` 事件；
+  - 冲回来源 CASE 扩展到六种冲回；冲回行的 `count_id` 必须等于被冲回行的（`IS`）。
+- 层触发器再放宽：`count_surplus` 可以建层（初始剩余 = 原始，同 `receipt`）；消耗触发器再放宽：`count_shortage` 可以写消耗。
+- 新增部分索引 `inventory_movements_count (company_id,count_id,sequence) WHERE count_id IS NOT NULL`，用于取消时按盘点找移动。
+
+迁移草案与 023 草案的逐项对照：
+
+| 约束 | 023 草案（§15.4） | 0NN 草案 |
+| --- | --- | --- |
+| 种类 | 发票四种 + 退货四种 | 再加 `'count_surplus','count_shortage','count_surplus_reversal','count_shortage_reversal'` |
+| 发票列 | `document_id`、`line_id` NOT NULL | 可空；`CHECK((count_id IS NULL)=(document_id IS NOT NULL))`；`CHECK((document_id IS NULL)=(line_id IS NULL))`；发票行外键不变（列为空时 SQLite 不检查复合外键） |
+| 盘点列 | 无 | `count_id TEXT`、`count_line_no INTEGER`；`CHECK((kind IN (四种盘点))=(count_id IS NOT NULL))`；`CHECK((count_id IS NULL)=(count_line_no IS NULL))`；`FOREIGN KEY(company_id,count_id,count_line_no) REFERENCES inventory_count_lines(company_id,count_id,line_no)` |
+| 冲回 | 四种冲回 ⇔ `reverses_sequence` 非空 | 六种冲回 ⇔ `reverses_sequence` 非空；CASE 覆盖六种；`count_id` 一致（`IS`） |
+| 贷项、退货来源 | `credit_id`、`source_sequence` 及其检查 | 原样保留 |
+| 批准约束 | 无 | 触发器 `inventory_movements_count_event`（见上） |
+| 不可改、不可删 | 两个触发器 | 原样保留 |
+| 索引 | `product_date`、`document`、`credit`、`source` | 原样保留，另加 `count` |
+| 层的初始化 | `receipt` 或 `sales_return` | 再允许 `count_surplus`（初值等于移动） |
+| 消耗 | `issue`；或 `purchase_return` 且层等于来源 | 再允许 `count_shortage` |
+| 商品 | `trade_products` 无盘盈盘亏列 | 加 `shrinkage_account`、`overage_account` 两个复合外键；`CHECK(type='stock' OR (shrinkage_account IS NULL AND overage_account IS NULL))` |
+
+```sql
+-- 0NN 草案（INV-14 以此为起点，最终以迁移文件与测试为准）
+CREATE TABLE inventory_counts (
+  company_id TEXT NOT NULL REFERENCES ledger_companies(company_id),
+  count_id TEXT NOT NULL CHECK(length(count_id) BETWEEN 1 AND 64),
+  number TEXT NOT NULL CHECK(length(number)=9),
+  count_date TEXT NOT NULL CHECK(length(count_date)=10),
+  note TEXT NOT NULL CHECK(length(note)<=200),
+  prepared_role TEXT NOT NULL CHECK(prepared_role='simulated-preparer'),
+  actor TEXT NOT NULL CHECK(actor='LOCAL'),
+  command_hash TEXT NOT NULL CHECK(length(command_hash)=64),
+  recorded_at TEXT NOT NULL CHECK(length(recorded_at)=24),
+  PRIMARY KEY(company_id,count_id),
+  UNIQUE(company_id,number)
+) WITHOUT ROWID;
+CREATE TABLE inventory_count_lines (
+  company_id TEXT NOT NULL,
+  count_id TEXT NOT NULL,
+  line_no INTEGER NOT NULL CHECK(typeof(line_no)='integer' AND line_no BETWEEN 1 AND 2000),
+  product_id TEXT NOT NULL,
+  book_quantity_micros INTEGER NOT NULL CHECK(typeof(book_quantity_micros)='integer' AND book_quantity_micros>=0),
+  counted_quantity_micros INTEGER NOT NULL CHECK(typeof(counted_quantity_micros)='integer' AND counted_quantity_micros>=0),
+  surplus_cost_minor INTEGER CHECK(surplus_cost_minor IS NULL OR (typeof(surplus_cost_minor)='integer' AND surplus_cost_minor>=0)),
+  PRIMARY KEY(company_id,count_id,line_no),
+  UNIQUE(company_id,count_id,product_id),
+  CHECK(surplus_cost_minor IS NULL OR counted_quantity_micros>book_quantity_micros),
+  FOREIGN KEY(company_id,count_id) REFERENCES inventory_counts(company_id,count_id),
+  FOREIGN KEY(company_id,product_id) REFERENCES trade_products(company_id,code)
+) WITHOUT ROWID;
+CREATE TABLE inventory_count_events (
+  company_id TEXT NOT NULL,
+  count_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK(kind IN ('approved','rejected','cancelled')),
+  role TEXT NOT NULL CHECK(role='simulated-approver'),
+  actor TEXT NOT NULL CHECK(actor='LOCAL'),
+  accounting_date TEXT CHECK(accounting_date IS NULL OR length(accounting_date)=10),
+  journal_id TEXT,
+  reason TEXT CHECK(reason IS NULL OR length(trim(reason)) BETWEEN 1 AND 200),
+  receipt_key TEXT NOT NULL,
+  recorded_at TEXT NOT NULL CHECK(length(recorded_at)=24),
+  PRIMARY KEY(company_id,count_id,kind),
+  CHECK((kind='rejected')=(accounting_date IS NULL)),
+  CHECK((kind='rejected')=(reason IS NOT NULL)),
+  CHECK(kind<>'rejected' OR journal_id IS NULL),
+  FOREIGN KEY(company_id,count_id) REFERENCES inventory_counts(company_id,count_id),
+  FOREIGN KEY(company_id,journal_id) REFERENCES journal_entries(company_id,id)
+) WITHOUT ROWID;
+-- 三表各两个不可改/不可删触发器；行插入守卫；事件互斥与先后守卫。
+-- trade_products 按 021 的做法（拷出、删除、重建、回填）加两列；
+-- inventory_movements 按 023 的做法重建：发票列可空、加盘点列与 CHECK、复制原行，
+-- 重建全部索引与触发器，再加 inventory_movements_count 与 inventory_movements_count_event；
+-- 层与消耗只替换触发器。
+```
+
+- `approved`/`cancelled` 的 `journal_id` 可空：全部行无差异时批准不产生凭证与移动（只留事件），取消也不产生冲回凭证。
+- 单号长度 9 即 `SC-` 加 6 位数字。
+- `receipt_key` 仿 `trade_actions.receipt_key`（`012-trade-adjustments.sql:84`），用于幂等回执。
+
+否决的方案：
+- 盘点移动的 `document_id` 填盘点单 id：盘点单不是 `trade_document_lines`，外键不成立（同 INV-B 否决理由）。
+- 另建 `inventory_adjustments` 移动表：核对、历史、重放、后续组查询都要从两处取数。
+- 用可变的状态列代替事件表：见 D751。
+
+**D758 迁移 0NN 与两条升级路径**
+
+- 一个迁移同时重建 `trade_products` 与 `inventory_movements`。INV-09 已把执行器的 `rebuildingParent` 泛化为“迁移文件 → 被重建的父表”映射（§15.4），0NN 对应两张表；结构核对名单（`packages/infra/src/storage/migrations.ts` 的 `inventoryNames`、`filenames`）同步加入三张新表与新索引、触发器。
+- 按 D657 出两条升级证据：
+  - **从 020 起的全链升级**（经过 021、022、023 到 0NN）：业务与外键断言——020 种子中引用商品的表行数与 `product_id` 不变，三张库存表与三张盘点表以 0NN 结构存在，`PRAGMA foreign_key_check` 为空；
+  - **从前一个迁移起的紧邻升级**（S37 合并时实际的前一号，至少含 023）：种子含非空库存数据（收货、出库、两种退货及其冲回，含层与消耗）与库存商品，做保真断言——三张库存表行数不变，每行 `sequence`、`kind`、`quantity_micros`、`cost_minor`、`document_id`、`credit_id` 不变；商品行数与存货、销货成本科目不变，新两列为空；`PRAGMA foreign_key_check` 为空。
+- 新约束每条有正、负各一条测试（见 INV-AC-46）。
+- 只有 INV-14 加迁移（D685）；取号按合并顺序，后合并者 rebase 改号。
+
+### 16.8 日期链、取消与依赖（D759）
+
+- 批准产生的移动记在 `accountingDate`，按 R2 校验（§16.3）。
+- 取消：命令带 `accountingDate`（界面默认今天），冲回记在该日，按 R4；按 `inventory_movements_count` 索引取该盘点的全部移动逐条冲回：
+  - `count_shortage_reversal`：按消耗记录把数量与成本加回各层（同 R8 销售冲回，`restore`，`inventory-fifo.ts:203`）；
+  - `count_surplus_reversal`：把盘盈层的剩余清零，前提是剩余 = 原始；否则说明已被后续出库消耗，由 R6 拒绝。
+- R5、R6 的带类型单据组（§15.7）再加一种：**盘点组** = (`count`, `count_id`)。
+  - 后续组查询的候选种类加入 `count_surplus`、`count_shortage`（冲回行仍永远不是候选）；分组键为 `coalesce` 顺序：`count_id` → `credit_id` → `document_id`，并带类型前缀，避免不同类 id 碰撞；
+  - 自身排除：盘点取消用 `m.count_id IS NOT ?`；发票、贷项的排除式不变（盘点移动的 `document_id`、`credit_id` 为空，不会被误判为自身）；
+  - 端口参数 `self.kind` 增加 `"count"`；拒绝参数新增 `laterCounts`（单号与 id），界面可深链到盘点单。
+- 反过来，盘点组也是发票、贷项取消的“后续组”：盘点之后的发票取消会被拒绝并列出 `laterCounts`。
+- 只有 `posted` 可以取消（D751）；全部行无差异的盘点取消时只写 `cancelled` 事件。
+
+例：6/1 入库 P 10；6/5 盘点批准盘亏 2；6/8 出库 3。取消 6/5 盘点被拒（`laterDocuments` 含 6/8 发票）；先取消 6/8 发票，再取消盘点成功。之后 6/1 的采购发票成为最后一组。
+
+否决的方案：
+- 盘点冲回不受 R6 约束、直接改层：会改已被后续出库消耗的层，越过不改已有记录的砍项线。
+- 盘点不可取消、只能再盘一次：错误批准后无法原样撤回，与发票、贷项的取消能力不对称。
+
+### 16.9 过账、指纹与 C1–C3（D760）
+
+批准与取消各有预览与确认，流程同 D656：确认时在事务内先按最新的层重算，再比较指纹。
+
+**批准凭证**（来源 `TRADE`，摘要“盘点 SC-000001”）：
+
+| 情形 | 借 | 贷 | 金额 |
+| --- | --- | --- | --- |
+| 盘亏 | 盘亏科目（记账日有效配置） | 所耗各层固化的存货科目 | FIFO 成本（§16.4） |
+| 盘盈 | 存货科目（记账日有效配置，固化到新层，D655） | 盘盈科目（记账日有效配置） | §16.5 的成本 |
+
+- 维度取商品记账日的默认维度；按科目与维度合计，每张凭证每组一行（D662）；零金额行不写，移动、层、消耗照写（D648）。
+- 合计后的凭证行超过 500（`packages/core/src/domain/journals.ts:159`）时，预览报 `INVENTORY_COUNT_JOURNAL_TOO_LARGE`（参数 `lines`、`limit`），提示拆成多张盘点单；确认同样拒绝，无写入。D652 工作量下按科目与维度合计通常远少于 500 行，但不同维度的商品多时可能超出，列为风险。
+- 取消凭证为批准凭证的反向（同 R4 日期），冲回移动与之同一张凭证。
+- 写入顺序（同 D656）：凭证 → 事件 → 移动 → 层 → 消耗；事件先于移动写入，触发器才能找到同 `journal_id` 的事件。
+
+**指纹**：批准预览把每行的差异、盘亏所耗层号与数量与成本、盘盈成本与来源（含最近层号）、科目写入指纹。
+
+| 情况 | 结果 |
+| --- | --- |
+| C1 重算后计划不变 | 成功 |
+| C2 计划变化（例如其间出库改变了最早层、或新入库改变了“最近层”） | `fingerprint stale`，无写入，界面刷新预览 |
+| C3 盘亏重算已不足 | 在指纹比较之前报 `INSUFFICIENT_STOCK`（带可用量与需求量），无写入 |
+
+账面变化（§16.3）、缺科目（§16.6）、缺成本（§16.5）、日期链、凭证过大都在指纹比较之前判定。
+
+否决的方案：盘亏、盘盈各出一张凭证——取消时要成对冲回，失去原子性。
+
+### 16.10 核对、历史与重放（D761）
+
+- 子账查询（`packages/infra/src/storage/trade-reporting-inventory.ts`）：
+  - **层分支**加入 `count_surplus` +、`count_surplus_reversal` −；
+  - **消耗分支**加入 `count_shortage` −、`count_shortage_reversal` +。
+- 库存页的符号（`inventory-page.ts:19-21`）：入库方向再加 `count_surplus`、`count_shortage_reversal`。
+- 移动分页（`inventory-page.ts:39`）把对 `trade_documents` 的内连接改为左连接，并左连接 `inventory_counts` 取单号；行模型的 `documentId` 改为可空，新增 `countId`、`countNumber`（`inventory-rows.ts:33`、`inventory-page.ts:96`）。否则盘点移动在库存页消失。
+- §6 的核对公式不变：凭证来源是 `TRADE`，计入 `tradeGlMinor`（`trade-reporting-reconciliation.ts:8-23`）；盘盈、盘亏科目不是控制科目，不进核对范围。
+- 守恒不变式：每个层 `原始 − Σ消耗 + Σ消耗冲回 = 剩余`，对盘盈层与盘亏消耗同样成立。
+- 历史余额（`asOf`）与完整重放测试覆盖新种类：重放结果与在线状态逐层相等。
+
+### 16.11 期间准入（D762）
+
+- 批准与取消的凭证走 `TRADE` 适配器（已登记 `INVENTORY`，`packages/core/src/application/posting-adapters.ts:9`），期间模块沿用 `["trade","tax"]`（`packages/core/src/application/journals.ts:90`），不新增期间模块。
+- 记账日所在期间未开或已关时，按现有期间错误拒绝，无写入。
+- 提交与退回不写凭证，不受期间约束。
+
+理由：盘点调整是库存业务的一部分，与发票库存移动同一来源，核对口径（§6）才不用改。
+
+否决的方案：新增 `inventory` 期间模块——要改 `master-data.ts:70` 的枚举与期间关闭流程，且贸易与库存分开关账没有需求。
+
+### 16.12 界面（D763）
+
+**路由与入口**：
+- 放在现有库存页内，地址参数 `view=counts`（`/inventory?company=…&view=counts&count=…`）。库存页已经用地址参数表示公司与所开商品（`packages/web/src/Inventory.tsx:83-86`）；不改 `App.tsx`，所以首屏不变。
+- 库存页顶部加页签“库存 | 盘点”。盘点视图是 `Inventory.tsx` 内的懒加载模块（`React.lazy`），单独成 chunk。
+
+**页面**：
+- **列表**：单号、盘点日、状态、行数、差异行数、记账日；按状态筛选（全部、待批准、已过账、已退回、已取消）；分页 100；“新建盘点”。
+- **录入（草稿）**：盘点日、备注；“载入全部在库商品”（按页取库存列表，带出当前账面供参考）或逐个添加商品；网格每页 100 行：商品、名称、参考账面、实盘、盘盈手工成本（仅在实盘 > 参考账面时可填）；草稿存 `sessionStorage`。提交后显示服务端快照的账面与差异。
+- **详情**：单头、行（分页 100，可筛“只看差异”）、事件记录（角色显示为“模拟制单人/模拟批准人”）；按状态显示“批准…”“退回…”“取消…”“复制为新草稿”。
+- **批准对话框**：模拟批准横幅 + 勾选；记账日；差异汇总（盘亏行数与成本、盘盈行数与成本）；凭证预览；拒绝信息（缺科目、缺成本、账面已变、日期、不足、凭证过大）按商品列出前 20 个。
+- **退回对话框**：原因（必填）。**取消对话框**：记账日；冲回凭证预览；被拒时列出 `laterDocuments`（链接）、`laterCredits`（纯文本）、`laterCounts`（链接）。
+- 移动列表中，盘点移动显示单号（链接到盘点详情），种类显示“盘盈/盘亏/盘盈冲回/盘亏冲回”。
+
+线框（详情 + 批准对话框）：
+
+```text
+┌ 库存 | [盘点] ───────────────────────── 公司 [C1 ▾] ┐
+│ SC-000003 · 盘点日 2026-06-30 · 待批准                │
+│ 商品     账面    实盘    差异    盘盈成本(手工)        │
+│ P-001    20      13      −7                            │
+│ P-002    0       2       +2      [ 0.00 ]             │
+│ [批准…] [退回…]                                       │
+└───────────────────────────────────────────────────────┘
+┌ 批准并过账 ─────────────────────────────────────────┐
+│ ⚠ 模拟批准：单人使用，制单与批准是同一操作者的两个 │
+│   模拟角色，不代表独立人员的授权。                   │
+│ [✓] 我理解这是模拟批准                               │
+│ 记账日 [2026-07-02]                                  │
+│ 盘亏 1 行 成本 700.00 · 盘盈 1 行 成本 0.00          │
+│ 凭证：借 盘亏损失 700.00 / 贷 存货 700.00            │
+│                          [取消]  [批准并过账]        │
+└──────────────────────────────────────────────────────┘
+```
+
+**文案键**（`packages/web/src/ui/inventory-labels.ts`，中英同时登记；节选，完整清单见 INV-18）：
+
+| 键 | en | zh |
+| --- | --- | --- |
+| `inv.tab.counts` | Stock counts | 盘点 |
+| `inv.count.status.submitted` / `posted` / `rejected` / `cancelled` | Awaiting approval / Posted / Rejected / Cancelled | 待批准 / 已过账 / 已退回 / 已取消 |
+| `inv.count.book` / `counted` / `difference` | Book / Counted / Difference | 账面 / 实盘 / 差异 |
+| `inv.count.surplusCost` | Surplus cost (manual) | 盘盈成本（手工） |
+| `inv.count.loadOnHand` | Load all products on hand | 载入全部在库商品 |
+| `inv.count.simulatedBanner` | Simulated approval: single-user system; preparer and approver are two simulated roles of the same operator, not independent authorization. | 模拟批准：本系统单人使用，制单与批准由同一操作者以两个模拟角色完成，不代表独立人员的授权。 |
+| `inv.count.acknowledge` | I understand this approval is simulated | 我理解这是模拟批准 |
+| `inv.count.role.preparer` / `approver` | Simulated preparer / Simulated approver | 模拟制单人 / 模拟批准人 |
+| `inv.kind.count_surplus` 等四个 | Count surplus / Count shortage / … reversed | 盘盈 / 盘亏 / 盘盈冲回 / 盘亏冲回 |
+| `inv.issue.countCostMissing` | No cost for the surplus of {products}: enter a manual cost. | {products} 的盘盈没有可用成本，请填写手工成本。 |
+| `inv.issue.countAccountMissing` | {products} have no {account} account: save a new product version with it. | {products} 未配置{account}科目，请为商品保存新版本并填写。 |
+| `inv.issue.countBookChanged` | Book quantity on the count date changed for {products}; reject and count again. | {products} 在盘点日的账面已变化，请退回后重新盘点。 |
+| `inv.issue.countJournalTooLarge` | The journal would have {lines} lines (limit {limit}); split the count. | 凭证将有 {lines} 行（上限 {limit}），请拆分盘点单。 |
+| `inv.issue.countState` | This count is {state}; {action} is not allowed. | 盘点单当前为{state}，不能{action}。 |
+| `inv.inventory.laterCounts` | Later stock counts | 后续盘点 |
+| `master.product.shrinkageAccount` / `overageAccount`（`trade-labels.ts`） | Shrinkage account / Overage account | 盘亏科目 / 盘盈科目 |
+
+**教学模式**：盘点视图顶部一段教学文字，沿用库存页现有的 `TeachingTip` 与 `preferences.teaching` 开关（`packages/web/src/Inventory.tsx:96-98`）：“盘点把实盘与盘点日账面比较；盘亏按先进先出从最早的成本层扣减、记入盘亏科目；盘盈按最近入库成本（或手工成本）建新层、记入盘盈科目。批准是模拟角色，不代表独立授权。”关闭教学模式时不显示。
+
+**键盘**：
+- 网格中实盘输入框按 Enter 移到下一行的实盘，Shift+Enter 上一行；本页最后一行按 Enter 不翻页（避免误翻），翻页用分页按钮；
+- 对话框用现有 `packages/web/src/inventory/use-modal-dialog.ts` 的焦点循环与 Esc 关闭（`:7-24`）；勾选框未勾时“批准并过账”禁用且仍可聚焦读出原因；
+- Tab 顺序：页签 → 筛选 → 列表/网格 → 操作按钮。
+
+**主题**：只用现有组件与 CSS 变量；专业红、专业绿两种主题（`packages/web/src/ui/preferences.ts:3`）都截图；差异正负不靠颜色单独表达，同时显示正负号。
+
+**预期 bundle 增长**（PROC-11 第 2 项）：
+- **首屏**：±0。不改 `App.tsx`；新代码只被懒加载的库存路由及其子 chunk 引用。
+- **盘点 chunk（新）**：≤ 6.0 KB gzip。估算方法：约 600 行 TSX/TS；现有库存界面 12 个文件 965 行源码整体 gzip 为 8,757 B（约 9.1 B/行，PO 于 `c03abc8` 用 Python `gzip` 级别 9 实测），构建产物去掉类型与注释后更小，按源码比例取上界 600 × 9.1 ≈ 5.5 KB，再留约 10%。
+- **库存页 chunk**：≤ 400 B gzip。页签、懒加载入口、四个种类文案与单号链接，约 30 行。
+- **文案**：约 45 个中英键，原文约 4 KB，按 gzip 0.4 计约 1.6 KB；落在库存页 chunk 还是共享文案 chunk 以 `inventory-labels.ts` 的实际归属为准，预算合计 ≤ 1.8 KB。
+- **商品主数据 chunk**：≤ 200 B gzip（两个科目选择框，复用 `trade-master/account-picker.tsx`）。
+- 用 `scripts/bundle-measure.mjs` 实测；任何一项超出即停下报 TL，不得事后调预算。
+
+### 16.13 性能（S10–S14，D764）
+
+依据：
+- `design/product-guidelines.md:39-40`：热读 p95 ≤ 1 秒；不超过 100 行的预览、确认各 p95 ≤ 2 秒，确认含校验、事务与持久提交；
+- §12 的 D652 工作量：2,000 个库存商品、20 万条移动、≤ 2 万个开放层；
+- 一张盘点单最多 2,000 行，即可以覆盖全部库存商品（§16.1）。
+
+在 `packages/infra/bench/inventory.ts` 追加场景，沿用 INV-08 夹具：
+
+| 场景 | 内容 | 预算 |
+| --- | --- | --- |
+| S10-100 / S10-2000 | 提交 100 行 / 2,000 行盘点单（含账面快照） | S10-100 p95 ≤ 2,000 ms（指南）；S10-2000 **待实测** |
+| S11-100 / S11-2000 | 批准预览：100 个差异（50 盘亏、50 盘盈） / 2,000 个差异 | S11-100 p95 ≤ 2,000 ms；S11-2000 **待实测** |
+| S12-100 | 批准确认，100 个差异 | p95 ≤ 2,000 ms |
+| S13-100 | 取消确认，100 个差异 | p95 ≤ 2,000 ms |
+| S14 | 盘点列表首页、2,000 行盘点单详情首页（100 行） | 各 p95 ≤ 1,000 ms（热读） |
+
+- 2,000 行的场景没有指南依据，只记录数字，由 TL 在 INV-19 合并后决定是否设预算；不作为合并门槛。
+- 复位：预览无写入；每个批准样本前在计时外提交一张新盘点单；每个取消样本前在计时外提交并批准一张；同一日期重复执行不违反日期链（盘亏冲回加回层、盘盈冲回清零）。
+- 为什么有界：
+  - 账面快照一条查询批量取（产品 CTE 左连接 `product_date` 索引，同 `inventory-page.ts:38`）；
+  - 盘亏取层一条查询批量取（`inventory_layers_open` 部分索引，同 `packages/infra/src/storage/inventory-batch-reads.ts:26`）；
+  - “最近层”按商品批量取（每个商品 `sequence` 最大的层，走层表主键）；
+  - 取消按 `inventory_movements_count` 索引；
+  - 写入在一个事务里批量插入，不逐行往返查询。
+
+实测数字由 INV-19 给出，在此之前记为“待实测”。
+
+### 16.14 文档与 CHANGELOG
+
+- `docs/user/inventory.md`：新增“§ 盘点”一节（录入、账面快照、批准与模拟角色、盘盈盘亏成本、科目配置、取消顺序、拒绝情形）；§1 建库存商品补“盘盈、盘亏科目”；§8 已知限制补“迁移前的库存商品要保存新版本并填写盘盈、盘亏科目后才能盘出差异”。
+- `CHANGELOG.md` `[Unreleased]` 草稿：`- 新增库存盘点单：按盘点日账面比较实盘，模拟批准后过账盘盈（新成本层）与盘亏（FIFO 扣减），可整单取消冲回（INV-C）。`
+
+### 16.15 影响与热点（D765）
+
+| 文件 | 现行行数（`c03abc8`） | 预计净增 | 说明 |
+| --- | --- | --- | --- |
+| `packages/core/src/application/trade-documents.ts` | 1102 | 0 | 盘点不经发票命令，编排放新文件 |
+| `packages/core/src/contracts/trade-documents.ts` | 831 | 0 | 盘点契约放新文件 `contracts/inventory-counts.ts` |
+| `packages/infra/src/storage/migrations.ts` | 526 | ≤ +20 | 父表映射与名单 |
+| `packages/infra/src/storage/inventory-repository.ts` | 53 | ≤ +15 | 后续组的盘点类型 |
+| `packages/infra/src/storage/inventory-page.ts` | 158 | ≤ +15 | 左连接与单号 |
+| `packages/web/src/Inventory.tsx` | 105 | ≤ +30 | 页签与懒加载入口 |
+| `packages/web/src/ui/inventory-labels.ts` | 133 | ~+90 | 文案键（中英） |
+| `packages/infra/bench/inventory.ts` | 269 | ≤ +100 | 场景放新文件 `bench/inventory-counts.ts`，本文件只挂接 |
+
+- 新文件：`domain/inventory-counts.ts`（纯函数：差异、盘盈成本、盘亏计划、状态转换）、`application/inventory-counts.ts`（编排）、`application/inventory-count-journal.ts`（凭证分组）、`contracts/inventory-counts.ts`、`infra/src/storage/inventory-counts.ts`、`infra/src/http/inventory-counts.ts`、`web/src/inventory/counts/`（若干组件）。
+- 错误码登记在 `packages/core/src/application/trade-inventory-errors.ts`（`:5-12` 的同一张表）。
+- 与 INV-B 切片写入域的交集：`migrations.ts`、`inventory-repository.ts`、`trade-reporting-inventory.ts`、`inventory-page.ts`、`inventory-labels.ts`、`bench/inventory.ts`、`docs/user/inventory.md`。INV-C 开发在 S37 及以后、INV-09–INV-13 全部合并之后开工，不并行。
+- 风险：
+  1. 已有库存商品逐个补科目（§16.6），2,000 个商品时操作量大；批量改科目列为后续候选，不在本节；
+  2. 凭证行数上限 500（§16.9），按维度区分很细的账套可能要拆单；
+  3. 2,000 行的提交与批准没有指南预算，待 INV-19 实测。
+- 每个 PR 的热点净增 ≤ 100 行；新函数 ≤ 80 行，嵌套 ≤ 3 层。
+
+### 16.16 验收（INV-AC-32 起）
+
+| 编号 | 验收 | 证据类型 | 平台 |
+| --- | --- | --- | --- |
+| INV-AC-32 | 盘亏按 FIFO 经 `consume` 扣最早层，成本按 D650（§16.4 两例：700、1,260）；凭证 借 盘亏科目 / 贷 层存货科目，按 D662 分组 | 领域单测 + 集成 | 全平台 |
+| INV-AC-33 | 盘盈成本：手工优先（含显式 0：层成本 0、凭证零行不写、移动与层照写）；否则最近层比例（§16.5 两例：390、33）；都没有时 `INVENTORY_COUNT_COST_MISSING` 无写入；新层排在 FIFO 最新；凭证 借 存货 / 贷 盘盈科目 | 领域单测 + 集成 | 全平台 |
+| INV-AC-34 | 未批准不得过账：没有不经批准的过账端点；批准缺 `acknowledgeSimulated:true` 为形状错误；直接插入无 `approved` 事件的盘点移动被触发器拒绝；事件与提交记录模拟角色与 `LOCAL` | 集成 + 迁移测试 | 全平台 |
+| INV-AC-35 | 缺科目：新建或修改库存商品版本缺盘盈/盘亏科目时配置校验拒绝；类别不符（盘亏非 EXPENSE、盘盈非 EXPENSE/REVENUE）拒绝；迁移前的商品有差异时批准预览报 `INVENTORY_COUNT_ACCOUNT_MISSING`，无差异行不要求 | 集成 | 全平台 |
+| INV-AC-36 | 日期链：记账日早于盘点日或早于有差异商品的高水位报 `INVENTORY_DATE_ORDER`（最早可用日期正确）；盘点日早于高水位的提交被接受；取消冲回记在取消日并按 R4；期间未开或已关时按现有期间错误拒绝 | 集成 | 全平台 |
+| INV-AC-37 | 账面快照：提交时按盘点日取 `asOf` 在库量；之后写入记账日 = 盘点日的移动，批准报 `INVENTORY_COUNT_BOOK_CHANGED`；提交校验——同单重复商品（形状错误）、非库存或停用商品、行数 0 或 > 2,000 被拒；同 `count_id` 同命令重复提交返回原结果，不同命令报冲突 | 集成 | 全平台 |
+| INV-AC-38 | 取消：盘亏冲回加回层、盘盈冲回清零新层；有后续组时 `INVENTORY_CANCEL_ORDER` 含 `laterDocuments`/`laterCredits`/`laterCounts`；盘点之后的发票取消列出 `laterCounts`；§16.8 例的顺序成立 | 集成 | 全平台 |
+| INV-AC-39 | 核对差额为 0；`asOf` 历史与完整重放包含四种新种类；守恒不变式成立；盘盈、盘亏科目不进核对 | 集成 | 全平台 |
+| INV-AC-40 | C1 成功；C2（其间新入库改变最近层、或出库改变最早层）`fingerprint stale`；C3 先报 `INSUFFICIENT_STOCK`；均无写入 | 集成 | 全平台 |
+| INV-AC-41 | 状态转换：`nextCountState` 覆盖 5 态 × 4 动作的全表；已退回、已取消不能再动作；重复批准、对待批准取消、对已过账退回均报 `INVENTORY_COUNT_STATE`；存储的状态 CASE 与领域函数逐一相等 | 领域单测 + 集成 | 全平台 |
+| INV-AC-42 | 全部行无差异时批准只写事件、不写凭证与移动，取消也只写事件；凭证合计行 > 500 时报 `INVENTORY_COUNT_JOURNAL_TOO_LARGE` 无写入 | 集成 | 全平台 |
+| INV-AC-43 | 库存页盘点视图：列表筛选、录入网格分页与 Enter 键行间移动、载入在库商品、详情、批准对话框（横幅、勾选、凭证预览）、退回、取消、复制为新草稿；移动列表显示盘点单号与四种种类文案；中英文案；教学开/关；专业红、专业绿两种主题；键盘 Tab 顺序与焦点约束；按 PROC-10 在一个 D442 时段跑 R3 | e2e + R3 截图 | Linux CI + Windows R3 |
+| INV-AC-44 | bundle 实测不超过 §16.12 的估算；首屏 ±0 | `bundle-measure.mjs` 输出 | Linux |
+| INV-AC-45 | S10-100、S11-100、S12-100、S13-100 p95 各 ≤ 2,000 ms，S14 各 ≤ 1,000 ms；S10-2000、S11-2000 记录数字；复位方式按 §16.13 | bench | Linux CI |
+| INV-AC-46 | 迁移 0NN：D657 两条升级路径——020 全链做业务与外键断言，前一号紧邻用非空库存与库存商品做保真断言；`foreign_key_check` 为空；每条新约束与触发器（双向 CHECK、事件互斥与先后、行插入守卫、批准守卫、商品一致、冲回同盘点、非库存商品科目为空）有正、负各一条测试 | 迁移测试 | 全平台 |
+| INV-AC-47 | 用户文档与 CHANGELOG `[Unreleased]` 按 §16.14 更新 | 文档评审 | — |
+
+### 16.17 切片
+
+| 切片 | 范围 | 依赖 | 写入域 | 迁移 | 新测试文件（分片权重） | D442 时段 | 并行 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [INV-14](tasks/INV-14-stocktake-schema.md) | 迁移 0NN 与执行器映射；盘点存储读写；移动分页左连接；后续组盘点类型；子账分支 | INV-09–13 合并 | `packages/infra/`（不含 bench、http） | 0NN（唯一） | 1 个迁移测试、1 个存储测试 | 否 | 与 INV-15 |
+| [INV-15](tasks/INV-15-stocktake-domain.md) | 纯函数 `domain/inventory-counts.ts`：差异、盘亏计划、盘盈成本、状态转换 | INV-09–13 合并 | `packages/core/src/domain/` | 否 | 1 个单测 | 否 | 与 INV-14 |
+| [INV-16](tasks/INV-16-stocktake-accounts.md) | 商品盘盈、盘亏科目：契约、配置校验、存储映射 | 14 | `packages/core/src/{contracts,domain}/trade-master*`、`packages/infra/src/storage/trade-master.ts` | 否 | 改现有测试 | 否 | 与 INV-15 |
+| [INV-17](tasks/INV-17-stocktake-application.md) | 契约、提交/批准/退回/取消编排、凭证、指纹、错误码、HTTP | 14、15、16 | `packages/core/src/{contracts,application}/`（新文件为主）、`packages/infra/src/http/` | 否 | 1–2 个集成测试 | 否 | — |
+| [INV-18](tasks/INV-18-stocktake-ui.md) | 库存页盘点视图、商品表单两科目、文案、用户文档、CHANGELOG | 17 | `packages/web/`、`docs/user/`、`CHANGELOG.md` | 否 | 1 个 e2e | 是（R3） | 与 INV-19 |
+| [INV-19](tasks/INV-19-stocktake-bench.md) | S10–S14 | 17 | `packages/infra/bench/` | 否 | 否 | 否 | 与 INV-18 |
+
+- 凡修改 `scripts/test-shard-weights.json` 的切片按合并顺序串行，后合并者 rebase 后重算权重。
+- 全部切片在 INV-B（INV-09–INV-13）合并之后开工（写入域交集见 §16.15）。
+
+### 16.18 与 INVC-DES 问题 1–12 的对照
+
+| 问题 | 本节 | 决定 | 验收 |
+| --- | --- | --- | --- |
+| 1 单据与状态 | §16.1、§16.3 | D750、D751、D753 | INV-AC-37、41 |
+| 2 批准（模拟角色） | §16.2 | D752 | INV-AC-34、43 |
+| 3 盘亏成本 | §16.4 | D754 | INV-AC-32 |
+| 4 盘盈成本 | §16.5 | D755 | INV-AC-33 |
+| 5 科目 | §16.6 | D756 | INV-AC-35 |
+| 6 种类、schema 与迁移 | §16.7 | D757、D758 | INV-AC-46 |
+| 7 日期链与取消 | §16.3、§16.8、§16.9 | D753、D759、D760 | INV-AC-36、38、40、42 |
+| 8 核对与重放 | §16.10 | D761 | INV-AC-39 |
+| 9 期间准入 | §16.11 | D762 | INV-AC-36 |
+| 10 界面 | §16.12 | D763 | INV-AC-43、44 |
+| 11 性能 | §16.13 | D764 | INV-AC-45 |
+| 12 影响面 | §16.15、§16.17 | D765 | — |
+
+### 16.19 决定（D750–D765）
+
+| 编号 | 决定 | 起因 | 落点 |
+| --- | --- | --- | --- |
+| D750 | 只设一种盘点单（1–2,000 行，商品不重复，录入实盘）；报损报溢也用它；单号 `SC-` 加 6 位按公司顺序 | INVC-DES 问题 1 | [§16.1](#161-单据与状态d750d751) |
+| D751 | 状态由不可变事件推出：草稿（浏览器）→ 待批准 →（批准即过账）已过账 → 已取消，或 → 已退回；转换只在 `nextCountState` 一处校验，非法报 `INVENTORY_COUNT_STATE` | 问题 1 | [§16.1](#161-单据与状态d750d751) |
+| D752 | 批准是模拟角色：制单 `simulated-preparer`、批准 `simulated-approver`、`actor=LOCAL`；批准须 `acknowledgeSimulated:true` 且界面横幅加勾选；触发器要求盘点移动有同凭证的批准事件 | 问题 2 | [§16.2](#162-批准模拟角色d752) |
+| D753 | 提交时按盘点日固化账面快照；批准记在 `accountingDate`（≥ 盘点日与高水位）；盘点日账面变化报 `INVENTORY_COUNT_BOOK_CHANGED` | 问题 1、7 | [§16.3](#163-账面快照与过账日d753) |
+| D754 | 盘亏按 FIFO 调用 `consume` 从最早层扣减，不许指定层 | 问题 3 | [§16.4](#164-盘亏成本d754) |
+| D755 | 盘盈建新层；成本先手工（允许显式 0），否则最近层比例，都没有报 `INVENTORY_COUNT_COST_MISSING` | 问题 4 | [§16.5](#165-盘盈成本d755) |
+| D756 | 盘盈、盘亏科目放在商品上（新两列，复合外键，仅库存商品）；新版本必填；迁移前商品有差异时预览报 `INVENTORY_COUNT_ACCOUNT_MISSING` | 问题 5 | [§16.6](#166-科目配置d756) |
+| D757 | 移动加四种盘点种类、`count_id`/`count_line_no`，发票列改可空并双向 CHECK；三张不可变盘点表与配套触发器、部分索引 | 问题 6 | [§16.7](#167-种类schema-与迁移-0nnd757d758) |
+| D758 | 迁移 0NN 同时重建 `trade_products`（021 做法）与 `inventory_movements`（023 做法）；按 D657 出 020 全链与前一号紧邻两条证据；只有 INV-14 加迁移 | 问题 6 | [§16.7](#167-种类schema-与迁移-0nnd757d758) |
+| D759 | 取消按盘点冲回（盘亏加回层、盘盈清零）；带类型单据组加盘点组，自身排除 `count_id IS NOT ?`；拒绝参数加 `laterCounts` | 问题 7 | [§16.8](#168-日期链取消与依赖d759) |
+| D760 | 批准、取消各一张 `TRADE` 凭证，按 D662 分组，零行不写；超过 500 行报 `INVENTORY_COUNT_JOURNAL_TOO_LARGE`；计划进指纹，C1–C3 同 D656 | 问题 7 | [§16.9](#169-过账指纹与-c1c3d760) |
+| D761 | 子账、库存页符号与移动分页纳入新种类（分页改左连接）；核对公式不变；守恒与重放覆盖盘点 | 问题 8 | [§16.10](#1610-核对历史与重放d761) |
+| D762 | 期间准入沿用 `TRADE` 的 `trade`、`tax` 模块，不新增期间模块；提交与退回不受期间约束 | 问题 9 | [§16.11](#1611-期间准入d762) |
+| D763 | 界面放在库存页内（`view=counts`，懒加载子 chunk，不改 `App.tsx`）；列表、录入、详情、批准/退回/取消对话框；文案、教学、键盘、两种主题；首屏 ±0，各 chunk 按 §16.12 估算，超出即报 TL | 问题 10 | [§16.12](#1612-界面d763) |
+| D764 | 性能：100 行的提交、批准预览与确认、取消各 p95 ≤ 2 秒，列表与详情首页 ≤ 1 秒（指南）；2,000 行只记录，待实测 | 问题 11 | [§16.13](#1613-性能s10s14d764) |
+| D765 | 切片 INV-14–INV-19，只有 INV-14 加迁移；全部在 INV-B 合并后开工；热点净增 ≤ 100 行，编排与契约放新文件 | 问题 12 | [§16.15](#1615-影响与热点d765) |
+
+D766–D769 未用。[S36 期间决定](tasks/S36.md#s36-期间决定) 注明 D750–D765 以本节为准。
