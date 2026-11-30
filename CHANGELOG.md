@@ -16,7 +16,7 @@
 >
 > **迁移与依赖**：与 v0.23.0 相比**没有新迁移、没有依赖变化**（`git diff --name-only 7ac584178526162fcd3fb86dadb55966816dbeb1 5794792563673e68aa3af186e4c750658015d62c -- packages/infra/migrations package.json package-lock.json` 输出为空）。已升级到 022 的账套可直接使用。
 >
-> **范围核对**：该范围内 `packages` 只有 8 个文件（+562/−4），全部来自 TORD-09；`scripts`、`.github` 的改动来自 CI 与工具 PR。逐个 first-parent 提交的归属见下。
+> **范围核对**：该范围内 `packages` 有 8 个文件（+562/−4）：#510 有 6 个（`packages/web` 5 个、`packages/infra` 1 个测试），#507、#508 各有 1 个 `packages/infra/test/tooling` 测试；`scripts` 与 `.github` 的改动来自 #506–#508 的 CI 与工具改动，另有 `scripts/test-shard-weights.json` 由 #507、#508、#510 各改一次（只影响 CI 分片均衡）。逐个 first-parent 提交的归属见下。
 
 ### Added（用户可见）
 
