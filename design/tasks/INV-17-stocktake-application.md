@@ -78,9 +78,9 @@
 | 4（INV-AC-35） | 迁移前库存商品有差异时 `INVENTORY_COUNT_ACCOUNT_MISSING`；无差异不要求 | 集成 | 全平台 | I `account missing` |
 | 5（INV-AC-36） | 记账日早于盘点日/高水位报 `INVENTORY_DATE_ORDER`（最早日期正确）；盘点日早于高水位可提交；期间关闭拒绝 | 集成 | 全平台 | I `date chain` |
 | 6（INV-AC-37） | 账面快照与 `BOOK_CHANGED`；重复商品、非库存、停用、0 行、2,001 行被拒；幂等重提与冲突 | 集成 | 全平台 | I `submit` |
-| 7（INV-AC-38） | 取消冲回；§16.8 例的顺序；发票取消列出 `laterCounts` | 集成 | 全平台 | I `cancel order` |
+| 7（INV-AC-38） | 取消冲回；§16.8 例的顺序：有效盘点阻挡早于它的发票取消并返回 `laterCounts`，盘点取消后该发票可取消 | 集成 | 全平台 | I `cancel order` |
 | 8（INV-AC-39） | 核对差额 0；`asOf` 与完整重放一致；守恒 | 集成 | 全平台 | I `reconcile replay` |
-| 9（INV-AC-40） | C1、C2（新入库改变最近层；出库改变最早层）、C3 | 集成 | 全平台 | I `fingerprint` |
+| 9（INV-AC-40） | C1 成功并按计划写入一次（再次批准报 `INVENTORY_COUNT_STATE`，行数不变）；C2（新入库改变最近层；出库改变最早层）`fingerprint stale`；C3 `INSUFFICIENT_STOCK`；C2、C3 无写入 | 集成 | 全平台 | I `fingerprint` |
 | 10（INV-AC-41） | 重复批准、对待批准取消、对已过账退回、对已退回任何动作均 `INVENTORY_COUNT_STATE` | 集成 | 全平台 | I `state` |
 | 11（INV-AC-42） | 无差异批准与取消只写事件；凭证合计 501 行（夹具：501 个不同维度的商品）报 `JOURNAL_TOO_LARGE` | 集成 | 全平台 | I `edge` |
 

@@ -3,10 +3,10 @@
 - Sprint：S37 及以后（[库存设计 §16](../inventory-design.md#16-inv-c-盘点与调整d750d765)；开发排期由 TL 定，D684）　依赖：INV-09–INV-13 全部合并　建议分支：`inv-14-stocktake-schema`
 - 冲突域（逐个列文件）：
   - 新增：`packages/infra/migrations/sqlite/0NN-inventory-counts.sql`（按合并顺序取号，D685）、`packages/infra/src/storage/inventory-counts.ts`；
-  - 修改：`packages/infra/src/storage/migrations.ts`（父表映射、`inventoryNames`、`filenames`）、`inventory-repository.ts`（后续组）、`inventory-page.ts`（左连接、符号）、`inventory-rows.ts`（`documentId` 可空、盘点列）、`trade-reporting-inventory.ts`（子账分支）、`inventory-writes.ts`（写盘点移动）；
+  - 修改：`packages/infra/bench/inventory-fixture.ts`（`cloneStockProducts` 的 INSERT 列出目标列并带上两新列，`:152-166`；否则加列后 bench 失败）、`packages/infra/src/storage/migrations.ts`（父表映射、`inventoryNames`、`filenames`）、`inventory-repository.ts`（后续组）、`inventory-page.ts`（左连接、符号）、`inventory-rows.ts`（`documentId` 可空、盘点列）、`trade-reporting-inventory.ts`（子账分支）、`inventory-writes.ts`（写盘点移动）；
   - 新增测试：`packages/infra/test/storage/inventory-counts-migration.test.ts`、`packages/infra/test/storage/inventory-counts.test.ts`；`scripts/test-shard-weights.json` 追加两行；
   - 受影响的 e2e 断言：无；受影响的文档：无；
-  - **不涉及**：`packages/infra/src/http/`、`packages/infra/bench/`、core、web。
+  - **不涉及**：`packages/infra/src/http/`、`packages/infra/bench/inventory.ts`、core、web。
 - 类型：迁移 + 存储
 - 优先级：P1（唯一加迁移的切片）
 
@@ -23,8 +23,9 @@
 1. 迁移按 §16.7 草案：三张盘点表、移动表重建（发票列可空、盘点列、双向 CHECK、六种冲回、`inventory_movements_count` 索引、批准守卫触发器）、层与消耗触发器放宽、`trade_products` 加两列。
 2. 执行器映射：0NN → `trade_products`、`inventory_movements`；结构核对名单加入新对象。
 3. 存储端口（新文件）：`insertCount(header, lines)`、`insertCountEvent(event)`、`readCount(id)`、`countLines(id, cursor, onlyDifferences)`、`countPage(status, cursor)`、`bookAsOf(products, date)`（一条查询）、`latestLayers(products)`（一条查询）、`countMovements(id)`（走新索引）。状态推导用一处 SQL CASE（`countStateSql`），与 INV-15 的 `nextCountState` 状态集合一致。
-4. 后续组查询：候选加 `count_surplus`、`count_shortage`；分组键带类型前缀；`self.kind` 加 `"count"`，排除式 `m.count_id IS NOT ?`；结果分出 `laterCounts`。
+4. 后续组查询：候选加 `count_surplus`、`count_shortage`；分组键带类型前缀；`self.kind` 加 `"count"`，排除式 `m.count_id IS NOT ?`；发票自身排除改为 NULL 安全的 `NOT (m.count_id IS NULL AND m.credit_id IS NULL AND m.document_id IS ?)`（[§16.8](../inventory-design.md#168-日期链取消与依赖d759)；INV-09 的原式在盘点行上为 NULL，会漏掉盘点组）；结果分出 `laterCounts`。
 5. 移动分页左连接发票与盘点单；子账与库存页符号加入四种盘点种类。
+6. bench 夹具的商品克隆改为显式列出目标列（`inventory-fixture.ts:153-156`），两新列照模板复制；本切片模板仍为空，INV-19 再配置科目。
 
 用户可见变化：无（INV-17 接入前没有入口；移动分页对现有数据结果不变）。
 
@@ -62,7 +63,8 @@
 | 2（INV-AC-46） | 前一号紧邻升级：非空库存（收货、出库、两种退货及冲回、层、消耗）与库存商品保真；新两列为空 | 迁移测试 | 全平台 | M `adjacent fidelity` |
 | 3（INV-AC-46） | 每条新约束与触发器正、负各一条：双向 CHECK（盘点列/发票列）、事件互斥与先后、行插入守卫、批准守卫（无同凭证 `approved` 事件被拒）、商品一致、冲回同盘点、非库存商品科目为空、三表不可改不可删 | 迁移测试 | 全平台 | M `constraints` |
 | 4（INV-AC-37） | `bookAsOf` 对 100 个商品一条查询返回盘点日在库量，与库存页 `asOf` 一致 | 存储测试 | 全平台 | S `book as of` |
-| 5（INV-AC-38） | 后续组：盘点组阻止更早的发票/贷项取消并出现在 `laterCounts`；盘点自身排除；冲回行不是候选 | 存储测试 | 全平台 | S `later groups` |
+| 5（INV-AC-38） | 后续组：有效盘点组阻止早于它的发票与贷项取消并出现在 `laterCounts`（发票自身排除对盘点行为真）；盘点冲回后不再阻挡；盘点自身排除；冲回行不是候选 | 存储测试 | 全平台 | S `later groups` |
+| 8 | 加列后现有 inventory bench 夹具仍能生成并通过形状校验 | bench 夹具运行 | Linux CI | 现有 bench 作业 |
 | 6（INV-AC-39） | 子账与库存页符号覆盖四种盘点种类；移动分页列出盘点移动（单号，无发票） | 存储测试 | 全平台 | S `subledger and page` |
 | 7（INV-AC-41） | `countStateSql` 对五种事件组合给出的状态与固定期望表相等 | 存储测试 | 全平台 | S `state case` |
 
