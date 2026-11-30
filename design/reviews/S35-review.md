@@ -7,9 +7,14 @@
 
 ## 1. 结论
 
-**S35 accepted，带一项未完成的合并后取证，不阻塞。** 两个 Sprint 目标都已达成：订单与报价的商品建议加入了库存商品（TORD-09），S34 回顾行动 1–4 都已落地（CI-04、PROC-10、CI-05、PROC-09）。
+**S35 accepted。** CI-05 的合并后正式取证已在 D442 时段 2 完成，QA PASS。 两个 Sprint 目标都已达成：订单与报价的商品建议加入了库存商品（TORD-09），S34 回顾行动 1–4 都已落地（CI-04、PROC-10、CI-05、PROC-09）。
 
-- **未完成**：CI-05 的正式取证（任务书第 36、145 行：main 上 `workflow_dispatch` 运行后，在 D442 时段 2 按 Demo 实际路径运行 `-SkipCapture`，由 QA 在 #508 记录）。main 上已有两次 `Demo deps Windows` 运行成功（[46251666271](https://github.com/lingshf/ai-native-erp/actions/runs/46251666271)、[46251909390](https://github.com/lingshf/ai-native-erp/actions/runs/46251909390)），TORD-09 的时段 1 也用它们取包成功；但截至核对时点，#508 没有 QA 的正式取证记录，`-SkipCapture` 路径也没有运行。按任务书，CI-05 状态保持“合并，待正式取证”，不改为完成（§4）。
+- **CI-05 正式取证已完成**：任务书第 36、145 行要求：main 上 `workflow_dispatch` 运行后，在 D442 时段 2 按 Demo 实际路径运行 `-SkipCapture`，再由 QA 在 #508 记录。这些都已完成，见 [正式取证](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7272815070)：
+  - 工件取自 main `c39b0cd` 上的运行 [46251666271](https://github.com/lingshf/ai-native-erp/actions/runs/46251666271)。
+  - 验收 5：`run-main.ps1 -SkipCapture`（端口 4187）exit 0，没有在本机 build，也没有启动 Chrome。
+  - 验收 7：在两棵新建工作树中依次取包，都 exit 0，两树之间没有复制 `node_modules`。
+
+  QA [PASS](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7272846406) 核对了验收 1–5、7，结论通过。CI-05 改为 done。
 - **TORD-09 的 bundle 增长（D683）**：首屏 gzip ±0；订单路由的懒加载 chunk `_trade-orders.js` gzip +25 B，引用它的 TradeOrders、TradeQuotes 两条路由同为 +25 B。这是功能带来的预期增长，TL 决定接受，不另设预算。`bundle-measure` 在未传预算时按 ±0 判定，所以退出码为 1（[#510 证据](https://github.com/lingshf/ai-native-erp/pull/510#issuecomment-7254529903)）。
 - **用户可见变化**：只有 TORD-09。采购订单的商品建议列出费用与库存商品，销售订单与报价列出服务与库存商品；从订单开票带入库存行，按现有库存规则过账；订单保存提示的“前往发票页”改走路由器。见 `CHANGELOG.md` 的 `[Unreleased]`。
 - **迁移 0 个**：最新仍为 `022-trade-quotes.sql`，下一个迁移号为 023。
@@ -37,7 +42,7 @@
 | CI-04 第 1–5 项 | accepted | [#506](https://github.com/lingshf/ai-native-erp/pull/506)，评审 [APPROVED](https://github.com/lingshf/ai-native-erp/pull/506#pullrequestreview-6102257422)：verify 在 `npm ci` 之前无条件检查一次（D1–D681，约 0.14 s），附负例；Full 只在活动门放行的 unit/1 格检查一次。合并后各 main Full 均为 success |
 | PROC-10 第 1–7 项 | accepted | [#507](https://github.com/lingshf/ai-native-erp/pull/507)，QA [PASS](https://github.com/lingshf/ai-native-erp/pull/507#issuecomment-7254022547)：Linux verify [46249076328](https://github.com/lingshf/ai-native-erp/actions/runs/46249076328) 中 Chrome 158，9 项通过（5272 ms），含五个 Chrome 场景与正则回归；合并后 main Full [46249314225](https://github.com/lingshf/ai-native-erp/actions/runs/46249314225) success。实际使用：TORD-09 的 R3 |
 | CI-05 第 1–4、6–8 项（合并前） | accepted | [#508](https://github.com/lingshf/ai-native-erp/pull/508)，QA [PASS（仅合并前）](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7254325825)：Windows 探针 [46250494278](https://github.com/lingshf/ai-native-erp/actions/runs/46250494278) 两个 job 成功，工具与目标 checkout 分开；D682 只排除 `@fastify/send` 的一个测试夹具 |
-| CI-05 正式取证（验收 1–5、7） | **未完成** | 见 §1。main 上的 `workflow_dispatch` 运行已有两次成功，`-SkipCapture` 路径未运行，#508 没有 QA 记录 |
+| CI-05 正式取证（验收 1–5、7） | accepted | QA [PASS](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7272846406)；[正式取证](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7272815070)：验收 5（`-SkipCapture`，端口 4187）与验收 7（两棵工作树依次取包）都 exit 0 |
 | PROC-09 第 1–4 项 | accepted | [#509](https://github.com/lingshf/ai-native-erp/pull/509)，评审 [APPROVED](https://github.com/lingshf/ai-native-erp/pull/509#pullrequestreview-6102355740)：已对照 #507 合并版 `cdc0e81` 的 `watchDialogs` / `step` / `close`。仅设计，QA 不适用 |
 | 门禁：覆盖最后一个合并提交的 main Full 为绿 | 达成 | `c2e4abe` 的 [Full 46380464056](https://github.com/lingshf/ai-native-erp/actions/runs/46380464056) success |
 
@@ -52,7 +57,7 @@
 | CI-04 #506 | `be6c07d`；批准 6102257422 | [绿](https://github.com/lingshf/ai-native-erp/actions/runs/46247175447) | 无独立 QA 评论；评审核对了负例 | — |
 | PROC-10 #507 | `cdc0e81`；打回 6102308551、6102330919，批准 6102345851 | [绿](https://github.com/lingshf/ai-native-erp/actions/runs/46249314225) | FAIL 7253904692、FAIL 7253982959 → [PASS](https://github.com/lingshf/ai-native-erp/pull/507#issuecomment-7254022547) | • 第 1 轮：`accept()` / `dismiss()` 被拒绝时仍返回成功；带 `g` 的正则复用时 `lastIndex` 出错；<br>• 第 2 轮：为隔离 `lastIndex` 删掉了 `y`，改变了匹配语义 |
 | PROC-09 #509 | `93c051d`；打回 6102313011，批准 6102355740 | [绿](https://github.com/lingshf/ai-native-erp/actions/runs/46249502592) | N/A（仅设计） | 模板没有要求收尾调用 `close()`，也没有区分步内与步外的失败时机 |
-| CI-05 #508 | `c39b0cd`；打回 6102379962，批准 6102435591 | [绿](https://github.com/lingshf/ai-native-erp/actions/runs/46251539136) | FAIL 7254133580 → [PASS（仅合并前）](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7254325825) | D682 的守卫把 npm 包名当测试目录，会静默排除运行时文件；tar `--exclude` 按模式而非字面路径；链接断言没有检查目标边界 |
+| CI-05 #508 | `c39b0cd`；打回 6102379962，批准 6102435591 | [绿](https://github.com/lingshf/ai-native-erp/actions/runs/46251539136) | FAIL 7254133580 → [PASS（仅合并前）](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7254325825)；正式取证 [PASS](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7272846406) | D682 的守卫把 npm 包名当测试目录，会静默排除运行时文件；tar `--exclude` 按模式而非字面路径；链接断言没有检查目标边界 |
 | TORD-09 #510 | `c2e4abe`；打回 6102417684，批准 6108772658 | [绿](https://github.com/lingshf/ai-native-erp/actions/runs/46380464056) | [PASS](https://github.com/lingshf/ai-native-erp/pull/510#issuecomment-7272719858) | 销售用例只有一个成本层，证明不了 FIFO；R3 取消离开后没有断言草稿仍在 |
 
 ## 3. 补充裁定与偏差
@@ -72,7 +77,7 @@ S35 期间的决定，原文见 [S35 决定表](../tasks/S35.md#s35-期间决定
 
 ## 4. 未完成与遗留
 
-- **CI-05 正式取证**：由 TL 安排 D442 时段 2，QA 在 #508 记录；通过后 Product/Design 把 CI-05 改为完成。在此之前开 Demo，须由 TL 给出例外（任务书第 145 行）。
+- **CI-05 正式取证**：已完成，不再遗留（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7272846406)）。
 - **v0.23.0 的 tag 与 GitHub Release**、S35 的变化归入哪个版本：仍待授权（D675）。
 - **S33 未收尾**：M2-05 的前置输入 P1–P7 仍待用户提供（D635）；#489（替代 #390）待用户授权合并（D642）。
 - **INV-A 不做的部分**（[库存设计 §9](../inventory-design.md#9-后续不在-inv-a)）与 **FEAT-03 外币**：留在 Backlog，排序见回顾的“下一 Sprint 候选”。

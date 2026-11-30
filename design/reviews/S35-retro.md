@@ -69,7 +69,7 @@ QA 另给出 FAIL 3 次（#507 ×2、#508），与同一修订上的评审打回
 | --- | --- | --- | --- | --- |
 | S34 行动 1 | R3 共用对话框处理，界面内跳转走路由器 | 每个 R3 在批准的次数内通过，没有因脚本缺陷追加时段 | **达成** | PROC-10 #507、PROC-09 #509、TORD-09 第 6、7 项。TORD-09 的 R3 第 1 次运行因脚本生成的订单号含小写而失败（数据缺陷，与对话框无关），修正后在同一时段内连跑 2 次通过，没有追加时段 |
 | S34 行动 2 | 夹具时间与 ID 一律注入 | 没有因夹具不确定被打回或 BLOCKED | **达成** | PROC-09 #509 写入模板（D679）；本 Sprint 没有此类打回或 BLOCKED。TORD-09 的 R3 截图两次逐字节相同 |
-| S34 行动 3 | Demo 用锁定依赖 | 下一次 Demo 在锁定依赖下运行 | **部分达成** | CI-05 #508 已合并，main 上的工件实跑两次并被 TORD-09 使用；本 Sprint 没有 Demo；正式取证（时段 2，`-SkipCapture`）尚未记录（[评审 §4](S35-review.md#4-未完成与遗留)） |
+| S34 行动 3 | Demo 用锁定依赖 | 下一次 Demo 在锁定依赖下运行 | **部分达成** | CI-05 #508 已合并，正式取证 QA [PASS](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7272846406)；main 上的工件实跑两次并被 TORD-09 使用。本 Sprint 没有 Demo，“下一次 Demo 在锁定依赖下运行”还待下次 Demo 验证 |
 | S34 行动 4 | 决定索引检查进 CI | 没有 PR 在 main 上留下 `--check` 失败 | **达成** | CI-04 #506；此后各 main Full 都是 success |
 
 ## 行动项汇总
@@ -79,7 +79,7 @@ QA 另给出 FAIL 3 次（#507 ×2、#508），与同一修订上的评审打回
 | 1 | **本机工具也从 CI-05 依赖包取依赖**（议题 1）：`bundle-measure.mjs` 等会自行 `npm ci` 的本机工具，增加一个按运行号取包的参数（复用 `scripts/demo/fetch-deps.ps1`），不再需要临时改工具；同时请内部代理同步锁定版本 | Product/Design 写任务书；Developer 实现；Delivery/Release 跟进代理同步 | `scripts/` 下的度量工具；下一份需要本机度量的任务书 | 下一次 bundle-measure 不带未提交的工具改动完成 |
 | 2 | **工具任务书写明输入边界**（议题 2）：凡是新增对外接受任意输入的工具模块，任务书逐项列出输入取值的边界（例如正则的 `g` / `y` 标志、被拒绝的 Promise、含模式字符的路径、与目录同名的包名、指向工作树外的链接），每项要求一条反例测试 | Product/Design（`design/tasks/TEMPLATE.md`）；Developer（测试） | 任务书模板；下一份工具任务书 | 下一个工具 PR 没有因边界输入被打回 |
 | 3 | **界面任务书写明预期的 bundle 增长**（议题 3）：任务书在“不设新预算”时，同时列出预计受影响的路由或 chunk 与可接受的上限，评审按它判定，不再事后另立决定 | Product/Design | 任务书模板的性能一节 | 下一个界面 PR 不需要类似 D683 的事后裁定 |
-| 4 | **完成 CI-05 正式取证** | TL 安排 D442 时段 2；QA 在 #508 记录；Product/Design 改状态 | #508 | QA 记录通过，CI-05 改为完成 |
+| 4 | **完成 CI-05 正式取证**（**已完成**） | TL 安排 D442 时段 2；QA 在 #508 记录；Product/Design 改状态 | #508 | 已完成：时段 2 中验收 5、7 都 exit 0（[正式取证](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7272815070)），QA [PASS](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7272846406)；CI-05 已改为 done |
 
 ## 下一 Sprint 候选（S36，按价值排序）
 
