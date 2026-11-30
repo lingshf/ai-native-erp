@@ -32,10 +32,13 @@ const paths = [
   { path: "full chain", from: tinv09Version },
   { path: "adjacent", from: predecessorVersion },
 ];
+// Including INV-09's (migration 023) credit / source indexes and return trigger.
 const inventoryObjects = [
   "index:inventory_layers_open",
+  "index:inventory_movements_credit",
   "index:inventory_movements_document",
   "index:inventory_movements_product_date",
+  "index:inventory_movements_source",
   "table:inventory_consumptions",
   "table:inventory_layers",
   "table:inventory_movements",
@@ -47,6 +50,7 @@ const inventoryObjects = [
   "trigger:inventory_layers_remaining_only",
   "trigger:inventory_movements_no_delete",
   "trigger:inventory_movements_no_update",
+  "trigger:inventory_movements_return_source",
   "trigger:inventory_movements_reversal_source",
   "trigger:inventory_movements_stock_product",
 ];

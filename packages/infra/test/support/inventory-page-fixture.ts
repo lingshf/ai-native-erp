@@ -43,6 +43,8 @@ async function movementOf(db: Connection) {
     costMinor: 1000,
     journalId: String(journal.id),
     reversesSequence: null,
+    creditId: null,
+    sourceSequence: null,
     ...changes,
   });
 }

@@ -19,6 +19,10 @@ export const inventoryMovementKindSchema = z.enum([
   "issue",
   "receipt_reversal",
   "issue_reversal",
+  "purchase_return",
+  "sales_return",
+  "purchase_return_reversal",
+  "sales_return_reversal",
 ]);
 export const inventoryBalanceQuerySchema = z.strictObject({
   company: companyCodeSchema,

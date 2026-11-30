@@ -81,6 +81,8 @@ async function movement(changes: Partial<NewInventoryMovement>): Promise<NewInve
     costMinor: 300,
     journalId: String(journal.id),
     reversesSequence: null,
+    creditId: null,
+    sourceSequence: null,
     ...changes,
   };
 }

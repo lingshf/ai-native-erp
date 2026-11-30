@@ -52,6 +52,8 @@ async function writeIssueLine(
     quantityMicros: inventoryQuantityMicros(line.quantity, line.lineId),
     costMinor: line.cost,
     reversesSequence: null,
+    creditId: null,
+    sourceSequence: null,
   });
   const consumptions = line.consumptions.map((taken) => ({
     company: posted.company,

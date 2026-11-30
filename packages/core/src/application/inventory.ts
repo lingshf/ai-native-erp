@@ -1,7 +1,15 @@
 import { DomainError, checkedCode, checkedPage, type Page, type PageQuery } from "@erp/core/domain";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 
-export type InventoryMovementKind = "receipt" | "issue" | "receipt_reversal" | "issue_reversal";
+export type InventoryMovementKind =
+  | "receipt"
+  | "issue"
+  | "receipt_reversal"
+  | "issue_reversal"
+  | "purchase_return"
+  | "sales_return"
+  | "purchase_return_reversal"
+  | "sales_return_reversal";
 export interface InventoryBalance {
   readonly product: string;
   readonly name: string;

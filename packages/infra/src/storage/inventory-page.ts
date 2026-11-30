@@ -14,9 +14,10 @@ import type { Connection, Parameters, Row } from "./types.ts";
 
 type Query = Pick<Connection, "query">;
 
-// INV-06 read side (design/inventory-design.md §3, §12). Receipts and issue reversals add stock;
-// issues and receipt reversals remove it. This is the only place that sign is written down.
-const inbound = "m.kind IN ('receipt','issue_reversal')";
+// INV-06 read side (design/inventory-design.md §3, §12). Receipts, sales returns and the reversals
+// of issues and purchase returns add stock (INV-09, §15.4); every other kind removes it. This is
+// the only place that sign is written down.
+const inbound = "m.kind IN ('receipt','issue_reversal','sales_return','purchase_return_reversal')";
 const signedQuantity = `CASE WHEN ${inbound} THEN m.quantity_micros ELSE -m.quantity_micros END`;
 const signedCost = `CASE WHEN ${inbound} THEN m.cost_minor ELSE -m.cost_minor END`;
 /** Later than any accounting date: "no asOf" reads every movement. */

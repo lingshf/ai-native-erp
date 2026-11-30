@@ -1,5 +1,5 @@
 // INV-03/INV-04: the inventory rows and the reads / writes trade posting needs, always inside the
-// posting transaction. Infra storage maps these to `inventory_*` (migration 021).
+// posting transaction. Infra storage maps these to `inventory_*` (migrations 021, 023).
 import type { InventoryMovementKind } from "./inventory.ts";
 
 export const inventoryMovementKinds = [
@@ -7,6 +7,10 @@ export const inventoryMovementKinds = [
   "issue",
   "receipt_reversal",
   "issue_reversal",
+  "purchase_return",
+  "sales_return",
+  "purchase_return_reversal",
+  "sales_return_reversal",
 ] as const satisfies readonly InventoryMovementKind[];
 
 /** One row of `inventory_movements`; `sequence` is assigned on insert. */
@@ -22,8 +26,23 @@ export interface InventoryMovement {
   readonly costMinor: number;
   readonly journalId: string;
   readonly reversesSequence: number | null;
+  /** INV-09: the credit note of a return or return reversal; null otherwise. */
+  readonly creditId: string | null;
+  /** INV-09: the receipt (purchase return) or issue (sales return) a return comes from. */
+  readonly sourceSequence: number | null;
 }
 export type NewInventoryMovement = Omit<InventoryMovement, "sequence">;
+
+/** INV-09 (§15.7): the group a cancellation starts from, excluded from its later groups. */
+export interface InventoryGroupRef {
+  readonly kind: "document" | "credit";
+  readonly id: string;
+}
+/** Later invoices (receipts / issues) and later credits (returns), first movement first. */
+export interface InventoryLaterGroups {
+  readonly documents: string[];
+  readonly credits: string[];
+}
 
 /** One row of `inventory_layers`; `sequence` is the receipt movement that created it. */
 export interface InventoryLayer {
@@ -64,17 +83,28 @@ export interface TradeInventoryRepository {
     products: readonly string[],
   ): Promise<ReadonlyMap<string, string>>;
   /**
-   * R5/R6: other documents with a valid (not reversed) receipt or issue of the products after
-   * `afterSequence`, first movement first, at most `limit`.
+   * R5/R6 (§15.7): other groups with a valid (not reversed) receipt, issue or return of the
+   * products after `afterSequence`, first movement first, at most `limit` groups. An invoice
+   * group holds its original movements, a credit group its returns; `self` is never returned.
    */
   inventoryLaterDocuments(query: {
     readonly company: string;
     readonly products: readonly string[];
     readonly afterSequence: number;
     readonly fromDate: string;
-    readonly documentId: string;
+    readonly self: InventoryGroupRef;
     readonly limit: number;
-  }): Promise<string[]>;
+  }): Promise<InventoryLaterGroups>;
+  /** INV-09: every return and return reversal of one credit note, in posting order. */
+  inventoryMovementsOfCredit(company: string, creditId: string): Promise<InventoryMovement[]>;
+  /**
+   * INV-09 (§15.3): the quantity already returned from each source movement by returns that
+   * are not reversed; sources without such returns are absent.
+   */
+  inventoryReturnedQuantities(
+    company: string,
+    sourceSequences: readonly number[],
+  ): Promise<ReadonlyMap<number, number>>;
   /** The layers with these sequences, in sequence order; unknown sequences are absent. */
   inventoryLayers(company: string, sequences: readonly number[]): Promise<InventoryLayer[]>;
   /** INV-04: the products' layers with quantity left, per product oldest first (FIFO order). */
@@ -90,4 +120,12 @@ export interface TradeInventoryRepository {
   insertInventoryLayer(layer: NewInventoryLayer): Promise<void>;
   insertInventoryConsumption(consumption: InventoryConsumption): Promise<void>;
   updateInventoryLayerRemaining(layer: InventoryLayerRemaining): Promise<void>;
+  /** INV-09 (§15.3): a sales return movement and its new layer with everything remaining. */
+  insertSalesReturn(movement: NewInventoryMovement, inventoryAccount: string): Promise<number>;
+  /** INV-09 (§15.2): a purchase return movement, consuming from its source receipt's layer. */
+  insertPurchaseReturn(movement: NewInventoryMovement): Promise<number>;
+  /** INV-09 (§15.7): reverses a purchase return, giving its consumption back to the layer. */
+  insertPurchaseReturnReversal(reversal: NewInventoryMovement): Promise<number>;
+  /** INV-09 (§15.7): reverses a sales return and empties its untouched layer. */
+  insertSalesReturnReversal(reversal: NewInventoryMovement): Promise<number>;
 }
