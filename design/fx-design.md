@@ -1,0 +1,603 @@
+# 外币设计（FEAT-03，FX-DES）
+
+- 任务书：[FX-DES](tasks/FX-DES-foreign-currency-design.md)；S36 计划 [D684、D686](tasks/S36.md#s36-期间决定)
+- 基线：main `15c7a5b`；所有现状引用按此版本
+- 决定：D730–D748（[§17](#17-决定d730d748)）；D749 未用
+- 数据：只用虚构数据；不读取真实旧账、4173 账套或 `.bak` 文件
+- 用户可见变化：本设计无；切片合并后才有
+
+## 1 范围
+
+做：
+- 一个法人一个会计币；贸易发票、贷项、预收预付、付款收款与核销可以用外币（原币）；
+- 人工维护的汇率（即期、期末两类），带版本，新汇率不改历史；
+- 未结项部分结算的已实现差额，未结项、外币现金科目与外币 GL 科目的连续重估（未实现差额，按增量）；
+- 外币采购入库成本；核对公式在双币下成立；
+- 报告币放在最后一个功能切片。
+
+不做（任务书“不在范围”与本设计另定）：
+- 联网汇率源、套期与远期、多会计币；
+- 手工凭证过外币科目、外币之间的资金调拨（列入待决，[§16](#16-待决项)）；
+- 仅损失、恢复历史基准两种重估方法（OQ-06 要求它们是不同的显式方法；本期只做标准方法，另两种列入待决）；
+- 汇率文件导入（[§4.5](#45-录入方式比较) 比较后延后）。
+
+## 2 术语
+
+| 中文 | English | 本设计中的含义 |
+| --- | --- | --- |
+| 原币 | transaction currency | 单据、未结项、付款上用户录入的币种 |
+| 会计币 | accounting currency | 法人记账的币种，`ledger_companies.currency`（`packages/infra/migrations/sqlite/002-master-data.sql:6`）；GL 金额一律为会计币 |
+| 报告币 | reporting currency | 对外报告用的币种；可以不同于会计币（[§10](#10-报告币)） |
+| 汇率 | exchange rate | 1 个“换算因子”单位的原币折合多少会计币（直接标价） |
+| 换算因子 | quotation factor | 汇率所对应的原币单位数，如 JPY 常按 100 |
+| 即期汇率 | spot rate | 单据、付款、预收预付按业务日取的汇率 |
+| 期末汇率 | closing rate | 重估按重估日取的汇率 |
+| 历史会计币金额 | historical accounting amount | 原币按单据汇率换算并固定下来的会计币金额，记作 H |
+| 未实现差额 | unrealized difference | 重估累计在一个未结项或科目上的会计币差额，记作 U |
+| 已实现差额 | realized difference | 结算时实际会计币金额与 H 份额之差 |
+| 重估 | revaluation | 按期末汇率把外币余额调到目标会计币金额，只记增量 |
+| 货币性项目 | monetary item | 未结项、现金、外币 GL 余额；存货等非货币项目不重估（OQ-06） |
+
+## 3 金额字段清单（问题 1，DES-2）
+
+“原币”列：该字段现在存的金额是否就是原币。现在原币必须等于会计币（`packages/core/src/domain/trade-calculation-input.ts:35-40`），所以现有字段的值同时是两者；本设计规定**现有字段一律保持原币语义**（与同表的 `currency` 列一致），会计币放到新增的旁表（[§13](#13-schema-与迁移草案)），旁表没有行即表示“原币就是会计币、汇率 1”。
+
+| 表 / 契约 | 字段 | 位置 | 原币 | 汇率引用 | 会计币 | 说明 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ledger_companies` | `currency`、`scale` | `002-master-data.sql:6-7` | — | — | 定义 | 会计币与精度；没有报告币列 |
+| `journal_lines` | `debit_minor`、`credit_minor` | `004-journals.sql:49-50` | 否 | 旁表 | **是**（不变） | GL 只记会计币；外币行在 `journal_line_currency` 记原币与汇率 |
+| `journal_seals` | `turnover_minor` | `004-journals.sql:64` | 否 | 否 | 是 | 不变 |
+| `trade_orders` | `currency` | `010-trade-documents.sql:6` | 币种 | 否 | 否 | 订单只记原币；不过账 |
+| `trade_order_lines` | net / tax / gross | `010-trade-documents.sql:26-28` | 是 | 否 | 否 | 同上 |
+| `trade_documents` | `currency`；net / tax / gross | `010-trade-documents.sql:44`、`:52-54` | 是 | **新增**（单据快照） | **新增**（旁表） | 发票、贷项 |
+| `trade_document_lines` | net、tax、gross、deductible、expected_net | `010-trade-documents.sql:86-92` | 是 | 继承单据 | **新增**（旁表，逐行换算） | 逐行换算是会计币合计的来源 |
+| `open_items` | `currency`；gross / net / tax；remaining_* | `012-trade-adjustments.sql:25`、`:30-35` | 是 | **新增** | **新增**：H 的 gross/net/tax | remaining 仍为原币 |
+| `settlements` | applied gross / net / tax；`discount_minor` | `012-trade-adjustments.sql:80-83` | 是 | **新增**（结算日即期） | **新增**：H 份额、U 份额、已实现、现金与折扣会计币 | |
+| `trade_actions` | `record`（JSON） | `012-trade-adjustments.sql:118` | 是 | **新增** | **新增**（逐项旁表） | 预收预付、贷项、冲销、取消对未结项的变动 |
+| `trade_credit_lines` | net / tax / deductible | `012-trade-adjustments.sql:140-142` | 是 | 继承原发票 | **新增** | |
+| `trade_control_segments` | gross、remaining | `012-trade-adjustments.sql:160-161` | 是 | 继承未结项 | 由未结项按段分摊 | 维度分段 |
+| `trade_payments` | `receipt`（JSON） | `011-trade-settlements.sql:19` | 是 | **新增** | 结果中带会计币 | 付款回执 |
+| `business_events` | `input`（JSON） | `005-business-events.sql:49` | — | — | 是 | 业务事件只用会计币，不改 |
+| `trade_quotes` / 行 | `currency`；net / tax / gross | `022-trade-quotes.sql:6`、`:27-29` | 是 | 否 | 否 | 报价不过账 |
+| `inventory_movements` | `cost_minor` | `021-inventory.sql:47` | 否 | 否 | **是** | 成本层只用会计币（[§8](#8-库存成本问题-7)） |
+| `inventory_layers` | 成本与剩余 | `021-inventory.sql:76-78` | 否 | 否 | 是 | 同上 |
+| `inventory_consumptions` | `cost_minor` | `021-inventory.sql:107` | 否 | 否 | 是 | 同上 |
+| 契约 `trade-documents.ts` | 金额字段 | `packages/core/src/contracts/trade-documents.ts:14`、`:49-51`、`:114-121`、`:148-170`、`:236,242,251` | 是 | 加 `fx` 只读块 | 加 `fx` 只读块 | 库存成本字段（`:236-251`）为会计币 |
+| 契约 `trade-reporting.ts` | 未结项、账龄、核对 | `packages/core/src/contracts/trade-reporting.ts:32`、`:39-41`、`:59-66`、`:77-83` | 未结项、账龄为原币 | — | 核对为会计币 | 账龄按币种分组（[§11](#11-界面问题-10des-7)） |
+| 契约 `journals.ts` | 行金额；计划币种 | `packages/core/src/contracts/journals.ts:77-78`、`:129` | 否 | 加可选 `fx` | 是 | |
+| 契约 `reports.ts`、`inventory.ts` | 金额 | `packages/core/src/contracts/reports.ts:76,139`；`packages/core/src/contracts/inventory.ts:46-70` | 否 | 否 | 是 | 不变 |
+
+现有的币种校验点（发票、预收预付、结算、核销、订单匹配、业务事件），全部要求“原币 = 会计币”，由 FX-05、FX-06 逐个放开：`packages/core/src/application/trade-documents.ts:667-669`、`trade-action-advance.ts:38`、`trade-action-settlement.ts:26`、`trade-settlement-allocation.ts:72`、`trade-invoice-order-match.ts:45`。业务事件 `business-event-cash.ts:95` 与旧账导入 `packages/infra/src/legacy/import-plan.ts:610-611` 保持只接受会计币。
+
+## 4 汇率（问题 2）
+
+### 4.1 币种
+
+新表 `currencies`（法人、代码、精度 0–4、启用）。会计币一行由迁移按 `ledger_companies` 写入且不可停用；`currencyScale` 改为查此表（现在只读 `ledger_companies`，`packages/infra/src/storage/master-data-companies.ts:24-29`）。没有登记的币种或精度不明时，任何预览报 `FX_CURRENCY_UNKNOWN`（FG-23“币种/精度不明拒绝”）。（D731）
+
+### 4.2 汇率表
+
+`fx_rates`：法人、类型（`spot` 即期 / `closing` 期末）、原币、生效日、版本、汇率（录入为十进制文本，正数，≤ 8 位小数；存为整数 `rate_e8` = 汇率 × 10^8）、换算因子（正整数，1、10、100、1000、10000）、备注、记录时间。（D732）
+
+- 只插入不改不删（触发器）；更正 = 同（类型，原币，生效日）新增一个更高版本，旧版本保留，作为审计；
+- 取数：同类型、同原币，生效日 ≤ 业务日的最近一天，取该天最高版本（OQ-06“不晚于交易日的最近有效版本”）；
+- 汇率方向固定为“原币 → 会计币”，不存反向，不做交叉汇率。
+
+### 4.3 缺汇率
+
+在**预览**一步拒绝，不写任何表：`FX_RATE_MISSING`（带类型、原币、业务日）。确认时重取一次，结果与预览指纹不同则 `FX_RATE_STALE`（同 TAX R8 的做法）。
+
+### 4.4 快照与重现（FG-23）
+
+每张外币单据、每次外币结算、每个重估批次都记下所用汇率的（类型，原币，生效日，版本）与汇率值、换算因子。之后新增的汇率版本不会改变已有快照，所以：
+- 重新打开历史单据，会计币金额由快照重算，结果与当初相同（“正常重现历史折算”）；
+- 新汇率只影响之后的预览（“新汇率不改历史凭证”）。（D733）
+
+例：2026-07-01 录入 USD 即期 0.91234567（版本 1），7 月 3 日开票取它；7 月 5 日把 7 月 1 日更正为 0.91000000（版本 2）。7 月 3 日的发票仍按版本 1；7 月 6 日的新发票取版本 2。
+
+### 4.5 录入方式比较
+
+| 方式 | 优点 | 缺点 | 结论 |
+| --- | --- | --- | --- |
+| 页面逐条录入 | 无新格式，审计简单 | 多币种多日期时慢 | 本期做 |
+| CSV 文件导入 | 批量快 | 要定格式、预览与冲突规则 | 延后，待决（PO） |
+| 联网取数 | 省事 | 违反本地优先 | 不做 |
+
+## 5 单据与过账（问题 3）
+
+### 5.1 顺序与舍入（D734）
+
+1. 用共享计算器在原币、原币精度下算出全部金额（现有行为；`TradeCalculationInput` 已带会计币参数，`packages/core/src/domain/trade-calculator.ts:33-41`，放开 `trade-calculation-input.ts:35-40` 的相等校验）；
+2. 逐行、逐构成换算为会计币：净额、可抵扣税、不可抵扣税（进费用部分）各自换算；
+3. 单据合计 = 各行会计币之和；不对合计再换算。
+
+换算公式（精确整数，`bigint`，四舍五入 half-up，负数按绝对值舍入后取负）：
+
+`会计币最小单位 = round( 原币最小单位 × 汇率 × 10^会计币精度 ÷ (换算因子 × 10^原币精度) )`
+
+汇率按 ≤ 8 位小数的十进制整数表示（汇率 × 10^8），所以整个计算无浮点。
+
+例 1（逐行之和 ≠ 合计直接换算）：会计币 EUR（精度 2），USD 即期 0.91234567、因子 1。一行净额 1,000.00 USD、税 200.00 USD：
+- 净额 100000 → round(100000 × 0.91234567) = round(91234.567) = **91235**；
+- 税 20000 → round(18246.9134) = **18247**；
+- 合计 **109482**（1,094.82 EUR）。直接换算合计 120000 得 round(109481.4804) = 109481，差 1；本设计以逐行之和为准，凭证借贷与未结项都用 109482。
+
+例 2（换算因子与零精度）：JPY（精度 0），期末 0.61234567 EUR / 100 JPY。10,000 JPY → round(10000 × 61234567 × 10^2 ÷ (100 × 10^0 × 10^8)) = round(6123.4567) = **6123**（61.23 EUR）。
+
+### 5.2 凭证
+
+外币发票的凭证行与现在相同（控制科目、收入或费用、税科目），金额为 §5.1 的会计币。每一行另写一条 `journal_line_currency`：原币、原币借贷金额、汇率快照。会计币单据的凭证不写旁表行。（D735）
+
+税额：按行换算后进税科目；月度税结算按 GL 上的会计币做，不受影响（[税设计](tax-design.md#4-规则表) R2）。
+
+### 5.3 订单与报价
+
+订单、报价只带原币，不换算；由订单开票时按开票日取即期汇率（`trade-invoice-order-match.ts:45` 的币种相等校验改为“订单币 = 发票币”）。
+
+## 6 未结项与核销（问题 4）
+
+### 6.1 未结项
+
+外币未结项保存：原币金额（现有列）、汇率快照、H（会计币 gross/net/tax）。未结项会计币余额 = H 的剩余 + U（[§7](#7-重估问题-5)）。（D735）
+
+### 6.2 部分结算的已实现差额（D736）
+
+结算按原币核销（`applied_*` 仍为原币）；付款日取即期汇率得实际会计币 P。设未结项原币总额 G、H 总额 H₀、本次之前累计核销原币 A₀、本次核销 a、结算前 U 余额 U₀、结算前原币剩余 R₀：
+- H 份额 = round(H₀ × (A₀ + a) ÷ G) − round(H₀ × A₀ ÷ G)（累计配额，尾次吃尽）；
+- U 份额 = round(U₀ × a ÷ R₀)（a = R₀ 时等于 U₀，尾次吃尽）；
+- 已实现差额 = P − H 份额；冲回的未实现差额 = U 份额。
+
+例 3（应收，EUR 会计币）：1,000.00 USD 发票，即期 0.90 → H₀ = 90000。月末重估期末 0.92 → 目标 92000，U = 2000。次月收 400.00 USD，即期 0.93 → P = 37200：
+- H 份额 = round(90000 × 400/1000) = 36000；U 份额 = round(2000 × 400/1000) = 800；
+- 分录：借 现金 37200；贷 应收 36800（= 36000 + 800）；借 未实现汇兑收益 800；贷 已实现汇兑收益 1200（= 37200 − 36000）；
+- 剩余 600.00 USD：H 剩余 54000，U 剩余 1200。下次期末 0.95 → 目标 57000，U 目标 3000，增量 **1800**；
+- 再按 0.95 收清：P = 57000，H 份额 54000，已实现 3000，冲回 U 3000。累计已实现 4200 = 400 × 0.03 + 600 × 0.05 ✓，U 归 0，应收会计币余额归 0。
+
+折扣：折扣原币按付款日即期换算；P = 现金会计币 + 折扣会计币，已实现差额仍为 P − H 份额。
+
+### 6.3 现金科目
+
+付款的现金科目二选一：
+- 会计币现金科目：只记 P；
+- 已登记为外币的现金科目（`account_currencies`），且币种 = 未结项原币：凭证行同时写原币旁表行。
+其他组合报 `FX_CASH_CURRENCY`。登记外币现金科目只在该科目还没有任何凭证行时允许，否则 `FX_ACCOUNT_IN_USE`。
+
+### 6.4 其他动作（D737）
+
+| 动作 | 汇率 |
+| --- | --- |
+| 贷项 | 继承原发票快照（不产生差额） |
+| 预收 / 预付 | 自身业务日即期；形成反向未结项，H 按此汇率 |
+| 预收预付核销到发票 | 双方各按自己的 H 份额；差额 = 预收预付 H 份额 − 发票 H 份额，记已实现 |
+| 取消、冲销 | 镜像原记录的快照与会计币金额，不重取汇率 |
+
+例 4：发票 1,000.00 USD（0.90，H 90000）；预收 500.00 USD（0.92，H 46000）。核销 500：发票 H 份额 45000，预收 H 份额 46000 → 借 预收 46000，贷 应收 45000，贷 已实现汇兑收益 1000。
+
+### 6.5 汇兑损益科目
+
+新增版本化设置 `fx_settings`：已实现收益、已实现损失、未实现收益、未实现损失四个科目（损益类、普通科目）。缺设置时外币结算或重估预览报 `FX_POLICY_MISSING`（FG-24“缺重估冲销政策拒绝”）。（D739）
+
+## 7 重估（问题 5）
+
+### 7.1 对象与口径（D738）
+
+三个范围分开运行、分开出凭证，口径不混（FG-24、OQ-06）：
+
+| 范围 | 对象 | 原币余额来源 | 会计币基准 |
+| --- | --- | --- | --- |
+| `items` | AP/AR 外币未结项 | 未结项原币剩余 | H 剩余 + U |
+| `cash` | 登记为外币的现金科目（本系统没有银行子账，以该科目为“银行”） | 旁表原币余额 | 该科目 GL 余额 |
+| `gl` | 登记为外币、非控制、非现金的科目 | 旁表原币余额 | 该科目 GL 余额 |
+
+GL 范围不含 AP/AR 控制科目（已由 `items` 处理，OQ-06“GL 排除已由子账处理的控制科目”）。本期没有路径把原币写到 `gl` 范围的科目（手工凭证不能过外币科目，§1），所以 `gl` 运行返回“无对象”；范围先定下来，留给后续切片。
+
+### 7.2 计算（连续、增量，标准方法）
+
+对每个对象：目标会计币 = 原币余额按重估日**期末**汇率换算（§5.1 公式）；增量 = 目标 − 当前会计币基准；只为增量出分录。之后的重估再按新目标算增量，不冲回再重算（OQ-06“连续重估按增量”，FG-24“滚动不重复计差额”）。
+
+- `items`：增量记在该未结项上（U 增加），按控制科目 × 维度段汇总出凭证行；多段未结项按原币剩余份额分摊，尾差给剩余最大的段；
+- `cash`、`gl`：增量直接调科目；
+- 对方科目：增量为正记未实现收益（应收、现金）或未实现损失（应付），反之亦然；
+- 凭证来源模块 `FX`，期间模块 `trade`；一次运行凭证行超过 500 时按（控制科目，维度）顺序分成多张凭证，同一事务写入。
+
+### 7.3 批次规则
+
+- 同一范围、同一重估日已有有效运行 → `FX_REVALUATION_DUPLICATE`；
+- 重估日早于该范围最后一次有效运行 → `FX_REVALUATION_NOT_LATEST`；
+- 只能取消某范围的最后一次运行，且它的对象在运行日之后没有结算或动作，否则 `FX_REVALUATION_IN_USE`；取消用冲回凭证；
+- 业务日早于某未结项最近一次重估日的结算或动作 → `FX_SETTLEMENT_BEFORE_REVALUATION`（先取消重估）；这样 U₀ 总是确定的；
+- 外币未结项缺少汇率快照或 H（完整性问题）→ `FX_ITEM_SOURCE_MISSING`，整次运行不写（FG-24“缺未结项来源拒绝”）；
+- 缺期末汇率 → `FX_RATE_MISSING`；缺设置 → `FX_POLICY_MISSING`。
+
+重估不是期间关闭的前置条件（同 TAX D718），期间关闭页不变。
+
+## 8 库存成本（问题 7）
+
+- 外币采购入库：成本 = 该发票行**会计币**的进费用部分（净额 + 不可抵扣税），即单据汇率（开票日即期）换算后的值；现在入库成本取计算器的 `expense`（`packages/core/src/application/trade-inventory-receipt.ts:35`），改为取会计币行金额。（D742）
+- 成本层、消耗、移动都只存会计币（[库存设计 §6](inventory-design.md#6-核对d649)）；存货是非货币项目，不重估（OQ-06）。
+- 采购退货（INV-B，D697 按来源层成本）与销售退货（D698 按消耗）都在会计币上进行；采购贷项继承原发票汇率，所以贷项会计币与来源层成本的差额规则不变，不另设汇兑分录。
+- 盘点（INV-C，D755 盘盈成本）只用会计币，与汇率无关。
+- 后续在 [库存设计 §9](inventory-design.md#9-后续不在-inv-a) 第 5 项登记“外币采购成本”由本设计落地。
+
+## 9 核对（问题 8）
+
+现有公式（`packages/infra/src/storage/trade-reporting-reconciliation.ts:8-24`）：`differenceMinor = GL − 子账`，`otherSourceMinor = GL − 贸易 GL − 期初`，贸易 GL = 来源模块是 `TRADE` 的凭证行（`:54-57` 的 `other_entries` 取 `IS NOT 'TRADE'`）。
+
+双币下（D741）：
+- **子账**（会计币）= Σ 未结项（H 剩余 + U）；会计币未结项无旁表行，H = 原币、U = 0，结果与现在相同；
+- **贸易 GL** = 来源模块为 `TRADE` 或 `FX` 的凭证行；`other_entries` 改为 `NOT IN ('TRADE','FX')`。重估与结算的汇兑分录都在 `FX` 或 `TRADE` 下，所以不落入 `otherSourceMinor`；
+- 存货子账不变（只有会计币）；
+- 新增外币现金与 `gl` 范围的检查（只读）：每个外币科目，原币余额按其最近一次重估的期末汇率换算 = GL 余额（若重估后又有业务，则列出未重估的变动，不算差额）。
+
+数字例：例 3 收款 400 后、第二次重估前：子账 = 54000 + 1200 = 55200；GL 应收 = 90000（开票）+ 2000（重估，`FX`）− 36800（收款，`TRADE`）= 55200；差额 0，`otherSourceMinor` 0。
+
+## 10 报告币
+
+### 10.1 决定（问题 6，D743）
+
+- 报告币金额**存储**，不按需换算：每条凭证行在过账时由**原币**独立换算（OQ-06“独立从原币换算会计币和报告币”），存入旁表 `journal_line_reporting`；会计币单据的原币就是会计币。旁表没有行表示报告币 = 会计币。
+- 不做折算差额（CTA）：报告币是逐行历史汇率的再表述，不重估；同一凭证报告币借贷不平时，尾差给金额最大的行。
+- 期间关闭、年结：照常按会计币；报告币报表读旁表加总，不参与关闭条件。
+- 法人新增“报告币”设置；第一张凭证之后不能改（`FX_REPORTING_LOCKED`）。现有法人迁移时报告币 = 会计币。
+
+在 FX-09 合并之前，FR-T02 的“报告币不同继续明确未折算”（`design/requirements.md:39`）继续成立。
+
+### 10.2 风险
+
+OQ-06 规定新账默认报告币 USD、会计币 EUR（`design/requirements.md:138`）。FX-09 一旦落地，新账每张凭证都需要 USD 即期汇率，缺汇率就不能过账。本设计不改默认值，列入待决（[§16](#16-待决项)，用户决定）。
+
+## 11 界面（问题 10，DES-7）
+
+### 11.1 入口
+
+- 主数据组加“汇率”（`/fx-rates`，懒加载），在“贸易设置”之后（`packages/web/src/App.tsx:216`）；币种在本页上方维护；
+- 总账组加“汇率重估”（`/fx-revaluations`，懒加载），在“期间关闭”之前（`App.tsx:237`）；汇兑科目设置放在本页；
+- 发票录入、结算录入加币种选择与汇率显示（现在币种固定为法人币种：`packages/web/src/trade-invoices/invoice-entry-commands.ts:44`、`packages/web/src/trade-orders/order-draft.ts:78`、`packages/web/src/trade-adjustments/action-commands.ts:77`）；发票详情在币种旁显示汇率与会计币（`packages/web/src/TradeInvoiceDetail.tsx:177`）。
+
+### 11.2 线框（1440 宽，单列）
+
+```
+汇率                                              [教学提示：原币、会计币、汇率]
+币种  代码 | 精度 | 启用      [新增币种]
+──────────────────────────────────────────────────────────────
+汇率  类型 [即期 ▾]  原币 [USD ▾]  生效日 [2026-07-01]  汇率 [0.91234567]  因子 [1]  [保存]
+列表  生效日 | 版本 | 汇率 | 因子 | 记录时间 | 备注          （首 100 条，可翻页；旧版本灰显但可见）
+```
+
+```
+发票录入（片段）
+币种 [USD ▾]  汇率 即期 0.91234567（2026-07-01 v1）  会计币合计 1,094.82 EUR
+缺汇率：提示“2026-07-03 没有 USD 即期汇率” + [去录入汇率]
+```
+
+```
+汇率重估                                         [教学提示：已实现与未实现]
+设置  已实现收益 [7810 ▾] 已实现损失 [8810 ▾] 未实现收益 [7820 ▾] 未实现损失 [8820 ▾] [保存]
+运行  范围 [未结项 ▾]  重估日 [2026-07-31]  [预览]
+      预览表：对象 | 原币 | 原币余额 | 期末汇率 | 目标 | 当前 | 增量   （首 100 行，可翻页）
+      合计增量：收益 2,000.00  损失 0.00          [确认重估]
+历史  范围 | 重估日 | 对象数 | 增量合计 | 状态 | 凭证      [取消]（只在可取消的运行上）
+```
+
+账龄与未结项列表：按原币分组显示，另加会计币合计列；不同原币不相加。
+
+### 11.3 文案键
+
+新文件 `packages/web/src/ui/fx-labels.ts`；导航键加在 `packages/web/src/ui/labels.ts` 现有导航键旁。
+
+| 键 | English | 中文 |
+| --- | --- | --- |
+| `shell.fxRates` / `shell.fxRevaluations` | Exchange rates / FX revaluation | 汇率 / 汇率重估 |
+| `fx.currency` / `scale` | Currency / Decimals | 币种 / 精度 |
+| `fx.rateType.spot` / `closing` | Spot / Closing | 即期 / 期末 |
+| `fx.rate` / `factor` / `validFrom` / `version` | Rate / Per units / Valid from / Version | 汇率 / 因子 / 生效日 / 版本 |
+| `fx.accountingAmount` | Accounting amount | 会计币金额 |
+| `fx.realized` / `unrealized` | Realized / Unrealized | 已实现 / 未实现 |
+| `fx.scope.items` / `cash` / `gl` | Open items / Cash accounts / GL accounts | 未结项 / 现金科目 / 总账科目 |
+| `fx.preview.delta` | Change to post | 本次增量 |
+| `fx.preview.none` | Nothing to revalue for {scope}. | {scope} 没有需要重估的对象。 |
+| `fx.error.*` | 每个错误码一句，含下一步 | 同左 |
+| `fx.teaching.rates` / `fx.teaching.revaluation` | 见下 | 见下 |
+
+教学文字（教学开关关闭时不显示，沿用 `TeachingTip`，`packages/web/src/Inventory.tsx:96-98`）：
+- 汇率页：“原币是单据上的币种，会计币是账簿的币种。开票时按当天的即期汇率把原币换成会计币并固定下来；以后改汇率不会改已开的单据。”
+- 重估页：“外币应收应付在月末按期末汇率重新折算，差额先记为未实现；收付款时，实际金额与开票时金额的差额才是已实现。每次重估只记与上次相比的变化，不会重复计算。”
+
+键盘与主题：
+- Tab 顺序按线框从上到下；保存、预览、确认、取消都是按钮，Enter 触发；取消用确认对话框（`packages/web/src/inventory/use-modal-dialog.ts`），Esc 关闭并把焦点还给取消按钮；
+- 只有专业红、专业绿两种主题（`packages/web/src/ui/preferences.ts:3`），收益与损失用文字标明，不只靠颜色；
+- 无币种、无汇率、无对象、请求失败分别说明并给出下一步（`design/product-guidelines.md:32`）。
+
+### 11.4 预期 bundle 增长（PROC-11 第 2 项）
+
+| 切片 | 首屏（入口 chunk） | 新路由 chunk | 已有 chunk |
+| --- | --- | --- | --- |
+| FX-03 汇率页 | ≤ 300 B gzip（一个懒加载声明、一个 Route、一个 NavLink、两个键） | ≤ 5 KB gzip（约 300 行 TSX、约 30 个中英键） | ±0 |
+| FX-08 单据与重估 | ≤ 300 B gzip（同上） | 重估页 ≤ 6 KB gzip（约 400 行、约 40 键） | 发票、结算路由 chunk 各 ≤ +2 KB gzip（币种选择、汇率行、会计币合计） |
+
+估算方法同 [税设计 §7](tax-design.md#7-界面d721)；用 `scripts/measure/bundle-measure.mjs` 的方法实测（本机按 D695 逐步构建）；超出即停下报 TL，不得事后改预算。
+
+## 12 性能（问题 11，D745）
+
+依据：热读 p95 ≤ 1 秒、≤ 100 行预览与确认各 p95 ≤ 2 秒（`design/product-guidelines.md:39-40`）；容量 100 万行 GL（`:41`），现有 trade 夹具 1,000 伙伴、100,000 未结项、100 行发票（`packages/infra/bench/trade-fixture.ts:9-14`）；核对基准（`packages/infra/bench/reconciliation.ts:56`）。
+
+| 场景 | 预算 |
+| --- | --- |
+| F1 汇率页首屏读、单次取数 | p95 ≤ 1,000 ms（指南 `:39`） |
+| F2 外币发票预览、确认，100 行 | 各 p95 ≤ 2,000 ms（指南 `:40`） |
+| F3 外币部分结算预览、确认 | 各 p95 ≤ 2,000 ms（指南 `:40`） |
+| F4 重估预览、确认，100,000 外币未结项 | 待实测；记录数字，`budget: null` |
+| F5 现有核对与账龄基准（全部会计币数据） | 现有预算不变 |
+
+对 100 万 GL 行的影响：
+- 会计币数据不写任何旁表行，`journal_lines` 不加列，行宽不变；
+- 核对与账龄对未结项多一次按主键的 LEFT JOIN 旁表（空表），由 F5 验证现有预算仍成立；
+- 新索引只在新表上：`fx_rates` 主键（法人，类型，原币，生效日，版本）覆盖取数；`journal_line_currency` 主键（法人，凭证，行号）与（法人，科目）索引供外币科目余额；重估按（法人，原币，状态）读外币未结项，用 `fx_item_amounts` 主键。
+
+F4 若实测超过 2 秒，由 TL 决定预算，不由设计凭空给阈值。
+
+## 13 schema 与迁移草案
+
+### 13.1 原则（问题 9，D735、D746）
+
+- **旁表，不重建现有表**：现有金额列保持原币，会计币写入只为外币记录建的旁表；旁表没有行 = 原币即会计币、汇率 1。所以现有数据**不需要回填**，核对与账龄结果天然不变；也不重建 100,000 行的 `open_items` 或 100 万行的 `journal_lines`。
+- 旁表全部只插入不改不删（同 `021-inventory.sql:67-68` 写法），取消与冲销走新记录。
+- 四个迁移，串行；开发时按合并顺序取号（D685），下称 A、B、C、D。
+
+### 13.2 迁移 A（FX-02）：币种、汇率、外币科目、设置
+
+```sql
+CREATE TABLE currencies (
+  company_id TEXT NOT NULL REFERENCES ledger_companies(company_id),
+  code TEXT NOT NULL CHECK(length(code)=3 AND code GLOB '[A-Z][A-Z][A-Z]'),
+  scale INTEGER NOT NULL CHECK(typeof(scale)='integer' AND scale BETWEEN 0 AND 4),
+  active INTEGER NOT NULL CHECK(active IN (0,1)),
+  recorded_at TEXT NOT NULL,
+  PRIMARY KEY(company_id,code)
+) WITHOUT ROWID;
+INSERT INTO currencies SELECT company_id,currency,scale,1,'1970-01-01T00:00:00.000Z' FROM ledger_companies;
+
+CREATE TABLE fx_rates (
+  company_id TEXT NOT NULL,
+  rate_type TEXT NOT NULL CHECK(rate_type IN ('spot','closing')),
+  currency TEXT NOT NULL,
+  valid_from TEXT NOT NULL CHECK(length(valid_from)=10),
+  version INTEGER NOT NULL CHECK(typeof(version)='integer' AND version>=1),
+  rate_e8 INTEGER NOT NULL CHECK(typeof(rate_e8)='integer' AND rate_e8>0),  -- 汇率 × 10^8
+  factor INTEGER NOT NULL CHECK(factor IN (1,10,100,1000,10000)),
+  note TEXT NOT NULL CHECK(length(note)<=200),
+  recorded_at TEXT NOT NULL,
+  PRIMARY KEY(company_id,rate_type,currency,valid_from,version),
+  FOREIGN KEY(company_id,currency) REFERENCES currencies(company_id,code)
+) WITHOUT ROWID;
+
+CREATE TABLE account_currencies (                 -- 外币现金与 gl 范围科目；登记时该科目须无凭证行
+  company_id TEXT NOT NULL,
+  account TEXT NOT NULL,
+  currency TEXT NOT NULL,
+  recorded_at TEXT NOT NULL,
+  PRIMARY KEY(company_id,account),
+  FOREIGN KEY(company_id,account) REFERENCES accounts(company_id,code),
+  FOREIGN KEY(company_id,currency) REFERENCES currencies(company_id,code)
+) WITHOUT ROWID;
+
+CREATE TABLE fx_settings (
+  company_id TEXT NOT NULL REFERENCES ledger_companies(company_id),
+  revision INTEGER NOT NULL CHECK(typeof(revision)='integer' AND revision>=1),
+  realized_gain TEXT NOT NULL, realized_loss TEXT NOT NULL,
+  unrealized_gain TEXT NOT NULL, unrealized_loss TEXT NOT NULL,
+  recorded_at TEXT NOT NULL,
+  PRIMARY KEY(company_id,revision)
+  -- 四个科目各一条 FOREIGN KEY(company_id,x) REFERENCES accounts(company_id,code)
+);
+```
+
+触发器：四表禁止 UPDATE、DELETE（`currencies.active` 例外：只允许 1→0 且不能停用会计币）；会计币不能出现在 `fx_rates.currency` 与 `account_currencies.currency`；插入 `account_currencies` 时该科目在 `journal_lines` 中不能有行，且不能是控制科目。
+
+### 13.3 迁移 B（FX-04）：会计币旁表
+
+```sql
+CREATE TABLE fx_document_amounts (                -- 外币发票、贷项
+  company_id TEXT NOT NULL, document_id TEXT NOT NULL,
+  rate_type TEXT NOT NULL, currency TEXT NOT NULL, valid_from TEXT NOT NULL, version INTEGER NOT NULL,
+  rate_e8 INTEGER NOT NULL, factor INTEGER NOT NULL,          -- 快照（FG-23）
+  net_acc_minor INTEGER NOT NULL, tax_acc_minor INTEGER NOT NULL, gross_acc_minor INTEGER NOT NULL,
+  PRIMARY KEY(company_id,document_id),
+  FOREIGN KEY(company_id,rate_type,currency,valid_from,version) REFERENCES fx_rates(company_id,rate_type,currency,valid_from,version)
+) WITHOUT ROWID;
+CREATE TABLE fx_document_line_amounts (
+  company_id TEXT NOT NULL, document_id TEXT NOT NULL, line_id TEXT NOT NULL,
+  net_acc_minor INTEGER NOT NULL, deductible_tax_acc_minor INTEGER NOT NULL,
+  expense_tax_acc_minor INTEGER NOT NULL, gross_acc_minor INTEGER NOT NULL,
+  PRIMARY KEY(company_id,document_id,line_id),
+  FOREIGN KEY(company_id,document_id,line_id) REFERENCES trade_document_lines(company_id,document_id,line_id)
+) WITHOUT ROWID;
+CREATE TABLE fx_item_amounts (                    -- 外币未结项的汇率快照与 H
+  company_id TEXT NOT NULL, item_id TEXT NOT NULL,
+  rate_type TEXT NOT NULL, currency TEXT NOT NULL, valid_from TEXT NOT NULL, version INTEGER NOT NULL,
+  rate_e8 INTEGER NOT NULL, factor INTEGER NOT NULL,
+  gross_acc_minor INTEGER NOT NULL CHECK(gross_acc_minor>0), net_acc_minor INTEGER NOT NULL, tax_acc_minor INTEGER NOT NULL,
+  CHECK(gross_acc_minor=net_acc_minor+tax_acc_minor),
+  PRIMARY KEY(company_id,item_id),
+  FOREIGN KEY(company_id,item_id) REFERENCES open_items(company_id,item_id)
+) WITHOUT ROWID;
+CREATE TABLE fx_settlement_amounts (
+  company_id TEXT NOT NULL, settlement_id TEXT NOT NULL, item_id TEXT NOT NULL,
+  rate_type TEXT NOT NULL, currency TEXT NOT NULL, valid_from TEXT NOT NULL, version INTEGER NOT NULL,
+  rate_e8 INTEGER NOT NULL, factor INTEGER NOT NULL,
+  hist_acc_minor INTEGER NOT NULL,                -- H 份额
+  unrealized_acc_minor INTEGER NOT NULL,          -- 冲回的 U 份额
+  paid_acc_minor INTEGER NOT NULL,                -- P（含折扣会计币）
+  discount_acc_minor INTEGER NOT NULL,
+  realized_acc_minor INTEGER NOT NULL,            -- = P − H 份额
+  CHECK(realized_acc_minor=paid_acc_minor-hist_acc_minor),
+  PRIMARY KEY(company_id,settlement_id,item_id),
+  FOREIGN KEY(company_id,settlement_id,item_id) REFERENCES settlements(company_id,settlement_id,item_id)
+) WITHOUT ROWID;
+CREATE TABLE fx_action_item_amounts (             -- 贷项、预收预付核销、取消、冲销对外币未结项的会计币变动
+  company_id TEXT NOT NULL, action_id TEXT NOT NULL, item_id TEXT NOT NULL,
+  hist_acc_minor INTEGER NOT NULL, unrealized_acc_minor INTEGER NOT NULL, realized_acc_minor INTEGER NOT NULL,
+  PRIMARY KEY(company_id,action_id,item_id),
+  FOREIGN KEY(company_id,action_id,item_id) REFERENCES trade_action_items(company_id,action_id,item_id)
+) WITHOUT ROWID;
+CREATE TABLE journal_line_currency (              -- 只为外币行写
+  company_id TEXT NOT NULL, entry_id TEXT NOT NULL, line_no INTEGER NOT NULL,
+  account TEXT NOT NULL, currency TEXT NOT NULL,
+  debit_txn_minor INTEGER NOT NULL CHECK(debit_txn_minor>=0),
+  credit_txn_minor INTEGER NOT NULL CHECK(credit_txn_minor>=0),
+  rate_e8 INTEGER NOT NULL, factor INTEGER NOT NULL,
+  PRIMARY KEY(company_id,entry_id,line_no),
+  FOREIGN KEY(company_id,entry_id,line_no) REFERENCES journal_lines(company_id,entry_id,line_no)
+) WITHOUT ROWID;
+CREATE INDEX journal_line_currency_account ON journal_line_currency(company_id,account,currency);
+```
+
+### 13.4 迁移 C（FX-07）：重估
+
+```sql
+CREATE TABLE fx_revaluation_runs (
+  company_id TEXT NOT NULL, run_id TEXT NOT NULL,
+  scope TEXT NOT NULL CHECK(scope IN ('items','cash','gl')),
+  revaluation_date TEXT NOT NULL CHECK(length(revaluation_date)=10),
+  cancels TEXT,                                   -- 取消运行指向原运行
+  settings_revision INTEGER NOT NULL,
+  recorded_at TEXT NOT NULL,
+  PRIMARY KEY(company_id,run_id),
+  UNIQUE(company_id,cancels)
+);
+CREATE TABLE fx_revaluation_lines (
+  company_id TEXT NOT NULL, run_id TEXT NOT NULL,
+  object_kind TEXT NOT NULL CHECK(object_kind IN ('item','account')),
+  object_id TEXT NOT NULL,                        -- item_id 或科目代码
+  currency TEXT NOT NULL, balance_txn_minor INTEGER NOT NULL,
+  rate_type TEXT NOT NULL, valid_from TEXT NOT NULL, version INTEGER NOT NULL, rate_e8 INTEGER NOT NULL, factor INTEGER NOT NULL,
+  target_acc_minor INTEGER NOT NULL, before_acc_minor INTEGER NOT NULL,
+  delta_acc_minor INTEGER NOT NULL CHECK(delta_acc_minor=target_acc_minor-before_acc_minor),
+  PRIMARY KEY(company_id,run_id,object_kind,object_id)
+) WITHOUT ROWID;
+CREATE TABLE fx_revaluation_journals (
+  company_id TEXT NOT NULL, run_id TEXT NOT NULL, journal_id TEXT NOT NULL,
+  PRIMARY KEY(company_id,run_id,journal_id),
+  FOREIGN KEY(company_id,journal_id) REFERENCES journal_entries(company_id,id)
+) WITHOUT ROWID;
+```
+
+未结项 U = Σ 有效运行的 `delta`（`object_kind='item'`）− Σ 结算与动作旁表中的 `unrealized_acc_minor`。
+
+### 13.5 迁移 D（FX-09）：报告币
+
+`ledger_companies` 不改；新增 `company_reporting`（法人、报告币、记录时间；迁移写入会计币）与 `journal_line_reporting`（法人、凭证、行号、报告币借、贷、汇率快照，只为报告币 ≠ 会计币的法人写）。
+
+### 13.6 回填与升级路径（D657，DES-5）
+
+- 回填：只有迁移 A 写 `currencies`（每个法人一行会计币）与迁移 D 写 `company_reporting`（报告币 = 会计币）；其余旁表全空。
+- 每个迁移两条升级路径：① 从合并前实际 base 的最新版本紧邻升级；② 从 020 起全链升级（经过 021、022、INV-09 的 023、TAX-02 及届时已合并的迁移）。
+- 每条路径核对：`journal_entries`、`journal_lines`、`open_items`、`settlements`、`trade_actions`、`receipts` 行数与逐行哈希不变；新表为空（A 的 `currencies`、D 的 `company_reporting` 等于法人数）；在升级前后各跑一次核对与账龄，结果逐字段相同；`PRAGMA foreign_key_check`、`integrity_check` 通过。
+
+## 14 验收（FX-AC，DES-3）
+
+| 编号 | 验收 | 方法 | 环境 |
+| --- | --- | --- | --- |
+| FX-AC-1 | 换算纯函数：§5.1 例 1 得 91235、18247、合计 109482；例 2 得 6123；负数对称；汇率 9 位小数、因子非法、精度 5 被拒 | 单元测试 | Linux CI |
+| FX-AC-2 | 汇率取数：生效日 ≤ 业务日的最近一天、最高版本；§4.4 例两张发票分别取版本 1、2；没有汇率时预览 `FX_RATE_MISSING`，无写入 | 集成测试 | 全平台 |
+| FX-AC-3 | 币种：未登记币种或停用币种 `FX_CURRENCY_UNKNOWN`；会计币不能停用、不能有汇率 | 集成测试 | 全平台 |
+| FX-AC-4 | 历史重现：开票后录入同日新版本汇率，重新读发票、未结项、凭证，会计币金额与快照不变；新发票取新版本 | 集成测试 | 全平台 |
+| FX-AC-5 | 汇率审计：UPDATE、DELETE 被拒；更正只能新增版本，旧版本可查 | 存储测试 | 全平台 |
+| FX-AC-6 | 外币发票过账：凭证会计币 = 逐行换算之和，借贷平衡；每行有原币旁表；会计币发票不写旁表 | 集成测试 | 全平台 |
+| FX-AC-7 | 部分结算：§6.2 例 3 两次收款的分录、H/U 份额、已实现 1200 与 3000、第二次重估增量 1800、结清后 U 与会计币余额为 0 | 集成测试 | 全平台 |
+| FX-AC-8 | 预收核销：§6.4 例 4 已实现 1000；贷项继承原发票汇率、无差额；取消与冲销镜像原会计币 | 集成测试 | 全平台 |
+| FX-AC-9 | 现金科目：外币现金科目币种不符 `FX_CASH_CURRENCY`；已有凭证行的科目登记外币 `FX_ACCOUNT_IN_USE` | 集成测试 | 全平台 |
+| FX-AC-10 | 缺政策：没有 `fx_settings` 时外币结算与重估预览 `FX_POLICY_MISSING`，无写入 | 集成测试 | 全平台 |
+| FX-AC-11 | 重估（items）：增量 = 目标 − 当前；连续两次只记增量；分录按控制科目 × 维度，对方为未实现收益或损失；> 500 行分多张凭证 | 集成测试 | 全平台 |
+| FX-AC-12 | 重估批次：同日 `FX_REVALUATION_DUPLICATE`；更早日期 `FX_REVALUATION_NOT_LATEST`；只取消最后一次且对象无后续业务，否则 `FX_REVALUATION_IN_USE`；早于重估日的结算 `FX_SETTLEMENT_BEFORE_REVALUATION` | 集成测试 | 全平台 |
+| FX-AC-13 | 来源缺失：人为删掉一个外币未结项的 `fx_item_amounts`（测试库关触发器）后重估 `FX_ITEM_SOURCE_MISSING`，整次不写 | 集成测试 | 全平台 |
+| FX-AC-14 | 口径分开：items、cash、gl 三个范围分开运行、分开凭证；gl 范围不含 AP/AR 控制科目；cash 范围按旁表原币余额 | 集成测试 | 全平台 |
+| FX-AC-15 | 核对：例 3 每一步之后 AP/AR 核对差额 0、`otherSourceMinor` 0；FX 模块凭证计入贸易 GL | 集成测试 | 全平台 |
+| FX-AC-16 | 外币采购入库：存货成本 = 发票行会计币进费用部分；采购退货、销售退货、盘点不产生汇兑分录；存货核对差额 0 | 集成测试 | 全平台 |
+| FX-AC-17 | 迁移：§13.6 每个迁移两条路径各一份证据；升级前后核对与账龄逐字段相同 | 迁移测试 | Linux CI |
+| FX-AC-18 | HTTP：每个新端点成功一条、每个错误码一条，错误响应形状同现有路由 | HTTP 测试 | 全平台 |
+| FX-AC-19 | 界面：zh/en × 红/绿 × 教学开/关，1440 与 390 宽；汇率页、发票币种与汇率、重估页各区可见；缺汇率、无对象、失败有说明与下一步；键盘全程可用，焦点返回正确 | R3 浏览器取证 | Windows（D442 时段） |
+| FX-AC-20 | bundle：§11.4 各项 | bundle 测量 | 本机（D442 时段） |
+| FX-AC-21 | 性能：F1–F3 达到预算；F4 全部样本成功、`budget: null`；F5 现有预算不变 | bench | Linux CI |
+| FX-AC-22 | 报告币：报告币 ≠ 会计币的新法人，凭证行报告币由原币独立换算并存储，尾差给最大行；第一张凭证后改报告币 `FX_REPORTING_LOCKED`；现有法人报告币 = 会计币、报表不变 | 集成测试 | 全平台 |
+
+### 14.1 FG-23、FG-24、OQ-06 逐句落点
+
+| 原句 | 落点 |
+| --- | --- |
+| FG-23 录入原币、会计币/报告币、汇率类型/日期及精度 | §4.1、§4.2、§10；FX-AC-2、3、22 |
+| 输出可追来源的换算金额 | §4.4 快照；§13.3 旁表带汇率主键；FX-AC-4、6 |
+| 正常重现历史折算 | §4.4；FX-AC-4 |
+| 缺汇率/币种/精度不明拒绝 | §4.1、§4.3；FX-AC-2、3 |
+| 新汇率不改历史凭证 | §4.4；FX-AC-4、5 |
+| FG-24 选外币未结项/GL/银行进行连续重估及结算 | §7.1（items、gl、cash）；§6.2 |
+| 区分已实现/未实现差额 | §6.2、§6.5；FX-AC-7 |
+| 正常重估滚动及部分结算不重复计差额 | §7.2 增量；§6.2 U 份额；FX-AC-7、11 |
+| 缺未结项来源/重估冲销政策或重复批次拒绝 | §7.3；FX-AC-10、12、13 |
+| AR/AP、GL 与银行口径不混同 | §7.1；FX-AC-14 |
+| OQ-06 新账默认会计币 EUR、报告币 USD | §10.2 风险，§16 待决（用户） |
+| 币种精度显式配置 0–4 位 | §4.1；FX-AC-3 |
+| 人工汇率正向/类型/日期/换算因子保留，最多 8 位小数 | §4.2；FX-AC-1、5 |
+| 取不晚于交易日的最近有效版本，缺率拒绝 | §4.2、§4.3；FX-AC-2 |
+| 独立从原币换算会计币和报告币，精确定点 | §5.1、§10.1；FX-AC-1、22 |
+| AR/AP 按未结项，银行按子账，GL 排除已由子账处理的控制科目 | §7.1（没有银行子账，以外币现金科目代替，D738）；FX-AC-14 |
+| 部分核销只冲对应未实现差额并独立确认已实现差额，尾次吃尽余额 | §6.2；FX-AC-7 |
+| 连续重估按增量 | §7.2；FX-AC-11 |
+| 标准、仅损失及恢复历史基准为不同显式方法 | 本期只做标准方法；另两种待决（§16） |
+| 非货币历史成本项目不重估 | §8；FX-AC-16 |
+
+## 15 切片（问题 12，DES-4，D747）
+
+先做汇率与只读显示（FX-01..03），再做单据（FX-04..05）：汇率表是一切换算的前提，且单独上线不影响现有单据。
+
+| 切片 | 范围 | 依赖 | 写入域 | 加迁移 | 新测试文件 | D442 时段 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [FX-01](tasks/FX-01-fx-domain.md) | 纯函数：换算、取数选择、H/U 份额、重估增量 | 本设计合并 | `packages/core/src/domain/fx.ts` | 否 | 是 | 否 |
+| [FX-02](tasks/FX-02-fx-rates-schema.md) | 迁移 A；币种、汇率、外币科目、设置的存储、服务与 HTTP | 本设计合并；TAX-02 合并后取号 | 迁移 A、`infra/src/storage/fx-*.ts`、`application/fx-rates*.ts`、`contracts/fx.ts`、`infra/src/http/fx.ts`、`master-data-companies.ts:24-29` | **是（A）** | 是 | 否 |
+| FX-03 | 汇率页、导航、文案 | FX-02 | `packages/web/src/FxRates*.tsx`、`ui/fx-labels.ts`、`App.tsx`、`ui/labels.ts` | 否 | 是（e2e） | 是 |
+| FX-04 | 迁移 B；旁表读写；核对与账龄读会计币（全部会计币数据结果不变） | FX-02 | 迁移 B、`infra/src/storage/fx-amounts*.ts`、`trade-reporting-reconciliation.ts`、`trade-reporting-projection.ts` | **是（B）** | 是 | 否 |
+| FX-05 | 外币发票、贷项过账；订单开票；入库成本 | FX-01、FX-04 | `application/trade-documents.ts`（≤ +100 净增，见可读性）、`trade-invoice-order-match.ts`、`trade-inventory-receipt.ts`、`domain/trade-calculation-input.ts` | 否 | 是 | 否 |
+| FX-06 | 外币结算、预收预付、核销、取消冲销；已实现差额 | FX-05 | `application/trade-action-*.ts`、`trade-settlement-*.ts` | 否 | 是 | 否 |
+| FX-07 | 迁移 C；重估三范围；`FX` 适配器；核对计入 `FX` | FX-06 | 迁移 C、`application/fx-revaluation*.ts`、`posting-adapters.ts`、`journals.ts:90`、`trade-reporting-reconciliation.ts:54-57` | **是（C）** | 是 | 否 |
+| FX-08 | 单据币种与汇率、结算、重估页、账龄按币种 | FX-06、FX-07 | `packages/web/src/trade-*`、`FxRevaluation*.tsx` | 否 | 是（e2e） | 是 |
+| FX-09 | 迁移 D；报告币 | FX-07 | 迁移 D、`application/journals.ts`、报表读 | **是（D）** | 是 | 否 |
+| FX-10 | bench F1–F5 | FX-07（F4）；F1 可在 FX-02 后先做 | `packages/infra/bench/fx.ts`、`.github/workflows/bench.yml` | 否 | 否 | 否 |
+
+迁移串行：A（FX-02）→ B（FX-04）→ C（FX-07）→ D（FX-09），并且按 D685 与 TAX-02、INV-B/INV-C 的迁移片也不同时在途。可并行：FX-01 与 FX-02；FX-03 与 FX-04 之后的非迁移片；FX-10 的 F1 与 FX-03。FX-05、FX-06 改贸易热点，不与同样改 `application/trade-documents.ts` 的任务并行。
+
+## 16 待决项
+
+| 待决 | 负责 | 何时 | 本期缺省 |
+| --- | --- | --- | --- |
+| 新账默认报告币 USD（OQ-06）在 FX-09 后要求每张凭证有 USD 汇率，是否保留 | 用户（经 TL） | FX-09 排期前 | FX-09 之前不影响；现有法人报告币 = 会计币 |
+| 仅损失、恢复历史基准两种重估方法 | PO（列入 backlog） | FX-07 合并后 | 只做标准方法 |
+| 汇率 CSV 导入 | PO（列入 backlog） | FX-03 合并后看录入量 | 只做页面录入 |
+| 手工凭证过外币科目、外币之间调拨、`gl` 范围的业务来源 | PO（列入 backlog） | FX-08 之后 | 不允许；`gl` 范围返回“无对象” |
+| 银行子账 | TL 与 PO | 另立主题 | 以外币现金科目代替（D738） |
+| 旧账导入外币未结项（现拒绝，`import-plan.ts:610-611`） | TL（随 M2-05） | M2-05 | 仍拒绝 |
+
+## 17 决定（D730–D748）
+
+| 编号 | 决定 | 理由 | 放弃的备选 |
+| --- | --- | --- | --- |
+| D730 | 范围按 §1：一个法人一个会计币；外币覆盖贸易发票、贷项、预收预付、结算核销、外币现金科目；订单报价只带原币；手工凭证不能过外币科目；不联网 | 覆盖 FEAT-03 与 FG-23/24 的最小闭环；本地优先 | 一次做全（外币调拨、手工外币凭证，面过大）；多会计币（任务书排除） |
+| D731 | 新增 `currencies`，会计币一行由迁移写入且不可停用；`currencyScale` 查此表；未登记或停用报 `FX_CURRENCY_UNKNOWN` | 精度显式配置（OQ-06）；FG-23“精度不明拒绝” | 精度写死在代码（无法配置）；放在汇率表（精度与汇率版本无关） |
+| D732 | `fx_rates`：即期与期末两类，直接标价，汇率 × 10^8 整数，换算因子，版本只增；取不晚于业务日的最近一天的最高版本；预览时缺率拒绝 | OQ-06 原文；整数避免浮点；版本即审计 | 可改的汇率行（失去审计）；存反向与交叉汇率（同一对币两个来源会不一致） |
+| D733 | 单据、结算、重估都存汇率快照（主键与值），历史按快照重算 | 新汇率不改历史（FG-23） | 每次按日期重新取数（更正汇率会改历史） |
+| D734 | 先在原币用共享计算器算，再逐行逐构成换算，合计为行之和；half-up 精确整数 | 凭证、未结项、税与入库成本来自同一组行金额，彼此一致 | 合计直接换算再分摊到行（多一套分摊规则）；用浮点 |
+| D735 | 现有金额列保持原币；会计币与汇率写入只为外币记录建的旁表；无旁表行 = 会计币、汇率 1；不重建现有表，不回填 | 现有数据与 100 万 GL 行完全不动，核对结果天然不变；迁移风险最小 | 在现有表加会计币列并回填（要重建 `open_items`、`settlements` 等，回填 100 万行）；把现有列改为会计币（语义与同表 `currency` 列冲突） |
+| D736 | 部分结算按累计配额取 H 份额、按比例取 U 份额，尾次吃尽；已实现 = P − H 份额 | OQ-06“只冲对应未实现并独立确认已实现，尾次吃尽” | 按单次比例取 H（舍入误差累积，最后不归零）；已实现 = P − (H+U)（把未实现混入已实现） |
+| D737 | 贷项继承原发票汇率；预收预付按自身日期；核销时双方各按 H 份额，差额计已实现；取消冲销镜像原记录 | 贷项是原发票的减少；预收预付是独立的货币性项目 | 贷项按当日汇率（会对同一张发票产生虚假差额） |
+| D738 | 重估：标准方法、按增量连续、三范围（items、cash、gl）分开；外币现金科目代替银行子账；同日重复、早于最后一次、取消有后续业务都拒绝；早于重估日的结算拒绝；缺来源整次拒绝 | FG-24 与 OQ-06；只取消最后一次使 U 可确定 | 每期冲回再全额重估（与 OQ-06“按增量”不符）；三范围合一（口径混同）；先建银行子账（面过大） |
+| D739 | 新增版本化 `fx_settings`：已实现与未实现的收益、损失四个科目；缺设置拒绝 | FG-24“缺重估冲销政策拒绝” | 放在贸易档案（与伙伴无关）；只用一个汇兑损益科目（无法区分已实现与未实现） |
+| D740 | 新适配器 `FX: ["AP","AR"]`，期间模块 `trade`；外币结算的已实现分录仍在 `TRADE` 凭证内 | 重估要过控制科目；与贸易同一期间准入 | 复用 `TRADE` 适配器（重估来源不可区分） |
+| D741 | 核对：子账 = H 剩余 + U；贸易 GL 计入 `TRADE` 与 `FX`；外币现金与 gl 范围另做只读检查 | 公式形式不变，会计币数据结果不变 | 把 `FX` 留在 `otherSourceMinor`（每次重估都会报差额） |
+| D742 | 入库成本 = 发票行会计币进费用部分；存货只用会计币，不重估；退货与盘点不涉汇率 | 存货是非货币项目（OQ-06）；与 INV-A 成本层一致 | 按入库日汇率（与发票会计币不一致，要另设差异分录） |
+| D743 | 报告币存储在旁表，过账时由原币独立换算，尾差给最大行；不做 CTA；第一张凭证后锁定；现有法人报告币 = 会计币；FX-09 之前维持“未折算” | OQ-06“独立从原币换算”；存储使报表可重现 | 按需换算（结果随汇率更正变化，违背 FG-23）；从会计币再换算（违背“独立”） |
+| D744 | 界面按 §11：汇率页在主数据组，重估页在总账组，单据上显示币种、汇率、会计币；账龄按原币分组 | 维护与使用分开；不同原币不相加 | 汇率放在贸易设置页（REFAC-44 拆分对象，且职责不同） |
+| D745 | 性能按 §12：读与 ≤ 100 行动作按指南；重估 10 万未结项待实测；现有基准预算不变 | 指南覆盖前者；重估量没有用户依据 | 给重估套 2 秒（无依据） |
+| D746 | 四个迁移 A–D 串行，与其他加迁移任务也不同时在途（D685）；每个都出 D657 两条路径证据 | 迁移冲突与回退成本高 | 一个大迁移（评审面过大，且阻塞汇率先上线） |
+| D747 | 切片按 §15，先汇率后单据；FX-05/06 改贸易热点，每 PR 净增 ≤ 100 行 | 汇率独立可上线；热点受控 | 先做单据（没有汇率无法测试） |
+| D748 | 待决项按 §16 登记，各有负责人；本设计中的规则不等待它们 | 不阻塞第一批切片 | — |
+
+D749 未用。
