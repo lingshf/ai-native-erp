@@ -737,3 +737,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D705 | 表 | 子账查询纳入新种类，核对公式不变，守恒不变式覆盖退货 | [design/inventory-design.md:682](inventory-design.md) |
 | D706 | 表 | 不支持情形：仅价格贷项、非库存行带 `movement`、期初项、已取消发票，各有验收 | [design/inventory-design.md:683](inventory-design.md) |
 | D707 | 表 | 界面沿用调整页：库存行由未结项响应的 `stockLines` 识别（不加请求） | [design/inventory-design.md:684](inventory-design.md) |
+| D708 | 表 | QA 独立实跑用本机时段 3（时段 2 释放后），覆盖 #518 的 R3/R4 和 #516 | [design/tasks/S36.md:190](tasks/S36.md) |
