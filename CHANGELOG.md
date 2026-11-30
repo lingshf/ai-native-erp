@@ -32,7 +32,7 @@
 - **PROC-10（[#507](https://github.com/lingshf/ai-native-erp/pull/507)，合并提交 `cdc0e819b955403f4825f0926125644b9899ad65`）**：新增 `scripts/r3/dialogs.mjs`（R3 取证脚本共用的对话框监听模块）与 `packages/infra/test/tooling/r3-dialogs.test.ts`；只影响开发取证工具。
 - **CI-05（S35，D681、D682，[#508](https://github.com/lingshf/ai-native-erp/pull/508)，合并提交 `c39b0cdb56d3491cc352fbe8c4e8b6905b99299a`）**：新增 Windows 工件工作流 `.github/workflows/demo-deps-windows.yml` 与 `scripts/demo/` 下三个脚本（`pack-deps.mjs`、`fetch-deps.ps1`、`selftest-fetch-deps.mjs`），把锁定依赖打包成 Demo 用的工件，供本机 Demo 不再在本机 `npm ci`；同时改 `docs/demo/TEMPLATE.md` 与 `docs/release/README.md`。这是发布 / Demo 流程工具，不是产品行为。
 - **PROC-09（[#509](https://github.com/lingshf/ai-native-erp/pull/509)，合并提交 `93c051dd2ed5b8a5c422858c370ce558a8ef9fe9`）**：任务书模板新增条款（跳转、R3 对话框、夹具时间与 ID），只改 `design/`。
-- **只改 `design/` 的 PR，不需要单独条目**：[#503](https://github.com/lingshf/ai-native-erp/pull/503)（`cac3853`，S34 收尾）、[#504](https://github.com/lingshf/ai-native-erp/pull/504)（`1fb06d3`，S35 计划）、[#505](https://github.com/lingshf/ai-native-erp/pull/505)（`92a8bca`，TORD-09、PROC-10、CI-05 任务书）、[#511](https://github.com/lingshf/ai-native-erp/pull/511)（`5794792`，S35 评审与回顾）。
+- **只改 `design/` 的 PR，不需要单独条目**：[#503](https://github.com/lingshf/ai-native-erp/pull/503)（`cac38536021cd8e1a088679c72c7b09ffdef4793`，S34 收尾）、[#504](https://github.com/lingshf/ai-native-erp/pull/504)（`1fb06d3b1293728f299871bbcff22a4cf50d61b5`，S35 计划）、[#505](https://github.com/lingshf/ai-native-erp/pull/505)（`92a8bca5198b5c0bded104d646f2907a7e768a1e`，TORD-09、PROC-10、CI-05 任务书）、[#511](https://github.com/lingshf/ai-native-erp/pull/511)（`5794792563673e68aa3af186e4c750658015d62c`，S35 评审与回顾）。
 
 ### 已知限制
 
