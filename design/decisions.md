@@ -471,7 +471,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D439 | 表 | REFAC-03b 的 P7 路由预算放宽：五个路由（凭证、业务事件、总账报表、期末结账、贸易报表）按同一口径（屏蔽哈希… | [design/tasks/S13.md:384](tasks/S13.md)；[design/reviews/S12-retro.md:61](reviews/S12-retro.md)；[design/reviews/S13.md:88](reviews/S13.md) 等 4 处 |
 | D440 | 表 | DEMO-12 再给一次时段，不降级。“卡片标题与筛选栏间距 16 px”断言改为只记录实测值 | [design/tasks/S13.md:385](tasks/S13.md)；[design/reviews/S12.md:81](reviews/S12.md) |
 | D441 | 表 | 上一次失败（准入徽标的正则把可访问名称中的 “trade” 当成原始键）按脚本问题处理，再给一次时段，排在 REFAC-… | [design/tasks/S13.md:386](tasks/S13.md)；[design/reviews/S12.md:81](reviews/S12.md) |
-| D442 | 表 | 浏览器时段独占：本地 node / npm / vitest 只能在自己的修订轮次内运行 | [design/tasks/S13.md:387](tasks/S13.md)；[design/roadmap.md:141](roadmap.md)；[design/tasks/S14.md:43](tasks/S14.md) 等 14 处 |
+| D442 | 表 | 浏览器时段独占：本地 node / npm / vitest 只能在自己的修订轮次内运行 | [design/tasks/S13.md:387](tasks/S13.md)；[design/roadmap.md:141](roadmap.md)；[design/tasks/S14.md:43](tasks/S14.md) 等 15 处 |
 | D443 | 表 | M2-05b 例外（方案 A）：允许新增 `packages/infra/test/legacy-opening-bat`… | [design/tasks/S13.md:388](tasks/S13.md)；[design/reviews/S12-retro.md:62](reviews/S12-retro.md)；[design/reviews/S13.md:89](reviews/S13.md) |
 | D444 | 条目 |  | [design/reviews/S12.md:81](reviews/S12.md)；[design/roadmap.md:144](roadmap.md)；[design/tasks/S15.md:48](tasks/S15.md) 等 12 处 |
 | D445 | 条目 |  | [design/tasks/README.md:623](tasks/README.md) |
@@ -713,3 +713,9 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D681 | 表 | Demo 默认用 CI 在 Windows 上按锁文件构建的依赖包（工件附清单 | [design/tasks/S35.md:187](tasks/S35.md) |
 | D682 | 表 | Demo 依赖包打包时排除含非 ASCII 字符的路径，逐条列入清单字段 `excludedNonAscii`，CI 日… | [design/tasks/S35.md:188](tasks/S35.md) |
 | D683 | 表 | TORD-09 首屏 gzip ±0 已满足 | [design/tasks/S35.md:189](tasks/S35.md)；[design/reviews/S35-review.md:18](reviews/S35-review.md)；[design/reviews/S35-review.md:22](reviews/S35-review.md) |
+| D684 | 表 | 接受 S36 计划：INV-B 做设计并开发 | [design/tasks/S36.md:178](tasks/S36.md) |
+| D685 | 表 | 本 Sprint 最多加一个迁移，只能由 INV-B 的一个切片加，占用 023 | [design/tasks/S36.md:179](tasks/S36.md) |
+| D686 | 表 | 设计的落点与门禁：INV-B、INV-C 写成 `design/inventory-design.md` 的续篇章节（I… | [design/tasks/S36.md:180](tasks/S36.md) |
+| D687 | 表 | 税的第一块选月度税结算：按税期汇总进项、销项，生成结算凭证，处理留抵与税款支付，迟到的更正按 OQ-05 归期 | [design/tasks/S36.md:181](tasks/S36.md) |
+| D688 | 表 | ② 存量本 Sprint 拆 `MasterSettings`（175 行）与 `TradePeriodAdmissio`… | [design/tasks/S36.md:182](tasks/S36.md) |
+| D689 | 表 | S35 回顾行动 2、3 由 PROC-11 写入模板 | [design/tasks/S36.md:183](tasks/S36.md) |
