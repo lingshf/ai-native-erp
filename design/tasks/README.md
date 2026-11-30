@@ -953,8 +953,12 @@ M1-R3（#78）、M1-R4（#81）已完成。
 
 | ID | 标题 | 类型 | 优先级 | 依赖 | 冲突域 | 迁移 | 浏览器时段 | 状态 | PR |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [INVB-DES](INVB-DES-inventory-returns-design.md) | INV-B 设计：库存退货与贷项（FEAT-05；D686） | 设计 | P1 | 本计划 | `design/inventory-design.md` §15 | 草案（023） | 不需要 | todo | — |
-| INV-09… | INV-B 开发切片（切片由设计定） | 功能（过账、页面） | P1 | INVB-DES | 由设计定（泳道 B） | 只一片加 023 | INV-B 界面切片需要（D442） | todo | — |
+| [INVB-DES](INVB-DES-inventory-returns-design.md) | INV-B 设计：库存退货与贷项（FEAT-05；D686） | 设计 | P1 | 本计划 | `design/inventory-design.md` §15 | 草案（023） | 不需要 | done（设计 §15，D696–D707） | [#517](https://github.com/lingshf/ai-native-erp/pull/517) |
+| [INV-09](INV-09-inventory-returns-schema.md) | INV-B：迁移 023 与存储 | 迁移 + 存储 | P1 | INVB-DES | `packages/infra/`（泳道 B） | 023（唯一） | 不需要 | 进行中（已派发） | — |
+| [INV-10](INV-10-inventory-returns-domain.md) | INV-B：退货成本纯函数 | 领域 | P1 | INVB-DES | `packages/core/src/domain/`（泳道 B，可与 INV-09 并行） | 不加 | 不需要 | todo | — |
+| [INV-11](INV-11-inventory-returns-application.md) | INV-B：贷项命令、过账、取消与未结项 `stockLines` | 契约 + 应用 | P1 | INV-09、INV-10 | `packages/core/src/contracts/`、`application/`、`trade-document-open-items.ts` | 不加 | 不需要 | todo | — |
+| [INV-12](INV-12-inventory-returns-ui.md) | INV-B：调整页、文案与文档 | 页面 + 文档 | P1 | INV-11 | `packages/web/`、`docs/user/`、`CHANGELOG.md` | 不加 | 需要（R3，D442） | todo | — |
+| [INV-13](INV-13-inventory-returns-bench.md) | INV-B：性能基准 S7–S9（按采购、销售分向） | 基准 | P2 | INV-11（可与 INV-12 并行） | `packages/infra/bench/` | 不加 | 不需要 | todo | — |
 | [TAX-DES](TAX-DES-monthly-tax-settlement-design.md) | 月度税结算设计（FEAT-06；D687） | 设计 | P2 | 本计划 | 新文件 `design/tax-design.md` | 草案（S37+） | 不需要 | todo | — |
 | [INVC-DES](INVC-DES-stocktake-design.md) | INV-C 设计：盘点与调整（FEAT-07） | 设计 | P2 | INVB-DES 合并 | `design/inventory-design.md` §16 | 草案（S37+） | 不需要 | todo | — |
 | [FX-DES](FX-DES-foreign-currency-design.md) | FEAT-03 外币设计 | 设计 | P2 | 本计划 | 新文件 `design/fx-design.md` | 草案（S37+） | 不需要 | todo | — |
