@@ -273,7 +273,7 @@ function copiedCompanyRows(
  * foreign key points at one. A receipt's key must also equal its idempotency key (a CHECK).
  */
 function globalKeyColumns(db: Database.Database, tables: readonly string[]): Set<string> {
-  const keys = new Set(["receipts.receipt_key"]);
+  const keys = new Set(tables.includes("receipts") ? ["receipts.receipt_key"] : []);
   for (const table of tables) {
     const unique = db
       .prepare(
