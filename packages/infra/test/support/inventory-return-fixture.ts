@@ -221,4 +221,6 @@ export function inventoryTables(filename: string, movementColumns = "*") {
 }
 /** SHA-256 of inventoryTables: the determinism evidence of seedInventoryReturn. */
 export const inventoryDigest = (filename: string) =>
-  createHash("sha256").update(JSON.stringify(inventoryTables(filename))).digest("hex");
+  createHash("sha256")
+    .update(JSON.stringify(inventoryTables(filename)))
+    .digest("hex");

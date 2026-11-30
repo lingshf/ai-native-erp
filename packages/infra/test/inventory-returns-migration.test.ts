@@ -279,8 +279,7 @@ describe("023 constraints", () => {
   afterAll(() => ledger?.db.close());
 
   it.for(constraintCases)("023 constraints $name", ({ error, write }) => {
-    const count = () =>
-      ledger.db.prepare("SELECT count(*) FROM inventory_movements").pluck().get();
+    const count = () => ledger.db.prepare("SELECT count(*) FROM inventory_movements").pluck().get();
     const before = count();
     expect(() => undone(ledger.db, () => write(ledger, true))).not.toThrow();
     expect(() => undone(ledger.db, () => write(ledger, false))).toThrow(error);
