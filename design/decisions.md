@@ -44,7 +44,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D12 | 提及 | | [design/tasks/M0-R2-test-speedup.md](tasks/M0-R2-test-speedup.md) |
 | D13 | 提及 | | [design/reviews/S4-retro.md](reviews/S4-retro.md)；[design/reviews/S4.md](reviews/S4.md)；[design/reviews/S5.md](reviews/S5.md) 等 7 处 |
 | D14 | 无 | | |
-| D15 | 提及 | | [design/reviews/M1.md](reviews/M1.md)；[design/reviews/S4-retro.md](reviews/S4-retro.md)；[design/reviews/S4.md](reviews/S4.md) 等 14 处 |
+| D15 | 提及 | | [design/reviews/M1.md](reviews/M1.md)；[design/reviews/S4-retro.md](reviews/S4-retro.md)；[design/reviews/S4.md](reviews/S4.md) 等 20 处 |
 | D16 | 无 | | |
 | D17 | 无 | | |
 | D18 | 提及 | | [design/reviews/M1.md](reviews/M1.md)；[design/reviews/S25-retro.md](reviews/S25-retro.md)；[design/tasks/M1-R3-trade-report-capacity.md](tasks/M1-R3-trade-report-capacity.md) 等 7 处 |
@@ -738,3 +738,60 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D706 | 表 | 不支持情形：仅价格贷项、非库存行带 `movement`、期初项、已取消发票，各有验收 | [design/inventory-design.md:682](inventory-design.md) |
 | D707 | 表 | 界面沿用调整页：库存行由未结项响应的 `stockLines` 识别（不加请求） | [design/inventory-design.md:683](inventory-design.md) |
 | D708 | 表 | QA 独立实跑用本机时段 3（时段 2 释放后），覆盖 #518 的 R3/R4 和 #516 | [design/tasks/S36.md:190](tasks/S36.md) |
+| D709 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
+| D710 | 无 | | |
+| D711 | 无 | | |
+| D712 | 无 | | |
+| D713 | 无 | | |
+| D714 | 无 | | |
+| D715 | 无 | | |
+| D716 | 无 | | |
+| D717 | 无 | | |
+| D718 | 无 | | |
+| D719 | 无 | | |
+| D720 | 无 | | |
+| D721 | 无 | | |
+| D722 | 无 | | |
+| D723 | 无 | | |
+| D724 | 无 | | |
+| D725 | 无 | | |
+| D726 | 无 | | |
+| D727 | 无 | | |
+| D728 | 无 | | |
+| D729 | 无 | | |
+| D730 | 无 | | |
+| D731 | 无 | | |
+| D732 | 无 | | |
+| D733 | 无 | | |
+| D734 | 无 | | |
+| D735 | 无 | | |
+| D736 | 无 | | |
+| D737 | 无 | | |
+| D738 | 无 | | |
+| D739 | 无 | | |
+| D740 | 无 | | |
+| D741 | 无 | | |
+| D742 | 无 | | |
+| D743 | 无 | | |
+| D744 | 无 | | |
+| D745 | 无 | | |
+| D746 | 无 | | |
+| D747 | 无 | | |
+| D748 | 无 | | |
+| D749 | 无 | | |
+| D750 | 表 | 只设一种盘点单（1–2,000 行，商品不重复，录入实盘）；报损报溢也用它；单号 `SC-` 加 6 位按公司顺序 | [design/inventory-design.md:1190](inventory-design.md) |
+| D751 | 表 | 状态由不可变事件推出：草稿（浏览器）→ 待批准 →（批准即过账）已过账 → 已取消，或 → 已退回 | [design/inventory-design.md:1191](inventory-design.md) |
+| D752 | 表 | 批准是模拟角色：制单 `simulated-preparer`、批准 `simulated-approver`、`act`… | [design/inventory-design.md:1192](inventory-design.md) |
+| D753 | 表 | 提交时按盘点日固化账面快照 | [design/inventory-design.md:1193](inventory-design.md) |
+| D754 | 表 | 盘亏按 FIFO 调用 `consume` 从最早层扣减，不许指定层 | [design/inventory-design.md:1194](inventory-design.md) |
+| D755 | 表 | 盘盈建新层 | [design/inventory-design.md:1195](inventory-design.md) |
+| D756 | 表 | 盘盈、盘亏科目放在商品上（新两列，复合外键，仅库存商品） | [design/inventory-design.md:1196](inventory-design.md) |
+| D757 | 表 | 移动加四种盘点种类、`count_id`/`count_line_no`，发票列改可空并双向 CHECK | [design/inventory-design.md:1197](inventory-design.md) |
+| D758 | 表 | 迁移 0NN 同时重建 `trade_products`（021 做法）与 `inventory_movements`（… | [design/inventory-design.md:1198](inventory-design.md) |
+| D759 | 表 | 取消按盘点冲回（盘亏加回层、盘盈清零） | [design/inventory-design.md:1199](inventory-design.md) |
+| D760 | 表 | 批准、取消各一张 `TRADE` 凭证，按 D662 分组，零行不写 | [design/inventory-design.md:1200](inventory-design.md) |
+| D761 | 表 | 子账、库存页符号与移动分页纳入新种类（分页改左连接）；核对公式不变；守恒与重放覆盖盘点 | [design/inventory-design.md:1201](inventory-design.md) |
+| D762 | 表 | 期间准入沿用 `TRADE` 的 `trade`、`tax` 模块，不新增期间模块；提交与退回不受期间约束 | [design/inventory-design.md:1202](inventory-design.md) |
+| D763 | 表 | 界面放在库存页内（`view=counts`，懒加载子 chunk，不改 `App.tsx`） | [design/inventory-design.md:1203](inventory-design.md) |
+| D764 | 表 | 性能：100 行的提交、批准预览与确认、取消各 p95 ≤ 2 秒，列表与详情首页 ≤ 1 秒（指南） | [design/inventory-design.md:1204](inventory-design.md) |
+| D765 | 表 | 切片 INV-14–INV-19，只有 INV-14 加迁移 | [design/inventory-design.md:1205](inventory-design.md) |
