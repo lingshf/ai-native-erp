@@ -18,7 +18,8 @@
 - 移动表、层表、消耗表与触发器见 `packages/infra/migrations/sqlite/021-inventory.sql:38-120`：种类只允许四种（`:41`）；层只能由 `receipt` 建立（`:85-92`）；消耗只能挂在 `issue` 上（`:109-115`）。
 - 迁移在 `BEGIN IMMEDIATE` 中运行，外键开启；重建被引用的父表靠 `rebuildingParent`（`packages/infra/src/storage/migrations.ts:480-500`），目前只对 021 / `trade_products` 生效（`:117`、`:510-511`）。
 - 结构核对按对象名单与指纹判定（`migrations.ts:418-458`）；名单变化不加入时会报 `SCHEMA_MISMATCH`。
-- 后续单据查询只看 `receipt`、`issue`，按 `document_id` 分组（`packages/infra/src/storage/inventory-repository.ts:30-42`）。
+- 后续单据查询只看 `receipt`、`issue`，按 `document_id` 分组，用 `m.document_id<>?` 排除自身（`packages/infra/src/storage/inventory-repository.ts:30-42`）。
+- `source_sequence` 将是单列外键，只证明目标行存在；同一发票号、商品号、行号可以出现在不同公司。
 - 子账查询的两个分支（`packages/infra/src/storage/trade-reporting-inventory.ts:6-22`）只认四种。
 
 ## 设计决定（产品负责人）
@@ -32,7 +33,8 @@
    - `purchase_return`：写移动、写消耗（层 = `source_sequence`），再扣减该层剩余；
    - `purchase_return_reversal`：写冲回移动，并把消耗量与成本加回原层；
    - `sales_return_reversal`：写冲回移动，并把退货层剩余清零（前提：剩余 = 原始，否则抛存储错误，应用层已先由 R6 拒绝）。
-4. 后续单据查询纳入四种新种类，按 `coalesce(credit_id, document_id)` 分组，返回 `{documents, credits}` 两组 id；排除已冲回的移动。
+4. 后续单据查询纳入四种新种类，按 `coalesce(credit_id, document_id)` 分组，返回 `{documents, credits}` 两组 id；排除已冲回的移动。端口参数 `documentId` 改为带类型的自身组 `self: {kind:"document"|"credit", id}`：发票自身排除 `NOT (m.credit_id IS NULL AND m.document_id=?)`，贷项自身排除 `m.credit_id IS NOT ?`（§15.7）。不得沿用 `m.document_id<>?` 排除贷项，否则同一发票的后续贷项会被漏掉。
+7. 来源一致触发器检查来源与新行同 `company_id`（§15.4 D699）；冲回的同公司约束（`021-inventory.sql:63`）原样保留。
 5. 子账查询：层分支加 `sales_return` +、`sales_return_reversal` −；消耗分支加 `purchase_return` −、`purchase_return_reversal` +。
 6. 销售退货的累计已退量按 `source_sequence` 索引读取，未取消的（没有被冲回的）才计入。
 
@@ -74,10 +76,10 @@
 | 编号 | 验收 | 证据类型 | 平台 / 环境 | 来源 |
 | --- | --- | --- | --- | --- |
 | 1（INV-AC-30） | 从 020 起全链升级到 023，与从 022 起紧邻升级到 023：三张库存表的行数、每行 `sequence`/`kind`/`quantity_micros`/`cost_minor` 与升级前相同；`PRAGMA foreign_key_check` 为空；所有引用商品的表行数与 `product_id` 不变（D657） | 集成测试 | Linux CI + Windows 本机 | M 新增 `D657 full chain from 020`、`D657 adjacent from 022` |
-| 2（INV-AC-30） | 每条新约束各一正一负：种类、`credit_id` 必填性、`source_sequence` 必填性、来源一致触发器、冲回 CASE、层触发器、消耗触发器 | 集成测试 | Linux CI | M 新增 `023 constraints …` |
+| 2（INV-AC-30） | 每条新约束各一正一负：种类、`credit_id` 必填性、`source_sequence` 必填性、来源一致触发器、冲回 CASE、层触发器、消耗触发器；另加跨公司负例：两家公司有相同发票号、商品号、行号，退货的 `source_sequence` 指向另一公司的移动时被拒，无写入 | 集成测试 | Linux CI | M 新增 `023 constraints …`、`023 return source other company` |
 | 3 | 迁移中途失败（测试替身让复制后抛错）时整个事务回滚，版本仍为 022，表结构与数据不变 | 集成测试 | Linux CI | M 新增 `023 rolls back` |
 | 4（INV-AC-22） | 子账：依次写入采购退货、销售退货及两种冲回后，每一步当前口径与各日期上，子账等于从层与移动独立重算的按科目余额 | 集成测试 | Linux CI | S 新增 `subledger includes returns` |
-| 5（INV-AC-23） | 后续单据查询：退货移动按贷项归组，返回 `credits`；已冲回的不返回 | 集成测试 | Linux CI | S 新增 `later groups include credits` |
+| 5（INV-AC-23） | 后续单据查询：退货移动按贷项归组，返回 `credits`；已冲回的不返回；同一发票两笔退货 R1、R2，以 `self={credit,R1}` 查询返回 R2，以 `self={document,发票}` 查询不把该发票的未冲回退货当作自身排除 | 集成测试 | Linux CI | S 新增 `later groups include credits`、`later groups typed self` |
 | 6 | 回归：现有库存迁移、存储、核对测试全部通过 | 集成测试 | Linux CI | `inventory-migration.test.ts`、`inventory-storage.test.ts`、`trade-reporting-inventory.test.ts` |
 
 ## 性能考虑

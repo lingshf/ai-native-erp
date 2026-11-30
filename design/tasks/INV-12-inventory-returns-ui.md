@@ -25,7 +25,7 @@
 
 按 [§15.11](../inventory-design.md#1511-界面d707)（D707）：
 
-1. 库存商品行在分配页签显示只读 `Badge`“实物退货 / Physical return”；命令固定带 `movement:"return"`，用户无法关闭。
+1. 库存商品行在分配页签显示只读 `Badge`“实物退货 / Physical return”；命令固定带 `movement:"return"`，用户无法关闭。库存行的判定来自所选未结项的 `stockLines`（INV-11 契约，§15.11）：不新增请求，每次渲染按当前 `sourceId` 与 `sourceLineId` 重新判定；所选发票不在已加载页中时不带。
 2. 结果页签的 `CreditLinesTable` 在有库存行时多两列：退货成本、毛利影响（销售为 −(净额 − 退货成本)，采购为“—”）；凭证预览不改组件。
 3. 拒绝：`INVENTORY_RETURN_LAYER_SHORT` 显示商品、可退量、需要量；`INVENTORY_CANCEL_ORDER` 的后续贷项以纯文本（外部单号）列出。
 4. 文案按 §15.11 表登记；教学文字只扩展 `tadj.teaching`。
@@ -78,10 +78,10 @@ R3 种子沿用 PROC-10 的种子入口，日期与 ID 由参数注入（固定�
 
 | 编号 | 验收 | 证据类型 | 平台 / 环境 | 来源 |
 | --- | --- | --- | --- | --- |
-| 1（INV-AC-27） | 库存行显示“实物退货”标签，提交的命令带 `movement:"return"`；非库存行不显示、不带 | jsdom 组件测试 | Linux CI | W 新增 `return tag and command` |
+| 1（INV-AC-27） | 同一发票的库存行显示“实物退货”标签，提交的命令带 `movement:"return"`；非库存行不显示、不带；把行号从库存行改为非库存行、或更换为另一张发票后，标签与 `movement` 按新值重算，不沿用旧类型；页面请求数与改前相同 | jsdom 组件测试 | Linux CI | W 新增 `return tag and command`、`return type follows draft` |
 | 2（INV-AC-27） | 结果页签有库存行时显示两列且数值来自预览；无库存行时不显示 | jsdom 组件测试 | Linux CI | W 新增 `return columns` |
 | 3（INV-AC-27） | 两种新拒绝的中英文案与参数渲染；后续贷项为纯文本 | jsdom 组件测试 | Linux CI | W 新增 `rejections` |
-| 4（INV-AC-27） | 真实 Chrome：步骤 1–7，1440 与 390，中 / 英，红绿主题，教学开 / 关；Tab 顺序与 base 相同；390 页面级 `scrollWidth <= innerWidth` | R3 截图与断言 | Windows 本机，D442 时段 1 个 | R3 |
+| 4（INV-AC-27） | 真实 Chrome：步骤 1–7，1440 与 390，中 / 英，专业红与专业绿两种主题各截一套（产品无暗色主题，`ui/preferences.ts:3`），教学开 / 关；Tab 顺序与 base 相同；390 页面级 `scrollWidth <= innerWidth` | R3 截图与断言 | Windows 本机，D442 时段 1 个 | R3 |
 | 5（INV-AC-28） | 首屏 ±0；TradeAdjustments 路由 chunk ≤ +600 B gzip；共享文案 chunk ≤ +500 B；库存页 chunk ≤ +100 B | `bundle-measure.mjs` 输出 | Linux 或 CI-05 依赖包环境 | 证据要求 |
 | 6（INV-AC-31） | 用户文档“退货”一节与 §8 改写；CHANGELOG `[Unreleased]` 一条；0.23.0 段不变 | `git diff` 人工核对 | — | 文档评审 |
 

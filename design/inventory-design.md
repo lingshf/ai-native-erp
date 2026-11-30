@@ -360,7 +360,7 @@ INV-A 拒绝库存商品行的贷项（D647 R9，`INVENTORY_CREDIT_UNSUPPORTED`�
 - 新列 `credit_id`：引用 `trade_item_sources(company_id,item_id)`，即贷项的动作 id。当且仅当种类是退货或退货冲回时必填。
 - 新列 `source_sequence`：引用 `inventory_movements(sequence)`，当且仅当种类是退货时必填。
   - 采购退货指向源行的 `receipt`，销售退货指向源行的 `issue`；
-  - 被指向的移动必须是同一商品、同一 `document_id` 与 `line_id`。
+  - 被指向的移动必须是**同一公司**（`company_id`）、同一商品、同一 `document_id` 与 `line_id`。`source_sequence` 是单列外键，只证明目标行存在；发票号、商品号与行号在不同公司可以相同，所以同公司由触发器检查，不靠外键。
 - `document_id`、`line_id` 仍填原发票与原行，所以“按发票读移动”的索引照常可用。
 - 冲回仍用 `reverses_sequence`，触发器 `reversal_source` 的 CASE 扩展为：`*_reversal` 对应去掉后缀的种类。
 - 成本层触发器放宽：`sales_return` 也可以建层，但其科目必须是源出库某条消耗的科目，且初始剩余 = 原始量。
@@ -393,8 +393,8 @@ INV-A 拒绝库存商品行的贷项（D647 R9，`INVENTORY_CREDIT_UNSUPPORTED`�
 | 冲回 | `CHECK((kind IN (两种冲回))=(reverses_sequence IS NOT NULL))` | `CHECK((kind IN (四种冲回))=(reverses_sequence IS NOT NULL))` |
 | 贷项 | 无 | `credit_id TEXT`；`CHECK((kind IN (四种退货相关))=(credit_id IS NOT NULL))`；`FOREIGN KEY(company_id,credit_id) REFERENCES trade_item_sources(company_id,item_id)` |
 | 退货来源 | 无 | `source_sequence INTEGER REFERENCES inventory_movements(sequence)`；`CHECK((kind IN ('purchase_return','sales_return'))=(source_sequence IS NOT NULL))` |
-| 来源一致 | 无 | 触发器 `inventory_movements_return_source`：`purchase_return` 的来源必须是同商品、同 `document_id`/`line_id` 的 `receipt`，`sales_return` 的来源必须是 `issue` |
-| 冲回来源 | CASE：`receipt_reversal`→`receipt`，否则→`issue` | CASE 覆盖全部四种冲回；冲回行的 `credit_id` 必须等于被冲回行的 `credit_id`（`IS`） |
+| 来源一致 | 无 | 触发器 `inventory_movements_return_source`：来源必须与新行同 `company_id`、同商品、同 `document_id`/`line_id`；`purchase_return` 的来源是 `receipt`，`sales_return` 的来源是 `issue` |
+| 冲回来源 | CASE：`receipt_reversal`→`receipt`，否则→`issue`；被冲回行须同公司（021:63） | CASE 覆盖全部四种冲回；同公司约束原样保留；冲回行的 `credit_id` 必须等于被冲回行的 `credit_id`（`IS`） |
 | 不可改、不可删 | 两个触发器 | 原样保留 |
 | 其他列、外键与两个索引 | 见 021:38-57 | 原样保留，另加两个部分索引 |
 | 层的初始化 | 仅允许 `receipt`，初值等于移动 | 允许 `receipt` 或 `sales_return`；`sales_return` 的科目必须属于源出库的消耗 |
@@ -474,10 +474,19 @@ D703 只覆盖退货部分；贷项本身的收入、税和往来分录沿用 FR
 - 贷项取消时，按 `credit_id` 找出全部退货移动，逐条写冲回：
   - `purchase_return_reversal`：把消耗量、成本加回原层；
   - `sales_return_reversal`：把退货层的剩余量与剩余成本清零，前提是该层剩余仍等于原始值，否则说明已被后续出库消耗，由 R6 拒绝。
-- R5、R6 的“发票组”扩展为“单据组”：发票组按 `document_id` 归组，贷项组按 `credit_id` 归组。
-  - 后续单据查询（`packages/infra/src/storage/inventory-repository.ts:30-42`）纳入退货种类，按 `coalesce(credit_id, document_id)` 分组，并排除已冲回的移动。
+- R5、R6 的“发票组”扩展为**带类型的单据组**：
+  - 发票组 = (`document`, `document_id`)，只含原始过账移动（`kind IN ('receipt','issue') AND credit_id IS NULL`）；
+  - 贷项组 = (`credit`, `credit_id`)，含该贷项的退货移动。
+  - 退货移动的 `document_id` 仍是原发票，所以不能再用 `document_id` 单独判断“自身”。
+- **原发票取消只取原始过账移动**。`inventoryMovementsOfDocument`（`packages/infra/src/storage/inventory-reads.ts:12-22`）按 `document_id` 读，会一并读到同一发票已冲回的退货与退货冲回；`planInventoryCancel`（`packages/core/src/application/trade-inventory-cancel.ts:37`、`:47-51`）遇到非 `receipt`/`issue` 会报错。INV-11 在读出后只保留 `credit_id IS NULL` 且种类为 `receipt`/`issue` 的移动；`assertNoInventoryCredit`（`trade-inventory-credit.ts:13`）同样只看原始移动。
+- **后续单据查询按带类型的自身组排除**（`packages/infra/src/storage/inventory-repository.ts:30-42`，INV-09）：
+  - 端口参数 `documentId` 改为 `self: {kind:"document"|"credit", id}`；
+  - 纳入退货种类，按 `coalesce(credit_id, document_id)` 分组，排除已冲回的移动（现有 `NOT EXISTS` 口径）；
+  - 自身排除：发票取消用 `NOT (m.credit_id IS NULL AND m.document_id=?)`；贷项取消用 `m.credit_id IS NOT ?`。现有的 `m.document_id<>?` 不能原样用于贷项：它会把同一发票的其他（后续）贷项也当成自身排除掉。
   - 被拒绝时，参数 `laterDocuments` 列出后续发票，新增参数 `laterCredits` 列出后续贷项。贷项没有深链页面，界面以纯文本显示。
 - 发票只要还有未取消的贷项，就仍不能取消（沿用现有门槛）；先逆序取消贷项，再取消发票。
+- 例：同一发票先后两次退货 R1、R2。先取消 R1 被拒（`laterCredits` = R2）；先取消 R2 再取消 R1 均成功；之后原发票可以取消（退货已全部冲回，不再计入后续组）。
+- 文件分配：查询与端口签名归 INV-09；`planInventoryCancel` 的过滤、调用方传 `self` 归 INV-11。
 
 否决的方案：取消贷项时只冲 GL、不冲库存——子账与 GL 会出现差额。
 
@@ -512,6 +521,12 @@ D703 只覆盖退货部分；贷项本身的收入、税和往来分录沿用 FR
 ### 15.11 界面（D707）
 
 - 沿用贸易调整页（`packages/web/src/trade-adjustments/`），不新增路由，不新增页面。
+- **库存行的识别来源**：调整页现在由用户手填 `sourceLineId`，`ActionView`（`action-fields.tsx:6-12`）只带草稿与未结项列表，没有行的库存类型。不新增请求，改为扩展已有的未结项分页响应（`GET /api/v1/trade/open-items`，`use-action-entry.ts:84-100`）：
+  - 发票未结项新增字段 `stockLines: string[]`，列出该发票有原始库存移动（`receipt`/`issue` 且 `credit_id IS NULL`）的行 id；非发票项为空数组。这与服务端判定“库存商品行”的口径相同（`assertNoInventoryCredit` 读移动表），所以是可信来源。
+  - 服务端每页一次批读：`inventory_movements` 按 `(company_id, document_id IN (…))` 走现有索引 `inventory_movements_document`（`021-inventory.sql:57`），不逐项查询。
+  - 页面判定：所选未结项的 `itemId`（即贷项命令的 `invoiceId`，`action-commands.ts:84`）对应行的 `stockLines` 含该行的 `sourceLineId` 时，带 `movement:"return"` 并显示标签；否则不带。每次渲染从当前草稿重新判定，换发票或改行号后不沿用旧类型。
+  - 所选发票不在已加载的页中（例如恢复的草稿）时不带 `movement`；若该行实际是库存行，服务端按 `INVENTORY_CREDIT_UNSUPPORTED` 拒绝且无写入，提示用户在列表中重新选择发票。
+  - 契约与存储归 INV-11，页面归 INV-12。
 - 分配页签：库存商品行的数量输入框旁显示只读标签“实物退货 / Physical return”。
 - 结果页签：`CreditLinesTable` 增加“退货成本 / Return cost”与“毛利影响 / Margin effect”两列，只在有库存行时显示。毛利影响 = 销售为 −(净额 − 退货成本)，采购为空。凭证预览照常显示新增的存货与销货成本行。
 - 拒绝信息：经 `inventoryRejection` 渲染，`INVENTORY_RETURN_LAYER_SHORT` 显示商品、可退量与需要量；`INVENTORY_CANCEL_ORDER` 在 `laterDocuments` 链接之外，以纯文本列出 `laterCredits`。
@@ -550,7 +565,7 @@ D703 只覆盖退货部分；贷项本身的收入、税和往来分录沿用 FR
 
 键盘与主题：
 - 新增的只有只读标签与表格列，没有新的可聚焦控件，Tab 顺序不变；
-- 标签用现有 `Badge` 组件，红绿主题与暗色主题沿用其样式。
+- 标签用现有 `Badge` 组件，专业红、专业绿两种主题沿用其样式。产品只有这两种主题（`packages/web/src/ui/preferences.ts:3` `Theme = "red" | "green"`），没有暗色主题。
 
 预期 bundle 增长（按 PROC-11 第 2 项）：
 - **首屏**：±0。调整页是懒加载路由（`packages/web/src/App.tsx:26-27`），`ui/labels.ts` 与 `trade-labels.ts` 只被懒加载的路由模块导入（`TradeAdjustments.tsx`、`TradeInvoices.tsx` 等），不进入口 chunk。
@@ -569,9 +584,13 @@ D703 只覆盖退货部分；贷项本身的收入、税和往来分录沿用 FR
 
 | 场景 | 内容 | 预算 |
 | --- | --- | --- |
-| S7 | 100 行库存商品贷项预览（采购、销售各半） | p95 ≤ 2,000 ms |
-| S8 | 同一贷项确认 | p95 ≤ 2,000 ms |
-| S9 | 该贷项取消 | p95 ≤ 2,000 ms |
+| S7-P / S7-S | 100 行库存商品贷项预览：采购发票（AP）一组、销售发票（AR）一组，各自 100 行 | 各自 p95 ≤ 2,000 ms |
+| S8-P / S8-S | 同方向的贷项确认 | 各自 p95 ≤ 2,000 ms |
+| S9-P / S9-S | 同方向的贷项取消 | 各自 p95 ≤ 2,000 ms |
+
+- 一条贷项命令只接受一个 `invoiceId`（`trade-documents.ts:350-355`），所以采购、销售不混在一张贷项里，两种方向各出一组样本、各算 p95，不合并，避免快路径掩盖慢路径。
+- 夹具：采购、销售各一张 100 个库存行的发票，在计时外建立。
+- 复位：预览无写入，不需复位；每个确认样本之后做一次不计时的取消；每个取消样本之前做一次不计时的确认。取消把采购层加回、把销售新层清零，同一日期重复执行不违反日期链。
 
 为什么有界：
 - 采购退货按主键读源层，不扫描 FIFO；
@@ -610,14 +629,14 @@ D703 只覆盖退货部分；贷项本身的收入、税和往来分录沿用 FR
 | INV-AC-20 | 同一出库行分多次退货，累计成本与一次退完相同，最后一次恰好等于原成本 | 领域单测（性质测试） | 全平台 |
 | INV-AC-21 | 过账：采购 借 AP / 贷 存货（层成本）/ 贷 进项税，尾差记销货成本；销售另加 借 存货 / 贷 销货成本；按 D662 分组；零行不写但移动照写；同一张凭证 | 集成 | 全平台 |
 | INV-AC-22 | 存货核对差额为 0；`asOf` 历史与重放包含新种类；守恒不变式成立 | 集成 | 全平台 |
-| INV-AC-23 | 贷项取消冲回退货（采购加回层、销售清零新层）；有后续单据组时 `INVENTORY_CANCEL_ORDER` 含 `laterCredits`；有未取消贷项的发票不可取消 | 集成 | 全平台 |
+| INV-AC-23 | 贷项取消冲回退货（采购加回层、销售清零新层）；有后续单据组时 `INVENTORY_CANCEL_ORDER` 含 `laterCredits`；有未取消贷项的发票不可取消；同发票两次退货，先取消早一笔被拒；逆序取消两笔后原发票可取消 | 集成 | 全平台 |
 | INV-AC-24 | 退货早于高水位时报 `INVENTORY_DATE_ORDER`；冲回日按 R4 | 集成 | 全平台 |
 | INV-AC-25 | C1 成功、C2 `fingerprint stale`、C3 先报 `INVENTORY_RETURN_LAYER_SHORT` | 集成 | 全平台 |
 | INV-AC-26 | §15.10 的 (a)–(d) 各有一条测试，拒绝且无写入 | 集成 | 全平台 |
-| INV-AC-27 | 调整页显示“实物退货”标签、退货成本与毛利影响；中英拒绝文案；教学开/关；红绿与暗色主题；键盘 Tab 顺序不变；按 PROC-10 在一个 D442 时段跑 R3 | e2e + R3 截图 | Linux CI + Windows R3 |
+| INV-AC-27 | 调整页显示“实物退货”标签、退货成本与毛利影响；库存行识别来自未结项 `stockLines`：同一发票的库存行带 `movement`、非库存行不带，更换发票或行号后不沿用旧类型；中英拒绝文案；教学开/关；专业红、专业绿两种主题（产品无暗色主题）；键盘 Tab 顺序不变；按 PROC-10 在一个 D442 时段跑 R3 | e2e + R3 截图 | Linux CI + Windows R3 |
 | INV-AC-28 | bundle 实测不超过 §15.11 的估算；首屏 ±0 | `bundle-measure.mjs` 输出 | Linux |
-| INV-AC-29 | S7–S9 的 p95 ≤ 2,000 ms | bench | Linux CI |
-| INV-AC-30 | 迁移 023：D657 两条升级路径；行数与关键列不变；`foreign_key_check` 为空；新约束有正、负各一条测试 | 迁移测试 | 全平台 |
+| INV-AC-29 | S7–S9 按采购、销售两个方向各 100 行分别计时，六个 p95 各 ≤ 2,000 ms；复位方式按 §15.12 | bench | Linux CI |
+| INV-AC-30 | 迁移 023：D657 两条升级路径；行数与关键列不变；`foreign_key_check` 为空；新约束有正、负各一条测试；跨公司同编号（同发票号、商品号、行号）的来源被拒 | 迁移测试 | 全平台 |
 | INV-AC-31 | 用户文档与 CHANGELOG `[Unreleased]` 按 §15.13 更新 | 文档评审 | — |
 
 ### 15.16 切片
@@ -626,7 +645,7 @@ D703 只覆盖退货部分；贷项本身的收入、税和往来分录沿用 FR
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [INV-09](tasks/INV-09-inventory-returns-schema.md) | 迁移 023 与执行器；存储写入；后续单据查询；子账查询 | — | `packages/infra/` | 023（唯一） | 1 个迁移测试、1 个存储测试（改权重） | 否 | 可 |
 | [INV-10](tasks/INV-10-inventory-returns-domain.md) | 纯函数 `domain/inventory-returns.ts` | — | `packages/core/src/domain/` | 否 | 1 个单测（改权重） | 否 | 可 |
-| [INV-11](tasks/INV-11-inventory-returns-application.md) | 契约字段、退货计划、过账、取消、错误码 | 09、10 | `packages/core/src/contracts/`、`application/` | 否 | 1–2 个集成测试（改权重） | 否 | 可 |
+| [INV-11](tasks/INV-11-inventory-returns-application.md) | 契约字段、退货计划、过账、取消、错误码、未结项 `stockLines` | 09、10 | `packages/core/src/contracts/`、`application/`；`packages/infra/src/storage/trade-document-open-items.ts` | 否 | 1–2 个集成测试（改权重） | 否 | 可 |
 | [INV-12](tasks/INV-12-inventory-returns-ui.md) | 调整页、拒绝文案、用户文档、CHANGELOG | 11 | `packages/web/`、`docs/user/`、`CHANGELOG.md` | 否 | 1 个 e2e（改权重） | 是（R3） | 可 |
 | [INV-13](tasks/INV-13-inventory-returns-bench.md) | `packages/infra/bench/inventory.ts` S7–S9 | 11 | `packages/infra/bench/` | 否 | 否 | 否 | 可 |
 
@@ -654,14 +673,14 @@ D703 只覆盖退货部分；贷项本身的收入、税和往来分录沿用 FR
 | D696 | 贷项行加可选 `movement:"return"`；库存商品行必须带，否则仍报 `INVENTORY_CREDIT_UNSUPPORTED`；非库存行带它是形状错误；不支持仅价格折让 | INVB-DES 问题 1 | [§15.1](#151-退货与仅价格贷项d696) |
 | D697 | 采购退货 `purchase_return` 只扣源入库层，按 D650 舍入；超过层剩余报 `INVENTORY_RETURN_LAYER_SHORT` | 问题 2 | [§15.2](#152-采购退货成本与上限d697) |
 | D698 | 销售退货 `sales_return` 按消耗逆序、累计配额舍入取成本；每个科目一个新层，排在 FIFO 最新；不新增已退状态表 | 问题 3 | [§15.3](#153-销售退货成本拆分舍入与新层d698) |
-| D699 | 移动加四种种类与 `credit_id`、`source_sequence` 两列及配套检查、触发器、部分索引；`document_id`/`line_id` 填原发票行 | 问题 4 | [§15.4](#154-种类schema-与迁移-023d699d700) |
+| D699 | 移动加四种种类与 `credit_id`、`source_sequence` 两列及配套检查、触发器、部分索引；`document_id`/`line_id` 填原发票行；退货来源须同公司（触发器检查） | 问题 4 | [§15.4](#154-种类schema-与迁移-023d699d700) |
 | D700 | 迁移 023 以 12 步重建移动表，层与消耗只换触发器；按 D657 出 020 全链与 022 紧邻两条证据 | 问题 4 | [§15.4](#154-种类schema-与迁移-023d699d700) |
 | D701 | 退货记在贷项日、按 R2 校验；退货冲回按 R4 | 问题 5 | [§15.5](#155-日期链d701) |
-| D702 | 贷项取消按 `credit_id` 冲回退货；R5/R6 扩为“单据组”，拒绝参数加 `laterCredits`（纯文本） | 问题 7 | [§15.7](#157-取消与依赖d702) |
+| D702 | 贷项取消按 `credit_id` 冲回退货；R5/R6 扩为带类型的单据组，按自身组排除；原发票取消只取原始过账移动；拒绝参数加 `laterCredits`（纯文本） | 问题 7 | [§15.7](#157-取消与依赖d702) |
 | D703 | 退货成本进同一张贷项凭证：采购贷存货、尾差记销货成本；销售借存货、贷销货成本；按 D662 分组，零行不写 | 问题 6 | [§15.6](#156-过账d703) |
 | D704 | 退货计划进指纹与预览；C1 成功、C2 过期、C3 先报层不足 | 问题 8 | [§15.8](#158-指纹与-c1c3d704) |
 | D705 | 子账查询纳入新种类，核对公式不变，守恒不变式覆盖退货 | 问题 9 | [§15.9](#159-核对历史与重放d705) |
 | D706 | 不支持情形：仅价格贷项、非库存行带 `movement`、期初项、已取消发票，各有验收 | 问题 10 | [§15.10](#1510-不支持的情形d706) |
-| D707 | 界面沿用调整页：只读“实物退货”标签、退货成本与毛利影响两列、拒绝文案与教学文案；首屏 ±0，各 chunk 增长按 §15.11 估算，超出即报 TL | 问题 11 | [§15.11](#1511-界面d707) |
+| D707 | 界面沿用调整页：库存行由未结项响应的 `stockLines` 识别（不加请求）；只读“实物退货”标签、退货成本与毛利影响两列、拒绝文案与教学文案；首屏 ±0，各 chunk 增长按 §15.11 估算，超出即报 TL | 问题 11 | [§15.11](#1511-界面d707) |
 
 [S36 期间决定](tasks/S36.md#s36-期间决定) 注明 D696–D707 以本节为准；下一个可用编号见该表之后的指针。

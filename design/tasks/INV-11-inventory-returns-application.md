@@ -5,6 +5,8 @@
   - 契约：`packages/core/src/contracts/trade-documents.ts`（贷项行可选 `movement:"return"`；预览 `creditLines` 加 `returnCost`、`marginEffect`；取消拒绝参数加 `laterCredits`）；
   - 领域规则名：`packages/core/src/domain/trade-documents.ts`（`:34` 一带加 `inventoryReturnLayerShort`）；
   - 应用：新增 `packages/core/src/application/trade-inventory-return.ts`（退货计划、写入计划、取消计划）；改 `trade-inventory-credit.ts`（`assertNoInventoryCredit` 只拒绝不带 `movement` 的库存商品行）、`trade-action-credit.ts`、`trade-action-credit-line.ts`（库存行的贷记科目改为层科目与成本，尾差记销货成本）、`trade-action-cancel.ts`（贷项取消挂接退货冲回）、`trade-inventory-errors.ts`（新错误码 `INVENTORY_RETURN_LAYER_SHORT`；`INVENTORY_CANCEL_ORDER` 加 `laterCredits`）、`trade-inventory-journal.ts`（销售退货的存货 / 销货成本分组）；
+  - 取消计划：`trade-inventory-cancel.ts`（原发票取消只保留 `credit_id IS NULL` 的 `receipt`/`issue`；调用后续单据查询时传 `self`）；
+  - 未结项：契约 `openItemSchema`（`contracts/trade-documents.ts:292`）加 `stockLines`；存储 `packages/infra/src/storage/trade-document-open-items.ts` 与 `trade-document-rows.ts`（每页一次批读移动表）；
   - 热点：`packages/core/src/application/trade-documents.ts`（`prepared.inventory` 由 `InventoryCancelPlan` 泛化为“取消计划或退货计划”，`:350-378` 写入顺序不变）；
   - 新增测试：`packages/infra/test/application/trade-inventory-return.test.ts`（必要时拆出 `trade-inventory-return-cancel.test.ts`）；`scripts/test-shard-weights.json` 追加（按合并顺序串行）；
   - 受影响的 e2e 断言：“须随本任务改”——唯一命中 `packages/infra/test/application/trade-inventory-receipt.test.ts:211`（`inventoryRejection("INVENTORY_CREDIT_UNSUPPORTED", "lines.0.sourceLineId")`；检索 `git grep -n -i "CREDIT_UNSUPPORTED" -- packages`，其余命中都在产品代码）。该用例的请求不带 `movement`，断言继续成立，只把用例名改为“不带 movement 时仍拒绝”；成功路径写在新测试里；
@@ -21,6 +23,8 @@
 - 动作确认写入顺序：凭证 → 未结项与来源 → 动作 → 库存（`prepared.inventory` 为 `InventoryCancelPlan`）→ 审计（`application/trade-documents.ts:350-378`）。
 - 取消门槛（`trade-action-cancel.ts`）：期初项拒绝；有未取消贷项的发票拒绝；库存冲回计划只对发票生成。
 - 期初未结项不可贷（`trade-action-credit.ts:61`，D30）。
+- `planInventoryCancel` 按 `document_id` 读全部移动（`trade-inventory-cancel.ts:37`），非 `receipt`/`issue` 即报错（`:47-51`）；后续组查询以 `documentId` 排除自身（`:56-66`）。
+- 未结项响应（`openItemSchema`，`contracts/trade-documents.ts:292-320`）没有行级信息。
 
 ## 设计决定（产品负责人）
 
@@ -33,6 +37,8 @@
 5. 取消：贷项取消按 `credit_id` 生成冲回；R5/R6 扩展为单据组，拒绝参数含 `laterDocuments` 与 `laterCredits`（D702）。
 6. 日期：退货按 R2 校验贷项日；冲回按 R4（D701）。
 7. 错误：`INVENTORY_RETURN_LAYER_SHORT {product, available, required}` 在比较指纹之前检查（C3）。
+8. 原发票取消只取原始过账移动，后续依赖按带类型的自身组排除（§15.7 D702）；`assertNoInventoryCredit` 同样只看原始移动。
+9. 未结项响应加 `stockLines`（§15.11 D707）：发票项列出有原始库存移动的行 id，其他项为空数组；每页一次批读，走 `inventory_movements_document` 索引。
 
 用户可见变化：接口层面——贷项命令接受 `movement:"return"`，库存商品行可以贷项退货；预览多出退货成本与毛利影响字段；取消拒绝多出 `laterCredits`。页面变化由 INV-12 交付。
 
@@ -77,17 +83,19 @@
 | 2（INV-AC-19、20） | 销售退货按逆序累计配额；每科目一个新层；两次退完与一次退完累计成本相同；新层随后可被 FIFO 出库消耗且排最新 | 集成测试 | Linux CI | T 新增 `sales return …` |
 | 3（INV-AC-21） | 凭证分录逐行断言（采购：AP、存货、进项税、尾差销货成本；销售：收入、销项税、AR、存货、销货成本）；按 D662 分组；零行不写而移动照写；只有一张凭证 | 集成测试 | Linux CI | T 新增 `credit journal …` |
 | 4（INV-AC-22） | 每一步之后存货核对差额为 0；`asOf` 历史与重放包含新种类 | 集成测试 | Linux CI | T 新增 `reconciles after returns` |
-| 5（INV-AC-23） | 贷项取消：采购加回层、销售清零新层，凭证冲回；有后续发票或贷项时拒绝，参数分别列出；有未取消贷项的发票不可取消；逆序全部取消后回到初始余额 | 集成测试 | Linux CI | T 新增 `credit cancel …` |
+| 5（INV-AC-23） | 贷项取消：采购加回层、销售清零新层，凭证冲回；有后续发票或贷项时拒绝，参数分别列出；有未取消贷项的发票不可取消；同发票两次退货，先取消早一笔被拒（`laterCredits` 为晚一笔）；逆序取消两笔后原发票可取消；逆序全部取消后回到初始余额 | 集成测试 | Linux CI | T 新增 `credit cancel …`、`same invoice two returns` |
 | 6（INV-AC-24） | 退货早于高水位报 `INVENTORY_DATE_ORDER`；冲回日 = 取消日 | 集成测试 | Linux CI | T 新增 `return dates` |
 | 7（INV-AC-25） | C1、C2、C3 各一例（先预览 A，确认 B，再确认 A） | 集成测试 | Linux CI | T 新增 `C1…C3` |
 | 8（INV-AC-26） | §15.10 (a)–(d) 各一例，拒绝且无写入 | 集成测试 | Linux CI | T 新增 `unsupported …` |
 | 9 | 回归：现有贷项、库存、核对测试全部通过；不带 `movement` 的非库存行贷项逐字不变 | 集成测试 | Linux CI | 现有 `trade-documents.test.ts`、`trade-inventory-issue.test.ts`、`trade-inventory-receipt.test.ts` |
+| 10（INV-AC-27 数据） | 未结项响应：含库存行与非库存行的发票，`stockLines` 只列库存行；退货与退货冲回不影响该列表；非发票项为空数组；每页查询次数与改前相同加一次批读 | 集成测试 | Linux CI | T 新增 `open items stock lines` |
 
 ## 性能考虑
 
 - **规模**：100 行贷项（D652 夹具）。
 - **读写路径**：采购退货按主键读层；销售退货按主键前缀读消耗，累计量走 `inventory_movements_source` 索引；取消走 `inventory_movements_credit` 索引。批量读取，不逐行查询（沿用 `packages/infra/src/storage/inventory-batch-reads.ts:26-54` 的 `IN (…)` 批读方式）。
 - **事务**：沿用动作确认的单事务。
+- **未结项读**：每页（≤ 100 项）多一次批读，热读 p95 仍 ≤ 1,000 ms（[product-guidelines.md:38-40](../product-guidelines.md)）；PR 正文附改前、改后同一夹具的页读耗时原文。
 - **预算**：预览、确认、取消 p95 各 ≤ 2,000 ms（[product-guidelines.md:38-40](../product-guidelines.md)），由 INV-13 测量。
 
 ## 可读性
