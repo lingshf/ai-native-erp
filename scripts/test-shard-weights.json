@@ -8,6 +8,7 @@
   "packages/core/test/domain/inventory-fifo.test.ts": 60,
   "packages/core/test/domain/journals.test.ts": 5,
   "packages/core/test/domain/master-data.test.ts": 6,
+  "packages/core/test/domain/tax-reconciliation.test.ts": 5,
   "packages/core/test/domain/tax-settlement.test.ts": 5,
   "packages/core/test/domain/trade-calculator.test.ts": 65,
   "packages/core/test/domain/trade-master.test.ts": 48,
