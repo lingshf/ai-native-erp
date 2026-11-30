@@ -1,0 +1,13 @@
+fetch-deps: worktree=C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app head=8e09e29306f54de168ed247226bc4565319a6809
+fetch-deps: manifest ok: commit=8e09e29306f54de168ed247226bc4565319a6809 lockSha256=e742985925f6721b1b757148ea20db508bb09e58bcd4079d0b10dd31006b2029 platform=win32 arch=x64 abi=147 archiveSha256=6b05ccb2d0dfcbf36444019e66c5ae1ec5508d020a108f882068548d7074a440
+fetch-deps: manifest run=46384496755 event=workflow_dispatch toolCommit=8e09e29306f54de168ed247226bc4565319a6809 files=11857 bytes=173333099
+fetch-deps: excluded non-ASCII paths (D682): 1
+fetch-deps:   node_modules/@fastify/send/test/fixtures/snow ☃
+fetch-deps: members ok: 13150
+fetch-deps: moved node_modules and packages/web/dist into C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app
+fetch-deps: link node_modules/@erp/core -> C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\packages\core
+fetch-deps: link node_modules/@erp/infra -> C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\packages\infra
+fetch-deps: link node_modules/@erp/web -> C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\packages\web
+fetch-deps: git status --porcelain empty, HEAD unchanged
+fetch-deps: better-sqlite3 loaded from C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\node_modules\better-sqlite3\lib\index.js, in-memory sqlite 3.53.4
+fetch-deps: PASS exit=0

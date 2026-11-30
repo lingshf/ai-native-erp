@@ -1,0 +1,63 @@
+2026-11-30T08:49:44.286Z runner start head=8e09e29306f54de168ed247226bc4565319a6809 rules=R3 ports=4412 status=[]
+2026-11-30T08:49:44.370Z tooling head=8e09e29306f54de168ed247226bc4565319a6809 dir=C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-tool\scripts\slot
+2026-11-30T08:49:44.608Z base head=8e09e29306f54de168ed247226bc4565319a6809 status=[]
+2026-11-30T08:49:44.823Z call location ok root=C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app tool=C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-tool steps-worktree=none
+2026-11-30T08:49:44.909Z steps from C:\GithubCopilot\demo24-out\steps-v0.24.0.ps1: v0.24.0-capture
+2026-11-30T08:49:45.001Z gate snapshot started pid=14544 file=C:\GithubCopilot\demo24-out\slot\gate-snapshot-20261130T084944928Z.tsv ports=4173,4412
+2026-11-30T08:49:49.699Z ports free phase=before-preflight ports=4412
+2026-11-30T08:49:52.857Z preflight head exit=0 log=C:\GithubCopilot\demo24-out\slot\preflight-head.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-11-30T08:49:57.866Z preflight base exit=0 log=C:\GithubCopilot\demo24-out\slot\preflight-base.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-11-30T08:49:57.878Z build start
+2026-11-30T08:50:02.283Z dist check web-dist: ok C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\packages\web\dist\index.html dist-index=2026-11-30T08:50:01.7778932Z head-commit=2026-11-30T08:43:51.0000000Z
+2026-11-30T08:50:02.954Z runner-tree n=2 phase=precheck-1
+2026-11-30T08:50:02.970Z excluded pid=26256 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:02.985Z excluded pid=24084 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:02.999Z excluded pid=26716 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.015Z excluded pid=26324 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.029Z excluded pid=27580 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.043Z excluded pid=26528 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.059Z excluded pid=26164 rule=SR-X3 name=cmd.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.073Z excluded pid=1816 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.088Z excluded pid=2168 rule=SR-X6 name=cmd.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.102Z excluded pid=17320 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.119Z excluded pid=16200 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.134Z excluded pid=21588 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.150Z excluded pid=28296 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.166Z excluded pid=27972 rule=SR-X3 name=cmd.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.180Z excluded pid=23320 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.195Z excluded pid=12200 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.209Z excluded pid=15896 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.224Z excluded pid=27792 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.238Z excluded pid=28928 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.252Z excluded pid=17708 rule=SR-X5 name=cmd.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.267Z excluded pid=29480 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.282Z excluded pid=26084 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.298Z excluded pid=32492 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.319Z excluded pid=29384 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.336Z excluded pid=16328 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.353Z excluded pid=39964 rule=SR-X1 name=node.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.372Z excluded pid=33280 rule=SR-X1 name=node.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.389Z excluded pid=16080 rule=SR-X1 name=cmd.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.406Z excluded pid=30920 rule=SR-X1 name=node.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.422Z excluded pid=37716 rule=SR-X2 name=msedge.exe [detail redacted: unrelated process]
+2026-11-30T08:50:03.436Z precheck 1 counted=0 consecutive-zero=1
+2026-11-30T08:50:13.819Z runner-tree n=2 phase=precheck-2
+2026-11-30T08:50:14.204Z precheck 2 counted=0 consecutive-zero=2
+2026-11-30T08:50:24.524Z runner-tree n=2 phase=precheck-3
+2026-11-30T08:50:24.907Z precheck 3 counted=0 consecutive-zero=3
+2026-11-30T08:50:35.214Z runner-tree n=2 phase=precheck-4
+2026-11-30T08:50:35.591Z precheck 4 counted=0 consecutive-zero=4
+2026-11-30T08:50:45.920Z runner-tree n=2 phase=precheck-5
+2026-11-30T08:50:46.307Z precheck 5 counted=0 consecutive-zero=5
+2026-11-30T08:50:56.629Z runner-tree n=2 phase=precheck-6
+2026-11-30T08:50:57.029Z precheck 6 counted=0 consecutive-zero=6
+2026-11-30T08:50:57.611Z ports free phase=before-steps ports=4412
+2026-11-30T08:50:57.798Z step v0.24.0-capture PSModulePath=C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\PowerShell\Modules\
+2026-11-30T08:50:57.815Z step v0.24.0-capture start: [C:/GithubCopilot/copilot-worktrees/ai-native-erp/demo24-app] powershell.exe -NoProfile -File "C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\design\tasks\TORD-09-evidence\run-tord09.ps1" -Shots "C:\GithubCopilot\demo24-out\slot\shots" -Port 4412
+2026-11-30T08:51:08.203Z runner-tree n=5 phase=run-v0.24.0-capture
+2026-11-30T08:51:18.933Z runner-tree n=8 phase=run-v0.24.0-capture
+2026-11-30T08:51:29.730Z runner-tree n=14 phase=run-v0.24.0-capture
+2026-11-30T08:51:38.943Z runner-tree n=2 phase=after-v0.24.0-capture
+2026-11-30T08:51:39.341Z step v0.24.0-capture exit=0 counted-after=0
+2026-11-30T08:51:39.447Z runner done head=8e09e29306f54de168ed247226bc4565319a6809 status=[]
+2026-11-30T08:51:39.589Z gate snapshot exit=0 gate-snapshot done snapshots=2 rows=16 errors=0 timedOut=false exit=0

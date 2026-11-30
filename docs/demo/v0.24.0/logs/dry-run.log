@@ -1,0 +1,10 @@
+day=2026-11-30 start=2026-11-30 00:49:17 -08:00
+web-dist: ok C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\packages\web\dist\index.html dist-index=2026-11-30T08:47:16.0000000Z head-commit=2026-11-30T08:43:51.0000000Z
+demo-account-path=C:\Users\shaoling\AppData\Local\Temp\erp-demo-02e23fb7-227c-4791-b99d-404ae0610415
+prepared C:\Users\shaoling\AppData\Local\Temp\erp-demo-02e23fb7-227c-4791-b99d-404ae0610415\demo.sqlite 2026
+ready port=4412 pid=43644 at=00:49:31
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+seed-tord09 ok order=PO-STOCK lines=[{"lineId":"L1","product":"STOCK-A","taxCode":"VAT","quantity":"5","unitPrice":"12","discountPercent":"0","taxableCharge":"0","lineNo":1,"net":6000,"tax":780,"gross":6780}]
+capture skipped (dry-run)
+port 4412 released
