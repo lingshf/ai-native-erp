@@ -187,7 +187,8 @@ function undone(db: Database.Database, write: () => void) {
 /**
  * Copies every non-inventory row of company `from` to `to` in one transaction, foreign keys
  * checked at commit. A table whose INSERT trigger reads rows not yet copied is retried after the
- * others; each failed statement rolls back alone.
+ * others; each failed statement rolls back alone. Rows an earlier copy's trigger already made
+ * are skipped, and every table ends with as many rows in `to` as in `from`.
  */
 function cloneCompany(db: Database.Database, from: string, to: string) {
   const tables = db
@@ -196,29 +197,82 @@ function cloneCompany(db: Database.Database, from: string, to: string) {
     )
     .pluck()
     .all() as string[];
+  const globalKeys = globalKeyColumns(db, tables);
   db.transaction(() => {
     db.pragma("defer_foreign_keys = ON");
     let pending = tables;
     while (pending.length) {
-      const failed = pending.filter((table) => !copiedCompanyRows(db, table, from, to));
+      const failed = pending.filter(
+        (table) => !copiedCompanyRows(db, table, globalKeys, { from, to }),
+      );
       expect(failed.length, `cannot clone ${failed.join(", ")}`).toBeLessThan(pending.length);
       pending = failed;
     }
+    const rows = (table: string, company: string) =>
+      db.prepare(`SELECT count(*) FROM "${table}" WHERE company_id=?`).pluck().get(company);
+    for (const table of tables) expect(rows(table, to), table).toBe(rows(table, from));
   })();
 }
-function copiedCompanyRows(db: Database.Database, table: string, from: string, to: string) {
-  const columns = (
-    db.prepare("SELECT name FROM pragma_table_info(?)").pluck().all(table) as string[]
-  ).map((column) => `"${column}"`);
-  const values = columns.map((column) => (column === '"company_id"' ? "@to" : column));
+/**
+ * Copies the rows of `table` in insertion order (journal seals chain their turnover); an INTEGER
+ * PRIMARY KEY gets a new rowid and every `globalKeys` column a new first character, so ids
+ * unique across companies stay unique.
+ */
+function copiedCompanyRows(
+  db: Database.Database,
+  table: string,
+  globalKeys: ReadonlySet<string>,
+  { from, to }: { from: string; to: string },
+) {
+  const columns = db
+    .prepare(
+      "SELECT name FROM pragma_table_info(@table) WHERE NOT (pk=1 AND type='INTEGER' AND (SELECT count(*) FROM pragma_table_info(@table) WHERE pk>0)=1)",
+    )
+    .pluck()
+    .all({ table }) as string[];
+  const value = (column: string) => {
+    if (column === "company_id") return "@to";
+    if (globalKeys.has(`${table}.${column}`)) return `'2'||substr("${column}",2)`;
+    return `"${column}"`;
+  };
+  const inOrder = db.prepare("SELECT wr FROM pragma_table_list(?)").pluck().get(table)
+    ? ""
+    : " ORDER BY rowid";
   try {
     db.prepare(
-      `INSERT INTO "${table}"(${columns}) SELECT ${values} FROM "${table}" WHERE company_id=@from`,
+      `INSERT OR IGNORE INTO "${table}"(${columns.map((c) => `"${c}"`)}) SELECT ${columns.map(value)} FROM "${table}" WHERE company_id=@from${inOrder}`,
     ).run({ from, to });
     return true;
   } catch {
     return false;
   }
+}
+/**
+ * `table.column` of every single-column UNIQUE text key but company_id, and of the columns whose
+ * foreign key points at one. A receipt's key must also equal its idempotency key (a CHECK).
+ */
+function globalKeyColumns(db: Database.Database, tables: readonly string[]): Set<string> {
+  const keys = new Set(["receipts.receipt_key"]);
+  for (const table of tables) {
+    const unique = db
+      .prepare(
+        "SELECT min(c.name) FROM pragma_index_list(@table) i JOIN pragma_index_info(i.name) c JOIN pragma_table_info(@table) t ON t.name=c.name WHERE i.[unique] GROUP BY i.name HAVING count(*)=1 AND min(t.type)='TEXT' AND min(c.name)<>'company_id'",
+      )
+      .pluck()
+      .all({ table }) as string[];
+    for (const column of unique) keys.add(`${table}.${column}`);
+  }
+  for (const table of tables) {
+    const links = db.prepare("SELECT * FROM pragma_foreign_key_list(?)").all(table) as {
+      table: string;
+      from: string;
+      to: string;
+    }[];
+    for (const link of links) {
+      if (keys.has(`${link.table}.${link.to}`)) keys.add(`${table}.${link.from}`);
+    }
+  }
+  return keys;
 }
 
 interface Ledger {
@@ -349,7 +403,11 @@ it("023 return source other company", async () => {
     db.pragma("foreign_keys = ON");
     const issue = withCredit(db, "issue", fixedId(903));
     cloneCompany(db, "DEFAULT", "OTHER");
-    const other = { ...issue, company_id: "OTHER" };
+    const other = {
+      ...issue,
+      company_id: "OTHER",
+      journal_id: `2${String(issue.journal_id).slice(1)}`,
+    };
     const otherIssue = insertMovement(db, other, { kind: "issue" });
     const otherReturn = (source: unknown) =>
       insertMovement(db, other, {
