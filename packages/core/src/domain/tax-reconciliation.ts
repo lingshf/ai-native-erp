@@ -1,5 +1,5 @@
 import { checkedMinor } from "./index.ts";
-import type { TaxPosition } from "./tax-settlement.ts";
+import { type TaxAmountOverflow, type TaxPosition, withinRange } from "./tax-settlement.ts";
 
 // Tax reconciliation (tax design §6, D719). Pure: callers pass totals read from the ledger.
 
@@ -39,11 +39,14 @@ export interface TaxReconcileInput {
 }
 
 export interface TaxReconciliation {
+  readonly ok: true;
   readonly accounts: readonly { readonly account: string; readonly differenceMinor: number }[];
   readonly positionDifferenceMinor: number;
   readonly positionHolds: boolean;
   readonly balanced: boolean;
 }
+
+export type TaxReconciliationResult = TaxReconciliation | TaxAmountOverflow;
 
 const taxAccountDifference = (row: TaxAccountBalances) => ({
   account: row.account,
@@ -70,8 +73,13 @@ function positionDifference({ current, ...events }: TaxReconcileInput["position"
     events.paymentsMinor,
   );
 }
+
 /** Every difference is 0 when the ledger agrees with the settlements (§6, D719). */
-export function reconcileTax(input: TaxReconcileInput): TaxReconciliation {
+export function reconcileTax(input: TaxReconcileInput): TaxReconciliationResult {
+  return withinRange(() => reconciliation(input));
+}
+
+function reconciliation(input: TaxReconcileInput): TaxReconciliation {
   const accounts = [
     ...input.taxAccounts.map(taxAccountDifference),
     ...input.settlementAccounts.map(settlementAccountDifference),
@@ -79,5 +87,5 @@ export function reconcileTax(input: TaxReconcileInput): TaxReconciliation {
   const positionDifferenceMinor = positionDifference(input.position);
   const positionHolds = positionDifferenceMinor === 0;
   const balanced = positionHolds && accounts.every((row) => row.differenceMinor === 0);
-  return { accounts, positionDifferenceMinor, positionHolds, balanced };
+  return { ok: true, accounts, positionDifferenceMinor, positionHolds, balanced };
 }

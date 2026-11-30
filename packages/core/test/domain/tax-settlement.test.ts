@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { reconcileTax } from "../../src/domain/tax-reconciliation.ts";
 import {
   settlementPlan,
+  TAX_AMOUNT_OVERFLOW,
   TAX_PAYMENT_EXCEEDS,
   TAX_SETTLEMENT_TOO_LARGE,
   type TaxDetail,
@@ -13,6 +14,9 @@ import {
 const INPUT = "1160";
 const OUTPUT = "2150";
 const SETTLEMENT = "2170";
+/** Each amount is a safe integer; two of them together are not. */
+const HUGE = 5_000_000_000_000_000;
+const OVERFLOW = { ok: false, code: TAX_AMOUNT_OVERFLOW };
 const NORTH = { region: "NORTH" };
 const SOUTH = { region: "SOUTH" };
 
@@ -125,6 +129,10 @@ describe("settlementPlan", () => {
     expect(plan.groups).toHaveLength(1);
     expect(plan.groups[0]?.netMinor).toBe(-150);
   });
+
+  it("reports a group total beyond the safe range", () => {
+    expect(settlementPlan([output(HUGE), output(HUGE)], SETTLEMENT)).toEqual(OVERFLOW);
+  });
 });
 
 describe("taxPosition", () => {
@@ -186,6 +194,11 @@ describe("taxPosition", () => {
       payableMinor: 400,
     });
   });
+
+  it("reports a payable beyond the safe range", () => {
+    const events = [statement(1, "2026-07", HUGE), statement(2, "2026-08", HUGE)];
+    expect(taxPosition(events)).toEqual(OVERFLOW);
+  });
 });
 
 describe("reconcileTax", () => {
@@ -211,8 +224,10 @@ describe("reconcileTax", () => {
       },
     };
   }
-  const differences = (result: ReturnType<typeof reconcileTax>) =>
-    result.accounts.map((row) => [row.account, row.differenceMinor]);
+  function differences(result: ReturnType<typeof reconcileTax>) {
+    if (!result.ok) throw new Error(`expected a reconciliation, got ${result.code}`);
+    return result.accounts.map((row) => [row.account, row.differenceMinor]);
+  }
 
   it("reconcile", () => {
     const agreeing = reconcileTax(balances());
@@ -241,5 +256,10 @@ describe("reconcileTax", () => {
       positionHolds: false,
       balanced: false,
     });
+  });
+
+  it("reports a difference beyond the safe range", () => {
+    const taxAccounts = [{ account: INPUT, glMinor: HUGE, unclaimedMinor: -HUGE, otherMinor: 0 }];
+    expect(reconcileTax({ ...balances(), taxAccounts })).toEqual(OVERFLOW);
   });
 });

@@ -1,12 +1,13 @@
 import { mapSignature, ordered } from "./dimension-map.ts";
 import type { DimensionMap } from "./dimensions.ts";
-import { checkedMinor } from "./index.ts";
+import { checkedMinor, DomainError } from "./index.ts";
 
 // Monthly tax settlement plan and position (tax design §4 R6, R7, R9). Pure: no clock, no storage.
 // Amounts are summed as bigint and returned through `checkedMinor`; business outcomes are results.
 
 export const TAX_SETTLEMENT_TOO_LARGE = "TAX_SETTLEMENT_TOO_LARGE";
 export const TAX_PAYMENT_EXCEEDS = "TAX_PAYMENT_EXCEEDS";
+export const TAX_AMOUNT_OVERFLOW = "TAX_AMOUNT_OVERFLOW";
 export const TAX_SETTLEMENT_MAX_LINES = 500;
 
 interface AccountLine {
@@ -54,7 +55,22 @@ export interface TaxSettlementTooLarge {
   readonly lineCount: number;
 }
 
-export type TaxSettlementResult = TaxSettlementPlan | TaxSettlementTooLarge;
+export interface TaxAmountOverflow {
+  readonly ok: false;
+  readonly code: typeof TAX_AMOUNT_OVERFLOW;
+}
+
+export type TaxSettlementResult = TaxSettlementPlan | TaxSettlementTooLarge | TaxAmountOverflow;
+
+/** Runs `compute`; a total beyond the safe range becomes a result, other errors still throw. */
+export function withinRange<T>(compute: () => T): T | TaxAmountOverflow {
+  try {
+    return compute();
+  } catch (error) {
+    if (!(error instanceof DomainError && error.code === "OVERFLOW")) throw error;
+    return { ok: false, code: TAX_AMOUNT_OVERFLOW };
+  }
+}
 
 interface GroupTotal extends AccountLine {
   readonly accountType: TaxDetail["accountType"];
@@ -119,6 +135,13 @@ export function settlementPlan(
   details: readonly TaxDetail[],
   settlementAccount: string,
 ): TaxSettlementResult {
+  return withinRange(() => planSettlement(details, settlementAccount));
+}
+
+function planSettlement(
+  details: readonly TaxDetail[],
+  settlementAccount: string,
+): TaxSettlementPlan | TaxSettlementTooLarge {
   const totals = groupTotals(details);
   const input = netOf(totals, "ASSET");
   const output = -netOf(totals, "LIABILITY");
@@ -171,7 +194,7 @@ export interface TaxPaymentExceeds {
   readonly payableMinor: number;
 }
 
-export type TaxPositionResult = TaxPosition | TaxPaymentExceeds;
+export type TaxPositionResult = TaxPosition | TaxPaymentExceeds | TaxAmountOverflow;
 
 interface PositionState {
   readonly payable: bigint;
@@ -202,6 +225,10 @@ function addCredit(state: PositionState, { sequence, taxPeriod }: BatchOrigin, c
 
 /** Payable and carry-forward batches after the events, or the first payment above payable (R10). */
 export function taxPosition(events: readonly TaxPositionEvent[]): TaxPositionResult {
+  return withinRange(() => positionAfter(events));
+}
+
+function positionAfter(events: readonly TaxPositionEvent[]): TaxPosition | TaxPaymentExceeds {
   let state: PositionState = { payable: 0n, credits: [] };
   for (const event of events) {
     const amount = BigInt(event.amountMinor);
