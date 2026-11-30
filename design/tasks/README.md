@@ -935,15 +935,17 @@ M1-R3（#78）、M1-R4（#81）已完成。
 
 ## S35：订单页支持库存商品（TORD-09）、S34 回顾行动
 
-计划、验收与决定见 [S35.md](S35.md)（[#504](https://github.com/lingshf/ai-native-erp/pull/504) 已合并为 `1fb06d3`，D675–D681）。不加迁移，不定版本号；开发名额占 3（泳道 B、C、D）。
+计划、验收与决定见 [S35.md](S35.md)（已结束；计划 [#504](https://github.com/lingshf/ai-native-erp/pull/504) 合并为 `1fb06d3`，D675–D683）。不加迁移，不定版本号；开发名额占 3（泳道 B、C、D）。终点 main `c2e4abe`（TORD-09 [#510](https://github.com/lingshf/ai-native-erp/pull/510)）。
+
+- **Sprint 评审与回顾**：[S35 评审](../reviews/S35-review.md)（accepted，带一项未完成：CI-05 正式取证；5 项任务都合并，没有产品缺陷；打回 8 次、QA FAIL 3 次；7 个合并提交的 main Full 都绿；D683 接受订单 chunk 与两条路由各 +25 B gzip）、[S35 回顾](../reviews/S35-retro.md)（行动 1 本机工具从 CI-05 依赖包取依赖，行动 2 工具任务书写明输入边界，行动 3 界面任务书写明预期 bundle 增长，行动 4 完成 CI-05 正式取证；S36 候选按价值：INV-B、税的其余部分、INV-C、FEAT-03 设计、② 存量拆分）。
 
 | ID | 标题 | 类型 | 优先级 | 依赖 | 冲突域 | 迁移 | 浏览器时段 | 状态 | PR |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [TORD-09](TORD-09-order-stock-items.md) | 订单与报价的商品建议加入库存商品；保存提示跳转改用路由器（FEAT-04；D676、D677） | 功能（贸易页面） | P1 | 任务书；R3 依赖 PROC-10 | `web-ui:trade-orders`、`docs/user`、`CHANGELOG.md` | 不加 | 需要（D442 时段 1） | todo（任务书评审中） | — |
-| CI-04 | 决定索引 `--check` 进 CI（D680） | 工具（CI） | P1 | — | `.github/workflows/ci.yml`、`full.yml` | 不加 | 不需要 | todo | — |
-| [PROC-10](PROC-10-r3-dialogs.md) | R3 共用对话框模块（D678） | 工具（取证） | P1 | 任务书 | `scripts/r3/`、tooling 测试 | 不加 | 不需要（浏览器证据取自 Linux CI） | todo（任务书评审中） | — |
-| [CI-05](CI-05-demo-bundle.md) | Demo 锁定依赖包：Windows 工件与取包脚本（D681）；合并前为可行性探针，合并后正式取证 | 工具（发布） | P2 | 任务书；CI-04 | 新工作流、`scripts/demo/`、`docs/demo/TEMPLATE.md`、`docs/release/README.md` | 不加 | 需要（正式取证，D442 时段 2） | todo（任务书评审中） | — |
-| PROC-09 | 任务书模板条款：界面内跳转、R3 对话框、夹具时间与 ID（D677–D679） | 流程（文档） | P2 | PROC-10 定模块路径 | `design/tasks/TEMPLATE.md` | 不加 | 不需要 | 评审中 | — |
+| [TORD-09](TORD-09-order-stock-items.md) | 订单与报价的商品建议加入库存商品；保存提示跳转改用路由器（FEAT-04；D676、D677） | 功能（贸易页面） | P1 | 任务书；R3 依赖 PROC-10 | `web-ui:trade-orders`、`docs/user`、`CHANGELOG.md` | 不加 | 需要（D442 时段 1） | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/510#issuecomment-7272719858)；D683） | [#510](https://github.com/lingshf/ai-native-erp/pull/510) |
+| CI-04 | 决定索引 `--check` 进 CI（D680） | 工具（CI） | P1 | — | `.github/workflows/ci.yml`、`full.yml` | 不加 | 不需要 | done | [#506](https://github.com/lingshf/ai-native-erp/pull/506) |
+| [PROC-10](PROC-10-r3-dialogs.md) | R3 共用对话框模块（D678） | 工具（取证） | P1 | 任务书 | `scripts/r3/`、tooling 测试 | 不加 | 不需要（浏览器证据取自 Linux CI） | done（QA [PASS](https://github.com/lingshf/ai-native-erp/pull/507#issuecomment-7254022547)） | [#507](https://github.com/lingshf/ai-native-erp/pull/507) |
+| [CI-05](CI-05-demo-bundle.md) | Demo 锁定依赖包：Windows 工件与取包脚本（D681）；合并前为可行性探针，合并后正式取证 | 工具（发布） | P2 | 任务书；CI-04 | 新工作流、`scripts/demo/`、`docs/demo/TEMPLATE.md`、`docs/release/README.md` | 不加 | 需要（正式取证，D442 时段 2） | 已合并，正式取证待记录（合并前 QA [PASS](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7254325825)；D682） | [#508](https://github.com/lingshf/ai-native-erp/pull/508) |
+| PROC-09 | 任务书模板条款：界面内跳转、R3 对话框、夹具时间与 ID（D677–D679） | 流程（文档） | P2 | PROC-10 定模块路径 | `design/tasks/TEMPLATE.md` | 不加 | 不需要 | done | [#509](https://github.com/lingshf/ai-native-erp/pull/509) |
 
 ## 知识与文档待办（KDOC，D556）
 
