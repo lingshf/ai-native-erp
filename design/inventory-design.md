@@ -379,10 +379,9 @@ INV-A 拒绝库存商品行的贷项（D647 R9，`INVENTORY_CREDIT_UNSUPPORTED`�
 - 期间外键由迁移执行器处理：`rebuildingParent`（`packages/infra/src/storage/migrations.ts:480-500`）现在只对 021 和 `trade_products` 生效（`:117`、`:510-511`），INV-09 把它泛化为“迁移文件 → 被重建的父表”的映射，023 对应 `inventory_movements`。
 - 结构核对的对象名单（`inventoryNames`，`:118`）与 `filenames`（`:110-111`）同步加入 023 的新索引与触发器。
 - `inventory_layers`、`inventory_consumptions` 只替换触发器，不重建。
-- 数据保留断言：三表行数不变；每行 `sequence`、`kind`、`quantity_micros`、`cost_minor` 不变；`PRAGMA foreign_key_check` 为空。
-- 按 D657 出两条升级证据：
-  - 从 020 起的全链升级（经过 021、022）；
-  - 从 022 起的紧邻升级。
+- 按 D657 出两条升级证据，断言不同（020 时三张库存表还不存在，021 才创建）：
+  - **从 020 起的全链升级**（经过 021、022 到 023）：业务与外键断言——020 种子中引用商品的表（含报价行）行数与 `product_id` 不变，三张库存表以 023 结构存在，`PRAGMA foreign_key_check` 为空；
+  - **从 022 起的紧邻升级**：种子含非空库存数据（收货、出库、冲回，及其层与消耗），做保真断言——三表行数不变，每行 `sequence`、`kind`、`quantity_micros`、`cost_minor` 不变，`PRAGMA foreign_key_check` 为空。
 - S36 只有这一个迁移，只由 INV-09 写（D685）。
 
 迁移草案与 021 的逐项对照：
@@ -481,7 +480,7 @@ D703 只覆盖退货部分；贷项本身的收入、税和往来分录沿用 FR
 - **原发票取消只取原始过账移动**。`inventoryMovementsOfDocument`（`packages/infra/src/storage/inventory-reads.ts:12-22`）按 `document_id` 读，会一并读到同一发票已冲回的退货与退货冲回；`planInventoryCancel`（`packages/core/src/application/trade-inventory-cancel.ts:37`、`:47-51`）遇到非 `receipt`/`issue` 会报错。INV-11 在读出后只保留 `credit_id IS NULL` 且种类为 `receipt`/`issue` 的移动；`assertNoInventoryCredit`（`trade-inventory-credit.ts:13`）同样只看原始移动。
 - **后续单据查询按带类型的自身组排除**（`packages/infra/src/storage/inventory-repository.ts:30-42`，INV-09）：
   - 端口参数 `documentId` 改为 `self: {kind:"document"|"credit", id}`；
-  - 纳入退货种类，按 `coalesce(credit_id, document_id)` 分组，排除已冲回的移动（现有 `NOT EXISTS` 口径）；
+  - 候选移动只限原始过账与两种退货：`m.kind IN ('receipt','issue','purchase_return','sales_return')`，再用现有 `NOT EXISTS` 剔除已被冲回的行。四种冲回行本身永远不是候选（它们的 `credit_id` 与被冲回的退货相同，若留作候选，逆序取消 R2 后，R2 的冲回行仍会形成“贷项组 R2”，取消 R1 仍被挡住）；按 `coalesce(credit_id, document_id)` 分组；
   - 自身排除：发票取消用 `NOT (m.credit_id IS NULL AND m.document_id=?)`；贷项取消用 `m.credit_id IS NOT ?`。现有的 `m.document_id<>?` 不能原样用于贷项：它会把同一发票的其他（后续）贷项也当成自身排除掉。
   - 被拒绝时，参数 `laterDocuments` 列出后续发票，新增参数 `laterCredits` 列出后续贷项。贷项没有深链页面，界面以纯文本显示。
 - 发票只要还有未取消的贷项，就仍不能取消（沿用现有门槛）；先逆序取消贷项，再取消发票。
@@ -636,7 +635,7 @@ D703 只覆盖退货部分；贷项本身的收入、税和往来分录沿用 FR
 | INV-AC-27 | 调整页显示“实物退货”标签、退货成本与毛利影响；库存行识别来自未结项 `stockLines`：同一发票的库存行带 `movement`、非库存行不带，更换发票或行号后不沿用旧类型；中英拒绝文案；教学开/关；专业红、专业绿两种主题（产品无暗色主题）；键盘 Tab 顺序不变；按 PROC-10 在一个 D442 时段跑 R3 | e2e + R3 截图 | Linux CI + Windows R3 |
 | INV-AC-28 | bundle 实测不超过 §15.11 的估算；首屏 ±0 | `bundle-measure.mjs` 输出 | Linux |
 | INV-AC-29 | S7–S9 按采购、销售两个方向各 100 行分别计时，六个 p95 各 ≤ 2,000 ms；复位方式按 §15.12 | bench | Linux CI |
-| INV-AC-30 | 迁移 023：D657 两条升级路径；行数与关键列不变；`foreign_key_check` 为空；新约束有正、负各一条测试；跨公司同编号（同发票号、商品号、行号）的来源被拒 | 迁移测试 | 全平台 |
+| INV-AC-30 | 迁移 023：D657 两条升级路径——020 全链做业务与外键断言，022 紧邻用非空库存做保真断言（行数与关键列不变）；`foreign_key_check` 为空；新约束有正、负各一条测试；跨公司同编号（同发票号、商品号、行号）的来源被拒 | 迁移测试 | 全平台 |
 | INV-AC-31 | 用户文档与 CHANGELOG `[Unreleased]` 按 §15.13 更新 | 文档评审 | — |
 
 ### 15.16 切片
