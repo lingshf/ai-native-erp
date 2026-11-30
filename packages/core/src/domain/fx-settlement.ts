@@ -50,25 +50,25 @@ function isValidApplication(item: FxOpenItem, appliedMinor: bigint): boolean {
     item.appliedBeforeMinor >= 0n &&
     appliedMinor > 0n &&
     appliedMinor <= item.remainingMinor &&
-    item.appliedBeforeMinor + appliedMinor <= item.grossMinor
+    item.appliedBeforeMinor + item.remainingMinor === item.grossMinor
   );
 }
 
-/** Cumulative H quota minus H consumed, and each bucket pro rata; the final settlement takes what is left. */
+/**
+ * Every action takes the cumulative quota round(H₀ × (A₀ + a) ÷ G) minus H consumed (D776), so
+ * releases never cross the sign of H₀ and sum to exactly H₀ once the item is cleared. Buckets
+ * move with each revaluation, so each takes round(B_k × a ÷ R₀) of its current balance, which is
+ * the whole bucket when a = R₀.
+ */
 function sharesOf(item: FxOpenItem, appliedMinor: bigint): FxItemShares {
-  const isFinal = appliedMinor === item.remainingMinor;
-  const historicalQuota = isFinal
-    ? item.historicalMinor
-    : divideRounded(
-        item.historicalMinor * (item.appliedBeforeMinor + appliedMinor),
-        item.grossMinor,
-      );
+  const historicalQuota = divideRounded(
+    item.historicalMinor * (item.appliedBeforeMinor + appliedMinor),
+    item.grossMinor,
+  );
   const bucketShares = item.buckets.map(({ account, dimensionKey, balanceMinor }) => ({
     account,
     dimensionKey,
-    shareMinor: isFinal
-      ? balanceMinor
-      : divideRounded(balanceMinor * appliedMinor, item.remainingMinor),
+    shareMinor: divideRounded(balanceMinor * appliedMinor, item.remainingMinor),
   }));
   return {
     historicalShareMinor: historicalQuota - item.historicalConsumedMinor,
@@ -121,11 +121,9 @@ export function settlementShares(input: SettlementInput): FxResult<SettlementSha
 
 export interface NettingInput {
   readonly invoice: FxOpenItem;
-  /** The advance, prepayment or credit note applied against the invoice. */
+  /** The advance, prepayment or credit note applied against the invoice; no special case (D776). */
   readonly offset: FxOpenItem;
   readonly appliedMinor: bigint;
-  /** A credit note against its own invoice shares its snapshot: the invoice H share equals the credit note's. */
-  readonly offsetIsCreditNoteOfInvoice: boolean;
 }
 
 export interface NettingShares {
@@ -138,20 +136,19 @@ export interface NettingShares {
 
 export function nettingShares(input: NettingInput): FxResult<NettingShares> {
   if (input.invoice.side === input.offset.side) return fxFailure("sides_not_opposite");
+  const invoice = itemShares(input.invoice, input.appliedMinor);
+  if (!invoice.ok) return invoice;
   const offset = itemShares(input.offset, input.appliedMinor);
   if (!offset.ok) return offset;
-  const invoiceResult = itemShares(input.invoice, input.appliedMinor);
-  if (!invoiceResult.ok) return invoiceResult;
-  const invoice = input.offsetIsCreditNoteOfInvoice
-    ? { ...invoiceResult.shares, historicalShareMinor: offset.shares.historicalShareMinor }
-    : invoiceResult.shares;
   const [credit, debit] =
-    input.invoice.side === "credit" ? [invoice, offset.shares] : [offset.shares, invoice];
+    input.invoice.side === "credit"
+      ? [invoice.shares, offset.shares]
+      : [offset.shares, invoice.shares];
   const differenceMinor = credit.historicalShareMinor - debit.historicalShareMinor;
   if (!isSafeMinor(differenceMinor)) return fxFailure("overflow");
   return {
     ok: true,
-    invoice,
+    invoice: invoice.shares,
     offset: offset.shares,
     differenceMinor,
     differenceEffect: effectOf(differenceMinor, true),

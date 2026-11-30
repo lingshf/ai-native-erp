@@ -119,6 +119,10 @@ describe("settlementShares", () => {
       settlementShares({ item, appliedMinor, paidAccountingMinor });
     expect(result(100_001n)).toEqual({ ok: false, issue: "amount_invalid" });
     expect(result(0n)).toEqual({ ok: false, issue: "amount_invalid" });
+    const inconsistent = { ...item, remainingMinor: 60_000n };
+    expect(
+      settlementShares({ item: inconsistent, appliedMinor: 1n, paidAccountingMinor: 0n }),
+    ).toEqual({ ok: false, issue: "amount_invalid" });
     const huge = -BigInt(Number.MAX_SAFE_INTEGER);
     expect(result(40_000n, huge)).toEqual({ ok: false, issue: "overflow" });
   });
@@ -131,11 +135,8 @@ function netted(input: Parameters<typeof nettingShares>[0]) {
 }
 
 describe("nettingShares", () => {
-  const apply = (
-    invoiceItem: FxOpenItem,
-    offset: FxOpenItem,
-    offsetIsCreditNoteOfInvoice = false,
-  ) => netted({ invoice: invoiceItem, offset, appliedMinor: 50_000n, offsetIsCreditNoteOfInvoice });
+  const apply = (invoiceItem: FxOpenItem, offset: FxOpenItem) =>
+    netted({ invoice: invoiceItem, offset, appliedMinor: 50_000n });
 
   it("example 4 and its payable mirror: +1000 gain, −1000 loss", () => {
     const receivable = apply(invoice("debit"), advance("credit"));
@@ -168,28 +169,39 @@ describe("nettingShares", () => {
     expect(result).toMatchObject({ differenceMinor: -1000n, differenceEffect: "loss" });
   });
 
-  it("a credit note against its invoice takes the credit note's H and realizes nothing", () => {
-    const creditNote = (historicalMinor: bigint) => openItem("credit", 20_000n, historicalMinor);
-    const applyNote = (historicalMinor: bigint) =>
-      netted({
-        invoice: invoice("debit", [bucket("6611", 2000n)]),
-        offset: creditNote(historicalMinor),
-        appliedMinor: 20_000n,
-        offsetIsCreditNoteOfInvoice: true,
-      });
-    const result = applyNote(18_000n);
+  it("a credit note against its revalued invoice releases U and realizes nothing", () => {
+    const result = netted({
+      invoice: invoice("debit", [bucket("6611", 2000n)]),
+      offset: openItem("credit", 20_000n, 18_000n),
+      appliedMinor: 20_000n,
+    });
     expect(result.invoice.historicalShareMinor).toBe(18_000n);
     expect(shareAmounts(result.invoice)).toEqual([["6611", 400n]]);
     expect(result).toMatchObject({ differenceMinor: 0n, differenceEffect: "none" });
-    expect(applyNote(17_999n).invoice.historicalShareMinor).toBe(17_999n);
   });
 
+  it("D776: a credit note clearing a rounded invoice leaves its H at exactly 0", () => {
+    // G 4, H 2 (rate 0.6 at equal scales): a settlement of 3 takes round(2 × 3/4) = 2.
+    const settledThree: FxOpenItem = {
+      ...openItem("debit", 4n, 2n, [bucket("6611", 3n)]),
+      appliedBeforeMinor: 3n,
+      historicalConsumedMinor: 2n,
+      remainingMinor: 1n,
+    };
+    const result = netted({
+      invoice: settledThree,
+      offset: openItem("credit", 1n, 1n),
+      appliedMinor: 1n,
+    });
+    expect(2n - 2n - result.invoice.historicalShareMinor).toBe(0n);
+    expect(shareAmounts(result.invoice)).toEqual([["6611", 3n]]);
+    expect(result).toMatchObject({ differenceMinor: 1n, differenceEffect: "gain" });
+  });
   it("rejects two items on the same side", () => {
     const input = {
       invoice: invoice("debit"),
       offset: advance("debit"),
       appliedMinor: 50_000n,
-      offsetIsCreditNoteOfInvoice: false,
     };
     expect(nettingShares(input)).toEqual({ ok: false, issue: "sides_not_opposite" });
   });

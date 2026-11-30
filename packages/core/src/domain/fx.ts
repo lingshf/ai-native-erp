@@ -18,6 +18,7 @@ export type FxIssue =
   | "sides_not_opposite"
   | "accounts_not_distinct"
   | "line_limit_invalid"
+  | "unit_exceeds_line_limit"
   | "missing"
   | "overflow";
 

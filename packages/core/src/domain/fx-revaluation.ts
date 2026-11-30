@@ -171,12 +171,17 @@ function addUnit(draft: JournalDraft, unit: PackingUnit, lines: readonly Revalua
   }
 }
 
-function packDrafts(units: readonly PackingUnit[], accounts: UnrealizedAccounts, maxLines: number) {
+function packDrafts(
+  units: readonly PackingUnit[],
+  accounts: UnrealizedAccounts,
+  maxLines: number,
+): FxResult<{ readonly drafts: readonly JournalDraft[] }> {
   const drafts: JournalDraft[] = [];
   let draft = emptyDraft();
   for (const unit of units) {
     const lines = unitLines(unit, accounts);
     if (lines.length === 0) continue;
+    if (lines.length > maxLines) return fxFailure("unit_exceeds_line_limit");
     if (draft.lines.size > 0 && draft.lines.size + addedLineCount(draft, lines) > maxLines) {
       drafts.push(draft);
       draft = emptyDraft();
@@ -184,7 +189,7 @@ function packDrafts(units: readonly PackingUnit[], accounts: UnrealizedAccounts,
     addUnit(draft, unit, lines);
   }
   if (draft.lines.size > 0) drafts.push(draft);
-  return drafts;
+  return { ok: true, drafts };
 }
 
 const draftIsSafe = (draft: JournalDraft) =>
@@ -193,7 +198,11 @@ const draftIsSafe = (draft: JournalDraft) =>
     (line) => isSafeMinor(line.debitMinor) && isSafeMinor(line.creditMinor),
   );
 
-/** One unit per control key, never split; a new journal starts when the next unit would exceed the limit. */
+/**
+ * One unit per control key, never split; a new journal starts when the next unit would exceed the
+ * limit. The limit is at most 500 lines including counter lines (D772); a unit that cannot fit in
+ * one journal is a failure.
+ */
 export function packRevaluationJournals(
   deltas: readonly RevaluationObjectDelta[],
   accounts: UnrealizedAccounts,
@@ -202,11 +211,13 @@ export function packRevaluationJournals(
   if (accounts.unrealizedGain === accounts.unrealizedLoss) {
     return fxFailure("accounts_not_distinct");
   }
-  // A unit has at most three lines: control, gain, loss.
-  if (!Number.isInteger(maxLines) || maxLines < 3) return fxFailure("line_limit_invalid");
-  const drafts = packDrafts(packingUnits(deltas), accounts, maxLines);
-  if (!drafts.every(draftIsSafe)) return fxFailure("overflow");
-  const journals = drafts.map(({ units, lines, deltaMinor }) => ({
+  if (!Number.isInteger(maxLines) || maxLines < 1 || maxLines > REVALUATION_MAX_LINES) {
+    return fxFailure("line_limit_invalid");
+  }
+  const packed = packDrafts(packingUnits(deltas), accounts, maxLines);
+  if (!packed.ok) return packed;
+  if (!packed.drafts.every(draftIsSafe)) return fxFailure("overflow");
+  const journals = packed.drafts.map(({ units, lines, deltaMinor }) => ({
     units,
     lines: [...lines.values()],
     deltaMinor,

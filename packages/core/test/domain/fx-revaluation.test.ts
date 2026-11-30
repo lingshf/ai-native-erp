@@ -173,16 +173,31 @@ describe("packRevaluationJournals", () => {
     expect(pack(run(500)).map((journal) => journal.lines.length)).toEqual([500, 2]);
   });
 
-  it("rejects one account for unrealized gain and loss, a tiny limit, and overflow", () => {
+  it("accepts limits from 1 to 500 lines only (D772)", () => {
+    const deltas = [objectDelta("1122", "west", 1n)];
+    const invalid = { ok: false, issue: "line_limit_invalid" };
+    expect(packRevaluationJournals(deltas, ACCOUNTS, 501)).toEqual(invalid);
+    expect(packRevaluationJournals(deltas, ACCOUNTS, 0)).toEqual(invalid);
+    expect(packRevaluationJournals(deltas, ACCOUNTS, 2.5)).toEqual(invalid);
+    expect(pack(deltas, 500).map((journal) => journal.lines.length)).toEqual([2]);
+  });
+
+  it("fails when a single unit needs more lines than the limit", () => {
+    const twoLineUnits = [objectDelta("1122", "west", 1n), objectDelta("1123", "west", 1n)];
+    expect(pack(twoLineUnits, 2).map((journal) => journal.lines.length)).toEqual([2, 2]);
+    const mixed = [objectDelta("1122", "west", 200n), objectDelta("1122", "west", -100n)];
+    expect(packRevaluationJournals(mixed, ACCOUNTS, 2)).toEqual({
+      ok: false,
+      issue: "unit_exceeds_line_limit",
+    });
+  });
+
+  it("rejects one account for unrealized gain and loss, and overflow", () => {
     const deltas = [objectDelta("1122", "west", 1n)];
     const sameAccount = { unrealizedGain: "7820", unrealizedLoss: "7820" };
     expect(packRevaluationJournals(deltas, sameAccount)).toEqual({
       ok: false,
       issue: "accounts_not_distinct",
-    });
-    expect(packRevaluationJournals(deltas, ACCOUNTS, 2)).toEqual({
-      ok: false,
-      issue: "line_limit_invalid",
     });
     const huge = BigInt(Number.MAX_SAFE_INTEGER);
     const twice = [objectDelta("1122", "west", huge), objectDelta("1122", "west", huge)];
