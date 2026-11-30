@@ -9,7 +9,7 @@
 - **R3 共用对话框模块第一次实用就顺利**（观察）：TORD-09 的 R3 只用 `watchDialogs`，并在 `finally` 中 `close()`。中英两组的“保存提示链接 0 次对话框”“脏草稿离开恰好 1 次 confirm”都一次断言成功，在同一时段内通过，没有像 S34 的 INV-07 那样因对话框处理追加时段（[#510 证据](https://github.com/lingshf/ai-native-erp/pull/510#issuecomment-7254529903)）。
 - **CI-05 依赖包在合并当天就派上用场**（观察）：本机装不了锁定依赖时，TORD-09 用 main 上两次 `Demo deps Windows` 运行的工件完成了 R3 与 bundle-measure（议题 1）。
 - **按冲突域串行合并，没有冲突**（观察）：B、C 共用分片权重表，按计划 C（#507）先合并，B（#510）rebase 后再合并；CI-04 与 CI-05 由同一名开发先后完成。
-- **main 没有变红**：7 个合并提交的 Full 都是 success；CI-04 合并后，`--check` 在每次 PR verify 中无条件运行；main Full 中只在活动门放行时的 unit/1 格运行（D680：push 一律放行，定时运行仅在 24 小时内有新提交时放行）。上述 7 次 push Full 都运行了，没有失败。
+- **main 没有变红**：7 个合并提交的 Full 都是 success；CI-04 合并后，`--check` 在每次 PR verify 中无条件运行；main Full 中只在活动门放行时的 unit/1 格运行（D680：push 一律放行，定时运行仅在 24 小时内有新提交时放行）。S35 的 7 次 push Full 都通过；其中 #504 的 Full（[46246030182](https://github.com/lingshf/ai-native-erp/actions/runs/46246030182)）早于 CI-04，还没有这一步，从 #506 合并起的 6 次 push Full 都在 unit/1 运行了索引检查，都通过。
 
 ## 打回分类
 
@@ -70,7 +70,7 @@ QA 另给出 FAIL 3 次（#507 ×2、#508），与同一修订上的评审打回
 | S34 行动 1 | R3 共用对话框处理，界面内跳转走路由器 | 每个 R3 在批准的次数内通过，没有因脚本缺陷追加时段 | **达成** | PROC-10 #507、PROC-09 #509、TORD-09 第 6、7 项。TORD-09 的 R3 第 1 次运行因脚本生成的订单号含小写而失败（数据缺陷，与对话框无关），修正后在同一时段内连跑 2 次通过，没有追加时段 |
 | S34 行动 2 | 夹具时间与 ID 一律注入 | 没有因夹具不确定被打回或 BLOCKED | **达成** | PROC-09 #509 写入模板（D679）；本 Sprint 没有此类打回或 BLOCKED。TORD-09 的 R3 截图两次逐字节相同 |
 | S34 行动 3 | Demo 用锁定依赖 | 下一次 Demo 在锁定依赖下运行 | **部分达成** | CI-05 的工具交付与正式取证已完成：#508 已合并，正式取证 QA [PASS](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7272846406)，main 上的工件实跑两次并被 TORD-09 使用。下一次正式 Demo 按新模板运行还没有验证（本 Sprint 没有 Demo，收尾不追加） |
-| S34 行动 4 | 决定索引检查进 CI | 没有 PR 在 main 上留下 `--check` 失败 | **达成** | CI-04 #506；此后 PR verify 与 7 次 push Full（unit/1）都是 success |
+| S34 行动 4 | 决定索引检查进 CI | 没有 PR 在 main 上留下 `--check` 失败 | **达成** | CI-04 #506；此后 PR verify 都通过；从 #506 起的 6 次 push Full 在 unit/1 运行索引检查，都通过 |
 
 ## 行动项汇总
 
