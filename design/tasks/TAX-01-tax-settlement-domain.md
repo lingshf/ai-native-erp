@@ -16,8 +16,8 @@
 
 按 [§4](../tax-design.md#4-规则表) 与 [§6](../tax-design.md#6-核对d719)：
 
-1. `settlementPlan(details, settlementAccount)`：输入明细（`entryId`、`lineNo`、`account`、`dimensions`、`netMinor` = 借 − 贷，`accountType` 资产/负债）；按（科目，维度规范化 JSON）分组，丢弃净额为 0 的组，组按（科目，维度）排序编号；输出组、凭证行（R6）、`inputMinor`、`outputMinor`、`amount`（R7）；组数 + 1 > 500 时返回“过大”结果。
-2. `taxPosition(events)`：输入按序的有效事件（结算 `amount` 与税期、支付金额）；按 R9 返回应缴与留抵批次（来源税期、剩余额）。
+1. `settlementPlan(details, settlementAccount)`：输入明细（`entryId`、`lineNo`、`account`、`dimensions`、`netMinor` = 借 − 贷，`accountType` 资产/负债）；按（科目，维度规范化 JSON）分组，组按（科目，维度）排序编号，**保留净额为 0 的组**（它们的明细同样要认领）；输出全部组（非零组带凭证行号）、凭证行（R6：非零组各一行，`amount` ≠ 0 时加结算科目行；全部组为 0 时凭证行为空，表示零额结算单）、`inputMinor`、`outputMinor`、`amount`（R7）；凭证行数 > 500 时返回“过大”结果。
+2. `taxPosition(events)`：输入按序的有效事件（结算 `amount` 与税期、支付金额）；按 R9 返回应缴与留抵批次（产生事件序号、来源税期、剩余额）：负结算先冲应缴，超出部分才建批次；批次按产生顺序先进先出。
 3. `reconcileTax(input)`：输入各科目的 GL、未认领、其他来源，以及有效结算单与支付合计；按 §6 返回每个科目的差额与头寸自检结果。
 4. 纯函数：不读时钟、不读存储，结果用可辨识联合返回，不抛业务错误；金额用 `bigint` 计算，输出前按现有 `checkedMinor`（`packages/core/src/domain/index.ts:55`）约定转换。
 
@@ -55,8 +55,11 @@
 | --- | --- | --- | --- | --- |
 | 1（TAX-AC-1） | [§4](../tax-design.md#4-规则表) 例的五步：应缴 400 → 支付后 0 → 留抵（2026-08，600）→ 应缴 300 → 更正后应缴 350；去掉最后两个事件后回到 0 与（2026-08，600） | 单元测试 | Linux CI | D `position example` |
 | 2（TAX-AC-3） | 分组：两条同科目同维度明细合并，不同维度分开，净额 0 的组不出凭证行；结算科目行为合计的相反数；借贷平衡 | 单元测试 | Linux CI | D `plan groups` |
-| 3（TAX-AC-9） | 500 组（加结算科目行 501 行）返回“过大”；499 组成功 | 单元测试 | Linux CI | D `plan too large` |
+| 2a（TAX-AC-21） | 净额为零：同组原发票 100 + 冲回 −100 → 1 组净额 0、明细 2 条、凭证行为空、`amount` 0；跨组销项 300、进项 300 → 凭证 2 行、无结算科目行、无零额行 | 单元测试 | Linux CI | D `plan zero` |
+| 3（TAX-AC-9） | 500 个非零组且 `amount` ≠ 0（凭证 501 行）返回“过大”；499 个非零组成功；另加 600 个净额 0 的组不影响结果 | 单元测试 | Linux CI | D `plan too large` |
 | 4（TAX-AC-4） | 两个留抵批次（7 月 100、8 月 200），9 月应缴 250 → 冲抵 7 月 100、8 月 150，剩（2026-08，50） | 单元测试 | Linux CI | D `carry forward fifo` |
+| 4a（TAX-AC-1） | 应缴 400 时结算 −200 / −400 / −600：应缴 200 无批次；应缴 0 无批次；应缴 0、批次 200 | 单元测试 | Linux CI | D `negative against payable` |
+| 4b（TAX-AC-1） | 乱序：先建 2026-09 批次 100、再建 2026-08 批次 100，结算 150 → 剩（2026-08，50），不是（2026-09，50） | 单元测试 | Linux CI | D `fifo by creation` |
 | 5（TAX-AC-14） | 核对：相符时差额全 0；一个科目其他来源多 40 时只有该科目差额 40；头寸自检不成立时标出 | 单元测试 | Linux CI | D `reconcile` |
 | 6 | 维度键顺序不同的同一维度视为同组 | 单元测试 | Linux CI | D `dimension key order` |
 

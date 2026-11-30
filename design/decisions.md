@@ -738,22 +738,22 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D706 | 表 | 不支持情形：仅价格贷项、非库存行带 `movement`、期初项、已取消发票，各有验收 | [design/inventory-design.md:682](inventory-design.md) |
 | D707 | 表 | 界面沿用调整页：库存行由未结项响应的 `stockLines` 识别（不加请求） | [design/inventory-design.md:683](inventory-design.md) |
 | D708 | 表 | QA 独立实跑用本机时段 3（时段 2 释放后），覆盖 #518 的 R3/R4 和 #516 | [design/tasks/S36.md:190](tasks/S36.md) |
-| D709 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
-| D710 | 表 | 结算对象为法人 × 税期（`tax_date` 所在月）；按（税科目，维度）分组，不按税码或税率；税期与会计期间不绑定 | [design/tax-design.md:349](tax-design.md) |
-| D711 | 表 | 明细 = 来源 `TRADE`、`TAX` 控制科目（结算科目除外）的凭证行，身份（`entry_id`，`line_n`… | [design/tax-design.md:350](tax-design.md) |
-| D712 | 表 | 新增版本化设置：结算科目（负债、控制 `TAX`、`taxLiabilities`、非税码科目）与支付科目（现金） | [design/tax-design.md:351](tax-design.md) |
-| D713 | 表 | 结算凭证按 R6；新适配器 `TAX`，期间模块 `tax`；会计日期 ≥ 税期末日；指纹防过期；> 500 行拒绝 | [design/tax-design.md:352](tax-design.md) |
-| D714 | 表 | 头寸由事件顺序算出，留抵按来源税期先进先出（纯函数） | [design/tax-design.md:353](tax-design.md) |
-| D715 | 表 | 税款支付是本模块的新动作，不走贸易付款或业务事件 | [design/tax-design.md:354](tax-design.md) |
-| D716 | 表 | 重复运行只处理未认领明细；无则不写；有则生成更正，税期不变，会计日期由用户选 | [design/tax-design.md:355](tax-design.md) |
-| D717 | 表 | 更早税期有未结算明细时只提醒 | [design/tax-design.md:356](tax-design.md) |
-| D718 | 表 | 需要 `tax` 模块准入；不作为期间关闭前置；只能取消最后一个有效事件 | [design/tax-design.md:357](tax-design.md) |
-| D719 | 表 | 核对式按 §6，按当前过账，不按日期截止 | [design/tax-design.md:358](tax-design.md) |
-| D720 | 表 | 迁移按 §9：一个索引、五张表、不可变触发器、认领表可在取消后删除 | [design/tax-design.md:359](tax-design.md) |
-| D721 | 表 | 独立懒加载页面 `/tax-settlements`，导航在“总账”组；设置放在本页 | [design/tax-design.md:360](tax-design.md) |
-| D722 | 表 | 性能按 §8：读与支付按指南，1,000/10,000 条明细的结算待实测 | [design/tax-design.md:361](tax-design.md) |
-| D723 | 表 | 五个切片按 §11；只有 TAX-02 加迁移 | [design/tax-design.md:362](tax-design.md) |
-| D724 | 表 | 待决（不阻塞中性规则）：辖区相关科目命名与申报表格式（用户，S37 排期前） | [design/tax-design.md:363](tax-design.md) |
+| D709 | 表 | D724 待决项缺省：税制采用中性命名 | [design/tasks/S36.md:191](tasks/S36.md) |
+| D710 | 表 | 结算对象为法人 × 税期（`tax_date` 所在月）；按（税科目，维度）分组，不按税码或税率；税期与会计期间不绑定 | [design/tax-design.md:374](tax-design.md) |
+| D711 | 表 | 明细 = 来源 `TRADE`、`TAX` 控制科目（结算科目除外）的凭证行，身份（`entry_id`，`line_n`… | [design/tax-design.md:375](tax-design.md) |
+| D712 | 表 | 新增版本化设置：结算科目（负债、控制 `TAX`、`taxLiabilities`、非税码科目）与支付科目（现金） | [design/tax-design.md:376](tax-design.md) |
+| D713 | 表 | 结算凭证按 R6；新适配器 `TAX`，期间模块 `tax`；会计日期 ≥ 税期末日；指纹防过期；> 500 行拒绝 | [design/tax-design.md:377](tax-design.md) |
+| D714 | 表 | 头寸由事件顺序算出（纯函数）：负结算先冲现有应缴，超出部分才建批次；批次按产生顺序先进先出，来源税期只作追溯 | [design/tax-design.md:378](tax-design.md) |
+| D715 | 表 | 税款支付是本模块的新动作，不走贸易付款或业务事件 | [design/tax-design.md:379](tax-design.md) |
+| D716 | 表 | 重复运行只处理未认领明细；无则不写；有则生成更正，税期不变，会计日期由用户选 | [design/tax-design.md:380](tax-design.md) |
+| D717 | 表 | 更早税期有未结算明细时只提醒 | [design/tax-design.md:381](tax-design.md) |
+| D718 | 表 | 需要 `tax` 模块准入；不作为期间关闭前置；只能取消最后一个有效事件 | [design/tax-design.md:382](tax-design.md) |
+| D719 | 表 | 核对式按 §6，按当前过账，不按日期截止 | [design/tax-design.md:383](tax-design.md) |
+| D720 | 表 | 迁移按 §9：一个索引、五张表、不可变触发器、认领表可在取消后删除 | [design/tax-design.md:384](tax-design.md) |
+| D721 | 表 | 独立懒加载页面 `/tax-settlements`，导航在“总账”组；设置放在本页 | [design/tax-design.md:385](tax-design.md) |
+| D722 | 表 | 性能按 §8：读与支付按指南，1,000/10,000 条明细的结算待实测 | [design/tax-design.md:386](tax-design.md) |
+| D723 | 表 | 五个切片按 §11；只有 TAX-02 加迁移 | [design/tax-design.md:387](tax-design.md) |
+| D724 | 表 | 待决（不阻塞中性规则）：辖区相关科目命名与申报表格式（用户） | [design/tax-design.md:388](tax-design.md) |
 | D725 | 提及 | | [design/tasks/S36.md](tasks/S36.md)；[design/tax-design.md](tax-design.md) |
 | D726 | 无 | | |
 | D727 | 无 | | |

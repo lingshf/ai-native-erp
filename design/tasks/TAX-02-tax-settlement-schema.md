@@ -1,6 +1,6 @@
 # TAX-02 月度税结算：迁移、存储与 TAX 适配器
 
-- Sprint：S37 及以后（[税设计 §9](../tax-design.md#9-迁移草案d720)）　依赖：TAX-DES 合并（可与 TAX-01 并行）；**迁移号按合并顺序取（D685），不得与其他加迁移的任务同时在途**　建议分支：`tax-02-tax-settlement-schema`
+- Sprint：S37 及以后（[税设计 §9](../tax-design.md#9-迁移草案d720)）　依赖：TAX-DES 合并（可与 TAX-01 并行）；**须等 INV-09（[#521](https://github.com/lingshf/ai-native-erp/pull/521)，迁移 023）合并后，基于届时的 main 按合并顺序取号（D685），不必等整个 INV-B；不得与其他加迁移的任务同时在途**　建议分支：`tax-02-tax-settlement-schema`
 - 冲突域（逐个列文件）：
   - 新增：`packages/infra/migrations/sqlite/0NN-tax-settlement.sql`、`packages/infra/src/storage/tax-settlement-reads.ts`、`packages/infra/src/storage/tax-settlement-writes.ts`；
   - 修改：`packages/infra/src/storage/migrations.ts`（登记迁移）、`packages/infra/src/storage/master-data.ts`（挂仓储，109 行）、`packages/core/src/application/posting-adapters.ts`（加 `TAX: ["TAX"]`）、`packages/core/src/application/journals.ts:90`（期间模块改为表）；
@@ -19,7 +19,7 @@
 
 1. 迁移原样按 [§9](../tax-design.md#9-迁移草案d720)：一个索引、五张表、触发器。
 2. 读：`unsettledDetails(company, taxPeriod)` 按 `journal_entries(company_id, tax_date)` 取该月凭证，连 `receipts` 只留 `TRADE`，连 `journal_lines` 只留 `TAX` 控制科目且不是任何设置版本的结算科目，排除 `tax_detail_claims` 中已有的；`legacyDetails(company, taxPeriod)` 同口径但模块为 `LEGACY`，只返回条数与合计；`earlierUnsettledPeriods(company, taxPeriod)`；`positionEvents(company)`；`taxReconciliationParts(company)`（§6 的 GL、U、O 与结算单、支付合计）。
-3. 写：`insertSettings`、`insertStatement`（事件 + 分组 + 明细 + 认领，同一事务）、`insertPayment`、`insertCancel`（事件 + 删除认领）。
+3. 写：`insertSettings`（记边界序号）、`insertStatement`（事件 + 全部分组含净额 0 + 明细 + 认领，同一事务；零额结算单 `journal_id` 为空）、`insertPayment`、`insertCancel`（事件 + 删除认领；零额结算单的取消 `journal_id` 为空）。
 4. `posting-adapters.ts` 加 `TAX: ["TAX"]`；`journals.ts:90` 改为 `{ TRADE: ["trade","tax"], TAX: ["tax"] }[module] ?? []`，`TRADE`、`LEGACY` 行为不变。
 
 用户可见变化：无（TAX-03 接入前没有入口）。
@@ -54,8 +54,8 @@
 
 | 编号 | 验收 | 证据类型 | 平台 / 环境 | 来源 |
 | --- | --- | --- | --- | --- |
-| 1（TAX-AC-16） | 两条升级路径（§9）：凭证、凭证行、receipts 行数与逐行哈希不变；新表为空；`foreign_key_check`、`integrity_check` 通过 | 迁移测试 | Linux CI | M |
-| 2（TAX-AC-16） | 新表 UPDATE、DELETE 被拒；认领在没有取消事件时不能删，有取消事件后可删；`cancel` 不能取消 `cancel`；同一事件不能取消两次 | 存储测试 | 全平台 | S `immutability` |
+| 1（TAX-AC-16） | 两条升级路径（§9）：凭证、凭证行、receipts 行数与逐行哈希不变；五张新表为空；索引 `journal_entries_tax_date` 存在，`EXPLAIN QUERY PLAN` 显示 `unsettledDetails` 的凭证查询 `USING INDEX journal_entries_tax_date`；`foreign_key_check`、`integrity_check` 通过 | 迁移测试 | Linux CI | M |
+| 2（TAX-AC-16） | 新表 UPDATE、DELETE 被拒；认领在没有取消事件时不能删，有取消事件后可删；`cancel` 不能取消 `cancel`；同一事件不能取消两次；支付必须有凭证；有凭证的事件其取消必须有凭证、零额结算单的取消不能有凭证；净额 0 的分组凭证行号必须为空 | 存储测试 | 全平台 | S `immutability` |
 | 3（TAX-AC-2） | 明细口径：TRADE 发票、贷项、取消冲回的税行在内；LEGACY 不在内但计入 `legacyDetails`；`TAX` 模块行不在内；其他月不在内；结算科目上的行不在内 | 存储测试 | 全平台 | S `detail scope` |
 | 4 | `EXPLAIN QUERY PLAN` 显示明细查询使用 `journal_entries_tax_date` | 存储测试 | 全平台 | S `tax date index` |
 | 5（TAX-AC-12） | 写入结算单后其明细不再出现在 `unsettledDetails`；写入取消后重新出现 | 存储测试 | 全平台 | S `claims` |

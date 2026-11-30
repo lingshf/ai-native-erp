@@ -30,7 +30,8 @@
 | `GET /reconciliation` | §6 | D719 |
 
 - 结算与取消的会计日期规则按 R6；冲回凭证用 `operation: "reverse"`，`tax_date` 同原凭证。
-- 错误码：`TAX_SETTLEMENT_ACCOUNT_MISSING`、`TAX_SETTLEMENT_ACCOUNT_INVALID`、`TAX_SETTLEMENT_SETTINGS_LOCKED`、`TAX_SETTLEMENT_DATE`、`TAX_SETTLEMENT_TOO_LARGE`、`TAX_SETTLEMENT_STALE`、`TAX_PAYMENT_EXCEEDS`、`TAX_POSITION_NOT_LATEST`；期间问题沿用现有期间错误。
+- 错误码：`TAX_SETTLEMENT_ACCOUNT_MISSING`、`TAX_SETTLEMENT_ACCOUNT_INVALID`、`TAX_SETTLEMENT_SETTINGS_LOCKED`、`TAX_SETTLEMENT_DATE`、`TAX_SETTLEMENT_TOO_LARGE`、`TAX_SETTLEMENT_STALE`、`TAX_PAYMENT_EXCEEDS`、`TAX_POSITION_NOT_LATEST`、`TAX_POSITION_SETTINGS_BOUNDARY`；期间问题沿用现有期间错误。
+- 所有组净额为 0 时确认生成零额结算单（不过账，只写事件、分组、明细、认领）；其取消不过账（R6、R13）。保存设置时记边界序号（R5）。
 - 幂等沿用 `receipts`：同一 `idempotencyKey` 重放返回原结果，不重复写。
 
 用户可见变化：新增 HTTP 端点（页面在 TAX-04）。
@@ -59,7 +60,7 @@
 | `accountingDate` | 缺省、非法日期、早于税期末日 | 400 / `TAX_SETTLEMENT_DATE` |
 | `amount`（支付） | ≤ 0、非整数、超过应缴 | 400 / `TAX_PAYMENT_EXCEEDS` |
 | `fingerprint` | 缺省、长度不对、过期 | 400 / `TAX_SETTLEMENT_STALE` |
-| `id`（取消） | 不存在、非最后事件、已取消 | 404 / `TAX_POSITION_NOT_LATEST` |
+| `id`（取消） | 不存在、非最后事件、已取消、在最近一次改设置之前 | 404 / `TAX_POSITION_NOT_LATEST` / `TAX_POSITION_SETTINGS_BOUNDARY` |
 
 每个边界一条 HTTP 测试（验收 9）。
 
@@ -80,6 +81,9 @@
 | 5（TAX-AC-8、9、10） | 缺设置、设置非法、设置锁定、日期过早、未准入 `tax`、超 500 行、指纹过期，各自报码且无写入 | 集成 | 全平台 | I `rejections` |
 | 6（TAX-AC-11） | 支付成功与超额拒绝 | 集成 | 全平台 | I `payment` |
 | 7（TAX-AC-12、13） | 取消非最后事件被拒并返回最后事件；取消最后事件后明细重新可结算；更早税期提醒 | 集成 | 全平台 | I `cancel latest`、`earlier periods` |
+| 7a（TAX-AC-21） | 净额为零：同组例生成零额结算单（无凭证、2 条明细被认领），重跑“无变化”，取消释放认领、无凭证；跨组例凭证 2 行、无结算科目行；核对差额为 0 | 集成 | 全平台 | I `zero settlement` |
+| 7b（TAX-AC-22） | 改设置边界：A 结算 400 → 支付 400 → 改为 B → 取消旧支付报 `TAX_POSITION_SETTINGS_BOUNDARY` 且无写入 → B 上结算、支付成功；核对 A、B 差额均为 0 | 集成 | 全平台 | I `settings boundary` |
+| 7c（TAX-AC-1、4） | 应缴 400 后结算 −600：应缴 0、批次 200（只建超出部分）；凭证与核对一致 | 集成 | 全平台 | I `negative against payable` |
 | 8（TAX-AC-14、15） | 每步后核对差额 0；税码改用结算科目后核对列出差额；期间关闭不因未结算被阻止 | 集成 | 全平台 | I `reconciliation`、`close independent` |
 | 9（TAX-AC-17） | 每个端点成功一条、每个错误码一条、入口参数表每个边界一条；幂等重放返回原结果 | HTTP 测试 | 全平台 | H |
 
