@@ -759,26 +759,26 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D727 | 无 | | |
 | D728 | 无 | | |
 | D729 | 提及 | | [design/tasks/S36.md](tasks/S36.md)；[design/tax-design.md](tax-design.md) |
-| D730 | 表 | 范围按 §1：一个法人一个会计币 | [design/fx-design.md:583](fx-design.md) |
-| D731 | 表 | 新增 `currencies`，会计币一行由迁移写入且不可停用 | [design/fx-design.md:584](fx-design.md) |
-| D732 | 表 | `fx_rates`：即期与期末两类，直接标价，汇率 × 10^8 整数，换算因子，版本只增 | [design/fx-design.md:585](fx-design.md) |
-| D733 | 表 | 单据、结算、重估都存汇率快照（主键与值），历史按快照重算 | [design/fx-design.md:586](fx-design.md) |
-| D734 | 表 | 先在原币用共享计算器算，再逐行逐构成换算，合计为行之和；half-up 精确整数 | [design/fx-design.md:587](fx-design.md) |
-| D735 | 表 | 现有金额列保持原币；会计币与汇率写入只为外币记录建的旁表；无旁表行 = 会计币、汇率 1；不重建现有表，不回填 | [design/fx-design.md:588](fx-design.md) |
-| D736 | 表 | 部分结算按累计配额取 H 份额、按比例取 U 份额，尾次吃尽；已实现 = P − H 份额 | [design/fx-design.md:589](fx-design.md) |
-| D737 | 表 | 贷项继承原发票汇率；预收预付按自身日期；核销时双方各按 H 份额，差额计已实现；取消冲销镜像原记录 | [design/fx-design.md:590](fx-design.md) |
-| D738 | 表 | 重估：标准方法、按增量连续、三范围（items、cash、gl）分开 | [design/fx-design.md:591](fx-design.md) |
-| D739 | 表 | 新增版本化 `fx_settings`：已实现与未实现的收益、损失四个科目；缺设置拒绝 | [design/fx-design.md:592](fx-design.md) |
-| D740 | 表 | 新适配器 `FX: ["AP","AR"]`，期间模块 `trade`；外币结算的已实现分录仍在 `TRADE` 凭证内 | [design/fx-design.md:593](fx-design.md) |
-| D741 | 表 | 核对：子账 = H 剩余 + U；贸易 GL 计入 `TRADE` 与 `FX`；外币现金与 gl 范围另做只读检查 | [design/fx-design.md:594](fx-design.md) |
-| D742 | 表 | 入库成本 = 发票行会计币进费用部分；存货只用会计币，不重估；退货与盘点不涉汇率 | [design/fx-design.md:595](fx-design.md) |
-| D743 | 表 | 报告币存储在旁表，过账时由原币独立换算，尾差给最大行 | [design/fx-design.md:596](fx-design.md) |
-| D744 | 表 | 界面按 §11：汇率页在主数据组，重估页在总账组，单据上显示币种、汇率、会计币；账龄按原币分组 | [design/fx-design.md:597](fx-design.md) |
-| D745 | 表 | 性能按 §12：读与 ≤ 100 行动作按指南；重估 10 万未结项待实测；现有基准预算不变 | [design/fx-design.md:598](fx-design.md) |
-| D746 | 表 | 四个迁移 A–D 串行，与其他加迁移任务也不同时在途（D685）；每个都出 D657 两条路径证据 | [design/fx-design.md:599](fx-design.md) |
-| D747 | 表 | 切片按 §15，先汇率后单据；FX-05/06 改贸易热点，每 PR 净增 ≤ 100 行 | [design/fx-design.md:600](fx-design.md) |
-| D748 | 表 | 待决项按 §16 登记，各有负责人；本设计中的规则不等待它们 | [design/fx-design.md:601](fx-design.md) |
-| D749 | 提及 | | [design/fx-design.md](fx-design.md)；[design/tasks/S36.md](tasks/S36.md) |
+| D730 | 表 | 范围按 §1：一个法人一个会计币 | [design/fx-design.md:609](fx-design.md) |
+| D731 | 表 | 新增 `currencies`，会计币一行由迁移写入且不可停用 | [design/fx-design.md:610](fx-design.md) |
+| D732 | 表 | `fx_rates`：即期与期末两类，直接标价，汇率 × 10^8 整数，换算因子，版本只增 | [design/fx-design.md:611](fx-design.md) |
+| D733 | 表 | 单据、结算、重估都存汇率快照（主键与值），历史按快照重算 | [design/fx-design.md:612](fx-design.md) |
+| D734 | 表 | 先在原币用共享计算器算，再逐行逐构成换算，合计为行之和；half-up 精确整数 | [design/fx-design.md:613](fx-design.md) |
+| D735 | 表 | 现有金额列保持原币 | [design/fx-design.md:614](fx-design.md) |
+| D736 | 表 | 部分结算按累计配额取 H 份额（减去已消耗，含贷项）、按比例取 U 份额，尾次吃尽 | [design/fx-design.md:615](fx-design.md) |
+| D737 | 表 | 贷项继承原发票汇率，核销到原发票已实现 0 | [design/fx-design.md:616](fx-design.md) |
+| D738 | 表 | 重估：标准方法、按增量连续、三范围（items、cash、gl）分开 | [design/fx-design.md:617](fx-design.md) |
+| D739 | 表 | 新增版本化 `fx_settings`：已实现与未实现的收益、损失四个科目；缺设置拒绝 | [design/fx-design.md:618](fx-design.md) |
+| D740 | 表 | 新适配器 `FX: ["AP","AR"]`，期间模块 `trade` | [design/fx-design.md:619](fx-design.md) |
+| D741 | 表 | 核对：子账 = 截至 cutoff 的 H 剩余 + U | [design/fx-design.md:620](fx-design.md) |
+| D742 | 表 | 入库成本 = 发票行会计币进费用部分；存货只用会计币，不重估；退货与盘点不涉汇率 | [design/fx-design.md:621](fx-design.md) |
+| D743 | 表 | 报告币存储在旁表，过账时由原币独立换算，尾差给最大行 | [design/fx-design.md:622](fx-design.md) |
+| D744 | 表 | 界面按 §11：汇率页在主数据组，重估页在总账组，单据上显示币种、汇率、会计币；账龄按原币分组 | [design/fx-design.md:623](fx-design.md) |
+| D745 | 表 | 性能按 §12：读与 ≤ 100 行动作按指南；重估 10 万未结项待实测；现有基准预算不变 | [design/fx-design.md:624](fx-design.md) |
+| D746 | 表 | 四个迁移 A–D 串行，与其他加迁移任务也不同时在途（D685） | [design/fx-design.md:625](fx-design.md) |
+| D747 | 表 | 切片按 §15，先汇率后单据；FX-05/06 改贸易热点，每 PR 净增 ≤ 100 行 | [design/fx-design.md:626](fx-design.md) |
+| D748 | 表 | 待决项按 §16 登记，各有负责人；本设计中的规则不等待它们 | [design/fx-design.md:627](fx-design.md) |
+| D749 | 表 | 重估按截至重估日的余额计算，日终生效 | [design/fx-design.md:628](fx-design.md) |
 | D750 | 表 | 只设一种盘点单（1–2,000 行，商品不重复，录入实盘）；报损报溢也用它；单号 `SC-` 加 6 位按公司顺序 | [design/inventory-design.md:1190](inventory-design.md) |
 | D751 | 表 | 状态由不可变事件推出：草稿（浏览器）→ 待批准 →（批准即过账）已过账 → 已取消，或 → 已退回 | [design/inventory-design.md:1191](inventory-design.md) |
 | D752 | 表 | 批准是模拟角色：制单 `simulated-preparer`、批准 `simulated-approver`、`act`… | [design/inventory-design.md:1192](inventory-design.md) |

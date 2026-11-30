@@ -1,6 +1,6 @@
 # FX-02 外币：迁移 A 与汇率服务
 
-- Sprint：S37 及以后（[外币设计](../fx-design.md)；[S36 计划](S36.md#s36-期间决定) D684）　依赖：FX-DES 合并；**迁移号在 TAX-02 合并后再取**（D685 迁移串行）；可与 FX-01 并行　建议分支：`fx-02-fx-rates-schema`
+- Sprint：S37 及以后（[外币设计](../fx-design.md)；[S36 计划](S36.md#s36-期间决定) D684）　依赖：FX-DES 合并；**FX-01 合并**（服务调用 `parseRate` 与具名常量；迁移与存储可在 FX-01 合并前先行准备，服务集成与本 PR 合并须在 FX-01 之后）；**迁移号在 TAX-02 合并后再取**（D685 迁移串行）　建议分支：`fx-02-fx-rates-schema`
 - 冲突域（逐个列文件）：
   - 新增迁移：`packages/infra/migrations/sqlite/0NN-fx-rates.sql`（编号开工时按合并顺序取）；
   - 新增：`packages/infra/src/storage/fx-rates.ts`（必要时拆 `fx-rates-reads.ts`）、`packages/core/src/application/fx-rates.ts`、`packages/core/src/contracts/fx.ts`、`packages/infra/src/http/fx.ts`；
@@ -59,7 +59,7 @@
 | 编号 | 验收 | 证据类型 | 平台 / 环境 | 来源 |
 | --- | --- | --- | --- | --- |
 | 1 | 迁移后每个法人在 `currencies` 恰有会计币一行，精度等于 `ledger_companies.scale`；新建法人同样写入 | 迁移 + 存储测试 | 全平台 | FX-AC-3、17 |
-| 2 | 两条升级路径（紧邻、020 全链）各一份证据：现有表行数与逐行哈希不变；`fx_rates`、`account_currencies`、`fx_settings` 为空；`foreign_key_check`、`integrity_check` 通过 | 迁移测试 | Linux CI | FX-AC-17 |
+| 2 | 按 [§13.6](../fx-design.md#136-回填与升级路径d657des-5) 共同夹具（已过账 AP、AR 发票，部分收款，预收核销，贷项；cutoff 2026-07-31，账龄日 2026-08-15）：① 紧邻：在实际 base 最新迁移上建夹具，取核对与账龄 O₁，升级 A 后取 O₂，O₁ = O₂ 逐字段；② 全链：在 020 建同语义夹具，先升级到 A 之前的最新版本取 O₁，再升级 A 取 O₂，O₁ = O₂ 逐字段，并断言 020 时写入的业务表逐行哈希升级后保持。两条路径都断言：现有表行数与逐行哈希不变；`fx_rates`、`account_currencies`、`fx_settings` 为空；`foreign_key_check`、`integrity_check` 通过 | 迁移测试 | Linux CI | FX-AC-17 |
 | 3 | 取数：§4.4 例两个日期分别得版本 1、2；早于首个生效日 `FX_RATE_MISSING` | 集成测试 | 全平台 | FX-AC-2 |
 | 4 | 未登记或已停用币种录汇率 `FX_CURRENCY_UNKNOWN`；停用会计币被拒 | 集成测试 | 全平台 | FX-AC-3 |
 | 5 | 四表 UPDATE、DELETE 被触发器拒绝（`currencies.active` 1→0 例外）；更正后旧版本仍可查 | 存储测试 | 全平台 | FX-AC-5 |
@@ -85,7 +85,7 @@
 - **UI**：`not_applicable`。无页面，FX-03 负责。
 - **功能边界**：`applicable`。只管币种、汇率、外币科目、设置的主数据；不触碰凭证与未结项。
 - **性能计划**：`applicable`。取数走主键，附 EXPLAIN；F1 由 FX-10。
-- **数据迁移**：`applicable`。D657 两条路径，见验收 2。
+- **数据迁移**：`applicable`。D657 两条路径，各做升级前后对照，见验收 2。
 
 ## 证据要求
 
@@ -100,7 +100,7 @@
 ## 设计自查
 
 - [x] 1 事实断言有来源（见“现状”，按 `15c7a5b`；开工时在实际 base 上重核行号）
-- [x] 2 迁移按 D685 串行：TAX-02 合并后取号，期间无其他迁移片在途
+- [x] 2 迁移按 D685 串行：TAX-02 合并后取号，期间无其他迁移片在途；合并在 FX-01 之后
 - [x] 3 依赖与 [§15](../fx-design.md#15-切片问题-12des-4d747) 一致
 - [x] 4 错误码与 [§4](../fx-design.md#4-汇率问题-2)、§6.3 同名
 - [x] 5 验收与 FX-AC 编号对应
