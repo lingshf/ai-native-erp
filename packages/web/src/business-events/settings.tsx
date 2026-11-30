@@ -2,14 +2,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   businessMastersPageSchema,
-  businessMasterSchema,
   type CompanyDto,
   type BusinessMasterDto,
 } from "@erp/core/contracts";
-import { masterRequest } from "../master-data-client.ts";
-import { DimensionFields } from "../journals/dialogs.tsx";
 import { BusinessError } from "./business-error.tsx";
-import { PageTable, usePage } from "./list.tsx";
+import { usePage } from "./list.tsx";
+import { MasterForm } from "./master-settings-form.tsx";
+import { MasterList } from "./master-settings-list.tsx";
+import { submitMaster } from "./master-settings-submit.tsx";
 import { RuleSettings } from "./rule-settings.tsx";
 import type { T } from "./types.ts";
 export function BusinessSettings({
@@ -61,19 +61,14 @@ export function BusinessSettings({
     </section>
   );
 }
-function MasterSettings({
-  kind,
-  company,
-  t,
-  dimensionKeys,
-  lock,
-}: {
+type MasterSettingsProps = {
   kind: "services" | "parties";
   company: CompanyDto;
   t: T;
   dimensionKeys: string[];
   lock: (value: boolean) => void;
-}) {
+};
+function MasterSettings({ kind, company, t, dimensionKeys, lock }: MasterSettingsProps) {
   const page = usePage(kind, company.code, businessMastersPageSchema),
     client = useQueryClient(),
     form = useRef<HTMLFormElement>(null);
@@ -101,138 +96,45 @@ function MasterSettings({
   }, [editing, busy]);
   return (
     <>
-      <button
-        className="jv-btn"
-        type="button"
+      <MasterList
+        page={page}
+        t={t}
+        kind={kind}
         disabled={editing || busy}
-        onClick={() => {
+        onNew={() => {
           setValue({ code: "", name: "", group: "", active: true, revision: 0, dimensions: {} });
           setError(undefined);
           setSaved(false);
         }}
-      >
-        {t("business.new")}
-      </button>
-      <PageTable
-        page={page}
-        t={t}
-        title={t(`business.${kind}`)}
-        header={[t("business.code"), t("business.name"), t("business.group"), ""]}
-        render={(item) => (
-          <>
-            <td>{item.code}</td>
-            <td>{item.name}</td>
-            <td>
-              {item.group} · {item.active ? t("business.active") : "—"}
-            </td>
-            <td>
-              <button
-                className="jv-btn"
-                type="button"
-                disabled={editing || busy}
-                onClick={() => {
-                  setValue(item);
-                  setError(undefined);
-                  setSaved(false);
-                }}
-              >
-                {t("business.edit")}
-              </button>
-            </td>
-          </>
-        )}
+        onEdit={(item) => {
+          setValue(item);
+          setError(undefined);
+          setSaved(false);
+        }}
       />
       {error !== undefined && <BusinessError error={error} t={t} />}
       {saved && <p role="status">{t("business.saved")}</p>}
       {value && (
-        <form
-          ref={form}
+        <MasterForm
+          form={form}
           onSubmit={(submit) => {
             submit.preventDefault();
-            if (working.current) return;
-            working.current = true;
-            setBusy(true);
-            setError(undefined);
-            void masterRequest(`/api/v1/${kind}`, businessMasterSchema, {
-              method: "POST",
-              body: { company: company.code, value },
-            })
-              .then(
-                () => {
-                  if (alive.current) {
-                    setValue(null);
-                    setSaved(true);
-                    void client.invalidateQueries({ queryKey: ["business", company.code, kind] });
-                  }
-                },
-                (cause) => {
-                  if (alive.current) setError(cause);
-                },
-              )
-              .finally(() => {
-                working.current = false;
-                if (alive.current) setBusy(false);
-              });
+            submitMaster(
+              { kind, company, value },
+              { client, working, alive, setValue, setBusy, setError, setSaved },
+            );
           }}
-        >
-          <fieldset disabled={busy}>
-            <legend className="jv-legend">{t(`business.${kind}`)}</legend>
-            <label>
-              {t("business.code")}
-              <input
-                required
-                disabled={value.revision > 0}
-                value={value.code}
-                onChange={(e) => setValue({ ...value, code: e.target.value })}
-              />
-            </label>
-            <label>
-              {t("business.name")}
-              <input
-                required
-                maxLength={80}
-                value={value.name}
-                onChange={(e) => setValue({ ...value, name: e.target.value })}
-              />
-            </label>
-            <label>
-              {t("business.group")}
-              <input
-                required
-                value={value.group}
-                onChange={(e) => setValue({ ...value, group: e.target.value })}
-              />
-            </label>
-            <label>
-              {t("business.active")}
-              <input
-                type="checkbox"
-                className="jv-check"
-                checked={value.active}
-                onChange={(e) => setValue({ ...value, active: e.target.checked })}
-              />
-            </label>
-            <DimensionFields
-              title={t("journal.dimensions")}
-              keys={[...new Set([...dimensionKeys, ...Object.keys(value.dimensions)])]}
-              value={value.dimensions}
-              change={(dimensions) => setValue({ ...value, dimensions })}
-            />
-            <button type="submit" className="jv-btn">
-              {t("business.save")}
-            </button>
-            <button
-              className="jv-btn"
-              type="button"
-              onClick={() => {
-                setValue(null);
-                setError(undefined);
-              }}
-            >
-              {t("journal.cancel")}
-            </button>
-          </fieldset>
-        </form>
+          kind={kind}
+          t={t}
+          value={value}
+          setValue={setValue}
+          busy={busy}
+          dimensionKeys={dimensionKeys}
+          onCancel={() => {
+            setValue(null);
+            setError(undefined);
+          }}
+        />
       )}
     </>
   );
