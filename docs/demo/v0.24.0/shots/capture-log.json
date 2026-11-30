@@ -1,0 +1,213 @@
+{
+  "day": "2026-11-30",
+  "log": [
+    {
+      "scene": "zh-red-1440 purchase order product suggestions",
+      "options": [
+        "EXPENSE",
+        "STOCK-A"
+      ]
+    },
+    {
+      "shot": "01-purchase-order-options-zh-red-1440.png",
+      "lang": "zh",
+      "theme": "red",
+      "width": 1440,
+      "hash": "#/trade-orders?company=DEFAULT",
+      "at": "2026-11-30T08:51:22.756Z"
+    },
+    {
+      "scene": "zh-red-1440 sales order product suggestions",
+      "options": [
+        "SERVICE",
+        "STOCK-A"
+      ]
+    },
+    {
+      "shot": "02-sales-order-options-zh-red-1440.png",
+      "lang": "zh",
+      "theme": "red",
+      "width": 1440,
+      "hash": "#/trade-orders?company=DEFAULT",
+      "at": "2026-11-30T08:51:22.885Z"
+    },
+    {
+      "scene": "zh-red-1440 quote product suggestions",
+      "options": [
+        "SERVICE",
+        "STOCK-A"
+      ]
+    },
+    {
+      "shot": "03-quote-options-zh-red-1440.png",
+      "lang": "zh",
+      "theme": "red",
+      "width": 1440,
+      "hash": "#/trade-quotes?company=DEFAULT",
+      "at": "2026-11-30T08:51:24.290Z"
+    },
+    {
+      "scene": "zh-red-1440 invoice from PO-STOCK",
+      "rows": [
+        [
+          "#",
+          "税码（留空 = 唯一允许税码）",
+          "净额",
+          "税额",
+          "价税合计",
+          "可抵扣税额",
+          "费用 / 收入",
+          "入库成本"
+        ],
+        [
+          "L1",
+          "VAT",
+          "60.00",
+          "7.80",
+          "67.80",
+          "7.80",
+          "60.00",
+          "60.00"
+        ],
+        [
+          "Σ",
+          "60.00",
+          "7.80",
+          "67.80",
+          "7.80",
+          "60.00",
+          "60.00"
+        ]
+      ]
+    },
+    {
+      "shot": "04-invoice-from-stock-order-zh-red-1440.png",
+      "lang": "zh",
+      "theme": "red",
+      "width": 1440,
+      "hash": "#/trade-invoices?company=DEFAULT",
+      "at": "2026-11-30T08:51:25.607Z"
+    },
+    {
+      "scene": "zh-red-1440 saved notice link",
+      "dialogs": [],
+      "hash": "#/trade-invoices"
+    },
+    {
+      "scene": "zh-red-1440 dirty draft leave",
+      "dialogs": [
+        {
+          "type": "confirm",
+          "message": "订单草稿尚未保存。离开并放弃草稿？",
+          "response": "dismiss"
+        }
+      ],
+      "hash": "#/trade-orders?company=DEFAULT",
+      "draftOrderId": "PO-DIRTY-ZH"
+    },
+    {
+      "scene": "en-green-1440 purchase order product suggestions",
+      "options": [
+        "EXPENSE",
+        "STOCK-A"
+      ]
+    },
+    {
+      "shot": "01-purchase-order-options-en-green-1440.png",
+      "lang": "en",
+      "theme": "green",
+      "width": 1440,
+      "hash": "#/trade-orders?company=DEFAULT",
+      "at": "2026-11-30T08:51:30.627Z"
+    },
+    {
+      "scene": "en-green-1440 sales order product suggestions",
+      "options": [
+        "SERVICE",
+        "STOCK-A"
+      ]
+    },
+    {
+      "shot": "02-sales-order-options-en-green-1440.png",
+      "lang": "en",
+      "theme": "green",
+      "width": 1440,
+      "hash": "#/trade-orders?company=DEFAULT",
+      "at": "2026-11-30T08:51:30.762Z"
+    },
+    {
+      "scene": "en-green-1440 quote product suggestions",
+      "options": [
+        "SERVICE",
+        "STOCK-A"
+      ]
+    },
+    {
+      "shot": "03-quote-options-en-green-1440.png",
+      "lang": "en",
+      "theme": "green",
+      "width": 1440,
+      "hash": "#/trade-quotes?company=DEFAULT",
+      "at": "2026-11-30T08:51:32.108Z"
+    },
+    {
+      "scene": "en-green-1440 invoice from PO-STOCK",
+      "rows": [
+        [
+          "#",
+          "Tax code (blank = only allowed code)",
+          "Net",
+          "Tax",
+          "Gross",
+          "Deductible tax",
+          "Expense / revenue",
+          "Receipt cost"
+        ],
+        [
+          "L1",
+          "VAT",
+          "60.00",
+          "7.80",
+          "67.80",
+          "7.80",
+          "60.00",
+          "60.00"
+        ],
+        [
+          "Σ",
+          "60.00",
+          "7.80",
+          "67.80",
+          "7.80",
+          "60.00",
+          "60.00"
+        ]
+      ]
+    },
+    {
+      "shot": "04-invoice-from-stock-order-en-green-1440.png",
+      "lang": "en",
+      "theme": "green",
+      "width": 1440,
+      "hash": "#/trade-invoices?company=DEFAULT",
+      "at": "2026-11-30T08:51:33.392Z"
+    },
+    {
+      "scene": "en-green-1440 saved notice link",
+      "dialogs": [],
+      "hash": "#/trade-invoices"
+    },
+    {
+      "scene": "en-green-1440 dirty draft leave",
+      "dialogs": [
+        {
+          "type": "confirm",
+          "message": "The order draft is not saved. Leave and discard it?",
+          "response": "dismiss"
+        }
+      ],
+      "hash": "#/trade-orders?company=DEFAULT",
+      "draftOrderId": "PO-DIRTY-EN"
+    }
+  ]
+}

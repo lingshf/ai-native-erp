@@ -1,0 +1,9 @@
+snapshot	takenAt	kind	pid	ppid	depth	name	created	cpuSeconds	exe	cwd	cmdline	port	localAddress	note
+1	2026-11-30T00:49:14.5596442-08:00	node	39964	34908	0	node.exe	2026-11-28T22:38:45.0090480-08:00	0.406	[redacted]	[redacted]	[redacted]			
+1	2026-11-30T00:49:14.5596442-08:00	ancestor	34908	27528	1	pwsh.exe	2026-11-28T22:38:43.8785990-08:00	3.375	[redacted]	[redacted]	[redacted]			
+1	2026-11-30T00:49:14.5596442-08:00	node	33280	9096	0	node.exe	2026-11-28T22:38:45.7164680-08:00	0.328	[redacted]	[redacted]	[redacted]			
+1	2026-11-30T00:49:14.5596442-08:00	ancestor	9096	20676	1	pwsh.exe	2026-11-28T22:38:43.8785790-08:00	3.953	[redacted]	[redacted]	[redacted]			
+1	2026-11-30T00:49:14.5596442-08:00	node	30920	16080	0	node.exe	2026-11-28T22:38:46.8302420-08:00	0.844	[redacted]	[redacted]	[redacted]			
+1	2026-11-30T00:49:14.5596442-08:00	ancestor	16080	33280	1	cmd.exe	2026-11-28T22:38:46.7812710-08:00	0.031	[redacted]	[redacted]	[redacted]			
+1	2026-11-30T00:49:14.5596442-08:00	listen	none						[redacted]	[redacted]	[redacted]	4412		
+1	2026-11-30T00:49:14.5596442-08:00	listen	none						[redacted]	[redacted]	[redacted]	4173		

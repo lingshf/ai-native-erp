@@ -1,0 +1,37 @@
+snapshot	takenAt	kind	pid	ppid	depth	name	created	cpuSeconds	exe	cwd	cmdline	port	localAddress	note
+1	2026-11-30T00:49:40.9325825-08:00	node	39964	34908	0	node.exe	2026-11-28T22:38:45.0090480-08:00	0.406	[redacted]	[redacted]	[redacted]			
+1	2026-11-30T00:49:40.9325825-08:00	ancestor	34908	27528	1	pwsh.exe	2026-11-28T22:38:43.8785990-08:00	3.391	[redacted]	[redacted]	[redacted]			
+1	2026-11-30T00:49:40.9325825-08:00	node	33280	9096	0	node.exe	2026-11-28T22:38:45.7164680-08:00	0.328	[redacted]	[redacted]	[redacted]			
+1	2026-11-30T00:49:40.9325825-08:00	ancestor	9096	20676	1	pwsh.exe	2026-11-28T22:38:43.8785790-08:00	3.953	[redacted]	[redacted]	[redacted]			
+1	2026-11-30T00:49:40.9325825-08:00	node	30920	16080	0	node.exe	2026-11-28T22:38:46.8302420-08:00	0.844	[redacted]	[redacted]	[redacted]			
+1	2026-11-30T00:49:40.9325825-08:00	ancestor	16080	33280	1	cmd.exe	2026-11-28T22:38:46.7812710-08:00	0.031	[redacted]	[redacted]	[redacted]			
+1	2026-11-30T00:49:40.9325825-08:00	listen	none						[redacted]	[redacted]	[redacted]	4412		
+1	2026-11-30T00:49:40.9325825-08:00	listen	none						[redacted]	[redacted]	[redacted]	4173		
+2	2026-11-30T00:50:11.0516218-08:00	node	39964	34908	0	node.exe	2026-11-28T22:38:45.0090480-08:00	0.406	[redacted]	[redacted]	[redacted]			
+2	2026-11-30T00:50:11.0516218-08:00	ancestor	34908	27528	1	pwsh.exe	2026-11-28T22:38:43.8785990-08:00	3.391	[redacted]	[redacted]	[redacted]			
+2	2026-11-30T00:50:11.0516218-08:00	node	33280	9096	0	node.exe	2026-11-28T22:38:45.7164680-08:00	0.328	[redacted]	[redacted]	[redacted]			
+2	2026-11-30T00:50:11.0516218-08:00	ancestor	9096	20676	1	pwsh.exe	2026-11-28T22:38:43.8785790-08:00	3.953	[redacted]	[redacted]	[redacted]			
+2	2026-11-30T00:50:11.0516218-08:00	node	30920	16080	0	node.exe	2026-11-28T22:38:46.8302420-08:00	0.844	[redacted]	[redacted]	[redacted]			
+2	2026-11-30T00:50:11.0516218-08:00	ancestor	16080	33280	1	cmd.exe	2026-11-28T22:38:46.7812710-08:00	0.031	[redacted]	[redacted]	[redacted]			
+2	2026-11-30T00:50:11.0516218-08:00	listen	none						[redacted]	[redacted]	[redacted]	4412		
+2	2026-11-30T00:50:11.0516218-08:00	listen	none						[redacted]	[redacted]	[redacted]	4173		
+3	2026-11-30T00:50:41.0829080-08:00	node	39964	34908	0	node.exe	2026-11-28T22:38:45.0090480-08:00	0.406	[redacted]	[redacted]	[redacted]			
+3	2026-11-30T00:50:41.0829080-08:00	ancestor	34908	27528	1	pwsh.exe	2026-11-28T22:38:43.8785990-08:00	3.391	[redacted]	[redacted]	[redacted]			
+3	2026-11-30T00:50:41.0829080-08:00	node	33280	9096	0	node.exe	2026-11-28T22:38:45.7164680-08:00	0.328	[redacted]	[redacted]	[redacted]			
+3	2026-11-30T00:50:41.0829080-08:00	ancestor	9096	20676	1	pwsh.exe	2026-11-28T22:38:43.8785790-08:00	3.953	[redacted]	[redacted]	[redacted]			
+3	2026-11-30T00:50:41.0829080-08:00	node	30920	16080	0	node.exe	2026-11-28T22:38:46.8302420-08:00	0.844	[redacted]	[redacted]	[redacted]			
+3	2026-11-30T00:50:41.0829080-08:00	ancestor	16080	33280	1	cmd.exe	2026-11-28T22:38:46.7812710-08:00	0.031	[redacted]	[redacted]	[redacted]			
+3	2026-11-30T00:50:41.0829080-08:00	listen	none						[redacted]	[redacted]	[redacted]	4412		
+3	2026-11-30T00:50:41.0829080-08:00	listen	none						[redacted]	[redacted]	[redacted]	4173		
+4	2026-11-30T00:51:11.1009628-08:00	node	39964	34908	0	node.exe	2026-11-28T22:38:45.0090480-08:00	0.406	[redacted]	[redacted]	[redacted]			
+4	2026-11-30T00:51:11.1009628-08:00	ancestor	34908	27528	1	pwsh.exe	2026-11-28T22:38:43.8785990-08:00	3.391	[redacted]	[redacted]	[redacted]			
+4	2026-11-30T00:51:11.1009628-08:00	node	33280	9096	0	node.exe	2026-11-28T22:38:45.7164680-08:00	0.328	[redacted]	[redacted]	[redacted]			
+4	2026-11-30T00:51:11.1009628-08:00	ancestor	9096	20676	1	pwsh.exe	2026-11-28T22:38:43.8785790-08:00	3.953	[redacted]	[redacted]	[redacted]			
+4	2026-11-30T00:51:11.1009628-08:00	node	30920	16080	0	node.exe	2026-11-28T22:38:46.8302420-08:00	0.844	[redacted]	[redacted]	[redacted]			
+4	2026-11-30T00:51:11.1009628-08:00	ancestor	16080	33280	1	cmd.exe	2026-11-28T22:38:46.7812710-08:00	0.031	[redacted]	[redacted]	[redacted]			
+4	2026-11-30T00:51:11.1009628-08:00	node	18388	35628	0	node.exe	2026-11-30T00:51:03.1967190-08:00	6.234	C:\Program Files\nodejs\node.exe	C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\	"C:\Program Files\nodejs\node.exe" packages/infra/src/main.ts 			
+4	2026-11-30T00:51:11.1009628-08:00	ancestor	35628	50380	1	powershell.exe	2026-11-30T00:50:57.8381970-08:00	1.469	C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe	C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\	"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -File "C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\design\tasks\TORD-09-evidence\run-tord09.ps1" -Shots "C:\GithubCopilot\demo24-out\slot\shots" -Port 4412			
+4	2026-11-30T00:51:11.1009628-08:00	node	32520	35628	0	node.exe	2026-11-30T00:51:10.7958890-08:00	0.031	C:\Program Files\nodejs\node.exe	C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\	"C:\Program Files\nodejs\node.exe" C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\design\tasks\TORD-09-evidence\capture-tord09.mjs http://127.0.0.1:4412 C:\GithubCopilot\demo24-out\slot\shots 2026-11-30			
+4	2026-11-30T00:51:11.1009628-08:00	ancestor	35628	50380	1	powershell.exe	2026-11-30T00:50:57.8381970-08:00	1.469	C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe	C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\	"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -File "C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\design\tasks\TORD-09-evidence\run-tord09.ps1" -Shots "C:\GithubCopilot\demo24-out\slot\shots" -Port 4412			
+4	2026-11-30T00:51:11.1009628-08:00	listen	18388						[redacted]	[redacted]	[redacted]	4412	127.0.0.1	
+4	2026-11-30T00:51:11.1009628-08:00	listen	none						[redacted]	[redacted]	[redacted]	4173		

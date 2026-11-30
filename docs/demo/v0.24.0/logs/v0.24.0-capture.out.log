@@ -1,0 +1,19 @@
+day=2026-11-30 start=2026-11-30 00:50:58 -08:00
+web-dist: ok C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo24-app\packages\web\dist\index.html dist-index=2026-11-30T08:50:01.7778932Z head-commit=2026-11-30T08:43:51.0000000Z
+demo-account-path=C:\Users\shaoling\AppData\Local\Temp\erp-demo-74386a4e-f2b3-4d5e-8ef9-aed601aa2e14
+prepared C:\Users\shaoling\AppData\Local\Temp\erp-demo-74386a4e-f2b3-4d5e-8ef9-aed601aa2e14\demo.sqlite 2026
+ready port=4412 pid=18388 at=00:51:08
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+seed-tord09 ok order=PO-STOCK lines=[{"lineId":"L1","product":"STOCK-A","taxCode":"VAT","quantity":"5","unitPrice":"12","discountPercent":"0","taxableCharge":"0","lineNo":1,"net":6000,"tax":780,"gross":6780}]
+shot 01-purchase-order-options-zh-red-1440.png
+shot 02-sales-order-options-zh-red-1440.png
+shot 03-quote-options-zh-red-1440.png
+shot 04-invoice-from-stock-order-zh-red-1440.png
+shot 01-purchase-order-options-en-green-1440.png
+shot 02-sales-order-options-en-green-1440.png
+shot 03-quote-options-en-green-1440.png
+shot 04-invoice-from-stock-order-en-green-1440.png
+capture done shots=8
+capture exit 0
+port 4412 released
