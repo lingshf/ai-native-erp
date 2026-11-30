@@ -179,6 +179,26 @@ const spyWrites = () => {
   return () => [urls(replace), urls(push)];
 };
 
+// TORD-09: an active and a retired stock product, written like the expense product above.
+const stockProduct: TradeDto = {
+  kind: "tradeProduct",
+  code: "BOLT",
+  active: true,
+  revision: 1,
+  data: {
+    ...window2026,
+    name: "Fictional Bolt",
+    type: "stock",
+    expenseAccount: null,
+    revenueAccount: "6000",
+    inventoryAccount: "1310",
+    cogsAccount: "5000",
+    allowedTaxCodes: ["VAT"],
+    defaultDimensions: {},
+  },
+};
+const retiredStockProduct: TradeDto = { ...stockProduct, code: "OLDBOLT", active: false };
+
 export type { Handler };
 export {
   company,
@@ -199,4 +219,6 @@ export {
   fillOrder,
   save,
   spyWrites,
+  stockProduct,
+  retiredStockProduct,
 };

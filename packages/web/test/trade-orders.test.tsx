@@ -180,7 +180,7 @@ describe("trade orders", () => {
     await screen.findByRole("form", { name: t("tord.entry") });
     fireEvent.change(field("tord.orderId"), { target: { value: "PO-1" } });
     fireEvent.click(screen.getByRole("link", { name: label("zh", "tinv.title") }));
-    expect(confirm).toHaveBeenCalledWith(t("tord.leaveConfirm"));
+    expect(confirm.mock.calls).toEqual([[t("tord.leaveConfirm")]]);
     expect(window.location.hash).toBe("#/trade-orders");
     expect(field("tord.orderId").value).toBe("PO-1");
     confirm.mockReturnValue(true);
