@@ -719,3 +719,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D687 | 表 | 税的第一块选月度税结算：按税期汇总进项、销项，生成结算凭证，处理留抵与税款支付，迟到的更正按 OQ-05 归期 | [design/tasks/S36.md:181](tasks/S36.md) |
 | D688 | 表 | ② 存量本 Sprint 拆 `MasterSettings`（175 行）与 `TradePeriodAdmissio`… | [design/tasks/S36.md:182](tasks/S36.md) |
 | D689 | 表 | S35 回顾行动 2、3 由 PROC-11 写入模板 | [design/tasks/S36.md:183](tasks/S36.md) |
+| D690 | 表 | v0.24.0 Demo 的步骤 7–9 与 390 宽缺口按偏差接受，不补跑。理由：步骤 7 已到发票预览 | [design/tasks/S36.md:184](tasks/S36.md) |
+| D691 | 表 | v0.24.0 Demo 的过程偏差接受，不追溯补证：没做 12(a)/(b) 核对、命令不是逐字原文、截图没断言教学开… | [design/tasks/S36.md:185](tasks/S36.md) |
+| D692 | 表 | 经用户授权，v0.23.0（tag 指向 `7ac5841`）与 v0.24.0（tag 指向 `8e09e29`，La… | [design/tasks/S36.md:186](tasks/S36.md) |
+| D693 | 表 | 因 Actions 账单问题，按用户指示把仓库临时改为 public，让 CI 能运行 | [design/tasks/S36.md:187](tasks/S36.md) |
