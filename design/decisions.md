@@ -766,7 +766,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D734 | 表 | 先在原币用共享计算器算，再逐行逐构成换算，合计为行之和；half-up 精确整数 | [design/fx-design.md:666](fx-design.md) |
 | D735 | 表 | 现有金额列保持原币 | [design/fx-design.md:667](fx-design.md) |
 | D736 | 表 | 部分结算按累计配额取 H 份额（减去已消耗，含贷项）、各 U 桶按比例取份额，尾次吃尽 | [design/fx-design.md:668](fx-design.md) |
-| D737 | 表 | 贷项继承原发票汇率，核销到原发票已实现 0 | [design/fx-design.md:669](fx-design.md) |
+| D737 | 表 | 贷项继承原发票汇率 | [design/fx-design.md:669](fx-design.md) |
 | D738 | 表 | 重估：标准方法、按增量连续、三范围（items、cash、gl）分开 | [design/fx-design.md:670](fx-design.md) |
 | D739 | 表 | 新增版本化 `fx_settings`：已实现与未实现的收益、损失四个科目；缺设置拒绝 | [design/fx-design.md:671](fx-design.md) |
 | D740 | 表 | 新适配器 `FX: ["AP","AR"]`，期间模块 `trade` | [design/fx-design.md:672](fx-design.md) |
@@ -805,4 +805,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D773 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
 | D774 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
 | D775 | 表 | INV-09 迁移 023 在 200k 规模下冷启动 migrate() 实测 10,321 ms，略超 10 s 预… | [design/tasks/S36.md:192](tasks/S36.md) |
-| D776 | 表 | 外币 H、U 的释放，所有动作（结算、核销、原发票贷项）一律按累计舍入式取份额：round(H₀×累计消耗/G) − 已… | [design/tasks/S36.md:193](tasks/S36.md) |
+| D776 | 表 | 外币 H 的释放，所有动作（结算、核销、原发票贷项）一律按累计舍入式取份额：round(H₀×累计消耗/G) − 已消耗 | [design/tasks/S36.md:193](tasks/S36.md) |
