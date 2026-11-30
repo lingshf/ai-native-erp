@@ -6,9 +6,40 @@
 
 ## [Unreleased]
 
-### 新增
+## [0.24.0] - 待定
 
-- 订单与报价支持库存商品（FEAT-04，TORD-09）：采购订单的商品建议列出启用的费用与库存商品，销售订单与销售报价列出启用的服务与库存商品。保存订单或报价不检查在库、不预留；从订单开票时库存行按剩余数量带入，过账按现有库存规则入库或按 FIFO 结转成本，在库不足时过账被拒绝，订单不受影响。订单保存提示中的“前往发票页”外观与行为不变。
+> **草稿（RC1）**：未发布，没有 tag，没有 GitHub Release；tag 与 Release 须等协调者授权。tag 目标按 D21 与 `docs/release/README.md` 第 4 步：RC PR 合并后、该 squash 提交的 main Full 为绿时，打在该 squash 提交上。
+>
+> **版本号**：minor（0.23.0 → 0.24.0）：S35 的订单与报价支持库存商品（FEAT-04，TORD-09）。**v0.23.0 此时尚未打 tag**（等用户授权）；本版范围起点是 v0.23.0 的预期 tag 目标 `7ac584178526162fcd3fb86dadb55966816dbeb1`（[#502](https://github.com/lingshf/ai-native-erp/pull/502) 的 squash 提交），以 `git rev-list --first-parent 7ac584178526162fcd3fb86dadb55966816dbeb1..5794792563673e68aa3af186e4c750658015d62c` 取得 9 个提交。如果 v0.23.0 最终打在别处，起点与本节须重新核对。
+>
+> **RC 范围终点**固定为完整 SHA `5794792563673e68aa3af186e4c750658015d62c`（[#511](https://github.com/lingshf/ai-native-erp/pull/511)，S35 评审与回顾，main 上该提交的 Full 为绿，run [46382151084](https://github.com/lingshf/ai-native-erp/actions/runs/46382151084)）。
+>
+> **迁移与依赖**：与 v0.23.0 相比**没有新迁移、没有依赖变化**（`git diff --name-only 7ac584178526162fcd3fb86dadb55966816dbeb1 5794792563673e68aa3af186e4c750658015d62c -- packages/infra/migrations package.json package-lock.json` 输出为空）。已升级到 022 的账套可直接使用。
+>
+> **范围核对**：该范围内 `packages` 有 8 个文件（+562/−4）：#510 有 6 个（`packages/web` 5 个、`packages/infra` 1 个测试），#507、#508 各有 1 个 `packages/infra/test/tooling` 测试；`scripts` 与 `.github` 的改动来自 #506–#508 的 CI 与工具改动，另有 `scripts/test-shard-weights.json` 由 #507、#508、#510 各改一次（只影响 CI 分片均衡）。逐个 first-parent 提交的归属见下。
+
+### Added（用户可见）
+
+- **订单与报价支持库存商品（FEAT-04，TORD-09，[#510](https://github.com/lingshf/ai-native-erp/pull/510)，合并提交 `c2e4abef4b948559a0e873cbe8f9fd3d1f953eb3`，main Full run [46380464056](https://github.com/lingshf/ai-native-erp/actions/runs/46380464056)）**：
+  - 采购订单页的商品建议列出启用的费用商品与库存商品；销售订单页与销售报价页列出启用的服务商品与库存商品；停用的商品不列出（`packages/web/src/trade-orders/order-option-lists.tsx:15`、`:21`；用例 `packages/web/test/trade-orders-stock.test.tsx:86`、`:93`）。
+  - 保存订单或报价不检查在库、不预留；从订单开票时库存行按剩余数量带入，过账按现有库存规则入库或按 FIFO 结转成本，在库不足时过账被拒绝，订单不受影响（用例 `packages/infra/test/application/trade-order-stock-invoicing.test.ts`，真实 SQLite）。
+  - 订单保存提示里的“前往发票页”改由路由打开（`packages/web/src/trade-orders/order-messages.tsx:45`）：点击不再弹“草稿未保存”确认；有未保存草稿时离开仍只确认一次（用例 `trade-orders-stock.test.tsx:98`、`packages/web/test/trade-orders.test.tsx:183`）。文字与位置不变。
+  - v0.23.0 及更早，订单页的商品建议只列费用（采购）或服务（销售）商品；库存商品只能在发票上按编码录入。用户文档已同步（[库存与成本](docs/user/inventory.md)、[贸易](docs/user/trade.md)）。
+
+### Changed（无用户可见变化）
+
+- **CI-04（S35，D680，[#506](https://github.com/lingshf/ai-native-erp/pull/506)，合并提交 `be6c07d386ab2a0c64badfb99c141de46ca4d477`）**：`node scripts/gen-decisions-index.mjs --check` 进入 PR `verify` 与 main Full（`.github/workflows/ci.yml`、`full.yml`）；决定索引过期会让检查失败。
+- **PROC-10（[#507](https://github.com/lingshf/ai-native-erp/pull/507)，合并提交 `cdc0e819b955403f4825f0926125644b9899ad65`）**：新增 `scripts/r3/dialogs.mjs`（R3 取证脚本共用的对话框监听模块）与 `packages/infra/test/tooling/r3-dialogs.test.ts`；只影响开发取证工具。
+- **CI-05（S35，D681、D682，[#508](https://github.com/lingshf/ai-native-erp/pull/508)，合并提交 `c39b0cdb56d3491cc352fbe8c4e8b6905b99299a`）**：新增 Windows 工件工作流 `.github/workflows/demo-deps-windows.yml` 与 `scripts/demo/` 下三个脚本（`pack-deps.mjs`、`fetch-deps.ps1`、`selftest-fetch-deps.mjs`），把锁定依赖打包成 Demo 用的工件，供本机 Demo 不再在本机 `npm ci`；同时改 `docs/demo/TEMPLATE.md` 与 `docs/release/README.md`。这是发布 / Demo 流程工具，不是产品行为。
+- **测试分片权重（`scripts/test-shard-weights.json`）**：#507、#508、#510 各更新了该文件，只影响 CI 分片的耗时均衡。
+- **PROC-09（[#509](https://github.com/lingshf/ai-native-erp/pull/509)，合并提交 `93c051dd2ed5b8a5c422858c370ce558a8ef9fe9`）**：任务书模板新增条款（跳转、R3 对话框、夹具时间与 ID），只改 `design/`。
+- **只改 `design/` 的 PR，不需要单独条目**：[#503](https://github.com/lingshf/ai-native-erp/pull/503)（`cac38536021cd8e1a088679c72c7b09ffdef4793`，S34 收尾）、[#504](https://github.com/lingshf/ai-native-erp/pull/504)（`1fb06d3b1293728f299871bbcff22a4cf50d61b5`，S35 计划）、[#505](https://github.com/lingshf/ai-native-erp/pull/505)（`92a8bca5198b5c0bded104d646f2907a7e768a1e`，TORD-09、PROC-10、CI-05 任务书）、[#511](https://github.com/lingshf/ai-native-erp/pull/511)（`5794792563673e68aa3af186e4c750658015d62c`，S35 评审与回顾）。
+
+### 已知限制
+
+- 订单与报价的商品建议包含库存商品，但不显示在库数量；保存时不检查、不预留库存，在库不足要到发票过账才被拒绝（有意，D676）。
+- 本版 Demo 尚未运行：按 S34 行动 3，须用 CI-05 的依赖包与新模板，并在协调者批准的 D442 时段内运行，见 [docs/demo/v0.24.0](docs/demo/v0.24.0/README.md)。
+- 库存首版的限制（暂估、盘点、期初库存、负库存、仓库、其他成本方法等）不变，见 `[0.23.0]` 与[库存与成本](docs/user/inventory.md)。
 
 ## [0.23.0] - 待定
 
@@ -824,7 +855,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/lingshf/ai-native-erp/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/lingshf/ai-native-erp/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/lingshf/ai-native-erp/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/lingshf/ai-native-erp/compare/v0.20.0...v0.21.0
