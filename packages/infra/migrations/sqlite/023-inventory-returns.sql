@@ -38,8 +38,17 @@ SELECT sequence,company_id,kind,product_id,accounting_date,document_id,line_id,
   quantity_micros,cost_minor,journal_id,reverses_sequence FROM inventory_movements ORDER BY sequence;
 
 -- §15.4 D700 step 3: drop the old table and take its name (self references now point here).
+-- With foreign keys on, DROP TABLE first deletes every old row and seeks each one's children by
+-- the single referencing column; these three indexes, dropped after the rename, make each lookup
+-- a seek instead of a scan (the layer and consumption keys lead with company_id).
+CREATE INDEX inventory_rebuild_layers ON inventory_layers(sequence);
+CREATE INDEX inventory_rebuild_consumptions ON inventory_consumptions(movement_sequence);
+CREATE INDEX inventory_rebuild_sources ON inventory_movements_new(source_sequence);
 DROP TABLE inventory_movements;
 ALTER TABLE inventory_movements_new RENAME TO inventory_movements;
+DROP INDEX inventory_rebuild_layers;
+DROP INDEX inventory_rebuild_consumptions;
+DROP INDEX inventory_rebuild_sources;
 
 -- §15.4 "其他列、外键与两个索引": the two 021 indexes, unchanged.
 CREATE INDEX inventory_movements_product_date ON inventory_movements(company_id,product_id,accounting_date,sequence);

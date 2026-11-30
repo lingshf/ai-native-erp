@@ -42,8 +42,7 @@ beforeAll(async () => {
   directory = await mkdtemp(join(tmpdir(), "erp-inv09-storage-"));
   source = join(directory, "source.sqlite");
   await postedStockLedger(source);
-  // Seeding and posting three invoices exceed the default hook timeout under a loaded full suite.
-}, 60_000);
+});
 afterAll(async () => {
   if (directory) await rm(directory, { recursive: true, force: true });
 });

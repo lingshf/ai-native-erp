@@ -37,8 +37,7 @@ beforeAll(async () => {
   sources.stock = join(directory, "stock.sqlite");
   await postedTradeLedger(sources.trade);
   await postedStockLedger(sources.stock);
-  // Two posted ledgers exceed the default hook timeout under a loaded full suite.
-}, 120_000);
+});
 afterAll(async () => {
   if (directory) await rm(directory, { recursive: true, force: true });
 });
@@ -185,6 +184,42 @@ function undone(db: Database.Database, write: () => void) {
     db.exec("ROLLBACK TO attempt; RELEASE attempt");
   }
 }
+/**
+ * Copies every non-inventory row of company `from` to `to` in one transaction, foreign keys
+ * checked at commit. A table whose INSERT trigger reads rows not yet copied is retried after the
+ * others; each failed statement rolls back alone.
+ */
+function cloneCompany(db: Database.Database, from: string, to: string) {
+  const tables = db
+    .prepare(
+      "SELECT t.name FROM sqlite_schema t WHERE t.type='table' AND t.name NOT LIKE 'inventory%' AND EXISTS (SELECT 1 FROM pragma_table_info(t.name) WHERE name='company_id') ORDER BY t.rowid",
+    )
+    .pluck()
+    .all() as string[];
+  db.transaction(() => {
+    db.pragma("defer_foreign_keys = ON");
+    let pending = tables;
+    while (pending.length) {
+      const failed = pending.filter((table) => !copiedCompanyRows(db, table, from, to));
+      expect(failed.length, `cannot clone ${failed.join(", ")}`).toBeLessThan(pending.length);
+      pending = failed;
+    }
+  })();
+}
+function copiedCompanyRows(db: Database.Database, table: string, from: string, to: string) {
+  const columns = (
+    db.prepare("SELECT name FROM pragma_table_info(?)").pluck().all(table) as string[]
+  ).map((column) => `"${column}"`);
+  const values = columns.map((column) => (column === '"company_id"' ? "@to" : column));
+  try {
+    db.prepare(
+      `INSERT INTO "${table}"(${columns}) SELECT ${values} FROM "${table}" WHERE company_id=@from`,
+    ).run({ from, to });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 interface Ledger {
   readonly db: Database.Database;
@@ -304,37 +339,32 @@ describe("023 constraints", () => {
   });
 });
 
-// Two companies with the same invoice, line and product: the trigger, not the single-column
-// foreign key, keeps a return's source in its own company. Foreign keys are off only because
-// the second company has none of the master data; PRAGMA foreign_keys is a no-op in a transaction.
+// Two companies with the same invoice, line, product and credit: the trigger, not the
+// single-column foreign key, keeps a return's source in its own company. Foreign keys stay on.
 it("023 return source other company", async () => {
   const filename = join(directory, "other-company.sqlite");
   await copyFile(sources.stock, filename);
   const db = new Database(filename);
   try {
-    db.pragma("foreign_keys = OFF");
-    db.exec(
-      "CREATE TEMP TABLE bolt AS SELECT * FROM trade_products WHERE company_id='DEFAULT' AND code='BOLT'; UPDATE temp.bolt SET company_id='OTHER'; INSERT INTO trade_products SELECT * FROM temp.bolt",
-    );
-    const issue = db
-      .prepare("SELECT * FROM inventory_movements WHERE kind='issue' ORDER BY sequence LIMIT 1")
-      .get() as Row;
+    db.pragma("foreign_keys = ON");
+    const issue = withCredit(db, "issue", fixedId(903));
+    cloneCompany(db, "DEFAULT", "OTHER");
     const other = { ...issue, company_id: "OTHER" };
     const otherIssue = insertMovement(db, other, { kind: "issue" });
     const otherReturn = (source: unknown) =>
       insertMovement(db, other, {
         kind: "sales_return",
-        credit_id: fixedId(903),
+        credit_id: issue.credit_id,
         source_sequence: source,
       });
     const count = () => db.prepare("SELECT count(*) FROM inventory_movements").pluck().get();
     const before = count();
 
+    expect(() => undone(db, () => otherReturn(otherIssue))).not.toThrow();
     expect(() => undone(db, () => otherReturn(issue.sequence))).toThrow(
       "inventory return must come from a movement of its line",
     );
     expect(count()).toBe(before);
-    expect(() => undone(db, () => otherReturn(otherIssue))).not.toThrow();
   } finally {
     db.close();
   }
