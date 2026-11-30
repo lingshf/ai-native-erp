@@ -1,6 +1,6 @@
 # INV-12 库存退货：调整页、文案与文档
 
-- Sprint：S36（[计划](S36.md#invb-des-与-inv-b-开发)；[库存设计 §15.11](../inventory-design.md#1511-界面d705)）　依赖：INV-11 已合并　建议分支：`inv-12-inventory-returns-ui`
+- Sprint：S36（[计划](S36.md#invb-des-与-inv-b-开发)；[库存设计 §15.11](../inventory-design.md#1511-界面d707)）　依赖：INV-11 已合并　建议分支：`inv-12-inventory-returns-ui`
 - 冲突域（逐个列文件）：
   - 页面：`packages/web/src/trade-adjustments/action-allocation-tab.tsx`（“实物退货”标签）、`action-result-tab.tsx`（`CreditLinesTable` 两列）、`action-commands.ts` / `action-draft.ts`（库存行固定发送 `movement:"return"`）；
   - 拒绝：`packages/web/src/trade-invoices/inventory-rejection.ts`（新原因与 `laterCredits` 解析）、`inventory-rejection-view.tsx`（纯文本列出后续贷项）；
@@ -23,7 +23,7 @@
 
 ## 设计决定（产品负责人）
 
-按 [§15.11](../inventory-design.md#1511-界面d705)（D705）：
+按 [§15.11](../inventory-design.md#1511-界面d707)（D707）：
 
 1. 库存商品行在分配页签显示只读 `Badge`“实物退货 / Physical return”；命令固定带 `movement:"return"`，用户无法关闭。
 2. 结果页签的 `CreditLinesTable` 在有库存行时多两列：退货成本、毛利影响（销售为 −(净额 − 退货成本)，采购为“—”）；凭证预览不改组件。

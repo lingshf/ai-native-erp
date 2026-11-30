@@ -723,15 +723,17 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D691 | 表 | v0.24.0 Demo 的过程偏差接受，不追溯补证：没做 12(a)/(b) 核对、命令不是逐字原文、截图没断言教学开… | [design/tasks/S36.md:185](tasks/S36.md) |
 | D692 | 表 | 经用户授权，v0.23.0（tag 指向 `7ac5841`）与 v0.24.0（tag 指向 `8e09e29`，La… | [design/tasks/S36.md:186](tasks/S36.md) |
 | D693 | 表 | 因 Actions 账单问题，按用户指示把仓库临时改为 public，让 CI 能运行 | [design/tasks/S36.md:187](tasks/S36.md) |
-| D694 | 表 | 贷项行加可选 `movement:"return"` | [design/inventory-design.md:654](inventory-design.md) |
-| D695 | 表 | 采购退货 `purchase_return` 只扣源入库层，按 D650 舍入 | [design/inventory-design.md:655](inventory-design.md) |
-| D696 | 表 | 销售退货 `sales_return` 按消耗逆序、累计配额舍入取成本 | [design/inventory-design.md:656](inventory-design.md) |
-| D697 | 表 | 移动加四种种类与 `credit_id`、`source_sequence` 两列及配套检查、触发器、部分索引 | [design/inventory-design.md:657](inventory-design.md) |
-| D698 | 表 | 迁移 023 以 12 步重建移动表，层与消耗只换触发器；按 D657 出 020 全链与 022 紧邻两条证据 | [design/inventory-design.md:658](inventory-design.md) |
-| D699 | 表 | 退货记在贷项日、按 R2 校验；退货冲回按 R4 | [design/inventory-design.md:659](inventory-design.md) |
-| D700 | 表 | 贷项取消按 `credit_id` 冲回退货 | [design/inventory-design.md:660](inventory-design.md) |
-| D701 | 表 | 退货成本进同一张贷项凭证：采购贷存货、尾差记销货成本；销售借存货、贷销货成本；按 D662 分组，零行不写 | [design/inventory-design.md:661](inventory-design.md) |
-| D702 | 表 | 退货计划进指纹与预览；C1 成功、C2 过期、C3 先报层不足 | [design/inventory-design.md:662](inventory-design.md) |
-| D703 | 表 | 子账查询纳入新种类，核对公式不变，守恒不变式覆盖退货 | [design/inventory-design.md:663](inventory-design.md) |
-| D704 | 表 | 不支持情形：仅价格贷项、非库存行带 `movement`、期初项、已取消发票，各有验收 | [design/inventory-design.md:664](inventory-design.md) |
-| D705 | 表 | 界面沿用调整页：只读“实物退货”标签、退货成本与毛利影响两列、拒绝文案与教学文案 | [design/inventory-design.md:665](inventory-design.md) |
+| D694 | 表 | REFAC-45 占用 D442 本机时段 1，实跑任务书 R3、R4、R6、R7 的 node 驱动、测量和构建 | [design/tasks/S36.md:188](tasks/S36.md) |
+| D695 | 表 | R7 不调用 bundle-measure.mjs 本体，因为它的 buildSide 会无条件执行 npm ci | [design/tasks/S36.md:189](tasks/S36.md) |
+| D696 | 表 | 贷项行加可选 `movement:"return"` | [design/inventory-design.md:654](inventory-design.md) |
+| D697 | 表 | 采购退货 `purchase_return` 只扣源入库层，按 D650 舍入 | [design/inventory-design.md:655](inventory-design.md) |
+| D698 | 表 | 销售退货 `sales_return` 按消耗逆序、累计配额舍入取成本 | [design/inventory-design.md:656](inventory-design.md) |
+| D699 | 表 | 移动加四种种类与 `credit_id`、`source_sequence` 两列及配套检查、触发器、部分索引 | [design/inventory-design.md:657](inventory-design.md) |
+| D700 | 表 | 迁移 023 以 12 步重建移动表，层与消耗只换触发器；按 D657 出 020 全链与 022 紧邻两条证据 | [design/inventory-design.md:658](inventory-design.md) |
+| D701 | 表 | 退货记在贷项日、按 R2 校验；退货冲回按 R4 | [design/inventory-design.md:659](inventory-design.md) |
+| D702 | 表 | 贷项取消按 `credit_id` 冲回退货 | [design/inventory-design.md:660](inventory-design.md) |
+| D703 | 表 | 退货成本进同一张贷项凭证：采购贷存货、尾差记销货成本；销售借存货、贷销货成本；按 D662 分组，零行不写 | [design/inventory-design.md:661](inventory-design.md) |
+| D704 | 表 | 退货计划进指纹与预览；C1 成功、C2 过期、C3 先报层不足 | [design/inventory-design.md:662](inventory-design.md) |
+| D705 | 表 | 子账查询纳入新种类，核对公式不变，守恒不变式覆盖退货 | [design/inventory-design.md:663](inventory-design.md) |
+| D706 | 表 | 不支持情形：仅价格贷项、非库存行带 `movement`、期初项、已取消发票，各有验收 | [design/inventory-design.md:664](inventory-design.md) |
+| D707 | 表 | 界面沿用调整页：只读“实物退货”标签、退货成本与毛利影响两列、拒绝文案与教学文案 | [design/inventory-design.md:665](inventory-design.md) |

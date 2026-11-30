@@ -1,6 +1,6 @@
 # INV-09 库存退货：迁移 023 与存储
 
-- Sprint：S36（[计划](S36.md#invb-des-与-inv-b-开发)；[库存设计 §15](../inventory-design.md#15-inv-b-库存退货与贷项d694d705)）　依赖：INVB-DES 合并　建议分支：`inv-09-inventory-returns-schema`
+- Sprint：S36（[计划](S36.md#invb-des-与-inv-b-开发)；[库存设计 §15](../inventory-design.md#15-inv-b-库存退货与贷项d696d707)）　依赖：INVB-DES 合并　建议分支：`inv-09-inventory-returns-schema`
 - 冲突域（逐个列文件）：
   - 新增迁移：`packages/infra/migrations/sqlite/023-inventory-returns.sql`（S36 唯一迁移，D685）；
   - 迁移执行器：`packages/infra/src/storage/migrations.ts`（`filenames` 加 023；`rebuildingParent` 泛化为“迁移文件 → 被重建的父表”；`inventoryNames` 加入新索引与触发器）；
@@ -23,7 +23,7 @@
 
 ## 设计决定（产品负责人）
 
-按 [§15.4](../inventory-design.md#154-种类schema-与迁移-023d697d698)（D697、D698）、[§15.7](../inventory-design.md#157-取消与依赖d700)（D700）、[§15.9](../inventory-design.md#159-核对历史与重放d703)（D703）：
+按 [§15.4](../inventory-design.md#154-种类schema-与迁移-023d699d700)（D699、D700）、[§15.7](../inventory-design.md#157-取消与依赖d702)（D702）、[§15.9](../inventory-design.md#159-核对历史与重放d705)（D705）：
 
 1. 023 以 12 步重建 `inventory_movements`：先删层与消耗的两个触发器，再建新表、复制、删旧表、改名，重建索引与全部触发器；层表与消耗表不重建。草案见 §15.4，约束逐项对照见同节表格。
 2. 执行器：`rebuildingParent` 的参数改为被重建的表名，由“迁移文件 → 表名”的映射决定（021 → `trade_products`，023 → `inventory_movements`）；之后检查该表与全部引用它的子表 `foreign_key_check` 为空，否则整个迁移事务回滚（沿用 `:480-487` 的注释口径）。

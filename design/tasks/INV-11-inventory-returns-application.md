@@ -1,6 +1,6 @@
 # INV-11 库存退货：贷项命令、过账与取消
 
-- Sprint：S36（[计划](S36.md#invb-des-与-inv-b-开发)；[库存设计 §15](../inventory-design.md#15-inv-b-库存退货与贷项d694d705)）　依赖：INV-09、INV-10 已合并　建议分支：`inv-11-inventory-returns-application`
+- Sprint：S36（[计划](S36.md#invb-des-与-inv-b-开发)；[库存设计 §15](../inventory-design.md#15-inv-b-库存退货与贷项d696d707)）　依赖：INV-09、INV-10 已合并　建议分支：`inv-11-inventory-returns-application`
 - 冲突域（逐个列文件）：
   - 契约：`packages/core/src/contracts/trade-documents.ts`（贷项行可选 `movement:"return"`；预览 `creditLines` 加 `returnCost`、`marginEffect`；取消拒绝参数加 `laterCredits`）；
   - 领域规则名：`packages/core/src/domain/trade-documents.ts`（`:34` 一带加 `inventoryReturnLayerShort`）；
@@ -24,14 +24,14 @@
 
 ## 设计决定（产品负责人）
 
-按 §15.1–§15.10（D694–D704）：
+按 §15.1–§15.10（D696–D706）：
 
-1. 契约：`movement` 可选，取值只有 `"return"`；非库存行带它时报形状错误，路径 `lines.<i>.movement`（D694）。响应只加字段，请求的严格 schema 只加这一可选字段，旧请求逐字兼容。
-2. 退货计划：采购按源入库层（INV-10 `purchaseReturnCost`）；销售按源出库消耗（INV-10 `salesReturnPlan`，累计量来自 INV-09 的读取）。计划进入 `ctx.dependencies` 与预览（D702）。
-3. 过账（D701）：采购行贷存货（层科目、层成本），尾差记商品在原发票日配置的销货成本科目；销售另加“借存货 / 贷销货成本”，按 D662 分组；零行不写，移动照写；同一张凭证。
+1. 契约：`movement` 可选，取值只有 `"return"`；非库存行带它时报形状错误，路径 `lines.<i>.movement`（D696）。响应只加字段，请求的严格 schema 只加这一可选字段，旧请求逐字兼容。
+2. 退货计划：采购按源入库层（INV-10 `purchaseReturnCost`）；销售按源出库消耗（INV-10 `salesReturnPlan`，累计量来自 INV-09 的读取）。计划进入 `ctx.dependencies` 与预览（D704）。
+3. 过账（D703）：采购行贷存货（层科目、层成本），尾差记商品在原发票日配置的销货成本科目；销售另加“借存货 / 贷销货成本”，按 D662 分组；零行不写，移动照写；同一张凭证。
 4. 写入：在动作写入之后、审计之前写库存（D656，`credit_id` 的父记录已存在）。
-5. 取消：贷项取消按 `credit_id` 生成冲回；R5/R6 扩展为单据组，拒绝参数含 `laterDocuments` 与 `laterCredits`（D700）。
-6. 日期：退货按 R2 校验贷项日；冲回按 R4（D699）。
+5. 取消：贷项取消按 `credit_id` 生成冲回；R5/R6 扩展为单据组，拒绝参数含 `laterDocuments` 与 `laterCredits`（D702）。
+6. 日期：退货按 R2 校验贷项日；冲回按 R4（D701）。
 7. 错误：`INVENTORY_RETURN_LAYER_SHORT {product, available, required}` 在比较指纹之前检查（C3）。
 
 用户可见变化：接口层面——贷项命令接受 `movement:"return"`，库存商品行可以贷项退货；预览多出退货成本与毛利影响字段；取消拒绝多出 `laterCredits`。页面变化由 INV-12 交付。
@@ -65,7 +65,7 @@
 
 ## 不在范围
 
-页面与文案（INV-12）、基准（INV-13）、仅价格折让（D694 否决）。
+页面与文案（INV-12）、基准（INV-13）、仅价格折让（D696 否决）。
 
 ## 验收标准
 

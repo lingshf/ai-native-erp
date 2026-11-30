@@ -1,6 +1,6 @@
 # INV-10 库存退货：成本计算纯函数
 
-- Sprint：S36（[计划](S36.md#invb-des-与-inv-b-开发)；[库存设计 §15](../inventory-design.md#15-inv-b-库存退货与贷项d694d705)）　依赖：INVB-DES 合并（可与 INV-09 并行）　建议分支：`inv-10-inventory-returns-domain`
+- Sprint：S36（[计划](S36.md#invb-des-与-inv-b-开发)；[库存设计 §15](../inventory-design.md#15-inv-b-库存退货与贷项d696d707)）　依赖：INVB-DES 合并（可与 INV-09 并行）　建议分支：`inv-10-inventory-returns-domain`
 - 冲突域（逐个列文件）：
   - 新增：`packages/core/src/domain/inventory-returns.ts`；
   - 新增测试：`packages/core/test/domain/inventory-returns.test.ts`；`scripts/test-shard-weights.json` 追加一行（与其他改权重的切片按合并顺序串行）；
@@ -16,7 +16,7 @@
 
 ## 设计决定（产品负责人）
 
-按 [§15.2](../inventory-design.md#152-采购退货成本与上限d695)（D695）与 [§15.3](../inventory-design.md#153-销售退货成本拆分舍入与新层d696)（D696）：
+按 [§15.2](../inventory-design.md#152-采购退货成本与上限d697)（D697）与 [§15.3](../inventory-design.md#153-销售退货成本拆分舍入与新层d698)（D698）：
 
 1. `purchaseReturnCost(layer, quantity)`：输入层的剩余量与剩余成本、退货量；退货量 > 剩余量时返回“层不足”结果（含可用量），否则按 D650 返回成本。
 2. `salesReturnPlan(consumptions, previousReturned, quantity)`：输入原出库的消耗（层序、科目、数量、成本）、此前未取消的累计退货量与本次退货量；按消耗逆序分配，按累计配额舍入，返回按科目合计的 `{account, quantity, cost, parts}` 列表；累计超过原出库量时返回“超量”结果（应用层已先由可贷数量拦住，这里是防御）。
