@@ -199,13 +199,13 @@ function cloneCompany(db: Database.Database, from: string, to: string) {
     .pluck()
     .all() as string[];
   const globalKeys = globalKeyColumns(db, tables);
-  const marker = unusedFirstCharacter(db, globalKeys);
+  const firsts = freshFirstCharacters(db, globalKeys);
   db.transaction(() => {
     db.pragma("defer_foreign_keys = ON");
     let pending = tables;
     while (pending.length) {
       const failed = pending.filter(
-        (table) => !copiedCompanyRows(db, table, globalKeys, { from, to, marker }),
+        (table) => !copiedCompanyRows(db, table, globalKeys, { from, to, firsts }),
       );
       expect(failed.length, `cannot clone ${failed.join(", ")}`).toBeLessThan(pending.length);
       pending = failed;
@@ -214,36 +214,43 @@ function cloneCompany(db: Database.Database, from: string, to: string) {
       db.prepare(`SELECT count(*) FROM "${table}" WHERE company_id=?`).pluck().get(company);
     for (const table of tables) expect(rows(table, to), table).toBe(rows(table, from));
   })();
-  return (id: string) => `${marker}${id.slice(1)}`;
+  return (id: string) => `${firsts.get(id[0] as string)}${id.slice(1)}`;
 }
 /**
- * A first character no value of any `globalKeys` column starts with: putting it in front of
- * such a value is one-to-one and never meets an existing value.
+ * Gives each first character of a `globalKeys` value its own character that no such value starts
+ * with: swapping the first character this way is one-to-one and never meets an existing value.
  */
-function unusedFirstCharacter(db: Database.Database, globalKeys: ReadonlySet<string>) {
+function freshFirstCharacters(db: Database.Database, globalKeys: ReadonlySet<string>) {
   const used = new Set<string>();
   for (const key of globalKeys) {
     const [table, column] = key.split(".");
-    const firsts = db
+    const starts = db
       .prepare(`SELECT DISTINCT substr("${column}",1,1) FROM "${table}"`)
       .pluck()
       .all() as (string | null)[];
-    for (const first of firsts) if (first) used.add(first);
+    for (const start of starts) if (start) used.add(start);
   }
-  const marker = [..."xyzwvutsrq"].find((candidate) => !used.has(candidate));
-  expect(marker, "a free first character").toBeDefined();
-  return marker as string;
+  const fresh = [..."ghijklmnopqrstuvwxyzGHIJKLMNOPQRSTUVWXYZ"].filter((c) => !used.has(c));
+  expect(fresh.length, "free first characters").toBeGreaterThanOrEqual(used.size);
+  return new Map([...used].map((first, index) => [first, fresh[index] as string]));
 }
 /**
  * Copies the rows of `table` in insertion order (journal seals chain their turnover); an INTEGER
- * PRIMARY KEY gets a new rowid and every `globalKeys` column the first character `marker`, so
+ * PRIMARY KEY gets a new rowid and every `globalKeys` column its first character from `firsts`, so
  * ids unique across companies stay unique.
  */
+const sqlText = (text: string) => `'${text.replaceAll("'", "''")}'`;
+/** SQL for `column` with its first character swapped by `firsts`. */
+function swapFirst(column: string, firsts: ReadonlyMap<string, string>) {
+  if (!firsts.size) return `"${column}"`;
+  const cases = [...firsts].map(([old, fresh]) => `WHEN ${sqlText(old)} THEN ${sqlText(fresh)}`);
+  return `CASE substr("${column}",1,1) ${cases.join(" ")} END||substr("${column}",2)`;
+}
 function copiedCompanyRows(
   db: Database.Database,
   table: string,
   globalKeys: ReadonlySet<string>,
-  { from, to, marker }: { from: string; to: string; marker: string },
+  { from, to, firsts }: { from: string; to: string; firsts: ReadonlyMap<string, string> },
 ) {
   const columns = db
     .prepare(
@@ -253,7 +260,7 @@ function copiedCompanyRows(
     .all({ table }) as string[];
   const value = (column: string) => {
     if (column === "company_id") return "@to";
-    if (globalKeys.has(`${table}.${column}`)) return `'${marker}'||substr("${column}",2)`;
+    if (globalKeys.has(`${table}.${column}`)) return swapFirst(column, firsts);
     return `"${column}"`;
   };
   const inOrder = db.prepare("SELECT wr FROM pragma_table_list(?)").pluck().get(table)
@@ -414,8 +421,8 @@ describe("023 constraints", () => {
   });
 });
 
-// The clone helper itself: ids that already start with any hex digit or with `x` get a first
-// character none of them has, so every row is copied.
+// The clone helper itself: ids differing only in their first character, one of them the `2` an
+// earlier fixed mapping used, all get distinct new first characters, so every row is copied.
 it("cloneCompany keeps ids that clash with a fixed first character", () => {
   const db = new Database(":memory:");
   try {
