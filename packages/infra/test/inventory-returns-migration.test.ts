@@ -43,12 +43,29 @@ afterAll(async () => {
   if (directory) await rm(directory, { recursive: true, force: true });
 });
 
-/** A new ledger at `version` holding every row of `source`. */
+/**
+ * A new ledger at `version` holding every row of `source`. A consumed layer no longer starts as
+ * its receipt, so the 021 layer INSERT trigger is suspended for the copy and restored unchanged.
+ */
 async function olderCopy(source: string, version: number, name: string): Promise<string> {
   const filename = join(directory, `${name}.sqlite`);
   await ledgerAtVersion(filename, version);
-  copyLedgerRows(source, filename);
+  withoutTrigger(filename, "inventory_layers_receipt", () => copyLedgerRows(source, filename));
   return filename;
+}
+function withoutTrigger(filename: string, trigger: string, run: () => void): void {
+  const db = new Database(filename);
+  try {
+    const sql = db
+      .prepare("SELECT sql FROM sqlite_schema WHERE type='trigger' AND name=?")
+      .pluck()
+      .get(trigger) as string | undefined;
+    if (sql) db.exec(`DROP TRIGGER ${trigger}`);
+    run();
+    if (sql) db.exec(sql);
+  } finally {
+    db.close();
+  }
 }
 async function migrate(filename: string): Promise<void> {
   const storage = createSqliteStorage({ filename });
