@@ -7,7 +7,7 @@
 
 ## 1. 结论
 
-**S35 accepted。** CI-05 的合并后正式取证已在 D442 时段 2 完成，QA PASS。 两个 Sprint 目标都已达成：订单与报价的商品建议加入了库存商品（TORD-09），S34 回顾行动 1–4 都已落地（CI-04、PROC-10、CI-05、PROC-09）。
+**S35 accepted。** CI-05 的合并后正式取证已在 D442 时段 2 完成，QA PASS。 两个 Sprint 目标都已达成：订单与报价的商品建议加入了库存商品（TORD-09），S34 回顾行动 1–4 的交付都已合并（CI-04、PROC-10、CI-05、PROC-09）。行动成效按回顾判定：行动 1、2、4 达成；行动 3 为部分达成，因为 CI-05 的工具交付与正式取证已完成，但下一次正式 Demo 按新模板运行还没有验证（[S35 回顾](S35-retro.md#s34-回顾行动项检查)）。
 
 - **CI-05 正式取证已完成**：任务书第 36、145 行要求：main 上 `workflow_dispatch` 运行后，在 D442 时段 2 按 Demo 实际路径运行 `-SkipCapture`，再由 QA 在 #508 记录。这些都已完成，见 [正式取证](https://github.com/lingshf/ai-native-erp/pull/508#issuecomment-7272815070)：
   - 工件取自 main `c39b0cd` 上的运行 [46251666271](https://github.com/lingshf/ai-native-erp/actions/runs/46251666271)。
