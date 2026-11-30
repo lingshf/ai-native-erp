@@ -109,12 +109,16 @@ const filenames = [
   "020-trade-order-invoicing-credits.sql",
   "021-inventory.sql",
   "022-trade-quotes.sql",
+  "023-inventory-returns.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
-const inventoryMigration = "021-inventory.sql";
-export const inventoryMigrationVersion = filenames.indexOf(inventoryMigration) + 1;
-// The inventory migration rebuilds this parent table (design/inventory-design.md §7).
-const rebuiltParentTable = "trade_products";
+export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
+export const returnsMigrationVersion = filenames.indexOf("023-inventory-returns.sql") + 1;
+// Migrations that rebuild a referenced parent table (design/inventory-design.md §7, §15.4 D700).
+const rebuiltParentTables = new Map([
+  ["021-inventory.sql", "trade_products"],
+  ["023-inventory-returns.sql", "inventory_movements"],
+]);
 const inventoryNames = [
   ...["inventory_movements", "inventory_layers", "inventory_consumptions"].map(
     (name) => `table:${name}`,
@@ -134,6 +138,11 @@ const inventoryNames = [
     ]),
     "inventory_consumptions_issue",
   ].map((name) => `trigger:${name}`),
+];
+const returnsNames = [
+  "index:inventory_movements_credit",
+  "index:inventory_movements_source",
+  "trigger:inventory_movements_return_source",
 ];
 // TORD-06 / TINV-09: migrations after which every stored order invoicing status is recomputed.
 const invoicingBackfills = new Set([
@@ -441,6 +450,7 @@ export async function inspectSchema(
         : []),
       ...(latest >= inventoryMigrationVersion ? inventoryNames : []),
       ...(latest >= quoteMigrationVersion ? quoteNames : []),
+      ...(latest >= returnsMigrationVersion ? returnsNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");
@@ -482,17 +492,18 @@ async function backfillOrderInvoicing(connection: Connection) {
 // foreign keys; afterwards the parent and every table referencing it must check clean, otherwise
 // the whole migration transaction is rolled back. Setting defer_foreign_keys (either way) discards
 // the deferred violations counted so far (SQLite 3.53.4 of better-sqlite3 13.0.3), so the checks
-// run before the reset. They cover all the script can violate: it only writes trade_products rows,
-// and statements before it ran with immediate checks. The reset is explicit because SQLite only
-// clears the pragma at COMMIT, and every later pending migration runs in this same transaction.
-async function rebuildingParent(connection: Connection, run: () => Promise<void>) {
+// run before the reset. They cover all the script can violate: it only writes rows of the rebuilt
+// table, and statements before it ran with immediate checks. The reset is explicit because SQLite
+// only clears the pragma at COMMIT, and every later pending migration runs in this same transaction.
+// A self-referencing parent (inventory_movements) is its own child; the Set checks it once.
+async function rebuildingParent(connection: Connection, parent: string, run: () => Promise<void>) {
   await connection.query("PRAGMA defer_foreign_keys=ON");
   await run();
   const children = await connection.query(
     "SELECT DISTINCT m.name FROM sqlite_schema m, pragma_foreign_key_list(m.name) f WHERE m.type='table' AND f.\"table\"=? ORDER BY m.name",
-    [rebuiltParentTable],
+    [parent],
   );
-  for (const table of [rebuiltParentTable, ...children.map((row) => String(row.name))]) {
+  for (const table of new Set([parent, ...children.map((row) => String(row.name))])) {
     const violations = await connection.query(`PRAGMA foreign_key_check("${table}")`);
     if (violations.length) throw new StorageError("SCHEMA_MISMATCH");
   }
@@ -507,8 +518,8 @@ export async function migrateConnection(connection: Connection): Promise<void> {
       filenames[index] === "011-trade-settlements.sql"
         ? await recoverLegacyTradeTerms(connection)
         : [];
-    if (filenames[index] === inventoryMigration)
-      await rebuildingParent(connection, () => connection.script(current.sql));
+    const parent = rebuiltParentTables.get(filenames[index]);
+    if (parent) await rebuildingParent(connection, parent, () => connection.script(current.sql));
     else await connection.script(current.sql);
     for (const terms of legacyTerms)
       await connection.query(

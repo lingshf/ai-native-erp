@@ -13,7 +13,7 @@ export async function insertInventoryMovement(
   movement: NewInventoryMovement,
 ): Promise<number> {
   const [row] = await connection.query(
-    "INSERT INTO inventory_movements(company_id,kind,product_id,accounting_date,document_id,line_id,quantity_micros,cost_minor,journal_id,reverses_sequence) VALUES(?,?,?,?,?,?,?,?,?,?) RETURNING sequence",
+    "INSERT INTO inventory_movements(company_id,kind,product_id,accounting_date,document_id,line_id,quantity_micros,cost_minor,journal_id,reverses_sequence,credit_id,source_sequence) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) RETURNING sequence",
     [
       movement.company,
       movement.kind,
@@ -25,6 +25,8 @@ export async function insertInventoryMovement(
       movement.costMinor,
       movement.journalId,
       movement.reversesSequence,
+      movement.creditId,
+      movement.sourceSequence,
     ],
   );
   if (!row) throw new StorageError("STORAGE_FAILURE");

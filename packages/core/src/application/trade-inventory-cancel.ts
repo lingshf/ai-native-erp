@@ -60,12 +60,13 @@ async function assertLastGroup(
     products,
     afterSequence: first.sequence,
     fromDate: first.accountingDate,
-    documentId: first.documentId,
+    self: { kind: "document", id: first.documentId },
     limit: INVENTORY_LATER_DOCUMENTS_SHOWN,
   });
-  if (later.length)
+  // INV-11 adds `later.credits` (laterCredits); until then no return movement is ever written.
+  if (later.documents.length)
     throw new TradeInventoryError(INVENTORY_CANCEL_ORDER, "itemId", {
-      laterDocuments: later.join(","),
+      laterDocuments: later.documents.join(","),
     });
 }
 
@@ -117,6 +118,8 @@ export async function writeInventoryCancel(
       costMinor: movement.costMinor,
       journalId,
       reversesSequence: movement.sequence,
+      creditId: null,
+      sourceSequence: null,
     });
   for (const layer of plan.layers) await repo.updateInventoryLayerRemaining(layer);
 }

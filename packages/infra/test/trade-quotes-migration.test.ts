@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { JournalService, TradeDocumentService, TradeQuoteService } from "@erp/core/application";
 import { createSqliteStorage } from "../src/storage/index.ts";
-import { insertInventoryLayer, insertInventoryMovement } from "../src/storage/inventory-writes.ts";
+import { insertInventoryLayer } from "../src/storage/inventory-writes.ts";
 import { journalTools } from "../src/storage/journals.ts";
 import { createMasterDataStore } from "../src/storage/master-data.ts";
 import { latestMigrationVersion, quoteMigrationVersion } from "../src/storage/migrations.ts";
@@ -34,6 +34,12 @@ const quoteObjects = [
   ...quoteTables.map((table) => `table:${table}`),
   ...quoteTables.flatMap((table) => [`trigger:${table}_no_delete`, `trigger:${table}_no_update`]),
 ].sort();
+// INV-09's migration 023 follows 022 and rebuilds inventory_movements with these new objects.
+const returnsObjects = [
+  "index:inventory_movements_credit",
+  "index:inventory_movements_source",
+  "trigger:inventory_movements_return_source",
+];
 const company = "DEFAULT";
 
 let directory: string, source: string;
@@ -58,7 +64,7 @@ async function olderCopy(version: number): Promise<string> {
 /** Adds a stock product with one receipt and its open layer (021's inventory tables). */
 async function addStockOnHand(filename: string): Promise<void> {
   const backend = sqliteBackend({ filename });
-  // `migrating` access: the ledger is deliberately one version behind the code.
+  // `migrating` access: the ledger is deliberately behind the code.
   const db = await backend.acquire(false, true);
   try {
     await db.query(
@@ -74,17 +80,19 @@ async function addStockOnHand(filename: string): Promise<void> {
       [company],
     );
     const receipt = { quantityMicros: 2_000_000, costMinor: 600 };
-    const sequence = await insertInventoryMovement(db, {
-      company,
-      kind: "receipt",
-      product: "WIDGET",
-      accountingDate: "2026-04-20",
-      documentId: String(line.document_id),
-      lineId: String(line.line_id),
-      journalId: String(journal.id),
-      reversesSequence: null,
-      ...receipt,
-    });
+    // A raw insert: 021's movements have no INV-09 columns for insertInventoryMovement to write.
+    const [movement] = await db.query(
+      "INSERT INTO inventory_movements(company_id,kind,product_id,accounting_date,document_id,line_id,quantity_micros,cost_minor,journal_id,reverses_sequence) VALUES(?,'receipt','WIDGET','2026-04-20',?,?,?,?,?,NULL) RETURNING sequence",
+      [
+        company,
+        line.document_id,
+        line.line_id,
+        receipt.quantityMicros,
+        receipt.costMinor,
+        journal.id,
+      ],
+    );
+    const sequence = Number(movement.sequence);
     await insertInventoryLayer(db, {
       company,
       sequence,
@@ -197,7 +205,9 @@ describe.each(paths)("022 upgrades a posted ledger along the $path from $from", 
 
     const added = schemaObjects(filename).filter((name) => !before.objects.includes(name));
     expect(added).toEqual(
-      from === predecessorVersion ? quoteObjects : expect.arrayContaining(quoteObjects),
+      from === predecessorVersion
+        ? [...quoteObjects, ...returnsObjects].sort()
+        : expect.arrayContaining(quoteObjects),
     );
     expect(schemaObjects(filename)).toEqual(schemaObjects(source));
     expect(versionsOf(filename).slice(0, from)).toEqual(before.versions);

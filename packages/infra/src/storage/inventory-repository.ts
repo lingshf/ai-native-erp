@@ -6,6 +6,17 @@ import {
 } from "./inventory-batch-reads.ts";
 import { inventoryMovementsOfDocument } from "./inventory-reads.ts";
 import {
+  inventoryLaterGroups,
+  inventoryMovementsOfCredit,
+  inventoryReturnedQuantities,
+} from "./inventory-return-reads.ts";
+import {
+  insertPurchaseReturn,
+  insertPurchaseReturnReversal,
+  insertSalesReturn,
+  insertSalesReturnReversal,
+} from "./inventory-return-writes.ts";
+import {
   insertInventoryConsumption,
   insertInventoryLayer,
   insertInventoryMovement,
@@ -27,21 +38,11 @@ export function inventoryRepository(db: Connection): TradeInventoryRepository {
       );
       return new Map(rows.map((row) => [str(row.product_id), str(row.high_water)]));
     },
-    async inventoryLaterDocuments({
-      company,
-      products,
-      afterSequence,
-      fromDate,
-      documentId,
-      limit,
-    }) {
-      // R5: a reversed receipt or issue no longer counts; the reversals themselves never do.
-      const rows = await db.query(
-        `SELECT m.document_id FROM inventory_movements m WHERE m.company_id=? AND m.product_id IN (${placeholders(products)}) AND m.accounting_date>=? AND m.sequence>? AND m.document_id<>? AND m.kind IN ('receipt','issue') AND NOT EXISTS (SELECT 1 FROM inventory_movements r WHERE r.reverses_sequence=m.sequence) GROUP BY m.document_id ORDER BY MIN(m.sequence) LIMIT ?`,
-        [company, ...products, fromDate, afterSequence, documentId, limit],
-      );
-      return rows.map((row) => str(row.document_id));
-    },
+    inventoryLaterDocuments: (query) => inventoryLaterGroups(db, query),
+    inventoryMovementsOfCredit: (company, creditId) =>
+      inventoryMovementsOfCredit(db, company, creditId),
+    inventoryReturnedQuantities: (company, sources) =>
+      inventoryReturnedQuantities(db, company, sources),
     inventoryLayers: (company, sequences) => inventoryLayersOf(db, company, sequences),
     inventoryOpenLayers: (company, products) => openInventoryLayersOf(db, company, products),
     inventoryConsumptions: (company, movements) => inventoryConsumptionsOf(db, company, movements),
@@ -49,5 +50,9 @@ export function inventoryRepository(db: Connection): TradeInventoryRepository {
     insertInventoryLayer: (layer) => insertInventoryLayer(db, layer),
     insertInventoryConsumption: (consumption) => insertInventoryConsumption(db, consumption),
     updateInventoryLayerRemaining: (layer) => updateInventoryLayerRemaining(db, layer),
+    insertSalesReturn: (movement, account) => insertSalesReturn(db, movement, account),
+    insertPurchaseReturn: (movement) => insertPurchaseReturn(db, movement),
+    insertPurchaseReturnReversal: (reversal) => insertPurchaseReturnReversal(db, reversal),
+    insertSalesReturnReversal: (reversal) => insertSalesReturnReversal(db, reversal),
   };
 }

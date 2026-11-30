@@ -23,6 +23,8 @@ function movementKind(value: unknown): InventoryMovementKind {
   return kind;
 }
 
+const nullableInt = (value: unknown) => (value === null ? null : int(value));
+
 export function inventoryMovementRow(row: Row): InventoryMovement {
   return {
     sequence: int(row.sequence),
@@ -35,7 +37,9 @@ export function inventoryMovementRow(row: Row): InventoryMovement {
     quantityMicros: int(row.quantity_micros),
     costMinor: int(row.cost_minor),
     journalId: str(row.journal_id),
-    reversesSequence: row.reverses_sequence === null ? null : int(row.reverses_sequence),
+    reversesSequence: nullableInt(row.reverses_sequence),
+    creditId: row.credit_id === null ? null : str(row.credit_id),
+    sourceSequence: nullableInt(row.source_sequence),
   };
 }
 

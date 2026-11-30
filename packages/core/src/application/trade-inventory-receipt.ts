@@ -55,6 +55,8 @@ export async function writeReceiptLine(
     quantityMicros,
     costMinor: line.cost,
     reversesSequence: null,
+    creditId: null,
+    sourceSequence: null,
   });
   await repo.insertInventoryLayer({
     company: posted.company,

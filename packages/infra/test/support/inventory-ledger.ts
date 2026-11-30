@@ -66,7 +66,8 @@ const inventoryAccount = (code: string): AccountInput => ({
   manualAllowed: false,
 });
 
-async function seedInventoryTemplate(filename: string) {
+/** The trade template plus the INVENTORY account, stock products BOLT / NUT and 50 % VAT. */
+export async function seedInventoryTemplate(filename: string) {
   await seedTradeTemplate(filename);
   const seedStore = createMasterDataStore({ filename });
   try {
