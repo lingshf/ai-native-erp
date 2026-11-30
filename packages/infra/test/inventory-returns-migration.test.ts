@@ -188,7 +188,8 @@ function undone(db: Database.Database, write: () => void) {
  * Copies every non-inventory row of company `from` to `to` in one transaction, foreign keys
  * checked at commit. A table whose INSERT trigger reads rows not yet copied is retried after the
  * others; each failed statement rolls back alone. Rows an earlier copy's trigger already made
- * are skipped, and every table ends with as many rows in `to` as in `from`.
+ * are skipped, and every table ends with as many rows in `to` as in `from`. Returns the copy's
+ * id for an id unique across companies.
  */
 function cloneCompany(db: Database.Database, from: string, to: string) {
   const tables = db
@@ -198,12 +199,13 @@ function cloneCompany(db: Database.Database, from: string, to: string) {
     .pluck()
     .all() as string[];
   const globalKeys = globalKeyColumns(db, tables);
+  const marker = unusedFirstCharacter(db, globalKeys);
   db.transaction(() => {
     db.pragma("defer_foreign_keys = ON");
     let pending = tables;
     while (pending.length) {
       const failed = pending.filter(
-        (table) => !copiedCompanyRows(db, table, globalKeys, { from, to }),
+        (table) => !copiedCompanyRows(db, table, globalKeys, { from, to, marker }),
       );
       expect(failed.length, `cannot clone ${failed.join(", ")}`).toBeLessThan(pending.length);
       pending = failed;
@@ -212,17 +214,36 @@ function cloneCompany(db: Database.Database, from: string, to: string) {
       db.prepare(`SELECT count(*) FROM "${table}" WHERE company_id=?`).pluck().get(company);
     for (const table of tables) expect(rows(table, to), table).toBe(rows(table, from));
   })();
+  return (id: string) => `${marker}${id.slice(1)}`;
+}
+/**
+ * A first character no value of any `globalKeys` column starts with: putting it in front of
+ * such a value is one-to-one and never meets an existing value.
+ */
+function unusedFirstCharacter(db: Database.Database, globalKeys: ReadonlySet<string>) {
+  const used = new Set<string>();
+  for (const key of globalKeys) {
+    const [table, column] = key.split(".");
+    const firsts = db
+      .prepare(`SELECT DISTINCT substr("${column}",1,1) FROM "${table}"`)
+      .pluck()
+      .all() as (string | null)[];
+    for (const first of firsts) if (first) used.add(first);
+  }
+  const marker = [..."xyzwvutsrq"].find((candidate) => !used.has(candidate));
+  expect(marker, "a free first character").toBeDefined();
+  return marker as string;
 }
 /**
  * Copies the rows of `table` in insertion order (journal seals chain their turnover); an INTEGER
- * PRIMARY KEY gets a new rowid and every `globalKeys` column a new first character, so ids
- * unique across companies stay unique.
+ * PRIMARY KEY gets a new rowid and every `globalKeys` column the first character `marker`, so
+ * ids unique across companies stay unique.
  */
 function copiedCompanyRows(
   db: Database.Database,
   table: string,
   globalKeys: ReadonlySet<string>,
-  { from, to }: { from: string; to: string },
+  { from, to, marker }: { from: string; to: string; marker: string },
 ) {
   const columns = db
     .prepare(
@@ -232,7 +253,7 @@ function copiedCompanyRows(
     .all({ table }) as string[];
   const value = (column: string) => {
     if (column === "company_id") return "@to";
-    if (globalKeys.has(`${table}.${column}`)) return `'2'||substr("${column}",2)`;
+    if (globalKeys.has(`${table}.${column}`)) return `'${marker}'||substr("${column}",2)`;
     return `"${column}"`;
   };
   const inOrder = db.prepare("SELECT wr FROM pragma_table_list(?)").pluck().get(table)
@@ -393,6 +414,23 @@ describe("023 constraints", () => {
   });
 });
 
+// The clone helper itself: ids that already start with any hex digit or with `x` get a first
+// character none of them has, so every row is copied.
+it("cloneCompany keeps ids that clash with a fixed first character", () => {
+  const db = new Database(":memory:");
+  try {
+    db.exec("CREATE TABLE entries (company_id TEXT NOT NULL, id TEXT NOT NULL UNIQUE)");
+    const ids = ["2abc", "xabc", "0abc"];
+    for (const id of ids) db.prepare("INSERT INTO entries VALUES('A',?)").run(id);
+    const rekey = cloneCompany(db, "A", "B");
+    const copied = db.prepare("SELECT id FROM entries WHERE company_id='B'").pluck().all();
+    expect(copied.sort()).toEqual(ids.map(rekey).sort());
+    expect(new Set([...ids, ...copied]).size).toBe(2 * ids.length);
+  } finally {
+    db.close();
+  }
+});
+
 // Two companies with the same invoice, line, product and credit: the trigger, not the
 // single-column foreign key, keeps a return's source in its own company. Foreign keys stay on.
 it("023 return source other company", async () => {
@@ -402,11 +440,11 @@ it("023 return source other company", async () => {
   try {
     db.pragma("foreign_keys = ON");
     const issue = withCredit(db, "issue", fixedId(903));
-    cloneCompany(db, "DEFAULT", "OTHER");
+    const rekey = cloneCompany(db, "DEFAULT", "OTHER");
     const other = {
       ...issue,
       company_id: "OTHER",
-      journal_id: `2${String(issue.journal_id).slice(1)}`,
+      journal_id: rekey(String(issue.journal_id)),
     };
     const otherIssue = insertMovement(db, other, { kind: "issue" });
     const otherReturn = (source: unknown) =>
