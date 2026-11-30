@@ -6,11 +6,11 @@
 
 ## [Unreleased]
 
-## [0.24.0] - 待定
+## [0.24.0] - 2026-11-30
 
-> **草稿（RC1）**：未发布，没有 tag，没有 GitHub Release；tag 与 Release 须等协调者授权。tag 目标按 D21 与 `docs/release/README.md` 第 4 步：RC PR 合并后、该 squash 提交的 main Full 为绿时，打在该 squash 提交上。
+> **已发布**：tag `v0.24.0`（annotated，tag 对象 `6e9346919d20ddf1e92cb29d1e5f264826cc5d55`）打在 `8e09e29306f54de168ed247226bc4565319a6809`（[#512](https://github.com/lingshf/ai-native-erp/pull/512) 的 squash 提交；该提交的 main Full 为绿）。Release：<https://github.com/lingshf/ai-native-erp/releases/tag/v0.24.0>。
 >
-> **版本号**：minor（0.23.0 → 0.24.0）：S35 的订单与报价支持库存商品（FEAT-04，TORD-09）。**v0.23.0 此时尚未打 tag**（等用户授权）；本版范围起点是 v0.23.0 的预期 tag 目标 `7ac584178526162fcd3fb86dadb55966816dbeb1`（[#502](https://github.com/lingshf/ai-native-erp/pull/502) 的 squash 提交），以 `git rev-list --first-parent 7ac584178526162fcd3fb86dadb55966816dbeb1..5794792563673e68aa3af186e4c750658015d62c` 取得 9 个提交。如果 v0.23.0 最终打在别处，起点与本节须重新核对。
+> **版本号**：minor（0.23.0 → 0.24.0）：S35 的订单与报价支持库存商品（FEAT-04，TORD-09）。本版范围起点是 v0.23.0 的 tag 目标 `7ac584178526162fcd3fb86dadb55966816dbeb1`（[#502](https://github.com/lingshf/ai-native-erp/pull/502) 的 squash 提交），以 `git rev-list --first-parent 7ac584178526162fcd3fb86dadb55966816dbeb1..5794792563673e68aa3af186e4c750658015d62c` 取得 9 个提交。
 >
 > **RC 范围终点**固定为完整 SHA `5794792563673e68aa3af186e4c750658015d62c`（[#511](https://github.com/lingshf/ai-native-erp/pull/511)，S35 评审与回顾，main 上该提交的 Full 为绿，run [46382151084](https://github.com/lingshf/ai-native-erp/actions/runs/46382151084)）。
 >
@@ -41,9 +41,9 @@
 - 本版 Demo 已在 `8e09e29` 上用 CI-05 依赖包（未执行 `npm ci`）实跑一次：商品建议、保存提示链接、草稿确认通过；步骤 4 只保存，未做订单预览；开票只到预览；过账、库存不足拒绝、库存页和 390 宽未实跑，D690 接受为偏差，以测试为准；新模板过程有缺口（教学开关未断言等），D691 接受为偏差，见 run-through。见 [docs/demo/v0.24.0](docs/demo/v0.24.0/run-through.md)。
 - 库存首版的限制（暂估、盘点、期初库存、负库存、仓库、其他成本方法等）不变，见 `[0.23.0]` 与[库存与成本](docs/user/inventory.md)。
 
-## [0.23.0] - 待定
+## [0.23.0] - 2026-11-30
 
-> **草稿（RC1）**：未发布，没有 tag，没有 GitHub Release；tag 与 Release 须等协调者授权。tag 目标按 D21 与 `docs/release/README.md` 第 4 步：RC PR 合并后、该 squash 提交的 main Full 为绿时，打在该 squash 提交上。
+> **已发布**：tag `v0.23.0`（annotated，tag 对象 `e69e98b8dbc3e798a5eb3dfdea991a9e2ab01488`）打在 `7ac584178526162fcd3fb86dadb55966816dbeb1`（[#502](https://github.com/lingshf/ai-native-erp/pull/502) 的 squash 提交；该提交的 main Full 为绿）。Release：<https://github.com/lingshf/ai-native-erp/releases/tag/v0.23.0>。
 >
 > **版本号**：minor（0.22.0 → 0.23.0）：S34 新功能——库存与成本（FEAT-01）与销售报价单（QUO-01）。
 >
