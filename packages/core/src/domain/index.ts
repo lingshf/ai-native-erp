@@ -7,6 +7,8 @@ export * from "./trade-calculator.ts";
 export * from "./trade-master.ts";
 export * from "./trade-documents.ts";
 export * from "./trade-quotes.ts";
+export * from "./tax-settlement.ts";
+export * from "./tax-reconciliation.ts";
 import type { TradeIssue } from "./trade-master.ts";
 import type { TradeDocumentIssue } from "./trade-documents.ts";
 import type { DimensionFieldIssue } from "./dimensions.ts";
