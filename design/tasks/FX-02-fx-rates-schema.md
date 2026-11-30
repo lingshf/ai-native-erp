@@ -23,7 +23,7 @@
 - `currencyScale(companyId, code)` 改查 `currencies`；新建法人在同一事务里写会计币一行（`active=1`）；
 - 汇率录入为十进制文本，服务用 FX-01 `parseRate` 转 `rate_e8`；同（类型，原币，生效日）再录入 = 新版本（版本号 = 现有最大 + 1）；
 - 外币科目登记规则 [§6.3](../fx-design.md#63-现金科目)：科目已有凭证行 `FX_ACCOUNT_IN_USE`；控制科目拒绝；
-- `fx_settings` 按修订号只插入；四个科目须存在且不是控制科目。
+- `fx_settings` 按修订号只插入；四个科目须存在且不是控制科目；每个修订带业务生效日 `effective_from`，选版与保存约束按 [§6.5](../fx-design.md#65-汇兑损益科目)（D771）：业务日 D 取生效日 ≤ D 的最大日上修订号最大者；新修订生效日不得早于已有修订，且须晚于已用设置的最晚外币业务日，否则 `FX_SETTINGS_BACKDATED`（本切片时尚无外币过账，后者由 FX-06/07 接上查询，本切片提供选版函数与校验入口）。
 
 ## 用户可见变化
 
@@ -40,7 +40,7 @@
 | `POST /companies/{id}/fx-rates` | 新增汇率或新版本 | `FX_CURRENCY_UNKNOWN`、`INVALID_INPUT` |
 | `GET /companies/{id}/fx-rates/effective?type&currency&date` | 取生效汇率 | `FX_RATE_MISSING` |
 | `POST /companies/{id}/account-currencies` | 登记外币科目 | `FX_ACCOUNT_IN_USE`、`FX_CURRENCY_UNKNOWN` |
-| `GET`/`POST /companies/{id}/fx-settings` | 读、写汇兑科目修订 | `FX_POLICY_MISSING`（GET 无设置时）、`INVALID_INPUT` |
+| `GET`/`POST /companies/{id}/fx-settings` | 读、写汇兑科目修订 | `FX_POLICY_MISSING`（GET 无设置时）、`FX_SETTINGS_BACKDATED`、`INVALID_INPUT` |
 
 路径按现有路由风格可调整，错误响应形状同现有路由。
 
@@ -65,6 +65,7 @@
 | 5 | 四表 UPDATE、DELETE 被触发器拒绝（`currencies.active` 1→0 例外）；更正后旧版本仍可查 | 存储测试 | 全平台 | FX-AC-5 |
 | 6 | 已有凭证行的科目登记外币 `FX_ACCOUNT_IN_USE`；控制科目拒绝；无凭证行的科目成功 | 集成测试 | 全平台 | FX-AC-9 |
 | 7 | 无 `fx_settings` 时读设置 `FX_POLICY_MISSING`；写入第二次得修订 2，修订 1 仍可查 | 集成测试 | 全平台 | FX-AC-10 |
+| 7a | 选版：修订 1 生效 7-01、修订 2 生效 8-15、修订 3 生效 8-15 → 7-31 取 1，8-15 与 8-31 取 3；生效日早于最大已有生效日的新修订（8-01）`FX_SETTINGS_BACKDATED` 且无写入；在注入“已用设置的最晚业务日 = 8-20”时，生效日 8-20 被拒 `FX_SETTINGS_BACKDATED`、8-21 接受 | 集成测试 | 全平台 | FX-AC-10 |
 | 8 | 每个端点成功一条；每个错误码一条；错误响应形状同现有路由；每个 HTTP 测试断言状态码与响应解析成功 | HTTP 测试 | 全平台 | FX-AC-18 |
 | 9 | 现有会计币业务（发票、结算、核对、账龄）全部测试不变通过 | 现有 Full | Linux CI | FX-AC-17 |
 
