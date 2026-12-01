@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { FxText } from "../ui/fx-labels.ts";
 import { type Problem, problemOf } from "./fx-api.ts";
@@ -61,6 +61,18 @@ export function useWrite<T>(send: () => Promise<T>, done: (value: T) => void) {
       .finally(() => setPending(false));
   };
   return { run, pending, error };
+}
+
+/** False once the component is gone, so a late answer can still update caches but not the page. */
+export function useLive() {
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
+  return live;
 }
 
 /** The failed write as the page reads it; a field error also takes the focus to `fx-<path>`. */

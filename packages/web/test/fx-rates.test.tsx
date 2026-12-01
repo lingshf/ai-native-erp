@@ -4,6 +4,8 @@ import { currency, world } from "./fx-rates-fixtures.ts";
 import {
   addCurrency,
   address,
+  company,
+  gate,
   gets,
   input,
   paged,
@@ -14,12 +16,18 @@ import {
   saveRate,
   source,
   start,
+  switchCompany,
   t,
   threePages,
   versionRows,
 } from "./fx-rates-steps.tsx";
 
 preparePage();
+const registerRows = () =>
+  within(screen.getByRole("table", { name: t("fx.currency") }))
+    .getAllByRole("row")
+    .slice(1);
+
 describe("FX-03 currency register", () => {
   it("AC 2/4: adds, selects and deactivates a currency; accounting has no [Deactivate]", async () => {
     start("", []);
@@ -101,6 +109,37 @@ describe("FX-03 currency register", () => {
       gets(requests, registerPages).every((request) => !request.url.searchParams.has("cursor")),
     ).toBe(true);
   });
+
+  it("AC 2a/6a: an invalid type waits for the by-code answer before the address changes", async () => {
+    const held = gate();
+    start("?currency=USD&type=bogus", threePages, () => {
+      world.hold = held.until;
+    });
+    await rowOf("CNY");
+    expect(address().toString()).toBe("currency=USD&type=bogus");
+    held.release();
+    await waitFor(() => expect(address().get("type")).toBe("spot"));
+    expect(address().get("currency")).toBe("USD");
+  });
+
+  it("AC 2a/6a: back to a company after loading page two shows its first page again", async () => {
+    const requests = start("", threePages, paged);
+    await rowOf("CNY");
+    fireEvent.click(
+      screen.getAllByRole("button", { name: t("fx.loadMoreCurrencies") })[0] as HTMLElement,
+    );
+    await rowOf("USD");
+    switchCompany("SECOND");
+    await waitFor(() => expect(company().value).toBe("SECOND"));
+    switchCompany("DEFAULT");
+    await rowOf("CNY");
+    expect(registerRows()).toHaveLength(2);
+    expect(screen.queryByRole("cell", { name: "USD" })).toBeNull();
+    const firstPages = gets(requests, /\/DEFAULT\/currencies$/u).filter(
+      (request) => !request.url.searchParams.has("cursor"),
+    );
+    expect(firstPages).toHaveLength(2);
+  });
 });
 
 describe("FX-03 rate entry", () => {
@@ -148,5 +187,19 @@ describe("FX-03 rate entry", () => {
     fireEvent.click(retry);
     await screen.findByText(t("fx.saved", { date: "2026-07-01", n: 1 }));
     expect(world.rates[0]?.rate).toBe("0.95000000");
+  });
+
+  it("AC 4: a failed deactivation keeps the dialog and offers [Retry] of the same currency", async () => {
+    start("", [currency("USD")], () => {
+      world.failOnce.add("POST /api/v1/companies/DEFAULT/currencies/USD/deactivate");
+    });
+    fireEvent.click(await screen.findByRole("button", { name: t("fx.deactivate") }));
+    const dialog = within(await screen.findByRole("dialog"));
+    fireEvent.click(dialog.getByRole("button", { name: t("fx.deactivate") }));
+    expect(await dialog.findByText(t("master.error"))).toBeTruthy();
+    expect(dialog.getByText(t("fx.deactivateConfirm", { code: "USD" }))).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: t("master.retry") }));
+    await waitFor(async () => expect((await rowOf("USD")).textContent).toContain(t("fx.inactive")));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

@@ -4,7 +4,7 @@ import { MessageBar } from "../ui/components/index.tsx";
 import type { FxText } from "../ui/fx-labels.ts";
 import { useModalDialog } from "../inventory/use-modal-dialog.ts";
 import { postDeactivate } from "./fx-api.ts";
-import { useProblem, useWrite } from "./fx-parts.tsx";
+import { Failure, useProblem, useWrite } from "./fx-parts.tsx";
 
 /** Confirms [Deactivate]; opens on [Cancel], and Esc or [Cancel] closes it (§11.3). */
 export function DeactivateDialog({
@@ -28,11 +28,12 @@ export function DeactivateDialog({
   return (
     <dialog aria-modal="true" aria-labelledby="fx-deactivate-text" {...dialog}>
       <p id="fx-deactivate-text">{t("fx.deactivateConfirm", { code })}</p>
-      {problem && (
+      {problem?.kind === "conflict" && (
         <MessageBar tone="danger" role="alert">
-          <p>{t(problem.kind === "conflict" ? "fx.error.accounting" : "master.error")}</p>
+          <p>{t("fx.error.accounting")}</p>
         </MessageBar>
       )}
+      {problem && problem.kind !== "conflict" && <Failure t={t} onRetry={deactivate.run} />}
       <div className="ui-form-actions">
         <button ref={cancel} type="button" className="btn btn-secondary" onClick={onClose}>
           {t("master.cancel")}

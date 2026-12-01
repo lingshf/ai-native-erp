@@ -1,15 +1,17 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { label } from "../src/ui/labels.ts";
 import { currency, rate, world } from "./fx-rates-fixtures.ts";
 import {
   address,
+  gate,
   gets,
   input,
   preparePage,
   rateLists,
   source,
   start,
+  switchCompany,
   t,
   versionRows,
 } from "./fx-rates-steps.tsx";
@@ -110,5 +112,26 @@ describe("FX-03 preferences and address", () => {
       await screen.findByText(t("fx.addressCurrency", { code: "AUD", next: "USD" })),
     ).toBeTruthy();
     await waitFor(async () => expect((await source()).value).toBe("USD"));
+  });
+
+  it("AC 6a: a deactivation answered after a company switch leaves the new company in place", async () => {
+    const held = gate();
+    const requests = start("?currency=USD", [currency("USD")], () => {
+      world.currencies.get("SECOND")?.push(currency("EUR"));
+      world.holdWrites = held.until;
+    });
+    await waitFor(async () => expect((await source()).value).toBe("USD"));
+    fireEvent.click(screen.getByRole("button", { name: t("fx.deactivate") }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: t("fx.deactivate") }));
+    switchCompany("SECOND");
+    await waitFor(async () => expect((await source()).value).toBe("EUR"));
+
+    held.release();
+    // The late answer still refreshes the old company's register: its handler has run.
+    const defaultPages = /\/DEFAULT\/currencies$/u;
+    await waitFor(() => expect(gets(requests, defaultPages)).toHaveLength(2));
+    expect(address().toString()).toBe("company=SECOND");
+    expect((await source()).value).toBe("EUR");
   });
 });

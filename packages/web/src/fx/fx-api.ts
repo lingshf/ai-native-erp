@@ -81,6 +81,12 @@ export function refetchFirstPage(client: QueryClient, key: QueryKey) {
   return client.refetchQueries({ queryKey: key, exact: true });
 }
 
+/** Drops the company's register, by-code and rate caches: a returning workspace reads first pages. */
+export const forgetCompany = (client: QueryClient, company: string) =>
+  client.removeQueries({
+    predicate: ({ queryKey: [area, owner] }) => String(area).startsWith("fx-") && owner === company,
+  });
+
 /** Seeds the by-code read so choosing a known currency costs no request. */
 export const rememberCurrency = (client: QueryClient, company: string, row: FxCurrencyDto) =>
   client.setQueryData(currencyKey(company, row.code), row);

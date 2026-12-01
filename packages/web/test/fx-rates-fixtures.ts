@@ -32,6 +32,8 @@ export const world = {
   failOnce: new Set<string>(),
   /** While set, by-code reads wait for it (AC 2a: the page before the answer). */
   hold: null as Promise<unknown> | null,
+  /** While set, writes (POST) wait for it: an answer arriving after the user moved on. */
+  holdWrites: null as Promise<unknown> | null,
 };
 export type Request = { method: string; url: URL; body: unknown };
 
@@ -145,8 +147,8 @@ export function serve() {
     const key = `${method} ${url.pathname}`;
     if (world.failOnce.delete(key)) return Promise.resolve(problem(500, "INTERNAL"));
     const byCode = /\/currencies\/[A-Z]{3}$/u.test(url.pathname) && method === "GET";
-    const ready = byCode && world.hold ? world.hold : Promise.resolve();
-    return ready.then(() => answer({ method, url, body }));
+    const held = byCode ? world.hold : method === "POST" ? world.holdWrites : null;
+    return (held ?? Promise.resolve()).then(() => answer({ method, url, body }));
   });
   return requests;
 }
@@ -162,4 +164,5 @@ export function reset(codes: FxCurrencyDto[] = []) {
   world.currencyPage = 100;
   world.failOnce = new Set();
   world.hold = null;
+  world.holdWrites = null;
 }

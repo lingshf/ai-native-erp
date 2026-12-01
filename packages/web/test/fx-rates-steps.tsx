@@ -59,6 +59,19 @@ export const paged = () => {
   world.currencyPage = 2;
 };
 
+/** A promise the test resolves when it wants the held answers to arrive. */
+export function gate() {
+  let release = () => {};
+  const until = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { until, release: () => release() };
+}
+export const company = () =>
+  document.querySelector<HTMLSelectElement>("#fx-company") as HTMLSelectElement;
+export const switchCompany = (code: string) =>
+  fireEvent.change(company(), { target: { value: code } });
+
 export const gets = (requests: Request[], path: RegExp) =>
   requests.filter((request) => request.method === "GET" && path.test(request.url.pathname));
 export const registerPages = /\/currencies$/u;

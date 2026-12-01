@@ -5,7 +5,8 @@ import type { CompanyDto, FxCurrencyDto } from "@erp/core/contracts";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { FxText } from "../ui/fx-labels.ts";
 import { filterAddress, malformed, type RateFilter, readFilter } from "./fx-address.ts";
-import { rememberCurrency } from "./fx-api.ts";
+import { forgetCompany, rememberCurrency } from "./fx-api.ts";
+import { useLive } from "./fx-parts.tsx";
 import { CurrencySection } from "./currency-section.tsx";
 import { RateSection } from "./rate-section.tsx";
 import { type Check, defaultOf, useAddressCheck, useCurrencies } from "./use-currencies.ts";
@@ -26,15 +27,20 @@ function optionsOf(rows: readonly FxCurrencyDto[], accounting: string, selected:
 export function FxWorkspace({ company, t }: { company: CompanyDto; t: FxText }) {
   const [params, setParams] = useSearchParams();
   const client = useQueryClient();
-  const [notice, setNotice] = useState<string | null>(null);
   const { code, currency: accounting } = company;
+  // Once per mount, before the queries subscribe: a returning company starts from first pages.
+  useState(() => forgetCompany(client, code));
+  const live = useLive();
+  const [notice, setNotice] = useState<string | null>(null);
   const filter = readFilter(params);
   const currencies = useCurrencies(code);
   const address = useAddressCheck(code, accounting, filter.currency);
   const fallback = defaultOf(currencies.first, accounting);
   const selected = selectedOf(address.check, filter.currency, fallback);
-  const go = (next: RateFilter, replace = false) =>
-    setParams(filterAddress(code, next), { replace });
+  // A write answered after a company switch must not take the address back to this company.
+  const go = (next: RateFilter, replace = false) => {
+    if (live.current) setParams(filterAddress(code, next), { replace });
+  };
   const remember = (row: FxCurrencyDto) => rememberCurrency(client, code, row);
 
   const repair = useEffectEvent(() => {
@@ -46,7 +52,10 @@ export function FxWorkspace({ company, t }: { company: CompanyDto; t: FxText }) 
     );
     go({ ...filter, currency: next }, true);
   });
-  const due = malformed(params) || (address.check === "invalid" && currencies.first !== undefined);
+  // The address is rewritten once, after the by-code read has judged the currency.
+  const settled = address.check !== "pending";
+  const invalid = address.check === "invalid" && currencies.first !== undefined;
+  const due = settled && (malformed(params) || invalid);
   useEffect(() => {
     if (due) repair();
   }, [due]);

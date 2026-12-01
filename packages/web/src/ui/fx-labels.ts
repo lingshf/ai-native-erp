@@ -1,5 +1,6 @@
 // FX-03 汇率页的文案（fx 设计 §11.3），随本页的懒加载 chunk 下载（入口只增加导航 label `shell.fxRates`）。
-import { type Language, label } from "./labels.ts";
+// `label` 经 ./index.ts 引入：直接引 ./labels.ts 会让 rolldown 把 React 与 MessageBar 拆出入口成共享 chunk（#537 评审）。
+import { type Language, label } from "./index.ts";
 
 export const fxEn = {
   "fx.title": "Exchange rates",
