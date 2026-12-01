@@ -140,16 +140,6 @@ export function adjustmentRejection(
         company={company}
         quantity={(value) => value}
       />
-      {/* §15.11: a restored draft's invoice was not picked from the loaded list. */}
-      {rejection.reason === "INVENTORY_CREDIT_UNSUPPORTED" && (
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => document.getElementById("tadj-sourceId")?.focus()}
-        >
-          {r.reselect}
-        </button>
-      )}
     </>
   );
 }

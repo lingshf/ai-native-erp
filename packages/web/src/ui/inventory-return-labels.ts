@@ -10,8 +10,7 @@ type ReturnKey =
   | "layerShort"
   | "cancelOrder"
   | "laterCredits"
-  | "creditUnsupported"
-  | "reselect";
+  | "creditUnsupported";
 export type ReturnText = Readonly<Record<ReturnKey, string>>;
 
 // INV-12 (INV-AC-28): imported only by the lazy adjustments route (the shared rejection view takes
@@ -31,7 +30,6 @@ export const returnLabels: Readonly<Record<Language, ReturnText>> = {
     cancelOrder: "之后还有涉及相同商品的单据，请从最晚的一张开始逆序取消。",
     laterCredits: "后续贷项",
     creditUnsupported: "库存商品行只能按实物退货做贷项。请在列表中重新选择发票，以识别库存行。",
-    reselect: "重新选择发票",
   },
   en: {
     boundary:
@@ -48,6 +46,5 @@ export const returnLabels: Readonly<Record<Language, ReturnText>> = {
     laterCredits: "Later credits",
     creditUnsupported:
       "Stock lines can only be credited as a physical return. Reselect the invoice from the list so its stock lines are recognized.",
-    reselect: "Reselect invoice",
   },
 };

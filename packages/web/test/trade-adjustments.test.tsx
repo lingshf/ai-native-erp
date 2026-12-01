@@ -599,10 +599,14 @@ describe("typed trade adjustments", () => {
       expect(screen.getByRole("alert").textContent).toContain(returnLabels.zh.creditUnsupported),
     );
     expect(within(screen.getByRole("alert")).queryByRole("link")).toBeNull();
-    // §15.11: the invoice was not recognized from the loaded list, so the message offers to reselect it.
-    fireEvent.click(
-      within(screen.getByRole("alert")).getByRole("button", { name: returnLabels.zh.reselect }),
+    // §15.11: the message tells the user to reselect the invoice in the existing picker; no new control.
+    expect(screen.getByRole("alert").textContent).toContain("请在列表中重新选择发票");
+    expect(within(screen.getByRole("alert")).queryByRole("button")).toBeNull();
+    fireEvent.change(screen.getByLabelText(t("shell.language")), { target: { value: "en" } });
+    fireEvent.click(screen.getByRole("button", { name: label("en", "tinv.preview") }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toContain("Reselect the invoice from the list"),
     );
-    expect(document.activeElement).toBe(screen.getByLabelText(t("tadj.source")));
+    expect(within(screen.getByRole("alert")).queryByRole("button")).toBeNull();
   });
 });
