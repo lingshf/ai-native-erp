@@ -1,5 +1,5 @@
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { TaxEventDto } from "@erp/core/contracts";
 import { Badge } from "../ui/components/index.tsx";
@@ -39,9 +39,16 @@ export function HistorySection({
   const trigger = useRef<HTMLButtonElement>(null);
   const rows = events.data?.pages.flatMap((loaded) => loaded.items) ?? [];
   const cancellable = last && last.sequence > boundary ? last.sequence : null;
-  const close = () => {
-    setAsking(null);
+  const returning = useRef(false);
+  // Focus goes back once the modal dialog has left the page; while it is open the rest is inert.
+  useEffect(() => {
+    if (asking || !returning.current) return;
+    returning.current = false;
     trigger.current?.focus();
+  }, [asking]);
+  const close = () => {
+    returning.current = true;
+    setAsking(null);
   };
   return (
     <section aria-labelledby="tax-history-title">

@@ -122,16 +122,22 @@ export async function provisionServer(
   }
   phase(`${prefix}database`, started);
   started = performance.now();
+  const api = await serveFile(harness.webRoot, servers, filename);
+  phase(`${prefix}api`, started);
+  return await api.listen();
+}
+
+/** The API and built web app over an already provisioned database file (not yet listening). */
+export async function serveFile(webRoot: string, servers: Server[], filename: string) {
   const server: Server = { executor: await SqliteExecutor.create({ filename }) };
   servers.push(server);
   server.api = await createApi({
     ...server.executor.services(),
-    webRoot: harness.webRoot,
+    webRoot,
     allowPortZero: true,
     environment: { ERP_PROFILE: "local", ERP_HOST: "127.0.0.1", ERP_PORT: "0" },
   });
-  phase(`${prefix}api`, started);
-  return await server.api.listen();
+  return server.api;
 }
 
 export async function closeAll(context: BrowserContext | undefined, servers: Server[]) {
