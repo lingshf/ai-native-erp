@@ -40,8 +40,9 @@ node scripts/measure/bundle-compare.mjs <base-dist> <head-dist> [预算参数]
 ### 在 Linux CI 上测量（OPS-01）
 
 D695 要的 Linux 证据用 GitHub Actions 的 `Bundle measure` 工作流（`.github/workflows/bundle-measure.yml`，
-只能手动触发）。它在 `ubuntu-latest` 上用 `resolve-ref.mjs` 把 `base`、`head` 解析成唯一的完整 SHA（分支名按
-`origin/<分支>`，也接受标签、SHA 和 `refs/pull/<n>/head`；只允许字母、数字和 `. _ / -`，须以字母或数字开头，
+只能手动触发）。它在 `ubuntu-latest` 上用 `resolve-ref.mjs` 把 `base`、`head` 解析成唯一的完整 SHA（短名只按完整
+命名空间查 `refs/remotes/origin/<名>`、`refs/tags/<名>` 与 SHA 前缀，多于一个提交即报歧义；`refs/...` 按原样查，本地没有时从
+origin 抓取，如 `refs/pull/<n>/head`；只允许字母、数字和 `. _ / -`，须以字母或数字开头，
 有歧义或解析不出完整 SHA 时失败），再用 `bundle-measure.mjs` 各构建一次并比较，不带预算参数。
 检出不保留凭据（`persist-credentials: false`），所选版本的 npm 脚本与构建运行时拿不到仓库令牌。
 完整报告作为工件 `bundle-measure-<base SHA>-<head SHA>` 上传，比较部分同时写进作业摘要。

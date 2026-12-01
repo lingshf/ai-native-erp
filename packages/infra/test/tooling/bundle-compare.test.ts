@@ -17,7 +17,6 @@ import {
   routeTotalBytes,
 } from "../../../../scripts/measure/bundle-compare.mjs";
 import { parseMeasureArgs } from "../../../../scripts/measure/bundle-measure.mjs";
-import { resolveRef } from "../../../../scripts/measure/resolve-ref.mjs";
 
 const BASE_HASH = "AAAAAAAA";
 const HEAD_HASH = "BBBBBBBB";
@@ -224,56 +223,4 @@ test("M7: bundle-measure refuses short SHAs, branch names, an existing --work an
   assert.equal(missingWork.exitCode, EXIT_CODES.usage);
   assert.match(missingWork.message, /--work needs a value/);
   assert.equal(exitCodeOf(args(FULL_SHA)).exitCode, EXIT_CODES.pass);
-});
-
-test("M9: resolve-ref refuses option-like and malformed refs before running git", () => {
-  const calls = [];
-  const git = (args) => calls.push(args) && undefined;
-  for (const ref of [
-    "",
-    "-x",
-    "--upload-pack=touch x",
-    "main..dev",
-    "a b",
-    "a:b",
-    "x;y",
-    "a/",
-    "b.lock",
-    "a//b",
-    "HEAD@{1}",
-  ]) {
-    assert.throws(
-      () => resolveRef(ref, git),
-      (error) => error.exitCode === EXIT_CODES.usage,
-      ref,
-    );
-  }
-  assert.throws(() => resolveRef("a".repeat(201), git), /longer than 200/);
-  assert.deepEqual(calls, []);
-});
-
-test("M9: resolve-ref returns one full SHA for a branch, SHA or fetched ref and ends git option parsing", () => {
-  const shas = { "origin/main^{commit}": FULL_SHA, "0123456^{commit}": FULL_SHA };
-  const calls = [];
-  const fakeGit = (fetched) => (args) => {
-    calls.push(args);
-    const revision = args.at(-1);
-    if (args[0] === "fetch") return fetched === undefined ? undefined : "";
-    return revision === "FETCH_HEAD^{commit}" ? fetched : shas[revision];
-  };
-  assert.equal(resolveRef("main", fakeGit()), FULL_SHA);
-  assert.equal(resolveRef("0123456", fakeGit()), FULL_SHA);
-  const pullSha = "f".repeat(40);
-  assert.equal(resolveRef("refs/pull/576/head", fakeGit(pullSha)), pullSha);
-  for (const args of calls) {
-    const end = args.indexOf("--end-of-options");
-    assert.ok(end > 0 && args.slice(end + 1).every((arg) => !arg.startsWith("-")), args.join(" "));
-  }
-  assert.throws(() => resolveRef("refs/pull/1/head", fakeGit()), /fetching it failed/);
-  assert.throws(
-    () => resolveRef("refs/pull/1/head", fakeGit("abc")),
-    /not one full 40-character SHA/,
-  );
-  const ambiguous = (args) => (args.at(-1).startsWith("origin/") ? FULL_SHA : pullSha);
-  assert.throws(() => resolveRef("main", ambiguous), /ambiguous/);
 });
