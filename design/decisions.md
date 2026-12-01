@@ -779,22 +779,22 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D747 | 表 | 切片按 §15，先汇率后单据；FX-05/06 改贸易热点，每 PR 净增 ≤ 100 行 | [design/fx-design.md:685](fx-design.md) |
 | D748 | 表 | 待决项按 §16 登记，各有负责人；本设计中的规则不等待它们 | [design/fx-design.md:686](fx-design.md) |
 | D749 | 表 | 重估按截至重估日的余额计算，日终生效 | [design/fx-design.md:687](fx-design.md) |
-| D750 | 表 | 只设一种盘点单（1–2,000 行，商品不重复，录入实盘）；报损报溢也用它；单号 `SC-` 加 6 位按公司顺序 | [design/inventory-design.md:1190](inventory-design.md) |
-| D751 | 表 | 状态由不可变事件推出：草稿（浏览器）→ 待批准 →（批准即过账）已过账 → 已取消，或 → 已退回 | [design/inventory-design.md:1191](inventory-design.md) |
-| D752 | 表 | 批准是模拟角色：制单 `simulated-preparer`、批准 `simulated-approver`、`act`… | [design/inventory-design.md:1192](inventory-design.md) |
-| D753 | 表 | 提交时按盘点日固化账面快照 | [design/inventory-design.md:1193](inventory-design.md) |
-| D754 | 表 | 盘亏按 FIFO 调用 `consume` 从最早层扣减，不许指定层 | [design/inventory-design.md:1194](inventory-design.md) |
-| D755 | 表 | 盘盈建新层 | [design/inventory-design.md:1195](inventory-design.md) |
-| D756 | 表 | 盘盈、盘亏科目放在商品上（新两列，复合外键，仅库存商品） | [design/inventory-design.md:1196](inventory-design.md) |
-| D757 | 表 | 移动加四种盘点种类、`count_id`/`count_line_no`，发票列改可空并双向 CHECK | [design/inventory-design.md:1197](inventory-design.md) |
-| D758 | 表 | 迁移 0NN 同时重建 `trade_products`（021 做法）与 `inventory_movements`（… | [design/inventory-design.md:1198](inventory-design.md) |
-| D759 | 表 | 取消按盘点冲回（盘亏加回层、盘盈清零） | [design/inventory-design.md:1199](inventory-design.md) |
-| D760 | 表 | 批准、取消各一张 `TRADE` 凭证，按 D662 分组，零行不写 | [design/inventory-design.md:1200](inventory-design.md) |
-| D761 | 表 | 子账、库存页符号与移动分页纳入新种类（分页改左连接）；核对公式不变；守恒与重放覆盖盘点 | [design/inventory-design.md:1201](inventory-design.md) |
-| D762 | 表 | 期间准入沿用 `TRADE` 的 `trade`、`tax` 模块，不新增期间模块；提交与退回不受期间约束 | [design/inventory-design.md:1202](inventory-design.md) |
-| D763 | 表 | 界面放在库存页内（`view=counts`，懒加载子 chunk，不改 `App.tsx`） | [design/inventory-design.md:1203](inventory-design.md) |
-| D764 | 表 | 性能：100 行的提交、批准预览与确认、取消各 p95 ≤ 2 秒，列表与详情首页 ≤ 1 秒（指南） | [design/inventory-design.md:1204](inventory-design.md) |
-| D765 | 表 | 切片 INV-14–INV-19，只有 INV-14 加迁移 | [design/inventory-design.md:1205](inventory-design.md) |
+| D750 | 表 | 只设一种盘点单（1–2,000 行，商品不重复，录入实盘）；报损报溢也用它；单号 `SC-` 加 6 位按公司顺序 | [design/inventory-design.md:1191](inventory-design.md) |
+| D751 | 表 | 状态由不可变事件推出：草稿（浏览器）→ 待批准 →（批准即过账）已过账 → 已取消，或 → 已退回 | [design/inventory-design.md:1192](inventory-design.md) |
+| D752 | 表 | 批准是模拟角色：制单 `simulated-preparer`、批准 `simulated-approver`、`act`… | [design/inventory-design.md:1193](inventory-design.md) |
+| D753 | 表 | 提交时按盘点日固化账面快照 | [design/inventory-design.md:1194](inventory-design.md) |
+| D754 | 表 | 盘亏按 FIFO 调用 `consume` 从最早层扣减，不许指定层 | [design/inventory-design.md:1195](inventory-design.md) |
+| D755 | 表 | 盘盈建新层 | [design/inventory-design.md:1196](inventory-design.md) |
+| D756 | 表 | 盘盈、盘亏科目放在商品上（新两列，复合外键，仅库存商品） | [design/inventory-design.md:1197](inventory-design.md) |
+| D757 | 表 | 移动加四种盘点种类、`count_id`/`count_line_no`，发票列改可空并双向 CHECK | [design/inventory-design.md:1198](inventory-design.md) |
+| D758 | 表 | 迁移 0NN 同时重建 `trade_products`（021 做法）与 `inventory_movements`（… | [design/inventory-design.md:1199](inventory-design.md) |
+| D759 | 表 | 取消按盘点冲回（盘亏加回层、盘盈清零） | [design/inventory-design.md:1200](inventory-design.md) |
+| D760 | 表 | 批准、取消各一张 `TRADE` 凭证，按 D662 分组，零行不写 | [design/inventory-design.md:1201](inventory-design.md) |
+| D761 | 表 | 子账、库存页符号与移动分页纳入新种类（分页改左连接）；核对公式不变；守恒与重放覆盖盘点 | [design/inventory-design.md:1202](inventory-design.md) |
+| D762 | 表 | 期间准入沿用 `TRADE` 的 `trade`、`tax` 模块，不新增期间模块；提交与退回不受期间约束 | [design/inventory-design.md:1203](inventory-design.md) |
+| D763 | 表 | 界面放在库存页内（`view=counts`，懒加载子 chunk，不改 `App.tsx`） | [design/inventory-design.md:1204](inventory-design.md) |
+| D764 | 表 | 性能：100 行的提交、批准预览与确认、取消各 p95 ≤ 2 秒，列表与详情首页 ≤ 1 秒（指南） | [design/inventory-design.md:1205](inventory-design.md) |
+| D765 | 表 | 切片 INV-14–INV-19，只有 INV-14 加迁移（例外：INV-17a 加 029，D809） | [design/inventory-design.md:1206](inventory-design.md) |
 | D766 | 提及 | | [design/inventory-design.md](inventory-design.md) |
 | D767 | 无 | | |
 | D768 | 无 | | |
@@ -831,10 +831,11 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D799 | 表 | INV-16 #553 的一次性 D695 额度，只对确切 head `f212e3f`、合并基 `8b3cfa9` 生… | [design/tasks/S36.md:216](tasks/S36.md) |
 | D800 | 表 | REFAC-46（协调者立项，契约 barrel 移出 Web 入口）分两个 PR：46a 把 `health`/`er`… | [design/tasks/S36.md:217](tasks/S36.md) |
 | D801 | 表 | FX-06 #555 的一次性 D695 额度，只对确切 head `536a319`、合并基 `8b3cfa9` 生效… | [design/tasks/S36.md:218](tasks/S36.md) |
-| D802 | 表 | INV-17 拆为两个 PR：17a 应用层编排与凭证，不改契约、不加 HTTP、不改 `application/ind`… | [design/tasks/S36.md:219](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:40](tasks/INV-17a-stocktake-application-core.md) |
-| D803 | 表 | INV-17 拆分细则：① `./application/inventory-counts` 只供服务端使用，不适用“``… | [design/tasks/S36.md:220](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:40](tasks/INV-17a-stocktake-application-core.md) |
+| D802 | 表 | INV-17 拆为两个 PR：17a 应用层编排与凭证，不改契约、不加 HTTP、不改 `application/ind`… | [design/tasks/S36.md:219](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:44](tasks/INV-17a-stocktake-application-core.md) |
+| D803 | 表 | INV-17 拆分细则：① `./application/inventory-counts` 只供服务端使用，不适用“``… | [design/tasks/S36.md:220](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:44](tasks/INV-17a-stocktake-application-core.md) |
 | D804 | 表 | FX-07 #560 的 `packages/core/src/application/fx-errors.ts` 物理… | [design/tasks/S36.md:221](tasks/S36.md) |
 | D805 | 表 | FX-07 #560 的一次性 D695 额度，只对 #560 生效，对比合并基 `81a7bce`：首屏 +921 B… | [design/tasks/S36.md:222](tasks/S36.md) |
 | D806 | 表 | INV-17a 的盘点端口共享主数据 store 的事务：core 在 17a 的新端口文件中定义 `Inventory`… | [design/tasks/S36.md:223](tasks/S36.md) |
 | D807 | 表 | 扩展 D805，只对 FX-07 #560 生效，对比合并基 `81a7bce`：首屏最多 +921 B masked … | [design/tasks/S36.md:224](tasks/S36.md) |
 | D808 | 表 | INV-17a 新增两个 core 文件 `application/inventory-count-writes.ts`… | [design/tasks/S36.md:225](tasks/S36.md) |
+| D809 | 表 | 盘点零成本批准（#566 评审 | [design/tasks/S36.md:226](tasks/S36.md) |
