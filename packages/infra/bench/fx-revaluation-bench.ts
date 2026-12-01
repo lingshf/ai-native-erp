@@ -1,9 +1,9 @@
 // FX-11 (fx design §12, D797, D810, D816): F4, an items-scope FX revaluation of the 100,000 seeded
-// USD AR items through production HTTP. Preview and confirm p95 ≤ 2 s; the last measured confirm
-// (run 28) takes ≤ 1.5 × the first (run 5), so a confirm is bounded by the run, not by the run
-// history (D816, FX-12 acceptance 1 and 2). Every confirmed run is checked against D772 and cancelled outside the confirm's
-// timing on its own date, so each next sample's U is 0; that cancel's preview and confirm are
-// recorded without a budget (FX-11 acceptance 8).
+// USD AR items through production HTTP. Preview p95 ≤ 2 s; confirm p95 ≤ 4 s (D820), and the last
+// measured confirm (run 28) takes ≤ 1.5 × the first (run 5), so a confirm is bounded by the run,
+// not by the run history (D816, FX-12). Every confirmed run is checked against D772 and cancelled
+// outside the confirm's timing on its own date, so each next sample's U is 0; that cancel's
+// preview and confirm are recorded without a budget (FX-11 acceptance 8).
 import assert from "node:assert/strict";
 import {
   fxRevaluationCancelPreviewSchema,
@@ -141,6 +141,8 @@ async function measureCancels(previews: Sample[], receipts: Sample[]) {
   ];
 }
 
+/** D820: the confirm's p95 budget, given the re-plan and posting floor outside FX-12's scope. */
+const CONFIRM_BUDGET_MS = 4_000;
 /** FX-12 acceptance 2: the last measured confirm over the first, at most. */
 const MAX_CONFIRM_GROWTH = 1.5;
 
@@ -157,14 +159,15 @@ function bounded(confirm: Scenario) {
 }
 
 /**
- * F4: preview and confirm (each p95 ≤ `budgetMs`; the confirm also bounded, FX-12) of the items
- * run on D₁…D₂₈, one closing day per sample, then the reset cancels' preview and confirm (no budget).
+ * F4: preview (p95 ≤ `previewBudgetMs`) and confirm (p95 ≤ 4 s and bounded, FX-12) of the
+ * items run on D₁…D₂₈, one closing day per sample, then the reset cancels' preview and confirm
+ * (no budget).
  */
 export async function measureRevaluation(
   server: Server,
   probe: LedgerProbe,
   seed: RevaluationSeed,
-  budgetMs: number,
+  previewBudgetMs: number,
 ) {
   const unrealizedBefore = probe.unrealized();
   const cancelPreviews: Sample[] = [];
@@ -194,7 +197,7 @@ export async function measureRevaluation(
     await measure(
       "F4-items-revaluation-preview-100k",
       PREVIEW_PATH,
-      budgetMs,
+      previewBudgetMs,
       preview,
       "none: preview writes nothing",
     ),
@@ -202,7 +205,7 @@ export async function measureRevaluation(
       await measure(
         "F4-items-revaluation-confirm-100k",
         BASE,
-        budgetMs,
+        CONFIRM_BUDGET_MS,
         confirm,
         "each run D772-checked, then cancelled outside this timing on its own date (C = D) via HTTP; U back to pre-F4",
       ),

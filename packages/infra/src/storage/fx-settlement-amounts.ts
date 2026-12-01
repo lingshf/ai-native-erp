@@ -20,6 +20,7 @@ import {
   fxItemHeld,
   fxItemsMissingSource,
   fxUnrealizedBuckets,
+  fxUnrealizedOfSourceSql,
 } from "./fx-amounts-reads.ts";
 import type { Connection, Row } from "./types.ts";
 
@@ -80,9 +81,8 @@ async function fxUnrealizedBySource(
   const found: FxUnrealizedRow[] = [];
   for (const itemId of itemIds) {
     const rows = await db.query(
-      `SELECT * FROM fx_unrealized_entries WHERE company_id=? AND item_id=?
-        AND source_kind=? AND source_id=? ORDER BY pl_account,dimension_key`,
-      [company, itemId, sourceKind, sourceId],
+      `${fxUnrealizedOfSourceSql} AND e.item_id=? ORDER BY e.pl_account,e.dimension_key`,
+      [company, sourceKind, sourceId, itemId],
     );
     for (const row of rows)
       found.push({

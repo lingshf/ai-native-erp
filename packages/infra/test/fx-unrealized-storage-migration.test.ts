@@ -33,6 +33,17 @@ const indexes = (filename: string) =>
       .pluck()
       .all(),
   );
+/** Backfilled sources with no journal row; the journal's foreign key covers the reverse. */
+const sourcesOutsideJournal = (filename: string) =>
+  readOnly(filename, (db) =>
+    db
+      .prepare(
+        `SELECT * FROM fx_unrealized_sources s WHERE NOT EXISTS (SELECT 1 FROM fx_unrealized_entries e
+          WHERE e.company_id=s.company_id AND e.effective_date=s.effective_date
+            AND e.source_kind=s.source_kind AND e.source_id=s.source_id)`,
+      )
+      .all(),
+  );
 
 let directory: string, baseline: string;
 beforeAll(async () => {
@@ -58,8 +69,8 @@ async function upgradesUnchanged(filename: string) {
   const state = readOnly(filename, unrealizedConsistency);
   expect(state.balances).toEqual(state.journal);
   expect(state.zeroBalances).toBe(0);
-  expect(indexes(filename)).toContain("fx_unrealized_entries_date");
   expect(indexes(filename)).not.toContain("fx_revaluation_lines_object");
+  expect(sourcesOutsideJournal(filename)).toEqual([]);
   expect(schemaVersion(filename)).toBe(latestMigrationVersion);
   expect(pragmaChecks(filename)).toEqual(clean);
   return state;

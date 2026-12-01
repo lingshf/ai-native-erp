@@ -9,7 +9,7 @@ import type {
   FxRevaluationRows,
 } from "@erp/core/application";
 import { insertFxUnrealizedEntries, writer } from "./fx-amounts.ts";
-import { accountingCurrencySql } from "./fx-amounts-reads.ts";
+import { accountingCurrencySql, fxUnrealizedOfSourceSql } from "./fx-amounts-reads.ts";
 import { fxRevaluationItemScan } from "./fx-revaluation-objects.ts";
 import { linesPage, runSelect, runView, runsPage } from "./fx-revaluation-runs.ts";
 import type { Connection } from "./types.ts";
@@ -65,9 +65,8 @@ async function fxRevaluationInUse(db: Db, company: string, run: FxRevaluationRun
 
 async function fxRevaluationUnrealized(db: Db, company: string, runId: string) {
   const rows = await db.query(
-    `SELECT * FROM fx_unrealized_entries WHERE company_id=? AND source_kind='revaluation' AND source_id=?
-      ORDER BY item_id,pl_account,dimension_key`,
-    [company, runId],
+    `${fxUnrealizedOfSourceSql} ORDER BY e.item_id,e.pl_account,e.dimension_key`,
+    [company, "revaluation", runId],
   );
   return rows.map((row) => ({
     itemId: String(row.item_id),

@@ -163,5 +163,41 @@ export async function unrealizedReads(raw: Raw, company: string, cutoff: string)
   const objects = { itemIds: items, accounts };
   actual.guard = await fxRevaluationRepository(db).fxRevaluedObjects(company, cutoff, objects);
   expected.guard = guardReference(raw, company, cutoff, items, accounts);
-  return { actual, expected };
+  return {
+    actual: { ...actual, runs: await runsUnrealized(raw, company) },
+    expected: { ...expected, runs: runsJournal(raw, company) },
+  };
+}
+
+const runIds = (raw: Raw, company: string) =>
+  ids(
+    all(raw, "SELECT run_id FROM fx_revaluation_runs WHERE company_id=? ORDER BY run_id", company),
+    "run_id",
+  );
+/** Each run's U as the cancel reads it (by source). */
+async function runsUnrealized(raw: Raw, company: string) {
+  const repository = fxRevaluationRepository(dbOf(raw));
+  const runs: Record<string, unknown[]> = {};
+  for (const runId of runIds(raw, company))
+    runs[runId] = await repository.fxRevaluationUnrealized(company, runId);
+  return runs;
+}
+/** Each run's U straight from the journal. */
+function runsJournal(raw: Raw, company: string) {
+  const runs: Record<string, unknown[]> = {};
+  for (const runId of runIds(raw, company))
+    runs[runId] = all(
+      raw,
+      `SELECT item_id,pl_account,dimension_key,amount_acc_minor FROM fx_unrealized_entries
+      WHERE company_id=? AND source_kind='revaluation' AND source_id=?
+      ORDER BY item_id,pl_account,dimension_key`,
+      company,
+      runId,
+    ).map((row) => ({
+      itemId: String(row.item_id),
+      plAccount: String(row.pl_account),
+      dimensionKey: String(row.dimension_key),
+      amountAccMinor: Number(row.amount_acc_minor),
+    }));
+  return runs;
 }

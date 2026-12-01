@@ -236,12 +236,13 @@ export const fxRevaluationNames = [
     `trigger:${name}_no_delete`,
   ]),
 ];
-// FX-12: 030 adds the U balances with their trigger and the U journal's date index, and drops the
-// revaluation lines' object index; the rebuilt journal keeps its 026 name and triggers.
+// FX-12: 030 adds the U sources with their immutability triggers and the U balances, and drops
+// the revaluation lines' object index; the rebuilt journal keeps its 026 name and triggers.
 export const fxUnrealizedStorageNames = [
+  "table:fx_unrealized_sources",
   "table:fx_unrealized_balances",
-  "index:fx_unrealized_entries_date",
-  "trigger:fx_unrealized_entries_balance",
+  "trigger:fx_unrealized_sources_no_update",
+  "trigger:fx_unrealized_sources_no_delete",
 ];
 export const fxUnrealizedStorageDropped = ["index:fx_revaluation_lines_object"];
 /** The 028 and 030 objects a ledger at version `latest` has. */

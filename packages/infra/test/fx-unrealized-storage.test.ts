@@ -4,6 +4,8 @@
 // cancelling the latest run restores the previous run, and a later run builds on it.
 import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
+import { insertFxUnrealizedEntries } from "../src/storage/fx-amounts.ts";
+import { rawConnection } from "./support/fx-amounts-fixture.ts";
 import { goldenLedger, seedGoldenTemplate } from "./support/fx-revaluation-golden.ts";
 import { fxRejection, fxRevaluationSteps } from "./support/fx-revaluation-steps.ts";
 import { seedFxSettlementTemplate } from "./support/fx-settlement-steps.ts";
@@ -20,7 +22,7 @@ const consistent = async (env: Env) => {
   return state;
 };
 const readsAt = async (env: Env, cutoffs: string[]) => {
-  const seen = { guarded: 0, buckets: 0 };
+  const seen = { guarded: 0, buckets: 0, runRows: 0 };
   for (const cutoff of cutoffs) {
     const { actual, expected } = await withReadonly(env.ledger.filename, (raw) =>
       unrealizedReads(raw, company, cutoff),
@@ -28,10 +30,12 @@ const readsAt = async (env: Env, cutoffs: string[]) => {
     expect({ cutoff, ...actual }).toEqual({ cutoff, ...expected });
     seen.guarded += expected.guard === null ? 0 : 1;
     seen.buckets += Object.values(expected.items).filter((item) => item.buckets.length).length;
+    seen.runRows += Object.values(expected.runs).flat().length;
   }
-  // Not vacuous: some cutoff precedes a run, and some item carries U.
+  // Not vacuous: some cutoff precedes a run, some item carries U, and some run wrote U.
   expect(seen.guarded).toBeGreaterThan(0);
   expect(seen.buckets).toBeGreaterThan(0);
+  expect(seen.runRows).toBeGreaterThan(0);
 };
 
 describe("FX-12 U storage on the FX-11 golden ledger (acceptance 3, 4)", () => {
@@ -80,20 +84,30 @@ describe("FX-12 U storage on the FX-11 golden ledger (acceptance 3, 4)", () => {
     const [zeroed, grown] = before.balances;
     expect(grown).toBeDefined();
     const raw = new Database(env.ledger.filename);
+    const row = (balance: typeof zeroed, amountAccMinor: number) => ({
+      itemId: String(balance?.item_id),
+      sourceKind: "revaluation" as const,
+      sourceId: "fx12-rollback",
+      plAccount: String(balance?.pl_account),
+      dimensionKey: String(balance?.dimension_key),
+      effectiveDate: "2026-08-01",
+      amountAccMinor,
+    });
     try {
-      const insert = raw.prepare(
-        "INSERT INTO fx_unrealized_entries VALUES (?,?,'revaluation','fx12-rollback',?,?,'2026-08-01',?)",
-      );
       raw.exec("BEGIN");
-      for (const [row, amount] of [
-        [zeroed, -Number(zeroed?.amount)],
-        [grown, 7],
-      ] as const)
-        insert.run(company, row?.item_id, row?.pl_account, row?.dimension_key, amount);
+      await insertFxUnrealizedEntries(rawConnection(raw), company, [
+        row(zeroed, -Number(zeroed?.amount)),
+        row(grown, 7),
+      ]);
       const inside = unrealizedConsistency(raw);
       expect(inside.balances).toEqual(inside.journal);
       expect(inside.balances).toHaveLength(before.balances.length - 1);
       expect(inside.zeroBalances).toBe(0);
+      // A rejected row write leaves the balances as they were.
+      await expect(
+        insertFxUnrealizedEntries(rawConnection(raw), company, [row(zeroed, 5)]),
+      ).rejects.toThrow(/UNIQUE constraint failed: fx_unrealized_entries/u);
+      expect(unrealizedConsistency(raw)).toEqual(inside);
       raw.exec("ROLLBACK");
     } finally {
       raw.close();

@@ -2,7 +2,7 @@
 // reads the side tables by primary key from one open item `o`, so reports evaluate them only for
 // foreign items (behind a CASE on the company's accounting currency). FX-12: U at a cutoff is the
 // item's U balance less the U entries dated after the cutoff, which the statement sums per item
-// once (`fxLaterUnrealizedCte`) from the entries' date index.
+// once (`fxLaterUnrealizedCte`) from a range of the entries' date-first key.
 import { FxError } from "@erp/core/application";
 import type { TradeReportScope } from "@erp/core/domain";
 import type { FxRateSnapshot } from "./fx-amounts.ts";
@@ -104,6 +104,15 @@ export async function fxItemBalance(
   );
   return row?.balance === null || row === undefined ? null : amount(row.balance);
 }
+
+/**
+ * FX-12: the U rows of one source (three `?`: company, source kind and source id), found through
+ * the source's dates in the date-first journal key. Callers append item filters and the order.
+ */
+export const fxUnrealizedOfSourceSql = `SELECT e.* FROM fx_unrealized_sources s
+  JOIN fx_unrealized_entries e ON e.company_id=s.company_id AND e.effective_date=s.effective_date
+    AND e.source_kind=s.source_kind AND e.source_id=s.source_id
+  WHERE s.company_id=? AND s.source_kind=? AND s.source_id=?`;
 
 /** U at `cutoff` per (profit-and-loss account, dimension key) bucket, zero buckets omitted. */
 export async function fxUnrealizedBuckets(

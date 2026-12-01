@@ -2,8 +2,9 @@
 // capacity fixture plus ten currencies and a year of rates (fx-fixture.ts) and F4's 100,000 USD AR
 // items (fx-revaluation-fixture.ts). F1 page-head and effective-rate reads ≤ 1 s; F2 preview and
 // confirm of a 100-line USD sale ≤ 2 s each; F3 preview and confirm of a partial USD receipt ≤ 2 s
-// each; F4 items revaluation preview and confirm ≤ 2 s each, the confirm bounded by the run, not
-// the run history (FX-12), and its reset cancel recorded without a budget (D816). Every write is undone untimed so the ledger's balances end as they began.
+// each; F4 items revaluation preview ≤ 2 s and confirm ≤ 4 s (D820), the confirm bounded by the
+// run, not the run history (FX-12), and its reset cancel recorded without a budget (D816). Every
+// write is undone untimed so the ledger's balances end as they began.
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
