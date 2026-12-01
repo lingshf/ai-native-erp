@@ -5,6 +5,7 @@ import { assertInventoryDate } from "./trade-inventory-dates.ts";
 import { INVENTORY_CANCEL_ORDER, TradeInventoryError } from "./trade-inventory-errors.ts";
 import { distinct } from "./trade-inventory-lines.ts";
 import type {
+  InventoryGroupRef,
   InventoryLayerRemaining,
   InventoryMovement,
   TradeInventoryRepository,
@@ -17,8 +18,13 @@ export const INVENTORY_LATER_DOCUMENTS_SHOWN = 10;
 const reversalKinds = { receipt: "receipt_reversal", issue: "issue_reversal" } as const;
 type ReversibleMovement = InventoryMovement & { readonly kind: keyof typeof reversalKinds };
 
+/** §15.7: an invoice's own receipts and issues; its credits' returns share its document id. */
+export const isOriginalMovement = (movement: InventoryMovement): movement is ReversibleMovement =>
+  movement.creditId === null && Object.hasOwn(reversalKinds, movement.kind);
+
 /** The invoice's movements to reverse and every layer they touched, as it will be (R8). */
 export interface InventoryCancelPlan {
+  readonly kind: "cancel";
   readonly accountingDate: string;
   readonly movements: readonly ReversibleMovement[];
   readonly layers: readonly InventoryLayerRemaining[];
@@ -34,39 +40,37 @@ export async function planInventoryCancel(
   documentId: string,
 ): Promise<InventoryCancelPlan | null> {
   const { repo, companyCode: company, day } = ctx;
-  const movements = (await repo.inventoryMovementsOfDocument(company, documentId)).map(reversible);
+  const all = await repo.inventoryMovementsOfDocument(company, documentId);
+  const movements = all.filter(isOriginalMovement);
   if (!movements.length) return null;
   const products = distinct(movements.map((movement) => movement.product));
   await assertInventoryDate(repo, company, products, day);
-  await assertLastGroup(repo, company, products, movements[0]);
+  await assertLastGroup(repo, products, movements[0], { kind: "document", id: documentId });
   const layers = await reversedLayers(repo, company, movements);
   ctx.dependencies.push({ movements, layers });
-  return { accountingDate: day, movements, layers };
+  return { kind: "cancel", accountingDate: day, movements, layers };
 }
 
-function reversible(movement: InventoryMovement): ReversibleMovement {
-  if (movement.kind !== "receipt" && movement.kind !== "issue")
-    tradeDocumentError("itemId", "reference");
-  return movement as ReversibleMovement;
-}
-async function assertLastGroup(
-  repo: TradeInventoryRepository,
-  company: string,
+/** R5/R6 (§15.7): no other invoice or credit moved the products after the group's first move. */
+export async function assertLastGroup(
+  repo: Pick<TradeInventoryRepository, "inventoryLaterDocuments">,
   products: readonly string[],
   first: InventoryMovement,
+  self: InventoryGroupRef,
 ): Promise<void> {
   const later = await repo.inventoryLaterDocuments({
-    company,
+    company: first.company,
     products,
     afterSequence: first.sequence,
     fromDate: first.accountingDate,
-    self: { kind: "document", id: first.documentId },
+    self,
     limit: INVENTORY_LATER_DOCUMENTS_SHOWN,
   });
-  // INV-11 adds `later.credits` (laterCredits); until then no return movement is ever written.
-  if (later.documents.length)
+  if (later.documents.length || later.credits.length)
     throw new TradeInventoryError(INVENTORY_CANCEL_ORDER, "itemId", {
       laterDocuments: later.documents.join(","),
+      // Only when present, so a rejection without later credits keeps its INV-03 params.
+      ...(later.credits.length ? { laterCredits: later.credits.join(",") } : {}),
     });
 }
 

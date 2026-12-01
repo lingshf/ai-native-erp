@@ -1,4 +1,5 @@
 import type {
+  DimensionMap,
   TradeAccountRole,
   TradeInventoryIssueLine,
   TradeInventoryPlan,
@@ -65,6 +66,31 @@ function summed(amounts: readonly Amount[], group: DimensionGroup): Amount[] {
     totals.set(key, total ? { ...total, minor: total.minor + amount.minor } : amount);
   }
   return [...totals.values()];
+}
+
+/** One return amount on the credit note (§15.6): positive debits, negative credits. */
+export interface InventoryReturnAmount {
+  readonly account: string;
+  readonly role: "inventoryAccount" | "cogsAccount";
+  readonly dimensions: DimensionMap;
+  readonly minor: number;
+}
+
+/**
+ * D662 for returns (D703): one journal line per account and dimensions of the credit note, in
+ * order of first appearance; groups that net to zero are not written (D648).
+ */
+export function inventoryReturnPostings(
+  amounts: readonly InventoryReturnAmount[],
+): InventoryReturnAmount[] {
+  const totals = new Map<string, InventoryReturnAmount>();
+  for (const amount of amounts) {
+    const dimensions = Object.entries(amount.dimensions).sort(([a], [b]) => (a < b ? -1 : 1));
+    const key = JSON.stringify([amount.account, amount.role, dimensions]);
+    const total = totals.get(key);
+    totals.set(key, total ? { ...total, minor: total.minor + amount.minor } : amount);
+  }
+  return [...totals.values()].filter((total) => total.minor !== 0);
 }
 
 /** The accounts an issue posts to, re-checked at the invoice date like the line accounts. */

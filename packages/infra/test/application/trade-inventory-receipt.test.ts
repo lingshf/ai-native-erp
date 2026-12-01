@@ -190,7 +190,7 @@ describe("INV-03 purchase cancellation (real SQLite)", () => {
 });
 
 describe("INV-03 credits on stock lines (real SQLite)", () => {
-  it("AC-8 refuses a credit on a stock line; credits on other lines still post and block cancellation", async () => {
+  it("AC-8 refuses a price-only credit on a stock line (no movement); other lines still post and block cancellation", async () => {
     const command = purchase(40, "2026-02-01", [
       stockLine("L1", "RENT", "2", "5.00"),
       stockLine("L2", "BOLT", "2", "5.00"),

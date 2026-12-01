@@ -7,6 +7,7 @@ import {
 } from "./trade-action-context.ts";
 import { changed } from "./trade-action-item-changes.ts";
 import { planInventoryCancel } from "./trade-inventory-cancel.ts";
+import { planReturnCancel } from "./trade-inventory-return.ts";
 
 export async function prepareCancel(
   ctx: TradeActionContext,
@@ -28,7 +29,11 @@ export async function prepareCancel(
   )
     tradeDocumentError("itemId", "reference");
   const inventory =
-    original.kind === "invoice" ? await planInventoryCancel(ctx, original.itemId) : null;
+    original.kind === "invoice"
+      ? await planInventoryCancel(ctx, original.itemId)
+      : original.kind === "credit"
+        ? await planReturnCancel(ctx, original.itemId)
+        : null;
   if (source.originalId !== null) {
     if (command.relatedRevision === null) tradeDocumentError("relatedRevision", "shape");
     const invoice = await ctx.item(source.originalId, command.relatedRevision);

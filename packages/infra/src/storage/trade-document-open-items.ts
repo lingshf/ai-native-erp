@@ -36,14 +36,18 @@ export function openItemQueries(
           query.limit + 1,
         ],
       );
+      const page = rows.slice(0, query.limit);
       const values = await segments(
         db,
         company,
-        rows.slice(0, query.limit).map((row) => str(row.item_id)),
+        page.map((row) => str(row.item_id)),
       );
-      const items = rows
-        .slice(0, query.limit)
-        .map((row) => openItemRow(row, values.get(str(row.item_id)) ?? []));
+      const invoices = page.filter((row) => row.kind === "invoice").map((row) => str(row.item_id));
+      const stock = await stockLines(db, company, invoices);
+      const items = page.map((row) => ({
+        ...openItemRow(row, values.get(str(row.item_id)) ?? []),
+        stockLines: stock.get(str(row.item_id)) ?? [],
+      }));
       return {
         items,
         nextCursor:
@@ -53,4 +57,27 @@ export function openItemQueries(
       };
     },
   };
+}
+
+/**
+ * §15.11 D707: per invoice, the lines with an original receipt or issue, in posting order. One
+ * read per page on the inventory_movements_document index; returns never add lines.
+ */
+async function stockLines(
+  db: Pick<Connection, "query">,
+  company: string,
+  invoiceIds: readonly string[],
+): Promise<Map<string, string[]>> {
+  const lines = new Map<string, string[]>();
+  if (!invoiceIds.length) return lines;
+  const rows = await db.query(
+    `SELECT document_id,line_id FROM inventory_movements WHERE company_id=? AND document_id IN(${invoiceIds.map(() => "?").join(",")}) AND credit_id IS NULL AND kind IN ('receipt','issue') ORDER BY sequence`,
+    [company, ...invoiceIds],
+  );
+  for (const row of rows) {
+    const found = lines.get(str(row.document_id)) ?? [];
+    if (!found.includes(str(row.line_id))) found.push(str(row.line_id));
+    lines.set(str(row.document_id), found);
+  }
+  return lines;
 }
