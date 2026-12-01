@@ -1,0 +1,121 @@
+# FX-11 外币：重估预览、确认的性能（D810），恢复 F4
+
+- Sprint：S37 及以后（[外币设计 §12](../fx-design.md#12-性能问题-11d745)；[S36 计划](S36.md#s36-期间决定) D794、D797、D810）　建议分支：`fx-11-fx-revaluation-performance`
+- **来由（D810）**：FX-10b 在本机实测 F4（D797 规模，100,000 个外币未结项）：预览 p50 12.5 s、p95 18.6 s、p99 22.5 s；确认在压测器 60 s 上限内没有完成。这是 FX-07 重估的性能问题。FX-10b 因此只交 F3，F4 移到本任务。
+- **目标**：D797 规模下，`items` 重估的预览、确认各 p95 ≤ 2,000 ms（D794 对 F2、F3 用的同一预算，`design/product-guidelines.md:40`；按 §12 `fx-design.md:399` 由 TL 定，D810）。不放宽、不删除现有测试与断言（D11）。达标后按 FX-10 的 F4 规格与 D772 判定恢复 F4，并把 F4 从 `budget: null` 改为上面的预算。
+- **依赖**：FX-07（#560，已合并）、FX-10b 合并（F3 与 `bench/fx.ts` 的最新形状；F4 代码从 FX-10b 分支取回），以及 **INV-17a 合并**（冲突域都含 `infra/src/storage/` 与主数据组合文件；INV-17a 的迁移 029 也要先合并，见“迁移”）。三者都合并后才能派。
+- **迁移**：默认不加。只有剖析证明缺索引是主因、且改写查询无法解决时，才允许加一个**只建索引**的迁移（取 029 之后的下一号，不重建表、不改数据、不加触发器）；加了就按 D685 期间不并行其他迁移，按“验收 7”出证据，并在合并后跑 R3。
+- 冲突域（逐个列文件；开工时在实际 base 上重核）：
+  - 修改（core）：`packages/core/src/application/fx-revaluation.ts`、`fx-revaluation-plan.ts`、`fx-revaluation-objects.ts`、`fx-revaluation-guard.ts`、`fx-revaluation-repository.ts`（端口形状只可增加方法或改为批量读，不改返回的业务字段）；
+  - 修改（infra）：`packages/infra/src/storage/fx-revaluation.ts`、`fx-revaluation-runs.ts`；`master-data.ts`（仅当端口方法有增减时改展开行）；
+  - 只在必要时修改，且有额外证据（见“共享片段”）：`packages/infra/src/storage/fx-amounts-reads.ts`、`trade-reporting-projection.ts`、`fx-amounts.ts`；
+  - bench：`packages/infra/bench/fx.ts`、`fx-fixture.ts`（恢复 F4）；`.github/workflows/bench.yml` 只在 `fx` 作业需要更长 `timeout-minutes` 时改；
+  - 测试：`packages/infra/test/fx-revaluation*.test.ts`、`test/support/fx-revaluation-steps.ts`，新增 `packages/infra/test/fx-revaluation-equivalence.test.ts`；
+  - 可能的索引迁移：`packages/infra/migrations/sqlite/0NN-*.sql`、`packages/infra/src/storage/migrations.ts`（`filenames` 与结构名单）。
+- **不改**：`packages/core/src/domain/fx-revaluation.ts` 的打包器（D772，`:107-193` 已是线性）；`packages/infra/src/storage/journals.ts` 的 `hash`（所有指纹共用）；凭证服务 `application/journals.ts` 的过账规则；契约与 HTTP 形状；`packages/web/`。
+- 与在途工作的冲突：INV-17a（`infra/src/storage/`、`master-data.ts`、迁移）——所以排在它合并之后；REFAC-46 只碰契约与 web，不冲突；FX-08 若在途，只共享契约读，不冲突。
+- D695：不涉及网页打包。
+- 类型：性能　优先级：P1（FX 重估在常规规模下不可用）
+
+## 现状（main `4a8cecd`）
+
+调用链（一次预览 = 一次 `planRun`；一次确认 = 再做一次 `planRun` 后写入，D796 要求确认按指纹重算）：
+
+- 预览、确认都完整执行 `planRun`（`packages/core/src/application/fx-revaluation.ts:70-86`）；确认再 `record`：逐张凭证 `commit`，再批量写运行、行、U（`:131-145`）。
+- `planRun`（`fx-revaluation-plan.ts:88-134`）：读设置 → `assertRunnable` → 读对象 → 取汇率 → 逐对象算增量 → 打包 → 逐张凭证 `plan` → 对全部行、U、凭证计划求指纹（`:107-116`）。
+
+热路径候选（**假设，待剖析确认**）：
+
+| # | 位置 | 现象 | 可能的代价 |
+| --- | --- | --- | --- |
+| H1 | `infra/src/storage/fx-revaluation.ts:28-53` | 外币未结项走账龄投影 `aged`（`trade-reporting-projection.ts:44-53`），每行有多组相关子查询：已付（`:7-9`）、动作变化（`:12-17`，对 `trade_actions.record` 做 `json_each`）、会计币余额 `fxBalanceSql`（`fx-amounts-reads.ts:17-38`：H₀、结算、动作、U 四个子查询），再加每行一个控制段 `json_group_array` 子查询（`fx-revaluation.ts:32-34`） | 100,000 行 × 约 8 次索引查找 |
+| H2 | `fx-revaluation.ts:55-68`（经 `fx-revaluation-guard.ts:23-46` 的 `assertRunnable`） | 同一投影再算一遍，只为找“期末日之后有结算或动作”的对象 | H1 的整套代价再来一次 |
+| H3 | `fx-amounts-reads.ts:122-156`（`fx-revaluation.ts:29`） | 来源检查再扫一遍外币未结项 | 第三次扫描 |
+| H4 | `fx-amounts-reads.ts:32-34` | U 按（法人，未结项）主键前缀求和；每次运行与取消都给每个对象加 U 行，28 次后每项约 56 行 | 随运行次数线性变慢 |
+| H5 | `fx-revaluation-plan.ts:107-116`、`infra/src/storage/journals.ts:12` | 指纹对 100,000 行与 U 逐个原值调用 `hash.update` | 数百万次小调用 |
+| H6 | `fx-revaluation.ts:131-145` → `application/journals.ts:172-197`、`:319` | 每张凭证各读一次公司、维度目录、科目、期间、配置戳、流水额；4 张凭证 | 次数少，预计不是主因 |
+| H7 | `fx-revaluation.ts:188-208`、`fx-amounts.ts:77-93` | 行与 U 已按 500 行一条语句批量写；U 每行有外币触发器（`026-fx-amounts.sql:107-110`）与外键 | 200,000 行，需实测 |
+| H8 | `fx-revaluation.ts:116-128`（取消） | 按 `source_kind`、`source_id` 取 U，主键以 `item_id` 开头（`026:55-64`），无可用索引 | 全表扫描，表越大越慢（取消不在 F4 计时内，但 FX-08 页面会用） |
+
+确认超过 60 s 而预览约 12.5 s，说明写入或写事务内的某一步还有远大于 H1–H3 的代价；剖析必须先找到它。
+
+## 设计决定（产品负责人）
+
+1. **先剖析，再改**。在 F4 夹具（FX-10 的 F4 构造，D797）上分段计时：设置、`assertRunnable`、来源检查、对象读、汇率、增量、打包、凭证计划、指纹、每张凭证 `commit`、运行/行/U 写入、事务提交；对每条 SQL 取 `EXPLAIN QUERY PLAN`。结果写进 PR 正文（改前、改后两张表），并据此说明每项改动对应哪一段。不用剖析就改的“优化”不收。
+2. **允许的手段**（按优先级）：
+   - 一个查询读出全部对象：用按（法人，未结项）分组的派生表一次聚合已付、动作变化、H₀、结算、动作、U 与控制段，替代逐行相关子查询（N+1）；
+   - H2、H3 与对象读合并或共享同一次扫描（例如同一语句带出“期末日后有变动”的标记），不再第二、三次走投影；
+   - 只在剖析证明缺索引是主因时加索引（见“迁移”）；
+   - 指纹改为对规范序列化的分块整体 `update`，覆盖内容不变（D796：每一行、汇率键、设置、凭证计划），只换实现；
+   - 凭证批处理：同一事务内对 4 张凭证只读一次不随凭证变化的数据（公司、维度目录、科目、期间、配置戳），每张只做自己的检查与写入；流水额与凭证顺序仍逐张取，保证封印链不变；
+   - 写入沿用批量 `writer`；如触发器或外键是主因，先报 TL，不删触发器、不关外键。
+3. **共享片段**：`fxBalanceSql`、`projection` 也供账龄、核对报表使用（FX-04）。优先写重估专用的集合式 SQL；如必须改共享片段，同一 PR 的 Bench 运行要证明 `trade-http`（`aging-current-100`、`gl-reconciliation`）、`bench`（报表与 `reports/reconciliation`）与 `fx` 作业的旧账核对步骤全部不回退（与 FX-10 F5 相同的证据）。
+4. **结果不变**：任何改动都不能改变重估的会计结果：对象集合、每行字段、U 行、凭证张数与每张的行（D772 打包）、汇总，以及错误码与参数（`FX_REVALUATION_DUPLICATE`、`FX_REVALUATION_NOT_LATEST`、`FX_ITEM_SOURCE_MISSING`、`FX_RATE_MISSING` 等）。D796 的“确认只写预览所示”不变。
+5. **恢复 F4**：按 FX-10 的 F4 规格（[FX-10](FX-10-fx-bench.md) 设计决定第 3 条的 F4 与 F4 对象构造、第 4 条的 F4 判定、验收 4；D797、D772），从 FX-10b 分支取回 F4 场景、种子与判定；`budget` 从 `null` 改为预览、确认各 2,000 ms。F4 的 28 个期末日、计时外取消、判定一律不改。
+
+用户可见变化：大量外币未结项时重估预览、确认变快；结果不变。
+
+## 范围
+
+重估三范围共用流程的读、计划、指纹与写入路径的性能；F4 bench 场景与预算；必要时一个只建索引的迁移。
+
+## 入口参数与异常
+
+不变：沿用 FX-07 的请求、响应与错误码。
+
+## 不在范围
+
+打包规则（D772）与重估会计口径；取消的计时（只要求不回退并记录数字）；FX-08 页面；报告币（FX-09）；`cash`、`gl` 范围的单独基准（对象少，沿用 FX-07 测试）。
+
+## 验收标准
+
+| 编号 | 验收 | 证据类型 | 平台 / 环境 | 来源 |
+| --- | --- | --- | --- | --- |
+| 1 | 剖析：PR 正文含改前、改后两张分段计时表（设计决定 1 的各段）与主要 SQL 的 `EXPLAIN QUERY PLAN`；改前表能解释 D810 的数字（预览约 12.5 s，确认超过 60 s 的那一段被找到并点名） | PR 正文 | 本机 + Linux CI | D810 |
+| 2 | F4 恢复：`node packages/infra/bench/fx.ts` 的 F4 预览、确认分开报告，全部样本成功，`budget` 各为 2,000 ms，**p95 各 ≤ 2,000 ms**；28 个期末日互不相同且严格递增；每次确认的凭证满足 D772 判定（构造值张数，K = 1,000 时 4 张；每张 ≤ 500 行且平衡；单位不拆分；控制行增量合计 = U 增量合计；收益对方行合计 = 控制行合计；无损失行；取消后各 U 桶恢复） | bench JSON | Linux CI | FX-AC-21、D797、D810 |
+| 3 | 结果等价：新测试 `fx-revaluation-equivalence.test.ts` 在一个约 2,000 个对象的确定性夹具上（多币种、多控制段、同一对象多维度键、收益与损失都有、期末日前后的结算与动作、之前已有运行与取消、零增量对象），断言预览与确认的对象行、U 行、凭证计划、汇总与改前实现的结果逐字段相同（改前结果作为测试内的期望快照，由改前代码生成后提交）；`cash` 范围同样断言一次 | 单元 / 集成 | 全平台 | 设计决定 4 |
+| 4 | 现有测试：`packages/infra/test/fx-revaluation*.test.ts`、`fx-reconciliation-revaluation.test.ts`、`http/fx-revaluation.test.ts`、`packages/core/test/domain/fx-revaluation.test.ts` 全部原样通过，断言不删除、不削弱（D11）；如需改测试辅助，只增加不改语义 | 单元 / 集成 | 全平台 | D11 |
+| 5 | 守卫与错误：`FX_REVALUATION_DUPLICATE`、`FX_REVALUATION_NOT_LATEST`（含期末日后有结算、有动作两种，参数 `objects`、`count` 不变）、`FX_ITEM_SOURCE_MISSING`、`FX_RATE_MISSING`、`FX_RATE_STALE` 的触发条件与参数与改前相同；每个错误一条测试，在合并后的单次扫描路径上执行 | 集成 | 全平台 | 设计决定 4 |
+| 6 | 共享片段（只在改了 `fx-amounts-reads.ts`、`trade-reporting-projection.ts` 或 `fx-amounts.ts` 时适用）：同一 PR head 的 Bench 运行中 `trade-http`、`bench` 作业与 `fx` 作业的旧账核对步骤全部通过，预算常量无改动；不适用时在 PR 正文写明“未改共享片段” | Bench 运行链接 | Linux CI | 设计决定 3 |
+| 7 | 迁移（只在加了索引迁移时适用）：新安装与从 029 起的带数据升级（含已有重估运行、取消与 U 行）都通过；结构名单登记新索引；所有表行数与内容不变；`PRAGMA foreign_key_check` 为空；`EXPLAIN QUERY PLAN` 显示新索引被用到；合并后跑 R3。不适用时在 PR 正文写明“无迁移” | 集成 + R3 | 全平台 + 真实账套演练 | D685、设计决定 2 |
+| 8 | 取消不回退：F4 场景计时外的取消预览、确认各记录一次 p95（`budget: null`），且不慢于改前（同一 runner 上对比），并在 PR 正文附数字；H8 若剖析为主因可一并修 | bench JSON | Linux CI | H8 |
+
+## 性能考虑
+
+本任务就是性能修复。预算：F4 预览、确认各 p95 ≤ 2,000 ms（D810，指南 `:40`）。计时边界同指南：确认含校验、事务与持久提交。100 万行 GL 容量夹具（指南 `:41`）不变。若剖析后证明在不改会计口径、不删约束的前提下达不到 2 s，**停下并带剖析表报告 TL**，不自行放宽预算或测试。
+
+## 可读性
+
+- 按[路线图 §5](../roadmap.md#5-团队流程) ①–⑥；新写或改写的函数 ≤ 80 行、嵌套 ≤ 3 层。
+- `infra/src/storage/fx-revaluation.ts` ≤ 250 行（现 229）；超出就把集合式对象读拆到新文件 `fx-revaluation-objects.ts`（infra，列入冲突域）。core 的 `fx-revaluation*.ts` 各 ≤ 200 行。
+- 新 SQL 的每个派生表一行注释说明它聚合什么、按什么键分组。
+
+## 设计阶段质量项
+
+- **UI**：`not_applicable`（无界面变化）。
+- **功能边界**：`applicable`。结果不变（验收 3–5）；只改读、计划、指纹、写入的实现。
+- **性能计划**：`applicable`。先剖析（验收 1），预算见“性能考虑”，F4 恢复（验收 2）。
+- **类型**：`applicable`。端口类型只增不改；不加 `as`。
+
+## 证据要求
+
+| 验收 | 命令 | 取证位置 | 核对 |
+| --- | --- | --- | --- |
+| 1 | 剖析脚本或带分段计时的本地运行，结果贴 PR 正文 | 本机 + Linux CI | 评审 |
+| 2、8 | `node packages/infra/bench/fx.ts`（Bench 工作流 `fx` 作业，`workflow_dispatch` 指定 PR head） | Linux CI | QA |
+| 3–5 | `npx vitest run packages/infra/test/fx-revaluation packages/infra/test/fx-reconciliation-revaluation.test.ts packages/infra/test/http/fx-revaluation.test.ts packages/core/test/domain/fx-revaluation.test.ts` | CI | QA |
+| 6 | 同一次 Bench 运行的 `trade-http`、`bench` 作业与 `fx` 作业旧账核对步骤 | Linux CI | QA |
+| 7 | 迁移测试 + 合并后 R3 | CI + 真实账套演练 | QA |
+
+## 设计自查
+
+- [x] 1 事实断言有来源（见“现状”，按 `4a8cecd`；开工时在实际 base 上重核行号）
+- [x] 2 默认无迁移；索引迁移只在剖析证明后，按 D685 串行并跑 R3
+- [x] 3 依赖：FX-07、FX-10b、INV-17a 合并后派（D810）
+- [x] 4 预算来自 D810（指南 `:40`），不由本片另设
+- [x] 5 不放宽、不删除测试（D11，验收 4）
+- [x] 6 共享片段的回退证据已列（验收 6）
+- [x] 7 “可读性”一节列出行数上限
+- [x] 8 设计阶段质量项已填
+- [x] 9 证据要求逐条写明
+- [x] 10 只用虚构数据；不读真实旧账

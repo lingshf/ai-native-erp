@@ -759,26 +759,26 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D727 | 无 | | |
 | D728 | 无 | | |
 | D729 | 提及 | | [design/tasks/S36.md](tasks/S36.md)；[design/tax-design.md](tax-design.md) |
-| D730 | 表 | 范围按 §1：一个法人一个会计币 | [design/fx-design.md:668](fx-design.md) |
-| D731 | 表 | 新增 `currencies`，会计币一行由迁移写入且不可停用 | [design/fx-design.md:669](fx-design.md) |
-| D732 | 表 | `fx_rates`：即期与期末两类，直接标价，汇率 × 10^8 整数，换算因子，版本只增 | [design/fx-design.md:670](fx-design.md) |
-| D733 | 表 | 单据、结算、重估都存汇率快照（主键与值），历史按快照重算 | [design/fx-design.md:671](fx-design.md) |
-| D734 | 表 | 先在原币用共享计算器算，再逐行逐构成换算，合计为行之和；half-up 精确整数 | [design/fx-design.md:672](fx-design.md) |
-| D735 | 表 | 现有金额列保持原币 | [design/fx-design.md:673](fx-design.md) |
-| D736 | 表 | 部分结算按累计配额取 H 份额（减去已消耗，含贷项）、各 U 桶按比例取份额，尾次吃尽 | [design/fx-design.md:674](fx-design.md) |
-| D737 | 表 | 贷项继承原发票汇率 | [design/fx-design.md:675](fx-design.md) |
-| D738 | 表 | 重估：标准方法、按增量连续、三范围（items、cash、gl）分开 | [design/fx-design.md:676](fx-design.md) |
-| D739 | 表 | 新增版本化 `fx_settings`：已实现与未实现的收益、损失四个科目；缺设置拒绝 | [design/fx-design.md:677](fx-design.md) |
-| D740 | 表 | 新适配器 `FX: ["AP","AR"]`，期间模块 `trade` | [design/fx-design.md:678](fx-design.md) |
-| D741 | 表 | 核对：子账 = 截至 cutoff 的 H 剩余 + U | [design/fx-design.md:679](fx-design.md) |
-| D742 | 表 | 入库成本 = 发票行会计币进费用部分；存货只用会计币，不重估；退货与盘点不涉汇率 | [design/fx-design.md:680](fx-design.md) |
-| D743 | 表 | 报告币存储在旁表，过账时由原币独立换算，尾差给最大行 | [design/fx-design.md:681](fx-design.md) |
-| D744 | 表 | 界面按 §11：汇率页在主数据组，重估页在总账组，单据上显示币种、汇率、会计币；账龄按原币分组 | [design/fx-design.md:682](fx-design.md) |
-| D745 | 表 | 性能按 §12：读与 ≤ 100 行动作按指南；重估 10 万未结项待实测；现有基准预算不变 | [design/fx-design.md:683](fx-design.md) |
-| D746 | 表 | 四个迁移 A–D 串行，与其他加迁移任务也不同时在途（D685） | [design/fx-design.md:684](fx-design.md) |
-| D747 | 表 | 切片按 §15，先汇率后单据；FX-05/06 改贸易热点，每 PR 净增 ≤ 100 行 | [design/fx-design.md:685](fx-design.md) |
-| D748 | 表 | 待决项按 §16 登记，各有负责人；本设计中的规则不等待它们 | [design/fx-design.md:686](fx-design.md) |
-| D749 | 表 | 重估按截至重估日的余额计算，日终生效 | [design/fx-design.md:687](fx-design.md) |
+| D730 | 表 | 范围按 §1：一个法人一个会计币 | [design/fx-design.md:669](fx-design.md) |
+| D731 | 表 | 新增 `currencies`，会计币一行由迁移写入且不可停用 | [design/fx-design.md:670](fx-design.md) |
+| D732 | 表 | `fx_rates`：即期与期末两类，直接标价，汇率 × 10^8 整数，换算因子，版本只增 | [design/fx-design.md:671](fx-design.md) |
+| D733 | 表 | 单据、结算、重估都存汇率快照（主键与值），历史按快照重算 | [design/fx-design.md:672](fx-design.md) |
+| D734 | 表 | 先在原币用共享计算器算，再逐行逐构成换算，合计为行之和；half-up 精确整数 | [design/fx-design.md:673](fx-design.md) |
+| D735 | 表 | 现有金额列保持原币 | [design/fx-design.md:674](fx-design.md) |
+| D736 | 表 | 部分结算按累计配额取 H 份额（减去已消耗，含贷项）、各 U 桶按比例取份额，尾次吃尽 | [design/fx-design.md:675](fx-design.md) |
+| D737 | 表 | 贷项继承原发票汇率 | [design/fx-design.md:676](fx-design.md) |
+| D738 | 表 | 重估：标准方法、按增量连续、三范围（items、cash、gl）分开 | [design/fx-design.md:677](fx-design.md) |
+| D739 | 表 | 新增版本化 `fx_settings`：已实现与未实现的收益、损失四个科目；缺设置拒绝 | [design/fx-design.md:678](fx-design.md) |
+| D740 | 表 | 新适配器 `FX: ["AP","AR"]`，期间模块 `trade` | [design/fx-design.md:679](fx-design.md) |
+| D741 | 表 | 核对：子账 = 截至 cutoff 的 H 剩余 + U | [design/fx-design.md:680](fx-design.md) |
+| D742 | 表 | 入库成本 = 发票行会计币进费用部分；存货只用会计币，不重估；退货与盘点不涉汇率 | [design/fx-design.md:681](fx-design.md) |
+| D743 | 表 | 报告币存储在旁表，过账时由原币独立换算，尾差给最大行 | [design/fx-design.md:682](fx-design.md) |
+| D744 | 表 | 界面按 §11：汇率页在主数据组，重估页在总账组，单据上显示币种、汇率、会计币；账龄按原币分组 | [design/fx-design.md:683](fx-design.md) |
+| D745 | 表 | 性能按 §12：读与 ≤ 100 行动作按指南；重估 10 万未结项待实测；现有基准预算不变 | [design/fx-design.md:684](fx-design.md) |
+| D746 | 表 | 四个迁移 A–D 串行，与其他加迁移任务也不同时在途（D685） | [design/fx-design.md:685](fx-design.md) |
+| D747 | 表 | 切片按 §15，先汇率后单据；FX-05/06 改贸易热点，每 PR 净增 ≤ 100 行 | [design/fx-design.md:686](fx-design.md) |
+| D748 | 表 | 待决项按 §16 登记，各有负责人；本设计中的规则不等待它们 | [design/fx-design.md:687](fx-design.md) |
+| D749 | 表 | 重估按截至重估日的余额计算，日终生效 | [design/fx-design.md:688](fx-design.md) |
 | D750 | 表 | 只设一种盘点单（1–2,000 行，商品不重复，录入实盘）；报损报溢也用它；单号 `SC-` 加 6 位按公司顺序 | [design/inventory-design.md:1191](inventory-design.md) |
 | D751 | 表 | 状态由不可变事件推出：草稿（浏览器）→ 待批准 →（批准即过账）已过账 → 已取消，或 → 已退回 | [design/inventory-design.md:1192](inventory-design.md) |
 | D752 | 表 | 批准是模拟角色：制单 `simulated-preparer`、批准 `simulated-approver`、`act`… | [design/inventory-design.md:1193](inventory-design.md) |
@@ -799,9 +799,9 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D767 | 无 | | |
 | D768 | 无 | | |
 | D769 | 提及 | | [design/inventory-design.md](inventory-design.md)；[design/tasks/S36.md](tasks/S36.md) |
-| D770 | 表 | 未结项 U 按（未实现损益科目，维度键）分桶记流水 | [design/fx-design.md:688](fx-design.md) |
-| D771 | 表 | `fx_settings` 每个修订带业务生效日 | [design/fx-design.md:689](fx-design.md) |
-| D772 | 表 | 重估分批单元 = 控制键 + 其全部对方分录；控制行为净额、对方行按损益科目分别保留，净额为零时只出对方行；单元不拆分 | [design/fx-design.md:690](fx-design.md) |
+| D770 | 表 | 未结项 U 按（未实现损益科目，维度键）分桶记流水 | [design/fx-design.md:689](fx-design.md) |
+| D771 | 表 | `fx_settings` 每个修订带业务生效日 | [design/fx-design.md:690](fx-design.md) |
+| D772 | 表 | 重估分批单元 = 控制键 + 其全部对方分录；控制行为净额、对方行按损益科目分别保留，净额为零时只出对方行；单元不拆分 | [design/fx-design.md:691](fx-design.md) |
 | D773 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
 | D774 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
 | D775 | 表 | INV-09 迁移 023 在 200k 规模下冷启动 migrate() 实测 10,321 ms，略超 10 s 预… | [design/tasks/S36.md:192](tasks/S36.md) |
@@ -839,3 +839,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D807 | 表 | 扩展 D805，只对 FX-07 #560 生效，对比合并基 `81a7bce`：首屏最多 +921 B masked … | [design/tasks/S36.md:224](tasks/S36.md) |
 | D808 | 表 | INV-17a 新增两个 core 文件 `application/inventory-count-writes.ts`… | [design/tasks/S36.md:225](tasks/S36.md) |
 | D809 | 表 | 盘点零成本批准（#566 评审 | [design/tasks/S36.md:226](tasks/S36.md) |
+| D810 | 表 | FX-10b 只交 F3：它在本机实测 F4（D797 规模，100,000 个外币未结项）预览 p50 12.5 s、… | [design/tasks/S36.md:227](tasks/S36.md)；[design/tasks/FX-11-fx-revaluation-performance.md:4](tasks/FX-11-fx-revaluation-performance.md) |
