@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   businessMastersPageSchema,
-  type CompanyDto,
   type BusinessMasterDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/business-events";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { BusinessError } from "./business-error.tsx";
 import { usePage } from "./list.tsx";
 import { MasterForm } from "./master-settings-form.tsx";

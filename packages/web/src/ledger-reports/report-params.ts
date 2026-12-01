@@ -1,9 +1,5 @@
-import {
-  accountSchema,
-  reportWatermarkQuerySchema,
-  type CompanyDto,
-  type PeriodDto,
-} from "@erp/core/contracts";
+import { accountSchema, type CompanyDto, type PeriodDto } from "@erp/core/contracts/master-data";
+import { reportWatermarkQuerySchema } from "@erp/core/contracts/reports";
 import { views } from "./types.ts";
 
 export function isValidReportParams({

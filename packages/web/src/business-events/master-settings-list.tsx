@@ -1,4 +1,4 @@
-import type { BusinessMasterDto } from "@erp/core/contracts";
+import type { BusinessMasterDto } from "@erp/core/contracts/business-events";
 import { PageTable, type usePage } from "./list.tsx";
 import type { MasterKind } from "./master-settings-submit.tsx";
 import type { T } from "./types.ts";

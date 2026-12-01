@@ -1,5 +1,6 @@
 import { Fragment } from "react";
-import type { CompanyDto, TradeInvoicePreviewDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import type { TradeInvoicePreviewDto } from "@erp/core/contracts/trade-documents";
 import type { Preferences } from "../ui/index.ts";
 import { formatMinor } from "../reports-data.ts";
 import { MessageBar, TeachingTip } from "../ui/components/index.tsx";

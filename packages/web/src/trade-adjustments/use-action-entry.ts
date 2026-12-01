@@ -1,11 +1,11 @@
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import {
   openItemPageSchema,
-  type CompanyDto,
   type TradeActionPreviewDto,
   type TradeActionReceiptDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/trade-documents";
 import { masterRequest } from "../master-data-client.ts";
 import { key, restore } from "./action-draft.ts";
 

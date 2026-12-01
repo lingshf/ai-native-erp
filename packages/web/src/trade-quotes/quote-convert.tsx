@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { tradeOrderSchema, type CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import { tradeOrderSchema } from "@erp/core/contracts/trade-documents";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { masterRequest } from "../master-data-client.ts";

@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { CompanyMoney } from "../trade-money.ts";
 import { label, type Preferences } from "../ui/index.ts";
 import { FastTab } from "../ui/components/index.tsx";

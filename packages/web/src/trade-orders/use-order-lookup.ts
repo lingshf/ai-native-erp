@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { tradeOrderCommandSchema, tradeOrderSchema, type CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import { tradeOrderCommandSchema, tradeOrderSchema } from "@erp/core/contracts/trade-documents";
 import type { TradeOrderKey } from "../ui/trade-order-labels.ts";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
 import type { Order, Opened } from "./order-model.ts";

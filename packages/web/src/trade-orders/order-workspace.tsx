@@ -1,4 +1,4 @@
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
 import { companyMoney } from "../trade-money.ts";
 import type { OrderFilter } from "../trade-order-link.ts";

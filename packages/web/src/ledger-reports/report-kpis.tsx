@@ -1,4 +1,4 @@
-import type { ReportDto } from "@erp/core/contracts";
+import type { ReportDto } from "@erp/core/contracts/reports";
 import type { Format, T, View } from "./types.ts";
 
 type Kpi = [string, number, boolean?];

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useOrderLeaveGuard } from "./trade-orders/use-order-leave-guard.ts";
-import { companiesPageSchema } from "@erp/core/contracts";
+import { companiesPageSchema } from "@erp/core/contracts/master-data";
 import { label, type Preferences } from "./ui/index.ts";
 import { orderLabel } from "./ui/trade-order-labels.ts";
 import { masterRequest } from "./master-data-client.ts";

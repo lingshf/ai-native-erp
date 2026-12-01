@@ -1,4 +1,4 @@
-import type { TradeInvoiceDetailDto } from "@erp/core/contracts";
+import type { TradeInvoiceDetailDto } from "@erp/core/contracts/trade-documents";
 import type { Tone } from "./ui/components/index.tsx";
 
 // TINV-08: shared by the invoice page (list, preview) and the detail dialog, which must not

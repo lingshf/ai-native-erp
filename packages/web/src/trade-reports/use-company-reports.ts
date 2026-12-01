@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import {
   tradeReportSchema,
   tradeReconciliationSchema,
   tradeItemDetailSchema,
-  type CompanyDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/trade-reporting";
 import { masterRequest } from "../master-data-client.ts";
 import { OPEN_ITEMS_PAGE_SIZE, isValidReportQuery, reportScopes } from "./report-query.ts";
 import type { T } from "./types.ts";

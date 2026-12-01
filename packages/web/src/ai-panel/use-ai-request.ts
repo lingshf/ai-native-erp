@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { AiDraftResultDto } from "@erp/core/contracts";
+import type { AiDraftResultDto } from "@erp/core/contracts/ai-assistant";
 import { aiCommands } from "./ai-commands.ts";
 
 type AiRequestProps = { company: string; month: string; teaching: boolean; disabled: boolean };

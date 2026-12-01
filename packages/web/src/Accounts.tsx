@@ -7,7 +7,7 @@ import {
   type AccountCommand,
   type AccountDto,
   type CompanyDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/master-data";
 import { label, type Language, type Preferences } from "./ui/index.ts";
 import { masterRequest } from "./master-data-client.ts";
 import { Badge, PageHeader, TeachingTip } from "./ui/components/index.tsx";

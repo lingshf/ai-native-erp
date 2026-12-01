@@ -1,4 +1,4 @@
-import type { DimensionDto } from "@erp/core/contracts";
+import type { DimensionDto } from "@erp/core/contracts/dimensions";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { FastTab, MessageBar } from "../ui/components/index.tsx";
 import { type Draft, type DraftField, jsonFields } from "./dimension-draft.ts";

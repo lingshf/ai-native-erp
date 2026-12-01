@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { PeriodDto } from "@erp/core/contracts";
+import type { PeriodDto } from "@erp/core/contracts/master-data";
 import { label, type Preferences } from "./ui/index.ts";
 import { admissionTeaching } from "./ui/trade-admission-teaching.ts";
 import { useInvoiceLeaveGuard } from "./trade-invoices/use-invoice-leave-guard.ts";

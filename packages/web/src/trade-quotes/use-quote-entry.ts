@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { CompanyDto, TradeOrderPreviewDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import type { TradeOrderPreviewDto } from "@erp/core/contracts/trade-documents";
 import { type Guard, idleGuard } from "../trade-orders/order-model.ts";
 import type { Failure } from "../trade-orders/order-draft.ts";
 import { useTradeOptions } from "../trade-orders/use-order-entry.ts";

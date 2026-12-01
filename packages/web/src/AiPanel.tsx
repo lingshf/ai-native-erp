@@ -1,4 +1,4 @@
-import type { JournalDraftDto } from "@erp/core/contracts";
+import type { JournalDraftDto } from "@erp/core/contracts/journals";
 import { label, type LabelKey, type Language } from "./ui/index.ts";
 import { MessageBar } from "./ui/components/index.tsx";
 import { AiCandidate } from "./ai-panel/ai-candidate.tsx";

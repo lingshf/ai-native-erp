@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { CompanyMoney } from "../trade-money.ts";
 import type { Preferences } from "../ui/index.ts";
 import { Badge } from "../ui/components/index.tsx";

@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import {
   businessMastersPageSchema,
-  type CompanyDto,
   type BusinessEventDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/business-events";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import { ClearingEditor } from "./clearing-editor.tsx";
 import { CashServiceFields } from "./event-editor-cash.tsx";

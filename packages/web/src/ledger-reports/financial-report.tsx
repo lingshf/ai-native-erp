@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { reportSchema, type CompanyDto, type ReportDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import { reportSchema, type ReportDto } from "@erp/core/contracts/reports";
 import type { Preferences } from "../ui/index.ts";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
 import { formatMinor } from "../reports-data.ts";

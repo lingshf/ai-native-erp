@@ -1,4 +1,4 @@
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
 import { FastTab } from "../ui/components/index.tsx";
 import { companyMoney } from "../trade-money.ts";

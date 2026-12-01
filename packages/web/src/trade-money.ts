@@ -1,4 +1,4 @@
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { formatMinor } from "./reports-data.ts";
 import { fxInterimLabels } from "./ui/fx-interim-labels.ts";
 import type { Language } from "./ui/index.ts";

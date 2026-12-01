@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import type { QueryClient } from "@tanstack/react-query";
-import { businessMasterSchema, type CompanyDto, type BusinessMasterDto } from "@erp/core/contracts";
+import { businessMasterSchema, type BusinessMasterDto } from "@erp/core/contracts/business-events";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 export type MasterKind = "services" | "parties";
 type MasterSaveRequest = { kind: MasterKind; company: CompanyDto; value: BusinessMasterDto };

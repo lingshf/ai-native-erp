@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { ledgerSchema } from "@erp/core/contracts";
+import { ledgerSchema } from "@erp/core/contracts/reports";
 import { masterRequest, type MasterDataFailure } from "../master-data-client.ts";
 import { ErrorBox, SnapshotUnavailable } from "./error-box.tsx";
 import { ledgerKey, useLedgerConflict } from "./ledger-query.ts";

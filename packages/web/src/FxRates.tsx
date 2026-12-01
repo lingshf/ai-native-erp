@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { companiesPageSchema } from "@erp/core/contracts";
+import { companiesPageSchema } from "@erp/core/contracts/master-data";
 import type { Preferences } from "./ui/index.ts";
 import { PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { type FxText, fxText } from "./ui/fx-labels.ts";

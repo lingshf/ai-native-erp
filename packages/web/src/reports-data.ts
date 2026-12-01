@@ -1,14 +1,13 @@
 import {
-  errorSchema,
   legacyContextSchema,
   legacyLedgerSchema,
   legacyTrialSchema,
-  type ErrorResponse,
   type LegacyContextResponse,
   type LegacyLedgerResponse,
   type LegacySnapshotInfo,
   type LegacyTrialResponse,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/legacy";
+import { errorSchema, type ErrorResponse } from "@erp/core/contracts/shell";
 import type { Language } from "./ui/index.ts";
 
 export class ReportFailure extends Error {

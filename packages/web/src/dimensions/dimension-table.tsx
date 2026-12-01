@@ -1,4 +1,4 @@
-import type { DimensionDto } from "@erp/core/contracts";
+import type { DimensionDto } from "@erp/core/contracts/dimensions";
 import type { RefObject } from "react";
 import type { Kind, T } from "./dimension-types.ts";
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import type { TaxStatementPreviewDto } from "@erp/core/contracts";
+import type { TaxStatementPreviewDto } from "@erp/core/contracts/tax-settlement";
 import { lastDay, periodFrom, periodPattern } from "./tax-address.ts";
 import { useAction } from "./tax-actions.ts";
 import { confirmStatement, previewStatement, type StatementInput } from "./tax-writes.ts";

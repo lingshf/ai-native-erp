@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { LegacyTrialStage } from "@erp/core/contracts";
+import type { LegacyTrialStage } from "@erp/core/contracts/legacy";
 import type { Language } from "../ui/index.ts";
 import { parseTrial, readReport, type ReportScope } from "../reports-data.ts";
 import { LoadingStatus } from "./loading-status.tsx";

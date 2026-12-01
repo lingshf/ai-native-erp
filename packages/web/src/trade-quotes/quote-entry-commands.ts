@@ -1,10 +1,7 @@
 import type { FormEvent } from "react";
-import {
-  tradeOrderPreviewSchema,
-  tradeQuoteCommandSchema,
-  tradeQuoteSchema,
-  type CompanyDto,
-} from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import { tradeOrderPreviewSchema } from "@erp/core/contracts/trade-documents";
+import { tradeQuoteCommandSchema, tradeQuoteSchema } from "@erp/core/contracts/trade-quotes";
 import { masterRequest } from "../master-data-client.ts";
 import type { LineField } from "../trade-orders/order-entry-fields.tsx";
 import {

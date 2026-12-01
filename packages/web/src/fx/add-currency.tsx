@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import type { FxCurrencyDto } from "@erp/core/contracts";
+import type { FxCurrencyDto } from "@erp/core/contracts/fx";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { FxText } from "../ui/fx-labels.ts";
 import { postCurrency } from "./fx-api.ts";

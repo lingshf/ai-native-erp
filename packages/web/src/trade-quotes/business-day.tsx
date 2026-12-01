@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { tradeBusinessDaySchema } from "@erp/core/contracts";
+import { tradeBusinessDaySchema } from "@erp/core/contracts/trade-quotes";
 import { label, type Preferences } from "../ui/index.ts";
 import { MessageBar } from "../ui/components/index.tsx";
 import { masterRequest } from "../master-data-client.ts";

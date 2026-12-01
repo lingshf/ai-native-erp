@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type {
-  CompanyDto,
   TradeInvoicePreviewDto,
   TradeInvoiceReceiptDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/trade-documents";
 import { blankDraft, idleGuard, type Failure, type Guard, type Pending } from "./invoice-model.ts";
 import { loadSaved, storeSaved } from "./invoice-session.ts";
 

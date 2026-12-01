@@ -1,4 +1,4 @@
-import type { PostingRuleDto } from "@erp/core/contracts";
+import type { PostingRuleDto } from "@erp/core/contracts/business-events";
 import type { T } from "./types.ts";
 import type { PostingRuleEditor } from "./use-posting-rule-editor.ts";
 

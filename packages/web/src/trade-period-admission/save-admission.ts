@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import type { QueryClient } from "@tanstack/react-query";
-import { periodCommandSchema, periodSchema, type PeriodDto } from "@erp/core/contracts";
+import { periodCommandSchema, periodSchema, type PeriodDto } from "@erp/core/contracts/master-data";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
 import { type AdmissionModules, sameModules } from "./admission-modules.ts";
 import { type Pending, removePending, writePending } from "./pending-storage.ts";

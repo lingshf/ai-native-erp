@@ -1,4 +1,4 @@
-import { dimensionPageSchema } from "@erp/core/contracts";
+import { dimensionPageSchema } from "@erp/core/contracts/dimensions";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { masterRequest } from "../master-data-client.ts";
 import type { Kind } from "./dimension-types.ts";

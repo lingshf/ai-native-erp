@@ -2,7 +2,7 @@ import type {
   openItemPageSchema,
   tradeSettlementConfirmSchema,
   TradeSettlementCommandDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/trade-documents";
 import type { label } from "../ui/index.ts";
 
 export type Key = Exclude<Parameters<typeof label>[1], "shell.httpError">;

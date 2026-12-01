@@ -1,4 +1,4 @@
-import { accountFieldsSchema } from "@erp/core/contracts";
+import { accountFieldsSchema } from "@erp/core/contracts/master-data";
 import { groups } from "./account-groups.ts";
 import { fieldIssue, type T } from "./account-messages.ts";
 import type { AccountEditorState } from "./use-account-editor.ts";

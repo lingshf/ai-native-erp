@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { AccountPicker, isPickedAccountField } from "./account-picker.tsx";
 import { fieldChoices, isJsonField, nullable, type TradeFieldName } from "./trade-draft.ts";
 import type { Failure } from "./trade-failure.ts";

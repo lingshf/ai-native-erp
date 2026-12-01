@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { label, type Language } from "../ui/index.ts";
 import { AiPanel } from "../AiPanel.tsx";
 import { MessageBar } from "../ui/components/index.tsx";

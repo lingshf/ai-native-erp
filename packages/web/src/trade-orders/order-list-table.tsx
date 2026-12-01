@@ -1,4 +1,4 @@
-import type { TradeOrderPageDto } from "@erp/core/contracts";
+import type { TradeOrderPageDto } from "@erp/core/contracts/trade-documents";
 import { label, type Preferences } from "../ui/index.ts";
 import { Badge } from "../ui/components/index.tsx";
 import type { CompanyMoney } from "../trade-money.ts";

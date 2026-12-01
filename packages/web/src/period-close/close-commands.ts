@@ -1,14 +1,12 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { QueryClient } from "@tanstack/react-query";
+import { periodSchema, type CompanyDto, type PeriodDto } from "@erp/core/contracts/master-data";
 import {
-  periodSchema,
   closePreviewSchema,
   closeResultSchema,
-  type CompanyDto,
-  type PeriodDto,
   type ClosePreviewDto,
   type CloseResultDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/period-close";
 import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
 
 export type Pending =

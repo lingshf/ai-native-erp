@@ -1,13 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import {
-  companiesPageSchema,
-  tradePageSchema,
-  tradeKindSchema,
-  type TradeDto,
-  type CompanyDto,
-} from "@erp/core/contracts";
+import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
+import { tradePageSchema, tradeKindSchema, type TradeDto } from "@erp/core/contracts/trade-master";
 import { label, type Preferences } from "./ui/index.ts";
 import { masterTeaching } from "./ui/trade-master-teaching.ts";
 import { masterRequest } from "./master-data-client.ts";

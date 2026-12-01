@@ -1,4 +1,4 @@
-import { legacyTrialStages, type LegacyTrialStage } from "@erp/core/contracts";
+import { legacyTrialStages, type LegacyTrialStage } from "@erp/core/contracts/legacy";
 import type { Translate } from "./report-label.ts";
 import { isTrialStage } from "./trial-stage.ts";
 

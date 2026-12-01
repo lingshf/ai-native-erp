@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { FxCurrencyDto } from "@erp/core/contracts";
+import type { FxCurrencyDto } from "@erp/core/contracts/fx";
 import type { FxText } from "../ui/fx-labels.ts";
 import { AddCurrency } from "./add-currency.tsx";
 import { DeactivateDialog } from "./deactivate-dialog.tsx";

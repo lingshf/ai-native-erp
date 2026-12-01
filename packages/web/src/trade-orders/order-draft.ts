@@ -1,4 +1,5 @@
-import type { tradeOrderCommandSchema, CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import type { tradeOrderCommandSchema } from "@erp/core/contracts/trade-documents";
 import type { TradeOrderKey } from "../ui/trade-order-labels.ts";
 export type Command = ReturnType<typeof tradeOrderCommandSchema.parse>;
 export type LineDraft = {

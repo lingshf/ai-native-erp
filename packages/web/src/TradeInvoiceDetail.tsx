@@ -1,10 +1,10 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import {
   tradeInvoiceDetailSchema,
-  type CompanyDto,
   type TradeInvoiceDetailDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/trade-documents";
 import { label, type LabelKey, type Preferences } from "./ui/index.ts";
 import {
   detailLabel,

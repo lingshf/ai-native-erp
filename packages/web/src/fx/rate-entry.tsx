@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import type { FxRateDto } from "@erp/core/contracts";
+import type { FxRateDto } from "@erp/core/contracts/fx";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { FxText } from "../ui/fx-labels.ts";
 import { postRate } from "./fx-api.ts";

@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import type { FxRateDto } from "@erp/core/contracts";
+import type { FxRateDto } from "@erp/core/contracts/fx";
 import { fetchRatePage, type RatePage, ratePagesKey, refetchFirstPage } from "./fx-api.ts";
 import type { RateFilter } from "./fx-address.ts";
 

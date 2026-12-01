@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { useInvoiceLeaveGuard } from "../trade-invoices/use-invoice-leave-guard.ts";
 import type { T } from "./types.ts";
 export function useReportFilters(company: CompanyDto, t: T) {

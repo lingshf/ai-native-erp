@@ -1,5 +1,5 @@
 import type { SetURLSearchParams } from "react-router-dom";
-import type { LegacyContextResponse } from "@erp/core/contracts";
+import type { LegacyContextResponse } from "@erp/core/contracts/legacy";
 import { PageHeader } from "../ui/components/index.tsx";
 import type { Translate } from "./report-label.ts";
 import { isTrialStage } from "./trial-stage.ts";

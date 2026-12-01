@@ -1,10 +1,10 @@
 import type { FormEvent } from "react";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import {
   tradeOrderCommandSchema,
   tradeOrderPreviewSchema,
   tradeOrderSchema,
-  type CompanyDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/trade-documents";
 import type { TradeOrderKey } from "../ui/trade-order-labels.ts";
 import { masterRequest } from "../master-data-client.ts";
 import type { T } from "./order-model.ts";

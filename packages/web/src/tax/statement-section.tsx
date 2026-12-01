@@ -1,4 +1,4 @@
-import type { TaxStatementPreviewDto } from "@erp/core/contracts";
+import type { TaxStatementPreviewDto } from "@erp/core/contracts/tax-settlement";
 import { MessageBar } from "../ui/components/index.tsx";
 import { GroupTable } from "./group-table.tsx";
 import { useStatement } from "./statement-state.ts";

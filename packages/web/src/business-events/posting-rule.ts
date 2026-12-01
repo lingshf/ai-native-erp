@@ -1,4 +1,4 @@
-import type { PostingRuleDto } from "@erp/core/contracts";
+import type { PostingRuleDto } from "@erp/core/contracts/business-events";
 
 export type RuleScope = PostingRuleDto["objectScope"];
 

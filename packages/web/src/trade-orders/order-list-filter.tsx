@@ -1,4 +1,4 @@
-import { tradeOrderInvoicingStatusSchema } from "@erp/core/contracts";
+import { tradeOrderInvoicingStatusSchema } from "@erp/core/contracts/trade-documents";
 import type { OrderFilter } from "../trade-order-link.ts";
 import type { T } from "./order-model.ts";
 import type { OrderFilters } from "./use-order-list.ts";

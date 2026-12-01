@@ -1,4 +1,4 @@
-import type { PeriodDto } from "@erp/core/contracts";
+import type { PeriodDto } from "@erp/core/contracts/master-data";
 
 export const ADMISSION_MODULES = ["trade", "tax"] as const;
 

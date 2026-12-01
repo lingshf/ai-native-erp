@@ -1,4 +1,4 @@
-import type { PostingRuleDto } from "@erp/core/contracts";
+import type { PostingRuleDto } from "@erp/core/contracts/business-events";
 import { DimensionFields } from "../journals/dialogs.tsx";
 import { PageControls } from "./list.tsx";
 import { scopeChange } from "./posting-rule.ts";

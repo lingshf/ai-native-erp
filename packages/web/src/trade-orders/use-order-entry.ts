@@ -1,11 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  tradePageSchema,
-  type CompanyDto,
-  type TradeDto,
-  type TradeOrderPreviewDto,
-} from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import type { TradeOrderPreviewDto } from "@erp/core/contracts/trade-documents";
+import { tradePageSchema, type TradeDto } from "@erp/core/contracts/trade-master";
 import { masterRequest } from "../master-data-client.ts";
 import { type Order, type Guard, type Opened, idleGuard } from "./order-model.ts";
 import { type Failure, blankDraft } from "./order-draft.ts";

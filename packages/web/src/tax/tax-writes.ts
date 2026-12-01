@@ -1,11 +1,11 @@
+import type { ContractSchema } from "@erp/core/contracts/master-data";
 import {
-  type ContractSchema,
   taxCancelPreviewSchema,
   taxConfirmResultSchema,
   taxPaymentPreviewSchema,
   taxSettlementSettingsSchema,
   taxStatementPreviewSchema,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/tax-settlement";
 import { masterRequest } from "../master-data-client.ts";
 import { base } from "./tax-api.ts";
 

@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
+import type { BusinessResultDto } from "@erp/core/contracts/business-events";
 import type {
-  BusinessResultDto,
   JournalDetailDto,
   JournalDraftDto,
   JournalPreviewDto,
   JournalReceiptDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/journals";
 
 export type JournalStatus = "draft" | "posted";
 export type ConfirmCommand = "POST" | "QUEUE";

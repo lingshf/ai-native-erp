@@ -1,4 +1,4 @@
-import type { CompanyDto, PeriodDto } from "@erp/core/contracts";
+import type { CompanyDto, PeriodDto } from "@erp/core/contracts/master-data";
 import { label, type LabelKey, type Preferences } from "../ui/index.ts";
 import { formatMinor } from "../reports-data.ts";
 import { CloseActionBar } from "./close-action-bar.tsx";

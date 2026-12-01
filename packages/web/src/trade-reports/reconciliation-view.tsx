@@ -1,4 +1,4 @@
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { Link } from "react-router-dom";
 import { VirtualRows } from "../journals/virtual-rows.tsx";
 import { MessageBar } from "../ui/components/index.tsx";

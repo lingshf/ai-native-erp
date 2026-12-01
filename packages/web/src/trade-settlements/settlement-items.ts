@@ -1,4 +1,4 @@
-import type { TradeSettlementCommandDto } from "@erp/core/contracts";
+import type { TradeSettlementCommandDto } from "@erp/core/contracts/trade-documents";
 import type { CommandItem, OpenItem } from "./settlement-model.ts";
 
 export function discountAvailable(

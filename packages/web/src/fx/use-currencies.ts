@@ -4,7 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import type { FxCurrencyDto } from "@erp/core/contracts";
+import type { FxCurrencyDto } from "@erp/core/contracts/fx";
 import {
   currencyKey,
   currencyPagesKey,

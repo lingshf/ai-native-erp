@@ -1,5 +1,5 @@
 import type { FocusEvent } from "react";
-import type { QueueSummaryDto } from "@erp/core/contracts";
+import type { QueueSummaryDto } from "@erp/core/contracts/business-events";
 import { openEvent, previewQueueItem, startWithdraw } from "./event-commands.ts";
 import { PageTable, pageKey } from "./list.tsx";
 import type { T } from "./types.ts";

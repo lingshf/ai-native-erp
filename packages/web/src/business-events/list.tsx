@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import type { ContractSchema } from "@erp/core/contracts";
+import type { ContractSchema } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 import { VirtualRows } from "../journals/virtual-rows.tsx";
 import { BusinessError } from "./business-error.tsx";

@@ -1,6 +1,10 @@
 import type { Dispatch, FormEvent, MutableRefObject, SetStateAction } from "react";
 import type { QueryClient } from "@tanstack/react-query";
-import { tradeWriteSchema, tradeConfigSchema, type TradeCommand } from "@erp/core/contracts";
+import {
+  tradeWriteSchema,
+  tradeConfigSchema,
+  type TradeCommand,
+} from "@erp/core/contracts/trade-master";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
 import { isHiddenTradeField, tradeFieldValue, type TradeFieldName } from "./trade-draft.ts";
 import { failure, type Failure } from "./trade-failure.ts";

@@ -75,7 +75,7 @@ test("application and web reject concrete or relative backdoors but allow their 
   assert.deepEqual(
     checkImportBoundaries(
       "packages/web/src/app.tsx",
-      "import React from 'react'; import { healthSchema } from '@erp/core/contracts'; import { labels } from './ui/index.ts';",
+      "import React from 'react'; import { healthSchema } from '@erp/core/contracts/shell'; import { labels } from './ui/index.ts';",
     ),
     [],
   );
@@ -117,6 +117,34 @@ test("application and web reject concrete or relative backdoors but allow their 
       checkImportBoundaries("packages/infra/src/legacy/reconcile.ts", source).length,
       source,
     );
+});
+
+test("REFAC-46b: web rejects the bare contracts barrel and OpenAPI but allows domain subpaths (D800)", () => {
+  for (const source of [
+    "import { healthSchema } from '@erp/core/contracts';",
+    "import type { Account } from '@erp/core/contracts';",
+    "export { accountSchema } from '@erp/core/contracts';",
+    "const c = await import('@erp/core/contracts');",
+    "type T = import('@erp/core/contracts').Account;",
+    "import { openApiDocument } from '@erp/core/contracts/openapi';",
+  ]) {
+    const violations = checkImportBoundaries("packages/web/src/pages/Trade.tsx", source);
+    assert.equal(violations.length, 1, source);
+    assert.match(violations[0].reason, /contract domain subpath/, source);
+  }
+  for (const source of [
+    "import { tradeDocumentSchema } from '@erp/core/contracts/trade-documents';",
+    "import type { Account } from '@erp/core/contracts/master-data';",
+    "import { fxRateSchema } from '@erp/core/contracts/fx';",
+  ])
+    assert.deepEqual(checkImportBoundaries("packages/web/src/pages/Trade.tsx", source), [], source);
+  assert.deepEqual(
+    checkImportBoundaries(
+      "packages/infra/src/http/index.ts",
+      "import { healthSchema } from '@erp/core/contracts';",
+    ),
+    [],
+  );
 });
 
 test("INV-17a: only infra may import the inventory-counts application subpath (D803 item 7)", () => {

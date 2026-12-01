@@ -1,7 +1,7 @@
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import type { TaxEventDto } from "@erp/core/contracts";
+import type { TaxEventDto } from "@erp/core/contracts/tax-settlement";
 import { Badge } from "../ui/components/index.tsx";
 import type { TaxKey } from "../ui/tax-labels.ts";
 import { CancelDialog } from "./cancel-dialog.tsx";

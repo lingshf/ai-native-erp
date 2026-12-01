@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import type { CompanyDto, FxCurrencyDto } from "@erp/core/contracts";
+import type { FxCurrencyDto } from "@erp/core/contracts/fx";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { FxText } from "../ui/fx-labels.ts";
 import { filterAddress, malformed, type RateFilter, readFilter } from "./fx-address.ts";

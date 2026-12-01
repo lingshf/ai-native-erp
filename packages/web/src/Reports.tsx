@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from "react-router-dom";
-import type { LegacyContextResponse, LegacyTrialStage } from "@erp/core/contracts";
+import type { LegacyContextResponse, LegacyTrialStage } from "@erp/core/contracts/legacy";
 import { TeachingTip } from "./ui/components/index.tsx";
 import type { Preferences } from "./ui/index.ts";
 import "./pages/ledger.css";

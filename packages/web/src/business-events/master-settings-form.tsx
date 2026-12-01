@@ -1,5 +1,5 @@
 import type { FormEvent, RefObject } from "react";
-import type { BusinessMasterDto } from "@erp/core/contracts";
+import type { BusinessMasterDto } from "@erp/core/contracts/business-events";
 import { DimensionFields } from "../journals/dialogs.tsx";
 import type { MasterKind } from "./master-settings-submit.tsx";
 import type { T } from "./types.ts";

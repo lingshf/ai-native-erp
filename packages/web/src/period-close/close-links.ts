@@ -1,4 +1,5 @@
-import type { ClosePreviewDto, CompanyDto, PeriodDto } from "@erp/core/contracts";
+import type { CompanyDto, PeriodDto } from "@erp/core/contracts/master-data";
+import type { ClosePreviewDto } from "@erp/core/contracts/period-close";
 
 export function closeSource(
   {

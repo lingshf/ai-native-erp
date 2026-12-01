@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { ClosePreviewDto, CloseResultDto } from "@erp/core/contracts";
+import type { ClosePreviewDto, CloseResultDto } from "@erp/core/contracts/period-close";
 import {
   execute,
   loadPreview,

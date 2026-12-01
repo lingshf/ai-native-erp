@@ -1,11 +1,11 @@
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import {
   tradeActionCommandSchema,
   tradeActionConfirmSchema,
   tradeActionPreviewSchema,
   tradeActionReceiptSchema,
-  type CompanyDto,
   type TradeActionCommandDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/trade-documents";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
 import {
   empty,

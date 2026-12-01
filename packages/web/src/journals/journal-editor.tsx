@@ -1,4 +1,5 @@
-import type { AccountDto, JournalDraftDto } from "@erp/core/contracts";
+import type { JournalDraftDto } from "@erp/core/contracts/journals";
+import type { AccountDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import { FastTab, MessageBar } from "../ui/components/index.tsx";
 import { DimensionFields } from "./dialogs.tsx";
