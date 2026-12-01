@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyMoney } from "../trade-money.ts";
 import type { Preferences } from "../ui/index.ts";
 import { Badge } from "../ui/components/index.tsx";
 import type { T, Order } from "./order-model.ts";
@@ -17,7 +18,7 @@ export function OrderLookupResult({
   sectionRef: RefObject<HTMLElement | null>;
   company: CompanyDto;
   language: Preferences["language"];
-  money: (value: number) => string;
+  money: CompanyMoney;
   t: T;
 }) {
   return (

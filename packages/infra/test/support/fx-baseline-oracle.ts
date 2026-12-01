@@ -78,16 +78,19 @@ export const fxBaselineOracle = {
       },
     ].sort(bySideAndKind),
     nextCursor: null,
-    totals: {
-      invoiceGrossMinor: 36600,
-      notDue: 0,
-      overdue1_30: 36600,
-      overdue31_60: 0,
-      overdue61_90: 0,
-      overdue91Plus: 0,
-      creditGrossMinor: 2180,
-      advanceGrossMinor: 0,
-    },
+    totals: [
+      {
+        currency: "CNY",
+        invoiceGrossMinor: 36600,
+        notDue: 0,
+        overdue1_30: 36600,
+        overdue31_60: 0,
+        overdue61_90: 0,
+        overdue91Plus: 0,
+        creditGrossMinor: 2180,
+        advanceGrossMinor: 0,
+      },
+    ],
   },
 };
 

@@ -376,7 +376,6 @@ it("rejects malformed, client-calculated, foreign-currency and unsupported input
     { kind: "inventory" },
   ];
   const badDocuments = [
-    { currency: "EUR" },
     { currency: "usd", accountingCurrency: "usd" },
     { scale: -1 },
     { scale: 5 },
@@ -408,6 +407,8 @@ it("rejects malformed, client-calculated, foreign-currency and unsupported input
       issue: { scope: "trade-calculator", path: "lines.0.unitPrice", rule: "decimal" },
     }),
   );
+  // FX-05: a foreign document currency is accepted and priced at the given scale.
+  expect(calculateTrade(document({ currency: "EUR" })).currency).toBe("EUR");
 });
 
 it("allows exact safe-integer boundary but rejects line and accumulated document overflow", () => {

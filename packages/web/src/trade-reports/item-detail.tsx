@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { CompanyDto, TradeItemDetailDto } from "@erp/core/contracts";
-import { formatMinor } from "../reports-data.ts";
+import { companyMoney, foreignHint } from "../trade-money.ts";
+import { MessageBar } from "../ui/components/index.tsx";
 import { label, type Preferences } from "../ui/index.ts";
 function ItemDetail({
   detail,
@@ -13,8 +14,9 @@ function ItemDetail({
 }) {
   const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
     label(preferences.language, key);
-  const money = (n: number) => formatMinor(n, preferences.language, company.scale);
   const row = detail.selected;
+  const money = (n: number) => companyMoney(company, preferences.language)(n, row.currency);
+  const hint = foreignHint(company, preferences.language, [row]);
   const journal = (id: string) => `/journals?${new URLSearchParams({ company: company.code, id })}`;
   return (
     <section className="card trpt-detail" aria-label={t("trpt.detail")}>
@@ -27,6 +29,11 @@ function ItemDetail({
         </span>
       </header>
       <div className="body">
+        {hint && (
+          <MessageBar tone="info" role="status">
+            {hint}
+          </MessageBar>
+        )}
         <dl className="trpt-facts">
           {(
             [

@@ -50,7 +50,8 @@ export function useCompanyReports(company: CompanyDto, t: T) {
       ),
   });
   const rows = page.data?.pages.flatMap((p) => p.items) ?? [],
-    totals = page.data?.pages[0]?.totals;
+    // D778: only the accounting-currency group until FX-08 shows foreign currencies.
+    totals = page.data?.pages[0]?.totals.find((group) => group.currency === company.currency);
   const failure =
     (view === "reconciliation" ? reconciliation.error : page.error) ?? (id ? detail.error : null);
   const refresh = () => {

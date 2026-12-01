@@ -51,6 +51,7 @@ import {
   type TradeActionRecord,
   type TradeCreditLine,
   type TradeReportQuery,
+  type TradeFxInvoiceAmounts,
 } from "@erp/core/domain";
 import { readTradeReport, readTradeReconciliation, tradeReportDates } from "./trade-reporting.ts";
 import { prepareTradeAction } from "./trade-adjustments.ts";
@@ -65,6 +66,22 @@ import {
 } from "./trade-inventory-invoice.ts";
 import { inventoryIssueAccountUses } from "./trade-inventory-journal.ts";
 import { invoiceDraft, invoiceJournalLines } from "./trade-invoice-journal.ts";
+import {
+  checkedExpectedRate,
+  documentCurrency,
+  invoicePosting,
+  sameRate,
+  type DocumentCurrency,
+  type ExpectedRate,
+  type InvoiceFx,
+} from "./trade-invoice-fx.ts";
+import {
+  fxFingerprintInputs,
+  fxTradeRows,
+  invoiceFxRows,
+  txnControlSegments,
+  withTxnAmounts,
+} from "./trade-fx-rows.ts";
 import { invoicePoMatch, matchInvoiceOrder } from "./trade-invoice-order-match.ts";
 import {
   assertNewSettlementPayment,
@@ -225,10 +242,12 @@ export interface TradeInvoicePreview {
   readonly controlAccount: string;
   readonly inventory: TradeInventoryPlan;
   readonly journal: JournalPreview["plan"];
+  /** Only on foreign-currency invoices. */
+  readonly fx?: TradeFxInvoiceAmounts;
 }
 export interface TradeInvoiceDetail {
   readonly actions: readonly TradeActionRecord[];
-  readonly document: Omit<TradeDocumentRecord, "snapshot">;
+  readonly document: Omit<TradeDocumentRecord, "snapshot"> & { fx?: TradeFxInvoiceAmounts };
   readonly calculation: TradeCalculation;
   readonly matches: readonly TradeLineMatch[];
   readonly receipt: TradeInvoiceReceipt;
@@ -249,6 +268,7 @@ interface Prepared {
   readonly commandHash: string;
   readonly lines: readonly TradeDocumentLine[];
   readonly controlIndexes: readonly number[];
+  readonly fx: InvoiceFx | null;
   readonly settlementTerms: {
     readonly discountPercent: string;
     readonly allowPartialDiscount: boolean;
@@ -376,6 +396,12 @@ export class TradeDocumentService {
             posted.journalIds[0],
             command.kind === "credit" ? command.invoiceId : null,
           );
+      }
+      if (prepared.fx) {
+        const plan = { entryId: posted.journalIds[0], plan: prepared.journal.plan };
+        const { snapshot, totals } = prepared.fx;
+        const rows = fxTradeRows(snapshot, command.actionId, totals, plan, null);
+        await repo.insertFxTradeAmounts(command.company, rows);
       }
       await repo.insertTradeAction(command.company, { command, commandHash, receipt });
       if (prepared.inventory)
@@ -674,11 +700,20 @@ export class TradeDocumentService {
     return company;
   }
 
+  /** The order or invoice currency: the accounting one or a registered, active one (FX-AC-3). */
+  private async currency(repo: Repo, code: string, currency: string): Promise<DocumentCurrency> {
+    return documentCurrency(repo, required(await repo.company(code)), currency);
+  }
+
   /**
    * The resolve-and-calculate step shared by createOrder and previewOrder, so a preview and the
    * save that follows it get their amounts from the same code (TORD-04).
    */
-  private async calculateOrder(repo: Repo, command: TradeOrderCommand, company: Company) {
+  private async calculateOrder(
+    repo: Repo,
+    command: TradeOrderCommand,
+    { company, scale }: DocumentCurrency,
+  ) {
     const day = command.orderDate;
     const { party } = await this.party(repo, command.company, command.side, command.party, day);
     const taxes = (
@@ -688,7 +723,7 @@ export class TradeDocumentService {
       side: command.side === "AP" ? "ap" : "ar",
       currency: command.currency,
       accountingCurrency: company.currency,
-      scale: company.scale,
+      scale,
       priceMode: command.priceIncludesTax ? "inclusive" : "exclusive",
       rounding: command.rounding,
       lines: command.lines.map((line, index) => ({
@@ -730,13 +765,13 @@ export class TradeDocumentService {
     checkedTradeOrder(command);
     const commandHash = this.orderHash(command);
     return this.store.write(async (repo) => {
-      const company = await this.company(repo, command.company, command.currency);
+      const currency = await this.currency(repo, command.company, command.currency);
       const existing = await repo.tradeOrder(command.company, command.orderId);
       if (existing) {
         if (existing.commandHash !== commandHash) tradeDocumentError("orderId", "duplicate", true);
         return existing;
       }
-      const calculation = await this.calculateOrder(repo, command, company);
+      const calculation = await this.calculateOrder(repo, command, currency);
       return this.insertOrder(repo, command, calculation);
     });
   }
@@ -746,10 +781,10 @@ export class TradeDocumentService {
     return this.tools.hash(["trade-order-v1", command]);
   }
 
-  /** Checks the company's currency and prices a valid order inside the caller's transaction. */
+  /** Checks the order's currency and prices a valid order inside the caller's transaction. */
   async priceOrder(repo: Repo, command: TradeOrderCommand): Promise<TradeCalculation> {
-    const company = await this.company(repo, command.company, command.currency);
-    return this.calculateOrder(repo, command, company);
+    const currency = await this.currency(repo, command.company, command.currency);
+    return this.calculateOrder(repo, command, currency);
   }
 
   /** Stores a priced, not yet existing order and its audit inside the caller's write transaction. */
@@ -787,9 +822,15 @@ export class TradeDocumentService {
     return order;
   }
 
-  private async prepare(repo: Repo, command: TradeInvoiceCommand): Promise<Prepared> {
+  /** `confirming` is null for a preview; a confirmation names the previewed rate (§4.3). */
+  private async prepare(
+    repo: Repo,
+    command: TradeInvoiceCommand,
+    confirming: { readonly rate?: ExpectedRate } | null = null,
+  ): Promise<Prepared> {
     const commandHash = this.tools.hash(["trade-invoice-v1", command]);
-    const company = await this.company(repo, command.company, command.currency);
+    const currency = await this.currency(repo, command.company, command.currency);
+    const company = currency.company;
     const day = command.accountingDate;
     const { party, profile, terms } = await this.party(
       repo,
@@ -808,16 +849,19 @@ export class TradeDocumentService {
       day,
       command.taxDate,
     );
-    const calculation = calculateInvoice(command, company, resolved);
-    const inventory = await planInvoiceInventory(repo, command, resolved, calculation);
+    const calculation = calculateInvoice(command, company, resolved, currency.scale);
+    const lineAmounts = calculation.lines;
+    const { posted, fx } = await invoicePosting(repo, command, currency, lineAmounts, confirming);
+    const inventory = await planInvoiceInventory(repo, command, resolved, calculation, posted);
     const { order, matches } = await matchInvoiceOrder(repo, command, calculation);
     const poMatch = invoicePoMatch(command, order, matches);
-    const { journalLines, master, controlIndexes, lines } = invoiceJournalLines({
+    const { journalLines, master, controlIndexes, lines, txn } = invoiceJournalLines({
       command,
       party,
       profile,
       resolved,
       calculation,
+      posted,
       matches,
       inventory,
       scale: company.scale,
@@ -843,12 +887,14 @@ export class TradeDocumentService {
       order,
       matches,
       inventory,
+      ...fxFingerprintInputs(fx?.snapshot),
     ]);
     return {
       commandHash,
       journal,
       lines,
       controlIndexes,
+      fx,
       settlementTerms: {
         discountPercent: terms.data.discountPercent,
         allowPartialDiscount: terms.data.allowPartialDiscount,
@@ -864,7 +910,8 @@ export class TradeDocumentService {
         discountDate,
         controlAccount: profile.data.controlAccount,
         inventory,
-        journal: journal.plan,
+        journal: fx ? withTxnAmounts(journal.plan, command.currency, txn) : journal.plan,
+        ...(fx && { fx: fx.view }),
       },
     };
   }
@@ -915,13 +962,15 @@ export class TradeDocumentService {
       tradeDocumentError("idempotencyKey", "shape");
     }
     checkedTradeInvoice(input.command);
+    checkedExpectedRate(input.rate);
     const command = input.command;
     return this.store.write(async (repo) => {
       const previous = await repo.tradeDocumentByReceipt(command.company, input.idempotencyKey);
       if (previous) {
         if (
           previous.commandHash !== this.tools.hash(["trade-invoice-v1", command]) ||
-          previous.fingerprint !== input.fingerprint
+          previous.fingerprint !== input.fingerprint ||
+          !sameRate(previous.snapshot.receipt.fx?.rate, input.rate)
         )
           tradeDocumentError("idempotencyKey", "idempotency", true);
         return previous.snapshot.receipt;
@@ -929,7 +978,7 @@ export class TradeDocumentService {
       if (await repo.journalReceipt(command.company, input.idempotencyKey))
         tradeDocumentError("idempotencyKey", "idempotency", true);
       await this.unique(repo, command);
-      const prepared = await this.prepare(repo, command);
+      const prepared = await this.prepare(repo, command, { rate: input.rate });
       if (prepared.preview.fingerprint !== input.fingerprint)
         tradeDocumentError("fingerprint", "stale", true);
       const journal = await this.journals.commit(repo, prepared.journal, input.idempotencyKey);
@@ -948,6 +997,7 @@ export class TradeDocumentService {
         gross: preview.calculation.gross,
         postedAt: journal.postedAt,
         ...inventoryReceiptField(preview.inventory),
+        ...(preview.fx && { fx: preview.fx }),
       };
       const record: TradeDocumentRecord = {
         documentId: command.documentId,
@@ -983,14 +1033,15 @@ export class TradeDocumentService {
           receipt,
           settlementTerms: prepared.settlementTerms,
           controlSegments: tradeSegments(
-            prepared.controlIndexes.map((index) => {
-              const line = prepared.journal.plan.journals[0].lines[index];
-              return { dimensions: line.dimensions, gross: line.debit + line.credit };
-            }),
+            txnControlSegments(preview.journal, prepared.controlIndexes, preview.calculation.gross),
           ),
         },
       };
       await repo.insertTradeDocument(command.company, record);
+      if (prepared.fx) {
+        const rows = invoiceFxRows(record, prepared.fx, preview.journal);
+        await repo.insertFxTradeAmounts(command.company, rows);
+      }
       const { company, documentId, accountingDate } = command;
       const posted = { company, documentId, accountingDate, journalId: record.journalId };
       await writeInvoiceInventory(repo, posted, preview.inventory);
@@ -1028,9 +1079,10 @@ export class TradeDocumentService {
     return this.store.read(async (repo) => {
       const record = required(await repo.tradeDocument(company, documentId));
       const { snapshot, ...document } = record;
+      const fx = snapshot.receipt.fx;
       return {
         actions: await repo.tradeItemActions(company, documentId),
-        document,
+        document: { ...document, ...(fx && { fx }) },
         calculation: snapshot.calculation,
         matches: snapshot.matches,
         receipt: snapshot.receipt,

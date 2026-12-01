@@ -15,6 +15,7 @@ import {
 } from "@erp/core/domain";
 import { invoiceTaxPosting, type InvoiceResolvedLine } from "./trade-invoice-calculation.ts";
 import { inventoryIssuePostings } from "./trade-inventory-journal.ts";
+import { postedAmounts, type PostedAmounts } from "./trade-invoice-fx.ts";
 
 export interface InvoiceJournalInput {
   readonly command: TradeInvoiceCommand;
@@ -22,6 +23,8 @@ export interface InvoiceJournalInput {
   readonly profile: TradeConfig<"tradeProfile">;
   readonly resolved: readonly InvoiceResolvedLine[];
   readonly calculation: TradeCalculation;
+  /** Per line, what it posts in the accounting currency (FX-05: converted when foreign). */
+  readonly posted: readonly PostedAmounts[];
   readonly matches: readonly TradeLineMatch[];
   readonly inventory: TradeInventoryPlan;
   readonly scale: number;
@@ -33,6 +36,8 @@ export interface InvoiceJournalLines {
   readonly master: DimensionMap[];
   readonly controlIndexes: number[];
   readonly lines: TradeDocumentLine[];
+  /** Original-currency minor units per journal line index; inventory lines have none. */
+  readonly txn: ReadonlyMap<number, number>;
 }
 
 type Push = (
@@ -41,11 +46,13 @@ type Push = (
   minor: number,
   dims: DimensionMap,
   defaults: DimensionMap,
+  txnMinor?: number,
 ) => void;
 
 interface Pusher {
   readonly journalLines: JournalInputLine[];
   readonly master: DimensionMap[];
+  readonly txn: Map<number, number>;
   readonly push: Push;
 }
 
@@ -53,8 +60,10 @@ interface Pusher {
 function journalLinePusher(scale: number): Pusher {
   const journalLines: JournalInputLine[] = [];
   const master: DimensionMap[] = [];
-  const push: Push = (account, side, minor, dims, defaults) => {
+  const txn = new Map<number, number>();
+  const push: Push = (account, side, minor, dims, defaults, txnMinor) => {
     if (minor === 0) return;
+    if (txnMinor !== undefined) txn.set(journalLines.length, txnMinor);
     const money = formatMinor(minor, scale);
     journalLines.push({
       account,
@@ -65,7 +74,7 @@ function journalLinePusher(scale: number): Pusher {
     });
     master.push(defaults);
   };
-  return { journalLines, master, push };
+  return { journalLines, master, txn, push };
 }
 
 /**
@@ -86,7 +95,8 @@ export function invoiceJournalLines(input: InvoiceJournalInput): InvoiceJournalL
     sortedJson([command.lines[index].dimensions, lineDefaults(input, index)]);
   for (const { index, account, side, minor } of inventoryIssuePostings(input.inventory, group))
     pusher.push(account, side, minor, command.lines[index].dimensions, lineDefaults(input, index));
-  return { journalLines: pusher.journalLines, master: pusher.master, controlIndexes, lines };
+  const { journalLines, master, txn } = pusher;
+  return { journalLines, master, controlIndexes, lines, txn };
 }
 
 /** Lines with the same explicit and default dimensions resolve to the same journal dimensions. */
@@ -103,17 +113,18 @@ function pushControlLines(
   { journalLines, push }: Pusher,
   controlSide: "debit" | "credit",
 ): number[] {
-  const { command, profile, calculation } = input;
+  const { command, profile, calculation, posted } = input;
   const controlIndexes: number[] = [];
   for (const [index, line] of command.lines.entries()) {
-    if (!calculation.lines[index].gross) continue;
+    if (!posted[index].gross) continue;
     controlIndexes.push(journalLines.length);
     push(
       profile.data.controlAccount,
       controlSide,
-      calculation.lines[index].gross,
+      posted[index].gross,
       line.dimensions,
       lineDefaults(input, index),
+      calculation.lines[index].gross,
     );
   }
   return controlIndexes;
@@ -126,21 +137,16 @@ function pushDocumentLine(
   line: TradeInvoiceLineInput,
   index: number,
 ): TradeDocumentLine {
-  const { command, resolved, calculation, matches } = input;
+  const { command, resolved, calculation, posted, matches } = input;
   const calc = calculation.lines[index];
+  const original = postedAmounts(command.side, calc);
   const { account, tax } = resolved[index];
   const defaults = lineDefaults(input, index);
-  push(
-    account,
-    lineSide,
-    command.side === "AP" ? calc.expense : calc.net,
-    line.dimensions,
-    defaults,
-  );
+  push(account, lineSide, posted[index].expense, line.dimensions, defaults, original.expense);
   const taxPosting = invoiceTaxPosting(command, calc, tax);
   if (taxPosting.minor > 0) {
     if (taxPosting.account === null) tradeDocumentError(`lines.${index}.taxCode`, "account");
-    push(taxPosting.account, lineSide, taxPosting.minor, line.dimensions, defaults);
+    push(taxPosting.account, lineSide, posted[index].tax, line.dimensions, defaults, original.tax);
   }
   return invoiceDocumentLine(command, line, index, calc, resolved[index], matches[index]);
 }

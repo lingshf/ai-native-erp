@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts";
 import { masterRequest } from "./master-data-client.ts";
-import { formatMinor } from "./reports-data.ts";
+import { companyMoney } from "./trade-money.ts";
 import { label, type Preferences } from "./ui/index.ts";
 import { adjustmentTeaching } from "./ui/trade-adjustment-teaching.ts";
 import { returnLabels } from "./ui/inventory-return-labels.ts";
@@ -22,6 +22,7 @@ import {
   clearEntry,
   runAction,
 } from "./trade-adjustments/action-commands.ts";
+import { foreignActionState } from "./trade-adjustments/action-currency-gate.ts";
 import { ActionCommandBar } from "./trade-adjustments/action-command-bar.tsx";
 import { ActionErrors, ReceiptBar, UncertainBar } from "./trade-adjustments/action-messages.tsx";
 import { ActionGeneralTab } from "./trade-adjustments/action-general-tab.tsx";
@@ -111,7 +112,7 @@ function ActionEntry({
 }) {
   const t: T = (key) => label(preferences.language, key);
   const r = returnLabels[preferences.language];
-  const money = (minor: number) => formatMinor(minor, preferences.language, company.scale);
+  const money = companyMoney(company, preferences.language);
   const entry = {
     ...useActionDraft(company, onGuard),
     ...useActionItems(company),
@@ -123,7 +124,8 @@ function ActionEntry({
   const { saved, draft, locked, busy, uncertain, storageFailed, preview, receipt, page } = entry;
   const run = (confirm: boolean) => void runAction(entry, confirm);
   const change = (patch: Partial<Draft>) => changeDraft(entry, patch);
-  const view = { t, r, money, draft, rows: entry.rows, change };
+  const { blocked, ...fx } = foreignActionState(entry, preferences.language);
+  const view = { t, r, money, draft, rows: entry.rows, change, ...fx };
   const result = receipt ?? preview;
   const irreversible = draft.kind === "cancel" || draft.kind === "reverse";
   return (
@@ -133,6 +135,8 @@ function ActionEntry({
         locked={locked}
         previewed={!!preview}
         irreversible={irreversible}
+        blocked={blocked}
+        clearable={!locked || (!busy && (blocked || entry.gateRejected))}
         onRun={run}
         onClear={() => clearEntry(entry)}
       />
@@ -144,7 +148,7 @@ function ActionEntry({
         ]}
       />
       {saved.pending && uncertain && (
-        <UncertainBar t={t} disabled={busy || storageFailed} onRetry={() => run(true)} />
+        <UncertainBar t={t} disabled={busy || storageFailed || blocked} onRetry={() => run(true)} />
       )}
       {receipt && <ReceiptBar t={t} receipt={receipt} />}
       <TeachingTip teaching={preferences.teaching} title={t("master.teachingTitle")}>

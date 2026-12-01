@@ -4,6 +4,7 @@ import { tradeOrderSchema, type CompanyDto } from "@erp/core/contracts";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { masterRequest } from "../master-data-client.ts";
+import { isForeign } from "../trade-money.ts";
 import type { Failure } from "../trade-orders/order-draft.ts";
 import { fieldErrors, ORDER_TEXT_MAX_LENGTH } from "../trade-orders/order-entry-fields.tsx";
 import { OrderErrorBar } from "../trade-orders/order-messages.tsx";
@@ -80,17 +81,18 @@ function ConvertForm({
   const [orderId, setOrderId] = useState(quote.quoteId);
   const [orderDate, setOrderDate] = useState(businessDay);
   const { working, failure, submit } = useConvert(company, quote, t);
+  const locked = working || isForeign(company, quote);
   const errors = fieldErrors(failure, t);
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (!working) void submit({ orderId: orderId.trim(), orderDate });
+    if (!locked) void submit({ orderId: orderId.trim(), orderDate });
   };
   return (
     <form className="tquo-convert" aria-label={t("tquo.convertTitle")} onSubmit={onSubmit}>
       <h4>{t("tquo.convertTitle")}</h4>
       <p className="ui-hint">{t("tquo.convertNote")}</p>
       {failure && <OrderErrorBar t={t} failure={failure} fieldName={convertFieldName(t)} />}
-      <fieldset disabled={working} className="ui-form-grid">
+      <fieldset disabled={locked} className="ui-form-grid">
         <div className="ui-field">
           <label htmlFor="tquo-convert-orderId">{t("tquo.orderId")}</label>
           <input
@@ -118,7 +120,7 @@ function ConvertForm({
         </div>
       </fieldset>
       <div className="ui-form-actions">
-        <button type="submit" className="btn btn-primary" disabled={working}>
+        <button type="submit" className="btn btn-primary" disabled={locked}>
           {working ? t("tquo.converting") : t("tquo.convert")}
         </button>
       </div>

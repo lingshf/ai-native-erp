@@ -9,7 +9,7 @@ import { blankDraft, idleGuard, type Failure, type Guard, type Pending } from ".
 import { loadSaved, storeSaved } from "./invoice-session.ts";
 
 export type IntakeState = {
-  status: "loaded" | "notFound" | "fullyInvoiced" | "failed" | "locked";
+  status: "loaded" | "notFound" | "fullyInvoiced" | "failed" | "locked" | "foreign";
   orderId: string;
 };
 export type PreviewState = { value: TradeInvoicePreviewDto; command: string };

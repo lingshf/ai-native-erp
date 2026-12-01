@@ -7,6 +7,7 @@ import {
   type TradeInvoiceCommandDto,
 } from "@erp/core/contracts";
 import { masterRequest, type MasterDataFailure } from "../master-data-client.ts";
+import { isForeign } from "../trade-money.ts";
 import {
   blankDraft,
   blankLine,
@@ -133,7 +134,11 @@ async function fillFromOrder(entry: InvoiceEntryContext, orderId: string) {
       `/api/v1/trade/orders/${encodeURIComponent(orderId)}/invoicing?company=${encodeURIComponent(entry.company.code)}`,
       tradeOrderInvoicingSchema,
     );
-
+    // FX-05 interim (until FX-08): a foreign order's prices never enter the accounting-currency draft.
+    if (isForeign(entry.company, value.order)) {
+      entry.setFromOrder({ status: "foreign", orderId });
+      return;
+    }
     const next = draftFromOrder(value);
     if (!next) {
       entry.setFromOrder({ status: "fullyInvoiced", orderId });

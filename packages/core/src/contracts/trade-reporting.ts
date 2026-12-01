@@ -55,16 +55,22 @@ export const tradeReportSchema = z.strictObject({
   snapshot: fingerprint,
   items: z.array(tradeReportItemSchema).max(500),
   nextCursor: z.uuidv4().nullable(),
-  totals: z.strictObject({
-    invoiceGrossMinor: minor,
-    notDue: minor,
-    overdue1_30: minor,
-    overdue31_60: minor,
-    overdue61_90: minor,
-    overdue91Plus: minor,
-    creditGrossMinor: minor,
-    advanceGrossMinor: minor,
-  }),
+  totals: z
+    .array(
+      z.strictObject({
+        currency: z.string().regex(/^[A-Z]{3}$/u),
+        invoiceGrossMinor: minor,
+        notDue: minor,
+        overdue1_30: minor,
+        overdue31_60: minor,
+        overdue61_90: minor,
+        overdue91Plus: minor,
+        creditGrossMinor: minor,
+        advanceGrossMinor: minor,
+      }),
+    )
+    .min(1)
+    .max(1000),
 });
 export const tradeReconciliationSchema = z.strictObject({
   company: companyCodeSchema,

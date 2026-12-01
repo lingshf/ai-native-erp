@@ -197,16 +197,19 @@ describe("trade invoices on real SQLite", () => {
     });
     await act({ ...advance("AP", 500), accountingDate: "2026-01-06" });
     const january = await service.report("DEFAULT", { month: "2026-01", limit: 1 });
-    expect(january.totals).toEqual({
-      invoiceGrossMinor: 8197,
-      notDue: 8197,
-      overdue1_30: 0,
-      overdue31_60: 0,
-      overdue61_90: 0,
-      overdue91Plus: 0,
-      creditGrossMinor: 1000,
-      advanceGrossMinor: 500,
-    });
+    expect(january.totals).toEqual([
+      {
+        currency: "CNY",
+        invoiceGrossMinor: 8197,
+        notDue: 8197,
+        overdue1_30: 0,
+        overdue31_60: 0,
+        overdue61_90: 0,
+        overdue91Plus: 0,
+        creditGrossMinor: 1000,
+        advanceGrossMinor: 500,
+      },
+    ]);
     const first = await current(command.documentId);
     const paid = await settle({
       ...payment(command, 4099, false, first.revision),
@@ -248,13 +251,16 @@ describe("trade invoices on real SQLite", () => {
       ]),
     );
     const february = await service.report("DEFAULT", { month: "2026-02", limit: 100 });
-    expect(february.totals).toMatchObject({
-      invoiceGrossMinor: 4098,
-      overdue1_30: 4098,
-      notDue: 0,
-      creditGrossMinor: 1000,
-      advanceGrossMinor: 500,
-    });
+    expect(february.totals).toMatchObject([
+      {
+        currency: "CNY",
+        invoiceGrossMinor: 4098,
+        overdue1_30: 4098,
+        notDue: 0,
+        creditGrossMinor: 1000,
+        advanceGrossMinor: 500,
+      },
+    ]);
     const detail = await service.itemDetail("DEFAULT", command.documentId, "2026-01");
     expect(detail.current.remainingGross).toBe(4098);
     expect(detail.selected.remainingGrossMinor).toBe(8197);
@@ -306,16 +312,19 @@ describe("trade invoices on real SQLite", () => {
     expect(ids.map((id) => report.items.find((r) => r.documentId === id)?.overdueDays)).toEqual([
       0, 1, 30, 31, 60, 61, 90, 91,
     ]);
-    expect(report.totals).toEqual({
-      invoiceGrossMinor: 800,
-      notDue: 100,
-      overdue1_30: 200,
-      overdue31_60: 200,
-      overdue61_90: 200,
-      overdue91Plus: 100,
-      creditGrossMinor: 0,
-      advanceGrossMinor: 0,
-    });
+    expect(report.totals).toEqual([
+      {
+        currency: "CNY",
+        invoiceGrossMinor: 800,
+        notDue: 100,
+        overdue1_30: 200,
+        overdue31_60: 200,
+        overdue61_90: 200,
+        overdue91Plus: 100,
+        creditGrossMinor: 0,
+        advanceGrossMinor: 0,
+      },
+    ]);
   });
 
   it("aggregates applications, reversals, refunds and cancellations at their own accounting dates, including no-GL actions", async () => {
@@ -342,7 +351,10 @@ describe("trade invoices on real SQLite", () => {
     expect((await service.report("DEFAULT", { month: "2026-01", limit: 100 })).items).toEqual([]);
     await undo(applied.receipt.actionId, [creditId, command.documentId], "2026-02-01");
     const february = await service.report("DEFAULT", { month: "2026-02", limit: 100 });
-    expect(february.totals).toMatchObject({ invoiceGrossMinor: 11300, creditGrossMinor: 11300 });
+    expect(onlyTotals(february)).toMatchObject({
+      invoiceGrossMinor: 11300,
+      creditGrossMinor: 11300,
+    });
     const refundCommand: TradeSettlementCommand = {
       ...payment(command, 11300, false, (await current(creditId)).revision),
       accountingDate: "2026-03-01",
@@ -357,7 +369,8 @@ describe("trade invoices on real SQLite", () => {
     };
     const refund = await settle(refundCommand);
     expect(
-      (await service.report("DEFAULT", { month: "2026-03", limit: 100 })).totals.creditGrossMinor,
+      onlyTotals(await service.report("DEFAULT", { month: "2026-03", limit: 100 }))
+        .creditGrossMinor,
     ).toBe(0);
     await undo(refund.receipt.paymentId, [creditId], "2026-04-01");
     await cancel(creditId, command.documentId, "2026-04-01");
@@ -366,7 +379,7 @@ describe("trade invoices on real SQLite", () => {
       february.totals,
     );
     expect(
-      (await service.report("DEFAULT", { month: "2026-04", limit: 100 })).totals,
+      onlyTotals(await service.report("DEFAULT", { month: "2026-04", limit: 100 })),
     ).toMatchObject({ invoiceGrossMinor: 11300, creditGrossMinor: 0 });
     expect((await service.report("DEFAULT", { month: "2026-05", limit: 100 })).items).toEqual([]);
     for (const month of ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05"])
@@ -452,7 +465,9 @@ describe("trade invoices on real SQLite", () => {
       raw.close();
     }
     // Historical/current reads derive from immutable facts, not a damaged mutable balance cache.
-    expect((await service.report("DEFAULT", { limit: 100 })).totals.invoiceGrossMinor).toBe(11300);
+    expect(onlyTotals(await service.report("DEFAULT", { limit: 100 })).invoiceGrossMinor).toBe(
+      11300,
+    );
     await expectLegacyReports();
   });
 
@@ -464,7 +479,7 @@ describe("trade invoices on real SQLite", () => {
     const first = await service.report("DEFAULT", { month: "2026-01", limit: 1 });
     if (first.nextCursor === null) throw new Error("Missing continuation cursor");
     expect(first.items).toHaveLength(1);
-    expect(first.totals.invoiceGrossMinor).toBe(33900);
+    expect(onlyTotals(first).invoiceGrossMinor).toBe(33900);
     const second = await service.report("DEFAULT", {
       month: "2026-01",
       limit: 2,
@@ -477,7 +492,7 @@ describe("trade invoices on real SQLite", () => {
       service.report("DEFAULT", { month: "2026-02", limit: 1, snapshot: first.snapshot }),
     ).rejects.toMatchObject({ code: "CONFLICT" });
     expect(
-      (await service.report("DEFAULT", { limit: 100, side: "AR", party: "C1" })).totals
+      onlyTotals(await service.report("DEFAULT", { limit: 100, side: "AR", party: "C1" }))
         .invoiceGrossMinor,
     ).toBe(11300);
     await master.createCompany({
@@ -2516,7 +2531,7 @@ describe("trade invoices on real SQLite", () => {
       expect(historical.headers["cache-control"]).toContain("no-store");
       expect(historical.json()).toMatchObject({
         asOf: "2026-01-31",
-        totals: { invoiceGrossMinor: 11526 },
+        totals: [{ currency: "CNY", invoiceGrossMinor: 11526 }],
       });
       const reportDetail = await send(
         "GET",
@@ -2742,7 +2757,7 @@ describe("trade invoices on real SQLite", () => {
       path: "lines.0.product",
       rule: "product",
     });
-    await rejects(invoice({ currency: "USD" }), { rule: "currency" });
+    await rejects(invoice({ currency: "USD" }), { rule: "currencyUnknown" });
     await rejects(invoice({ lines: [line(), line()] }), { path: "lines", rule: "duplicate" });
     await rejects(invoice({ accountingDate: "2027-01-05" }), { path: "party", rule: "reference" });
     const exempt = await post(invoice({ lines: [line({ taxCode: "EXEMPT" })] }));
@@ -4836,3 +4851,10 @@ describe("TINV-05 invoice list compatibility: unfiltered pages are byte-identica
     }
   });
 });
+
+/** FX-05 AC5: accounting-currency-only data yields exactly one totals group, in CNY. */
+function onlyTotals<T extends { currency: string }>(report: { totals: readonly T[] }): T {
+  expect(report.totals).toHaveLength(1);
+  expect(report.totals[0]?.currency).toBe("CNY");
+  return report.totals[0] as T;
+}

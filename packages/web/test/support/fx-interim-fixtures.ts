@@ -1,0 +1,222 @@
+import { vi } from "vitest";
+import { tradeActionConfirmSchema } from "@erp/core/contracts";
+import { detail, documentId, error, response, row, uuid } from "./trade-invoice-fixtures.ts";
+import { invoicingOf, savedOrder } from "../trade-orders-fixtures.ts";
+import { empty } from "../../src/trade-adjustments/action-draft.ts";
+
+// FX-05 interim display: an EUR company (scale 2) whose API also answers JPY and USD records.
+// JPY 6123 must never appear as 61.23 or 6,123.00. The USD items exist only to be refused.
+
+export const eurCompany = {
+  code: "DEFAULT",
+  name: "Fictional",
+  currency: "EUR",
+  scale: 2,
+  year: 2026,
+  closeMode: "annual",
+  revision: 1,
+};
+export const ids = {
+  eur: uuid(11),
+  jpy: uuid(12),
+  usd: uuid(13),
+  usdFar: uuid(14),
+  eurFar: uuid(15),
+};
+const gross = { EUR: 4321, JPY: 6123, USD: 5000 } as const;
+type Currency = keyof typeof gross;
+
+export function openItem(itemId: string, externalNo: string, currency: Currency) {
+  const amount = gross[currency];
+  return {
+    kind: "invoice" as const,
+    itemId,
+    side: "AP" as const,
+    party: "V1",
+    externalNo,
+    controlAccount: "2100",
+    dimensions: {},
+    segments: [{ dimensions: {}, gross: amount, remainingGross: amount }],
+    currency,
+    accountingDate: "2026-01-20",
+    documentDate: "2026-01-18",
+    dueDate: "2026-02-17",
+    discountDate: "2026-01-25",
+    discountPercent: "0",
+    allowPartialDiscount: false,
+    gross: amount,
+    net: amount,
+    tax: 0,
+    remainingGross: amount,
+    remainingNet: amount,
+    remainingTax: 0,
+    status: "open" as const,
+    revision: 1,
+  };
+}
+type OpenItem = ReturnType<typeof openItem>;
+export const items = {
+  eur: openItem(ids.eur, "INV-EUR", "EUR"),
+  jpy: openItem(ids.jpy, "INV-JPY", "JPY"),
+  usd: openItem(ids.usd, "INV-USD", "USD"),
+  usdFar: openItem(ids.usdFar, "INV-USD-FAR", "USD"),
+  eurFar: openItem(ids.eurFar, "INV-EUR-FAR", "EUR"),
+};
+
+const reportItem = (item: OpenItem) => ({
+  kind: item.kind,
+  side: item.side,
+  documentId: item.itemId,
+  party: item.party,
+  currency: item.currency,
+  externalNo: item.externalNo,
+  version: 1,
+  currentVersion: 1,
+  accountingDate: item.accountingDate,
+  documentDate: item.documentDate,
+  dueDate: item.dueDate,
+  remainingNetMinor: item.remainingNet,
+  remainingTaxMinor: 0,
+  remainingGrossMinor: item.remainingGross,
+  overdueDays: 0,
+  ageingBucket: "notDue",
+  controlAccount: item.controlAccount,
+  sourceReference: `TRADE-AP-INV:${item.itemId}`,
+  journalId: uuid(3),
+});
+const group = (item: OpenItem) => ({
+  currency: item.currency,
+  invoiceGrossMinor: item.gross,
+  notDue: item.gross,
+  overdue1_30: 0,
+  overdue31_60: 0,
+  overdue61_90: 0,
+  overdue91Plus: 0,
+  creditGrossMinor: 0,
+  advanceGrossMinor: 0,
+});
+export const itemDetail = (item: OpenItem) => ({
+  company: "DEFAULT",
+  asOf: null,
+  selected: reportItem(item),
+  current: item,
+  document: null,
+  originalDocumentId: null,
+  settlements: [],
+  actions: [],
+});
+
+const base = detail();
+export const jpyInvoice = {
+  ...base,
+  document: { ...base.document, currency: "JPY" },
+  calculation: { ...base.calculation, currency: "JPY", scale: 0 },
+  openItem: { ...base.openItem, currency: "JPY" },
+};
+
+/** A credit draft or a cancel confirmation as the adjustments page stores it in sessionStorage. */
+export function storeAction(item: OpenItem, pending: boolean) {
+  const draft = { ...empty(), kind: pending ? "cancel" : "credit", sourceId: item.itemId };
+  const { actionId, accountingDate, documentDate, taxDate } = draft;
+  const command = {
+    ...{ company: "DEFAULT", actionId, kind: "cancel", accountingDate, documentDate, taxDate },
+    ...{ itemId: item.itemId, revision: 1, relatedRevision: null, reason: "Fictional" },
+  };
+  const confirmation = pending
+    ? tradeActionConfirmSchema.parse({
+        ...{ command, fingerprint: "a".repeat(64), idempotencyKey: uuid(77) },
+        confirmation: "POST",
+      })
+    : null;
+  const lines = [{ id: uuid(78), sourceLineId: "L1", quantity: "1" }];
+  const saved = { draft: { ...draft, lines, reason: "Fictional" }, pending: confirmation };
+  sessionStorage.setItem("erp.tradeActions.v1.DEFAULT", JSON.stringify(saved));
+  return confirmation;
+}
+
+function receipt(body: ReturnType<typeof tradeActionConfirmSchema.parse>) {
+  const before = items.eurFar;
+  return {
+    fingerprint: body.fingerprint,
+    kind: body.command.kind,
+    gross: before.gross,
+    changes: [{ before, after: { ...before, status: "cancelled", remainingGross: 0 } }],
+    creditLines: [],
+    links: [before.itemId],
+    company: "DEFAULT",
+    actionId: body.command.actionId,
+    idempotencyKey: body.idempotencyKey,
+    sourceRef: `TRADE-CANCEL:${body.command.actionId}`,
+    journalIds: [body.command.actionId],
+    postedAt: "2026-01-25T10:00:00.000Z",
+  };
+}
+
+// A JPY order and quote; the workspaces open them read-only.
+export const jpyOrder = { ...savedOrder, orderId: "PO-JPY", currency: "JPY" };
+const { commandHash, lines, orderDate, ...orderRow } = jpyOrder;
+const { side, orderId, ...quoteRow } = orderRow;
+const amounts = { lineCount: 1, net: 10000, tax: 1300, gross: 11300 };
+const quote = { quoteId: "Q-JPY", quoteDate: "2026-01-01", validUntil: "2099-12-31" };
+const jpyQuote = { ...quoteRow, ...quote, orderId: null, status: "open", commandHash, lines };
+const list = (row: object) => ({ items: [{ ...row, ...amounts }], nextCursor: null });
+const tradeDocuments: Record<string, unknown> = {
+  "/api/v1/trade/orders": list({ ...orderRow, orderDate, invoicing: "none" }),
+  "/api/v1/trade/orders/PO-JPY": jpyOrder,
+  "/api/v1/trade/orders/PO-JPY/invoicing": invoicingOf(jpyOrder, []),
+  "/api/v1/trade/quotes": list({ ...quoteRow, ...quote, orderId: null, status: "open" }),
+  "/api/v1/trade/quotes/Q-JPY": jpyQuote,
+  "/api/v1/trade/business-day": { businessDay: "2026-01-20" },
+};
+
+type Options = {
+  /** Open items on the first page; a second page (the far items) stays unloaded. */
+  firstPage?: OpenItem[];
+  /** Ageing rows; the totals hold one group per row. */
+  report?: OpenItem[];
+  itemRead?: (item: OpenItem) => Response | Promise<Response>;
+};
+const all = Object.values(items);
+const readItem = (item: OpenItem) => response(itemDetail(item));
+
+/** Serves every page this test opens and records each request with its body. */
+export function serveFx({ firstPage = [items.eur, items.jpy, items.usd], ...options }: Options) {
+  const requests: { url: string; body: string }[] = [];
+  const answer = (url: string, body: string) => {
+    const path = url.split("?")[0] ?? "";
+    const item = all.find((entry) => path.endsWith(`/open-items/${entry.itemId}`));
+    if (path === "/api/v1/companies") return response({ items: [eurCompany], nextCursor: null });
+    if (path === "/api/v1/trade/reports/open-items") {
+      const rows = options.report ?? [items.eur, items.jpy];
+      const report = { company: "DEFAULT", basis: "current", asOf: null, ageingDate: "2026-01-31" };
+      const page = { items: rows.map(reportItem), totals: rows.map(group), nextCursor: null };
+      return response({ ...report, snapshot: "a".repeat(64), ...page });
+    }
+    if (item) return (options.itemRead ?? readItem)(item);
+    if (path === "/api/v1/trade/open-items")
+      return response({ items: firstPage, nextCursor: "P2" });
+    if (path === "/api/v1/trade/actions/preview") return error(422, "VALIDATION_FAILED");
+    if (path === "/api/v1/trade/actions") return response(receipt(JSON.parse(body)), 201);
+    if (path === "/api/v1/trade/invoices")
+      return response({ items: [{ ...row(jpyInvoice), currency: "JPY" }], nextCursor: null });
+    if (path === `/api/v1/trade/invoices/${documentId}`) return response(jpyInvoice);
+    const document = tradeDocuments[path];
+    if (document) return response(document);
+    return error(404, "NOT_FOUND");
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>().mockImplementation(async (path, init) => {
+      const body = String(init?.body ?? "");
+      requests.push({ url: String(path), body });
+      return answer(String(path), body);
+    }),
+  );
+  const sent = (path: string) => requests.filter((request) => request.url === path);
+  return {
+    requests,
+    previews: () => sent("/api/v1/trade/actions/preview"),
+    posts: () => sent("/api/v1/trade/actions"),
+    reads: (item: OpenItem) => requests.filter((request) => request.url.includes(item.itemId)),
+  };
+}

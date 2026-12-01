@@ -141,5 +141,15 @@
   "packages/infra/test/fx-amounts-reads.test.ts": 3000,
   "packages/infra/test/fx-amounts-reconciliation.test.ts": 3500,
   "packages/infra/test/fx-amounts-source-missing.test.ts": 3500,
-  "packages/infra/test/fx-amounts-plan.test.ts": 7000
+  "packages/infra/test/fx-amounts-plan.test.ts": 7000,
+  "packages/web/test/fx-interim-display.test.tsx": 4300,
+  "packages/web/test/fx-order-intake.test.tsx": 1200,
+  "packages/infra/test/fx-invoice-posting.test.ts": 2800,
+  "packages/infra/test/fx-invoice-confirm.test.ts": 1500,
+  "packages/infra/test/fx-invoice-compat.test.ts": 1000,
+  "packages/infra/test/fx-invoice-flows.test.ts": 4500,
+  "packages/infra/test/fx-zero-conversion.test.ts": 1500,
+  "packages/infra/test/fx-credit-posting.test.ts": 2500,
+  "packages/infra/test/fx-aging-totals.test.ts": 4500,
+  "packages/infra/test/http/fx-invoice.test.ts": 21000
 }

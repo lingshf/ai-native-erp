@@ -14,6 +14,9 @@ import {
   type TradeBranchOutcome,
 } from "./trade-action-context.ts";
 import { prepareCredit } from "./trade-action-credit.ts";
+import type { CreditFx } from "./trade-action-credit-fx.ts";
+import { fxFingerprintInputs, withTxnAmounts } from "./trade-fx-rows.ts";
+import { tradeFxRate } from "./trade-invoice-fx.ts";
 import { emptyReversePlan, planTradeJournal, tradeJournalDraft } from "./trade-action-journal.ts";
 import { prepareApply, prepareReverse } from "./trade-action-settlement.ts";
 import type { TradeInventoryActionPlan } from "./trade-inventory-return.ts";
@@ -27,6 +30,7 @@ export async function prepareTradeAction(
   preview: TradeActionPreview;
   journal: JournalPreview;
   inventory: TradeInventoryActionPlan | null;
+  fx: CreditFx | null;
 }> {
   const { company: companyCode, actionId } = command;
   const company = required(await repo.company(companyCode));
@@ -55,12 +59,17 @@ export async function prepareTradeAction(
     dependencies,
     changes,
     creditLines,
+    ...fxFingerprintInputs(outcome.fx?.snapshot),
   ]);
   // The business fingerprint binds the complete two-sided subledger plan, including no-GL applications.
   journal = { ...journal, fingerprint };
+  const fx = outcome.fx ?? null;
+  if (fx)
+    journal = { ...journal, plan: withTxnAmounts(journal.plan, fx.snapshot.currency, ctx.txn) };
   return {
     journal,
     inventory: outcome.inventory ?? null,
+    fx,
     preview: {
       fingerprint,
       kind: command.kind,
@@ -69,6 +78,7 @@ export async function prepareTradeAction(
       creditLines,
       links: [...new Set(links)],
       journal: journal.plan,
+      ...(fx && { fx: { rate: tradeFxRate(fx.snapshot), ...fx.totals } }),
     },
   };
 }

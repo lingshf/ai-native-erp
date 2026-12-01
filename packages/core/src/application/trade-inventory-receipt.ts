@@ -1,5 +1,4 @@
 import type {
-  TradeCalculation,
   TradeInventoryPlan,
   TradeInventoryReceiptLine,
   TradeInvoiceCommand,
@@ -16,13 +15,14 @@ import type { TradeInventoryRepository } from "./trade-inventory-repository.ts";
 
 /**
  * D648: each stock line of a purchase opens one layer, costed at the amount its journal line
- * debits to the inventory account (net after discount, taxable charge, non-deductible tax).
+ * debits to the inventory account (net after discount, taxable charge, non-deductible tax), in
+ * the accounting currency (FX-05, D742).
  */
 export async function planInventoryReceipt(
   repo: Pick<TradeInventoryRepository, "inventoryHighWater">,
   command: TradeInvoiceCommand,
   resolved: readonly InvoiceResolvedLine[],
-  calculation: TradeCalculation,
+  posted: readonly { readonly expense: number }[],
 ): Promise<TradeInventoryPlan> {
   const lines = stockLines(command, resolved).map(
     ({ index, line, product }): TradeInventoryReceiptLine => ({
@@ -32,7 +32,7 @@ export async function planInventoryReceipt(
       product: product.code,
       quantity: line.quantity,
       inventoryAccount: resolved[index].account,
-      cost: calculation.lines[index].expense,
+      cost: posted[index].expense,
     }),
   );
   const products = distinct(lines.map((line) => line.product));

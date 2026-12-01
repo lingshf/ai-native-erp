@@ -16,7 +16,9 @@ const intakeTone = {
   locked: "warning",
   notFound: "danger",
   failed: "danger",
+  foreign: "info",
 } as const;
+const statusIntakes = new Set<IntakeState["status"]>(["loaded", "fullyInvoiced", "foreign"]);
 
 export function InvoiceErrorBar({
   t,
@@ -106,9 +108,7 @@ export function OrderIntakeBar({
   return (
     <MessageBar
       tone={intakeTone[fromOrder.status]}
-      role={
-        fromOrder.status === "loaded" || fromOrder.status === "fullyInvoiced" ? "status" : "alert"
-      }
+      role={statusIntakes.has(fromOrder.status) ? "status" : "alert"}
     >
       <p>
         {t(`tinv.fromOrder.${fromOrder.status}`)} · {fromOrder.orderId}

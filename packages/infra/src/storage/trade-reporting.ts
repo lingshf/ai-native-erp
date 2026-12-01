@@ -2,7 +2,7 @@ import type { TradeReportingRepository } from "@erp/core/application";
 import { assertFxItemSources } from "./fx-amounts-reads.ts";
 import { projection } from "./trade-reporting-projection.ts";
 import { tradeReconciliationRepository } from "./trade-reporting-reconciliation.ts";
-import { integer, item } from "./trade-reporting-rows.ts";
+import { ageing, integer, item } from "./trade-reporting-rows.ts";
 import type { Connection } from "./types.ts";
 
 export function tradeReportingRepository(db: Pick<Connection, "query">): TradeReportingRepository {
@@ -32,9 +32,10 @@ export function tradeReportingRepository(db: Pick<Connection, "query">): TradeRe
         [...page.values, query.limit + 1],
       );
       const p = projection(company, scope, cutoff, ageingDate, { detail: false });
-      const totals = (
-        await db.query(
-          `${p.sql} SELECT
+      // D778: one row per currency in scope; the service orders them and adds the empty
+      // accounting-currency group.
+      const totals = await db.query(
+        `${p.sql} SELECT currency,
         coalesce(sum(CASE WHEN kind='invoice' THEN balance_gross ELSE 0 END),0) invoiceGrossMinor,
         coalesce(sum(CASE WHEN bucket='notDue' THEN balance_gross ELSE 0 END),0) notDue,
         coalesce(sum(CASE WHEN bucket='overdue1_30' THEN balance_gross ELSE 0 END),0) overdue1_30,
@@ -43,24 +44,16 @@ export function tradeReportingRepository(db: Pick<Connection, "query">): TradeRe
         coalesce(sum(CASE WHEN bucket='overdue91Plus' THEN balance_gross ELSE 0 END),0) overdue91Plus,
         coalesce(sum(CASE WHEN kind='credit' THEN balance_gross ELSE 0 END),0) creditGrossMinor,
         coalesce(sum(CASE WHEN kind='advance' THEN balance_gross ELSE 0 END),0) advanceGrossMinor
-        FROM (SELECT kind,bucket,sum(balance_gross) balance_gross FROM aged GROUP BY kind,bucket)`,
-          p.values,
-        )
-      )[0];
+        FROM (SELECT currency,kind,bucket,sum(balance_gross) balance_gross
+          FROM aged GROUP BY currency,kind,bucket)
+        GROUP BY currency ORDER BY currency`,
+        p.values,
+      );
       const items = rows.slice(0, query.limit).map(item);
       return {
         items,
         nextCursor: rows.length > query.limit ? (items.at(-1)?.documentId ?? null) : null,
-        totals: {
-          invoiceGrossMinor: integer(totals.invoiceGrossMinor),
-          notDue: integer(totals.notDue),
-          overdue1_30: integer(totals.overdue1_30),
-          overdue31_60: integer(totals.overdue31_60),
-          overdue61_90: integer(totals.overdue61_90),
-          overdue91Plus: integer(totals.overdue91Plus),
-          creditGrossMinor: integer(totals.creditGrossMinor),
-          advanceGrossMinor: integer(totals.advanceGrossMinor),
-        },
+        totals: totals.map(ageing),
       };
     },
     async tradeReportItem(company, id, cutoff, ageingDate) {

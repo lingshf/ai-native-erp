@@ -3,7 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts";
 import { masterRequest } from "./master-data-client.ts";
-import { formatMinor } from "./reports-data.ts";
+import { companyMoney, foreignHint } from "./trade-money.ts";
 import { label, type Preferences } from "./ui/index.ts";
 import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { CompanySelect } from "./trade-reports/company-select.tsx";
@@ -91,9 +91,10 @@ function CompanyReports({
   loadCompanies: (() => void) | undefined;
 }) {
   const t: T = (key) => label(preferences.language, key);
-  const money = (minor: number) => formatMinor(minor, preferences.language, company.scale);
+  const money = companyMoney(company, preferences.language);
   const state = useCompanyReports(company, t);
   const { dirty, view, valid, failure, refresh, page, reconciliation, totals, detail, id } = state;
+  const hint = foreignHint(company, preferences.language, state.rows);
   return (
     <>
       {header(
@@ -126,6 +127,11 @@ function CompanyReports({
       )}
       {(view === "reconciliation" ? reconciliation.isFetching : page.isFetching) && (
         <p role="status">{t("master.loading")}</p>
+      )}
+      {valid && view !== "reconciliation" && !page.isError && hint && (
+        <MessageBar tone="info" role="status">
+          {hint}
+        </MessageBar>
       )}
       {valid && view !== "reconciliation" && !page.isError && totals && (
         <OpenItemsView state={state} totals={totals} company={company} t={t} money={money} />

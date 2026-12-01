@@ -105,11 +105,41 @@ export const tradeInvoiceCommandSchema = z.strictObject({
     }),
   ),
 });
+const fxVersion = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
 export const tradeInvoiceConfirmSchema = z.strictObject({
   command: tradeInvoiceCommandSchema,
   fingerprint,
   idempotencyKey: id,
   confirmation: z.literal("POST"),
+  /** FX-05: required on a foreign-currency invoice, taken from the preview's `fx.rate`. */
+  rate: z.strictObject({ validFrom: day, version: fxVersion }).optional(),
+});
+/** FX-05 (fx design §5.2): the accounting-currency amounts of a foreign invoice or credit note. */
+const fxTotals = {
+  rate: z.strictObject({
+    type: z.enum(["spot", "closing"]),
+    currency,
+    validFrom: day,
+    version: fxVersion,
+    rate: z.string().regex(/^\d+\.\d{8}$/u),
+    factor: z.literal([1, 10, 100, 1000, 10000]),
+  }),
+  netAccMinor: minor,
+  taxAccMinor: minor,
+  grossAccMinor: minor.min(1),
+};
+const fxCreditSchema = z.strictObject(fxTotals);
+const fxInvoiceSchema = z.strictObject({
+  ...fxTotals,
+  lines: lines(
+    z.strictObject({
+      lineNo: z.number().int().min(1).max(100),
+      netAccMinor: minor,
+      deductibleTaxAccMinor: minor,
+      expenseTaxAccMinor: minor,
+      grossAccMinor: minor,
+    }),
+  ),
 });
 const amounts = {
   net: minor,
@@ -275,6 +305,8 @@ export const tradeInvoicePreviewSchema = z.strictObject({
   controlAccount: accountCodeSchema,
   journal: journalPlanSchema,
   inventory: tradeInventoryPlanSchema,
+  /** Only on foreign-currency invoices. */
+  fx: fxInvoiceSchema.optional(),
 });
 export const tradeInvoiceReceiptSchema = z.strictObject({
   company: companyCodeSchema,
@@ -288,6 +320,8 @@ export const tradeInvoiceReceiptSchema = z.strictObject({
   postedAt: z.iso.datetime({ precision: 3 }),
   /** Only on invoices with stock lines. */
   inventory: tradeInventoryPlanSchema.optional(),
+  /** Only on foreign-currency invoices. */
+  fx: fxInvoiceSchema.optional(),
 });
 export const openItemSchema = z.strictObject({
   kind: z.enum(["invoice", "advance", "credit"]),
@@ -412,6 +446,8 @@ const actionResult = {
     )
     .max(100),
   links: z.array(id).max(101),
+  /** Only on credits of a foreign-currency invoice: its inherited rate. */
+  fx: fxCreditSchema.optional(),
 };
 export const tradeActionPreviewSchema = z.strictObject({
   ...actionResult,
@@ -487,6 +523,7 @@ export const tradeInvoiceDetailSchema = z.strictObject({
     controlAccount: accountCodeSchema,
     controlDimensions: dimensionMapSchema,
     lines: lines(documentLine),
+    fx: fxInvoiceSchema.optional(),
   }),
   calculation: tradeCalculationSchema,
   matches: z.array(tradeLineMatchSchema).max(100),

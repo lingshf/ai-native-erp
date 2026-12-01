@@ -1,9 +1,4 @@
-import {
-  tradeDocumentError,
-  tradeSegments,
-  type OpenItem,
-  type TradeSegmentAllocation,
-} from "@erp/core/domain";
+import { tradeDocumentError, tradeSegments, type OpenItem } from "@erp/core/domain";
 import {
   journalOutcome,
   required,
@@ -11,8 +6,10 @@ import {
   type TradeBranchOutcome,
   type TradeCommandOf,
 } from "./trade-action-context.ts";
+import { creditBasis, type CreditBasis } from "./trade-action-credit-fx.ts";
 import {
   creditLine,
+  type CreditControl,
   type CreditLinePrice,
   type CreditPosting,
 } from "./trade-action-credit-line.ts";
@@ -29,7 +26,8 @@ export async function prepareCredit(
   const returns = await inventoryReturnSources(ctx, command.invoiceId, command.lines);
   const returned = new Set(returns.map((line) => line.sourceLineId));
   const { original } = source;
-  const collected = await collectCreditLines(ctx, command, source, returned);
+  const basis = await creditBasis(ctx, source.invoice, original.side);
+  const collected = await collectCreditLines(ctx, command, source, { returned, basis });
   const { creditControls, postings, prices } = collected;
   const sum = (key: "net" | "tax") => {
     const total = ctx.creditLines.reduce((n, l) => n + BigInt(l[key]), 0n);
@@ -40,12 +38,14 @@ export async function prepareCredit(
     tax = sum("tax");
   const gross = net + tax;
   if (!Number.isSafeInteger(gross) || gross <= 0) tradeDocumentError("lines", "quantity");
-  for (const segment of creditControls)
-    ctx.push(original.controlAccount, original.side === "AP", segment.gross, segment.dimensions);
+  const fx = basis.fx(ctx.creditLines);
+  for (const { gross, posted, dimensions } of creditControls)
+    ctx.pushTxn(gross, original.controlAccount, original.side === "AP", posted, dimensions);
   for (const posting of postings) {
     if (!posting.amount) continue;
     await ctx.account(posting.account, posting.role, original.side);
-    ctx.push(posting.account, original.side === "AR", posting.amount, posting.dimensions);
+    const { txn, account, amount, dimensions } = posting;
+    ctx.pushTxn(txn, account, original.side === "AR", amount, dimensions);
   }
   const side = original.side;
   const inventory = await planInventoryReturn(ctx, {
@@ -64,7 +64,7 @@ export async function prepareCredit(
       after: creditItem(ctx, command, original, { net, tax, creditControls }),
     },
   );
-  return { ...journalOutcome(gross), inventory };
+  return { ...journalOutcome(gross), inventory, fx };
 }
 async function creditSource(ctx: TradeActionContext, command: CreditCommand) {
   const { repo, companyCode } = ctx;
@@ -88,27 +88,28 @@ async function collectCreditLines(
   ctx: TradeActionContext,
   command: CreditCommand,
   { invoice, original, entry, prior }: CreditSource,
-  returned: ReadonlySet<string>,
+  { returned, basis }: { returned: ReadonlySet<string>; basis: CreditBasis },
 ) {
   const selected = new Map(command.lines.map((l) => [l.sourceLineId, l]));
   if (command.lines.some((l) => !invoice.lines.some((s) => s.lineId === l.sourceLineId)))
     tradeDocumentError("lines", "reference");
   const business = entry.lines.filter((l) => l.role === "business");
+  const { invoicePosted } = basis;
   let position = invoice.snapshot.controlSegments
-    ? invoice.lines.filter((l) => l.gross > 0).length
+    ? invoicePosted.filter((l) => l.gross > 0).length
     : 1;
   let controlPosition = 0;
-  const creditControls: TradeSegmentAllocation[] = [];
+  const creditControls: CreditControl[] = [];
   const postings: CreditPosting[] = [];
   const prices = new Map<string, CreditLinePrice>();
   for (const [index, source] of invoice.lines.entries()) {
+    const invoiced = invoicePosted[index];
     const control =
-      invoice.snapshot.controlSegments && source.gross ? business[controlPosition++] : business[0];
-    const calculation = invoice.snapshot.calculation.lines[index];
-    const originalExpense = original.side === "AP" ? calculation.expense : calculation.net;
-    const originalTax = original.side === "AP" ? calculation.deductibleTax : calculation.tax;
-    const expenseLine = originalExpense ? business[position++] : null;
-    const taxLine = originalTax ? business[position++] : null;
+      invoice.snapshot.controlSegments && invoiced.gross
+        ? business[controlPosition++]
+        : business[0];
+    const expenseLine = invoiced.expense ? business[position++] : null;
+    const taxLine = invoiced.tax ? business[position++] : null;
     const selection = selected.get(source.lineId);
     if (!selection) continue;
     const input = {
@@ -120,6 +121,7 @@ async function collectCreditLines(
       expenseLine,
       taxLine,
       returned: returned.has(source.lineId),
+      basis,
     };
     prices.set(source.lineId, await creditLine(ctx, input, creditControls, postings));
   }
@@ -129,11 +131,7 @@ function creditItem(
   { actionId, day }: TradeActionContext,
   command: CreditCommand,
   original: OpenItem,
-  {
-    net,
-    tax,
-    creditControls,
-  }: { net: number; tax: number; creditControls: TradeSegmentAllocation[] },
+  { net, tax, creditControls }: { net: number; tax: number; creditControls: CreditControl[] },
 ): OpenItem {
   const gross = net + tax;
   return {

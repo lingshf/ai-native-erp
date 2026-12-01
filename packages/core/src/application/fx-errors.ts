@@ -8,6 +8,9 @@ const reasons = {
   FX_ACCOUNT_IN_USE: { code: "CONFLICT", path: "account", rule: "accountInUse" },
   FX_SETTINGS_BACKDATED: { code: "CONFLICT", path: "effectiveFrom", rule: "settingsBackdated" },
   FX_ITEM_SOURCE_MISSING: { code: "CONFLICT", path: "item", rule: "itemSourceMissing" },
+  FX_RATE_STALE: { code: "CONFLICT", path: "rate", rule: "rateStale" },
+  FX_REPORT_CURRENCY_LIMIT: { code: "CONFLICT", path: "totals", rule: "currencyLimit" },
+  FX_AMOUNT_ZERO: { code: "INVALID_INPUT", path: "lines", rule: "amountZero" },
 } as const satisfies Record<
   string,
   { code: DomainErrorCode; path: string; rule: FxFieldIssue["rule"] }

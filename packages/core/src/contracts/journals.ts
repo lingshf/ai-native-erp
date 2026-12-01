@@ -90,6 +90,14 @@ export const journalLineSchema = z.strictObject({
     .nullable(),
   historical: z.strictObject({ entryId: id, lineNo: z.number().int().min(1).max(2000) }).nullable(),
   group: z.enum(["originalReverse", "newAllocation"]).nullable(),
+  /** FX-05: only on a trade preview's transaction lines of a foreign-currency document. */
+  fx: z
+    .strictObject({
+      currency: z.string().regex(/^[A-Z]{3}$/u),
+      debitTxnMinor: minor,
+      creditTxnMinor: minor,
+    })
+    .optional(),
 });
 const planned = {
   kind: z.enum(["normal", "adjusting", "closing"]),

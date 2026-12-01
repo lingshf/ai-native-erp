@@ -11,7 +11,7 @@ import {
   orderOptions,
 } from "../trade-orders/order-option-lists.tsx";
 import { OrderLinesTab } from "../trade-orders/order-lines-tab.tsx";
-import { formatMinor } from "../reports-data.ts";
+import { companyMoney } from "../trade-money.ts";
 import { useQuoteEntryState } from "./use-quote-entry.ts";
 import { WithBusinessDay } from "./business-day.tsx";
 import { bindQuoteCommands } from "./quote-entry-commands.ts";
@@ -61,7 +61,7 @@ function QuoteEntryForm({
   const { draft, busy, failure, saved, preview } = entry;
   const options = orderOptions(entry, "AR");
   const errors = fieldErrors(failure, t);
-  const money = (value: number) => formatMinor(value, language, company.scale);
+  const money = companyMoney(company, language);
   return (
     <form
       className="tord-entry"

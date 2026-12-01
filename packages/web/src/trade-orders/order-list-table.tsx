@@ -1,6 +1,7 @@
 import type { TradeOrderPageDto } from "@erp/core/contracts";
 import { label, type Preferences } from "../ui/index.ts";
 import { Badge } from "../ui/components/index.tsx";
+import type { CompanyMoney } from "../trade-money.ts";
 import type { T } from "./order-model.ts";
 
 type OrderRowDto = TradeOrderPageDto["items"][number];
@@ -36,7 +37,7 @@ export function OrderTable({
   onOpen,
 }: {
   language: Preferences["language"];
-  money: (value: number) => string;
+  money: CompanyMoney;
   t: T;
   rows: OrderRowDto[];
   onOpen: (orderId: string) => void;
@@ -58,7 +59,7 @@ export function OrderTable({
               <td>{row.orderDate}</td>
               <td>{row.currency}</td>
               <td className="num">{row.lineCount}</td>
-              <td className="num">{money(row.gross)}</td>
+              <td className="num">{money(row.gross, row.currency)}</td>
               <td className="tord-invoicing">
                 <Badge tone={invoicingTone[row.invoicing]}>
                   {t(`tord.invoicing.${row.invoicing}`)}

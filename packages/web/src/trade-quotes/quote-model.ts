@@ -9,7 +9,7 @@ export type QT = (
 ) => string;
 export type Quote = TradeQuoteDto;
 export type QuoteRow = TradeQuotePageDto["items"][number];
-export type Money = (value: number) => string;
+export type Money = (value: number, currency?: string) => string;
 
 export const quoteStatusTone = { open: "success", expired: "warning", converted: "info" } as const;
 

@@ -1,6 +1,8 @@
 import type { CompanyDto } from "@erp/core/contracts";
 import type { Preferences } from "../ui/index.ts";
 import { TradeInvoiceDetail } from "../TradeInvoiceDetail.tsx";
+import { foreignHint } from "../trade-money.ts";
+import { MessageBar } from "../ui/components/index.tsx";
 import type { T } from "./invoice-model.ts";
 import type { LinkChange } from "./invoice-link.ts";
 import { InvoiceLinkWarning, InvoiceListFailure, InvoiceListMore } from "./invoice-list-bars.tsx";
@@ -26,6 +28,7 @@ export function InvoiceList({ company, preferences, t, params, write }: InvoiceL
   const { page, rows } = useInvoicePages(company, filters.applied);
   const { scroll, invoice, opened, openDetail, closeDetail } = useDetailFocus(params, write);
   const { visible, before, after } = useInvoiceRows(rows, scroll);
+  const hint = foreignHint(company, preferences.language, rows);
   return (
     <div className="card tinv-list">
       <header>
@@ -35,6 +38,11 @@ export function InvoiceList({ company, preferences, t, params, write }: InvoiceL
         <InvoiceLinkWarning language={preferences.language} t={t} onClear={filters.clear} />
       )}
       <InvoiceFilterBar t={t} filters={filters} />
+      {hint && (
+        <MessageBar tone="info" role="status">
+          {hint}
+        </MessageBar>
+      )}
       {page.isPending && <p role="status">{t("master.loading")}</p>}
       {page.isError && (
         <InvoiceListFailure t={t} error={page.error} onRetry={() => void page.refetch()} />

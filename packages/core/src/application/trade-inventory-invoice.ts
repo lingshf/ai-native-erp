@@ -11,15 +11,20 @@ import type { PostedInvoice } from "./trade-inventory-lines.ts";
 import { planInventoryReceipt, writeReceiptLine } from "./trade-inventory-receipt.ts";
 import type { TradeInventoryRepository } from "./trade-inventory-repository.ts";
 
-/** A purchase receives its stock lines (INV-03); a sale issues them FIFO (INV-04). */
+/**
+ * A purchase receives its stock lines (INV-03) at their posted accounting-currency expense;
+ * a sale issues them FIFO (INV-04).
+ */
 export function planInvoiceInventory(
   repo: Pick<TradeInventoryRepository, "inventoryHighWater" | "inventoryOpenLayers">,
   command: TradeInvoiceCommand,
   resolved: readonly InvoiceResolvedLine[],
   calculation: TradeCalculation,
+  posted: readonly { readonly expense: number }[],
 ): Promise<TradeInventoryPlan> {
-  const plan = command.side === "AP" ? planInventoryReceipt : planInventoryIssue;
-  return plan(repo, command, resolved, calculation);
+  return command.side === "AP"
+    ? planInventoryReceipt(repo, command, resolved, posted)
+    : planInventoryIssue(repo, command, resolved, calculation);
 }
 
 /** D656: written after the invoice, its lines and its journal, which the movements reference. */

@@ -96,11 +96,11 @@ export async function checkOpenItemReports({ page, name, t, button, navigate }: 
   await page.keyboard.press("Tab");
   await activate(page, button("trpt.apply"));
   const balances = await (await report).json();
-  expect(balances.totals.invoiceGrossMinor).toBe(3650);
-  expect(balances.totals.advanceGrossMinor).toBe(0);
+  expect(balances.totals[0].invoiceGrossMinor).toBe(3650);
+  expect(balances.totals[0].advanceGrossMinor).toBe(0);
   await activate(page, button("trpt.ageing"));
   await page.getByRole("table", { name: t("trpt.ageing"), exact: true }).waitFor();
-  expect(balances.totals.notDue).toBe(3650);
+  expect(balances.totals[0].notDue).toBe(3650);
   const reconResponse = page.waitForResponse((response) =>
     response.url().includes("/trade/reports/reconciliation?"),
   );

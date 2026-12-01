@@ -47,13 +47,18 @@ export interface TradeAgeing {
   readonly creditGrossMinor: number;
   readonly advanceGrossMinor: number;
 }
+/** D778: one currency's ageing totals, in that currency's minor units. */
+export interface TradeCurrencyAgeing extends TradeAgeing {
+  readonly currency: string;
+}
 export interface TradeReport extends Page<TradeReportItem> {
   readonly company: string;
   readonly basis: "current" | "monthEnd";
   readonly asOf: string | null;
   readonly ageingDate: string;
   readonly snapshot: string;
-  readonly totals: TradeAgeing;
+  /** The accounting currency first, then each foreign currency with a balance, by code. */
+  readonly totals: readonly TradeCurrencyAgeing[];
 }
 export interface TradeReconciliationRow {
   readonly account: string;
