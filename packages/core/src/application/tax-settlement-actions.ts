@@ -23,6 +23,7 @@ import {
   nextEventId,
   positionEvents,
   requiredSettings,
+  statementOutcome,
 } from "./tax-settlement-position.ts";
 import type { TaxPaymentRequest, TaxStatementRequest } from "./tax-settlement-requests.ts";
 
@@ -62,6 +63,9 @@ export interface TaxStatementView {
   readonly inputMinor: number;
   readonly outputMinor: number;
   readonly amountMinor: number;
+  /** Carry-forward credits this statement would use (R9 ①). */
+  readonly creditOffsetMinor: number;
+  readonly payableAfterMinor: number;
   readonly earlierPeriods: readonly string[];
   readonly legacy: { readonly count: number; readonly netMinor: number };
 }
@@ -134,6 +138,7 @@ export async function planStatement(
     inputMinor: plan.inputMinor,
     outputMinor: plan.outputMinor,
     amountMinor: plan.amountMinor,
+    ...statementOutcome(state, taxPeriod, plan.amountMinor),
     earlierPeriods: await repo.taxEarlierUnsettledPeriods(company.code, taxPeriod),
     legacy: await repo.taxLegacyDetails(company.code, taxPeriod),
   };

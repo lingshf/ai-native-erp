@@ -64,6 +64,19 @@ export function positionEvents(state: Pick<TaxLedgerState, "settings" | "effecti
     );
 }
 
+const creditTotal = (position: TaxPosition): bigint =>
+  position.credits.reduce((total, batch) => total + BigInt(batch.remainingMinor), 0n);
+
+/** TAX-06: credits a statement of `amountMinor` would use and the payable after it (R9). */
+export function statementOutcome(state: TaxLedgerState, taxPeriod: string, amountMinor: number) {
+  const sequence = state.lastSequence + 1;
+  const statement = { kind: "statement", sequence, amountMinor, taxPeriod } as const;
+  const after = checkedPosition([...positionEvents(state), statement]);
+  const offset = creditTotal(state.position) - creditTotal(after);
+  const creditOffsetMinor = checkedMinor(offset > 0n ? offset : 0n, 0);
+  return { creditOffsetMinor, payableAfterMinor: after.payableMinor };
+}
+
 export async function taxLedgerState(
   repo: MasterDataRepository,
   company: string,

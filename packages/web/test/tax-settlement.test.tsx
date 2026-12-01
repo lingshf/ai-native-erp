@@ -201,3 +201,22 @@ describe("TAX-04 preview and period (AC 4)", () => {
     expect(posts(requests)).toHaveLength(0);
   });
 });
+
+describe("TAX-06 settlement totals (AC 5)", () => {
+  it("shows five totals in order, a zero offset too, and switches language without a request", async () => {
+    const requests = start();
+    click((await ready()).textContent ?? "");
+    const amounts = { output: "20.00", input: "7.00", amount: "13.00", offset: "0.00" };
+    const totals = { ...amounts, payable: "13.00" };
+    const exact = { normalizer: (text: string) => text };
+    expect(await screen.findByText(t("tax.preview.totals", totals), exact)).toBeTruthy();
+    const before = requests.length;
+    fireEvent.change(screen.getByLabelText(label("zh", "shell.language")), {
+      target: { value: "en" },
+    });
+    expect(
+      await screen.findByText(taxText("en")("tax.preview.totals", totals), exact),
+    ).toBeTruthy();
+    expect(requests).toHaveLength(before);
+  });
+});

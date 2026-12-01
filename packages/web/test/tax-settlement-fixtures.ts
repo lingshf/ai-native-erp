@@ -72,6 +72,8 @@ export const preview = (
   inputMinor: 700,
   outputMinor: 2000,
   amountMinor: status === "ready" ? 1300 : 0,
+  creditOffsetMinor: 0,
+  payableAfterMinor: status === "ready" ? 1300 : 0,
   earlierPeriods: [],
   legacy: { count: 0, netMinor: 0 },
   fingerprint,

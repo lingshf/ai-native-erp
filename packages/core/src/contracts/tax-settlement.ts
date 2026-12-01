@@ -92,6 +92,8 @@ export const taxStatementPreviewSchema = z.strictObject({
   inputMinor: signed,
   outputMinor: signed,
   amountMinor: signed,
+  creditOffsetMinor: minor,
+  payableAfterMinor: minor,
   earlierPeriods: z.array(taxPeriod),
   legacy: z.strictObject({ count: z.number().int().min(0), netMinor: signed }),
   fingerprint,
