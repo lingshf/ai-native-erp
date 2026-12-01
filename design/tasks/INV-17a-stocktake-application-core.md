@@ -8,6 +8,8 @@
     - `packages/core/src/application/inventory-count-journal.ts`：凭证分组；
     - `packages/core/src/application/inventory-count-writes.ts`：批准与取消的写入（D808）；
     - `packages/core/src/application/inventory-count-submit.ts`：提交校验（D808）；
+    - `packages/infra/migrations/sqlite/029-inventory-count-zero-cost.sql`：零成本盘点移动的 `journal_id` 可空（D809）；
+    - `packages/infra/test/storage/inventory-count-zero-cost-migration.test.ts`：迁移 029 的测试（验收 18）。
     - `packages/core/src/application/inventory-count-repository.ts`：端口类型，只有类型；
     - `packages/infra/src/storage/inventory-count-repository.ts`：端口的生产实现 `inventoryCountRepository(db)`，组合 INV-14 的 `inventoryCountStore`、现有库存写入与凭证仓储。
   - 共享主数据 store 的事务（D806）：
@@ -35,6 +37,8 @@
     - `packages/core/test/package-exports.test.ts`：新子路径的断言，见 D803 第 1 项；
     - `scripts/check-boundaries.mjs`：在 `coreEntries`（`:50-57`）加一条服务端子路径 `"@erp/core/application/inventory-counts": "application"`（D803 第 7 项）；
     - `packages/infra/test/tooling/boundaries.test.ts`：加正例与反例，见验收 14；
+    - 迁移登记（D809）：`packages/infra/src/storage/migrations.ts` 的 `filenames` 加 029，`rebuiltParentTables` 加 `["029-inventory-count-zero-cost.sql", ["inventory_movements"]]`，对象名单不变；
+    - 移动类型（D809）：`packages/core/src/application/trade-inventory-repository.ts:32` 的 `journalId` 改为 `string | null`；`packages/infra/src/storage/inventory-rows.ts:40` 改用 `nullableStr`。现有读取方不使用移动的 `journalId`；
     - `scripts/test-shard-weights.json`：**插在 `packages/infra/test/storage/inventory-counts.test.ts` 一行之后**，不追加在文件末尾（#560 改的是末尾，D803 第 3 项）。
   - 新增测试：`packages/infra/test/application/inventory-counts.test.ts`，必要时拆出 `inventory-counts-cancel.test.ts`，单文件 ≤ 25 s（D15）；测试支撑可扩展 `packages/infra/test/support/inventory-ledger.ts`。
   - **不涉及**（D802、D803）：
@@ -42,8 +46,8 @@
     - HTTP：`packages/infra/src/http/**`；
     - 导出入口：`packages/core/src/application/index.ts`、`packages/core/src/domain/index.ts`。领域模块用相对路径导入，如 `../domain/inventory-counts.ts`；
     - 服务注册与 worker：`application/use-cases.ts`、`infra/src/workers/{entry,executor,protocol}.ts`；
-    - 过账与核对：`application/posting-adapters.ts`、`application/journals.ts`、`infra/src/storage/trade-reporting-reconciliation.ts`、`storage/migrations.ts`。`storage/master-data.ts` 只允许 D806 的导入、签名与一行展开；
-    - 迁移：不加；
+    - 过账与核对：`application/posting-adapters.ts`、`application/journals.ts`、`infra/src/storage/trade-reporting-reconciliation.ts`。`storage/migrations.ts` 只允许 D809 的登记；`storage/master-data.ts` 只允许 D806 的导入、签名与一行展开；
+    - 迁移：只加 029（D809）。029 合并前不派其他带迁移的任务（D685）；
     - 热点：`application/trade-documents.ts`、`contracts/trade-documents.ts` 都是 0 增。
 
   上列不涉及文件都在 FX-07 #560 的改动范围内，或属于 17b（`storage/master-data.ts` 的最小改动是 D806 定的唯一例外）。实现中若发现必须改其中任一文件，**停下并报告 TL**，不要自行扩大范围。
@@ -130,6 +134,9 @@
 | 12 | 子路径：`@erp/core/application/inventory-counts` 与 `exports` 一致；入口模块（沿相对导入递归）不到达 `application/index.ts`，也不导入 `@erp/core/application`、`@erp/core/contracts` 或任何 `contracts/` 模块（D803 第 1 项） | 单元 | 全平台 | `package-exports.test.ts` |
 | 13 | 冲突域：在已含 #560 的 main 上，`git diff --name-only origin/main...HEAD` 只含本任务书“冲突域”所列文件；`infra/src/storage/master-data.ts` 的 diff 只含 D806 允许的导入、签名改动与恰好一行 `...inventoryCountRepository(db),`，事务体无改动、无 `as`；`core/src/application/master-data.ts` 无 diff；权重文件的块插在库存存储条目之后，不在文件末尾 | 静态 | 本机 | PR 正文附输出 |
 | 15 | 回滚（D806）：用生产 store（`createMasterDataStore`，临时 SQLite 文件，已跑迁移）构造 `InventoryCountService`。准备一张已提交的盘点单（短缺与盘盈各一行），包装 `write` 回调收到的作用域仓储，让过账路径上最后一次凭证写入在委托执行后抛错（PR 写明被包装的方法名）。调用批准后：服务抛出该错误；盘点单头、行、事件，库存移动与层，凭证与凭证行的行数和内容快照与调用前相同；随后不包装再批准一次成功，证明 store 未卡在事务或锁中。另加一例：在 `write` 回调里先调用端口写入再直接抛错，结果同样无残留 | 集成 | 全平台 | A `rollback` |
+| 16 | 全零成本（D809）：两例，各自批准并取消。例 1：只一行盘盈 1，`surplusCost` 0。例 2：只一行盘亏，所耗的层都是零成本（先用例 1 建的零成本层）。批准预览成功，凭证计划为空；批准成功：`journal_entries` 不增，`approved` 事件 `journal_id` 为 NULL；盘点移动已写，`journal_id` 为 NULL、成本 0；例 1 建零成本层（原始 = 剩余），例 2 写消耗；账面数量随之变化。取消成功：`cancelled` 事件与冲回移动的 `journal_id` 为 NULL，凭证不增，数量与层恢复。同一 `countId` 重放批准返回原结果。不出现 `INVALID_INPUT`（`journals.lines`） | 集成 | 全平台 | A `zero cost` |
+| 17 | 混合成本（D809）：一单两行，盘盈 1 带 `surplusCost` 0，另一行盘亏成本非零。批准只建一张凭证，只含非零分组；两行的移动都指向这张凭证（零成本行不为 NULL）；取消建一张反向凭证，两条冲回移动都指向它。核对（验收 8）仍平 | 集成 | 全平台 | A `mixed cost` |
+| 18 | 迁移 029（D809）：从 028 的库（含发票、退回与盘点移动各至少一条）升级，移动逐行逐列不变，索引、触发器名单与 028 相同；新库同样。数据库拒绝：非盘点移动 `journal_id` 为 NULL；成本 > 0 的盘点移动 `journal_id` 为 NULL；事件有凭证而移动为 NULL，或反过来（触发器）。允许：事件与移动都为 NULL 的零成本盘点移动 | 集成 | 全平台 | `inventory-count-zero-cost-migration.test.ts` |
 | 14 | 包边界（D803 第 7 项）：`checkImportBoundaries` 对 `packages/infra/src/storage/inventory-count-repository.ts` 与 `packages/infra/src/workers/entry.ts` 中 `import … from '@erp/core/application/inventory-counts'` 返回空；对 `packages/web/src/app.tsx` 与 `packages/core/src/contracts/health.ts` 中同一导入均报违规；`npm run check:boundaries` 绿，且 17a 的 infra 源码确实导入了该子路径 | 单元 + 静态 | 全平台 | `boundaries.test.ts` |
 
 ## 性能考虑
@@ -154,7 +161,8 @@
 
 | 验收 | 命令 | 取证位置 | 核对 |
 | --- | --- | --- | --- |
-| 1–11、15 | `npx vitest run packages/infra/test/application/inventory-counts` | CI | QA |
+| 1–11、15–17 | `npx vitest run packages/infra/test/application/inventory-counts` |
+| 18 | `npx vitest run packages/infra/test/storage/inventory-count-zero-cost-migration.test.ts packages/infra/test/storage/inventory-counts-migration.test.ts` | CI | QA | CI | QA |
 | 12、14 | `npx vitest run packages/core/test/package-exports.test.ts packages/infra/test/tooling/boundaries.test.ts`、`npm run check:boundaries` | CI | QA |
 | 13 | `git diff --name-only origin/main...HEAD`、`gh pr view 560 --json files`、`git diff origin/main...HEAD -- scripts/test-shard-weights.json` | PR 正文 | Reviewer |
 | 回归 | 现有库存与贸易动作集成测试全绿（CI Full） | CI | QA |

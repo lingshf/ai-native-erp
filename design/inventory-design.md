@@ -756,7 +756,7 @@ stateDiagram-v2
 - 提交记录 `prepared_role='simulated-preparer'`；批准、退回、取消记录 `role='simulated-approver'`；`actor` 一律为 `LOCAL`（单用户、不做登录）。
 - 批准命令必须带 `acknowledgeSimulated: true`，否则按形状错误拒绝（路径 `acknowledgeSimulated`）。
 - 界面在批准对话框顶部显示固定横幅“模拟批准：本系统单人使用，制单与批准由同一操作者以两个模拟角色完成，不代表独立人员的授权”，并要求勾选确认后“批准并过账”才可用。
-- 数据库兜底：盘点种类的移动只能在存在同一 `journal_id` 的 `approved` 事件时写入（触发器，§16.7）；冲回移动要求同一 `journal_id` 的 `cancelled` 事件。
+- 数据库兜底：盘点种类的移动只能在存在同一 `journal_id` 的 `approved` 事件时写入（触发器，§16.7）；冲回移动要求同一 `journal_id` 的 `cancelled` 事件。“同一”按 `IS` 比较：零成本批准没有凭证时，事件与移动的 `journal_id` 都为 NULL（D809，迁移 029）。
 - 退回须写原因（1–200 字符）；退回不产生凭证。
 - 审计沿用动作确认的写入顺序，事件行本身即审计记录（FR-C08 的模拟批准审计，`design/requirements.md:159`）。
 
@@ -836,7 +836,7 @@ stateDiagram-v2
   - 有事件后不得再插入盘点行；
   - `approved` 与 `rejected` 互斥；`cancelled` 须已有 `approved`；
   - 盘点移动的商品须等于所指盘点行的商品；
-  - `count_surplus`/`count_shortage` 须存在同 `count_id`、同 `journal_id` 的 `approved` 事件；两种盘点冲回须存在同 `journal_id` 的 `cancelled` 事件；
+  - `count_surplus`/`count_shortage` 须存在同 `count_id`、同 `journal_id` 的 `approved` 事件；两种盘点冲回须存在同 `journal_id` 的 `cancelled` 事件（029 起按 `IS` 比较，D809）；
   - 冲回来源 CASE 扩展到六种冲回；冲回行的 `count_id` 必须等于被冲回行的（`IS`）。
 - 层触发器再放宽：`count_surplus` 可以建层（初始剩余 = 原始，同 `receipt`）；消耗触发器再放宽：`count_shortage` 可以写消耗。
 - 新增部分索引 `inventory_movements_count (company_id,count_id,sequence) WHERE count_id IS NOT NULL`，用于取消时按盘点找移动。
@@ -911,7 +911,7 @@ CREATE TABLE inventory_count_events (
 -- 层与消耗只替换触发器。
 ```
 
-- `approved`/`cancelled` 的 `journal_id` 可空：全部行无差异时批准不产生凭证与移动（只留事件），取消也不产生冲回凭证。
+- `approved`/`cancelled` 的 `journal_id` 可空：全部行无差异时批准不产生凭证与移动（只留事件），取消也不产生冲回凭证。差异行的成本全为 0 时，批准与取消同样不产生凭证，但照写移动、层与消耗，移动的 `journal_id` 也为 NULL（D809）。
 - 单号长度 9 即 `SC-` 加 6 位数字。
 - `receipt_key` 仿 `trade_actions.receipt_key`（`012-trade-adjustments.sql:84`），用于幂等回执。
 
@@ -966,6 +966,7 @@ CREATE TABLE inventory_count_events (
 - 合计后的凭证行超过 500（`packages/core/src/domain/journals.ts:159`）时，预览报 `INVENTORY_COUNT_JOURNAL_TOO_LARGE`（参数 `lines`、`limit`），提示拆成多张盘点单；确认同样拒绝，无写入。D652 工作量下按科目与维度合计通常远少于 500 行，但不同维度的商品多时可能超出，列为风险。
 - 取消凭证为批准凭证的反向（同 R4 日期），冲回移动与之同一张凭证。
 - 写入顺序（同 D656）：凭证 → 事件 → 移动 → 层 → 消耗；事件先于移动写入，触发器才能找到同 `journal_id` 的事件。
+- 零成本（D809）：分组后没有任何非零凭证行时，不建凭证（不调用凭证过账），事件与全部移动的 `journal_id` 为 NULL，移动、层、消耗照写；只要有一行非零，就建一张凭证，全部移动（含零成本行的移动）都指向它。期间准入、日期链与指纹规则与有凭证时相同。取消随批准：批准无凭证则取消也无凭证。为此迁移 029 按 027 的方式重建 `inventory_movements`，只放宽 `journal_id` 为可空（仅限成本为 0 的盘点移动），并把盘点事件触发器的 `journal_id` 比较改为 `IS`。
 
 **指纹**：批准预览把每行的差异、盘亏所耗层号与数量与成本、盘盈成本与来源（含最近层号）、科目写入指纹。
 
