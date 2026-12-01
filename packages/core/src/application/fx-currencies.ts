@@ -1,5 +1,12 @@
 // fx design §4.1, §6.3 (FX-02): the currency register and foreign-currency accounts.
-import { DomainError, MAX_CURRENCY_SCALE, type Company } from "@erp/core/domain";
+import {
+  DomainError,
+  MAX_CURRENCY_SCALE,
+  checkedPage,
+  type Company,
+  type Page,
+  type PageQuery,
+} from "@erp/core/domain";
 import type { MasterDataRepository } from "./master-data.ts";
 import { FxError, ensure, fxFieldError } from "./fx-errors.ts";
 
@@ -15,7 +22,8 @@ export interface AccountCurrency {
   readonly recordedAt: string;
 }
 export interface FxCurrencyRepository {
-  currencies(company: string): Promise<readonly FxCurrency[]>;
+  /** Currencies by code, keyset-paged by code. */
+  currencies(company: string, query: PageQuery): Promise<Page<FxCurrency>>;
   currency(company: string, code: string): Promise<FxCurrency | null>;
   insertCurrency(company: string, currency: FxCurrency): Promise<void>;
   deactivateCurrency(company: string, code: string): Promise<void>;
@@ -35,6 +43,16 @@ export async function companyOf(repo: MasterDataRepository, code: string): Promi
   return company;
 }
 
+/** One page of the company's currency register; the cursor is the last code returned. */
+export function readCurrencies(
+  repo: MasterDataRepository,
+  company: string,
+  query: PageQuery,
+): Promise<Page<FxCurrency>> {
+  ensure(query.cursor === undefined || isCurrencyCode(query.cursor), "cursor");
+  return repo.currencies(company, checkedPage(query));
+}
+
 /** A registered, active foreign currency of the company. */
 export async function foreignCurrency(
   repo: MasterDataRepository,
@@ -48,7 +66,7 @@ export async function foreignCurrency(
   return currency;
 }
 
-/** A new currency must keep the scale every other company already uses for the same code. */
+/** Registers a currency for this company only; other companies' registers are not consulted (D777). */
 export async function registerCurrency(
   repo: MasterDataRepository,
   company: string,
@@ -58,8 +76,6 @@ export async function registerCurrency(
   ensure(isCurrencyCode(input.code), "code");
   ensure(isScale(input.scale), "scale");
   if (await repo.currency(company, input.code)) throw new DomainError("CONFLICT");
-  const scale = await repo.currencyScale(input.code);
-  if (scale !== null && scale !== input.scale) throw new DomainError("CONFLICT");
   const currency = { code: input.code, scale: input.scale, active: true, recordedAt };
   await repo.insertCurrency(company, currency);
   return currency;

@@ -22,7 +22,9 @@ export function companyRepository(
       );
     },
     async currencyScale(currency) {
-      const rows = await db.query("SELECT scale FROM currencies WHERE code=? LIMIT 1", [currency]);
+      const rows = await db.query("SELECT scale FROM ledger_companies WHERE currency=? LIMIT 1", [
+        currency,
+      ]);
       return rows[0] ? Number(rows[0].scale) : null;
     },
     async insertCompany(company, at) {

@@ -7,7 +7,7 @@ import type {
   FxRepository,
   FxSettings,
 } from "@erp/core/application";
-import type { FxRateType } from "@erp/core/domain";
+import type { FxRateType, PageQuery } from "@erp/core/domain";
 import { page } from "./master-data-rows.ts";
 import type { Connection, Row } from "./types.ts";
 
@@ -44,18 +44,10 @@ function rateCursor(cursor: string | undefined): [string, number] {
   return [validFrom, Number(version)];
 }
 
-/** Every version on the latest valid_from <= date, read through the primary key (no scan). */
-export const effectiveFxRatesSql = `SELECT * FROM fx_rates
-  WHERE company_id=? AND rate_type=? AND currency=? AND valid_from=(
-    SELECT valid_from FROM fx_rates WHERE company_id=? AND rate_type=? AND currency=?
-      AND valid_from<=? ORDER BY valid_from DESC LIMIT 1)
-  ORDER BY version`;
-export const effectiveFxRatesParameters = (
-  company: string,
-  type: FxRateType,
-  currency: string,
-  date: string,
-) => [company, type, currency, company, type, currency, date] as const;
+/** The highest version on the latest valid_from <= date: one row, read backwards along the primary key. */
+export const effectiveFxRateSql = `SELECT * FROM fx_rates
+  WHERE company_id=? AND rate_type=? AND currency=? AND valid_from<=?
+  ORDER BY valid_from DESC, version DESC LIMIT 1`;
 
 function fxRateRepository(db: Connection) {
   return {
@@ -79,9 +71,21 @@ function fxRateRepository(db: Connection) {
       );
       return page(rows, filter, rateRow, (rate) => `${rate.effectiveDate}.${rate.version}`);
     },
-    async fxRateCandidates(company: string, type: FxRateType, currency: string, date: string) {
-      const parameters = effectiveFxRatesParameters(company, type, currency, date);
-      return (await db.query(effectiveFxRatesSql, parameters)).map(rateRow);
+    async effectiveFxRate(company: string, type: FxRateType, currency: string, date: string) {
+      const rows = await db.query(effectiveFxRateSql, [company, type, currency, date]);
+      return rows[0] ? rateRow(rows[0]) : null;
+    },
+    async latestFxRateVersion(
+      company: string,
+      type: FxRateType,
+      currency: string,
+      validFrom: string,
+    ) {
+      const rows = await db.query(
+        "SELECT MAX(version) AS version FROM fx_rates WHERE company_id=? AND rate_type=? AND currency=? AND valid_from=?",
+        [company, type, currency, validFrom],
+      );
+      return Number(rows[0]?.version ?? 0);
     },
     async insertFxRate(company: string, rate: FxRateRecord) {
       await db.query(
@@ -104,11 +108,12 @@ function fxRateRepository(db: Connection) {
 
 function currencyRepository(db: Connection) {
   return {
-    async currencies(company: string) {
-      const rows = await db.query("SELECT * FROM currencies WHERE company_id=? ORDER BY code", [
-        company,
-      ]);
-      return rows.map(currencyRow);
+    async currencies(company: string, query: PageQuery) {
+      const rows = await db.query(
+        "SELECT * FROM currencies WHERE company_id=? AND code>? ORDER BY code LIMIT ?",
+        [company, query.cursor ?? "", query.limit + 1],
+      );
+      return page(rows, query, currencyRow, (currency) => currency.code);
     },
     async currency(company: string, code: string) {
       const rows = await db.query("SELECT * FROM currencies WHERE company_id=? AND code=?", [
@@ -164,12 +169,26 @@ function accountCurrencyRepository(db: Connection) {
 
 function fxSettingsRepository(db: Connection) {
   return {
-    async fxSettings(company: string) {
+    async fxSettingsPage(company: string, query: PageQuery) {
       const rows = await db.query(
-        "SELECT * FROM fx_settings WHERE company_id=? ORDER BY revision",
+        "SELECT * FROM fx_settings WHERE company_id=? AND revision>? ORDER BY revision LIMIT ?",
+        [company, Number(query.cursor ?? 0), query.limit + 1],
+      );
+      return page(rows, query, settingsRow, (settings) => String(settings.revision));
+    },
+    async effectiveFxSettings(company: string, date: string) {
+      const rows = await db.query(
+        "SELECT * FROM fx_settings WHERE company_id=? AND effective_from<=? ORDER BY effective_from DESC, revision DESC LIMIT 1",
+        [company, date],
+      );
+      return rows[0] ? settingsRow(rows[0]) : null;
+    },
+    async latestFxSettings(company: string) {
+      const rows = await db.query(
+        "SELECT * FROM fx_settings WHERE company_id=? ORDER BY revision DESC LIMIT 1",
         [company],
       );
-      return rows.map(settingsRow);
+      return rows[0] ? settingsRow(rows[0]) : null;
     },
     async insertFxSettings(company: string, settings: FxSettings) {
       await db.query(

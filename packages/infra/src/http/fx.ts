@@ -7,7 +7,8 @@ import {
   fxAccountCurrencySchema,
   fxCurrencyCodeSchema,
   fxCurrencyInputSchema,
-  fxCurrencyListSchema,
+  fxCurrencyListQuerySchema,
+  fxCurrencyPageSchema,
   fxDeactivateInputSchema,
   fxCurrencySchema,
   fxEffectiveRateQuerySchema,
@@ -17,7 +18,8 @@ import {
   fxRatePageSchema,
   fxRateSchema,
   fxSettingsInputSchema,
-  fxSettingsListSchema,
+  fxSettingsListQuerySchema,
+  fxSettingsPageSchema,
   fxSettingsSchema,
   type ContractSchema,
 } from "@erp/core/contracts";
@@ -38,6 +40,11 @@ function parseFx<T>(schema: ContractSchema<T>, value: unknown, fallback = "form"
 }
 const companyOf = (request: FastifyRequest<CompanyRoute>) =>
   parseFx(companyCodeSchema, request.params.company, "company");
+/** A `limit`/`cursor` list query as the service's page query. */
+function pageQueryOf(schema: ContractSchema<{ limit: string; cursor?: string }>, query: unknown) {
+  const { limit, cursor } = parseFx(schema, query);
+  return { limit: Number(limit), ...(cursor ? { cursor } : {}) };
+}
 
 /** FX-02 master data: currencies, rate versions, foreign-currency accounts and FX settings. */
 export function registerFxRoutes(
@@ -51,7 +58,9 @@ export function registerFxRoutes(
     const app = ready(request);
     const company = companyOf(request);
     if (request.method === "GET")
-      return fxCurrencyListSchema.parse({ items: await app.currencies(company) });
+      return fxCurrencyPageSchema.parse(
+        await app.currencies(company, pageQueryOf(fxCurrencyListQuerySchema, request.query)),
+      );
     const created = await app.registerCurrency(
       company,
       parseFx(fxCurrencyInputSchema, request.body),
@@ -101,7 +110,9 @@ export function registerFxRoutes(
     const app = ready(request);
     const company = companyOf(request);
     if (request.method === "GET")
-      return fxSettingsListSchema.parse({ items: await app.settings(company) });
+      return fxSettingsPageSchema.parse(
+        await app.settings(company, pageQueryOf(fxSettingsListQuerySchema, request.query)),
+      );
     const saved = await app.saveSettings(company, parseFx(fxSettingsInputSchema, request.body));
     return reply.code(201).send(fxSettingsSchema.parse(saved));
   });

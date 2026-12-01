@@ -15,14 +15,20 @@ const recordedAt = z.string().min(1).max(40);
 const version = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
 /** A rate-list cursor: the last row's valid_from and version, `YYYY-MM-DD.n`. */
 const rateCursor = z.string().regex(/^\d{4}-\d{2}-\d{2}\.[1-9]\d{0,8}$/u);
-const list = <T extends z.ZodType>(item: T) => z.strictObject({ items: z.array(item).max(500) });
+/** A settings-list cursor: the last revision returned. */
+const revisionCursor = z.string().regex(/^[1-9]\d{0,8}$/u);
+const pageOf = <T extends z.ZodType, C extends z.ZodType>(item: T, cursor: C) =>
+  z.strictObject({ items: z.array(item).max(500), nextCursor: cursor.nullable() });
+const pageQuery = <C extends z.ZodType>(cursor: C) =>
+  z.strictObject({ limit, cursor: cursor.optional() });
 
 export const fxCurrencyInputSchema = z.strictObject({
   code: currencyCode,
   scale: z.number().int().min(0).max(4),
 });
 export const fxCurrencySchema = fxCurrencyInputSchema.extend({ active: z.boolean(), recordedAt });
-export const fxCurrencyListSchema = list(fxCurrencySchema);
+export const fxCurrencyPageSchema = pageOf(fxCurrencySchema, currencyCode);
+export const fxCurrencyListQuerySchema = pageQuery(currencyCode);
 /** Deactivation carries no fields; the body is an empty JSON object. */
 export const fxDeactivateInputSchema = z.strictObject({});
 
@@ -45,10 +51,7 @@ export const fxRateSchema = z.strictObject({
   note: z.string().max(200),
   recordedAt,
 });
-export const fxRatePageSchema = z.strictObject({
-  items: z.array(fxRateSchema).max(500),
-  nextCursor: rateCursor.nullable(),
-});
+export const fxRatePageSchema = pageOf(fxRateSchema, rateCursor);
 export const fxRateListQuerySchema = z.strictObject({
   type: rateType,
   currency: currencyCode,
@@ -77,7 +80,8 @@ export const fxSettingsInputSchema = z.strictObject({
   effectiveFrom: day,
 });
 export const fxSettingsSchema = fxSettingsInputSchema.extend({ revision: version, recordedAt });
-export const fxSettingsListSchema = list(fxSettingsSchema);
+export const fxSettingsPageSchema = pageOf(fxSettingsSchema, revisionCursor);
+export const fxSettingsListQuerySchema = pageQuery(revisionCursor);
 export const fxEffectiveSettingsQuerySchema = z.strictObject({ date: day });
 
 export const fxCurrencyCodeSchema = currencyCode;
@@ -106,7 +110,11 @@ const write = (operationId: string, input: string, response: ReturnType<typeof o
 export const fxOpenApi = {
   paths: {
     [`${base}/currencies`]: {
-      get: read("listFxCurrencies", ok("Registered currencies by code.", "FxCurrencyList")),
+      get: read(
+        "listFxCurrencies",
+        ok("Registered currencies by code, keyset-paged.", "FxCurrencyPage"),
+        fxCurrencyListQuerySchema,
+      ),
       post: write("registerFxCurrency", "FxCurrencyInput", ok("Registered.", "FxCurrency")),
     },
     [`${base}/currencies/{code}/deactivate`]: {
@@ -143,7 +151,11 @@ export const fxOpenApi = {
       ),
     },
     [`${base}/fx-settings`]: {
-      get: read("listFxSettings", ok("Every revision, oldest first.", "FxSettingsList")),
+      get: read(
+        "listFxSettings",
+        ok("Every revision, oldest first, keyset-paged.", "FxSettingsPage"),
+        fxSettingsListQuerySchema,
+      ),
       post: write("saveFxSettings", "FxSettingsInput", ok("The next revision.", "FxSettings")),
     },
     [`${base}/fx-settings/effective`]: {
@@ -157,7 +169,7 @@ export const fxOpenApi = {
   schemas: {
     FxCurrencyInput: z.toJSONSchema(fxCurrencyInputSchema),
     FxCurrency: z.toJSONSchema(fxCurrencySchema),
-    FxCurrencyList: z.toJSONSchema(fxCurrencyListSchema),
+    FxCurrencyPage: z.toJSONSchema(fxCurrencyPageSchema),
     FxDeactivateInput: z.toJSONSchema(fxDeactivateInputSchema),
     FxRateInput: z.toJSONSchema(fxRateInputSchema),
     FxRate: z.toJSONSchema(fxRateSchema),
@@ -166,6 +178,6 @@ export const fxOpenApi = {
     FxAccountCurrency: z.toJSONSchema(fxAccountCurrencySchema),
     FxSettingsInput: z.toJSONSchema(fxSettingsInputSchema),
     FxSettings: z.toJSONSchema(fxSettingsSchema),
-    FxSettingsList: z.toJSONSchema(fxSettingsListSchema),
+    FxSettingsPage: z.toJSONSchema(fxSettingsPageSchema),
   },
 };

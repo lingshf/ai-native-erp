@@ -8,6 +8,7 @@ import {
   type FxRateType,
   type FxRateVersion,
   type Page,
+  type PageQuery,
 } from "@erp/core/domain";
 import type { MasterDataStore } from "./master-data.ts";
 import { FxError, ensure, fxFieldError, isDay } from "./fx-errors.ts";
@@ -16,6 +17,7 @@ import {
   deactivateCurrency,
   foreignCurrency,
   isCurrencyCode,
+  readCurrencies,
   registerAccountCurrency,
   registerCurrency,
   type AccountCurrency,
@@ -67,13 +69,20 @@ export interface FxRateView {
 
 export interface FxRepository extends FxCurrencyRepository, FxSettingsRepository {
   fxRates(company: string, filter: FxRateFilter): Promise<Page<FxRateRecord>>;
-  /** Every version on the latest valid_from on or before `date` (primary-key lookup). */
-  fxRateCandidates(
+  /** The highest version on the latest valid_from on or before `date`; one primary-key row. */
+  effectiveFxRate(
     company: string,
     type: FxRateType,
     currency: string,
     date: string,
-  ): Promise<readonly FxRateRecord[]>;
+  ): Promise<FxRateRecord | null>;
+  /** The highest version already on `validFrom`, 0 when none. */
+  latestFxRateVersion(
+    company: string,
+    type: FxRateType,
+    currency: string,
+    validFrom: string,
+  ): Promise<number>;
   insertFxRate(company: string, rate: FxRateRecord): Promise<void>;
 }
 
@@ -128,10 +137,10 @@ export class FxService {
     this.store = store;
     this.now = now;
   }
-  currencies(company: string): Promise<readonly FxCurrency[]> {
+  currencies(company: string, query: PageQuery): Promise<Page<FxCurrency>> {
     return this.store.read(async (repo) => {
       await companyOf(repo, company);
-      return repo.currencies(company);
+      return readCurrencies(repo, company, query);
     });
   }
   registerCurrency(company: string, input: { code: string; scale: number }): Promise<FxCurrency> {
@@ -160,19 +169,14 @@ export class FxService {
       const owner = await companyOf(repo, company);
       const checked = checkedRateInput(input);
       await foreignCurrency(repo, owner, input.currency);
-      const same = await repo.fxRateCandidates(
-        company,
-        input.type,
-        input.currency,
-        input.validFrom,
-      );
-      const versions = same.filter((rate) => rate.effectiveDate === input.validFrom);
+      const { type, currency, validFrom } = input;
+      const latest = await repo.latestFxRateVersion(company, type, currency, validFrom);
       const rate: FxRateRecord = {
         ...checked,
         type: input.type,
         currency: input.currency,
         effectiveDate: input.validFrom,
-        version: Math.max(0, ...versions.map((row) => row.version)) + 1,
+        version: latest + 1,
         recordedAt: this.now(),
       };
       await repo.insertFxRate(company, rate);
@@ -189,8 +193,8 @@ export class FxService {
       ensure(isCurrencyCode(query.currency), "currency");
       ensure(isDay(query.date), "date");
       const { type, currency, date } = query;
-      const candidates = await repo.fxRateCandidates(company, type, currency, date);
-      const selected = selectRate(candidates, { type, currency, businessDate: date });
+      const found = await repo.effectiveFxRate(company, type, currency, date);
+      const selected = selectRate(found ? [found] : [], { type, currency, businessDate: date });
       if (!selected.ok) throw new FxError("FX_RATE_MISSING", { currency, date });
       return fxRateView(selected.rate);
     });
@@ -204,10 +208,10 @@ export class FxService {
       return registerAccountCurrency(repo, owner, input, this.now());
     });
   }
-  settings(company: string): Promise<readonly FxSettings[]> {
+  settings(company: string, query: PageQuery): Promise<Page<FxSettings>> {
     return this.store.read(async (repo) => {
       await companyOf(repo, company);
-      return readFxSettings(repo, company);
+      return readFxSettings(repo, company, query);
     });
   }
   effectiveSettings(company: string, date: string): Promise<FxSettings> {

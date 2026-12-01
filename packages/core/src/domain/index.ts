@@ -37,7 +37,9 @@ export interface FxFieldIssue {
     | "rateMissing"
     | "policyMissing"
     | "accountInUse"
-    | "settingsBackdated";
+    | "settingsBackdated"
+    | "profitAndLossAccount"
+    | "distinctAccounts";
 }
 export class DomainError extends Error {
   readonly code: DomainErrorCode;

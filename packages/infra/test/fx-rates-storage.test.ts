@@ -18,6 +18,15 @@ const company = "DEFAULT";
 const usdSpot = { type: "spot", currency: "USD" } as const;
 const july1: FxRateInput = { ...usdSpot, validFrom: "2026-07-01", rate: "0.91234567", factor: 1 };
 const fxError = (reason: string) => ({ issue: { scope: "fx" }, reason });
+const firstPage = { limit: 500 };
+const currencyCodes = async (owner: string) =>
+  (await fx.currencies(owner, firstPage)).items.map(({ code, scale, active }) => ({
+    code,
+    scale,
+    active,
+  }));
+const revisions = async () =>
+  (await fx.settings(company, firstPage)).items.map(({ revision }) => revision);
 
 let directory: string, template: string, filename: string;
 let store: MasterDataStore & { close(): Promise<void> };
@@ -48,17 +57,29 @@ function raw<T>(work: (db: Database.Database) => T): T {
 }
 
 describe("the currency register", () => {
-  it("holds the accounting currency of every company, new companies included", async () => {
-    await new MasterDataService(store).createCompany({
-      code: "JP",
-      name: "Fictional Japan",
-      currency: "JPY",
-      scale: 0,
+  const createCompany = (code: string, currency: string, scale: number) =>
+    new MasterDataService(store).createCompany({
+      code,
+      name: `Fictional ${code}`,
+      currency,
+      scale,
       year: 2026,
       closeMode: "annual",
     });
-    expect(await fx.currencies(company)).toMatchObject([{ code: "CNY", scale: 2, active: true }]);
-    expect(await fx.currencies("JP")).toMatchObject([{ code: "JPY", scale: 0, active: true }]);
+
+  it("holds the accounting currency of every company, new companies included", async () => {
+    await createCompany("JP", "JPY", 0);
+    expect(await currencyCodes(company)).toEqual([{ code: "CNY", scale: 2, active: true }]);
+    expect(await currencyCodes("JP")).toEqual([{ code: "JPY", scale: 0, active: true }]);
+  });
+
+  it("never lets one company's foreign currency constrain another company (D777)", async () => {
+    await fx.registerCurrency(company, { code: "EUR", scale: 3 });
+    await createCompany("EU", "EUR", 2);
+    await createCompany("US", "USD", 2);
+    await fx.registerCurrency("US", { code: "EUR", scale: 4 });
+    expect(await currencyCodes("EU")).toEqual([{ code: "EUR", scale: 2, active: true }]);
+    await expect(createCompany("E2", "EUR", 3)).rejects.toMatchObject({ code: "CONFLICT" });
   });
 
   it("rejects rates in unknown or deactivated currencies and never deactivates the accounting one", async () => {
@@ -107,7 +128,7 @@ describe("rate versions (§4.4)", () => {
     ];
     for (const sql of statements) expect(() => raw((db) => db.exec(sql)), sql).toThrow();
     raw((db) => db.exec("UPDATE currencies SET active=0 WHERE code='USD'"));
-    expect((await fx.currencies(company)).find(({ code }) => code === "USD")?.active).toBe(false);
+    expect((await currencyCodes(company)).find(({ code }) => code === "USD")?.active).toBe(false);
   });
 });
 
@@ -129,12 +150,31 @@ describe("foreign-currency accounts", () => {
 
 describe("FX settings (D771)", () => {
   it("are missing until saved, then keep every revision", async () => {
-    await expect(fx.settings(company)).rejects.toMatchObject(fxError("FX_POLICY_MISSING"));
+    await expect(fx.settings(company, firstPage)).rejects.toMatchObject(
+      fxError("FX_POLICY_MISSING"),
+    );
     await fx.saveSettings(company, fxSettingsInput(filename, "2026-07-01"));
     expect(await fx.saveSettings(company, fxSettingsInput(filename, "2026-07-01"))).toMatchObject({
       revision: 2,
     });
-    expect((await fx.settings(company)).map(({ revision }) => revision)).toEqual([1, 2]);
+    expect(await revisions()).toEqual([1, 2]);
+  });
+
+  it("accept only ordinary P&L accounts with distinct unrealized gain and loss, writing nothing else", async () => {
+    await fx.saveSettings(company, fxSettingsInput(filename, "2026-07-01"));
+    const valid = fxSettingsInput(filename, "2026-07-02");
+    const rejected = [
+      [{ ...valid, realizedGain: "1000" }, "realizedGain", "profitAndLossAccount"],
+      [{ ...valid, realizedLoss: "2000" }, "realizedLoss", "profitAndLossAccount"],
+      [{ ...valid, unrealizedGain: "2100" }, "unrealizedGain", "controlAccount"],
+      [{ ...valid, unrealizedLoss: valid.unrealizedGain }, "unrealizedLoss", "distinctAccounts"],
+    ] as const;
+    for (const [input, path, rule] of rejected)
+      await expect(fx.saveSettings(company, input), rule).rejects.toMatchObject({
+        code: "INVALID_INPUT",
+        issue: { scope: "fx", path, rule },
+      });
+    expect(await revisions()).toEqual([1]);
   });
 
   it("select by effective day and reject backdated revisions without writing", async () => {
@@ -147,7 +187,7 @@ describe("FX settings (D771)", () => {
     await expect(
       fx.saveSettings(company, fxSettingsInput(filename, "2026-08-01")),
     ).rejects.toMatchObject(fxError("FX_SETTINGS_BACKDATED"));
-    expect(await fx.settings(company)).toHaveLength(3);
+    expect(await revisions()).toEqual([1, 2, 3]);
   });
 
   it("reject a revision on or before the latest day already posted under the settings", async () => {

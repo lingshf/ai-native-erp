@@ -3,11 +3,12 @@ import { randomUUID } from "node:crypto";
 import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import Database from "better-sqlite3";
 import { onTestFinished } from "vitest";
 import { FxService } from "@erp/core/application";
 import { createApi } from "../../src/http/index.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
-import { fxBaselineLedger } from "./fx-fixture.ts";
+import { fxBaselineLedger, fxSettingsInput } from "./fx-fixture.ts";
 
 export const fxRoot = "/api/v1/companies/DEFAULT";
 
@@ -48,4 +49,36 @@ export async function fxApi(template: string) {
     return { status: response.statusCode, body: response.json() as unknown };
   }
   return { filename, call };
+}
+
+/** Writes `count` foreign currencies (QAA, QAB, ...) and `count` settings revisions straight to storage. */
+export function seedLongLists(filename: string, count: number): void {
+  const letter = (index: number) => String.fromCharCode(65 + index);
+  const settings = fxSettingsInput(filename, "2026-07-01");
+  const db = new Database(filename);
+  try {
+    const currency = db.prepare(
+      "INSERT INTO currencies(company_id,code,scale,active,recorded_at) VALUES('DEFAULT',?,2,1,'2026-07-01T00:00:00.000Z')",
+    );
+    const revision = db.prepare(
+      "INSERT INTO fx_settings(company_id,revision,realized_gain,realized_loss,unrealized_gain,unrealized_loss,effective_from,recorded_at) VALUES('DEFAULT',?,?,?,?,?,?,'2026-07-01T00:00:00.000Z')",
+    );
+    db.transaction(() => {
+      for (let index = 0; index < count; index++) {
+        currency.run(`Q${letter(Math.floor(index / 26))}${letter(index % 26)}`);
+        const { realizedGain, realizedLoss, unrealizedGain, unrealizedLoss, effectiveFrom } =
+          settings;
+        revision.run(
+          index + 1,
+          realizedGain,
+          realizedLoss,
+          unrealizedGain,
+          unrealizedLoss,
+          effectiveFrom,
+        );
+      }
+    })();
+  } finally {
+    db.close();
+  }
 }

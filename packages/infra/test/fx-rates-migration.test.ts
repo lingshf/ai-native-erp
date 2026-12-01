@@ -2,15 +2,19 @@
 // paths of D657 without changing reconciliation, ageing or any existing row, backfills one
 // accounting currency per company and reads the effective rate by primary key.
 import { createHash } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
+import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createSqliteStorage } from "../src/storage/index.ts";
-import { effectiveFxRatesParameters, effectiveFxRatesSql } from "../src/storage/fx-rates.ts";
+import { effectiveFxRateSql } from "../src/storage/fx-rates.ts";
 import { fxMigrationVersion, latestMigrationVersion } from "../src/storage/migrations.ts";
-import { fxBaselineLedger, reportingOutputs } from "./support/fx-fixture.ts";
+import {
+  fxBaselineLedger,
+  fxDimensionCombinations,
+  reportingOutputs,
+} from "./support/fx-fixture.ts";
 import { pragmaChecks, schemaVersion } from "./support/inventory-fixture.ts";
 import {
   copyLedgerRows,
@@ -92,12 +96,23 @@ const companyCurrencies = (filename: string) =>
       .all(),
   }));
 
+/** The distinct DEPT/PROJ combinations posted to journal lines. */
+const postedCombinations = (filename: string) =>
+  readOnly(filename, (db) =>
+    db
+      .prepare(
+        "SELECT DISTINCT json_extract(dimensions,'$.DEPT') DEPT, json_extract(dimensions,'$.PROJ') PROJ FROM journal_lines WHERE json_extract(dimensions,'$.DEPT') IS NOT NULL ORDER BY 1",
+      )
+      .all(),
+  );
+
 /** Migrates the upgraded-to-024 ledger and checks everything both D657 paths share. */
 async function upgradesUnchanged(filename: string): Promise<void> {
   const before = await reportingOutputs(filename);
   const columns = tableColumns(filename);
   const rows = rowHashes(filename, columns);
   expect(before.ageing.items.length).toBeGreaterThan(0);
+  expect(postedCombinations(filename)).toEqual(fxDimensionCombinations);
 
   await migrated(filename);
 
@@ -134,16 +149,39 @@ describe("025 upgrades the §13.6 posted ledger", () => {
 });
 
 describe("the effective rate read", () => {
-  it("seeks the primary key prefix without a full scan", async () => {
+  const parameters = ["DEFAULT", "spot", "USD", "2026-07-01"];
+
+  it("reads one row backwards along the primary key, with no scan or sort", async () => {
     const filename = join(directory, "plan.sqlite");
     await migrated(filename);
     const plan = readOnly(filename, (db) =>
       db
-        .prepare(`EXPLAIN QUERY PLAN ${effectiveFxRatesSql}`)
-        .all(...effectiveFxRatesParameters("DEFAULT", "spot", "USD", "2026-07-01"))
+        .prepare(`EXPLAIN QUERY PLAN ${effectiveFxRateSql}`)
+        .all(...parameters)
         .map((row) => (row as { detail: string }).detail),
     );
     expect(plan).toContainEqual(expect.stringContaining("USING PRIMARY KEY"));
-    expect(plan.filter((step) => step.startsWith("SCAN"))).toEqual([]);
+    expect(plan.filter((step) => /^SCAN|TEMP B-TREE/u.test(step))).toEqual([]);
+  });
+
+  it("returns only the highest of 500 versions on the latest day", async () => {
+    const filename = join(directory, "versions.sqlite");
+    await copyFile(source, filename);
+    const db = new Database(filename);
+    try {
+      db.exec("INSERT INTO currencies VALUES('DEFAULT','USD',2,1,'2026-07-01T00:00:00.000Z')");
+      const insert = db.prepare(
+        "INSERT INTO fx_rates(company_id,rate_type,currency,valid_from,version,rate_e8,factor,note,recorded_at) VALUES('DEFAULT','spot','USD',?,?,?,1,'','2026-07-01T00:00:00.000Z')",
+      );
+      db.transaction(() => {
+        insert.run("2026-06-30", 1, 90000000);
+        for (let version = 1; version <= 500; version++)
+          insert.run("2026-07-01", version, 90000000 + version);
+      })();
+      const rows = db.prepare(effectiveFxRateSql).all(...parameters);
+      expect(rows).toMatchObject([{ valid_from: "2026-07-01", version: 500 }]);
+    } finally {
+      db.close();
+    }
   });
 });
