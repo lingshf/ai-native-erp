@@ -28,6 +28,8 @@ const movementsOf = [
     documentId: purchase,
     side: "AP",
     externalNo: "P-1",
+    countId: null,
+    countNumber: null,
     quantityMicros: 10_000_000,
     costMinor: 100000,
     balanceQuantityMicros: 10_000_000,
@@ -40,10 +42,26 @@ const movementsOf = [
     documentId: sale,
     side: "AR",
     externalNo: "S-1",
+    countId: null,
+    countNumber: null,
     quantityMicros: -4_000_000,
     costMinor: -40000,
     balanceQuantityMicros: 6_000_000,
     balanceValueMinor: 60000,
+  },
+  {
+    sequence: 3,
+    kind: "count_shortage",
+    accountingDate: "2026-06-04",
+    documentId: null,
+    side: null,
+    externalNo: null,
+    countId: "count-1",
+    countNumber: "SC-000001",
+    quantityMicros: -1_000_000,
+    costMinor: -10000,
+    balanceQuantityMicros: 5_000_000,
+    balanceValueMinor: 50000,
   },
 ];
 const layer = (sequence: number, receivedOn: string) => ({
@@ -178,6 +196,11 @@ describe("inventory detail", () => {
     const link = await within(detail).findByRole("link", { name: "AR · S-1" });
     expect(link.getAttribute("href")).toBe(`#/trade-invoices?company=DEFAULT&invoice=${sale}`);
     expect(within(detail).getByText("-4")).toBeTruthy();
+    const count = within(detail).getByText("SC-000001");
+    expect(count.closest("a")).toBeNull();
+    expect(
+      within(count.closest("tr") as HTMLElement).getByText(zh("inv.kind.count_shortage")),
+    ).toBeTruthy();
     expect(within(detail).getAllByText("2026-06-02").length).toBeGreaterThan(0);
     fireEvent.keyDown(detail, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

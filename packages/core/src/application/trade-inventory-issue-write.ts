@@ -54,6 +54,8 @@ async function writeIssueLine(
     reversesSequence: null,
     creditId: null,
     sourceSequence: null,
+    countId: null,
+    countLineNo: null,
   });
   const consumptions = line.consumptions.map((taken) => ({
     company: posted.company,

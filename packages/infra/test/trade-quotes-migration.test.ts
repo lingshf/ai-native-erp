@@ -12,6 +12,7 @@ import { insertInventoryLayer } from "../src/storage/inventory-writes.ts";
 import { journalTools } from "../src/storage/journals.ts";
 import { createMasterDataStore } from "../src/storage/master-data.ts";
 import {
+  countsNames,
   fxAmountsNames,
   fxNames,
   latestMigrationVersion,
@@ -42,7 +43,7 @@ const quoteObjects = [
 ].sort();
 // INV-09's migration 023 follows 022 and rebuilds inventory_movements with these new objects;
 // TAX-02's migration 024 then adds taxNames and FX-02's migration 025 fxNames
-// and FX-04's migration 026 fxAmountsNames.
+// and FX-04's migration 026 fxAmountsNames and INV-14's migration 027 countsNames.
 const returnsObjects = [
   "index:inventory_movements_credit",
   "index:inventory_movements_source",
@@ -214,7 +215,14 @@ describe.each(paths)("022 upgrades a posted ledger along the $path from $from", 
     const added = schemaObjects(filename).filter((name) => !before.objects.includes(name));
     expect(added).toEqual(
       from === predecessorVersion
-        ? [...quoteObjects, ...returnsObjects, ...taxNames, ...fxNames, ...fxAmountsNames].sort()
+        ? [
+            ...quoteObjects,
+            ...returnsObjects,
+            ...taxNames,
+            ...fxNames,
+            ...fxAmountsNames,
+            ...countsNames,
+          ].sort()
         : expect.arrayContaining(quoteObjects),
     );
     expect(schemaObjects(filename)).toEqual(schemaObjects(source));

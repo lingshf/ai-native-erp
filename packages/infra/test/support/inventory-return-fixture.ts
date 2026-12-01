@@ -134,6 +134,8 @@ export function returnOf(
     reversesSequence: null,
     creditId,
     sourceSequence: source.sequence,
+    countId: null,
+    countLineNo: null,
   };
 }
 
@@ -158,6 +160,8 @@ export function reversalOf(movement: InventoryMovement, date: string): NewInvent
     reversesSequence: movement.sequence,
     creditId: movement.creditId,
     sourceSequence: null,
+    countId: movement.countId,
+    countLineNo: movement.countLineNo,
   };
 }
 

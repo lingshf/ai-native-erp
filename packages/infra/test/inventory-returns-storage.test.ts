@@ -136,6 +136,7 @@ it("later groups include credits", async () => {
     expect(await laterGroups(db, receipt, purchaseInvoice)).toEqual({
       documents: [stockInvoices.sale],
       credits: [purchaseReturn.creditId, salesReturn.creditId],
+      counts: [],
     });
     expect(await inventoryReturnedQuantities(db, company, sources)).toEqual(
       new Map([
@@ -149,6 +150,7 @@ it("later groups include credits", async () => {
     expect(await laterGroups(db, receipt, purchaseInvoice)).toEqual({
       documents: [stockInvoices.sale],
       credits: [purchaseReturn.creditId],
+      counts: [],
     });
     expect(await inventoryReturnedQuantities(db, company, sources)).toEqual(
       new Map([[receipt.sequence, 2_000_000]]),
@@ -174,14 +176,19 @@ it("later groups typed self", async () => {
     const [r1, r2] = returns;
     const selfR1 = { kind: "credit", id: first } as const;
 
-    expect(await laterGroups(db, r1, selfR1)).toEqual({ documents: [], credits: [second] });
+    expect(await laterGroups(db, r1, selfR1)).toEqual({
+      documents: [],
+      credits: [second],
+      counts: [],
+    });
     await writeReversal(db, reversalOf(r2, REVERSAL_DAY));
     // R2's reversal row carries R2's credit id but is never a candidate.
-    expect(await laterGroups(db, r1, selfR1)).toEqual({ documents: [], credits: [] });
+    expect(await laterGroups(db, r1, selfR1)).toEqual({ documents: [], credits: [], counts: [] });
     // The invoice as self keeps its own open return R1 as a later group.
     expect(await laterGroups(db, receipt, purchaseInvoice)).toEqual({
       documents: [stockInvoices.sale],
       credits: [first],
+      counts: [],
     });
   });
 });

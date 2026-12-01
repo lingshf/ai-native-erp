@@ -124,6 +124,8 @@ export async function writeInventoryCancel(
       reversesSequence: movement.sequence,
       creditId: null,
       sourceSequence: null,
+      countId: null,
+      countLineNo: null,
     });
   for (const layer of plan.layers) await repo.updateInventoryLayerRemaining(layer);
 }
