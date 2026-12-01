@@ -984,6 +984,7 @@ M1-R3（#78）、M1-R4（#81）已完成。
 | [INV-16](INV-16-stocktake-accounts.md) | 盘点：商品的盘盈、盘亏科目，含商品表单两个字段（D792） | 主数据 + 页面 | P2 | INV-14（已合并，可派） | core 主数据、`infra/src/storage/trade-master.ts`、`web` 商品表单与 `trade-labels.ts` | 不加（027 已建列） | 需要（商品表单截图） | todo | — |
 | [INV-17](INV-17-stocktake-application.md) | 盘点：应用层、凭证与 HTTP | 应用 + HTTP | P2 | INV-14、INV-15、INV-16 | `packages/core/src/application/`、`infra/src/http/` | 不加 | 不需要 | todo | — |
 | [INV-18](INV-18-stocktake-ui.md) | 盘点：界面、文案与用户文档（商品表单字段已移至 INV-16，D792） | 页面 + 文档 | P2 | INV-17 | `packages/web/`、`docs/user/` | 不加 | 需要（R3，D442） | todo | — |
+| [REFAC-46](REFAC-46-contracts-barrel-out-of-entry.md) | 契约 barrel 移出 Web 入口：46a core 拆分（`shell`、`openapi` 子路径）+ 首屏切断，46b web 改分域子路径（D800） | 重构（core + web） | P2 | FX-06、INV-16 合并；46b 依赖 46a | 46a：`core/src/contracts/`、`core/package.json`、`generate-openapi.mjs`、`web/src/health.ts`；46b：web 全部契约导入、`scripts/check-boundaries.mjs` | 不加 | 不需要 | todo | — |
 | [INV-19](INV-19-stocktake-bench.md) | 盘点：性能场景 S10–S14 | 基准 | P2 | INV-17（可与 INV-18 并行） | `packages/infra/bench/` | 不加 | 不需要 | todo | — |
 
 ## 知识与文档待办（KDOC，D556）
