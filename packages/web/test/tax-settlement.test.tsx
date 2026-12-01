@@ -85,11 +85,16 @@ describe("TAX-04 history (AC 2a)", () => {
 
   it("events up to the settings boundary offer no cancel", async () => {
     start("?period=2026-09", () => {
-      world.settings = { ...(world.settings as NonNullable<typeof world.settings>), boundarySequence: 2 };
+      world.settings = {
+        ...(world.settings as NonNullable<typeof world.settings>),
+        boundarySequence: 2,
+      };
       world.events = [event(2), event(1)];
     });
     await rowOf("TS-000002");
-    expect(screen.queryByRole("button", { name: t("tax.cancel", { event: "TS-000002" }) })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: t("tax.cancel", { event: "TS-000002" }) }),
+    ).toBeNull();
   });
 
   it("the boundary rejection is explained in the dialog; Esc returns focus to the trigger", async () => {
@@ -97,10 +102,14 @@ describe("TAX-04 history (AC 2a)", () => {
       world.events = [event(1)];
       world.rejects.set("events/TS-000001/cancel/preview", "TAX_POSITION_SETTINGS_BOUNDARY");
     });
-    const trigger = await screen.findByRole("button", { name: t("tax.cancel", { event: "TS-000001" }) });
+    const trigger = await screen.findByRole("button", {
+      name: t("tax.cancel", { event: "TS-000001" }),
+    });
     fireEvent.click(trigger);
     const dialog = await screen.findByRole("dialog");
-    expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: t("master.cancel") }));
+    expect(document.activeElement).toBe(
+      within(dialog).getByRole("button", { name: t("master.cancel") }),
+    );
     fireEvent.click(within(dialog).getByRole("button", { name: t("tax.cancel.confirm") }));
     expect(await within(dialog).findByText(t("tax.cancel.settingsBoundary"))).toBeTruthy();
     fireEvent.keyDown(dialog, { key: "Escape" });
@@ -155,8 +164,12 @@ describe("TAX-04 preview and period (AC 4)", () => {
     await ready();
     change("tax-period", "2026-0");
     change("tax-payment-amount", "12.5");
-    fireEvent.change(screen.getByLabelText(label("zh", "shell.language")), { target: { value: "en" } });
-    fireEvent.change(screen.getByLabelText(label("en", "shell.theme")), { target: { value: "green" } });
+    fireEvent.change(screen.getByLabelText(label("zh", "shell.language")), {
+      target: { value: "en" },
+    });
+    fireEvent.change(screen.getByLabelText(label("en", "shell.theme")), {
+      target: { value: "green" },
+    });
     fireEvent.click(document.querySelector("#workspace-teaching") as HTMLInputElement);
     await screen.findByRole("button", { name: taxText("en")("tax.preview") });
     expect(screen.queryByText(taxText("en")("tax.teaching"))).toBeNull();

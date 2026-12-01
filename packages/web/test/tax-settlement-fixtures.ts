@@ -57,7 +57,16 @@ export const preview = (
   taxDate: `${taxPeriod}-30`,
   groups:
     status === "ready"
-      ? [{ groupNo: 1, account: "2221", dimensions: {}, netMinor: 1300, journalLineNo: 1, detailCount: 2 }]
+      ? [
+          {
+            groupNo: 1,
+            account: "2221",
+            dimensions: {},
+            netMinor: 1300,
+            journalLineNo: 1,
+            detailCount: 2,
+          },
+        ]
       : [],
   lines: [],
   inputMinor: 700,
@@ -68,7 +77,13 @@ export const preview = (
   fingerprint,
 });
 
-const settings = { revision: 1, boundarySequence: 0, settlementAccount: "2170", paymentAccount: "1002", recordedAt };
+const settings = {
+  revision: 1,
+  boundarySequence: 0,
+  settlementAccount: "2170",
+  paymentAccount: "1002",
+  recordedAt,
+};
 
 /** What the server holds; tests set it up before rendering and may change it later. */
 export const world = {
@@ -131,11 +146,24 @@ function write(path: string, body: Record<string, unknown>) {
   if (path === "preview") return response(preview(String(body.taxPeriod), world.previewStatus));
   if (path === "confirm") return record("statement", body);
   if (path === "payments/preview")
-    return response({ status: "ready", accountingDate: body.accountingDate, amountMinor: body.amountMinor, lines: [], payableMinor: world.payableMinor, fingerprint });
+    return response({
+      status: "ready",
+      accountingDate: body.accountingDate,
+      amountMinor: body.amountMinor,
+      lines: [],
+      payableMinor: world.payableMinor,
+      fingerprint,
+    });
   if (path === "payments/confirm") return record("payment", body);
   const target = world.events.find((row) => path.includes(row.eventId)) as TaxEventDto;
   if (path.endsWith("cancel/preview"))
-    return response({ status: "ready", accountingDate: body.accountingDate, taxDate: body.accountingDate, target, fingerprint });
+    return response({
+      status: "ready",
+      accountingDate: body.accountingDate,
+      taxDate: body.accountingDate,
+      target,
+      fingerprint,
+    });
   target.cancelledBy = "TC-000099";
   return record("cancel", body);
 }
