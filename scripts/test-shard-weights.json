@@ -181,6 +181,8 @@
   "packages/infra/test/fx-revaluation-cancel.test.ts": 5500,
   "packages/infra/test/fx-revaluation-batches.test.ts": 4500,
   "packages/infra/test/fx-revaluation-equivalence.test.ts": 5000,
+  "packages/infra/test/fx-unrealized-storage-migration.test.ts": 8000,
+  "packages/infra/test/fx-unrealized-storage.test.ts": 30000,
   "packages/infra/test/fx-reconciliation-revaluation.test.ts": 2000,
   "packages/infra/test/http/fx-revaluation.test.ts": 10500
 }
