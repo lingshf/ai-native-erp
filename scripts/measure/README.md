@@ -36,6 +36,22 @@ node scripts/measure/bundle-measure.mjs `
 node scripts/measure/bundle-compare.mjs <base-dist> <head-dist> [预算参数]
 ```
 
+### 在 Linux CI 上测量（OPS-01）
+
+D695 要的 Linux 证据用 GitHub Actions 的 `Bundle measure` 工作流（`.github/workflows/bundle-measure.yml`，
+只能手动触发）。它在 `ubuntu-latest` 上把 `base`、`head` 解析成完整 SHA（分支名按 `origin/<分支>`，
+也接受标签、SHA 和 `refs/pull/<n>/head`），再用 `bundle-measure.mjs` 各构建一次并比较，不带预算参数。
+完整报告作为工件 `bundle-measure-<base SHA>-<head SHA>` 上传，比较部分同时写进作业摘要。
+
+```powershell
+gh workflow run bundle-measure.yml --ref main -f base=<合并基> -f head=refs/pull/<PR 号>/head
+gh run list --workflow bundle-measure.yml --limit 1   # 取 run 链接
+gh run download <run id>                               # 下载工件
+```
+
+没有预算时，任一项不是 ±0 都会使脚本退出 1；工作流把 0、1 都当作测量成功（是否放行由 PR 按预算或决定判断），
+只有 2（用法错误）和 3（来源问题，如两侧 lockfile 不同、`npm ci` 或构建失败）使作业失败。
+
 ### 预算参数
 
 | 参数                     | 含义                                                                                                               |
@@ -59,6 +75,8 @@ node scripts/measure/bundle-compare.mjs <base-dist> <head-dist> [预算参数]
 - **路由新增（D432）**：某路由懒加载入口（manifest 的 `isDynamicEntry`）的静态导入闭包，减去首屏闭包。
   几个路由共用的 chunk 在每个路由里都算一次；首屏里已有的 chunk 不算进任何路由。
 - **路由 CSS**：路由闭包里各 chunk 的 `css` 列表，逐个文件列出“原始/gzip-9”字节，仅供核对。
+- **路由合计（D812、D817）**：每个懒加载路由的“首屏 + 路由”，即首屏闭包与该路由静态闭包的并集字节，
+  base、head 与 Δ 各列一行。仅供核对，不是预算项，不影响退出码。
 - **首屏预加载顺序（D454）**：首屏只有预加载顺序不同时，同时满足以下四条即视同 ±0：
   ① 预加载集合相同（首屏闭包与 `m.f` 表的集合都相同）；② 原始字节 ±0；
   ③ 把 `m.f` 表与每个 `__vite__mapDeps` 列表各自排序后，base 与 head 的文本完全相同；

@@ -14,6 +14,7 @@ import {
   parseBudgetArgs,
   routeAddedBytes,
   routeAddedKeys,
+  routeTotalBytes,
 } from "../../../../scripts/measure/bundle-compare.mjs";
 import { parseMeasureArgs } from "../../../../scripts/measure/bundle-measure.mjs";
 
@@ -101,6 +102,30 @@ test("M6: a chunk shared by two lazy routes counts for both; first-screen chunks
     raw: keys.reduce((total, key) => total + bytesOf(key).raw, 0),
     gzip: keys.reduce((total, key) => total + bytesOf(key).gzip, 0),
   });
+});
+
+test("M8: a route total is the first screen plus that route's added chunks, and the report lists it", (t) => {
+  const build = loadBuild(writeDist(t, BASE_HASH));
+  const firstScreen = firstScreenClosure(build);
+  // The entry's static closure is the whole first screen here (its modulepreload is also imported).
+  const screen = routeAddedBytes(build, "index.html", new Set());
+  const added = routeAddedBytes(build, "src/A.tsx", firstScreen);
+  assert.deepEqual(routeTotalBytes(build, "src/A.tsx", firstScreen), {
+    raw: screen.raw + added.raw,
+    gzip: screen.gzip + added.gzip,
+  });
+
+  const grownText = `${chunkTexts(HEAD_HASH)["src/A.tsx"]}export const more=1;`;
+  const headDir = writeDist(t, HEAD_HASH, { "src/A.tsx": grownText });
+  const { lines } = compareDists(writeDist(t, BASE_HASH), headDir, NO_BUDGETS);
+  const head = loadBuild(headDir);
+  const total = (b, route) => routeTotalBytes(b, route, firstScreenClosure(b)).gzip;
+  const delta = total(head, "src/A.tsx") - total(build, "src/A.tsx");
+  assert.ok(delta > 0);
+  assert.ok(
+    lines.some((line) => line.startsWith("| src/A.tsx |") && line.endsWith(`| +${delta} |`)),
+  );
+  assert.ok(lines.some((line) => line.startsWith("| src/B.tsx |") && line.endsWith("| 0 |")));
 });
 
 // An entry whose preload table m.f is used by two __vite__mapDeps calls, as Vite emits it.

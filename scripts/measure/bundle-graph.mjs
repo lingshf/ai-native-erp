@@ -86,6 +86,11 @@ export function routeAddedBytes(build, route, firstScreen) {
   return bytesOf(build, routeAddedKeys(build, route, firstScreen));
 }
 
+// D812 / D817: what opening a route costs in total, the first screen plus the route-added chunks.
+export function routeTotalBytes(build, route, firstScreen) {
+  return bytesOf(build, new Set([...firstScreen, ...staticClosure(build, [route])]));
+}
+
 // D432: the CSS a route loads is the CSS of its whole static closure, first screen included.
 export function routeCss(build, route) {
   const files = [...staticClosure(build, [route])].flatMap((key) => build.chunks.get(key).css);
