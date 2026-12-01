@@ -49,6 +49,10 @@ export function empty(): Draft {
     items: [],
   };
 }
+type StockRows = readonly { itemId: string; stockLines: readonly string[] }[];
+/** §15.11 D707: a credit line returns goods when the chosen loaded invoice lists it as a stock line. */
+export const returnsGoods = (rows: StockRows, sourceId: string, sourceLineId: string) =>
+  rows.find((row) => row.itemId === sourceId)?.stockLines.includes(sourceLineId) ?? false;
 export const key = (company: string) => `erp.tradeActions.v1.${company}`;
 export const partyCode = /^[A-Z0-9][A-Z0-9_.:-]{0,59}$/u;
 export function restore(company: string): { saved: Saved; failed: boolean } {

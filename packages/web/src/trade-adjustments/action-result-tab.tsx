@@ -49,11 +49,17 @@ function ChangesTable({ t, money, result }: { t: T; money: Money; result: Result
   );
 }
 
+// §15.11: returned goods' cost and margin come from the server; a purchase has no margin effect.
+const orDash = (money: Money, value: number | undefined) =>
+  value === undefined ? "—" : money(value);
+
 function CreditLinesTable({ t, money, result }: { t: T; money: Money; result: Result }) {
+  const returns = result.creditLines.some((line) => line.returnCost !== undefined);
+  const returnKeys: Key[] = returns ? ["tadj.returnCost", "tadj.marginEffect"] : [];
   return (
     <div className="grid-wrap">
       <table className="grid tadj-credit">
-        {head(t, ["tadj.sourceLine", "tinv.quantity", "tinv.net", "tinv.tax"])}
+        {head(t, ["tadj.sourceLine", "tinv.quantity", "tinv.net", "tinv.tax", ...returnKeys])}
         <tbody>
           {result.creditLines.map((line) => (
             <tr key={line.sourceLineId}>
@@ -61,6 +67,8 @@ function CreditLinesTable({ t, money, result }: { t: T; money: Money; result: Re
               <td>{line.quantity}</td>
               <td>{money(line.net)}</td>
               <td>{money(line.tax)}</td>
+              {returns && <td>{orDash(money, line.returnCost)}</td>}
+              {returns && <td>{orDash(money, line.marginEffect)}</td>}
             </tr>
           ))}
         </tbody>

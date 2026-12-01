@@ -26,13 +26,34 @@ function facts(
         { label: t("tinv.inventory.available"), value: quantity(rejection.availableQuantity) },
         { label: t("tinv.inventory.required"), value: quantity(rejection.requiredQuantity) },
       ];
+    case "INVENTORY_RETURN_LAYER_SHORT":
+      return [
+        { label: t("tinv.product"), value: rejection.product },
+        { label: t("tinv.inventory.available"), value: quantity(rejection.available) },
+        { label: t("tinv.inventory.required"), value: quantity(rejection.required) },
+      ];
     case "INVENTORY_CANCEL_ORDER":
-      return rejection.laterDocuments.length
-        ? [{ label: t("tinv.inventory.laterInvoices"), value: laterLinks(rejection, company) }]
-        : [];
+      return laterFacts(t, rejection, company);
     case "INVENTORY_CREDIT_UNSUPPORTED":
       return [];
   }
+}
+
+// Later credits have no detail page (§15.11), so they are listed as plain text.
+function laterFacts(
+  t: T,
+  rejection: Extract<InventoryRejection, { reason: "INVENTORY_CANCEL_ORDER" }>,
+  company: string,
+): Fact[] {
+  const { laterDocuments, laterCredits } = rejection;
+  return [
+    ...(laterDocuments.length
+      ? [{ label: t("tinv.inventory.laterInvoices"), value: laterLinks(rejection, company) }]
+      : []),
+    ...(laterCredits.length
+      ? [{ label: t("tinv.inventory.laterCredits"), value: laterCredits.join(", ") }]
+      : []),
+  ];
 }
 
 // Router links, like the source order link: a native fragment link would pass the leave guard twice

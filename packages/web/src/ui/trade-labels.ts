@@ -1,10 +1,10 @@
 export const tradeEn = {
   "tadj.title": "Advances, credits and corrections",
   "tadj.boundary":
-    "Book entries only, not bank execution or physical returns. Customer advances do not recognize revenue or advance tax. Apply credits/advances explicitly; undo dependencies individually before cancellation. Amounts are integer minor units. No trade data is sent to AI.",
+    "Book entries only, not bank execution. Customer advances do not recognize revenue or advance tax. Apply credits/advances explicitly; undo dependencies individually before cancellation. Amounts are integer minor units. No trade data is sent to AI.",
   "tadj.kind": "Action",
   "tadj.advance": "Prepayment / customer advance",
-  "tadj.credit": "Non-stock credit",
+  "tadj.credit": "Credit note",
   "tadj.invoice": "Invoice",
   "tadj.apply": "Apply advance / credit",
   "tadj.cancel": "Cancel document",
@@ -14,8 +14,11 @@ export const tradeEn = {
   "tadj.choose": "Choose an item",
   "tadj.gross": "Gross amount (integer minor units)",
   "tadj.creditHint":
-    "Select the original invoice and its line IDs. Enter only quantities: the server allocates original prices, tax, accounts and dimensions, not current prices or tax rates. No inventory movement.",
+    "Select the original invoice and its line IDs. Enter only quantities: the server allocates original prices, tax, accounts and dimensions, not current prices or tax rates. Stock product lines are returned as goods.",
   "tadj.sourceLine": "Original invoice line ID",
+  "tadj.returnTag": "Physical return",
+  "tadj.returnCost": "Return cost",
+  "tadj.marginEffect": "Margin effect",
   "tadj.addLine": "Add original line",
   "tadj.relatedRevision": "Original invoice revision (required only when cancelling a credit)",
   "tadj.settlementId": "Original settlement / application ID",
@@ -61,7 +64,8 @@ export const tradeEn = {
   "tadj.allocation": "Items and amounts",
   "tadj.revision": "Revision",
   "tadj.status": "Status",
-  "tadj.teaching": "Cancel and reverse post new journals; posted journals are never edited.",
+  "tadj.teaching":
+    "Cancel and reverse post new journals; posted journals are never edited. Stock lines return at their receipt layer or original issue cost.",
   "trade.discard": "Discard unsaved trade configuration changes?",
   "trade.leaveConfirm": "This page has changes that are not submitted. Leave anyway?",
   "trade.uncertain":
@@ -255,8 +259,9 @@ export const tradeEn = {
   "tinv.issue.inventoryInsufficientStock": "Not enough stock to issue this quantity.",
   "tinv.issue.inventoryCancelOrder":
     "Later invoices move the same products. Cancel them first, latest first.",
-  "tinv.issue.inventoryCreditUnsupported":
-    "Credits on stock product lines are not supported; returns come in a later release.",
+  "tinv.issue.inventoryCreditUnsupported": "Stock lines can only be credited as a physical return.",
+  "tinv.issue.inventoryReturnLayerShort":
+    "Not enough remains in the receipt layer to return this quantity.",
   "tinv.inventory.receiptCost": "Receipt cost",
   "tinv.inventory.issueCost": "Issue cost (FIFO)",
   "tinv.inventory.margin": "Margin",
@@ -264,6 +269,7 @@ export const tradeEn = {
   "tinv.inventory.required": "Required",
   "tinv.inventory.earliestDate": "Earliest allowed date",
   "tinv.inventory.laterInvoices": "Later invoices",
+  "tinv.inventory.laterCredits": "Later credits",
   "tinv.inventory.locate": "Go to field",
   "tinv.inventory.teachingReceipt":
     "Stock purchase: inventory and payables go up; non-deductible input tax is part of the cost.",
@@ -278,10 +284,10 @@ export const tradeEn = {
 export const tradeZh: Record<keyof typeof tradeEn, string> = {
   "tadj.title": "预付、贷项与专用纠错",
   "tadj.boundary":
-    "仅账面记账，不执行银行支付或实物退货。预收不确认收入或预收税。预付/贷项须显式应用；取消前逐项撤销有效依赖，不自动级联。金额输入整数最小币种单位。贸易数据不会发送给 AI。",
+    "仅账面记账，不执行银行支付。预收不确认收入或预收税。预付/贷项须显式应用；取消前逐项撤销有效依赖，不自动级联。金额输入整数最小币种单位。贸易数据不会发送给 AI。",
   "tadj.kind": "操作",
   "tadj.advance": "预付款 / 预收款",
-  "tadj.credit": "非库存贷项",
+  "tadj.credit": "贷项",
   "tadj.invoice": "发票",
   "tadj.apply": "应用预付 / 贷项",
   "tadj.cancel": "专用取消单据",
@@ -291,8 +297,11 @@ export const tradeZh: Record<keyof typeof tradeEn, string> = {
   "tadj.choose": "选择未结项",
   "tadj.gross": "含税金额（整数最小币种单位）",
   "tadj.creditHint":
-    "选择原发票并填写原行 ID，仅输入可贷数量；服务器按原价格、税、科目与维度分配，不采用现行价格或税率，不产生库存移动。",
+    "选择原发票并填写原行 ID，仅输入可贷数量；服务器按原价格、税、科目与维度分配，不采用现行价格或税率；库存商品行按实物退货。",
   "tadj.sourceLine": "原发票行 ID",
+  "tadj.returnTag": "实物退货",
+  "tadj.returnCost": "退货成本",
+  "tadj.marginEffect": "毛利影响",
   "tadj.addLine": "增加原发票行",
   "tadj.relatedRevision": "原发票版本（仅取消贷项时必填）",
   "tadj.settlementId": "原核销 / 应用 ID",
@@ -337,7 +346,8 @@ export const tradeZh: Record<keyof typeof tradeEn, string> = {
   "tadj.allocation": "对象与金额",
   "tadj.revision": "版本",
   "tadj.status": "状态",
-  "tadj.teaching": "取消与反向都生成新凭证，不修改已过账凭证。",
+  "tadj.teaching":
+    "取消与反向都生成新凭证，不修改已过账凭证。库存商品退货按入库层或原出库成本冲回存货。",
   "trade.discard": "放弃尚未保存的贸易配置修改？",
   "trade.leaveConfirm": "本页有未提交的修改，仍要离开吗？",
   "trade.uncertain":
@@ -515,7 +525,8 @@ export const tradeZh: Record<keyof typeof tradeEn, string> = {
   "tinv.issue.inventoryDateOrder": "库存日期不能倒退：该日期早于某商品最后一次库存移动的日期。",
   "tinv.issue.inventoryInsufficientStock": "库存不足，无法按此数量出库。",
   "tinv.issue.inventoryCancelOrder": "之后还有涉及相同商品的发票，请从最晚的一张开始逆序取消。",
-  "tinv.issue.inventoryCreditUnsupported": "库存商品行暂不支持贷项，退货将在后续版本提供。",
+  "tinv.issue.inventoryCreditUnsupported": "库存商品行只能按实物退货做贷项。",
+  "tinv.issue.inventoryReturnLayerShort": "入库成本层剩余数量不足，无法按此数量退货。",
   "tinv.inventory.receiptCost": "入库成本",
   "tinv.inventory.issueCost": "出库成本（FIFO）",
   "tinv.inventory.margin": "毛利",
@@ -523,6 +534,7 @@ export const tradeZh: Record<keyof typeof tradeEn, string> = {
   "tinv.inventory.required": "需求量",
   "tinv.inventory.earliestDate": "最早可用日期",
   "tinv.inventory.laterInvoices": "之后的发票",
+  "tinv.inventory.laterCredits": "后续贷项",
   "tinv.inventory.locate": "转到字段",
   "tinv.inventory.teachingReceipt": "库存采购：存货 ↑、应付 ↑，进项税不可抵扣部分计入成本。",
   "tinv.inventory.teachingIssue":

@@ -11,6 +11,7 @@ import {
   empty,
   key,
   partyCode,
+  returnsGoods,
   type Draft,
   type Pending,
   type Saved,
@@ -86,6 +87,7 @@ function buildCommand({ company, draft, rows }: ActionEntryContext): TradeAction
         lines: draft.lines.map(({ sourceLineId, quantity }) => ({
           sourceLineId,
           quantity,
+          ...(returnsGoods(rows, draft.sourceId, sourceLineId) ? { movement: "return" } : {}),
         })),
       });
     case "apply":
