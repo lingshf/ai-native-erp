@@ -63,8 +63,9 @@ function detail(load: TaxPeriodLoad, d: number) {
 /** The settlement account and the settings, saved through the production services. */
 async function saveSettlementSetup(filename: string) {
   const store = createMasterDataStore({ filename });
+  const now = () => RECORDED_AT;
   try {
-    await new MasterDataService(store).saveAccount(
+    await new MasterDataService(store, now).saveAccount(
       COMPANY,
       {
         code: SETTLEMENT_ACCOUNT,
@@ -80,7 +81,7 @@ async function saveSettlementSetup(filename: string) {
       },
       0,
     );
-    const tools = { ...journalTools, now: () => RECORDED_AT };
+    const tools = { ...journalTools, now };
     const tax = new TaxSettlementService(store, new JournalService(store, tools), tools);
     await tax.saveSettings({
       company: COMPANY,
@@ -215,7 +216,8 @@ export function assertTaxFixture(filename: string) {
   }
 }
 
-/** Digest of every seeded row and the settlement settings: equal across runs (fixed ids and times). */
+/** Digest of every seeded row, the settlement account with its history and the settings: equal
+ * across runs (fixed ids and times). */
 function seededDigest(filename: string) {
   const db = new Database(filename, { readonly: true });
   try {
@@ -225,6 +227,9 @@ function seededDigest(filename: string) {
       "SELECT * FROM journal_entries WHERE id LIKE 'bench-tax-%' ORDER BY id",
       "SELECT * FROM journal_lines WHERE entry_id LIKE 'bench-tax-%' ORDER BY entry_id,line_no",
       "SELECT * FROM tax_settlement_settings ORDER BY company_id,revision",
+      `SELECT * FROM accounts WHERE code='${SETTLEMENT_ACCOUNT}' ORDER BY company_id`,
+      `SELECT * FROM config_history WHERE kind='account' AND config_key='${SETTLEMENT_ACCOUNT}'
+        ORDER BY company_id,revision`,
     ])
       for (const row of db.prepare(sql).iterate()) digest.update(`${JSON.stringify(row)}\n`);
     return digest.digest("hex");
