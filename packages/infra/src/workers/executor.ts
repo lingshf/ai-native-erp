@@ -269,6 +269,7 @@ export class SqliteExecutor implements ApplicationExecutor {
       },
       fx: {
         currencies: bind("fx", "currencies"),
+        currency: bind("fx", "currency"),
         registerCurrency: bind("fx", "registerCurrency"),
         deactivateCurrency: bind("fx", "deactivateCurrency"),
         rates: bind("fx", "rates"),

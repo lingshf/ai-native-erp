@@ -374,7 +374,7 @@ OQ-06 规定新账默认报告币 USD、会计币 EUR（`design/requirements.md:
 
 | 切片 | 首屏（入口 chunk） | 新路由 chunk | 已有 chunk |
 | --- | --- | --- | --- |
-| FX-03 汇率页 | ≤ 300 B gzip（一个懒加载声明、一个 Route、一个 NavLink、两个键） | ≤ 5 KB gzip（约 300 行 TSX、约 30 个中英键） | ±0 |
+| FX-03 汇率页 | ≤ 300 B gzip（一个懒加载声明、一个 Route、一个 NavLink、两个键） | ≤ 7 KB gzip（原估约 300 行、约 30 键为 ≤ 5 KB；验收增至约 1000 行、约 40 键后按 D781 调整） | 按 §11.3 复用 `use-modal-dialog.ts` 拆出的共享 chunk 使库存详情 chunk 变小，接受（D781）；其余不含 fx 代码与样式的 chunk 因入口导出别名重排各允许 ±30 B gzip（D782），fx 代码与样式不得进入这些 chunk |
 | FX-08 单据与重估 | ≤ 300 B gzip（同上） | 重估页 ≤ 6 KB gzip（约 400 行、约 40 键） | 发票、结算路由 chunk 各 ≤ +2 KB gzip（币种选择、汇率行、会计币合计） |
 
 估算方法同 [税设计 §7](tax-design.md#7-界面d721)；用 `scripts/measure/bundle-measure.mjs` 的方法实测（本机按 D695 逐步构建）；超出即停下报 TL，不得事后改预算。

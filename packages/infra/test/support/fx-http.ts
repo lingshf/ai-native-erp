@@ -39,16 +39,17 @@ export async function fxApi(template: string) {
     await rm(directory, { recursive: true, force: true });
   });
   const host = new URL(await api.listen()).host;
+  /** `path` is relative to DEFAULT's prefix unless it starts with `/`. */
   async function call(method: "GET" | "POST", path: string, body?: unknown) {
     const response = await api.server.inject({
       method,
-      url: `${fxRoot}/${path}`,
+      url: path.startsWith("/") ? path : `${fxRoot}/${path}`,
       headers: body === undefined ? { host } : { host, "content-type": "application/json" },
       ...(body === undefined ? {} : { payload: JSON.stringify(body) }),
     });
     return { status: response.statusCode, body: response.json() as unknown };
   }
-  return { filename, call };
+  return { filename, store, call };
 }
 
 /** Writes `count` foreign currencies (QAA, QAB, ...) and `count` settings revisions straight to storage. */

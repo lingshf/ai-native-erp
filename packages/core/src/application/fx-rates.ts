@@ -18,6 +18,7 @@ import {
   foreignCurrency,
   isCurrencyCode,
   readCurrencies,
+  readCurrency,
   registerAccountCurrency,
   registerCurrency,
   type AccountCurrency,
@@ -141,6 +142,12 @@ export class FxService {
     return this.store.read(async (repo) => {
       await companyOf(repo, company);
       return readCurrencies(repo, company, query);
+    });
+  }
+  currency(company: string, code: string): Promise<FxCurrency> {
+    return this.store.read(async (repo) => {
+      await companyOf(repo, company);
+      return readCurrency(repo, company, code);
     });
   }
   registerCurrency(company: string, input: { code: string; scale: number }): Promise<FxCurrency> {

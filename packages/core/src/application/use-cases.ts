@@ -44,6 +44,7 @@ export interface ApplicationServices {
   fx: Pick<
     FxService,
     | "currencies"
+    | "currency"
     | "registerCurrency"
     | "deactivateCurrency"
     | "rates"
@@ -126,6 +127,7 @@ export const applicationLanes = {
   inventory: { balances: "light", balance: "light", movements: "light", layers: "light" },
   fx: {
     currencies: "light",
+    currency: "light",
     registerCurrency: "write",
     deactivateCurrency: "write",
     rates: "light",

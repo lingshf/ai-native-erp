@@ -810,3 +810,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D778 | 表 | FX-05 处理账龄合计跨币种相加的风险：账龄 API 的 `totals` 改为按币种分组的数组（会计币组总在第一、外… | [design/tasks/S36.md:195](tasks/S36.md) |
 | D779 | 表 | INV-12 的 INV-AC-28 接受实测：TradeAdjustments 路由 chunk +1399 B gz… | [design/tasks/S36.md:196](tasks/S36.md) |
 | D780 | 表 | 取消头寸事件（结算或支付）的会计日期：除 R13 引用的 R6（期间 `open` 且已准入 `tax` | [design/tasks/S36.md:197](tasks/S36.md) |
+| D781 | 表 | FX-03 汇率页路由 chunk 预算由 ≤ 5 KB 改为 ≤ 7 KB gzip（以 CI 的 R7 实测为准，本… | [design/tasks/S36.md:198](tasks/S36.md) |
+| D782 | 表 | FX-03 新增入口导出会使压缩后的导出别名重排（如 `import{$t as e…}` → `import{Ct a`… | [design/tasks/S36.md:199](tasks/S36.md) |
