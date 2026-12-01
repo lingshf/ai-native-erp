@@ -794,7 +794,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D762 | 表 | 期间准入沿用 `TRADE` 的 `trade`、`tax` 模块，不新增期间模块；提交与退回不受期间约束 | [design/inventory-design.md:1203](inventory-design.md) |
 | D763 | 表 | 界面放在库存页内（`view=counts`，懒加载子 chunk，不改 `App.tsx`） | [design/inventory-design.md:1204](inventory-design.md) |
 | D764 | 表 | 性能：100 行的提交、批准预览与确认、取消各 p95 ≤ 2 秒，列表与详情首页 ≤ 1 秒（指南） | [design/inventory-design.md:1205](inventory-design.md) |
-| D765 | 表 | 切片 INV-14–INV-19，只有 INV-14 加迁移 | [design/inventory-design.md:1206](inventory-design.md) |
+| D765 | 表 | 切片 INV-14–INV-19，只有 INV-14 加迁移（例外：INV-17a 加 029，D809） | [design/inventory-design.md:1206](inventory-design.md) |
 | D766 | 提及 | | [design/inventory-design.md](inventory-design.md) |
 | D767 | 无 | | |
 | D768 | 无 | | |
@@ -838,4 +838,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D806 | 表 | INV-17a 的盘点端口共享主数据 store 的事务：core 在 17a 的新端口文件中定义 `Inventory`… | [design/tasks/S36.md:223](tasks/S36.md) |
 | D807 | 表 | 扩展 D805，只对 FX-07 #560 生效，对比合并基 `81a7bce`：首屏最多 +921 B masked … | [design/tasks/S36.md:224](tasks/S36.md) |
 | D808 | 表 | INV-17a 新增两个 core 文件 `application/inventory-count-writes.ts`… | [design/tasks/S36.md:225](tasks/S36.md) |
-| D809 | 表 | 盘点零成本批准（#566 评审）：通用规则，无模式开关。批准与取消总能成功，数量与层照写 | [design/tasks/S36.md:226](tasks/S36.md) |
+| D809 | 表 | 盘点零成本批准（#566 评审 | [design/tasks/S36.md:226](tasks/S36.md) |

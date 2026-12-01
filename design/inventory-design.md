@@ -927,7 +927,7 @@ CREATE TABLE inventory_count_events (
   - **从 020 起的全链升级**（经过 021、022、023 到 0NN）：业务与外键断言——020 种子中引用商品的表行数与 `product_id` 不变，三张库存表与三张盘点表以 0NN 结构存在，`PRAGMA foreign_key_check` 为空；
   - **从前一个迁移起的紧邻升级**（S37 合并时实际的前一号，至少含 023）：种子含非空库存数据（收货、出库、两种退货及其冲回，含层与消耗）与库存商品，做保真断言——三张库存表行数不变，每行 `sequence`、`kind`、`quantity_micros`、`cost_minor`、`document_id`、`credit_id` 不变；商品行数与存货、销货成本科目不变，新两列为空；`PRAGMA foreign_key_check` 为空。
 - 新约束每条有正、负各一条测试（见 INV-AC-46）。
-- 只有 INV-14 加迁移（D685）；取号按合并顺序，后合并者 rebase 改号。
+- 只有 INV-14 加迁移（D685）；取号按合并顺序，后合并者 rebase 改号。例外：INV-17a 加 029（D809，零成本盘点移动），按 D657 出证据，合并后跑 R3。
 
 ### 16.8 日期链、取消与依赖（D759）
 
@@ -962,11 +962,11 @@ CREATE TABLE inventory_count_events (
 | 盘亏 | 盘亏科目（记账日有效配置） | 所耗各层固化的存货科目 | FIFO 成本（§16.4） |
 | 盘盈 | 存货科目（记账日有效配置，固化到新层，D655） | 盘盈科目（记账日有效配置） | §16.5 的成本 |
 
-- 维度取商品记账日的默认维度；按科目与维度合计，每张凭证每组一行（D662）；零金额行不写，移动、层、消耗照写（D648）。
+- 维度取商品记账日的默认维度；按方向（盘盈、盘亏）、科目与维度合计，每张凭证每组一行（D662）；盘盈与盘亏不跨方向轧差，即使两边科目与维度相同（D809）；零金额行不写，移动、层、消耗照写（D648）。
 - 合计后的凭证行超过 500（`packages/core/src/domain/journals.ts:159`）时，预览报 `INVENTORY_COUNT_JOURNAL_TOO_LARGE`（参数 `lines`、`limit`），提示拆成多张盘点单；确认同样拒绝，无写入。D652 工作量下按科目与维度合计通常远少于 500 行，但不同维度的商品多时可能超出，列为风险。
 - 取消凭证为批准凭证的反向（同 R4 日期），冲回移动与之同一张凭证。
 - 写入顺序（同 D656）：凭证 → 事件 → 移动 → 层 → 消耗；事件先于移动写入，触发器才能找到同 `journal_id` 的事件。
-- 零成本（D809）：分组后没有任何非零凭证行时，不建凭证（不调用凭证过账），事件与全部移动的 `journal_id` 为 NULL，移动、层、消耗照写；只要有一行非零，就建一张凭证，全部移动（含零成本行的移动）都指向它。期间准入、日期链与指纹规则与有凭证时相同。取消随批准：批准无凭证则取消也无凭证。为此迁移 029 按 027 的方式重建 `inventory_movements`，只放宽 `journal_id` 为可空（仅限成本为 0 的盘点移动），并把盘点事件触发器的 `journal_id` 比较改为 `IS`。
+- 零成本（D809）：是否建凭证看移动，不看合计后的组：任一盘点移动成本 > 0 就建一张凭证，全部移动（含零成本移动）都指向它；因为盘盈、盘亏分组不轧差，有成本的盘点总能得到借贷平衡、至少两行正金额的凭证。只有全部移动成本都为 0 时才不建凭证（不调用凭证过账），事件与全部移动的 `journal_id` 为 NULL，移动、层、消耗照写。这条规则只解决“零成本无法过账”；期间准入、日期链、状态、指纹（C1–C3）等守卫照常拒绝。取消随批准：批准无凭证则取消也无凭证。为此迁移 029 按 027 的方式重建 `inventory_movements`：`journal_id` 只对成本为 0 的盘点移动可空，盘点事件触发器的 `journal_id` 比较改为 `IS`。
 
 **指纹**：批准预览把每行的差异、盘亏所耗层号与数量与成本、盘盈成本与来源（含最近层号）、科目写入指纹。
 
@@ -1160,7 +1160,7 @@ CREATE TABLE inventory_count_events (
 | [INV-14](tasks/INV-14-stocktake-schema.md) | 迁移 0NN 与执行器映射；盘点存储读写；移动分页左连接；后续组盘点类型；子账分支 | INV-09–13 合并 | `packages/infra/`（不含 bench、http） | 0NN（唯一） | 1 个迁移测试、1 个存储测试 | 否 | 与 INV-15 |
 | [INV-15](tasks/INV-15-stocktake-domain.md) | 纯函数 `domain/inventory-counts.ts`：差异、盘亏计划、盘盈成本、状态转换 | INV-09–13 合并 | `packages/core/src/domain/` | 否 | 1 个单测 | 否 | 与 INV-14 |
 | [INV-16](tasks/INV-16-stocktake-accounts.md) | 商品盘盈、盘亏科目：契约、配置校验、存储映射、商品表单两字段（D792） | 14 | `packages/core/src/{contracts,domain}/trade-master*`、`packages/infra/src/storage/trade-master.ts`、`packages/web/src/trade-master/{trade-draft.ts,account-picker.tsx}`、`packages/web/src/ui/trade-labels.ts` | 否 | 改现有测试 | 否 | 与 INV-15 |
-| [INV-17](tasks/INV-17-stocktake-application.md) | 契约、提交/批准/退回/取消编排、凭证、指纹、错误码、HTTP | 14、15、16 | `packages/core/src/{contracts,application}/`（新文件为主）、`packages/infra/src/http/` | 否 | 1–2 个集成测试 | 否 | — |
+| [INV-17](tasks/INV-17-stocktake-application.md) | 契约、提交/批准/退回/取消编排、凭证、指纹、错误码、HTTP | 14、15、16 | `packages/core/src/{contracts,application}/`（新文件为主）、`packages/infra/src/http/` | 否（17a 例外加 029，D809） | 1–2 个集成测试 | 否 | — |
 | [INV-18](tasks/INV-18-stocktake-ui.md) | 库存页盘点视图、文案、用户文档、CHANGELOG（商品表单两科目已移入 INV-16，D792） | 17 | `packages/web/`、`docs/user/`、`CHANGELOG.md` | 否 | 1 个 e2e | 是（R3） | 与 INV-19 |
 | [INV-19](tasks/INV-19-stocktake-bench.md) | S10–S14 | 17 | `packages/infra/bench/` | 否 | 否 | 否 | 与 INV-18 |
 
@@ -1196,13 +1196,13 @@ CREATE TABLE inventory_count_events (
 | D755 | 盘盈建新层；成本先手工（允许显式 0），否则最近层比例，都没有报 `INVENTORY_COUNT_COST_MISSING` | 问题 4 | [§16.5](#165-盘盈成本d755) |
 | D756 | 盘盈、盘亏科目放在商品上（新两列，复合外键，仅库存商品）；新版本必填；迁移前商品有差异时预览报 `INVENTORY_COUNT_ACCOUNT_MISSING` | 问题 5 | [§16.6](#166-科目配置d756) |
 | D757 | 移动加四种盘点种类、`count_id`/`count_line_no`，发票列改可空并双向 CHECK；三张不可变盘点表与配套触发器、部分索引 | 问题 6 | [§16.7](#167-种类schema-与迁移-0nnd757d758) |
-| D758 | 迁移 0NN 同时重建 `trade_products`（021 做法）与 `inventory_movements`（023 做法）；按 D657 出 020 全链与前一号紧邻两条证据；只有 INV-14 加迁移 | 问题 6 | [§16.7](#167-种类schema-与迁移-0nnd757d758) |
+| D758 | 迁移 0NN 同时重建 `trade_products`（021 做法）与 `inventory_movements`（023 做法）；按 D657 出 020 全链与前一号紧邻两条证据；只有 INV-14 加迁移（例外：INV-17a 加 029，D809） | 问题 6 | [§16.7](#167-种类schema-与迁移-0nnd757d758) |
 | D759 | 取消按盘点冲回（盘亏加回层、盘盈清零）；带类型单据组加盘点组，自身排除 `count_id IS NOT ?`；拒绝参数加 `laterCounts` | 问题 7 | [§16.8](#168-日期链取消与依赖d759) |
 | D760 | 批准、取消各一张 `TRADE` 凭证，按 D662 分组，零行不写；超过 500 行报 `INVENTORY_COUNT_JOURNAL_TOO_LARGE`；计划进指纹，C1–C3 同 D656 | 问题 7 | [§16.9](#169-过账指纹与-c1c3d760) |
 | D761 | 子账、库存页符号与移动分页纳入新种类（分页改左连接）；核对公式不变；守恒与重放覆盖盘点 | 问题 8 | [§16.10](#1610-核对历史与重放d761) |
 | D762 | 期间准入沿用 `TRADE` 的 `trade`、`tax` 模块，不新增期间模块；提交与退回不受期间约束 | 问题 9 | [§16.11](#1611-期间准入d762) |
 | D763 | 界面放在库存页内（`view=counts`，懒加载子 chunk，不改 `App.tsx`）；列表、录入、详情、批准/退回/取消对话框；文案、教学、键盘、两种主题；首屏 ±0，各 chunk 按 §16.12 估算，超出即报 TL | 问题 10 | [§16.12](#1612-界面d763) |
 | D764 | 性能：100 行的提交、批准预览与确认、取消各 p95 ≤ 2 秒，列表与详情首页 ≤ 1 秒（指南）；2,000 行只记录，待实测 | 问题 11 | [§16.13](#1613-性能s10s14d764) |
-| D765 | 切片 INV-14–INV-19，只有 INV-14 加迁移；全部在 INV-B 合并后开工；热点净增 ≤ 100 行，编排与契约放新文件 | 问题 12 | [§16.15](#1615-影响与热点d765) |
+| D765 | 切片 INV-14–INV-19，只有 INV-14 加迁移（例外：INV-17a 加 029，D809）；全部在 INV-B 合并后开工；热点净增 ≤ 100 行，编排与契约放新文件 | 问题 12 | [§16.15](#1615-影响与热点d765) |
 
 D766–D769 未用。[S36 期间决定](tasks/S36.md#s36-期间决定) 注明 D750–D765 以本节为准。
