@@ -132,14 +132,17 @@ export interface InventoryTestLedger {
 }
 
 /** Registers the vitest hooks that give every test its own copy of the inventory template. */
-export function useInventoryLedger(prefix: string): InventoryTestLedger {
+export function useInventoryLedger(
+  prefix: string,
+  seed: (filename: string) => Promise<void> = seedInventoryTemplate,
+): InventoryTestLedger {
   let templateDirectory: string, template: string, directory: string;
   const ledger = {} as { -readonly [K in keyof TradeLedger]: TradeLedger[K] };
   const env = { ledger } as InventoryTestLedger;
   beforeAll(async () => {
     templateDirectory = await mkdtemp(join(tmpdir(), `${prefix}-template-`));
     template = join(templateDirectory, "template.sqlite");
-    await seedInventoryTemplate(template);
+    await seed(template);
   });
   afterAll(async () => {
     if (templateDirectory) await rm(templateDirectory, { recursive: true, force: true });

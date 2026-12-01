@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
 import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyMoney } from "../trade-money.ts";
 import { label, type Preferences } from "../ui/index.ts";
 import { FastTab } from "../ui/components/index.tsx";
 import type { T, Opened } from "./order-model.ts";
@@ -18,7 +19,7 @@ export function OrderLookup({
 }: {
   company: CompanyDto;
   language: Preferences["language"];
-  money: (value: number) => string;
+  money: CompanyMoney;
   t: T;
   request: Opened | null;
   onLookup: (orderId: string) => void;

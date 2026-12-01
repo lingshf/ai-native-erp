@@ -39,6 +39,7 @@ const selected = {
   journalId,
 };
 const totals = {
+  currency: "CNY",
   invoiceGrossMinor: 8197,
   notDue: 8197,
   overdue1_30: 0,
@@ -55,7 +56,7 @@ const report = {
   ageingDate: "2026-01-31",
   snapshot: fingerprint,
   items: [selected],
-  totals,
+  totals: [totals],
   nextCursor: null,
 };
 const current = {

@@ -32,11 +32,8 @@ export function checkTradeDocument(input: TradeCalculationInput): void {
   if (input.priceMode !== "exclusive" && input.priceMode !== "inclusive")
     invalid("priceMode", "shape");
   if (input.rounding !== "line" && input.rounding !== "document") invalid("rounding", "shape");
-  if (
-    typeof input.currency !== "string" ||
-    !/^[A-Z]{3}$/.test(input.currency) ||
-    input.currency !== input.accountingCurrency
-  )
+  // FX-05: a document may be in a foreign currency; amounts then use that currency's scale.
+  if (typeof input.currency !== "string" || !/^[A-Z]{3}$/.test(input.currency))
     invalid("currency", "currency");
   checkedMinor(0, input.scale);
   if (!Array.isArray(input.lines) || input.lines.length === 0 || input.lines.length > 100)

@@ -85,6 +85,12 @@ export interface JournalLine {
   } | null;
   readonly historical: { readonly entryId: string; readonly lineNo: number } | null;
   readonly group: "originalReverse" | "newAllocation" | null;
+  /** FX-05: a trade preview's transaction line of a foreign document, in original-currency minor units. */
+  readonly fx?: {
+    readonly currency: string;
+    readonly debitTxnMinor: number;
+    readonly creditTxnMinor: number;
+  };
 }
 export interface PlannedJournal {
   readonly kind: "normal" | "adjusting" | "closing";

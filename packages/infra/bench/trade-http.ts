@@ -274,7 +274,10 @@ function assertReport(
   assert.equal(report.items.length, 100);
   assert.ok(report.nextCursor);
   assert.equal(report.basis, basis);
-  const aged = report.totals;
+  assert.equal(report.totals.length, 1);
+  const [aged] = report.totals;
+  assert.ok(aged);
+  assert.equal(aged.currency, "CNY");
   assert.equal(aged.invoiceGrossMinor, expected.invoiceGrossMinor);
   assert.equal(aged.advanceGrossMinor, expected.advanceGrossMinor);
   assert.equal(aged.creditGrossMinor, 0);

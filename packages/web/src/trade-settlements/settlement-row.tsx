@@ -55,7 +55,7 @@ export function SettlementRow(props: SettlementRowProps) {
       <td>
         <span>{row.externalNo}</span> · {t(`tadj.${row.kind}`)}
       </td>
-      <td>{money(row.remainingGross)}</td>
+      <td>{money(row.remainingGross, row.currency)}</td>
       <SettlementAmountCell {...cell} selected={selected} />
       <SettlementDiscountCell {...cell} selected={selected} available={available} />
     </tr>

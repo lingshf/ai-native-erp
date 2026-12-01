@@ -18,6 +18,16 @@ const COLUMNS = [
   "ageing",
   "version",
 ] as const;
+const AGEING_KEYS = [
+  "invoiceGrossMinor",
+  "notDue",
+  "overdue1_30",
+  "overdue31_60",
+  "overdue61_90",
+  "overdue91Plus",
+  "creditGrossMinor",
+  "advanceGrossMinor",
+] as const satisfies readonly (keyof Totals)[];
 export function OpenItemsView({
   state,
   totals,
@@ -68,7 +78,7 @@ export function OpenItemsView({
 function OpenItemsKpis({ totals, t, money }: { totals: Totals; t: T; money: Money }) {
   return (
     <dl className="kpis">
-      {(Object.keys(totals) as (keyof Totals)[]).map((key) => (
+      {AGEING_KEYS.map((key) => (
         <div key={key} className={key === "invoiceGrossMinor" ? "kpi emphasis" : "kpi"}>
           <dt className="label">{t(`trpt.${key}`)}</dt>
           <dd className="value">{money(totals[key])}</dd>
@@ -109,9 +119,9 @@ function OpenItemCells({
         {row.side} · {t(`trpt.${row.kind}`)}
       </td>
       <td>{row.party}</td>
-      <td className="num">{money(row.remainingNetMinor)}</td>
-      <td className="num">{money(row.remainingTaxMinor)}</td>
-      <td className="num strong">{money(row.remainingGrossMinor)}</td>
+      <td className="num">{money(row.remainingNetMinor, row.currency)}</td>
+      <td className="num">{money(row.remainingTaxMinor, row.currency)}</td>
+      <td className="num strong">{money(row.remainingGrossMinor, row.currency)}</td>
       <td>{row.dueDate ?? t("trpt.none")}</td>
       <td className="num">{row.overdueDays ?? t("trpt.none")}</td>
       <td>

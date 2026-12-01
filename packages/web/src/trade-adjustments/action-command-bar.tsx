@@ -3,6 +3,8 @@ export function ActionCommandBar({
   locked,
   previewed,
   irreversible,
+  blocked,
+  clearable,
   onRun,
   onClear,
 }: {
@@ -10,6 +12,9 @@ export function ActionCommandBar({
   locked: boolean;
   previewed: boolean;
   irreversible: boolean;
+  // FX-05: a foreign item is referenced, so nothing may be sent; clearing stays possible.
+  blocked: boolean;
+  clearable: boolean;
   onRun: (confirm: boolean) => void;
   onClear: () => void;
 }) {
@@ -18,7 +23,7 @@ export function ActionCommandBar({
       <button
         type="button"
         className="btn btn-secondary"
-        disabled={locked}
+        disabled={locked || blocked}
         onClick={() => onRun(false)}
       >
         {t("tinv.preview")}
@@ -26,12 +31,12 @@ export function ActionCommandBar({
       <button
         type="button"
         className={irreversible ? "btn btn-danger" : "btn btn-primary"}
-        disabled={locked || !previewed}
+        disabled={locked || blocked || !previewed}
         onClick={() => onRun(true)}
       >
         {t("tadj.confirm")}
       </button>
-      <button type="button" className="btn btn-subtle" disabled={locked} onClick={onClear}>
+      <button type="button" className="btn btn-subtle" disabled={!clearable} onClick={onClear}>
         {t("tadj.clear")}
       </button>
     </div>

@@ -10,14 +10,21 @@ import {
   type TradeSegmentAllocation,
 } from "@erp/core/domain";
 import { required, type TradeActionContext } from "./trade-action-context.ts";
+import type { CreditBasis } from "./trade-action-credit-fx.ts";
 
 type InvoiceLine = TradeDocumentRecord["lines"][number];
 type BusinessLine = JournalEntry["lines"][number];
 export interface CreditPosting {
   account: string;
   amount: number;
+  /** The original-currency amount `amount` was converted from; equal for accounting credits. */
+  txn: number;
   dimensions: DimensionMap;
   role: TradeAccountRole;
+}
+/** A credit's control segment in its own currency, and the amount its control line posts. */
+export interface CreditControl extends TradeSegmentAllocation {
+  readonly posted: number;
 }
 /** One selected invoice line with the journal lines the invoice posted for it. */
 export interface CreditLineInput {
@@ -30,6 +37,7 @@ export interface CreditLineInput {
   readonly taxLine: BusinessLine | null;
   /** §15.6: a returned purchase line credits inventory and cost of sales, not its expense. */
   readonly returned: boolean;
+  readonly basis: CreditBasis;
 }
 /** A credited line's price basis (AP expense, AR net) and the dimensions its postings carry. */
 export interface CreditLinePrice {
@@ -40,7 +48,7 @@ export interface CreditLinePrice {
 export async function creditLine(
   ctx: TradeActionContext,
   input: CreditLineInput,
-  creditControls: TradeSegmentAllocation[],
+  creditControls: CreditControl[],
   postings: CreditPosting[],
 ): Promise<CreditLinePrice> {
   const { source, side, control, expenseLine, taxLine } = input;
@@ -48,24 +56,27 @@ export async function creditLine(
   await ctx.effective("taxCode", source.taxCode);
   const credit = creditAmounts(input);
   ctx.creditLines.push(credit);
-  if (credit.net + credit.tax)
+  const { posted, txn } = input.basis.amounts(credit);
+  if (txn.gross)
     creditControls.push({
       dimensions: required(control ?? null).dimensions,
-      gross: credit.net + credit.tax,
+      gross: txn.gross,
+      posted: posted.gross,
     });
-  const expense = side === "AP" ? credit.net + credit.tax - credit.deductibleTax : credit.net;
-  const tax = side === "AP" ? credit.deductibleTax : credit.tax;
+  const { expense, tax } = posted;
   if ((expense && !expenseLine) || (tax && !taxLine)) tradeDocumentError("lines", "reference");
   if (expenseLine && !(input.returned && side === "AP"))
     postings.push({
       ...expenseLine,
       amount: expense,
+      txn: txn.expense,
       role: side === "AP" ? "expenseAccount" : "revenueAccount",
     });
   if (taxLine)
     postings.push({
       ...taxLine,
       amount: tax,
+      txn: txn.tax,
       role: side === "AP" ? "inputAccount" : "outputAccount",
     });
   const dimensions = required(expenseLine ?? control ?? null).dimensions;

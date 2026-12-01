@@ -4,6 +4,7 @@ import {
   checkedJournalId,
   checkedPage,
   checkedTeachingMonth,
+  type TradeCurrencyAgeing,
   type TradeReport,
   type TradeReportItem,
   type TradeReportQuery,
@@ -12,6 +13,7 @@ import {
   type TradeReconciliationRow,
   type PageQuery,
 } from "@erp/core/domain";
+import { FxError } from "./fx-errors.ts";
 import type { MasterDataRepository } from "./master-data.ts";
 import type { JournalTools } from "./journals.ts";
 
@@ -24,6 +26,7 @@ export interface TradeReportingRepository {
     ageingDate: string,
     query: PageQuery,
   ): Promise<Pick<TradeReport, "items" | "nextCursor" | "totals">>;
+  // `totals` there holds one row per currency found in scope, in any order (see ageingTotals).
   tradeReportItem(
     company: string,
     id: string,
@@ -42,7 +45,37 @@ export function tradeReportDates(month: string | undefined, now: string) {
 }
 async function companyExists(repo: MasterDataRepository, company: string) {
   checkedCode(company);
-  if (!(await repo.company(company))) throw new DomainError("NOT_FOUND");
+  const found = await repo.company(company);
+  if (!found) throw new DomainError("NOT_FOUND");
+  return found;
+}
+const FOREIGN_GROUP_LIMIT = 999;
+const ageingKeys = [
+  "invoiceGrossMinor",
+  "notDue",
+  "overdue1_30",
+  "overdue31_60",
+  "overdue61_90",
+  "overdue91Plus",
+  "creditGrossMinor",
+  "advanceGrossMinor",
+] as const;
+/**
+ * D778: the accounting currency's group always comes first (all 0 when it has no items); each
+ * foreign currency with any non-zero total follows, by code. Currencies are never added together.
+ */
+export function ageingTotals(
+  accounting: string,
+  found: readonly TradeCurrencyAgeing[],
+): TradeCurrencyAgeing[] {
+  const zero = Object.fromEntries(ageingKeys.map((key) => [key, 0]));
+  const own = found.find((group) => group.currency === accounting);
+  const foreign = found
+    .filter((group) => group.currency !== accounting && ageingKeys.some((key) => group[key]))
+    .sort((a, b) => (a.currency < b.currency ? -1 : 1));
+  if (foreign.length > FOREIGN_GROUP_LIMIT)
+    throw new FxError("FX_REPORT_CURRENCY_LIMIT", { count: String(foreign.length) });
+  return [own ?? ({ currency: accounting, ...zero } as TradeCurrencyAgeing), ...foreign];
 }
 export async function readTradeReport(
   repo: MasterDataRepository,
@@ -62,7 +95,7 @@ export async function readTradeReport(
   )
     throw new DomainError("INVALID_INPUT");
   const dates = tradeReportDates(query.month, tools.now());
-  await companyExists(repo, company);
+  const { currency } = await companyExists(repo, company);
   const scope = {
     ...(query.month === undefined ? {} : { month: query.month }),
     ...(query.side === undefined ? {} : { side: query.side }),
@@ -76,13 +109,15 @@ export async function readTradeReport(
   ]);
   if (query.snapshot !== undefined && query.snapshot !== snapshot)
     throw new DomainError("CONFLICT");
+  const report = await repo.tradeReport(company, scope, dates.cutoff, dates.ageingDate, query);
   return {
     company,
     basis: dates.asOf ? "monthEnd" : "current",
     asOf: dates.asOf,
     ageingDate: dates.ageingDate,
     snapshot,
-    ...(await repo.tradeReport(company, scope, dates.cutoff, dates.ageingDate, query)),
+    ...report,
+    totals: ageingTotals(currency, report.totals),
   };
 }
 export async function readTradeReconciliation(

@@ -112,7 +112,7 @@ function CreditLinesField({ view }: { view: ActionView }) {
   );
 }
 
-function ReverseItemsField({ view: { draft, rows, change } }: { view: ActionView }) {
+function ReverseItemsField({ view: { draft, rows, change, foreign } }: { view: ActionView }) {
   return (
     <div className="tadj-items">
       {rows
@@ -122,7 +122,10 @@ function ReverseItemsField({ view: { draft, rows, change } }: { view: ActionView
             <input
               type="checkbox"
               checked={draft.items.includes(row.itemId)}
-              disabled={!draft.items.includes(row.itemId) && draft.items.length >= MAX_ACTION_ROWS}
+              disabled={
+                foreign(row) ||
+                (!draft.items.includes(row.itemId) && draft.items.length >= MAX_ACTION_ROWS)
+              }
               onChange={(e) =>
                 change({
                   items: e.target.checked
@@ -181,6 +184,11 @@ export function ActionAllocationTab({
             <DraftField view={view} field="settlementId" label={t("tadj.settlementId")} />
           )}
         </div>
+        {view.hint && (
+          <p className="tadj-hint" role="status">
+            {view.hint}
+          </p>
+        )}
         {draft.kind === "credit" && <CreditLinesField view={view} />}
         {draft.kind === "reverse" && <ReverseItemsField view={view} />}
         {irreversible && (

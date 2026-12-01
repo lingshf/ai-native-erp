@@ -1,5 +1,5 @@
 import { StorageError } from "@erp/core/application/storage";
-import type { TradeReportItem } from "@erp/core/domain";
+import type { TradeCurrencyAgeing, TradeReportItem } from "@erp/core/domain";
 import type { Row } from "./types.ts";
 
 function integer(value: unknown): number {
@@ -37,4 +37,19 @@ function item(row: Row): TradeReportItem {
   };
 }
 
-export { integer, item, text };
+/** One currency's ageing totals row (D778). */
+function ageing(row: Row): TradeCurrencyAgeing {
+  return {
+    currency: text(row.currency),
+    invoiceGrossMinor: integer(row.invoiceGrossMinor),
+    notDue: integer(row.notDue),
+    overdue1_30: integer(row.overdue1_30),
+    overdue31_60: integer(row.overdue31_60),
+    overdue61_90: integer(row.overdue61_90),
+    overdue91Plus: integer(row.overdue91Plus),
+    creditGrossMinor: integer(row.creditGrossMinor),
+    advanceGrossMinor: integer(row.advanceGrossMinor),
+  };
+}
+
+export { ageing, integer, item, text };

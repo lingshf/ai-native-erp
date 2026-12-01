@@ -1,7 +1,7 @@
 import type { CompanyDto } from "@erp/core/contracts";
 import type { Preferences } from "../ui/index.ts";
 import { detailLabel } from "../ui/trade-invoice-detail-labels.ts";
-import { formatMinor } from "../reports-data.ts";
+import { companyMoney } from "../trade-money.ts";
 import { Badge } from "../ui/components/index.tsx";
 import { poMatchTone } from "../trade-invoice-status.ts";
 import type { T } from "./invoice-model.ts";
@@ -65,7 +65,7 @@ function InvoiceRow({
         <Badge tone={poMatchTone[row.poMatch]}>{t(`tinv.${row.poMatch}`)}</Badge>
       </td>
       <SourceOrderCell company={company.code} orderId={row.orderId} t={t} />
-      <td>{formatMinor(row.gross, preferences.language, company.scale)}</td>
+      <td>{companyMoney(company, preferences.language)(row.gross, row.currency)}</td>
     </tr>
   );
 }

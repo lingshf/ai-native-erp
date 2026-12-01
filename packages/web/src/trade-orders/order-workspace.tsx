@@ -1,6 +1,6 @@
 import type { CompanyDto } from "@erp/core/contracts";
 import type { Preferences } from "../ui/index.ts";
-import { formatMinor } from "../reports-data.ts";
+import { companyMoney } from "../trade-money.ts";
 import type { OrderFilter } from "../trade-order-link.ts";
 import { FastTab } from "../ui/components/index.tsx";
 import type { T, Guard } from "./order-model.ts";
@@ -37,7 +37,7 @@ export function OrderWorkspace(props: OrderWorkspaceProps) {
   const { draft, busy, failure, saved, preview } = entry;
   const options = orderOptions(entry, draft.side);
   const errors = fieldErrors(failure, t);
-  const money = (value: number) => formatMinor(value, language, company.scale);
+  const money = companyMoney(company, language);
 
   return (
     <>

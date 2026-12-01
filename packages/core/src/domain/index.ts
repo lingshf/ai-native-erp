@@ -39,6 +39,9 @@ export interface FxFieldIssue {
     | "accountInUse"
     | "settingsBackdated"
     | "itemSourceMissing"
+    | "rateStale"
+    | "currencyLimit"
+    | "amountZero"
     | "profitAndLossAccount"
     | "distinctAccounts";
 }

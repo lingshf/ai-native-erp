@@ -12,7 +12,7 @@ import {
   type TradeInvoiceDetailKey,
 } from "./ui/trade-invoice-detail-labels.ts";
 import { masterRequest, MasterDataFailure } from "./master-data-client.ts";
-import { formatMinor } from "./reports-data.ts";
+import { companyMoney, foreignHint } from "./trade-money.ts";
 import { Badge, MessageBar, TeachingTip } from "./ui/components/index.tsx";
 import { openItemTone, poMatchTone } from "./trade-invoice-status.ts";
 import { formatDecimal } from "./decimal-format.ts";
@@ -154,7 +154,9 @@ function DetailBody({
   t: T;
 }) {
   const { document: invoice, openItem } = value;
-  const money = (minor: number) => formatMinor(minor, preferences.language, company.scale);
+  const money = (minor: number) =>
+    companyMoney(company, preferences.language)(minor, invoice.currency);
+  const hint = foreignHint(company, preferences.language, [invoice]);
   const day = (iso: string) => iso.slice(0, 10);
   const settlements = value.settlements
     .flatMap((settlement) => {
@@ -207,6 +209,11 @@ function DetailBody({
         <br />
         {t("tinv.detail.teachingSettle")}
       </TeachingTip>
+      {hint && (
+        <MessageBar tone="info" role="status">
+          {hint}
+        </MessageBar>
+      )}
       <section aria-label={t("tinv.detail.header")}>
         <h4>{t("tinv.detail.header")}</h4>
         <dl className="tinv-facts">

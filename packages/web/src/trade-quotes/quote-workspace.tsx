@@ -1,7 +1,7 @@
 import type { CompanyDto } from "@erp/core/contracts";
 import type { Preferences } from "../ui/index.ts";
 import { FastTab } from "../ui/components/index.tsx";
-import { formatMinor } from "../reports-data.ts";
+import { companyMoney } from "../trade-money.ts";
 import type { Guard } from "../trade-orders/order-model.ts";
 import type { QT } from "./quote-model.ts";
 import { QuoteEntry } from "./quote-entry.tsx";
@@ -20,7 +20,7 @@ type QuoteWorkspaceProps = {
 
 export function QuoteWorkspace(props: QuoteWorkspaceProps) {
   const { company, language, t, openQuote, onOpen, onGuard } = props;
-  const money = (value: number) => formatMinor(value, language, company.scale);
+  const money = companyMoney(company, language);
   return (
     <>
       <QuoteEntry

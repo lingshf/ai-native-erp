@@ -18,17 +18,21 @@ export interface InvoiceResolvedLine {
   readonly tax: { readonly tax: TradeConfig<"taxCode">; readonly rate: TradeTaxRate };
 }
 
-/** Calculates the invoice amounts; a document without a positive gross is rejected. */
+/**
+ * Calculates the invoice amounts at the document currency's `scale`;
+ * a document without a positive gross is rejected.
+ */
 export function calculateInvoice(
   command: TradeInvoiceCommand,
   company: Company,
   resolved: readonly InvoiceResolvedLine[],
+  scale: number,
 ): TradeCalculation {
   const calculation = calculateTrade({
     side: command.side === "AP" ? "ap" : "ar",
     currency: command.currency,
     accountingCurrency: company.currency,
-    scale: company.scale,
+    scale,
     priceMode: command.priceIncludesTax ? "inclusive" : "exclusive",
     rounding: command.rounding,
     lines: command.lines.map((line, index) => ({

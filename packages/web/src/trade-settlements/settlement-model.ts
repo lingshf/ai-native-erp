@@ -7,7 +7,7 @@ import type { label } from "../ui/index.ts";
 
 export type Key = Exclude<Parameters<typeof label>[1], "shell.httpError">;
 export type T = (key: Key) => string;
-export type Money = (minor: number) => string;
+export type Money = (minor: number, currency?: string) => string;
 export type Guard = { busy: boolean; unsaved: boolean };
 
 export type Pending = ReturnType<typeof tradeSettlementConfirmSchema.parse>;

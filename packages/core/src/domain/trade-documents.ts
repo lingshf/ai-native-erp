@@ -136,6 +136,35 @@ export interface TradeInvoiceConfirm {
   readonly fingerprint: string;
   readonly idempotencyKey: string;
   readonly confirmation: "POST";
+  /** FX-05: the previewed rate version; required exactly on foreign-currency invoices. */
+  readonly rate?: { readonly validFrom: string; readonly version: number };
+}
+/** FX-05: the rate a foreign document was converted with (fx design §5.2). */
+export interface TradeFxRate {
+  readonly type: "spot" | "closing";
+  readonly currency: string;
+  readonly validFrom: string;
+  readonly version: number;
+  /** Exact 8-decimal text. */
+  readonly rate: string;
+  readonly factor: number;
+}
+/** FX-05: accounting-currency totals of a foreign credit note, or of an invoice with its `lines`. */
+export interface TradeFxAmounts {
+  readonly rate: TradeFxRate;
+  readonly netAccMinor: number;
+  readonly taxAccMinor: number;
+  readonly grossAccMinor: number;
+}
+export interface TradeFxLineAmounts {
+  readonly lineNo: number;
+  readonly netAccMinor: number;
+  readonly deductibleTaxAccMinor: number;
+  readonly expenseTaxAccMinor: number;
+  readonly grossAccMinor: number;
+}
+export interface TradeFxInvoiceAmounts extends TradeFxAmounts {
+  readonly lines: readonly TradeFxLineAmounts[];
 }
 export interface TradeLineMatch {
   readonly lineId: string;
@@ -239,6 +268,8 @@ export interface TradeInvoiceReceipt {
   readonly postedAt: string;
   /** Only on invoices with stock lines (INV-03 and later). */
   readonly inventory?: TradeInventoryPlan;
+  /** Only on foreign-currency invoices (FX-05). */
+  readonly fx?: TradeFxInvoiceAmounts;
 }
 export interface TradeDocumentSummary {
   readonly documentId: string;
@@ -491,6 +522,8 @@ export interface TradeActionPreview {
   readonly creditLines: readonly TradeCreditLine[];
   readonly links: readonly string[];
   readonly journal: JournalPlan;
+  /** Only on credits of a foreign-currency invoice (FX-05). */
+  readonly fx?: TradeFxAmounts;
 }
 export interface TradeActionReceipt extends Omit<TradeActionPreview, "journal"> {
   readonly company: string;

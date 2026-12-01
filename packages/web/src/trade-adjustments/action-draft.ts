@@ -3,7 +3,7 @@ import type { label } from "../ui/index.ts";
 
 export type Key = Exclude<Parameters<typeof label>[1], "shell.httpError">;
 export type T = (key: Key) => string;
-export type Money = (minor: number) => string;
+export type Money = (minor: number, currency?: string) => string;
 
 // Upper bound shared by credit lines and reversed items, both in the form and in restore().
 export const MAX_ACTION_ROWS = 100;
