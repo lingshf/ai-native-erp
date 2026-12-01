@@ -1,10 +1,12 @@
 import type { InputHTMLAttributes } from "react";
 import type { Draft, Money, T } from "./action-draft.ts";
 import type { OpenItem } from "./use-action-entry.ts";
+import type { ReturnText } from "../ui/inventory-return-labels.ts";
 
 // What every form section of the entry reads: render-time draft, open items and the one setter.
 export type ActionView = {
   t: T;
+  r: ReturnText;
   money: Money;
   draft: Draft;
   rows: OpenItem[];

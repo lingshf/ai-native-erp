@@ -11,6 +11,7 @@ import {
   empty,
   key,
   partyCode,
+  returnsGoods,
   type Draft,
   type Pending,
   type Saved,
@@ -19,10 +20,11 @@ import {
 import type { ActionDraftState, ActionItemsState } from "./use-action-entry.ts";
 import { inventoryRejection } from "../trade-invoices/inventory-rejection.ts";
 import { adjustmentRejection } from "../trade-invoices/inventory-rejection-view.tsx";
+import type { ReturnText } from "../ui/inventory-return-labels.ts";
 
 // Everything one render of ActionEntry knows; commands read these render-time values.
 export type ActionEntryContext = ActionDraftState &
-  ActionItemsState & { company: CompanyDto; t: T };
+  ActionItemsState & { company: CompanyDto; t: T; r: ReturnText };
 
 export function changeDraft(entry: ActionEntryContext, patch: Partial<Draft>) {
   entry.sequence.current++;
@@ -86,6 +88,7 @@ function buildCommand({ company, draft, rows }: ActionEntryContext): TradeAction
         lines: draft.lines.map(({ sourceLineId, quantity }) => ({
           sourceLineId,
           quantity,
+          ...(returnsGoods(rows, draft.sourceId, sourceLineId) ? { movement: "return" } : {}),
         })),
       });
     case "apply":
@@ -118,11 +121,11 @@ function buildCommand({ company, draft, rows }: ActionEntryContext): TradeAction
   }
 }
 
-function report({ t, company, setError }: ActionEntryContext, error: unknown) {
+function report({ t, r, company, setError }: ActionEntryContext, error: unknown) {
   // INV-07 (D663): inventory rejections of a cancel or credit name the later invoices to link.
   const rejection = inventoryRejection(error);
   if (rejection) {
-    setError(adjustmentRejection(t, company.code, rejection));
+    setError(adjustmentRejection(t, r, company.code, rejection));
     return;
   }
   const detail = error instanceof MasterDataFailure ? error.detail?.fieldErrors[0] : null;

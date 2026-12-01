@@ -1,10 +1,11 @@
-import { FastTab } from "../ui/components/index.tsx";
+import { Badge, FastTab } from "../ui/components/index.tsx";
 import type { partyFilterLabels } from "../ui/trade-adjustment-filter-labels.ts";
 import {
   MAX_ACTION_ROWS,
   PARTY_FILTER_MAX_LENGTH,
   REASON_MAX_LENGTH,
   partyCode,
+  returnsGoods,
 } from "./action-draft.ts";
 import { DraftField, ItemSelect, type ActionView } from "./action-fields.tsx";
 
@@ -47,7 +48,7 @@ function PartyFilterField({ filter }: { filter: PartyFilterInput }) {
 type Line = ActionView["draft"]["lines"][number];
 
 function CreditLine({ view, line, index }: { view: ActionView; line: Line; index: number }) {
-  const { t, draft, change } = view;
+  const { t, r, draft, rows, change } = view;
   const update = (patch: Partial<Line>) =>
     change({
       lines: draft.lines.map((line, i) => (i === index ? { ...line, ...patch } : line)),
@@ -71,6 +72,11 @@ function CreditLine({ view, line, index }: { view: ActionView; line: Line; index
           onChange={(e) => update({ quantity: e.target.value })}
         />
       </div>
+      {returnsGoods(rows, draft.sourceId, line.sourceLineId) && (
+        <div>
+          <Badge tone="info">{r.returnTag}</Badge>
+        </div>
+      )}
       <button
         type="button"
         className="btn btn-subtle"
@@ -152,7 +158,7 @@ export function ActionAllocationTab({
   return (
     <FastTab id="tadj-allocation" title={t("tadj.allocation")}>
       <fieldset disabled={locked} className="tadj-allocation">
-        {draft.kind === "credit" && <p className="tadj-hint">{t("tadj.creditHint")}</p>}
+        {draft.kind === "credit" && <p className="tadj-hint">{view.r.creditHint}</p>}
         {draft.kind === "reverse" && <p className="tadj-hint">{t("tadj.reverseHint")}</p>}
         <div className="ui-form-grid">
           {draft.kind !== "advance" && <PartyFilterField filter={filter} />}

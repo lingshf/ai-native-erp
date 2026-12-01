@@ -1,6 +1,6 @@
 import { MasterDataFailure } from "../master-data-client.ts";
 
-// design/inventory-design.md §5: the inventory rejections and the params each one carries.
+// design/inventory-design.md §5, §15.11: the inventory rejections and the params each one carries.
 export type InventoryRejection =
   | { reason: "INVENTORY_DATE_ORDER"; earliestDate: string }
   | {
@@ -9,15 +9,16 @@ export type InventoryRejection =
       availableQuantity: string;
       requiredQuantity: string;
     }
-  | { reason: "INVENTORY_CANCEL_ORDER"; laterDocuments: string[] }
+  | { reason: "INVENTORY_RETURN_LAYER_SHORT"; product: string; available: string; required: string }
+  | { reason: "INVENTORY_CANCEL_ORDER"; laterDocuments: string[]; laterCredits: string[] }
   | { reason: "INVENTORY_CREDIT_UNSUPPORTED" };
 
+// Rejections the invoice page can meet; the adjustments-only ones are worded in the lazy
+// `ui/inventory-return-labels.ts` (INV-12) so the entry chunk does not carry them.
 export const rejectionKey = {
   INVENTORY_DATE_ORDER: "tinv.issue.inventoryDateOrder",
   INSUFFICIENT_STOCK: "tinv.issue.inventoryInsufficientStock",
-  INVENTORY_CANCEL_ORDER: "tinv.issue.inventoryCancelOrder",
-  INVENTORY_CREDIT_UNSUPPORTED: "tinv.issue.inventoryCreditUnsupported",
-} as const satisfies Record<InventoryRejection["reason"], string>;
+} as const;
 
 const rejectionKeys: ReadonlySet<string> = new Set(Object.values(rejectionKey));
 /** Whether an issue key is an inventory rejection, whether or not its display facts parsed. */
@@ -26,6 +27,8 @@ export const isInventoryRejectionKey = (key: string) => rejectionKeys.has(key);
 type Params = Record<string, unknown>;
 const text = (params: Params, name: string) =>
   typeof params[name] === "string" ? params[name] : null;
+const list = (params: Params, name: string) =>
+  (text(params, name) ?? "").split(",").filter(Boolean);
 
 function fromParams(params: Params): InventoryRejection | null {
   switch (params.reason) {
@@ -41,10 +44,20 @@ function fromParams(params: Params): InventoryRejection | null {
         ? { reason: params.reason, product, availableQuantity, requiredQuantity }
         : null;
     }
-    case "INVENTORY_CANCEL_ORDER": {
-      const laterDocuments = (text(params, "laterDocuments") ?? "").split(",").filter(Boolean);
-      return { reason: params.reason, laterDocuments };
+    case "INVENTORY_RETURN_LAYER_SHORT": {
+      const product = text(params, "product");
+      const available = text(params, "available");
+      const required = text(params, "required");
+      return product && available && required
+        ? { reason: params.reason, product, available, required }
+        : null;
     }
+    case "INVENTORY_CANCEL_ORDER":
+      return {
+        reason: params.reason,
+        laterDocuments: list(params, "laterDocuments"),
+        laterCredits: list(params, "laterCredits"),
+      };
     case "INVENTORY_CREDIT_UNSUPPORTED":
       return { reason: params.reason };
     default:

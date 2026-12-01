@@ -11,6 +11,7 @@ import { TradeAdjustments } from "../src/TradeAdjustments.tsx";
 import { label, type LabelKey } from "../src/ui/index.ts";
 import { adjustmentTeaching } from "../src/ui/trade-adjustment-teaching.ts";
 import { partyFilterLabels } from "../src/ui/trade-adjustment-filter-labels.ts";
+import { returnLabels } from "../src/ui/inventory-return-labels.ts";
 
 const invoiceId = "00000000-0000-4000-8000-000000000001";
 const advanceId = "00000000-0000-4000-8000-000000000002";
@@ -283,15 +284,15 @@ describe("typed trade adjustments", () => {
     fireEvent.click(screen.getByRole("button", { name: t("tadj.confirm") }));
     await screen.findByRole("status");
     expect(posts[0].command).toMatchObject({ gross: 1235 });
-    expect(screen.getByText(t("tadj.boundary"))).not.toBeNull();
+    expect(screen.getByText(returnLabels.zh.boundary)).not.toBeNull();
   });
   it("renders the correction teaching tip only while teaching is on and keeps the boundary visible", async () => {
     mockApi();
     await open();
     const tip = (language: "zh" | "en") =>
-      screen.queryByText(adjustmentTeaching(language, label(language, "tadj.teaching")));
+      screen.queryByText(adjustmentTeaching(language, returnLabels[language].teaching));
     expect(tip("zh")).toBeNull();
-    expect(screen.getByText(t("tadj.boundary"))).toBeTruthy();
+    expect(screen.getByText(returnLabels.zh.boundary)).toBeTruthy();
     fireEvent.click(screen.getByLabelText(t("shell.showTeachingExplanations")));
     expect(tip("zh")?.closest("aside")?.getAttribute("aria-label")).toBe(t("master.teachingTitle"));
     fireEvent.change(screen.getByLabelText(t("shell.language")), { target: { value: "en" } });
@@ -301,7 +302,7 @@ describe("typed trade adjustments", () => {
     );
     fireEvent.click(screen.getByLabelText(label("en", "shell.showTeachingExplanations")));
     expect(tip("en")).toBeNull();
-    expect(screen.getByText(label("en", "tadj.boundary"))).toBeTruthy();
+    expect(screen.getByText(returnLabels.en.boundary)).toBeTruthy();
   });
   it("styles only the irreversible cancel and reverse confirmations as dangerous", async () => {
     mockApi();
@@ -581,7 +582,7 @@ describe("typed trade adjustments", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: t("tinv.preview") }));
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toContain(t("tinv.issue.inventoryCancelOrder"));
+    expect(alert.textContent).toContain(returnLabels.zh.cancelOrder);
     expect(alert.textContent).toContain(t("tinv.inventory.laterInvoices"));
     expect(
       within(alert)
@@ -595,10 +596,17 @@ describe("typed trade adjustments", () => {
     fireEvent.change(screen.getByLabelText(t("tinv.quantity")), { target: { value: "0.5" } });
     fireEvent.click(screen.getByRole("button", { name: t("tinv.preview") }));
     await waitFor(() =>
-      expect(screen.getByRole("alert").textContent).toContain(
-        t("tinv.issue.inventoryCreditUnsupported"),
-      ),
+      expect(screen.getByRole("alert").textContent).toContain(returnLabels.zh.creditUnsupported),
     );
     expect(within(screen.getByRole("alert")).queryByRole("link")).toBeNull();
+    // §15.11: the message tells the user to reselect the invoice in the existing picker; no new control.
+    expect(screen.getByRole("alert").textContent).toContain("请在列表中重新选择发票");
+    expect(within(screen.getByRole("alert")).queryByRole("button")).toBeNull();
+    fireEvent.change(screen.getByLabelText(t("shell.language")), { target: { value: "en" } });
+    fireEvent.click(screen.getByRole("button", { name: label("en", "tinv.preview") }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toContain("Reselect the invoice from the list"),
+    );
+    expect(within(screen.getByRole("alert")).queryByRole("button")).toBeNull();
   });
 });

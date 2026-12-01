@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+- 库存商品行支持实物退货贷项：采购退货按入库层成本、销售退货按原出库成本生成新层；可随贷项取消冲回（INV-B）。调整页显示“实物退货”标签、退货成本与毛利影响，以及成本层不足与后续贷项的拒绝提示（INV-12）。
+
 ## [0.24.0] - 2026-11-30
 
 > **已发布**：tag `v0.24.0`（annotated，tag 对象 `6e9346919d20ddf1e92cb29d1e5f264826cc5d55`）打在 `8e09e29306f54de168ed247226bc4565319a6809`（[#512](https://github.com/lingshf/ai-native-erp/pull/512) 的 squash 提交；该提交的 main Full 为绿）。Release：<https://github.com/lingshf/ai-native-erp/releases/tag/v0.24.0>。
