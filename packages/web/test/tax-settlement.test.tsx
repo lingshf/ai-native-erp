@@ -80,7 +80,9 @@ describe("TAX-04 history (AC 2a)", () => {
     expect(within(zero).queryByRole("link")).toBeNull();
     const first = await rowOf("2026-08");
     const link = within(first).getByRole("link", { name: "TS-000001" });
-    expect(link.getAttribute("href")).toBe("#/ledger?company=DEFAULT&month=2026-08&account=2170");
+    expect(link.getAttribute("href")).toBe(
+      "#/journals?company=DEFAULT&id=00000000-0000-4000-8000-000000000001",
+    );
   });
 
   it("events up to the settings boundary offer no cancel", async () => {
@@ -137,18 +139,39 @@ describe("TAX-04 preview and period (AC 4)", () => {
     expect(confirm?.body).toMatchObject({ taxPeriod: "2026-08", accountingDate: "2026-08-31" });
   });
 
-  it("a late preview for a period the user left is dropped", async () => {
+  it("a late preview for a period the user left is dropped, even after coming back (A→B→A)", async () => {
     const held = gate();
     start("?period=2026-09", () => {
-      world.holdPreview = held.until;
+      world.holds.set("preview", held.until);
     });
     click((await ready()).textContent ?? "");
     change("tax-period", "2026-08");
+    change("tax-period", "2026-09");
     held.release();
     await waitFor(() => expect(button(t("tax.preview")).disabled).toBe(false));
     expect(groups()).toBeNull();
     expect(screen.queryByText(t("tax.preview.stale"))).toBeNull();
     expect(button(t("tax.confirm")).disabled).toBe(true);
+  });
+
+  it("restoring a changed date does not revive the preview", async () => {
+    start();
+    click((await ready()).textContent ?? "");
+    await waitFor(() => expect(button(t("tax.confirm")).disabled).toBe(false));
+    change("tax-date", "2026-09-29");
+    change("tax-date", "2026-09-30");
+    expect(groups()).toBeNull();
+    expect(screen.getByText(t("tax.preview.stale"))).toBeTruthy();
+    expect(button(t("tax.confirm")).disabled).toBe(true);
+  });
+
+  it("a partly typed month disables preview and confirm", async () => {
+    start();
+    click((await ready()).textContent ?? "");
+    await waitFor(() => expect(button(t("tax.confirm")).disabled).toBe(false));
+    change("tax-period", "2026-0");
+    expect(button(t("tax.confirm")).disabled).toBe(true);
+    expect(button(t("tax.preview")).disabled).toBe(true);
   });
 
   it("a malformed ?period falls back to last month and says so", async () => {

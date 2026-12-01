@@ -1,20 +1,15 @@
 import {
   type ContractSchema,
-  taxCancelPreviewSchema,
-  taxConfirmResultSchema,
   taxEventPageSchema,
-  taxPaymentPreviewSchema,
   taxPositionSchema,
   taxReconciliationSchema,
   taxSettingsResponseSchema,
-  taxSettlementSettingsSchema,
-  taxStatementPreviewSchema,
 } from "@erp/core/contracts";
 import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
 import type { TaxKey } from "../ui/tax-labels.ts";
 
-// TAX-04: the TAX-03 endpoints the page calls, their cache keys, and how a rejection reads.
-const base = "/api/v1/tax-settlements/";
+// TAX-04: the TAX-03 reads the page calls, their cache keys, and how a rejection reads.
+export const base = "/api/v1/tax-settlements/";
 const companyQuery = (company: string, cursor = "") =>
   new URLSearchParams({ company, ...(cursor && { cursor }) });
 
@@ -33,41 +28,6 @@ export const readEvents = (company: string, cursor: string, signal: AbortSignal)
   masterRequest(`${base}events?${companyQuery(company, cursor)}`, taxEventPageSchema, { signal });
 export type TaxPosition = Awaited<ReturnType<typeof readPosition>>;
 export type TaxReconciliation = Awaited<ReturnType<typeof readReconciliation>>;
-
-const post = <T>(path: string, schema: ContractSchema<T>, body: object) =>
-  masterRequest(`${base}${path}`, schema, { method: "POST", body });
-export const saveSettings = (body: {
-  company: string;
-  settlementAccount: string;
-  paymentAccount: string;
-}) => post("settings", taxSettlementSettingsSchema, body);
-
-/** Each confirm carries a new idempotency key; [Retry] after a failure previews again. */
-const confirm = (prefix: string, body: object) =>
-  post(`${prefix}confirm`, taxConfirmResultSchema, {
-    ...body,
-    idempotencyKey: crypto.randomUUID(),
-  });
-
-export type StatementInput = { company: string; taxPeriod: string; accountingDate: string };
-export const previewStatement = (body: StatementInput) =>
-  post("preview", taxStatementPreviewSchema, body);
-export const confirmStatement = (body: StatementInput & { fingerprint: string }) =>
-  confirm("", body);
-
-/** Payment and cancel preview and confirm in one step: the user has nothing to review between. */
-async function previewThenConfirm<P extends { fingerprint: string }>(
-  prefix: string,
-  schema: ContractSchema<P>,
-  body: object,
-) {
-  const { fingerprint } = await post(`${prefix}preview`, schema, body);
-  return confirm(prefix, { ...body, fingerprint });
-}
-export const pay = (body: { company: string; accountingDate: string; amountMinor: number }) =>
-  previewThenConfirm("payments/", taxPaymentPreviewSchema, body);
-export const cancelEvent = (eventId: string, body: { company: string; accountingDate: string }) =>
-  previewThenConfirm(`events/${encodeURIComponent(eventId)}/cancel/`, taxCancelPreviewSchema, body);
 
 /** The rejection reasons this page explains with their own sentence (tax design §4). */
 const reasonKeys: Readonly<Record<string, TaxKey>> = {

@@ -10,16 +10,14 @@ import { Problem, type TaxPage } from "./tax-parts.tsx";
 type Events = UseInfiniteQueryResult<InfiniteData<{ items: TaxEventDto[] }>>;
 
 /**
- * The event's type. The API has no "correction" kind: a statement is a correction when an older,
- * still effective statement of the same tax period is among the loaded events (newest first).
+ * The event's type, from the row alone. TAX-03 events carry no "correction" fact, so a later
+ * statement of a settled period reads as a settlement rather than a guessed correction.
  */
-export function kindOf(event: TaxEventDto, older: readonly TaxEventDto[]): TaxKey {
+export function kindOf(event: TaxEventDto): TaxKey {
   if (event.kind !== "statement") return `tax.kind.${event.kind}`;
-  if (event.journalId === null && event.amountMinor === 0) return "tax.kind.zero";
-  const earlier = older.some(
-    (row) => row.kind === "statement" && row.taxPeriod === event.taxPeriod && !row.cancelledBy,
-  );
-  return earlier ? "tax.kind.correction" : "tax.kind.statement";
+  return event.journalId === null && event.amountMinor === 0
+    ? "tax.kind.zero"
+    : "tax.kind.statement";
 }
 
 /** Position events, newest first; only the latest event after the last settings change can be cancelled. */
@@ -81,12 +79,12 @@ export function HistorySection({
             </tr>
           </thead>
           <tbody>
-            {rows.map((event, index) => (
+            {rows.map((event) => (
               <EventRow
                 key={event.sequence}
                 page={page}
                 event={event}
-                kind={kindOf(event, rows.slice(index + 1))}
+                kind={kindOf(event)}
                 cancel={event.sequence === cancellable ? () => setAsking(event) : null}
                 trigger={trigger}
               />
@@ -123,8 +121,8 @@ function EventRow({
   trigger: React.RefObject<HTMLButtonElement | null>;
 }) {
   const { t, money, company } = page;
-  // The settlement account's ledger in the event's month; Back returns to this tax period.
-  const ledger = `/ledger?${new URLSearchParams({ company: company.code, month: event.accountingDate.slice(0, 7), account: event.settlementAccount })}`;
+  // The journal's own detail; Back returns to this page and its `?period=`.
+  const journal = (id: string) => `/journals?${new URLSearchParams({ company: company.code, id })}`;
   return (
     <tr>
       <td>{event.sequence}</td>
@@ -139,7 +137,13 @@ function EventRow({
           <Badge tone="success">{t("tax.status.active")}</Badge>
         )}
       </td>
-      <td>{event.journalId ? <Link to={ledger}>{event.eventId}</Link> : event.eventId}</td>
+      <td>
+        {event.journalId ? (
+          <Link to={journal(event.journalId)}>{event.eventId}</Link>
+        ) : (
+          event.eventId
+        )}
+      </td>
       <td>
         {cancel && (
           <button ref={trigger} type="button" className="btn btn-secondary" onClick={cancel}>

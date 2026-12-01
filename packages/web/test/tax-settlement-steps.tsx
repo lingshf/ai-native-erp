@@ -54,8 +54,12 @@ export const posts = (requests: Request[]) =>
 export const rowOf = async (text: string) =>
   (await screen.findByRole("cell", { name: text })).closest("tr") as HTMLElement;
 
-/** Waits until the position has loaded and the statement form is shown. */
-export const ready = () => screen.findByRole("button", { name: t("tax.preview") });
+/** Waits until the position has loaded and every panel (each loads lazily) is shown. */
+export async function ready() {
+  await screen.findByRole("button", { name: t("tax.pay") });
+  await screen.findByRole("heading", { name: t("tax.history") });
+  return screen.findByRole("button", { name: t("tax.preview") });
+}
 
 /** A promise the test resolves when it wants the held answers to arrive. */
 export function gate() {

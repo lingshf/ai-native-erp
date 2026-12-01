@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { lastDay, periodFrom } from "./tax-address.ts";
-import { pay } from "./tax-api.ts";
-import { Field, Problem, type TaxPage, useAction } from "./tax-parts.tsx";
+import { useOneClick } from "./tax-actions.ts";
+import { Field, Problem, type TaxPage } from "./tax-parts.tsx";
+import { preparePayment } from "./tax-writes.ts";
 
 /** The typed amount in minor units, or null unless it is positive with at most `scale` decimals. */
 export function minorOf(text: string, scale: number): number | null {
@@ -21,8 +22,10 @@ export function PaymentSection({ page }: { page: TaxPage }) {
   const [amount, setAmount] = useState("");
   const [recorded, setRecorded] = useState("");
   const amountMinor = minorOf(amount, company.scale);
-  const register = useAction(
-    () => pay({ company: company.code, accountingDate: date, amountMinor: amountMinor ?? 0 }),
+  const body = { company: company.code, accountingDate: date, amountMinor: amountMinor ?? 0 };
+  const register = useOneClick(
+    `${date}|${amount}`,
+    (signal) => preparePayment(body, signal),
     (answer) => {
       setAmount("");
       setRecorded(answer.event?.eventId ?? "");

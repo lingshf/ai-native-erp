@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { TaxEventDto } from "@erp/core/contracts";
 import { useModalDialog } from "../inventory/use-modal-dialog.ts";
-import { cancelEvent } from "./tax-api.ts";
-import { Field, Problem, type TaxPage, useAction } from "./tax-parts.tsx";
+import { useOneClick } from "./tax-actions.ts";
+import { Field, Problem, type TaxPage } from "./tax-parts.tsx";
+import { prepareCancel } from "./tax-writes.ts";
 
 /** Confirms cancelling the latest event; Esc or [Cancel] closes it and focus returns to the trigger. */
 export function CancelDialog({
@@ -19,8 +20,11 @@ export function CancelDialog({
   const back = useRef<HTMLButtonElement>(null);
   useEffect(() => back.current?.focus(), []);
   const [date, setDate] = useState(event.accountingDate);
-  const cancel = useAction(
-    () => cancelEvent(event.eventId, { company: company.code, accountingDate: date }),
+  // Esc or [Cancel] unmounts the dialog, which aborts a cancel still previewing.
+  const cancel = useOneClick(
+    date,
+    (signal) =>
+      prepareCancel(event.eventId, { company: company.code, accountingDate: date }, signal),
     onClose,
     company.code,
   );

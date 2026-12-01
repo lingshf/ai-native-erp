@@ -96,9 +96,13 @@ export const world = {
   failOnce: new Set<string>(),
   /** Paths that answer 409 with this rule reason (tax design §4). */
   rejects: new Map<string, string>(),
-  /** While set, statement previews wait for it: an answer arriving after the user moved on. */
-  holdPreview: null as Promise<unknown> | null,
+  /** Tax paths (such as `payments/preview`) whose answer waits for the promise: a late answer. */
+  holds: new Map<string, Promise<unknown>>(),
+  /** Tax paths that are recorded but whose answer is lost once (500). */
+  loseOnce: new Set<string>(),
 };
+/** Recorded events by idempotency key: sending a confirm again records nothing new (tax design §4). */
+const remembered = new Map<unknown, TaxEventDto>();
 export type Request = { method: string; url: URL; body: Record<string, unknown> | undefined };
 
 const problem = (status: number, code: string, params: Record<string, string> = {}) =>
@@ -126,6 +130,8 @@ const reconciliation = {
 };
 
 function record(kind: TaxEventDto["kind"], body: Record<string, unknown>) {
+  const earlier = remembered.get(body.idempotencyKey);
+  if (earlier) return response({ status: "recorded", event: earlier });
   const sequence = (world.events[0]?.sequence ?? 0) + 1;
   const added = event(sequence, {
     kind,
@@ -134,6 +140,7 @@ function record(kind: TaxEventDto["kind"], body: Record<string, unknown>) {
     amountMinor: Number(body.amountMinor ?? 1300),
   });
   world.events.unshift(added);
+  remembered.set(body.idempotencyKey, added);
   return response({ status: "recorded", event: added });
 }
 
@@ -174,7 +181,10 @@ function answer({ method, url, body }: Request) {
   const path = url.pathname.replace("/api/v1/tax-settlements/", "");
   const reason = world.rejects.get(path);
   if (reason) return problem(409, "CONFLICT", { reason });
-  if (method === "POST") return write(path, body ?? {});
+  if (method === "POST") {
+    const written = write(path, body ?? {});
+    return world.loseOnce.delete(path) ? problem(500, "INTERNAL") : written;
+  }
   if (path === "settings") return response({ settings: world.settings });
   if (path === "position") return position();
   if (path === "reconciliation") return response(reconciliation);
@@ -191,7 +201,7 @@ export function serve() {
     requests.push({ method, url, body });
     if (world.failOnce.delete(`${method} ${url.pathname}`))
       return Promise.resolve(problem(500, "INTERNAL"));
-    const held = url.pathname.endsWith("/tax-settlements/preview") ? world.holdPreview : null;
+    const held = world.holds.get(url.pathname.replace("/api/v1/tax-settlements/", ""));
     return (held ?? Promise.resolve()).then(() => answer({ method, url, body }));
   });
   return requests;
@@ -205,5 +215,7 @@ export function reset() {
   world.previewStatus = "ready";
   world.failOnce = new Set();
   world.rejects = new Map();
-  world.holdPreview = null;
+  world.holds = new Map();
+  world.loseOnce = new Set();
+  remembered.clear();
 }

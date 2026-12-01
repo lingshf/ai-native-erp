@@ -1,9 +1,8 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import type { CompanyDto } from "@erp/core/contracts";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { TaxText } from "../ui/tax-labels.ts";
-import { ruleOf, taxKey } from "./tax-api.ts";
+import { ruleOf } from "./tax-api.ts";
 
 /** What every section of the page needs: the company, its text and its money format. */
 export type TaxPage = { company: CompanyDto; t: TaxText; money: (minor: number) => string };
@@ -46,24 +45,3 @@ const shown =
   ({ money }: TaxPage) =>
   ([name, value]: [string, string | number | boolean]) =>
     [name, name.endsWith("Minor") ? money(Number(value)) : String(value)] as const;
-
-/**
- * One request at a time with its pending flag and last error. Writes name their company: once
- * done, every read of that company is fetched again.
- */
-export function useAction<T>(send: () => Promise<T>, done: (value: T) => void, writes?: string) {
-  const client = useQueryClient();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const run = () => {
-    setPending(true);
-    setError(null);
-    send()
-      .then((value) => {
-        done(value);
-        if (writes) return client.invalidateQueries({ queryKey: taxKey(writes) });
-      }, setError)
-      .finally(() => setPending(false));
-  };
-  return { run, pending, error, clear: () => setError(null) };
-}

@@ -2,8 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { type AccountDto, accountsPageSchema } from "@erp/core/contracts";
 import { masterRequest } from "../master-data-client.ts";
-import { saveSettings } from "./tax-api.ts";
-import { Field, Problem, type TaxPage, useAction } from "./tax-parts.tsx";
+import { useAction } from "./tax-actions.ts";
+import { Field, Problem, type TaxPage } from "./tax-parts.tsx";
+import { saveSettings } from "./tax-writes.ts";
 
 type Role = "settlementAccount" | "paymentAccount";
 /** The accounts each role offers; the server still judges the choice (TAX_SETTLEMENT_ACCOUNT_INVALID). */

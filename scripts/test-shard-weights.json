@@ -83,6 +83,7 @@
   "packages/web/test/fx-rates-view.test.tsx": 2400,
   "packages/web/test/fx-rates.test.tsx": 2700,
   "packages/web/test/tax-settlement.test.tsx": 3000,
+  "packages/web/test/tax-settlement-writes.test.tsx": 2000,
   "packages/infra/test/http/tax-settlement-gui.slow.test.ts": 9000,
   "packages/web/test/journals.test.tsx": 3187,
   "packages/web/test/leave-guard-history.test.ts": 348,

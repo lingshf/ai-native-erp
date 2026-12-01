@@ -1,11 +1,33 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { type ComponentType, lazy, Suspense } from "react";
 import { readEvents, readPosition, readReconciliation, readSettings, taxKey } from "./tax-api.ts";
-import { HistorySection } from "./history-section.tsx";
-import { PaymentSection } from "./payment-section.tsx";
 import { PositionSection } from "./position-section.tsx";
-import { SettingsSection } from "./settings-section.tsx";
-import { StatementSection } from "./statement-section.tsx";
 import { Problem, type TaxPage } from "./tax-parts.tsx";
+
+/**
+ * A panel that writes loads on its own, with the writes it needs, and holds its place in the page
+ * meanwhile. This keeps the route chunk within its budget (AC 5).
+ */
+function lazyPanel<P extends { page: TaxPage }>(load: () => Promise<ComponentType<P>>) {
+  const Loaded = lazy(() => load().then((component) => ({ default: component })));
+  return (props: P) => (
+    <Suspense fallback={<p role="status">{props.page.t("master.loading")}</p>}>
+      <Loaded {...props} />
+    </Suspense>
+  );
+}
+const SettingsSection = lazyPanel(() =>
+  import("./settings-section.tsx").then((m) => m.SettingsSection),
+);
+const StatementSection = lazyPanel(() =>
+  import("./statement-section.tsx").then((m) => m.StatementSection),
+);
+const PaymentSection = lazyPanel(() =>
+  import("./payment-section.tsx").then((m) => m.PaymentSection),
+);
+const HistorySection = lazyPanel(() =>
+  import("./history-section.tsx").then((m) => m.HistorySection),
+);
 
 /** Reads in the page's order: settings, then position, then the first page of history. */
 function useTaxReads(company: string) {

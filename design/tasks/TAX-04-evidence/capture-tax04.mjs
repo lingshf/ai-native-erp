@@ -120,6 +120,8 @@ async function escape(page) {
 async function openPage(page) {
   await page.goto(`${base}/#/tax-settlements?company=DEFAULT&period=${day.slice(0, 7)}`);
   await page.locator(`${CANCEL_TRIGGER}`).waitFor();
+  // The panels load as separate lazy chunks; wait until every section has arrived.
+  for (const section of SECTIONS) await page.locator(`#tax-${section}-title`).waitFor();
 }
 
 /**
