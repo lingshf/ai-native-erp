@@ -1,6 +1,6 @@
 # INV-18 盘点：界面、文案与用户文档
 
-- Sprint：S37 及以后（[库存设计 §16](../inventory-design.md#16-inv-c-盘点与调整d750d765)；开发排期由 TL 定，D684）　依赖：INV-17　建议分支：`inv-18-stocktake-ui`
+- Sprint：S37 及以后（[库存设计 §16](../inventory-design.md#16-inv-c-盘点与调整d750d765)；开发排期由 TL 定，D684）　依赖：INV-17（INV-17a [#566](https://github.com/lingshf/ai-native-erp/pull/566)、INV-17b [#573](https://github.com/lingshf/ai-native-erp/pull/573) 均已合并）　建议分支：`inv-18-stocktake-ui`
 - 冲突域（逐个列文件）：
   - 新增：`packages/web/src/inventory/counts/`（列表、录入、详情、三个对话框、`use-counts.ts`、草稿存储）；
   - 修改：`packages/web/src/Inventory.tsx`（页签与懒加载入口）、`packages/web/src/ui/inventory-labels.ts`（文案）、`packages/web/src/inventory/inventory-movements.tsx`（单号链接与种类文案）、`docs/user/inventory.md`（含商品表单两个科目字段的说明）、`CHANGELOG.md`；
@@ -87,7 +87,7 @@ e2e 用种子账套（虚构公司 `C1`、商品 `P-001`…，层按 §16.4 例�
 - **UI**：`applicable`。线框、文案、教学、键盘、两种主题、R3 与 bundle 见 §16.12 与本任务书。
 - **功能边界**：`applicable`。页面只调 INV-17 的 API，不复算成本与状态。
 - **性能计划**：`applicable`。分页与懒加载；热读预算归 INV-19。
-- **类型**：`applicable`。API 类型从 `contracts/inventory-counts.ts` 导入。
+- **类型**：`applicable`。API 类型只从子路径 `@erp/core/contracts/inventory-counts` 导入（D814；REFAC-46b 后边界检查禁止裸 barrel）。
 
 ## 证据要求
 
@@ -95,7 +95,7 @@ e2e 用种子账套（虚构公司 `C1`、商品 `P-001`…，层按 §16.4 例�
 | --- | --- | --- | --- |
 | 1–4 | `npx playwright test e2e/inventory-counts.spec.ts` | CI | QA |
 | 5 | R3 脚本（PROC-10），D442 时段内 | 本机 Windows | QA |
-| 6 | `node scripts/bundle-measure.mjs`（或按 D695 用 CI-05 依赖包分步构建后 `bundle-compare.mjs`） | 本机 / CI | Reviewer |
+| 6 | `node scripts/bundle-measure.mjs`；D695 的 Linux 证据用 `bundle-measure.yml`（OPS-01，D818）以 base、head 触发取得；全部 chunk ±0 时按 D815 不需要 Linux 证据 | 本机 / CI | Reviewer |
 | 门禁 | `npm run typecheck`、`npx biome ci .`、`npm run check:boundaries` | 本机 + CI | Reviewer |
 
 ## 设计自查

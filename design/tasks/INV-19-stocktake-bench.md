@@ -1,6 +1,6 @@
 # INV-19 盘点：性能场景 S10–S14
 
-- Sprint：S37 及以后（[库存设计 §16](../inventory-design.md#16-inv-c-盘点与调整d750d765)；开发排期由 TL 定，D684）　依赖：INV-17（可与 INV-18 并行）　建议分支：`inv-19-stocktake-bench`
+- Sprint：S37 及以后（[库存设计 §16](../inventory-design.md#16-inv-c-盘点与调整d750d765)；开发排期由 TL 定，D684）　依赖：INV-17（INV-17a [#566](https://github.com/lingshf/ai-native-erp/pull/566)、INV-17b [#573](https://github.com/lingshf/ai-native-erp/pull/573) 均已合并；可与 INV-18 并行）　建议分支：`inv-19-stocktake-bench`
 - 冲突域（逐个列文件）：
   - 新增：`packages/infra/bench/inventory-counts.ts`（场景实现）；
   - 修改：`packages/infra/bench/inventory.ts`（挂接与场景数断言，`:242`）、`packages/infra/bench/inventory-fixture.ts`（科目与模板商品配置、形状校验）；
