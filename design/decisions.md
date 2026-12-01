@@ -839,4 +839,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D807 | 表 | 扩展 D805，只对 FX-07 #560 生效，对比合并基 `81a7bce`：首屏最多 +921 B masked … | [design/tasks/S36.md:224](tasks/S36.md) |
 | D808 | 表 | INV-17a 新增两个 core 文件 `application/inventory-count-writes.ts`… | [design/tasks/S36.md:225](tasks/S36.md) |
 | D809 | 表 | 盘点零成本批准（#566 评审 | [design/tasks/S36.md:226](tasks/S36.md) |
-| D810 | 表 | FX-10b 只交 F3：它在本机实测 F4（D797 规模，100,000 个外币未结项）预览 p50 12.5 s、… | [design/tasks/S36.md:227](tasks/S36.md)；[design/tasks/FX-11-fx-revaluation-performance.md:4](tasks/FX-11-fx-revaluation-performance.md)；[design/tasks/FX-11-fx-revaluation-performance.md:7](tasks/FX-11-fx-revaluation-performance.md) |
+| D810 | 表 | FX-10b 只交 F3：它在本机实测 F4（D797 规模，100,000 个外币未结项）预览 p50 12.5 s、… | [design/tasks/S36.md:227](tasks/S36.md)；[design/tasks/FX-10-fx-bench.md:32](tasks/FX-10-fx-bench.md)；[design/tasks/FX-11-fx-revaluation-performance.md:4](tasks/FX-11-fx-revaluation-performance.md) 等 4 处 |
