@@ -974,6 +974,7 @@ M1-R3（#78）、M1-R4（#81）已完成。
 | [FX-02](FX-02-fx-rates-schema.md) | 外币：迁移 A 与汇率服务 | 迁移 + 存储 + 服务 + HTTP | P2 | FX-01；TAX-02 合并后取号（D685） | 迁移、`infra/src/storage/fx-rates.ts`、`application/fx-rates.ts`、`infra/src/http/fx.ts` | 025 | 不需要 | done | [#530](https://github.com/lingshf/ai-native-erp/pull/530)（`3eed3b5`） |
 | [FX-03](FX-03-fx-rates-page.md) | 外币：汇率页 | 页面 | P2 | FX-02 | `packages/web/src/FxRates*.tsx`、`App.tsx`、`ui/labels.ts` | 不加 | 需要（R3、R7，D442） | todo（任务书已合并 [#531](https://github.com/lingshf/ai-native-erp/pull/531)，`48086f9`） | — |
 | [FX-04](FX-04-fx-amounts-schema.md) | 外币：迁移 B、会计币旁表与核对读会计币 | 迁移 + 存储 + 报表读 | P2 | FX-02 | 迁移 B、`infra/src/storage/fx-amounts*.ts`、`trade-reporting-*.ts` | B（预计 026） | 不需要 | todo（任务书评审中） | — |
+| [FX-05](FX-05-fx-invoice-posting.md) | 外币：发票与贷项过账、订单开票、入库成本、账龄合计按币种（D778） | 服务 + 契约 + 报表读 | P2 | FX-01、FX-04 | `application/trade-documents.ts`、`trade-invoice-fx.ts`、`trade-action-credit*.ts`、`contracts/trade-reporting.ts`、`infra/src/storage/trade-reporting.ts` | 不加 | 不需要 | todo（任务书评审中） | — |
 | [INV-14](INV-14-stocktake-schema.md) | 盘点：迁移与存储 | 迁移 + 存储 | P2 | INV-09–INV-13 全部合并 | 迁移、`packages/infra/` | 一个（开工时取号） | 不需要 | todo | — |
 | [INV-15](INV-15-stocktake-domain.md) | 盘点：领域纯函数 | 领域 | P2 | INV-09–INV-13（可与 INV-14 并行） | `packages/core/src/domain/` | 不加 | 不需要 | todo | — |
 | [INV-16](INV-16-stocktake-accounts.md) | 盘点：商品的盘盈、盘亏科目 | 主数据 | P2 | INV-14 | 主数据 | 不加 | 不需要 | todo | — |
