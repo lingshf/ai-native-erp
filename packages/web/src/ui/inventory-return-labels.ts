@@ -14,8 +14,8 @@ type ReturnKey =
   | "reselect";
 export type ReturnText = Readonly<Record<ReturnKey, string>>;
 
-// INV-12 (INV-AC-28): imported only by the adjustments route and the shared rejection view, both
-// lazy, so the entry chunk stays unchanged (PG-05).
+// INV-12 (INV-AC-28): imported only by the lazy adjustments route (the shared rejection view takes
+// them as props), so neither the entry chunk nor the invoice route carries them (PG-05).
 export const returnLabels: Readonly<Record<Language, ReturnText>> = {
   zh: {
     boundary:
@@ -44,8 +44,7 @@ export const returnLabels: Readonly<Record<Language, ReturnText>> = {
     returnCost: "Return cost",
     marginEffect: "Margin effect",
     layerShort: "Not enough remains in the receipt layer to return this quantity.",
-    cancelOrder:
-      "Later documents move the same products. Cancel them first, latest first.",
+    cancelOrder: "Later documents move the same products. Cancel them first, latest first.",
     laterCredits: "Later credits",
     creditUnsupported:
       "Stock lines can only be credited as a physical return. Reselect the invoice from the list so its stock lines are recognized.",

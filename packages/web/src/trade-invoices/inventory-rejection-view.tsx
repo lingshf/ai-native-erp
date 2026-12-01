@@ -14,7 +14,7 @@ type Fact = { label: string; value: ReactNode };
 
 function facts(
   t: T,
-  r: ReturnText,
+  laterCredits: string | undefined,
   rejection: InventoryRejection,
   company: string,
   quantity: (value: string) => string,
@@ -35,16 +35,17 @@ function facts(
         { label: t("tinv.inventory.required"), value: quantity(rejection.required) },
       ];
     case "INVENTORY_CANCEL_ORDER":
-      return laterFacts(t, r, rejection, company);
+      return laterFacts(t, laterCredits, rejection, company);
     case "INVENTORY_CREDIT_UNSUPPORTED":
       return [];
   }
 }
 
-// Later credits have no detail page (§15.11), so they are listed as plain text.
+// Later credits have no detail page (§15.11), so they are listed as plain text. Only the adjustments
+// page cancels, so only it passes their label; the invoice page keeps INV-12 texts out of its route.
 function laterFacts(
   t: T,
-  r: ReturnText,
+  label: string | undefined,
   rejection: Extract<InventoryRejection, { reason: "INVENTORY_CANCEL_ORDER" }>,
   company: string,
 ): Fact[] {
@@ -53,7 +54,7 @@ function laterFacts(
     ...(laterDocuments.length
       ? [{ label: t("tinv.inventory.laterInvoices"), value: laterLinks(rejection, company) }]
       : []),
-    ...(laterCredits.length ? [{ label: r.laterCredits, value: laterCredits.join(", ") }] : []),
+    ...(label && laterCredits.length ? [{ label, value: laterCredits.join(", ") }] : []),
   ];
 }
 
@@ -71,18 +72,18 @@ function laterLinks(rejection: { laterDocuments: string[] }, company: string) {
 /** The values an inventory rejection names, under the rejection's own message. */
 export function InventoryRejectionFacts({
   t,
-  r,
+  laterCredits,
   rejection,
   company,
   quantity,
 }: {
   t: T;
-  r: ReturnText;
+  laterCredits?: string;
   rejection: InventoryRejection;
   company: string;
   quantity: (value: string) => string;
 }) {
-  const list = facts(t, r, rejection, company, quantity);
+  const list = facts(t, laterCredits, rejection, company, quantity);
   if (!list.length) return null;
   return (
     <p>
@@ -134,7 +135,7 @@ export function adjustmentRejection(
       <p>{headline(t, r, rejection.reason)}</p>
       <InventoryRejectionFacts
         t={t}
-        r={r}
+        laterCredits={r.laterCredits}
         rejection={rejection}
         company={company}
         quantity={(value) => value}

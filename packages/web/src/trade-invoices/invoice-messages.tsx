@@ -1,7 +1,6 @@
 import type { TradeInvoiceReceiptDto } from "@erp/core/contracts";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { Language } from "../ui/index.ts";
-import { returnLabels } from "../ui/inventory-return-labels.ts";
 import { formatDecimal } from "../decimal-format.ts";
 import type { Failure, Pending, T } from "./invoice-model.ts";
 import { InventoryReceiptLines } from "./inventory-receipt.tsx";
@@ -48,7 +47,6 @@ export function InvoiceErrorBar({
       {inventory && (
         <InventoryRejectionFacts
           t={t}
-          r={returnLabels[language]}
           rejection={inventory}
           company={company}
           quantity={(value) => formatDecimal(value, language)}
