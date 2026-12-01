@@ -67,6 +67,14 @@ describe("FX-07 run batches (acceptance 4)", () => {
       notLatest({ revaluationDate: july, objects: id, count: "1" }),
     );
   });
+
+  it("rejects a late items run when an object was acted on after its date, listing it", async () => {
+    const id = await ledger();
+    await steps.cancel(id, "2026-08-05");
+    await expect(steps.preview("items", july)).rejects.toEqual(
+      notLatest({ revaluationDate: july, objects: id, count: "1" }),
+    );
+  });
 });
 
 describe("FX-07 cancel (acceptance 5)", () => {

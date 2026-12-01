@@ -4,7 +4,7 @@
 import { type Company, DomainError, type JournalDraft } from "@erp/core/domain";
 import { formatRate } from "./fx-rates.ts";
 import { reversalDrafts, revaluationDrafts } from "./fx-revaluation-drafts.ts";
-import { assertCancellable, assertRunnable } from "./fx-revaluation-guard.ts";
+import { assertCancellable, assertObjectsCurrent, assertRunnable } from "./fx-revaluation-guard.ts";
 import { closingRates, revaluationObjects, revaluedObjects } from "./fx-revaluation-objects.ts";
 import type {
   FxRevaluationLineRow,
@@ -91,7 +91,8 @@ export async function planRun(ctx: PlanContext, request: FxRevaluationRequest) {
   const company = await requiredCompany(repo, request.company);
   const settings = await readEffectiveFxSettings(repo, company.code, date);
   await assertRunnable(repo, company.code, scope, date);
-  const objects = await revaluationObjects(repo, company.code, scope, date);
+  const { objects, ...guarded } = await revaluationObjects(repo, company.code, scope, date);
+  assertObjectsCurrent(date, guarded);
   const currencies = objects.map((object) => object.currency);
   const rates = await closingRates(repo, company.code, currencies, date);
   const revalued = revaluedObjects(objects, rates, company, settings);

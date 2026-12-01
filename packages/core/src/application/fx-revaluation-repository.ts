@@ -78,11 +78,18 @@ export interface FxRevaluationPage<T> {
   readonly nextCursor: string | null;
 }
 
+/** One read of the `items` scope at D (FX-11): the objects and what the guard checks on them. */
+export interface FxRevaluationItemScan {
+  /** Foreign items open at D with their segments, ascending. */
+  readonly items: readonly FxRevaluationItemRow[];
+  /** Open items with a settlement or action dated after D, ascending. */
+  readonly later: readonly string[];
+  /** Foreign items booked up to D without H₀ (fx_item_amounts), ascending. */
+  readonly missingSources: readonly string[];
+}
+
 export interface FxRevaluationRepository {
-  /** Foreign items open at `date` with their segments; FX_ITEM_SOURCE_MISSING first when H₀ is missing. */
-  fxRevaluationItems(company: string, date: string): Promise<FxRevaluationItemRow[]>;
-  /** Foreign items open at `date` with a settlement or action dated after it, ascending. */
-  fxRevaluationLaterItems(company: string, date: string): Promise<string[]>;
+  fxRevaluationItemScan(company: string, date: string): Promise<FxRevaluationItemScan>;
   /** Foreign cash accounts with a journal line up to `date`, by account. */
   fxRevaluationAccounts(company: string, date: string): Promise<FxRevaluationAccountRow[]>;
   /** Every run of a scope, original and cancel. */
