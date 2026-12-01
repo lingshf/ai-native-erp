@@ -74,10 +74,12 @@ class Replay {
   private readonly returned = new Map<number, number>();
   /** The sales return movements already checked as part of their credit's plan. */
   private readonly planned = new Set<number>();
+  private readonly stored: StoredLedger;
   private readonly accounts: ReadonlyMap<number, string>;
   private readonly movements: ReadonlyMap<number, StoredMovement>;
 
-  constructor(private readonly stored: StoredLedger) {
+  constructor(stored: StoredLedger) {
+    this.stored = stored;
     this.accounts = new Map(stored.layers.map((layer) => [layer.sequence, layer.inventoryAccount]));
     this.movements = new Map(stored.movements.map((movement) => [movement.sequence, movement]));
   }
