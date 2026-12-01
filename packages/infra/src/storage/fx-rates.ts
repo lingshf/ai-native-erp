@@ -205,9 +205,20 @@ function fxSettingsRepository(db: Connection) {
         ],
       );
     },
-    // No foreign-currency posting exists before FX-06/07, so no settings day is in use yet.
-    async latestFxSettingsUse(_company: string): Promise<string | null> {
-      return null;
+    // D771: foreign settlements and applies pick their realized accounts by the settings in force.
+    async latestFxSettingsUse(company: string): Promise<string | null> {
+      const [row] = await db.query(
+        `SELECT max(day) day FROM (
+          SELECT p.accounting_date day FROM fx_settlement_amounts x JOIN settlements p
+            ON p.company_id=x.company_id AND p.settlement_id=x.settlement_id AND p.item_id=x.item_id
+          WHERE x.company_id=?
+          UNION ALL
+          SELECT a.accounting_date FROM trade_actions a
+          WHERE a.company_id=? AND a.kind='apply' AND EXISTS (SELECT 1 FROM fx_action_item_amounts x
+            WHERE x.company_id=a.company_id AND x.action_id=a.action_id))`,
+        [company, company],
+      );
+      return row?.day === null || row?.day === undefined ? null : String(row.day);
     },
   };
 }

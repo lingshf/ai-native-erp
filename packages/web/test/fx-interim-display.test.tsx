@@ -168,7 +168,7 @@ describe("FX-05 interim display of foreign-currency amounts", () => {
     await screen.findAllByRole("option", { name: /INV-USD/ });
     expect(options(/INV-USD/).every(disabled)).toBe(true);
     expect(options(/INV-EUR/).some(disabled)).toBe(false);
-    expectHintOnce(unavailable());
+    expectHintOnce("外币单据的核销、取消、冲销与网页开具贷项在 FX-08 后可用。");
     fireEvent.change(screen.getByLabelText(t("tadj.source")), { target: { value: ids.eur } });
     fireEvent.change(screen.getByLabelText(t("tadj.sourceLine")), { target: { value: "L1" } });
     fireEvent.change(screen.getByLabelText(t("tinv.quantity")), { target: { value: "1" } });
@@ -184,7 +184,9 @@ describe("FX-05 interim display of foreign-currency amounts", () => {
     cleanup();
     visit("trade-adjustments", "en");
     await screen.findByText(unavailable("en"));
-    expectHintOnce(unavailable("en"));
+    expectHintOnce(
+      "Apply, cancel, reverse and browser credits on foreign-currency documents are available after FX-08.",
+    );
     expect(screen.queryByText(unavailable())).toBeNull();
   });
 

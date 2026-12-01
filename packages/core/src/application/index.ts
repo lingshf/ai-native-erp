@@ -50,6 +50,7 @@ export type {
   FxTradeRows,
   StoredFxDocument,
 } from "./trade-fx-amounts.ts";
+export type * from "./trade-fx-settlement-repository.ts";
 export * from "./tax-settlement-errors.ts";
 export * from "./tax-settlement.ts";
 export type * from "./tax-settlement-requests.ts";

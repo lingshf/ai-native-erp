@@ -5,6 +5,8 @@ import {
   type TradeBranchOutcome,
   type TradeCommandOf,
 } from "./trade-action-context.ts";
+import { advanceFx } from "./trade-action-fx.ts";
+import { cashAccountTxn } from "./trade-settlement-fx.ts";
 
 type AdvanceCommand = TradeCommandOf<"advance">;
 export async function prepareAdvance(
@@ -13,29 +15,29 @@ export async function prepareAdvance(
 ): Promise<TradeBranchOutcome> {
   const { party, profile } = await advanceProfile(ctx, command);
   ctx.dependencies.push(party, profile);
-  await ctx.account(profile.data.advanceAccount, "advanceAccount", command.side);
-  await ctx.account(profile.data.cashAccount, "cashAccount", command.side);
+  const { advanceAccount, cashAccount } = profile.data;
+  await ctx.account(advanceAccount, "advanceAccount", command.side);
+  await ctx.account(cashAccount, "cashAccount", command.side);
+  const fx = await advanceFx(ctx, command);
+  const cashTxn = await cashAccountTxn(ctx.repo, ctx.companyCode, cashAccount, command.currency);
   const gross = command.gross;
-  ctx.push(
-    profile.data.advanceAccount,
-    command.side === "AP",
-    gross,
-    command.dimensions,
-    party.data.defaultDimensions,
-    false,
-  );
-  ctx.push(profile.data.cashAccount, command.side !== "AP", gross, {}, {}, false);
+  const posted = fx ? fx.totals.grossAccMinor : gross;
+  const debit = command.side === "AP";
+  const defaults = party.data.defaultDimensions;
+  if (fx) ctx.pushTxn(gross, advanceAccount, debit, posted, command.dimensions, defaults, false);
+  else ctx.push(advanceAccount, debit, posted, command.dimensions, defaults, false);
+  if (cashTxn) ctx.pushTxn(gross, cashAccount, !debit, posted, {}, {}, false);
+  else ctx.push(cashAccount, !debit, posted, {}, {}, false);
   ctx.changes.push({
     before: null,
-    after: advanceItem(ctx, command, profile.data.advanceAccount, gross),
+    after: advanceItem(ctx, command, advanceAccount, gross),
   });
-  return journalOutcome(gross);
+  return { ...journalOutcome(gross), fx };
 }
 async function advanceProfile(
-  { repo, company, companyCode, day }: TradeActionContext,
+  { repo, companyCode, day }: TradeActionContext,
   command: AdvanceCommand,
 ) {
-  if (company.currency !== command.currency) tradeDocumentError("currency", "currency");
   const party = await repo.tradeConfig(companyCode, "tradeParty", command.party);
   if (party?.kind !== "tradeParty" || !tradeEffective(party, day))
     tradeDocumentError("party", "party");

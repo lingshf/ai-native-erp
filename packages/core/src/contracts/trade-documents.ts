@@ -106,13 +106,14 @@ export const tradeInvoiceCommandSchema = z.strictObject({
   ),
 });
 const fxVersion = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
+const fxRate = z.strictObject({ validFrom: day, version: fxVersion });
 export const tradeInvoiceConfirmSchema = z.strictObject({
   command: tradeInvoiceCommandSchema,
   fingerprint,
   idempotencyKey: id,
   confirmation: z.literal("POST"),
   /** FX-05: required on a foreign-currency invoice, taken from the preview's `fx.rate`. */
-  rate: z.strictObject({ validFrom: day, version: fxVersion }).optional(),
+  rate: fxRate.optional(),
 });
 /** FX-05 (fx design §5.2): the accounting-currency amounts of a foreign invoice or credit note. */
 const fxTotals = {
@@ -129,6 +130,26 @@ const fxTotals = {
   grossAccMinor: minor.min(1),
 };
 const fxCreditSchema = z.strictObject(fxTotals);
+/** FX-06: one item's H and U shares and realized difference (signed; mirrors are negated). */
+const fxItemShare = {
+  itemId: id,
+  histAccMinor: signed,
+  unrealizedAccMinor: signed,
+  realizedAccMinor: signed,
+};
+const fxItemShares = lines(z.strictObject(fxItemShare));
+const fxSettlementSchema = z.strictObject({
+  rate: fxTotals.rate,
+  settingsRevision: fxVersion,
+  items: lines(z.strictObject({ ...fxItemShare, paidAccMinor: minor, discountAccMinor: minor })),
+});
+/** A credit's totals, an advance's H, an apply's shares, or a cancel's or reversal's mirror. */
+const fxActionSchema = z.union([
+  fxCreditSchema,
+  z.strictObject({ rate: fxTotals.rate, grossAccMinor: minor.min(1) }),
+  z.strictObject({ settingsRevision: fxVersion, items: fxItemShares }),
+  z.strictObject({ items: fxItemShares }),
+]);
 const fxInvoiceSchema = z.strictObject({
   ...fxTotals,
   lines: lines(
@@ -174,6 +195,8 @@ export const tradeSettlementConfirmSchema = z.strictObject({
   fingerprint,
   idempotencyKey: id,
   confirmation: z.literal("POST"),
+  /** FX-06: required on a foreign-currency settlement, taken from the preview's `fx.rate`. */
+  rate: fxRate.optional(),
 });
 const settlementAmounts = {
   gross: minor,
@@ -205,9 +228,12 @@ export const tradeSettlementPreviewSchema = z.strictObject({
   fingerprint,
   ...settlementAmounts,
   journal: journalPlanSchema,
+  /** FX-06: only on foreign-currency settlements. */
+  fx: fxSettlementSchema.optional(),
 });
 export const tradeSettlementReceiptSchema = z.strictObject({
   ...settlementAmounts,
+  fx: fxSettlementSchema.optional(),
   company: companyCodeSchema,
   paymentId: id,
   idempotencyKey: id,
@@ -423,6 +449,8 @@ export const tradeActionConfirmSchema = z.strictObject({
   fingerprint,
   idempotencyKey: id,
   confirmation: z.literal("POST"),
+  /** FX-06: required on a foreign-currency advance, taken from the preview's `fx.rate`. */
+  rate: fxRate.optional(),
 });
 const actionResult = {
   fingerprint,
@@ -446,8 +474,8 @@ const actionResult = {
     )
     .max(100),
   links: z.array(id).max(101),
-  /** Only on credits of a foreign-currency invoice: its inherited rate. */
-  fx: fxCreditSchema.optional(),
+  /** Only on foreign-currency actions (FX-05 credits, FX-06 advances and item actions). */
+  fx: fxActionSchema.optional(),
 };
 export const tradeActionPreviewSchema = z.strictObject({
   ...actionResult,

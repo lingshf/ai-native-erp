@@ -39,7 +39,7 @@ function largestIndex(values: readonly bigint[]): number {
 }
 
 /** Pro rata by remaining; the rounding tail goes to the largest segment, the first one on a tie. */
-function allocate(deltaMinor: bigint, remaining: readonly bigint[]): bigint[] {
+export function allocate(deltaMinor: bigint, remaining: readonly bigint[]): bigint[] {
   const total = sumOf(remaining);
   const shares = remaining.map((part) => divideRounded(deltaMinor * part, total));
   shares[largestIndex(remaining)] += deltaMinor - sumOf(shares);

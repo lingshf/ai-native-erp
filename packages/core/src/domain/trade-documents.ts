@@ -166,6 +166,29 @@ export interface TradeFxLineAmounts {
 export interface TradeFxInvoiceAmounts extends TradeFxAmounts {
   readonly lines: readonly TradeFxLineAmounts[];
 }
+/** FX-06: one item's accounting-currency shares in a foreign settlement or action. */
+export interface TradeFxItemShare {
+  readonly itemId: string;
+  readonly histAccMinor: number;
+  readonly unrealizedAccMinor: number;
+  readonly realizedAccMinor: number;
+}
+export interface TradeFxSettlementItem extends TradeFxItemShare {
+  /** P: cash plus discount in the accounting currency. */
+  readonly paidAccMinor: number;
+  readonly discountAccMinor: number;
+}
+export interface TradeFxSettlement {
+  readonly rate: TradeFxRate;
+  readonly settingsRevision: number;
+  readonly items: readonly TradeFxSettlementItem[];
+}
+/** FX-06: a foreign action's `fx` — a credit's totals, an advance's H, or its item shares. */
+export type TradeFxAction =
+  | TradeFxAmounts
+  | { readonly rate: TradeFxRate; readonly grossAccMinor: number }
+  | { readonly settingsRevision: number; readonly items: readonly TradeFxItemShare[] }
+  | { readonly items: readonly TradeFxItemShare[] };
 export interface TradeLineMatch {
   readonly lineId: string;
   readonly orderLineId: string;
@@ -371,6 +394,8 @@ export interface TradeSettlementReceipt {
   readonly cash: number;
   readonly discount: number;
   readonly allocations: readonly TradeSettlementAllocation[];
+  /** Only on foreign-currency settlements (FX-06). */
+  readonly fx?: TradeFxSettlement;
 }
 export interface TradePaymentRecord {
   readonly commandHash: string;
@@ -522,8 +547,8 @@ export interface TradeActionPreview {
   readonly creditLines: readonly TradeCreditLine[];
   readonly links: readonly string[];
   readonly journal: JournalPlan;
-  /** Only on credits of a foreign-currency invoice (FX-05). */
-  readonly fx?: TradeFxAmounts;
+  /** Only on foreign-currency actions (FX-05 credits, FX-06 the rest). */
+  readonly fx?: TradeFxAction;
 }
 export interface TradeActionReceipt extends Omit<TradeActionPreview, "journal"> {
   readonly company: string;
@@ -543,6 +568,8 @@ export interface TradeActionConfirm {
   readonly fingerprint: string;
   readonly idempotencyKey: string;
   readonly confirmation: "POST";
+  /** The previewed rate; required exactly when an advance is foreign (FX-06). */
+  readonly rate?: { readonly validFrom: string; readonly version: number };
 }
 export function checkedTradeAction(command: TradeActionCommand): void {
   const shared = ["company", "actionId", "kind", "accountingDate", "documentDate", "taxDate"];

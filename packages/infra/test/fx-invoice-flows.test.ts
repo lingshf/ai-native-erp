@@ -1,6 +1,6 @@
-// FX-05 acceptance 6, 9 and 10: invoicing a USD order at each invoice's own rate, the guard that
-// keeps foreign open items out of applications, cancellations and reversals until FX-06, and
-// AP / AR reconciliation after foreign invoices and credits.
+// FX-05 acceptance 6, 9 and 10: invoicing a USD order at each invoice's own rate, the action guard
+// FX-06 lifted (its tests now assert the lifted results), and AP / AR reconciliation after foreign
+// invoices and credits.
 import { describe, expect, it } from "vitest";
 import { withoutTrigger, withRaw } from "./support/fx-amounts-fixture.ts";
 import { useInventoryLedger } from "./support/inventory-ledger.ts";
@@ -64,38 +64,38 @@ describe("FX-05 order invoicing (§5.3)", () => {
   });
 });
 
-describe("FX-05 action guard (until FX-06)", () => {
-  it("refuses applying and cancelling a foreign item, paying it and a USD advance, without writing", async () => {
+describe("FX-05 action guard (lifted by FX-06)", () => {
+  it("lets foreign items past the lifted guard into FX-06's own checks", async () => {
     const usd = await posted("2026-07-03");
     const other = await posted("2026-07-03");
     const before = await allCounts();
-    await expect(actions.apply(usd, other, 100, "2026-07-10")).rejects.toEqual(
-      rejected("sourceId", "currency"),
-    );
-    await expect(actions.cancel(usd, "2026-07-10")).rejects.toEqual(rejected("itemId", "currency"));
-    await expect(actions.pay(usd, "USD", 100, "2026-07-10")).rejects.toEqual(
-      rejected("currency", "currency"),
-    );
+    await expect(actions.pay(other, "USD", 100, "2026-07-10")).rejects.toMatchObject({
+      reason: "FX_POLICY_MISSING",
+    });
+    // FX-05's helper confirms without a rate block, which a foreign advance now requires.
     await expect(actions.advance("AR", "C1", "USD", 100, "2026-07-10")).rejects.toEqual(
-      rejected("currency", "currency"),
+      rejected("rate", "shape"),
     );
     expect(await allCounts()).toEqual(before);
+    const cancelled = await actions.cancel(usd, "2026-07-10");
+    expect(cancelled.preview).toMatchObject({ kind: "cancel", gross: 12000 });
   });
 
-  it("refuses reversing a settlement that holds a foreign item", async () => {
+  it("reverses a settlement whose item was relabelled foreign", async () => {
     const item = await posted("2026-07-03", "EUR");
     const payment = await actions.pay(item, "EUR", 5000, "2026-07-10");
-    // No foreign settlement exists before FX-06: relabel the settled item as one would be.
+    // Relabel the settled item: the settlement stays an accounting-currency one.
     await withRaw(ledger.filename, (raw) =>
       withoutTrigger(raw, "open_items_balance_only", () =>
         raw.prepare("UPDATE open_items SET currency='USD' WHERE item_id=?").run(item),
       ),
     );
-    const before = await allCounts();
-    await expect(actions.reverse(payment, [item], "2026-07-11")).rejects.toEqual(
-      rejected("items.0.itemId", "currency"),
-    );
-    expect(await allCounts()).toEqual(before);
+    const reversed = await actions.reverse(payment, [item], "2026-07-11");
+    expect(reversed.preview.changes[0]?.after).toMatchObject({
+      itemId: item,
+      currency: "USD",
+      remainingGross: 12000,
+    });
   });
 
   it("still applies, cancels, pays and reverses accounting-currency items", async () => {

@@ -18,7 +18,6 @@ import {
   tradeEffective,
   tradeOrderInvoicingStatuses,
   type Account,
-  type Company,
   type OpenItem,
   type Page,
   type PageQuery,
@@ -52,9 +51,11 @@ import {
   type TradeCreditLine,
   type TradeReportQuery,
   type TradeFxInvoiceAmounts,
+  type TradeFxSettlement,
 } from "@erp/core/domain";
 import { readTradeReport, readTradeReconciliation, tradeReportDates } from "./trade-reporting.ts";
 import { prepareTradeAction } from "./trade-adjustments.ts";
+import { fxActionRows } from "./trade-action-fx.ts";
 import { invoiceAccountRoleInputs } from "./trade-invoice-account-roles.ts";
 import { calculateInvoice, type InvoiceResolvedLine } from "./trade-invoice-calculation.ts";
 import { writeTradeInventory } from "./trade-inventory-return-write.ts";
@@ -94,6 +95,13 @@ import {
   settlementDraft,
   settlementJournalLines,
 } from "./trade-settlement-journal.ts";
+import {
+  settlementCurrency,
+  settlementFxRows,
+  settlementFxView,
+  settlementPosting,
+} from "./trade-settlement-fx.ts";
+import { FxError } from "./fx-errors.ts";
 import type { JournalPreview, JournalService, JournalTools } from "./journals.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 
@@ -261,6 +269,8 @@ export interface TradeSettlementPreview {
   readonly discount: number;
   readonly allocations: readonly TradeSettlementAllocation[];
   readonly journal: JournalPreview["plan"];
+  /** Only on foreign-currency settlements (FX-06). */
+  readonly fx?: TradeFxSettlement;
 }
 interface Prepared {
   readonly preview: TradeInvoicePreview;
@@ -359,21 +369,34 @@ export class TradeDocumentService {
       tradeDocumentError("fingerprint", "shape");
     checkedJournalId(input.idempotencyKey);
     checkedTradeAction(input.command);
+    checkedExpectedRate(input.rate);
     const command = input.command;
+    // §4.3: only an advance converts at its own rate; other kinds never name one, even on replay.
+    if (input.rate !== undefined && command.kind !== "advance") tradeDocumentError("rate", "shape");
     return this.store.write(async (repo) => {
       const commandHash = this.tools.hash(["trade-action-v1", command]);
       const previous = await repo.tradeAction(command.company, input.idempotencyKey, true);
       if (previous) {
+        const fx = previous.receipt.fx;
         if (
           previous.commandHash !== commandHash ||
-          previous.receipt.fingerprint !== input.fingerprint
+          previous.receipt.fingerprint !== input.fingerprint ||
+          (command.kind === "advance" &&
+            !sameRate(fx && "rate" in fx ? fx.rate : undefined, input.rate))
         )
           tradeDocumentError("idempotencyKey", "idempotency", true);
         return previous.receipt;
       }
       if (await repo.journalReceipt(command.company, input.idempotencyKey))
         tradeDocumentError("idempotencyKey", "idempotency", true);
-      const prepared = await prepareTradeAction(repo, this.journals, this.tools, command);
+      const confirming = { rate: input.rate };
+      const prepared = await prepareTradeAction(
+        repo,
+        this.journals,
+        this.tools,
+        command,
+        confirming,
+      );
       if (prepared.preview.fingerprint !== input.fingerprint)
         tradeDocumentError("fingerprint", "stale", true);
       const posted = await this.journals.commit(repo, prepared.journal, input.idempotencyKey);
@@ -404,6 +427,13 @@ export class TradeDocumentService {
         await repo.insertFxTradeAmounts(command.company, rows);
       }
       await repo.insertTradeAction(command.company, { command, commandHash, receipt });
+      if (prepared.fxRows) {
+        const { actionId, accountingDate } = command;
+        const entry = posted.journalIds[0];
+        const plan = prepared.journal.plan;
+        const rows = fxActionRows(prepared.fxRows, actionId, accountingDate, entry, plan);
+        await repo.insertFxActionRows(command.company, rows);
+      }
       if (prepared.inventory)
         await writeTradeInventory(repo, prepared.inventory, posted.journalIds[0]);
       await repo.businessAudit(
@@ -428,9 +458,14 @@ export class TradeDocumentService {
       return repo.tradeItemActions(company, itemId);
     });
   }
-  private async prepareSettlement(repo: Repo, command: TradeSettlementCommand) {
+  private async prepareSettlement(
+    repo: Repo,
+    command: TradeSettlementCommand,
+    confirming: { readonly rate?: ExpectedRate } | null = null,
+  ) {
     await assertNewSettlementPayment(repo, command);
-    const company = await this.company(repo, command.company, command.currency);
+    const company = required(await repo.company(command.company));
+    const currency = await settlementCurrency(repo, company, command.currency);
     const party = await this.config(
       repo,
       command.company,
@@ -461,13 +496,28 @@ export class TradeDocumentService {
       command.company,
       settlementAccountRoleInputs(command, profile, controls, totals),
     );
-    const { lines, controlLines } = settlementJournalLines(
+    const { cashAccount } = profile.data;
+    const fx = await settlementPosting(
+      repo,
+      command,
+      currency,
+      selections,
+      {
+        cash,
+        cashAccount,
+      },
+      confirming,
+    );
+    const { lines, controlLines, txn } = settlementJournalLines(
       command,
       profile,
       selections,
       totals,
-      company.scale,
+      currency.company.scale,
+      fx?.lines,
     );
+    if (fx && lines.length === 0)
+      throw new FxError("FX_AMOUNT_ZERO", { currency: command.currency });
     const journal = await this.journals.adapter("TRADE").plan(
       repo,
       command.company,
@@ -484,6 +534,7 @@ export class TradeDocumentService {
       party,
       profile,
       accounts,
+      ...(fx ? [...fxFingerprintInputs(fx.snapshot), fx.settings.revision] : []),
     ]);
     const preview: TradeSettlementPreview = {
       fingerprint,
@@ -491,9 +542,10 @@ export class TradeDocumentService {
       cash,
       discount,
       allocations,
-      journal: journal.plan,
+      journal: fx ? withTxnAmounts(journal.plan, command.currency, txn) : journal.plan,
+      ...(fx && { fx: settlementFxView(fx) }),
     };
-    return { journal, commandHash, preview };
+    return { journal, commandHash, preview, fx };
   }
   async previewSettlement(command: TradeSettlementCommand): Promise<TradeSettlementPreview> {
     checkedTradeSettlement(command);
@@ -504,6 +556,7 @@ export class TradeDocumentService {
     readonly fingerprint: string;
     readonly idempotencyKey: string;
     readonly confirmation: "POST";
+    readonly rate?: ExpectedRate;
   }): Promise<TradeSettlementReceipt> {
     if (
       input?.confirmation !== "POST" ||
@@ -513,20 +566,22 @@ export class TradeDocumentService {
       tradeDocumentError("fingerprint", "shape");
     checkedJournalId(input.idempotencyKey);
     checkedTradeSettlement(input.command);
+    checkedExpectedRate(input.rate);
     const command = input.command;
     return this.store.write(async (repo) => {
       const previous = await repo.tradePayment(command.company, input.idempotencyKey, true);
       if (previous) {
         if (
           previous.commandHash !== this.tools.hash(["trade-settlement-v1", command]) ||
-          previous.receipt.fingerprint !== input.fingerprint
+          previous.receipt.fingerprint !== input.fingerprint ||
+          !sameRate(previous.receipt.fx?.rate, input.rate)
         )
           tradeDocumentError("idempotencyKey", "idempotency", true);
         return previous.receipt;
       }
       if (await repo.journalReceipt(command.company, input.idempotencyKey))
         tradeDocumentError("idempotencyKey", "idempotency", true);
-      const prepared = await this.prepareSettlement(repo, command);
+      const prepared = await this.prepareSettlement(repo, command, { rate: input.rate });
       if (prepared.preview.fingerprint !== input.fingerprint)
         tradeDocumentError("fingerprint", "stale", true);
       const posted = await this.journals.commit(repo, prepared.journal, input.idempotencyKey);
@@ -554,6 +609,11 @@ export class TradeDocumentService {
           posted.postedAt,
           a,
         );
+      if (prepared.fx) {
+        const plan = prepared.preview.journal;
+        const rows = settlementFxRows(prepared.fx, command, posted.journalIds[0], plan);
+        await repo.insertFxSettlementRows(command.company, rows);
+      }
       await repo.businessAudit(
         command.company,
         posted.sourceRef,
@@ -694,12 +754,6 @@ export class TradeDocumentService {
       throw error;
     }
   }
-  private async company(repo: Repo, code: string, currency: string): Promise<Company> {
-    const company = required(await repo.company(code));
-    if (company.currency !== currency) tradeDocumentError("currency", "currency");
-    return company;
-  }
-
   /** The order or invoice currency: the accounting one or a registered, active one (FX-AC-3). */
   private async currency(repo: Repo, code: string, currency: string): Promise<DocumentCurrency> {
     return documentCurrency(repo, required(await repo.company(code)), currency);

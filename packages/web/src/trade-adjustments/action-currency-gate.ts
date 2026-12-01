@@ -11,9 +11,10 @@ import type { Draft, Saved } from "./action-draft.ts";
 import type { ActionEntryContext } from "./action-commands.ts";
 import type { OpenItem } from "./use-action-entry.ts";
 
-// FX-05 send gate until FX-06/FX-08: an adjustment may only reference items known to be in the
-// accounting currency. A known currency is one from the loaded rows or from a single-item read;
-// null records an item the read did not find. Unknown is never eligible.
+// FX-05 send gate until FX-08 (the server accepts foreign actions since FX-06): an adjustment may
+// only reference items known to be in the accounting currency. A known currency is one from the
+// loaded rows or from a single-item read; null records an item the read did not find. Unknown is
+// never eligible.
 type CurrencyContext = {
   company: Pick<CompanyDto, "code" | "currency">;
   rows: readonly OpenItem[];

@@ -5,6 +5,7 @@ import {
   type TradeBranchOutcome,
   type TradeCommandOf,
 } from "./trade-action-context.ts";
+import { cancelFx } from "./trade-action-fx.ts";
 import { changed } from "./trade-action-item-changes.ts";
 import { planInventoryCancel } from "./trade-inventory-cancel.ts";
 import { planReturnCancel } from "./trade-inventory-return.ts";
@@ -55,5 +56,6 @@ export async function prepareCancel(
     originalId: source.journalId,
     emptyReverse: false,
     inventory,
+    fxRows: await cancelFx(ctx, original, source.journalId),
   };
 }
