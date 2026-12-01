@@ -20,6 +20,11 @@ import {
 } from "@erp/core/domain";
 import { postingAdapters, type PostingAdapterRegistry } from "./posting-adapters.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
+// Period modules an adapter's journals must be admitted to (tax design §5); others need none.
+const adapterPeriodModules = new Map<string, readonly ("trade" | "tax")[]>([
+  ["TRADE", ["trade", "tax"]],
+  ["TAX", ["tax"]],
+]);
 export interface JournalRepository {
   journalDraft(company: string, id: string): Promise<JournalDraft | null>;
   saveJournalDraft(company: string, draft: JournalDraft, expected: number): Promise<void>;
@@ -87,7 +92,7 @@ export class JournalService {
     const adapter = {
       module,
       controlModules: this.adapters[module],
-      periodModules: module === "TRADE" ? (["trade", "tax"] as const) : [],
+      periodModules: adapterPeriodModules.get(module) ?? [],
     };
     return Object.freeze({
       preview: (company: string, draft: JournalDraft) => this.previewFor(company, draft, adapter),

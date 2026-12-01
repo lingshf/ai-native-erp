@@ -11,7 +11,11 @@ import { createSqliteStorage } from "../src/storage/index.ts";
 import { insertInventoryLayer } from "../src/storage/inventory-writes.ts";
 import { journalTools } from "../src/storage/journals.ts";
 import { createMasterDataStore } from "../src/storage/master-data.ts";
-import { latestMigrationVersion, quoteMigrationVersion } from "../src/storage/migrations.ts";
+import {
+  latestMigrationVersion,
+  quoteMigrationVersion,
+  taxNames,
+} from "../src/storage/migrations.ts";
 import { sqliteBackend } from "../src/storage/sqlite.ts";
 import {
   columnsOf,
@@ -34,7 +38,8 @@ const quoteObjects = [
   ...quoteTables.map((table) => `table:${table}`),
   ...quoteTables.flatMap((table) => [`trigger:${table}_no_delete`, `trigger:${table}_no_update`]),
 ].sort();
-// INV-09's migration 023 follows 022 and rebuilds inventory_movements with these new objects.
+// INV-09's migration 023 follows 022 and rebuilds inventory_movements with these new objects;
+// TAX-02's migration 024 then adds taxNames.
 const returnsObjects = [
   "index:inventory_movements_credit",
   "index:inventory_movements_source",
@@ -206,7 +211,7 @@ describe.each(paths)("022 upgrades a posted ledger along the $path from $from", 
     const added = schemaObjects(filename).filter((name) => !before.objects.includes(name));
     expect(added).toEqual(
       from === predecessorVersion
-        ? [...quoteObjects, ...returnsObjects].sort()
+        ? [...quoteObjects, ...returnsObjects, ...taxNames].sort()
         : expect.arrayContaining(quoteObjects),
     );
     expect(schemaObjects(filename)).toEqual(schemaObjects(source));

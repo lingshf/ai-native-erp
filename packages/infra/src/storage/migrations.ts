@@ -110,10 +110,12 @@ const filenames = [
   "021-inventory.sql",
   "022-trade-quotes.sql",
   "023-inventory-returns.sql",
+  "024-tax-settlement.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
 export const returnsMigrationVersion = filenames.indexOf("023-inventory-returns.sql") + 1;
+export const taxMigrationVersion = filenames.indexOf("024-tax-settlement.sql") + 1;
 // Migrations that rebuild a referenced parent table (design/inventory-design.md §7, §15.4 D700).
 const rebuiltParentTables = new Map([
   ["021-inventory.sql", "trade_products"],
@@ -143,6 +145,20 @@ const returnsNames = [
   "index:inventory_movements_credit",
   "index:inventory_movements_source",
   "trigger:inventory_movements_return_source",
+];
+const taxTables = [
+  "tax_settlement_settings",
+  "tax_position_events",
+  "tax_statement_lines",
+  "tax_statement_details",
+];
+export const taxNames = [
+  "index:journal_entries_tax_date",
+  ...[...taxTables, "tax_detail_claims"].map((name) => `table:${name}`),
+  ...taxTables.flatMap((name) => [`trigger:${name}_no_update`, `trigger:${name}_no_delete`]),
+  ...["tax_detail_claims_no_update", "tax_detail_claims_release", "tax_position_events_cancel"].map(
+    (name) => `trigger:${name}`,
+  ),
 ];
 // TORD-06 / TINV-09: migrations after which every stored order invoicing status is recomputed.
 const invoicingBackfills = new Set([
@@ -451,6 +467,7 @@ export async function inspectSchema(
       ...(latest >= inventoryMigrationVersion ? inventoryNames : []),
       ...(latest >= quoteMigrationVersion ? quoteNames : []),
       ...(latest >= returnsMigrationVersion ? returnsNames : []),
+      ...(latest >= taxMigrationVersion ? taxNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");

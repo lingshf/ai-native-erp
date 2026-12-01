@@ -8,4 +8,5 @@ export type PostingAdapterRegistry = Readonly<
 export const postingAdapters: PostingAdapterRegistry = Object.freeze({
   TRADE: Object.freeze(["AP", "AR", "TAX", "INVENTORY"] as const),
   LEGACY: Object.freeze(["AP", "AR", "INVENTORY", "ASSET", "BANK", "TAX", "LEASE", "IC"] as const),
+  TAX: Object.freeze(["TAX"] as const),
 });
