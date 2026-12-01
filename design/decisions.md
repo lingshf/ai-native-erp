@@ -831,9 +831,10 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D799 | 表 | INV-16 #553 的一次性 D695 额度，只对确切 head `f212e3f`、合并基 `8b3cfa9` 生… | [design/tasks/S36.md:216](tasks/S36.md) |
 | D800 | 表 | REFAC-46（协调者立项，契约 barrel 移出 Web 入口）分两个 PR：46a 把 `health`/`er`… | [design/tasks/S36.md:217](tasks/S36.md) |
 | D801 | 表 | FX-06 #555 的一次性 D695 额度，只对确切 head `536a319`、合并基 `8b3cfa9` 生效… | [design/tasks/S36.md:218](tasks/S36.md) |
-| D802 | 表 | INV-17 拆为两个 PR：17a 应用层编排与凭证，不改契约、不加 HTTP、不改 `application/ind`… | [design/tasks/S36.md:219](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:38](tasks/INV-17a-stocktake-application-core.md) |
-| D803 | 表 | INV-17 拆分细则：① `./application/inventory-counts` 只供服务端使用，不适用“``… | [design/tasks/S36.md:220](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:38](tasks/INV-17a-stocktake-application-core.md) |
+| D802 | 表 | INV-17 拆为两个 PR：17a 应用层编排与凭证，不改契约、不加 HTTP、不改 `application/ind`… | [design/tasks/S36.md:219](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:40](tasks/INV-17a-stocktake-application-core.md) |
+| D803 | 表 | INV-17 拆分细则：① `./application/inventory-counts` 只供服务端使用，不适用“``… | [design/tasks/S36.md:220](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:40](tasks/INV-17a-stocktake-application-core.md) |
 | D804 | 表 | FX-07 #560 的 `packages/core/src/application/fx-errors.ts` 物理… | [design/tasks/S36.md:221](tasks/S36.md) |
 | D805 | 表 | FX-07 #560 的一次性 D695 额度，只对 #560 生效，对比合并基 `81a7bce`：首屏 +921 B… | [design/tasks/S36.md:222](tasks/S36.md) |
 | D806 | 表 | INV-17a 的盘点端口共享主数据 store 的事务：core 在 17a 的新端口文件中定义 `Inventory`… | [design/tasks/S36.md:223](tasks/S36.md) |
 | D807 | 表 | 扩展 D805，只对 FX-07 #560 生效，对比合并基 `81a7bce`：首屏最多 +921 B masked … | [design/tasks/S36.md:224](tasks/S36.md) |
+| D808 | 表 | INV-17a 新增两个 core 文件 `application/inventory-count-writes.ts`… | [design/tasks/S36.md:225](tasks/S36.md) |
