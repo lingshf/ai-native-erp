@@ -821,6 +821,9 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D789 | 表 | INV-14 验收 4 的“合计固定 4 条查询”是上限：`bookAsOf` 与 `latestLayers` 合计查… | [design/tasks/S36.md:206](tasks/S36.md) |
 | D790 | 表 | TAX-06 #548 的 D695 一次性放行，只适用于 #548 对其确切合并基的比较（masked gzip-9）… | [design/tasks/S36.md:207](tasks/S36.md) |
 | D791 | 表 | 修订 D788（a）：#547 的首屏上限由 +50 B 改为 +54 B，多出的 4 B 是协调者要求的兼容旧数据的 … | [design/tasks/S36.md:208](tasks/S36.md) |
-| D792 | 表 | INV-16 接手原属 INV-18 的商品表单两个字段（盘亏科目、盘盈科目，科目选择器过滤与中英文案）及商品主数据 c… | [design/tasks/S36.md:209](tasks/S36.md)；[design/tasks/INV-16-stocktake-accounts.md:26](tasks/INV-16-stocktake-accounts.md)；[design/tasks/INV-16-stocktake-accounts.md:36](tasks/INV-16-stocktake-accounts.md) |
-| D793 | 表 | FX-07 落地细节：（a）重估范围内每个对象都写 `fx_revaluation_lines`，增量为 0 的也写 | [design/tasks/S36.md:210](tasks/S36.md)；[design/tasks/FX-07-fx-revaluation.md:69](tasks/FX-07-fx-revaluation.md)；[design/tasks/FX-07-fx-revaluation.md:73](tasks/FX-07-fx-revaluation.md) 等 4 处 |
+| D792 | 表 | INV-16 接手原属 INV-18 的商品表单两个字段（盘亏科目、盘盈科目，科目选择器过滤与中英文案）及商品主数据 c… | [design/tasks/S36.md:209](tasks/S36.md)；[design/tasks/INV-16-stocktake-accounts.md:28](tasks/INV-16-stocktake-accounts.md)；[design/tasks/INV-16-stocktake-accounts.md:38](tasks/INV-16-stocktake-accounts.md) |
+| D793 | 表 | FX-07 落地细节：（a）重估范围内每个对象都写 `fx_revaluation_lines`，增量为 0 的也写 | [design/tasks/S36.md:210](tasks/S36.md)；[design/tasks/FX-07-fx-revaluation.md:71](tasks/FX-07-fx-revaluation.md)；[design/tasks/FX-07-fx-revaluation.md:75](tasks/FX-07-fx-revaluation.md) 等 4 处 |
 | D794 | 表 | FX-10 分两个 PR：FX-10a（F1、F2、F5，依赖已全部合并，现在可派）与 FX-10b（F3、F4，待 F… | [design/tasks/S36.md:211](tasks/S36.md)；[design/tasks/FX-10-fx-bench.md:4](tasks/FX-10-fx-bench.md) |
+| D795 | 表 | INV-16 两个商品字段的文案留在 `trade-labels.ts`（与现有商品字段文案同处，表单按 `trade.`… | [design/tasks/S36.md:212](tasks/S36.md)；[design/tasks/INV-16-stocktake-accounts.md:90](tasks/INV-16-stocktake-accounts.md) |
+| D796 | 表 | FX-07 空计划：预览无对象时（含 `gl` 范围）照样返回指纹，覆盖范围、重估日、设置修订号、空对象集与空汇率键 | [design/tasks/S36.md:213](tasks/S36.md)；[design/tasks/FX-07-fx-revaluation.md:64](tasks/FX-07-fx-revaluation.md) |
+| D797 | 表 | FX-10b 的 F4 凭证张数按 D772 打包器判定：100,000 个同向收益的单段对象分到 1,000 个维度键… | [design/tasks/S36.md:214](tasks/S36.md)；[design/tasks/FX-10-fx-bench.md:35](tasks/FX-10-fx-bench.md) |

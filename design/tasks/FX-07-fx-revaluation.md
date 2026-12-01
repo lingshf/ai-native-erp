@@ -11,7 +11,8 @@
     - core `application/journals.ts:24-27`（`adapterPeriodModules` 加 `["FX", ["trade"]]`；§15 写的 `:90` 是 `adapter()` 的取用处，不改）；
     - core `application/fx-errors.ts`（加 `FX_REVALUATION_DUPLICATE`、`FX_REVALUATION_NOT_LATEST`、`FX_REVALUATION_IN_USE`、`FX_SETTLEMENT_BEFORE_REVALUATION`）；
     - core `application/master-data.ts:61-62`（extends 列表加 `FxRevaluationRepository`）、`application/index.ts:44-47` 旁（导出）、`contracts/index.ts:9,17` 旁（导入 `fxRevaluationOpenApi` 并导出）；
-    - infra `storage/master-data.ts:42-43` 旁（展开 `...fxRevaluationRepository(db)`）、`http/index.ts:21` 旁（注册路由）；
+    - infra `storage/master-data.ts:42-43` 旁（展开 `...fxRevaluationRepository(db)`）；
+    - **生产接线（照 tax 服务的写法，评审 #552）**：core `application/use-cases.ts`（`ApplicationServices` 加 `fxRevaluation` `:16-58` 一带、`applicationLanes` 加各方法的执行道 `:97-141` 一带：预览、历史、行为 `heavy` 或 `light`，确认与取消为 `write`，取值由开发者照 `taxSettlementLanes` 定并在 PR 说明）；infra `workers/entry.ts:43-52`（构造 `FxRevaluationService`，同 `:49` 的 `tax`）、`workers/executor.ts`（`bind("fxRevaluation", …)` 各方法，同 `:334` 的 `tax` 块）、`workers/protocol.ts:29`（`FX_ERROR_PARAMS` 补新错误的参数名，如 `runId`、`objects`、`revaluationDate`，否则跨 worker 时被丢弃）；`http/index.ts`（导入 `:21-22` 一带、API 选项 `:48-49` 一带加 `fxRevaluation`、注册 `:152-153` 一带）；
     - infra `storage/trade-reporting-reconciliation.ts:59`（`other_entries` 谓词加 `FX`）与 `:75-76` 注释；
     - infra `storage/fx-rates.ts`（`latestFxSettingsUse`，FX-06 改为真实查询后再并入重估运行）；
     - FX-06 新增的 `application/trade-settlement-fx.ts`、`application/trade-action-fx.ts`（各加一处对 `fx-revaluation-guard.ts` 的调用，不改份额逻辑）；
@@ -52,14 +53,15 @@
 
 | 方法与路径 | 请求 | 响应 |
 | --- | --- | --- |
-| `POST /fx-revaluations/preview` | `{ scope, revaluationDate }` | 汇总（对象数、收益合计、损失合计、凭证张数与每张行数、每种原币所用期末汇率的键与值、`settingsRevision`）、前 100 个对象（按对象号排序，含原币余额、目标、基准、增量）与对象总数、`fingerprint`；无对象时 `empty: true`，不带 `fingerprint` |
-| `POST /fx-revaluations` | `{ scope, revaluationDate, fingerprint }` | 运行回执（运行号、`boundarySequence`、凭证号列表、汇总）；无对象时 `runId: null`，不写入 |
+| `POST /fx-revaluations/preview` | `{ scope, revaluationDate }` | 汇总（对象数、收益合计、损失合计、凭证张数与每张行数、每种原币所用期末汇率的键与值、`settingsRevision`）、前 100 个对象（按对象号排序，含原币余额、目标、基准、增量）与对象总数、`fingerprint`；无对象时 `empty: true`，**仍带 `fingerprint`**（D796） |
+| `POST /fx-revaluations` | `{ scope, revaluationDate, fingerprint }` | 运行回执（运行号、`boundarySequence`、凭证号列表、汇总）；空计划且指纹相符时 `runId: null`，不写入 |
 | `GET /fx-revaluations` | `scope?`、`cursor?`、`limit`（≤ 100） | 运行历史（含取消运行与被取消状态），按 `recorded_at` 倒序 |
 | `GET /fx-revaluations/:run/lines` | `cursor?`、`limit`（≤ 500） | 该运行的对象行，分页 |
 | `POST /fx-revaluations/:run/cancel/preview` | `{ accountingDate }` | 冲回凭证摘要与 `fingerprint` |
 | `POST /fx-revaluations/:run/cancel` | `{ accountingDate, fingerprint }` | 取消运行回执 |
 
-- 指纹覆盖全部对象行（不只是前 100 个）、汇率键、设置修订号、凭证计划；确认时重算，不同即 `FX_RATE_STALE`（`fx-design.md:88`），不写入。
+- 指纹覆盖范围、`revaluationDate`、全部对象行（不只是前 100 个）、所用汇率键、设置修订号、凭证计划；确认时重算，不同即 `FX_RATE_STALE`（`fx-design.md:88`），不写入。
+- **空计划（D796）**：预览没有对象时照样返回指纹，算法相同，对象行与凭证计划为空、汇率键为空（空计划不取期末汇率，所以不因缺汇率报错；设置仍取 D 日版本，缺则 `FX_POLICY_MISSING`）。确认时重算：仍为空且指纹相符 → `runId: null`，什么都不写；若预览之后出现了对象（例如新开外币发票），重算的指纹不同 → `FX_RATE_STALE`，不写入，客户端重新预览。客户端不自造指纹，也不存在不绑定预览的写入。`gl` 范围本期永远是空计划，走同一流程。
 - 错误响应形状同现有 FX 路由。FX-08 的重估页只用这些端点，不再改服务端。
 
 ### 计算与写入
@@ -71,7 +73,7 @@
 - `cash`、`gl` 不写 U；增量直接记在科目上。重估凭证行没有原币变动，**不写** `journal_line_currency`。
 - 凭证：来源模块 `FX`、期间模块 `trade`；业务日 D；分批用 `packRevaluationJournals`（≤ 500 行，含对方行）。运行、行、U 流水、凭证、`fx_revaluation_journals` 全部在同一事务内写入，任一失败整次回滚。
 - **`boundary_sequence`（D793）**：取本运行**自身凭证写入之后**的 `journal_entries.sequence` 最大值，同一事务内读取。否则 `cash` 范围的自身凭证会让取消永远 `FX_REVALUATION_IN_USE`。
-- `gl` 范围：本期没有对象（§7.1），预览 `empty: true`，确认不写入。
+- `gl` 范围：本期没有对象（§7.1），按上面的空计划流程：预览 `empty: true` 带指纹，确认返回 `runId: null`、不写入。
 
 ### 批次与取消
 
@@ -122,11 +124,12 @@
 | 5 | 取消：运行后对象有新凭证则 `FX_REVALUATION_IN_USE`（`items` 结算或动作；`cash` 该科目任何凭证）；同日先重估后结算也能识别（按 sequence）；`cash` 运行刚确认就取消可以成功（`boundary_sequence` 在自身凭证之后，D793）；例 7b：设置换到版本 3 后取消，冲回仍记 6612；取消后各 U 桶恢复 | 集成测试 | 全平台 | FX-AC-12 |
 | 6 | `FX_SETTLEMENT_BEFORE_REVALUATION`：重估后再录业务日 = D 与 < D 的外币结算、核销、取消、冲销都被拒，不写入；业务日 > D 通过；会计币结算不受影响，且查询次数不变 | 集成测试 | 全平台 | FX-AC-12 |
 | 7 | 来源缺失：一个有效外币项加一个被删 `fx_item_amounts` 的外币项（测试库关触发器）→ `FX_ITEM_SOURCE_MISSING` 列出该项；运行、行、凭证三表行数不变 | 集成测试 | 全平台 | FX-AC-13 |
-| 8 | 范围与截至：三个范围分开运行、分开凭证；`gl` 返回 `empty: true`、不写入；`cash` 补跑：7-31 有 100.00 USD、8-03 再入 50.00，8-05 补跑 7-31 只重估 100.00；取消日 C 之前的 cutoff 核对仍含原重估，C 起不含 | 集成测试 | 全平台 | FX-AC-14 |
+| 8 | 范围与截至：三个范围分开运行、分开凭证；空计划（D796）：`gl` 与无外币项的 `items` 预览返回 `empty: true` 与指纹，用该指纹确认得 `runId: null`、六张相关表行数不变；空预览之后新开一张外币发票再确认 → `FX_RATE_STALE`、不写入；空计划缺期末汇率不报错；`cash` 补跑：7-31 有 100.00 USD、8-03 再入 50.00，8-05 补跑 7-31 只重估 100.00；取消日 C 之前的 cutoff 核对仍含原重估，C 起不含 | 集成测试 | 全平台 | FX-AC-14 |
 | 9 | 核对：例 3 每一步（含两次重估，U 由 `FX` 适配器产生）之后 AP/AR 差额 0、`otherSourceMinor` 0；没有回执（模块为 NULL）的凭证仍计入 `otherSourceMinor`；没有任何 FX 旁表行的现有夹具，核对结果与基线逐字段相同 | 集成测试 | 全平台 | FX-AC-15 |
 | 10 | 设置与汇率：缺设置 `FX_POLICY_MISSING`、缺期末汇率 `FX_RATE_MISSING`，均无写入；补跑旧日期取当时生效的设置版本并记 `settings_revision`；运行后把设置生效日回插到 ≤ 运行日，报 `FX_SETTINGS_BACKDATED`（运行已取消也拒）；预览后新增期末汇率版本或新增结算，再确认报 `FX_RATE_STALE`、不写入 | 集成测试 | 全平台 | FX-AC-10 |
 | 11 | 适配器：`FX` 凭证只能过 AP/AR 控制科目与普通科目，期间模块 `trade` 已关闭时被拒；没有登记 `FX` 时（回归保护）`journalError("adapter","manual")` 不变 | 集成测试 | 全平台 | §7.2 |
 | 12 | HTTP：六个端点各成功一条；每个新错误码一条；分页上限；错误响应形状同现有 FX 路由 | HTTP 测试 | 全平台 | FX-AC-18 |
+| 12b | 生产接线冒烟：经生产 worker 运行时（真实 `workers/entry.ts` 构造的服务、`executor` 绑定、`http/index.ts` 注册，不注入路由替身）完成一次 `items` 预览 → 确认 → 取消，以及一次带新错误码参数的拒绝（参数完整跨过 worker 边界） | HTTP 测试（生产接线） | 全平台 | 评审 #552 |
 | 13 | 打包（D695）：`packages/web` 不改；PR 贴 masked gzip-9 逐 chunk 差额，全部 ±0；若因 core 契约桶新增导出产生 D787 类的别名漂移，按 D787 的证据条件说明并请协调者记额度 | CI 打包报告 | Windows + Linux CI | D695 |
 | 14 | Full 通过；新测试文件单文件 ≤ 25 s（D15）并登记分片权重 | CI | Linux CI | D15 |
 
@@ -163,7 +166,7 @@
 | 3 | `npx vitest run packages/infra/test/fx-revaluation-batches.test.ts` | 本机 + CI | QA |
 | 4–6 | `npx vitest run packages/infra/test/fx-revaluation-cancel.test.ts` | 本机 + CI | QA |
 | 9 | `npx vitest run packages/infra/test/fx-reconciliation-revaluation.test.ts` | 本机 + CI | QA |
-| 12 | `npx vitest run packages/infra/test/http/fx-revaluation.test.ts` | 本机 + CI | QA |
+| 12、12b | `npx vitest run packages/infra/test/http/fx-revaluation.test.ts` | 本机 + CI | QA |
 | 13 | 打包预算脚本（masked gzip-9 逐 chunk 表） | Windows 本机 + CI | Reviewer |
 | 14、门禁 | push Full；`npm run typecheck`、`npx biome ci .`、`npm run check:boundaries` | 本机 + CI | Reviewer |
 

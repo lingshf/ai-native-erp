@@ -646,7 +646,7 @@ CREATE TABLE fx_revaluation_journals (
 | [FX-07](tasks/FX-07-fx-revaluation.md) | 迁移 C；重估三范围；`FX` 适配器；核对计入 `FX` | FX-06 | 迁移 C、`application/fx-revaluation*.ts`、`posting-adapters.ts`、`journals.ts:90`、`trade-reporting-reconciliation.ts:54-57` | **是（C）** | 是 | 否 |
 | FX-08 | 单据币种与汇率、结算、重估页、账龄按币种 | FX-06、FX-07 | `packages/web/src/trade-*`、`FxRevaluation*.tsx` | 否 | 是（e2e） | 是 |
 | FX-09 | 迁移 D；报告币 | FX-07 | 迁移 D、`application/journals.ts`、报表读 | **是（D）** | 是 | 否 |
-| [FX-10](tasks/FX-10-fx-bench.md) | bench F1–F5（分 FX-10a、FX-10b，D794） | FX-07（F4）；F1 可在 FX-02 后先做 | `packages/infra/bench/fx.ts`、`.github/workflows/bench.yml` | 否 | 否 | 否 |
+| [FX-10](tasks/FX-10-fx-bench.md) | bench F1–F5（分 FX-10a、FX-10b，D794） | FX-10b：FX-10a、FX-06（F3）、FX-07（F4）；FX-10a 现在可做 | `packages/infra/bench/fx.ts`、`.github/workflows/bench.yml` | 否 | 否 | 否 |
 
 迁移串行：A（FX-02）→ B（FX-04）→ C（FX-07）→ D（FX-09），并且按 D685 与 TAX-02、INV-B/INV-C 的迁移片也不同时在途。可并行：FX-01 与 FX-02 的迁移、存储准备（FX-02 的服务集成与合并在 FX-01 之后）；FX-03 与 FX-04 之后的非迁移片；FX-10 的 F1 与 FX-03。FX-05、FX-06 改贸易热点，不与同样改 `application/trade-documents.ts` 的任务并行。
 

@@ -7,6 +7,8 @@
   - infra 修改：`packages/infra/src/storage/trade-master.ts`（读写列映射）；
   - web 修改（D792 从 INV-18 移入）：`packages/web/src/trade-master/trade-draft.ts`（字段表、`nullable`、`accountsByProductType`）、`packages/web/src/trade-master/account-picker.tsx`（两个可选科目的过滤规则）、`packages/web/src/ui/trade-labels.ts`（中英两个字段名）；
   - 测试修改（现有库存商品夹具补两科目，不新增文件）：`packages/core/test/domain/trade-master.test.ts`、`packages/infra/test/http/trade-master.test.ts`、`packages/infra/test/application/trade-inventory-issue.test.ts`、`packages/infra/test/application/trade-order-stock-invoicing.test.ts`、`packages/infra/test/inventory-migration.test.ts`、`packages/infra/test/storage/inventory-counts.test.ts`、`packages/infra/test/support/inventory-ledger.ts`、`packages/infra/test/support/trade-gui/seed.ts`、`packages/web/test/trade-master-stock.test.tsx`、`packages/web/test/trade-master.test.tsx`、`packages/web/test/trade-orders-fixtures.ts`、`packages/web/test/trade-orders-stock.test.tsx`、`packages/web/test/trade-invoices.test.tsx`、`packages/web/test/trade-quotes.test.tsx`（`git grep -ln cogsAccount` 在 `21046cb` 上的结果；只在**写入**库存商品的夹具补字段，直接插行或只读的保持不变，开工时在实际 base 上重跑并在 PR 中贴清单）；
+  - **生产 Bench 写入方**（评审 #552）：`packages/infra/bench/inventory-fixture.ts` 的 `stockProduct`（`:82-99`）经生产 `trade.save` 写库存商品（`:104`、`:220`），不是直接插行；不补两科目，`inventory` Bench 作业会在夹具准备阶段失败。本任务给 `stockProduct` 补 `shrinkageAccount: COGS_ACCOUNT`（`5100`，EXPENSE 普通科目，`:36`）与 `overageAccount: "4000"`（REVENUE 普通科目，trade 夹具 `trade-fixture.ts:210`）；`:103` 注释所说的“其余为第一条的 SQL 复制”若按列名复制，同步带上两列。其他 bench 文件的 `trade.save` 只写条款、档案与伙伴（`trade-adjustments.ts:63,76,89`），不写库存商品；
+  - **历史演示脚本**：`docs/demo/v0.23.0/scripts/run-demo.mjs:39` 写旧请求体。它是 v0.23.0 发布的留档，钉在该版本运行（不在任何 CI 或现行调用方中），**不改**；下一次发布的演示脚本由发布经理按当时的契约重写；
   - 受影响的 e2e：`e2e/` 不直接引用商品科目（`git grep -n cogsAccount -- e2e` 无结果）；经 `trade-gui/seed.ts` 建库存商品的 e2e 随该夹具一起改好；
   - 受影响的文档：`docs/user/` 的商品字段说明随 INV-18 统一写（§16.14），本任务只改界面文案；
   - **不涉及**：盘点编排（INV-17）、库存页与盘点页签（INV-18）、`packages/web/src/App.tsx`、迁移。
@@ -55,7 +57,7 @@
 
 ## 范围
 
-契约、领域校验、存储映射、商品表单两个字段与文案，以及现有写入库存商品的夹具补字段。
+契约、领域校验、存储映射、商品表单两个字段与文案，现有写入库存商品的测试夹具与生产 Bench 夹具（`bench/inventory-fixture.ts`）补字段。
 
 ## 入口参数与异常
 
@@ -75,7 +77,8 @@
 | 4 | 迁移前库存商品（两列为空的行）读出两字段为 `null`；保存后的配置历史快照含两字段；不带两字段的旧请求体解析为 `null`（随后按 1 被拒） | 集成 | 全平台 | `infra/test/http/trade-master.test.ts` |
 | 5（D792） | 表单：库存商品显示两个必填下拉，选项只含合规科目（盘亏仅 EXPENSE 普通科目，盘盈 EXPENSE 或 REVENUE 普通科目）；费用、服务商品不显示；未填时按现有必填科目的方式标出字段、不提交；填好后保存成功，提交体含两字段；服务端 `data.shrinkageAccount` / `data.overageAccount` 的 `account` 错误显示在对应字段 | 组件测试 | 全平台 | `web/test/trade-master-stock.test.tsx` |
 | 6 | 现有库存相关测试与 e2e 全部通过（夹具已补两科目），无其他断言改动 | CI | Linux CI | Full |
-| 7（INV-AC-44，D695） | 打包：PR 报告实际 base → head 的 masked gzip-9 逐 chunk 差额；商品主数据 chunk ≤ +200 B，首屏与其他 chunk ±0（契约 schema 例外须协调者额度，见“打包预算”） | CI 打包报告 | Windows + Linux CI | 预算脚本 |
+| 6b | 生产 Bench：在 PR head 上手动触发 Bench 工作流，`inventory` 作业（`node packages/infra/bench/inventory.ts`）夹具准备与全部场景通过，预算常量无改动 | Bench 运行链接 | Linux CI | `bench.yml` `inventory` 作业 |
+| 7（INV-AC-44，D695、D795） | 打包：PR 报告实际 base → head 的 masked gzip-9 逐 chunk 差额；商品主数据 chunk ≤ +200 B，首屏与其他 chunk ±0；只来自 D795 两个来源（契约 schema、四条字段文案）的非零差额须协调者额度后才能合并，见“打包预算” | CI 打包报告 | Windows + Linux CI | 预算脚本 |
 
 ## 打包预算（D695）
 
@@ -84,7 +87,10 @@
 - **商品主数据 chunk**（TradeMaster 路由闭包）：≤ +200 B masked gzip-9（`inventory-design.md:1073`：两个科目选择框，复用 `account-picker.tsx`）。
 - **首屏**：±0（INV-AC-44）。
 - **其他 chunk**：±0。
-- **唯一可预见的例外**：契约 `product` 两字段的 schema 字节会进入所有引用 `@erp/core/contracts` 中 trade-master schema 的 chunk。INV-14 #547 的首屏增长就来自同类契约 schema（D791）。若实测首屏或其他 chunk 因此非零，PR 须逐 chunk 列出差额并说明只来自这两字段 schema，由协调者按 D695 记一次性额度（同 D790/D791 的形式）后才能合并；未获额度不得合并。商品主数据 chunk 的 200 B 上限不因此放宽。
+- **可预见的例外（D795）**：两个来源会进入商品主数据之外的 chunk，都是已知且必要的：
+  1. 契约 `product` 两字段的 schema 字节，进入所有引用 trade-master schema 的 chunk（INV-14 #547 的首屏增长同类，D791）；
+  2. 四条字段文案（中英各两条）。文案放在 `trade-labels.ts`，与现有商品字段文案 `:93-94`、`:361-362` 同处：表单按 `trade.<字段>` 键统一取名（`trade-field.tsx:53` 一路），拆到懒加载文件会让这两个字段成为唯一的特例。`trade-labels.ts` 由入口 `ui/labels.ts:10` 导入，属于首屏闭包（`inventory-design.md:570` 已记），所以首屏会增加约四条短文案的字节。
+- 规则：首屏与其他 chunk 仍按 ±0 判定，直到协调者按 D695 为本 PR 的确切合并基记一次性额度。PR 须逐 chunk 列差额，并用去压缩后的差异证明非零增量只来自上面两个来源（无表单代码、样式进入首屏或其他 chunk）；未获额度不得合并。商品主数据 chunk 的 +200 B 上限不因此放宽。
 
 ## 性能考虑
 
@@ -109,6 +115,7 @@
 | 1–4 | `npx vitest run packages/core/test/domain/trade-master.test.ts packages/infra/test/http/trade-master.test.ts` | 本机 + CI | QA |
 | 5 | `npx vitest run packages/web/test/trade-master-stock.test.tsx` | 本机 + CI | QA |
 | 6 | Full（CI） | CI | QA |
+| 6b | Bench 工作流 `workflow_dispatch`（ref = PR head）的 `inventory` 作业 | Linux CI | QA |
 | 7 | 打包预算脚本（masked gzip-9，PR 正文贴逐 chunk 表） | Windows 本机 + CI | Reviewer |
 | 门禁 | `npm run typecheck`、`npx biome ci .`、`npm run check:boundaries` | 本机 + CI | Reviewer |
 
@@ -119,7 +126,7 @@
 - [x] 3 依赖与 [§16.17](../inventory-design.md#1617-切片) 一致；INV-14 已合并
 - [x] 4 新增 CSS：无
 - [x] 5 转述带原限定语
-- [x] 6 共享单文件已列入冲突域（含 14 个夹具文件）
+- [x] 6 共享单文件已列入冲突域（含 14 个夹具文件与生产 Bench 写入方 `inventory-fixture.ts`）
 - [x] 7 入口参数：见“入口参数与异常”
 - [x] 8 已通读 §4–§6、§15、§16 与 D646–D662、D756
 - [x] 9 导航与历史：不适用
@@ -130,7 +137,7 @@
 - [x] 14 命令在开工 base 上重跑并贴输出
 - [x] 15 门禁“无法判定”按失败处理
 - [x] 16 测试满载耗时：不新增测试文件；改动文件单文件 ≤ 25 s（D15）
-- [x] 17 预算不矛盾：商品主数据 ≤ +200 B 从 INV-18 移入，INV-18 验收 6 已删去该项；契约 schema 例外需协调者额度
+- [x] 17 预算不矛盾：商品主数据 ≤ +200 B 从 INV-18 移入，INV-18 验收 6 已删去该项；文案放在入口闭包的 `trade-labels.ts`，与契约 schema 一同按 D795 需协调者额度
 - [x] 18 设计阶段质量项四项已填
 - [x] 19 每条验收有证据类型与平台；用户文档随 INV-18
 - [x] 20 合并后检查：INV-18 书已同步删去商品表单（D792）
