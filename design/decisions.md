@@ -809,3 +809,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D777 | 表 | 不新增跨法人的全局币种精度约束 | [design/tasks/S36.md:194](tasks/S36.md) |
 | D778 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
 | D779 | 表 | INV-12 的 INV-AC-28 接受实测：TradeAdjustments 路由 chunk +1399 B gz… | [design/tasks/S36.md:195](tasks/S36.md) |
+| D780 | 表 | 取消头寸事件（结算或支付）的会计日期：除 R13 引用的 R6（期间 `open` 且已准入 `tax` | [design/tasks/S36.md:196](tasks/S36.md) |
