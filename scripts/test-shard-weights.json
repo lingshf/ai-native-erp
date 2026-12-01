@@ -107,6 +107,7 @@
   "packages/infra/test/application/trade-inventory-issue.test.ts": 4000,
   "packages/infra/test/application/trade-inventory-receipt.test.ts": 3000,
   "packages/infra/test/application/trade-inventory-return-cancel.test.ts": 6000,
+  "packages/infra/test/application/trade-inventory-return-replay.test.ts": 2000,
   "packages/infra/test/application/trade-inventory-return.test.ts": 4000,
   "packages/infra/test/application/trade-reporting-inventory.test.ts": 8000,
   "packages/infra/test/http/inventory-errors.test.ts": 30,

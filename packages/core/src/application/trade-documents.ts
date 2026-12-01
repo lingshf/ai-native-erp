@@ -164,10 +164,12 @@ export interface TradeDocumentRepository {
       readonly creditedMicros: bigint;
     }[]
   >;
+  /** Current configs, or with `at` each code's latest history snapshot recorded by then. */
   tradeConfigsByCodes<K extends TradeConfig["kind"]>(
     company: string,
     kind: K,
     codes: readonly string[],
+    at?: string,
   ): Promise<readonly TradeConfig<K>[]>;
   tradeDocument(company: string, documentId: string): Promise<TradeDocumentRecord | null>;
   tradeDocumentByReceipt(company: string, key: string): Promise<TradeDocumentRecord | null>;

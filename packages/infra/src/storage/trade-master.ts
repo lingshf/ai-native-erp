@@ -24,6 +24,10 @@ function decode(value: unknown): TradeConfig {
   if (!parsed.success) throw new StorageError("STORAGE_FAILURE");
   return parsed.data;
 }
+/** A trade_config_history snapshot column as the config it recorded. */
+export function tradeConfigSnapshot(value: unknown): TradeConfig {
+  return decode(json(value));
+}
 export function tradeConfigRow(kind: TradeKind, row: Row): TradeConfig {
   const base = { name: row.name, from: row.valid_from, to: row.valid_to };
   const data =
@@ -159,7 +163,7 @@ export function tradeRepository(db: Connection): TradeRepository {
           "SELECT snapshot FROM trade_config_history WHERE company_id=? AND kind=? AND config_key=? AND recorded_at<=? ORDER BY recorded_at DESC,revision DESC LIMIT 1",
           [company, kind, code, at],
         );
-        return rows[0] ? decode(json(rows[0].snapshot)) : null;
+        return rows[0] ? tradeConfigSnapshot(rows[0].snapshot) : null;
       }
       const rows = await db.query(
         `SELECT * FROM ${tradeTables[kind]} WHERE company_id=? AND code=?`,

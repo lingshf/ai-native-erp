@@ -50,7 +50,8 @@ interface CostedReturn {
   readonly line: InventoryReturnSource;
   readonly entries: readonly InventoryReturnEntry[];
   readonly cost: number;
-  readonly cogsAccount: string;
+  /** Null for a purchase return whose cost equals its credited price: nothing goes to COGS. */
+  readonly cogsAccount: string | null;
 }
 
 /**
@@ -77,14 +78,14 @@ export async function planInventoryReturn(
 /** D697: each line takes from the one layer its receipt opened; a short layer is refused. */
 async function purchaseReturns(
   ctx: TradeActionContext,
-  { invoice, returns }: InventoryReturnInput,
+  { invoice, returns, prices }: InventoryReturnInput,
 ): Promise<CostedReturn[]> {
   const sequences = returns.map((line) => line.movement.sequence);
   const layers = await ctx.repo.inventoryLayers(ctx.companyCode, sequences);
   ctx.dependencies.push(layers);
-  const costed: CostedReturn[] = [];
-  for (const line of returns) {
-    const layer = required(layers.find((item) => item.sequence === line.movement.sequence) ?? null);
+  const bySequence = new Map(layers.map((layer) => [layer.sequence, layer]));
+  const costs = returns.map((line) => {
+    const layer = required(bySequence.get(line.movement.sequence) ?? null);
     const result = purchaseReturnCost(layer, line.quantityMicros);
     if (!result.ok)
       throw new TradeInventoryError(INVENTORY_RETURN_LAYER_SHORT, `lines.${line.index}.quantity`, {
@@ -92,27 +93,41 @@ async function purchaseReturns(
         available: formatMicros(BigInt(result.availableMicros)),
         required: formatMicros(BigInt(result.requiredMicros)),
       });
-    const entry = returnEntry("purchase_return", line, layer.inventoryAccount, result.costMinor);
-    const cogsAccount = await purchaseCogsAccount(ctx, invoice, layer.product);
-    costed.push({ line, entries: [entry], cost: result.costMinor, cogsAccount });
-  }
-  return costed;
+    const residual = result.costMinor !== required(prices.get(line.sourceLineId) ?? null).price;
+    return { line, layer, cost: result.costMinor, residual };
+  });
+  const withResidual = distinct(
+    costs.filter((item) => item.residual).map((item) => item.layer.product),
+  );
+  const cogsAccounts = await purchaseCogsAccounts(ctx, invoice, withResidual);
+  return costs.map(({ line, layer, cost }) => ({
+    line,
+    entries: [returnEntry("purchase_return", line, layer.inventoryAccount, cost)],
+    cost,
+    cogsAccount: cogsAccounts.get(layer.product) ?? null,
+  }));
 }
 
-/** §15.6: the rounding difference goes to the product's cost of sales as the invoice saw it. */
-async function purchaseCogsAccount(
+/**
+ * §15.6: the rounding difference goes to each product's cost of sales as the invoice saw it, read
+ * in one statement for the products that have a difference and not at all when none has one.
+ */
+async function purchaseCogsAccounts(
   ctx: TradeActionContext,
   invoice: TradeDocumentRecord,
-  product: string,
-): Promise<string> {
-  const config = await ctx.repo.tradeConfig(
+  products: readonly string[],
+): Promise<ReadonlyMap<string, string>> {
+  if (!products.length) return new Map();
+  const codes = [...products].sort();
+  const configs = await ctx.repo.tradeConfigsByCodes(
     ctx.companyCode,
     "tradeProduct",
-    product,
+    codes,
     invoice.postedAt,
   );
-  ctx.dependencies.push(config);
-  return required(config?.kind === "tradeProduct" ? (config.data.cogsAccount ?? null) : null);
+  ctx.dependencies.push(configs);
+  const accounts = new Map(configs.map((config) => [config.code, config.data.cogsAccount ?? null]));
+  return new Map(codes.map((code) => [code, required(accounts.get(code) ?? null)]));
 }
 
 /** D698: each line takes back its issue's consumptions newest first, one entry per account. */
@@ -125,9 +140,15 @@ async function salesReturns(
   const consumptions = await repo.inventoryConsumptions(company, sequences);
   const returned = await repo.inventoryReturnedQuantities(company, sequences);
   ctx.dependencies.push(consumptions, [...returned]);
+  const byIssue = new Map<number, (typeof consumptions)[number][]>();
+  for (const consumption of consumptions) {
+    const own = byIssue.get(consumption.movementSequence);
+    if (own) own.push(consumption);
+    else byIssue.set(consumption.movementSequence, [consumption]);
+  }
   return returns.map((line) => {
     const issue = line.movement.sequence;
-    const own = consumptions.filter((consumption) => consumption.movementSequence === issue);
+    const own = byIssue.get(issue) ?? [];
     const plan = salesReturnPlan(own, returned.get(issue) ?? 0, line.quantityMicros);
     // The credit quantity check already caps returns at the issued quantity.
     if (!plan.ok) tradeDocumentError(`lines.${line.index}.quantity`, "quantity");
@@ -177,12 +198,12 @@ async function postReturns(
       minor: inventorySign * entry.costMinor,
     })),
   );
-  const cogs = costed.map(({ line, cost, cogsAccount }) => ({
-    account: cogsAccount,
-    role: "cogsAccount" as const,
-    dimensions: priceOf(line).dimensions,
-    minor: side === "AR" ? -cost : cost - priceOf(line).price,
-  }));
+  const cogs = costed.flatMap(({ line, cost, cogsAccount }) => {
+    const minor = side === "AR" ? -cost : cost - priceOf(line).price;
+    if (minor === 0) return [];
+    const account = required(cogsAccount);
+    return [{ account, role: "cogsAccount" as const, dimensions: priceOf(line).dimensions, minor }];
+  });
   const postings: InventoryReturnAmount[] = inventoryReturnPostings([...inventory, ...cogs]);
   for (const { account, role, dimensions, minor } of postings) {
     await ctx.account(account, role, side);
