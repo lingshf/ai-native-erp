@@ -1,12 +1,14 @@
-// INV-17a AC18 (D809, D657): 029 makes journal_id nullable for zero-cost count movements only.
-// Both upgrade paths keep every inventory row, the schema object list and the layer/consumption
-// triggers; each new rule takes one valid and rejects one invalid write.
+// INV-17a AC18 (D809, D657): 029 lets only zero-cost count movements lack a journal. Both upgrade
+// paths (the adjacent one from fixed 028) keep inventory rows, schema objects and triggers.
 import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { latestMigrationVersion } from "../../src/storage/migrations.ts";
+import {
+  fxRevaluationMigrationVersion,
+  latestMigrationVersion,
+} from "../../src/storage/migrations.ts";
 import {
   insertCountEventRow,
   insertCountLineRow,
@@ -39,7 +41,6 @@ type Db = Database.Database;
 const clean = { foreignKeyCheck: [], integrityCheck: "ok" };
 const seededKinds =
   "count_shortage count_shortage_reversal count_surplus issue issue_reversal purchase_return purchase_return_reversal receipt sales_return sales_return_reversal";
-const previousVersion = latestMigrationVersion - 1;
 let directory: string;
 const sources = { trade: "", stock: "", counted: "" };
 
@@ -120,14 +121,10 @@ async function olderCopy(source: string, version: number, name: string): Promise
   });
   return filename;
 }
+const layerTriggersSql =
+  "SELECT name,sql FROM sqlite_schema WHERE tbl_name IN ('inventory_layers','inventory_consumptions') AND type='trigger' ORDER BY name";
 const triggerSql = (filename: string) =>
-  readOnly(filename, (db) =>
-    db
-      .prepare(
-        "SELECT name,sql FROM sqlite_schema WHERE tbl_name IN ('inventory_layers','inventory_consumptions') AND type='trigger' ORDER BY name",
-      )
-      .all(),
-  );
+  readOnly(filename, (db) => db.prepare(layerTriggersSql).all());
 /** Both layer and consumption triggers still refuse an issue layer and a receipt consumption. */
 function expectInventoryTriggers(filename: string) {
   withDb(filename, (db) => {
@@ -160,8 +157,9 @@ describe("029 upgrade paths", () => {
   });
 
   it("adjacent fidelity from 028", async () => {
-    const filename = await olderCopy(sources.counted, previousVersion, "adjacent");
-    expect(schemaVersion(filename)).toBe(previousVersion);
+    // A fixed 028, not latest - 1, so this populated rebuild still runs once 030 exists.
+    const filename = await olderCopy(sources.counted, fxRevaluationMigrationVersion, "adjacent");
+    expect(schemaVersion(filename)).toBe(fxRevaluationMigrationVersion);
     const objects = schemaObjects(filename);
     const before = inventoryTables(filename);
     const kinds = new Set(before.inventory_movements.map((row) => (row as { kind: string }).kind));
