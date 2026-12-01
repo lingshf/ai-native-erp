@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { FxRateDto } from "@erp/core/contracts";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { FxText } from "../ui/fx-labels.ts";
@@ -26,15 +26,24 @@ export function RateEntry({ t, company, type, currency, onSaved, onAddCurrency }
   const [factor, setFactor] = useState("1");
   const [note, setNote] = useState("");
   const [tried, setTried] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const saveButton = useRef<HTMLButtonElement>(null);
   const save = useWrite(
     () => postRate(company, { type, currency, validFrom, rate, factor: Number(factor), note }),
     (row) => {
       setRate("");
       setNote("");
       setTried(false);
+      setSaved(true);
       onSaved(row);
     },
   );
+  // The pending save disables [Save] and drops its focus; a success hands it back (AC 8a).
+  useEffect(() => {
+    if (!saved || save.pending) return;
+    setSaved(false);
+    saveButton.current?.focus();
+  }, [saved, save.pending]);
   const problem = useProblem(save.error);
   const hint = (tried && rate === "") || !decimalText.test(rate) ? t("fx.rateHint") : null;
   const submit = (event: FormEvent) => {
@@ -66,7 +75,7 @@ export function RateEntry({ t, company, type, currency, onSaved, onAddCurrency }
         {(aria) => <input {...aria} maxLength={200} {...text(note, setNote)} />}
       </Field>
       <div className="ui-form-actions">
-        <button type="submit" className="btn btn-primary" disabled={save.pending}>
+        <button ref={saveButton} type="submit" className="btn btn-primary" disabled={save.pending}>
           {t("fx.save")}
         </button>
       </div>

@@ -143,15 +143,21 @@ describe("FX-03 currency register", () => {
 });
 
 describe("FX-03 rate entry", () => {
-  it("AC 3: a same-day save is the next version; the older one is greyed and named", async () => {
+  it("AC 3/8a: a same-day save is the next version, the older one is greyed, focus returns to [Save]", async () => {
     const requests = start();
     expect(
       await screen.findByText(t("fx.noRates", { currency: "USD", type: "即期" })),
     ).toBeTruthy();
-    await saveRate("0.91234567");
-    await screen.findByText(t("fx.saved", { date: "2026-07-01", n: 1 }));
-    await saveRate("0.91");
-    await screen.findByText(t("fx.saved", { date: "2026-07-01", n: 2 }));
+    const saveButton = () => screen.getByRole("button", { name: t("fx.save") });
+    for (const [rate, n] of [
+      ["0.91234567", 1],
+      ["0.91", 2],
+    ] as const) {
+      input("fx-rate").focus();
+      await saveRate(rate);
+      await screen.findByText(t("fx.saved", { date: "2026-07-01", n }));
+      await waitFor(() => expect(document.activeElement).toBe(saveButton()));
+    }
     await waitFor(async () => expect(await versionRows()).toHaveLength(2));
     const [v1, v2] = (await versionRows()) as [HTMLElement, HTMLElement];
     expect(v1.textContent).toContain("0.91234567");
