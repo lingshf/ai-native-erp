@@ -5,6 +5,7 @@ import { masterRequest } from "./master-data-client.ts";
 import { formatMinor } from "./reports-data.ts";
 import { label, type Preferences } from "./ui/index.ts";
 import { adjustmentTeaching } from "./ui/trade-adjustment-teaching.ts";
+import { returnLabels } from "./ui/inventory-return-labels.ts";
 import { partyFilterLabels } from "./ui/trade-adjustment-filter-labels.ts";
 import { useInvoiceLeaveGuard } from "./trade-invoices/use-invoice-leave-guard.ts";
 import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
@@ -30,6 +31,7 @@ import "./pages/trade-settlements.css";
 export function TradeAdjustments({ preferences }: { preferences: Preferences }) {
   const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
     label(preferences.language, key);
+  const r = returnLabels[preferences.language];
   const [selected, setSelected] = useState("");
   const [guard, setGuard] = useState({ busy: false, unsaved: false });
   useInvoiceLeaveGuard(guard, t("trade.leaveConfirm"));
@@ -80,7 +82,7 @@ export function TradeAdjustments({ preferences }: { preferences: Preferences }) 
           </>
         }
       />
-      <MessageBar tone="info">{t("tadj.boundary")}</MessageBar>
+      <MessageBar tone="info">{r.boundary}</MessageBar>
       {companies.isError && (
         <MessageBar tone="danger" role="alert">
           {t("master.error")}
@@ -108,18 +110,20 @@ function ActionEntry({
   onGuard: (guard: Guard) => void;
 }) {
   const t: T = (key) => label(preferences.language, key);
+  const r = returnLabels[preferences.language];
   const money = (minor: number) => formatMinor(minor, preferences.language, company.scale);
   const entry = {
     ...useActionDraft(company, onGuard),
     ...useActionItems(company),
     company,
     t,
+    r,
   };
   const previewLines = usePreviewLines(entry.preview);
   const { saved, draft, locked, busy, uncertain, storageFailed, preview, receipt, page } = entry;
   const run = (confirm: boolean) => void runAction(entry, confirm);
   const change = (patch: Partial<Draft>) => changeDraft(entry, patch);
-  const view = { t, money, draft, rows: entry.rows, change };
+  const view = { t, r, money, draft, rows: entry.rows, change };
   const result = receipt ?? preview;
   const irreversible = draft.kind === "cancel" || draft.kind === "reverse";
   return (
@@ -144,7 +148,7 @@ function ActionEntry({
       )}
       {receipt && <ReceiptBar t={t} receipt={receipt} />}
       <TeachingTip teaching={preferences.teaching} title={t("master.teachingTitle")}>
-        {adjustmentTeaching(preferences.language, t("tadj.teaching"))}
+        {adjustmentTeaching(preferences.language, r.teaching)}
       </TeachingTip>
       <ActionGeneralTab view={view} locked={locked} />
       <ActionAllocationTab
@@ -162,6 +166,7 @@ function ActionEntry({
       {result && (
         <ActionResultTab
           t={t}
+          r={r}
           money={money}
           result={result}
           preview={preview}

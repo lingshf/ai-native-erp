@@ -48,7 +48,7 @@ function PartyFilterField({ filter }: { filter: PartyFilterInput }) {
 type Line = ActionView["draft"]["lines"][number];
 
 function CreditLine({ view, line, index }: { view: ActionView; line: Line; index: number }) {
-  const { t, draft, rows, change } = view;
+  const { t, r, draft, rows, change } = view;
   const update = (patch: Partial<Line>) =>
     change({
       lines: draft.lines.map((line, i) => (i === index ? { ...line, ...patch } : line)),
@@ -74,7 +74,7 @@ function CreditLine({ view, line, index }: { view: ActionView; line: Line; index
       </div>
       {returnsGoods(rows, draft.sourceId, line.sourceLineId) && (
         <div>
-          <Badge tone="info">{t("tadj.returnTag")}</Badge>
+          <Badge tone="info">{r.returnTag}</Badge>
         </div>
       )}
       <button
@@ -158,7 +158,7 @@ export function ActionAllocationTab({
   return (
     <FastTab id="tadj-allocation" title={t("tadj.allocation")}>
       <fieldset disabled={locked} className="tadj-allocation">
-        {draft.kind === "credit" && <p className="tadj-hint">{t("tadj.creditHint")}</p>}
+        {draft.kind === "credit" && <p className="tadj-hint">{view.r.creditHint}</p>}
         {draft.kind === "reverse" && <p className="tadj-hint">{t("tadj.reverseHint")}</p>}
         <div className="ui-form-grid">
           {draft.kind !== "advance" && <PartyFilterField filter={filter} />}

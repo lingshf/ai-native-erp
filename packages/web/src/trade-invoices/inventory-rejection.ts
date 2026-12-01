@@ -13,13 +13,12 @@ export type InventoryRejection =
   | { reason: "INVENTORY_CANCEL_ORDER"; laterDocuments: string[]; laterCredits: string[] }
   | { reason: "INVENTORY_CREDIT_UNSUPPORTED" };
 
+// Rejections the invoice page can meet; the adjustments-only ones are worded in the lazy
+// `ui/inventory-return-labels.ts` (INV-12) so the entry chunk does not carry them.
 export const rejectionKey = {
   INVENTORY_DATE_ORDER: "tinv.issue.inventoryDateOrder",
   INSUFFICIENT_STOCK: "tinv.issue.inventoryInsufficientStock",
-  INVENTORY_RETURN_LAYER_SHORT: "tinv.issue.inventoryReturnLayerShort",
-  INVENTORY_CANCEL_ORDER: "tinv.issue.inventoryCancelOrder",
-  INVENTORY_CREDIT_UNSUPPORTED: "tinv.issue.inventoryCreditUnsupported",
-} as const satisfies Record<InventoryRejection["reason"], string>;
+} as const;
 
 const rejectionKeys: ReadonlySet<string> = new Set(Object.values(rejectionKey));
 /** Whether an issue key is an inventory rejection, whether or not its display facts parsed. */

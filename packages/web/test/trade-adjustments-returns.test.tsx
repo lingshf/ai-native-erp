@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { tradeActionCommandSchema, type TradeActionCommandDto } from "@erp/core/contracts";
 import { App } from "../src/App.tsx";
 import { label, type LabelKey } from "../src/ui/index.ts";
+import { returnLabels } from "../src/ui/inventory-return-labels.ts";
 import { company, fingerprint, response, t, uuid } from "./support/trade-invoice-fixtures.ts";
 
 const totals = { gross: 11300, net: 10000, tax: 1300 };
@@ -85,7 +86,7 @@ function mockApi(answer: Answer = (command) => preview(command, [])) {
   return previews;
 }
 const requests = () => vi.mocked(fetch).mock.calls.length;
-const tags = () => screen.queryAllByText(t("tadj.returnTag"));
+const tags = () => screen.queryAllByText(returnLabels.zh.returnTag);
 const change = (element: HTMLElement, value: string) =>
   fireEvent.change(element, { target: { value } });
 
@@ -170,7 +171,7 @@ describe("inventory returns on the adjustments page", () => {
     const headers = within(table)
       .getAllByRole("columnheader")
       .map((cell) => cell.textContent);
-    expect(headers.slice(-2)).toEqual([t("tadj.returnCost"), t("tadj.marginEffect")]);
+    expect(headers.slice(-2)).toEqual([returnLabels.zh.returnCost, returnLabels.zh.marginEffect]);
     const cells = (row: number) =>
       [...table.querySelectorAll("tbody tr")[row].querySelectorAll("td")].map(
         (cell) => cell.textContent,
@@ -185,7 +186,7 @@ describe("inventory returns on the adjustments page", () => {
       await screen.findByRole("region", { name: t("tadj.result") })
     ).querySelector(".tadj-credit") as HTMLElement;
     expect(within(plainTable).getAllByRole("columnheader")).toHaveLength(4);
-    expect(plainTable.textContent).not.toContain(t("tadj.returnCost"));
+    expect(plainTable.textContent).not.toContain(returnLabels.zh.returnCost);
   });
 
   it.each(["zh", "en"] as const)(
@@ -214,11 +215,9 @@ describe("inventory returns on the adjustments page", () => {
       if (language === "en") change(screen.getByLabelText(t("shell.language")), "en");
       runPreview(language);
       const short = await screen.findByRole("alert");
-      for (const key of [
-        "tinv.issue.inventoryReturnLayerShort",
-        "tinv.inventory.available",
-        "tinv.inventory.required",
-      ] as const)
+      const r = returnLabels[language];
+      expect(short.textContent).toContain(r.layerShort);
+      for (const key of ["tinv.inventory.available", "tinv.inventory.required"] as const)
         expect(short.textContent).toContain(tr(language, key));
       expect(short.textContent).toMatch(/STOCK-A.*3.*4/u);
 
@@ -226,12 +225,11 @@ describe("inventory returns on the adjustments page", () => {
       change(screen.getByLabelText(tr(language, "tadj.source")), stocked.itemId);
       change(screen.getByLabelText(tr(language, "tadj.reason")), "Fictional correction");
       runPreview(language);
-      await waitFor(() =>
-        expect(screen.getByRole("alert").textContent).toContain(
-          tr(language, "tinv.inventory.laterCredits"),
-        ),
-      );
+      await waitFor(() => expect(screen.getByRole("alert").textContent).toContain(r.laterCredits));
+      // Credits only: the headline names credits too, and no later-invoice fact is listed.
       const order = screen.getByRole("alert");
+      expect(order.textContent).toContain(r.cancelOrder);
+      expect(order.textContent).not.toContain(tr(language, "tinv.inventory.laterInvoices"));
       expect(order.textContent).toContain(later.join(", "));
       expect(within(order).queryByRole("link")).toBeNull();
     },
