@@ -5,10 +5,11 @@ import { join } from "node:path";
 import type Database from "better-sqlite3";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { TaxSettlementRepository } from "@erp/core/application";
-import { settlementPlan, type TaxSettlementPlan } from "@erp/core/domain";
+import { settlementPlan, type TaxSettlementGroup, type TaxSettlementPlan } from "@erp/core/domain";
 import {
   company,
   entryModule,
+  expectRawTaxEditsRejected,
   type NetLine,
   paymentAccount,
   seedTaxTemplate,
@@ -39,7 +40,7 @@ beforeAll(async () => {
   templateDirectory = await mkdtemp(join(tmpdir(), "erp-tax02-template-"));
   template = join(templateDirectory, "template.sqlite");
   await seedTaxTemplate(template);
-}, 60_000);
+});
 afterAll(async () => {
   if (templateDirectory) await rm(templateDirectory, { recursive: true, force: true });
 });
@@ -69,6 +70,14 @@ const cancel = (cancels: string, journalId: string | null) => ({
   cancels,
   journalId,
 });
+const statement = (
+  eventId: string,
+  taxPeriod: string,
+  journalId: string | null,
+  groups: readonly TaxSettlementGroup[] = [],
+  amountMinor = 0,
+) => ({ ...event, eventId, taxPeriod, amountMinor, settlementAccount, journalId, groups });
+const settings = { company, settlementAccount, paymentAccount, recordedAt };
 
 /** Posts and stores January's statement with its journal, after the first settings revision. */
 async function settleJanuary() {
@@ -76,60 +85,40 @@ async function settleJanuary() {
   if (!plan.ok) throw new Error("Unexpected settlement failure");
   const journalId = await ledger.postJournal("TAX", monthEnd, netLines(plan));
   await stored(async (repository) => {
-    await repository.insertTaxSettings({ company, settlementAccount, paymentAccount, recordedAt });
-    await repository.insertTaxStatement({
-      ...event,
-      eventId: statementId,
-      taxPeriod: january,
-      amountMinor: plan.amountMinor,
-      settlementAccount,
-      journalId,
-      groups: plan.groups,
-    });
+    await repository.insertTaxSettings(settings);
+    await repository.insertTaxStatement(
+      statement(statementId, january, journalId, plan.groups, plan.amountMinor),
+    );
   });
   return { plan, journalId };
 }
 
 const raw = <T>(use: (db: Database.Database) => T) => withRawDatabase(filename, use);
 
-function expectRawEditsRejected() {
-  const evidence = [
-    "tax_settlement_settings",
-    "tax_position_events",
-    "tax_statement_lines",
-    "tax_statement_details",
-  ];
-  raw((db) => {
-    for (const table of evidence) {
-      const update = db.prepare(`UPDATE ${table} SET company_id=company_id`);
-      expect(() => update.run()).toThrow(/immutable tax evidence/);
-      expect(() => db.prepare(`DELETE FROM ${table}`).run()).toThrow(/immutable tax evidence/);
-    }
-    const claims = db.prepare("UPDATE tax_detail_claims SET event_id=event_id");
-    expect(() => claims.run()).toThrow(/immutable tax claim/);
-    const release = db.prepare("DELETE FROM tax_detail_claims");
-    expect(() => release.run()).toThrow(/released only by a cancel event/);
+/** An invoice, a credit of two units and the credit's cancel: three January TRADE tax details. */
+async function postCreditedInvoice() {
+  const command = invoice();
+  await ledger.steps.post(command);
+  const credit = await ledger.steps.act({
+    ...ledger.steps.actionHeader(),
+    kind: "credit",
+    invoiceId: command.documentId,
+    revision: 1,
+    lines: [{ sourceLineId: "L1", quantity: "2" }],
   });
+  await ledger.steps.cancel(credit.receipt.actionId, command.documentId);
 }
 
 describe("immutability", () => {
   it("rejects edits of the evidence and every event shape tax design §9 forbids", async () => {
     await ledger.steps.post(invoice());
-    const { plan, journalId } = await settleJanuary();
+    const { journalId } = await settleJanuary();
     const payment = { ...event, eventId: paymentId, amountMinor: 1, settlementAccount, journalId };
     await stored(async (repository) => {
       await repository.insertTaxPayment(payment);
-      await repository.insertTaxStatement({
-        ...event,
-        eventId: zeroStatementId,
-        taxPeriod: "2026-02",
-        amountMinor: 0,
-        settlementAccount,
-        journalId: null,
-        groups: [],
-      });
+      await repository.insertTaxStatement(statement(zeroStatementId, "2026-02", null));
     });
-    expectRawEditsRejected();
+    expectRawTaxEditsRejected(filename);
 
     const unjournaled = { ...payment, eventId: "TP-NOJOURNAL", journalId: null };
     await rejected(checkFailed, (repository) =>
@@ -140,18 +129,6 @@ describe("immutability", () => {
     );
     await rejected(likeForLike, (repository) =>
       repository.insertTaxCancel(cancel(zeroStatementId, journalId)),
-    );
-    const zeroGroupWithLine = { ...plan.groups[0], netMinor: 0, details: [] };
-    await rejected(checkFailed, (repository) =>
-      repository.insertTaxStatement({
-        ...event,
-        eventId: "TS-ZEROLINE",
-        taxPeriod: "2026-03",
-        amountMinor: 0,
-        settlementAccount,
-        journalId: null,
-        groups: [zeroGroupWithLine],
-      }),
     );
 
     await stored((repository) => repository.insertTaxCancel(cancel(statementId, journalId)));
@@ -167,16 +144,7 @@ describe("immutability", () => {
 
 describe("detail scope", () => {
   it("keeps the month's TRADE tax lines of invoices, credits and cancels on non-settlement accounts", async () => {
-    const command = invoice();
-    await ledger.steps.post(command);
-    const credit = await ledger.steps.act({
-      ...ledger.steps.actionHeader(),
-      kind: "credit",
-      invoiceId: command.documentId,
-      revision: 1,
-      lines: [{ sourceLineId: "L1", quantity: "2" }],
-    });
-    await ledger.steps.cancel(credit.receipt.actionId, command.documentId);
+    await postCreditedInvoice();
     await ledger.steps.post(
       invoice({ accountingDate: "2026-02-20", documentDate: "2026-02-18", taxDate: "2026-02-19" }),
     );
@@ -204,6 +172,38 @@ describe("detail scope", () => {
     const input = { company, settlementAccount: "1400", paymentAccount, recordedAt };
     await stored((repository) => repository.insertTaxSettings(input));
     expect(await unsettled()).toEqual([]);
+  });
+});
+
+describe("zero groups", () => {
+  it("stores and claims an offsetting group only without a journal line number", async () => {
+    await postCreditedInvoice();
+    const all = await unsettled();
+    const credited = all.find((detail) => detail.netMinor < 0);
+    const details = all.filter((d) => d === credited || d.netMinor === -(credited?.netMinor ?? 0));
+    expect(details).toHaveLength(2);
+    const plan = settlementPlan(details, settlementAccount);
+    if (!plan.ok) throw new Error("Unexpected settlement failure");
+    const [group] = plan.groups;
+    expect(group).toMatchObject({ netMinor: 0, journalLineNo: null });
+    expect(group.details).toHaveLength(2);
+    await stored((repository) => repository.insertTaxSettings(settings));
+
+    const zeroLine = /CHECK constraint failed: \(net_minor=0\)=\(journal_line_no IS NULL\)/;
+    const withLine = [{ ...group, journalLineNo: 1 }];
+    await rejected(zeroLine, (repository) =>
+      repository.insertTaxStatement(statement(zeroStatementId, january, null, withLine)),
+    );
+    await stored((repository) =>
+      repository.insertTaxStatement(statement(zeroStatementId, january, null, [group])),
+    );
+    const [lines, claimed] = raw((db) => [
+      db.prepare("SELECT net_minor, journal_line_no, detail_count FROM tax_statement_lines").all(),
+      db.prepare("SELECT entry_id FROM tax_detail_claims ORDER BY entry_id").pluck().all(),
+    ]);
+    expect(lines).toEqual([{ net_minor: 0, journal_line_no: null, detail_count: 2 }]);
+    expect(claimed).toEqual(details.map((detail) => detail.entryId).sort());
+    expect(await unsettled()).toHaveLength(1);
   });
 });
 

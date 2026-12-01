@@ -39,8 +39,7 @@ beforeAll(async () => {
   directory = await mkdtemp(join(tmpdir(), "erp-tax02-migration-"));
   source = join(directory, "posted.sqlite");
   await postedTradeLedger(source);
-  // A full posted ledger exceeds the default hook timeout under a loaded full suite.
-}, 60_000);
+});
 afterAll(async () => {
   if (directory) await rm(directory, { recursive: true, force: true });
 });

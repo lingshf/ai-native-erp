@@ -2,6 +2,7 @@
 // adapter and the tax settlement repository on a real SQLite connection.
 import { randomUUID } from "node:crypto";
 import Database from "better-sqlite3";
+import { expect } from "vitest";
 import {
   JournalService,
   MasterDataService,
@@ -55,6 +56,27 @@ export function withRawDatabase<T>(filename: string, use: (db: Database.Database
   } finally {
     db.close();
   }
+}
+
+/** Tax design §9: raw edits of the evidence and claims fail, and claims go only by a cancel. */
+export function expectRawTaxEditsRejected(filename: string): void {
+  const evidence = [
+    "tax_settlement_settings",
+    "tax_position_events",
+    "tax_statement_lines",
+    "tax_statement_details",
+  ];
+  withRawDatabase(filename, (db) => {
+    for (const table of evidence) {
+      const update = db.prepare(`UPDATE ${table} SET company_id=company_id`);
+      expect(() => update.run()).toThrow(/immutable tax evidence/);
+      expect(() => db.prepare(`DELETE FROM ${table}`).run()).toThrow(/immutable tax evidence/);
+    }
+    const claims = db.prepare("UPDATE tax_detail_claims SET event_id=event_id");
+    expect(() => claims.run()).toThrow(/immutable tax claim/);
+    const release = db.prepare("DELETE FROM tax_detail_claims");
+    expect(() => release.run()).toThrow(/released only by a cancel event/);
+  });
 }
 
 /** The EXPLAIN QUERY PLAN steps of January's unsettled-details query. */
