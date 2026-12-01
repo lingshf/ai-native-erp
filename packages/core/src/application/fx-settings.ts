@@ -26,7 +26,7 @@ export interface FxSettingsRepository {
   /** The highest revision, which also carries the latest effective_from (dates never go back). */
   latestFxSettings(company: string): Promise<FxSettings | null>;
   insertFxSettings(company: string, settings: FxSettings): Promise<void>;
-  /** The latest FX business day already posted under the settings; null until FX-06/07 post. */
+  /** The latest business day a foreign settlement or apply (FX-06) used the settings; null if none. */
   latestFxSettingsUse(company: string): Promise<string | null>;
 }
 

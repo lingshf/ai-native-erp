@@ -11,6 +11,7 @@ const reasons = {
   FX_RATE_STALE: { code: "CONFLICT", path: "rate", rule: "rateStale" },
   FX_REPORT_CURRENCY_LIMIT: { code: "CONFLICT", path: "totals", rule: "currencyLimit" },
   FX_AMOUNT_ZERO: { code: "INVALID_INPUT", path: "lines", rule: "amountZero" },
+  FX_CASH_CURRENCY: { code: "INVALID_INPUT", path: "cashAccount", rule: "cashCurrency" },
 } as const satisfies Record<
   string,
   { code: DomainErrorCode; path: string; rule: FxFieldIssue["rule"] }

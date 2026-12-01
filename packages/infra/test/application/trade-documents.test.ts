@@ -827,7 +827,7 @@ describe("trade invoices on real SQLite", () => {
     const invalidAdvance = advance();
     await expect(
       service.previewAction({ ...invalidAdvance, currency: "USD" } as TradeActionCommand),
-    ).rejects.toMatchObject({ issue: { rule: "currency" } });
+    ).rejects.toMatchObject({ issue: { rule: "currencyUnknown" } });
     await expect(
       service.previewAction({ ...advance(), actionId: inv.documentId }),
     ).rejects.toMatchObject({ issue: { rule: "duplicate" } });

@@ -42,6 +42,7 @@ export interface FxFieldIssue {
     | "rateStale"
     | "currencyLimit"
     | "amountZero"
+    | "cashCurrency"
     | "profitAndLossAccount"
     | "distinctAccounts";
 }

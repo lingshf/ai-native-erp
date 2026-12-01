@@ -13,6 +13,7 @@ import {
 } from "@erp/core/domain";
 import type { JournalPreview } from "./journals.ts";
 import type { SettlementSelections, SettlementTotals } from "./trade-settlement-allocation.ts";
+import type { SettlementLineAmounts } from "./trade-settlement-fx.ts";
 
 export interface SettlementAccountUse {
   readonly code: string;
@@ -33,6 +34,8 @@ export interface SettlementControlLine {
 export interface SettlementJournalLines {
   readonly lines: JournalInputLine[];
   readonly controlLines: SettlementControlLine[];
+  /** Original-currency minor units per transaction line index; empty when accounting. */
+  readonly txn: Map<number, number>;
 }
 
 /** Accounts to re-check, in order: each item's control account, then the cash and discount accounts. */
@@ -65,6 +68,7 @@ export function settlementAccountRoleInputs(
 /**
  * Every allocated control segment in selection order, then the cash and discount lines; zero
  * amounts are skipped. `controlLines` records each control line's index for the dimension check.
+ * A foreign settlement (`fx`) posts its accounting amounts, then its U and realized lines (FX-06).
  */
 export function settlementJournalLines(
   command: TradeSettlementCommand,
@@ -72,12 +76,21 @@ export function settlementJournalLines(
   { allocations, controls }: SettlementSelections,
   { cash, discount }: SettlementTotals,
   scale: number,
+  fx: SettlementLineAmounts | null = null,
 ): SettlementJournalLines {
   const controlLines: SettlementControlLine[] = [];
   const lines: JournalInputLine[] = [];
+  const txn = new Map<number, number>();
   const ap = command.side === "AP";
-  const push = (account: string, debit: boolean, amount: number, dimensions: DimensionMap) => {
+  const push = (
+    account: string,
+    debit: boolean,
+    amount: number,
+    dimensions: DimensionMap,
+    txnMinor?: number,
+  ) => {
     if (amount === 0) return;
+    if (txnMinor !== undefined) txn.set(lines.length, txnMinor);
     lines.push({
       account,
       debit: debit ? formatMinor(amount, scale) : "",
@@ -86,19 +99,20 @@ export function settlementJournalLines(
       suspense: null,
     });
   };
+  const original = (minor: number) => (fx ? minor : undefined);
   for (const [index, item] of controls.entries())
-    for (const segment of allocations[index].segments) {
-      controlLines.push({ index: lines.length, dimensions: segment.dimensions });
-      push(
-        item.controlAccount,
-        item.kind === "invoice" ? ap : !ap,
-        segment.gross,
-        segment.dimensions,
-      );
+    for (const [at, segment] of allocations[index].segments.entries()) {
+      const amount = fx ? fx.controls[index][at] : segment.gross;
+      if (amount !== 0) controlLines.push({ index: lines.length, dimensions: segment.dimensions });
+      const debit = item.kind === "invoice" ? ap : !ap;
+      push(item.controlAccount, debit, amount, segment.dimensions, original(segment.gross));
     }
-  push(profile.data.cashAccount, controls[0].kind === "invoice" ? !ap : ap, cash, {});
-  push(profile.data.discountAccount, !ap, discount, {});
-  return { lines, controlLines };
+  const cashDebit = controls[0].kind === "invoice" ? !ap : ap;
+  const cashTxn = fx?.cashTxn ? cash : undefined;
+  push(profile.data.cashAccount, cashDebit, fx ? fx.cash : cash, {}, cashTxn);
+  push(profile.data.discountAccount, !ap, fx ? fx.discount : discount, {}, original(discount));
+  for (const line of fx?.extra ?? []) push(line.account, line.debit, line.amount, line.dimensions);
+  return { lines, controlLines, txn };
 }
 
 export function settlementDraft(

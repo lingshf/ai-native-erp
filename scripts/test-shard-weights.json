@@ -158,5 +158,12 @@
   "packages/infra/test/storage/inventory-counts-migration.test.ts": 9000,
   "packages/infra/test/storage/inventory-counts.test.ts": 7000,
   "packages/core/test/application/tax-statement-outcome.test.ts": 23000,
-  "packages/core/test/domain/inventory-counts.test.ts": 20
+  "packages/core/test/domain/inventory-counts.test.ts": 20,
+  "packages/infra/test/fx-settlement.test.ts": 6000,
+  "packages/infra/test/fx-settlement-rules.test.ts": 7000,
+  "packages/infra/test/fx-actions.test.ts": 5500,
+  "packages/infra/test/fx-action-reversals.test.ts": 6000,
+  "packages/infra/test/fx-reconciliation-settlement.test.ts": 3000,
+  "packages/infra/test/fx-settlement-compat.test.ts": 3000,
+  "packages/infra/test/http/fx-settlement.test.ts": 50000
 }

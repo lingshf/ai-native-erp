@@ -15,8 +15,9 @@ import {
 } from "./trade-action-context.ts";
 import { prepareCredit } from "./trade-action-credit.ts";
 import type { CreditFx } from "./trade-action-credit-fx.ts";
+import { fxActionView, tradeFxView, type FxActionPlan } from "./trade-action-fx.ts";
 import { fxFingerprintInputs, withTxnAmounts } from "./trade-fx-rows.ts";
-import { tradeFxRate } from "./trade-invoice-fx.ts";
+import type { ExpectedRate } from "./trade-invoice-fx.ts";
 import { emptyReversePlan, planTradeJournal, tradeJournalDraft } from "./trade-action-journal.ts";
 import { prepareApply, prepareReverse } from "./trade-action-settlement.ts";
 import type { TradeInventoryActionPlan } from "./trade-inventory-return.ts";
@@ -26,13 +27,18 @@ export async function prepareTradeAction(
   journals: JournalService,
   tools: JournalTools,
   command: TradeActionCommand,
+  confirming: { readonly rate?: ExpectedRate } | null = null,
 ): Promise<{
   preview: TradeActionPreview;
   journal: JournalPreview;
   inventory: TradeInventoryActionPlan | null;
   fx: CreditFx | null;
+  fxRows: FxActionPlan | null;
 }> {
   const { company: companyCode, actionId } = command;
+  // §4.3: only an advance converts at its own rate; other kinds never name one.
+  if (confirming?.rate !== undefined && command.kind !== "advance")
+    tradeDocumentError("rate", "shape");
   const company = required(await repo.company(companyCode));
   if (
     (await repo.tradeAction(companyCode, actionId)) ||
@@ -44,13 +50,14 @@ export async function prepareTradeAction(
   const sourceRef = `TRADE-${command.kind.toUpperCase()}:${actionId}`;
   if (await repo.journalSourceExists(companyCode, sourceRef))
     tradeDocumentError("actionId", "duplicate", true);
-  const ctx = createTradeActionContext(repo, company, command);
+  const ctx = createTradeActionContext(repo, company, command, confirming);
   const outcome = await prepareKind(ctx, command);
   const draft = tradeJournalDraft(ctx, command, sourceRef, outcome);
   let journal = outcome.emptyReverse
     ? await emptyReversePlan(ctx, command, draft)
     : await planTradeJournal(ctx, journals, command, draft, outcome);
   const { dependencies, changes, creditLines, links } = ctx;
+  const fxRows = outcome.fxRows ?? null;
   const fingerprint = tools.hash([
     "trade-action-preview-v1",
     command,
@@ -60,16 +67,18 @@ export async function prepareTradeAction(
     changes,
     creditLines,
     ...fxFingerprintInputs(outcome.fx?.snapshot),
+    ...(fxRows?.settingsRevision === undefined ? [] : [fxRows.settingsRevision]),
   ]);
   // The business fingerprint binds the complete two-sided subledger plan, including no-GL applications.
   journal = { ...journal, fingerprint };
   const fx = outcome.fx ?? null;
-  if (fx)
-    journal = { ...journal, plan: withTxnAmounts(journal.plan, fx.snapshot.currency, ctx.txn) };
+  const currency = fx?.snapshot.currency ?? (ctx.txn.size ? changes[0].after.currency : null);
+  if (currency) journal = { ...journal, plan: withTxnAmounts(journal.plan, currency, ctx.txn) };
   return {
     journal,
     inventory: outcome.inventory ?? null,
     fx,
+    fxRows,
     preview: {
       fingerprint,
       kind: command.kind,
@@ -78,7 +87,8 @@ export async function prepareTradeAction(
       creditLines,
       links: [...new Set(links)],
       journal: journal.plan,
-      ...(fx && { fx: { rate: tradeFxRate(fx.snapshot), ...fx.totals } }),
+      ...(fx && { fx: tradeFxView(fx, command.kind) }),
+      ...(fxRows && { fx: fxActionView(fxRows) }),
     },
   };
 }

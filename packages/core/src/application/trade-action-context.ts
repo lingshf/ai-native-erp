@@ -15,6 +15,8 @@ import {
 } from "@erp/core/domain";
 import type { MasterDataRepository } from "./master-data.ts";
 import type { CreditFx } from "./trade-action-credit-fx.ts";
+import type { FxActionPlan } from "./trade-action-fx.ts";
+import type { ExpectedRate } from "./trade-invoice-fx.ts";
 import type { TradeInventoryActionPlan } from "./trade-inventory-return.ts";
 
 export type Repo = MasterDataRepository;
@@ -30,8 +32,10 @@ export interface TradeBranchOutcome {
   readonly emptyReverse: boolean;
   /** Cancelling a purchase that moved stock (INV-03). */
   readonly inventory?: TradeInventoryActionPlan | null;
-  /** Only on credits of a foreign-currency invoice (FX-05). */
+  /** Foreign credits (FX-05) and advances (FX-06): the snapshot and accounting totals. */
   readonly fx?: CreditFx | null;
+  /** Foreign apply, cancel and reverse (FX-06): item shares and side-table rows. */
+  readonly fxRows?: FxActionPlan | null;
 }
 export const journalOutcome = (gross: number): TradeBranchOutcome => ({
   gross,
@@ -56,10 +60,12 @@ interface TradeActionState {
   readonly txn: Map<number, number>;
 }
 export type TradeActionContext = ReturnType<typeof createTradeActionContext>;
+/** `confirming` is null for a preview; a confirmation names the previewed rate (§4.3). */
 export function createTradeActionContext(
   repo: Repo,
   company: Company,
   command: TradeActionCommand,
+  confirming: { readonly rate?: ExpectedRate } | null = null,
 ) {
   const { company: companyCode, actionId, accountingDate: day } = command;
   const state: TradeActionState = {
@@ -79,15 +85,16 @@ export function createTradeActionContext(
     companyCode,
     actionId,
     day,
+    confirming,
     ...state,
     push,
     /** Pushes a transaction line and records the original amount it was converted from. */
-    pushTxn(txnMinor: number, account: string, debit: boolean, amount: number, dims: DimensionMap) {
-      if (amount) state.txn.set(state.lines.length, txnMinor);
-      push(account, debit, amount, dims);
+    pushTxn(txnMinor: number, ...line: Parameters<typeof push>) {
+      if (line[2]) state.txn.set(state.lines.length, txnMinor);
+      push(...line);
     },
     account: tradeAccountChecker(repo, companyCode, state.dependencies, new Set<string>()),
-    item: openItemLoader(repo, company, command, state),
+    item: openItemLoader(repo, command, state),
     effective: tradeConfigChecker(repo, companyCode, day, state.dependencies, new Set<string>()),
   };
 }
@@ -167,16 +174,12 @@ async function assertAccountRole(
 }
 function openItemLoader(
   repo: Repo,
-  company: Company,
   command: TradeActionCommand,
   { dependencies, links }: TradeActionState,
 ) {
   const { company: companyCode, accountingDate: day } = command;
   return async (id: string, revision: number): Promise<OpenItem> => {
     const found = required(await repo.openItem(companyCode, id));
-    // FX-05: until FX-06 converts them, only a credit note may act on a foreign open item.
-    if (command.kind !== "credit" && found.currency !== company.currency)
-      tradeDocumentError(foreignItemPath(command, id), "currency");
     if (found.revision !== revision) tradeDocumentError("revision", "stale", true);
     if (found.status === "cancelled") tradeDocumentError("itemId", "reference");
     if (day < found.accountingDate || day < (await repo.latestSettlementDate(companyCode, id)))
@@ -202,13 +205,4 @@ function tradeConfigChecker(
     dependencies.push(config);
     checkedConfigs.add(key);
   };
-}
-/** The command field naming the open item `id`, for the foreign-item rejection. */
-function foreignItemPath(command: TradeActionCommand, id: string): string {
-  if (command.kind === "reverse") {
-    const index = command.items.findIndex((item) => item.itemId === id);
-    if (index >= 0) return `items.${index}.itemId`;
-  }
-  const fields = ["itemId", "sourceId", "targetId"] as const;
-  return fields.find((field) => field in command && Reflect.get(command, field) === id) ?? "itemId";
 }

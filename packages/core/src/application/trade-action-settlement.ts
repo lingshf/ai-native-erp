@@ -1,9 +1,4 @@
-import {
-  allocateTradeSegments,
-  tradeDimensionKey,
-  tradeDocumentError,
-  type TradeActionReceipt,
-} from "@erp/core/domain";
+import { tradeDimensionKey, tradeDocumentError, type TradeActionReceipt } from "@erp/core/domain";
 import {
   journalOutcome,
   required,
@@ -11,6 +6,7 @@ import {
   type TradeBranchOutcome,
   type TradeCommandOf,
 } from "./trade-action-context.ts";
+import { applyLines, reverseFx } from "./trade-action-fx.ts";
 import { changed, consume } from "./trade-action-item-changes.ts";
 
 export async function prepareApply(
@@ -43,11 +39,7 @@ export async function prepareApply(
     { before: source, after: consume(source, gross) },
     { before: target, after: consume(target, gross) },
   );
-  for (const segment of allocateTradeSegments(source, gross))
-    ctx.push(source.controlAccount, source.side === "AR", segment.gross, segment.dimensions);
-  for (const segment of allocateTradeSegments(target, gross))
-    ctx.push(target.controlAccount, target.side === "AP", segment.gross, segment.dimensions);
-  return journalOutcome(gross);
+  return { ...journalOutcome(gross), fxRows: await applyLines(ctx, source, target, gross) };
 }
 type ReverseCommand = TradeCommandOf<"reverse">;
 export async function prepareReverse(
@@ -71,11 +63,13 @@ export async function prepareReverse(
   ctx.dependencies.push(receipt);
   ctx.links.push(command.settlementId);
   const originalId = receipt.journalIds[0] ?? null;
+  const kind = application?.command.kind === "apply" ? "action" : "settlement";
   return {
     gross: receipt.gross,
     originalId,
     historical: true,
     emptyReverse: originalId === null,
+    fxRows: await reverseFx(ctx, kind, command.settlementId, originalId),
   };
 }
 type PaymentAllocations = NonNullable<
