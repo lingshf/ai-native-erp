@@ -849,3 +849,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D817 | 表 | REFAC-46b #576（`9f5614f`）AC8 首屏 +84 B（掩码 gzip-9 | [design/tasks/S36.md:234](tasks/S36.md) |
 | D818 | 表 | **新增**的 `workflow_dispatch` 工作流（默认分支上还没有该文件）在合并前无法触发 | [design/tasks/S36.md:235](tasks/S36.md) |
 | D819 | 表 | (a) **“不慢于改前”判定**（只用于相对 base 的“不慢于改前”验收，如 FX-11 验收 8 | [design/tasks/S36.md:236](tasks/S36.md) |
+| D820 | 表 | FX-12 触发“性能考虑”的停止条件：在设计决定 1–4 与冲突域内，F4 确认 ≤ 2,000 ms 不可达 | [design/tasks/S36.md:237](tasks/S36.md)；[design/tasks/FX-12-fx-unrealized-storage.md:45](tasks/FX-12-fx-unrealized-storage.md) |
