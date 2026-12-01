@@ -15,7 +15,7 @@ import { journalTools } from "../../src/storage/journals.ts";
 import {
   fxUnrealizedStorageDropped,
   fxUnrealizedStorageNames,
-} from "../../src/storage/migrations.ts";
+} from "../../src/storage/fx-unrealized-storage-migration.ts";
 import { executeLegacyImport } from "../../src/storage/legacy-import.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { legacyFixture } from "./legacy-fixture.mjs";

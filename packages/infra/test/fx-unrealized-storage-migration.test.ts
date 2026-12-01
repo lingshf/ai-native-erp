@@ -13,6 +13,7 @@ import { fxBaselineLedger, reportingOutputs } from "./support/fx-fixture.ts";
 import { fxRevaluationSteps } from "./support/fx-revaluation-steps.ts";
 import { seedFxSettlementTemplate } from "./support/fx-settlement-steps.ts";
 import { company } from "./support/fx-trade-fixture.ts";
+import { historyReads } from "./support/fx-unrealized-history.ts";
 import { unrealizedConsistency, unrealizedReads } from "./support/fx-unrealized-oracle.ts";
 import { pragmaChecks, schemaVersion } from "./support/inventory-fixture.ts";
 import { useInventoryLedger } from "./support/inventory-ledger.ts";
@@ -124,10 +125,12 @@ describe("030 fx unrealized storage", () => {
     );
     expect(kinds).toEqual(["revaluation", "settlement"]);
     const state = await upgradesUnchanged(filename);
-    expect(state.balances).toContainEqual(expect.objectContaining({ item_id: id, amount: 2000 }));
+    expect(state.balances).toContainEqual(expect.objectContaining({ item_id: id, amount: 2000n }));
     for (const cutoff of ["2026-07-31", "2026-08-05", "2026-08-31", "2026-09-01"]) {
       const reads = await withReadonly(filename, (db) => unrealizedReads(db, company, cutoff));
       expect(reads.actual).toEqual(reads.expected);
     }
+    const history = await withReadonly(filename, (db) => historyReads(db, company));
+    expect(history.actual).toEqual(history.expected);
   });
 });

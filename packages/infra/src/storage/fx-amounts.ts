@@ -144,7 +144,6 @@ const insertUnrealizedRows = writer<FxUnrealizedEntry>("fx_unrealized_entries", 
   "amountAccMinor",
 ]);
 type FxUnrealizedSource = Pick<FxUnrealizedEntry, "sourceKind" | "sourceId" | "effectiveDate">;
-type BalanceKey = Pick<FxUnrealizedEntry, "itemId" | "plAccount" | "dimensionKey">;
 const sourceColumns = "company_id,source_kind,source_id,effective_date";
 const balanceKey = "company_id,item_id,pl_account,dimension_key";
 /** The sources of `entries`, once each; a source already written is kept as it is. */
@@ -163,23 +162,30 @@ async function insertSources(db: Db, company: string, entries: readonly FxUnreal
   }
 }
 
-/** Adds `entries` to the U balances, summed per key, then drops the balances they bring to 0. */
+/**
+ * Adds `entries` to the U balances, then drops the balances they bring to 0. SQLite sums each
+ * batch per key as exact integers (`sum` fails on overflow) and the balance column only accepts
+ * integers, so an overflowing addition fails instead of turning REAL (030).
+ */
 async function addToBalances(db: Db, company: string, entries: readonly FxUnrealizedEntry[]) {
-  const sums = new Map<string, BalanceKey & { amount: number }>();
-  for (const { itemId, plAccount, dimensionKey, amountAccMinor } of entries) {
-    const key = JSON.stringify([itemId, plAccount, dimensionKey]);
-    const sum = sums.get(key) ?? { itemId, plAccount, dimensionKey, amount: 0 };
-    sums.set(key, { ...sum, amount: sum.amount + amountAccMinor });
-  }
-  const rows = [...sums.values()];
-  for (let start = 0; start < rows.length; start += rowsPerStatement) {
-    const batch = rows.slice(start, start + rowsPerStatement);
+  for (let start = 0; start < entries.length; start += rowsPerStatement) {
+    const batch = entries.slice(start, start + rowsPerStatement);
     const keys = batch.flatMap((row) => [row.itemId, row.plAccount, row.dimensionKey]);
     await db.query(
       `INSERT INTO fx_unrealized_balances(${balanceKey},amount_acc_minor)
-        VALUES ${batch.map(() => "(?,?,?,?,?)").join(",")} ON CONFLICT(${balanceKey})
+        SELECT ?,column1,column2,column3,sum(column4)
+        FROM (VALUES ${batch.map(() => "(?,?,?,?)").join(",")}) WHERE true
+        GROUP BY column1,column2,column3 HAVING sum(column4)<>0 ON CONFLICT(${balanceKey})
         DO UPDATE SET amount_acc_minor=amount_acc_minor+excluded.amount_acc_minor`,
-      batch.flatMap((row) => [company, row.itemId, row.plAccount, row.dimensionKey, row.amount]),
+      [
+        company,
+        ...batch.flatMap((row) => [
+          row.itemId,
+          row.plAccount,
+          row.dimensionKey,
+          row.amountAccMinor,
+        ]),
+      ],
     );
     await db.query(
       `DELETE FROM fx_unrealized_balances WHERE company_id=? AND amount_acc_minor=0

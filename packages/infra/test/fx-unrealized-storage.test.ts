@@ -10,6 +10,7 @@ import { goldenLedger, seedGoldenTemplate } from "./support/fx-revaluation-golde
 import { fxRejection, fxRevaluationSteps } from "./support/fx-revaluation-steps.ts";
 import { seedFxSettlementTemplate } from "./support/fx-settlement-steps.ts";
 import { company } from "./support/fx-trade-fixture.ts";
+import { historyReads } from "./support/fx-unrealized-history.ts";
 import { unrealizedConsistency, unrealizedReads } from "./support/fx-unrealized-oracle.ts";
 import { useInventoryLedger } from "./support/inventory-ledger.ts";
 import { withReadonly } from "./support/trade-ledger.ts";
@@ -22,7 +23,7 @@ const consistent = async (env: Env) => {
   return state;
 };
 const readsAt = async (env: Env, cutoffs: string[]) => {
-  const seen = { guarded: 0, buckets: 0, runRows: 0 };
+  const seen = { guarded: 0, buckets: 0 };
   for (const cutoff of cutoffs) {
     const { actual, expected } = await withReadonly(env.ledger.filename, (raw) =>
       unrealizedReads(raw, company, cutoff),
@@ -30,13 +31,19 @@ const readsAt = async (env: Env, cutoffs: string[]) => {
     expect({ cutoff, ...actual }).toEqual({ cutoff, ...expected });
     seen.guarded += expected.guard === null ? 0 : 1;
     seen.buckets += Object.values(expected.items).filter((item) => item.buckets.length).length;
-    seen.runRows += Object.values(expected.runs).flat().length;
   }
-  // Not vacuous: some cutoff precedes a run, some item carries U, and some run wrote U.
+  const history = await withReadonly(env.ledger.filename, (raw) => historyReads(raw, company));
+  expect(history.actual).toEqual(history.expected);
+  // Not vacuous: some cutoff precedes a run, some item carries U, and some run wrote U and lines.
   expect(seen.guarded).toBeGreaterThan(0);
   expect(seen.buckets).toBeGreaterThan(0);
-  expect(seen.runRows).toBeGreaterThan(0);
+  expect(Object.values(history.expected.runs).flat()).not.toHaveLength(0);
+  expect(Object.values(history.expected.lines)).not.toHaveLength(0);
+  return history.expected.sources;
 };
+/** The source kinds that wrote U rows. */
+const kindsOf = (state: ReturnType<typeof unrealizedConsistency>) =>
+  [...new Set(state.entries.map((row) => String(row.source_kind)))].sort();
 
 describe("FX-12 U storage on the FX-11 golden ledger (acceptance 3, 4)", () => {
   const env = useInventoryLedger("erp-fx12-golden", seedGoldenTemplate);
@@ -66,15 +73,18 @@ describe("FX-12 U storage on the FX-11 golden ledger (acceptance 3, 4)", () => {
     expect((await consistent(env)).balances).toEqual([]);
     await steps.revalue("items", "2026-07-31");
     expect((await consistent(env)).balances).toEqual(afterPrior.balances);
-    await ledger.augustActivity(items);
-    await consistent(env);
+    await ledger.augustActivity(items, () => consistent(env));
     await steps.closing(D, "0.95");
     await steps.closing(D, "0.62", "JPY");
     await steps.revalue("items", D);
     await consistent(env);
     await steps.revalue("cash", D);
-    await consistent(env);
-    await readsAt(env, cutoffs);
+    // Revaluations, settlements and actions all wrote U, and their readers read it back.
+    expect(kindsOf(await consistent(env))).toEqual(["action", "revaluation", "settlement"]);
+    const sources = Object.entries(await readsAt(env, cutoffs));
+    const written = sources.filter(([, rows]) => (rows as unknown[]).length).map(([key]) => key);
+    for (const kind of ["settlement", "action"])
+      expect(written.filter((key) => key.startsWith(`${kind}:`))).not.toHaveLength(0);
   });
 
   it("keeps balances equal to the journal inside and after a rolled-back write", async () => {
@@ -112,6 +122,57 @@ describe("FX-12 U storage on the FX-11 golden ledger (acceptance 3, 4)", () => {
     } finally {
       raw.close();
     }
+    expect(await consistent(env)).toEqual(before);
+  });
+});
+
+describe("FX-12 U balances add exactly (acceptance 4)", () => {
+  const env = useInventoryLedger("erp-fx12-exact", seedFxSettlementTemplate);
+  const steps = fxRevaluationSteps(env);
+  const max = Number.MAX_SAFE_INTEGER;
+  /** Writes `amounts` as U of `item` on one balance key, one `batch` source each, atomically. */
+  async function write(item: string, batch: string, amounts: number[]) {
+    const raw = new Database(env.ledger.filename);
+    const entries = amounts.map((amountAccMinor, index) => ({
+      itemId: item,
+      sourceKind: "revaluation" as const,
+      sourceId: `fx12-${batch}-${index}`,
+      plAccount: "6611",
+      dimensionKey: "",
+      effectiveDate: "2026-07-31",
+      amountAccMinor,
+    }));
+    try {
+      raw.exec("BEGIN");
+      await insertFxUnrealizedEntries(rawConnection(raw), company, entries);
+      raw.exec("COMMIT");
+    } catch (error) {
+      raw.exec("ROLLBACK");
+      throw error;
+    } finally {
+      raw.close();
+    }
+  }
+
+  it("keeps a balance equal to the journal's exact sum where a float sum is off", async () => {
+    await steps.saveSettings(1, "2026-07-01");
+    const item = await steps.receivable("2026-07-02", "0.9");
+    // max + 2 is not a safe integer: summed as floats, max + 2 - max is 1.
+    expect(max + 2 - max).toBe(1);
+    await write(item, "exact", [max, 2, -max]);
+    const state = await consistent(env);
+    expect(state.balances).toMatchObject([{ item_id: item, amount: 2n }]);
+  });
+
+  it("rejects an addition that overflows and leaves every row as it was", async () => {
+    await steps.saveSettings(1, "2026-07-01");
+    const item = await steps.receivable("2026-07-02", "0.9");
+    await write(item, "first", [1]);
+    const before = await consistent(env);
+    // 1,100 × max exceeds 2⁶³ − 1 only in the third batch of 500, after two exact additions.
+    await expect(write(item, "overflow", Array(1_100).fill(max))).rejects.toThrow(
+      /CHECK constraint failed/u,
+    );
     expect(await consistent(env)).toEqual(before);
   });
 });

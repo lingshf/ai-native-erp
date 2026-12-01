@@ -42,11 +42,12 @@ INSERT INTO fx_unrealized_entries_new(company_id,item_id,source_kind,source_id,p
 DROP TABLE fx_unrealized_entries;
 ALTER TABLE fx_unrealized_entries_new RENAME TO fx_unrealized_entries;
 
--- U per item, P&L account and dimension key: the journal's signed sum, zero sums omitted.
+-- U per item, P&L account and dimension key: the journal's signed sum, zero sums omitted. Only
+-- integers are accepted, so an addition that overflows (and would turn REAL) fails instead.
 CREATE TABLE fx_unrealized_balances (
   company_id TEXT NOT NULL, item_id TEXT NOT NULL,
   pl_account TEXT NOT NULL, dimension_key TEXT NOT NULL,
-  amount_acc_minor INTEGER NOT NULL,
+  amount_acc_minor INTEGER NOT NULL CHECK(typeof(amount_acc_minor)='integer'),
   PRIMARY KEY(company_id,item_id,pl_account,dimension_key)
 ) WITHOUT ROWID;
 

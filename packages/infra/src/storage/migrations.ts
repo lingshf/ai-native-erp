@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { StorageError } from "@erp/core/application";
 import { tradeConfigSchema } from "@erp/core/contracts";
 import { addTradeDays, checkedTradePercent, type TradeConfig } from "@erp/core/domain";
+import { fxRevaluationObjects } from "./fx-unrealized-storage-migration.ts";
 import type { Connection } from "./types.ts";
 import { schemaFingerprint } from "./schema.ts";
 import { refreshTradeOrderInvoicing } from "./trade-documents.ts";
@@ -128,6 +129,10 @@ export const countsMigrationVersion = filenames.indexOf("027-inventory-counts.sq
 export const fxRevaluationMigrationVersion = filenames.indexOf("028-fx-revaluation.sql") + 1;
 export const fxUnrealizedStorageMigrationVersion =
   filenames.indexOf("030-fx-unrealized-storage.sql") + 1;
+const fxRevaluationVersions = {
+  revaluation: fxRevaluationMigrationVersion,
+  unrealizedStorage: fxUnrealizedStorageMigrationVersion,
+};
 // Migrations that rebuild referenced parent tables (design/inventory-design.md §7, §15.4 D700, §16.7 D758).
 const rebuiltParentTables = new Map([
   ["021-inventory.sql", ["trade_products"]],
@@ -236,24 +241,6 @@ export const fxRevaluationNames = [
     `trigger:${name}_no_delete`,
   ]),
 ];
-// FX-12: 030 adds the U sources with their immutability triggers and the U balances, and drops
-// the revaluation lines' object index; the rebuilt journal keeps its 026 name and triggers.
-export const fxUnrealizedStorageNames = [
-  "table:fx_unrealized_sources",
-  "table:fx_unrealized_balances",
-  "trigger:fx_unrealized_sources_no_update",
-  "trigger:fx_unrealized_sources_no_delete",
-];
-export const fxUnrealizedStorageDropped = ["index:fx_revaluation_lines_object"];
-/** The 028 and 030 objects a ledger at version `latest` has. */
-function fxRevaluationObjects(latest: number): string[] {
-  if (latest < fxRevaluationMigrationVersion) return [];
-  if (latest < fxUnrealizedStorageMigrationVersion) return fxRevaluationNames;
-  return [
-    ...fxRevaluationNames.filter((name) => !fxUnrealizedStorageDropped.includes(name)),
-    ...fxUnrealizedStorageNames,
-  ];
-}
 // TORD-06 / TINV-09: migrations after which every stored order invoicing status is recomputed.
 const invoicingBackfills = new Set([
   "019-trade-order-invoicing.sql",
@@ -565,7 +552,7 @@ export async function inspectSchema(
       ...(latest >= fxMigrationVersion ? fxNames : []),
       ...(latest >= fxAmountsMigrationVersion ? fxAmountsNames : []),
       ...(latest >= countsMigrationVersion ? countsNames : []),
-      ...fxRevaluationObjects(latest),
+      ...fxRevaluationObjects(latest, fxRevaluationVersions, fxRevaluationNames),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");
