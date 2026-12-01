@@ -109,7 +109,7 @@
 
 core 新接口 `FxSettlementRepository`（`trade-fx-settlement-repository.ts`），并入 `MasterDataRepository`；infra 实现 `fxSettlementRepository(db)`（`fx-settlement-amounts.ts`）。
 
-- 截至读（结算、核销、取消用）：`fxItemConsumed(company, itemId, cutoff)`、`fxUnrealizedBuckets(company, itemId, cutoff)`、`assertFxItemSources(company, itemIds)`，直接委托 `fx-amounts-reads.ts` 的同名函数。
+- 截至读（结算、核销、取消用）：`fxItemConsumed(company, itemId, cutoff)`、`fxUnrealizedBuckets(company, itemId, cutoff)` 直接委托 `fx-amounts-reads.ts` 的同名函数；`assertFxItemSources(company, cutoff, itemIds)` 带截至日，逐项委托：按 `itemIds` 的顺序对每项调用现有 `fxItemsMissingSource(db, company, cutoff, { itemId })`，合并缺失的项号，非空时抛一次 `FX_ITEM_SOURCE_MISSING`，`params` 格式同现有 `assertFxItemSources`（`itemIds` 取前 20 个以逗号连接，`count` 为总数）。调用次数 = 本次命令的外币项数，受现有结算项数上限约束；不改现有函数。
 - 按来源读（冲销、取消的镜像用）：
   - `fxSettlementRows(company, settlementId)`：该结算付款的 `fx_settlement_amounts` 各项行（主键前缀）；
   - `fxActionItemRows(company, actionId)`：该动作的 `fx_action_item_amounts` 各项行（主键前缀）；
