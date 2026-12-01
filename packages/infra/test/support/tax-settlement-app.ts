@@ -33,7 +33,7 @@ const taxLiability = (code: string, name: string) => ({
   name,
   category: "LIABILITY" as const,
   reportGroup: "taxLiabilities" as const,
-  controlModule: "TAX",
+  controlModule: "TAX" as const,
   purpose: "control" as const,
   normalSide: "CREDIT" as const,
   contraOf: null,
