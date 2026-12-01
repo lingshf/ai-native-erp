@@ -7,7 +7,6 @@ import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import Database from "better-sqlite3";
 import {
   fxCurrencyPageSchema,
   fxRatePageSchema,
@@ -25,6 +24,7 @@ import {
   generateFxFixture,
   usdSale,
 } from "./fx-fixture.ts";
+import { type LedgerProbe, ledgerProbe } from "./fx-probe.ts";
 import { type Server, measure } from "./tax.ts";
 import { tradeLoad } from "./trade-fixture.ts";
 import { machine, samples, warmups, startProduction } from "./trade-http.ts";
@@ -42,34 +42,6 @@ const CONFIRM_PATH = "/api/v1/trade/invoices";
 /** F1 page head, F1 effective rate, F2 preview and F2 confirm. */
 const SCENARIO_COUNT = 4;
 const output = resolve("artifacts", "ci", "fx");
-
-/** Raw reads of the fixture ledger: balances for AC5 and an entry's currency rows for F2. */
-function ledgerProbe(filename: string) {
-  const db = new Database(filename, { readonly: true });
-  return {
-    /** Every nonzero account and original-currency net; equal before and after the cancels. */
-    balances: () => ({
-      accounts: db
-        .prepare(`SELECT account_code AS account, sum(debit_minor-credit_minor) AS net
-          FROM journal_lines GROUP BY account_code HAVING net<>0 ORDER BY account_code`)
-        .all(),
-      currencies: db
-        .prepare(`SELECT account, currency, sum(debit_txn_minor-credit_txn_minor) AS net
-          FROM journal_line_currency GROUP BY account, currency HAVING net<>0
-          ORDER BY account, currency`)
-        .all(),
-    }),
-    currencyLines: (entryId: string) =>
-      Number(
-        db
-          .prepare("SELECT count(*) FROM journal_line_currency WHERE entry_id=?")
-          .pluck()
-          .get(entryId),
-      ),
-    close: () => db.close(),
-  };
-}
-type LedgerProbe = ReturnType<typeof ledgerProbe>;
 
 /** F1: the rate page's first screen (currencies and the first USD spot page) and one effective rate. */
 async function measureReads(server: Server) {
@@ -128,12 +100,12 @@ async function confirmSale(server: Server, probe: LedgerProbe, sale: Previewed) 
   assert.equal(receipt.gross, preview.value.calculation.gross);
   assert.equal(receipt.journalIds.length, 1);
   assert.equal(probe.currencyLines(receipt.journalIds[0] as string), currencyLines);
-  return { ...confirmed, documentId: receipt.documentId };
+  return { ...confirmed, documentId: receipt.documentId, entryId: receipt.journalIds[0] as string };
 }
 type Previewed = Awaited<ReturnType<typeof previewSale>>;
 
 /** Untimed reset: cancels the confirmed invoice's open item through production HTTP. */
-async function cancelSale(server: Server, itemId: string) {
+async function cancelSale(server: Server, itemId: string): Promise<string> {
   const command = {
     company: COMPANY,
     actionId: randomUUID(),
@@ -158,13 +130,16 @@ async function cancelSale(server: Server, itemId: string) {
     confirmation: "POST",
   });
   assert.equal(receipt.value.journalIds.length, 1);
+  return receipt.value.journalIds[0] as string;
 }
 
 /** F2: preview and confirm of the 100-line USD sale; confirmed invoices are cancelled untimed. */
 async function measurePosting(server: Server, probe: LedgerProbe) {
   const confirm = async () => {
     const confirmed = await confirmSale(server, probe, await previewSale(server));
-    await cancelSale(server, confirmed.documentId);
+    const { documentId, entryId } = confirmed;
+    const cancelEntry = await cancelSale(server, documentId);
+    probe.assertCancelled(documentId, [entryId, cancelEntry]);
     return confirmed;
   };
   return [
@@ -180,7 +155,7 @@ async function measurePosting(server: Server, probe: LedgerProbe) {
       CONFIRM_PATH,
       POSTING_BUDGET_MS,
       confirm,
-      "each confirmed invoice cancelled untimed via trade actions (FX-06)",
+      "each confirmed invoice cancelled untimed via trade actions (FX-06), then checked closed",
     ),
   ];
 }
