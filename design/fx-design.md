@@ -388,7 +388,7 @@ OQ-06 规定新账默认报告币 USD、会计币 EUR（`design/requirements.md:
 | F1 汇率页首屏读、单次取数 | p95 ≤ 1,000 ms（指南 `:39`） |
 | F2 外币发票预览、确认，100 行 | 各 p95 ≤ 2,000 ms（指南 `:40`） |
 | F3 外币部分结算预览、确认 | 各 p95 ≤ 2,000 ms（指南 `:40`） |
-| F4 重估预览、确认，100,000 外币未结项 | 各 p95 ≤ 2,000 ms（D810，TL 定；FX-11 达标后恢复 F4，FX-10b 实测预览 p95 18.6 s、确认超过 60 s） |
+| F4 重估预览、确认，100,000 外币未结项 | 各 p95 ≤ 2,000 ms（D810，TL 定；FX-10b 实测预览 p95 18.6 s、确认超过 60 s）。预览由 FX-11 达标并恢复 F4；确认在 FX-11 中 `budget: null`，由 FX-12 改 U 存储后达标（D816）。若 FX-11 有确认样本会达到每样本 60 s 上限，FX-11 只恢复 F4 预览，完整 F4 由 FX-12 恢复（D816） |
 | F5 现有核对与账龄基准（全部会计币数据） | 现有预算不变 |
 
 对 100 万 GL 行的影响：
@@ -396,7 +396,7 @@ OQ-06 规定新账默认报告币 USD、会计币 EUR（`design/requirements.md:
 - 核对与账龄对未结项多一次按主键的 LEFT JOIN 旁表（空表），由 F5 验证现有预算仍成立；
 - 新索引只在新表上：`fx_rates` 主键（法人，类型，原币，生效日，版本）覆盖取数；`journal_line_currency` 主键（法人，凭证，行号）与（法人，科目）索引供外币科目余额；重估按（法人，原币，状态）读外币未结项，用 `fx_item_amounts` 主键。
 
-F4 若实测超过 2 秒，由 TL 决定预算，不由设计凭空给阈值。TL 已定（D810）：预算同 F2、F3，由 FX-11 先修重估性能再恢复 F4。
+F4 若实测超过 2 秒，由 TL 决定预算，不由设计凭空给阈值。TL 已定（D810）：预算同 F2、F3，由 FX-11 先修重估性能再恢复 F4；D816 把确认拆到 FX-12（FX-11 中确认 `budget: null`、记录 p95，不加迁移；FX-12 带迁移 030 达到确认 2,000 ms）。
 
 ## 13 schema 与迁移草案
 
@@ -603,7 +603,7 @@ CREATE TABLE fx_revaluation_journals (
 | FX-AC-18 | HTTP：每个新端点成功一条、每个错误码一条，错误响应形状同现有路由 | HTTP 测试 | 全平台 |
 | FX-AC-19 | 界面：zh/en × 红/绿 × 教学开/关，1440 与 390 宽；汇率页、发票币种与汇率、重估页各区可见；缺汇率、无对象、失败有说明与下一步；键盘全程可用，焦点返回正确 | R3 浏览器取证 | Windows（D442 时段） |
 | FX-AC-20 | bundle：§11.4 各项 | bundle 测量 | 本机（D442 时段） |
-| FX-AC-21 | 性能：F1–F3 达到预算；F4 全部样本成功且达到预算（D810，FX-11）；F5 现有预算不变 | bench | Linux CI |
+| FX-AC-21 | 性能：F1–F3 达到预算；F4 全部样本成功且达到预算（D810；预览 FX-11，确认 FX-12，D816）；F5 现有预算不变 | bench | Linux CI |
 | FX-AC-22 | 报告币：报告币 ≠ 会计币的新法人，凭证行报告币由原币独立换算并存储，尾差给最大行；第一张凭证后改报告币 `FX_REPORTING_LOCKED`；现有法人报告币 = 会计币、报表不变 | 集成测试 | 全平台 |
 
 ### 14.1 FG-23、FG-24、OQ-06 逐句落点
@@ -647,7 +647,8 @@ CREATE TABLE fx_revaluation_journals (
 | FX-08 | 单据币种与汇率、结算、重估页、账龄按币种 | FX-06、FX-07 | `packages/web/src/trade-*`、`FxRevaluation*.tsx` | 否 | 是（e2e） | 是 |
 | FX-09 | 迁移 D；报告币 | FX-07 | 迁移 D、`application/journals.ts`、报表读 | **是（D）** | 是 | 否 |
 | [FX-10](tasks/FX-10-fx-bench.md) | bench F1–F5（分 FX-10a、FX-10b，D794）；F4 移到 FX-11（D810） | FX-10b：FX-10a、FX-06（F3）；FX-10a 现在可做 | `packages/infra/bench/fx.ts`、`.github/workflows/bench.yml` | 否 | 否 | 否 |
-| [FX-11](tasks/FX-11-fx-revaluation-performance.md) | 重估预览、确认性能（D797 规模各 p95 ≤ 2 s），恢复 F4（D810） | FX-07、FX-10b、INV-17a | `application/fx-revaluation*.ts`、`infra/src/storage/fx-revaluation*.ts`、`packages/infra/bench/fx*.ts` | 默认否（只建索引须剖析证明） | 是 | 否 |
+| [FX-11](tasks/FX-11-fx-revaluation-performance.md) | 重估预览性能（D797 规模 p95 ≤ 2 s），恢复 F4，确认 `budget: null`（D810、D816） | FX-07、FX-10b、INV-17a | `application/fx-revaluation*.ts`、`infra/src/storage/fx-revaluation*.ts`、`packages/infra/bench/fx*.ts` | 否 | 是 | 否 |
+| [FX-12](tasks/FX-12-fx-unrealized-storage.md) | U 与重估行存储按项有界，确认 p95 ≤ 2 s（D816） | FX-11 | `migrations/sqlite/030-*.sql`、`storage/migrations.ts`、`storage/fx-amounts*.ts`、`fx-settlement-amounts.ts`、`fx-revaluation*.ts` | 是（030，重建表） | 是 | 否 |
 
 迁移串行：A（FX-02）→ B（FX-04）→ C（FX-07）→ D（FX-09），并且按 D685 与 TAX-02、INV-B/INV-C 的迁移片也不同时在途。可并行：FX-01 与 FX-02 的迁移、存储准备（FX-02 的服务集成与合并在 FX-01 之后）；FX-03 与 FX-04 之后的非迁移片；FX-10 的 F1 与 FX-03。FX-05、FX-06 改贸易热点，不与同样改 `application/trade-documents.ts` 的任务并行。
 
