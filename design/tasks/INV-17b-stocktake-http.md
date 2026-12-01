@@ -79,7 +79,7 @@ INV-17“入口参数与异常”中的形状规则在本任务的契约中实�
 ## 性能考虑
 
 - HTTP 层不增加查询。100 行 p95 ≤ 2,000 ms 由 INV-19 经本任务的端点测量。
-- **D695 / D814**：契约 schema 只走专用子路径，不登记 contracts barrel（D814，协调者决定），服务端与 INV-18 的懒路由按子路径导入，共享 contracts chunk 与首屏 ±0；PR 按 D695 说明 bundle 影响，由评审实测。
+- **D695**：契约 schema 只走专用子路径，不登记 contracts barrel（D814，协调者决定），服务端与 INV-18 的懒路由按子路径导入，共享 contracts chunk 与首屏 ±0；PR 按 D695 说明 bundle 影响，由评审实测。
 
 ## 可读性
 
