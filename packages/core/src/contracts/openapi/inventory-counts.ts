@@ -39,13 +39,11 @@ const write = (
     responses: { ...responses, ...errors([400, 403, 404, 405, 409, 415, 500, 503]) },
   },
 });
-const preview = (operationId: string, input: string) =>
-  write(operationId, count, input, {
-    200: ok(
-      "The journal the action would post (null when none) and its fingerprint.",
-      "InventoryCountPreview",
-    ),
-  });
+const previewed = "The journal the action would post (null when none) and its fingerprint.";
+const zeroJournalCaveat =
+  "D809: when every count movement cost 0 the approval posted no journal, so the cancellation posts no reversal journal either (`journal` is null), yet still reverses the movements, cost layers and consumption; a count with no differences has neither journal nor movements.";
+const preview = (operationId: string, input: string, description = previewed) =>
+  write(operationId, count, input, { 200: ok(description, "InventoryCountPreview") });
 const action = (operationId: string, input: string, description: string) =>
   write(operationId, count, input, { 200: ok(description, "InventoryCount") });
 
@@ -95,11 +93,12 @@ export const inventoryCountsOpenApi = {
     [`${base}/{count}/cancel/preview`]: preview(
       "previewInventoryCountCancel",
       "InventoryCountCancel",
+      `${previewed} ${zeroJournalCaveat}`,
     ),
     [`${base}/{count}/cancel`]: action(
       "cancelInventoryCount",
       "InventoryCountCancel",
-      "The cancelled count with its reversal posted; requires the preview's fingerprint.",
+      `The cancelled count with its reversal posted; requires the preview's fingerprint. ${zeroJournalCaveat}`,
     ),
   },
   schemas: {

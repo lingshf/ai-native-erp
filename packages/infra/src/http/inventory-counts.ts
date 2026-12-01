@@ -4,8 +4,8 @@ import type {
   InventoryCountPreview,
   InventoryCountRecord,
 } from "@erp/core/application/inventory-counts";
+import type { ContractSchema } from "@erp/core/contracts";
 import {
-  type ContractSchema,
   type InventoryCountApproveInput,
   type InventoryCountCancelInput,
   inventoryCountApproveSchema,
@@ -20,7 +20,7 @@ import {
   inventoryCountRejectSchema,
   inventoryCountSchema,
   inventoryCountSubmitSchema,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/inventory-counts";
 import { tradeDocumentError } from "@erp/core/domain";
 import type { LocalFinanceBoundary } from "./legacy.ts";
 import { tradeDocumentReady } from "./trade-document-http.ts";

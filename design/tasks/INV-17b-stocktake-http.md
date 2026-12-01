@@ -7,7 +7,7 @@
     - `packages/core/src/contracts/inventory-counts.ts`：请求、响应 schema，以及 OpenAPI 片段；
     - `packages/infra/src/http/inventory-counts.ts`：路由。
   - 修改：
-    - 契约 barrel 与 OpenAPI 汇总：`packages/core/src/contracts/index.ts`；若 REFAC-46a 已合并，按它的 `contracts/openapi/` 与逐条子路径的布局登记；
+    - 契约子路径与 OpenAPI 汇总：只登记专用子路径 `@erp/core/contracts/inventory-counts`（`packages/core/package.json`）与 `contracts/openapi/`，**不进** `packages/core/src/contracts/index.ts` barrel（D814）；
     - 应用层导出：`packages/core/src/application/index.ts`，导出 `InventoryCountService` 类型，供 `use-cases.ts` 与 HTTP 使用；
     - 服务注册：`packages/core/src/application/use-cases.ts`（`ApplicationServices` 增加 `inventoryCounts`，并在方法分级表里登记，同 `:43`、`:127` 的 `inventory`）；
     - worker 构造（**必改**）：`packages/infra/src/workers/entry.ts`。生产服务在 `:43-48` 的 `services: ApplicationServices` 中构造，这里必须加 `inventoryCounts: new InventoryCountService(…)`，使用 17a 的 infra 端口实现。即使沿用现有消息协议，这一处也必改；
@@ -60,7 +60,7 @@ INV-17“入口参数与异常”中的形状规则在本任务的契约中实�
 
 ## 夹具时间与 ID
 
-同 17a：注入固定时钟和固定 `countId`，夹具公司 `C1`。
+同 17a：注入固定时钟和固定 `countId`，夹具公司 `DEFAULT`（库存测试种子模板的公司）。
 
 ## 验收标准
 
@@ -79,7 +79,7 @@ INV-17“入口参数与异常”中的形状规则在本任务的契约中实�
 ## 性能考虑
 
 - HTTP 层不增加查询。100 行 p95 ≤ 2,000 ms 由 INV-19 经本任务的端点测量。
-- **D695**：契约 schema 只进服务端与 INV-18 的懒路由，首屏 ±0。若 REFAC-46a 尚未合并，barrel 会把新 schema 钉进入口；此时 PR 按 D695 报实测首屏增量，由协调者决定额度。不预设额度。
+- **D695 / D814**：契约 schema 只走专用子路径，不登记 contracts barrel（D814，协调者决定），服务端与 INV-18 的懒路由按子路径导入，共享 contracts chunk 与首屏 ±0；PR 按 D695 说明 bundle 影响，由评审实测。
 
 ## 可读性
 

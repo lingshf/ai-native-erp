@@ -108,6 +108,26 @@ describe("INV-17b shape", () => {
     expectRefusal(refused, "lines.0.surplusCost");
     expect(await countRows()).toEqual(before);
   });
+
+  it("a quantity or cost past 2^53 − 1 scaled units is a 400 with no writes; the largest safe one reads back", async () => {
+    const { call } = await startCountApi(service());
+    const before = await countRows();
+    const unsafe = await submitOverHttp(call, "count-1", [counted("BOLT", "9007199254.740993")]);
+    expectRefusal(unsafe, "lines.0.countedQuantity");
+    const costly = await submitOverHttp(call, "count-1", [
+      counted("NUT", "1", "90071992547409.93"),
+    ]);
+    expectRefusal(costly, "lines.0.surplusCost");
+    expect(await countRows()).toEqual(before);
+    const largest = [counted("BOLT", "9007199254.740991")];
+    expect((await submitOverHttp(call, "count-2", largest)).status).toBe(201);
+    const lines = await call(
+      "GET",
+      `${countPath("count-2", "lines")}?company=${COUNT_COMPANY}&limit=1`,
+    );
+    const [line] = inventoryCountLinePageSchema.parse(lines.body).items;
+    expect(line?.countedQuantityMicros).toBe(Number.MAX_SAFE_INTEGER);
+  });
 });
 
 describe("INV-17b endpoints", () => {

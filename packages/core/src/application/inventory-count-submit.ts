@@ -93,7 +93,7 @@ function countLine(
   bookMicros: number,
   company: Company,
 ): InventoryCountLine {
-  const counted = Number(decimal(line.countedQuantity, 6, `lines.${index}.countedQuantity`));
+  const counted = scaled(line.countedQuantity, 6, `lines.${index}.countedQuantity`);
   const cost = line.surplusCost ?? null;
   if (cost !== null && counted <= bookMicros)
     tradeDocumentError(`lines.${index}.surplusCost`, "shape");
@@ -103,6 +103,13 @@ function countLine(
     bookQuantityMicros: bookMicros,
     countedQuantityMicros: counted,
     surplusCostMinor:
-      cost === null ? null : Number(decimal(cost, company.scale, `lines.${index}.surplusCost`)),
+      cost === null ? null : scaled(cost, company.scale, `lines.${index}.surplusCost`),
   };
+}
+
+/** A decimal in scaled units; past 2^53 − 1 SQLite and JSON would silently round it. */
+function scaled(value: string, scale: number, path: string): number {
+  const units = decimal(value, scale, path);
+  if (units > BigInt(Number.MAX_SAFE_INTEGER)) tradeDocumentError(path, "shape");
+  return Number(units);
 }

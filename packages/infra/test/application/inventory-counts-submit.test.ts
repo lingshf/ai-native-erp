@@ -70,6 +70,20 @@ describe("INV-17a submit (real SQLite)", () => {
     await expectRefusedSubmit(tooMany, invalid("lines", "shape"));
   });
 
+  it("submit: a quantity or cost past 2^53 − 1 scaled units is INVALID_INPUT with no writes", async () => {
+    await expectRefusedSubmit(
+      [counted("BOLT", "9007199254.740993")],
+      invalid("lines.0.countedQuantity", "shape"),
+    );
+    await expectRefusedSubmit(
+      [counted("BOLT", "1"), counted("NUT", "1", "90071992547409.93")],
+      invalid("lines.1.surplusCost", "shape"),
+    );
+    expect(
+      (await submitCount("edge", "2026-06-05", [counted("NUT", "9007199254.740991")])).state,
+    ).toBe("submitted");
+  });
+
   it("submit: surplusCost on a line counted at or below the book is INVALID_INPUT with no writes", async () => {
     await purchase(1, "2026-06-01", [stockLine("L1", "BOLT", "10", "1.00")]);
     await expectRefusedSubmit(

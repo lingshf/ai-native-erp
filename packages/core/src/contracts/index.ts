@@ -6,7 +6,6 @@ export * from "./trade-reporting.ts";
 export * from "./trade-documents.ts";
 export * from "./trade-quotes.ts";
 export * from "./inventory.ts";
-export * from "./inventory-counts.ts";
 export * from "./fx.ts";
 export * from "./trade-master.ts";
 export * from "./ai-assistant.ts";
