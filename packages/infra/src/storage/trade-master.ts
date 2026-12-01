@@ -1,11 +1,7 @@
 import { StorageError, type TradeRepository } from "@erp/core/application";
 import { tradeConfigSchema } from "@erp/core/contracts";
-import {
-  productAccount,
-  withProductAccounts,
-  type TradeKind,
-  type TradeConfig,
-} from "@erp/core/domain";
+import { productAccount, withProductAccounts } from "@erp/core/domain";
+import type { TradeKind, TradeConfig } from "@erp/core/domain";
 import type { Connection, Row, Parameters } from "./types.ts";
 
 export const tradeTables = {
