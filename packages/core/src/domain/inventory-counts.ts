@@ -5,6 +5,7 @@ import {
   type FifoLayer,
   consume,
 } from "./inventory-fifo.ts";
+import { checkedMinor } from "./index.ts";
 import { halfUp } from "./trade-calculation-values.ts";
 
 /**
@@ -99,9 +100,10 @@ export function surplusCost(input: SurplusCostInput): SurplusCost {
   );
   assert(isWhole(latestLayer.originalCostMinor), "cost");
   const exact = BigInt(latestLayer.originalCostMinor) * BigInt(quantityMicros);
+  // A cost past 2^53 is rejected with DomainError("OVERFLOW"), like FIFO totals.
   return {
     missing: false,
-    costMinor: Number(halfUp(exact, BigInt(latestLayer.originalQuantityMicros))),
+    costMinor: checkedMinor(halfUp(exact, BigInt(latestLayer.originalQuantityMicros)), 0),
     source: "latestLayer",
     layerSequence: latestLayer.sequence,
   };

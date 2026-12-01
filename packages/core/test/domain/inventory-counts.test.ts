@@ -137,6 +137,22 @@ describe("inventory counts", () => {
     ).toBe("cost");
   });
 
+  it("surplus cost past 2^53 is rejected with OVERFLOW instead of rounding silently", () => {
+    const latestLayer = {
+      sequence: 1,
+      originalQuantityMicros: UNIT,
+      originalCostMinor: Number.MAX_SAFE_INTEGER,
+    };
+    expect(() =>
+      surplusCost({ quantityMicros: 3 * UNIT, manualCostMinor: null, latestLayer }),
+    ).toThrow(expect.objectContaining({ code: "OVERFLOW" }));
+    expect(surplusCost({ quantityMicros: UNIT, manualCostMinor: null, latestLayer })).toMatchObject(
+      {
+        costMinor: Number.MAX_SAFE_INTEGER,
+      },
+    );
+  });
+
   it("state table (INV-AC-41): only the four D751 transitions are legal", () => {
     const legal: Record<string, CountState> = {
       "draft:submit": "submitted",
