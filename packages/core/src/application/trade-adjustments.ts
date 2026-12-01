@@ -36,9 +36,6 @@ export async function prepareTradeAction(
   fxRows: FxActionPlan | null;
 }> {
   const { company: companyCode, actionId } = command;
-  // §4.3: only an advance converts at its own rate; other kinds never name one.
-  if (confirming?.rate !== undefined && command.kind !== "advance")
-    tradeDocumentError("rate", "shape");
   const company = required(await repo.company(companyCode));
   if (
     (await repo.tradeAction(companyCode, actionId)) ||

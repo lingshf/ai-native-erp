@@ -1,5 +1,6 @@
-// FX-06 acceptance 5, 7 and 9: foreign advances and the cash-account rule (fx design §6.3), missing
-// and backdated settings (§6.5, D771), and zero, loss-only, segmented and atomic settlements (§6.2).
+// FX-06 acceptance 5 and 9: foreign advances and the cash-account rule (fx design §6.3), and zero,
+// loss-only, segmented and atomic settlements (§6.2). Acceptance 7 is fx-settlement-confirm.test.ts.
+// Every confirmed step checks the acceptance-10 reconciliation (fx-reconciliation-checkpoints.ts).
 import { randomUUID } from "node:crypto";
 import {
   DimensionService,
@@ -16,7 +17,7 @@ import { useInventoryLedger } from "./support/inventory-ledger.ts";
 
 const env = useInventoryLedger("erp-fx06-rules", seedFxSettlementTemplate);
 const { ledger } = env;
-const steps = fxSettlementSteps(env);
+const steps = fxSettlementSteps(env, { checkpoints: true });
 const { advance, allCounts, entryLines, journal, postFx, rate, settle } = steps;
 const fxRejection = (reason: string, params: object = expect.anything()) =>
   expect.objectContaining({ reason, params });
@@ -119,44 +120,6 @@ describe("FX-06 advances and cash accounts (§6.3, §6.4)", () => {
   });
 });
 
-describe("FX-06 settings (§6.5, D771)", () => {
-  it("refuses foreign settlements and applications without settings, even at the same rate", async () => {
-    await rate("2026-08-02", "0.9");
-    const id = await sale("2026-08-02");
-    const prepay = await advance("AR", "C1", "USD", 50, "2026-08-02");
-    const advanceId = prepay.receipt.changes[0]?.after.itemId as string;
-    const before = await allCounts();
-    await expect(settle("AR", "C1", "USD", "2026-08-02", [[id, 50]])).rejects.toEqual(
-      fxRejection("FX_POLICY_MISSING"),
-    );
-    await expect(steps.apply(advanceId, id, 50, "2026-08-02")).rejects.toEqual(
-      fxRejection("FX_POLICY_MISSING"),
-    );
-    expect(await allCounts()).toEqual(before);
-    await steps.cancel(advanceId, "2026-08-03");
-  });
-
-  it("refuses a revision effective on or before the last foreign settlement", async () => {
-    await steps.saveSettings(1, "2026-07-01");
-    await rate("2026-07-02", "0.9");
-    const euro = await postFx(
-      fxInvoice("2026-07-02", [fxLine("L1", "CONSULT", "1.00", "EXEMPT")], {
-        side: "AR",
-        party: "C1",
-        currency: "EUR",
-      }),
-    );
-    await settle("AR", "C1", "EUR", "2026-07-25", [[euro.receipt.documentId, 50]]);
-    await steps.saveSettings(1, "2026-07-02");
-    const id = await sale("2026-07-02");
-    await settle("AR", "C1", "USD", "2026-07-20", [[id, 50]]);
-    await expect(steps.saveSettings(1, "2026-07-20")).rejects.toEqual(
-      fxRejection("FX_SETTINGS_BACKDATED"),
-    );
-    await steps.saveSettings(1, "2026-07-21");
-  });
-});
-
 describe("FX-06 zero, loss-only, segmented and atomic settlements (§6.2)", () => {
   it("refuses an all-zero journal and posts a loss when nothing is received", async () => {
     await steps.saveSettings(1, "2026-07-01");
@@ -188,8 +151,14 @@ describe("FX-06 zero, loss-only, segmented and atomic settlements (§6.2)", () =
     expect(await steps.settlementRows(paid.command.paymentId)).toMatchObject([
       { hist: 9000, unrealized: 1 },
     ]);
-    const control = (await entryLines(paid.entry)).filter((row) => row.account === "1300");
-    expect(control.map((row) => row.credit)).toEqual([5401, 3600]);
+    const control = await steps.rows(
+      "SELECT credit_minor credit, dimensions FROM journal_lines WHERE entry_id=? AND account_code='1300' ORDER BY line_no",
+      paid.entry,
+    );
+    expect(control.map((row) => [row.credit, JSON.parse(String(row.dimensions))])).toEqual([
+      [5401, { DEPT: "D1" }],
+      [3600, { DEPT: "D2" }],
+    ]);
   });
 
   it("writes nothing when the side rows of a settlement or an application fail", async () => {

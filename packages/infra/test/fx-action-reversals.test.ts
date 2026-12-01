@@ -1,6 +1,7 @@
 // FX-06 acceptance 4 and 6: reversing foreign settlements restores H, realized and every U bucket of
 // the reversed source only (fx design §6.4, §6.6); cancelling a foreign advance; and the cumulative
 // H share after a reversal (D776).
+// Every confirmed step checks the acceptance-10 reconciliation (fx-reconciliation-checkpoints.ts).
 import type { TradeActionReceipt } from "@erp/core/domain";
 import { describe, expect, it } from "vitest";
 import { fxSettlementSteps, seedFxSettlementTemplate } from "./support/fx-settlement-steps.ts";
@@ -8,7 +9,7 @@ import { fxInvoice, fxLine } from "./support/fx-trade-fixture.ts";
 import { useInventoryLedger } from "./support/inventory-ledger.ts";
 
 const env = useInventoryLedger("erp-fx06-reversals", seedFxSettlementTemplate);
-const steps = fxSettlementSteps(env);
+const steps = fxSettlementSteps(env, { checkpoints: true });
 const { actionRows, buckets, heldLeft, journal, rate, releases, reverse, settle, unrealized } =
   steps;
 const created = (receipt: TradeActionReceipt) =>

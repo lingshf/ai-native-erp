@@ -1,5 +1,6 @@
 // FX-06 acceptance 2 and the example-5 reversal of acceptance 4: applications of advances and credit
 // notes to foreign invoices (fx design §6.4 examples 4–6, D776) and their mirror on reversal.
+// Every confirmed step checks the acceptance-10 reconciliation (fx-reconciliation-checkpoints.ts).
 import type { TradeActionReceipt } from "@erp/core/domain";
 import { describe, expect, it } from "vitest";
 import { fxSettlementSteps, seedFxSettlementTemplate } from "./support/fx-settlement-steps.ts";
@@ -7,7 +8,7 @@ import { fxInvoice, fxLine } from "./support/fx-trade-fixture.ts";
 import { useInventoryLedger } from "./support/inventory-ledger.ts";
 
 const env = useInventoryLedger("erp-fx06-actions", seedFxSettlementTemplate);
-const steps = fxSettlementSteps(env);
+const steps = fxSettlementSteps(env, { checkpoints: true });
 const { actionRows, apply, buckets, heldLeft, journal, postFx, rate, releases, unrealized } = steps;
 const party = (side: "AR" | "AP") => (side === "AR" ? "C1" : "V1");
 /** The item the action created (an advance or a credit note). */

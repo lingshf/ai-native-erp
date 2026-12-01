@@ -12,6 +12,7 @@ import type {
   TradeWrite,
 } from "@erp/core/domain";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
+import { reconciliationCheckpoints } from "./fx-reconciliation-checkpoints.ts";
 import { fxSettlementReads, fxUnrealizedFixture } from "./fx-settlement-reads.ts";
 import { company, fxSteps, seedFxTradeTemplate } from "./fx-trade-fixture.ts";
 import type { InventoryTestLedger } from "./inventory-ledger.ts";
@@ -55,17 +56,36 @@ const confirmRate = (fx: { rate?: { validFrom: string; version: number } } | und
   fx?.rate && { rate: { validFrom: fx.rate.validFrom, version: fx.rate.version } };
 export type Paid = [itemId: string, gross: number, takeDiscount?: boolean];
 
-/** Settings, foreign settlements and actions, the U fixture and side-table reads on the ledger. */
-export function fxSettlementSteps(env: InventoryTestLedger) {
+/**
+ * Settings, foreign settlements and actions, the U fixture and side-table reads on the ledger. With
+ * `checkpoints`, every confirmed settlement, action and U fixture then checks reconciliation
+ * (acceptance 10).
+ */
+export function fxSettlementSteps(env: InventoryTestLedger, { checkpoints = false } = {}) {
   const steps = fxSteps(env);
+  const checkpoint = reconciliationCheckpoints(env);
+  const checked =
+    <A extends unknown[], R>(step: (...args: A) => Promise<R>) =>
+    async (...args: A) => {
+      const result = await step(...args);
+      if (checkpoints) await checkpoint.check();
+      return result;
+    };
+  const { unrealized } = fxUnrealizedFixture(env);
   const confirming = fxConfirmSteps(env);
+  const act = checked(confirming.act);
   return {
     ...steps,
-    ...fxUnrealizedFixture(env),
+    unrealized: checked(async (...args: Parameters<typeof unrealized>) => {
+      const { controlAccount, signed } = await unrealized(...args);
+      checkpoint.addFixture(controlAccount, signed);
+    }),
     ...fxSettlementReads(env),
     ...fxSettingsSteps(env),
-    ...confirming,
-    ...fxActionSteps(env, confirming.act),
+    settlementCommand: confirming.settlementCommand,
+    settle: checked(confirming.settle),
+    act,
+    ...fxActionSteps(env, act),
   };
 }
 

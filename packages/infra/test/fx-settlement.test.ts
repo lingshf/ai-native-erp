@@ -1,13 +1,14 @@
 // FX-06 acceptance 1, 3 and 8: partial foreign settlements (fx design §6.2 example 3 and its AP
 // mirror), U released per original bucket (§6.6 examples 7a and 7b) and a discounted receipt with
 // its currency-note line set. Settings version 1 books realized to 6511 / 6521 (fictional codes).
+// Every confirmed step checks the acceptance-10 reconciliation (fx-reconciliation-checkpoints.ts).
 import { describe, expect, it } from "vitest";
 import { fxSettlementSteps, seedFxSettlementTemplate } from "./support/fx-settlement-steps.ts";
 import { fxInvoice, fxLine } from "./support/fx-trade-fixture.ts";
 import { useInventoryLedger } from "./support/inventory-ledger.ts";
 
 const env = useInventoryLedger("erp-fx06-settlement", seedFxSettlementTemplate);
-const steps = fxSettlementSteps(env);
+const steps = fxSettlementSteps(env, { checkpoints: true });
 const { buckets, glBalance, heldLeft, journal, postFx, rate, releases, settle, unrealized } = steps;
 const usd = (side: "AR" | "AP", day: string, unitPrice = "1000.00") =>
   fxInvoice(

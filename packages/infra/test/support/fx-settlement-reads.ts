@@ -23,6 +23,7 @@ export function fxUnrealizedFixture(env: InventoryTestLedger) {
   /**
    * U fixture: `amount` (signed, positive = carrying amount up) in bucket `plAccount` of `itemId`
    * effective `day`, and the balancing journal between its control account and the bucket account.
+   * Returns the journal's signed (debit − credit) amount on the control account.
    */
   async function unrealized(itemId: string, plAccount: string, amount: number, day: string) {
     await withRaw(ledger.filename, (raw) =>
@@ -44,6 +45,10 @@ export function fxUnrealizedFixture(env: InventoryTestLedger) {
       leg(item.controlAccount, debitControl),
       leg(plAccount, !debitControl),
     ]);
+    return {
+      controlAccount: item.controlAccount,
+      signed: debitControl ? Math.abs(amount) : -Math.abs(amount),
+    };
   }
   return { unrealized };
 }

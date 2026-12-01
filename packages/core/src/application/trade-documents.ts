@@ -371,6 +371,8 @@ export class TradeDocumentService {
     checkedTradeAction(input.command);
     checkedExpectedRate(input.rate);
     const command = input.command;
+    // §4.3: only an advance converts at its own rate; other kinds never name one, even on replay.
+    if (input.rate !== undefined && command.kind !== "advance") tradeDocumentError("rate", "shape");
     return this.store.write(async (repo) => {
       const commandHash = this.tools.hash(["trade-action-v1", command]);
       const previous = await repo.tradeAction(command.company, input.idempotencyKey, true);

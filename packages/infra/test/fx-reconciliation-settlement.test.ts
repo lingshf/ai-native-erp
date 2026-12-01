@@ -1,26 +1,15 @@
 // FX-06 acceptance 10: AP and AR reconcile after every foreign settlement and action; the U
 // fixture's journal is not a TRADE source, so it stays in otherSourceMinor at its fixture amount.
 import { describe, expect, it } from "vitest";
+import { reconciled as reconciledAccounts } from "./support/fx-reconciliation-checkpoints.ts";
 import { fxSettlementSteps, seedFxSettlementTemplate } from "./support/fx-settlement-steps.ts";
-import { company, fxInvoice, fxLine } from "./support/fx-trade-fixture.ts";
+import { fxInvoice, fxLine } from "./support/fx-trade-fixture.ts";
 import { useInventoryLedger } from "./support/inventory-ledger.ts";
 
 const env = useInventoryLedger("erp-fx06-reconciliation", seedFxSettlementTemplate);
-const { ledger } = env;
 const steps = fxSettlementSteps(env);
 
-/** otherSourceMinor by control account where it is not 0, after checking every difference is 0. */
-async function reconciled() {
-  const { rows } = await ledger.service.reconciliation(company);
-  expect(rows.map((row) => [row.account, row.differenceMinor])).toEqual(
-    rows.map((row) => [row.account, 0]),
-  );
-  return Object.fromEntries(
-    rows
-      .filter((row) => row.otherSourceMinor !== 0)
-      .map((row) => [row.account, row.otherSourceMinor]),
-  );
-}
+const reconciled = () => reconciledAccounts(env);
 
 describe("FX-06 reconciliation of foreign settlements and actions (acceptance 10)", () => {
   it("reconciles every step, keeping the U fixture in otherSourceMinor", async () => {

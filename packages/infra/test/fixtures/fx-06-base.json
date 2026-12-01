@@ -1,0 +1,2084 @@
+{
+  "base": "8b3cfa970b90d04c815d4aaec36a5f96302ed623",
+  "cases": [
+    {
+      "name": "credit",
+      "envelope": {
+        "command": {
+          "company": "DEFAULT",
+          "actionId": "00000000-0000-4000-8000-000000000201",
+          "accountingDate": "2026-07-04",
+          "documentDate": "2026-07-04",
+          "taxDate": "2026-07-04",
+          "kind": "credit",
+          "invoiceId": "00000000-0000-4000-8000-000000000101",
+          "revision": 1,
+          "lines": [
+            {
+              "sourceLineId": "L1",
+              "quantity": "1"
+            }
+          ]
+        },
+        "fingerprint": "9734d0991f7e7f5fd50c6c2490a6f86564ddb2ec095625753614df7aaa37c2ff",
+        "idempotencyKey": "00000000-0000-4000-8000-000000000401",
+        "confirmation": "POST"
+      },
+      "response": "{\"fingerprint\":\"9734d0991f7e7f5fd50c6c2490a6f86564ddb2ec095625753614df7aaa37c2ff\",\"kind\":\"credit\",\"gross\":12000,\"changes\":[{\"before\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000101\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-1\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":24000,\"remainingNet\":20000,\"remainingTax\":4000,\"status\":\"open\",\"revision\":1},\"after\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000101\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-1\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":24000,\"remainingNet\":20000,\"remainingTax\":4000,\"status\":\"open\",\"revision\":2}},{\"before\":null,\"after\":{\"kind\":\"credit\",\"segments\":[{\"dimensions\":{},\"gross\":12000,\"remainingGross\":12000}],\"discountPercent\":\"0\",\"allowPartialDiscount\":false,\"itemId\":\"00000000-0000-4000-8000-000000000201\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"00000000-0000-4000-8000-000000000201\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-04\",\"documentDate\":\"2026-07-04\",\"dueDate\":\"2026-07-04\",\"discountDate\":\"2026-07-04\",\"gross\":12000,\"net\":10000,\"tax\":2000,\"remainingGross\":12000,\"remainingNet\":10000,\"remainingTax\":2000,\"status\":\"open\",\"revision\":1}}],\"creditLines\":[{\"sourceLineId\":\"L1\",\"quantity\":\"1\",\"net\":10000,\"tax\":2000,\"deductibleTax\":0}],\"links\":[\"00000000-0000-4000-8000-000000000101\"],\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000201\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000401\",\"sourceRef\":\"TRADE-CREDIT:00000000-0000-4000-8000-000000000201\",\"journalIds\":[\"00000000-0000-4000-8000-000000000201\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}"
+    },
+    {
+      "name": "apply",
+      "envelope": {
+        "command": {
+          "company": "DEFAULT",
+          "actionId": "00000000-0000-4000-8000-000000000202",
+          "accountingDate": "2026-07-05",
+          "documentDate": "2026-07-05",
+          "taxDate": "2026-07-05",
+          "kind": "apply",
+          "sourceId": "00000000-0000-4000-8000-000000000201",
+          "sourceRevision": 1,
+          "targetId": "00000000-0000-4000-8000-000000000102",
+          "targetRevision": 1,
+          "gross": 6000
+        },
+        "fingerprint": "f91053151483735c6aec7af333d434a61086ab1aa1d90ae10d19d2925970093f",
+        "idempotencyKey": "00000000-0000-4000-8000-000000000402",
+        "confirmation": "POST"
+      },
+      "response": "{\"fingerprint\":\"f91053151483735c6aec7af333d434a61086ab1aa1d90ae10d19d2925970093f\",\"kind\":\"apply\",\"gross\":6000,\"changes\":[{\"before\":{\"kind\":\"credit\",\"segments\":[{\"dimensions\":{},\"gross\":12000,\"remainingGross\":12000}],\"discountPercent\":\"0\",\"allowPartialDiscount\":false,\"itemId\":\"00000000-0000-4000-8000-000000000201\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"00000000-0000-4000-8000-000000000201\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-04\",\"documentDate\":\"2026-07-04\",\"dueDate\":\"2026-07-04\",\"discountDate\":\"2026-07-04\",\"gross\":12000,\"net\":10000,\"tax\":2000,\"remainingGross\":12000,\"remainingNet\":10000,\"remainingTax\":2000,\"status\":\"open\",\"revision\":1},\"after\":{\"kind\":\"credit\",\"segments\":[{\"dimensions\":{},\"gross\":12000,\"remainingGross\":6000}],\"discountPercent\":\"0\",\"allowPartialDiscount\":false,\"itemId\":\"00000000-0000-4000-8000-000000000201\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"00000000-0000-4000-8000-000000000201\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-04\",\"documentDate\":\"2026-07-04\",\"dueDate\":\"2026-07-04\",\"discountDate\":\"2026-07-04\",\"gross\":12000,\"net\":10000,\"tax\":2000,\"remainingGross\":6000,\"remainingNet\":5000,\"remainingTax\":1000,\"status\":\"open\",\"revision\":2}},{\"before\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000102\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-2\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":24000,\"remainingNet\":20000,\"remainingTax\":4000,\"status\":\"open\",\"revision\":1},\"after\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":18000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000102\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-2\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":18000,\"remainingNet\":15000,\"remainingTax\":3000,\"status\":\"open\",\"revision\":2}}],\"creditLines\":[],\"links\":[\"00000000-0000-4000-8000-000000000201\",\"00000000-0000-4000-8000-000000000102\"],\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000202\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000402\",\"sourceRef\":\"TRADE-APPLY:00000000-0000-4000-8000-000000000202\",\"journalIds\":[],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}"
+    },
+    {
+      "name": "cancel",
+      "envelope": {
+        "command": {
+          "company": "DEFAULT",
+          "actionId": "00000000-0000-4000-8000-000000000203",
+          "accountingDate": "2026-07-05",
+          "documentDate": "2026-07-05",
+          "taxDate": "2026-07-05",
+          "kind": "cancel",
+          "itemId": "00000000-0000-4000-8000-000000000103",
+          "revision": 1,
+          "relatedRevision": null,
+          "reason": "Fictional cancellation"
+        },
+        "fingerprint": "341a1308b3979a75a5bf4993dfe946dac30b3626ff7203cbf7f9153e2967accd",
+        "idempotencyKey": "00000000-0000-4000-8000-000000000403",
+        "confirmation": "POST"
+      },
+      "response": "{\"fingerprint\":\"341a1308b3979a75a5bf4993dfe946dac30b3626ff7203cbf7f9153e2967accd\",\"kind\":\"cancel\",\"gross\":24000,\"changes\":[{\"before\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000103\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-3\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":24000,\"remainingNet\":20000,\"remainingTax\":4000,\"status\":\"open\",\"revision\":1},\"after\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":0}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000103\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-3\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":0,\"remainingNet\":0,\"remainingTax\":0,\"status\":\"cancelled\",\"revision\":2}}],\"creditLines\":[],\"links\":[\"00000000-0000-4000-8000-000000000103\"],\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000203\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000403\",\"sourceRef\":\"TRADE-CANCEL:00000000-0000-4000-8000-000000000203\",\"journalIds\":[\"00000000-0000-4000-8000-000000000203\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}"
+    },
+    {
+      "name": "pay",
+      "envelope": {
+        "command": {
+          "company": "DEFAULT",
+          "paymentId": "00000000-0000-4000-8000-000000000301",
+          "side": "AR",
+          "party": "C1",
+          "currency": "EUR",
+          "accountingDate": "2026-07-06",
+          "documentDate": "2026-07-06",
+          "taxDate": "2026-07-06",
+          "items": [
+            {
+              "itemId": "00000000-0000-4000-8000-000000000104",
+              "revision": 1,
+              "gross": 6000,
+              "takeDiscount": false
+            }
+          ]
+        },
+        "fingerprint": "39715d49cf2db2137baa3562face638a3286086458b9e1a28c8c3bd51fc81356",
+        "idempotencyKey": "00000000-0000-4000-8000-000000000501",
+        "confirmation": "POST"
+      },
+      "response": "{\"fingerprint\":\"39715d49cf2db2137baa3562face638a3286086458b9e1a28c8c3bd51fc81356\",\"gross\":6000,\"cash\":6000,\"discount\":0,\"allocations\":[{\"segments\":[{\"dimensions\":{},\"gross\":6000}],\"itemId\":\"00000000-0000-4000-8000-000000000104\",\"revision\":1,\"gross\":6000,\"net\":5000,\"tax\":1000,\"discount\":0,\"cash\":6000,\"discountAvailable\":true,\"discountDate\":\"2026-07-10\",\"settledGross\":6000,\"remainingGross\":18000,\"remainingNet\":15000,\"remainingTax\":3000}],\"company\":\"DEFAULT\",\"paymentId\":\"00000000-0000-4000-8000-000000000301\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000501\",\"sourceRef\":\"TRADE-PAY:00000000-0000-4000-8000-000000000301\",\"journalIds\":[\"00000000-0000-4000-8000-000000000301\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}"
+    },
+    {
+      "name": "discount",
+      "envelope": {
+        "command": {
+          "company": "DEFAULT",
+          "paymentId": "00000000-0000-4000-8000-000000000302",
+          "side": "AR",
+          "party": "C1",
+          "currency": "EUR",
+          "accountingDate": "2026-07-06",
+          "documentDate": "2026-07-06",
+          "taxDate": "2026-07-06",
+          "items": [
+            {
+              "itemId": "00000000-0000-4000-8000-000000000105",
+              "revision": 1,
+              "gross": 24000,
+              "takeDiscount": true
+            }
+          ]
+        },
+        "fingerprint": "f8db848a039b854f68e779395c0559e02dccca0b2129afd0574273fbe5075d3f",
+        "idempotencyKey": "00000000-0000-4000-8000-000000000502",
+        "confirmation": "POST"
+      },
+      "response": "{\"fingerprint\":\"f8db848a039b854f68e779395c0559e02dccca0b2129afd0574273fbe5075d3f\",\"gross\":24000,\"cash\":23700,\"discount\":300,\"allocations\":[{\"segments\":[{\"dimensions\":{},\"gross\":24000}],\"itemId\":\"00000000-0000-4000-8000-000000000105\",\"revision\":1,\"gross\":24000,\"net\":20000,\"tax\":4000,\"discount\":300,\"cash\":23700,\"discountAvailable\":true,\"discountDate\":\"2026-07-10\",\"settledGross\":24000,\"remainingGross\":0,\"remainingNet\":0,\"remainingTax\":0}],\"company\":\"DEFAULT\",\"paymentId\":\"00000000-0000-4000-8000-000000000302\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000502\",\"sourceRef\":\"TRADE-PAY:00000000-0000-4000-8000-000000000302\",\"journalIds\":[\"00000000-0000-4000-8000-000000000302\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}"
+    },
+    {
+      "name": "reverse",
+      "envelope": {
+        "command": {
+          "company": "DEFAULT",
+          "actionId": "00000000-0000-4000-8000-000000000204",
+          "accountingDate": "2026-07-07",
+          "documentDate": "2026-07-07",
+          "taxDate": "2026-07-07",
+          "kind": "reverse",
+          "settlementId": "00000000-0000-4000-8000-000000000301",
+          "items": [
+            {
+              "itemId": "00000000-0000-4000-8000-000000000104",
+              "revision": 2
+            }
+          ],
+          "reason": "Fictional reversal"
+        },
+        "fingerprint": "cc2d42477a034e06da9afb10bbab9cca273b2fead26481d46bb23d7a759107d8",
+        "idempotencyKey": "00000000-0000-4000-8000-000000000404",
+        "confirmation": "POST"
+      },
+      "response": "{\"fingerprint\":\"cc2d42477a034e06da9afb10bbab9cca273b2fead26481d46bb23d7a759107d8\",\"kind\":\"reverse\",\"gross\":6000,\"changes\":[{\"before\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":18000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000104\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-4\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":18000,\"remainingNet\":15000,\"remainingTax\":3000,\"status\":\"open\",\"revision\":2},\"after\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000104\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-4\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":24000,\"remainingNet\":20000,\"remainingTax\":4000,\"status\":\"open\",\"revision\":3}}],\"creditLines\":[],\"links\":[\"00000000-0000-4000-8000-000000000104\",\"00000000-0000-4000-8000-000000000301\"],\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000204\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000404\",\"sourceRef\":\"TRADE-REVERSE:00000000-0000-4000-8000-000000000204\",\"journalIds\":[\"00000000-0000-4000-8000-000000000204\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}"
+    },
+    {
+      "name": "advanceAr",
+      "envelope": {
+        "command": {
+          "company": "DEFAULT",
+          "actionId": "00000000-0000-4000-8000-000000000205",
+          "accountingDate": "2026-07-07",
+          "documentDate": "2026-07-07",
+          "taxDate": "2026-07-07",
+          "kind": "advance",
+          "side": "AR",
+          "party": "C1",
+          "currency": "EUR",
+          "gross": 100,
+          "dimensions": {}
+        },
+        "fingerprint": "2c6a02f1c200a23959d25a28f52181553408f6eafefe45c4e00b6b5b5f84ce3f",
+        "idempotencyKey": "00000000-0000-4000-8000-000000000405",
+        "confirmation": "POST"
+      },
+      "response": "{\"fingerprint\":\"2c6a02f1c200a23959d25a28f52181553408f6eafefe45c4e00b6b5b5f84ce3f\",\"kind\":\"advance\",\"gross\":100,\"changes\":[{\"before\":null,\"after\":{\"kind\":\"advance\",\"itemId\":\"00000000-0000-4000-8000-000000000205\",\"side\":\"AR\",\"party\":\"C1\",\"currency\":\"EUR\",\"accountingDate\":\"2026-07-07\",\"documentDate\":\"2026-07-07\",\"dueDate\":\"2026-07-07\",\"discountDate\":\"2026-07-07\",\"discountPercent\":\"0\",\"allowPartialDiscount\":false,\"externalNo\":\"00000000-0000-4000-8000-000000000205\",\"controlAccount\":\"2300\",\"dimensions\":{},\"segments\":[{\"dimensions\":{},\"gross\":100,\"remainingGross\":100}],\"gross\":100,\"net\":100,\"tax\":0,\"remainingGross\":100,\"remainingNet\":100,\"remainingTax\":0,\"revision\":1,\"status\":\"open\"}}],\"creditLines\":[],\"links\":[],\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000205\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000405\",\"sourceRef\":\"TRADE-ADVANCE:00000000-0000-4000-8000-000000000205\",\"journalIds\":[\"00000000-0000-4000-8000-000000000205\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}"
+    },
+    {
+      "name": "advanceAp",
+      "envelope": {
+        "command": {
+          "company": "DEFAULT",
+          "actionId": "00000000-0000-4000-8000-000000000206",
+          "accountingDate": "2026-07-07",
+          "documentDate": "2026-07-07",
+          "taxDate": "2026-07-07",
+          "kind": "advance",
+          "side": "AP",
+          "party": "V1",
+          "currency": "EUR",
+          "gross": 100,
+          "dimensions": {}
+        },
+        "fingerprint": "a03dae5aa01cefcfe2633171129f810ed4d86d7844701de8cc841f3080289ef0",
+        "idempotencyKey": "00000000-0000-4000-8000-000000000406",
+        "confirmation": "POST"
+      },
+      "response": "{\"fingerprint\":\"a03dae5aa01cefcfe2633171129f810ed4d86d7844701de8cc841f3080289ef0\",\"kind\":\"advance\",\"gross\":100,\"changes\":[{\"before\":null,\"after\":{\"kind\":\"advance\",\"itemId\":\"00000000-0000-4000-8000-000000000206\",\"side\":\"AP\",\"party\":\"V1\",\"currency\":\"EUR\",\"accountingDate\":\"2026-07-07\",\"documentDate\":\"2026-07-07\",\"dueDate\":\"2026-07-07\",\"discountDate\":\"2026-07-07\",\"discountPercent\":\"0\",\"allowPartialDiscount\":false,\"externalNo\":\"00000000-0000-4000-8000-000000000206\",\"controlAccount\":\"1250\",\"dimensions\":{},\"segments\":[{\"dimensions\":{},\"gross\":100,\"remainingGross\":100}],\"gross\":100,\"net\":100,\"tax\":0,\"remainingGross\":100,\"remainingNet\":100,\"remainingTax\":0,\"revision\":1,\"status\":\"open\"}}],\"creditLines\":[],\"links\":[],\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000206\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000406\",\"sourceRef\":\"TRADE-ADVANCE:00000000-0000-4000-8000-000000000206\",\"journalIds\":[\"00000000-0000-4000-8000-000000000206\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}"
+    }
+  ],
+  "rows": {
+    "receipts": [
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "operation": "journal.confirm",
+        "receipt_key": "00000000-0000-4000-8000-000000000601",
+        "principal": "LOCAL",
+        "fingerprint": "36127d23d34daddacff5d5fd3291068329dd399bf0cec584f7f31259d83a784d",
+        "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000101\",\"draftRevision\":0,\"fingerprint\":\"36127d23d34daddacff5d5fd3291068329dd399bf0cec584f7f31259d83a784d\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000601\",\"journalIds\":[\"00000000-0000-4000-8000-000000000101\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000101\"}",
+        "version": 1,
+        "idempotency_key": "00000000-0000-4000-8000-000000000601",
+        "source_ref": "TRADE-AR-INV:00000000-0000-4000-8000-000000000101"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "operation": "journal.confirm",
+        "receipt_key": "00000000-0000-4000-8000-000000000602",
+        "principal": "LOCAL",
+        "fingerprint": "9db17ffac29971bb7d006d930fe343203f47277c6f41b0753da7106cb1d5682f",
+        "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000102\",\"draftRevision\":0,\"fingerprint\":\"9db17ffac29971bb7d006d930fe343203f47277c6f41b0753da7106cb1d5682f\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000602\",\"journalIds\":[\"00000000-0000-4000-8000-000000000102\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000102\"}",
+        "version": 1,
+        "idempotency_key": "00000000-0000-4000-8000-000000000602",
+        "source_ref": "TRADE-AR-INV:00000000-0000-4000-8000-000000000102"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "operation": "journal.confirm",
+        "receipt_key": "00000000-0000-4000-8000-000000000603",
+        "principal": "LOCAL",
+        "fingerprint": "2391d0f2cc0cae45f69b2379eb15239b0ed605caaf55b1ca2c496b798a0c4ddb",
+        "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000103\",\"draftRevision\":0,\"fingerprint\":\"2391d0f2cc0cae45f69b2379eb15239b0ed605caaf55b1ca2c496b798a0c4ddb\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000603\",\"journalIds\":[\"00000000-0000-4000-8000-000000000103\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000103\"}",
+        "version": 1,
+        "idempotency_key": "00000000-0000-4000-8000-000000000603",
+        "source_ref": "TRADE-AR-INV:00000000-0000-4000-8000-000000000103"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "operation": "journal.confirm",
+        "receipt_key": "00000000-0000-4000-8000-000000000604",
+        "principal": "LOCAL",
+        "fingerprint": "1b91beb7acbb48290ec43d0d5863f7660b7c5cf3a78df927c4d70e5cd74f9722",
+        "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000104\",\"draftRevision\":0,\"fingerprint\":\"1b91beb7acbb48290ec43d0d5863f7660b7c5cf3a78df927c4d70e5cd74f9722\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000604\",\"journalIds\":[\"00000000-0000-4000-8000-000000000104\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000104\"}",
+        "version": 1,
+        "idempotency_key": "00000000-0000-4000-8000-000000000604",
+        "source_ref": "TRADE-AR-INV:00000000-0000-4000-8000-000000000104"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "operation": "journal.confirm",
+        "receipt_key": "00000000-0000-4000-8000-000000000605",
+        "principal": "LOCAL",
+        "fingerprint": "5c47d7e1107ccff02c90c852bf472c070659382ed60e5f32b66cd2013e5e59c6",
+        "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000105\",\"draftRevision\":0,\"fingerprint\":\"5c47d7e1107ccff02c90c852bf472c070659382ed60e5f32b66cd2013e5e59c6\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000605\",\"journalIds\":[\"00000000-0000-4000-8000-000000000105\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000105\"}",
+        "version": 1,
+        "idempotency_key": "00000000-0000-4000-8000-000000000605",
+        "source_ref": "TRADE-AR-INV:00000000-0000-4000-8000-000000000105"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "operation": "journal.confirm",
+        "receipt_key": "00000000-0000-4000-8000-000000000401",
+        "principal": "LOCAL",
+        "fingerprint": "9734d0991f7e7f5fd50c6c2490a6f86564ddb2ec095625753614df7aaa37c2ff",
+        "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000201\",\"draftRevision\":0,\"fingerprint\":\"9734d0991f7e7f5fd50c6c2490a6f86564ddb2ec095625753614df7aaa37c2ff\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000401\",\"journalIds\":[\"00000000-0000-4000-8000-000000000201\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-CREDIT:00000000-0000-4000-8000-000000000201\"}",
+        "version": 1,
+        "idempotency_key": "00000000-0000-4000-8000-000000000401",
+        "source_ref": "TRADE-CREDIT:00000000-0000-4000-8000-000000000201"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "operation": "journal.confirm",
+        "receipt_key": "00000000-0000-4000-8000-000000000402",
+        "principal": "LOCAL",
+        "fingerprint": "f91053151483735c6aec7af333d434a61086ab1aa1d90ae10d19d2925970093f",
+        "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000202\",\"draftRevision\":0,\"fingerprint\":\"f91053151483735c6aec7af333d434a61086ab1aa1d90ae10d19d2925970093f\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000402\",\"journalIds\":[],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-APPLY:00000000-0000-4000-8000-000000000202\"}",
+        "version": 1,
+        "idempotency_key": "00000000-0000-4000-8000-000000000402",
+        "source_ref": "TRADE-APPLY:00000000-0000-4000-8000-000000000202"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "operation": "journal.confirm",
+        "receipt_key": "00000000-0000-4000-8000-000000000403",
+        "principal": "LOCAL",
+        "fingerprint": "341a1308b3979a75a5bf4993dfe946dac30b3626ff7203cbf7f9153e2967accd",
+        "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000203\",\"draftRevision\":0,\"fingerprint\":\"341a1308b3979a75a5bf4993dfe946dac30b3626ff7203cbf7f9153e2967accd\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000403\",\"journalIds\":[\"00000000-0000-4000-8000-000000000203\"],\"module\":\"TRADE\",\"operation\":\"reverse\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-CANCEL:00000000-0000-4000-8000-000000000203\"}",
+        "version": 1,
+        "idempotency_key": "00000000-0000-4000-8000-000000000403",
+        "source_ref": "TRADE-CANCEL:00000000-0000-4000-8000-000000000203"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "operation": "journal.confirm",
+        "receipt_key": "00000000-0000-4000-8000-000000000501",
+        "principal": "LOCAL",
+        "fingerprint": "49ee59041563811e442104ed2753cd477f48558c8814387b5475eef0cf480d5d",
+        "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000301\",\"draftRevision\":0,\"fingerprint\":\"49ee59041563811e442104ed2753cd477f48558c8814387b5475eef0cf480d5d\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000501\",\"journalIds\":[\"00000000-0000-4000-8000-000000000301\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-PAY:00000000-0000-4000-8000-000000000301\"}",
+        "version": 1,
+        "idempotency_key": "00000000-0000-4000-8000-000000000501",
+        "source_ref": "TRADE-PAY:00000000-0000-4000-8000-000000000301"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "operation": "journal.confirm",
+        "receipt_key": "00000000-0000-4000-8000-000000000502",
+        "principal": "LOCAL",
+        "fingerprint": "b134b847f05b9ba21d5945ec6223f3fec35e6a00ab2705e7c35a589c93627eac",
+        "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000302\",\"draftRevision\":0,\"fingerprint\":\"b134b847f05b9ba21d5945ec6223f3fec35e6a00ab2705e7c35a589c93627eac\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000502\",\"journalIds\":[\"00000000-0000-4000-8000-000000000302\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-PAY:00000000-0000-4000-8000-000000000302\"}",
+        "version": 1,
+        "idempotency_key": "00000000-0000-4000-8000-000000000502",
+        "source_ref": "TRADE-PAY:00000000-0000-4000-8000-000000000302"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "operation": "journal.confirm",
+        "receipt_key": "00000000-0000-4000-8000-000000000404",
+        "principal": "LOCAL",
+        "fingerprint": "cc2d42477a034e06da9afb10bbab9cca273b2fead26481d46bb23d7a759107d8",
+        "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000204\",\"draftRevision\":0,\"fingerprint\":\"cc2d42477a034e06da9afb10bbab9cca273b2fead26481d46bb23d7a759107d8\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000404\",\"journalIds\":[\"00000000-0000-4000-8000-000000000204\"],\"module\":\"TRADE\",\"operation\":\"reverse\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-REVERSE:00000000-0000-4000-8000-000000000204\"}",
+        "version": 1,
+        "idempotency_key": "00000000-0000-4000-8000-000000000404",
+        "source_ref": "TRADE-REVERSE:00000000-0000-4000-8000-000000000204"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "operation": "journal.confirm",
+        "receipt_key": "00000000-0000-4000-8000-000000000405",
+        "principal": "LOCAL",
+        "fingerprint": "2c6a02f1c200a23959d25a28f52181553408f6eafefe45c4e00b6b5b5f84ce3f",
+        "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000205\",\"draftRevision\":0,\"fingerprint\":\"2c6a02f1c200a23959d25a28f52181553408f6eafefe45c4e00b6b5b5f84ce3f\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000405\",\"journalIds\":[\"00000000-0000-4000-8000-000000000205\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-ADVANCE:00000000-0000-4000-8000-000000000205\"}",
+        "version": 1,
+        "idempotency_key": "00000000-0000-4000-8000-000000000405",
+        "source_ref": "TRADE-ADVANCE:00000000-0000-4000-8000-000000000205"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "operation": "journal.confirm",
+        "receipt_key": "00000000-0000-4000-8000-000000000406",
+        "principal": "LOCAL",
+        "fingerprint": "a03dae5aa01cefcfe2633171129f810ed4d86d7844701de8cc841f3080289ef0",
+        "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000206\",\"draftRevision\":0,\"fingerprint\":\"a03dae5aa01cefcfe2633171129f810ed4d86d7844701de8cc841f3080289ef0\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000406\",\"journalIds\":[\"00000000-0000-4000-8000-000000000206\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-ADVANCE:00000000-0000-4000-8000-000000000206\"}",
+        "version": 1,
+        "idempotency_key": "00000000-0000-4000-8000-000000000406",
+        "source_ref": "TRADE-ADVANCE:00000000-0000-4000-8000-000000000206"
+      }
+    ],
+    "audit": [
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 1,
+        "operation": "journal.confirm",
+        "reference": "TRADE-AR-INV:00000000-0000-4000-8000-000000000101",
+        "principal": "LOCAL",
+        "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000101\",\"draftRevision\":0,\"fingerprint\":\"36127d23d34daddacff5d5fd3291068329dd399bf0cec584f7f31259d83a784d\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000601\",\"journalIds\":[\"00000000-0000-4000-8000-000000000101\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000101\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 2,
+        "operation": "trade.invoice.confirm",
+        "reference": "TRADE-AR-INV:00000000-0000-4000-8000-000000000101",
+        "principal": "LOCAL",
+        "details": "{\"documentId\":\"00000000-0000-4000-8000-000000000101\",\"exceptionReason\":null,\"fingerprint\":\"52a65e7603d64991fdaf0772d0c682be356caab77624d54714b8f46b1122dd4c\",\"journalIds\":[\"00000000-0000-4000-8000-000000000101\"],\"poMatch\":\"notApplicable\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 3,
+        "operation": "journal.confirm",
+        "reference": "TRADE-AR-INV:00000000-0000-4000-8000-000000000102",
+        "principal": "LOCAL",
+        "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000102\",\"draftRevision\":0,\"fingerprint\":\"9db17ffac29971bb7d006d930fe343203f47277c6f41b0753da7106cb1d5682f\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000602\",\"journalIds\":[\"00000000-0000-4000-8000-000000000102\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000102\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 4,
+        "operation": "trade.invoice.confirm",
+        "reference": "TRADE-AR-INV:00000000-0000-4000-8000-000000000102",
+        "principal": "LOCAL",
+        "details": "{\"documentId\":\"00000000-0000-4000-8000-000000000102\",\"exceptionReason\":null,\"fingerprint\":\"1212193dfd38ae645f1219f1e732353be575dbb1a9485dc3216fb554dd63461e\",\"journalIds\":[\"00000000-0000-4000-8000-000000000102\"],\"poMatch\":\"notApplicable\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 5,
+        "operation": "journal.confirm",
+        "reference": "TRADE-AR-INV:00000000-0000-4000-8000-000000000103",
+        "principal": "LOCAL",
+        "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000103\",\"draftRevision\":0,\"fingerprint\":\"2391d0f2cc0cae45f69b2379eb15239b0ed605caaf55b1ca2c496b798a0c4ddb\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000603\",\"journalIds\":[\"00000000-0000-4000-8000-000000000103\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000103\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 6,
+        "operation": "trade.invoice.confirm",
+        "reference": "TRADE-AR-INV:00000000-0000-4000-8000-000000000103",
+        "principal": "LOCAL",
+        "details": "{\"documentId\":\"00000000-0000-4000-8000-000000000103\",\"exceptionReason\":null,\"fingerprint\":\"b3ceca7371c52b946d6259425780d0a9198d5557bfa5a2787b7d956af32ce4e1\",\"journalIds\":[\"00000000-0000-4000-8000-000000000103\"],\"poMatch\":\"notApplicable\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 7,
+        "operation": "journal.confirm",
+        "reference": "TRADE-AR-INV:00000000-0000-4000-8000-000000000104",
+        "principal": "LOCAL",
+        "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000104\",\"draftRevision\":0,\"fingerprint\":\"1b91beb7acbb48290ec43d0d5863f7660b7c5cf3a78df927c4d70e5cd74f9722\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000604\",\"journalIds\":[\"00000000-0000-4000-8000-000000000104\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000104\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 8,
+        "operation": "trade.invoice.confirm",
+        "reference": "TRADE-AR-INV:00000000-0000-4000-8000-000000000104",
+        "principal": "LOCAL",
+        "details": "{\"documentId\":\"00000000-0000-4000-8000-000000000104\",\"exceptionReason\":null,\"fingerprint\":\"126b0eaafcf5fa10ef89e4a229eadd51de0b8cd9cd02a6aaf009e9d64e5d76f4\",\"journalIds\":[\"00000000-0000-4000-8000-000000000104\"],\"poMatch\":\"notApplicable\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 9,
+        "operation": "journal.confirm",
+        "reference": "TRADE-AR-INV:00000000-0000-4000-8000-000000000105",
+        "principal": "LOCAL",
+        "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000105\",\"draftRevision\":0,\"fingerprint\":\"5c47d7e1107ccff02c90c852bf472c070659382ed60e5f32b66cd2013e5e59c6\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000605\",\"journalIds\":[\"00000000-0000-4000-8000-000000000105\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000105\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 10,
+        "operation": "trade.invoice.confirm",
+        "reference": "TRADE-AR-INV:00000000-0000-4000-8000-000000000105",
+        "principal": "LOCAL",
+        "details": "{\"documentId\":\"00000000-0000-4000-8000-000000000105\",\"exceptionReason\":null,\"fingerprint\":\"71c0ccb362b9813b6c41c544d11b4c8473d4d5263bdc7d3b711b67cf1aca5ebb\",\"journalIds\":[\"00000000-0000-4000-8000-000000000105\"],\"poMatch\":\"notApplicable\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 11,
+        "operation": "journal.confirm",
+        "reference": "TRADE-CREDIT:00000000-0000-4000-8000-000000000201",
+        "principal": "LOCAL",
+        "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000201\",\"draftRevision\":0,\"fingerprint\":\"9734d0991f7e7f5fd50c6c2490a6f86564ddb2ec095625753614df7aaa37c2ff\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000401\",\"journalIds\":[\"00000000-0000-4000-8000-000000000201\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-CREDIT:00000000-0000-4000-8000-000000000201\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 12,
+        "operation": "trade.credit.confirm",
+        "reference": "TRADE-CREDIT:00000000-0000-4000-8000-000000000201",
+        "principal": "LOCAL",
+        "details": "{\"actionId\":\"00000000-0000-4000-8000-000000000201\",\"links\":[\"00000000-0000-4000-8000-000000000101\"],\"reason\":null}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 13,
+        "operation": "journal.confirm",
+        "reference": "TRADE-APPLY:00000000-0000-4000-8000-000000000202",
+        "principal": "LOCAL",
+        "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000202\",\"draftRevision\":0,\"fingerprint\":\"f91053151483735c6aec7af333d434a61086ab1aa1d90ae10d19d2925970093f\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000402\",\"journalIds\":[],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-APPLY:00000000-0000-4000-8000-000000000202\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 14,
+        "operation": "trade.apply.confirm",
+        "reference": "TRADE-APPLY:00000000-0000-4000-8000-000000000202",
+        "principal": "LOCAL",
+        "details": "{\"actionId\":\"00000000-0000-4000-8000-000000000202\",\"links\":[\"00000000-0000-4000-8000-000000000201\",\"00000000-0000-4000-8000-000000000102\"],\"reason\":null}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 15,
+        "operation": "journal.confirm",
+        "reference": "TRADE-CANCEL:00000000-0000-4000-8000-000000000203",
+        "principal": "LOCAL",
+        "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000203\",\"draftRevision\":0,\"fingerprint\":\"341a1308b3979a75a5bf4993dfe946dac30b3626ff7203cbf7f9153e2967accd\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000403\",\"journalIds\":[\"00000000-0000-4000-8000-000000000203\"],\"module\":\"TRADE\",\"operation\":\"reverse\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-CANCEL:00000000-0000-4000-8000-000000000203\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 16,
+        "operation": "trade.cancel.confirm",
+        "reference": "TRADE-CANCEL:00000000-0000-4000-8000-000000000203",
+        "principal": "LOCAL",
+        "details": "{\"actionId\":\"00000000-0000-4000-8000-000000000203\",\"links\":[\"00000000-0000-4000-8000-000000000103\"],\"reason\":\"Fictional cancellation\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 17,
+        "operation": "journal.confirm",
+        "reference": "TRADE-PAY:00000000-0000-4000-8000-000000000301",
+        "principal": "LOCAL",
+        "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000301\",\"draftRevision\":0,\"fingerprint\":\"49ee59041563811e442104ed2753cd477f48558c8814387b5475eef0cf480d5d\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000501\",\"journalIds\":[\"00000000-0000-4000-8000-000000000301\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-PAY:00000000-0000-4000-8000-000000000301\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 18,
+        "operation": "trade.settlement.confirm",
+        "reference": "TRADE-PAY:00000000-0000-4000-8000-000000000301",
+        "principal": "LOCAL",
+        "details": "{\"cash\":6000,\"discount\":0,\"gross\":6000,\"paymentId\":\"00000000-0000-4000-8000-000000000301\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 19,
+        "operation": "journal.confirm",
+        "reference": "TRADE-PAY:00000000-0000-4000-8000-000000000302",
+        "principal": "LOCAL",
+        "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000302\",\"draftRevision\":0,\"fingerprint\":\"b134b847f05b9ba21d5945ec6223f3fec35e6a00ab2705e7c35a589c93627eac\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000502\",\"journalIds\":[\"00000000-0000-4000-8000-000000000302\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-PAY:00000000-0000-4000-8000-000000000302\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 20,
+        "operation": "trade.settlement.confirm",
+        "reference": "TRADE-PAY:00000000-0000-4000-8000-000000000302",
+        "principal": "LOCAL",
+        "details": "{\"cash\":23700,\"discount\":300,\"gross\":24000,\"paymentId\":\"00000000-0000-4000-8000-000000000302\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 21,
+        "operation": "journal.confirm",
+        "reference": "TRADE-REVERSE:00000000-0000-4000-8000-000000000204",
+        "principal": "LOCAL",
+        "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000204\",\"draftRevision\":0,\"fingerprint\":\"cc2d42477a034e06da9afb10bbab9cca273b2fead26481d46bb23d7a759107d8\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000404\",\"journalIds\":[\"00000000-0000-4000-8000-000000000204\"],\"module\":\"TRADE\",\"operation\":\"reverse\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-REVERSE:00000000-0000-4000-8000-000000000204\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 22,
+        "operation": "trade.reverse.confirm",
+        "reference": "TRADE-REVERSE:00000000-0000-4000-8000-000000000204",
+        "principal": "LOCAL",
+        "details": "{\"actionId\":\"00000000-0000-4000-8000-000000000204\",\"links\":[\"00000000-0000-4000-8000-000000000104\",\"00000000-0000-4000-8000-000000000301\"],\"reason\":\"Fictional reversal\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 23,
+        "operation": "journal.confirm",
+        "reference": "TRADE-ADVANCE:00000000-0000-4000-8000-000000000205",
+        "principal": "LOCAL",
+        "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000205\",\"draftRevision\":0,\"fingerprint\":\"2c6a02f1c200a23959d25a28f52181553408f6eafefe45c4e00b6b5b5f84ce3f\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000405\",\"journalIds\":[\"00000000-0000-4000-8000-000000000205\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-ADVANCE:00000000-0000-4000-8000-000000000205\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 24,
+        "operation": "trade.advance.confirm",
+        "reference": "TRADE-ADVANCE:00000000-0000-4000-8000-000000000205",
+        "principal": "LOCAL",
+        "details": "{\"actionId\":\"00000000-0000-4000-8000-000000000205\",\"links\":[],\"reason\":null}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 25,
+        "operation": "journal.confirm",
+        "reference": "TRADE-ADVANCE:00000000-0000-4000-8000-000000000206",
+        "principal": "LOCAL",
+        "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000206\",\"draftRevision\":0,\"fingerprint\":\"a03dae5aa01cefcfe2633171129f810ed4d86d7844701de8cc841f3080289ef0\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000406\",\"journalIds\":[\"00000000-0000-4000-8000-000000000206\"],\"module\":\"TRADE\",\"operation\":\"journal\",\"postedAt\":\"2026-07-31T00:00:00.000Z\",\"sourceRef\":\"TRADE-ADVANCE:00000000-0000-4000-8000-000000000206\"}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "tenant_id": "LOCAL",
+        "book_id": "LOCAL",
+        "company_id": "DEFAULT",
+        "sequence": 26,
+        "operation": "trade.advance.confirm",
+        "reference": "TRADE-ADVANCE:00000000-0000-4000-8000-000000000206",
+        "principal": "LOCAL",
+        "details": "{\"actionId\":\"00000000-0000-4000-8000-000000000206\",\"links\":[],\"reason\":null}",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      }
+    ],
+    "journal_lines": [
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000101",
+        "line_no": 1,
+        "period": "2026-07",
+        "account_code": "1300",
+        "debit_minor": 24000,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000101",
+        "line_no": 2,
+        "period": "2026-07",
+        "account_code": "4000",
+        "debit_minor": 0,
+        "credit_minor": 20000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000101",
+        "line_no": 3,
+        "period": "2026-07",
+        "account_code": "2200",
+        "debit_minor": 0,
+        "credit_minor": 4000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000102",
+        "line_no": 1,
+        "period": "2026-07",
+        "account_code": "1300",
+        "debit_minor": 24000,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000102",
+        "line_no": 2,
+        "period": "2026-07",
+        "account_code": "4000",
+        "debit_minor": 0,
+        "credit_minor": 20000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000102",
+        "line_no": 3,
+        "period": "2026-07",
+        "account_code": "2200",
+        "debit_minor": 0,
+        "credit_minor": 4000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000103",
+        "line_no": 1,
+        "period": "2026-07",
+        "account_code": "1300",
+        "debit_minor": 24000,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000103",
+        "line_no": 2,
+        "period": "2026-07",
+        "account_code": "4000",
+        "debit_minor": 0,
+        "credit_minor": 20000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000103",
+        "line_no": 3,
+        "period": "2026-07",
+        "account_code": "2200",
+        "debit_minor": 0,
+        "credit_minor": 4000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000104",
+        "line_no": 1,
+        "period": "2026-07",
+        "account_code": "1300",
+        "debit_minor": 24000,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000104",
+        "line_no": 2,
+        "period": "2026-07",
+        "account_code": "4000",
+        "debit_minor": 0,
+        "credit_minor": 20000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000104",
+        "line_no": 3,
+        "period": "2026-07",
+        "account_code": "2200",
+        "debit_minor": 0,
+        "credit_minor": 4000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000105",
+        "line_no": 1,
+        "period": "2026-07",
+        "account_code": "1300",
+        "debit_minor": 24000,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000105",
+        "line_no": 2,
+        "period": "2026-07",
+        "account_code": "4000",
+        "debit_minor": 0,
+        "credit_minor": 20000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000105",
+        "line_no": 3,
+        "period": "2026-07",
+        "account_code": "2200",
+        "debit_minor": 0,
+        "credit_minor": 4000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000201",
+        "line_no": 1,
+        "period": "2026-07",
+        "account_code": "1300",
+        "debit_minor": 0,
+        "credit_minor": 12000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000201",
+        "line_no": 2,
+        "period": "2026-07",
+        "account_code": "4000",
+        "debit_minor": 10000,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000201",
+        "line_no": 3,
+        "period": "2026-07",
+        "account_code": "2200",
+        "debit_minor": 2000,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000203",
+        "line_no": 1,
+        "period": "2026-07",
+        "account_code": "1300",
+        "debit_minor": 0,
+        "credit_minor": 24000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"historical\",\"suspense\":null,\"balancing\":null,\"historical\":{\"entryId\":\"00000000-0000-4000-8000-000000000103\",\"lineNo\":1},\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000203",
+        "line_no": 2,
+        "period": "2026-07",
+        "account_code": "4000",
+        "debit_minor": 20000,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"historical\",\"suspense\":null,\"balancing\":null,\"historical\":{\"entryId\":\"00000000-0000-4000-8000-000000000103\",\"lineNo\":2},\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000203",
+        "line_no": 3,
+        "period": "2026-07",
+        "account_code": "2200",
+        "debit_minor": 4000,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"historical\",\"suspense\":null,\"balancing\":null,\"historical\":{\"entryId\":\"00000000-0000-4000-8000-000000000103\",\"lineNo\":3},\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000301",
+        "line_no": 1,
+        "period": "2026-07",
+        "account_code": "1300",
+        "debit_minor": 0,
+        "credit_minor": 6000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000301",
+        "line_no": 2,
+        "period": "2026-07",
+        "account_code": "1000",
+        "debit_minor": 6000,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000302",
+        "line_no": 1,
+        "period": "2026-07",
+        "account_code": "1300",
+        "debit_minor": 0,
+        "credit_minor": 24000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000302",
+        "line_no": 2,
+        "period": "2026-07",
+        "account_code": "1000",
+        "debit_minor": 23700,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000302",
+        "line_no": 3,
+        "period": "2026-07",
+        "account_code": "4000",
+        "debit_minor": 300,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000204",
+        "line_no": 1,
+        "period": "2026-07",
+        "account_code": "1300",
+        "debit_minor": 6000,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"historical\",\"suspense\":null,\"balancing\":null,\"historical\":{\"entryId\":\"00000000-0000-4000-8000-000000000301\",\"lineNo\":1},\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000204",
+        "line_no": 2,
+        "period": "2026-07",
+        "account_code": "1000",
+        "debit_minor": 0,
+        "credit_minor": 6000,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"historical\",\"suspense\":null,\"balancing\":null,\"historical\":{\"entryId\":\"00000000-0000-4000-8000-000000000301\",\"lineNo\":2},\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000205",
+        "line_no": 1,
+        "period": "2026-07",
+        "account_code": "2300",
+        "debit_minor": 0,
+        "credit_minor": 100,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000205",
+        "line_no": 2,
+        "period": "2026-07",
+        "account_code": "1000",
+        "debit_minor": 100,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000206",
+        "line_no": 1,
+        "period": "2026-07",
+        "account_code": "1250",
+        "debit_minor": 100,
+        "credit_minor": 0,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000206",
+        "line_no": 2,
+        "period": "2026-07",
+        "account_code": "1000",
+        "debit_minor": 0,
+        "credit_minor": 100,
+        "dimensions": "{}",
+        "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+      }
+    ],
+    "journal_seals": [
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000101",
+        "turnover_minor": 24000
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000102",
+        "turnover_minor": 48000
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000103",
+        "turnover_minor": 72000
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000104",
+        "turnover_minor": 96000
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000105",
+        "turnover_minor": 120000
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000201",
+        "turnover_minor": 132000
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000203",
+        "turnover_minor": 156000
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000301",
+        "turnover_minor": 162000
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000302",
+        "turnover_minor": 186000
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000204",
+        "turnover_minor": 192000
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000205",
+        "turnover_minor": 192100
+      },
+      {
+        "company_id": "DEFAULT",
+        "entry_id": "00000000-0000-4000-8000-000000000206",
+        "turnover_minor": 192200
+      }
+    ],
+    "journal_corrections": [
+      {
+        "company_id": "DEFAULT",
+        "original_id": "00000000-0000-4000-8000-000000000103",
+        "output_id": "00000000-0000-4000-8000-000000000203",
+        "operation": "reverse"
+      },
+      {
+        "company_id": "DEFAULT",
+        "original_id": "00000000-0000-4000-8000-000000000301",
+        "output_id": "00000000-0000-4000-8000-000000000204",
+        "operation": "reverse"
+      }
+    ],
+    "trade_documents": [
+      {
+        "sequence": 1,
+        "company_id": "DEFAULT",
+        "document_id": "00000000-0000-4000-8000-000000000101",
+        "kind": "invoice",
+        "side": "AR",
+        "party_id": "C1",
+        "external_no": "COMPAT-1",
+        "external_no_normalized": "COMPAT-1",
+        "currency": "EUR",
+        "accounting_date": "2026-07-03",
+        "document_date": "2026-07-03",
+        "tax_date": "2026-07-03",
+        "due_date": "2026-08-02",
+        "order_id": null,
+        "po_match": "notApplicable",
+        "exception_reason": null,
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "gross_minor": 24000,
+        "journal_id": "00000000-0000-4000-8000-000000000101",
+        "receipt_key": "00000000-0000-4000-8000-000000000601",
+        "fingerprint": "52a65e7603d64991fdaf0772d0c682be356caab77624d54714b8f46b1122dd4c",
+        "command_hash": "60d509b086c8954e995360f2091ee46ce5ef04029b1e946fcc32721ffcca4670",
+        "snapshot": "{\"version\":1,\"command\":{\"company\":\"DEFAULT\",\"documentId\":\"00000000-0000-4000-8000-000000000101\",\"side\":\"AR\",\"party\":\"C1\",\"externalInvoice\":\"COMPAT-1\",\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"taxDate\":\"2026-07-03\",\"orderId\":null,\"priceIncludesTax\":false,\"rounding\":\"line\",\"headerDimensions\":{},\"matchingException\":null,\"lines\":[{\"lineId\":\"L1\",\"product\":\"CONSULT\",\"taxCode\":\"V20\",\"quantity\":\"2\",\"unitPrice\":\"100.00\",\"discountPercent\":\"0\",\"taxableCharge\":\"0\",\"orderLineId\":null,\"dimensions\":{}}]},\"calculation\":{\"algorithm\":\"trade-v1-half-up-largest-remainder\",\"currency\":\"EUR\",\"scale\":2,\"priceMode\":\"exclusive\",\"rounding\":\"line\",\"net\":20000,\"tax\":4000,\"gross\":24000,\"deductibleTax\":0,\"nonDeductibleTax\":0,\"expense\":0,\"cashDiscountBase\":20000,\"lines\":[{\"id\":\"L1\",\"taxCode\":\"V20\",\"treatment\":\"standard\",\"net\":20000,\"tax\":4000,\"gross\":24000,\"deductibleTax\":0,\"nonDeductibleTax\":0,\"expense\":0,\"cashDiscountBase\":20000,\"roundingSource\":{\"lineIndex\":0,\"group\":[\"V20\",\"standard\",\"20000000\",\"100000000\"],\"exactTaxNumerator\":\"400000000000\",\"exactTaxDenominator\":\"100000000\",\"lineRoundedTax\":4000,\"adjustment\":0}}]},\"matches\":[],\"receipt\":{\"company\":\"DEFAULT\",\"documentId\":\"00000000-0000-4000-8000-000000000101\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000601\",\"fingerprint\":\"52a65e7603d64991fdaf0772d0c682be356caab77624d54714b8f46b1122dd4c\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000101\",\"journalIds\":[\"00000000-0000-4000-8000-000000000101\"],\"poMatch\":\"notApplicable\",\"gross\":24000,\"postedAt\":\"2026-07-31T00:00:00.000Z\"},\"settlementTerms\":{\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true},\"controlSegments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}]}",
+        "posted_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "sequence": 2,
+        "company_id": "DEFAULT",
+        "document_id": "00000000-0000-4000-8000-000000000102",
+        "kind": "invoice",
+        "side": "AR",
+        "party_id": "C1",
+        "external_no": "COMPAT-2",
+        "external_no_normalized": "COMPAT-2",
+        "currency": "EUR",
+        "accounting_date": "2026-07-03",
+        "document_date": "2026-07-03",
+        "tax_date": "2026-07-03",
+        "due_date": "2026-08-02",
+        "order_id": null,
+        "po_match": "notApplicable",
+        "exception_reason": null,
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "gross_minor": 24000,
+        "journal_id": "00000000-0000-4000-8000-000000000102",
+        "receipt_key": "00000000-0000-4000-8000-000000000602",
+        "fingerprint": "1212193dfd38ae645f1219f1e732353be575dbb1a9485dc3216fb554dd63461e",
+        "command_hash": "826ca2b12ce4f5a84f9bb81241646388c099883f71caa2a1c1117369a3d6e6e9",
+        "snapshot": "{\"version\":1,\"command\":{\"company\":\"DEFAULT\",\"documentId\":\"00000000-0000-4000-8000-000000000102\",\"side\":\"AR\",\"party\":\"C1\",\"externalInvoice\":\"COMPAT-2\",\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"taxDate\":\"2026-07-03\",\"orderId\":null,\"priceIncludesTax\":false,\"rounding\":\"line\",\"headerDimensions\":{},\"matchingException\":null,\"lines\":[{\"lineId\":\"L1\",\"product\":\"CONSULT\",\"taxCode\":\"V20\",\"quantity\":\"2\",\"unitPrice\":\"100.00\",\"discountPercent\":\"0\",\"taxableCharge\":\"0\",\"orderLineId\":null,\"dimensions\":{}}]},\"calculation\":{\"algorithm\":\"trade-v1-half-up-largest-remainder\",\"currency\":\"EUR\",\"scale\":2,\"priceMode\":\"exclusive\",\"rounding\":\"line\",\"net\":20000,\"tax\":4000,\"gross\":24000,\"deductibleTax\":0,\"nonDeductibleTax\":0,\"expense\":0,\"cashDiscountBase\":20000,\"lines\":[{\"id\":\"L1\",\"taxCode\":\"V20\",\"treatment\":\"standard\",\"net\":20000,\"tax\":4000,\"gross\":24000,\"deductibleTax\":0,\"nonDeductibleTax\":0,\"expense\":0,\"cashDiscountBase\":20000,\"roundingSource\":{\"lineIndex\":0,\"group\":[\"V20\",\"standard\",\"20000000\",\"100000000\"],\"exactTaxNumerator\":\"400000000000\",\"exactTaxDenominator\":\"100000000\",\"lineRoundedTax\":4000,\"adjustment\":0}}]},\"matches\":[],\"receipt\":{\"company\":\"DEFAULT\",\"documentId\":\"00000000-0000-4000-8000-000000000102\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000602\",\"fingerprint\":\"1212193dfd38ae645f1219f1e732353be575dbb1a9485dc3216fb554dd63461e\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000102\",\"journalIds\":[\"00000000-0000-4000-8000-000000000102\"],\"poMatch\":\"notApplicable\",\"gross\":24000,\"postedAt\":\"2026-07-31T00:00:00.000Z\"},\"settlementTerms\":{\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true},\"controlSegments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}]}",
+        "posted_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "sequence": 3,
+        "company_id": "DEFAULT",
+        "document_id": "00000000-0000-4000-8000-000000000103",
+        "kind": "invoice",
+        "side": "AR",
+        "party_id": "C1",
+        "external_no": "COMPAT-3",
+        "external_no_normalized": "COMPAT-3",
+        "currency": "EUR",
+        "accounting_date": "2026-07-03",
+        "document_date": "2026-07-03",
+        "tax_date": "2026-07-03",
+        "due_date": "2026-08-02",
+        "order_id": null,
+        "po_match": "notApplicable",
+        "exception_reason": null,
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "gross_minor": 24000,
+        "journal_id": "00000000-0000-4000-8000-000000000103",
+        "receipt_key": "00000000-0000-4000-8000-000000000603",
+        "fingerprint": "b3ceca7371c52b946d6259425780d0a9198d5557bfa5a2787b7d956af32ce4e1",
+        "command_hash": "fe3e6831d1a4c976923b2c44948b0977ddca87f115b75727465e561d1da39cff",
+        "snapshot": "{\"version\":1,\"command\":{\"company\":\"DEFAULT\",\"documentId\":\"00000000-0000-4000-8000-000000000103\",\"side\":\"AR\",\"party\":\"C1\",\"externalInvoice\":\"COMPAT-3\",\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"taxDate\":\"2026-07-03\",\"orderId\":null,\"priceIncludesTax\":false,\"rounding\":\"line\",\"headerDimensions\":{},\"matchingException\":null,\"lines\":[{\"lineId\":\"L1\",\"product\":\"CONSULT\",\"taxCode\":\"V20\",\"quantity\":\"2\",\"unitPrice\":\"100.00\",\"discountPercent\":\"0\",\"taxableCharge\":\"0\",\"orderLineId\":null,\"dimensions\":{}}]},\"calculation\":{\"algorithm\":\"trade-v1-half-up-largest-remainder\",\"currency\":\"EUR\",\"scale\":2,\"priceMode\":\"exclusive\",\"rounding\":\"line\",\"net\":20000,\"tax\":4000,\"gross\":24000,\"deductibleTax\":0,\"nonDeductibleTax\":0,\"expense\":0,\"cashDiscountBase\":20000,\"lines\":[{\"id\":\"L1\",\"taxCode\":\"V20\",\"treatment\":\"standard\",\"net\":20000,\"tax\":4000,\"gross\":24000,\"deductibleTax\":0,\"nonDeductibleTax\":0,\"expense\":0,\"cashDiscountBase\":20000,\"roundingSource\":{\"lineIndex\":0,\"group\":[\"V20\",\"standard\",\"20000000\",\"100000000\"],\"exactTaxNumerator\":\"400000000000\",\"exactTaxDenominator\":\"100000000\",\"lineRoundedTax\":4000,\"adjustment\":0}}]},\"matches\":[],\"receipt\":{\"company\":\"DEFAULT\",\"documentId\":\"00000000-0000-4000-8000-000000000103\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000603\",\"fingerprint\":\"b3ceca7371c52b946d6259425780d0a9198d5557bfa5a2787b7d956af32ce4e1\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000103\",\"journalIds\":[\"00000000-0000-4000-8000-000000000103\"],\"poMatch\":\"notApplicable\",\"gross\":24000,\"postedAt\":\"2026-07-31T00:00:00.000Z\"},\"settlementTerms\":{\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true},\"controlSegments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}]}",
+        "posted_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "sequence": 4,
+        "company_id": "DEFAULT",
+        "document_id": "00000000-0000-4000-8000-000000000104",
+        "kind": "invoice",
+        "side": "AR",
+        "party_id": "C1",
+        "external_no": "COMPAT-4",
+        "external_no_normalized": "COMPAT-4",
+        "currency": "EUR",
+        "accounting_date": "2026-07-03",
+        "document_date": "2026-07-03",
+        "tax_date": "2026-07-03",
+        "due_date": "2026-08-02",
+        "order_id": null,
+        "po_match": "notApplicable",
+        "exception_reason": null,
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "gross_minor": 24000,
+        "journal_id": "00000000-0000-4000-8000-000000000104",
+        "receipt_key": "00000000-0000-4000-8000-000000000604",
+        "fingerprint": "126b0eaafcf5fa10ef89e4a229eadd51de0b8cd9cd02a6aaf009e9d64e5d76f4",
+        "command_hash": "082445b6f30fb13ace72b93cd705976cbcaff5eed7ba125902d8fa0865fb0c96",
+        "snapshot": "{\"version\":1,\"command\":{\"company\":\"DEFAULT\",\"documentId\":\"00000000-0000-4000-8000-000000000104\",\"side\":\"AR\",\"party\":\"C1\",\"externalInvoice\":\"COMPAT-4\",\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"taxDate\":\"2026-07-03\",\"orderId\":null,\"priceIncludesTax\":false,\"rounding\":\"line\",\"headerDimensions\":{},\"matchingException\":null,\"lines\":[{\"lineId\":\"L1\",\"product\":\"CONSULT\",\"taxCode\":\"V20\",\"quantity\":\"2\",\"unitPrice\":\"100.00\",\"discountPercent\":\"0\",\"taxableCharge\":\"0\",\"orderLineId\":null,\"dimensions\":{}}]},\"calculation\":{\"algorithm\":\"trade-v1-half-up-largest-remainder\",\"currency\":\"EUR\",\"scale\":2,\"priceMode\":\"exclusive\",\"rounding\":\"line\",\"net\":20000,\"tax\":4000,\"gross\":24000,\"deductibleTax\":0,\"nonDeductibleTax\":0,\"expense\":0,\"cashDiscountBase\":20000,\"lines\":[{\"id\":\"L1\",\"taxCode\":\"V20\",\"treatment\":\"standard\",\"net\":20000,\"tax\":4000,\"gross\":24000,\"deductibleTax\":0,\"nonDeductibleTax\":0,\"expense\":0,\"cashDiscountBase\":20000,\"roundingSource\":{\"lineIndex\":0,\"group\":[\"V20\",\"standard\",\"20000000\",\"100000000\"],\"exactTaxNumerator\":\"400000000000\",\"exactTaxDenominator\":\"100000000\",\"lineRoundedTax\":4000,\"adjustment\":0}}]},\"matches\":[],\"receipt\":{\"company\":\"DEFAULT\",\"documentId\":\"00000000-0000-4000-8000-000000000104\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000604\",\"fingerprint\":\"126b0eaafcf5fa10ef89e4a229eadd51de0b8cd9cd02a6aaf009e9d64e5d76f4\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000104\",\"journalIds\":[\"00000000-0000-4000-8000-000000000104\"],\"poMatch\":\"notApplicable\",\"gross\":24000,\"postedAt\":\"2026-07-31T00:00:00.000Z\"},\"settlementTerms\":{\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true},\"controlSegments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}]}",
+        "posted_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "sequence": 5,
+        "company_id": "DEFAULT",
+        "document_id": "00000000-0000-4000-8000-000000000105",
+        "kind": "invoice",
+        "side": "AR",
+        "party_id": "C1",
+        "external_no": "COMPAT-5",
+        "external_no_normalized": "COMPAT-5",
+        "currency": "EUR",
+        "accounting_date": "2026-07-03",
+        "document_date": "2026-07-03",
+        "tax_date": "2026-07-03",
+        "due_date": "2026-08-02",
+        "order_id": null,
+        "po_match": "notApplicable",
+        "exception_reason": null,
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "gross_minor": 24000,
+        "journal_id": "00000000-0000-4000-8000-000000000105",
+        "receipt_key": "00000000-0000-4000-8000-000000000605",
+        "fingerprint": "71c0ccb362b9813b6c41c544d11b4c8473d4d5263bdc7d3b711b67cf1aca5ebb",
+        "command_hash": "ddadc4cbe9267a47975bcb89e402752af7e8a46f8243f1a7025f4631220f3643",
+        "snapshot": "{\"version\":1,\"command\":{\"company\":\"DEFAULT\",\"documentId\":\"00000000-0000-4000-8000-000000000105\",\"side\":\"AR\",\"party\":\"C1\",\"externalInvoice\":\"COMPAT-5\",\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"taxDate\":\"2026-07-03\",\"orderId\":null,\"priceIncludesTax\":false,\"rounding\":\"line\",\"headerDimensions\":{},\"matchingException\":null,\"lines\":[{\"lineId\":\"L1\",\"product\":\"CONSULT\",\"taxCode\":\"V20\",\"quantity\":\"2\",\"unitPrice\":\"100.00\",\"discountPercent\":\"0\",\"taxableCharge\":\"0\",\"orderLineId\":null,\"dimensions\":{}}]},\"calculation\":{\"algorithm\":\"trade-v1-half-up-largest-remainder\",\"currency\":\"EUR\",\"scale\":2,\"priceMode\":\"exclusive\",\"rounding\":\"line\",\"net\":20000,\"tax\":4000,\"gross\":24000,\"deductibleTax\":0,\"nonDeductibleTax\":0,\"expense\":0,\"cashDiscountBase\":20000,\"lines\":[{\"id\":\"L1\",\"taxCode\":\"V20\",\"treatment\":\"standard\",\"net\":20000,\"tax\":4000,\"gross\":24000,\"deductibleTax\":0,\"nonDeductibleTax\":0,\"expense\":0,\"cashDiscountBase\":20000,\"roundingSource\":{\"lineIndex\":0,\"group\":[\"V20\",\"standard\",\"20000000\",\"100000000\"],\"exactTaxNumerator\":\"400000000000\",\"exactTaxDenominator\":\"100000000\",\"lineRoundedTax\":4000,\"adjustment\":0}}]},\"matches\":[],\"receipt\":{\"company\":\"DEFAULT\",\"documentId\":\"00000000-0000-4000-8000-000000000105\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000605\",\"fingerprint\":\"71c0ccb362b9813b6c41c544d11b4c8473d4d5263bdc7d3b711b67cf1aca5ebb\",\"sourceRef\":\"TRADE-AR-INV:00000000-0000-4000-8000-000000000105\",\"journalIds\":[\"00000000-0000-4000-8000-000000000105\"],\"poMatch\":\"notApplicable\",\"gross\":24000,\"postedAt\":\"2026-07-31T00:00:00.000Z\"},\"settlementTerms\":{\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true},\"controlSegments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}]}",
+        "posted_at": "2026-07-31T00:00:00.000Z"
+      }
+    ],
+    "trade_document_lines": [
+      {
+        "company_id": "DEFAULT",
+        "document_id": "00000000-0000-4000-8000-000000000101",
+        "line_id": "L1",
+        "line_no": 1,
+        "product_id": "CONSULT",
+        "account": "4000",
+        "tax_code": "V20",
+        "tax_rate_id": "V20",
+        "rate_percent": "20",
+        "quantity": "2",
+        "quantity_micros": 2000000,
+        "unit_price": "100.00",
+        "discount_percent": "0",
+        "taxable_charge": "0",
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "gross_minor": 24000,
+        "deductible_tax_minor": 0,
+        "order_id": null,
+        "order_line_id": null,
+        "expected_net_minor": null,
+        "match_status": "notApplicable"
+      },
+      {
+        "company_id": "DEFAULT",
+        "document_id": "00000000-0000-4000-8000-000000000102",
+        "line_id": "L1",
+        "line_no": 1,
+        "product_id": "CONSULT",
+        "account": "4000",
+        "tax_code": "V20",
+        "tax_rate_id": "V20",
+        "rate_percent": "20",
+        "quantity": "2",
+        "quantity_micros": 2000000,
+        "unit_price": "100.00",
+        "discount_percent": "0",
+        "taxable_charge": "0",
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "gross_minor": 24000,
+        "deductible_tax_minor": 0,
+        "order_id": null,
+        "order_line_id": null,
+        "expected_net_minor": null,
+        "match_status": "notApplicable"
+      },
+      {
+        "company_id": "DEFAULT",
+        "document_id": "00000000-0000-4000-8000-000000000103",
+        "line_id": "L1",
+        "line_no": 1,
+        "product_id": "CONSULT",
+        "account": "4000",
+        "tax_code": "V20",
+        "tax_rate_id": "V20",
+        "rate_percent": "20",
+        "quantity": "2",
+        "quantity_micros": 2000000,
+        "unit_price": "100.00",
+        "discount_percent": "0",
+        "taxable_charge": "0",
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "gross_minor": 24000,
+        "deductible_tax_minor": 0,
+        "order_id": null,
+        "order_line_id": null,
+        "expected_net_minor": null,
+        "match_status": "notApplicable"
+      },
+      {
+        "company_id": "DEFAULT",
+        "document_id": "00000000-0000-4000-8000-000000000104",
+        "line_id": "L1",
+        "line_no": 1,
+        "product_id": "CONSULT",
+        "account": "4000",
+        "tax_code": "V20",
+        "tax_rate_id": "V20",
+        "rate_percent": "20",
+        "quantity": "2",
+        "quantity_micros": 2000000,
+        "unit_price": "100.00",
+        "discount_percent": "0",
+        "taxable_charge": "0",
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "gross_minor": 24000,
+        "deductible_tax_minor": 0,
+        "order_id": null,
+        "order_line_id": null,
+        "expected_net_minor": null,
+        "match_status": "notApplicable"
+      },
+      {
+        "company_id": "DEFAULT",
+        "document_id": "00000000-0000-4000-8000-000000000105",
+        "line_id": "L1",
+        "line_no": 1,
+        "product_id": "CONSULT",
+        "account": "4000",
+        "tax_code": "V20",
+        "tax_rate_id": "V20",
+        "rate_percent": "20",
+        "quantity": "2",
+        "quantity_micros": 2000000,
+        "unit_price": "100.00",
+        "discount_percent": "0",
+        "taxable_charge": "0",
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "gross_minor": 24000,
+        "deductible_tax_minor": 0,
+        "order_id": null,
+        "order_line_id": null,
+        "expected_net_minor": null,
+        "match_status": "notApplicable"
+      }
+    ],
+    "trade_payments": [
+      {
+        "company_id": "DEFAULT",
+        "payment_id": "00000000-0000-4000-8000-000000000301",
+        "receipt_key": "00000000-0000-4000-8000-000000000501",
+        "command_hash": "4a6ea7c0ddc3b7526b2d806611c5cbe638e3f6584be42af3828c2e6f935f63f0",
+        "fingerprint": "39715d49cf2db2137baa3562face638a3286086458b9e1a28c8c3bd51fc81356",
+        "receipt": "{\"fingerprint\":\"39715d49cf2db2137baa3562face638a3286086458b9e1a28c8c3bd51fc81356\",\"gross\":6000,\"cash\":6000,\"discount\":0,\"allocations\":[{\"segments\":[{\"dimensions\":{},\"gross\":6000}],\"itemId\":\"00000000-0000-4000-8000-000000000104\",\"revision\":1,\"gross\":6000,\"net\":5000,\"tax\":1000,\"discount\":0,\"cash\":6000,\"discountAvailable\":true,\"discountDate\":\"2026-07-10\",\"settledGross\":6000,\"remainingGross\":18000,\"remainingNet\":15000,\"remainingTax\":3000}],\"company\":\"DEFAULT\",\"paymentId\":\"00000000-0000-4000-8000-000000000301\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000501\",\"sourceRef\":\"TRADE-PAY:00000000-0000-4000-8000-000000000301\",\"journalIds\":[\"00000000-0000-4000-8000-000000000301\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}"
+      },
+      {
+        "company_id": "DEFAULT",
+        "payment_id": "00000000-0000-4000-8000-000000000302",
+        "receipt_key": "00000000-0000-4000-8000-000000000502",
+        "command_hash": "60ff21f083be0647e5be030649bbac57407dabfaa54d9dad636de2d46d87b638",
+        "fingerprint": "f8db848a039b854f68e779395c0559e02dccca0b2129afd0574273fbe5075d3f",
+        "receipt": "{\"fingerprint\":\"f8db848a039b854f68e779395c0559e02dccca0b2129afd0574273fbe5075d3f\",\"gross\":24000,\"cash\":23700,\"discount\":300,\"allocations\":[{\"segments\":[{\"dimensions\":{},\"gross\":24000}],\"itemId\":\"00000000-0000-4000-8000-000000000105\",\"revision\":1,\"gross\":24000,\"net\":20000,\"tax\":4000,\"discount\":300,\"cash\":23700,\"discountAvailable\":true,\"discountDate\":\"2026-07-10\",\"settledGross\":24000,\"remainingGross\":0,\"remainingNet\":0,\"remainingTax\":0}],\"company\":\"DEFAULT\",\"paymentId\":\"00000000-0000-4000-8000-000000000302\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000502\",\"sourceRef\":\"TRADE-PAY:00000000-0000-4000-8000-000000000302\",\"journalIds\":[\"00000000-0000-4000-8000-000000000302\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}"
+      }
+    ],
+    "trade_item_sources": [
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000101",
+        "kind": "invoice",
+        "external_no": "COMPAT-1",
+        "journal_id": "00000000-0000-4000-8000-000000000101",
+        "original_id": null
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000102",
+        "kind": "invoice",
+        "external_no": "COMPAT-2",
+        "journal_id": "00000000-0000-4000-8000-000000000102",
+        "original_id": null
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000103",
+        "kind": "invoice",
+        "external_no": "COMPAT-3",
+        "journal_id": "00000000-0000-4000-8000-000000000103",
+        "original_id": null
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000104",
+        "kind": "invoice",
+        "external_no": "COMPAT-4",
+        "journal_id": "00000000-0000-4000-8000-000000000104",
+        "original_id": null
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000105",
+        "kind": "invoice",
+        "external_no": "COMPAT-5",
+        "journal_id": "00000000-0000-4000-8000-000000000105",
+        "original_id": null
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000201",
+        "kind": "credit",
+        "external_no": "00000000-0000-4000-8000-000000000201",
+        "journal_id": "00000000-0000-4000-8000-000000000201",
+        "original_id": "00000000-0000-4000-8000-000000000101"
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000205",
+        "kind": "advance",
+        "external_no": "00000000-0000-4000-8000-000000000205",
+        "journal_id": "00000000-0000-4000-8000-000000000205",
+        "original_id": null
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000206",
+        "kind": "advance",
+        "external_no": "00000000-0000-4000-8000-000000000206",
+        "journal_id": "00000000-0000-4000-8000-000000000206",
+        "original_id": null
+      }
+    ],
+    "open_items": [
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000101",
+        "side": "AR",
+        "party_id": "C1",
+        "control_account": "1300",
+        "dimensions": "{}",
+        "currency": "EUR",
+        "accounting_date": "2026-07-03",
+        "document_date": "2026-07-03",
+        "due_date": "2026-08-02",
+        "discount_date": "2026-07-10",
+        "gross_minor": 24000,
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "remaining_gross_minor": 24000,
+        "remaining_net_minor": 20000,
+        "remaining_tax_minor": 4000,
+        "status": "open",
+        "revision": 2
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000102",
+        "side": "AR",
+        "party_id": "C1",
+        "control_account": "1300",
+        "dimensions": "{}",
+        "currency": "EUR",
+        "accounting_date": "2026-07-03",
+        "document_date": "2026-07-03",
+        "due_date": "2026-08-02",
+        "discount_date": "2026-07-10",
+        "gross_minor": 24000,
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "remaining_gross_minor": 18000,
+        "remaining_net_minor": 15000,
+        "remaining_tax_minor": 3000,
+        "status": "open",
+        "revision": 2
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000103",
+        "side": "AR",
+        "party_id": "C1",
+        "control_account": "1300",
+        "dimensions": "{}",
+        "currency": "EUR",
+        "accounting_date": "2026-07-03",
+        "document_date": "2026-07-03",
+        "due_date": "2026-08-02",
+        "discount_date": "2026-07-10",
+        "gross_minor": 24000,
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "remaining_gross_minor": 0,
+        "remaining_net_minor": 0,
+        "remaining_tax_minor": 0,
+        "status": "cancelled",
+        "revision": 2
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000104",
+        "side": "AR",
+        "party_id": "C1",
+        "control_account": "1300",
+        "dimensions": "{}",
+        "currency": "EUR",
+        "accounting_date": "2026-07-03",
+        "document_date": "2026-07-03",
+        "due_date": "2026-08-02",
+        "discount_date": "2026-07-10",
+        "gross_minor": 24000,
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "remaining_gross_minor": 24000,
+        "remaining_net_minor": 20000,
+        "remaining_tax_minor": 4000,
+        "status": "open",
+        "revision": 3
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000105",
+        "side": "AR",
+        "party_id": "C1",
+        "control_account": "1300",
+        "dimensions": "{}",
+        "currency": "EUR",
+        "accounting_date": "2026-07-03",
+        "document_date": "2026-07-03",
+        "due_date": "2026-08-02",
+        "discount_date": "2026-07-10",
+        "gross_minor": 24000,
+        "net_minor": 20000,
+        "tax_minor": 4000,
+        "remaining_gross_minor": 0,
+        "remaining_net_minor": 0,
+        "remaining_tax_minor": 0,
+        "status": "settled",
+        "revision": 2
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000201",
+        "side": "AR",
+        "party_id": "C1",
+        "control_account": "1300",
+        "dimensions": "{}",
+        "currency": "EUR",
+        "accounting_date": "2026-07-04",
+        "document_date": "2026-07-04",
+        "due_date": "2026-07-04",
+        "discount_date": "2026-07-04",
+        "gross_minor": 12000,
+        "net_minor": 10000,
+        "tax_minor": 2000,
+        "remaining_gross_minor": 6000,
+        "remaining_net_minor": 5000,
+        "remaining_tax_minor": 1000,
+        "status": "open",
+        "revision": 2
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000205",
+        "side": "AR",
+        "party_id": "C1",
+        "control_account": "2300",
+        "dimensions": "{}",
+        "currency": "EUR",
+        "accounting_date": "2026-07-07",
+        "document_date": "2026-07-07",
+        "due_date": "2026-07-07",
+        "discount_date": "2026-07-07",
+        "gross_minor": 100,
+        "net_minor": 100,
+        "tax_minor": 0,
+        "remaining_gross_minor": 100,
+        "remaining_net_minor": 100,
+        "remaining_tax_minor": 0,
+        "status": "open",
+        "revision": 1
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000206",
+        "side": "AP",
+        "party_id": "V1",
+        "control_account": "1250",
+        "dimensions": "{}",
+        "currency": "EUR",
+        "accounting_date": "2026-07-07",
+        "document_date": "2026-07-07",
+        "due_date": "2026-07-07",
+        "discount_date": "2026-07-07",
+        "gross_minor": 100,
+        "net_minor": 100,
+        "tax_minor": 0,
+        "remaining_gross_minor": 100,
+        "remaining_net_minor": 100,
+        "remaining_tax_minor": 0,
+        "status": "open",
+        "revision": 1
+      }
+    ],
+    "trade_invoice_terms": [
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000101",
+        "discount_percent": "1.5",
+        "allow_partial_discount": 1
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000102",
+        "discount_percent": "1.5",
+        "allow_partial_discount": 1
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000103",
+        "discount_percent": "1.5",
+        "allow_partial_discount": 1
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000104",
+        "discount_percent": "1.5",
+        "allow_partial_discount": 1
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000105",
+        "discount_percent": "1.5",
+        "allow_partial_discount": 1
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000201",
+        "discount_percent": "0",
+        "allow_partial_discount": 0
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000205",
+        "discount_percent": "0",
+        "allow_partial_discount": 0
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000206",
+        "discount_percent": "0",
+        "allow_partial_discount": 0
+      }
+    ],
+    "settlements": [
+      {
+        "company_id": "DEFAULT",
+        "settlement_id": "00000000-0000-4000-8000-000000000301",
+        "item_id": "00000000-0000-4000-8000-000000000104",
+        "side": "AR",
+        "accounting_date": "2026-07-06",
+        "applied_gross_minor": 6000,
+        "applied_net_minor": 5000,
+        "applied_tax_minor": 1000,
+        "discount_minor": 0,
+        "receipt_key": "00000000-0000-4000-8000-000000000501",
+        "journal_id": "00000000-0000-4000-8000-000000000301",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      },
+      {
+        "company_id": "DEFAULT",
+        "settlement_id": "00000000-0000-4000-8000-000000000302",
+        "item_id": "00000000-0000-4000-8000-000000000105",
+        "side": "AR",
+        "accounting_date": "2026-07-06",
+        "applied_gross_minor": 24000,
+        "applied_net_minor": 20000,
+        "applied_tax_minor": 4000,
+        "discount_minor": 300,
+        "receipt_key": "00000000-0000-4000-8000-000000000502",
+        "journal_id": "00000000-0000-4000-8000-000000000302",
+        "recorded_at": "2026-07-31T00:00:00.000Z"
+      }
+    ],
+    "trade_actions": [
+      {
+        "sequence": 1,
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000201",
+        "kind": "credit",
+        "related_id": "00000000-0000-4000-8000-000000000101",
+        "accounting_date": "2026-07-04",
+        "receipt_key": "00000000-0000-4000-8000-000000000401",
+        "command_hash": "a86db9b6f5b4d477468a394bfa25dcef91b506e6deaccb3afd2c41d5021d999f",
+        "record": "{\"command\":{\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000201\",\"accountingDate\":\"2026-07-04\",\"documentDate\":\"2026-07-04\",\"taxDate\":\"2026-07-04\",\"kind\":\"credit\",\"invoiceId\":\"00000000-0000-4000-8000-000000000101\",\"revision\":1,\"lines\":[{\"sourceLineId\":\"L1\",\"quantity\":\"1\"}]},\"commandHash\":\"a86db9b6f5b4d477468a394bfa25dcef91b506e6deaccb3afd2c41d5021d999f\",\"receipt\":{\"fingerprint\":\"9734d0991f7e7f5fd50c6c2490a6f86564ddb2ec095625753614df7aaa37c2ff\",\"kind\":\"credit\",\"gross\":12000,\"changes\":[{\"before\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000101\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-1\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":24000,\"remainingNet\":20000,\"remainingTax\":4000,\"status\":\"open\",\"revision\":1},\"after\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000101\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-1\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":24000,\"remainingNet\":20000,\"remainingTax\":4000,\"status\":\"open\",\"revision\":2}},{\"before\":null,\"after\":{\"kind\":\"credit\",\"segments\":[{\"dimensions\":{},\"gross\":12000,\"remainingGross\":12000}],\"discountPercent\":\"0\",\"allowPartialDiscount\":false,\"itemId\":\"00000000-0000-4000-8000-000000000201\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"00000000-0000-4000-8000-000000000201\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-04\",\"documentDate\":\"2026-07-04\",\"dueDate\":\"2026-07-04\",\"discountDate\":\"2026-07-04\",\"gross\":12000,\"net\":10000,\"tax\":2000,\"remainingGross\":12000,\"remainingNet\":10000,\"remainingTax\":2000,\"status\":\"open\",\"revision\":1}}],\"creditLines\":[{\"sourceLineId\":\"L1\",\"quantity\":\"1\",\"net\":10000,\"tax\":2000,\"deductibleTax\":0}],\"links\":[\"00000000-0000-4000-8000-000000000101\"],\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000201\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000401\",\"sourceRef\":\"TRADE-CREDIT:00000000-0000-4000-8000-000000000201\",\"journalIds\":[\"00000000-0000-4000-8000-000000000201\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}}"
+      },
+      {
+        "sequence": 2,
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000202",
+        "kind": "apply",
+        "related_id": null,
+        "accounting_date": "2026-07-05",
+        "receipt_key": "00000000-0000-4000-8000-000000000402",
+        "command_hash": "438089a4c19047899940b556e3778d75a27135c9d7867b648602935c03684cd1",
+        "record": "{\"command\":{\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000202\",\"accountingDate\":\"2026-07-05\",\"documentDate\":\"2026-07-05\",\"taxDate\":\"2026-07-05\",\"kind\":\"apply\",\"sourceId\":\"00000000-0000-4000-8000-000000000201\",\"sourceRevision\":1,\"targetId\":\"00000000-0000-4000-8000-000000000102\",\"targetRevision\":1,\"gross\":6000},\"commandHash\":\"438089a4c19047899940b556e3778d75a27135c9d7867b648602935c03684cd1\",\"receipt\":{\"fingerprint\":\"f91053151483735c6aec7af333d434a61086ab1aa1d90ae10d19d2925970093f\",\"kind\":\"apply\",\"gross\":6000,\"changes\":[{\"before\":{\"kind\":\"credit\",\"segments\":[{\"dimensions\":{},\"gross\":12000,\"remainingGross\":12000}],\"discountPercent\":\"0\",\"allowPartialDiscount\":false,\"itemId\":\"00000000-0000-4000-8000-000000000201\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"00000000-0000-4000-8000-000000000201\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-04\",\"documentDate\":\"2026-07-04\",\"dueDate\":\"2026-07-04\",\"discountDate\":\"2026-07-04\",\"gross\":12000,\"net\":10000,\"tax\":2000,\"remainingGross\":12000,\"remainingNet\":10000,\"remainingTax\":2000,\"status\":\"open\",\"revision\":1},\"after\":{\"kind\":\"credit\",\"segments\":[{\"dimensions\":{},\"gross\":12000,\"remainingGross\":6000}],\"discountPercent\":\"0\",\"allowPartialDiscount\":false,\"itemId\":\"00000000-0000-4000-8000-000000000201\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"00000000-0000-4000-8000-000000000201\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-04\",\"documentDate\":\"2026-07-04\",\"dueDate\":\"2026-07-04\",\"discountDate\":\"2026-07-04\",\"gross\":12000,\"net\":10000,\"tax\":2000,\"remainingGross\":6000,\"remainingNet\":5000,\"remainingTax\":1000,\"status\":\"open\",\"revision\":2}},{\"before\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000102\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-2\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":24000,\"remainingNet\":20000,\"remainingTax\":4000,\"status\":\"open\",\"revision\":1},\"after\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":18000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000102\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-2\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":18000,\"remainingNet\":15000,\"remainingTax\":3000,\"status\":\"open\",\"revision\":2}}],\"creditLines\":[],\"links\":[\"00000000-0000-4000-8000-000000000201\",\"00000000-0000-4000-8000-000000000102\"],\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000202\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000402\",\"sourceRef\":\"TRADE-APPLY:00000000-0000-4000-8000-000000000202\",\"journalIds\":[],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}}"
+      },
+      {
+        "sequence": 3,
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000203",
+        "kind": "cancel",
+        "related_id": "00000000-0000-4000-8000-000000000103",
+        "accounting_date": "2026-07-05",
+        "receipt_key": "00000000-0000-4000-8000-000000000403",
+        "command_hash": "e78ed9376e53c4a2e97b82364ffd1a157be5b7d85ab4bb2fba9469e399edb27a",
+        "record": "{\"command\":{\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000203\",\"accountingDate\":\"2026-07-05\",\"documentDate\":\"2026-07-05\",\"taxDate\":\"2026-07-05\",\"kind\":\"cancel\",\"itemId\":\"00000000-0000-4000-8000-000000000103\",\"revision\":1,\"relatedRevision\":null,\"reason\":\"Fictional cancellation\"},\"commandHash\":\"e78ed9376e53c4a2e97b82364ffd1a157be5b7d85ab4bb2fba9469e399edb27a\",\"receipt\":{\"fingerprint\":\"341a1308b3979a75a5bf4993dfe946dac30b3626ff7203cbf7f9153e2967accd\",\"kind\":\"cancel\",\"gross\":24000,\"changes\":[{\"before\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000103\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-3\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":24000,\"remainingNet\":20000,\"remainingTax\":4000,\"status\":\"open\",\"revision\":1},\"after\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":0}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000103\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-3\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":0,\"remainingNet\":0,\"remainingTax\":0,\"status\":\"cancelled\",\"revision\":2}}],\"creditLines\":[],\"links\":[\"00000000-0000-4000-8000-000000000103\"],\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000203\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000403\",\"sourceRef\":\"TRADE-CANCEL:00000000-0000-4000-8000-000000000203\",\"journalIds\":[\"00000000-0000-4000-8000-000000000203\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}}"
+      },
+      {
+        "sequence": 4,
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000204",
+        "kind": "reverse",
+        "related_id": "00000000-0000-4000-8000-000000000301",
+        "accounting_date": "2026-07-07",
+        "receipt_key": "00000000-0000-4000-8000-000000000404",
+        "command_hash": "7febc8f3d7fa52b0bd867b757a52a743e5f2c356721a78da02b9c591c595ae92",
+        "record": "{\"command\":{\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000204\",\"accountingDate\":\"2026-07-07\",\"documentDate\":\"2026-07-07\",\"taxDate\":\"2026-07-07\",\"kind\":\"reverse\",\"settlementId\":\"00000000-0000-4000-8000-000000000301\",\"items\":[{\"itemId\":\"00000000-0000-4000-8000-000000000104\",\"revision\":2}],\"reason\":\"Fictional reversal\"},\"commandHash\":\"7febc8f3d7fa52b0bd867b757a52a743e5f2c356721a78da02b9c591c595ae92\",\"receipt\":{\"fingerprint\":\"cc2d42477a034e06da9afb10bbab9cca273b2fead26481d46bb23d7a759107d8\",\"kind\":\"reverse\",\"gross\":6000,\"changes\":[{\"before\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":18000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000104\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-4\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":18000,\"remainingNet\":15000,\"remainingTax\":3000,\"status\":\"open\",\"revision\":2},\"after\":{\"kind\":\"invoice\",\"segments\":[{\"dimensions\":{},\"gross\":24000,\"remainingGross\":24000}],\"discountPercent\":\"1.5\",\"allowPartialDiscount\":true,\"itemId\":\"00000000-0000-4000-8000-000000000104\",\"side\":\"AR\",\"party\":\"C1\",\"externalNo\":\"COMPAT-4\",\"controlAccount\":\"1300\",\"dimensions\":{},\"currency\":\"EUR\",\"accountingDate\":\"2026-07-03\",\"documentDate\":\"2026-07-03\",\"dueDate\":\"2026-08-02\",\"discountDate\":\"2026-07-10\",\"gross\":24000,\"net\":20000,\"tax\":4000,\"remainingGross\":24000,\"remainingNet\":20000,\"remainingTax\":4000,\"status\":\"open\",\"revision\":3}}],\"creditLines\":[],\"links\":[\"00000000-0000-4000-8000-000000000104\",\"00000000-0000-4000-8000-000000000301\"],\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000204\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000404\",\"sourceRef\":\"TRADE-REVERSE:00000000-0000-4000-8000-000000000204\",\"journalIds\":[\"00000000-0000-4000-8000-000000000204\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}}"
+      },
+      {
+        "sequence": 5,
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000205",
+        "kind": "advance",
+        "related_id": null,
+        "accounting_date": "2026-07-07",
+        "receipt_key": "00000000-0000-4000-8000-000000000405",
+        "command_hash": "a57783eb31475077c19f01e773b2d82bb992f8f3ca870861fe12be9f46e2c73c",
+        "record": "{\"command\":{\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000205\",\"accountingDate\":\"2026-07-07\",\"documentDate\":\"2026-07-07\",\"taxDate\":\"2026-07-07\",\"kind\":\"advance\",\"side\":\"AR\",\"party\":\"C1\",\"currency\":\"EUR\",\"gross\":100,\"dimensions\":{}},\"commandHash\":\"a57783eb31475077c19f01e773b2d82bb992f8f3ca870861fe12be9f46e2c73c\",\"receipt\":{\"fingerprint\":\"2c6a02f1c200a23959d25a28f52181553408f6eafefe45c4e00b6b5b5f84ce3f\",\"kind\":\"advance\",\"gross\":100,\"changes\":[{\"before\":null,\"after\":{\"kind\":\"advance\",\"itemId\":\"00000000-0000-4000-8000-000000000205\",\"side\":\"AR\",\"party\":\"C1\",\"currency\":\"EUR\",\"accountingDate\":\"2026-07-07\",\"documentDate\":\"2026-07-07\",\"dueDate\":\"2026-07-07\",\"discountDate\":\"2026-07-07\",\"discountPercent\":\"0\",\"allowPartialDiscount\":false,\"externalNo\":\"00000000-0000-4000-8000-000000000205\",\"controlAccount\":\"2300\",\"dimensions\":{},\"segments\":[{\"dimensions\":{},\"gross\":100,\"remainingGross\":100}],\"gross\":100,\"net\":100,\"tax\":0,\"remainingGross\":100,\"remainingNet\":100,\"remainingTax\":0,\"revision\":1,\"status\":\"open\"}}],\"creditLines\":[],\"links\":[],\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000205\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000405\",\"sourceRef\":\"TRADE-ADVANCE:00000000-0000-4000-8000-000000000205\",\"journalIds\":[\"00000000-0000-4000-8000-000000000205\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}}"
+      },
+      {
+        "sequence": 6,
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000206",
+        "kind": "advance",
+        "related_id": null,
+        "accounting_date": "2026-07-07",
+        "receipt_key": "00000000-0000-4000-8000-000000000406",
+        "command_hash": "4479d4d028d498dc4fd0edaff57c9ee6ff5b30979a2b74b410f9a088b341b6df",
+        "record": "{\"command\":{\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000206\",\"accountingDate\":\"2026-07-07\",\"documentDate\":\"2026-07-07\",\"taxDate\":\"2026-07-07\",\"kind\":\"advance\",\"side\":\"AP\",\"party\":\"V1\",\"currency\":\"EUR\",\"gross\":100,\"dimensions\":{}},\"commandHash\":\"4479d4d028d498dc4fd0edaff57c9ee6ff5b30979a2b74b410f9a088b341b6df\",\"receipt\":{\"fingerprint\":\"a03dae5aa01cefcfe2633171129f810ed4d86d7844701de8cc841f3080289ef0\",\"kind\":\"advance\",\"gross\":100,\"changes\":[{\"before\":null,\"after\":{\"kind\":\"advance\",\"itemId\":\"00000000-0000-4000-8000-000000000206\",\"side\":\"AP\",\"party\":\"V1\",\"currency\":\"EUR\",\"accountingDate\":\"2026-07-07\",\"documentDate\":\"2026-07-07\",\"dueDate\":\"2026-07-07\",\"discountDate\":\"2026-07-07\",\"discountPercent\":\"0\",\"allowPartialDiscount\":false,\"externalNo\":\"00000000-0000-4000-8000-000000000206\",\"controlAccount\":\"1250\",\"dimensions\":{},\"segments\":[{\"dimensions\":{},\"gross\":100,\"remainingGross\":100}],\"gross\":100,\"net\":100,\"tax\":0,\"remainingGross\":100,\"remainingNet\":100,\"remainingTax\":0,\"revision\":1,\"status\":\"open\"}}],\"creditLines\":[],\"links\":[],\"company\":\"DEFAULT\",\"actionId\":\"00000000-0000-4000-8000-000000000206\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000406\",\"sourceRef\":\"TRADE-ADVANCE:00000000-0000-4000-8000-000000000206\",\"journalIds\":[\"00000000-0000-4000-8000-000000000206\"],\"postedAt\":\"2026-07-31T00:00:00.000Z\"}}"
+      }
+    ],
+    "trade_action_items": [
+      {
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000201",
+        "item_id": "00000000-0000-4000-8000-000000000101"
+      },
+      {
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000202",
+        "item_id": "00000000-0000-4000-8000-000000000102"
+      },
+      {
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000203",
+        "item_id": "00000000-0000-4000-8000-000000000103"
+      },
+      {
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000204",
+        "item_id": "00000000-0000-4000-8000-000000000104"
+      },
+      {
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000201",
+        "item_id": "00000000-0000-4000-8000-000000000201"
+      },
+      {
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000202",
+        "item_id": "00000000-0000-4000-8000-000000000201"
+      },
+      {
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000205",
+        "item_id": "00000000-0000-4000-8000-000000000205"
+      },
+      {
+        "company_id": "DEFAULT",
+        "action_id": "00000000-0000-4000-8000-000000000206",
+        "item_id": "00000000-0000-4000-8000-000000000206"
+      }
+    ],
+    "trade_credit_lines": [
+      {
+        "company_id": "DEFAULT",
+        "credit_id": "00000000-0000-4000-8000-000000000201",
+        "invoice_id": "00000000-0000-4000-8000-000000000101",
+        "source_line_id": "L1",
+        "quantity": "1",
+        "net_minor": 10000,
+        "tax_minor": 2000,
+        "deductible_tax_minor": 0
+      }
+    ],
+    "trade_control_segments": [
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000101",
+        "dimension_key": "{}",
+        "gross_minor": 24000,
+        "remaining_gross_minor": 24000
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000102",
+        "dimension_key": "{}",
+        "gross_minor": 24000,
+        "remaining_gross_minor": 18000
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000103",
+        "dimension_key": "{}",
+        "gross_minor": 24000,
+        "remaining_gross_minor": 0
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000104",
+        "dimension_key": "{}",
+        "gross_minor": 24000,
+        "remaining_gross_minor": 24000
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000105",
+        "dimension_key": "{}",
+        "gross_minor": 24000,
+        "remaining_gross_minor": 0
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000201",
+        "dimension_key": "{}",
+        "gross_minor": 12000,
+        "remaining_gross_minor": 6000
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000205",
+        "dimension_key": "{}",
+        "gross_minor": 100,
+        "remaining_gross_minor": 100
+      },
+      {
+        "company_id": "DEFAULT",
+        "item_id": "00000000-0000-4000-8000-000000000206",
+        "dimension_key": "{}",
+        "gross_minor": 100,
+        "remaining_gross_minor": 100
+      }
+    ],
+    "write_seq": [
+      {
+        "id": 1,
+        "value": 73
+      }
+    ],
+    "journal_entries": [
+      {
+        "sequence": 1,
+        "company_id": "DEFAULT",
+        "id": "00000000-0000-4000-8000-000000000101",
+        "receipt_key": "00000000-0000-4000-8000-000000000601",
+        "source_ref": "TRADE-AR-INV:00000000-0000-4000-8000-000000000101",
+        "accounting_date": "2026-07-03",
+        "period": "2026-07",
+        "memo": "AR invoice COMPAT-1",
+        "kind": "normal",
+        "operation": "journal",
+        "role": "normal",
+        "posted_at": "2026-07-31T00:00:00.000Z",
+        "fingerprint": "36127d23d34daddacff5d5fd3291068329dd399bf0cec584f7f31259d83a784d",
+        "document_date": "2026-07-03",
+        "tax_date": "2026-07-03",
+        "import_run": null
+      },
+      {
+        "sequence": 2,
+        "company_id": "DEFAULT",
+        "id": "00000000-0000-4000-8000-000000000102",
+        "receipt_key": "00000000-0000-4000-8000-000000000602",
+        "source_ref": "TRADE-AR-INV:00000000-0000-4000-8000-000000000102",
+        "accounting_date": "2026-07-03",
+        "period": "2026-07",
+        "memo": "AR invoice COMPAT-2",
+        "kind": "normal",
+        "operation": "journal",
+        "role": "normal",
+        "posted_at": "2026-07-31T00:00:00.000Z",
+        "fingerprint": "9db17ffac29971bb7d006d930fe343203f47277c6f41b0753da7106cb1d5682f",
+        "document_date": "2026-07-03",
+        "tax_date": "2026-07-03",
+        "import_run": null
+      },
+      {
+        "sequence": 3,
+        "company_id": "DEFAULT",
+        "id": "00000000-0000-4000-8000-000000000103",
+        "receipt_key": "00000000-0000-4000-8000-000000000603",
+        "source_ref": "TRADE-AR-INV:00000000-0000-4000-8000-000000000103",
+        "accounting_date": "2026-07-03",
+        "period": "2026-07",
+        "memo": "AR invoice COMPAT-3",
+        "kind": "normal",
+        "operation": "journal",
+        "role": "normal",
+        "posted_at": "2026-07-31T00:00:00.000Z",
+        "fingerprint": "2391d0f2cc0cae45f69b2379eb15239b0ed605caaf55b1ca2c496b798a0c4ddb",
+        "document_date": "2026-07-03",
+        "tax_date": "2026-07-03",
+        "import_run": null
+      },
+      {
+        "sequence": 4,
+        "company_id": "DEFAULT",
+        "id": "00000000-0000-4000-8000-000000000104",
+        "receipt_key": "00000000-0000-4000-8000-000000000604",
+        "source_ref": "TRADE-AR-INV:00000000-0000-4000-8000-000000000104",
+        "accounting_date": "2026-07-03",
+        "period": "2026-07",
+        "memo": "AR invoice COMPAT-4",
+        "kind": "normal",
+        "operation": "journal",
+        "role": "normal",
+        "posted_at": "2026-07-31T00:00:00.000Z",
+        "fingerprint": "1b91beb7acbb48290ec43d0d5863f7660b7c5cf3a78df927c4d70e5cd74f9722",
+        "document_date": "2026-07-03",
+        "tax_date": "2026-07-03",
+        "import_run": null
+      },
+      {
+        "sequence": 5,
+        "company_id": "DEFAULT",
+        "id": "00000000-0000-4000-8000-000000000105",
+        "receipt_key": "00000000-0000-4000-8000-000000000605",
+        "source_ref": "TRADE-AR-INV:00000000-0000-4000-8000-000000000105",
+        "accounting_date": "2026-07-03",
+        "period": "2026-07",
+        "memo": "AR invoice COMPAT-5",
+        "kind": "normal",
+        "operation": "journal",
+        "role": "normal",
+        "posted_at": "2026-07-31T00:00:00.000Z",
+        "fingerprint": "5c47d7e1107ccff02c90c852bf472c070659382ed60e5f32b66cd2013e5e59c6",
+        "document_date": "2026-07-03",
+        "tax_date": "2026-07-03",
+        "import_run": null
+      },
+      {
+        "sequence": 6,
+        "company_id": "DEFAULT",
+        "id": "00000000-0000-4000-8000-000000000201",
+        "receipt_key": "00000000-0000-4000-8000-000000000401",
+        "source_ref": "TRADE-CREDIT:00000000-0000-4000-8000-000000000201",
+        "accounting_date": "2026-07-04",
+        "period": "2026-07",
+        "memo": "credit: 00000000-0000-4000-8000-000000000201",
+        "kind": "normal",
+        "operation": "journal",
+        "role": "normal",
+        "posted_at": "2026-07-31T00:00:00.000Z",
+        "fingerprint": "9734d0991f7e7f5fd50c6c2490a6f86564ddb2ec095625753614df7aaa37c2ff",
+        "document_date": "2026-07-04",
+        "tax_date": "2026-07-04",
+        "import_run": null
+      },
+      {
+        "sequence": 7,
+        "company_id": "DEFAULT",
+        "id": "00000000-0000-4000-8000-000000000203",
+        "receipt_key": "00000000-0000-4000-8000-000000000403",
+        "source_ref": "TRADE-CANCEL:00000000-0000-4000-8000-000000000203",
+        "accounting_date": "2026-07-05",
+        "period": "2026-07",
+        "memo": "cancel: Fictional cancellation",
+        "kind": "normal",
+        "operation": "reverse",
+        "role": "reversal",
+        "posted_at": "2026-07-31T00:00:00.000Z",
+        "fingerprint": "341a1308b3979a75a5bf4993dfe946dac30b3626ff7203cbf7f9153e2967accd",
+        "document_date": "2026-07-05",
+        "tax_date": "2026-07-05",
+        "import_run": null
+      },
+      {
+        "sequence": 8,
+        "company_id": "DEFAULT",
+        "id": "00000000-0000-4000-8000-000000000301",
+        "receipt_key": "00000000-0000-4000-8000-000000000501",
+        "source_ref": "TRADE-PAY:00000000-0000-4000-8000-000000000301",
+        "accounting_date": "2026-07-06",
+        "period": "2026-07",
+        "memo": "AR book settlement C1",
+        "kind": "normal",
+        "operation": "journal",
+        "role": "normal",
+        "posted_at": "2026-07-31T00:00:00.000Z",
+        "fingerprint": "49ee59041563811e442104ed2753cd477f48558c8814387b5475eef0cf480d5d",
+        "document_date": "2026-07-06",
+        "tax_date": "2026-07-06",
+        "import_run": null
+      },
+      {
+        "sequence": 9,
+        "company_id": "DEFAULT",
+        "id": "00000000-0000-4000-8000-000000000302",
+        "receipt_key": "00000000-0000-4000-8000-000000000502",
+        "source_ref": "TRADE-PAY:00000000-0000-4000-8000-000000000302",
+        "accounting_date": "2026-07-06",
+        "period": "2026-07",
+        "memo": "AR book settlement C1",
+        "kind": "normal",
+        "operation": "journal",
+        "role": "normal",
+        "posted_at": "2026-07-31T00:00:00.000Z",
+        "fingerprint": "b134b847f05b9ba21d5945ec6223f3fec35e6a00ab2705e7c35a589c93627eac",
+        "document_date": "2026-07-06",
+        "tax_date": "2026-07-06",
+        "import_run": null
+      },
+      {
+        "sequence": 10,
+        "company_id": "DEFAULT",
+        "id": "00000000-0000-4000-8000-000000000204",
+        "receipt_key": "00000000-0000-4000-8000-000000000404",
+        "source_ref": "TRADE-REVERSE:00000000-0000-4000-8000-000000000204",
+        "accounting_date": "2026-07-07",
+        "period": "2026-07",
+        "memo": "reverse: Fictional reversal",
+        "kind": "normal",
+        "operation": "reverse",
+        "role": "reversal",
+        "posted_at": "2026-07-31T00:00:00.000Z",
+        "fingerprint": "cc2d42477a034e06da9afb10bbab9cca273b2fead26481d46bb23d7a759107d8",
+        "document_date": "2026-07-07",
+        "tax_date": "2026-07-07",
+        "import_run": null
+      },
+      {
+        "sequence": 11,
+        "company_id": "DEFAULT",
+        "id": "00000000-0000-4000-8000-000000000205",
+        "receipt_key": "00000000-0000-4000-8000-000000000405",
+        "source_ref": "TRADE-ADVANCE:00000000-0000-4000-8000-000000000205",
+        "accounting_date": "2026-07-07",
+        "period": "2026-07",
+        "memo": "advance: 00000000-0000-4000-8000-000000000205",
+        "kind": "normal",
+        "operation": "journal",
+        "role": "normal",
+        "posted_at": "2026-07-31T00:00:00.000Z",
+        "fingerprint": "2c6a02f1c200a23959d25a28f52181553408f6eafefe45c4e00b6b5b5f84ce3f",
+        "document_date": "2026-07-07",
+        "tax_date": "2026-07-07",
+        "import_run": null
+      },
+      {
+        "sequence": 12,
+        "company_id": "DEFAULT",
+        "id": "00000000-0000-4000-8000-000000000206",
+        "receipt_key": "00000000-0000-4000-8000-000000000406",
+        "source_ref": "TRADE-ADVANCE:00000000-0000-4000-8000-000000000206",
+        "accounting_date": "2026-07-07",
+        "period": "2026-07",
+        "memo": "advance: 00000000-0000-4000-8000-000000000206",
+        "kind": "normal",
+        "operation": "journal",
+        "role": "normal",
+        "posted_at": "2026-07-31T00:00:00.000Z",
+        "fingerprint": "a03dae5aa01cefcfe2633171129f810ed4d86d7844701de8cc841f3080289ef0",
+        "document_date": "2026-07-07",
+        "tax_date": "2026-07-07",
+        "import_run": null
+      }
+    ]
+  }
+}
