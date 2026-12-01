@@ -21,7 +21,7 @@
 - **不涉及**：服务端、迁移、录入页的币种选择（FX-08b）、重估页（FX-08c）、`App.tsx`、`labels.ts`。
 
 **FX-08b**
-- 修改：`trade-invoices/invoice-entry-commands.ts`（`:44` 起的 `currency: company.currency`、`:133-138` 的外币订单过渡分支、确认体加 `rate`）、`invoice-general-tab.tsx`、`invoice-preview-tab.tsx` 或 `preview-panel.tsx`、`invoice-model.ts`、`use-invoice-entry.ts`、`invoice-messages.tsx`；`trade-orders/order-draft.ts`（`:68-81`）及订单录入的常规页；`trade-quotes/quote-convert.tsx`（`:85` 的外币锁）；`trade-settlements/settlement-general-tab.tsx`、`settlement-commands.ts`、`use-open-items.ts`、`settlement-result-tab.tsx`、`settlement-messages.tsx`；`trade-adjustments/action-commands.ts`（`:65-95` 预收付分支）及预收付录入页；`ui/trade-labels.ts`（删除 `:203`、`:466` 的“FX-08 后可用”文案，加新键）、`ui/trade-order-labels.ts`。
+- 修改：`trade-invoices/invoice-entry-commands.ts`（`:44` 起的 `currency: company.currency`、`:133-138` 的外币订单过渡分支、确认体加 `rate`）、`invoice-general-tab.tsx`、`invoice-preview-tab.tsx` 或 `preview-panel.tsx`、`invoice-model.ts`、`use-invoice-entry.ts`、`invoice-messages.tsx`；`trade-orders/order-draft.ts`（`:68-81`）及订单录入的常规页；`trade-quotes/quote-convert.tsx`（`:85` 的外币锁）；`trade-settlements/settlement-general-tab.tsx`、`settlement-commands.ts`、`use-open-items.ts`、`settlement-result-tab.tsx`、`settlement-messages.tsx`；`trade-adjustments/action-commands.ts`（`:65-95` 预收付分支）及预收付录入页；`ui/trade-labels.ts`（删除 `:203`、`:466` 的“FX-08 后可用”文案，加新键）、`ui/trade-order-labels.ts`；`scripts/test-shard-weights.json`（x2 追加到现有 `trade-gui-*.slow.test.ts` 后更新该条目的权重）。
 - 新增：`packages/web/src/trade-fx/currency-select.tsx`、`trade-fx/rate-line.tsx`（发票、结算、预收付共用；只被懒加载的贸易路由引用）。
 - 服务端最小补充：`GET /api/v1/trade/open-items` 加可选查询参数 `currency`（三位大写字母）——`packages/core/src/contracts/trade-documents.ts:580` `openItemQuerySchema` 加一个字段、OpenAPI 同步；`packages/core/src/application/trade-documents.ts:1199` `openItems` 与对应存储查询加一个等值条件（游标与排序不变）；`packages/infra/src/http/trade-document-invoices.ts:61-73` 透传；测试追加到现有 open-items 的 HTTP 测试。
 - **不涉及**：迁移、其他端点、重估页、`App.tsx`、`labels.ts`。
@@ -31,6 +31,8 @@
 - 修改（共享单文件）：`packages/web/src/App.tsx`（`:41` 旁一条懒加载声明、`:356` 前一个 `Route`、`:243` 前一个 `NavLink`）、`packages/web/src/ui/labels.ts`（`:31`、`:98` 旁各一键 `shell.fxRevaluations`）、`packages/web/test/App.test.tsx`（`:364` 起 UI-14 总账组顺序加 `shell.fxRevaluations`，在 `close.title` 之前）。
 - 服务端最小补充（FX-02 只有登记，没有列表）：`GET /api/v1/companies/:company/account-currencies?limit&cursor`——`packages/core/src/application/fx-currencies.ts` 仓储接口加一个分页列表方法（按科目代码 keyset，`limit` ≤ 100）、`fx-rates.ts` 服务加一个方法、`packages/infra/src/storage/fx-rates.ts` 实现（按主键顺序读）、`packages/infra/src/http/fx.ts:107` 的路由放开 `GET`、`packages/core/src/contracts/fx.ts` 加页 schema（项复用 `fxAccountCurrencySchema`）、`contracts/openapi/fx.ts:91` 加 `get`；测试追加到 `packages/infra/test/http/fx.test.ts`。
 - **不涉及**：迁移、重估服务与存储（FX-07、FX-11、FX-12 的冲突域）、单据页面。
+
+**共享权重文件（例外，D821）**：08b、08c 与在途的 INV-18 都写 `scripts/test-shard-weights.json`，三者**不按不相交处理**。功能可以并行开发，合并有先后：后合并者先 rebase 到已含先合并者权重的 main，再重新生成权重（`node scripts/ci.ts weights <报告…>`，只改本 PR 新增或改动的慢测条目，保留 main 上其他条目），并通过 `node scripts/ci.ts weights-check`；不手工拼接两侧的 JSON 冲突。
 
 ## 现状（main `6275686`）
 
@@ -57,11 +59,16 @@
 
 ## 设计决定（产品负责人，D821）
 
-1. **拆三片**（见上表）。FX-08a 与 FX-08b 共用 `trade-money.ts`、`quote-convert.tsx`、`invoice-entry-commands.ts`，所以串行；FX-08c 与两者文件不相交，可并行。
+1. **拆三片**（见上表）。FX-08a 与 FX-08b 共用 `trade-money.ts`、`quote-convert.tsx`、`invoice-entry-commands.ts`，所以串行；FX-08c 与两者只共用 `scripts/test-shard-weights.json`（按冲突域一节的先后规则处理），其余文件不相交，可并行。
 2. **外币金额显示**：外币金额一律带币种代码显示（`1,234.50 USD`），小数位取该币种登记的精度；会计币金额保持现有格式（法人精度、不带代码），已有页面在只有会计币时外观不变。精度用 `GET /companies/:company/currencies/:code` 读取，react-query 以（法人，代码）为键缓存，会话内不过期（FX-03：精度登记后只读）；取数中显示“…”，失败显示 `— USD` 并在页面级给[重试]。不同币种**从不相加**。
 3. **账龄与未结项**：KPI 按币种分组，会计币组在前，外币按代码升序；每组标币种代码。**§11.2 的“会计币合计列”不在 FX-08**：账龄 DTO 没有会计币金额，加字段要改报表服务与快照口径，超出单据界面的范围。新立 **FX-13**（待办，未排期）：账龄行与按币种合计加会计币金额（服务端契约 + 界面）。
 4. **动作**：撤掉动作门，外币未结项的核销、取消、冲销、贷项与会计币一样可用（服务端 FX-06 已支持）；预览与回执显示 `fx` 中的已实现差额合计（文字“已实现收益/损失”，不只靠颜色）。
-5. **汇率行**（发票、结算、预收付共用）：预览返回 `fx.rate` 后在币种旁显示 `即期 0.91234567（2026-07-01 v1）` 与会计币价税合计（带会计币代码）；会计币单据不显示汇率行。确认体带预览的 `rate: {validFrom, version}`。确认返回 `FX_RATE_STALE`（汇率已更正）时，自动重新预览一次，显示“汇率已更正，已按新版本重新预览，请再确认”，不自动确认。
+5. **汇率行**（发票、结算、预收付共用）：预览返回 `fx.rate` 后在币种旁显示 `即期 0.91234567（2026-07-01 v1）`，再按单据显示预览 `fx` 中**实际有的**会计币金额（带会计币代码），不在前端算税、不新增服务端字段：
+    - 发票（含贷项）：会计币净额、税额、价税合计（`netAccMinor`、`taxAccMinor`、`grossAccMinor`）；
+    - 预收付：会计币预收/预付金额（`grossAccMinor`），不分净额与税额；
+    - 结算：会计币付款额与折扣额（各项 `paidAccMinor`、`discountAccMinor` 之和）及已实现差额（`realizedAccMinor` 之和，文字标明收益或损失）；**没有**价税合计。
+
+    会计币单据不显示汇率行。确认体带预览的 `rate: {validFrom, version}`。确认返回 `FX_RATE_STALE`（汇率已更正）时，自动重新预览一次，显示“汇率已更正，已按新版本重新预览，请再确认”，不自动确认。
 6. **缺汇率**：`FX_RATE_MISSING` 显示“{date} 没有 {currency} {类型}汇率”与[去录入汇率]链接，指向 `/fx-rates?company=&type=&currency=&from={date}`（FX-03 地址）。类型由页面决定：单据用即期（`spot`），重估用期末（`closing`），不依赖错误参数。
 7. **币种选择**：选项 = 会计币 + 本法人启用的外币（复用 `fx/use-currencies.ts`，首页 100 条，多于 100 时下拉带[加载更多币种]，不自动续页）+ 当前值。默认会计币。改币种清空预览，保留行；结算改币种时若已选未结项，先用 `use-modal-dialog.ts` 确认再清空（Esc 取消并把焦点还给币种选择）。
 8. **外币订单带入发票**：按订单币种带入，不再拦截（服务端校验订单与发票币种一致，`trade-invoice-order-match.ts:45`）。
@@ -72,7 +79,7 @@
     - 历史列为 范围 | 重估日 | 记账日 | 状态 | 凭证 | 操作；对象数与增量合计不在运行 DTO 中，不显示（[明细] 用 `/:run/lines` 每页 100 行翻页）；补这两列并入 FX-13；
     - 状态：`cancelledBy` 非空为“已取消”，`cancels` 非空为“取消运行（冲销 {runId}）”，其余为“有效”；[取消] 只在“有效”行上显示，是否最新由服务端判定（`FX_REVALUATION_NOT_LATEST`、`FX_REVALUATION_IN_USE` 显示文案）。
 12. **取消**：[取消] → 对话框（`use-modal-dialog.ts`）内填记账日（默认为该运行的记账日）→ `cancel/preview` → 对话框显示冲销对象数与凭证行数 → [确认取消] 带指纹提交；Esc 关闭并把焦点还给该行[取消]。
-13. **设置区**显示 `GET /fx-settings/effective?date=今天` 的四个科目与修订号；保存为 `POST /fx-settings`，需填生效日；`FX_SETTINGS_BACKDATED`、`FX_ACCOUNT_IN_USE` 显示在对应字段旁。科目选择沿用现有科目选择写法，开工时在 PR 写明复用的组件。
+13. **设置区**显示 `GET /fx-settings/effective?date=今天` 的四个科目与修订号；返回 `FX_POLICY_MISSING`（`NOT_FOUND`，规则 `policyMissing`）时是**首次设置**的空状态：显示“本法人尚未设置汇兑科目”与可用的新建表单（四个科目、生效日），保存后显示修订 1；其他失败（网络、5xx、别的错误码）显示错误与[重试]，表单不可用，不当作空状态；保存为 `POST /fx-settings`，需填生效日；`FX_SETTINGS_BACKDATED`、`FX_ACCOUNT_IN_USE` 显示在对应字段旁。科目选择沿用现有科目选择写法，开工时在 PR 写明复用的组件。
 14. **现金科目区**：列表用新增的 `GET /account-currencies`（每页 100，[加载更多]）；登记为 `POST /account-currencies`，`FX_CASH_CURRENCY` 显示在字段旁。
 15. **范围 `gl`**：服务端返回空预览，显示 `fx.preview.none`（“总账科目 没有需要重估的对象。”）；空预览时[确认重估]不可用。
 16. **地址**：`/fx-revaluations?company=&scope=&date=`；改范围或日期用 `push`，刷新恢复筛选但**不**自动预览；预览与明细不写入地址。切换法人清空预览与表单。
@@ -110,15 +117,16 @@
 | a3 | 发票详情：外币发票在币种旁显示 `即期 0.91234567（2026-07-01 v1）` 与会计币净额、税额、价税合计，行表多一列会计币金额；会计币发票无此区 | 单元测试 | 全平台 | 发票详情测试 |
 | a4 | 账龄与未结项：EUR、USD、JPY 三组 KPI，EUR 在前；各组金额只来自该币种的 `totals`，没有跨币种合计 | 单元测试 | 全平台 | 报表测试 |
 | a5 | 动作：引用 USD 未结项的核销、取消、冲销、贷项可预览与确认，不再出现“在 FX-08 后可用”；预览显示已实现差额合计（文字标明收益或损失） | 单元测试 | 全平台 | 动作测试 |
-| b1 | 发票录入：选 USD → 预览显示汇率行与会计币价税合计 → 确认体带 `rate: {validFrom:"2026-07-01", version:1}`；改回 EUR 后汇率行消失、确认体无 `rate` | 单元测试 | 全平台 | 发票录入测试 |
+| b1 | 发票录入：选 USD → 预览显示汇率行与会计币净额、税额、价税合计 → 确认体带 `rate: {validFrom:"2026-07-01", version:1}`；改回 EUR 后汇率行消失、确认体无 `rate` | 单元测试 | 全平台 | 发票录入测试 |
 | b2 | 缺汇率：7-03 无 USD 即期汇率时显示“2026-07-03 没有 USD 即期汇率”与[去录入汇率]，链接为 `/fx-rates?company=A&type=spot&currency=USD&from=2026-07-03` | 单元测试 | 全平台 | 同上 |
 | b3 | 汇率更正：确认返回 `FX_RATE_STALE` 时自动重新预览一次、显示提示、不自动确认；再次确认带新版本 | 单元测试 | 全平台 | 同上 |
 | b4 | 外币订单带入发票：币种随订单为 USD，金额带入；订单录入可选 USD 并保存；外币报价可转订单 | 单元测试 | 全平台 | 订单、报价测试 |
-| b5 | 结算：选 USD 后未结项请求带 `currency=USD`，列表只有 USD 项；改币种时已选项先确认再清空；预览显示汇率行与已实现差额；确认体带 `rate` | 单元测试 | 全平台 | 结算测试 |
+| b5 | 结算：选 USD 后未结项请求带 `currency=USD`，列表只有 USD 项；改币种时已选项先确认再清空；预览显示汇率行、会计币付款额与折扣额、已实现差额，不出现价税合计；确认体带 `rate` | 单元测试 | 全平台 | 结算测试 |
 | b6 | 服务端：`GET /trade/open-items?currency=USD` 只返回 USD 项，游标翻页无重复、无遗漏；非法代码 `INVALID_INPUT`；不带参数时结果与改动前相同；OpenAPI 列出该参数 | 集成测试 | 全平台 | open-items HTTP 测试 |
-| b7 | 预收付：可选 USD，预览显示汇率行，确认体带 `rate` | 单元测试 | 全平台 | 动作测试 |
+| b7 | 预收付：可选 USD，预览显示汇率行与会计币预收/预付金额（`grossAccMinor`），不出现净额、税额；确认体带 `rate` | 单元测试 | 全平台 | 动作测试 |
 | c1 | 导航：总账组顺序为 `ledger.title`、`ledger.detail`、`shell.taxSettlements`、**`shell.fxRevaluations`**、`close.title`（`App.test.tsx:379`），全局顺序同步插入；UI-14 测试更新后通过 | 单元测试 | 全平台 | `App.test.tsx` |
 | c2 | 设置区：显示生效设置与修订号；保存新设置后修订号加一；`FX_SETTINGS_BACKDATED` 显示在生效日旁且焦点到该字段 | 单元测试 | 全平台 | `fx-revaluations.test.tsx` |
+| c2a | 首次设置：`effective` 返回 `FX_POLICY_MISSING` 时显示空状态文案与可用的新建表单；填四个科目与生效日保存，`POST /fx-settings` 成功后显示修订 1 与所填科目；`effective` 返回 5xx 或网络失败时显示错误与[重试]、表单不可用、不出现空状态文案 | 单元测试 | 全平台 | 同上 |
 | c3 | 现金科目：列表首页 100 条、[加载更多] 后无重复；登记成功后出现在列表；`FX_CASH_CURRENCY` 显示在字段旁 | 单元测试 | 全平台 | 同上 |
 | c3a | `GET /account-currencies`：空、1 条、101 条（两页）各返回正确的页与 `nextCursor`；另一法人的登记不可见；`limit` 越界 `INVALID_INPUT`；OpenAPI 列出 `get` | 集成测试 | 全平台 | `fx.test.ts` |
 | c4 | 预览与确认：`items` 范围预览显示对象表（≤ 100 行）、`共 N 个对象` 提示、收益与损失合计（文字标明）；[确认重估] 带预览指纹；确认后历史首行为新运行，状态“有效”；`gl` 范围显示 `fx.preview.none` 且[确认重估]不可用 | 单元测试 | 全平台 | 同上 |
@@ -130,7 +138,7 @@
 | x3a（FX-AC-19） | 键盘与焦点（同一时段，只跑 zh、红、教学开、1440）：逐步断言 `document.activeElement`，路径同 x2 | R3 | Windows（D442 时段） | R3 输出 |
 | x4（FX-AC-20） | bundle：见“性能考虑” | R7 | 本机（D442 时段，按 D695）；Linux 见证据要求 | R7 输出 |
 
-切片对应：08a = a1–a5、x1、x3、x3a（无键盘新路径时 x3a 只截图不断言焦点，PR 写明）、x4；08b = b1–b7、x1–x4；08c = c1–c6、x1–x4。
+切片对应：08a = a1–a5、x1、x3、x3a（无键盘新路径时 x3a 只截图不断言焦点，PR 写明）、x4；08b = b1–b7、x1–x4；08c = c1–c6（含 c2a、c3a）、x1–x4。
 
 ## 性能考虑
 
@@ -179,9 +187,9 @@
 
 | 验收 | 命令 | 取证位置 | 核对 |
 | --- | --- | --- | --- |
-| a1–a5、b1–b5、b7、c1–c6、x1 | `npx vitest run <各切片页面测试> packages/web/test/App.test.tsx` | 本机 + CI（PR 层） | QA |
+| a1–a5、b1–b5、b7、c1–c6（含 c2a）、x1 | `npx vitest run <各切片页面测试> packages/web/test/App.test.tsx` | 本机 + CI（PR 层） | QA |
 | b6、c3a | `npx vitest run <open-items HTTP 测试>`、`npx vitest run packages/infra/test/http/fx.test.ts` | 本机 + CI（PR 层） | QA |
-| x2 | 慢测进入 `browser` 项目，在 main Full 的 `browser` 通道运行；权重写入 `scripts/test-shard-weights.json`；合并后第一次 Full 失败按现有规则立即修复 | main Full | QA |
+| x2 | 慢测进入 `browser` 项目，在 main Full 的 `browser` 通道运行；权重写入 `scripts/test-shard-weights.json`（08b、08c、INV-18 后合并者 rebase 后重新生成并过 `weights-check`，见冲突域）；合并后第一次 Full 失败按现有规则立即修复 | main Full | QA |
 | x3、x3a | R3 取证（参照 `scripts/r3/`，开工时在 PR 写明命令与上节夹具）；焦点断言与截图同一时段、同一构建 | 本机 D442 时段 | QA |
 | x4 | 本机按 D695 两侧逐步构建后比较；D815：送审的确切 base 与 head 之间 Windows 实测每个 chunk 都 ±0 时不需要 Linux 运行，否则用 `bundle-measure.yml`（D818）取得 Linux 证据，工件须钉住同一个 head SHA | 本机 D442 时段 + Linux 工作流 | QA |
 | 门禁 | `npm run typecheck`、`npx biome ci .`、`npm run check:boundaries`、`npm run build` | 本机 + CI | Reviewer |
@@ -189,7 +197,7 @@
 ## 设计自查
 
 - [x] 1 事实断言有来源（见“现状”，按 `6275686`；开工时在实际 base 上重核行号）
-- [x] 2 无迁移；08a 与 08b 共用文件已定为串行，08c 与两者不相交；与在途 INV-18、INV-19 的冲突域不相交（库存页面与 `inventory-counts`）
+- [x] 2 无迁移；08a 与 08b 共用文件已定为串行，08c 与两者只共用权重文件；与在途 INV-19 不相交；与 INV-18 只共用 `scripts/test-shard-weights.json`（后合并者 rebase 并重新生成）
 - [x] 3 依赖与 [§15](../fx-design.md#15-切片问题-12des-4d747) 一致（FX-06、FX-07），另依赖 FX-03 的币种读取
 - [x] 4 错误码与 `fx-errors.ts` 同名
 - [x] 5 验收与 FX-AC-19、20 对应；慢测、R3、R7 的证据环境分别写明
