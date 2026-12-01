@@ -1,0 +1,1258 @@
+{
+  "base": "4f06490ef1cb3b8d3f02ca64b23e79324be407b6",
+  "cases": {
+    "§4 September uses August's 600 credit and owes 300": {
+      "fingerprint": "afca9d9294ba7daa052c20bed3777bc02c897c2e4a256b8251296c0c8da4257f",
+      "idempotencyKey": "00000000-0000-4000-8000-00000000000b",
+      "response": "{\"status\":\"recorded\",\"event\":{\"sequence\":4,\"eventId\":\"TS-000003\",\"kind\":\"statement\",\"cancels\":null,\"taxPeriod\":\"2026-09\",\"accountingDate\":\"2026-09-30\",\"amountMinor\":900,\"settlementAccount\":\"2170\",\"journalId\":\"00000000-0000-4000-8000-00000000000c\",\"settingsRevision\":1,\"recordedAt\":\"2026-10-01T00:00:04.000Z\",\"cancelledBy\":null}}",
+      "rows": {
+        "receipts": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "operation": "journal.confirm",
+            "receipt_key": "00000000-0000-4000-8000-00000000000b",
+            "principal": "LOCAL",
+            "fingerprint": "afca9d9294ba7daa052c20bed3777bc02c897c2e4a256b8251296c0c8da4257f",
+            "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-00000000000c\",\"draftRevision\":0,\"fingerprint\":\"afca9d9294ba7daa052c20bed3777bc02c897c2e4a256b8251296c0c8da4257f\",\"idempotencyKey\":\"00000000-0000-4000-8000-00000000000b\",\"journalIds\":[\"00000000-0000-4000-8000-00000000000c\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:04.000Z\",\"sourceRef\":\"TAX:TS-000003\"}",
+            "version": 1,
+            "idempotency_key": "00000000-0000-4000-8000-00000000000b",
+            "source_ref": "TAX:TS-000003"
+          }
+        ],
+        "audit": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "sequence": 10,
+            "operation": "journal.confirm",
+            "reference": "TAX:TS-000003",
+            "principal": "LOCAL",
+            "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-00000000000c\",\"draftRevision\":0,\"fingerprint\":\"afca9d9294ba7daa052c20bed3777bc02c897c2e4a256b8251296c0c8da4257f\",\"idempotencyKey\":\"00000000-0000-4000-8000-00000000000b\",\"journalIds\":[\"00000000-0000-4000-8000-00000000000c\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:04.000Z\",\"sourceRef\":\"TAX:TS-000003\"}",
+            "recorded_at": "2026-10-01T00:00:04.000Z"
+          }
+        ],
+        "journal_lines": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-00000000000c",
+            "line_no": 1,
+            "period": "2026-09",
+            "account_code": "1400",
+            "debit_minor": 0,
+            "credit_minor": 100,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          },
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-00000000000c",
+            "line_no": 2,
+            "period": "2026-09",
+            "account_code": "2200",
+            "debit_minor": 1000,
+            "credit_minor": 0,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          },
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-00000000000c",
+            "line_no": 3,
+            "period": "2026-09",
+            "account_code": "2170",
+            "debit_minor": 0,
+            "credit_minor": 900,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          }
+        ],
+        "journal_seals": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-00000000000c",
+            "turnover_minor": 7800
+          }
+        ],
+        "write_seq": [
+          {
+            "id": 1,
+            "value": 48
+          }
+        ],
+        "journal_entries": [
+          {
+            "sequence": 10,
+            "company_id": "DEFAULT",
+            "id": "00000000-0000-4000-8000-00000000000c",
+            "receipt_key": "00000000-0000-4000-8000-00000000000b",
+            "source_ref": "TAX:TS-000003",
+            "accounting_date": "2026-09-30",
+            "period": "2026-09",
+            "memo": "Tax settlement 2026-09",
+            "kind": "normal",
+            "operation": "journal",
+            "role": "normal",
+            "posted_at": "2026-10-01T00:00:04.000Z",
+            "fingerprint": "afca9d9294ba7daa052c20bed3777bc02c897c2e4a256b8251296c0c8da4257f",
+            "document_date": "2026-09-30",
+            "tax_date": "2026-09-30",
+            "import_run": null
+          }
+        ],
+        "tax_position_events": [
+          {
+            "company_id": "DEFAULT",
+            "sequence": 4,
+            "event_id": "TS-000003",
+            "kind": "statement",
+            "cancels": null,
+            "tax_period": "2026-09",
+            "accounting_date": "2026-09-30",
+            "amount_minor": 900,
+            "settlement_account": "2170",
+            "journal_id": "00000000-0000-4000-8000-00000000000c",
+            "settings_revision": 1,
+            "recorded_at": "2026-10-01T00:00:04.000Z"
+          }
+        ],
+        "tax_statement_lines": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000003",
+            "group_no": 1,
+            "account": "1400",
+            "dimensions": "{}",
+            "net_minor": 100,
+            "journal_line_no": 1,
+            "detail_count": 1
+          },
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000003",
+            "group_no": 2,
+            "account": "2200",
+            "dimensions": "{}",
+            "net_minor": -1000,
+            "journal_line_no": 2,
+            "detail_count": 1
+          }
+        ],
+        "tax_statement_details": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000003",
+            "entry_id": "00000000-0000-4000-a000-0000000f4250",
+            "line_no": 1,
+            "group_no": 1,
+            "net_minor": 100
+          },
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000003",
+            "entry_id": "00000000-0000-4000-a000-0000000f424d",
+            "line_no": 2,
+            "group_no": 2,
+            "net_minor": -1000
+          }
+        ],
+        "tax_detail_claims": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-a000-0000000f424d",
+            "line_no": 2,
+            "event_id": "TS-000003"
+          },
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-a000-0000000f4250",
+            "line_no": 1,
+            "event_id": "TS-000003"
+          }
+        ]
+      }
+    },
+    "§4 August correction of 50 adds to the 300 payable": {
+      "fingerprint": "2d16be59d4a9ad92dbcd6bafd66c470bd8e203a511f1a6a2b0401ea66c4651dc",
+      "idempotencyKey": "00000000-0000-4000-8000-00000000000e",
+      "response": "{\"status\":\"recorded\",\"event\":{\"sequence\":5,\"eventId\":\"TS-000004\",\"kind\":\"statement\",\"cancels\":null,\"taxPeriod\":\"2026-08\",\"accountingDate\":\"2026-08-31\",\"amountMinor\":50,\"settlementAccount\":\"2170\",\"journalId\":\"00000000-0000-4000-8000-00000000000f\",\"settingsRevision\":1,\"recordedAt\":\"2026-10-01T00:00:05.000Z\",\"cancelledBy\":null}}",
+      "rows": {
+        "receipts": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "operation": "journal.confirm",
+            "receipt_key": "00000000-0000-4000-8000-00000000000e",
+            "principal": "LOCAL",
+            "fingerprint": "2d16be59d4a9ad92dbcd6bafd66c470bd8e203a511f1a6a2b0401ea66c4651dc",
+            "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-00000000000f\",\"draftRevision\":0,\"fingerprint\":\"2d16be59d4a9ad92dbcd6bafd66c470bd8e203a511f1a6a2b0401ea66c4651dc\",\"idempotencyKey\":\"00000000-0000-4000-8000-00000000000e\",\"journalIds\":[\"00000000-0000-4000-8000-00000000000f\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:05.000Z\",\"sourceRef\":\"TAX:TS-000004\"}",
+            "version": 1,
+            "idempotency_key": "00000000-0000-4000-8000-00000000000e",
+            "source_ref": "TAX:TS-000004"
+          }
+        ],
+        "audit": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "sequence": 12,
+            "operation": "journal.confirm",
+            "reference": "TAX:TS-000004",
+            "principal": "LOCAL",
+            "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-00000000000f\",\"draftRevision\":0,\"fingerprint\":\"2d16be59d4a9ad92dbcd6bafd66c470bd8e203a511f1a6a2b0401ea66c4651dc\",\"idempotencyKey\":\"00000000-0000-4000-8000-00000000000e\",\"journalIds\":[\"00000000-0000-4000-8000-00000000000f\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:05.000Z\",\"sourceRef\":\"TAX:TS-000004\"}",
+            "recorded_at": "2026-10-01T00:00:05.000Z"
+          }
+        ],
+        "journal_lines": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-00000000000f",
+            "line_no": 1,
+            "period": "2026-08",
+            "account_code": "1400",
+            "debit_minor": 50,
+            "credit_minor": 0,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          },
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-00000000000f",
+            "line_no": 2,
+            "period": "2026-08",
+            "account_code": "2170",
+            "debit_minor": 0,
+            "credit_minor": 50,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          }
+        ],
+        "journal_seals": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-00000000000f",
+            "turnover_minor": 7900
+          }
+        ],
+        "write_seq": [
+          {
+            "id": 1,
+            "value": 51
+          }
+        ],
+        "journal_entries": [
+          {
+            "sequence": 12,
+            "company_id": "DEFAULT",
+            "id": "00000000-0000-4000-8000-00000000000f",
+            "receipt_key": "00000000-0000-4000-8000-00000000000e",
+            "source_ref": "TAX:TS-000004",
+            "accounting_date": "2026-08-31",
+            "period": "2026-08",
+            "memo": "Tax settlement 2026-08",
+            "kind": "normal",
+            "operation": "journal",
+            "role": "normal",
+            "posted_at": "2026-10-01T00:00:05.000Z",
+            "fingerprint": "2d16be59d4a9ad92dbcd6bafd66c470bd8e203a511f1a6a2b0401ea66c4651dc",
+            "document_date": "2026-08-31",
+            "tax_date": "2026-08-31",
+            "import_run": null
+          }
+        ],
+        "tax_position_events": [
+          {
+            "company_id": "DEFAULT",
+            "sequence": 5,
+            "event_id": "TS-000004",
+            "kind": "statement",
+            "cancels": null,
+            "tax_period": "2026-08",
+            "accounting_date": "2026-08-31",
+            "amount_minor": 50,
+            "settlement_account": "2170",
+            "journal_id": "00000000-0000-4000-8000-00000000000f",
+            "settings_revision": 1,
+            "recorded_at": "2026-10-01T00:00:05.000Z"
+          }
+        ],
+        "tax_statement_lines": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000004",
+            "group_no": 1,
+            "account": "1400",
+            "dimensions": "{}",
+            "net_minor": -50,
+            "journal_line_no": 1,
+            "detail_count": 1
+          }
+        ],
+        "tax_statement_details": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000004",
+            "entry_id": "00000000-0000-4000-a000-0000000f4253",
+            "line_no": 1,
+            "group_no": 1,
+            "net_minor": -50
+          }
+        ],
+        "tax_detail_claims": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-a000-0000000f4253",
+            "line_no": 1,
+            "event_id": "TS-000004"
+          }
+        ]
+      }
+    },
+    "R9 ② −200 against 400 payable": {
+      "fingerprint": "52062fb23e9595eeea9af4c7dff79b80a09dce1b1ebf6a02f3c4ae031ac8ac62",
+      "idempotencyKey": "00000000-0000-4000-8000-000000000005",
+      "response": "{\"status\":\"recorded\",\"event\":{\"sequence\":2,\"eventId\":\"TS-000002\",\"kind\":\"statement\",\"cancels\":null,\"taxPeriod\":\"2026-08\",\"accountingDate\":\"2026-08-31\",\"amountMinor\":-200,\"settlementAccount\":\"2170\",\"journalId\":\"00000000-0000-4000-8000-000000000006\",\"settingsRevision\":1,\"recordedAt\":\"2026-10-01T00:00:02.000Z\",\"cancelledBy\":null}}",
+      "rows": {
+        "receipts": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "operation": "journal.confirm",
+            "receipt_key": "00000000-0000-4000-8000-000000000005",
+            "principal": "LOCAL",
+            "fingerprint": "52062fb23e9595eeea9af4c7dff79b80a09dce1b1ebf6a02f3c4ae031ac8ac62",
+            "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000006\",\"draftRevision\":0,\"fingerprint\":\"52062fb23e9595eeea9af4c7dff79b80a09dce1b1ebf6a02f3c4ae031ac8ac62\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000005\",\"journalIds\":[\"00000000-0000-4000-8000-000000000006\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:02.000Z\",\"sourceRef\":\"TAX:TS-000002\"}",
+            "version": 1,
+            "idempotency_key": "00000000-0000-4000-8000-000000000005",
+            "source_ref": "TAX:TS-000002"
+          }
+        ],
+        "audit": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "sequence": 5,
+            "operation": "journal.confirm",
+            "reference": "TAX:TS-000002",
+            "principal": "LOCAL",
+            "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000006\",\"draftRevision\":0,\"fingerprint\":\"52062fb23e9595eeea9af4c7dff79b80a09dce1b1ebf6a02f3c4ae031ac8ac62\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000005\",\"journalIds\":[\"00000000-0000-4000-8000-000000000006\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:02.000Z\",\"sourceRef\":\"TAX:TS-000002\"}",
+            "recorded_at": "2026-10-01T00:00:02.000Z"
+          }
+        ],
+        "journal_lines": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000006",
+            "line_no": 1,
+            "period": "2026-08",
+            "account_code": "1400",
+            "debit_minor": 0,
+            "credit_minor": 200,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          },
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000006",
+            "line_no": 2,
+            "period": "2026-08",
+            "account_code": "2170",
+            "debit_minor": 200,
+            "credit_minor": 0,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          }
+        ],
+        "journal_seals": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000006",
+            "turnover_minor": 3600
+          }
+        ],
+        "write_seq": [
+          {
+            "id": 1,
+            "value": 40
+          }
+        ],
+        "journal_entries": [
+          {
+            "sequence": 5,
+            "company_id": "DEFAULT",
+            "id": "00000000-0000-4000-8000-000000000006",
+            "receipt_key": "00000000-0000-4000-8000-000000000005",
+            "source_ref": "TAX:TS-000002",
+            "accounting_date": "2026-08-31",
+            "period": "2026-08",
+            "memo": "Tax settlement 2026-08",
+            "kind": "normal",
+            "operation": "journal",
+            "role": "normal",
+            "posted_at": "2026-10-01T00:00:02.000Z",
+            "fingerprint": "52062fb23e9595eeea9af4c7dff79b80a09dce1b1ebf6a02f3c4ae031ac8ac62",
+            "document_date": "2026-08-31",
+            "tax_date": "2026-08-31",
+            "import_run": null
+          }
+        ],
+        "tax_position_events": [
+          {
+            "company_id": "DEFAULT",
+            "sequence": 2,
+            "event_id": "TS-000002",
+            "kind": "statement",
+            "cancels": null,
+            "tax_period": "2026-08",
+            "accounting_date": "2026-08-31",
+            "amount_minor": -200,
+            "settlement_account": "2170",
+            "journal_id": "00000000-0000-4000-8000-000000000006",
+            "settings_revision": 1,
+            "recorded_at": "2026-10-01T00:00:02.000Z"
+          }
+        ],
+        "tax_statement_lines": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000002",
+            "group_no": 1,
+            "account": "1400",
+            "dimensions": "{}",
+            "net_minor": 200,
+            "journal_line_no": 1,
+            "detail_count": 1
+          }
+        ],
+        "tax_statement_details": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000002",
+            "entry_id": "00000000-0000-4000-a000-0000000f4247",
+            "line_no": 1,
+            "group_no": 1,
+            "net_minor": 200
+          }
+        ],
+        "tax_detail_claims": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-a000-0000000f4247",
+            "line_no": 1,
+            "event_id": "TS-000002"
+          }
+        ]
+      }
+    },
+    "R9 ② −400 against 400 payable": {
+      "fingerprint": "7499117dd4caa81b1f9e8b4b11bb561bedaab0df8a257526635a5d2be5498e3b",
+      "idempotencyKey": "00000000-0000-4000-8000-000000000005",
+      "response": "{\"status\":\"recorded\",\"event\":{\"sequence\":2,\"eventId\":\"TS-000002\",\"kind\":\"statement\",\"cancels\":null,\"taxPeriod\":\"2026-08\",\"accountingDate\":\"2026-08-31\",\"amountMinor\":-400,\"settlementAccount\":\"2170\",\"journalId\":\"00000000-0000-4000-8000-000000000006\",\"settingsRevision\":1,\"recordedAt\":\"2026-10-01T00:00:02.000Z\",\"cancelledBy\":null}}",
+      "rows": {
+        "receipts": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "operation": "journal.confirm",
+            "receipt_key": "00000000-0000-4000-8000-000000000005",
+            "principal": "LOCAL",
+            "fingerprint": "7499117dd4caa81b1f9e8b4b11bb561bedaab0df8a257526635a5d2be5498e3b",
+            "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000006\",\"draftRevision\":0,\"fingerprint\":\"7499117dd4caa81b1f9e8b4b11bb561bedaab0df8a257526635a5d2be5498e3b\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000005\",\"journalIds\":[\"00000000-0000-4000-8000-000000000006\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:02.000Z\",\"sourceRef\":\"TAX:TS-000002\"}",
+            "version": 1,
+            "idempotency_key": "00000000-0000-4000-8000-000000000005",
+            "source_ref": "TAX:TS-000002"
+          }
+        ],
+        "audit": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "sequence": 5,
+            "operation": "journal.confirm",
+            "reference": "TAX:TS-000002",
+            "principal": "LOCAL",
+            "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000006\",\"draftRevision\":0,\"fingerprint\":\"7499117dd4caa81b1f9e8b4b11bb561bedaab0df8a257526635a5d2be5498e3b\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000005\",\"journalIds\":[\"00000000-0000-4000-8000-000000000006\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:02.000Z\",\"sourceRef\":\"TAX:TS-000002\"}",
+            "recorded_at": "2026-10-01T00:00:02.000Z"
+          }
+        ],
+        "journal_lines": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000006",
+            "line_no": 1,
+            "period": "2026-08",
+            "account_code": "1400",
+            "debit_minor": 0,
+            "credit_minor": 400,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          },
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000006",
+            "line_no": 2,
+            "period": "2026-08",
+            "account_code": "2170",
+            "debit_minor": 400,
+            "credit_minor": 0,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          }
+        ],
+        "journal_seals": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000006",
+            "turnover_minor": 4000
+          }
+        ],
+        "write_seq": [
+          {
+            "id": 1,
+            "value": 40
+          }
+        ],
+        "journal_entries": [
+          {
+            "sequence": 5,
+            "company_id": "DEFAULT",
+            "id": "00000000-0000-4000-8000-000000000006",
+            "receipt_key": "00000000-0000-4000-8000-000000000005",
+            "source_ref": "TAX:TS-000002",
+            "accounting_date": "2026-08-31",
+            "period": "2026-08",
+            "memo": "Tax settlement 2026-08",
+            "kind": "normal",
+            "operation": "journal",
+            "role": "normal",
+            "posted_at": "2026-10-01T00:00:02.000Z",
+            "fingerprint": "7499117dd4caa81b1f9e8b4b11bb561bedaab0df8a257526635a5d2be5498e3b",
+            "document_date": "2026-08-31",
+            "tax_date": "2026-08-31",
+            "import_run": null
+          }
+        ],
+        "tax_position_events": [
+          {
+            "company_id": "DEFAULT",
+            "sequence": 2,
+            "event_id": "TS-000002",
+            "kind": "statement",
+            "cancels": null,
+            "tax_period": "2026-08",
+            "accounting_date": "2026-08-31",
+            "amount_minor": -400,
+            "settlement_account": "2170",
+            "journal_id": "00000000-0000-4000-8000-000000000006",
+            "settings_revision": 1,
+            "recorded_at": "2026-10-01T00:00:02.000Z"
+          }
+        ],
+        "tax_statement_lines": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000002",
+            "group_no": 1,
+            "account": "1400",
+            "dimensions": "{}",
+            "net_minor": 400,
+            "journal_line_no": 1,
+            "detail_count": 1
+          }
+        ],
+        "tax_statement_details": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000002",
+            "entry_id": "00000000-0000-4000-a000-0000000f4247",
+            "line_no": 1,
+            "group_no": 1,
+            "net_minor": 400
+          }
+        ],
+        "tax_detail_claims": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-a000-0000000f4247",
+            "line_no": 1,
+            "event_id": "TS-000002"
+          }
+        ]
+      }
+    },
+    "R9 ② −600 against 400 payable": {
+      "fingerprint": "50324ba65d2053d0043e98559d0ce6025a13e75b0ef6c8229ab3d831d351c184",
+      "idempotencyKey": "00000000-0000-4000-8000-000000000005",
+      "response": "{\"status\":\"recorded\",\"event\":{\"sequence\":2,\"eventId\":\"TS-000002\",\"kind\":\"statement\",\"cancels\":null,\"taxPeriod\":\"2026-08\",\"accountingDate\":\"2026-08-31\",\"amountMinor\":-600,\"settlementAccount\":\"2170\",\"journalId\":\"00000000-0000-4000-8000-000000000006\",\"settingsRevision\":1,\"recordedAt\":\"2026-10-01T00:00:02.000Z\",\"cancelledBy\":null}}",
+      "rows": {
+        "receipts": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "operation": "journal.confirm",
+            "receipt_key": "00000000-0000-4000-8000-000000000005",
+            "principal": "LOCAL",
+            "fingerprint": "50324ba65d2053d0043e98559d0ce6025a13e75b0ef6c8229ab3d831d351c184",
+            "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000006\",\"draftRevision\":0,\"fingerprint\":\"50324ba65d2053d0043e98559d0ce6025a13e75b0ef6c8229ab3d831d351c184\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000005\",\"journalIds\":[\"00000000-0000-4000-8000-000000000006\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:02.000Z\",\"sourceRef\":\"TAX:TS-000002\"}",
+            "version": 1,
+            "idempotency_key": "00000000-0000-4000-8000-000000000005",
+            "source_ref": "TAX:TS-000002"
+          }
+        ],
+        "audit": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "sequence": 5,
+            "operation": "journal.confirm",
+            "reference": "TAX:TS-000002",
+            "principal": "LOCAL",
+            "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000006\",\"draftRevision\":0,\"fingerprint\":\"50324ba65d2053d0043e98559d0ce6025a13e75b0ef6c8229ab3d831d351c184\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000005\",\"journalIds\":[\"00000000-0000-4000-8000-000000000006\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:02.000Z\",\"sourceRef\":\"TAX:TS-000002\"}",
+            "recorded_at": "2026-10-01T00:00:02.000Z"
+          }
+        ],
+        "journal_lines": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000006",
+            "line_no": 1,
+            "period": "2026-08",
+            "account_code": "1400",
+            "debit_minor": 0,
+            "credit_minor": 600,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          },
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000006",
+            "line_no": 2,
+            "period": "2026-08",
+            "account_code": "2170",
+            "debit_minor": 600,
+            "credit_minor": 0,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          }
+        ],
+        "journal_seals": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000006",
+            "turnover_minor": 4400
+          }
+        ],
+        "write_seq": [
+          {
+            "id": 1,
+            "value": 40
+          }
+        ],
+        "journal_entries": [
+          {
+            "sequence": 5,
+            "company_id": "DEFAULT",
+            "id": "00000000-0000-4000-8000-000000000006",
+            "receipt_key": "00000000-0000-4000-8000-000000000005",
+            "source_ref": "TAX:TS-000002",
+            "accounting_date": "2026-08-31",
+            "period": "2026-08",
+            "memo": "Tax settlement 2026-08",
+            "kind": "normal",
+            "operation": "journal",
+            "role": "normal",
+            "posted_at": "2026-10-01T00:00:02.000Z",
+            "fingerprint": "50324ba65d2053d0043e98559d0ce6025a13e75b0ef6c8229ab3d831d351c184",
+            "document_date": "2026-08-31",
+            "tax_date": "2026-08-31",
+            "import_run": null
+          }
+        ],
+        "tax_position_events": [
+          {
+            "company_id": "DEFAULT",
+            "sequence": 2,
+            "event_id": "TS-000002",
+            "kind": "statement",
+            "cancels": null,
+            "tax_period": "2026-08",
+            "accounting_date": "2026-08-31",
+            "amount_minor": -600,
+            "settlement_account": "2170",
+            "journal_id": "00000000-0000-4000-8000-000000000006",
+            "settings_revision": 1,
+            "recorded_at": "2026-10-01T00:00:02.000Z"
+          }
+        ],
+        "tax_statement_lines": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000002",
+            "group_no": 1,
+            "account": "1400",
+            "dimensions": "{}",
+            "net_minor": 600,
+            "journal_line_no": 1,
+            "detail_count": 1
+          }
+        ],
+        "tax_statement_details": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000002",
+            "entry_id": "00000000-0000-4000-a000-0000000f4247",
+            "line_no": 1,
+            "group_no": 1,
+            "net_minor": 600
+          }
+        ],
+        "tax_detail_claims": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-a000-0000000f4247",
+            "line_no": 1,
+            "event_id": "TS-000002"
+          }
+        ]
+      }
+    },
+    "R9 ① 2026-10 uses the earlier-created batch first": {
+      "fingerprint": "d944474af2e94f754cd7b0616c96e4324ecf80e789d48e301243879ab05a9b3a",
+      "idempotencyKey": "00000000-0000-4000-8000-000000000008",
+      "response": "{\"status\":\"recorded\",\"event\":{\"sequence\":3,\"eventId\":\"TS-000003\",\"kind\":\"statement\",\"cancels\":null,\"taxPeriod\":\"2026-10\",\"accountingDate\":\"2026-10-31\",\"amountMinor\":150,\"settlementAccount\":\"2170\",\"journalId\":\"00000000-0000-4000-8000-000000000009\",\"settingsRevision\":1,\"recordedAt\":\"2026-10-01T00:00:03.000Z\",\"cancelledBy\":null}}",
+      "rows": {
+        "receipts": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "operation": "journal.confirm",
+            "receipt_key": "00000000-0000-4000-8000-000000000008",
+            "principal": "LOCAL",
+            "fingerprint": "d944474af2e94f754cd7b0616c96e4324ecf80e789d48e301243879ab05a9b3a",
+            "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000009\",\"draftRevision\":0,\"fingerprint\":\"d944474af2e94f754cd7b0616c96e4324ecf80e789d48e301243879ab05a9b3a\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000008\",\"journalIds\":[\"00000000-0000-4000-8000-000000000009\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:03.000Z\",\"sourceRef\":\"TAX:TS-000003\"}",
+            "version": 1,
+            "idempotency_key": "00000000-0000-4000-8000-000000000008",
+            "source_ref": "TAX:TS-000003"
+          }
+        ],
+        "audit": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "sequence": 6,
+            "operation": "journal.confirm",
+            "reference": "TAX:TS-000003",
+            "principal": "LOCAL",
+            "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000009\",\"draftRevision\":0,\"fingerprint\":\"d944474af2e94f754cd7b0616c96e4324ecf80e789d48e301243879ab05a9b3a\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000008\",\"journalIds\":[\"00000000-0000-4000-8000-000000000009\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:03.000Z\",\"sourceRef\":\"TAX:TS-000003\"}",
+            "recorded_at": "2026-10-01T00:00:03.000Z"
+          }
+        ],
+        "journal_lines": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000009",
+            "line_no": 1,
+            "period": "2026-10",
+            "account_code": "2200",
+            "debit_minor": 150,
+            "credit_minor": 0,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          },
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000009",
+            "line_no": 2,
+            "period": "2026-10",
+            "account_code": "2170",
+            "debit_minor": 0,
+            "credit_minor": 150,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          }
+        ],
+        "journal_seals": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000009",
+            "turnover_minor": 700
+          }
+        ],
+        "write_seq": [
+          {
+            "id": 1,
+            "value": 41
+          }
+        ],
+        "journal_entries": [
+          {
+            "sequence": 6,
+            "company_id": "DEFAULT",
+            "id": "00000000-0000-4000-8000-000000000009",
+            "receipt_key": "00000000-0000-4000-8000-000000000008",
+            "source_ref": "TAX:TS-000003",
+            "accounting_date": "2026-10-31",
+            "period": "2026-10",
+            "memo": "Tax settlement 2026-10",
+            "kind": "normal",
+            "operation": "journal",
+            "role": "normal",
+            "posted_at": "2026-10-01T00:00:03.000Z",
+            "fingerprint": "d944474af2e94f754cd7b0616c96e4324ecf80e789d48e301243879ab05a9b3a",
+            "document_date": "2026-10-31",
+            "tax_date": "2026-10-31",
+            "import_run": null
+          }
+        ],
+        "tax_position_events": [
+          {
+            "company_id": "DEFAULT",
+            "sequence": 3,
+            "event_id": "TS-000003",
+            "kind": "statement",
+            "cancels": null,
+            "tax_period": "2026-10",
+            "accounting_date": "2026-10-31",
+            "amount_minor": 150,
+            "settlement_account": "2170",
+            "journal_id": "00000000-0000-4000-8000-000000000009",
+            "settings_revision": 1,
+            "recorded_at": "2026-10-01T00:00:03.000Z"
+          }
+        ],
+        "tax_statement_lines": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000003",
+            "group_no": 1,
+            "account": "2200",
+            "dimensions": "{}",
+            "net_minor": -150,
+            "journal_line_no": 1,
+            "detail_count": 1
+          }
+        ],
+        "tax_statement_details": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000003",
+            "entry_id": "00000000-0000-4000-a000-0000000f4247",
+            "line_no": 2,
+            "group_no": 1,
+            "net_minor": -150
+          }
+        ],
+        "tax_detail_claims": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-a000-0000000f4247",
+            "line_no": 2,
+            "event_id": "TS-000003"
+          }
+        ]
+      }
+    },
+    "a zero statement keeps the payable": {
+      "fingerprint": "8e5b67d3546c564d318eb477ca09b7e185b8b25b673c5478e73ab39db43202a6",
+      "idempotencyKey": "00000000-0000-4000-8000-000000000005",
+      "response": "{\"status\":\"recorded\",\"event\":{\"sequence\":2,\"eventId\":\"TS-000002\",\"kind\":\"statement\",\"cancels\":null,\"taxPeriod\":\"2026-08\",\"accountingDate\":\"2026-08-31\",\"amountMinor\":0,\"settlementAccount\":\"2170\",\"journalId\":null,\"settingsRevision\":1,\"recordedAt\":\"2026-10-01T00:00:02.000Z\",\"cancelledBy\":null}}",
+      "rows": {
+        "receipts": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "operation": "journal.confirm",
+            "receipt_key": "00000000-0000-4000-8000-000000000005",
+            "principal": "LOCAL",
+            "fingerprint": "8e5b67d3546c564d318eb477ca09b7e185b8b25b673c5478e73ab39db43202a6",
+            "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000006\",\"draftRevision\":0,\"fingerprint\":\"8e5b67d3546c564d318eb477ca09b7e185b8b25b673c5478e73ab39db43202a6\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000005\",\"journalIds\":[],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:02.000Z\",\"sourceRef\":\"TAX:TS-000002\"}",
+            "version": 1,
+            "idempotency_key": "00000000-0000-4000-8000-000000000005",
+            "source_ref": "TAX:TS-000002"
+          }
+        ],
+        "audit": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "sequence": 6,
+            "operation": "journal.confirm",
+            "reference": "TAX:TS-000002",
+            "principal": "LOCAL",
+            "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000006\",\"draftRevision\":0,\"fingerprint\":\"8e5b67d3546c564d318eb477ca09b7e185b8b25b673c5478e73ab39db43202a6\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000005\",\"journalIds\":[],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:02.000Z\",\"sourceRef\":\"TAX:TS-000002\"}",
+            "recorded_at": "2026-10-01T00:00:02.000Z"
+          }
+        ],
+        "write_seq": [
+          {
+            "id": 1,
+            "value": 42
+          }
+        ],
+        "tax_position_events": [
+          {
+            "company_id": "DEFAULT",
+            "sequence": 2,
+            "event_id": "TS-000002",
+            "kind": "statement",
+            "cancels": null,
+            "tax_period": "2026-08",
+            "accounting_date": "2026-08-31",
+            "amount_minor": 0,
+            "settlement_account": "2170",
+            "journal_id": null,
+            "settings_revision": 1,
+            "recorded_at": "2026-10-01T00:00:02.000Z"
+          }
+        ],
+        "tax_statement_lines": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000002",
+            "group_no": 1,
+            "account": "2200",
+            "dimensions": "{}",
+            "net_minor": 0,
+            "journal_line_no": null,
+            "detail_count": 2
+          }
+        ],
+        "tax_statement_details": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000002",
+            "entry_id": "00000000-0000-4000-a000-0000000f4247",
+            "line_no": 2,
+            "group_no": 1,
+            "net_minor": -300
+          },
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000002",
+            "entry_id": "00000000-0000-4000-a000-0000000f424a",
+            "line_no": 2,
+            "group_no": 1,
+            "net_minor": 300
+          }
+        ],
+        "tax_detail_claims": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-a000-0000000f4247",
+            "line_no": 2,
+            "event_id": "TS-000002"
+          },
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-a000-0000000f424a",
+            "line_no": 2,
+            "event_id": "TS-000002"
+          }
+        ]
+      }
+    },
+    "unchanged keeps the payable": {
+      "fingerprint": "2f689fd7f75919d4b6abcb56b1360b5a837fa46aad0f9696e3edfdbe4cb81a78",
+      "idempotencyKey": "00000000-0000-4000-8000-000000000004",
+      "response": "{\"status\":\"unchanged\",\"event\":null}",
+      "rows": {
+        "write_seq": [
+          {
+            "id": 1,
+            "value": 38
+          }
+        ]
+      }
+    },
+    "after a settings change only events past the boundary count (TAX-AC-22)": {
+      "fingerprint": "e8572211bef5880792f61f8a284dc6bfdec7dc883208ff806ae19490e5bf0a2f",
+      "idempotencyKey": "00000000-0000-4000-8000-000000000008",
+      "response": "{\"status\":\"recorded\",\"event\":{\"sequence\":3,\"eventId\":\"TS-000002\",\"kind\":\"statement\",\"cancels\":null,\"taxPeriod\":\"2026-08\",\"accountingDate\":\"2026-08-31\",\"amountMinor\":500,\"settlementAccount\":\"2180\",\"journalId\":\"00000000-0000-4000-8000-000000000009\",\"settingsRevision\":2,\"recordedAt\":\"2026-10-01T00:00:04.000Z\",\"cancelledBy\":null}}",
+      "rows": {
+        "receipts": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "operation": "journal.confirm",
+            "receipt_key": "00000000-0000-4000-8000-000000000008",
+            "principal": "LOCAL",
+            "fingerprint": "e8572211bef5880792f61f8a284dc6bfdec7dc883208ff806ae19490e5bf0a2f",
+            "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000009\",\"draftRevision\":0,\"fingerprint\":\"e8572211bef5880792f61f8a284dc6bfdec7dc883208ff806ae19490e5bf0a2f\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000008\",\"journalIds\":[\"00000000-0000-4000-8000-000000000009\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:04.000Z\",\"sourceRef\":\"TAX:TS-000002\"}",
+            "version": 1,
+            "idempotency_key": "00000000-0000-4000-8000-000000000008",
+            "source_ref": "TAX:TS-000002"
+          }
+        ],
+        "audit": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "sequence": 6,
+            "operation": "journal.confirm",
+            "reference": "TAX:TS-000002",
+            "principal": "LOCAL",
+            "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000009\",\"draftRevision\":0,\"fingerprint\":\"e8572211bef5880792f61f8a284dc6bfdec7dc883208ff806ae19490e5bf0a2f\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000008\",\"journalIds\":[\"00000000-0000-4000-8000-000000000009\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:04.000Z\",\"sourceRef\":\"TAX:TS-000002\"}",
+            "recorded_at": "2026-10-01T00:00:04.000Z"
+          }
+        ],
+        "journal_lines": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000009",
+            "line_no": 1,
+            "period": "2026-08",
+            "account_code": "2200",
+            "debit_minor": 500,
+            "credit_minor": 0,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          },
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000009",
+            "line_no": 2,
+            "period": "2026-08",
+            "account_code": "2180",
+            "debit_minor": 0,
+            "credit_minor": 500,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          }
+        ],
+        "journal_seals": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000009",
+            "turnover_minor": 4600
+          }
+        ],
+        "write_seq": [
+          {
+            "id": 1,
+            "value": 43
+          }
+        ],
+        "journal_entries": [
+          {
+            "sequence": 6,
+            "company_id": "DEFAULT",
+            "id": "00000000-0000-4000-8000-000000000009",
+            "receipt_key": "00000000-0000-4000-8000-000000000008",
+            "source_ref": "TAX:TS-000002",
+            "accounting_date": "2026-08-31",
+            "period": "2026-08",
+            "memo": "Tax settlement 2026-08",
+            "kind": "normal",
+            "operation": "journal",
+            "role": "normal",
+            "posted_at": "2026-10-01T00:00:04.000Z",
+            "fingerprint": "e8572211bef5880792f61f8a284dc6bfdec7dc883208ff806ae19490e5bf0a2f",
+            "document_date": "2026-08-31",
+            "tax_date": "2026-08-31",
+            "import_run": null
+          }
+        ],
+        "tax_position_events": [
+          {
+            "company_id": "DEFAULT",
+            "sequence": 3,
+            "event_id": "TS-000002",
+            "kind": "statement",
+            "cancels": null,
+            "tax_period": "2026-08",
+            "accounting_date": "2026-08-31",
+            "amount_minor": 500,
+            "settlement_account": "2180",
+            "journal_id": "00000000-0000-4000-8000-000000000009",
+            "settings_revision": 2,
+            "recorded_at": "2026-10-01T00:00:04.000Z"
+          }
+        ],
+        "tax_statement_lines": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000002",
+            "group_no": 1,
+            "account": "2200",
+            "dimensions": "{}",
+            "net_minor": -500,
+            "journal_line_no": 1,
+            "detail_count": 1
+          }
+        ],
+        "tax_statement_details": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000002",
+            "entry_id": "00000000-0000-4000-a000-0000000f4247",
+            "line_no": 2,
+            "group_no": 1,
+            "net_minor": -500
+          }
+        ],
+        "tax_detail_claims": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-a000-0000000f4247",
+            "line_no": 2,
+            "event_id": "TS-000002"
+          }
+        ]
+      }
+    },
+    "a statement past a payable at the safe integer limit": {
+      "fingerprint": "dd10dd92619e64c1bea902854c9609eafc48eaa2cee7814545666e6f01820a3c",
+      "idempotencyKey": "00000000-0000-4000-8000-000000000002",
+      "response": "{\"status\":\"recorded\",\"event\":{\"sequence\":2,\"eventId\":\"TS-000002\",\"kind\":\"statement\",\"cancels\":null,\"taxPeriod\":\"2026-07\",\"accountingDate\":\"2026-07-31\",\"amountMinor\":1,\"settlementAccount\":\"2170\",\"journalId\":\"00000000-0000-4000-8000-000000000003\",\"settingsRevision\":1,\"recordedAt\":\"2026-10-01T00:00:01.000Z\",\"cancelledBy\":null}}",
+      "rows": {
+        "receipts": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "operation": "journal.confirm",
+            "receipt_key": "00000000-0000-4000-8000-000000000002",
+            "principal": "LOCAL",
+            "fingerprint": "dd10dd92619e64c1bea902854c9609eafc48eaa2cee7814545666e6f01820a3c",
+            "result": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000003\",\"draftRevision\":0,\"fingerprint\":\"dd10dd92619e64c1bea902854c9609eafc48eaa2cee7814545666e6f01820a3c\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000002\",\"journalIds\":[\"00000000-0000-4000-8000-000000000003\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:01.000Z\",\"sourceRef\":\"TAX:TS-000002\"}",
+            "version": 1,
+            "idempotency_key": "00000000-0000-4000-8000-000000000002",
+            "source_ref": "TAX:TS-000002"
+          }
+        ],
+        "audit": [
+          {
+            "tenant_id": "LOCAL",
+            "book_id": "LOCAL",
+            "company_id": "DEFAULT",
+            "sequence": 2,
+            "operation": "journal.confirm",
+            "reference": "TAX:TS-000002",
+            "principal": "LOCAL",
+            "details": "{\"company\":\"DEFAULT\",\"draftId\":\"00000000-0000-4000-8000-000000000003\",\"draftRevision\":0,\"fingerprint\":\"dd10dd92619e64c1bea902854c9609eafc48eaa2cee7814545666e6f01820a3c\",\"idempotencyKey\":\"00000000-0000-4000-8000-000000000002\",\"journalIds\":[\"00000000-0000-4000-8000-000000000003\"],\"module\":\"TAX\",\"operation\":\"journal\",\"postedAt\":\"2026-10-01T00:00:01.000Z\",\"sourceRef\":\"TAX:TS-000002\"}",
+            "recorded_at": "2026-10-01T00:00:01.000Z"
+          }
+        ],
+        "journal_lines": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000003",
+            "line_no": 1,
+            "period": "2026-07",
+            "account_code": "2200",
+            "debit_minor": 1,
+            "credit_minor": 0,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          },
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000003",
+            "line_no": 2,
+            "period": "2026-07",
+            "account_code": "2170",
+            "debit_minor": 0,
+            "credit_minor": 1,
+            "dimensions": "{}",
+            "evidence": "{\"dimensionOrigins\":{},\"role\":\"business\",\"suspense\":null,\"balancing\":null,\"historical\":null,\"group\":null}"
+          }
+        ],
+        "journal_seals": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-8000-000000000003",
+            "turnover_minor": 2
+          }
+        ],
+        "write_seq": [
+          {
+            "id": 1,
+            "value": 35
+          }
+        ],
+        "journal_entries": [
+          {
+            "sequence": 2,
+            "company_id": "DEFAULT",
+            "id": "00000000-0000-4000-8000-000000000003",
+            "receipt_key": "00000000-0000-4000-8000-000000000002",
+            "source_ref": "TAX:TS-000002",
+            "accounting_date": "2026-07-31",
+            "period": "2026-07",
+            "memo": "Tax settlement 2026-07",
+            "kind": "normal",
+            "operation": "journal",
+            "role": "normal",
+            "posted_at": "2026-10-01T00:00:01.000Z",
+            "fingerprint": "dd10dd92619e64c1bea902854c9609eafc48eaa2cee7814545666e6f01820a3c",
+            "document_date": "2026-07-31",
+            "tax_date": "2026-07-31",
+            "import_run": null
+          }
+        ],
+        "tax_position_events": [
+          {
+            "company_id": "DEFAULT",
+            "sequence": 2,
+            "event_id": "TS-000002",
+            "kind": "statement",
+            "cancels": null,
+            "tax_period": "2026-07",
+            "accounting_date": "2026-07-31",
+            "amount_minor": 1,
+            "settlement_account": "2170",
+            "journal_id": "00000000-0000-4000-8000-000000000003",
+            "settings_revision": 1,
+            "recorded_at": "2026-10-01T00:00:01.000Z"
+          }
+        ],
+        "tax_statement_lines": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000002",
+            "group_no": 1,
+            "account": "2200",
+            "dimensions": "{}",
+            "net_minor": -1,
+            "journal_line_no": 1,
+            "detail_count": 1
+          }
+        ],
+        "tax_statement_details": [
+          {
+            "company_id": "DEFAULT",
+            "event_id": "TS-000002",
+            "entry_id": "00000000-0000-4000-a000-0000000f4241",
+            "line_no": 2,
+            "group_no": 1,
+            "net_minor": -1
+          }
+        ],
+        "tax_detail_claims": [
+          {
+            "company_id": "DEFAULT",
+            "entry_id": "00000000-0000-4000-a000-0000000f4241",
+            "line_no": 2,
+            "event_id": "TS-000002"
+          }
+        ]
+      }
+    }
+  }
+}

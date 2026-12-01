@@ -32,7 +32,8 @@ export const taxEn = {
   "tax.preview.stale": "The tax period or date changed. Preview again before confirming.",
   "tax.preview.legacy": "Not included (legacy): {count}, {amount}",
   "tax.preview.groups": "Groups",
-  "tax.preview.totals": "Output {output}  Input {input}  This settlement {amount}",
+  "tax.preview.totals":
+    "Output {output}  Input {input}  This settlement {amount}  Carried forward used {offset}  Payable after settlement {payable}",
   "tax.account": "Account",
   "tax.dimensions": "Dimensions",
   "tax.details": "Details",
@@ -104,7 +105,8 @@ const taxZh: Record<TaxKey, string> = {
   "tax.preview.stale": "税期或日期已改，请重新预览后再确认。",
   "tax.preview.legacy": "未纳入（旧账）：{count} 条，合计 {amount}",
   "tax.preview.groups": "分组",
-  "tax.preview.totals": "销项 {output}  进项 {input}  本次 {amount}",
+  "tax.preview.totals":
+    "销项 {output}  进项 {input}  本次 {amount}  冲抵留抵 {offset}  结算后应缴 {payable}",
   "tax.account": "科目",
   "tax.dimensions": "维度",
   "tax.details": "明细数",

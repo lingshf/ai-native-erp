@@ -6,6 +6,7 @@ import {
   type TaxActionPlan,
   planPayment,
   planStatement,
+  statementPreview,
 } from "./tax-settlement-actions.ts";
 import { planCancel } from "./tax-settlement-cancel.ts";
 import {
@@ -13,7 +14,11 @@ import {
   TaxSettlementError,
   taxShapeError,
 } from "./tax-settlement-errors.ts";
-import { taxLedgerState, taxReconciliation } from "./tax-settlement-position.ts";
+import {
+  type TaxLedgerState,
+  taxLedgerState,
+  taxReconciliation,
+} from "./tax-settlement-position.ts";
 import {
   type TaxConfirmResult,
   type TaxReplay,
@@ -45,28 +50,34 @@ export const TAX_EVENTS_PAGE_SIZE = 100;
 type TaxRequest = { readonly company: string; readonly accountingDate: string };
 type TaxPlanner<R, V> = (ctx: TaxActionContext, request: R) => Promise<TaxActionPlan<V>>;
 
-interface TaxAction<R extends TaxRequest, V> extends TaxReplay<R> {
+interface TaxAction<R extends TaxRequest, V, P = V> extends TaxReplay<R> {
   readonly check: (request: R) => void;
   readonly plan: TaxPlanner<R, V>;
+  /** The previewed view; the confirm path plans only and never computes it. */
+  readonly preview: (state: TaxLedgerState, view: V) => P;
 }
+const sameView = <V>(_state: TaxLedgerState, view: V) => view;
 
 const statement = {
   name: "statement",
   records: recordsStatement,
   check: checkedStatementRequest,
   plan: planStatement,
+  preview: statementPreview,
 } as const;
 const payment = {
   name: "payment",
   records: recordsPayment,
   check: checkedPaymentRequest,
   plan: planPayment,
+  preview: sameView,
 } as const;
 const cancel = {
   name: "cancel",
   records: recordsCancel,
   check: checkedCancelRequest,
   plan: planCancel,
+  preview: sameView,
 } as const;
 
 /** The request fields a fingerprint covers: everything but the fingerprint and receipt key. */
@@ -155,9 +166,9 @@ export class TaxSettlementService {
   }
 
   /** The plan and its R8 fingerprint: request, settings revision, last event, ledger setup, payload. */
-  private async planned<R extends TaxRequest, V>(
+  private async planned<R extends TaxRequest, V, P>(
     repo: MasterDataRepository,
-    action: TaxAction<R, V>,
+    action: TaxAction<R, V, P>,
     request: R,
   ) {
     const company = await requiredCompany(repo, request.company);
@@ -173,19 +184,19 @@ export class TaxSettlementService {
       await repo.journalConfigurationStamp(request.company),
       plan.payload,
     ]);
-    return { plan, fingerprint };
+    return { plan, fingerprint, state };
   }
 
-  private preview<R extends TaxRequest, V>(action: TaxAction<R, V>, request: R) {
+  private preview<R extends TaxRequest, V, P>(action: TaxAction<R, V, P>, request: R) {
     action.check(request);
     return this.store.read(async (repo) => {
-      const { plan, fingerprint } = await this.planned(repo, action, request);
-      return { ...plan.view, fingerprint };
+      const { plan, fingerprint, state } = await this.planned(repo, action, request);
+      return { ...action.preview(state, plan.view), fingerprint };
     });
   }
 
-  private confirm<R extends TaxRequest, V>(
-    action: TaxAction<R, V>,
+  private confirm<R extends TaxRequest, V, P>(
+    action: TaxAction<R, V, P>,
     request: TaxConfirm<R>,
   ): Promise<TaxConfirmResult> {
     action.check(request);

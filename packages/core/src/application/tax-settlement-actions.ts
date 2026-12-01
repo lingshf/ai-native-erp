@@ -23,6 +23,7 @@ import {
   nextEventId,
   positionEvents,
   requiredSettings,
+  statementOutcome,
 } from "./tax-settlement-position.ts";
 import type { TaxPaymentRequest, TaxStatementRequest } from "./tax-settlement-requests.ts";
 
@@ -65,6 +66,21 @@ export interface TaxStatementView {
   readonly earlierPeriods: readonly string[];
   readonly legacy: { readonly count: number; readonly netMinor: number };
 }
+
+/** TAX-06 (§7): the preview adds what the statement leaves; confirm never computes it. */
+export interface TaxStatementPreview extends TaxStatementView {
+  /** Carry-forward credits this statement would use (R9 ①). */
+  readonly creditOffsetMinor: number;
+  readonly payableAfterMinor: number;
+}
+
+export const statementPreview = (
+  state: TaxLedgerState,
+  view: TaxStatementView,
+): TaxStatementPreview => ({
+  ...view,
+  ...statementOutcome(state, view.taxPeriod, view.amountMinor),
+});
 
 export interface TaxPaymentView {
   readonly status: "ready";

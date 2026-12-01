@@ -52,7 +52,7 @@ describe("TAX-03 statement, payment and cancel routes", () => {
     const statement = await confirmVia(call, "", july);
     expect(statement.preview).toMatchObject({
       status: 200,
-      body: { status: "ready", amountMinor: 400 },
+      body: { status: "ready", amountMinor: 400, creditOffsetMinor: 0, payableAfterMinor: 400 },
     });
     expect(statement.confirmed).toMatchObject({
       status: 201,

@@ -156,5 +156,6 @@
   "packages/infra/test/fx-aging-totals.test.ts": 4500,
   "packages/infra/test/http/fx-invoice.test.ts": 21000,
   "packages/infra/test/storage/inventory-counts-migration.test.ts": 9000,
-  "packages/infra/test/storage/inventory-counts.test.ts": 7000
+  "packages/infra/test/storage/inventory-counts.test.ts": 7000,
+  "packages/core/test/application/tax-statement-outcome.test.ts": 23000
 }

@@ -92,6 +92,8 @@ function PreviewResult({ page, preview }: { page: TaxPage; preview: TaxStatement
               output: money(preview.outputMinor),
               input: money(preview.inputMinor),
               amount: money(preview.amountMinor),
+              offset: money(preview.creditOffsetMinor),
+              payable: money(preview.payableAfterMinor),
             })}
           </p>
         </>
