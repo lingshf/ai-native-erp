@@ -95,7 +95,7 @@ e2e 用种子账套（虚构公司 `C1`、商品 `P-001`…，层按 §16.4 例�
 | --- | --- | --- | --- |
 | 1–4 | `npx playwright test e2e/inventory-counts.spec.ts` | CI | QA |
 | 5 | R3 脚本（PROC-10），D442 时段内 | 本机 Windows | QA |
-| 6 | `node scripts/measure/bundle-measure.mjs`；D695 的 Linux 证据用 `bundle-measure.yml`（OPS-01，D818）以 base、head 触发取得；全部 chunk ±0 时按 D815 不需要 Linux 证据 | 本机 / CI | Reviewer |
+| 6 | `node scripts/measure/bundle-measure.mjs`；D815：送审的确切 base 与 head 之间 Windows 实测每个 chunk 都 ±0 时，不需要 Linux 运行；否则用 `bundle-measure.yml`（OPS-01，D818）取得 D695 的 Linux 证据，该 Linux 工件须钉住同一个 head SHA | 本机 / CI | Reviewer |
 | 门禁 | `npm run typecheck`、`npx biome ci .`、`npm run check:boundaries` | 本机 + CI | Reviewer |
 
 ## 设计自查
