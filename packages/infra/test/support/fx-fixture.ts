@@ -2,11 +2,7 @@
 // the reconciliation and ageing outputs (O) compared before and after migration 025.
 import { randomUUID } from "node:crypto";
 import Database from "better-sqlite3";
-import {
-  JournalService,
-  TradeDocumentService,
-  type FxSettingsInput,
-} from "@erp/core/application";
+import { JournalService, TradeDocumentService, type FxSettingsInput } from "@erp/core/application";
 import type { TradeSettlementCommand } from "@erp/core/domain";
 import { journalTools } from "../../src/storage/journals.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
