@@ -39,6 +39,9 @@ const Inventory = lazy(() =>
   import("./Inventory.tsx").then((module) => ({ default: module.Inventory })),
 );
 const FxRates = lazy(() => import("./FxRates.tsx").then((module) => ({ default: module.FxRates })));
+const TaxSettlement = lazy(() =>
+  import("./TaxSettlement.tsx").then((module) => ({ default: module.TaxSettlement })),
+);
 const TradeOrders = lazy(() =>
   import("./TradeOrders.tsx").then((module) => ({ default: module.TradeOrders })),
 );
@@ -236,6 +239,7 @@ function Workspace() {
               <span id="nav-group-ledger">{t("shell.nav.ledger")}</span>
               <NavLink to="/ledger-reports">{t("ledger.title")}</NavLink>
               <NavLink to="/ledger">{t("ledger.detail")}</NavLink>
+              <NavLink to="/tax-settlements">{t("shell.taxSettlements")}</NavLink>
               <NavLink to="/period-close">{t("close.title")}</NavLink>
             </div>
             <div className="nav-group" role="group" aria-labelledby="nav-group-reports">
@@ -337,6 +341,14 @@ function Workspace() {
                 element={
                   <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
                     <TradeSettlements preferences={preferences} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/tax-settlements"
+                element={
+                  <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
+                    <TaxSettlement preferences={preferences} />
                   </Suspense>
                 }
               />
