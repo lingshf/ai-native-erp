@@ -818,3 +818,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D786 | 表 | INV-14 允许有界的外溢到 infra 之外：类型，加运行时 schema 与显示的兼容改动，因为它需要的行类型与 … | [design/tasks/S36.md:203](tasks/S36.md) |
 | D787 | 表 | TAX-04 #544 的 D695 一次性放行：现有 chunk 允许至多 ±50 B（masked gzip-9）的… | [design/tasks/S36.md:204](tasks/S36.md) |
 | D788 | 表 | INV-14 #547 两项：（a）D695 一次性放行，只适用于 #547 对其确切合并基的比较（masked gzi… | [design/tasks/S36.md:205](tasks/S36.md) |
+| D789 | 表 | INV-14 验收 4 的“合计固定 4 条查询”是上限：`bookAsOf` 与 `latestLayers` 合计查… | [design/tasks/S36.md:206](tasks/S36.md) |
+| D790 | 表 | TAX-06 #548 的 D695 一次性放行，只适用于 #548 对其确切合并基的比较（masked gzip-9）… | [design/tasks/S36.md:207](tasks/S36.md) |
+| D791 | 表 | 修订 D788（a）：#547 的首屏上限由 +50 B 改为 +54 B，多出的 4 B 是协调者要求的兼容旧数据的 … | [design/tasks/S36.md:208](tasks/S36.md) |
