@@ -460,19 +460,23 @@ CREATE TABLE fx_settings (
 ### 13.3 迁移 B（FX-04）：会计币旁表
 
 ```sql
-CREATE TABLE fx_document_amounts (                -- 外币发票、贷项
+CREATE TABLE fx_document_amounts (                -- 外币发票（贷项的快照在其未结项的 fx_item_amounts，FX-04、FX-05）
   company_id TEXT NOT NULL, document_id TEXT NOT NULL,
   rate_type TEXT NOT NULL, currency TEXT NOT NULL, valid_from TEXT NOT NULL, version INTEGER NOT NULL,
   rate_e8 INTEGER NOT NULL, factor INTEGER NOT NULL,          -- 快照（FG-23）
   net_acc_minor INTEGER NOT NULL, tax_acc_minor INTEGER NOT NULL, gross_acc_minor INTEGER NOT NULL,
+  CHECK(gross_acc_minor=net_acc_minor+tax_acc_minor),
   PRIMARY KEY(company_id,document_id),
+  FOREIGN KEY(company_id,document_id) REFERENCES trade_documents(company_id,document_id),
   FOREIGN KEY(company_id,rate_type,currency,valid_from,version) REFERENCES fx_rates(company_id,rate_type,currency,valid_from,version)
 ) WITHOUT ROWID;
 CREATE TABLE fx_document_line_amounts (
   company_id TEXT NOT NULL, document_id TEXT NOT NULL, line_id TEXT NOT NULL,
   net_acc_minor INTEGER NOT NULL, deductible_tax_acc_minor INTEGER NOT NULL,
   expense_tax_acc_minor INTEGER NOT NULL, gross_acc_minor INTEGER NOT NULL,
+  CHECK(gross_acc_minor=net_acc_minor+deductible_tax_acc_minor+expense_tax_acc_minor),
   PRIMARY KEY(company_id,document_id,line_id),
+  FOREIGN KEY(company_id,document_id) REFERENCES fx_document_amounts(company_id,document_id),
   FOREIGN KEY(company_id,document_id,line_id) REFERENCES trade_document_lines(company_id,document_id,line_id)
 ) WITHOUT ROWID;
 CREATE TABLE fx_item_amounts (                    -- 外币未结项的汇率快照与 H
@@ -482,7 +486,8 @@ CREATE TABLE fx_item_amounts (                    -- 外币未结项的汇率快
   gross_acc_minor INTEGER NOT NULL CHECK(gross_acc_minor>0), net_acc_minor INTEGER NOT NULL, tax_acc_minor INTEGER NOT NULL,
   CHECK(gross_acc_minor=net_acc_minor+tax_acc_minor),
   PRIMARY KEY(company_id,item_id),
-  FOREIGN KEY(company_id,item_id) REFERENCES open_items(company_id,item_id)
+  FOREIGN KEY(company_id,item_id) REFERENCES open_items(company_id,item_id),
+  FOREIGN KEY(company_id,rate_type,currency,valid_from,version) REFERENCES fx_rates(company_id,rate_type,currency,valid_from,version)
 ) WITHOUT ROWID;
 CREATE TABLE fx_settlement_amounts (
   company_id TEXT NOT NULL, settlement_id TEXT NOT NULL, item_id TEXT NOT NULL,
@@ -495,7 +500,8 @@ CREATE TABLE fx_settlement_amounts (
   realized_acc_minor INTEGER NOT NULL,            -- = P − H 份额
   CHECK(realized_acc_minor=paid_acc_minor-hist_acc_minor),
   PRIMARY KEY(company_id,settlement_id,item_id),
-  FOREIGN KEY(company_id,settlement_id,item_id) REFERENCES settlements(company_id,settlement_id,item_id)
+  FOREIGN KEY(company_id,settlement_id,item_id) REFERENCES settlements(company_id,settlement_id,item_id),
+  FOREIGN KEY(company_id,rate_type,currency,valid_from,version) REFERENCES fx_rates(company_id,rate_type,currency,valid_from,version)
 ) WITHOUT ROWID;
 CREATE TABLE fx_action_item_amounts (             -- 贷项、预收预付核销、取消、冲销对外币未结项的会计币变动
   company_id TEXT NOT NULL, action_id TEXT NOT NULL, item_id TEXT NOT NULL,
