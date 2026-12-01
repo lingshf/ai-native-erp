@@ -19,6 +19,7 @@ import {
   INVENTORY_ACCOUNT,
   type InventoryAnchors,
   inventoryLoad,
+  MICROS_PER_UNIT,
   type MovementAnchor,
   movementPlan,
   type PlannedStep,
@@ -34,6 +35,8 @@ import { generateTradeFixture, partyCode, siteCode } from "./trade-fixture.ts";
  */
 export const fixedId = (n: number) => `80000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 export const COGS_ACCOUNT = "5100";
+/** INV-19 (D764): stocktake shortage and overage accounts of every stock product. */
+export const countAccounts = Object.freeze({ shrinkage: "5400", overage: "4900" });
 const ANCHOR_DAY = "2026-01-01";
 const ANCHOR_IDS = { receipts: 1, issues: 2 } as const;
 const IDEMPOTENCY_OFFSET = 500_000;
@@ -93,15 +96,28 @@ const stockProduct = (code: string, inventoryAccount: string): TradeWrite => ({
     revenueAccount: "4000",
     inventoryAccount,
     cogsAccount: COGS_ACCOUNT,
-    shrinkageAccount: COGS_ACCOUNT,
-    overageAccount: "4000",
+    shrinkageAccount: countAccounts.shrinkage,
+    overageAccount: countAccounts.overage,
     allowedTaxCodes: ["VAT"],
     defaultDimensions: {},
   },
 });
 
+const countAccountInput = (code: string, category: "EXPENSE" | "REVENUE"): AccountInput => ({
+  ...inventoryAccountInput(code),
+  name: `Synthetic stocktake ${code}`,
+  category,
+  reportGroup: category === "EXPENSE" ? "otherExpense" : "otherRevenue",
+  controlModule: null,
+  purpose: "general",
+  normalSide: category === "EXPENSE" ? "DEBIT" : "CREDIT",
+  manualAllowed: true,
+});
+
 async function saveInventoryMasters(master: MasterDataService, trade: TradeMasterService) {
   await master.saveAccount("DEFAULT", inventoryAccountInput(INVENTORY_ACCOUNT), 0);
+  await master.saveAccount("DEFAULT", countAccountInput(countAccounts.shrinkage, "EXPENSE"), 0);
+  await master.saveAccount("DEFAULT", countAccountInput(countAccounts.overage, "REVENUE"), 0);
   // The first stock product goes through the service; the rest are SQL copies of it.
   await trade.save(stockProduct(productCode(0), INVENTORY_ACCOUNT));
 }
@@ -272,11 +288,20 @@ export function assertInventoryFixture(
         (SELECT count(*) FROM trade_config_history
           WHERE config_key LIKE 'SKU%' AND recorded_at<>@clock) productsOffClock,
         (SELECT count(*) FROM journal_entries
-          WHERE id IN (@receipts,@issues) AND posted_at<>@clock) anchorsOffClock`)
+          WHERE id IN (@receipts,@issues) AND posted_at<>@clock) anchorsOffClock,
+        (SELECT count(*) FROM trade_products WHERE type='stock'
+          AND (shrinkage_account IS NOT @shrinkage OR overage_account IS NOT @overage)) withoutCountAccounts,
+        (SELECT count(*) FROM trade_config_history WHERE config_key LIKE 'SKU%'
+          AND (snapshot->>'$.data.shrinkageAccount' IS NOT @shrinkage
+            OR snapshot->>'$.data.overageAccount' IS NOT @overage)) historyWithoutCountAccounts,
+        (SELECT count(*) FROM trade_products p WHERE type='stock' AND (SELECT coalesce(sum(l.remaining_quantity_micros),0)
+          FROM inventory_layers l WHERE l.company_id=p.company_id AND l.product_id=p.code)<@unit) understocked`)
       .get({
         clock: SEED_CLOCK,
         receipts: anchors.receipts.journalId,
         issues: anchors.issues.journalId,
+        ...countAccounts,
+        unit: MICROS_PER_UNIT,
       }) as Record<string, number>;
     const count = (kind: PlannedStep["kind"]) =>
       plan.filter((step) => step.kind === kind).length * inventoryLoad.products;
@@ -290,6 +315,10 @@ export function assertInventoryFixture(
     assert.equal(shape.remainingValue, subledgerMinor(expected));
     assert.equal(shape.productsOffClock, 0);
     assert.equal(shape.anchorsOffClock, 0);
+    // INV-19: the clones carry both stocktake accounts, and every product can count a shortage.
+    assert.equal(shape.withoutCountAccounts, 0);
+    assert.equal(shape.historyWithoutCountAccounts, 0);
+    assert.equal(shape.understocked, 0);
     assert.deepEqual(db.pragma("foreign_key_check"), []);
     assert.equal(db.pragma("quick_check", { simple: true }), "ok");
     return shape;

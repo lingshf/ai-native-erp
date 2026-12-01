@@ -150,11 +150,13 @@ export async function startProduction(filename: string) {
     keepAlive: true,
     maxSockets: concurrentReports,
   });
+  /** `expectedStatus` names the one success status where a route answers a POST with 200. */
   async function http<T>(
     path: string,
     contract: { parse(value: unknown): T },
     body?: unknown,
     via: Agent = agent,
+    expectedStatus?: number,
   ) {
     const text = body === undefined ? undefined : JSON.stringify(body);
     return measureTradeResponse(
@@ -184,7 +186,7 @@ export async function startProduction(filename: string) {
               response.once("error", reject);
               response.once("end", () => {
                 if (
-                  response.statusCode !== (body === undefined ? 200 : 201) &&
+                  response.statusCode !== (expectedStatus ?? (body === undefined ? 200 : 201)) &&
                   !(path.endsWith("/preview") && response.statusCode === 200)
                 ) {
                   reject(new Error(`HTTP ${response.statusCode} ${path}: ${value}`));
