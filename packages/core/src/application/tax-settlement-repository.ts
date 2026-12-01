@@ -34,6 +34,11 @@ export interface TaxStoredEvent {
   readonly recordedAt: string;
 }
 
+/** A stored event with the cancel event that cancelled it, if any. */
+export interface TaxEventView extends TaxStoredEvent {
+  readonly cancelledBy: string | null;
+}
+
 export interface TaxSettingsInsert {
   readonly company: string;
   readonly settlementAccount: string;
@@ -90,6 +95,15 @@ export interface TaxSettlementRepository {
   /** Tax periods before `taxPeriod` that still have unclaimed details, oldest first (R12). */
   taxEarlierUnsettledPeriods(company: string, taxPeriod: string): Promise<string[]>;
   taxPositionEvents(company: string): Promise<TaxStoredEvent[]>;
+  /** Up to limit events before eforeSequence (all when null), newest first. */
+  taxEventsPage(
+    company: string,
+    beforeSequence: number | null,
+    limit: number,
+  ): Promise<TaxEventView[]>;
+  taxEvent(company: string, eventId: string): Promise<TaxStoredEvent | null>;
+  /** R5: whether any current or historical tax code version uses the account. */
+  taxCodeAccountUsed(company: string, account: string): Promise<boolean>;
   /** The latest settings revision, or null before the first save. */
   taxSettlementSettings(company: string): Promise<TaxSettlementSettings | null>;
   taxReconciliationParts(company: string): Promise<TaxReconciliationParts>;

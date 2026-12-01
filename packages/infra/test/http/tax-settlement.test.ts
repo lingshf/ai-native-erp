@@ -125,6 +125,13 @@ describe("TAX-03 idempotent confirms", () => {
     expect((await call("POST", "/payments/confirm", reused)).status).toBe(409);
     expect((await call("GET", `/events?company=${company}`)).body.items).toHaveLength(1);
   });
+
+  it("answers 200 when a confirm records nothing", async () => {
+    const call = await julyApi();
+    await confirmVia(call, "", july);
+    const { confirmed } = await confirmVia(call, "", july);
+    expect(confirmed).toEqual({ status: 200, body: { status: "unchanged", event: null } });
+  });
 });
 
 describe("TAX-03 route boundary", () => {

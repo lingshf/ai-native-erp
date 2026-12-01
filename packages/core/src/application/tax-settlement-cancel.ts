@@ -7,12 +7,8 @@ import {
 } from "./tax-settlement-actions.ts";
 import { TaxSettlementError } from "./tax-settlement-errors.ts";
 import { taxPeriodEnd } from "./tax-settlement-journal.ts";
-import {
-  type TaxEventView,
-  type TaxLedgerState,
-  nextEventId,
-  requiredSettings,
-} from "./tax-settlement-position.ts";
+import { type TaxLedgerState, nextEventId, requiredSettings } from "./tax-settlement-position.ts";
+import type { TaxEventView } from "./tax-settlement-repository.ts";
 import type { TaxCancelRequest } from "./tax-settlement-requests.ts";
 
 // TAX-03 (tax design §4 R13): what cancelling the latest effective event would record.

@@ -130,6 +130,7 @@
   "packages/web/test/trade-adjustments-returns.test.tsx": 1500,
   "packages/core/test/application/tax-settlement.test.ts": 25000,
   "packages/core/test/application/tax-settlement-position.test.ts": 5000,
+  "packages/core/test/application/tax-settlement-confirm.test.ts": 5500,
   "packages/infra/test/http/tax-settlement.test.ts": 4000,
   "packages/infra/test/http/tax-settlement-boundary.test.ts": 6000
 }

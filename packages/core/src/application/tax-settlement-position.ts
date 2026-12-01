@@ -11,17 +11,13 @@ import type { MasterDataRepository } from "./master-data.ts";
 import { TaxSettlementError } from "./tax-settlement-errors.ts";
 import type {
   TaxEventKind,
+  TaxEventView,
   TaxSettlementSettings,
   TaxStoredEvent,
 } from "./tax-settlement-repository.ts";
 
 // TAX-03 (tax design §4 R5, R9, R13, §6): the events, effective events, position and
 // reconciliation of a company.
-
-/** A stored event with the id of the cancel that cancelled it, if any. */
-export interface TaxEventView extends TaxStoredEvent {
-  readonly cancelledBy: string | null;
-}
 
 export interface TaxLedgerState {
   readonly settings: TaxSettlementSettings | null;

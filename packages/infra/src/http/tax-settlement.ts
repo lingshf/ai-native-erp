@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import type { ApplicationServices } from "@erp/core/application";
+import type { ApplicationServices, TaxConfirmResult } from "@erp/core/application";
 import {
   type ContractSchema,
   taxCancelCommandSchema,
@@ -32,8 +32,8 @@ interface TaxPost<B> {
   readonly path: string;
   readonly body: ContractSchema<B>;
   readonly response: { parse(value: unknown): unknown };
-  /** 201 when the call records something. */
-  readonly status: 200 | 201;
+  /** A confirm answers 201 when it recorded an event and 200 when nothing changed. */
+  readonly confirms: boolean;
   readonly run: (app: TaxService, body: B, request: FastifyRequest<EventRoute>) => Promise<unknown>;
 }
 
@@ -80,48 +80,49 @@ export function registerTaxSettlementRoutes(
       boundary.assert(request, reply, ["POST"]);
       const app = ready(request);
       const result = await route.run(app, parse(route.body, request.body), request);
-      return reply.code(route.status).send(route.response.parse(result));
+      const recorded = route.confirms && (result as TaxConfirmResult).status === "recorded";
+      return reply.code(recorded ? 201 : 200).send(route.response.parse(result));
     });
   post({
     path: `${base}/preview`,
     body: taxStatementCommandSchema,
     response: taxStatementPreviewSchema,
-    status: 200,
+    confirms: false,
     run: (app, body) => app.previewStatement(body),
   });
   post({
     path: `${base}/confirm`,
     body: taxStatementConfirmSchema,
     response: taxConfirmResultSchema,
-    status: 201,
+    confirms: true,
     run: (app, body) => app.confirmStatement(body),
   });
   post({
     path: `${base}/payments/preview`,
     body: taxPaymentCommandSchema,
     response: taxPaymentPreviewSchema,
-    status: 200,
+    confirms: false,
     run: (app, body) => app.previewPayment(body),
   });
   post({
     path: `${base}/payments/confirm`,
     body: taxPaymentConfirmSchema,
     response: taxConfirmResultSchema,
-    status: 201,
+    confirms: true,
     run: (app, body) => app.confirmPayment(body),
   });
   post({
     path: `${base}/events/:id/cancel/preview`,
     body: taxCancelCommandSchema,
     response: taxCancelPreviewSchema,
-    status: 200,
+    confirms: false,
     run: (app, body, request) => app.previewCancel({ ...body, eventId: eventId(request) }),
   });
   post({
     path: `${base}/events/:id/cancel/confirm`,
     body: taxCancelConfirmSchema,
     response: taxConfirmResultSchema,
-    status: 201,
+    confirms: true,
     run: (app, body, request) => app.confirmCancel({ ...body, eventId: eventId(request) }),
   });
 }

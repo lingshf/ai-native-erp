@@ -133,6 +133,15 @@ describe("rejections", () => {
     expect(app().rowCounts()).toEqual(locked);
   });
 
+  it("rejects a settlement account an earlier tax code version used", async () => {
+    await app().addOtherSettlementAccount();
+    await app().retargetVatOutput(otherSettlementAccount);
+    await expect(app().configure(outputTax)).rejects.toMatchObject({
+      reason: "TAX_SETTLEMENT_ACCOUNT_INVALID",
+      issue: { path: "settlementAccount" },
+    });
+  });
+
   it("reports early dates, periods without tax and stale fingerprints without writing", async () => {
     await app().configure();
     await postJuly();

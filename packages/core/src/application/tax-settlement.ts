@@ -1,4 +1,4 @@
-import { type Company, DomainError, checkedCode, journalError } from "@erp/core/domain";
+import { type Company, DomainError, checkedCode } from "@erp/core/domain";
 import type { JournalService, JournalTools } from "./journals.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 import {
@@ -13,12 +13,16 @@ import {
   TaxSettlementError,
   taxShapeError,
 } from "./tax-settlement-errors.ts";
+import { taxLedgerState, taxReconciliation } from "./tax-settlement-position.ts";
 import {
-  type TaxEventView,
-  type TaxLedgerState,
-  taxLedgerState,
-  taxReconciliation,
-} from "./tax-settlement-position.ts";
+  type TaxConfirmResult,
+  type TaxReplay,
+  recordedEvent,
+  recordsCancel,
+  recordsPayment,
+  recordsStatement,
+  replayedConfirm,
+} from "./tax-settlement-replay.ts";
 import {
   type TaxCancelRequest,
   type TaxConfirm,
@@ -38,36 +42,29 @@ import type { ExecutionLane } from "./use-cases.ts";
 
 export const TAX_EVENTS_PAGE_SIZE = 100;
 
-export interface TaxConfirmResult {
-  readonly status: "recorded" | "unchanged";
-  readonly event: TaxEventView | null;
-}
-
+type TaxRequest = { readonly company: string; readonly accountingDate: string };
 type TaxPlanner<R, V> = (ctx: TaxActionContext, request: R) => Promise<TaxActionPlan<V>>;
 
-interface TaxAction<R, V> {
-  readonly name: "statement" | "payment" | "cancel";
-  /** The event id prefix of the action, used to match idempotent replays. */
-  readonly prefix: "TS" | "TP" | "TC";
+interface TaxAction<R extends TaxRequest, V> extends TaxReplay<R> {
   readonly check: (request: R) => void;
   readonly plan: TaxPlanner<R, V>;
 }
 
 const statement = {
   name: "statement",
-  prefix: "TS",
+  records: recordsStatement,
   check: checkedStatementRequest,
   plan: planStatement,
 } as const;
 const payment = {
   name: "payment",
-  prefix: "TP",
+  records: recordsPayment,
   check: checkedPaymentRequest,
   plan: planPayment,
 } as const;
 const cancel = {
   name: "cancel",
-  prefix: "TC",
+  records: recordsCancel,
   check: checkedCancelRequest,
   plan: planCancel,
 } as const;
@@ -95,7 +92,9 @@ export class TaxSettlementService {
   }
 
   settings(company: string) {
-    return this.ledger(company, ({ settings }) => ({ settings }));
+    return this.read(company, async (repo) => ({
+      settings: await repo.taxSettlementSettings(company),
+    }));
   }
   saveSettings(request: TaxSettingsRequest) {
     checkedSettingsRequest(request);
@@ -105,31 +104,27 @@ export class TaxSettlementService {
     });
   }
   position(company: string) {
-    return this.ledger(company, ({ position, effective }) => ({
-      payableMinor: position.payableMinor,
-      credits: position.credits,
-      lastEvent: effective.at(-1) ?? null,
-    }));
+    return this.read(company, async (repo) => {
+      const { position, effective } = await taxLedgerState(repo, company);
+      const lastEvent = effective.at(-1) ?? null;
+      return { payableMinor: position.payableMinor, credits: position.credits, lastEvent };
+    });
   }
   /** History newest first; `cursor` is the sequence the previous page stopped before. */
   events(company: string, query: { readonly cursor?: string } = {}) {
     if (query.cursor !== undefined && !/^[1-9]\d{0,15}$/u.test(query.cursor))
       taxShapeError("cursor");
-    const before = query.cursor === undefined ? Number.POSITIVE_INFINITY : Number(query.cursor);
-    return this.ledger(company, ({ events }) => {
-      const older = events.filter((event) => event.sequence < before).reverse();
-      const items = older.slice(0, TAX_EVENTS_PAGE_SIZE);
-      const more = older.length > TAX_EVENTS_PAGE_SIZE;
+    const before = query.cursor === undefined ? null : Number(query.cursor);
+    return this.read(company, async (repo) => {
+      const page = await repo.taxEventsPage(company, before, TAX_EVENTS_PAGE_SIZE + 1);
+      const items = page.slice(0, TAX_EVENTS_PAGE_SIZE);
+      const more = page.length > TAX_EVENTS_PAGE_SIZE;
       return { items, nextCursor: more ? String(items.at(-1)?.sequence) : null };
     });
   }
   /** §6: ledger balances against unclaimed details, events and the position (D719). */
   reconciliation(company: string) {
-    checkedCode(company);
-    return this.store.read(async (repo) => {
-      await requiredCompany(repo, company);
-      return taxReconciliation(repo, company);
-    });
+    return this.read(company, (repo) => taxReconciliation(repo, company));
   }
 
   previewStatement(request: TaxStatementRequest) {
@@ -151,16 +146,16 @@ export class TaxSettlementService {
     return this.confirm(cancel, request);
   }
 
-  private ledger<T>(company: string, view: (state: TaxLedgerState) => T): Promise<T> {
+  private read<T>(company: string, view: (repo: MasterDataRepository) => Promise<T>): Promise<T> {
     checkedCode(company);
     return this.store.read(async (repo) => {
       await requiredCompany(repo, company);
-      return view(await taxLedgerState(repo, company));
+      return view(repo);
     });
   }
 
   /** The plan and its R8 fingerprint: request, settings revision, last event, ledger setup, payload. */
-  private async planned<R extends { readonly company: string }, V>(
+  private async planned<R extends TaxRequest, V>(
     repo: MasterDataRepository,
     action: TaxAction<R, V>,
     request: R,
@@ -181,7 +176,7 @@ export class TaxSettlementService {
     return { plan, fingerprint };
   }
 
-  private preview<R extends { readonly company: string }, V>(action: TaxAction<R, V>, request: R) {
+  private preview<R extends TaxRequest, V>(action: TaxAction<R, V>, request: R) {
     action.check(request);
     return this.store.read(async (repo) => {
       const { plan, fingerprint } = await this.planned(repo, action, request);
@@ -189,47 +184,37 @@ export class TaxSettlementService {
     });
   }
 
-  private confirm<R extends { readonly company: string }, V>(
+  private confirm<R extends TaxRequest, V>(
     action: TaxAction<R, V>,
     request: TaxConfirm<R>,
   ): Promise<TaxConfirmResult> {
     action.check(request);
     checkedConfirm(request);
     return this.store.write(async (repo) => {
-      const replay = await this.replayed(repo, action, request);
+      const replay = await replayedConfirm(repo, action, request);
       if (replay) return replay;
-      const { plan, fingerprint } = await this.planned(repo, action, request);
+      await requiredCompany(repo, request.company);
+      const { plan, fingerprint } = await this.planned(repo, action, request).catch(staleRejection);
       if (fingerprint !== request.fingerprint) throw new TaxSettlementError(TAX_SETTLEMENT_STALE);
       if (!plan.journal) return { status: "unchanged", event: null };
       const posted = { ...plan.journal, fingerprint };
       const receipt = await this.journals.commit(repo, posted, request.idempotencyKey);
       await plan.insert(receipt, receipt.postedAt);
-      return { status: "recorded", event: await eventView(repo, request.company, plan.eventId) };
+      return {
+        status: "recorded",
+        event: await recordedEvent(repo, request.company, plan.eventId),
+      };
     });
-  }
-
-  /** A repeated idempotency key returns the original event; another request under it is rejected. */
-  private async replayed<R extends { readonly company: string }, V>(
-    repo: MasterDataRepository,
-    action: TaxAction<R, V>,
-    request: TaxConfirm<R>,
-  ): Promise<TaxConfirmResult | null> {
-    const receipt = await repo.journalReceipt(request.company, request.idempotencyKey);
-    if (!receipt) return null;
-    if (
-      receipt.module !== "TAX" ||
-      !receipt.sourceRef.startsWith(`TAX:${action.prefix}-`) ||
-      receipt.fingerprint !== request.fingerprint
-    )
-      journalError("idempotencyKey", "source", true);
-    const eventId = receipt.sourceRef.slice("TAX:".length);
-    return { status: "recorded", event: await eventView(repo, request.company, eventId) };
   }
 }
 
-async function eventView(repo: MasterDataRepository, company: string, eventId: string) {
-  const state = await taxLedgerState(repo, company);
-  return state.events.find((event) => event.eventId === eventId) ?? null;
+/**
+ * R8: planning succeeded when the fingerprint was previewed, so a rule rejection now means the
+ * state moved on: the confirm is stale. A fresh preview reports the rule itself.
+ */
+function staleRejection(error: unknown): never {
+  if (error instanceof DomainError) throw new TaxSettlementError(TAX_SETTLEMENT_STALE);
+  throw error;
 }
 
 export const taxSettlementLanes = {

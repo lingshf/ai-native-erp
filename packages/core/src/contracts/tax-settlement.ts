@@ -150,7 +150,8 @@ function read(operationId: string, description: string, schema: string, paramete
 function write(
   operationId: string,
   body: string,
-  status: 200 | 201,
+  /** Confirms answer 201 when they record an event and 200 when nothing changed. */
+  statuses: readonly (200 | 201)[],
   schema: string,
   parameters: readonly unknown[] = [],
 ) {
@@ -159,17 +160,25 @@ function write(
       operationId,
       parameters,
       requestBody: { required: true, ...ref(body) },
-      responses: { [status]: { description: operationId, ...ref(schema) }, ...writeErrors },
+      responses: {
+        ...Object.fromEntries(
+          statuses.map((status) => [status, { description: operationId, ...ref(schema) }]),
+        ),
+        ...writeErrors,
+      },
     },
   };
 }
+
+const confirm = (operationId: string, body: string, parameters?: readonly unknown[]) =>
+  write(operationId, body, [200, 201], "TaxConfirmResult", parameters);
 
 const base = "/api/v1/tax-settlements";
 export const taxSettlementOpenApi = {
   paths: {
     [`${base}/settings`]: {
       ...read("getTaxSettlementSettings", "The current settings, or null.", "TaxSettingsResponse"),
-      ...write("saveTaxSettlementSettings", "TaxSettingsCommand", 200, "TaxSettlementSettings"),
+      ...write("saveTaxSettlementSettings", "TaxSettingsCommand", [200], "TaxSettlementSettings"),
     },
     [`${base}/position`]: read(
       "getTaxPosition",
@@ -179,39 +188,27 @@ export const taxSettlementOpenApi = {
     [`${base}/preview`]: write(
       "previewTaxStatement",
       "TaxStatementCommand",
-      200,
+      [200],
       "TaxStatementPreview",
     ),
-    [`${base}/confirm`]: write(
-      "confirmTaxStatement",
-      "TaxStatementConfirm",
-      201,
-      "TaxConfirmResult",
-    ),
+    [`${base}/confirm`]: confirm("confirmTaxStatement", "TaxStatementConfirm"),
     [`${base}/payments/preview`]: write(
       "previewTaxPayment",
       "TaxPaymentCommand",
-      200,
+      [200],
       "TaxPaymentPreview",
     ),
-    [`${base}/payments/confirm`]: write(
-      "confirmTaxPayment",
-      "TaxPaymentConfirm",
-      201,
-      "TaxConfirmResult",
-    ),
+    [`${base}/payments/confirm`]: confirm("confirmTaxPayment", "TaxPaymentConfirm"),
     [`${base}/events/{id}/cancel/preview`]: write(
       "previewTaxCancel",
       "TaxCancelCommand",
-      200,
+      [200],
       "TaxCancelPreview",
       eventParameter,
     ),
-    [`${base}/events/{id}/cancel/confirm`]: write(
+    [`${base}/events/{id}/cancel/confirm`]: confirm(
       "confirmTaxCancel",
       "TaxCancelConfirm",
-      201,
-      "TaxConfirmResult",
       eventParameter,
     ),
     [`${base}/events`]: read(
