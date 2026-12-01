@@ -267,6 +267,18 @@ export class SqliteExecutor implements ApplicationExecutor {
         movements: bind("inventory", "movements"),
         layers: bind("inventory", "layers"),
       },
+      fx: {
+        currencies: bind("fx", "currencies"),
+        registerCurrency: bind("fx", "registerCurrency"),
+        deactivateCurrency: bind("fx", "deactivateCurrency"),
+        rates: bind("fx", "rates"),
+        addRate: bind("fx", "addRate"),
+        effectiveRate: bind("fx", "effectiveRate"),
+        registerAccountCurrency: bind("fx", "registerAccountCurrency"),
+        settings: bind("fx", "settings"),
+        effectiveSettings: bind("fx", "effectiveSettings"),
+        saveSettings: bind("fx", "saveSettings"),
+      },
       masterData: {
         initialize: bind("masterData", "initialize"),
         createCompany: bind("masterData", "createCompany"),

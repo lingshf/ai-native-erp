@@ -1,5 +1,10 @@
-import { DomainError, StorageError, TradeInventoryError } from "@erp/core/application";
-import type { ExecutionLane, ServiceName, TradeInventoryReason } from "@erp/core/application";
+import { DomainError, FxError, StorageError, TradeInventoryError } from "@erp/core/application";
+import type {
+  ExecutionLane,
+  FxReason,
+  ServiceName,
+  TradeInventoryReason,
+} from "@erp/core/application";
 
 /** The only inventory rejection values that cross the worker boundary (INV-03, INV-11). */
 const INVENTORY_ERROR_PARAMS = [
@@ -13,6 +18,9 @@ const INVENTORY_ERROR_PARAMS = [
   "required",
 ] as const;
 type InventoryErrorParam = (typeof INVENTORY_ERROR_PARAMS)[number];
+/** The only FX rejection values that cross the worker boundary (FX-02). */
+const FX_ERROR_PARAMS = ["currency", "date", "account"] as const;
+type FxErrorParam = (typeof FX_ERROR_PARAMS)[number];
 
 export interface WorkerConfiguration {
   readonly filename: string;
@@ -38,6 +46,11 @@ export type SafeWorkerError =
       readonly path: string;
       readonly params: Partial<Record<InventoryErrorParam, string>>;
     }
+  | {
+      readonly kind: "fx";
+      readonly reason: FxReason;
+      readonly params: Partial<Record<FxErrorParam, string>>;
+    }
   | { readonly kind: "storage"; readonly code: StorageError["code"] };
 export type WorkerReply =
   | { readonly type: "ready" }
@@ -54,22 +67,32 @@ export interface SchedulerEvent {
   readonly runningHeavy: number;
   readonly queuedHeavy: number;
 }
-function inventoryWorkerError(error: TradeInventoryError): SafeWorkerError {
-  const params: Partial<Record<InventoryErrorParam, string>> = {};
-  for (const key of INVENTORY_ERROR_PARAMS) {
-    const value = error.params[key];
+function pickParams<K extends string>(
+  source: Readonly<Record<string, unknown>>,
+  keys: readonly K[],
+): Partial<Record<K, string>> {
+  const params: Partial<Record<K, string>> = {};
+  for (const key of keys) {
+    const value = source[key];
     if (typeof value === "string") params[key] = value;
   }
+  return params;
+}
+function inventoryWorkerError(error: TradeInventoryError): SafeWorkerError {
+  const params = pickParams(error.params, INVENTORY_ERROR_PARAMS);
   return { kind: "inventory", reason: error.reason, path: error.issue?.path ?? "", params };
 }
 export function safeWorkerError(error: unknown): SafeWorkerError {
   if (error instanceof TradeInventoryError) return inventoryWorkerError(error);
+  if (error instanceof FxError)
+    return { kind: "fx", reason: error.reason, params: pickParams(error.params, FX_ERROR_PARAMS) };
   if (error instanceof DomainError) return { kind: "domain", code: error.code, issue: error.issue };
   return { kind: "storage", code: error instanceof StorageError ? error.code : "STORAGE_FAILURE" };
 }
 export function restoreWorkerError(error: SafeWorkerError): Error {
   if (error.kind === "inventory")
     return new TradeInventoryError(error.reason, error.path, error.params);
+  if (error.kind === "fx") return new FxError(error.reason, error.params);
   return error.kind === "domain"
     ? new DomainError(error.code, error.issue)
     : new StorageError(error.code);

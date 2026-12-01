@@ -192,7 +192,8 @@ export function ledgerAtVersion(filename: string, version: number): Promise<void
   let scripts = 0;
   return migrateUntil(filename, () => scripts++ === version, version);
 }
-function ledgerBefore(filename: string, marker: string, version: number): Promise<void> {
+/** Runs the real migrations on ilename and stops before the first script containing marker. */
+export function ledgerBefore(filename: string, marker: string, version: number): Promise<void> {
   return migrateUntil(filename, (sql) => sql.includes(marker), version);
 }
 // Applies every pending migration in order until the first script for which `stopBefore` holds,

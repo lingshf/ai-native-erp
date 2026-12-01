@@ -41,3 +41,7 @@ export * from "./trade-reporting.ts";
 export * from "./trade-inventory-repository.ts";
 export * from "./trade-inventory-errors.ts";
 export * from "./tax-settlement-repository.ts";
+export type { AccountCurrency, FxCurrency, FxCurrencyRepository } from "./fx-currencies.ts";
+export * from "./fx-rates.ts";
+export * from "./fx-settings.ts";
+export { FxError, type FxReason } from "./fx-errors.ts";

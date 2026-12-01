@@ -122,5 +122,9 @@
   "packages/infra/test/inventory-returns-migration.test.ts": 9000,
   "packages/infra/test/inventory-returns-storage.test.ts": 4000,
   "packages/infra/test/tax-settlement-migration.test.ts": 3500,
-  "packages/infra/test/storage/tax-settlement.test.ts": 4500
+  "packages/infra/test/storage/tax-settlement.test.ts": 4500,
+  "packages/infra/test/fx-rates-migration.test.ts": 4000,
+  "packages/infra/test/fx-rates-storage.test.ts": 3500,
+  "packages/infra/test/http/fx-errors.test.ts": 3000,
+  "packages/infra/test/http/fx.test.ts": 2500
 }
