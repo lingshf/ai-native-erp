@@ -83,6 +83,22 @@ describe("stale first", () => {
   });
 });
 
+describe("cancel date (D780)", () => {
+  it("rejects a cancel dated before the event it cancels without writing", async () => {
+    await settledJuly();
+    await app().pay("2026-08-10", 100);
+    const before = app().rowCounts();
+    const early = { company, eventId: "TP-000001", accountingDate: "2026-08-09" };
+    await expect(app().tax.previewCancel(early)).rejects.toEqual(
+      expect.objectContaining({
+        reason: "TAX_SETTLEMENT_DATE",
+        params: { earliestDate: "2026-08-10" },
+      }),
+    );
+    expect(app().rowCounts()).toEqual(before);
+  });
+});
+
 /** Zero statements need no journal, so the history can be filled directly. */
 function insertZeroStatements(count: number) {
   withRawDatabase(app().filename, (db) => {
