@@ -9,13 +9,13 @@ import {
   type FxRateInput,
   MasterDataService,
   type MasterDataStore,
+  type TradeInvoicePreview,
   TradeMasterService,
 } from "@erp/core/application";
 import type {
   JournalPlan,
   TradeInvoiceCommand,
   TradeInvoiceLineInput,
-  TradeInvoicePreview,
   TradeWrite,
 } from "@erp/core/domain";
 import { createSqliteStorage } from "../../src/storage/index.ts";
