@@ -162,13 +162,9 @@ export async function settlementPosting(
   const cashTxn =
     cash > 0 && (await cashAccountTxn(repo, command.company, cashAccount, command.currency));
   if (!currency.foreign) return null;
-  await assertNotRevalued(
-    repo,
-    command.company,
-    command.accountingDate,
-    selections.controls.map((c) => c.itemId),
-    cashTxn ? [cashAccount] : [],
-  );
+  const itemIds = selections.controls.map((control) => control.itemId);
+  const accounts = cashTxn ? [cashAccount] : [];
+  await assertNotRevalued(repo, command.company, command.accountingDate, itemIds, accounts);
   return settlementFx(repo, command, currency, selections, cashTxn, confirming?.rate);
 }
 
