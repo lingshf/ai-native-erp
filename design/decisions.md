@@ -833,3 +833,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D801 | 表 | FX-06 #555 的一次性 D695 额度，只对确切 head `536a319`、合并基 `8b3cfa9` 生效… | [design/tasks/S36.md:218](tasks/S36.md) |
 | D802 | 表 | INV-17 拆为两个 PR：17a 应用层编排与凭证，不改契约、不加 HTTP、不改 `application/ind`… | [design/tasks/S36.md:219](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:21](tasks/INV-17a-stocktake-application-core.md) |
 | D803 | 表 | INV-17 拆分细则：① `./application/inventory-counts` 只供服务端使用，不适用“``… | [design/tasks/S36.md:220](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:21](tasks/INV-17a-stocktake-application-core.md) |
+| D804 | 表 | FX-07 #560 的 `packages/core/src/application/fx-errors.ts` 物理… | [design/tasks/S36.md:221](tasks/S36.md) |
+| D805 | 表 | FX-07 #560 的一次性 D695 额度，只对 #560 生效，对比合并基 `81a7bce`：首屏 +921 B… | [design/tasks/S36.md:222](tasks/S36.md) |
