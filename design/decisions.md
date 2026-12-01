@@ -817,3 +817,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D785 | 表 | TAX-04 不扩展 TAX-03 的预览契约：页面只显示 TAX-03 结算预览返回的字段（`taxStatement`… | [design/tasks/S36.md:202](tasks/S36.md) |
 | D786 | 表 | INV-14 允许有界的外溢到 infra 之外：类型，加运行时 schema 与显示的兼容改动，因为它需要的行类型与 … | [design/tasks/S36.md:203](tasks/S36.md) |
 | D787 | 表 | TAX-04 #544 的 D695 一次性放行：现有 chunk 允许至多 ±50 B（masked gzip-9）的… | [design/tasks/S36.md:204](tasks/S36.md) |
+| D788 | 表 | INV-14 #547 两项：（a）D695 一次性放行，只适用于 #547 对其确切合并基的比较（masked gzi… | [design/tasks/S36.md:205](tasks/S36.md) |
