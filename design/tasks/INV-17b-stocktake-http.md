@@ -10,7 +10,8 @@
     - 契约 barrel 与 OpenAPI 汇总：`packages/core/src/contracts/index.ts`；若 REFAC-46a 已合并，按它的 `contracts/openapi/` 与逐条子路径的布局登记；
     - 应用层导出：`packages/core/src/application/index.ts`，导出 `InventoryCountService` 类型，供 `use-cases.ts` 与 HTTP 使用；
     - 服务注册：`packages/core/src/application/use-cases.ts`（`ApplicationServices` 增加 `inventoryCounts`，并在方法分级表里登记，同 `:43`、`:127` 的 `inventory`）；
-    - worker：`packages/infra/src/workers/executor.ts`（`bind`，同 `:264-267`）；若需要新的消息类型，再加 `protocol.ts`、`entry.ts`；
+    - worker 构造（**必改**）：`packages/infra/src/workers/entry.ts`。生产服务在 `:43-48` 的 `services: ApplicationServices` 中构造，这里必须加 `inventoryCounts: new InventoryCountService(…)`，使用 17a 的 infra 端口实现。即使沿用现有消息协议，这一处也必改；
+    - worker 绑定：`packages/infra/src/workers/executor.ts`（`bind`，同 `:264-267`）；只有需要新的消息类型时才改 `protocol.ts`；
     - HTTP 注册：`packages/infra/src/http/index.ts`（同 `:20`、`:47`、`:151` 的 `inventory`）；
     - `scripts/test-shard-weights.json`：插在 `packages/infra/test/http/inventory.test.ts` 一行之后。
   - 新增测试：`packages/infra/test/http/inventory-counts.test.ts`，单文件 ≤ 25 s（D15）。
@@ -50,7 +51,7 @@
 
 ## 入口参数与异常
 
-形状规则全部见 INV-17“入口参数与异常”，在本任务的契约中实现。违反时返回 400，不调用应用层。
+INV-17“入口参数与异常”中的形状规则在本任务的契约中实现，违反时返回 400，不调用应用层。**例外**：“实盘不大于账面时带 `surplusCost`”要读账面快照，由 17a 的应用层判定（`INVALID_INPUT`，路径 `lines.<i>.surplusCost`，D803 第 2 项）。契约对 `surplusCost` 只校验它是 ≥ 0 的金额，并照常把请求交给应用层。
 
 ## 导航与历史 / R3 对话框
 
@@ -67,9 +68,9 @@
 | 编号 | 验收 | 证据类型 | 平台 / 环境 | 来源 |
 | --- | --- | --- | --- | --- |
 | 3b（INV-AC-34 的 HTTP 部分） | 缺 `acknowledgeSimulated` 时返回 400，无写入；路由表断言不存在不经批准的过账端点 | 集成 | 全平台 | H `simulated approval` |
-| 6b（INV-AC-37 的 HTTP 部分） | 形状错误（重复商品、0 行、2,001 行、`countId` 长度、日期格式、数量小数位、`reason` 长度）由契约返回 400 并带路径，应用层未被调用 | 集成 | 全平台 | H `shape` |
+| 6b（INV-AC-37 的 HTTP 部分） | 形状错误（重复商品、0 行、2,001 行、`countId` 长度、日期格式、数量小数位、`reason` 长度）由契约返回 400 并带路径，应用层未被调用。不含依赖账面的 `surplusCost` 规则：该例经 HTTP 到达应用层，返回 17a 的 `INVALID_INPUT` 与路径 `lines.<i>.surplusCost`，无写入 | 集成 | 全平台 | H `shape` |
 | 12 | INV-17“设计决定”1 的每个端点都有往返测试：2xx 响应能通过契约 schema 解析；列表的 `status`、`cursor` 与 `onlyDifferences` 生效；6 个错误码作为 `params.reason` 返回 | 集成 | 全平台 | H `endpoints` |
-| 13 | 服务经 `ApplicationServices` 与 worker 绑定到达，不在 HTTP 层直接构造 | 集成 | 全平台 | H `wiring` |
+| 13 | 生产组合：测试用 `workers/entry.ts` 构造的 `ApplicationServices`（生产 worker 路径，不用测试自行注入的服务），经 HTTP 完成一次提交、批准预览与批准，凭证与事件已落库。不在 HTTP 层直接构造服务 | 集成 | 全平台 | H `wiring` |
 | 14 | 契约推导类型能赋值给 17a 的命令类型（D803 第 2 项）；OpenAPI 生成通过，`verifyOpenApi` 绿 | 单元 + 生成 | 全平台 | H / `npm run openapi` |
 
 验收 1、2、4、5、7–11 已由 17a 在应用层覆盖。17b 只用 H `endpoints` 各抽一例回归，不重复全部用例。

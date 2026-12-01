@@ -14,6 +14,8 @@
     - `packages/core/src/application/trade-inventory-cancel.ts`：`self.kind`，以及有效盘点阻挡更早发票取消时返回 `laterCounts`；
     - `packages/core/package.json`：`exports` 增加 `./application/inventory-counts` 一条；
     - `packages/core/test/package-exports.test.ts`：新子路径的断言，见 D803 第 1 项；
+    - `scripts/check-boundaries.mjs`：在 `coreEntries`（`:50-57`）加一条服务端子路径 `"@erp/core/application/inventory-counts": "application"`（D803 第 7 项）；
+    - `packages/infra/test/tooling/boundaries.test.ts`：加正例与反例，见验收 14；
     - `scripts/test-shard-weights.json`：**插在 `packages/infra/test/storage/inventory-counts.test.ts` 一行之后**，不追加在文件末尾（#560 改的是末尾，D803 第 3 项）。
   - 新增测试：`packages/infra/test/application/inventory-counts.test.ts`，必要时拆出 `inventory-counts-cancel.test.ts`，单文件 ≤ 25 s（D15）；测试支撑可扩展 `packages/infra/test/support/inventory-ledger.ts`。
   - **不涉及**（D802、D803）：
@@ -37,6 +39,7 @@
 - 凭证沿用 `TRADE` 适配器，它已登记 `INVENTORY`（`packages/core/src/application/posting-adapters.ts:9`）；期间准入沿用 `trade`、`tax`（D762，[§16.11](../inventory-design.md#1611-期间准入d762)）。所以不改适配器，也不改期间模块。
 - 库存错误码表在 `packages/core/src/application/trade-inventory-errors.ts:5-17`，规则名联合类型在 `packages/core/src/domain/trade-documents.ts:36`。
 - 现有应用层集成测试直接构造服务，不经 `use-cases.ts`，例如 `packages/infra/test/application/trade-inventory-return.test.ts:5-16`。
+- 包边界：`scripts/check-boundaries.mjs:50-57` 逐条列出允许的 core 入口，未列出的 `@erp/core/...` 导入在被扫描的源码中会报错（`:94-107`）。测试目录不在扫描范围内，所以只靠导出测试证明不了生产 infra 可以导入新子路径。web 的边（`:20`）只有 `web`、`contracts`，归为 `application` 的入口会被自动拒绝。
 - 分片权重：`scripts/ci.ts:128-136` 要求每个收集到的测试文件都有权重。
 
 ## 设计决定（产品负责人，D803）
@@ -47,7 +50,7 @@
      - `acknowledgeSimulated !== true`；
      - 0 行或超过 2,000 行；
      - 商品重复；
-     - 实盘数 ≤ 账面数时带了 `surplusCost`。
+     - 实盘数 ≤ 账面数时带了 `surplusCost`。这条要读提交时的账面快照，所以**只**由 17a 判定（报 `INVALID_INPUT`，路径 `lines.<i>.surplusCost`）。17b 的契约只校验 `surplusCost` 是 ≥ 0 的金额。
    - 违反时抛 `DomainError("INVALID_INPUT", …)`，`path` 与 17b 契约将来报的路径相同，例如 `lines.<i>.product`。
    - 其余形状规则（字符长度、日期格式、小数位）只在 17b 契约里做。
 3. **错误码**：新增 6 个，比 INV-17 原文的“5 个”多 1 个，这里更正。
@@ -99,7 +102,7 @@
 | 3a（INV-AC-34 的应用层部分） | 应用层拒绝 `acknowledgeSimulated !== true`，无写入；批准事件记录模拟角色与 `LOCAL`。路由表断言归 17b | 集成 | 全平台 | A `simulated approval` |
 | 4（INV-AC-35） | 同 INV-17 验收 4 | 集成 | 全平台 | A `account missing` |
 | 5（INV-AC-36） | 同 INV-17 验收 5 | 集成 | 全平台 | A `date chain` |
-| 6a（INV-AC-37 的应用层部分） | 账面快照与 `BOOK_CHANGED`。商品重复、0 行、2,001 行由应用层以 `INVALID_INPUT` 拒绝（路径同第 2 项）。非库存、停用、未知商品报 `PRODUCT_INVALID`（`reason`）。幂等重提返回原结果，同 `countId` 不同 `command_hash` 报冲突。HTTP 形状错误归 17b | 集成 | 全平台 | A `submit` |
+| 6a（INV-AC-37 的应用层部分） | 账面快照与 `BOOK_CHANGED`。商品重复、0 行、2,001 行由应用层以 `INVALID_INPUT` 拒绝（路径同第 2 项）。实盘数 ≤ 快照账面数的行带 `surplusCost` 时报 `INVALID_INPUT`，路径 `lines.<i>.surplusCost`，无任何写入：单头、行、事件的行数都不变（例：账面 10、实盘 10 带 `surplusCost` 0；账面 10、实盘 7 带 `surplusCost` 100，两例都被拒绝）。非库存、停用、未知商品报 `PRODUCT_INVALID`（`reason`）。幂等重提返回原结果，同 `countId` 不同 `command_hash` 报冲突。HTTP 形状错误归 17b | 集成 | 全平台 | A `submit` |
 | 7（INV-AC-38） | 同 INV-17 验收 7（`laterCounts` 阻挡与解除） | 集成 | 全平台 | A `cancel order` |
 | 8（INV-AC-39） | 同 INV-17 验收 8。用现有核对读取，不改 `trade-reporting-reconciliation.ts` | 集成 | 全平台 | A `reconcile replay` |
 | 9（INV-AC-40） | 同 INV-17 验收 9 | 集成 | 全平台 | A `fingerprint` |
@@ -107,6 +110,7 @@
 | 11（INV-AC-42） | 同 INV-17 验收 11 | 集成 | 全平台 | A `edge` |
 | 12 | 子路径：`@erp/core/application/inventory-counts` 与 `exports` 一致；入口模块（沿相对导入递归）不到达 `application/index.ts`，也不导入 `@erp/core/application`、`@erp/core/contracts` 或任何 `contracts/` 模块（D803 第 1 项） | 单元 | 全平台 | `package-exports.test.ts` |
 | 13 | 冲突域：`git diff --name-only origin/main...HEAD` 只含本任务书“冲突域”所列文件，与 #560 的文件列表交集只有 `scripts/test-shard-weights.json`，且该文件的 diff 块不在文件末尾 | 静态 | 本机 | PR 正文附输出 |
+| 14 | 包边界（D803 第 7 项）：`checkImportBoundaries` 对 `packages/infra/src/storage/inventory-count-repository.ts` 与 `packages/infra/src/workers/entry.ts` 中 `import … from '@erp/core/application/inventory-counts'` 返回空；对 `packages/web/src/app.tsx` 与 `packages/core/src/contracts/health.ts` 中同一导入均报违规；`npm run check:boundaries` 绿，且 17a 的 infra 源码确实导入了该子路径 | 单元 + 静态 | 全平台 | `boundaries.test.ts` |
 
 ## 性能考虑
 
@@ -131,7 +135,7 @@
 | 验收 | 命令 | 取证位置 | 核对 |
 | --- | --- | --- | --- |
 | 1–11 | `npx vitest run packages/infra/test/application/inventory-counts` | CI | QA |
-| 12 | `npx vitest run packages/core/test/package-exports.test.ts` | CI | QA |
+| 12、14 | `npx vitest run packages/core/test/package-exports.test.ts packages/infra/test/tooling/boundaries.test.ts`、`npm run check:boundaries` | CI | QA |
 | 13 | `git diff --name-only origin/main...HEAD`、`gh pr view 560 --json files`、`git diff origin/main...HEAD -- scripts/test-shard-weights.json` | PR 正文 | Reviewer |
 | 回归 | 现有库存与贸易动作集成测试全绿（CI Full） | CI | QA |
 | 门禁 | `npm run typecheck`、`npx biome ci .`、`npm run check:boundaries` | CI | Reviewer |
