@@ -119,6 +119,14 @@ test("application and web reject concrete or relative backdoors but allow their 
     );
 });
 
+test("INV-17a: only infra may import the inventory-counts application subpath (D803 item 7)", () => {
+  const source = "import { InventoryCountService } from '@erp/core/application/inventory-counts';";
+  for (const file of ["storage/inventory-count-repository.ts", "workers/entry.ts"])
+    assert.deepEqual(checkImportBoundaries(`packages/infra/src/${file}`, source), [], file);
+  for (const file of ["packages/web/src/app.tsx", "packages/core/src/contracts/health.ts"])
+    assert.ok(checkImportBoundaries(file, source).length, file);
+});
+
 test("computed dynamic imports and require cannot evade pure-layer checks", () => {
   for (const source of [
     "const x = require('pg');",

@@ -52,6 +52,7 @@ const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/application": "application",
   "@erp/core/contracts": "contracts",
   "@erp/core/application/storage": "application",
+  "@erp/core/application/inventory-counts": "application",
   "@erp/core/contracts/master-data": "contracts",
   "@erp/core/contracts/migration": "contracts",
 });

@@ -1,9 +1,8 @@
-import {
-  DomainError,
-  StorageError,
-  type MasterDataRepository,
-  type MasterDataStore,
-} from "@erp/core/application";
+import { DomainError, StorageError, type MasterDataRepository } from "@erp/core/application";
+import type {
+  InventoryCountRepository,
+  InventoryCountStore,
+} from "@erp/core/application/inventory-counts";
 import { Queue } from "./queue.ts";
 import { sqliteBackend } from "./sqlite.ts";
 import { storageError } from "./errors.ts";
@@ -28,9 +27,12 @@ import { companyRepository } from "./master-data-companies.ts";
 import { accountRepository } from "./master-data-accounts.ts";
 import { periodRepository } from "./master-data-periods.ts";
 import { configHistoryRepository } from "./master-data-history.ts";
+import { inventoryCountRepository } from "./inventory-count-repository.ts";
 import type { Connection, SqliteStorageConfig } from "./types.ts";
 
-export function masterDataRepository(db: Connection): MasterDataRepository {
+export function masterDataRepository(
+  db: Connection,
+): MasterDataRepository & InventoryCountRepository {
   // Spread order defines Object.keys order: the ten composed repositories first, then
   // the master-data groups in their original order (companies, accounts, periods, history).
   return {
@@ -54,16 +56,20 @@ export function masterDataRepository(db: Connection): MasterDataRepository {
     ...accountRepository(db),
     ...periodRepository(db),
     ...configHistoryRepository(db),
+    ...inventoryCountRepository(db),
   };
 }
 export function createMasterDataStore(
   config: SqliteStorageConfig,
-): MasterDataStore & { close(): Promise<void> } {
+): InventoryCountStore & { close(): Promise<void> } {
   const backend = sqliteBackend(config);
   const queue = new Queue();
   const inflight = new Set<Promise<unknown>>();
   let closed = false;
-  function run<T>(write: boolean, work: (repo: MasterDataRepository) => Promise<T>): Promise<T> {
+  function run<T>(
+    write: boolean,
+    work: (repo: MasterDataRepository & InventoryCountRepository) => Promise<T>,
+  ): Promise<T> {
     if (closed) return Promise.reject(new StorageError("CLOSED"));
     async function transaction(): Promise<T> {
       const release = await queue.acquire();

@@ -9,6 +9,11 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, afterEach, beforeAll, beforeEach, expect } from "vitest";
 import {
+  InventoryCountService,
+  type InventoryCountStore,
+  type SubmitInventoryCount,
+} from "@erp/core/application/inventory-counts";
+import {
   JournalService,
   MasterDataService,
   type MasterDataRepository,
@@ -69,7 +74,7 @@ const inventoryAccount = (code: string): AccountInput => ({
 });
 
 /** The trade template plus the INVENTORY account, stock products BOLT / NUT and 50 % VAT. */
-export async function seedInventoryTemplate(filename: string) {
+export async function seedInventoryTemplate(filename: string, deductiblePercent = "50") {
   await seedTradeTemplate(filename);
   const seedStore = createMasterDataStore({ filename });
   try {
@@ -87,7 +92,7 @@ export async function seedInventoryTemplate(filename: string) {
       kind: "taxCode",
       code: "VAT",
       expectedRevision: vat.revision,
-      data: { ...vat.data, deductiblePercent: "50" },
+      data: { ...vat.data, deductiblePercent },
     });
   } finally {
     await seedStore.close();
@@ -332,4 +337,46 @@ export function inventorySteps(env: InventoryTestLedger) {
 export interface HttpReply {
   readonly statusCode: number;
   readonly body: unknown;
+}
+
+/** INV-17a: the fixed clock every count event and header records (task "夹具时间与 ID"). */
+export const COUNT_RECORDED_AT = "2026-06-30T00:00:00.000Z";
+type CountLines = SubmitInventoryCount["lines"];
+/** The count service on `store` (the test's own by default); ids are the caller's, the clock fixed. */
+export function countSteps(env: InventoryTestLedger, store?: InventoryCountStore) {
+  const service = () =>
+    new InventoryCountService(store ?? env.store, env.ledger.journals, {
+      ...journalTools,
+      now: () => COUNT_RECORDED_AT,
+    });
+  const company = "DEFAULT";
+  const submitCount = (countId: string, countDate: string, lines: CountLines) =>
+    service().submit({ company, countId, countDate, note: "", lines });
+  const approval = (countId: string, accountingDate: string) => ({
+    company,
+    countId,
+    accountingDate,
+    acknowledgeSimulated: true,
+  });
+  async function approveCount(countId: string, accountingDate: string) {
+    const command = approval(countId, accountingDate);
+    const { fingerprint } = await service().previewApprove(command);
+    return service().approve({ ...command, fingerprint });
+  }
+  async function cancelCount(countId: string, accountingDate: string) {
+    const command = { company, countId, accountingDate };
+    const { fingerprint } = await service().previewCancel(command);
+    return service().cancel({ ...command, fingerprint });
+  }
+  /** Every count, line and event row, by key. */
+  const countRows = () =>
+    withReadonly(env.ledger.filename, (raw) =>
+      Object.fromEntries(
+        ["inventory_counts", "inventory_count_lines", "inventory_count_events"].map((table) => [
+          table,
+          raw.prepare(`SELECT * FROM ${table} ORDER BY 1,2,3`).all(),
+        ]),
+      ),
+    );
+  return { service, submitCount, approval, approveCount, cancelCount, countRows };
 }
