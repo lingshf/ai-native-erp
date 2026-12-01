@@ -7,12 +7,12 @@
   - 两棵树随运行次数线性变大：确认耗时每轮约 +5 s（第 1–5 轮 6.4 → 31.1 s），到 F4 第 28 轮，一次确认约重写 1.6–2 GB。
   - 只建索引的迁移解决不了；写入的内容由 D796 与 FX-11 的等价快照固定，不能少写。
 - **目标**：重新设计 U 与重估行“按对象查找”的存储，使每次确认弄脏的页数与本次对象数成正比，**不随历史运行次数增长**；D797 规模下 F4 确认 p95 ≤ 2,000 ms（p95 沿用 F4 现有口径：4 次预热后的 24 个计量样本，见验收 1；28 次全部须成功），并把 F4 确认的 `budget` 从 `null` 改为 2,000 ms。会计结果、预览、取消的语义一律不变。
-- **依赖**：**FX-11 合并**（预览优化、F4 场景、等价快照都由它落地）。另：派工时没有其他迁移在途（D685）。
+- **依赖**：**FX-11 合并**（预览优化、F4 场景、等价快照都由它落地）。按 D816 的 60 s 分支：若 FX-11 走分支 ②（试跑中有确认样本会达到每样本 60 s 上限），它只恢复 F4 预览；**完整 F4（28 次确认，含计时外取消与 D772 确认判定）由本任务按 FX-10 的 F4 规格恢复**，代码来源同 FX-11“F4 代码的来源”。开工时在 FX-11 的 PR 正文确认它走了哪一支。另：派工时没有其他迁移在途（D685）。
 - **迁移**：需要一个**重建表**的迁移，取 029 之后的下一号（当前为 `030`）。按 D685，在途期间它是唯一的迁移；合并后跑 R3。
 - 冲突域（逐个列文件；开工时在实际 base 上重核）：
   - 迁移：新增 `packages/infra/migrations/sqlite/030-fx-unrealized-storage.sql`；修改 `packages/infra/src/storage/migrations.ts`（`filenames`、结构名单 `:204`、`:218`、`:224`、`:230` 一带，以及重建父表名单 `rebuiltParentTables` `:129`）；
   - infra 读写：`packages/infra/src/storage/fx-amounts.ts`（`insertFxUnrealizedEntries` `:137`）、`fx-amounts-reads.ts`（`:33`、`:106`）、`fx-settlement-amounts.ts`（`:83`）、`fx-revaluation.ts`（`:109`、`:118`、`:141`、`:168`）、`fx-revaluation-runs.ts`（`:76`），以及 FX-11 新增的 `fx-revaluation-objects.ts`；
-  - bench：`packages/infra/bench/fx.ts`，只允许两处改动：F4 确认的 `budget`；F4 确认结果里加一个只输出的逐样本耗时字段与验收 2 的比值断言。`trade-http.ts` 的 `summarizeTradeSamples`、计时边界、样本数与百分位定义都不改；
+  - bench：`packages/infra/bench/fx.ts`（FX-11 走分支 ② 时，另含恢复完整 F4 所需的场景与 `fx-fixture.ts` 改动），其余只允许两处改动：F4 确认的 `budget`；F4 确认结果里加一个只输出的逐样本耗时字段与验收 2 的比值断言。`trade-http.ts` 的 `summarizeTradeSamples`、计时边界、样本数与百分位定义都不改；
   - 测试：`packages/infra/test/fx-*.test.ts` 中与 U、重估行存储直接相关的用例只增不删；新增 `packages/infra/test/fx-unrealized-storage.test.ts` 与迁移测试。
 - **不改**：core 的重估计划、打包器（D772）、指纹覆盖内容（D796）；`application/journals.ts`；契约与 HTTP；`packages/web/`。
 - 与在途工作的冲突：任何带迁移的任务（D685）；改 `fx-amounts*.ts`、`trade-reporting-projection.ts` 的任务。
