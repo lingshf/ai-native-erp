@@ -1,7 +1,7 @@
 // FX-10b (fx design §12, D794): F3, a partial USD receipt against one confirmed 100-line USD sale
 // through production HTTP. Every sample checks H (historical share), P (paid at the receipt day's
 // spot rate) and realized = P − H; each confirmed receipt is reversed untimed, and the invoice is
-// cancelled after F3 so the ledger's balances end as they began.
+// cancelled after F3 so its zero balance leaves F4's revaluation objects as seeded.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { tradeSettlementPreviewSchema, tradeSettlementReceiptSchema } from "@erp/core/contracts";

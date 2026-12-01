@@ -1,8 +1,11 @@
 // FX-07 (fx design §7.3, §7.4): the batch rules of a revaluation run and of its cancel, and the
 // guard that keeps settlements, actions and cash journals after the latest revaluation of their objects.
 import { FxError } from "./fx-errors.ts";
-import type { FxRevaluationRunView, FxRevaluationScope } from "./fx-revaluation-repository.ts";
-import { laterObjects } from "./fx-revaluation-objects.ts";
+import type {
+  FxRevaluationItemScan,
+  FxRevaluationRunView,
+  FxRevaluationScope,
+} from "./fx-revaluation-repository.ts";
 import type { MasterDataRepository } from "./master-data.ts";
 
 const LISTED_OBJECTS = 20;
@@ -19,7 +22,7 @@ const latestOf = (dates: readonly string[]) => [...dates].sort().at(-1) ?? "";
 const lastCancelOf = (runs: readonly FxRevaluationRunView[]) =>
   latestOf(runs.flatMap((run) => (run.cancels ? [run.accountingDate] : [])));
 
-/** §7.3: DUPLICATE on the same date, NOT_LATEST before the last run or cancel or after later items. */
+/** §7.3: DUPLICATE on the same date, NOT_LATEST before the scope's last run or cancel. */
 export async function assertRunnable(
   repo: MasterDataRepository,
   company: string,
@@ -35,11 +38,26 @@ export async function assertRunnable(
   if (date < lastRun || date < lastCancelOf(runs)) {
     throw new FxError("FX_REVALUATION_NOT_LATEST", { revaluationDate: date, ...listedObjects([]) });
   }
-  const later = await laterObjects(repo, company, scope, date);
+}
+
+/**
+ * §7.3, §7.4: NOT_LATEST when an object was settled or acted on after D, then
+ * FX_ITEM_SOURCE_MISSING when a foreign item booked up to D has no H₀.
+ */
+export function assertObjectsCurrent(
+  date: string,
+  { later, missingSources }: Pick<FxRevaluationItemScan, "later" | "missingSources">,
+): void {
   if (later.length) {
     throw new FxError("FX_REVALUATION_NOT_LATEST", {
       revaluationDate: date,
       ...listedObjects(later),
+    });
+  }
+  if (missingSources.length) {
+    throw new FxError("FX_ITEM_SOURCE_MISSING", {
+      itemIds: missingSources.slice(0, LISTED_OBJECTS).join(","),
+      count: String(missingSources.length),
     });
   }
 }

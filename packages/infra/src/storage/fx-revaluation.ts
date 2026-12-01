@@ -1,71 +1,21 @@
 // FX-07 (fx design §7, §13.4): revaluation objects as of D, runs, lines and the guard read.
-// Object reads are one statement per scope (set-based), whatever the number of items.
+// Object reads are one statement per scope (set-based), whatever the number of items; the items
+// scope's read is in fx-revaluation-objects.ts.
 import type {
   FxRevaluationAccountRow,
-  FxRevaluationItemRow,
   FxRevaluationLineRow,
   FxRevaluationRepository,
   FxRevaluationRunRow,
   FxRevaluationRows,
 } from "@erp/core/application";
 import { insertFxUnrealizedEntries, writer } from "./fx-amounts.ts";
-import { accountingCurrencySql, assertFxItemSources } from "./fx-amounts-reads.ts";
+import { accountingCurrencySql } from "./fx-amounts-reads.ts";
+import { fxRevaluationItemScan } from "./fx-revaluation-objects.ts";
 import { linesPage, runSelect, runView, runsPage } from "./fx-revaluation-runs.ts";
-import { projection } from "./trade-reporting-projection.ts";
 import type { Connection } from "./types.ts";
 
 type Db = Pick<Connection, "query">;
 const amount = (value: unknown) => Number(value);
-
-/** Foreign items open at `date`: the aged projection restricted to the non-accounting currencies. */
-const openForeign = (company: string, date: string) =>
-  projection(company, {}, date, date, {
-    detail: false,
-    where: `AND o.currency<>${accountingCurrencySql}`,
-    whereValues: [company],
-  });
-
-async function fxRevaluationItems(db: Db, company: string, date: string) {
-  await assertFxItemSources(db, company, date, {});
-  const { sql, values } = openForeign(company, date);
-  const rows = await db.query(
-    `${sql} SELECT t.*,(SELECT json_group_array(json_array(s.dimension_key,s.remaining_gross_minor))
-      FROM (SELECT * FROM trade_control_segments s WHERE s.company_id=t.company_id AND s.item_id=t.item_id
-        AND s.remaining_gross_minor>0 ORDER BY s.dimension_key) s) segments
-    FROM aged t WHERE t.balance_gross<>0 ORDER BY t.item_id`,
-    values,
-  );
-  return rows.map(
-    (row): FxRevaluationItemRow => ({
-      itemId: String(row.item_id),
-      currency: String(row.currency),
-      side: row.side as FxRevaluationItemRow["side"],
-      kind: row.kind as FxRevaluationItemRow["kind"],
-      controlAccount: String(row.control_account),
-      balanceTxnMinor: amount(row.balance_gross),
-      balanceAccMinor: amount(row.balance_acc),
-      segments: (JSON.parse(String(row.segments)) as [string, number][]).map(([key, minor]) => ({
-        dimensionKey: key,
-        remainingMinor: minor,
-      })),
-    }),
-  );
-}
-
-async function fxRevaluationLaterItems(db: Db, company: string, date: string) {
-  const { sql, values } = openForeign(company, date);
-  const rows = await db.query(
-    `${sql} SELECT t.item_id FROM aged t WHERE t.balance_gross<>0 AND (
-      EXISTS(SELECT 1 FROM settlements p WHERE p.company_id=t.company_id AND p.item_id=t.item_id
-        AND p.accounting_date>?)
-      OR EXISTS(SELECT 1 FROM trade_action_items i JOIN trade_actions a
-        ON a.company_id=i.company_id AND a.action_id=i.action_id
-        WHERE i.company_id=t.company_id AND i.item_id=t.item_id AND a.accounting_date>?))
-    ORDER BY t.item_id`,
-    [...values, date, date],
-  );
-  return rows.map((row) => String(row.item_id));
-}
 
 /** Cash accounts registered in a foreign currency; balances are debit-positive up to `date`. */
 async function fxRevaluationAccounts(db: Db, company: string, date: string) {
@@ -209,8 +159,7 @@ async function insertFxRevaluation(db: Db, company: string, rows: FxRevaluationR
 
 export function fxRevaluationRepository(db: Db): FxRevaluationRepository {
   return {
-    fxRevaluationItems: (company, date) => fxRevaluationItems(db, company, date),
-    fxRevaluationLaterItems: (company, date) => fxRevaluationLaterItems(db, company, date),
+    fxRevaluationItemScan: (company, date) => fxRevaluationItemScan(db, company, date),
     fxRevaluationAccounts: (company, date) => fxRevaluationAccounts(db, company, date),
     fxRevaluationScopeRuns: async (company, scope) =>
       (

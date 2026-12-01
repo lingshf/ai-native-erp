@@ -11,7 +11,7 @@ import { createMasterDataStore } from "../src/storage/master-data.ts";
 import { generateTradeFixture, partyCode, siteCode, tradeLoad } from "./trade-fixture.ts";
 
 export const COMPANY = "DEFAULT";
-const RECORDED_AT = "2026-01-01T00:00:00.000Z";
+export const RECORDED_AT = "2026-01-01T00:00:00.000Z";
 const YEAR = 2026;
 const DAYS = 365;
 const MONTHS = 12;
@@ -33,7 +33,7 @@ const CURRENCIES = [
 export const INVOICE_DAY = "2026-06-20";
 export const USD_CASH_ACCOUNT = "1010";
 /** Ordinary P&L accounts of the one FX settings revision (§6.5). */
-const SETTINGS_ACCOUNTS = {
+export const SETTINGS_ACCOUNTS = {
   realizedGain: ["6601", "REVENUE", "otherRevenue"],
   realizedLoss: ["6602", "EXPENSE", "otherExpense"],
   unrealizedGain: ["6603", "REVENUE", "otherRevenue"],
@@ -55,7 +55,7 @@ const monthEnd = (month: number) =>
   new Date(Date.UTC(YEAR, month + 1, 0)).toISOString().slice(0, 10);
 const dayIndex = (day: string) =>
   Math.round((Date.parse(`${day}T00:00:00Z`) - Date.UTC(YEAR, 0, 1)) / 86_400_000);
-const formatRate = (rateE8: number) =>
+export const formatRate = (rateE8: number) =>
   `${Math.floor(rateE8 / RATE_SCALE)}.${String(rateE8 % RATE_SCALE).padStart(8, "0")}`;
 
 /** USD minor units at rate × 10^8 (factor 1) in CNY minor units, as the production conversion. */

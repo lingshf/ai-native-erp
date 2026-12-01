@@ -73,28 +73,27 @@ const accountObject = (row: FxRevaluationAccountRow): RevaluationObject => ({
   segments: [],
 });
 
-/** §7.1: the scope's objects as of `date`, by object id. */
+/** A scope's objects as of D by object id, with the item lists the run guard checks (§7.3, §7.4). */
+export interface ScopeObjects {
+  readonly objects: readonly RevaluationObject[];
+  readonly later: readonly string[];
+  readonly missingSources: readonly string[];
+}
+/** §7.1: the scope's objects as of `date`; only `items` objects can move after D or lack H₀. */
 export async function revaluationObjects(
   repo: MasterDataRepository,
   company: string,
   scope: FxRevaluationScope,
   date: string,
-): Promise<RevaluationObject[]> {
-  if (scope === "items") return (await repo.fxRevaluationItems(company, date)).map(itemObject);
+): Promise<ScopeObjects> {
+  if (scope === "items") {
+    const { items, later, missingSources } = await repo.fxRevaluationItemScan(company, date);
+    return { objects: items.map(itemObject), later, missingSources };
+  }
   // §7.1: nothing posts foreign amounts to gl-scope accounts yet, so gl is always empty.
-  if (scope === "gl") return [];
-  return (await repo.fxRevaluationAccounts(company, date)).map(accountObject);
+  const accounts = scope === "gl" ? [] : await repo.fxRevaluationAccounts(company, date);
+  return { objects: accounts.map(accountObject), later: [], missingSources: [] };
 }
-
-/** §7.4: `items` objects already settled or acted on after `date`; other scopes have none. */
-export const laterObjects = (
-  repo: MasterDataRepository,
-  company: string,
-  scope: FxRevaluationScope,
-  date: string,
-): Promise<string[]> =>
-  scope === "items" ? repo.fxRevaluationLaterItems(company, date) : Promise.resolve([]);
-
 /** The closing rate of each currency on `date`; FX_RATE_MISSING names the first one missing. */
 export async function closingRates(
   repo: MasterDataRepository,
