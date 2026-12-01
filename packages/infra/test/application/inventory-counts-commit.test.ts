@@ -5,6 +5,7 @@ import type {
   InventoryCountScope,
   InventoryCountStore,
 } from "@erp/core/application/inventory-counts";
+import { DimensionService } from "@erp/core/application";
 import { DomainError } from "@erp/core/domain";
 import { describe, expect, it } from "vitest";
 import {
@@ -112,34 +113,75 @@ describe("INV-17a edge (real SQLite)", () => {
     ]);
   });
 
-  it("edge: 251 surplus products on distinct dimensions need 502 journal lines — JOURNAL_TOO_LARGE", async () => {
-    const raw = new Database(env.ledger.filename);
-    try {
-      raw.exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<251)
-        INSERT INTO trade_products SELECT company_id, printf('P%03d', i), name, active, revision,
-          valid_from, valid_to, type, expense_account, revenue_account, allowed_tax_codes,
-          json_object('PROJECT', printf('X%03d', i)), inventory_account, cogs_account,
-          shrinkage_account, overage_account
-        FROM trade_products JOIN n WHERE code='BOLT'`);
-    } finally {
-      raw.close();
-    }
-    const lines = Array.from({ length: 251 }, (_, index) => ({
-      product: `P${String(index + 1).padStart(3, "0")}`,
-      countedQuantity: "1",
-      surplusCost: "1.00",
-    }));
-    await submitCount("count-1", "2026-06-03", lines);
+  it("edge: a 500-line journal is accepted", async () => {
+    await submitSurplusGrid("4000");
+    const preview = await service().previewApprove(approval("count-1", "2026-06-03"));
+    expect(preview.journal?.journals[0].lines).toHaveLength(500);
+  });
+
+  it("edge: a 501-line journal is refused with JOURNAL_TOO_LARGE and no writes", async () => {
+    await submitSurplusGrid("5000");
     const before = await allRows();
     await expect(service().previewApprove(approval("count-1", "2026-06-03"))).rejects.toEqual(
       inventoryRejection("INVENTORY_COUNT_JOURNAL_TOO_LARGE", "lines", {
-        lines: "502",
+        lines: "501",
         limit: "500",
       }),
     );
     expect(await allRows()).toEqual(before);
   });
 });
+
+/**
+ * Submits a surplus on P001…P251, each copied from BOLT. P001–P249 have their own PROJECT
+ * value, giving 2 lines each (inventory, overage). P250 and P251 share X250 and their
+ * inventory lines merge, so they give 2 lines when P251 credits overage to 4000 (500 total)
+ * and 3 when it credits `lastOverage` 5000 instead (501 total).
+ */
+async function submitSurplusGrid(lastOverage: string) {
+  await projectValues();
+  const raw = new Database(env.ledger.filename);
+  try {
+    raw
+      .prepare(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<251)
+        INSERT INTO trade_products SELECT company_id, printf('P%03d', i), name, active, revision,
+          valid_from, valid_to, type, expense_account, revenue_account, allowed_tax_codes,
+          json_object('PROJECT', printf('X%03d', min(i, 250))), inventory_account, cogs_account,
+          shrinkage_account, CASE WHEN i = 251 THEN ? ELSE overage_account END
+        FROM trade_products JOIN n WHERE code='BOLT'`)
+      .run(lastOverage);
+  } finally {
+    raw.close();
+  }
+  const lines = Array.from({ length: 251 }, (_, index) => ({
+    product: `P${String(index + 1).padStart(3, "0")}`,
+    countedQuantity: "1",
+    surplusCost: "1.00",
+  }));
+  await submitCount("count-1", "2026-06-03", lines);
+}
+
+/** Dimension PROJECT with values X001–X250, valid through 2026. */
+async function projectValues() {
+  const range = { revision: 0, active: true, from: "2026-01-01", to: "2026-12-31" };
+  const dimensions = new DimensionService(env.store);
+  await dimensions.save("DEFAULT", { ...range, kind: "dimension", code: "PROJECT", name: "P" });
+  await dimensions.save("DEFAULT", {
+    ...range,
+    kind: "value",
+    dimension: "PROJECT",
+    code: "X001",
+    name: "X001",
+  });
+  const raw = new Database(env.ledger.filename);
+  try {
+    raw.exec(`WITH RECURSIVE n(i) AS (SELECT 2 UNION ALL SELECT i+1 FROM n WHERE i<250)
+      INSERT INTO dimension_values SELECT company_id, dimension_code, printf('X%03d', i), name,
+        active, valid_from, valid_to, revision FROM dimension_values JOIN n WHERE value_code='X001'`);
+  } finally {
+    raw.close();
+  }
+}
 
 /** The production store whose `write` hands `work` the scope `wrap` returns. */
 const wrappedStore = (

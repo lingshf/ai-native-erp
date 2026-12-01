@@ -65,8 +65,13 @@ test("the inventory-counts subpath reaches neither a barrel nor a contracts modu
   assert.ok(seen.size > 1);
 });
 
+/** Static `from` clauses, side-effect `import "x"` and literal dynamic `import("x")`. */
 function specifiersOf(source: string) {
-  return [...source.matchAll(/\bfrom\s+["']([^"']+)["']|\bimport\s*\(\s*["']([^"']+)["']/g)].map(
-    (match) => match[1] ?? match[2],
-  );
+  const pattern = /\bfrom\s+["']([^"']+)["']|\bimport\s*(?:\(\s*)?["']([^"']+)["']/g;
+  return [...source.matchAll(pattern)].map((match) => match[1] ?? match[2]);
 }
+
+test("specifiersOf finds static, side-effect and dynamic imports", () => {
+  const source = `import a from "./a.ts";\nimport "./side.ts";\nimport'./tight.ts';\nexport * from "./b.ts";\nawait import("./c.ts");`;
+  assert.deepEqual(specifiersOf(source), ["./a.ts", "./side.ts", "./tight.ts", "./b.ts", "./c.ts"]);
+});
