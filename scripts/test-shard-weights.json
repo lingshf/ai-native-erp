@@ -116,5 +116,7 @@
   "packages/infra/test/application/trade-order-stock-invoicing.test.ts": 3000,
   "packages/web/test/trade-orders-stock.test.tsx": 1200,
   "packages/infra/test/inventory-returns-migration.test.ts": 9000,
-  "packages/infra/test/inventory-returns-storage.test.ts": 4000
+  "packages/infra/test/inventory-returns-storage.test.ts": 4000,
+  "packages/infra/test/tax-settlement-migration.test.ts": 3500,
+  "packages/infra/test/storage/tax-settlement.test.ts": 4500
 }

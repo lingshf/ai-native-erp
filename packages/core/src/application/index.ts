@@ -40,3 +40,4 @@ export * from "./inventory.ts";
 export * from "./trade-reporting.ts";
 export * from "./trade-inventory-repository.ts";
 export * from "./trade-inventory-errors.ts";
+export * from "./tax-settlement-repository.ts";

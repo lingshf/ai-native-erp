@@ -19,6 +19,7 @@ import { tradeQuoteRepository } from "./trade-quotes.ts";
 import { inventoryPageRepository } from "./inventory-page.ts";
 import { tradeReportingRepository } from "./trade-reporting.ts";
 import { inventoryRepository } from "./inventory-repository.ts";
+import { taxSettlementRepository } from "./tax-settlement-writes.ts";
 import { companyRepository } from "./master-data-companies.ts";
 import { accountRepository } from "./master-data-accounts.ts";
 import { periodRepository } from "./master-data-periods.ts";
@@ -35,6 +36,7 @@ export function masterDataRepository(db: Connection): MasterDataRepository {
     ...inventoryPageRepository(db),
     ...tradeReportingRepository(db),
     ...inventoryRepository(db),
+    ...taxSettlementRepository(db),
     ...dimensionRepository(db),
     ...journalRepository(db),
     ...businessRepository(db),
