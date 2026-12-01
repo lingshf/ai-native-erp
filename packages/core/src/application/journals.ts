@@ -24,6 +24,7 @@ import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 const adapterPeriodModules = new Map<string, readonly ("trade" | "tax")[]>([
   ["TRADE", ["trade", "tax"]],
   ["TAX", ["tax"]],
+  ["FX", ["trade"]],
 ]);
 export interface JournalRepository {
   journalDraft(company: string, id: string): Promise<JournalDraft | null>;

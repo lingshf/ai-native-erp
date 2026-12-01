@@ -56,3 +56,6 @@ export * from "./tax-settlement.ts";
 export type * from "./tax-settlement-requests.ts";
 export type * from "./tax-settlement-actions.ts";
 export type { TaxConfirmResult } from "./tax-settlement-replay.ts";
+export * from "./fx-revaluation.ts";
+export type * from "./fx-revaluation-repository.ts";
+export { assertNotRevalued } from "./fx-revaluation-guard.ts";

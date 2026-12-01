@@ -34,6 +34,7 @@ import type { TaxSettlementRepository } from "./tax-settlement-repository.ts";
 import type { FxRepository } from "./fx-rates.ts";
 import type { FxTradeAmountsRepository } from "./trade-fx-amounts.ts";
 import type { FxSettlementRepository } from "./trade-fx-settlement-repository.ts";
+import type { FxRevaluationRepository } from "./fx-revaluation-repository.ts";
 import { businessError } from "@erp/core/domain";
 
 export interface PeriodChangeCommand {
@@ -61,7 +62,8 @@ export interface MasterDataRepository
     TaxSettlementRepository,
     FxRepository,
     FxTradeAmountsRepository,
-    FxSettlementRepository {
+    FxSettlementRepository,
+    FxRevaluationRepository {
   company(code: string): Promise<Company | null>;
   companies(query: PageQuery): Promise<Page<Company>>;
   currencyScale(currency: string): Promise<number | null>;

@@ -7,6 +7,8 @@ import { tradeDocumentsOpenApi } from "./trade-documents.ts";
 import { tradeQuotesOpenApi } from "./trade-quotes.ts";
 import { inventoryOpenApi } from "./inventory.ts";
 import { fxOpenApi } from "./fx.ts";
+import { fxRevaluationOpenApi } from "./fx-revaluation.ts";
+export * from "./fx-revaluation.ts";
 import { taxSettlementOpenApi } from "./tax-settlement.ts";
 export * from "./tax-settlement.ts";
 import { tradeReportingOpenApi } from "./trade-reporting.ts";
@@ -118,6 +120,7 @@ export const openApiDocument = {
     ...tradeQuotesOpenApi.paths,
     ...inventoryOpenApi.paths,
     ...fxOpenApi.paths,
+    ...fxRevaluationOpenApi.paths,
     ...taxSettlementOpenApi.paths,
     ...tradeReportingOpenApi.paths,
     ...aiOpenApi.paths,
@@ -161,6 +164,7 @@ export const openApiDocument = {
       ...tradeQuotesOpenApi.schemas,
       ...inventoryOpenApi.schemas,
       ...fxOpenApi.schemas,
+      ...fxRevaluationOpenApi.schemas,
       ...taxSettlementOpenApi.schemas,
       ...tradeReportingOpenApi.schemas,
       ...aiOpenApi.schemas,

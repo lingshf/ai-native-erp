@@ -23,6 +23,7 @@ import { taxSettlementRepository } from "./tax-settlement-writes.ts";
 import { fxRatesRepository } from "./fx-rates.ts";
 import { fxTradeAmountsRepository } from "./fx-trade-amounts.ts";
 import { fxSettlementRepository } from "./fx-settlement-amounts.ts";
+import { fxRevaluationRepository } from "./fx-revaluation.ts";
 import { companyRepository } from "./master-data-companies.ts";
 import { accountRepository } from "./master-data-accounts.ts";
 import { periodRepository } from "./master-data-periods.ts";
@@ -43,6 +44,7 @@ export function masterDataRepository(db: Connection): MasterDataRepository {
     ...fxRatesRepository(db),
     ...fxTradeAmountsRepository(db),
     ...fxSettlementRepository(db),
+    ...fxRevaluationRepository(db),
     ...dimensionRepository(db),
     ...journalRepository(db),
     ...businessRepository(db),

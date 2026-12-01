@@ -32,13 +32,13 @@ type CurrencyRoute = { Params: { company: string; code: string } };
 const base = "/api/v1/companies/:company";
 
 /** Contract failures name the first rejected field, like the service's own `fx` issues. */
-function parseFx<T>(schema: ContractSchema<T>, value: unknown, fallback = "form"): T {
+export function parseFx<T>(schema: ContractSchema<T>, value: unknown, fallback = "form"): T {
   const parsed = schema.safeParse(value);
   if (parsed.success) return parsed.data;
   const path = parsed.error.issues[0]?.path.join(".") || fallback;
   throw new DomainError("INVALID_INPUT", { scope: "fx", path, rule: "format" });
 }
-const companyOf = (request: FastifyRequest<CompanyRoute>) =>
+export const companyOf = (request: FastifyRequest<CompanyRoute>) =>
   parseFx(companyCodeSchema, request.params.company, "company");
 /** A `limit`/`cursor` list query as the service's page query. */
 function pageQueryOf(schema: ContractSchema<{ limit: string; cursor?: string }>, query: unknown) {

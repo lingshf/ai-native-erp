@@ -10,6 +10,7 @@ import {
   type TradeActionPreview,
 } from "@erp/core/domain";
 import { readEffectiveFxSettings } from "./fx-settings.ts";
+import { assertNotRevalued } from "./fx-revaluation-guard.ts";
 import { required, type TradeActionContext, type TradeCommandOf } from "./trade-action-context.ts";
 import type { CreditFx } from "./trade-action-credit-fx.ts";
 import type { FxSnapshot } from "./trade-fx-amounts.ts";
@@ -104,6 +105,7 @@ export async function applyLines(
   }
   const { repo, companyCode: company, day } = ctx;
   const settings = await readEffectiveFxSettings(repo, company, day);
+  await assertNotRevalued(repo, company, day, [source.itemId, target.itemId]);
   await repo.assertFxItemSources(company, day, [source.itemId, target.itemId]);
   const offset = await fxOpenItem(repo, company, source, day);
   const invoice = await fxOpenItem(repo, company, target, day);
@@ -182,6 +184,7 @@ export async function reverseFx(
       ? await repo.fxActionItemRows(companyCode, settlementId)
       : await repo.fxSettlementRows(companyCode, settlementId);
   const itemIds = restored.map((item) => item.itemId);
+  await assertNotRevalued(repo, companyCode, ctx.day, itemIds);
   const unrealized = await repo.fxUnrealizedBySource(companyCode, itemIds, kind, settlementId);
   return mirrorFxRows(ctx, items, unrealized, originalEntryId);
 }
@@ -194,6 +197,7 @@ export async function cancelFx(
 ): Promise<FxActionPlan | null> {
   if (item.currency === ctx.company.currency) return null;
   const { repo, companyCode, day } = ctx;
+  await assertNotRevalued(repo, companyCode, day, [item.itemId]);
   await repo.assertFxItemSources(companyCode, day, [item.itemId]);
   const held = required(await repo.fxItemHeld(companyCode, item.itemId));
   const buckets = await repo.fxUnrealizedBuckets(companyCode, item.itemId, day);

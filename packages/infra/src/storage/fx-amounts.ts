@@ -78,7 +78,7 @@ const rowsPerStatement = 500;
 const column = (key: string) => key.replace(/[A-Z]/gu, (letter) => `_${letter.toLowerCase()}`);
 
 /** An insert into `table` whose columns are the snake_case of `keys`, batched per statement. */
-function writer<R extends object>(table: string, keys: readonly (keyof R & string)[]) {
+export function writer<R extends object>(table: string, keys: readonly (keyof R & string)[]) {
   const columns = ["company_id", ...keys.map(column)];
   const tuple = `(${columns.map(() => "?").join(",")})`;
   return async (db: Db, company: string, rows: readonly R[]): Promise<void> => {

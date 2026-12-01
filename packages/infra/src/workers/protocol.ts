@@ -25,8 +25,17 @@ const INVENTORY_ERROR_PARAMS = [
   "required",
 ] as const;
 type InventoryErrorParam = (typeof INVENTORY_ERROR_PARAMS)[number];
-/** The only FX rejection values that cross the worker boundary (FX-02, FX-04). */
-const FX_ERROR_PARAMS = ["currency", "date", "account", "itemIds", "count"] as const;
+/** The only FX rejection values that cross the worker boundary (FX-02, FX-04, FX-07). */
+const FX_ERROR_PARAMS = [
+  "currency",
+  "date",
+  "account",
+  "itemIds",
+  "count",
+  "revaluationDate",
+  "runId",
+  "objects",
+] as const;
 type FxErrorParam = (typeof FX_ERROR_PARAMS)[number];
 /** The only tax settlement rejection values that cross the worker boundary (TAX-03). */
 const TAX_ERROR_PARAMS = ["earliestDate", "lineCount", "payableMinor", "latestEventId"] as const;
