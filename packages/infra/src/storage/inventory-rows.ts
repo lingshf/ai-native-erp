@@ -37,7 +37,7 @@ export function inventoryMovementRow(row: Row): InventoryMovement {
     lineId: nullableStr(row.line_id),
     quantityMicros: int(row.quantity_micros),
     costMinor: int(row.cost_minor),
-    journalId: str(row.journal_id),
+    journalId: nullableStr(row.journal_id),
     reversesSequence: nullableInt(row.reverses_sequence),
     creditId: nullableStr(row.credit_id),
     sourceSequence: nullableInt(row.source_sequence),

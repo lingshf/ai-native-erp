@@ -5,6 +5,7 @@ import { DomainError, journalError, tradeDocumentError, tradeEffective } from "@
 import { type CountAction, countDifference, nextCountState } from "../domain/inventory-counts.ts";
 import {
   type CountDifferenceLine,
+  type CountPosting,
   countPostings,
   groupedJournalLines,
   planCountJournal,
@@ -47,7 +48,8 @@ interface CountPlan extends InventoryCountPreview {
   readonly count: InventoryCountRecord;
   readonly accountingDate: string;
   readonly preview: JournalPreview | null;
-  readonly write: (repo: InventoryCountScope, journalId: string) => Promise<void>;
+  /** D809: the journal is null when the count carries no cost. */
+  readonly write: (repo: InventoryCountScope, journalId: string | null) => Promise<void>;
 }
 
 export class InventoryCountService {
@@ -115,7 +117,7 @@ export class InventoryCountService {
       journalId,
       reason: null,
     });
-    if (journalId) await plan.write(repo, journalId);
+    await plan.write(repo, journalId);
     return found(await repo.readCount(plan.count.company, plan.count.countId));
   }
 }
@@ -194,7 +196,7 @@ async function planApproval(
     lines: journalLines,
     reverses: null,
   };
-  const preview = postings.length
+  const preview = countHasCost(postings)
     ? await planCountJournal(deps.journals, repo, company, input)
     : null;
   return {
@@ -213,6 +215,10 @@ async function planApproval(
       writeCountPostings(scope, { count, accountingDate: day, journalId }, postings),
   };
 }
+
+/** D809: a count posts a journal iff any of its movements carries cost. */
+const countHasCost = (postings: readonly CountPosting[]) =>
+  postings.some((posting) => posting.costMinor > 0);
 
 const differences = (lines: readonly InventoryCountLine[]): CountDifferenceLine[] =>
   lines.flatMap(

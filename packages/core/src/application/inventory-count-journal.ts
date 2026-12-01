@@ -182,14 +182,15 @@ const amountsOf = (posting: CountPosting): Amount[] =>
         ),
       ];
 
-/** D662, D648: one line per account and dimensions, netted; check 9 refuses more than 500. */
+/** D662, D648, D809: one line per direction, account and dimensions, never netted; ≤ 500. */
 export function groupedJournalLines(postings: readonly CountPosting[], scale: number) {
   const groups = new Map<string, { account: string; dimensions: DimensionMap; minor: number }>();
-  for (const [account, dimensions, minor] of postings.flatMap(amountsOf)) {
-    const key = canonicalJson([account, dimensions]);
-    const group = groups.get(key) ?? { account, dimensions, minor: 0 };
-    groups.set(key, { ...group, minor: group.minor + minor });
-  }
+  for (const posting of postings)
+    for (const [account, dimensions, minor] of amountsOf(posting)) {
+      const key = canonicalJson([posting.kind, account, dimensions]);
+      const group = groups.get(key) ?? { account, dimensions, minor: 0 };
+      groups.set(key, { ...group, minor: group.minor + minor });
+    }
   const lines = [...groups.entries()]
     .filter(([, group]) => group.minor !== 0)
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
@@ -227,7 +228,6 @@ export function planCountJournal(
   input: CountJournalInput,
 ): Promise<JournalPreview> {
   const cancel = input.reverses !== null;
-  const date = input.accountingDate;
   return journals.adapter("TRADE").plan(
     repo,
     company.code,
@@ -235,9 +235,9 @@ export function planCountJournal(
       id: input.draftId,
       revision: 0,
       sourceRef: `${cancel ? "INVENTORY-COUNT-CANCEL" : "INVENTORY-COUNT"}:${input.number}`,
-      date,
-      documentDate: date,
-      taxDate: date,
+      date: input.accountingDate,
+      documentDate: input.accountingDate,
+      taxDate: input.accountingDate,
       memo: `${cancel ? "取消盘点" : "盘点"} ${input.number}`,
       kind: "normal",
       operation: cancel ? "reverse" : "journal",

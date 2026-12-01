@@ -8,7 +8,8 @@ import type { InventoryLayerRemaining, InventoryMovement } from "./trade-invento
 export interface MovementRef {
   readonly count: InventoryCountRecord;
   readonly accountingDate: string;
-  readonly journalId: string;
+  /** D809: null when every movement of the count costs nothing. */
+  readonly journalId: string | null;
 }
 const countMovement = (ref: MovementRef, countLineNo: number | null, product: string) => ({
   company: ref.count.company,
