@@ -26,7 +26,7 @@
 
 1. 迁移按 §16.7 草案：三张盘点表、移动表重建（发票列可空、盘点列、双向 CHECK、六种冲回、`inventory_movements_count` 索引、批准守卫触发器）、层与消耗触发器放宽、`trade_products` 加两列。
 2. 执行器映射：0NN → `trade_products`、`inventory_movements`；结构核对名单加入新对象。
-3. 存储端口（新文件）：`insertCount(header, lines)`、`insertCountEvent(event)`、`readCount(id)`、`countLines(id, cursor, onlyDifferences)`、`countPage(status, cursor)`、`bookAsOf(products, date)`、`latestLayers(products)`（合计固定 4 条查询，与商品数无关，D788）、`countMovements(id)`（走新索引）。状态推导用一处 SQL CASE（`countStateSql`），与 INV-15 的 `nextCountState` 状态集合一致。
+3. 存储端口（新文件）：`insertCount(header, lines)`、`insertCountEvent(event)`、`readCount(id)`、`countLines(id, cursor, onlyDifferences)`、`countPage(status, cursor)`、`bookAsOf(products, date)`、`latestLayers(products)`（合计查询数为与商品数无关的常数，且 ≤ 4，D788、D789）、`countMovements(id)`（走新索引）。状态推导用一处 SQL CASE（`countStateSql`），与 INV-15 的 `nextCountState` 状态集合一致。
 4. 后续组查询：候选加 `count_surplus`、`count_shortage`；分组键带类型前缀；`self.kind` 加 `"count"`，排除式 `m.count_id IS NOT ?`；发票自身排除改为 NULL 安全的 `NOT (m.count_id IS NULL AND m.credit_id IS NULL AND m.document_id IS ?)`（[§16.8](../inventory-design.md#168-日期链取消与依赖d759)；INV-09 的原式在盘点行上为 NULL，会漏掉盘点组）；存储结果分出字段 `counts`（盘点组）。本片只证明存储层选出盘点组；把 `counts` 映射为错误参数 `laterCounts`（`INVENTORY_CANCEL_ORDER`）并实际拒绝取消，属于 INV-17（`trade-inventory-cancel.ts`），不属于 INV-15（纯领域）。
 5. 移动分页左连接发票与盘点单；子账与库存页符号加入四种盘点种类。
 6. bench 夹具的商品克隆改为显式列出目标列（`inventory-fixture.ts:153-156`），两新列照模板复制；本切片模板仍为空，INV-19 再配置科目。
@@ -66,7 +66,7 @@
 | 1（INV-AC-46） | 020 全链升级：业务与外键断言，`foreign_key_check` 为空 | 迁移测试 | 全平台 | M `full chain from 020` |
 | 2（INV-AC-46） | 前一号紧邻升级：非空库存（收货、出库、两种退货及冲回、层、消耗）与库存商品保真；新两列为空 | 迁移测试 | 全平台 | M `adjacent fidelity` |
 | 3（INV-AC-46） | 每条新约束与触发器正、负各一条：双向 CHECK（盘点列/发票列）、事件互斥与先后、行插入守卫、批准守卫（无同凭证 `approved` 事件被拒）、商品一致、冲回同盘点、非库存商品科目为空、三表不可改不可删 | 迁移测试 | 全平台 | M `constraints` |
-| 4（INV-AC-37） | `bookAsOf` 与 `latestLayers` 合计固定 4 条查询（与商品数无关，D788）：测试计查询次数，在 1、100、501（超过 500 的分块界）、2,000（上限）个商品下都恰为同一常数 4；返回盘点日在库量，与库存页 `asOf` 一致 | 存储测试 | 全平台 | S `book as of` |
+| 4（INV-AC-37） | `bookAsOf` 与 `latestLayers` 合计查询数为与商品数无关的常数且 ≤ 4（D788、D789）：测试计查询次数，在 1、100、501（超过 500 的分块界）、2,000（上限）个商品下都为同一个常数，且该常数 ≤ 4；返回盘点日在库量，与库存页 `asOf` 一致 | 存储测试 | 全平台 | S `book as of` |
 | 5（INV-AC-38） | 后续组（存储层的组选择）：早于有效盘点的发票与贷项取消时，盘点组被选为后续组并出现在存储结果的 `counts` 字段（发票自身排除对盘点行为真）；错误参数 `laterCounts` 与应用层的拒绝属于 INV-17 验收 7；盘点冲回后不再阻挡；盘点自身排除；冲回行不是候选 | 存储测试 | 全平台 | S `later groups` |
 | 8 | 加列后现有 inventory bench 夹具仍能生成并通过形状校验 | bench 夹具运行 | Linux CI | 现有 bench 作业 |
 | 6（INV-AC-39） | 子账与库存页符号覆盖四种盘点种类；移动分页列出盘点移动（单号，无发票） | 存储测试 | 全平台 | S `subledger and page` |
@@ -74,7 +74,7 @@
 
 ## 性能考虑
 
-- **规模**：`bookAsOf`、`latestLayers` 合计固定 4 条查询覆盖 ≤ 2,000 个商品，查询数不随商品数增长（D788；商品集合不用按 500 分块的 `IN` 列表，以免查询数随商品数增长）；`countMovements` 走部分索引。
+- **规模**：`bookAsOf`、`latestLayers` 合计至多 4 条查询（与商品数无关的常数）覆盖 ≤ 2,000 个商品，查询数不随商品数增长（D788、D789；商品集合不用按 500 分块的 `IN` 列表，以免查询数随商品数增长）；`countMovements` 走部分索引。
 - **整体预算**：由 INV-19 的 S10–S14 端到端覆盖。
 
 ## 可读性
