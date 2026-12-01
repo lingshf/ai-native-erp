@@ -166,6 +166,38 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+  tax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: bench-tax-${{ inputs.ref || github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+          cache: npm
+      - name: Check recent main activity
+        id: gate
+        run: node scripts/ci.ts gate
+      - name: Install tax benchmark dependencies
+        if: steps.gate.outputs.run == 'true'
+        run: npm ci --no-audit --no-fund
+      - name: Production HTTP tax settlement benchmark (TAX-AC-20)
+        if: steps.gate.outputs.run == 'true'
+        run: node packages/infra/bench/tax.ts
+      - uses: actions/upload-artifact@v7
+        if: always() && steps.gate.outputs.run == 'true'
+        with:
+          name: tax-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/ci/tax*.json
+          retention-days: 14
+          if-no-files-found: error
+
   migration-rehearsal:
     runs-on: ubuntu-latest
     # M2-05a: fictional 1M GL lines + 100k opening items; hard budgets are in the script.
