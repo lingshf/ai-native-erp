@@ -6,6 +6,8 @@
   - 新增：
     - `packages/core/src/application/inventory-counts.ts`：编排；
     - `packages/core/src/application/inventory-count-journal.ts`：凭证分组；
+    - `packages/core/src/application/inventory-count-writes.ts`：批准与取消的写入（D808）；
+    - `packages/core/src/application/inventory-count-submit.ts`：提交校验（D808）；
     - `packages/core/src/application/inventory-count-repository.ts`：端口类型，只有类型；
     - `packages/infra/src/storage/inventory-count-repository.ts`：端口的生产实现 `inventoryCountRepository(db)`，组合 INV-14 的 `inventoryCountStore`、现有库存写入与凭证仓储。
   - 共享主数据 store 的事务（D806）：
@@ -139,7 +141,7 @@
 
 - **热点文件**：`application/trade-documents.ts`、`contracts/trade-documents.ts` 都是 0 增。
 - **增量上限**：`trade-inventory-cancel.ts` ≤ +20；`trade-inventory-errors.ts` ≤ +20（6 个码）；`domain/trade-documents.ts` ≤ +6。
-- **结构**：编排 `inventory-counts.ts` ≤ 400 行，每个入口一个函数，判定顺序写成一串小函数。新函数 ≤ 80 行，嵌套 ≤ 3 层。
+- **结构**：编排 `inventory-counts.ts` ≤ 400 行（D808：批准/取消写入与提交校验拆到 `inventory-count-writes.ts`、`inventory-count-submit.ts`，编排约 300 行；其余新文件各 ≤ 250 行，只用相对导入），每个入口一个函数，判定顺序写成一串小函数。新函数 ≤ 80 行，嵌套 ≤ 3 层。
 
 ## 设计阶段质量项
 
