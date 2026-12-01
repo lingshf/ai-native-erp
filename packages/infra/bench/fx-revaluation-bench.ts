@@ -17,6 +17,7 @@ import {
   type RevaluationSeed,
   closingDays,
   expectedGainMinor,
+  revaluationKeyDimensions,
   revaluationLoad,
 } from "./fx-revaluation-fixture.ts";
 import { type Sample, type Server, measure } from "./tax.ts";
@@ -80,6 +81,27 @@ function assertPosted(
     "control Σ = U Σ = gain Σ",
   );
   assert.equal(facts.lineCount(LOSS_ACCOUNT), 0, "no loss lines");
+  assertUnits(facts.units(GAIN_ACCOUNT));
+}
+
+/** D772 per key: each seeded key is one unit in one journal, its control line and its matching
+ * gain line, with equal opposite amounts. */
+function assertUnits(units: ReturnType<ReturnType<LedgerProbe["revaluationRun"]>["units"]>) {
+  assert.deepEqual(
+    units.map((unit) => unit.dimensions),
+    revaluationKeyDimensions,
+    "each seeded key in exactly one journal",
+  );
+  for (const unit of units) {
+    const where = `${unit.entryId} ${unit.dimensions}`;
+    assert.deepEqual(
+      { lines: unit.lines, control: unit.controlLines, gain: unit.plLines },
+      { lines: 2, control: 1, gain: 1 },
+      `${where}: one control and its gain line`,
+    );
+    assert.ok(unit.controlNet > 0, `${where}: a gain`);
+    assert.equal(unit.plNet, unit.controlNet, `${where}: gain = control`);
+  }
 }
 
 /** Reset outside the confirm's timing: cancels the run on its own date (C = D), leaving no U. */

@@ -36,6 +36,10 @@ export const closingDays = Array.from(
   (_, index) => `${PERIOD}-${String(index + 1).padStart(2, "0")}`,
 );
 const keyValue = (key: number) => `K${String(key).padStart(4, "0")}`;
+/** Every seeded key's journal-line dimensions, sorted. */
+export const revaluationKeyDimensions = Array.from({ length: revaluationLoad.keys }, (_, key) =>
+  JSON.stringify({ [KEY_DIMENSION]: keyValue(key) }),
+).sort();
 export const revaluationItemId = (index: number) =>
   `${ITEM_PREFIX}${String(index).padStart(12, "0")}`;
 

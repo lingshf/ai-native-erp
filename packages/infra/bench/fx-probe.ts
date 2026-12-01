@@ -66,6 +66,16 @@ export function ledgerProbe(filename: string) {
 }
 export type LedgerProbe = ReturnType<typeof ledgerProbe>;
 
+type RevaluationUnit = {
+  entryId: string;
+  dimensions: string;
+  lines: number;
+  controlLines: number;
+  plLines: number;
+  controlNet: number;
+  plNet: number;
+};
+
 function revaluationRunFacts(
   db: Database.Database,
   runId: string,
@@ -95,6 +105,16 @@ function revaluationRunFacts(
     creditNet: (account: string) =>
       sum(`SELECT sum(credit_minor-debit_minor) ${lines} AND account_code=?`, account),
     lineCount: (account: string) => sum(`SELECT count(*) ${lines} AND account_code=?`, account),
+    /** D772 units: the run's lines grouped by journal and dimensions, with the control and
+     * `pl` line counts and their nets (control debit-positive, `pl` credit-positive). */
+    units: (pl: string) =>
+      db
+        .prepare(`SELECT entry_id AS entryId, dimensions, count(*) AS lines,
+          sum(account_code=?) AS controlLines, sum(account_code=?) AS plLines,
+          sum(CASE WHEN account_code=? THEN debit_minor-credit_minor ELSE 0 END) AS controlNet,
+          sum(CASE WHEN account_code=? THEN credit_minor-debit_minor ELSE 0 END) AS plNet
+          ${lines} GROUP BY entry_id, dimensions ORDER BY dimensions`)
+        .all(control, pl, control, pl, ...journalIds) as RevaluationUnit[],
     unrealizedNet: Number(db.prepare(unrealized).pluck().get(runId) ?? 0),
   };
 }
