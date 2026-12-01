@@ -110,7 +110,8 @@ function insertSeededItems(db: Database.Database) {
 }
 
 type Steps = ReturnType<typeof fxRevaluationSteps>;
-type PostedItems = Awaited<ReturnType<ReturnType<typeof goldenLedger>["postItems"]>>;
+type PostedItem = "split" | "partial" | "settled" | "payable" | "yen" | "cancelled" | "target";
+type PostedItems = Record<PostedItem, string>;
 
 /** The services' part of the golden ledger, each id fixed. */
 export function goldenLedger(env: InventoryTestLedger, steps: Steps) {
@@ -153,7 +154,7 @@ export function goldenLedger(env: InventoryTestLedger, steps: Steps) {
   return {
     seedItems: () => withRaw(env.ledger.filename, (db) => db.transaction(insertSeededItems)(db)),
     /** Two segments, a partial and a full receipt, a payable, JPY, one to cancel and one to apply to. */
-    postItems: async () => ({
+    postItems: async (): Promise<PostedItems> => ({
       split: await invoice(1, "2026-07-02", [
         line("L1", "1000.00", "D001"),
         line("L2", "500.00", "D002"),
