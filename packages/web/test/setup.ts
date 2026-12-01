@@ -16,8 +16,12 @@ beforeAll(async () => {
   await Promise.all(loadRoutes.map((load) => load()));
 }, PRELOAD_TIMEOUT_MS);
 
+// With isolate: false the address outlives a file. A page still settling when its test ends can
+// rewrite it after the file's own reset (its router replaces `#/page?…`), so every test starts
+// at the overview address.
 beforeEach(() => {
   window.localStorage.clear();
+  window.history.replaceState(null, "", "/");
 });
 
 afterEach(() => {
