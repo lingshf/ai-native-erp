@@ -2,9 +2,17 @@
 // a document whose accounting gross is zero is refused, and a zero line or tax posts no journal
 // line and no currency note while its side-table row stays.
 import { describe, expect, it } from "vitest";
+import { JournalService, TaxSettlementService } from "@erp/core/application";
+import { journalTools } from "../src/storage/journals.ts";
 import { useInventoryLedger } from "./support/inventory-ledger.ts";
 import { fxActions } from "./support/fx-trade-actions.ts";
-import { fxInvoice, fxLine, fxSteps, seedFxTradeTemplate } from "./support/fx-trade-fixture.ts";
+import {
+  company,
+  fxInvoice,
+  fxLine,
+  fxSteps,
+  seedFxTradeTemplate,
+} from "./support/fx-trade-fixture.ts";
 
 const env = useInventoryLedger("erp-fx05-zero", seedFxTradeTemplate);
 const { ledger } = env;
@@ -100,6 +108,30 @@ describe("FX-05 zero conversion: zero lines", () => {
     expect(await amounts("SELECT control_account FROM open_items WHERE item_id=?", id)).toEqual([
       { control_account: lines[0]?.account },
     ]);
+  });
+
+  it("reads zero tax through the production tax reader, matching GL, with a nonzero control", async () => {
+    const tax = new TaxSettlementService(
+      env.store,
+      new JournalService(env.store, journalTools),
+      journalTools,
+    );
+    const outputTax = async () => {
+      const { taxAccounts } = await tax.reconciliation(company);
+      const row = taxAccounts.find((account) => account.account === "2200");
+      if (!row) throw new Error("Output tax account 2200 missing from the tax reader");
+      expect(row.unclaimedMinor + row.otherMinor).toBe(row.glMinor);
+      return row.glMinor;
+    };
+    const start = await outputTax();
+    await postFx(mixed());
+    expect(await outputTax()).toBe(start);
+    // Control: 20.00 USD of V20 tax at 0.1 is a 2.00 EUR credit, so the reader is not empty.
+    const { receipt } = await postFx(sale(fxLine("L1", "CONSULT", "100.00", "V20")));
+    const lines = await entryLines(receipt.journalIds[0] as string);
+    const glTax = lines.filter((line) => line.account === "2200");
+    expect(glTax.map(({ debit, credit }) => debit - credit)).toEqual([-200]);
+    expect(await outputTax()).toBe(start - 200);
   });
 
   it("credits the same invoice in full with the same zero lines dropped", async () => {
