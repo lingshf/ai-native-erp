@@ -12,7 +12,10 @@ import {
 import type { TradeSettlementCommand } from "@erp/core/domain";
 import { journalTools } from "../../src/storage/journals.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
-import { fxAmountsMigrationVersion } from "../../src/storage/migrations.ts";
+import {
+  fxAmountsMigrationVersion,
+  fxUnrealizedStorageMigrationVersion,
+} from "../../src/storage/migrations.ts";
 import { tradeReportingRepository } from "../../src/storage/trade-reporting.ts";
 import { invoice, line, seedTradeTemplate, tradeSteps, type TradeLedger } from "./trade-ledger.ts";
 
@@ -135,7 +138,13 @@ const sideTableStandIns = `
   CREATE TEMP TABLE fx_item_amounts(company_id,item_id,gross_acc_minor);
   CREATE TEMP TABLE fx_settlement_amounts(company_id,settlement_id,item_id,hist_acc_minor);
   CREATE TEMP TABLE fx_action_item_amounts(company_id,action_id,item_id,hist_acc_minor);
-  CREATE TEMP TABLE fx_unrealized_entries(company_id,item_id,effective_date,amount_acc_minor);`;
+  CREATE TEMP TABLE fx_unrealized_entries(company_id,item_id,pl_account,dimension_key,effective_date,
+    amount_acc_minor);`;
+// Before migration 030 the U balances are a connection-local TEMP view over the U entries.
+const unrealizedBalancesStandIn = `CREATE TEMP VIEW fx_unrealized_balances AS
+  SELECT company_id,item_id,pl_account,dimension_key,sum(amount_acc_minor) amount_acc_minor
+  FROM fx_unrealized_entries GROUP BY company_id,item_id,pl_account,dimension_key
+  HAVING sum(amount_acc_minor)<>0`;
 
 /** Reconciliation at the cutoff and the ageing report, read straight from storage at any version. */
 export async function reportingOutputs(filename: string) {
@@ -143,6 +152,7 @@ export async function reportingOutputs(filename: string) {
   try {
     const version = raw.prepare("SELECT max(version) FROM schema_migrations").pluck().get();
     if (Number(version) < fxAmountsMigrationVersion) raw.exec(sideTableStandIns);
+    if (Number(version) < fxUnrealizedStorageMigrationVersion) raw.exec(unrealizedBalancesStandIn);
     const repo = tradeReportingRepository({
       query: async (sql, values = []) =>
         raw.prepare(sql).all(...values) as Record<string, unknown>[],

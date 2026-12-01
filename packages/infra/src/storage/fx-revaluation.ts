@@ -9,7 +9,7 @@ import type {
   FxRevaluationRows,
 } from "@erp/core/application";
 import { insertFxUnrealizedEntries, writer } from "./fx-amounts.ts";
-import { accountingCurrencySql } from "./fx-amounts-reads.ts";
+import { accountingCurrencySql, fxUnrealizedOfSourceSql } from "./fx-amounts-reads.ts";
 import { fxRevaluationItemScan } from "./fx-revaluation-objects.ts";
 import { linesPage, runSelect, runView, runsPage } from "./fx-revaluation-runs.ts";
 import type { Connection } from "./types.ts";
@@ -65,9 +65,8 @@ async function fxRevaluationInUse(db: Db, company: string, run: FxRevaluationRun
 
 async function fxRevaluationUnrealized(db: Db, company: string, runId: string) {
   const rows = await db.query(
-    `SELECT * FROM fx_unrealized_entries WHERE company_id=? AND source_kind='revaluation' AND source_id=?
-      ORDER BY item_id,pl_account,dimension_key`,
-    [company, runId],
+    `${fxUnrealizedOfSourceSql} ORDER BY e.item_id,e.pl_account,e.dimension_key`,
+    [company, "revaluation", runId],
   );
   return rows.map((row) => ({
     itemId: String(row.item_id),
@@ -78,8 +77,9 @@ async function fxRevaluationUnrealized(db: Db, company: string, runId: string) {
 }
 
 /**
- * §7.3 guard: one read of the lines index joined to runs that still shape `date`'s as-of balances:
- * an effective run dated on or after `date`, or a cancelled one with D ≤ `date` < its cancel date C.
+ * §7.3 guard: the runs that still shape `date`'s as-of balances — an effective run dated on or
+ * after `date`, or a cancelled one with D ≤ `date` < its cancel date C — and then their lines of
+ * the given objects, each a primary-key read (FX-12: no object index to maintain on confirm).
  */
 async function fxRevaluedObjects(
   db: Db,
@@ -88,16 +88,25 @@ async function fxRevaluedObjects(
   objects: { readonly itemIds: readonly string[]; readonly accounts: readonly string[] },
 ) {
   const rows = await db.query(
-    `SELECT l.object_id,max(r.revaluation_date) day FROM fx_revaluation_lines l
-      JOIN fx_revaluation_runs r ON r.company_id=l.company_id AND r.run_id=l.run_id
-      WHERE l.company_id=? AND ((l.object_kind='item' AND l.object_id IN (SELECT value FROM json_each(?)))
-        OR (l.object_kind='account' AND l.object_id IN (SELECT value FROM json_each(?))))
-        AND r.cancels IS NULL AND (SELECT CASE WHEN c.run_id IS NULL THEN r.revaluation_date>=?
-          ELSE r.revaluation_date<=? AND c.accounting_date>? END
-          FROM (SELECT NULL) LEFT JOIN fx_revaluation_runs c ON c.company_id=r.company_id
-            AND c.cancels=r.run_id)
-      GROUP BY l.object_id ORDER BY l.object_id`,
-    [company, JSON.stringify(objects.itemIds), JSON.stringify(objects.accounts), date, date, date],
+    `WITH shaping AS MATERIALIZED (SELECT r.run_id,r.revaluation_date FROM fx_revaluation_runs r
+        LEFT JOIN fx_revaluation_runs c ON c.company_id=r.company_id AND c.cancels=r.run_id
+        WHERE r.company_id=? AND r.cancels IS NULL AND CASE WHEN c.run_id IS NULL
+          THEN r.revaluation_date>=? ELSE r.revaluation_date<=? AND c.accounting_date>? END),
+      asked(kind,id) AS (SELECT 'item',value FROM json_each(?)
+        UNION ALL SELECT 'account',value FROM json_each(?))
+    SELECT l.object_id,max(r.revaluation_date) day FROM shaping r CROSS JOIN asked o
+      CROSS JOIN fx_revaluation_lines l ON l.company_id=? AND l.run_id=r.run_id
+        AND l.object_kind=o.kind AND l.object_id=o.id
+    GROUP BY l.object_id ORDER BY l.object_id`,
+    [
+      company,
+      date,
+      date,
+      date,
+      JSON.stringify(objects.itemIds),
+      JSON.stringify(objects.accounts),
+      company,
+    ],
   );
   if (!rows.length) return null;
   const latest = rows.map((row) => String(row.day)).sort();

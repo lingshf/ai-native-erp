@@ -185,11 +185,17 @@ export function goldenLedger(env: InventoryTestLedger, steps: Steps) {
         dimensions: {},
       });
     },
-    /** August, before D: partial, full and payable settlements and the advance applied. */
-    async augustActivity(items: PostedItems) {
+    /**
+     * August, before D: partial, full and payable settlements and the advance applied; `after`
+     * runs after each of them.
+     */
+    async augustActivity(items: PostedItems, after: () => Promise<unknown> = async () => {}) {
       await settle(1, "AR", "2026-08-10", items.partial, 40_000);
+      await after();
       await settle(2, "AR", "2026-08-12", items.settled, 30_000);
+      await after();
       await settle(3, "AP", "2026-08-15", items.payable, 20_000);
+      await after();
       const advance = fixedId("02000000", 2);
       await steps.act({
         ...header(3, "2026-08-20"),
@@ -200,6 +206,7 @@ export function goldenLedger(env: InventoryTestLedger, steps: Steps) {
         targetRevision: await revision(items.target),
         gross: 25_000,
       });
+      await after();
     },
   };
 }

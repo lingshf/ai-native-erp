@@ -21,6 +21,7 @@ import {
   postedTradeLedger,
   schemaObjects,
   schemaVersion,
+  withFxUnrealizedStorage,
 } from "./support/inventory-fixture.ts";
 import { taxDateIndexStep, unsettledDetailsPlan } from "./support/tax-ledger.ts";
 import { copyLedgerRows, ledgerAtVersion } from "./support/trade-invoice-list-fixture.ts";
@@ -95,7 +96,13 @@ describe.each(paths)("024 upgrades a posted ledger along the $path from $from", 
     const added = schemaObjects(filename).filter((name) => !before.objects.includes(name));
     expect(added).toEqual(
       from === taxMigrationVersion - 1
-        ? [...taxNames, ...fxNames, ...fxAmountsNames, ...countsNames, ...fxRevaluationNames].sort()
+        ? withFxUnrealizedStorage([
+            ...taxNames,
+            ...fxNames,
+            ...fxAmountsNames,
+            ...countsNames,
+            ...fxRevaluationNames,
+          ])
         : expect.arrayContaining(taxNames),
     );
     expect(schemaObjects(filename)).toEqual(schemaObjects(source));

@@ -2,8 +2,9 @@
 // posted by a non-trade adapter) and the side-table and GL reads of the settlement tests.
 import { randomUUID } from "node:crypto";
 import { JournalService } from "@erp/core/application";
+import { insertFxUnrealizedEntries } from "../../src/storage/fx-amounts.ts";
 import { journalTools } from "../../src/storage/journals.ts";
-import { withRaw } from "./fx-amounts-fixture.ts";
+import { rawConnection, withRaw } from "./fx-amounts-fixture.ts";
 import { company, fxSteps } from "./fx-trade-fixture.ts";
 import type { InventoryTestLedger } from "./inventory-ledger.ts";
 
@@ -27,9 +28,17 @@ export function fxUnrealizedFixture(env: InventoryTestLedger) {
    */
   async function unrealized(itemId: string, plAccount: string, amount: number, day: string) {
     await withRaw(ledger.filename, (raw) =>
-      raw
-        .prepare("INSERT INTO fx_unrealized_entries VALUES (?,?,'revaluation',?,?,'{}',?,?)")
-        .run(company, itemId, randomUUID(), plAccount, day, amount),
+      insertFxUnrealizedEntries(rawConnection(raw), company, [
+        {
+          itemId,
+          sourceKind: "revaluation",
+          sourceId: randomUUID(),
+          plAccount,
+          dimensionKey: "{}",
+          effectiveDate: day,
+          amountAccMinor: amount,
+        },
+      ]),
     );
     const item = await steps.current(itemId);
     const debitControl = amount > 0 === ((item.kind === "invoice") === (item.side === "AR"));

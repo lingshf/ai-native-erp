@@ -1,5 +1,11 @@
 import type { TradeReportScope } from "@erp/core/domain";
-import { accountingCurrencySql, fxBalanceSql, fxBalanceValues } from "./fx-amounts-reads.ts";
+import {
+  accountingCurrencySql,
+  fxBalanceSql,
+  fxBalanceValues,
+  fxLaterUnrealizedCte,
+  fxLaterUnrealizedValues,
+} from "./fx-amounts-reads.ts";
 
 // Immutable action before/after differences are aggregated, never replayed into current state.
 // Each item's settlements and action changes up to the cutoff are summed by correlated index
@@ -41,7 +47,7 @@ function projection(
   // Aggregates omit the source-journal join: enforced foreign keys guarantee it always matches.
   if (!shape.detail)
     return {
-      sql: `WITH aged AS (SELECT *,${accountingBalance} FROM (
+      sql: `WITH ${fxLaterUnrealizedCte}, aged AS (SELECT *,${accountingBalance} FROM (
       SELECT b.company_id,b.item_id,b.currency,b.side,b.control_account,b.kind,
         b.gross_minor-coalesce(${paidSum("applied_gross_minor")},0)-coalesce(${changedSum("remainingGross")},0) balance_gross,
         ${bucket}
@@ -49,7 +55,15 @@ function projection(
           CAST(julianday(?)-julianday(o.due_date) AS INTEGER) days
         FROM open_items o JOIN trade_item_sources s USING(company_id,item_id) ${scoped}) b
     ) t)`,
-      values: [company, ...fxBalanceValues(cutoff), cutoff, cutoff, ageingDate, ...scopeValues],
+      values: [
+        ...fxLaterUnrealizedValues(company, cutoff),
+        company,
+        ...fxBalanceValues(cutoff),
+        cutoff,
+        cutoff,
+        ageingDate,
+        ...scopeValues,
+      ],
     };
   return {
     sql: `WITH balances AS (

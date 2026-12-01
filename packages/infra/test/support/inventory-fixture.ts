@@ -12,6 +12,10 @@ import {
   confirmLegacyReconciliation,
 } from "../../src/legacy/reconcile.ts";
 import { journalTools } from "../../src/storage/journals.ts";
+import {
+  fxUnrealizedStorageDropped,
+  fxUnrealizedStorageNames,
+} from "../../src/storage/fx-unrealized-storage-migration.ts";
 import { executeLegacyImport } from "../../src/storage/legacy-import.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { legacyFixture } from "./legacy-fixture.mjs";
@@ -170,6 +174,13 @@ export const schemaObjects = (filename: string): string[] =>
         .pluck()
         .all() as string[],
   );
+
+/** FX-12: `names` as migration 030 leaves them — its objects added, the dropped index gone. */
+export const withFxUnrealizedStorage = (names: readonly string[]): string[] =>
+  [
+    ...names.filter((name) => !fxUnrealizedStorageDropped.includes(name)),
+    ...fxUnrealizedStorageNames,
+  ].sort();
 
 export const schemaVersion = (filename: string): number =>
   readonly(filename, (db) =>

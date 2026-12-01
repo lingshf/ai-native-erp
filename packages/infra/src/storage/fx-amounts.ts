@@ -134,7 +134,7 @@ export const insertFxActionItemAmounts = writer<FxActionItemAmounts>("fx_action_
   "unrealizedAccMinor",
   "realizedAccMinor",
 ]);
-export const insertFxUnrealizedEntries = writer<FxUnrealizedEntry>("fx_unrealized_entries", [
+const insertUnrealizedRows = writer<FxUnrealizedEntry>("fx_unrealized_entries", [
   "itemId",
   "sourceKind",
   "sourceId",
@@ -143,6 +143,71 @@ export const insertFxUnrealizedEntries = writer<FxUnrealizedEntry>("fx_unrealize
   "effectiveDate",
   "amountAccMinor",
 ]);
+type FxUnrealizedSource = Pick<FxUnrealizedEntry, "sourceKind" | "sourceId" | "effectiveDate">;
+const sourceColumns = "company_id,source_kind,source_id,effective_date";
+const balanceKey = "company_id,item_id,pl_account,dimension_key";
+/** The sources of `entries`, once each; a source already written is kept as it is. */
+async function insertSources(db: Db, company: string, entries: readonly FxUnrealizedSource[]) {
+  const unique = new Map(
+    entries.map((row) => [JSON.stringify([row.sourceKind, row.sourceId, row.effectiveDate]), row]),
+  );
+  const sources = [...unique.values()];
+  for (let start = 0; start < sources.length; start += rowsPerStatement) {
+    const batch = sources.slice(start, start + rowsPerStatement);
+    await db.query(
+      `INSERT OR IGNORE INTO fx_unrealized_sources(${sourceColumns})
+        VALUES ${batch.map(() => "(?,?,?,?)").join(",")}`,
+      batch.flatMap((row) => [company, row.sourceKind, row.sourceId, row.effectiveDate]),
+    );
+  }
+}
+
+/**
+ * Adds `entries` to the U balances, then drops the balances they bring to 0. SQLite sums each
+ * batch per key as exact integers (`sum` fails on overflow) and the balance column only accepts
+ * integers, so an overflowing addition fails instead of turning REAL (030).
+ */
+async function addToBalances(db: Db, company: string, entries: readonly FxUnrealizedEntry[]) {
+  for (let start = 0; start < entries.length; start += rowsPerStatement) {
+    const batch = entries.slice(start, start + rowsPerStatement);
+    const keys = batch.flatMap((row) => [row.itemId, row.plAccount, row.dimensionKey]);
+    await db.query(
+      `INSERT INTO fx_unrealized_balances(${balanceKey},amount_acc_minor)
+        SELECT ?,column1,column2,column3,sum(column4)
+        FROM (VALUES ${batch.map(() => "(?,?,?,?)").join(",")}) WHERE true
+        GROUP BY column1,column2,column3 HAVING sum(column4)<>0 ON CONFLICT(${balanceKey})
+        DO UPDATE SET amount_acc_minor=amount_acc_minor+excluded.amount_acc_minor`,
+      [
+        company,
+        ...batch.flatMap((row) => [
+          row.itemId,
+          row.plAccount,
+          row.dimensionKey,
+          row.amountAccMinor,
+        ]),
+      ],
+    );
+    await db.query(
+      `DELETE FROM fx_unrealized_balances WHERE company_id=? AND amount_acc_minor=0
+        AND (item_id,pl_account,dimension_key) IN (VALUES ${batch.map(() => "(?,?,?)").join(",")})`,
+      [company, ...keys],
+    );
+  }
+}
+
+/**
+ * FX-12 (D820): U rows with their sources, added to the U balances in the same transaction. The
+ * balances change by the rows written here, so a failed row insert leaves them as they were.
+ */
+export async function insertFxUnrealizedEntries(
+  db: Db,
+  company: string,
+  entries: readonly FxUnrealizedEntry[],
+): Promise<void> {
+  await insertSources(db, company, entries);
+  await insertUnrealizedRows(db, company, entries);
+  await addToBalances(db, company, entries);
+}
 export const insertJournalLineCurrency = writer<JournalLineCurrency>("journal_line_currency", [
   "entryId",
   "lineNo",

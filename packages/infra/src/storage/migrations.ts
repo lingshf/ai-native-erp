@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { StorageError } from "@erp/core/application";
 import { tradeConfigSchema } from "@erp/core/contracts";
 import { addTradeDays, checkedTradePercent, type TradeConfig } from "@erp/core/domain";
+import { fxRevaluationObjects } from "./fx-unrealized-storage-migration.ts";
 import type { Connection } from "./types.ts";
 import { schemaFingerprint } from "./schema.ts";
 import { refreshTradeOrderInvoicing } from "./trade-documents.ts";
@@ -116,6 +117,7 @@ const filenames = [
   "027-inventory-counts.sql",
   "028-fx-revaluation.sql",
   "029-inventory-count-zero-cost.sql",
+  "030-fx-unrealized-storage.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -125,6 +127,12 @@ export const fxMigrationVersion = filenames.indexOf("025-fx-rates.sql") + 1;
 export const fxAmountsMigrationVersion = filenames.indexOf("026-fx-amounts.sql") + 1;
 export const countsMigrationVersion = filenames.indexOf("027-inventory-counts.sql") + 1;
 export const fxRevaluationMigrationVersion = filenames.indexOf("028-fx-revaluation.sql") + 1;
+export const fxUnrealizedStorageMigrationVersion =
+  filenames.indexOf("030-fx-unrealized-storage.sql") + 1;
+const fxRevaluationVersions = {
+  revaluation: fxRevaluationMigrationVersion,
+  unrealizedStorage: fxUnrealizedStorageMigrationVersion,
+};
 // Migrations that rebuild referenced parent tables (design/inventory-design.md §7, §15.4 D700, §16.7 D758).
 const rebuiltParentTables = new Map([
   ["021-inventory.sql", ["trade_products"]],
@@ -544,7 +552,7 @@ export async function inspectSchema(
       ...(latest >= fxMigrationVersion ? fxNames : []),
       ...(latest >= fxAmountsMigrationVersion ? fxAmountsNames : []),
       ...(latest >= countsMigrationVersion ? countsNames : []),
-      ...(latest >= fxRevaluationMigrationVersion ? fxRevaluationNames : []),
+      ...fxRevaluationObjects(latest, fxRevaluationVersions, fxRevaluationNames),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");
