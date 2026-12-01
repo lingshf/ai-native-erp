@@ -423,7 +423,7 @@ async function apply(
       revision: 1,
     });
     checkedCompany(owner);
-    await repo.insertCompany(owner);
+    await repo.insertCompany(owner, at);
     await repo.history(company, "company", company, 1, owner, at, "legacy.import");
     target = company;
   } else if (row.object === "accounts") {

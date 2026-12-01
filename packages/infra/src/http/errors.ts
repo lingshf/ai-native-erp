@@ -2,7 +2,13 @@ import { randomUUID } from "node:crypto";
 import { errorSchema } from "@erp/core/contracts";
 import type { ErrorResponse } from "@erp/core/contracts";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { AiFailure, DomainError, StorageError, TradeInventoryError } from "@erp/core/application";
+import {
+  AiFailure,
+  DomainError,
+  FxError,
+  StorageError,
+  TradeInventoryError,
+} from "@erp/core/application";
 
 export interface SafeErrorEvent {
   readonly requestId: string;
@@ -110,7 +116,10 @@ export function sendHttpError(
           messageKey: `api.error.ai.${error.reason}`,
         }
       : {}),
-    params: error instanceof TradeInventoryError ? { reason: error.reason, ...error.params } : {},
+    params:
+      error instanceof TradeInventoryError || error instanceof FxError
+        ? { reason: error.reason, ...error.params }
+        : {},
     fieldErrors:
       error instanceof DomainError && error.issue
         ? [

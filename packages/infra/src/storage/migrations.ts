@@ -111,11 +111,13 @@ const filenames = [
   "022-trade-quotes.sql",
   "023-inventory-returns.sql",
   "024-tax-settlement.sql",
+  "025-fx-rates.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
 export const returnsMigrationVersion = filenames.indexOf("023-inventory-returns.sql") + 1;
 export const taxMigrationVersion = filenames.indexOf("024-tax-settlement.sql") + 1;
+export const fxMigrationVersion = filenames.indexOf("025-fx-rates.sql") + 1;
 // Migrations that rebuild a referenced parent table (design/inventory-design.md §7, §15.4 D700).
 const rebuiltParentTables = new Map([
   ["021-inventory.sql", "trade_products"],
@@ -159,6 +161,19 @@ export const taxNames = [
   ...["tax_detail_claims_no_update", "tax_detail_claims_release", "tax_position_events_cancel"].map(
     (name) => `trigger:${name}`,
   ),
+];
+// currencies has no _no_update trigger: currencies_deactivate_only allows exactly active 1→0.
+const fxTables = ["currencies", "fx_rates", "account_currencies", "fx_settings"];
+export const fxNames = [
+  ...fxTables.map((name) => `table:${name}`),
+  ...fxTables.map((name) => `trigger:${name}_no_delete`),
+  ...fxTables.slice(1).map((name) => `trigger:${name}_no_update`),
+  ...[
+    "currencies_deactivate_only",
+    "fx_rates_foreign_only",
+    "account_currencies_foreign_only",
+    "account_currencies_unused",
+  ].map((name) => `trigger:${name}`),
 ];
 // TORD-06 / TINV-09: migrations after which every stored order invoicing status is recomputed.
 const invoicingBackfills = new Set([
@@ -468,6 +483,7 @@ export async function inspectSchema(
       ...(latest >= quoteMigrationVersion ? quoteNames : []),
       ...(latest >= returnsMigrationVersion ? returnsNames : []),
       ...(latest >= taxMigrationVersion ? taxNames : []),
+      ...(latest >= fxMigrationVersion ? fxNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");

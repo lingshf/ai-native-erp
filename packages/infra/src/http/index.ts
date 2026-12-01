@@ -18,6 +18,7 @@ import { registerTradeRoutes } from "./trade-master.ts";
 import { registerTradeDocumentRoutes } from "./trade-documents.ts";
 import { registerTradeQuoteRoutes } from "./trade-document-quotes.ts";
 import { registerInventoryRoutes } from "./inventory.ts";
+import { registerFxRoutes } from "./fx.ts";
 import { isMasterDataPath, registerMasterDataRoutes } from "./master-data.ts";
 import { healthSchema, migrationStatusSchema, type MigrationStatus } from "@erp/core/contracts";
 import { LocalRuntimeInfo, parseRuntimeConfiguration } from "@erp/infra";
@@ -43,6 +44,7 @@ export interface CreateApiOptions {
   readonly tradeDocs?: ApplicationServices["tradeDocs"];
   readonly tradeQuotes?: ApplicationServices["tradeQuotes"];
   readonly inventory?: ApplicationServices["inventory"];
+  readonly fx?: ApplicationServices["fx"];
   readonly environment?: RuntimeEnvironment;
   readonly allowPortZero?: boolean;
   readonly webRoot?: string;
@@ -145,6 +147,7 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
     registerTradeDocumentRoutes(server, options.tradeDocs, boundary);
     registerTradeQuoteRoutes(server, options.tradeQuotes, boundary);
     registerInventoryRoutes(server, options.inventory, boundary);
+    registerFxRoutes(server, options.fx, boundary);
     registerTradeRoutes(server, options.trade, boundary);
     const root = options.webRoot ?? defaultWebRoot();
     if (!isAbsolute(root)) throw new TypeError("Web root must be absolute");

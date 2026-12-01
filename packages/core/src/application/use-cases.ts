@@ -9,6 +9,7 @@ import type { TradeMasterService } from "./trade-master.ts";
 import type { TradeDocumentService } from "./trade-documents.ts";
 import type { TradeQuoteService } from "./trade-quotes.ts";
 import type { InventoryService } from "./inventory.ts";
+import type { FxService } from "./fx-rates.ts";
 
 export type ExecutionLane = "write" | "heavy" | "light";
 export interface ApplicationServices {
@@ -39,6 +40,19 @@ export interface ApplicationServices {
     "createQuote" | "quote" | "listQuotes" | "previewQuote" | "convertQuote" | "currentBusinessDay"
   >;
   inventory: Pick<InventoryService, "balances" | "balance" | "movements" | "layers">;
+  fx: Pick<
+    FxService,
+    | "currencies"
+    | "registerCurrency"
+    | "deactivateCurrency"
+    | "rates"
+    | "addRate"
+    | "effectiveRate"
+    | "registerAccountCurrency"
+    | "settings"
+    | "effectiveSettings"
+    | "saveSettings"
+  >;
   masterData: Pick<
     MasterDataService,
     | "initialize"
@@ -108,6 +122,18 @@ export const applicationLanes = {
     currentBusinessDay: "light",
   },
   inventory: { balances: "light", balance: "light", movements: "light", layers: "light" },
+  fx: {
+    currencies: "light",
+    registerCurrency: "write",
+    deactivateCurrency: "write",
+    rates: "light",
+    addRate: "write",
+    effectiveRate: "light",
+    registerAccountCurrency: "write",
+    settings: "light",
+    effectiveSettings: "light",
+    saveSettings: "write",
+  },
   masterData: {
     initialize: "write",
     createCompany: "write",

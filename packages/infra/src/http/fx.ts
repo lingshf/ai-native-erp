@@ -1,0 +1,114 @@
+import type { FastifyInstance, FastifyRequest } from "fastify";
+import { DomainError } from "@erp/core/domain";
+import type { ApplicationServices } from "@erp/core/application";
+import {
+  companyCodeSchema,
+  fxAccountCurrencyInputSchema,
+  fxAccountCurrencySchema,
+  fxCurrencyCodeSchema,
+  fxCurrencyInputSchema,
+  fxCurrencyListSchema,
+  fxDeactivateInputSchema,
+  fxCurrencySchema,
+  fxEffectiveRateQuerySchema,
+  fxEffectiveSettingsQuerySchema,
+  fxRateInputSchema,
+  fxRateListQuerySchema,
+  fxRatePageSchema,
+  fxRateSchema,
+  fxSettingsInputSchema,
+  fxSettingsListSchema,
+  fxSettingsSchema,
+  type ContractSchema,
+} from "@erp/core/contracts";
+import type { LocalFinanceBoundary } from "./legacy.ts";
+import { tradeDocumentReady } from "./trade-document-http.ts";
+
+type FxApp = ApplicationServices["fx"];
+type CompanyRoute = { Params: { company: string } };
+type CurrencyRoute = { Params: { company: string; code: string } };
+const base = "/api/v1/companies/:company";
+
+/** Contract failures name the first rejected field, like the service's own `fx` issues. */
+function parseFx<T>(schema: ContractSchema<T>, value: unknown, fallback = "form"): T {
+  const parsed = schema.safeParse(value);
+  if (parsed.success) return parsed.data;
+  const path = parsed.error.issues[0]?.path.join(".") || fallback;
+  throw new DomainError("INVALID_INPUT", { scope: "fx", path, rule: "format" });
+}
+const companyOf = (request: FastifyRequest<CompanyRoute>) =>
+  parseFx(companyCodeSchema, request.params.company, "company");
+
+/** FX-02 master data: currencies, rate versions, foreign-currency accounts and FX settings. */
+export function registerFxRoutes(
+  server: FastifyInstance,
+  service: FxApp | undefined,
+  boundary: LocalFinanceBoundary,
+): void {
+  const ready = tradeDocumentReady<FxApp>(service);
+  server.all<CompanyRoute>(`${base}/currencies`, async (request, reply) => {
+    boundary.assert(request, reply, ["GET", "POST"]);
+    const app = ready(request);
+    const company = companyOf(request);
+    if (request.method === "GET")
+      return fxCurrencyListSchema.parse({ items: await app.currencies(company) });
+    const created = await app.registerCurrency(
+      company,
+      parseFx(fxCurrencyInputSchema, request.body),
+    );
+    return reply.code(201).send(fxCurrencySchema.parse(created));
+  });
+  server.all<CurrencyRoute>(`${base}/currencies/:code/deactivate`, async (request, reply) => {
+    boundary.assert(request, reply, ["POST"]);
+    const app = ready(request);
+    const code = parseFx(fxCurrencyCodeSchema, request.params.code, "currency");
+    parseFx(fxDeactivateInputSchema, request.body);
+    return fxCurrencySchema.parse(await app.deactivateCurrency(companyOf(request), code));
+  });
+  server.all<CompanyRoute>(`${base}/fx-rates`, async (request, reply) => {
+    boundary.assert(request, reply, ["GET", "POST"]);
+    const app = ready(request);
+    const company = companyOf(request);
+    if (request.method === "GET") {
+      const { limit, from, to, cursor, ...filter } = parseFx(fxRateListQuerySchema, request.query);
+      const optional = {
+        ...(from ? { from } : {}),
+        ...(to ? { to } : {}),
+        ...(cursor ? { cursor } : {}),
+      };
+      return fxRatePageSchema.parse(
+        await app.rates(company, { ...filter, ...optional, limit: Number(limit) }),
+      );
+    }
+    const created = await app.addRate(company, parseFx(fxRateInputSchema, request.body));
+    return reply.code(201).send(fxRateSchema.parse(created));
+  });
+  server.all<CompanyRoute>(`${base}/fx-rates/effective`, async (request, reply) => {
+    boundary.assert(request, reply, ["GET"]);
+    const app = ready(request);
+    const query = parseFx(fxEffectiveRateQuerySchema, request.query);
+    return fxRateSchema.parse(await app.effectiveRate(companyOf(request), query));
+  });
+  server.all<CompanyRoute>(`${base}/account-currencies`, async (request, reply) => {
+    boundary.assert(request, reply, ["POST"]);
+    const app = ready(request);
+    const input = parseFx(fxAccountCurrencyInputSchema, request.body);
+    const created = await app.registerAccountCurrency(companyOf(request), input);
+    return reply.code(201).send(fxAccountCurrencySchema.parse(created));
+  });
+  server.all<CompanyRoute>(`${base}/fx-settings`, async (request, reply) => {
+    boundary.assert(request, reply, ["GET", "POST"]);
+    const app = ready(request);
+    const company = companyOf(request);
+    if (request.method === "GET")
+      return fxSettingsListSchema.parse({ items: await app.settings(company) });
+    const saved = await app.saveSettings(company, parseFx(fxSettingsInputSchema, request.body));
+    return reply.code(201).send(fxSettingsSchema.parse(saved));
+  });
+  server.all<CompanyRoute>(`${base}/fx-settings/effective`, async (request, reply) => {
+    boundary.assert(request, reply, ["GET"]);
+    const app = ready(request);
+    const { date } = parseFx(fxEffectiveSettingsQuerySchema, request.query);
+    return fxSettingsSchema.parse(await app.effectiveSettings(companyOf(request), date));
+  });
+}

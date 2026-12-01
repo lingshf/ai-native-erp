@@ -22,12 +22,10 @@ export function companyRepository(
       );
     },
     async currencyScale(currency) {
-      const rows = await db.query("SELECT scale FROM ledger_companies WHERE currency=? LIMIT 1", [
-        currency,
-      ]);
+      const rows = await db.query("SELECT scale FROM currencies WHERE code=? LIMIT 1", [currency]);
       return rows[0] ? Number(rows[0].scale) : null;
     },
-    async insertCompany(company) {
+    async insertCompany(company, at) {
       await db.query("INSERT INTO tenants(tenant_id) VALUES('LOCAL') ON CONFLICT DO NOTHING");
       await db.query(
         "INSERT INTO books(tenant_id,book_id) VALUES('LOCAL','LOCAL') ON CONFLICT DO NOTHING",
@@ -47,6 +45,10 @@ export function companyRepository(
           company.closeMode,
           company.revision,
         ],
+      );
+      await db.query(
+        "INSERT INTO currencies(company_id,code,scale,active,recorded_at) VALUES(?,?,?,1,?)",
+        [company.code, company.currency, company.scale, at],
       );
     },
   };

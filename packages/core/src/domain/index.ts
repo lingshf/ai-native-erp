@@ -24,6 +24,21 @@ export interface AccountFieldIssue {
   readonly path: "code" | "contraOf" | "purpose" | "category" | "normalSide";
   readonly rule: "contraParent" | "contraChildren" | "readOnly";
 }
+/** A rejected FX master-data field (FX-02); HTTP names it `api.error.fx.<rule>`. */
+export interface FxFieldIssue {
+  readonly scope: "fx";
+  readonly path: string;
+  readonly rule:
+    | "format"
+    | "accountingCurrency"
+    | "controlAccount"
+    | "accountUnknown"
+    | "currencyUnknown"
+    | "rateMissing"
+    | "policyMissing"
+    | "accountInUse"
+    | "settingsBackdated";
+}
 export class DomainError extends Error {
   readonly code: DomainErrorCode;
   readonly issue:
@@ -34,6 +49,7 @@ export class DomainError extends Error {
     | TradeCalculationIssue
     | TradeIssue
     | TradeDocumentIssue
+    | FxFieldIssue
     | undefined;
   constructor(
     code: DomainErrorCode,
@@ -44,7 +60,8 @@ export class DomainError extends Error {
       | BusinessIssue
       | TradeCalculationIssue
       | TradeIssue
-      | TradeDocumentIssue,
+      | TradeDocumentIssue
+      | FxFieldIssue,
   ) {
     super(
       code === "OVERFLOW" ? "The exact integer range was exceeded." : "Invalid projection input.",

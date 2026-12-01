@@ -31,6 +31,7 @@ import type { InventoryPageRepository } from "./inventory.ts";
 import type { TradeReportingRepository } from "./trade-reporting.ts";
 import type { TradeInventoryRepository } from "./trade-inventory-repository.ts";
 import type { TaxSettlementRepository } from "./tax-settlement-repository.ts";
+import type { FxRepository } from "./fx-rates.ts";
 import { businessError } from "@erp/core/domain";
 
 export interface PeriodChangeCommand {
@@ -55,11 +56,13 @@ export interface MasterDataRepository
     InventoryPageRepository,
     TradeReportingRepository,
     TradeInventoryRepository,
-    TaxSettlementRepository {
+    TaxSettlementRepository,
+    FxRepository {
   company(code: string): Promise<Company | null>;
   companies(query: PageQuery): Promise<Page<Company>>;
   currencyScale(currency: string): Promise<number | null>;
-  insertCompany(company: Company): Promise<void>;
+  /** Also registers the accounting currency (FX-02). */
+  insertCompany(company: Company, at: string): Promise<void>;
   account(company: string, code: string, at?: string): Promise<Account | null>;
   accounts(company: string, query: PageQuery): Promise<Page<Account>>;
   accountsByCodes(company: string, codes: readonly string[]): Promise<readonly Account[]>;
@@ -121,7 +124,7 @@ export class MasterDataService {
     const scale = await repo.currencyScale(company.currency);
     if (scale !== null && scale !== company.scale) throw new DomainError("CONFLICT");
     const at = this.now();
-    await repo.insertCompany(company);
+    await repo.insertCompany(company, at);
     await repo.history(company.code, "company", company.code, 1, company, at, "");
     for (const account of defaultAccounts()) {
       await repo.saveAccount(company.code, account, 0);
