@@ -843,3 +843,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D811 | 表 | REFAC-46a #570 验收 6 的一次性 D695 额度（只限 #570）：head 构建新增一个不在首屏内的 … | [design/tasks/S36.md:228](tasks/S36.md) |
 | D812 | 表 | 修订 D811（REFAC-46a #570 验收 6，D695 | [design/tasks/S36.md:229](tasks/S36.md) |
 | D813 | 表 | REFAC-46a #570（精确 head `7270db0`，D695）：TL 一次性豁免 D811、D812 要求… | [design/tasks/S36.md:230](tasks/S36.md) |
+| D814 | 表 | INV-17b（#573）：新的盘点契约 schema 只经专用子路径 `@erp/core/contracts/inv`… | [design/tasks/S36.md:231](tasks/S36.md) |
