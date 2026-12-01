@@ -3,7 +3,7 @@
 - Sprint：S37 及以后（[库存设计 §16](../inventory-design.md#16-inv-c-盘点与调整d750d765)；开发排期由 TL 定，D684）　依赖：INV-17　建议分支：`inv-18-stocktake-ui`
 - 冲突域（逐个列文件）：
   - 新增：`packages/web/src/inventory/counts/`（列表、录入、详情、三个对话框、`use-counts.ts`、草稿存储）；
-  - 修改：`packages/web/src/Inventory.tsx`（页签与懒加载入口）、`packages/web/src/ui/inventory-labels.ts`（文案）、`packages/web/src/inventory/inventory-movements.tsx`（单号链接与种类文案）、商品表单（`packages/web/src/trade-master/trade-draft.ts` 与表单组件，复用 `account-picker.tsx`）、`packages/web/src/ui/trade-labels.ts`（两个科目文案）、`docs/user/inventory.md`、`CHANGELOG.md`；
+  - 修改：`packages/web/src/Inventory.tsx`（页签与懒加载入口）、`packages/web/src/ui/inventory-labels.ts`（文案）、`packages/web/src/inventory/inventory-movements.tsx`（单号链接与种类文案）、`docs/user/inventory.md`（含商品表单两个科目字段的说明）、`CHANGELOG.md`；
   - 新增测试：`e2e/inventory-counts.spec.ts`；`scripts/test-shard-weights.json` 视 e2e 分片规则调整；
   - 受影响的 e2e 断言：现有库存页 e2e 若断言页面标题区结构，需随页签更新（开工时 `git grep -n "inventory" e2e/` 列出）；
   - **不涉及**：`packages/web/src/App.tsx`（首屏 ±0 的前提）。
@@ -27,7 +27,7 @@
 4. 拒绝信息按错误码渲染，商品列表最多 20 个并显示“另有 N 个”。
 5. 用户文档与 CHANGELOG 按 §16.14。
 
-用户可见变化：库存页新增“盘点”页签；商品表单（库存商品）新增盘盈、盘亏科目两个必填字段。
+用户可见变化：库存页新增“盘点”页签。商品表单的盘盈、盘亏科目两个字段已由 INV-16 交付（D792），本任务只在用户文档中说明。
 
 ## 导航与历史
 
@@ -45,7 +45,7 @@ e2e 用种子账套（虚构公司 `C1`、商品 `P-001`…，层按 §16.4 例�
 
 ## 范围
 
-盘点视图、商品表单两字段、文案、用户文档、CHANGELOG、e2e、R3。
+盘点视图、文案、用户文档（含 INV-16 已交付的商品表单两字段）、CHANGELOG、e2e、R3。
 
 ## 入口参数与异常
 
@@ -66,9 +66,9 @@ e2e 用种子账套（虚构公司 `C1`、商品 `P-001`…，层按 §16.4 例�
 | 1（INV-AC-43） | 新建 → 载入在库商品 → 网格 Enter 行间移动 → 提交 → 批准（勾选前按钮禁用）→ 移动列表出现盘点单号与种类 → 取消 | e2e | Linux CI | `inventory-counts.spec.ts` |
 | 2（INV-AC-43） | 退回须原因；已退回可“复制为新草稿”；列表按状态筛选 | e2e | Linux CI | 同上 |
 | 3（INV-AC-43） | 拒绝文案（缺科目、缺成本、账面已变、日期、不足、凭证过大、状态）中英各一次 | e2e | Linux CI | 同上 |
-| 4（INV-AC-35） | 库存商品表单缺盘盈/盘亏科目时保存被拒并定位字段 | e2e | Linux CI | 同上 |
+| 4（INV-AC-35） | 从批准被拒（`INVENTORY_COUNT_ACCOUNT_MISSING`）的提示进入商品，补填盘盈、盘亏科目并保存新版本后，再次批准成功（表单本身的验收归 INV-16 验收 5，D792） | e2e | Linux CI | 同上 |
 | 5（INV-AC-43） | R3：见“R3 对话框”；Tab 顺序与焦点循环；差异正负号不靠颜色 | R3 截图 | Windows R3 | 证据要求 |
-| 6（INV-AC-44） | 首屏 ±0；盘点 chunk ≤ 6.0 KB gzip；库存页 chunk ≤ +400 B；文案合计 ≤ +1.8 KB；商品主数据 chunk ≤ +200 B | `bundle-measure.mjs` 输出 | Linux 或 CI-05 依赖包环境 | 证据要求 |
+| 6（INV-AC-44） | 首屏 ±0；盘点 chunk ≤ 6.0 KB gzip；库存页 chunk ≤ +400 B；文案合计 ≤ +1.8 KB（商品主数据 chunk ≤ +200 B 已随表单移入 INV-16，D792） | `bundle-measure.mjs` 输出 | Linux 或 CI-05 依赖包环境 | 证据要求 |
 | 7（INV-AC-47） | 用户文档、CHANGELOG 按 §16.14 | 文档评审 | — | PR diff |
 
 ## 性能考虑

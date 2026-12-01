@@ -1070,7 +1070,7 @@ CREATE TABLE inventory_count_events (
 - **盘点 chunk（新）**：≤ 6.0 KB gzip。估算方法：约 600 行 TSX/TS；现有库存界面 12 个文件 965 行源码整体 gzip 为 8,757 B（约 9.1 B/行，PO 于 `c03abc8` 用 Python `gzip` 级别 9 实测），构建产物去掉类型与注释后更小，按源码比例取上界 600 × 9.1 ≈ 5.5 KB，再留约 10%。
 - **库存页 chunk**：≤ 400 B gzip。页签、懒加载入口、四个种类文案与单号链接，约 30 行。
 - **文案**：约 45 个中英键，原文约 4 KB，按 gzip 0.4 计约 1.6 KB；落在库存页 chunk 还是共享文案 chunk 以 `inventory-labels.ts` 的实际归属为准，预算合计 ≤ 1.8 KB。
-- **商品主数据 chunk**：≤ 200 B gzip（两个科目选择框，复用 `trade-master/account-picker.tsx`）。
+- **商品主数据 chunk**：≤ 200 B gzip（两个科目选择框，复用 `trade-master/account-picker.tsx`；由 INV-16 交付，D792）。
 - 用 `scripts/bundle-measure.mjs` 实测；任何一项超出即停下报 TL，不得事后调预算。
 
 ### 16.13 性能（S10–S14，D764）
@@ -1158,9 +1158,9 @@ CREATE TABLE inventory_count_events (
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [INV-14](tasks/INV-14-stocktake-schema.md) | 迁移 0NN 与执行器映射；盘点存储读写；移动分页左连接；后续组盘点类型；子账分支 | INV-09–13 合并 | `packages/infra/`（不含 bench、http） | 0NN（唯一） | 1 个迁移测试、1 个存储测试 | 否 | 与 INV-15 |
 | [INV-15](tasks/INV-15-stocktake-domain.md) | 纯函数 `domain/inventory-counts.ts`：差异、盘亏计划、盘盈成本、状态转换 | INV-09–13 合并 | `packages/core/src/domain/` | 否 | 1 个单测 | 否 | 与 INV-14 |
-| [INV-16](tasks/INV-16-stocktake-accounts.md) | 商品盘盈、盘亏科目：契约、配置校验、存储映射 | 14 | `packages/core/src/{contracts,domain}/trade-master*`、`packages/infra/src/storage/trade-master.ts` | 否 | 改现有测试 | 否 | 与 INV-15 |
+| [INV-16](tasks/INV-16-stocktake-accounts.md) | 商品盘盈、盘亏科目：契约、配置校验、存储映射、商品表单两字段（D792） | 14 | `packages/core/src/{contracts,domain}/trade-master*`、`packages/infra/src/storage/trade-master.ts`、`packages/web/src/trade-master/{trade-draft.ts,account-picker.tsx}`、`packages/web/src/ui/trade-labels.ts` | 否 | 改现有测试 | 否 | 与 INV-15 |
 | [INV-17](tasks/INV-17-stocktake-application.md) | 契约、提交/批准/退回/取消编排、凭证、指纹、错误码、HTTP | 14、15、16 | `packages/core/src/{contracts,application}/`（新文件为主）、`packages/infra/src/http/` | 否 | 1–2 个集成测试 | 否 | — |
-| [INV-18](tasks/INV-18-stocktake-ui.md) | 库存页盘点视图、商品表单两科目、文案、用户文档、CHANGELOG | 17 | `packages/web/`、`docs/user/`、`CHANGELOG.md` | 否 | 1 个 e2e | 是（R3） | 与 INV-19 |
+| [INV-18](tasks/INV-18-stocktake-ui.md) | 库存页盘点视图、文案、用户文档、CHANGELOG（商品表单两科目已移入 INV-16，D792） | 17 | `packages/web/`、`docs/user/`、`CHANGELOG.md` | 否 | 1 个 e2e | 是（R3） | 与 INV-19 |
 | [INV-19](tasks/INV-19-stocktake-bench.md) | S10–S14 | 17 | `packages/infra/bench/` | 否 | 否 | 否 | 与 INV-18 |
 
 - 凡修改 `scripts/test-shard-weights.json` 的切片按合并顺序串行，后合并者 rebase 后重算权重。
