@@ -29,7 +29,8 @@ export interface InventoryMovement {
   readonly lineId: string | null;
   readonly quantityMicros: number;
   readonly costMinor: number;
-  readonly journalId: string;
+  /** D809: null only on a zero-cost count movement whose count posted no journal. */
+  readonly journalId: string | null;
   readonly reversesSequence: number | null;
   /** INV-09: the credit note of a return or return reversal; null otherwise. */
   readonly creditId: string | null;

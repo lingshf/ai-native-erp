@@ -33,7 +33,13 @@ export interface TradeDocumentIssue {
     | "inventoryCancelOrder"
     | "inventoryCreditUnsupported"
     | "inventoryInsufficientStock"
-    | "inventoryReturnLayerShort";
+    | "inventoryReturnLayerShort"
+    | "inventoryCountState"
+    | "inventoryCountProductInvalid"
+    | "inventoryCountBookChanged"
+    | "inventoryCountAccountMissing"
+    | "inventoryCountCostMissing"
+    | "inventoryCountJournalTooLarge";
 }
 export function tradeDocumentError(
   path: string,

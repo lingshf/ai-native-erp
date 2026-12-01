@@ -115,6 +115,7 @@ const filenames = [
   "026-fx-amounts.sql",
   "027-inventory-counts.sql",
   "028-fx-revaluation.sql",
+  "029-inventory-count-zero-cost.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -129,6 +130,7 @@ const rebuiltParentTables = new Map([
   ["021-inventory.sql", ["trade_products"]],
   ["023-inventory-returns.sql", ["inventory_movements"]],
   ["027-inventory-counts.sql", ["trade_products", "inventory_movements"]],
+  ["029-inventory-count-zero-cost.sql", ["inventory_movements"]],
 ]);
 const inventoryNames = [
   ...["inventory_movements", "inventory_layers", "inventory_consumptions"].map(

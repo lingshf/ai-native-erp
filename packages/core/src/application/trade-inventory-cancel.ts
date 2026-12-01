@@ -46,7 +46,12 @@ export async function planInventoryCancel(
   const products = distinct(movements.map((movement) => movement.product));
   await assertInventoryDate(repo, company, products, day);
   await assertLastGroup(repo, products, movements[0], { kind: "document", id: documentId });
-  const layers = await reversedLayers(repo, company, movements);
+  const sequencesOf = (kind: ReversibleMovement["kind"]) =>
+    movements.filter((movement) => movement.kind === kind).map((movement) => movement.sequence);
+  const layers = await reversedLayers(repo, company, {
+    issues: sequencesOf("issue"),
+    receipts: sequencesOf("receipt"),
+  });
   ctx.dependencies.push({ movements, layers });
   return { kind: "cancel", accountingDate: day, movements, layers };
 }
@@ -66,34 +71,31 @@ export async function assertLastGroup(
     self,
     limit: INVENTORY_LATER_DOCUMENTS_SHOWN,
   });
-  if (later.documents.length || later.credits.length)
+  if (later.documents.length || later.credits.length || later.counts.length)
     throw new TradeInventoryError(INVENTORY_CANCEL_ORDER, "itemId", {
       laterDocuments: later.documents.join(","),
       // Only when present, so a rejection without later credits keeps its INV-03 params.
       ...(later.credits.length ? { laterCredits: later.credits.join(",") } : {}),
+      // §16.8: the count ids, which the count pages resolve to numbers.
+      ...(later.counts.length ? { laterCounts: later.counts.join(",") } : {}),
     });
 }
 
 /** R8: a sale's consumptions are restored, then a purchase's untouched layers are emptied. */
-async function reversedLayers(
-  repo: TradeInventoryRepository,
+export async function reversedLayers(
+  repo: Pick<TradeInventoryRepository, "inventoryConsumptions" | "inventoryLayers">,
   company: string,
-  movements: readonly ReversibleMovement[],
+  moved: { readonly issues: readonly number[]; readonly receipts: readonly number[] },
 ): Promise<InventoryLayerRemaining[]> {
-  const issues = movements.filter((movement) => movement.kind === "issue");
-  const consumptions = await repo.inventoryConsumptions(
-    company,
-    issues.map((issue) => issue.sequence),
-  );
-  const receipts = movements.filter((movement) => movement.kind === "receipt");
+  const consumptions = await repo.inventoryConsumptions(company, moved.issues);
   const sequences = distinct([
     ...consumptions.map((consumption) => consumption.layerSequence),
-    ...receipts.map((receipt) => receipt.sequence),
+    ...moved.receipts,
   ]);
   const before = await repo.inventoryLayers(company, sequences);
   if (before.length !== sequences.length) tradeDocumentError("reference", "reference");
-  const after = receipts.reduce<FifoLayer[]>(
-    (layers, receipt) => reverseReceipt(layers, receipt.sequence).layers,
+  const after = moved.receipts.reduce<FifoLayer[]>(
+    (layers, receipt) => reverseReceipt(layers, receipt).layers,
     restore(before, consumptions),
   );
   return after.map((layer) => ({
