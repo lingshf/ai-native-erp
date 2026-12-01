@@ -43,7 +43,7 @@ beforeEach(async () => {
   backend = sqliteBackend({ filename });
   db = await backend.acquire(false, false);
   await db.query(
-    "INSERT INTO trade_products SELECT company_id,?,'Fictional widget',1,1,valid_from,valid_to,'stock',NULL,revenue_account,allowed_tax_codes,default_dimensions,?,? FROM trade_products WHERE company_id=? AND code='CONSULT'",
+    "INSERT INTO trade_products SELECT company_id,?,'Fictional widget',1,1,valid_from,valid_to,'stock',NULL,revenue_account,allowed_tax_codes,default_dimensions,?,?,NULL,NULL FROM trade_products WHERE company_id=? AND code='CONSULT'",
     [stock, inventoryAccount, await rentExpenseAccount(), company],
   );
 });

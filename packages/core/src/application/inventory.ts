@@ -9,7 +9,11 @@ export type InventoryMovementKind =
   | "purchase_return"
   | "sales_return"
   | "purchase_return_reversal"
-  | "sales_return_reversal";
+  | "sales_return_reversal"
+  | "count_surplus"
+  | "count_shortage"
+  | "count_surplus_reversal"
+  | "count_shortage_reversal";
 export interface InventoryBalance {
   readonly product: string;
   readonly name: string;
@@ -21,9 +25,12 @@ export interface InventoryMovementLine {
   readonly sequence: number;
   readonly kind: InventoryMovementKind;
   readonly accountingDate: string;
-  readonly documentId: string;
-  readonly side: "AP" | "AR";
-  readonly externalNo: string;
+  /** INV-14 (§16.7): the invoice columns are null on count movements, the count columns otherwise. */
+  readonly documentId: string | null;
+  readonly side: "AP" | "AR" | null;
+  readonly externalNo: string | null;
+  readonly countId: string | null;
+  readonly countNumber: string | null;
   readonly quantityMicros: number;
   readonly costMinor: number;
   readonly balanceQuantityMicros: number;

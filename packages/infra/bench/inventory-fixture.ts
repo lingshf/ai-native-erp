@@ -232,9 +232,10 @@ function seedReturnInvoices(filename: string, tools: JournalTools) {
 }
 
 function cloneStockProducts(db: Database.Database) {
-  const product = db.prepare(`INSERT INTO trade_products
+  const product =
+    db.prepare(`INSERT INTO trade_products(company_id,code,name,active,revision,valid_from,valid_to,type,expense_account,revenue_account,allowed_tax_codes,default_dimensions,inventory_account,cogs_account,shrinkage_account,overage_account)
     SELECT company_id,?,?,active,revision,valid_from,valid_to,type,expense_account,revenue_account,
-      allowed_tax_codes,default_dimensions,inventory_account,cogs_account
+      allowed_tax_codes,default_dimensions,inventory_account,cogs_account,shrinkage_account,overage_account
     FROM trade_products WHERE company_id='DEFAULT' AND code=?`);
   const history = db.prepare(`INSERT INTO trade_config_history
     SELECT company_id,kind,?,revision,recorded_at,actor,json_set(snapshot,'$.code',?,'$.data.name',?)

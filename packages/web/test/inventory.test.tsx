@@ -20,6 +20,7 @@ let stock = widget;
 const gadget = { product: "GADGET", name: "Fictional gadget", quantityMicros: 0, valueMinor: 0 };
 const purchase = "00000000-0000-4000-8000-000000000001";
 const sale = "00000000-0000-4000-8000-000000000002";
+// The invoice rows keep the pre-INV-14 wire shape (no count keys); the count row is new.
 const movementsOf = [
   {
     sequence: 1,
@@ -44,6 +45,20 @@ const movementsOf = [
     costMinor: -40000,
     balanceQuantityMicros: 6_000_000,
     balanceValueMinor: 60000,
+  },
+  {
+    sequence: 3,
+    kind: "count_shortage",
+    accountingDate: "2026-06-04",
+    documentId: null,
+    side: null,
+    externalNo: null,
+    countId: "count-1",
+    countNumber: "SC-000001",
+    quantityMicros: -1_000_000,
+    costMinor: -10000,
+    balanceQuantityMicros: 5_000_000,
+    balanceValueMinor: 50000,
   },
 ];
 const layer = (sequence: number, receivedOn: string) => ({
@@ -178,6 +193,11 @@ describe("inventory detail", () => {
     const link = await within(detail).findByRole("link", { name: "AR · S-1" });
     expect(link.getAttribute("href")).toBe(`#/trade-invoices?company=DEFAULT&invoice=${sale}`);
     expect(within(detail).getByText("-4")).toBeTruthy();
+    const count = within(detail).getByText("SC-000001");
+    expect(count.closest("a")).toBeNull();
+    expect(
+      within(count.closest("tr") as HTMLElement).getByText(zh("inv.kind.count_shortage")),
+    ).toBeTruthy();
     expect(within(detail).getAllByText("2026-06-02").length).toBeGreaterThan(0);
     fireEvent.keyDown(detail, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

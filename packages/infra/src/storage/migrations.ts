@@ -113,6 +113,7 @@ const filenames = [
   "024-tax-settlement.sql",
   "025-fx-rates.sql",
   "026-fx-amounts.sql",
+  "027-inventory-counts.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -120,10 +121,12 @@ export const returnsMigrationVersion = filenames.indexOf("023-inventory-returns.
 export const taxMigrationVersion = filenames.indexOf("024-tax-settlement.sql") + 1;
 export const fxMigrationVersion = filenames.indexOf("025-fx-rates.sql") + 1;
 export const fxAmountsMigrationVersion = filenames.indexOf("026-fx-amounts.sql") + 1;
-// Migrations that rebuild a referenced parent table (design/inventory-design.md §7, §15.4 D700).
+export const countsMigrationVersion = filenames.indexOf("027-inventory-counts.sql") + 1;
+// Migrations that rebuild referenced parent tables (design/inventory-design.md §7, §15.4 D700, §16.7 D758).
 const rebuiltParentTables = new Map([
-  ["021-inventory.sql", "trade_products"],
-  ["023-inventory-returns.sql", "inventory_movements"],
+  ["021-inventory.sql", ["trade_products"]],
+  ["023-inventory-returns.sql", ["inventory_movements"]],
+  ["027-inventory-counts.sql", ["trade_products", "inventory_movements"]],
 ]);
 const inventoryNames = [
   ...["inventory_movements", "inventory_layers", "inventory_consumptions"].map(
@@ -149,6 +152,17 @@ const returnsNames = [
   "index:inventory_movements_credit",
   "index:inventory_movements_source",
   "trigger:inventory_movements_return_source",
+];
+const countTables = ["inventory_counts", "inventory_count_lines", "inventory_count_events"];
+export const countsNames = [
+  ...countTables.map((name) => `table:${name}`),
+  "index:inventory_movements_count",
+  ...[
+    ...countTables.flatMap((name) => [`${name}_no_update`, `${name}_no_delete`]),
+    ...["inventory_count_lines_open", "inventory_count_events_decision"],
+    ...["inventory_count_events_cancel", "inventory_movements_count_product"],
+    "inventory_movements_count_event",
+  ].map((name) => `trigger:${name}`),
 ];
 const taxTables = [
   "tax_settlement_settings",
@@ -511,6 +525,7 @@ export async function inspectSchema(
       ...(latest >= taxMigrationVersion ? taxNames : []),
       ...(latest >= fxMigrationVersion ? fxNames : []),
       ...(latest >= fxAmountsMigrationVersion ? fxAmountsNames : []),
+      ...(latest >= countsMigrationVersion ? countsNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");
@@ -556,14 +571,18 @@ async function backfillOrderInvoicing(connection: Connection) {
 // table, and statements before it ran with immediate checks. The reset is explicit because SQLite
 // only clears the pragma at COMMIT, and every later pending migration runs in this same transaction.
 // A self-referencing parent (inventory_movements) is its own child; the Set checks it once.
-async function rebuildingParent(connection: Connection, parent: string, run: () => Promise<void>) {
+async function rebuildingParents(
+  connection: Connection,
+  parents: string[],
+  run: () => Promise<void>,
+) {
   await connection.query("PRAGMA defer_foreign_keys=ON");
   await run();
   const children = await connection.query(
-    "SELECT DISTINCT m.name FROM sqlite_schema m, pragma_foreign_key_list(m.name) f WHERE m.type='table' AND f.\"table\"=? ORDER BY m.name",
-    [parent],
+    `SELECT DISTINCT m.name FROM sqlite_schema m, pragma_foreign_key_list(m.name) f WHERE m.type='table' AND f."table" IN (${parents.map(() => "?").join(",")}) ORDER BY m.name`,
+    parents,
   );
-  for (const table of new Set([parent, ...children.map((row) => String(row.name))])) {
+  for (const table of new Set([...parents, ...children.map((row) => String(row.name))])) {
     const violations = await connection.query(`PRAGMA foreign_key_check("${table}")`);
     if (violations.length) throw new StorageError("SCHEMA_MISMATCH");
   }
@@ -578,8 +597,8 @@ export async function migrateConnection(connection: Connection): Promise<void> {
       filenames[index] === "011-trade-settlements.sql"
         ? await recoverLegacyTradeTerms(connection)
         : [];
-    const parent = rebuiltParentTables.get(filenames[index]);
-    if (parent) await rebuildingParent(connection, parent, () => connection.script(current.sql));
+    const parents = rebuiltParentTables.get(filenames[index]);
+    if (parents) await rebuildingParents(connection, parents, () => connection.script(current.sql));
     else await connection.script(current.sql);
     for (const terms of legacyTerms)
       await connection.query(

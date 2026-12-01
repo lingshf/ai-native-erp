@@ -23,6 +23,10 @@ export const inventoryMovementKindSchema = z.enum([
   "sales_return",
   "purchase_return_reversal",
   "sales_return_reversal",
+  "count_surplus",
+  "count_shortage",
+  "count_surplus_reversal",
+  "count_shortage_reversal",
 ]);
 export const inventoryBalanceQuerySchema = z.strictObject({
   company: companyCodeSchema,
@@ -50,14 +54,20 @@ export const inventoryBalanceSchema = z.strictObject({
   quantityMicros: minor,
   valueMinor: minor,
 });
-/** Signed quantity and cost (in positive, out negative) and the balance after the movement. */
+/**
+ * Signed quantity and cost (in positive, out negative) and the balance after the movement. An
+ * invoice movement names its invoice, a count movement (INV-14, §16.7) its count; the other
+ * source is null. The count keys may be absent, so pre-count invoice rows still parse.
+ */
 export const inventoryMovementLineSchema = z.strictObject({
   sequence,
   kind: inventoryMovementKindSchema,
   accountingDate: day,
-  documentId: z.string().length(36),
-  side: z.enum(["AP", "AR"]),
-  externalNo: z.string().min(1).max(100),
+  documentId: z.string().length(36).nullable(),
+  side: z.enum(["AP", "AR"]).nullable(),
+  externalNo: z.string().min(1).max(100).nullable(),
+  countId: z.string().min(1).max(64).nullish(),
+  countNumber: z.string().length(9).nullish(),
   quantityMicros: signed,
   costMinor: signed,
   balanceQuantityMicros: minor,

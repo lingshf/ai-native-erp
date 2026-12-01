@@ -14,11 +14,12 @@ import type { Connection, Parameters, Row } from "./types.ts";
 
 type Query = Pick<Connection, "query">;
 
-// INV-06 read side (design/inventory-design.md §3, §12). Receipts, sales returns and the reversals
-// of issues and purchase returns add stock (INV-09, §15.4); every other kind removes it. This is
-// the only place that sign is written down.
-const inbound = "m.kind IN ('receipt','issue_reversal','sales_return','purchase_return_reversal')";
-const signedQuantity = `CASE WHEN ${inbound} THEN m.quantity_micros ELSE -m.quantity_micros END`;
+// INV-06 read side (design/inventory-design.md §3, §12). Receipts, sales returns, count surpluses
+// and the reversals of issues, purchase returns and count shortages add stock (INV-09 §15.4,
+// INV-14 §16.7); every other kind removes it. This is the only place that sign is written down.
+const inbound =
+  "m.kind IN ('receipt','issue_reversal','sales_return','purchase_return_reversal','count_surplus','count_shortage_reversal')";
+export const signedQuantity = `CASE WHEN ${inbound} THEN m.quantity_micros ELSE -m.quantity_micros END`;
 const signedCost = `CASE WHEN ${inbound} THEN m.cost_minor ELSE -m.cost_minor END`;
 /** Later than any accounting date: "no asOf" reads every movement. */
 const noCutoff = "9999-12-31";
@@ -37,7 +38,8 @@ const currentOnHand = (products: string) =>
 // The products' on-hand as of a day: signed movements up to it. Trailing parameters: company, day.
 const onHandAsOf = (products: string) =>
   `WITH p AS (${products}) SELECT p.code,p.name,coalesce(sum(${signedQuantity}),0) AS quantity,coalesce(sum(${signedCost}),0) AS value FROM p LEFT JOIN inventory_movements m INDEXED BY inventory_movements_product_date ON m.company_id=? AND m.product_id=p.code AND m.accounting_date<=? GROUP BY p.code ORDER BY p.code`;
-const movementPage = `SELECT m.sequence,m.kind,m.accounting_date,m.document_id,${signedQuantity} AS quantity,${signedCost} AS value,d.side,d.external_no FROM inventory_movements m INDEXED BY inventory_movements_product_date JOIN trade_documents d ON d.company_id=m.company_id AND d.document_id=m.document_id WHERE m.company_id=? AND m.product_id=? AND (m.accounting_date,m.sequence)>(?,?) AND m.accounting_date<=? ORDER BY m.accounting_date,m.sequence LIMIT ?`;
+// Invoice movements show their invoice, count movements their count (§16.7).
+const movementPage = `SELECT m.sequence,m.kind,m.accounting_date,m.document_id,m.count_id,${signedQuantity} AS quantity,${signedCost} AS value,d.side,d.external_no,c.number AS count_number FROM inventory_movements m INDEXED BY inventory_movements_product_date LEFT JOIN trade_documents d ON d.company_id=m.company_id AND d.document_id=m.document_id LEFT JOIN inventory_counts c ON c.company_id=m.company_id AND c.count_id=m.count_id WHERE m.company_id=? AND m.product_id=? AND (m.accounting_date,m.sequence)>(?,?) AND m.accounting_date<=? ORDER BY m.accounting_date,m.sequence LIMIT ?`;
 const balanceThrough = `SELECT coalesce(sum(${signedQuantity}),0) AS quantity,coalesce(sum(${signedCost}),0) AS value FROM inventory_movements m INDEXED BY inventory_movements_product_date WHERE m.company_id=? AND m.product_id=? AND (m.accounting_date,m.sequence)<=(?,?)`;
 const layerPage =
   "SELECT l.*,m.accounting_date FROM inventory_layers l INDEXED BY inventory_layers_open JOIN inventory_movements m ON m.sequence=l.sequence WHERE l.company_id=? AND l.product_id=? AND l.remaining_quantity_micros>0 AND l.sequence>? ORDER BY l.sequence LIMIT ?";
@@ -79,10 +81,11 @@ function movementKind(value: unknown): InventoryMovementKind {
   if (!kind) throw new StorageError("STORAGE_FAILURE");
   return kind;
 }
-function sideOf(value: unknown): "AP" | "AR" {
-  if (value !== "AP" && value !== "AR") throw new StorageError("STORAGE_FAILURE");
+function sideOf(value: unknown): "AP" | "AR" | null {
+  if (value !== null && value !== "AP" && value !== "AR") throw new StorageError("STORAGE_FAILURE");
   return value;
 }
+const nullableStr = (value: unknown) => (value === null ? null : str(value));
 /** The signed lines with the running balance, starting from the balance before the page. */
 function ledgerLines(rows: readonly Row[], opening: Row | undefined): InventoryMovementLine[] {
   let quantity = opening ? int(opening.quantity) : 0;
@@ -94,9 +97,11 @@ function ledgerLines(rows: readonly Row[], opening: Row | undefined): InventoryM
       sequence: int(row.sequence),
       kind: movementKind(row.kind),
       accountingDate: str(row.accounting_date),
-      documentId: str(row.document_id),
+      documentId: nullableStr(row.document_id),
       side: sideOf(row.side),
-      externalNo: str(row.external_no),
+      externalNo: nullableStr(row.external_no),
+      countId: nullableStr(row.count_id),
+      countNumber: nullableStr(row.count_number),
       quantityMicros: int(row.quantity),
       costMinor: int(row.value),
       balanceQuantityMicros: quantity,

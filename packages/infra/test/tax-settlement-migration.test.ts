@@ -8,6 +8,7 @@ import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createSqliteStorage } from "../src/storage/index.ts";
 import {
+  countsNames,
   fxAmountsNames,
   fxNames,
   latestMigrationVersion,
@@ -93,7 +94,7 @@ describe.each(paths)("024 upgrades a posted ledger along the $path from $from", 
     const added = schemaObjects(filename).filter((name) => !before.objects.includes(name));
     expect(added).toEqual(
       from === taxMigrationVersion - 1
-        ? [...taxNames, ...fxNames, ...fxAmountsNames].sort()
+        ? [...taxNames, ...fxNames, ...fxAmountsNames, ...countsNames].sort()
         : expect.arrayContaining(taxNames),
     );
     expect(schemaObjects(filename)).toEqual(schemaObjects(source));

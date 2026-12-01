@@ -11,6 +11,10 @@ export const inventoryMovementKinds = [
   "sales_return",
   "purchase_return_reversal",
   "sales_return_reversal",
+  "count_surplus",
+  "count_shortage",
+  "count_surplus_reversal",
+  "count_shortage_reversal",
 ] as const satisfies readonly InventoryMovementKind[];
 
 /** One row of `inventory_movements`; `sequence` is assigned on insert. */
@@ -20,8 +24,9 @@ export interface InventoryMovement {
   readonly kind: InventoryMovementKind;
   readonly product: string;
   readonly accountingDate: string;
-  readonly documentId: string;
-  readonly lineId: string;
+  /** INV-14 (§16.7): the invoice line; null on count movements. */
+  readonly documentId: string | null;
+  readonly lineId: string | null;
   readonly quantityMicros: number;
   readonly costMinor: number;
   readonly journalId: string;
@@ -30,18 +35,22 @@ export interface InventoryMovement {
   readonly creditId: string | null;
   /** INV-09: the receipt (purchase return) or issue (sales return) a return comes from. */
   readonly sourceSequence: number | null;
+  /** INV-14 (§16.7): the count line of a count movement; null otherwise. */
+  readonly countId: string | null;
+  readonly countLineNo: number | null;
 }
 export type NewInventoryMovement = Omit<InventoryMovement, "sequence">;
 
 /** INV-09 (§15.7): the group a cancellation starts from, excluded from its later groups. */
 export interface InventoryGroupRef {
-  readonly kind: "document" | "credit";
+  readonly kind: "document" | "credit" | "count";
   readonly id: string;
 }
-/** Later invoices (receipts / issues) and later credits (returns), first movement first. */
+/** Later invoices (receipts / issues), credits (returns) and counts, first movement first. */
 export interface InventoryLaterGroups {
   readonly documents: string[];
   readonly credits: string[];
+  readonly counts: string[];
 }
 
 /** One row of `inventory_layers`; `sequence` is the receipt movement that created it. */

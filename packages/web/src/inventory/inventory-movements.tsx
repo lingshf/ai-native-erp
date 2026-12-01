@@ -29,9 +29,13 @@ function MovementRow({
       <td>{line.accountingDate}</td>
       <td>{t(`inv.kind.${line.kind}`)}</td>
       <td>
-        <a href={invoiceHref(company.code, line.documentId)}>
-          {line.side} · {line.externalNo}
-        </a>
+        {line.documentId === null ? (
+          line.countNumber
+        ) : (
+          <a href={invoiceHref(company.code, line.documentId)}>
+            {line.side} · {line.externalNo}
+          </a>
+        )}
       </td>
       <td className="num">{formatMicros(line.quantityMicros, language)}</td>
       <td className="num">{money(line.costMinor)}</td>

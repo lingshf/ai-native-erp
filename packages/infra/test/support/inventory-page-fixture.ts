@@ -17,7 +17,7 @@ const units = (count: number) => count * 1_000_000;
 
 async function addStockProduct(db: Connection, code: string, name: string): Promise<void> {
   await db.query(
-    "INSERT INTO trade_products SELECT company_id,?,?,1,1,valid_from,valid_to,'stock',NULL,revenue_account,allowed_tax_codes,default_dimensions,?,(SELECT expense_account FROM trade_products WHERE company_id=? AND code='RENT') FROM trade_products WHERE company_id=? AND code='CONSULT'",
+    "INSERT INTO trade_products SELECT company_id,?,?,1,1,valid_from,valid_to,'stock',NULL,revenue_account,allowed_tax_codes,default_dimensions,?,(SELECT expense_account FROM trade_products WHERE company_id=? AND code='RENT'),NULL,NULL FROM trade_products WHERE company_id=? AND code='CONSULT'",
     [code, name, inventoryAccount, company, company],
   );
 }
@@ -45,6 +45,8 @@ async function movementOf(db: Connection) {
     reversesSequence: null,
     creditId: null,
     sourceSequence: null,
+    countId: null,
+    countLineNo: null,
     ...changes,
   });
 }
