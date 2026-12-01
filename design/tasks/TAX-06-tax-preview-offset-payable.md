@@ -1,6 +1,6 @@
 # TAX-06 月度税结算：预览返回冲抵留抵与结算后应缴，并在页面显示
 
-- Sprint：S37 及以后（D785 的后续；[税设计 §7](../tax-design.md#7-界面d721)、[R9](../tax-design.md#4-规则表)）　依赖：**TAX-04（#544）合并**；TAX-03 已合并（#532）　建议分支：`tax-06-tax-preview-offset-payable`
+- Sprint：S37 及以后（D785 的后续；[税设计 §7](../tax-design.md#7-界面d721)、[R9](../tax-design.md#4-规则表)）　依赖：**待 TAX-04（#544，尚在评审中）合并后才能开工**；TAX-03 已合并（#532）　建议分支：`tax-06-tax-preview-offset-payable`
 - 冲突域（逐个列文件）：
   - 修改（core）：`packages/core/src/contracts/tax-settlement.ts`（`taxStatementPreviewSchema` 加两字段，`:76-98`）、`packages/core/src/application/tax-settlement-actions.ts`（`TaxStatementView` `:55-67`、`planStatement` 组装 `view` `:127-140`）、`packages/core/src/application/tax-settlement-position.ts`（如需加一个“假设再加一个结算单”的帮助函数，紧挨 `checkedPosition` `:44`）；
   - 修改（web，TAX-04 合并后的文件）：`packages/web/src/tax/statement-section.tsx`（合计行，#544 中 `:133-137`）、`packages/web/src/ui/tax-labels.ts`（`tax.preview.totals` 中英两条）；
