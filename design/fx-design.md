@@ -126,7 +126,7 @@
 
 ### 5.2 凭证
 
-外币发票的凭证行与现在相同（控制科目、收入或费用、税科目），金额为 §5.1 的会计币。每一行另写一条 `journal_line_currency`：原币、原币借贷金额、汇率快照。会计币单据的凭证不写旁表行。（D735）
+外币发票的凭证行与现在相同（控制科目、收入或费用、税科目），金额为 §5.1 的会计币。只有由单据原币换算而来的**交易行**（控制科目、收入或费用（含采购库存品取发票行金额的存货行）、税科目）另写一条 `journal_line_currency`：原币、原币借贷金额、汇率快照。按会计币层成本记账的**历史成本行**（销售出库的销货成本与存货、销售退货回库与冲回、采购退货的存货冲出与差额行）不写；会计币换算为 0 而未写的凭证行也没有旁表行，所以原币借贷不要求平衡。会计币单据的凭证不写旁表行。（D735；细则见 [FX-05](tasks/FX-05-fx-invoice-posting.md#凭证行的原币元数据发票与贷项同一规则)）
 
 税额：按行换算后进税科目；月度税结算按 GL 上的会计币做，不受影响（[税设计](tax-design.md#4-规则表) R2）。
 
@@ -588,7 +588,7 @@ CREATE TABLE fx_revaluation_journals (
 | FX-AC-3 | 币种：未登记币种或停用币种 `FX_CURRENCY_UNKNOWN`；会计币不能停用、不能有汇率 | 集成测试 | 全平台 |
 | FX-AC-4 | 历史重现：开票后录入同日新版本汇率，重新读发票、未结项、凭证，会计币金额与快照不变；新发票取新版本 | 集成测试 | 全平台 |
 | FX-AC-5 | 汇率审计：UPDATE、DELETE 被拒；更正只能新增版本，旧版本可查 | 存储测试 | 全平台 |
-| FX-AC-6 | 外币发票过账：凭证会计币 = 逐行换算之和，借贷平衡；每行有原币旁表；会计币发票不写旁表 | 集成测试 | 全平台 |
+| FX-AC-6 | 外币发票过账：凭证会计币 = 逐行换算之和，借贷平衡；每条交易行（控制、收入或费用、税）恰有一条原币旁表，历史成本行（销货成本、存货出入与退货差额）没有；会计币发票不写旁表 | 集成测试 | 全平台 |
 | FX-AC-7 | 部分结算：§6.2 例 3 两次收款的分录、H/U 份额、已实现 1200 与 3000、第二次重估增量 1800、结清后 U 与会计币余额为 0 | 集成测试 | 全平台 |
 | FX-AC-8 | 核销与 U 冲回：例 4 收益 1000，其应付镜像借记已实现**损失** 1000、凭证平衡；例 5 与例 6（应付镜像）逐行断言科目、借贷方向、金额，及核销后余额；例 3 应付镜像付款借记已实现损失 1200；例 5 取消后各桶恢复；贷项核销到已重估原发票只冲 U、已实现 0、剩余账面 73600（仅此例两边 H 份额相等，已实现为 0）；D776 舍入例（§6.4）：先收 0.95 USD，再以贷项 0.05 USD 结清，断言凭证借 贷项未结项 5、贷 应收发票 4、贷 已实现汇兑收益 1 且平衡，结清后发票 H 为 0，子账与控制科目 GL 一致；例 7a、7b（§6.6）断言每行实际科目（6611、6621、6612）与借贷，收款后各桶余额与 6611、6612、6621 的 GL 余额一致，取消收款后各桶恢复原值；取消与冲销镜像原会计币 | 集成测试 | 全平台 |
 | FX-AC-9 | 现金科目：外币现金科目币种不符 `FX_CASH_CURRENCY`；已有凭证行的科目登记外币 `FX_ACCOUNT_IN_USE` | 集成测试 | 全平台 |
@@ -641,7 +641,7 @@ CREATE TABLE fx_revaluation_journals (
 | [FX-02](tasks/FX-02-fx-rates-schema.md) | 迁移 A；币种、汇率、外币科目、设置的存储、服务与 HTTP | 本设计合并；FX-01 合并（服务调用 `parseRate`，迁移与存储可先行准备）；TAX-02 合并后取号 | 迁移 A、`infra/src/storage/fx-*.ts`、`application/fx-rates*.ts`、`contracts/fx.ts`、`infra/src/http/fx.ts`、`master-data-companies.ts:24-29` | **是（A）** | 是 | 否 |
 | [FX-03](tasks/FX-03-fx-rates-page.md) | 汇率页（币种、汇率版本）、导航、文案 | FX-02 | `packages/web/src/FxRates*.tsx`、`ui/fx-labels.ts`、`App.tsx`、`ui/labels.ts` | 否 | 是（e2e） | 是 |
 | [FX-04](tasks/FX-04-fx-amounts-schema.md) | 迁移 B；旁表读写；核对与账龄读会计币（全部会计币数据结果不变） | FX-02 | 迁移 B、`infra/src/storage/fx-amounts*.ts`、`trade-reporting-reconciliation.ts`、`trade-reporting-projection.ts` | **是（B）** | 是 | 否 |
-| FX-05 | 外币发票、贷项过账；订单开票；入库成本 | FX-01、FX-04 | `application/trade-documents.ts`（≤ +100 净增，见可读性）、`trade-invoice-order-match.ts`、`trade-inventory-receipt.ts`、`domain/trade-calculation-input.ts` | 否 | 是 | 否 |
+| [FX-05](tasks/FX-05-fx-invoice-posting.md) | 外币发票、贷项过账；订单开票；入库成本；账龄合计按币种（D778） | FX-01、FX-04 | `application/trade-documents.ts`（≤ +100 净增，见可读性）、`trade-invoice-order-match.ts`、`trade-inventory-receipt.ts`、`domain/trade-calculation-input.ts` | 否 | 是 | 否 |
 | FX-06 | 外币结算、预收预付、核销、取消冲销；已实现差额 | FX-05 | `application/trade-action-*.ts`、`trade-settlement-*.ts` | 否 | 是 | 否 |
 | FX-07 | 迁移 C；重估三范围；`FX` 适配器；核对计入 `FX` | FX-06 | 迁移 C、`application/fx-revaluation*.ts`、`posting-adapters.ts`、`journals.ts:90`、`trade-reporting-reconciliation.ts:54-57` | **是（C）** | 是 | 否 |
 | FX-08 | 单据币种与汇率、结算、重估页、账龄按币种 | FX-06、FX-07 | `packages/web/src/trade-*`、`FxRevaluation*.tsx` | 否 | 是（e2e） | 是 |
