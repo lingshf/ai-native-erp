@@ -61,12 +61,21 @@
 | 2（46a） | 严格契约不变：脚本遍历 barrel 在合并基导出的每个 zod schema，按名在 head 取到同名 schema（barrel 或子路径），各自 `z.toJSONSchema` 输出逐个相同；barrel 导出名集合在 head = 合并基 − {`openApiDocument`、`verifyOpenApi`、14 个 `xOpenApi`、`tradeOpenApiParts`}；现有契约测试全部通过且断言无改动（只改导入路径） | 脚本输出 + CI | 本机 + CI | 协调者约束 |
 | 3（46a） | 搬移只是搬移：`git diff -M --color-moved` 下 schema 定义行全部为移动；PR 列出所有非移动改动行（导入、导出、子路径） | diff 摘要 | — | D800 |
 | 4（46a） | 域模块无求值期 `toJSONSchema`：`git grep -n toJSONSchema -- packages/core/src/contracts ':!packages/core/src/contracts/openapi'` 无结果 | 命令输出 | — | D800 |
-| 5（46a，可测的首屏下降） | `bundle-measure.mjs` 以确切合并基与 head 测量：首屏 masked gzip-9 **严格下降**，PR 报告 base、head 与差额字节；head 的首屏闭包（manifest）中来自 `packages/core/src/contracts/` 的模块只有 `shell.ts` | 体积报告 + 闭包模块清单 | Windows + Linux CI | 协调者约束、D695 |
+| 5（46a，可测的首屏下降） | `bundle-measure.mjs` 以确切合并基与 head 测量：首屏 masked gzip-9 **严格下降**，PR 报告 base、head 与差额字节；源模块探针（见“首屏源模块探针”）证明 head 首屏闭包中来自 `packages/core/src/contracts/` 的源模块只有 `shell.ts`，base 的同一清单作对照 | 体积报告 + 探针 JSON | Windows + Linux CI | 协调者约束、D695 |
 | 6（46a） | 路由不回退：每条懒路由的“首屏 + 路由新增字节”在 head ≤ 合并基；首屏外单个 chunk 的增长若有，须证明只来自从首屏迁出的契约字节，并在合并前取得协调者按 D695 的一次性额度 | 体积报告 | Windows + Linux CI | D695 |
 | 7（46b） | 边界：裸 `@erp/core/contracts` 与 `/openapi` 在 `packages/web/src` 中零导入，`npm run check:boundaries` 通过，反例被拒 | 命令输出 | CI | D800 |
 | 8（46b） | 体积：首屏 ±0 或下降；每条懒路由“首屏 + 路由新增字节”≤ 合并基，PR 列出各路由差额；增长项同 6 处理 | 体积报告 | Windows + Linux CI | D695 |
 | 9（46b） | 只改 import：除 import 语句与 `check-boundaries.mjs` 外 diff 为空；OpenAPI SHA-256 同 1 | diff 摘要 + SHA-256 | — | D800 |
 | 10 | Full（CI）通过，现有 e2e 断言无改动 | CI | Linux CI | — |
+
+## 首屏源模块探针（验收 5 的证据，只作证据）
+
+Vite manifest 与 `bundle-measure.mjs` 只列 chunk，不列源模块，不能单独证明“首屏只含 `shell.ts`”。所以 46a 的 PR 另做一次只用于取证的构建：
+
+1. 在 `vite build --manifest` 时临时挂一个 Rollup 插件（放 PR 附件或 `scripts/measure/` 下的独立脚本，以 `build.rollupOptions.plugins` 或 Vite `configResolved` 外的命令行配置注入；**不改** `packages/web/vite.config.ts`），在 `generateBundle(_, bundle)` 中对每个 `type === "chunk"` 的输出写出 `{ fileName, modules: Object.keys(chunk.modules)（仓库相对路径，只保留 renderedLength > 0 的模块）}`。
+2. 用同一次构建的 manifest，按 `scripts/measure/bundle-graph.mjs:64` 的 `firstScreenClosure` 求首屏 chunk 集，把 manifest 键映射到 `fileName`，取这些 chunk 的模块并集。
+3. 输出 JSON：首屏 chunk 列表、并集中路径以 `packages/core/src/contracts/` 开头的模块列表。head 上该列表必须恰为 `["packages/core/src/contracts/shell.ts"]`；同时在合并基上跑同一探针，列出 base 的契约模块作对照。
+4. 探针构建只取证，不参与体积测量；体积数字仍以 `bundle-measure.mjs` 的正式构建为准。两次构建的首屏 chunk 文件名集合须相同（同一源码、同一配置），否则探针无效。
 
 ## 性能与体积
 
@@ -80,6 +89,7 @@
 | 1、9 | `npm run openapi -- base.json`、`head.json` 与 `Get-FileHash` | 本机 + CI | 开发 |
 | 2 | 契约比较脚本（放 `scripts/measure/` 或 PR 附件，不进产品代码） | 本机 | 开发 |
 | 5、6、8 | `node scripts/measure/bundle-measure.mjs --base <合并基> --head <head> --work <新目录>` | Windows + Linux CI | 开发、QA |
+| 5 | 首屏源模块探针 JSON（base、head 各一份） | 本机 | 开发；QA 复跑 |
 | 7 | `npm run check:boundaries` | CI | QA |
 | 10 | Full | CI | QA |
 

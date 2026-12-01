@@ -830,3 +830,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D798 | 表 | FX-06 PR 的一次性 D695 额度，按确切合并基测量（masked gzip-9）：含 `fx-interim-`… | [design/tasks/S36.md:215](tasks/S36.md) |
 | D799 | 表 | INV-16 #553 的一次性 D695 额度，只对确切 head `f212e3f`、合并基 `8b3cfa9` 生… | [design/tasks/S36.md:216](tasks/S36.md) |
 | D800 | 表 | REFAC-46（协调者立项，契约 barrel 移出 Web 入口）分两个 PR：46a 把 `health`/`er`… | [design/tasks/S36.md:217](tasks/S36.md) |
+| D801 | 表 | FX-06 #555 的一次性 D695 额度，只对确切 head `536a319`、合并基 `8b3cfa9` 生效… | [design/tasks/S36.md:218](tasks/S36.md) |
