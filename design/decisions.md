@@ -724,7 +724,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D692 | 表 | 经用户授权，v0.23.0（tag 指向 `7ac5841`）与 v0.24.0（tag 指向 `8e09e29`，La… | [design/tasks/S36.md:186](tasks/S36.md) |
 | D693 | 表 | 因 Actions 账单问题，按用户指示把仓库临时改为 public，让 CI 能运行 | [design/tasks/S36.md:187](tasks/S36.md) |
 | D694 | 表 | REFAC-45 占用 D442 本机时段 1，实跑任务书 R3、R4、R6、R7 的 node 驱动、测量和构建 | [design/tasks/S36.md:188](tasks/S36.md) |
-| D695 | 表 | R7 不调用 bundle-measure.mjs 本体，因为它的 buildSide 会无条件执行 npm ci | [design/tasks/S36.md:189](tasks/S36.md)；[design/tasks/INV-17b-stocktake-http.md:81](tasks/INV-17b-stocktake-http.md) |
+| D695 | 表 | R7 不调用 bundle-measure.mjs 本体，因为它的 buildSide 会无条件执行 npm ci | [design/tasks/S36.md:189](tasks/S36.md)；[design/tasks/INV-17b-stocktake-http.md:82](tasks/INV-17b-stocktake-http.md) |
 | D696 | 表 | 贷项行加可选 `movement:"return"` | [design/inventory-design.md:672](inventory-design.md) |
 | D697 | 表 | 采购退货 `purchase_return` 只扣源入库层，按 D650 舍入 | [design/inventory-design.md:673](inventory-design.md) |
 | D698 | 表 | 销售退货 `sales_return` 按消耗逆序、累计配额舍入取成本 | [design/inventory-design.md:674](inventory-design.md) |
@@ -831,7 +831,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D799 | 表 | INV-16 #553 的一次性 D695 额度，只对确切 head `f212e3f`、合并基 `8b3cfa9` 生… | [design/tasks/S36.md:216](tasks/S36.md) |
 | D800 | 表 | REFAC-46（协调者立项，契约 barrel 移出 Web 入口）分两个 PR：46a 把 `health`/`er`… | [design/tasks/S36.md:217](tasks/S36.md) |
 | D801 | 表 | FX-06 #555 的一次性 D695 额度，只对确切 head `536a319`、合并基 `8b3cfa9` 生效… | [design/tasks/S36.md:218](tasks/S36.md) |
-| D802 | 表 | INV-17 拆为两个 PR：17a 应用层编排与凭证，不改契约、不加 HTTP、不改 `application/ind`… | [design/tasks/S36.md:219](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:21](tasks/INV-17a-stocktake-application-core.md) |
-| D803 | 表 | INV-17 拆分细则：① `./application/inventory-counts` 只供服务端使用，不适用“``… | [design/tasks/S36.md:220](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:21](tasks/INV-17a-stocktake-application-core.md) |
+| D802 | 表 | INV-17 拆为两个 PR：17a 应用层编排与凭证，不改契约、不加 HTTP、不改 `application/ind`… | [design/tasks/S36.md:219](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:26](tasks/INV-17a-stocktake-application-core.md) |
+| D803 | 表 | INV-17 拆分细则：① `./application/inventory-counts` 只供服务端使用，不适用“``… | [design/tasks/S36.md:220](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:26](tasks/INV-17a-stocktake-application-core.md) |
 | D804 | 表 | FX-07 #560 的 `packages/core/src/application/fx-errors.ts` 物理… | [design/tasks/S36.md:221](tasks/S36.md) |
 | D805 | 表 | FX-07 #560 的一次性 D695 额度，只对 #560 生效，对比合并基 `81a7bce`：首屏 +921 B… | [design/tasks/S36.md:222](tasks/S36.md) |
+| D806 | 表 | INV-17a 的盘点端口共享主数据 store 的事务：在 `infra/src/storage/master-dat`… | [design/tasks/S36.md:223](tasks/S36.md) |

@@ -1,13 +1,18 @@
 # INV-17a 盘点：应用层编排与凭证（无契约、无 HTTP）
 
-- Sprint：S37 及以后（[库存设计 §16](../inventory-design.md#16-inv-c-盘点与调整d750d765)；开发排期由 TL 定，D684）　依赖：INV-14、INV-15、INV-16（均已合并）　建议分支：`inv-17a-stocktake-core`
+- Sprint：S37 及以后（[库存设计 §16](../inventory-design.md#16-inv-c-盘点与调整d750d765)；开发排期由 TL 定，D684）　依赖：INV-14、INV-15、INV-16（均已合并）；**合并前须在 FX-07 #560 合并后的 main 上 rebase**（D806）　建议分支：`inv-17a-stocktake-core`
 - 基线：[INV-17](INV-17-stocktake-application.md) 的“设计决定”1–5、“入口参数与异常”、验收 1–11 的编号与含义不变；本任务书只划定 17a 的范围、冲突域与验收归属（D802、D803）。
 - 冲突域（逐个列文件）：
   - 新增：
     - `packages/core/src/application/inventory-counts.ts`：编排；
     - `packages/core/src/application/inventory-count-journal.ts`：凭证分组；
     - `packages/core/src/application/inventory-count-repository.ts`：端口类型，只有类型；
-    - `packages/infra/src/storage/inventory-count-repository.ts`：端口的生产实现，组合 INV-14 的 `inventoryCountStore`、现有库存写入与凭证仓储，在同一个 `BEGIN IMMEDIATE` 事务内完成。
+    - `packages/infra/src/storage/inventory-count-repository.ts`：端口的生产实现 `inventoryCountRepository(db)`，组合 INV-14 的 `inventoryCountStore`、现有库存写入与凭证仓储。
+  - 共享主数据 store 的事务（D806）：
+    - 不另开写连接，也不另写事务执行器。端口在主数据 store 的同一个 `BEGIN IMMEDIATE` 事务内运行；
+    - 修改 `packages/infra/src/storage/master-data.ts`：在 store 组合处（`:36-41` 的展开列表）加一行 `...inventoryCountRepository(db),`，不改其他行；
+    - core 侧在新文件 `application/inventory-count-repository.ts` 中另立交叉类型（如 `type InventoryCountStore = MasterDataStore & InventoryCountRepository`），`InventoryCountService` 依赖它；**不改** `application/master-data.ts` 中的 `MasterDataStore` 接口；
+    - #560 也改这些文件所在的主数据组合（`infra/src/storage/master-data.ts`、`core/src/application/master-data.ts`），所以 17a 可以先开发，但合并前必须在 #560 合并后的 main 上 rebase，并在 rebase 后的 head 上重跑验收 13。
   - 修改：
     - `packages/core/src/application/trade-inventory-errors.ts`：错误码表，`:5-17`；
     - `packages/core/src/domain/trade-documents.ts`：`TradeDocumentIssue["rule"]` 联合类型，`:36` 附近，每个新码一个规则名；
@@ -23,11 +28,11 @@
     - HTTP：`packages/infra/src/http/**`；
     - 导出入口：`packages/core/src/application/index.ts`、`packages/core/src/domain/index.ts`。领域模块用相对路径导入，如 `../domain/inventory-counts.ts`；
     - 服务注册与 worker：`application/use-cases.ts`、`infra/src/workers/{entry,executor,protocol}.ts`；
-    - 过账与核对：`application/posting-adapters.ts`、`application/journals.ts`、`infra/src/storage/trade-reporting-reconciliation.ts`、`storage/master-data.ts`、`storage/migrations.ts`；
+    - 过账与核对：`application/posting-adapters.ts`、`application/journals.ts`、`infra/src/storage/trade-reporting-reconciliation.ts`、`storage/migrations.ts`。`storage/master-data.ts` 只允许 D806 那一行展开；
     - 迁移：不加；
     - 热点：`application/trade-documents.ts`、`contracts/trade-documents.ts` 都是 0 增。
 
-  上列不涉及文件都在 FX-07 #560 的改动范围内，或属于 17b。实现中若发现必须改其中任一文件，**停下并报告 TL**，不要自行扩大范围。
+  上列不涉及文件都在 FX-07 #560 的改动范围内，或属于 17b（`storage/master-data.ts` 的一行展开是 D806 定的唯一例外）。实现中若发现必须改其中任一文件，**停下并报告 TL**，不要自行扩大范围。
 - 类型：应用层（core + infra 存储绑定）
 - 优先级：P1（INV-17 的前半）
 
@@ -109,7 +114,7 @@
 | 10（INV-AC-41） | 同 INV-17 验收 10 | 集成 | 全平台 | A `state` |
 | 11（INV-AC-42） | 同 INV-17 验收 11 | 集成 | 全平台 | A `edge` |
 | 12 | 子路径：`@erp/core/application/inventory-counts` 与 `exports` 一致；入口模块（沿相对导入递归）不到达 `application/index.ts`，也不导入 `@erp/core/application`、`@erp/core/contracts` 或任何 `contracts/` 模块（D803 第 1 项） | 单元 | 全平台 | `package-exports.test.ts` |
-| 13 | 冲突域：`git diff --name-only origin/main...HEAD` 只含本任务书“冲突域”所列文件，与 #560 的文件列表交集只有 `scripts/test-shard-weights.json`，且该文件的 diff 块不在文件末尾 | 静态 | 本机 | PR 正文附输出 |
+| 13 | 冲突域：在已含 #560 的 main 上，`git diff --name-only origin/main...HEAD` 只含本任务书“冲突域”所列文件；`infra/src/storage/master-data.ts` 的 diff 只有一行 `...inventoryCountRepository(db),`；`core/src/application/master-data.ts` 无 diff；权重文件的块插在库存存储条目之后，不在文件末尾 | 静态 | 本机 | PR 正文附输出 |
 | 14 | 包边界（D803 第 7 项）：`checkImportBoundaries` 对 `packages/infra/src/storage/inventory-count-repository.ts` 与 `packages/infra/src/workers/entry.ts` 中 `import … from '@erp/core/application/inventory-counts'` 返回空；对 `packages/web/src/app.tsx` 与 `packages/core/src/contracts/health.ts` 中同一导入均报违规；`npm run check:boundaries` 绿，且 17a 的 infra 源码确实导入了该子路径 | 单元 + 静态 | 全平台 | `boundaries.test.ts` |
 
 ## 性能考虑
@@ -143,7 +148,7 @@
 ## 设计自查
 
 - [x] 1 事实断言有来源（见“现状”，按 `2693074`；开工时在实际 base 上复核行号）
-- [x] 2 冲突 PR：#560（FX-07）在途，冲突域已逐个文件避开，唯一交集是权重文件的非相邻块（D803 第 3 项）
+- [x] 2 冲突 PR：#560（FX-07）在途。交集是权重文件的非相邻块（D803 第 3 项），以及主数据 store 组合中的一行展开（D806）；17a 在 #560 合并后 rebase 再合并
 - [x] 3 依赖与 [§16.17](../inventory-design.md#1617-切片) 一致（INV-17 拆为 17a、17b，D802）
 - [x] 4 新增 CSS：不适用
 - [x] 5 转述带原限定语

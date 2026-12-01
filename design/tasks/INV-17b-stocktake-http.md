@@ -31,6 +31,7 @@
   - worker 绑定（`packages/infra/src/workers/executor.ts:264-267`）；
   - HTTP（`packages/infra/src/http/index.ts:20`、`:47`、`:151`）。
 - 这四个文件 FX-07 #560 都会改，所以 17b 排在 FX-07 合并之后（D802）。
+- 17a 已把 `inventoryCountRepository(db)` 展开进主数据 store（D806），所以 `entry.ts` 用同一个 `store` 构造 `InventoryCountService`，不另开连接；17b 不再改 `infra/src/storage/master-data.ts`。
 - REFAC-46a 也改 `contracts/` 与 `packages/core/package.json`。17b 与 46a 谁后合并，谁就 rebase 并采用对方的布局。
 
 ## 设计决定
