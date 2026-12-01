@@ -10,6 +10,7 @@ import type { TradeDocumentService } from "./trade-documents.ts";
 import type { TradeQuoteService } from "./trade-quotes.ts";
 import type { InventoryService } from "./inventory.ts";
 import type { FxService } from "./fx-rates.ts";
+import { taxSettlementLanes, type TaxSettlementApi } from "./tax-settlement.ts";
 
 export type ExecutionLane = "write" | "heavy" | "light";
 export interface ApplicationServices {
@@ -53,6 +54,7 @@ export interface ApplicationServices {
     | "effectiveSettings"
     | "saveSettings"
   >;
+  tax: TaxSettlementApi;
   masterData: Pick<
     MasterDataService,
     | "initialize"
@@ -134,6 +136,7 @@ export const applicationLanes = {
     effectiveSettings: "light",
     saveSettings: "write",
   },
+  tax: taxSettlementLanes,
   masterData: {
     initialize: "write",
     createCompany: "write",

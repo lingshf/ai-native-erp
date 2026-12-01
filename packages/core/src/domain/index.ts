@@ -41,9 +41,27 @@ export interface FxFieldIssue {
     | "profitAndLossAccount"
     | "distinctAccounts";
 }
+
+/** TAX-03: monthly tax settlement rejections; `rule` names the tax design §4 error code. */
+export interface TaxSettlementIssue {
+  readonly scope: "taxSettlement";
+  readonly path: string;
+  readonly rule:
+    | "shape"
+    | "accountMissing"
+    | "accountInvalid"
+    | "settingsLocked"
+    | "date"
+    | "tooLarge"
+    | "stale"
+    | "paymentExceeds"
+    | "notLatest"
+    | "settingsBoundary";
+}
 export class DomainError extends Error {
   readonly code: DomainErrorCode;
   readonly issue:
+    | TaxSettlementIssue
     | AccountFieldIssue
     | DimensionFieldIssue
     | JournalFieldIssue
@@ -56,6 +74,7 @@ export class DomainError extends Error {
   constructor(
     code: DomainErrorCode,
     issue?:
+      | TaxSettlementIssue
       | AccountFieldIssue
       | DimensionFieldIssue
       | JournalFieldIssue

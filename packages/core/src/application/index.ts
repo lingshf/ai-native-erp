@@ -45,3 +45,8 @@ export type { AccountCurrency, FxCurrency, FxCurrencyRepository } from "./fx-cur
 export * from "./fx-rates.ts";
 export * from "./fx-settings.ts";
 export { FxError, type FxReason } from "./fx-errors.ts";
+export * from "./tax-settlement-errors.ts";
+export * from "./tax-settlement.ts";
+export type * from "./tax-settlement-requests.ts";
+export type { TaxEventView } from "./tax-settlement-position.ts";
+export type * from "./tax-settlement-actions.ts";
