@@ -7,7 +7,7 @@
   - 新增：`packages/core/src/application/trade-invoice-fx.ts`（取汇率、逐行换算、凭证行原币汇总、旁表写入参数；热点外的全部外币逻辑）；
   - 修改（共享单文件）：`packages/core/src/application/fx-errors.ts`（加 `FX_RATE_STALE`、`FX_REPORT_CURRENCY_LIMIT`、`FX_AMOUNT_ZERO`）、`packages/core/src/domain/index.ts`（`FxFieldIssue` 规则加 `rateStale`、`currencyLimit`、`amountZero`）、`packages/core/src/contracts/trade-documents.ts`（`fx` 只读块、确认的 `rate`）、`packages/core/src/contracts/journals.ts`（计划行可选 `fx`）、`packages/core/src/contracts/trade-reporting.ts`（`totals` 改为按币种分组，D778）；
   - 修改（D778 消费方）：`packages/infra/src/storage/trade-reporting.ts`（`:31-58` 合计 SQL）、`packages/web/src/trade-reports/use-company-reports.ts:53`、`packages/web/src/trade-reports/open-items-view.tsx:7,68-74`、`packages/infra/bench/trade-http.ts:277,418-446`、`packages/infra/test/support/trade-reporting-legacy.ts:111-140`；
-  - 修改（外币金额的过渡显示，见“网页过渡显示”）：新增 `packages/web/src/trade-money.ts`；`TradeReports.tsx:94`、`trade-reports/open-items-view.tsx:42,112-114`、`trade-reports/item-detail.tsx:16`、`TradeInvoiceDetail.tsx:157`、`trade-invoices/invoice-list-table.tsx:68`、`TradeSettlements.tsx:110`、`TradeAdjustments.tsx:111`、`trade-orders/order-workspace.tsx:40`、`trade-quotes/quote-workspace.tsx:23`、`trade-quotes/quote-entry.tsx:64`；中英文案；
+  - 修改（外币金额的过渡显示，见“网页过渡显示”）：新增 `packages/web/src/trade-money.ts`；`TradeReports.tsx:94`、`trade-reports/open-items-view.tsx:42,112-114`、`trade-reports/item-detail.tsx:16`、`TradeInvoiceDetail.tsx:157`、`trade-invoices/invoice-list-table.tsx:68`、`TradeSettlements.tsx:110`、`TradeAdjustments.tsx:111`、`trade-orders/order-workspace.tsx:40`、`trade-quotes/quote-workspace.tsx:23`、`trade-quotes/quote-entry.tsx:64`；调整页的动作守卫 `trade-adjustments/action-fields.tsx:42-76`（`ItemSelect`）、`action-command-bar.tsx`、`use-action-entry.ts`；中英文案；
   - 现有测试 `packages/web/test/trade-reports.test.tsx`、`packages/infra/test/application/trade-documents.test.ts` 中的合计断言；
   - 新增测试：`packages/infra/test/fx-invoice-posting.test.ts`、`packages/infra/test/fx-credit-posting.test.ts`、`packages/infra/test/fx-aging-totals.test.ts`、`packages/infra/test/http/fx-invoice.test.ts`、`packages/web/test/fx-interim-display.test.tsx`；`scripts/test-shard-weights.json` 追加；
   - **不涉及**：结算、预收预付、核销、取消、冲销的外币换算（FX-06）；重估与 `FX` 适配器（FX-07）；页面上的币种与汇率、账龄按币种显示（FX-08）；迁移。
@@ -42,7 +42,7 @@
 1. 计算：共享计算器按原币与原币精度算全部金额（现有行为）。
 2. 取汇率：类型 `spot`，业务日 = 发票 `accountingDate`。没有汇率时，预览报 `FX_RATE_MISSING`，不写任何表。
 3. 换算：用 FX-01 `convertLines` 逐行、逐构成换算（净额、可抵扣税、不可抵扣税）。单据会计币合计 = 各行之和，不对合计再换算。换算溢出按现有“金额越界”拒绝（与原币计算越界同一错误与路径）。换算后为 0 的金额按下面“零换算”处理。
-4. 凭证：沿用现有凭证计划，计划里的金额换成会计币。每条凭证行的原币借贷，等于并入该行的各构成的原币之和，与会计币按同一个行键汇总：控制科目行是全部行，收入或费用行与税科目行按现有键。每条凭证行写一条 `journal_line_currency`，带原币借贷与汇率快照。凭证仍须平衡；逐行换算使会计币天然平衡，所以不做尾差调整。
+4. 凭证：沿用现有凭证计划，计划里的金额换成会计币。每条**交易行**的原币借贷，等于并入该行的各构成的原币之和，与会计币按同一个行键汇总：控制科目行是全部行，收入或费用行（含外币采购库存品的存货行，它取发票行金额）与税科目行按现有键。凭证仍须平衡；逐行换算使会计币天然平衡，所以不做尾差调整。哪些行带原币见下面“凭证行的原币元数据”。
 5. 写入（同一事务，用 FX-04 的写入函数）：
    - `fx_document_amounts`：快照与会计币 net/tax/gross；
    - `fx_document_line_amounts`：逐行；
@@ -59,6 +59,13 @@
    - **新确认**（没有该键的单据）：才重新取汇率。没有汇率报 `FX_RATE_MISSING`；选中的（生效日，版本）与请求不同报 `FX_RATE_STALE`（`CONFLICT`，`params` 为 `currency`、`date`）；然后才做现有的指纹比较。都不写任何表。
    - 这样“汇率变了”与“其他输入变了”可以区分，重放也不受之后录入的汇率影响。
 9. 订单开票：订单币 = 发票币（现有校验）。汇率取开票业务日即期，与订单日无关（§5.3）。
+
+### 凭证行的原币元数据（发票与贷项同一规则）
+
+- **交易行**带原币：由单据原币金额换算而来的行，即控制科目行、收入或费用行（AP 库存品发票上取发票行金额的存货行也是这一类）、税科目行。每条交易行写一条 `journal_line_currency`（原币借贷 + 汇率快照），计划行带 `fx`。
+- **历史成本行**不带原币：销售发票的出库（`inventoryIssuePostings`，`trade-inventory-journal.ts:37`，销货成本借、存货贷）、销售退货的回库与销货成本冲回、采购退货的存货冲出与差额行（`inventoryReturnPostings` `:83`，经 `trade-inventory-return.ts:186-212`）。它们按会计币层成本记账，与汇率无关：不写 `journal_line_currency`，计划行没有 `fx` 键。
+- 采购退货时，传给退货计算的“价格”（`trade-action-credit-line.ts:56,72` 的 `price`）是该行按继承快照换算的会计币费用（净额 + 不可抵扣税），差额规则（D697）照旧。
+- 因为历史成本行和会计币为 0 的行（见“零换算”）都没有原币，`journal_line_currency` 的原币借贷不要求平衡；它们是逐行附注，平衡只看会计币。
 
 ### 零换算（发票与贷项同一规则）
 
@@ -115,12 +122,17 @@ API 照常返回外币行（不隐藏、不改契约）。网页在 FX-08 之前
 - 外币行照常列出（单号、伙伴、日期、状态可见），金额单元格显示“—”和币种代码（如“— JPY”），并在列表上方出一条提示：“含外币单据，外币金额暂不显示”/“Includes foreign-currency documents; their amounts are not shown yet”。账龄表头的 `company.currency` 只适用于会计币行。
 - 明细（未结项明细 `item-detail.tsx`、发票详情）：外币单据的金额区显示同一提示，不显示数字；其他字段照常。
 - 订单、报价：外币单据在工作区只读打开，金额区显示提示，保存与过账命令禁用（网页还不能录入外币，FX-08 加入）。
-- 结算与调整页：外币未结项照常列出但金额显示“—”，选择它会被服务端守卫拒绝（见上节），网页不另做判断。
+- 结算页：外币未结项照常列出，金额显示“—”加币种代码；结算的币种拒绝仍由服务端给出。
+- 调整页（贷项、核销、取消、冲销）：服务端只在 FX-06 前拒绝核销、取消、冲销，**贷项在服务端是允许的**（HTTP 可用，见验收 7），但网页在 FX-08 前不能正确显示外币贷项的金额与行。所以网页对外币未结项禁用全部调整动作：
+  - `ItemSelect` 中外币项的选项设 `disabled`，文字为“单号 · 伙伴 · 类型 · — USD · v版本”；
+  - 选择框下方出一条中英文提示：“外币单据的调整（含贷项）在 FX-06 后可用”/“Adjustments on foreign-currency documents, including credits, are available after FX-06”，`role="status"`；
+  - 从 `sessionStorage` 恢复的草稿或待确认请求若引用外币项（`action-draft.ts:55-64`），预览与过账按钮禁用，显示同一提示，“清除”仍可用；
+  - 服务端行为不变。FX-06 放开核销等动作时，同时移除本条网页守卫中对应的部分；贷项的网页入口在 FX-08 能显示外币金额后放开。
 - 这些都是过渡行为，FX-08 换成按币种精度显示，并删除提示。
 
 ## 用户可见变化
 
-- 页面不能录入外币（在 FX-08）。经 HTTP 录入的外币单据在页面上照常列出，金额显示“—”加币种代码，并有一条中英文提示（见“网页过渡显示”）；会计币单据的显示不变。
+- 页面不能录入外币（在 FX-08）。经 HTTP 录入的外币单据在页面上照常列出，金额显示“—”加币种代码，并有一条中英文提示；调整页对外币单据禁用贷项等全部动作并提示“FX-06 后可用”（见“网页过渡显示”）。会计币单据的显示与操作不变。
 - HTTP 可以录入外币发票、订单、报价，以及外币发票的贷项；预览与详情带 `fx` 块。
 - 账龄报表的 `totals` 变为按币种分组的数组（契约变更，网页与 bench 同步）。
 - 外币未结项上的核销、取消、冲销在 FX-06 前被拒。
@@ -160,17 +172,17 @@ API 照常返回外币行（不隐藏、不改契约）。网页在 FX-08 之前
 | --- | --- | --- | --- | --- |
 | 1 | 币种：法人会计币 EUR，登记启用 USD（精度 2）与 JPY（精度 0）。USD 订单、USD 报价、JPY 订单创建与定价成功，原币按各自精度；未登记 `GBP` 与停用币种在订单、报价、发票上都报 `FX_CURRENCY_UNKNOWN`，无写入；EUR 单据的响应与基线逐字段相同 | 集成测试 | 全平台 | FX-AC-3 |
 | 2 | 取汇率：§4.4 例，7-03 的发票取版本 1，7-06 的发票取版本 2；没有汇率的业务日预览报 `FX_RATE_MISSING`，`params` 为 `currency`、`date`，单据、凭证、未结项、七张旁表行数不变 | 集成测试 | 全平台 | FX-AC-2 |
-| 3 | 过账（§5.1 例 1）：USD 发票一行净额 1,000.00、税 200.00，即期 0.91234567。凭证会计币控制 109482、收入 91235、税 18247，借贷平衡；每条凭证行有一条 `journal_line_currency`，原币借贷等于并入该行的原币之和（控制 120000、收入 100000、税 20000），快照指向所用汇率行；`fx_document_amounts`（109482 = 91235 + 18247）、`fx_document_line_amounts`、`fx_item_amounts`（H = 109482）各一行；`open_items` 金额为 USD 原币。多行发票（三行、两个税码、两个维度）：会计币合计 = 逐行之和，不等于合计直接换算时以逐行为准；JPY 例 2 得 6123。同一夹具的 EUR 发票：七张旁表无新行 | 集成测试 | 全平台 | FX-AC-6、FX-AC-1 |
+| 3 | 过账（§5.1 例 1）：USD 发票一行净额 1,000.00、税 200.00，即期 0.91234567。凭证会计币控制 109482、收入 91235、税 18247，借贷平衡；每条凭证行（全是交易行）有一条 `journal_line_currency`，原币借贷等于并入该行的原币之和（控制 120000、收入 100000、税 20000），快照指向所用汇率行；`fx_document_amounts`（109482 = 91235 + 18247）、`fx_document_line_amounts`、`fx_item_amounts`（H = 109482）各一行；`open_items` 金额为 USD 原币。多行发票（三行、两个税码、两个维度）：会计币合计 = 逐行之和，不等于合计直接换算时以逐行为准；JPY 例 2 得 6123。同一夹具的 EUR 发票：七张旁表无新行 | 集成测试 | 全平台 | FX-AC-6、FX-AC-1 |
 | 4 | 过期、重放与重现：（a）预览后，同一生效日录入新版本汇率，新确认报 `FX_RATE_STALE`，无写入；按新预览确认成功并取新版本。（b）外币确认缺 `rate`、会计币确认带 `rate` 各报 400；请求体带整个 `fx` 块（多余键）报 400。（c）精确重放：外币确认成功后录入同日新版本，用同一 `idempotencyKey`、命令、指纹、`rate` 重发，返回与第一次逐字节相同的回执，不报 `FX_RATE_STALE`，所有表行数不变。（d）改键重放：同一 `idempotencyKey`、命令、指纹，但 `rate` 改为新版本，报现有 idempotency 冲突，无写入。（e）过账后重新读发票详情、未结项、凭证与旁表，会计币金额与快照不变；新发票取新版本 | 集成测试 | 全平台 | FX-AC-4、§4.3 |
 | 5 | 兼容：一组固定的会计币发票命令，预览指纹等于在 base（未改代码）上算出的值（测试内记录的常量）；用 base 写下的回执在本片上重放，返回逐字节相同。现有 Full 中发票、订单、报价、贷项与核对测试的断言与期望值一字不改并通过；账龄测试中只有读取 `totals` 形状的断言改为读 `totals[0]`（并断言 `totals.length === 1`、`totals[0].currency` 为会计币），各金额期望值不变。PR 中列出每一处改动的断言（文件:行），评审逐条核对只改了形状 | 集成测试 + 现有 Full | 全平台 | D735 |
 | 6 | 订单开票：USD 订单（订单日 7-01）在 7-06 开票，取 7-06 适用的汇率；订单币 USD、发票币 EUR 报现有的币种不符；部分开票两次各取自己业务日的汇率 | 集成测试 | 全平台 | §5.3 |
 | 7 | 贷项：USD 应收发票 1,000.00（0.90，H 90000），之后录入 0.95 的汇率；对它开 200.00 USD 贷项。贷项会计币 18000（继承 0.90，不读新汇率），凭证行有 `journal_line_currency`；贷项未结项 `fx_item_amounts` H = 18000，引用原汇率行；没有新的 `fx_document_amounts` 行；原发票的旁表行与 H 不变。汇率不可删（迁移 025 拒绝，且发票与贷项都以 FK 引用），也构造不出“发票之后没有适用汇率”的日期（`selectRate` 取生效日 ≤ 业务日的最新一条，`fx.ts:163-176`，发票的汇率对之后的日期一直适用），所以这样证明不读汇率：（i）包装 `repo.effectiveFxRate` 计数，贷项预览与确认期间调用 0 次，同一测试中发票预览调用 ≥ 1 次作为正对照；（ii）保留上面“之后录入 0.95”的断言：贷项仍是 18000，引用原汇率行。三行贷项的会计币 = 逐行换算之和 | 集成测试 | 全平台 | §6.4、D737 |
-| 8 | 入库成本：USD 采购发票一行库存品，净额 500.00、不可抵扣税 50.00，汇率 0.90。层成本 = 45000 + 4500 = 49500（会计币）；随后对它开采购贷项退货，存货按来源层成本冲出，无汇兑分录；存货核对差额 0 | 集成测试 | 全平台 | FX-AC-16 |
+| 8 | 入库成本：USD 采购发票一行库存品，净额 500.00、不可抵扣税 50.00，汇率 0.90。层成本 = 45000 + 4500 = 49500（会计币）；这张发票的存货行是交易行，带 `journal_line_currency`。随后对它开采购贷项退货，存货按来源层成本冲出，无汇兑分录；存货核对差额 0。**原币元数据的行集合**（按凭证行号精确断言：`journal_line_currency` 的行号集合 = 交易行集合）：（a）该 USD 采购发票：恰为 {控制、存货（发票行金额）}，无可抵扣税时无税行；（b）USD 销售发票一行库存品（出库层成本 30000）：凭证为 {控制、收入、税、销货成本、存货}，`journal_line_currency` 恰为 {控制、收入、税}；（c）对（b）开销售退货贷项：恰为 {控制、收入、税} 的冲回行，回库存货与销货成本冲回行无；（d）对（a）开采购退货贷项：恰为 {控制}（有可抵扣税时加税行），存货冲出与差额行无；四种情况下计划行的 `fx` 键按同一集合出现 | 集成测试 | 全平台 | FX-AC-16 |
 | 9 | 守卫：对外币发票做核销（与另一 USD 项）、取消、冲销，各报 `tradeDocumentError(…, "currency")`，无写入；外币发票上收款（结算）与 USD 预收仍报现有币种错误；同一夹具里 EUR 项的这些动作照常成功 | 集成测试 | 全平台 | §15 FX-06 边界 |
 | 10 | 核对：第 3、7、8 条之后，AP、AR 核对差额 0（会计币余额来自 FX-04 的旁表公式），`otherSourceMinor` 不变 | 集成测试 | 全平台 | FX-AC-15（发票与贷项部分） |
 | 11 | 账龄合计（D778）：EUR 会计币，范围内有 EUR、USD、JPY 未结项，以及一个已结清的 GBP 项。`totals` 依次为 EUR、JPY、USD 三组，每组只含本币种的金额，没有 GBP 组；`party`、`side` 过滤后组随之变化；只有 EUR 数据时，恰好一组，值等于改动前 `totals` 的各字段；空范围是一个全 0 的 EUR 组；第二页的 `totals` 与第一页相同。上限：999 个有余额的外币通过，1,000 个报 `FX_REPORT_CURRENCY_LIMIT`，`params.count` = `"1000"`（测试库可直写未结项与旁表行） | 存储测试 + 集成测试 | 全平台 | D778、§11 |
 | 12 | HTTP（经真实 worker 执行器）：外币发票预览与确认成功各一条，响应带 `fx` 块且按契约解析；`FX_CURRENCY_UNKNOWN`、`FX_RATE_MISSING`、`FX_RATE_STALE`、`FX_REPORT_CURRENCY_LIMIT`、`FX_AMOUNT_ZERO` 各一条，状态码与 `params`（`currency`、`date`、`count`）跨 worker 后仍在；账龄响应按新契约解析 | HTTP 测试 | 全平台 | FX-AC-18 |
-| 13 | 网页过渡显示：会计币 EUR（精度 2），模拟响应含 EUR 项与 JPY 项（JPY 原币 6123，精度 0）。（a）账龄 KPI 只等于 EUR 组；（b）账龄行：JPY 行列出，金额单元格为“— JPY”，页面任何位置都不出现按 EUR 精度格式化的 61.23 或 6,123.00，提示文字中英文各出现一次；EUR 行显示与现在相同；（c）未结项明细与发票详情：JPY 项显示提示、不显示金额；（d）发票列表、结算、调整页的 JPY 行金额为“—”；（e）订单、报价工作区打开 JPY 单据为只读，保存与过账命令禁用；（f）只有 EUR 数据时不出现提示，现有网页测试全部通过；（g）键盘：提示可被读屏读到（`role="status"`），只读状态下 Tab 顺序跳过禁用命令 | 组件测试 | 全平台 | D778、§11 |
+| 13 | 网页过渡显示：会计币 EUR（精度 2），模拟响应含 EUR 项与 JPY 项（JPY 原币 6123，精度 0）。（a）账龄 KPI 只等于 EUR 组；（b）账龄行：JPY 行列出，金额单元格为“— JPY”，页面任何位置都不出现按 EUR 精度格式化的 61.23 或 6,123.00，提示文字中英文各出现一次；EUR 行显示与现在相同；（c）未结项明细与发票详情：JPY 项显示提示、不显示金额；（d）发票列表、结算、调整页的 JPY 行金额为“—”；（e）订单、报价工作区打开 JPY 单据为只读，保存与过账命令禁用；（f）只有 EUR 数据时不出现提示，现有网页测试全部通过；（g）键盘：提示可被读屏读到（`role="status"`），只读状态下 Tab 顺序跳过禁用命令；（h）调整页：动作为贷项时，USD 发票的选项为 `disabled`，EUR 发票可选并能预览；FX-06 提示中英文各出现一次；向 `sessionStorage` 写入引用 USD 项的贷项草稿后打开页面，预览与过账按钮禁用、提示出现、“清除”可用；核销、取消、冲销同样禁用外币项；模拟服务端断言没有发出任何外币项的预览或确认请求 | 组件测试 | 全平台 | D778、§11 |
 | 14 | bench：`trade-http.ts` 按数组比较合计。合并前，在 PR 头上手动触发一次 `bench.yml`（`workflow_dispatch`，`ref` = PR 分支），作业 `trade-http` 成功、各场景 `pass`；合并后，一次检出 SHA 包含合并提交的实际运行（判定同 FX-04 验收 9），`trade-http` 与 `inventory` 作业成功。交接附两次运行号 | bench | Linux CI | FX-AC-21 F5 |
 | 16 | 零换算：（a）USD 发票一行 0.01、免税，汇率 0.1（EUR 精度 2）：预览与确认都报 `FX_AMOUNT_ZERO`（`params.currency` = `USD`），单据、凭证、未结项、旁表行数不变；贷项同理（对一张正常 USD 发票开 0.01 贷项）。（b）USD 发票两行：行 1 净额 100.00、税 0.01，行 2 净额 0.01、免税，汇率 0.1：凭证控制行只有行 1（1000），收入行 1000，无税行、无行 2 的行；借贷平衡；每条已写凭证行有 `journal_line_currency`，没有凭证行的原币不写；`fx_document_line_amounts` 两行都在（行 1 税为 0、行 2 全 0），`fx_document_amounts` gross 1000，H = 1000；`controlIndexes` 指向的控制行即未结项控制行。（c）同样的情形用贷项再做一次。（d）税务读数与总账一致（税为 0） | 集成测试 | 全平台 | FX-AC-6、FX-04 约束 |
 | 15 | 规模：`trade-documents.ts` 净增 ≤ 100 行；新文件 ≤ 300 行；新函数 ≤ 80 行、嵌套 ≤ 3 层 | 评审 | — | §15、路线图 §5 |
