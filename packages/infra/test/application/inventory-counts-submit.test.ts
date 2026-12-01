@@ -82,9 +82,12 @@ describe("INV-17a submit (real SQLite)", () => {
     );
   });
 
-  it("submit: unknown, non-stock and inactive products are PRODUCT_INVALID with a reason", async () => {
-    const productInvalid = (product: string, reason: string) =>
-      inventoryRejection("INVENTORY_COUNT_PRODUCT_INVALID", "lines.0.product", { product, reason });
+  it("submit: unknown, non-stock and inactive products are PRODUCT_INVALID with a product state", async () => {
+    const productInvalid = (product: string, productState: string) =>
+      inventoryRejection("INVENTORY_COUNT_PRODUCT_INVALID", "lines.0.product", {
+        product,
+        productState,
+      });
     await expectRefusedSubmit([counted("MISSING", "1")], productInvalid("MISSING", "unknown"));
     await expectRefusedSubmit([counted("CONSULT", "1")], productInvalid("CONSULT", "notStock"));
     const before = await countRows();

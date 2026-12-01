@@ -71,17 +71,18 @@ async function requireStockProducts(
   const byCode = new Map(configs.map((config) => [config.code, config]));
   products.forEach((product, index) => {
     const config = byCode.get(product);
-    const reason = !config
+    // Not `reason`: HTTP returns the error code as params.reason (INV-17b decision 3).
+    const productState = !config
       ? "unknown"
       : config.data.type !== "stock"
         ? "notStock"
         : tradeEffective(config, day)
           ? null
           : "inactive";
-    if (reason)
+    if (productState)
       throw new TradeInventoryError(INVENTORY_COUNT_PRODUCT_INVALID, `lines.${index}.product`, {
         product,
-        reason,
+        productState,
       });
   });
 }

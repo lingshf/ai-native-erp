@@ -19,6 +19,7 @@
     "./contracts/fx": "./src/contracts/fx.ts",
     "./contracts/fx-revaluation": "./src/contracts/fx-revaluation.ts",
     "./contracts/inventory": "./src/contracts/inventory.ts",
+    "./contracts/inventory-counts": "./src/contracts/inventory-counts.ts",
     "./contracts/journals": "./src/contracts/journals.ts",
     "./contracts/legacy": "./src/contracts/legacy.ts",
     "./contracts/period-close": "./src/contracts/period-close.ts",

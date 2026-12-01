@@ -1,7 +1,13 @@
 // INV-17a (inventory design §16, INV-17 decisions 1–5): the stocktake service. Submit snapshots
 // the book; approve and cancel check in the fixed order, compare the preview fingerprint, then
 // write journal → event → movements → layers → consumptions in one store transaction (D656).
-import { DomainError, journalError, tradeDocumentError, tradeEffective } from "@erp/core/domain";
+import {
+  DomainError,
+  journalError,
+  type Page,
+  tradeDocumentError,
+  tradeEffective,
+} from "@erp/core/domain";
 import { type CountAction, countDifference, nextCountState } from "../domain/inventory-counts.ts";
 import {
   type CountDifferenceLine,
@@ -16,10 +22,13 @@ import type {
   CancelInventoryCount,
   InventoryCountEventKind,
   InventoryCountLine,
+  InventoryCountLinesQuery,
+  InventoryCountPageQuery,
   InventoryCountPreview,
   InventoryCountRecord,
   InventoryCountScope,
   InventoryCountStore,
+  InventoryCountSummary,
   RejectInventoryCount,
   SubmitInventoryCount,
 } from "./inventory-count-repository.ts";
@@ -97,6 +106,27 @@ export class InventoryCountService {
         reason: command.reason,
       });
       return found(await repo.readCount(count.company, count.countId));
+    });
+  }
+  /** INV-17b: the reads behind the HTTP list, detail and lines endpoints. */
+  list(company: string, query: InventoryCountPageQuery): Promise<Page<InventoryCountSummary>> {
+    return this.store.read(async (repo) =>
+      repo.countPage(found(await repo.company(company)).code, query),
+    );
+  }
+  detail(company: string, countId: string): Promise<InventoryCountRecord> {
+    return this.store.read(async (repo) =>
+      found(await repo.readCount(found(await repo.company(company)).code, countId)),
+    );
+  }
+  lines(
+    company: string,
+    countId: string,
+    query: InventoryCountLinesQuery,
+  ): Promise<Page<InventoryCountLine>> {
+    return this.store.read(async (repo) => {
+      const count = found(await repo.readCount(found(await repo.company(company)).code, countId));
+      return repo.countLines(count.company, count.countId, query);
     });
   }
   /** §16.9: the plan just re-checked must be the one previewed; then D656's write order. */

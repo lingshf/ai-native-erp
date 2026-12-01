@@ -19,6 +19,7 @@ import {
   StorageError,
   type ApplicationServices,
 } from "@erp/core/application";
+import { InventoryCountService } from "@erp/core/application/inventory-counts";
 import { createSqliteStorage } from "../storage/index.ts";
 import { createMasterDataStore } from "../storage/master-data.ts";
 import { journalTools } from "../storage/journals.ts";
@@ -46,6 +47,7 @@ try {
     tradeDocs,
     tradeQuotes: new TradeQuoteService(store, tradeDocs, journalTools),
     inventory: new InventoryService(store),
+    inventoryCounts: new InventoryCountService(store, journals, journalTools),
     fx: new FxService(store),
     tax: new TaxSettlementService(store, journals, journalTools),
     fxRevaluation: new FxRevaluationService(store, journals, journalTools),
