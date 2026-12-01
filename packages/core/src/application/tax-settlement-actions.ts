@@ -63,12 +63,24 @@ export interface TaxStatementView {
   readonly inputMinor: number;
   readonly outputMinor: number;
   readonly amountMinor: number;
-  /** Carry-forward credits this statement would use (R9 ①). */
-  readonly creditOffsetMinor: number;
-  readonly payableAfterMinor: number;
   readonly earlierPeriods: readonly string[];
   readonly legacy: { readonly count: number; readonly netMinor: number };
 }
+
+/** TAX-06 (§7): the preview adds what the statement leaves; confirm never computes it. */
+export interface TaxStatementPreview extends TaxStatementView {
+  /** Carry-forward credits this statement would use (R9 ①). */
+  readonly creditOffsetMinor: number;
+  readonly payableAfterMinor: number;
+}
+
+export const statementPreview = (
+  state: TaxLedgerState,
+  view: TaxStatementView,
+): TaxStatementPreview => ({
+  ...view,
+  ...statementOutcome(state, view.taxPeriod, view.amountMinor),
+});
 
 export interface TaxPaymentView {
   readonly status: "ready";
@@ -138,7 +150,6 @@ export async function planStatement(
     inputMinor: plan.inputMinor,
     outputMinor: plan.outputMinor,
     amountMinor: plan.amountMinor,
-    ...statementOutcome(state, taxPeriod, plan.amountMinor),
     earlierPeriods: await repo.taxEarlierUnsettledPeriods(company.code, taxPeriod),
     legacy: await repo.taxLegacyDetails(company.code, taxPeriod),
   };

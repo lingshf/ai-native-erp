@@ -153,7 +153,7 @@ flowchart LR
 历史  序号 | 类型 | 税期 | 会计日期 | 金额 | 状态 | 凭证      [取消]（只在最后一个有效事件上）
 ```
 
-合计行中的“冲抵留抵”与“应缴”已由 [TAX-06](tasks/TAX-06-tax-preview-offset-payable.md) 补齐（D785 的后续）：结算预览返回 `creditOffsetMinor`、`payableAfterMinor`，由结算前后两个 R9 头寸推出（中间值用 `bigint`，指纹与重放不变），页面上“应缴”写作“结算后应缴 / Payable after settlement”。TAX-04 初版只显示销项、进项、本次（D785）。
+合计行中的“冲抵留抵”与“应缴”已由 [TAX-06](tasks/TAX-06-tax-preview-offset-payable.md) 补齐（D785 的后续）：结算预览返回 `creditOffsetMinor`、`payableAfterMinor`，由结算前后两个 R9 头寸推出（中间值用 `bigint`，指纹与重放不变；只在预览时计算，确认路径不计算，所以预览报溢出时，此前取得的指纹仍照常确认），页面上“应缴”写作“结算后应缴 / Payable after settlement”。TAX-04 初版只显示销项、进项、本次（D785）。
 
 文案键（新文件 `packages/web/src/ui/tax-labels.ts`；导航键加在 `packages/web/src/ui/labels.ts:30,95` 旁）：
 
