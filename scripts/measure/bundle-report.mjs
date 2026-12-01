@@ -1,7 +1,14 @@
 // Report: the comparison text (first screen, route CSS, budget table) and the D487 asset digests.
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { firstScreenClosure, routeCss, routeKeys, sha256, sorted } from "./bundle-graph.mjs";
+import {
+  firstScreenClosure,
+  routeCss,
+  routeKeys,
+  routeTotalBytes,
+  sha256,
+  sorted,
+} from "./bundle-graph.mjs";
 
 const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
 
@@ -19,6 +26,21 @@ function routeCssLines(base, head) {
   const routes = sorted(new Set([...routeKeys(base), ...routeKeys(head)]));
   return routes.map((route) => `${route}: ${show(base, route)} → ${show(head, route)}`);
 }
+// D812 / D817: "first screen + route" per lazy route, for reference only (not a budget item).
+function routeTotalLines(base, head, firstScreen) {
+  const total = (build, closure, route) =>
+    build.chunks.has(route) ? routeTotalBytes(build, route, closure) : undefined;
+  const cells = (bytes) => (bytes ? [bytes.raw, bytes.gzip] : ["—", "—"]);
+  const routes = sorted(new Set([...routeKeys(base), ...routeKeys(head)]));
+  return routes.map((route) => {
+    const before = total(base, firstScreen.base, route);
+    const after = total(head, firstScreen.head, route);
+    const delta = before && after ? signed(after.gzip - before.gzip) : "—";
+    const [rawBase, gzipBase] = cells(before);
+    const [rawHead, gzipHead] = cells(after);
+    return `| ${route} | ${rawBase} | ${rawHead} | ${gzipBase} | ${gzipHead} | ${delta} |`;
+  });
+}
 const budgetRow = (r) =>
   `| ${r.kind} | ${r.key} | ${r.rawBase} | ${r.rawHead} | ${r.base} | ${r.head} | ${signed(r.delta)} | ${r.limit} | ${r.pass ? "PASS" : "FAIL"} |`;
 
@@ -32,6 +54,11 @@ export function formatReport(base, head, rows, d454) {
     "",
     "## Route CSS (raw B / masked gzip-9 B, base → head)",
     ...routeCssLines(base, head),
+    "",
+    "## Route totals: first screen + route (masked gzip-9 B; raw B for reference; not budgeted)",
+    "| route | raw base | raw head | gzip base | gzip head | Δ gzip |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...routeTotalLines(base, head, firstScreen),
     "",
     "## Budgets (decided on masked gzip-9 B; raw B for reference)",
     "| kind | key | raw base | raw head | gzip base | gzip head | Δ gzip | limit | result |",

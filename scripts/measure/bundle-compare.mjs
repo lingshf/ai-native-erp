@@ -18,6 +18,7 @@ export {
   routeAddedBytes,
   routeAddedKeys,
   routeCss,
+  routeTotalBytes,
   staticClosure,
   unhashedName,
 } from "./bundle-graph.mjs";

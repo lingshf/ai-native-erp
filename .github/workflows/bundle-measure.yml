@@ -1,0 +1,84 @@
+name: Bundle measure
+
+# OPS-01 (D695 / D817): Linux evidence for a web bundle change. Builds the web app once at base
+# and once at head with scripts/measure/bundle-measure.mjs and uploads the masked gzip-9
+# per-chunk comparison (first screen, shared chunks, each route and first screen + route totals).
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Base branch, tag or SHA (normally the PR's merge base)
+        required: true
+        type: string
+      head:
+        description: Head branch, tag or SHA (normally the PR's final head)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BASE_REF: ${{ inputs.base }}
+      HEAD_REF: ${{ inputs.head }}
+      REPORT: artifacts/ci/bundle-measure.txt
+    steps:
+      # No credential is left in .git: the selected revisions' npm scripts and Vite config run below.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+          cache: npm
+      - name: Check public npm registry
+        run: node scripts/check-lockfile-registry.mjs
+      # bundle-measure.mjs only accepts full SHAs (D487); resolve-ref.mjs refuses malformed input.
+      # The repository is public, so fetching refs/pull/<n>/head needs no credential.
+      - name: Resolve base and head to full SHAs
+        id: sha
+        run: |
+          base=$(node scripts/measure/resolve-ref.mjs "$BASE_REF")
+          head=$(node scripts/measure/resolve-ref.mjs "$HEAD_REF")
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+      - name: Build base and head, compare (D695)
+        id: measure
+        env:
+          BASE_SHA: ${{ steps.sha.outputs.base }}
+          HEAD_SHA: ${{ steps.sha.outputs.head }}
+        run: |
+          mkdir -p "$(dirname "$REPORT")"
+          set +e
+          node scripts/measure/bundle-measure.mjs --base "$BASE_SHA" --head "$HEAD_SHA" \
+            --work "$RUNNER_TEMP/bundle-measure" 2>&1 | tee "$REPORT"
+          code=${PIPESTATUS[0]}
+          echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+          # No budgets are passed, so 1 only means "some item is not ±0": that is the evidence.
+          # 2 (usage) and 3 (provenance: lockfile differs, npm ci or build failed) fail the job.
+          [ "$code" -le 1 ]
+      - name: Job summary
+        if: always() && steps.measure.outputs.exit-code != ''
+        env:
+          BASE_SHA: ${{ steps.sha.outputs.base }}
+          HEAD_SHA: ${{ steps.sha.outputs.head }}
+          EXIT_CODE: ${{ steps.measure.outputs.exit-code }}
+        run: |
+          {
+            echo "# Bundle measure (D695, Linux)"
+            echo "base \`$BASE_SHA\` → head \`$HEAD_SHA\`, bundle-measure exit code $EXIT_CODE"
+            echo
+            sed -n '/^## First screen/,/^## Asset SHA-256/p' "$REPORT" | sed '$d'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always() && steps.measure.outputs.exit-code != ''
+        with:
+          name: bundle-measure-${{ steps.sha.outputs.base }}-${{ steps.sha.outputs.head }}
+          path: ${{ env.REPORT }}
+          retention-days: 30
+          if-no-files-found: error

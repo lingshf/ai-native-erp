@@ -12,6 +12,7 @@
 | `bundle-d454.mjs`        | D454 首屏判定（只差预加载顺序时按 ±0）                                                                                |
 | `bundle-budgets.mjs`     | 预算项、限额解析与预算参数                                                                                            |
 | `bundle-report.mjs`      | 比较报告与资产 SHA-256（D487）                                                                                        |
+| `resolve-ref.mjs`        | OPS-01 工作流用：把一个分支、标签、SHA 或 `refs/pull/<n>/head` 解析成唯一的完整 SHA，拒绝形似选项或不合法的输入       |
 | `first-screen-probe.mjs` | REFAC-46a 验收 5 取证：用 Vite `build()` 加探针插件，列出首屏 chunk 中来自 `contracts/` 的源模块（不计体积）          |
 | `contracts-compare.mjs`  | REFAC-46a 验收 2：比较两份 `packages/core/src` 的契约 schema `toJSONSchema` 输出与 barrel 导出名集合                  |
 
@@ -36,6 +37,25 @@ node scripts/measure/bundle-measure.mjs `
 node scripts/measure/bundle-compare.mjs <base-dist> <head-dist> [预算参数]
 ```
 
+### 在 Linux CI 上测量（OPS-01）
+
+D695 要的 Linux 证据用 GitHub Actions 的 `Bundle measure` 工作流（`.github/workflows/bundle-measure.yml`，
+只能手动触发）。它在 `ubuntu-latest` 上用 `resolve-ref.mjs` 把 `base`、`head` 解析成唯一的完整 SHA（短名只按完整
+命名空间查 `refs/remotes/origin/<名>`、`refs/tags/<名>` 与 SHA 前缀，多于一个提交即报歧义；`refs/...` 按原样查，本地没有时从
+origin 抓取，如 `refs/pull/<n>/head`；只允许字母、数字和 `. _ / -`，须以字母或数字开头，
+有歧义或解析不出完整 SHA 时失败），再用 `bundle-measure.mjs` 各构建一次并比较，不带预算参数。
+检出不保留凭据（`persist-credentials: false`），所选版本的 npm 脚本与构建运行时拿不到仓库令牌。
+完整报告作为工件 `bundle-measure-<base SHA>-<head SHA>` 上传，比较部分同时写进作业摘要。
+
+```powershell
+gh workflow run bundle-measure.yml --ref main -f base=<合并基> -f head=refs/pull/<PR 号>/head
+gh run list --workflow bundle-measure.yml --limit 1   # 取 run 链接
+gh run download <run id>                               # 下载工件
+```
+
+没有预算时，任一项不是 ±0 都会使脚本退出 1；工作流把 0、1 都当作测量成功（是否放行由 PR 按预算或决定判断），
+只有 2（用法错误）和 3（来源问题，如两侧 lockfile 不同、`npm ci` 或构建失败）使作业失败。
+
 ### 预算参数
 
 | 参数                     | 含义                                                                                                               |
@@ -59,6 +79,8 @@ node scripts/measure/bundle-compare.mjs <base-dist> <head-dist> [预算参数]
 - **路由新增（D432）**：某路由懒加载入口（manifest 的 `isDynamicEntry`）的静态导入闭包，减去首屏闭包。
   几个路由共用的 chunk 在每个路由里都算一次；首屏里已有的 chunk 不算进任何路由。
 - **路由 CSS**：路由闭包里各 chunk 的 `css` 列表，逐个文件列出“原始/gzip-9”字节，仅供核对。
+- **路由合计（D812、D817）**：每个懒加载路由的“首屏 + 路由”，即首屏闭包与该路由静态闭包的并集字节，
+  base、head 与 Δ 各列一行。仅供核对，不是预算项，不影响退出码。
 - **首屏预加载顺序（D454）**：首屏只有预加载顺序不同时，同时满足以下四条即视同 ±0：
   ① 预加载集合相同（首屏闭包与 `m.f` 表的集合都相同）；② 原始字节 ±0；
   ③ 把 `m.f` 表与每个 `__vite__mapDeps` 列表各自排序后，base 与 head 的文本完全相同；
