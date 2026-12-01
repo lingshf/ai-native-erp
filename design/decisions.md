@@ -815,3 +815,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D783 | 表 | FX-05 验收 1 与验收 5 冲突时以验收 1 为准：`packages/infra/test/applicatio`… | [design/tasks/S36.md:200](tasks/S36.md) |
 | D784 | 表 | FX-05 #542 的 D695 bundle 增量一次性放行，仅限这一对提交 97e0941 → 7486778（W… | [design/tasks/S36.md:201](tasks/S36.md) |
 | D785 | 表 | TAX-04 不扩展 TAX-03 的预览契约：页面只显示 TAX-03 结算预览返回的字段（`taxStatement`… | [design/tasks/S36.md:202](tasks/S36.md) |
+| D786 | 表 | INV-14 允许最小的、只改类型的外溢到 infra 之外，因为它需要的行类型与 DTO 在 core：core `a`… | [design/tasks/S36.md:203](tasks/S36.md) |

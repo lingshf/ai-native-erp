@@ -26,11 +26,12 @@
    - `amount` < 0：先冲减应缴，超出部分成新批次；留抵合计不减少，`creditOffsetMinor` = 0，`payableAfterMinor` 为冲减后的应缴；
    - `amount` = 0（零额结算单）或 `status: "unchanged"`：`creditOffsetMinor` = 0，`payableAfterMinor` = 当前应缴。
    - 溢出沿用 `checkedPosition`，报 `DomainError("OVERFLOW")`，与确认时一致。
+   - **中间值一律用 `bigint`**：头寸返回的各留抵批次 `remainingMinor` 是 `number`（`packages/core/src/domain/tax-settlement.ts:181`），前后两个留抵合计都先逐个 `BigInt(...)` 再求和，`creditOffsetMinor` = max(0n, 前 − 后) 也用 `bigint` 求出，不用现有的 `minorSum`（`tax-settlement-position.ts:97-101`，它对合计本身做安全范围检查，会把合法的差额也判为溢出），最后经 `checkedMinor` 转回 `number`（不在安全整数范围报 `DomainError("OVERFLOW")`）；`payableAfterMinor` 直接取结算后头寸的 `payableMinor`（已由 `checkedPosition` 检查）。原因：`number` 求和超过 2^53 后会丢精度，2^53 + 1 与 2^53 会舍入成同一个 `Number`，相减得 0 而不是 1；单个批次虽然都在安全范围，合计却可能超出。
 3. **指纹与重放不变**：两字段只由已被指纹覆盖的状态（设置版本、`lastSequence`）与 `plan.amountMinor` 推出，`payload` 仍为 `plan.groups`，指纹算法与 `"tax-settlement-v1"` 不改；本片前取得的指纹与回执在本片后确认、重放结果相同。
 4. **页面**：合计行显示五项，顺序同 §7 线框：销项、进项、本次、冲抵留抵、结算后应缴。“应缴”写作“结算后应缴 / Payable after settlement”，避免与头寸区当前“应缴”混淆。两项总是显示（为 0 也显示），显示条件与 TAX-04 现有合计行相同；金额格式用 TAX-04 现有 `money()`。页面只读字段，不在浏览器计算。
 5. 支付预览、取消预览、头寸端点不变。
 
-用户可见变化：税结算预览的合计行多出“冲抵留抵”“结算后应缴”两项；HTTP 结算预览响应多两个字段（加字段，向后兼容；网页与服务端同版本发布）。
+用户可见变化：税结算预览的合计行多出“冲抵留抵”“结算后应缴”两项；HTTP 结算预览响应多两个字段。**兼容性**：预览响应**不**向后兼容严格解析的旧客户端——`taxStatementPreviewSchema` 是 `z.strictObject`（`packages/core/src/contracts/tax-settlement.ts:76`），旧版解码器遇到多出的两个键会拒绝整个预览；所以网页与服务端必须同版本发布（同一构建，本仓库没有独立发布的客户端）。确认与重放保持兼容：确认请求体、指纹与回执都不变（见第 3 条），本片前取得的指纹与回执在本片后照常确认、重放。
 
 ## 导航与历史
 
@@ -67,6 +68,7 @@
 | 5（TAX-AC-18） | 页面：合计行按序显示五项，zh/en 文案正确；`creditOffsetMinor` 为 0 时显示 0；切换语言不重新请求；R3 补 zh/en × 红/绿 1440 宽预览截图各一张 | 单元测试 + R3 | 全平台 + Windows（D442 时段） | `tax-settlement.test.tsx`、R3 输出 |
 | 6 | bundle：首屏 ±0；税结算路由 chunk 增量 ≤ +150 B 且总量仍在 TAX-04 预算（≤ 6 KB）内（gzip） | R7 | CI（D695） | R7 输出 |
 | 7 | 现有 Full 通过；改动的断言只限预览响应形状（逐条列在 PR 中，文件:行），期望值不变 | 现有 Full | CI | push Full |
+| 8 | `bigint` 中间值：单元测试用两张负结算单事件 −(2^53 − 1) 与 −2 在空头寸上形成两个留抵批次（每批都在安全整数内，`taxPosition` 允许；合计 2^53 + 1 超出），再预览结算 1，调用预览计算两字段的同一个函数：若用 `number` 求和，前后合计都舍入为 2^53，冲抵得 0；断言实现得 `creditOffsetMinor` 1（中间值用 `bigint`）。合计超出安全范围、最终结果仍在范围内时得到精确值；`creditOffsetMinor` 本身超出安全范围时报 `DomainError("OVERFLOW")`，不返回不精确的数 | 单元测试 | Linux CI | 决定 2 |
 
 ## 性能考虑
 
@@ -94,6 +96,7 @@
 | 5 | `npx vitest run packages/web/test/tax-settlement.test.tsx`；R3 沿用 TAX-04 的 `design/tasks/TAX-04-evidence/run-tax04.ps1` | 本机 + Windows D442 时段 | QA |
 | 6 | CI 的 R7（D695） | CI | QA |
 | 7 | push Full | CI | QA |
+| 8 | `npx vitest run packages/core/test/application/tax-settlement.test.ts` | 本机 + CI | QA |
 | 门禁 | `npm run typecheck`、`npx biome ci .` | 本机 + CI | Reviewer |
 
 ## 设计自查
