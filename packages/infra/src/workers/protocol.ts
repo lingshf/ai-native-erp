@@ -1,8 +1,15 @@
-import { DomainError, FxError, StorageError, TradeInventoryError } from "@erp/core/application";
+import {
+  DomainError,
+  FxError,
+  StorageError,
+  TaxSettlementError,
+  TradeInventoryError,
+} from "@erp/core/application";
 import type {
   ExecutionLane,
   FxReason,
   ServiceName,
+  TaxSettlementReason,
   TradeInventoryReason,
 } from "@erp/core/application";
 
@@ -21,6 +28,9 @@ type InventoryErrorParam = (typeof INVENTORY_ERROR_PARAMS)[number];
 /** The only FX rejection values that cross the worker boundary (FX-02). */
 const FX_ERROR_PARAMS = ["currency", "date", "account"] as const;
 type FxErrorParam = (typeof FX_ERROR_PARAMS)[number];
+/** The only tax settlement rejection values that cross the worker boundary (TAX-03). */
+const TAX_ERROR_PARAMS = ["earliestDate", "lineCount", "payableMinor", "latestEventId"] as const;
+type TaxErrorParam = (typeof TAX_ERROR_PARAMS)[number];
 
 export interface WorkerConfiguration {
   readonly filename: string;
@@ -50,6 +60,12 @@ export type SafeWorkerError =
       readonly kind: "fx";
       readonly reason: FxReason;
       readonly params: Partial<Record<FxErrorParam, string>>;
+    }
+  | {
+      readonly kind: "tax";
+      readonly reason: TaxSettlementReason;
+      readonly path: string;
+      readonly params: Partial<Record<TaxErrorParam, string>>;
     }
   | { readonly kind: "storage"; readonly code: StorageError["code"] };
 export type WorkerReply =
@@ -82,10 +98,15 @@ function inventoryWorkerError(error: TradeInventoryError): SafeWorkerError {
   const params = pickParams(error.params, INVENTORY_ERROR_PARAMS);
   return { kind: "inventory", reason: error.reason, path: error.issue?.path ?? "", params };
 }
+function taxWorkerError(error: TaxSettlementError): SafeWorkerError {
+  const params = pickParams(error.params, TAX_ERROR_PARAMS);
+  return { kind: "tax", reason: error.reason, path: error.issue?.path ?? "", params };
+}
 export function safeWorkerError(error: unknown): SafeWorkerError {
   if (error instanceof TradeInventoryError) return inventoryWorkerError(error);
   if (error instanceof FxError)
     return { kind: "fx", reason: error.reason, params: pickParams(error.params, FX_ERROR_PARAMS) };
+  if (error instanceof TaxSettlementError) return taxWorkerError(error);
   if (error instanceof DomainError) return { kind: "domain", code: error.code, issue: error.issue };
   return { kind: "storage", code: error instanceof StorageError ? error.code : "STORAGE_FAILURE" };
 }
@@ -93,6 +114,7 @@ export function restoreWorkerError(error: SafeWorkerError): Error {
   if (error.kind === "inventory")
     return new TradeInventoryError(error.reason, error.path, error.params);
   if (error.kind === "fx") return new FxError(error.reason, error.params);
+  if (error.kind === "tax") return new TaxSettlementError(error.reason, error.params, error.path);
   return error.kind === "domain"
     ? new DomainError(error.code, error.issue)
     : new StorageError(error.code);

@@ -82,7 +82,7 @@ export async function taxEarlierUnsettledPeriods(
   return rows.map((row) => str(row.tax_period));
 }
 
-function storedEvent(row: Row): TaxStoredEvent {
+export function storedEvent(row: Row): TaxStoredEvent {
   return {
     sequence: int(row.sequence),
     eventId: str(row.event_id),

@@ -7,6 +7,7 @@ import {
   DomainError,
   FxError,
   StorageError,
+  TaxSettlementError,
   TradeInventoryError,
 } from "@erp/core/application";
 
@@ -117,7 +118,9 @@ export function sendHttpError(
         }
       : {}),
     params:
-      error instanceof TradeInventoryError || error instanceof FxError
+      error instanceof TradeInventoryError ||
+      error instanceof FxError ||
+      error instanceof TaxSettlementError
         ? { reason: error.reason, ...error.params }
         : {},
     fieldErrors:

@@ -18,6 +18,7 @@ import {
   taxSettlementSettings,
   taxUnsettledDetails,
 } from "./tax-settlement-reads.ts";
+import { taxCodeAccountUsed, taxEvent, taxEventsPage } from "./tax-settlement-history.ts";
 import { int } from "./trade-document-rows.ts";
 import type { Connection } from "./types.ts";
 
@@ -160,6 +161,10 @@ export function taxSettlementRepository(db: Connection): TaxSettlementRepository
     taxEarlierUnsettledPeriods: (company, taxPeriod) =>
       taxEarlierUnsettledPeriods(db, company, taxPeriod),
     taxPositionEvents: (company) => taxPositionEvents(db, company),
+    taxEventsPage: (company, beforeSequence, limit) =>
+      taxEventsPage(db, company, beforeSequence, limit),
+    taxEvent: (company, eventId) => taxEvent(db, company, eventId),
+    taxCodeAccountUsed: (company, account) => taxCodeAccountUsed(db, company, account),
     taxSettlementSettings: (company) => taxSettlementSettings(db, company),
     taxReconciliationParts: (company) => taxReconciliationParts(db, company),
     insertTaxSettings: (input) => insertTaxSettings(db, input),

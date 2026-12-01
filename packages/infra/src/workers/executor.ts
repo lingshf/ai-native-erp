@@ -330,6 +330,19 @@ export class SqliteExecutor implements ApplicationExecutor {
         openNext: bind("closing", "openNext"),
       },
       aiContext: { draft: bind("aiContext", "draft"), explain: bind("aiContext", "explain") },
+      tax: {
+        settings: bind("tax", "settings"),
+        saveSettings: bind("tax", "saveSettings"),
+        position: bind("tax", "position"),
+        events: bind("tax", "events"),
+        reconciliation: bind("tax", "reconciliation"),
+        previewStatement: bind("tax", "previewStatement"),
+        confirmStatement: bind("tax", "confirmStatement"),
+        previewPayment: bind("tax", "previewPayment"),
+        confirmPayment: bind("tax", "confirmPayment"),
+        previewCancel: bind("tax", "previewCancel"),
+        confirmCancel: bind("tax", "confirmCancel"),
+      },
     };
   }
   /** Lifecycle fault injection without a production route or command. */
