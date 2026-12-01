@@ -12,6 +12,7 @@
 | `bundle-d454.mjs`        | D454 首屏判定（只差预加载顺序时按 ±0）                                                                                |
 | `bundle-budgets.mjs`     | 预算项、限额解析与预算参数                                                                                            |
 | `bundle-report.mjs`      | 比较报告与资产 SHA-256（D487）                                                                                        |
+| `resolve-ref.mjs`        | OPS-01 工作流用：把一个分支、标签、SHA 或 `refs/pull/<n>/head` 解析成唯一的完整 SHA，拒绝形似选项或不合法的输入       |
 | `first-screen-probe.mjs` | REFAC-46a 验收 5 取证：用 Vite `build()` 加探针插件，列出首屏 chunk 中来自 `contracts/` 的源模块（不计体积）          |
 | `contracts-compare.mjs`  | REFAC-46a 验收 2：比较两份 `packages/core/src` 的契约 schema `toJSONSchema` 输出与 barrel 导出名集合                  |
 
@@ -39,8 +40,10 @@ node scripts/measure/bundle-compare.mjs <base-dist> <head-dist> [预算参数]
 ### 在 Linux CI 上测量（OPS-01）
 
 D695 要的 Linux 证据用 GitHub Actions 的 `Bundle measure` 工作流（`.github/workflows/bundle-measure.yml`，
-只能手动触发）。它在 `ubuntu-latest` 上把 `base`、`head` 解析成完整 SHA（分支名按 `origin/<分支>`，
-也接受标签、SHA 和 `refs/pull/<n>/head`），再用 `bundle-measure.mjs` 各构建一次并比较，不带预算参数。
+只能手动触发）。它在 `ubuntu-latest` 上用 `resolve-ref.mjs` 把 `base`、`head` 解析成唯一的完整 SHA（分支名按
+`origin/<分支>`，也接受标签、SHA 和 `refs/pull/<n>/head`；只允许字母、数字和 `. _ / -`，须以字母或数字开头，
+有歧义或解析不出完整 SHA 时失败），再用 `bundle-measure.mjs` 各构建一次并比较，不带预算参数。
+检出不保留凭据（`persist-credentials: false`），所选版本的 npm 脚本与构建运行时拿不到仓库令牌。
 完整报告作为工件 `bundle-measure-<base SHA>-<head SHA>` 上传，比较部分同时写进作业摘要。
 
 ```powershell

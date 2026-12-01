@@ -27,27 +27,24 @@ jobs:
       HEAD_REF: ${{ inputs.head }}
       REPORT: artifacts/ci/bundle-measure.txt
     steps:
+      # No credential is left in .git: the selected revisions' npm scripts and Vite config run below.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: "26.x"
           cache: npm
       - name: Check public npm registry
         run: node scripts/check-lockfile-registry.mjs
-      # bundle-measure.mjs only accepts full SHAs (D487); a branch name resolves to origin/<branch>,
-      # anything else not yet local (e.g. refs/pull/<n>/head) is fetched.
+      # bundle-measure.mjs only accepts full SHAs (D487); resolve-ref.mjs refuses malformed input.
+      # The repository is public, so fetching refs/pull/<n>/head needs no credential.
       - name: Resolve base and head to full SHAs
         id: sha
         run: |
-          resolve() {
-            git rev-parse --verify --quiet "origin/$1^{commit}" ||
-              git rev-parse --verify --quiet "$1^{commit}" ||
-              { git fetch --quiet --no-tags origin "$1" && git rev-parse --verify "FETCH_HEAD^{commit}"; }
-          }
-          base=$(resolve "$BASE_REF")
-          head=$(resolve "$HEAD_REF")
+          base=$(node scripts/measure/resolve-ref.mjs "$BASE_REF")
+          head=$(node scripts/measure/resolve-ref.mjs "$HEAD_REF")
           echo "base=$base" >> "$GITHUB_OUTPUT"
           echo "head=$head" >> "$GITHUB_OUTPUT"
       - name: Build base and head, compare (D695)
