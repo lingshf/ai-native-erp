@@ -73,7 +73,7 @@
 
 ### 4.1 币种
 
-新表 `currencies`（法人、代码、精度 0–4、启用）。会计币一行由迁移按 `ledger_companies` 写入且不可停用；`currencyScale` 改为查此表（现在只读 `ledger_companies`，`packages/infra/src/storage/master-data-companies.ts:24-29`）。没有登记的币种或精度不明时，任何预览报 `FX_CURRENCY_UNKNOWN`（FG-23“币种/精度不明拒绝”）。（D731）
+新表 `currencies`（法人、代码、精度 0–4、启用）。会计币一行由迁移按 `ledger_companies` 写入且不可停用；外币精度按法人登记、只查所属法人，不同法人可给同一外币不同精度；新建法人时“同会计币各法人精度一致”的旧校验仍读 `ledger_companies`，只在建法人时执行（D777，[S36](tasks/S36.md#s36-期间决定)；`packages/core/src/application/master-data.ts:124-125`）。没有登记的币种或精度不明时，任何预览报 `FX_CURRENCY_UNKNOWN`（FG-23“币种/精度不明拒绝”）。（D731）
 
 ### 4.2 汇率表
 
@@ -313,7 +313,7 @@ OQ-06 规定新账默认报告币 USD、会计币 EUR（`design/requirements.md:
 ### 11.1 入口
 
 - 主数据组加“汇率”（`/fx-rates`，懒加载），在“贸易设置”之后（`packages/web/src/App.tsx:216`）；币种在本页上方维护；
-- 总账组加“汇率重估”（`/fx-revaluations`，懒加载），在“期间关闭”之前（`App.tsx:237`）；汇兑科目设置放在本页；
+- 总账组加“汇率重估”（`/fx-revaluations`，懒加载），在“期间关闭”之前（`App.tsx:237`）；汇兑科目设置与外币现金科目登记放在本页（FX-08；现金科目登记届时补列表端点）；
 - 发票录入、结算录入加币种选择与汇率显示（现在币种固定为法人币种：`packages/web/src/trade-invoices/invoice-entry-commands.ts:44`、`packages/web/src/trade-orders/order-draft.ts:78`、`packages/web/src/trade-adjustments/action-commands.ts:77`）；发票详情在币种旁显示汇率与会计币（`packages/web/src/TradeInvoiceDetail.tsx:177`）。
 
 ### 11.2 线框（1440 宽，单列）
@@ -633,7 +633,7 @@ CREATE TABLE fx_revaluation_journals (
 | --- | --- | --- | --- | --- | --- | --- |
 | [FX-01](tasks/FX-01-fx-domain.md) | 纯函数：换算、取数选择、H/U 份额、重估增量 | 本设计合并 | `packages/core/src/domain/fx.ts` | 否 | 是 | 否 |
 | [FX-02](tasks/FX-02-fx-rates-schema.md) | 迁移 A；币种、汇率、外币科目、设置的存储、服务与 HTTP | 本设计合并；FX-01 合并（服务调用 `parseRate`，迁移与存储可先行准备）；TAX-02 合并后取号 | 迁移 A、`infra/src/storage/fx-*.ts`、`application/fx-rates*.ts`、`contracts/fx.ts`、`infra/src/http/fx.ts`、`master-data-companies.ts:24-29` | **是（A）** | 是 | 否 |
-| FX-03 | 汇率页、导航、文案 | FX-02 | `packages/web/src/FxRates*.tsx`、`ui/fx-labels.ts`、`App.tsx`、`ui/labels.ts` | 否 | 是（e2e） | 是 |
+| [FX-03](tasks/FX-03-fx-rates-page.md) | 汇率页（币种、汇率版本）、导航、文案 | FX-02 | `packages/web/src/FxRates*.tsx`、`ui/fx-labels.ts`、`App.tsx`、`ui/labels.ts` | 否 | 是（e2e） | 是 |
 | FX-04 | 迁移 B；旁表读写；核对与账龄读会计币（全部会计币数据结果不变） | FX-02 | 迁移 B、`infra/src/storage/fx-amounts*.ts`、`trade-reporting-reconciliation.ts`、`trade-reporting-projection.ts` | **是（B）** | 是 | 否 |
 | FX-05 | 外币发票、贷项过账；订单开票；入库成本 | FX-01、FX-04 | `application/trade-documents.ts`（≤ +100 净增，见可读性）、`trade-invoice-order-match.ts`、`trade-inventory-receipt.ts`、`domain/trade-calculation-input.ts` | 否 | 是 | 否 |
 | FX-06 | 外币结算、预收预付、核销、取消冲销；已实现差额 | FX-05 | `application/trade-action-*.ts`、`trade-settlement-*.ts` | 否 | 是 | 否 |
