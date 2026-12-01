@@ -7,11 +7,46 @@ import * as applicationStorage from "@erp/core/application/storage";
 import * as contracts from "@erp/core/contracts";
 import * as contractsMasterData from "@erp/core/contracts/master-data";
 import * as contractsMigration from "@erp/core/contracts/migration";
+import * as contractsShell from "@erp/core/contracts/shell";
 
 const subpaths = {
   "./application/storage": "./src/application/storage.ts",
   "./contracts/master-data": "./src/contracts/master-data.ts",
   "./contracts/migration": "./src/contracts/migration.ts",
+  "./contracts/shell": "./src/contracts/shell.ts",
+};
+const domainContracts = [
+  "ai-assistant",
+  "business-events",
+  "dimensions",
+  "fx",
+  "fx-revaluation",
+  "inventory",
+  "journals",
+  "legacy",
+  "period-close",
+  "reports",
+  "tax-settlement",
+  "trade-documents",
+  "trade-master",
+  "trade-quotes",
+  "trade-reporting",
+];
+const contractSubpaths = {
+  "./contracts/openapi": "./src/contracts/openapi/index.ts",
+  ...Object.fromEntries(
+    domainContracts.map((name) => [`./contracts/${name}`, `./src/contracts/${name}.ts`]),
+  ),
+};
+const barrel = new URL("../src/contracts/index.ts", import.meta.url).href;
+const reachesBarrel = (url: URL, seen = new Set<string>()): boolean => {
+  if (url.href === barrel) return true;
+  if (seen.has(url.href)) return false;
+  seen.add(url.href);
+  return specifiersOf(readFileSync(url, "utf8")).some((specifier) => {
+    if (specifier.startsWith("@erp/")) return true;
+    return specifier.startsWith(".") && reachesBarrel(new URL(specifier, url), seen);
+  });
 };
 
 test("narrow subpaths resolve to the same modules the barrels re-export", () => {
@@ -19,11 +54,13 @@ test("narrow subpaths resolve to the same modules the barrels re-export", () => 
   assert.equal(contractsMigration.migrationReportSchema, contracts.migrationReportSchema);
   assert.equal(contractsMigration.migrationStatusSchema, contracts.migrationStatusSchema);
   assert.equal(contractsMasterData.accountFieldsSchema, contracts.accountFieldsSchema);
+  assert.equal(contractsShell.healthSchema, contracts.healthSchema);
+  assert.equal(contractsShell.errorSchema, contracts.errorSchema);
 });
 
 const inventoryCountsTarget = "./src/application/inventory-counts.ts";
 
-test("only the exact subpaths are added and the three narrow ones import nothing beyond zod", () => {
+test("only the exact subpaths are added and the narrow ones import nothing beyond zod", () => {
   const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.deepEqual(manifest.exports, {
     "./domain": "./src/domain/index.ts",
@@ -31,6 +68,7 @@ test("only the exact subpaths are added and the three narrow ones import nothing
     "./contracts": "./src/contracts/index.ts",
     ...subpaths,
     "./application/inventory-counts": inventoryCountsTarget,
+    ...contractSubpaths,
   });
   for (const [subpath, target] of Object.entries(subpaths)) {
     const source = readFileSync(new URL(`../${target}`, import.meta.url), "utf8");
@@ -74,4 +112,9 @@ function specifiersOf(source: string) {
 test("specifiersOf finds static, side-effect and dynamic imports", () => {
   const source = `import a from "./a.ts";\nimport "./side.ts";\nimport'./tight.ts';\nexport * from "./b.ts";\nawait import("./c.ts");`;
   assert.deepEqual(specifiersOf(source), ["./a.ts", "./side.ts", "./tight.ts", "./b.ts", "./c.ts"]);
+});
+
+test("domain and OpenAPI contract subpaths never import the contracts barrel", () => {
+  for (const [subpath, target] of Object.entries(contractSubpaths))
+    assert.equal(reachesBarrel(new URL(`../${target}`, import.meta.url)), false, subpath);
 });

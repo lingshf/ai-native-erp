@@ -6,8 +6,8 @@ import {
   legacyLedgerSchema,
   legacyTrialQuerySchema,
   legacyLedgerQuerySchema,
-  openApiDocument,
 } from "../../src/contracts/index.ts";
+import { openApiDocument } from "../../src/contracts/openapi/index.ts";
 
 const source = {
   sourceKind: "verified-teaching-snapshot",

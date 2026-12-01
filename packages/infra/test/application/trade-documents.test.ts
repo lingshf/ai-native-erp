@@ -12,13 +12,13 @@ import {
   TradeMasterService,
 } from "@erp/core/application";
 import {
-  openApiDocument,
   tradeOrderInvoicingSchema,
   tradeOrderInvoicingStatusSchema,
   tradeInvoicePageSchema,
   tradeOrderPageSchema,
   tradeOrderSchema,
 } from "@erp/core/contracts";
+import { openApiDocument } from "@erp/core/contracts/openapi";
 import {
   normalizeExternalInvoice,
   parseAiCandidate,

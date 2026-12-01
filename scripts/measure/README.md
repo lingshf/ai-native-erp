@@ -3,15 +3,17 @@
 改动 Web 的任务在 PR 里报体积时用这里的脚本，不再每个 PR 临时附带测量脚本。
 只用 Node 内置模块，不需要额外安装依赖。
 
-| 文件                 | 作用                                                                                                                  |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `bundle-measure.mjs` | 在两个确切 SHA 上各建一个分离 worktree，`npm ci` 后构建，打印构建来源，再调用比较                                     |
-| `bundle-compare.mjs` | 比较两个已构建好的 `dist`（须带 `.vite/manifest.json`），检查预算。口径只在 `bundle-compare.mjs` 及其导入的模块中实现 |
-| `bundle-errors.mjs`  | 退出码与带退出码的错误                                                                                                |
-| `bundle-graph.mjs`   | 读取 manifest 与 `index.html`，哈希遮蔽，静态闭包、首屏与路由新增字节（D432）                                         |
-| `bundle-d454.mjs`    | D454 首屏判定（只差预加载顺序时按 ±0）                                                                                |
-| `bundle-budgets.mjs` | 预算项、限额解析与预算参数                                                                                            |
-| `bundle-report.mjs`  | 比较报告与资产 SHA-256（D487）                                                                                        |
+| 文件                     | 作用                                                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `bundle-measure.mjs`     | 在两个确切 SHA 上各建一个分离 worktree，`npm ci` 后构建，打印构建来源，再调用比较                                     |
+| `bundle-compare.mjs`     | 比较两个已构建好的 `dist`（须带 `.vite/manifest.json`），检查预算。口径只在 `bundle-compare.mjs` 及其导入的模块中实现 |
+| `bundle-errors.mjs`      | 退出码与带退出码的错误                                                                                                |
+| `bundle-graph.mjs`       | 读取 manifest 与 `index.html`，哈希遮蔽，静态闭包、首屏与路由新增字节（D432）                                         |
+| `bundle-d454.mjs`        | D454 首屏判定（只差预加载顺序时按 ±0）                                                                                |
+| `bundle-budgets.mjs`     | 预算项、限额解析与预算参数                                                                                            |
+| `bundle-report.mjs`      | 比较报告与资产 SHA-256（D487）                                                                                        |
+| `first-screen-probe.mjs` | REFAC-46a 验收 5 取证：用 Vite `build()` 加探针插件，列出首屏 chunk 中来自 `contracts/` 的源模块（不计体积）          |
+| `contracts-compare.mjs`  | REFAC-46a 验收 2：比较两份 `packages/core/src` 的契约 schema `toJSONSchema` 输出与 barrel 导出名集合                  |
 
 ## 用法
 

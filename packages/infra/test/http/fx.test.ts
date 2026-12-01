@@ -10,8 +10,8 @@ import {
   fxRateSchema,
   fxSettingsPageSchema,
   fxSettingsSchema,
-  openApiDocument,
 } from "@erp/core/contracts";
+import { openApiDocument } from "@erp/core/contracts/openapi";
 import { MasterDataService, type MasterDataStore } from "@erp/core/application";
 import { accountsByUse, fxSettingsInput } from "../support/fx-fixture.ts";
 import { fxApi, fxHttpTemplate, seedLongLists } from "../support/fx-http.ts";
