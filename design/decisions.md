@@ -836,3 +836,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D804 | 表 | FX-07 #560 的 `packages/core/src/application/fx-errors.ts` 物理… | [design/tasks/S36.md:221](tasks/S36.md) |
 | D805 | 表 | FX-07 #560 的一次性 D695 额度，只对 #560 生效，对比合并基 `81a7bce`：首屏 +921 B… | [design/tasks/S36.md:222](tasks/S36.md) |
 | D806 | 表 | INV-17a 的盘点端口共享主数据 store 的事务：core 在 17a 的新端口文件中定义 `Inventory`… | [design/tasks/S36.md:223](tasks/S36.md) |
+| D807 | 表 | 扩展 D805，只对 FX-07 #560 生效，对比合并基 `81a7bce`：首屏最多 +921 B masked … | [design/tasks/S36.md:224](tasks/S36.md) |
