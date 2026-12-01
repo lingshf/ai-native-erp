@@ -848,3 +848,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D816 | 表 | FX-11 拆分：FX-11 只交预览优化（一次分组的对象扫描，D797 规模预览 p95 ≤ 2,000 ms，无迁移… | [design/tasks/S36.md:233](tasks/S36.md)；[design/tasks/FX-11-fx-revaluation-performance.md:5](tasks/FX-11-fx-revaluation-performance.md)；[design/tasks/FX-12-fx-unrealized-storage.md:4](tasks/FX-12-fx-unrealized-storage.md) |
 | D817 | 表 | REFAC-46b #576（`9f5614f`）AC8 首屏 +84 B（掩码 gzip-9 | [design/tasks/S36.md:234](tasks/S36.md) |
 | D818 | 表 | **新增**的 `workflow_dispatch` 工作流（默认分支上还没有该文件）在合并前无法触发 | [design/tasks/S36.md:235](tasks/S36.md) |
+| D819 | 表 | (a) **“不慢于改前”判定**（只用于相对 base 的“不慢于改前”验收，如 FX-11 验收 8 | [design/tasks/S36.md:236](tasks/S36.md) |
