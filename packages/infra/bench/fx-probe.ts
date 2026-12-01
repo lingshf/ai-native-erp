@@ -1,4 +1,4 @@
-// FX-10a: untimed raw reads of the bench ledger behind the AC5 and per-sample F2 assertions.
+// FX-10a/b: untimed raw reads of the bench ledger behind the AC5 and per-sample F2–F3 assertions.
 import assert from "node:assert/strict";
 import Database from "better-sqlite3";
 
@@ -44,6 +44,17 @@ export function ledgerProbe(filename: string) {
       assert.equal(Number(db.prepare(u).pluck().get(itemId)), 0, "no U bucket left");
     },
     close: () => db.close(),
+    /** The item's current revision, which each settlement and each reversal bumps. */
+    itemRevision: (itemId: string) =>
+      Number(db.prepare("SELECT revision FROM open_items WHERE item_id=?").pluck().get(itemId)),
+    /** H₀: the item's gross accounting amount at its booking rate. */
+    heldGross: (itemId: string) =>
+      Number(
+        db
+          .prepare("SELECT gross_acc_minor FROM fx_item_amounts WHERE item_id=?")
+          .pluck()
+          .get(itemId),
+      ),
   };
 }
 export type LedgerProbe = ReturnType<typeof ledgerProbe>;

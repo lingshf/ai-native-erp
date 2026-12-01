@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import Database from "better-sqlite3";
 import { FxService, MasterDataService } from "@erp/core/application";
+import { convertToAccounting } from "@erp/core/domain";
 import type { AccountInput, TradeInvoiceCommand } from "@erp/core/domain";
 import { createMasterDataStore } from "../src/storage/master-data.ts";
 import { generateTradeFixture, partyCode, siteCode, tradeLoad } from "./trade-fixture.ts";
@@ -56,6 +57,19 @@ const dayIndex = (day: string) =>
   Math.round((Date.parse(`${day}T00:00:00Z`) - Date.UTC(YEAR, 0, 1)) / 86_400_000);
 const formatRate = (rateE8: number) =>
   `${Math.floor(rateE8 / RATE_SCALE)}.${String(rateE8 % RATE_SCALE).padStart(8, "0")}`;
+
+/** USD minor units at rate × 10^8 (factor 1) in CNY minor units, as the production conversion. */
+export function usdAccounting(usdMinor: number, rateE8: number) {
+  const conversion = {
+    rateE8: BigInt(rateE8),
+    factor: 1n,
+    transactionScale: 2,
+    accountingScale: 2,
+  };
+  const converted = convertToAccounting(BigInt(usdMinor), conversion);
+  assert.ok(converted.ok, "USD conversion");
+  return Number(converted.amountMinor);
+}
 
 /** The fixture's rate of currency `c` on `day`: a small deterministic daily drift on its base. */
 export function fixtureRate(code: string, day: string) {
