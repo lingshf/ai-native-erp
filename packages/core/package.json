@@ -10,7 +10,24 @@
     "./application/inventory-counts": "./src/application/inventory-counts.ts",
     "./contracts": "./src/contracts/index.ts",
     "./contracts/master-data": "./src/contracts/master-data.ts",
-    "./contracts/migration": "./src/contracts/migration.ts"
+    "./contracts/migration": "./src/contracts/migration.ts",
+    "./contracts/shell": "./src/contracts/shell.ts",
+    "./contracts/openapi": "./src/contracts/openapi/index.ts",
+    "./contracts/ai-assistant": "./src/contracts/ai-assistant.ts",
+    "./contracts/business-events": "./src/contracts/business-events.ts",
+    "./contracts/dimensions": "./src/contracts/dimensions.ts",
+    "./contracts/fx": "./src/contracts/fx.ts",
+    "./contracts/fx-revaluation": "./src/contracts/fx-revaluation.ts",
+    "./contracts/inventory": "./src/contracts/inventory.ts",
+    "./contracts/journals": "./src/contracts/journals.ts",
+    "./contracts/legacy": "./src/contracts/legacy.ts",
+    "./contracts/period-close": "./src/contracts/period-close.ts",
+    "./contracts/reports": "./src/contracts/reports.ts",
+    "./contracts/tax-settlement": "./src/contracts/tax-settlement.ts",
+    "./contracts/trade-documents": "./src/contracts/trade-documents.ts",
+    "./contracts/trade-master": "./src/contracts/trade-master.ts",
+    "./contracts/trade-quotes": "./src/contracts/trade-quotes.ts",
+    "./contracts/trade-reporting": "./src/contracts/trade-reporting.ts"
   },
   "dependencies": {
     "zod": "4.6.7"

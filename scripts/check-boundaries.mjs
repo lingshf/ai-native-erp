@@ -55,6 +55,7 @@ const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/application/inventory-counts": "application",
   "@erp/core/contracts/master-data": "contracts",
   "@erp/core/contracts/migration": "contracts",
+  "@erp/core/contracts/shell": "contracts",
 });
 const builtins = new Set(builtinModules.map((name) => name.replace(/^node:/, "")));
 const projectOf = (file) =>

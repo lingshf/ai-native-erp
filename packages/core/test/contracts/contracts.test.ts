@@ -9,9 +9,8 @@ import {
   healthSchema,
   errorSchema,
   inventoryMovementLineSchema,
-  openApiDocument,
-  verifyOpenApi,
 } from "../../src/contracts/index.ts";
+import { openApiDocument, verifyOpenApi } from "../../src/contracts/openapi/index.ts";
 
 const health = {
   service: "ai-native-erp",

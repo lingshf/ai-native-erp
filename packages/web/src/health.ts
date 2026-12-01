@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { errorSchema, healthSchema, type HealthResponse } from "@erp/core/contracts";
+import { errorSchema, healthSchema, type HealthResponse } from "@erp/core/contracts/shell";
 
 export type HealthState =
   | { readonly kind: "loading" }
