@@ -20,7 +20,7 @@
 
 按 [外币设计](../fx-design.md) 落实，不新增决定：
 - 表结构与触发器以 [§13.2](../fx-design.md#132-迁移-afx-02币种汇率外币科目设置) 为准（D731、D732、D735）；
-- `currencyScale(companyId, code)` 改查 `currencies`；新建法人在同一事务里写会计币一行（`active=1`）；
+- `currencyScale(companyId, code)` 改查 `currencies`；新建法人在同一事务里写会计币一行（`active=1`）；（实现按 D777：外币登记只查所属法人，旧会计币兼容校验仍只在建法人时读 `ledger_companies`，见 [S36](S36.md#s36-期间决定)）
 - 汇率录入为十进制文本，服务用 FX-01 `parseRate` 转 `rate_e8`；同（类型，原币，生效日）再录入 = 新版本（版本号 = 现有最大 + 1）；
 - 外币科目登记规则 [§6.3](../fx-design.md#63-现金科目)：科目已有凭证行 `FX_ACCOUNT_IN_USE`；控制科目拒绝；
 - `fx_settings` 按修订号只插入；四个科目须存在且不是控制科目；每个修订带业务生效日 `effective_from`，选版与保存约束按 [§6.5](../fx-design.md#65-汇兑损益科目)（D771）：业务日 D 取生效日 ≤ D 的最大日上修订号最大者；新修订生效日不得早于已有修订，且须晚于已用设置的最晚外币业务日，否则 `FX_SETTINGS_BACKDATED`（本切片时尚无外币过账，后者由 FX-06/07 接上查询，本切片提供选版函数与校验入口）。
