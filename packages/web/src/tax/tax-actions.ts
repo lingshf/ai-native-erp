@@ -8,8 +8,8 @@ import { type ConfirmResult, type Confirmation, sendConfirmation } from "./tax-w
 /**
  * Payment and cancel preview and confirm in one click. `inputs` names the values a click sends:
  * changing them, or leaving, aborts a click that is still previewing, so nothing is posted for
- * values the user has left. A confirm whose answer was lost is kept for those inputs; the next
- * click or [Retry] sends it again with the same idempotency key instead of recording twice.
+ * values the user has left. A confirm whose answer was lost is kept: [Retry] always sends it again
+ * unchanged (same body and idempotency key), and so does the button while the inputs match it.
  */
 export function useOneClick(
   inputs: string,
@@ -33,19 +33,19 @@ export function useOneClick(
     [inputs],
   );
   const confirm = async (confirmation: Confirmation) => {
-    kept.current = { inputs, confirmation };
+    kept.current ??= { inputs, confirmation };
     const result = await sendConfirmation(confirmation);
     kept.current = null;
     done(result);
     await client.invalidateQueries({ queryKey: taxKey(company) });
   };
-  const run = async () => {
+  const attempt = async (again: Confirmation | null) => {
     const flight = new AbortController();
     previewing.current = flight;
     setPending(true);
     setError(null);
     try {
-      const again = kept.current?.inputs === inputs ? kept.current.confirmation : null;
+      if (!again) kept.current = null;
       const confirmation = again ?? (await prepare(flight.signal));
       if (flight.signal.aborted) return;
       // From here the confirm is posted: its answer is shown whatever the user does next.
@@ -59,7 +59,14 @@ export function useOneClick(
       if (!flight.signal.aborted) setPending(false);
     }
   };
-  return { run, pending, error };
+  return {
+    /** The button: resends a lost confirm only while the inputs are the ones it was made for. */
+    run: () => attempt(kept.current?.inputs === inputs ? kept.current.confirmation : null),
+    /** [Retry]: resends a lost confirm as it was (same body and key), whatever the inputs show now. */
+    retry: () => attempt(kept.current?.confirmation ?? null),
+    pending,
+    error,
+  };
 }
 
 /**

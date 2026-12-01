@@ -39,7 +39,7 @@ export function CancelDialog({
           onChange={(change) => setDate(change.target.value)}
         />
       </Field>
-      {cancel.error !== null && <Problem page={page} error={cancel.error} onRetry={cancel.run} />}
+      {cancel.error !== null && <Problem page={page} error={cancel.error} onRetry={cancel.retry} />}
       <div className="ui-form-actions">
         <button ref={back} type="button" className="btn btn-secondary" onClick={onClose}>
           {t("master.cancel")}

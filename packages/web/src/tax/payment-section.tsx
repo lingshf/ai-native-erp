@@ -63,7 +63,7 @@ export function PaymentSection({ page }: { page: TaxPage }) {
         </p>
       )}
       {register.error !== null && (
-        <Problem page={page} error={register.error} onRetry={register.run} />
+        <Problem page={page} error={register.error} onRetry={register.retry} />
       )}
       {recorded && <p role="status">{t("tax.recorded", { event: recorded })}</p>}
       <button

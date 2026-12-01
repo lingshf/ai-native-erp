@@ -44,10 +44,13 @@ describe("TAX-04 payment in one click (AC 4)", () => {
     await ready();
     change("tax-payment-amount", "12");
     click(t("tax.pay"));
-    click((await screen.findByRole("button", { name: t("master.retry") })).textContent ?? "");
+    const retry = await screen.findByRole("button", { name: t("master.retry") });
+    // The same amount typed differently must not turn the retry into a new payment.
+    change("tax-payment-amount", "12.00");
+    fireEvent.click(retry);
     await screen.findByText(t("tax.recorded", { event: "TP-000001" }));
     const [first, again] = to(requests, "payments/confirm");
-    expect(again?.body?.idempotencyKey).toBe(first?.body?.idempotencyKey);
+    expect(again?.body).toEqual(first?.body);
     expect(to(requests, "payments/preview")).toHaveLength(1);
     expect(world.events.filter((row) => row.kind === "payment")).toHaveLength(1);
   });
