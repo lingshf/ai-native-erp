@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { TaxStatementPreviewDto } from "@erp/core/contracts";
+import type { TaxStatementPreviewDto } from "@erp/core/contracts/tax-settlement";
 import type { TaxPage } from "./tax-parts.tsx";
 
 const GROUPS_PER_PAGE = 100;

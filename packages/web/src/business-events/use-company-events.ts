@@ -1,16 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  dimensionPageSchema,
   businessEventsPageSchema,
   businessResultSchema,
   transferQueuePageSchema,
-  type CompanyDto,
   type BusinessEventDto,
   type BusinessPreviewDto,
   type BusinessResultDto,
-  type JournalDetailDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/business-events";
+import { dimensionPageSchema } from "@erp/core/contracts/dimensions";
+import type { JournalDetailDto } from "@erp/core/contracts/journals";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 import { companyQuery, usePage } from "./list.tsx";
 import type { QueueStatus } from "./queue-view.tsx";

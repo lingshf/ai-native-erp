@@ -1,4 +1,4 @@
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { MasterDataFailure } from "../master-data-client.ts";
 import type { Preferences } from "../ui/index.ts";
 import { FinancialReport } from "./financial-report.tsx";

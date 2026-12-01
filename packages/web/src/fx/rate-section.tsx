@@ -1,4 +1,4 @@
-import type { FxRateDto } from "@erp/core/contracts";
+import type { FxRateDto } from "@erp/core/contracts/fx";
 import type { FxText } from "../ui/fx-labels.ts";
 import type { RateFilter } from "./fx-address.ts";
 import { Failure } from "./fx-parts.tsx";

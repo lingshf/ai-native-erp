@@ -1,4 +1,5 @@
-import type { CompanyDto, DimensionDto } from "@erp/core/contracts";
+import type { DimensionDto } from "@erp/core/contracts/dimensions";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { useQueryClient } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useRef, useState } from "react";

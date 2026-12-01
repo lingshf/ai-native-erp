@@ -1,7 +1,8 @@
 import { useState, type FormEvent, type UIEvent } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { type SetURLSearchParams, useSearchParams } from "react-router-dom";
-import { ledgerSchema, type CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import { ledgerSchema } from "@erp/core/contracts/reports";
 import type { Preferences } from "../ui/index.ts";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
 import { formatMinor } from "../reports-data.ts";

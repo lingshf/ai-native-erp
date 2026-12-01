@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { type QueryClient, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { companyCodeSchema, type CompanyDto } from "@erp/core/contracts/master-data";
 import {
-  companyCodeSchema,
   tradeInvoicePageSchema,
-  type CompanyDto,
   type TradeInvoicePageDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/trade-documents";
 import { masterRequest } from "../master-data-client.ts";
 import {
   invoiceFilterKeys,

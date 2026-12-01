@@ -1,4 +1,4 @@
-import type { TradeQuoteDto, TradeQuotePageDto } from "@erp/core/contracts";
+import type { TradeQuoteDto, TradeQuotePageDto } from "@erp/core/contracts/trade-quotes";
 import type { TradeOrderKey } from "../ui/trade-order-labels.ts";
 import type { TradeQuoteKey } from "../ui/trade-quote-labels.ts";
 

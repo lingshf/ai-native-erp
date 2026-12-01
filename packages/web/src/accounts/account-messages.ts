@@ -1,4 +1,4 @@
-import type { AccountCommand } from "@erp/core/contracts";
+import type { AccountCommand } from "@erp/core/contracts/master-data";
 import type { LabelKey } from "../ui/index.ts";
 import { MasterDataFailure } from "../master-data-client.ts";
 

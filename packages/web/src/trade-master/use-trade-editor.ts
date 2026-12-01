@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { TradeCommand } from "@erp/core/contracts";
+import type { TradeCommand } from "@erp/core/contracts/trade-master";
 import { initialTradeDraft, specific } from "./trade-draft.ts";
 import type { Failure } from "./trade-failure.ts";
 import {

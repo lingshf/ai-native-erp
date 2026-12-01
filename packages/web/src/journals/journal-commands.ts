@@ -1,17 +1,16 @@
 import type { KeyboardEvent } from "react";
 import type { QueryClient } from "@tanstack/react-query";
+import { businessResultSchema, type BusinessResultDto } from "@erp/core/contracts/business-events";
 import {
-  businessResultSchema,
   journalDeletedSchema,
   journalDraftSchema,
   journalPreviewSchema,
   journalReceiptSchema,
-  type BusinessResultDto,
-  type CompanyDto,
   type JournalDetailDto,
   type JournalDraftDto,
   type JournalReceiptDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/journals";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
 import {
   companyParam,

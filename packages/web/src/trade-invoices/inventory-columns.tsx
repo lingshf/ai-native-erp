@@ -1,4 +1,4 @@
-import type { TradeInvoicePreviewDto } from "@erp/core/contracts";
+import type { TradeInvoicePreviewDto } from "@erp/core/contracts/trade-documents";
 import type { T } from "./invoice-model.ts";
 
 type StockLine = TradeInvoicePreviewDto["inventory"]["lines"][number];

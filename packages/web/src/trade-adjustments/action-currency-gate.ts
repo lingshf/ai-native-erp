@@ -1,8 +1,6 @@
-import {
-  tradeItemDetailSchema,
-  type CompanyDto,
-  type TradeActionCommandDto,
-} from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import type { TradeActionCommandDto } from "@erp/core/contracts/trade-documents";
+import { tradeItemDetailSchema } from "@erp/core/contracts/trade-reporting";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
 import { isForeign } from "../trade-money.ts";
 import { fxInterimLabels } from "../ui/fx-interim-labels.ts";

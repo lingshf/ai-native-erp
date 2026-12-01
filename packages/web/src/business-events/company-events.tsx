@@ -1,4 +1,4 @@
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { label, type Language } from "../ui/index.ts";
 import { BusinessError } from "./business-error.tsx";
 import { EventDetail } from "./event-detail.tsx";

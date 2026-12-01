@@ -1,4 +1,4 @@
-import type { DimensionDto } from "@erp/core/contracts";
+import type { DimensionDto } from "@erp/core/contracts/dimensions";
 import type { Dispatch, SetStateAction } from "react";
 import type { LabelKey } from "../ui/index.ts";
 import { arrays, type Draft, type DraftField, jsonFields } from "./dimension-draft.ts";

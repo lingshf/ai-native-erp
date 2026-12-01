@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
 import { foreignHint, isForeign, type CompanyMoney } from "../trade-money.ts";
 import { MessageBar } from "../ui/components/index.tsx";

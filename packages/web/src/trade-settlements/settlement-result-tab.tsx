@@ -1,4 +1,7 @@
-import type { TradeSettlementPreviewDto, TradeSettlementReceiptDto } from "@erp/core/contracts";
+import type {
+  TradeSettlementPreviewDto,
+  TradeSettlementReceiptDto,
+} from "@erp/core/contracts/trade-documents";
 import { FastTab } from "../ui/components/index.tsx";
 import type { Money, T } from "./settlement-model.ts";
 import { SettlementKpis, SettlementTableHead } from "./settlement-table-parts.tsx";

@@ -1,4 +1,4 @@
-import { tradeInvoiceListQuerySchema } from "@erp/core/contracts";
+import { tradeInvoiceListQuerySchema } from "@erp/core/contracts/trade-documents";
 
 export type InvoiceFilter = { party: string; side: "" | "AP" | "AR"; from: string; to: string };
 export const noInvoiceFilter: InvoiceFilter = { party: "", side: "", from: "", to: "" };

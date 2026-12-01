@@ -1,10 +1,7 @@
 import { Link } from "react-router-dom";
-import type {
-  BusinessResultDto,
-  CompanyDto,
-  JournalDetailDto,
-  JournalReceiptDto,
-} from "@erp/core/contracts";
+import type { BusinessResultDto } from "@erp/core/contracts/business-events";
+import type { JournalDetailDto, JournalReceiptDto } from "@erp/core/contracts/journals";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import { MessageBar } from "../ui/components/index.tsx";
 import { LinePlan } from "./dialogs.tsx";

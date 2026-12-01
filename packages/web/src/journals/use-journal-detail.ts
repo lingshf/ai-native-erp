@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
-import { journalDetailSchema, type CompanyDto, type JournalDetailDto } from "@erp/core/contracts";
+import { journalDetailSchema, type JournalDetailDto } from "@erp/core/contracts/journals";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 import { companyParam } from "./journal-draft.ts";
 import type { JournalState } from "./use-journal-state.ts";

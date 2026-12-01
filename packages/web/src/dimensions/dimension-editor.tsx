@@ -1,9 +1,9 @@
 import {
-  type CompanyDto,
   type DimensionDto,
   dimensionConfigSchema,
   dimensionWriteSchema,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/dimensions";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { masterRequest } from "../master-data-client.ts";

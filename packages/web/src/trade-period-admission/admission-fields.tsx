@@ -1,4 +1,4 @@
-import type { PeriodDto } from "@erp/core/contracts";
+import type { PeriodDto } from "@erp/core/contracts/master-data";
 import type { label, Preferences } from "../ui/index.ts";
 import { Badge, MessageBar } from "../ui/components/index.tsx";
 import { ADMISSION_MODULES, type AdmissionModules } from "./admission-modules.ts";

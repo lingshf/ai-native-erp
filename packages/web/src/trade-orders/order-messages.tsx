@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { Link } from "react-router-dom";
-import type { TradeOrderPreviewDto } from "@erp/core/contracts";
+import type { TradeOrderPreviewDto } from "@erp/core/contracts/trade-documents";
 import { Badge, MessageBar } from "../ui/components/index.tsx";
 import type { T, Order } from "./order-model.ts";
 import type { Failure } from "./order-draft.ts";

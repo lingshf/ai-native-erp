@@ -1,4 +1,5 @@
-import type { BusinessPreviewDto, CompanyDto } from "@erp/core/contracts";
+import type { BusinessPreviewDto } from "@erp/core/contracts/business-events";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import { Facts, LinePlan } from "../journals/dialogs.tsx";
 import { VirtualRows } from "../journals/virtual-rows.tsx";

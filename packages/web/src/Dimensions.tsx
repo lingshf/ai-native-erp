@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts";
+import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
 import { label, type Preferences } from "./ui/index.ts";
 import { masterRequest } from "./master-data-client.ts";
 import { PageHeader, TeachingTip } from "./ui/components/index.tsx";

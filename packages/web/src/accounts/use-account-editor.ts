@@ -5,7 +5,7 @@ import {
   accountFieldsSchema,
   accountSchema,
   type AccountCommand,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/master-data";
 import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
 import { groups } from "./account-groups.ts";
 

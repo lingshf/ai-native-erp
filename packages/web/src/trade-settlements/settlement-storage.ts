@@ -1,8 +1,8 @@
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import {
   tradeSettlementCommandSchema,
   tradeSettlementConfirmSchema,
-  type CompanyDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/trade-documents";
 import type { Saved } from "./settlement-model.ts";
 
 const day = () => new Date().toISOString().slice(0, 10);

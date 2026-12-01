@@ -1,4 +1,5 @@
-import type { BusinessMasterDto, CompanyDto } from "@erp/core/contracts";
+import type { BusinessMasterDto } from "@erp/core/contracts/business-events";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { EventField, type EventFieldsProps, type EventOf } from "./event-editor-fields.tsx";
 import { PageControls, type usePage } from "./list.tsx";
 type MastersPage = ReturnType<typeof usePage<BusinessMasterDto>>;

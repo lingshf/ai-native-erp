@@ -1,4 +1,4 @@
-import type { TradeDto } from "@erp/core/contracts";
+import type { TradeDto } from "@erp/core/contracts/trade-master";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { T } from "./order-model.ts";
 import type { Draft } from "./order-draft.ts";

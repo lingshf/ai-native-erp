@@ -1,4 +1,4 @@
-import type { LegacyLedgerResponse } from "@erp/core/contracts";
+import type { LegacyLedgerResponse } from "@erp/core/contracts/legacy";
 import type { Language } from "../ui/index.ts";
 import { formatMinor } from "../reports-data.ts";
 import type { Translate } from "./report-label.ts";

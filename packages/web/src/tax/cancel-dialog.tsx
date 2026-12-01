@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { TaxEventDto } from "@erp/core/contracts";
+import type { TaxEventDto } from "@erp/core/contracts/tax-settlement";
 import { useModalDialog } from "../inventory/use-modal-dialog.ts";
 import { useOneClick } from "./tax-actions.ts";
 import { Field, Problem, type TaxPage } from "./tax-parts.tsx";

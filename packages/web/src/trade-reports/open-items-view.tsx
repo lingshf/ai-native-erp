@@ -1,4 +1,4 @@
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { VirtualRows } from "../journals/virtual-rows.tsx";
 import { Badge } from "../ui/components/index.tsx";
 import { ageingTone } from "./report-query.ts";

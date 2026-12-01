@@ -1,12 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  accountsPageSchema,
   postingRulesPageSchema,
   postingRuleSchema,
-  type CompanyDto,
   type PostingRuleDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/business-events";
+import { accountsPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 import { usePage } from "./list.tsx";
 

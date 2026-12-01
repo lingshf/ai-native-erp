@@ -1,4 +1,7 @@
-import type { TradeInvoiceCommandDto, TradeOrderInvoicingDto } from "@erp/core/contracts";
+import type {
+  TradeInvoiceCommandDto,
+  TradeOrderInvoicingDto,
+} from "@erp/core/contracts/trade-documents";
 import type { LabelKey } from "../ui/index.ts";
 import { tradeEn } from "../ui/trade-labels.ts";
 import { MasterDataFailure } from "../master-data-client.ts";

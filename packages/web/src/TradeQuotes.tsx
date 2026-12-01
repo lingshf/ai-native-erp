@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { companiesPageSchema } from "@erp/core/contracts";
+import { companiesPageSchema } from "@erp/core/contracts/master-data";
 import { label, type Preferences } from "./ui/index.ts";
 import { quoteLabel } from "./ui/trade-quote-labels.ts";
 import { masterRequest } from "./master-data-client.ts";

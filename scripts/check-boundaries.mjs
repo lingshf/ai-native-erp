@@ -57,7 +57,24 @@ const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/migration": "contracts",
   "@erp/core/contracts/shell": "contracts",
   "@erp/core/contracts/inventory-counts": "contracts",
+  "@erp/core/contracts/ai-assistant": "contracts",
+  "@erp/core/contracts/business-events": "contracts",
+  "@erp/core/contracts/dimensions": "contracts",
+  "@erp/core/contracts/fx": "contracts",
+  "@erp/core/contracts/fx-revaluation": "contracts",
+  "@erp/core/contracts/inventory": "contracts",
+  "@erp/core/contracts/journals": "contracts",
+  "@erp/core/contracts/legacy": "contracts",
+  "@erp/core/contracts/period-close": "contracts",
+  "@erp/core/contracts/reports": "contracts",
+  "@erp/core/contracts/tax-settlement": "contracts",
+  "@erp/core/contracts/trade-documents": "contracts",
+  "@erp/core/contracts/trade-master": "contracts",
+  "@erp/core/contracts/trade-quotes": "contracts",
+  "@erp/core/contracts/trade-reporting": "contracts",
 });
+// REFAC-46b (D800): lazy routes must pull only the contract domains they use.
+const webForbidden = new Set(["@erp/core/contracts", "@erp/core/contracts/openapi"]);
 const builtins = new Set(builtinModules.map((name) => name.replace(/^node:/, "")));
 const projectOf = (file) =>
   Object.entries(projects).find(([, prefix]) => file.startsWith(prefix))?.[0] ??
@@ -85,6 +102,10 @@ export function checkImportBoundaries(file, text) {
       return;
     }
     const name = specifier.value;
+    if (owner === "web" && webForbidden.has(name)) {
+      report(node, `web must import a contract domain subpath instead of ${name}.`);
+      return;
+    }
     if (
       owner === "infra" &&
       (name === "better-sqlite3" || name.startsWith("better-sqlite3/")) &&

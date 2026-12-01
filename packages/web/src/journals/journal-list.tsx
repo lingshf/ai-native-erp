@@ -1,4 +1,4 @@
-import type { JournalPageDto } from "@erp/core/contracts";
+import type { JournalPageDto } from "@erp/core/contracts/journals";
 import type { T as Translate } from "./dialogs.tsx";
 import { VirtualRows } from "./virtual-rows.tsx";
 import { openListRow, startNewDraft, type JournalContext } from "./journal-commands.ts";

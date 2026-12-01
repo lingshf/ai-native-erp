@@ -1,4 +1,4 @@
-import { tradeInvoiceCommandSchema } from "@erp/core/contracts";
+import { tradeInvoiceCommandSchema } from "@erp/core/contracts/trade-documents";
 import { blankDraft, type Pending, type Saved } from "./invoice-model.ts";
 
 // Drafts and an unresolved post envelope survive company switches, route changes and reloads in this tab.

@@ -1,4 +1,7 @@
-import type { TradeActionPreviewDto, TradeActionReceiptDto } from "@erp/core/contracts";
+import type {
+  TradeActionPreviewDto,
+  TradeActionReceiptDto,
+} from "@erp/core/contracts/trade-documents";
 import { FastTab } from "../ui/components/index.tsx";
 import type { Key, Money, T } from "./action-draft.ts";
 import type { ReturnText } from "../ui/inventory-return-labels.ts";

@@ -1,4 +1,4 @@
-import type { BusinessEventDto } from "@erp/core/contracts";
+import type { BusinessEventDto } from "@erp/core/contracts/business-events";
 export type DraftOperation = "cash_service" | "statistics" | "clearing.match";
 /** A new empty draft for `operation`, or a cancellation of `originalId` when given. */
 export function freshDraft(

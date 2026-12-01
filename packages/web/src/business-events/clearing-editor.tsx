@@ -1,9 +1,6 @@
 import { useState } from "react";
-import {
-  openClearingPageSchema,
-  type CompanyDto,
-  type BusinessEventDto,
-} from "@erp/core/contracts";
+import { openClearingPageSchema, type BusinessEventDto } from "@erp/core/contracts/business-events";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import { OpenItemsTable, SelectedLines } from "./clearing-editor-lines.tsx";
 import { usePage } from "./list.tsx";

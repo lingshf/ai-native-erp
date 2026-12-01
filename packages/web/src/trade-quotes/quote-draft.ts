@@ -1,4 +1,5 @@
-import type { CompanyDto, TradeQuoteCommandDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import type { TradeQuoteCommandDto } from "@erp/core/contracts/trade-quotes";
 import { type Draft, blankLine, toCommandLines } from "../trade-orders/order-draft.ts";
 
 /** An order draft's terms and lines, numbered and dated as a quote; always a sale. */

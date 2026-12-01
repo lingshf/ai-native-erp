@@ -1,6 +1,6 @@
 import type { UIEventHandler } from "react";
 import { Link } from "react-router-dom";
-import type { LedgerDto } from "@erp/core/contracts";
+import type { LedgerDto } from "@erp/core/contracts/reports";
 import { VirtualRows } from "../journals/virtual-rows.tsx";
 import type { Format, T } from "./types.ts";
 

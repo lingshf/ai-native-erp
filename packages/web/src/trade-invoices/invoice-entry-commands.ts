@@ -1,11 +1,11 @@
 import type { FormEvent } from "react";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import {
   tradeInvoicePreviewSchema,
   tradeInvoiceReceiptSchema,
   tradeOrderInvoicingSchema,
-  type CompanyDto,
   type TradeInvoiceCommandDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/trade-documents";
 import { masterRequest, type MasterDataFailure } from "../master-data-client.ts";
 import { isForeign } from "../trade-money.ts";
 import {

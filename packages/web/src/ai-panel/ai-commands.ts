@@ -1,4 +1,4 @@
-import { aiDraftResultSchema, aiExplainResultSchema } from "@erp/core/contracts";
+import { aiDraftResultSchema, aiExplainResultSchema } from "@erp/core/contracts/ai-assistant";
 import { masterRequest } from "../master-data-client.ts";
 import type { AiRequestState } from "./use-ai-request.ts";
 

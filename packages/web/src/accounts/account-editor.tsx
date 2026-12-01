@@ -1,4 +1,4 @@
-import type { AccountCommand } from "@erp/core/contracts";
+import type { AccountCommand } from "@erp/core/contracts/master-data";
 import { FastTab, MessageBar } from "../ui/components/index.tsx";
 import { AccountFields } from "./account-fields.tsx";
 import { failure, type T } from "./account-messages.ts";

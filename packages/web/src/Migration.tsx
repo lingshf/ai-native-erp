@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { migrationStatusSchema } from "@erp/core/contracts";
+import { migrationStatusSchema } from "@erp/core/contracts/migration";
 import { masterRequest } from "./master-data-client.ts";
 import { label, type Preferences } from "./ui/index.ts";
 import { PageHeader, TeachingTip } from "./ui/components/index.tsx";

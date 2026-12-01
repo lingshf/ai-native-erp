@@ -1,4 +1,6 @@
-import type { BusinessResultDto, CompanyDto, JournalDetailDto } from "@erp/core/contracts";
+import type { BusinessResultDto } from "@erp/core/contracts/business-events";
+import type { JournalDetailDto } from "@erp/core/contracts/journals";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import { LinePlan } from "../journals/dialogs.tsx";
 import { MessageBar } from "../ui/components/index.tsx";

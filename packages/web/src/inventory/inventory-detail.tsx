@@ -1,4 +1,5 @@
-import type { CompanyDto, InventoryBalanceDto } from "@erp/core/contracts";
+import type { InventoryBalanceDto } from "@erp/core/contracts/inventory";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { InventoryText } from "../ui/inventory-labels.ts";

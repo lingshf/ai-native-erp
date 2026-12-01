@@ -1,7 +1,8 @@
 import { useRef } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { openItemPageSchema, type CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import { openItemPageSchema } from "@erp/core/contracts/trade-documents";
 import { masterRequest } from "../master-data-client.ts";
 import { OVERSCAN_ROWS, ROW_HEIGHT_PX, VIRTUALIZE_AFTER_ROWS } from "./settlement-model.ts";
 

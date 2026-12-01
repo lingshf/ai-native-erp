@@ -1,10 +1,10 @@
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import {
   tradeSettlementCommandSchema,
   tradeSettlementPreviewSchema,
   tradeSettlementReceiptSchema,
-  type CompanyDto,
   type TradeSettlementCommandDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/trade-documents";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
 import type { T } from "./settlement-model.ts";
 import { storageKey } from "./settlement-storage.ts";

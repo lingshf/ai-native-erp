@@ -1,4 +1,5 @@
-import { companyCodeSchema, inventoryListQuerySchema } from "@erp/core/contracts";
+import { inventoryListQuerySchema } from "@erp/core/contracts/inventory";
+import { companyCodeSchema } from "@erp/core/contracts/master-data";
 import { addressParams } from "../trade-invoices/invoice-link.ts";
 
 /** The list filters; empty means "not given" (no prefix, stock now). */

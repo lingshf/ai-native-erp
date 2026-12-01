@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type {
-  CompanyDto,
   TradeSettlementPreviewDto,
   TradeSettlementReceiptDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/trade-documents";
 import type { Guard } from "./settlement-model.ts";
 import { initial, storageKey } from "./settlement-storage.ts";
 

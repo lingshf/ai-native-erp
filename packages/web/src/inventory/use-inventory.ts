@@ -1,12 +1,11 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  type ContractSchema,
-  companiesPageSchema,
   inventoryBalanceSchema,
   inventoryLayerPageSchema,
   inventoryMovementPageSchema,
   inventoryPageSchema,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/inventory";
+import { type ContractSchema, companiesPageSchema } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 import type { InventoryFilter } from "./inventory-link.ts";
 

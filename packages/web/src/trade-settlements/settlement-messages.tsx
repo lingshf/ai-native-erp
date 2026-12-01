@@ -1,4 +1,4 @@
-import type { TradeSettlementReceiptDto } from "@erp/core/contracts";
+import type { TradeSettlementReceiptDto } from "@erp/core/contracts/trade-documents";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { T } from "./settlement-model.ts";
 

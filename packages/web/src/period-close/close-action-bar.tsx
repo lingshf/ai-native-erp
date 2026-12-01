@@ -1,4 +1,5 @@
-import type { CompanyDto, PeriodDto, ClosePreviewDto, CloseResultDto } from "@erp/core/contracts";
+import type { CompanyDto, PeriodDto } from "@erp/core/contracts/master-data";
+import type { ClosePreviewDto, CloseResultDto } from "@erp/core/contracts/period-close";
 import type { CloseText } from "./close-text.ts";
 import type { CloseCommands } from "./use-close-commands.ts";
 

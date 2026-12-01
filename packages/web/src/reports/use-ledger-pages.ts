@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
-import type { LegacyLedgerResponse } from "@erp/core/contracts";
+import type { LegacyLedgerResponse } from "@erp/core/contracts/legacy";
 import { parseLedgerPage, readReport, type ReportScope } from "../reports-data.ts";
 
 const pageLimit = "100";

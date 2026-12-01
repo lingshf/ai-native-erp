@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { BusinessEventDto } from "@erp/core/contracts";
+import type { BusinessEventDto } from "@erp/core/contracts/business-events";
 import { DimensionFields } from "../journals/dialogs.tsx";
 import type { T } from "./types.ts";
 export type EventOf<Operation extends BusinessEventDto["operation"]> = Extract<

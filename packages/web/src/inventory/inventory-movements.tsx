@@ -1,4 +1,5 @@
-import type { CompanyDto, InventoryMovementLineDto } from "@erp/core/contracts";
+import type { InventoryMovementLineDto } from "@erp/core/contracts/inventory";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import type { InventoryText } from "../ui/inventory-labels.ts";
 import { formatMinor } from "../reports-data.ts";

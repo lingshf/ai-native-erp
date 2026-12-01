@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { periodsPageSchema, type CompanyDto } from "@erp/core/contracts";
+import { periodsPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
 import { label, type Preferences } from "../ui/index.ts";
 import { masterRequest, type MasterDataFailure } from "../master-data-client.ts";
 import { ErrorBox } from "./error-box.tsx";

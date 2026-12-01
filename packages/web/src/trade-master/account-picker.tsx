@@ -1,5 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { accountsPageSchema, type AccountDto, type CompanyDto } from "@erp/core/contracts";
+import {
+  accountsPageSchema,
+  type AccountDto,
+  type CompanyDto,
+} from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 import type { T } from "./trade-master-types.ts";
 

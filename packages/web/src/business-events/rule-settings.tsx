@@ -1,4 +1,5 @@
-import type { CompanyDto, PostingRuleDto } from "@erp/core/contracts";
+import type { PostingRuleDto } from "@erp/core/contracts/business-events";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { BusinessError } from "./business-error.tsx";
 import { PageTable } from "./list.tsx";
 import { newPostingRule } from "./posting-rule.ts";

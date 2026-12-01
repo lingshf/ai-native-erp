@@ -1,11 +1,11 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { dimensionPageSchema } from "@erp/core/contracts/dimensions";
+import { journalPageSchema } from "@erp/core/contracts/journals";
 import {
   accountsPageSchema,
-  dimensionPageSchema,
-  journalPageSchema,
   type CompanyDto,
   type ContractSchema,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 import { companyParam, LOOKUP_PAGE_SIZE } from "./journal-draft.ts";
 import type { JournalStatus } from "./use-journal-state.ts";

@@ -1,4 +1,5 @@
-import type { CompanyDto, TradeSettlementCommandDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import type { TradeSettlementCommandDto } from "@erp/core/contracts/trade-documents";
 import { FastTab } from "../ui/components/index.tsx";
 import type { Money, T } from "./settlement-model.ts";
 import { settlementTotals, withoutItems } from "./settlement-items.ts";

@@ -1,10 +1,10 @@
+import type { ContractSchema } from "@erp/core/contracts/master-data";
 import {
-  type ContractSchema,
   taxEventPageSchema,
   taxPositionSchema,
   taxReconciliationSchema,
   taxSettingsResponseSchema,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/tax-settlement";
 import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
 import type { TaxKey } from "../ui/tax-labels.ts";
 

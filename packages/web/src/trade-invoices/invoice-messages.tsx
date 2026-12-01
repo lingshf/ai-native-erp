@@ -1,4 +1,4 @@
-import type { TradeInvoiceReceiptDto } from "@erp/core/contracts";
+import type { TradeInvoiceReceiptDto } from "@erp/core/contracts/trade-documents";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { Language } from "../ui/index.ts";
 import { formatDecimal } from "../decimal-format.ts";

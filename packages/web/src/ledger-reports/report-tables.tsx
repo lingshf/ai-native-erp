@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import type { ReportDto } from "@erp/core/contracts";
+import type { ReportDto } from "@erp/core/contracts/reports";
 import { VirtualRows } from "../journals/virtual-rows.tsx";
 import { Badge, MessageBar } from "../ui/components/index.tsx";
 import type { Format, T, View } from "./types.ts";

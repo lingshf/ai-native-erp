@@ -1,4 +1,5 @@
-import { errorSchema, type ContractSchema, type ErrorResponse } from "@erp/core/contracts";
+import type { ContractSchema } from "@erp/core/contracts/master-data";
+import { errorSchema, type ErrorResponse } from "@erp/core/contracts/shell";
 
 export class MasterDataFailure extends Error {
   readonly kind: "network" | "invalid" | "http";

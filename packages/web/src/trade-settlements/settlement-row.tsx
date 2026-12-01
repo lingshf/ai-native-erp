@@ -1,4 +1,4 @@
-import type { TradeSettlementCommandDto } from "@erp/core/contracts";
+import type { TradeSettlementCommandDto } from "@erp/core/contracts/trade-documents";
 import {
   ALLOCATION_COLUMN_COUNT,
   ARIA_ROW_INDEX_OFFSET,

@@ -6,7 +6,7 @@ import {
   periodsPageSchema,
   type CompanyDto,
   type PeriodDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 
 function useCompanyPeriods(params: URLSearchParams) {

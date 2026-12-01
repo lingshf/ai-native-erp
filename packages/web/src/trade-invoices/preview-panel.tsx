@@ -1,4 +1,4 @@
-import type { TradeInvoicePreviewDto } from "@erp/core/contracts";
+import type { TradeInvoicePreviewDto } from "@erp/core/contracts/trade-documents";
 import type { Language } from "../ui/index.ts";
 import { Badge } from "../ui/components/index.tsx";
 import { poMatchTone } from "../trade-invoice-status.ts";

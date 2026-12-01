@@ -1,4 +1,4 @@
-import type { PeriodDto } from "@erp/core/contracts";
+import type { PeriodDto } from "@erp/core/contracts/master-data";
 import type { MasterDataFailure } from "../master-data-client.ts";
 import { MessageBar } from "../ui/components/index.tsx";
 import { LoadMoreButton } from "./load-more-button.tsx";

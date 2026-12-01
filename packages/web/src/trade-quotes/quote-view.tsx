@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { tradeQuoteSchema, type CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import { tradeQuoteSchema } from "@erp/core/contracts/trade-quotes";
 import { label, type Preferences } from "../ui/index.ts";
 import { MessageBar } from "../ui/components/index.tsx";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";

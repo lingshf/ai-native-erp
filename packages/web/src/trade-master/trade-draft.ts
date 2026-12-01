@@ -1,4 +1,5 @@
-import type { CompanyDto, TradeDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import type { TradeDto } from "@erp/core/contracts/trade-master";
 import { wholeDays } from "./trade-field-issue.ts";
 import type { TradeKind } from "./trade-master-types.ts";
 

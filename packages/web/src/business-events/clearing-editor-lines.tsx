@@ -1,4 +1,5 @@
-import type { CompanyDto, OpenClearingLineDto } from "@erp/core/contracts";
+import type { OpenClearingLineDto } from "@erp/core/contracts/business-events";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import { VirtualRows } from "../journals/virtual-rows.tsx";
 import { formatMinor } from "../reports-data.ts";

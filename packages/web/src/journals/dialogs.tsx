@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { CompanyDto, JournalEntryDto } from "@erp/core/contracts";
+import type { JournalEntryDto } from "@erp/core/contracts/journals";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { LabelKey, Language } from "../ui/index.ts";
 import { MasterDataFailure } from "../master-data-client.ts";
 import { formatMinor } from "../reports-data.ts";

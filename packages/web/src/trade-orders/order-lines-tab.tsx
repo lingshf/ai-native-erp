@@ -1,4 +1,4 @@
-import type { TradeOrderPreviewDto } from "@erp/core/contracts";
+import type { TradeOrderPreviewDto } from "@erp/core/contracts/trade-documents";
 import { FastTab } from "../ui/components/index.tsx";
 import type { T } from "./order-model.ts";
 import { type Draft, numeric } from "./order-draft.ts";

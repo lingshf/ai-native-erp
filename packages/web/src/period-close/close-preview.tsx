@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import type { ClosePreviewDto } from "@erp/core/contracts";
+import type { ClosePreviewDto } from "@erp/core/contracts/period-close";
 import { VirtualRows } from "../journals/virtual-rows.tsx";
 import { FastTab, MessageBar } from "../ui/components/index.tsx";
 import type { Pending } from "./close-commands.ts";

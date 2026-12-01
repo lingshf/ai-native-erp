@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { tradeOrderInvoicingSchema, type CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import { tradeOrderInvoicingSchema } from "@erp/core/contracts/trade-documents";
 import { masterRequest } from "../master-data-client.ts";
 import { micros } from "./order-quantity.ts";
 import type { Order } from "./order-model.ts";

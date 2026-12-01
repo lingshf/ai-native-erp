@@ -1,4 +1,4 @@
-import type { TradeSettlementCommandDto } from "@erp/core/contracts";
+import type { TradeSettlementCommandDto } from "@erp/core/contracts/trade-documents";
 import { FastTab } from "../ui/components/index.tsx";
 import type { T } from "./settlement-model.ts";
 

@@ -6,7 +6,7 @@ import {
   fxCurrencySchema,
   fxRatePageSchema,
   fxRateSchema,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/fx";
 import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
 import type { RateFilter } from "./fx-address.ts";
 

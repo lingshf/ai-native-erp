@@ -1,4 +1,4 @@
-import { periodCommandSchema } from "@erp/core/contracts";
+import { periodCommandSchema } from "@erp/core/contracts/master-data";
 
 export type Pending = ReturnType<typeof periodCommandSchema.parse>;
 

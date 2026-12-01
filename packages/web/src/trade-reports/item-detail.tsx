@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import type { CompanyDto, TradeItemDetailDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import type { TradeItemDetailDto } from "@erp/core/contracts/trade-reporting";
 import { companyMoney, foreignHint } from "../trade-money.ts";
 import { MessageBar } from "../ui/components/index.tsx";
 import { label, type Preferences } from "../ui/index.ts";

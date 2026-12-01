@@ -1,4 +1,4 @@
-import type { PeriodDto } from "@erp/core/contracts";
+import type { PeriodDto } from "@erp/core/contracts/master-data";
 import { Badge } from "../ui/components/index.tsx";
 import type { CloseText } from "./close-text.ts";
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { TaxText } from "../ui/tax-labels.ts";
 import { ruleOf } from "./tax-api.ts";

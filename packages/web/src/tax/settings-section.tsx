@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { type AccountDto, accountsPageSchema } from "@erp/core/contracts";
+import { type AccountDto, accountsPageSchema } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 import { useAction } from "./tax-actions.ts";
 import { Field, Problem, type TaxPage } from "./tax-parts.tsx";

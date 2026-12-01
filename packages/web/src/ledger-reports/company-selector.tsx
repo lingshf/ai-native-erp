@@ -1,4 +1,4 @@
-import type { CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { LoadMoreButton } from "./load-more-button.tsx";
 import type { T } from "./types.ts";
 

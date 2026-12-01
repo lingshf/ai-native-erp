@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { TradeActionReceiptDto } from "@erp/core/contracts";
+import type { TradeActionReceiptDto } from "@erp/core/contracts/trade-documents";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { T } from "./action-draft.ts";
 

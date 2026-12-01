@@ -3,7 +3,7 @@
 import {
   type tradeOrderInvoicingStatusSchema,
   tradeOrderListQuerySchema,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/trade-documents";
 
 type Invoicing = (typeof tradeOrderInvoicingStatusSchema.options)[number];
 export type OrderFilter = {

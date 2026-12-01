@@ -1,4 +1,4 @@
-import type { JournalDraftDto } from "@erp/core/contracts";
+import type { JournalDraftDto } from "@erp/core/contracts/journals";
 import type { Language } from "../ui/index.ts";
 import { formatMinor } from "../reports-data.ts";
 

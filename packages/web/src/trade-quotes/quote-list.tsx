@@ -1,5 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { tradeQuotePageSchema, type CompanyDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import { tradeQuotePageSchema } from "@erp/core/contracts/trade-quotes";
 import { label, type Preferences } from "../ui/index.ts";
 import { Badge, FastTab, MessageBar } from "../ui/components/index.tsx";
 import { foreignHint } from "../trade-money.ts";

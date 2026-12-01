@@ -1,9 +1,9 @@
 import {
   businessPreviewSchema,
   businessResultSchema,
-  journalDetailSchema,
   type BusinessResultDto,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/business-events";
+import { journalDetailSchema } from "@erp/core/contracts/journals";
 import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
 import { freshDraft, type DraftOperation } from "./event-drafts.ts";
 import { companyQuery } from "./list.tsx";

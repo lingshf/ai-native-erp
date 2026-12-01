@@ -1,4 +1,5 @@
-import type { CompanyDto, TradeDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import type { TradeDto } from "@erp/core/contracts/trade-master";
 import type { LabelKey } from "../ui/index.ts";
 
 export type T = (key: Exclude<LabelKey, "shell.httpError">) => string;

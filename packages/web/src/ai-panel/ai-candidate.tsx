@@ -1,4 +1,5 @@
-import type { AiDraftResultDto, JournalDraftDto } from "@erp/core/contracts";
+import type { AiDraftResultDto } from "@erp/core/contracts/ai-assistant";
+import type { JournalDraftDto } from "@erp/core/contracts/journals";
 import { resources, type Language } from "../ui/index.ts";
 import { Badge, MessageBar, TeachingTip } from "../ui/components/index.tsx";
 import type { T } from "./ai-text.ts";

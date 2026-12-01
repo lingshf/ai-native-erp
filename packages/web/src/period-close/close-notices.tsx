@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import type { CompanyDto, CloseResultDto } from "@erp/core/contracts";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import type { CloseResultDto } from "@erp/core/contracts/period-close";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { Pending } from "./close-commands.ts";
 import type { CloseText } from "./close-text.ts";

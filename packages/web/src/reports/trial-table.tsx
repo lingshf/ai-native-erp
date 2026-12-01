@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import type { LegacyTrialResponse, LegacyTrialStage } from "@erp/core/contracts";
+import type { LegacyTrialResponse, LegacyTrialStage } from "@erp/core/contracts/legacy";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { Language } from "../ui/index.ts";
 import { formatMinor } from "../reports-data.ts";
