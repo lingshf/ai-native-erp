@@ -1,6 +1,11 @@
 import { StorageError, type TradeRepository } from "@erp/core/application";
 import { tradeConfigSchema } from "@erp/core/contracts";
-import { productAccount, type TradeKind, type TradeConfig } from "@erp/core/domain";
+import {
+  productAccount,
+  withProductAccounts,
+  type TradeKind,
+  type TradeConfig,
+} from "@erp/core/domain";
 import type { Connection, Row, Parameters } from "./types.ts";
 
 export const tradeTables = {
@@ -22,7 +27,10 @@ function flag(value: unknown): boolean {
 function decode(value: unknown): TradeConfig {
   const parsed = tradeConfigSchema.safeParse(value);
   if (!parsed.success) throw new StorageError("STORAGE_FAILURE");
-  return parsed.data;
+  const config = parsed.data;
+  return config.kind === "tradeProduct"
+    ? { ...config, data: withProductAccounts(config.data) }
+    : config;
 }
 /** A trade_config_history snapshot column as the config it recorded. */
 export function tradeConfigSnapshot(value: unknown): TradeConfig {

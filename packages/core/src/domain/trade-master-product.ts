@@ -35,14 +35,18 @@ export function productAccount(
   return data[role] ?? null;
 }
 
-/** Spells out every product account so saved and stored data compare equal. */
+/**
+ * Spells out every product account so saved and stored data compare equal. Unset INV-16
+ * accounts are omitted so earlier product snapshots and preview fingerprints stay unchanged.
+ */
 export function withProductAccounts(data: TradeProductData): TradeProductData {
+  const { shrinkageAccount, overageAccount, ...rest } = data;
   return {
-    ...data,
+    ...rest,
     inventoryAccount: productAccount(data, "inventoryAccount"),
     cogsAccount: productAccount(data, "cogsAccount"),
-    shrinkageAccount: productAccount(data, "shrinkageAccount"),
-    overageAccount: productAccount(data, "overageAccount"),
+    ...(shrinkageAccount != null && { shrinkageAccount }),
+    ...(overageAccount != null && { overageAccount }),
   };
 }
 
