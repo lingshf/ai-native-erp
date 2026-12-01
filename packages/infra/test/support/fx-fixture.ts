@@ -6,8 +6,8 @@ import {
   JournalService,
   TradeDocumentService,
   type FxSettingsInput,
-  type TradeSettlementCommand,
 } from "@erp/core/application";
+import type { TradeSettlementCommand } from "@erp/core/domain";
 import { journalTools } from "../../src/storage/journals.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { tradeReportingRepository } from "../../src/storage/trade-reporting.ts";
