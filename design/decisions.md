@@ -807,3 +807,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D775 | 表 | INV-09 迁移 023 在 200k 规模下冷启动 migrate() 实测 10,321 ms，略超 10 s 预… | [design/tasks/S36.md:192](tasks/S36.md) |
 | D776 | 表 | 外币 H 的释放，所有动作（结算、核销、原发票贷项）一律按累计舍入式取份额：round(H₀×累计消耗/G) − 已消耗 | [design/tasks/S36.md:193](tasks/S36.md) |
 | D777 | 表 | 不新增跨法人的全局币种精度约束 | [design/tasks/S36.md:194](tasks/S36.md) |
+| D778 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
+| D779 | 表 | INV-12 的 INV-AC-28 接受实测：TradeAdjustments 路由 chunk +1399 B gz… | [design/tasks/S36.md:195](tasks/S36.md) |
