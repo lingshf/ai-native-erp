@@ -949,22 +949,37 @@ M1-R3（#78）、M1-R4（#81）已完成。
 
 ## S36：库存退货与贷项（INV-B）、税结算与盘点设计、外币设计、存量拆分
 
-计划、验收与决定见 [S36.md](S36.md)（计划中；基线 main `5794792`，rebase 到 `7099901`；D684–D693，其中 D690–D693 为 TL 决定的发布与 Demo 事项）。最多加一个迁移（INV-B 占 023，D685），不定版本号；开发名额上限 3（泳道 B、C、D，见 [泳道](S36.md#泳道按冲突域)）。
+计划、验收与决定见 [S36.md](S36.md)（执行中；基线 main `5794792`，rebase 到 `7099901`；D684–D693，其中 D690–D693 为 TL 决定的发布与 Demo 事项）。原计划最多加一个迁移（INV-B 占 023，D685）；设计合并后 TL 把 TAX-02（024）与 FX-02（025）提前排入，迁移仍按 D685 串行。不定版本号；开发名额上限 3（泳道 B、C、D，见 [泳道](S36.md#泳道按冲突域)）。下表状态按 main `48086f9`；TAX、外币、INV-C 的开发切片行按各设计 §切片补入。
 
 | ID | 标题 | 类型 | 优先级 | 依赖 | 冲突域 | 迁移 | 浏览器时段 | 状态 | PR |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [INVB-DES](INVB-DES-inventory-returns-design.md) | INV-B 设计：库存退货与贷项（FEAT-05；D686） | 设计 | P1 | 本计划 | `design/inventory-design.md` §15 | 草案（023） | 不需要 | done（设计 §15，D696–D707） | [#517](https://github.com/lingshf/ai-native-erp/pull/517) |
-| [INV-09](INV-09-inventory-returns-schema.md) | INV-B：迁移 023 与存储 | 迁移 + 存储 | P1 | INVB-DES | `packages/infra/`（泳道 B） | 023（唯一） | 不需要 | 进行中（已派发） | — |
-| [INV-10](INV-10-inventory-returns-domain.md) | INV-B：退货成本纯函数 | 领域 | P1 | INVB-DES | `packages/core/src/domain/`（泳道 B，可与 INV-09 并行） | 不加 | 不需要 | todo | — |
-| [INV-11](INV-11-inventory-returns-application.md) | INV-B：贷项命令、过账、取消与未结项 `stockLines` | 契约 + 应用 | P1 | INV-09、INV-10 | `packages/core/src/contracts/`、`application/`、`trade-document-open-items.ts` | 不加 | 不需要 | todo | — |
-| [INV-12](INV-12-inventory-returns-ui.md) | INV-B：调整页、文案与文档 | 页面 + 文档 | P1 | INV-11 | `packages/web/`、`docs/user/`、`CHANGELOG.md` | 不加 | 需要（R3，D442） | todo | — |
+| [INVB-DES](INVB-DES-inventory-returns-design.md) | INV-B 设计：库存退货与贷项（FEAT-05；D686） | 设计 | P1 | 本计划 | `design/inventory-design.md` §15 | 草案（023） | 不需要 | done（设计 §15，D696–D707） | [#517](https://github.com/lingshf/ai-native-erp/pull/517)（`c03abc8`） |
+| [INV-09](INV-09-inventory-returns-schema.md) | INV-B：迁移 023 与存储 | 迁移 + 存储 | P1 | INVB-DES | `packages/infra/`（泳道 B） | 023 | 不需要 | done | [#521](https://github.com/lingshf/ai-native-erp/pull/521)（`15b8344`） |
+| [INV-10](INV-10-inventory-returns-domain.md) | INV-B：退货成本纯函数 | 领域 | P1 | INVB-DES | `packages/core/src/domain/`（泳道 B，可与 INV-09 并行） | 不加 | 不需要 | done | [#526](https://github.com/lingshf/ai-native-erp/pull/526)（`6dd22f7`） |
+| [INV-11](INV-11-inventory-returns-application.md) | INV-B：贷项命令、过账、取消与未结项 `stockLines` | 契约 + 应用 | P1 | INV-09、INV-10 | `packages/core/src/contracts/`、`application/`、`trade-document-open-items.ts` | 不加 | 不需要 | done | [#529](https://github.com/lingshf/ai-native-erp/pull/529)（`47043f5`） |
+| [INV-12](INV-12-inventory-returns-ui.md) | INV-B：调整页、文案与文档 | 页面 + 文档 | P1 | INV-11 | `packages/web/`、`docs/user/`、`CHANGELOG.md` | 不加 | 需要（R3，D442） | 评审中 | [#533](https://github.com/lingshf/ai-native-erp/pull/533) |
 | [INV-13](INV-13-inventory-returns-bench.md) | INV-B：性能基准 S7–S9（按采购、销售分向） | 基准 | P2 | INV-11（可与 INV-12 并行） | `packages/infra/bench/` | 不加 | 不需要 | todo | — |
-| [TAX-DES](TAX-DES-monthly-tax-settlement-design.md) | 月度税结算设计（FEAT-06；D687） | 设计 | P2 | 本计划 | 新文件 `design/tax-design.md` | 草案（S37+） | 不需要 | todo | — |
-| [INVC-DES](INVC-DES-stocktake-design.md) | INV-C 设计：盘点与调整（FEAT-07） | 设计 | P2 | INVB-DES 合并 | `design/inventory-design.md` §16 | 草案（S37+） | 不需要 | todo | — |
-| [FX-DES](FX-DES-foreign-currency-design.md) | FEAT-03 外币设计 | 设计 | P2 | 本计划 | 新文件 `design/fx-design.md` | 草案（S37+） | 不需要 | todo | — |
-| [REFAC-44](REFAC-44-master-settings-split.md) | 拆分 `MasterSettings`，不改行为（D688） | 重构（web） | P2 | 本计划 | `business-events/settings.tsx` 与新 `master-settings-*.tsx`（泳道 C） | 不加 | 不需要 | todo | — |
-| [REFAC-45](REFAC-45-trade-period-admission-split.md) | 拆分 `TradePeriodAdmission`，不改行为（D688） | 重构（web） | P2 | 本计划 | `TradePeriodAdmission.tsx` 与新 `trade-period-admission/`（泳道 D） | 不加 | 不需要 | todo | — |
+| [TAX-DES](TAX-DES-monthly-tax-settlement-design.md) | 月度税结算设计（FEAT-06；D687） | 设计 | P2 | 本计划 | 新文件 `design/tax-design.md` | 设计（024 由 TAX-02 落地） | 不需要 | done（D710–D724） | [#522](https://github.com/lingshf/ai-native-erp/pull/522)（`15c7a5b`） |
+| [INVC-DES](INVC-DES-stocktake-design.md) | INV-C 设计：盘点与调整（FEAT-07） | 设计 | P2 | INVB-DES 合并 | `design/inventory-design.md` §16 | 设计（INV-14 加一个） | 不需要 | done（D750–D765） | [#520](https://github.com/lingshf/ai-native-erp/pull/520)（`0daf37f`） |
+| [FX-DES](FX-DES-foreign-currency-design.md) | FEAT-03 外币设计 | 设计 | P2 | 本计划 | 新文件 `design/fx-design.md` | 设计（A–D 四个） | 不需要 | done（D730–D748；D770–D772、D776、D777 后续修订） | [#523](https://github.com/lingshf/ai-native-erp/pull/523)（`9605a32`） |
+| [REFAC-44](REFAC-44-master-settings-split.md) | 拆分 `MasterSettings`，不改行为（D688） | 重构（web） | P2 | 本计划 | `business-events/settings.tsx` 与新 `master-settings-*.tsx`（泳道 C） | 不加 | 不需要 | done | [#516](https://github.com/lingshf/ai-native-erp/pull/516)（`aa0b4ed`） |
+| [REFAC-45](REFAC-45-trade-period-admission-split.md) | 拆分 `TradePeriodAdmission`，不改行为（D688） | 重构（web） | P2 | 本计划 | `TradePeriodAdmission.tsx` 与新 `trade-period-admission/`（泳道 D） | 不加 | 不需要 | done | [#518](https://github.com/lingshf/ai-native-erp/pull/518)（`5d100b3`） |
 | PROC-11 | 模板条款：工具输入边界、界面的预期 bundle 增长（D689） | 流程（文档） | P2 | 本计划 | `design/tasks/TEMPLATE.md` | 不加 | 不需要 | todo | — |
+| [TAX-01](TAX-01-tax-settlement-domain.md) | 税结算：纯函数 | 领域 | P2 | TAX-DES | `packages/core/src/domain/` | 不加 | 不需要 | done | [#524](https://github.com/lingshf/ai-native-erp/pull/524)（`6d3dbae`） |
+| [TAX-02](TAX-02-tax-settlement-schema.md) | 税结算：迁移、存储与 TAX 适配器 | 迁移 + 存储 | P2 | TAX-DES；INV-09 合并后取号（D685） | 迁移、`packages/infra/src/storage/` | 024 | 不需要 | done | [#528](https://github.com/lingshf/ai-native-erp/pull/528)（`987b5bd`） |
+| [TAX-03](TAX-03-tax-settlement-application.md) | 税结算：应用服务、契约与 HTTP | 应用 + HTTP | P2 | TAX-01、TAX-02 | `packages/core/src/application/`、`contracts/`、`infra/src/http/` | 不加 | 不需要 | 评审中 | [#532](https://github.com/lingshf/ai-native-erp/pull/532) |
+| [TAX-04](TAX-04-tax-settlement-ui.md) | 税结算：页面 | 页面 | P2 | TAX-03 | `packages/web/` | 不加 | 需要（R3、R7，D442） | todo | — |
+| [TAX-05](TAX-05-tax-settlement-bench.md) | 税结算：bench | 基准 | P2 | TAX-03（可与 TAX-04 并行） | `packages/infra/bench/` | 不加 | 不需要 | todo | — |
+| [FX-01](FX-01-fx-domain.md) | 外币：纯函数 | 领域 | P2 | FX-DES | `packages/core/src/domain/fx.ts` | 不加 | 不需要 | done | [#525](https://github.com/lingshf/ai-native-erp/pull/525)（`c1f8f26`） |
+| [FX-02](FX-02-fx-rates-schema.md) | 外币：迁移 A 与汇率服务 | 迁移 + 存储 + 服务 + HTTP | P2 | FX-01；TAX-02 合并后取号（D685） | 迁移、`infra/src/storage/fx-rates.ts`、`application/fx-rates.ts`、`infra/src/http/fx.ts` | 025 | 不需要 | done | [#530](https://github.com/lingshf/ai-native-erp/pull/530)（`3eed3b5`） |
+| [FX-03](FX-03-fx-rates-page.md) | 外币：汇率页 | 页面 | P2 | FX-02 | `packages/web/src/FxRates*.tsx`、`App.tsx`、`ui/labels.ts` | 不加 | 需要（R3、R7，D442） | todo（任务书已合并 [#531](https://github.com/lingshf/ai-native-erp/pull/531)，`48086f9`） | — |
+| [FX-04](FX-04-fx-amounts-schema.md) | 外币：迁移 B、会计币旁表与核对读会计币 | 迁移 + 存储 + 报表读 | P2 | FX-02 | 迁移 B、`infra/src/storage/fx-amounts*.ts`、`trade-reporting-*.ts` | B（预计 026） | 不需要 | todo（任务书评审中） | — |
+| [INV-14](INV-14-stocktake-schema.md) | 盘点：迁移与存储 | 迁移 + 存储 | P2 | INV-09–INV-13 全部合并 | 迁移、`packages/infra/` | 一个（开工时取号） | 不需要 | todo | — |
+| [INV-15](INV-15-stocktake-domain.md) | 盘点：领域纯函数 | 领域 | P2 | INV-09–INV-13（可与 INV-14 并行） | `packages/core/src/domain/` | 不加 | 不需要 | todo | — |
+| [INV-16](INV-16-stocktake-accounts.md) | 盘点：商品的盘盈、盘亏科目 | 主数据 | P2 | INV-14 | 主数据 | 不加 | 不需要 | todo | — |
+| [INV-17](INV-17-stocktake-application.md) | 盘点：应用层、凭证与 HTTP | 应用 + HTTP | P2 | INV-14、INV-15、INV-16 | `packages/core/src/application/`、`infra/src/http/` | 不加 | 不需要 | todo | — |
+| [INV-18](INV-18-stocktake-ui.md) | 盘点：界面、文案与用户文档 | 页面 + 文档 | P2 | INV-17 | `packages/web/`、`docs/user/` | 不加 | 需要（R3，D442） | todo | — |
+| [INV-19](INV-19-stocktake-bench.md) | 盘点：性能场景 S10–S14 | 基准 | P2 | INV-17（可与 INV-18 并行） | `packages/infra/bench/` | 不加 | 不需要 | todo | — |
 
 ## 知识与文档待办（KDOC，D556）
 

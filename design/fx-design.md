@@ -634,7 +634,7 @@ CREATE TABLE fx_revaluation_journals (
 | [FX-01](tasks/FX-01-fx-domain.md) | 纯函数：换算、取数选择、H/U 份额、重估增量 | 本设计合并 | `packages/core/src/domain/fx.ts` | 否 | 是 | 否 |
 | [FX-02](tasks/FX-02-fx-rates-schema.md) | 迁移 A；币种、汇率、外币科目、设置的存储、服务与 HTTP | 本设计合并；FX-01 合并（服务调用 `parseRate`，迁移与存储可先行准备）；TAX-02 合并后取号 | 迁移 A、`infra/src/storage/fx-*.ts`、`application/fx-rates*.ts`、`contracts/fx.ts`、`infra/src/http/fx.ts`、`master-data-companies.ts:24-29` | **是（A）** | 是 | 否 |
 | [FX-03](tasks/FX-03-fx-rates-page.md) | 汇率页（币种、汇率版本）、导航、文案 | FX-02 | `packages/web/src/FxRates*.tsx`、`ui/fx-labels.ts`、`App.tsx`、`ui/labels.ts` | 否 | 是（e2e） | 是 |
-| FX-04 | 迁移 B；旁表读写；核对与账龄读会计币（全部会计币数据结果不变） | FX-02 | 迁移 B、`infra/src/storage/fx-amounts*.ts`、`trade-reporting-reconciliation.ts`、`trade-reporting-projection.ts` | **是（B）** | 是 | 否 |
+| [FX-04](tasks/FX-04-fx-amounts-schema.md) | 迁移 B；旁表读写；核对与账龄读会计币（全部会计币数据结果不变） | FX-02 | 迁移 B、`infra/src/storage/fx-amounts*.ts`、`trade-reporting-reconciliation.ts`、`trade-reporting-projection.ts` | **是（B）** | 是 | 否 |
 | FX-05 | 外币发票、贷项过账；订单开票；入库成本 | FX-01、FX-04 | `application/trade-documents.ts`（≤ +100 净增，见可读性）、`trade-invoice-order-match.ts`、`trade-inventory-receipt.ts`、`domain/trade-calculation-input.ts` | 否 | 是 | 否 |
 | FX-06 | 外币结算、预收预付、核销、取消冲销；已实现差额 | FX-05 | `application/trade-action-*.ts`、`trade-settlement-*.ts` | 否 | 是 | 否 |
 | FX-07 | 迁移 C；重估三范围；`FX` 适配器；核对计入 `FX` | FX-06 | 迁移 C、`application/fx-revaluation*.ts`、`posting-adapters.ts`、`journals.ts:90`、`trade-reporting-reconciliation.ts:54-57` | **是（C）** | 是 | 否 |
