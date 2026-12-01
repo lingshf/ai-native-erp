@@ -644,7 +644,7 @@ CREATE TABLE fx_revaluation_journals (
 | [FX-05](tasks/FX-05-fx-invoice-posting.md) | 外币发票、贷项过账；订单开票；入库成本；账龄合计按币种（D778） | FX-01、FX-04 | `application/trade-documents.ts`（≤ +100 净增，见可读性）、`trade-invoice-order-match.ts`、`trade-inventory-receipt.ts`、`domain/trade-calculation-input.ts` | 否 | 是 | 否 |
 | [FX-06](tasks/FX-06-fx-settlement-actions.md) | 外币结算、预收预付、核销、取消冲销；已实现差额 | FX-05 | `application/trade-action-*.ts`、`trade-settlement-*.ts` | 否 | 是 | 否 |
 | [FX-07](tasks/FX-07-fx-revaluation.md) | 迁移 C；重估三范围；`FX` 适配器；核对计入 `FX` | FX-06 | 迁移 C、`application/fx-revaluation*.ts`、`posting-adapters.ts`、`journals.ts:90`、`trade-reporting-reconciliation.ts:54-57` | **是（C）** | 是 | 否 |
-| FX-08 | 单据币种与汇率、结算、重估页、账龄按币种 | FX-06、FX-07 | `packages/web/src/trade-*`、`FxRevaluation*.tsx` | 否 | 是（e2e） | 是 |
+| FX-08（[任务书](tasks/FX-08-fx-documents-revaluation-ui.md)；D821 拆为 08a、08b、08c） | 单据币种与汇率、结算、重估页、账龄按币种 | FX-06、FX-07 | `packages/web/src/trade-*`、`FxRevaluation*.tsx` | 否 | 是（e2e） | 是 |
 | FX-09 | 迁移 D；报告币 | FX-07 | 迁移 D、`application/journals.ts`、报表读 | **是（D）** | 是 | 否 |
 | [FX-10](tasks/FX-10-fx-bench.md) | bench F1–F5（分 FX-10a、FX-10b，D794）；F4 移到 FX-11（D810） | FX-10b：FX-10a、FX-06（F3）；FX-10a 现在可做 | `packages/infra/bench/fx.ts`、`.github/workflows/bench.yml` | 否 | 否 | 否 |
 | [FX-11](tasks/FX-11-fx-revaluation-performance.md) | 重估预览性能（D797 规模 p95 ≤ 2 s），恢复 F4，确认 `budget: null`（D810、D816） | FX-07、FX-10b、INV-17a | `application/fx-revaluation*.ts`、`infra/src/storage/fx-revaluation*.ts`、`packages/infra/bench/fx*.ts` | 否 | 是 | 否 |
