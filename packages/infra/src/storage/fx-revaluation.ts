@@ -127,7 +127,10 @@ async function fxRevaluationUnrealized(db: Db, company: string, runId: string) {
   }));
 }
 
-/** §7.3 guard: one read of the lines index joined to effective runs dated on or after `date`. */
+/**
+ * §7.3 guard: one read of the lines index joined to runs that still shape `date`'s as-of balances:
+ * an effective run dated on or after `date`, or a cancelled one with D ≤ `date` < its cancel date C.
+ */
 async function fxRevaluedObjects(
   db: Db,
   company: string,
@@ -139,10 +142,12 @@ async function fxRevaluedObjects(
       JOIN fx_revaluation_runs r ON r.company_id=l.company_id AND r.run_id=l.run_id
       WHERE l.company_id=? AND ((l.object_kind='item' AND l.object_id IN (SELECT value FROM json_each(?)))
         OR (l.object_kind='account' AND l.object_id IN (SELECT value FROM json_each(?))))
-        AND r.revaluation_date>=? AND r.cancels IS NULL AND NOT EXISTS(SELECT 1 FROM fx_revaluation_runs c
-          WHERE c.company_id=r.company_id AND c.cancels=r.run_id)
+        AND r.cancels IS NULL AND (SELECT CASE WHEN c.run_id IS NULL THEN r.revaluation_date>=?
+          ELSE r.revaluation_date<=? AND c.accounting_date>? END
+          FROM (SELECT NULL) LEFT JOIN fx_revaluation_runs c ON c.company_id=r.company_id
+            AND c.cancels=r.run_id)
       GROUP BY l.object_id ORDER BY l.object_id`,
-    [company, JSON.stringify(objects.itemIds), JSON.stringify(objects.accounts), date],
+    [company, JSON.stringify(objects.itemIds), JSON.stringify(objects.accounts), date, date, date],
   );
   if (!rows.length) return null;
   const latest = rows.map((row) => String(row.day)).sort();

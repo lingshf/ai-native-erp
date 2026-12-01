@@ -2,6 +2,7 @@
 // the boundary after its own journals, reversal under later settings, U restored) and the guard on
 // foreign settlements and actions dated on or before a revaluation; fx design §7.3,
 // §7.4, D793. Settings versions 1 and 2 book U to 6611 and 6612 (fx-settlement-steps.ts).
+import { randomUUID } from "node:crypto";
 import { FxService } from "@erp/core/application";
 import { describe, expect, it } from "vitest";
 import { fxRejection, fxRevaluationSteps } from "./support/fx-revaluation-steps.ts";
@@ -26,6 +27,16 @@ const runIdOf = async (scope: "items" | "cash", day: string) =>
   (await revalue(scope, day)).receipt.runId as string;
 const inUse = (runId: string, params: object = {}) =>
   fxRejection("FX_REVALUATION_IN_USE", expect.objectContaining({ runId, ...params }));
+const advanceCommand = () => ({
+  company,
+  actionId: randomUUID(),
+  kind: "advance" as const,
+  side: "AR" as const,
+  party: "C1",
+  currency: "USD",
+  gross: 500,
+  dimensions: {},
+});
 const notLatest = (params: object = {}) =>
   fxRejection("FX_REVALUATION_NOT_LATEST", expect.objectContaining(params));
 
@@ -166,6 +177,45 @@ describe("FX-07 settlements before a revaluation (acceptance 6)", () => {
     await expect(settle("AR", "C1", "USD", "2026-08-01", [[id, 1000]])).resolves.toBeDefined();
   });
 
+  it("refuses a backdated settlement between D and a later cancel date C (review #560)", async () => {
+    const id = await ledger();
+    const runId = await runIdOf("items", july);
+    await cancelRun(runId, "2026-08-03");
+    await steps.rate("2026-08-01", "0.93");
+    const counts = await steps.allCounts();
+    for (const day of ["2026-08-01", "2026-08-02"])
+      await expect(settle("AR", "C1", "USD", day, [[id, 100000]])).rejects.toEqual(before);
+    expect(await steps.allCounts()).toEqual(counts);
+    await settle("AR", "C1", "USD", "2026-08-03", [[id, 100000]]);
+    expect(await buckets(id)).toEqual({});
+  });
+
+  it("refuses a USD advance into revalued cash 1010 at preview and confirm (review #560)", async () => {
+    const id = await ledger();
+    const eur = () => steps.advance("AR", "C1", "EUR", 500, july);
+    const { countedCalls } = inventorySteps(env);
+    expect(await countedCalls(["fxRevaluedObjects"], eur)).toEqual({ fxRevaluedObjects: 0 });
+    await steps.useCash("REC", "1010");
+    await steps.rate("2026-07-20", "0.91");
+    await settle("AR", "C1", "USD", "2026-07-20", [[id, 10000]]);
+    const command = {
+      ...advanceCommand(),
+      accountingDate: july,
+      documentDate: july,
+      taxDate: july,
+    };
+    const { fingerprint, fx } = await env.ledger.service.previewAction(command);
+    const rate =
+      fx && "rate" in fx ? { validFrom: fx.rate.validFrom, version: fx.rate.version } : {};
+    await runIdOf("cash", july);
+    const counts = await steps.allCounts();
+    await expect(steps.advance("AR", "C1", "USD", 500, july)).rejects.toEqual(before);
+    const confirm = { command, fingerprint, rate, idempotencyKey: randomUUID() };
+    await expect(
+      env.ledger.service.confirmAction({ ...confirm, confirmation: "POST" }),
+    ).rejects.toEqual(before);
+    expect(await steps.allCounts()).toEqual(counts);
+  });
   it("reads the guard once per foreign preview and confirm, never for accounting currency", async () => {
     const id = await ledger();
     await revalue("items", july);

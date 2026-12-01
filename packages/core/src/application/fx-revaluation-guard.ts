@@ -73,7 +73,8 @@ export async function assertCancellable(
 
 /**
  * §7.3: a foreign settlement, action or cash journal dated on or before the latest effective
- * revaluation of one of its objects (same day included) needs that revaluation cancelled first.
+ * revaluation of one of its objects (same day included) needs that revaluation cancelled first; a
+ * cancelled revaluation still blocks dates from D up to (not including) its cancellation date.
  */
 export async function assertNotRevalued(
   repo: MasterDataRepository,
