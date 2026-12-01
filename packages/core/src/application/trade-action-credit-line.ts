@@ -28,13 +28,21 @@ export interface CreditLineInput {
   readonly control: BusinessLine | undefined;
   readonly expenseLine: BusinessLine | null;
   readonly taxLine: BusinessLine | null;
+  /** §15.6: a returned purchase line credits inventory and cost of sales, not its expense. */
+  readonly returned: boolean;
+}
+/** A credited line's price basis (AP expense, AR net) and the dimensions its postings carry. */
+export interface CreditLinePrice {
+  readonly sourceLineId: string;
+  readonly price: number;
+  readonly dimensions: DimensionMap;
 }
 export async function creditLine(
   ctx: TradeActionContext,
   input: CreditLineInput,
   creditControls: TradeSegmentAllocation[],
   postings: CreditPosting[],
-): Promise<void> {
+): Promise<CreditLinePrice> {
   const { source, side, control, expenseLine, taxLine } = input;
   await ctx.effective("tradeProduct", source.product);
   await ctx.effective("taxCode", source.taxCode);
@@ -48,7 +56,7 @@ export async function creditLine(
   const expense = side === "AP" ? credit.net + credit.tax - credit.deductibleTax : credit.net;
   const tax = side === "AP" ? credit.deductibleTax : credit.tax;
   if ((expense && !expenseLine) || (tax && !taxLine)) tradeDocumentError("lines", "reference");
-  if (expenseLine)
+  if (expenseLine && !(input.returned && side === "AP"))
     postings.push({
       ...expenseLine,
       amount: expense,
@@ -60,6 +68,8 @@ export async function creditLine(
       amount: tax,
       role: side === "AP" ? "inputAccount" : "outputAccount",
     });
+  const dimensions = required(expenseLine ?? control ?? null).dimensions;
+  return { sourceLineId: source.lineId, price: expense, dimensions };
 }
 function creditAmounts({ source, selection, prior }: CreditLineInput): TradeCreditLine {
   const previous = prior.filter((l) => l.sourceLineId === source.lineId);

@@ -8,13 +8,6 @@ import { describe, expect, it } from "vitest";
 import { DimensionService, InventoryService } from "@erp/core/application";
 import type { TradeInvoiceCommand, TradeInvoiceLineInput } from "@erp/core/domain";
 import {
-  consume,
-  type FifoLayer,
-  receive,
-  restore,
-  reverseReceipt,
-} from "../../../core/src/domain/inventory-fifo.ts";
-import {
   INVENTORY_ACCOUNT,
   inventoryRejection,
   inventorySteps,
@@ -24,6 +17,7 @@ import {
   useInventoryLedger,
 } from "../support/inventory-ledger.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
+import { readStoredLedger, replayLayers } from "../support/inventory-replay.ts";
 import { withReadonly } from "../support/trade-ledger.ts";
 
 const env = useInventoryLedger("erp-inv04");
@@ -249,50 +243,6 @@ describe("INV-04 date chain and reverse-order cancellation (real SQLite)", () =>
   });
 });
 
-interface StoredMovement {
-  sequence: number;
-  kind: string;
-  product_id: string;
-  quantity_micros: number;
-  cost_minor: number;
-  reverses_sequence: number | null;
-}
-interface StoredConsumption {
-  layerSequence: number;
-  inventoryAccount: string;
-  quantityMicros: number;
-  costMinor: number;
-}
-
-/** Rebuilds one product's layers from its stored movements with the FIFO functions. */
-function replay(
-  movements: readonly StoredMovement[],
-  accounts: ReadonlyMap<number, string>,
-  consumptionsOf: (sequence: number) => StoredConsumption[],
-): FifoLayer[] {
-  let layers: FifoLayer[] = [];
-  for (const movement of movements) {
-    const { sequence, quantity_micros: quantityMicros, reverses_sequence: reverses } = movement;
-    if (movement.kind === "receipt") {
-      const inventoryAccount = accounts.get(sequence) ?? "";
-      layers = receive(layers, {
-        sequence,
-        inventoryAccount,
-        quantityMicros,
-        costMinor: movement.cost_minor,
-      });
-    } else if (movement.kind === "issue") {
-      const result = consume(layers, quantityMicros);
-      if (!result.ok) throw new Error("replay short");
-      expect(result.issue.consumptions).toEqual(consumptionsOf(sequence));
-      layers = result.layers;
-    } else if (movement.kind === "issue_reversal")
-      layers = restore(layers, consumptionsOf(reverses ?? 0));
-    else layers = reverseReceipt(layers, reverses ?? 0).layers;
-  }
-  return layers;
-}
-
 describe("INV-04 replay (real SQLite)", () => {
   it("AC-10 rebuilds the same layers, consumptions and on-hand from all four movement kinds after a restart", async () => {
     const first = purchase(50, "2026-02-01", [stockLine("L1", "BOLT", "4", "1.00")]);
@@ -305,30 +255,9 @@ describe("INV-04 replay (real SQLite)", () => {
     await postFixed(sale(54, "2026-02-06", [stockLine("L1", "BOLT", "5", "5.00")]));
     await env.store.close();
     env.store = createMasterDataStore({ filename: ledger.filename });
-    const stored = await withReadonly(ledger.filename, (raw) => ({
-      movements: raw
-        .prepare("SELECT * FROM inventory_movements WHERE product_id='BOLT' ORDER BY sequence")
-        .all() as StoredMovement[],
-      layers: raw
-        .prepare(
-          "SELECT sequence,inventory_account AS inventoryAccount,original_quantity_micros AS originalQuantityMicros,original_cost_minor AS originalCostMinor,remaining_quantity_micros AS remainingQuantityMicros,remaining_cost_minor AS remainingCostMinor FROM inventory_layers ORDER BY sequence",
-        )
-        .all() as FifoLayer[],
-      consumptions: raw
-        .prepare(
-          "SELECT movement_sequence AS movementSequence,layer_sequence AS layerSequence,inventory_account AS inventoryAccount,quantity_micros AS quantityMicros,cost_minor AS costMinor FROM inventory_consumptions ORDER BY movement_sequence,layer_sequence",
-        )
-        .all() as (StoredConsumption & { movementSequence: number })[],
-    }));
+    const stored = await readStoredLedger(ledger.filename, "BOLT");
     expect(new Set(stored.movements.map((movement) => movement.kind)).size).toBe(4);
-    const accounts = new Map(
-      stored.layers.map((layer) => [layer.sequence, layer.inventoryAccount]),
-    );
-    const consumptionsOf = (sequence: number) =>
-      stored.consumptions
-        .filter((consumption) => consumption.movementSequence === sequence)
-        .map(({ movementSequence: _, ...consumption }) => consumption);
-    const rebuilt = replay(stored.movements, accounts, consumptionsOf);
+    const rebuilt = replayLayers(stored);
     expect(rebuilt).toEqual(stored.layers);
     const onHand = await new InventoryService(env.store).balance("DEFAULT", "BOLT");
     expect([onHand.quantityMicros, onHand.valueMinor]).toEqual([

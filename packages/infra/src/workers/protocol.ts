@@ -1,13 +1,16 @@
 import { DomainError, StorageError, TradeInventoryError } from "@erp/core/application";
 import type { ExecutionLane, ServiceName, TradeInventoryReason } from "@erp/core/application";
 
-/** The only inventory rejection values that cross the worker boundary (INV-03). */
+/** The only inventory rejection values that cross the worker boundary (INV-03, INV-11). */
 const INVENTORY_ERROR_PARAMS = [
   "earliestDate",
   "laterDocuments",
+  "laterCredits",
   "product",
   "availableQuantity",
   "requiredQuantity",
+  "available",
+  "required",
 ] as const;
 type InventoryErrorParam = (typeof INVENTORY_ERROR_PARAMS)[number];
 

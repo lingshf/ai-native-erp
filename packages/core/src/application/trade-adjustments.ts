@@ -16,7 +16,7 @@ import {
 import { prepareCredit } from "./trade-action-credit.ts";
 import { emptyReversePlan, planTradeJournal, tradeJournalDraft } from "./trade-action-journal.ts";
 import { prepareApply, prepareReverse } from "./trade-action-settlement.ts";
-import type { InventoryCancelPlan } from "./trade-inventory-cancel.ts";
+import type { TradeInventoryActionPlan } from "./trade-inventory-return.ts";
 
 export async function prepareTradeAction(
   repo: Repo,
@@ -26,7 +26,7 @@ export async function prepareTradeAction(
 ): Promise<{
   preview: TradeActionPreview;
   journal: JournalPreview;
-  inventory: InventoryCancelPlan | null;
+  inventory: TradeInventoryActionPlan | null;
 }> {
   const { company: companyCode, actionId } = command;
   const company = required(await repo.company(companyCode));

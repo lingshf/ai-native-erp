@@ -11,8 +11,13 @@ import {
   type TradeBranchOutcome,
   type TradeCommandOf,
 } from "./trade-action-context.ts";
-import { creditLine, type CreditPosting } from "./trade-action-credit-line.ts";
-import { assertNoInventoryCredit } from "./trade-inventory-credit.ts";
+import {
+  creditLine,
+  type CreditLinePrice,
+  type CreditPosting,
+} from "./trade-action-credit-line.ts";
+import { inventoryReturnSources } from "./trade-inventory-credit.ts";
+import { planInventoryReturn } from "./trade-inventory-return.ts";
 
 type CreditCommand = TradeCommandOf<"credit">;
 type CreditSource = Awaited<ReturnType<typeof creditSource>>;
@@ -21,13 +26,11 @@ export async function prepareCredit(
   command: CreditCommand,
 ): Promise<TradeBranchOutcome> {
   const source = await creditSource(ctx, command);
-  await assertNoInventoryCredit(
-    ctx,
-    command.invoiceId,
-    command.lines.map((line) => line.sourceLineId),
-  );
+  const returns = await inventoryReturnSources(ctx, command.invoiceId, command.lines);
+  const returned = new Set(returns.map((line) => line.sourceLineId));
   const { original } = source;
-  const { creditControls, postings } = await collectCreditLines(ctx, command, source);
+  const collected = await collectCreditLines(ctx, command, source, returned);
+  const { creditControls, postings, prices } = collected;
   const sum = (key: "net" | "tax") => {
     const total = ctx.creditLines.reduce((n, l) => n + BigInt(l[key]), 0n);
     if (total > BigInt(Number.MAX_SAFE_INTEGER)) tradeDocumentError("lines", "shape");
@@ -44,6 +47,13 @@ export async function prepareCredit(
     await ctx.account(posting.account, posting.role, original.side);
     ctx.push(posting.account, original.side === "AR", posting.amount, posting.dimensions);
   }
+  const side = original.side;
+  const inventory = await planInventoryReturn(ctx, {
+    invoice: source.invoice,
+    side,
+    returns,
+    prices,
+  });
   ctx.changes.push(
     {
       before: original,
@@ -54,7 +64,7 @@ export async function prepareCredit(
       after: creditItem(ctx, command, original, { net, tax, creditControls }),
     },
   );
-  return journalOutcome(gross);
+  return { ...journalOutcome(gross), inventory };
 }
 async function creditSource(ctx: TradeActionContext, command: CreditCommand) {
   const { repo, companyCode } = ctx;
@@ -78,6 +88,7 @@ async function collectCreditLines(
   ctx: TradeActionContext,
   command: CreditCommand,
   { invoice, original, entry, prior }: CreditSource,
+  returned: ReadonlySet<string>,
 ) {
   const selected = new Map(command.lines.map((l) => [l.sourceLineId, l]));
   if (command.lines.some((l) => !invoice.lines.some((s) => s.lineId === l.sourceLineId)))
@@ -89,6 +100,7 @@ async function collectCreditLines(
   let controlPosition = 0;
   const creditControls: TradeSegmentAllocation[] = [];
   const postings: CreditPosting[] = [];
+  const prices = new Map<string, CreditLinePrice>();
   for (const [index, source] of invoice.lines.entries()) {
     const control =
       invoice.snapshot.controlSegments && source.gross ? business[controlPosition++] : business[0];
@@ -107,10 +119,11 @@ async function collectCreditLines(
       control,
       expenseLine,
       taxLine,
+      returned: returned.has(source.lineId),
     };
-    await creditLine(ctx, input, creditControls, postings);
+    prices.set(source.lineId, await creditLine(ctx, input, creditControls, postings));
   }
-  return { creditControls, postings };
+  return { creditControls, postings, prices };
 }
 function creditItem(
   { actionId, day }: TradeActionContext,

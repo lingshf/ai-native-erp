@@ -351,7 +351,13 @@ export const tradeActionCommandSchema = z.discriminatedUnion("kind", [
     kind: z.literal("credit"),
     invoiceId: id,
     revision: positive,
-    lines: lines(z.strictObject({ sourceLineId: lineId, quantity: decimal })),
+    lines: lines(
+      z.strictObject({
+        sourceLineId: lineId,
+        quantity: decimal,
+        movement: z.literal("return").optional(),
+      }),
+    ),
   }),
   z.strictObject({
     ...actionHeader,
@@ -400,6 +406,8 @@ const actionResult = {
         net: minor,
         tax: minor,
         deductibleTax: minor,
+        returnCost: minor.optional(),
+        marginEffect: signed.optional(),
       }),
     )
     .max(100),
@@ -537,7 +545,10 @@ export const tradeInvoicePageSchema = z.strictObject({
   nextCursor: z.string().nullable(),
 });
 export const openItemPageSchema = z.strictObject({
-  items: z.array(openItemSchema).max(500),
+  /** §15.11 D707: invoice lines with original stock movements; empty on other items. */
+  items: z
+    .array(openItemSchema.extend({ stockLines: z.array(lineId).max(100).default([]) }))
+    .max(500),
   nextCursor: z.string().nullable(),
 });
 /**

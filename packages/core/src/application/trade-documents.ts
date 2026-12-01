@@ -56,7 +56,7 @@ import { readTradeReport, readTradeReconciliation, tradeReportDates } from "./tr
 import { prepareTradeAction } from "./trade-adjustments.ts";
 import { invoiceAccountRoleInputs } from "./trade-invoice-account-roles.ts";
 import { calculateInvoice, type InvoiceResolvedLine } from "./trade-invoice-calculation.ts";
-import { writeInventoryCancel } from "./trade-inventory-cancel.ts";
+import { writeTradeInventory } from "./trade-inventory-return-write.ts";
 import { invoiceLineAccount } from "./trade-inventory-lines.ts";
 import {
   inventoryReceiptField,
@@ -80,6 +80,7 @@ import {
 import type { JournalPreview, JournalService, JournalTools } from "./journals.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 
+export type OpenItemWithStock = OpenItem & { readonly stockLines: readonly string[] };
 export interface OpenItemQuery extends PageQuery {
   readonly party?: string;
   readonly status?: OpenItem["status"];
@@ -163,10 +164,12 @@ export interface TradeDocumentRepository {
       readonly creditedMicros: bigint;
     }[]
   >;
+  /** Current configs, or with `at` each code's latest history snapshot recorded by then. */
   tradeConfigsByCodes<K extends TradeConfig["kind"]>(
     company: string,
     kind: K,
     codes: readonly string[],
+    at?: string,
   ): Promise<readonly TradeConfig<K>[]>;
   tradeDocument(company: string, documentId: string): Promise<TradeDocumentRecord | null>;
   tradeDocumentByReceipt(company: string, key: string): Promise<TradeDocumentRecord | null>;
@@ -182,7 +185,8 @@ export interface TradeDocumentRepository {
     query: TradeInvoiceListQuery,
   ): Promise<Page<TradeDocumentSummary>>;
   openItem(company: string, itemId: string): Promise<OpenItem | null>;
-  openItemPage(company: string, query: OpenItemQuery): Promise<Page<OpenItem>>;
+  /** §15.11 D707: each item with its invoice's stock line ids; empty for other items. */
+  openItemPage(company: string, query: OpenItemQuery): Promise<Page<OpenItemWithStock>>;
   tradePayment(
     company: string,
     paymentId: string,
@@ -375,7 +379,7 @@ export class TradeDocumentService {
       }
       await repo.insertTradeAction(command.company, { command, commandHash, receipt });
       if (prepared.inventory)
-        await writeInventoryCancel(repo, prepared.inventory, posted.journalIds[0]);
+        await writeTradeInventory(repo, prepared.inventory, posted.journalIds[0]);
       await repo.businessAudit(
         command.company,
         posted.sourceRef,

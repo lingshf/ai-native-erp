@@ -32,7 +32,8 @@ export interface TradeDocumentIssue {
     | "inventoryDateOrder"
     | "inventoryCancelOrder"
     | "inventoryCreditUnsupported"
-    | "inventoryInsufficientStock";
+    | "inventoryInsufficientStock"
+    | "inventoryReturnLayerShort";
 }
 export function tradeDocumentError(
   path: string,
@@ -442,6 +443,8 @@ export type TradeActionCommand = TradeActionHeader &
         readonly lines: readonly {
           readonly sourceLineId: string;
           readonly quantity: string;
+          /** §15.1: required on a stock line, which then returns its goods. */
+          readonly movement?: "return";
         }[];
       }
     | {
@@ -476,6 +479,9 @@ export interface TradeCreditLine {
   readonly net: number;
   readonly tax: number;
   readonly deductibleTax: number;
+  /** §15.5: the goods' cost moved back; absent on non-stock lines and older receipts. */
+  readonly returnCost?: number;
+  readonly marginEffect?: number;
 }
 export interface TradeActionPreview {
   readonly fingerprint: string;
@@ -530,7 +536,10 @@ export function checkedTradeAction(command: TradeActionCommand): void {
       if (new Set(command.lines.map((l) => l.sourceLineId)).size !== command.lines.length)
         tradeDocumentError("lines", "duplicate");
       command.lines.forEach((line, index) => {
-        checkedKeys(line, ["sourceLineId", "quantity"], `lines.${index}`);
+        const movement = line?.movement === undefined ? [] : ["movement"];
+        checkedKeys(line, ["sourceLineId", "quantity", ...movement], `lines.${index}`);
+        if (movement.length && line.movement !== "return")
+          tradeDocumentError(`lines.${index}.movement`, "shape");
         text(line.sourceLineId, identifier, `lines.${index}.sourceLineId`);
         quantity(line.quantity, `lines.${index}.quantity`);
       });

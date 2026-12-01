@@ -316,6 +316,7 @@ export function inventorySteps(env: InventoryTestLedger) {
     consumptionRows,
     foreignKeyProblems,
     snapshot,
+    withRepository,
     withFailingAudit,
     countedCalls,
     rebindInventory,
