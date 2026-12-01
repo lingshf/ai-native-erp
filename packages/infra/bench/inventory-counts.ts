@@ -104,7 +104,8 @@ function countActions(server: Server) {
   async function preview(countId: string, action: Action) {
     const path = countPath(countId, `${action}/preview`);
     const result = await server.http(path, inventoryCountPreviewSchema, postingBody(action));
-    assert.equal(result.value.journal?.lines.length, JOURNAL_LINES, countId);
+    const journalLines = result.value.journal?.journals.flatMap((journal) => journal.lines);
+    assert.equal(journalLines?.length, JOURNAL_LINES, countId);
     return result;
   }
   async function post(countId: string, action: Action) {
