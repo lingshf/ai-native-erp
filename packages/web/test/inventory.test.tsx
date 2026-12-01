@@ -20,6 +20,7 @@ let stock = widget;
 const gadget = { product: "GADGET", name: "Fictional gadget", quantityMicros: 0, valueMinor: 0 };
 const purchase = "00000000-0000-4000-8000-000000000001";
 const sale = "00000000-0000-4000-8000-000000000002";
+// The invoice rows keep the pre-INV-14 wire shape (no count keys); the count row is new.
 const movementsOf = [
   {
     sequence: 1,
@@ -28,8 +29,6 @@ const movementsOf = [
     documentId: purchase,
     side: "AP",
     externalNo: "P-1",
-    countId: null,
-    countNumber: null,
     quantityMicros: 10_000_000,
     costMinor: 100000,
     balanceQuantityMicros: 10_000_000,
@@ -42,8 +41,6 @@ const movementsOf = [
     documentId: sale,
     side: "AR",
     externalNo: "S-1",
-    countId: null,
-    countNumber: null,
     quantityMicros: -4_000_000,
     costMinor: -40000,
     balanceQuantityMicros: 6_000_000,

@@ -56,8 +56,6 @@ export interface InventoryLatestLayer {
 const preparedRole = "simulated-preparer";
 const approverRole = "simulated-approver";
 const localActor = "LOCAL";
-/** Same bound as the existing `IN (...)` batch reads. */
-const productChunk = 500;
 /** Sorts after every count number (`SC-` and six digits), so it starts the newest-first page. */
 const beforeEveryNumber = "~";
 
@@ -87,20 +85,12 @@ const linesPage =
 const movementsOfCount =
   "SELECT * FROM inventory_movements INDEXED BY inventory_movements_count WHERE company_id=? AND count_id=? ORDER BY sequence";
 
-const placeholders = (values: readonly unknown[]) => values.map(() => "?").join(",");
-// §16.3: the same signed basis as the inventory page `asOf`. Trailing parameters: company, day.
+// §16.3: the same signed basis as the inventory page `asOf`. The products are one JSON array, so any number of them takes one query; then company and day.
 const bookQuantities = `SELECT p.value AS product,coalesce(sum(${signedQuantity}),0) AS quantity FROM (SELECT value FROM json_each(?)) p LEFT JOIN inventory_movements m INDEXED BY inventory_movements_product_date ON m.company_id=? AND m.product_id=p.value AND m.accounting_date<=? GROUP BY p.value`;
 // §16.5: per product the layer with the largest sequence made by a receipt, a sales return or a
 // count surplus, exhausted or not. SQLite takes the bare columns from the row holding max().
-const latestLayersOf = (products: readonly string[]) =>
-  `SELECT l.product_id,max(l.sequence) AS sequence,l.original_quantity_micros,l.original_cost_minor FROM inventory_layers l JOIN inventory_movements m ON m.sequence=l.sequence WHERE l.company_id=? AND l.product_id IN (${placeholders(products)}) AND m.kind IN ('receipt','sales_return','count_surplus') GROUP BY l.product_id`;
+const latestLayersOf = `SELECT l.product_id,max(l.sequence) AS sequence,l.original_quantity_micros,l.original_cost_minor FROM inventory_layers l JOIN inventory_movements m ON m.sequence=l.sequence WHERE l.company_id=? AND l.product_id IN (SELECT value FROM json_each(?)) AND m.kind IN ('receipt','sales_return','count_surplus') GROUP BY l.product_id`;
 
-function chunks<T>(values: readonly T[]): T[][] {
-  const result: T[][] = [];
-  for (let start = 0; start < values.length; start += productChunk)
-    result.push(values.slice(start, start + productChunk));
-  return result;
-}
 const nullableStr = (value: unknown) => (value === null ? null : str(value));
 function stateOf(value: unknown): InventoryCountState {
   const state = inventoryCountStates.find((candidate) => candidate === value);
@@ -179,25 +169,22 @@ async function insertCountEvent(db: Query, event: InventoryCountEvent) {
 }
 
 async function bookAsOf(db: Query, company: string, products: readonly string[], day: string) {
-  const book = new Map<string, number>();
-  for (const chunk of chunks(products)) {
-    const rows = await db.query(bookQuantities, [JSON.stringify(chunk), company, day]);
-    for (const row of rows) book.set(str(row.product), int(row.quantity));
-  }
-  return book;
+  const rows = await db.query(bookQuantities, [JSON.stringify(products), company, day]);
+  return new Map(rows.map((row) => [str(row.product), int(row.quantity)]));
 }
 
 async function latestLayers(db: Query, company: string, products: readonly string[]) {
-  const layers = new Map<string, InventoryLatestLayer>();
-  for (const chunk of chunks(products)) {
-    for (const row of await db.query(latestLayersOf(chunk), [company, ...chunk]))
-      layers.set(str(row.product_id), {
+  const rows = await db.query(latestLayersOf, [company, JSON.stringify(products)]);
+  return new Map<string, InventoryLatestLayer>(
+    rows.map((row) => [
+      str(row.product_id),
+      {
         sequence: int(row.sequence),
         originalQuantityMicros: int(row.original_quantity_micros),
         originalCostMinor: int(row.original_cost_minor),
-      });
-  }
-  return layers;
+      },
+    ]),
+  );
 }
 
 export interface InventoryCountPageQuery {

@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   healthSchema,
   errorSchema,
+  inventoryMovementLineSchema,
   openApiDocument,
   verifyOpenApi,
 } from "../../src/contracts/index.ts";
@@ -99,4 +100,36 @@ test("on-demand OpenAPI artifact exactly matches every generated DTO and rejects
   ]) {
     assert.ok(emitted.components.schemas[name]);
   }
+});
+
+// INV-14 (D786): the exact invoice row a pre-count server sends, without the count keys.
+const preCountInvoiceRow = {
+  sequence: 7,
+  kind: "receipt",
+  accountingDate: "2026-01-05",
+  documentId: "4bf203b5-e54f-434c-9100-969da1cd7e73",
+  side: "AP",
+  externalNo: "P-1",
+  quantityMicros: 2_000_000,
+  costMinor: 400,
+  balanceQuantityMicros: 2_000_000,
+  balanceValueMinor: 400,
+};
+
+test("an inventory movement row from before counts still parses unchanged; unknown keys still fail", () => {
+  assert.deepEqual(inventoryMovementLineSchema.parse(preCountInvoiceRow), preCountInvoiceRow);
+  const countRow = {
+    ...preCountInvoiceRow,
+    kind: "count_shortage",
+    documentId: null,
+    side: null,
+    externalNo: null,
+    countId: "count-1",
+    countNumber: "SC-000001",
+  };
+  assert.deepEqual(inventoryMovementLineSchema.parse(countRow), countRow);
+  assert.equal(
+    inventoryMovementLineSchema.safeParse({ ...preCountInvoiceRow, extra: 1 }).success,
+    false,
+  );
 });

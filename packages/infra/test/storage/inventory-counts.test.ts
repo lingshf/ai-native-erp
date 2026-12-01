@@ -49,38 +49,57 @@ async function onFreshLedger(work: (db: Connection) => Promise<unknown>) {
   await withConnection(filename, work);
 }
 
+const productColumns =
+  "name,active,revision,valid_from,valid_to,type,expense_account,revenue_account,allowed_tax_codes,default_dimensions,inventory_account,cogs_account,shrinkage_account,overage_account";
+/** `count` stock products cloned from NUT, P-0001 upwards, in one statement. */
+async function cloneNut(db: Connection, count: number) {
+  await db.query(
+    `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<?) INSERT INTO trade_products(company_id,code,${productColumns}) SELECT company_id,printf('P-%04d',i),${productColumns} FROM trade_products, n WHERE company_id=? AND code='NUT'`,
+    [count, company],
+  );
+  return Array.from({ length: count }, (_, i) => `P-${String(i + 1).padStart(4, "0")}`);
+}
+/** The number of SQL calls `read` makes on `db`. */
+async function queriesOf(db: Connection, read: (counted: Connection) => Promise<unknown>) {
+  let queries = 0;
+  await read({
+    ...db,
+    query: (sql, params) => {
+      queries++;
+      return db.query(sql, params);
+    },
+  });
+  return queries;
+}
+
 it("book as of", async () => {
   await onFreshLedger(async (db) => {
-    const codes = Array.from({ length: 98 }, (_, i) => `P-${String(i + 1).padStart(3, "0")}`);
-    for (const code of codes)
-      await db.query(
-        "INSERT INTO trade_products(company_id,code,name,active,revision,valid_from,valid_to,type,expense_account,revenue_account,allowed_tax_codes,default_dimensions,inventory_account,cogs_account,shrinkage_account,overage_account) SELECT company_id,?,name,active,revision,valid_from,valid_to,type,expense_account,revenue_account,allowed_tax_codes,default_dimensions,inventory_account,cogs_account,shrinkage_account,overage_account FROM trade_products WHERE company_id=? AND code='NUT'",
-        [code, company],
-      );
-    const products = ["BOLT", "NUT", ...codes];
-    let queries = 0;
-    const counted: Connection = {
-      ...db,
-      query: (sql, params) => {
-        queries++;
-        return db.query(sql, params);
-      },
-    };
+    const products = ["BOLT", "NUT", ...(await cloneNut(db, 1_998))];
     const day = "2026-01-12";
+    const store = (counted: Connection) => inventoryCountStore(counted);
 
-    const book = await inventoryCountStore(counted).bookAsOf(company, products, day);
-
-    expect(queries).toBe(1);
-    expect(book.size).toBe(100);
+    // The query budget is one per read at any number of products (the task book allows 2,000).
+    for (const size of [100, 2_000]) {
+      const some = products.slice(0, size);
+      expect(
+        await queriesOf(db, (c) => store(c).bookAsOf(company, some, day)),
+        `book ${size}`,
+      ).toBe(1);
+      expect(
+        await queriesOf(db, (c) => store(c).latestLayers(company, some)),
+        `layers ${size}`,
+      ).toBe(1);
+    }
+    const book = await store(db).bookAsOf(company, products, day);
+    expect(book.size).toBe(2_000);
     expect(book.get("BOLT")).toBe(units(6));
     const page = inventoryPageRepository(db);
-    for (const product of products)
+    for (const product of products.slice(0, 100))
       expect(book.get(product), product).toBe(
         (await page.inventoryBalance(company, product, day))?.quantityMicros,
       );
   });
 });
-
 it("later groups", async () => {
   await onFreshLedger(async (db) => {
     const counted = await postedCount(db);
