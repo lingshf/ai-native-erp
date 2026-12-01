@@ -829,3 +829,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D797 | 表 | FX-10b 的 F4 凭证张数按 D772 打包器判定：100,000 个同向收益的单段对象分到 1,000 个维度键… | [design/tasks/S36.md:214](tasks/S36.md)；[design/tasks/FX-10-fx-bench.md:35](tasks/FX-10-fx-bench.md) |
 | D798 | 表 | FX-06 PR 的一次性 D695 额度，按确切合并基测量（masked gzip-9）：含 `fx-interim-`… | [design/tasks/S36.md:215](tasks/S36.md) |
 | D799 | 表 | INV-16 #553 的一次性 D695 额度，只对确切 head `f212e3f`、合并基 `8b3cfa9` 生… | [design/tasks/S36.md:216](tasks/S36.md) |
+| D800 | 表 | REFAC-46（协调者立项，契约 barrel 移出 Web 入口）分两个 PR：46a 把 `health`/`er`… | [design/tasks/S36.md:217](tasks/S36.md) |
