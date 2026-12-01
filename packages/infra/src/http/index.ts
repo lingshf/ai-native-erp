@@ -18,6 +18,7 @@ import { registerTradeRoutes } from "./trade-master.ts";
 import { registerTradeDocumentRoutes } from "./trade-documents.ts";
 import { registerTradeQuoteRoutes } from "./trade-document-quotes.ts";
 import { registerInventoryRoutes } from "./inventory.ts";
+import { registerInventoryCountRoutes } from "./inventory-counts.ts";
 import { registerFxRoutes } from "./fx.ts";
 import { registerTaxSettlementRoutes } from "./tax-settlement.ts";
 import { registerFxRevaluationRoutes } from "./fx-revaluation.ts";
@@ -46,6 +47,7 @@ export interface CreateApiOptions {
   readonly tradeDocs?: ApplicationServices["tradeDocs"];
   readonly tradeQuotes?: ApplicationServices["tradeQuotes"];
   readonly inventory?: ApplicationServices["inventory"];
+  readonly inventoryCounts?: ApplicationServices["inventoryCounts"];
   readonly fx?: ApplicationServices["fx"];
   readonly tax?: ApplicationServices["tax"];
   readonly fxRevaluation?: ApplicationServices["fxRevaluation"];
@@ -151,6 +153,7 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
     registerTradeDocumentRoutes(server, options.tradeDocs, boundary);
     registerTradeQuoteRoutes(server, options.tradeQuotes, boundary);
     registerInventoryRoutes(server, options.inventory, boundary);
+    registerInventoryCountRoutes(server, options.inventoryCounts, boundary);
     registerFxRoutes(server, options.fx, boundary);
     registerTaxSettlementRoutes(server, options.tax, boundary);
     registerFxRevaluationRoutes(server, options.fxRevaluation, boundary);

@@ -22,6 +22,7 @@ const domainContracts = [
   "fx",
   "fx-revaluation",
   "inventory",
+  "inventory-counts",
   "journals",
   "legacy",
   "period-close",

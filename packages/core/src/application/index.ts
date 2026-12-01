@@ -37,6 +37,7 @@ export * from "./trade-master.ts";
 export * from "./trade-documents.ts";
 export * from "./trade-quotes.ts";
 export * from "./inventory.ts";
+export type { InventoryCountService } from "./inventory-counts.ts";
 export * from "./trade-reporting.ts";
 export * from "./trade-inventory-repository.ts";
 export * from "./trade-inventory-errors.ts";

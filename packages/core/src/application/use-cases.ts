@@ -9,6 +9,7 @@ import type { TradeMasterService } from "./trade-master.ts";
 import type { TradeDocumentService } from "./trade-documents.ts";
 import type { TradeQuoteService } from "./trade-quotes.ts";
 import type { InventoryService } from "./inventory.ts";
+import type { InventoryCountService } from "./inventory-counts.ts";
 import type { FxService } from "./fx-rates.ts";
 import { taxSettlementLanes, type TaxSettlementApi } from "./tax-settlement.ts";
 import { fxRevaluationLanes, type FxRevaluationApi } from "./fx-revaluation.ts";
@@ -42,6 +43,18 @@ export interface ApplicationServices {
     "createQuote" | "quote" | "listQuotes" | "previewQuote" | "convertQuote" | "currentBusinessDay"
   >;
   inventory: Pick<InventoryService, "balances" | "balance" | "movements" | "layers">;
+  inventoryCounts: Pick<
+    InventoryCountService,
+    | "submit"
+    | "previewApprove"
+    | "approve"
+    | "reject"
+    | "previewCancel"
+    | "cancel"
+    | "list"
+    | "detail"
+    | "lines"
+  >;
   fx: Pick<
     FxService,
     | "currencies"
@@ -127,6 +140,17 @@ export const applicationLanes = {
     currentBusinessDay: "light",
   },
   inventory: { balances: "light", balance: "light", movements: "light", layers: "light" },
+  inventoryCounts: {
+    submit: "write",
+    previewApprove: "heavy",
+    approve: "write",
+    reject: "write",
+    previewCancel: "heavy",
+    cancel: "write",
+    list: "light",
+    detail: "light",
+    lines: "light",
+  },
   fx: {
     currencies: "light",
     currency: "light",

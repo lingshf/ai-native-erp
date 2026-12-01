@@ -267,6 +267,17 @@ export class SqliteExecutor implements ApplicationExecutor {
         movements: bind("inventory", "movements"),
         layers: bind("inventory", "layers"),
       },
+      inventoryCounts: {
+        submit: bind("inventoryCounts", "submit"),
+        previewApprove: bind("inventoryCounts", "previewApprove"),
+        approve: bind("inventoryCounts", "approve"),
+        reject: bind("inventoryCounts", "reject"),
+        previewCancel: bind("inventoryCounts", "previewCancel"),
+        cancel: bind("inventoryCounts", "cancel"),
+        list: bind("inventoryCounts", "list"),
+        detail: bind("inventoryCounts", "detail"),
+        lines: bind("inventoryCounts", "lines"),
+      },
       fx: {
         currencies: bind("fx", "currencies"),
         currency: bind("fx", "currency"),

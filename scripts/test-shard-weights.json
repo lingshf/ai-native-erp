@@ -122,6 +122,7 @@
   "packages/infra/test/trade-quotes-migration.test.ts": 1192,
   "packages/web/test/trade-quotes.test.tsx": 1763,
   "packages/infra/test/http/inventory.test.ts": 1500,
+  "packages/infra/test/http/inventory-counts.test.ts": 5000,
   "packages/web/test/inventory.test.tsx": 6700,
   "packages/infra/test/application/trade-order-stock-invoicing.test.ts": 3000,
   "packages/web/test/trade-orders-stock.test.tsx": 1200,

@@ -13,6 +13,7 @@ import { businessEventsOpenApi } from "./business-events.ts";
 import { dimensionsOpenApi } from "./dimensions.ts";
 import { fxRevaluationOpenApi } from "./fx-revaluation.ts";
 import { fxOpenApi } from "./fx.ts";
+import { inventoryCountsOpenApi } from "./inventory-counts.ts";
 import { inventoryOpenApi } from "./inventory.ts";
 import { journalsOpenApi } from "./journals.ts";
 import { masterDataOpenApi } from "./master-data.ts";
@@ -31,6 +32,7 @@ export {
   fxRevaluationOpenApi,
   fxOpenApi,
   inventoryOpenApi,
+  inventoryCountsOpenApi,
   journalsOpenApi,
   masterDataOpenApi,
   periodCloseOpenApi,
@@ -88,6 +90,7 @@ export const openApiDocument = {
     ...tradeDocumentsOpenApi.paths,
     ...tradeQuotesOpenApi.paths,
     ...inventoryOpenApi.paths,
+    ...inventoryCountsOpenApi.paths,
     ...fxOpenApi.paths,
     ...fxRevaluationOpenApi.paths,
     ...taxSettlementOpenApi.paths,
@@ -132,6 +135,7 @@ export const openApiDocument = {
       ...tradeDocumentsOpenApi.schemas,
       ...tradeQuotesOpenApi.schemas,
       ...inventoryOpenApi.schemas,
+      ...inventoryCountsOpenApi.schemas,
       ...fxOpenApi.schemas,
       ...fxRevaluationOpenApi.schemas,
       ...taxSettlementOpenApi.schemas,

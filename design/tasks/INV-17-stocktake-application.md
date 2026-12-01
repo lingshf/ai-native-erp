@@ -60,7 +60,7 @@
 | `lines` | 1–2,000 行，商品不重复 | 形状错误（`lines.<i>.product`） |
 | `countedQuantity` | ≥ 0，≤ 6 位小数 | 形状错误 |
 | `surplusCost` | ≥ 0 的金额，仅在实盘 > 账面时有意义 | 实盘 ≤ 账面时带它：形状错误（提交时按快照判断） |
-| `product` | 当日有效、启用的库存商品 | `INVENTORY_COUNT_PRODUCT_INVALID`（`reason`: `notStock`/`inactive`/`unknown`） |
+| `product` | 当日有效、启用的库存商品 | `INVENTORY_COUNT_PRODUCT_INVALID`（`productState`: `notStock`/`inactive`/`unknown`；不用 `reason`，HTTP 的 `params.reason` 是错误码，INV-17b） |
 | `acknowledgeSimulated` | 必须为 `true` | 形状错误 |
 | `reason` | 1–200 字符 | 形状错误 |
 

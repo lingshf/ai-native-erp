@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect } from "vitest";
 import { errorSchema } from "@erp/core/contracts";
-import { createApi } from "../../src/http/index.ts";
+import { createApi, type LocalApi } from "../../src/http/index.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { SqliteExecutor } from "../../src/workers/executor.ts";
 import type { InventoryTestLedger } from "./inventory-ledger.ts";
@@ -27,21 +27,26 @@ export async function overApi(env: InventoryTestLedger, requests: (call: Call) =
     logError: () => undefined,
   });
   try {
-    const host = new URL(await api.listen()).host;
-    await requests(async (method, url, body) => {
-      const reply = await api.app.inject({
-        method,
-        url,
-        headers: body === undefined ? { host } : { host, "content-type": "application/json" },
-        ...(body === undefined ? {} : { payload: JSON.stringify(body) }),
-      });
-      return { status: reply.statusCode, body: reply.json() as unknown };
-    });
+    await requests(await callerOf(api));
   } finally {
     await api.close();
     await executor.close();
     env.store = createMasterDataStore({ filename: env.ledger.filename });
   }
+}
+
+/** Starts `api` and returns a JSON caller on its host; a body is sent as `application/json`. */
+export async function callerOf(api: LocalApi): Promise<Call> {
+  const host = new URL(await api.listen()).host;
+  return async (method, url, body) => {
+    const reply = await api.app.inject({
+      method,
+      url,
+      headers: body === undefined ? { host } : { host, "content-type": "application/json" },
+      ...(body === undefined ? {} : { payload: JSON.stringify(body) }),
+    });
+    return { status: reply.statusCode, body: reply.json() as unknown };
+  };
 }
 
 /** Asserts `reply` is the shared error body with `status` and exactly these FX params. */
