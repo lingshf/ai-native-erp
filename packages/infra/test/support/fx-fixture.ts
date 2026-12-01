@@ -12,6 +12,7 @@ import {
 import type { TradeSettlementCommand } from "@erp/core/domain";
 import { journalTools } from "../../src/storage/journals.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
+import { fxAmountsMigrationVersion } from "../../src/storage/migrations.ts";
 import { tradeReportingRepository } from "../../src/storage/trade-reporting.ts";
 import { invoice, line, seedTradeTemplate, tradeSteps, type TradeLedger } from "./trade-ledger.ts";
 
@@ -140,10 +141,8 @@ const sideTableStandIns = `
 export async function reportingOutputs(filename: string) {
   const raw = new Database(filename, { readonly: true });
   try {
-    const hasSideTables = raw
-      .prepare("SELECT 1 FROM sqlite_schema WHERE name='fx_item_amounts'")
-      .get();
-    if (!hasSideTables) raw.exec(sideTableStandIns);
+    const version = raw.prepare("SELECT max(version) FROM schema_migrations").pluck().get();
+    if (Number(version) < fxAmountsMigrationVersion) raw.exec(sideTableStandIns);
     const repo = tradeReportingRepository({
       query: async (sql, values = []) =>
         raw.prepare(sql).all(...values) as Record<string, unknown>[],

@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fxAmountsMigrationVersion, latestMigrationVersion } from "../src/storage/migrations.ts";
+import { fxBaselineOracle, normalisedOutputs } from "./support/fx-baseline-oracle.ts";
 import { fxBaselineLedger, reportingOutputs } from "./support/fx-fixture.ts";
 import { pragmaChecks, schemaVersion } from "./support/inventory-fixture.ts";
 import { migrated, readOnly, rowHashes, tableColumns } from "./support/migration-rows.ts";
@@ -58,7 +59,8 @@ async function upgradesUnchanged(filename: string): Promise<void> {
   const before = await reportingOutputs(filename);
   const columns = tableColumns(filename);
   const rows = rowHashes(filename, columns);
-  expect(before.ageing.items.length).toBeGreaterThan(0);
+  // O₁ must also equal what the pre-FX-04 report code returns, not only O₂.
+  expect(normalisedOutputs(before)).toEqual(fxBaselineOracle);
   for (const table of businessTables) expect(rows[table]?.length).toBeGreaterThan(0);
 
   await migrated(filename);
