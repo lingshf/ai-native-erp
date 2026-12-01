@@ -53,7 +53,7 @@ function summarize(rawMs: readonly number[], budgetMs: number | null) {
 }
 
 /** Warm-up runs are discarded; each sample is one complete request with its assertions. */
-async function measure(
+export async function measure(
   name: string,
   path: string,
   budgetMs: number | null,
