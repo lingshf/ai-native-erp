@@ -1,8 +1,11 @@
-// INV-19 (inventory design §16.13, D764, INV-AC-45): stocktake S10 submit, S11 approve preview,
-// S12 approve, S13 cancel and S14 reads over production HTTP. Every count a sample times is
-// submitted right before it with no other write in between, so its book snapshot is current.
+// INV-19 (§16.13, D764, INV-AC-45): stocktake S10–S14 over production HTTP. Every count a sample
+// times is submitted right before it with no other write in between, so its book is current.
 import assert from "node:assert/strict";
-import { inventoryPageSchema, tradeReconciliationSchema } from "@erp/core/contracts";
+import {
+  inventoryPageSchema,
+  journalDetailSchema,
+  tradeReconciliationSchema,
+} from "@erp/core/contracts";
 import {
   type InventoryCountSubmitInput,
   inventoryCountLinePageSchema,
@@ -17,6 +20,7 @@ import {
   productCode,
 } from "./inventory-history.ts";
 import type { Measure, Scenario, Server } from "./inventory.ts";
+import { countAccounts } from "./inventory-fixture.ts";
 import { samples, warmups } from "./trade-http.ts";
 
 /** `D`: S2's accounting day, on or after every product's high-water; counts repeat on it. */
@@ -28,7 +32,7 @@ const ALL = inventoryLoad.products;
 const PAGE_LIMIT = 500;
 const MANUAL_SURPLUS_COST = "100";
 /** D662: one account pair per difference kind, no dimensions — 5400/1250 and 1250/4900. */
-const JOURNAL_LINES = 4;
+const JOURNAL_ACCOUNTS = [INVENTORY_ACCOUNT, INVENTORY_ACCOUNT, ...Object.values(countAccounts)];
 const RUNS = warmups + samples;
 const RESET = {
   submit: "none: each sample submits a new count that stays submitted",
@@ -61,10 +65,14 @@ async function bookQuantities(server: Server, first: number, size: number) {
     const limit = Math.min(PAGE_LIMIT, size - quantities.length);
     const query = `company=${company}&limit=${limit}${cursor ? `&cursor=${cursor}` : ""}`;
     const page = (await server.http(`/api/v1/trade/inventory?${query}`, inventoryPageSchema)).value;
+    const short = `inventory fixture lists fewer than ${first + size} products after ${cursor}`;
+    assert.ok(page.items.length > 0, `${short}: empty page`);
     for (const item of page.items.slice(0, limit)) {
       assert.equal(item.product, productCode(first + quantities.length));
       quantities.push(item.quantityMicros);
     }
+    if (quantities.length === size) break;
+    assert.ok(page.nextCursor && page.nextCursor !== cursor, `${short}: cursor did not advance`);
     cursor = page.nextCursor;
   }
   return quantities;
@@ -78,8 +86,7 @@ function countLines(first: number, books: readonly number[]): InventoryCountSubm
       assert.ok(book >= MICROS_PER_UNIT, `${product} has no unit to count short`);
       return { product, countedQuantity: units(book - MICROS_PER_UNIT) };
     }
-    const manual = Math.floor(offset / 2) % 2 === 0;
-    const surplusCost = manual ? MANUAL_SURPLUS_COST : null;
+    const surplusCost = Math.floor(offset / 2) % 2 === 0 ? MANUAL_SURPLUS_COST : null;
     return { product, countedQuantity: units(book + MICROS_PER_UNIT), surplusCost };
   });
 }
@@ -105,7 +112,7 @@ function countActions(server: Server) {
     const path = countPath(countId, `${action}/preview`);
     const result = await server.http(path, inventoryCountPreviewSchema, postingBody(action));
     const journalLines = result.value.journal?.journals.flatMap((journal) => journal.lines);
-    assert.equal(journalLines?.length, JOURNAL_LINES, countId);
+    assert.equal(journalLines?.length, JOURNAL_ACCOUNTS.length, countId);
     return result;
   }
   async function post(countId: string, action: Action) {
@@ -117,7 +124,16 @@ function countActions(server: Server) {
     assert.equal(result.value.state, state, countId);
     const journalId = result.value.events.find((e) => e.kind === event)?.journalId;
     assert.ok(journalId, `${countId} ${action} has no journal`);
+    await assertPostedJournal(journalId, `${countId} ${action}`);
     return result;
+  }
+  /** AC4 on the written ledger, outside the sample: the persisted journal has the four lines. */
+  async function assertPostedJournal(journalId: string, label: string) {
+    const path = `/api/v1/journals/${journalId}?company=${company}`;
+    const { entry } = (await server.http(path, journalDetailSchema)).value;
+    const accounts = entry.lines.map((line) => line.account).sort();
+    assert.deepEqual(accounts, [...JOURNAL_ACCOUNTS].sort(), label);
+    assert.equal(entry.debit, entry.credit, label);
   }
   return { submit, preview, post };
 }
@@ -134,6 +150,7 @@ async function measureSubmitAndPreview(measure: Measure, counts: CountActions, b
       const name = `${step}-${size}`;
       const run = async (iteration: number) => {
         const countId = countIdOf(name, iteration);
+        // The S11 preview has only fingerprint and plan; this submit asserts its difference count.
         const submitted = await counts.submit(countId, firstOf(size, iteration), size);
         return step.startsWith("S10") ? submitted : counts.preview(countId, "approve");
       };
@@ -146,65 +163,50 @@ async function measureSubmitAndPreview(measure: Measure, counts: CountActions, b
 async function measureReads(server: Server, measure: Measure, budgetMs: number) {
   const list = `${BASE}?company=${company}&limit=${GROUP}`;
   const full = countIdOf(`S10-count-submit-${ALL}`, RUNS - 1);
-  const detail = `${countPath(full)}?company=${company}`;
   const lines = `${countPath(full, "lines")}?company=${company}&limit=${GROUP}`;
+  const readList = async () => {
+    const result = await server.http(list, inventoryCountPageSchema);
+    assert.ok(result.value.items.length > 0);
+    return result;
+  };
+  const readDetail = async () => {
+    const header = await server.http(`${countPath(full)}?company=${company}`, inventoryCountSchema);
+    const page = await server.http(lines, inventoryCountLinePageSchema);
+    assert.equal(header.value.lineCount, ALL);
+    assert.equal(page.value.items.length, GROUP);
+    return { ms: header.ms + page.ms, bytes: header.bytes + page.bytes };
+  };
   return [
-    await measure(
-      "S14-count-list-100",
-      list,
-      budgetMs,
-      async () => {
-        const result = await server.http(list, inventoryCountPageSchema);
-        assert.ok(result.value.items.length > 0);
-        return result;
-      },
-      RESET.read,
-    ),
-    await measure(
-      `S14-count-detail-${ALL}`,
-      lines,
-      budgetMs,
-      async () => {
-        const header = await server.http(detail, inventoryCountSchema);
-        const page = await server.http(lines, inventoryCountLinePageSchema);
-        assert.equal(header.value.lineCount, ALL);
-        assert.equal(page.value.items.length, GROUP);
-        return { ms: header.ms + page.ms, bytes: header.bytes + page.bytes };
-      },
-      RESET.read,
-    ),
+    await measure("S14-count-list-100", list, budgetMs, readList, RESET.read),
+    await measure(`S14-count-detail-${ALL}`, lines, budgetMs, readDetail, RESET.read),
   ];
 }
 
-/** S12 approve and S13 cancel of 100-line counts; both leave their counts in the ledger. */
-async function measurePosting(measure: Measure, counts: CountActions, budgetMs: number) {
-  const approve = "S12-count-approve-100";
-  const cancel = "S13-count-cancel-100";
-  return [
-    await measure(
-      approve,
-      countPath(":count", "approve"),
-      budgetMs,
-      async (iteration) => {
-        const countId = countIdOf(approve, iteration);
-        await counts.submit(countId, firstOf(GROUP, iteration), GROUP);
-        return counts.post(countId, "approve");
-      },
-      RESET.approve,
-    ),
-    await measure(
-      cancel,
-      countPath(":count", "cancel"),
-      budgetMs,
-      async (iteration) => {
-        const countId = countIdOf(cancel, iteration);
-        await counts.submit(countId, firstOf(GROUP, iteration), GROUP);
-        await counts.post(countId, "approve");
-        return counts.post(countId, "cancel");
-      },
-      RESET.cancel,
-    ),
-  ];
+/** S12 times an approval, S13 a cancellation of an untimed approval; both of 100-line counts. */
+const POSTING = [
+  ["S12-count-approve-100", "approve", RESET.approve],
+  ["S13-count-cancel-100", "cancel", RESET.cancel],
+] as const;
+
+/** S12 then S13; `settled` reconciles after each phase. */
+async function measurePosting(
+  measure: Measure,
+  counts: CountActions,
+  budgetMs: number,
+  settled: (phase: string) => Promise<void>,
+) {
+  const scenarios: Scenario[] = [];
+  for (const [name, action, reset] of POSTING) {
+    const run = async (iteration: number) => {
+      const countId = countIdOf(name, iteration);
+      await counts.submit(countId, firstOf(GROUP, iteration), GROUP);
+      if (action === "cancel") await counts.post(countId, "approve");
+      return counts.post(countId, action);
+    };
+    scenarios.push(await measure(name, countPath(":count", action), budgetMs, run, reset));
+    await settled(name);
+  }
+  return scenarios;
 }
 
 async function inventoryDifference(server: Server) {
@@ -216,10 +218,8 @@ async function inventoryDifference(server: Server) {
 
 /** Every S12 count is posted and every S13 count cancelled, and only those carry that state. */
 async function assertFinalStates(server: Server) {
-  for (const [state, scenario] of [
-    ["posted", "S12-count-approve-100"],
-    ["cancelled", "S13-count-cancel-100"],
-  ] as const) {
+  for (const [scenario, action] of POSTING) {
+    const { state } = OUTCOME[action];
     const path = `${BASE}?company=${company}&status=${state}&limit=${PAGE_LIMIT}`;
     const { items } = (await server.http(path, inventoryCountPageSchema)).value;
     const ids = items.map((item) => item.countId).sort();
@@ -236,13 +236,15 @@ export async function measureCounts(
 ): Promise<Scenario[]> {
   const counts = countActions(server);
   const differenceBefore = await inventoryDifference(server);
+  // Count journals offset count movements, so each phase leaves the 1250 difference unchanged.
+  const settled = async (phase: string) =>
+    assert.equal(await inventoryDifference(server), differenceBefore, `${phase} reconciliation`);
   const scenarios = [
     ...(await measureSubmitAndPreview(measure, counts, budgets.postingMs)),
     ...(await measureReads(server, measure, budgets.readMs)),
-    ...(await measurePosting(measure, counts, budgets.postingMs)),
   ];
+  await settled("S10/S11/S14");
+  scenarios.push(...(await measurePosting(measure, counts, budgets.postingMs, settled)));
   await assertFinalStates(server);
-  // Count journals and count movements offset each other, so the 1250 difference is unchanged.
-  assert.equal(await inventoryDifference(server), differenceBefore);
   return scenarios;
 }
