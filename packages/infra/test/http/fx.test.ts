@@ -2,6 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   type ContractSchema,
+  errorSchema,
   fxAccountCurrencySchema,
   fxCurrencyPageSchema,
   fxCurrencySchema,
@@ -9,9 +10,22 @@ import {
   fxRateSchema,
   fxSettingsPageSchema,
   fxSettingsSchema,
+  openApiDocument,
 } from "@erp/core/contracts";
+import { MasterDataService, type MasterDataStore } from "@erp/core/application";
 import { accountsByUse, fxSettingsInput } from "../support/fx-fixture.ts";
 import { fxApi, fxHttpTemplate, seedLongLists } from "../support/fx-http.ts";
+
+const otherRoot = "/api/v1/companies/JP";
+const createOtherCompany = (store: MasterDataStore) =>
+  new MasterDataService(store).createCompany({
+    code: "JP",
+    name: "Fictional JP",
+    currency: "JPY",
+    scale: 0,
+    year: 2026,
+    closeMode: "annual",
+  });
 
 let template: string, cleanup: () => Promise<void>;
 beforeAll(async () => {
@@ -63,6 +77,35 @@ describe("FX-02 FX routes", () => {
       fxCurrencySchema,
     );
     expect(deactivated).toMatchObject({ code: "USD", active: false });
+  });
+
+  it("read one currency by code, active or not, only within its company (FX-03 AC 2b, D777)", async () => {
+    const { store, call } = await fxApi(template);
+    await call("POST", "currencies", usd);
+    await call("POST", "currencies", { code: "EUR", scale: 3 });
+    await call("POST", "currencies/EUR/deactivate", {});
+    expect(ok(await call("GET", "currencies/USD"), 200, fxCurrencySchema)).toMatchObject({
+      ...usd,
+      active: true,
+    });
+    const eur = ok(await call("GET", "currencies/EUR"), 200, fxCurrencySchema);
+    expect(eur).toMatchObject({ code: "EUR", scale: 3, active: false });
+    const missing = await call("GET", "currencies/XYZ");
+    expect([missing.status, errorSchema.parse(missing.body).code]).toEqual([404, "NOT_FOUND"]);
+    const malformed = errorSchema.parse((await call("GET", "currencies/usd")).body);
+    expect(malformed.fieldErrors).toEqual([
+      { path: "currency", messageKey: "api.error.fx.format" },
+    ]);
+    await createOtherCompany(store);
+    await call("POST", `${otherRoot}/currencies`, { code: "GBP", scale: 2 });
+    expect((await call("GET", "currencies/GBP")).status).toBe(404);
+    expect(
+      ok(await call("GET", `${otherRoot}/currencies/GBP`), 200, fxCurrencySchema),
+    ).toMatchObject({ code: "GBP" });
+    const path = openApiDocument.paths["/api/v1/companies/{company}/currencies/{code}"];
+    expect(path.get.responses[200]).toMatchObject({
+      content: { "application/json": { schema: { $ref: "#/components/schemas/FxCurrency" } } },
+    });
   });
 
   it("add, list and select rate versions", async () => {

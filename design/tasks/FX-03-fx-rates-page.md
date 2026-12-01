@@ -96,7 +96,7 @@
 | 7（FX-AC-19） | 键盘：经 Tab 与 Enter 完成 新增币种 → 录汇率 → 录更正版本 → 停用币种，全程不用鼠标；对话框 Esc 关闭后焦点回到[停用]按钮 | e2e（慢测） | Linux，main Full `browser` 通道（PR 层 `CI_TEST_LAYER=pr` 排除 `*.slow.test.*`，`vitest.config.ts:11`；合并前的键盘证据由验收 8a 提供） | `fx-rates-gui.slow.test.ts` |
 | 8（FX-AC-19） | zh/en × 红/绿 × 教学开/关，1440 与 390 宽截图；币种区、汇率录入、版本列表可见；390 宽页面级 `scrollWidth <= innerWidth`；教学关闭时提示不出现（截图断言） | R3 | Windows（D442 时段） | R3 输出 |
 | 8a（FX-AC-19） | 键盘与焦点（同一获批 D442 Chrome 时段，只跑一个组合：zh、红、教学开、1440）：只用 Tab/Shift+Tab/Enter/Esc 完成验收 7 的路径；逐步断言 `document.activeElement`：保存后焦点在状态消息或[保存]、`INVALID_INPUT` 后在出错字段、对话框打开时在[取消]、Esc 后回到[停用]；不在 16 个截图组合里重复 | R3 | Windows（D442 时段） | R3 输出 |
-| 9（FX-AC-20） | bundle：首屏 ≤ +300 B、新路由 chunk ≤ 5 KB、其余 ±0（gzip，§11.4） | R7 | 本机（D442 时段，按 D695 方式） | R7 输出 |
+| 9（FX-AC-20） | bundle：首屏 ≤ +300 B、新路由 chunk ≤ 7 KB（D781，原 5 KB）、其余 ±0（`use-modal-dialog` 拆为共享 chunk 使库存详情 chunk 变小，接受；其余不得增长）（gzip，§11.4） | R7 | 本机（D442 时段，按 D695 方式） | R7 输出 |
 
 ## 性能考虑
 

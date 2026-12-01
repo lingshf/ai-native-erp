@@ -117,6 +117,16 @@ export const fxOpenApi = {
       ),
       post: write("registerFxCurrency", "FxCurrencyInput", ok("Registered.", "FxCurrency")),
     },
+    [`${base}/currencies/{code}`]: {
+      get: {
+        operationId: "getFxCurrency",
+        parameters: [...companyParameter, pathParam("code", currencyCode)],
+        responses: {
+          200: ok("One registered currency, active or not.", "FxCurrency"),
+          ...readErrors,
+        },
+      },
+    },
     [`${base}/currencies/{code}/deactivate`]: {
       post: {
         operationId: "deactivateFxCurrency",

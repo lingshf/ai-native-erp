@@ -67,6 +67,12 @@ export function registerFxRoutes(
     );
     return reply.code(201).send(fxCurrencySchema.parse(created));
   });
+  server.all<CurrencyRoute>(`${base}/currencies/:code`, async (request, reply) => {
+    boundary.assert(request, reply, ["GET"]);
+    const app = ready(request);
+    const code = parseFx(fxCurrencyCodeSchema, request.params.code, "currency");
+    return fxCurrencySchema.parse(await app.currency(companyOf(request), code));
+  });
   server.all<CurrencyRoute>(`${base}/currencies/:code/deactivate`, async (request, reply) => {
     boundary.assert(request, reply, ["POST"]);
     const app = ready(request);

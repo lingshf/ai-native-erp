@@ -363,7 +363,7 @@ describe("M01 preferences and state protection", () => {
 
 describe("UI-14 sidebar navigation groups", () => {
   const groups = [
-    ["master.group", ["master.title", "dim.title", "trade.title"]],
+    ["master.group", ["master.title", "dim.title", "trade.title", "shell.fxRates"]],
     ["shell.nav.posting", ["journal.title", "business.title"]],
     [
       "shell.nav.trade",
@@ -386,6 +386,7 @@ describe("UI-14 sidebar navigation groups", () => {
     "master.title",
     "dim.title",
     "trade.title",
+    "shell.fxRates",
     "journal.title",
     "business.title",
     "shell.tradeQuotes",

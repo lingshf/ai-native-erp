@@ -53,6 +53,18 @@ export function readCurrencies(
   return repo.currencies(company, checkedPage(query));
 }
 
+/** One registered currency of this company only, active or not (D777); `NOT_FOUND` otherwise. */
+export async function readCurrency(
+  repo: MasterDataRepository,
+  company: string,
+  code: string,
+): Promise<FxCurrency> {
+  ensure(isCurrencyCode(code), "currency");
+  const currency = await repo.currency(company, code);
+  if (!currency) throw new DomainError("NOT_FOUND");
+  return currency;
+}
+
 /** A registered, active foreign currency of the company. */
 export async function foreignCurrency(
   repo: MasterDataRepository,

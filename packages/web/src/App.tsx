@@ -38,6 +38,7 @@ const TradeQuotes = lazy(() =>
 const Inventory = lazy(() =>
   import("./Inventory.tsx").then((module) => ({ default: module.Inventory })),
 );
+const FxRates = lazy(() => import("./FxRates.tsx").then((module) => ({ default: module.FxRates })));
 const TradeOrders = lazy(() =>
   import("./TradeOrders.tsx").then((module) => ({ default: module.TradeOrders })),
 );
@@ -214,6 +215,7 @@ function Workspace() {
               <NavLink to="/accounts">{t("master.title")}</NavLink>
               <NavLink to="/dimensions">{t("dim.title")}</NavLink>
               <NavLink to="/trade">{t("trade.title")}</NavLink>
+              <NavLink to="/fx-rates">{t("shell.fxRates")}</NavLink>
             </div>
             <div className="nav-group" role="group" aria-labelledby="nav-group-posting">
               <span id="nav-group-posting">{t("shell.nav.posting")}</span>
@@ -295,6 +297,14 @@ function Workspace() {
                 element={
                   <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
                     <Inventory preferences={preferences} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/fx-rates"
+                element={
+                  <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
+                    <FxRates preferences={preferences} />
                   </Suspense>
                 }
               />
