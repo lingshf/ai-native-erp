@@ -7,7 +7,12 @@ import {
   TradeDocumentService,
   TradeMasterService,
 } from "@erp/core/application";
-import type { TradeInvoiceCommand } from "@erp/core/domain";
+import type {
+  AccountInput,
+  TradeInvoiceCommand,
+  TradeInvoiceLineInput,
+  TradeWrite,
+} from "@erp/core/domain";
 import { journalTools } from "../src/storage/journals.ts";
 import { createMasterDataStore } from "../src/storage/master-data.ts";
 import {
@@ -45,87 +50,120 @@ function seedTools(): JournalTools {
 const window = { from: "2025-01-01", to: "2026-12-31" };
 const lineDimensions = { DEPT: "A", COST: "A", SITE: siteCode(0) };
 
+/**
+ * INV-13 (§15.12): one purchase and one sale of 100 stock lines each, the invoices the S7–S9
+ * return credits are written against. Their products use their own inventory account, so the
+ * INV-08 history, its expectations and the S6 assertions on account 1250 are unchanged.
+ */
+export const returnLoad = Object.freeze({
+  lines: 100,
+  // 1300–1491 are the GL fixture's synthetic accounts.
+  account: "1260",
+  purchase: { n: 3, day: "2026-06-01", units: "20", unitPrice: "10.00" },
+  sale: { n: 4, day: "2026-06-02", units: "10", unitPrice: "20.00" },
+});
+/** Codes sort after every `SKU…` code, so the S3/S4 first page is unchanged. */
+export const returnProductCode = (index: number) => `TRET${String(index).padStart(3, "0")}`;
+export const returnLineId = (index: number) => `L${index}`;
+
+const inventoryAccountInput = (code: string): AccountInput => ({
+  code,
+  name: `Synthetic inventory ${code}`,
+  category: "ASSET",
+  reportGroup: "inventory",
+  controlModule: "INVENTORY",
+  purpose: "control",
+  normalSide: "DEBIT",
+  contraOf: null,
+  active: true,
+  manualAllowed: false,
+});
+
+const stockProduct = (code: string, inventoryAccount: string): TradeWrite => ({
+  company: "DEFAULT",
+  active: true,
+  expectedRevision: 0,
+  kind: "tradeProduct",
+  code,
+  data: {
+    ...window,
+    name: code,
+    type: "stock",
+    expenseAccount: null,
+    revenueAccount: "4000",
+    inventoryAccount,
+    cogsAccount: COGS_ACCOUNT,
+    allowedTaxCodes: ["VAT"],
+    defaultDimensions: {},
+  },
+});
+
 async function saveInventoryMasters(master: MasterDataService, trade: TradeMasterService) {
-  await master.saveAccount(
-    "DEFAULT",
-    {
-      code: INVENTORY_ACCOUNT,
-      name: `Synthetic inventory ${INVENTORY_ACCOUNT}`,
-      category: "ASSET",
-      reportGroup: "inventory",
-      controlModule: "INVENTORY",
-      purpose: "control",
-      normalSide: "DEBIT",
-      contraOf: null,
-      active: true,
-      manualAllowed: false,
-    },
-    0,
-  );
+  await master.saveAccount("DEFAULT", inventoryAccountInput(INVENTORY_ACCOUNT), 0);
   // The first stock product goes through the service; the rest are SQL copies of it.
-  await trade.save({
-    company: "DEFAULT",
-    active: true,
-    expectedRevision: 0,
-    kind: "tradeProduct",
-    code: productCode(0),
-    data: {
-      ...window,
-      name: productCode(0),
-      type: "stock",
-      expenseAccount: null,
-      revenueAccount: "4000",
-      inventoryAccount: INVENTORY_ACCOUNT,
-      cogsAccount: COGS_ACCOUNT,
-      allowedTaxCodes: ["VAT"],
-      defaultDimensions: {},
-    },
-  });
+  await trade.save(stockProduct(productCode(0), INVENTORY_ACCOUNT));
 }
 
-/** A one-line invoice the synthetic movements reference (their FK needs a real document line). */
-function anchorInvoice(side: "AP" | "AR"): TradeInvoiceCommand {
-  const n = side === "AP" ? ANCHOR_IDS.receipts : ANCHOR_IDS.issues;
+const invoiceLine = (lineId: string, product: string, quantity: string, unitPrice: string) => ({
+  lineId,
+  product,
+  taxCode: "VAT",
+  quantity,
+  unitPrice,
+  discountPercent: "0",
+  taxableCharge: "0",
+  orderLineId: null,
+  dimensions: lineDimensions,
+});
+
+/** Invoice `n` on `day` throughout, from the trade fixture's first supplier or customer. */
+function invoiceCommand(
+  side: "AP" | "AR",
+  n: number,
+  day: string,
+  externalInvoice: string,
+  lines: TradeInvoiceLineInput[],
+): TradeInvoiceCommand {
   return {
     company: "DEFAULT",
     documentId: fixedId(n),
     side,
     party: partyCode(side === "AP" ? 0 : 1),
-    externalInvoice: `INV08-ANCHOR-${side}`,
+    externalInvoice,
     currency: "CNY",
-    accountingDate: ANCHOR_DAY,
-    documentDate: ANCHOR_DAY,
-    taxDate: ANCHOR_DAY,
+    accountingDate: day,
+    documentDate: day,
+    taxDate: day,
     orderId: null,
     priceIncludesTax: false,
     rounding: "document",
     headerDimensions: {},
     matchingException: null,
-    lines: [
-      {
-        lineId: "L1",
-        product: side,
-        taxCode: "VAT",
-        quantity: "1",
-        unitPrice: "100.00",
-        discountPercent: "0",
-        taxableCharge: "0",
-        orderLineId: null,
-        dimensions: lineDimensions,
-      },
-    ],
+    lines,
   };
+}
+
+/** A one-line invoice the synthetic movements reference (their FK needs a real document line). */
+function anchorInvoice(side: "AP" | "AR"): TradeInvoiceCommand {
+  const n = side === "AP" ? ANCHOR_IDS.receipts : ANCHOR_IDS.issues;
+  const line = invoiceLine("L1", side, "1", "100.00");
+  return invoiceCommand(side, n, ANCHOR_DAY, `INV08-ANCHOR-${side}`, [line]);
+}
+
+/** Posts `command` through production preview and confirm; its idempotency key follows its id. */
+async function postInvoice(service: TradeDocumentService, command: TradeInvoiceCommand) {
+  const preview = await service.preview(command);
+  return service.confirm({
+    command,
+    fingerprint: preview.fingerprint,
+    idempotencyKey: fixedId(IDEMPOTENCY_OFFSET + Number(command.documentId.slice(-12))),
+    confirmation: "POST",
+  });
 }
 
 async function postAnchor(service: TradeDocumentService, side: "AP" | "AR") {
   const command = anchorInvoice(side);
-  const preview = await service.preview(command);
-  const receipt = await service.confirm({
-    command,
-    fingerprint: preview.fingerprint,
-    idempotencyKey: fixedId(IDEMPOTENCY_OFFSET + (side === "AP" ? 1 : 2)),
-    confirmation: "POST",
-  });
+  const receipt = await postInvoice(service, command);
   const anchor: MovementAnchor = {
     documentId: command.documentId,
     lineId: command.lines[0].lineId,
@@ -134,19 +172,63 @@ async function postAnchor(service: TradeDocumentService, side: "AP" | "AR") {
   return anchor;
 }
 
-async function seedThroughServices(filename: string): Promise<InventoryAnchors> {
+/** Opens the fixture through production services with the seed's fixed clock and ids. */
+async function withSeedServices<T>(
+  filename: string,
+  tools: JournalTools,
+  seed: (services: {
+    master: MasterDataService;
+    trade: TradeMasterService;
+    documents: TradeDocumentService;
+  }) => Promise<T>,
+): Promise<T> {
   const store = createMasterDataStore({ filename });
   try {
-    await saveInventoryMasters(
-      new MasterDataService(store, seedNow),
-      new TradeMasterService(store, seedNow),
-    );
-    const tools = seedTools();
-    const service = new TradeDocumentService(store, new JournalService(store, tools), tools);
-    return { receipts: await postAnchor(service, "AP"), issues: await postAnchor(service, "AR") };
+    return await seed({
+      master: new MasterDataService(store, seedNow),
+      trade: new TradeMasterService(store, seedNow),
+      documents: new TradeDocumentService(store, new JournalService(store, tools), tools),
+    });
   } finally {
     await store.close();
   }
+}
+
+function seedThroughServices(filename: string, tools: JournalTools): Promise<InventoryAnchors> {
+  return withSeedServices(filename, tools, async ({ master, trade, documents }) => {
+    await saveInventoryMasters(master, trade);
+    return {
+      receipts: await postAnchor(documents, "AP"),
+      issues: await postAnchor(documents, "AR"),
+    };
+  });
+}
+
+function returnInvoice(side: "AP" | "AR"): TradeInvoiceCommand {
+  const { n, day, units, unitPrice } = side === "AP" ? returnLoad.purchase : returnLoad.sale;
+  const lines = Array.from({ length: returnLoad.lines }, (_, index) =>
+    invoiceLine(returnLineId(index), returnProductCode(index), units, unitPrice),
+  );
+  return invoiceCommand(side, n, day, `INV13-RETURN-${side}`, lines);
+}
+
+/** The return products, then the purchase that stocks them and the sale that issues half. */
+function seedReturnInvoices(filename: string, tools: JournalTools) {
+  return withSeedServices(filename, tools, async ({ master, trade, documents }) => {
+    await master.saveAccount("DEFAULT", inventoryAccountInput(returnLoad.account), 0);
+    for (let index = 0; index < returnLoad.lines; index++)
+      await trade.save(stockProduct(returnProductCode(index), returnLoad.account));
+    const posted = { purchase: "", sale: "" };
+    for (const [key, side] of [
+      ["purchase", "AP"],
+      ["sale", "AR"],
+    ] as const) {
+      const receipt = await postInvoice(documents, returnInvoice(side));
+      assert.equal(receipt.inventory?.lines.length, returnLoad.lines, key);
+      posted[key] = receipt.documentId;
+    }
+    return posted;
+  });
 }
 
 function cloneStockProducts(db: Database.Database) {
@@ -220,26 +302,43 @@ export const subledgerMinor = (expected: readonly ProductExpectation[]) =>
 export async function generateInventoryFixture(filename: string) {
   const trade = await generateTradeFixture(filename);
   console.info("INV-08: adding the inventory account, stock products and anchor invoices");
-  const anchors = await seedThroughServices(filename);
+  const tools = seedTools();
+  const anchors = await seedThroughServices(filename, tools);
   console.info("INV-08: writing the deterministic inventory movement history");
-  const db = new Database(filename);
-  let expected: readonly ProductExpectation[];
-  try {
-    db.pragma("foreign_keys = ON");
-    db.transaction(() => cloneStockProducts(db))();
-    expected = writeInventoryHistory(db, anchors);
-    db.exec("ANALYZE");
-    db.pragma("wal_checkpoint(TRUNCATE)");
-  } finally {
-    db.close();
-  }
+  const expected = writeHistory(filename, anchors);
+  const shape = assertInventoryFixture(filename, anchors, expected);
+  console.info("INV-13: posting the 100-line purchase and sale the return credits use");
+  const returnInvoices = await seedReturnInvoices(filename, tools);
+  analyze(filename);
   return {
     seed: "inv-08-inventory-v1",
     trade,
     load: inventoryLoad,
     anchors,
-    shape: assertInventoryFixture(filename, anchors, expected),
+    shape,
+    returns: { ...returnLoad, invoices: returnInvoices },
     expected,
-    note: "Synthetic capacity projection: inventory movements, layers and consumptions are written directly (triggers and foreign keys on) and reference two posted anchor invoices; they carry no GL lines, so the inventory account's trade difference equals minus its subledger. Measured invoices use normal production posting.",
+    note: "Synthetic capacity projection: inventory movements, layers and consumptions are written directly (triggers and foreign keys on) and reference two posted anchor invoices; they carry no GL lines, so the inventory account's trade difference equals minus its subledger. Measured invoices and the INV-13 return invoices (own products and inventory account) use normal production posting.",
   };
+}
+
+function writeHistory(filename: string, anchors: InventoryAnchors) {
+  const db = new Database(filename);
+  try {
+    db.pragma("foreign_keys = ON");
+    db.transaction(() => cloneStockProducts(db))();
+    return writeInventoryHistory(db, anchors);
+  } finally {
+    db.close();
+  }
+}
+
+function analyze(filename: string) {
+  const db = new Database(filename);
+  try {
+    db.exec("ANALYZE");
+    db.pragma("wal_checkpoint(TRUNCATE)");
+  } finally {
+    db.close();
+  }
 }

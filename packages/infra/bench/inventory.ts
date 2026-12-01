@@ -19,6 +19,7 @@ import {
   productCode,
   type StockBalance,
 } from "./inventory-history.ts";
+import { measureReturns } from "./inventory-returns-scenarios.ts";
 import { partyCode, siteCode } from "./trade-fixture.ts";
 import { machine, samples, startProduction, summarizeTradeSamples, warmups } from "./trade-http.ts";
 
@@ -35,6 +36,8 @@ const MOVEMENT_PRODUCT = 1_000;
 const PREVIEW_IDS = 10_000;
 const CONFIRM_IDS = 20_000;
 const CONFIRM_KEYS = 30_000;
+/** S1–S6 (INV-08) plus S7–S9 for the purchase and the sale direction (INV-13). */
+const SCENARIO_COUNT = 12;
 const output = resolve("artifacts", "ci", "inventory");
 
 type Server = Awaited<ReturnType<typeof startProduction>>;
@@ -46,7 +49,11 @@ type Scenario = ReturnType<typeof summarizeTradeSamples> & {
   readonly name: string;
   readonly path: string;
   readonly responseBytes: number[];
+  /** How the ledger is put back between samples, where a sample writes (INV-AC-29). */
+  readonly reset?: string;
 };
+export type { Scenario, Server };
+export type Measure = typeof measure;
 
 /** Warm-up runs are discarded; each sample is one complete request with its assertions. */
 async function measure(
@@ -54,6 +61,7 @@ async function measure(
   path: string,
   budgetMs: number,
   run: (iteration: number) => Promise<Sample>,
+  reset?: string,
 ): Promise<Scenario> {
   const rawMs: number[] = [],
     responseBytes: number[] = [];
@@ -64,8 +72,8 @@ async function measure(
     responseBytes.push(sample.bytes);
   }
   const summary = summarizeTradeSamples(rawMs, budgetMs);
-  console.info(JSON.stringify({ name, ...summary }));
-  return { name, path, ...summary, responseBytes };
+  console.info(JSON.stringify({ name, ...summary, ...(reset ? { reset } : {}) }));
+  return { name, path, ...summary, responseBytes, ...(reset ? { reset } : {}) };
 }
 
 function assertBalances(
@@ -215,7 +223,8 @@ async function runScenarios(filename: string, expected: readonly ProductExpectat
   try {
     // Reads go first so they see exactly the generated fixture.
     const reads = await measureReads(server, expected);
-    return [...reads, ...(await measurePosting(server))];
+    const posting = await measurePosting(server);
+    return [...reads, ...posting, ...(await measureReturns(server, measure, POSTING_BUDGET_MS))];
   } finally {
     await server.close();
   }
@@ -239,12 +248,13 @@ export async function runInventoryBenchmark() {
     console.info("INV-08: verified fixture shape; starting the production HTTP scenarios");
     scenarios = await runScenarios(filename, expected);
   } finally {
-    const pass = scenarios.length === 6 && scenarios.every((scenario) => scenario.pass);
+    const pass =
+      scenarios.length === SCENARIO_COUNT && scenarios.every((scenario) => scenario.pass);
     await writeFile(
       `${output}.json`,
       JSON.stringify(
         {
-          benchmark: "INV-08 production HTTP inventory (INV-AC-13)",
+          benchmark: "INV-08/INV-13 production HTTP inventory (INV-AC-13, INV-AC-29)",
           startedAt,
           endedAt: new Date().toISOString(),
           environment: machine(),
