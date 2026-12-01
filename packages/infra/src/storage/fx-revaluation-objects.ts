@@ -38,9 +38,13 @@ const ITEM_SCAN_SQL = `WITH
       JOIN trade_action_items i ON i.company_id=a.company_id AND i.action_id=a.action_id
         AND i.item_id=json_extract(a.record,c.fullkey||'.before.itemId')
     WHERE a.company_id=arg.company AND a.accounting_date<=arg.date GROUP BY i.item_id),
-  -- U effective up to D per item
-  unrealized AS (SELECT u.item_id,sum(u.amount_acc_minor) amount FROM arg CROSS JOIN fx_unrealized_entries u
-    WHERE u.company_id=arg.company AND u.effective_date<=arg.date GROUP BY u.item_id),
+  -- U effective up to D per item: the U balances less the U entries dated after D
+  unrealized AS (SELECT item_id,sum(amount) amount FROM (
+      SELECT b.item_id,b.amount_acc_minor amount FROM arg CROSS JOIN fx_unrealized_balances b
+      WHERE b.company_id=arg.company
+      UNION ALL SELECT u.item_id,-u.amount_acc_minor FROM arg CROSS JOIN fx_unrealized_entries u
+      WHERE u.company_id=arg.company AND u.effective_date>arg.date)
+    GROUP BY item_id),
   -- original-currency and accounting-currency balances of every sourced item at D, with its
   -- control segments that keep an original-currency remaining, in dimension-key order
   balanced AS (SELECT b.*,b.gross_minor-coalesce(p.gross,0)-coalesce(c.gross,0) balance_gross,

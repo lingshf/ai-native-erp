@@ -1,6 +1,8 @@
 // fx design §9, §13.3 (FX-04): accounting-currency reads of foreign open items. Every fragment
 // reads the side tables by primary key from one open item `o`, so reports evaluate them only for
-// foreign items (behind a CASE on the company's accounting currency).
+// foreign items (behind a CASE on the company's accounting currency). FX-12: U at a cutoff is the
+// item's U balance less the U entries dated after the cutoff, which the statement sums per item
+// once (`fxLaterUnrealizedCte`) from the entries' date index.
 import { FxError } from "@erp/core/application";
 import type { TradeReportScope } from "@erp/core/domain";
 import type { FxRateSnapshot } from "./fx-amounts.ts";
@@ -28,16 +30,25 @@ const actedSql = (o: string) =>
     JOIN fx_action_item_amounts x ON x.company_id=i.company_id AND x.action_id=i.action_id
       AND x.item_id=i.item_id
     WHERE ${ofItem(o, "i")} AND a.accounting_date<=?),0)`;
-/** U effective up to the cutoff (one `?`). */
+/**
+ * The CTE `fx_unrealized_later`: per item, the U dated after the cutoff (two `?`: company and
+ * cutoff, see {@link fxLaterUnrealizedValues}). A statement reading {@link fxBalanceSql} defines it.
+ */
+export const fxLaterUnrealizedCte = `fx_unrealized_later AS MATERIALIZED (
+    SELECT item_id,sum(amount_acc_minor) amount FROM fx_unrealized_entries
+    WHERE company_id=? AND effective_date>? GROUP BY item_id)`;
+/** The values of the two `?` in {@link fxLaterUnrealizedCte}. */
+export const fxLaterUnrealizedValues = (company: string, cutoff: string) => [company, cutoff];
+/** U effective up to the cutoff: the U balance less the U dated after it. */
 const unrealizedSql = (o: string) =>
-  `coalesce((SELECT sum(u.amount_acc_minor) FROM fx_unrealized_entries u
-    WHERE ${ofItem(o, "u")} AND u.effective_date<=?),0)`;
+  `coalesce((SELECT sum(u.amount_acc_minor) FROM fx_unrealized_balances u WHERE ${ofItem(o, "u")}),0)
+    -coalesce((SELECT l.amount FROM fx_unrealized_later l WHERE l.item_id=${o}.item_id),0)`;
 
 /** Accounting-currency balance of foreign item `o` at a cutoff: H₀ − H consumed + U. */
 export const fxBalanceSql = (o: string) =>
   `${heldSql(o)}-${settledSql(o)}-${actedSql(o)}+${unrealizedSql(o)}`;
-/** The values of the three `?` in {@link fxBalanceSql}. */
-export const fxBalanceValues = (cutoff: string) => [cutoff, cutoff, cutoff];
+/** The values of the two `?` in {@link fxBalanceSql}. */
+export const fxBalanceValues = (cutoff: string) => [cutoff, cutoff];
 
 const itemWhere = "FROM open_items o WHERE o.company_id=? AND o.item_id=?";
 const amount = (value: unknown) => Number(value);
@@ -87,11 +98,10 @@ export async function fxItemBalance(
   itemId: string,
   cutoff: string,
 ): Promise<number | null> {
-  const [row] = await db.query(`SELECT ${fxBalanceSql("o")} balance ${itemWhere}`, [
-    ...fxBalanceValues(cutoff),
-    company,
-    itemId,
-  ]);
+  const [row] = await db.query(
+    `WITH ${fxLaterUnrealizedCte} SELECT ${fxBalanceSql("o")} balance ${itemWhere}`,
+    [...fxLaterUnrealizedValues(company, cutoff), ...fxBalanceValues(cutoff), company, itemId],
+  );
   return row?.balance === null || row === undefined ? null : amount(row.balance);
 }
 
@@ -103,10 +113,13 @@ export async function fxUnrealizedBuckets(
   cutoff: string,
 ): Promise<{ plAccount: string; dimensionKey: string; amountAccMinor: number }[]> {
   const rows = await db.query(
-    `SELECT pl_account,dimension_key,sum(amount_acc_minor) amount FROM fx_unrealized_entries
-    WHERE company_id=? AND item_id=? AND effective_date<=?
-    GROUP BY pl_account,dimension_key HAVING sum(amount_acc_minor)<>0`,
-    [company, itemId, cutoff],
+    `SELECT pl_account,dimension_key,sum(amount) amount FROM (
+      SELECT pl_account,dimension_key,amount_acc_minor amount FROM fx_unrealized_balances
+      WHERE company_id=? AND item_id=?
+      UNION ALL SELECT pl_account,dimension_key,-amount_acc_minor FROM fx_unrealized_entries
+      WHERE company_id=? AND effective_date>? AND item_id=?)
+    GROUP BY pl_account,dimension_key HAVING sum(amount)<>0`,
+    [company, itemId, company, cutoff, itemId],
   );
   return rows.map((row: Row) => ({
     plAccount: String(row.pl_account),

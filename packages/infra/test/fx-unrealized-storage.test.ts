@@ -1,0 +1,163 @@
+// FX-12 acceptance 3, 4 and 5: the U balances equal the U journal's signed sums after every
+// committed write and inside and after a rolled-back one; every changed read point equals its
+// journal-derived value at cutoffs before, on and after the runs (support/fx-unrealized-oracle.ts);
+// cancelling the latest run restores the previous run, and a later run builds on it.
+import Database from "better-sqlite3";
+import { describe, expect, it } from "vitest";
+import { goldenLedger, seedGoldenTemplate } from "./support/fx-revaluation-golden.ts";
+import { fxRejection, fxRevaluationSteps } from "./support/fx-revaluation-steps.ts";
+import { seedFxSettlementTemplate } from "./support/fx-settlement-steps.ts";
+import { company } from "./support/fx-trade-fixture.ts";
+import { unrealizedConsistency, unrealizedReads } from "./support/fx-unrealized-oracle.ts";
+import { useInventoryLedger } from "./support/inventory-ledger.ts";
+import { withReadonly } from "./support/trade-ledger.ts";
+
+type Env = ReturnType<typeof useInventoryLedger>;
+const consistent = async (env: Env) => {
+  const state = await withReadonly(env.ledger.filename, unrealizedConsistency);
+  expect(state.balances).toEqual(state.journal);
+  expect(state.zeroBalances).toBe(0);
+  return state;
+};
+const readsAt = async (env: Env, cutoffs: string[]) => {
+  const seen = { guarded: 0, buckets: 0 };
+  for (const cutoff of cutoffs) {
+    const { actual, expected } = await withReadonly(env.ledger.filename, (raw) =>
+      unrealizedReads(raw, company, cutoff),
+    );
+    expect({ cutoff, ...actual }).toEqual({ cutoff, ...expected });
+    seen.guarded += expected.guard === null ? 0 : 1;
+    seen.buckets += Object.values(expected.items).filter((item) => item.buckets.length).length;
+  }
+  // Not vacuous: some cutoff precedes a run, and some item carries U.
+  expect(seen.guarded).toBeGreaterThan(0);
+  expect(seen.buckets).toBeGreaterThan(0);
+};
+
+describe("FX-12 U storage on the FX-11 golden ledger (acceptance 3, 4)", () => {
+  const env = useInventoryLedger("erp-fx12-golden", seedGoldenTemplate);
+  const steps = fxRevaluationSteps(env);
+  const ledger = goldenLedger(env, steps);
+  const D = "2026-08-31";
+  const cutoffs = ["2026-07-15", "2026-07-30", "2026-07-31", "2026-08-15", D, "2026-09-30"];
+  /** The golden ledger's July (without the volume-only seeded items) and its closing rates. */
+  async function july() {
+    await steps.saveSettings(1, "2026-07-01");
+    await steps.useCash("REC", "1010");
+    const jpy = { validFrom: "2026-07-15", rate: "0.6", factor: 100 };
+    await steps.addRate({ type: "spot", currency: "JPY", ...jpy });
+    const items = await ledger.postItems();
+    await ledger.julyActions(items);
+    await steps.closing("2026-07-31", "0.92");
+    await steps.closing("2026-07-31", "0.62", "JPY");
+    return items;
+  }
+
+  it("keeps balances equal to the journal and every read equal at any cutoff", async () => {
+    const items = await july();
+    const prior = (await steps.revalue("items", "2026-07-31")).receipt.runId as string;
+    const afterPrior = await consistent(env);
+    expect(afterPrior.balances.length).toBeGreaterThan(0);
+    await steps.cancelRun(prior, "2026-07-31");
+    expect((await consistent(env)).balances).toEqual([]);
+    await steps.revalue("items", "2026-07-31");
+    expect((await consistent(env)).balances).toEqual(afterPrior.balances);
+    await ledger.augustActivity(items);
+    await consistent(env);
+    await steps.closing(D, "0.95");
+    await steps.closing(D, "0.62", "JPY");
+    await steps.revalue("items", D);
+    await consistent(env);
+    await steps.revalue("cash", D);
+    await consistent(env);
+    await readsAt(env, cutoffs);
+  });
+
+  it("keeps balances equal to the journal inside and after a rolled-back write", async () => {
+    await july();
+    await steps.revalue("items", "2026-07-31");
+    const before = await consistent(env);
+    const [zeroed, grown] = before.balances;
+    expect(grown).toBeDefined();
+    const raw = new Database(env.ledger.filename);
+    try {
+      const insert = raw.prepare(
+        "INSERT INTO fx_unrealized_entries VALUES (?,?,'revaluation','fx12-rollback',?,?,'2026-08-01',?)",
+      );
+      raw.exec("BEGIN");
+      for (const [row, amount] of [
+        [zeroed, -Number(zeroed?.amount)],
+        [grown, 7],
+      ] as const)
+        insert.run(company, row?.item_id, row?.pl_account, row?.dimension_key, amount);
+      const inside = unrealizedConsistency(raw);
+      expect(inside.balances).toEqual(inside.journal);
+      expect(inside.balances).toHaveLength(before.balances.length - 1);
+      expect(inside.zeroBalances).toBe(0);
+      raw.exec("ROLLBACK");
+    } finally {
+      raw.close();
+    }
+    expect(await consistent(env)).toEqual(before);
+  });
+});
+
+describe("FX-12 cancel restores the previous run (acceptance 5)", () => {
+  const env = useInventoryLedger("erp-fx12-cancel", seedFxSettlementTemplate);
+  const steps = fxRevaluationSteps(env);
+
+  it("keeps balances equal to the journal after every committed operation", async () => {
+    await steps.saveSettings(1, "2026-07-01");
+    const kept = await steps.receivable("2026-07-02", "0.9");
+    const paid = await steps.receivable("2026-07-03", "0.9");
+    const acted = await steps.receivable("2026-07-04", "0.9");
+    await steps.closing("2026-07-31", "0.92");
+    await steps.closing("2026-08-31", "0.93");
+    await steps.rate("2026-08-05", "0.93");
+    const latestRun = async () => (await steps.service().runs(company)).items[0]?.runId as string;
+    const operations = [
+      () => steps.cancel(acted, "2026-07-20"),
+      () => steps.revalue("items", "2026-07-31"),
+      () => steps.settle("AR", "C1", "USD", "2026-08-05", [[paid, 40000]]),
+      () => steps.revalue("items", "2026-08-31"),
+      async () => steps.cancelRun(await latestRun(), "2026-09-01"),
+      () => steps.settle("AR", "C1", "USD", "2026-09-02", [[kept, 100000]]),
+    ];
+    const withU = new Set<string>();
+    for (const operation of operations) {
+      await operation();
+      for (const row of (await consistent(env)).journal) withU.add(String(row.item_id));
+    }
+    expect([...withU].sort()).toEqual([kept, paid].sort());
+  });
+
+  it("restores R1 after cancelling R2, then R3 revalues from R1's carrying amount", async () => {
+    await steps.saveSettings(1, "2026-07-01");
+    const id = await steps.receivable("2026-07-02", "0.9");
+    await steps.closing("2026-07-31", "0.92");
+    await steps.closing("2026-08-31", "0.93");
+    await steps.closing("2026-09-10", "0.95");
+    await steps.revalue("items", "2026-07-31");
+    expect(await steps.buckets(id)).toEqual({ 6611: 2000 });
+    const afterR1 = await consistent(env);
+    const r2 = (await steps.revalue("items", "2026-08-31")).receipt.runId as string;
+    expect(await steps.buckets(id)).toEqual({ 6611: 3000 });
+    await steps.cancelRun(r2, "2026-09-01");
+    expect(await steps.buckets(id)).toEqual({ 6611: 2000 });
+    expect((await consistent(env)).balances).toEqual(afterR1.balances);
+    await expect(steps.preview("items", "2026-08-31")).rejects.toEqual(
+      fxRejection("FX_REVALUATION_NOT_LATEST", expect.anything()),
+    );
+    const r3 = await steps.revalue("items", "2026-09-10");
+    expect(r3.preview.objectCount).toBe(1);
+    expect(await steps.runEntries(r3.receipt.runId as string)).toMatchObject([
+      { item: id, account: "6611", amount: 3000, day: "2026-09-10" },
+    ]);
+    expect(await steps.buckets(id)).toEqual({ 6611: 5000 });
+    await expect(steps.preview("items", "2026-09-10")).rejects.toEqual(
+      fxRejection("FX_REVALUATION_DUPLICATE", { revaluationDate: "2026-09-10" }),
+    );
+    await consistent(env);
+    await readsAt(env, ["2026-07-30", "2026-07-31", "2026-08-31", "2026-09-01", "2026-09-10"]);
+  });
+});

@@ -116,6 +116,7 @@ const filenames = [
   "027-inventory-counts.sql",
   "028-fx-revaluation.sql",
   "029-inventory-count-zero-cost.sql",
+  "030-fx-unrealized-storage.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -125,6 +126,8 @@ export const fxMigrationVersion = filenames.indexOf("025-fx-rates.sql") + 1;
 export const fxAmountsMigrationVersion = filenames.indexOf("026-fx-amounts.sql") + 1;
 export const countsMigrationVersion = filenames.indexOf("027-inventory-counts.sql") + 1;
 export const fxRevaluationMigrationVersion = filenames.indexOf("028-fx-revaluation.sql") + 1;
+export const fxUnrealizedStorageMigrationVersion =
+  filenames.indexOf("030-fx-unrealized-storage.sql") + 1;
 // Migrations that rebuild referenced parent tables (design/inventory-design.md §7, §15.4 D700, §16.7 D758).
 const rebuiltParentTables = new Map([
   ["021-inventory.sql", ["trade_products"]],
@@ -233,6 +236,23 @@ export const fxRevaluationNames = [
     `trigger:${name}_no_delete`,
   ]),
 ];
+// FX-12: 030 adds the U balances with their trigger and the U journal's date index, and drops the
+// revaluation lines' object index; the rebuilt journal keeps its 026 name and triggers.
+export const fxUnrealizedStorageNames = [
+  "table:fx_unrealized_balances",
+  "index:fx_unrealized_entries_date",
+  "trigger:fx_unrealized_entries_balance",
+];
+export const fxUnrealizedStorageDropped = ["index:fx_revaluation_lines_object"];
+/** The 028 and 030 objects a ledger at version `latest` has. */
+function fxRevaluationObjects(latest: number): string[] {
+  if (latest < fxRevaluationMigrationVersion) return [];
+  if (latest < fxUnrealizedStorageMigrationVersion) return fxRevaluationNames;
+  return [
+    ...fxRevaluationNames.filter((name) => !fxUnrealizedStorageDropped.includes(name)),
+    ...fxUnrealizedStorageNames,
+  ];
+}
 // TORD-06 / TINV-09: migrations after which every stored order invoicing status is recomputed.
 const invoicingBackfills = new Set([
   "019-trade-order-invoicing.sql",
@@ -544,7 +564,7 @@ export async function inspectSchema(
       ...(latest >= fxMigrationVersion ? fxNames : []),
       ...(latest >= fxAmountsMigrationVersion ? fxAmountsNames : []),
       ...(latest >= countsMigrationVersion ? countsNames : []),
-      ...(latest >= fxRevaluationMigrationVersion ? fxRevaluationNames : []),
+      ...fxRevaluationObjects(latest),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");
