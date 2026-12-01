@@ -1,12 +1,47 @@
+import { lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { Preferences } from "./ui/index.ts";
 import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { type InventoryText, inventoryText } from "./ui/inventory-labels.ts";
+import { countAddress, isCountsView } from "./inventory/counts/count-link.ts";
 import { nextAddress } from "./inventory/inventory-link.ts";
 import type { PageState } from "./inventory/paged.tsx";
 import { InventoryWorkspace } from "./inventory/inventory-workspace.tsx";
 import { useCompanies } from "./inventory/use-inventory.ts";
 import "./pages/inventory.css";
+
+const CountsView = lazy(() => import("./inventory/counts/counts-view.tsx"));
+
+/** "Stock | Stock counts" (§16.12); the view is the address's `view`. */
+function ViewTabs({
+  t,
+  counts,
+  onChange,
+}: {
+  t: InventoryText;
+  counts: boolean;
+  onChange: (counts: boolean) => void;
+}) {
+  const tabs = [
+    ["inv.tab.stock", false],
+    ["inv.tab.counts", true],
+  ] as const;
+  return (
+    <nav className="actions" aria-label={t("inv.title")}>
+      {tabs.map(([key, value]) => (
+        <button
+          key={key}
+          type="button"
+          className={`btn ${counts === value ? "btn-primary" : "btn-secondary"}`}
+          aria-current={counts === value ? "page" : undefined}
+          onClick={() => onChange(value)}
+        >
+          {t(key)}
+        </button>
+      ))}
+    </nav>
+  );
+}
 
 function CompanySelect({
   t,
@@ -75,15 +110,21 @@ function CompaniesStatus({
   );
 }
 
-/** INV-06: stock by product; the address names company, filters and the open product. */
+/** INV-06: stock by product; the address names company, filters and the open product. INV-18 adds stock counts. */
 export function Inventory({ preferences }: { preferences: Preferences }) {
   const t = inventoryText(preferences.language);
   const [params, setParams] = useSearchParams();
   const { pages: companies, rows } = useCompanies();
   const asked = params.get("company");
   const company = rows.find((row) => row.code === (asked ?? rows[0]?.code));
-  const switchTo = (code: string) =>
-    setParams(nextAddress({ company: code, product: null }), { replace: true });
+  const switchTo = (code: string) => {
+    const next = nextAddress({ company: code, product: null });
+    next.delete("count");
+    setParams(next, { replace: true });
+  };
+  const counts = isCountsView(params);
+  const showCounts = (value: boolean) =>
+    setParams(countAddress({ view: value ? "counts" : null, count: null }), { replace: true });
   return (
     <section className="page inventory">
       <PageHeader
@@ -94,11 +135,17 @@ export function Inventory({ preferences }: { preferences: Preferences }) {
         }
       />
       <TeachingTip teaching={preferences.teaching} title={t("inv.teachingTitle")}>
-        {t("inv.teaching")}
+        {t(counts ? "inv.count.teaching" : "inv.teaching")}
       </TeachingTip>
+      <ViewTabs t={t} counts={counts} onChange={showCounts} />
       <CompaniesStatus t={t} companies={companies} missing={company ? null : asked} />
-      {company && (
+      {company && !counts && (
         <InventoryWorkspace key={company.code} company={company} preferences={preferences} t={t} />
+      )}
+      {company && counts && (
+        <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
+          <CountsView key={company.code} company={company} language={preferences.language} t={t} />
+        </Suspense>
       )}
     </section>
   );

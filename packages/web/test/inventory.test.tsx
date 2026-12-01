@@ -194,7 +194,9 @@ describe("inventory detail", () => {
     expect(link.getAttribute("href")).toBe(`#/trade-invoices?company=DEFAULT&invoice=${sale}`);
     expect(within(detail).getByText("-4")).toBeTruthy();
     const count = within(detail).getByText("SC-000001");
-    expect(count.closest("a")).toBeNull();
+    expect(count.closest("a")?.getAttribute("href")).toBe(
+      "#/inventory?company=DEFAULT&view=counts&count=count-1",
+    );
     expect(
       within(count.closest("tr") as HTMLElement).getByText(zh("inv.kind.count_shortage")),
     ).toBeTruthy();

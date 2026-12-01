@@ -16,7 +16,7 @@ const root = "/api/v1/trade/inventory";
 type Page<T> = { items: T[]; nextCursor: string | null };
 
 /** Every page of `path` (keyset, `cursor` from the previous page) and their items in load order. */
-function usePages<T>(
+export function usePages<T>(
   key: readonly unknown[],
   path: string,
   query: object,
