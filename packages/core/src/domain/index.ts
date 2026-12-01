@@ -43,6 +43,10 @@ export interface FxFieldIssue {
     | "currencyLimit"
     | "amountZero"
     | "cashCurrency"
+    | "revaluationDuplicate"
+    | "revaluationNotLatest"
+    | "revaluationInUse"
+    | "settlementBeforeRevaluation"
     | "profitAndLossAccount"
     | "distinctAccounts";
 }

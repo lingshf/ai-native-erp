@@ -54,7 +54,7 @@ export function fxUnrealizedFixture(env: InventoryTestLedger) {
 }
 
 /** Posts `lines` on `date` through a non-trade adapter. */
-async function postImported(env: InventoryTestLedger, date: string, lines: object[]) {
+export async function postImported(env: InventoryTestLedger, date: string, lines: object[]) {
   const { ledger } = env;
   const draft = {
     id: randomUUID(),

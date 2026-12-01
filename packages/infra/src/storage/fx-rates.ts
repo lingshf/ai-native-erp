@@ -215,8 +215,10 @@ function fxSettingsRepository(db: Connection) {
           UNION ALL
           SELECT a.accounting_date FROM trade_actions a
           WHERE a.company_id=? AND a.kind='apply' AND EXISTS (SELECT 1 FROM fx_action_item_amounts x
-            WHERE x.company_id=a.company_id AND x.action_id=a.action_id))`,
-        [company, company],
+            WHERE x.company_id=a.company_id AND x.action_id=a.action_id)
+          UNION ALL -- FX-07: original runs, cancelled or not; cancel runs read no settings.
+          SELECT revaluation_date FROM fx_revaluation_runs WHERE company_id=? AND cancels IS NULL)`,
+        [company, company, company],
       );
       return row?.day === null || row?.day === undefined ? null : String(row.day);
     },

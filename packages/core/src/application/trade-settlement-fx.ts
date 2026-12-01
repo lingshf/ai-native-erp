@@ -10,6 +10,7 @@ import {
   type TradeSettlementCommand,
 } from "@erp/core/domain";
 import { FxError } from "./fx-errors.ts";
+import { assertNotRevalued } from "./fx-revaluation-guard.ts";
 import { readEffectiveFxSettings, type FxSettings } from "./fx-settings.ts";
 import type { MasterDataRepository } from "./master-data.ts";
 import type { FxSnapshot } from "./trade-fx-amounts.ts";
@@ -161,6 +162,9 @@ export async function settlementPosting(
   const cashTxn =
     cash > 0 && (await cashAccountTxn(repo, command.company, cashAccount, command.currency));
   if (!currency.foreign) return null;
+  const itemIds = selections.controls.map((control) => control.itemId);
+  const accounts = cashTxn ? [cashAccount] : [];
+  await assertNotRevalued(repo, command.company, command.accountingDate, itemIds, accounts);
   return settlementFx(repo, command, currency, selections, cashTxn, confirming?.rate);
 }
 

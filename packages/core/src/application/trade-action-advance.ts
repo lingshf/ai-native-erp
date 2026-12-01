@@ -5,6 +5,7 @@ import {
   type TradeBranchOutcome,
   type TradeCommandOf,
 } from "./trade-action-context.ts";
+import { assertNotRevalued } from "./fx-revaluation-guard.ts";
 import { advanceFx } from "./trade-action-fx.ts";
 import { cashAccountTxn } from "./trade-settlement-fx.ts";
 
@@ -20,6 +21,7 @@ export async function prepareAdvance(
   await ctx.account(cashAccount, "cashAccount", command.side);
   const fx = await advanceFx(ctx, command);
   const cashTxn = await cashAccountTxn(ctx.repo, ctx.companyCode, cashAccount, command.currency);
+  if (cashTxn) await assertNotRevalued(ctx.repo, ctx.companyCode, ctx.day, [], [cashAccount]);
   const gross = command.gross;
   const posted = fx ? fx.totals.grossAccMinor : gross;
   const debit = command.side === "AP";

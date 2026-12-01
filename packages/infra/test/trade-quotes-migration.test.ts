@@ -15,6 +15,7 @@ import {
   countsNames,
   fxAmountsNames,
   fxNames,
+  fxRevaluationNames,
   latestMigrationVersion,
   quoteMigrationVersion,
   taxNames,
@@ -43,7 +44,8 @@ const quoteObjects = [
 ].sort();
 // INV-09's migration 023 follows 022 and rebuilds inventory_movements with these new objects;
 // TAX-02's migration 024 then adds taxNames and FX-02's migration 025 fxNames
-// and FX-04's migration 026 fxAmountsNames and INV-14's migration 027 countsNames.
+// and FX-04's migration 026 fxAmountsNames and INV-14's migration 027 countsNames
+// and FX-07's migration 028 fxRevaluationNames.
 const returnsObjects = [
   "index:inventory_movements_credit",
   "index:inventory_movements_source",
@@ -222,6 +224,7 @@ describe.each(paths)("022 upgrades a posted ledger along the $path from $from", 
             ...fxNames,
             ...fxAmountsNames,
             ...countsNames,
+            ...fxRevaluationNames,
           ].sort()
         : expect.arrayContaining(quoteObjects),
     );

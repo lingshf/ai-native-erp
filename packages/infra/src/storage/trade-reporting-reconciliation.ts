@@ -57,6 +57,7 @@ export function tradeReconciliationRepository(
         SELECT j.id FROM journal_entries j
         LEFT JOIN receipts r ON r.company_id=j.company_id AND r.idempotency_key=j.receipt_key
         WHERE j.company_id=? AND j.accounting_date<=? AND json_extract(r.result,'$.module') IS NOT 'TRADE'
+          AND json_extract(r.result,'$.module') IS NOT 'FX'
       ), gl_parts AS (
         SELECT account_code account,sum(debit_minor-credit_minor) amount,0 other FROM journal_lines
         WHERE company_id=? AND account_code IN(SELECT account FROM accounts_in_scope)
@@ -73,7 +74,7 @@ export function tradeReconciliationRepository(
       ), gl AS (
         -- A line's period is its entry's month, so whole earlier periods are summed from the
         -- covering index and only the cutoff month checks entry dates. Trade GL is everything
-        -- except lines of entries whose receipt module is not TRADE.
+        -- except lines of entries whose receipt module is neither TRADE nor FX (FX-07 revaluation).
         SELECT account,sum(amount) balance,sum(amount)-sum(other) trade FROM gl_parts GROUP BY account
       ) SELECT a.account,coalesce(s.balance,0) subledger,coalesce(g.balance,0) gl,
         coalesce(g.trade,0) trade,coalesce(o.balance,0) opening FROM accounts_in_scope a

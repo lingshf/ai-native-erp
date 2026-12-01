@@ -114,6 +114,7 @@ const filenames = [
   "025-fx-rates.sql",
   "026-fx-amounts.sql",
   "027-inventory-counts.sql",
+  "028-fx-revaluation.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -122,6 +123,7 @@ export const taxMigrationVersion = filenames.indexOf("024-tax-settlement.sql") +
 export const fxMigrationVersion = filenames.indexOf("025-fx-rates.sql") + 1;
 export const fxAmountsMigrationVersion = filenames.indexOf("026-fx-amounts.sql") + 1;
 export const countsMigrationVersion = filenames.indexOf("027-inventory-counts.sql") + 1;
+export const fxRevaluationMigrationVersion = filenames.indexOf("028-fx-revaluation.sql") + 1;
 // Migrations that rebuild referenced parent tables (design/inventory-design.md §7, §15.4 D700, §16.7 D758).
 const rebuiltParentTables = new Map([
   ["021-inventory.sql", ["trade_products"]],
@@ -214,6 +216,20 @@ export const fxAmountsNames = [
     "fx_unrealized_entries_foreign_item",
     "journal_line_currency_line",
   ].map((name) => `trigger:${name}`),
+];
+const fxRevaluationTables = [
+  "fx_revaluation_runs",
+  "fx_revaluation_lines",
+  "fx_revaluation_journals",
+];
+export const fxRevaluationNames = [
+  ...fxRevaluationTables.map((name) => `table:${name}`),
+  "index:fx_revaluation_runs_scope_date",
+  "index:fx_revaluation_lines_object",
+  ...fxRevaluationTables.flatMap((name) => [
+    `trigger:${name}_no_update`,
+    `trigger:${name}_no_delete`,
+  ]),
 ];
 // TORD-06 / TINV-09: migrations after which every stored order invoicing status is recomputed.
 const invoicingBackfills = new Set([
@@ -526,6 +542,7 @@ export async function inspectSchema(
       ...(latest >= fxMigrationVersion ? fxNames : []),
       ...(latest >= fxAmountsMigrationVersion ? fxAmountsNames : []),
       ...(latest >= countsMigrationVersion ? countsNames : []),
+      ...(latest >= fxRevaluationMigrationVersion ? fxRevaluationNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");

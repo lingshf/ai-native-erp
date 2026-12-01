@@ -344,6 +344,14 @@ export class SqliteExecutor implements ApplicationExecutor {
         previewCancel: bind("tax", "previewCancel"),
         confirmCancel: bind("tax", "confirmCancel"),
       },
+      fxRevaluation: {
+        preview: bind("fxRevaluation", "preview"),
+        confirm: bind("fxRevaluation", "confirm"),
+        previewCancel: bind("fxRevaluation", "previewCancel"),
+        confirmCancel: bind("fxRevaluation", "confirmCancel"),
+        runs: bind("fxRevaluation", "runs"),
+        lines: bind("fxRevaluation", "lines"),
+      },
     };
   }
   /** Lifecycle fault injection without a production route or command. */

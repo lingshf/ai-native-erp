@@ -12,6 +12,22 @@ const reasons = {
   FX_REPORT_CURRENCY_LIMIT: { code: "CONFLICT", path: "totals", rule: "currencyLimit" },
   FX_AMOUNT_ZERO: { code: "INVALID_INPUT", path: "lines", rule: "amountZero" },
   FX_CASH_CURRENCY: { code: "INVALID_INPUT", path: "cashAccount", rule: "cashCurrency" },
+  FX_REVALUATION_DUPLICATE: {
+    code: "CONFLICT",
+    path: "revaluationDate",
+    rule: "revaluationDuplicate",
+  },
+  FX_REVALUATION_NOT_LATEST: {
+    code: "CONFLICT",
+    path: "revaluationDate",
+    rule: "revaluationNotLatest",
+  },
+  FX_REVALUATION_IN_USE: { code: "CONFLICT", path: "run", rule: "revaluationInUse" },
+  FX_SETTLEMENT_BEFORE_REVALUATION: {
+    code: "CONFLICT",
+    path: "date",
+    rule: "settlementBeforeRevaluation",
+  },
 } as const satisfies Record<
   string,
   { code: DomainErrorCode; path: string; rule: FxFieldIssue["rule"] }
