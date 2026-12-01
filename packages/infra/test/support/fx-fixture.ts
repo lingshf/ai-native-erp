@@ -127,10 +127,23 @@ export async function fxBaselineLedger(filename: string): Promise<void> {
   }
 }
 
+// Before migration 026 the reports' foreign-item branch names side tables the file lacks, so
+// SQLite could not prepare them. Empty connection-local TEMP stand-ins let the current code read
+// an older schema without touching the file; accounting-currency rows never reach them anyway.
+const sideTableStandIns = `
+  CREATE TEMP TABLE fx_item_amounts(company_id,item_id,gross_acc_minor);
+  CREATE TEMP TABLE fx_settlement_amounts(company_id,settlement_id,item_id,hist_acc_minor);
+  CREATE TEMP TABLE fx_action_item_amounts(company_id,action_id,item_id,hist_acc_minor);
+  CREATE TEMP TABLE fx_unrealized_entries(company_id,item_id,effective_date,amount_acc_minor);`;
+
 /** Reconciliation at the cutoff and the ageing report, read straight from storage at any version. */
 export async function reportingOutputs(filename: string) {
   const raw = new Database(filename, { readonly: true });
   try {
+    const hasSideTables = raw
+      .prepare("SELECT 1 FROM sqlite_schema WHERE name='fx_item_amounts'")
+      .get();
+    if (!hasSideTables) raw.exec(sideTableStandIns);
     const repo = tradeReportingRepository({
       query: async (sql, values = []) =>
         raw.prepare(sql).all(...values) as Record<string, unknown>[],

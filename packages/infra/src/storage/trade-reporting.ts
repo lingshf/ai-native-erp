@@ -1,4 +1,5 @@
 import type { TradeReportingRepository } from "@erp/core/application";
+import { assertFxItemSources } from "./fx-amounts-reads.ts";
 import { projection } from "./trade-reporting-projection.ts";
 import { tradeReconciliationRepository } from "./trade-reporting-reconciliation.ts";
 import { integer, item } from "./trade-reporting-rows.ts";
@@ -19,6 +20,8 @@ export function tradeReportingRepository(db: Pick<Connection, "query">): TradeRe
       return [row.journals, row.actions, row.settlements].map(integer).join(":");
     },
     async tradeReport(company, scope, cutoff, ageingDate, query) {
+      // The whole scope, not just this page: the totals cover all of it.
+      await assertFxItemSources(db, company, cutoff, scope);
       const page = projection(company, scope, cutoff, ageingDate, {
         detail: true,
         where: "AND o.item_id>?",
@@ -61,6 +64,7 @@ export function tradeReportingRepository(db: Pick<Connection, "query">): TradeRe
       };
     },
     async tradeReportItem(company, id, cutoff, ageingDate) {
+      await assertFxItemSources(db, company, cutoff, { itemId: id });
       const p = projection(company, {}, cutoff, ageingDate, {
         detail: true,
         where: "AND o.item_id=?",

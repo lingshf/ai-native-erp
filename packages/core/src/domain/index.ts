@@ -38,6 +38,7 @@ export interface FxFieldIssue {
     | "policyMissing"
     | "accountInUse"
     | "settingsBackdated"
+    | "itemSourceMissing"
     | "profitAndLossAccount"
     | "distinctAccounts";
 }

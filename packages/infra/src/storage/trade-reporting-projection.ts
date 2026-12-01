@@ -1,4 +1,5 @@
 import type { TradeReportScope } from "@erp/core/domain";
+import { accountingCurrencySql, fxBalanceSql, fxBalanceValues } from "./fx-amounts-reads.ts";
 
 // Immutable action before/after differences are aggregated, never replayed into current state.
 // Each item's settlements and action changes up to the cutoff are summed by correlated index
@@ -14,6 +15,10 @@ const changedFrom = `FROM trade_action_items i JOIN trade_actions a
     AND json_extract(a.record,c.fullkey||'.before.itemId')=i.item_id`;
 const changedSum = (field: string) =>
   `(SELECT sum(json_extract(a.record,c.fullkey||'.before.${field}')-json_extract(a.record,c.fullkey||'.after.${field}')) ${changedFrom})`;
+// fx design §9 (FX-04): the accounting-currency balance, for reconciliation only. CASE evaluates
+// just the matching branch, so accounting-currency items never read the fx side tables.
+const accountingBalance = `CASE WHEN t.currency=${accountingCurrencySql} THEN t.balance_gross
+  ELSE ${fxBalanceSql("t")} END balance_acc`;
 const bucket = `CASE WHEN kind<>'invoice' THEN NULL WHEN days<=0 THEN 'notDue'
   WHEN days<=30 THEN 'overdue1_30' WHEN days<=60 THEN 'overdue31_60'
   WHEN days<=90 THEN 'overdue61_90' ELSE 'overdue91Plus' END bucket`;
@@ -36,15 +41,15 @@ function projection(
   // Aggregates omit the source-journal join: enforced foreign keys guarantee it always matches.
   if (!shape.detail)
     return {
-      sql: `WITH aged AS (
-      SELECT b.side,b.control_account,b.kind,
+      sql: `WITH aged AS (SELECT *,${accountingBalance} FROM (
+      SELECT b.company_id,b.item_id,b.currency,b.side,b.control_account,b.kind,
         b.gross_minor-coalesce(${paidSum("applied_gross_minor")},0)-coalesce(${changedSum("remainingGross")},0) balance_gross,
         ${bucket}
-      FROM (SELECT o.company_id,o.item_id,o.side,o.control_account,o.gross_minor,s.kind,
+      FROM (SELECT o.company_id,o.item_id,o.currency,o.side,o.control_account,o.gross_minor,s.kind,
           CAST(julianday(?)-julianday(o.due_date) AS INTEGER) days
         FROM open_items o JOIN trade_item_sources s USING(company_id,item_id) ${scoped}) b
-    )`,
-      values: [cutoff, cutoff, ageingDate, ...scopeValues],
+    ) t)`,
+      values: [company, ...fxBalanceValues(cutoff), cutoff, cutoff, ageingDate, ...scopeValues],
     };
   return {
     sql: `WITH balances AS (
