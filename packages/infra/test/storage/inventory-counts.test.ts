@@ -78,18 +78,15 @@ it("book as of", async () => {
     const day = "2026-01-12";
     const store = (counted: Connection) => inventoryCountStore(counted);
 
-    // The query budget is one per read at any number of products (the task book allows 2,000).
-    for (const size of [100, 2_000]) {
-      const some = products.slice(0, size);
-      expect(
-        await queriesOf(db, (c) => store(c).bookAsOf(company, some, day)),
-        `book ${size}`,
-      ).toBe(1);
-      expect(
-        await queriesOf(db, (c) => store(c).latestLayers(company, some)),
-        `layers ${size}`,
-      ).toBe(1);
-    }
+    // D788: both reads together take a fixed number of queries, the same at every size up to
+    // 2,000 (501 is past the old 500-product chunk). Here that is one query per read.
+    const queriesAt = (size: number) =>
+      queriesOf(db, async (c) => {
+        const some = products.slice(0, size);
+        await store(c).bookAsOf(company, some, day);
+        await store(c).latestLayers(company, some);
+      });
+    for (const size of [1, 100, 501, 2_000]) expect(await queriesAt(size), `${size}`).toBe(2);
     const book = await store(db).bookAsOf(company, products, day);
     expect(book.size).toBe(2_000);
     expect(book.get("BOLT")).toBe(units(6));
