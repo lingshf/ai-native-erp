@@ -1,5 +1,7 @@
 # INV-17 盘点：应用层、凭证与 HTTP
 
+> **已拆分（D802、D803）**：开发按 [INV-17a](INV-17a-stocktake-application-core.md)（应用层编排与凭证，无契约、无 HTTP，现在可派）与 [INV-17b](INV-17b-stocktake-http.md)（契约、HTTP 与服务注册，FX-07 合并后派）两份任务书派发。本文件保留共同基线：“设计决定”、“入口参数与异常”、验收 1–11 的编号与含义。下文的“冲突域”“范围”“证据要求”被两份子任务书取代，只作历史保留；“新错误码 5 个”更正为 6 个（D803）。
+
 - Sprint：S37 及以后（[库存设计 §16](../inventory-design.md#16-inv-c-盘点与调整d750d765)；开发排期由 TL 定，D684）　依赖：INV-14、INV-15、INV-16　建议分支：`inv-17-stocktake-application`
 - 冲突域（逐个列文件）：
   - 新增：`packages/core/src/contracts/inventory-counts.ts`、`packages/core/src/application/inventory-counts.ts`（编排）、`packages/core/src/application/inventory-count-journal.ts`（凭证分组）、`packages/infra/src/http/inventory-counts.ts`；

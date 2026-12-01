@@ -45,7 +45,7 @@
 
 ## 冲突域
 
-- **REFAC-46a**：`packages/core/src/contracts/` 全目录（`index.ts`、14 个带 `xOpenApi` 的域模块，新 `shell.ts`、`openapi/`）、`packages/core/package.json`、`packages/core/generate-openapi.mjs`、`packages/web/src/health.ts`、上列四个测试文件。与任何改 `contracts/` 的在途任务冲突（FX-06、INV-16 之后；FX-07、INV-17 也改契约，派发时须错开）。
+- **REFAC-46a**：`packages/core/src/contracts/` 全目录（`index.ts`、14 个带 `xOpenApi` 的域模块，新 `shell.ts`、`openapi/`）、`packages/core/package.json`、`packages/core/generate-openapi.mjs`、`packages/web/src/health.ts`、上列四个测试文件。与任何改 `contracts/` 的在途任务冲突（FX-06、INV-16 之后；FX-07、INV-17b 也改契约，派发时须错开）。INV-17a 在 `packages/core/package.json` 与 `package-exports.test.ts` 增加 `./application/inventory-counts`（D802、D803）；46a 与它谁后合并，谁就 rebase 并保留这条子路径。
 - **REFAC-46b**：web 中当时导入 barrel 的全部文件（main `e719add` 为 203 个，派发时 `git grep -l -e '@erp/core/contracts"' -- packages/web/src` 复核）、`scripts/check-boundaries.mjs` 及其测试。几乎与所有 web 任务冲突：只在**没有 web 在途任务**时派，尽快合并。
 - 不涉及：`packages/infra/src`（继续用 barrel）、数据库、迁移、业务逻辑、样式、文案。
 

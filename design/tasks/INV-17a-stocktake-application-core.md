@@ -1,0 +1,167 @@
+# INV-17a 盘点：应用层编排与凭证（无契约、无 HTTP）
+
+- Sprint：S37 及以后（[库存设计 §16](../inventory-design.md#16-inv-c-盘点与调整d750d765)；开发排期由 TL 定，D684）　依赖：INV-14、INV-15、INV-16（均已合并）　建议分支：`inv-17a-stocktake-core`
+- 基线：[INV-17](INV-17-stocktake-application.md) 的“设计决定”1–5、“入口参数与异常”、验收 1–11 的编号与含义不变；本任务书只划定 17a 的范围、冲突域与验收归属（D802、D803）。
+- 冲突域（逐个列文件）：
+  - 新增：
+    - `packages/core/src/application/inventory-counts.ts`：编排；
+    - `packages/core/src/application/inventory-count-journal.ts`：凭证分组；
+    - `packages/core/src/application/inventory-count-repository.ts`：端口类型，只有类型；
+    - `packages/infra/src/storage/inventory-count-repository.ts`：端口的生产实现，组合 INV-14 的 `inventoryCountStore`、现有库存写入与凭证仓储，在同一个 `BEGIN IMMEDIATE` 事务内完成。
+  - 修改：
+    - `packages/core/src/application/trade-inventory-errors.ts`：错误码表，`:5-17`；
+    - `packages/core/src/domain/trade-documents.ts`：`TradeDocumentIssue["rule"]` 联合类型，`:36` 附近，每个新码一个规则名；
+    - `packages/core/src/application/trade-inventory-cancel.ts`：`self.kind`，以及有效盘点阻挡更早发票取消时返回 `laterCounts`；
+    - `packages/core/package.json`：`exports` 增加 `./application/inventory-counts` 一条；
+    - `packages/core/test/package-exports.test.ts`：新子路径的断言，见 D803 第 1 项；
+    - `scripts/test-shard-weights.json`：**插在 `packages/infra/test/storage/inventory-counts.test.ts` 一行之后**，不追加在文件末尾（#560 改的是末尾，D803 第 3 项）。
+  - 新增测试：`packages/infra/test/application/inventory-counts.test.ts`，必要时拆出 `inventory-counts-cancel.test.ts`，单文件 ≤ 25 s（D15）；测试支撑可扩展 `packages/infra/test/support/inventory-ledger.ts`。
+  - **不涉及**（D802、D803）：
+    - 契约：`packages/core/src/contracts/**`；
+    - HTTP：`packages/infra/src/http/**`；
+    - 导出入口：`packages/core/src/application/index.ts`、`packages/core/src/domain/index.ts`。领域模块用相对路径导入，如 `../domain/inventory-counts.ts`；
+    - 服务注册与 worker：`application/use-cases.ts`、`infra/src/workers/{entry,executor,protocol}.ts`；
+    - 过账与核对：`application/posting-adapters.ts`、`application/journals.ts`、`infra/src/storage/trade-reporting-reconciliation.ts`、`storage/master-data.ts`、`storage/migrations.ts`；
+    - 迁移：不加；
+    - 热点：`application/trade-documents.ts`、`contracts/trade-documents.ts` 都是 0 增。
+
+  上列不涉及文件都在 FX-07 #560 的改动范围内，或属于 17b。实现中若发现必须改其中任一文件，**停下并报告 TL**，不要自行扩大范围。
+- 类型：应用层（core + infra 存储绑定）
+- 优先级：P1（INV-17 的前半）
+
+## 现状（main `2693074`）
+
+- `./application/*` 子路径现在只有 `./application/storage`，测试要求子路径模块一个 import 都没有（`packages/core/test/package-exports.test.ts:10-14`、`:23-42`）。编排模块必然有导入，所以 D803 第 1 项为本子路径另立规则。
+- 盘点领域函数（`nextCountState`、`countDifference`、`shortagePlan`、`surplusCost`）在 `packages/core/src/domain/inventory-counts.ts:45-113`，未从 `domain/index.ts` 导出。
+- 盘点存储在 `packages/infra/src/storage/inventory-counts.ts`（INV-14）：`inventoryCountStore(db)`，状态由一处 SQL CASE 推出。
+- 凭证沿用 `TRADE` 适配器，它已登记 `INVENTORY`（`packages/core/src/application/posting-adapters.ts:9`）；期间准入沿用 `trade`、`tax`（D762，[§16.11](../inventory-design.md#1611-期间准入d762)）。所以不改适配器，也不改期间模块。
+- 库存错误码表在 `packages/core/src/application/trade-inventory-errors.ts:5-17`，规则名联合类型在 `packages/core/src/domain/trade-documents.ts:36`。
+- 现有应用层集成测试直接构造服务，不经 `use-cases.ts`，例如 `packages/infra/test/application/trade-inventory-return.test.ts:5-16`。
+- 分片权重：`scripts/ci.ts:128-136` 要求每个收集到的测试文件都有权重。
+
+## 设计决定（产品负责人，D803）
+
+1. **入口**：`@erp/core/application/inventory-counts` 导出 `InventoryCountService`，以及命令和结果类型。四个入口：`submit`、`approve`（带预览）、`reject`、`cancel`（带预览）。命令字段与 INV-17 的“设计决定 1”一致，不定义 zod schema。
+2. **应用层防御校验**：
+   - 形状 schema 由 17b 的契约负责。下列不变量即使直接调用应用层也必须挡住，否则会写坏数据：
+     - `acknowledgeSimulated !== true`；
+     - 0 行或超过 2,000 行；
+     - 商品重复；
+     - 实盘数 ≤ 账面数时带了 `surplusCost`。
+   - 违反时抛 `DomainError("INVALID_INPUT", …)`，`path` 与 17b 契约将来报的路径相同，例如 `lines.<i>.product`。
+   - 其余形状规则（字符长度、日期格式、小数位）只在 17b 契约里做。
+3. **错误码**：新增 6 个，比 INV-17 原文的“5 个”多 1 个，这里更正。
+   - `INVENTORY_COUNT_STATE`
+   - `INVENTORY_COUNT_PRODUCT_INVALID`
+   - `INVENTORY_COUNT_BOOK_CHANGED`
+   - `INVENTORY_COUNT_ACCOUNT_MISSING`
+   - `INVENTORY_COUNT_COST_MISSING`
+   - `INVENTORY_COUNT_JOURNAL_TOO_LARGE`
+
+   它们登记在 `trade-inventory-errors.ts` 的同一张表里，各对应一个规则名。商品参数最多 20 个并附总数。
+4. 判定顺序与写入顺序见 INV-17 的“设计决定”第 3、4 项。状态转换只调 `nextCountState`。
+
+## 范围
+
+- 编排与凭证分组；
+- 6 个错误码；
+- 发票取消的 `laterCounts` 阻挡；
+- 端口及其 infra 实现；
+- 新子路径与导出测试；
+- 应用层集成测试。
+
+## 不在范围
+
+契约、HTTP 路由、服务注册（`use-cases.ts`、worker）、`application/index.ts` 导出。这些都归 [INV-17b](INV-17b-stocktake-http.md)。页面、bench 也不在范围。
+
+## 入口参数与异常
+
+见 INV-17“入口参数与异常”。17a 只做上面“设计决定”第 2 项列出的防御校验，以及数据相关的 `INVENTORY_COUNT_PRODUCT_INVALID`（`notStock`/`inactive`/`unknown`）。
+
+## 导航与历史 / R3 对话框
+
+不适用：没有界面。
+
+## 夹具时间与 ID
+
+- 注入固定时钟（`recorded_at` 固定）与固定 `countId`。
+- 夹具公司 `C1`，商品 `P-001`…；层按 §16.4 的例子建立。
+- 复用 `useInventoryLedger`（`packages/infra/test/support/inventory-ledger.ts`）。
+
+## 验收标准
+
+来源：`packages/infra/test/application/inventory-counts*.test.ts`（下称 A）。测试直接构造 `InventoryCountService`，通过新子路径导入，用 infra 的端口实现。
+
+| 编号 | 验收 | 证据类型 | 平台 / 环境 | 来源 |
+| --- | --- | --- | --- | --- |
+| 1（INV-AC-32） | 同 INV-17 验收 1 | 集成 | 全平台 | A `shortage posting` |
+| 2（INV-AC-33） | 同 INV-17 验收 2 | 集成 | 全平台 | A `surplus posting` |
+| 3a（INV-AC-34 的应用层部分） | 应用层拒绝 `acknowledgeSimulated !== true`，无写入；批准事件记录模拟角色与 `LOCAL`。路由表断言归 17b | 集成 | 全平台 | A `simulated approval` |
+| 4（INV-AC-35） | 同 INV-17 验收 4 | 集成 | 全平台 | A `account missing` |
+| 5（INV-AC-36） | 同 INV-17 验收 5 | 集成 | 全平台 | A `date chain` |
+| 6a（INV-AC-37 的应用层部分） | 账面快照与 `BOOK_CHANGED`。商品重复、0 行、2,001 行由应用层以 `INVALID_INPUT` 拒绝（路径同第 2 项）。非库存、停用、未知商品报 `PRODUCT_INVALID`（`reason`）。幂等重提返回原结果，同 `countId` 不同 `command_hash` 报冲突。HTTP 形状错误归 17b | 集成 | 全平台 | A `submit` |
+| 7（INV-AC-38） | 同 INV-17 验收 7（`laterCounts` 阻挡与解除） | 集成 | 全平台 | A `cancel order` |
+| 8（INV-AC-39） | 同 INV-17 验收 8。用现有核对读取，不改 `trade-reporting-reconciliation.ts` | 集成 | 全平台 | A `reconcile replay` |
+| 9（INV-AC-40） | 同 INV-17 验收 9 | 集成 | 全平台 | A `fingerprint` |
+| 10（INV-AC-41） | 同 INV-17 验收 10 | 集成 | 全平台 | A `state` |
+| 11（INV-AC-42） | 同 INV-17 验收 11 | 集成 | 全平台 | A `edge` |
+| 12 | 子路径：`@erp/core/application/inventory-counts` 与 `exports` 一致；入口模块（沿相对导入递归）不到达 `application/index.ts`，也不导入 `@erp/core/application`、`@erp/core/contracts` 或任何 `contracts/` 模块（D803 第 1 项） | 单元 | 全平台 | `package-exports.test.ts` |
+| 13 | 冲突域：`git diff --name-only origin/main...HEAD` 只含本任务书“冲突域”所列文件，与 #560 的文件列表交集只有 `scripts/test-shard-weights.json`，且该文件的 diff 块不在文件末尾 | 静态 | 本机 | PR 正文附输出 |
+
+## 性能考虑
+
+- **规模**：提交 ≤ 2,000 行。账面、层与最近层用 INV-14 端口批量读取，查询数是与商品数无关的常数，≤ 4（D789）。写入在一个事务内批量插入。
+- **预算**：100 行各 p95 ≤ 2,000 ms（`design/product-guidelines.md:40`），由 INV-19 经 HTTP 测；17a 不设新的时间断言。
+
+## 可读性
+
+- **热点文件**：`application/trade-documents.ts`、`contracts/trade-documents.ts` 都是 0 增。
+- **增量上限**：`trade-inventory-cancel.ts` ≤ +20；`trade-inventory-errors.ts` ≤ +20（6 个码）；`domain/trade-documents.ts` ≤ +6。
+- **结构**：编排 `inventory-counts.ts` ≤ 400 行，每个入口一个函数，判定顺序写成一串小函数。新函数 ≤ 80 行，嵌套 ≤ 3 层。
+
+## 设计阶段质量项
+
+- **UI**：`not_applicable`。没有界面，也不进打包产物。
+- **功能边界**：`applicable`。编排与凭证在 17a；契约、HTTP、注册在 17b；成本与状态在 INV-15；存储在 INV-14。
+- **性能计划**：`applicable`。见“性能考虑”，测量归 INV-19。
+- **类型**：`applicable`。命令与结果是 TS 类型，契约 schema 在 17b 引入时必须能赋值给这些类型（17b 验收 14）。
+
+## 证据要求
+
+| 验收 | 命令 | 取证位置 | 核对 |
+| --- | --- | --- | --- |
+| 1–11 | `npx vitest run packages/infra/test/application/inventory-counts` | CI | QA |
+| 12 | `npx vitest run packages/core/test/package-exports.test.ts` | CI | QA |
+| 13 | `git diff --name-only origin/main...HEAD`、`gh pr view 560 --json files`、`git diff origin/main...HEAD -- scripts/test-shard-weights.json` | PR 正文 | Reviewer |
+| 回归 | 现有库存与贸易动作集成测试全绿（CI Full） | CI | QA |
+| 门禁 | `npm run typecheck`、`npx biome ci .`、`npm run check:boundaries` | CI | Reviewer |
+
+## 设计自查
+
+- [x] 1 事实断言有来源（见“现状”，按 `2693074`；开工时在实际 base 上复核行号）
+- [x] 2 冲突 PR：#560（FX-07）在途，冲突域已逐个文件避开，唯一交集是权重文件的非相邻块（D803 第 3 项）
+- [x] 3 依赖与 [§16.17](../inventory-design.md#1617-切片) 一致（INV-17 拆为 17a、17b，D802）
+- [x] 4 新增 CSS：不适用
+- [x] 5 转述带原限定语
+- [x] 6 共享单文件已列入冲突域
+- [x] 7 入口参数：见 INV-17 与本书“设计决定”第 2 项
+- [x] 8 已通读 §16 与 D750–D765
+- [x] 9 导航与历史：不适用
+- [x] 10 几何类验收：不适用
+- [x] 11 证明条款：例子数值按 §16.4、§16.5 手算（同 INV-17）
+- [x] 12 受影响的 e2e：无
+- [x] 13 “可读性”一节列出热点与净增
+- [x] 14 命令在开工 base 上重跑并贴输出
+- [x] 15 门禁“无法判定”按失败处理
+- [x] 16 新测试文件加入分片权重，单文件 ≤ 25 s（D15）
+- [x] 17 chunk 归属：不进打包产物，D695 不适用
+- [x] 18 设计阶段质量项四项已填
+- [x] 19 每条验收有证据类型与平台；受影响文档：无（归 INV-18）
+- [x] 20 合并后检查：无
+- [x] 21 PR 正文附“断言 → 来源”
+- [x] 22 无钉版本
+- [x] 23 证据要求逐条写明
+- [x] 24 跨文件验收：core 与 infra/storage 两个写入域，经应用层集成测试覆盖
+- [x] 25 界面内跳转：不适用
+- [x] 26 R3 对话框：不适用
+- [x] 27 夹具时间与 ID：已写注入点
