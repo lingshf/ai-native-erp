@@ -11,10 +11,14 @@ const issueKeys: Readonly<Record<string, InventoryKey>> = {
   INVENTORY_COUNT_BOOK_CHANGED: "inv.issue.countBookChanged",
   INVENTORY_COUNT_JOURNAL_TOO_LARGE: "inv.issue.countJournalTooLarge",
   INVENTORY_COUNT_STATE: "inv.issue.countState",
-  INVENTORY_COUNT_PRODUCT_INVALID: "inv.issue.countProductInvalid",
   INVENTORY_DATE_ORDER: "inv.issue.dateOrder",
   INSUFFICIENT_STOCK: "inv.issue.insufficient",
   INVENTORY_CANCEL_ORDER: "inv.issue.cancelOrder",
+};
+
+const accountKind: Readonly<Record<string, InventoryKey>> = {
+  shrinkage: "inv.kind.count_shortage",
+  overage: "inv.kind.count_surplus",
 };
 
 /** §16.12: at most 20 products are named (the server sends the first 20), then "and N more". */
@@ -30,14 +34,13 @@ export function rejectionText(t: InventoryText, error: unknown): string {
   if (error.detail.code === "CONFLICT") return t("inv.count.stale");
   const params = error.detail.params as Params;
   const key = issueKeys[params.reason ?? ""];
-  if (!key) return t(error.status === 400 ? "inv.issue.invalid" : "master.error");
-  const { state, action, account } = params;
+  if (!key) return t("master.error");
+  const { state, account } = params;
   return t(key, {
     ...params,
     products: productList(t, params),
     ...(state ? { state: t(`inv.count.status.${state}` as InventoryKey) } : {}),
-    ...(action ? { action: t(`inv.count.action.${action}` as InventoryKey) } : {}),
-    ...(account ? { account: t(`inv.count.account.${account}` as InventoryKey) } : {}),
+    ...(account ? { account: t(accountKind[account] ?? "inv.kind") } : {}),
   });
 }
 

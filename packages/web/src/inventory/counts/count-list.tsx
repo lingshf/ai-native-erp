@@ -28,9 +28,9 @@ function StatusFilter({
 }) {
   return (
     <div className="field">
-      <label htmlFor="count-status">{t("inv.count.status")}</label>
+      <label htmlFor="count-status">{t("tadj.status")}</label>
       <select id="count-status" value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">{t("inv.count.status.all")}</option>
+        <option value="">{t("business.all")}</option>
         {statuses.map((state) => (
           <option key={state} value={state}>
             {t(statusKey(state))}
@@ -69,7 +69,7 @@ export function CountList({ company, language, t, onOpen, onNew }: ListProps) {
               <tr>
                 <th scope="col">{t("inv.count.number")}</th>
                 <th scope="col">{t("inv.count.countDate")}</th>
-                <th scope="col">{t("inv.count.status")}</th>
+                <th scope="col">{t("tadj.status")}</th>
                 {numberColumns.map((key) => (
                   <th key={key} scope="col" className="num">
                     {t(key)}

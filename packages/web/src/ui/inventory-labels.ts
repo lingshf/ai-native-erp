@@ -70,8 +70,6 @@ export const inventoryEn = {
   "inv.count.teaching":
     "A count compares counted quantities with the book on the count date. A shortage takes the oldest cost layers first (FIFO) to the shrinkage account; a surplus opens a new layer at the latest receipt cost (or a manual cost) against the overage account. Approval is a simulated role, not independent authorization.",
   "inv.count.empty": "No stock counts.",
-  "inv.count.status": "Status",
-  "inv.count.status.all": "All",
   "inv.count.status.submitted": "Awaiting approval",
   "inv.count.status.posted": "Posted",
   "inv.count.status.rejected": "Rejected",
@@ -115,30 +113,21 @@ export const inventoryEn = {
   "inv.count.acknowledge": "I understand this approval is simulated",
   "inv.count.summary": "{differences} differences · journal {total}",
   "inv.count.noJournal": "No journal: nothing carries cost.",
-  "inv.count.debit": "Debit",
-  "inv.count.credit": "Credit",
   "inv.count.stale": "The count changed; check the new preview and retry.",
   "inv.count.more": "and {n} more",
   "inv.count.openProducts": "Open products",
-  "inv.count.account.shrinkage": "shrinkage",
-  "inv.count.account.overage": "overage",
-  "inv.count.action.approve": "approve",
-  "inv.count.action.reject": "reject",
-  "inv.count.action.cancel": "cancel",
   "inv.issue.countCostMissing": "No cost for the surplus of {products}: enter a manual cost.",
   "inv.issue.countAccountMissing":
-    "{products} have no {account} account: save a new product version with it.",
+    "{products}: no “{account}” account; save a new product version with it.",
   "inv.issue.countBookChanged":
     "Book quantity on the count date changed for {products}; reject and count again.",
   "inv.issue.countJournalTooLarge":
     "The journal would have {lines} lines (limit {limit}); split the count.",
-  "inv.issue.countState": "This count is {state}; {action} is not allowed.",
-  "inv.issue.countProductInvalid": "{product} is not an active stock product.",
+  "inv.issue.countState": "This count is now {state}; refresh and try again.",
   "inv.issue.dateOrder": "Inventory dates cannot go back; earliest allowed: {earliestDate}.",
   "inv.issue.insufficient":
     "Not enough {product}: {availableQuantity} available, {requiredQuantity} required.",
   "inv.issue.cancelOrder": "Cancel the later movements first.",
-  "inv.issue.invalid": "Rejected: check dates and quantities.",
   "inv.inventory.laterCounts": "Later stock counts",
   "inv.inventory.laterInvoices": "Later invoices",
   "inv.inventory.laterCredits": "Later credits",
@@ -211,8 +200,6 @@ export const inventoryZh: Record<keyof typeof inventoryEn, string> = {
   "inv.count.teaching":
     "盘点把实盘与盘点日账面比较；盘亏按先进先出从最早的成本层扣减、记入盘亏科目；盘盈按最近入库成本（或手工成本）建新层、记入盘盈科目。批准是模拟角色，不代表独立授权。",
   "inv.count.empty": "没有盘点单。",
-  "inv.count.status": "状态",
-  "inv.count.status.all": "全部",
   "inv.count.status.submitted": "待批准",
   "inv.count.status.posted": "已过账",
   "inv.count.status.rejected": "已退回",
@@ -256,35 +243,34 @@ export const inventoryZh: Record<keyof typeof inventoryEn, string> = {
   "inv.count.acknowledge": "我理解这是模拟批准",
   "inv.count.summary": "差异 {differences} 行 · 凭证合计 {total}",
   "inv.count.noJournal": "无成本差异，不生成凭证。",
-  "inv.count.debit": "借方",
-  "inv.count.credit": "贷方",
   "inv.count.stale": "盘点单已变化，请查看新的预览后重试。",
   "inv.count.more": "另有 {n} 个",
   "inv.count.openProducts": "打开商品主数据",
-  "inv.count.account.shrinkage": "盘亏",
-  "inv.count.account.overage": "盘盈",
-  "inv.count.action.approve": "批准",
-  "inv.count.action.reject": "退回",
-  "inv.count.action.cancel": "取消",
   "inv.issue.countCostMissing": "{products} 的盘盈没有可用成本，请填写手工成本。",
-  "inv.issue.countAccountMissing": "{products} 未配置{account}科目，请为商品保存新版本并填写。",
+  "inv.issue.countAccountMissing": "{products} 未配置“{account}”科目，请为商品保存新版本并填写。",
   "inv.issue.countBookChanged": "{products} 在盘点日的账面已变化，请退回后重新盘点。",
   "inv.issue.countJournalTooLarge": "凭证将有 {lines} 行（上限 {limit}），请拆分盘点单。",
-  "inv.issue.countState": "盘点单当前为{state}，不能{action}。",
-  "inv.issue.countProductInvalid": "{product} 不是有效的库存商品。",
+  "inv.issue.countState": "盘点单当前为{state}，请刷新后重试。",
   "inv.issue.dateOrder": "库存日期不能倒退：最早可用日期为 {earliestDate}。",
   "inv.issue.insufficient":
     "{product} 库存不足：可用 {availableQuantity}，需要 {requiredQuantity}。",
   "inv.issue.cancelOrder": "请先取消之后的移动。",
-  "inv.issue.invalid": "被拒绝：请检查日期与数量。",
   "inv.inventory.laterCounts": "后续盘点",
   "inv.inventory.laterInvoices": "之后的发票",
   "inv.inventory.laterCredits": "之后的贷项",
 };
 
 export type InventoryKey = keyof typeof inventoryEn;
-/** Shared labels this page shows as they are (loading, failure, retry). */
-type SharedKey = "master.company" | "master.loading" | "master.error" | "master.retry";
+/** Shared labels this page shows as they are (loading, failure, retry, debit/credit, status filter). */
+type SharedKey =
+  | "master.company"
+  | "master.loading"
+  | "master.error"
+  | "master.retry"
+  | "journal.debit"
+  | "journal.credit"
+  | "business.all"
+  | "tadj.status";
 export type InventoryText = (key: InventoryKey | SharedKey, params?: Params) => string;
 type Params = Readonly<Record<string, string | number>>;
 

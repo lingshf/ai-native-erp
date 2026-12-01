@@ -67,10 +67,10 @@ function JournalPreview({
             <tr>
               <th scope="col">{t("inv.layer.account")}</th>
               <th scope="col" className="num">
-                {t("inv.count.debit")}
+                {t("journal.debit")}
               </th>
               <th scope="col" className="num">
-                {t("inv.count.credit")}
+                {t("journal.credit")}
               </th>
             </tr>
           </thead>
