@@ -45,6 +45,8 @@ async function movementOf(db: Connection) {
     reversesSequence: null,
     creditId: null,
     sourceSequence: null,
+    countId: null,
+    countLineNo: null,
     ...changes,
   });
 }
