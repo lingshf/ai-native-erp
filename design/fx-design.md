@@ -460,19 +460,23 @@ CREATE TABLE fx_settings (
 ### 13.3 迁移 B（FX-04）：会计币旁表
 
 ```sql
-CREATE TABLE fx_document_amounts (                -- 外币发票、贷项
+CREATE TABLE fx_document_amounts (                -- 外币发票（贷项的快照在其未结项的 fx_item_amounts，FX-04、FX-05）
   company_id TEXT NOT NULL, document_id TEXT NOT NULL,
   rate_type TEXT NOT NULL, currency TEXT NOT NULL, valid_from TEXT NOT NULL, version INTEGER NOT NULL,
   rate_e8 INTEGER NOT NULL, factor INTEGER NOT NULL,          -- 快照（FG-23）
   net_acc_minor INTEGER NOT NULL, tax_acc_minor INTEGER NOT NULL, gross_acc_minor INTEGER NOT NULL,
+  CHECK(gross_acc_minor=net_acc_minor+tax_acc_minor),
   PRIMARY KEY(company_id,document_id),
+  FOREIGN KEY(company_id,document_id) REFERENCES trade_documents(company_id,document_id),
   FOREIGN KEY(company_id,rate_type,currency,valid_from,version) REFERENCES fx_rates(company_id,rate_type,currency,valid_from,version)
 ) WITHOUT ROWID;
 CREATE TABLE fx_document_line_amounts (
   company_id TEXT NOT NULL, document_id TEXT NOT NULL, line_id TEXT NOT NULL,
   net_acc_minor INTEGER NOT NULL, deductible_tax_acc_minor INTEGER NOT NULL,
   expense_tax_acc_minor INTEGER NOT NULL, gross_acc_minor INTEGER NOT NULL,
+  CHECK(gross_acc_minor=net_acc_minor+deductible_tax_acc_minor+expense_tax_acc_minor),
   PRIMARY KEY(company_id,document_id,line_id),
+  FOREIGN KEY(company_id,document_id) REFERENCES fx_document_amounts(company_id,document_id),
   FOREIGN KEY(company_id,document_id,line_id) REFERENCES trade_document_lines(company_id,document_id,line_id)
 ) WITHOUT ROWID;
 CREATE TABLE fx_item_amounts (                    -- 外币未结项的汇率快照与 H
@@ -482,7 +486,8 @@ CREATE TABLE fx_item_amounts (                    -- 外币未结项的汇率快
   gross_acc_minor INTEGER NOT NULL CHECK(gross_acc_minor>0), net_acc_minor INTEGER NOT NULL, tax_acc_minor INTEGER NOT NULL,
   CHECK(gross_acc_minor=net_acc_minor+tax_acc_minor),
   PRIMARY KEY(company_id,item_id),
-  FOREIGN KEY(company_id,item_id) REFERENCES open_items(company_id,item_id)
+  FOREIGN KEY(company_id,item_id) REFERENCES open_items(company_id,item_id),
+  FOREIGN KEY(company_id,rate_type,currency,valid_from,version) REFERENCES fx_rates(company_id,rate_type,currency,valid_from,version)
 ) WITHOUT ROWID;
 CREATE TABLE fx_settlement_amounts (
   company_id TEXT NOT NULL, settlement_id TEXT NOT NULL, item_id TEXT NOT NULL,
@@ -495,7 +500,8 @@ CREATE TABLE fx_settlement_amounts (
   realized_acc_minor INTEGER NOT NULL,            -- = P − H 份额
   CHECK(realized_acc_minor=paid_acc_minor-hist_acc_minor),
   PRIMARY KEY(company_id,settlement_id,item_id),
-  FOREIGN KEY(company_id,settlement_id,item_id) REFERENCES settlements(company_id,settlement_id,item_id)
+  FOREIGN KEY(company_id,settlement_id,item_id) REFERENCES settlements(company_id,settlement_id,item_id),
+  FOREIGN KEY(company_id,rate_type,currency,valid_from,version) REFERENCES fx_rates(company_id,rate_type,currency,valid_from,version)
 ) WITHOUT ROWID;
 CREATE TABLE fx_action_item_amounts (             -- 贷项、预收预付核销、取消、冲销对外币未结项的会计币变动
   company_id TEXT NOT NULL, action_id TEXT NOT NULL, item_id TEXT NOT NULL,
@@ -634,7 +640,7 @@ CREATE TABLE fx_revaluation_journals (
 | [FX-01](tasks/FX-01-fx-domain.md) | 纯函数：换算、取数选择、H/U 份额、重估增量 | 本设计合并 | `packages/core/src/domain/fx.ts` | 否 | 是 | 否 |
 | [FX-02](tasks/FX-02-fx-rates-schema.md) | 迁移 A；币种、汇率、外币科目、设置的存储、服务与 HTTP | 本设计合并；FX-01 合并（服务调用 `parseRate`，迁移与存储可先行准备）；TAX-02 合并后取号 | 迁移 A、`infra/src/storage/fx-*.ts`、`application/fx-rates*.ts`、`contracts/fx.ts`、`infra/src/http/fx.ts`、`master-data-companies.ts:24-29` | **是（A）** | 是 | 否 |
 | [FX-03](tasks/FX-03-fx-rates-page.md) | 汇率页（币种、汇率版本）、导航、文案 | FX-02 | `packages/web/src/FxRates*.tsx`、`ui/fx-labels.ts`、`App.tsx`、`ui/labels.ts` | 否 | 是（e2e） | 是 |
-| FX-04 | 迁移 B；旁表读写；核对与账龄读会计币（全部会计币数据结果不变） | FX-02 | 迁移 B、`infra/src/storage/fx-amounts*.ts`、`trade-reporting-reconciliation.ts`、`trade-reporting-projection.ts` | **是（B）** | 是 | 否 |
+| [FX-04](tasks/FX-04-fx-amounts-schema.md) | 迁移 B；旁表读写；核对与账龄读会计币（全部会计币数据结果不变） | FX-02 | 迁移 B、`infra/src/storage/fx-amounts*.ts`、`trade-reporting-reconciliation.ts`、`trade-reporting-projection.ts` | **是（B）** | 是 | 否 |
 | FX-05 | 外币发票、贷项过账；订单开票；入库成本 | FX-01、FX-04 | `application/trade-documents.ts`（≤ +100 净增，见可读性）、`trade-invoice-order-match.ts`、`trade-inventory-receipt.ts`、`domain/trade-calculation-input.ts` | 否 | 是 | 否 |
 | FX-06 | 外币结算、预收预付、核销、取消冲销；已实现差额 | FX-05 | `application/trade-action-*.ts`、`trade-settlement-*.ts` | 否 | 是 | 否 |
 | FX-07 | 迁移 C；重估三范围；`FX` 适配器；核对计入 `FX` | FX-06 | 迁移 C、`application/fx-revaluation*.ts`、`posting-adapters.ts`、`journals.ts:90`、`trade-reporting-reconciliation.ts:54-57` | **是（C）** | 是 | 否 |

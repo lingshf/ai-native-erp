@@ -567,7 +567,7 @@ D703 只覆盖退货部分；贷项本身的收入、税和往来分录沿用 FR
 - 标签用现有 `Badge` 组件，专业红、专业绿两种主题沿用其样式。产品只有这两种主题（`packages/web/src/ui/preferences.ts:3` `Theme = "red" | "green"`），没有暗色主题。
 
 预期 bundle 增长（按 PROC-11 第 2 项）：
-- **首屏**：±0。调整页是懒加载路由（`packages/web/src/App.tsx:26-27`），`ui/labels.ts` 与 `trade-labels.ts` 只被懒加载的路由模块导入（`TradeAdjustments.tsx`、`TradeInvoices.tsx` 等），不进入口 chunk。
+- **首屏**：±0。调整页是懒加载路由（`packages/web/src/App.tsx:26-27`），但 `trade-labels.ts` 在入口 chunk 的依赖闭包里（原稿误以为它只被懒加载路由导入），在其中加键会增加首屏；所以 INV-12 把本片新增文案放在只由调整页加载的路由 chunk 中。INV-12 实测首屏 −645 B、TradeAdjustments +1399 B、加载调整页净 +926 B（≤ 下面三项合计 1200 B），按 D779 接受（[S36](tasks/S36.md#s36-期间决定)）。
 - **TradeAdjustments 路由 chunk**：≤ 600 B gzip。估算方法：两列表格加标签约 40 行 TSX，参照 TORD-09 每十余行 +25 B 的实测（D683）放大。
 - **共享文案 chunk**：≤ 500 B gzip。估算方法：约 10 个中英键约 1.2 KB 原文，gzip 压缩比按约 0.4 计。
 - **库存页 chunk**：≤ 100 B gzip。
