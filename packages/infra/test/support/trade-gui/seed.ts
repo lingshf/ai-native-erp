@@ -139,6 +139,8 @@ const seedWrites: Recorded[] = [
       revenueAccount,
       inventoryAccount: null,
       cogsAccount: null,
+      shrinkageAccount: null,
+      overageAccount: null,
       allowedTaxCodes: ["VAT"],
       defaultDimensions: {},
     }),
