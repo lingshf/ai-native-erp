@@ -1,9 +1,8 @@
-// FX-10a/b (fx design §12, D794, D797): FX through production HTTP on the trade capacity fixture plus
-// ten currencies and a year of rates (fx-fixture.ts) and F4's 100,000 USD AR items
-// (fx-revaluation-fixture.ts). F1 page-head and effective-rate reads ≤ 1 s; F2 preview and confirm
-// of a 100-line USD sale ≤ 2 s each; F3 preview and confirm of a partial USD receipt ≤ 2 s each;
-// F4 items revaluation preview and confirm recorded without a budget. Every write is undone
-// untimed so the ledger's balances end as they began.
+// FX-10a/b (fx design §12, D794, D810): FX through production HTTP on the trade capacity fixture
+// plus ten currencies and a year of rates (fx-fixture.ts). F1 page-head and effective-rate reads
+// ≤ 1 s; F2 preview and confirm of a 100-line USD sale ≤ 2 s each; F3 preview and confirm of a
+// partial USD receipt ≤ 2 s each. Every write is undone untimed so the ledger's balances end as
+// they began. F4 (items revaluation at 100k) returns after FX-11 (D810).
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -11,12 +10,6 @@ import { fileURLToPath } from "node:url";
 import { fxCurrencyPageSchema, fxRatePageSchema, fxRateSchema } from "@erp/core/contracts";
 import { COMPANY, INVOICE_DAY, fixtureRate, fxLoad, generateFxFixture } from "./fx-fixture.ts";
 import { type LedgerProbe, ledgerProbe } from "./fx-probe.ts";
-import { measureRevaluation } from "./fx-revaluation-bench.ts";
-import {
-  type RevaluationSeed,
-  revaluationLoad,
-  seedFxRevaluation,
-} from "./fx-revaluation-fixture.ts";
 import {
   SALE_CONFIRM_PATH,
   SALE_PREVIEW_PATH,
@@ -36,8 +29,8 @@ const FX_BASE = `/api/v1/companies/${COMPANY}`;
 const CURRENCIES_PATH = `${FX_BASE}/currencies?limit=${PAGE_SIZE}`;
 const RATES_PATH = `${FX_BASE}/fx-rates?type=spot&currency=USD&limit=${PAGE_SIZE}`;
 const EFFECTIVE_PATH = `${FX_BASE}/fx-rates/effective?type=spot&currency=USD&date=${INVOICE_DAY}`;
-/** F1 page head and effective rate; F2, F3 and F4 preview and confirm each. */
-const SCENARIO_COUNT = 8;
+/** F1 page head and effective rate; F2 and F3 preview and confirm each. */
+const SCENARIO_COUNT = 6;
 const output = resolve("artifacts", "ci", "fx");
 
 /** F1: the rate page's first screen (currencies and the first USD spot page) and one effective rate. */
@@ -92,7 +85,7 @@ async function measurePosting(server: Server, probe: LedgerProbe) {
   ];
 }
 
-async function runScenarios(filename: string, seed: RevaluationSeed) {
+async function runScenarios(filename: string) {
   const server = await startProduction(filename);
   const probe = ledgerProbe(filename);
   try {
@@ -101,7 +94,6 @@ async function runScenarios(filename: string, seed: RevaluationSeed) {
       ...(await measureReads(server)),
       ...(await measurePosting(server, probe)),
       ...(await measureSettlement(server, probe, POSTING_BUDGET_MS)),
-      ...(await measureRevaluation(server, probe, seed)),
     ];
     assert.deepEqual(probe.balances(), before, "AC5: balances back to their pre-scenario values");
     return { scenarios, balancesRestored: true };
@@ -111,18 +103,6 @@ async function runScenarios(filename: string, seed: RevaluationSeed) {
   }
 }
 
-/** Both fixtures, untimed: FX-10a's then F4's seed, with the shape written as evidence. */
-async function generateFixtures(filename: string) {
-  const fixture = await generateFxFixture(filename);
-  const revaluation = await seedFxRevaluation(filename);
-  const bytes = (await stat(filename)).size;
-  await writeFile(
-    `${output}-fixture.json`,
-    JSON.stringify({ ...fixture, revaluation, bytes }, null, 2),
-  );
-  return { fx: fixture.fx, revaluation };
-}
-
 export async function runFxBenchmark() {
   await mkdir(dirname(output), { recursive: true });
   // Repo-local, uniquely owned new fixture only; no path or env override can target a user ledger.
@@ -130,25 +110,27 @@ export async function runFxBenchmark() {
   const filename = join(directory, "fx.sqlite");
   const startedAt = new Date().toISOString();
   let result: Awaited<ReturnType<typeof runScenarios>> | undefined;
-  let fixture: Awaited<ReturnType<typeof generateFixtures>> | undefined;
+  let fixture: Awaited<ReturnType<typeof generateFxFixture>> | undefined;
   try {
-    fixture = await generateFixtures(filename);
-    console.info("FX-10: verified fixture shapes; starting the production HTTP scenarios");
-    result = await runScenarios(filename, fixture.revaluation);
+    fixture = await generateFxFixture(filename);
+    const bytes = (await stat(filename)).size;
+    await writeFile(`${output}-fixture.json`, JSON.stringify({ ...fixture, bytes }, null, 2));
+    console.info("FX-10: verified fixture shape; starting the production HTTP scenarios");
+    result = await runScenarios(filename);
   } finally {
     const scenarios = result?.scenarios ?? [];
     const pass =
       scenarios.length === SCENARIO_COUNT && scenarios.every((scenario) => scenario.pass);
     const evidence = {
       benchmark:
-        "FX-10a/b production HTTP FX reads, foreign sales invoice, partial receipt and items revaluation (D794, D797)",
+        "FX-10a/b production HTTP FX reads, foreign sales invoice and partial receipt (D794, D810)",
       startedAt,
       endedAt: new Date().toISOString(),
       environment: machine(),
-      load: { ...fxLoad, revaluation: revaluationLoad },
+      load: fxLoad,
       warmups,
       samples,
-      fixture: fixture && { fx: fixture.fx, revaluation: fixture.revaluation.shape },
+      fixture: fixture?.fx,
       balancesRestored: result?.balancesRestored ?? false,
       scenarios,
       pass,
