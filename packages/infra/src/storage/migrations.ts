@@ -112,12 +112,14 @@ const filenames = [
   "023-inventory-returns.sql",
   "024-tax-settlement.sql",
   "025-fx-rates.sql",
+  "026-fx-amounts.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
 export const returnsMigrationVersion = filenames.indexOf("023-inventory-returns.sql") + 1;
 export const taxMigrationVersion = filenames.indexOf("024-tax-settlement.sql") + 1;
 export const fxMigrationVersion = filenames.indexOf("025-fx-rates.sql") + 1;
+export const fxAmountsMigrationVersion = filenames.indexOf("026-fx-amounts.sql") + 1;
 // Migrations that rebuild a referenced parent table (design/inventory-design.md §7, §15.4 D700).
 const rebuiltParentTables = new Map([
   ["021-inventory.sql", "trade_products"],
@@ -173,6 +175,30 @@ export const fxNames = [
     "fx_rates_foreign_only",
     "account_currencies_foreign_only",
     "account_currencies_unused",
+  ].map((name) => `trigger:${name}`),
+];
+const fxAmountTables = [
+  "fx_document_amounts",
+  "fx_document_line_amounts",
+  "fx_item_amounts",
+  "fx_settlement_amounts",
+  "fx_action_item_amounts",
+  "fx_unrealized_entries",
+  "journal_line_currency",
+];
+export const fxAmountsNames = [
+  ...fxAmountTables.map((name) => `table:${name}`),
+  "index:journal_line_currency_account",
+  ...fxAmountTables.flatMap((name) => [`trigger:${name}_no_update`, `trigger:${name}_no_delete`]),
+  ...[
+    "fx_document_amounts_currency",
+    "fx_document_amounts_rate",
+    "fx_item_amounts_currency",
+    "fx_item_amounts_rate",
+    "fx_settlement_amounts_currency",
+    "fx_settlement_amounts_rate",
+    "fx_unrealized_entries_foreign_item",
+    "journal_line_currency_line",
   ].map((name) => `trigger:${name}`),
 ];
 // TORD-06 / TINV-09: migrations after which every stored order invoicing status is recomputed.
@@ -484,6 +510,7 @@ export async function inspectSchema(
       ...(latest >= returnsMigrationVersion ? returnsNames : []),
       ...(latest >= taxMigrationVersion ? taxNames : []),
       ...(latest >= fxMigrationVersion ? fxNames : []),
+      ...(latest >= fxAmountsMigrationVersion ? fxAmountsNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");

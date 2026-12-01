@@ -1,13 +1,11 @@
 // FX-02 acceptance 1 and 2 (FX-AC-17): migration 025 upgrades the §13.6 posted ledger along both
 // paths of D657 without changing reconciliation, ageing or any existing row, backfills one
 // accounting currency per company and reads the effective rate by primary key.
-import { createHash } from "node:crypto";
 import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createSqliteStorage } from "../src/storage/index.ts";
 import { effectiveFxRateSql } from "../src/storage/fx-rates.ts";
 import { fxMigrationVersion, latestMigrationVersion } from "../src/storage/migrations.ts";
 import {
@@ -16,6 +14,7 @@ import {
   reportingOutputs,
 } from "./support/fx-fixture.ts";
 import { pragmaChecks, schemaVersion } from "./support/inventory-fixture.ts";
+import { migrated, readOnly, rowHashes, tableColumns } from "./support/migration-rows.ts";
 import {
   copyLedgerRows,
   ledgerAtVersion,
@@ -23,7 +22,6 @@ import {
 } from "./support/trade-invoice-list-fixture.ts";
 
 const emptyFxTables = ["fx_rates", "account_currencies", "fx_settings"];
-type Columns = Record<string, string[]>;
 
 let directory: string, source: string;
 beforeAll(async () => {
@@ -34,53 +32,6 @@ beforeAll(async () => {
 afterAll(async () => {
   if (directory) await rm(directory, { recursive: true, force: true });
 });
-
-function readOnly<T>(filename: string, read: (db: Database.Database) => T): T {
-  const db = new Database(filename, { readonly: true });
-  try {
-    return read(db);
-  } finally {
-    db.close();
-  }
-}
-
-/** The columns of every user table except schema_migrations. */
-const tableColumns = (filename: string): Columns =>
-  readOnly(filename, (db) => {
-    const tables = db
-      .prepare(
-        "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' AND name<>'schema_migrations' ORDER BY name",
-      )
-      .pluck()
-      .all() as string[];
-    const columns = db.prepare("SELECT name FROM pragma_table_info(?)").pluck();
-    return Object.fromEntries(tables.map((table) => [table, columns.all(table) as string[]]));
-  });
-
-/** The sorted SHA-256 of every row of each table, read through the given columns only. */
-const rowHashes = (filename: string, columns: Columns) =>
-  readOnly(filename, (db) =>
-    Object.fromEntries(
-      Object.entries(columns).map(([table, names]) => [
-        table,
-        db
-          .prepare(`SELECT ${names.map((name) => `"${name}"`).join(",")} FROM "${table}"`)
-          .all()
-          .map((row) => createHash("sha256").update(JSON.stringify(row)).digest("hex"))
-          .sort(),
-      ]),
-    ),
-  );
-
-async function migrated(filename: string): Promise<void> {
-  const storage = createSqliteStorage({ filename });
-  try {
-    await storage.migrate();
-    await storage.verifySchema();
-  } finally {
-    await storage.close();
-  }
-}
 
 /** Upgrades `filename` to the version before 025, which the adjacent path starts at. */
 const untilFx = (filename: string) =>

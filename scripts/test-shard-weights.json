@@ -132,5 +132,11 @@
   "packages/core/test/application/tax-settlement-position.test.ts": 5000,
   "packages/core/test/application/tax-settlement-confirm.test.ts": 5500,
   "packages/infra/test/http/tax-settlement.test.ts": 4000,
-  "packages/infra/test/http/tax-settlement-boundary.test.ts": 6000
+  "packages/infra/test/http/tax-settlement-boundary.test.ts": 6000,
+  "packages/infra/test/fx-amounts-migration.test.ts": 4000,
+  "packages/infra/test/fx-amounts-storage.test.ts": 3500,
+  "packages/infra/test/fx-amounts-reads.test.ts": 3000,
+  "packages/infra/test/fx-amounts-reconciliation.test.ts": 3500,
+  "packages/infra/test/fx-amounts-source-missing.test.ts": 3500,
+  "packages/infra/test/fx-amounts-plan.test.ts": 7000
 }

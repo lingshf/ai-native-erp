@@ -1,5 +1,6 @@
 import type { TradeReportingRepository } from "@erp/core/application";
 import type { TradeReconciliationRow } from "@erp/core/domain";
+import { assertFxItemSources } from "./fx-amounts-reads.ts";
 import { inventorySubledger } from "./trade-reporting-inventory.ts";
 import { projection } from "./trade-reporting-projection.ts";
 import { integer, text } from "./trade-reporting-rows.ts";
@@ -27,12 +28,13 @@ export function tradeReconciliationRepository(
 ): Pick<TradeReportingRepository, "tradeReconciliation"> {
   return {
     async tradeReconciliation(company, cutoff) {
+      await assertFxItemSources(db, company, cutoff, {});
       const p = projection(company, {}, cutoff, cutoff, { detail: false });
       const inventory = inventorySubledger(company, cutoff);
       const rows = await db.query(
         `${p.sql}, open_item_subledger AS MATERIALIZED (
         SELECT control_account account,
-          sum(balance_gross * CASE WHEN (side='AR' AND kind='invoice') OR (side='AP' AND kind<>'invoice') THEN 1 ELSE -1 END) balance
+          sum(balance_acc * CASE WHEN (side='AR' AND kind='invoice') OR (side='AP' AND kind<>'invoice') THEN 1 ELSE -1 END) balance
         FROM aged GROUP BY control_account
       ), ${inventory.sql}, subledger AS MATERIALIZED (
         SELECT account,sum(balance) balance FROM (

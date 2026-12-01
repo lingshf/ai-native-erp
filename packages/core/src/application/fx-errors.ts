@@ -1,12 +1,13 @@
 import { DomainError, type DomainErrorCode, type FxFieldIssue } from "@erp/core/domain";
 
-// fx design §4, §6.3, §6.5: the error codes FX-02 names; HTTP returns them as params.reason.
+// fx design §4, §6.3, §6.5, §7.3: the error codes FX-02 and FX-04 name; HTTP returns them as params.reason.
 const reasons = {
   FX_CURRENCY_UNKNOWN: { code: "INVALID_INPUT", path: "currency", rule: "currencyUnknown" },
   FX_RATE_MISSING: { code: "NOT_FOUND", path: "date", rule: "rateMissing" },
   FX_POLICY_MISSING: { code: "NOT_FOUND", path: "company", rule: "policyMissing" },
   FX_ACCOUNT_IN_USE: { code: "CONFLICT", path: "account", rule: "accountInUse" },
   FX_SETTINGS_BACKDATED: { code: "CONFLICT", path: "effectiveFrom", rule: "settingsBackdated" },
+  FX_ITEM_SOURCE_MISSING: { code: "CONFLICT", path: "item", rule: "itemSourceMissing" },
 } as const satisfies Record<
   string,
   { code: DomainErrorCode; path: string; rule: FxFieldIssue["rule"] }
