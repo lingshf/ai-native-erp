@@ -72,7 +72,7 @@
 
 Vite manifest 与 `bundle-measure.mjs` 只列 chunk，不列源模块，不能单独证明“首屏只含 `shell.ts`”。所以 46a 的 PR 另做一次只用于取证的构建：
 
-1. 在 `vite build --manifest` 时临时挂一个 Rollup 插件（放 PR 附件或 `scripts/measure/` 下的独立脚本，以 `build.rollupOptions.plugins` 或 Vite `configResolved` 外的命令行配置注入；**不改** `packages/web/vite.config.ts`），在 `generateBundle(_, bundle)` 中对每个 `type === "chunk"` 的输出写出 `{ fileName, modules: Object.keys(chunk.modules)（仓库相对路径，只保留 renderedLength > 0 的模块）}`。
+1. 在 `vite build --manifest` 时临时挂一个 Rollup 插件（放 PR 附件或 `scripts/measure/` 下的独立脚本，由该脚本调用 Vite `build()` API，在内联配置的 `plugins` 里追加探针插件，其余配置沿用 `vite.config.ts`；**不改** `packages/web/vite.config.ts`），在 `generateBundle(_, bundle)` 中对每个 `type === "chunk"` 的输出写出 `{ fileName, modules: Object.keys(chunk.modules)（仓库相对路径，只保留 renderedLength > 0 的模块）}`。
 2. 用同一次构建的 manifest，按 `scripts/measure/bundle-graph.mjs:64` 的 `firstScreenClosure` 求首屏 chunk 集，把 manifest 键映射到 `fileName`，取这些 chunk 的模块并集。
 3. 输出 JSON：首屏 chunk 列表、并集中路径以 `packages/core/src/contracts/` 开头的模块列表。head 上该列表必须恰为 `["packages/core/src/contracts/shell.ts"]`；同时在合并基上跑同一探针，列出 base 的契约模块作对照。
 4. 探针构建只取证，不参与体积测量；体积数字仍以 `bundle-measure.mjs` 的正式构建为准。两次构建的首屏 chunk 文件名集合须相同（同一源码、同一配置），否则探针无效。
