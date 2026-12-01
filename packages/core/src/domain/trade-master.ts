@@ -56,6 +56,9 @@ export interface TradeProductData extends TradeWindow {
   /** Stock products only (INV-01b); absent and null both mean "not used". */
   readonly inventoryAccount?: string | null;
   readonly cogsAccount?: string | null;
+  /** Stock products only (INV-16); stocktake loss and gain accounts. */
+  readonly shrinkageAccount?: string | null;
+  readonly overageAccount?: string | null;
   readonly allowedTaxCodes: readonly string[];
   readonly defaultDimensions: DimensionMap;
 }
@@ -191,6 +194,8 @@ export type TradeAccountRole =
   | "revenueAccount"
   | "inventoryAccount"
   | "cogsAccount"
+  | "shrinkageAccount"
+  | "overageAccount"
   | "inputAccount"
   | "outputAccount";
 function controlAccount(
@@ -229,7 +234,10 @@ function fitsTradeRole(account: Account, role: TradeAccountRole, side?: "AP" | "
       return generalAccount(account, "REVENUE");
     case "expenseAccount":
     case "cogsAccount":
+    case "shrinkageAccount":
       return generalAccount(account, "EXPENSE");
+    case "overageAccount":
+      return generalAccount(account, "EXPENSE") || generalAccount(account, "REVENUE");
     case "inventoryAccount":
       return controlAccount(account, "ASSET", "INVENTORY", "inventory");
     case "inputAccount":

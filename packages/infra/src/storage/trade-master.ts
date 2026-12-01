@@ -1,6 +1,7 @@
 import { StorageError, type TradeRepository } from "@erp/core/application";
 import { tradeConfigSchema } from "@erp/core/contracts";
-import { productAccount, type TradeKind, type TradeConfig } from "@erp/core/domain";
+import { productAccount, withProductAccounts } from "@erp/core/domain";
+import type { TradeKind, TradeConfig } from "@erp/core/domain";
 import type { Connection, Row, Parameters } from "./types.ts";
 
 export const tradeTables = {
@@ -22,7 +23,10 @@ function flag(value: unknown): boolean {
 function decode(value: unknown): TradeConfig {
   const parsed = tradeConfigSchema.safeParse(value);
   if (!parsed.success) throw new StorageError("STORAGE_FAILURE");
-  return parsed.data;
+  const config = parsed.data;
+  return config.kind === "tradeProduct"
+    ? { ...config, data: withProductAccounts(config.data) }
+    : config;
 }
 /** A trade_config_history snapshot column as the config it recorded. */
 export function tradeConfigSnapshot(value: unknown): TradeConfig {
@@ -49,6 +53,8 @@ export function tradeConfigRow(kind: TradeKind, row: Row): TradeConfig {
             revenueAccount: row.revenue_account,
             inventoryAccount: row.inventory_account,
             cogsAccount: row.cogs_account,
+            shrinkageAccount: row.shrinkage_account,
+            overageAccount: row.overage_account,
             allowedTaxCodes: json(row.allowed_tax_codes),
             defaultDimensions: json(row.default_dimensions),
           }
@@ -112,6 +118,8 @@ function fields(config: TradeConfig): Record<string, Parameters[number]> {
         revenue_account: config.data.revenueAccount,
         inventory_account: productAccount(config.data, "inventoryAccount"),
         cogs_account: productAccount(config.data, "cogsAccount"),
+        shrinkage_account: productAccount(config.data, "shrinkageAccount"),
+        overage_account: productAccount(config.data, "overageAccount"),
         allowed_tax_codes: JSON.stringify(config.data.allowedTaxCodes),
         default_dimensions: JSON.stringify(config.data.defaultDimensions),
       };

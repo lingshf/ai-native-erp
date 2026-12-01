@@ -8,16 +8,23 @@ const ACCOUNT_PAGE_SIZE = 500;
 function isPlainAccount(account: AccountDto): boolean {
   return account.active && account.contraOf === null;
 }
+function isGeneralAccount(account: AccountDto, ...categories: AccountDto["category"][]): boolean {
+  return (
+    isPlainAccount(account) &&
+    account.purpose === "general" &&
+    account.controlModule === null &&
+    categories.includes(account.category)
+  );
+}
+const isExpenseAccount = (account: AccountDto) => isGeneralAccount(account, "EXPENSE");
 const pickableAccount = {
   inventoryAccount: (account: AccountDto) =>
     isPlainAccount(account) &&
     account.purpose === "control" &&
     account.controlModule === "INVENTORY",
-  cogsAccount: (account: AccountDto) =>
-    isPlainAccount(account) &&
-    account.purpose === "general" &&
-    account.category === "EXPENSE" &&
-    account.controlModule === null,
+  cogsAccount: isExpenseAccount,
+  shrinkageAccount: isExpenseAccount,
+  overageAccount: (account: AccountDto) => isGeneralAccount(account, "EXPENSE", "REVENUE"),
 };
 export type PickedAccountField = keyof typeof pickableAccount;
 export function isPickedAccountField(field: string): field is PickedAccountField {

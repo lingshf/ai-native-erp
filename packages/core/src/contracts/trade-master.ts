@@ -31,6 +31,8 @@ const product = z.strictObject({
   // INV-01b: stock-only accounts default to null so earlier clients and history snapshots still parse.
   inventoryAccount: accountCodeSchema.nullable().default(null),
   cogsAccount: accountCodeSchema.nullable().default(null),
+  shrinkageAccount: accountCodeSchema.nullable().default(null),
+  overageAccount: accountCodeSchema.nullable().default(null),
   allowedTaxCodes,
   defaultDimensions,
 });

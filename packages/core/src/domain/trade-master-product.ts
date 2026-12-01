@@ -9,6 +9,8 @@ export const tradeProductAccountRoles = [
   "revenueAccount",
   "inventoryAccount",
   "cogsAccount",
+  "shrinkageAccount",
+  "overageAccount",
 ] as const;
 export type TradeProductAccountRole = (typeof tradeProductAccountRoles)[number];
 
@@ -17,7 +19,13 @@ export const requiredProductAccounts: Record<TradeProductType, readonly TradePro
   {
     expense: ["expenseAccount"],
     service: ["revenueAccount"],
-    stock: ["revenueAccount", "inventoryAccount", "cogsAccount"],
+    stock: [
+      "revenueAccount",
+      "inventoryAccount",
+      "cogsAccount",
+      "shrinkageAccount",
+      "overageAccount",
+    ],
   };
 
 export function productAccount(
@@ -27,12 +35,18 @@ export function productAccount(
   return data[role] ?? null;
 }
 
-/** Spells out every product account so saved and stored data compare equal. */
+/**
+ * Spells out every product account so saved and stored data compare equal. Unset INV-16
+ * accounts are omitted so earlier product snapshots and preview fingerprints stay unchanged.
+ */
 export function withProductAccounts(data: TradeProductData): TradeProductData {
+  const { shrinkageAccount, overageAccount, ...rest } = data;
   return {
-    ...data,
+    ...rest,
     inventoryAccount: productAccount(data, "inventoryAccount"),
     cogsAccount: productAccount(data, "cogsAccount"),
+    ...(shrinkageAccount != null && { shrinkageAccount }),
+    ...(overageAccount != null && { overageAccount }),
   };
 }
 

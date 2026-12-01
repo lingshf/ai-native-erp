@@ -129,6 +129,8 @@ describe("INV-01b stock products on the trade master page", () => {
     expect(screen.queryByLabelText(label("zh", "trade.expenseAccount"))).toBeNull();
     await waitFor(() => expect(optionValues("trade.inventoryAccount")).toEqual(["", "1310"]));
     expect(optionValues("trade.cogsAccount")).toEqual(["", "5100"]);
+    expect(optionValues("trade.shrinkageAccount")).toEqual(["", "5100"]);
+    expect(optionValues("trade.overageAccount")).toEqual(["", "5100", "4000"]);
     const inventory = screen.getByLabelText<HTMLSelectElement>(
       label("zh", "trade.inventoryAccount"),
     );
@@ -140,6 +142,8 @@ describe("INV-01b stock products on the trade master page", () => {
       ["trade.revenueAccount", "4000"],
       ["trade.inventoryAccount", "1310"],
       ["trade.cogsAccount", "5100"],
+      ["trade.shrinkageAccount", "5100"],
+      ["trade.overageAccount", "4000"],
     ] as const)
       fireEvent.change(screen.getByLabelText(label("zh", field)), { target: { value } });
     fireEvent.click(screen.getByRole("button", { name: label("zh", "dim.save") }));
@@ -150,6 +154,8 @@ describe("INV-01b stock products on the trade master page", () => {
       revenueAccount: "4000",
       inventoryAccount: "1310",
       cogsAccount: "5100",
+      shrinkageAccount: "5100",
+      overageAccount: "4000",
     });
     fireEvent.change(screen.getByLabelText(label("zh", "shell.language")), {
       target: { value: "en" },
@@ -159,12 +165,67 @@ describe("INV-01b stock products on the trade master page", () => {
     );
     expect(optionValues("trade.type", "en")).toEqual(["stock"]);
     expect(screen.getByLabelText(label("en", "trade.cogsAccount"))).toBeTruthy();
+    expect(screen.getByLabelText(label("en", "trade.overageAccount"))).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: label("en", "master.cancel") }));
     fireEvent.click(
       await screen.findByRole("button", { name: `${label("en", "trade.edit")} EXP` }),
     );
     expect(optionValues("trade.type", "en")).toEqual(["expense", "service"]);
     expect(screen.queryByLabelText(label("en", "trade.inventoryAccount"))).toBeNull();
+    expect(screen.queryByLabelText(label("en", "trade.shrinkageAccount"))).toBeNull();
+    expect(screen.queryByLabelText(label("en", "trade.overageAccount"))).toBeNull();
+  });
+  it("INV-16 holds back a stock product without stocktake accounts and marks a rejected one", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const writes: unknown[] = [];
+    const rejected = { path: "data.overageAccount", messageKey: "api.error.trade.account" };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockImplementation(async (path, options) => {
+        const url = new URL(String(path), "http://localhost");
+        if (url.pathname === "/api/v1/companies")
+          return response({ items: [company], nextCursor: null });
+        if (url.pathname === "/api/v1/accounts")
+          return response({ items: chart(), nextCursor: null });
+        if (options?.method) {
+          writes.push(JSON.parse(String(options.body)));
+          return response(
+            {
+              ...failure,
+              code: "INVALID_REQUEST",
+              messageKey: "api.error.invalidRequest",
+              fieldErrors: [rejected],
+              retryable: false,
+            },
+            400,
+          );
+        }
+        return response({ items: [], nextCursor: null });
+      }),
+    );
+    render(<App />);
+    await openStockEditor();
+    await waitFor(() => expect(pickerOptions("trade.overageAccount")).toHaveLength(3));
+    for (const [field, value] of [
+      ["trade.code", "STOCK"],
+      ["trade.name", "Widget"],
+      ["trade.revenueAccount", "4000"],
+      ["trade.inventoryAccount", "1310"],
+      ["trade.cogsAccount", "5100"],
+      ["trade.shrinkageAccount", "5100"],
+    ] as const)
+      fireEvent.change(screen.getByLabelText(label("zh", field)), { target: { value } });
+    const overage = screen.getByLabelText<HTMLSelectElement>(label("zh", "trade.overageAccount"));
+    expect(overage.validity.valueMissing).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: label("zh", "dim.save") }));
+    expect(writes).toHaveLength(0);
+    fireEvent.change(overage, { target: { value: "5100" } });
+    fireEvent.click(screen.getByRole("button", { name: label("zh", "dim.save") }));
+    await waitFor(() => expect(overage.getAttribute("aria-invalid")).toBe("true"));
+    expect(writes).toHaveLength(1);
+    expect(
+      screen.getByLabelText(label("zh", "trade.shrinkageAccount")).getAttribute("aria-invalid"),
+    ).toBeNull();
   });
   it("INV-01b refreshes the account pickers after the accounts page saves a change", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -230,7 +291,7 @@ describe("INV-01b stock products on the trade master page", () => {
     render(<App />);
     await openStockEditor();
     const alerts = await screen.findAllByText(label("zh", "trade.accountsUnavailable"));
-    expect(alerts).toHaveLength(2);
+    expect(alerts).toHaveLength(4);
     const inventory = screen.getByLabelText(label("zh", "trade.inventoryAccount"));
     expect(inventory.getAttribute("aria-describedby")).toContain(
       "trade-inventoryAccount-accounts-error",

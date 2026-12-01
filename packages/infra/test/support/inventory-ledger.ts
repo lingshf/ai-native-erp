@@ -48,6 +48,8 @@ const stockProduct = (code: string, inventoryAccount = INVENTORY_ACCOUNT): Trade
     revenueAccount: "4000",
     inventoryAccount,
     cogsAccount: "5000",
+    shrinkageAccount: "5000",
+    overageAccount: "4000",
     allowedTaxCodes: ["VAT"],
     defaultDimensions: {},
   },
