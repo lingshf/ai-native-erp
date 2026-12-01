@@ -6,11 +6,11 @@
   - 修改：`packages/infra/bench/inventory-fixture.ts`（`cloneStockProducts` 的 INSERT 列出目标列并带上两新列，`:152-166`；否则加列后 bench 失败）、`packages/infra/src/storage/migrations.ts`（父表映射、`inventoryNames`、`filenames`）、`inventory-repository.ts`（后续组）、`inventory-page.ts`（左连接、符号）、`inventory-rows.ts`（`documentId` 可空、盘点列）、`trade-reporting-inventory.ts`（子账分支）、`inventory-writes.ts`（写盘点移动）；
   - 新增测试：`packages/infra/test/storage/inventory-counts-migration.test.ts`、`packages/infra/test/storage/inventory-counts.test.ts`；`scripts/test-shard-weights.json` 追加两行；
   - 受影响的 e2e 断言：无；受影响的文档：无；
-  - 只改类型的外溢（D786）：所需的行类型与 DTO 在 core，所以允许最小的类型改动，现有数据行为不变——
+  - 有界外溢（D786）：类型，加运行时 schema 与显示的兼容改动，因为所需的行类型与 DTO 在 core。范围：Zod 枚举加盘点种类、三个字段放宽为可空、盘点行的显示、4 个种类文案。现有发票行照旧解析、显示不变——
     - core `application/inventory.ts`、`application/trade-inventory-repository.ts`：盘点移动种类，发票相关字段可空，`countId`、`countLineNo`、`countNumber`，组种类 `"count"`，`laterCounts`；现有移动构造处补空的盘点字段；
-    - core `contracts/inventory.ts`：种类枚举，`documentId`、`side`、`externalNo` 可空，`countId`、`countNumber`；
+    - core `contracts/inventory.ts`（运行时 Zod schema）：种类枚举加盘点种类，`documentId`、`side`、`externalNo` 可空，`countId`、`countNumber`；
     - web `inventory-movements.tsx`（没有单据的行显示盘点单号，不加链接）、`ui/inventory-labels.ts`（4 个种类文案）；
-  - **不涉及**：`packages/infra/src/http/`、`packages/infra/bench/inventory.ts`；core、web 除上面列出的类型外溢外不改。
+  - **不涉及**：`packages/infra/src/http/`、`packages/infra/bench/inventory.ts`；core、web 除上面列出的外溢外不改。
 - 类型：迁移 + 存储
 - 优先级：P1（唯一加迁移的切片）
 
