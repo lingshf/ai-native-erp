@@ -9,6 +9,8 @@ export const tradeProductAccountRoles = [
   "revenueAccount",
   "inventoryAccount",
   "cogsAccount",
+  "shrinkageAccount",
+  "overageAccount",
 ] as const;
 export type TradeProductAccountRole = (typeof tradeProductAccountRoles)[number];
 
@@ -17,7 +19,13 @@ export const requiredProductAccounts: Record<TradeProductType, readonly TradePro
   {
     expense: ["expenseAccount"],
     service: ["revenueAccount"],
-    stock: ["revenueAccount", "inventoryAccount", "cogsAccount"],
+    stock: [
+      "revenueAccount",
+      "inventoryAccount",
+      "cogsAccount",
+      "shrinkageAccount",
+      "overageAccount",
+    ],
   };
 
 export function productAccount(
@@ -33,6 +41,8 @@ export function withProductAccounts(data: TradeProductData): TradeProductData {
     ...data,
     inventoryAccount: productAccount(data, "inventoryAccount"),
     cogsAccount: productAccount(data, "cogsAccount"),
+    shrinkageAccount: productAccount(data, "shrinkageAccount"),
+    overageAccount: productAccount(data, "overageAccount"),
   };
 }
 

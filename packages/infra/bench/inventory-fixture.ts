@@ -93,6 +93,8 @@ const stockProduct = (code: string, inventoryAccount: string): TradeWrite => ({
     revenueAccount: "4000",
     inventoryAccount,
     cogsAccount: COGS_ACCOUNT,
+    shrinkageAccount: COGS_ACCOUNT,
+    overageAccount: "4000",
     allowedTaxCodes: ["VAT"],
     defaultDimensions: {},
   },

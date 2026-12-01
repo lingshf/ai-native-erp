@@ -49,6 +49,8 @@ export function tradeConfigRow(kind: TradeKind, row: Row): TradeConfig {
             revenueAccount: row.revenue_account,
             inventoryAccount: row.inventory_account,
             cogsAccount: row.cogs_account,
+            shrinkageAccount: row.shrinkage_account,
+            overageAccount: row.overage_account,
             allowedTaxCodes: json(row.allowed_tax_codes),
             defaultDimensions: json(row.default_dimensions),
           }
@@ -112,6 +114,8 @@ function fields(config: TradeConfig): Record<string, Parameters[number]> {
         revenue_account: config.data.revenueAccount,
         inventory_account: productAccount(config.data, "inventoryAccount"),
         cogs_account: productAccount(config.data, "cogsAccount"),
+        shrinkage_account: productAccount(config.data, "shrinkageAccount"),
+        overage_account: productAccount(config.data, "overageAccount"),
         allowed_tax_codes: JSON.stringify(config.data.allowedTaxCodes),
         default_dimensions: JSON.stringify(config.data.defaultDimensions),
       };

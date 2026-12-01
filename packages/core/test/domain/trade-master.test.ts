@@ -300,6 +300,8 @@ describe("INV-01b stock products", () => {
       revenueAccount: "4000",
       inventoryAccount: "1300",
       cogsAccount: "5100",
+      shrinkageAccount: "5100",
+      overageAccount: "4100",
     },
   };
   const issue = (rule: string) =>
@@ -310,6 +312,8 @@ describe("INV-01b stock products", () => {
   it.each([
     { inventoryAccount: null },
     { cogsAccount: null },
+    { shrinkageAccount: null },
+    { overageAccount: null },
     { revenueAccount: null },
     { expenseAccount: "5000" },
   ])("rejects a stock product with %j", (change) => {
@@ -318,15 +322,27 @@ describe("INV-01b stock products", () => {
     );
   });
   it("rejects stock-only accounts on expense and service products", () => {
-    for (const change of [{ inventoryAccount: "1300" }, { cogsAccount: "5100" }])
-      expect(() =>
-        validateTradeConfig({ ...product, data: { ...product.data, ...change } }),
-      ).toThrow(issue("shape"));
+    const service = { ...product.data, type: "service" as const, expenseAccount: null };
+    for (const data of [product.data, { ...service, revenueAccount: "4000" }])
+      for (const change of [
+        { inventoryAccount: "1300" },
+        { cogsAccount: "5100" },
+        { shrinkageAccount: "5100" },
+        { overageAccount: "4100" },
+      ])
+        expect(() => validateTradeConfig({ ...product, data: { ...data, ...change } })).toThrow(
+          issue("shape"),
+        );
   });
   it("defaults stock-only accounts to null so earlier payloads still parse", () => {
     const { revision: _, ...command } = product;
     const parsed = tradeWriteSchema.parse({ ...command, company: "DEFAULT", expectedRevision: 0 });
-    expect(parsed.data).toMatchObject({ inventoryAccount: null, cogsAccount: null });
+    expect(parsed.data).toMatchObject({
+      inventoryAccount: null,
+      cogsAccount: null,
+      shrinkageAccount: null,
+      overageAccount: null,
+    });
   });
   it("accepts only an ordinary expense account as cost of sales", () => {
     const expense: Account = { ...account, category: "EXPENSE", reportGroup: "costOfSales" };
@@ -337,6 +353,33 @@ describe("INV-01b stock products", () => {
       { ...expense, normalSide: "CREDIT" as const },
     ])
       expect(() => assertTradeAccount(invalid, "cogsAccount")).toThrow();
+  });
+  it("INV-16 takes an ordinary expense account for shrinkage and an expense or revenue one for overage", () => {
+    const expense: Account = { ...account, category: "EXPENSE", reportGroup: "costOfSales" };
+    const revenue: Account = {
+      ...account,
+      category: "REVENUE",
+      reportGroup: "sales",
+      normalSide: "CREDIT",
+    };
+    const inventory: Account = {
+      ...account,
+      reportGroup: "inventory",
+      purpose: "control",
+      controlModule: "INVENTORY",
+      manualAllowed: false,
+    };
+    const rejects = (invalid: Account, role: "shrinkageAccount" | "overageAccount") =>
+      expect(() => assertTradeAccount(invalid, role)).toThrow(
+        expect.objectContaining({
+          issue: expect.objectContaining({ path: `data.${role}`, rule: "account" }),
+        }),
+      );
+    expect(() => assertTradeAccount(expense, "shrinkageAccount")).not.toThrow();
+    rejects(revenue, "shrinkageAccount");
+    for (const valid of [expense, revenue])
+      expect(() => assertTradeAccount(valid, "overageAccount")).not.toThrow();
+    for (const invalid of [account, inventory]) rejects(invalid, "overageAccount");
   });
   it("D655 locks the stock type across saved revisions", () => {
     const service = { ...stock.data, type: "service" as const, inventoryAccount: null };

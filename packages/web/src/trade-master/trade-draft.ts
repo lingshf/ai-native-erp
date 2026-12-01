@@ -10,6 +10,8 @@ export const specific = {
     "revenueAccount",
     "inventoryAccount",
     "cogsAccount",
+    "shrinkageAccount",
+    "overageAccount",
     "allowedTaxCodes",
     "defaultDimensions",
   ],
@@ -23,25 +25,28 @@ export const choices = {
   side: ["AP", "AR"],
   mode: ["ordinary", "zero", "exempt"],
 } as const;
-export const nullable = new Set([
-  "apProfile",
-  "arProfile",
-  "expenseAccount",
-  "revenueAccount",
-  "inventoryAccount",
-  "cogsAccount",
-  "inputAccount",
-  "outputAccount",
-]);
 export type TradeFieldName = "name" | "from" | "to" | (typeof specific)[TradeKind][number];
 
 /** Mirrors the domain's `requiredProductAccounts` (web may not import the domain); the server stays authoritative. */
 const accountsByProductType: Record<string, readonly string[]> = {
   expense: ["expenseAccount"],
   service: ["revenueAccount"],
-  stock: ["revenueAccount", "inventoryAccount", "cogsAccount"],
+  stock: [
+    "revenueAccount",
+    "inventoryAccount",
+    "cogsAccount",
+    "shrinkageAccount",
+    "overageAccount",
+  ],
 };
 const productAccountFields = new Set(Object.values(accountsByProductType).flat());
+export const nullable = new Set([
+  "apProfile",
+  "arProfile",
+  ...productAccountFields,
+  "inputAccount",
+  "outputAccount",
+]);
 
 /** A product account the chosen type does not use: hidden on the form and saved as null. */
 export function isHiddenTradeField(kind: TradeKind, field: string, draft: Record<string, string>) {

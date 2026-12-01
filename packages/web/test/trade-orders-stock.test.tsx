@@ -36,6 +36,8 @@ const service: TradeDto = {
     revenueAccount: "6000",
     inventoryAccount: null,
     cogsAccount: null,
+    shrinkageAccount: null,
+    overageAccount: null,
     allowedTaxCodes: ["VAT"],
     defaultDimensions: {},
   },

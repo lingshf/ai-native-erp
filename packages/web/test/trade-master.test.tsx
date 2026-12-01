@@ -71,6 +71,8 @@ describe("trade master maintenance", () => {
         revenueAccount: null,
         inventoryAccount: null,
         cogsAccount: null,
+        shrinkageAccount: null,
+        overageAccount: null,
         allowedTaxCodes: [],
         defaultDimensions: {},
       },
