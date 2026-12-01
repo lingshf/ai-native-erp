@@ -31,7 +31,7 @@
   - worker 绑定（`packages/infra/src/workers/executor.ts:264-267`）；
   - HTTP（`packages/infra/src/http/index.ts:20`、`:47`、`:151`）。
 - 这四个文件 FX-07 #560 都会改，所以 17b 排在 FX-07 合并之后（D802）。
-- 17a 已把 `inventoryCountRepository(db)` 展开进主数据 store（D806），所以 `entry.ts` 用同一个 `store` 构造 `InventoryCountService`，不另开连接；17b 不再改 `infra/src/storage/master-data.ts`。
+- 17a 已把 `inventoryCountRepository(db)` 展开进主数据 store（D806），`createMasterDataStore` 的返回类型已是 `InventoryCountStore & { close(): Promise<void> }`。所以 `entry.ts` 把同一个 `store` 直接传给 `InventoryCountService`：不加类型断言（`as`），不另建 store、连接或事务；17b 不再改 `infra/src/storage/master-data.ts`。
 - REFAC-46a 也改 `contracts/` 与 `packages/core/package.json`。17b 与 46a 谁后合并，谁就 rebase 并采用对方的布局。
 
 ## 设计决定
@@ -71,7 +71,7 @@ INV-17“入口参数与异常”中的形状规则在本任务的契约中实�
 | 3b（INV-AC-34 的 HTTP 部分） | 缺 `acknowledgeSimulated` 时返回 400，无写入；路由表断言不存在不经批准的过账端点 | 集成 | 全平台 | H `simulated approval` |
 | 6b（INV-AC-37 的 HTTP 部分） | 形状错误（重复商品、0 行、2,001 行、`countId` 长度、日期格式、数量小数位、`reason` 长度）由契约返回 400 并带路径，应用层未被调用。不含依赖账面的 `surplusCost` 规则：该例经 HTTP 到达应用层，返回 17a 的 `INVALID_INPUT` 与路径 `lines.<i>.surplusCost`，无写入 | 集成 | 全平台 | H `shape` |
 | 12 | INV-17“设计决定”1 的每个端点都有往返测试：2xx 响应能通过契约 schema 解析；列表的 `status`、`cursor` 与 `onlyDifferences` 生效；6 个错误码作为 `params.reason` 返回 | 集成 | 全平台 | H `endpoints` |
-| 13 | 生产组合：测试用 `workers/entry.ts` 构造的 `ApplicationServices`（生产 worker 路径，不用测试自行注入的服务），经 HTTP 完成一次提交、批准预览与批准，凭证与事件已落库。不在 HTTP 层直接构造服务 | 集成 | 全平台 | H `wiring` |
+| 13 | 生产组合：测试用 `workers/entry.ts` 构造的 `ApplicationServices`（生产 worker 路径，不用测试自行注入的服务），经 HTTP 完成一次提交、批准预览与批准，凭证与事件已落库。不在 HTTP 层直接构造服务；`entry.ts` 传给 `InventoryCountService` 的是与其他服务相同的 `store`，无 `as`（D806） | 集成 | 全平台 | H `wiring` |
 | 14 | 契约推导类型能赋值给 17a 的命令类型（D803 第 2 项）；OpenAPI 生成通过，`verifyOpenApi` 绿 | 单元 + 生成 | 全平台 | H / `npm run openapi` |
 
 验收 1、2、4、5、7–11 已由 17a 在应用层覆盖。17b 只用 H `endpoints` 各抽一例回归，不重复全部用例。
