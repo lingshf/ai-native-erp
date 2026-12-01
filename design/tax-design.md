@@ -153,6 +153,8 @@ flowchart LR
 历史  序号 | 类型 | 税期 | 会计日期 | 金额 | 状态 | 凭证      [取消]（只在最后一个有效事件上）
 ```
 
+合计行中的“冲抵留抵”与“应缴”暂不显示：TAX-04 只显示 TAX-03 预览返回的销项、进项、本次（D785），这两项由 TAX-06 在预览契约中补齐后再显示。
+
 文案键（新文件 `packages/web/src/ui/tax-labels.ts`；导航键加在 `packages/web/src/ui/labels.ts:30,95` 旁）：
 
 | 键 | English | 中文 |
