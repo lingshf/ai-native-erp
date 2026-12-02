@@ -73,7 +73,7 @@
 | AI-03 | 发票候选“填入发票表单（不保存）” | 无 | AI-02、**FX-08b 合并** | 改发票录入文件 |
 | AI-04 | “AI 解读”框架 `POST /api/v1/ai/interpret` + 首个范围：试算与报表 | 无 | AI-01（**AI-02 合并后再合并**） | 与 AI-02 共用注册文件，串行合并 |
 | AI-05 | 首页“需要关注”：确定性 `GET /api/v1/insights` + 深链 + 问 AI | 无 | AI-04 | 改 `App.tsx` Overview（AI-02 之后） |
-| AI-LAZY | 凭证页 `AiPanel` 改为懒加载，把 AI-02 的凭证页超支（D851 ⑨）收回预算内 | 无 | **AI-02 合并** | 改 `journals/company-journals.tsx`；先于 FAMA-02c 合并 |
+| AI-LAZY | 凭证页 `AiPanel` 改为懒加载，把 AI-02 的凭证页超支（D851 ⑨）收回预算内 | 无 | **AI-02 合并** | 改 `journals/company-journals.tsx` 与入口 `AiPanel.tsx`；**FAMA-02c 须在其后合并** |
 | AI-06 | 解读扩展到账龄、对账、发票详情、结账预览 | 无 | AI-04、FX-13a 合并 | 改贸易报表页 |
 | AI-07 | 意图扩展：报价、订单、付款与收款、盘点 | 无 | AI-03 | 各单据录入页 |
 | AI-08 | AI 核销建议，放入核销页由用户确认 | 无 | AI-04 | 结算页 |
@@ -211,20 +211,30 @@
 
 **来由**：AI-02（#600）的凭证页路由闭包比 base `4035649` 增加 +1,677 B masked gzip-9，超出 ≤ +256 B 的预算，协调者按 D851 ⑨ 一次性接受（bundle-measure run 46839434535）。增量来自新共享 chunk `ai-handoff`（+1,022 B：AI-01 的助手合约、状态文案与状态条，加交接）、`use-invoice-leave-guard`（+525 B）与 `leave-guard-history`。本切片把这笔超支收回，不新增功能。
 
-**设计**：`company-journals.tsx` 用 `React.lazy` 加 `Suspense` 挂载 `AiPanel`，面板的合约、状态请求与状态条随面板进懒加载 chunk。凭证页首次渲染只保留读取交接所需的最小部分（交接读取与离开守卫，AI-02 AC11）。加载中显示与面板同宽、固定高度的占位，不造成布局跳动；chunk 加载失败时在面板位置显示“AI 面板加载失败 · 重试”，凭证录入不受影响。不用 `manualChunks`，不改文案、不改行为，不新增端点。如果只懒加载 `AiPanel` 仍达不到预算，可以把交接模块里首次渲染用不到的部分（状态文案、状态条）也移进懒加载 chunk；仍超出就停下来报 PO，不再申请例外。
+**设计**：#600 中凭证页是在 `web/src/journals/company-journals.tsx:4` 静态导入入口 `web/src/AiPanel.tsx`（不在 `ai-panel/` 目录里），它再导入 `ai-panel/*`、AI 助手合约 `@erp/core/contracts/ai-assistant` 与状态条。本切片把这一处改为动态导入，让 `src/AiPanel.tsx` 成为 manifest 里的动态入口（`isDynamicEntry`），面板及其专属依赖随它离开凭证页的静态闭包。凭证页首次渲染只保留读取交接所需的最小部分（交接读取与离开守卫，AI-02 AC11）。不用 `manualChunks`，不改文案、不改行为，不新增端点。如果只改这一处导入仍达不到预算，可以把交接模块里首次渲染用不到的部分（状态文案、状态条）也移进懒加载闭包；仍超出就停下来报 PO，不再申请例外。
 
-**冲突域**：`web/src/journals/company-journals.tsx`（与 FAMA-02c 的公司选择框改动同文件，**AI-LAZY 先合并**，FAMA-02c rebase）；`web/src/ai-panel/*` 的导出入口；`web/src/ai-handoff.ts`（只在需要拆分时动，AI-03 也改它的读取方，AI-03 若先合并则 rebase）；相关测试。不碰后端与 `ui/ai-labels.ts` 的文案。
+- **加载中**：面板位置显示占位，占位的尺寸与加载后的面板容器一致（容器设固定或最小高度，面板内容在容器内滚动），使凭证编辑区和列表的位置在加载前后不变。
+- **加载失败与重试**：显示“AI 面板加载失败 · 重试”，凭证录入、保存不受影响。点“重试”必须**重新发起** chunk 请求：`React.lazy` 会缓存失败的加载结果，重新挂载同一个 lazy 组件不会再请求，所以每次重试都要新建加载（例如用状态保存当前的 lazy 组件，重试时换成一次新的 `import()`）。不得整页刷新，不得重新挂载凭证页：用户未保存的录入值必须保留。具体写法由开发决定；如果在支持的浏览器里做不到原地重试，停下来报 PO。
+
+**冲突域**：`web/src/journals/company-journals.tsx`（与 FAMA-02c 的公司选择框改动同文件；**合并门槛：AI-LAZY 先合并**，FAMA-02c 在其后 rebase，已写入 FAMA-02c 的前置）；`web/src/AiPanel.tsx`（实际的面板入口，#600 后为凭证页唯一的导入处）；`web/src/ai-panel/*`；`web/src/ai-handoff.ts`（只在需要拆分时动；AI-03 也改它的读取方，AI-03 若先合并则 rebase）；相关测试。不碰后端与 `ui/ai-labels.ts` 的文案。AI-04 的报表解读面板（`web/src/ai-interpret/*`）是另一个组件，与本切片不相交；AI-02 → AI-04 的串行合并只因共用运行时与注册文件，不在 AI-04 与 AI-LAZY 之间加依赖。
 
 **验收标准**
-1. 凭证页首次渲染的路由闭包不含 `AiPanel` 及其合约、状态条代码（bundle 报告可见独立的懒加载 chunk）。
-2. 行为不变：`copilot`、`demo`、`off` 三种状态下面板的徽标、“AI 未配置 · 配置指引”、起草、讲解与“采纳为新草稿（仅填入）”与 AI-01、M0-14 一致；现有面板测试只允许把同步查询改为等待加载（`findBy…`），不删断言。
-3. 从命令栏“填入凭证”进入凭证页：新录入已填好、未保存、离开守卫提示，与 AI-02 AC11 相同，不必先等面板加载完成。
-4. 加载占位不改变页面布局（占位与面板同宽）；chunk 加载失败（测试中让动态导入失败）显示可重试的提示，凭证录入、保存不受影响，点“重试”后面板正常出现。
-5. 键盘：面板加载后 Tab 顺序与改动前相同；`Ctrl+K` 命令栏不受影响。
+1. **闭包检查**：head 的构建 manifest 中 `src/AiPanel.tsx` 是动态入口，且不在 `src/Journals.tsx` 的静态导入闭包或首屏闭包中。**模块检查**：对 head 跑一次 `vite build --manifest --sourcemap`（只为检查，不改仓库的构建配置），列出 `src/Journals.tsx` 静态闭包内每个 chunk 的 sourcemap `sources`，其中不得出现 `src/AiPanel.tsx`、`src/ai-panel/*` 和 `contracts/ai-assistant`；PR 贴出这份列表。单看报告里多了一个 chunk 不算证据。
+2. **行为不变**：`copilot`、`demo`、`off` 三种状态下面板的徽标、“AI 未配置 · 配置指引”、起草、讲解与“采纳为新草稿（仅填入）”与 AI-01、M0-14 一致；现有面板测试只允许把同步查询改为等待加载（`findBy…`），不删断言。
+3. 从命令栏“填入凭证”进入凭证页：新录入已填好、未保存、离开守卫提示，与 AI-02 AC11 相同，不必等面板加载完成。
+4. **不偏移**（慢 GUI 测试，生产构建）：用 Playwright 的 `page.route` 把面板 chunk 的响应延迟 2 秒；占位出现时记下凭证编辑区和凭证列表的 `getBoundingClientRect().top` 与面板容器的高度，面板加载完成后再记一次，两次之差都 ≤ 1 px。在 1280×800 与 390×844 两种视口各测一次。
+5. **重试**（慢 GUI 测试，生产构建）：用 `page.route` 让面板 chunk 的第一次请求失败（`route.abort()`），之后放行。先在凭证编辑区填入摘要和两行分录（不保存），再打开会加载面板的视图；断言出现“AI 面板加载失败 · 重试”，此时凭证仍可编辑；点“重试”后断言浏览器对该 chunk 发出了第二次请求、面板正常出现，且摘要与两行分录的值与重试前逐字段相同、页面没有导航或刷新（同一个 `window` 上的标记仍在）。不能只用单元测试里模拟的导入器代替。
+6. **键盘**：面板加载后 Tab 顺序与改动前相同；`Ctrl+K` 命令栏不受影响；“重试”按钮可用键盘触发。
 
-**打包（目标）**：凭证页路由闭包相对 base `4035649` ≤ +256 B masked gzip-9，即回到 AI-02 原预算、D851 ⑨ 例外失效；首屏相对本切片的 base ±0；命令栏 chunk 不变；新的懒加载面板 chunk 在 PR 里报实测大小，不设新上限，但不得超过它从凭证页闭包移出的字节数加 512 B；其余路由 ±0（共享 index chunk 导出名波动 ±32 B 以内一并接受）。PR 必须贴 bundle-measure run 编号，同时给出相对 `4035649` 与相对本切片 base 的两组数字。
+**打包（门槛，均为 masked gzip-9，口径为 `scripts/measure` 的 D432“路由新增”）**：记 R(x) 为提交 x 上 `src/Journals.tsx` 的路由新增字节，F(x) 为首屏闭包，base 为 AI-LAZY PR 的 base，head 为 PR head。
+- **历史门槛**：R(head) − R(`4035649`) ≤ +256 B。达到后 D851 ⑨ 例外失效。
+- **节省量**：S = R(base) − R(head)，须 S > 0。
+- **懒加载闭包**：L = head 上 `src/AiPanel.tsx` 动态入口的静态导入闭包，减去 F(head) 与 head 上 `src/Journals.tsx` 静态闭包里已有的 chunk（只算打开面板时**新增**下载的字节，含共享依赖，不只算入口文件）。须 L ≤ S + 512 B。
+- **其余**：F(head) − F(base) = 0；命令栏 chunk 不变；其余路由 ±0（共享 index chunk 导出名波动 ±32 B 以内一并接受）。
+- PR 贴 bundle-measure run 编号与 R(`4035649`)、R(base)、R(head)、S、L 五个数，以及闭包检查与模块检查的输出。
+
 **迁移**：不加。**Bench**：不涉及（纯前端拆包）。
-**R3**：凭证页面板加载后（`demo`、`off` 各一张）× D838 矩阵；加载失败的重试提示一张；命令栏“填入凭证”后的凭证页一张。
+**R3**：凭证页面板加载后（`demo`、`off` 各一张）× D838 矩阵；加载中的占位一张；加载失败的重试提示一张；命令栏“填入凭证”后的凭证页一张。
 
 ### AI-06..AI-10（排在后面，开工前由 PO 按本书格式补全验收）
 
