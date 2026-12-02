@@ -4,12 +4,9 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
-import { MasterDataService, TradeMasterService } from "@erp/core/application";
 import { aiIntentLimits } from "@erp/core/domain";
-import { createSqliteStorage } from "../src/storage/index.ts";
-import { createMasterDataStore } from "../src/storage/master-data.ts";
 import { SqliteExecutor } from "../src/workers/executor.ts";
-import { seedTradeMasters } from "../test/support/trade-ledger.ts";
+import { seedIntentFile } from "../test/support/ai-intent-file.ts";
 
 const warmups = 4;
 const samples = 24;
@@ -40,20 +37,7 @@ function fill(db: Database.Database, table: string, source: string, label: strin
 
 /** The fictional trade masters of the test ledger in DEFAULT, grown to 10,000 parties and products. */
 async function seed(filename: string) {
-  const storage = createSqliteStorage({ filename });
-  try {
-    await storage.migrate();
-  } finally {
-    await storage.close();
-  }
-  const store = createMasterDataStore({ filename });
-  try {
-    const master = new MasterDataService(store);
-    await master.initialize(2026);
-    await seedTradeMasters(master, new TradeMasterService(store), "DEFAULT", 1);
-  } finally {
-    await store.close();
-  }
+  await seedIntentFile(filename);
   const db = new Database(filename);
   try {
     db.pragma("foreign_keys = ON");
