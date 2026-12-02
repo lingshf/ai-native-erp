@@ -1,0 +1,71 @@
+/* FAMA-08 (D861): the budget vs actual page. Shared looks live in components.css; this lays out the
+ * controls, keeps the wide table scrollable at 390 px and colours assessments next to their words. */
+.budget {
+  display: grid;
+  gap: var(--space-4);
+}
+.budget-field {
+  display: inline-grid;
+  gap: var(--space-1);
+  justify-self: start;
+}
+.budget-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.budget-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.budget-scroll {
+  overflow-x: auto;
+}
+.budget-table input {
+  width: 9rem;
+  text-align: end;
+}
+.budget-cell {
+  display: inline-grid;
+  gap: var(--space-1);
+}
+.budget-cell-ai input {
+  border-color: var(--color-primary);
+  border-style: dashed;
+}
+.budget-ai-mark {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.budget-favourable {
+  color: var(--color-success);
+}
+.budget-unfavourable {
+  color: var(--color-danger);
+}
+.budget-ai.card,
+.budget-ai form {
+  display: grid;
+  gap: var(--space-3);
+}
+.budget-ai > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.budget-ai > header h2 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.budget-ai-prompt {
+  display: grid;
+  gap: var(--space-1);
+}
+.budget-ai-prompt textarea {
+  width: 100%;
+  resize: vertical;
+}
