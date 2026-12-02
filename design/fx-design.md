@@ -649,6 +649,7 @@ CREATE TABLE fx_revaluation_journals (
 | [FX-10](tasks/FX-10-fx-bench.md) | bench F1–F5（分 FX-10a、FX-10b，D794）；F4 移到 FX-11（D810） | FX-10b：FX-10a、FX-06（F3）；FX-10a 现在可做 | `packages/infra/bench/fx.ts`、`.github/workflows/bench.yml` | 否 | 否 | 否 |
 | [FX-11](tasks/FX-11-fx-revaluation-performance.md) | 重估预览性能（D797 规模 p95 ≤ 2 s），恢复 F4，确认 `budget: null`（D810、D816） | FX-07、FX-10b、INV-17a | `application/fx-revaluation*.ts`、`infra/src/storage/fx-revaluation*.ts`、`packages/infra/bench/fx*.ts` | 否 | 是 | 否 |
 | [FX-12](tasks/FX-12-fx-unrealized-storage.md) | U 与重估行存储按项有界，确认 p95 ≤ 4 s（D816、D820） | FX-11 | `migrations/sqlite/030-*.sql`、`storage/migrations.ts`、`storage/fx-amounts*.ts`、`fx-settlement-amounts.ts`、`fx-revaluation*.ts` | 是（030，重建表） | 是 | 否 |
+| [FX-13](tasks/FX-13-fx-accounting-totals.md)（D828 拆为 13a、13b） | 账龄会计币余额与合计；重估运行列表对象数与损益合计；预览翻页（补 §11.2 差异，D821） | 13a：FX-08a；13b：FX-08c | `contracts/trade-reporting.ts`、`trade-reporting-*.ts`、`contracts/fx-revaluation.ts`、`application/fx-revaluation.ts`、`storage/fx-revaluation-runs.ts`、重估页 | 否 | 是 | 是 |
 
 迁移串行：A（FX-02）→ B（FX-04）→ C（FX-07）→ D（FX-09），并且按 D685 与 TAX-02、INV-B/INV-C 的迁移片也不同时在途。可并行：FX-01 与 FX-02 的迁移、存储准备（FX-02 的服务集成与合并在 FX-01 之后）；FX-03 与 FX-04 之后的非迁移片；FX-10 的 F1 与 FX-03。FX-05、FX-06 改贸易热点，不与同样改 `application/trade-documents.ts` 的任务并行。
 
