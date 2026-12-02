@@ -64,7 +64,7 @@
 5. **快照**：`snapshot` 指纹把三个新字段计入；同一 `snapshot` 翻页时会计币金额不变，数据变化后旧 `snapshot` 按现有规则失效。
 6. **运行合计**：运行列表每项加 `objectCount`、`gainMinor`、`lossMinor`，读时计算，不存列（无迁移）。
    - 确认运行：`objectCount` = 该运行的行数；`gainMinor`、`lossMinor` 用与预览 `summary` 相同的口径（`postedTotals`：本运行凭证中，按运行的 `settingsRevision` 所指设置，未实现收益科目的贷方合计、未实现损失科目的借方合计），所以历史行与确认前看到的预览汇总一致。
-   - 取消运行：`objectCount` = 被取消运行的行数；`gainMinor`、`lossMinor` 按同一口径算它自己的反向凭证，结果为负数，与被取消运行相加为 0。
+   - 取消运行：`objectCount` = 被取消运行的行数；`gainMinor`、`lossMinor` 按同一口径算它自己的反向凭证，各为被取消运行同名字段的相反数（如原运行收益 0、损失 100，取消运行为收益 0、损失 −100），两者相加为 0。
    - 页面“增量合计”列显示 `gainMinor − lossMinor`（正数为收益，与 #587 的已实现损益同一显示约定），悬停或明细显示收益、损失两数。
 7. **预览翻页**：预览请求加可选 `cursor`（上一页最后一个 `objectId`）与 `fingerprint`。带 `cursor` 时必须带 `fingerprint`，服务端重算整份计划，指纹不符报 `FX_RATE_STALE`（与确认同一规则，页面提示重新预览）；相符则返回 `objectId` 大于 `cursor` 的前 100 个对象和 `nextCursor`（最后一页为 `null`）。`summary`、`objectCount`、`fingerprint` 每页相同。对象按 `objectId` 升序，与运行明细的顺序一致（开工时核对当前 `lines` 的顺序；若不是 `objectId` 升序，在返回前排序，不改指纹的内容与顺序）。不缓存计划：单用户、本机，每页重算的成本由 F4 预览预算约束。
 8. **方向标记不在本任务**：#587 记下的已实现损益方向问题不并入 FX-13（与 §11.2 无关，且改已实现差额的契约），在 README 另列待办 FX-14。
@@ -92,13 +92,13 @@
 | a1 | 账龄行 `remainingAccGrossMinor`：会计币项等于 `remainingGrossMinor`；USD 发票部分结算后，等于 H 剩余 + 截止日 U（夹具给出期望数）；截止日之后的 U 不计入 | 存储测试 | 全平台 | 报表存储测试 |
 | a2 | `totals[].accGrossMinor` 按币种等于该组行的会计币之和（含贷项、预收付）；`accountingTotal.grossMinor` 等于各组之和；`accountingTotal.currency` 为法人会计币 | 存储 + HTTP 测试 | 全平台 | 报表测试 |
 | a3 | 一致性：不筛选往来方时，AR、AP 各自的 `accountingTotal.grossMinor` 与同一截止日核对的子账会计币合计相等（按核对的 `debitMinusCredit` 基础换算符号，测试写明换算） | 存储测试 | 全平台 | 报表测试 |
-| a4 | 快照：翻到第 2 页时三个新字段与第 1 页相同；夹具在两页之间新增一笔结算后，用旧 `snapshot` 翻页按现有规则失效 | HTTP 测试 | 全平台 | 报表 HTTP 测试 |
+| a4 | 快照：夹具的行会计币余额各不相同，分两页；同一 `snapshot` 下第 1、2 页的报表级合计（`totals[].accGrossMinor` 与 `accountingTotal`）完全相同，每页各行的 `remainingAccGrossMinor` 分别等于夹具对该行的期望值；夹具在两页之间新增一笔结算后，用旧 `snapshot` 翻页按现有规则失效 | HTTP 测试 | 全平台 | 报表 HTTP 测试 |
 | a5 | 页面：每个币种组显示原币合计和“会计币 EUR”合计；报表顶部显示一个跨币种的会计币总额；行与明细显示会计币余额列；只有会计币时界面与现状一致（不重复显示同一个数） | 页面测试 | 全平台 | 报表页面测试 |
 | b1 | 运行列表：确认运行的 `objectCount` 等于其行数，`gainMinor`、`lossMinor` 等于确认前预览的 `summary` 同名字段 | 存储 + HTTP 测试 | 全平台 | fx-revaluation 测试 |
-| b2 | 取消运行：`objectCount` 等于被取消运行的行数，`gainMinor`、`lossMinor` 与被取消运行相加均为 0 | 存储 + HTTP 测试 | 全平台 | fx-revaluation 测试 |
+| b2 | 取消运行：`objectCount` 等于被取消运行的行数；`gainMinor`、`lossMinor` 分别等于被取消运行同名字段的相反数（夹具含只有损失的运行：收益 0、损失 100 → 取消为 0、−100） | 存储 + HTTP 测试 | 全平台 | fx-revaluation 测试 |
 | b3 | 预览翻页：250 个对象的夹具分 3 页（100、100、50），三页 `objectId` 无重复、无遗漏、升序，与确认后 `…/lines` 读出的对象序列一致；每页 `summary`、`objectCount`、`fingerprint` 相同；末页 `nextCursor` 为 `null` | HTTP 测试 | 全平台 | fx-revaluation HTTP 测试 |
 | b4 | 预览翻页的失效：两页之间新增一个汇率版本后，带旧 `fingerprint` 翻页返回 `FX_RATE_STALE`；带 `cursor` 不带 `fingerprint` 返回校验错误 | HTTP 测试 | 全平台 | fx-revaluation HTTP 测试 |
-| b5 | 页面：历史区有“对象数”“增量合计”两列，取消运行显示负数；预览区超过 100 个对象时有“下一页”，翻页失效时按上节提示并回到第一页 | 页面测试 | 全平台 | `fx-revaluations.test.tsx` |
+| b5 | 页面：历史区有“对象数”“增量合计”两列；取消运行的增量合计是被取消运行增量合计的相反数（只有损失的运行显示 −100，其取消显示 +100；增量为 0 的运行取消后仍为 0），收益、损失两个分量分别带符号断言；预览区超过 100 个对象时有“下一页”，翻页失效时按上节提示并回到第一页 | 页面测试 | 全平台 | `fx-revaluations.test.tsx` |
 | x1 | 中英文案齐全，键无遗漏；新数字列右对齐，红、绿两种主题下可读 | 页面测试 + R3 截图 | 全平台；截图本机 | 页面测试 |
 | x2 | e2e：13b 在 `fx-revaluation-gui.slow.test.ts` 追加一次“预览翻到第 2 页 → 确认 → 历史显示对象数与增量合计”；13a 在现有报表慢测追加一个外币项的会计币余额断言 | 慢测 | main Full `browser` 通道 | 慢测 |
 | x3 | 键盘：预览“下一页”可用 Tab 到达、Enter 触发，翻页后焦点留在表格标题；R3 截图 | R3 | 本机 D442 时段 | R3 |
@@ -111,8 +111,8 @@
 
 - **13a（读）**：F5（现有核对与账龄基准，[§12](../fx-design.md#12-性能问题-11d745)）预算不变。明细每页 ≤ 500 行，每行多一次 CASE：会计币项不读旁表，外币项按主键读 H 与截止日 U（与聚合分支同一 SQL 片段）。合计复用聚合分支已有的 `balance_acc`，不加第二遍扫描。开工时对明细查询附 `EXPLAIN QUERY PLAN`；F5 任一项超过预算即停下报 TL，不改预算。
 - **13b（读）**：
-  - 运行列表每页 ≤ 100 个运行，每个运行按主键前缀 `(company_id, run_id)` 计数行、按凭证号读凭证行求和。F4 夹具在完成其 28 次运行后加测一次运行列表首页：热读 p95 ≤ 1,000 ms（§12 热读上限）。超出即停下报 TL；存列方案要迁移，不在本任务。
-  - 预览第 2 页：F4 加测“带 `cursor` 与 `fingerprint` 的预览”，p95 ≤ 2,000 ms（与第 1 页同一预算，D820）。第 1 页与确认的现有预算与增长门槛不变。
+  - 运行列表每页 ≤ 100 个运行，每个运行按主键前缀 `(company_id, run_id)` 计数行、按凭证号读凭证行求和。F4 夹具在完成其第 28 次运行后加测运行列表首页，沿用现有基准的抽样（`trade-http.ts` 的 `warmups` = 4 次预热、`samples` = 24 次计时请求）：热读 p95 ≤ 1,000 ms（§12 热读上限）。超出即停下报 TL；存列方案要迁移，不在本任务。
+  - 预览第 2 页：F4 加测“带 `cursor` 与 `fingerprint` 的预览”，同样 4 次预热、24 次计时请求，p95 ≤ 2,000 ms（与第 1 页同一预算，D820）。取得 `cursor` 与 `fingerprint` 的第 1 页请求是准备步骤，不计入第 2 页的计时。第 1 页与确认的现有预算与增长门槛不变。
 - **bundle**（gzip，按 D695 逐步构建实测，超出即停下报 TL，不改预算）：
   - 首屏 ±0（两片都只改懒加载路由）；
   - 13a：报表路由 chunk ≤ +600 B（三处显示与约 6 个键），以 13a 开工时的 main 为基线；其余路由 ±0；
