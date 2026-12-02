@@ -14,6 +14,8 @@ export type Draft = {
   orderId: string;
   side: "AP" | "AR";
   party: string;
+  /** "" is the accounting currency (FX-08b design decision 9). */
+  currency: string;
   orderDate: string;
   priceIncludesTax: boolean;
   rounding: "line" | "document";
@@ -56,6 +58,7 @@ export const blankDraft = (): Draft => ({
   orderId: "",
   side: "AP",
   party: "",
+  currency: "",
   orderDate: localToday(),
   priceIncludesTax: false,
   rounding: "line",
@@ -76,7 +79,7 @@ export const toCommand = (company: CompanyDto, draft: Draft): Command => ({
   orderId: draft.orderId.trim(),
   side: draft.side,
   party: draft.party.trim(),
-  currency: company.currency,
+  currency: draft.currency || company.currency,
   orderDate: draft.orderDate,
   priceIncludesTax: draft.priceIncludesTax,
   rounding: draft.rounding,

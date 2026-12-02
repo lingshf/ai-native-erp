@@ -32,13 +32,6 @@ export const tradeInvoiceDetailEn = {
   "tinv.link.back": "Back to invoices",
   "tinv.filter.linkInvalid":
     "The link's filters are not valid and were ignored; all invoices are shown.",
-  // FX-08a: foreign-currency invoices and adjustments (only lazy trade routes read this file).
-  "tinv.fx.spot": "Spot",
-  "tinv.fx.closing": "Closing",
-  "tinv.fx.factor": "factor",
-  "tinv.fx.accounting": "Accounting-currency amounts",
-  "tinv.fx.realizedGain": "Realized gain",
-  "tinv.fx.realizedLoss": "Realized loss",
 } as const;
 export const tradeInvoiceDetailZh: Record<keyof typeof tradeInvoiceDetailEn, string> = {
   "tinv.detail.open": "查看发票",
@@ -69,12 +62,6 @@ export const tradeInvoiceDetailZh: Record<keyof typeof tradeInvoiceDetailEn, str
   "tinv.link.company": "链接中的公司不在已加载列表中，未打开",
   "tinv.link.back": "返回发票页",
   "tinv.filter.linkInvalid": "链接中的筛选条件无效，已忽略；当前显示全部发票。",
-  "tinv.fx.spot": "即期",
-  "tinv.fx.closing": "期末",
-  "tinv.fx.factor": "因子",
-  "tinv.fx.accounting": "会计币金额",
-  "tinv.fx.realizedGain": "已实现收益",
-  "tinv.fx.realizedLoss": "已实现损失",
 };
 
 export type TradeInvoiceDetailKey = keyof typeof tradeInvoiceDetailEn;

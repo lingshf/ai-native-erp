@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import {
   openItemPageSchema,
-  openItemQuerySchema,
+  openItemFilterSchema,
   tradeCompanyQuerySchema,
   tradeInvoiceCommandSchema,
   tradeInvoiceConfirmSchema,
@@ -61,13 +61,15 @@ export function registerInvoiceRoutes(
   server.all("/api/v1/trade/open-items", async (request, reply) => {
     boundary.assert(request, reply, ["GET"]);
     const app = ready(request);
-    const { company, limit, cursor, party, status } = parse(openItemQuerySchema, request.query);
+    const query = parse(openItemFilterSchema, request.query);
+    const { company, limit, cursor, party, status, currency } = query;
     return openItemPageSchema.parse(
       await app.openItems(company, {
         limit: Number(limit),
         ...(cursor ? { cursor } : {}),
         ...(party ? { party } : {}),
         ...(status ? { status } : {}),
+        ...(currency ? { currency } : {}),
       }),
     );
   });

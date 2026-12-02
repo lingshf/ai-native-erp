@@ -141,6 +141,7 @@ export const tradeEn = {
   "tinv.entry": "Invoice entry",
   "tinv.side": "Subledger",
   "tinv.party": "Partner code",
+  "tinv.currency": "Currency",
   "tinv.externalInvoice": "External invoice number",
   "tinv.accountingDate": "Accounting date (GL period)",
   "tinv.documentDate": "Document date (payment terms)",
@@ -199,8 +200,6 @@ export const tradeEn = {
   "tinv.fromOrder.failed": "Could not read the order.",
   "tinv.fromOrder.replaceConfirm": "Replace the unsaved draft with lines from the order?",
   "tinv.fromOrder.locked": "Resolve the unknown posting outcome first.",
-  "tinv.fromOrder.foreign":
-    "Foreign-currency order: it cannot be invoiced in the browser yet. Nothing was filled",
   "tinv.fromOrder.teaching":
     "Quantities are the order's uninvoiced quantities; posting still matches each line to the order.",
   "tinv.list": "Posted invoices",
@@ -234,7 +233,7 @@ export const tradeEn = {
   "tinv.issue.party": "The partner has no posting profile for this subledger.",
   "tinv.issue.product":
     "Purchase invoices need expense products; sales invoices need service products.",
-  "tinv.issue.currency": "Only the company currency is supported.",
+  "tinv.issue.currency": "Choose a registered, active currency.",
   "tinv.issue.account": "A required GL account is missing.",
   "tinv.issue.duplicate":
     "This document or external invoice number already exists for the partner.",
@@ -406,6 +405,7 @@ export const tradeZh: Record<keyof typeof tradeEn, string> = {
   "tinv.entry": "发票录入",
   "tinv.side": "子账",
   "tinv.party": "伙伴代码",
+  "tinv.currency": "币种",
   "tinv.externalInvoice": "外部发票号",
   "tinv.accountingDate": "记账日期（总账期间）",
   "tinv.documentDate": "单据日期（付款条件起算）",
@@ -463,7 +463,6 @@ export const tradeZh: Record<keyof typeof tradeEn, string> = {
   "tinv.fromOrder.failed": "读取订单失败",
   "tinv.fromOrder.replaceConfirm": "放弃未保存的草稿，按订单带入？",
   "tinv.fromOrder.locked": "请先处理结果未知的过账。",
-  "tinv.fromOrder.foreign": "外币订单：暂不能在网页开票，未带入",
   "tinv.fromOrder.teaching": "数量按订单未开票数量带入，过账时仍按订单逐行匹配校验。",
   "tinv.list": "已过账发票",
   "tinv.description": "先预览计算明细，再确认过账",
@@ -495,7 +494,7 @@ export const tradeZh: Record<keyof typeof tradeEn, string> = {
   "tinv.issue.reference": "伙伴、商品或配置在这些日期不生效。",
   "tinv.issue.party": "该伙伴没有此子账的过账配置。",
   "tinv.issue.product": "采购发票需要费用商品；销售发票需要服务商品。",
-  "tinv.issue.currency": "仅支持本位币。",
+  "tinv.issue.currency": "请选择已登记并启用的币种。",
   "tinv.issue.account": "缺少必需的总账科目。",
   "tinv.issue.duplicate": "该单据或该伙伴的外部发票号已存在。",
   "tinv.issue.order": "订单不存在，或属于其他伙伴、子账或币种。",

@@ -6,15 +6,17 @@ import { openItemPageSchema } from "@erp/core/contracts/trade-documents";
 import { masterRequest } from "../master-data-client.ts";
 import { OVERSCAN_ROWS, ROW_HEIGHT_PX, VIRTUALIZE_AFTER_ROWS } from "./settlement-model.ts";
 
-// The open-item query and the allocation table's virtualizer, in their original hook order.
-export function useOpenItems(company: CompanyDto) {
+// The open-item query and the allocation table's virtualizer, in their original hook order. The
+// server filters by the document currency (FX-08b design decision 10), so a page is never emptied
+// by a filter in the browser.
+export function useOpenItems(company: CompanyDto, currency: string) {
   const page = useInfiniteQuery({
-    queryKey: ["tradeOpenItems", company.code],
+    queryKey: ["tradeOpenItems", company.code, currency],
     initialPageParam: "",
     refetchOnMount: "always",
     queryFn: ({ pageParam, signal }) =>
       masterRequest(
-        `/api/v1/trade/open-items?company=${encodeURIComponent(company.code)}&status=open&limit=100${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ""}`,
+        `/api/v1/trade/open-items?company=${encodeURIComponent(company.code)}&status=open&currency=${encodeURIComponent(currency)}&limit=100${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ""}`,
         openItemPageSchema,
         { signal },
       ),

@@ -7,9 +7,12 @@ import {
   type TradeActionReceiptDto,
 } from "@erp/core/contracts/trade-documents";
 import { masterRequest } from "../master-data-client.ts";
+import type { FxProblem } from "../trade-fx/fx-lazy.tsx";
 import { key, restore } from "./action-draft.ts";
 
 export type Guard = { busy: boolean; unsaved: boolean };
+/** A request failure: a sentence, or an FX rejection the page explains with its next step. */
+export type ActionError = ReactNode | { fx: FxProblem };
 export type ActionDraftState = ReturnType<typeof useActionDraft>;
 export type ActionItemsState = ReturnType<typeof useActionItems>;
 export type OpenItem = ActionItemsState["rows"][number];
@@ -22,7 +25,7 @@ export function useActionDraft(company: CompanyDto, onGuard: (guard: Guard) => v
   const [storageFailed, setStorageFailed] = useState(loaded.failed);
   const [preview, setPreview] = useState<TradeActionPreviewDto | null>(null);
   const [receipt, setReceipt] = useState<TradeActionReceiptDto | null>(null);
-  const [error, setError] = useState<ReactNode>(null);
+  const [error, setError] = useState<ActionError>(null);
   const [busy, setBusy] = useState(false);
   // The outcome is unknown only after a send failed without a server answer (or on reload),
   // never while the first send is still in flight.

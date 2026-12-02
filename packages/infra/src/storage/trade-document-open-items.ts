@@ -23,6 +23,7 @@ export function openItemQueries(
       const filters = [
         ...(query.party === undefined ? [] : ["o.party_id=?"]),
         ...(query.status === undefined ? [] : ["o.status=?"]),
+        ...(query.currency === undefined ? [] : ["o.currency=?"]),
       ];
       const rows = await db.query(
         `${openItemSelect} WHERE o.company_id=?${filters.map((filter) => ` AND ${filter}`).join("")} AND (o.due_date>? OR (o.due_date=? AND o.item_id>?)) ORDER BY o.due_date,o.item_id LIMIT ?`,
@@ -30,6 +31,7 @@ export function openItemQueries(
           company,
           ...(query.party === undefined ? [] : [query.party]),
           ...(query.status === undefined ? [] : [query.status]),
+          ...(query.currency === undefined ? [] : [query.currency]),
           due,
           due,
           item,

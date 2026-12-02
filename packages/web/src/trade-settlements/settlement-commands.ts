@@ -6,7 +6,8 @@ import {
   type TradeSettlementCommandDto,
 } from "@erp/core/contracts/trade-documents";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
-import type { T } from "./settlement-model.ts";
+import { fxProblem } from "../trade-fx/fx-lazy.tsx";
+import type { SettlementError, T } from "./settlement-model.ts";
 import { storageKey } from "./settlement-storage.ts";
 import type { SettlementDraft } from "./use-settlement-draft.ts";
 import type { OpenItems } from "./use-open-items.ts";
@@ -28,6 +29,8 @@ export function changeCommand(entry: SettlementContext, next: TradeSettlementCom
 
 function report(entry: SettlementContext, error: unknown) {
   const { t } = entry;
+  const fx = fxProblem(error);
+  if (fx) return entry.setError({ fx });
   const detail = error instanceof MasterDataFailure ? error.detail?.fieldErrors[0] : null;
   entry.setError(
     detail ? `${t("master.error")} ${detail.path}: ${detail.messageKey}` : t("master.error"),
@@ -35,11 +38,15 @@ function report(entry: SettlementContext, error: unknown) {
 }
 
 export async function runPreview(entry: SettlementContext) {
+  if (!entry.running.current && !entry.locked) await requestPreview(entry, null);
+}
+
+/** Previews `command`; `notice` stays shown above the new preview (a corrected rate, decision 5). */
+async function requestPreview(entry: SettlementContext, notice: SettlementError | null) {
   const { running, sequence, command } = entry;
-  if (running.current || entry.locked) return;
   running.current = true;
   entry.setBusy(true);
-  entry.setError(null);
+  entry.setError(notice);
   const version = ++sequence.current;
   try {
     const body = tradeSettlementCommandSchema.parse(command);
@@ -69,6 +76,9 @@ export async function confirmSettlement(entry: SettlementContext) {
       fingerprint: preview.fingerprint,
       idempotencyKey: crypto.randomUUID(),
       confirmation: "POST",
+      ...(preview.fx && {
+        rate: { validFrom: preview.fx.rate.validFrom, version: preview.fx.rate.version },
+      }),
     };
   }
   try {
@@ -87,6 +97,7 @@ export async function confirmSettlement(entry: SettlementContext) {
   entry.setBusy(true);
   entry.setError(null);
   const version = ++sequence.current;
+  let stale: SettlementError | null = null;
   try {
     const result = await masterRequest("/api/v1/trade/settlements", tradeSettlementReceiptSchema, {
       method: "POST",
@@ -103,6 +114,8 @@ export async function confirmSettlement(entry: SettlementContext) {
   } catch (error) {
     if (sequence.current === version) {
       report(entry, error);
+      const problem = fxProblem(error);
+      if (problem?.reason === "FX_RATE_STALE") stale = { fx: problem };
       if (
         error instanceof MasterDataFailure &&
         error.kind === "http" &&
@@ -116,4 +129,6 @@ export async function confirmSettlement(entry: SettlementContext) {
     running.current = false;
     if (sequence.current === version) entry.setBusy(false);
   }
+  // A corrected rate is previewed again once and waits for the user to confirm (decision 5).
+  if (stale) await requestPreview(entry, stale);
 }

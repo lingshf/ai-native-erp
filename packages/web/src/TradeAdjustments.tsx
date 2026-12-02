@@ -10,7 +10,7 @@ import { returnLabels } from "./ui/inventory-return-labels.ts";
 import { partyFilterLabels } from "./ui/trade-adjustment-filter-labels.ts";
 import { useInvoiceLeaveGuard } from "./trade-invoices/use-invoice-leave-guard.ts";
 import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
-import type { Draft, T } from "./trade-adjustments/action-draft.ts";
+import { advanceFx, type Draft, type T } from "./trade-adjustments/action-draft.ts";
 import {
   useActionDraft,
   useActionItems,
@@ -128,10 +128,7 @@ function ActionEntry({
   const view = { t, r, money, draft, rows: entry.rows, change };
   const result = receipt ?? preview;
   const shown = [...entry.rows, ...(result?.changes.map((change) => change.after) ?? [])];
-  useCurrencyReads(
-    company,
-    shown.map((item) => item.currency),
-  );
+  useCurrencyReads(company, [draft.currency, ...shown.map((item) => item.currency)]);
   const irreversible = draft.kind === "cancel" || draft.kind === "reverse";
   return (
     <div className="tadj-entry">
@@ -144,11 +141,10 @@ function ActionEntry({
         onClear={() => clearEntry(entry)}
       />
       <ActionErrors
-        texts={[
-          storageFailed && t("tinv.storageFailed"),
-          page.isError && t("master.error"),
-          entry.error,
-        ]}
+        language={preferences.language}
+        company={company.code}
+        texts={[storageFailed && t("tinv.storageFailed"), page.isError && t("master.error")]}
+        error={entry.error}
       />
       {saved.pending && uncertain && (
         <UncertainBar t={t} disabled={busy || storageFailed} onRetry={() => run(true)} />
@@ -158,7 +154,13 @@ function ActionEntry({
       <TeachingTip teaching={preferences.teaching} title={t("master.teachingTitle")}>
         {adjustmentTeaching(preferences.language, r.teaching)}
       </TeachingTip>
-      <ActionGeneralTab view={view} locked={locked} />
+      <ActionGeneralTab
+        view={view}
+        company={company}
+        language={preferences.language}
+        rate={advanceFx(preview)?.rate}
+        locked={locked}
+      />
       <ActionAllocationTab
         view={view}
         locked={locked}
@@ -175,6 +177,7 @@ function ActionEntry({
         <ActionResultTab
           t={t}
           r={r}
+          company={company}
           language={preferences.language}
           money={money}
           result={result}

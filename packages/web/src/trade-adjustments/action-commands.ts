@@ -7,7 +7,9 @@ import {
   type TradeActionCommandDto,
 } from "@erp/core/contracts/trade-documents";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
+import { fxProblem, type FxProblem } from "../trade-fx/fx-lazy.tsx";
 import {
+  advanceFx,
   empty,
   key,
   partyCode,
@@ -76,7 +78,7 @@ function buildCommand({ company, draft, rows }: ActionEntryContext): TradeAction
         ...common,
         side: draft.side,
         party: draft.party,
-        currency: company.currency,
+        currency: draft.currency || company.currency,
         gross: Number(draft.gross),
         dimensions: {},
       });
@@ -122,6 +124,8 @@ function buildCommand({ company, draft, rows }: ActionEntryContext): TradeAction
 }
 
 function report({ t, r, company, setError }: ActionEntryContext, error: unknown) {
+  const fx = fxProblem(error);
+  if (fx) return setError({ fx });
   // INV-07 (D663): inventory rejections of a cancel or credit name the later invoices to link.
   const rejection = inventoryRejection(error);
   if (rejection) {
@@ -156,6 +160,7 @@ function stagePending(entry: ActionEntryContext): Pending | null {
   const { saved, preview } = entry;
   if (!preview && !saved.pending) return null;
   if (!saved.pending) entry.setUncertain(false);
+  const rate = advanceFx(preview)?.rate;
   const pending =
     saved.pending ??
     tradeActionConfirmSchema.parse({
@@ -163,6 +168,7 @@ function stagePending(entry: ActionEntryContext): Pending | null {
       fingerprint: preview?.fingerprint,
       idempotencyKey: crypto.randomUUID(),
       confirmation: "POST",
+      ...(rate && { rate: { validFrom: rate.validFrom, version: rate.version } }),
     });
   const next = { ...saved, pending };
   if (!persistPending(entry, next)) return null;
@@ -179,39 +185,62 @@ function failAction(entry: ActionEntryContext, error: unknown, confirm: boolean)
 }
 
 export async function runAction(entry: ActionEntryContext, confirm: boolean) {
+  if (entry.running.current || entry.storageFailed || (!confirm && entry.locked)) return;
+  if (!confirm) return requestPreview(entry, null);
+  const stale = await confirmAction(entry);
+  // FX-08b design decision 5: a corrected rate is previewed again and confirmed by the user anew.
+  if (stale) await requestPreview(entry, { fx: stale });
+}
+
+/** Previews the draft; `notice` stays shown above the new preview. */
+async function requestPreview(entry: ActionEntryContext, notice: { fx: FxProblem } | null) {
   const { sequence, running } = entry;
-  if (running.current || entry.storageFailed || (!confirm && entry.locked)) return;
   running.current = true;
   entry.setBusy(true);
-  entry.setError(null);
+  entry.setError(notice);
   const version = ++sequence.current;
   try {
-    if (!confirm) {
-      const result = await masterRequest(
-        "/api/v1/trade/actions/preview",
-        tradeActionPreviewSchema,
-        { method: "POST", body: buildCommand(entry) },
-      );
-      if (sequence.current === version) entry.setPreview(result);
-      return;
-    }
-    const pending = stagePending(entry);
-    if (!pending) return;
-    const result = await masterRequest("/api/v1/trade/actions", tradeActionReceiptSchema, {
+    const result = await masterRequest("/api/v1/trade/actions/preview", tradeActionPreviewSchema, {
       method: "POST",
-      body: pending,
+      body: buildCommand(entry),
     });
-    if (sequence.current !== version) return;
-    entry.setReceipt(result);
-    entry.setPreview(null);
-    entry.setSaved({ draft: empty(), pending: null });
-    await entry.page.refetch();
+    if (sequence.current === version) entry.setPreview(result);
   } catch (error) {
-    if (sequence.current !== version) return;
-    failAction(entry, error, confirm);
+    if (sequence.current === version) failAction(entry, error, false);
   } finally {
     running.current = false;
     // `running` allows one request in flight, so busy ends with it even when an edit superseded it.
     entry.setBusy(false);
   }
+}
+
+/** Sends the pending envelope; returns the problem when the server corrected the rate. */
+async function confirmAction(entry: ActionEntryContext): Promise<FxProblem | null> {
+  const { sequence, running } = entry;
+  running.current = true;
+  entry.setBusy(true);
+  entry.setError(null);
+  const version = ++sequence.current;
+  try {
+    const pending = stagePending(entry);
+    if (!pending) return null;
+    const result = await masterRequest("/api/v1/trade/actions", tradeActionReceiptSchema, {
+      method: "POST",
+      body: pending,
+    });
+    if (sequence.current !== version) return null;
+    entry.setReceipt(result);
+    entry.setPreview(null);
+    entry.setSaved({ draft: empty(), pending: null });
+    await entry.page.refetch();
+  } catch (error) {
+    if (sequence.current !== version) return null;
+    failAction(entry, error, true);
+    const problem = fxProblem(error);
+    if (problem?.reason === "FX_RATE_STALE") return problem;
+  } finally {
+    running.current = false;
+    entry.setBusy(false);
+  }
+  return null;
 }

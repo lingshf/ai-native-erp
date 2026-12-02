@@ -74,7 +74,7 @@ export function SettlementAllocationTab(props: SettlementAllocationTabProps) {
                     row={row}
                     index={index}
                     command={command}
-                    currency={company.currency}
+                    currency={command.currency}
                     firstSelected={firstSelected}
                     onChange={onChange}
                   />

@@ -1,5 +1,8 @@
 import { tradeInvoiceCommandSchema } from "@erp/core/contracts/trade-documents";
-import { blankDraft, type Pending, type Saved } from "./invoice-model.ts";
+import { blankDraft, type Pending, type PinnedRate, type Saved } from "./invoice-model.ts";
+
+const isPinnedRate = (rate: Partial<PinnedRate> | undefined) =>
+  rate === undefined || (typeof rate.validFrom === "string" && Number.isInteger(rate.version));
 
 // Drafts and an unresolved post envelope survive company switches, route changes and reloads in this tab.
 const sessionKey = (company: string) => `erp.tradeInvoices.v1.${company}`;
@@ -24,7 +27,8 @@ export function loadSaved(company: string): Saved | null {
         !command.success ||
         command.data.company !== company ||
         typeof value.pending.fingerprint !== "string" ||
-        typeof value.pending.key !== "string"
+        typeof value.pending.key !== "string" ||
+        !isPinnedRate(value.pending.rate)
       )
         return null;
       pending = { ...value.pending, command: command.data };

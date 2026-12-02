@@ -47,8 +47,8 @@ export function initial(company: CompanyDto): { saved: Saved; failed: boolean } 
         ? c.items
         : [{ itemId: crypto.randomUUID(), revision: 1, gross: 1, takeDiscount: false }],
     });
-    if (parsed.company !== company.code || parsed.currency !== company.currency)
-      throw new Error("Invalid company");
+    // FX-08b: a saved draft keeps its own document currency.
+    if (parsed.company !== company.code) throw new Error("Invalid company");
     const pending =
       value.pending === null ? null : tradeSettlementConfirmSchema.parse(value.pending);
     if (

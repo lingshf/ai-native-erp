@@ -4,6 +4,7 @@ export * from "./fx-revaluation.ts";
 export * from "./tax-settlement.ts";
 export * from "./trade-reporting.ts";
 export * from "./trade-documents.ts";
+export * from "./trade-open-items.ts";
 export * from "./trade-quotes.ts";
 export * from "./inventory.ts";
 export * from "./fx.ts";

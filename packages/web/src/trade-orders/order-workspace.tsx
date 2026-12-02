@@ -1,6 +1,6 @@
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
-import { useTradeMoney } from "../trade-money.ts";
+import { useCurrencyReads, useTradeMoney } from "../trade-money.ts";
 import { CurrencyScaleFailure } from "../fx/currency-scale-failure.tsx";
 import type { OrderFilter } from "../trade-order-link.ts";
 import { FastTab } from "../ui/components/index.tsx";
@@ -40,6 +40,9 @@ export function OrderWorkspace(props: OrderWorkspaceProps) {
   const errors = fieldErrors(failure, t);
   const tradeMoney = useTradeMoney(company, language);
   const { money } = tradeMoney;
+  const currency = draft.currency || company.currency;
+  useCurrencyReads(company, [currency]);
+  const amount = (value: number) => money(value, currency);
 
   return (
     <>
@@ -62,13 +65,13 @@ export function OrderWorkspace(props: OrderWorkspaceProps) {
         {failure && <OrderErrorBar t={t} failure={failure} />}
         {saved && <OrderSavedNotice t={t} saved={saved} notice={entry.savedNotice} />}
         {preview && (
-          <OrderPreviewResult t={t} preview={preview} money={money} result={entry.previewResult} />
+          <OrderPreviewResult t={t} preview={preview} money={amount} result={entry.previewResult} />
         )}
         {options.failed && <OrderOptionsFailed t={t} />}
         <OrderGeneralTab
           t={t}
           language={language}
-          currency={company.currency}
+          company={company}
           draft={draft}
           busy={busy}
           errors={errors}
@@ -79,7 +82,7 @@ export function OrderWorkspace(props: OrderWorkspaceProps) {
           draft={draft}
           busy={busy}
           preview={preview}
-          money={money}
+          money={amount}
           errors={errors}
           commands={commands}
         />

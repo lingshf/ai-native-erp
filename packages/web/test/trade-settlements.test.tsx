@@ -369,7 +369,7 @@ const SECOND_PAGE_CURSOR = "OPEN-2";
 const SECOND_PAGE_AMOUNT = 4321;
 const REDUCED_BALANCE = 9040;
 const draftKey = "erp.tradeSettlements.v1.DEFAULT";
-const openItemsUrl = `/api/v1/trade/open-items?company=DEFAULT&status=open&limit=${PAGE_SIZE}`;
+const openItemsUrl = `/api/v1/trade/open-items?company=DEFAULT&status=open&currency=CNY&limit=${PAGE_SIZE}`;
 const secondPageUrl = `${openItemsUrl}&cursor=${SECOND_PAGE_CURSOR}`;
 // Open items are numbered: 1 is `item`, 2–100 fill page one and 101–200 are page two.
 const filler = (n: number) => ({
@@ -432,7 +432,7 @@ describe("TLIST-06 refresh the open items", () => {
     );
   };
   afterEach(() => client.clear());
-  const openItemsKey = ["tradeOpenItems", "DEFAULT"];
+  const openItemsKey = ["tradeOpenItems", "DEFAULT", "CNY"];
   const loadedPages = () =>
     client.getQueryData<InfiniteData<{ items: unknown[] }>>(openItemsKey)?.pages ?? [];
   // Clicks Refresh list and waits until the re-read data is stored and rendered.

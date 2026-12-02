@@ -3,6 +3,7 @@ import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { TradeInvoicePreviewDto } from "@erp/core/contracts/trade-documents";
 import type { Preferences } from "../ui/index.ts";
 import { formatMinor } from "../reports-data.ts";
+import { useCurrencyReads, useTradeMoney } from "../trade-money.ts";
 import { MessageBar, TeachingTip } from "../ui/components/index.tsx";
 import type { Failure, Guard, T } from "./invoice-model.ts";
 import { bindInvoiceCommands, invoiceEntryContext } from "./invoice-entry-commands.ts";
@@ -43,7 +44,15 @@ export function InvoiceEntry(props: InvoiceEntryProps) {
   const commands = bindInvoiceCommands(entry);
   useOrderIntake(fromOrder, intake, onIntake, commands.fillFromOrder);
   useAddLineShortcut(locked, commands.addLine);
-  const money = (value: number) => formatMinor(value, preferences.language, company.scale);
+  const { language } = preferences;
+  // Document amounts in the draft's (or posted invoice's) currency; journal and stock values are
+  // always in the accounting currency (FX-08b).
+  const currency = draft.currency || company.currency;
+  const posted = receipt?.fx?.rate.currency ?? company.currency;
+  useCurrencyReads(company, [currency, posted]);
+  const trade = useTradeMoney(company, language).money;
+  const money = (value: number) => trade(value, currency);
+  const ledger = (value: number) => formatMinor(value, language, company.scale);
 
   return (
     <form
@@ -70,11 +79,17 @@ export function InvoiceEntry(props: InvoiceEntryProps) {
           busy={busy}
           onRetry={commands.post}
           company={company.code}
-          language={preferences.language}
+          language={language}
         />
       )}
       {receipt && (
-        <InvoiceReceiptBar t={t} receipt={receipt} money={money} language={preferences.language} />
+        <InvoiceReceiptBar
+          t={t}
+          receipt={receipt}
+          money={(value) => trade(value, posted)}
+          ledger={ledger}
+          language={language}
+        />
       )}
       {fromOrder && (
         <OrderIntakeBar t={t} fromOrder={fromOrder} busy={busy} onRetry={commands.fillFromOrder} />
@@ -101,10 +116,14 @@ export function InvoiceEntry(props: InvoiceEntryProps) {
       </TeachingTip>
       <InvoiceGeneralTab
         t={t}
+        company={company}
+        language={language}
+        rate={stale ? null : preview?.value.fx?.rate}
         draft={draft}
         locked={locked}
         firstField={firstField}
         onEdit={commands.edit}
+        onCurrency={commands.changeCurrency}
       />
       <InvoiceLinesTab
         t={t}
@@ -120,7 +139,9 @@ export function InvoiceEntry(props: InvoiceEntryProps) {
           t={t}
           preview={preview.value}
           money={money}
-          language={preferences.language}
+          ledger={ledger}
+          company={company}
+          language={language}
         />
       )}
     </form>

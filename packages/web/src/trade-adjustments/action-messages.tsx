@@ -1,18 +1,33 @@
 import type { ReactNode } from "react";
 import type { TradeActionReceiptDto } from "@erp/core/contracts/trade-documents";
 import { MessageBar } from "../ui/components/index.tsx";
+import type { Language } from "../ui/index.ts";
+import { FxProblemBar } from "../trade-fx/fx-lazy.tsx";
+import type { FxProblem } from "../trade-fx/fx-lazy.tsx";
 import type { T } from "./action-draft.ts";
+import type { ActionError } from "./use-action-entry.ts";
+
+type ErrorsProps = { language: Language; company: string; texts: ReactNode[]; error: ActionError };
+const isFx = (error: ActionError): error is { fx: FxProblem } =>
+  typeof error === "object" && error !== null && "fx" in error;
 
 // Storage, open-item and request failures, in that order; each slot shows at most one bar.
-export function ActionErrors({ texts }: { texts: ReactNode[] }) {
-  return texts.map(
-    (text, slot) =>
-      text && (
-        // biome-ignore lint/suspicious/noArrayIndexKey: Each slot is a fixed failure source.
-        <MessageBar key={slot} tone="danger" role="alert">
-          {text}
-        </MessageBar>
-      ),
+export function ActionErrors({ language, company, texts, error }: ErrorsProps) {
+  const fx = isFx(error) ? error.fx : null;
+  const request = isFx(error) ? null : error;
+  return (
+    <>
+      {[...texts, request].map(
+        (text, slot) =>
+          text && (
+            // biome-ignore lint/suspicious/noArrayIndexKey: Each slot is a fixed failure source.
+            <MessageBar key={slot} tone="danger" role="alert">
+              {text}
+            </MessageBar>
+          ),
+      )}
+      {fx && <FxProblemBar language={language} company={company} problem={fx} />}
+    </>
   );
 }
 

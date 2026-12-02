@@ -14,11 +14,15 @@ import {
 export function PreviewPanel({
   preview,
   money,
+  ledger,
   language,
   t,
 }: {
   preview: TradeInvoicePreviewDto;
+  /** Document-currency amounts. */
   money: (value: number) => string;
+  /** Accounting-currency amounts: journal lines and stock values. */
+  ledger: (value: number) => string;
   language: Language;
   t: T;
 }) {
@@ -81,7 +85,7 @@ export function PreviewPanel({
                   <StockAmountCells
                     columns={stock}
                     values={stockAmounts(stock, line.id)}
-                    money={money}
+                    money={ledger}
                   />
                 )}
               </tr>
@@ -93,7 +97,7 @@ export function PreviewPanel({
               {amountKeys.map((key) => (
                 <td key={key}>{money(calc[key])}</td>
               ))}
-              {stock && <StockAmountCells columns={stock} values={stock.totals} money={money} />}
+              {stock && <StockAmountCells columns={stock} values={stock.totals} money={ledger} />}
             </tr>
           </tbody>
         </table>
@@ -115,8 +119,8 @@ export function PreviewPanel({
                   // biome-ignore lint/suspicious/noArrayIndexKey: Plan lines have no identity beyond position.
                   <tr key={`${j}:${i}`}>
                     <td>{line.account}</td>
-                    <td>{line.debit ? money(line.debit) : ""}</td>
-                    <td>{line.credit ? money(line.credit) : ""}</td>
+                    <td>{line.debit ? ledger(line.debit) : ""}</td>
+                    <td>{line.credit ? ledger(line.credit) : ""}</td>
                   </tr>
                 )),
               )}
