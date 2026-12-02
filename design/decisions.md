@@ -851,3 +851,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D819 | 表 | (a) **“不慢于改前”判定**（只用于相对 base 的“不慢于改前”验收，如 FX-11 验收 8 | [design/tasks/S36.md:236](tasks/S36.md) |
 | D820 | 表 | FX-12 触发“性能考虑”的停止条件：在设计决定 1–4 与冲突域内，F4 确认 ≤ 2,000 ms 不可达 | [design/tasks/S36.md:237](tasks/S36.md)；[design/tasks/FX-12-fx-unrealized-storage.md:45](tasks/FX-12-fx-unrealized-storage.md) |
 | D821 | 表 | FX-08 任务书：① 拆为三片——FX-08a 外币金额显示与外币未结项动作（撤掉 FX-05 过渡显示与动作门）、F… | [design/tasks/S36.md:238](tasks/S36.md) |
+| D822 | 表 | INV-18 bundle 预算（INV-AC-44）超出后的唯一一次调整：盘点 chunk ≤ 7.3 KB gzip | [design/tasks/S36.md:239](tasks/S36.md) |
