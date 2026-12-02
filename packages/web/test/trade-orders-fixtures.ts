@@ -142,6 +142,9 @@ function stubApi(
   const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (path, init) => {
     const url = String(path);
     calls.push(`${init?.method ?? "GET"} ${url.split("?")[0]}`);
+    // FX-08b: the order form's currency picker reads the register when it opens.
+    if (/^\/api\/v1\/companies\/[^/?]+\/currencies\?/u.test(url))
+      return response({ items: [], nextCursor: null });
     if (url.startsWith("/api/v1/companies")) return onCompanies(url, init);
     if (url.startsWith("/api/v1/trade/tradeParty?"))
       return response({ items: [party], nextCursor: null });

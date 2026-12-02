@@ -152,6 +152,7 @@
   "packages/web/test/fx-entry-invoice.test.tsx": 1200,
   "packages/web/test/fx-entry-settlement.test.tsx": 1000,
   "packages/web/test/fx-entry-advance.test.tsx": 1000,
+  "packages/web/test/fx-entry-recovery.test.tsx": 600,
   "packages/infra/test/fx-invoice-posting.test.ts": 2800,
   "packages/infra/test/fx-invoice-confirm.test.ts": 1500,
   "packages/infra/test/fx-invoice-compat.test.ts": 1000,

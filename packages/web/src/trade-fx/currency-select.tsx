@@ -1,26 +1,28 @@
 import { type ReactNode, type Ref, useState } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import type { InvoiceFx } from "../trade-invoices/invoice-fx-summary.tsx";
 import type { CurrencyPage } from "./currency-pages.ts";
-import { loadFxEntry, useFxEntry } from "./fx-lazy.tsx";
+import { FxRetry, loadFxEntry, useFxEntry } from "./fx-lazy.tsx";
 
 // FX-08b (D821 design decision 7, D830): the document currency. Options are the accounting
 // currency, the company's active foreign currencies from the loaded register pages (100 each; the
 // next page only on [Load more currencies]) and the current value. The register and its copy load
 // with the FX entry chunk when the picker opens (focus or press) or the value is foreign, so the
-// accounting-currency path downloads nothing more.
+// accounting-currency path downloads nothing more. A failed read (or chunk) is shown with [Retry]
+// rather than passing for a company without foreign currencies; the selection is kept.
 type Company = Pick<CompanyDto, "code" | "currency">;
 type Row = CurrencyPage["items"][number];
 
 function useCurrencyPages(company: string, enabled: boolean) {
+  const client = useQueryClient();
   return useInfiniteQuery({
     queryKey: ["trade-currencies", company],
     enabled,
     initialPageParam: "",
     queryFn: async ({ pageParam, signal }) =>
-      (await loadFxEntry()).fetchCurrencyPage(company, pageParam, signal),
+      (await loadFxEntry(client)).fetchCurrencyPage(company, pageParam, signal),
     getNextPageParam: (page: CurrencyPage) => page.nextCursor ?? undefined,
   });
 }
@@ -55,7 +57,7 @@ export function CurrencySelect(props: CurrencySelectProps) {
   const rows = pages.data?.pages.flatMap((page) => page.items) ?? [];
   const open = () => setOpened(true);
   const rateId = `${id}-rate`;
-  const rateText = rate && fx?.rateLine(language, rate);
+  const describedBy = rate && fx ? rateId : undefined;
   return (
     <div className="ui-field">
       <label htmlFor={id}>{label}</label>
@@ -63,7 +65,7 @@ export function CurrencySelect(props: CurrencySelectProps) {
         id={id}
         ref={selectRef}
         value={value}
-        aria-describedby={rateText ? rateId : undefined}
+        aria-describedby={describedBy}
         onFocus={open}
         onPointerDown={open}
         onChange={(event) => onChange(event.target.value)}
@@ -76,20 +78,10 @@ export function CurrencySelect(props: CurrencySelectProps) {
         ))}
       </select>
       {error?.text}
-      {fx && pages.hasNextPage && (
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={pages.isFetchingNextPage}
-          onClick={() => void pages.fetchNextPage()}
-        >
-          {fx.fxLabel(language, "tfx.moreCurrencies")}
-        </button>
-      )}
-      {rateText && (
-        <p className="ui-hint" id={rateId}>
-          {rateText}
-        </p>
+      {/* With no page loaded, fetchNextPage reads the first: one action retries either failure. */}
+      {pages.isError && <FxRetry language={language} onRetry={() => void pages.fetchNextPage()} />}
+      {fx && (
+        <fx.CurrencyPickerExtras language={language} pages={pages} rate={rate} rateId={rateId} />
       )}
     </div>
   );

@@ -9,6 +9,7 @@ export {
 } from "../trade-invoices/invoice-fx-summary.tsx";
 export { RealizedKpi } from "./realized-kpi.tsx";
 export { fetchCurrencyPage } from "./currency-pages.ts";
+export { CurrencyPickerExtras } from "./currency-picker-extras.tsx";
 export { FxProblemBar, FxProblemText } from "./fx-problem-text.tsx";
 export { CurrencyChangeDialog } from "../trade-settlements/currency-change-dialog.tsx";
 export { SettlementFxSummary } from "../trade-settlements/settlement-fx-summary.tsx";
