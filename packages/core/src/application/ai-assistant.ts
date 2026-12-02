@@ -22,6 +22,7 @@ import {
   type AiInterpretContext,
   type AiInterpretRequest,
 } from "./ai-interpret-scopes/index.ts";
+import { readBudgetDraftContext, type AiBudgetDraftRequest } from "./ai-budget-draft.ts";
 
 export { AiFailure, type AiFailureReason, type AiPort, type AiPortInput } from "./ai-call.ts";
 export interface AiContext {
@@ -81,6 +82,10 @@ export class AiContextService {
   /** AI-04 (D852): the registered scope's read-only context. */
   interpret(input: AiInterpretRequest): Promise<AiInterpretContext> {
     return this.store.read((repo) => readInterpretContext(repo, input));
+  }
+  /** FAMA-08 (D861): the budgetable accounts' previous-month nets and saved budgets. */
+  budgetDraft(input: AiBudgetDraftRequest) {
+    return this.store.read((repo) => readBudgetDraftContext(repo, input));
   }
   context(mode: "draft" | "explain", input: AiRequest): Promise<AiContext> {
     checkedAiRequest(input);

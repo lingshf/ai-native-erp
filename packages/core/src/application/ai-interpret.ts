@@ -48,6 +48,13 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     "No document numbers or party names are given; do not invent any.",
     ...replyRules,
   ].join(" "),
+  budget: [
+    "Interpret the budget against the actual in `context` for a manager, in plain text only.",
+    "Name the largest variances and whether each is favourable, unfavourable or even (`verdict`);",
+    "amounts are decimal strings in the company currency, variance = actual − budget, and `rate`",
+    "is variance ÷ budget in percent (null when the budget is 0).",
+    ...replyRules,
+  ].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +

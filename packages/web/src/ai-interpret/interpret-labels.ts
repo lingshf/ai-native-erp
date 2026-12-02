@@ -35,6 +35,11 @@ export const interpretLabels = {
         summary: "发送给 AI：这一条的类别、月份、笔数与金额",
         detail: "你的追问、教学模式与界面语言。不发单据号与往来方名称。",
       },
+      budget: {
+        summary: "发送给 AI：已保存的预算与本月实际",
+        detail:
+          "你的追问（至多 500 字）、教学模式与界面语言；每个科目的代码、名称、已保存预算、实际、差异与有利 / 不利（至多 200 行）。不发未保存的编辑、凭证与往来单位。",
+      },
     },
   },
   en: {
@@ -77,6 +82,11 @@ export const interpretLabels = {
         summary: "Sent to AI: this item's category, month, count and amount",
         detail:
           "Your question, the teaching flag and language. No document numbers or party names.",
+      },
+      budget: {
+        summary: "Sent to AI: the saved budget and this month's actual",
+        detail:
+          "Your question (up to 500 characters), the teaching flag and language; each account's code, name, saved budget, actual, variance and favourable / unfavourable (up to 200 rows). No unsaved edits, journals or parties.",
       },
     },
   },

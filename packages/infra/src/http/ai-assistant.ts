@@ -1,5 +1,10 @@
 import type { FastifyInstance } from "fastify";
-import type { AiAssistantService } from "@erp/core/application";
+import type { AiAssistantService, AiBudgetDraftService } from "@erp/core/application";
+import {
+  aiBudgetDraftRequestSchema,
+  aiBudgetDraftResultSchema,
+  type AiBudgetDraftRequestDto,
+} from "@erp/core/contracts/budgets";
 import {
   aiRequestSchema,
   aiDraftResultSchema,
@@ -51,9 +56,11 @@ export function registerAiRoutes(
   provider: AiStatusDto["provider"] = service ? "copilot" : "off",
   intent = false,
   interpret = false,
+  budgetDraft?: AiBudgetDraftService,
 ) {
+  const on = !!service && provider !== "off";
   const status = aiStatusSchema.parse(
-    service && provider !== "off"
+    on
       ? {
           provider,
           modes: [
@@ -61,6 +68,7 @@ export function registerAiRoutes(
             "explain",
             ...(intent ? ["intent"] : []),
             ...(interpret ? ["interpret"] : []),
+            ...(budgetDraft ? ["budget-draft"] : []),
           ],
         }
       : { provider: "off", modes: [] },
@@ -83,5 +91,16 @@ export function registerAiRoutes(
     "explain",
     service &&
       (async (input, signal) => aiExplainResultSchema.parse(await service.explain(input, signal))),
+  );
+  // FAMA-08 (D861): served exactly when `/ai/status` lists `budget-draft`; otherwise 503.
+  const draft = on ? budgetDraft : undefined;
+  registerAiPost<AiBudgetDraftRequestDto>(
+    server,
+    boundary,
+    "budget-draft",
+    draft &&
+      (async (input, signal) =>
+        aiBudgetDraftResultSchema.parse(await draft.budgetDraft(input, signal))),
+    aiBudgetDraftRequestSchema,
   );
 }

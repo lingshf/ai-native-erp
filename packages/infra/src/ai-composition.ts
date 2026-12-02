@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import {
   AiAssistantService,
+  AiBudgetDraftService,
+  type AiBudgetDraftReads,
   AiIntentService,
   AiInterpretService,
   type AiInterpretReads,
@@ -23,12 +25,14 @@ export interface AiSettings {
 export type AiModeReads = AiReads & {
   readonly intent: AiIntentReads;
   readonly interpret: AiInterpretReads;
+  readonly budgetDraft: AiBudgetDraftReads;
 };
 export interface ComposedAi {
   readonly aiProvider: AiStatusDto["provider"];
   readonly assistant?: AiAssistantService;
   readonly aiIntent?: AiIntentService;
   readonly aiInterpret?: AiInterpretService;
+  readonly aiBudgetDraft?: AiBudgetDraftService;
 }
 export type CopilotFactory = (options: { model: string; provider: "copilot" }) => Promise<AiPort>;
 
@@ -39,7 +43,7 @@ const copilotAdapter: CopilotFactory = async (options) =>
  * D849: picks the AI adapter. `demo` needs no model and never calls the copilot factory; `copilot`
  * still needs an explicit non-auto `AI_MODEL`. Without a database or a valid timeout, AI is off.
  * D851: draft, explain and intent share one adapter instance, hence its single call slot; so does
- * interpret (D852).
+ * interpret (D852) and budget-draft (D861).
  */
 export async function composeAiAssistant(
   settings: AiSettings,
@@ -61,6 +65,7 @@ export async function composeAiAssistant(
     assistant: new AiAssistantService(reads, port, tools, timeout),
     aiIntent: new AiIntentService(reads.intent, port, tools, timeout),
     aiInterpret: new AiInterpretService(reads.interpret, port, timeout),
+    aiBudgetDraft: new AiBudgetDraftService(reads.budgetDraft, port, timeout),
   };
 }
 
@@ -69,6 +74,7 @@ export function executorAiReads(services: {
   aiContext: Record<"draft" | "explain", (input: AiRequest) => Promise<AiContext>> & {
     intent: AiIntentReads["context"];
     interpret: AiInterpretReads["context"];
+    budgetDraft: AiBudgetDraftReads["context"];
   };
   journals: { preview: AiReads["preview"] };
   tradeDocs: { preview: AiIntentReads["invoicePreview"] };
@@ -82,5 +88,6 @@ export function executorAiReads(services: {
       invoicePreview: services.tradeDocs.preview,
     },
     interpret: { context: services.aiContext.interpret },
+    budgetDraft: { context: services.aiContext.budgetDraft },
   };
 }

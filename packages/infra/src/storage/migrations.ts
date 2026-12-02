@@ -120,6 +120,7 @@ const filenames = [
   "030-fx-unrealized-storage.sql",
   "031-company-sandbox.sql",
   "032-account-cash-flow-class.sql",
+  "033-budgets.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -137,6 +138,9 @@ export const companySandboxNames: readonly string[] = ["trigger:ledger_companies
 /** Migration 032 only adds the nullable `accounts.cash_flow_class` column (D843), no schema objects. */
 export const cashFlowClassMigrationVersion =
   filenames.indexOf("032-account-cash-flow-class.sql") + 1;
+export const budgetMigrationVersion = filenames.indexOf("033-budgets.sql") + 1;
+/** Schema objects migration 033 adds (FAMA-08). */
+export const budgetNames: readonly string[] = ["table:ma_budget_months", "table:ma_budget_lines"];
 const fxRevaluationVersions = {
   revaluation: fxRevaluationMigrationVersion,
   unrealizedStorage: fxUnrealizedStorageMigrationVersion,
@@ -562,6 +566,7 @@ export async function inspectSchema(
       ...(latest >= countsMigrationVersion ? countsNames : []),
       ...fxRevaluationObjects(latest, fxRevaluationVersions, fxRevaluationNames),
       ...(latest >= companySandboxMigrationVersion ? companySandboxNames : []),
+      ...(latest >= budgetMigrationVersion ? budgetNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");

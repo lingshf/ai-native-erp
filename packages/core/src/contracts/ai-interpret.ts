@@ -21,6 +21,8 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     category: z.string().max(40),
     currency: z.string().max(3).optional(),
   }),
+  // FAMA-08 (D861): the saved budget against the month's actual; nothing else to choose.
+  z.strictObject({ kind: z.literal("budget") }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,
