@@ -204,7 +204,9 @@ it("keeps AI candidate generation, discard and adoption nonmutating, cancels sta
   fireEvent.click(await screen.findByRole("button", { name: "新建凭证" }));
   fireEvent.change(screen.getByLabelText("记账日期"), { target: { value: "2026-01-15" } });
   fireEvent.change(screen.getByLabelText("摘要"), { target: { value: "Manual input" } });
-  fireEvent.change(screen.getByLabelText("业务描述"), { target: { value: "Synthetic revenue" } });
+  fireEvent.change(await screen.findByLabelText("业务描述"), {
+    target: { value: "Synthetic revenue" },
+  });
   const send = () => fireEvent.click(screen.getByRole("button", { name: "发送给 Copilot" }));
   send();
   await screen.findByRole("button", { name: "采纳为新草稿（仅填入）" });

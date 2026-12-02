@@ -98,6 +98,7 @@
   "packages/web/test/App.test.tsx": 1294,
   "packages/web/test/ai-invoice-fill.test.tsx": 1500,
   "packages/web/test/ai-status-panel.test.tsx": 449,
+  "packages/web/test/ai-panel-slot.test.ts": 300,
   "packages/web/test/accounts.test.tsx": 1244,
   "packages/web/test/business-events.test.tsx": 775,
   "packages/web/test/contrast.test.ts": 11,
@@ -225,5 +226,6 @@
   "packages/infra/test/application/ai-interpret-payload.test.ts": 6469,
   "packages/infra/test/http/ai-interpret.test.ts": 5526,
   "packages/web/test/ai-interpret-panel.test.tsx": 922,
-  "packages/infra/test/http/ai-interpret-gui.slow.test.ts": 25000
+  "packages/infra/test/http/ai-interpret-gui.slow.test.ts": 25000,
+  "packages/infra/test/http/ai-panel-lazy-gui.slow.test.ts": 18000
 }

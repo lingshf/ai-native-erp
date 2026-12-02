@@ -172,12 +172,19 @@
   font-size: var(--text-lg);
   line-height: var(--leading-lg);
 }
+/* AI-LAZY（D855）：面板懒加载，占位与加载后的空闲面板同高（高于最高的空闲面板），加载前后页面不跳。 */
+.journals .ai-panel {
+  min-height: 32rem;
+}
 .journals .ai-panel .ai-form {
   display: grid;
   grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
   gap: var(--space-4) var(--space-5);
 }
 @media (max-width: 599px) {
+  .journals .ai-panel {
+    min-height: 44rem;
+  }
   .journals .ai-panel .ai-form {
     grid-template-columns: minmax(0, 1fr);
   }
