@@ -46,15 +46,24 @@ flowchart LR
 
 ## 5. 启用与配置
 
-默认**关闭**（`.env.example` 中 `AI_MODEL` 为空）。三个条件全满足才启用（F27）：
+默认**关闭**（`.env.example` 中 `AI_MODEL` 为空）。`AI_PROVIDER` 选择提供方（D849）：
+
+| `AI_PROVIDER` | 含义 |
+| --- | --- |
+| 省略、空或 `copilot` | Copilot SDK，需同时满足下表条件 |
+| `demo` | **演示 AI**：按脚本给出确定的输出，不调用模型、不联网、不需要凭据或 `AI_MODEL`；用于演示和 R3 截图（D833） |
+| 其他值 | 启动失败（`RuntimeConfigurationError`，退出码 1）。以前其他值只是静默关闭 AI |
+
+Copilot 提供方三个条件全满足才启用（F27）：
 
 | 变量 | 要求 |
 | --- | --- |
 | `AI_MODEL` | 显式模型名，不能为空或 `auto`（F24：会话只允许该模型，不自动换模型） |
-| `AI_PROVIDER` | 省略或 `copilot` |
 | `AI_TIMEOUT_MS` | 1–300000 的整数，默认 30000 |
 
-另需数据库已打开（见[运维与故障排查](operations.md)的 health 说明）。上述条件不满足时不构建 AI 服务，不阻止启动，两个接口返回通用 `UNAVAILABLE`（503），手工记账不受影响（F33）。格式错误或被禁止的请求（403/405/415/400）在 503 检查之前就已拒绝。Copilot 认证不是启用条件，而是完成请求所需：服务已启用但未认证、模型不可用时，请求按下表 `unavailable` 返回 `AI_UNAVAILABLE`（503）。环境变量通用说明见[运维与故障排查](operations.md#启动与环境变量)。
+另需数据库已打开（见[运维与故障排查](operations.md)的 health 说明）。上述条件不满足时不构建 AI 服务，不阻止启动，两个接口返回通用 `UNAVAILABLE`（503），手工记账不受影响（F33）。
+
+`GET /api/v1/ai/status` 返回当前提供方 `{"provider":"off"|"copilot"|"demo"}`，不访问模型、不读业务库。界面据此显示：`off` 时 AI 面板只显示“AI 未启用”的说明和本节链接；`demo` 时面板和每个结果上都有“✦ 演示 AI · 脚本输出，非模型”标记，并提供两个示例描述。演示 AI 只认识脚本中的描述，其他描述返回“候选无效”；它同样只产生候选，从不写库。格式错误或被禁止的请求（403/405/415/400）在 503 检查之前就已拒绝。Copilot 认证不是启用条件，而是完成请求所需：服务已启用但未认证、模型不可用时，请求按下表 `unavailable` 返回 `AI_UNAVAILABLE`（503）。环境变量通用说明见[运维与故障排查](operations.md#启动与环境变量)。
 
 **Copilot 认证与环境变量（SEC-02 起，行为变化）**：AI 适配器只把 `COPILOT_GITHUB_TOKEN`（明确设置且非空时）交给 Copilot SDK，不再把服务进程的其他环境变量一并交出（F22）。以前如果靠 `GH_TOKEN`、`GITHUB_TOKEN` 或其他继承来的变量让 AI 可用，升级后 AI 可能变为不可用（`AI_UNAVAILABLE`）。迁移方法：可改为设置 `COPILOT_GITHUB_TOKEN`。这**不保证**能恢复以前所有的认证方式：令牌认证是否兼容、存量登录、`gh` 回退、代理与自定义 CA 都未验证。ERP 不再交出 `PATH` 等变量，但 Windows 系统仍会为子进程补入 `PATH` 等少量系统变量（第 3 节）。Windows 上键名不分大小写；其他平台须写成大写的 `COPILOT_GITHUB_TOKEN`。
 

@@ -46,6 +46,14 @@ export function parseRuntimeConfiguration(
   return Object.freeze({ profile, host, port });
 }
 
+export type AiProvider = "copilot" | "demo";
+/** D849: unset/empty keeps the copilot default; anything but copilot or demo stops startup. */
+export function parseAiProvider(value: string | undefined): AiProvider {
+  if (value === undefined || value === "" || value === "copilot") return "copilot";
+  if (value === "demo") return "demo";
+  throw new RuntimeConfigurationError();
+}
+
 export class LocalRuntimeInfo implements RuntimeInfoPort {
   private readonly configuration: RuntimeConfiguration;
   private readonly data: RuntimeInfo["data"];

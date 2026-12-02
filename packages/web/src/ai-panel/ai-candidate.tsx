@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { AiDraftResultDto } from "@erp/core/contracts/ai-assistant";
 import type { JournalDraftDto } from "@erp/core/contracts/journals";
 import { resources, type Language } from "../ui/index.ts";
@@ -12,6 +13,7 @@ export function AiCandidate({
   teaching,
   disabled,
   candidate,
+  badge,
   lineKeys,
   adopt,
   dismiss,
@@ -21,6 +23,7 @@ export function AiCandidate({
   teaching: boolean;
   disabled: boolean;
   candidate: AiDraftResultDto;
+  badge: ReactNode;
   lineKeys: string[];
   adopt: (draft: JournalDraftDto) => void;
   dismiss: () => void;
@@ -48,6 +51,7 @@ export function AiCandidate({
         ) : (
           <Badge tone="danger">{t("ai.invalidBadge")}</Badge>
         )}
+        {badge}
       </header>
       {candidate.status === "invalid" && (
         <CandidateIssues t={t} issues={candidate.issues} issueText={issueText} />

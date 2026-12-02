@@ -1,0 +1,72 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  AiAssistantService,
+  AiContextService,
+  JournalService,
+  MasterDataService,
+  type AiPort,
+} from "@erp/core/application";
+import { createSqliteStorage } from "../../src/storage/index.ts";
+import { createMasterDataStore } from "../../src/storage/master-data.ts";
+import { journalTools } from "../../src/storage/journals.ts";
+import { createApi } from "../../src/http/index.ts";
+
+export const aiInput = { company: "AI", month: "2026-01", prompt: "Synthetic cash revenue" };
+
+/** A migrated ledger with company AI (CNY, scale 2) behind a real local API using `port`. */
+export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo") {
+  const directory = await mkdtemp(join(tmpdir(), "erp-ai-fixture-"));
+  const filename = join(directory, "ledger.sqlite");
+  const storage = createSqliteStorage({ filename });
+  try {
+    await storage.migrate();
+  } finally {
+    await storage.close();
+  }
+  const store = createMasterDataStore({ filename });
+  const master = new MasterDataService(store);
+  await master.initialize(2026);
+  await master.createCompany({
+    code: "AI",
+    name: "Synthetic",
+    currency: "CNY",
+    scale: 2,
+    year: 2026,
+    closeMode: "annual",
+  });
+  const context = new AiContextService(store);
+  const journals = new JournalService(store, journalTools);
+  const assistant = new AiAssistantService(
+    { context: context.context.bind(context), preview: journals.preview.bind(journals) },
+    port,
+    journalTools,
+    3000,
+  );
+  const api = await createApi({
+    environment: { ERP_PORT: "0" },
+    allowPortZero: true,
+    masterData: master,
+    assistant,
+    ...(aiProvider ? { aiProvider } : {}),
+  });
+  const base = await api.listen();
+  return {
+    filename,
+    store,
+    master,
+    base,
+    send: (action: "draft" | "explain", body: unknown = aiInput) =>
+      fetch(`${base}/api/v1/ai/${action}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    async close() {
+      await api.close();
+      await store.close();
+      await rm(directory, { recursive: true, force: true });
+    },
+  };
+}

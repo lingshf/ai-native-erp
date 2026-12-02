@@ -66,6 +66,8 @@ export interface CreateApiOptions {
   readonly reports?: ApplicationServices["reports"];
   readonly closing?: ApplicationServices["closing"];
   readonly assistant?: AiAssistantService;
+  /** Reported by `GET /api/v1/ai/status`; defaults to copilot when an assistant is given. */
+  readonly aiProvider?: "off" | "copilot" | "demo";
   /** Factory-only test seam. The CLI never registers extra routes. */
   readonly registerTestRoutes?: (server: FastifyInstance) => void | Promise<void>;
 }
@@ -149,7 +151,7 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
     registerBusinessRoutes(server, options.events, boundary);
     registerReportRoutes(server, options.reports, boundary);
     registerPeriodCloseRoutes(server, options.closing, boundary);
-    registerAiRoutes(server, options.assistant, boundary);
+    registerAiRoutes(server, options.assistant, boundary, options.aiProvider);
     registerTradeDocumentRoutes(server, options.tradeDocs, boundary);
     registerTradeQuoteRoutes(server, options.tradeQuotes, boundary);
     registerInventoryRoutes(server, options.inventory, boundary);
