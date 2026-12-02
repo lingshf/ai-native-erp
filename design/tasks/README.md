@@ -980,7 +980,7 @@ M1-R3（#78）、M1-R4（#81）已完成。
 | [FX-07](FX-07-fx-revaluation.md) | 外币：迁移 C（028）、重估三范围、`FX` 适配器、核对计入 `FX`（D793） | 迁移 + 服务 + 契约 + HTTP | P2 | FX-06 合并；D685 串行 | 迁移 028、`application/fx-revaluation*.ts`、`posting-adapters.ts`、`journals.ts`、`trade-reporting-reconciliation.ts`、`infra/src/storage/fx-revaluation.ts`、`http/fx-revaluation.ts` | 028 | 不需要 | done | [#560](https://github.com/lingshf/ai-native-erp/pull/560)（`eaa10ac`） |
 | [FX-08](FX-08-fx-documents-revaluation-ui.md)a | 外币：外币金额按币种精度显示、发票明细显示汇率与会计币金额、账龄按币种分组、放开外币项操作，退役 FX-05 过渡显示（D821） | 页面 | P2 | FX-06、FX-07（均已合并） | `packages/web/src/trade-money.ts` 与引用它的 trade 视图、`ui/fx-interim-labels.ts`（删除）、`action-currency-gate.ts`、`fx/use-currency-scale.ts`（新）、`trade-labels.ts`、`scripts/test-shard-weights.json`（测试改名）、e2e | 不加 | 需要（R3，D442） | done（打包放行 D824） | [#587](https://github.com/lingshf/ai-native-erp/pull/587)（`f4882f8`） |
 | [FX-08](FX-08-fx-documents-revaluation-ui.md)b | 外币：发票、订单、结算、预收付录入选币种与汇率行，报价转订单放开外币；服务端 `GET /trade/open-items` 加可选 `currency` 过滤（D821） | 页面 + 契约 | P2 | FX-08a 合并（共用文件，串行） | `trade-fx/`（新）、发票/订单/结算/预收付录入、`openItemQuerySchema`、trade-documents `openItems` 应用与存储、`trade-labels.ts`、`scripts/test-shard-weights.json`、e2e | 不加 | 需要（R3，D442） | in progress | — |
-| [FX-08](FX-08-fx-documents-revaluation-ui.md)c | 外币：重估页 `/fx-revaluations`（设置、现金科目、预览/确认、历史与明细、取消）；服务端新增 `GET /account-currencies` 列表（D821） | 页面 + HTTP | P2 | FX-06、FX-07（均已合并）；与 08a、08b 可并行 | `FxRevaluation*.tsx`（新）、`App.tsx`、`labels.ts`、`App.test.tsx`、`scripts/test-shard-weights.json`、`account-currencies` 读接口、e2e；不碰重估服务与存储；权重文件与 08a、08b、INV-18 共用（以 main 为底只覆写自己的键） | 不加 | 需要（R3，D442） | in progress（D826、D827 由本切片的 PR 登记） | — |
+| [FX-08](FX-08-fx-documents-revaluation-ui.md)c | 外币：重估页 `/fx-revaluations`（设置、现金科目、预览/确认、历史与明细、取消）；服务端新增 `GET /account-currencies` 列表（D821） | 页面 + HTTP | P2 | FX-06、FX-07（均已合并）；与 08a、08b 可并行 | `FxRevaluation*.tsx`（新）、`App.tsx`、`labels.ts`、`App.test.tsx`、`scripts/test-shard-weights.json`、`account-currencies` 读接口、e2e；不碰重估服务与存储；权重文件与 08a、08b、INV-18 共用（以 main 为底只覆写自己的键） | 不加 | 需要（R3，D442） | done（D826、D827） | [#591](https://github.com/lingshf/ai-native-erp/pull/591)（`0739cc1`） |
 | [FX-13](FX-13-fx-accounting-totals.md)a | 外币：账龄行与按币种合计加会计币余额、报表加跨币种会计币总额（补 §11.2 差异，D821、D828） | 服务 + 契约 + 页面 | P3 | FX-08a（已合并） | `contracts/trade-reporting.ts`、`trade-reporting-projection.ts`、`trade-reporting-rows.ts`、`trade-reporting.ts`、`trade-reports/` 页面、`ui/trade-report-labels.ts` | 不加 | 需要（R3，D442） | todo（可派） | — |
 | [FX-13](FX-13-fx-accounting-totals.md)b | 外币：重估运行列表加对象数与收益、损失合计，预览可翻页（补 §11.2 差异，D821、D828） | 服务 + 契约 + 页面 | P3 | FX-08c 合并（共用重估页文件） | `contracts/fx-revaluation.ts`、`application/fx-revaluation.ts`、`storage/fx-revaluation-runs.ts`、`http/fx-revaluation.ts`、08c 的重估页与 `fx-revaluation-labels.ts`、`bench/fx.ts` | 不加 | 需要（R3，D442） | todo（等 FX-08c） | — |
 | FX-14（任务书待写） | 外币：已实现损益的方向由服务端给标记，修正 AP 贷方余额冲销等情形的显示方向（#587 记下的偏差，D828） | 契约 + 页面 | P3 | FX-08a（已合并） | 已实现差额的契约与贸易页面的显示（开写任务书时定） | 不加 | 待定 | todo（未排期） | — |
@@ -1010,13 +1010,13 @@ M1-R3（#78）、M1-R4（#81）已完成。
 | [FAMA-04](FAMA-teaching-scenarios.md#fama-04-现金流量表直接法) | 教学样例：现金流量表直接法（FA-3，D843） | 迁移 + 报表 | P1 | FAMA-02 迁移合并 | 迁移、`domain/reports.ts`、报表页 | 032（D847） | 合并后需要 | todo | — |
 | [FAMA-05..08](FAMA-teaching-scenarios.md#6-切片按优先级) | 教学样例：商品流通端到端、分摊与部门损益、标准成本差异、预算与实际 | 见任务书 | P2 | 见任务书 | 见任务书 | FAMA-08 占 033 | 需要 | todo | — |
 
-### S37 下一批可派（main `ea12010`，D831）
+### S37 下一批可派（main `0739cc1`，FX-08c 已合并，D831）
 
 1. **AI-01 演示适配器**：不加迁移；冲突域见上表；与 FX-08b、FX-08c 不相交；需要 R3。
 2. **AI-02 意图后端**：不加迁移；与 AI-01 只共用 `infra/src/main.ts`，后合并者 rebase；不改 web。
 3. **FAMA-01 样例数据与 FA-1 端到端**：不加迁移；只加样例数据与测试；界面 AI 步骤用 AI-01 的演示适配器，AI-01 合并后再合并。
 
-其后：AI-04（AI-01 后）→ FAMA-03；FX-08b/08c 合并后 AI-03、AI-05、FAMA-02。FX-13a、OPS-02 仍可派，排在上面三项之后。
+其后：AI-04（AI-01 后）→ FAMA-03；FX-08b 合并后 AI-03；AI-04 后 AI-05、FAMA-02（FX-08c 已合并）；FX-13b 不再等 08c。FX-13a、OPS-02 仍可派，排在上面三项之后。
 
 ### 下一批可派（FX-08a 合并后，main `f4882f8`）
 
