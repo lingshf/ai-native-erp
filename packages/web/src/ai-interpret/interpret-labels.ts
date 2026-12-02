@@ -19,7 +19,7 @@ export const interpretLabels = {
       statements: {
         summary: "本次发送给 AI 的数据：本页各报表分组的合计与利润",
         detail:
-          "你的追问（原文，至多 500 字）与教学模式开关；公司代码、名称、本位币与金额小数位；所选月份与上月；试算阶段；各报表分组的期初、本期、期末合计（至多 30 组）；本月与上月利润。不发科目明细、凭证与往来单位。",
+          "你的追问（原文，至多 500 字）、教学模式开关与界面语言；公司代码、名称、本位币与金额小数位；所选月份与上月；试算阶段；各报表分组的期初、本期、期末合计（至多 30 组）；本月与上月利润。不发科目明细、凭证与往来单位。",
       },
     },
   },
@@ -45,7 +45,7 @@ export const interpretLabels = {
       statements: {
         summary: "Data sent to AI: this page's report-group totals and profit",
         detail:
-          "Your question (verbatim, up to 500 characters) and the teaching-mode flag; company code, name, currency and amount scale; the selected month and the month before; the trial stage; each report group's opening, activity and closing totals (up to 30 groups); profit for this month and the month before. No account detail, journals or parties are sent.",
+          "Your question (verbatim, up to 500 characters), the teaching-mode flag and the interface language; company code, name, currency and amount scale; the selected month and the month before; the trial stage; each report group's opening, activity and closing totals (up to 30 groups); profit for this month and the month before. No account detail, journals or parties are sent.",
       },
     },
   },

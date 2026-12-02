@@ -73,6 +73,9 @@ export function CompanyReports({
       ...fields,
     });
   const ledger = location.pathname === "/ledger";
+  // D852 ①: a pinned (watermarked) report may show older figures than the current balances AI
+  // reads, so interpretation is offered only on the live report.
+  const interpretable = !ledger && valid && !params.has("watermark");
   const refresh = () => {
     setConflict(null);
     void client.resetQueries({ queryKey: ["ledger-live", company.code] });
@@ -96,8 +99,7 @@ export function CompanyReports({
         change={change}
         onRefresh={refresh}
         aiAction={
-          !ledger &&
-          valid &&
+          interpretable &&
           month && (
             <InterpretButton
               key={`${month}:${stage}`}

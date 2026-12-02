@@ -14,7 +14,7 @@ export const interpretBody = (overrides: object = {}) => ({
   ...overrides,
 });
 
-const step = (id: string, date: string, debit: string, credit: string, amount: string) => ({
+export const step = (id: string, date: string, debit: string, credit: string, amount: string) => ({
   id,
   date,
   description: `Synthetic ${id}`,

@@ -1,6 +1,7 @@
 // AI-04 AC5 (D836, D852): the report page's "✦ AI interpret" panel in real Chrome. Off: only the
 // setup guide, question and send disabled, Esc returns focus to the button. Demo: badge, the data
-// disclosure, and the fixed scripted answer sent for the page's company, month and stage.
+// disclosure, and the fixed scripted answer sent for the page's company, month and stage. Pinned:
+// a watermarked report never offers AI, since AI reads current balances (D852 ①).
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
@@ -9,6 +10,8 @@ import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
 import { button, type Phase, runCase, visible } from "../support/business-events-gui.ts";
 import { seedIntentFile } from "../support/ai-intent-file.ts";
+import { step } from "../support/ai-interpret.ts";
+import { httpCall, postStep, trialReport } from "../support/textbook-http.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
 
@@ -71,6 +74,8 @@ test("demo: the scripted answer for the page's scope, with the badge and the dis
     await openPanel(page, demo);
     await visible(panel(page).getByText(status.demo).first());
     await visible(panel(page).getByText(text.scopes.statements.summary));
+    await panel(page).getByText(text.scopes.statements.summary).click();
+    await visible(panel(page).getByText(/教学模式开关与界面语言/u));
     await panel(page).getByLabel(text.question).fill("  本月利润为什么是零？ ");
     const [sent] = await Promise.all([
       page.waitForRequest((request) => request.url().endsWith("/api/v1/ai/interpret")),
@@ -89,5 +94,23 @@ test("demo: the scripted answer for the page's scope, with the badge and the dis
     await visible(answer.getByText(status.demo));
     await visible(answer.getByText(text.boundary));
     assert.equal(await answer.getByText(/会计原理/u).count(), 0);
+  });
+}, 60_000);
+
+test("pinned: no AI on a watermarked report, even after a later posting; refresh brings it back", async () => {
+  await runCase(zhRed("ai-interpret-pinned"), async (page) => {
+    const call = httpCall(demo);
+    const live = await trialReport(call, "DEFAULT", "2026-01", "adjusted");
+    const pinned = `${REPORT}&watermark=${live.watermark}&accountRevision=${live.accountRevision}`;
+    await page.goto(`${demo}${pinned}`);
+    await visible(page.getByText(`账簿水位: ${live.watermark}`));
+    assert.equal(await button(page, "✦ AI 解读").count(), 0);
+    await postStep(call, "DEFAULT", step("PIN", "2026-01-20", "1000", "4000", "100.00"));
+    await page.reload();
+    await visible(button(page, "刷新为最新账簿"));
+    assert.equal(await button(page, "✦ AI 解读").count(), 0);
+    await button(page, "刷新为最新账簿").click();
+    await visible(button(page, "✦ AI 解读"));
+    assert.equal(new URL(page.url()).hash.includes("watermark"), false);
   });
 }, 60_000);
