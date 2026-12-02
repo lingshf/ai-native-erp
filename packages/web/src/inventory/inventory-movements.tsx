@@ -3,6 +3,7 @@ import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import type { InventoryText } from "../ui/inventory-labels.ts";
 import { formatMinor } from "../reports-data.ts";
+import { countHref, invoiceHref } from "./counts/count-link.ts";
 import { formatMicros } from "./inventory-format.ts";
 import { Paged } from "./paged.tsx";
 import { useInventoryMovements } from "./use-inventory.ts";
@@ -14,9 +15,6 @@ type MovementProps = {
   product: string;
   asOf: string;
 };
-
-const invoiceHref = (company: string, documentId: string) =>
-  `#/trade-invoices?${new URLSearchParams({ company, invoice: documentId })}`;
 
 function MovementRow({
   company,
@@ -31,7 +29,7 @@ function MovementRow({
       <td>{t(`inv.kind.${line.kind}`)}</td>
       <td>
         {line.documentId === null ? (
-          line.countNumber
+          line.countId && <a href={countHref(company.code, line.countId)}>{line.countNumber}</a>
         ) : (
           <a href={invoiceHref(company.code, line.documentId)}>
             {line.side} · {line.externalNo}

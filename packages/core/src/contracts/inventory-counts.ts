@@ -121,10 +121,16 @@ export const inventoryCountLinePageSchema = z.strictObject({
   items: z.array(inventoryCountLineSchema).max(500),
   nextCursor: lineNo.nullable(),
 });
+const directionTotal = z.strictObject({
+  lines: z.number().int().min(0),
+  costMinor: z.number().int().min(0),
+});
 /** §16.9: what approve or cancel would post; `journal` is null when nothing carries cost. */
 export const inventoryCountPreviewSchema = z.strictObject({
   fingerprint,
   journal: journalPlanSchema.nullable(),
+  /** D823: shortage and surplus line counts and costs, from the same postings as the journal. */
+  summary: z.strictObject({ shortage: directionTotal, surplus: directionTotal }),
 });
 
 export type InventoryCountSubmitInput = z.infer<typeof inventoryCountSubmitSchema>;

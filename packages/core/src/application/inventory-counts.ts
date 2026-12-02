@@ -20,6 +20,7 @@ import {
 import type {
   ApproveInventoryCount,
   CancelInventoryCount,
+  CountPreviewSummary,
   InventoryCountEventKind,
   InventoryCountLine,
   InventoryCountLinesQuery,
@@ -152,10 +153,20 @@ export class InventoryCountService {
   }
 }
 
-const previewOf = ({ fingerprint, journal }: CountPlan): InventoryCountPreview => ({
+const previewOf = ({ fingerprint, journal, summary }: CountPlan): InventoryCountPreview => ({
   fingerprint,
   journal,
+  summary,
 });
+type Moved = { readonly kind: "shortage" | "surplus"; readonly costMinor: number };
+/** D823: lines and cost per direction, counted from what approve or cancel actually moves. */
+function summaryOf(moved: readonly Moved[]): CountPreviewSummary {
+  const total = (kind: Moved["kind"]) => {
+    const side = moved.filter((item) => item.kind === kind);
+    return { lines: side.length, costMinor: side.reduce((sum, item) => sum + item.costMinor, 0) };
+  };
+  return { shortage: total("shortage"), surplus: total("surplus") };
+}
 const eventOf = (
   count: InventoryCountRecord,
   kind: InventoryCountEventKind,
@@ -234,6 +245,7 @@ async function planApproval(
     accountingDate: day,
     preview,
     journal: preview?.plan ?? null,
+    summary: summaryOf(postings),
     fingerprint: deps.tools.hash([
       "inventory-count-approve-v1",
       count.countId,
@@ -357,6 +369,12 @@ async function planCancel(
     accountingDate: day,
     preview,
     journal: preview?.plan ?? null,
+    summary: summaryOf(
+      movements.map((movement) => ({
+        kind: movement.kind === "count_surplus" ? "surplus" : "shortage",
+        costMinor: movement.costMinor,
+      })),
+    ),
     fingerprint: deps.tools.hash([
       "inventory-count-cancel-v1",
       count.countId,

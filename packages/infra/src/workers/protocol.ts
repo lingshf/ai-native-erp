@@ -13,12 +13,21 @@ import type {
   TradeInventoryReason,
 } from "@erp/core/application";
 
-/** The only inventory rejection values that cross the worker boundary (INV-03, INV-11). */
+/** The only inventory rejection values that cross the worker boundary (INV-03, INV-11, INV-17). */
 const INVENTORY_ERROR_PARAMS = [
   "earliestDate",
   "laterDocuments",
   "laterCredits",
+  "laterCounts",
   "product",
+  "productState",
+  "products",
+  "total",
+  "account",
+  "state",
+  "action",
+  "lines",
+  "limit",
   "availableQuantity",
   "requiredQuantity",
   "available",

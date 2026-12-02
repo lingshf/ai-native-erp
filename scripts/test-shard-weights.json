@@ -123,7 +123,7 @@
   "packages/infra/test/trade-quotes-migration.test.ts": 1192,
   "packages/web/test/trade-quotes.test.tsx": 1763,
   "packages/infra/test/http/inventory.test.ts": 1500,
-  "packages/infra/test/http/inventory-counts.test.ts": 5000,
+  "packages/infra/test/http/inventory-counts.test.ts": 10366,
   "packages/web/test/inventory.test.tsx": 6700,
   "packages/infra/test/application/trade-order-stock-invoicing.test.ts": 3000,
   "packages/web/test/trade-orders-stock.test.tsx": 1200,
@@ -184,5 +184,9 @@
   "packages/infra/test/fx-unrealized-storage-migration.test.ts": 8000,
   "packages/infra/test/fx-unrealized-storage.test.ts": 30000,
   "packages/infra/test/fx-reconciliation-revaluation.test.ts": 2000,
-  "packages/infra/test/http/fx-revaluation.test.ts": 10500
+  "packages/infra/test/http/fx-revaluation.test.ts": 10500,
+  "packages/infra/test/http/inventory-counts-gui.slow.test.ts": 8489,
+  "packages/web/test/inventory-counts.test.tsx": 1650,
+  "packages/web/test/inventory-counts-rejection.test.tsx": 25,
+  "packages/web/test/inventory-counts-date.test.tsx": 1100
 }

@@ -235,4 +235,52 @@ describe("INV-17b wiring", () => {
     );
     expect(journal).toEqual({ id: event.journal_id });
   });
+
+  it("D823: the previews carry shortage and surplus line counts and costs, zero-cost lines included", async () => {
+    await stock();
+    await overApi(env, async (call) => {
+      await submitOverHttp(call, "count-1", [counted("BOLT", "8"), counted("NUT", "11", "0")]);
+      const summaryOf = async (action: string, body: object) =>
+        inventoryCountPreviewSchema.parse(
+          (await call("POST", countPath("count-1", action), body)).body,
+        ).summary;
+      const side = (lines: number, costMinor: number) => ({ lines, costMinor });
+      const summary = { shortage: side(1, 200), surplus: side(1, 0) };
+      expect(await summaryOf("approve/preview", approval)).toEqual(summary);
+      expect((await approveOverHttp(call, "count-1")).status).toBe(200);
+      const cancellation = { company: COUNT_COMPANY, accountingDate: "2026-06-04" };
+      expect(await summaryOf("cancel/preview", cancellation)).toEqual(summary);
+    });
+  });
+
+  it("the production workers keep the count rejection params (products, total, account, state)", async () => {
+    await stock();
+    const raw = new Database(env.ledger.filename);
+    try {
+      raw.exec("UPDATE trade_products SET shrinkage_account=NULL WHERE code='BOLT'");
+    } finally {
+      raw.close();
+    }
+    await overApi(env, async (call) => {
+      await submitOverHttp(call, "count-1", [counted("BOLT", "9")]);
+      const preview = await call("POST", countPath("count-1", "approve/preview"), approval);
+      expect(expectRefusal(preview, "lines", "INVENTORY_COUNT_ACCOUNT_MISSING")).toEqual({
+        reason: "INVENTORY_COUNT_ACCOUNT_MISSING",
+        products: "BOLT",
+        total: "1",
+        account: "shrinkage",
+      });
+      await submitOverHttp(call, "count-2", [counted("NUT", "10")]);
+      expect((await approveOverHttp(call, "count-2")).status).toBe(200);
+      const late = await call("POST", countPath("count-2", "reject"), {
+        company: COUNT_COMPANY,
+        reason: "late",
+      });
+      expect(expectRefusal(late, "countId", "INVENTORY_COUNT_STATE")).toEqual({
+        reason: "INVENTORY_COUNT_STATE",
+        state: "posted",
+        action: "reject",
+      });
+    });
+  });
 });
