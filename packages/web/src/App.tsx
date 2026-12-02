@@ -78,10 +78,10 @@ const Companies = lazy(() =>
   import("./companies/Companies.tsx").then((module) => ({ default: module.Companies })),
 );
 const Cvp = lazy(() => import("./management/Cvp.tsx").then((module) => ({ default: module.Cvp })));
-const SandboxBanner = lazy(() =>
-  import("./companies/sandbox-banner.tsx").then((module) => ({ default: module.SandboxBanner })),
-);
-const CompanySwitch = lazy(() => import("./companies/app-company-switch.tsx"));
+// The sandbox banner and the app-bar company switch share one chunk and one preload entry.
+const appBar = () => import("./companies/sandbox-banner.tsx");
+const SandboxBanner = lazy(() => appBar().then((bar) => ({ default: bar.SandboxBanner })));
+const CompanySwitch = lazy(() => appBar().then((bar) => ({ default: bar.AppCompanySwitch })));
 
 export function App() {
   const [client] = useState(

@@ -10,9 +10,9 @@ const words = { zh: "当前公司", en: "Current company" } as const;
  * FAMA-02c (D842): the app bar's company. A switch first asks the open page's leave guard; then it
  * keeps the page but replaces the whole query with `?company=` (ids, filters and months belong to
  * the previous company) and `onSwitch` remounts the page, so no draft carries over. Lazy, like the
- * sandbox banner, so the first screen only gains the import.
+ * sandbox banner and loaded through its module, so it adds no file of its own to the first-screen preload map.
  */
-export default function AppCompanySwitch({
+export function AppCompanySwitch({
   language,
   onSwitch,
 }: {
