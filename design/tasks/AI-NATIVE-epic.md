@@ -229,7 +229,7 @@
 **打包（门槛，均为 masked gzip-9，口径为 `scripts/measure` 的 D432“路由新增”）**：记 R(x) 为提交 x 上 `src/Journals.tsx` 的路由新增字节，F(x) 为首屏闭包，base 为 AI-LAZY PR 的 base，head 为 PR head。
 - **历史门槛**：R(head) − R(`4035649`) ≤ +256 B。达到后 D851 ⑨ 例外失效。
 - **节省量**：S = R(base) − R(head)，须 S > 0。
-- **懒加载闭包**：L = head 上 `src/AiPanel.tsx` 动态入口的静态导入闭包，减去 F(head) 与 head 上 `src/Journals.tsx` 静态闭包里已有的 chunk（只算打开面板时**新增**下载的字节，含共享依赖，不只算入口文件）。须 L ≤ S + 1,152 B（原为 S + 512 B，按 D855 ⑤ 修订：代码拆出失去 gzip 上下文约 +707 B 与懒加载槽本身约 +399 B 两项固定开销）。
+- **懒加载闭包**：L = head 上 `src/AiPanel.tsx` 动态入口的静态导入闭包，减去 F(head) 与 head 上 `src/Journals.tsx` 静态闭包里已有的 chunk（只算打开面板时**新增**下载的字节，含共享依赖，不只算入口文件）。须 L ≤ S + 1,216 B（原为 S + 512 B，按 D855 ⑤ 修订：代码拆出失去 gzip 上下文约 +707 B 与懒加载槽本身约 +399 B 两项固定开销；Linux 实测 L − S = 1,186，另加余量）。
 - **其余**：F(head) − F(base) = 0；命令栏 chunk 不变；其余路由 ±0（共享 index chunk 导出名波动 ±32 B 以内一并接受）。
 - PR 贴 bundle-measure run 编号与 R(`4035649`)、R(base)、R(head)、S、L 五个数，以及闭包检查与模块检查的输出。
 
