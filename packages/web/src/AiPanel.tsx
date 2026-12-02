@@ -6,6 +6,7 @@ import { AiCandidate } from "./ai-panel/ai-candidate.tsx";
 import { AiExplanation } from "./ai-panel/ai-explanation.tsx";
 import { AiForm, AiSendActions } from "./ai-panel/ai-form.tsx";
 import { AiDemoExamples, AiOffNote, DemoBadge } from "./ai-panel/ai-provider.tsx";
+import { aiStatusLabels } from "./ai-panel/ai-status-labels.ts";
 import { AiErrorBar, AiStatusBar } from "./ai-panel/ai-status-bars.tsx";
 import type { T } from "./ai-panel/ai-text.ts";
 import { useAiRequest } from "./ai-panel/use-ai-request.ts";
@@ -61,6 +62,7 @@ function AiWorkspace({
   demo,
 }: Parameters<typeof AiPanel>[0] & { t: T; badge: ReactNode; demo: boolean }) {
   const ai = useAiRequest({ company, month, teaching, disabled });
+  const demoText = demo ? aiStatusLabels[language] : undefined;
   const idle =
     !ai.pending &&
     !ai.cancelled &&
@@ -70,7 +72,7 @@ function AiWorkspace({
   return (
     <>
       <MessageBar tone="info">
-        <strong>{t("ai.boundary")}</strong> {t("ai.disclosure")}
+        <strong>{t("ai.boundary")}</strong> {demoText?.disclosure ?? t("ai.disclosure")}
       </MessageBar>
       <AiForm
         t={t}
@@ -88,6 +90,7 @@ function AiWorkspace({
       <AiSendActions
         t={t}
         pending={ai.pending}
+        sendLabel={demoText?.send ?? t("ai.send")}
         sendDisabled={ai.pending || disabled || !ai.prompt.trim() || !ai.monthValid}
         send={ai.send}
         cancel={ai.cancel}

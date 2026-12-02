@@ -71,17 +71,19 @@ it.each(["zh", "en"] as const)(
     serve({ provider: "demo", modes: ["draft", "explain"] });
     panel(language);
     const region = screen.getByRole("region", { name: label(language, "ai.title") });
-    const badge = aiStatusLabels[language].demo;
+    const { demo: badge, send, disclosure } = aiStatusLabels[language];
     expect(await within(region).findByText(badge)).toBeTruthy();
+    expect(region.textContent).toContain(disclosure);
+    expect(region.textContent).not.toContain("Copilot");
     fireEvent.click(screen.getByRole("button", { name: aiDemoExamples[language][0] }));
     expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe(
       aiDemoExamples[language][0],
     );
-    fireEvent.click(screen.getByRole("button", { name: label(language, "ai.send") }));
+    fireEvent.click(screen.getByRole("button", { name: send }));
     const result = (await screen.findByText(/Demo: rent paid in cash/)).closest("article");
     expect(result && within(result).getByText(badge)).toBeTruthy();
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "explain" } });
-    fireEvent.click(screen.getByRole("button", { name: label(language, "ai.send") }));
+    fireEvent.click(screen.getByRole("button", { name: send }));
     const explanation = (await screen.findByText("Demo explanation: fixed")).closest("article");
     expect(explanation && within(explanation).getByText(badge)).toBeTruthy();
     expect(screen.getAllByText(badge)).toHaveLength(2);
@@ -97,6 +99,7 @@ it("keeps today's form without a badge when the status is copilot or cannot be r
     );
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(screen.getByRole("textbox")).toBeTruthy();
+    expect(screen.getByRole("button", { name: label("en", "ai.send") })).toBeTruthy();
     expect(screen.queryByText(aiStatusLabels.en.demo)).toBeNull();
     expect(screen.queryByText(aiStatusLabels.en.guide)).toBeNull();
     expect(screen.queryByRole("option", { name: label("en", "ai.explain") })).toBeNull();
