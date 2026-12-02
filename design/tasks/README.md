@@ -1009,7 +1009,7 @@ M1-R3（#78）、M1-R4（#81）已完成。
 | [FAMA-02a](FAMA-teaching-scenarios.md#fama-02a-沙盒标记与服务端保护迁移-031) | 教学样例：公司沙盒标记、建公司接口收 `sandbox`、迁移入口服务端拒绝沙盒目标（D842；无界面，D848 例外） | 迁移 + 服务 | P1 | FAMA-01 | 迁移、主数据契约与存储、`legacy-import.ts` | 031（D847） | 合并后需要（迁移） | done（实现取舍 D850；bundle 例外 D850 ⑤：共享契约块 `_master-data.js` +31 B gz，22 个引用路由各 +31 B，首屏 0，TL 接受） | [#599](https://github.com/lingshf/ai-native-erp/pull/599)（`96b5297`） |
 | [FAMA-02b](FAMA-teaching-scenarios.md#fama-02b-公司页与教学样例公司) | 教学样例：公司页、新建公司、沙盒提示条、一键生成教学样例公司 + “AI 讲解”（D842） | 服务 + 页面 | P1 | FAMA-02a、AI-04 | `web/src/companies/*`、样例生成端点 | 不加 | 需要（R3） | in review（D856） | [#606](https://github.com/lingshf/ai-native-erp/pull/606) |
 | [FAMA-02c](FAMA-teaching-scenarios.md#fama-02c-全局切换与草稿隔离) | 教学样例：应用栏全局切换、共用公司选择框、切换时草稿与候选隔离（D842） | 页面 | P1 | FAMA-02b、AI-02、**AI-LAZY（合并门槛：AI-LAZY 须先合并，共用 `company-journals.tsx`）** | `App.tsx`、各页公司选择框、`ai-handoff.ts` | 不加 | 需要 | todo | — |
-| [FAMA-03](FAMA-teaching-scenarios.md#fama-03-本量利) | 教学样例：本量利（MA-1） | 服务 + 页面 | P1 | AI-04 | 管理会计子路径契约、`web/src/management/*` | 不加 | 需要 | in review（D857） | — |
+| [FAMA-03](FAMA-teaching-scenarios.md#fama-03-本量利) | 教学样例：本量利（MA-1） | 服务 + 页面 | P1 | AI-04 | 管理会计子路径契约、`web/src/management/*` | 不加 | 需要 | in review（D857） | [#608](https://github.com/lingshf/ai-native-erp/pull/608) |
 | [FAMA-04](FAMA-teaching-scenarios.md#fama-04-现金流量表直接法) | 教学样例：现金流量表直接法（FA-3，D843） | 迁移 + 报表 | P1 | FAMA-02a 合并并跑完 R3（D685）、AI-04 | 迁移、`domain/reports.ts`、报表页 | 032（D847） | 合并后需要 | todo | — |
 | [FAMA-05..08](FAMA-teaching-scenarios.md#6-切片按优先级) | 教学样例：商品流通端到端、分摊与部门损益、标准成本差异、预算与实际 | 见任务书 | P2 | 见任务书 | 见任务书 | FAMA-08 占 033 | 需要 | todo | — |
 
