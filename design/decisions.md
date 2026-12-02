@@ -859,36 +859,36 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D827 | 表 | FX-08c 的 D695 一次性放行，按确切基线 f4882f8 测量（masked gzip-9）：首屏 ≤ +12… | [design/tasks/S36.md:244](tasks/S36.md) |
 | D828 | 表 | FX-13 任务书：① 拆为两片——FX-13a 账龄（行加 `remainingAccGrossMinor`、按币种合… | [design/tasks/S36.md:245](tasks/S36.md) |
 | D829 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
-| D830 | 表 | FX-08b 包体与实现取舍（TL 定方案 C，先 B 后 C）：① 先瘦身——币种列表、汇率行、外币文案与外币金额展示… | [design/tasks/S37.md:27](tasks/S37.md)；[design/tasks/S37.md:27](tasks/S37.md)；[design/tasks/S37.md:27](tasks/S37.md) |
-| D831 | 表 | S37 目标顺序：① AI-native | [design/tasks/S37.md:28](tasks/S37.md)；[design/tasks/S37.md:28](tasks/S37.md)；[design/tasks/S37.md:28](tasks/S37.md) |
-| D832 | 表 | AI 共同安全边界，适用于每个 AI 切片：只给候选、零业务写入 | [design/tasks/S37.md:29](tasks/S37.md)；[design/tasks/S37.md:29](tasks/S37.md)；[design/tasks/S37.md:29](tasks/S37.md) |
-| D833 | 表 | 演示适配器 `AI_PROVIDER=demo`：确定性脚本输出、不需 `AI_MODEL`、不访问网络、常驻“演示 A… | [design/tasks/S37.md:30](tasks/S37.md)；[design/tasks/S37.md:30](tasks/S37.md)；[design/tasks/S37.md:30](tasks/S37.md) |
-| D834 | 表 | 意图端点 `POST /api/v1/ai/intent` 与起草端点分开：结果为 `candidate`、`inval`… | [design/tasks/S37.md:31](tasks/S37.md)；[design/tasks/S37.md:31](tasks/S37.md)；[design/tasks/S37.md:31](tasks/S37.md) |
-| D835 | 表 | 候选跨页填入表单只经内存模块 `web/src/ai-handoff.ts`（AI-02 引入），单次取用、带公司代码，… | [design/tasks/S37.md:32](tasks/S37.md)；[design/tasks/S37.md:32](tasks/S37.md)；[design/tasks/S37.md:32](tasks/S37.md) |
-| D836 | 表 | 新的“AI 解读”是业务功能，教学模式关闭时仍可用，开启时多一段会计原理；凭证面板原有“解释”仍按 D563 | [design/tasks/S37.md:33](tasks/S37.md)；[design/tasks/S37.md:33](tasks/S37.md)；[design/tasks/S37.md:33](tasks/S37.md) |
-| D837 | 表 | AI 界面一律懒加载 | [design/tasks/S37.md:34](tasks/S37.md)；[design/tasks/S37.md:34](tasks/S37.md)；[design/tasks/S37.md:34](tasks/S37.md) |
-| D838 | 表 | AI 与教学样例界面的 R3 截图矩阵：zh-red 1440、en-green 1440、zh-red 390，涉及解… | [design/tasks/S37.md:35](tasks/S37.md)；[design/tasks/S37.md:35](tasks/S37.md)；[design/tasks/S37.md:35](tasks/S37.md) |
-| D839 | 表 | 首页洞见由确定性查询计算，不调用 AI；AI 只对单条洞见做解读，且只发送该条的数字与类别 | [design/tasks/S37.md:36](tasks/S37.md)；[design/tasks/S37.md:36](tasks/S37.md)；[design/tasks/S37.md:36](tasks/S37.md) |
-| D840 | 表 | 教学样例依据：OpenStax 财务会计、管理会计两卷（CC BY-NC-SA 4.0）、《初级会计实务》、注册会计师《… | [design/tasks/S37.md:37](tasks/S37.md)；[design/tasks/S37.md:37](tasks/S37.md)；[design/tasks/S37.md:37](tasks/S37.md) |
-| D841 | 表 | 样例数据放在 `@erp/core/textbook`（只供服务端），一份数据同时供端到端测试与样例生成器使用 | [design/tasks/S37.md:38](tasks/S37.md)；[design/tasks/S37.md:38](tasks/S37.md)；[design/tasks/S37.md:38](tasks/S37.md) |
-| D842 | 表 | 实体：公司加 `sandbox` 标记（迁移 031） | [design/tasks/S37.md:39](tasks/S37.md)；[design/tasks/S37.md:39](tasks/S37.md)；[design/tasks/S37.md:39](tasks/S37.md) |
-| D843 | 表 | 现金流量表直接法（基础）：科目可选覆盖分类（迁移 032），为空时按 `reportGroup` 默认（固定资产 → 投… | [design/tasks/S37.md:40](tasks/S37.md)；[design/tasks/S37.md:40](tasks/S37.md)；[design/tasks/S37.md:40](tasks/S37.md) |
-| D844 | 表 | 管理会计计算（本量利、标准成本差异、分摊）是只读端点、不保存 | [design/tasks/S37.md:41](tasks/S37.md)；[design/tasks/S37.md:41](tasks/S37.md)；[design/tasks/S37.md:41](tasks/S37.md) |
-| D845 | 表 | 分摊尾差按最大余数法，并列时给最后一行；按维度损益另列“未分配”，各列合计等于总利润 | [design/tasks/S37.md:42](tasks/S37.md)；[design/tasks/S37.md:42](tasks/S37.md)；[design/tasks/S37.md:42](tasks/S37.md) |
-| D846 | 表 | 预算按公司 × 月 × 科目存储（迁移 033，修订号乐观锁） | [design/tasks/S37.md:43](tasks/S37.md)；[design/tasks/S37.md:43](tasks/S37.md)；[design/tasks/S37.md:43](tasks/S37.md) |
-| D847 | 表 | 本 Sprint 迁移顺序：031（FAMA-02 公司沙盒）→ 032（FAMA-04 现金流量分类）→ 033（FA… | [design/tasks/S37.md:44](tasks/S37.md)；[design/tasks/S37.md:44](tasks/S37.md)；[design/tasks/S37.md:44](tasks/S37.md) |
-| D848 | 表 | 每个教学样例切片必须有一个界面上的 AI 触点（见 FAMA 切片表），并有演示模式下的慢测试证明 | [design/tasks/S37.md:45](tasks/S37.md)；[design/tasks/S37.md:45](tasks/S37.md)；[design/tasks/S37.md:45](tasks/S37.md) |
-| D849 | 表 | AI-01 实现取舍：① `AI_PROVIDER` 省略、空或 `copilot` 为 Copilot，`demo` … | [design/tasks/S37.md:46](tasks/S37.md)；[design/tasks/S37.md:46](tasks/S37.md)；[design/tasks/S37.md:46](tasks/S37.md) |
-| D850 | 表 | FAMA-02a 实现取舍：① `ledger_companies.sandbox` 为 0/1 整数，默认 0（迁移 … | [design/tasks/S37.md:47](tasks/S37.md)；[design/tasks/S37.md:47](tasks/S37.md)；[design/tasks/S37.md:47](tasks/S37.md) |
-| D851 | 表 | AI-02 实现取舍：① 发票候选的 `externalInvoice` 取 `AI-<文档 id>`（规格写空串，但发… | [design/tasks/S37.md:48](tasks/S37.md)；[design/tasks/S37.md:48](tasks/S37.md)；[design/tasks/S37.md:48](tasks/S37.md) |
-| D852 | 表 | AI-04 实现取舍：① “✦ AI 解读”挂在总账报表页（`/ledger-reports`）筛选栏“刷新”旁，而非 … | [design/tasks/S37.md:49](tasks/S37.md)；[design/tasks/S37.md:49](tasks/S37.md)；[design/tasks/S37.md:49](tasks/S37.md) |
-| D853 | 表 | AI-03 实现取舍：① 意图窄结构的发票可带可选 `currency`（三位大写字母），须在上下文 `currenci`… | [design/tasks/S37.md:50](tasks/S37.md)；[design/tasks/S37.md:50](tasks/S37.md)；[design/tasks/S37.md:50](tasks/S37.md) |
-| D854 | 表 | FAMA-04 实现取舍：① 覆盖分类存为 `accounts.cash_flow_class`（迁移 032，TEXT… | [design/tasks/S37.md:51](tasks/S37.md)；[design/tasks/S37.md:51](tasks/S37.md)；[design/tasks/S37.md:51](tasks/S37.md) |
-| D855 | 表 | AI-LAZY 实现取舍：① 凭证页经 `journals/ai-panel-slot.tsx` 动态导入 `src/A`… | [design/tasks/S37.md:52](tasks/S37.md)；[design/tasks/S37.md:52](tasks/S37.md)；[design/tasks/S37.md:52](tasks/S37.md) |
-| D856 | 表 | FAMA-02b 实现取舍：① 生成器每次新建一家沙盒公司，代码取已有 `TBnn` 最大编号加一（`TB01`、`TB`… | [design/tasks/S37.md:53](tasks/S37.md)；[design/tasks/S37.md:53](tasks/S37.md)；[design/tasks/S37.md:53](tasks/S37.md) |
-| D857 | 表 | FAMA-03 实现取舍：① 契约为子路径导出 `@erp/core/contracts/management-acco`… | [design/tasks/S37.md:54](tasks/S37.md)；[design/tasks/S37.md:54](tasks/S37.md)；[design/tasks/S37.md:54](tasks/S37.md) |
-| D858 | 表 | FAMA-02c 实现取舍：① 应用栏“当前公司”切换框 `AppCompanySwitch`（`web/src/com`… | [design/tasks/S37.md:55](tasks/S37.md)；[design/tasks/S37.md:55](tasks/S37.md)；[design/tasks/S37.md:55](tasks/S37.md) |
-| D859 | 表 | FAMA-05 范围与派发：① FA-2 样例只写样例数据、端到端测试与慢测试，不加进一键生成器的 `textbookS`… | [design/tasks/S37.md:56](tasks/S37.md)；[design/tasks/S37.md:56](tasks/S37.md)；[design/tasks/S37.md:56](tasks/S37.md) |
-| D860 | 表 | AI-05 实现取舍：① 契约为子路径导出 `@erp/core/contracts/insights`（不进首屏） | [design/tasks/S37.md:57](tasks/S37.md)；[design/tasks/S37.md:57](tasks/S37.md)；[design/tasks/S37.md:57](tasks/S37.md) |
-| D861 | 表 | FAMA-08 细化：① 迁移 033 建 `ma_budget_months`（修订号）与 `ma_budget_li`… | [design/tasks/S37.md:58](tasks/S37.md)；[design/tasks/S37.md:58](tasks/S37.md)；[design/tasks/S37.md:58](tasks/S37.md) |
-| D862 | 表 | FAMA-06 细化：① 部门损益列集合 = 启用值 ∪ 当月有发生额的已停用值（历史列标“已停用”），另加“未分配”，… | [design/tasks/S37.md:59](tasks/S37.md)；[design/tasks/S37.md:59](tasks/S37.md)；[design/tasks/S37.md:59](tasks/S37.md) |
+| D830 | 表 | FX-08b 包体与实现取舍（TL 定方案 C，先 B 后 C）：① 先瘦身——币种列表、汇率行、外币文案与外币金额展示… | [design/tasks/S37.md:27](tasks/S37.md) |
+| D831 | 表 | S37 目标顺序：① AI-native | [design/tasks/S37.md:28](tasks/S37.md) |
+| D832 | 表 | AI 共同安全边界，适用于每个 AI 切片：只给候选、零业务写入 | [design/tasks/S37.md:29](tasks/S37.md) |
+| D833 | 表 | 演示适配器 `AI_PROVIDER=demo`：确定性脚本输出、不需 `AI_MODEL`、不访问网络、常驻“演示 A… | [design/tasks/S37.md:30](tasks/S37.md) |
+| D834 | 表 | 意图端点 `POST /api/v1/ai/intent` 与起草端点分开：结果为 `candidate`、`inval`… | [design/tasks/S37.md:31](tasks/S37.md) |
+| D835 | 表 | 候选跨页填入表单只经内存模块 `web/src/ai-handoff.ts`（AI-02 引入），单次取用、带公司代码，… | [design/tasks/S37.md:32](tasks/S37.md) |
+| D836 | 表 | 新的“AI 解读”是业务功能，教学模式关闭时仍可用，开启时多一段会计原理；凭证面板原有“解释”仍按 D563 | [design/tasks/S37.md:33](tasks/S37.md) |
+| D837 | 表 | AI 界面一律懒加载 | [design/tasks/S37.md:34](tasks/S37.md) |
+| D838 | 表 | AI 与教学样例界面的 R3 截图矩阵：zh-red 1440、en-green 1440、zh-red 390，涉及解… | [design/tasks/S37.md:35](tasks/S37.md) |
+| D839 | 表 | 首页洞见由确定性查询计算，不调用 AI；AI 只对单条洞见做解读，且只发送该条的数字与类别 | [design/tasks/S37.md:36](tasks/S37.md) |
+| D840 | 表 | 教学样例依据：OpenStax 财务会计、管理会计两卷（CC BY-NC-SA 4.0）、《初级会计实务》、注册会计师《… | [design/tasks/S37.md:37](tasks/S37.md) |
+| D841 | 表 | 样例数据放在 `@erp/core/textbook`（只供服务端），一份数据同时供端到端测试与样例生成器使用 | [design/tasks/S37.md:38](tasks/S37.md) |
+| D842 | 表 | 实体：公司加 `sandbox` 标记（迁移 031） | [design/tasks/S37.md:39](tasks/S37.md) |
+| D843 | 表 | 现金流量表直接法（基础）：科目可选覆盖分类（迁移 032），为空时按 `reportGroup` 默认（固定资产 → 投… | [design/tasks/S37.md:40](tasks/S37.md) |
+| D844 | 表 | 管理会计计算（本量利、标准成本差异、分摊）是只读端点、不保存 | [design/tasks/S37.md:41](tasks/S37.md) |
+| D845 | 表 | 分摊尾差按最大余数法，并列时给最后一行；按维度损益另列“未分配”，各列合计等于总利润 | [design/tasks/S37.md:42](tasks/S37.md) |
+| D846 | 表 | 预算按公司 × 月 × 科目存储（迁移 033，修订号乐观锁） | [design/tasks/S37.md:43](tasks/S37.md) |
+| D847 | 表 | 本 Sprint 迁移顺序：031（FAMA-02 公司沙盒）→ 032（FAMA-04 现金流量分类）→ 033（FA… | [design/tasks/S37.md:44](tasks/S37.md) |
+| D848 | 表 | 每个教学样例切片必须有一个界面上的 AI 触点（见 FAMA 切片表），并有演示模式下的慢测试证明 | [design/tasks/S37.md:45](tasks/S37.md) |
+| D849 | 表 | AI-01 实现取舍：① `AI_PROVIDER` 省略、空或 `copilot` 为 Copilot，`demo` … | [design/tasks/S37.md:46](tasks/S37.md) |
+| D850 | 表 | FAMA-02a 实现取舍：① `ledger_companies.sandbox` 为 0/1 整数，默认 0（迁移 … | [design/tasks/S37.md:47](tasks/S37.md) |
+| D851 | 表 | AI-02 实现取舍：① 发票候选的 `externalInvoice` 取 `AI-<文档 id>`（规格写空串，但发… | [design/tasks/S37.md:48](tasks/S37.md) |
+| D852 | 表 | AI-04 实现取舍：① “✦ AI 解读”挂在总账报表页（`/ledger-reports`）筛选栏“刷新”旁，而非 … | [design/tasks/S37.md:49](tasks/S37.md) |
+| D853 | 表 | AI-03 实现取舍：① 意图窄结构的发票可带可选 `currency`（三位大写字母），须在上下文 `currenci`… | [design/tasks/S37.md:50](tasks/S37.md) |
+| D854 | 表 | FAMA-04 实现取舍：① 覆盖分类存为 `accounts.cash_flow_class`（迁移 032，TEXT… | [design/tasks/S37.md:51](tasks/S37.md) |
+| D855 | 表 | AI-LAZY 实现取舍：① 凭证页经 `journals/ai-panel-slot.tsx` 动态导入 `src/A`… | [design/tasks/S37.md:52](tasks/S37.md) |
+| D856 | 表 | FAMA-02b 实现取舍：① 生成器每次新建一家沙盒公司，代码取已有 `TBnn` 最大编号加一（`TB01`、`TB`… | [design/tasks/S37.md:53](tasks/S37.md) |
+| D857 | 表 | FAMA-03 实现取舍：① 契约为子路径导出 `@erp/core/contracts/management-acco`… | [design/tasks/S37.md:54](tasks/S37.md) |
+| D858 | 表 | FAMA-02c 实现取舍：① 应用栏“当前公司”切换框 `AppCompanySwitch`（`web/src/com`… | [design/tasks/S37.md:55](tasks/S37.md) |
+| D859 | 表 | FAMA-05 范围与派发：① FA-2 样例只写样例数据、端到端测试与慢测试，不加进一键生成器的 `textbookS`… | [design/tasks/S37.md:56](tasks/S37.md) |
+| D860 | 表 | AI-05 实现取舍：① 契约为子路径导出 `@erp/core/contracts/insights`（不进首屏） | [design/tasks/S37.md:57](tasks/S37.md) |
+| D861 | 表 | FAMA-08 细化：① 迁移 033 建 `ma_budget_months`（修订号）与 `ma_budget_li`… | [design/tasks/S37.md:58](tasks/S37.md) |
+| D862 | 表 | FAMA-06 细化：① 部门损益列集合 = 启用值 ∪ 当月有发生额的已停用值（历史列标“已停用”），另加“未分配”，… | [design/tasks/S37.md:59](tasks/S37.md) |
