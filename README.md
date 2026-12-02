@@ -1,6 +1,6 @@
 # FAMA-06 (D862) R3 evidence
 
-Captured at branch `lingshf-fama-06-segments` head `2469c00` (after review 6159363321: zero-share allocation lines omitted) with real Chrome over a demo-AI server, on MA-3 seeded through the public HTTP API (month 2026-01, dimension DEPT).
+Captured at branch `lingshf-fama-06-segments` head `9da9ed8` (rebased on main `a398f99`; after review 6159363321: zero-share allocation lines omitted) with real Chrome over a demo-AI server, on MA-3 seeded through the public HTTP API (month 2026-01, dimension DEPT).
 
 Names: `{lang}-{theme}-{width}-teach-{on|off}-{state}.png`. Combinations: zh-red 1440 on/off, zh-red 390 on, en-green 1440 on/off, en-green 390 off.
 
