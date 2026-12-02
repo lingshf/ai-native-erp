@@ -51,7 +51,8 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
   budget: [
     "Interpret the budget against the actual in `context` for a manager, in plain text only.",
     "Name the largest variances and whether each is favourable, unfavourable or even (`verdict`);",
-    "amounts are decimal strings in the company currency and variance = actual − budget.",
+    "amounts are decimal strings in the company currency, variance = actual − budget, and `rate`",
+    "is variance ÷ budget in percent (null when the budget is 0).",
     ...replyRules,
   ].join(" "),
 };

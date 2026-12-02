@@ -28,7 +28,7 @@ const modes = {
     return { ...recorded, provider: "copilot" as const, sent: copilot.payload };
   },
 };
-/** January: 5,000 cash revenue and 3,000 rent, against a saved budget of 6,000 and 3,000. */
+/** January: 5,000 cash revenue and 3,000 rent, against a saved budget of 6,000, 3,000 and wages 0. */
 async function start(mode: keyof typeof modes) {
   tracking = trackSqliteConnections();
   const adapter = modes[mode]();
@@ -41,6 +41,7 @@ async function start(mode: keyof typeof modes) {
   await save(0, [
     { account: "4000", amount: "6000" },
     { account: "5000", amount: "3000" },
+    { account: "5100", amount: "0" },
   ]);
   return { target: fixture, adapter, call, save };
 }
@@ -53,7 +54,7 @@ const body = (overrides: object = {}) => ({
   ...overrides,
 });
 
-/** Hand-written from the §2.1 row: per account code, name, budget, actual, variance, verdict. */
+/** Hand-written from the §2.1 row: per account code, name, budget, actual, variance, rate, verdict. */
 const expected = (prompt: string): AiCall => ({
   mode: "interpret",
   prompt,
@@ -69,6 +70,7 @@ const expected = (prompt: string): AiCall => ({
         budget: "6000.00",
         actual: "5000.00",
         variance: "-1000.00",
+        rate: "-16.67",
         verdict: "unfavourable",
       },
       {
@@ -77,6 +79,16 @@ const expected = (prompt: string): AiCall => ({
         budget: "3000.00",
         actual: "3000.00",
         variance: "0.00",
+        rate: "0.00",
+        verdict: "even",
+      },
+      {
+        code: "5100",
+        name: "工资费用 / Wages expense",
+        budget: "0.00",
+        actual: "0.00",
+        variance: "0.00",
+        rate: null,
         verdict: "even",
       },
     ],

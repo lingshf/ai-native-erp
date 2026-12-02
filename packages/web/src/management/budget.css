@@ -23,6 +23,32 @@
 .budget-scroll {
   overflow-x: auto;
 }
+/* The wrapper scrolls instead of squeezing codes, names and assessments into columns; on a phone
+ * the account column stays pinned and wraps names between words. */
+.budget-table {
+  min-width: 760px;
+}
+.budget-table td,
+.budget-table th[scope="row"] {
+  white-space: nowrap;
+}
+@media (max-width: 599px) {
+  .budget-table th[scope="row"],
+  .budget-table thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 12rem;
+    min-width: 12rem;
+    max-width: 12rem;
+    white-space: normal;
+    text-align: start;
+    background: var(--color-bg);
+  }
+}
+.budget-code {
+  white-space: nowrap;
+}
 .budget-table input {
   width: 9rem;
   text-align: end;

@@ -4,52 +4,15 @@ import { expect, it } from "vitest";
 import { fa1ServiceCycle as sample } from "@erp/core/textbook";
 import { snapshotCompanyDb, watchCommits } from "../support/company-db-snapshot.ts";
 import {
-  type Call,
-  createSampleCompany,
-  minor,
-  postStep,
-  startTextbookApiAt,
-} from "../support/textbook-http.ts";
+  account,
+  budgetActual,
+  expense6100,
+  month,
+  type Row,
+  startFa1,
+} from "../support/ma-budgets-http.ts";
+import { minor, postStep } from "../support/textbook-http.ts";
 
-const { month } = sample.company;
-type Row = { account: string; amount: string };
-const account = (code: string, fields: object) => ({
-  company: "FA1",
-  code,
-  revision: 0,
-  purpose: "general",
-  controlModule: null,
-  contraOf: null,
-  manualAllowed: true,
-  active: true,
-  ...fields,
-});
-const expense6100 = account("6100", {
-  name: "差旅费 / Travel",
-  category: "EXPENSE",
-  reportGroup: "operatingExpense",
-  normalSide: "DEBIT",
-});
-
-async function startFa1(posted: boolean) {
-  const api = await startTextbookApiAt();
-  await createSampleCompany(api.call, "FA1", sample);
-  if (posted) for (const step of sample.steps) await postStep(api.call, "FA1", step);
-  const send = async (method: "GET" | "PUT", url: string, payload?: object) => {
-    const response = await fetch(new URL(url, api.base), {
-      method,
-      ...(payload
-        ? { headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }
-        : {}),
-    });
-    return { status: response.status, body: await response.json() };
-  };
-  const save = (revision: number, rows: Row[]) =>
-    send("PUT", "/api/v1/ma/budgets", { company: "FA1", month, revision, rows });
-  return { ...api, send, save };
-}
-const budgetActual = (call: Call) =>
-  call("GET", `/api/v1/ma/budget-actual?company=FA1&month=${month}`);
 const amounts = (body: { rows: Row[] }) =>
   body.rows.map(({ account, amount }) => [account, amount]);
 

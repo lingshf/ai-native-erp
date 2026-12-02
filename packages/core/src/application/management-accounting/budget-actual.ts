@@ -55,8 +55,10 @@ export function measured({ budget, actual }: Minor, higherIsBetter: boolean, sca
 }
 
 /**
- * Each account's actual is the month's net on its normal side; a credit-normal account (revenue,
- * or a contra expense) is better higher. The totals net contra accounts within their category.
+ * Each account's actual is the month's net on its normal side. A saved budget counts only while the
+ * account is still budgetable, so a deactivated or contra account reads 0 and drops out of the
+ * totals. Revenue is better higher, expense lower, by category (D861); the totals net contra
+ * accounts within their category.
  */
 export function budgetActualRows(
   rows: readonly ReportRow[],
@@ -67,7 +69,7 @@ export function budgetActualRows(
   const lines: BudgetActualLine[] = [];
   for (const row of rows) {
     if (row.category !== "REVENUE" && row.category !== "EXPENSE") continue;
-    const budget = budgets.get(row.code);
+    const budget = budgetable(row) ? budgets.get(row.code) : undefined;
     if (budget === undefined && row.debit === 0 && row.credit === 0) continue;
     const credit = row.normalSide === "CREDIT";
     const net = BigInt(row.debit) - BigInt(row.credit);
@@ -81,7 +83,7 @@ export function budgetActualRows(
       category: row.category,
       reportGroup: row.reportGroup,
       budgetable: budgetable(row),
-      ...measured(minor, credit, scale),
+      ...measured(minor, row.category === "REVENUE", scale),
     });
   }
   const { REVENUE: revenue, EXPENSE: expense } = totals;

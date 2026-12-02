@@ -51,7 +51,7 @@ export function BudgetTable({
           {lines.map((line) => (
             <tr key={line.code}>
               <th scope="row">
-                {line.code} {line.name}
+                <span className="budget-code">{line.code}</span> {line.name}
               </th>
               <td>
                 {line.budgetable ? (
