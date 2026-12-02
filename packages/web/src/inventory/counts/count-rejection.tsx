@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { InventoryText, InventoryKey } from "../../ui/inventory-labels.ts";
 import { MessageBar } from "../../ui/components/index.tsx";
 import { MasterDataFailure } from "../../master-data-client.ts";
@@ -87,7 +88,7 @@ export function CountRejection({
       <p>{rejectionText(t, error)}</p>
       <LaterLists t={t} company={company} params={params as Params} />
       {params.reason === "INVENTORY_COUNT_ACCOUNT_MISSING" && (
-        <a href="#/trade">{t("inv.count.openProducts")}</a>
+        <Link to="/trade">{t("inv.count.openProducts")}</Link>
       )}
     </MessageBar>
   );
