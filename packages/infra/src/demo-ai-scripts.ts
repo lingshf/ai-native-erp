@@ -134,8 +134,9 @@ export function demoIntentUnsupported(language: DemoLanguage): string {
   return `${lead}${aiIntentDemoExamples[language].join(language === "zh" ? "；" : "; ")}`;
 }
 
+type DemoInterpretScript = Record<DemoLanguage, { text: string; principles: string }>;
 /** AI-04 (D836): the fixed demo interpretation, in the requested language, with the teaching section. */
-const demoInterpret: Record<DemoLanguage, { text: string; principles: string }> = {
+const demoStatements: DemoInterpretScript = {
   zh: {
     text: "演示解读：这是演示模式的固定文字，不是对本月数字的真实分析。利润等于本月收入减费用；资产负债表上，资产等于负债加所有者权益，本月利润会增加权益。与上月相比，请看各报表分组“本期”列的变化最大的几项。",
     principles:
@@ -147,10 +148,24 @@ const demoInterpret: Record<DemoLanguage, { text: string; principles: string }> 
       "Accounting principles: accrual basis — revenue is recognised when earned and expenses when incurred, whenever cash moves; double entry keeps every journal's debits equal to its credits, so the trial balance agrees.",
   },
 };
+/** FAMA-02b (D842): the fixed demo explanation of a teaching sample. */
+const demoScenario: DemoInterpretScript = {
+  zh: {
+    text: "演示讲解：这是演示模式的固定文字，不是对这个样例的真实分析。样例按顺序记录一个月的业务：每一步都是一张借贷相等的凭证，月末再做调整分录，让收入和费用落在它们所属的月份。把调整后试算的借、贷合计和样例的手算数字对比：相等说明这家公司的凭证与样例一致；不等说明有凭证被改动或新增。",
+    principles:
+      "会计原理：配比原则——当月的费用与当月赚取的收入一起确认；调整分录把预付、应计和折旧分摊到正确的期间，再由结账把损益结转到留存收益。",
+  },
+  en: {
+    text: "Demo explanation: this is fixed demo text, not a real analysis of this sample. The sample records one month of business in order: every step is a journal whose debits equal its credits, and month-end adjusting entries put revenue and expenses in the month they belong to. Compare the adjusted trial debit and credit totals with the sample's hand-calculated figures: equal totals mean this company's journals match the sample; different totals mean a journal was changed or added.",
+    principles:
+      "Accounting principles: matching — a month's expenses are recognised with the revenue they helped earn; adjusting entries spread prepayments, accruals and depreciation into the right period, and closing then moves profit into retained earnings.",
+  },
+};
 export function demoInterpretAnswer(context: {
+  readonly scope?: unknown;
   readonly language: DemoLanguage;
   readonly teaching: boolean;
 }): string {
-  const script = demoInterpret[context.language];
+  const script = (context.scope === "scenario" ? demoScenario : demoStatements)[context.language];
   return context.teaching ? `${script.text}\n\n${script.principles}` : script.text;
 }

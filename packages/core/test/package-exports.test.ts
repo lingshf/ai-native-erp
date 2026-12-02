@@ -20,6 +20,7 @@ const domainContracts = [
   "ai-intent",
   "ai-interpret",
   "business-events",
+  "demo-textbook",
   "dimensions",
   "fx",
   "fx-revaluation",

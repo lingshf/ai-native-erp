@@ -8,6 +8,7 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("statements"),
     stage: z.enum(["unadjusted", "adjusted", "postClosing"]),
   }),
+  z.strictObject({ kind: z.literal("scenario"), sample: z.string().min(1).max(20) }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

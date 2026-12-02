@@ -74,6 +74,12 @@ const ReportIndex = lazy(() =>
 const LedgerReports = lazy(() =>
   import("./LedgerReports.tsx").then((module) => ({ default: module.LedgerReports })),
 );
+const Companies = lazy(() =>
+  import("./companies/Companies.tsx").then((module) => ({ default: module.Companies })),
+);
+const SandboxBanner = lazy(() =>
+  import("./companies/sandbox-banner.tsx").then((module) => ({ default: module.SandboxBanner })),
+);
 
 export function App() {
   const [client] = useState(
@@ -220,6 +226,7 @@ function Workspace() {
             {/* biome-ignore-start lint/a11y/useSemanticElements: UI-14 link groups; fieldset is for form controls and would need new CSS. */}
             <div className="nav-group" role="group" aria-labelledby="nav-group-master">
               <span id="nav-group-master">{t("master.group")}</span>
+              <NavLink to="/companies">{t("shell.companies")}</NavLink>
               <NavLink to="/accounts">{t("master.title")}</NavLink>
               <NavLink to="/dimensions">{t("dim.title")}</NavLink>
               <NavLink to="/trade">{t("trade.title")}</NavLink>
@@ -268,8 +275,22 @@ function Workspace() {
               </ul>
             </MessageBar>
           )}
+          {/* FAMA-02b (D842): loaded only once a page names its company in the URL. */}
+          {new URLSearchParams(search).has("company") && (
+            <Suspense fallback={null}>
+              <SandboxBanner language={language} />
+            </Suspense>
+          )}
           <main id="workspace-main" tabIndex={-1}>
             <Routes>
+              <Route
+                path="/companies"
+                element={
+                  <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
+                    <Companies preferences={preferences} />
+                  </Suspense>
+                }
+              />
               <Route
                 path="/migration"
                 element={

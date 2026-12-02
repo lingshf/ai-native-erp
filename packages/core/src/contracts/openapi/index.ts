@@ -10,6 +10,7 @@ import { migrationStatusSchema } from "../migration.ts";
 import { errorSchema, healthSchema } from "../shell.ts";
 import { aiOpenApi } from "./ai-assistant.ts";
 import { businessEventsOpenApi } from "./business-events.ts";
+import { demoTextbookOpenApi } from "./demo-textbook.ts";
 import { dimensionsOpenApi } from "./dimensions.ts";
 import { fxRevaluationOpenApi } from "./fx-revaluation.ts";
 import { fxOpenApi } from "./fx.ts";
@@ -102,6 +103,7 @@ export const openApiDocument = {
     ...journalsOpenApi.paths,
     ...businessEventsOpenApi.paths,
     ...masterDataOpenApi.paths,
+    ...demoTextbookOpenApi.paths,
     "/api/v1/legacy/context": legacyOperation("getLegacyContext", "LegacyContextResponse"),
     "/api/v1/legacy/trial": legacyOperation(
       "getLegacyTrial",
@@ -147,6 +149,7 @@ export const openApiDocument = {
       ...journalsOpenApi.schemas,
       ...businessEventsOpenApi.schemas,
       ...masterDataOpenApi.schemas,
+      ...demoTextbookOpenApi.schemas,
       HealthResponse: z.toJSONSchema(healthSchema, { target: "draft-2020-12" }),
       ErrorResponse: z.toJSONSchema(errorSchema, { target: "draft-2020-12" }),
       LegacyContextResponse: z.toJSONSchema(legacyContextSchema, { target: "draft-2020-12" }),

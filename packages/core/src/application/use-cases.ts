@@ -5,6 +5,7 @@ import type { BusinessEventService } from "./business-events.ts";
 import type { ReportService } from "./reports.ts";
 import type { PeriodCloseService } from "./period-close.ts";
 import type { AiContextService } from "./ai-assistant.ts";
+import type { TextbookGeneratorService } from "./textbook-generator.ts";
 import type { TradeMasterService } from "./trade-master.ts";
 import type { TradeDocumentService } from "./trade-documents.ts";
 import type { TradeQuoteService } from "./trade-quotes.ts";
@@ -108,6 +109,7 @@ export interface ApplicationServices {
   reports: Pick<ReportService, "report" | "reconciliation" | "ledger">;
   closing: Pick<PeriodCloseService, "preview" | "confirm" | "openNext">;
   aiContext: Pick<AiContextService, "draft" | "explain" | "intent" | "interpret">;
+  textbook: Pick<TextbookGeneratorService, "catalogue" | "generate">;
 }
 
 export const applicationLanes = {
@@ -207,6 +209,7 @@ export const applicationLanes = {
   reports: { report: "heavy", reconciliation: "heavy", ledger: "heavy" },
   closing: { preview: "heavy", confirm: "write", openNext: "write" },
   aiContext: { draft: "light", explain: "heavy", intent: "heavy", interpret: "heavy" },
+  textbook: { catalogue: "light", generate: "write" },
 } as const satisfies {
   [S in keyof ApplicationServices]: { [M in keyof ApplicationServices[S]]: ExecutionLane };
 };

@@ -17,6 +17,7 @@
     "./contracts/ai-intent": "./src/contracts/ai-intent.ts",
     "./contracts/ai-interpret": "./src/contracts/ai-interpret.ts",
     "./contracts/business-events": "./src/contracts/business-events.ts",
+    "./contracts/demo-textbook": "./src/contracts/demo-textbook.ts",
     "./contracts/dimensions": "./src/contracts/dimensions.ts",
     "./contracts/fx": "./src/contracts/fx.ts",
     "./contracts/fx-revaluation": "./src/contracts/fx-revaluation.ts",

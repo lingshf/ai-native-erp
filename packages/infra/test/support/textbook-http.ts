@@ -49,6 +49,15 @@ export function httpCall(base: string): Call {
 
 /** Migrates a temporary database and serves the full API over it; cleaned up after the test. */
 export async function startTextbookApi(): Promise<Call> {
+  return (await startTextbookApiAt()).call;
+}
+
+/** As `startTextbookApi`, also returning the database file for row-level evidence. */
+export async function startTextbookApiAt(): Promise<{
+  call: Call;
+  filename: string;
+  base: string;
+}> {
   const directory = await mkdtemp(join(tmpdir(), "erp-textbook-"));
   const filename = join(directory, "erp.sqlite");
   await migrateFile(filename);
@@ -68,7 +77,8 @@ export async function startTextbookApi(): Promise<Call> {
       await rm(directory, { recursive: true, force: true });
     }
   });
-  return httpCall(await api.listen());
+  const base = await api.listen();
+  return { call: httpCall(base), filename, base };
 }
 
 /** Creates a new company with the sample's settings and adds `accounts` (default: the sample's). */
