@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, it, expect, vi } from "vitest";
 import type { ClosePreviewDto, CloseResultDto } from "@erp/core/contracts";
-import { buildReports, defaultAccounts } from "@erp/core/domain";
+import { buildReports, defaultAccounts, withCashFlow } from "@erp/core/domain";
 import { App } from "../src/App.tsx";
 afterEach(() => {
   window.history.replaceState(null, "", "/");
@@ -103,24 +103,22 @@ it("drills preview amounts at the same compound pin and retries unknown close/ne
         if (advances.length === 1) throw new TypeError("Lost open-next response");
         return reply({ month: "2027-01", status: "open", revision: 1 });
       }
-      if (url.pathname.startsWith("/api/v1/reports/"))
+      if (url.pathname.startsWith("/api/v1/reports/")) {
+        const rows = defaultAccounts().map((account) => ({
+          ...account,
+          opening: 0,
+          debit: 0,
+          credit: 0,
+          closing: 0,
+          yearNet: 0,
+        }));
+        const month = url.searchParams.get("month") ?? "2026-12";
         return reply({
-          ...buildReports(
-            company,
-            url.searchParams.get("month") ?? "2026-12",
-            "adjusted",
-            defaultAccounts().map((account) => ({
-              ...account,
-              opening: 0,
-              debit: 0,
-              credit: 0,
-              closing: 0,
-              yearNet: 0,
-            })),
-          ),
+          ...withCashFlow(buildReports(company, month, "adjusted", rows), rows, []),
           watermark: 1,
           accountRevision: 8,
         });
+      }
       throw new Error(`Unexpected ${url}`);
     }),
   );

@@ -2,13 +2,13 @@ import { useCallback, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { companiesPageSchema } from "@erp/core/contracts/master-data";
-import { label, type Preferences } from "./ui/index.ts";
+import type { Preferences } from "./ui/index.ts";
 import { masterRequest, type MasterDataFailure } from "./master-data-client.ts";
 import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { CompanyReports } from "./ledger-reports/company-reports.tsx";
 import { CompanySelector } from "./ledger-reports/company-selector.tsx";
 import { ErrorBox } from "./ledger-reports/error-box.tsx";
-import type { T } from "./ledger-reports/types.ts";
+import { ledgerT } from "./ledger-reports/types.ts";
 import "./pages/ledger.css";
 export function LedgerReports({ preferences }: { preferences: Preferences }) {
   const [params, setParams] = useSearchParams(),
@@ -17,7 +17,7 @@ export function LedgerReports({ preferences }: { preferences: Preferences }) {
     scope: string;
     error: MasterDataFailure;
   } | null>(null);
-  const t: T = (key) => label(preferences.language, key);
+  const t = ledgerT(preferences.language);
   const companies = useInfiniteQuery({
     queryKey: ["companies"],
     initialPageParam: "",

@@ -15,6 +15,14 @@ export const reportWatermarkQuerySchema = z
   .max(16)
   .refine((value) => Number.isSafeInteger(Number(value)));
 const stage = z.enum(["unadjusted", "adjusted", "postClosing"]);
+/** The `/api/v1/reports/<kind>` routes; all return the same report body (FAMA-04 adds cash-flow). */
+export const reportKinds = [
+  "trial",
+  "income",
+  "balance-sheet",
+  "cash-flow",
+  "reconciliation",
+] as const;
 const scope = { company: companyCodeSchema, month: periodSchema.shape.month };
 const snapshotQuery = {
   watermark: reportWatermarkQuerySchema.optional(),
@@ -69,6 +77,34 @@ const row = accountSchema.extend({
   abnormal: z.boolean(),
 });
 const income = z.strictObject({ revenue: minor, expense: minor, profit: minor });
+/** FAMA-04 (D843): fixed class order; at most 100 unclassified vouchers are listed. */
+const cashFlow = z.strictObject({
+  classes: z.array(
+    z.strictObject({
+      cashFlowClass: z.enum(["operating", "investing", "financing"]),
+      inflow: nonnegative,
+      outflow: nonnegative,
+      net: minor,
+    }),
+  ),
+  opening: minor,
+  closing: minor,
+  change: minor,
+  unclassified: z.strictObject({
+    count: nonnegative,
+    cashNet: minor,
+    items: z
+      .array(
+        z.strictObject({
+          entryId: z.uuidv4(),
+          sourceRef: z.string().max(100),
+          date: z.iso.date(),
+          cashNet: minor,
+        }),
+      )
+      .max(100),
+  }),
+});
 export const reportSchema = z.strictObject({
   ...scope,
   watermark: nonnegative,
@@ -111,6 +147,7 @@ export const reportSchema = z.strictObject({
       accounts: z.array(accountCodeSchema),
     }),
   ),
+  cashFlow,
   reconciliation: z.strictObject({
     checks: z.array(
       z.strictObject({
@@ -122,6 +159,7 @@ export const reportSchema = z.strictObject({
           "balanceSheet",
           "equitySummary",
           "profit",
+          "cashFlow",
         ]),
         left: minor,
         right: minor,

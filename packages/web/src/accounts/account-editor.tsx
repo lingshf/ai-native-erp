@@ -15,7 +15,10 @@ export function AccountEditor({
   cancel: () => void;
   saved: () => void;
 }) {
-  const { draft, error, busy, patch, submit, changeChoice } = useAccountEditor(initial, saved);
+  const { draft, error, busy, patch, submit, changeChoice, changeCashFlowClass } = useAccountEditor(
+    initial,
+    saved,
+  );
   return (
     <FastTab
       id="account-editor"
@@ -29,6 +32,7 @@ export function AccountEditor({
           error={error}
           patch={patch}
           changeChoice={changeChoice}
+          changeCashFlowClass={changeCashFlowClass}
           revision={initial.revision}
           t={t}
         />

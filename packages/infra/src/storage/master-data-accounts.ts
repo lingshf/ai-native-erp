@@ -64,15 +64,16 @@ export function accountRepository(
         Number(account.active),
         Number(account.builtin),
         account.revision,
+        account.cashFlowClass ?? null,
       ];
       if (expected === 0) {
         await db.query(
-          "INSERT INTO accounts(name,category,report_group,normal_side,purpose,control_module,contra_of,manual_allowed,active,builtin,revision,company_id,code) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+          "INSERT INTO accounts(name,category,report_group,normal_side,purpose,control_module,contra_of,manual_allowed,active,builtin,revision,cash_flow_class,company_id,code) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
           [...fields, company, account.code],
         );
       } else {
         const rows = await db.query(
-          "UPDATE accounts SET name=?,category=?,report_group=?,normal_side=?,purpose=?,control_module=?,contra_of=?,manual_allowed=?,active=?,builtin=?,revision=? WHERE company_id=? AND code=? AND revision=? RETURNING code",
+          "UPDATE accounts SET name=?,category=?,report_group=?,normal_side=?,purpose=?,control_module=?,contra_of=?,manual_allowed=?,active=?,builtin=?,revision=?,cash_flow_class=? WHERE company_id=? AND code=? AND revision=? RETURNING code",
           [...fields, company, account.code, expected],
         );
         if (rows.length !== 1) throw new StorageError("CONFLICT");

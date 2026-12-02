@@ -26,11 +26,14 @@ function CardHeader({ title, summary }: { title: string; summary: string }) {
 export function ReconciliationReport({
   checks,
   summary,
+  cashFlowLink,
   fmt,
   t,
 }: {
   checks: ReportDto["reconciliation"]["checks"];
   summary: string;
+  /** FAMA-04: a failing cash flow check points at the unclassified voucher list. */
+  cashFlowLink: string;
   fmt: Format;
   t: T;
 }) {
@@ -61,6 +64,9 @@ export function ReconciliationReport({
                     <Badge tone={check.pass ? "success" : "danger"}>
                       {t(check.pass ? "ledger.pass" : "ledger.fail")}
                     </Badge>
+                    {check.id === "cashFlow" && !check.pass && (
+                      <Link to={cashFlowLink}> {t("cashFlow.unclassified")}</Link>
+                    )}
                   </td>
                 </tr>
               ))}

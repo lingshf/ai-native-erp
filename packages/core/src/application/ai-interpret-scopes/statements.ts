@@ -1,11 +1,12 @@
-import { DomainError, type TrialStage } from "@erp/core/domain";
+import { DomainError, type CashFlowClass, type TrialStage } from "@erp/core/domain";
 import type { MasterDataRepository } from "../master-data.ts";
 import { stageProfit, stageReport } from "../reports.ts";
 import type { AiInterpretRequest } from "./index.ts";
 
 /**
  * AI-04 `statements` (D832 §2.1 AI-04 row, D852): the only keys sent for this scope. Amounts are
- * integer minor units of the company currency. Never account rows, journals or parties.
+ * integer minor units of the company currency. Never account rows, journals or parties. FAMA-04
+ * (D843) adds the three cash flow classes' inflow and outflow totals and the unclassified count only.
  */
 export interface StatementsContext {
   readonly scope: "statements";
@@ -28,7 +29,14 @@ export interface StatementsContext {
     readonly closing: number;
   }[];
   readonly profit: { readonly month: number; readonly previousMonth: number | null };
+  readonly cashFlow: {
+    readonly operating: CashFlowTotals;
+    readonly investing: CashFlowTotals;
+    readonly financing: CashFlowTotals;
+    readonly unclassifiedCount: number;
+  };
 }
+type CashFlowTotals = { readonly inflow: number; readonly outflow: number };
 
 export function monthBefore(month: string): string {
   const [year, number] = month.split("-").map(Number) as [number, number];
@@ -66,6 +74,15 @@ export async function readStatementsContext(
     profit: {
       month: report.income.month.profit,
       previousMonth: previousProfit,
+    },
+    cashFlow: {
+      ...(Object.fromEntries(
+        report.cashFlow.classes.map(({ cashFlowClass, inflow, outflow }) => [
+          cashFlowClass,
+          { inflow, outflow },
+        ]),
+      ) as Record<CashFlowClass, CashFlowTotals>),
+      unclassifiedCount: report.cashFlow.unclassified.count,
     },
   };
 }

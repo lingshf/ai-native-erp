@@ -337,7 +337,7 @@ it("enforces read-only HTTP contracts, company isolation and exact request scope
   try {
     const host = new URL(await api.listen()).host,
       headers = { host };
-    for (const kind of ["trial", "income", "balance-sheet", "reconciliation"]) {
+    for (const kind of ["trial", "income", "balance-sheet", "cash-flow", "reconciliation"]) {
       const reply = await api.app.inject({
         url: `/api/v1/reports/${kind}?company=A&month=2026-01`,
         headers,
@@ -353,6 +353,7 @@ it("enforces read-only HTTP contracts, company isolation and exact request scope
             "balanceSheet",
             "equitySummary",
             "profit",
+            "cashFlow",
           ],
         );
       expect(reply.headers["cache-control"]).toContain("no-store");

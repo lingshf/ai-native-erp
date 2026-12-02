@@ -8,12 +8,12 @@ import {
   type AccountDto,
   type CompanyDto,
 } from "@erp/core/contracts/master-data";
-import { label, type Language, type Preferences } from "./ui/index.ts";
+import type { Language, Preferences } from "./ui/index.ts";
 import { masterRequest } from "./master-data-client.ts";
 import { Badge, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import "./pages/accounts.css";
 import { AccountEditor } from "./accounts/account-editor.tsx";
-import { failure, type T } from "./accounts/account-messages.ts";
+import { accountT, failure, type T } from "./accounts/account-messages.ts";
 
 const fresh = (company: string): AccountCommand => ({
   company,
@@ -30,7 +30,7 @@ const fresh = (company: string): AccountCommand => ({
   revision: 0,
 });
 export function Accounts({ preferences }: { preferences: Preferences }) {
-  const t: T = (key) => label(preferences.language, key);
+  const t = accountT(preferences.language);
   const [selected, setSelected] = useState<string>();
   const companies = useInfiniteQuery({
     queryKey: ["companies"],
@@ -130,7 +130,7 @@ function AccountActions({
   );
 }
 function CompanyAccounts({ company, language }: { company: CompanyDto; language: Language }) {
-  const t: T = (key) => label(language, key);
+  const t = accountT(language);
   const client = useQueryClient();
   const [editing, setEditing] = useState<AccountCommand | null>(null);
   const queryKey = ["accounts", company.code];
@@ -188,6 +188,7 @@ function CompanyAccounts({ company, language }: { company: CompanyDto; language:
               manualAllowed: account.manualAllowed,
               active: account.active,
               revision: account.revision,
+              ...(account.cashFlowClass ? { cashFlowClass: account.cashFlowClass } : {}),
             })
           }
         />

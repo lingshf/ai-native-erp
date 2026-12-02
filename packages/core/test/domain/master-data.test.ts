@@ -63,6 +63,17 @@ describe("unified master data rules", () => {
     ).toBe("control");
     expect(() => checkedExpectedRevision(Number.MAX_SAFE_INTEGER)).toThrow();
   });
+  it("FAMA-04: keeps a cash flow class override, omits a null one and refuses one on cash", () => {
+    expect(checkedAccount({ ...gross, cashFlowClass: "financing" }).cashFlowClass).toBe(
+      "financing",
+    );
+    expect(checkedAccount({ ...gross, cashFlowClass: null })).not.toHaveProperty("cashFlowClass");
+    const cash = { ...gross, code: "1002", reportGroup: "cash" as const };
+    expect(() => checkedAccount({ ...cash, cashFlowClass: "operating" })).toThrow();
+    expect(() =>
+      checkedAccount({ ...gross, cashFlowClass: "cash" } as unknown as AccountInput),
+    ).toThrow();
+  });
   it("requires opposite-side same-category gross parents, no self-links or chains, and protects existing children", () => {
     const contra: Account = {
       ...gross,

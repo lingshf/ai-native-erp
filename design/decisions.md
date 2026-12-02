@@ -883,5 +883,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D851 | 表 | AI-02 实现取舍：① 发票候选的 `externalInvoice` 取 `AI-<文档 id>`（规格写空串，但发… | [design/tasks/S37.md:48](tasks/S37.md) |
 | D852 | 表 | AI-04 实现取舍：① “✦ AI 解读”挂在总账报表页（`/ledger-reports`）筛选栏“刷新”旁，而非 … | [design/tasks/S37.md:49](tasks/S37.md) |
 | D853 | 表 | AI-03 实现取舍：① 意图窄结构的发票可带可选 `currency`（三位大写字母），须在上下文 `currenci`… | [design/tasks/S37.md:50](tasks/S37.md) |
-| D854 | 提及 | | [design/tasks/S37.md](tasks/S37.md) |
-| D855 | 表 | AI-LAZY 实现取舍：① 凭证页经 `journals/ai-panel-slot.tsx` 动态导入 `src/A`… | [design/tasks/S37.md:51](tasks/S37.md) |
+| D854 | 表 | FAMA-04 实现取舍：① 覆盖分类存为 `accounts.cash_flow_class`（迁移 032，TEXT… | [design/tasks/S37.md:51](tasks/S37.md) |
+| D855 | 表 | AI-LAZY 实现取舍：① 凭证页经 `journals/ai-panel-slot.tsx` 动态导入 `src/A`… | [design/tasks/S37.md:52](tasks/S37.md) |

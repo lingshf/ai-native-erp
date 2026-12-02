@@ -1,7 +1,12 @@
 // FAMA (D841): compares a posted sample's reports with the sample's hand-calculated constants
 // (FAMA §4), never with values read back from the system.
 import { expect } from "vitest";
-import type { JournalCycleScenario, TextbookStatements, TextbookTrial } from "@erp/core/textbook";
+import type {
+  JournalCycleScenario,
+  TextbookCashFlow,
+  TextbookStatements,
+  TextbookTrial,
+} from "@erp/core/textbook";
 import { type Body, type Call, closeMonth, minor, trialReport } from "./textbook-http.ts";
 
 type Amount = (value: string) => number;
@@ -51,6 +56,26 @@ function expectStatements(report: Body, expected: TextbookStatements, amount: Am
   expect(checks).toMatchObject({ balanceSheet: true, equitySummary: true, profit: true });
 }
 
+function expectCashFlow(report: Body, expected: TextbookCashFlow, amount: Amount) {
+  const classes = Object.fromEntries(
+    report.cashFlow.classes.map(({ cashFlowClass, ...total }: Body) => [cashFlowClass, total]),
+  );
+  const wanted = (name: "operating" | "investing" | "financing") => ({
+    inflow: amount(expected[name].inflow),
+    outflow: amount(expected[name].outflow),
+    net: amount(expected[name].net),
+  });
+  expect(classes).toEqual({
+    operating: wanted("operating"),
+    investing: wanted("investing"),
+    financing: wanted("financing"),
+  });
+  expect(report.cashFlow.change).toBe(amount(expected.change));
+  expect(report.cashFlow.unclassified.count).toBe(expected.unclassified);
+  const check = report.reconciliation.checks.find((item: Body) => item.id === "cashFlow");
+  expect(check.pass).toBe(expected.unclassified === 0);
+}
+
 /**
  * With every step of `sample` posted for `company`: the unadjusted and adjusted trials and the
  * statements, then the period close and the post-closing trial, all equal the sample's constants.
@@ -67,9 +92,13 @@ export async function expectCycleResults(
   const adjusted = await trialReport(call, company, month, "adjusted");
   expectTrial(adjusted, expected.adjusted, amount);
   expectStatements(adjusted, expected.statements, amount);
+  if (expected.cashFlow) expectCashFlow(adjusted, expected.cashFlow, amount);
 
   const close = await closeMonth(call, company, month);
   expect(close).toMatchObject({ action: "close", blockers: [] });
   expect(close.netProfit).toBe(amount(expected.statements.profit));
-  expectTrial(await trialReport(call, company, month, "postClosing"), expected.postClosing, amount);
+  const postClosing = await trialReport(call, company, month, "postClosing");
+  expectTrial(postClosing, expected.postClosing, amount);
+  // Closing entries never touch cash, so the statement is the same after the close.
+  if (expected.cashFlow) expectCashFlow(postClosing, expected.cashFlow, amount);
 }

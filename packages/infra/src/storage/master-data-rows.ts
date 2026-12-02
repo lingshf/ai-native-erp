@@ -34,7 +34,7 @@ function flag(value: unknown): boolean {
   return value === 1n || value === 1;
 }
 function accountRow(row: Row): Account {
-  return decode(accountSchema, {
+  const { cashFlowClass, ...account } = decode(accountSchema, {
     code: row.code,
     name: row.name,
     category: row.category,
@@ -47,7 +47,10 @@ function accountRow(row: Row): Account {
     active: flag(row.active),
     builtin: flag(row.builtin),
     revision: numeric(row.revision),
+    cashFlowClass: row.cash_flow_class,
   });
+  // D854: an account without an override keeps its pre-032 shape.
+  return cashFlowClass ? { ...account, cashFlowClass } : account;
 }
 function periodRow(row: Row): Period {
   return decode(periodSchema, {

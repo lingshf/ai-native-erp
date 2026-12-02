@@ -12,9 +12,11 @@ import {
   type FieldPath,
 } from "./account-inputs.tsx";
 
+const cashFlowClasses = accountFieldsSchema.shape.cashFlowClass.unwrap().unwrap().options;
+
 type FieldsProps = Pick<
   AccountEditorState,
-  "busy" | "draft" | "error" | "patch" | "changeChoice"
+  "busy" | "draft" | "error" | "patch" | "changeChoice" | "changeCashFlowClass"
 > & {
   revision: number;
   t: T;
@@ -25,6 +27,7 @@ export function AccountFields({
   error,
   patch,
   changeChoice,
+  changeCashFlowClass,
   revision,
   t,
 }: FieldsProps) {
@@ -53,6 +56,19 @@ export function AccountFields({
         error={error}
         t={t}
       />
+      {draft.reportGroup !== "cash" && (
+        <AccountSelect
+          id="account-cash-flow-class"
+          label={t("cashFlow.class")}
+          value={draft.cashFlowClass ?? ""}
+          options={["", ...cashFlowClasses] as const}
+          optionLabel={(value) => t(value ? `cashFlow.${value}` : "cashFlow.default")}
+          onChange={changeCashFlowClass}
+          issuePath="cashFlowClass"
+          error={error}
+          t={t}
+        />
+      )}
       <AccountSelect
         id="account-side"
         label={t("master.normalSide")}

@@ -411,7 +411,7 @@ describe("master data HTTP and real SQLite use cases", () => {
             .run(code, code);
         }
         const insert = raw.prepare(
-          "INSERT INTO accounts SELECT company_id,?,name,category,report_group,normal_side,purpose,control_module,contra_of,manual_allowed,active,0,revision FROM accounts WHERE company_id='DEFAULT' AND code='1000'",
+          "INSERT INTO accounts SELECT company_id,?,name,category,report_group,normal_side,purpose,control_module,contra_of,manual_allowed,active,0,revision,cash_flow_class FROM accounts WHERE company_id='DEFAULT' AND code='1000'",
         );
         for (let index = 0; index < 1992; index++) insert.run(String(6000 + index));
       })();

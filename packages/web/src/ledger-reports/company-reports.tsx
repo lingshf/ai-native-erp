@@ -2,13 +2,13 @@ import { useEffect, useRef } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { periodsPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
-import { label, type Preferences } from "../ui/index.ts";
+import type { Preferences } from "../ui/index.ts";
 import { masterRequest, type MasterDataFailure } from "../master-data-client.ts";
 import { ErrorBox } from "./error-box.tsx";
 import { InvalidReportAlert, ReportFilterBar } from "./report-filter-bar.tsx";
 import { isValidReportParams, reportSearch } from "./report-params.ts";
 import { ReportContent } from "./report-content.tsx";
-import type { T } from "./types.ts";
+import { ledgerT } from "./types.ts";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 
 /** AI-04 (D852): the report's stage, already validated by `isValidReportParams`. */
@@ -58,7 +58,7 @@ export function CompanyReports({
   const [params, setParams] = useSearchParams(),
     location = useLocation(),
     client = useQueryClient();
-  const t: T = (key) => label(preferences.language, key);
+  const t = ledgerT(preferences.language);
   const { periods, months, month } = useLedgerPeriods(company, params);
   const view = params.get("view") ?? "trial",
     stage = params.get("stage") ?? "adjusted",

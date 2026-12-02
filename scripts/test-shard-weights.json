@@ -227,5 +227,10 @@
   "packages/infra/test/http/ai-interpret.test.ts": 5526,
   "packages/web/test/ai-interpret-panel.test.tsx": 922,
   "packages/infra/test/http/ai-interpret-gui.slow.test.ts": 25000,
-  "packages/infra/test/http/ai-panel-lazy-gui.slow.test.ts": 18000
+  "packages/infra/test/http/ai-panel-lazy-gui.slow.test.ts": 18000,
+  "packages/core/test/domain/cash-flow.test.ts": 300,
+  "packages/infra/test/account-cash-flow-class-migration.test.ts": 3800,
+  "packages/infra/test/application/cash-flow-report.test.ts": 2500,
+  "packages/web/test/cash-flow-report.test.tsx": 900,
+  "packages/infra/test/http/cash-flow-gui.slow.test.ts": 12000
 }
