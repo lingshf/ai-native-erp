@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import type { InsightDto } from "@erp/core/contracts/insights";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
+import { useActiveCompany } from "../companies/use-active-company.ts";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
-import { useActiveCompany } from "./active-company.ts";
 import { insightsText } from "./insights-labels.ts";
 import { useInsights } from "./use-insights.ts";
 import "./insights.css";

@@ -67,7 +67,9 @@ export async function insightsBenchmark() {
       ["context", context],
     ] as const)
       if (!(result.p95Ms <= budgetMs))
-        throw new Error(`Insights ${name} p95 ${result.p95Ms}ms > ${budgetMs}ms`);
+        throw new Error(
+          `Insights ${name} p95 ${result.p95Ms}ms > ${budgetMs}ms (p50 ${result.p50Ms}ms; raw ${result.rawMs.join(", ")})`,
+        );
     return {
       kind: "production-worker-insights-read",
       ledger: "D797 (FX-10a fixture + F4 100,000 USD AR items)",
