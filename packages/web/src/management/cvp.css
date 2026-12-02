@@ -32,5 +32,5 @@
 .cvp-results caption {
   text-align: start;
   font-weight: 600;
-  padding-block-end: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-2);
 }

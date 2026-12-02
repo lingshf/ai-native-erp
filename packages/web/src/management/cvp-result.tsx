@@ -39,6 +39,7 @@ export function CvpResultTables({
     <div className="cvp-results">
       <div className="card grid-wrap">
         <table className="grid" aria-label={t("cvp.result")}>
+          <caption>{t("cvp.result")}</caption>
           <thead>
             <tr>
               <th scope="col">{t("cvp.metric")}</th>
