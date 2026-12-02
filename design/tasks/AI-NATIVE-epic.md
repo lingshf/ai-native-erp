@@ -53,7 +53,12 @@
 | FAMA-07 `variance` | `interpret` | 同 AI-04 | 产量、标准成本卡、实际数、四项差异与有利 / 不利 / 持平；**不发**科目与公司名（D863） | 1 组 |
 | FAMA-08 预算起草 | `budget-draft`（新模式） | 原文 ≤ 500 字（如“收入增长 10%”） | 目标月份；可预算科目（启用、非备抵的收入、费用类科目，D861）每科目一行：代码、名称、报表分组、上月已过账净发生额（按科目汇总为一个数）、目标月现有预算（如有）。**不发**凭证、往来单位、维度值 | ≤ 200 行；超过时返回 `invalid` 并提示选科目组缩小范围 |
 | FAMA-08 `budget` | `interpret` | 同 AI-04 | 每科目：代码、名称、预算、实际、差异、差异率（预算为 0 时 `null`）、有利 / 不利 / 持平 | ≤ 200 行 |
-| AI-06..AI-09 | — | 待定 | 待定（开工前补行；补齐前不得派发） | — |
+| AI-06 `ageing` | `interpret` | 同 AI-04 | 月份与账龄日；`side`（AP / AR，可空 = 两边）；按币种的合计（会计币种在前）：`invoiceGross`、五个账龄桶、`creditGross`、`advanceGross`、`accGross`（十进制字符串，不跨币种相加）；逾期项（只含币种、未结金额、到期日、逾期天数、账龄桶）。**不发**往来单位、单号、`itemId`（D864） | 币种 ≤ 10；逾期项 ≤ 10（逾期天数降序，再按 `itemId`） |
+| AI-06 `reconciliation` | `interpret` | 同 AI-04 | 月份与截止日；每个控制科目一行：科目代码、名称、会计币种代码与 7 个带符号金额（`subledger`、`tradeGl`、`openingGl`、`otherSource`、`gl`、`tradeDifference`、`difference`；各由报表端点对应的 `…Minor` 整数按公司会计币种小数位转为十进制字符串，负号在前，无千分位，如 `"-12.50"`、`"0.00"`）。**不发**凭证、往来单位（D864） | 科目 ≤ 50 |
+| AI-06 `tradeItem` | `interpret` | 同 AI-04 | 单个未结项：类型（发票 / 贷项 / 预收付 / 期初）、`side`、币种、单据日、到期日、现金折扣日、原额与未结额（含税、不含税、税）、所选月份的账龄桶与逾期天数、核销笔数与已核销合计；是发票时另加行数与税码清单。**不发**往来单位、单号、商品名、凭证号（D864） | 1 项 |
+| AI-07 意图（扩） | `intent` | 同 AI-02 | 与 AI-02 行**完全相同**，不加键（D865） | 同 AI-02 |
+| AI-08 核销建议 | `match`（新模式） | 可选补充说明 ≤ 500 字；界面语言 | 公司；`side`；往来单位代码；币种；核销日期；本次金额；未结项（只取该 `side`，`itemId`、单号 `externalNo`、单据日、到期日、现金折扣日、未结含税额）。**不发**往来单位名称、其他往来单位、发票明细（D866） | 未结项 ≤ 50（到期日升序，再按 `itemId`） |
+| AI-09 `close` | `interpret` | 同 AI-04 | 月份与期间状态；确定性清单（`priorPeriods`、`drafts`、`queue` 三项的计数，`priorPeriods` 另带最早阻断前期月份，与计数同一条件，D867）。**不发**深链、凭证、队列内容（D867） | 3 行 |
 
 ## 3. 界面原则（D837、D838）
 
@@ -74,18 +79,19 @@
 | AI-04 | “AI 解读”框架 `POST /api/v1/ai/interpret` + 首个范围：试算与报表 | 无 | AI-01（**AI-02 合并后再合并**） | 与 AI-02 共用注册文件，串行合并 |
 | AI-05 | 首页“需要关注”：确定性 `GET /api/v1/insights` + 深链 + 问 AI | 无 | AI-04 | 改 `App.tsx` Overview（AI-02 之后） |
 | AI-LAZY | 凭证页 `AiPanel` 改为懒加载，把 AI-02 的凭证页超支（D851 ⑨）收回预算内 | 无 | **AI-02 合并** | 改 `journals/company-journals.tsx` 与入口 `AiPanel.tsx`；**FAMA-02c 须在其后合并** |
-| AI-06 | 解读扩展到账龄、对账、发票详情、结账预览 | 无 | AI-04、FX-13a 合并 | 改贸易报表页 |
-| AI-07 | 意图扩展：报价、订单、付款与收款、盘点 | 无 | AI-03 | 各单据录入页 |
-| AI-08 | AI 核销建议，放入核销页由用户确认 | 无 | AI-04 | 结算页 |
-| AI-09 | AI 结账清单 | 无 | AI-04 | 结账页 |
+| **AI-06** | 解读扩展：账龄、对账、未结项详情（结账预览移到 AI-09，D864） | 无 | AI-04、FX-13a（均已合并） | **可派**；改贸易报表页；与 AI-09 共用解读注册（只追加，后合并者 rebase） |
+| **AI-07** | 意图扩展：订单（AP / AR）、报价（AR）；付款收款、盘点返回带去向的 `unsupported`（D865） | 无 | AI-03（已合并） | **可派**；改意图与交接、订单与报价录入 |
+| **AI-08** | AI 核销建议（新模式 `match`），放入核销页由用户确认（D866） | 无 | AI-04（已合并） | **可派**；改核销页与 AI 模式共用文件 |
+| **AI-09** | 结账清单：确定性清单 + 深链 + `close` 解读（D867） | 无 | AI-04（已合并） | **可派**；改结账页；与 AI-06 共用解读注册 |
 | AI-10 | 已保存单据的 AI 来源标记（P3 待办） | 需要 | AI-03 | 不排期 |
 
 **合并顺序（共用文件）**：AI-01 → AI-02 → AI-04，依次 rebase 在前一个之上。三者共用 `infra/src/main.ts`、`ai-composition.ts`、`copilot-ai-session.ts`、`demo-ai.ts` 与 `demo-ai-scripts.ts`（脚本表）、`ui/ai-labels.ts`；AI-02 与 AI-04 另共用注册文件 `infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`。三者可以并行开发，但合并严格按此顺序；FAMA-01 在 AI-01 之后合并。
 
 **谁消费哪一片**：
-- AI-02 的意图端点 → AI-03（发票候选）、AI-07（更多单据）、FAMA-05（命令栏生成样例赊购发票）。
+- AI-02 的意图端点 → AI-03（发票候选）、AI-07（订单、报价）、FAMA-05（命令栏生成样例赊购发票）。
 - AI-02 的 `web/src/ai-handoff.ts`（跨页交接，D835）→ AI-03、FAMA-06（分摊凭证候选）、FAMA-07（差异分录候选）。
-- AI-04 的解读框架与共用面板 → AI-05、AI-06、AI-08、AI-09、FAMA-02（`scenario`）、FAMA-03（`cvp`）、FAMA-04（`statements` 扩）、FAMA-06（`segment`）、FAMA-07（`variance`）、FAMA-08（`budget`）。每个消费者各自加一个范围文件并在 §2.1 已有一行白名单。
+- AI-04 的解读框架与共用面板 → AI-05、AI-06（`ageing`、`reconciliation`、`tradeItem`）、AI-09（`close`）、FAMA-02（`scenario`）、FAMA-03（`cvp`）、FAMA-04（`statements` 扩）、FAMA-06（`segment`）、FAMA-07（`variance`）、FAMA-08（`budget`）。每个消费者各自加一个范围文件并在 §2.1 已有一行白名单。
+- AI-08 的核销建议是新模式 `match`，自带端点，与 `budget-draft` 一样共用 AI 调用槽；候选只放入**同一页**的核销选择，不用交接模块。
 - FAMA-08 的预算起草是新模式 `budget-draft`，自带端点；候选只在**同一页**的预算表格里填入（组件内状态，不跨页，所以不用交接模块），用户保存前不入库。它需要 AI-04（共用面板、注册文件之后合并）与 FAMA-04 的迁移已合并。
 
 ## 5. 切片详述
@@ -236,13 +242,139 @@
 **迁移**：不加。**Bench**：不涉及（纯前端拆包）。
 **R3**：凭证页面板加载后（`demo`、`off` 各一张）× D838 矩阵；加载中的占位一张；加载失败的重试提示一张；命令栏“填入凭证”后的凭证页一张。
 
-### AI-06..AI-10（排在后面，开工前由 PO 按本书格式补全验收）
+### AI-06..AI-09 共同规则（D864–D867）
 
-- **AI-06 解读扩展**：范围 `ageing`、`reconciliation`、`invoice`、`closePreview`；每个范围一份字段清单。须在 FX-13a 合并后（共用 `web/src/trade-reports/*`）。
-- **AI-07 意图扩展**：报价、订单、付款与收款、盘点四类候选，各自过现有预览；每类一条演示脚本。
-- **AI-08 核销建议**：输入一笔付款或收款，AI 在用户可见的未结项（最多 50 项，含金额、到期日、单号）中给出建议组合；建议放入核销页的选择，用户确认；规则校验沿用核销预览。
-- **AI-09 结账清单**：基于结账预览的确定性阻断列表，AI 给出处理顺序与说明，每条带深链；不自动处理任何阻断。
-- **AI-10 AI 来源标记**（P3，待办）：保存的单据记录“由 AI 填写”，需要迁移，按 D685 排队，不排期。
+- **零写入证据按夹具分**，沿用 D863：进程内的 `aiHttpFixture`（HTTP 测试）可用 `snapshotCompanyDb` 全表哈希 + 被跟踪连接的 `total_changes()`；跑在 SqliteExecutor Worker 上的夹具（生产服务器 GUI 慢测、`startTextbookApiAt`）一律用全表哈希 + **另一条单独持有的连接**读 `PRAGMA data_version`，并做正对照（同一测试里随后一次真实保存后哈希与 `data_version` 都变）。每条 AC 写明用哪个夹具。
+- **载荷**：每个新范围或模式一条测试，截取交给假适配器的 `{mode, prompt, context}`，与 §2.1 对应行逐键、含嵌套比较，并检查行数上限；超过 64 KB 返回 `invalid`（“范围过大”）。
+- **演示**：`AI_PROVIDER=demo` 下每个新范围或模式各有一段确定性回答，引用上下文里的数字（由上下文计算，不写死在模板外），带演示徽标；中英两份。
+- **界面**：用 AI-04 的共用 `InterpretPanel` 与 `InterpretButton`，按钮文字“✦ AI 解读” / “✦ Interpret”；标签放 `web/src/ai-interpret/interpret-labels.ts` 或 `ui/ai-labels.ts`（只追加）；键盘可达，`Esc` 关闭面板且焦点回到按钮；红绿主题只用主题变量。
+- **性能**：上下文构造经生产 Worker（标为“Worker 边界”）在 D797 账套（FX-10a 夹具 + F4 的 100,000 条 USD AR）热读，4 预热 + 24 样本，假适配器，不调模型；各切片的门槛见其 AC。达不到且需要索引或迁移时停下报 PO，不自行加迁移（同 D862 ④）。
+- **打包**：首屏 ±0；共用解读面板 chunk ±0（D852 上限不变）；被改路由 ≤ +200 B（AI-08 另见本节）；其余 ±0。按 D815 取证，PR 贴 bundle-measure run 编号。
+- **R3**：按 D838 矩阵；每个新 AI 区域拍候选、不可用、演示三态，涉及解读的另加教学模式关闭一张。
+- **共用注册文件**（AI-06、AI-09，只追加，后合并者 rebase）：`core/src/contracts/ai-interpret.ts`（`aiInterpretScopeSchema`）、`core/src/application/ai-interpret-scopes/index.ts`（登记表）、`core/src/application/ai-interpret.ts`（`baseInstructions` 的范围说明）、`web/src/ai-interpret/interpret-labels.ts`、`infra/src/demo-ai-scripts.ts`（`interpretScripts`）。
+
+### AI-06 解读扩展：账龄、对账、未结项详情（现在可派）
+
+**设计（D864）**：在 AI-04 的登记表加三个范围，都只读，不加端点。
+- `ageing`：`{ kind: "ageing", side?: "AP" | "AR" }`。日期与过滤沿用贸易报表：`tradeReportDates(month, now)` 取截止日与账龄日，合计用 `ageingTotals`（会计币种在前，不跨币种相加）；另取逾期项（逾期天数 > 0）按逾期天数降序、再按 `itemId` 取前 10。
+- `reconciliation`：`{ kind: "reconciliation" }`。用 `repo.tradeReconciliation(company, cutoff)`，与 `GET /api/v1/trade/reports/reconciliation` 同一读取与同一换算。
+- `tradeItem`：`{ kind: "tradeItem", itemId }`。用 `TradeDocumentService.itemDetail` 同一组 repo 读取（`tradeReportItem`、`openItem`、`itemSettlements`，发票另读 `tradeDocument`），只取 §2.1 列出的字段。`itemId` 不存在或不属于该公司返回 404（与详情端点相同的错误，原样透传）。
+- 结账预览原列在本切片，移到 AI-09。
+- 页面：贸易报表页 `?view=ageing` 与 `?view=reconciliation` 的标题栏各一个解读按钮；`?view=openItems` 不加（账龄已覆盖）。未结项详情（`trade-reports/item-detail.tsx`）加一个按钮，范围 `tradeItem`。解读请求需要 `month`：页面没选月份时按钮禁用，悬停与无障碍说明“选择月份后可解读” / “Pick a month to interpret”。
+
+**冲突域**：新文件 `core/src/application/ai-interpret-scopes/ageing.ts`、`reconciliation.ts`、`trade-item.ts`；共用注册文件（见上）；web：`web/src/TradeReports.tsx`、`trade-reports/report-toolbar.tsx` 或 `open-items-view.tsx`、`reconciliation-view.tsx`、`item-detail.tsx`。生产环境复用现有通用 `interpret` Worker 绑定（`aiContext.interpret`），**不改** Worker `entry.ts`/`executor.ts` 与 `ai-composition.ts`。不碰意图、交接、AI 模式枚举与 `App.tsx`。
+
+**手算夹具**（测试自建公司，会计币种 CNY，2 位小数；不读真实旧账）：AR 发票 X 含税 1,130.00，单据日 2026-01-05，到期日 2026-01-10；AR 发票 Y 含税 2,260.00，单据日 2026-02-13，到期日 2026-03-15；两张都已过账、未核销。取 `month = 2026-02`（账龄日 2026-02-28）。
+
+**验收标准**
+1. **载荷**（`aiHttpFixture`）：三个范围各一条逐键比较；`ageing` 逾期项超过 10 条时只发前 10 条（造 12 条逾期项验证排序与截断）；`reconciliation` 超过 50 个科目返回 `invalid`（“范围过大”）。
+2. **手算常数**（`aiHttpFixture`，上面的夹具）：`ageing` 的 CNY 合计 `invoiceGross` = 3,390.00，`overdue31_60` = 1,130.00（X 逾期 49 天），`notDue` = 2,260.00，其余三个桶为 0；逾期项只有 1 条（1,130.00，49 天）。`reconciliation` 的 AR 控制科目行 `subledger` = `gl` = 3,390.00，`difference` = 0。`tradeItem`（X）未结额 1,130.00、账龄桶 `overdue31_60`、逾期 49 天、核销 0 笔。
+3. **与报表端点一致**（`aiHttpFixture`）：同一公司与月份，`ageing` 的每个币种合计与 `GET /api/v1/trade/reports/open-items?company&month` 的 totals 逐项相等；`reconciliation` 每行与 `GET …/reconciliation` 相等；`tradeItem` 的数字与 `GET …/open-items/:itemId` 相等。另造一张 USD 发票，证明 USD 合计单独一组、不加进 CNY。
+4. **演示**：`AI_PROVIDER=demo` 下 `ageing` 回答含“1,130.00”“33.33%”（逾期占比 = 1,130.00 / 3,390.00）与“31–60 天”；`reconciliation` 回答含“差异为 0”；`tradeItem` 回答含“逾期 49 天”。英文同义。
+5. **零写入**：HTTP 测试三个范围各一次（`aiHttpFixture`，哈希 + `total_changes()`）；GUI 慢测在生产服务器上打开账龄解读一次（哈希 + 单独连接的 `data_version`，随后保存一张发票作正对照）。
+6. **月份**：未选月份时按钮禁用并显示说明；选月份后可用；切换月份后已打开的面板清空旧回答（与 AI-04 相同）。
+7. **错误**：未知 `kind` 400；`tradeItem` 的 `itemId` 不存在 404，原样透传；忙时 409 `busy`。
+8. **键盘与双语**：三个按钮 Tab 可达、`Enter` 打开、`Esc` 关闭后焦点回按钮；中英文案齐全（缺键测试）。
+9. **性能**，相对门槛，见 D864 ⑥：三个范围的上下文构造各进 Bench。`ageing`、`reconciliation` 与对应报表读取在**同一边界、同一范围**上比：
+   - **边界**：都经生产 Worker（Worker 边界，不含路由、序列化与客户端解析）。报表侧调用 `open-items` 与 `reconciliation` 背后的同一服务方法；另按 PG-05 记报表端点的 HTTP 边界（热的本机回环、读完整个响应体并用客户端 schema 解析），单独标注，只作记录、不作门槛。
+   - **范围**：同一 D797 账套、同一公司、`month = 2026-06`、`side` 空（两边）；报表侧 `open-items` 取第一页 `limit = 100`、无游标。上下文与报表在同一进程中交替采样，负载相同，各 4 预热 + 24 样本。
+   - **参照**：报表参照 p95 取自**同一次运行**中未改动的 base 构建（PR 的 base 提交，单独构建，同一夹具与负载），不取 head 上的报表，所以报表本身变慢不会放宽门槛。
+   - **门槛**：head 上下文 p95 ≤ base 报表参照 p95 × 1.1 + 100 ms；另要求 head 报表 p95 ≤ base 报表 p95 × 1.1 + 100 ms（本切片不得拖慢报表）。PR 贴四个原始 p95（base 报表、head 报表、head 上下文，`ageing` 与 `reconciliation` 各一组）与 HTTP 边界的记录值。
+   - `tradeItem` 为绝对门槛 p95 ≤ 1,000 ms（Worker 边界）。D860 的 2.1–2.7 s 只是贸易报表投影的背景数，不作对账参照；账龄缓存仍归 PERF-AGE（P3）。
+
+**打包**：贸易报表路由 ≤ +200 B；首屏与共用解读面板 ±0；其余 ±0。**迁移**：不加。**R3**：账龄、对账、未结项详情三处各拍候选、演示；账龄另拍不可用与教学模式关闭；未选月份时的禁用按钮一张。
+
+### AI-07 意图扩展：订单与报价（现在可派）
+
+**设计（D865）**：AI-02 的意图端点加两类候选，载荷与 AI-02 完全相同（§2.1）。
+- `order`：`side` 为 AP 或 AR。模型给往来单位、商品、数量、单价（税码取商品默认税码，与 AI-02 发票相同）。服务端补齐命令：`orderDate` = 意图日期，`priceIncludesTax: false`、`rounding: "line"`（与订单录入新草稿的默认值相同，`order-draft.ts`）；走现有 `previewOrder`（只读，错误原样经 `previewIssue` 映射）。
+- `quote`：只有 AR。`quoteDate` = 意图日期，`validUntil` = 意图日期 + 30 天，`priceIncludesTax: false`、`rounding: "line"`（同 `quote-draft.ts`）；走现有 `previewQuote`。
+- **预览单号**，见 D865 ②：服务端每次用 `tools.id()` 生成真实 UUID v4（与 AI-02 发票候选相同的来源，不用固定字面量、不加前缀）。订单与报价单号的契约是 `companyCodeSchema`（大写），所以写入命令时取该 UUID 的大写形式，仍是合法 UUID v4 文本。候选响应带 `previewCommand`（预览实际用的完整命令）与单独字段 `previewOnly: ["orderId"]`（报价为 `["quoteId"]`），标明该单号只供预览；交接与填入表单时不带这个单号，单号留空由用户填写。
+- 交接：`web/src/ai-handoff.ts` 的页面加 `tradeOrders`、`tradeQuotes`。候选卡片按钮“填入订单（不保存）” / “填入报价（不保存）”；填入后单号留空由用户填写，表单处于未保存状态，离开守卫提示（与 AI-02 AC11 相同）。不自动保存、不自动预览。
+- 付款、收款、盘点类提示返回 `unsupported`，原因分别为：“付款与收款请在核销页使用 ✦ AI 建议核销”（指向 AI-08）；“盘点需走提交与审批流程，AI 暂不起草”。盘点意图记入待办，不排期。
+- 演示脚本（追加到 `demoIntentScripts`，放在现有通用 `赊购`、`赊销` 之前，用整句以外更窄的关键词）：`采购订单|purchase order` → AP 订单 10 × 20；`销售订单|sales order` → AR 订单 5 × 30；`报价|quotation|\bquote\b` → AR 报价 5 × 30、有效期 30 天；`付款|收款|\bpay(ment)?\b|\breceipt\b` → `unsupported`（核销页）；`盘点|stocktake` → `unsupported`（流程）。
+
+**冲突域**：`core/src/domain/ai-intent.ts`、`core/src/application/ai-intent.ts`（`AiIntentReads` 加 `orderPreview`、`quotePreview`）、`core/src/contracts/` 意图契约；**生产接线** `infra/src/ai-composition.ts` 的 `executorAiReads`（`intent` 加 `orderPreview: services.tradeDocs.previewOrder`、`quotePreview: services.tradeQuotes.previewQuote`，`main.ts` 与 GUI 测试服务器 `test/support/trade-gui/harness.ts` 经它共用；复用 Worker `executor.ts` 已有的 `tradeDocs.previewOrder`、`tradeQuotes.previewQuote` 绑定，**不改** `entry.ts`/`executor.ts`）；测试夹具提供方 `infra/test/support/ai-http.ts`（同样接上两个预览）；`infra/src/demo-ai-scripts.ts`（脚本表，只追加）、`web/src/ai-command/*`、`web/src/ai-handoff.ts`、`web/src/trade-orders/use-order-entry.ts` 与 `order-draft.ts`、`web/src/trade-quotes/use-quote-entry.ts` 与 `quote-draft.ts`。不碰解读注册、AI 模式枚举、核销页。
+
+**手算夹具**（测试自建公司，CNY，2 位小数；不读真实旧账）：税码 `V13` 税率 13%；商品 P 默认税码 `V13`，AP 与 AR 都可用；供应商 S（AP）、客户 C（AR）。
+
+**验收标准**
+1. **载荷不变**（`aiHttpFixture`）：订单、报价各一条，交给假适配器的上下文与 §2.1 AI-02 行逐键相等。
+2. **候选与手算常数**（`aiHttpFixture`，演示适配器，上面的夹具）：
+   - “下一张采购订单”→ AP 订单，1 行，P × 10，单价 20.00，税码 `V13`，`priceIncludesTax: false`、`rounding: "line"`：不含税 200.00、税额 26.00、含税 226.00。
+   - “给客户报价”→ AR 报价，1 行，P × 5，单价 30.00，税码 `V13`，同上：不含税 150.00、税额 19.50、含税 169.50；`validUntil` = 意图日期 + 30 天。
+   - 以上常数是独立断言，不由预览结果推出；另把响应里的 `previewCommand`（含同一个预览单号）原样发给 `POST /api/v1/trade/orders/preview` / `POST /api/v1/trade/quotes/preview`，结果与候选里的预览逐字段相等。
+   - 预览单号是合法 UUID v4（大写），两次相同请求得到不同单号；`previewOnly` 字段存在。AP 报价请求返回 `invalid`（报价只有 AR）。
+3. **预览错误原样**：往来单位不可用于该侧、商品停用时，问题列表的原因码与直接预览相同。
+4. **不支持**：付款、收款、盘点各一条测试，返回 `unsupported` 与上面的原因文字（中英）；不调用任何预览。
+5. **交接**（GUI 慢测，生产服务器）：命令栏 → “填入订单（不保存）”→ 订单页新录入已填好往来单位、商品、数量、单价、税码，单号为空（不带预览单号）；离开时守卫提示；报价同理。零写入：填入前后全表哈希 + 单独连接的 `data_version` 相等，随后手动保存一张订单作正对照。
+6. **零写入**（`aiHttpFixture`）：订单、报价意图各一次，哈希 + `total_changes()` 相等。
+7. **键盘与双语**：候选卡片按钮 Tab 可达；中英文案齐全。
+8. **性能**：意图上下文不变，沿用 AI-02 的 Bench（10,000 个往来单位、10,000 个商品）；订单、报价意图端到端（生产 Worker 接线、假适配器，含预览）各进同一 Bench，p95 ≤ 1,000 ms。
+9. **生产接线**：`executorAiReads` 一条测试证明 `intent.orderPreview`、`intent.quotePreview` 绑定到 Worker 的 `tradeDocs.previewOrder`、`tradeQuotes.previewQuote`；GUI 慢测（AC5）在生产服务器上走通，即证明 `main.ts` 路径可用。
+
+**打包**：命令栏 chunk ≤ +400 B；订单、报价路由各 ≤ +200 B；首屏 ±0；其余 ±0。**迁移**：不加。**R3**：订单候选、报价候选、`unsupported`（付款）三张 × D838 矩阵；订单页“由 AI 填写”状态一张。
+
+### AI-08 AI 核销建议（现在可派）
+
+**设计（D866）**：新模式 `match`，新端点 `POST /api/v1/ai/settlement-suggest`，请求 `{ company, side, party, currency, date, amount, prompt? ≤ 500, language }`（`amount` 为十进制字符串，> 0）。
+1. **第一次读**：取该 `side`、该往来单位、该币种、`status=open` 的未结项（先按这四个条件过滤，再排序截取），按到期日升序、再按 `itemId` 取前 50 项（字段见 §2.1）；记下每项的 `revision`。没有未结项返回 `invalid`（“没有可核销的未结项”）。
+2. **模型**返回 `{ items: [{ itemId, gross }], explanation }`。
+3. **服务端校验**（不信任模型）：每个 `itemId` 必须在第一次读取的上下文里、不重复、`0 < gross ≤` 未结含税额，合计 ≤ `amount`，至少 1 项；`takeDiscount` 一律 false；`revision` 取自上下文，不取自模型。原因码：`unknown_item`、`duplicate_item`、`exceeds_remaining`、`exceeds_amount`、`empty`。
+4. **第二次读**：用补齐后的核销命令调现有 `previewSettlement`；`paymentId` 由服务端用 `tools.id()` 生成真实 UUID v4（契约要求 `z.uuidv4()`，不用字面量、不加前缀），错误（含 `stale`）原样透传为问题列表。两次读之间是模型调用，所以不合并成一次读。
+5. 返回 `{ status: "candidate", items: [{ itemId, externalNo, revision, gross }], explanation, preview, previewCommand, previewOnly: ["paymentId"] }`（`previewCommand` 为预览实际用的完整命令，`previewOnly` 标明 `paymentId` 只供预览；“放入核销选择”不带这个 `paymentId`） 或 `{ status: "invalid", issues }`。
+- `aiStatusSchema.modes` 枚举加 `match`，上限改为 6；`match` 与其他模式共用同一个 AI 调用槽，进行中再来任何模式请求返回 409 `busy`。
+- 演示：按到期日先到先核（FIFO），逐项取 `min(未结额, 剩余金额)`，直到金额用完。
+- 页面：核销页（`TradeSettlements.tsx`）在选好往来单位与币种后显示“✦ AI 建议核销”；点开后一个小表单（金额、日期默认核销日期、可选补充说明）。候选卡片列出单号、到期日、建议核销额与合计，按钮“放入核销选择”。当前选择为空时直接放入；不为空时先确认“替换当前选择？”。放入后与手动勾选完全相同（同一草稿状态，写入 sessionStorage `erp.tradeSettlements.v1.<company>`，离开守卫生效），页面顶部 `MessageBar` 显示“由 AI 建议，请核对后再预览和保存”。不自动预览、不自动保存。
+
+**冲突域**：新文件 `core/src/contracts/ai-settlement-suggest.ts`（子路径）、`core/src/domain/ai-settlement-suggest.ts`（校验纯函数）、`core/src/application/ai-settlement-suggest.ts`、`infra/src/http/ai-settlement-suggest.ts`；注册文件 `infra/src/http/index.ts`、`application/use-cases.ts`、Worker `entry.ts`/`executor.ts`；AI 模式共用文件 `contracts/ai-assistant.ts`（枚举）、`ai-composition.ts`、`copilot-ai-session.ts`（系统指令）、`demo-ai.ts`（新文件 `demo-ai-match.ts` 放演示逻辑）；web：`web/src/TradeSettlements.tsx`、`web/src/trade-settlements/*`（新组件懒加载）。不碰解读注册与意图。与 FAMA-07 共用 Worker `entry.ts`/`executor.ts`（只追加，后合并者 rebase）。
+
+**手算夹具**（测试自建公司，CNY）：同一客户 AR 未结项 A 1,130.00 到期 2026-01-10、B 2,260.00 到期 2026-01-20、C 565.00 到期 2026-02-05；核销日期 2026-02-20。
+
+**验收标准**
+1. **载荷**（`aiHttpFixture`）：逐键比较 §2.1 AI-08 行；造 55 个 AR 未结项，只发到期最早的 50 个，顺序为到期日升序再按 `itemId`；另一个客户与另一个币种的未结项不出现；**同一往来单位、同一币种的 AP 未结项**（该往来单位同时是供应商，到期日早于全部 AR 项，若不按 `side` 过滤会排进前 50）不出现，且第 50 个 AR 项仍在载荷中。
+2. **演示常数**：金额 3,000.00 → A 1,130.00 + B 1,870.00，合计 3,000.00，C 不选；金额 5,000.00 → A、B、C 全额，合计 3,955.00；把响应里的 `previewCommand`（含同一个 UUID v4 `paymentId`）原样发给 `POST /api/v1/trade/settlements/preview`，结果与候选里的预览逐字段相等；两次相同请求得到不同的 `paymentId`。
+3. **校验**（假适配器返回构造的输出）：不在上下文的 `itemId`、重复、`gross` 超未结额、合计超 `amount`、空列表，各一条，返回对应原因码，且不调用预览。
+4. **陈旧**：第一次读后另一请求改动 B（核销一部分），预览返回的 `stale` 原样透传。
+5. **零写入**（`aiHttpFixture`，哈希 + `total_changes()`）：候选与 `invalid` 各一次。GUI 慢测（生产服务器，哈希 + 单独连接的 `data_version`）：放入选择后、手动保存前快照相等；随后手动保存作正对照。
+6. **并发与状态**：`GET /api/v1/ai/status` 的 `modes` 含 `match`；`match` 进行中时 `interpret` 请求得 409 `busy`，反之亦然。
+7. **界面**：放入后选择与手动勾选得到的草稿逐字段相同；当前有选择时出现替换确认，取消则不变；`MessageBar` 出现；刷新页面后选择仍在（sessionStorage）。
+8. **键盘与双语**：按钮、表单、卡片、替换确认都可用键盘完成，`Esc` 关闭且焦点回按钮；中英文案齐全。
+9. **性能**：第一次读（50 项上下文）与校验 + 预览各进 Bench，D797 账套、单个往来单位 10,000 个未结项时热读 p95 各 ≤ 1,000 ms。
+
+**打包**：核销页路由 ≤ +256 B（懒加载入口）；新 AI 建议 chunk ≤ 3,072 B；首屏 ±0；其余 ±0。**迁移**：不加。**R3**：核销页候选、`invalid`、不可用、演示四态 × D838 矩阵；放入后的 `MessageBar` 一张；替换确认一张。
+
+### AI-09 结账清单（现在可派）
+
+**设计（D867）**：
+- **最早阻断前期**，见 D867 ①：`priorPeriods` 的计数与深链目标月份来自**同一条件**。`closeState`（`infra/src/storage/period-close.ts`）在现有计数的同一条 SQL、同一 WHERE 里另取 `min(month)` 作 `earliestPrior`（没有时为 `null`），不另写判断。该条件是：月份早于本月，且（状态为 `open`，或月份早于判定起点且状态不是 `closed`）；判定起点月结为本月，年结为本会计年度一月。所以年结时上一会计年度及更早的 `frozen`（已冻结、未结账）月份也算阻断，深链指向其中最早的一个。
+- **确定性清单**：纯函数 `closeChecklist(state, company, month)`（新文件 `core/src/domain/close-checklist.ts`），输入 `repo.closeState(company, month, annual)` 的计数与 `earliestPrior`，按 `priorPeriods` → `drafts` → `queue` 的固定顺序输出计数 > 0 的项，每项带深链，深链用 `insights.ts` 已导出的 `insightHref`：`priorPeriods` → `/period-close?company&month=<earliestPrior>`；`drafts` → `/journals?company`；`queue` → `/events?company&view=queue`。只读端点 `GET /api/v1/periods/close-checklist?company&month`（轻量，一次 `store.read`）。
+- **解读范围** `close`：`{ kind: "close" }`，用请求的 `month`；上下文为期间状态与同一份清单（只有键、计数与 `earliestPrior`，**不含深链**）。模型只解释顺序与原因，链接只来自确定性清单，模型从不生成链接。
+- **页面**：结账预览（`period-close/close-preview.tsx`）在现有阻断 `MessageBar` 上方显示“结账清单”，每项一行（计数 + 链接，中英文案），右上“✦ AI 解读”（范围 `close`）。清单为空时显示“没有阻断，可以结账”。`PeriodClose` 已读 `month` 地址参数，不用改选择逻辑。不自动处理任何阻断。
+
+**冲突域**：新文件 `core/src/domain/close-checklist.ts`、`core/src/application/ai-interpret-scopes/close.ts`；`core/src/application/period-close.ts`（加清单读取；`PeriodCloseRepository.closeState` 返回类型加 `earliestPrior`）、`infra/src/storage/period-close.ts`（同一 SQL 加 `min(month)`）、`core/src/contracts/` 期间契约（清单 DTO）、`infra/src/http/` 期间路由；注册文件 `http/index.ts`、`application/use-cases.ts`、Worker `entry.ts`/`executor.ts`；共用解读注册（与 AI-06 只追加）；web：`period-close/close-preview.tsx`、新组件 `period-close/close-checklist.tsx`。不碰意图、交接、AI 模式枚举、`App.tsx`。
+
+**手算夹具**（测试自建公司；造数方式沿用 `closeState` 现有测试）：
+- 月结公司 M：2026-01 为 `open`（未结账）；2026-02 有 2 张凭证草稿、1 条待处理队列事件。
+- 年结公司 Y（本会计年度 2026）：2025-10 `closed`、2025-11 `frozen`、2025-12 `closed`、2026-03 `open`、2026-05 `frozen`，其余月份 `closed`；本月 2026-12。
+
+**验收标准**
+1. **清单**（单元 + HTTP，`aiHttpFixture`）：公司 M 预览 2026-02 → `[priorPeriods 1（2026-01）, drafts 2, queue 1]`，顺序固定；深链分别为 `/period-close?company=M&month=2026-01`、`/journals?company=M`、`/events?company=M&view=queue`；处理掉草稿后 `drafts` 一项消失、其余不变。
+   - **年结**：公司 Y 预览 2026-12 → `priorPeriods` 计数 2（2025-11 `frozen` 与 2026-03 `open`；2026-05 `frozen` 在本年度内，不算），`earliestPrior = 2025-11`，深链 `/period-close?company=Y&month=2025-11`。
+   - **与结账预览一致**：同一状态下调 `POST /api/v1/periods/:month/close-preview`（`:month` 为路径里的月份，请求体按 `closePreviewRequestSchema` 带 `commandId` 与 `revision`），清单的**键集合**与响应 `blockers` 的键集合相等（比较键，不比较计数，预览不返回计数）；M 与 Y 各一次。
+2. **载荷**（`aiHttpFixture`）：逐键比较 §2.1 AI-09 行；上下文 ≤ 3 行，**不含任何 `href`**（测试断言序列化载荷中没有 `/journals`、`/events`、`/period-close`）。
+3. **链接来源**：演示或假适配器返回的文字中即使含链接或 Markdown 链接，页面也只把它渲染为纯文字；可点击的链接只有清单里的三个。
+4. **演示**：回答按“先结 2026-01，再处理 2 张草稿，最后处理 1 条队列事件”的顺序引用计数；英文同义。
+5. **零写入**：清单端点与 `close` 解读各一次（`aiHttpFixture`，哈希 + `total_changes()`）；GUI 慢测（生产服务器，哈希 + 单独连接的 `data_version`）打开清单与解读后快照相等，随后保存一张凭证作正对照。
+6. **同一条件**：存储层一条测试，在 M、Y 两种夹具上断言 `earliestPrior` 等于把 `priorPeriods` 计数的同一 WHERE 下的月份逐一列出后取最小值（`frozen` 的前一年度月份包含在内）。
+7. **键盘与双语**：清单链接与解读按钮 Tab 可达，`Enter` 跟随链接；中英文案齐全。
+8. **性能**：清单端点与 `close` 上下文构造进 Bench，D797 账套热读 p95 ≤ 1,000 ms（与 AI-05 同一 `closeState` 读取；AI-05 的总清单另含贸易投影，不作参照）。
+
+**打包**：结账页路由 ≤ +200 B；首屏与共用解读面板 ±0；其余 ±0。**迁移**：不加。**R3**：结账页有阻断（三项）、无阻断、解读候选、演示、不可用 × D838 矩阵，教学模式关闭一张。
+
+### AI-10 AI 来源标记（P3，待办）
+
+保存的单据记录“由 AI 填写”，需要迁移，按 D685 排队，不排期；开工前由 PO 按本书格式补全验收。
 
 ## 6. 不在范围
 
