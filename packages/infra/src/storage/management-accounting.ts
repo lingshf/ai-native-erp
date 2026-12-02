@@ -44,7 +44,13 @@ export function managementAccountingRepository(
   return {
     async cvpSales(company, month, product, currency): Promise<CvpSalesTotals> {
       const days = [company, `${month}-01`, `${month}-31`] as const;
-      const [invoices] = await db.query(invoiceTotals, [...days, ...days, currency, company, product]);
+      const [invoices] = await db.query(invoiceTotals, [
+        ...days,
+        ...days,
+        currency,
+        company,
+        product,
+      ]);
       const credits = await db.query(creditLines, [...days, ...days, company, product]);
       const [cost] = await db.query(costOfSales, [company, product, `${month}-01`, `${month}-31`]);
       let volumeMicros = big(invoices?.quantity ?? 0);

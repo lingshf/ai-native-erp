@@ -26,6 +26,11 @@ export const interpretLabels = {
         detail:
           "你的追问（原文，至多 500 字）、教学模式开关与界面语言；样例编号与月份；样例自编的每步说明（至多 30 步）；手算的试算借贷合计（调整前、调整后、结账后）与报表数字；这家沙盒公司该月调整后试算的借、贷合计。不发科目明细、其他公司数据与往来单位。",
       },
+      cvp: {
+        summary: "本次发送给 AI 的数据：本页五个输入与本量利计算结果",
+        detail:
+          "你的追问（原文，至多 500 字）、教学模式开关与界面语言；单价、单位变动成本、固定成本、目标利润、实际销量五个数字（“从本月实际取数”时也只发汇总后的这五个数）；由这五个数算出的边际贡献、保本点、目标销量、利润、安全边际、经营杠杆与敏感性，或无法计算的原因。不发公司、发票、商品与科目明细。",
+      },
     },
   },
   en: {
@@ -58,6 +63,11 @@ export const interpretLabels = {
           "Data sent to AI: this sample's step descriptions, hand-calculated figures and this company's trial totals",
         detail:
           "Your question (verbatim, up to 500 characters), the teaching-mode flag and the interface language; the sample id and month; the sample's own description of each step (up to 30 steps); the hand-calculated trial debit and credit totals (unadjusted, adjusted, post-closing) and statement figures; this sandbox company's adjusted trial debit and credit totals for that month. No account detail, other companies' data or parties are sent.",
+      },
+      cvp: {
+        summary: "Data sent to AI: this page's five inputs and the cost-volume-profit result",
+        detail:
+          "Your question (verbatim, up to 500 characters), the teaching-mode flag and the interface language; the five numbers price, unit variable cost, fixed costs, target profit and actual volume (when taken from the month's actuals, only these five summarised numbers); the contribution, break-even point, target volume, profit, margin of safety, operating leverage and sensitivity calculated from them, or why they cannot be calculated. No company, invoice, product or account detail is sent.",
       },
     },
   },

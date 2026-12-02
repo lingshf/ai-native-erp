@@ -144,7 +144,11 @@ export interface CvpScenario {
     readonly actualSales: string;
     readonly actualContribution: string;
     readonly actualProfit: string;
-    readonly marginOfSafety: { readonly volume: string; readonly sales: string; readonly ratio: string };
+    readonly marginOfSafety: {
+      readonly volume: string;
+      readonly sales: string;
+      readonly ratio: string;
+    };
     readonly operatingLeverage: string;
     readonly sensitivity: readonly {
       readonly factor: "price" | "unitVariableCost" | "fixedCost" | "actualVolume";
