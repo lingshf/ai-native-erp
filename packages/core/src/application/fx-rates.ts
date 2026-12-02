@@ -17,6 +17,7 @@ import {
   deactivateCurrency,
   foreignCurrency,
   isCurrencyCode,
+  readAccountCurrencies,
   readCurrencies,
   readCurrency,
   registerAccountCurrency,
@@ -213,6 +214,12 @@ export class FxService {
     return this.store.write(async (repo) => {
       const owner = await companyOf(repo, company);
       return registerAccountCurrency(repo, owner, input, this.now());
+    });
+  }
+  accountCurrencies(company: string, query: PageQuery): Promise<Page<AccountCurrency>> {
+    return this.store.read(async (repo) => {
+      await companyOf(repo, company);
+      return readAccountCurrencies(repo, company, query);
     });
   }
   settings(company: string, query: PageQuery): Promise<Page<FxSettings>> {

@@ -287,6 +287,7 @@ export class SqliteExecutor implements ApplicationExecutor {
         addRate: bind("fx", "addRate"),
         effectiveRate: bind("fx", "effectiveRate"),
         registerAccountCurrency: bind("fx", "registerAccountCurrency"),
+        accountCurrencies: bind("fx", "accountCurrencies"),
         settings: bind("fx", "settings"),
         effectiveSettings: bind("fx", "effectiveSettings"),
         saveSettings: bind("fx", "saveSettings"),

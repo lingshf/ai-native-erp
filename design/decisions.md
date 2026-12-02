@@ -855,6 +855,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D823 | 表 | INV-18 盘点批准、作废确认框分列盘亏、盘盈两侧的行数与成本：预览响应新增 `summary {shortage, `… | [design/tasks/S36.md:240](tasks/S36.md) |
 | D824 | 表 | FX-08a #587 的 D695 一次性放行，按确切基线 a8d4527 测量（masked gzip-9）：首屏 … | [design/tasks/S36.md:241](tasks/S36.md) |
 | D825 | 表 | INV-18 慢速浏览器测试的证据：`full.yml` 只在 main 推送和定时任务时运行 `*.slow.test`… | [design/tasks/S36.md:242](tasks/S36.md) |
-| D826 | 提及 | | [design/tasks/FX-13-fx-accounting-totals.md](tasks/FX-13-fx-accounting-totals.md)；[design/tasks/README.md](tasks/README.md)；[design/tasks/S36.md](tasks/S36.md) |
-| D827 | 提及 | | [design/tasks/FX-13-fx-accounting-totals.md](tasks/FX-13-fx-accounting-totals.md)；[design/tasks/README.md](tasks/README.md)；[design/tasks/S36.md](tasks/S36.md) |
-| D828 | 表 | FX-13 任务书：① 拆为两片——FX-13a 账龄（行加 `remainingAccGrossMinor`、按币种合… | [design/tasks/S36.md:243](tasks/S36.md) |
+| D826 | 表 | FX-08c 开发中自定的实现细节：① `GET /companies/{company}/account-curren`… | [design/tasks/S36.md:243](tasks/S36.md) |
+| D827 | 表 | FX-08c 的 D695 一次性放行，按确切基线 f4882f8 测量（masked gzip-9）：首屏 ≤ +12… | [design/tasks/S36.md:244](tasks/S36.md) |
+| D828 | 表 | FX-13 任务书：① 拆为两片——FX-13a 账龄（行加 `remainingAccGrossMinor`、按币种合… | [design/tasks/S36.md:245](tasks/S36.md) |

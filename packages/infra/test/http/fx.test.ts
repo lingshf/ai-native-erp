@@ -1,8 +1,10 @@
 // FX-02 acceptance 8 (FX-AC-18): one success per FX endpoint, each response parsed by its contract.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import Database from "better-sqlite3";
 import {
   type ContractSchema,
   errorSchema,
+  fxAccountCurrencyPageSchema,
   fxAccountCurrencySchema,
   fxCurrencyPageSchema,
   fxCurrencySchema,
@@ -64,6 +66,37 @@ async function everyPage<T>(
   return { items, sizes };
 }
 const usdRate = { type: "spot", currency: "USD", validFrom: "2026-07-01", rate: "0.9", factor: 1 };
+const codesFrom = (start: number, count: number) =>
+  Array.from({ length: count }, (_, index) => String(start + index));
+
+/** Copies a DEFAULT non-control account as each of `codes` in `company`, tied to USD, in storage. */
+function seedCashAccounts(filename: string, company: string, codes: readonly string[]) {
+  const db = new Database(filename);
+  try {
+    const columns = db
+      .prepare("SELECT name FROM pragma_table_info('accounts')")
+      .pluck()
+      .all() as string[];
+    const values = columns.map((name) =>
+      name === "code" ? "@code" : name === "company_id" ? "@company" : name,
+    );
+    const account = db.prepare(
+      `INSERT INTO accounts(${columns.join(",")}) SELECT ${values.join(",")} FROM accounts
+        WHERE company_id='DEFAULT' AND purpose<>'control' ORDER BY code LIMIT 1`,
+    );
+    const cash = db.prepare(
+      "INSERT INTO account_currencies(company_id,account,currency,recorded_at) VALUES(@company,@code,'USD','2026-07-01T00:00:00.000Z')",
+    );
+    db.transaction(() => {
+      for (const code of codes) {
+        account.run({ company, code });
+        cash.run({ company, code });
+      }
+    })();
+  } finally {
+    db.close();
+  }
+}
 
 describe("FX-02 FX routes", () => {
   it("register, list and deactivate currencies", async () => {
@@ -134,6 +167,53 @@ describe("FX-02 FX routes", () => {
     expect(ok(registered, 201, fxAccountCurrencySchema)).toMatchObject({
       account,
       currency: "USD",
+    });
+  });
+
+  it("list cash accounts by code, 100 a page, within one company (FX-08c c3a)", async () => {
+    const { filename, store, call } = await fxApi(template);
+    const list = (query = "") => call("GET", `account-currencies${query}`);
+    expect(ok(await list(), 200, fxAccountCurrencyPageSchema)).toEqual({
+      items: [],
+      nextCursor: null,
+    });
+    await call("POST", "currencies", usd);
+    const account = accountsByUse(filename).unused[0];
+    const registered = await call("POST", "account-currencies", { account, currency: "USD" });
+    expect(ok(await list(), 200, fxAccountCurrencyPageSchema)).toEqual({
+      items: [ok(registered, 201, fxAccountCurrencySchema)],
+      nextCursor: null,
+    });
+    await createOtherCompany(store);
+    await call("POST", `${otherRoot}/currencies`, usd);
+    seedCashAccounts(filename, "JP", ["9990"]);
+    seedCashAccounts(filename, "DEFAULT", codesFrom(9000, 100));
+    const first = ok(await list(), 200, fxAccountCurrencyPageSchema);
+    expect([first.items.length, first.nextCursor]).toEqual([100, first.items[99]?.account]);
+    const second = ok(await list(`?cursor=${first.nextCursor}`), 200, fxAccountCurrencyPageSchema);
+    expect([second.items.length, second.nextCursor]).toEqual([1, null]);
+    const codes = [...first.items, ...second.items].map((row) => row.account);
+    expect(codes).toEqual([...new Set([account, ...codesFrom(9000, 100)])].sort());
+    expect(codes).not.toContain("9990");
+    // The domain's INVALID_INPUT reads as 400 INVALID_REQUEST naming the field (errors.ts).
+    for (const [query, path] of [
+      ["?limit=101", "limit"],
+      ["?limit=0", "limit"],
+      ["?cursor=abc", "cursor"],
+    ]) {
+      const rejected = await list(query);
+      const body = errorSchema.parse(rejected.body);
+      expect([rejected.status, body.code, body.fieldErrors]).toEqual([
+        400,
+        "INVALID_REQUEST",
+        [{ path, messageKey: "api.error.fx.format" }],
+      ]);
+    }
+    const path = openApiDocument.paths["/api/v1/companies/{company}/account-currencies"];
+    expect(path.get.responses[200]).toMatchObject({
+      content: {
+        "application/json": { schema: { $ref: "#/components/schemas/FxAccountCurrencyPage" } },
+      },
     });
   });
 

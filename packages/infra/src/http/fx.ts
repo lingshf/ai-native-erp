@@ -4,6 +4,8 @@ import type { ApplicationServices } from "@erp/core/application";
 import {
   companyCodeSchema,
   fxAccountCurrencyInputSchema,
+  fxAccountCurrencyListQuerySchema,
+  fxAccountCurrencyPageSchema,
   fxAccountCurrencySchema,
   fxCurrencyCodeSchema,
   fxCurrencyInputSchema,
@@ -105,10 +107,18 @@ export function registerFxRoutes(
     return fxRateSchema.parse(await app.effectiveRate(companyOf(request), query));
   });
   server.all<CompanyRoute>(`${base}/account-currencies`, async (request, reply) => {
-    boundary.assert(request, reply, ["POST"]);
+    boundary.assert(request, reply, ["GET", "POST"]);
     const app = ready(request);
+    const company = companyOf(request);
+    if (request.method === "GET")
+      return fxAccountCurrencyPageSchema.parse(
+        await app.accountCurrencies(
+          company,
+          pageQueryOf(fxAccountCurrencyListQuerySchema, request.query),
+        ),
+      );
     const input = parseFx(fxAccountCurrencyInputSchema, request.body);
-    const created = await app.registerAccountCurrency(companyOf(request), input);
+    const created = await app.registerAccountCurrency(company, input);
     return reply.code(201).send(fxAccountCurrencySchema.parse(created));
   });
   server.all<CompanyRoute>(`${base}/fx-settings`, async (request, reply) => {
