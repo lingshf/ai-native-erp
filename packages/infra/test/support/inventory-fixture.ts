@@ -18,7 +18,7 @@ import {
 } from "../../src/storage/fx-unrealized-storage-migration.ts";
 import { executeLegacyImport } from "../../src/storage/legacy-import.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
-import { companySandboxNames } from "../../src/storage/migrations.ts";
+import { budgetNames, companySandboxNames } from "../../src/storage/migrations.ts";
 import { legacyFixture } from "./legacy-fixture.mjs";
 import { copyLedgerRows } from "./trade-invoice-list-fixture.ts";
 import {
@@ -183,9 +183,9 @@ export const withFxUnrealizedStorage = (names: readonly string[]): string[] =>
     ...fxUnrealizedStorageNames,
   ].sort();
 
-/** `names` as the latest ledger has them: migration 030's changes, then 031's sandbox trigger. */
+/** `names` as the latest ledger has them: migration 030's changes, 031's sandbox trigger, 033's tables. */
 export const withLatestStorage = (names: readonly string[]): string[] =>
-  [...withFxUnrealizedStorage(names), ...companySandboxNames].sort();
+  [...withFxUnrealizedStorage(names), ...companySandboxNames, ...budgetNames].sort();
 
 export const schemaVersion = (filename: string): number =>
   readonly(filename, (db) =>
