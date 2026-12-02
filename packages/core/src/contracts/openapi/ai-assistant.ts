@@ -6,6 +6,7 @@ import {
   aiStatusSchema,
 } from "../ai-assistant.ts";
 import { aiIntentResultSchema } from "../ai-intent.ts";
+import { aiInterpretRequestSchema, aiInterpretResultSchema } from "../ai-interpret.ts";
 
 const components = {
   AiRequest: aiRequestSchema,
@@ -13,6 +14,8 @@ const components = {
   AiExplainResult: aiExplainResultSchema,
   AiStatus: aiStatusSchema,
   AiIntentResult: aiIntentResultSchema,
+  AiInterpretRequest: aiInterpretRequestSchema,
+  AiInterpretResult: aiInterpretResultSchema,
 };
 const json = (name: string) => ({
   "application/json": { schema: { $ref: `#/components/schemas/${name}` } },
@@ -41,12 +44,13 @@ export const aiOpenApi = {
       ["draft", "AiDraftResult"],
       ["explain", "AiExplainResult"],
       ["intent", "AiIntentResult"],
-    ].map(([action, output]) => [
+      ["interpret", "AiInterpretResult", "AiInterpretRequest"],
+    ].map(([action, output, request = "AiRequest"]) => [
       `/api/v1/ai/${action}`,
       {
         post: {
           operationId: `ai-${action}`,
-          requestBody: { required: true, content: json("AiRequest") },
+          requestBody: { required: true, content: json(request) },
           responses: Object.fromEntries(
             [200, 400, 403, 404, 405, 409, 415, 500, 502, 503, 504].map((status) => [
               String(status),

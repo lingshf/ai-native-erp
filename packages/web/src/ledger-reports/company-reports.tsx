@@ -9,6 +9,13 @@ import { InvalidReportAlert, ReportFilterBar } from "./report-filter-bar.tsx";
 import { isValidReportParams, reportSearch } from "./report-params.ts";
 import { ReportContent } from "./report-content.tsx";
 import type { T } from "./types.ts";
+import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
+
+/** AI-04 (D852): the report's stage, already validated by `isValidReportParams`. */
+const statementsScope = (stage: string) => ({
+  kind: "statements" as const,
+  stage: stage as "unadjusted" | "adjusted" | "postClosing",
+});
 
 function useLedgerPeriods(company: CompanyDto, params: URLSearchParams) {
   const periods = useInfiniteQuery({
@@ -88,6 +95,18 @@ export function CompanyReports({
         stage={stage}
         change={change}
         onRefresh={refresh}
+        aiAction={
+          !ledger &&
+          valid &&
+          month && (
+            <InterpretButton
+              key={`${month}:${stage}`}
+              target={{ company: company.code, month, scope: statementsScope(stage) }}
+              teaching={preferences.teaching}
+              language={preferences.language}
+            />
+          )
+        }
         t={t}
       />
       {periods.isError && (

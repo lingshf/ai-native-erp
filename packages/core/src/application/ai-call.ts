@@ -1,5 +1,6 @@
 import type { AiIntentContext } from "@erp/core/domain";
 import type { AiContext } from "./ai-assistant.ts";
+import type { AiInterpretContext } from "./ai-interpret-scopes/index.ts";
 
 export type AiFailureReason =
   | "unavailable"
@@ -22,7 +23,15 @@ export type AiPortInput =
       readonly prompt: string;
       readonly context: AiContext;
     }
-  | { readonly mode: "intent"; readonly prompt: string; readonly context: AiIntentContext };
+  | { readonly mode: "intent"; readonly prompt: string; readonly context: AiIntentContext }
+  | {
+      readonly mode: "interpret";
+      /** The follow-up question, possibly empty (AI-04, D852). */
+      readonly prompt: string;
+      /** Fixed text chosen by the teaching flag; never contains data. */
+      readonly instruction: string;
+      readonly context: AiInterpretContext;
+    };
 /** One adapter instance serves every mode; it owns the single in-flight call slot (D849, D851). */
 export interface AiPort {
   complete(input: AiPortInput, signal: AbortSignal): Promise<string>;

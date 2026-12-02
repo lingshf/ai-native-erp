@@ -12,6 +12,7 @@ import {
   type LedgerQuery,
   type LedgerPage,
   type ReportSnapshot,
+  type Company,
 } from "@erp/core/domain";
 import type { MasterDataStore } from "./master-data.ts";
 
@@ -35,6 +36,32 @@ export interface ReportRepository {
     query: LedgerQuery,
   ): Promise<LedgerPage>;
 }
+/** The company reports for one stage; post-closing income still comes from the adjusted stage. */
+export async function stageReport(
+  repo: Pick<ReportRepository, "reportBalances">,
+  owner: Company,
+  month: string,
+  stage: TrialStage,
+  watermark?: number,
+) {
+  const rows = await repo.reportBalances(owner.code, month, stage, watermark);
+  const incomeRows =
+    stage === incomeStage(stage)
+      ? rows
+      : await repo.reportBalances(owner.code, month, incomeStage(stage), watermark);
+  return buildReports(owner, month, stage, rows, incomeRows);
+}
+/** The month's profit for a stage, from the single read its income statement uses. */
+export async function stageProfit(
+  repo: Pick<ReportRepository, "reportBalances">,
+  owner: Company,
+  month: string,
+  stage: TrialStage,
+) {
+  const rows = await repo.reportBalances(owner.code, month, incomeStage(stage));
+  return buildReports(owner, month, incomeStage(stage), rows).income.month.profit;
+}
+const incomeStage = (stage: TrialStage) => (stage === "postClosing" ? "adjusted" : stage);
 function checkedScope(company: string, month: string, stage: TrialStage) {
   checkedCode(company);
   checkedTeachingMonth(month);
@@ -59,15 +86,7 @@ export class ReportService {
       const latest = await repo.reportSnapshot(company),
         snapshot = checkedReportSnapshot(requestedSnapshot, latest);
       const historical = snapshot.watermark === latest.watermark ? undefined : snapshot.watermark;
-      const rows = await repo.reportBalances(company, month, stage, historical);
-      const incomeRows =
-        stage === "postClosing"
-          ? await repo.reportBalances(company, month, "adjusted", historical)
-          : rows;
-      return {
-        ...buildReports(owner, month, stage, rows, incomeRows),
-        ...snapshot,
-      };
+      return { ...(await stageReport(repo, owner, month, stage, historical)), ...snapshot };
     });
   }
   reconciliation(

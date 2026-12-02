@@ -346,6 +346,7 @@ export class SqliteExecutor implements ApplicationExecutor {
         draft: bind("aiContext", "draft"),
         explain: bind("aiContext", "explain"),
         intent: bind("aiContext", "intent"),
+        interpret: bind("aiContext", "interpret"),
       },
       tax: {
         settings: bind("tax", "settings"),

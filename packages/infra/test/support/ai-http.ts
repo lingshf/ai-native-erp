@@ -5,6 +5,7 @@ import {
   AiAssistantService,
   AiContextService,
   AiIntentService,
+  AiInterpretService,
   JournalService,
   MasterDataService,
   TradeDocumentService,
@@ -14,6 +15,7 @@ import {
 import { createSqliteStorage } from "../../src/storage/index.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { journalTools } from "../../src/storage/journals.ts";
+import { DemoAiAdapter } from "../../src/demo-ai.ts";
 import { createApi } from "../../src/http/index.ts";
 
 export const aiInput = { company: "AI", month: "2026-01", prompt: "Synthetic cash revenue" };
@@ -58,6 +60,11 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     journalTools,
     3000,
   );
+  const aiInterpret = new AiInterpretService(
+    { context: context.interpret.bind(context) },
+    port,
+    3000,
+  );
   const api = await createApi({
     environment: { ERP_PORT: "0" },
     allowPortZero: true,
@@ -67,6 +74,7 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     journals,
     assistant,
     aiIntent,
+    aiInterpret,
     ...(aiProvider ? { aiProvider } : {}),
   });
   const base = await api.listen();
@@ -75,7 +83,7 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     store,
     master,
     base,
-    send: (action: "draft" | "explain" | "intent", body: unknown = aiInput) =>
+    send: (action: "draft" | "explain" | "intent" | "interpret", body: unknown = aiInput) =>
       fetch(`${base}/api/v1/ai/${action}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -85,6 +93,34 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
       await api.close();
       await store.close();
       await rm(directory, { recursive: true, force: true });
+    },
+  };
+}
+
+export /** A demo adapter that holds the next call open until `release()`. */
+function holdable() {
+  let hold = false;
+  let release = () => {};
+  let started = () => {};
+  const adapter = new DemoAiAdapter({
+    pause: () =>
+      hold
+        ? new Promise<void>((resolve) => {
+            release = resolve;
+            started();
+          })
+        : Promise.resolve(),
+  });
+  return {
+    adapter,
+    /** Holds the next call; resolves once it is in the slot. */
+    holdNext() {
+      hold = true;
+      return new Promise<void>((resolve) => (started = resolve));
+    },
+    release() {
+      hold = false;
+      release();
     },
   };
 }

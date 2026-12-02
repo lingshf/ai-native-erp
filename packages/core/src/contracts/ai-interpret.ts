@@ -1,0 +1,33 @@
+import { z } from "zod";
+import { companyCodeSchema, periodSchema } from "./master-data.ts";
+
+// AI-04 (D836, D852): `POST /api/v1/ai/interpret`. A subpath export (D814): it stays out of the
+// barrel and out of the first screen. Each scope kind is one member; an unknown kind is a 400.
+export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("statements"),
+    stage: z.enum(["unadjusted", "adjusted", "postClosing"]),
+  }),
+]);
+export const aiInterpretRequestSchema = z.strictObject({
+  company: companyCodeSchema,
+  month: periodSchema.shape.month,
+  scope: aiInterpretScopeSchema,
+  question: z.string().trim().max(500).optional(),
+  teaching: z.boolean(),
+  language: z.enum(["zh", "en"]),
+});
+export const aiInterpretResultSchema = z.discriminatedUnion("status", [
+  z.strictObject({ status: z.literal("answer"), text: z.string().min(1).max(1200) }),
+  z.strictObject({
+    status: z.literal("invalid"),
+    issues: z
+      .array(
+        z.strictObject({ path: z.array(z.string().max(60)).max(8), code: z.string().max(100) }),
+      )
+      .min(1)
+      .max(10),
+  }),
+]);
+export type AiInterpretRequestDto = z.infer<typeof aiInterpretRequestSchema>;
+export type AiInterpretResultDto = z.infer<typeof aiInterpretResultSchema>;

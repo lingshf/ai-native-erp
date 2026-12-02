@@ -17,6 +17,11 @@ import type { MasterDataStore } from "./master-data.ts";
 import type { JournalService, JournalTools } from "./journals.ts";
 import { AiFailure, callAi, checkedAiTimeout, type AiPort } from "./ai-call.ts";
 import { readIntentContext } from "./ai-intent-context.ts";
+import {
+  readInterpretContext,
+  type AiInterpretContext,
+  type AiInterpretRequest,
+} from "./ai-interpret-scopes/index.ts";
 
 export { AiFailure, type AiFailureReason, type AiPort, type AiPortInput } from "./ai-call.ts";
 export interface AiContext {
@@ -72,6 +77,10 @@ export class AiContextService {
   intent(input: AiRequest): Promise<AiIntentContext> {
     checkedAiRequest(input);
     return this.store.read((repo) => readIntentContext(repo, input));
+  }
+  /** AI-04 (D852): the registered scope's read-only context. */
+  interpret(input: AiInterpretRequest): Promise<AiInterpretContext> {
+    return this.store.read((repo) => readInterpretContext(repo, input));
   }
   context(mode: "draft" | "explain", input: AiRequest): Promise<AiContext> {
     checkedAiRequest(input);

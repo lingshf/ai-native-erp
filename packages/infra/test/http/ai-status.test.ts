@@ -15,8 +15,16 @@ const reads: AiModeReads = {
   context: unused,
   preview: unused,
   intent: { context: unused, journalPreview: unused, invoicePreview: unused },
+  interpret: { context: unused },
 };
 const fakePort: AiPort = { complete: async () => "unused" };
+const interpretBody = {
+  company: "AI",
+  month: "2026-01",
+  scope: { kind: "statements", stage: "adjusted" },
+  teaching: false,
+  language: "zh",
+};
 
 it("parses AI_PROVIDER strictly: copilot by default, demo on request, anything else fails startup", () => {
   expect([undefined, "", "copilot", "demo"].map(parseAiProvider)).toEqual([
@@ -35,6 +43,7 @@ it("composes demo without touching the copilot factory and copilot only with an 
   expect(demo.aiProvider).toBe("demo");
   expect(demo.assistant).toBeDefined();
   expect(demo.aiIntent).toBeDefined();
+  expect(demo.aiInterpret).toBeDefined();
   expect(copilot).toHaveBeenCalledTimes(0);
   for (const model of [undefined, "", " ", "auto"])
     expect(await composeAiAssistant({ provider: "copilot", model }, reads, copilot)).toEqual({
@@ -65,7 +74,10 @@ async function statusOf(options: Partial<Parameters<typeof createApi>[0]>) {
 }
 
 it("reports off, copilot and demo through GET /api/v1/ai/status only", async () => {
-  const { assistant, aiIntent } = await composeAiAssistant({ provider: "demo" }, reads);
+  const { assistant, aiIntent, aiInterpret } = await composeAiAssistant(
+    { provider: "demo" },
+    reads,
+  );
   const cases = [
     [{}, { provider: "off", modes: [] }],
     [{ aiProvider: "demo" as const }, { provider: "off", modes: [] }],
@@ -90,6 +102,14 @@ it("reports off, copilot and demo through GET /api/v1/ai/status only", async () 
       { assistant, aiIntent, aiProvider: "off" as const },
       { provider: "off", modes: [] },
     ],
+    [
+      { assistant, aiIntent, aiInterpret, aiProvider: "demo" as const },
+      { provider: "demo", modes: ["draft", "explain", "intent", "interpret"] },
+    ],
+    [
+      { assistant, aiInterpret, aiProvider: "off" as const },
+      { provider: "off", modes: [] },
+    ],
   ] as const;
   for (const [options, expected] of cases) {
     const base = await statusOf(options);
@@ -104,6 +124,14 @@ it("reports off, copilot and demo through GET /api/v1/ai/status only", async () 
     // AI-02 AC9: with AI off (or without the intent service) the intent route is unavailable.
     if (expected.provider === "off" || !("aiIntent" in options))
       expect(intent.status, JSON.stringify(options)).toBe(503);
+    // AI-04 (D852): interpret is served exactly when the status lists it.
+    const interpret = await fetch(`${base}/api/v1/ai/interpret`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(interpretBody),
+    });
+    if (expected.provider === "off" || !("aiInterpret" in options))
+      expect(interpret.status, JSON.stringify(options)).toBe(503);
     if (expected.provider === "demo") {
       expect((await fetch(`${base}/api/v1/ai/status?x=1`)).status).toBe(400);
       expect((await fetch(`${base}/api/v1/ai/status`, { method: "POST" })).status).toBe(405);

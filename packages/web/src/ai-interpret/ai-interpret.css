@@ -1,0 +1,63 @@
+/* AI-04 解读面板（D836、D852）：随懒加载 chunk 加载；颜色、间距只取主题变量，红 / 绿主题与中英文无需单独规则。
+   右侧可折叠抽屉，宽 min(100vw, 420px)，390 px 下占满视口宽度；内容超出时面板自身纵向滚动。 */
+.ai-interpret {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 20;
+  width: min(100vw, 420px);
+  overflow: auto;
+  padding: var(--space-4) var(--space-5);
+  border-left: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-3);
+}
+.ai-interpret > *,
+.ai-interpret form > * {
+  margin: 0 0 var(--space-3);
+}
+.ai-interpret > header,
+.ai-interpret .ai-result > header,
+.ai-interpret-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ai-interpret > header h2 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.ai-interpret-question {
+  display: grid;
+  gap: var(--space-1);
+}
+.ai-interpret-question textarea {
+  width: 100%;
+  resize: vertical;
+}
+.ai-interpret .ai-result {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.ai-interpret .ai-result > * {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ai-interpret .ai-result h3 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--text-md);
+}
+.ai-interpret-answer {
+  white-space: pre-wrap;
+}
+.ai-interpret-boundary {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
