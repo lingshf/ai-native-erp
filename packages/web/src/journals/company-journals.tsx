@@ -14,6 +14,7 @@ import { useJournalDetail } from "./use-journal-detail.ts";
 import { useJournalFocus } from "./use-journal-focus.ts";
 import { useJournalLookups } from "./use-journal-lookups.ts";
 import { useAiFill } from "./use-ai-fill.ts";
+import { AiFillBars } from "../ai-fill.tsx";
 import { useEditorRefs, useJournalState } from "./use-journal-state.ts";
 type CompanyJournalsProps = {
   company: CompanyDto;
@@ -38,7 +39,7 @@ export function CompanyJournals({
   const { listing, accounts, dimensions } = useJournalLookups(company, state.status);
   const journal: JournalContext = { ...state, ...refs, ...detailRequest, company, client, lock };
   const { draft, plan, deleting, error, busy, notice, queued, receipt, detail } = state;
-  const ai = useAiFill(journal, language, t("trade.leaveConfirm"));
+  const ai = useAiFill(journal, t("trade.leaveConfirm"));
   return (
     <>
       <JournalToolbar journal={journal} listing={listing} t={t} />
@@ -62,16 +63,7 @@ export function CompanyJournals({
       {error !== undefined && !plan && !deleting && (
         <JournalError error={error} t={t} uncertain={state.uncertain} />
       )}
-      {ai.foreign && (
-        <MessageBar tone="warning" role="status">
-          {ai.text.foreign}
-        </MessageBar>
-      )}
-      {ai.aiFilled && (
-        <MessageBar tone="info" role="status">
-          {ai.text.filled}
-        </MessageBar>
-      )}
+      <AiFillBars notice={ai.notice} aiFilled={ai.aiFilled} language={language} />
       {busy && <p role="status">{t("journal.pending")}</p>}
       {notice && (
         <MessageBar tone="info" role="status">

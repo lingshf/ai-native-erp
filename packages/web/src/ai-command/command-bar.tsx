@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
-import type { JournalDraftDto } from "@erp/core/contracts/journals";
 import { label, type Language } from "../ui/index.ts";
 import { offerAiHandoff } from "../ai-handoff.ts";
 import { useModalDialog } from "../inventory/use-modal-dialog.ts";
@@ -9,14 +8,15 @@ import { aiGuideUrl, aiStatusLabels } from "../ai-panel/ai-status-labels.ts";
 import { AiErrorBar, AiStatusBar } from "../ai-panel/ai-status-bars.tsx";
 import type { T } from "../ai-panel/ai-text.ts";
 import { aiCommandLabels } from "./ai-command-labels.ts";
-import { IntentResult } from "./intent-result.tsx";
+import { type Candidate, IntentResult } from "./intent-result.tsx";
 import { type IntentState, useIntent } from "./use-intent.ts";
 import "./ai-command.css";
 
 /**
  * AI-02 (D851): the lazy Ctrl+K command bar. Off (or no `intent` mode) shows only the setup guide
  * with the input disabled; demo shows the badge, the demo wording and "Run demo". A journal candidate
- * is handed to the journals page as a new unsaved entry; an invoice candidate stays read-only.
+ * is handed to the journals page, an invoice candidate (AI-03, D853) to the trade invoices page, each
+ * as a new unsaved entry.
  */
 export default function CommandBar({ language, close }: { language: Language; close: () => void }) {
   const dialog = useModalDialog(close);
@@ -31,11 +31,17 @@ export default function CommandBar({ language, close }: { language: Language; cl
   useEffect(() => {
     if (intent.ready) input.current?.focus();
   }, [intent.ready]);
-  function fill(draft: JournalDraftDto) {
+  function fill(candidate: Candidate) {
     const company = intent.resultCompany;
     if (!company) return;
-    offerAiHandoff({ company, page: "journals", draft });
-    navigate(`/journals?company=${encodeURIComponent(company)}`);
+    const query = `?company=${encodeURIComponent(company)}`;
+    if (candidate.kind === "journal") {
+      offerAiHandoff({ company, page: "journals", draft: candidate.command });
+      navigate(`/journals${query}`);
+    } else {
+      offerAiHandoff({ company, page: "tradeInvoices", command: candidate.command });
+      navigate(`/trade-invoices${query}`);
+    }
     close();
   }
   function rewrite() {

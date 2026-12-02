@@ -13,6 +13,8 @@ import { InvoiceGeneralTab } from "./invoice-general-tab.tsx";
 import { InvoiceLinesTab } from "./invoice-lines-tab.tsx";
 import { InvoicePreviewTab } from "./invoice-preview-tab.tsx";
 import { useAddLineShortcut, useInvoiceEntryState, useOrderIntake } from "./use-invoice-entry.ts";
+import { useInvoiceAiFill } from "./invoice-ai-fill.ts";
+import { AiFillBars } from "../ai-fill.tsx";
 
 // Teaching lines for stock invoices (design §8): the posting effect, and why dates cannot go back.
 const kindTeaching = {
@@ -44,6 +46,7 @@ export function InvoiceEntry(props: InvoiceEntryProps) {
   const commands = bindInvoiceCommands(entry);
   useOrderIntake(fromOrder, intake, onIntake, commands.fillFromOrder);
   useAddLineShortcut(locked, commands.addLine);
+  const ai = useInvoiceAiFill(entry);
   const { language } = preferences;
   // Document amounts in the draft's (or posted invoice's) currency; journal and stock values are
   // always in the accounting currency (FX-08b).
@@ -91,6 +94,7 @@ export function InvoiceEntry(props: InvoiceEntryProps) {
           language={language}
         />
       )}
+      <AiFillBars notice={ai.notice} aiFilled={ai.aiFilled} language={language} />
       {fromOrder && (
         <OrderIntakeBar t={t} fromOrder={fromOrder} busy={busy} onRetry={commands.fillFromOrder} />
       )}

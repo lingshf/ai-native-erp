@@ -1,0 +1,111 @@
+// AI-03 AC1/AC2 (D853): an invoice candidate in the Ctrl+K command bar fills a new unsaved AP or
+// AR invoice in real Chrome. The card has no editable field; "Fill an invoice (not saved)" goes to
+// the invoice page of the asked company; the leave guard asks; a reload drops the "filled by AI"
+// bar; posting goes through the normal preview and confirmation.
+import { join } from "node:path";
+import assert from "node:assert/strict";
+import { afterAll, beforeAll, test, vi } from "vitest";
+import type { Dialog, Page } from "playwright";
+import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
+import { ask, bar, filledText, openBar, status, text } from "../support/ai-command-gui.ts";
+import { button, type Phase, runCase, type T, visible } from "../support/business-events-gui.ts";
+import { seedIntentFile } from "../support/ai-intent-file.ts";
+import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
+import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
+
+const phase: Phase = (name, started) => guiPhase("ai-invoice-fill", name, started);
+const log = diagnostics("ai-invoice-fill");
+const harness = guiHarness(phase, log);
+const servers: Server[] = [];
+const examples = aiIntentDemoExamples.zh;
+let demo = "";
+
+beforeAll(async () => {
+  const started = performance.now();
+  vi.stubEnv("AI_PROVIDER", "demo");
+  const filename = join(harness.directory, "demo.sqlite");
+  await seedIntentFile(filename);
+  demo = await (await serveFile(harness.webRoot, servers, filename)).listen();
+  phase("database", started);
+}, 60_000);
+afterAll(async () => {
+  vi.unstubAllEnvs();
+  await closeAll(undefined, servers);
+});
+
+const zhRed = (name: string) =>
+  ({ launching: harness.launching, phase, log, name, language: "zh", theme: "red" }) as const;
+const field = (page: Page, name: string) => page.getByLabel(name, { exact: true });
+
+/** Asks for `example` and fills the invoice from its read-only card. */
+async function fillInvoice(page: Page, example: string, title: string) {
+  const result = await ask(page, example, title);
+  assert.equal(await result.getByRole("textbox").count(), 0);
+  assert.equal(await button(result, text.fill).count(), 0);
+  await button(result, text.fillInvoice).click();
+  await bar(page).waitFor({ state: "detached" });
+  await visible(page.getByText(filledText));
+  assert.match(page.url(), /#\/trade-invoices\?company=DEFAULT/u);
+}
+
+/** Previews and posts the filled invoice; returns the posted command. */
+async function post(page: Page, t: T) {
+  await button(page, t("tinv.preview")).click();
+  await visible(page.getByRole("region", { name: t("tinv.previewTitle") }));
+  const [posted] = await Promise.all([
+    page.waitForRequest(
+      (request) =>
+        request.method() === "POST" && /\/api\/v1\/trade\/invoices$/u.test(request.url()),
+    ),
+    button(page, t("tinv.confirm")).click(),
+  ]);
+  await visible(page.getByText(t("tinv.posted"), { exact: false }));
+  assert.equal(await page.getByText(filledText).count(), 0);
+  return (posted.postDataJSON() as { command: { side: string; currency: string } }).command;
+}
+
+test("demo: the AP example fills an unsaved invoice; leave guard, reload and post", async () => {
+  await runCase(zhRed("ai-invoice-ap"), async (page, t) => {
+    const dialogs: string[] = [];
+    let leave = (dialog: Dialog) => dialog.dismiss();
+    page.on("dialog", (dialog) => {
+      dialogs.push(dialog.type());
+      void leave(dialog);
+    });
+    await openBar(page, demo, t);
+    await visible(bar(page).getByText(status.demo).first());
+    await fillInvoice(page, examples[1], text.AP);
+    assert.equal(await field(page, t("tinv.side")).inputValue(), "AP");
+    assert.equal(await field(page, t("tinv.currency")).inputValue(), "CNY");
+    // The guard asks before an in-app link leaves the unsaved AI invoice; dismissing stays.
+    await page
+      .getByRole("link", { name: t("master.title") })
+      .first()
+      .click();
+    assert.deepEqual(dialogs, ["confirm"]);
+    await visible(page.getByText(filledText));
+    // A reload (accepted at beforeunload) drops the hand-off and its bar.
+    leave = (dialog) => dialog.accept();
+    await page.reload();
+    assert.ok(dialogs.includes("beforeunload"));
+    await visible(button(page, t("tinv.preview")));
+    assert.equal(await page.getByText(filledText).count(), 0);
+    // Fill again (replacing the restored draft asks first), then post.
+    const asked = dialogs.length;
+    await page.keyboard.press("Control+K");
+    await fillInvoice(page, examples[1], text.AP);
+    assert.deepEqual(dialogs.slice(asked), ["confirm"]);
+    assert.equal((await post(page, t)).side, "AP");
+  });
+}, 90_000);
+
+test("demo: the AR example fills an AR invoice in the base currency and posts it", async () => {
+  await runCase(zhRed("ai-invoice-ar"), async (page, t) => {
+    await openBar(page, demo, t);
+    await fillInvoice(page, examples[2], text.AR);
+    assert.equal(await field(page, t("tinv.side")).inputValue(), "AR");
+    const command = await post(page, t);
+    assert.equal(command.side, "AR");
+    assert.equal(command.currency, "CNY");
+  });
+}, 90_000);
