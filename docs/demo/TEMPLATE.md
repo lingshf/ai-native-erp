@@ -59,6 +59,7 @@
   $env:ERP_PORT = "$port"
   $env:ERP_HOST = "127.0.0.1"
   $env:ERP_PROFILE = "local"
+  $env:AI_PROVIDER = "demo"   # 演示 AI（D833）：脚本输出，不需凭据，界面常驻“演示 AI”标记
   $server = Start-Process node -ArgumentList "packages/infra/src/main.ts" -PassThru -WindowStyle Hidden
   $ready = $false
   1..20 | ForEach-Object {

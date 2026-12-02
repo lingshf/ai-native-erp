@@ -81,6 +81,7 @@
   "packages/infra/test/tooling/r3-dialogs.test.ts": 5817,
   "packages/infra/test/tooling/resolve-ref.test.ts": 300,
   "packages/web/test/App.test.tsx": 1294,
+  "packages/web/test/ai-status-panel.test.tsx": 449,
   "packages/web/test/accounts.test.tsx": 1244,
   "packages/web/test/business-events.test.tsx": 775,
   "packages/web/test/contrast.test.ts": 11,
