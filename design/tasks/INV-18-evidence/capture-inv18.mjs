@@ -116,12 +116,12 @@ async function detailAndDialogs({ page, combo, tag, t }) {
   await button(page, t("inv.count.approve")).click();
   const approve = page.getByRole("dialog");
   await approve.locator("#count-banner").waitFor();
-  await approve.locator("#count-summary").waitFor();
   const cancel = t("inv.detail.close");
   await tabCycle(page, `${tag} approve`, ["checkbox", "count-accounting-date", cancel, t("inv.count.confirmApprove")]);
   const confirm = approve.getByRole("button", { name: t("inv.count.confirmApprove") });
   must((await confirm.getAttribute("aria-disabled")) === "true", `${tag} approve enabled before the acknowledgement`);
   await approve.getByLabel(t("inv.count.acknowledge")).check();
+  await approve.locator("#count-summary").waitFor();
   await page.waitForFunction(
     (name) => [...document.querySelectorAll("dialog button")].some((b) => b.textContent === name && b.getAttribute("aria-disabled") === "false"),
     t("inv.count.confirmApprove"),
@@ -188,7 +188,8 @@ async function openCount(page, t, id, number) {
 
 /**
  * Focus starts on the open dialog; Tab walks `want` in order and wraps to its first entry;
- * Shift+Tab from there goes back to the last. Entries are an id, an input type or button text.
+ * Shift+Tab from there goes back to the last. Entries are an id, an input type or button text;
+ * repeated stops on one element (the date input's day, month and year) count once.
  * @param {Page} page @param {string} scene @param {string[]} want
  */
 async function tabCycle(page, scene, want) {
@@ -199,9 +200,10 @@ async function tabCycle(page, scene, want) {
     });
   must(await page.evaluate(() => document.activeElement?.tagName === "DIALOG"), `${scene}: focus not on the dialog`);
   const seen = [];
-  for (let step = 0; step <= want.length; step += 1) {
+  for (let step = 0; step < 20 && seen.length <= want.length; step += 1) {
     await page.keyboard.press("Tab");
-    seen.push(await focused());
+    const node = await focused();
+    if (seen.at(-1) !== node) seen.push(node);
   }
   await page.keyboard.press("Shift+Tab");
   seen.push(await focused());

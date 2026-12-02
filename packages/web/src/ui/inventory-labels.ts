@@ -112,7 +112,7 @@ export const inventoryEn = {
     "Simulated approval: single-user system; preparer and approver are two simulated roles of the same operator, not independent authorization.",
   "inv.count.acknowledge": "I understand this approval is simulated",
   "inv.count.summary":
-    "Shortage {shortage} lines, cost {shortageCost} · surplus {surplus} lines, cost {surplusCost}",
+    "Shortage lines: {shortage}, cost {shortageCost} · surplus lines: {surplus}, cost {surplusCost}",
   "inv.count.noJournal": "No journal: nothing carries cost.",
   "inv.count.stale": "The count changed; check the new preview and retry.",
   "inv.count.more": "and {n} more",
