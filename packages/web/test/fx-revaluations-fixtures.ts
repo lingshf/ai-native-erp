@@ -88,8 +88,8 @@ export const world = {
   objectCount: 3,
   /** The reason a cancel preview is refused with, if any. */
   cancelRefusal: null as string | null,
-  /** `/accounts` answers 500 while set. */
-  accountsFail: false,
+  /** Requests whose path and query match answer 500 while set. */
+  failing: null as RegExp | null,
   /** While set, cancel previews answer only once it resolves (a slow server). */
   cancelPreviewHeld: null as Promise<void> | null,
 };
@@ -198,9 +198,9 @@ function cancel(runId: string, action: string | undefined, body: { accountingDat
 
 function answer({ method, url, body }: Request) {
   const { pathname, searchParams: query } = url;
+  if (world.failing?.test(pathname + url.search)) return problem(500, "INTERNAL");
   if (pathname === "/api/v1/companies") return page([company, second], null);
-  if (pathname === "/api/v1/accounts")
-    return world.accountsFail ? problem(500, "INTERNAL") : page(accounts, null);
+  if (pathname === "/api/v1/accounts") return page(accounts, null);
   const [, , , , owner, area, id, sub, action] = pathname.split("/");
   if (owner !== company.code)
     return area === "fx-settings" ? problem(404, "NOT_FOUND", "FX_POLICY_MISSING") : page([], null);
@@ -245,6 +245,6 @@ export function reset() {
   world.runs = [];
   world.objectCount = 3;
   world.cancelRefusal = null;
-  world.accountsFail = false;
+  world.failing = null;
   world.cancelPreviewHeld = null;
 }

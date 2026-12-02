@@ -150,9 +150,38 @@ describe("FX-08c cash accounts", () => {
     expect(new Set(codes).size).toBe(101);
   });
 
+  it("c3: a failing next page stops the paging and shows [Retry], which recovers", async () => {
+    const requests = start("", () => {
+      world.cash = [
+        ...Array.from({ length: 99 }, (_, index) => cash(String(1100 + index))),
+        cash("1002"),
+      ].sort((a, b) => a.account.localeCompare(b.account));
+    });
+    await waitFor(async () => expect(await rowsOf(t("fx.cash"))).toHaveLength(100));
+    await screen.findAllByRole("option", { name: "1199 · Account 1199" });
+    world.failing = /account-currencies\?.*cursor=/u;
+    change("fxr-cash-account", "1199");
+    change("fxr-cash-currency", "usd");
+    click(await section(t("fx.cash")), t("fx.cash.register"));
+    const cashSection = await section(t("fx.cash"));
+    const retry = await cashSection.findByRole("button", { name: t("master.retry") });
+    const nextPages = () =>
+      reads(requests, /\/account-currencies$/u).filter((r) => r.url.searchParams.has("cursor"));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(nextPages()).toHaveLength(1);
+    expect(await rowsOf(t("fx.cash"))).toHaveLength(100);
+    world.failing = null;
+    fireEvent.click(retry);
+    await waitFor(async () =>
+      expect((await rowsOf(t("fx.cash"))).at(-1)?.textContent).toContain("1199USD"),
+    );
+    expect(nextPages()).toHaveLength(2);
+    expect(cashSection.queryByRole("button", { name: t("master.retry") })).toBeNull();
+  });
+
   it("c2/c3: a failed account read is shown with [Retry]; both forms wait for the accounts", async () => {
     start("", () => {
-      world.accountsFail = true;
+      world.failing = /\/accounts(\?|$)/u;
     });
     await waitFor(() =>
       expect(screen.getAllByRole("button", { name: t("master.retry") })).toHaveLength(2),
@@ -160,7 +189,7 @@ describe("FX-08c cash accounts", () => {
     const retries = screen.getAllByRole("button", { name: t("master.retry") });
     expect(field("fxr-settings-realizedGain").disabled).toBe(true);
     expect(field("fxr-cash-account").disabled).toBe(true);
-    world.accountsFail = false;
+    world.failing = null;
     fireEvent.click(retries[0] as HTMLElement);
     await waitFor(() => expect(field("fxr-cash-account").disabled).toBe(false));
     expect(field("fxr-settings-realizedGain").disabled).toBe(false);

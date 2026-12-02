@@ -12,7 +12,8 @@ const fields = ["account", "currency"] as const;
 
 /**
  * The registered foreign cash accounts, 100 a page with [Load more] (D821 14). After a
- * registration the list reads on, page by page, until the saved account is shown (c3).
+ * registration the list reads on, page by page, until the saved account is shown (c3); a failed
+ * page stops that reading and offers [Retry] for that page.
  */
 function CashList({
   t,
@@ -31,12 +32,12 @@ function CashList({
   });
   const rows = pages.data?.pages.flatMap((page) => page.items) ?? [];
   const hidden = reveal !== null && !rows.some((row) => row.account === reveal);
-  const { isFetching, hasNextPage, fetchNextPage } = pages;
+  const { isFetching, isError, hasNextPage, fetchNextPage } = pages;
   useEffect(() => {
-    if (hidden && hasNextPage && !isFetching) void fetchNextPage();
-  }, [hidden, hasNextPage, isFetching, fetchNextPage]);
+    if (hidden && hasNextPage && !isFetching && !isError) void fetchNextPage();
+  }, [hidden, hasNextPage, isFetching, isError, fetchNextPage]);
   if (pages.isPending) return <p role="status">{t("master.loading")}</p>;
-  if (pages.isError)
+  if (pages.isLoadingError)
     return <Problem t={t} error={pages.error} company={company} onRetry={pages.refetch} />;
   if (!rows.length) return <p>{t("fx.cash.none")}</p>;
   return (
@@ -71,6 +72,14 @@ function CashList({
           {t("fx.loadMore")}
         </button>
       )}
+      {pages.isRefetchError || pages.isFetchNextPageError ? (
+        <Problem
+          t={t}
+          error={pages.error}
+          company={company}
+          onRetry={pages.isFetchNextPageError ? fetchNextPage : pages.refetch}
+        />
+      ) : null}
     </>
   );
 }
