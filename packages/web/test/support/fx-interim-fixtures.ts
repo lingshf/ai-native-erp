@@ -3,13 +3,8 @@ import { tradeActionConfirmSchema } from "@erp/core/contracts";
 import { detail, documentId, error, response, row, uuid } from "./trade-invoice-fixtures.ts";
 import { invoicingOf, savedOrder } from "../trade-orders-fixtures.ts";
 import { empty } from "../../src/trade-adjustments/action-draft.ts";
-import {
-  actionPreview,
-  currencyCode,
-  currencyRead,
-  referencedId,
-  type CurrencyReply,
-} from "./fx-amounts-fixtures.ts";
+import { currencyCode, currencyRead, type CurrencyReply } from "./fx-amounts-fixtures.ts";
+import { actionPreview } from "./fx-action-results.ts";
 
 // An EUR company (scale 2) whose API also answers JPY (scale 0) and USD (scale 2) records:
 // JPY 1235 reads "1,235 JPY", USD 123450 reads "1,234.50 USD" (FX-08a).
@@ -63,7 +58,7 @@ export function openItem(itemId: string, externalNo: string, currency: Currency,
     revision: 1,
   };
 }
-type OpenItem = ReturnType<typeof openItem>;
+export type OpenItem = ReturnType<typeof openItem>;
 export const items = {
   eur: openItem(ids.eur, "INV-EUR", "EUR"),
   jpy: openItem(ids.jpy, "INV-JPY", "JPY"),
@@ -144,20 +139,20 @@ export function storeAction(item: OpenItem, pending: boolean) {
   return confirmation;
 }
 
-function receipt(body: ReturnType<typeof tradeActionConfirmSchema.parse>) {
-  const command = body.command;
-  const before = find(referencedId(command));
+/** The receipt of a confirmed action: what its preview showed, posted. */
+function receipt(body: ReturnType<typeof tradeActionConfirmSchema.parse>, realized: number) {
+  const { journal: _journal, ...result } = actionPreview(
+    JSON.stringify(body.command),
+    find,
+    realized,
+  );
   return {
+    ...result,
     fingerprint: body.fingerprint,
-    kind: body.command.kind,
-    gross: before.gross,
-    changes: [{ before, after: { ...before, status: "cancelled", remainingGross: 0 } }],
-    creditLines: [],
-    links: [before.itemId],
     company: "DEFAULT",
     actionId: body.command.actionId,
     idempotencyKey: body.idempotencyKey,
-    sourceRef: `TRADE-CANCEL:${body.command.actionId}`,
+    sourceRef: `TRADE-${body.command.kind.toUpperCase()}:${body.command.actionId}`,
     journalIds: [body.command.actionId],
     postedAt: "2026-01-25T10:00:00.000Z",
   };
@@ -217,7 +212,8 @@ export function serveFx({ firstPage = [items.eur, items.jpy, items.usd], ...opti
       return response({ items: firstPage, nextCursor: "P2" });
     if (path === "/api/v1/trade/actions/preview")
       return response(actionPreview(body, find, options.realized ?? -1234));
-    if (path === "/api/v1/trade/actions") return response(receipt(JSON.parse(body)), 201);
+    if (path === "/api/v1/trade/actions")
+      return response(receipt(JSON.parse(body), options.realized ?? -1234), 201);
     const invoice = options.invoice ?? jpyInvoice;
     if (path === "/api/v1/trade/invoices") {
       const listed = { ...row(invoice), currency: invoice.document.currency };

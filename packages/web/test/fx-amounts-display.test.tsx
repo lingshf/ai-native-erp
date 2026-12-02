@@ -134,11 +134,11 @@ describe("FX-08a foreign amounts", () => {
     ["cancel", 987, "tinv.fx.realizedGain"],
     ["apply", -1234, "tinv.fx.realizedLoss"],
     ["credit", -1234, "tinv.fx.realizedLoss"],
-    ["reverse", -1234, "tinv.fx.realizedLoss"],
+    ["reverse", 987, "tinv.fx.realizedGain"],
   ] as const)(
-    "(a5) previews and confirms a USD %s with its realized %s",
+    "(a5) previews and confirms a USD %s (realized %s where its DTO carries one)",
     async (action, realized, key) => {
-      const { firstPage, fill, expected } = foreignActions[action];
+      const { firstPage, fill, expected, gross, realizes } = foreignActions[action];
       const api = serveFx({ firstPage, realized });
       visit("trade-adjustments");
       await screen.findByLabelText(t("tadj.kind"));
@@ -149,8 +149,13 @@ describe("FX-08a foreign amounts", () => {
       await waitFor(() => expect(confirm.matches(":disabled")).toBe(false));
       const command = previewed(api.previews()[0]?.body);
       expect(command).toMatchObject(expected);
-      const kpi = (await screen.findByText(fx(key))).closest(".kpi");
-      expect(kpi?.textContent).toContain(realized < 0 ? "12.34" : "9.87");
+      const result = screen.getByRole("region", { name: t("tadj.result") });
+      expect(result.querySelector(".kpi.emphasis")?.textContent).toContain(gross);
+      const kpi = within(result).queryByText(fx(key))?.closest(".kpi");
+      if (realizes) expect(kpi?.textContent).toContain(realized < 0 ? "12.34" : "9.87");
+      else
+        for (const name of ["tinv.fx.realizedLoss", "tinv.fx.realizedGain"] as const)
+          expect(result.textContent).not.toContain(fx(name));
       fireEvent.click(confirm);
       await waitFor(() => expect(api.posts()).toHaveLength(1));
       expect(confirmed(api.posts()[0]?.body).command).toEqual(command);

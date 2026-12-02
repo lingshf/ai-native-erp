@@ -1,10 +1,10 @@
-import { useCallback, useSyncExternalStore } from "react";
-import { type Query, type QueryClient, useQueries, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { type Query, type QueryClient, QueryObserver, useQueryClient } from "@tanstack/react-query";
 import type { FxCurrencyDto } from "@erp/core/contracts/fx";
 
 // FX-08a: each foreign code's scale, read once per company and code through the FX-02 by-code
 // endpoint. A component that shows records declares their codes with `useScaleReads`; its query
-// observers start the reads after commit, so formatting (`scaleOf`) only reads the cache and a
+// observers subscribe after commit and start the reads, so formatting (`scaleOf`) only reads the cache and a
 // render React abandons starts nothing. Only a failed code some mounted component still shows
 // counts as failed, until `retry`. The FX-03 client loads on the first read, so trade routes do
 // not carry its schemas.
@@ -34,7 +34,18 @@ const scaleQuery = (company: string, code: string) => ({
 
 /** Reads the scales of `codes` while the calling component is mounted. */
 export function useScaleReads(company: string, codes: readonly string[]) {
-  useQueries({ queries: codes.map((code) => scaleQuery(company, code)) });
+  const client = useQueryClient();
+  const list = codes.join(",");
+  useEffect(() => {
+    const observers = list
+      .split(",")
+      .filter(Boolean)
+      .map((code) => new QueryObserver(client, scaleQuery(company, code)));
+    const stops = observers.map((observer) => observer.subscribe(() => {}));
+    return () => {
+      for (const stop of stops) stop();
+    };
+  }, [client, company, list]);
 }
 
 /** A string that changes whenever a code of this company is read, fails, or gains or loses its viewers. */

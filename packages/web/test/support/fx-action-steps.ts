@@ -18,6 +18,10 @@ type Step = {
   firstPage: (typeof items)[keyof typeof items][];
   fill: () => Promise<void>;
   expected: Record<string, unknown>;
+  /** The action's gross as the result KPI shows it, in the document currency. */
+  gross: string;
+  /** Whether the preview carries item shares with a realized difference (a credit does not). */
+  realizes: boolean;
 };
 export const foreignActions: Record<"cancel" | "apply" | "credit" | "reverse", Step> = {
   cancel: {
@@ -30,6 +34,8 @@ export const foreignActions: Record<"cancel" | "apply" | "credit" | "reverse", S
       set(t("tadj.reason"), "Fictional");
     },
     expected: { kind: "cancel", itemId: ids.usd, revision: 1, reason: "Fictional" },
+    gross: "1,234.50 USD",
+    realizes: true,
   },
   apply: {
     firstPage: [items.eur, items.usd, items.usdAdvance],
@@ -40,6 +46,8 @@ export const foreignActions: Record<"cancel" | "apply" | "credit" | "reverse", S
       set(t("tadj.gross"), "1000");
     },
     expected: { kind: "apply", sourceId: ids.usdAdvance, targetId: ids.usd, gross: 1000 },
+    gross: "10.00 USD",
+    realizes: true,
   },
   credit: {
     firstPage: [items.eur, items.usd],
@@ -54,6 +62,8 @@ export const foreignActions: Record<"cancel" | "apply" | "credit" | "reverse", S
       invoiceId: ids.usd,
       lines: [{ sourceLineId: "L1", quantity: "1" }],
     },
+    gross: "10.00 USD",
+    realizes: false,
   },
   reverse: {
     firstPage: [items.eur, items.usd],
@@ -63,6 +73,8 @@ export const foreignActions: Record<"cancel" | "apply" | "credit" | "reverse", S
       set(t("tadj.reason"), "Fictional");
     },
     expected: { kind: "reverse", settlementId, items: [{ itemId: ids.usd, revision: 1 }] },
+    gross: "1,234.50 USD",
+    realizes: true,
   },
 };
 
