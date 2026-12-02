@@ -1,7 +1,7 @@
 // INV-18 evidence capture (D446 exception; not product or CI code). Real Chrome, 1440 wide,
-// zh/red and en/green over the ledger seed-inv18.mjs built: count list (teaching on and off,
+// zh and en x red and green over the ledger seed-inv18.mjs built: count list (teaching on and off,
 // asserted), entry grid with the surplus manual-cost column, detail, approve dialog (banner and
-// acknowledgement), reject dialog, and the refused cancel of SC-000001 with its later invoices,
+// acknowledgement, D823 summary, Tab order and wrap), reject dialog (Tab order and wrap), and the refused cancel of SC-000001 with its later invoices,
 // credits and counts. No step expects a native dialog; scripts/r3/dialogs.mjs fails on any (D678).
 // Usage: node capture-inv18.mjs <address> <outDir> <yyyy-mm-dd>   (cwd = app worktree)
 import { createRequire } from "node:module";
@@ -19,6 +19,8 @@ const WIDTH = 1440;
 const WAIT_MS = 15_000;
 const COMBOS = [
   { lang: "zh", theme: "red" },
+  { lang: "zh", theme: "green" },
+  { lang: "en", theme: "red" },
   { lang: "en", theme: "green" },
 ];
 
@@ -114,6 +116,9 @@ async function detailAndDialogs({ page, combo, tag, t }) {
   await button(page, t("inv.count.approve")).click();
   const approve = page.getByRole("dialog");
   await approve.locator("#count-banner").waitFor();
+  await approve.locator("#count-summary").waitFor();
+  const cancel = t("inv.detail.close");
+  await tabCycle(page, `${tag} approve`, ["checkbox", "count-accounting-date", cancel, t("inv.count.confirmApprove")]);
   const confirm = approve.getByRole("button", { name: t("inv.count.confirmApprove") });
   must((await confirm.getAttribute("aria-disabled")) === "true", `${tag} approve enabled before the acknowledgement`);
   await approve.getByLabel(t("inv.count.acknowledge")).check();
@@ -121,13 +126,19 @@ async function detailAndDialogs({ page, combo, tag, t }) {
     (name) => [...document.querySelectorAll("dialog button")].some((b) => b.textContent === name && b.getAttribute("aria-disabled") === "false"),
     t("inv.count.confirmApprove"),
   );
-  log.push({ scene: `${tag} approve`, banner: await approve.locator("#count-banner").textContent() });
+  log.push({
+    scene: `${tag} approve`,
+    banner: await approve.locator("#count-banner").textContent(),
+    summary: await approve.locator("#count-summary").textContent(),
+  });
   await shoot(page, combo, `05-approve-dialog-${tag}`);
   await approve.getByRole("button", { name: t("inv.detail.close") }).click();
   await approve.waitFor({ state: "detached" });
 
   await button(page, t("inv.count.reject")).click();
   const reject = page.getByRole("dialog");
+  await reject.locator("#count-reason").waitFor();
+  await tabCycle(page, `${tag} reject`, ["count-reason", cancel, t("inv.count.confirmReject")]);
   await reject.locator("#count-reason").fill(combo.lang === "zh" ? "复盘数量不一致" : "Recount does not match");
   await shoot(page, combo, `06-reject-dialog-${tag}`);
   await reject.getByRole("button", { name: t("inv.detail.close") }).click();
@@ -173,6 +184,30 @@ async function openCount(page, t, id, number) {
   await page.goto(`${base}/#/inventory?company=DEFAULT&view=counts&count=${id}`);
   await page.getByRole("table", { name: t("inv.count.lines") }).waitFor();
   await page.getByText(number).first().waitFor();
+}
+
+/**
+ * Focus starts on the open dialog; Tab walks `want` in order and wraps to its first entry;
+ * Shift+Tab from there goes back to the last. Entries are an id, an input type or button text.
+ * @param {Page} page @param {string} scene @param {string[]} want
+ */
+async function tabCycle(page, scene, want) {
+  const focused = () =>
+    page.evaluate(() => {
+      const node = document.activeElement;
+      return node?.id || (node instanceof HTMLInputElement ? node.type : node?.textContent?.trim()) || node?.tagName;
+    });
+  must(await page.evaluate(() => document.activeElement?.tagName === "DIALOG"), `${scene}: focus not on the dialog`);
+  const seen = [];
+  for (let step = 0; step <= want.length; step += 1) {
+    await page.keyboard.press("Tab");
+    seen.push(await focused());
+  }
+  await page.keyboard.press("Shift+Tab");
+  seen.push(await focused());
+  const expected = [...want, want[0], want.at(-1)];
+  must(JSON.stringify(seen) === JSON.stringify(expected), `${scene} focus ${JSON.stringify(seen)}`);
+  log.push({ scene: `${scene} focus`, seen });
 }
 
 /** @param {Page} page @param {string} name */
