@@ -1,4 +1,4 @@
-// FX-08c (D821 x4, FX-AC-19): the revaluation page by keyboard alone in real Chrome over a real
+// FX-08c (D821 x2, FX-AC-19): the revaluation page by keyboard alone in real Chrome over a real
 // ledger. A USD receivable posted on 07-02 at 0.90 and a 07-31 closing rate of 0.92; the page
 // clock is 2026-07-31. Save the settings, preview and confirm the items run, then cancel it; Esc
 // in the cancel dialog returns the focus to its [Cancel].
@@ -56,7 +56,7 @@ const focused = (page: Page, selector: string) =>
     .toBe(true);
 const history = (page: Page) => page.getByRole("table", { name: t("fx.history") });
 
-test("x4: settings, preview, confirm and cancel by keyboard only (zh/red)", async () => {
+test("x2: settings, preview, confirm and cancel by keyboard only (zh/red)", async () => {
   await runCase(
     {
       launching: harness.launching,
