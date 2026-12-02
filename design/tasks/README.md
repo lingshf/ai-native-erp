@@ -1015,10 +1015,10 @@ M1-R3（#78）、M1-R4（#81）已完成。
 ### S37 下一批可派（main `0739cc1`，FX-08c 已合并，D831）
 
 1. **AI-01 演示适配器**：不加迁移；冲突域见上表；与 FX-08b、FX-08c 不相交；需要 R3。
-2. **AI-02 意图端点与最小命令栏**：不加迁移；可与 AI-01 并行开发，AI-01 合并后再合并（共用 `main.ts`、`demo-ai.ts`、`ai-labels.ts` 与注册文件）；需要 R3。
+2. **AI-02 意图端点与最小命令栏**：不加迁移；可与 AI-01 并行开发，AI-01 合并后再合并（共用 `main.ts`、`ai-composition.ts`、`demo-ai.ts`、`demo-ai-scripts.ts`、`ai-labels.ts` 与注册文件；建在 AI-01 #596 的演示适配器、状态接口与 `snapshotCompanyDb` 之上）；需要 R3。
 3. **FAMA-01 样例数据与 FA-1 端到端**：不加迁移；只加样例数据与测试；界面 AI 步骤用 AI-01 的演示适配器，AI-01 合并后再合并。
 
-其后：AI-04（AI-02 后）→ FAMA-03、AI-05；FAMA-01 后 FAMA-02a（031）→ AI-04 后 FAMA-02b → FAMA-02c；FAMA-02a 跑完 R3 后 FAMA-04（032）；FX-08b 合并后 AI-03；FX-13b 不再等 08c。FX-13a、OPS-02 仍可派，排在上面三项之后。
+其后：AI-04（AI-02 后）→ FAMA-03、AI-05；FAMA-01 后 FAMA-02a（031）→ AI-04 后 FAMA-02b → FAMA-02c；FAMA-02a 跑完 R3 后 FAMA-04（032）；FX-08b 已合并（#592，`607867e`），AI-03 在 AI-02 合并后可派；FX-13b 不再等 08c。FX-13a 已合并（#594，`383fb32`）；OPS-02 仍可派，排在上面三项之后。
 
 ### 下一批可派（FX-08a 合并后，main `f4882f8`）
 
