@@ -8,6 +8,7 @@ import type { Dialog, Locator, Page, Request } from "playwright";
 import type { label } from "../../../web/src/ui/index.ts";
 import type { TradeInvoiceDetailKey } from "../../../web/src/ui/trade-invoice-detail-labels.ts";
 import { navigateTitle, targetPageShown, type NavigatePath } from "./navigate-ready.ts";
+import { menuHash } from "./trade-gui/scenario/context.ts";
 
 export type InvoiceLinkContext = {
   page: Page;
@@ -100,13 +101,15 @@ async function clearInvoiceDrafts({ page, draftPrefix }: InvoiceLinkContext) {
 
 /** Like GATE-01 4b/4c: on #/trade-reports (invoice page not mounted), drafts dropped and clean. */
 async function startCleanOnReports(ctx: InvoiceLinkContext) {
-  if (hashNow(ctx.page) !== "#/trade-reports") await ctx.navigate("trade-reports");
+  if (hashNow(ctx.page) !== menuHash(ctx.page, "trade-reports"))
+    await ctx.navigate("trade-reports");
   await clearInvoiceDrafts(ctx);
   expect(await draftCount(ctx)).toBe(0);
 }
 
 async function reportsShown({ page, language }: InvoiceLinkContext) {
-  await page.waitForURL((url) => url.hash === "#/trade-reports");
+  const reports = menuHash(page, "trade-reports");
+  await page.waitForURL((url) => url.hash === reports);
   await page.waitForFunction(targetPageShown, navigateTitle(language, "trade-reports"));
 }
 
@@ -223,7 +226,8 @@ async function withForwardEntry(
   await ctx.navigate("trade-invoices");
   await ctx.navigate("trade-reports");
   await browserBack(ctx.page);
-  await ctx.page.waitForURL((url) => url.hash === "#/trade-invoices");
+  const invoices = menuHash(ctx.page, "trade-invoices");
+  await ctx.page.waitForURL((url) => url.hash === invoices);
   await ui.title.waitFor();
   await ui.trigger.waitFor();
   expect(confirms.count).toBe(0);

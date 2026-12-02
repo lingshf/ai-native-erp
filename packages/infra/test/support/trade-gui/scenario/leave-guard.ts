@@ -4,7 +4,7 @@ import type { Dialog, Page } from "playwright";
 import { expect } from "vitest";
 import { navigateTitle, targetPageShown } from "../../navigate-ready.ts";
 import { tabTo, type } from "../keyboard.ts";
-import type { ScenarioContext } from "./context.ts";
+import { menuHash, type ScenarioContext } from "./context.ts";
 import { draftPrefix } from "./invoice-entry.ts";
 
 type Leave = {
@@ -95,14 +95,15 @@ async function leaveByBack(
   try {
     for (let count = 1; count <= cancels; count += 1) {
       await back(count);
-      expect(new URL(page.url()).hash).toBe(`#/${path}`);
+      expect(new URL(page.url()).hash).toBe(menuHash(page, path));
       await page.getByRole("heading", { name: title, exact: true }).waitFor();
       expect(await page.locator(field).inputValue()).toBe("PARTY-BACK");
       await kept?.();
     }
     accept = true;
+    const reports = menuHash(page, "trade-reports");
     await back(cancels + 1);
-    await page.waitForURL((url) => url.hash === "#/trade-reports");
+    await page.waitForURL((url) => url.hash === reports);
     await page.waitForFunction(targetPageShown, navigateTitle(language, "trade-reports"));
   } finally {
     page.off("dialog", answer);
@@ -185,11 +186,12 @@ async function settledLeave(
 ) {
   await confirmed(1);
   if (accept) {
-    await page.waitForURL((url) => url.hash === "#/trade-reports");
+    const reports = menuHash(page, "trade-reports");
+    await page.waitForURL((url) => url.hash === reports);
     await page.waitForFunction(targetPageShown, navigateTitle(language, "trade-reports"));
     return;
   }
-  expect(new URL(page.url()).hash).toBe(`#/${leave.path}`);
+  expect(new URL(page.url()).hash).toBe(menuHash(page, leave.path));
   await page.getByRole("heading", { name: leave.title, exact: true }).waitFor();
   expect(await page.locator(leave.field).inputValue()).toBe(value);
 }
@@ -213,11 +215,12 @@ async function leaveByForward(scenario: ScenarioContext, leave: Leave) {
   const { page, language, navigate } = scenario;
   const drafts = () => draftCount(page);
   await leaveBranches(scenario, leave, async (accept, confirmed, register) => {
+    const back = menuHash(page, leave.path);
     await navigate("trade-reports");
     await confirmed(0);
     // Unguarded (the page is clean); the hash is asserted by waitForURL below.
     await page.goBack({ waitUntil: "commit", timeout: 2_000 }).catch(() => null);
-    await page.waitForURL((url) => url.hash === `#/${leave.path}`);
+    await page.waitForURL((url) => url.hash === back);
     await page.waitForFunction(targetPageShown, navigateTitle(language, leave.path));
     await page.locator(leave.field).waitFor();
     await confirmed(0);
