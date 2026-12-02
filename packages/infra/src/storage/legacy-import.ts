@@ -47,6 +47,7 @@ import { journalTools } from "./journals.ts";
 import { APPLICATION_ID } from "./sqlite.ts";
 import { advanceWriteSequence } from "./write-sequence.ts";
 import { reconcileLegacy, saveReconciliation } from "../legacy/reconcile.ts";
+import { rejectSandboxTargets } from "./sandbox-target.ts";
 import {
   openingItemsError,
   LEGACY_DIMENSION_WINDOW,
@@ -413,7 +414,7 @@ async function apply(
     company = row.company;
   let target = `${company}:${text(data.code ?? data.month ?? row.legacy)}`;
   if (row.object === "companies") {
-    const owner = companySchema.parse({
+    const parsed = companySchema.parse({
       code: company,
       name: data.name,
       currency: data.currency,
@@ -422,7 +423,7 @@ async function apply(
       closeMode: row.source === "teaching" ? "monthly-teaching" : "annual",
       revision: 1,
     });
-    checkedCompany(owner);
+    const owner = { ...checkedCompany(parsed), revision: parsed.revision };
     await repo.insertCompany(owner, at);
     await repo.history(company, "company", company, 1, owner, at, "legacy.import");
     target = company;
@@ -660,13 +661,18 @@ export async function executeLegacyImport(
     // (including the raw-bytes SHA) read-only, so a changed file is CONFLICT even if unparsable.
     // A missing file is a required-input error, not a changed identity.
     const early = !existed || bytes === undefined;
+    const stat = existed ? lstatSync(target) : undefined;
+    const plain = stat?.isFile() && !stat.isSymbolicLink() && stat.nlink === 1;
+    // D842: a sandbox target is refused read-only before any other check, even required input.
+    let sandboxChecked = false;
+    if (plain) {
+      db = new Database(target, { readonly: true, fileMustExist: true });
+      sandboxChecked = rejectSandboxTargets(db, plan, { deferUnreadable: true });
+    }
     let opening!: OpeningPlan;
     if (early) opening = validate();
     if (existed) {
-      const stat = lstatSync(target);
-      if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1)
-        throw new StorageError("CONFLICT");
-      db = new Database(target, { readonly: true, fileMustExist: true });
+      if (!db) throw new StorageError("CONFLICT");
     } else {
       closeSync(openSync(target, "wx", 0o600));
       db = new Database(target, { fileMustExist: true });
@@ -701,6 +707,7 @@ export async function executeLegacyImport(
       )
         throw new StorageError("CONFLICT");
       if (!early) opening = validate();
+      if (!sandboxChecked) rejectSandboxTargets(db, plan);
       runId = text(run.id);
       cursor = Number(run.cursor);
       at = text(run.created_at);

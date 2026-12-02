@@ -23,7 +23,7 @@ import {
   productTableRows,
   schemaObjects,
   schemaVersion,
-  withFxUnrealizedStorage,
+  withLatestStorage,
 } from "../support/inventory-fixture.ts";
 import { INVENTORY_ACCOUNT } from "../support/inventory-ledger.ts";
 import { migrated, readOnly } from "../support/migration-rows.ts";
@@ -168,7 +168,7 @@ describe("029 upgrade paths", () => {
     expect(columnsOf(filename, "inventory_movements")).toHaveLength(15);
     await migrated(filename);
     expect(inventoryTables(filename)).toEqual(before);
-    expect(schemaObjects(filename)).toEqual(withFxUnrealizedStorage(objects));
+    expect(schemaObjects(filename)).toEqual(withLatestStorage(objects));
     expect(schemaVersion(filename)).toBe(latestMigrationVersion);
     expect(pragmaChecks(filename)).toEqual(clean);
     expectInventoryTriggers(filename);

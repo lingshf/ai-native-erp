@@ -118,6 +118,7 @@ const filenames = [
   "028-fx-revaluation.sql",
   "029-inventory-count-zero-cost.sql",
   "030-fx-unrealized-storage.sql",
+  "031-company-sandbox.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -129,6 +130,9 @@ export const countsMigrationVersion = filenames.indexOf("027-inventory-counts.sq
 export const fxRevaluationMigrationVersion = filenames.indexOf("028-fx-revaluation.sql") + 1;
 export const fxUnrealizedStorageMigrationVersion =
   filenames.indexOf("030-fx-unrealized-storage.sql") + 1;
+export const companySandboxMigrationVersion = filenames.indexOf("031-company-sandbox.sql") + 1;
+/** Schema objects migration 031 adds. */
+export const companySandboxNames: readonly string[] = ["trigger:ledger_companies_sandbox_fixed"];
 const fxRevaluationVersions = {
   revaluation: fxRevaluationMigrationVersion,
   unrealizedStorage: fxUnrealizedStorageMigrationVersion,
@@ -553,6 +557,7 @@ export async function inspectSchema(
       ...(latest >= fxAmountsMigrationVersion ? fxAmountsNames : []),
       ...(latest >= countsMigrationVersion ? countsNames : []),
       ...fxRevaluationObjects(latest, fxRevaluationVersions, fxRevaluationNames),
+      ...(latest >= companySandboxMigrationVersion ? companySandboxNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");

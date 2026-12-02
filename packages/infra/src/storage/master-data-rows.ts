@@ -15,15 +15,18 @@ function decode<T>(schema: ContractSchema<T>, value: unknown): T {
 }
 const numeric = (value: unknown) => (typeof value === "bigint" ? Number(value) : value);
 function companyRow(row: Row): Company {
-  return decode(companySchema, {
+  const { sandbox, ...company } = decode(companySchema, {
     code: row.company_id,
     name: row.name,
     currency: row.currency,
     scale: numeric(row.scale),
     year: numeric(row.year),
     closeMode: row.close_mode,
+    sandbox: flag(row.sandbox),
     revision: numeric(row.revision),
   });
+  // D850: only a sandbox company carries the flag; a real one keeps its pre-031 shape.
+  return sandbox ? { ...company, sandbox } : company;
 }
 function flag(value: unknown): boolean {
   if (value !== 0n && value !== 1n && value !== 0 && value !== 1)
