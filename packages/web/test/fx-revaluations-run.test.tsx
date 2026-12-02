@@ -34,7 +34,8 @@ describe("FX-08c preview and confirm", () => {
     expect(screen.getByText(/未实现收益 123\.45 · 未实现损失 20\.00/u)).toBeTruthy();
     expect((await previewRows())[0]?.textContent).toContain("100.00 USD");
     fireEvent.click(confirmButton() as HTMLButtonElement);
-    expect(await screen.findByText(t("fx.confirmed", { runId: "R-1" }))).toBeTruthy();
+    const outcome = await screen.findByText(t("fx.confirmed", { runId: "R-1" }));
+    await waitFor(() => expect(document.activeElement).toBe(outcome));
     expect(writes(requests, /\/fx-revaluations$/u)[0]?.body).toEqual({
       scope: "items",
       revaluationDate: "2026-06-30",
@@ -88,6 +89,39 @@ describe("FX-08c history and cancel", () => {
     expect(original?.textContent).toContain(t("fx.status.cancelled"));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.querySelector("#fxr-cancel-R-1")).toBeNull();
+  });
+
+  it("c5: a late cancel preview for an edited accounting date never enables [Confirm cancel]", async () => {
+    let answer = () => {};
+    const requests = start("", () => {
+      world.runs = [run(1, { accountingDate: "2026-07-01" })];
+      world.cancelPreviewHeld = new Promise((resolve) => {
+        answer = resolve;
+      });
+    });
+    fireEvent.click(await screen.findByRole("button", { name: t("fx.cancel") }));
+    const dialog = await cancelDialog();
+    click(dialog, t("fx.preview"));
+    await waitFor(() => expect(writes(requests, /\/cancel\/preview$/u)).toHaveLength(1));
+    change("fxr-cancel-accountingDate", "2026-07-15");
+    answer();
+    await waitFor(() =>
+      expect(dialog.getByRole("button", { name: t("fx.preview") })).toHaveProperty(
+        "disabled",
+        false,
+      ),
+    );
+    const confirmCancel = dialog.getByRole("button", { name: t("fx.cancel.confirm") });
+    expect(confirmCancel).toHaveProperty("disabled", true);
+    expect(dialog.queryByText(t("fx.cancel.summary", { objects: 3, lines: 4 }))).toBeNull();
+    click(dialog, t("fx.preview"));
+    await waitFor(() => expect(confirmCancel).toHaveProperty("disabled", false));
+    click(dialog, t("fx.cancel.confirm"));
+    await screen.findByText(t("fx.cancel.done", { runId: "R-1" }));
+    expect(writes(requests, /\/R-1\/cancel$/u)[0]?.body).toEqual({
+      accountingDate: "2026-07-15",
+      fingerprint: cancelFingerprint,
+    });
   });
 
   it("c5: a refusal keeps the dialog open; Esc gives the focus back to the row's [Cancel]", async () => {

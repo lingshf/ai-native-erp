@@ -95,7 +95,8 @@ const inputOf = (draft: Draft, current: FxSettingsDto | null, today: string): Se
 
 /**
  * D821 13: the settings in effect today, else "none in effect today" and the form to add one.
- * A revision effective after today is never shown as current; a failed read disables the form.
+ * A revision effective after today is never shown as current; a failed read (settings or the
+ * accounts it offers) disables the form and offers [Retry].
  */
 export function SettingsSection({
   t,
@@ -138,13 +139,16 @@ export function SettingsSection({
       {effective.isSuccess && (
         <p>{current ? t("fx.settings.current", current) : t("fx.settings.none")}</p>
       )}
+      {accounts.isError && (
+        <Problem t={t} error={accounts.error} company={company} onRetry={accounts.refetch} />
+      )}
       {saved && <p role="status">{t("fx.settings.saved", saved)}</p>}
       <SettingsForm
         t={t}
         input={input}
         setDraft={setDraft}
         options={(accounts.data ?? []).filter(fits.profitAndLoss)}
-        disabled={!effective.isSuccess || busy}
+        disabled={!effective.isSuccess || !accounts.isSuccess || busy}
         error={failure}
         onSave={save}
       />

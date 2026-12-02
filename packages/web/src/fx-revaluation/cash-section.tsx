@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { refetchFirstPage } from "../fx/fx-api.ts";
 import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
 import { Field } from "./field.tsx";
@@ -10,8 +10,19 @@ import { Problem, fieldText } from "./revaluation-problem.tsx";
 
 const fields = ["account", "currency"] as const;
 
-/** The registered foreign cash accounts, 100 a page with [Load more] (D821 14). */
-function CashList({ t, company }: { t: FxRevaluationText; company: string }) {
+/**
+ * The registered foreign cash accounts, 100 a page with [Load more] (D821 14). After a
+ * registration the list reads on, page by page, until the saved account is shown (c3).
+ */
+function CashList({
+  t,
+  company,
+  reveal,
+}: {
+  t: FxRevaluationText;
+  company: string;
+  reveal: string | null;
+}) {
   const pages = useInfiniteQuery({
     queryKey: keys.cash(company),
     initialPageParam: "",
@@ -19,6 +30,11 @@ function CashList({ t, company }: { t: FxRevaluationText; company: string }) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const rows = pages.data?.pages.flatMap((page) => page.items) ?? [];
+  const hidden = reveal !== null && !rows.some((row) => row.account === reveal);
+  const { isFetching, hasNextPage, fetchNextPage } = pages;
+  useEffect(() => {
+    if (hidden && hasNextPage && !isFetching) void fetchNextPage();
+  }, [hidden, hasNextPage, isFetching, fetchNextPage]);
   if (pages.isPending) return <p role="status">{t("master.loading")}</p>;
   if (pages.isError)
     return <Problem t={t} error={pages.error} company={company} onRetry={pages.refetch} />;
@@ -36,7 +52,7 @@ function CashList({ t, company }: { t: FxRevaluationText; company: string }) {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.account}>
+              <tr key={row.account} aria-current={row.account === reveal || undefined}>
                 <td>{row.account}</td>
                 <td>{row.currency}</td>
                 <td>{row.recordedAt}</td>
@@ -65,11 +81,14 @@ export function CashSection({ t, company }: { t: FxRevaluationText; company: str
   const accounts = useAccounts(company);
   const [account, setAccount] = useState("");
   const [currency, setCurrency] = useState("");
+  const [saved, setSaved] = useState<string | null>(null);
   const { busy, failure, act } = useAction();
+  const blocked = busy || !accounts.isSuccess;
   const register = () =>
     act(
       () => postCash(company, { account, currency }),
-      () => {
+      (row) => {
+        setSaved(row.account);
         setAccount("");
         setCurrency("");
         void refetchFirstPage(client, keys.cash(company));
@@ -78,7 +97,10 @@ export function CashSection({ t, company }: { t: FxRevaluationText; company: str
   return (
     <section aria-labelledby="fxr-cash">
       <h2 id="fxr-cash">{t("fx.cash")}</h2>
-      <CashList t={t} company={company} />
+      <CashList t={t} company={company} reveal={saved} />
+      {accounts.isError && (
+        <Problem t={t} error={accounts.error} company={company} onRetry={accounts.refetch} />
+      )}
       <form
         className="ui-form-grid"
         aria-labelledby="fxr-cash"
@@ -94,7 +116,7 @@ export function CashSection({ t, company }: { t: FxRevaluationText; company: str
           value={account}
           error={fieldText(t, failure, "account")}
           options={(accounts.data ?? []).filter(fits.cash)}
-          disabled={busy}
+          disabled={blocked}
           onChange={setAccount}
         />
         <Field
@@ -108,13 +130,14 @@ export function CashSection({ t, company }: { t: FxRevaluationText; company: str
               required
               maxLength={3}
               autoComplete="off"
+              disabled={blocked}
               value={currency}
               onChange={(event) => setCurrency(event.target.value.toUpperCase())}
             />
           )}
         </Field>
         <div className="ui-form-actions">
-          <button type="submit" className="btn btn-primary" disabled={busy}>
+          <button type="submit" className="btn btn-primary" disabled={blocked}>
             {t("fx.cash.register")}
           </button>
         </div>

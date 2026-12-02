@@ -27,6 +27,7 @@ const account = (code: string, fields: Partial<AccountDto>): AccountDto => ({
 const pnl = { reportGroup: "otherRevenue", normalSide: "CREDIT" } as const;
 const accounts = [
   account("1002", {}),
+  account("1199", {}),
   account("1122", { controlModule: "AR", purpose: "control", reportGroup: "receivables" }),
   account("6061", { ...pnl, category: "REVENUE" }),
   account("6062", { ...pnl, category: "REVENUE" }),
@@ -87,6 +88,10 @@ export const world = {
   objectCount: 3,
   /** The reason a cancel preview is refused with, if any. */
   cancelRefusal: null as string | null,
+  /** `/accounts` answers 500 while set. */
+  accountsFail: false,
+  /** While set, cancel previews answer only once it resolves (a slow server). */
+  cancelPreviewHeld: null as Promise<void> | null,
 };
 export type Request = { method: string; url: URL; body: unknown };
 
@@ -194,7 +199,8 @@ function cancel(runId: string, action: string | undefined, body: { accountingDat
 function answer({ method, url, body }: Request) {
   const { pathname, searchParams: query } = url;
   if (pathname === "/api/v1/companies") return page([company, second], null);
-  if (pathname === "/api/v1/accounts") return page(accounts, null);
+  if (pathname === "/api/v1/accounts")
+    return world.accountsFail ? problem(500, "INTERNAL") : page(accounts, null);
   const [, , , , owner, area, id, sub, action] = pathname.split("/");
   if (owner !== company.code)
     return area === "fx-settings" ? problem(404, "NOT_FOUND", "FX_POLICY_MISSING") : page([], null);
@@ -225,7 +231,8 @@ export function serve() {
     requests.push({ method, url, body });
     if (world.effectiveFails === "network" && url.pathname.endsWith("/effective"))
       return Promise.reject(new TypeError("Failed to fetch"));
-    return Promise.resolve(answer({ method, url, body }));
+    const held = url.pathname.endsWith("/cancel/preview") && world.cancelPreviewHeld;
+    return Promise.resolve(held || undefined).then(() => answer({ method, url, body }));
   });
   return requests;
 }
@@ -238,4 +245,6 @@ export function reset() {
   world.runs = [];
   world.objectCount = 3;
   world.cancelRefusal = null;
+  world.accountsFail = false;
+  world.cancelPreviewHeld = null;
 }

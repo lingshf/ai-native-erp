@@ -82,6 +82,15 @@ test("x2: settings, preview, confirm and cancel by keyboard only (zh/red)", asyn
       await expect.poll(() => preview.locator("tbody tr").count()).toBe(1);
       await activate(page, page.getByRole("button", { name: t("fx.confirm"), exact: true }));
       await expect.poll(() => history(page).locator("tbody tr").count()).toBe(1);
+      const [before] = t("fx.confirmed", { runId: "\n" }).split("\n");
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const at = document.activeElement;
+            return `${at?.getAttribute("role")}:${at?.textContent}`;
+          }),
+        )
+        .toMatch(`status:${before}`);
 
       const cancel = history(page).getByRole("button", { name: t("fx.cancel"), exact: true });
       const trigger = `#${await cancel.getAttribute("id")}`;

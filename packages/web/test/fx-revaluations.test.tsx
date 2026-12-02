@@ -130,6 +130,42 @@ describe("FX-08c cash accounts", () => {
       currency: "USD",
     });
   });
+
+  it("c3: a registration past page one pages on until the saved account is listed", async () => {
+    start("", () => {
+      world.cash = [
+        ...Array.from({ length: 99 }, (_, index) => cash(String(1100 + index))),
+        cash("1002"),
+      ].sort((a, b) => a.account.localeCompare(b.account));
+    });
+    await waitFor(async () => expect(await rowsOf(t("fx.cash"))).toHaveLength(100));
+    await screen.findAllByRole("option", { name: "1199 · Account 1199" });
+    change("fxr-cash-account", "1199");
+    change("fxr-cash-currency", "usd");
+    click(await section(t("fx.cash")), t("fx.cash.register"));
+    await waitFor(async () =>
+      expect((await rowsOf(t("fx.cash"))).at(-1)?.textContent).toContain("1199USD"),
+    );
+    const codes = (await rowsOf(t("fx.cash"))).map((row) => row.querySelector("td")?.textContent);
+    expect(new Set(codes).size).toBe(101);
+  });
+
+  it("c2/c3: a failed account read is shown with [Retry]; both forms wait for the accounts", async () => {
+    start("", () => {
+      world.accountsFail = true;
+    });
+    await waitFor(() =>
+      expect(screen.getAllByRole("button", { name: t("master.retry") })).toHaveLength(2),
+    );
+    const retries = screen.getAllByRole("button", { name: t("master.retry") });
+    expect(field("fxr-settings-realizedGain").disabled).toBe(true);
+    expect(field("fxr-cash-account").disabled).toBe(true);
+    world.accountsFail = false;
+    fireEvent.click(retries[0] as HTMLElement);
+    await waitFor(() => expect(field("fxr-cash-account").disabled).toBe(false));
+    expect(field("fxr-settings-realizedGain").disabled).toBe(false);
+    expect(screen.queryByRole("button", { name: t("master.retry") })).toBeNull();
+  });
 });
 
 describe("FX-08c preferences and texts", () => {

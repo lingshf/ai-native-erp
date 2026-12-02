@@ -5,6 +5,7 @@ import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
 import { CancelDialog } from "./cancel-dialog.tsx";
 import type { Money } from "./line-table.tsx";
 import { type Run, fetchRunPage, keys } from "./revaluation-api.ts";
+import { Outcome } from "./outcome.tsx";
 import { Problem } from "./revaluation-problem.tsx";
 import { RunLines } from "./run-lines.tsx";
 
@@ -18,7 +19,7 @@ function statusOf(t: FxRevaluationText, run: Run) {
   return t("fx.status.active");
 }
 
-/** A closed dialog gives the focus back to that row's [Cancel] (FX-AC-19). */
+/** A closed dialog gives the focus back to that row's [Cancel] (FX-AC-19); a done one does not. */
 function useCancelling() {
   const [run, setRun] = useState<Run | null>(null);
   const last = useRef<string | null>(null);
@@ -26,7 +27,11 @@ function useCancelling() {
     if (run) last.current = run.runId;
     else if (last.current) document.getElementById(cancelId(last.current))?.focus();
   }, [run]);
-  return [run, setRun] as const;
+  const finish = () => {
+    last.current = null;
+    setRun(null);
+  };
+  return [run, setRun, finish] as const;
 }
 
 function RunRow({
@@ -67,52 +72,37 @@ function RunRow({
   );
 }
 
-/** The company's runs, newest first, 100 a page; [Lines] and [Cancel] per run. */
-export function HistorySection({ t, company, money }: Props) {
-  const client = useQueryClient();
-  const pages = useInfiniteQuery({
-    queryKey: keys.runs(company),
-    initialPageParam: "",
-    queryFn: ({ pageParam, signal }) => fetchRunPage(company, pageParam, signal),
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-  });
+const columns = [
+  "fx.scope",
+  "fx.revaluationDate",
+  "fx.accountingDate",
+  "fx.status",
+  "fx.journals",
+  "fx.actions",
+] as const;
+
+/** The runs read so far and [Load more]. */
+function RunTable({
+  t,
+  pages,
+  onLines,
+  onCancel,
+}: {
+  t: FxRevaluationText;
+  pages: ReturnType<typeof useRuns>;
+  onLines: (run: Run) => void;
+  onCancel: (run: Run) => void;
+}) {
   const runs = pages.data?.pages.flatMap((page) => page.items) ?? [];
-  const [lines, setLines] = useState<string | null>(null);
-  const [cancelling, setCancelling] = useCancelling();
-  const [cancelled, setCancelled] = useState<string | null>(null);
-  const done = useRef<HTMLParagraphElement>(null);
-  // A confirmed cancel removes the row's [Cancel]; the focus goes to the outcome instead.
-  useEffect(() => {
-    if (cancelled) done.current?.focus();
-  }, [cancelled]);
+  if (pages.isSuccess && !runs.length) return <p>{t("fx.history.none")}</p>;
   return (
-    <section aria-labelledby="fxr-history">
-      <h2 id="fxr-history">{t("fx.history")}</h2>
-      {pages.isPending && <p role="status">{t("master.loading")}</p>}
-      {pages.isError && (
-        <Problem t={t} error={pages.error} company={company} onRetry={pages.refetch} />
-      )}
-      {pages.isSuccess && !runs.length && <p>{t("fx.history.none")}</p>}
-      {cancelled && (
-        <p ref={done} role="status" tabIndex={-1}>
-          {t("fx.cancel.done", { runId: cancelled })}
-        </p>
-      )}
+    <>
       {runs.length > 0 && (
         <div className="grid-wrap">
           <table className="grid" aria-labelledby="fxr-history">
             <thead>
               <tr>
-                {(
-                  [
-                    "fx.scope",
-                    "fx.revaluationDate",
-                    "fx.accountingDate",
-                    "fx.status",
-                    "fx.journals",
-                    "fx.actions",
-                  ] as const
-                ).map((key) => (
+                {columns.map((key) => (
                   <th key={key} scope="col">
                     {t(key)}
                   </th>
@@ -125,8 +115,8 @@ export function HistorySection({ t, company, money }: Props) {
                   key={run.runId}
                   t={t}
                   run={run}
-                  onLines={() => setLines(run.runId)}
-                  onCancel={() => setCancelling(run)}
+                  onLines={() => onLines(run)}
+                  onCancel={() => onCancel(run)}
                 />
               ))}
             </tbody>
@@ -143,6 +133,39 @@ export function HistorySection({ t, company, money }: Props) {
           {t("fx.loadMore")}
         </button>
       )}
+    </>
+  );
+}
+
+const useRuns = (company: string) =>
+  useInfiniteQuery({
+    queryKey: keys.runs(company),
+    initialPageParam: "",
+    queryFn: ({ pageParam, signal }) => fetchRunPage(company, pageParam, signal),
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+  });
+
+/** The company's runs, newest first, 100 a page; [Lines] and [Cancel] per run. */
+export function HistorySection({ t, company, money }: Props) {
+  const client = useQueryClient();
+  const pages = useRuns(company);
+  const [lines, setLines] = useState<string | null>(null);
+  const [cancelling, setCancelling, finishCancelling] = useCancelling();
+  const [cancelled, setCancelled] = useState<string | null>(null);
+  return (
+    <section aria-labelledby="fxr-history">
+      <h2 id="fxr-history">{t("fx.history")}</h2>
+      {pages.isPending && <p role="status">{t("master.loading")}</p>}
+      {pages.isError && (
+        <Problem t={t} error={pages.error} company={company} onRetry={pages.refetch} />
+      )}
+      {cancelled && <Outcome text={t("fx.cancel.done", { runId: cancelled })} />}
+      <RunTable
+        t={t}
+        pages={pages}
+        onLines={(run) => setLines(run.runId)}
+        onCancel={setCancelling}
+      />
       {lines && (
         <RunLines
           key={lines}
@@ -161,7 +184,7 @@ export function HistorySection({ t, company, money }: Props) {
           onClose={() => setCancelling(null)}
           onDone={() => {
             setCancelled(cancelling.runId);
-            setCancelling(null);
+            finishCancelling();
             void refetchFirstPage(client, keys.runs(company));
           }}
         />

@@ -35,9 +35,17 @@ export function CancelDialog({
   const first = useRef<HTMLInputElement>(null);
   useEffect(() => first.current?.focus(), []);
   const [accountingDate, setAccountingDate] = useState(run.accountingDate);
-  const [preview, setPreview] = useState<CancelPreview | null>(null);
+  // A preview belongs to the day it was asked for: a late answer for an edited day never counts.
+  const [shown, setShown] = useState<{ date: string; preview: CancelPreview } | null>(null);
+  const preview = shown?.date === accountingDate ? shown.preview : null;
   const { busy, failure, act, retry } = useAction();
-  const ask = () => act(() => postCancelPreview(company, run.runId, accountingDate), setPreview);
+  const ask = () => {
+    const date = accountingDate;
+    act(
+      () => postCancelPreview(company, run.runId, date),
+      (next) => setShown({ date, preview: next }),
+    );
+  };
   const confirm = (fingerprint: string) =>
     act(() => postCancel(company, run.runId, { accountingDate, fingerprint }), onDone);
   return (
@@ -55,10 +63,7 @@ export function CancelDialog({
             type="date"
             required
             value={accountingDate}
-            onChange={(event) => {
-              setAccountingDate(event.target.value);
-              setPreview(null);
-            }}
+            onChange={(event) => setAccountingDate(event.target.value)}
           />
         )}
       </Field>
