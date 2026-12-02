@@ -2,7 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { companiesPageSchema } from "@erp/core/contracts/master-data";
 import type { Preferences } from "./ui/index.ts";
-import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 import { PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { fxText } from "./ui/fx-labels.ts";
 import { masterRequest } from "./master-data-client.ts";
@@ -29,9 +29,7 @@ export function FxRates({ preferences }: { preferences: Preferences }) {
   const t = fxText(preferences.language);
   const [params, setParams] = useSearchParams();
   const { pages, rows } = useCompanies();
-  const company = rows.find(
-    (row) => row.code === (params.get("company") ?? firstCompany(rows)?.code),
-  );
+  const company = activeCompany(rows, params.get("company"));
   // A company switch clears type, currency and day; the workspace restarts with its defaults.
   const switchTo = (code: string) => setParams({ company: code });
   return (

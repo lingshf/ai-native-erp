@@ -8,7 +8,7 @@ import { nextAddress } from "./inventory/inventory-link.ts";
 import type { PageState } from "./inventory/paged.tsx";
 import { InventoryWorkspace } from "./inventory/inventory-workspace.tsx";
 import { useCompanies } from "./inventory/use-inventory.ts";
-import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 import "./pages/inventory.css";
 
 /** Loading, failure with retry, and a company code from the address that does not exist. */
@@ -53,7 +53,7 @@ export function Inventory({ preferences }: { preferences: Preferences }) {
   const [params, setParams] = useSearchParams();
   const { pages: companies, rows } = useCompanies();
   const asked = params.get("company");
-  const company = rows.find((row) => row.code === (asked ?? firstCompany(rows)?.code));
+  const company = activeCompany(rows, asked);
   const switchTo = (code: string) => {
     const next = nextAddress({ company: code, product: null });
     next.delete("count");

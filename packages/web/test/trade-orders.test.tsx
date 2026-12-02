@@ -1115,7 +1115,12 @@ describe("trade orders", () => {
     render(<App />);
     await screen.findByRole("alert");
     const select = companySelect();
-    expect([...select.options].map((option) => option.value)).toEqual(["DEFAULT"]);
+    // D858: the unknown company shows as an unchosen "—", never as DEFAULT.
+    expect([...select.options].map((option) => [option.value, option.disabled])).toEqual([
+      ["", true],
+      ["DEFAULT", false],
+    ]);
+    expect(select.value).toBe("");
     const changes = vi.fn();
     select.addEventListener("change", changes);
     activate(await back(), "Enter");

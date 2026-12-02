@@ -13,7 +13,7 @@ import type { Scope } from "./fx-revaluation/revaluation-api.ts";
 import { Problem } from "./fx-revaluation/revaluation-problem.tsx";
 import { RunSection, scopes } from "./fx-revaluation/run-section.tsx";
 import { SettingsSection } from "./fx-revaluation/settings-section.tsx";
-import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 
 /** The local calendar day: "today" for the settings in effect and the default revaluation date. */
 function localToday() {
@@ -69,9 +69,7 @@ export function FxRevaluations({ preferences }: { preferences: Preferences }) {
       masterRequest("/api/v1/companies?limit=100", companiesPageSchema, { signal }),
   });
   const rows = companies.data?.items ?? [];
-  const company = rows.find(
-    (row) => row.code === (params.get("company") ?? firstCompany(rows)?.code),
-  );
+  const company = activeCompany(rows, params.get("company"));
   return (
     <section className="page">
       <PageHeader

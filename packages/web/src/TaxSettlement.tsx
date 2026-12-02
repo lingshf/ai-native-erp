@@ -7,7 +7,7 @@ import { PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import type { Preferences } from "./ui/index.ts";
 import { taxText } from "./ui/tax-labels.ts";
 import { TaxWorkspace } from "./tax/tax-workspace.tsx";
-import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 
 /** TAX-04: the monthly tax settlement of one company (tax design §7). */
 export function TaxSettlement({ preferences }: { preferences: Preferences }) {
@@ -21,9 +21,7 @@ export function TaxSettlement({ preferences }: { preferences: Preferences }) {
       masterRequest("/api/v1/companies?limit=100", companiesPageSchema, { signal }),
   });
   const rows = companies.data?.items ?? [];
-  const company = rows.find(
-    (row) => row.code === (params.get("company") ?? firstCompany(rows)?.code),
-  );
+  const company = activeCompany(rows, params.get("company"));
   const page = company && {
     company,
     t,

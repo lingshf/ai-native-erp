@@ -47,7 +47,7 @@ export function CompanySwitcher({
   value: string;
   onChange: (code: string) => void;
   disabled?: boolean;
-  /** Shown, disabled, while `value` names no listed company. */
+  /** Shown, disabled, while `value` names no listed company (default "—", never another company). */
   placeholder?: string;
   className?: string;
 }) {
@@ -61,9 +61,9 @@ export function CompanySwitcher({
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
       >
-        {placeholder !== undefined && value === "" && (
+        {value === "" && (
           <option value="" disabled>
-            {placeholder}
+            {placeholder ?? "—"}
           </option>
         )}
         {companies.filter((row) => !row.sandbox).map(option)}

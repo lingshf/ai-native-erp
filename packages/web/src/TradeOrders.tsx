@@ -17,11 +17,10 @@ import { type T, idleGuard } from "./trade-orders/order-model.ts";
 import { OrderWorkspace } from "./trade-orders/order-workspace.tsx";
 import { restartOrderList } from "./trade-orders/order-list.tsx";
 import "./pages/trade-orders.css";
-import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
+import { CompanySwitcher, activeCompany, firstCompany } from "./companies/company-switcher.tsx";
 export function TradeOrders({ preferences }: { preferences: Preferences }) {
   const language = preferences.language;
   const t: T = (key, params) => orderLabel(language, key, params);
-  const [selected, setSelected] = useState("");
   const [params, setParams] = useSearchParams();
   const [guard, setGuard] = useState(idleGuard);
   useOrderLeaveGuard(guard, t("tord.leaveConfirm"));
@@ -38,12 +37,10 @@ export function TradeOrders({ preferences }: { preferences: Preferences }) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const rows = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  // A parameter that is absent takes the default; one that is present (even empty) must match.
+  // D858: a parameter that is absent takes the default; one that is present (even empty) must match.
   const linkCompany = params.get("company");
   const linkOrder = params.get("order");
-  const company = rows.find(
-    (row) => row.code === (linkCompany ?? (selected || firstCompany(rows)?.code)),
-  );
+  const company = activeCompany(rows, linkCompany);
   const companyMissing = linkCompany !== null && companies.isSuccess && !company;
   const client = useQueryClient();
   // TORD-07: every write replaces the entry (no history, no leave confirmation) and names the
@@ -70,7 +67,6 @@ export function TradeOrders({ preferences }: { preferences: Preferences }) {
             disabled={guard.busy}
             onChange={(code) => {
               if (!guard.unsaved || window.confirm(t("tord.leaveConfirm"))) {
-                setSelected(code);
                 switchTo(code);
               }
             }}
@@ -104,7 +100,7 @@ export function TradeOrders({ preferences }: { preferences: Preferences }) {
             onClick={() => {
               // Back to the list the page falls back to, named in the address (rule 3). With no
               // company to fall back to (D429) nothing is written and the message stays.
-              const fallback = selected || firstCompany(rows)?.code;
+              const fallback = firstCompany(rows)?.code;
               if (!fallback) return;
               switchTo(fallback);
               document.getElementById("tord-company")?.focus();

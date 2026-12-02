@@ -7,7 +7,7 @@ import { masterRequest } from "./master-data-client.ts";
 import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { CompanyJournals } from "./journals/company-journals.tsx";
 import type { T } from "./journals/dialogs.tsx";
-import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 export function Journals({ preferences }: { preferences: Preferences }) {
   const [params, setParams] = useSearchParams();
   const t: T = (key) => label(preferences.language, key);
@@ -24,9 +24,7 @@ export function Journals({ preferences }: { preferences: Preferences }) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const items = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const company = items.find(
-    (item) => item.code === (params.get("company") ?? firstCompany(items)?.code),
-  );
+  const company = activeCompany(items, params.get("company"));
   return (
     <section className="page journals">
       <PageHeader

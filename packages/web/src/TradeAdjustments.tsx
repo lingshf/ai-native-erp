@@ -30,14 +30,13 @@ import { ActionGeneralTab } from "./trade-adjustments/action-general-tab.tsx";
 import { ActionAllocationTab } from "./trade-adjustments/action-allocation-tab.tsx";
 import { ActionResultTab } from "./trade-adjustments/action-result-tab.tsx";
 import "./pages/trade-settlements.css";
-import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 export function TradeAdjustments({ preferences }: { preferences: Preferences }) {
   const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
     label(preferences.language, key);
   const r = returnLabels[preferences.language];
   // FAMA-02c (D842): the company lives in the address, so the app bar and links follow it.
   const [params, setParams] = useSearchParams();
-  const selected = params.get("company") ?? "";
   const setSelected = (code: string) => setParams({ company: code });
   const [guard, setGuard] = useState({ busy: false, unsaved: false });
   useInvoiceLeaveGuard(guard, t("trade.leaveConfirm"));
@@ -53,7 +52,7 @@ export function TradeAdjustments({ preferences }: { preferences: Preferences }) 
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const rows = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const company = rows.find((row) => row.code === (selected || firstCompany(rows)?.code));
+  const company = activeCompany(rows, params.get("company"));
   return (
     <section className="page trade-adjustments">
       <PageHeader

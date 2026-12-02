@@ -15,7 +15,7 @@ import { Badge, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import "./pages/accounts.css";
 import { AccountEditor } from "./accounts/account-editor.tsx";
 import { accountT, failure, type T } from "./accounts/account-messages.ts";
-import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 
 const fresh = (company: string): AccountCommand => ({
   company,
@@ -35,7 +35,6 @@ export function Accounts({ preferences }: { preferences: Preferences }) {
   const t = accountT(preferences.language);
   // FAMA-02c (D842): the company lives in the address, so the app bar and links follow it.
   const [params, setParams] = useSearchParams();
-  const selected = params.get("company") ?? undefined;
   const setSelected = (code: string) => setParams({ company: code });
   const companies = useInfiniteQuery({
     queryKey: ["companies"],
@@ -49,7 +48,7 @@ export function Accounts({ preferences }: { preferences: Preferences }) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const items = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const company = items.find((item) => item.code === (selected ?? firstCompany(items)?.code));
+  const company = activeCompany(items, params.get("company"));
   if (companies.isPending) return <p role="status">{t("master.loading")}</p>;
   if (companies.isError)
     return (

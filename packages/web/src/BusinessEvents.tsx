@@ -8,14 +8,13 @@ import { PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { CompanyEvents } from "./business-events/company-events.tsx";
 import { PageControls } from "./business-events/list.tsx";
 import type { T } from "./business-events/types.ts";
-import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 export { BusinessError } from "./business-events/business-error.tsx";
 export function BusinessEvents({ preferences }: { preferences: Preferences }) {
   const t: T = (key) => label(preferences.language, key),
     [params, setParams] = useSearchParams();
   // FAMA-02c (D842): the company lives in the address, so the app bar and links follow it.
-  const selected = params.get("company") ?? undefined,
-    setSelected = (code: string) => setParams({ company: code }),
+  const setSelected = (code: string) => setParams({ company: code }),
     [locked, setLocked] = useState(false);
   const companies = useInfiniteQuery({
     queryKey: ["companies"],
@@ -29,7 +28,7 @@ export function BusinessEvents({ preferences }: { preferences: Preferences }) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const items = companies.data?.pages.flatMap((p) => p.items) ?? [],
-    company = items.find((item) => item.code === (selected ?? firstCompany(items)?.code));
+    company = activeCompany(items, params.get("company"));
   return (
     <section className="page business-events">
       <PageHeader

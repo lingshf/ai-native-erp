@@ -18,7 +18,7 @@ import {
   type TradeKind,
 } from "./trade-master/trade-master-types.ts";
 import "./pages/master.css";
-import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 
 const tradeKinds = tradeKindSchema.options;
 function useTradeLeaveGuard(guard: EditorGuard, discard: string) {
@@ -73,7 +73,6 @@ export function TradeMaster({ preferences }: { preferences: Preferences }) {
   const t: T = (key) => label(preferences.language, key);
   // FAMA-02c (D842): the company lives in the address, so the app bar and links follow it.
   const [params, setParams] = useSearchParams();
-  const selected = params.get("company") ?? "";
   const setSelected = (code: string) => setParams({ company: code });
   const [kind, setKind] = useState<TradeKind>("tradeParty");
   const [search, setSearch] = useState("");
@@ -92,7 +91,7 @@ export function TradeMaster({ preferences }: { preferences: Preferences }) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const rows = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const company = rows.find((row) => row.code === (selected || firstCompany(rows)?.code));
+  const company = activeCompany(rows, params.get("company"));
   return (
     <section className="page ui-master trade-master">
       <PageHeader

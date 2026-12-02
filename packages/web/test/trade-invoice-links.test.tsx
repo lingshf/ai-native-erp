@@ -246,12 +246,9 @@ describe("TINV-07 invoice link: opening, closing and values that open nothing", 
 });
 
 describe("TINV-07 company in the link and the fromOrder entry", () => {
-  it.each([
-    ["missing", `?invoice=${documentId}`],
-    ["empty", `?company=&invoice=${documentId}`],
-  ])("P1: company %s uses the current company and writes nothing on mount", async (_, search) => {
+  it("P1: no company uses the current company and writes nothing on mount", async () => {
     const served = setUp();
-    at(search);
+    at(`?invoice=${documentId}`);
     const writes = countWrites();
     render(<App />);
     const dialog = await screen.findByRole("dialog", { name: dialogTitle });
@@ -262,28 +259,33 @@ describe("TINV-07 company in the link and the fromOrder entry", () => {
     expect(window.location.hash).toBe("#/trade-invoices?company=DEFAULT");
   });
 
-  it("P2: an unknown company with a link renders no draft or list and sends nothing; Back drops the link once", async () => {
-    const served = setUp();
-    at(`?company=NOPE&party=V1&invoice=${documentId}`);
-    const writes = countWrites();
-    render(<App />);
-    const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toContain(`${d("tinv.link.company")} · NOPE`);
-    expect(alert.className).toContain("danger");
-    expect(screen.queryByLabelText(t("tinv.party"))).toBeNull();
-    expect(screen.queryByRole("dialog")).toBeNull();
-    await settle();
-    expect(served.lists()).toEqual([]);
-    expect(served.details()).toEqual([]);
-    expect(writes()).toBe(0);
-    fireEvent.click(within(alert).getByRole("button", { name: d("tinv.link.back") }));
-    await waitFor(() => expect(window.location.hash).toBe("#/trade-invoices"));
-    expect(writes()).toBe(1);
-    expect(document.activeElement?.id).toBe("tinv-company");
-    await trigger();
-    expect(served.lists()).toEqual([base]);
-    expect(served.details()).toEqual([]);
-  });
+  // D858 ⑧: an empty company is as unlisted as NOPE; only a missing one takes the default.
+  it.each(["NOPE", ""])(
+    "P2: an unknown company (%j) with a link renders no draft or list and sends nothing; Back drops the link once",
+    async (code) => {
+      const served = setUp();
+      at(`?company=${code}&party=V1&invoice=${documentId}`);
+      const writes = countWrites();
+      render(<App />);
+      const alert = await screen.findByRole("alert");
+      expect(alert.textContent).toContain(`${d("tinv.link.company")} · ${code}`);
+      expect((document.getElementById("tinv-company") as HTMLSelectElement).value).toBe("");
+      expect(alert.className).toContain("danger");
+      expect(screen.queryByLabelText(t("tinv.party"))).toBeNull();
+      expect(screen.queryByRole("dialog")).toBeNull();
+      await settle();
+      expect(served.lists()).toEqual([]);
+      expect(served.details()).toEqual([]);
+      expect(writes()).toBe(0);
+      fireEvent.click(within(alert).getByRole("button", { name: d("tinv.link.back") }));
+      await waitFor(() => expect(window.location.hash).toBe("#/trade-invoices"));
+      expect(writes()).toBe(1);
+      expect(document.activeElement?.id).toBe("tinv-company");
+      await trigger();
+      expect(served.lists()).toEqual([base]);
+      expect(served.details()).toEqual([]);
+    },
+  );
 
   it("P3: an unknown company without a link is named, never replaced by the first company (D858)", async () => {
     const served = setUp();

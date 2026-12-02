@@ -12,7 +12,7 @@ import type { QT } from "./trade-quotes/quote-model.ts";
 import { QuoteWorkspace } from "./trade-quotes/quote-workspace.tsx";
 import "./pages/trade-orders.css";
 import "./pages/trade-quotes.css";
-import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 
 function useCompanies() {
   const companies = useInfiniteQuery({
@@ -38,9 +38,7 @@ export function TradeQuotes({ preferences }: { preferences: Preferences }) {
   const [guard, setGuard] = useState(idleGuard);
   useOrderLeaveGuard(guard, t("tord.leaveConfirm"));
   const { companies, rows } = useCompanies();
-  const company = rows.find(
-    (row) => row.code === (params.get("company") ?? firstCompany(rows)?.code),
-  );
+  const company = activeCompany(rows, params.get("company"));
   const link = ({ company, quote }: { company: string; quote: string | null }) =>
     setParams(quote ? { company, quote } : { company }, { replace: true });
   const switchTo = (code: string) => {

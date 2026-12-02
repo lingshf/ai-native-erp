@@ -16,7 +16,7 @@ import { ReportFilters } from "./trade-reports/report-filters.tsx";
 import { ReportToolbar } from "./trade-reports/report-toolbar.tsx";
 import type { T } from "./trade-reports/types.ts";
 import { useCompanyReports } from "./trade-reports/use-company-reports.ts";
-import { firstCompany } from "./companies/company-switcher.tsx";
+import { activeCompany } from "./companies/company-switcher.tsx";
 import "./pages/trade-reports.css";
 export function TradeReports({ preferences }: { preferences: Preferences }) {
   const [params, setParams] = useSearchParams();
@@ -34,9 +34,7 @@ export function TradeReports({ preferences }: { preferences: Preferences }) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const rows = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const company = rows.find(
-    (row) => row.code === (params.get("company") ?? firstCompany(rows)?.code),
-  );
+  const company = activeCompany(rows, params.get("company"));
   const header = (context?: ReactNode) => (
     <PageHeader title={t("trpt.title")} description={t("trpt.boundary")} context={context} />
   );

@@ -17,7 +17,7 @@ import {
 import { InvoiceEntry } from "./trade-invoices/invoice-entry.tsx";
 import { InvoiceList } from "./trade-invoices/invoice-list.tsx";
 import "./pages/trade-invoices.css";
-import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 
 export { sourceOrderPath, SourceOrderCell } from "./trade-invoices/source-order.tsx";
 
@@ -27,13 +27,12 @@ type Intake = { company: string | null; orderId: string };
 export function TradeInvoices({ preferences }: { preferences: Preferences }) {
   const t: T = (key) => label(preferences.language, key);
   const [params, setParams] = useSearchParams();
-  const [selected, setSelected] = useState(() => params.get("company") ?? "");
   const [guard, setGuard] = useState(idleGuard);
   const [intake, setIntake] = useState<Intake | null>(null);
   useInvoiceLeaveGuard(guard, t("trade.leaveConfirm"));
   const fromOrder = params.get("fromOrder");
   // The router commits the dropped parameter in a transition, so this effect can rerun (e.g. on
-  // guard.busy) while the address still shows the request: take each request only once.
+  // a params change) while the address still shows the request: take each request only once.
   const taken = useRef<string | null>(null);
   // Take the request once and drop it from the address (replace), so a refresh never refills.
   useEffect(() => {
@@ -45,8 +44,7 @@ export function TradeInvoices({ preferences }: { preferences: Preferences }) {
     taken.current = fromOrder;
     const target = params.get("company");
     const orderId = fromOrder.trim();
-    setIntake(orderId ? { company: target || null, orderId } : null);
-    if (target && !guard.busy) setSelected(target);
+    setIntake(orderId ? { company: target, orderId } : null);
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
@@ -55,7 +53,7 @@ export function TradeInvoices({ preferences }: { preferences: Preferences }) {
       },
       { replace: true },
     );
-  }, [fromOrder, params, setParams, guard.busy]);
+  }, [fromOrder, params, setParams]);
   const companies = useInfiniteQuery({
     queryKey: ["companies"],
     initialPageParam: "",
@@ -72,12 +70,10 @@ export function TradeInvoices({ preferences }: { preferences: Preferences }) {
   // TINV-07: a `company` in the address wins over the picker; filters and the open invoice live
   // in the address too. Every write replaces the current entry (never push), so it adds no history
   // entry and never passes the Back/Forward gate or the leave confirmation.
-  const linkCompany = params.get("company") || null;
+  const linkCompany = params.get("company");
   const linked = linkParamKeys.some((key) => params.has(key));
-  // D858: a `company` in the address that names no listed company is never replaced by another.
-  const company = linkCompany
-    ? rows.find((row) => row.code === linkCompany)
-    : (rows.find((row) => row.code === selected) ?? firstCompany(rows));
+  // D858: a `company` in the address (even empty) that names no listed company is never replaced.
+  const company = activeCompany(rows, linkCompany);
   const write = (change: LinkChange) => {
     // Merge with the address as it is now (an earlier write may not have re-rendered yet). Every
     // write sets each managed key once (dropping duplicates) and deletes the empty ones; other
@@ -100,9 +96,9 @@ export function TradeInvoices({ preferences }: { preferences: Preferences }) {
   // effect only runs after it, and a cached list must not mount the default company meanwhile.
   const pendingOrder = !!fromOrder?.trim();
   const wanted = intake?.company ?? (pendingOrder ? linkCompany : null);
-  const missing = !!wanted && settled && !known(wanted);
+  const missing = wanted !== null && settled && !known(wanted);
   // A company (with or without a link) that is not loaded never opens another company's data (D858).
-  const linkMissing = !!linkCompany && settled && !known(linkCompany);
+  const linkMissing = linkCompany !== null && settled && !known(linkCompany);
   const unconfirmed = !settled && (intake !== null || pendingOrder || linked);
   const backFromLink = () => {
     setIntake(null);
@@ -123,7 +119,6 @@ export function TradeInvoices({ preferences }: { preferences: Preferences }) {
             value={company?.code ?? ""}
             disabled={guard.busy}
             onChange={(code) => {
-              setSelected(code);
               setIntake(null);
               // Filters and the open invoice belong to the previous company.
               write({

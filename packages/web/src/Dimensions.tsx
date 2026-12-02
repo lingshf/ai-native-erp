@@ -12,13 +12,12 @@ import { LoadMoreButton } from "./dimensions/load-more-button.tsx";
 import { pageItems } from "./dimensions/page-items.ts";
 import { useDimensionPage } from "./dimensions/use-dimension-page.ts";
 import "./pages/master.css";
-import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 const kinds = ["dimension", "value", "structure", "defaults", "derivation", "balance"] as const;
 export function Dimensions({ preferences }: { preferences: Preferences }) {
   const t: T = (key) => label(preferences.language, key);
   // FAMA-02c (D842): the company lives in the address, so the app bar and links follow it.
   const [params, setParams] = useSearchParams();
-  const selected = params.get("company") ?? "";
   const setSelected = (code: string) => setParams({ company: code });
   const companies = useInfiniteQuery({
     queryKey: ["companies"],
@@ -33,7 +32,7 @@ export function Dimensions({ preferences }: { preferences: Preferences }) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const rows = pageItems(companies.data);
-  const company = rows.find((item) => item.code === (selected || firstCompany(rows)?.code));
+  const company = activeCompany(rows, params.get("company"));
   return (
     <section className="page ui-master dimensions">
       <PageHeader
