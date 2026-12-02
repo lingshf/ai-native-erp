@@ -5,7 +5,7 @@ import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Language } from "../ui/labels.ts";
 import { issueText } from "./cvp-inputs.tsx";
 import { type CvpText, cvpNumber } from "./cvp-labels.ts";
-import { type CvpOptions, useCvpActuals } from "./use-cvp.ts";
+import { type CvpOptions, type ListMore as ListMoreState, useCvpActuals } from "./use-cvp.ts";
 
 type ActualsProps = {
   company: string;
@@ -102,6 +102,7 @@ function ActualsFields(props: FieldsProps) {
             <option key={value}>{value}</option>
           ))}
         </select>
+        <ListMore list={{ failed: options.monthsFailed }} label="" t={t} />
       </div>
       <div className="ui-field">
         <label htmlFor="cvp-product">{t("cvp.product")}</label>
@@ -112,7 +113,7 @@ function ActualsFields(props: FieldsProps) {
             </option>
           ))}
         </select>
-        <MoreButton more={options.moreProducts} label={t("cvp.moreProducts")} />
+        <ListMore list={options.moreProducts} label={t("cvp.moreProducts")} t={t} />
       </div>
       <fieldset className="ui-field ui-span-2 cvp-accounts">
         <legend>{t("cvp.expenseAccounts")}</legend>
@@ -126,16 +127,26 @@ function ActualsFields(props: FieldsProps) {
             {account.code} · {account.name}
           </label>
         ))}
-        <MoreButton more={options.moreAccounts} label={t("cvp.moreAccounts")} />
+        <ListMore list={options.moreAccounts} label={t("cvp.moreAccounts")} t={t} />
       </fieldset>
     </fieldset>
   );
 }
 
-function MoreButton({ more, label }: { more: (() => void) | undefined; label: string }) {
-  if (!more) return null;
+/** Load the list's next page, or say a page failed and retry exactly that page. */
+function ListMore({ list, label, t }: { list: ListMoreState; label: string; t: CvpText }) {
+  if (list.failed)
+    return (
+      <MessageBar tone="danger" role="alert">
+        {t("cvp.listFailed")}{" "}
+        <button type="button" className="btn btn-secondary btn-sm" onClick={list.failed}>
+          {t("master.retry")}
+        </button>
+      </MessageBar>
+    );
+  if (!list.more) return null;
   return (
-    <button type="button" className="btn btn-secondary cvp-more" onClick={more}>
+    <button type="button" className="btn btn-secondary cvp-more" onClick={list.more}>
       {label}
     </button>
   );

@@ -1,93 +1,13 @@
 // FAMA-03 (D857): the cost-volume-profit page over a stubbed API; every request is recorded.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AccountDto } from "@erp/core/contracts";
 import { ma1Cvp } from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { ma1Inputs } from "../src/management/cvp-inputs.tsx";
 import { cvpEn, cvpZh } from "../src/management/cvp-labels.ts";
-import { preferenceStorageKey } from "../src/ui/preferences.ts";
-import { company, product, response, stockProduct } from "./trade-orders-fixtures.ts";
-
-const expense: AccountDto = {
-  code: "6601",
-  name: "Wages",
-  category: "EXPENSE",
-  reportGroup: "otherExpense",
-  normalSide: "DEBIT",
-  purpose: "general",
-  controlModule: null,
-  contraOf: null,
-  manualAllowed: true,
-  active: true,
-  revision: 1,
-  builtin: false,
-};
-const cash: AccountDto = { ...expense, code: "1002", name: "Cash", category: "ASSET" };
-const period = (month: string) => ({ month, status: "open", revision: 1, modules: [] });
-const noBreakEven = {
-  status: "invalid",
-  issues: [{ path: ["unitVariableCost"], code: "contribution_not_positive" }],
-};
-const actuals = {
-  status: "result",
-  currency: "CNY",
-  volume: "800",
-  revenue: "48000.00",
-  cost: "28800.00",
-  price: "60",
-  unitVariableCost: "36",
-  fixedCost: "12000.00",
-};
-
-/** Each option list as pages; like the API, a cursor is the key of its page's last item. */
-type Pages = Record<
-  "/api/v1/periods" | "/api/v1/trade/tradeProduct" | "/api/v1/accounts",
-  unknown[][]
->;
-const onePage: Pages = {
-  "/api/v1/periods": [[period("2026-01"), period("2026-02")]],
-  "/api/v1/trade/tradeProduct": [[stockProduct]],
-  "/api/v1/accounts": [[cash, expense]],
-};
-
-function serve(calculated: unknown = { status: "result", ...ma1Cvp.expected }, pages = onePage) {
-  const fetcher = vi.fn<typeof fetch>(async (path) => {
-    const url = new URL(String(path), "http://localhost");
-    if (url.pathname === "/api/v1/companies")
-      return response({ items: [company], nextCursor: null });
-    const list = pages[url.pathname as keyof Pages];
-    if (list) {
-      const keyOf = (page: unknown[] | undefined) => {
-        const last = page?.at(-1) as { month?: string; code?: string } | undefined;
-        return last?.month ?? last?.code ?? null;
-      };
-      const cursor = url.searchParams.get("cursor");
-      const index = cursor ? list.findIndex((page) => keyOf(page) === cursor) + 1 : 0;
-      const nextCursor = index + 1 < list.length ? keyOf(list[index]) : null;
-      return response({ items: list[index], nextCursor });
-    }
-    if (url.pathname === "/api/v1/ma/cvp") return response(calculated);
-    if (url.pathname === "/api/v1/ma/cvp/actuals") return response(actuals);
-    if (url.pathname === "/api/v1/ai/status")
-      return response({ provider: "demo", modes: ["draft", "explain", "intent", "interpret"] });
-    if (url.pathname === "/api/v1/ai/interpret")
-      return response({ status: "answer", text: "演示解读：MA-1" });
-    return response({}, 404);
-  });
-  vi.stubGlobal("fetch", fetcher);
-  return fetcher;
-}
-const bodies = (fetcher: ReturnType<typeof serve>, path: string) =>
-  fetcher.mock.calls
-    .filter(([url, init]) => String(url) === path && init?.method === "POST")
-    .map(([, init]) => JSON.parse(String(init?.body)));
-const prefer = (language: "zh" | "en", teaching: boolean) =>
-  window.localStorage.setItem(
-    preferenceStorageKey,
-    JSON.stringify({ language, theme: "red", teaching }),
-  );
+import { bodies, cash, expense, noBreakEven, period, prefer, serve } from "./cvp-stub.ts";
+import { product, stockProduct } from "./trade-orders-fixtures.ts";
 
 beforeEach(() => window.history.replaceState(null, "", "/#/management/cvp"));
 afterEach(() => {
@@ -196,6 +116,36 @@ describe("cost-volume-profit page (FAMA-03)", () => {
       .map(([url]) => String(url))
       .filter((url) => url.includes("cursor="));
     expect(cursors).toHaveLength(3);
+  });
+
+  it("names a failed next page, keeps what loaded usable and retries that page", async () => {
+    serve(
+      undefined,
+      {
+        "/api/v1/periods": [[period("2026-01")], [period("2026-02")]],
+        "/api/v1/trade/tradeProduct": [[stockProduct], [{ ...stockProduct, code: "NUT" }]],
+        "/api/v1/accounts": [[expense]],
+      },
+      new Set(["/api/v1/periods@2026-01", "/api/v1/trade/tradeProduct@BOLT"]),
+    );
+    prefer("en", false);
+    render(<App />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(cvpEn["cvp.listFailed"]);
+    const month = screen.getByLabelText(cvpEn["cvp.month"]) as HTMLSelectElement;
+    expect(month.value).toBe("2026-01");
+    expect(screen.getByRole("button", { name: cvpEn["cvp.fetch"] })).toHaveProperty(
+      "disabled",
+      false,
+    );
+    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    await vi.waitFor(() => expect(month.value).toBe("2026-02"));
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: cvpEn["cvp.moreProducts"] }));
+    const failed = await screen.findByRole("alert");
+    fireEvent.click(within(failed).getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("option", { name: /^NUT/u })).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("tells a zero unit contribution from a negative one, in both languages", async () => {

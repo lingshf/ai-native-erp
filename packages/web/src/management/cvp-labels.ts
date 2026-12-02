@@ -62,6 +62,7 @@ export const cvpEn = {
     "This product was sold in another currency in the month; actuals cover the company currency only.",
   "cvp.moreProducts": "Load more products",
   "cvp.moreAccounts": "Load more accounts",
+  "cvp.listFailed": "The rest of this list could not be loaded; what is shown can still be used.",
   "cvp.explain": "AI interpret this result",
 } as const;
 
@@ -123,6 +124,7 @@ export const cvpZh = {
   "cvp.issue.foreign_currency_sales": "该商品本月有外币销售；实际取数只支持本位币。",
   "cvp.moreProducts": "加载更多商品",
   "cvp.moreAccounts": "加载更多科目",
+  "cvp.listFailed": "列表其余部分未能加载；已列出的仍可使用。",
   "cvp.explain": "让 AI 解读这个结果",
 } as const satisfies Record<keyof typeof cvpEn, string>;
 
