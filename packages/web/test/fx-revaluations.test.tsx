@@ -23,6 +23,22 @@ preparePage();
 
 const effectiveReads = (requests: ReturnType<typeof start>) => reads(requests, /\/effective$/u);
 const accountsLoaded = () => screen.findAllByRole("option", { name: "6062 · Account 6062" });
+/** A full first page (1002, 1100–1198); registering 1199 lands on page two. */
+async function registerPastPageOne(failing: RegExp | null = null) {
+  const requests = start("", () => {
+    world.cash = [
+      ...Array.from({ length: 99 }, (_, index) => cash(String(1100 + index))),
+      cash("1002"),
+    ].sort((a, b) => a.account.localeCompare(b.account));
+  });
+  await waitFor(async () => expect(await rowsOf(t("fx.cash"))).toHaveLength(100));
+  await screen.findAllByRole("option", { name: "1199 · Account 1199" });
+  world.failing = failing;
+  change("fxr-cash-account", "1199");
+  change("fxr-cash-currency", "usd");
+  click(await section(t("fx.cash")), t("fx.cash.register"));
+  return requests;
+}
 const save = async () => click(await section(t("fx.settings")), t("fx.save"));
 
 describe("FX-08c settings", () => {
@@ -132,17 +148,7 @@ describe("FX-08c cash accounts", () => {
   });
 
   it("c3: a registration past page one pages on until the saved account is listed", async () => {
-    start("", () => {
-      world.cash = [
-        ...Array.from({ length: 99 }, (_, index) => cash(String(1100 + index))),
-        cash("1002"),
-      ].sort((a, b) => a.account.localeCompare(b.account));
-    });
-    await waitFor(async () => expect(await rowsOf(t("fx.cash"))).toHaveLength(100));
-    await screen.findAllByRole("option", { name: "1199 · Account 1199" });
-    change("fxr-cash-account", "1199");
-    change("fxr-cash-currency", "usd");
-    click(await section(t("fx.cash")), t("fx.cash.register"));
+    await registerPastPageOne();
     await waitFor(async () =>
       expect((await rowsOf(t("fx.cash"))).at(-1)?.textContent).toContain("1199USD"),
     );
@@ -151,18 +157,7 @@ describe("FX-08c cash accounts", () => {
   });
 
   it("c3: a failing next page stops the paging and shows [Retry], which recovers", async () => {
-    const requests = start("", () => {
-      world.cash = [
-        ...Array.from({ length: 99 }, (_, index) => cash(String(1100 + index))),
-        cash("1002"),
-      ].sort((a, b) => a.account.localeCompare(b.account));
-    });
-    await waitFor(async () => expect(await rowsOf(t("fx.cash"))).toHaveLength(100));
-    await screen.findAllByRole("option", { name: "1199 · Account 1199" });
-    world.failing = /account-currencies\?.*cursor=/u;
-    change("fxr-cash-account", "1199");
-    change("fxr-cash-currency", "usd");
-    click(await section(t("fx.cash")), t("fx.cash.register"));
+    const requests = await registerPastPageOne(/account-currencies\?.*cursor=/u);
     const cashSection = await section(t("fx.cash"));
     const retry = await cashSection.findByRole("button", { name: t("master.retry") });
     const nextPages = () =>
@@ -177,6 +172,24 @@ describe("FX-08c cash accounts", () => {
     );
     expect(nextPages()).toHaveLength(2);
     expect(cashSection.queryByRole("button", { name: t("master.retry") })).toBeNull();
+  });
+
+  it("c3: a failed refresh after the first registration shows [Retry], not the empty list", async () => {
+    start("");
+    const cashSection = await section(t("fx.cash"));
+    await cashSection.findByText(t("fx.cash.none"));
+    await screen.findAllByRole("option", { name: "1002 · Account 1002" });
+    world.failing = /account-currencies\?/u;
+    change("fxr-cash-account", "1002");
+    change("fxr-cash-currency", "usd");
+    click(cashSection, t("fx.cash.register"));
+    const retry = await cashSection.findByRole("button", { name: t("master.retry") });
+    expect(cashSection.queryByText(t("fx.cash.none"))).toBeNull();
+    world.failing = null;
+    fireEvent.click(retry);
+    await waitFor(async () =>
+      expect((await rowsOf(t("fx.cash")))[0]?.textContent).toContain("1002USD"),
+    );
   });
 
   it("c2/c3: a failed account read is shown with [Retry]; both forms wait for the accounts", async () => {

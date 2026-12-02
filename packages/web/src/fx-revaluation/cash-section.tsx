@@ -37,7 +37,7 @@ function CashList({
     if (hidden && hasNextPage && !isFetching && !isError) void fetchNextPage();
   }, [hidden, hasNextPage, isFetching, isError, fetchNextPage]);
   if (pages.isPending) return <p role="status">{t("master.loading")}</p>;
-  if (pages.isLoadingError)
+  if (pages.isError && !rows.length)
     return <Problem t={t} error={pages.error} company={company} onRetry={pages.refetch} />;
   if (!rows.length) return <p>{t("fx.cash.none")}</p>;
   return (
