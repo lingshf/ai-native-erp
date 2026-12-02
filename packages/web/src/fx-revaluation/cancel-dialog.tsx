@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
 import { useModalDialog } from "../inventory/use-modal-dialog.ts";
-import { Field } from "../fx/fx-parts.tsx";
+import { Field } from "./field.tsx";
 import { type Run, postCancel, postCancelPreview } from "./revaluation-api.ts";
 import { Problem, fieldText } from "./revaluation-problem.tsx";
 import { useAction } from "./use-action.ts";

@@ -1,10 +1,9 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
-import { refetchFirstPage } from "../fx/fx-api.ts";
 import { CancelDialog } from "./cancel-dialog.tsx";
 import type { Money } from "./line-table.tsx";
-import { type Run, fetchRunPage, keys } from "./revaluation-api.ts";
+import { type Run, fetchRunPage, keys, refetchFirstPage } from "./revaluation-api.ts";
 import { Problem } from "./revaluation-problem.tsx";
 import { RunLines } from "./run-lines.tsx";
 

@@ -1,8 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
-import { refetchFirstPage } from "../fx/fx-api.ts";
-import { Field } from "../fx/fx-parts.tsx";
+import { Field } from "./field.tsx";
 import { LineTable, type Money } from "./line-table.tsx";
 import {
   type Preview,
@@ -11,6 +10,7 @@ import {
   postConfirm,
   postPreview,
   reasonOf,
+  refetchFirstPage,
 } from "./revaluation-api.ts";
 import { Problem, fieldText } from "./revaluation-problem.tsx";
 import { useAction } from "./use-action.ts";

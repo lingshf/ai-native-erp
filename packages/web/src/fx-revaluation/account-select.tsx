@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { AccountDto } from "@erp/core/contracts/master-data";
 import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
-import { Field } from "../fx/fx-parts.tsx";
+import { Field } from "./field.tsx";
 import { fetchAccounts, keys } from "./revaluation-api.ts";
 
 // FX-08c: account choice in the pattern of the trade master `AccountPicker`

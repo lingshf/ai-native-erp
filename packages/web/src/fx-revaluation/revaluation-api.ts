@@ -18,6 +18,7 @@ import {
   type ContractSchema,
   accountsPageSchema,
 } from "@erp/core/contracts/master-data";
+import type { InfiniteData, QueryClient, QueryKey } from "@tanstack/react-query";
 import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
 
 // FX-08c: the FX-02/FX-07 endpoints the revaluation page calls and their cache keys.
@@ -39,6 +40,14 @@ export const keys = {
   lines: (company: string, runId: string) => ["fx-reval-lines", company, runId],
   accounts: (company: string) => ["accounts", company, "fx-revaluation"],
 };
+
+/** Keeps the first page of `key` and reads it again: a write shows at the top. */
+export function refetchFirstPage(client: QueryClient, key: QueryKey) {
+  client.setQueryData<InfiniteData<unknown, string>>(key, (data) =>
+    data ? { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) } : data,
+  );
+  return client.refetchQueries({ queryKey: key, exact: true });
+}
 
 /** Today's settings, or null when none is in effect today (`FX_POLICY_MISSING`, D821 13). */
 export async function fetchEffectiveSettings(company: string, day: string, signal: AbortSignal) {

@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
-import { refetchFirstPage } from "../fx/fx-api.ts";
-import { Field, useWrite } from "../fx/fx-parts.tsx";
+import { Field } from "./field.tsx";
+import { useAction } from "./use-action.ts";
 import { AccountSelect, fits, useAccounts } from "./account-select.tsx";
-import { fetchCashPage, keys, postCash } from "./revaluation-api.ts";
+import { fetchCashPage, keys, postCash, refetchFirstPage } from "./revaluation-api.ts";
 import { Problem, fieldText } from "./revaluation-problem.tsx";
 
 const fields = ["account", "currency"] as const;
@@ -64,14 +64,16 @@ export function CashSection({ t, company }: { t: FxRevaluationText; company: str
   const accounts = useAccounts(company);
   const [account, setAccount] = useState("");
   const [currency, setCurrency] = useState("");
-  const register = useWrite(
-    () => postCash(company, { account, currency }),
-    () => {
-      setAccount("");
-      setCurrency("");
-      void refetchFirstPage(client, keys.cash(company));
-    },
-  );
+  const { busy, failure, act } = useAction();
+  const register = () =>
+    act(
+      () => postCash(company, { account, currency }),
+      () => {
+        setAccount("");
+        setCurrency("");
+        void refetchFirstPage(client, keys.cash(company));
+      },
+    );
   return (
     <section aria-labelledby="fxr-cash">
       <h2 id="fxr-cash">{t("fx.cash")}</h2>
@@ -81,7 +83,7 @@ export function CashSection({ t, company }: { t: FxRevaluationText; company: str
         aria-labelledby="fxr-cash"
         onSubmit={(event) => {
           event.preventDefault();
-          register.run();
+          register();
         }}
       >
         <AccountSelect
@@ -89,15 +91,15 @@ export function CashSection({ t, company }: { t: FxRevaluationText; company: str
           id="fxr-cash-account"
           label={t("fx.cashAccount")}
           value={account}
-          error={fieldText(t, register.error, "account")}
+          error={fieldText(t, failure, "account")}
           options={(accounts.data ?? []).filter(fits.cash)}
-          disabled={register.pending}
+          disabled={busy}
           onChange={setAccount}
         />
         <Field
           id="fxr-cash-currency"
           label={t("fx.code")}
-          error={fieldText(t, register.error, "currency")}
+          error={fieldText(t, failure, "currency")}
         >
           {(aria) => (
             <input
@@ -111,18 +113,12 @@ export function CashSection({ t, company }: { t: FxRevaluationText; company: str
           )}
         </Field>
         <div className="ui-form-actions">
-          <button type="submit" className="btn btn-primary" disabled={register.pending}>
+          <button type="submit" className="btn btn-primary" disabled={busy}>
             {t("fx.cash.register")}
           </button>
         </div>
       </form>
-      <Problem
-        t={t}
-        error={register.error}
-        company={company}
-        fields={fields}
-        onRetry={register.run}
-      />
+      <Problem t={t} error={failure} company={company} fields={fields} onRetry={register} />
     </section>
   );
 }

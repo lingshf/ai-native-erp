@@ -3,7 +3,8 @@ import { type Dispatch, type SetStateAction, useState } from "react";
 import type { FxSettingsDto } from "@erp/core/contracts/fx";
 import type { AccountDto } from "@erp/core/contracts/master-data";
 import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
-import { Field, useWrite } from "../fx/fx-parts.tsx";
+import { Field } from "./field.tsx";
+import { useAction } from "./use-action.ts";
 import { AccountSelect, fits, useAccounts } from "./account-select.tsx";
 import {
   type SettingsInput,
@@ -116,15 +117,17 @@ export function SettingsSection({
   const [saved, setSaved] = useState<FxSettingsDto | null>(null);
   const current = effective.data ?? null;
   const input = inputOf(draft, current, today);
-  const save = useWrite(
-    () => postSettings(company, input),
-    (row) => {
-      setSaved(row);
-      setDraft({});
-      void client.invalidateQueries({ queryKey: key });
-    },
-  );
-  useFieldFocus(save.error, "fxr-settings");
+  const { busy, failure, act } = useAction();
+  const save = () =>
+    act(
+      () => postSettings(company, input),
+      (row) => {
+        setSaved(row);
+        setDraft({});
+        void client.invalidateQueries({ queryKey: key });
+      },
+    );
+  useFieldFocus(failure, "fxr-settings");
   return (
     <section aria-labelledby="fxr-settings">
       <h2 id="fxr-settings">{t("fx.settings")}</h2>
@@ -141,11 +144,11 @@ export function SettingsSection({
         input={input}
         setDraft={setDraft}
         options={(accounts.data ?? []).filter(fits.profitAndLoss)}
-        disabled={!effective.isSuccess || save.pending}
-        error={save.error}
-        onSave={save.run}
+        disabled={!effective.isSuccess || busy}
+        error={failure}
+        onSave={save}
       />
-      <Problem t={t} error={save.error} company={company} fields={fieldIds} onRetry={save.run} />
+      <Problem t={t} error={failure} company={company} fields={fieldIds} onRetry={save} />
     </section>
   );
 }
