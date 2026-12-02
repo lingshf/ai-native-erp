@@ -891,4 +891,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D859 | 表 | FAMA-05 范围与派发：① FA-2 样例只写样例数据、端到端测试与慢测试，不加进一键生成器的 `textbookS`… | [design/tasks/S37.md:56](tasks/S37.md) |
 | D860 | 提及 | | [design/tasks/README.md](tasks/README.md)；[design/tasks/S37.md](tasks/S37.md) |
 | D861 | 表 | FAMA-08 细化：① 迁移 033 建 `ma_budget_months`（修订号）与 `ma_budget_li`… | [design/tasks/S37.md:57](tasks/S37.md) |
-| D862 | 表 | FAMA-06 细化：① 部门损益每个启用值一列另加“未分配”，合计等于利润表利润，取调整后阶段、不含结账凭证，维度值 … | [design/tasks/S37.md:58](tasks/S37.md) |
+| D862 | 表 | FAMA-06 细化：① 部门损益列集合 = 启用值 ∪ 当月有发生额的已停用值（历史列标“已停用”），另加“未分配”，… | [design/tasks/S37.md:58](tasks/S37.md) |
