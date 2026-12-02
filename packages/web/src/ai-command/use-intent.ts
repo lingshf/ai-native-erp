@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { aiStatusSchema, type AiStatusDto } from "@erp/core/contracts/ai-assistant";
 import { aiIntentResultSchema, type AiIntentResultDto } from "@erp/core/contracts/ai-intent";
-import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
+import { companiesPageSchema } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 
 const thisMonth = () => {
@@ -17,8 +18,10 @@ const thisMonth = () => {
 export function useIntent() {
   const [params] = useSearchParams();
   const [status, setStatus] = useState<AiStatusDto | "failed">();
-  const [companies, setCompanies] = useState<CompanyDto[]>([]);
-  const [company, setCompany] = useState(params.get("company") ?? "");
+  const companies = useCompanies();
+  const [chosen, setCompany] = useState(params.get("company") ?? "");
+  const company =
+    companies.items.find((item) => item.code === chosen)?.code ?? companies.items[0]?.code ?? "";
   const [month, setMonth] = useState(thisMonth);
   const [prompt, setPrompt] = useState("");
   const [result, setResult] = useState<AiIntentResultDto | null>(null);
@@ -27,12 +30,6 @@ export function useIntent() {
   const active = useRef<AbortController | null>(null);
   useEffect(() => {
     masterRequest("/api/v1/ai/status", aiStatusSchema).then(setStatus, () => setStatus("failed"));
-    masterRequest("/api/v1/companies?limit=100", companiesPageSchema).then((page) => {
-      setCompanies(page.items);
-      setCompany(
-        (code) => page.items.find((item) => item.code === code)?.code ?? page.items[0]?.code ?? "",
-      );
-    }, setError);
     return () => active.current?.abort();
   }, []);
   const provider = typeof status === "object" ? status.provider : undefined;
@@ -73,7 +70,7 @@ export function useIntent() {
     off: status !== undefined && !ready,
     ready,
     sendable: ready && !pending && !!company && monthValid && !!prompt.trim(),
-    companies,
+    companies: companies.items,
     company,
     setCompany,
     month,
@@ -82,9 +79,25 @@ export function useIntent() {
     setPrompt,
     result,
     pending,
-    error,
+    error: error ?? companies.error ?? undefined,
     send,
     cancel,
   };
 }
 export type IntentState = ReturnType<typeof useIntent>;
+
+/** The first page of companies, shared with the pages through the same `["companies"]` query. */
+function useCompanies() {
+  const query = useInfiniteQuery({
+    queryKey: ["companies"],
+    initialPageParam: "",
+    queryFn: ({ pageParam, signal }) =>
+      masterRequest(
+        `/api/v1/companies?limit=100${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ""}`,
+        companiesPageSchema,
+        { signal },
+      ),
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+  });
+  return { items: query.data?.pages.flatMap((page) => page.items) ?? [], error: query.error };
+}

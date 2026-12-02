@@ -18,7 +18,7 @@ import "./ai-command.css";
  * with the input disabled; demo shows the badge, the demo wording and "Run demo". A journal candidate
  * is handed to the journals page as a new unsaved entry; an invoice candidate stays read-only.
  */
-export function CommandBar({ language, close }: { language: Language; close: () => void }) {
+export default function CommandBar({ language, close }: { language: Language; close: () => void }) {
   const dialog = useModalDialog(close);
   const t: T = (key) => label(language, key);
   const text = aiCommandLabels[language],

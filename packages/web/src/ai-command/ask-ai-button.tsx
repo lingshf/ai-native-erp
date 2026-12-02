@@ -1,9 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { label, type Language } from "../ui/index.ts";
 
-const CommandBar = lazy(() =>
-  import("./command-bar.tsx").then((module) => ({ default: module.CommandBar })),
-);
+const CommandBar = lazy(() => import("./command-bar.tsx"));
 
 /**
  * AI-02 (D851): the resident appbar entry. Ctrl+K (⌘K on macOS) or a click opens the lazy command
@@ -11,25 +9,21 @@ const CommandBar = lazy(() =>
  */
 export function AskAiButton({ language }: { language: Language }) {
   const [open, setOpen] = useState(false);
-  const opener = useRef<HTMLElement | null>(null);
-  const openFrom = useCallback((element: Element | null) => {
-    if (opener.current) return;
-    opener.current = element instanceof HTMLElement ? element : null;
-    setOpen(true);
-  }, []);
+  const opener = useRef<Element | null>(null);
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
-      if (event.key.toLowerCase() !== "k") return;
+      const chord = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
+      if (!chord || event.key.toLowerCase() !== "k") return;
       event.preventDefault();
-      openFrom(document.activeElement);
+      opener.current ??= document.activeElement;
+      setOpen(true);
     };
-    window.addEventListener("keydown", keydown);
-    return () => window.removeEventListener("keydown", keydown);
-  }, [openFrom]);
+    addEventListener("keydown", keydown);
+    return () => removeEventListener("keydown", keydown);
+  }, []);
   useEffect(() => {
     if (open) return;
-    opener.current?.focus();
+    if (opener.current instanceof HTMLElement) opener.current.focus();
     opener.current = null;
   }, [open]);
   return (
@@ -39,10 +33,13 @@ export function AskAiButton({ language }: { language: Language }) {
         className="appbar-ai"
         title={label(language, "ai.askTitle")}
         aria-haspopup="dialog"
-        aria-keyshortcuts="Control+K Meta+K"
-        onClick={(event) => openFrom(event.currentTarget)}
+        aria-keyshortcuts="Control+K"
+        onClick={(event) => {
+          opener.current ??= event.currentTarget;
+          setOpen(true);
+        }}
       >
-        ✦ <span className="appbar-ai-text">{label(language, "ai.ask")}</span>
+        ✦ <span>{label(language, "ai.ask")}</span>
       </button>
       {open && (
         <Suspense fallback={null}>

@@ -1,6 +1,6 @@
 export const aiEn = {
   "ai.ask": "Ask AI",
-  "ai.askTitle": "Open the AI command bar (Ctrl+K / ⌘K)",
+  "ai.askTitle": "AI command bar (Ctrl+K)",
   "ai.title": "AI assistant",
   "ai.boundary": "Candidates only; human confirmation required.",
   "ai.empty": "Describe the transaction and send it; the AI result will appear here.",
@@ -36,7 +36,7 @@ export const aiEn = {
 } as const;
 export const aiZh: Record<keyof typeof aiEn, string> = {
   "ai.ask": "问 AI",
-  "ai.askTitle": "打开 AI 命令栏（Ctrl+K / ⌘K）",
+  "ai.askTitle": "AI 命令栏（Ctrl+K）",
   "ai.title": "AI 助手",
   "ai.boundary": "仅为候选，需人工确认。",
   "ai.empty": "填写业务描述并发送，AI 结果将显示在这里。",

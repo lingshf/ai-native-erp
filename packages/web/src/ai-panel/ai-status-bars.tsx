@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { MasterDataFailure } from "../master-data-client.ts";
-import { MessageBar } from "../ui/components/index.tsx";
+import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { T } from "./ai-text.ts";
 
 export function AiStatusBar({ children }: { children: ReactNode }) {
