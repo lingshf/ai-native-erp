@@ -6,10 +6,17 @@ import {
   tradeItemDetailSchema,
 } from "@erp/core/contracts/trade-reporting";
 import { masterRequest } from "../master-data-client.ts";
+import { useCurrencyReads } from "../trade-money.ts";
 import { OPEN_ITEMS_PAGE_SIZE, isValidReportQuery, reportScopes } from "./report-query.ts";
 import type { T } from "./types.ts";
 import { useReportFilters } from "./use-report-filters.ts";
 export type CompanyReportsState = ReturnType<typeof useCompanyReports>;
+
+/** FX-08a (D821 decision 3): the accounting-currency group first, then foreign codes ascending. */
+function byCurrency<Group extends { currency: string }>(groups: readonly Group[], own: string) {
+  const rank = (group: Group) => (group.currency === own ? "" : group.currency);
+  return [...groups].sort((a, b) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0));
+}
 export function useCompanyReports(company: CompanyDto, t: T) {
   const filters = useReportFilters(company, t);
   const { party, month, side, view, id } = filters;
@@ -49,9 +56,13 @@ export function useCompanyReports(company: CompanyDto, t: T) {
         { signal },
       ),
   });
-  const rows = page.data?.pages.flatMap((p) => p.items) ?? [],
-    // D778: only the accounting-currency group until FX-08 shows foreign currencies.
-    totals = page.data?.pages[0]?.totals.find((group) => group.currency === company.currency);
+  const rows = page.data?.pages.flatMap((p) => p.items) ?? [];
+  const groups = page.data?.pages[0]?.totals;
+  const totals = groups && byCurrency(groups, company.currency);
+  useCurrencyReads(
+    company,
+    [...rows, ...(groups ?? [])].map((row) => row.currency),
+  );
   const failure =
     (view === "reconciliation" ? reconciliation.error : page.error) ?? (id ? detail.error : null);
   const refresh = () => {

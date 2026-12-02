@@ -11,9 +11,6 @@ export type ActionView = {
   draft: Draft;
   rows: OpenItem[];
   change: (patch: Partial<Draft>) => void;
-  // FX-05: foreign items stay listed but cannot be chosen; the hint says when they become usable.
-  foreign: (row: OpenItem) => boolean;
-  hint: string | null;
 };
 type TextField = Exclude<
   { [K in keyof Draft]: Draft[K] extends string ? K : never }[keyof Draft],
@@ -45,7 +42,7 @@ export function DraftField({
 }
 
 export function ItemSelect({
-  view: { t, money, draft, rows, change, foreign },
+  view: { t, money, draft, rows, change },
   field,
 }: {
   view: ActionView;
@@ -71,7 +68,7 @@ export function ItemSelect({
                 : draft.kind !== "apply" || row.kind !== "invoice"),
           )
           .map((row) => (
-            <option key={row.itemId} value={row.itemId} disabled={foreign(row)}>
+            <option key={row.itemId} value={row.itemId}>
               {row.externalNo} · {row.party} · {t(`tadj.${row.kind}`)} ·{" "}
               {money(row.remainingGross, row.currency)} · v{row.revision}
             </option>

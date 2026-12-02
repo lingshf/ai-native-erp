@@ -5,10 +5,10 @@ import { tradeQuoteSchema } from "@erp/core/contracts/trade-quotes";
 import { label, type Preferences } from "../ui/index.ts";
 import { MessageBar } from "../ui/components/index.tsx";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
-import { foreignHint } from "../trade-money.ts";
 import { formatDecimal } from "../decimal-format.ts";
 import { OrderKpis } from "../trade-orders/order-view-facts.tsx";
 import { amountKeys } from "../trade-orders/order-view-amounts.ts";
+import { useCurrencyReads } from "../trade-money.ts";
 import { QuoteConvert } from "./quote-convert.tsx";
 import { QuoteStatusBadge } from "./quote-list.tsx";
 import { type Money, type QT, type Quote, quoteListKey } from "./quote-model.ts";
@@ -124,9 +124,8 @@ type QuoteViewProps = {
 export function QuoteView({ company, quoteId, language, money, t, onClose }: QuoteViewProps) {
   const quote = useQuote(company.code, quoteId);
   const missing = quote.error instanceof MasterDataFailure && quote.error.status === 404;
-  // FX-05: a foreign quote opens without amounts and cannot be converted in the browser yet.
+  useCurrencyReads(company, [quote.data?.currency]);
   const amount = (value: number) => money(value, quote.data?.currency);
-  const hint = foreignHint(company, language, quote.data ? [quote.data] : []);
   return (
     <section className="tquo-view" aria-label={t("tquo.detail", { quoteId })}>
       <div className="tquo-view-head">
@@ -143,11 +142,6 @@ export function QuoteView({ company, quoteId, language, money, t, onClose }: Quo
       )}
       {quote.data && (
         <>
-          {hint && (
-            <MessageBar tone="info" role="status">
-              {hint}
-            </MessageBar>
-          )}
           <OrderKpis order={quote.data} money={amount} t={t} />
           <QuoteFacts quote={quote.data} t={t} />
           <QuoteLines quote={quote.data} language={language} money={amount} t={t} />

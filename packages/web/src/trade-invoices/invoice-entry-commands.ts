@@ -134,7 +134,7 @@ async function fillFromOrder(entry: InvoiceEntryContext, orderId: string) {
       `/api/v1/trade/orders/${encodeURIComponent(orderId)}/invoicing?company=${encodeURIComponent(entry.company.code)}`,
       tradeOrderInvoicingSchema,
     );
-    // FX-05 interim (until FX-08): a foreign order's prices never enter the accounting-currency draft.
+    // Until FX-08b: a foreign order's prices never enter the accounting-currency draft.
     if (isForeign(entry.company, value.order)) {
       entry.setFromOrder({ status: "foreign", orderId });
       return;

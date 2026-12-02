@@ -3,6 +3,8 @@ import type {
   TradeActionReceiptDto,
 } from "@erp/core/contracts/trade-documents";
 import { FastTab } from "../ui/components/index.tsx";
+import type { Language } from "../ui/index.ts";
+import { detailLabel } from "../ui/trade-invoice-detail-labels.ts";
 import type { Key, Money, T } from "./action-draft.ts";
 import type { ReturnText } from "../ui/inventory-return-labels.ts";
 import type { usePreviewLines } from "./use-action-entry.ts";
@@ -40,9 +42,9 @@ function ChangesTable({ t, money, result }: { t: T; money: Money; result: Result
             <tr key={after.itemId}>
               <td>{after.itemId}</td>
               <td>{t(`tadj.${after.kind}`)}</td>
-              <td>{money(after.remainingGross)}</td>
-              <td>{money(after.remainingNet)}</td>
-              <td>{money(after.remainingTax)}</td>
+              <td>{money(after.remainingGross, after.currency)}</td>
+              <td>{money(after.remainingNet, after.currency)}</td>
+              <td>{money(after.remainingTax, after.currency)}</td>
               <td>v{after.revision}</td>
               <td>{t(`tadj.${after.status}`)}</td>
             </tr>
@@ -53,7 +55,8 @@ function ChangesTable({ t, money, result }: { t: T; money: Money; result: Result
   );
 }
 
-// §15.11: returned goods' cost and margin come from the server; a purchase has no margin effect.
+// §15.11: returned goods' cost and margin come from the server (accounting currency, as the
+// inventory cost is); a purchase has no margin effect.
 const orDash = (money: Money, value: number | undefined) =>
   value === undefined ? "—" : money(value);
 
@@ -69,6 +72,7 @@ function CreditLinesTable({
   result: Result;
 }) {
   const returns = result.creditLines.some((line) => line.returnCost !== undefined);
+  const currency = documentCurrency(result);
   return (
     <div className="grid-wrap">
       <table className="grid tadj-credit">
@@ -82,8 +86,8 @@ function CreditLinesTable({
             <tr key={line.sourceLineId}>
               <td>{line.sourceLineId}</td>
               <td>{line.quantity}</td>
-              <td>{money(line.net)}</td>
-              <td>{money(line.tax)}</td>
+              <td>{money(line.net, currency)}</td>
+              <td>{money(line.tax, currency)}</td>
               {returns && <td>{orDash(money, line.returnCost)}</td>}
               {returns && <td>{orDash(money, line.marginEffect)}</td>}
             </tr>
@@ -118,9 +122,39 @@ function JournalPreviewTable({ t, money, lines }: { t: T; money: Money; lines: P
   );
 }
 
+/** Every item an action touches is in one currency; `changes` always has at least one. */
+const documentCurrency = (result: Result) => result.changes[0]?.after.currency;
+
+/**
+ * FX-08a (design decision 4): the realized exchange difference of a foreign action, summed in
+ * the accounting currency and named a gain or a loss in words. None when there is no difference.
+ */
+function RealizedKpi({
+  language,
+  money,
+  result,
+}: {
+  language: Language;
+  money: Money;
+  result: Result;
+}) {
+  const items = result.fx && "items" in result.fx ? result.fx.items : [];
+  const total = items.reduce((sum, item) => sum + item.realizedAccMinor, 0);
+  if (total === 0) return null;
+  return (
+    <div className="kpi">
+      <dt className="label">
+        {detailLabel(language, total > 0 ? "tinv.fx.realizedGain" : "tinv.fx.realizedLoss")}
+      </dt>
+      <dd className="value">{money(Math.abs(total))}</dd>
+    </div>
+  );
+}
+
 export function ActionResultTab({
   t,
   r,
+  language,
   money,
   result,
   preview,
@@ -128,6 +162,7 @@ export function ActionResultTab({
 }: {
   t: T;
   r: ReturnText;
+  language: Language;
   money: Money;
   result: Result;
   preview: TradeActionPreviewDto | null;
@@ -139,8 +174,9 @@ export function ActionResultTab({
         <dl className="kpis">
           <div className="kpi emphasis">
             <dt className="label">{t(`tadj.${result.kind}`)}</dt>
-            <dd className="value">{money(result.gross)}</dd>
+            <dd className="value">{money(result.gross, documentCurrency(result))}</dd>
           </div>
+          <RealizedKpi language={language} money={money} result={result} />
         </dl>
         <ChangesTable t={t} money={money} result={result} />
         {result.creditLines.length > 0 && (

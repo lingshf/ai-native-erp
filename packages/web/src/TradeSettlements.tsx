@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
 import { masterRequest } from "./master-data-client.ts";
-import { companyMoney, foreignHint } from "./trade-money.ts";
+import { CurrencyScaleFailure } from "./fx/currency-scale-failure.tsx";
+import { useTradeMoney } from "./trade-money.ts";
 import { label, type Preferences } from "./ui/index.ts";
 import { settlementTeaching } from "./ui/trade-settlement-teaching.ts";
 import { useInvoiceLeaveGuard } from "./trade-invoices/use-invoice-leave-guard.ts";
@@ -107,13 +108,13 @@ function SettlementEntry({
   onGuard: (guard: Guard) => void;
 }) {
   const t = (key: Key) => label(preferences.language, key);
-  const money = companyMoney(company, preferences.language);
+  const tradeMoney = useTradeMoney(company, preferences.language);
+  const { money } = tradeMoney;
   const draft = useSettlementDraft(company, onGuard);
   const openItems = useOpenItems(company);
   const entry: SettlementContext = { ...draft, company, t, page: openItems.page };
   const { command, locked, saved, busy, storageFailed, uncertain, receipt, result } = draft;
   const confirm = () => confirmSettlement(entry);
-  const hint = foreignHint(company, preferences.language, openItems.rows);
   return (
     <div className="tset-entry">
       <SettlementCommandBar
@@ -143,11 +144,7 @@ function SettlementEntry({
         locked={locked}
         onChange={(next) => changeCommand(entry, next)}
       />
-      {hint && (
-        <MessageBar tone="info" role="status">
-          {hint}
-        </MessageBar>
-      )}
+      <CurrencyScaleFailure money={tradeMoney} language={preferences.language} />
       <SettlementAllocationTab
         t={t}
         money={money}

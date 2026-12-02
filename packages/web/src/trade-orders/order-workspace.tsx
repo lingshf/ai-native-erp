@@ -1,6 +1,7 @@
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
-import { companyMoney } from "../trade-money.ts";
+import { useTradeMoney } from "../trade-money.ts";
+import { CurrencyScaleFailure } from "../fx/currency-scale-failure.tsx";
 import type { OrderFilter } from "../trade-order-link.ts";
 import { FastTab } from "../ui/components/index.tsx";
 import type { T, Guard } from "./order-model.ts";
@@ -37,10 +38,12 @@ export function OrderWorkspace(props: OrderWorkspaceProps) {
   const { draft, busy, failure, saved, preview } = entry;
   const options = orderOptions(entry, draft.side);
   const errors = fieldErrors(failure, t);
-  const money = companyMoney(company, language);
+  const tradeMoney = useTradeMoney(company, language);
+  const { money } = tradeMoney;
 
   return (
     <>
+      <CurrencyScaleFailure money={tradeMoney} language={language} />
       <form
         className="tord-entry"
         aria-label={t("tord.entry")}

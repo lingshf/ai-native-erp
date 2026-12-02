@@ -3,9 +3,11 @@ import { tradeActionConfirmSchema } from "@erp/core/contracts";
 import { detail, documentId, error, response, row, uuid } from "./trade-invoice-fixtures.ts";
 import { invoicingOf, savedOrder } from "../trade-orders-fixtures.ts";
 import { empty } from "../../src/trade-adjustments/action-draft.ts";
+import { currencyCode, currencyRead, type CurrencyReply } from "./fx-amounts-fixtures.ts";
+import { actionPreview } from "./fx-action-results.ts";
 
-// FX-05 interim display: an EUR company (scale 2) whose API also answers JPY and USD records.
-// JPY 6123 must never appear as 61.23 or 6,123.00. The USD items exist only to be refused.
+// An EUR company (scale 2) whose API also answers JPY (scale 0) and USD (scale 2) records:
+// JPY 1235 reads "1,235 JPY", USD 123450 reads "1,234.50 USD" (FX-08a).
 
 export const eurCompany = {
   code: "DEFAULT",
@@ -22,14 +24,16 @@ export const ids = {
   usd: uuid(13),
   usdFar: uuid(14),
   eurFar: uuid(15),
+  usdAdvance: uuid(16),
 };
-const gross = { EUR: 4321, JPY: 6123, USD: 5000 } as const;
+const gross = { EUR: 4321, JPY: 1235, USD: 123450 } as const;
 type Currency = keyof typeof gross;
 
-export function openItem(itemId: string, externalNo: string, currency: Currency) {
+type Kind = "invoice" | "advance";
+export function openItem(itemId: string, externalNo: string, currency: Currency, kind?: Kind) {
   const amount = gross[currency];
   return {
-    kind: "invoice" as const,
+    kind: kind ?? ("invoice" as Kind),
     itemId,
     side: "AP" as const,
     party: "V1",
@@ -54,13 +58,14 @@ export function openItem(itemId: string, externalNo: string, currency: Currency)
     revision: 1,
   };
 }
-type OpenItem = ReturnType<typeof openItem>;
+export type OpenItem = ReturnType<typeof openItem>;
 export const items = {
   eur: openItem(ids.eur, "INV-EUR", "EUR"),
   jpy: openItem(ids.jpy, "INV-JPY", "JPY"),
   usd: openItem(ids.usd, "INV-USD", "USD"),
   usdFar: openItem(ids.usdFar, "INV-USD-FAR", "USD"),
   eurFar: openItem(ids.eurFar, "INV-EUR-FAR", "EUR"),
+  usdAdvance: openItem(ids.usdAdvance, "ADV-USD", "USD", "advance"),
 };
 
 const reportItem = (item: OpenItem) => ({
@@ -134,19 +139,20 @@ export function storeAction(item: OpenItem, pending: boolean) {
   return confirmation;
 }
 
-function receipt(body: ReturnType<typeof tradeActionConfirmSchema.parse>) {
-  const before = items.eurFar;
+/** The receipt of a confirmed action: what its preview showed, posted. */
+function receipt(body: ReturnType<typeof tradeActionConfirmSchema.parse>, realized: number) {
+  const { journal: _journal, ...result } = actionPreview(
+    JSON.stringify(body.command),
+    find,
+    realized,
+  );
   return {
+    ...result,
     fingerprint: body.fingerprint,
-    kind: body.command.kind,
-    gross: before.gross,
-    changes: [{ before, after: { ...before, status: "cancelled", remainingGross: 0 } }],
-    creditLines: [],
-    links: [before.itemId],
     company: "DEFAULT",
     actionId: body.command.actionId,
     idempotencyKey: body.idempotencyKey,
-    sourceRef: `TRADE-CANCEL:${body.command.actionId}`,
+    sourceRef: `TRADE-${body.command.kind.toUpperCase()}:${body.command.actionId}`,
     journalIds: [body.command.actionId],
     postedAt: "2026-01-25T10:00:00.000Z",
   };
@@ -175,8 +181,15 @@ type Options = {
   /** Ageing rows; the totals hold one group per row. */
   report?: OpenItem[];
   itemRead?: (item: OpenItem) => Response | Promise<Response>;
+  /** The by-code currency read; JPY and USD by default. */
+  currency?: CurrencyReply;
+  /** The realized difference a foreign action previews, in EUR minor units. */
+  realized?: number;
+  /** The invoice the invoice list and detail show; the JPY invoice by default. */
+  invoice?: typeof jpyInvoice;
 };
 const all = Object.values(items);
+const find = (id: string) => all.find((item) => item.itemId === id) ?? items.eurFar;
 const readItem = (item: OpenItem) => response(itemDetail(item));
 
 /** Serves every page this test opens and records each request with its body. */
@@ -193,13 +206,20 @@ export function serveFx({ firstPage = [items.eur, items.jpy, items.usd], ...opti
       return response({ ...report, snapshot: "a".repeat(64), ...page });
     }
     if (item) return (options.itemRead ?? readItem)(item);
+    const code = currencyCode(path);
+    if (code) return (options.currency ?? currencyRead)(code);
     if (path === "/api/v1/trade/open-items")
       return response({ items: firstPage, nextCursor: "P2" });
-    if (path === "/api/v1/trade/actions/preview") return error(422, "VALIDATION_FAILED");
-    if (path === "/api/v1/trade/actions") return response(receipt(JSON.parse(body)), 201);
-    if (path === "/api/v1/trade/invoices")
-      return response({ items: [{ ...row(jpyInvoice), currency: "JPY" }], nextCursor: null });
-    if (path === `/api/v1/trade/invoices/${documentId}`) return response(jpyInvoice);
+    if (path === "/api/v1/trade/actions/preview")
+      return response(actionPreview(body, find, options.realized ?? -1234));
+    if (path === "/api/v1/trade/actions")
+      return response(receipt(JSON.parse(body), options.realized ?? -1234), 201);
+    const invoice = options.invoice ?? jpyInvoice;
+    if (path === "/api/v1/trade/invoices") {
+      const listed = { ...row(invoice), currency: invoice.document.currency };
+      return response({ items: [listed], nextCursor: null });
+    }
+    if (path === `/api/v1/trade/invoices/${documentId}`) return response(invoice);
     const document = tradeDocuments[path];
     if (document) return response(document);
     return error(404, "NOT_FOUND");

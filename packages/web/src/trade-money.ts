@@ -1,41 +1,47 @@
 import type { CompanyDto } from "@erp/core/contracts/master-data";
+import { useCurrencyScale, useScaleReads } from "./fx/use-currency-scale.ts";
 import { formatMinor } from "./reports-data.ts";
-import { fxInterimLabels } from "./ui/fx-interim-labels.ts";
 import type { Language } from "./ui/index.ts";
 
-// FX-05 interim display (until FX-08): the only place that decides whether a trade record's amount
-// can be shown. Accounting-currency amounts keep today's formatting; foreign amounts are withheld.
-type MoneyCompany = Pick<CompanyDto, "currency" | "scale">;
+// FX-08a: the only place that formats a trade record's amount. Accounting-currency amounts keep
+// today's text (company scale, no code); a foreign amount uses its own currency's scale and ends
+// with its code — "1,234.50 USD", "1,235 JPY" — "…" while that scale is read, "— USD" if the
+// read failed (the page then shows one [Retry], see fx/currency-scale-failure.tsx). Formatting
+// never starts a read: `useCurrencyReads` does, where the records are loaded.
+type MoneyCompany = Pick<CompanyDto, "code" | "currency" | "scale">;
 type Priced = { readonly currency: string };
 export type CompanyMoney = (minor: number, currency?: string) => string;
+export type TradeMoney = {
+  readonly money: CompanyMoney;
+  /** A foreign scale could not be read; its amounts show "— USD" until `retry`. */
+  readonly failed: boolean;
+  readonly retry: () => void;
+};
 
 export function isForeign(company: Pick<CompanyDto, "currency">, record: Priced): boolean {
   return record.currency !== company.currency;
 }
 
-/** The formatter for amounts in `currency`, or null when they are foreign and not shown yet. */
-export function recordMoney(
-  company: MoneyCompany,
-  language: Language,
-  currency: string,
-): ((minor: number) => string) | null {
-  if (isForeign(company, { currency })) return null;
-  return (minor) => formatMinor(minor, language, company.scale);
+/**
+ * Declares the currencies of the records a component shows, so their foreign scales are read
+ * while it is mounted; `money` then formats them. Call it where the records are loaded.
+ */
+export function useCurrencyReads(
+  company: Pick<CompanyDto, "code" | "currency">,
+  currencies: Iterable<string | null | undefined>,
+) {
+  const foreign = new Set<string>();
+  for (const code of currencies) if (code && code !== company.currency) foreign.add(code);
+  useScaleReads(company.code, [...foreign].sort());
 }
 
-/** Cell text for an amount: formatted in the accounting currency, "— JPY" for a foreign record. */
-export function companyMoney(company: MoneyCompany, language: Language): CompanyMoney {
-  return (minor, currency = company.currency) =>
-    recordMoney(company, language, currency)?.(minor) ?? `— ${currency}`;
-}
-
-/** The hint shown once above a list or detail that holds foreign records, otherwise null. */
-export function foreignHint(
-  company: Pick<CompanyDto, "currency">,
-  language: Language,
-  records: readonly Priced[],
-): string | null {
-  return records.some((record) => isForeign(company, record))
-    ? fxInterimLabels[language].amountsHidden
-    : null;
+export function useTradeMoney(company: MoneyCompany, language: Language): TradeMoney {
+  const { scaleOf, failed, retry } = useCurrencyScale(company.code);
+  const money: CompanyMoney = (minor, currency = company.currency) => {
+    if (currency === company.currency) return formatMinor(minor, language, company.scale);
+    const scale = scaleOf(currency);
+    if (scale.kind === "ready") return `${formatMinor(minor, language, scale.scale)} ${currency}`;
+    return scale.kind === "pending" ? "…" : `— ${currency}`;
+  };
+  return { money, failed, retry };
 }

@@ -11,7 +11,7 @@ import {
   orderOptions,
 } from "../trade-orders/order-option-lists.tsx";
 import { OrderLinesTab } from "../trade-orders/order-lines-tab.tsx";
-import { companyMoney } from "../trade-money.ts";
+import type { CompanyMoney } from "../trade-money.ts";
 import { useQuoteEntryState } from "./use-quote-entry.ts";
 import { WithBusinessDay } from "./business-day.tsx";
 import { bindQuoteCommands } from "./quote-entry-commands.ts";
@@ -34,6 +34,7 @@ const quoteFieldName = (t: QT) => (path: string) =>
 type QuoteEntryProps = {
   company: CompanyDto;
   language: Preferences["language"];
+  money: CompanyMoney;
   t: QT;
   onGuard: (guard: Guard) => void;
   onSaved: (quote: Quote) => void;
@@ -50,7 +51,7 @@ export function QuoteEntry(props: QuoteEntryProps) {
 
 function QuoteEntryForm({
   company,
-  language,
+  money,
   t,
   onGuard,
   onSaved,
@@ -61,7 +62,6 @@ function QuoteEntryForm({
   const { draft, busy, failure, saved, preview } = entry;
   const options = orderOptions(entry, "AR");
   const errors = fieldErrors(failure, t);
-  const money = companyMoney(company, language);
   return (
     <form
       className="tord-entry"

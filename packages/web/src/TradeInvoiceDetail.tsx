@@ -12,7 +12,14 @@ import {
   type TradeInvoiceDetailKey,
 } from "./ui/trade-invoice-detail-labels.ts";
 import { masterRequest, MasterDataFailure } from "./master-data-client.ts";
-import { companyMoney, foreignHint } from "./trade-money.ts";
+import { useCurrencyReads, useTradeMoney } from "./trade-money.ts";
+import { CurrencyScaleFailure } from "./fx/currency-scale-failure.tsx";
+import {
+  accountingMoney,
+  InvoiceFxSummary,
+  lineAccountingGross,
+  rateLine,
+} from "./trade-invoices/invoice-fx-summary.tsx";
 import { Badge, MessageBar, TeachingTip } from "./ui/components/index.tsx";
 import { openItemTone, poMatchTone } from "./trade-invoice-status.ts";
 import { formatDecimal } from "./decimal-format.ts";
@@ -154,9 +161,11 @@ function DetailBody({
   t: T;
 }) {
   const { document: invoice, openItem } = value;
-  const money = (minor: number) =>
-    companyMoney(company, preferences.language)(minor, invoice.currency);
-  const hint = foreignHint(company, preferences.language, [invoice]);
+  const { fx } = invoice;
+  useCurrencyReads(company, [invoice.currency]);
+  const tradeMoney = useTradeMoney(company, preferences.language);
+  const money = (minor: number) => tradeMoney.money(minor, invoice.currency);
+  const accounting = accountingMoney(company, preferences.language);
   const day = (iso: string) => iso.slice(0, 10);
   const settlements = value.settlements
     .flatMap((settlement) => {
@@ -176,7 +185,10 @@ function DetailBody({
     ["tinv.documentDate", invoice.documentDate],
     ["tinv.taxDate", invoice.taxDate],
     ["tinv.dueDate", invoice.dueDate],
-    ["tinv.detail.currency", invoice.currency],
+    [
+      "tinv.detail.currency",
+      fx ? `${invoice.currency} · ${rateLine(preferences.language, fx.rate)}` : invoice.currency,
+    ],
     ["tinv.controlAccount", invoice.controlAccount],
     [
       "tinv.poMatch",
@@ -209,11 +221,7 @@ function DetailBody({
         <br />
         {t("tinv.detail.teachingSettle")}
       </TeachingTip>
-      {hint && (
-        <MessageBar tone="info" role="status">
-          {hint}
-        </MessageBar>
-      )}
+      <CurrencyScaleFailure money={tradeMoney} language={preferences.language} />
       <section aria-label={t("tinv.detail.header")}>
         <h4>{t("tinv.detail.header")}</h4>
         <dl className="tinv-facts">
@@ -241,6 +249,7 @@ function DetailBody({
                   {t(key)}
                 </th>
               ))}
+              {fx && <th scope="col">{t("tinv.fx.accounting")}</th>}
             </tr>
           </thead>
           <tbody>
@@ -259,6 +268,7 @@ function DetailBody({
                     {t(`tinv.${line.matchStatus}`)}
                   </Badge>
                 </td>
+                {fx && <td>{lineAccountingGross(fx, line.lineNo, accounting)}</td>}
               </tr>
             ))}
           </tbody>
@@ -282,6 +292,7 @@ function DetailBody({
             </div>
           </dl>
         </section>
+        {fx && <InvoiceFxSummary fx={fx} company={company} language={preferences.language} t={t} />}
         <section aria-label={t("tinv.detail.openItem")}>
           <h4>{t("tinv.detail.openItem")}</h4>
           <dl className="tinv-facts">
