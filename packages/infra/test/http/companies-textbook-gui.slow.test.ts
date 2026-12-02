@@ -1,7 +1,8 @@
 // FAMA-02b AC2–AC3 (D842, D848): the companies page in real Chrome over a real demo-AI server.
 // A sandbox company created in the form opens with the resident banner, which follows it to other
 // pages; a repeated code shows the server's conflict. One click generates TB01, whose FA-1 sample
-// has "✦ 让 AI 讲解这个例子": the scripted answer comes back for exactly the scenario scope.
+// has "✦ 让 AI 讲解这个例子": the scripted answer comes back for exactly the scenario scope. Posting
+// fails for TB02 after it was created (D856 ⑪): the page names TB02, which stays in the list.
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
@@ -35,7 +36,7 @@ beforeAll(async () => {
     await store.close();
   }
   vi.stubEnv("AI_PROVIDER", "demo");
-  address = await (await serveFile(harness.webRoot, servers, filename)).listen();
+  address = await (await serveFile(harness.webRoot, servers, filename, "TB02")).listen();
   phase("database", started);
 }, 60_000);
 afterAll(async () => {
@@ -100,5 +101,20 @@ test("generate TB01, then AI explains FA-1 with the scenario scope in demo mode"
     const answer = panel.getByRole("article");
     await visible(answer.getByText(/^演示讲解/u));
     await visible(answer.getByText(text.boundary));
+  });
+}, 60_000);
+
+test("a generation that fails after creating TB02 names it; the next click creates TB03", async () => {
+  await runCase(zhRed("companies-textbook-incomplete"), async (page) => {
+    await page.goto(`${address}/#/companies`);
+    await visible(page.getByRole("region", { name: "TB01 · 教学样例" }));
+    await button(page, companyZh["tb.generate"]).click();
+    const incomplete = companyZh["tb.incomplete"].replace("{code}", "TB02");
+    await visible(page.getByRole("alert").getByText(incomplete));
+    await visible(page.getByRole("region", { name: "TB02 · 教学样例" }));
+    await visible(page.getByRole("table", { name: companyZh["co.list"] }).getByText("TB02"));
+    await button(page, companyZh["tb.generate"]).click();
+    await visible(page.getByRole("region", { name: "TB03 · 教学样例" }));
+    assert.equal(await page.getByText(incomplete).count(), 0);
   });
 }, 60_000);

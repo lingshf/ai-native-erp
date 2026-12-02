@@ -44,7 +44,9 @@ async function sampleCompany(mode: keyof typeof modes) {
   const generator = new TextbookGeneratorService(fixture.store, fixture.master, journals, {
     id: randomUUID,
   });
-  expect((await generator.generate()).company.code).toBe("TB01");
+  const company = await generator.create();
+  expect(company.code).toBe("TB01");
+  await generator.postSamples(company.code);
   return { target: fixture, adapter };
 }
 const body = (overrides: object = {}) => ({

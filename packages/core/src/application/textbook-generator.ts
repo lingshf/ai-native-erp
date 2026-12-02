@@ -14,10 +14,6 @@ export interface TextbookSample {
   readonly steps: number;
   readonly references: readonly { readonly book: string; readonly chapters: readonly string[] }[];
 }
-export interface TextbookGenerated {
-  readonly company: Company;
-  readonly samples: readonly string[];
-}
 
 const bookTitle = (id: string) => textbooks.find((book) => book.id === id)?.title ?? id;
 const sampleSummary = (sample: JournalCycleScenario): TextbookSample => ({
@@ -35,9 +31,10 @@ export function nextTextbookCode(codes: readonly string[]): string {
 }
 
 /**
- * FAMA-02b (D842, D841): creates a new sandbox company and posts every teaching sample through
+ * FAMA-02b (D842, D841): creates a new sandbox company, then posts every teaching sample through
  * the same application services a user drives (save → preview → confirm). It never overwrites or
- * deletes a company, and leaves the month open so the learner can close it.
+ * deletes a company, and leaves the month open so the learner can close it. Two calls, so a caller
+ * still knows the new code when posting fails after the company was committed (D856 ⑪).
  */
 export class TextbookGeneratorService {
   private readonly store: MasterDataStore;
@@ -58,17 +55,20 @@ export class TextbookGeneratorService {
   catalogue(): Promise<{ samples: readonly TextbookSample[] }> {
     return Promise.resolve({ samples: textbookScenarios.map(sampleSummary) });
   }
-  async generate(): Promise<TextbookGenerated> {
+  async create(): Promise<Company> {
     const { month: _, name: __, ...settings } = textbookScenarios[0].company;
     const code = nextTextbookCode(await this.companyCodes());
-    const company = await this.masterData.createCompany({
+    return this.masterData.createCompany({
       code,
       name: textbookCompanyName,
       ...settings,
       sandbox: true,
     });
-    for (const sample of textbookScenarios) await this.post(code, sample);
-    return { company, samples: textbookScenarios.map((sample) => sample.id) };
+  }
+  /** Posts every sample into `company`, which `create` just returned; the posted sample ids. */
+  async postSamples(company: string): Promise<{ samples: readonly string[] }> {
+    for (const sample of textbookScenarios) await this.post(company, sample);
+    return { samples: textbookScenarios.map((sample) => sample.id) };
   }
   private companyCodes(): Promise<string[]> {
     return this.store.read(async (repo) => {

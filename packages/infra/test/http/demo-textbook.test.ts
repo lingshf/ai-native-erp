@@ -62,6 +62,23 @@ describe("/api/v1/demo/textbook", () => {
     // Two real generations (≤ 3 s p95 each, D856 ⑨) plus a server start: 15 s is too tight under load.
   }, 30_000);
 
+  it("names the company it created when posting then fails, and the next click takes the next code", async () => {
+    const { call, base } = await startTextbookApiAt("TB01");
+    const response = await fetch(new URL("/api/v1/demo/textbook", base), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}",
+    });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      code: "UNAVAILABLE",
+      params: { incompleteCompany: "TB01" },
+    });
+    const { items } = await call("GET", "/api/v1/companies");
+    expect(items).toEqual([expect.objectContaining({ code: "TB01", sandbox: true })]);
+    expect((await call("POST", "/api/v1/demo/textbook", {})).company.code).toBe("TB02");
+  }, 30_000);
+
   it("lists the catalogue with each sample's month, step count and textbook references", async () => {
     const { call } = await startTextbookApiAt();
     const { samples } = await call("GET", "/api/v1/demo/textbook");

@@ -22,6 +22,15 @@ export const defaultErrorLogger: SafeErrorLogger = (event) => {
   console.error(JSON.stringify(event));
 };
 
+const extraParams = new WeakMap<object, Record<string, string>>();
+
+/** Adds safe `params` to the error response `error` will produce; a non-object becomes a 500. */
+export function withErrorParams(error: unknown, params: Record<string, string>): object {
+  const target = typeof error === "object" && error !== null ? error : new Error("Request failed");
+  extraParams.set(target, params);
+  return target;
+}
+
 export function httpError(statusCode: number): Error & { statusCode: number } {
   return Object.assign(new Error("HTTP request rejected"), { statusCode });
 }
@@ -117,12 +126,14 @@ export function sendHttpError(
           messageKey: `api.error.ai.${error.reason}`,
         }
       : {}),
-    params:
-      error instanceof TradeInventoryError ||
+    params: {
+      ...(error instanceof TradeInventoryError ||
       error instanceof FxError ||
       error instanceof TaxSettlementError
         ? { reason: error.reason, ...error.params }
-        : {},
+        : {}),
+      ...(typeof error === "object" && error !== null ? extraParams.get(error) : {}),
+    },
     fieldErrors:
       error instanceof DomainError && error.issue
         ? [

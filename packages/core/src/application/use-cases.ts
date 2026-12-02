@@ -109,7 +109,7 @@ export interface ApplicationServices {
   reports: Pick<ReportService, "report" | "reconciliation" | "ledger">;
   closing: Pick<PeriodCloseService, "preview" | "confirm" | "openNext">;
   aiContext: Pick<AiContextService, "draft" | "explain" | "intent" | "interpret">;
-  textbook: Pick<TextbookGeneratorService, "catalogue" | "generate">;
+  textbook: Pick<TextbookGeneratorService, "catalogue" | "create" | "postSamples">;
 }
 
 export const applicationLanes = {
@@ -209,7 +209,7 @@ export const applicationLanes = {
   reports: { report: "heavy", reconciliation: "heavy", ledger: "heavy" },
   closing: { preview: "heavy", confirm: "write", openNext: "write" },
   aiContext: { draft: "light", explain: "heavy", intent: "heavy", interpret: "heavy" },
-  textbook: { catalogue: "light", generate: "write" },
+  textbook: { catalogue: "light", create: "write", postSamples: "write" },
 } as const satisfies {
   [S in keyof ApplicationServices]: { [M in keyof ApplicationServices[S]]: ExecutionLane };
 };

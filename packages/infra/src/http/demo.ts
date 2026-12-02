@@ -6,11 +6,12 @@ import {
   textbookGeneratedSchema,
 } from "@erp/core/contracts/demo-textbook";
 import type { LocalFinanceBoundary } from "./legacy.ts";
-import { httpError } from "./errors.ts";
+import { httpError, withErrorParams } from "./errors.ts";
 
 /**
  * FAMA-02b (D842): `GET /api/v1/demo/textbook` lists the teaching samples; `POST` creates a new
- * sandbox company `TBnn` with every sample posted through the normal journal services.
+ * sandbox company `TBnn` with every sample posted through the normal journal services. When posting
+ * fails after the company was committed, the error names it (`params.incompleteCompany`, D856 ⑪).
  */
 export function registerDemoRoutes(
   server: FastifyInstance,
@@ -29,6 +30,12 @@ export function registerDemoRoutes(
     }
     if (!service) throw httpError(503);
     if (request.method === "GET") return textbookCatalogueSchema.parse(await service.catalogue());
-    return reply.code(201).send(textbookGeneratedSchema.parse(await service.generate()));
+    const company = await service.create();
+    try {
+      const { samples } = await service.postSamples(company.code);
+      return reply.code(201).send(textbookGeneratedSchema.parse({ company, samples }));
+    } catch (error) {
+      throw withErrorParams(error, { incompleteCompany: company.code });
+    }
   });
 }

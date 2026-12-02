@@ -4,6 +4,7 @@ import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { companyEn, companyZh } from "../src/ui/company-labels.ts";
+import { masterZh } from "../src/ui/master-labels.ts";
 import { preferenceStorageKey } from "../src/ui/preferences.ts";
 
 const real: CompanyDto = {
@@ -34,8 +35,19 @@ const conflict = {
 };
 const bannerText = "演示 / 练习数据，不是真实账务";
 
-/** The server as the page sees it: a company list that create and generate append to. */
-function serve(create: (body: CompanyDto) => Response = (body) => json(body, 201)) {
+const unavailable = (params: Record<string, string>) =>
+  json({ ...conflict, code: "UNAVAILABLE", messageKey: "api.error.unavailable", params }, 503);
+
+/**
+ * The server as the page sees it: a company list that create and generate append to. `generated`
+ * answers a generation that created TB01; a pre-creation failure answers before it does.
+ */
+function serve(
+  create: (body: CompanyDto) => Response = (body) => json(body, 201),
+  generated: (company: CompanyDto) => Response = (company) =>
+    json({ company, samples: [sample.id] }, 201),
+  preCreation?: Response,
+) {
   const companies: CompanyDto[] = [real];
   const fetcher = vi.fn<typeof fetch>(async (path, init) => {
     const url = new URL(String(path), "http://localhost");
@@ -47,9 +59,10 @@ function serve(create: (body: CompanyDto) => Response = (body) => json(body, 201
     }
     if (url.pathname === "/api/v1/companies") return json({ items: companies, nextCursor: null });
     if (url.pathname === "/api/v1/demo/textbook" && init?.method === "POST") {
+      if (preCreation) return preCreation;
       const company = { ...real, code: "TB01", name: "Teaching samples TB01", sandbox: true };
       companies.push(company);
-      return json({ company, samples: [sample.id] }, 201);
+      return generated(company);
     }
     if (url.pathname === "/api/v1/demo/textbook") return json({ samples: [sample] });
     if (url.pathname === "/api/v1/ai/status")
@@ -117,6 +130,24 @@ describe("companies page (FAMA-02b)", () => {
     await screen.findByRole("table", { name: companyZh["co.list"] });
     expect(screen.getByText(companyZh["co.selected"])).toBeTruthy();
     expect(screen.queryByText(bannerText, { exact: false })).toBeNull();
+  });
+
+  it("names the sandbox company a failed generation left behind, unlike a failure before creating one", async () => {
+    serve(undefined, () => unavailable({ incompleteCompany: "TB01" }));
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: companyZh["tb.generate"] }));
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      companyZh["tb.incomplete"].replace("{code}", "TB01"),
+    );
+    expect(await screen.findByRole("region", { name: "TB01 · 教学样例" })).toBeTruthy();
+    cleanup();
+
+    serve(undefined, undefined, unavailable({}));
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: companyZh["tb.generate"] }));
+    const alert = (await screen.findByRole("alert")).textContent;
+    expect(alert).toContain(masterZh["master.error"]);
+    expect(alert).not.toContain("TB01");
   });
 
   it("generates TB01 and lets AI explain each sample with the scenario scope", async () => {

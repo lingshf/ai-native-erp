@@ -5,6 +5,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished } from "vitest";
+import { type ApplicationServices, StorageError } from "@erp/core/application";
 import type { JournalCycleScenario, TextbookJournalStep } from "@erp/core/textbook";
 import { createApi } from "../../src/http/index.ts";
 import { createSqliteStorage } from "../../src/storage/index.ts";
@@ -32,6 +33,27 @@ export async function migrateFile(filename: string) {
   }
 }
 
+/**
+ * FAMA-02b (D856 ⑪): `services` whose sample posting fails with a storage fault for company
+ * `code` only, after the real `create` committed it; every other call is unchanged.
+ */
+export function failPostingFor<T extends Pick<ApplicationServices, "textbook">>(
+  services: T,
+  code: string,
+): T {
+  const { textbook } = services;
+  return {
+    ...services,
+    textbook: {
+      ...textbook,
+      postSamples: (company: string) =>
+        company === code
+          ? Promise.reject(new StorageError("STORAGE_FAILURE"))
+          : textbook.postSamples(company),
+    },
+  };
+}
+
 /** Calls the API listening at `base` over loopback HTTP; any non-2xx status fails the test. */
 export function httpCall(base: string): Call {
   return async (method, url, payload) => {
@@ -52,8 +74,11 @@ export async function startTextbookApi(): Promise<Call> {
   return (await startTextbookApiAt()).call;
 }
 
-/** As `startTextbookApi`, also returning the database file for row-level evidence. */
-export async function startTextbookApiAt(): Promise<{
+/**
+ * As `startTextbookApi`, also returning the database file for row-level evidence; posting fails
+ * for `failingCode` when given.
+ */
+export async function startTextbookApiAt(failingCode?: string): Promise<{
   call: Call;
   filename: string;
   base: string;
@@ -62,8 +87,9 @@ export async function startTextbookApiAt(): Promise<{
   const filename = join(directory, "erp.sqlite");
   await migrateFile(filename);
   const executor = await SqliteExecutor.create({ filename });
+  const services = executor.services();
   const api = await createApi({
-    ...executor.services(),
+    ...(failingCode ? failPostingFor(services, failingCode) : services),
     webRoot: join(directory, "missing-web"),
     allowPortZero: true,
     logError: () => undefined,

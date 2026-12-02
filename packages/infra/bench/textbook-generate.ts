@@ -1,5 +1,5 @@
 // FAMA-02b (D842): one-click teaching-sample company generation through the production worker
-// dispatch (`textbook.generate` on the writer), 4 warmups + 24 samples, p95 ≤ 3,000 ms. Each
+// dispatch (`textbook.create` then `textbook.postSamples` on the writer, as the route calls them), 4 warmups + 24 samples, p95 ≤ 3,000 ms. Each
 // iteration creates the next sandbox company TBnn with every sample posted. No model call.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -19,11 +19,12 @@ export async function textbookGenerateBenchmark() {
     const storage = createSqliteStorage({ filename });
     await storage.migrate().finally(() => storage.close());
     executor = await SqliteExecutor.create({ filename, readers: 2 });
-    const generate = executor.services().textbook.generate;
+    const { textbook } = executor.services();
     const rawMs: number[] = [];
     for (let iteration = 0; iteration < warmups + samples; iteration++) {
       const started = performance.now();
-      const { company } = await generate();
+      const company = await textbook.create();
+      await textbook.postSamples(company.code);
       const elapsed = performance.now() - started;
       if (company.code !== `TB${String(iteration + 1).padStart(2, "0")}` || !company.sandbox)
         throw new Error(`Textbook benchmark created an unexpected company ${company.code}`);

@@ -350,7 +350,8 @@ export class SqliteExecutor implements ApplicationExecutor {
       },
       textbook: {
         catalogue: bind("textbook", "catalogue"),
-        generate: bind("textbook", "generate"),
+        create: bind("textbook", "create"),
+        postSamples: bind("textbook", "postSamples"),
       },
       tax: {
         settings: bind("tax", "settings"),

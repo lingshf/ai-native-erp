@@ -4,7 +4,7 @@ import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { CompanyText } from "../ui/company-labels.ts";
 import type { Language } from "../ui/index.ts";
-import { failureText, useGenerateTextbook, useTextbookCatalogue } from "./use-companies.ts";
+import { generateFailureText, useGenerateTextbook, useTextbookCatalogue } from "./use-companies.ts";
 
 type Shared = { t: CompanyText; teaching: boolean; language: Language };
 
@@ -41,7 +41,7 @@ export function TextbookSamples({
       </div>
       {generate.isError && (
         <MessageBar tone="danger" role="alert">
-          {failureText(generate.error, t)}
+          {generateFailureText(generate.error, t)}
         </MessageBar>
       )}
       {generate.isSuccess && (

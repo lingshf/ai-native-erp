@@ -28,7 +28,10 @@ export function useTextbookCatalogue() {
   });
 }
 
-/** FAMA-02b (D842): creates the next teaching-sample company TBnn, then re-reads the companies. */
+/**
+ * FAMA-02b (D842): creates the next teaching-sample company TBnn, then re-reads the companies, also
+ * after a failure, which may leave an incomplete sandbox company behind (D856 ⑪).
+ */
 export function useGenerateTextbook() {
   const client = useQueryClient();
   return useMutation({
@@ -37,7 +40,7 @@ export function useGenerateTextbook() {
         method: "POST",
         body: {},
       }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["companies"] }),
+    onSettled: () => client.invalidateQueries({ queryKey: ["companies"] }),
   });
 }
 
@@ -50,6 +53,13 @@ export const isTextbookCompany = (company: CompanyDto) =>
  * other failure keep the shared master-data texts. Not imported from the accounts page, which would
  * split its messages into a chunk shared with this page.
  */
+/** A generation that failed after creating its company names it; otherwise as `failureText`. */
+export function generateFailureText(error: unknown, t: CompanyText) {
+  const code =
+    error instanceof MasterDataFailure ? error.detail?.params.incompleteCompany : undefined;
+  return typeof code === "string" ? t("tb.incomplete", { code }) : failureText(error, t);
+}
+
 export function failureText(error: unknown, t: CompanyText) {
   if (!(error instanceof MasterDataFailure)) return t("master.error");
   if (error.status === 409 && error.detail?.code === "CONFLICT") return t("co.conflict");
