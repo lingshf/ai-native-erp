@@ -83,6 +83,9 @@ const coreEntries = Object.assign(Object.create(null), {
 });
 // REFAC-46b (D800): lazy routes must pull only the contract domains they use.
 const webForbidden = new Set(["@erp/core/contracts", "@erp/core/contracts/openapi"]);
+// AI-LAZY (D855): browsers keep a failed module fetch, so the journal AI panel's [Retry] imports its
+// failed chunk again under a fresh, validated URL. Only this file may, and only once.
+const computedImportFiles = new Set(["packages/web/src/journals/ai-panel-slot.tsx"]);
 const builtins = new Set(builtinModules.map((name) => name.replace(/^node:/, "")));
 const projectOf = (file) =>
   Object.entries(projects).find(([, prefix]) => file.startsWith(prefix))?.[0] ??
@@ -104,8 +107,13 @@ export function checkImportBoundaries(file, text) {
   const violations = [];
   const report = (node, reason) =>
     violations.push({ file: normalized, line: node.loc.start.line, reason });
+  let computedImportAllowed = computedImportFiles.has(normalized);
   const dependency = (node, specifier) => {
     if (!specifier || specifier.type !== "StringLiteral") {
+      if (node.type === "ImportExpression" && computedImportAllowed) {
+        computedImportAllowed = false;
+        return;
+      }
       report(node, "Computed module dependencies are not allowed in checked source.");
       return;
     }

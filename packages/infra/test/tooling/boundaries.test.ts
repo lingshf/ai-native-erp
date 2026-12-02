@@ -202,6 +202,18 @@ test("computed dynamic imports and require cannot evade pure-layer checks", () =
   );
 });
 
+test("AI-LAZY: only the journal AI panel slot may import one computed URL (D855)", () => {
+  const slot = "packages/web/src/journals/ai-panel-slot.tsx";
+  const computed = "const panel = await import(url);";
+  assert.deepEqual(checkImportBoundaries(slot, computed), []);
+  assert.equal(
+    checkImportBoundaries(slot, `${computed}\nconst again = await import(url);`).length,
+    1,
+  );
+  assert.equal(checkImportBoundaries(slot, "const x = require(url);").length, 1);
+  assert.equal(checkImportBoundaries("packages/web/src/journals/other.tsx", computed).length, 1);
+});
+
 test("boundary parsing supports actual erasable TypeScript and JSX workspace syntax", () => {
   assert.deepEqual(
     checkImportBoundaries(

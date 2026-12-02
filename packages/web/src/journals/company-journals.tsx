@@ -2,8 +2,8 @@ import { lazy, Suspense } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { label, type Language } from "../ui/index.ts";
-import { AiPanel } from "../AiPanel.tsx";
 import { MessageBar } from "../ui/components/index.tsx";
+import { AiPanelSlot } from "./ai-panel-slot.tsx";
 import { JournalError } from "./dialogs.tsx";
 import type { T as Translate } from "./dialogs.tsx";
 import { adoptDraft, type JournalContext } from "./journal-commands.ts";
@@ -83,7 +83,7 @@ export function CompanyJournals({
         />
       )}
       {draft?.operation === "journal" && !plan && !deleting && (
-        <AiPanel
+        <AiPanelSlot
           key={`${draft.id}:${draft.date.slice(0, 7)}`}
           company={company.code}
           month={draft.date.slice(0, 7)}
