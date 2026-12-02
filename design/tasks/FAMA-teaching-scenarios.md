@@ -152,7 +152,7 @@
 | **FAMA-01** | 样例数据目录 + FA-1 端到端测试 + 界面慢测试 | 无 | 无（界面 AI 步骤需 AI-01，**可与 AI-01 并行开发，AI-01 合并后再合并**） | 凭证页 AI 起草（已有）在演示模式下起草样例第 5 笔 |
 | FAMA-02a | 公司沙盒标记（迁移 031）、建公司接口收 `sandbox`、迁移入口在服务端拒绝沙盒目标 | **031** | FAMA-01 | 无（纯数据与服务端；D848 的例外，理由：没有界面，AI 触点在 02b） |
 | FAMA-02b | 公司页：新建公司表单、沙盒提示条、一键生成教学样例公司与样例清单 | 无 | FAMA-02a、AI-04 | 样例清单中每个样例“✦ 让 AI 讲解这个例子”（AI-04 的 `scenario` 范围） |
-| FAMA-02c | 应用栏全局切换、各页公司选择框改用共用组件、切换时草稿与编号隔离 | 无 | FAMA-02b、AI-02（共用 `App.tsx` 与交接模块） | 切换后命令栏候选按新公司重新生成（交接带公司代码） |
+| FAMA-02c | 应用栏全局切换、各页公司选择框改用共用组件、切换时草稿与编号隔离 | 无 | FAMA-02b、AI-02（共用 `App.tsx` 与交接模块）、AI-LAZY（共用 `company-journals.tsx`，AI-LAZY 须先合并） | 切换后命令栏候选按新公司重新生成（交接带公司代码） |
 | FAMA-03 | 本量利（MA-1） | 无 | AI-04 | “✦ AI 解读”本量利结果与敏感性 |
 | FAMA-04 | 现金流量表直接法（FA-3） | **032** | FAMA-02a 合并并跑完 R3（D685）、AI-04 | AI-04 的 `statements` 范围扩到三张报表 |
 | FAMA-05 | FA-2 商品流通端到端 | 无 | AI-03 | 命令栏用一句话生成样例赊购发票候选并填入 |
@@ -204,7 +204,7 @@
 
 #### FAMA-02c 全局切换与草稿隔离
 
-**冲突域**：`web/src/App.tsx`（应用栏切换框）；新文件 `web/src/companies/company-switcher.tsx`；各页公司选择框改用共用组件（只改调用处，如 `LedgerReports.tsx`）；`web/src/ai-handoff.ts`（核对公司代码）。不改服务端。
+**冲突域**：`web/src/App.tsx`（应用栏切换框）；新文件 `web/src/companies/company-switcher.tsx`；各页公司选择框改用共用组件（只改调用处，如 `LedgerReports.tsx`）；`web/src/ai-handoff.ts`（核对公司代码）；凭证页公司选择框在 `web/src/journals/company-journals.tsx`，与 [AI-LAZY](AI-NATIVE-epic.md#ai-lazy-凭证页-aipanel-懒加载) 同文件，**合并门槛：AI-LAZY 先合并**，本切片在其后 rebase。不改服务端。
 
 **验收标准**
 1. 全局切换改写地址参数，导航后仍在同一公司；默认选中第一家非沙盒公司；沙盒公司在“演示与练习”分组。
