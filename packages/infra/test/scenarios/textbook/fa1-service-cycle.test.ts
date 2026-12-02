@@ -63,10 +63,12 @@ function expectStatements(report: Body) {
   expect(checks).toMatchObject({ balanceSheet: true, equitySummary: true, profit: true });
 }
 
-/** Another company with its own postings in the same database (acceptance item 3). */
+/** Another company in the same database (acceptance item 3), posting capital and revenue
+ * on the default chart only. */
 async function seedNeighbour(call: Call) {
-  await createSampleCompany(call, "OTHER", sample);
-  for (const step of sample.steps.slice(0, 3)) await postStep(call, "OTHER", step);
+  await createSampleCompany(call, "OTHER", sample, []);
+  for (const step of sample.steps.filter(({ id }) => id === "1" || id === "5"))
+    await postStep(call, "OTHER", step);
   return await trialReport(call, "OTHER", month, "adjusted");
 }
 

@@ -48,25 +48,30 @@ export async function startTextbookApi(): Promise<Call> {
       await rm(directory, { recursive: true, force: true });
     }
   });
-  const host = new URL(await api.listen()).host;
+  const base = new URL(await api.listen()).origin;
   return async (method, url, payload) => {
-    const response = await api.server.inject({
+    const response = await fetch(`${base}${url}`, {
       method,
-      url,
-      headers: { host },
-      ...(payload ? { payload } : {}),
+      ...(payload
+        ? { headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }
+        : {}),
     });
-    const body = response.json();
-    expect(response.statusCode, `${method} ${url}: ${response.body}`).toBeLessThan(300);
-    return body;
+    const text = await response.text();
+    expect(response.status, `${method} ${url}: ${text}`).toBeLessThan(300);
+    return JSON.parse(text);
   };
 }
 
-/** Creates a new company with the sample's settings and adds the sample's accounts. */
-export async function createSampleCompany(call: Call, code: string, sample: JournalCycleScenario) {
+/** Creates a new company with the sample's settings and adds `accounts` (default: the sample's). */
+export async function createSampleCompany(
+  call: Call,
+  code: string,
+  sample: JournalCycleScenario,
+  accounts = sample.accounts,
+) {
   const { month: _, ...settings } = sample.company;
   await call("POST", "/api/v1/companies", { code, ...settings });
-  for (const account of sample.accounts)
+  for (const account of accounts)
     await call("POST", "/api/v1/accounts", {
       company: code,
       revision: 0,
