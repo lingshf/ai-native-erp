@@ -7,7 +7,7 @@ import {
   type TradeActionReceiptDto,
 } from "@erp/core/contracts/trade-documents";
 import { masterRequest } from "../master-data-client.ts";
-import type { FxProblem } from "../trade-fx/fx-problem.ts";
+import type { FxProblem } from "../trade-fx/fx-lazy.tsx";
 import { key, restore } from "./action-draft.ts";
 
 export type Guard = { busy: boolean; unsaved: boolean };

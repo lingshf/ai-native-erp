@@ -5,8 +5,7 @@ import type {
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { FastTab } from "../ui/components/index.tsx";
 import type { Language } from "../ui/index.ts";
-import { RealizedKpi } from "../trade-fx/realized-kpi.tsx";
-import { AdvanceFxSummary } from "../trade-fx/fx-lazy.tsx";
+import { AdvanceFxSummary, RealizedKpi } from "../trade-fx/fx-lazy.tsx";
 import { advanceFx, type Key, type Money, type T } from "./action-draft.ts";
 import type { ReturnText } from "../ui/inventory-return-labels.ts";
 import type { usePreviewLines } from "./use-action-entry.ts";

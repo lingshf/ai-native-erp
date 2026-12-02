@@ -4,7 +4,7 @@ import type {
   TradeSettlementCommandDto,
 } from "@erp/core/contracts/trade-documents";
 import type { label } from "../ui/index.ts";
-import type { FxProblem } from "../trade-fx/fx-problem.ts";
+import type { FxProblem } from "../trade-fx/fx-lazy.tsx";
 
 export type Key = Exclude<Parameters<typeof label>[1], "shell.httpError">;
 export type T = (key: Key) => string;

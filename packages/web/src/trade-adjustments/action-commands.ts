@@ -7,7 +7,7 @@ import {
   type TradeActionCommandDto,
 } from "@erp/core/contracts/trade-documents";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
-import { fxProblem, type FxProblem } from "../trade-fx/fx-problem.ts";
+import { fxProblem, type FxProblem } from "../trade-fx/fx-lazy.tsx";
 import {
   advanceFx,
   empty,

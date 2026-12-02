@@ -1,7 +1,13 @@
 // FX-08b (D829): the FX entry chunk. Imported only by fx-lazy.tsx, so a page that stays in the
 // accounting currency never downloads the copy, the rate line, the currency list or the summaries.
 export { fxLabel } from "../ui/trade-fx-labels.ts";
-export { rateLine } from "../trade-invoices/invoice-fx-summary.tsx";
+export {
+  accountingMoney,
+  InvoiceFxSummary,
+  lineAccountingGross,
+  rateLine,
+} from "../trade-invoices/invoice-fx-summary.tsx";
+export { RealizedKpi } from "./realized-kpi.tsx";
 export { fetchCurrencyPage } from "./currency-pages.ts";
 export { FxProblemBar, FxProblemText } from "./fx-problem-text.tsx";
 export { CurrencyChangeDialog } from "../trade-settlements/currency-change-dialog.tsx";

@@ -1,5 +1,5 @@
 import type { Language } from "../ui/index.ts";
-import { detailLabel } from "../ui/trade-invoice-detail-labels.ts";
+import { fxLabel } from "../ui/trade-fx-labels.ts";
 
 /**
  * FX-08a/08b (design decisions 4 and 5): a realized exchange difference summed in the accounting
@@ -16,7 +16,7 @@ export function RealizedKpi(props: {
   return (
     <div className="kpi">
       <dt className="label">
-        {detailLabel(language, total > 0 ? "tinv.fx.realizedGain" : "tinv.fx.realizedLoss")}
+        {fxLabel(language, total > 0 ? "tfx.realizedGain" : "tfx.realizedLoss")}
       </dt>
       <dd className="value">{money(Math.abs(total))}</dd>
     </div>

@@ -6,7 +6,7 @@ import {
   type TradeSettlementCommandDto,
 } from "@erp/core/contracts/trade-documents";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
-import { fxProblem } from "../trade-fx/fx-problem.ts";
+import { fxProblem } from "../trade-fx/fx-lazy.tsx";
 import type { SettlementError, T } from "./settlement-model.ts";
 import { storageKey } from "./settlement-storage.ts";
 import type { SettlementDraft } from "./use-settlement-draft.ts";

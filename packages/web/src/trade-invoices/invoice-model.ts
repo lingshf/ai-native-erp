@@ -5,7 +5,7 @@ import type {
 import type { LabelKey } from "../ui/index.ts";
 import { tradeEn } from "../ui/trade-labels.ts";
 import { MasterDataFailure } from "../master-data-client.ts";
-import { fxProblem, type FxProblem } from "../trade-fx/fx-problem.ts";
+import { fxProblem, type FxProblem } from "../trade-fx/fx-lazy.tsx";
 import { inventoryRejection, type InventoryRejection } from "./inventory-rejection.ts";
 
 type Key = Exclude<LabelKey, "shell.httpError">;

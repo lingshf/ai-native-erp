@@ -1,8 +1,14 @@
-// FX-08b 外币录入的文案（发票、订单、结算、预收付共用），只随贸易页的懒加载 chunk 下载，入口块不增加。
+// FX-08a/08b 贸易页的外币文案（汇率行、会计币金额、已实现损益与外币录入），只随 FX 懒加载 chunk（D829）下载。
 // 同一错误码的中英文与 FX-08c 重估页（fx-revaluation-labels.ts）一致（验收 x1）。
 import type { Language } from "./labels.ts";
 
 export const tradeFxEn = {
+  "tfx.spot": "Spot",
+  "tfx.closing": "Closing",
+  "tfx.factor": "factor",
+  "tfx.accounting": "Accounting-currency amounts",
+  "tfx.realizedGain": "Realized gain",
+  "tfx.realizedLoss": "Realized loss",
   "tfx.currency": "Currency",
   "tfx.moreCurrencies": "Load more currencies",
   "tfx.rateMissing": "No {currency} {type} rate on {date}",
@@ -28,6 +34,12 @@ export const tradeFxEn = {
 };
 
 export const tradeFxZh: Record<keyof typeof tradeFxEn, string> = {
+  "tfx.spot": "即期",
+  "tfx.closing": "期末",
+  "tfx.factor": "因子",
+  "tfx.accounting": "会计币金额",
+  "tfx.realizedGain": "已实现收益",
+  "tfx.realizedLoss": "已实现损失",
   "tfx.currency": "币种",
   "tfx.moreCurrencies": "加载更多币种",
   "tfx.rateMissing": "{date} 没有 {currency} {type}汇率",

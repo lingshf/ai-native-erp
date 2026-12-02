@@ -1,7 +1,6 @@
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { TradeSettlementPreviewDto } from "@erp/core/contracts/trade-documents";
 import type { Language } from "../ui/index.ts";
-import { detailLabel } from "../ui/trade-invoice-detail-labels.ts";
 import { fxLabel } from "../ui/trade-fx-labels.ts";
 import { accountingMoney } from "../trade-invoices/invoice-fx-summary.tsx";
 import { RealizedKpi } from "../trade-fx/realized-kpi.tsx";
@@ -21,7 +20,7 @@ export function SettlementFxSummary(props: {
 }) {
   const { fx, company, language } = props;
   const money = accountingMoney(company, language);
-  const title = detailLabel(language, "tinv.fx.accounting");
+  const title = fxLabel(language, "tfx.accounting");
   const totals = [
     ["tfx.paid", sum(fx.items, "paidAccMinor")],
     ["tfx.discount", sum(fx.items, "discountAccMinor")],

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { label, preferenceStorageKey, type LabelKey } from "../src/ui/index.ts";
-import { detailLabel, type TradeInvoiceDetailKey } from "../src/ui/trade-invoice-detail-labels.ts";
+import { fxLabel, type TradeFxKey } from "../src/ui/trade-fx-labels.ts";
 import { orderLabel } from "../src/ui/trade-order-labels.ts";
 import { quoteLabel } from "../src/ui/trade-quote-labels.ts";
 import { open, setUpInvoicePageTests } from "./support/trade-invoice-fixtures.ts";
@@ -16,7 +16,7 @@ setUpInvoicePageTests();
 type Language = "zh" | "en";
 const t = (key: Exclude<LabelKey, "shell.httpError">, language: Language = "zh") =>
   label(language, key);
-const fx = (key: TradeInvoiceDetailKey, language: Language = "zh") => detailLabel(language, key);
+const fx = (key: TradeFxKey, language: Language = "zh") => fxLabel(language, key);
 const removed = ["暂不显示", "not shown yet", "FX-08 后可用", "after FX-08"];
 
 function visit(hash: string, language: Language = "zh") {
@@ -92,12 +92,10 @@ describe("FX-08a foreign amounts", () => {
     visit("trade-invoices");
     const dialog = await open();
     await within(dialog).findByText(/即期 0\.91234567（2026-07-01 v1）/u);
-    const area = within(dialog).getByRole("region", { name: fx("tinv.fx.accounting") });
+    const area = within(dialog).getByRole("region", { name: fx("tfx.accounting") });
     for (const amount of ["91.23 EUR", "11.86 EUR", "103.09 EUR"])
       expect(area.textContent).toContain(amount);
-    expect(
-      within(dialog).getByRole("columnheader", { name: fx("tinv.fx.accounting") }),
-    ).toBeTruthy();
+    expect(within(dialog).getByRole("columnheader", { name: fx("tfx.accounting") })).toBeTruthy();
     expect(dialog.textContent).toContain("113.00 USD");
     cleanup();
     const { fx: _fx, ...document } = usdInvoice.document;
@@ -111,8 +109,8 @@ describe("FX-08a foreign amounts", () => {
     visit("trade-invoices");
     const plain = await open();
     await waitFor(() => expect(within(plain).getAllByText("113.00").length).toBeGreaterThan(0));
-    expect(within(plain).queryByRole("region", { name: fx("tinv.fx.accounting") })).toBeNull();
-    expect(plain.textContent).not.toContain(fx("tinv.fx.spot"));
+    expect(within(plain).queryByRole("region", { name: fx("tfx.accounting") })).toBeNull();
+    expect(plain.textContent).not.toContain(fx("tfx.spot"));
   });
 
   it("(a4) groups ageing KPIs per currency, accounting currency first, never summed", async () => {
@@ -130,11 +128,11 @@ describe("FX-08a foreign amounts", () => {
   });
 
   it.each([
-    ["cancel", -1234, "tinv.fx.realizedLoss"],
-    ["cancel", 987, "tinv.fx.realizedGain"],
-    ["apply", -1234, "tinv.fx.realizedLoss"],
-    ["credit", -1234, "tinv.fx.realizedLoss"],
-    ["reverse", 987, "tinv.fx.realizedGain"],
+    ["cancel", -1234, "tfx.realizedLoss"],
+    ["cancel", 987, "tfx.realizedGain"],
+    ["apply", -1234, "tfx.realizedLoss"],
+    ["credit", -1234, "tfx.realizedLoss"],
+    ["reverse", 987, "tfx.realizedGain"],
   ] as const)(
     "(a5) previews and confirms a USD %s (realized %s where its DTO carries one)",
     async (action, realized, key) => {
@@ -151,10 +149,12 @@ describe("FX-08a foreign amounts", () => {
       expect(command).toMatchObject(expected);
       const result = screen.getByRole("region", { name: t("tadj.result") });
       expect(result.querySelector(".kpi.emphasis")?.textContent).toContain(gross);
-      const kpi = within(result).queryByText(fx(key))?.closest(".kpi");
-      if (realizes) expect(kpi?.textContent).toContain(realized < 0 ? "12.34" : "9.87");
-      else
-        for (const name of ["tinv.fx.realizedLoss", "tinv.fx.realizedGain"] as const)
+      // The realized KPI renders from the lazy FX chunk (D829), so a realizing action waits for it.
+      if (realizes) {
+        const kpi = (await within(result).findByText(fx(key))).closest(".kpi");
+        expect(kpi?.textContent).toContain(realized < 0 ? "12.34" : "9.87");
+      } else
+        for (const name of ["tfx.realizedLoss", "tfx.realizedGain"] as const)
           expect(result.textContent).not.toContain(fx(name));
       fireEvent.click(confirm);
       await waitFor(() => expect(api.posts()).toHaveLength(1));
@@ -211,7 +211,7 @@ describe("FX-08a foreign amounts", () => {
     fireEvent.change(screen.getByLabelText(t("tadj.source")), { target: { value: ids.usd } });
     fireEvent.change(screen.getByLabelText(t("tadj.reason")), { target: { value: "Fictional" } });
     fireEvent.click(screen.getByRole("button", { name: t("tinv.preview") }));
-    await screen.findByText(fx("tinv.fx.realizedLoss"));
+    await screen.findByText(fx("tfx.realizedLoss"));
     const before = api.requests.length;
     const select = (id: string, value: string) =>
       fireEvent.change(document.querySelector(`#workspace-${id}`) as HTMLElement, {
@@ -220,7 +220,7 @@ describe("FX-08a foreign amounts", () => {
     select("language", "en");
     select("theme", "green");
     fireEvent.click(document.querySelector("#workspace-teaching") as HTMLElement);
-    expect(await screen.findByText(fx("tinv.fx.realizedLoss", "en"))).toBeTruthy();
+    expect(await screen.findByText(fx("tfx.realizedLoss", "en"))).toBeTruthy();
     expect(screen.getByLabelText<HTMLInputElement>(t("tadj.reason", "en")).value).toBe("Fictional");
     expect(screen.getByLabelText<HTMLSelectElement>(t("tadj.source", "en")).value).toBe(ids.usd);
     expect(api.requests.slice(before)).toEqual([]);
@@ -241,7 +241,7 @@ describe("FX-08a foreign amounts", () => {
     fireEvent.click(screen.getByRole("button", { name: t("tinv.preview", "en") }));
     const confirm = await screen.findByRole("button", { name: t("tadj.confirm", "en") });
     await waitFor(() => expect(confirm.matches(":disabled")).toBe(false));
-    expect(screen.queryByText(fx("tinv.fx.realizedLoss", "en"))).toBeNull();
-    expect(screen.queryByText(fx("tinv.fx.realizedGain", "en"))).toBeNull();
+    expect(screen.queryByText(fx("tfx.realizedLoss", "en"))).toBeNull();
+    expect(screen.queryByText(fx("tfx.realizedGain", "en"))).toBeNull();
   });
 });

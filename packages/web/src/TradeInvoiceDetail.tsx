@@ -14,12 +14,7 @@ import {
 import { masterRequest, MasterDataFailure } from "./master-data-client.ts";
 import { useCurrencyReads, useTradeMoney } from "./trade-money.ts";
 import { CurrencyScaleFailure } from "./fx/currency-scale-failure.tsx";
-import {
-  accountingMoney,
-  InvoiceFxSummary,
-  lineAccountingGross,
-  rateLine,
-} from "./trade-invoices/invoice-fx-summary.tsx";
+import { InvoiceFxSummary, useFxEntry } from "./trade-fx/fx-lazy.tsx";
 import { Badge, MessageBar, TeachingTip } from "./ui/components/index.tsx";
 import { openItemTone, poMatchTone } from "./trade-invoice-status.ts";
 import { formatDecimal } from "./decimal-format.ts";
@@ -165,7 +160,9 @@ function DetailBody({
   useCurrencyReads(company, [invoice.currency]);
   const tradeMoney = useTradeMoney(company, preferences.language);
   const money = (minor: number) => tradeMoney.money(minor, invoice.currency);
-  const accounting = accountingMoney(company, preferences.language);
+  // FX-08a amounts appear once the FX chunk (D829) has loaded; a company-currency invoice never loads it.
+  const fxEntry = useFxEntry(Boolean(fx));
+  const accounting = fxEntry?.accountingMoney(company, preferences.language);
   const day = (iso: string) => iso.slice(0, 10);
   const settlements = value.settlements
     .flatMap((settlement) => {
@@ -187,7 +184,9 @@ function DetailBody({
     ["tinv.dueDate", invoice.dueDate],
     [
       "tinv.detail.currency",
-      fx ? `${invoice.currency} · ${rateLine(preferences.language, fx.rate)}` : invoice.currency,
+      fx && fxEntry
+        ? `${invoice.currency} · ${fxEntry.rateLine(preferences.language, fx.rate)}`
+        : invoice.currency,
     ],
     ["tinv.controlAccount", invoice.controlAccount],
     [
@@ -249,7 +248,9 @@ function DetailBody({
                   {t(key)}
                 </th>
               ))}
-              {fx && <th scope="col">{t("tinv.fx.accounting")}</th>}
+              {fx && fxEntry && (
+                <th scope="col">{fxEntry.fxLabel(preferences.language, "tfx.accounting")}</th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -268,7 +269,9 @@ function DetailBody({
                     {t(`tinv.${line.matchStatus}`)}
                   </Badge>
                 </td>
-                {fx && <td>{lineAccountingGross(fx, line.lineNo, accounting)}</td>}
+                {fx && fxEntry && accounting && (
+                  <td>{fxEntry.lineAccountingGross(fx, line.lineNo, accounting)}</td>
+                )}
               </tr>
             ))}
           </tbody>

@@ -3,6 +3,8 @@ import { type ComponentProps, type ComponentType, useEffect, useState } from "re
 // FX-08b (D829): the one boundary to the FX entry chunk (fx-entry.ts). Entry pages import from
 // here only; the chunk loads when a page needs it — a foreign currency, an opened currency picker,
 // an FX rejection or an FX result — and never on the accounting-currency path.
+// The FX rejection classification is tiny and rides along with the boundary.
+export { fxProblem, type FxProblem } from "./fx-problem.ts";
 export type FxEntry = typeof import("./fx-entry.ts");
 
 let loaded: FxEntry | undefined;
@@ -33,7 +35,9 @@ type Part =
   | "FxProblemText"
   | "CurrencyChangeDialog"
   | "SettlementFxSummary"
-  | "AdvanceFxSummary";
+  | "AdvanceFxSummary"
+  | "InvoiceFxSummary"
+  | "RealizedKpi";
 type PartProps<K extends Part> = ComponentProps<FxEntry[K]>;
 
 /** A component of the chunk, rendered as nothing while the chunk loads. */
@@ -56,4 +60,10 @@ export const SettlementFxSummary = (props: PartProps<"SettlementFxSummary">) => 
 );
 export const AdvanceFxSummary = (props: PartProps<"AdvanceFxSummary">) => (
   <FxPart name="AdvanceFxSummary" props={props} />
+);
+export const InvoiceFxSummary = (props: PartProps<"InvoiceFxSummary">) => (
+  <FxPart name="InvoiceFxSummary" props={props} />
+);
+export const RealizedKpi = (props: PartProps<"RealizedKpi">) => (
+  <FxPart name="RealizedKpi" props={props} />
 );

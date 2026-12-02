@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { Language } from "../ui/index.ts";
-import { detailLabel } from "../ui/trade-invoice-detail-labels.ts";
 import { fxLabel, type TradeFxKey } from "../ui/trade-fx-labels.ts";
 import type { FxProblem, FxReason } from "./fx-problem.ts";
 
@@ -23,7 +22,7 @@ export function spotRateLink(company: string, { currency, date }: FxProblem) {
 }
 
 export function fxProblemText(language: Language, problem: FxProblem): string {
-  const type = detailLabel(language, "tinv.fx.spot");
+  const type = fxLabel(language, "tfx.spot");
   return fxLabel(language, reasonKeys[problem.reason], {
     currency: problem.currency,
     date: problem.date,

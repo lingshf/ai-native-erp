@@ -1,6 +1,5 @@
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
-import { detailLabel } from "../ui/trade-invoice-detail-labels.ts";
 import { fxLabel } from "../ui/trade-fx-labels.ts";
 import { accountingMoney } from "../trade-invoices/invoice-fx-summary.tsx";
 import type { advanceFx } from "./action-draft.ts";
@@ -13,7 +12,7 @@ type AdvanceFxProps = {
 
 /** FX-08b design decision 5: an advance shows its accounting-currency gross; no net or tax. */
 export function AdvanceFxSummary({ fx, company, language }: AdvanceFxProps) {
-  const title = detailLabel(language, "tinv.fx.accounting");
+  const title = fxLabel(language, "tfx.accounting");
   return (
     <section aria-label={title}>
       <h4>{title}</h4>
