@@ -243,5 +243,6 @@
   "packages/infra/test/application/ai-interpret-cvp.test.ts": 2591,
   "packages/infra/test/http/management-accounting.test.ts": 521,
   "packages/infra/test/scenarios/textbook/ma1-cvp.test.ts": 4464,
-  "packages/infra/test/http/company-switch-gui.slow.test.ts": 12000
+  "packages/infra/test/http/company-switch-gui.slow.test.ts": 12000,
+  "packages/web/test/company-switcher.test.tsx": 800
 }
