@@ -10,6 +10,7 @@ import { executeLegacyImport } from "../../src/storage/legacy-import.ts";
 import { LegacyImportSnapshot, type ImportChoices } from "../../src/legacy/import-plan.ts";
 import { legacyFixture, openingItemsFile } from "../support/legacy-fixture.mjs";
 import { diagnostics, guiPhase, tabTo, timed } from "../support/trade-gui-scenario.ts";
+import { label } from "../../../web/src/ui/index.ts";
 
 let directory: string, browser: Browser;
 const artifacts = resolve(process.env.ERP_E2E_ARTIFACTS ?? "artifacts\\ci\\migration-e2e");
@@ -84,7 +85,10 @@ for (const language of ["zh", "en"] as const)
           .poll(() => page.getByRole("status").textContent(), { timeout: 10_000 })
           .toBe(language === "zh" ? "待确认" : "Awaiting confirmation");
         expect(await page.locator(".workspace").getAttribute("data-theme")).toBe(theme);
-        expect(await page.getByRole("button").count()).toBe(0);
+        // AI-02 (D851): the resident appbar "✦ Ask AI" entry is the only button; the report has none.
+        expect(await page.getByRole("button").allTextContents()).toEqual([
+          `✦ ${label(language, "ai.ask")}`,
+        ]);
         const summary = page
           .locator("summary")
           .filter({ hasText: "teaching · journals · skipped (1)" });

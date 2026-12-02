@@ -42,7 +42,7 @@ export function AskAiButton({ language }: { language: Language }) {
         aria-keyshortcuts="Control+K Meta+K"
         onClick={(event) => openFrom(event.currentTarget)}
       >
-        ✦ {label(language, "ai.ask")}
+        ✦ <span className="appbar-ai-text">{label(language, "ai.ask")}</span>
       </button>
       {open && (
         <Suspense fallback={null}>
