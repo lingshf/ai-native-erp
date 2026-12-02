@@ -13,6 +13,7 @@ const reasonKeys = {
   FX_POLICY_MISSING: "tfx.policyMissing",
   FX_CASH_CURRENCY: "tfx.cashCurrency",
   FX_AMOUNT_ZERO: "tfx.amountZero",
+  FX_ITEM_SOURCE_MISSING: "tfx.itemSourceMissing",
   FX_SETTLEMENT_BEFORE_REVALUATION: "tfx.settlementBeforeRevaluation",
 } as const satisfies Record<string, TradeFxKey>;
 export type FxReason = keyof typeof reasonKeys;

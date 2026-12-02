@@ -20,12 +20,13 @@ export function currencyReply(path: string): Response | Promise<Response> | null
   return code ? currencyRead(code) : null;
 }
 
-type FxReason = "FX_RATE_MISSING" | "FX_RATE_STALE" | "FX_CURRENCY_UNKNOWN";
 const rules = {
   FX_RATE_MISSING: [404, "NOT_FOUND", "date", "rateMissing"],
   FX_RATE_STALE: [409, "CONFLICT", "rate", "rateStale"],
   FX_CURRENCY_UNKNOWN: [400, "INVALID_REQUEST", "currency", "currencyUnknown"],
+  FX_ITEM_SOURCE_MISSING: [409, "CONFLICT", "item", "itemSourceMissing"],
 } as const;
+export type FxReason = keyof typeof rules;
 
 /** An FX rejection as the API sends it (fx-errors.ts). */
 export function fxError(reason: FxReason, params: Record<string, string> = {}) {

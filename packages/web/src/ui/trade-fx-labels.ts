@@ -15,6 +15,7 @@ export const tradeFxEn = {
     "No exchange difference accounts are set. Set them on the FX revaluation page first.",
   "tfx.cashCurrency": "The cash account's currency does not match the document currency.",
   "tfx.amountZero": "The accounting-currency amount is 0. Adjust the amount.",
+  "tfx.itemSourceMissing": "The source document of this item is missing. Refresh and try again.",
   "tfx.settlementBeforeRevaluation":
     "The date is before the latest FX revaluation. Change the date, or cancel that revaluation first.",
   "tfx.paid": "Paid",
@@ -36,6 +37,7 @@ export const tradeFxZh: Record<keyof typeof tradeFxEn, string> = {
   "tfx.policyMissing": "未设置汇兑差额科目。请先在汇率重估页设置。",
   "tfx.cashCurrency": "现金科目的币种与单据币种不符。",
   "tfx.amountZero": "会计币金额为 0，请调整金额。",
+  "tfx.itemSourceMissing": "该未结项的原单据缺失。请刷新后重试。",
   "tfx.settlementBeforeRevaluation": "日期早于最近一次汇率重估。请改日期，或先取消该重估。",
   "tfx.paid": "付款额",
   "tfx.discount": "现金折扣",

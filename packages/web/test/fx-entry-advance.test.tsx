@@ -4,7 +4,7 @@ import { tradeActionConfirmSchema } from "@erp/core/contracts/trade-documents";
 import { App } from "../src/App.tsx";
 import { label, preferenceStorageKey, type LabelKey } from "../src/ui/index.ts";
 import { serveFx } from "./support/fx-interim-fixtures.ts";
-import { currencyReply, fxError } from "./support/fx-entry-fixtures.ts";
+import { currencyReply, fxError, type FxReason } from "./support/fx-entry-fixtures.ts";
 import { setUpInvoicePageTests } from "./support/trade-invoice-fixtures.ts";
 
 // FX-08b acceptance b7: a USD advance shows the rate line and its accounting-currency gross (no net
@@ -12,11 +12,14 @@ import { setUpInvoicePageTests } from "./support/trade-invoice-fixtures.ts";
 setUpInvoicePageTests();
 const t = (key: Exclude<LabelKey, "shell.httpError">) => label("zh", key);
 
-/** The FX fixtures plus the currency register; `stale` answers the first post FX_RATE_STALE. */
-function serve(stale = false) {
+type Rejection = { path: string; reason: FxReason };
+const staleConfirm: Rejection = { path: "/api/v1/trade/actions", reason: "FX_RATE_STALE" };
+
+/** The FX fixtures plus the currency register; the first request to `reject.path` is rejected. */
+function serve(reject?: Rejection) {
   const api = serveFx({});
   const fx = globalThis.fetch;
-  let rejected = !stale;
+  let rejected = !reject;
   const answer = (url: string, init?: RequestInit) => {
     const path = url.split("?")[0] ?? "";
     const currencies = currencyReply(path);
@@ -24,10 +27,10 @@ function serve(stale = false) {
       api.requests.push({ url, body: "" });
       return currencies;
     }
-    if (path === "/api/v1/trade/actions" && !rejected) {
+    if (path === reject?.path && !rejected) {
       rejected = true;
       api.requests.push({ url, body: String(init?.body) });
-      return fxError("FX_RATE_STALE", { currency: "USD", date: "2026-07-01" });
+      return fxError(reject.reason, { currency: "USD", date: "2026-07-01" });
     }
     return fx(url, init);
   };
@@ -79,7 +82,7 @@ it("b7: a USD advance shows the rate and the accounting gross only, and pins the
 });
 
 it("b7: a corrected rate is previewed again with a notice and nothing is posted", async () => {
-  const { previews, requests } = serve(true);
+  const { previews, requests } = serve(staleConfirm);
   await enterUsdAdvance();
   await waitFor(() => expect(confirm().matches(":disabled")).toBe(false));
   fireEvent.click(confirm());
@@ -114,4 +117,11 @@ it("(x1) keeps a previewed USD advance through language, theme and teaching chan
     screen.getByRole("button", { name: label("en", "tadj.confirm") }).matches(":disabled"),
   ).toBe(false);
   expect(requests.slice(before)).toEqual([]);
+});
+
+it("a missing source document is explained with its next step on the action page", async () => {
+  serve({ path: "/api/v1/trade/actions/preview", reason: "FX_ITEM_SOURCE_MISSING" });
+  await enterUsdAdvance();
+  const alert = await screen.findByText("该未结项的原单据缺失。请刷新后重试。");
+  expect(alert.closest("[role=alert]")).not.toBeNull();
 });
