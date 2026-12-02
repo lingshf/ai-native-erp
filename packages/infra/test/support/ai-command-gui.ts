@@ -9,6 +9,8 @@ export const text = aiCommandLabels.zh,
   status = aiStatusLabels.zh;
 /** The "filled by AI" bar on a target page (ai-fill.tsx). */
 export const filledText = "✦ 这些内容由 AI 填写，请核对后保存";
+/** The notice of a hand-off refused while a document is being submitted (ai-fill.tsx). */
+export const lockedText = "AI 内容未填入：当前单据正在提交，完成后请重新填入。";
 
 export const bar = (page: Page) => page.getByRole("dialog", { name: text.title, exact: true });
 export const prompt = (page: Page) => bar(page).getByLabel(text.prompt, { exact: true });

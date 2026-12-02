@@ -12,6 +12,7 @@ import {
   askTyped,
   bar,
   filledText,
+  lockedText,
   openBar,
   status,
   text,
@@ -41,6 +42,37 @@ afterAll(async () => {
   vi.unstubAllEnvs();
   await closeAll(undefined, servers);
 });
+
+/** Records dialog types; accepts them while `seen.accept`, otherwise dismisses them. */
+function recordDialogs(page: Page, accept = false) {
+  const seen = { types: [] as string[], accept };
+  page.on("dialog", (dialog: Dialog) => {
+    seen.types.push(dialog.type());
+    void (seen.accept ? dialog.accept() : dialog.dismiss());
+  });
+  return seen;
+}
+
+/** Previews and confirms the open invoice with its POST held; returns the release. */
+async function postHeld(page: Page, t: T) {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/api\/v1\/trade\/invoices$/u, async (route) => {
+    if (route.request().method() === "POST") await held;
+    await route.continue();
+  });
+  await button(page, t("tinv.preview")).click();
+  await visible(page.getByRole("region", { name: t("tinv.previewTitle") }));
+  await Promise.all([
+    page.waitForRequest(
+      (request) => request.method() === "POST" && /invoices$/u.test(request.url()),
+    ),
+    button(page, t("tinv.confirm")).click(),
+  ]);
+  return release;
+}
 
 const zhRed = (name: string) =>
   ({ launching: harness.launching, phase, log, name, language: "zh", theme: "red" }) as const;
@@ -77,12 +109,8 @@ async function post(page: Page, t: T, previewed = async () => {}) {
 
 test("demo: the AP example fills an unsaved invoice; leave guard, reload and post", async () => {
   await runCase(zhRed("ai-invoice-ap"), async (page, t) => {
-    const dialogs: string[] = [];
-    let leave = (dialog: Dialog) => dialog.dismiss();
-    page.on("dialog", (dialog) => {
-      dialogs.push(dialog.type());
-      void leave(dialog);
-    });
+    const seen = recordDialogs(page),
+      dialogs = seen.types;
     await openBar(page, demo, t);
     await visible(bar(page).getByText(status.demo).first());
     await fillInvoice(page, examples[1], text.AP);
@@ -96,7 +124,7 @@ test("demo: the AP example fills an unsaved invoice; leave guard, reload and pos
     assert.deepEqual(dialogs, ["confirm"]);
     await visible(page.getByText(filledText));
     // A reload (accepted at beforeunload) drops the hand-off and its bar.
-    leave = (dialog) => dialog.accept();
+    seen.accept = true;
     await page.reload();
     assert.ok(dialogs.includes("beforeunload"));
     await visible(button(page, t("tinv.preview")));
@@ -138,12 +166,8 @@ test("demo: a typed USD purchase fills a USD invoice; preview pins the rate and 
 // guard before it writes a hand-off or navigates (D853).
 test("demo: filling an invoice from a dirty AI journal asks first; decline stays, accept fills", async () => {
   await runCase(zhRed("ai-invoice-leave"), async (page, t) => {
-    const dialogs: string[] = [];
-    let leave = (dialog: Dialog) => dialog.dismiss();
-    page.on("dialog", (dialog) => {
-      dialogs.push(dialog.type());
-      void leave(dialog);
-    });
+    const seen = recordDialogs(page),
+      dialogs = seen.types;
     await openBar(page, demo, t);
     await button(await ask(page, examples[0], text.journal), text.fill).click();
     await visible(page.getByText(filledText));
@@ -156,7 +180,7 @@ test("demo: filling an invoice from a dirty AI journal asks first; decline stays
     assert.match(page.url(), /#\/journals\?company=DEFAULT$/u);
     await visible(page.getByText(filledText));
     assert.equal(await date.inputValue(), "2026-01-05");
-    leave = (dialog) => dialog.accept();
+    seen.accept = true;
     await page.keyboard.press("Control+K");
     await fillInvoice(page, examples[1], text.AP);
     assert.deepEqual(dialogs, ["confirm", "confirm"]);
@@ -166,29 +190,11 @@ test("demo: filling an invoice from a dirty AI journal asks first; decline stays
 
 test("demo: while an invoice posts, filling a journal neither asks, leaves nor hands off", async () => {
   await runCase(zhRed("ai-invoice-busy"), async (page, t) => {
-    const dialogs: string[] = [];
-    page.on("dialog", (dialog) => {
-      dialogs.push(dialog.type());
-      void dialog.accept();
-    });
+    const seen = recordDialogs(page, true),
+      dialogs = seen.types;
     await openBar(page, demo, t);
     await fillInvoice(page, examples[1], text.AP);
-    let release = () => {};
-    const held = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    await page.route(/\/api\/v1\/trade\/invoices$/u, async (route) => {
-      if (route.request().method() === "POST") await held;
-      await route.continue();
-    });
-    await button(page, t("tinv.preview")).click();
-    await visible(page.getByRole("region", { name: t("tinv.previewTitle") }));
-    await Promise.all([
-      page.waitForRequest(
-        (request) => request.method() === "POST" && /invoices$/u.test(request.url()),
-      ),
-      button(page, t("tinv.confirm")).click(),
-    ]);
+    const release = await postHeld(page, t);
     await page.keyboard.press("Control+K");
     await button(await ask(page, examples[0], text.journal), text.fill).click();
     await bar(page).waitFor({ state: "detached" });
@@ -203,5 +209,42 @@ test("demo: while an invoice posts, filling a journal neither asks, leaves nor h
       .click();
     await visible(button(page, t("journal.new")));
     assert.equal(await page.getByText(filledText).count(), 0);
+  });
+}, 90_000);
+
+// Review of #602 @ 77cc016: the open editor of the same page and company takes the hand-off in
+// place, so the address (filters included) and history stay; decline and busy change nothing.
+test("demo: on a filtered invoice page, filling stays in place; decline and busy keep it", async () => {
+  await runCase(zhRed("ai-invoice-in-place"), async (page, t) => {
+    const seen = recordDialogs(page, true);
+    const address = `${demo}/#/trade-invoices?company=DEFAULT&side=AP`;
+    await page.goto(address);
+    const depth = await page.evaluate(() => history.length);
+    const fillHere = async () => {
+      await page.keyboard.press("Control+K");
+      await button(await ask(page, examples[1], text.AP), text.fillInvoice).click();
+      await bar(page).waitFor({ state: "detached" });
+      assert.equal(page.url(), address);
+      assert.equal(await page.evaluate(() => history.length), depth);
+    };
+    await fillHere();
+    await visible(page.getByText(filledText));
+    const external = field(page, t("tinv.externalInvoice"));
+    await external.fill("KEEP-1");
+    const asked = seen.types.length;
+    seen.accept = false;
+    await fillHere();
+    assert.deepEqual(seen.types.slice(asked), ["confirm"]);
+    assert.equal(await external.inputValue(), "KEEP-1");
+    seen.accept = true;
+    await fillHere();
+    assert.deepEqual(seen.types.slice(asked), ["confirm", "confirm"]);
+    assert.notEqual(await external.inputValue(), "KEEP-1");
+    const release = await postHeld(page, t);
+    await fillHere();
+    await visible(page.getByText(lockedText));
+    assert.deepEqual(seen.types.slice(asked), ["confirm", "confirm"]);
+    release();
+    await visible(page.getByText(t("tinv.posted"), { exact: false }));
   });
 }, 90_000);

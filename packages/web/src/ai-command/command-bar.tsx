@@ -38,13 +38,15 @@ export default function CommandBar({ language, close }: { language: Language; cl
     if (!company) return;
     const path = candidate.kind === "journal" ? "/journals" : "/trade-invoices";
     const shown = new URLSearchParams(here.search).get("company") ?? intent.companies[0]?.code;
-    // The open editor of the same page and company asks there before replacing (once); any other
-    // target leaves this page, so its guard asks first, and a cancel or busy page stays put (D853).
-    if ((here.pathname !== path || shown !== company) && !mayLeaveGuarded()) return close();
+    // The open editor of the same page and company takes it in place, asking there before replacing
+    // (once) and keeping the address and history; any other target leaves this page, so its guard
+    // asks first, and a cancel or busy page stays put (D853).
+    const samePage = here.pathname === path && shown === company;
+    if (!samePage && !mayLeaveGuarded()) return close();
     if (candidate.kind === "journal")
       offerAiHandoff({ company, page: "journals", draft: candidate.command });
     else offerAiHandoff({ company, page: "tradeInvoices", command: candidate.command });
-    navigate(`${path}?company=${encodeURIComponent(company)}`);
+    if (!samePage) navigate(`${path}?company=${encodeURIComponent(company)}`);
     close();
   }
   function rewrite() {
