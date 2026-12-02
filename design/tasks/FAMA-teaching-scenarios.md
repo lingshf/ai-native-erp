@@ -127,7 +127,9 @@
 
 ### MA-2 “木制收纳盒”
 
-标准：材料 2 kg × 15 = 30，人工 0.5 h × 40 = 20，单位标准成本 50。本月生产 1,000 件，实际耗用材料 2,100 kg、单价 14.5（30,450），人工 520 h、工资率 41（21,320）。预期：材料价格差异 −1,050（有利），材料数量差异 +1,500（不利），人工工资率差异 +520（不利），人工效率差异 +800（不利）。差异分录：借 生产成本 50,000、材料数量差异 1,500、人工工资率差异 520、人工效率差异 800；贷 材料价格差异 1,050、原材料 30,450、应付职工薪酬 21,320（借贷各 52,820）。差异科目由样例生成器在沙盒公司中新建（非内置科目）。
+标准：材料 2 kg × 15 = 30，人工 0.5 h × 40 = 20，单位标准成本 50。本月生产 1,000 件，实际耗用材料 2,100 kg、单价 14.5（30,450），人工 520 h、工资率 41（21,320）。预期：材料价格差异 −1,050（有利），材料数量差异 +1,500（不利），人工工资率差异 +520（不利），人工效率差异 +800（不利）。差异分录：借 生产成本 50,000、材料数量差异 1,500、人工工资率差异 520、人工效率差异 800；贷 材料价格差异 1,050、原材料 30,450、应付职工薪酬 21,320（借贷各 52,820）。差异科目与生产成本、原材料、应付职工薪酬科目由测试经公开 API 在新建公司中建（非内置科目；教学简化：都建为普通、可手工记账的科目，不挂存货或薪酬控制模块）。
+
+尾差例（FAMA-07 用，自编）：产量 1，标准材料 1 kg × 0.005，实际耗用 2 kg × 0.005；标准人工 1 h × 1.00，实际 1 h × 1.00；公司 2 位小数。预期：标准材料成本 0.01（0.005 四舍五入），实际材料成本 0.01，材料数量差异 0.01（(2 − 1) × 0.005 = 0.005 → 0.01），材料价格差异 −0.01（倒挤：0.01 − 0.01 − 0.01），人工两项差异 0、对应行省略。分录：借 生产成本 1.01、材料数量差异 0.01；贷 材料价格差异 0.01、原材料 0.01、应付职工薪酬 1.00（借贷各 1.02）。
 
 ### MA-3 部门分摊
 
@@ -326,9 +328,36 @@ AI 起草预算（演示模式）：目标月 2026-02，语句“按上月实际
 
 ### FAMA-07 标准成本差异
 
-**设计**：差异页输入标准成本卡与实际数 → 只读端点算四项差异与有利 / 不利，并给出第 4 节的差异分录候选，经表单交接填入凭证页。制造费用差异以后。
-**验收**：第 4 节 MA-2 数字与分录逐项相等；零产量、负数输入返回明确问题；`variance` 载荷与 AI 史诗 §2.1 逐键相等。
-**预算**：计算 p95 ≤ 50 ms；页面 chunk ≤ 8,192 B。
+**可派**（AI-05、FAMA-08 已合并；与在途的 FAMA-06 共用 `App.tsx`、导航文案、Worker 接线与解读注册，后合并者 rebase）。新页“标准成本差异”：输入标准成本卡与实际数，算材料价格、数量差异与人工工资率、效率差异，判定有利 / 不利，并把差异分录作为凭证候选填入凭证页；AI 触点为“✦ AI 解读”差异与可能原因（D848）。不加迁移（D863）。制造费用差异以后。
+
+**设计（D863）**
+- **样例文件**：`core/src/textbook/ma2-standard-cost.ts`（第 4 节 MA-2 输入与手算预期，另含尾差例），`textbook/index.ts` 导出；端到端测试、页面“载入教材例题”按钮与慢测试用同一份数（沿用 `ma1-cvp.ts` 与 `cvp-inputs.tsx` 的写法）。
+- **契约**：新子路径 `@erp/core/contracts/variance`（新文件 `core/src/contracts/variance.ts`，`core/package.json` 的 `exports` 加一行，不进 barrel，D814；沿用 FAMA-08 `contracts/budgets.ts` 的做法）；OpenAPI 追加到 `openapi/management-accounting.ts`。
+- **纯计算**：`core/src/domain/standard-cost.ts`。数量、单价为十进制字符串，> 0，≤ 4 位小数，≤ 1,000,000,000；产量为正整数 ≤ 1,000,000。全部用 BigInt 定点运算（不用浮点），金额四舍五入（半数进位）到公司小数位。为保证分录平衡，按以下顺序：
+  - 标准数量 SQ = 产量 × 单位标准用量，标准工时 SH = 产量 × 单位标准工时；
+  - 实际材料成本 = round(AQ × AP)，标准材料成本 = round(SQ × SP)，材料数量差异 = round((AQ − SQ) × SP)，**材料价格差异 = 实际材料成本 − 标准材料成本 − 数量差异**（倒挤）；
+  - 人工同理：实际人工成本 = round(AH × AR)，标准人工成本 = round(SH × SR)，效率差异 = round((AH − SH) × SR)，**工资率差异 = 实际 − 标准 − 效率差异**；
+  - 符号：正数为不利（实际高于标准），负数为有利，0 为持平（与 D861 同规则）。
+  任一金额超过 `Number.MAX_SAFE_INTEGER` 个最小单位返回 `amount_too_large`。
+- **只读端点** `POST /api/v1/ma/variance`（D844，零写入）：`{ company, date, inputs, accounts }`，`accounts` 指定 7 个科目：生产成本、原材料、应付职工薪酬与四个差异科目。服务 `core/src/application/management-accounting/variance.ts`（`VarianceService`），存储只读科目表，不加新存储文件；路由新文件 `infra/src/http/ma-variance.ts`，在 `http/management-accounting.ts` 里加一行 `registerVarianceRoutes`（同 `registerBudgetRoutes`）。返回四项差异、判定与凭证候选（`JournalDraftDto`，日期为输入日期）：借 生产成本（标准材料 + 标准人工），不利差异记借方、有利差异记贷方，贷 原材料（实际材料成本）、应付职工薪酬（实际人工成本）；金额为 0 的差异行省略；摘要写“标准成本差异：产量 N”。
+- **问题码**（400）：`units_not_positive`（产量 ≤ 0 或非整数）、`input_not_positive`、`too_many_decimals`、`input_too_large`、`amount_too_large`、`duplicate_account`（7 个科目须两两不同）、`account`（科目不存在或未启用）与 `manual`（控制科目或不允许手工记账）——后两个与凭证预览**同一判断、同一原因码**（`core/src/domain/journal-plan-lines.ts` 的 `checkedBusinessLine`），不放宽凭证校验，保证候选能原样通过凭证预览、确认。日期只校验格式；期间是否开放由凭证页原有的期间检查负责。
+- **页面** `/management/variance`（`web/src/management/Variance.tsx` 及同目录新文件，懒加载，沿用 `Cvp.tsx` 的拆法）：公司选择复用 `_company-selector`；标准成本卡、实际数两张卡片，“载入教材例题”填入 MA-2；7 个科目选择框只列启用、可手工记账的科目；结果表四项差异 + 判定（文字加颜色，不只靠颜色）；“填入凭证（不保存）”用现有交接 `offerAiHandoff({ page: "journals", ... })`（D835），**不改 `ai-handoff.ts` 的类型**。导航链接放在管理会计链接末尾（预算与实际之后；FAMA-06 若先合并，排在它之后）。
+- **AI 解读**：新范围 `variance`，沿用 `cvp` 的轻形状（`inputs` 为字符串字典），服务端只接受格式合法的输入并重算；新文件 `core/src/application/ai-interpret-scopes/variance.ts`；载荷严格按 AI 史诗 §2.1 的 FAMA-07 `variance` 行：标准成本卡、实际数、四项差异与判定，**不发**科目、公司名或其他账簿数据；1 组。
+
+**冲突域**：上面的新文件；`core/package.json` 的 `exports` 加一行；`application/index.ts`、`domain/index.ts`、`textbook/index.ts` 各加一行导出；`openapi/management-accounting.ts`、`http/management-accounting.ts` 只追加；`use-cases.ts` 加 `variance` 服务；Worker 接线只追加：`infra/src/workers/entry.ts`（`new VarianceService(store)`）与 `infra/src/workers/executor.ts`（`variance: { calculate: bind("variance", "calculate") }`）；解读注册四个文件只追加：`contracts/ai-interpret.ts`（范围联合加 `variance`）、`ai-interpret-scopes/index.ts`、`core/src/application/ai-interpret.ts` 的 `baseInstructions` 穷举映射（加 `variance` 一条）、`web/src/ai-interpret/interpret-labels.ts`；`web/src/App.tsx`（一个懒加载路由 + 一个导航链接）与 `web/src/ui/labels.ts`（`shell.variance` 中英两条）。**碰 `App.tsx`、导航、Worker 接线与解读注册**：与在途的 FAMA-06 共用这些文件，只追加，后合并者 rebase。不碰 `ai-handoff.ts`、凭证页、迁移、AI 模式枚举与 `demo-ai-scripts.ts`（演示解读走 AI-04 的通用演示讲解）。新测试：`infra/test/scenarios/textbook/ma2-standard-cost.test.ts`、`core/test/domain/standard-cost.test.ts`、`infra/test/http/ma-variance.test.ts`、`infra/test/http/variance-gui.slow.test.ts`、`infra/test/application/ai-interpret-variance.test.ts`、Web 单测；分片权重只叠加新键。
+
+**验收标准**
+1. 端到端（`ma2-standard-cost.test.ts`）：新建公司，只用公开 HTTP API 建 7 个科目；用样例文件的 MA-2 输入调用端点：材料价格差异 −1,050.00 有利、数量差异 1,500.00 不利、工资率差异 520.00 不利、效率差异 800.00 不利；候选为借 生产成本 50,000.00、材料数量差异 1,500.00、人工工资率差异 520.00、人工效率差异 800.00，贷 材料价格差异 1,050.00、原材料 30,450.00、应付职工薪酬 21,320.00，借贷各 52,820.00；候选经凭证预览、确认过账后，试算表各科目与上述金额相等。
+2. 尾差与平衡：第 4 节尾差例逐项相等（材料价格差异 −0.01、数量差异 0.01、人工差异行省略，借贷各 1.02）；纯函数单测另对 200 组固定种子的随机输入断言借贷相等、四项差异之和 = 实际总成本 − 标准总成本。
+3. 判定：某项差异为 0 时判定“持平”、分录无该行；全部差异为 0 时候选只有借 生产成本、贷 原材料与应付职工薪酬。
+4. 问题码各有一例，返回 400 与对应的码：产量 0、产量 1.5、单价 −1、5 位小数、超上限输入、结果超安全整数、两个科目相同、科目不存在（`account`）、停用科目（`account`）、控制科目（`manual`）；问题码与对同一科目直接调用凭证预览所得原因码相同。
+5. 零写入：端点与 AI 解读调用前后全部表内容哈希相等，且受跟踪连接的 `total_changes()` 不变（AI 史诗 §2 第 5 条）。
+6. `variance` 载荷与 §2.1 逐键、含嵌套相等，不含科目代码与公司名；格式不合法的 `inputs`（多键、缺键、非数字）返回 `invalid` 且假适配器调用次数 0。
+7. 慢测试（`AI_PROVIDER=demo`）：打开页面、点“载入教材例题”，看到四项差异与判定；选 7 个科目、点“填入凭证（不保存）”，凭证页显示候选且未保存；从点“填入”之前到落在凭证页、点保存之前，内容哈希与 `total_changes()` 都不变；保存、确认后试算表数相等；回到本页点“✦ AI 解读”显示演示讲解。
+8. 键盘：各输入、科目选择、“载入教材例题”“填入”“AI 解读”按钮可用 Tab 到达、Enter 触发；中英文案齐全；有利 / 不利 / 持平不只用颜色区分。
+9. 耗时：端到端 ≤ 10 s，慢测试 ≤ 60 s，都进 Full。
+
+**预算**：端点 p95 ≤ 50 ms（D797 账套，含科目校验），基准放 `infra/bench/ma-variance.ts`。页面 chunk ≤ 8,192 B gz；首屏 ≤ +120 B gz（一个路由 + 一个导航链接，D857 先例）；解读面板路由 ≤ +500 B；其余路由 ±0，超出按 D454 在 PR 中逐项说明。**需要 R3**：中、英各一张差异结果（MA-2 四项）、候选已填入凭证页（未保存）、AI 解读面板的截图。
 
 ### FAMA-08 预算与实际
 

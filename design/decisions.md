@@ -892,3 +892,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D860 | 表 | AI-05 实现取舍：① 契约为子路径导出 `@erp/core/contracts/insights`（不进首屏） | [design/tasks/S37.md:57](tasks/S37.md) |
 | D861 | 表 | FAMA-08 细化：① 迁移 033 建 `ma_budget_months`（修订号）与 `ma_budget_li`… | [design/tasks/S37.md:58](tasks/S37.md) |
 | D862 | 表 | FAMA-06 细化：① 部门损益列集合 = 启用值 ∪ 当月有发生额的已停用值（历史列标“已停用”），另加“未分配”，… | [design/tasks/S37.md:59](tasks/S37.md) |
+| D863 | 表 | FAMA-07 细化：① 新子路径 `@erp/core/contracts/variance`，纯计算 `domain`… | [design/tasks/S37.md:60](tasks/S37.md) |
