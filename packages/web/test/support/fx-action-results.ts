@@ -1,6 +1,7 @@
 import {
   tradeActionCommandSchema,
   type TradeActionCommandDto,
+  type TradeActionPreviewDto,
 } from "@erp/core/contracts/trade-documents";
 import type { OpenItem } from "./fx-interim-fixtures.ts";
 import { usdRate } from "./fx-amounts-fixtures.ts";
@@ -17,7 +18,8 @@ const share = (item: OpenItem, realized: number) => ({
   unrealizedAccMinor: 0,
   realizedAccMinor: realized,
 });
-const settle = (item: OpenItem, paid: number, status: OpenItem["status"]) => {
+type Status = TradeActionPreviewDto["changes"][number]["after"]["status"];
+const settle = (item: OpenItem, paid: number, status: Status) => {
   const remainingGross = item.remainingGross - paid;
   const segments = item.segments.map((segment) => ({ ...segment, remainingGross }));
   return { ...item, status, segments, remainingGross, remainingNet: remainingGross };
