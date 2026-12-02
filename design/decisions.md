@@ -881,3 +881,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D849 | 表 | AI-01 实现取舍：① `AI_PROVIDER` 省略、空或 `copilot` 为 Copilot，`demo` … | [design/tasks/S37.md:46](tasks/S37.md) |
 | D850 | 表 | FAMA-02a 实现取舍：① `ledger_companies.sandbox` 为 0/1 整数，默认 0（迁移 … | [design/tasks/S37.md:47](tasks/S37.md) |
 | D851 | 表 | AI-02 实现取舍：① 发票候选的 `externalInvoice` 取 `AI-<文档 id>`（规格写空串，但发… | [design/tasks/S37.md:48](tasks/S37.md) |
+| D852 | 表 | AI-04 实现取舍：① “✦ AI 解读”挂在总账报表页（`/ledger-reports`）筛选栏“刷新”旁，而非 … | [design/tasks/S37.md:49](tasks/S37.md) |

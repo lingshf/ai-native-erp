@@ -9,6 +9,13 @@ import { InvalidReportAlert, ReportFilterBar } from "./report-filter-bar.tsx";
 import { isValidReportParams, reportSearch } from "./report-params.ts";
 import { ReportContent } from "./report-content.tsx";
 import type { T } from "./types.ts";
+import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
+
+/** AI-04 (D852): the report's stage, already validated by `isValidReportParams`. */
+const statementsScope = (stage: string) => ({
+  kind: "statements" as const,
+  stage: stage as "unadjusted" | "adjusted" | "postClosing",
+});
 
 function useLedgerPeriods(company: CompanyDto, params: URLSearchParams) {
   const periods = useInfiniteQuery({
@@ -66,6 +73,9 @@ export function CompanyReports({
       ...fields,
     });
   const ledger = location.pathname === "/ledger";
+  // D852 ①: a pinned (watermarked) report may show older figures than the current balances AI
+  // reads, so interpretation is offered only on the live report.
+  const interpretable = !ledger && valid && !params.has("watermark");
   const refresh = () => {
     setConflict(null);
     void client.resetQueries({ queryKey: ["ledger-live", company.code] });
@@ -88,6 +98,17 @@ export function CompanyReports({
         stage={stage}
         change={change}
         onRefresh={refresh}
+        aiAction={
+          interpretable &&
+          month && (
+            <InterpretButton
+              key={`${month}:${stage}`}
+              target={{ company: company.code, month, scope: statementsScope(stage) }}
+              teaching={preferences.teaching}
+              language={preferences.language}
+            />
+          )
+        }
         t={t}
       />
       {periods.isError && (

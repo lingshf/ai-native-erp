@@ -3,6 +3,7 @@ import type { AiIntentContext } from "@erp/core/domain";
 import {
   demoIntentScripts,
   demoIntentUnsupported,
+  demoInterpretAnswer,
   demoLanguage,
   demoScripts,
   demoUnsupported,
@@ -14,6 +15,7 @@ type CompletionInput = Parameters<AiPort["complete"]>[0];
  * D849: `AI_PROVIDER=demo`. Scripted, deterministic and offline: it never creates an SDK client and
  * reads only the prompt, the mode and `context.period.month` (to date the candidate in that month).
  * In intent mode (D851) it also picks the party and product codes from the context it was given.
+ * In interpret mode (D852) it returns fixed text chosen only by `context.language` and `teaching`.
  */
 export class DemoAiAdapter implements AiPort {
   private busy = false;
@@ -38,6 +40,7 @@ export class DemoAiAdapter implements AiPort {
 
 export function demoAnswer(input: CompletionInput): string {
   if (input.mode === "intent") return demoIntentAnswer(input.prompt, input.context);
+  if (input.mode === "interpret") return demoInterpretAnswer(input.context);
   const { mode, prompt, context } = input;
   const language = demoLanguage(prompt);
   const script = demoScripts.find((item) => item.match.test(prompt));

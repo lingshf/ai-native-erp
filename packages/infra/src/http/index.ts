@@ -11,6 +11,7 @@ import type {
   ApplicationServices,
   AiAssistantService,
   AiIntentService,
+  AiInterpretService,
 } from "@erp/core/application";
 import { registerDimensionRoutes } from "./dimensions.ts";
 import { registerJournalRoutes } from "./journals.ts";
@@ -19,6 +20,7 @@ import { registerReportRoutes } from "./reports.ts";
 import { registerPeriodCloseRoutes } from "./period-close.ts";
 import { registerAiRoutes } from "./ai-assistant.ts";
 import { registerAiIntentRoute } from "./ai-intent.ts";
+import { registerAiInterpretRoute } from "./ai-interpret.ts";
 import { registerTradeRoutes } from "./trade-master.ts";
 import { registerTradeDocumentRoutes } from "./trade-documents.ts";
 import { registerTradeQuoteRoutes } from "./trade-document-quotes.ts";
@@ -75,6 +77,8 @@ export interface CreateApiOptions {
   readonly aiProvider?: "off" | "copilot" | "demo";
   /** AI-02: `POST /api/v1/ai/intent`; composed on the assistant's adapter (D851). */
   readonly aiIntent?: AiIntentService;
+  /** AI-04: `POST /api/v1/ai/interpret`; composed on the same adapter (D852). */
+  readonly aiInterpret?: AiInterpretService;
   /** Factory-only test seam. The CLI never registers extra routes. */
   readonly registerTestRoutes?: (server: FastifyInstance) => void | Promise<void>;
 }
@@ -158,10 +162,18 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
     registerBusinessRoutes(server, options.events, boundary);
     registerReportRoutes(server, options.reports, boundary);
     registerPeriodCloseRoutes(server, options.closing, boundary);
-    registerAiRoutes(server, options.assistant, boundary, options.aiProvider, !!options.aiIntent);
+    registerAiRoutes(
+      server,
+      options.assistant,
+      boundary,
+      options.aiProvider,
+      !!options.aiIntent,
+      !!options.aiInterpret,
+    );
     // AC9: intent is served exactly when `/ai/status` lists it; otherwise the route answers 503.
     const intentOn = !!options.assistant && options.aiProvider !== "off";
     registerAiIntentRoute(server, intentOn ? options.aiIntent : undefined, boundary);
+    registerAiInterpretRoute(server, intentOn ? options.aiInterpret : undefined, boundary);
     registerTradeDocumentRoutes(server, options.tradeDocs, boundary);
     registerTradeQuoteRoutes(server, options.tradeQuotes, boundary);
     registerInventoryRoutes(server, options.inventory, boundary);

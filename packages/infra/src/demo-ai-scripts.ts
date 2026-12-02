@@ -119,3 +119,24 @@ export function demoIntentUnsupported(language: DemoLanguage): string {
       : "Demo mode Ask AI only supports these examples: ";
   return `${lead}${aiIntentDemoExamples[language].join(language === "zh" ? "；" : "; ")}`;
 }
+
+/** AI-04 (D836): the fixed demo interpretation, in the requested language, with the teaching section. */
+const demoInterpret: Record<DemoLanguage, { text: string; principles: string }> = {
+  zh: {
+    text: "演示解读：这是演示模式的固定文字，不是对本月数字的真实分析。利润等于本月收入减费用；资产负债表上，资产等于负债加所有者权益，本月利润会增加权益。与上月相比，请看各报表分组“本期”列的变化最大的几项。",
+    principles:
+      "会计原理：权责发生制——收入在赚取时、费用在发生时确认，与收付现金的时间无关；借贷记账法保证每笔凭证借贷相等，所以试算平衡。",
+  },
+  en: {
+    text: "Demo interpretation: this is fixed demo text, not a real analysis of this month's numbers. Profit is this month's revenue less expenses; on the balance sheet, assets equal liabilities plus equity, and this month's profit adds to equity. To compare with last month, look at the report groups whose activity changed most.",
+    principles:
+      "Accounting principles: accrual basis — revenue is recognised when earned and expenses when incurred, whenever cash moves; double entry keeps every journal's debits equal to its credits, so the trial balance agrees.",
+  },
+};
+export function demoInterpretAnswer(context: {
+  readonly language: DemoLanguage;
+  readonly teaching: boolean;
+}): string {
+  const script = demoInterpret[context.language];
+  return context.teaching ? `${script.text}\n\n${script.principles}` : script.text;
+}

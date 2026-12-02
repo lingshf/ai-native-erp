@@ -1,8 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import { aiDemoExamples, errorSchema } from "@erp/core/contracts";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
-import { DemoAiAdapter } from "../../src/demo-ai.ts";
-import { aiHttpFixture } from "../support/ai-http.ts";
+import { aiHttpFixture, holdable } from "../support/ai-http.ts";
 
 // AI-02 AC9 (D851): draft, explain and intent share the adapter's single call slot.
 let fixture: Awaited<ReturnType<typeof aiHttpFixture>> | undefined;
@@ -11,33 +10,6 @@ afterEach(async () => {
   fixture = undefined;
 });
 
-/** A demo adapter that holds the next call open until `release()`. */
-function holdable() {
-  let hold = false;
-  let release = () => {};
-  let started = () => {};
-  const adapter = new DemoAiAdapter({
-    pause: () =>
-      hold
-        ? new Promise<void>((resolve) => {
-            release = resolve;
-            started();
-          })
-        : Promise.resolve(),
-  });
-  return {
-    adapter,
-    /** Holds the next call; resolves once it is in the slot. */
-    holdNext() {
-      hold = true;
-      return new Promise<void>((resolve) => (started = resolve));
-    },
-    release() {
-      hold = false;
-      release();
-    },
-  };
-}
 const body = (prompt: string) => ({ company: "AI", month: "2026-01", prompt });
 const draft = body(aiDemoExamples.en[0]);
 const intent = body(aiIntentDemoExamples.en[0]);

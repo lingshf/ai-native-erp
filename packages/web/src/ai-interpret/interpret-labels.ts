@@ -1,0 +1,53 @@
+// AI-04 (D836, D852): interpret panel wording. Only the lazy panel imports this, so the first screen
+// and the report route stay within budget; the button's own two words live in interpret-button.tsx.
+// Each scope's disclosure matches its §2.1 whitelist row (D832) field for field.
+export const interpretLabels = {
+  zh: {
+    title: "✦ AI 解读",
+    collapse: "收起",
+    empty: "点击“解读”，AI 会用文字说明本页数字；可先写一个追问。",
+    question: "追问（可空，至多 500 字）",
+    send: "解读",
+    demoSend: "生成演示解读",
+    cancel: "取消",
+    answer: "解读",
+    boundary: "仅为文字说明，不会修改任何数据；AI 可能出错。",
+    invalid: "本页数据无法解读：",
+    issues: { scope_too_large: "数据超出解读范围上限" } as Record<string, string>,
+    demoScope: "演示 AI 不访问网络，数据不离开本机；回答为固定脚本。",
+    scopes: {
+      statements: {
+        summary: "本次发送给 AI 的数据：本页各报表分组的合计与利润",
+        detail:
+          "你的追问（原文，至多 500 字）、教学模式开关与界面语言；公司代码、名称、本位币与金额小数位；所选月份与上月；试算阶段；各报表分组的期初、本期、期末合计（至多 30 组）；本月与上月利润。不发科目明细、凭证与往来单位。",
+      },
+    },
+  },
+  en: {
+    title: "✦ AI interpretation",
+    collapse: "Collapse",
+    empty:
+      "Choose “Interpret” and AI explains this page's figures in words; you can add a question first.",
+    question: "Follow-up question (optional, up to 500 characters)",
+    send: "Interpret",
+    demoSend: "Run demo interpretation",
+    cancel: "Cancel",
+    answer: "Interpretation",
+    boundary: "Text only; it never changes any data. AI can be wrong.",
+    invalid: "This page cannot be interpreted:",
+    issues: { scope_too_large: "the data exceeds the interpretation limit" } as Record<
+      string,
+      string
+    >,
+    demoScope:
+      "Demo AI makes no network calls; data stays on this machine and answers are scripted.",
+    scopes: {
+      statements: {
+        summary: "Data sent to AI: this page's report-group totals and profit",
+        detail:
+          "Your question (verbatim, up to 500 characters), the teaching-mode flag and the interface language; company code, name, currency and amount scale; the selected month and the month before; the trial stage; each report group's opening, activity and closing totals (up to 30 groups); profit for this month and the month before. No account detail, journals or parties are sent.",
+      },
+    },
+  },
+} as const;
+export type InterpretText = (typeof interpretLabels)["zh" | "en"];

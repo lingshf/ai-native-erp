@@ -219,5 +219,9 @@
   "packages/infra/test/fx-ageing-accounting.test.ts": 1800,
   "packages/infra/test/http/fx-ageing-accounting.test.ts": 3500,
   "packages/web/test/fx-ageing-accounting.test.tsx": 1100,
-  "packages/web/test/fx-revaluations.test.tsx": 2700
+  "packages/web/test/fx-revaluations.test.tsx": 2700,
+  "packages/infra/test/application/ai-interpret-payload.test.ts": 6469,
+  "packages/infra/test/http/ai-interpret.test.ts": 5526,
+  "packages/web/test/ai-interpret-panel.test.tsx": 922,
+  "packages/infra/test/http/ai-interpret-gui.slow.test.ts": 25000
 }

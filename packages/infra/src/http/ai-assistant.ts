@@ -10,19 +10,26 @@ import {
 import type { LocalFinanceBoundary } from "./legacy.ts";
 import { httpError } from "./errors.ts";
 type AiInput = Parameters<AiAssistantService["draft"]>[0];
-/** One AI POST endpoint: JSON body, no query, 503 without a service, cancelled when the client leaves. */
-export function registerAiPost(
+type BodySchema<I> = {
+  safeParse(body: unknown): { success: true; data: I } | { success: false };
+};
+/**
+ * One AI POST endpoint: JSON body, no query, 503 without a service, cancelled when the client
+ * leaves. The body is `aiRequestSchema` unless the endpoint has its own `schema` (AI-04, D852).
+ */
+export function registerAiPost<I = AiInput>(
   server: FastifyInstance,
   boundary: LocalFinanceBoundary,
   action: string,
-  run: ((input: AiInput, signal: AbortSignal) => Promise<unknown>) | undefined,
+  run: ((input: I, signal: AbortSignal) => Promise<unknown>) | undefined,
+  schema: BodySchema<I> = aiRequestSchema as unknown as BodySchema<I>,
 ) {
   server.all(`/api/v1/ai/${action}`, async (request, reply) => {
     boundary.assert(request, reply, ["POST"]);
     if (request.headers["content-type"]?.split(";")[0]?.trim() !== "application/json")
       throw httpError(415);
     if (Object.keys(request.query ?? {}).length) throw httpError(400);
-    const input = aiRequestSchema.safeParse(request.body);
+    const input = schema.safeParse(request.body);
     if (!input.success) throw httpError(400);
     if (!run) throw httpError(503);
     const controller = new AbortController();
@@ -43,10 +50,19 @@ export function registerAiRoutes(
   boundary: LocalFinanceBoundary,
   provider: AiStatusDto["provider"] = service ? "copilot" : "off",
   intent = false,
+  interpret = false,
 ) {
   const status = aiStatusSchema.parse(
     service && provider !== "off"
-      ? { provider, modes: ["draft", "explain", ...(intent ? ["intent"] : [])] }
+      ? {
+          provider,
+          modes: [
+            "draft",
+            "explain",
+            ...(intent ? ["intent"] : []),
+            ...(interpret ? ["interpret"] : []),
+          ],
+        }
       : { provider: "off", modes: [] },
   );
   server.all("/api/v1/ai/status", async (request, reply) => {

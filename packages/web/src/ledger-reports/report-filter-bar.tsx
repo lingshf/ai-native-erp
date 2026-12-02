@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { PeriodDto } from "@erp/core/contracts/master-data";
 import type { MasterDataFailure } from "../master-data-client.ts";
 import { MessageBar } from "../ui/components/index.tsx";
@@ -17,6 +18,7 @@ export function ReportFilterBar({
   stage,
   change,
   onRefresh,
+  aiAction,
   t,
 }: {
   months: PeriodDto[];
@@ -29,6 +31,7 @@ export function ReportFilterBar({
   stage: string;
   change: Change;
   onRefresh: () => void;
+  aiAction?: ReactNode;
   t: T;
 }) {
   return (
@@ -52,6 +55,7 @@ export function ReportFilterBar({
         <button type="button" className="btn btn-secondary" onClick={onRefresh}>
           {t("ledger.refresh")}
         </button>
+        {aiAction}
       </div>
     </div>
   );

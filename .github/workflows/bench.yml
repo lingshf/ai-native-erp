@@ -228,6 +228,9 @@ jobs:
       - name: Legacy reconciliation with the FX schema (FX-10a F5)
         if: steps.gate.outputs.run == 'true'
         run: node packages/infra/bench/reconciliation.ts artifacts/ci/fx-legacy-reconciliation.json
+      - name: AI-04 statements interpret context on the D797 ledger (AC4)
+        if: steps.gate.outputs.run == 'true'
+        run: node packages/infra/bench/ai-interpret.ts artifacts/ci/fx-ai-interpret.json
       - uses: actions/upload-artifact@v7
         if: always() && steps.gate.outputs.run == 'true'
         with:

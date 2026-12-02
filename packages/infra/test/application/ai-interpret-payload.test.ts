@@ -1,0 +1,102 @@
+import { afterEach, expect, it } from "vitest";
+import { interpretInstruction } from "@erp/core/application";
+import { DemoAiAdapter } from "../../src/demo-ai.ts";
+import { aiHttpFixture } from "../support/ai-http.ts";
+import { copilotPort, recordingPort, type AiCall } from "../support/ai-intent.ts";
+import { askInterpret, interpretBody, postTwoMonths } from "../support/ai-interpret.ts";
+
+// AI-04 AC1/AC2 (D832 §2.1 AI-04 row, D836, D852): exactly this leaves for the model, in both modes.
+let fixture: Awaited<ReturnType<typeof aiHttpFixture>> | undefined;
+afterEach(async () => {
+  await fixture?.close();
+  fixture = undefined;
+});
+
+const modes = {
+  demo() {
+    const recorded = recordingPort(new DemoAiAdapter());
+    return { ...recorded, provider: "demo" as const, sent: () => recorded.calls.at(-1) };
+  },
+  copilot() {
+    const copilot = copilotPort("Synthetic interpretation.");
+    const recorded = recordingPort(copilot.port);
+    return { ...recorded, provider: "copilot" as const, sent: copilot.payload };
+  },
+};
+async function ledger(mode: keyof typeof modes) {
+  const adapter = modes[mode]();
+  fixture = await aiHttpFixture(adapter.port, adapter.provider);
+  await postTwoMonths(fixture);
+  return { target: fixture, adapter };
+}
+
+const group = (reportGroup: string, opening: number, activity: number, closing: number) => ({
+  reportGroup,
+  opening,
+  activity,
+  closing,
+});
+/** Hand-written from the §2.1 AI-04 row; minor units at scale 2. Nothing else may be sent. */
+const expected = (teaching: boolean, prompt: string): AiCall => ({
+  mode: "interpret",
+  prompt,
+  instruction: interpretInstruction(teaching),
+  context: {
+    scope: "statements",
+    teaching,
+    language: "en",
+    company: { code: "AI", name: "Synthetic", currency: "CNY", scale: 2 },
+    month: "2026-02",
+    previousMonth: "2026-01",
+    stage: "adjusted",
+    groups: [
+      group("capital", 0, 0, 0),
+      group("cash", 500000, -300000, 200000),
+      group("operatingExpense", 0, 300000, 300000),
+      group("otherLiabilities", 0, 0, 0),
+      group("prepayments", 0, 0, 0),
+      group("retainedEarnings", 0, 0, 0),
+      group("sales", 500000, 0, 500000),
+    ],
+    profit: { month: -300000, previousMonth: 500000 },
+  },
+});
+
+for (const mode of ["demo", "copilot"] as const)
+  it(`${mode}: sends exactly the hand-written statements payload, question and teaching flag (AC1)`, async () => {
+    const { target, adapter } = await ledger(mode);
+    const body = interpretBody({ language: "en", teaching: true, question: "  Why a loss?\n" });
+    expect(await askInterpret(target, body)).toMatchObject({ status: "answer" });
+    expect(adapter.calls).toEqual([expected(true, "Why a loss?")]);
+    expect(adapter.sent()).toEqual(expected(true, "Why a loss?"));
+  }, 60_000);
+
+it("asks for the principles section only in teaching mode and still answers without it (AC2)", async () => {
+  const { target, adapter } = await ledger("demo");
+  for (const teaching of [true, false]) {
+    const result = await askInterpret(target, interpretBody({ language: "en", teaching }));
+    expect(result.status).toBe("answer");
+    expect(adapter.calls.at(-1)).toEqual(expected(teaching, ""));
+  }
+  const [on, off] = adapter.calls.map((call) =>
+    call.mode === "interpret" ? call.instruction : "",
+  );
+  expect(on).toContain("Accounting principles");
+  expect(off).not.toContain("Accounting principles");
+  expect(off).not.toContain("会计原理");
+}, 60_000);
+
+it("sends null for the previous month when the ledger has no period before", async () => {
+  const { target, adapter } = await ledger("demo");
+  await askInterpret(
+    target,
+    interpretBody({ month: "2026-01", scope: { kind: "statements", stage: "postClosing" } }),
+  );
+  const call = adapter.calls[0];
+  expect(call?.mode === "interpret" && call.context).toMatchObject({
+    month: "2026-01",
+    previousMonth: null,
+    stage: "postClosing",
+    profit: { month: 500000, previousMonth: null },
+  });
+}, 60_000);

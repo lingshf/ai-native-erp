@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import Database from "better-sqlite3";
-import { vi } from "vitest";
+import { expect, vi } from "vitest";
 
 /**
  * D832 zero-write evidence (test-only). `hash` covers every table in the file: all columns, rows in
@@ -87,4 +87,15 @@ export function snapshotCompanyDb(filename: string): CompanyDbSnapshot {
 export function writesBetween(before: CompanyDbSnapshot, after: CompanyDbSnapshot) {
   const changed = [...after.changes].filter(([db, n]) => n !== (before.changes.get(db) ?? 0n));
   return { contentChanged: before.hash !== after.hash, connectionsWithChanges: changed.length };
+}
+
+/** D832: `work` leaves the file byte-identical and no tracked connection changed a row. */
+export async function expectNoWritesTo(filename: string, work: () => Promise<void>) {
+  const before = snapshotCompanyDb(filename);
+  expect(before.changes.size).toBeGreaterThan(0);
+  await work();
+  expect(writesBetween(before, snapshotCompanyDb(filename))).toEqual({
+    contentChanged: false,
+    connectionsWithChanges: 0,
+  });
 }

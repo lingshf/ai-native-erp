@@ -9,11 +9,7 @@ import {
 import { CopilotAiAdapter } from "../../src/copilot-ai.ts";
 import { DemoAiAdapter, demoAnswer } from "../../src/demo-ai.ts";
 import { aiHttpFixture } from "../support/ai-http.ts";
-import {
-  snapshotCompanyDb,
-  trackSqliteConnections,
-  writesBetween,
-} from "../support/company-db-snapshot.ts";
+import { expectNoWritesTo, trackSqliteConnections } from "../support/company-db-snapshot.ts";
 import { fakeCopilotRuntime } from "../support/copilot-runtime-fake.ts";
 
 let tracker: ReturnType<typeof trackSqliteConnections>;
@@ -35,15 +31,8 @@ const rent = (language: "zh" | "en") => ({
 
 /** D832: every AI round trip leaves the company database byte-identical and untouched. */
 async function expectNoWrites(work: () => Promise<void>) {
-  const target = fixture;
-  if (!target) throw new Error("fixture");
-  const before = snapshotCompanyDb(target.filename);
-  expect(before.changes.size).toBeGreaterThan(0);
-  await work();
-  expect(writesBetween(before, snapshotCompanyDb(target.filename))).toEqual({
-    contentChanged: false,
-    connectionsWithChanges: 0,
-  });
+  if (!fixture) throw new Error("fixture");
+  await expectNoWritesTo(fixture.filename, work);
 }
 
 it("demo drafts a previewed candidate, lists examples for other prompts and explains, writing nothing", async () => {
@@ -83,7 +72,10 @@ it("demo drafts a previewed candidate, lists examples for other prompts and expl
     expect(text.text).toMatch(/^Demo explanation: paying rent/);
   });
   const status = await fetch(`${demo.base}/api/v1/ai/status`);
-  expect(await status.json()).toEqual({ provider: "demo", modes: ["draft", "explain", "intent"] });
+  expect(await status.json()).toEqual({
+    provider: "demo",
+    modes: ["draft", "explain", "intent", "interpret"],
+  });
 });
 
 it("returns 409 to a second demo request while the first is still running", async () => {
@@ -127,6 +119,6 @@ it("copilot mode reads the same context and writes nothing either", async () => 
   });
   expect(await (await fetch(`${copilot.base}/api/v1/ai/status`)).json()).toEqual({
     provider: "copilot",
-    modes: ["draft", "explain", "intent"],
+    modes: ["draft", "explain", "intent", "interpret"],
   });
 });

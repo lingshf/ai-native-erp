@@ -18,6 +18,7 @@ const subpaths = {
 const domainContracts = [
   "ai-assistant",
   "ai-intent",
+  "ai-interpret",
   "business-events",
   "dimensions",
   "fx",
