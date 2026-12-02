@@ -111,7 +111,8 @@ export const inventoryEn = {
   "inv.count.simulatedBanner":
     "Simulated approval: single-user system; preparer and approver are two simulated roles of the same operator, not independent authorization.",
   "inv.count.acknowledge": "I understand this approval is simulated",
-  "inv.count.summary": "{differences} differences · journal {total}",
+  "inv.count.summary":
+    "Shortage {shortage} lines, cost {shortageCost} · surplus {surplus} lines, cost {surplusCost}",
   "inv.count.noJournal": "No journal: nothing carries cost.",
   "inv.count.stale": "The count changed; check the new preview and retry.",
   "inv.count.more": "and {n} more",
@@ -241,7 +242,8 @@ export const inventoryZh: Record<keyof typeof inventoryEn, string> = {
   "inv.count.simulatedBanner":
     "模拟批准：本系统单人使用，制单与批准由同一操作者以两个模拟角色完成，不代表独立人员的授权。",
   "inv.count.acknowledge": "我理解这是模拟批准",
-  "inv.count.summary": "差异 {differences} 行 · 凭证合计 {total}",
+  "inv.count.summary":
+    "盘亏 {shortage} 行，成本 {shortageCost} · 盘盈 {surplus} 行，成本 {surplusCost}",
   "inv.count.noJournal": "无成本差异，不生成凭证。",
   "inv.count.stale": "盘点单已变化，请查看新的预览后重试。",
   "inv.count.more": "另有 {n} 个",

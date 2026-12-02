@@ -127,8 +127,18 @@ export interface CancelInventoryCount {
   readonly accountingDate: string;
   readonly fingerprint?: string;
 }
+/** D823: how many differing lines one direction moves and their cost, zero-cost lines included. */
+export interface CountDirectionTotal {
+  readonly lines: number;
+  readonly costMinor: number;
+}
+export interface CountPreviewSummary {
+  readonly shortage: CountDirectionTotal;
+  readonly surplus: CountDirectionTotal;
+}
 /** What a preview shows and its action re-checks (§16.9): the fingerprint and journal plan. */
 export interface InventoryCountPreview {
   readonly fingerprint: string;
   readonly journal: JournalPlan | null;
+  readonly summary: CountPreviewSummary;
 }

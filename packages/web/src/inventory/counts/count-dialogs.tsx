@@ -45,22 +45,33 @@ function JournalPreview({
   company,
   language,
   t,
-  count,
   preview,
-}: Omit<DialogProps, "close"> & { preview: Preview }) {
+}: Omit<DialogProps, "close" | "count"> & { preview: Preview }) {
   const journal = preview.data?.journal?.journals[0];
+  const money = (minor: number) => formatMinor(minor, language, company.scale);
   if (preview.isError) return <CountRejection t={t} company={company.code} error={preview.error} />;
   if (!preview.data) return null;
-  if (!journal) return <p>{t("inv.count.noJournal")}</p>;
-  const money = (minor: number) => formatMinor(minor, language, company.scale);
+  const { shortage, surplus } = preview.data.summary;
+  const summary = (
+    <p id="count-summary">
+      {t("inv.count.summary", {
+        shortage: shortage.lines,
+        shortageCost: money(shortage.costMinor),
+        surplus: surplus.lines,
+        surplusCost: money(surplus.costMinor),
+      })}
+    </p>
+  );
+  if (!journal)
+    return (
+      <>
+        {summary}
+        <p>{t("inv.count.noJournal")}</p>
+      </>
+    );
   return (
     <>
-      <p id="count-summary">
-        {t("inv.count.summary", {
-          differences: count.differenceCount,
-          total: money(journal.debit),
-        })}
-      </p>
+      {summary}
       <div className="grid-wrap">
         <table className="grid" aria-labelledby="count-summary">
           <thead>

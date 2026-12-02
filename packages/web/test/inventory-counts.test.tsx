@@ -31,6 +31,7 @@ const journal = {
     },
   ],
 };
+const totals = { shortage: { lines: 1, costMinor: 600 }, surplus: { lines: 2, costMinor: 400 } };
 const refusal = (params: Record<string, string>) =>
   response(
     {
@@ -59,7 +60,8 @@ function serve(overrides: Record<string, (call: Call) => Response> = {}) {
     if (path === root) return page([summary("count-1", "SC-000001", "submitted")]);
     if (path === `${root}/count-1`) return response(submitted);
     if (path === `${root}/count-1/lines`) return page([]);
-    if (path === `${root}/count-1/approve/preview`) return response({ fingerprint, journal });
+    if (path === `${root}/count-1/approve/preview`)
+      return response({ fingerprint, journal, summary: totals });
     if (path === `${root}/count-1/approve` || path === `${root}/count-1/reject`)
       return response({ ...submitted, state: path.endsWith("approve") ? "posted" : "rejected" });
     return httpFailure(404, "NOT_FOUND", []);
@@ -193,7 +195,8 @@ describe("stock count approval and rejection", () => {
     expect(posts(calls, `${root}/count-1/approve/preview`)).toEqual([]);
     fireEvent.click(within(dialog).getByLabelText(zh("inv.count.acknowledge")));
     expect(await within(dialog).findByText("6401")).toBeTruthy();
-    expect(within(dialog).getByText(zh("inv.count.summary", { differences: 1, total: "10.00" })));
+    const split = { shortage: 1, shortageCost: "6.00", surplus: 2, surplusCost: "4.00" };
+    expect(within(dialog).getByText(zh("inv.count.summary", split)));
     await waitFor(() => expect(confirm.getAttribute("aria-disabled")).toBe("false"));
     fireEvent.click(confirm);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

@@ -1,47 +1,14 @@
-import { lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { Preferences } from "./ui/index.ts";
 import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { type InventoryText, inventoryText } from "./ui/inventory-labels.ts";
 import { countAddress, isCountsView } from "./inventory/counts/count-link.ts";
+import { LazyCountsView, ViewTabs } from "./inventory/counts/count-tabs.tsx";
 import { nextAddress } from "./inventory/inventory-link.ts";
 import type { PageState } from "./inventory/paged.tsx";
 import { InventoryWorkspace } from "./inventory/inventory-workspace.tsx";
 import { useCompanies } from "./inventory/use-inventory.ts";
 import "./pages/inventory.css";
-
-const CountsView = lazy(() => import("./inventory/counts/counts-view.tsx"));
-
-/** "Stock | Stock counts" (§16.12); the view is the address's `view`. */
-function ViewTabs({
-  t,
-  counts,
-  onChange,
-}: {
-  t: InventoryText;
-  counts: boolean;
-  onChange: (counts: boolean) => void;
-}) {
-  const tabs = [
-    ["inv.tab.stock", false],
-    ["inv.tab.counts", true],
-  ] as const;
-  return (
-    <nav className="actions" aria-label={t("inv.title")}>
-      {tabs.map(([key, value]) => (
-        <button
-          key={key}
-          type="button"
-          className={`btn ${counts === value ? "btn-primary" : "btn-secondary"}`}
-          aria-current={counts === value ? "page" : undefined}
-          onClick={() => onChange(value)}
-        >
-          {t(key)}
-        </button>
-      ))}
-    </nav>
-  );
-}
 
 function CompanySelect({
   t,
@@ -143,9 +110,7 @@ export function Inventory({ preferences }: { preferences: Preferences }) {
         <InventoryWorkspace key={company.code} company={company} preferences={preferences} t={t} />
       )}
       {company && counts && (
-        <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
-          <CountsView key={company.code} company={company} language={preferences.language} t={t} />
-        </Suspense>
+        <LazyCountsView company={company} language={preferences.language} t={t} />
       )}
     </section>
   );

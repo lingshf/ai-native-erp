@@ -236,6 +236,23 @@ describe("INV-17b wiring", () => {
     expect(journal).toEqual({ id: event.journal_id });
   });
 
+  it("D823: the previews carry shortage and surplus line counts and costs, zero-cost lines included", async () => {
+    await stock();
+    await overApi(env, async (call) => {
+      await submitOverHttp(call, "count-1", [counted("BOLT", "8"), counted("NUT", "11", "0")]);
+      const summaryOf = async (action: string, body: object) =>
+        inventoryCountPreviewSchema.parse(
+          (await call("POST", countPath("count-1", action), body)).body,
+        ).summary;
+      const side = (lines: number, costMinor: number) => ({ lines, costMinor });
+      const summary = { shortage: side(1, 200), surplus: side(1, 0) };
+      expect(await summaryOf("approve/preview", approval)).toEqual(summary);
+      expect((await approveOverHttp(call, "count-1")).status).toBe(200);
+      const cancellation = { company: COUNT_COMPANY, accountingDate: "2026-06-04" };
+      expect(await summaryOf("cancel/preview", cancellation)).toEqual(summary);
+    });
+  });
+
   it("the production workers keep the count rejection params (products, total, account, state)", async () => {
     await stock();
     const raw = new Database(env.ledger.filename);

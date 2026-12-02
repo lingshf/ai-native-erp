@@ -187,5 +187,6 @@
   "packages/infra/test/http/fx-revaluation.test.ts": 10500,
   "packages/infra/test/http/inventory-counts-gui.slow.test.ts": 8489,
   "packages/web/test/inventory-counts.test.tsx": 1650,
-  "packages/web/test/inventory-counts-rejection.test.tsx": 25
+  "packages/web/test/inventory-counts-rejection.test.tsx": 25,
+  "packages/web/test/inventory-counts-date.test.tsx": 1100
 }

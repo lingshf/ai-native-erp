@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { inventoryBalanceSchema } from "@erp/core/contracts/inventory";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../../ui/index.ts";
 import type { InventoryText } from "../../ui/inventory-labels.ts";
 import { MessageBar } from "../../ui/components/index.tsx";
-import { MasterDataFailure, masterRequest } from "../../master-data-client.ts";
+import { useBookReads } from "./count-book.ts";
 import { CountGrid, GRID_PAGE } from "./count-grid.tsx";
 import { CountRejection } from "./count-rejection.tsx";
 import {
@@ -15,7 +14,7 @@ import {
   saveDraft,
   toSubmit,
 } from "./count-draft.ts";
-import { readOnHand, useCountWrite } from "./use-counts.ts";
+import { useCountWrite } from "./use-counts.ts";
 
 type EntryProps = {
   company: CompanyDto;
@@ -25,29 +24,6 @@ type EntryProps = {
   onDone: (count: string | null) => void;
 };
 type Problem = { text: string } | { error: unknown } | null;
-
-const lineOf = (product: string, name: string, book: number | null): DraftLine => ({
-  product,
-  name,
-  book,
-  counted: "",
-  surplusCost: "",
-});
-
-/** Every product on hand on the count date, keeping what was already typed for it. */
-function mergeOnHand(lines: readonly DraftLine[], stock: Awaited<ReturnType<typeof readOnHand>>) {
-  const typed = new Map(lines.map((line) => [line.product, line]));
-  const loaded = stock
-    .filter((row) => row.quantityMicros !== 0)
-    .map((row) => ({
-      ...lineOf(row.product, row.name, row.quantityMicros),
-      ...typed.get(row.product),
-      name: row.name,
-      book: row.quantityMicros,
-    }));
-  const extra = lines.filter((line) => !loaded.some((row) => row.product === line.product));
-  return [...loaded, ...extra];
-}
 
 /** The draft, saved to sessionStorage on every change, and the grid page with a field to focus. */
 function useDraftState(company: string, initial: Draft) {
@@ -96,38 +72,18 @@ function AddProduct({ t, onAdd }: { t: InventoryText; onAdd: (product: string) =
   );
 }
 
-/** Load on hand, add one product, submit with the first bad line focused, or discard. */
+/** Submit with the first bad line focused, or discard; the book reads come from `useBookReads`. */
 function useEntryActions(
   company: string,
   t: InventoryText,
   state: ReturnType<typeof useDraftState>,
   onDone: (count: string | null) => void,
 ) {
-  const { draft, setDraft } = state;
+  const { draft } = state;
   const [problem, setProblem] = useState<Problem>(null);
   const write = useCountWrite(company);
   const fail = (error: unknown) => setProblem({ error });
-  const append = (line: DraftLine) => setDraft((old) => ({ ...old, lines: [...old.lines, line] }));
-  const loadOnHand = () =>
-    readOnHand(company, draft.countDate).then(
-      (stock) => setDraft((old) => ({ ...old, lines: mergeOnHand(old.lines, stock) })),
-      fail,
-    );
-  const add = (product: string) => {
-    const at = draft.lines.findIndex((line) => line.product === product);
-    if (at >= 0) return state.show(at, `count-counted-${at}`);
-    const query = new URLSearchParams({ company, asOf: draft.countDate });
-    masterRequest(
-      `/api/v1/trade/inventory/${encodeURIComponent(product)}?${query}`,
-      inventoryBalanceSchema,
-    ).then(
-      (row) => append(lineOf(row.product, row.name, row.quantityMicros)),
-      (error) =>
-        error instanceof MasterDataFailure && error.status === 404
-          ? setProblem({ text: `${t("inv.detail.notFound")} · ${product}` })
-          : fail(error),
-    );
-  };
+  const book = useBookReads(company, t, state, setProblem);
   const submit = () => {
     if (!draft.lines.length) return setProblem({ text: t("inv.count.noLines") });
     const bad = draft.lines.findIndex((line, index) => lineIssue(line, index));
@@ -151,7 +107,7 @@ function useEntryActions(
     clearDraft(company);
     onDone(null);
   };
-  return { problem, pending: write.isPending, loadOnHand, add, submit, discard };
+  return { problem, pending: write.isPending, ...book, submit, discard };
 }
 
 type HeaderProps = {
@@ -203,7 +159,10 @@ export function CountEntry({ company, language, t, initial, onDone }: EntryProps
       <EntryHeader
         t={t}
         draft={draft}
-        onChange={(patch) => setDraft((old) => ({ ...old, ...patch }))}
+        onChange={({ countDate, ...patch }) => {
+          if (countDate !== undefined) actions.changeDate(countDate);
+          else setDraft((old) => ({ ...old, ...patch }));
+        }}
         onLoad={() => void actions.loadOnHand()}
         onAdd={actions.add}
       />

@@ -11,6 +11,7 @@ import {
   inventoryMovementLineSchema,
 } from "../../src/contracts/index.ts";
 import { openApiDocument, verifyOpenApi } from "../../src/contracts/openapi/index.ts";
+import { inventoryCountPreviewSchema } from "../../src/contracts/inventory-counts.ts";
 
 const health = {
   service: "ai-native-erp",
@@ -131,4 +132,17 @@ test("an inventory movement row from before counts still parses unchanged; unkno
     inventoryMovementLineSchema.safeParse({ ...preCountInvoiceRow, extra: 1 }).success,
     false,
   );
+});
+
+test("D823: a count preview needs its shortage and surplus summary, non-negative whole numbers", () => {
+  const side = { lines: 1, costMinor: 0 };
+  const summary = { shortage: side, surplus: side };
+  const preview = { fingerprint: "f".repeat(64), journal: null, summary };
+  assert.deepEqual(inventoryCountPreviewSchema.parse(preview), preview);
+  const negative = { shortage: side, surplus: { lines: 1, costMinor: -1 } };
+  for (const bad of [undefined, { shortage: side }, negative])
+    assert.equal(
+      inventoryCountPreviewSchema.safeParse({ ...preview, summary: bad }).success,
+      false,
+    );
 });
