@@ -1,33 +1,13 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  companiesPageSchema,
-  companySchema,
-  type CompanyDto,
-} from "@erp/core/contracts/master-data";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { companySchema, type CompanyDto } from "@erp/core/contracts/master-data";
 import {
   textbookCatalogueSchema,
   textbookGeneratedSchema,
 } from "@erp/core/contracts/demo-textbook";
-import { masterRequest } from "../master-data-client.ts";
-import { failure } from "../accounts/account-messages.ts";
+import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
 import type { CompanyText } from "../ui/company-labels.ts";
 
 export type CompanyInput = Omit<CompanyDto, "revision" | "sandbox"> & { sandbox: boolean };
-
-/** Every company, a page of 100 at a time; shares its cache with the other pages' company lists. */
-export function useCompanyPages() {
-  return useInfiniteQuery({
-    queryKey: ["companies"],
-    initialPageParam: "",
-    queryFn: ({ pageParam, signal }) =>
-      masterRequest(
-        `/api/v1/companies?limit=100${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ""}`,
-        companiesPageSchema,
-        { signal },
-      ),
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-  });
-}
 
 /** FAMA-02b (D842): creates a company, then re-reads every company list. */
 export function useCreateCompany() {
@@ -65,8 +45,13 @@ export function useGenerateTextbook() {
 export const isTextbookCompany = (company: CompanyDto) =>
   company.sandbox && /^TB\d{2,}$/u.test(company.code);
 
-/** A code or currency-scale clash is the server's 409 CONFLICT; any other failure keeps its shared text. */
+/**
+ * A code or currency-scale clash is the server's 409 CONFLICT (D856 ④); a rejected input and any
+ * other failure keep the shared master-data texts. Not imported from the accounts page, which would
+ * split its messages into a chunk shared with this page.
+ */
 export function failureText(error: unknown, t: CompanyText) {
-  const key = failure(error);
-  return t(key === "master.conflict" ? "co.conflict" : key);
+  if (!(error instanceof MasterDataFailure)) return t("master.error");
+  if (error.status === 409 && error.detail?.code === "CONFLICT") return t("co.conflict");
+  return t(error.kind === "invalid" || error.status === 400 ? "master.invalid" : "master.error");
 }

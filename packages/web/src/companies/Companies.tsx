@@ -5,7 +5,8 @@ import { type CompanyText, companyText } from "../ui/company-labels.ts";
 import type { Preferences } from "../ui/index.ts";
 import { CompanyForm } from "./company-form.tsx";
 import { TextbookSamples } from "./textbook-samples.tsx";
-import { failureText, isTextbookCompany, useCompanyPages } from "./use-companies.ts";
+import { useCompanyPages } from "./sandbox-banner.tsx";
+import { failureText, isTextbookCompany } from "./use-companies.ts";
 import "./companies.css";
 
 /** FAMA-02b (D842): the companies page. The open company is the `company` query parameter. */

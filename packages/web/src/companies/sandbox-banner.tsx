@@ -1,7 +1,28 @@
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
+import { companiesPageSchema } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import { MessageBar } from "../ui/components/message-bar.tsx";
-import { useCompanyPages } from "./use-companies.ts";
+import { masterRequest } from "../master-data-client.ts";
+
+/**
+ * Every company, a page of 100 at a time; shares its cache with the other pages' company lists.
+ * Lives beside the banner (which is on every page) so the companies page reuses the banner's chunk
+ * instead of splitting a third one into the first-screen preload map.
+ */
+export function useCompanyPages() {
+  return useInfiniteQuery({
+    queryKey: ["companies"],
+    initialPageParam: "",
+    queryFn: ({ pageParam, signal }) =>
+      masterRequest(
+        `/api/v1/companies?limit=100${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ""}`,
+        companiesPageSchema,
+        { signal },
+      ),
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+  });
+}
 
 const words = {
   zh: { title: "沙盒公司", text: "演示 / 练习数据，不是真实账务" },
