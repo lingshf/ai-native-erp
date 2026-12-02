@@ -11,7 +11,8 @@ import { type Body, type Call, closeMonth, minor, trialReport } from "./textbook
 
 type Amount = (value: string) => number;
 
-function expectTrial(report: Body, expected: TextbookTrial, amount: Amount) {
+/** The trial's totals and every account's normal balance; unlisted accounts are zero. */
+export function expectTrial(report: Body, expected: TextbookTrial, amount: Amount) {
   expect({ debit: report.trial.debit, credit: report.trial.credit }).toEqual({
     debit: amount(expected.debit),
     credit: amount(expected.credit),

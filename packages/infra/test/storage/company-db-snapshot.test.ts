@@ -7,6 +7,7 @@ import { aiHttpFixture } from "../support/ai-http.ts";
 import {
   snapshotCompanyDb,
   trackSqliteConnections,
+  watchCommits,
   writesBetween,
 } from "../support/company-db-snapshot.ts";
 
@@ -83,4 +84,20 @@ it("counts total_changes() on tracked connections so a rewrite back to equal con
     contentChanged: true,
     connectionsWithChanges: 1,
   });
+});
+
+it("watches commits by any connection, so an untracked rewrite back to equal content still shows", () => {
+  const commits = watchCommits(fixture.filename);
+  const raw = new Database(fixture.filename);
+  try {
+    const before = { hash: snapshotCompanyDb(fixture.filename).hash, version: commits.version() };
+    expect(commits.version()).toBe(before.version);
+    setDebit(raw, "101");
+    setDebit(raw, "100");
+    expect(snapshotCompanyDb(fixture.filename).hash).toBe(before.hash);
+    expect(commits.version()).not.toBe(before.version);
+  } finally {
+    raw.close();
+    commits.close();
+  }
 });

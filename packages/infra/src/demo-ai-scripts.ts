@@ -100,6 +100,18 @@ export const demoIntentScripts: readonly DemoIntentScript[] = [
       en: "Demo script: a purchase on credit in USD becomes a USD AP invoice candidate: 10 units at 20 USD, using the product's default tax code.",
     },
   },
+  // FAMA-05 (D859): only the exact FA-2 teaching prompt; listed before the generic purchase.
+  {
+    match: /^\s*向远山纸业赊购笔记本 200 本，单价 10 元[。.！!]?\s*$/u,
+    kind: "invoice",
+    side: "AP",
+    quantity: "200",
+    unitPrice: "10",
+    explanation: {
+      zh: "演示脚本：FA-2 教学样例，向远山纸业赊购笔记本，生成一张应付（AP）发票候选：200 本，单价 10，税码取该商品的默认税码。",
+      en: "Demo script: the FA-2 teaching prompt becomes an AP invoice candidate from 远山纸业 for 200 notebooks at 10, using the product's default tax code.",
+    },
+  },
   {
     match: /赊购|\bbuy\b.*\bon credit\b/iu,
     kind: "invoice",

@@ -89,6 +89,21 @@ export function writesBetween(before: CompanyDbSnapshot, after: CompanyDbSnapsho
   return { contentChanged: before.hash !== after.hash, connectionsWithChanges: changed.length };
 }
 
+/**
+ * For a served file whose connections live in SqliteExecutor workers, where `prepare` cannot be
+ * tracked: `PRAGMA data_version` on this one held connection changes whenever any other connection
+ * commits, so a write that restores the original value still shows. Close it when done.
+ */
+export function watchCommits(filename: string) {
+  const db = new Database(filename, { readonly: true, fileMustExist: true });
+  return {
+    version: () => db.pragma("data_version", { simple: true }) as number,
+    close: () => {
+      db.close();
+    },
+  };
+}
+
 /** D832: `work` leaves the file byte-identical and no tracked connection changed a row. */
 export async function expectNoWritesTo(filename: string, work: () => Promise<void>) {
   const before = snapshotCompanyDb(filename);

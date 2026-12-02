@@ -101,3 +101,35 @@ it("scripts a USD purchase that needs USD among the company currencies", async (
   const plain = JSON.parse(demoIntentAnswer(aiIntentDemoExamples.zh[1], context));
   expect(plain).not.toHaveProperty("currency");
 }, 60_000);
+
+// FAMA-05 AC7 (D859): the 200×10 AP script fires only on the exact FA-2 prompt.
+it("scripts the FA-2 purchase only for the exact teaching prompt", () => {
+  const context = {
+    parties: [
+      { code: "QINGCHUAN", name: "晴川学校", sides: ["AR"] },
+      { code: "YUANSHAN", name: "远山纸业", sides: ["AP"] },
+    ],
+    products: [
+      { code: "NOTEBOOK", name: "笔记本", type: "goods", sides: ["AP", "AR"], taxCode: null },
+    ],
+  } as unknown as AiIntentContext;
+  const answer = (prompt: string) => JSON.parse(demoIntentAnswer(prompt, context));
+  const fa2 = { side: "AP", lines: [{ quantity: "200", unitPrice: "10" }] };
+  for (const prompt of [
+    "向远山纸业赊购笔记本 200 本，单价 10 元",
+    "  向远山纸业赊购笔记本 200 本，单价 10 元。 ",
+  ])
+    expect(answer(prompt), prompt).toMatchObject({
+      kind: "invoice",
+      party: "YUANSHAN",
+      lines: [{ product: "NOTEBOOK", ...fa2.lines[0] }],
+      side: "AP",
+    });
+  for (const prompt of [
+    "赊销笔记本给晴川学校",
+    "向远山纸业的客户赊销笔记本 5 本",
+    "把向远山纸业赊购的笔记本赊销给晴川学校",
+    "向远山纸业赊购笔记本 100 本，单价 10 元",
+  ])
+    expect(answer(prompt), prompt).not.toMatchObject(fa2);
+});
