@@ -8,9 +8,16 @@ const sandboxGroup = { zh: "演示与练习", en: "Demo and practice" } as const
 export const firstCompany = <C extends Choice>(rows: readonly C[]): C | undefined =>
   rows.find((row) => !row.sandbox) ?? rows[0];
 
-/** FAMA-02c (D842): the open company: the URL's `?company=` when listed, else the first real one. */
+/**
+ * FAMA-02c (D842, D858): the open company. Without `?company=` it is the first real company; a
+ * `?company=` that names no listed company is never used (no fallback), so every consumer agrees.
+ */
 export const activeCompany = <C extends Choice>(rows: readonly C[], asked: string | null) =>
-  rows.find((row) => row.code === asked) ?? firstCompany(rows);
+  asked === null ? firstCompany(rows) : rows.find((row) => row.code === asked);
+
+/** FAMA-02c (D858): what the app bar and pages say for a `?company=` that names no company. */
+export const missingCompany = (language: Language, code: string) =>
+  language === "zh" ? `找不到公司 ${code}` : `Company ${code} not found`;
 
 const option = (row: Choice) => (
   <option key={row.code} value={row.code}>

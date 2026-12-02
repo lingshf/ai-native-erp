@@ -92,16 +92,18 @@ async function leaveByBack(
     await page.waitForTimeout(300);
     expect(dialogs).toBe(count);
   };
+  // D11: the expected addresses are taken before any Back, never from the address it produced.
+  const stay = menuHash(page, path);
+  const reports = menuHash(page, "trade-reports");
   try {
     for (let count = 1; count <= cancels; count += 1) {
       await back(count);
-      expect(new URL(page.url()).hash).toBe(menuHash(page, path));
+      expect(new URL(page.url()).hash).toBe(stay);
       await page.getByRole("heading", { name: title, exact: true }).waitFor();
       expect(await page.locator(field).inputValue()).toBe("PARTY-BACK");
       await kept?.();
     }
     accept = true;
-    const reports = menuHash(page, "trade-reports");
     await back(cancels + 1);
     await page.waitForURL((url) => url.hash === reports);
     await page.waitForFunction(targetPageShown, navigateTitle(language, "trade-reports"));
@@ -175,6 +177,12 @@ async function leaveBranches(
   expect(failures).toEqual([]);
 }
 
+/** D11: the addresses a leave may end on, taken on the guarded page before the traversal. */
+const leaveTargets = (page: Page, leave: Leave) => ({
+  stay: menuHash(page, leave.path),
+  reports: menuHash(page, "trade-reports"),
+});
+
 // After a leaving traversal: one confirmation, then either the page kept as it was (cancel) or
 // the reports page reached (accept).
 async function settledLeave(
@@ -183,15 +191,15 @@ async function settledLeave(
   accept: boolean,
   confirmed: Confirmed,
   value: string,
+  { stay, reports }: ReturnType<typeof leaveTargets>,
 ) {
   await confirmed(1);
   if (accept) {
-    const reports = menuHash(page, "trade-reports");
     await page.waitForURL((url) => url.hash === reports);
     await page.waitForFunction(targetPageShown, navigateTitle(language, "trade-reports"));
     return;
   }
-  expect(new URL(page.url()).hash).toBe(menuHash(page, leave.path));
+  expect(new URL(page.url()).hash).toBe(stay);
   await page.getByRole("heading", { name: leave.title, exact: true }).waitFor();
   expect(await page.locator(leave.field).inputValue()).toBe(value);
 }
@@ -203,9 +211,10 @@ async function leaveOnFirstKey(scenario: ScenarioContext, leave: Leave) {
     register();
     await tabTo(page, page.locator(leave.field));
     await page.keyboard.press("K");
+    const targets = leaveTargets(page, leave);
     // A cancelled same-document traversal may never settle as a navigation.
     await page.goBack({ waitUntil: "commit", timeout: 2_000 }).catch(() => null);
-    await settledLeave(scenario, leave, accept, confirmed, "K");
+    await settledLeave(scenario, leave, accept, confirmed, "K", targets);
   });
 }
 
@@ -228,7 +237,8 @@ async function leaveByForward(scenario: ScenarioContext, leave: Leave) {
     expect(await drafts()).toBe(0);
     register();
     await type(page, page.locator(leave.field), "PARTY-FORWARD");
+    const targets = leaveTargets(page, leave);
     await page.goForward({ waitUntil: "commit", timeout: 2_000 }).catch(() => null);
-    await settledLeave(scenario, leave, accept, confirmed, "PARTY-FORWARD");
+    await settledLeave(scenario, leave, accept, confirmed, "PARTY-FORWARD", targets);
   });
 }

@@ -190,4 +190,20 @@ describe("cost-volume-profit page (FAMA-03)", () => {
       },
     ]);
   });
+  it("names an unlisted ?company= instead of opening another company (FAMA-02c, D858)", async () => {
+    window.history.replaceState(null, "", "/#/management/cvp?company=NOPE");
+    const fetcher = serve();
+    prefer("zh", true);
+    render(<App />);
+    expect((await screen.findByRole("alert")).textContent).toContain("找不到公司 NOPE");
+    expect(screen.queryByRole("button", { name: cvpZh["cvp.sample"] })).toBeNull();
+    const paths = fetcher.mock.calls.map(
+      ([url]) => new URL(String(url), "http://localhost").pathname,
+    );
+    expect(
+      paths.filter(
+        (path) => path.startsWith("/api/v1/companies/") || path.startsWith("/api/v1/ma"),
+      ),
+    ).toEqual([]);
+  });
 });

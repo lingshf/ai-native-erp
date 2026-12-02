@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import type { Language } from "../ui/index.ts";
 import { mayLeaveGuarded } from "../leave-guard-history.ts";
 import { useCompanyPages } from "./sandbox-banner.tsx";
-import { CompanySwitcher, activeCompany } from "./company-switcher.tsx";
+import { CompanySwitcher, activeCompany, missingCompany } from "./company-switcher.tsx";
 
 const words = { zh: "当前公司", en: "Current company" } as const;
 
@@ -23,8 +23,10 @@ export function AppCompanySwitch({
   const navigate = useNavigate();
   const companies = useCompanyPages();
   const rows = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const current = activeCompany(rows, new URLSearchParams(search).get("company"));
-  if (!current) return null;
+  const asked = new URLSearchParams(search).get("company");
+  const current = activeCompany(rows, asked);
+  // D858: an unlisted `?company=` stays unchosen (named in the placeholder) until the user picks one.
+  if (!current && (asked === null || rows.length === 0)) return null;
   return (
     <CompanySwitcher
       id="workspace-company"
@@ -32,9 +34,10 @@ export function AppCompanySwitch({
       label={words[language]}
       language={language}
       companies={rows}
-      value={current.code}
+      value={current?.code ?? ""}
+      placeholder={current ? undefined : missingCompany(language, asked ?? "")}
       onChange={(code) => {
-        if (code === current.code || !mayLeaveGuarded()) return;
+        if (code === current?.code || !mayLeaveGuarded()) return;
         navigate({ pathname, search: `?company=${encodeURIComponent(code)}` });
         onSwitch();
       }}

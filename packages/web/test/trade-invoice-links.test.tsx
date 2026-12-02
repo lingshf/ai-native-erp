@@ -285,15 +285,21 @@ describe("TINV-07 company in the link and the fromOrder entry", () => {
     expect(served.details()).toEqual([]);
   });
 
-  it("P3: an unknown company without a link falls back to the first company as before", async () => {
+  it("P3: an unknown company without a link is named, never replaced by the first company (D858)", async () => {
     const served = setUp();
     at("?company=NOPE");
     const writes = countWrites();
     render(<App />);
-    await trigger();
-    expect(screen.queryByRole("alert")).toBeNull();
-    expect(served.lists()).toEqual([base]);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain(`${d("tinv.link.company")} · NOPE`);
+    expect(screen.queryByLabelText(t("tinv.party"))).toBeNull();
+    await settle();
+    expect(served.lists()).toEqual([]);
     expect(writes()).toBe(0);
+    fireEvent.click(within(alert).getByRole("button", { name: d("tinv.link.back") }));
+    await waitFor(() => expect(window.location.hash).toBe("#/trade-invoices"));
+    await trigger();
+    expect(served.lists()).toEqual([base]);
   });
 
   it.each([

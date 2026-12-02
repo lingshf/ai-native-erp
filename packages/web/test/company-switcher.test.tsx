@@ -2,11 +2,12 @@
 // sandbox companies under "演示与练习", rewrites only `?company=` (the page stays, every other
 // parameter goes), links keep the company, and the open page's leave guard can cancel a switch.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { App } from "../src/App.tsx";
+import { useIntent } from "../src/ai-command/use-intent.ts";
 import { useActiveCompany } from "../src/companies/use-active-company.ts";
 import { guardHistory } from "../src/leave-guard-history.ts";
 import { label } from "../src/ui/index.ts";
@@ -24,15 +25,18 @@ const company = (code: string, sandbox = false): CompanyDto => ({
 // The sandbox comes first on purpose: the default must still be the first real company.
 const companies = [company("TB01", true), company("DEFAULT"), company("B")];
 
-const stubCompanies = () =>
-  vi.stubGlobal(
-    "fetch",
-    vi.fn<typeof fetch>(async (path) =>
-      new URL(String(path), "http://localhost").pathname === "/api/v1/companies"
-        ? new Response(JSON.stringify({ items: companies, nextCursor: null }))
-        : new Response("{}", { status: 404 }),
-    ),
-  );
+const served: Record<string, unknown> = {
+  "/api/v1/companies": { items: companies, nextCursor: null },
+  "/api/v1/ai/status": { provider: "demo", modes: ["intent"] },
+};
+const stubCompanies = () => {
+  const fetch = vi.fn<typeof globalThis.fetch>(async (path) => {
+    const body = served[new URL(String(path), "http://localhost").pathname];
+    return body ? new Response(JSON.stringify(body)) : new Response("{}", { status: 404 });
+  });
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
+};
 function open(hash: string) {
   window.history.replaceState(null, "", `/${hash}`);
   stubCompanies();
@@ -76,6 +80,22 @@ describe("app bar company switcher (FAMA-02c)", () => {
     expect(accounts.getAttribute("href")).toBe("#/accounts?company=B");
   });
 
+  it("keeps the company on the CVP link (review 6154163743)", async () => {
+    open("#/companies?company=B");
+    await waitFor(async () => expect((await switcher()).value).toBe("B"));
+    const cvp = screen.getByRole("link", { name: label("zh", "shell.cvp") });
+    expect(cvp.getAttribute("href")).toBe("#/management/cvp?company=B");
+  });
+
+  it("leaves an unlisted ?company= unchosen and names it, never showing another company (D858)", async () => {
+    open("#/companies?company=NOPE");
+    const select = await switcher();
+    expect(select.value).toBe("");
+    expect(select.selectedOptions[0]?.textContent).toBe("找不到公司 NOPE");
+    await choose("B");
+    expect(window.location.hash).toBe("#/companies?company=B");
+  });
+
   it("stays on the company when the open page's leave guard is cancelled", async () => {
     open("#/companies?company=DEFAULT");
     await waitFor(async () => expect((await switcher()).value).toBe("DEFAULT"));
@@ -115,11 +135,42 @@ describe("useActiveCompany (FAMA-02c)", () => {
     await waitFor(() => expect(shown.textContent).toBe("DEFAULT"));
   });
 
-  it("follows ?company= when listed and falls back to the first real company otherwise", async () => {
+  it("follows ?company= when listed and names no company for an unlisted one (D858)", async () => {
     const listed = probe("/?company=TB01");
     await waitFor(() => expect(listed.textContent).toBe("TB01"));
     cleanup();
     const unknown = probe("/?company=NOPE");
-    await waitFor(() => expect(unknown.textContent).toBe("DEFAULT"));
+    await waitFor(() => expect(unknown.textContent).toBe("none"));
+  });
+});
+
+let intent: ReturnType<typeof useIntent> | undefined;
+function IntentProbe() {
+  intent = useIntent();
+  return <output>{intent.company || "—"}</output>;
+}
+
+describe("command bar company (FAMA-02c, D858)", () => {
+  it("resolves like the app bar: an unlisted ?company= is shown as none and never sent", async () => {
+    const fetch = stubCompanies();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/?company=NOPE"]}>
+          <IntentProbe />
+          <Probe />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const [bar, active] = screen.getAllByRole("status");
+    await waitFor(() => expect(active?.textContent).toBe("none"));
+    await waitFor(() => expect(intent?.ready).toBe(true));
+    act(() => intent?.setPrompt("服务收入 5,000 元"));
+    expect(bar?.textContent).toBe("—");
+    expect(intent?.sendable).toBe(false);
+    await act(() => intent?.send());
+    const paths = fetch.mock.calls.map(
+      ([path]) => new URL(String(path), "http://localhost").pathname,
+    );
+    expect(paths).not.toContain("/api/v1/ai/intent");
   });
 });

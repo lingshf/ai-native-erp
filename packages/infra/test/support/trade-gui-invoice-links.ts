@@ -107,8 +107,8 @@ async function startCleanOnReports(ctx: InvoiceLinkContext) {
   expect(await draftCount(ctx)).toBe(0);
 }
 
-async function reportsShown({ page, language }: InvoiceLinkContext) {
-  const reports = menuHash(page, "trade-reports");
+/** D11: `reports` is the address taken before the traversal, never the one it produced. */
+async function reportsShown({ page, language }: InvoiceLinkContext, reports: string) {
   await page.waitForURL((url) => url.hash === reports);
   await page.waitForFunction(targetPageShown, navigateTitle(language, "trade-reports"));
 }
@@ -206,8 +206,9 @@ async function cleanBackLeaves(
   await ctx.navigate("trade-invoices");
   await ctx.keys.activate(ctx.page, ui.trigger);
   await ui.dialog.waitFor();
+  const reports = menuHash(ctx.page, "trade-reports");
   await browserBack(ctx.page);
-  await reportsShown(ctx);
+  await reportsShown(ctx, reports);
   await ctx.page.waitForTimeout(300);
   expect(confirms.count).toBe(0);
   expect(await ui.dialog.count()).toBe(0);
@@ -225,8 +226,9 @@ async function withForwardEntry(
   await startCleanOnReports(ctx);
   await ctx.navigate("trade-invoices");
   await ctx.navigate("trade-reports");
-  await browserBack(ctx.page);
+  // D11: the expected address is taken before Back, never from the address it produced.
   const invoices = menuHash(ctx.page, "trade-invoices");
+  await browserBack(ctx.page);
   await ctx.page.waitForURL((url) => url.hash === invoices);
   await ui.title.waitFor();
   await ui.trigger.waitFor();
@@ -296,9 +298,10 @@ async function confirmedBackLeaves(
   confirms: { count: number; accept: boolean },
 ) {
   confirms.accept = true;
+  const reports = menuHash(ctx.page, "trade-reports");
   await browserBack(ctx.page);
   await expect.poll(() => confirms.count, { timeout: 10_000 }).toBe(2);
-  await reportsShown(ctx);
+  await reportsShown(ctx, reports);
   await ctx.page.waitForTimeout(300);
   expect(confirms.count).toBe(2);
   await clearInvoiceDrafts(ctx);

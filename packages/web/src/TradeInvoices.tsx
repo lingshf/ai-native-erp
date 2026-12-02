@@ -74,7 +74,10 @@ export function TradeInvoices({ preferences }: { preferences: Preferences }) {
   // entry and never passes the Back/Forward gate or the leave confirmation.
   const linkCompany = params.get("company") || null;
   const linked = linkParamKeys.some((key) => params.has(key));
-  const company = rows.find((row) => row.code === (linkCompany ?? selected)) ?? firstCompany(rows);
+  // D858: a `company` in the address that names no listed company is never replaced by another.
+  const company = linkCompany
+    ? rows.find((row) => row.code === linkCompany)
+    : (rows.find((row) => row.code === selected) ?? firstCompany(rows));
   const write = (change: LinkChange) => {
     // Merge with the address as it is now (an earlier write may not have re-rendered yet). Every
     // write sets each managed key once (dropping duplicates) and deletes the empty ones; other
@@ -97,10 +100,9 @@ export function TradeInvoices({ preferences }: { preferences: Preferences }) {
   // effect only runs after it, and a cached list must not mount the default company meanwhile.
   const pendingOrder = !!fromOrder?.trim();
   const wanted = intake?.company ?? (pendingOrder ? linkCompany : null);
-  const linkTarget = linked ? linkCompany : null;
   const missing = !!wanted && settled && !known(wanted);
-  // A filter or invoice link for a company that is not loaded never opens another company's data.
-  const linkMissing = !!linkTarget && settled && !known(linkTarget);
+  // A company (with or without a link) that is not loaded never opens another company's data (D858).
+  const linkMissing = !!linkCompany && settled && !known(linkCompany);
   const unconfirmed = !settled && (intake !== null || pendingOrder || linked);
   const backFromLink = () => {
     setIntake(null);

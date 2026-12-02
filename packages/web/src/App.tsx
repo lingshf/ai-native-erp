@@ -273,7 +273,7 @@ function Workspace() {
               <NavLink to={{ pathname: "/reports/trial", search: reportSearch || keep }}>
                 {t("reports.trial")}
               </NavLink>
-              <NavLink to="/management/cvp">{t("shell.cvp")}</NavLink>
+              <NavLink to={`/management/cvp${keep}`}>{t("shell.cvp")}</NavLink>
             </div>
             {/* biome-ignore-end lint/a11y/useSemanticElements: UI-14 link groups. */}
           </nav>

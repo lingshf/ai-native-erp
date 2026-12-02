@@ -5,7 +5,7 @@ import { aiStatusSchema, type AiStatusDto } from "@erp/core/contracts/ai-assista
 import { aiIntentResultSchema, type AiIntentResultDto } from "@erp/core/contracts/ai-intent";
 import { companiesPageSchema } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
-import { firstCompany } from "../companies/company-switcher.tsx";
+import { activeCompany } from "../companies/company-switcher.tsx";
 
 const thisMonth = () => {
   const now = new Date();
@@ -15,13 +15,14 @@ const thisMonth = () => {
 /**
  * AI-02 (D851): the command bar state. The status is read once per opening; until it answers, or if
  * it fails, the bar is not ready. The company is the workspace's (FAMA-02c, D842): the address
- * `?company=`, else the first real company; the bar only shows it.
+ * `?company=` when listed, else the first real company; an unlisted one is none (D858), so nothing
+ * is sent. The bar only shows it.
  */
 export function useIntent() {
   const [params] = useSearchParams();
   const [status, setStatus] = useState<AiStatusDto | "failed">();
   const companies = useCompanies();
-  const company = params.get("company") ?? firstCompany(companies.items)?.code ?? "";
+  const company = activeCompany(companies.items, params.get("company"))?.code ?? "";
   const [month, setMonthValue] = useState(thisMonth);
   const [prompt, setPrompt] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);

@@ -120,7 +120,7 @@ function IntentForm({ intent, language, t, input, sendLabel }: FormProps) {
       <div className="ai-command-context">
         <p>
           {text.company}
-          <strong>{intent.company}</strong>
+          <strong>{intent.company || "—"}</strong>
         </p>
         <label>
           {text.month}
