@@ -1,5 +1,6 @@
 import type { TradeInvoiceCommandDto } from "@erp/core/contracts/trade-documents";
-import { useAiHandoff } from "../ai-fill.tsx";
+import type { Language } from "../ui/index.ts";
+import { AiFillBars, useAiHandoff } from "../ai-fill.tsx";
 import { blankDraft, type Draft } from "./invoice-model.ts";
 import type { InvoiceEntryContext } from "./invoice-entry-commands.ts";
 
@@ -33,11 +34,13 @@ export function draftFromCommand(command: TradeInvoiceCommandDto): Draft {
 }
 
 /**
- * AI-03 (D853): fills a new unsaved invoice from the command bar hand-off (rules in ai-fill.tsx).
- * A post in flight keeps its envelope, so the hand-off is then refused with a notice; replacing
- * other unsaved input asks first. The page's own guard covers the dirty draft.
+ * AI-03 (D853): fills a new unsaved invoice from the command bar hand-off (rules in ai-fill.tsx)
+ * and shows its bars. Loaded lazily (D837). A post in flight keeps its envelope, so the hand-off
+ * is then refused with a notice; replacing other unsaved input asks first. The page's own guard
+ * covers the dirty draft.
  */
-export function useInvoiceAiFill(entry: InvoiceEntryContext) {
+export default function InvoiceAiFill(props: { entry: InvoiceEntryContext; language: Language }) {
+  const { entry } = props;
   const { filled, notice } = useAiHandoff("tradeInvoices", entry.company.code, {
     locked: () => entry.locked,
     fill: ({ command }) => {
@@ -53,5 +56,6 @@ export function useInvoiceAiFill(entry: InvoiceEntryContext) {
       return documentId;
     },
   });
-  return { notice, aiFilled: filled === entry.documentId && entry.dirty };
+  const aiFilled = filled === entry.documentId && entry.dirty;
+  return <AiFillBars notice={notice} aiFilled={aiFilled} language={props.language} />;
 }
