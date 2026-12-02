@@ -1,6 +1,6 @@
 import { act, render, screen, within } from "@testing-library/react";
 import { isInaccessible } from "@testing-library/dom";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { label } from "../src/ui/index.ts";
 
 type SharedModule = typeof import("../src/ui/components/index.tsx");
@@ -27,6 +27,11 @@ beforeEach(() => {
   gate.current = { promise, resolve, reject };
   vi.resetModules();
   vi.doMock("../src/ui/components/index.tsx", () => promise);
+});
+// Files share a module graph (isolate: false): later files must get the real components again.
+afterEach(() => {
+  vi.doUnmock("../src/ui/components/index.tsx");
+  vi.resetModules();
 });
 
 async function renderPending() {
