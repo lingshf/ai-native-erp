@@ -1,0 +1,36 @@
+/* FAMA-03 (D857): the cost-volume-profit page. Shared looks live in components.css; this only lays
+ * out the cards, the fixed-cost account checklist and the two result tables (side by side when wide). */
+.cvp {
+  display: grid;
+  gap: var(--space-4);
+}
+.cvp-inputs {
+  display: grid;
+  gap: var(--space-3);
+}
+.cvp-inputs h3 {
+  margin: 0;
+}
+.cvp-accounts {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+.cvp-accounts legend {
+  padding: 0;
+  margin-block-end: var(--space-1);
+}
+.cvp-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.cvp-results caption {
+  text-align: start;
+  font-weight: 600;
+  padding-block-end: var(--space-2);
+}

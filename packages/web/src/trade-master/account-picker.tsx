@@ -35,7 +35,7 @@ export function isPickedAccountField(field: string): field is PickedAccountField
   return field in pickableAccount;
 }
 
-async function allAccounts(company: string, signal: AbortSignal): Promise<AccountDto[]> {
+export async function allAccounts(company: string, signal: AbortSignal): Promise<AccountDto[]> {
   const items: AccountDto[] = [];
   let cursor = "";
   do {
