@@ -267,5 +267,12 @@
   "packages/infra/test/http/ma-segments.test.ts": 7227,
   "packages/infra/test/http/segments-gui.slow.test.ts": 13434,
   "packages/infra/test/scenarios/textbook/ma3-allocation.test.ts": 8143,
-  "packages/web/test/segments.test.tsx": 7313
+  "packages/web/test/segments.test.tsx": 7313,
+  "packages/core/test/domain/standard-cost.test.ts": 300,
+  "packages/infra/test/application/journals-preview-in.test.ts": 1500,
+  "packages/infra/test/scenarios/textbook/ma2-standard-cost.test.ts": 4500,
+  "packages/infra/test/http/ma-variance.test.ts": 12000,
+  "packages/infra/test/application/ai-interpret-variance.test.ts": 3000,
+  "packages/web/test/variance.test.tsx": 4000,
+  "packages/infra/test/http/variance-gui.slow.test.ts": 13000
 }

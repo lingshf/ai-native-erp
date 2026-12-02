@@ -236,13 +236,25 @@ export class JournalService {
   ) {
     checkedCode(company);
     checkedJournalDraft(draft);
-    return this.store.read(async (repo) => {
-      const saved = await repo.journalDraft(company, draft.id);
-      if ((saved?.revision ?? 0) !== draft.revision || (await repo.journalEntry(company, draft.id)))
-        journalError("revision", "stale", true);
-      await this.manualSource(repo, company, draft);
-      return this.planFor(repo, company, draft, [], adapter);
-    });
+    return this.store.read((repo) => this.previewIn(repo, company, draft, adapter));
+  }
+  /**
+   * D863: the journal preview inside a read the caller already holds; it opens no transaction and
+   * writes nothing, so a read-only endpoint runs the full posting checks in its single read.
+   */
+  async previewIn(
+    repo: MasterDataRepository,
+    company: string,
+    draft: JournalDraft,
+    adapter?: Parameters<typeof buildJournalPlan>[0]["adapter"],
+  ): Promise<JournalPreview> {
+    checkedCode(company);
+    checkedJournalDraft(draft);
+    const saved = await repo.journalDraft(company, draft.id);
+    if ((saved?.revision ?? 0) !== draft.revision || (await repo.journalEntry(company, draft.id)))
+      journalError("revision", "stale", true);
+    await this.manualSource(repo, company, draft);
+    return this.planFor(repo, company, draft, [], adapter);
   }
   confirm(input: JournalConfirm): Promise<JournalReceipt> {
     return this.confirmFor(input);

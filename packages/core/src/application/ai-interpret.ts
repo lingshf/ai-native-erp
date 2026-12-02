@@ -62,6 +62,14 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     "A column with `active` false is a deactivated value kept for history; say so.",
     ...replyRules,
   ].join(" "),
+  variance: [
+    "Interpret the standard cost variances in `context` for a production manager, in plain text only.",
+    "For each of the four variances say whether it is favourable, unfavourable or even (`verdict`)",
+    "and its likely causes: price and rate variances point to purchasing and pay, quantity and",
+    "efficiency variances to usage on the shop floor. Amounts are decimal strings in the company",
+    "currency; a positive variance is unfavourable (actual above standard).",
+    ...replyRules,
+  ].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +

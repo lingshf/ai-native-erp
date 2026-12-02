@@ -25,6 +25,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("budget") }),
   // FAMA-06 (D862): the server checks the code and the 50-column limit.
   z.strictObject({ kind: z.literal("segment"), dimension: z.string().max(32) }),
+  // FAMA-07 (D863): light like cvp; the server accepts exactly the nine well-formed inputs.
+  z.strictObject({
+    kind: z.literal("variance"),
+    inputs: z.record(z.string().max(40), z.string().max(40)),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

@@ -1,6 +1,7 @@
 import { aiDemoExamples } from "@erp/core/contracts";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
 import { demoBudget } from "./demo-ai-budget.ts";
+import { demoVariance } from "./demo-ai-variance.ts";
 
 export type DemoLanguage = "zh" | "en";
 export interface DemoScript {
@@ -228,10 +229,14 @@ export function demoInterpretAnswer(context: {
   readonly scope?: unknown;
   readonly language: DemoLanguage;
   readonly teaching: boolean;
+  readonly variances?: unknown;
 }): string {
   const kind = typeof context.scope === "string" ? context.scope : "";
   const script =
-    (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoStatements;
+    kind === "variance"
+      ? demoVariance(context)
+      : ((Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ??
+        demoStatements);
   const { text, principles } = script[context.language];
   return context.teaching ? `${text}\n\n${principles}` : text;
 }

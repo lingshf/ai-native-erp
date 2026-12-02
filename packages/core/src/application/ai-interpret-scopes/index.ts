@@ -6,6 +6,7 @@ import { readBudgetContext, type BudgetContext } from "./budget.ts";
 import { readScenarioContext, scenarioSample, type ScenarioContext } from "./scenario.ts";
 import { acceptsSegment, readSegmentContext, type SegmentContext } from "./segment.ts";
 import { readStatementsContext, type StatementsContext } from "./statements.ts";
+import { acceptsVariance, readVarianceContext, type VarianceContext } from "./variance.ts";
 
 export type { CvpContext } from "./cvp.ts";
 export type { InsightContext } from "./insight.ts";
@@ -13,6 +14,7 @@ export type { BudgetContext } from "./budget.ts";
 export type { ScenarioContext } from "./scenario.ts";
 export type { SegmentContext } from "./segment.ts";
 export type { StatementsContext } from "./statements.ts";
+export type { VarianceContext } from "./variance.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
 export type AiInterpretScope =
   | { readonly kind: "statements"; readonly stage: TrialStage }
@@ -20,7 +22,8 @@ export type AiInterpretScope =
   | { readonly kind: "cvp"; readonly inputs: Readonly<Record<string, string>> }
   | { readonly kind: "insight"; readonly category: string; readonly currency?: string | undefined }
   | { readonly kind: "budget" }
-  | { readonly kind: "segment"; readonly dimension: string };
+  | { readonly kind: "segment"; readonly dimension: string }
+  | { readonly kind: "variance"; readonly inputs: Readonly<Record<string, string>> };
 export interface AiInterpretRequest {
   readonly company: string;
   readonly month: string;
@@ -35,7 +38,8 @@ export type AiInterpretContext =
   | CvpContext
   | InsightContext
   | BudgetContext
-  | SegmentContext;
+  | SegmentContext
+  | VarianceContext;
 
 interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
@@ -75,6 +79,7 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     rows: (context) => (context.scope === "segment" ? context.columns.length : 0),
     maxRows: 50,
   },
+  variance: { accepts: acceptsVariance, read: readVarianceContext, rows: () => 1, maxRows: 1 },
 };
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
