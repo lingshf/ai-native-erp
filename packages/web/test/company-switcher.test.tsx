@@ -1,10 +1,13 @@
 // FAMA-02c (D842): the app bar's company switcher. It defaults to the first real company, groups
 // sandbox companies under "演示与练习", rewrites only `?company=` (the page stays, every other
 // parameter goes), links keep the company, and the open page's leave guard can cancel a switch.
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { App } from "../src/App.tsx";
+import { useActiveCompany } from "../src/companies/use-active-company.ts";
 import { guardHistory } from "../src/leave-guard-history.ts";
 import { label } from "../src/ui/index.ts";
 
@@ -21,8 +24,7 @@ const company = (code: string, sandbox = false): CompanyDto => ({
 // The sandbox comes first on purpose: the default must still be the first real company.
 const companies = [company("TB01", true), company("DEFAULT"), company("B")];
 
-function open(hash: string) {
-  window.history.replaceState(null, "", `/${hash}`);
+const stubCompanies = () =>
   vi.stubGlobal(
     "fetch",
     vi.fn<typeof fetch>(async (path) =>
@@ -31,6 +33,9 @@ function open(hash: string) {
         : new Response("{}", { status: 404 }),
     ),
   );
+function open(hash: string) {
+  window.history.replaceState(null, "", `/${hash}`);
+  stubCompanies();
   render(<App />);
 }
 const switcher = () => screen.findByLabelText<HTMLSelectElement>("当前公司");
@@ -84,5 +89,37 @@ describe("app bar company switcher (FAMA-02c)", () => {
     } finally {
       guard.dispose();
     }
+  });
+});
+
+function Probe() {
+  const { company, ready } = useActiveCompany();
+  return <output>{ready ? (company ?? "none") : "loading"}</output>;
+}
+const probe = (entry: string) => {
+  stubCompanies();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[entry]}>
+        <Probe />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  return screen.getByRole("status");
+};
+
+describe("useActiveCompany (FAMA-02c)", () => {
+  it("is not ready until the company list loads, then names the first real company", async () => {
+    const shown = probe("/");
+    expect(shown.textContent).toBe("loading");
+    await waitFor(() => expect(shown.textContent).toBe("DEFAULT"));
+  });
+
+  it("follows ?company= when listed and falls back to the first real company otherwise", async () => {
+    const listed = probe("/?company=TB01");
+    await waitFor(() => expect(listed.textContent).toBe("TB01"));
+    cleanup();
+    const unknown = probe("/?company=NOPE");
+    await waitFor(() => expect(unknown.textContent).toBe("DEFAULT"));
   });
 });

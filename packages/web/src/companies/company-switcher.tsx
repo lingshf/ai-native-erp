@@ -8,6 +8,10 @@ const sandboxGroup = { zh: "演示与练习", en: "Demo and practice" } as const
 export const firstCompany = <C extends Choice>(rows: readonly C[]): C | undefined =>
   rows.find((row) => !row.sandbox) ?? rows[0];
 
+/** FAMA-02c (D842): the open company: the URL's `?company=` when listed, else the first real one. */
+export const activeCompany = <C extends Choice>(rows: readonly C[], asked: string | null) =>
+  rows.find((row) => row.code === asked) ?? firstCompany(rows);
+
 const option = (row: Choice) => (
   <option key={row.code} value={row.code}>
     {row.code} · {row.name}

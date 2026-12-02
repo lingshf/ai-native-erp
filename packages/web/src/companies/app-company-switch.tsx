@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import type { Language } from "../ui/index.ts";
 import { mayLeaveGuarded } from "../leave-guard-history.ts";
 import { useCompanyPages } from "./sandbox-banner.tsx";
-import { CompanySwitcher, firstCompany } from "./company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./company-switcher.tsx";
 
 const words = { zh: "当前公司", en: "Current company" } as const;
 
@@ -23,8 +23,7 @@ export function AppCompanySwitch({
   const navigate = useNavigate();
   const companies = useCompanyPages();
   const rows = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const asked = new URLSearchParams(search).get("company");
-  const current = rows.find((row) => row.code === asked) ?? firstCompany(rows);
+  const current = activeCompany(rows, new URLSearchParams(search).get("company"));
   if (!current) return null;
   return (
     <CompanySwitcher
