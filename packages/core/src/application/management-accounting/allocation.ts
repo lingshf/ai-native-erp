@@ -146,6 +146,13 @@ export async function allocationCandidate(
     dimensions: { [dimension]: value },
     suspense: null,
   });
+  const shares = allocate(amount, weights);
+  // D862: a target whose share rounds to 0 minor units gets no line (journal lines must carry
+  // money); the shares still sum to the positive source amount, so one target line remains.
+  const targetLines = targets.flatMap((target, index) => {
+    const share = shares[index] ?? 0n;
+    return share === 0n ? [] : [line(target.value, money(share), "0")];
+  });
   return {
     id,
     revision: 0,
@@ -156,10 +163,7 @@ export async function allocationCandidate(
     operation: "journal",
     originalId: null,
     headerDimensions: {},
-    lines: [
-      ...allocate(amount, weights).map((share, i) => line(targets[i]!.value, money(share), "0")),
-      line(source, "0", money(amount)),
-    ],
+    lines: [...targetLines, line(source, "0", money(amount))],
   };
 }
 

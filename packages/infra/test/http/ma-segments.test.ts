@@ -90,6 +90,31 @@ describe("allocation issues (AC3)", () => {
     expect((await allocation({ month: "2030-01" })).status).toBe(404);
     expect((await allocation({ dimension: "COST" })).status).toBe(404);
   });
+  it("omits a target whose share rounds to 0 and stays balanced and previewable", async () => {
+    const [kept, tiny] = [targets[1], targets[0]].map((target) => target?.value ?? "");
+    const patch = {
+      targets: [
+        { value: tiny, driver: "1" },
+        { value: kept, driver: "1000000000" },
+      ],
+    };
+    const reply = await allocation(patch);
+    expect(reply.status).toBe(200);
+    const lines: { debit: string; credit: string; dimensions: Record<string, string> }[] =
+      reply.body.lines;
+    expect(
+      lines.map((line) => [...Object.values(line.dimensions), line.debit, line.credit]),
+    ).toEqual([
+      [kept, "18000.00", "0"],
+      ["ADMIN", "0", "18000.00"],
+    ]);
+    expect(reply.body.memo).toContain("1 : 1000000000");
+    const preview = await readOnly("POST", "/api/v1/journals/preview", {
+      company,
+      draft: reply.body,
+    });
+    expect(preview.status).toBe(200);
+  });
 });
 
 describe("segments reads", () => {
