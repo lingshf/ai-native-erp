@@ -80,10 +80,12 @@ function InsightRow({
   return (
     <li className="insights-item">
       <div className="insights-line">
-        <Link to={item.href}>{t.categories[item.category]}</Link>
-        <span className="insights-figures">
-          {t.count(item.count)}
-          {item.amount && ` · ${item.amount} ${item.currency}`}
+        <span className="insights-text">
+          <Link to={item.href}>{t.categories[item.category]}</Link>
+          <span className="insights-figures">
+            {t.count(item.count)}
+            {item.amount && ` · ${item.amount} ${item.currency}`}
+          </span>
         </span>
         <InterpretButton
           key={item.id}
