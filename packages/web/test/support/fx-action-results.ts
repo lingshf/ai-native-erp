@@ -42,6 +42,26 @@ function creditResult(invoice: OpenItem) {
   };
 }
 
+/** FX-08b: a new advance; `template` (any item) lends the fields an advance shares. */
+function advanceResult(
+  command: Extract<TradeActionCommandDto, { kind: "advance" }>,
+  template: OpenItem,
+) {
+  const { gross, currency, side, party } = command;
+  const segments = [{ dimensions: {}, gross, remainingGross: gross }];
+  const amounts = { gross, net: gross, tax: 0, remainingGross: gross, remainingNet: gross };
+  const after = { ...template, ...amounts, kind: "advance" as const, itemId: command.actionId };
+  const advance = { ...after, segments, currency, side, party, externalNo: "ADV-NEW" };
+  const fx = { rate: usdRate, grossAccMinor: Math.round(gross * Number(usdRate.rate)) };
+  return {
+    gross,
+    changes: [{ before: null, after: advance }],
+    creditLines: [],
+    links: [command.actionId],
+    ...(currency === "EUR" ? {} : { fx }),
+  };
+}
+
 function itemResult(command: TradeActionCommandDto, find: Find, realized: number) {
   switch (command.kind) {
     case "apply": {
@@ -78,7 +98,7 @@ function itemResult(command: TradeActionCommandDto, find: Find, realized: number
       };
     }
     case "advance":
-      throw new Error("No advance in the FX-08a fixtures");
+      return advanceResult(command, find(command.actionId));
   }
 }
 

@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
-import { isForeign, useCurrencyReads, type CompanyMoney } from "../trade-money.ts";
+import { useCurrencyReads, type CompanyMoney } from "../trade-money.ts";
 import { useOrderInvoicing } from "./use-order-invoicing.ts";
 import { OrderFacts, OrderKpis } from "./order-view-facts.tsx";
 import { OrderLinesTable } from "./order-view-lines.tsx";
@@ -41,8 +41,7 @@ export function OrderView({
         <OrderInvoicingFailure language={language} t={t} onRetry={() => void invoicing.refetch()} />
       )}
       <OrderInvoiceActions
-        // Invoicing a foreign order takes the order currency into the invoice entry (FX-08b).
-        known={isForeign(company, order) ? null : known}
+        known={known}
         fullyInvoiced={fullyInvoiced}
         invoiceLink={invoiceLink}
         reasonId={reasonId}

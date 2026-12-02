@@ -586,6 +586,8 @@ export const openItemQuerySchema = z.strictObject({
     .optional(),
   party: companyCodeSchema.optional(),
   status: z.enum(["open", "settled", "cancelled"]).optional(),
+  /** FX-08b: only items in this document currency. */
+  currency: currency.optional(),
 });
 export const tradeInvoicePageSchema = z.strictObject({
   items: z

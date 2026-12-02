@@ -1,10 +1,24 @@
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { FastTab } from "../ui/components/index.tsx";
+import type { Language } from "../ui/index.ts";
+import { CurrencySelect } from "../trade-fx/currency-select.tsx";
+import type { InvoiceFx } from "../trade-invoices/invoice-fx-summary.tsx";
 import { DraftField, type ActionView } from "./action-fields.tsx";
 
 const kinds = ["advance", "credit", "apply", "cancel", "reverse"] as const;
 const dates = ["accountingDate", "documentDate", "taxDate"] as const;
 
-export function ActionGeneralTab({ view, locked }: { view: ActionView; locked: boolean }) {
+type ActionGeneralTabProps = {
+  view: ActionView;
+  company: CompanyDto;
+  language: Language;
+  /** The previewed advance's rate (FX-08b design decision 5). */
+  rate: InvoiceFx["rate"] | undefined;
+  locked: boolean;
+};
+
+export function ActionGeneralTab(props: ActionGeneralTabProps) {
+  const { view, company, language, rate, locked } = props;
   const { t, draft, change } = view;
   return (
     <FastTab id="tadj-general" title={t("master.general")}>
@@ -55,6 +69,14 @@ export function ActionGeneralTab({ view, locked }: { view: ActionView; locked: b
               </select>
             </div>
             <DraftField view={view} field="party" label={t("tinv.party")} />
+            <CurrencySelect
+              id="tadj-currency"
+              company={company}
+              value={draft.currency || company.currency}
+              language={language}
+              rate={rate}
+              onChange={(code) => change({ currency: code === company.currency ? "" : code })}
+            />
           </>
         )}
       </fieldset>

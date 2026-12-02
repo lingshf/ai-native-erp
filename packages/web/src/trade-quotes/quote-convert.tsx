@@ -5,7 +5,6 @@ import { tradeOrderSchema } from "@erp/core/contracts/trade-documents";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { masterRequest } from "../master-data-client.ts";
-import { isForeign } from "../trade-money.ts";
 import type { Failure } from "../trade-orders/order-draft.ts";
 import { fieldErrors, ORDER_TEXT_MAX_LENGTH } from "../trade-orders/order-entry-fields.tsx";
 import { OrderErrorBar } from "../trade-orders/order-messages.tsx";
@@ -82,7 +81,7 @@ function ConvertForm({
   const [orderId, setOrderId] = useState(quote.quoteId);
   const [orderDate, setOrderDate] = useState(businessDay);
   const { working, failure, submit } = useConvert(company, quote, t);
-  const locked = working || isForeign(company, quote);
+  const locked = working;
   const errors = fieldErrors(failure, t);
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();

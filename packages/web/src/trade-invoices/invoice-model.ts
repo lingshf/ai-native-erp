@@ -5,12 +5,19 @@ import type {
 import type { LabelKey } from "../ui/index.ts";
 import { tradeEn } from "../ui/trade-labels.ts";
 import { MasterDataFailure } from "../master-data-client.ts";
+import { fxProblem, type FxProblem } from "../trade-fx/fx-problem.ts";
 import { inventoryRejection, type InventoryRejection } from "./inventory-rejection.ts";
 
 type Key = Exclude<LabelKey, "shell.httpError">;
 export type T = (key: Key) => string;
-// `inventory` holds the values an inventory rejection names (design §5), when it is one.
-export type Failure = { key: Key; path: string | null; inventory?: InventoryRejection | null };
+// `inventory` holds the values an inventory rejection names (design §5), when it is one; `fx` the
+// FX rejection the page explains in its own words (FX-08b), shown instead of `key`.
+export type Failure = {
+  key: Key;
+  path: string | null;
+  inventory?: InventoryRejection | null;
+  fx?: FxProblem | null;
+};
 type LineDraft = {
   lineId: string;
   product: string;
@@ -25,6 +32,8 @@ export type Draft = {
   side: "AP" | "AR";
   party: string;
   externalInvoice: string;
+  /** "" until chosen: the accounting currency (drafts saved before FX-08b have none). */
+  currency: string;
   accountingDate: string;
   documentDate: string;
   taxDate: string;
@@ -35,7 +44,14 @@ export type Draft = {
   reason: string;
   lines: LineDraft[];
 };
-export type Pending = { command: TradeInvoiceCommandDto; fingerprint: string; key: string };
+// `rate` pins the previewed rate version (FX-08b); the server answers FX_RATE_STALE if it moved.
+export type PinnedRate = { validFrom: string; version: number };
+export type Pending = {
+  command: TradeInvoiceCommandDto;
+  fingerprint: string;
+  key: string;
+  rate?: PinnedRate | undefined;
+};
 export type Saved = { draft: Draft; documentId: string; dirty: boolean; pending: Pending | null };
 export type Guard = { busy: boolean; unsaved: boolean };
 export const idleGuard: Guard = { busy: false, unsaved: false };
@@ -56,6 +72,7 @@ export const blankDraft = (): Draft => {
     side: "AP",
     party: "",
     externalInvoice: "",
+    currency: "",
     accountingDate: day,
     documentDate: day,
     taxDate: day,
@@ -89,6 +106,7 @@ export function draftFromOrder({ order, invoiced }: TradeOrderInvoicingDto): Dra
     ...blankDraft(),
     side: order.side,
     party: order.party,
+    currency: order.currency,
     orderId: order.orderId,
     priceIncludesTax: order.priceIncludesTax,
     rounding: order.rounding,
@@ -110,6 +128,8 @@ function isIssueKey(key: string): key is Key {
 export function failure(error: unknown): Failure {
   if (error instanceof MasterDataFailure) {
     const field = error.detail?.fieldErrors[0];
+    const fx = fxProblem(error);
+    if (fx) return { key: "master.error", path: null, fx };
     const rule = field?.messageKey.split(".").at(-1) ?? "";
     const key = `tinv.issue.${rule}`;
     if (field && isIssueKey(key))

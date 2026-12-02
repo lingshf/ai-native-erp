@@ -7,7 +7,6 @@ import {
   type TradeInvoiceCommandDto,
 } from "@erp/core/contracts/trade-documents";
 import { masterRequest, type MasterDataFailure } from "../master-data-client.ts";
-import { isForeign } from "../trade-money.ts";
 import {
   blankDraft,
   blankLine,
@@ -42,7 +41,7 @@ function toCommand(company: CompanyDto, documentId: string, draft: Draft): Trade
     side: draft.side,
     party: draft.party.trim(),
     externalInvoice: draft.externalInvoice,
-    currency: company.currency,
+    currency: draft.currency || company.currency,
     accountingDate: draft.accountingDate,
     documentDate: draft.documentDate,
     taxDate: draft.taxDate,
@@ -93,6 +92,12 @@ function editDraft(entry: InvoiceEntryContext, change: Partial<Draft>) {
   entry.setReceipt(null);
 }
 
+// Design decision 7: a new currency withdraws the preview and keeps the lines.
+function changeCurrency(entry: InvoiceEntryContext, currency: string) {
+  editDraft(entry, { currency });
+  entry.setPreview(null);
+}
+
 function editLine(entry: InvoiceEntryContext, index: number, field: LineField, value: string) {
   editDraft(entry, {
     lines: entry.draft.lines.map((line, i) => (i === index ? { ...line, [field]: value } : line)),
@@ -134,11 +139,6 @@ async function fillFromOrder(entry: InvoiceEntryContext, orderId: string) {
       `/api/v1/trade/orders/${encodeURIComponent(orderId)}/invoicing?company=${encodeURIComponent(entry.company.code)}`,
       tradeOrderInvoicingSchema,
     );
-    // Until FX-08b: a foreign order's prices never enter the accounting-currency draft.
-    if (isForeign(entry.company, value.order)) {
-      entry.setFromOrder({ status: "foreign", orderId });
-      return;
-    }
     const next = draftFromOrder(value);
     if (!next) {
       entry.setFromOrder({ status: "fullyInvoiced", orderId });
@@ -193,8 +193,9 @@ async function runPreview(entry: InvoiceEntryContext, event: FormEvent) {
 // Design §5 C2 / C3: a stale fingerprint (inventory cost moved) previews again; an inventory
 // rejection withdraws the preview, so confirm stays unavailable until the draft is fixed.
 // The rule decides by key: missing display params only hide facts, never keep the preview.
+// FX-08b: a corrected rate (FX_RATE_STALE) previews again the same way and is shown as a notice.
 async function confirmRejected(entry: InvoiceEntryContext, request: Pending, issue: Failure) {
-  if (issue.key === "tinv.issue.stale")
+  if (issue.key === "tinv.issue.stale" || issue.fx?.reason === "FX_RATE_STALE")
     return (await fetchPreview(entry, request.command)) ?? issue;
   if (isInventoryRejectionKey(issue.key)) entry.setPreview(null);
   return issue;
@@ -212,6 +213,7 @@ async function postInvoice(entry: InvoiceEntryContext, request: Pending) {
         fingerprint: request.fingerprint,
         idempotencyKey: request.key,
         confirmation: "POST",
+        ...(request.rate && { rate: request.rate }),
       },
     });
     entry.setReceipt(value);
@@ -239,10 +241,12 @@ async function postInvoice(entry: InvoiceEntryContext, request: Pending) {
 function confirmInvoice(entry: InvoiceEntryContext) {
   const { preview, stale, locked, company, draft, documentId, dirty } = entry;
   if (!preview || stale || locked) return;
-  const request = {
+  const rate = preview.value.fx?.rate;
+  const request: Pending = {
     command: JSON.parse(preview.command) as TradeInvoiceCommandDto,
     fingerprint: preview.value.fingerprint,
     key: crypto.randomUUID(),
+    ...(rate && { rate: { validFrom: rate.validFrom, version: rate.version } }),
   };
   // D7: the original envelope must be durable before the request can reach the server.
   if (!storeSaved(company.code, { draft, documentId, dirty, pending: request })) {
@@ -257,6 +261,7 @@ function confirmInvoice(entry: InvoiceEntryContext) {
 export function bindInvoiceCommands(entry: InvoiceEntryContext) {
   return {
     edit: (change: Partial<Draft>) => editDraft(entry, change),
+    changeCurrency: (currency: string) => changeCurrency(entry, currency),
     editLine: (index: number, field: LineField, value: string) =>
       editLine(entry, index, field, value),
     removeLine: (index: number) => removeLine(entry, index),

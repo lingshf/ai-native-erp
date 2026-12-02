@@ -7,10 +7,12 @@ import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
 import {
   errorSchema,
+  openItemPageSchema,
   tradeInvoicePreviewSchema,
   tradeInvoiceReceiptSchema,
   tradeReportSchema,
 } from "@erp/core/contracts";
+import { openApiDocument } from "@erp/core/contracts/openapi";
 import type { TradeInvoiceCommand } from "@erp/core/domain";
 import { createApi } from "../../src/http/index.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
@@ -152,6 +154,46 @@ describe("FX-05 foreign invoices over HTTP", () => {
         date: "2026-07-03",
       });
     });
+  });
+
+  it("filters GET /trade/open-items by currency across cursor pages (FX-08b b6)", async () => {
+    const usd = [
+      await postFx(usdInvoice("2026-07-01")),
+      await postFx(usdInvoice("2026-07-02")),
+      await postFx(usdInvoice("2026-07-03")),
+    ].map((posted) => posted.receipt.documentId);
+    const eur = (await postFx(usdInvoice("2026-07-02", { currency: "EUR" }))).receipt.documentId;
+    const root = "/api/v1/trade/open-items?company=DEFAULT";
+    await overApi(async (call) => {
+      const ids = new Set<string>();
+      let cursor: string | null = "";
+      while (cursor !== null) {
+        const tail: string = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";
+        const reply = await call("GET", `${root}&currency=USD&limit=2${tail}`);
+        expect(reply.status, JSON.stringify(reply.body)).toBe(200);
+        const page = openItemPageSchema.parse(reply.body);
+        for (const item of page.items) {
+          expect(item.currency).toBe("USD");
+          expect(ids.has(item.itemId)).toBe(false);
+          ids.add(item.itemId);
+        }
+        cursor = page.nextCursor;
+      }
+      expect([...ids].sort()).toEqual([...usd].sort());
+      const all = openItemPageSchema.parse((await call("GET", root)).body).items;
+      expect(all.map((item) => item.itemId).sort()).toEqual([...usd, eur].sort());
+      for (const bad of ["usd", "US", "USDX"]) {
+        const reply = await call("GET", `${root}&currency=${bad}`);
+        expect(reply.status).toBe(400);
+        // The domain INVALID_INPUT answers as the shared 400 body.
+        expect(errorSchema.parse(reply.body)).toMatchObject({
+          code: "INVALID_REQUEST",
+          fieldErrors: [{ messageKey: "api.error.tradeDocument.shape" }],
+        });
+      }
+    });
+    const path = openApiDocument.paths["/api/v1/trade/open-items"];
+    expect(JSON.stringify(path.get.parameters)).toContain('"name":"currency"');
   });
 
   it("answers FX_REPORT_CURRENCY_LIMIT for 1,000 foreign groups", async () => {

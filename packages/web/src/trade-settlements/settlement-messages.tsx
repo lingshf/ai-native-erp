@@ -1,15 +1,26 @@
 import type { TradeSettlementReceiptDto } from "@erp/core/contracts/trade-documents";
 import { MessageBar } from "../ui/components/index.tsx";
-import type { T } from "./settlement-model.ts";
+import type { Language } from "../ui/index.ts";
+import { FxProblemBar } from "../trade-fx/fx-problem-text.tsx";
+import type { SettlementError, T } from "./settlement-model.ts";
 
-export function SettlementErrorBars({ messages }: { messages: (string | false | null)[] }) {
-  return messages.map(
-    (text) =>
-      text && (
-        <MessageBar key={text} tone="danger" role="alert">
-          {text}
+type ErrorBarsProps = {
+  language: Language;
+  company: string;
+  messages: (SettlementError | false | null)[];
+};
+
+export function SettlementErrorBars({ language, company, messages }: ErrorBarsProps) {
+  return messages.map((message) =>
+    typeof message === "object" && message ? (
+      <FxProblemBar key="fx" language={language} company={company} problem={message.fx} />
+    ) : (
+      message && (
+        <MessageBar key={message} tone="danger" role="alert">
+          {message}
         </MessageBar>
-      ),
+      )
+    ),
   );
 }
 

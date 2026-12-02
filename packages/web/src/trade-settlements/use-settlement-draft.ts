@@ -4,7 +4,7 @@ import type {
   TradeSettlementPreviewDto,
   TradeSettlementReceiptDto,
 } from "@erp/core/contracts/trade-documents";
-import type { Guard } from "./settlement-model.ts";
+import type { Guard, SettlementError } from "./settlement-model.ts";
 import { initial, storageKey } from "./settlement-storage.ts";
 
 // The draft's state, refs and effects, in the order SettlementEntry has always called them.
@@ -19,7 +19,7 @@ export function useSettlementDraft(company: CompanyDto, onGuard: (guard: Guard) 
   // never while the first send is still in flight.
   const [uncertain, setUncertain] = useState(loaded.saved.pending !== null);
   const running = useRef(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<SettlementError | null>(null);
   const command = saved.command;
   const locked = busy || saved.pending !== null || storageFailed;
   const result = receipt ?? preview;

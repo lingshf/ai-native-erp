@@ -3,7 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
 import { masterRequest } from "./master-data-client.ts";
 import { CurrencyScaleFailure } from "./fx/currency-scale-failure.tsx";
-import { useTradeMoney } from "./trade-money.ts";
+import { useCurrencyReads, useTradeMoney } from "./trade-money.ts";
 import { label, type Preferences } from "./ui/index.ts";
 import { settlementTeaching } from "./ui/trade-settlement-teaching.ts";
 import { useInvoiceLeaveGuard } from "./trade-invoices/use-invoice-leave-guard.ts";
@@ -109,11 +109,13 @@ function SettlementEntry({
 }) {
   const t = (key: Key) => label(preferences.language, key);
   const tradeMoney = useTradeMoney(company, preferences.language);
-  const { money } = tradeMoney;
   const draft = useSettlementDraft(company, onGuard);
-  const openItems = useOpenItems(company);
-  const entry: SettlementContext = { ...draft, company, t, page: openItems.page };
   const { command, locked, saved, busy, storageFailed, uncertain, receipt, result } = draft;
+  // Settlement amounts are in the document currency unless a row names its own (FX-08b).
+  const money = (minor: number, currency = command.currency) => tradeMoney.money(minor, currency);
+  useCurrencyReads(company, [command.currency]);
+  const openItems = useOpenItems(company, command.currency);
+  const entry: SettlementContext = { ...draft, company, t, page: openItems.page };
   const confirm = () => confirmSettlement(entry);
   return (
     <div className="tset-entry">
@@ -125,6 +127,8 @@ function SettlementEntry({
         onConfirm={confirm}
       />
       <SettlementErrorBars
+        language={preferences.language}
+        company={company.code}
         messages={[
           storageFailed && t("tinv.storageFailed"),
           openItems.page.isError && t("master.error"),
@@ -140,7 +144,10 @@ function SettlementEntry({
       </TeachingTip>
       <SettlementGeneralTab
         t={t}
+        company={company}
+        language={preferences.language}
         command={command}
+        rate={draft.preview?.fx?.rate}
         locked={locked}
         onChange={(next) => changeCommand(entry, next)}
       />
@@ -154,7 +161,15 @@ function SettlementEntry({
         openItems={openItems}
         onChange={(next) => changeCommand(entry, next)}
       />
-      {result && <SettlementResultTab t={t} money={money} result={result} />}
+      {result && (
+        <SettlementResultTab
+          t={t}
+          company={company}
+          language={preferences.language}
+          money={money}
+          result={result}
+        />
+      )}
     </div>
   );
 }

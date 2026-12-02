@@ -105,7 +105,7 @@ export const tradeOrderEn = {
   "tord.issue.party": "The partner has no posting profile for this subledger.",
   "tord.issue.product":
     "Purchase orders need an expense product; sales orders need a service product.",
-  "tord.issue.currency": "Only the company currency is supported.",
+  "tord.issue.currency": "Choose a registered, active currency.",
   "tord.issue.account": "A required GL account is missing.",
   "tord.issue.duplicate": "An order with this number already exists with different content.",
   "tord.issue.missingTax": "No effective tax code or rate on the order date.",
@@ -211,7 +211,7 @@ export const tradeOrderZh: Record<keyof typeof tradeOrderEn, string> = {
   "tord.issue.reference": "不存在，或在订单日期不生效。",
   "tord.issue.party": "该伙伴没有此子账的过账配置。",
   "tord.issue.product": "采购订单需要费用商品；销售订单需要服务商品。",
-  "tord.issue.currency": "仅支持本位币。",
+  "tord.issue.currency": "请选择已登记并启用的币种。",
   "tord.issue.account": "缺少必需的总账科目。",
   "tord.issue.duplicate": "该订单号已存在且内容不同。",
   "tord.issue.missingTax": "订单日期没有生效的税码或税率。",

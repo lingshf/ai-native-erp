@@ -1,6 +1,8 @@
 import {
   tradeActionConfirmSchema,
   type TradeActionCommandDto,
+  type TradeActionPreviewDto,
+  type TradeActionReceiptDto,
 } from "@erp/core/contracts/trade-documents";
 import type { label } from "../ui/index.ts";
 
@@ -19,6 +21,8 @@ export type Draft = {
   actionId: string;
   side: "AP" | "AR";
   party: string;
+  /** An advance's currency; "" is the accounting currency (FX-08b). */
+  currency: string;
   accountingDate: string;
   documentDate: string;
   taxDate: string;
@@ -32,6 +36,11 @@ export type Draft = {
   items: string[];
 };
 export type Saved = { draft: Draft; pending: Pending | null };
+/** A foreign advance's `fx`: its rate and gross in the accounting currency, nothing else. */
+export function advanceFx(result: TradeActionPreviewDto | TradeActionReceiptDto | null) {
+  const fx = result?.fx;
+  return fx && "grossAccMinor" in fx && !("netAccMinor" in fx) ? fx : null;
+}
 export function empty(): Draft {
   const day = new Date().toISOString().slice(0, 10);
   return {
@@ -39,6 +48,7 @@ export function empty(): Draft {
     actionId: crypto.randomUUID(),
     side: "AP",
     party: "",
+    currency: "",
     accountingDate: day,
     documentDate: day,
     taxDate: day,
@@ -66,9 +76,10 @@ export function restore(company: string): { saved: Saved; failed: boolean } {
     const value: unknown = JSON.parse(raw);
     if (!value || typeof value !== "object" || !("draft" in value) || !("pending" in value))
       throw new Error("Invalid trade draft");
-    const draft = value.draft;
-    if (!draft || typeof draft !== "object" || Array.isArray(draft))
+    if (!value.draft || typeof value.draft !== "object" || Array.isArray(value.draft))
       throw new Error("Invalid trade draft");
+    // A draft saved before FX-08b has no currency: it was in the accounting currency.
+    const draft: object = { currency: "", ...value.draft };
     const scalar = Object.entries(fallback.draft)
       .filter(([, value]) => typeof value === "string")
       .map(([key]) => key);

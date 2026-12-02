@@ -1,4 +1,6 @@
+import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { label, type Preferences } from "../ui/index.ts";
+import { CurrencySelect } from "../trade-fx/currency-select.tsx";
 import { FastTab } from "../ui/components/index.tsx";
 import type { T } from "./order-model.ts";
 import type { Draft } from "./order-draft.ts";
@@ -12,6 +14,7 @@ const generalSummary = (draft: Draft, language: Language) =>
     draft.orderId.trim(),
     label(language, `trade.${draft.side}`),
     draft.party.trim(),
+    draft.currency,
     draft.orderDate,
   ]
     .filter(Boolean)
@@ -65,7 +68,7 @@ export function OrderRoundingField(props: {
 type OrderGeneralTabProps = {
   t: T;
   language: Language;
-  currency: string;
+  company: Pick<CompanyDto, "code" | "currency">;
   draft: Draft;
   busy: boolean;
   errors: FieldErrors;
@@ -73,7 +76,7 @@ type OrderGeneralTabProps = {
 };
 
 export function OrderGeneralTab(props: OrderGeneralTabProps) {
-  const { t, language, currency, draft, busy, errors, onEdit } = props;
+  const { t, language, company, draft, busy, errors, onEdit } = props;
   return (
     <FastTab id="tord-general" title={t("tord.entry")} summary={generalSummary(draft, language)}>
       <fieldset disabled={busy} className="ui-form-grid">
@@ -103,11 +106,14 @@ export function OrderGeneralTab(props: OrderGeneralTabProps) {
           />
           {errors.text("party")}
         </div>
-        <div className="ui-field">
-          <label htmlFor="tord-currency">{t("tord.currency")}</label>
-          <input id="tord-currency" readOnly value={currency} {...errors.props("currency")} />
-          {errors.text("currency")}
-        </div>
+        <CurrencySelect
+          id="tord-currency"
+          company={company}
+          value={draft.currency || company.currency}
+          language={language}
+          onChange={(code) => onEdit({ currency: code === company.currency ? "" : code })}
+          error={{ props: errors.props("currency"), text: errors.text("currency") }}
+        />
         <div className="ui-field">
           <label htmlFor="tord-orderDate">{t("tord.orderDate")}</label>
           <input
