@@ -1,5 +1,5 @@
-// FAMA-04 (D843, D854): cash flow wording. Only the ledger reports and accounts routes import this,
-// so the first screen stays unchanged.
+// FAMA-04 (D843, D854): cash flow wording. Only the ledger reports route imports this, so the
+// first screen stays unchanged; Accounts has its own `accounts/cash-flow-class-labels.ts`.
 const zh = {
   "ledger.cash-flow": "现金流量表",
   "ledger.check.cashFlow": "三类净额 + 未分类现金 = 现金增加，且无未分类凭证",
@@ -20,7 +20,6 @@ const zh = {
   "cashFlow.date": "日期",
   "cashFlow.cashNet": "现金净额",
   "cashFlow.listed": "仅列出前 100 张；合计含全部未分类凭证",
-  "cashFlow.default": "按报表分组默认",
   "cashFlow.scope":
     "直接法：只在凭证归属无歧义时自动分类；含多类业务且现金不单向的凭证不猜，列在下方。",
 } as const;
@@ -46,7 +45,6 @@ const en: Record<CashFlowKey, string> = {
   "cashFlow.date": "Date",
   "cashFlow.cashNet": "Cash net",
   "cashFlow.listed": "Only the first 100 are listed; the totals cover every unclassified voucher",
-  "cashFlow.default": "Default from report group",
   "cashFlow.scope":
     "Direct method: vouchers are classified only when unambiguous; a voucher that mixes classes with cash on both sides is not guessed and is listed below.",
 };

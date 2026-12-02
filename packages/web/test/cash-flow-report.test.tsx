@@ -14,6 +14,8 @@ import {
 import { CashFlowReport } from "../src/ledger-reports/cash-flow-report.tsx";
 import { ReconciliationReport } from "../src/ledger-reports/report-tables.tsx";
 import { ledgerT } from "../src/ledger-reports/types.ts";
+import { cashFlowClassLabel, isCashFlowClassKey } from "../src/accounts/cash-flow-class-labels.ts";
+import { cashFlowLabel, isCashFlowKey } from "../src/ui/cash-flow-labels.ts";
 
 const company = {
   code: "DEFAULT",
@@ -102,4 +104,13 @@ it("lists unclassified vouchers with their reason, caps the list at 100 and link
   expect(screen.getByRole("link", { name: /未能分类的凭证/u }).getAttribute("href")).toBe(
     "/ledger-reports?view=cash-flow#cash-flow-unclassified",
   );
+});
+
+it("keeps the Accounts class names identical to the report's (D854 ⑦)", () => {
+  const keys = ["cashFlow.class", "cashFlow.operating", "cashFlow.investing", "cashFlow.financing"];
+  for (const language of ["zh", "en"] as const)
+    for (const key of keys) {
+      if (!isCashFlowKey(key) || !isCashFlowClassKey(key)) throw new Error(key);
+      expect(cashFlowClassLabel(language, key)).toBe(cashFlowLabel(language, key));
+    }
 });
