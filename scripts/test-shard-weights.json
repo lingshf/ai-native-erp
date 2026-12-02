@@ -98,7 +98,7 @@
   "packages/web/test/App.test.tsx": 1294,
   "packages/web/test/ai-invoice-fill.test.tsx": 1500,
   "packages/web/test/ai-status-panel.test.tsx": 449,
-  "packages/web/test/ai-panel-slot.test.ts": 300,
+  "packages/web/test/ai-panel-slot.test.tsx": 300,
   "packages/web/test/accounts.test.tsx": 1244,
   "packages/web/test/business-events.test.tsx": 775,
   "packages/web/test/contrast.test.ts": 11,

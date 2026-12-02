@@ -1,5 +1,7 @@
-import { expect, it } from "vitest";
-import { panelRetryUrl } from "../src/journals/ai-panel-slot.tsx";
+import { render, screen } from "@testing-library/react";
+import type { ComponentProps } from "react";
+import { expect, it, vi } from "vitest";
+import { AiPanelSlot, panelRetryUrl } from "../src/journals/ai-panel-slot.tsx";
 
 // AI-LAZY (D855): [Retry] imports only the failed panel chunk of this build, under a fresh query.
 const origin = "https://erp.example";
@@ -24,8 +26,21 @@ it("rejects other origins, paths outside assets, non-JS files and messages witho
     `Failed: ${origin}/src/AiPanel.js`,
     `Failed: ${origin}/assets/../api/AiPanel.js`,
     `Failed: ${origin}/assets/AiPanel-x.json`,
+    "Failed: http://[malformed/assets/AiPanel-x.js",
     `Failed: ${origin}/other/assets/AiPanel-x.js`,
   ])
     expect(retry(message), message).toBeUndefined();
   expect(retry(`Failed: ${origin}/assets/AiPanel-x.js`, "/erp/")).toBeUndefined();
+});
+
+it("asks to save and reload, without [Retry], when the failure names no chunk to fetch again", async () => {
+  vi.doMock("../src/AiPanel.tsx", () => {
+    throw new Error("Importing a module script failed.");
+  });
+  const props = { language: "zh" } as ComponentProps<typeof AiPanelSlot>;
+  render(<AiPanelSlot {...props} />);
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "AI 面板加载失败，请保存后刷新页面",
+  );
+  expect(screen.queryByRole("button")).toBeNull();
 });
