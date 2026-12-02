@@ -512,7 +512,7 @@ export async function reportsBenchmark() {
       if (
         result.data.trial.rows.length !== 200 ||
         !result.data.reconciliation.allPass ||
-        (name.includes("reconciliation") && result.data.reconciliation.checks.length !== 6) ||
+        (name.includes("reconciliation") && result.data.reconciliation.checks.length !== 7) ||
         result.data.stage !== (name.startsWith("unadjusted") ? "unadjusted" : "adjusted")
       )
         throw new Error(`Capacity report does not reconcile: ${name}`);
