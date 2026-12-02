@@ -1,25 +1,9 @@
-import { useQueries } from "@tanstack/react-query";
-import type { Language } from "../ui/index.ts";
+import { type CompanyMoney, useCurrencyReads } from "../trade-money.ts";
 import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
-import { formatMinor } from "../reports-data.ts";
-import { currencyKey, fetchCurrency } from "../fx/fx-api.ts";
 import type { Line } from "./revaluation-api.ts";
 
-/** How the page writes amounts: accounting minor units at the company scale. */
-export type Money = { language: Language; accounting: (minor: number) => string };
-
-/** Each source currency's decimals, read once a session under the rates page's by-code key. */
-function useScales(company: string, lines: readonly Line[]) {
-  const codes = [...new Set(lines.map((line) => line.currency))];
-  const reads = useQueries({
-    queries: codes.map((code) => ({
-      queryKey: currencyKey(company, code),
-      queryFn: ({ signal }: { signal: AbortSignal }) => fetchCurrency(company, code, signal),
-      staleTime: Number.POSITIVE_INFINITY,
-    })),
-  });
-  return new Map(codes.map((code, index) => [code, reads[index]?.data?.scale]));
-}
+/** How the page writes amounts: FX-08a's trade money (accounting, or with the code). */
+export type Money = { amount: CompanyMoney; accountingCurrency: string };
 
 const rateOf = ({ rateE8, factor }: Line) =>
   `${(rateE8 / 1e8).toFixed(8)}${factor === 1 ? "" : ` / ${factor}`}`;
@@ -38,13 +22,10 @@ export function LineTable({
   lines: readonly Line[];
   caption: string;
 }) {
-  const scales = useScales(company, lines);
-  const source = (line: Line) => {
-    const scale = scales.get(line.currency);
-    const amount =
-      scale === undefined ? "…" : formatMinor(line.balanceTxnMinor, money.language, scale);
-    return `${amount} ${line.currency}`;
-  };
+  useCurrencyReads(
+    { code: company, currency: money.accountingCurrency },
+    lines.map((line) => line.currency),
+  );
   return (
     <div className="grid-wrap">
       <table className="grid" aria-label={caption}>
@@ -64,11 +45,11 @@ export function LineTable({
             <tr key={`${line.objectKind}:${line.objectId}`}>
               <td>{line.objectId}</td>
               <td>{line.currency}</td>
-              <td className="num">{source(line)}</td>
+              <td className="num">{money.amount(line.balanceTxnMinor, line.currency)}</td>
               <td className="num">{rateOf(line)}</td>
-              <td className="num">{money.accounting(line.targetAccMinor)}</td>
-              <td className="num">{money.accounting(line.beforeAccMinor)}</td>
-              <td className="num">{money.accounting(line.deltaAccMinor)}</td>
+              <td className="num">{money.amount(line.targetAccMinor)}</td>
+              <td className="num">{money.amount(line.beforeAccMinor)}</td>
+              <td className="num">{money.amount(line.deltaAccMinor)}</td>
             </tr>
           ))}
         </tbody>

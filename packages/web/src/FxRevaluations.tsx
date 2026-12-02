@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { type CompanyDto, companiesPageSchema } from "@erp/core/contracts/master-data";
 import { masterRequest } from "./master-data-client.ts";
-import { formatMinor } from "./reports-data.ts";
+import { CurrencyScaleFailure } from "./fx/currency-scale-failure.tsx";
+import { useTradeMoney } from "./trade-money.ts";
 import { PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import type { Preferences } from "./ui/index.ts";
 import { type FxRevaluationText, fxRevaluationText } from "./ui/fx-revaluation-labels.ts";
@@ -34,12 +35,11 @@ function Workspace({
   const [params, setParams] = useSearchParams();
   const today = localToday();
   const scope = params.get("scope");
-  const money = {
-    language,
-    accounting: (minor: number) => formatMinor(minor, language, company.scale),
-  };
+  const trade = useTradeMoney(company, language);
+  const money = { amount: trade.money, accountingCurrency: company.currency };
   return (
     <>
+      <CurrencyScaleFailure money={trade} language={language} />
       <SettingsSection t={t} company={company.code} today={today} />
       <CashSection t={t} company={company.code} />
       <RunSection

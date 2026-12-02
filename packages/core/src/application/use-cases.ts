@@ -65,6 +65,7 @@ export interface ApplicationServices {
     | "addRate"
     | "effectiveRate"
     | "registerAccountCurrency"
+    | "accountCurrencies"
     | "settings"
     | "effectiveSettings"
     | "saveSettings"
@@ -160,6 +161,7 @@ export const applicationLanes = {
     addRate: "write",
     effectiveRate: "light",
     registerAccountCurrency: "write",
+    accountCurrencies: "light",
     settings: "light",
     effectiveSettings: "light",
     saveSettings: "write",

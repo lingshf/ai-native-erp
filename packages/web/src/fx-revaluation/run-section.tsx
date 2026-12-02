@@ -39,9 +39,9 @@ function PreviewResult({
       />
       <p>{t("fx.preview.count", { objectCount: preview.objectCount })}</p>
       <p>
-        {t("fx.preview.gain", { amount: money.accounting(gainMinor) })}
+        {t("fx.preview.gain", { amount: money.amount(gainMinor) })}
         {" · "}
-        {t("fx.preview.loss", { amount: money.accounting(lossMinor) })}
+        {t("fx.preview.loss", { amount: money.amount(lossMinor) })}
       </p>
     </>
   );
