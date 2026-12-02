@@ -1,10 +1,12 @@
 // FAMA-07 (D863): hot p95 of POST /api/v1/ma/variance with the seven accounts on the D797 ledger
 // (FX-10a fixture), so the candidate goes through the full journal preview (accounts, period,
 // dimensions, totals) in the endpoint's one read. Standalone evidence (not in the PR suite):
-//   node packages/infra/bench/ma-variance.ts
-// Budget (FAMA §FAMA-07): p95 <= 50 ms over loopback HTTP, 10 warmups + 60 samples.
+//   node packages/infra/bench/ma-variance.ts [EXISTING-FX-LEDGER.sqlite]
+// The optional ledger (one generateFxFixture wrote) is copied, never written.
+// Budget (FAMA §FAMA-07): p95 <= 50 ms over loopback HTTP, 10 warmups + 60 samples. Until
+// PERF-SCHEMA (D868) lands, every store read pays ~55 ms re-checking the migration files.
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { cpus, release, tmpdir } from "node:os";
 import { join } from "node:path";
 import { varianceResultSchema } from "@erp/core/contracts/variance";
@@ -18,8 +20,8 @@ const samples = 60;
 const budgetMs = 50;
 type Account = [code: string, category: string, reportGroup: string, normalSide: string];
 const accounts: Record<string, Account> = {
-  productionCost: ["1481", "ASSET", "inventory", "DEBIT"],
-  materials: ["1482", "ASSET", "inventory", "DEBIT"],
+  productionCost: ["1495", "ASSET", "inventory", "DEBIT"],
+  materials: ["1496", "ASSET", "inventory", "DEBIT"],
   wages: ["2281", "LIABILITY", "otherLiabilities", "CREDIT"],
   materialsPrice: ["5481", "EXPENSE", "costOfSales", "DEBIT"],
   materialsQuantity: ["5482", "EXPENSE", "costOfSales", "DEBIT"],
@@ -71,13 +73,14 @@ async function run(origin: string) {
   };
 }
 
-export async function maVarianceBenchmark() {
+export async function maVarianceBenchmark(existing?: string) {
   const directory = await mkdtemp(join(tmpdir(), "erp-ma-variance-bench-"));
   const filename = join(directory, "synthetic.sqlite");
   let executor: SqliteExecutor | undefined;
   let api: Awaited<ReturnType<typeof createApi>> | undefined;
   try {
-    await generateFxFixture(filename);
+    if (existing) await copyFile(existing, filename);
+    else await generateFxFixture(filename);
     executor = await SqliteExecutor.create({ filename, readers: 2 });
     api = await createApi({
       environment: { ERP_PORT: "0" },
@@ -95,7 +98,7 @@ export async function maVarianceBenchmark() {
   }
 }
 if (import.meta.main) {
-  const output = await maVarianceBenchmark();
+  const output = await maVarianceBenchmark(process.argv[2]);
   console.log(JSON.stringify(output));
   if (!output.result.pass) process.exitCode = 1;
 }
