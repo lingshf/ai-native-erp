@@ -1,3 +1,5 @@
+import type { Language } from "../ui/index.ts";
+import { CompanySwitcher } from "../companies/company-switcher.tsx";
 import type { CloseText } from "./close-text.ts";
 import type { PeriodSelection } from "./use-period-selection.ts";
 
@@ -15,26 +17,28 @@ type PickerSelection = Pick<
   | "selectionLocked"
 >;
 
-export function PeriodPicker({ t, selection }: { t: CloseText; selection: PickerSelection }) {
+export function PeriodPicker({
+  t,
+  language,
+  selection,
+}: {
+  t: CloseText;
+  language: Language;
+  selection: PickerSelection;
+}) {
   const { setParams, company, companies, periods, companyOptions, periodOptions } = selection;
   const { selectedCompany, selectedPeriod, locked, selectionLocked } = selection;
   return (
     <>
-      <div className="field">
-        <label htmlFor="close-company">{t("master.company")}</label>
-        <select
-          id="close-company"
-          disabled={selectionLocked}
-          value={selectedCompany?.code ?? ""}
-          onChange={(event) => setParams({ company: event.target.value })}
-        >
-          {companyOptions.map((item) => (
-            <option key={item.code} value={item.code}>
-              {item.code} · {item.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <CompanySwitcher
+        id="close-company"
+        label={t("master.company")}
+        language={language}
+        companies={companyOptions}
+        value={selectedCompany?.code ?? ""}
+        disabled={selectionLocked}
+        onChange={(code) => setParams({ company: code })}
+      />
       {companies.hasNextPage && (
         <button
           className="btn btn-secondary"

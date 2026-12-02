@@ -1,4 +1,4 @@
-import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, type ReactNode, Suspense, useEffect, useReducer, useRef, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HashRouter, NavLink, Route, Routes, useLocation } from "react-router-dom";
 // The resident Back/Forward gate, before HashRouter registers its popstate listener (D280).
@@ -81,6 +81,7 @@ const Cvp = lazy(() => import("./management/Cvp.tsx").then((module) => ({ defaul
 const SandboxBanner = lazy(() =>
   import("./companies/sandbox-banner.tsx").then((module) => ({ default: module.SandboxBanner })),
 );
+const CompanySwitch = lazy(() => import("./companies/app-company-switch.tsx"));
 
 export function App() {
   const [client] = useState(
@@ -111,7 +112,12 @@ export function App() {
 
 function Workspace() {
   const { pathname, search } = useLocation();
-  const reportSearch = pathname === "/reports" || pathname.startsWith("/reports/") ? search : "";
+  const snapshotReports = pathname === "/reports" || pathname.startsWith("/reports/");
+  const reportSearch = snapshotReports ? search : "";
+  // FAMA-02c (D842): links keep the open company; a company switch remounts the page.
+  const company = new URLSearchParams(search).get("company");
+  const keep = company === null ? "" : `?company=${encodeURIComponent(company)}`;
+  const [epoch, remount] = useReducer((count: number) => count + 1, 0);
   const [initial] = useState(() => loadPreferences(storage));
   const [preferences, setPreferences] = useState(initial.preferences);
   const [issues, setIssues] = useState(initial.issues);
@@ -170,6 +176,12 @@ function Workspace() {
         </span>
         <h1>{t("shell.title")}</h1>
         <AskAiButton language={language} />
+        {/* Overview, migration and its snapshot reports are not company pages: no switcher, no read. */}
+        {!(pathname === "/" || pathname === "/migration" || snapshotReports) && (
+          <Suspense fallback={null}>
+            <CompanySwitch language={language} onSwitch={remount} />
+          </Suspense>
+        )}
         <fieldset className="appbar-prefs">
           <legend>{t("shell.preferences")}</legend>
           <div className="appbar-pref">
@@ -219,46 +231,46 @@ function Workspace() {
         <aside className="sidebar">
           <nav className="nav" ref={navigation} aria-label={t("shell.navigation")}>
             <div className="nav-group">
-              <NavLink to="/" end>
+              <NavLink to={`/${keep}`} end>
                 {t("shell.overview")}
               </NavLink>
-              <NavLink to="/migration">{t("migration.title")}</NavLink>
+              <NavLink to={`/migration${keep}`}>{t("migration.title")}</NavLink>
             </div>
             {/* biome-ignore-start lint/a11y/useSemanticElements: UI-14 link groups; fieldset is for form controls and would need new CSS. */}
             <div className="nav-group" role="group" aria-labelledby="nav-group-master">
               <span id="nav-group-master">{t("master.group")}</span>
-              <NavLink to="/companies">{t("shell.companies")}</NavLink>
-              <NavLink to="/accounts">{t("master.title")}</NavLink>
-              <NavLink to="/dimensions">{t("dim.title")}</NavLink>
-              <NavLink to="/trade">{t("trade.title")}</NavLink>
-              <NavLink to="/fx-rates">{t("shell.fxRates")}</NavLink>
+              <NavLink to={`/companies${keep}`}>{t("shell.companies")}</NavLink>
+              <NavLink to={`/accounts${keep}`}>{t("master.title")}</NavLink>
+              <NavLink to={`/dimensions${keep}`}>{t("dim.title")}</NavLink>
+              <NavLink to={`/trade${keep}`}>{t("trade.title")}</NavLink>
+              <NavLink to={`/fx-rates${keep}`}>{t("shell.fxRates")}</NavLink>
             </div>
             <div className="nav-group" role="group" aria-labelledby="nav-group-posting">
               <span id="nav-group-posting">{t("shell.nav.posting")}</span>
-              <NavLink to="/journals">{t("journal.title")}</NavLink>
-              <NavLink to="/events">{t("business.title")}</NavLink>
+              <NavLink to={`/journals${keep}`}>{t("journal.title")}</NavLink>
+              <NavLink to={`/events${keep}`}>{t("business.title")}</NavLink>
             </div>
             <div className="nav-group" role="group" aria-labelledby="nav-group-trade">
               <span id="nav-group-trade">{t("shell.nav.trade")}</span>
-              <NavLink to="/trade-quotes">{t("shell.tradeQuotes")}</NavLink>
-              <NavLink to="/trade-orders">{t("shell.tradeOrders")}</NavLink>
-              <NavLink to="/trade-invoices">{t("tinv.title")}</NavLink>
-              <NavLink to="/trade-settlements">{t("tset.title")}</NavLink>
-              <NavLink to="/trade-adjustments">{t("tadj.title")}</NavLink>
-              <NavLink to="/inventory">{t("shell.inventory")}</NavLink>
-              <NavLink to="/trade-reports">{t("trpt.title")}</NavLink>
+              <NavLink to={`/trade-quotes${keep}`}>{t("shell.tradeQuotes")}</NavLink>
+              <NavLink to={`/trade-orders${keep}`}>{t("shell.tradeOrders")}</NavLink>
+              <NavLink to={`/trade-invoices${keep}`}>{t("tinv.title")}</NavLink>
+              <NavLink to={`/trade-settlements${keep}`}>{t("tset.title")}</NavLink>
+              <NavLink to={`/trade-adjustments${keep}`}>{t("tadj.title")}</NavLink>
+              <NavLink to={`/inventory${keep}`}>{t("shell.inventory")}</NavLink>
+              <NavLink to={`/trade-reports${keep}`}>{t("trpt.title")}</NavLink>
             </div>
             <div className="nav-group" role="group" aria-labelledby="nav-group-ledger">
               <span id="nav-group-ledger">{t("shell.nav.ledger")}</span>
-              <NavLink to="/ledger-reports">{t("ledger.title")}</NavLink>
-              <NavLink to="/ledger">{t("ledger.detail")}</NavLink>
-              <NavLink to="/tax-settlements">{t("shell.taxSettlements")}</NavLink>
-              <NavLink to="/fx-revaluations">{t("shell.fxRevaluations")}</NavLink>
-              <NavLink to="/period-close">{t("close.title")}</NavLink>
+              <NavLink to={`/ledger-reports${keep}`}>{t("ledger.title")}</NavLink>
+              <NavLink to={`/ledger${keep}`}>{t("ledger.detail")}</NavLink>
+              <NavLink to={`/tax-settlements${keep}`}>{t("shell.taxSettlements")}</NavLink>
+              <NavLink to={`/fx-revaluations${keep}`}>{t("shell.fxRevaluations")}</NavLink>
+              <NavLink to={`/period-close${keep}`}>{t("close.title")}</NavLink>
             </div>
             <div className="nav-group" role="group" aria-labelledby="nav-group-reports">
               <span id="nav-group-reports">{t("reports.group")}</span>
-              <NavLink to={{ pathname: "/reports/trial", search: reportSearch }}>
+              <NavLink to={{ pathname: "/reports/trial", search: reportSearch || keep }}>
                 {t("reports.trial")}
               </NavLink>
               <NavLink to="/management/cvp">{t("shell.cvp")}</NavLink>
@@ -278,13 +290,13 @@ function Workspace() {
             </MessageBar>
           )}
           {/* FAMA-02b (D842): loaded only once a page names its company in the URL. */}
-          {new URLSearchParams(search).has("company") && (
+          {company !== null && (
             <Suspense fallback={null}>
               <SandboxBanner language={language} />
             </Suspense>
           )}
           <main id="workspace-main" tabIndex={-1}>
-            <Routes>
+            <Routes key={epoch}>
               <Route
                 path="/companies"
                 element={

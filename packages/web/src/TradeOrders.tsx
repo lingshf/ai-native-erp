@@ -17,6 +17,7 @@ import { type T, idleGuard } from "./trade-orders/order-model.ts";
 import { OrderWorkspace } from "./trade-orders/order-workspace.tsx";
 import { restartOrderList } from "./trade-orders/order-list.tsx";
 import "./pages/trade-orders.css";
+import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
 export function TradeOrders({ preferences }: { preferences: Preferences }) {
   const language = preferences.language;
   const t: T = (key, params) => orderLabel(language, key, params);
@@ -40,7 +41,9 @@ export function TradeOrders({ preferences }: { preferences: Preferences }) {
   // A parameter that is absent takes the default; one that is present (even empty) must match.
   const linkCompany = params.get("company");
   const linkOrder = params.get("order");
-  const company = rows.find((row) => row.code === (linkCompany ?? (selected || rows[0]?.code)));
+  const company = rows.find(
+    (row) => row.code === (linkCompany ?? (selected || firstCompany(rows)?.code)),
+  );
   const companyMissing = linkCompany !== null && companies.isSuccess && !company;
   const client = useQueryClient();
   // TORD-07: every write replaces the entry (no history, no leave confirmation) and names the
@@ -58,26 +61,20 @@ export function TradeOrders({ preferences }: { preferences: Preferences }) {
         title={t("tord.title")}
         description={t("tord.description")}
         context={
-          <div className="field">
-            <label htmlFor="tord-company">{label(language, "master.company")}</label>
-            <select
-              id="tord-company"
-              value={company?.code ?? ""}
-              disabled={guard.busy}
-              onChange={(event) => {
-                if (!guard.unsaved || window.confirm(t("tord.leaveConfirm"))) {
-                  setSelected(event.target.value);
-                  switchTo(event.target.value);
-                }
-              }}
-            >
-              {rows.map((row) => (
-                <option key={row.code} value={row.code}>
-                  {row.code} · {row.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CompanySwitcher
+            id="tord-company"
+            label={label(language, "master.company")}
+            language={language}
+            companies={rows}
+            value={company?.code ?? ""}
+            disabled={guard.busy}
+            onChange={(code) => {
+              if (!guard.unsaved || window.confirm(t("tord.leaveConfirm"))) {
+                setSelected(code);
+                switchTo(code);
+              }
+            }}
+          />
         }
       />
       <TeachingTip teaching={preferences.teaching} title={t("tord.teachingTitle")}>
@@ -107,7 +104,7 @@ export function TradeOrders({ preferences }: { preferences: Preferences }) {
             onClick={() => {
               // Back to the list the page falls back to, named in the address (rule 3). With no
               // company to fall back to (D429) nothing is written and the message stays.
-              const fallback = selected || rows[0]?.code;
+              const fallback = selected || firstCompany(rows)?.code;
               if (!fallback) return;
               switchTo(fallback);
               document.getElementById("tord-company")?.focus();

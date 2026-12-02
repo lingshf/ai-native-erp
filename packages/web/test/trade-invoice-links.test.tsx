@@ -713,7 +713,10 @@ describe("TINV-07 company switch, leave confirmation and history", () => {
 
     // Sidebar click, cancelled: no traversal, the entry ahead is still there.
     confirm.mockReturnValueOnce(false);
-    const nav = document.querySelector<HTMLAnchorElement>('nav a[href="#/trade-reports"]');
+    const nav = document.querySelector<HTMLAnchorElement>(
+      // FAMA-02c (D842): the link carries the open company, if any.
+      'nav a[href="#/trade-reports"], nav a[href^="#/trade-reports?company="]',
+    );
     if (!nav) throw new Error("no sidebar link");
     fireEvent.click(nav);
     expect(confirm).toHaveBeenCalledTimes(1);

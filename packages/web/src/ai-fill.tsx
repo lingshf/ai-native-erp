@@ -11,12 +11,12 @@ import {
 const text = {
   zh: {
     filled: "✦ 这些内容由 AI 填写，请核对后保存",
-    foreign: "AI 内容属于另一家公司，已丢弃。",
+    foreign: "候选属于另一家公司，已丢弃。",
     locked: "AI 内容未填入：当前单据正在提交，完成后请重新填入。",
   },
   en: {
     filled: "✦ AI filled this in. Review it, then save.",
-    foreign: "The AI content belongs to another company and was discarded.",
+    foreign: "The candidate belongs to another company and was discarded.",
     locked: "The AI content was not filled in: a document is being submitted. Fill it again after.",
   },
 } as const;

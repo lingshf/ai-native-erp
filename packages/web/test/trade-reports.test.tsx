@@ -336,7 +336,7 @@ describe("trade historical reports", () => {
     expect((screen.getByLabelText(t("trpt.party")) as HTMLInputElement).value).toBe("V2");
     confirm.mockReturnValue(true);
     fireEvent.click(screen.getByRole("link", { name: t("journal.title") }));
-    await waitFor(() => expect(window.location.hash).toBe("#/journals"));
+    await waitFor(() => expect(window.location.hash).toBe("#/journals?company=DEFAULT"));
     expect(confirm).toHaveBeenCalledTimes(2);
   });
 });

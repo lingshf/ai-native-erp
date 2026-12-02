@@ -3,7 +3,8 @@
 export const aiCommandLabels = {
   zh: {
     title: "✦ AI 命令栏",
-    company: "公司",
+    company: "公司：",
+    foreign: "候选属于另一家公司，不能填入。",
     month: "期间",
     prompt: "想做什么？",
     examples: "示例",
@@ -43,7 +44,8 @@ export const aiCommandLabels = {
   },
   en: {
     title: "✦ AI command bar",
-    company: "Company",
+    company: "Company: ",
+    foreign: "The candidate belongs to another company and cannot be filled in.",
     month: "Period",
     prompt: "What do you want to do?",
     examples: "Examples",

@@ -9,6 +9,7 @@ import { CompanyReports } from "./ledger-reports/company-reports.tsx";
 import { CompanySelector } from "./ledger-reports/company-selector.tsx";
 import { ErrorBox } from "./ledger-reports/error-box.tsx";
 import { ledgerT } from "./ledger-reports/types.ts";
+import { firstCompany } from "./companies/company-switcher.tsx";
 import "./pages/ledger.css";
 export function LedgerReports({ preferences }: { preferences: Preferences }) {
   const [params, setParams] = useSearchParams(),
@@ -30,7 +31,7 @@ export function LedgerReports({ preferences }: { preferences: Preferences }) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const items = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const code = params.get("company") ?? items[0]?.code;
+  const code = params.get("company") ?? firstCompany(items)?.code;
   const company = items.find((item) => item.code === code);
   const scope = `${code}:${location.pathname}:${params.get("watermark")}:${params.get("accountRevision")}`;
   const conflict = failedSnapshot?.scope === scope ? failedSnapshot.error : null;
@@ -52,6 +53,7 @@ export function LedgerReports({ preferences }: { preferences: Preferences }) {
             onSelect={(value) => setParams({ company: value })}
             onLoadMore={() => void companies.fetchNextPage()}
             t={t}
+            language={preferences.language}
           />
         }
       />

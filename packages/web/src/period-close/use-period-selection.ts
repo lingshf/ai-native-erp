@@ -8,6 +8,7 @@ import {
   type PeriodDto,
 } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
+import { firstCompany } from "../companies/company-switcher.tsx";
 
 function useCompanyPeriods(params: URLSearchParams) {
   const companies = useInfiniteQuery({
@@ -22,7 +23,9 @@ function useCompanyPeriods(params: URLSearchParams) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const items = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const company = items.find((item) => item.code === (params.get("company") ?? items[0]?.code));
+  const company = items.find(
+    (item) => item.code === (params.get("company") ?? firstCompany(items)?.code),
+  );
   const periods = useInfiniteQuery({
     queryKey: ["close-periods", company?.code],
     enabled: !!company,

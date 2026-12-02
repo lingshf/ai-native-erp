@@ -2,8 +2,9 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { companiesPageSchema } from "@erp/core/contracts/master-data";
 import type { Preferences } from "./ui/index.ts";
+import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
 import { PageHeader, TeachingTip } from "./ui/components/index.tsx";
-import { type FxText, fxText } from "./ui/fx-labels.ts";
+import { fxText } from "./ui/fx-labels.ts";
 import { masterRequest } from "./master-data-client.ts";
 import { Failure } from "./fx/fx-parts.tsx";
 import { FxWorkspace } from "./fx/fx-workspace.tsx";
@@ -23,37 +24,14 @@ function useCompanies() {
   return { pages, rows: pages.data?.pages.flatMap((page) => page.items) ?? [] };
 }
 
-function CompanySelect({
-  t,
-  value,
-  codes,
-  onChange,
-}: {
-  t: FxText;
-  value: string;
-  codes: readonly { code: string; name: string }[];
-  onChange: (code: string) => void;
-}) {
-  return (
-    <div className="field">
-      <label htmlFor="fx-company">{t("master.company")}</label>
-      <select id="fx-company" value={value} onChange={(event) => onChange(event.target.value)}>
-        {codes.map((row) => (
-          <option key={row.code} value={row.code}>
-            {row.code} · {row.name}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 /** FX-03: the currency register and versioned rates of one company (fx design §11.2). */
 export function FxRates({ preferences }: { preferences: Preferences }) {
   const t = fxText(preferences.language);
   const [params, setParams] = useSearchParams();
   const { pages, rows } = useCompanies();
-  const company = rows.find((row) => row.code === (params.get("company") ?? rows[0]?.code));
+  const company = rows.find(
+    (row) => row.code === (params.get("company") ?? firstCompany(rows)?.code),
+  );
   // A company switch clears type, currency and day; the workspace restarts with its defaults.
   const switchTo = (code: string) => setParams({ company: code });
   return (
@@ -61,7 +39,14 @@ export function FxRates({ preferences }: { preferences: Preferences }) {
       <PageHeader
         title={t("fx.title")}
         context={
-          <CompanySelect t={t} value={company?.code ?? ""} codes={rows} onChange={switchTo} />
+          <CompanySwitcher
+            id="fx-company"
+            label={t("master.company")}
+            language={preferences.language}
+            companies={rows}
+            value={company?.code ?? ""}
+            onChange={switchTo}
+          />
         }
       />
       <TeachingTip teaching={preferences.teaching} title={t("fx.teachingTitle")}>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
 import { label, type Preferences } from "./ui/index.ts";
 import { masterRequest } from "./master-data-client.ts";
@@ -11,10 +12,14 @@ import { LoadMoreButton } from "./dimensions/load-more-button.tsx";
 import { pageItems } from "./dimensions/page-items.ts";
 import { useDimensionPage } from "./dimensions/use-dimension-page.ts";
 import "./pages/master.css";
+import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
 const kinds = ["dimension", "value", "structure", "defaults", "derivation", "balance"] as const;
 export function Dimensions({ preferences }: { preferences: Preferences }) {
   const t: T = (key) => label(preferences.language, key);
-  const [selected, setSelected] = useState("");
+  // FAMA-02c (D842): the company lives in the address, so the app bar and links follow it.
+  const [params, setParams] = useSearchParams();
+  const selected = params.get("company") ?? "";
+  const setSelected = (code: string) => setParams({ company: code });
   const companies = useInfiniteQuery({
     queryKey: ["companies"],
     initialPageParam: "",
@@ -28,7 +33,7 @@ export function Dimensions({ preferences }: { preferences: Preferences }) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const rows = pageItems(companies.data);
-  const company = rows.find((item) => item.code === (selected || rows[0]?.code));
+  const company = rows.find((item) => item.code === (selected || firstCompany(rows)?.code));
   return (
     <section className="page ui-master dimensions">
       <PageHeader
@@ -37,20 +42,14 @@ export function Dimensions({ preferences }: { preferences: Preferences }) {
         context={
           companies.data && (
             <>
-              <div className="field">
-                <label htmlFor="dimension-company">{t("master.company")}</label>
-                <select
-                  id="dimension-company"
-                  value={company?.code ?? ""}
-                  onChange={(event) => setSelected(event.target.value)}
-                >
-                  {rows.map((item) => (
-                    <option key={item.code} value={item.code}>
-                      {item.code} · {item.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CompanySwitcher
+                id="dimension-company"
+                label={t("master.company")}
+                language={preferences.language}
+                companies={rows}
+                value={company?.code ?? ""}
+                onChange={(code) => setSelected(code)}
+              />
               <LoadMoreButton pages={companies} className="btn btn-secondary" t={t} />
             </>
           )

@@ -17,6 +17,7 @@ import {
 import { InvoiceEntry } from "./trade-invoices/invoice-entry.tsx";
 import { InvoiceList } from "./trade-invoices/invoice-list.tsx";
 import "./pages/trade-invoices.css";
+import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
 
 export { sourceOrderPath, SourceOrderCell } from "./trade-invoices/source-order.tsx";
 
@@ -73,7 +74,7 @@ export function TradeInvoices({ preferences }: { preferences: Preferences }) {
   // entry and never passes the Back/Forward gate or the leave confirmation.
   const linkCompany = params.get("company") || null;
   const linked = linkParamKeys.some((key) => params.has(key));
-  const company = rows.find((row) => row.code === (linkCompany ?? selected)) ?? rows[0];
+  const company = rows.find((row) => row.code === (linkCompany ?? selected)) ?? firstCompany(rows);
   const write = (change: LinkChange) => {
     // Merge with the address as it is now (an earlier write may not have re-rendered yet). Every
     // write sets each managed key once (dropping duplicates) and deletes the empty ones; other
@@ -112,33 +113,27 @@ export function TradeInvoices({ preferences }: { preferences: Preferences }) {
         title={t("tinv.title")}
         description={t("tinv.description")}
         context={
-          <div className="field">
-            <label htmlFor="tinv-company">{t("master.company")}</label>
-            <select
-              id="tinv-company"
-              value={company?.code ?? ""}
-              disabled={guard.busy}
-              onChange={(event) => {
-                setSelected(event.target.value);
-                setIntake(null);
-                // Filters and the open invoice belong to the previous company.
-                write({
-                  company: event.target.value,
-                  invoice: null,
-                  party: null,
-                  side: null,
-                  from: null,
-                  to: null,
-                });
-              }}
-            >
-              {rows.map((row) => (
-                <option key={row.code} value={row.code}>
-                  {row.code} · {row.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CompanySwitcher
+            id="tinv-company"
+            label={t("master.company")}
+            language={preferences.language}
+            companies={rows}
+            value={company?.code ?? ""}
+            disabled={guard.busy}
+            onChange={(code) => {
+              setSelected(code);
+              setIntake(null);
+              // Filters and the open invoice belong to the previous company.
+              write({
+                company: code,
+                invoice: null,
+                party: null,
+                side: null,
+                from: null,
+                to: null,
+              });
+            }}
+          />
         }
       />
       {(companies.isPending || (unconfirmed && companies.isFetching)) && (

@@ -299,7 +299,8 @@ describe("trade invoices", () => {
     const leave = vi.spyOn(window, "confirm").mockReturnValue(true);
     fireEvent.click(screen.getByRole("link", { name: t("trade.title") }));
     expect(leave).toHaveBeenCalledTimes(1);
-    expect(window.location.hash).toBe("#/trade");
+    // FAMA-02c (D842): links keep the open company.
+    expect(window.location.hash).toBe("#/trade?company=DEFAULT");
     fireEvent.click(screen.getByRole("link", { name: t("tinv.title") }));
     expect((await screen.findByLabelText<HTMLInputElement>(t("tinv.party"))).value).toBe("V1");
 
@@ -319,7 +320,7 @@ describe("trade invoices", () => {
     // While the post is in flight the company and route cannot change.
     expect(screen.getByLabelText<HTMLSelectElement>(t("master.company")).disabled).toBe(true);
     fireEvent.click(screen.getByRole("link", { name: t("trade.title") }));
-    expect(window.location.hash).toBe("#/trade-invoices");
+    expect(window.location.hash).toBe("#/trade-invoices?company=DEFAULT");
     gate.release?.(response({}, 503));
     expect(await screen.findByText(t("tinv.uncertain"))).toBeTruthy();
     // Leaving is allowed again once the page reports the post is no longer in flight.
@@ -330,7 +331,7 @@ describe("trade invoices", () => {
     leave.mockClear();
     fireEvent.click(screen.getByRole("link", { name: t("trade.title") }));
     expect(leave).toHaveBeenCalledTimes(1);
-    expect(window.location.hash).toBe("#/trade");
+    expect(window.location.hash).toBe("#/trade?company=DEFAULT");
     fireEvent.click(screen.getByRole("link", { name: t("tinv.title") }));
     expect(await screen.findByText(t("tinv.uncertain"))).toBeTruthy();
     fireEvent.change(screen.getByLabelText(t("master.company")), { target: { value: "C2" } });

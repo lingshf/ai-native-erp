@@ -5,6 +5,7 @@ import { aiStatusSchema, type AiStatusDto } from "@erp/core/contracts/ai-assista
 import { aiIntentResultSchema, type AiIntentResultDto } from "@erp/core/contracts/ai-intent";
 import { companiesPageSchema } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
+import { firstCompany } from "../companies/company-switcher.tsx";
 
 const thisMonth = () => {
   const now = new Date();
@@ -13,18 +14,26 @@ const thisMonth = () => {
 
 /**
  * AI-02 (D851): the command bar state. The status is read once per opening; until it answers, or if
- * it fails, the bar is not ready. The company defaults to the page's `?company=`, else the first.
+ * it fails, the bar is not ready. The company is the workspace's (FAMA-02c, D842): the address
+ * `?company=`, else the first real company; the bar only shows it.
  */
 export function useIntent() {
   const [params] = useSearchParams();
   const [status, setStatus] = useState<AiStatusDto | "failed">();
   const companies = useCompanies();
-  const [chosen, setChosen] = useState(params.get("company") ?? "");
-  const company =
-    companies.items.find((item) => item.code === chosen)?.code ?? companies.items[0]?.code ?? "";
+  const company = params.get("company") ?? firstCompany(companies.items)?.code ?? "";
   const [month, setMonthValue] = useState(thisMonth);
   const [prompt, setPrompt] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
+  // The workspace company changed under an answer (Back, Forward, the app bar): drop it for good
+  // and say why, so returning to its company never revives it.
+  const [foreign, setForeign] = useState(false);
+  useEffect(() => {
+    if (answer && answer.company !== company) {
+      setAnswer(null);
+      setForeign(true);
+    }
+  }, [answer, company]);
   // A candidate belongs to the company and month it was asked for; any other scope hides it.
   const result =
     answer && answer.company === company && answer.month === month ? answer.result : null;
@@ -45,6 +54,7 @@ export function useIntent() {
     setPending(true);
     setError(undefined);
     setAnswer(null);
+    setForeign(false);
     try {
       const body = { company, month, prompt };
       const value = await masterRequest("/api/v1/ai/intent", aiIntentResultSchema, {
@@ -67,10 +77,6 @@ export function useIntent() {
     active.current = null;
     setPending(false);
   }
-  function setCompany(value: string) {
-    setAnswer(null);
-    setChosen(value);
-  }
   function setMonth(value: string) {
     setAnswer(null);
     setMonthValue(value);
@@ -81,9 +87,8 @@ export function useIntent() {
     off: status !== undefined && !ready,
     ready,
     sendable: ready && !pending && !!company && monthValid && !!prompt.trim(),
-    companies: companies.items,
     company,
-    setCompany,
+    foreign,
     month,
     setMonth,
     prompt,

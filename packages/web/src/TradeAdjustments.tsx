@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
 import { masterRequest } from "./master-data-client.ts";
 import { CurrencyScaleFailure } from "./fx/currency-scale-failure.tsx";
@@ -29,11 +30,15 @@ import { ActionGeneralTab } from "./trade-adjustments/action-general-tab.tsx";
 import { ActionAllocationTab } from "./trade-adjustments/action-allocation-tab.tsx";
 import { ActionResultTab } from "./trade-adjustments/action-result-tab.tsx";
 import "./pages/trade-settlements.css";
+import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
 export function TradeAdjustments({ preferences }: { preferences: Preferences }) {
   const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
     label(preferences.language, key);
   const r = returnLabels[preferences.language];
-  const [selected, setSelected] = useState("");
+  // FAMA-02c (D842): the company lives in the address, so the app bar and links follow it.
+  const [params, setParams] = useSearchParams();
+  const selected = params.get("company") ?? "";
+  const setSelected = (code: string) => setParams({ company: code });
   const [guard, setGuard] = useState({ busy: false, unsaved: false });
   useInvoiceLeaveGuard(guard, t("trade.leaveConfirm"));
   const companies = useInfiniteQuery({
@@ -48,7 +53,7 @@ export function TradeAdjustments({ preferences }: { preferences: Preferences }) 
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const rows = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const company = rows.find((row) => row.code === (selected || rows[0]?.code));
+  const company = rows.find((row) => row.code === (selected || firstCompany(rows)?.code));
   return (
     <section className="page trade-adjustments">
       <PageHeader
@@ -56,21 +61,15 @@ export function TradeAdjustments({ preferences }: { preferences: Preferences }) 
         description={t("tadj.description")}
         context={
           <>
-            <div className="field">
-              <label htmlFor="tadj-company">{t("master.company")}</label>
-              <select
-                id="tadj-company"
-                value={company?.code ?? ""}
-                disabled={guard.busy || guard.unsaved}
-                onChange={(e) => setSelected(e.target.value)}
-              >
-                {rows.map((row) => (
-                  <option key={row.code} value={row.code}>
-                    {row.code} · {row.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CompanySwitcher
+              id="tadj-company"
+              label={t("master.company")}
+              language={preferences.language}
+              companies={rows}
+              value={company?.code ?? ""}
+              disabled={guard.busy || guard.unsaved}
+              onChange={(code) => setSelected(code)}
+            />
             {companies.hasNextPage && (
               <button
                 type="button"

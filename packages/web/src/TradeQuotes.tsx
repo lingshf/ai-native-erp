@@ -12,6 +12,7 @@ import type { QT } from "./trade-quotes/quote-model.ts";
 import { QuoteWorkspace } from "./trade-quotes/quote-workspace.tsx";
 import "./pages/trade-orders.css";
 import "./pages/trade-quotes.css";
+import { CompanySwitcher, firstCompany } from "./companies/company-switcher.tsx";
 
 function useCompanies() {
   const companies = useInfiniteQuery({
@@ -37,7 +38,9 @@ export function TradeQuotes({ preferences }: { preferences: Preferences }) {
   const [guard, setGuard] = useState(idleGuard);
   useOrderLeaveGuard(guard, t("tord.leaveConfirm"));
   const { companies, rows } = useCompanies();
-  const company = rows.find((row) => row.code === (params.get("company") ?? rows[0]?.code));
+  const company = rows.find(
+    (row) => row.code === (params.get("company") ?? firstCompany(rows)?.code),
+  );
   const link = ({ company, quote }: { company: string; quote: string | null }) =>
     setParams(quote ? { company, quote } : { company }, { replace: true });
   const switchTo = (code: string) => {
@@ -50,21 +53,15 @@ export function TradeQuotes({ preferences }: { preferences: Preferences }) {
         title={t("tquo.title")}
         description={t("tquo.description")}
         context={
-          <div className="field">
-            <label htmlFor="tquo-company">{label(language, "master.company")}</label>
-            <select
-              id="tquo-company"
-              value={company?.code ?? ""}
-              disabled={guard.busy}
-              onChange={(event) => switchTo(event.target.value)}
-            >
-              {rows.map((row) => (
-                <option key={row.code} value={row.code}>
-                  {row.code} · {row.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CompanySwitcher
+            id="tquo-company"
+            label={label(language, "master.company")}
+            language={language}
+            companies={rows}
+            value={company?.code ?? ""}
+            disabled={guard.busy}
+            onChange={(code) => switchTo(code)}
+          />
         }
       />
       <TeachingTip teaching={preferences.teaching} title={t("tquo.teachingTitle")}>

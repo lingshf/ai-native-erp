@@ -193,7 +193,7 @@ it("asks before leaving unsaved admission input instead of blocking navigation",
   );
   confirm.mockReturnValue(true);
   fireEvent.click(screen.getByRole("link", { name: t("journal.title") }));
-  await waitFor(() => expect(window.location.hash).toBe("#/journals"));
+  await waitFor(() => expect(window.location.hash).toBe("#/journals?company=DEFAULT"));
   expect(confirm).toHaveBeenCalledTimes(2);
 });
 const admissionBadges = (language: "zh" | "en") =>

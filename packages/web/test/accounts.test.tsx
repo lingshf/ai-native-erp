@@ -480,7 +480,10 @@ describe("TLIST-03 chart of accounts refresh list", () => {
     expect(screen.getByLabelText(label("zh", "master.name"))).toBe(name);
     expect(name.value).toBe("Unsaved draft");
     expect(confirm).not.toHaveBeenCalled();
-    expect(screen.getByDisplayValue("DEFAULT · Teaching").id).toBe("master-company");
+    // FAMA-02c: the app bar's switcher shows the same company; the page's own picker kept it too.
+    expect(screen.getAllByDisplayValue("DEFAULT · Teaching").map((select) => select.id)).toContain(
+      "master-company",
+    );
   });
   it("L5: a second click cancels the first request and shows page one once; a failure shows the notice", async () => {
     const held: (() => void)[] = [];

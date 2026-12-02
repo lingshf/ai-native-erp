@@ -1,4 +1,6 @@
 import type { CompanyDto } from "@erp/core/contracts/master-data";
+import type { Language } from "../ui/index.ts";
+import { CompanySwitcher } from "../companies/company-switcher.tsx";
 import type { T } from "./types.ts";
 export function CompanySelect({
   company,
@@ -7,6 +9,7 @@ export function CompanySelect({
   changeCompany,
   loadCompanies,
   t,
+  language,
 }: {
   company: CompanyDto;
   companies: readonly CompanyDto[];
@@ -14,24 +17,19 @@ export function CompanySelect({
   changeCompany: (company: string) => void;
   loadCompanies: (() => void) | undefined;
   t: T;
+  language: Language;
 }) {
   return (
     <>
-      <div className="field">
-        <label htmlFor="trpt-company">{t("master.company")}</label>
-        <select
-          id="trpt-company"
-          value={company.code}
-          disabled={dirty}
-          onChange={(e) => changeCompany(e.target.value)}
-        >
-          {companies.map((row) => (
-            <option key={row.code} value={row.code}>
-              {row.code} · {row.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <CompanySwitcher
+        id="trpt-company"
+        label={t("master.company")}
+        language={language}
+        companies={companies}
+        value={company.code}
+        disabled={dirty}
+        onChange={changeCompany}
+      />
       {loadCompanies && (
         <button type="button" className="btn btn-subtle" onClick={loadCompanies}>
           {t("master.loadMore")}
