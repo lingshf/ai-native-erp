@@ -11,25 +11,14 @@ import {
   type DimensionConfig,
   type ReportSnapshot,
   type Account,
+  type AiIntentContext,
 } from "@erp/core/domain";
 import type { MasterDataStore } from "./master-data.ts";
 import type { JournalService, JournalTools } from "./journals.ts";
+import { AiFailure, callAi, checkedAiTimeout, type AiPort } from "./ai-call.ts";
+import { readIntentContext } from "./ai-intent-context.ts";
 
-export type AiFailureReason =
-  | "unavailable"
-  | "timeout"
-  | "cancelled"
-  | "busy"
-  | "response"
-  | "cleanup";
-export class AiFailure extends Error {
-  readonly reason: AiFailureReason;
-  constructor(reason: AiFailureReason) {
-    super(`AI ${reason}`);
-    this.name = "AiFailure";
-    this.reason = reason;
-  }
-}
+export { AiFailure, type AiFailureReason, type AiPort, type AiPortInput } from "./ai-call.ts";
 export interface AiContext {
   readonly company: Pick<Company, "code" | "currency" | "scale" | "closeMode">;
   readonly period: Period;
@@ -54,16 +43,6 @@ export interface AiContext {
     readonly priorPeriods: number;
   };
 }
-export interface AiPort {
-  complete(
-    input: {
-      readonly mode: "draft" | "explain";
-      readonly prompt: string;
-      readonly context: AiContext;
-    },
-    signal: AbortSignal,
-  ): Promise<string>;
-}
 export interface AiRequest {
   readonly company: string;
   readonly month: string;
@@ -72,6 +51,12 @@ export interface AiRequest {
 export interface AiReads {
   context(mode: "draft" | "explain", input: AiRequest): Promise<AiContext>;
   preview: JournalService["preview"];
+}
+export function checkedAiRequest(input: AiRequest): void {
+  checkedCode(input.company);
+  checkedTeachingMonth(input.month);
+  if (typeof input.prompt !== "string" || !input.prompt.trim() || input.prompt.length > 4000)
+    throw new DomainError("INVALID_INPUT");
 }
 export class AiContextService {
   private readonly store: MasterDataStore;
@@ -84,11 +69,12 @@ export class AiContextService {
   explain(input: AiRequest): Promise<AiContext> {
     return this.context("explain", input);
   }
+  intent(input: AiRequest): Promise<AiIntentContext> {
+    checkedAiRequest(input);
+    return this.store.read((repo) => readIntentContext(repo, input));
+  }
   context(mode: "draft" | "explain", input: AiRequest): Promise<AiContext> {
-    checkedCode(input.company);
-    checkedTeachingMonth(input.month);
-    if (typeof input.prompt !== "string" || !input.prompt.trim() || input.prompt.length > 4000)
-      throw new DomainError("INVALID_INPUT");
+    checkedAiRequest(input);
     return this.store.read(async (repo) => {
       const owner = await repo.company(input.company),
         period = await repo.period(input.company, input.month);
@@ -160,37 +146,10 @@ export class AiAssistantService {
     this.timeoutMs = timeoutMs;
   }
   private async ask(mode: "draft" | "explain", input: AiRequest, signal?: AbortSignal) {
-    if (!Number.isInteger(this.timeoutMs) || this.timeoutMs < 1 || this.timeoutMs > 300000)
-      throw new AiFailure("unavailable");
+    checkedAiTimeout(this.timeoutMs);
     if (signal?.aborted) throw new AiFailure("cancelled");
     const context = await this.reads.context(mode, input);
-    if (signal?.aborted) throw new AiFailure("cancelled");
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let interrupt: (reason: AiFailureReason) => void = () => {};
-    const interrupted = new Promise<never>((_, reject) => {
-      interrupt = (reason) => {
-        reject(new AiFailure(reason));
-        controller.abort();
-      };
-      timer = setTimeout(() => interrupt("timeout"), this.timeoutMs);
-    });
-    const cancelled = () => interrupt("cancelled");
-    signal?.addEventListener("abort", cancelled, { once: true });
-    try {
-      if (signal?.aborted) cancelled();
-      const text = await Promise.race([
-        this.port.complete({ mode, prompt: input.prompt, context }, controller.signal),
-        interrupted,
-      ]);
-      if (controller.signal.aborted) throw new AiFailure("cancelled");
-      if (typeof text !== "string" || !text.trim() || text.length > 262144)
-        throw new AiFailure("response");
-      return text;
-    } finally {
-      clearTimeout(timer);
-      signal?.removeEventListener("abort", cancelled);
-    }
+    return callAi(this.port, this.timeoutMs, { mode, prompt: input.prompt, context }, signal);
   }
   async draft(input: AiRequest, signal?: AbortSignal) {
     const text = await this.ask("draft", input, signal);

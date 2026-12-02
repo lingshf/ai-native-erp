@@ -31,6 +31,7 @@ export * from "./reports.ts";
 export * from "./period-close.ts";
 export * from "./legacy-period.ts";
 export * from "./ai-assistant.ts";
+export * from "./ai-intent.ts";
 export * from "./use-cases.ts";
 export { postingAdapters, type PostingAdapterRegistry } from "./posting-adapters.ts";
 export * from "./trade-master.ts";

@@ -1,4 +1,5 @@
 import { aiDemoExamples } from "@erp/core/contracts";
+import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
 
 export type DemoLanguage = "zh" | "en";
 export interface DemoScript {
@@ -70,4 +71,51 @@ export function demoUnsupported(language: DemoLanguage): string {
   const lead =
     language === "zh" ? "演示模式只支持以下示例：" : "Demo mode only supports these examples: ";
   return `${lead}${aiDemoExamples[language].join(language === "zh" ? "；" : "; ")}`;
+}
+
+/** AI-02 (D851): intent-mode scripts; the first match wins. Journals reuse the two D849 scripts. */
+export type DemoIntentScript =
+  | { readonly match: RegExp; readonly kind: "journal"; readonly journal: DemoScript }
+  | {
+      readonly match: RegExp;
+      readonly kind: "invoice";
+      readonly side: "AP" | "AR";
+      readonly quantity: string;
+      readonly unitPrice: string;
+      readonly explanation: Record<DemoLanguage, string>;
+    };
+const [rentScript, servicesScript] = demoScripts as [DemoScript, DemoScript];
+export const demoIntentScripts: readonly DemoIntentScript[] = [
+  {
+    match: /赊购|\bbuy\b.*\bon credit\b/iu,
+    kind: "invoice",
+    side: "AP",
+    quantity: "10",
+    unitPrice: "20",
+    explanation: {
+      zh: "演示脚本：向供应商赊购商品，生成一张应付（AP）发票候选：10 件，单价 20，税码取该商品的默认税码。",
+      en: "Demo script: a purchase on credit becomes an AP invoice candidate: 10 units at 20, using the product's default tax code.",
+    },
+  },
+  {
+    match: /赊销|\bsell\b.*\bon credit\b/iu,
+    kind: "invoice",
+    side: "AR",
+    quantity: "5",
+    unitPrice: "30",
+    explanation: {
+      zh: "演示脚本：赊销给客户，生成一张应收（AR）发票候选：5 件，单价 30，税码取该商品的默认税码。",
+      en: "Demo script: a sale on credit becomes an AR invoice candidate: 5 units at 30, using the product's default tax code.",
+    },
+  },
+  { match: rentScript.match, kind: "journal", journal: rentScript },
+  { match: servicesScript.match, kind: "journal", journal: servicesScript },
+];
+
+export function demoIntentUnsupported(language: DemoLanguage): string {
+  const lead =
+    language === "zh"
+      ? "演示模式的“问 AI”只支持以下示例："
+      : "Demo mode Ask AI only supports these examples: ";
+  return `${lead}${aiIntentDemoExamples[language].join(language === "zh" ? "；" : "; ")}`;
 }

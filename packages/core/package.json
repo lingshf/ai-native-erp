@@ -14,6 +14,7 @@
     "./contracts/shell": "./src/contracts/shell.ts",
     "./contracts/openapi": "./src/contracts/openapi/index.ts",
     "./contracts/ai-assistant": "./src/contracts/ai-assistant.ts",
+    "./contracts/ai-intent": "./src/contracts/ai-intent.ts",
     "./contracts/business-events": "./src/contracts/business-events.ts",
     "./contracts/dimensions": "./src/contracts/dimensions.ts",
     "./contracts/fx": "./src/contracts/fx.ts",

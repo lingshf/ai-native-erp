@@ -1,11 +1,19 @@
 import { AiFailure, type AiPort } from "@erp/core/application";
-import { demoLanguage, demoScripts, demoUnsupported } from "./demo-ai-scripts.ts";
+import type { AiIntentContext } from "@erp/core/domain";
+import {
+  demoIntentScripts,
+  demoIntentUnsupported,
+  demoLanguage,
+  demoScripts,
+  demoUnsupported,
+} from "./demo-ai-scripts.ts";
 
 type CompletionInput = Parameters<AiPort["complete"]>[0];
 
 /**
  * D849: `AI_PROVIDER=demo`. Scripted, deterministic and offline: it never creates an SDK client and
  * reads only the prompt, the mode and `context.period.month` (to date the candidate in that month).
+ * In intent mode (D851) it also picks the party and product codes from the context it was given.
  */
 export class DemoAiAdapter implements AiPort {
   private busy = false;
@@ -28,7 +36,9 @@ export class DemoAiAdapter implements AiPort {
   }
 }
 
-export function demoAnswer({ mode, prompt, context }: CompletionInput): string {
+export function demoAnswer(input: CompletionInput): string {
+  if (input.mode === "intent") return demoIntentAnswer(input.prompt, input.context);
+  const { mode, prompt, context } = input;
   const language = demoLanguage(prompt);
   const script = demoScripts.find((item) => item.match.test(prompt));
   if (!script) {
@@ -45,5 +55,45 @@ export function demoAnswer({ mode, prompt, context }: CompletionInput): string {
       { account: script.debit, debit: script.amount, credit: "0" },
       { account: script.credit, debit: "0", credit: script.amount },
     ],
+  });
+}
+
+/** Named in the prompt first, otherwise the lowest code; null when none has the side. */
+function demoPick(items: AiIntentContext["parties"], side: "AP" | "AR", prompt: string) {
+  const eligible = items
+    .filter((item) => item.sides.includes(side))
+    .sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
+  return (eligible.find((item) => prompt.includes(item.name)) ?? eligible[0])?.code ?? null;
+}
+
+export function demoIntentAnswer(prompt: string, context: AiIntentContext): string {
+  const language = demoLanguage(prompt);
+  const script = demoIntentScripts.find((item) => item.match.test(prompt));
+  if (!script)
+    return JSON.stringify({ kind: "unsupported", reason: demoIntentUnsupported(language) });
+  if (script.kind === "journal") {
+    const { journal } = script;
+    return JSON.stringify({
+      kind: "journal",
+      memo: journal.memo[language],
+      lines: [
+        { account: journal.debit, side: "debit", amount: journal.amount },
+        { account: journal.credit, side: "credit", amount: journal.amount },
+      ],
+      explanation: journal.rationale[language],
+    });
+  }
+  return JSON.stringify({
+    kind: "invoice",
+    side: script.side,
+    party: demoPick(context.parties, script.side, prompt),
+    lines: [
+      {
+        product: demoPick(context.products, script.side, prompt),
+        quantity: script.quantity,
+        unitPrice: script.unitPrice,
+      },
+    ],
+    explanation: script.explanation[language],
   });
 }

@@ -14,6 +14,7 @@ import {
 import type { Badge, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { MessageBar } from "./ui/components/message-bar.tsx";
 import { useHealth } from "./health.ts";
+import { AskAiButton } from "./ai-command/ask-ai-button.tsx";
 import "./pages/overview.css";
 
 const storage = () => window.localStorage;
@@ -161,6 +162,7 @@ function Workspace() {
           <span />
         </span>
         <h1>{t("shell.title")}</h1>
+        <AskAiButton language={language} />
         <fieldset className="appbar-prefs">
           <legend>{t("shell.preferences")}</legend>
           <div className="appbar-pref">

@@ -126,6 +126,9 @@ jobs:
       - name: Production HTTP trade benchmark (three identical-load repetitions)
         if: steps.gate.outputs.run == 'true'
         run: node packages/infra/bench/trade-http.ts
+      - name: AI-02 intent prefilter over 10,000 parties and products (AC10)
+        if: steps.gate.outputs.run == 'true'
+        run: node packages/infra/bench/ai-intent.ts artifacts/ci/trade-ai-intent.json
       - uses: actions/upload-artifact@v7
         if: always() && steps.gate.outputs.run == 'true'
         with:

@@ -100,6 +100,8 @@
   line-height: var(--leading-sm);
   color: var(--color-appbar-muted);
 }
+/* AI-02 应用栏“✦ 问 AI”按钮（D851）与顶栏下拉框同外观。 */
+.appbar-ai,
 .appbar-prefs select {
   width: auto;
   max-width: 100%;
@@ -110,6 +112,10 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-on-appbar);
+}
+.appbar-ai {
+  padding: 0 var(--space-2);
+  cursor: pointer;
 }
 .appbar-prefs select option {
   color: var(--color-text);
@@ -135,7 +141,9 @@
   :root {
     --control-h: 44px;
   }
+  .appbar-ai,
   .appbar-prefs select {
+    min-width: 44px;
     height: 44px;
   }
   .appbar-prefs .checkbox-label {
@@ -249,11 +257,18 @@ main {
     padding: 0 var(--space-3);
   }
   .appbar-prefs {
+    flex-shrink: 1;
     gap: var(--space-2);
     margin-left: auto;
   }
-  /* 窄屏只显示品牌图标；标题视觉隐藏但仍在无障碍树中（不用 display/visibility） */
+  /* AI-02（D851）：加入“✦”按钮后 en 顶栏不够宽，允许偏好下拉框收缩（原生下拉框截断文字）。 */
+  .appbar-pref,
+  .appbar-prefs select {
+    min-width: 0;
+  }
+  /* 窄屏只显示品牌图标与“✦”；标题和按钮文字视觉隐藏但仍在无障碍树中（不用 display/visibility） */
   .appbar h1,
+  .appbar-ai span,
   .appbar-prefs label:not(.checkbox-label),
   .appbar-prefs .checkbox-label > span {
     position: absolute;
