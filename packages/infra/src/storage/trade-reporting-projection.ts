@@ -51,7 +51,7 @@ function projection(
       sql: `WITH ${fxLaterUnrealizedCte}, aged AS (SELECT *,${accountingBalance} FROM (
       SELECT b.company_id,b.item_id,b.currency,b.side,b.control_account,b.kind,
         b.gross_minor-coalesce(${paidSum("applied_gross_minor")},0)-coalesce(${changedSum("remainingGross")},0) balance_gross,
-        ${bucket}
+        ${bucket},days
       FROM (SELECT o.company_id,o.item_id,o.currency,o.side,o.control_account,o.gross_minor,s.kind,
           CAST(julianday(?)-julianday(o.due_date) AS INTEGER) days
         FROM open_items o JOIN trade_item_sources s USING(company_id,item_id) ${scoped}) b
