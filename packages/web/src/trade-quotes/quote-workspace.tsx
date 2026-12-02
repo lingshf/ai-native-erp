@@ -1,7 +1,8 @@
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
 import { FastTab } from "../ui/components/index.tsx";
-import { companyMoney } from "../trade-money.ts";
+import { useTradeMoney } from "../trade-money.ts";
+import { CurrencyScaleFailure } from "../fx/currency-scale-failure.tsx";
 import type { Guard } from "../trade-orders/order-model.ts";
 import type { QT } from "./quote-model.ts";
 import { QuoteEntry } from "./quote-entry.tsx";
@@ -20,12 +21,15 @@ type QuoteWorkspaceProps = {
 
 export function QuoteWorkspace(props: QuoteWorkspaceProps) {
   const { company, language, t, openQuote, onOpen, onGuard } = props;
-  const money = companyMoney(company, language);
+  const tradeMoney = useTradeMoney(company, language);
+  const { money } = tradeMoney;
   return (
     <>
+      <CurrencyScaleFailure money={tradeMoney} language={language} />
       <QuoteEntry
         company={company}
         language={language}
+        money={money}
         t={t}
         onGuard={onGuard}
         onSaved={(quote) => onOpen(quote.quoteId)}

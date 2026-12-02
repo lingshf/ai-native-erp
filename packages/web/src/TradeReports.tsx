@@ -3,7 +3,8 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
 import { masterRequest } from "./master-data-client.ts";
-import { companyMoney, foreignHint } from "./trade-money.ts";
+import { CurrencyScaleFailure } from "./fx/currency-scale-failure.tsx";
+import { useTradeMoney } from "./trade-money.ts";
 import { label, type Preferences } from "./ui/index.ts";
 import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { CompanySelect } from "./trade-reports/company-select.tsx";
@@ -91,10 +92,10 @@ function CompanyReports({
   loadCompanies: (() => void) | undefined;
 }) {
   const t: T = (key) => label(preferences.language, key);
-  const money = companyMoney(company, preferences.language);
+  const tradeMoney = useTradeMoney(company, preferences.language);
+  const { money } = tradeMoney;
   const state = useCompanyReports(company, t);
   const { dirty, view, valid, failure, refresh, page, reconciliation, totals, detail, id } = state;
-  const hint = foreignHint(company, preferences.language, state.rows);
   return (
     <>
       {header(
@@ -128,11 +129,7 @@ function CompanyReports({
       {(view === "reconciliation" ? reconciliation.isFetching : page.isFetching) && (
         <p role="status">{t("master.loading")}</p>
       )}
-      {valid && view !== "reconciliation" && !page.isError && hint && (
-        <MessageBar tone="info" role="status">
-          {hint}
-        </MessageBar>
-      )}
+      <CurrencyScaleFailure money={tradeMoney} language={preferences.language} />
       {valid && view !== "reconciliation" && !page.isError && totals && (
         <OpenItemsView state={state} totals={totals} company={company} t={t} money={money} />
       )}
@@ -140,7 +137,12 @@ function CompanyReports({
         <ReconciliationView state={state} company={company} t={t} money={money} />
       )}
       {detail.data && !detail.isError && id && (
-        <ItemDetail detail={detail.data} preferences={preferences} company={company} />
+        <ItemDetail
+          detail={detail.data}
+          preferences={preferences}
+          company={company}
+          money={money}
+        />
       )}
     </>
   );

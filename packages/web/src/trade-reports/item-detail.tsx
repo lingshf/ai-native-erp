@@ -1,23 +1,23 @@
 import { Link } from "react-router-dom";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { TradeItemDetailDto } from "@erp/core/contracts/trade-reporting";
-import { companyMoney, foreignHint } from "../trade-money.ts";
-import { MessageBar } from "../ui/components/index.tsx";
+import type { CompanyMoney } from "../trade-money.ts";
 import { label, type Preferences } from "../ui/index.ts";
 function ItemDetail({
   detail,
   preferences,
   company,
+  money: tradeMoney,
 }: {
   detail: TradeItemDetailDto;
   preferences: Preferences;
   company: CompanyDto;
+  money: CompanyMoney;
 }) {
   const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
     label(preferences.language, key);
   const row = detail.selected;
-  const money = (n: number) => companyMoney(company, preferences.language)(n, row.currency);
-  const hint = foreignHint(company, preferences.language, [row]);
+  const money = (n: number) => tradeMoney(n, row.currency);
   const journal = (id: string) => `/journals?${new URLSearchParams({ company: company.code, id })}`;
   return (
     <section className="card trpt-detail" aria-label={t("trpt.detail")}>
@@ -30,11 +30,6 @@ function ItemDetail({
         </span>
       </header>
       <div className="body">
-        {hint && (
-          <MessageBar tone="info" role="status">
-            {hint}
-          </MessageBar>
-        )}
         <dl className="trpt-facts">
           {(
             [

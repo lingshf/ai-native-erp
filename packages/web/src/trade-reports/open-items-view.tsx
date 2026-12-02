@@ -5,6 +5,7 @@ import { ageingTone } from "./report-query.ts";
 import type { Money, T } from "./types.ts";
 import type { CompanyReportsState } from "./use-company-reports.ts";
 type Totals = NonNullable<CompanyReportsState["totals"]>;
+type Group = Totals[number];
 type OpenItem = CompanyReportsState["rows"][number];
 const COLUMNS = [
   "document",
@@ -27,7 +28,7 @@ const AGEING_KEYS = [
   "overdue91Plus",
   "creditGrossMinor",
   "advanceGrossMinor",
-] as const satisfies readonly (keyof Totals)[];
+] as const satisfies readonly (keyof Group)[];
 export function OpenItemsView({
   state,
   totals,
@@ -44,7 +45,15 @@ export function OpenItemsView({
   const { view, month, page, rows, dirty, openItem } = state;
   return (
     <>
-      <OpenItemsKpis totals={totals} t={t} money={money} />
+      {totals.map((group) => (
+        <OpenItemsKpis
+          key={group.currency}
+          group={group}
+          labelled={totals.length > 1}
+          t={t}
+          money={money}
+        />
+      ))}
       <div className="card trpt-items">
         <header>
           <h3>{t(view === "ageing" ? "trpt.ageing" : "trpt.openItems")}</h3>
@@ -75,19 +84,33 @@ export function OpenItemsView({
     </>
   );
 }
-function OpenItemsKpis({ totals, t, money }: { totals: Totals; t: T; money: Money }) {
+/** One currency's totals; amounts of different currencies are never added (D821 decision 3). */
+function OpenItemsKpis({
+  group,
+  labelled,
+  t,
+  money,
+}: {
+  group: Group;
+  labelled: boolean;
+  t: T;
+  money: Money;
+}) {
   return (
-    <dl className="kpis">
-      {AGEING_KEYS.map((key) => (
-        <div key={key} className={key === "invoiceGrossMinor" ? "kpi emphasis" : "kpi"}>
-          <dt className="label">{t(`trpt.${key}`)}</dt>
-          <dd className="value">{money(totals[key])}</dd>
-          {(key === "creditGrossMinor" || key === "advanceGrossMinor") && (
-            <dd className="sub">{t("trpt.notNetted")}</dd>
-          )}
-        </div>
-      ))}
-    </dl>
+    <section className="trpt-currency" aria-label={group.currency}>
+      {labelled && <h3>{group.currency}</h3>}
+      <dl className="kpis">
+        {AGEING_KEYS.map((key) => (
+          <div key={key} className={key === "invoiceGrossMinor" ? "kpi emphasis" : "kpi"}>
+            <dt className="label">{t(`trpt.${key}`)}</dt>
+            <dd className="value">{money(group[key], group.currency)}</dd>
+            {(key === "creditGrossMinor" || key === "advanceGrossMinor") && (
+              <dd className="sub">{t("trpt.notNetted")}</dd>
+            )}
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 function OpenItemCells({

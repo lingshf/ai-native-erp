@@ -86,9 +86,6 @@ export function useActionItems(company: CompanyDto) {
   const client = useQueryClient();
   const [partyFilter, setPartyFilter] = useState("");
   const [partyInput, setPartyInput] = useState("");
-  // FX-05 send gate: currencies from single-item reads (null = not found) and the last refusal.
-  const [currencies, setCurrencies] = useState<ReadonlyMap<string, string | null>>(new Map());
-  const [gateRejected, setGateRejected] = useState(false);
   const page = useInfiniteQuery({
     queryKey: ["tradeActionItems", company.code, partyFilter],
     initialPageParam: "",
@@ -110,10 +107,6 @@ export function useActionItems(company: CompanyDto) {
     setPartyInput,
     page,
     rows,
-    currencies,
-    setCurrencies,
-    gateRejected,
-    setGateRejected,
   };
 }
 

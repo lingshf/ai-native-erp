@@ -18,7 +18,6 @@ import {
   type T,
 } from "./action-draft.ts";
 import type { ActionDraftState, ActionItemsState } from "./use-action-entry.ts";
-import { passCurrencyGate } from "./action-currency-gate.ts";
 import { inventoryRejection } from "../trade-invoices/inventory-rejection.ts";
 import { adjustmentRejection } from "../trade-invoices/inventory-rejection-view.tsx";
 import type { ReturnText } from "../ui/inventory-return-labels.ts";
@@ -52,7 +51,6 @@ export function clearEntry(entry: ActionEntryContext) {
   entry.setSaved({ draft: empty(), pending: null });
   entry.setPreview(null);
   entry.setReceipt(null);
-  entry.setGateRejected(false);
   if (entry.partyFilter)
     entry.client.removeQueries({
       queryKey: ["tradeActionItems", entry.company.code],
@@ -188,8 +186,6 @@ export async function runAction(entry: ActionEntryContext, confirm: boolean) {
   entry.setError(null);
   const version = ++sequence.current;
   try {
-    const gate = passCurrencyGate(entry);
-    if (!(typeof gate === "boolean" ? gate : await gate) || sequence.current !== version) return;
     if (!confirm) {
       const result = await masterRequest(
         "/api/v1/trade/actions/preview",

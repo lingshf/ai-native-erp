@@ -2,8 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { tradeQuotePageSchema } from "@erp/core/contracts/trade-quotes";
 import { label, type Preferences } from "../ui/index.ts";
-import { Badge, FastTab, MessageBar } from "../ui/components/index.tsx";
-import { foreignHint } from "../trade-money.ts";
+import { Badge, FastTab } from "../ui/components/index.tsx";
 import { masterRequest } from "../master-data-client.ts";
 import { OrderListFailure, OrderListMore } from "../trade-orders/order-list-bars.tsx";
 import {
@@ -92,15 +91,9 @@ type QuoteListProps = {
 
 export function QuoteList({ company, language, money, t, onOpen }: QuoteListProps) {
   const { page, rows } = useQuoteRows(company.code);
-  const hint = foreignHint(company, language, rows);
   return (
     <FastTab id="tquo-list" title={t("tquo.list")}>
       {page.isPending && <p role="status">{label(language, "master.loading")}</p>}
-      {hint && (
-        <MessageBar tone="info" role="status">
-          {hint}
-        </MessageBar>
-      )}
       {page.isError && <OrderListFailure language={language} onRetry={() => void page.refetch()} />}
       {page.isSuccess && rows.length === 0 && <p className="empty-state">{t("tquo.listEmpty")}</p>}
       {rows.length > 0 && <QuoteTable t={t} money={money} rows={rows} onOpen={onOpen} />}

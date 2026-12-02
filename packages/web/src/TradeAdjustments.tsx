@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
 import { masterRequest } from "./master-data-client.ts";
-import { companyMoney } from "./trade-money.ts";
+import { CurrencyScaleFailure } from "./fx/currency-scale-failure.tsx";
+import { useTradeMoney } from "./trade-money.ts";
 import { label, type Preferences } from "./ui/index.ts";
 import { adjustmentTeaching } from "./ui/trade-adjustment-teaching.ts";
 import { returnLabels } from "./ui/inventory-return-labels.ts";
@@ -22,7 +23,6 @@ import {
   clearEntry,
   runAction,
 } from "./trade-adjustments/action-commands.ts";
-import { foreignActionState } from "./trade-adjustments/action-currency-gate.ts";
 import { ActionCommandBar } from "./trade-adjustments/action-command-bar.tsx";
 import { ActionErrors, ReceiptBar, UncertainBar } from "./trade-adjustments/action-messages.tsx";
 import { ActionGeneralTab } from "./trade-adjustments/action-general-tab.tsx";
@@ -112,7 +112,8 @@ function ActionEntry({
 }) {
   const t: T = (key) => label(preferences.language, key);
   const r = returnLabels[preferences.language];
-  const money = companyMoney(company, preferences.language);
+  const tradeMoney = useTradeMoney(company, preferences.language);
+  const { money } = tradeMoney;
   const entry = {
     ...useActionDraft(company, onGuard),
     ...useActionItems(company),
@@ -124,8 +125,7 @@ function ActionEntry({
   const { saved, draft, locked, busy, uncertain, storageFailed, preview, receipt, page } = entry;
   const run = (confirm: boolean) => void runAction(entry, confirm);
   const change = (patch: Partial<Draft>) => changeDraft(entry, patch);
-  const { blocked, ...fx } = foreignActionState(entry, preferences.language);
-  const view = { t, r, money, draft, rows: entry.rows, change, ...fx };
+  const view = { t, r, money, draft, rows: entry.rows, change };
   const result = receipt ?? preview;
   const irreversible = draft.kind === "cancel" || draft.kind === "reverse";
   return (
@@ -135,8 +135,6 @@ function ActionEntry({
         locked={locked}
         previewed={!!preview}
         irreversible={irreversible}
-        blocked={blocked}
-        clearable={!locked || (!busy && (blocked || entry.gateRejected))}
         onRun={run}
         onClear={() => clearEntry(entry)}
       />
@@ -148,8 +146,9 @@ function ActionEntry({
         ]}
       />
       {saved.pending && uncertain && (
-        <UncertainBar t={t} disabled={busy || storageFailed || blocked} onRetry={() => run(true)} />
+        <UncertainBar t={t} disabled={busy || storageFailed} onRetry={() => run(true)} />
       )}
+      <CurrencyScaleFailure money={tradeMoney} language={preferences.language} />
       {receipt && <ReceiptBar t={t} receipt={receipt} />}
       <TeachingTip teaching={preferences.teaching} title={t("master.teachingTitle")}>
         {adjustmentTeaching(preferences.language, r.teaching)}
@@ -171,6 +170,7 @@ function ActionEntry({
         <ActionResultTab
           t={t}
           r={r}
+          language={preferences.language}
           money={money}
           result={result}
           preview={preview}
