@@ -1,0 +1,93 @@
+// AI-04 AC5 (D836, D852): the report page's "✦ AI interpret" panel in real Chrome. Off: only the
+// setup guide, question and send disabled, Esc returns focus to the button. Demo: badge, the data
+// disclosure, and the fixed scripted answer sent for the page's company, month and stage.
+import { join } from "node:path";
+import assert from "node:assert/strict";
+import { afterAll, beforeAll, test, vi } from "vitest";
+import type { Page } from "playwright";
+import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
+import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
+import { button, type Phase, runCase, visible } from "../support/business-events-gui.ts";
+import { seedIntentFile } from "../support/ai-intent-file.ts";
+import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
+import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
+
+const phase: Phase = (name, started) => guiPhase("ai-interpret", name, started);
+const log = diagnostics("ai-interpret");
+const harness = guiHarness(phase, log);
+const servers: Server[] = [];
+const text = interpretLabels.zh,
+  status = aiStatusLabels.zh;
+const REPORT = "/#/ledger-reports?company=DEFAULT&month=2026-01&stage=adjusted";
+let off = "";
+let demo = "";
+
+async function serve(name: string) {
+  const filename = join(harness.directory, `${name}.sqlite`);
+  await seedIntentFile(filename);
+  return await (await serveFile(harness.webRoot, servers, filename)).listen();
+}
+
+beforeAll(async () => {
+  const started = performance.now();
+  off = await serve("off");
+  vi.stubEnv("AI_PROVIDER", "demo");
+  demo = await serve("demo");
+  phase("database", started);
+}, 60_000);
+afterAll(async () => {
+  vi.unstubAllEnvs();
+  await closeAll(undefined, servers);
+});
+
+const zhRed = (name: string) =>
+  ({ launching: harness.launching, phase, log, name, language: "zh", theme: "red" }) as const;
+const panel = (page: Page) => page.getByRole("complementary", { name: text.title, exact: true });
+
+/** Opens the January adjusted report, then the panel from the toolbar button. */
+async function openPanel(page: Page, address: string) {
+  await page.goto(`${address}${REPORT}`);
+  const opener = button(page, "✦ AI 解读");
+  await opener.click();
+  await visible(panel(page));
+  return opener;
+}
+
+test("off: the panel shows only the setup guide with the question disabled; Esc returns focus", async () => {
+  await runCase(zhRed("ai-interpret-off"), async (page) => {
+    const opener = await openPanel(page, off);
+    await visible(panel(page).getByRole("link", { name: status.off, exact: true }));
+    assert.equal(await panel(page).getByLabel(text.question).isDisabled(), true);
+    assert.equal(await button(panel(page), `✦ ${text.send}`).isDisabled(), true);
+    assert.equal(await panel(page).getByText(status.demo).count(), 0);
+    await page.keyboard.press("Escape");
+    await panel(page).waitFor({ state: "detached" });
+    assert.equal(await opener.evaluate((element) => element === document.activeElement), true);
+  });
+}, 60_000);
+
+test("demo: the scripted answer for the page's scope, with the badge and the disclosure", async () => {
+  await runCase(zhRed("ai-interpret-demo"), async (page) => {
+    await openPanel(page, demo);
+    await visible(panel(page).getByText(status.demo).first());
+    await visible(panel(page).getByText(text.scopes.statements.summary));
+    await panel(page).getByLabel(text.question).fill("  本月利润为什么是零？ ");
+    const [sent] = await Promise.all([
+      page.waitForRequest((request) => request.url().endsWith("/api/v1/ai/interpret")),
+      button(panel(page), `✦ ${text.demoSend}`).click(),
+    ]);
+    assert.deepEqual(sent.postDataJSON(), {
+      company: "DEFAULT",
+      month: "2026-01",
+      scope: { kind: "statements", stage: "adjusted" },
+      question: "本月利润为什么是零？",
+      teaching: false,
+      language: "zh",
+    });
+    const answer = panel(page).getByRole("article");
+    await visible(answer.getByText(/^演示解读：/u));
+    await visible(answer.getByText(status.demo));
+    await visible(answer.getByText(text.boundary));
+    assert.equal(await answer.getByText(/会计原理/u).count(), 0);
+  });
+}, 60_000);

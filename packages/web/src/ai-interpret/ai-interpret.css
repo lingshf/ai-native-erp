@@ -1,8 +1,8 @@
 /* AI-04 解读面板（D836、D852）：随懒加载 chunk 加载；颜色、间距只取主题变量，红 / 绿主题与中英文无需单独规则。
-   右侧可折叠抽屉，宽 min(100vw, 420px)，390 px 下占满视口宽度；内容超出时面板自身纵向滚动。 */
+   右侧可折叠抽屉，位于顶栏之下（不遮挡顶栏的 AI 命令入口），宽 min(100vw, 420px)，390 px 下占满视口宽度；内容超出时面板自身纵向滚动。 */
 .ai-interpret {
   position: fixed;
-  inset: 0 0 0 auto;
+  inset: var(--appbar-h) 0 0 auto;
   z-index: 20;
   width: min(100vw, 420px);
   overflow: auto;
