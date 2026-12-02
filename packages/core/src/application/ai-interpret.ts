@@ -41,6 +41,13 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     "price does not exceed unit variable cost, so there is no break-even point); do not guess.",
     ...replyRules,
   ].join(" "),
+  insight: [
+    "Explain the home-page attention item in `context` to an accountant, in plain text only.",
+    "Say why `context.category` needs attention this month, what `context.count` and the optional",
+    "`context.amount` (a decimal string in `context.currency`) mean, and the next step to resolve it.",
+    "No document numbers or party names are given; do not invent any.",
+    ...replyRules,
+  ].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +

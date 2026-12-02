@@ -1,17 +1,20 @@
 import { DomainError, checkedCode, checkedTeachingMonth, type TrialStage } from "@erp/core/domain";
 import type { MasterDataRepository } from "../master-data.ts";
 import { acceptsCvp, readCvpContext, type CvpContext } from "./cvp.ts";
+import { acceptsInsight, readInsightContext, type InsightContext } from "./insight.ts";
 import { readScenarioContext, scenarioSample, type ScenarioContext } from "./scenario.ts";
 import { readStatementsContext, type StatementsContext } from "./statements.ts";
 
 export type { CvpContext } from "./cvp.ts";
+export type { InsightContext } from "./insight.ts";
 export type { ScenarioContext } from "./scenario.ts";
 export type { StatementsContext } from "./statements.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
 export type AiInterpretScope =
   | { readonly kind: "statements"; readonly stage: TrialStage }
   | { readonly kind: "scenario"; readonly sample: string }
-  | { readonly kind: "cvp"; readonly inputs: Readonly<Record<string, string>> };
+  | { readonly kind: "cvp"; readonly inputs: Readonly<Record<string, string>> }
+  | { readonly kind: "insight"; readonly category: string; readonly currency?: string | undefined };
 export interface AiInterpretRequest {
   readonly company: string;
   readonly month: string;
@@ -20,7 +23,7 @@ export interface AiInterpretRequest {
   readonly teaching: boolean;
   readonly language: "zh" | "en";
 }
-export type AiInterpretContext = StatementsContext | ScenarioContext | CvpContext;
+export type AiInterpretContext = StatementsContext | ScenarioContext | CvpContext | InsightContext;
 
 interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
@@ -47,6 +50,7 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     maxRows: 30,
   },
   cvp: { accepts: acceptsCvp, read: readCvpContext, rows: () => 1, maxRows: 1 },
+  insight: { accepts: acceptsInsight, read: readInsightContext, rows: () => 1, maxRows: 1 },
 };
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {

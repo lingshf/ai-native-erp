@@ -190,9 +190,23 @@ const demoCvp: DemoInterpretScript = {
       "Management accounting principles: cost behaviour — costs split into variable costs that move with volume and fixed costs that stay put within the relevant range; cost-volume-profit analysis rests on this split and on price and unit variable cost staying constant within that range.",
   },
 };
+/** AI-05 (D839): the fixed demo explanation of one home-page attention item. */
+const demoInsight: DemoInterpretScript = {
+  zh: {
+    text: "演示讲解：这是演示模式的固定文字，不是对这一条的真实分析。首页列出的是本月需要处理的事项：逾期的应收要催收，逾期的应付要安排付款，草稿和待转队列要过账或撤回，结账阻塞项清掉后才能结账，零成本库存要核对入库成本，外币敞口说明汇率变动会影响利润。点进链接可以看到明细并在对应页面处理。",
+    principles:
+      "会计原理：权责发生制与期间配比——本月的业务要在本月入账、核对完毕，结账前的每个未决事项都会影响这个月报表的完整与准确。",
+  },
+  en: {
+    text: "Demo explanation: this is fixed demo text, not a real analysis of this item. The home list shows what needs handling this month: overdue receivables to collect, overdue payables to schedule, drafts and queued events to post or withdraw, close blockers to clear before closing, zero-cost stock to check against its receipt cost, and foreign-currency exposure that exchange-rate moves will turn into gains or losses. Follow the link to see the detail and resolve it on that page.",
+    principles:
+      "Accounting principles: accrual and period matching — the month's business must be recorded and checked within the month; every open item left before closing affects the completeness and accuracy of that month's statements.",
+  },
+};
 const interpretScripts: Record<string, DemoInterpretScript> = {
   scenario: demoScenario,
   cvp: demoCvp,
+  insight: demoInsight,
 };
 export function demoInterpretAnswer(context: {
   readonly scope?: unknown;

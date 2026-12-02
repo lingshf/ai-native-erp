@@ -26,6 +26,7 @@
     "./contracts/journals": "./src/contracts/journals.ts",
     "./contracts/legacy": "./src/contracts/legacy.ts",
     "./contracts/management-accounting": "./src/contracts/management-accounting.ts",
+    "./contracts/insights": "./src/contracts/insights.ts",
     "./contracts/period-close": "./src/contracts/period-close.ts",
     "./contracts/reports": "./src/contracts/reports.ts",
     "./contracts/tax-settlement": "./src/contracts/tax-settlement.ts",

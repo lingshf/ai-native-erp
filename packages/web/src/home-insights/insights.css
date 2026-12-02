@@ -1,0 +1,39 @@
+/* AI-05 (D839): the home "needs attention" card. Shared looks live in components.css; this only lays
+ * out the item rows (wrapping on narrow screens) and their top-five sub-list. */
+.insights-month {
+  margin-inline-start: var(--space-2);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.insights-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.insights-list,
+.insights-top {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.insights-item + .insights-item {
+  border-top: 1px solid var(--color-border);
+}
+.insights-item {
+  padding-block: var(--space-2);
+}
+.insights-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.insights-figures {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+.insights-top {
+  margin-block-start: var(--space-1);
+  padding-inline-start: var(--space-4);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
