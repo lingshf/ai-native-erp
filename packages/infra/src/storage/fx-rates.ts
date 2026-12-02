@@ -138,18 +138,26 @@ function currencyRepository(db: Connection) {
 }
 
 function accountCurrencyRepository(db: Connection) {
+  const accountRow = (row: Row): AccountCurrency => ({
+    account: String(row.account),
+    currency: String(row.currency),
+    recordedAt: String(row.recorded_at),
+  });
   return {
     async accountCurrency(company: string, account: string): Promise<AccountCurrency | null> {
       const rows = await db.query(
         "SELECT * FROM account_currencies WHERE company_id=? AND account=?",
         [company, account],
       );
-      if (!rows[0]) return null;
-      return {
-        account,
-        currency: String(rows[0].currency),
-        recordedAt: String(rows[0].recorded_at),
-      };
+      return rows[0] ? accountRow(rows[0]) : null;
+    },
+    /** Primary-key order (company_id, account): one keyset range read. */
+    async accountCurrencies(company: string, query: PageQuery) {
+      const rows = await db.query(
+        "SELECT * FROM account_currencies WHERE company_id=? AND account>? ORDER BY account LIMIT ?",
+        [company, query.cursor ?? "", query.limit + 1],
+      );
+      return page(rows, query, accountRow, (row) => row.account);
     },
     async accountHasJournalLines(company: string, account: string) {
       const rows = await db.query(

@@ -1,6 +1,8 @@
 import { z } from "zod";
 import {
   fxAccountCurrencyInputSchema,
+  fxAccountCurrencyListQuerySchema,
+  fxAccountCurrencyPageSchema,
   fxAccountCurrencySchema,
   fxCurrencyCodeSchema,
   fxCurrencyInputSchema,
@@ -89,6 +91,14 @@ export const fxOpenApi = {
       ),
     },
     [`${base}/account-currencies`]: {
+      get: read(
+        "listFxAccountCurrencies",
+        ok(
+          "Registered cash accounts by account code, keyset-paged (≤ 100).",
+          "FxAccountCurrencyPage",
+        ),
+        fxAccountCurrencyListQuerySchema,
+      ),
       post: write(
         "registerFxAccountCurrency",
         "FxAccountCurrencyInput",
@@ -121,6 +131,7 @@ export const fxOpenApi = {
     FxRatePage: z.toJSONSchema(fxRatePageSchema),
     FxAccountCurrencyInput: z.toJSONSchema(fxAccountCurrencyInputSchema),
     FxAccountCurrency: z.toJSONSchema(fxAccountCurrencySchema),
+    FxAccountCurrencyPage: z.toJSONSchema(fxAccountCurrencyPageSchema),
     FxSettingsInput: z.toJSONSchema(fxSettingsInputSchema),
     FxSettings: z.toJSONSchema(fxSettingsSchema),
     FxSettingsPage: z.toJSONSchema(fxSettingsPageSchema),

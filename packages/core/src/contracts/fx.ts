@@ -69,6 +69,18 @@ export const fxAccountCurrencyInputSchema = z.strictObject({
   currency: currencyCode,
 });
 export const fxAccountCurrencySchema = fxAccountCurrencyInputSchema.extend({ recordedAt });
+/** FX-08c: registered cash accounts by account code, at most 100 a page. */
+export const fxAccountCurrencyPageSchema = z.strictObject({
+  items: z.array(fxAccountCurrencySchema).max(100),
+  nextCursor: accountCode.nullable(),
+});
+export const fxAccountCurrencyListQuerySchema = z.strictObject({
+  limit: z
+    .string()
+    .regex(/^(?:[1-9]\d?|100)$/u)
+    .default("100"),
+  cursor: accountCode.optional(),
+});
 
 export const fxSettingsInputSchema = z.strictObject({
   realizedGain: accountCode,
@@ -86,3 +98,4 @@ export const fxCurrencyCodeSchema = currencyCode;
 export type FxCurrencyDto = z.infer<typeof fxCurrencySchema>;
 export type FxRateDto = z.infer<typeof fxRateSchema>;
 export type FxSettingsDto = z.infer<typeof fxSettingsSchema>;
+export type FxAccountCurrencyDto = z.infer<typeof fxAccountCurrencySchema>;

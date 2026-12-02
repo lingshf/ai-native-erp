@@ -30,7 +30,12 @@ export interface FxCurrencyRepository {
   accountCurrency(company: string, account: string): Promise<AccountCurrency | null>;
   accountHasJournalLines(company: string, account: string): Promise<boolean>;
   insertAccountCurrency(company: string, row: AccountCurrency): Promise<void>;
+  /** Registered cash accounts, keyset-paged by account code. */
+  accountCurrencies(company: string, query: PageQuery): Promise<Page<AccountCurrency>>;
 }
+
+const isAccountCode = (value: unknown) => typeof value === "string" && /^[1-9]\d{3}$/u.test(value);
+const MAX_ACCOUNT_PAGE = 100;
 
 export const isCurrencyCode = (value: unknown): value is string =>
   typeof value === "string" && /^[A-Z]{3}$/u.test(value);
@@ -112,7 +117,7 @@ export async function registerAccountCurrency(
   recordedAt: string,
 ): Promise<AccountCurrency> {
   const company = owner.code;
-  ensure(typeof input.account === "string" && /^[1-9]\d{3}$/u.test(input.account), "account");
+  ensure(isAccountCode(input.account), "account");
   const account = await repo.account(company, input.account);
   if (!account) throw fxFieldError("account", "accountUnknown");
   if (account.purpose === "control") throw fxFieldError("account", "controlAccount");
@@ -123,4 +128,15 @@ export async function registerAccountCurrency(
   const row = { account: input.account, currency: input.currency, recordedAt };
   await repo.insertAccountCurrency(company, row);
   return row;
+}
+
+/** One page (≤ 100) of the company's cash accounts; the cursor is the last account code returned. */
+export function readAccountCurrencies(
+  repo: MasterDataRepository,
+  company: string,
+  query: PageQuery,
+): Promise<Page<AccountCurrency>> {
+  ensure(query.cursor === undefined || isAccountCode(query.cursor), "cursor");
+  ensure(Number.isInteger(query.limit) && query.limit <= MAX_ACCOUNT_PAGE, "limit");
+  return repo.accountCurrencies(company, checkedPage(query));
 }

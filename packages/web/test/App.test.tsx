@@ -377,7 +377,16 @@ describe("UI-14 sidebar navigation groups", () => {
         "trpt.title",
       ],
     ],
-    ["shell.nav.ledger", ["ledger.title", "ledger.detail", "shell.taxSettlements", "close.title"]],
+    [
+      "shell.nav.ledger",
+      [
+        "ledger.title",
+        "ledger.detail",
+        "shell.taxSettlements",
+        "shell.fxRevaluations",
+        "close.title",
+      ],
+    ],
     ["reports.group", ["reports.trial"]],
   ] as const;
   const sequence = [
@@ -399,6 +408,7 @@ describe("UI-14 sidebar navigation groups", () => {
     "ledger.title",
     "ledger.detail",
     "shell.taxSettlements",
+    "shell.fxRevaluations",
     "close.title",
     "reports.trial",
   ] as const;
