@@ -305,7 +305,7 @@ AI 起草预算（演示模式）：目标月 2026-02，语句“按上月实际
 **设计（D845、D862）**
 - 契约追加到子路径 `@erp/core/contracts/management-accounting`（不进 barrel，D814）。服务端新文件：`core/src/application/management-accounting/segments.ts`、`allocation.ts`，`infra/src/storage/ma-segments.ts`，`infra/src/http/ma-segments.ts`；在 `use-cases.ts`、`application/index.ts`、`http/index.ts`、`openapi/index.ts` 各加一行登记（只追加）。
 - `GET /api/v1/ma/segments?company&month&dimension`（只读）：列集合 = 该维度的全部启用值 ∪ 该月有已过账损益发生额的已停用值（停用值保留为历史列，名称后标“（已停用）”），按代码升序；另加“未分配”列（分录没有这个维度）。这样后来停用的维度值上的历史数额不会落空，各列合计仍等于利润；AI 解读的 `segment` 载荷用同一个列集合（每个值带 `active` 标志），50 个的上限也按这个集合计数（D862）。每列收入、费用、利润；合计列等于利润表该月利润。数额取调整后阶段该月净发生额，按科目正常方向，不含结账凭证；外币分录用会计币种金额。上述列集合超过 50 个值返回 400 `too_many_values`。公司、期间或维度不存在为 `NOT_FOUND`。
-- `POST /api/v1/ma/allocation`（只读，不保存，D844）：输入公司、月份、费用科目、维度、来源值、目标值与动因数量（2–50 个）。来源金额 = 来源值在该科目该月的调整后净发生额。按动因比例分摊到公司小数位，尾差按最大余数法，并列时给最后一行（D845）。返回凭证候选（`JournalDraftDto`）：日期为该月最后一天；借 各目标值，贷 来源值，摘要写明来源、动因与比例。问题码：`not_expense_account`、`source_in_targets`、`duplicate_target`、`driver_not_positive`、`too_many_targets`、`unknown_value`（值不存在；目标值还必须是启用值，已停用的目标也返回此码；来源值可以是已停用值）、`nothing_to_allocate`（来源金额 ≤ 0）。
+- `POST /api/v1/ma/allocation`（只读，不保存，D844）：输入公司、月份、费用科目、维度、来源值、目标值与动因数量（2–50 个）。来源金额 = 来源值在该科目该月的调整后净发生额。按动因比例分摊到公司小数位，尾差按最大余数法，并列时给最后一行（D845）。返回凭证候选（`JournalDraftDto`）：日期为该月最后一天；借 各目标值，贷 来源值，摘要写明来源、动因与比例。问题码：`not_expense_account`、`source_in_targets`、`duplicate_target`、`driver_not_positive`、`too_many_targets`、`unknown_value`（值不存在）、`reference`（来源值或任一目标值在候选日期，即月末，不能过账：已停用或不在生效期间。与凭证预览同一判断——`core/src/domain/dimension-catalog.ts` 的 `effective`——同一原因码，不放宽凭证校验）、`nothing_to_allocate`（来源金额 ≤ 0）。已停用的值仍作为历史列出现在部门损益与 AI 载荷里，但不能作分摊的来源或目标，因为候选必须能原样通过凭证预览、确认。
 - 页面 `/management/segments`（`web/src/management/Segments.tsx` 及同目录新文件，懒加载）：公司选择复用 `_company-selector`，选月份与维度；上方是部门损益表，下方是分摊表单；“填入凭证（不保存）”用现有交接 `offerAiHandoff({ page: "journals", ... })`（D835），**不改 `ai-handoff.ts` 的类型**。凭证页原有的预览、确认、期间检查照走。
 - AI 解读：新范围文件 `core/src/application/ai-interpret-scopes/segment.ts`，载荷严格按 AI 史诗 §2.1 的 FAMA-06 `segment` 行；页面用共用 `InterpretButton`。
 
@@ -314,9 +314,9 @@ AI 起草预算（演示模式）：目标月 2026-02，语句“按上月实际
 **验收标准**
 1. 端到端（`ma3-allocation.test.ts`）：新建公司，只用公开 HTTP API 建科目、维度与值，过账第 4 节 MA-3 第 1–6 笔；部门损益与“分摊前”列逐项相等；分摊端点（ADMIN → SALES 4、DESIGN 5）返回借 8,000.00 / 10,000.00、贷 18,000.00 的候选；候选经凭证预览、确认过账后，部门损益与“分摊后”列逐项相等；两次的合计都等于利润表利润 18,000.00。
 2. 尾差：10,000.00 按 1 : 1 : 1 得 3,333.33、3,333.33、3,333.34（最后一行拿尾差）。
-3. 七个问题码各有一例，返回 400 与对应的码；51 个维度值返回 `too_many_values`。
+3. 八个问题码各有一例，返回 400 与对应的码；51 个维度值返回 `too_many_values`。
 4. 两个端点零写入：调用前后全部表内容哈希相等，且受跟踪连接的 `total_changes()` 不变（AI 史诗 §2 第 5 条）。
-5. 停用后对账：在 AC1 的公司把 DESIGN 的分录过账后，用现有维度 API 停用 DESIGN（同 `infra/test/http/dimensions.test.ts` 的停用写法）；再读部门损益：DESIGN 仍是一列，标“（已停用）”，数额与停用前相等，各列合计仍等于利润表利润 18,000.00；`segment` 载荷含同一列、`active: false`、数额相等；分摊端点以 DESIGN 为目标返回 `unknown_value`。另有一例：停用值在所选月份没有发生额时不出列。
+5. 停用后对账：在 AC1 的公司把 DESIGN 的分录过账后，用现有维度 API 停用 DESIGN（同 `infra/test/http/dimensions.test.ts` 的停用写法）；再读部门损益：DESIGN 仍是一列，标“（已停用）”，数额与停用前相等，各列合计仍等于利润表利润 18,000.00；`segment` 载荷含同一列、`active: false`、数额相等；分摊端点以 DESIGN 为目标返回 400 `reference`；以 DESIGN 为来源（目标 ADMIN、SALES）同样返回 400 `reference`，都不产生候选。另有一例：停用值在所选月份没有发生额时不出列。
 6. `segment` 载荷与 §2.1 逐键、含嵌套相等；超过 50 个维度值（按上述列集合计数）返回 `invalid` 且不调用模型（假适配器调用次数 0）。
 7. 慢测试（`AI_PROVIDER=demo`）：在页面看到分摊前损益；填分摊表单并“填入凭证（不保存）”，凭证页显示候选且未保存；从点“填入”之前到落在凭证页、点保存之前，内容哈希与 `total_changes()` 都不变；保存、确认后回到本页，损益与“分摊后”列相等；“✦ AI 解读”显示演示讲解。
 8. 键盘：表单各项与“填入”“AI 解读”按钮可用 Tab 到达、Enter 触发；中英文案齐全；有利 / 不利或正负不只用颜色区分。
