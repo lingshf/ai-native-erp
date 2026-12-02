@@ -90,7 +90,7 @@ test("a price below the unit variable cost has no break-even point", async () =>
     await button(page, cvpZh["cvp.calculate"]).click();
     const alert = page.getByRole("alert");
     await visible(alert.getByText(cvpZh["cvp.noBreakEven"]));
-    await visible(alert.getByText(cvpZh["cvp.issue.contribution_not_positive"]));
+    await visible(alert.getByText(cvpZh["cvp.issue.contribution_negative"]));
     assert.equal(await page.getByRole("table").count(), 0);
   });
 }, 60_000);

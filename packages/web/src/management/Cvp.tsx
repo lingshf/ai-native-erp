@@ -8,8 +8,9 @@ import { ledgerT } from "../ledger-reports/types.ts";
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
-import { CvpActualsTab, CvpInputsCard, issueText, ma1Inputs } from "./cvp-inputs.tsx";
-import { cvpText } from "./cvp-labels.ts";
+import { CvpActualsTab } from "./cvp-actuals.tsx";
+import { CvpInputsCard, issueText, ma1Inputs } from "./cvp-inputs.tsx";
+import { cvpText, sameDecimal } from "./cvp-labels.ts";
 import { CvpResultTables } from "./cvp-result.tsx";
 import { useCvpCalculation, useCvpOptions } from "./use-cvp.ts";
 import "./cvp.css";
@@ -70,6 +71,8 @@ function CvpWorkspace({ company, preferences }: { company: string; preferences: 
   const noBreakEven =
     result?.status === "invalid" &&
     result.issues.some((issue) => issue.code === "contribution_not_positive");
+  const zeroContribution =
+    !!calculated && sameDecimal(calculated.price, calculated.unitVariableCost);
   return (
     <>
       <CvpInputsCard
@@ -100,7 +103,7 @@ function CvpWorkspace({ company, preferences }: { company: string; preferences: 
       {result?.status === "invalid" && (
         <MessageBar tone={noBreakEven ? "warning" : "danger"} role="alert">
           {noBreakEven && <strong>{t("cvp.noBreakEven")} </strong>}
-          {result.issues.map((issue) => issueText(issue, t)).join(" ")}
+          {result.issues.map((issue) => issueText(issue, t, { zeroContribution })).join(" ")}
         </MessageBar>
       )}
       {result?.status === "result" && <CvpResultTables result={result} language={language} t={t} />}

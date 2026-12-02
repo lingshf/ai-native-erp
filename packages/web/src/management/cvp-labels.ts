@@ -51,13 +51,17 @@ export const cvpEn = {
   "cvp.profit": "Profit",
   "cvp.coefficient": "Sensitivity coefficient",
   "cvp.noBreakEven": "No break-even point",
-  "cvp.issue.contribution_not_positive":
-    "Price does not exceed unit variable cost: every unit sold loses money, so no volume breaks even.",
+  "cvp.issue.contribution_zero":
+    "Price equals unit variable cost: unit contribution is 0, so each sale adds no profit and nothing is left to cover fixed costs.",
+  "cvp.issue.contribution_negative":
+    "Price is below unit variable cost: unit contribution is negative, so each unit sold loses money and cannot cover fixed costs.",
   "cvp.issue.invalid_decimal": "{field}: not a valid number.",
   "cvp.issue.not_expense_account": "Account {field} is not an expense account, or is listed twice.",
   "cvp.issue.no_sales": "This product has no net sales in the month.",
   "cvp.issue.foreign_currency_sales":
     "This product was sold in another currency in the month; actuals cover the company currency only.",
+  "cvp.moreProducts": "Load more products",
+  "cvp.moreAccounts": "Load more accounts",
   "cvp.explain": "AI interpret this result",
 } as const;
 
@@ -109,12 +113,16 @@ export const cvpZh = {
   "cvp.profit": "利润",
   "cvp.coefficient": "敏感系数",
   "cvp.noBreakEven": "无保本点",
-  "cvp.issue.contribution_not_positive":
-    "单价不高于单位变动成本：每多卖一件都在亏钱，任何销量都不能保本。",
+  "cvp.issue.contribution_zero":
+    "单价等于单位变动成本：单位边际贡献为 0，每多卖一件既不增加也不减少利润，没有边际贡献来弥补固定成本。",
+  "cvp.issue.contribution_negative":
+    "单价低于单位变动成本：单位边际贡献为负，每多卖一件都在亏钱，无法弥补固定成本。",
   "cvp.issue.invalid_decimal": "{field}：不是有效数字。",
   "cvp.issue.not_expense_account": "科目 {field} 不是费用科目，或重复选择。",
   "cvp.issue.no_sales": "该商品本月没有净销售。",
   "cvp.issue.foreign_currency_sales": "该商品本月有外币销售；实际取数只支持本位币。",
+  "cvp.moreProducts": "加载更多商品",
+  "cvp.moreAccounts": "加载更多科目",
   "cvp.explain": "让 AI 解读这个结果",
 } as const satisfies Record<keyof typeof cvpEn, string>;
 
@@ -133,6 +141,12 @@ const isCvpKey = (key: string): key is CvpKey => key in cvpEn;
 export function cvpText(language: Language): CvpText {
   return (key, params = {}) =>
     isCvpKey(key) ? fill(resources[language][key], params) : label(language, key);
+}
+
+/** Whether two input decimals are the same number ("36" and "36.00" are). */
+export function sameDecimal(a: string, b: string): boolean {
+  const canonical = (value: string) => value.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  return canonical(a) === canonical(b);
 }
 
 /** A result decimal grouped by language; the sign and fraction are kept as written. */

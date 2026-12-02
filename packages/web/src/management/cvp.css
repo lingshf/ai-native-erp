@@ -34,3 +34,7 @@
   font-weight: 600;
   padding: var(--space-3) var(--space-3) var(--space-2);
 }
+.cvp-more {
+  align-self: flex-start;
+  justify-self: start;
+}
