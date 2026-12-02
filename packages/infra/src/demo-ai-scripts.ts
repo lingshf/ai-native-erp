@@ -82,10 +82,24 @@ export type DemoIntentScript =
       readonly side: "AP" | "AR";
       readonly quantity: string;
       readonly unitPrice: string;
+      readonly currency?: string;
       readonly explanation: Record<DemoLanguage, string>;
     };
 const [rentScript, servicesScript] = demoScripts as [DemoScript, DemoScript];
 export const demoIntentScripts: readonly DemoIntentScript[] = [
+  // AI-03 (D853): a foreign-currency purchase; listed first so it wins over the plain one.
+  {
+    match: /(?:赊购|\bbuy\b.*\bon credit\b).*(?:美元|\bUSD\b)/iu,
+    kind: "invoice",
+    side: "AP",
+    quantity: "10",
+    unitPrice: "20",
+    currency: "USD",
+    explanation: {
+      zh: "演示脚本：以美元向供应商赊购商品，生成一张美元应付（AP）发票候选：10 件，单价 20 美元，税码取该商品的默认税码。",
+      en: "Demo script: a purchase on credit in USD becomes a USD AP invoice candidate: 10 units at 20 USD, using the product's default tax code.",
+    },
+  },
   {
     match: /赊购|\bbuy\b.*\bon credit\b/iu,
     kind: "invoice",

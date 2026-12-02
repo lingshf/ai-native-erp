@@ -90,6 +90,7 @@ export function demoIntentAnswer(prompt: string, context: AiIntentContext): stri
     kind: "invoice",
     side: script.side,
     party: demoPick(context.parties, script.side, prompt),
+    ...(script.currency && { currency: script.currency }),
     lines: [
       {
         product: demoPick(context.products, script.side, prompt),

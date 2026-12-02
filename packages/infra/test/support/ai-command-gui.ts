@@ -28,6 +28,17 @@ export async function ask(page: Page, example: string, title: string) {
   await bar(page).getByLabel(text.month, { exact: true }).fill("2026-01");
   await button(bar(page), example).click();
   assert.equal(await prompt(page).inputValue(), example);
+  return send(page, title);
+}
+
+/** Types `request` (not one of the examples) for January 2026; waits like `ask`. */
+export async function askTyped(page: Page, request: string, title: string) {
+  await bar(page).getByLabel(text.month, { exact: true }).fill("2026-01");
+  await prompt(page).fill(request);
+  return send(page, title);
+}
+
+async function send(page: Page, title: string) {
   await button(bar(page), `✦ ${status.send}`).click();
   const result = bar(page).getByRole("region", { name: title, exact: true });
   await visible(result);

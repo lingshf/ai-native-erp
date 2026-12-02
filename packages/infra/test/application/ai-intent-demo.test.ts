@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
-import type { TradeWrite } from "@erp/core/domain";
-import { DemoAiAdapter } from "../../src/demo-ai.ts";
+import type { AiIntentContext, TradeWrite } from "@erp/core/domain";
+import { DemoAiAdapter, demoIntentAnswer } from "../../src/demo-ai.ts";
 import { demoIntentUnsupported } from "../../src/demo-ai-scripts.ts";
 import {
   askIntent,
@@ -80,4 +80,24 @@ it("names the missing party or product when the company has none for that side (
   expect(await askIntent(target, intentBody(ap)), "AP products, no AP party").toEqual(
     invalid(party),
   );
+}, 60_000);
+
+// AI-03 (D853): the USD purchase script asks for USD; the service accepts it only when enabled.
+it("scripts a USD purchase that needs USD among the company currencies", async () => {
+  const { target } = await demo();
+  const context = {
+    parties: [{ code: "V1", name: "Fictional", sides: ["AP"] }],
+    products: [{ code: "G", name: "Fictional", type: "goods", sides: ["AP"], taxCode: null }],
+  } as unknown as AiIntentContext;
+  for (const prompt of ["向供应商赊购 10 件，单价 20 美元", "Buy 10 units on credit at 20 USD"]) {
+    const answer = JSON.parse(demoIntentAnswer(prompt, context));
+    expect(answer).toMatchObject({ kind: "invoice", side: "AP", currency: "USD" });
+    expect(await askIntent(target, intentBody(prompt))).toEqual({
+      status: "invalid",
+      kind: "invoice",
+      issues: [{ path: ["currency"], code: "invalid" }],
+    });
+  }
+  const plain = JSON.parse(demoIntentAnswer(aiIntentDemoExamples.zh[1], context));
+  expect(plain).not.toHaveProperty("currency");
 }, 60_000);

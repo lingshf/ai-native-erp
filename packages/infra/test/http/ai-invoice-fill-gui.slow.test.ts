@@ -7,9 +7,17 @@ import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
 import type { Dialog, Page } from "playwright";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
-import { ask, bar, filledText, openBar, status, text } from "../support/ai-command-gui.ts";
+import {
+  ask,
+  askTyped,
+  bar,
+  filledText,
+  openBar,
+  status,
+  text,
+} from "../support/ai-command-gui.ts";
 import { button, type Phase, runCase, type T, visible } from "../support/business-events-gui.ts";
-import { seedIntentFile } from "../support/ai-intent-file.ts";
+import { seedIntentFile, seedIntentUsd } from "../support/ai-intent-file.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
 
@@ -25,6 +33,7 @@ beforeAll(async () => {
   vi.stubEnv("AI_PROVIDER", "demo");
   const filename = join(harness.directory, "demo.sqlite");
   await seedIntentFile(filename);
+  await seedIntentUsd(filename);
   demo = await (await serveFile(harness.webRoot, servers, filename)).listen();
   phase("database", started);
 }, 60_000);
@@ -37,9 +46,9 @@ const zhRed = (name: string) =>
   ({ launching: harness.launching, phase, log, name, language: "zh", theme: "red" }) as const;
 const field = (page: Page, name: string) => page.getByLabel(name, { exact: true });
 
-/** Asks for `example` and fills the invoice from its read-only card. */
-async function fillInvoice(page: Page, example: string, title: string) {
-  const result = await ask(page, example, title);
+/** Asks for `example` (or types `typed`) and fills the invoice from its read-only card. */
+async function fillInvoice(page: Page, example: string, title: string, typed = false) {
+  const result = await (typed ? askTyped : ask)(page, example, title);
   assert.equal(await result.getByRole("textbox").count(), 0);
   assert.equal(await button(result, text.fill).count(), 0);
   await button(result, text.fillInvoice).click();
@@ -48,10 +57,11 @@ async function fillInvoice(page: Page, example: string, title: string) {
   assert.match(page.url(), /#\/trade-invoices\?company=DEFAULT/u);
 }
 
-/** Previews and posts the filled invoice; returns the posted command. */
-async function post(page: Page, t: T) {
+/** Previews and posts the filled invoice; returns the posted command and pinned rate. */
+async function post(page: Page, t: T, previewed = async () => {}) {
   await button(page, t("tinv.preview")).click();
   await visible(page.getByRole("region", { name: t("tinv.previewTitle") }));
+  await previewed();
   const [posted] = await Promise.all([
     page.waitForRequest(
       (request) =>
@@ -61,7 +71,8 @@ async function post(page: Page, t: T) {
   ]);
   await visible(page.getByText(t("tinv.posted"), { exact: false }));
   assert.equal(await page.getByText(filledText).count(), 0);
-  return (posted.postDataJSON() as { command: { side: string; currency: string } }).command;
+  type Posted = { command: { side: string; currency: string }; rate?: unknown };
+  return posted.postDataJSON() as Posted;
 }
 
 test("demo: the AP example fills an unsaved invoice; leave guard, reload and post", async () => {
@@ -95,7 +106,7 @@ test("demo: the AP example fills an unsaved invoice; leave guard, reload and pos
     await page.keyboard.press("Control+K");
     await fillInvoice(page, examples[1], text.AP);
     assert.deepEqual(dialogs.slice(asked), ["confirm"]);
-    assert.equal((await post(page, t)).side, "AP");
+    assert.equal((await post(page, t)).command.side, "AP");
   });
 }, 90_000);
 
@@ -104,8 +115,21 @@ test("demo: the AR example fills an AR invoice in the base currency and posts it
     await openBar(page, demo, t);
     await fillInvoice(page, examples[2], text.AR);
     assert.equal(await field(page, t("tinv.side")).inputValue(), "AR");
-    const command = await post(page, t);
+    const { command } = await post(page, t);
     assert.equal(command.side, "AR");
     assert.equal(command.currency, "CNY");
+  });
+}, 90_000);
+
+test("demo: a typed USD purchase fills a USD invoice; preview pins the rate and posts it", async () => {
+  await runCase(zhRed("ai-invoice-usd"), async (page, t) => {
+    await openBar(page, demo, t);
+    await fillInvoice(page, "向供应商赊购 10 件，单价 20 美元", text.AP, true);
+    assert.equal(await field(page, t("tinv.currency")).inputValue(), "USD");
+    const { command, rate } = await post(page, t, () =>
+      visible(page.getByText(/2026-01-01 v1/u).first()),
+    );
+    assert.equal(command.currency, "USD");
+    assert.deepEqual(rate, { validFrom: "2026-01-01", version: 1 });
   });
 }, 90_000);
