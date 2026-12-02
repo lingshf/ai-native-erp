@@ -1,5 +1,5 @@
 // AI-05 (D839): the home page's "needs attention" card over a stubbed API; every request is recorded.
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { InsightsDto } from "@erp/core/contracts/insights";
 import { App } from "../src/App.tsx";
@@ -130,6 +130,32 @@ describe("home needs-attention card (AI-05)", () => {
     expect(await (await card()).findByText(zh.empty)).toBeTruthy();
     expect(paths(fetcher).filter((path) => path.startsWith("/api/v1/insights"))).toEqual([
       "/api/v1/insights?company=SECOND",
+    ]);
+  });
+
+  it("reads the list again when Home is entered again for the same company", async () => {
+    let calls = 0;
+    const fetcher = serve("configured", () => {
+      calls += 1;
+      return response(
+        calls === 1 ? { company: "DEFAULT", month: "2026-01", items: [] } : withItems,
+      );
+    });
+    render(<App />);
+    expect(await (await card()).findByText(zh.empty)).toBeTruthy();
+    act(() => {
+      window.location.hash = "#/journals?company=DEFAULT";
+    });
+    await waitFor(() => expect(screen.queryByRole("heading", { name: /需要关注/u })).toBeNull());
+    act(() => {
+      window.location.hash = "#/?company=DEFAULT";
+    });
+    const list = await card();
+    expect(await list.findByRole("link", { name: zh.categories.journalDrafts })).toBeTruthy();
+    expect(list.queryByText(zh.empty)).toBeNull();
+    expect(paths(fetcher).filter((path) => path.startsWith("/api/v1/insights"))).toEqual([
+      "/api/v1/insights?company=DEFAULT",
+      "/api/v1/insights?company=DEFAULT",
     ]);
   });
 
