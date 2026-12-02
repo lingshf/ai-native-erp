@@ -56,7 +56,7 @@ export const usdInvoice = {
   openItem: { ...base.openItem, currency: "USD" },
 };
 
-function referencedId(command: TradeActionCommandDto): string {
+export function referencedId(command: TradeActionCommandDto): string {
   switch (command.kind) {
     case "advance":
       return "";

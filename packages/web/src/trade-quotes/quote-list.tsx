@@ -5,6 +5,7 @@ import { label, type Preferences } from "../ui/index.ts";
 import { Badge, FastTab } from "../ui/components/index.tsx";
 import { masterRequest } from "../master-data-client.ts";
 import { OrderListFailure, OrderListMore } from "../trade-orders/order-list-bars.tsx";
+import { useCurrencyReads } from "../trade-money.ts";
 import {
   type Money,
   type QT,
@@ -91,6 +92,10 @@ type QuoteListProps = {
 
 export function QuoteList({ company, language, money, t, onOpen }: QuoteListProps) {
   const { page, rows } = useQuoteRows(company.code);
+  useCurrencyReads(
+    company,
+    rows.map((row) => row.currency),
+  );
   return (
     <FastTab id="tquo-list" title={t("tquo.list")}>
       {page.isPending && <p role="status">{label(language, "master.loading")}</p>}

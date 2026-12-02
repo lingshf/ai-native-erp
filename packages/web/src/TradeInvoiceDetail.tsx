@@ -12,7 +12,7 @@ import {
   type TradeInvoiceDetailKey,
 } from "./ui/trade-invoice-detail-labels.ts";
 import { masterRequest, MasterDataFailure } from "./master-data-client.ts";
-import { useTradeMoney } from "./trade-money.ts";
+import { useCurrencyReads, useTradeMoney } from "./trade-money.ts";
 import { CurrencyScaleFailure } from "./fx/currency-scale-failure.tsx";
 import {
   accountingMoney,
@@ -162,6 +162,7 @@ function DetailBody({
 }) {
   const { document: invoice, openItem } = value;
   const { fx } = invoice;
+  useCurrencyReads(company, [invoice.currency]);
   const tradeMoney = useTradeMoney(company, preferences.language);
   const money = (minor: number) => tradeMoney.money(minor, invoice.currency);
   const accounting = accountingMoney(company, preferences.language);

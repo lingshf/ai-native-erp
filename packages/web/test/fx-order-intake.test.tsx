@@ -32,6 +32,8 @@ it("refuses a JPY order from the fromOrder link, keeps the draft and sends no in
 
   const notice = await screen.findByText(`${label("zh", "tinv.fromOrder.foreign")} · PO-JPY`);
   expect(notice.closest('[role="status"]')).not.toBeNull();
+  // FX-08a: the restriction stays until FX-08b, but foreign amounts are no longer hidden.
+  expect(notice.textContent).not.toMatch(/暂不显示|FX-08/u);
   // Let the intake settle (busy back to false) before reading the form.
   await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
   expect(screen.getByLabelText<HTMLInputElement>(label("zh", "tinv.party")).value).toBe("V9");

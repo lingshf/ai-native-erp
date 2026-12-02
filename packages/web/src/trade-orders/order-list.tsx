@@ -1,7 +1,7 @@
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { label, type Preferences } from "../ui/index.ts";
 import { orderFilterKeys, type OrderFilter } from "../trade-order-link.ts";
-import type { CompanyMoney } from "../trade-money.ts";
+import { useCurrencyReads, type CompanyMoney } from "../trade-money.ts";
 import { FastTab } from "../ui/components/index.tsx";
 import type { T } from "./order-model.ts";
 import { OrderLinkWarning, OrderListFailure, OrderListMore } from "./order-list-bars.tsx";
@@ -30,6 +30,10 @@ export function OrderList({
 }) {
   const filters = useOrderFilters(params, company.code, onFilter);
   const { page, rows } = useOrderRows(company, filters.applied);
+  useCurrencyReads(
+    company,
+    rows.map((row) => row.currency),
+  );
   const filtered = orderFilterKeys.some((key) => filters.applied[key]);
   return (
     <FastTab id="tord-list" title={t("tord.list")}>

@@ -7,6 +7,7 @@ import {
   actionPreview,
   currencyCode,
   currencyRead,
+  referencedId,
   type CurrencyReply,
 } from "./fx-amounts-fixtures.ts";
 
@@ -28,14 +29,16 @@ export const ids = {
   usd: uuid(13),
   usdFar: uuid(14),
   eurFar: uuid(15),
+  usdAdvance: uuid(16),
 };
 const gross = { EUR: 4321, JPY: 1235, USD: 123450 } as const;
 type Currency = keyof typeof gross;
 
-export function openItem(itemId: string, externalNo: string, currency: Currency) {
+type Kind = "invoice" | "advance";
+export function openItem(itemId: string, externalNo: string, currency: Currency, kind?: Kind) {
   const amount = gross[currency];
   return {
-    kind: "invoice" as const,
+    kind: kind ?? ("invoice" as Kind),
     itemId,
     side: "AP" as const,
     party: "V1",
@@ -67,6 +70,7 @@ export const items = {
   usd: openItem(ids.usd, "INV-USD", "USD"),
   usdFar: openItem(ids.usdFar, "INV-USD-FAR", "USD"),
   eurFar: openItem(ids.eurFar, "INV-EUR-FAR", "EUR"),
+  usdAdvance: openItem(ids.usdAdvance, "ADV-USD", "USD", "advance"),
 };
 
 const reportItem = (item: OpenItem) => ({
@@ -142,7 +146,7 @@ export function storeAction(item: OpenItem, pending: boolean) {
 
 function receipt(body: ReturnType<typeof tradeActionConfirmSchema.parse>) {
   const command = body.command;
-  const before = find(command.kind === "cancel" ? command.itemId : "");
+  const before = find(referencedId(command));
   return {
     fingerprint: body.fingerprint,
     kind: body.command.kind,

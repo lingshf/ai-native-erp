@@ -6,6 +6,7 @@ import {
   tradeItemDetailSchema,
 } from "@erp/core/contracts/trade-reporting";
 import { masterRequest } from "../master-data-client.ts";
+import { useCurrencyReads } from "../trade-money.ts";
 import { OPEN_ITEMS_PAGE_SIZE, isValidReportQuery, reportScopes } from "./report-query.ts";
 import type { T } from "./types.ts";
 import { useReportFilters } from "./use-report-filters.ts";
@@ -58,6 +59,10 @@ export function useCompanyReports(company: CompanyDto, t: T) {
   const rows = page.data?.pages.flatMap((p) => p.items) ?? [];
   const groups = page.data?.pages[0]?.totals;
   const totals = groups && byCurrency(groups, company.currency);
+  useCurrencyReads(
+    company,
+    [...rows, ...(groups ?? [])].map((row) => row.currency),
+  );
   const failure =
     (view === "reconciliation" ? reconciliation.error : page.error) ?? (id ? detail.error : null);
   const refresh = () => {

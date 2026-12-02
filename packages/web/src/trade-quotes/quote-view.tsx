@@ -8,6 +8,7 @@ import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
 import { formatDecimal } from "../decimal-format.ts";
 import { OrderKpis } from "../trade-orders/order-view-facts.tsx";
 import { amountKeys } from "../trade-orders/order-view-amounts.ts";
+import { useCurrencyReads } from "../trade-money.ts";
 import { QuoteConvert } from "./quote-convert.tsx";
 import { QuoteStatusBadge } from "./quote-list.tsx";
 import { type Money, type QT, type Quote, quoteListKey } from "./quote-model.ts";
@@ -123,6 +124,7 @@ type QuoteViewProps = {
 export function QuoteView({ company, quoteId, language, money, t, onClose }: QuoteViewProps) {
   const quote = useQuote(company.code, quoteId);
   const missing = quote.error instanceof MasterDataFailure && quote.error.status === 404;
+  useCurrencyReads(company, [quote.data?.currency]);
   const amount = (value: number) => money(value, quote.data?.currency);
   return (
     <section className="tquo-view" aria-label={t("tquo.detail", { quoteId })}>

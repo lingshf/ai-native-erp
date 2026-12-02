@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
-import { isForeign, type CompanyMoney } from "../trade-money.ts";
+import { isForeign, useCurrencyReads, type CompanyMoney } from "../trade-money.ts";
 import { useOrderInvoicing } from "./use-order-invoicing.ts";
 import { OrderFacts, OrderKpis } from "./order-view-facts.tsx";
 import { OrderLinesTable } from "./order-view-lines.tsx";
@@ -22,6 +22,7 @@ export function OrderView({
 }) {
   const reasonId = useId();
   const { invoicing, known, fullyInvoiced, ...quantities } = useOrderInvoicing(order, company);
+  useCurrencyReads(company, [order.currency]);
   const amount = (value: number) => money(value, order.currency);
   const invoiceLink = `/trade-invoices?${new URLSearchParams({ company: company.code, fromOrder: order.orderId })}`;
   return (

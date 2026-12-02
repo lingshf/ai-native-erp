@@ -200,7 +200,7 @@ export const tradeEn = {
   "tinv.fromOrder.replaceConfirm": "Replace the unsaved draft with lines from the order?",
   "tinv.fromOrder.locked": "Resolve the unknown posting outcome first.",
   "tinv.fromOrder.foreign":
-    "Foreign-currency order: its amounts are not shown and it can be invoiced in the browser after FX-08. Nothing was filled",
+    "Foreign-currency order: it cannot be invoiced in the browser yet. Nothing was filled",
   "tinv.fromOrder.teaching":
     "Quantities are the order's uninvoiced quantities; posting still matches each line to the order.",
   "tinv.list": "Posted invoices",
@@ -463,7 +463,7 @@ export const tradeZh: Record<keyof typeof tradeEn, string> = {
   "tinv.fromOrder.failed": "读取订单失败",
   "tinv.fromOrder.replaceConfirm": "放弃未保存的草稿，按订单带入？",
   "tinv.fromOrder.locked": "请先处理结果未知的过账。",
-  "tinv.fromOrder.foreign": "外币订单：金额暂不显示，网页开票在 FX-08 后可用，未带入",
+  "tinv.fromOrder.foreign": "外币订单：暂不能在网页开票，未带入",
   "tinv.fromOrder.teaching": "数量按订单未开票数量带入，过账时仍按订单逐行匹配校验。",
   "tinv.list": "已过账发票",
   "tinv.description": "先预览计算明细，再确认过账",

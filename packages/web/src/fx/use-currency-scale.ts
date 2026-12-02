@@ -1,11 +1,13 @@
 import { useCallback, useSyncExternalStore } from "react";
-import { type QueryClient, useQueryClient } from "@tanstack/react-query";
+import { type Query, type QueryClient, useQueries, useQueryClient } from "@tanstack/react-query";
 import type { FxCurrencyDto } from "@erp/core/contracts/fx";
 
 // FX-08a: each foreign code's scale, read once per company and code through the FX-02 by-code
-// endpoint. Callers ask for a code while rendering; the first ask starts the read, later asks
-// (and other rows with the same code) share it. A failed read stays failed until `retry`.
-// The FX-03 client loads on the first foreign code, so trade routes do not carry its schemas.
+// endpoint. A component that shows records declares their codes with `useScaleReads`; its query
+// observers start the reads after commit, so formatting (`scaleOf`) only reads the cache and a
+// render React abandons starts nothing. Only a failed code some mounted component still shows
+// counts as failed, until `retry`. The FX-03 client loads on the first read, so trade routes do
+// not carry its schemas.
 export type CurrencyScale =
   | { readonly kind: "ready"; readonly scale: number }
   | { readonly kind: "pending" }
@@ -17,33 +19,32 @@ const FAILED: CurrencyScale = { kind: "failed" };
 const scaleKey = (company: string, code: string) => ["fx-currency-scale", company, code];
 const ownedBy = (key: readonly unknown[], company: string) =>
   key[0] === "fx-currency-scale" && key[1] === company;
+const shownFailure = (query: Query) =>
+  query.state.status === "error" && query.getObserversCount() > 0;
 
-function currencyQueries(client: QueryClient, company: string) {
+const scaleQuery = (company: string, code: string) => ({
+  queryKey: scaleKey(company, code),
+  queryFn: async ({ signal }: { signal: AbortSignal }) => {
+    const { fetchCurrency } = await import("./fx-api.ts");
+    return fetchCurrency(company, code, signal);
+  },
+  staleTime: Infinity,
+  retry: false,
+});
+
+/** Reads the scales of `codes` while the calling component is mounted. */
+export function useScaleReads(company: string, codes: readonly string[]) {
+  useQueries({ queries: codes.map((code) => scaleQuery(company, code)) });
+}
+
+/** A string that changes whenever a code of this company is read, fails, or gains or loses its viewers. */
+function snapshotOf(client: QueryClient, company: string): string {
   return client
     .getQueryCache()
-    .findAll({ predicate: ({ queryKey }) => ownedBy(queryKey, company) });
-}
-
-/** A string that changes whenever a code of this company is read, fails or is dropped. */
-function snapshotOf(client: QueryClient, company: string): string {
-  return currencyQueries(client, company)
-    .map(({ queryKey, state }) => `${String(queryKey[2])}:${state.status}`)
+    .findAll({ predicate: ({ queryKey }) => ownedBy(queryKey, company) })
+    .map((query) => `${String(query.queryKey[2])}:${query.state.status}:${shownFailure(query)}`)
     .sort()
     .join(",");
-}
-
-function startRead(client: QueryClient, company: string, code: string) {
-  const queryKey = scaleKey(company, code);
-  if (client.getQueryState(queryKey)) return;
-  void client.prefetchQuery({
-    queryKey,
-    queryFn: async ({ signal }) => {
-      const { fetchCurrency } = await import("./fx-api.ts");
-      return fetchCurrency(company, code, signal);
-    },
-    staleTime: Infinity,
-    retry: false,
-  });
 }
 
 export function useCurrencyScale(company: string) {
@@ -59,15 +60,12 @@ export function useCurrencyScale(company: string) {
   const scaleOf = (code: string): CurrencyScale => {
     const state = client.getQueryState<FxCurrencyDto>(scaleKey(company, code));
     if (state?.data) return { kind: "ready", scale: state.data.scale };
-    if (state?.status === "error") return FAILED;
-    // Reading the cache during render is pure; the read itself starts after this render.
-    if (!state) queueMicrotask(() => startRead(client, company, code));
-    return PENDING;
+    return state?.status === "error" ? FAILED : PENDING;
   };
-  const failed = snapshot.split(",").some((entry) => entry.endsWith(":error"));
+  const failed = snapshot.split(",").some((entry) => entry.endsWith(":true"));
   const retry = () =>
-    client.removeQueries({
-      predicate: ({ queryKey, state }) => ownedBy(queryKey, company) && state.status === "error",
+    void client.resetQueries({
+      predicate: (query) => ownedBy(query.queryKey, company) && query.state.status === "error",
     });
   return { scaleOf, failed, retry };
 }

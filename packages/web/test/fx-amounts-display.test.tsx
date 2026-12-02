@@ -3,9 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { label, preferenceStorageKey, type LabelKey } from "../src/ui/index.ts";
 import { detailLabel, type TradeInvoiceDetailKey } from "../src/ui/trade-invoice-detail-labels.ts";
+import { orderLabel } from "../src/ui/trade-order-labels.ts";
+import { quoteLabel } from "../src/ui/trade-quote-labels.ts";
 import { open, setUpInvoicePageTests } from "./support/trade-invoice-fixtures.ts";
 import { ids, items, serveFx } from "./support/fx-interim-fixtures.ts";
 import { currencyRead, usdInvoice } from "./support/fx-amounts-fixtures.ts";
+import { confirmed, foreignActions, previewed } from "./support/fx-action-steps.ts";
+import { ScaleProbe, probeClient } from "./support/fx-scale-probe.tsx";
 
 setUpInvoicePageTests();
 
@@ -126,34 +130,72 @@ describe("FX-08a foreign amounts", () => {
   });
 
   it.each([
-    [-1234, "tinv.fx.realizedLoss"],
-    [987, "tinv.fx.realizedGain"],
+    ["cancel", -1234, "tinv.fx.realizedLoss"],
+    ["cancel", 987, "tinv.fx.realizedGain"],
+    ["apply", -1234, "tinv.fx.realizedLoss"],
+    ["credit", -1234, "tinv.fx.realizedLoss"],
+    ["reverse", -1234, "tinv.fx.realizedLoss"],
   ] as const)(
-    "(a5) previews and confirms a USD cancel with its realized %s",
-    async (realized, key) => {
-      const api = serveFx({ realized });
+    "(a5) previews and confirms a USD %s with its realized %s",
+    async (action, realized, key) => {
+      const { firstPage, fill, expected } = foreignActions[action];
+      const api = serveFx({ firstPage, realized });
       visit("trade-adjustments");
       await screen.findByLabelText(t("tadj.kind"));
-      kind("cancel");
-      const usd = await screen.findByRole<HTMLOptionElement>("option", { name: /INV-USD ·/u });
-      expect(usd.disabled).toBe(false);
-      expect(usd.textContent).toContain("1,234.50 USD");
-      fireEvent.change(screen.getByLabelText(t("tadj.source")), { target: { value: ids.usd } });
-      fireEvent.change(screen.getByLabelText(t("tadj.reason")), {
-        target: { value: "Fictional" },
-      });
+      kind(action);
+      await fill();
       fireEvent.click(screen.getByRole("button", { name: t("tinv.preview") }));
       const confirm = await screen.findByRole("button", { name: t("tadj.confirm") });
       await waitFor(() => expect(confirm.matches(":disabled")).toBe(false));
-      expect(api.previews()[0]?.body).toContain(ids.usd);
+      const command = previewed(api.previews()[0]?.body);
+      expect(command).toMatchObject(expected);
       const kpi = (await screen.findByText(fx(key))).closest(".kpi");
       expect(kpi?.textContent).toContain(realized < 0 ? "12.34" : "9.87");
-      expect(screen.getAllByText(/1,234\.50 USD/u).length).toBeGreaterThan(0);
       fireEvent.click(confirm);
       await waitFor(() => expect(api.posts()).toHaveLength(1));
-      expect(api.posts()[0]?.body).toContain(ids.usd);
+      expect(confirmed(api.posts()[0]?.body).command).toEqual(command);
     },
   );
+
+  it("(a1) shows a JPY order and quote with JPY decimals in their lists and details", async () => {
+    serveFx({});
+    visit("trade-orders");
+    const list = await screen.findByRole("table", { name: orderLabel("zh", "tord.list") });
+    await waitFor(() => expect(list.textContent).toContain("11,300 JPY"));
+    fireEvent.change(screen.getByLabelText(orderLabel("zh", "tord.lookupId")), {
+      target: { value: "PO-JPY" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: orderLabel("zh", "tord.lookupButton") }));
+    const invoice = await screen.findByRole("button", { name: orderLabel("zh", "tord.invoice") });
+    const result = invoice.closest<HTMLElement>(".tord-lookup-result") as HTMLElement;
+    await waitFor(() => expect(result.textContent).toContain("11,300 JPY"));
+    cleanup();
+    serveFx({});
+    visit("trade-quotes");
+    await waitFor(() => expect(document.body.textContent).toContain("11,300 JPY"));
+    cleanup();
+    serveFx({});
+    visit("trade-quotes?company=DEFAULT&quote=Q-JPY");
+    const view = await screen.findByRole("region", {
+      name: quoteLabel("zh", "tquo.detail", { quoteId: "Q-JPY" }),
+    });
+    await waitFor(() => expect(view.textContent).toContain("11,300 JPY"));
+  });
+
+  it("(a2) formatting reads nothing, and a failure shows only while its reader is mounted", async () => {
+    const api = serveFx({ currency: () => Promise.reject(new TypeError("Fictional offline")) });
+    const client = probeClient();
+    const view = render(<ScaleProbe client={client} read={false} />);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.getByRole("status").textContent).toBe("…");
+    expect(currencyGets(api, "USD")).toEqual([]);
+    view.rerender(<ScaleProbe client={client} read />);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("— USD failed"));
+    view.rerender(<ScaleProbe client={client} read={false} />);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("— USD"));
+    expect(currencyGets(api, "USD")).toHaveLength(1);
+    expect(currencyGets(api, "EUR")).toEqual([]);
+  });
 
   it("(x1) keeps a previewed USD cancel through language, theme and teaching changes", async () => {
     const api = serveFx({});

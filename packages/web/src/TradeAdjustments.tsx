@@ -3,7 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
 import { masterRequest } from "./master-data-client.ts";
 import { CurrencyScaleFailure } from "./fx/currency-scale-failure.tsx";
-import { useTradeMoney } from "./trade-money.ts";
+import { useCurrencyReads, useTradeMoney } from "./trade-money.ts";
 import { label, type Preferences } from "./ui/index.ts";
 import { adjustmentTeaching } from "./ui/trade-adjustment-teaching.ts";
 import { returnLabels } from "./ui/inventory-return-labels.ts";
@@ -127,6 +127,11 @@ function ActionEntry({
   const change = (patch: Partial<Draft>) => changeDraft(entry, patch);
   const view = { t, r, money, draft, rows: entry.rows, change };
   const result = receipt ?? preview;
+  const shown = [...entry.rows, ...(result?.changes.map((change) => change.after) ?? [])];
+  useCurrencyReads(
+    company,
+    shown.map((item) => item.currency),
+  );
   const irreversible = draft.kind === "cancel" || draft.kind === "reverse";
   return (
     <div className="tadj-entry">

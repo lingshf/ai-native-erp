@@ -1,6 +1,7 @@
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { TradeSettlementCommandDto } from "@erp/core/contracts/trade-documents";
 import { FastTab } from "../ui/components/index.tsx";
+import { useCurrencyReads } from "../trade-money.ts";
 import type { Money, T } from "./settlement-model.ts";
 import { settlementTotals, withoutItems } from "./settlement-items.ts";
 import { SettlementMissingNotice, useSettledMissing } from "./settlement-missing-notice.tsx";
@@ -25,6 +26,10 @@ export function SettlementAllocationTab(props: SettlementAllocationTabProps) {
   const firstSelected = rows.find((item) => item.itemId === command.items[0]?.itemId);
   const { due, allocated } = settlementTotals(command.items, rows);
   const missing = useSettledMissing(command.items, rows, page);
+  useCurrencyReads(
+    company,
+    rows.map((row) => row.currency),
+  );
   const removeMissing = () => onChange({ ...command, items: withoutItems(command.items, missing) });
   return (
     <FastTab id="tset-allocation" title={t("tset.allocation")}>

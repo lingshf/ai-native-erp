@@ -1,7 +1,7 @@
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
 import { TradeInvoiceDetail } from "../TradeInvoiceDetail.tsx";
-import { useTradeMoney } from "../trade-money.ts";
+import { useCurrencyReads, useTradeMoney } from "../trade-money.ts";
 import { CurrencyScaleFailure } from "../fx/currency-scale-failure.tsx";
 import type { T } from "./invoice-model.ts";
 import type { LinkChange } from "./invoice-link.ts";
@@ -28,6 +28,10 @@ export function InvoiceList({ company, preferences, t, params, write }: InvoiceL
   const { page, rows } = useInvoicePages(company, filters.applied);
   const { scroll, invoice, opened, openDetail, closeDetail } = useDetailFocus(params, write);
   const { visible, before, after } = useInvoiceRows(rows, scroll);
+  useCurrencyReads(
+    company,
+    rows.map((row) => row.currency),
+  );
   const tradeMoney = useTradeMoney(company, preferences.language);
   return (
     <div className="card tinv-list">
