@@ -48,6 +48,7 @@ export async function readStatementsContext(
   repo: MasterDataRepository,
   input: AiInterpretRequest,
 ): Promise<StatementsContext> {
+  if (input.scope.kind !== "statements") throw new DomainError("INVALID_INPUT");
   const { stage } = input.scope;
   const owner = await repo.company(input.company);
   if (!owner || !(await repo.period(input.company, input.month)))

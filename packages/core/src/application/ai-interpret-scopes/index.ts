@@ -1,10 +1,14 @@
 import { DomainError, checkedCode, checkedTeachingMonth, type TrialStage } from "@erp/core/domain";
 import type { MasterDataRepository } from "../master-data.ts";
+import { readScenarioContext, scenarioSample, type ScenarioContext } from "./scenario.ts";
 import { readStatementsContext, type StatementsContext } from "./statements.ts";
 
+export type { ScenarioContext } from "./scenario.ts";
 export type { StatementsContext } from "./statements.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
-export type AiInterpretScope = { readonly kind: "statements"; readonly stage: TrialStage };
+export type AiInterpretScope =
+  | { readonly kind: "statements"; readonly stage: TrialStage }
+  | { readonly kind: "scenario"; readonly sample: string };
 export interface AiInterpretRequest {
   readonly company: string;
   readonly month: string;
@@ -13,23 +17,33 @@ export interface AiInterpretRequest {
   readonly teaching: boolean;
   readonly language: "zh" | "en";
 }
-export type AiInterpretContext = StatementsContext;
+export type AiInterpretContext = StatementsContext | ScenarioContext;
 
 interface ScopeEntry {
+  /** The scope's own fields are valid for this request (checked before any read). */
+  accepts(input: AiInterpretRequest): boolean;
   read(repo: MasterDataRepository, input: AiInterpretRequest): Promise<AiInterpretContext>;
   /** The rows counted against the §2.1 row limit. */
   rows(context: AiInterpretContext): number;
   readonly maxRows: number;
 }
+const stages: readonly unknown[] = ["unadjusted", "adjusted", "postClosing"];
 /** The registry of read-only context builders, keyed by `scope.kind`. */
 const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   statements: {
+    accepts: ({ scope }) => scope.kind === "statements" && stages.includes(scope.stage),
     read: readStatementsContext,
-    rows: (context) => context.groups.length,
+    rows: (context) => (context.scope === "statements" ? context.groups.length : 0),
+    maxRows: 30,
+  },
+  scenario: {
+    accepts: ({ scope, month }) =>
+      scope.kind === "scenario" && scenarioSample(scope.sample)?.company.month === month,
+    read: readScenarioContext,
+    rows: (context) => (context.scope === "scenario" ? context.steps.length : 0),
     maxRows: 30,
   },
 };
-const stages: readonly string[] = ["unadjusted", "adjusted", "postClosing"];
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);
@@ -38,8 +52,7 @@ export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
     ? interpretScopes[input.scope.kind]
     : undefined;
   if (
-    !scope ||
-    !stages.includes(input.scope.stage) ||
+    !scope?.accepts(input) ||
     typeof input.teaching !== "boolean" ||
     !["zh", "en"].includes(input.language) ||
     (input.question !== undefined &&

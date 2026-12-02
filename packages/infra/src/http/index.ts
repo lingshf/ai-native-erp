@@ -30,6 +30,7 @@ import { registerFxRoutes } from "./fx.ts";
 import { registerTaxSettlementRoutes } from "./tax-settlement.ts";
 import { registerFxRevaluationRoutes } from "./fx-revaluation.ts";
 import { isMasterDataPath, registerMasterDataRoutes } from "./master-data.ts";
+import { registerDemoRoutes } from "./demo.ts";
 import { healthSchema, migrationStatusSchema, type MigrationStatus } from "@erp/core/contracts";
 import { LocalRuntimeInfo, parseRuntimeConfiguration } from "@erp/infra";
 import type { RuntimeConfiguration, RuntimeEnvironment } from "@erp/infra";
@@ -72,6 +73,8 @@ export interface CreateApiOptions {
   readonly events?: ApplicationServices["events"];
   readonly reports?: ApplicationServices["reports"];
   readonly closing?: ApplicationServices["closing"];
+  /** FAMA-02b: `/api/v1/demo/textbook` teaching-sample catalogue and generator (D842). */
+  readonly textbook?: ApplicationServices["textbook"];
   readonly assistant?: AiAssistantService;
   /** Reported by `GET /api/v1/ai/status`; defaults to copilot when an assistant is given. */
   readonly aiProvider?: "off" | "copilot" | "demo";
@@ -162,6 +165,7 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
     registerBusinessRoutes(server, options.events, boundary);
     registerReportRoutes(server, options.reports, boundary);
     registerPeriodCloseRoutes(server, options.closing, boundary);
+    registerDemoRoutes(server, options.textbook, boundary);
     registerAiRoutes(
       server,
       options.assistant,

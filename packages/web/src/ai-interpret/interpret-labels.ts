@@ -21,6 +21,11 @@ export const interpretLabels = {
         detail:
           "你的追问（原文，至多 500 字）、教学模式开关与界面语言；公司代码、名称、本位币与金额小数位；所选月份与上月；试算阶段；各报表分组的期初、本期、期末合计（至多 30 组）；本月与上月利润；经营、投资、筹资三类现金流入与流出合计，以及未能分类的凭证数。不发科目明细、凭证与往来单位。",
       },
+      scenario: {
+        summary: "本次发送给 AI 的数据：这个样例的步骤说明、手算预期数字与本公司试算合计",
+        detail:
+          "你的追问（原文，至多 500 字）、教学模式开关与界面语言；样例编号与月份；样例自编的每步说明（至多 30 步）；手算的试算借贷合计（调整前、调整后、结账后）与报表数字；这家沙盒公司该月调整后试算的借、贷合计。不发科目明细、其他公司数据与往来单位。",
+      },
     },
   },
   en: {
@@ -47,6 +52,12 @@ export const interpretLabels = {
           "Data sent to AI: this page's report-group totals, profit and cash flow class totals",
         detail:
           "Your question (verbatim, up to 500 characters), the teaching-mode flag and the interface language; company code, name, currency and amount scale; the selected month and the month before; the trial stage; each report group's opening, activity and closing totals (up to 30 groups); profit for this month and the month before; the operating, investing and financing cash inflow and outflow totals and the number of unclassified vouchers. No account detail, journals or parties are sent.",
+      },
+      scenario: {
+        summary:
+          "Data sent to AI: this sample's step descriptions, hand-calculated figures and this company's trial totals",
+        detail:
+          "Your question (verbatim, up to 500 characters), the teaching-mode flag and the interface language; the sample id and month; the sample's own description of each step (up to 30 steps); the hand-calculated trial debit and credit totals (unadjusted, adjusted, post-closing) and statement figures; this sandbox company's adjusted trial debit and credit totals for that month. No account detail, other companies' data or parties are sent.",
       },
     },
   },

@@ -3,6 +3,7 @@ import {
   checkedInterpretRequest,
   type AiInterpretContext,
   type AiInterpretRequest,
+  type AiInterpretScope,
 } from "./ai-interpret-scopes/index.ts";
 
 export * from "./ai-interpret-scopes/index.ts";
@@ -11,22 +12,42 @@ export interface AiInterpretReads {
 }
 export const aiInterpretLimits = { bytes: 65536, answer: 1200 } as const;
 
-const baseInstruction = [
-  "Interpret the company's financial statements for the month in `context`, in plain text only.",
-  "Explain what makes up profit and the balance sheet and how it changed from the previous month.",
-  "Amounts are integer minor units of `context.company.currency`; divide by 10^scale.",
-  "When `context.previousMonth` is null there is no previous month: say so, do not guess.",
+const replyRules = [
   "Use only the numbers in `context`. Answer `prompt` if it is not empty.",
   "Reply in `context.language` (zh = Simplified Chinese, en = English), at most 1,200 characters.",
   "Never return commands, JSON or code.",
-].join(" ");
+];
+const baseInstructions: Record<AiInterpretScope["kind"], string> = {
+  statements: [
+    "Interpret the company's financial statements for the month in `context`, in plain text only.",
+    "Explain what makes up profit and the balance sheet and how it changed from the previous month.",
+    "Amounts are integer minor units of `context.company.currency`; divide by 10^scale.",
+    "When `context.previousMonth` is null there is no previous month: say so, do not guess.",
+    ...replyRules,
+  ].join(" "),
+  scenario: [
+    "Explain the teaching sample in `context` to a learner, step by step, in plain text only.",
+    "Say what each step records and how the steps lead to `context.expected`.",
+    "Amounts are decimal strings in the company currency.",
+    "Compare `context.trial` with `context.expected.adjusted`; if they differ, say the company's",
+    "entries no longer match the sample, do not guess why.",
+    ...replyRules,
+  ].join(" "),
+};
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +
   "that names the accounting principle behind the main movement.";
 
-/** AI-04 (D836): the fixed instruction; the principles section is asked for only when teaching. */
-export function interpretInstruction(teaching: boolean): string {
-  return teaching ? `${baseInstruction} ${teachingSection}` : baseInstruction;
+/**
+ * AI-04 (D836), FAMA-02b (D842): the scope's fixed instruction; the principles section is asked
+ * for only when teaching.
+ */
+export function interpretInstruction(
+  teaching: boolean,
+  kind: AiInterpretScope["kind"] = "statements",
+): string {
+  const base = baseInstructions[kind];
+  return teaching ? `${base} ${teachingSection}` : base;
 }
 
 const tooLarge = {
@@ -55,7 +76,7 @@ export class AiInterpretService {
     const payload = {
       mode: "interpret" as const,
       prompt: input.question?.trim() ?? "",
-      instruction: interpretInstruction(input.teaching),
+      instruction: interpretInstruction(input.teaching, input.scope.kind),
       context,
     };
     if (

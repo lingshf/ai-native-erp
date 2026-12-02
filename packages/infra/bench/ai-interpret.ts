@@ -34,7 +34,12 @@ export async function aiInterpretBenchmark() {
       const started = performance.now();
       const context = await read(input);
       const elapsed = performance.now() - started;
-      if (context.groups.length === 0 || context.groups.length > 30 || !context.previousMonth)
+      if (
+        context.scope !== "statements" ||
+        context.groups.length === 0 ||
+        context.groups.length > 30 ||
+        !context.previousMonth
+      )
         throw new Error("AI interpret benchmark returned an invalid statements context");
       if (iteration >= warmups) rawMs.push(elapsed);
     }

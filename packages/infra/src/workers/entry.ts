@@ -1,4 +1,5 @@
 import { parentPort, workerData } from "node:worker_threads";
+import { randomUUID } from "node:crypto";
 import Database from "better-sqlite3";
 import {
   MasterDataService,
@@ -15,6 +16,7 @@ import {
   ReportService,
   PeriodCloseService,
   AiContextService,
+  TextbookGeneratorService,
   applicationLanes,
   StorageError,
   type ApplicationServices,
@@ -42,6 +44,7 @@ try {
   store = createMasterDataStore({ filename: config.filename, readonly: !config.writer });
   const journals = new JournalService(store, journalTools);
   const tradeDocs = new TradeDocumentService(store, journals, journalTools);
+  const masterData = new MasterDataService(store);
   const services: ApplicationServices = {
     trade: new TradeMasterService(store),
     tradeDocs,
@@ -51,13 +54,14 @@ try {
     fx: new FxService(store),
     tax: new TaxSettlementService(store, journals, journalTools),
     fxRevaluation: new FxRevaluationService(store, journals, journalTools),
-    masterData: new MasterDataService(store),
+    masterData,
     dimensions: new DimensionService(store),
     journals,
     events: new BusinessEventService(store, journalTools),
     reports: new ReportService(store),
     closing: new PeriodCloseService(store, journalTools),
     aiContext: new AiContextService(store),
+    textbook: new TextbookGeneratorService(store, masterData, journals, { id: randomUUID }),
   };
   if (config.testGate && !config.writer) {
     const gate = new Int32Array(config.testGate);

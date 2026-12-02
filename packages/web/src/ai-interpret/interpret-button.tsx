@@ -8,15 +8,18 @@ const words = { zh: "AI 解读", en: "AI interpret" } as const;
 /**
  * AI-04 (D836, D852): the "✦ AI interpretation" entry a page puts in its toolbar. The panel and its
  * wording load on first click; the page keys this button by its target so a new target starts fresh.
+ * `label` replaces the default words, e.g. FAMA-02b's "让 AI 讲解这个例子"; the ✦ mark stays.
  */
 export function InterpretButton({
   target,
   teaching,
   language,
+  label,
 }: {
   target: InterpretTarget;
   teaching: boolean;
   language: Language;
+  label?: string;
 }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -29,7 +32,7 @@ export function InterpretButton({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        ✦ {words[language]}
+        ✦ {label ?? words[language]}
       </button>
       {open && (
         <Suspense fallback={null}>

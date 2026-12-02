@@ -13,6 +13,7 @@ import { createApi, type LocalApi } from "../../../src/http/index.ts";
 import { composeAiAssistant, executorAiReads } from "../../../src/ai-composition.ts";
 import { type Diagnostic, timed, watchRequests } from "./diagnostics.ts";
 import { artifacts, root } from "./paths.ts";
+import { failPostingFor } from "../textbook-http.ts";
 
 type Phase = (name: string, started: number) => void;
 export type Server = { executor: SqliteExecutor; api?: LocalApi };
@@ -132,10 +133,16 @@ export async function provisionServer(
  * The API and built web app over an already provisioned database file (not yet listening). Only
  * `AI_PROVIDER=demo` (set by R3 and demo steps) turns AI on here; no test ever builds a Copilot client.
  */
-export async function serveFile(webRoot: string, servers: Server[], filename: string) {
+export async function serveFile(
+  webRoot: string,
+  servers: Server[],
+  filename: string,
+  failingTextbookCode?: string,
+) {
   const server: Server = { executor: await SqliteExecutor.create({ filename }) };
   servers.push(server);
-  const services = server.executor.services();
+  const real = server.executor.services();
+  const services = failingTextbookCode ? failPostingFor(real, failingTextbookCode) : real;
   const ai =
     process.env.AI_PROVIDER === "demo"
       ? await composeAiAssistant({ provider: "demo" }, executorAiReads(services))
