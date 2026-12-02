@@ -1,0 +1,105 @@
+// FX-08c (D821 x4, FX-AC-19): the revaluation page by keyboard alone in real Chrome over a real
+// ledger. A USD receivable posted on 07-02 at 0.90 and a 07-31 closing rate of 0.92; the page
+// clock is 2026-07-31. Save the settings, preview and confirm the items run, then cancel it; Esc
+// in the cancel dialog returns the focus to its [Cancel].
+import { join } from "node:path";
+import { afterAll, beforeAll, expect, test } from "vitest";
+import type { Page } from "playwright";
+import { JournalService, TradeDocumentService } from "@erp/core/application";
+import { fxRevaluationText } from "../../../web/src/ui/fx-revaluation-labels.ts";
+import { journalTools } from "../../src/storage/journals.ts";
+import { createMasterDataStore } from "../../src/storage/master-data.ts";
+import { type Phase, runCase } from "../support/business-events-gui.ts";
+import { fxRevaluationSteps } from "../support/fx-revaluation-steps.ts";
+import { policies, seedFxSettlementTemplate } from "../support/fx-settlement-steps.ts";
+import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
+import { activate, choose } from "../support/trade-gui/keyboard.ts";
+import { diagnostics, guiPhase, timed } from "../support/trade-gui-scenario.ts";
+
+const phase: Phase = (name, started) => guiPhase("fx-revaluation", name, started);
+const log = diagnostics("fx-revaluation");
+const harness = guiHarness(phase, log);
+const servers: Server[] = [];
+let address = "";
+
+async function seedLedger(filename: string) {
+  await seedFxSettlementTemplate(filename);
+  const store = createMasterDataStore({ filename });
+  try {
+    const journals = new JournalService(store, journalTools);
+    const service = new TradeDocumentService(store, journals, journalTools);
+    const steps = fxRevaluationSteps({ ledger: { filename, journals, service }, store });
+    await steps.receivable("2026-07-02", "0.9");
+    await steps.closing("2026-07-31", "0.92");
+  } finally {
+    await store.close();
+  }
+}
+
+beforeAll(async () => {
+  const started = performance.now();
+  const filename = join(harness.directory, "fx-revaluation.sqlite");
+  await seedLedger(filename);
+  phase("database", started);
+  address = await (await serveFile(harness.webRoot, servers, filename)).listen();
+}, 60_000);
+afterAll(async () => {
+  await timed(log, "afterAll:closeAll", () => closeAll(undefined, servers));
+});
+
+const t = fxRevaluationText("zh");
+const focused = (page: Page, selector: string) =>
+  expect
+    .poll(() =>
+      page.evaluate((target) => document.activeElement?.matches(target) ?? false, selector),
+    )
+    .toBe(true);
+const history = (page: Page) => page.getByRole("table", { name: t("fx.history") });
+
+test("x4: settings, preview, confirm and cancel by keyboard only (zh/red)", async () => {
+  await runCase(
+    {
+      launching: harness.launching,
+      phase,
+      log,
+      name: "fx-revaluation-keyboard",
+      language: "zh",
+      theme: "red",
+    },
+    async (page) => {
+      await page.clock.setFixedTime(new Date("2026-07-31T12:00:00Z"));
+      await page.goto(`${address}/#/fx-revaluations`);
+      for (const [field, code] of Object.entries(policies[1]))
+        await choose(page, page.locator(`#fxr-settings-${field}`), code);
+      await activate(page, page.getByRole("button", { name: t("fx.save"), exact: true }));
+      const settings = page.locator("section[aria-labelledby='fxr-settings']");
+      await expect
+        .poll(() => settings.textContent())
+        .toContain(t("fx.settings.current", { revision: 1, effectiveFrom: "2026-07-31" }));
+
+      await activate(page, page.getByRole("button", { name: t("fx.preview"), exact: true }));
+      const preview = page.getByRole("table", { name: t("fx.preview"), exact: true });
+      await expect.poll(() => preview.locator("tbody tr").count()).toBe(1);
+      await activate(page, page.getByRole("button", { name: t("fx.confirm"), exact: true }));
+      await expect.poll(() => history(page).locator("tbody tr").count()).toBe(1);
+
+      const cancel = history(page).getByRole("button", { name: t("fx.cancel"), exact: true });
+      const trigger = `#${await cancel.getAttribute("id")}`;
+      await activate(page, cancel);
+      const dialog = page.getByRole("dialog");
+      await focused(page, "#fxr-cancel-accountingDate");
+      await page.keyboard.press("Escape");
+      await expect.poll(() => dialog.count()).toBe(0);
+      await focused(page, trigger);
+
+      await activate(page, cancel);
+      await activate(page, dialog.getByRole("button", { name: t("fx.preview"), exact: true }));
+      await activate(page, dialog.getByRole("button", { name: t("fx.cancel.confirm") }));
+      await expect.poll(() => dialog.count()).toBe(0);
+      await expect.poll(() => history(page).locator("tbody tr").count()).toBe(2);
+      await expect
+        .poll(() => history(page).locator("tbody tr").nth(1).textContent())
+        .toContain(t("fx.status.cancelled"));
+    },
+  );
+}, 60_000);

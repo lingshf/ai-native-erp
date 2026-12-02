@@ -471,7 +471,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D439 | 表 | REFAC-03b 的 P7 路由预算放宽：五个路由（凭证、业务事件、总账报表、期末结账、贸易报表）按同一口径（屏蔽哈希… | [design/tasks/S13.md:384](tasks/S13.md)；[design/reviews/S12-retro.md:61](reviews/S12-retro.md)；[design/reviews/S13.md:88](reviews/S13.md) 等 4 处 |
 | D440 | 表 | DEMO-12 再给一次时段，不降级。“卡片标题与筛选栏间距 16 px”断言改为只记录实测值 | [design/tasks/S13.md:385](tasks/S13.md)；[design/reviews/S12.md:81](reviews/S12.md) |
 | D441 | 表 | 上一次失败（准入徽标的正则把可访问名称中的 “trade” 当成原始键）按脚本问题处理，再给一次时段，排在 REFAC-… | [design/tasks/S13.md:386](tasks/S13.md)；[design/reviews/S12.md:81](reviews/S12.md) |
-| D442 | 表 | 浏览器时段独占：本地 node / npm / vitest 只能在自己的修订轮次内运行 | [design/tasks/S13.md:387](tasks/S13.md)；[design/roadmap.md:141](roadmap.md)；[design/tasks/S14.md:43](tasks/S14.md) 等 15 处 |
+| D442 | 表 | 浏览器时段独占：本地 node / npm / vitest 只能在自己的修订轮次内运行 | [design/tasks/S13.md:387](tasks/S13.md)；[design/roadmap.md:141](roadmap.md)；[design/tasks/S14.md:43](tasks/S14.md) 等 17 处 |
 | D443 | 表 | M2-05b 例外（方案 A）：允许新增 `packages/infra/test/legacy-opening-bat`… | [design/tasks/S13.md:388](tasks/S13.md)；[design/reviews/S12-retro.md:62](reviews/S12-retro.md)；[design/reviews/S13.md:89](reviews/S13.md) |
 | D444 | 条目 |  | [design/reviews/S12.md:81](reviews/S12.md)；[design/roadmap.md:144](roadmap.md)；[design/tasks/S15.md:48](tasks/S15.md) 等 12 处 |
 | D445 | 条目 |  | [design/tasks/README.md:623](tasks/README.md) |
@@ -713,18 +713,18 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D681 | 表 | Demo 默认用 CI 在 Windows 上按锁文件构建的依赖包（工件附清单 | [design/tasks/S35.md:187](tasks/S35.md) |
 | D682 | 表 | Demo 依赖包打包时排除含非 ASCII 字符的路径，逐条列入清单字段 `excludedNonAscii`，CI 日… | [design/tasks/S35.md:188](tasks/S35.md) |
 | D683 | 表 | TORD-09 首屏 gzip ±0 已满足 | [design/tasks/S35.md:189](tasks/S35.md)；[design/reviews/S35-review.md:18](reviews/S35-review.md)；[design/reviews/S35-review.md:22](reviews/S35-review.md) |
-| D684 | 表 | 接受 S36 计划：INV-B 做设计并开发 | [design/tasks/S36.md:178](tasks/S36.md) |
-| D685 | 表 | 本 Sprint 最多加一个迁移，只能由 INV-B 的一个切片加，占用 023 | [design/tasks/S36.md:179](tasks/S36.md) |
-| D686 | 表 | 设计的落点与门禁：INV-B、INV-C 写成 `design/inventory-design.md` 的续篇章节（I… | [design/tasks/S36.md:180](tasks/S36.md) |
-| D687 | 表 | 税的第一块选月度税结算：按税期汇总进项、销项，生成结算凭证，处理留抵与税款支付，迟到的更正按 OQ-05 归期 | [design/tasks/S36.md:181](tasks/S36.md) |
-| D688 | 表 | ② 存量本 Sprint 拆 `MasterSettings`（175 行）与 `TradePeriodAdmissio`… | [design/tasks/S36.md:182](tasks/S36.md) |
-| D689 | 表 | S35 回顾行动 2、3 由 PROC-11 写入模板 | [design/tasks/S36.md:183](tasks/S36.md) |
-| D690 | 表 | v0.24.0 Demo 的步骤 7–9 与 390 宽缺口按偏差接受，不补跑。理由：步骤 7 已到发票预览 | [design/tasks/S36.md:184](tasks/S36.md) |
-| D691 | 表 | v0.24.0 Demo 的过程偏差接受，不追溯补证：没做 12(a)/(b) 核对、命令不是逐字原文、截图没断言教学开… | [design/tasks/S36.md:185](tasks/S36.md) |
-| D692 | 表 | 经用户授权，v0.23.0（tag 指向 `7ac5841`）与 v0.24.0（tag 指向 `8e09e29`，La… | [design/tasks/S36.md:186](tasks/S36.md) |
-| D693 | 表 | 因 Actions 账单问题，按用户指示把仓库临时改为 public，让 CI 能运行 | [design/tasks/S36.md:187](tasks/S36.md) |
-| D694 | 表 | REFAC-45 占用 D442 本机时段 1，实跑任务书 R3、R4、R6、R7 的 node 驱动、测量和构建 | [design/tasks/S36.md:188](tasks/S36.md) |
-| D695 | 表 | R7 不调用 bundle-measure.mjs 本体，因为它的 buildSide 会无条件执行 npm ci | [design/tasks/S36.md:189](tasks/S36.md)；[design/tasks/INV-17b-stocktake-http.md:82](tasks/INV-17b-stocktake-http.md) |
+| D684 | 表 | 接受 S36 计划：INV-B 做设计并开发 | [design/tasks/S36.md:178](tasks/S36.md)；[design/tasks/S36.md:178](tasks/S36.md)；[design/tasks/S36.md:178](tasks/S36.md) |
+| D685 | 表 | 本 Sprint 最多加一个迁移，只能由 INV-B 的一个切片加，占用 023 | [design/tasks/S36.md:179](tasks/S36.md)；[design/tasks/S36.md:179](tasks/S36.md)；[design/tasks/S36.md:179](tasks/S36.md) |
+| D686 | 表 | 设计的落点与门禁：INV-B、INV-C 写成 `design/inventory-design.md` 的续篇章节（I… | [design/tasks/S36.md:180](tasks/S36.md)；[design/tasks/S36.md:180](tasks/S36.md)；[design/tasks/S36.md:180](tasks/S36.md) |
+| D687 | 表 | 税的第一块选月度税结算：按税期汇总进项、销项，生成结算凭证，处理留抵与税款支付，迟到的更正按 OQ-05 归期 | [design/tasks/S36.md:181](tasks/S36.md)；[design/tasks/S36.md:181](tasks/S36.md)；[design/tasks/S36.md:181](tasks/S36.md) |
+| D688 | 表 | ② 存量本 Sprint 拆 `MasterSettings`（175 行）与 `TradePeriodAdmissio`… | [design/tasks/S36.md:182](tasks/S36.md)；[design/tasks/S36.md:182](tasks/S36.md)；[design/tasks/S36.md:182](tasks/S36.md) |
+| D689 | 表 | S35 回顾行动 2、3 由 PROC-11 写入模板 | [design/tasks/S36.md:183](tasks/S36.md)；[design/tasks/S36.md:183](tasks/S36.md)；[design/tasks/S36.md:183](tasks/S36.md) |
+| D690 | 表 | v0.24.0 Demo 的步骤 7–9 与 390 宽缺口按偏差接受，不补跑。理由：步骤 7 已到发票预览 | [design/tasks/S36.md:184](tasks/S36.md)；[design/tasks/S36.md:184](tasks/S36.md)；[design/tasks/S36.md:184](tasks/S36.md) |
+| D691 | 表 | v0.24.0 Demo 的过程偏差接受，不追溯补证：没做 12(a)/(b) 核对、命令不是逐字原文、截图没断言教学开… | [design/tasks/S36.md:185](tasks/S36.md)；[design/tasks/S36.md:185](tasks/S36.md)；[design/tasks/S36.md:185](tasks/S36.md) |
+| D692 | 表 | 经用户授权，v0.23.0（tag 指向 `7ac5841`）与 v0.24.0（tag 指向 `8e09e29`，La… | [design/tasks/S36.md:186](tasks/S36.md)；[design/tasks/S36.md:186](tasks/S36.md)；[design/tasks/S36.md:186](tasks/S36.md) |
+| D693 | 表 | 因 Actions 账单问题，按用户指示把仓库临时改为 public，让 CI 能运行 | [design/tasks/S36.md:187](tasks/S36.md)；[design/tasks/S36.md:187](tasks/S36.md)；[design/tasks/S36.md:187](tasks/S36.md) |
+| D694 | 表 | REFAC-45 占用 D442 本机时段 1，实跑任务书 R3、R4、R6、R7 的 node 驱动、测量和构建 | [design/tasks/S36.md:188](tasks/S36.md)；[design/tasks/S36.md:188](tasks/S36.md)；[design/tasks/S36.md:188](tasks/S36.md) |
+| D695 | 表 | R7 不调用 bundle-measure.mjs 本体，因为它的 buildSide 会无条件执行 npm ci | [design/tasks/S36.md:189](tasks/S36.md)；[design/tasks/S36.md:189](tasks/S36.md)；[design/tasks/S36.md:189](tasks/S36.md) 等 4 处 |
 | D696 | 表 | 贷项行加可选 `movement:"return"` | [design/inventory-design.md:672](inventory-design.md) |
 | D697 | 表 | 采购退货 `purchase_return` 只扣源入库层，按 D650 舍入 | [design/inventory-design.md:673](inventory-design.md) |
 | D698 | 表 | 销售退货 `sales_return` 按消耗逆序、累计配额舍入取成本 | [design/inventory-design.md:674](inventory-design.md) |
@@ -737,8 +737,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D705 | 表 | 子账查询纳入新种类，核对公式不变，守恒不变式覆盖退货 | [design/inventory-design.md:681](inventory-design.md) |
 | D706 | 表 | 不支持情形：仅价格贷项、非库存行带 `movement`、期初项、已取消发票，各有验收 | [design/inventory-design.md:682](inventory-design.md) |
 | D707 | 表 | 界面沿用调整页：库存行由未结项响应的 `stockLines` 识别（不加请求） | [design/inventory-design.md:683](inventory-design.md) |
-| D708 | 表 | QA 独立实跑用本机时段 3（时段 2 释放后），覆盖 #518 的 R3/R4 和 #516 | [design/tasks/S36.md:190](tasks/S36.md) |
-| D709 | 表 | D724 待决项缺省：税制采用中性命名 | [design/tasks/S36.md:191](tasks/S36.md) |
+| D708 | 表 | QA 独立实跑用本机时段 3（时段 2 释放后），覆盖 #518 的 R3/R4 和 #516 | [design/tasks/S36.md:190](tasks/S36.md)；[design/tasks/S36.md:190](tasks/S36.md)；[design/tasks/S36.md:190](tasks/S36.md) |
+| D709 | 表 | D724 待决项缺省：税制采用中性命名 | [design/tasks/S36.md:191](tasks/S36.md)；[design/tasks/S36.md:191](tasks/S36.md)；[design/tasks/S36.md:191](tasks/S36.md) |
 | D710 | 表 | 结算对象为法人 × 税期（`tax_date` 所在月）；按（税科目，维度）分组，不按税码或税率；税期与会计期间不绑定 | [design/tax-design.md:376](tax-design.md) |
 | D711 | 表 | 明细 = 来源 `TRADE`、`TAX` 控制科目（结算科目除外）的凭证行，身份（`entry_id`，`line_n`… | [design/tax-design.md:377](tax-design.md) |
 | D712 | 表 | 新增版本化设置：结算科目（负债、控制 `TAX`、`taxLiabilities`、非税码科目）与支付科目（现金） | [design/tax-design.md:378](tax-design.md) |
@@ -804,57 +804,57 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D772 | 表 | 重估分批单元 = 控制键 + 其全部对方分录；控制行为净额、对方行按损益科目分别保留，净额为零时只出对方行；单元不拆分 | [design/fx-design.md:693](fx-design.md) |
 | D773 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
 | D774 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
-| D775 | 表 | INV-09 迁移 023 在 200k 规模下冷启动 migrate() 实测 10,321 ms，略超 10 s 预… | [design/tasks/S36.md:192](tasks/S36.md) |
-| D776 | 表 | 外币 H 的释放，所有动作（结算、核销、原发票贷项）一律按累计舍入式取份额：round(H₀×累计消耗/G) − 已消耗 | [design/tasks/S36.md:193](tasks/S36.md) |
-| D777 | 表 | 不新增跨法人的全局币种精度约束 | [design/tasks/S36.md:194](tasks/S36.md) |
-| D778 | 表 | FX-05 处理账龄合计跨币种相加的风险：账龄 API 的 `totals` 改为按币种分组的数组（会计币组总在第一、外… | [design/tasks/S36.md:195](tasks/S36.md) |
-| D779 | 表 | INV-12 的 INV-AC-28 接受实测：TradeAdjustments 路由 chunk +1399 B gz… | [design/tasks/S36.md:196](tasks/S36.md) |
-| D780 | 表 | 取消头寸事件（结算或支付）的会计日期：除 R13 引用的 R6（期间 `open` 且已准入 `tax` | [design/tasks/S36.md:197](tasks/S36.md) |
-| D781 | 表 | FX-03 汇率页路由 chunk 预算由 ≤ 5 KB 改为 ≤ 7 KB gzip（以 CI 的 R7 实测为准，本… | [design/tasks/S36.md:198](tasks/S36.md) |
-| D782 | 表 | FX-03 新增入口导出会使压缩后的导出别名重排（如 `import{$t as e…}` → `import{Ct a`… | [design/tasks/S36.md:199](tasks/S36.md) |
-| D783 | 表 | FX-05 验收 1 与验收 5 冲突时以验收 1 为准：`packages/infra/test/applicatio`… | [design/tasks/S36.md:200](tasks/S36.md) |
-| D784 | 表 | FX-05 #542 的 D695 bundle 增量一次性放行，仅限这一对提交 97e0941 → 7486778（W… | [design/tasks/S36.md:201](tasks/S36.md) |
-| D785 | 表 | TAX-04 不扩展 TAX-03 的预览契约：页面只显示 TAX-03 结算预览返回的字段（`taxStatement`… | [design/tasks/S36.md:202](tasks/S36.md) |
-| D786 | 表 | INV-14 允许有界的外溢到 infra 之外：类型，加运行时 schema 与显示的兼容改动，因为它需要的行类型与 … | [design/tasks/S36.md:203](tasks/S36.md) |
-| D787 | 表 | TAX-04 #544 的 D695 一次性放行：现有 chunk 允许至多 ±50 B（masked gzip-9）的… | [design/tasks/S36.md:204](tasks/S36.md) |
-| D788 | 表 | INV-14 #547 两项：（a）D695 一次性放行，只适用于 #547 对其确切合并基的比较（masked gzi… | [design/tasks/S36.md:205](tasks/S36.md) |
-| D789 | 表 | INV-14 验收 4 的“合计固定 4 条查询”是上限：`bookAsOf` 与 `latestLayers` 合计查… | [design/tasks/S36.md:206](tasks/S36.md) |
-| D790 | 表 | TAX-06 #548 的 D695 一次性放行，只适用于 #548 对其确切合并基的比较（masked gzip-9）… | [design/tasks/S36.md:207](tasks/S36.md) |
-| D791 | 表 | 修订 D788（a）：#547 的首屏上限由 +50 B 改为 +54 B，多出的 4 B 是协调者要求的兼容旧数据的 … | [design/tasks/S36.md:208](tasks/S36.md) |
-| D792 | 表 | INV-16 接手原属 INV-18 的商品表单两个字段（盘亏科目、盘盈科目，科目选择器过滤与中英文案）及商品主数据 c… | [design/tasks/S36.md:209](tasks/S36.md)；[design/tasks/INV-16-stocktake-accounts.md:28](tasks/INV-16-stocktake-accounts.md)；[design/tasks/INV-16-stocktake-accounts.md:38](tasks/INV-16-stocktake-accounts.md) |
-| D793 | 表 | FX-07 落地细节：（a）重估范围内每个对象都写 `fx_revaluation_lines`，增量为 0 的也写 | [design/tasks/S36.md:210](tasks/S36.md)；[design/tasks/FX-07-fx-revaluation.md:71](tasks/FX-07-fx-revaluation.md)；[design/tasks/FX-07-fx-revaluation.md:75](tasks/FX-07-fx-revaluation.md) 等 4 处 |
-| D794 | 表 | FX-10 分两个 PR：FX-10a（F1、F2、F5，依赖已全部合并，现在可派）与 FX-10b（F3、F4，待 F… | [design/tasks/S36.md:211](tasks/S36.md)；[design/tasks/FX-10-fx-bench.md:4](tasks/FX-10-fx-bench.md) |
-| D795 | 表 | INV-16 两个商品字段的文案留在 `trade-labels.ts`（与现有商品字段文案同处，表单按 `trade.`… | [design/tasks/S36.md:212](tasks/S36.md)；[design/tasks/INV-16-stocktake-accounts.md:90](tasks/INV-16-stocktake-accounts.md) |
-| D796 | 表 | FX-07 空计划：预览无对象时（含 `gl` 范围）照样返回指纹，覆盖范围、重估日、设置修订号、空对象集与空汇率键 | [design/tasks/S36.md:213](tasks/S36.md)；[design/tasks/FX-07-fx-revaluation.md:64](tasks/FX-07-fx-revaluation.md) |
-| D797 | 表 | FX-10b 的 F4 凭证张数按 D772 打包器判定：100,000 个同向收益的单段对象分到 1,000 个维度键… | [design/tasks/S36.md:214](tasks/S36.md)；[design/tasks/FX-10-fx-bench.md:35](tasks/FX-10-fx-bench.md) |
-| D798 | 表 | FX-06 PR 的一次性 D695 额度，按确切合并基测量（masked gzip-9）：含 `fx-interim-`… | [design/tasks/S36.md:215](tasks/S36.md) |
-| D799 | 表 | INV-16 #553 的一次性 D695 额度，只对确切 head `f212e3f`、合并基 `8b3cfa9` 生… | [design/tasks/S36.md:216](tasks/S36.md) |
-| D800 | 表 | REFAC-46（协调者立项，契约 barrel 移出 Web 入口）分两个 PR：46a 把 `health`/`er`… | [design/tasks/S36.md:217](tasks/S36.md) |
-| D801 | 表 | FX-06 #555 的一次性 D695 额度，只对确切 head `536a319`、合并基 `8b3cfa9` 生效… | [design/tasks/S36.md:218](tasks/S36.md) |
-| D802 | 表 | INV-17 拆为两个 PR：17a 应用层编排与凭证，不改契约、不加 HTTP、不改 `application/ind`… | [design/tasks/S36.md:219](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:44](tasks/INV-17a-stocktake-application-core.md) |
-| D803 | 表 | INV-17 拆分细则：① `./application/inventory-counts` 只供服务端使用，不适用“``… | [design/tasks/S36.md:220](tasks/S36.md)；[design/tasks/INV-17a-stocktake-application-core.md:44](tasks/INV-17a-stocktake-application-core.md) |
-| D804 | 表 | FX-07 #560 的 `packages/core/src/application/fx-errors.ts` 物理… | [design/tasks/S36.md:221](tasks/S36.md) |
-| D805 | 表 | FX-07 #560 的一次性 D695 额度，只对 #560 生效，对比合并基 `81a7bce`：首屏 +921 B… | [design/tasks/S36.md:222](tasks/S36.md) |
-| D806 | 表 | INV-17a 的盘点端口共享主数据 store 的事务：core 在 17a 的新端口文件中定义 `Inventory`… | [design/tasks/S36.md:223](tasks/S36.md) |
-| D807 | 表 | 扩展 D805，只对 FX-07 #560 生效，对比合并基 `81a7bce`：首屏最多 +921 B masked … | [design/tasks/S36.md:224](tasks/S36.md) |
-| D808 | 表 | INV-17a 新增两个 core 文件 `application/inventory-count-writes.ts`… | [design/tasks/S36.md:225](tasks/S36.md) |
-| D809 | 表 | 盘点零成本批准（#566 评审 | [design/tasks/S36.md:226](tasks/S36.md) |
-| D810 | 表 | FX-10b 只交 F3：它在本机实测 F4（D797 规模，100,000 个外币未结项）预览 p50 12.5 s、… | [design/tasks/S36.md:227](tasks/S36.md)；[design/tasks/FX-10-fx-bench.md:32](tasks/FX-10-fx-bench.md)；[design/tasks/FX-11-fx-revaluation-performance.md:4](tasks/FX-11-fx-revaluation-performance.md) 等 4 处 |
-| D811 | 表 | REFAC-46a #570 验收 6 的一次性 D695 额度（只限 #570）：head 构建新增一个不在首屏内的 … | [design/tasks/S36.md:228](tasks/S36.md) |
-| D812 | 表 | 修订 D811（REFAC-46a #570 验收 6，D695 | [design/tasks/S36.md:229](tasks/S36.md) |
-| D813 | 表 | REFAC-46a #570（精确 head `7270db0`，D695）：TL 一次性豁免 D811、D812 要求… | [design/tasks/S36.md:230](tasks/S36.md) |
-| D814 | 表 | INV-17b（#573）：新的盘点契约 schema 只经专用子路径 `@erp/core/contracts/inv`… | [design/tasks/S36.md:231](tasks/S36.md) |
-| D815 | 表 | D695 的 Linux 打包证据在以下情形不再要求：精确 head 的 Windows 实测显示每个产出 chunk … | [design/tasks/S36.md:232](tasks/S36.md) |
-| D816 | 表 | FX-11 拆分：FX-11 只交预览优化（一次分组的对象扫描，D797 规模预览 p95 ≤ 2,000 ms，无迁移… | [design/tasks/S36.md:233](tasks/S36.md)；[design/tasks/FX-11-fx-revaluation-performance.md:5](tasks/FX-11-fx-revaluation-performance.md)；[design/tasks/FX-12-fx-unrealized-storage.md:4](tasks/FX-12-fx-unrealized-storage.md) |
-| D817 | 表 | REFAC-46b #576（`9f5614f`）AC8 首屏 +84 B（掩码 gzip-9 | [design/tasks/S36.md:234](tasks/S36.md) |
-| D818 | 表 | **新增**的 `workflow_dispatch` 工作流（默认分支上还没有该文件）在合并前无法触发 | [design/tasks/S36.md:235](tasks/S36.md) |
-| D819 | 表 | (a) **“不慢于改前”判定**（只用于相对 base 的“不慢于改前”验收，如 FX-11 验收 8 | [design/tasks/S36.md:236](tasks/S36.md) |
-| D820 | 表 | FX-12 触发“性能考虑”的停止条件：在设计决定 1–4 与冲突域内，F4 确认 ≤ 2,000 ms 不可达 | [design/tasks/S36.md:237](tasks/S36.md)；[design/tasks/FX-12-fx-unrealized-storage.md:45](tasks/FX-12-fx-unrealized-storage.md) |
-| D821 | 表 | FX-08 任务书：① 拆为三片——FX-08a 外币金额显示与外币未结项动作（撤掉 FX-05 过渡显示与动作门）、F… | [design/tasks/S36.md:238](tasks/S36.md) |
-| D822 | 表 | INV-18 bundle 预算（INV-AC-44）超出后的唯一一次调整：盘点 chunk ≤ 7.3 KB gzip | [design/tasks/S36.md:239](tasks/S36.md) |
-| D823 | 表 | INV-18 盘点批准、作废确认框分列盘亏、盘盈两侧的行数与成本：预览响应新增 `summary {shortage, `… | [design/tasks/S36.md:240](tasks/S36.md) |
-| D824 | 表 | FX-08a #587 的 D695 一次性放行，按确切基线 a8d4527 测量（masked gzip-9）：首屏 … | [design/tasks/S36.md:241](tasks/S36.md) |
-| D825 | 表 | INV-18 慢速浏览器测试的证据：`full.yml` 只在 main 推送和定时任务时运行 `*.slow.test`… | [design/tasks/S36.md:242](tasks/S36.md) |
-| D826 | 提及 | | [design/tasks/FX-13-fx-accounting-totals.md](tasks/FX-13-fx-accounting-totals.md)；[design/tasks/README.md](tasks/README.md)；[design/tasks/S36.md](tasks/S36.md) |
+| D775 | 表 | INV-09 迁移 023 在 200k 规模下冷启动 migrate() 实测 10,321 ms，略超 10 s 预… | [design/tasks/S36.md:192](tasks/S36.md)；[design/tasks/S36.md:192](tasks/S36.md)；[design/tasks/S36.md:192](tasks/S36.md) |
+| D776 | 表 | 外币 H 的释放，所有动作（结算、核销、原发票贷项）一律按累计舍入式取份额：round(H₀×累计消耗/G) − 已消耗 | [design/tasks/S36.md:193](tasks/S36.md)；[design/tasks/S36.md:193](tasks/S36.md)；[design/tasks/S36.md:193](tasks/S36.md) |
+| D777 | 表 | 不新增跨法人的全局币种精度约束 | [design/tasks/S36.md:194](tasks/S36.md)；[design/tasks/S36.md:194](tasks/S36.md)；[design/tasks/S36.md:194](tasks/S36.md) |
+| D778 | 表 | FX-05 处理账龄合计跨币种相加的风险：账龄 API 的 `totals` 改为按币种分组的数组（会计币组总在第一、外… | [design/tasks/S36.md:195](tasks/S36.md)；[design/tasks/S36.md:195](tasks/S36.md)；[design/tasks/S36.md:195](tasks/S36.md) |
+| D779 | 表 | INV-12 的 INV-AC-28 接受实测：TradeAdjustments 路由 chunk +1399 B gz… | [design/tasks/S36.md:196](tasks/S36.md)；[design/tasks/S36.md:196](tasks/S36.md)；[design/tasks/S36.md:196](tasks/S36.md) |
+| D780 | 表 | 取消头寸事件（结算或支付）的会计日期：除 R13 引用的 R6（期间 `open` 且已准入 `tax` | [design/tasks/S36.md:197](tasks/S36.md)；[design/tasks/S36.md:197](tasks/S36.md)；[design/tasks/S36.md:197](tasks/S36.md) |
+| D781 | 表 | FX-03 汇率页路由 chunk 预算由 ≤ 5 KB 改为 ≤ 7 KB gzip（以 CI 的 R7 实测为准，本… | [design/tasks/S36.md:198](tasks/S36.md)；[design/tasks/S36.md:198](tasks/S36.md)；[design/tasks/S36.md:198](tasks/S36.md) |
+| D782 | 表 | FX-03 新增入口导出会使压缩后的导出别名重排（如 `import{$t as e…}` → `import{Ct a`… | [design/tasks/S36.md:199](tasks/S36.md)；[design/tasks/S36.md:199](tasks/S36.md)；[design/tasks/S36.md:199](tasks/S36.md) |
+| D783 | 表 | FX-05 验收 1 与验收 5 冲突时以验收 1 为准：`packages/infra/test/applicatio`… | [design/tasks/S36.md:200](tasks/S36.md)；[design/tasks/S36.md:200](tasks/S36.md)；[design/tasks/S36.md:200](tasks/S36.md) |
+| D784 | 表 | FX-05 #542 的 D695 bundle 增量一次性放行，仅限这一对提交 97e0941 → 7486778（W… | [design/tasks/S36.md:201](tasks/S36.md)；[design/tasks/S36.md:201](tasks/S36.md)；[design/tasks/S36.md:201](tasks/S36.md) |
+| D785 | 表 | TAX-04 不扩展 TAX-03 的预览契约：页面只显示 TAX-03 结算预览返回的字段（`taxStatement`… | [design/tasks/S36.md:202](tasks/S36.md)；[design/tasks/S36.md:202](tasks/S36.md)；[design/tasks/S36.md:202](tasks/S36.md) |
+| D786 | 表 | INV-14 允许有界的外溢到 infra 之外：类型，加运行时 schema 与显示的兼容改动，因为它需要的行类型与 … | [design/tasks/S36.md:203](tasks/S36.md)；[design/tasks/S36.md:203](tasks/S36.md)；[design/tasks/S36.md:203](tasks/S36.md) |
+| D787 | 表 | TAX-04 #544 的 D695 一次性放行：现有 chunk 允许至多 ±50 B（masked gzip-9）的… | [design/tasks/S36.md:204](tasks/S36.md)；[design/tasks/S36.md:204](tasks/S36.md)；[design/tasks/S36.md:204](tasks/S36.md) |
+| D788 | 表 | INV-14 #547 两项：（a）D695 一次性放行，只适用于 #547 对其确切合并基的比较（masked gzi… | [design/tasks/S36.md:205](tasks/S36.md)；[design/tasks/S36.md:205](tasks/S36.md)；[design/tasks/S36.md:205](tasks/S36.md) |
+| D789 | 表 | INV-14 验收 4 的“合计固定 4 条查询”是上限：`bookAsOf` 与 `latestLayers` 合计查… | [design/tasks/S36.md:206](tasks/S36.md)；[design/tasks/S36.md:206](tasks/S36.md)；[design/tasks/S36.md:206](tasks/S36.md) |
+| D790 | 表 | TAX-06 #548 的 D695 一次性放行，只适用于 #548 对其确切合并基的比较（masked gzip-9）… | [design/tasks/S36.md:207](tasks/S36.md)；[design/tasks/S36.md:207](tasks/S36.md)；[design/tasks/S36.md:207](tasks/S36.md) |
+| D791 | 表 | 修订 D788（a）：#547 的首屏上限由 +50 B 改为 +54 B，多出的 4 B 是协调者要求的兼容旧数据的 … | [design/tasks/S36.md:208](tasks/S36.md)；[design/tasks/S36.md:208](tasks/S36.md)；[design/tasks/S36.md:208](tasks/S36.md) |
+| D792 | 表 | INV-16 接手原属 INV-18 的商品表单两个字段（盘亏科目、盘盈科目，科目选择器过滤与中英文案）及商品主数据 c… | [design/tasks/S36.md:209](tasks/S36.md)；[design/tasks/S36.md:209](tasks/S36.md)；[design/tasks/S36.md:209](tasks/S36.md) 等 5 处 |
+| D793 | 表 | FX-07 落地细节：（a）重估范围内每个对象都写 `fx_revaluation_lines`，增量为 0 的也写 | [design/tasks/S36.md:210](tasks/S36.md)；[design/tasks/S36.md:210](tasks/S36.md)；[design/tasks/S36.md:210](tasks/S36.md) 等 6 处 |
+| D794 | 表 | FX-10 分两个 PR：FX-10a（F1、F2、F5，依赖已全部合并，现在可派）与 FX-10b（F3、F4，待 F… | [design/tasks/S36.md:211](tasks/S36.md)；[design/tasks/S36.md:211](tasks/S36.md)；[design/tasks/S36.md:211](tasks/S36.md) 等 4 处 |
+| D795 | 表 | INV-16 两个商品字段的文案留在 `trade-labels.ts`（与现有商品字段文案同处，表单按 `trade.`… | [design/tasks/S36.md:212](tasks/S36.md)；[design/tasks/S36.md:212](tasks/S36.md)；[design/tasks/S36.md:212](tasks/S36.md) 等 4 处 |
+| D796 | 表 | FX-07 空计划：预览无对象时（含 `gl` 范围）照样返回指纹，覆盖范围、重估日、设置修订号、空对象集与空汇率键 | [design/tasks/S36.md:213](tasks/S36.md)；[design/tasks/S36.md:213](tasks/S36.md)；[design/tasks/S36.md:213](tasks/S36.md) 等 4 处 |
+| D797 | 表 | FX-10b 的 F4 凭证张数按 D772 打包器判定：100,000 个同向收益的单段对象分到 1,000 个维度键… | [design/tasks/S36.md:214](tasks/S36.md)；[design/tasks/S36.md:214](tasks/S36.md)；[design/tasks/S36.md:214](tasks/S36.md) 等 4 处 |
+| D798 | 表 | FX-06 PR 的一次性 D695 额度，按确切合并基测量（masked gzip-9）：含 `fx-interim-`… | [design/tasks/S36.md:215](tasks/S36.md)；[design/tasks/S36.md:215](tasks/S36.md)；[design/tasks/S36.md:215](tasks/S36.md) |
+| D799 | 表 | INV-16 #553 的一次性 D695 额度，只对确切 head `f212e3f`、合并基 `8b3cfa9` 生… | [design/tasks/S36.md:216](tasks/S36.md)；[design/tasks/S36.md:216](tasks/S36.md)；[design/tasks/S36.md:216](tasks/S36.md) |
+| D800 | 表 | REFAC-46（协调者立项，契约 barrel 移出 Web 入口）分两个 PR：46a 把 `health`/`er`… | [design/tasks/S36.md:217](tasks/S36.md)；[design/tasks/S36.md:217](tasks/S36.md)；[design/tasks/S36.md:217](tasks/S36.md) |
+| D801 | 表 | FX-06 #555 的一次性 D695 额度，只对确切 head `536a319`、合并基 `8b3cfa9` 生效… | [design/tasks/S36.md:218](tasks/S36.md)；[design/tasks/S36.md:218](tasks/S36.md)；[design/tasks/S36.md:218](tasks/S36.md) |
+| D802 | 表 | INV-17 拆为两个 PR：17a 应用层编排与凭证，不改契约、不加 HTTP、不改 `application/ind`… | [design/tasks/S36.md:219](tasks/S36.md)；[design/tasks/S36.md:219](tasks/S36.md)；[design/tasks/S36.md:219](tasks/S36.md) 等 4 处 |
+| D803 | 表 | INV-17 拆分细则：① `./application/inventory-counts` 只供服务端使用，不适用“``… | [design/tasks/S36.md:220](tasks/S36.md)；[design/tasks/S36.md:220](tasks/S36.md)；[design/tasks/S36.md:220](tasks/S36.md) 等 4 处 |
+| D804 | 表 | FX-07 #560 的 `packages/core/src/application/fx-errors.ts` 物理… | [design/tasks/S36.md:221](tasks/S36.md)；[design/tasks/S36.md:221](tasks/S36.md)；[design/tasks/S36.md:221](tasks/S36.md) |
+| D805 | 表 | FX-07 #560 的一次性 D695 额度，只对 #560 生效，对比合并基 `81a7bce`：首屏 +921 B… | [design/tasks/S36.md:222](tasks/S36.md)；[design/tasks/S36.md:222](tasks/S36.md)；[design/tasks/S36.md:222](tasks/S36.md) |
+| D806 | 表 | INV-17a 的盘点端口共享主数据 store 的事务：core 在 17a 的新端口文件中定义 `Inventory`… | [design/tasks/S36.md:223](tasks/S36.md)；[design/tasks/S36.md:223](tasks/S36.md)；[design/tasks/S36.md:223](tasks/S36.md) |
+| D807 | 表 | 扩展 D805，只对 FX-07 #560 生效，对比合并基 `81a7bce`：首屏最多 +921 B masked … | [design/tasks/S36.md:224](tasks/S36.md)；[design/tasks/S36.md:224](tasks/S36.md)；[design/tasks/S36.md:224](tasks/S36.md) |
+| D808 | 表 | INV-17a 新增两个 core 文件 `application/inventory-count-writes.ts`… | [design/tasks/S36.md:225](tasks/S36.md)；[design/tasks/S36.md:225](tasks/S36.md)；[design/tasks/S36.md:225](tasks/S36.md) |
+| D809 | 表 | 盘点零成本批准（#566 评审 | [design/tasks/S36.md:226](tasks/S36.md)；[design/tasks/S36.md:226](tasks/S36.md)；[design/tasks/S36.md:226](tasks/S36.md) |
+| D810 | 表 | FX-10b 只交 F3：它在本机实测 F4（D797 规模，100,000 个外币未结项）预览 p50 12.5 s、… | [design/tasks/S36.md:227](tasks/S36.md)；[design/tasks/S36.md:227](tasks/S36.md)；[design/tasks/S36.md:227](tasks/S36.md) 等 6 处 |
+| D811 | 表 | REFAC-46a #570 验收 6 的一次性 D695 额度（只限 #570）：head 构建新增一个不在首屏内的 … | [design/tasks/S36.md:228](tasks/S36.md)；[design/tasks/S36.md:228](tasks/S36.md)；[design/tasks/S36.md:228](tasks/S36.md) |
+| D812 | 表 | 修订 D811（REFAC-46a #570 验收 6，D695 | [design/tasks/S36.md:229](tasks/S36.md)；[design/tasks/S36.md:229](tasks/S36.md)；[design/tasks/S36.md:229](tasks/S36.md) |
+| D813 | 表 | REFAC-46a #570（精确 head `7270db0`，D695）：TL 一次性豁免 D811、D812 要求… | [design/tasks/S36.md:230](tasks/S36.md)；[design/tasks/S36.md:230](tasks/S36.md)；[design/tasks/S36.md:230](tasks/S36.md) |
+| D814 | 表 | INV-17b（#573）：新的盘点契约 schema 只经专用子路径 `@erp/core/contracts/inv`… | [design/tasks/S36.md:231](tasks/S36.md)；[design/tasks/S36.md:231](tasks/S36.md)；[design/tasks/S36.md:231](tasks/S36.md) |
+| D815 | 表 | D695 的 Linux 打包证据在以下情形不再要求：精确 head 的 Windows 实测显示每个产出 chunk … | [design/tasks/S36.md:232](tasks/S36.md)；[design/tasks/S36.md:232](tasks/S36.md)；[design/tasks/S36.md:232](tasks/S36.md) |
+| D816 | 表 | FX-11 拆分：FX-11 只交预览优化（一次分组的对象扫描，D797 规模预览 p95 ≤ 2,000 ms，无迁移… | [design/tasks/S36.md:233](tasks/S36.md)；[design/tasks/S36.md:233](tasks/S36.md)；[design/tasks/S36.md:233](tasks/S36.md) 等 5 处 |
+| D817 | 表 | REFAC-46b #576（`9f5614f`）AC8 首屏 +84 B（掩码 gzip-9 | [design/tasks/S36.md:234](tasks/S36.md)；[design/tasks/S36.md:234](tasks/S36.md)；[design/tasks/S36.md:234](tasks/S36.md) |
+| D818 | 表 | **新增**的 `workflow_dispatch` 工作流（默认分支上还没有该文件）在合并前无法触发 | [design/tasks/S36.md:235](tasks/S36.md)；[design/tasks/S36.md:235](tasks/S36.md)；[design/tasks/S36.md:235](tasks/S36.md) |
+| D819 | 表 | (a) **“不慢于改前”判定**（只用于相对 base 的“不慢于改前”验收，如 FX-11 验收 8 | [design/tasks/S36.md:236](tasks/S36.md)；[design/tasks/S36.md:236](tasks/S36.md)；[design/tasks/S36.md:236](tasks/S36.md) |
+| D820 | 表 | FX-12 触发“性能考虑”的停止条件：在设计决定 1–4 与冲突域内，F4 确认 ≤ 2,000 ms 不可达 | [design/tasks/S36.md:237](tasks/S36.md)；[design/tasks/S36.md:237](tasks/S36.md)；[design/tasks/S36.md:237](tasks/S36.md) 等 4 处 |
+| D821 | 表 | FX-08 任务书：① 拆为三片——FX-08a 外币金额显示与外币未结项动作（撤掉 FX-05 过渡显示与动作门）、F… | [design/tasks/S36.md:238](tasks/S36.md)；[design/tasks/S36.md:238](tasks/S36.md)；[design/tasks/S36.md:238](tasks/S36.md) |
+| D822 | 表 | INV-18 bundle 预算（INV-AC-44）超出后的唯一一次调整：盘点 chunk ≤ 7.3 KB gzip | [design/tasks/S36.md:239](tasks/S36.md)；[design/tasks/S36.md:239](tasks/S36.md)；[design/tasks/S36.md:239](tasks/S36.md) |
+| D823 | 表 | INV-18 盘点批准、作废确认框分列盘亏、盘盈两侧的行数与成本：预览响应新增 `summary {shortage, `… | [design/tasks/S36.md:240](tasks/S36.md)；[design/tasks/S36.md:240](tasks/S36.md)；[design/tasks/S36.md:240](tasks/S36.md) |
+| D824 | 表 | FX-08a #587 的 D695 一次性放行，按确切基线 a8d4527 测量（masked gzip-9）：首屏 … | [design/tasks/S36.md:241](tasks/S36.md)；[design/tasks/S36.md:241](tasks/S36.md)；[design/tasks/S36.md:241](tasks/S36.md) |
+| D825 | 表 | INV-18 慢速浏览器测试的证据：`full.yml` 只在 main 推送和定时任务时运行 `*.slow.test`… | [design/tasks/S36.md:242](tasks/S36.md)；[design/tasks/S36.md:242](tasks/S36.md)；[design/tasks/S36.md:242](tasks/S36.md) |
+| D826 | 表 | FX-08c 开发中自定的实现细节：① `GET /companies/{company}/account-curren`… | [design/tasks/S36.md:243](tasks/S36.md)；[design/tasks/S36.md:243](tasks/S36.md)；[design/tasks/S36.md:243](tasks/S36.md) |
 | D827 | 提及 | | [design/tasks/FX-13-fx-accounting-totals.md](tasks/FX-13-fx-accounting-totals.md)；[design/tasks/README.md](tasks/README.md)；[design/tasks/S36.md](tasks/S36.md) |
-| D828 | 表 | FX-13 任务书：① 拆为两片——FX-13a 账龄（行加 `remainingAccGrossMinor`、按币种合… | [design/tasks/S36.md:243](tasks/S36.md) |
+| D828 | 表 | FX-13 任务书：① 拆为两片——FX-13a 账龄（行加 `remainingAccGrossMinor`、按币种合… | [design/tasks/S36.md:244](tasks/S36.md)；[design/tasks/S36.md:244](tasks/S36.md)；[design/tasks/S36.md:244](tasks/S36.md) |
