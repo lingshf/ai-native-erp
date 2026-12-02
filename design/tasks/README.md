@@ -1011,18 +1011,18 @@ M1-R3（#78）、M1-R4（#81）已完成。
 | [FAMA-02c](FAMA-teaching-scenarios.md#fama-02c-全局切换与草稿隔离) | 教学样例：应用栏全局切换、共用公司选择框、切换时草稿与候选隔离（D842） | 页面 | P1 | FAMA-02b、AI-02、**AI-LAZY（合并门槛：AI-LAZY 须先合并，共用 `company-journals.tsx`）** | `App.tsx`、各页公司选择框、`ai-handoff.ts` | 不加 | 需要 | done（D858） | [#609](https://github.com/lingshf/ai-native-erp/pull/609)（`eaec538`） |
 | [FAMA-03](FAMA-teaching-scenarios.md#fama-03-本量利) | 教学样例：本量利（MA-1） | 服务 + 页面 | P1 | AI-04 | 管理会计子路径契约、`web/src/management/*` | 不加 | 需要 | done（D857） | [#608](https://github.com/lingshf/ai-native-erp/pull/608)（`606f90f`） |
 | [FAMA-04](FAMA-teaching-scenarios.md#fama-04-现金流量表直接法) | 教学样例：现金流量表直接法（FA-3，D843） | 迁移 + 报表 | P1 | FAMA-02a 合并并跑完 R3（D685）、AI-04 | 迁移、`domain/reports.ts`、报表页 | 032（D847） | 合并后需要 | done（D854） | [#605](https://github.com/lingshf/ai-native-erp/pull/605)（`b720d4c`）；修复 [#607](https://github.com/lingshf/ai-native-erp/pull/607)（`21598d7`） |
-| [FAMA-05](FAMA-teaching-scenarios.md#fama-05-商品流通端到端) | 教学样例：FA-2 商品流通端到端（赊购、赊销、退回、核销、收付款、库存与增值税）+ 命令栏 AI 触点（D859） | 测试 + 样例数据 | P2 | AI-03、FAMA-01 | `core/src/textbook/*`（新样例文件、`types.ts` 新类型、`index.ts` 导出）、`infra/src/demo-ai-scripts.ts`（一条专用脚本）、新端到端测试、`textbook-gui.slow.test.ts`、分片权重（只叠加新键） | 不加 | 不需要 | todo（可派） | — |
-| [FAMA-06..08](FAMA-teaching-scenarios.md#6-切片按优先级) | 教学样例：分摊与部门损益、标准成本差异、预算与实际 | 见任务书 | P2 | 见任务书 | 见任务书 | FAMA-08 占 033 | 需要 | todo | — |
+| [FAMA-05](FAMA-teaching-scenarios.md#fama-05-商品流通端到端) | 教学样例：FA-2 商品流通端到端（赊购、赊销、退回、核销、收付款、库存与增值税）+ 命令栏 AI 触点（D859） | 测试 + 样例数据 | P2 | AI-03、FAMA-01 | `core/src/textbook/*`（新样例文件、`types.ts` 新类型、`index.ts` 导出）、`infra/src/demo-ai-scripts.ts`（一条专用脚本）、新端到端测试、`textbook-gui.slow.test.ts`、分片权重（只叠加新键） | 不加 | 不需要 | done（D859） | [#614](https://github.com/lingshf/ai-native-erp/pull/614)（`8a4737a`） |
+| [FAMA-06](FAMA-teaching-scenarios.md#fama-06-分摊与部门损益) | 教学样例：分摊与部门损益（MA-3，D845、D862） | 服务 + 页面 | P2 | AI-05 合并（共用 `App.tsx` 与解读注册）、AI-02、AI-04 | `management-accounting/segments.ts`、`allocation.ts`、`storage/ma-segments.ts`、`http/ma-segments.ts`、`web/src/management/Segments.tsx`、`segment` 解读范围；`App.tsx` 与注册文件只追加 | 不加 | 需要（R3） | todo（AI-05 合并后可派） | — |
+| [FAMA-07](FAMA-teaching-scenarios.md#fama-07-标准成本差异) | 教学样例：标准成本差异（MA-2） | 服务 + 页面 | P2 | AI-02、AI-04；排在 FAMA-06 之后 | 见任务书（派发前 PO 按 FAMA-05 格式补全） | 不加 | 需要 | todo | — |
+| [FAMA-08](FAMA-teaching-scenarios.md#fama-08-预算与实际) | 教学样例：预算与实际（MA-4）+ AI 起草预算（`budget-draft`）+ `budget` 解读（D846、D861） | 迁移 + 服务 + 页面 | P2 | FAMA-04（032）R3 跑完、无别的迁移在途（D685）、AI-04；与 AI-05 并行开发，后合并者 rebase | 迁移 033、`management-accounting/budgets.ts`、`budget-actual.ts`、`storage/ma-budgets.ts`、`http/ma-budgets.ts`、AI 模式共用文件（只追加）、`web/src/management/Budget.tsx`、`budget` 解读范围；`App.tsx` 与注册文件只追加 | 033（D847） | 合并后需要（迁移 + 页面） | in progress（已派发） | — |
 
-### S37 下一批可派（main `eaec538`，FAMA-02c 已合并，D859）
+### S37 下一批可派（main `8a4737a`，FAMA-05 已合并，D861、D862）
 
-已合并：AI-01（#596）、AI-02（#600）、AI-03（#602）、AI-04（#603）、AI-LAZY（#604）、FAMA-01（#595）、FAMA-02a（#599，迁移 031）、FAMA-02b（#606）、FAMA-02c（#609）、FAMA-03（#608）、FAMA-04（#605 + #607，迁移 032）。在途：AI-05（首页“需要关注”）。
+已合并：AI-01..AI-04、AI-LAZY、FAMA-01..FAMA-05（迁移 031、032）。在途：AI-05（首页“需要关注”，D860）、FAMA-08（预算与实际，迁移 033，D861）。
 
-1. **[FAMA-05](FAMA-teaching-scenarios.md#fama-05-商品流通端到端) FA-2 商品流通端到端**：现在可派（D859）。不加迁移、无产品代码；与 AI-05 唯一可能共用的文件是 `infra/src/demo-ai-scripts.ts`（后合并者 rebase，各自只加自己的脚本）；不碰 `App.tsx`、洞见与注册文件。
-2. **FAMA-06 分摊与部门损益**：AI-05 合并后再派（要加导航与 `segment` 解读范围注册，和 AI-05 共用 `App.tsx` 与注册文件）；派发前 PO 按本书格式补齐冲突域与文件清单。
-3. **FAMA-07 标准成本差异**：排在 FAMA-06 之后，冲突情形同上。
-4. **FAMA-08 预算与实际**：迁移 033；FAMA-04（032）的 R3 跑完且没有别的迁移在途时可派（D685、D847）。
-5. AI-06..AI-09（P2）：开工前由 PO 补全验收；AI-10（P3，需迁移）排最后。OPS-02 仍可派，排在上面各项之后。
+1. **[FAMA-06](FAMA-teaching-scenarios.md#fama-06-分摊与部门损益) 分摊与部门损益**：任务书已按 FAMA-05 格式补齐（D862），AI-05 合并后即可派；不加迁移；与 FAMA-08 共用 `App.tsx`、登记与解读注册文件（只追加，后合并者 rebase）。
+2. **FAMA-07 标准成本差异**：排在 FAMA-06 之后；派发前 PO 补全任务书。
+3. AI-06..AI-09（P2）：开工前由 PO 补全验收；AI-10（P3，需迁移）排最后，等 033 合并并跑完 R3。OPS-02 仍可派，排在上面各项之后。
 
 ### 下一批可派（FX-08a 合并后，main `f4882f8`）
 
