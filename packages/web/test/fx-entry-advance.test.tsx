@@ -2,6 +2,11 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { tradeActionConfirmSchema } from "@erp/core/contracts/trade-documents";
 import { App } from "../src/App.tsx";
+import { explain } from "../src/fx-revaluation/revaluation-problem.tsx";
+import { MasterDataFailure } from "../src/master-data-client.ts";
+import { fxProblem } from "../src/trade-fx/fx-problem.ts";
+import { fxProblemText } from "../src/trade-fx/fx-problem-text.tsx";
+import { fxRevaluationText } from "../src/ui/fx-revaluation-labels.ts";
 import { label, preferenceStorageKey, type LabelKey } from "../src/ui/index.ts";
 import { serveFx } from "./support/fx-interim-fixtures.ts";
 import { currencyReply, fxError, type FxReason } from "./support/fx-entry-fixtures.ts";
@@ -123,6 +128,23 @@ it("(x1) keeps a previewed USD advance through language, theme and teaching chan
 it("a missing source document is explained with its next step on the action page", async () => {
   serve({ path: "/api/v1/trade/actions/preview", reason: "FX_ITEM_SOURCE_MISSING" });
   await enterUsdAdvance();
-  const alert = await screen.findByText("该未结项的原单据缺失。请刷新后重试。");
+  const alert = await screen.findByText("原单据缺失，请刷新后重试。");
   expect(alert.closest("[role=alert]")).not.toBeNull();
 });
+
+// Acceptance x1 (D830 ④): a code both the entry pages and the revaluation page explain, and that
+// means the same thing on both, reads the same in Chinese and English.
+it.each(["FX_ITEM_SOURCE_MISSING", "FX_CASH_CURRENCY", "FX_CURRENCY_UNKNOWN"] as const)(
+  "%s reads the same on the entry and revaluation pages",
+  (reason) => {
+    const detail = { code: "CONFLICT", messageKey: "api.error.fx.x", params: { reason } };
+    const error = new MasterDataFailure("http", 409, detail as never);
+    const key = explain(error)?.key;
+    const problem = fxProblem(error);
+    expect(key && problem).toBeTruthy();
+    for (const language of ["zh", "en"] as const) {
+      const entry = fxProblemText(language, problem as NonNullable<typeof problem>);
+      expect(entry).toBe(fxRevaluationText(language)(key as NonNullable<typeof key>));
+    }
+  },
+);
