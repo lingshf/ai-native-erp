@@ -13,6 +13,7 @@ const required = [
   "packages/core/src/domain",
   "packages/core/src/application",
   "packages/core/src/contracts",
+  "packages/core/src/textbook",
   "packages/infra/src",
   "packages/web/src",
 ];
@@ -153,6 +154,34 @@ test("INV-17a: only infra may import the inventory-counts application subpath (D
     assert.deepEqual(checkImportBoundaries(`packages/infra/src/${file}`, source), [], file);
   for (const file of ["packages/web/src/app.tsx", "packages/core/src/contracts/health.ts"])
     assert.ok(checkImportBoundaries(file, source).length, file);
+});
+
+test("FAMA-01: textbook samples are pure data that only server code may import (D841)", () => {
+  const source = "import { fa1ServiceCycle } from '@erp/core/textbook';";
+  for (const file of [
+    "packages/infra/src/http/demo.ts",
+    "packages/core/src/application/textbook-generator.ts",
+  ])
+    assert.deepEqual(checkImportBoundaries(file, source), [], file);
+  for (const file of [
+    "packages/web/src/app.tsx",
+    "packages/core/src/contracts/health.ts",
+    "packages/core/src/domain/money.ts",
+  ])
+    assert.ok(checkImportBoundaries(file, source).length, file);
+  for (const source of [
+    "import type { Account } from '@erp/core/contracts/master-data';",
+    "import { Money } from '@erp/core/domain';",
+    "import { readFileSync } from 'node:fs';",
+  ])
+    assert.ok(checkImportBoundaries("packages/core/src/textbook/fa1.ts", source).length, source);
+  assert.deepEqual(
+    checkImportBoundaries(
+      "packages/core/src/textbook/fa1.ts",
+      "import type { JournalCycleScenario } from './types.ts';",
+    ),
+    [],
+  );
 });
 
 test("computed dynamic imports and require cannot evade pure-layer checks", () => {

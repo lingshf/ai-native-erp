@@ -1,0 +1,49 @@
+// FAMA teaching sample catalogue (D840, D841), server-only via `@erp/core/textbook`.
+import { fa1ServiceCycle } from "./fa1-service-cycle.ts";
+import type { Textbook } from "./types.ts";
+
+export type * from "./types.ts";
+export { fa1ServiceCycle } from "./fa1-service-cycle.ts";
+
+/** The six textbooks the samples map to (D840); coverage-only references are not listed. */
+export const textbooks: readonly Textbook[] = [
+  {
+    id: "openstax-fa",
+    title: "OpenStax Principles of Accounting, Volume 1: Financial Accounting",
+    edition: "CC BY-NC-SA 4.0",
+    area: "financial",
+  },
+  {
+    id: "chuji-shiwu",
+    title: "《初级会计实务》（全国会计专业技术资格考试辅导教材）",
+    edition: "2025 年版",
+    area: "financial",
+  },
+  {
+    id: "cpa-kuaiji",
+    title: "《会计》（注册会计师全国统一考试辅导教材）",
+    edition: "2025 年版",
+    area: "financial",
+  },
+  {
+    id: "openstax-ma",
+    title: "OpenStax Principles of Accounting, Volume 2: Managerial Accounting",
+    edition: "CC BY-NC-SA 4.0",
+    area: "managerial",
+  },
+  {
+    id: "renda-guanli",
+    title: "《管理会计学》（中国人民大学会计系列教材）",
+    edition: "第 10 版",
+    area: "managerial",
+  },
+  {
+    id: "cpa-caiwu-chengben",
+    title: "《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分",
+    edition: "2025 年版",
+    area: "managerial",
+  },
+];
+
+/** Every sample in the catalogue, in the order of FAMA §2.1. */
+export const textbookScenarios = [fa1ServiceCycle] as const;

@@ -1,0 +1,124 @@
+// FAMA (D841) test support: a real local API over a fresh SQLite file, driven only through
+// the public HTTP routes, plus the steps every textbook sample shares.
+import { randomUUID } from "node:crypto";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, onTestFinished } from "vitest";
+import type { JournalCycleScenario, TextbookJournalStep } from "@erp/core/textbook";
+import { createApi } from "../../src/http/index.ts";
+import { createSqliteStorage } from "../../src/storage/index.ts";
+import { SqliteExecutor } from "../../src/workers/executor.ts";
+
+export type Stage = "unadjusted" | "adjusted" | "postClosing";
+// biome-ignore lint/suspicious/noExplicitAny: response bodies are asserted per test
+export type Body = any;
+export type Call = (method: "GET" | "POST", url: string, payload?: object) => Promise<Body>;
+
+/** A decimal string such as "37500.00" in minor units of `scale`, without floating point. */
+export function minor(amount: string, scale: number): number {
+  const [whole, fraction = ""] = amount.split(".");
+  if (fraction.length > scale) throw new Error(`Too many decimals: ${amount}`);
+  return Number(`${whole}${fraction.padEnd(scale, "0")}`);
+}
+
+/** Migrates a temporary database and serves the full API over it; cleaned up after the test. */
+export async function startTextbookApi(): Promise<Call> {
+  const directory = await mkdtemp(join(tmpdir(), "erp-textbook-"));
+  const filename = join(directory, "erp.sqlite");
+  const storage = createSqliteStorage({ filename });
+  try {
+    await storage.migrate();
+  } finally {
+    await storage.close();
+  }
+  const executor = await SqliteExecutor.create({ filename });
+  const api = await createApi({
+    ...executor.services(),
+    webRoot: join(directory, "missing-web"),
+    allowPortZero: true,
+    logError: () => undefined,
+    environment: { ERP_PROFILE: "local", ERP_HOST: "127.0.0.1", ERP_PORT: "0" },
+  });
+  onTestFinished(async () => {
+    try {
+      await api.close();
+    } finally {
+      await executor.close();
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+  const host = new URL(await api.listen()).host;
+  return async (method, url, payload) => {
+    const response = await api.server.inject({
+      method,
+      url,
+      headers: { host },
+      ...(payload ? { payload } : {}),
+    });
+    const body = response.json();
+    expect(response.statusCode, `${method} ${url}: ${response.body}`).toBeLessThan(300);
+    return body;
+  };
+}
+
+/** Creates a new company with the sample's settings and adds the sample's accounts. */
+export async function createSampleCompany(call: Call, code: string, sample: JournalCycleScenario) {
+  const { month: _, ...settings } = sample.company;
+  await call("POST", "/api/v1/companies", { code, ...settings });
+  for (const account of sample.accounts)
+    await call("POST", "/api/v1/accounts", {
+      company: code,
+      revision: 0,
+      ...account,
+      purpose: "general",
+      controlModule: null,
+      manualAllowed: true,
+      active: true,
+    });
+}
+
+/** Saves a step as a journal draft, previews it and confirms the previewed fingerprint. */
+export async function postStep(call: Call, company: string, step: TextbookJournalStep) {
+  const draft = await call("POST", "/api/v1/journals/drafts", {
+    company,
+    draft: {
+      id: randomUUID(),
+      revision: 0,
+      sourceRef: `TEXTBOOK:${step.id}`,
+      date: step.date,
+      memo: step.description,
+      kind: step.kind,
+      operation: "journal",
+      originalId: null,
+      headerDimensions: {},
+      lines: step.lines.map((line) => ({ ...line, dimensions: {}, suspense: null })),
+    },
+  });
+  const preview = await call("POST", "/api/v1/journals/preview", { company, draft });
+  return await call("POST", "/api/v1/journals/confirm", {
+    company,
+    draftId: draft.id,
+    revision: draft.revision,
+    fingerprint: preview.fingerprint,
+    idempotencyKey: randomUUID(),
+    confirmation: "POST",
+  });
+}
+
+export const trialReport = (call: Call, company: string, month: string, stage: Stage) =>
+  call("GET", `/api/v1/reports/trial?company=${company}&month=${month}&stage=${stage}`);
+
+/** Previews and confirms the period close; returns the preview for its net profit. */
+export async function closeMonth(call: Call, company: string, month: string) {
+  const periods = await call("GET", `/api/v1/periods?company=${company}`);
+  const { revision } = periods.items.find((period: Body) => period.month === month);
+  const command = { company, revision, commandId: randomUUID() };
+  const preview = await call("POST", `/api/v1/periods/${month}/close-preview`, command);
+  await call("POST", `/api/v1/periods/${month}/close`, {
+    ...command,
+    fingerprint: preview.fingerprint,
+    confirmation: "CLOSE",
+  });
+  return preview;
+}
