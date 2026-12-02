@@ -13,7 +13,7 @@ type CompletionInput = Parameters<AiPort["complete"]>[0];
 /**
  * D849: `AI_PROVIDER=demo`. Scripted, deterministic and offline: it never creates an SDK client and
  * reads only the prompt, the mode and `context.period.month` (to date the candidate in that month).
- * In intent mode (D850) it also picks the party and product codes from the context it was given.
+ * In intent mode (D851) it also picks the party and product codes from the context it was given.
  */
 export class DemoAiAdapter implements AiPort {
   private busy = false;

@@ -73,7 +73,7 @@ export interface CreateApiOptions {
   readonly assistant?: AiAssistantService;
   /** Reported by `GET /api/v1/ai/status`; defaults to copilot when an assistant is given. */
   readonly aiProvider?: "off" | "copilot" | "demo";
-  /** AI-02: `POST /api/v1/ai/intent`; composed on the assistant's adapter (D850). */
+  /** AI-02: `POST /api/v1/ai/intent`; composed on the assistant's adapter (D851). */
   readonly aiIntent?: AiIntentService;
   /** Factory-only test seam. The CLI never registers extra routes. */
   readonly registerTestRoutes?: (server: FastifyInstance) => void | Promise<void>;

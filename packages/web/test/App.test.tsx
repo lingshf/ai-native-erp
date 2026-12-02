@@ -54,7 +54,7 @@ describe("M01 read-only health shell", () => {
     expect(screen.getByText(label("zh", "shell.unconfigured"))).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/health", { signal: expect.any(AbortSignal) });
-    // AI-02 (D850): the resident "✦ Ask AI" entry is the shell's only button.
+    // AI-02 (D851): the resident "✦ Ask AI" entry is the shell's only button.
     expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
       `✦ ${label("zh", "ai.ask")}`,
     ]);

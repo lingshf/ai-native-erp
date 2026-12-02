@@ -1,4 +1,4 @@
-// AI-02 (D850): a migrated database file whose DEFAULT company has the template accounts and the
+// AI-02 (D851): a migrated database file whose DEFAULT company has the template accounts and the
 // fictional trade masters of trade-ledger.ts with January 2026 open; shared by the AC10 bench and
 // the command bar GUI test.
 import { MasterDataService, TradeMasterService } from "@erp/core/application";

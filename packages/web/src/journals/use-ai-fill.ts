@@ -16,7 +16,7 @@ const text = {
 } as const;
 
 /**
- * AI-02 (D850): fills a new unsaved journal from the command bar hand-off. On mount it takes any
+ * AI-02 (D851): fills a new unsaved journal from the command bar hand-off. On mount it takes any
  * pending hand-off (another company's is discarded with a notice); while mounted it takes only this
  * company's, since a company switch remounts the page. The leave guard covers the AI-filled draft
  * until it is saved; replacing other unsaved input asks first.

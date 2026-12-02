@@ -14,7 +14,7 @@ import { type IntentState, useIntent } from "./use-intent.ts";
 import "./ai-command.css";
 
 /**
- * AI-02 (D850): the lazy Ctrl+K command bar. Off (or no `intent` mode) shows only the setup guide
+ * AI-02 (D851): the lazy Ctrl+K command bar. Off (or no `intent` mode) shows only the setup guide
  * with the input disabled; demo shows the badge, the demo wording and "Run demo". A journal candidate
  * is handed to the journals page as a new unsaved entry; an invoice candidate stays read-only.
  */

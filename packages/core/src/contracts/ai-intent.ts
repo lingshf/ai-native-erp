@@ -2,7 +2,7 @@ import { z } from "zod";
 import { journalDraftSchema, journalPreviewSchema } from "./journals.ts";
 import { tradeInvoiceCommandSchema, tradeInvoicePreviewSchema } from "./trade-documents.ts";
 
-// AI-02 (D850): `POST /api/v1/ai/intent`. A subpath export (D814): it stays out of the barrel and
+// AI-02 (D851): `POST /api/v1/ai/intent`. A subpath export (D814): it stays out of the barrel and
 // out of the first screen; the request body is `aiRequestSchema` from the AI assistant contract.
 const explanation = z.string().max(2000);
 export const aiIntentIssueSchema = z.strictObject({
@@ -36,7 +36,7 @@ export const aiIntentResultSchema = z.union([
 export type AiIntentResultDto = z.infer<typeof aiIntentResultSchema>;
 export type AiIntentIssueDto = z.infer<typeof aiIntentIssueSchema>;
 
-/** D850: the only prompts the demo adapter scripts in intent mode; shared by the adapter and the command bar. */
+/** D851: the only prompts the demo adapter scripts in intent mode; shared by the adapter and the command bar. */
 export const aiIntentDemoExamples = {
   zh: ["用现金支付本月房租 3,000 元", "向供应商赊购 10 件，单价 20", "赊销给客户 5 件，单价 30"],
   en: [

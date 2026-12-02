@@ -1,7 +1,7 @@
 import type { JournalDraftDto } from "@erp/core/contracts/journals";
 
 /**
- * AI-02 (D835, D850): one in-memory hand-off from the command bar to a target page. Taken once and
+ * AI-02 (D835, D851): one in-memory hand-off from the command bar to a target page. Taken once and
  * then cleared; never written to localStorage, sessionStorage or the address, so a reload drops it.
  */
 export type AiHandoff = { company: string; page: "journals"; draft: JournalDraftDto };

@@ -18,7 +18,7 @@ import {
   type IntentFixture,
 } from "../support/ai-intent.ts";
 
-// AI-02 AC1/AC7 (D850): AP and AR candidates complete deterministically, the intent call writes
+// AI-02 AC1/AC7 (D851): AP and AR candidates complete deterministically, the intent call writes
 // nothing, and only the separate manual save changes the company database. Both modes.
 let tracker: ReturnType<typeof trackSqliteConnections>;
 let fixture: IntentFixture | undefined;

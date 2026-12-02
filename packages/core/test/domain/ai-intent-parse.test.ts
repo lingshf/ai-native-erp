@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { parseAiIntent } from "@erp/core/domain";
 
-// AI-02 (D850): the strict parse of the narrow model output; every bad field is its own issue.
+// AI-02 (D851): the strict parse of the narrow model output; every bad field is its own issue.
 it("parses a valid journal and invoice, accepting finite numbers as decimal strings", () => {
   const journal = {
     kind: "journal",

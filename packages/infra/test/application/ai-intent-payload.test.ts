@@ -12,7 +12,7 @@ import {
   type IntentFixture,
 } from "../support/ai-intent.ts";
 
-// AI-02 AC5/AC6 (D832 §2.1 AI-02 row, D850): exactly this leaves for the model, in both modes.
+// AI-02 AC5/AC6 (D832 §2.1 AI-02 row, D851): exactly this leaves for the model, in both modes.
 let fixture: IntentFixture | undefined;
 afterEach(async () => {
   await fixture?.close();

@@ -1,4 +1,4 @@
-// AI-02 AC11/AC12 (D850): the Ctrl+K command bar in real Chrome. Off: only the setup guide, input
+// AI-02 AC11/AC12 (D851): the Ctrl+K command bar in real Chrome. Off: only the setup guide, input
 // disabled, Esc returns focus. Demo: badge and examples; the journal example fills a new unsaved
 // journal (leave guard asks, a reload drops the hand-off); invoice candidates stay read-only; saving
 // goes through the normal save and preview with the dimensions left empty.

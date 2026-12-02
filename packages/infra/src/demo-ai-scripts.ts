@@ -73,7 +73,7 @@ export function demoUnsupported(language: DemoLanguage): string {
   return `${lead}${aiDemoExamples[language].join(language === "zh" ? "；" : "; ")}`;
 }
 
-/** AI-02 (D850): intent-mode scripts; the first match wins. Journals reuse the two D849 scripts. */
+/** AI-02 (D851): intent-mode scripts; the first match wins. Journals reuse the two D849 scripts. */
 export type DemoIntentScript =
   | { readonly match: RegExp; readonly kind: "journal"; readonly journal: DemoScript }
   | {

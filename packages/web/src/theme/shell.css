@@ -111,7 +111,7 @@
   background: transparent;
   color: var(--color-on-appbar);
 }
-/* AI-02 应用栏“✦ 问 AI”按钮（D850），外观同顶栏下拉框。 */
+/* AI-02 应用栏“✦ 问 AI”按钮（D851），外观同顶栏下拉框。 */
 .appbar-ai {
   flex: none;
   height: 36px;

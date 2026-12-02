@@ -4,7 +4,7 @@ import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
 import { DemoAiAdapter } from "../../src/demo-ai.ts";
 import { aiHttpFixture } from "../support/ai-http.ts";
 
-// AI-02 AC9 (D850): draft, explain and intent share the adapter's single call slot.
+// AI-02 AC9 (D851): draft, explain and intent share the adapter's single call slot.
 let fixture: Awaited<ReturnType<typeof aiHttpFixture>> | undefined;
 afterEach(async () => {
   await fixture?.close();

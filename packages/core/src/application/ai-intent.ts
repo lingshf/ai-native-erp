@@ -47,7 +47,7 @@ async function previewed<T>(kind: "journal" | "invoice", work: () => Promise<T>)
 }
 
 /**
- * AI-02 (D850): one prompt becomes a journal or an AP/AR invoice candidate. The model writes only
+ * AI-02 (D851): one prompt becomes a journal or an AP/AR invoice candidate. The model writes only
  * the narrow shape; the domain completes the command and the existing read-only preview checks it.
  * Nothing is written: the user saves through the normal form.
  */

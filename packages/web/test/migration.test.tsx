@@ -3,7 +3,7 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { label, preferenceStorageKey } from "../src/ui/index.ts";
 
-// AI-02 (D850): the resident appbar "✦ Ask AI" entry is the only button; the report itself has none.
+// AI-02 (D851): the resident appbar "✦ Ask AI" entry is the only button; the report itself has none.
 const onlyAskAi = () =>
   expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
     `✦ ${label("zh", "ai.ask")}`,

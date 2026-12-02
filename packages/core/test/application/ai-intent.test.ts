@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { AiIntentService, type AiIntentReads } from "@erp/core/application";
 import { DomainError, type AiIntentContext } from "@erp/core/domain";
 
-// AI-02 AC2 (D850): a preview CONFLICT is an `invalid` result, never an error response.
+// AI-02 AC2 (D851): a preview CONFLICT is an `invalid` result, never an error response.
 const context: AiIntentContext = {
   company: { code: "AI", name: "Synthetic", currency: "CNY", scale: 2 },
   period: { month: "2026-01", date: "2026-01-01" },

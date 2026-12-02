@@ -2,7 +2,7 @@ import type { JournalDraft } from "./journals.ts";
 import type { TradeInvoiceCommand } from "./trade-documents.ts";
 import type { AiIntentContext, IntentSide } from "./ai-intent-context.ts";
 
-// AI-02 (D850): the model only writes this narrow shape; everything else is filled in below.
+// AI-02 (D851): the model only writes this narrow shape; everything else is filled in below.
 export type AiIntentPath = readonly (string | number)[];
 export interface AiIntentIssue {
   readonly path: AiIntentPath;
@@ -201,7 +201,7 @@ export function intentJournalDraft(
 }
 
 /**
- * The AI-02 completion table. D850: `externalInvoice` is `AI-<documentId>` (like the journal
+ * The AI-02 completion table. D851: `externalInvoice` is `AI-<documentId>` (like the journal
  * `sourceRef`) because the invoice rules reject an empty external invoice number.
  */
 export function intentInvoiceCommand(

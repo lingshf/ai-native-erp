@@ -23,7 +23,7 @@ export type AiPortInput =
       readonly context: AiContext;
     }
   | { readonly mode: "intent"; readonly prompt: string; readonly context: AiIntentContext };
-/** One adapter instance serves every mode; it owns the single in-flight call slot (D849, D850). */
+/** One adapter instance serves every mode; it owns the single in-flight call slot (D849, D851). */
 export interface AiPort {
   complete(input: AiPortInput, signal: AbortSignal): Promise<string>;
 }

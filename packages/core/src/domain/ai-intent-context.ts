@@ -2,7 +2,7 @@ import type { Account, Company } from "./master-data.ts";
 import type { DimensionConfig } from "./dimensions.ts";
 import type { TradeConfig } from "./trade-master.ts";
 
-// AI-02 (D832 §2.1, D850): what the intent mode may send, and the eligibility rules that pick it.
+// AI-02 (D832 §2.1, D851): what the intent mode may send, and the eligibility rules that pick it.
 export type IntentSide = "AP" | "AR";
 export interface AiIntentContext {
   readonly company: Pick<Company, "code" | "name" | "currency" | "scale">;

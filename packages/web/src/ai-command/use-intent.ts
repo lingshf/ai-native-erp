@@ -11,7 +11,7 @@ const thisMonth = () => {
 };
 
 /**
- * AI-02 (D850): the command bar state. The status is read once per opening; until it answers, or if
+ * AI-02 (D851): the command bar state. The status is read once per opening; until it answers, or if
  * it fails, the bar is not ready. The company defaults to the page's `?company=`, else the first.
  */
 export function useIntent() {

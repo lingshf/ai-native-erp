@@ -7,7 +7,7 @@ import { aiHttpFixture } from "./ai-http.ts";
 import { fakeCopilotRuntime } from "./copilot-runtime-fake.ts";
 import { configWindow, seedTradeMasters } from "./trade-ledger.ts";
 
-// AI-02 (D850) test support: the AI fixture company with the shared fictional trade masters.
+// AI-02 (D851) test support: the AI fixture company with the shared fictional trade masters.
 export type IntentFixture = Awaited<ReturnType<typeof intentFixture>>;
 export type AiCall = Parameters<AiPort["complete"]>[0];
 export const intentBody = (prompt: string, company = "AI") => ({

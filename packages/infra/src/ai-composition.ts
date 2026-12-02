@@ -32,7 +32,7 @@ const copilotAdapter: CopilotFactory = async (options) =>
 /**
  * D849: picks the AI adapter. `demo` needs no model and never calls the copilot factory; `copilot`
  * still needs an explicit non-auto `AI_MODEL`. Without a database or a valid timeout, AI is off.
- * D850: draft, explain and intent share one adapter instance, hence its single call slot.
+ * D851: draft, explain and intent share one adapter instance, hence its single call slot.
  */
 export async function composeAiAssistant(
   settings: AiSettings,

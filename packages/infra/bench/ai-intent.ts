@@ -1,4 +1,4 @@
-// AI-02 AC10 (D850): the intent prefilter's hot read over 10,000 parties and 10,000 products,
+// AI-02 AC10 (D851): the intent prefilter's hot read over 10,000 parties and 10,000 products,
 // through the production worker dispatch (`executorAiReads`' intent context), 4 warmups + 24 samples.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";

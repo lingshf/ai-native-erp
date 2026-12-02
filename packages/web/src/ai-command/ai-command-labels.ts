@@ -1,4 +1,4 @@
-// AI-02 (D850): command bar wording. Only the lazy command bar imports this; the appbar button's two
+// AI-02 (D851): command bar wording. Only the lazy command bar imports this; the appbar button's two
 // labels live in ui/ai-labels.ts and the status wording comes from ai-panel/ai-status-labels.ts.
 export const aiCommandLabels = {
   zh: {

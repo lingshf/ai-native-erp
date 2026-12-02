@@ -10,7 +10,7 @@ import {
 } from "@erp/core/domain";
 import { tradeInvoiceCommandSchema } from "@erp/core/contracts";
 
-// AI-02 (D850): the narrow model output, its strict per-field parse and the deterministic completion.
+// AI-02 (D851): the narrow model output, its strict per-field parse and the deterministic completion.
 const window = { name: "Fictional", from: "2026-01-01", to: "2026-12-31" };
 const party = (
   role: "vendor" | "customer" | "both",

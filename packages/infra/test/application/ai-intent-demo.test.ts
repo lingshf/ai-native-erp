@@ -12,7 +12,7 @@ import {
 } from "../support/ai-intent.ts";
 import { configs } from "../support/trade-ledger.ts";
 
-// AI-02 AC8 (D850): demo mode is scripted, deterministic and reads only the prompt and the context.
+// AI-02 AC8 (D851): demo mode is scripted, deterministic and reads only the prompt and the context.
 let fixture: IntentFixture | undefined;
 afterEach(async () => {
   await fixture?.close();

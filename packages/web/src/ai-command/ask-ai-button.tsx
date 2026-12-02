@@ -6,7 +6,7 @@ const CommandBar = lazy(() =>
 );
 
 /**
- * AI-02 (D850): the resident appbar entry. Ctrl+K (⌘K on macOS) or a click opens the lazy command
+ * AI-02 (D851): the resident appbar entry. Ctrl+K (⌘K on macOS) or a click opens the lazy command
  * bar; on close, focus returns to whatever held it when the bar opened.
  */
 export function AskAiButton({ language }: { language: Language }) {

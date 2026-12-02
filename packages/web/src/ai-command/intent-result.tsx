@@ -16,7 +16,7 @@ type ResultProps = {
   rewrite: () => void;
 };
 
-/** One AI-02 result: a candidate card, the invalid issue list or the unsupported reason (D850). */
+/** One AI-02 result: a candidate card, the invalid issue list or the unsupported reason (D851). */
 export function IntentResult({ result, t, text, badge, rewrite, ...rest }: ResultProps) {
   if (result.status === "candidate")
     return <CandidateCard candidate={result} t={t} text={text} badge={badge} {...rest} />;

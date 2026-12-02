@@ -2,7 +2,7 @@ import { afterEach, expect, it } from "vitest";
 import type { AiPort } from "@erp/core/application";
 import { askIntent, intentBody, intentFixture, type IntentFixture } from "../support/ai-intent.ts";
 
-// AI-02 AC2/AC3/AC4 (D850): every bad model answer or preview rejection is a 200 `invalid` with one
+// AI-02 AC2/AC3/AC4 (D851): every bad model answer or preview rejection is a 200 `invalid` with one
 // `{path, code}` per field, and a document type the slice does not support is `unsupported`.
 let fixture: IntentFixture | undefined;
 afterEach(async () => {
