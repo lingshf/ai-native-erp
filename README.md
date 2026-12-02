@@ -1,6 +1,6 @@
 # AI-02 R3 截图（#600）
 
-捕获于代码 head `9d6ded48d5de32f8bd66cc11366d87001d7fb727`（PR head 73e18e6 只多一次 D851 文档提交，代码相同）。Windows 11 + Chrome（Playwright），视口 1440×900 / 390×900；脚本为临时文件，未提交。
+捕获于 PR head `8fc1d98c001cc3209f478759038bba75a86aa9ec`（评审修正后；含新的 §2.1 数据披露文案，empty 与 demo 两态已展开披露）。Windows 11 + Chrome（Playwright），视口 1440×900 / 390×900；脚本为临时文件，未提交。上一版（9d6ded4）见本分支历史 eb4d9fa。
 
 状态说明：not-configured＝AI 关闭时的设置引导，输入禁用；empty＝`/ai/status` 打桩为 copilot 时的空命令栏；invalid＝`/ai/intent` 打桩返回往来单位/商品 `required`；unavailable＝`/ai/intent` 打桩 409 `AI_BUSY`；其余为真实 demo 服务器输出。
 
