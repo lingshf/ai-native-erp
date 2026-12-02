@@ -27,7 +27,7 @@ import {
   pragmaChecks,
   schemaObjects,
   schemaVersion,
-  withFxUnrealizedStorage,
+  withLatestStorage,
 } from "./support/inventory-fixture.ts";
 import { copyLedgerRows, ledgerAtVersion } from "./support/trade-invoice-list-fixture.ts";
 import { orderLine } from "./support/trade-ledger.ts";
@@ -218,7 +218,7 @@ describe.each(paths)("022 upgrades a posted ledger along the $path from $from", 
     const added = schemaObjects(filename).filter((name) => !before.objects.includes(name));
     expect(added).toEqual(
       from === predecessorVersion
-        ? withFxUnrealizedStorage([
+        ? withLatestStorage([
             ...quoteObjects,
             ...returnsObjects,
             ...taxNames,

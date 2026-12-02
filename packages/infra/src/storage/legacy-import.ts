@@ -47,6 +47,7 @@ import { journalTools } from "./journals.ts";
 import { APPLICATION_ID } from "./sqlite.ts";
 import { advanceWriteSequence } from "./write-sequence.ts";
 import { reconcileLegacy, saveReconciliation } from "../legacy/reconcile.ts";
+import { rejectSandboxTargets } from "./sandbox-target.ts";
 import {
   openingItemsError,
   LEGACY_DIMENSION_WINDOW,
@@ -413,7 +414,7 @@ async function apply(
     company = row.company;
   let target = `${company}:${text(data.code ?? data.month ?? row.legacy)}`;
   if (row.object === "companies") {
-    const owner = companySchema.parse({
+    const parsed = companySchema.parse({
       code: company,
       name: data.name,
       currency: data.currency,
@@ -422,7 +423,7 @@ async function apply(
       closeMode: row.source === "teaching" ? "monthly-teaching" : "annual",
       revision: 1,
     });
-    checkedCompany(owner);
+    const owner = { ...checkedCompany(parsed), revision: parsed.revision };
     await repo.insertCompany(owner, at);
     await repo.history(company, "company", company, 1, owner, at, "legacy.import");
     target = company;
@@ -667,6 +668,7 @@ export async function executeLegacyImport(
       if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1)
         throw new StorageError("CONFLICT");
       db = new Database(target, { readonly: true, fileMustExist: true });
+      rejectSandboxTargets(db, plan);
     } else {
       closeSync(openSync(target, "wx", 0o600));
       db = new Database(target, { fileMustExist: true });

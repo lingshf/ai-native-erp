@@ -37,7 +37,7 @@ export function companyRepository(
         [company.code],
       );
       await db.query(
-        "INSERT INTO ledger_companies(company_id,name,currency,scale,year,close_mode,revision) VALUES(?,?,?,?,?,?,?)",
+        "INSERT INTO ledger_companies(company_id,name,currency,scale,year,close_mode,sandbox,revision) VALUES(?,?,?,?,?,?,?,?)",
         [
           company.code,
           company.name,
@@ -45,6 +45,7 @@ export function companyRepository(
           company.scale,
           company.year,
           company.closeMode,
+          company.sandbox ? 1 : 0,
           company.revision,
         ],
       );

@@ -879,3 +879,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D847 | 表 | 本 Sprint 迁移顺序：031（FAMA-02 公司沙盒）→ 032（FAMA-04 现金流量分类）→ 033（FA… | [design/tasks/S37.md:44](tasks/S37.md) |
 | D848 | 表 | 每个教学样例切片必须有一个界面上的 AI 触点（见 FAMA 切片表），并有演示模式下的慢测试证明 | [design/tasks/S37.md:45](tasks/S37.md) |
 | D849 | 表 | AI-01 实现取舍：① `AI_PROVIDER` 省略、空或 `copilot` 为 Copilot，`demo` … | [design/tasks/S37.md:46](tasks/S37.md) |
+| D850 | 表 | FAMA-02a 实现取舍：① `ledger_companies.sandbox` 为 0/1 整数，默认 0，触发器禁止修改 … | [design/tasks/S37.md:47](tasks/S37.md) |

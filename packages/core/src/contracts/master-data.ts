@@ -23,8 +23,13 @@ export const companyInputSchema = z.strictObject({
   scale: z.number().int().min(0).max(4),
   year: z.number().int().min(1900).max(9998),
   closeMode: z.enum(["monthly-teaching", "annual"]),
+  /** D842: demo or practice data; fixed at creation, no command can change it. */
+  sandbox: z.boolean().optional(),
 });
-export const companySchema = companyInputSchema.extend({ revision: storedRevision });
+export const companySchema = companyInputSchema.extend({
+  sandbox: z.boolean().default(false).meta({ readOnly: true }),
+  revision: storedRevision,
+});
 export const accountFieldsSchema = z.strictObject({
   code: accountCodeSchema,
   name: name(80),

@@ -20,6 +20,7 @@ export interface CompanyInput {
   readonly scale: number;
   readonly year: number;
   readonly closeMode: "monthly-teaching" | "annual";
+  readonly sandbox?: boolean;
 }
 export interface Company extends CompanyInput {
   readonly revision: number;
@@ -106,10 +107,13 @@ export function checkedCompany(input: CompanyInput): CompanyInput {
     !Number.isInteger(input.year) ||
     input.year < 1900 ||
     input.year > 9998 ||
-    !["monthly-teaching", "annual"].includes(input.closeMode)
+    !["monthly-teaching", "annual"].includes(input.closeMode) ||
+    (input.sandbox !== undefined && typeof input.sandbox !== "boolean")
   )
     invalid();
-  return { ...input, name: checkedName(input.name, 160) };
+  const { sandbox, ...company } = input;
+  // D850: a real company keeps its pre-031 shape, so state fingerprints over it are unchanged.
+  return { ...company, name: checkedName(input.name, 160), ...(sandbox ? { sandbox } : {}) };
 }
 export function checkedAccount(input: AccountInput): AccountInput {
   checkedAccountCode(input.code);
