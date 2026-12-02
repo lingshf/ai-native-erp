@@ -17,6 +17,7 @@ import { registerDimensionRoutes } from "./dimensions.ts";
 import { registerJournalRoutes } from "./journals.ts";
 import { registerBusinessRoutes } from "./business-events.ts";
 import { registerReportRoutes } from "./reports.ts";
+import { registerManagementAccountingRoutes } from "./management-accounting.ts";
 import { registerPeriodCloseRoutes } from "./period-close.ts";
 import { registerAiRoutes } from "./ai-assistant.ts";
 import { registerAiIntentRoute } from "./ai-intent.ts";
@@ -72,6 +73,7 @@ export interface CreateApiOptions {
   readonly journals?: ApplicationServices["journals"];
   readonly events?: ApplicationServices["events"];
   readonly reports?: ApplicationServices["reports"];
+  readonly managementAccounting?: ApplicationServices["managementAccounting"];
   readonly closing?: ApplicationServices["closing"];
   /** FAMA-02b: `/api/v1/demo/textbook` teaching-sample catalogue and generator (D842). */
   readonly textbook?: ApplicationServices["textbook"];
@@ -164,6 +166,7 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
     registerJournalRoutes(server, options.journals, boundary);
     registerBusinessRoutes(server, options.events, boundary);
     registerReportRoutes(server, options.reports, boundary);
+    registerManagementAccountingRoutes(server, options.managementAccounting, boundary);
     registerPeriodCloseRoutes(server, options.closing, boundary);
     registerDemoRoutes(server, options.textbook, boundary);
     registerAiRoutes(

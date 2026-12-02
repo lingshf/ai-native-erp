@@ -337,6 +337,7 @@ export class SqliteExecutor implements ApplicationExecutor {
         reconciliation: bind("reports", "reconciliation"),
         ledger: bind("reports", "ledger"),
       },
+      managementAccounting: { actuals: bind("managementAccounting", "actuals") },
       closing: {
         preview: bind("closing", "preview"),
         confirm: bind("closing", "confirm"),

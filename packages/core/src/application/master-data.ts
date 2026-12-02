@@ -23,6 +23,7 @@ import type { DimensionRepository } from "./dimensions.ts";
 import type { JournalRepository } from "./journals.ts";
 import type { BusinessRepository } from "./business-events.ts";
 import type { ReportRepository } from "./reports.ts";
+import type { ManagementAccountingRepository } from "./management-accounting/actuals.ts";
 import type { PeriodCloseRepository } from "./period-close.ts";
 import type { TradeRepository } from "./trade-master.ts";
 import type { TradeDocumentRepository } from "./trade-documents.ts";
@@ -52,6 +53,7 @@ export interface MasterDataRepository
     JournalRepository,
     BusinessRepository,
     ReportRepository,
+    ManagementAccountingRepository,
     PeriodCloseRepository,
     TradeRepository,
     TradeDocumentRepository,

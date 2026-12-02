@@ -28,6 +28,7 @@ const domainContracts = [
   "inventory-counts",
   "journals",
   "legacy",
+  "management-accounting",
   "period-close",
   "reports",
   "tax-settlement",

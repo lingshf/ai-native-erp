@@ -119,3 +119,37 @@ export interface JournalCycleScenario {
     readonly cashFlow?: TextbookCashFlow;
   };
 }
+
+/** A management accounting sample computed from inputs alone (FAMA-03); decimal strings. */
+export interface CvpScenario {
+  readonly id: string;
+  readonly title: string;
+  readonly source: TextbookSourceKind;
+  readonly references: readonly TextbookReference[];
+  readonly inputs: {
+    readonly price: string;
+    readonly unitVariableCost: string;
+    readonly fixedCost: string;
+    readonly targetProfit: string;
+    readonly actualVolume: string;
+  };
+  /** Two decimals; ratios in percent, coefficients after a +10% change of one factor. */
+  readonly expected: {
+    readonly unitContribution: string;
+    readonly contributionRatio: string;
+    readonly breakEvenVolume: string;
+    readonly breakEvenSales: string;
+    readonly targetVolume: string;
+    readonly targetSales: string;
+    readonly actualSales: string;
+    readonly actualContribution: string;
+    readonly actualProfit: string;
+    readonly marginOfSafety: { readonly volume: string; readonly sales: string; readonly ratio: string };
+    readonly operatingLeverage: string;
+    readonly sensitivity: readonly {
+      readonly factor: "price" | "unitVariableCost" | "fixedCost" | "actualVolume";
+      readonly profit: string;
+      readonly coefficient: string;
+    }[];
+  };
+}
