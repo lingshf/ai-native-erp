@@ -31,7 +31,9 @@ beforeEach(() => {
   );
 });
 afterEach(() => {
+  // Files share a module graph (isolate: false): later files must get the real FX entry again.
   vi.doUnmock("../src/trade-fx/fx-entry.ts");
+  vi.resetModules();
   vi.unstubAllGlobals();
 });
 
