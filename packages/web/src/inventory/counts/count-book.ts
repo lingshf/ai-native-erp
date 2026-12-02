@@ -2,7 +2,7 @@ import { useState } from "react";
 import { inventoryBalanceSchema } from "@erp/core/contracts/inventory";
 import type { InventoryText } from "../../ui/inventory-labels.ts";
 import { MasterDataFailure, masterRequest } from "../../master-data-client.ts";
-import type { Draft, DraftLine } from "./count-draft.ts";
+import { type Draft, type DraftLine, isDay } from "./count-draft.ts";
 import { readOnHand } from "./use-counts.ts";
 
 type Stock = Awaited<ReturnType<typeof readOnHand>>;
@@ -12,8 +12,6 @@ type BookState = {
   setDraft: (update: (old: Draft) => Draft) => void;
   show: (index: number, field: string) => void;
 };
-const day = /^\d{4}-\d{2}-\d{2}$/u;
-
 const lineOf = (product: string, name: string, book: number | null): DraftLine => ({
   product,
   name,
@@ -80,7 +78,7 @@ export function useBookReads(
     );
   };
   const reread = (countDate: string) => {
-    if (!day.test(countDate) || !draft.lines.length) return;
+    if (!isDay(countDate) || !draft.lines.length) return;
     void track(readOnHand(company, countDate)).then(
       (stock) => linesFor(countDate, (lines) => rebook(lines, stock)),
       fail,

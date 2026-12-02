@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { InventoryText, InventoryKey } from "../../ui/inventory-labels.ts";
 import { MessageBar } from "../../ui/components/index.tsx";
 import { MasterDataFailure } from "../../master-data-client.ts";
-import { countHref } from "./count-link.ts";
+import { countHref, invoiceHref } from "./count-link.ts";
 
 type Params = Readonly<Record<string, string>>;
 
@@ -45,8 +45,6 @@ export function rejectionText(t: InventoryText, error: unknown): string {
   });
 }
 
-const invoiceHref = (company: string, invoice: string) =>
-  `#/trade-invoices?${new URLSearchParams({ company, invoice })}`;
 const later = [
   ["laterDocuments", "inv.inventory.laterInvoices", invoiceHref],
   ["laterCredits", "inv.inventory.laterCredits", null],

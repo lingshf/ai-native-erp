@@ -7,7 +7,7 @@ import { MessageBar } from "../../ui/components/index.tsx";
 import { formatMinor } from "../../reports-data.ts";
 import { useModalDialog } from "../use-modal-dialog.ts";
 import { CountRejection } from "./count-rejection.tsx";
-import { today } from "./count-draft.ts";
+import { isDay, today } from "./count-draft.ts";
 import { type PostingAction, useCountPreview, useCountWrite } from "./use-counts.ts";
 
 type DialogProps = {
@@ -17,7 +17,6 @@ type DialogProps = {
   count: InventoryCountDto;
   close: () => void;
 };
-const day = /^\d{4}-\d{2}-\d{2}$/u;
 
 function CountDialog({
   title,
@@ -52,50 +51,44 @@ function JournalPreview({
   if (preview.isError) return <CountRejection t={t} company={company.code} error={preview.error} />;
   if (!preview.data) return null;
   const { shortage, surplus } = preview.data.summary;
-  const summary = (
-    <p id="count-summary">
-      {t("inv.count.summary", {
-        shortage: shortage.lines,
-        shortageCost: money(shortage.costMinor),
-        surplus: surplus.lines,
-        surplusCost: money(surplus.costMinor),
-      })}
-    </p>
-  );
-  if (!journal)
-    return (
-      <>
-        {summary}
-        <p>{t("inv.count.noJournal")}</p>
-      </>
-    );
   return (
     <>
-      {summary}
-      <div className="grid-wrap">
-        <table className="grid" aria-labelledby="count-summary">
-          <thead>
-            <tr>
-              <th scope="col">{t("inv.layer.account")}</th>
-              <th scope="col" className="num">
-                {t("journal.debit")}
-              </th>
-              <th scope="col" className="num">
-                {t("journal.credit")}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {journal.lines.map((line) => (
-              <tr key={`${line.account}:${JSON.stringify(line.dimensions)}:${line.debit}`}>
-                <td>{line.account}</td>
-                <td className="num">{line.debit ? money(line.debit) : ""}</td>
-                <td className="num">{line.credit ? money(line.credit) : ""}</td>
+      <p id="count-summary">
+        {t("inv.count.summary", {
+          shortage: shortage.lines,
+          shortageCost: money(shortage.costMinor),
+          surplus: surplus.lines,
+          surplusCost: money(surplus.costMinor),
+        })}
+      </p>
+      {journal ? (
+        <div className="grid-wrap">
+          <table className="grid" aria-labelledby="count-summary">
+            <thead>
+              <tr>
+                <th scope="col">{t("inv.layer.account")}</th>
+                <th scope="col" className="num">
+                  {t("journal.debit")}
+                </th>
+                <th scope="col" className="num">
+                  {t("journal.credit")}
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {journal.lines.map((line) => (
+                <tr key={`${line.account}:${JSON.stringify(line.dimensions)}:${line.debit}`}>
+                  <td>{line.account}</td>
+                  <td className="num">{line.debit ? money(line.debit) : ""}</td>
+                  <td className="num">{line.credit ? money(line.credit) : ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p>{t("inv.count.noJournal")}</p>
+      )}
     </>
   );
 }
@@ -114,7 +107,7 @@ export function PostingDialog({ action, ...props }: DialogProps & { action: Post
   const { company, t, count, close } = props;
   const [accountingDate, setDate] = useState(today());
   const [acknowledged, setAcknowledged] = useState(action === "cancel");
-  const ready = acknowledged && day.test(accountingDate);
+  const ready = acknowledged && isDay(accountingDate);
   const preview = useCountPreview(company.code, count.countId, action, accountingDate, ready);
   const write = useCountWrite(company.code);
   const blocked = !ready || !preview.data || write.isPending;

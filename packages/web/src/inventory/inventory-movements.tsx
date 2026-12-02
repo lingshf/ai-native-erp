@@ -3,7 +3,7 @@ import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import type { InventoryText } from "../ui/inventory-labels.ts";
 import { formatMinor } from "../reports-data.ts";
-import { countHref } from "./counts/count-link.ts";
+import { countHref, invoiceHref } from "./counts/count-link.ts";
 import { formatMicros } from "./inventory-format.ts";
 import { Paged } from "./paged.tsx";
 import { useInventoryMovements } from "./use-inventory.ts";
@@ -15,9 +15,6 @@ type MovementProps = {
   product: string;
   asOf: string;
 };
-
-const invoiceHref = (company: string, documentId: string) =>
-  `#/trade-invoices?${new URLSearchParams({ company, invoice: documentId })}`;
 
 function MovementRow({
   company,

@@ -13,6 +13,7 @@ export type Draft = { countId: string; countDate: string; note: string; lines: D
 const storageKey = (company: string) => `erp.inventoryCount.v1.${company}`;
 const decimal = /^(?:0|[1-9]\d{0,11})(?:\.\d{1,6})?$/u;
 export const today = () => new Date().toISOString().slice(0, 10);
+export const isDay = (text: string) => /^\d{4}-\d{2}-\d{2}$/u.test(text);
 
 export const newDraft = (countDate = today(), lines: DraftLine[] = []): Draft => ({
   countId: crypto.randomUUID(),

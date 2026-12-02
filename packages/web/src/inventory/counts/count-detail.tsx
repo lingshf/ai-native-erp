@@ -40,24 +40,17 @@ function CountEvents({ t, count }: Parts) {
     accountingDate: null,
     reason: null,
   } as const;
-  const rows = [submitted, ...count.events].map((event) => ({
-    key: event.receiptKey,
-    preparer: event.kind === "submitted",
-    what: t(statusKey(event.kind === "approved" ? "posted" : event.kind)),
-    at: event.recordedAt,
-    date: event.accountingDate,
-    reason: event.reason,
-  }));
   return (
     <section aria-labelledby="count-events-title">
       <h4 id="count-events-title">{t("inv.count.events")}</h4>
       <ul>
-        {rows.map((row) => (
-          <li key={row.key}>
-            {t(row.preparer ? "inv.count.role.preparer" : "inv.count.role.approver")} · {row.what} ·{" "}
-            {row.at.slice(0, 19).replace("T", " ")}
-            {row.date && ` · ${t("inv.count.accountingDate")} ${row.date}`}
-            {row.reason && ` · ${t("inv.count.reason")}: ${row.reason}`}
+        {[submitted, ...count.events].map((event) => (
+          <li key={event.receiptKey}>
+            {t(event === submitted ? "inv.count.role.preparer" : "inv.count.role.approver")} ·{" "}
+            {t(statusKey(event.kind === "approved" ? "posted" : event.kind))} ·{" "}
+            {event.recordedAt.slice(0, 19).replace("T", " ")}
+            {event.accountingDate && ` · ${t("inv.count.accountingDate")} ${event.accountingDate}`}
+            {event.reason && ` · ${t("inv.count.reason")}: ${event.reason}`}
           </li>
         ))}
       </ul>

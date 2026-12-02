@@ -17,3 +17,5 @@ export function countAddress(change: { view?: "counts" | null; count?: string | 
 
 export const countHref = (company: string, count: string) =>
   `#/inventory?${new URLSearchParams({ company, view: "counts", count })}`;
+export const invoiceHref = (company: string, invoice: string) =>
+  `#/trade-invoices?${new URLSearchParams({ company, invoice })}`;

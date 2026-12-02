@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { inventoryCountStateSchema } from "@erp/core/contracts/inventory-counts";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../../ui/index.ts";
 import type { InventoryKey, InventoryText } from "../../ui/inventory-labels.ts";
 import { Paged } from "../paged.tsx";
 import { useCountList } from "./use-counts.ts";
 
-export const statuses = ["submitted", "posted", "rejected", "cancelled"] as const;
+export const statuses = inventoryCountStateSchema.options;
 export const statusKey = (state: string) => `inv.count.status.${state}` as InventoryKey;
 const numberColumns = ["inv.count.lines", "inv.count.differences"] as const;
 
