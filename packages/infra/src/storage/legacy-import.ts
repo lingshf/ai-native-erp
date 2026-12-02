@@ -664,9 +664,10 @@ export async function executeLegacyImport(
     const stat = existed ? lstatSync(target) : undefined;
     const plain = stat?.isFile() && !stat.isSymbolicLink() && stat.nlink === 1;
     // D842: a sandbox target is refused read-only before any other check, even required input.
+    let sandboxChecked = false;
     if (plain) {
       db = new Database(target, { readonly: true, fileMustExist: true });
-      rejectSandboxTargets(db, plan);
+      sandboxChecked = rejectSandboxTargets(db, plan, { deferUnreadable: true });
     }
     let opening!: OpeningPlan;
     if (early) opening = validate();
@@ -706,6 +707,7 @@ export async function executeLegacyImport(
       )
         throw new StorageError("CONFLICT");
       if (!early) opening = validate();
+      if (!sandboxChecked) rejectSandboxTargets(db, plan);
       runId = text(run.id);
       cursor = Number(run.cursor);
       at = text(run.created_at);

@@ -26,6 +26,7 @@ const choices: ImportChoices = {
   seals: "archive-only",
   audit: "archive-only",
 };
+const injected = "injected sandbox read failure";
 const sandboxTarget = { code: "CONFLICT", reason: "SANDBOX_TARGET", companies: ["F"] };
 let tracking: { stop(): void } | undefined;
 afterEach(() => {
@@ -43,13 +44,17 @@ function run(f, target: string, hooks = {}, { withOpeningItems = true } = {}) {
 /**
  * Records whether each connection the code opens on `target` is read-only. The import closes its
  * connection before returning, so this is sampled while open, not from a closed total_changes().
+ * `failSandboxRead` makes the sandbox-flag query on the target throw (fault injection).
  */
-function watchTargetConnections(target: string) {
+function watchTargetConnections(target: string, { failSandboxRead = false } = {}) {
   const file = realpathSync(target),
     prepare = Database.prototype.prepare,
     modes = new Map<Database.Database, boolean>();
   Database.prototype.prepare = function (this: Database.Database, ...args: [string]) {
-    if (realpathSync(this.name) === file) modes.set(this, this.readonly);
+    if (realpathSync(this.name) === file) {
+      modes.set(this, this.readonly);
+      if (failSandboxRead && args[0].includes("WHERE sandbox=1")) throw Error(injected);
+    }
     return prepare.apply(this, args);
   } as typeof prepare;
   return {
@@ -80,12 +85,16 @@ function forceSandbox(target: string, sandbox: 0 | 1) {
 }
 
 /** Runs `attempt` and proves it changed no byte, no row and no connection's change counter. */
-async function rejectsWithoutWrites(target: string, attempt: () => Promise<unknown>) {
+async function rejectsWithoutWrites(
+  target: string,
+  attempt: () => Promise<unknown>,
+  { expected = sandboxTarget as object, failSandboxRead = false } = {},
+) {
   const bytes = readFileSync(target);
   tracking = trackSqliteConnections();
   const before = snapshotCompanyDb(target);
-  const watch = watchTargetConnections(target);
-  await assert.rejects(attempt(), sandboxTarget).finally(() => {
+  const watch = watchTargetConnections(target, { failSandboxRead });
+  await assert.rejects(attempt(), expected).finally(() => {
     assert.deepEqual(watch.stop(), { opened: 1, writable: 0 });
   });
   assert.deepEqual(writesBetween(before, snapshotCompanyDb(target)), {
@@ -111,6 +120,11 @@ test("an interrupted import whose company became a sandbox is refused on resume"
   forceSandbox(target, 1);
   await rejectsWithoutWrites(target, () => run(f, target));
   await rejectsWithoutWrites(target, () => run(f, target, {}, { withOpeningItems: false }));
+  // A failing sandbox read is not "no sandbox": it may defer, but never reaches the writable reopen.
+  await rejectsWithoutWrites(target, () => run(f, target), {
+    expected: { message: injected },
+    failSandboxRead: true,
+  });
   forceSandbox(target, 0);
   // Positive control: the same watch sees the writable reopen of a resume that is allowed.
   const watch = watchTargetConnections(target);

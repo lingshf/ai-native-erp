@@ -14,34 +14,42 @@ export class SandboxTargetError extends StorageError {
 
 /**
  * Read-only check run before any write to an existing target: rejects the import when a company
- * code of the staged plan is a sandbox company there. Targets older than migration 031 have no
- * sandbox companies.
+ * code of the staged plan is a sandbox company there. A target without the column (older than
+ * migration 031) has no sandbox companies. With `deferUnreadable`, a read failure returns false
+ * instead of throwing, so the caller can report its own earlier errors first; it must then call
+ * again strictly before any writable reopen. A read failure is never treated as "no sandbox".
  */
-export function rejectSandboxTargets(target: Database.Database, plan: Database.Database): void {
-  const sandboxes = sandboxCompanies(target);
-  if (sandboxes.size === 0) return;
+export function rejectSandboxTargets(
+  target: Database.Database,
+  plan: Database.Database,
+  { deferUnreadable = false } = {},
+): boolean {
+  let sandboxes: Set<string>;
+  try {
+    sandboxes = sandboxCompanies(target);
+  } catch (error) {
+    if (deferUnreadable) return false;
+    throw error;
+  }
+  if (sandboxes.size === 0) return true;
   const planned = plan
     .prepare("SELECT DISTINCT company FROM planned WHERE company<>'' ORDER BY company")
     .pluck()
     .all() as string[];
   const hits = planned.filter((code) => sandboxes.has(code));
   if (hits.length) throw new SandboxTargetError(hits);
+  return true;
 }
 
-/** An unreadable file holds no sandbox company; the import's own checks report it as before. */
 function sandboxCompanies(target: Database.Database): Set<string> {
-  try {
-    const flagged = target
-      .prepare("SELECT 1 FROM pragma_table_info('ledger_companies') WHERE name='sandbox'")
-      .get();
-    if (!flagged) return new Set();
-    return new Set(
-      target
-        .prepare("SELECT company_id FROM ledger_companies WHERE sandbox=1")
-        .pluck()
-        .all() as string[],
-    );
-  } catch {
-    return new Set();
-  }
+  const flagged = target
+    .prepare("SELECT 1 FROM pragma_table_info('ledger_companies') WHERE name='sandbox'")
+    .get();
+  if (!flagged) return new Set();
+  return new Set(
+    target
+      .prepare("SELECT company_id FROM ledger_companies WHERE sandbox=1")
+      .pluck()
+      .all() as string[],
+  );
 }
