@@ -1,8 +1,14 @@
 import { z } from "zod";
-import { ledgerQuerySchema, ledgerSchema, reportQuerySchema, reportSchema } from "../reports.ts";
+import {
+  ledgerQuerySchema,
+  ledgerSchema,
+  reportKinds,
+  reportQuerySchema,
+  reportSchema,
+} from "../reports.ts";
 
 const routes = Object.fromEntries(
-  ["trial", "income", "balance-sheet", "reconciliation"].map((kind) => [
+  reportKinds.map((kind) => [
     `/api/v1/reports/${kind}`,
     { query: reportQuerySchema, schema: "LedgerReport" },
   ]),

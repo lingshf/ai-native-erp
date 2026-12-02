@@ -243,5 +243,13 @@ export const fa1ServiceCycle: JournalCycleScenario = {
       equity: "54300.00",
       contra: [{ account: "1600", gross: "12000.00", contra: "200.00", net: "11800.00" }],
     },
+    // FAMA-04 AC1: receipts 5 and 8; payments 3, 7 and 9; equipment 2; capital 1.
+    cashFlow: {
+      operating: { inflow: "11000.00", outflow: "11500.00", net: "-500.00" },
+      investing: { inflow: "0.00", outflow: "12000.00", net: "-12000.00" },
+      financing: { inflow: "50000.00", outflow: "0.00", net: "50000.00" },
+      change: "37500.00",
+      unclassified: 0,
+    },
   },
 };

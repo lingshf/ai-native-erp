@@ -119,6 +119,7 @@ const filenames = [
   "029-inventory-count-zero-cost.sql",
   "030-fx-unrealized-storage.sql",
   "031-company-sandbox.sql",
+  "032-account-cash-flow-class.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -133,6 +134,9 @@ export const fxUnrealizedStorageMigrationVersion =
 export const companySandboxMigrationVersion = filenames.indexOf("031-company-sandbox.sql") + 1;
 /** Schema objects migration 031 adds. */
 export const companySandboxNames: readonly string[] = ["trigger:ledger_companies_sandbox_fixed"];
+/** Migration 032 only adds the nullable `accounts.cash_flow_class` column (D843), no schema objects. */
+export const cashFlowClassMigrationVersion =
+  filenames.indexOf("032-account-cash-flow-class.sql") + 1;
 const fxRevaluationVersions = {
   revaluation: fxRevaluationMigrationVersion,
   unrealizedStorage: fxUnrealizedStorageMigrationVersion,

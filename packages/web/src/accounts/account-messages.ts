@@ -1,8 +1,14 @@
 import type { AccountCommand } from "@erp/core/contracts/master-data";
-import type { LabelKey } from "../ui/index.ts";
+import { label, type LabelKey, type Language } from "../ui/index.ts";
+import { cashFlowLabel, isCashFlowKey, type CashFlowKey } from "../ui/cash-flow-labels.ts";
 import { MasterDataFailure } from "../master-data-client.ts";
 
-export type T = (key: Exclude<LabelKey, "shell.httpError">) => string;
+export type T = (key: Exclude<LabelKey, "shell.httpError"> | CashFlowKey) => string;
+/** Accounts route labels; the D854 cash flow class wording stays route-local. */
+export const accountT =
+  (language: Language): T =>
+  (key) =>
+    isCashFlowKey(key) ? cashFlowLabel(language, key) : label(language, key);
 export function failure(error: unknown): "master.error" | "master.invalid" | "master.conflict" {
   return error instanceof MasterDataFailure &&
     error.status === 409 &&

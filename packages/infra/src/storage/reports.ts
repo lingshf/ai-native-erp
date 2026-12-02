@@ -1,6 +1,7 @@
 import type { ReportRepository } from "@erp/core/application";
 import { reportSnapshot } from "./report-snapshot.ts";
 import { reportBalances } from "./report-balances.ts";
+import { cashFlowVouchers } from "./report-cash-flow.ts";
 import { reportStages } from "./report-stages.ts";
 import { ledgerPage } from "./report-ledger.ts";
 import type { Connection } from "./types.ts";
@@ -30,6 +31,8 @@ export function reportRepository(db: Connection): ReportRepository {
     reportBalances: balances,
     reportStages: (company, month, watermark) =>
       reportStages(db, balances, company, month, watermark),
+    cashFlowVouchers: (company, month, stage, watermark) =>
+      cashFlowVouchers(db, company, month, stage, watermark),
     ledgerPage: (company, account, month, query) =>
       ledgerPage(db, LEDGER_ROWS_SQL, company, account, month, query),
   };

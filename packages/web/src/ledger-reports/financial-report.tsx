@@ -4,6 +4,7 @@ import { reportSchema, type ReportDto } from "@erp/core/contracts/reports";
 import type { Preferences } from "../ui/index.ts";
 import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
 import { formatMinor } from "../reports-data.ts";
+import { CashFlowReport, UNCLASSIFIED_ANCHOR } from "./cash-flow-report.tsx";
 import { ErrorBox } from "./error-box.tsx";
 import { ReportKpis, reportKpis } from "./report-kpis.tsx";
 import {
@@ -65,6 +66,12 @@ function drilldownLinks(report: ReportDto, search: URLSearchParams) {
   return { pinnedSearch, toLedger };
 }
 
+function cashFlowSearch(pinnedSearch: URLSearchParams) {
+  const target = new URLSearchParams(pinnedSearch);
+  target.set("view", "cash-flow");
+  return target;
+}
+
 export function FinancialReport({
   preferences,
   t,
@@ -95,10 +102,13 @@ export function FinancialReport({
         {" · "}
         {t("ledger.accountRevision")}: {report.accountRevision}
       </p>
-      {view === "reconciliation" ? (
+      {view === "cash-flow" ? (
+        <CashFlowReport report={report} fmt={fmt} t={t} />
+      ) : view === "reconciliation" ? (
         <ReconciliationReport
           checks={report.reconciliation.checks}
           summary={summary}
+          cashFlowLink={`/ledger-reports?${cashFlowSearch(pinnedSearch)}#${UNCLASSIFIED_ANCHOR}`}
           fmt={fmt}
           t={t}
         />

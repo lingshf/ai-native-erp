@@ -170,6 +170,41 @@ describe("account editing", () => {
         .map(([, init]) => JSON.parse(String(init?.body)).controlModule),
     ).toEqual(["AR", "AR"]);
   });
+  it("FAMA-04: keeps a cash flow class override on edit, clears it to the default and hides it for cash", async () => {
+    const fetcher = install([{ ...account, cashFlowClass: "financing" }]);
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: "编辑 1500" }));
+    const select = screen.getByLabelText<HTMLSelectElement>("现金流量分类");
+    expect(select.value).toBe("financing");
+    expect([...select.options].map((option) => option.text)).toEqual([
+      "按报表分组默认",
+      "经营活动",
+      "投资活动",
+      "筹资活动",
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: label("zh", "master.save") }));
+    await waitFor(() => expect(screen.queryByLabelText("现金流量分类")).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "编辑 1500" }));
+    fireEvent.change(screen.getByLabelText("现金流量分类"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: label("zh", "master.save") }));
+    await waitFor(() => expect(screen.queryByLabelText("现金流量分类")).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "编辑 1500" }));
+    fireEvent.change(screen.getByLabelText("现金流量分类"), { target: { value: "operating" } });
+    fireEvent.change(screen.getByLabelText(label("zh", "master.reportGroup")), {
+      target: { value: "cash" },
+    });
+    expect(screen.queryByLabelText("现金流量分类")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: label("zh", "master.save") }));
+    await waitFor(() => expect(screen.queryByLabelText(label("zh", "master.name"))).toBeNull());
+    const bodies = fetcher.mock.calls
+      .filter(([, init]) => init?.method === "PUT")
+      .map(([, init]) => JSON.parse(String(init?.body)));
+    expect(bodies.map((body) => [body.reportGroup, body.cashFlowClass])).toEqual([
+      ["fixedAssets", "financing"],
+      ["fixedAssets", null],
+      ["cash", null],
+    ]);
+  });
   it("retains drafts with actionable field validation and distinguishes CAS without retrying or overwriting", async () => {
     let rejected = {
       status: 400,

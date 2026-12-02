@@ -2,6 +2,8 @@ import {
   DomainError,
   buildReports,
   reportCheck,
+  withCashFlow,
+  type CashFlowVoucher,
   checkedReportSnapshot,
   checkedCode,
   checkedAccountCode,
@@ -29,6 +31,13 @@ export interface ReportRepository {
     month: string,
     watermark?: number,
   ): Promise<Readonly<Record<TrialStage, readonly ReportRow[]>>>;
+  /** FAMA-04: the month's posted vouchers that touch cash, summed per account. */
+  cashFlowVouchers(
+    company: string,
+    month: string,
+    stage: TrialStage,
+    watermark?: number,
+  ): Promise<readonly CashFlowVoucher[]>;
   ledgerPage(
     company: string,
     account: string,
@@ -38,7 +47,7 @@ export interface ReportRepository {
 }
 /** The company reports for one stage; post-closing income still comes from the adjusted stage. */
 export async function stageReport(
-  repo: Pick<ReportRepository, "reportBalances">,
+  repo: Pick<ReportRepository, "reportBalances" | "cashFlowVouchers">,
   owner: Company,
   month: string,
   stage: TrialStage,
@@ -49,7 +58,8 @@ export async function stageReport(
     stage === incomeStage(stage)
       ? rows
       : await repo.reportBalances(owner.code, month, incomeStage(stage), watermark);
-  return buildReports(owner, month, stage, rows, incomeRows);
+  const vouchers = await repo.cashFlowVouchers(owner.code, month, stage, watermark);
+  return withCashFlow(buildReports(owner, month, stage, rows, incomeRows), rows, vouchers);
 }
 /** The month's profit for a stage, from the single read its income statement uses. */
 export async function stageProfit(
@@ -112,8 +122,12 @@ export class ReportService {
         stages.postClosing,
         adjusted.trial.rows,
       );
-      const selected =
-        stage === "unadjusted" ? unadjusted : stage === "postClosing" ? postClosing : adjusted;
+      const vouchers = await repo.cashFlowVouchers(company, month, stage, historical);
+      const selected = withCashFlow(
+        stage === "unadjusted" ? unadjusted : stage === "postClosing" ? postClosing : adjusted,
+        stages[stage],
+        vouchers,
+      );
       const checks = [
         reportCheck("tb.unadjusted", unadjusted.trial.debit, unadjusted.trial.credit),
         reportCheck("tb.adjusted", adjusted.trial.debit, adjusted.trial.credit),

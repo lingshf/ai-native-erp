@@ -1,5 +1,6 @@
 import type { ApplicationServices } from "@erp/core/application";
 import {
+  reportKinds,
   reportQuerySchema,
   reportSchema,
   ledgerQuerySchema,
@@ -13,7 +14,7 @@ export function registerReportRoutes(
   service: ApplicationServices["reports"] | undefined,
   boundary: LocalFinanceBoundary,
 ) {
-  for (const kind of ["trial", "income", "balance-sheet", "reconciliation"]) {
+  for (const kind of reportKinds) {
     server.all(`/api/v1/reports/${kind}`, async (request, reply) => {
       boundary.assert(request, reply, ["GET"]);
       if (!service) throw httpError(503);

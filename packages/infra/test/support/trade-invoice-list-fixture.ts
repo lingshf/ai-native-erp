@@ -92,7 +92,7 @@ export async function seedInvoiceList(
   try {
     db.pragma("foreign_keys = ON");
     const account = db.prepare(
-      "INSERT OR IGNORE INTO accounts VALUES(?,?,?,?,?,?,?,?,NULL,?,1,0,1)",
+      "INSERT OR IGNORE INTO accounts VALUES(?,?,?,?,?,?,?,?,NULL,?,1,0,1,NULL)",
     );
     const terms = db.prepare(
       "INSERT INTO trade_terms VALUES(?,'N30','Net 30',1,1,'2026-01-01','2026-12-31',30,0,'0',0)",

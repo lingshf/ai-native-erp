@@ -1,7 +1,13 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { QueryClient, focusManager, onlineManager } from "@tanstack/react-query";
-import { buildReports, type Account, type ReportRow } from "@erp/core/domain";
+import {
+  buildReports,
+  withCashFlow,
+  type Account,
+  type CashFlowVoucher,
+  type ReportRow,
+} from "@erp/core/domain";
 import { App } from "../src/App.tsx";
 import { VirtualRows } from "../src/journals/virtual-rows.tsx";
 const company = {
@@ -29,6 +35,24 @@ const account: Account = {
 };
 const id = "00000000-0000-4000-8000-000000000001";
 const secondId = "00000000-0000-4000-8000-000000000002";
+/** FAMA-04: the report service adds the cash flow section; a cash sale is an operating inflow. */
+const withSale = (
+  report: ReturnType<typeof buildReports>,
+  rows: readonly ReportRow[],
+  revenue: string,
+  amount: number,
+) => {
+  const sale: CashFlowVoucher = {
+    entryId: id,
+    sourceRef: "JV-1",
+    date: "2026-01-31",
+    lines: [
+      { account: "1000", debit: amount, credit: 0 },
+      { account: revenue, debit: 0, credit: amount },
+    ],
+  };
+  return withCashFlow(report, rows, [sale]);
+};
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const initialOnline = onlineManager.isOnline();
 afterEach(() => {
@@ -57,7 +81,7 @@ it("preserves report snapshots, statement-period drilldowns and latest journal s
     "",
     "/#/ledger-reports?company=DEFAULT&month=2026-01&stage=unadjusted",
   );
-  const report = buildReports(company, "2026-01", "unadjusted", [
+  const reportRows: ReportRow[] = [
     { ...account, opening: 10000, debit: 3000, credit: 0, closing: 13000, yearNet: 3000 },
     {
       ...account,
@@ -73,7 +97,13 @@ it("preserves report snapshots, statement-period drilldowns and latest journal s
       closing: -13000,
       yearNet: -3000,
     },
-  ]);
+  ];
+  const report = withSale(
+    buildReports(company, "2026-01", "unadjusted", reportRows),
+    reportRows,
+    "4400",
+    3000,
+  );
   const operatingRows: ReportRow[] = [
     {
       ...report.trial.rows[0],
@@ -106,18 +136,21 @@ it("preserves report snapshots, statement-period drilldowns and latest journal s
       yearNet: 0,
     },
   ];
-  const closedReport = buildReports(
-    company,
-    "2026-01",
-    "postClosing",
-    operatingRows.map((row) =>
-      row.code === "4000"
-        ? { ...row, debit: 10000, closing: 0 }
-        : row.code === "3100"
-          ? { ...row, credit: 10000, closing: -10000 }
-          : row,
-    ),
-    operatingRows,
+  const closedRows = operatingRows.map((row) =>
+    row.code === "4000"
+      ? { ...row, debit: 10000, closing: 0 }
+      : row.code === "3100"
+        ? { ...row, credit: 10000, closing: -10000 }
+        : row,
+  );
+  const closedReport = withSale(
+    buildReports(company, "2026-01", "postClosing", closedRows, operatingRows),
+    closedRows,
+    "4000",
+    10000,
+  );
+  const revisedRows = report.trial.rows.map((row) =>
+    row.code === "4400" ? { ...row, reportGroup: "otherRevenue" as const, revision: 2 } : row,
   );
   let latestWatermark = 1,
     accountRevision = 8,
@@ -168,13 +201,11 @@ it("preserves report snapshots, statement-period drilldowns and latest journal s
         return reply({
           ...(accountRevision === 8
             ? report
-            : buildReports(
-                company,
-                "2026-01",
-                "unadjusted",
-                report.trial.rows.map((row) =>
-                  row.code === "4400" ? { ...row, reportGroup: "otherRevenue", revision: 2 } : row,
-                ),
+            : withSale(
+                buildReports(company, "2026-01", "unadjusted", revisedRows),
+                revisedRows,
+                "4400",
+                3000,
               )),
           watermark: Number(url.searchParams.get("watermark") ?? latestWatermark),
           accountRevision,

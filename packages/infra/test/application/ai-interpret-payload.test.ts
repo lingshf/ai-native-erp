@@ -5,7 +5,8 @@ import { aiHttpFixture } from "../support/ai-http.ts";
 import { copilotPort, recordingPort, type AiCall } from "../support/ai-intent.ts";
 import { askInterpret, interpretBody, postTwoMonths } from "../support/ai-interpret.ts";
 
-// AI-04 AC1/AC2 (D832 §2.1 AI-04 row, D836, D852): exactly this leaves for the model, in both modes.
+// AI-04 AC1/AC2 (D832 §2.1 AI-04 and FAMA-04 rows, D836, D852): exactly this leaves for the model,
+// in both modes.
 let fixture: Awaited<ReturnType<typeof aiHttpFixture>> | undefined;
 afterEach(async () => {
   await fixture?.close();
@@ -59,6 +60,13 @@ const expected = (teaching: boolean, prompt: string): AiCall => ({
       group("sales", 500000, 0, 500000),
     ],
     profit: { month: -300000, previousMonth: 500000 },
+    // FAMA-04 (§2.1 FAMA-04 row): FEB pays 3,000.00 of expense from cash, a one-way outflow.
+    cashFlow: {
+      operating: { inflow: 0, outflow: 300000 },
+      investing: { inflow: 0, outflow: 0 },
+      financing: { inflow: 0, outflow: 0 },
+      unclassifiedCount: 0,
+    },
   },
 });
 
@@ -98,5 +106,6 @@ it("sends null for the previous month when the ledger has no period before", asy
     previousMonth: null,
     stage: "postClosing",
     profit: { month: 500000, previousMonth: null },
+    cashFlow: { operating: { inflow: 500000, outflow: 0 }, unclassifiedCount: 0 },
   });
 }, 60_000);

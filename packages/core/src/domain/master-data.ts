@@ -13,6 +13,9 @@ export const reportGroups = {
   EXPENSE: ["costOfSales", "operatingExpense", "otherExpense"],
 } as const;
 export type ReportGroup = (typeof reportGroups)[AccountCategory][number];
+/** FAMA-04 (D843): the three cash flow activities; `cash` accounts are the cash itself. */
+export const cashFlowClasses = ["operating", "investing", "financing"] as const;
+export type CashFlowClass = (typeof cashFlowClasses)[number];
 export interface CompanyInput {
   readonly code: string;
   readonly name: string;
@@ -45,6 +48,8 @@ export interface AccountInput {
   readonly contraOf: string | null;
   readonly manualAllowed: boolean;
   readonly active: boolean;
+  /** D843: the class override; null or absent follows `reportGroup` (stored rows omit it). */
+  readonly cashFlowClass?: CashFlowClass | null;
 }
 export interface Account extends AccountInput {
   readonly revision: number;
@@ -141,7 +146,18 @@ export function checkedAccount(input: AccountInput): AccountInput {
     if (input.purpose !== "general" || input.contraOf === input.code)
       invalid({ path: "contraOf", rule: "contraParent" });
   }
-  return { ...input, name: checkedName(input.name) };
+  const { cashFlowClass, ...account } = input;
+  if (
+    cashFlowClass != null &&
+    (!cashFlowClasses.includes(cashFlowClass) || input.reportGroup === "cash")
+  )
+    invalid();
+  // D854: an account without an override keeps its pre-032 shape, so history fingerprints hold.
+  return {
+    ...account,
+    name: checkedName(input.name),
+    ...(cashFlowClass == null ? {} : { cashFlowClass }),
+  };
 }
 export function assertAccountRelationships(
   input: AccountInput,

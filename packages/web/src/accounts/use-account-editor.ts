@@ -72,6 +72,7 @@ export function useAccountEditor(initial: AccountCommand, saved: () => void) {
       patch({
         category,
         reportGroup: groups[category][0],
+        cashFlowClass: groups[category][0] === "cash" ? null : draft.cashFlowClass,
         normalSide: ["ASSET", "EXPENSE"].includes(category) ? "DEBIT" : "CREDIT",
       });
     } else if (key === "purpose") {
@@ -81,8 +82,16 @@ export function useAccountEditor(initial: AccountCommand, saved: () => void) {
         controlModule: null,
         ...(purpose === "control" ? { manualAllowed: false } : {}),
       });
+    } else if (key === "reportGroup" && parsed.data === "cash") {
+      // D854: cash accounts carry no cash flow class.
+      patch({ reportGroup: "cash", cashFlowClass: null });
     } else patch({ [key]: parsed.data });
   };
-  return { draft, error, busy, patch, submit, changeChoice };
+  const changeCashFlowClass = (value: string) => {
+    const parsed = accountFieldsSchema.shape.cashFlowClass.safeParse(value || null);
+    if (parsed.success) patch({ cashFlowClass: parsed.data ?? null });
+    else setError(new MasterDataFailure("invalid"));
+  };
+  return { draft, error, busy, patch, submit, changeChoice, changeCashFlowClass };
 }
 export type AccountEditorState = ReturnType<typeof useAccountEditor>;

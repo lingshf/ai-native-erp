@@ -70,6 +70,20 @@ export interface TextbookStatements {
   readonly contra: readonly { account: string; gross: string; contra: string; net: string }[];
 }
 
+export interface TextbookCashFlowClass {
+  readonly inflow: string;
+  readonly outflow: string;
+  readonly net: string;
+}
+/** FAMA-04 (D843): the direct-method statement; every class is checked, not just the cash net. */
+export interface TextbookCashFlow {
+  readonly operating: TextbookCashFlowClass;
+  readonly investing: TextbookCashFlowClass;
+  readonly financing: TextbookCashFlowClass;
+  readonly change: string;
+  readonly unclassified: number;
+}
+
 /** The scripted sentence the demo AI adapter turns into one sample step (D848). */
 export interface TextbookAiTouchpoint {
   readonly step: string;
@@ -101,5 +115,7 @@ export interface JournalCycleScenario {
     readonly adjusted: TextbookTrial;
     readonly postClosing: TextbookTrial;
     readonly statements: TextbookStatements;
+    /** Samples written before FAMA-04 may omit it. */
+    readonly cashFlow?: TextbookCashFlow;
   };
 }

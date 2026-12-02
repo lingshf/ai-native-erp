@@ -231,6 +231,9 @@ jobs:
       - name: AI-04 statements interpret context on the D797 ledger (AC4)
         if: steps.gate.outputs.run == 'true'
         run: node packages/infra/bench/ai-interpret.ts artifacts/ci/fx-ai-interpret.json
+      - name: FAMA-04 cash flow statement on the D797 ledger (D843)
+        if: steps.gate.outputs.run == 'true'
+        run: node packages/infra/bench/cash-flow.ts artifacts/ci/fx-cash-flow.json
       - uses: actions/upload-artifact@v7
         if: always() && steps.gate.outputs.run == 'true'
         with:

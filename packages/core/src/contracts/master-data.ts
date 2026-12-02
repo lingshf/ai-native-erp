@@ -61,6 +61,8 @@ export const accountFieldsSchema = z.strictObject({
   contraOf: accountCodeSchema.nullable(),
   manualAllowed: z.boolean(),
   active: z.boolean(),
+  /** D843: optional cash flow class override; null or absent follows `reportGroup`. */
+  cashFlowClass: z.enum(["operating", "investing", "financing"]).nullable().optional(),
 });
 export const accountSchema = accountFieldsSchema.extend({
   revision: storedRevision,

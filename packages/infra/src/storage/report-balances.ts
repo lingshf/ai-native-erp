@@ -68,21 +68,24 @@ function balanceRows(
     const effect = effects.get(String(row.code));
     const debit = effect && stage !== "postClosing" ? amount(effect, "debit") : 0;
     const credit = effect && stage !== "postClosing" ? amount(effect, "credit") : 0;
+    const { cashFlowClass, ...account } = accountSchema.parse({
+      code: row.code,
+      name: row.name,
+      category: row.category,
+      reportGroup: row.report_group,
+      normalSide: row.normal_side,
+      purpose: row.purpose,
+      controlModule: row.control_module,
+      contraOf: row.contra_of,
+      manualAllowed: Number(row.manual_allowed) === 1,
+      active: Number(row.active) === 1,
+      builtin: Number(row.builtin) === 1,
+      revision: Number(row.revision),
+      cashFlowClass: row.cash_flow_class,
+    });
     return {
-      ...accountSchema.parse({
-        code: row.code,
-        name: row.name,
-        category: row.category,
-        reportGroup: row.report_group,
-        normalSide: row.normal_side,
-        purpose: row.purpose,
-        controlModule: row.control_module,
-        contraOf: row.contra_of,
-        manualAllowed: Number(row.manual_allowed) === 1,
-        active: Number(row.active) === 1,
-        builtin: Number(row.builtin) === 1,
-        revision: Number(row.revision),
-      }),
+      ...account,
+      ...(cashFlowClass ? { cashFlowClass } : {}),
       opening: amount(row, "opening"),
       debit: reportMinor(amount(row, "debit") - debit),
       credit: reportMinor(amount(row, "credit") - credit),

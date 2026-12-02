@@ -17,9 +17,9 @@ export const interpretLabels = {
     demoScope: "演示 AI 不访问网络，数据不离开本机；回答为固定脚本。",
     scopes: {
       statements: {
-        summary: "本次发送给 AI 的数据：本页各报表分组的合计与利润",
+        summary: "本次发送给 AI 的数据：本页各报表分组的合计、利润与现金流量三类合计",
         detail:
-          "你的追问（原文，至多 500 字）、教学模式开关与界面语言；公司代码、名称、本位币与金额小数位；所选月份与上月；试算阶段；各报表分组的期初、本期、期末合计（至多 30 组）；本月与上月利润。不发科目明细、凭证与往来单位。",
+          "你的追问（原文，至多 500 字）、教学模式开关与界面语言；公司代码、名称、本位币与金额小数位；所选月份与上月；试算阶段；各报表分组的期初、本期、期末合计（至多 30 组）；本月与上月利润；经营、投资、筹资三类现金流入与流出合计，以及未能分类的凭证数。不发科目明细、凭证与往来单位。",
       },
     },
   },
@@ -43,9 +43,10 @@ export const interpretLabels = {
       "Demo AI makes no network calls; data stays on this machine and answers are scripted.",
     scopes: {
       statements: {
-        summary: "Data sent to AI: this page's report-group totals and profit",
+        summary:
+          "Data sent to AI: this page's report-group totals, profit and cash flow class totals",
         detail:
-          "Your question (verbatim, up to 500 characters), the teaching-mode flag and the interface language; company code, name, currency and amount scale; the selected month and the month before; the trial stage; each report group's opening, activity and closing totals (up to 30 groups); profit for this month and the month before. No account detail, journals or parties are sent.",
+          "Your question (verbatim, up to 500 characters), the teaching-mode flag and the interface language; company code, name, currency and amount scale; the selected month and the month before; the trial stage; each report group's opening, activity and closing totals (up to 30 groups); profit for this month and the month before; the operating, investing and financing cash inflow and outflow totals and the number of unclassified vouchers. No account detail, journals or parties are sent.",
       },
     },
   },
