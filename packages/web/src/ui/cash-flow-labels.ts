@@ -21,7 +21,7 @@ const zh = {
   "cashFlow.cashNet": "现金净额",
   "cashFlow.listed": "仅列出前 100 张；合计含全部未分类凭证",
   "cashFlow.scope":
-    "直接法：只在凭证归属无歧义时自动分类；含多类业务且现金不单向的凭证不猜，列在下方。",
+    "直接法：只在凭证归属无歧义时自动分类。凭证的非现金行跨多类业务，且现金两边都有、或现金与非现金行在同一边时，现金无法明确归入某一类活动；这类凭证不猜，列在下方。",
 } as const;
 const en: Record<CashFlowKey, string> = {
   "ledger.cash-flow": "Cash flow statement",
@@ -46,7 +46,7 @@ const en: Record<CashFlowKey, string> = {
   "cashFlow.cashNet": "Cash net",
   "cashFlow.listed": "Only the first 100 are listed; the totals cover every unclassified voucher",
   "cashFlow.scope":
-    "Direct method: vouchers are classified only when unambiguous; a voucher that mixes classes with cash on both sides is not guessed and is listed below.",
+    "Direct method: vouchers are classified only when unambiguous. When a voucher's non-cash lines span several classes and it has cash on both sides, or cash on the same side as a non-cash line, its cash cannot be assigned to one activity; such a voucher is not guessed and is listed below.",
 };
 export type CashFlowKey = keyof typeof zh;
 export const isCashFlowKey = (key: string): key is CashFlowKey => key in zh;
