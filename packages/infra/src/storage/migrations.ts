@@ -140,10 +140,7 @@ export const cashFlowClassMigrationVersion =
   filenames.indexOf("032-account-cash-flow-class.sql") + 1;
 export const budgetMigrationVersion = filenames.indexOf("033-budgets.sql") + 1;
 /** Schema objects migration 033 adds (FAMA-08). */
-export const budgetNames: readonly string[] = [
-  "table:ma_budget_months",
-  "table:ma_budget_lines",
-];
+export const budgetNames: readonly string[] = ["table:ma_budget_months", "table:ma_budget_lines"];
 const fxRevaluationVersions = {
   revaluation: fxRevaluationMigrationVersion,
   unrealizedStorage: fxUnrealizedStorageMigrationVersion,

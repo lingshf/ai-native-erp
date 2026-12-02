@@ -5,6 +5,7 @@ import type { BusinessEventService } from "./business-events.ts";
 import type { ReportService } from "./reports.ts";
 import type { ManagementAccountingService } from "./management-accounting/actuals.ts";
 import type { InsightsService } from "./insights.ts";
+import type { BudgetService } from "./management-accounting/budgets.ts";
 import type { PeriodCloseService } from "./period-close.ts";
 import type { AiContextService } from "./ai-assistant.ts";
 import type { TextbookGeneratorService } from "./textbook-generator.ts";
@@ -111,8 +112,9 @@ export interface ApplicationServices {
   reports: Pick<ReportService, "report" | "reconciliation" | "ledger">;
   managementAccounting: Pick<ManagementAccountingService, "actuals">;
   insights: Pick<InsightsService, "read">;
+  budgets: Pick<BudgetService, "budget" | "saveBudget" | "budgetActual">;
   closing: Pick<PeriodCloseService, "preview" | "confirm" | "openNext">;
-  aiContext: Pick<AiContextService, "draft" | "explain" | "intent" | "interpret">;
+  aiContext: Pick<AiContextService, "draft" | "explain" | "intent" | "interpret" | "budgetDraft">;
   textbook: Pick<TextbookGeneratorService, "catalogue" | "create" | "postSamples">;
 }
 
@@ -213,8 +215,15 @@ export const applicationLanes = {
   reports: { report: "heavy", reconciliation: "heavy", ledger: "heavy" },
   managementAccounting: { actuals: "heavy" },
   insights: { read: "heavy" },
+  budgets: { budget: "light", saveBudget: "write", budgetActual: "heavy" },
   closing: { preview: "heavy", confirm: "write", openNext: "write" },
-  aiContext: { draft: "light", explain: "heavy", intent: "heavy", interpret: "heavy" },
+  aiContext: {
+    draft: "light",
+    explain: "heavy",
+    intent: "heavy",
+    interpret: "heavy",
+    budgetDraft: "heavy",
+  },
   textbook: { catalogue: "light", create: "write", postSamples: "write" },
 } as const satisfies {
   [S in keyof ApplicationServices]: { [M in keyof ApplicationServices[S]]: ExecutionLane };

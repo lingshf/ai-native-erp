@@ -1,6 +1,7 @@
 import type { AiIntentContext } from "@erp/core/domain";
 import type { AiContext } from "./ai-assistant.ts";
 import type { AiInterpretContext } from "./ai-interpret-scopes/index.ts";
+import type { BudgetDraftContext } from "./ai-budget-draft.ts";
 
 export type AiFailureReason =
   | "unavailable"
@@ -31,6 +32,11 @@ export type AiPortInput =
       /** Fixed text chosen by the teaching flag; never contains data. */
       readonly instruction: string;
       readonly context: AiInterpretContext;
+    }
+  | {
+      readonly mode: "budget-draft";
+      readonly prompt: string;
+      readonly context: BudgetDraftContext;
     };
 /** One adapter instance serves every mode; it owns the single in-flight call slot (D849, D851). */
 export interface AiPort {

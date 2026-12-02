@@ -3,9 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   AiAssistantService,
+  AiBudgetDraftService,
   AiContextService,
   AiIntentService,
   AiInterpretService,
+  BudgetService,
   JournalService,
   MasterDataService,
   TradeDocumentService,
@@ -75,6 +77,12 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     assistant,
     aiIntent,
     aiInterpret,
+    budgets: new BudgetService(store),
+    aiBudgetDraft: new AiBudgetDraftService(
+      { context: context.budgetDraft.bind(context) },
+      port,
+      3000,
+    ),
     ...(aiProvider ? { aiProvider } : {}),
   });
   const base = await api.listen();
@@ -83,7 +91,10 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     store,
     master,
     base,
-    send: (action: "draft" | "explain" | "intent" | "interpret", body: unknown = aiInput) =>
+    send: (
+      action: "draft" | "explain" | "intent" | "interpret" | "budget-draft",
+      body: unknown = aiInput,
+    ) =>
       fetch(`${base}/api/v1/ai/${action}`, {
         method: "POST",
         headers: { "content-type": "application/json" },

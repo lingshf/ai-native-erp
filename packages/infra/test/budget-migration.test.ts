@@ -59,10 +59,7 @@ async function upgradesUnchanged(filename: string) {
 /** A month row guards its lines; amounts are integers >= 0 on a real account. */
 function expectConstrained(filename: string) {
   const [company, account] = readOnly(filename, (db) =>
-    db
-      .prepare("SELECT company_id,code FROM accounts WHERE category='REVENUE' LIMIT 1")
-      .raw()
-      .get(),
+    db.prepare("SELECT company_id,code FROM accounts WHERE category='REVENUE' LIMIT 1").raw().get(),
   ) as [string, string];
   const month = (value: unknown, revision: unknown = 1) =>
     write(filename, "INSERT INTO ma_budget_months VALUES(?,?,?,'t')", company, value, revision);
@@ -74,7 +71,9 @@ function expectConstrained(filename: string) {
   for (const bad of [0, 1.5]) expect(() => month("2026-02", bad)).toThrow(/CHECK/);
   expect(write(filename, "UPDATE ma_budget_lines SET amount_minor=0").changes).toBe(1);
   for (const bad of [-1, 1.5, "x"])
-    expect(() => write(filename, "UPDATE ma_budget_lines SET amount_minor=?", bad)).toThrow(/CHECK/);
+    expect(() => write(filename, "UPDATE ma_budget_lines SET amount_minor=?", bad)).toThrow(
+      /CHECK/,
+    );
   expect(() => line("NOPE", 1)).toThrow(/FOREIGN KEY/);
   expect(() => line(account, 1, "2026-03")).toThrow(/FOREIGN KEY/);
   expect(() => line(account, 2)).toThrow(/UNIQUE|PRIMARY/);

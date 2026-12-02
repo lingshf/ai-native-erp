@@ -7,6 +7,7 @@ import {
 } from "../ai-assistant.ts";
 import { aiIntentResultSchema } from "../ai-intent.ts";
 import { aiInterpretRequestSchema, aiInterpretResultSchema } from "../ai-interpret.ts";
+import { aiBudgetDraftRequestSchema, aiBudgetDraftResultSchema } from "../management-accounting.ts";
 
 const components = {
   AiRequest: aiRequestSchema,
@@ -16,6 +17,8 @@ const components = {
   AiIntentResult: aiIntentResultSchema,
   AiInterpretRequest: aiInterpretRequestSchema,
   AiInterpretResult: aiInterpretResultSchema,
+  AiBudgetDraftRequest: aiBudgetDraftRequestSchema,
+  AiBudgetDraftResult: aiBudgetDraftResultSchema,
 };
 const json = (name: string) => ({
   "application/json": { schema: { $ref: `#/components/schemas/${name}` } },
@@ -45,6 +48,7 @@ export const aiOpenApi = {
       ["explain", "AiExplainResult"],
       ["intent", "AiIntentResult"],
       ["interpret", "AiInterpretResult", "AiInterpretRequest"],
+      ["budget-draft", "AiBudgetDraftResult", "AiBudgetDraftRequest"],
     ].map(([action, output, request = "AiRequest"]) => [
       `/api/v1/ai/${action}`,
       {

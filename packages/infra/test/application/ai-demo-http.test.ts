@@ -74,7 +74,7 @@ it("demo drafts a previewed candidate, lists examples for other prompts and expl
   const status = await fetch(`${demo.base}/api/v1/ai/status`);
   expect(await status.json()).toEqual({
     provider: "demo",
-    modes: ["draft", "explain", "intent", "interpret"],
+    modes: ["draft", "explain", "intent", "interpret", "budget-draft"],
   });
 });
 
@@ -119,6 +119,6 @@ it("copilot mode reads the same context and writes nothing either", async () => 
   });
   expect(await (await fetch(`${copilot.base}/api/v1/ai/status`)).json()).toEqual({
     provider: "copilot",
-    modes: ["draft", "explain", "intent", "interpret"],
+    modes: ["draft", "explain", "intent", "interpret", "budget-draft"],
   });
 });

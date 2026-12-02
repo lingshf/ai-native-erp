@@ -252,5 +252,10 @@
   "packages/infra/test/application/insights-close.test.ts": 3689,
   "packages/infra/test/application/insights-trade.test.ts": 3774,
   "packages/web/test/home-insights.test.tsx": 900,
-  "packages/infra/test/http/insights-gui.slow.test.ts": 13000
+  "packages/infra/test/http/insights-gui.slow.test.ts": 13000,
+  "packages/infra/test/budget-migration.test.ts": 1500,
+  "packages/infra/test/scenarios/textbook/ma4-budget.test.ts": 4000,
+  "packages/infra/test/http/ma-budgets.test.ts": 20000,
+  "packages/infra/test/application/ai-budget-draft.test.ts": 3000,
+  "packages/infra/test/application/ai-interpret-budget.test.ts": 3000
 }

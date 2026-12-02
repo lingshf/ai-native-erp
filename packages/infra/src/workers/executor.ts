@@ -339,6 +339,11 @@ export class SqliteExecutor implements ApplicationExecutor {
       },
       managementAccounting: { actuals: bind("managementAccounting", "actuals") },
       insights: { read: bind("insights", "read") },
+      budgets: {
+        budget: bind("budgets", "budget"),
+        saveBudget: bind("budgets", "saveBudget"),
+        budgetActual: bind("budgets", "budgetActual"),
+      },
       closing: {
         preview: bind("closing", "preview"),
         confirm: bind("closing", "confirm"),
@@ -349,6 +354,7 @@ export class SqliteExecutor implements ApplicationExecutor {
         explain: bind("aiContext", "explain"),
         intent: bind("aiContext", "intent"),
         interpret: bind("aiContext", "interpret"),
+        budgetDraft: bind("aiContext", "budgetDraft"),
       },
       textbook: {
         catalogue: bind("textbook", "catalogue"),

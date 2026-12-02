@@ -12,12 +12,14 @@ export * from "./tax-reconciliation.ts";
 export * from "./fx.ts";
 export * from "./fx-settlement.ts";
 export * from "./fx-revaluation.ts";
+export * from "./budgets.ts";
 import type { TradeIssue } from "./trade-master.ts";
 import type { TradeDocumentIssue } from "./trade-documents.ts";
 import type { DimensionFieldIssue } from "./dimensions.ts";
 import type { JournalFieldIssue } from "./journals.ts";
 import type { BusinessIssue } from "./business-events.ts";
 import type { TradeCalculationIssue } from "./trade-calculator.ts";
+import type { BudgetIssue } from "./budgets.ts";
 export type DomainErrorCode = "INVALID_INPUT" | "OVERFLOW" | "NOT_FOUND" | "CONFLICT";
 
 export interface AccountFieldIssue {
@@ -79,6 +81,7 @@ export class DomainError extends Error {
     | TradeIssue
     | TradeDocumentIssue
     | FxFieldIssue
+    | BudgetIssue
     | undefined;
   constructor(
     code: DomainErrorCode,
@@ -91,7 +94,8 @@ export class DomainError extends Error {
       | TradeCalculationIssue
       | TradeIssue
       | TradeDocumentIssue
-      | FxFieldIssue,
+      | FxFieldIssue
+      | BudgetIssue,
   ) {
     super(
       code === "OVERFLOW" ? "The exact integer range was exceeded." : "Invalid projection input.",

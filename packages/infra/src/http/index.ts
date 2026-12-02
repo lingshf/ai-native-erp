@@ -17,7 +17,7 @@ import { registerDimensionRoutes } from "./dimensions.ts";
 import { registerJournalRoutes } from "./journals.ts";
 import { registerBusinessRoutes } from "./business-events.ts";
 import { registerReportRoutes } from "./reports.ts";
-import { registerManagementAccountingRoutes } from "./management-accounting.ts";
+import { registerManagementAccountingRoutes, type MaApiOptions } from "./management-accounting.ts";
 import { registerInsightsRoutes } from "./insights.ts";
 import { registerPeriodCloseRoutes } from "./period-close.ts";
 import { registerAiRoutes } from "./ai-assistant.ts";
@@ -51,7 +51,7 @@ export { validateDevOrigin } from "./legacy.ts";
 
 const HEALTH_PATH = "/api/v1/health";
 
-export interface CreateApiOptions {
+export interface CreateApiOptions extends MaApiOptions {
   readonly migration?: { latest(): Promise<MigrationStatus> };
   readonly trade?: ApplicationServices["trade"];
   readonly tradeDocs?: ApplicationServices["tradeDocs"];
@@ -74,7 +74,6 @@ export interface CreateApiOptions {
   readonly journals?: ApplicationServices["journals"];
   readonly events?: ApplicationServices["events"];
   readonly reports?: ApplicationServices["reports"];
-  readonly managementAccounting?: ApplicationServices["managementAccounting"];
   readonly insights?: ApplicationServices["insights"];
   readonly closing?: ApplicationServices["closing"];
   /** FAMA-02b: `/api/v1/demo/textbook` teaching-sample catalogue and generator (D842). */
@@ -168,7 +167,7 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
     registerJournalRoutes(server, options.journals, boundary);
     registerBusinessRoutes(server, options.events, boundary);
     registerReportRoutes(server, options.reports, boundary);
-    registerManagementAccountingRoutes(server, options.managementAccounting, boundary);
+    registerManagementAccountingRoutes(server, options, boundary);
     registerInsightsRoutes(server, options.insights, boundary);
     registerPeriodCloseRoutes(server, options.closing, boundary);
     registerDemoRoutes(server, options.textbook, boundary);
@@ -179,6 +178,7 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
       options.aiProvider,
       !!options.aiIntent,
       !!options.aiInterpret,
+      options.aiBudgetDraft,
     );
     // AC9: intent is served exactly when `/ai/status` lists it; otherwise the route answers 503.
     const intentOn = !!options.assistant && options.aiProvider !== "off";

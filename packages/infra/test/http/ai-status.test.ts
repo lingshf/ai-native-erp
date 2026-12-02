@@ -16,6 +16,7 @@ const reads: AiModeReads = {
   preview: unused,
   intent: { context: unused, journalPreview: unused, invoicePreview: unused },
   interpret: { context: unused },
+  budgetDraft: { context: unused },
 };
 const fakePort: AiPort = { complete: async () => "unused" };
 const interpretBody = {
@@ -44,6 +45,7 @@ it("composes demo without touching the copilot factory and copilot only with an 
   expect(demo.assistant).toBeDefined();
   expect(demo.aiIntent).toBeDefined();
   expect(demo.aiInterpret).toBeDefined();
+  expect(demo.aiBudgetDraft).toBeDefined();
   expect(copilot).toHaveBeenCalledTimes(0);
   for (const model of [undefined, "", " ", "auto"])
     expect(await composeAiAssistant({ provider: "copilot", model }, reads, copilot)).toEqual({
@@ -74,7 +76,7 @@ async function statusOf(options: Partial<Parameters<typeof createApi>[0]>) {
 }
 
 it("reports off, copilot and demo through GET /api/v1/ai/status only", async () => {
-  const { assistant, aiIntent, aiInterpret } = await composeAiAssistant(
+  const { assistant, aiIntent, aiInterpret, aiBudgetDraft } = await composeAiAssistant(
     { provider: "demo" },
     reads,
   );
@@ -110,6 +112,18 @@ it("reports off, copilot and demo through GET /api/v1/ai/status only", async () 
       { assistant, aiInterpret, aiProvider: "off" as const },
       { provider: "off", modes: [] },
     ],
+    [
+      { assistant, aiInterpret, aiBudgetDraft },
+      { provider: "copilot", modes: ["draft", "explain", "interpret", "budget-draft"] },
+    ],
+    [
+      { assistant, aiIntent, aiInterpret, aiBudgetDraft, aiProvider: "demo" as const },
+      { provider: "demo", modes: ["draft", "explain", "intent", "interpret", "budget-draft"] },
+    ],
+    [
+      { assistant, aiBudgetDraft, aiProvider: "off" as const },
+      { provider: "off", modes: [] },
+    ],
   ] as const;
   for (const [options, expected] of cases) {
     const base = await statusOf(options);
@@ -132,6 +146,14 @@ it("reports off, copilot and demo through GET /api/v1/ai/status only", async () 
     });
     if (expected.provider === "off" || !("aiInterpret" in options))
       expect(interpret.status, JSON.stringify(options)).toBe(503);
+    // FAMA-08 (D861) AC7: budget-draft likewise.
+    const budgetDraft = await fetch(`${base}/api/v1/ai/budget-draft`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ company: "AI", month: "2026-02", prompt: "x" }),
+    });
+    if (expected.provider === "off" || !("aiBudgetDraft" in options))
+      expect(budgetDraft.status, JSON.stringify(options)).toBe(503);
     if (expected.provider === "demo") {
       expect((await fetch(`${base}/api/v1/ai/status?x=1`)).status).toBe(400);
       expect((await fetch(`${base}/api/v1/ai/status`, { method: "POST" })).status).toBe(405);

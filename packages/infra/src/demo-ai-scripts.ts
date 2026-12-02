@@ -1,5 +1,6 @@
 import { aiDemoExamples } from "@erp/core/contracts";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
+import { demoBudget } from "./demo-ai-budget.ts";
 
 export type DemoLanguage = "zh" | "en";
 export interface DemoScript {
@@ -207,6 +208,7 @@ const interpretScripts: Record<string, DemoInterpretScript> = {
   scenario: demoScenario,
   cvp: demoCvp,
   insight: demoInsight,
+  budget: demoBudget,
 };
 export function demoInterpretAnswer(context: {
   readonly scope?: unknown;
