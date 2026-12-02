@@ -12,10 +12,18 @@ export interface RuntimeConfiguration {
   readonly port: number;
 }
 
+/** Static, safe diagnostic: names the setting and its allowed values, never the configured value. */
+export type ConfigurationDiagnostic = {
+  readonly setting: string;
+  readonly allowed: readonly string[];
+};
+
 export class RuntimeConfigurationError extends Error {
-  constructor() {
+  readonly diagnostic: ConfigurationDiagnostic | undefined;
+  constructor(diagnostic?: ConfigurationDiagnostic) {
     super("Invalid Local runtime configuration");
     this.name = "RuntimeConfigurationError";
+    this.diagnostic = diagnostic;
   }
 }
 
@@ -51,7 +59,7 @@ export type AiProvider = "copilot" | "demo";
 export function parseAiProvider(value: string | undefined): AiProvider {
   if (value === undefined || value === "" || value === "copilot") return "copilot";
   if (value === "demo") return "demo";
-  throw new RuntimeConfigurationError();
+  throw new RuntimeConfigurationError({ setting: "AI_PROVIDER", allowed: ["copilot", "demo"] });
 }
 
 export class LocalRuntimeInfo implements RuntimeInfoPort {

@@ -72,6 +72,7 @@ try {
       : error instanceof Error && error.name === "RuntimeConfigurationError"
         ? "RuntimeConfigurationError"
         : "StartupError";
-  console.error(JSON.stringify({ requestId: randomUUID(), errorType: kind }));
+  const diagnostic = error instanceof RuntimeConfigurationError ? error.diagnostic : undefined;
+  console.error(JSON.stringify({ requestId: randomUUID(), errorType: kind, ...diagnostic }));
   process.exitCode = 1;
 }

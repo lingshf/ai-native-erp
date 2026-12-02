@@ -1,15 +1,14 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { DimensionService, type AiPort } from "@erp/core/application";
-import { aiHttpFixture } from "../support/ai-http.ts";
+import { aiHttpFixture, aiInput } from "../support/ai-http.ts";
 
-type Context = Parameters<AiPort["complete"]>[0]["context"];
 let fixture: Awaited<ReturnType<typeof aiHttpFixture>>;
-const seen: { mode: string; context: Context }[] = [];
+const seen: Parameters<AiPort["complete"]>[0][] = [];
 beforeEach(async () => {
   seen.length = 0;
   fixture = await aiHttpFixture({
-    complete: async ({ mode, context }) => {
-      seen.push({ mode, context });
+    complete: async (input) => {
+      seen.push(structuredClone(input));
       return "Synthetic answer";
     },
   });
@@ -26,14 +25,28 @@ beforeEach(async () => {
 });
 afterEach(() => fixture.close());
 
-/** Every key path the adapter receives; array items share one `[]` segment. */
+/** Every key path the adapter receives; array items share one `[]` segment and empty containers stay visible. */
 function keyPaths(value: unknown, prefix = ""): string[] {
   if (Array.isArray(value))
-    return [...new Set(value.flatMap((item) => keyPaths(item, `${prefix}[]`)))];
+    return value.length === 0
+      ? [`${prefix}[]`]
+      : [...new Set(value.flatMap((item) => keyPaths(item, `${prefix}[]`)))];
   if (value === null || typeof value !== "object") return [prefix];
-  return Object.entries(value).flatMap(([key, child]) =>
-    keyPaths(child, prefix ? `${prefix}.${key}` : key),
-  );
+  const entries = Object.entries(value);
+  if (entries.length === 0) return [`${prefix}{}`];
+  return entries.flatMap(([key, child]) => keyPaths(child, prefix ? `${prefix}.${key}` : key));
+}
+
+/** One request per mode with a padded prompt; returns the context key paths after checking the envelope. */
+async function adapterContext(mode: "draft" | "explain") {
+  const response = await fixture.send(mode, { ...aiInput, prompt: `  ${aiInput.prompt}\n` });
+  expect(response.status).toBe(200);
+  expect(seen).toHaveLength(1);
+  const [call] = seen;
+  expect(Object.keys(call ?? {})).toEqual(["mode", "prompt", "context"]);
+  expect(call?.mode).toBe(mode);
+  expect(call?.prompt).toBe(aiInput.prompt);
+  return keyPaths(call?.context);
 }
 
 // docs/ai-assistant.md §2.1 rows 1-2 (design/ai-assistant-facts.md F15): nothing else may leave.
@@ -45,6 +58,7 @@ const draftKeys = [
   "period.month",
   "period.status",
   "period.revision",
+  "period.modules[]",
   "snapshot.watermark",
   "snapshot.accountRevision",
   ...[
@@ -60,39 +74,19 @@ const draftKeys = [
   ].map((key) => `accounts[].${key}`),
 ];
 
-it("sends draft exactly the whitelisted keys, dimensions included", async () => {
-  expect((await fixture.send("draft")).status).toBe(200);
-  const [call] = seen;
-  expect(call?.mode).toBe("draft");
-  const paths = keyPaths(call?.context);
-  expect(paths.filter((path) => !path.startsWith("dimensions"))).toEqual(draftKeys);
-  expect(paths.filter((path) => path.startsWith("dimensions"))).toMatchInlineSnapshot(`
-    [
-      "dimensions[].revision",
-      "dimensions[].active",
-      "dimensions[].from",
-      "dimensions[].to",
-      "dimensions[].kind",
-      "dimensions[].code",
-      "dimensions[].name",
-      "dimensions[].dimension",
-    ]
-  `);
+const dimensionKeys = ["revision", "active", "from", "to", "kind", "code", "name", "dimension"].map(
+  (key) => `dimensions[].${key}`,
+);
+
+it("sends draft exactly the trimmed prompt and the whitelisted context, dimensions included", async () => {
+  expect(await adapterContext("draft")).toEqual([...draftKeys, ...dimensionKeys]);
 });
 
 it("adds only the adjusted report and closing counts for explain", async () => {
-  expect((await fixture.send("explain")).status).toBe(200);
-  const [call] = seen;
-  expect(call?.mode).toBe("explain");
-  const paths = keyPaths(call?.context);
-  expect(paths.filter((path) => !/^(dimensions|report\.|closing\.)/.test(path))).toEqual(draftKeys);
-  const extra = paths.filter((path) => !draftKeys.includes(path) && !path.startsWith("dimensions"));
-  expect(extra.filter((path) => !path.startsWith("report."))).toEqual([
-    "closing.drafts",
-    "closing.queue",
-    "closing.priorPeriods",
-  ]);
-  expect(extra.filter((path) => path.startsWith("report."))).toMatchInlineSnapshot(`
+  const paths = await adapterContext("explain");
+  const shared = [...draftKeys, ...dimensionKeys];
+  expect(paths.slice(0, shared.length)).toEqual(shared);
+  expect(paths.slice(shared.length)).toMatchInlineSnapshot(`
     [
       "report.company",
       "report.month",
@@ -143,12 +137,16 @@ it("adds only the adjusted report and closing counts for explain", async () => {
       "report.equitySummary.movements",
       "report.equitySummary.profit",
       "report.equitySummary.closing",
+      "report.contraGroups[]",
       "report.reconciliation.checks[].id",
       "report.reconciliation.checks[].left",
       "report.reconciliation.checks[].right",
       "report.reconciliation.checks[].difference",
       "report.reconciliation.checks[].pass",
       "report.reconciliation.allPass",
+      "closing.drafts",
+      "closing.queue",
+      "closing.priorPeriods",
     ]
   `);
 });

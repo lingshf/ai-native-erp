@@ -52,7 +52,7 @@ flowchart LR
 | --- | --- |
 | 省略、空或 `copilot` | Copilot SDK，需同时满足下表条件 |
 | `demo` | **演示 AI**：按脚本给出确定的输出，不调用模型、不联网、不需要凭据或 `AI_MODEL`；用于演示和 R3 截图（D833） |
-| 其他值 | 启动失败（`RuntimeConfigurationError`，退出码 1）。以前其他值只是静默关闭 AI |
+| 其他值 | 启动失败（`RuntimeConfigurationError`，退出码 1）；stderr 的 JSON 另含 `"setting":"AI_PROVIDER"` 和 `"allowed":["copilot","demo"]`，不回显所填的值。以前其他值只是静默关闭 AI |
 
 Copilot 提供方三个条件全满足才启用（F27）：
 

@@ -108,6 +108,13 @@ it("refuses to start with an unknown AI_PROVIDER before loading the application"
     },
   });
   expect(child.status, child.stderr).toBe(1);
-  expect(JSON.parse(child.stderr.trim())).toMatchObject({ errorType: "RuntimeConfigurationError" });
+  const diagnostic = JSON.parse(child.stderr.trim());
+  expect(Object.keys(diagnostic)).toEqual(["requestId", "errorType", "setting", "allowed"]);
+  expect(diagnostic).toMatchObject({
+    errorType: "RuntimeConfigurationError",
+    setting: "AI_PROVIDER",
+    allowed: ["copilot", "demo"],
+  });
+  expect(child.stderr).not.toContain("openai");
   expect(child.stdout).toBe("");
 });
