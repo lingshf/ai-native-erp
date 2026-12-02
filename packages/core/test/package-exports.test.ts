@@ -70,6 +70,7 @@ test("only the exact subpaths are added and the narrow ones import nothing beyon
     ...subpaths,
     "./application/inventory-counts": inventoryCountsTarget,
     ...contractSubpaths,
+    "./textbook": "./src/textbook/index.ts",
   });
   for (const [subpath, target] of Object.entries(subpaths)) {
     const source = readFileSync(new URL(`../${target}`, import.meta.url), "utf8");

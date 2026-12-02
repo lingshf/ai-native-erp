@@ -1,0 +1,105 @@
+// FAMA (D840, D841): teaching sample data. Pure data with hand-calculated expectations;
+// nothing here is computed by the system under test.
+
+/** Every sample is our own data, written in the style of textbook examples (D840). */
+export type TextbookSourceKind = "自编，仿教材例题风格";
+
+export type TextbookId =
+  | "openstax-fa"
+  | "chuji-shiwu"
+  | "cpa-kuaiji"
+  | "openstax-ma"
+  | "renda-guanli"
+  | "cpa-caiwu-chengben";
+
+export interface Textbook {
+  readonly id: TextbookId;
+  readonly title: string;
+  readonly edition: string;
+  readonly area: "financial" | "managerial";
+}
+
+/** Book and chapter names only; no text or exercise from the book is copied. */
+export interface TextbookReference {
+  readonly book: TextbookId;
+  readonly chapters: readonly string[];
+}
+
+/** An account the sample adds to the default chart before posting. */
+export interface TextbookAccount {
+  readonly code: string;
+  readonly name: string;
+  readonly category: "ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE";
+  readonly reportGroup: string;
+  readonly normalSide: "DEBIT" | "CREDIT";
+  readonly contraOf: string | null;
+}
+
+/** Amounts are decimal strings in the company currency (yuan, two decimals). */
+export interface TextbookLine {
+  readonly account: string;
+  readonly debit: string;
+  readonly credit: string;
+}
+
+export interface TextbookJournalStep {
+  readonly id: string;
+  readonly kind: "normal" | "adjusting";
+  readonly date: string;
+  readonly description: string;
+  readonly lines: readonly TextbookLine[];
+}
+
+/** One trial-balance stage: totals of each side and each account's normal-side balance. */
+export interface TextbookTrial {
+  readonly debit: string;
+  readonly credit: string;
+  readonly balances: Readonly<Record<string, string>>;
+}
+
+export interface TextbookStatements {
+  readonly revenue: string;
+  readonly expense: string;
+  readonly profit: string;
+  readonly assets: string;
+  readonly liabilities: string;
+  readonly capitalAndRetained: string;
+  readonly currentEarnings: string;
+  readonly equity: string;
+  /** Contra-account presentation: gross, accumulated contra and net carrying amount. */
+  readonly contra: readonly { account: string; gross: string; contra: string; net: string }[];
+}
+
+/** The scripted sentence the demo AI adapter turns into one sample step (D848). */
+export interface TextbookAiTouchpoint {
+  readonly step: string;
+  readonly prompt: string;
+}
+
+export interface TextbookCompany {
+  readonly name: string;
+  readonly currency: string;
+  readonly scale: number;
+  readonly year: number;
+  readonly closeMode: "monthly-teaching" | "annual";
+  readonly month: string;
+}
+
+export interface JournalCycleScenario {
+  readonly id: string;
+  readonly title: string;
+  readonly source: TextbookSourceKind;
+  readonly references: readonly TextbookReference[];
+  readonly company: TextbookCompany;
+  /** Sample term → account code, listing default-chart and added accounts alike. */
+  readonly accountMap: Readonly<Record<string, string>>;
+  readonly accounts: readonly TextbookAccount[];
+  readonly steps: readonly TextbookJournalStep[];
+  readonly aiTouchpoint: TextbookAiTouchpoint;
+  readonly expected: {
+    readonly unadjusted: TextbookTrial;
+    readonly adjusted: TextbookTrial;
+    readonly postClosing: TextbookTrial;
+    readonly statements: TextbookStatements;
+  };
+}

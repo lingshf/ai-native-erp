@@ -8,15 +8,19 @@ const projects = {
   domain: "packages/core/src/domain/",
   application: "packages/core/src/application/",
   contracts: "packages/core/src/contracts/",
+  textbook: "packages/core/src/textbook/",
   infra: "packages/infra/src/",
   web: "packages/web/src/",
 };
 const edges = {
   core: [],
   domain: ["domain"],
-  application: ["application", "domain"],
   contracts: ["contracts"],
-  infra: ["infra", "application", "domain", "contracts"],
+  // FAMA (D841): teaching sample data is pure and server-only (the FAMA-02b generator lives
+  // in application); web cannot reach it.
+  textbook: ["textbook"],
+  application: ["application", "domain", "textbook"],
+  infra: ["infra", "application", "domain", "contracts", "textbook"],
   web: ["web", "contracts"],
 };
 const external = {
@@ -24,6 +28,7 @@ const external = {
   domain: [],
   application: [],
   contracts: ["zod"],
+  textbook: [],
   infra: ["kysely", "better-sqlite3", "fastify", "@fastify/static", "@github/copilot-sdk"],
   web: [
     "react",
@@ -72,6 +77,7 @@ const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/trade-master": "contracts",
   "@erp/core/contracts/trade-quotes": "contracts",
   "@erp/core/contracts/trade-reporting": "contracts",
+  "@erp/core/textbook": "textbook",
 });
 // REFAC-46b (D800): lazy routes must pull only the contract domains they use.
 const webForbidden = new Set(["@erp/core/contracts", "@erp/core/contracts/openapi"]);
