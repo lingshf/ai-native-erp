@@ -5,7 +5,8 @@
 import { expect, it } from "vitest";
 import { fa2Merchandising as sample } from "@erp/core/textbook";
 import { startTextbookApi, trialReport } from "../../support/textbook-http.ts";
-import { runTradeSteps, setupTradeCompany } from "../../support/textbook-trade.ts";
+import { setupTradeCompany } from "../../support/textbook-trade.ts";
+import { runTradeSteps } from "../../support/textbook-trade-steps.ts";
 import { expectTradeResults } from "../../support/textbook-trade-expect.ts";
 
 const { month } = sample.company;

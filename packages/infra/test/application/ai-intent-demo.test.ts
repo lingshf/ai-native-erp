@@ -110,7 +110,7 @@ it("scripts the FA-2 purchase only for the exact teaching prompt", () => {
       { code: "YUANSHAN", name: "远山纸业", sides: ["AP"] },
     ],
     products: [
-      { code: "NOTEBOOK", name: "笔记本", type: "goods", sides: ["AP", "AR"], taxCode: null },
+      { code: "NOTEBOOK", name: "笔记本", type: "stock", sides: ["AP", "AR"], taxCode: null },
     ],
   } as unknown as AiIntentContext;
   const answer = (prompt: string) => JSON.parse(demoIntentAnswer(prompt, context));
@@ -132,4 +132,33 @@ it("scripts the FA-2 purchase only for the exact teaching prompt", () => {
     "向远山纸业赊购笔记本 100 本，单价 10 元",
   ])
     expect(answer(prompt), prompt).not.toMatchObject(fa2);
+});
+
+// FAMA-05 (D859): the exact prompt fires 200×10 only when the company has 远山纸业 (AP) and 笔记本 (stock, AP).
+it("does not script the FA-2 purchase without its supplier and stock product", () => {
+  const prompt = "向远山纸业赊购笔记本 200 本，单价 10 元";
+  const vendor = { code: "YUANSHAN", name: "远山纸业", sides: ["AP"] };
+  const notebook = {
+    code: "NOTEBOOK",
+    name: "笔记本",
+    type: "stock",
+    sides: ["AP"],
+    taxCode: null,
+  };
+  const unrelated = {
+    parties: [{ code: "V2", name: "Fictional", sides: ["AP"] }],
+    products: [{ code: "PENCIL", name: "Pencil", type: "stock", sides: ["AP"], taxCode: null }],
+  };
+  const contexts = {
+    unrelated,
+    "no supplier": { ...unrelated, products: [notebook] },
+    "no product": { ...unrelated, parties: [vendor] },
+    "supplier not AP": { parties: [{ ...vendor, sides: ["AR"] }], products: [notebook] },
+    "product not stock": { parties: [vendor], products: [{ ...notebook, type: "service" }] },
+  };
+  for (const [label, context] of Object.entries(contexts)) {
+    const answer = JSON.parse(demoIntentAnswer(prompt, context as unknown as AiIntentContext));
+    expect(answer, label).not.toMatchObject({ lines: [{ quantity: "200", unitPrice: "10" }] });
+    expect(answer.explanation, label).not.toContain("FA-2");
+  }
 });
