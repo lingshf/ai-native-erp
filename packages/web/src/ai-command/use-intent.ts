@@ -1,0 +1,90 @@
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { aiStatusSchema, type AiStatusDto } from "@erp/core/contracts/ai-assistant";
+import { aiIntentResultSchema, type AiIntentResultDto } from "@erp/core/contracts/ai-intent";
+import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
+import { masterRequest } from "../master-data-client.ts";
+
+const thisMonth = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+};
+
+/**
+ * AI-02 (D850): the command bar state. The status is read once per opening; until it answers, or if
+ * it fails, the bar is not ready. The company defaults to the page's `?company=`, else the first.
+ */
+export function useIntent() {
+  const [params] = useSearchParams();
+  const [status, setStatus] = useState<AiStatusDto | "failed">();
+  const [companies, setCompanies] = useState<CompanyDto[]>([]);
+  const [company, setCompany] = useState(params.get("company") ?? "");
+  const [month, setMonth] = useState(thisMonth);
+  const [prompt, setPrompt] = useState("");
+  const [result, setResult] = useState<AiIntentResultDto | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<unknown>();
+  const active = useRef<AbortController | null>(null);
+  useEffect(() => {
+    masterRequest("/api/v1/ai/status", aiStatusSchema).then(setStatus, () => setStatus("failed"));
+    masterRequest("/api/v1/companies?limit=100", companiesPageSchema).then((page) => {
+      setCompanies(page.items);
+      setCompany(
+        (code) => page.items.find((item) => item.code === code)?.code ?? page.items[0]?.code ?? "",
+      );
+    }, setError);
+    return () => active.current?.abort();
+  }, []);
+  const provider = typeof status === "object" ? status.provider : undefined;
+  const ready = typeof status === "object" && status.modes.includes("intent");
+  const monthValid = /^\d{4}-\d\d$/u.test(month);
+  async function send() {
+    if (active.current || !ready || !company || !monthValid || !prompt.trim()) return;
+    const controller = new AbortController();
+    active.current = controller;
+    setPending(true);
+    setError(undefined);
+    setResult(null);
+    try {
+      const body = { company, month, prompt };
+      const value = await masterRequest("/api/v1/ai/intent", aiIntentResultSchema, {
+        method: "POST",
+        body,
+        signal: controller.signal,
+      });
+      if (active.current === controller) setResult(value);
+    } catch (failure) {
+      if (active.current === controller) setError(failure);
+    } finally {
+      if (active.current === controller) {
+        active.current = null;
+        setPending(false);
+      }
+    }
+  }
+  function cancel() {
+    active.current?.abort();
+    active.current = null;
+    setPending(false);
+  }
+  return {
+    provider,
+    loading: status === undefined,
+    off: status !== undefined && !ready,
+    ready,
+    sendable: ready && !pending && !!company && monthValid && !!prompt.trim(),
+    companies,
+    company,
+    setCompany,
+    month,
+    setMonth,
+    prompt,
+    setPrompt,
+    result,
+    pending,
+    error,
+    send,
+    cancel,
+  };
+}
+export type IntentState = ReturnType<typeof useIntent>;

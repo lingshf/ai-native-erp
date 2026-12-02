@@ -1,7 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { App } from "../src/App.tsx";
-import { preferenceStorageKey } from "../src/ui/index.ts";
+import { label, preferenceStorageKey } from "../src/ui/index.ts";
+
+// AI-02 (D850): the resident appbar "✦ Ask AI" entry is the only button; the report itself has none.
+const onlyAskAi = () =>
+  expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
+    `✦ ${label("zh", "ai.ask")}`,
+  ]);
 
 test.for(["red", "green"])(
   "migration is read-only and localized with keyboard-native disclosure (%s)",
@@ -57,7 +63,7 @@ test.for(["red", "green"])(
     expect(summary.tagName).toBe("SUMMARY");
     summary.focus();
     expect(document.activeElement).toBe(summary);
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    onlyAskAi();
     fireEvent.change(screen.getByLabelText("语言"), { target: { value: "en" } });
     expect(screen.getByText("Awaiting confirmation")).toBeTruthy();
     expect(document.querySelector(".workspace")?.getAttribute("data-theme")).toBe(theme);
@@ -161,7 +167,7 @@ test("migration details show key-value tables with non-color mismatch marks, raw
   expect(await screen.findByText("差异 · counts · teaching:journals")).toBeTruthy();
   expect(screen.getByText(tip)).toBeTruthy();
   expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("迁移核对");
-  expect(screen.queryAllByRole("button")).toHaveLength(0);
+  onlyAskAi();
 
   const [counts, trade, draft, check, balance] = [
     ...document.querySelectorAll<HTMLDetailsElement>("main details"),

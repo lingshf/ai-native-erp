@@ -1,0 +1,56 @@
+/* AI-02 命令栏（D850）：随懒加载 chunk 加载；颜色、间距只取主题变量，红 / 绿主题与中英文无需单独规则。
+   宽 min(94vw, 720px)，390 px 下不超过视口；内容超出时对话框自身纵向滚动。 */
+.ai-command {
+  width: min(94vw, 720px);
+  max-height: 85vh;
+  overflow: auto;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-3);
+}
+.ai-command > *,
+.ai-command form > * {
+  margin: 0 0 var(--space-3);
+}
+.ai-command > header,
+.ai-command .ai-result > header,
+.ai-command-context,
+.ai-command-examples,
+.ai-command-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ai-command > header h2 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.ai-command-context label,
+.ai-command-prompt {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.ai-command-context label {
+  flex: 1 1 160px;
+}
+.ai-command-prompt input {
+  width: 100%;
+}
+.ai-command .ai-result {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.ai-command .ai-result > * {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
