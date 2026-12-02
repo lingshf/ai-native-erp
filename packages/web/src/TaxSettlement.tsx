@@ -7,6 +7,7 @@ import { PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import type { Preferences } from "./ui/index.ts";
 import { taxText } from "./ui/tax-labels.ts";
 import { TaxWorkspace } from "./tax/tax-workspace.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 
 /** TAX-04: the monthly tax settlement of one company (tax design §7). */
 export function TaxSettlement({ preferences }: { preferences: Preferences }) {
@@ -20,7 +21,7 @@ export function TaxSettlement({ preferences }: { preferences: Preferences }) {
       masterRequest("/api/v1/companies?limit=100", companiesPageSchema, { signal }),
   });
   const rows = companies.data?.items ?? [];
-  const company = rows.find((row) => row.code === (params.get("company") ?? rows[0]?.code));
+  const company = activeCompany(rows, params.get("company"));
   const page = company && {
     company,
     t,
@@ -31,20 +32,14 @@ export function TaxSettlement({ preferences }: { preferences: Preferences }) {
       <PageHeader
         title={t("tax.title")}
         context={
-          <div className="field">
-            <label htmlFor="tax-company">{t("master.company")}</label>
-            <select
-              id="tax-company"
-              value={company?.code ?? ""}
-              onChange={(event) => setParams({ company: event.target.value })}
-            >
-              {rows.map((row) => (
-                <option key={row.code} value={row.code}>
-                  {row.code} · {row.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CompanySwitcher
+            id="tax-company"
+            label={t("master.company")}
+            language={language}
+            companies={rows}
+            value={company?.code ?? ""}
+            onChange={(code) => setParams({ company: code })}
+          />
         }
       />
       <TeachingTip teaching={teaching} title={t("tax.teachingTitle")}>

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import {
   tradeActionCommandSchema,
   tradeActionConfirmSchema,
@@ -250,7 +251,9 @@ describe("typed trade adjustments", () => {
     const mount = () =>
       render(
         <QueryClientProvider client={client}>
-          <TradeAdjustments preferences={{ language: "zh", theme: "red", teaching: false }} />
+          <MemoryRouter>
+            <TradeAdjustments preferences={{ language: "zh", theme: "red", teaching: false }} />
+          </MemoryRouter>
         </QueryClientProvider>,
       );
     const reads = () =>

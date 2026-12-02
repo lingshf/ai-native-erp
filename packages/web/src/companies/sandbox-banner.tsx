@@ -5,6 +5,9 @@ import type { Language } from "../ui/index.ts";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import { masterRequest } from "../master-data-client.ts";
 
+// FAMA-02c: App.tsx loads the app-bar switch through this module, so both share one chunk.
+export { AppCompanySwitch } from "./app-company-switch.tsx";
+
 /**
  * Every company, a page of 100 at a time; shares its cache with the other pages' company lists.
  * Lives beside the banner (which is on every page) so the companies page reuses the banner's chunk

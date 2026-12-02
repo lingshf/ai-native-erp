@@ -131,7 +131,7 @@ it("AC2: another company's candidate is discarded with a notice and the form sta
   serveInvoices();
   offerAiHandoff({ company: "B", page: "tradeInvoices", command: candidate("AP", "USD", "B") });
   render(<App />);
-  expect(await screen.findByText("AI 内容属于另一家公司，已丢弃。")).toBeTruthy();
+  expect(await screen.findByText("候选属于另一家公司，已丢弃。")).toBeTruthy();
   expect(field(t("tinv.party")).value).toBe("");
   expect(screen.queryByText(filledBar)).toBeNull();
 });

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
 import { tradePageSchema, tradeKindSchema, type TradeDto } from "@erp/core/contracts/trade-master";
@@ -17,6 +18,7 @@ import {
   type TradeKind,
 } from "./trade-master/trade-master-types.ts";
 import "./pages/master.css";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 
 const tradeKinds = tradeKindSchema.options;
 function useTradeLeaveGuard(guard: EditorGuard, discard: string) {
@@ -69,7 +71,9 @@ function Notice({ error, retry, t }: { error: unknown; retry: () => void; t: T }
 }
 export function TradeMaster({ preferences }: { preferences: Preferences }) {
   const t: T = (key) => label(preferences.language, key);
-  const [selected, setSelected] = useState("");
+  // FAMA-02c (D842): the company lives in the address, so the app bar and links follow it.
+  const [params, setParams] = useSearchParams();
+  const setSelected = (code: string) => setParams({ company: code });
   const [kind, setKind] = useState<TradeKind>("tradeParty");
   const [search, setSearch] = useState("");
   const [guard, setGuard] = useState(idleGuard);
@@ -87,31 +91,25 @@ export function TradeMaster({ preferences }: { preferences: Preferences }) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const rows = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const company = rows.find((row) => row.code === (selected || rows[0]?.code));
+  const company = activeCompany(rows, params.get("company"));
   return (
     <section className="page ui-master trade-master">
       <PageHeader
         title={t("trade.title")}
         context={
           <>
-            <div className="field">
-              <label htmlFor="trade-company">{t("master.company")}</label>
-              <select
-                id="trade-company"
-                disabled={guard.open}
-                value={company?.code ?? ""}
-                onChange={(event) => {
-                  setSelected(event.target.value);
-                  setSearch("");
-                }}
-              >
-                {rows.map((row) => (
-                  <option key={row.code} value={row.code}>
-                    {row.code} · {row.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CompanySwitcher
+              id="trade-company"
+              label={t("master.company")}
+              language={preferences.language}
+              companies={rows}
+              value={company?.code ?? ""}
+              disabled={guard.open}
+              onChange={(code) => {
+                setSelected(code);
+                setSearch("");
+              }}
+            />
             {companies.hasNextPage && (
               <button
                 type="button"

@@ -8,38 +8,8 @@ import { nextAddress } from "./inventory/inventory-link.ts";
 import type { PageState } from "./inventory/paged.tsx";
 import { InventoryWorkspace } from "./inventory/inventory-workspace.tsx";
 import { useCompanies } from "./inventory/use-inventory.ts";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 import "./pages/inventory.css";
-
-function CompanySelect({
-  t,
-  value,
-  codes,
-  onChange,
-}: {
-  t: InventoryText;
-  value: string;
-  codes: readonly { code: string; name: string }[];
-  onChange: (code: string) => void;
-}) {
-  return (
-    <div className="field">
-      <label htmlFor="inv-company">{t("master.company")}</label>
-      <select id="inv-company" value={value} onChange={(event) => onChange(event.target.value)}>
-        {/* An unknown company in the address selects this, so picking any real one fires change. */}
-        {value === "" && (
-          <option value="" disabled>
-            {t("inv.company.choose")}
-          </option>
-        )}
-        {codes.map((row) => (
-          <option key={row.code} value={row.code}>
-            {row.code} · {row.name}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
 
 /** Loading, failure with retry, and a company code from the address that does not exist. */
 function CompaniesStatus({
@@ -83,7 +53,7 @@ export function Inventory({ preferences }: { preferences: Preferences }) {
   const [params, setParams] = useSearchParams();
   const { pages: companies, rows } = useCompanies();
   const asked = params.get("company");
-  const company = rows.find((row) => row.code === (asked ?? rows[0]?.code));
+  const company = activeCompany(rows, asked);
   const switchTo = (code: string) => {
     const next = nextAddress({ company: code, product: null });
     next.delete("count");
@@ -98,7 +68,16 @@ export function Inventory({ preferences }: { preferences: Preferences }) {
         title={t("inv.title")}
         description={t("inv.description")}
         context={
-          <CompanySelect t={t} value={company?.code ?? ""} codes={rows} onChange={switchTo} />
+          // An unknown company in the address selects the placeholder, so any real one fires change.
+          <CompanySwitcher
+            id="inv-company"
+            label={t("master.company")}
+            language={preferences.language}
+            companies={rows}
+            value={company?.code ?? ""}
+            onChange={switchTo}
+            placeholder={t("inv.company.choose")}
+          />
         }
       />
       <TeachingTip teaching={preferences.teaching} title={t("inv.teachingTitle")}>

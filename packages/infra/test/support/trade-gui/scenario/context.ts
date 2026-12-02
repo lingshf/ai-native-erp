@@ -147,6 +147,13 @@ function poster(page: Page, button: Button, failures: string[]) {
   };
 }
 
+/** FAMA-02c (D858): menu links keep the open company, so the expected hash carries its `?company=`. */
+export function menuHash(page: Page, path: string) {
+  const [, query = ""] = new URL(page.url()).hash.split("?");
+  const company = new URLSearchParams(query).get("company");
+  return company === null ? `#/${path}` : `#/${path}?company=${encodeURIComponent(company)}`;
+}
+
 /** Keyboard navigation through the menu, once no financial operation is still running. */
 function navigator({ page, language, log, name }: ContextOptions) {
   return async function navigate(path: NavigatePath) {
@@ -159,8 +166,9 @@ function navigator({ page, language, log, name }: ContextOptions) {
         },
       )
       .toBe(0);
-    await activate(page, page.locator(`nav a[href="#/${path}"]`));
-    await page.waitForURL((url) => url.hash === `#/${path}`);
+    const hash = menuHash(page, path);
+    await activate(page, page.locator(`nav a[href="${hash}"]`));
+    await page.waitForURL((url) => url.hash === hash);
     await page.waitForFunction(targetPageShown, navigateTitle(language, path));
     await page.locator("main h2").waitFor();
     if (log) log("navigated", { test: name, path, ...(await pageState(page)) });

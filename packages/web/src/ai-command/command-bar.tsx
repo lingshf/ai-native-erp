@@ -35,13 +35,13 @@ export default function CommandBar({ language, close }: { language: Language; cl
   }, [intent.ready]);
   function fill(candidate: Candidate) {
     const company = intent.resultCompany;
-    if (!company) return;
+    // A candidate is filled only into the company it was asked for (FAMA-02c, D842).
+    if (!company || company !== intent.company) return;
     const path = candidate.kind === "journal" ? "/journals" : "/trade-invoices";
-    const shown = new URLSearchParams(here.search).get("company") ?? intent.companies[0]?.code;
     // The open editor of the same page and company takes it in place, asking there before replacing
     // (once) and keeping the address and history; any other target leaves this page, so its guard
     // asks first, and a cancel or busy page stays put (D853).
-    const samePage = here.pathname === path && shown === company;
+    const samePage = here.pathname === path && intent.company === company;
     if (!samePage && !mayLeaveGuarded()) return close();
     if (candidate.kind === "journal")
       offerAiHandoff({ company, page: "journals", draft: candidate.command });
@@ -83,6 +83,7 @@ export default function CommandBar({ language, close }: { language: Language; cl
       />
       {intent.pending && <AiStatusBar>{t("ai.pending")}</AiStatusBar>}
       {intent.error !== undefined && <AiErrorBar t={t} error={intent.error} />}
+      {intent.foreign && <AiStatusBar>{text.foreign}</AiStatusBar>}
       {intent.result && (
         <IntentResult
           result={intent.result}
@@ -117,20 +118,10 @@ function IntentForm({ intent, language, t, input, sendLabel }: FormProps) {
       }}
     >
       <div className="ai-command-context">
-        <label>
+        <p>
           {text.company}
-          <select
-            disabled={locked}
-            value={intent.company}
-            onChange={(event) => intent.setCompany(event.target.value)}
-          >
-            {intent.companies.map((item) => (
-              <option key={item.code} value={item.code}>
-                {item.code} · {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
+          <strong>{intent.company || "—"}</strong>
+        </p>
         <label>
           {text.month}
           <input

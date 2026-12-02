@@ -95,6 +95,8 @@
   align-items: center;
   gap: var(--space-2);
 }
+/* FAMA-02c（D858）：顶栏“当前公司”与偏好下拉框同外观。 */
+.appbar-company label,
 .appbar-prefs label {
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
@@ -102,6 +104,7 @@
 }
 /* AI-02 应用栏“✦ 问 AI”按钮（D851）与顶栏下拉框同外观。 */
 .appbar-ai,
+.appbar-company select,
 .appbar-prefs select {
   width: auto;
   max-width: 100%;
@@ -117,6 +120,7 @@
   padding: 0 var(--space-2);
   cursor: pointer;
 }
+.appbar-company select option,
 .appbar-prefs select option {
   color: var(--color-text);
   background: var(--color-surface);
@@ -142,6 +146,7 @@
     --control-h: 44px;
   }
   .appbar-ai,
+  .appbar-company select,
   .appbar-prefs select {
     min-width: 44px;
     height: 44px;
@@ -263,12 +268,17 @@ main {
   }
   /* AI-02（D851）：加入“✦”按钮后 en 顶栏不够宽，允许偏好下拉框收缩（原生下拉框截断文字）。 */
   .appbar-pref,
+  .appbar-company select,
   .appbar-prefs select {
     min-width: 0;
+  }
+  .appbar-company {
+    flex-shrink: 1;
   }
   /* 窄屏只显示品牌图标与“✦”；标题和按钮文字视觉隐藏但仍在无障碍树中（不用 display/visibility） */
   .appbar h1,
   .appbar-ai span,
+  .appbar-company label,
   .appbar-prefs label:not(.checkbox-label),
   .appbar-prefs .checkbox-label > span {
     position: absolute;

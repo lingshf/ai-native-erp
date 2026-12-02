@@ -1,4 +1,6 @@
 import type { CompanyDto } from "@erp/core/contracts/master-data";
+import type { Language } from "../ui/index.ts";
+import { CompanySwitcher } from "../companies/company-switcher.tsx";
 import { LoadMoreButton } from "./load-more-button.tsx";
 import type { T } from "./types.ts";
 
@@ -10,6 +12,7 @@ export function CompanySelector({
   onSelect,
   onLoadMore,
   t,
+  language,
 }: {
   items: CompanyDto[];
   company: CompanyDto | undefined;
@@ -18,24 +21,19 @@ export function CompanySelector({
   onSelect: (code: string) => void;
   onLoadMore: () => void;
   t: T;
+  language: Language;
 }) {
   return (
     <>
-      <div className="field">
-        <label htmlFor="ledger-company">{t("master.company")}</label>
-        <select
-          id="ledger-company"
-          disabled={locked}
-          value={company?.code ?? ""}
-          onChange={(event) => onSelect(event.target.value)}
-        >
-          {items.map((item) => (
-            <option key={item.code} value={item.code}>
-              {item.code} · {item.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <CompanySwitcher
+        id="ledger-company"
+        label={t("master.company")}
+        language={language}
+        companies={items}
+        value={company?.code ?? ""}
+        disabled={locked}
+        onChange={onSelect}
+      />
       {hasNextPage && <LoadMoreButton onClick={onLoadMore} t={t} />}
     </>
   );

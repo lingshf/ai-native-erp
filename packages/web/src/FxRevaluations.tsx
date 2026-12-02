@@ -13,6 +13,7 @@ import type { Scope } from "./fx-revaluation/revaluation-api.ts";
 import { Problem } from "./fx-revaluation/revaluation-problem.tsx";
 import { RunSection, scopes } from "./fx-revaluation/run-section.tsx";
 import { SettingsSection } from "./fx-revaluation/settings-section.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 
 /** The local calendar day: "today" for the settings in effect and the default revaluation date. */
 function localToday() {
@@ -68,26 +69,20 @@ export function FxRevaluations({ preferences }: { preferences: Preferences }) {
       masterRequest("/api/v1/companies?limit=100", companiesPageSchema, { signal }),
   });
   const rows = companies.data?.items ?? [];
-  const company = rows.find((row) => row.code === (params.get("company") ?? rows[0]?.code));
+  const company = activeCompany(rows, params.get("company"));
   return (
     <section className="page">
       <PageHeader
         title={t("fx.revaluation.title")}
         context={
-          <div className="field">
-            <label htmlFor="fxr-company">{t("master.company")}</label>
-            <select
-              id="fxr-company"
-              value={company?.code ?? ""}
-              onChange={(event) => setParams({ company: event.target.value })}
-            >
-              {rows.map((row) => (
-                <option key={row.code} value={row.code}>
-                  {row.code} · {row.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CompanySwitcher
+            id="fxr-company"
+            label={t("master.company")}
+            language={language}
+            companies={rows}
+            value={company?.code ?? ""}
+            onChange={(code) => setParams({ company: code })}
+          />
         }
       />
       <TeachingTip teaching={teaching} title={t("fx.teachingTitle")}>

@@ -4,6 +4,7 @@ import type { CvpInputsDto } from "@erp/core/contracts/management-accounting";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import { useCompanyPages } from "../companies/sandbox-banner.tsx";
 import { CompanySelector } from "../ledger-reports/company-selector.tsx";
+import { activeCompany, missingCompany } from "../companies/company-switcher.tsx";
 import { ledgerT } from "../ledger-reports/types.ts";
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
@@ -25,8 +26,15 @@ export function Cvp({ preferences }: { preferences: Preferences }) {
   const [params, setParams] = useSearchParams();
   const companies = useCompanyPages();
   const items = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const company = items.find((item) => item.code === params.get("company")) ?? items[0];
+  const asked = params.get("company");
+  const company = activeCompany(items, asked);
   if (companies.isPending) return <p role="status">{t("master.loading")}</p>;
+  if (companies.isSuccess && !company && asked !== null)
+    return (
+      <MessageBar tone="danger" role="alert">
+        {missingCompany(language, asked)}
+      </MessageBar>
+    );
   if (companies.isError || !company)
     return (
       <MessageBar tone="danger" role="alert">
@@ -45,6 +53,7 @@ export function Cvp({ preferences }: { preferences: Preferences }) {
       onSelect={(code) => setParams({ company: code })}
       onLoadMore={() => void companies.fetchNextPage()}
       t={ledgerT(language)}
+      language={language}
     />
   );
   return (

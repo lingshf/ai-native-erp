@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider, type InfiniteData } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import {
   tradeSettlementCommandSchema,
   tradeSettlementConfirmSchema,
@@ -208,7 +209,9 @@ describe("trade payments and receipts", () => {
     const mount = () =>
       render(
         <QueryClientProvider client={client}>
-          <TradeSettlements preferences={{ language: "zh", theme: "red", teaching: false }} />
+          <MemoryRouter>
+            <TradeSettlements preferences={{ language: "zh", theme: "red", teaching: false }} />
+          </MemoryRouter>
         </QueryClientProvider>,
       );
     const reads = () =>
@@ -427,7 +430,9 @@ describe("TLIST-06 refresh the open items", () => {
     client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={client}>
-        <TradeSettlements preferences={{ language, theme: "red", teaching: false }} />
+        <MemoryRouter>
+          <TradeSettlements preferences={{ language, theme: "red", teaching: false }} />
+        </MemoryRouter>
       </QueryClientProvider>,
     );
   };
@@ -581,7 +586,9 @@ describe("TSET-01 selected items no longer open", () => {
     client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     return render(
       <QueryClientProvider client={client}>
-        <TradeSettlements preferences={{ language, theme: "red", teaching: false }} />
+        <MemoryRouter>
+          <TradeSettlements preferences={{ language, theme: "red", teaching: false }} />
+        </MemoryRouter>
       </QueryClientProvider>,
     );
   }

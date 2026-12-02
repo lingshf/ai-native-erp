@@ -23,7 +23,7 @@ export function PeriodClose({ preferences }: { preferences: Preferences }) {
       <PageHeader
         title={t("close.title")}
         description={t("close.description")}
-        context={<PeriodPicker t={t} selection={selection} />}
+        context={<PeriodPicker t={t} language={preferences.language} selection={selection} />}
       />
       <MessageBar tone="info">{t("close.note")}</MessageBar>
       {error && <PeriodLoadError t={t} companies={companies} periods={periods} />}

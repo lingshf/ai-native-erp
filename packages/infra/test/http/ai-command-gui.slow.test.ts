@@ -1,6 +1,7 @@
 // AI-02 AC11/AC12 (D851): the Ctrl+K command bar in real Chrome. Off: only the setup guide, input
 // disabled, Esc returns focus. Demo: badge and examples; a candidate is bound to the company and
-// month it was asked for; the journal example fills a new unsaved
+// month it was asked for (FAMA-02c, D842: the bar shows the workspace company read-only, and a
+// switch under an open bar says "候选属于另一家公司"); the journal example fills a new unsaved
 // journal (leave guard asks, a reload drops the hand-off); saving goes through the normal save and
 // preview with the dimensions left empty. AI-03 invoice fills: ai-invoice-fill-gui.slow.test.ts.
 import { join } from "node:path";
@@ -59,16 +60,24 @@ test("off: Ctrl+K shows only the setup guide with the input disabled; Esc return
 test("demo: a candidate stays with its company; switching company or month discards it", async () => {
   await runCase(zhRed("ai-command-scope"), async (page, t) => {
     await openBar(page, demo, t);
-    const select = bar(page).getByRole("combobox", { name: text.company });
+    // The company follows the address (as Back or Forward would change it) and is not a choice here.
+    assert.equal(await bar(page).getByRole("combobox").count(), 0);
+    await visible(bar(page).getByText(`${text.company}DEFAULT`));
+    const goTo = (code: string) =>
+      page.evaluate((value) => {
+        location.hash = `#/journals?company=${value}`;
+      }, code);
     const month = bar(page).getByLabel(text.month, { exact: true });
     const fill = () => button(bar(page), text.fill);
-    for (const [change, restore] of [
-      [() => select.selectOption("B"), () => select.selectOption("DEFAULT")],
-      [() => month.fill("2026-02"), () => month.fill("2026-01")],
-    ] as const) {
+    const switches = [
+      { change: () => goTo("B"), restore: () => goTo("DEFAULT"), notice: true },
+      { change: () => month.fill("2026-02"), restore: () => month.fill("2026-01"), notice: false },
+    ];
+    for (const { change, restore, notice } of switches) {
       await ask(page, examples[0], text.journal);
       await change();
-      assert.equal(await fill().count(), 0);
+      await fill().waitFor({ state: "detached" });
+      if (notice) await visible(bar(page).getByText(text.foreign));
       await restore();
       assert.equal(await fill().count(), 0);
     }

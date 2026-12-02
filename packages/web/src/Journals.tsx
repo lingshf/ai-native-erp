@@ -7,6 +7,7 @@ import { masterRequest } from "./master-data-client.ts";
 import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { CompanyJournals } from "./journals/company-journals.tsx";
 import type { T } from "./journals/dialogs.tsx";
+import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 export function Journals({ preferences }: { preferences: Preferences }) {
   const [params, setParams] = useSearchParams();
   const t: T = (key) => label(preferences.language, key);
@@ -23,7 +24,7 @@ export function Journals({ preferences }: { preferences: Preferences }) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const items = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const company = items.find((item) => item.code === (params.get("company") ?? items[0]?.code));
+  const company = activeCompany(items, params.get("company"));
   return (
     <section className="page journals">
       <PageHeader
@@ -31,21 +32,15 @@ export function Journals({ preferences }: { preferences: Preferences }) {
         description={t("journal.description")}
         context={
           <>
-            <div className="field">
-              <label htmlFor="journal-company">{t("master.company")}</label>
-              <select
-                id="journal-company"
-                disabled={locked}
-                value={company?.code ?? ""}
-                onChange={(event) => setParams({ company: event.target.value })}
-              >
-                {items.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.code} · {item.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CompanySwitcher
+              id="journal-company"
+              label={t("master.company")}
+              language={preferences.language}
+              companies={items}
+              value={company?.code ?? ""}
+              disabled={locked}
+              onChange={(code) => setParams({ company: code })}
+            />
             {companies.hasNextPage && (
               <button
                 type="button"

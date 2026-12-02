@@ -9,6 +9,7 @@ import { CompanyReports } from "./ledger-reports/company-reports.tsx";
 import { CompanySelector } from "./ledger-reports/company-selector.tsx";
 import { ErrorBox } from "./ledger-reports/error-box.tsx";
 import { ledgerT } from "./ledger-reports/types.ts";
+import { activeCompany } from "./companies/company-switcher.tsx";
 import "./pages/ledger.css";
 export function LedgerReports({ preferences }: { preferences: Preferences }) {
   const [params, setParams] = useSearchParams(),
@@ -30,8 +31,9 @@ export function LedgerReports({ preferences }: { preferences: Preferences }) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const items = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const code = params.get("company") ?? items[0]?.code;
-  const company = items.find((item) => item.code === code);
+  const asked = params.get("company");
+  const company = activeCompany(items, asked);
+  const code = company?.code ?? asked;
   const scope = `${code}:${location.pathname}:${params.get("watermark")}:${params.get("accountRevision")}`;
   const conflict = failedSnapshot?.scope === scope ? failedSnapshot.error : null;
   const setConflict = useCallback(
@@ -52,6 +54,7 @@ export function LedgerReports({ preferences }: { preferences: Preferences }) {
             onSelect={(value) => setParams({ company: value })}
             onLoadMore={() => void companies.fetchNextPage()}
             t={t}
+            language={preferences.language}
           />
         }
       />
@@ -62,7 +65,7 @@ export function LedgerReports({ preferences }: { preferences: Preferences }) {
       {companies.isError && (
         <ErrorBox error={companies.error} retry={() => void companies.refetch()} t={t} />
       )}
-      {code && !company && !companies.isPending && !companies.hasNextPage && (
+      {asked !== null && !company && !companies.isPending && !companies.hasNextPage && (
         <MessageBar tone="danger" role="alert">
           {t("ledger.invalid")}
         </MessageBar>
