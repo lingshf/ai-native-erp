@@ -189,7 +189,10 @@
   "packages/web/test/inventory-counts.test.tsx": 1650,
   "packages/web/test/inventory-counts-rejection.test.tsx": 25,
   "packages/web/test/inventory-counts-date.test.tsx": 1100,
-  "packages/infra/test/http/fx-revaluation-gui.slow.test.ts": 9000,
+  "packages/infra/test/http/fx-revaluation-gui.slow.test.ts": 14000,
   "packages/web/test/fx-revaluations-run.test.tsx": 2900,
+  "packages/infra/test/fx-ageing-accounting.test.ts": 1800,
+  "packages/infra/test/http/fx-ageing-accounting.test.ts": 3500,
+  "packages/web/test/fx-ageing-accounting.test.tsx": 1100,
   "packages/web/test/fx-revaluations.test.tsx": 2700
 }

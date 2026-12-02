@@ -208,6 +208,7 @@ describe("trade invoices on real SQLite", () => {
         overdue91Plus: 0,
         creditGrossMinor: 1000,
         advanceGrossMinor: 500,
+        accGrossMinor: 9697,
       },
     ]);
     const first = await current(command.documentId);
@@ -323,6 +324,7 @@ describe("trade invoices on real SQLite", () => {
         overdue91Plus: 100,
         creditGrossMinor: 0,
         advanceGrossMinor: 0,
+        accGrossMinor: 800,
       },
     ]);
   });

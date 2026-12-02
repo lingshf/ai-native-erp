@@ -6,6 +6,7 @@ import { masterRequest } from "./master-data-client.ts";
 import { CurrencyScaleFailure } from "./fx/currency-scale-failure.tsx";
 import { useTradeMoney } from "./trade-money.ts";
 import { label, type Preferences } from "./ui/index.ts";
+import { tradeReportFxText } from "./ui/trade-report-fx-labels.ts";
 import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { CompanySelect } from "./trade-reports/company-select.tsx";
 import { ItemDetail } from "./trade-reports/item-detail.tsx";
@@ -131,7 +132,14 @@ function CompanyReports({
       )}
       <CurrencyScaleFailure money={tradeMoney} language={preferences.language} />
       {valid && view !== "reconciliation" && !page.isError && totals && (
-        <OpenItemsView state={state} totals={totals} company={company} t={t} money={money} />
+        <OpenItemsView
+          state={state}
+          totals={totals}
+          company={company}
+          t={t}
+          fx={tradeReportFxText(preferences.language)}
+          money={money}
+        />
       )}
       {valid && view === "reconciliation" && (
         <ReconciliationView state={state} company={company} t={t} money={money} />

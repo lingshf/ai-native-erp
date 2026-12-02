@@ -141,8 +141,9 @@ describe("the reads' query plans over 10,000 items", () => {
     expect(access(page, "o")).toEqual([pageWalk]);
     expect(access(detail, "o")).toEqual([itemPoint]);
 
-    expect(sideTableAccess(aggregate)).toEqual(foreignBranch);
-    for (const plan of [page, totals, detail]) expect(sideTableAccess(plan)).toEqual([]);
+    // FX-13a (D828): the ageing page, totals and detail reuse the aggregate's foreign branch.
+    for (const plan of [aggregate, page, totals, detail])
+      expect(sideTableAccess(plan)).toEqual(foreignBranch);
   });
 });
 

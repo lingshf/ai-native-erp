@@ -21,8 +21,9 @@ const changedFrom = `FROM trade_action_items i JOIN trade_actions a
     AND json_extract(a.record,c.fullkey||'.before.itemId')=i.item_id`;
 const changedSum = (field: string) =>
   `(SELECT sum(json_extract(a.record,c.fullkey||'.before.${field}')-json_extract(a.record,c.fullkey||'.after.${field}')) ${changedFrom})`;
-// fx design §9 (FX-04): the accounting-currency balance, for reconciliation only. CASE evaluates
-// just the matching branch, so accounting-currency items never read the fx side tables.
+// fx design §9 (FX-04): the accounting-currency balance of reconciliation, which the ageing rows and
+// totals reuse (D828). CASE evaluates just the matching branch, so accounting-currency items never
+// read the fx side tables. Its values: the company, then fxBalanceValues.
 const accountingBalance = `CASE WHEN t.currency=${accountingCurrencySql} THEN t.balance_gross
   ELSE ${fxBalanceSql("t")} END balance_acc`;
 const bucket = `CASE WHEN kind<>'invoice' THEN NULL WHEN days<=0 THEN 'notDue'
@@ -66,7 +67,7 @@ function projection(
       ],
     };
   return {
-    sql: `WITH balances AS (
+    sql: `WITH ${fxLaterUnrealizedCte}, balances AS (
       SELECT b.*,b.gross_minor-coalesce(${paidSum("applied_gross_minor")},0)-coalesce(${changedSum("remainingGross")},0) balance_gross,
         b.net_minor-coalesce(${paidSum("applied_net_minor")},0)-coalesce(${changedSum("remainingNet")},0) balance_net,
         b.tax_minor-coalesce(${paidSum("applied_tax_minor")},0)-coalesce(${changedSum("remainingTax")},0) balance_tax,
@@ -76,8 +77,9 @@ function projection(
       FROM (SELECT o.*,s.kind,s.external_no,s.journal_id,j.source_ref
         FROM open_items o CROSS JOIN trade_item_sources s USING(company_id,item_id)
         JOIN journal_entries j ON j.company_id=s.company_id AND j.id=s.journal_id ${scoped}) b
-    ), aged AS (SELECT *,${bucket} FROM balances)`,
+    ), aged AS (SELECT *,${bucket},${accountingBalance} FROM balances t)`,
     values: [
+      ...fxLaterUnrealizedValues(company, cutoff),
       cutoff,
       cutoff,
       cutoff,
@@ -88,6 +90,8 @@ function projection(
       cutoff,
       ageingDate,
       ...scopeValues,
+      company,
+      ...fxBalanceValues(cutoff),
     ],
   };
 }

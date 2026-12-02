@@ -3,6 +3,7 @@ import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { TradeItemDetailDto } from "@erp/core/contracts/trade-reporting";
 import type { CompanyMoney } from "../trade-money.ts";
 import { label, type Preferences } from "../ui/index.ts";
+import { tradeReportFxText } from "../ui/trade-report-fx-labels.ts";
 function ItemDetail({
   detail,
   preferences,
@@ -30,25 +31,7 @@ function ItemDetail({
         </span>
       </header>
       <div className="body">
-        <dl className="trpt-facts">
-          {(
-            [
-              ["source", row.sourceReference],
-              [
-                "document",
-                `${row.documentId} · ${row.accountingDate} · ${row.documentDate} · ${row.controlAccount}`,
-              ],
-              ["version", `${row.version} / ${row.currentVersion}`],
-              ["gross", money(row.remainingGrossMinor)],
-              ["currentBalance", money(detail.current.remainingGross)],
-            ] as const
-          ).map(([key, value]) => (
-            <div key={key}>
-              <dt>{t(`trpt.${key}`)}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <ItemFacts detail={detail} preferences={preferences} company={company} money={tradeMoney} />
         {detail.originalDocumentId && (
           <p>
             <Link
@@ -117,6 +100,48 @@ function ItemDetail({
         </ul>
       </div>
     </section>
+  );
+}
+/** The selected item's facts; a foreign item also shows its accounting balance (FX-13a, D828). */
+function ItemFacts({
+  detail,
+  preferences,
+  company,
+  money,
+}: {
+  detail: TradeItemDetailDto;
+  preferences: Preferences;
+  company: CompanyDto;
+  money: CompanyMoney;
+}) {
+  const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
+    label(preferences.language, key);
+  const row = detail.selected;
+  const facts = [
+    ["source", row.sourceReference],
+    [
+      "document",
+      `${row.documentId} · ${row.accountingDate} · ${row.documentDate} · ${row.controlAccount}`,
+    ],
+    ["version", `${row.version} / ${row.currentVersion}`],
+    ["gross", money(row.remainingGrossMinor, row.currency)],
+    ["currentBalance", money(detail.current.remainingGross, row.currency)],
+  ] as const;
+  return (
+    <dl className="trpt-facts">
+      {facts.map(([key, value]) => (
+        <div key={key}>
+          <dt>{t(`trpt.${key}`)}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+      {row.currency !== company.currency && (
+        <div>
+          <dt>{tradeReportFxText(preferences.language)("trpt.fx.accounting", company.currency)}</dt>
+          <dd>{money(row.remainingAccGrossMinor, company.currency)}</dd>
+        </div>
+      )}
+    </dl>
   );
 }
 export { ItemDetail };

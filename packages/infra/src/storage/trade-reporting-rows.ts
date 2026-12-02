@@ -28,6 +28,7 @@ function item(row: Row): TradeReportItem {
     remainingNetMinor: integer(row.balance_net),
     remainingTaxMinor: integer(row.balance_tax),
     remainingGrossMinor: integer(row.balance_gross),
+    remainingAccGrossMinor: integer(row.balance_acc),
     overdueDays: row.kind === "invoice" ? Math.max(0, integer(row.days)) : null,
     ageingBucket:
       row.bucket === null ? null : (text(row.bucket) as TradeReportItem["ageingBucket"]),
@@ -49,6 +50,7 @@ function ageing(row: Row): TradeCurrencyAgeing {
     overdue91Plus: integer(row.overdue91Plus),
     creditGrossMinor: integer(row.creditGrossMinor),
     advanceGrossMinor: integer(row.advanceGrossMinor),
+    accGrossMinor: integer(row.accGrossMinor),
   };
 }
 

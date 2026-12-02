@@ -32,6 +32,7 @@ const selected = {
   remainingNetMinor: 7254,
   remainingTaxMinor: 943,
   remainingGrossMinor: 8197,
+  remainingAccGrossMinor: 8197,
   overdueDays: 0,
   ageingBucket: "notDue",
   controlAccount: "2100",
@@ -48,6 +49,7 @@ const totals = {
   overdue91Plus: 0,
   creditGrossMinor: 0,
   advanceGrossMinor: 0,
+  accGrossMinor: 8197,
 };
 const report = {
   company: "DEFAULT",
@@ -57,6 +59,7 @@ const report = {
   snapshot: fingerprint,
   items: [selected],
   totals: [totals],
+  accountingTotal: { currency: "CNY", grossMinor: 8197 },
   nextCursor: null,
 };
 const current = {

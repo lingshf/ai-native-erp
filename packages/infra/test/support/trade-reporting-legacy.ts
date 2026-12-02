@@ -1,44 +1,11 @@
-import { StorageError, type TradeReportingRepository } from "@erp/core/application";
-import type { TradeReportItem, TradeReportScope } from "@erp/core/domain";
-import { ageing } from "../../src/storage/trade-reporting-rows.ts";
-import type { Connection, Row } from "../../src/storage/types.ts";
+import type { TradeReportingRepository } from "@erp/core/application";
+import type { TradeReportScope } from "@erp/core/domain";
+import { ageing, integer, item, text } from "../../src/storage/trade-reporting-rows.ts";
+import type { Connection } from "../../src/storage/types.ts";
 
-function integer(value: unknown): number {
-  const number = typeof value === "bigint" ? Number(value) : value;
-  if (typeof number !== "number" || !Number.isSafeInteger(number))
-    throw new StorageError("STORAGE_FAILURE");
-  return number;
-}
-function text(value: unknown): string {
-  if (typeof value !== "string") throw new StorageError("STORAGE_FAILURE");
-  return value;
-}
-function item(row: Row): TradeReportItem {
-  return {
-    kind: text(row.kind) as TradeReportItem["kind"],
-    side: text(row.side) as TradeReportItem["side"],
-    documentId: text(row.item_id),
-    party: text(row.party_id),
-    currency: text(row.currency),
-    externalNo: text(row.external_no),
-    version: integer(row.historical_revision),
-    currentVersion: integer(row.revision),
-    accountingDate: text(row.accounting_date),
-    documentDate: text(row.document_date),
-    dueDate: row.kind === "invoice" ? text(row.due_date) : null,
-    remainingNetMinor: integer(row.balance_net),
-    remainingTaxMinor: integer(row.balance_tax),
-    remainingGrossMinor: integer(row.balance_gross),
-    overdueDays: row.kind === "invoice" ? Math.max(0, integer(row.days)) : null,
-    ageingBucket:
-      row.bucket === null ? null : (text(row.bucket) as TradeReportItem["ageingBucket"]),
-    controlAccount: text(row.control_account),
-    sourceReference: text(row.source_ref),
-    journalId: text(row.journal_id),
-  };
-}
 // Frozen pre-D51 report SQL (main b2cc1d7) used only as the comparison oracle for the optimized
 // repository: both must return identical items, totals and reconciliation rows.
+// FX-13a (D828): its ledgers are accounting-currency only, so the accounting balance is the gross.
 // Immutable action before/after differences are aggregated, never replayed into current state.
 function projection(company: string, scope: TradeReportScope, cutoff: string, ageingDate: string) {
   return {
@@ -74,7 +41,8 @@ function projection(company: string, scope: TradeReportScope, cutoff: string, ag
     ), aged AS (
       SELECT *,CASE WHEN kind<>'invoice' THEN NULL WHEN days<=0 THEN 'notDue'
         WHEN days<=30 THEN 'overdue1_30' WHEN days<=60 THEN 'overdue31_60'
-        WHEN days<=90 THEN 'overdue61_90' ELSE 'overdue91Plus' END bucket FROM balances
+        WHEN days<=90 THEN 'overdue61_90' ELSE 'overdue91Plus' END bucket,
+        balance_gross balance_acc FROM balances
     )`,
     values: [
       company,
@@ -118,7 +86,8 @@ export function legacyTradeReportingRepository(
         coalesce(sum(CASE WHEN bucket='overdue61_90' THEN balance_gross ELSE 0 END),0) overdue61_90,
         coalesce(sum(CASE WHEN bucket='overdue91Plus' THEN balance_gross ELSE 0 END),0) overdue91Plus,
         coalesce(sum(CASE WHEN kind='credit' THEN balance_gross ELSE 0 END),0) creditGrossMinor,
-        coalesce(sum(CASE WHEN kind='advance' THEN balance_gross ELSE 0 END),0) advanceGrossMinor
+        coalesce(sum(CASE WHEN kind='advance' THEN balance_gross ELSE 0 END),0) advanceGrossMinor,
+        coalesce(sum(CASE WHEN balance_gross>0 THEN balance_acc ELSE 0 END),0) accGrossMinor
         FROM aged GROUP BY currency ORDER BY currency`,
         p.values,
       );
