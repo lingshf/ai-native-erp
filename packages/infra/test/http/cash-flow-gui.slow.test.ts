@@ -68,7 +68,7 @@ test("zh/red 1440: FA-1 January ties by class and lists no voucher", async () =>
         ["cashFlow.investing", ["0.00", "12,000.00", "-12,000.00"]],
         ["cashFlow.financing", ["50,000.00", "0.00", "50,000.00"]],
       ] as const) {
-        const text = await classRow(page, table, t(name)).textContent();
+        const text = (await classRow(page, table, t(name)).textContent()) ?? "";
         for (const cell of cells) assert.match(text, new RegExp(cell.replace(/[.,]/g, "\\$&")));
       }
       await visible(page.getByText(`${t("ledger.check.cashFlow")}: ${t("ledger.pass")}`));
@@ -98,7 +98,7 @@ test("en/green 390: February's failing check links to the unclassified voucher",
       const list = page.getByRole("table", { name: t("cashFlow.unclassified"), exact: true });
       const row = list.getByRole("row", { name: /TEXTBOOK:MIX/ });
       await visible(row);
-      assert.match(await row.textContent(), /2026-02-10[\s\S]*100\.00/);
+      assert.match((await row.textContent()) ?? "", /2026-02-10[\s\S]*100\.00/);
       await visible(page.getByText(`${t("ledger.check.cashFlow")}: ${t("ledger.fail")}`));
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
