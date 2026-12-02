@@ -11,6 +11,7 @@ import {
   type InventoryBalanceDto,
 } from "@erp/core/contracts";
 import type { TradeInvoiceCommand } from "@erp/core/domain";
+import { measureCounts } from "./inventory-counts.ts";
 import { fixedId, generateInventoryFixture, subledgerMinor } from "./inventory-fixture.ts";
 import {
   INVENTORY_ACCOUNT,
@@ -36,8 +37,8 @@ const MOVEMENT_PRODUCT = 1_000;
 const PREVIEW_IDS = 10_000;
 const CONFIRM_IDS = 20_000;
 const CONFIRM_KEYS = 30_000;
-/** S1–S6 (INV-08) plus S7–S9 for the purchase and the sale direction (INV-13). */
-const SCENARIO_COUNT = 12;
+/** S1–S6 (INV-08), S7–S9 for the purchase and the sale direction (INV-13), S10–S14 (INV-19). */
+const SCENARIO_COUNT = 20;
 const output = resolve("artifacts", "ci", "inventory");
 
 type Server = Awaited<ReturnType<typeof startProduction>>;
@@ -45,9 +46,10 @@ interface Sample {
   readonly ms: number;
   readonly bytes: number;
 }
-type Scenario = ReturnType<typeof summarizeTradeSamples> & {
+type Scenario = Omit<ReturnType<typeof summarizeTradeSamples>, "budgetMs"> & {
   readonly name: string;
   readonly path: string;
+  readonly budgetMs: number | null;
   readonly responseBytes: number[];
   /** How the ledger is put back between samples, where a sample writes (INV-AC-29). */
   readonly reset?: string;
@@ -55,11 +57,18 @@ type Scenario = ReturnType<typeof summarizeTradeSamples> & {
 export type { Scenario, Server };
 export type Measure = typeof measure;
 
+/** With no budget (INV-19's 2,000-line counts) the numbers are recorded and nothing is gated. */
+function summarize(rawMs: readonly number[], budgetMs: number | null) {
+  if (budgetMs !== null) return summarizeTradeSamples(rawMs, budgetMs);
+  const stats = summarizeTradeSamples(rawMs, Number.MAX_SAFE_INTEGER);
+  return { ...stats, budgetMs: null, pass: true, d18: false };
+}
+
 /** Warm-up runs are discarded; each sample is one complete request with its assertions. */
 async function measure(
   name: string,
   path: string,
-  budgetMs: number,
+  budgetMs: number | null,
   run: (iteration: number) => Promise<Sample>,
   reset?: string,
 ): Promise<Scenario> {
@@ -71,7 +80,7 @@ async function measure(
     rawMs.push(sample.ms);
     responseBytes.push(sample.bytes);
   }
-  const summary = summarizeTradeSamples(rawMs, budgetMs);
+  const summary = summarize(rawMs, budgetMs);
   console.info(JSON.stringify({ name, ...summary, ...(reset ? { reset } : {}) }));
   return { name, path, ...summary, responseBytes, ...(reset ? { reset } : {}) };
 }
@@ -224,7 +233,9 @@ async function runScenarios(filename: string, expected: readonly ProductExpectat
     // Reads go first so they see exactly the generated fixture.
     const reads = await measureReads(server, expected);
     const posting = await measurePosting(server);
-    return [...reads, ...posting, ...(await measureReturns(server, measure, POSTING_BUDGET_MS))];
+    const returns = await measureReturns(server, measure, POSTING_BUDGET_MS);
+    const budgets = { readMs: READ_BUDGET_MS, postingMs: POSTING_BUDGET_MS };
+    return [...reads, ...posting, ...returns, ...(await measureCounts(server, measure, budgets))];
   } finally {
     await server.close();
   }
@@ -254,7 +265,8 @@ export async function runInventoryBenchmark() {
       `${output}.json`,
       JSON.stringify(
         {
-          benchmark: "INV-08/INV-13 production HTTP inventory (INV-AC-13, INV-AC-29)",
+          benchmark:
+            "INV-08/INV-13/INV-19 production HTTP inventory (INV-AC-13, INV-AC-29, INV-AC-45)",
           startedAt,
           endedAt: new Date().toISOString(),
           environment: machine(),
