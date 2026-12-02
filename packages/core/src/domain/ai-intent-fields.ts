@@ -7,6 +7,7 @@ export const isRecord = (value: unknown): value is Json =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 export const code = /^[A-Z0-9][A-Z0-9_.:-]{0,59}$/u;
 export const account = /^[1-9]\d{3}$/u;
+export const currencyCode = /^[A-Z]{3}$/u;
 export const positive = /^(?:0|[1-9]\d{0,11})(?:\.\d{1,6})?$/u;
 export const dimensionCode = /^[A-Z][A-Z0-9_]{0,31}$/u;
 export const dimensionValue = /^[A-Z0-9][A-Z0-9_-]{0,39}$/u;

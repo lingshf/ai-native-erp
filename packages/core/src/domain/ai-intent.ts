@@ -5,6 +5,7 @@ import {
   account,
   bounded,
   code,
+  currencyCode,
   dimensionCode,
   dimensionValue,
   Fields,
@@ -36,6 +37,8 @@ export interface AiIntentInvoice {
   readonly kind: "invoice";
   readonly side: IntentSide;
   readonly party: string;
+  /** D853: optional; absent means the company base currency. */
+  readonly currency?: string;
   readonly lines: readonly {
     readonly product: string;
     readonly quantity: string;
@@ -87,7 +90,7 @@ function journal(value: Json, fields: Fields): AiIntentJournal {
 }
 
 function invoice(value: Json, fields: Fields): AiIntentInvoice {
-  fields.object(value, [], ["kind", "side", "party", "lines"], ["explanation"]);
+  fields.object(value, [], ["kind", "side", "party", "lines"], ["currency", "explanation"]);
   const lines = fields.list(value.lines, ["lines"], 1, 20).map((raw, index) => {
     const path = ["lines", index];
     const line = fields.object(raw, path, ["product", "quantity", "unitPrice"]) ?? {};
@@ -101,6 +104,9 @@ function invoice(value: Json, fields: Fields): AiIntentInvoice {
     kind: "invoice",
     side: fields.oneOf(value.side, ["side"], ["AP", "AR"] as const) ?? "AP",
     party: fields.text(value.party, ["party"], 60, code) ?? "",
+    ...(value.currency != null && {
+      currency: fields.text(value.currency, ["currency"], 3, currencyCode) ?? "",
+    }),
     lines,
     explanation:
       (value.explanation != null && fields.text(value.explanation, ["explanation"], 2000)) || "",
@@ -179,7 +185,7 @@ export function intentInvoiceCommand(
     side: output.side,
     party: output.party,
     externalInvoice: `AI-${documentId}`,
-    currency: context.company.currency,
+    currency: output.currency ?? context.company.currency,
     accountingDate: date,
     documentDate: date,
     taxDate: date,
