@@ -98,6 +98,9 @@ test("x2: settings, preview, confirm and cancel by keyboard only (zh/red)", asyn
       await expect.poll(() => dialog.count()).toBe(0);
       await expect.poll(() => history(page).locator("tbody tr").count()).toBe(2);
       await expect
+        .poll(() => page.evaluate(() => document.activeElement?.getAttribute("role")))
+        .toBe("status");
+      await expect
         .poll(() => history(page).locator("tbody tr").nth(1).textContent())
         .toContain(t("fx.status.cancelled"));
     },

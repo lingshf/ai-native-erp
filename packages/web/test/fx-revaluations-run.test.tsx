@@ -76,7 +76,8 @@ describe("FX-08c history and cancel", () => {
     click(dialog, t("fx.preview"));
     expect(await dialog.findByText(t("fx.cancel.summary", { objects: 3, lines: 4 }))).toBeTruthy();
     click(dialog, t("fx.cancel.confirm"));
-    expect(await screen.findByText(t("fx.cancel.done", { runId: "R-1" }))).toBeTruthy();
+    const done = await screen.findByText(t("fx.cancel.done", { runId: "R-1" }));
+    await waitFor(() => expect(document.activeElement).toBe(done));
     expect(writes(requests, /\/R-1\/cancel$/u)[0]?.body).toEqual({
       accountingDate: "2026-07-01",
       fingerprint: cancelFingerprint,

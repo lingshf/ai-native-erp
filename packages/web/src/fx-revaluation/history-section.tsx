@@ -80,6 +80,11 @@ export function HistorySection({ t, company, money }: Props) {
   const [lines, setLines] = useState<string | null>(null);
   const [cancelling, setCancelling] = useCancelling();
   const [cancelled, setCancelled] = useState<string | null>(null);
+  const done = useRef<HTMLParagraphElement>(null);
+  // A confirmed cancel removes the row's [Cancel]; the focus goes to the outcome instead.
+  useEffect(() => {
+    if (cancelled) done.current?.focus();
+  }, [cancelled]);
   return (
     <section aria-labelledby="fxr-history">
       <h2 id="fxr-history">{t("fx.history")}</h2>
@@ -88,7 +93,11 @@ export function HistorySection({ t, company, money }: Props) {
         <Problem t={t} error={pages.error} company={company} onRetry={pages.refetch} />
       )}
       {pages.isSuccess && !runs.length && <p>{t("fx.history.none")}</p>}
-      {cancelled && <p role="status">{t("fx.cancel.done", { runId: cancelled })}</p>}
+      {cancelled && (
+        <p ref={done} role="status" tabIndex={-1}>
+          {t("fx.cancel.done", { runId: cancelled })}
+        </p>
+      )}
       {runs.length > 0 && (
         <div className="grid-wrap">
           <table className="grid" aria-labelledby="fxr-history">
