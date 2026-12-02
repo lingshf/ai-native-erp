@@ -159,7 +159,9 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
     registerReportRoutes(server, options.reports, boundary);
     registerPeriodCloseRoutes(server, options.closing, boundary);
     registerAiRoutes(server, options.assistant, boundary, options.aiProvider, !!options.aiIntent);
-    registerAiIntentRoute(server, options.aiIntent, boundary);
+    // AC9: intent is served exactly when `/ai/status` lists it; otherwise the route answers 503.
+    const intentOn = !!options.assistant && options.aiProvider !== "off";
+    registerAiIntentRoute(server, intentOn ? options.aiIntent : undefined, boundary);
     registerTradeDocumentRoutes(server, options.tradeDocs, boundary);
     registerTradeQuoteRoutes(server, options.tradeQuotes, boundary);
     registerInventoryRoutes(server, options.inventory, boundary);

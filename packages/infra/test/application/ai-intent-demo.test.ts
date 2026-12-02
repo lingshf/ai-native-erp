@@ -1,0 +1,83 @@
+import { afterEach, expect, it } from "vitest";
+import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
+import type { TradeWrite } from "@erp/core/domain";
+import { DemoAiAdapter } from "../../src/demo-ai.ts";
+import { demoIntentUnsupported } from "../../src/demo-ai-scripts.ts";
+import {
+  askIntent,
+  intentBody,
+  intentFixture,
+  recordingPort,
+  type IntentFixture,
+} from "../support/ai-intent.ts";
+import { configs } from "../support/trade-ledger.ts";
+
+// AI-02 AC8 (D850): demo mode is scripted, deterministic and reads only the prompt and the context.
+let fixture: IntentFixture | undefined;
+afterEach(async () => {
+  await fixture?.close();
+  fixture = undefined;
+});
+
+async function demo() {
+  const recorded = recordingPort(new DemoAiAdapter());
+  fixture = await intentFixture(recorded.port, "demo");
+  return { target: fixture, answers: recorded.answers };
+}
+/** Re-saves a seeded fictional party or product of company AI as inactive. */
+async function retire(target: IntentFixture, ...codes: string[]) {
+  for (const code of codes) {
+    const config = configs.find((item) => item.code === code) as TradeWrite;
+    await target.trade.save({ ...config, company: "AI", active: false, expectedRevision: 1 });
+  }
+}
+
+it("answers every intent example with a candidate, byte-identically on repeat (AC8)", async () => {
+  const { target, answers } = await demo();
+  const kinds = ["journal", "invoice", "invoice"];
+  for (const language of ["zh", "en"] as const)
+    for (const [index, prompt] of aiIntentDemoExamples[language].entries()) {
+      const first = await askIntent(target, intentBody(prompt));
+      const second = await askIntent(target, intentBody(prompt));
+      expect(first).toMatchObject({ status: "candidate", kind: kinds[index] });
+      expect(answers.at(-1)).toBe(answers.at(-2));
+      if (first.status !== "candidate" || second.status !== "candidate") continue;
+      const date = first.kind === "journal" ? first.command.date : first.command.accountingDate;
+      expect(date).toBe("2026-01-01");
+    }
+  expect(answers).toHaveLength(12);
+}, 60_000);
+
+it("lists the intent examples for any other prompt (AC8)", async () => {
+  const { target } = await demo();
+  for (const [language, prompt] of [
+    ["zh", "给客户报价 5 件"],
+    ["en", "Book payroll"],
+  ] as const)
+    expect(await askIntent(target, intentBody(prompt))).toEqual({
+      status: "unsupported",
+      reason: demoIntentUnsupported(language),
+    });
+  expect(demoIntentUnsupported("en")).toContain(aiIntentDemoExamples.en.join("; "));
+}, 60_000);
+
+it("names the missing party or product when the company has none for that side (AC8)", async () => {
+  const { target } = await demo();
+  const [, ap, ar] = aiIntentDemoExamples.zh;
+  const party = { path: ["party"], code: "required" };
+  const product = { path: ["lines", 0, "product"], code: "required" };
+  const invalid = (...issues: object[]) => ({ status: "invalid", kind: "invoice", issues });
+
+  await retire(target, "CONSULT");
+  expect(await askIntent(target, intentBody(ar)), "AR party, no AR product").toEqual(
+    invalid(product),
+  );
+  await retire(target, "C1");
+  expect(await askIntent(target, intentBody(ar)), "no AR party or product").toEqual(
+    invalid(party, product),
+  );
+  await retire(target, "V1", "V2");
+  expect(await askIntent(target, intentBody(ap)), "AP products, no AP party").toEqual(
+    invalid(party),
+  );
+}, 60_000);

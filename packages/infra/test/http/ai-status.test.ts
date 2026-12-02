@@ -2,19 +2,19 @@ import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
-import type { AiPort, AiReads } from "@erp/core/application";
+import type { AiPort } from "@erp/core/application";
 import { aiStatusSchema } from "@erp/core/contracts";
-import { composeAiAssistant } from "../../src/ai-composition.ts";
+import { composeAiAssistant, type AiModeReads } from "../../src/ai-composition.ts";
 import { createApi } from "../../src/http/index.ts";
 import { parseAiProvider, RuntimeConfigurationError } from "../../src/index.ts";
 
-const reads: AiReads = {
-  context: async () => {
-    throw new Error("unused");
-  },
-  preview: async () => {
-    throw new Error("unused");
-  },
+const unused = async (): Promise<never> => {
+  throw new Error("unused");
+};
+const reads: AiModeReads = {
+  context: unused,
+  preview: unused,
+  intent: { context: unused, journalPreview: unused, invoicePreview: unused },
 };
 const fakePort: AiPort = { complete: async () => "unused" };
 
@@ -34,6 +34,7 @@ it("composes demo without touching the copilot factory and copilot only with an 
   const demo = await composeAiAssistant({ provider: "demo" }, reads, copilot);
   expect(demo.aiProvider).toBe("demo");
   expect(demo.assistant).toBeDefined();
+  expect(demo.aiIntent).toBeDefined();
   expect(copilot).toHaveBeenCalledTimes(0);
   for (const model of [undefined, "", " ", "auto"])
     expect(await composeAiAssistant({ provider: "copilot", model }, reads, copilot)).toEqual({
@@ -64,7 +65,7 @@ async function statusOf(options: Partial<Parameters<typeof createApi>[0]>) {
 }
 
 it("reports off, copilot and demo through GET /api/v1/ai/status only", async () => {
-  const { assistant } = await composeAiAssistant({ provider: "demo" }, reads);
+  const { assistant, aiIntent } = await composeAiAssistant({ provider: "demo" }, reads);
   const cases = [
     [{}, { provider: "off", modes: [] }],
     [{ aiProvider: "demo" as const }, { provider: "off", modes: [] }],
@@ -77,12 +78,32 @@ it("reports off, copilot and demo through GET /api/v1/ai/status only", async () 
       { assistant, aiProvider: "off" as const },
       { provider: "off", modes: [] },
     ],
+    [
+      { assistant, aiIntent },
+      { provider: "copilot", modes: ["draft", "explain", "intent"] },
+    ],
+    [
+      { assistant, aiIntent, aiProvider: "demo" as const },
+      { provider: "demo", modes: ["draft", "explain", "intent"] },
+    ],
+    [
+      { assistant, aiIntent, aiProvider: "off" as const },
+      { provider: "off", modes: [] },
+    ],
   ] as const;
   for (const [options, expected] of cases) {
     const base = await statusOf(options);
     const response = await fetch(`${base}/api/v1/ai/status`);
     expect(response.status).toBe(200);
     expect(aiStatusSchema.parse(await response.json())).toEqual(expected);
+    const intent = await fetch(`${base}/api/v1/ai/intent`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ company: "AI", month: "2026-01", prompt: "x" }),
+    });
+    // AI-02 AC9: with AI off (or without the intent service) the intent route is unavailable.
+    if (expected.provider === "off" || !("aiIntent" in options))
+      expect(intent.status, JSON.stringify(options)).toBe(503);
     if (expected.provider === "demo") {
       expect((await fetch(`${base}/api/v1/ai/status?x=1`)).status).toBe(400);
       expect((await fetch(`${base}/api/v1/ai/status`, { method: "POST" })).status).toBe(405);

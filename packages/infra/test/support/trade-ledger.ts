@@ -242,7 +242,49 @@ export const orderLine = (lineId: string, quantity: string, unitPrice: string) =
   taxableCharge: "0",
 });
 
-/** Migrates `filename`, opens every 2026 period for trade, saves the control accounts and `configs`. */
+/** Opens the first `months` 2026 periods of `company` for trade and tax, saves its control accounts and `configs`. */
+export async function seedTradeMasters(
+  master: MasterDataService,
+  trade: TradeMasterService,
+  company = "DEFAULT",
+  months = 12,
+): Promise<void> {
+  for (let month = 1; month <= months; month++)
+    await master.setPeriod(
+      company,
+      `2026-${String(month).padStart(2, "0")}`,
+      1,
+      "open",
+      "Enable fictional trade",
+      true,
+      ["trade", "tax"],
+    );
+  for (const [code, category, reportGroup, controlModule] of [
+    ["2100", "LIABILITY", "payables", "AP"],
+    ["1250", "ASSET", "prepayments", "AP"],
+    ["1300", "ASSET", "receivables", "AR"],
+    ["2300", "LIABILITY", "otherLiabilities", "AR"],
+    ["1400", "ASSET", "otherAssets", "TAX"],
+    ["2200", "LIABILITY", "taxLiabilities", "TAX"],
+  ] as const) {
+    const account: AccountInput = {
+      code,
+      name: `Control ${code}`,
+      category,
+      reportGroup,
+      controlModule,
+      purpose: "control",
+      normalSide: category === "ASSET" ? "DEBIT" : "CREDIT",
+      contraOf: null,
+      active: true,
+      manualAllowed: false,
+    };
+    await master.saveAccount(company, account, 0);
+  }
+  for (const command of configs) await trade.save({ ...command, company });
+}
+
+/** Migrates `filename`, then seeds the DEFAULT company with `seedTradeMasters`. */
 export async function seedTradeTemplate(filename: string): Promise<void> {
   const storage = createSqliteStorage({ filename });
   try {
@@ -254,40 +296,7 @@ export async function seedTradeTemplate(filename: string): Promise<void> {
   const master = new MasterDataService(seedStore);
   try {
     await master.initialize(2026);
-    for (let month = 1; month <= 12; month++)
-      await master.setPeriod(
-        "DEFAULT",
-        `2026-${String(month).padStart(2, "0")}`,
-        1,
-        "open",
-        "Enable fictional trade",
-        true,
-        ["trade", "tax"],
-      );
-    for (const [code, category, reportGroup, controlModule] of [
-      ["2100", "LIABILITY", "payables", "AP"],
-      ["1250", "ASSET", "prepayments", "AP"],
-      ["1300", "ASSET", "receivables", "AR"],
-      ["2300", "LIABILITY", "otherLiabilities", "AR"],
-      ["1400", "ASSET", "otherAssets", "TAX"],
-      ["2200", "LIABILITY", "taxLiabilities", "TAX"],
-    ] as const) {
-      const account: AccountInput = {
-        code,
-        name: `Control ${code}`,
-        category,
-        reportGroup,
-        controlModule,
-        purpose: "control",
-        normalSide: category === "ASSET" ? "DEBIT" : "CREDIT",
-        contraOf: null,
-        active: true,
-        manualAllowed: false,
-      };
-      await master.saveAccount("DEFAULT", account, 0);
-    }
-    const trade = new TradeMasterService(seedStore);
-    for (const command of configs) await trade.save(command);
+    await seedTradeMasters(master, new TradeMasterService(seedStore));
   } finally {
     await seedStore.close();
   }
