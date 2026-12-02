@@ -31,6 +31,10 @@ export const interpretLabels = {
         detail:
           "你的追问（至多 500 字）、教学模式与界面语言；单价、单位变动成本、固定成本、目标利润、实际销量及由它们算出的结果。不发公司、发票、商品与科目明细。",
       },
+      insight: {
+        summary: "发送给 AI：这一条的类别、月份、笔数与金额",
+        detail: "你的追问、教学模式与界面语言。不发单据号与往来方名称。",
+      },
     },
   },
   en: {
@@ -68,6 +72,11 @@ export const interpretLabels = {
         summary: "Sent to AI: this page's five inputs and their result",
         detail:
           "Your question (up to 500 characters), the teaching flag and language; price, unit variable cost, fixed costs, target profit, actual volume and the figures calculated from them. No company, invoice, product or account detail.",
+      },
+      insight: {
+        summary: "Sent to AI: this item's category, month, count and amount",
+        detail:
+          "Your question, the teaching flag and language. No document numbers or party names.",
       },
     },
   },

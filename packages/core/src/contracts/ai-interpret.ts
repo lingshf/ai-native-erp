@@ -15,6 +15,12 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("cvp"),
     inputs: z.record(z.string().max(40), z.string().max(40)),
   }),
+  // AI-05 (D839): light too; the server accepts only a listed category and its currency.
+  z.strictObject({
+    kind: z.literal("insight"),
+    category: z.string().max(40),
+    currency: z.string().max(3).optional(),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

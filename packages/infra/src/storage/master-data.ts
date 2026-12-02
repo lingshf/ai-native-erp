@@ -12,6 +12,7 @@ import { journalRepository } from "./journals.ts";
 import { businessRepository } from "./business-events.ts";
 import { reportRepository } from "./reports.ts";
 import { managementAccountingRepository } from "./management-accounting.ts";
+import { insightsRepository } from "./insights-reads.ts";
 import { periodCloseRepository } from "./period-close.ts";
 import { tradeRepository } from "./trade-master.ts";
 import { tradeDocumentRepository } from "./trade-documents.ts";
@@ -53,6 +54,7 @@ export function masterDataRepository(
     ...businessRepository(db),
     ...reportRepository(db),
     ...managementAccountingRepository(db),
+    ...insightsRepository(db),
     ...periodCloseRepository(db),
     ...companyRepository(db),
     ...accountRepository(db),

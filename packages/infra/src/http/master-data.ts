@@ -22,7 +22,7 @@ import type { LocalFinanceBoundary } from "./legacy.ts";
 import { httpError } from "./errors.ts";
 
 export function isMasterDataPath(path: string): boolean {
-  return /^\/api\/v1\/(?:migration|trade|ai|companies|accounts|periods|dimensions|journals|services|parties|posting-rules|events|transfer-queue|reports|ledger|tax-settlements|demo|ma)(?:\/|$)/u.test(
+  return /^\/api\/v1\/(?:migration|trade|ai|companies|accounts|periods|dimensions|journals|services|parties|posting-rules|events|transfer-queue|reports|ledger|tax-settlements|demo|ma|insights)(?:\/|$)/u.test(
     path,
   );
 }

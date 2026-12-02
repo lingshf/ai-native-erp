@@ -29,6 +29,11 @@ export interface PeriodCloseRepository {
   insertPeriodClose(result: CloseResult): Promise<void>;
   isClosingJournal(company: string, id: string): Promise<boolean>;
 }
+type CloseState = Awaited<ReturnType<PeriodCloseRepository["closeState"]>>;
+/** The close preview's blockers; AI-05's home list counts them with the same rule (D839). */
+export function closeBlockers(state: CloseState) {
+  return (["drafts", "queue", "priorPeriods"] as const).filter((key) => state[key] !== 0);
+}
 function command(input: CloseCommand) {
   checkedCode(input.company);
   checkedTeachingMonth(input.month);
@@ -62,9 +67,7 @@ export class PeriodCloseService {
     const rows = await repo.reportBalances(input.company, input.month, "adjusted");
     const built = closingJournals(owner, input.month, rows);
     const state = await repo.closeState(input.company, input.month, owner.closeMode === "annual");
-    const blockers = (["drafts", "queue", "priorPeriods"] as const).filter(
-      (key) => state[key] !== 0,
-    );
+    const blockers = closeBlockers(state);
     const turnover = await repo.journalTurnover(input.company);
     checkedMinor(
       BigInt(turnover) + built.journals.reduce((sum, item) => sum + BigInt(item.debit), 0n),

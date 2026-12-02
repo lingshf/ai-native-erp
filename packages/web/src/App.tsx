@@ -18,6 +18,7 @@ import { AskAiButton } from "./ai-command/ask-ai-button.tsx";
 import "./pages/overview.css";
 
 const storage = () => window.localStorage;
+const InsightsCard = lazy(() => import("./home-insights/insights-card.tsx"));
 const Migration = lazy(() =>
   import("./Migration.tsx").then((module) => ({ default: module.Migration })),
 );
@@ -557,6 +558,12 @@ function Overview({ preferences }: { preferences: Preferences }) {
         <TeachingTip teaching={preferences.teaching} title={t("shell.teachingTitle")}>
           {t("shell.teachingNote")}
         </TeachingTip>
+        {/* AI-05 (D839): a configured ledger has companies to read; until then the home reads only health. */}
+        {configured && (
+          <Suspense fallback={null}>
+            <InsightsCard preferences={preferences} />
+          </Suspense>
+        )}
         <section className="card" aria-labelledby="health-heading">
           <header>
             <h3 id="health-heading">{t("shell.healthHeading")}</h3>
