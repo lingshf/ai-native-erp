@@ -3,6 +3,7 @@ import type { DimensionService } from "./dimensions.ts";
 import type { JournalService } from "./journals.ts";
 import type { BusinessEventService } from "./business-events.ts";
 import type { ReportService } from "./reports.ts";
+import type { ManagementAccountingService } from "./management-accounting/actuals.ts";
 import type { PeriodCloseService } from "./period-close.ts";
 import type { AiContextService } from "./ai-assistant.ts";
 import type { TextbookGeneratorService } from "./textbook-generator.ts";
@@ -107,6 +108,7 @@ export interface ApplicationServices {
     | "openItems"
   >;
   reports: Pick<ReportService, "report" | "reconciliation" | "ledger">;
+  managementAccounting: Pick<ManagementAccountingService, "actuals">;
   closing: Pick<PeriodCloseService, "preview" | "confirm" | "openNext">;
   aiContext: Pick<AiContextService, "draft" | "explain" | "intent" | "interpret">;
   textbook: Pick<TextbookGeneratorService, "catalogue" | "create" | "postSamples">;
@@ -207,6 +209,7 @@ export const applicationLanes = {
     openItems: "heavy",
   },
   reports: { report: "heavy", reconciliation: "heavy", ledger: "heavy" },
+  managementAccounting: { actuals: "heavy" },
   closing: { preview: "heavy", confirm: "write", openNext: "write" },
   aiContext: { draft: "light", explain: "heavy", intent: "heavy", interpret: "heavy" },
   textbook: { catalogue: "light", create: "write", postSamples: "write" },

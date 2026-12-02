@@ -17,6 +17,7 @@ import { fxOpenApi } from "./fx.ts";
 import { inventoryCountsOpenApi } from "./inventory-counts.ts";
 import { inventoryOpenApi } from "./inventory.ts";
 import { journalsOpenApi } from "./journals.ts";
+import { managementAccountingOpenApi } from "./management-accounting.ts";
 import { masterDataOpenApi } from "./master-data.ts";
 import { periodCloseOpenApi } from "./period-close.ts";
 import { reportsOpenApi } from "./reports.ts";
@@ -35,6 +36,7 @@ export {
   inventoryOpenApi,
   inventoryCountsOpenApi,
   journalsOpenApi,
+  managementAccountingOpenApi,
   masterDataOpenApi,
   periodCloseOpenApi,
   reportsOpenApi,
@@ -98,6 +100,7 @@ export const openApiDocument = {
     ...tradeReportingOpenApi.paths,
     ...aiOpenApi.paths,
     ...reportsOpenApi.paths,
+    ...managementAccountingOpenApi.paths,
     ...periodCloseOpenApi.paths,
     ...dimensionsOpenApi.paths,
     ...journalsOpenApi.paths,
@@ -144,6 +147,7 @@ export const openApiDocument = {
       ...tradeReportingOpenApi.schemas,
       ...aiOpenApi.schemas,
       ...reportsOpenApi.schemas,
+      ...managementAccountingOpenApi.schemas,
       ...periodCloseOpenApi.schemas,
       ...dimensionsOpenApi.schemas,
       ...journalsOpenApi.schemas,

@@ -33,6 +33,14 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     "entries no longer match the sample, do not guess why.",
     ...replyRules,
   ].join(" "),
+  cvp: [
+    "Interpret the cost-volume-profit result in `context` for a manager, in plain text only.",
+    "Explain the break-even point, the margin of safety, operating leverage and which factor in",
+    "`context.result.sensitivity` moves profit most. Numbers are decimal strings; ratios are percent.",
+    "When `context.result.status` is invalid, explain the issues (contribution_not_positive means",
+    "price does not exceed unit variable cost, so there is no break-even point); do not guess.",
+    ...replyRules,
+  ].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +

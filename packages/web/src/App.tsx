@@ -77,6 +77,7 @@ const LedgerReports = lazy(() =>
 const Companies = lazy(() =>
   import("./companies/Companies.tsx").then((module) => ({ default: module.Companies })),
 );
+const Cvp = lazy(() => import("./management/Cvp.tsx").then((module) => ({ default: module.Cvp })));
 const SandboxBanner = lazy(() =>
   import("./companies/sandbox-banner.tsx").then((module) => ({ default: module.SandboxBanner })),
 );
@@ -260,6 +261,7 @@ function Workspace() {
               <NavLink to={{ pathname: "/reports/trial", search: reportSearch }}>
                 {t("reports.trial")}
               </NavLink>
+              <NavLink to="/management/cvp">{t("shell.cvp")}</NavLink>
             </div>
             {/* biome-ignore-end lint/a11y/useSemanticElements: UI-14 link groups. */}
           </nav>
@@ -288,6 +290,14 @@ function Workspace() {
                 element={
                   <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
                     <Companies preferences={preferences} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/management/cvp"
+                element={
+                  <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
+                    <Cvp preferences={preferences} />
                   </Suspense>
                 }
               />

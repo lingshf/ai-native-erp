@@ -9,6 +9,12 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     stage: z.enum(["unadjusted", "adjusted", "postClosing"]),
   }),
   z.strictObject({ kind: z.literal("scenario"), sample: z.string().min(1).max(20) }),
+  // FAMA-03 (D857): a light shape keeps the CVP contract out of the panel; the server accepts
+  // exactly the five well-formed inputs.
+  z.strictObject({
+    kind: z.literal("cvp"),
+    inputs: z.record(z.string().max(40), z.string().max(40)),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

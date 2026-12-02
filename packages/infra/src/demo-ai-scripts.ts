@@ -161,11 +161,31 @@ const demoScenario: DemoInterpretScript = {
       "Accounting principles: matching — a month's expenses are recognised with the revenue they helped earn; adjusting entries spread prepayments, accruals and depreciation into the right period, and closing then moves profit into retained earnings.",
   },
 };
+/** FAMA-03 (D857): the fixed demo interpretation of a cost-volume-profit result. */
+const demoCvp: DemoInterpretScript = {
+  zh: {
+    text: "演示解读：这是演示模式的固定文字，不是对这组数字的真实分析。单价减单位变动成本是单位边际贡献，每多卖一件就多这么多钱弥补固定成本；固定成本除以单位边际贡献得到保本销量，实际销量超出保本销量的部分就是安全边际，越大越安全。经营杠杆系数说明销量变动 1% 时利润变动几个百分点；敏感性表里系数绝对值最大的因素对利润影响最大，通常是单价。",
+    principles:
+      "管理会计原理：成本性态——成本分为随销量变动的变动成本和在相关范围内不变的固定成本；本量利分析就建立在这一划分和“单价、单位变动成本在相关范围内不变”的假设上。",
+  },
+  en: {
+    text: "Demo interpretation: this is fixed demo text, not a real analysis of these numbers. Price less unit variable cost is the unit contribution: each extra unit sold adds that much towards fixed costs. Fixed costs divided by unit contribution give the break-even volume, and the actual volume above it is the margin of safety — the larger, the safer. Operating leverage says how many percent profit moves when volume moves 1%; in the sensitivity table, the factor with the largest coefficient moves profit most, usually price.",
+    principles:
+      "Management accounting principles: cost behaviour — costs split into variable costs that move with volume and fixed costs that stay put within the relevant range; cost-volume-profit analysis rests on this split and on price and unit variable cost staying constant within that range.",
+  },
+};
+const interpretScripts: Record<string, DemoInterpretScript> = {
+  scenario: demoScenario,
+  cvp: demoCvp,
+};
 export function demoInterpretAnswer(context: {
   readonly scope?: unknown;
   readonly language: DemoLanguage;
   readonly teaching: boolean;
 }): string {
-  const script = (context.scope === "scenario" ? demoScenario : demoStatements)[context.language];
-  return context.teaching ? `${script.text}\n\n${script.principles}` : script.text;
+  const kind = typeof context.scope === "string" ? context.scope : "";
+  const script =
+    (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoStatements;
+  const { text, principles } = script[context.language];
+  return context.teaching ? `${text}\n\n${principles}` : text;
 }

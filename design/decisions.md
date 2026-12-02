@@ -886,3 +886,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D854 | 表 | FAMA-04 实现取舍：① 覆盖分类存为 `accounts.cash_flow_class`（迁移 032，TEXT… | [design/tasks/S37.md:51](tasks/S37.md) |
 | D855 | 表 | AI-LAZY 实现取舍：① 凭证页经 `journals/ai-panel-slot.tsx` 动态导入 `src/A`… | [design/tasks/S37.md:52](tasks/S37.md) |
 | D856 | 表 | FAMA-02b 实现取舍：① 生成器每次新建一家沙盒公司，代码取已有 `TBnn` 最大编号加一（`TB01`、`TB`… | [design/tasks/S37.md:53](tasks/S37.md) |
+| D857 | 表 | FAMA-03 实现取舍：① 契约为子路径导出 `@erp/core/contracts/management-acco`… | [design/tasks/S37.md:54](tasks/S37.md) |
