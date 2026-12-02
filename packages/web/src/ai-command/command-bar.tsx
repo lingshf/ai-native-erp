@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
 import { label, type Language } from "../ui/index.ts";
 import { offerAiHandoff } from "../ai-handoff.ts";
+import { mayLeaveGuarded } from "../leave-guard-history.ts";
 import { useModalDialog } from "../inventory/use-modal-dialog.ts";
 import { aiGuideUrl, aiStatusLabels } from "../ai-panel/ai-status-labels.ts";
 import { AiErrorBar, AiStatusBar } from "../ai-panel/ai-status-bars.tsx";
@@ -25,6 +26,7 @@ export default function CommandBar({ language, close }: { language: Language; cl
     status = aiStatusLabels[language];
   const intent = useIntent();
   const navigate = useNavigate();
+  const here = useLocation();
   const input = useRef<HTMLInputElement>(null);
   const demo = intent.provider === "demo";
   const badge = demo && <span className="badge">{status.demo}</span>;
@@ -34,14 +36,15 @@ export default function CommandBar({ language, close }: { language: Language; cl
   function fill(candidate: Candidate) {
     const company = intent.resultCompany;
     if (!company) return;
-    const query = `?company=${encodeURIComponent(company)}`;
-    if (candidate.kind === "journal") {
+    const path = candidate.kind === "journal" ? "/journals" : "/trade-invoices";
+    const shown = new URLSearchParams(here.search).get("company") ?? intent.companies[0]?.code;
+    // The open editor of the same page and company asks there before replacing (once); any other
+    // target leaves this page, so its guard asks first, and a cancel or busy page stays put (D853).
+    if ((here.pathname !== path || shown !== company) && !mayLeaveGuarded()) return close();
+    if (candidate.kind === "journal")
       offerAiHandoff({ company, page: "journals", draft: candidate.command });
-      navigate(`/journals${query}`);
-    } else {
-      offerAiHandoff({ company, page: "tradeInvoices", command: candidate.command });
-      navigate(`/trade-invoices${query}`);
-    }
+    else offerAiHandoff({ company, page: "tradeInvoices", command: candidate.command });
+    navigate(`${path}?company=${encodeURIComponent(company)}`);
     close();
   }
   function rewrite() {

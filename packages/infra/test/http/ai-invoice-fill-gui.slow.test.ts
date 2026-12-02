@@ -133,3 +133,75 @@ test("demo: a typed USD purchase fills a USD invoice; preview pins the rate and 
     assert.deepEqual(rate, { validFrom: "2026-01-01", version: 1 });
   });
 }, 90_000);
+
+// Review of #602: "Fill an invoice" is a router push, so the command bar asks the current page's
+// guard before it writes a hand-off or navigates (D853).
+test("demo: filling an invoice from a dirty AI journal asks first; decline stays, accept fills", async () => {
+  await runCase(zhRed("ai-invoice-leave"), async (page, t) => {
+    const dialogs: string[] = [];
+    let leave = (dialog: Dialog) => dialog.dismiss();
+    page.on("dialog", (dialog) => {
+      dialogs.push(dialog.type());
+      void leave(dialog);
+    });
+    await openBar(page, demo, t);
+    await button(await ask(page, examples[0], text.journal), text.fill).click();
+    await visible(page.getByText(filledText));
+    const date = page.getByLabel(t("journal.date"), { exact: true });
+    await date.fill("2026-01-05");
+    await page.keyboard.press("Control+K");
+    await button(await ask(page, examples[1], text.AP), text.fillInvoice).click();
+    await bar(page).waitFor({ state: "detached" });
+    assert.deepEqual(dialogs, ["confirm"]);
+    assert.match(page.url(), /#\/journals\?company=DEFAULT$/u);
+    await visible(page.getByText(filledText));
+    assert.equal(await date.inputValue(), "2026-01-05");
+    leave = (dialog) => dialog.accept();
+    await page.keyboard.press("Control+K");
+    await fillInvoice(page, examples[1], text.AP);
+    assert.deepEqual(dialogs, ["confirm", "confirm"]);
+    assert.equal(await field(page, t("tinv.side")).inputValue(), "AP");
+  });
+}, 90_000);
+
+test("demo: while an invoice posts, filling a journal neither asks, leaves nor hands off", async () => {
+  await runCase(zhRed("ai-invoice-busy"), async (page, t) => {
+    const dialogs: string[] = [];
+    page.on("dialog", (dialog) => {
+      dialogs.push(dialog.type());
+      void dialog.accept();
+    });
+    await openBar(page, demo, t);
+    await fillInvoice(page, examples[1], text.AP);
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(/\/api\/v1\/trade\/invoices$/u, async (route) => {
+      if (route.request().method() === "POST") await held;
+      await route.continue();
+    });
+    await button(page, t("tinv.preview")).click();
+    await visible(page.getByRole("region", { name: t("tinv.previewTitle") }));
+    await Promise.all([
+      page.waitForRequest(
+        (request) => request.method() === "POST" && /invoices$/u.test(request.url()),
+      ),
+      button(page, t("tinv.confirm")).click(),
+    ]);
+    await page.keyboard.press("Control+K");
+    await button(await ask(page, examples[0], text.journal), text.fill).click();
+    await bar(page).waitFor({ state: "detached" });
+    assert.deepEqual(dialogs, []);
+    assert.match(page.url(), /#\/trade-invoices\?company=DEFAULT/u);
+    release();
+    await visible(page.getByText(t("tinv.posted"), { exact: false }));
+    // No journal hand-off was left behind: the journals page opens without the AI bar.
+    await page
+      .getByRole("link", { name: t("journal.title"), exact: true })
+      .first()
+      .click();
+    await visible(button(page, t("journal.new")));
+    assert.equal(await page.getByText(filledText).count(), 0);
+  });
+}, 90_000);

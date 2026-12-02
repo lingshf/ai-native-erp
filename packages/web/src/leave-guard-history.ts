@@ -15,6 +15,13 @@ import { addGateHandler, installGate, removeGateHandler } from "./leave-guard-ga
 type Entry = { href: string; state: unknown };
 
 const currentEntry = (): Entry => ({ href: window.location.href, state: window.history.state });
+const checks = new Set<() => boolean>();
+
+/**
+ * Asks the armed guards whether the page may be left by a programmatic router push, which fires no
+ * click, popstate or unload (the AI-03 command bar, D853). True when nothing is guarded.
+ */
+export const mayLeaveGuarded = () => [...checks].every((mayLeave) => mayLeave());
 
 export type HistoryGuard = {
   // The address a cancelled navigation keeps.
@@ -40,6 +47,7 @@ export function guardHistory(mayLeave: () => boolean): HistoryGuard {
     window.history.pushState(here.state, "", here.href);
   };
   addGateHandler(navigation);
+  checks.add(mayLeave);
   return {
     here: () => here.href,
     settle: () => {
@@ -48,6 +56,7 @@ export function guardHistory(mayLeave: () => boolean): HistoryGuard {
     },
     dispose: () => {
       removeGateHandler(navigation);
+      checks.delete(mayLeave);
     },
   };
 }
