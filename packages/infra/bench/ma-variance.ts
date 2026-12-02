@@ -3,8 +3,7 @@
 // dimensions, totals) in the endpoint's one read. Standalone evidence (not in the PR suite):
 //   node packages/infra/bench/ma-variance.ts [EXISTING-FX-LEDGER.sqlite]
 // The optional ledger (one generateFxFixture wrote) is copied, never written.
-// Budget (FAMA §FAMA-07): p95 <= 50 ms over loopback HTTP, 10 warmups + 60 samples. Until
-// PERF-SCHEMA (D868) lands, every store read pays ~55 ms re-checking the migration files.
+// Budget (FAMA §FAMA-07): p95 <= 50 ms over loopback HTTP, 10 warmups + 60 samples.
 import assert from "node:assert/strict";
 import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { cpus, release, tmpdir } from "node:os";
