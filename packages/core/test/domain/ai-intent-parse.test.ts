@@ -31,6 +31,15 @@ it("parses a valid journal and invoice, accepting finite numbers as decimal stri
     ok: true,
     output: { ...invoice, lines: [{ product: "G", quantity: "5", unitPrice: "30" }] },
   });
+  // D853: an optional ISO currency; absent stays absent (the base currency is filled in later).
+  const usd = parseAiIntent(JSON.stringify({ ...invoice, currency: "USD" }));
+  expect(usd.ok && usd.output.kind === "invoice" && usd.output.currency).toBe("USD");
+  const lower = parseAiIntent(JSON.stringify({ ...invoice, currency: "usd" }));
+  expect(lower).toEqual({
+    ok: false,
+    kind: "invoice",
+    issues: [{ path: ["currency"], code: "invalid" }],
+  });
 });
 
 it("lists one issue per field instead of one vague failure (AC3)", () => {

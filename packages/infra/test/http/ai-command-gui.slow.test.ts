@@ -1,16 +1,15 @@
 // AI-02 AC11/AC12 (D851): the Ctrl+K command bar in real Chrome. Off: only the setup guide, input
 // disabled, Esc returns focus. Demo: badge and examples; a candidate is bound to the company and
 // month it was asked for; the journal example fills a new unsaved
-// journal (leave guard asks, a reload drops the hand-off); invoice candidates stay read-only; saving
-// goes through the normal save and preview with the dimensions left empty.
+// journal (leave guard asks, a reload drops the hand-off); saving goes through the normal save and
+// preview with the dimensions left empty. AI-03 invoice fills: ai-invoice-fill-gui.slow.test.ts.
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
-import type { Dialog, Page } from "playwright";
+import type { Dialog } from "playwright";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
-import { aiCommandLabels } from "../../../web/src/ai-command/ai-command-labels.ts";
-import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
-import { button, type Phase, runCase, type T, visible } from "../support/business-events-gui.ts";
+import { ask, bar, filledText, openBar, prompt, status, text } from "../support/ai-command-gui.ts";
+import { button, type Phase, runCase, visible } from "../support/business-events-gui.ts";
 import { seedIntentFile } from "../support/ai-intent-file.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
@@ -19,9 +18,7 @@ const phase: Phase = (name, started) => guiPhase("ai-command", name, started);
 const log = diagnostics("ai-command");
 const harness = guiHarness(phase, log);
 const servers: Server[] = [];
-const text = aiCommandLabels.zh,
-  status = aiStatusLabels.zh,
-  examples = aiIntentDemoExamples.zh;
+const examples = aiIntentDemoExamples.zh;
 let off = "";
 let demo = "";
 
@@ -45,29 +42,6 @@ afterAll(async () => {
 
 const zhRed = (name: string) =>
   ({ launching: harness.launching, phase, log, name, language: "zh", theme: "red" }) as const;
-const bar = (page: Page) => page.getByRole("dialog", { name: text.title, exact: true });
-const prompt = (page: Page) => bar(page).getByLabel(text.prompt, { exact: true });
-
-/** Opens the journals page with "New journal" focused, then the bar with Ctrl+K. */
-async function openBar(page: Page, address: string, t: T) {
-  await page.goto(`${address}/#/journals?company=DEFAULT`);
-  const opener = button(page, t("journal.new"));
-  await opener.focus();
-  await page.keyboard.press("Control+K");
-  await visible(bar(page));
-  return opener;
-}
-
-/** Sends `example` for January 2026 and waits for the result section titled `title`. */
-async function ask(page: Page, example: string, title: string) {
-  await bar(page).getByLabel(text.month, { exact: true }).fill("2026-01");
-  await button(bar(page), example).click();
-  assert.equal(await prompt(page).inputValue(), example);
-  await button(bar(page), `✦ ${status.send}`).click();
-  const result = bar(page).getByRole("region", { name: title, exact: true });
-  await visible(result);
-  return result;
-}
 
 test("off: Ctrl+K shows only the setup guide with the input disabled; Esc returns focus", async () => {
   await runCase(zhRed("ai-command-off"), async (page, t) => {
@@ -79,22 +53,6 @@ test("off: Ctrl+K shows only the setup guide with the input disabled; Esc return
     await page.keyboard.press("Escape");
     await bar(page).waitFor({ state: "detached" });
     assert.equal(await opener.evaluate((element) => element === document.activeElement), true);
-  });
-}, 60_000);
-
-test("demo: invoice candidates are read-only and have no fill action", async () => {
-  await runCase(zhRed("ai-command-invoices"), async (page, t) => {
-    await openBar(page, demo, t);
-    await visible(bar(page).getByText(status.demo).first());
-    for (const [example, title] of [
-      [examples[1], text.AP],
-      [examples[2], text.AR],
-    ] as const) {
-      const result = await ask(page, example, title);
-      await visible(result.getByText(text.invoiceLater));
-      assert.equal(await result.getByRole("textbox").count(), 0);
-      assert.equal(await button(result, text.fill).count(), 0);
-    }
   });
 }, 60_000);
 
@@ -116,7 +74,7 @@ test("demo: a candidate stays with its company; switching company or month disca
     }
     await button(await ask(page, examples[0], text.journal), text.fill).click();
     await bar(page).waitFor({ state: "detached" });
-    await visible(page.getByText("✦ 这些内容由 AI 填写，请核对后保存"));
+    await visible(page.getByText(filledText));
     assert.match(page.url(), /company=DEFAULT/u);
   });
 }, 60_000);
@@ -133,7 +91,7 @@ test("demo: the journal example fills an unsaved journal; leave guard, reload an
     const result = await ask(page, examples[0], text.journal);
     await button(result, text.fill).click();
     await bar(page).waitFor({ state: "detached" });
-    const filled = page.getByText("✦ 这些内容由 AI 填写，请核对后保存");
+    const filled = page.getByText(filledText);
     await visible(filled);
     assert.equal(
       await page.getByLabel(t("journal.date"), { exact: true }).inputValue(),

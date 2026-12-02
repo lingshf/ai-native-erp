@@ -5,14 +5,14 @@ import type { Language } from "../ui/index.ts";
 import type { T } from "../ai-panel/ai-text.ts";
 import type { AiCommandText } from "./ai-command-labels.ts";
 
-type Candidate = Extract<AiIntentResultDto, { status: "candidate" }>;
+export type Candidate = Extract<AiIntentResultDto, { status: "candidate" }>;
 type ResultProps = {
   result: AiIntentResultDto;
   t: T;
   text: AiCommandText;
   language: Language;
   badge: ReactNode;
-  fill: (draft: JournalDraftDto) => void;
+  fill: (candidate: Candidate) => void;
   rewrite: () => void;
 };
 
@@ -83,13 +83,9 @@ function CandidateCard({
           <strong>{t("ai.rationale")}</strong> {candidate.explanation}
         </p>
       )}
-      {candidate.kind === "journal" ? (
-        <button type="button" className="btn btn-primary" onClick={() => fill(candidate.command)}>
-          {text.fill}
-        </button>
-      ) : (
-        <p className="jv-hint">{text.invoiceLater}</p>
-      )}
+      <button type="button" className="btn btn-primary" onClick={() => fill(candidate)}>
+        {candidate.kind === "journal" ? text.fill : text.fillInvoice}
+      </button>
     </section>
   );
 }

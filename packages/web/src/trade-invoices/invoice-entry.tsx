@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, lazy, Suspense } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { TradeInvoicePreviewDto } from "@erp/core/contracts/trade-documents";
 import type { Preferences } from "../ui/index.ts";
@@ -13,6 +13,8 @@ import { InvoiceGeneralTab } from "./invoice-general-tab.tsx";
 import { InvoiceLinesTab } from "./invoice-lines-tab.tsx";
 import { InvoicePreviewTab } from "./invoice-preview-tab.tsx";
 import { useAddLineShortcut, useInvoiceEntryState, useOrderIntake } from "./use-invoice-entry.ts";
+
+const InvoiceAiFill = lazy(() => import("./invoice-ai-fill.tsx"));
 
 // Teaching lines for stock invoices (design §8): the posting effect, and why dates cannot go back.
 const kindTeaching = {
@@ -91,6 +93,9 @@ export function InvoiceEntry(props: InvoiceEntryProps) {
           language={language}
         />
       )}
+      <Suspense fallback={null}>
+        <InvoiceAiFill entry={entry} language={language} />
+      </Suspense>
       {fromOrder && (
         <OrderIntakeBar t={t} fromOrder={fromOrder} busy={busy} onRetry={commands.fillFromOrder} />
       )}

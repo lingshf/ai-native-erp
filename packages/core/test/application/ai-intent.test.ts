@@ -70,3 +70,31 @@ it("still lets any other preview failure through as an error", async () => {
     service(answers.invoice, new DomainError("NOT_FOUND")).intent(input),
   ).rejects.toThrow(DomainError);
 });
+
+// D853: the invoice currency must be an active company currency; absent means the base currency.
+it("checks the optional invoice currency against the context currencies", async () => {
+  const commands: string[] = [];
+  const reads: AiIntentReads = {
+    context: async () => ({ ...context, currencies: ["CNY", "USD"] }),
+    journalPreview: async () => ({}) as never,
+    invoicePreview: async (command) => {
+      commands.push(command.currency);
+      return {} as never;
+    },
+  };
+  const ask = (currency?: string) =>
+    new AiIntentService(
+      reads,
+      { complete: async () => JSON.stringify({ ...JSON.parse(answers.invoice), currency }) },
+      { id: () => "ID-1" },
+      1000,
+    ).intent(input);
+  expect(await ask("USD")).toMatchObject({ status: "candidate", command: { currency: "USD" } });
+  expect(await ask()).toMatchObject({ status: "candidate", command: { currency: "CNY" } });
+  expect(await ask("EUR")).toEqual({
+    status: "invalid",
+    kind: "invoice",
+    issues: [{ path: ["currency"], code: "invalid" }],
+  });
+  expect(commands).toEqual(["USD", "CNY"]);
+});

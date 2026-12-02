@@ -1,10 +1,16 @@
 import type { JournalDraftDto } from "@erp/core/contracts/journals";
+import type { TradeInvoiceCommandDto } from "@erp/core/contracts/trade-documents";
 
 /**
- * AI-02 (D835, D851): one in-memory hand-off from the command bar to a target page. Taken once and
- * then cleared; never written to localStorage, sessionStorage or the address, so a reload drops it.
+ * AI-02 / AI-03 (D835, D851, D853): one in-memory hand-off from the command bar to a target page.
+ * Taken once and then cleared; never written to localStorage, sessionStorage or the address, so a
+ * reload drops it.
  */
-export type AiHandoff = { company: string; page: "journals"; draft: JournalDraftDto };
+export type AiHandoff =
+  | { company: string; page: "journals"; draft: JournalDraftDto }
+  | { company: string; page: "tradeInvoices"; command: TradeInvoiceCommandDto };
+export type AiHandoffPage = AiHandoff["page"];
+export type AiHandoffFor<P extends AiHandoffPage> = Extract<AiHandoff, { page: P }>;
 
 let pending: AiHandoff | null = null;
 const listeners = new Set<() => void>();
@@ -14,10 +20,16 @@ export function offerAiHandoff(value: AiHandoff) {
   for (const listener of [...listeners]) listener();
 }
 
+const isFor = <P extends AiHandoffPage>(value: AiHandoff, page: P): value is AiHandoffFor<P> =>
+  value.page === page;
+
 /** Returns and clears the pending hand-off for `page` when `accept` takes it; otherwise null. */
-export function takeAiHandoff(page: AiHandoff["page"], accept: (value: AiHandoff) => boolean) {
+export function takeAiHandoff<P extends AiHandoffPage>(
+  page: P,
+  accept: (value: AiHandoffFor<P>) => boolean,
+): AiHandoffFor<P> | null {
   const value = pending;
-  if (!value || value.page !== page || !accept(value)) return null;
+  if (!value || !isFor(value, page) || !accept(value)) return null;
   pending = null;
   return value;
 }

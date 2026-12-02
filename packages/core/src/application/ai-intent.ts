@@ -100,6 +100,8 @@ export class AiIntentService {
         explanation: output.explanation,
       };
     }
+    if (output.currency !== undefined && !context.currencies.includes(output.currency))
+      return invalid("invoice", [{ path: ["currency"], code: "invalid" }]);
     const command = intentInvoiceCommand(output, this.tools.id(), context);
     const checked = await previewed("invoice", () => this.reads.invoicePreview(command));
     if ("failed" in checked) return checked.failed;
