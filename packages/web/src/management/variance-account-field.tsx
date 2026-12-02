@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type FocusEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import type { AccountDto } from "@erp/core/contracts/master-data";
 import type { VarianceText } from "./variance-labels.ts";
 
@@ -8,9 +8,9 @@ export const shownAccounts = 20;
 /** The accounts read so far and what a field may ask for next (PG-05: read only on demand). */
 export type AccountOptions = {
   readonly accounts: readonly AccountDto[];
-  /** Starts the paged read; called when any account field is first focused. */
+  /** Reads the first page; called when any account field is first focused. */
   readonly open: () => void;
-  /** Reads the next page, when there is one and nothing is in flight. */
+  /** Reads the next page, only on the user's "Load more"; undefined when none or one is in flight. */
   readonly more: (() => void) | undefined;
   readonly searching: boolean;
 };
@@ -28,18 +28,14 @@ export function matchingAccounts(accounts: readonly AccountDto[], text: string):
 }
 
 /**
- * The combobox state of one field. While fewer than `shownAccounts` loaded accounts match and the
- * list is open, the next page is read, so an account on any page can be found by typing.
+ * The combobox state of one field. Typing only filters the accounts already read; a later page is
+ * read only when the user asks for it, so requests stay bounded (PG-05).
  */
 function useAccountSearch(value: string, choose: (code: string) => void, options: AccountOptions) {
   const [text, setText] = useState(value);
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState(0);
   const found = matchingAccounts(options.accounts, text);
-  const { more } = options;
-  useEffect(() => {
-    if (expanded && found.length < shownAccounts) more?.();
-  }, [expanded, found.length, more]);
   const current = expanded ? found[active] : undefined;
   const pick = (account: AccountDto) => {
     setText(account.code);
@@ -82,7 +78,7 @@ function AccountList({
   pick: (account: AccountDto) => void;
 }) {
   return (
-    <div id={`${id}-list`} role="listbox" aria-label={label} className="variance-options">
+    <div id={`${id}-list`} role="listbox" aria-label={label}>
       {found.map((account) => (
         <div
           key={account.code}
@@ -124,11 +120,15 @@ export function AccountField({
   t: VarianceText;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLDivElement>(null);
   const search = useAccountSearch(value, choose, options);
   useEffect(() => input.current?.setCustomValidity(value ? "" : t("variance.choose")), [value, t]);
   const { expanded, found, current } = search;
+  const leave = (event: FocusEvent) => {
+    if (!field.current?.contains(event.relatedTarget as Node | null)) search.setExpanded(false);
+  };
   return (
-    <div className="ui-field variance-account">
+    <div ref={field} className="ui-field variance-account">
       <label htmlFor={id}>{label}</label>
       <input
         ref={input}
@@ -148,17 +148,30 @@ export function AccountField({
           options.open();
           search.setExpanded(true);
         }}
-        onBlur={() => search.setExpanded(false)}
+        onBlur={leave}
         onChange={(event) => search.type(event.target.value)}
         onKeyDown={search.keys}
       />
       {expanded && (
-        <AccountList id={id} label={label} found={found} current={current} pick={search.pick} />
-      )}
-      {expanded && (options.searching || found.length === 0) && (
-        <span role="status" className="variance-hint">
-          {t(options.searching ? "variance.searching" : "variance.noMatch")}
-        </span>
+        <div className="variance-options">
+          <AccountList id={id} label={label} found={found} current={current} pick={search.pick} />
+          {(options.searching || found.length === 0) && (
+            <span role="status" className="variance-hint">
+              {t(options.searching ? "variance.searching" : "variance.noMatch")}
+            </span>
+          )}
+          {options.more && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onMouseDown={(event) => event.preventDefault()}
+              onBlur={leave}
+              onClick={options.more}
+            >
+              {t("variance.loadMore")}
+            </button>
+          )}
+        </div>
       )}
       {issue && (
         <span className="variance-issue" id={`${id}-issue`} role="alert">

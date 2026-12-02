@@ -57,6 +57,9 @@
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-2);
 }
+.variance-options > .btn {
+  margin: var(--space-2) var(--space-3);
+}
 .variance-options [role="option"] {
   padding: var(--space-2) var(--space-3);
   cursor: pointer;

@@ -42,6 +42,8 @@ async function chooseAll() {
   }
   fireEvent.click(screen.getByRole("button", { name: zh["variance.fill"] }));
 }
+/** Lets any request a render would start go out before requests are counted. */
+const settled = () => new Promise((resolve) => setTimeout(resolve, 300));
 const accountReads = (fetcher: ReturnType<typeof serveVariance>) =>
   fetcher.mock.calls
     .map(([url]) => new URL(String(url), "http://localhost"))
@@ -98,22 +100,50 @@ describe("standard cost variance page (FAMA-07)", () => {
     ]);
   });
 
-  it("shows at most 20 accounts and finds one on a later page by typing (PG-05)", async () => {
-    const fetcher = serveVariance(undefined, 150);
+  it("reads one page on focus; typing a code already read adds no request (PG-05)", async () => {
+    const fetcher = serveVariance(undefined, 250);
     render(<App />);
     await loadMa2();
     const list = await search("materials");
     await vi.waitFor(() => expect(within(list).getAllByRole("option")).toHaveLength(20));
+    await within(await search("materials", "6000")).findByRole("option", { name: /^6000/u });
+    await settled();
     expect(accountReads(fetcher)).toEqual([null]);
-    fireEvent.mouseDown(
-      await within(await search("materials", "1403")).findByRole("option", { name: /^1403/u }),
-    );
+  });
+
+  it("with no match stops after the read page and offers only Load more (PG-05)", async () => {
+    const fetcher = serveVariance(undefined, 250);
+    render(<App />);
+    await loadMa2();
+    await search("materials");
+    await screen.findAllByRole("option");
+    await search("materials", "9999");
+    expect(screen.getByRole("status").textContent).toBe(zh["variance.noMatch"]);
+    await settled();
+    expect(accountReads(fetcher)).toEqual([null]);
+    fireEvent.click(screen.getByRole("button", { name: zh["variance.loadMore"] }));
+    await screen.findByRole("button", { name: zh["variance.loadMore"] });
+    await settled();
+    expect(accountReads(fetcher)).toEqual([null, "6099"]);
+    expect(screen.getByRole("status").textContent).toBe(zh["variance.noMatch"]);
+  });
+
+  it("finds a second-page account through Load more (PG-05)", async () => {
+    const fetcher = serveVariance(undefined, 150);
+    render(<App />);
+    await loadMa2();
+    await search("materials");
+    await screen.findAllByRole("option");
+    await search("materials", "1403");
+    fireEvent.click(screen.getByRole("button", { name: zh["variance.loadMore"] }));
+    const list = screen.getByRole("listbox", { name: zh["variance.materials"] });
+    fireEvent.mouseDown(await within(list).findByRole("option", { name: /^1403/u }));
     expect(accountReads(fetcher)).toEqual([null, "6099"]);
     expect(
       screen.getByRole<HTMLInputElement>("combobox", { name: zh["variance.materials"] }).value,
     ).toBe("1403");
+    expect(screen.queryByRole("button", { name: zh["variance.loadMore"] })).toBeNull();
   });
-
   it("shows a line's preview error at its account and any other path at the top", async () => {
     serveVariance(() =>
       rejected([
