@@ -1,10 +1,11 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { refetchFirstPage } from "../fx/fx-api.ts";
 import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
 import { Field } from "./field.tsx";
 import { useAction } from "./use-action.ts";
 import { AccountSelect, fits, useAccounts } from "./account-select.tsx";
-import { fetchCashPage, keys, postCash, refetchFirstPage } from "./revaluation-api.ts";
+import { fetchCashPage, keys, postCash } from "./revaluation-api.ts";
 import { Problem, fieldText } from "./revaluation-problem.tsx";
 
 const fields = ["account", "currency"] as const;
