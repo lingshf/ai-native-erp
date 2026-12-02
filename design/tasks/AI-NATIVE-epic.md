@@ -11,11 +11,11 @@
 
 | 模块 / 页面 | 用户本应怎样用 AI | 现在 | 由哪个切片补 |
 | --- | --- | --- | --- |
-| 全局 / 应用栏 | 在任何页面用一句话说出要做的事，得到候选单据并填进现有表单 | 无全局入口 | AI-02 + AI-03 |
+| 全局 / 应用栏 | 在任何页面用一句话说出要做的事，得到候选单据并填进现有表单 | 无全局入口 | AI-02（命令栏 + 凭证候选填表）+ AI-03（发票候选填表） |
 | 总览（首页） | 打开就看到需要关注的事项（逾期应收应付、草稿与队列、结账阻断、库存与外币敞口），可一键深链、可问 AI | 只有健康卡片 | AI-05 |
 | Demo / R3 / 教学 | 不配凭据也能看到 AI 的样子，且明确标出是脚本输出 | 无模型即 503，AI 不可见 | AI-01 |
 | 凭证 | 从业务描述起草分录（已有） | 有，仅此一页 | 保留；AI-01 让它在 Demo 中可见 |
-| 发票（AP/AR） | “收到 A 公司 3 台显示器的发票，含税 5,650 元” → 候选发票 | 只能手填 | AI-02（后端）、AI-03（填表） |
+| 发票（AP/AR） | “收到 A 公司 3 台显示器的发票，含税 5,650 元” → 候选发票 | 只能手填 | AI-02（命令栏里的候选卡片）、AI-03（填入发票表单） |
 | 报价、订单、付款与收款、盘点 | 同上，自然语言 → 候选单据 | 只能手填 | AI-07 |
 | 付款与收款（核销） | AI 建议这笔收款对应哪些未结项，用户确认后放入核销页 | 只能手选 | AI-08 |
 | 贸易报表（账龄、对账） | “这个数为什么是这样、比上月变了什么、有什么风险” | 无 | AI-06（框架来自 AI-04） |
@@ -29,11 +29,31 @@
 
 1. **只给候选，零业务写入**：AI 端点只读；返回的是候选（单据、核销建议、解读文字），不写任何业务表，不写事件，不改设置。
 2. **用户做主**：候选填进现有表单后仍是未保存状态；保存、预览、确认都由用户在原有流程里完成，原有校验与预览全部照走。
-3. **官方 Copilot SDK，空工具集**：沿用 `copilot-ai-session.ts` 的做法（工具、MCP、子代理全部禁用），每个新模式只加一段系统指令；环境变量白名单不变（SEC-02/D568）。
-4. **最小、写明的数据范围**：每个切片在本书里列出送给模型的字段清单；超出清单的字段不得进入上下文。页面上在 AI 区域写明“本次发送给 AI 的数据：…”（一行，可展开）。
-5. **测试用假适配器**：所有单元、HTTP、GUI 测试用假 SDK 客户端或演示适配器（AI-01），不访问网络。
+3. **官方 Copilot SDK，空工具集**：沿用 `copilot-ai-session.ts` 的做法（工具、MCP、子代理全部禁用），每个新模式只加一段系统指令；环境变量白名单不变（SEC-02/D568）。零写入与工具禁用对**所有模式**（`copilot`、`demo`）都成立；演示适配器不访问网络。
+4. **发出载荷白名单**：每个调用模型的端点在 [§2.1](#21-发出载荷白名单d832) 有一行逐键白名单，包括用户文字（原文、长度上限）与公司范围（只限请求中的这一家公司）；白名单以外的键一律不发。序列化后的载荷 ≤ 64 KB（新端点），超过时返回 `invalid`（原因“范围过大”）而不截断。页面在 AI 区域写明“本次发送给 AI 的数据：…”（一行，可展开），所列项目与白名单一致。**派发门槛**：§2.1 没有该调用方的行，或行中有“待定”，该切片不得派发。
+5. **测试用假适配器**：所有单元、HTTP、GUI 测试用假 SDK 客户端或演示适配器（AI-01），不访问网络。每个调用方必须有一条测试：截取交给假适配器的 `{mode, prompt, context}`，与 §2.1 的键集合**逐键、含嵌套**比较（多一个、少一个都失败），并检查行数上限；另一条测试比较调用前后各业务表行数与事件数，证明零写入。
 6. **不持久化 AI 输出**：本史诗不加迁移、不存候选与解读文字；溯源标记另立 AI-10。
 7. **并发与失败**沿用现有规则：每进程同时只有一个 AI 调用，第二个得 409 `busy`；`AiFailure` 的 6 种原因照用，页面显示可恢复的提示，不阻断原有手工流程。
+
+### 2.1 发出载荷白名单（D832）
+
+每行都另含该模式的系统指令（固定文字，不含数据）。“公司”一律指请求中的这一家公司：代码、名称、会计币种、小数位；从不发送其他公司的任何数据，也不发送编辑器里未保存的内容（F17）。
+
+| 调用方 | 模式 | 用户文字 | 业务数据（逐项；以外不发） | 行数上限 |
+| --- | --- | --- | --- | --- |
+| 现有凭证起草（M0-14） | `draft` | `prompt` 原文，去首尾空白，1–4,000 字 | 现状 F15：公司（另含结账方式）；期间；报表水位；启用且可手工记账科目（9 个字段）；维度目录 | 不变（AI-01 补逐键比较测试） |
+| 现有讲解（M0-14） | `explain` | 同上 | F15 + F16：调整后科目余额、报表、结账阻断计数 | 不变 |
+| AI-02 意图 | `intent` | `prompt` 原文，1–4,000 字 | 公司；当前开放月份；往来单位（代码、名称、AP/AR 侧）；商品（代码、名称、单位、默认税码）；有效税码（代码、税率）；币种代码；启用且可手工记账科目（代码、名称、报表分组、正常方向）；维度（维度代码、值代码、值名称）。**不发**余额、未结项、单据金额、历史单据 | 往来单位、商品按提示词预筛各 ≤ 20；科目 ≤ 500；维度值 ≤ 200 |
+| AI-04 `statements` | `interpret` | 追问原文 ≤ 500 字，可空；教学模式标志 | 公司；月份与上月；试算阶段；各报表分组的期初、本期、期末合计；本月与上月利润。**不发**科目明细、凭证、往来单位 | 报表分组 ≤ 30 |
+| AI-05 `insight` | `interpret` | 同 AI-04 | 单条洞见：类别、计数、金额、币种、月份。**不发**单号、往来单位名称 | 1 条 |
+| FAMA-02 `scenario` | `interpret` | 同 AI-04 | 样例编号、自编步骤说明、手算预期数字；该沙盒公司当期试算借贷合计 | 步骤 ≤ 30 |
+| FAMA-03 `cvp` | `interpret` | 同 AI-04 | 五个输入（单价、单位变动成本、固定成本、目标利润、实际销量）与计算结果；“从本月实际取数”时只发汇总后的这五个数，不发发票或科目明细 | 1 组 |
+| FAMA-04 `statements`（扩） | `interpret` | 同 AI-04 | AI-04 行 + 现金流量三类的流入、流出合计与未能分类的凭证数 | 同 AI-04 |
+| FAMA-06 `segment` | `interpret` | 同 AI-04 | 维度代码；每个维度值的代码、名称与收入、费用、利润合计；“未分配”列合计 | 维度值 ≤ 50 |
+| FAMA-07 `variance` | `interpret` | 同 AI-04 | 标准成本卡、实际数、四项差异与有利 / 不利 | 1 组 |
+| FAMA-08 预算起草 | `budget-draft`（新模式） | 原文 ≤ 500 字（如“收入增长 10%”） | 目标月份；收入、费用类科目每科目一行：代码、名称、报表分组、上月已过账净发生额（按科目汇总为一个数）、目标月现有预算（如有）。**不发**凭证、往来单位、维度值 | ≤ 200 行；超过时返回 `invalid` 并提示选科目组缩小范围 |
+| FAMA-08 `budget` | `interpret` | 同 AI-04 | 每科目：代码、名称、预算、实际、差异、有利 / 不利 | ≤ 200 行 |
+| AI-06..AI-09 | — | 待定 | 待定（开工前补行；补齐前不得派发） | — |
 
 ## 3. 界面原则（D837、D838）
 
@@ -49,15 +69,23 @@
 | 切片 | 内容 | 迁移 | 前置 | 可并行 / 冲突 |
 | --- | --- | --- | --- | --- |
 | **AI-01** | 演示适配器 `AI_PROVIDER=demo` + `GET /api/v1/ai/status` + AI 面板显示状态 | 无 | 无 | **现在可派**；与 FX-08b/08c 不相交 |
-| **AI-02** | 意图后端 `POST /api/v1/ai/intent`：自然语言 → 凭证或发票候选 | 无 | 无 | **现在可派**；与 AI-01 只共用 `main.ts`，后合并者 rebase |
-| AI-03 | 全局命令栏（应用栏按钮 + `Ctrl+K`）与“填入表单（不保存）” | 无 | AI-01、AI-02、**FX-08b 合并**、FX-08c 合并 | 改 `App.tsx` 与发票录入文件 |
-| AI-04 | “AI 解读”框架 `POST /api/v1/ai/interpret` + 首个范围：试算与报表 | 无 | AI-01 | 与 AI-02 共用注册文件，串行合并 |
-| AI-05 | 首页“需要关注”：确定性 `GET /api/v1/insights` + 深链 + 问 AI | 无 | AI-04、FX-08c 合并 | 改 `App.tsx` |
+| **AI-02** | 意图后端 `POST /api/v1/ai/intent` + 最小命令栏（应用栏按钮与 `Ctrl+K`、候选卡片；凭证候选“填入凭证（不保存）”） | 无 | 无（**AI-01 合并后再合并**） | **现在可派**；与 FX-08b 不相交（FX-08c 已合并，`App.tsx` 空出） |
+| AI-03 | 发票候选“填入发票表单（不保存）” | 无 | AI-02、**FX-08b 合并** | 改发票录入文件 |
+| AI-04 | “AI 解读”框架 `POST /api/v1/ai/interpret` + 首个范围：试算与报表 | 无 | AI-01（**AI-02 合并后再合并**） | 与 AI-02 共用注册文件，串行合并 |
+| AI-05 | 首页“需要关注”：确定性 `GET /api/v1/insights` + 深链 + 问 AI | 无 | AI-04 | 改 `App.tsx` Overview（AI-02 之后） |
 | AI-06 | 解读扩展到账龄、对账、发票详情、结账预览 | 无 | AI-04、FX-13a 合并 | 改贸易报表页 |
 | AI-07 | 意图扩展：报价、订单、付款与收款、盘点 | 无 | AI-03 | 各单据录入页 |
 | AI-08 | AI 核销建议，放入核销页由用户确认 | 无 | AI-04 | 结算页 |
 | AI-09 | AI 结账清单 | 无 | AI-04 | 结账页 |
 | AI-10 | 已保存单据的 AI 来源标记（P3 待办） | 需要 | AI-03 | 不排期 |
+
+**合并顺序（共用文件）**：AI-01 → AI-02 → AI-04，依次 rebase 在前一个之上。三者共用 `infra/src/main.ts`、`copilot-ai-session.ts`、`demo-ai.ts`（脚本表）、`ui/ai-labels.ts`；AI-02 与 AI-04 另共用注册文件 `infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`。三者可以并行开发，但合并严格按此顺序；FAMA-01 在 AI-01 之后合并。
+
+**谁消费哪一片**：
+- AI-02 的意图端点 → AI-03（发票候选）、AI-07（更多单据）、FAMA-05（命令栏生成样例赊购发票）。
+- AI-02 的 `web/src/ai-handoff.ts`（跨页交接，D835）→ AI-03、FAMA-06（分摊凭证候选）、FAMA-07（差异分录候选）。
+- AI-04 的解读框架与共用面板 → AI-05、AI-06、AI-08、AI-09、FAMA-02（`scenario`）、FAMA-03（`cvp`）、FAMA-04（`statements` 扩）、FAMA-06（`segment`）、FAMA-07（`variance`）、FAMA-08（`budget`）。每个消费者各自加一个范围文件并在 §2.1 已有一行白名单。
+- FAMA-08 的预算起草是新模式 `budget-draft`，自带端点；候选只在**同一页**的预算表格里填入（组件内状态，不跨页，所以不用交接模块），用户保存前不入库。它需要 AI-04（共用面板、注册文件之后合并）与 FAMA-04 的迁移已合并。
 
 ## 5. 切片详述
 
@@ -79,50 +107,56 @@
 5. 面板在 `off` 状态显示说明而不是按钮失效；`demo` 状态徽标常驻且在 zh/en 下文字完整。
 6. 演示适配器同样遵守单调用并发规则（第二个并发请求 409）。
 7. Demo 与 R3 脚本默认带 `AI_PROVIDER=demo`；生产默认不变（`.env.example` 中 `AI_PROVIDER` 仍为空）。
+8. 现有 `draft`、`explain` 交给适配器的载荷与 §2.1 前两行逐键比较的测试（补现状的白名单测试，不改载荷）；演示模式与 Copilot 模式下零写入测试各一条。
 
 **性能与打包**：`/ai/status` 热读 p95 ≤ 50 ms（无 I/O 以外的工作；4 预热 + 24 样本，本机记录即可）。首屏 ±0；AI 面板 chunk ≤ +600 B masked gzip-9；其余 ±0。按 D815 取证。
 **R3 截图**：凭证页 AI 面板 off、demo（候选）、demo（无效）三态 × D838 矩阵。
 
-### AI-02 意图后端（现在可派）
+### AI-02 意图端点与最小命令栏（现在可派）
 
-**设计**：新端点 `POST /api/v1/ai/intent`，请求 `{company, month, prompt ≤ 4000}`，返回三种结果之一：
+**设计（后端）**：新端点 `POST /api/v1/ai/intent`，请求 `{company, month, prompt ≤ 4000}`，返回三种结果之一：
 - `candidate`：`{ kind: "journal" | "invoice", target: { page, side? }, command, preview, explanation }`。`command` 是现有命令 schema 的实例（`journalDraftSchema`，或 `tradeInvoiceCommandSchema` 的 AP/AR 发票），`preview` 是现有只读预览的结果。
 - `invalid`：`{ kind, issues[] }`。预览返回 `INVALID_INPUT` 或 `CONFLICT` 时映射为此结果，问题列表沿用预览的路径与代码。
 - `unsupported`：`{ reason }`。请求的单据类型本切片尚不支持（例如“报价”）时返回。
 
 使用单独的 `AiIntentPort`（模式 `intent`），不复用 draft 模式的系统指令。模型输出先过 `domain/ai-intent.ts` 的严格解析（未知字段、缺字段都判为 `invalid`），再过预览。维度规则沿用 F6：模型不得自行补维度，只用提示中明确给出的值。
 
-**数据范围（逐项）**：公司代码、名称、会计币种；当前开放的月份；按提示词分词预筛的往来单位（代码、名称、AP/AR 侧）与商品（代码、名称、单位、默认税码）各最多 20 个；有效税码（代码、税率）；币种代码列表；维度代码（不含值以外的说明）。不发送余额、未结项、历史单据金额。
+**设计（界面，最小可用）**：应用栏右侧加按钮“✦ 问 AI”（en “Ask AI”），快捷键 `Ctrl+K`（macOS `⌘K`）；点开懒加载的模态框：一行输入、三条示例提示、数据范围说明（按 §2.1 的 AI-02 行），提交后显示候选卡片（单据类型、往来单位、金额、税额、预览结果摘要）。
+- 凭证候选：主按钮“填入凭证（不保存）”。候选放进内存模块 `web/src/ai-handoff.ts`（单次取用，取后即清；带 `company`，目标页的公司与之不同则丢弃并提示；不写 localStorage、sessionStorage 或地址栏），再导航到凭证页；凭证页新开一张未保存的录入并填入，离开守卫生效，顶部 `MessageBar` 写“这些内容由 AI 填写，请核对后保存”。
+- 发票候选：卡片只读显示，主按钮在 AI-03 合并前不出现，卡片写“发票填表在下一版提供”（避免与 FX-08b 同改发票录入）。
+- `invalid` 列出问题并提供“改写提示”；`unsupported` 说明支持的类型；`off` 时按钮仍可见，打开后显示“AI 未配置”说明。
+演示适配器在本切片加入 intent 脚本（凭证一条、AP 发票一条、AR 发票一条），所以 **AI-02 在 AI-01 合并后再合并**。
 
-**冲突域**：新文件 `core/src/contracts/ai-intent.ts`（子路径导出，不进 barrel，D814）、`core/src/domain/ai-intent.ts`、`core/src/application/ai-intent.ts`、`infra/src/http/ai-intent.ts`；注册：`infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`（必要时 `executor.ts`、`protocol.ts`）；`infra/src/copilot-ai-session.ts`（加 intent 系统指令）；`infra/src/main.ts`（与 AI-01 共用，后合并者 rebase）；OpenAPI。不改 web。演示适配器对 intent 的脚本支持放在 AI-03，以免与 AI-01 同改 `demo-ai.ts`。
+**数据范围**：见 [§2.1](#21-发出载荷白名单d832) AI-02 行。
+
+**冲突域**：后端新文件 `core/src/contracts/ai-intent.ts`（子路径导出，不进 barrel，D814）、`core/src/domain/ai-intent.ts`、`core/src/application/ai-intent.ts`、`infra/src/http/ai-intent.ts`；注册：`infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`（必要时 `executor.ts`、`protocol.ts`）；`infra/src/copilot-ai-session.ts`（intent 系统指令）；`infra/src/main.ts`；`infra/src/demo-ai.ts` 脚本表；OpenAPI。界面：`web/src/App.tsx`（应用栏按钮与快捷键）、新目录 `web/src/ai-command/*`、新文件 `web/src/ai-handoff.ts`、`web/src/journals/*` 的录入入口（读取交接）、`ui/ai-labels.ts`。不碰发票录入（FX-08b 的文件）。
 
 **验收标准**
 1. 假适配器给出合法发票 JSON 时返回 `candidate`，`command` 能原样提交给发票保存接口并成功（测试在同一进程内用它保存，证明结构一致）；端点本身零写入（测试前后各业务表行数与事件数不变）。
 2. 预览报 `INVALID_INPUT`、`CONFLICT` 时返回 `invalid`，问题路径与预览一致。
 3. 模型输出非 JSON、多余字段、缺字段、未知 `kind` 时返回 `invalid`（解析问题），不抛 500。
 4. 请求报价、订单等时返回 `unsupported`。
-5. 上下文构造只含“数据范围”列出的字段：测试截取发给假适配器的上下文，与字段白名单逐键比较。
+5. 交给假适配器的载荷与 §2.1 AI-02 行逐键比较（含用户文字与公司范围）；另一家公司的往来单位、商品不会出现在载荷中（同库两公司的测试）。
 6. 往来单位与商品预筛最多各 20 个；预筛对 10,000 个往来单位、10,000 个商品的账套热读 p95 ≤ 1,000 ms（4 预热 + 24 样本，进 Bench）。
 7. 未配置 AI 时 503，与现有端点一致；忙时 409。
+8. 界面：任一页面按 `Ctrl+K` 打开命令栏，`Esc` 关闭并把焦点还给触发处；演示模式下输入凭证脚本示例，点“填入凭证”后凭证页新录入已填好、状态未保存、离开时守卫提示；刷新后交接内容不再存在；发票候选只读显示。
+9. 用户保存时走原有校验与预览；AI 填写的维度为空时不自动补。
 
-**打包**：不改 web，全部 chunk ±0。**R3**：不适用（无界面）；AI-03 合并后一并截图。
+**打包**：首屏 ≤ +400 B masked gzip-9（按钮、快捷键注册与懒加载入口；理由：全局入口必须常驻）；命令栏 chunk ≤ 6,144 B；凭证页路由 ≤ +256 B；其余 ±0。
+**R3**：命令栏空、凭证候选、发票候选（只读）、无效、不可用、演示；凭证页“由 AI 填写”状态 × D838 矩阵。
 
-### AI-03 全局命令栏与填入表单
+### AI-03 发票候选填入表单
 
-**设计**：应用栏右侧加按钮“✦ 问 AI”（en “Ask AI”），快捷键 `Ctrl+K`；点开懒加载的模态框：一行输入、示例提示、提交后显示候选卡片（单据类型、往来单位、金额、税额、预览结果摘要、数据范围说明）。卡片上的主按钮“填入表单（不保存）”：把候选放进内存模块 `web/src/ai-handoff.ts`（单次取用，取后即清；不写 localStorage、sessionStorage 或地址栏），再导航到目标页；目标页新开一张未保存的录入，填入候选，离开守卫生效，顶部 `MessageBar` 写“这些内容由 AI 填写，请核对后保存”。`invalid` 时卡片列出问题并提供“改写提示”；`unsupported` 时说明支持的类型。演示适配器在本切片加入 intent 脚本（凭证、AP 发票、AR 发票各一）。
+**设计**：在 AI-02 的命令栏里为发票候选打开主按钮“填入发票（不保存）”，经同一交接模块导航到 AP 或 AR 发票页；发票页新开未保存录入并填入（含 FX-08b 加的币种与汇率行），离开守卫与 `MessageBar` 同凭证页。不新增端点与模式。
 
-**冲突域**：`web/src/App.tsx`（应用栏按钮与快捷键注册，**FX-08c 合并后**）；新目录 `web/src/ai-command/*`；新文件 `web/src/ai-handoff.ts`；`web/src/trade-invoices/use-invoice-entry.ts`、`invoice-entry.tsx`（读取交接，**FX-08b 合并后**）；`web/src/journals/*` 的录入入口；`ui/ai-labels.ts`；`infra/src/demo-ai.ts` 脚本。
+**冲突域**：`web/src/trade-invoices/use-invoice-entry.ts`、`invoice-entry.tsx`（读取交接，**FX-08b 合并后**）；`web/src/ai-command/*` 中发票卡片的按钮；`ui/ai-labels.ts`。
 
 **验收标准**
-1. 在任一页面按 `Ctrl+K` 打开命令栏，`Esc` 关闭并把焦点还给触发处。
-2. 演示模式下输入脚本示例，得到发票候选；点“填入表单”后到发票页，新录入已填好，状态为未保存，离开时守卫提示。
-3. 刷新页面后交接内容不再存在（证明只在内存）。
-4. 用户保存时走原有校验与预览；AI 填写的维度为空时不自动补。
-5. 无 AI（`off`）时按钮仍可见，打开后显示“AI 未配置”说明。
+1. 演示模式下输入 AP、AR 发票脚本示例，点“填入发票”后到对应发票页，新录入已填好、状态未保存、离开时守卫提示。
+2. 交接内容的公司与当前公司不同时丢弃并提示；刷新后不再存在。
+3. 外币候选填入后币种与汇率行按 FX-08b 的规则显示；用户保存走原有校验与预览。
 
-**打包**：首屏 ≤ +400 B masked gzip-9（按钮、快捷键注册与懒加载入口；理由：全局入口必须常驻）；命令栏 chunk ≤ 6,144 B；发票页路由 ≤ +256 B；其余 ±0。
-**R3**：命令栏空、候选、无效、不可用、演示；发票页“由 AI 填写”状态 × D838 矩阵。
-
+**打包**：发票页路由 ≤ +256 B；其余 ±0。**R3**：发票页“由 AI 填写”状态（本币、外币各一）× D838 矩阵。
 ### AI-04 “AI 解读”框架与首个范围（试算与报表）
 
 **设计**：新端点 `POST /api/v1/ai/interpret`，请求 `{ company, month, scope: { kind, ...参数 }, question? ≤ 500 }`。服务端按 `kind` 从登记表取一个只读上下文构造器（每种范围一个文件，列明字段），模型只返回纯文字（≤ 1,200 字），不返回任何命令。首个范围 `statements`：试算阶段、各报表分组（`reportGroup`）的期初、本期、期末合计，利润与上月对比；不含明细行与往来单位名称。
@@ -131,10 +165,10 @@
 
 以后的范围（`insight`、`scenario`、管理会计结果等）由 AI-05、AI-06 与 [FAMA](FAMA-teaching-scenarios.md) 各切片各加一个范围文件登记，各自列字段清单。
 
-**冲突域**：新文件 `core/src/contracts/ai-interpret.ts`（子路径）、`core/src/application/ai-interpret.ts`、`core/src/application/ai-interpret-scopes/statements.ts`、`infra/src/http/ai-interpret.ts`；注册文件同 AI-02（串行合并）；`copilot-ai-session.ts`、`demo-ai.ts`；web：新目录 `web/src/ai-interpret/*`（共用面板）、`web/src/reports/trial-report.tsx`（挂按钮）。
+**冲突域**：新文件 `core/src/contracts/ai-interpret.ts`（子路径）、`core/src/application/ai-interpret.ts`、`core/src/application/ai-interpret-scopes/statements.ts`、`infra/src/http/ai-interpret.ts`；注册文件同 AI-02（**AI-02 合并后再合并**）；`copilot-ai-session.ts`、`demo-ai.ts`；web：新目录 `web/src/ai-interpret/*`（共用面板）、`web/src/reports/trial-report.tsx`（挂按钮）。
 
 **验收标准**
-1. `statements` 上下文只含字段清单中的字段（白名单比较测试）。
+1. `statements` 上下文与 §2.1 AI-04 行逐键比较（含追问与教学模式标志）。
 2. 教学模式开、关下都可用；开启时提示词含原理段落要求，关闭时不含（测试检查发给假适配器的指令）。
 3. 端点零写入；未知 `kind` 返回 400。
 4. 上下文构造对 D797 规模账套热读 p95 ≤ 1,000 ms（Bench，4 预热 + 24 样本）。
@@ -146,7 +180,7 @@
 
 **设计**：确定性端点 `GET /api/v1/insights?company&month` 计算（不调用 AI，D839）：逾期应收、逾期应付（按到期日与金额前 5）、草稿与待处理队列数、结账预览的阻断数、库存负数或零成本警告数、外币敞口（按币种的未结余额，FX-08a 已有数据）。每项带深链（现有地址参数）。首页总览加一张懒加载卡片“需要关注”，每项一行，右侧“✦ 问 AI”调用 AI-04 的 `insight` 范围（只发送该项的数字与类别）。计算在读取时完成，无迁移。
 
-**冲突域**：`web/src/App.tsx` Overview（FX-08c 合并后）、新目录 `web/src/home-insights/*`；新文件 `core/src/application/insights.ts`、`core/src/contracts/insights.ts`（子路径）、`infra/src/http/insights.ts`、只读查询文件 `infra/src/storage/insights-reads.ts`；注册文件；`ai-interpret-scopes/insight.ts`。
+**冲突域**：`web/src/App.tsx` Overview（AI-02 合并后）、新目录 `web/src/home-insights/*`；新文件 `core/src/application/insights.ts`、`core/src/contracts/insights.ts`（子路径）、`infra/src/http/insights.ts`、只读查询文件 `infra/src/storage/insights-reads.ts`；注册文件；`ai-interpret-scopes/insight.ts`。
 
 **验收标准**：每类洞见各一条测试（造数 → 端点 → 深链参数正确）；空账套显示“目前没有需要关注的事项”；热读 p95 ≤ 1,000 ms（D797 规模，Bench）；问 AI 的上下文只含该项数字。
 **打包**：首屏 ≤ +200 B（卡片懒加载入口）；卡片 chunk ≤ 4,096 B。**R3**：首页有洞见、无洞见、问 AI 结果三态。

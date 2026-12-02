@@ -864,7 +864,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D832 | 表 | AI 共同安全边界，适用于每个 AI 切片：只给候选、零业务写入 | [design/tasks/S37.md:28](tasks/S37.md) |
 | D833 | 表 | 演示适配器 `AI_PROVIDER=demo`：确定性脚本输出、不需 `AI_MODEL`、不访问网络、常驻“演示 A… | [design/tasks/S37.md:29](tasks/S37.md) |
 | D834 | 表 | 意图端点 `POST /api/v1/ai/intent` 与起草端点分开：结果为 `candidate`、`inval`… | [design/tasks/S37.md:30](tasks/S37.md) |
-| D835 | 表 | 候选填入表单只经内存模块 `web/src/ai-handoff.ts`，单次取用 | [design/tasks/S37.md:31](tasks/S37.md) |
+| D835 | 表 | 候选跨页填入表单只经内存模块 `web/src/ai-handoff.ts`（AI-02 引入），单次取用、带公司代码，… | [design/tasks/S37.md:31](tasks/S37.md) |
 | D836 | 表 | 新的“AI 解读”是业务功能，教学模式关闭时仍可用，开启时多一段会计原理；凭证面板原有“解释”仍按 D563 | [design/tasks/S37.md:32](tasks/S37.md) |
 | D837 | 表 | AI 界面一律懒加载 | [design/tasks/S37.md:33](tasks/S37.md) |
 | D838 | 表 | AI 与教学样例界面的 R3 截图矩阵：zh-red 1440、en-green 1440、zh-red 390，涉及解… | [design/tasks/S37.md:34](tasks/S37.md) |
