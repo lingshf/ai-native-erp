@@ -5,10 +5,9 @@ import {
   cvpActualsResultSchema,
   cvpResultSchema,
 } from "@erp/core/contracts/management-accounting";
-import { periodsPageSchema } from "@erp/core/contracts/master-data";
+import { accountsPageSchema, periodsPageSchema } from "@erp/core/contracts/master-data";
 import { tradePageSchema } from "@erp/core/contracts/trade-master";
 import { masterRequest } from "../master-data-client.ts";
-import { allAccounts } from "../trade-master/account-picker.tsx";
 
 /** FAMA-03 (D857): the pure CVP calculation; nothing is stored. */
 export function useCvpCalculation() {
@@ -44,14 +43,15 @@ export function useCvpOptions(company: string) {
   });
   const accounts = useQuery({
     queryKey: ["cvp-accounts", company],
-    queryFn: ({ signal }) => allAccounts(company, signal),
+    queryFn: ({ signal }) =>
+      masterRequest(`/api/v1/accounts?${query}&limit=500`, accountsPageSchema, { signal }),
   });
   return {
     months: (periods.data?.items ?? []).map((period) => period.month).reverse(),
     products: (products.data?.items ?? []).filter(
       (item) => item.active && item.kind === "tradeProduct" && item.data.type === "stock",
     ),
-    accounts: (accounts.data ?? []).filter(
+    accounts: (accounts.data?.items ?? []).filter(
       (account) => account.active && account.category === "EXPENSE",
     ),
   };

@@ -1,6 +1,7 @@
 import {
   calculateCvp,
   cvpInputIssues,
+  cvpInputKeys,
   type CvpInputs,
   type CvpResult,
 } from "../management-accounting/cvp.ts";
@@ -19,12 +20,23 @@ export interface CvpContext {
   readonly result: CvpResult;
 }
 
+/** The five well-formed decimal strings, or undefined for any other shape (the contract is light). */
+function cvpInputsOf({ scope }: AiInterpretRequest): CvpInputs | undefined {
+  if (scope.kind !== "cvp") return undefined;
+  const { inputs } = scope;
+  if (Object.keys(inputs).length !== cvpInputKeys.length || cvpInputIssues(inputs).length > 0)
+    return undefined;
+  // Checked above: exactly the five keys, each a well-formed decimal string.
+  const { price, unitVariableCost, fixedCost, targetProfit, actualVolume } = inputs as Record<
+    keyof CvpInputs,
+    string
+  >;
+  return { price, unitVariableCost, fixedCost, targetProfit, actualVolume };
+}
+
 /** The scope's inputs are exactly the five well-formed decimal strings. */
-export function acceptsCvp({ scope }: AiInterpretRequest): boolean {
-  if (scope.kind !== "cvp" || typeof scope.inputs !== "object" || scope.inputs === null)
-    return false;
-  const keys = Object.keys(scope.inputs);
-  return keys.length === 5 && cvpInputIssues(scope.inputs).length === 0;
+export function acceptsCvp(input: AiInterpretRequest): boolean {
+  return cvpInputsOf(input) !== undefined;
 }
 
 /** Nothing is read: the context is the request's own numbers and their calculation. */
@@ -32,9 +44,8 @@ export async function readCvpContext(
   _repo: unknown,
   input: AiInterpretRequest,
 ): Promise<CvpContext> {
-  if (input.scope.kind !== "cvp") throw new TypeError("cvp scope expected");
-  const { price, unitVariableCost, fixedCost, targetProfit, actualVolume } = input.scope.inputs;
-  const inputs = { price, unitVariableCost, fixedCost, targetProfit, actualVolume };
+  const inputs = cvpInputsOf(input);
+  if (!inputs) throw new TypeError("cvp scope expected");
   return {
     scope: "cvp",
     teaching: input.teaching,

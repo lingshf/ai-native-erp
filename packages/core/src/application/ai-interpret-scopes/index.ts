@@ -1,5 +1,4 @@
 import { DomainError, checkedCode, checkedTeachingMonth, type TrialStage } from "@erp/core/domain";
-import type { CvpInputs } from "../management-accounting/cvp.ts";
 import type { MasterDataRepository } from "../master-data.ts";
 import { acceptsCvp, readCvpContext, type CvpContext } from "./cvp.ts";
 import { readScenarioContext, scenarioSample, type ScenarioContext } from "./scenario.ts";
@@ -12,7 +11,7 @@ export type { StatementsContext } from "./statements.ts";
 export type AiInterpretScope =
   | { readonly kind: "statements"; readonly stage: TrialStage }
   | { readonly kind: "scenario"; readonly sample: string }
-  | { readonly kind: "cvp"; readonly inputs: CvpInputs };
+  | { readonly kind: "cvp"; readonly inputs: Readonly<Record<string, string>> };
 export interface AiInterpretRequest {
   readonly company: string;
   readonly month: string;

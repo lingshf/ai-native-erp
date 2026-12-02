@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { cvpInputsSchema } from "./management-accounting.ts";
 import { companyCodeSchema, periodSchema } from "./master-data.ts";
 
 // AI-04 (D836, D852): `POST /api/v1/ai/interpret`. A subpath export (D814): it stays out of the
@@ -10,7 +9,12 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     stage: z.enum(["unadjusted", "adjusted", "postClosing"]),
   }),
   z.strictObject({ kind: z.literal("scenario"), sample: z.string().min(1).max(20) }),
-  z.strictObject({ kind: z.literal("cvp"), inputs: cvpInputsSchema }),
+  // FAMA-03 (D857): a light shape keeps the CVP contract out of the panel; the server accepts
+  // exactly the five well-formed inputs.
+  z.strictObject({
+    kind: z.literal("cvp"),
+    inputs: z.record(z.string().max(40), z.string().max(40)),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

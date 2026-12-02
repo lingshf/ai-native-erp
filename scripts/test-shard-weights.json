@@ -236,5 +236,6 @@
   "packages/infra/test/http/demo-textbook.test.ts": 3000,
   "packages/infra/test/application/ai-interpret-scenario.test.ts": 200,
   "packages/web/test/companies.test.tsx": 1500,
-  "packages/infra/test/http/companies-textbook-gui.slow.test.ts": 16000
+  "packages/infra/test/http/companies-textbook-gui.slow.test.ts": 16000,
+  "packages/infra/test/http/cvp-gui.slow.test.ts": 13000
 }

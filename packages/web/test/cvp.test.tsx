@@ -86,11 +86,11 @@ describe("cost-volume-profit page (FAMA-03)", () => {
     expect(ma1Inputs).toEqual(ma1Cvp.inputs);
   });
 
-  it("loads MA-1 from the management accounting menu and shows the textbook numbers", async () => {
+  it("loads MA-1 from the reports menu and shows the textbook numbers", async () => {
     const fetcher = serve();
     prefer("zh", true);
     render(<App />);
-    const group = await screen.findByRole("group", { name: "管理会计" });
+    const group = await screen.findByRole("group", { name: "只读报表" });
     expect(within(group).getByRole("link", { name: "本量利分析" }).getAttribute("href")).toBe(
       "#/management/cvp",
     );
