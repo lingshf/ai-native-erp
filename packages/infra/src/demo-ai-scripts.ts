@@ -44,6 +44,22 @@ export const demoScripts: readonly DemoScript[] = [
     credit: "4000",
     amount: "5000",
   },
+  // FAMA-01 (D848): FA-1 step 5, the textbook sample's AI touchpoint (`fa1ServiceCycle.aiTouchpoint`).
+  {
+    match: /设计服务/u,
+    memo: { zh: "演示：提供设计服务收到银行存款", en: "Demo: design services paid to the bank" },
+    rationale: {
+      zh: "演示脚本：银行存款增加，借记 1000；提供设计服务取得收入，贷记 4000 服务收入。",
+      en: "Demo script: the bank balance goes up, so debit 1000; the design service earns revenue, so credit 4000 Service revenue.",
+    },
+    explain: {
+      zh: "演示讲解：收到服务款让资产增加、收入增加。资产增加记借方，收入增加记贷方，所以利润增加 8,000，银行存款也增加 8,000。",
+      en: "Demo explanation: payment for a service raises an asset and revenue. Assets increase on the debit side and revenue on the credit side, so profit and the bank balance each rise by 8,000.",
+    },
+    debit: "1000",
+    credit: "4000",
+    amount: "8000",
+  },
 ];
 
 export function demoLanguage(prompt: string): DemoLanguage {

@@ -22,16 +22,36 @@ export function minor(amount: string, scale: number): number {
   return Number(`${whole}${fraction.padEnd(scale, "0")}`);
 }
 
-/** Migrates a temporary database and serves the full API over it; cleaned up after the test. */
-export async function startTextbookApi(): Promise<Call> {
-  const directory = await mkdtemp(join(tmpdir(), "erp-textbook-"));
-  const filename = join(directory, "erp.sqlite");
+/** Creates and migrates the database file `filename`. */
+export async function migrateFile(filename: string) {
   const storage = createSqliteStorage({ filename });
   try {
     await storage.migrate();
   } finally {
     await storage.close();
   }
+}
+
+/** Calls the API listening at `base` over loopback HTTP; any non-2xx status fails the test. */
+export function httpCall(base: string): Call {
+  return async (method, url, payload) => {
+    const response = await fetch(new URL(url, base), {
+      method,
+      ...(payload
+        ? { headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }
+        : {}),
+    });
+    const text = await response.text();
+    expect(response.status, `${method} ${url}: ${text}`).toBeLessThan(300);
+    return JSON.parse(text);
+  };
+}
+
+/** Migrates a temporary database and serves the full API over it; cleaned up after the test. */
+export async function startTextbookApi(): Promise<Call> {
+  const directory = await mkdtemp(join(tmpdir(), "erp-textbook-"));
+  const filename = join(directory, "erp.sqlite");
+  await migrateFile(filename);
   const executor = await SqliteExecutor.create({ filename });
   const api = await createApi({
     ...executor.services(),
@@ -48,18 +68,7 @@ export async function startTextbookApi(): Promise<Call> {
       await rm(directory, { recursive: true, force: true });
     }
   });
-  const base = new URL(await api.listen()).origin;
-  return async (method, url, payload) => {
-    const response = await fetch(`${base}${url}`, {
-      method,
-      ...(payload
-        ? { headers: { "content-type": "application/json" }, body: JSON.stringify(payload) }
-        : {}),
-    });
-    const text = await response.text();
-    expect(response.status, `${method} ${url}: ${text}`).toBeLessThan(300);
-    return JSON.parse(text);
-  };
+  return httpCall(await api.listen());
 }
 
 /** Creates a new company with the sample's settings and adds `accounts` (default: the sample's). */

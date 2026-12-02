@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { AiFailure } from "@erp/core/application";
 import { aiDemoExamples } from "@erp/core/contracts";
 import { DemoAiAdapter, demoAnswer } from "../src/demo-ai.ts";
+import { fa1ServiceCycle } from "@erp/core/textbook";
 
 const context = {
   company: { code: "AI", currency: "CNY", scale: 2, closeMode: "annual" as const },
@@ -34,6 +35,19 @@ it("scripts the rent example as a balanced candidate dated in the requested mont
       { account: "4000", credit: "5000" },
     ],
   });
+});
+
+it("FAMA-01 (D848): drafts FA-1 step 5 from its touchpoint prompt with the sample's lines", async () => {
+  const { aiTouchpoint, steps } = fa1ServiceCycle;
+  const step = steps.find(({ id }) => id === aiTouchpoint.step);
+  const answer = JSON.parse(await ask(aiTouchpoint.prompt));
+  expect(
+    answer.lines.map(({ account, debit, credit }: Record<string, string>) => ({
+      account,
+      debit: debit === "0" ? "" : `${debit}.00`,
+      credit: credit === "0" ? "" : `${credit}.00`,
+    })),
+  ).toEqual(step?.lines);
 });
 
 it("answers explain with fixed text and lists the supported examples for any other prompt", async () => {
