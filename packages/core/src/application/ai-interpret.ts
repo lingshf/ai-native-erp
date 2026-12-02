@@ -55,6 +55,13 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     "is variance ÷ budget in percent (null when the budget is 0).",
     ...replyRules,
   ].join(" "),
+  segment: [
+    "Interpret the departmental profit and loss in `context` for a manager, in plain text only.",
+    "Compare each column's revenue, expense and profit, name the largest contributors and losses,",
+    "and say what the unassigned column means. Amounts are decimal strings in the company currency.",
+    "A column with `active` false is a deactivated value kept for history; say so.",
+    ...replyRules,
+  ].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +

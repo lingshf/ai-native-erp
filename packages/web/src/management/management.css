@@ -1,0 +1,5 @@
+/* FAMA-03 / FAMA-06 (D857, D862): looks the management pages share. */
+.ma-more {
+  align-self: flex-start;
+  justify-self: start;
+}

@@ -4,6 +4,7 @@ import type { JournalService } from "./journals.ts";
 import type { BusinessEventService } from "./business-events.ts";
 import type { ReportService } from "./reports.ts";
 import type { ManagementAccountingService } from "./management-accounting/actuals.ts";
+import type { SegmentsService } from "./management-accounting/allocation.ts";
 import type { InsightsService } from "./insights.ts";
 import type { BudgetService } from "./management-accounting/budgets.ts";
 import type { PeriodCloseService } from "./period-close.ts";
@@ -111,6 +112,7 @@ export interface ApplicationServices {
   >;
   reports: Pick<ReportService, "report" | "reconciliation" | "ledger">;
   managementAccounting: Pick<ManagementAccountingService, "actuals">;
+  segments: Pick<SegmentsService, "read" | "allocate">;
   insights: Pick<InsightsService, "read">;
   budgets: Pick<BudgetService, "budget" | "saveBudget" | "budgetActual">;
   closing: Pick<PeriodCloseService, "preview" | "confirm" | "openNext">;
@@ -214,6 +216,7 @@ export const applicationLanes = {
   },
   reports: { report: "heavy", reconciliation: "heavy", ledger: "heavy" },
   managementAccounting: { actuals: "heavy" },
+  segments: { read: "heavy", allocate: "heavy" },
   insights: { read: "heavy" },
   budgets: { budget: "light", saveBudget: "write", budgetActual: "heavy" },
   closing: { preview: "heavy", confirm: "write", openNext: "write" },

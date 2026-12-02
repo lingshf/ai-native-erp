@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished } from "vitest";
 import { type ApplicationServices, StorageError } from "@erp/core/application";
-import type { JournalCycleScenario, TextbookJournalStep } from "@erp/core/textbook";
+import type { JournalCycleScenario, TextbookJournalStep, TextbookLine } from "@erp/core/textbook";
 import { createApi } from "../../src/http/index.ts";
 import { createSqliteStorage } from "../../src/storage/index.ts";
 import { SqliteExecutor } from "../../src/workers/executor.ts";
@@ -78,10 +78,18 @@ export async function startTextbookApi(): Promise<Call> {
  * As `startTextbookApi`, also returning the database file for row-level evidence; posting fails
  * for `failingCode` when given.
  */
-export async function startTextbookApiAt(failingCode?: string): Promise<{
+export async function startTextbookApiAt(failingCode?: string) {
+  const api = await openTextbookApi(failingCode);
+  onTestFinished(api.close);
+  return api;
+}
+
+/** As `startTextbookApiAt`, for suites that share one API: the caller must `close` it. */
+export async function openTextbookApi(failingCode?: string): Promise<{
   call: Call;
   filename: string;
   base: string;
+  close(): Promise<void>;
 }> {
   const directory = await mkdtemp(join(tmpdir(), "erp-textbook-"));
   const filename = join(directory, "erp.sqlite");
@@ -95,23 +103,23 @@ export async function startTextbookApiAt(failingCode?: string): Promise<{
     logError: () => undefined,
     environment: { ERP_PROFILE: "local", ERP_HOST: "127.0.0.1", ERP_PORT: "0" },
   });
-  onTestFinished(async () => {
+  const close = async () => {
     try {
       await api.close();
     } finally {
       await executor.close();
       await rm(directory, { recursive: true, force: true });
     }
-  });
+  };
   const base = await api.listen();
-  return { call: httpCall(base), filename, base };
+  return { call: httpCall(base), filename, base, close };
 }
 
 /** Creates a new company with the sample's settings and adds `accounts` (default: the sample's). */
 export async function createSampleCompany(
   call: Call,
   code: string,
-  sample: JournalCycleScenario,
+  sample: Pick<JournalCycleScenario, "company" | "accounts">,
   accounts = sample.accounts,
 ) {
   const { month: _, ...settings } = sample.company;
@@ -128,23 +136,28 @@ export async function createSampleCompany(
     });
 }
 
+type DimensionLine = TextbookLine & { readonly dimensions?: Readonly<Record<string, string>> };
+type PostedStep = Omit<TextbookJournalStep, "lines"> & { readonly lines: readonly DimensionLine[] };
+
 /** Saves a step as a journal draft, previews it and confirms the previewed fingerprint. */
-export async function postStep(call: Call, company: string, step: TextbookJournalStep) {
-  const draft = await call("POST", "/api/v1/journals/drafts", {
-    company,
-    draft: {
-      id: randomUUID(),
-      revision: 0,
-      sourceRef: `TEXTBOOK:${step.id}`,
-      date: step.date,
-      memo: step.description,
-      kind: step.kind,
-      operation: "journal",
-      originalId: null,
-      headerDimensions: {},
-      lines: step.lines.map((line) => ({ ...line, dimensions: {}, suspense: null })),
-    },
+export function postStep(call: Call, company: string, step: PostedStep) {
+  return postDraft(call, company, {
+    id: randomUUID(),
+    revision: 0,
+    sourceRef: `TEXTBOOK:${step.id}`,
+    date: step.date,
+    memo: step.description,
+    kind: step.kind,
+    operation: "journal",
+    originalId: null,
+    headerDimensions: {},
+    lines: step.lines.map((line) => ({ dimensions: {}, ...line, suspense: null })),
   });
+}
+
+/** Saves `draft` (a journal draft body), previews it and confirms the previewed fingerprint. */
+export async function postDraft(call: Call, company: string, body: object) {
+  const draft = await call("POST", "/api/v1/journals/drafts", { company, draft: body });
   const preview = await call("POST", "/api/v1/journals/preview", { company, draft });
   return await call("POST", "/api/v1/journals/confirm", {
     company,

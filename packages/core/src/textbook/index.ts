@@ -5,6 +5,7 @@ import type { Textbook } from "./types.ts";
 export type * from "./types.ts";
 export { fa1ServiceCycle } from "./fa1-service-cycle.ts";
 export { ma1Cvp } from "./ma1-cvp.ts";
+export { ma3Allocation } from "./ma3-allocation.ts";
 
 /** The six textbooks the samples map to (D840); coverage-only references are not listed. */
 export const textbooks: readonly Textbook[] = [

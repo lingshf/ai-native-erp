@@ -23,7 +23,7 @@ export interface MaApiOptions {
   readonly aiBudgetDraft?: AiBudgetDraftService;
 }
 
-function jsonOnly(request: FastifyRequest) {
+export function jsonOnly(request: FastifyRequest) {
   if (request.headers["content-type"]?.split(";")[0]?.trim() !== "application/json")
     throw httpError(415);
   if (Object.keys(request.query ?? {}).length) throw httpError(400);

@@ -40,6 +40,11 @@ export const interpretLabels = {
         detail:
           "你的追问（至多 500 字）、教学模式与界面语言；每个科目的代码、名称、已保存预算、实际、差异与有利 / 不利（至多 200 行）。不发未保存的编辑、凭证与往来单位。",
       },
+      segment: {
+        summary: "发送给 AI：本月各部门及未分配的收入、费用、利润",
+        detail:
+          "你的追问、教学模式与界面语言；维度与各值的代码、名称、是否停用。不发科目、凭证与往来方。",
+      },
     },
   },
   en: {
@@ -87,6 +92,11 @@ export const interpretLabels = {
         summary: "Sent to AI: the saved budget and this month's actual",
         detail:
           "Your question (up to 500 characters), the teaching flag and language; each account's code, name, saved budget, actual, variance and favourable / unfavourable (up to 200 rows). No unsaved edits, journals or parties.",
+      },
+      segment: {
+        summary: "Sent to AI: each value's and unassigned revenue, expense and profit this month",
+        detail:
+          "Your question, the teaching flag and language; dimension and value codes, names and whether deactivated. No accounts, journals or parties.",
       },
     },
   },

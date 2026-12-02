@@ -4,8 +4,10 @@ import { FastTab } from "../ui/components/index.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Language } from "../ui/labels.ts";
 import { issueText } from "./cvp-inputs.tsx";
-import { type CvpText, cvpNumber } from "./cvp-labels.ts";
-import { type CvpOptions, type ListMore as ListMoreState, useCvpActuals } from "./use-cvp.ts";
+import type { CvpText } from "./cvp-labels.ts";
+import { decimalText } from "./page-text.ts";
+import { ListMore } from "./list-more.tsx";
+import { type CvpOptions, useCvpActuals } from "./use-cvp.ts";
 
 type ActualsProps = {
   company: string;
@@ -91,6 +93,7 @@ type FieldsProps = {
 function ActualsFields(props: FieldsProps) {
   const { options, disabled, month, setMonth, product, setProduct, accounts, setAccounts, t } =
     props;
+  const listText = { failed: t("cvp.listFailed"), retry: t("master.retry") };
   const toggle = (code: string) =>
     setAccounts(accounts.includes(code) ? accounts.filter((a) => a !== code) : [...accounts, code]);
   return (
@@ -102,7 +105,7 @@ function ActualsFields(props: FieldsProps) {
             <option key={value}>{value}</option>
           ))}
         </select>
-        <ListMore list={{ failed: options.monthsFailed }} label="" t={t} />
+        <ListMore list={{ failed: options.monthsFailed }} label="" text={listText} />
       </div>
       <div className="ui-field">
         <label htmlFor="cvp-product">{t("cvp.product")}</label>
@@ -113,7 +116,7 @@ function ActualsFields(props: FieldsProps) {
             </option>
           ))}
         </select>
-        <ListMore list={options.moreProducts} label={t("cvp.moreProducts")} t={t} />
+        <ListMore list={options.moreProducts} label={t("cvp.moreProducts")} text={listText} />
       </div>
       <fieldset className="ui-field ui-span-2 cvp-accounts">
         <legend>{t("cvp.expenseAccounts")}</legend>
@@ -127,28 +130,9 @@ function ActualsFields(props: FieldsProps) {
             {account.code} · {account.name}
           </label>
         ))}
-        <ListMore list={options.moreAccounts} label={t("cvp.moreAccounts")} t={t} />
+        <ListMore list={options.moreAccounts} label={t("cvp.moreAccounts")} text={listText} />
       </fieldset>
     </fieldset>
-  );
-}
-
-/** Load the list's next page, or say a page failed and retry exactly that page. */
-function ListMore({ list, label, t }: { list: ListMoreState; label: string; t: CvpText }) {
-  if (list.failed)
-    return (
-      <MessageBar tone="danger" role="alert">
-        {t("cvp.listFailed")}{" "}
-        <button type="button" className="btn btn-secondary btn-sm" onClick={list.failed}>
-          {t("master.retry")}
-        </button>
-      </MessageBar>
-    );
-  if (!list.more) return null;
-  return (
-    <button type="button" className="btn btn-secondary cvp-more" onClick={list.more}>
-      {label}
-    </button>
   );
 }
 
@@ -186,9 +170,9 @@ function ActualsAnswer({
       {t("cvp.filled", {
         product: asked.product,
         month: asked.month,
-        volume: cvpNumber(data.volume, language),
-        revenue: cvpNumber(data.revenue, language),
-        cost: cvpNumber(data.cost, language),
+        volume: decimalText(data.volume, language),
+        revenue: decimalText(data.revenue, language),
+        cost: decimalText(data.cost, language),
         currency: data.currency,
       })}
     </MessageBar>

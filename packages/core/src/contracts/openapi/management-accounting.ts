@@ -11,6 +11,12 @@ import {
   budgetSaveRequestSchema,
   budgetViewSchema,
 } from "../budgets.ts";
+import {
+  allocationRequestSchema,
+  segmentsQuerySchema,
+  segmentsSchema,
+} from "../management-segments.ts";
+import { journalDraftSchema } from "../journals.ts";
 
 const components = {
   CvpRequest: cvpInputsSchema,
@@ -20,6 +26,9 @@ const components = {
   BudgetSaveRequest: budgetSaveRequestSchema,
   BudgetView: budgetViewSchema,
   BudgetActual: budgetActualSchema,
+  Segments: segmentsSchema,
+  AllocationRequest: allocationRequestSchema,
+  AllocationCandidate: journalDraftSchema,
 };
 const json = (name: string) => ({
   "application/json": { schema: { $ref: `#/components/schemas/${name}` } },
@@ -44,15 +53,22 @@ const errors = (statuses: number[]) =>
     String(status),
     { description: "Redacted error.", content: json("ErrorResponse") },
   ]);
-const monthQuery = Object.keys(budgetRequestSchema.shape).map((name) => ({
-  name,
-  in: "query",
-  required: true,
-  schema: { type: "string" },
-}));
-const read = (operationId: string, result: string, description: string) => ({
+const query = (shape: Record<string, unknown>) =>
+  Object.keys(shape).map((name) => ({
+    name,
+    in: "query",
+    required: true,
+    schema: { type: "string" },
+  }));
+const monthQuery = query(budgetRequestSchema.shape);
+const read = (
+  operationId: string,
+  result: string,
+  description: string,
+  parameters = monthQuery,
+) => ({
   operationId,
-  parameters: monthQuery,
+  parameters,
   responses: Object.fromEntries([
     ["200", { description, content: json(result) }],
     ...errors([400, 403, 404, 405, 500, 503]),
@@ -62,6 +78,7 @@ const read = (operationId: string, result: string, description: string) => ({
 /**
  * FAMA-03 (D844): cost-volume-profit and its month actuals, both read-only. FAMA-08 (D861): the
  * month's budget (GET, and PUT replacing it under its revision) and budget vs actual (read-only).
+ * FAMA-06 (D862): departmental P&L and an allocation journal candidate, both read-only.
  */
 export const managementAccountingOpenApi = {
   schemas: Object.fromEntries(
@@ -92,5 +109,19 @@ export const managementAccountingOpenApi = {
     "/api/v1/ma/budget-actual": {
       get: read("ma-budget-actual", "BudgetActual", "Read-only budget against actual."),
     },
+    "/api/v1/ma/segments": {
+      get: read(
+        "ma-segments",
+        "Segments",
+        "Read-only departmental P&L (D862).",
+        query(segmentsQuerySchema.shape),
+      ),
+    },
+    "/api/v1/ma/allocation": operation(
+      "ma-allocation",
+      "AllocationRequest",
+      "AllocationCandidate",
+      [200, 400, 403, 404, 405, 415, 500, 503],
+    ),
   },
 };

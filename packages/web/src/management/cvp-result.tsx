@@ -1,6 +1,7 @@
 import type { CvpResultDto } from "@erp/core/contracts/management-accounting";
 import type { Language } from "../ui/labels.ts";
-import { type CvpKey, type CvpText, cvpNumber } from "./cvp-labels.ts";
+import type { CvpKey, CvpText } from "./cvp-labels.ts";
+import { decimalText } from "./page-text.ts";
 
 type Result = Extract<CvpResultDto, { status: "result" }>;
 type Row = readonly [CvpKey, string | null];
@@ -34,7 +35,7 @@ export function CvpResultTables({
   t: CvpText;
 }) {
   const shown = (value: string | null) =>
-    value === null ? t("cvp.none") : cvpNumber(value, language);
+    value === null ? t("cvp.none") : decimalText(value, language);
   return (
     <div className="cvp-results">
       <div className="card grid-wrap">

@@ -1,6 +1,7 @@
 // FAMA-03 (D857): the cost-volume-profit page's text, downloaded with its lazy chunk. The entry
 // adds only the navigation labels `shell.nav.management` and `shell.cvp`.
-import { type Language, label } from "../ui/labels.ts";
+import type { Language } from "../ui/labels.ts";
+import { type PageText, pageText } from "./page-text.ts";
 
 export const cvpEn = {
   "cvp.title": "Cost-volume-profit",
@@ -129,32 +130,14 @@ export const cvpZh = {
 } as const satisfies Record<keyof typeof cvpEn, string>;
 
 export type CvpKey = keyof typeof cvpEn;
-/** Shared labels this page shows as they are. */
-type SharedKey = "master.loading" | "master.retry" | "master.error";
-type Params = Readonly<Record<string, string | number>>;
-export type CvpText = (key: CvpKey | SharedKey, params?: Params) => string;
-
-const resources = { zh: cvpZh, en: cvpEn } as const;
-const fill = (text: string, params: Params) =>
-  text.replace(/\{([^{}]+)\}/g, (_match, name: string) => String(params[name] ?? `{${name}}`));
-const isCvpKey = (key: string): key is CvpKey => key in cvpEn;
+export type CvpText = PageText<CvpKey>;
 
 /** The page's text function: its own keys, else the shared label. */
-export function cvpText(language: Language): CvpText {
-  return (key, params = {}) =>
-    isCvpKey(key) ? fill(resources[language][key], params) : label(language, key);
-}
+export const cvpText = (language: Language): CvpText =>
+  pageText({ zh: cvpZh, en: cvpEn }, language);
 
 /** Whether two input decimals are the same number ("36" and "36.00" are). */
 export function sameDecimal(a: string, b: string): boolean {
   const canonical = (value: string) => value.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
   return canonical(a) === canonical(b);
-}
-
-/** A result decimal grouped by language; the sign and fraction are kept as written. */
-export function cvpNumber(value: string, language: Language): string {
-  const negative = value.startsWith("-");
-  const [integer = "0", fraction] = (negative ? value.slice(1) : value).split(".");
-  const grouped = new Intl.NumberFormat(language).format(BigInt(integer));
-  return `${negative ? "−" : ""}${grouped}${fraction === undefined ? "" : `.${fraction}`}`;
 }
