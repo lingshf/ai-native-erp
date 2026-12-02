@@ -9,7 +9,7 @@ export const aiCommandLabels = {
     examples: "示例",
     scope: "本次发送给 AI 的数据：你的描述，及该公司本期可用的代码",
     scopeDetail:
-      "你的描述（原文，至多 4,000 字）；公司代码、名称、本位币；所选开放月份与凭证日期；可作供应商或客户的往来单位与可用商品（按描述预筛，各至多 20 个，含默认税码）；有效税码与税率；币种代码；可手工记账科目；维度值。不发余额、未结项、单据金额与历史单据。",
+      "你的描述（原文，至多 4,000 字）；公司代码、名称、本位币与金额小数位；所选开放月份与凭证日期；往来单位的代码、名称与可用侧别（供应商 / 客户）；商品的代码、名称、类型、可用侧别与默认税码（往来单位、商品按描述预筛，各至多 20 个）；有效税码的代码与税率；币种代码；启用且可手工记账科目的代码、名称、报表分组与正常方向（至多 500 个）；维度的维度代码、值代码与值名称（至多 200 个）。不发余额、未结项、单据金额与历史单据。",
     demoScope: "演示 AI 不访问网络，数据不离开本机；只认下列示例。",
     send: "发送给 Copilot",
     close: "关闭",
@@ -36,6 +36,7 @@ export const aiCommandLabels = {
     required: "缺少",
     unexpected: "不应出现",
     invalid: "无效",
+    too_many_issues: "问题过多，其余未列出",
     scope_too_large: "范围过大：科目、维度或上下文超出上限，请缩小范围后重试",
     missingParty: "此公司还没有该侧可用的供应商 / 客户，请先建一个",
     missingProduct: "此公司还没有该侧可用的商品，请先建一个",
@@ -48,7 +49,7 @@ export const aiCommandLabels = {
     examples: "Examples",
     scope: "Data sent to AI this time: your text and this company's usable codes for the period",
     scopeDetail:
-      "Your text (verbatim, up to 4,000 characters); company code, name and currency; the selected open month and entry date; parties usable as vendor or customer and usable products (prefiltered by your text, up to 20 each, with default tax code); active tax codes and rates; currency codes; manually postable accounts; dimension values. No balances, open items, document amounts or past documents.",
+      "Your text (verbatim, up to 4,000 characters); company code, name, currency and amount decimals; the selected open month and entry date; party code, name and usable sides (vendor / customer); product code, name, type, usable sides and default tax code (parties and products prefiltered by your text, up to 20 each); active tax code and rate; currency codes; for active, manually postable accounts the code, name, report group and normal side (up to 500); for dimensions the dimension code, value code and value name (up to 200). No balances, open items, document amounts or past documents.",
     demoScope:
       "Demo AI makes no network calls and no data leaves this machine; it knows only these examples.",
     send: "Send to Copilot",
@@ -76,6 +77,7 @@ export const aiCommandLabels = {
     required: "missing",
     unexpected: "not allowed",
     invalid: "invalid",
+    too_many_issues: "too many issues; the rest are not listed",
     scope_too_large:
       "Scope too large: accounts, dimensions or context exceed the limit; narrow it and retry",
     missingParty:

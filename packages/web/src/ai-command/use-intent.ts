@@ -19,12 +19,15 @@ export function useIntent() {
   const [params] = useSearchParams();
   const [status, setStatus] = useState<AiStatusDto | "failed">();
   const companies = useCompanies();
-  const [chosen, setCompany] = useState(params.get("company") ?? "");
+  const [chosen, setChosen] = useState(params.get("company") ?? "");
   const company =
     companies.items.find((item) => item.code === chosen)?.code ?? companies.items[0]?.code ?? "";
-  const [month, setMonth] = useState(thisMonth);
+  const [month, setMonthValue] = useState(thisMonth);
   const [prompt, setPrompt] = useState("");
-  const [result, setResult] = useState<AiIntentResultDto | null>(null);
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  // A candidate belongs to the company and month it was asked for; any other scope hides it.
+  const result =
+    answer && answer.company === company && answer.month === month ? answer.result : null;
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>();
   const active = useRef<AbortController | null>(null);
@@ -41,7 +44,7 @@ export function useIntent() {
     active.current = controller;
     setPending(true);
     setError(undefined);
-    setResult(null);
+    setAnswer(null);
     try {
       const body = { company, month, prompt };
       const value = await masterRequest("/api/v1/ai/intent", aiIntentResultSchema, {
@@ -49,7 +52,7 @@ export function useIntent() {
         body,
         signal: controller.signal,
       });
-      if (active.current === controller) setResult(value);
+      if (active.current === controller) setAnswer({ company, month, result: value });
     } catch (failure) {
       if (active.current === controller) setError(failure);
     } finally {
@@ -63,6 +66,14 @@ export function useIntent() {
     active.current?.abort();
     active.current = null;
     setPending(false);
+  }
+  function setCompany(value: string) {
+    setAnswer(null);
+    setChosen(value);
+  }
+  function setMonth(value: string) {
+    setAnswer(null);
+    setMonthValue(value);
   }
   return {
     provider,
@@ -78,6 +89,7 @@ export function useIntent() {
     prompt,
     setPrompt,
     result,
+    resultCompany: result ? answer?.company : undefined,
     pending,
     error: error ?? companies.error ?? undefined,
     send,
@@ -85,6 +97,7 @@ export function useIntent() {
   };
 }
 export type IntentState = ReturnType<typeof useIntent>;
+type Answer = { company: string; month: string; result: AiIntentResultDto };
 
 /** The first page of companies, shared with the pages through the same `["companies"]` query. */
 function useCompanies() {

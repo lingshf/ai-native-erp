@@ -1,5 +1,6 @@
 // AI-02 AC11/AC12 (D851): the Ctrl+K command bar in real Chrome. Off: only the setup guide, input
-// disabled, Esc returns focus. Demo: badge and examples; the journal example fills a new unsaved
+// disabled, Esc returns focus. Demo: badge and examples; a candidate is bound to the company and
+// month it was asked for; the journal example fills a new unsaved
 // journal (leave guard asks, a reload drops the hand-off); invoice candidates stay read-only; saving
 // goes through the normal save and preview with the dimensions left empty.
 import { join } from "node:path";
@@ -94,6 +95,29 @@ test("demo: invoice candidates are read-only and have no fill action", async () 
       assert.equal(await result.getByRole("textbox").count(), 0);
       assert.equal(await button(result, text.fill).count(), 0);
     }
+  });
+}, 60_000);
+
+test("demo: a candidate stays with its company; switching company or month discards it", async () => {
+  await runCase(zhRed("ai-command-scope"), async (page, t) => {
+    await openBar(page, demo, t);
+    const select = bar(page).getByRole("combobox", { name: text.company });
+    const month = bar(page).getByLabel(text.month, { exact: true });
+    const fill = () => button(bar(page), text.fill);
+    for (const [change, restore] of [
+      [() => select.selectOption("B"), () => select.selectOption("DEFAULT")],
+      [() => month.fill("2026-02"), () => month.fill("2026-01")],
+    ] as const) {
+      await ask(page, examples[0], text.journal);
+      await change();
+      assert.equal(await fill().count(), 0);
+      await restore();
+      assert.equal(await fill().count(), 0);
+    }
+    await button(await ask(page, examples[0], text.journal), text.fill).click();
+    await bar(page).waitFor({ state: "detached" });
+    await visible(page.getByText("✦ 这些内容由 AI 填写，请核对后保存"));
+    assert.match(page.url(), /company=DEFAULT/u);
   });
 }, 60_000);
 

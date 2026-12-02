@@ -29,7 +29,8 @@ export const aiIntentResultSchema = z.union([
   z.strictObject({
     status: z.literal("invalid"),
     kind: z.enum(["journal", "invoice"]).nullable(),
-    issues: z.array(aiIntentIssueSchema).min(1).max(100),
+    // The domain keeps every field issue up to 500, the last slot then `too_many_issues` (D851).
+    issues: z.array(aiIntentIssueSchema).min(1).max(500),
   }),
   z.strictObject({ status: z.literal("unsupported"), reason: z.string().min(1).max(2000) }),
 ]);

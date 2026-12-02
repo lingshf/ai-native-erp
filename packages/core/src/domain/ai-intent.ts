@@ -1,6 +1,19 @@
 import type { JournalDraft } from "./journals.ts";
 import type { TradeInvoiceCommand } from "./trade-documents.ts";
 import type { AiIntentContext, IntentSide } from "./ai-intent-context.ts";
+import {
+  account,
+  bounded,
+  code,
+  dimensionCode,
+  dimensionValue,
+  Fields,
+  isRecord,
+  type Json,
+  positive,
+} from "./ai-intent-fields.ts";
+
+export { aiIntentIssueLimits } from "./ai-intent-fields.ts";
 
 // AI-02 (D851): the model only writes this narrow shape; everything else is filled in below.
 export type AiIntentPath = readonly (string | number)[];
@@ -41,58 +54,6 @@ export type AiIntentParse =
       readonly kind: "journal" | "invoice" | null;
       readonly issues: readonly AiIntentIssue[];
     };
-
-type Json = Record<string, unknown>;
-const isRecord = (value: unknown): value is Json =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
-const code = /^[A-Z0-9][A-Z0-9_.:-]{0,59}$/u;
-const account = /^[1-9]\d{3}$/u;
-const positive = /^(?:0|[1-9]\d{0,11})(?:\.\d{1,6})?$/u;
-const dimensionCode = /^[A-Z][A-Z0-9_]{0,31}$/u;
-const dimensionValue = /^[A-Z0-9][A-Z0-9_-]{0,39}$/u;
-
-/** Collects one issue per field: `required` (absent or null), `unexpected` (extra key), `invalid`. */
-class Fields {
-  readonly issues: AiIntentIssue[] = [];
-  object(value: unknown, path: AiIntentPath, required: string[], optional: string[] = []) {
-    if (!isRecord(value)) return this.fail(path, "invalid");
-    for (const key of Object.keys(value))
-      if (!required.includes(key) && !optional.includes(key))
-        this.fail([...path, key], "unexpected");
-    for (const key of required) if (value[key] == null) this.fail([...path, key], "required");
-    return value;
-  }
-  text(value: unknown, path: AiIntentPath, max: number, pattern?: RegExp) {
-    if (value == null) return undefined;
-    const text = typeof value === "number" && Number.isFinite(value) ? String(value) : value;
-    if (
-      typeof text === "string" &&
-      text.trim() &&
-      text.length <= max &&
-      (!pattern || pattern.test(text))
-    )
-      return text;
-    return this.fail(path, "invalid");
-  }
-  amount(value: unknown, path: AiIntentPath) {
-    const text = this.text(value, path, 19, positive);
-    return text !== undefined && /[1-9]/u.test(text) ? text : text && this.fail(path, "invalid");
-  }
-  list(value: unknown, path: AiIntentPath, min: number, max: number): unknown[] {
-    if (value == null) return [];
-    if (Array.isArray(value) && value.length >= min && value.length <= max) return value;
-    this.fail(path, "invalid");
-    return [];
-  }
-  oneOf<T extends string>(value: unknown, path: AiIntentPath, allowed: readonly T[]) {
-    if (value == null) return undefined;
-    return allowed.includes(value as T) ? (value as T) : this.fail(path, "invalid");
-  }
-  fail(path: AiIntentPath, issue: string): undefined {
-    this.issues.push({ path, code: issue });
-    return undefined;
-  }
-}
 
 function journal(value: Json, fields: Fields): AiIntentJournal {
   fields.object(value, [], ["kind", "memo", "lines"], ["explanation"]);
@@ -159,7 +120,7 @@ export function parseAiIntent(text: string): AiIntentParse {
     fields.object(value, [], ["kind", "reason"]);
     const reason = fields.text(value.reason, ["reason"], 2000);
     return fields.issues.length || reason === undefined
-      ? { ok: false, kind: null, issues: fields.issues }
+      ? { ok: false, kind: null, issues: bounded(fields.issues) }
       : { ok: true, output: { kind: "unsupported", reason } };
   }
   if (value.kind !== "journal" && value.kind !== "invoice") {
@@ -168,7 +129,7 @@ export function parseAiIntent(text: string): AiIntentParse {
   }
   const output = value.kind === "journal" ? journal(value, fields) : invoice(value, fields);
   return fields.issues.length
-    ? { ok: false, kind: output.kind, issues: fields.issues }
+    ? { ok: false, kind: output.kind, issues: bounded(fields.issues) }
     : { ok: true, output };
 }
 

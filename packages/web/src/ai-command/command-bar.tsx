@@ -32,8 +32,10 @@ export default function CommandBar({ language, close }: { language: Language; cl
     if (intent.ready) input.current?.focus();
   }, [intent.ready]);
   function fill(draft: JournalDraftDto) {
-    offerAiHandoff({ company: intent.company, page: "journals", draft });
-    navigate(`/journals?company=${encodeURIComponent(intent.company)}`);
+    const company = intent.resultCompany;
+    if (!company) return;
+    offerAiHandoff({ company, page: "journals", draft });
+    navigate(`/journals?company=${encodeURIComponent(company)}`);
     close();
   }
   function rewrite() {

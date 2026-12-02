@@ -81,6 +81,37 @@ it("lists one issue per field for non-JSON, extra, missing and unknown answers, 
   });
 }, 60_000);
 
+it("keeps the AC3 issue list serializable at its bounds over HTTP (D851)", async () => {
+  const longKey = "x".repeat(61);
+  const journal = (lines: object[], extra: object = {}) =>
+    JSON.stringify({ kind: "journal", memo: "房租", lines, ...extra });
+  const crowded = { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1 };
+  const target = await scripted(
+    invoice("V1", "RENT", { [longKey]: 1 }),
+    journal(Array.from({ length: 34 }, () => ({}))),
+    journal(Array.from({ length: 100 }, () => crowded)),
+  );
+  expect(await ask(target)).toEqual({
+    status: "invalid",
+    kind: "invoice",
+    issues: [{ path: [`${"x".repeat(59)}…`], code: "unexpected" }],
+  });
+  const empty = await ask(target);
+  expect(empty.status === "invalid" && empty.issues).toEqual(
+    Array.from({ length: 34 }, (_, index) =>
+      ["account", "side", "amount"].map((field) => ({
+        path: ["lines", index, field],
+        code: "required",
+      })),
+    ).flat(),
+  );
+  const overflow = await ask(target);
+  const issues = overflow.status === "invalid" ? overflow.issues : [];
+  expect(issues).toHaveLength(500);
+  expect(issues[0]).toEqual({ path: ["lines", 0, "a"], code: "unexpected" });
+  expect(issues[499]).toEqual({ path: [], code: "too_many_issues" });
+}, 60_000);
+
 it("returns unsupported for a quote or an order request (AC4)", async () => {
   const reason = "本切片只支持凭证与 AP/AR 发票，报价与订单尚不支持。";
   const target = await scripted(
