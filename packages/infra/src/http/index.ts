@@ -7,13 +7,18 @@ import Fastify from "fastify";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { LegacyTeachingQueryService, RuntimeInfoService } from "@erp/core/application";
 import type { LegacyTeachingReader, RuntimeInfoPort } from "@erp/core/application";
-import type { ApplicationServices, AiAssistantService } from "@erp/core/application";
+import type {
+  ApplicationServices,
+  AiAssistantService,
+  AiIntentService,
+} from "@erp/core/application";
 import { registerDimensionRoutes } from "./dimensions.ts";
 import { registerJournalRoutes } from "./journals.ts";
 import { registerBusinessRoutes } from "./business-events.ts";
 import { registerReportRoutes } from "./reports.ts";
 import { registerPeriodCloseRoutes } from "./period-close.ts";
 import { registerAiRoutes } from "./ai-assistant.ts";
+import { registerAiIntentRoute } from "./ai-intent.ts";
 import { registerTradeRoutes } from "./trade-master.ts";
 import { registerTradeDocumentRoutes } from "./trade-documents.ts";
 import { registerTradeQuoteRoutes } from "./trade-document-quotes.ts";
@@ -68,6 +73,8 @@ export interface CreateApiOptions {
   readonly assistant?: AiAssistantService;
   /** Reported by `GET /api/v1/ai/status`; defaults to copilot when an assistant is given. */
   readonly aiProvider?: "off" | "copilot" | "demo";
+  /** AI-02: `POST /api/v1/ai/intent`; composed on the assistant's adapter (D850). */
+  readonly aiIntent?: AiIntentService;
   /** Factory-only test seam. The CLI never registers extra routes. */
   readonly registerTestRoutes?: (server: FastifyInstance) => void | Promise<void>;
 }
@@ -151,7 +158,8 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
     registerBusinessRoutes(server, options.events, boundary);
     registerReportRoutes(server, options.reports, boundary);
     registerPeriodCloseRoutes(server, options.closing, boundary);
-    registerAiRoutes(server, options.assistant, boundary, options.aiProvider);
+    registerAiRoutes(server, options.assistant, boundary, options.aiProvider, !!options.aiIntent);
+    registerAiIntentRoute(server, options.aiIntent, boundary);
     registerTradeDocumentRoutes(server, options.tradeDocs, boundary);
     registerTradeQuoteRoutes(server, options.tradeQuotes, boundary);
     registerInventoryRoutes(server, options.inventory, boundary);

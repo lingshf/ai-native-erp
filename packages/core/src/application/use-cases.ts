@@ -107,7 +107,7 @@ export interface ApplicationServices {
   >;
   reports: Pick<ReportService, "report" | "reconciliation" | "ledger">;
   closing: Pick<PeriodCloseService, "preview" | "confirm" | "openNext">;
-  aiContext: Pick<AiContextService, "draft" | "explain">;
+  aiContext: Pick<AiContextService, "draft" | "explain" | "intent">;
 }
 
 export const applicationLanes = {
@@ -206,7 +206,7 @@ export const applicationLanes = {
   },
   reports: { report: "heavy", reconciliation: "heavy", ledger: "heavy" },
   closing: { preview: "heavy", confirm: "write", openNext: "write" },
-  aiContext: { draft: "light", explain: "heavy" },
+  aiContext: { draft: "light", explain: "heavy", intent: "heavy" },
 } as const satisfies {
   [S in keyof ApplicationServices]: { [M in keyof ApplicationServices[S]]: ExecutionLane };
 };

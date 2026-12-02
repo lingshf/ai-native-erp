@@ -292,4 +292,6 @@ export function projectTeachingLedger(
 }
 export * from "./reports.ts";
 export * from "./ai-assistant.ts";
+export * from "./ai-intent.ts";
+export * from "./ai-intent-context.ts";
 export * from "./trade-reporting.ts";

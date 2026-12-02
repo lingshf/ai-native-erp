@@ -4,8 +4,11 @@ import { join } from "node:path";
 import {
   AiAssistantService,
   AiContextService,
+  AiIntentService,
   JournalService,
   MasterDataService,
+  TradeDocumentService,
+  TradeMasterService,
   type AiPort,
 } from "@erp/core/application";
 import { createSqliteStorage } from "../../src/storage/index.ts";
@@ -15,7 +18,7 @@ import { createApi } from "../../src/http/index.ts";
 
 export const aiInput = { company: "AI", month: "2026-01", prompt: "Synthetic cash revenue" };
 
-/** A migrated ledger with company AI (CNY, scale 2) behind a real local API using `port`. */
+/** A migrated ledger with company AI (CNY, scale 2) behind a real local API using `port` for every AI mode. */
 export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo") {
   const directory = await mkdtemp(join(tmpdir(), "erp-ai-fixture-"));
   const filename = join(directory, "ledger.sqlite");
@@ -44,11 +47,26 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     journalTools,
     3000,
   );
+  const tradeDocs = new TradeDocumentService(store, journals, journalTools);
+  const aiIntent = new AiIntentService(
+    {
+      context: context.intent.bind(context),
+      journalPreview: journals.preview.bind(journals),
+      invoicePreview: tradeDocs.preview.bind(tradeDocs),
+    },
+    port,
+    journalTools,
+    3000,
+  );
   const api = await createApi({
     environment: { ERP_PORT: "0" },
     allowPortZero: true,
     masterData: master,
+    trade: new TradeMasterService(store),
+    tradeDocs,
+    journals,
     assistant,
+    aiIntent,
     ...(aiProvider ? { aiProvider } : {}),
   });
   const base = await api.listen();
@@ -57,7 +75,7 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     store,
     master,
     base,
-    send: (action: "draft" | "explain", body: unknown = aiInput) =>
+    send: (action: "draft" | "explain" | "intent", body: unknown = aiInput) =>
       fetch(`${base}/api/v1/ai/${action}`, {
         method: "POST",
         headers: { "content-type": "application/json" },

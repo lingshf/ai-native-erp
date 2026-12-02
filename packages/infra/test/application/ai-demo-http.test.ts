@@ -83,7 +83,7 @@ it("demo drafts a previewed candidate, lists examples for other prompts and expl
     expect(text.text).toMatch(/^Demo explanation: paying rent/);
   });
   const status = await fetch(`${demo.base}/api/v1/ai/status`);
-  expect(await status.json()).toEqual({ provider: "demo", modes: ["draft", "explain"] });
+  expect(await status.json()).toEqual({ provider: "demo", modes: ["draft", "explain", "intent"] });
 });
 
 it("returns 409 to a second demo request while the first is still running", async () => {
@@ -127,6 +127,6 @@ it("copilot mode reads the same context and writes nothing either", async () => 
   });
   expect(await (await fetch(`${copilot.base}/api/v1/ai/status`)).json()).toEqual({
     provider: "copilot",
-    modes: ["draft", "explain"],
+    modes: ["draft", "explain", "intent"],
   });
 });

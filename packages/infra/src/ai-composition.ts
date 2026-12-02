@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import {
   AiAssistantService,
+  AiIntentService,
   type AiContext,
+  type AiIntentReads,
   type AiPort,
   type AiReads,
   type AiRequest,
@@ -15,6 +17,13 @@ export interface AiSettings {
   readonly model?: string | undefined;
   readonly timeout?: string | undefined;
 }
+/** The AI reads for every mode; `intent` holds the AI-02 context and both read-only previews. */
+export type AiModeReads = AiReads & { readonly intent: AiIntentReads };
+export interface ComposedAi {
+  readonly aiProvider: AiStatusDto["provider"];
+  readonly assistant?: AiAssistantService;
+  readonly aiIntent?: AiIntentService;
+}
 export type CopilotFactory = (options: { model: string; provider: "copilot" }) => Promise<AiPort>;
 
 const copilotAdapter: CopilotFactory = async (options) =>
@@ -23,12 +32,13 @@ const copilotAdapter: CopilotFactory = async (options) =>
 /**
  * D849: picks the AI adapter. `demo` needs no model and never calls the copilot factory; `copilot`
  * still needs an explicit non-auto `AI_MODEL`. Without a database or a valid timeout, AI is off.
+ * D850: draft, explain and intent share one adapter instance, hence its single call slot.
  */
 export async function composeAiAssistant(
   settings: AiSettings,
-  reads: AiReads | undefined,
+  reads: AiModeReads | undefined,
   copilot: CopilotFactory = copilotAdapter,
-): Promise<{ aiProvider: AiStatusDto["provider"]; assistant?: AiAssistantService }> {
+): Promise<ComposedAi> {
   const timeout = Number(settings.timeout ?? "30000");
   const model = settings.model?.trim();
   if (!reads || !Number.isInteger(timeout) || timeout < 1 || timeout > 300000)
@@ -38,19 +48,29 @@ export async function composeAiAssistant(
     settings.provider === "demo"
       ? new DemoAiAdapter()
       : await copilot({ model: settings.model ?? "", provider: "copilot" });
+  const tools = { id: randomUUID };
   return {
     aiProvider: settings.provider,
-    assistant: new AiAssistantService(reads, port, { id: randomUUID }, timeout),
+    assistant: new AiAssistantService(reads, port, tools, timeout),
+    aiIntent: new AiIntentService(reads.intent, port, tools, timeout),
   };
 }
 
 /** The worker executor's AI reads, shared by `main.ts` and the GUI test server. */
 export function executorAiReads(services: {
-  aiContext: Record<"draft" | "explain", (input: AiRequest) => Promise<AiContext>>;
+  aiContext: Record<"draft" | "explain", (input: AiRequest) => Promise<AiContext>> & {
+    intent: AiIntentReads["context"];
+  };
   journals: { preview: AiReads["preview"] };
-}): AiReads {
+  tradeDocs: { preview: AiIntentReads["invoicePreview"] };
+}): AiModeReads {
   return {
     context: (mode, input) => services.aiContext[mode](input),
     preview: services.journals.preview,
+    intent: {
+      context: services.aiContext.intent,
+      journalPreview: services.journals.preview,
+      invoicePreview: services.tradeDocs.preview,
+    },
   };
 }
