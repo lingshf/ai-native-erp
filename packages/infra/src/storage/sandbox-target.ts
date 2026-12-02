@@ -18,16 +18,7 @@ export class SandboxTargetError extends StorageError {
  * sandbox companies.
  */
 export function rejectSandboxTargets(target: Database.Database, plan: Database.Database): void {
-  const flagged = target
-    .prepare("SELECT 1 FROM pragma_table_info('ledger_companies') WHERE name='sandbox'")
-    .get();
-  if (!flagged) return;
-  const sandboxes = new Set(
-    target
-      .prepare("SELECT company_id FROM ledger_companies WHERE sandbox=1")
-      .pluck()
-      .all() as string[],
-  );
+  const sandboxes = sandboxCompanies(target);
   if (sandboxes.size === 0) return;
   const planned = plan
     .prepare("SELECT DISTINCT company FROM planned WHERE company<>'' ORDER BY company")
@@ -35,4 +26,22 @@ export function rejectSandboxTargets(target: Database.Database, plan: Database.D
     .all() as string[];
   const hits = planned.filter((code) => sandboxes.has(code));
   if (hits.length) throw new SandboxTargetError(hits);
+}
+
+/** An unreadable file holds no sandbox company; the import's own checks report it as before. */
+function sandboxCompanies(target: Database.Database): Set<string> {
+  try {
+    const flagged = target
+      .prepare("SELECT 1 FROM pragma_table_info('ledger_companies') WHERE name='sandbox'")
+      .get();
+    if (!flagged) return new Set();
+    return new Set(
+      target
+        .prepare("SELECT company_id FROM ledger_companies WHERE sandbox=1")
+        .pluck()
+        .all() as string[],
+    );
+  } catch {
+    return new Set();
+  }
 }

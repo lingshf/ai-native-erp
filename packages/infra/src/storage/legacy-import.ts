@@ -661,14 +661,17 @@ export async function executeLegacyImport(
     // (including the raw-bytes SHA) read-only, so a changed file is CONFLICT even if unparsable.
     // A missing file is a required-input error, not a changed identity.
     const early = !existed || bytes === undefined;
+    const stat = existed ? lstatSync(target) : undefined;
+    const plain = stat?.isFile() && !stat.isSymbolicLink() && stat.nlink === 1;
+    // D842: a sandbox target is refused read-only before any other check, even required input.
+    if (plain) {
+      db = new Database(target, { readonly: true, fileMustExist: true });
+      rejectSandboxTargets(db, plan);
+    }
     let opening!: OpeningPlan;
     if (early) opening = validate();
     if (existed) {
-      const stat = lstatSync(target);
-      if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1)
-        throw new StorageError("CONFLICT");
-      db = new Database(target, { readonly: true, fileMustExist: true });
-      rejectSandboxTargets(db, plan);
+      if (!db) throw new StorageError("CONFLICT");
     } else {
       closeSync(openSync(target, "wx", 0o600));
       db = new Database(target, { fileMustExist: true });

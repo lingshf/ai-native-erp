@@ -1,7 +1,7 @@
 // FAMA-02a (D842): executeLegacyImport refuses a target that holds a sandbox company of the plan,
 // read-only and before any write, on a fresh runtime ledger and on the resume path.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { MasterDataService } from "@erp/core/application";
@@ -33,14 +33,31 @@ afterEach(() => {
   tracking = undefined;
 });
 
-function run(f, target: string, hooks = {}) {
+function run(f, target: string, hooks = {}, { withOpeningItems = true } = {}) {
+  const openingItems = withOpeningItems ? openingItemsFile() : undefined;
   const snapshot = new LegacyImportSnapshot(f.target, f.manifest);
   f.readers.push(snapshot);
-  return executeLegacyImport(
-    snapshot,
-    { target, choices, batchLines: 4, openingItems: openingItemsFile() },
-    hooks,
-  );
+  return executeLegacyImport(snapshot, { target, choices, batchLines: 4, openingItems }, hooks);
+}
+
+/**
+ * Records whether each connection the code opens on `target` is read-only. The import closes its
+ * connection before returning, so this is sampled while open, not from a closed total_changes().
+ */
+function watchTargetConnections(target: string) {
+  const file = realpathSync(target),
+    prepare = Database.prototype.prepare,
+    modes = new Map<Database.Database, boolean>();
+  Database.prototype.prepare = function (this: Database.Database, ...args: [string]) {
+    if (realpathSync(this.name) === file) modes.set(this, this.readonly);
+    return prepare.apply(this, args);
+  } as typeof prepare;
+  return {
+    stop() {
+      Database.prototype.prepare = prepare;
+      return { opened: modes.size, writable: [...modes.values()].filter((ro) => !ro).length };
+    },
+  };
 }
 
 /** Sets company F's flag behind the immutability trigger, leaving schema and counters as they were. */
@@ -67,7 +84,10 @@ async function rejectsWithoutWrites(target: string, attempt: () => Promise<unkno
   const bytes = readFileSync(target);
   tracking = trackSqliteConnections();
   const before = snapshotCompanyDb(target);
-  await assert.rejects(attempt(), sandboxTarget);
+  const watch = watchTargetConnections(target);
+  await assert.rejects(attempt(), sandboxTarget).finally(() => {
+    assert.deepEqual(watch.stop(), { opened: 1, writable: 0 });
+  });
   assert.deepEqual(writesBetween(before, snapshotCompanyDb(target)), {
     contentChanged: false,
     connectionsWithChanges: 0,
@@ -90,8 +110,13 @@ test("an interrupted import whose company became a sandbox is refused on resume"
   );
   forceSandbox(target, 1);
   await rejectsWithoutWrites(target, () => run(f, target));
+  await rejectsWithoutWrites(target, () => run(f, target, {}, { withOpeningItems: false }));
   forceSandbox(target, 0);
-  const resumed = await run(f, target);
+  // Positive control: the same watch sees the writable reopen of a resume that is allowed.
+  const watch = watchTargetConnections(target);
+  const resumed = await run(f, target).finally(() => {
+    assert.ok(watch.stop().writable >= 1);
+  });
   assert.equal(resumed.status, "imported");
 });
 
@@ -125,8 +150,16 @@ test("a runtime ledger holding the plan's company as a sandbox is refused as SAN
   };
   const sandbox = await ledger("sandbox.sqlite", true);
   await rejectsWithoutWrites(sandbox, () => run(f, sandbox));
+  // AP/AR controls without --opening-items: the sandbox refusal comes before the required input.
+  await rejectsWithoutWrites(sandbox, () => run(f, sandbox, {}, { withOpeningItems: false }));
   const real = await ledger("real.sqlite", false);
   const bytes = readFileSync(real);
+  const required = await run(f, real, {}, { withOpeningItems: false }).catch(
+    (error: unknown) => error,
+  );
+  assert.equal((required as { reason?: string }).reason, undefined);
+  assert.equal((required as { code?: string }).code, "INVALID_INPUT");
+  assert.match(String((required as Error).message), /opening-items is required/);
   const refused = await run(f, real).catch((error: unknown) => error);
   assert.equal((refused as { code?: string }).code, "CONFLICT");
   assert.equal((refused as { reason?: string }).reason, undefined);
