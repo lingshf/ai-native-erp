@@ -235,4 +235,35 @@ describe("INV-17b wiring", () => {
     );
     expect(journal).toEqual({ id: event.journal_id });
   });
+
+  it("the production workers keep the count rejection params (products, total, account, state)", async () => {
+    await stock();
+    const raw = new Database(env.ledger.filename);
+    try {
+      raw.exec("UPDATE trade_products SET shrinkage_account=NULL WHERE code='BOLT'");
+    } finally {
+      raw.close();
+    }
+    await overApi(env, async (call) => {
+      await submitOverHttp(call, "count-1", [counted("BOLT", "9")]);
+      const preview = await call("POST", countPath("count-1", "approve/preview"), approval);
+      expect(expectRefusal(preview, "lines", "INVENTORY_COUNT_ACCOUNT_MISSING")).toEqual({
+        reason: "INVENTORY_COUNT_ACCOUNT_MISSING",
+        products: "BOLT",
+        total: "1",
+        account: "shrinkage",
+      });
+      await submitOverHttp(call, "count-2", [counted("NUT", "10")]);
+      expect((await approveOverHttp(call, "count-2")).status).toBe(200);
+      const late = await call("POST", countPath("count-2", "reject"), {
+        company: COUNT_COMPANY,
+        reason: "late",
+      });
+      expect(expectRefusal(late, "countId", "INVENTORY_COUNT_STATE")).toEqual({
+        reason: "INVENTORY_COUNT_STATE",
+        state: "posted",
+        action: "reject",
+      });
+    });
+  });
 });
