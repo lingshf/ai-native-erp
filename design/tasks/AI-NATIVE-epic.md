@@ -79,7 +79,7 @@
 | AI-09 | AI 结账清单 | 无 | AI-04 | 结账页 |
 | AI-10 | 已保存单据的 AI 来源标记（P3 待办） | 需要 | AI-03 | 不排期 |
 
-**合并顺序（共用文件）**：AI-01 → AI-02 → AI-04，依次 rebase 在前一个之上。三者共用 `infra/src/main.ts`、`copilot-ai-session.ts`、`demo-ai.ts`（脚本表）、`ui/ai-labels.ts`；AI-02 与 AI-04 另共用注册文件 `infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`。三者可以并行开发，但合并严格按此顺序；FAMA-01 在 AI-01 之后合并。
+**合并顺序（共用文件）**：AI-01 → AI-02 → AI-04，依次 rebase 在前一个之上。三者共用 `infra/src/main.ts`、`ai-composition.ts`、`copilot-ai-session.ts`、`demo-ai.ts` 与 `demo-ai-scripts.ts`（脚本表）、`ui/ai-labels.ts`；AI-02 与 AI-04 另共用注册文件 `infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`。三者可以并行开发，但合并严格按此顺序；FAMA-01 在 AI-01 之后合并。
 
 **谁消费哪一片**：
 - AI-02 的意图端点 → AI-03（发票候选）、AI-07（更多单据）、FAMA-05（命令栏生成样例赊购发票）。
@@ -119,17 +119,23 @@
 - `invalid`：`{ kind, issues[] }`。预览返回 `INVALID_INPUT` 或 `CONFLICT` 时映射为此结果，问题列表沿用预览的路径与代码。
 - `unsupported`：`{ reason }`。请求的单据类型本切片尚不支持（例如“报价”）时返回。
 
-使用单独的 `AiIntentPort`（模式 `intent`），不复用 draft 模式的系统指令。模型输出先过 `domain/ai-intent.ts` 的严格解析（未知字段、缺字段都判为 `invalid`），再过预览。维度规则沿用 F6：模型不得自行补维度，只用提示中明确给出的值。
+使用单独的模式 `intent`，不复用 draft 模式的系统指令。**建在 AI-01 之上**（D849）：适配器选择沿用 `infra/src/ai-composition.ts` 的 `composeAiAssistant`，同一个 `AI_PROVIDER`（`copilot` / `demo`）同时服务 draft、explain、intent，不加环境变量；`aiProvider` 为 `off` 时意图端点同样 503。意图上下文在 worker 的 AI 读取里加一项 `intent`（扩展 `executorAiReads` 的 `aiContext` 记录），内容严格按 §2.1 AI-02 行。模型输出先过 `domain/ai-intent.ts` 的严格解析（未知字段、缺字段都判为 `invalid`），再过预览。维度规则沿用 F6：模型不得自行补维度，只用提示中明确给出的值。
 
 **设计（界面，最小可用）**：应用栏右侧加按钮“✦ 问 AI”（en “Ask AI”），快捷键 `Ctrl+K`（macOS `⌘K`）；点开懒加载的模态框：一行输入、三条示例提示、数据范围说明（按 §2.1 的 AI-02 行），提交后显示候选卡片（单据类型、往来单位、金额、税额、预览结果摘要）。
 - 凭证候选：主按钮“填入凭证（不保存）”。候选放进内存模块 `web/src/ai-handoff.ts`（单次取用，取后即清；带 `company`，目标页的公司与之不同则丢弃并提示；不写 localStorage、sessionStorage 或地址栏），再导航到凭证页；凭证页新开一张未保存的录入并填入，离开守卫生效，顶部 `MessageBar` 写“这些内容由 AI 填写，请核对后保存”。
 - 发票候选：卡片只读显示，主按钮在 AI-03 合并前不出现，卡片写“发票填表在下一版提供”（避免与 FX-08b 同改发票录入）。
 - `invalid` 列出问题并提供“改写提示”；`unsupported` 说明支持的类型；`off` 时按钮仍可见，打开后显示“AI 未配置”说明。
-演示适配器在本切片加入 intent 脚本（凭证一条、AP 发票一条、AR 发票一条），所以 **AI-02 在 AI-01 合并后再合并**。
+**演示脚本**（`infra/src/demo-ai-scripts.ts`，与 D849 同一套规则）：`DemoAiAdapter.complete` 对 `mode: "intent"` 查新表 `demoIntentScripts`，按提示正则取第一条命中的脚本，输出只取决于提示与上下文（逐字节一致）：
+- 凭证：复用现有房租、服务收入两条脚本的科目与金额（模板科目 1000、4000、5000），日期取上下文所选期间，`kind: "journal"`。
+- AP 发票“向供应商赊购……”、AR 发票“赊销给客户……”：往来单位取上下文预筛列表中名称出现在提示里的那一个，否则取列表第一个；商品同理；数量、单价、税率写在脚本里。预筛列表为空时输出缺 `partner` 或 `item` 的 JSON，经严格解析得到 `invalid`，问题写“演示公司还没有供应商 / 客户 / 商品，请先建一个”。
+- 未命中任何脚本：返回 `unsupported`，原因列出意图演示示例。示例常量 `aiIntentDemoExamples` 放在 `core/src/contracts/ai-intent.ts`（子路径），不放 `aiDemoExamples` 所在的 AI 契约，避免进入首屏。
+所以 **AI-02 在 AI-01 合并后再合并**，并 rebase 在其上。
+
+**状态与文案（沿用 D849 ③）**：模态框打开时取一次 `GET /api/v1/ai/status`（AI-01）。`demo` 时标题旁显示徽标“✦ 演示 AI · 脚本输出，非模型”，示例改为三条意图演示示例，数据范围说明换成演示说明，提交按钮为“生成演示”；`off` 时只显示整句“AI 未配置 · 配置指引”（链接同 AI-01 的 `aiGuideUrl`），输入框禁用。首屏只放应用栏按钮的两条文案（加进 `ui/ai-labels.ts`）；命令栏其余文案放懒加载的 `web/src/ai-command/ai-command-labels.ts`，状态文案从 `ai-panel/ai-status-labels.ts` 导入，不复制。
 
 **数据范围**：见 [§2.1](#21-发出载荷白名单d832) AI-02 行。
 
-**冲突域**：后端新文件 `core/src/contracts/ai-intent.ts`（子路径导出，不进 barrel，D814）、`core/src/domain/ai-intent.ts`、`core/src/application/ai-intent.ts`、`infra/src/http/ai-intent.ts`；注册：`infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`（必要时 `executor.ts`、`protocol.ts`）；`infra/src/copilot-ai-session.ts`（intent 系统指令）；`infra/src/main.ts`；`infra/src/demo-ai.ts` 脚本表；OpenAPI。界面：`web/src/App.tsx`（应用栏按钮与快捷键）、新目录 `web/src/ai-command/*`、新文件 `web/src/ai-handoff.ts`、`web/src/journals/*` 的录入入口（读取交接）、`ui/ai-labels.ts`。不碰发票录入（FX-08b 的文件）。
+**冲突域**：后端新文件 `core/src/contracts/ai-intent.ts`（子路径导出，不进 barrel，D814）、`core/src/domain/ai-intent.ts`、`core/src/application/ai-intent.ts`、`infra/src/http/ai-intent.ts`；注册：`infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`（必要时 `executor.ts`、`protocol.ts`）；`infra/src/copilot-ai-session.ts`（intent 系统指令）；`infra/src/ai-composition.ts`（`executorAiReads` 加 `intent`）；`infra/src/main.ts`；`infra/src/demo-ai.ts`（`intent` 分支）与 `demo-ai-scripts.ts`（`demoIntentScripts`）；OpenAPI；测试支撑 `infra/test/support/ai-http.ts`、`trade-gui/harness.ts`（如需起演示服务）。界面：`web/src/App.tsx`（应用栏按钮与快捷键）、新目录 `web/src/ai-command/*`（含 `ai-command-labels.ts`）、新文件 `web/src/ai-handoff.ts`、`web/src/journals/*` 的录入入口（读取交接）、`ui/ai-labels.ts`（只加按钮两条文案）。不碰发票录入（AI-03 再改）。
 
 **验收标准**
 1. 假适配器给出合法发票 JSON 时返回 `candidate`，`command` 能原样提交给发票保存接口并成功（测试在同一进程内用它保存，证明结构一致）；端点本身零写入（按 §2 第 5 条做内容快照与变更计数比对）。
@@ -137,9 +143,11 @@
 3. 模型输出非 JSON、多余字段、缺字段、未知 `kind` 时返回 `invalid`（解析问题），不抛 500。
 4. 请求报价、订单等时返回 `unsupported`。
 5. 交给假适配器的载荷与 §2.1 AI-02 行逐键比较（含用户文字与公司范围）；另一家公司的往来单位、商品不会出现在载荷中（同库两公司的测试）。
+   - 白名单与零写入测试在 `demo`、`copilot` 两种模式各跑一次；零写入用 AI-01 的 `trackSqliteConnections`、`snapshotCompanyDb`、`writesBetween`（`infra/test/support/company-db-snapshot.ts`）。
+   - 演示模式：三条意图示例各得到 `candidate`，同一提示与上下文两次调用的适配器输出逐字节一致；凭证日期为所选期间；未命中示例返回 `unsupported` 且原因列出示例；没有供应商的公司输入 AP 示例返回 `invalid`，问题指向 `partner`。
 6. 往来单位与商品预筛最多各 20 个；预筛对 10,000 个往来单位、10,000 个商品的账套热读 p95 ≤ 1,000 ms（4 预热 + 24 样本，进 Bench）。
 7. 未配置 AI 时 503，与现有端点一致；忙时 409。
-8. 界面：任一页面按 `Ctrl+K` 打开命令栏，`Esc` 关闭并把焦点还给触发处；演示模式下输入凭证脚本示例，点“填入凭证”后凭证页新录入已填好、状态未保存、离开时守卫提示；刷新后交接内容不再存在；发票候选只读显示。
+8. 界面：任一页面按 `Ctrl+K` 打开命令栏，`Esc` 关闭并把焦点还给触发处；`off` 时只显示配置指引且输入框禁用，`demo` 时显示演示徽标与演示示例；演示模式下输入凭证脚本示例，点“填入凭证”后凭证页新录入已填好、状态未保存、离开时守卫提示；刷新后交接内容不再存在；发票候选只读显示。
 9. 用户保存时走原有校验与预览；AI 填写的维度为空时不自动补。
 
 **打包**：首屏 ≤ +400 B masked gzip-9（按钮、快捷键注册与懒加载入口；理由：全局入口必须常驻）；命令栏 chunk ≤ 6,144 B；凭证页路由 ≤ +256 B；其余 ±0。
