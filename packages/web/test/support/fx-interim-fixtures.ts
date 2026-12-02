@@ -27,6 +27,8 @@ export const ids = {
   usdAdvance: uuid(16),
 };
 const gross = { EUR: 4321, JPY: 1235, USD: 123450 } as const;
+// FX-13a (D828): each open item's balance in EUR, the accounting currency — 43.21, 8.65 and 1,135.74.
+const accounting = { EUR: 4321, JPY: 865, USD: 113574 } as const;
 type Currency = keyof typeof gross;
 
 type Kind = "invoice" | "advance";
@@ -83,6 +85,7 @@ const reportItem = (item: OpenItem) => ({
   remainingNetMinor: item.remainingNet,
   remainingTaxMinor: 0,
   remainingGrossMinor: item.remainingGross,
+  remainingAccGrossMinor: accounting[item.currency],
   overdueDays: 0,
   ageingBucket: "notDue",
   controlAccount: item.controlAccount,
@@ -99,6 +102,7 @@ const group = (item: OpenItem) => ({
   overdue91Plus: 0,
   creditGrossMinor: 0,
   advanceGrossMinor: 0,
+  accGrossMinor: accounting[item.currency],
 });
 export const itemDetail = (item: OpenItem) => ({
   company: "DEFAULT",
@@ -202,8 +206,10 @@ export function serveFx({ firstPage = [items.eur, items.jpy, items.usd], ...opti
     if (path === "/api/v1/trade/reports/open-items") {
       const rows = options.report ?? [items.eur, items.jpy];
       const report = { company: "DEFAULT", basis: "current", asOf: null, ageingDate: "2026-01-31" };
-      const page = { items: rows.map(reportItem), totals: rows.map(group), nextCursor: null };
-      return response({ ...report, snapshot: "a".repeat(64), ...page });
+      const grossMinor = rows.reduce((sum, row) => sum + accounting[row.currency], 0);
+      const accountingTotal = { currency: "EUR", grossMinor };
+      const page = { items: rows.map(reportItem), totals: rows.map(group), accountingTotal };
+      return response({ ...report, snapshot: "a".repeat(64), ...page, nextCursor: null });
     }
     if (item) return (options.itemRead ?? readItem)(item);
     const code = currencyCode(path);

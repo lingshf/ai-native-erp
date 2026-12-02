@@ -31,6 +31,8 @@ export interface TradeReportItem {
   readonly remainingNetMinor: number;
   readonly remainingTaxMinor: number;
   readonly remainingGrossMinor: number;
+  /** D828: the accounting-currency balance at the cutoff; equals remainingGrossMinor for own items. */
+  readonly remainingAccGrossMinor: number;
   readonly overdueDays: number | null;
   readonly ageingBucket: AgeingBucket | null;
   readonly controlAccount: string;
@@ -50,6 +52,8 @@ export interface TradeAgeing {
 /** D778: one currency's ageing totals, in that currency's minor units. */
 export interface TradeCurrencyAgeing extends TradeAgeing {
   readonly currency: string;
+  /** D828: the group's remainingAccGrossMinor added up, in accounting-currency minor units. */
+  readonly accGrossMinor: number;
 }
 export interface TradeReport extends Page<TradeReportItem> {
   readonly company: string;
@@ -59,6 +63,8 @@ export interface TradeReport extends Page<TradeReportItem> {
   readonly snapshot: string;
   /** The accounting currency first, then each foreign currency with a balance, by code. */
   readonly totals: readonly TradeCurrencyAgeing[];
+  /** D828: the only cross-currency sum, in the company's accounting currency. */
+  readonly accountingTotal: { readonly currency: string; readonly grossMinor: number };
 }
 export interface TradeReconciliationRow {
   readonly account: string;

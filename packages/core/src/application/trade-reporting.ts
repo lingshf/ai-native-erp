@@ -59,6 +59,7 @@ const ageingKeys = [
   "overdue91Plus",
   "creditGrossMinor",
   "advanceGrossMinor",
+  "accGrossMinor",
 ] as const;
 /**
  * D778: the accounting currency's group always comes first (all 0 when it has no items); each
@@ -110,6 +111,7 @@ export async function readTradeReport(
   if (query.snapshot !== undefined && query.snapshot !== snapshot)
     throw new DomainError("CONFLICT");
   const report = await repo.tradeReport(company, scope, dates.cutoff, dates.ageingDate, query);
+  const totals = ageingTotals(currency, report.totals);
   return {
     company,
     basis: dates.asOf ? "monthEnd" : "current",
@@ -117,7 +119,11 @@ export async function readTradeReport(
     ageingDate: dates.ageingDate,
     snapshot,
     ...report,
-    totals: ageingTotals(currency, report.totals),
+    totals,
+    accountingTotal: {
+      currency,
+      grossMinor: totals.reduce((sum, group) => sum + group.accGrossMinor, 0),
+    },
   };
 }
 export async function readTradeReconciliation(

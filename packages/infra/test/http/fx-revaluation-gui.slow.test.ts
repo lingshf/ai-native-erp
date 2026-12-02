@@ -6,7 +6,9 @@ import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import type { Page } from "playwright";
 import { JournalService, TradeDocumentService } from "@erp/core/application";
+import { tradeReportSchema } from "@erp/core/contracts/trade-reporting";
 import { fxRevaluationText } from "../../../web/src/ui/fx-revaluation-labels.ts";
+import { tradeReportFxText } from "../../../web/src/ui/trade-report-fx-labels.ts";
 import { journalTools } from "../../src/storage/journals.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { type Phase, runCase } from "../support/business-events-gui.ts";
@@ -55,6 +57,25 @@ const focused = (page: Page, selector: string) =>
     )
     .toBe(true);
 const history = (page: Page) => page.getByRole("table", { name: t("fx.history") });
+const caseOf = (name: string) =>
+  ({ launching: harness.launching, phase, log, name, language: "zh", theme: "red" }) as const;
+
+// FX-13a (D828 x2): before any revaluation the USD receivable's EUR balance is its booked 1,000.00
+// at 0.90, read from the server's response and shown in the ageing page's accounting column.
+test("x2 (FX-13a): the ageing page shows the USD item's accounting balance (zh/red)", async () => {
+  await runCase(caseOf("fx-ageing-accounting"), async (page) => {
+    await page.clock.setFixedTime(new Date("2026-07-31T12:00:00Z"));
+    const reply = page.waitForResponse((r) => r.url().includes("/trade/reports/open-items?"));
+    await page.goto(`${address}/#/trade-reports`);
+    const report = tradeReportSchema.parse(await (await reply).json());
+    const amounts = report.items.map((item) => [item.currency, item.remainingAccGrossMinor]);
+    expect(amounts).toEqual([["USD", 90_000]]);
+    expect(report.accountingTotal).toEqual({ currency: "EUR", grossMinor: 90_000 });
+    const accounting = tradeReportFxText("zh")("trpt.fx.accounting", "EUR");
+    await page.getByRole("columnheader", { name: accounting, exact: true }).waitFor();
+    await expect.poll(() => page.locator("tbody tr").first().textContent()).toContain("900.00");
+  });
+}, 60_000);
 
 test("x2: settings, preview, confirm and cancel by keyboard only (zh/red)", async () => {
   await runCase(

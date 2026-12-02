@@ -57,15 +57,17 @@ const eurBefore = {
   creditGrossMinor: 12_000,
   advanceGrossMinor: 3_000,
 };
+/** FX-13a (D828): in the accounting currency the accounting balance is the gross balance. */
+const eurAcc = { accGrossMinor: 46_000 };
 const emptyGroup = (currency: string) => ({
   currency,
-  ...Object.fromEntries(Object.keys(eurBefore).map((key) => [key, 0])),
+  ...Object.fromEntries([...Object.keys(eurBefore), "accGrossMinor"].map((key) => [key, 0])),
 });
 
 describe("FX-05 ageing totals by currency (D778)", () => {
   it("keeps EUR-only totals as one group equal to the pre-change totals", async () => {
     await postEurLedger();
-    expect((await report()).totals).toEqual([{ currency: "EUR", ...eurBefore }]);
+    expect((await report()).totals).toEqual([{ currency: "EUR", ...eurBefore, ...eurAcc }]);
   });
 
   it("groups EUR, JPY and USD in their own minor units and drops the settled GBP item", async () => {
@@ -78,7 +80,7 @@ describe("FX-05 ageing totals by currency (D778)", () => {
     });
     const { totals } = await report();
     expect(totals.map((group) => group.currency)).toEqual(["EUR", "JPY", "USD"]);
-    expect(totals[0]).toEqual({ currency: "EUR", ...eurBefore });
+    expect(totals[0]).toEqual({ currency: "EUR", ...eurBefore, ...eurAcc });
     expect(totals[1]).toMatchObject({ invoiceGrossMinor: 36_000, creditGrossMinor: 0 });
     expect(totals[2]).toMatchObject({ invoiceGrossMinor: 24_000, advanceGrossMinor: 0 });
     expect(await currencies({ party: "C1" })).toEqual(["EUR", "USD"]);

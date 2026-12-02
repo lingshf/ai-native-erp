@@ -3,6 +3,7 @@
 // does not run the new report code. Random ids and document numbers are normalised away.
 // By hand: AP 2100 = −(invoice 21800 − credit 2180) = −19620; AR 1300 = invoice 21800 − receipt
 // 5000 − applied advance 2000 = 14800; the 2000 advance on 2300 is fully applied, so 0.
+// FX-13a (D828): every item is in the accounting currency, so its accounting balance is its gross.
 import { expect } from "vitest";
 import type { reportingOutputs } from "./fx-fixture.ts";
 
@@ -43,6 +44,7 @@ export const fxBaselineOracle = {
         remainingNetMinor: 13578,
         remainingTaxMinor: 1222,
         remainingGrossMinor: 14800,
+        remainingAccGrossMinor: 14800,
         externalNo: "INV-<no>",
         sourceReference: "TRADE-AR-INV:<id>",
       },
@@ -57,6 +59,7 @@ export const fxBaselineOracle = {
         remainingNetMinor: 20000,
         remainingTaxMinor: 1800,
         remainingGrossMinor: 21800,
+        remainingAccGrossMinor: 21800,
         externalNo: "INV-<no>",
         sourceReference: "TRADE-AP-INV:<id>",
       },
@@ -73,6 +76,7 @@ export const fxBaselineOracle = {
         remainingNetMinor: 2000,
         remainingTaxMinor: 180,
         remainingGrossMinor: 2180,
+        remainingAccGrossMinor: 2180,
         externalNo: "<id>",
         sourceReference: "TRADE-CREDIT:<id>",
       },
@@ -89,6 +93,7 @@ export const fxBaselineOracle = {
         overdue91Plus: 0,
         creditGrossMinor: 2180,
         advanceGrossMinor: 0,
+        accGrossMinor: 38780,
       },
     ],
   },

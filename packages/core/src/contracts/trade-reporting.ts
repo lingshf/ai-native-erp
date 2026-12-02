@@ -39,6 +39,8 @@ export const tradeReportItemSchema = z.strictObject({
   remainingNetMinor: minor,
   remainingTaxMinor: minor,
   remainingGrossMinor: minor,
+  /** D828: the accounting-currency balance at the cutoff, the reconciliation's basis (fx §6.1, §9). */
+  remainingAccGrossMinor: signed,
   overdueDays: minor.nullable(),
   ageingBucket: z
     .enum(["notDue", "overdue1_30", "overdue31_60", "overdue61_90", "overdue91Plus"])
@@ -67,10 +69,16 @@ export const tradeReportSchema = z.strictObject({
         overdue91Plus: minor,
         creditGrossMinor: minor,
         advanceGrossMinor: minor,
+        accGrossMinor: signed,
       }),
     )
     .min(1)
     .max(1000),
+  /** D828: the one cross-currency figure, the groups' accGrossMinor added up. */
+  accountingTotal: z.strictObject({
+    currency: z.string().regex(/^[A-Z]{3}$/u),
+    grossMinor: signed,
+  }),
 });
 export const tradeReconciliationSchema = z.strictObject({
   company: companyCodeSchema,

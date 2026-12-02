@@ -43,8 +43,9 @@ export function tradeReportingRepository(db: Pick<Connection, "query">): TradeRe
         coalesce(sum(CASE WHEN bucket='overdue61_90' THEN balance_gross ELSE 0 END),0) overdue61_90,
         coalesce(sum(CASE WHEN bucket='overdue91Plus' THEN balance_gross ELSE 0 END),0) overdue91Plus,
         coalesce(sum(CASE WHEN kind='credit' THEN balance_gross ELSE 0 END),0) creditGrossMinor,
-        coalesce(sum(CASE WHEN kind='advance' THEN balance_gross ELSE 0 END),0) advanceGrossMinor
-        FROM (SELECT currency,kind,bucket,sum(balance_gross) balance_gross
+        coalesce(sum(CASE WHEN kind='advance' THEN balance_gross ELSE 0 END),0) advanceGrossMinor,
+        coalesce(sum(balance_acc),0) accGrossMinor
+        FROM (SELECT currency,kind,bucket,sum(balance_gross) balance_gross,sum(CASE WHEN balance_gross>0 THEN balance_acc ELSE 0 END) balance_acc
           FROM aged GROUP BY currency,kind,bucket)
         GROUP BY currency ORDER BY currency`,
         p.values,
