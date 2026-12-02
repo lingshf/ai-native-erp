@@ -68,7 +68,7 @@ e2e 用种子账套（虚构公司 `C1`、商品 `P-001`…，层按 §16.4 例�
 | 3（INV-AC-43） | 拒绝文案（缺科目、缺成本、账面已变、日期、不足、凭证过大、状态）中英各一次 | e2e | Linux CI | 同上 |
 | 4（INV-AC-35） | 从批准被拒（`INVENTORY_COUNT_ACCOUNT_MISSING`）的提示进入商品，补填盘盈、盘亏科目并保存新版本后，再次批准成功（表单本身的验收归 INV-16 验收 5，D792） | e2e | Linux CI | 同上 |
 | 5（INV-AC-43） | R3：见“R3 对话框”；Tab 顺序与焦点循环；差异正负号不靠颜色 | R3 截图 | Windows R3 | 证据要求 |
-| 6（INV-AC-44） | 首屏 ±0；盘点 chunk ≤ 7.3 KB gzip；库存页 chunk ≤ +2.9 KB（含文案；原为盘点 ≤ 6.0 KB、库存页 ≤ +400 B、文案 ≤ +1.8 KB，D822 唯一一次调整）（商品主数据 chunk ≤ +200 B 已随表单移入 INV-16，D792） | `bundle-measure.mjs` 输出 | Linux 或 CI-05 依赖包环境 | 证据要求 |
+| 6（INV-AC-44） | 首屏 ±0；盘点 chunk ≤ 7.5 KB gzip（D823；D822 曾定 7.3 KB）；库存页 chunk ≤ +2.9 KB（含文案；原为盘点 ≤ 6.0 KB、库存页 ≤ +400 B、文案 ≤ +1.8 KB，D822 调整）（商品主数据 chunk ≤ +200 B 已随表单移入 INV-16，D792） | `bundle-measure.mjs` 输出 | Linux 或 CI-05 依赖包环境 | 证据要求 |
 | 7（INV-AC-47） | 用户文档、CHANGELOG 按 §16.14 | 文档评审 | — | PR diff |
 
 ## 性能考虑

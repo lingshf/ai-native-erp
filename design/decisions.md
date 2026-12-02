@@ -853,3 +853,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D821 | 表 | FX-08 任务书：① 拆为三片——FX-08a 外币金额显示与外币未结项动作（撤掉 FX-05 过渡显示与动作门）、F… | [design/tasks/S36.md:238](tasks/S36.md) |
 | D822 | 表 | INV-18 bundle 预算（INV-AC-44）超出后的唯一一次调整：盘点 chunk ≤ 7.3 KB gzip | [design/tasks/S36.md:239](tasks/S36.md) |
 | D823 | 表 | INV-18 盘点批准、作废确认框分列盘亏、盘盈两侧的行数与成本：预览响应新增 `summary {shortage, `… | [design/tasks/S36.md:240](tasks/S36.md) |
+| D824 | 提及 | | [design/tasks/S36.md](tasks/S36.md) |
+| D825 | 表 | INV-18 慢速浏览器测试的证据：`full.yml` 只在 main 推送和定时任务时运行 `*.slow.test`… | [design/tasks/S36.md:241](tasks/S36.md) |
