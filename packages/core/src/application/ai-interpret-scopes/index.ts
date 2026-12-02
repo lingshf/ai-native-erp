@@ -4,12 +4,14 @@ import { acceptsCvp, readCvpContext, type CvpContext } from "./cvp.ts";
 import { acceptsInsight, readInsightContext, type InsightContext } from "./insight.ts";
 import { readBudgetContext, type BudgetContext } from "./budget.ts";
 import { readScenarioContext, scenarioSample, type ScenarioContext } from "./scenario.ts";
+import { acceptsSegment, readSegmentContext, type SegmentContext } from "./segment.ts";
 import { readStatementsContext, type StatementsContext } from "./statements.ts";
 
 export type { CvpContext } from "./cvp.ts";
 export type { InsightContext } from "./insight.ts";
 export type { BudgetContext } from "./budget.ts";
 export type { ScenarioContext } from "./scenario.ts";
+export type { SegmentContext } from "./segment.ts";
 export type { StatementsContext } from "./statements.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
 export type AiInterpretScope =
@@ -17,7 +19,8 @@ export type AiInterpretScope =
   | { readonly kind: "scenario"; readonly sample: string }
   | { readonly kind: "cvp"; readonly inputs: Readonly<Record<string, string>> }
   | { readonly kind: "insight"; readonly category: string; readonly currency?: string | undefined }
-  | { readonly kind: "budget" };
+  | { readonly kind: "budget" }
+  | { readonly kind: "segment"; readonly dimension: string };
 export interface AiInterpretRequest {
   readonly company: string;
   readonly month: string;
@@ -31,7 +34,8 @@ export type AiInterpretContext =
   | ScenarioContext
   | CvpContext
   | InsightContext
-  | BudgetContext;
+  | BudgetContext
+  | SegmentContext;
 
 interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
@@ -64,6 +68,12 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     read: readBudgetContext,
     rows: (context) => (context.scope === "budget" ? context.rows.length : 0),
     maxRows: 200,
+  },
+  segment: {
+    accepts: acceptsSegment,
+    read: readSegmentContext,
+    rows: (context) => (context.scope === "segment" ? context.columns.length : 0),
+    maxRows: 50,
   },
 };
 

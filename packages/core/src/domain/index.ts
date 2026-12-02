@@ -69,6 +69,21 @@ export interface TaxSettlementIssue {
     | "notLatest"
     | "settingsBoundary";
 }
+/** FAMA-06 (D862): a departmental P&L or allocation rejection; HTTP names it `api.error.ma.<rule>`. */
+export interface ManagementAccountingIssue {
+  readonly scope: "ma";
+  readonly path: string;
+  readonly rule:
+    | "too_many_values"
+    | "not_expense_account"
+    | "source_in_targets"
+    | "duplicate_target"
+    | "driver_not_positive"
+    | "too_many_targets"
+    | "unknown_value"
+    | "reference"
+    | "nothing_to_allocate";
+}
 export class DomainError extends Error {
   readonly code: DomainErrorCode;
   readonly issue:
@@ -82,6 +97,7 @@ export class DomainError extends Error {
     | TradeDocumentIssue
     | FxFieldIssue
     | BudgetIssue
+    | ManagementAccountingIssue
     | undefined;
   constructor(
     code: DomainErrorCode,
@@ -95,7 +111,8 @@ export class DomainError extends Error {
       | TradeIssue
       | TradeDocumentIssue
       | FxFieldIssue
-      | BudgetIssue,
+      | BudgetIssue
+      | ManagementAccountingIssue,
   ) {
     super(
       code === "OVERFLOW" ? "The exact integer range was exceeded." : "Invalid projection input.",
@@ -300,3 +317,5 @@ export * from "./ai-assistant.ts";
 export * from "./ai-intent.ts";
 export * from "./ai-intent-context.ts";
 export * from "./trade-reporting.ts";
+export { dimensionCode, dimensionValue } from "./ai-intent-fields.ts";
+export { effective } from "./dimension-catalog.ts";

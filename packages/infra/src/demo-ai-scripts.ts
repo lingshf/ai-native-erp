@@ -204,11 +204,25 @@ const demoInsight: DemoInterpretScript = {
       "Accounting principles: accrual and period matching — the month's business must be recorded and checked within the month; every open item left before closing affects the completeness and accuracy of that month's statements.",
   },
 };
+/** FAMA-06 (D862): the fixed demo interpretation of a departmental P&L. */
+const demoSegment: DemoInterpretScript = {
+  zh: {
+    text: "演示解读：这是演示模式的固定文字，不是对这张表的真实分析。部门损益把本月的收入和费用按部门拆开：利润为负的部门要看是收入不足还是费用偏高；行政等服务部门通常只有费用，把它的费用按人数等动因分摊给受益部门后，各部门利润才可比。“未分配”是没有填部门的收入和费用，各列加上它正好等于利润表。标为“已停用”的部门保留本月的历史数字。",
+    principles:
+      "管理会计原理：责任会计与受益原则——按部门归集收入和费用来考核各责任中心；共同费用按受益程度（动因）分摊，分摊只在部门之间移动费用，不改变公司总利润。",
+  },
+  en: {
+    text: "Demo interpretation: this is fixed demo text, not a real analysis of this table. The departmental P&L splits the month's revenue and expenses by department: for a department with a loss, check whether revenue is short or expenses are high. Service departments such as administration usually carry only expenses; once their costs are allocated to the departments they serve, by a driver such as headcount, departmental profits become comparable. “Unassigned” is revenue and expense without a department; the columns plus it add up to the income statement. A deactivated department keeps this month's figures for history.",
+    principles:
+      "Management accounting principles: responsibility accounting and the benefit principle — revenue and costs are gathered by department to assess each responsibility centre; shared costs are allocated by how much each department benefits (the driver), which moves costs between departments without changing the company's total profit.",
+  },
+};
 const interpretScripts: Record<string, DemoInterpretScript> = {
   scenario: demoScenario,
   cvp: demoCvp,
   insight: demoInsight,
   budget: demoBudget,
+  segment: demoSegment,
 };
 export function demoInterpretAnswer(context: {
   readonly scope?: unknown;

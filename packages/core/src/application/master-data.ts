@@ -26,6 +26,7 @@ import type { ReportRepository } from "./reports.ts";
 import type { ManagementAccountingRepository } from "./management-accounting/actuals.ts";
 import type { InsightsRepository } from "./insights.ts";
 import type { BudgetRepository } from "./management-accounting/budgets.ts";
+import type { SegmentsRepository } from "./management-accounting/segments.ts";
 import type { PeriodCloseRepository } from "./period-close.ts";
 import type { TradeRepository } from "./trade-master.ts";
 import type { TradeDocumentRepository } from "./trade-documents.ts";
@@ -58,6 +59,7 @@ export interface MasterDataRepository
     ManagementAccountingRepository,
     InsightsRepository,
     BudgetRepository,
+    SegmentsRepository,
     PeriodCloseRepository,
     TradeRepository,
     TradeDocumentRepository,

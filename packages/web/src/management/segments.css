@@ -1,0 +1,28 @@
+.segments .segments-filters {
+  margin-bottom: var(--space-4, 16px);
+}
+
+.segments .segments-inactive {
+  margin-inline-start: 0.5em;
+  color: var(--color-text-muted, inherit);
+  font-style: italic;
+}
+
+.segments .segments-drivers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-2, 8px);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.segments .segments-drivers label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.segments .segments-candidate {
+  margin-top: var(--space-3, 12px);
+}

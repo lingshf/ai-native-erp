@@ -1,13 +1,10 @@
 import { z } from "zod";
 import { accountCodeSchema, companyCodeSchema, periodSchema } from "./master-data.ts";
+import { decimalStringSchema as decimal } from "./management-decimal.ts";
 
 // FAMA-03 (D844): the read-only management accounting endpoints. A subpath export (D814): it
 // stays out of the barrel and out of the first screen. Numbers travel as decimal strings.
 const input = z.string().regex(/^(?:0|[1-9]\d{0,11})(?:\.\d{1,6})?$/u);
-const decimal = z
-  .string()
-  .max(40)
-  .regex(/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/u);
 const issues = z
   .array(
     z.strictObject({

@@ -159,3 +159,4 @@ export interface CvpScenario {
 }
 
 export type * from "./trade-types.ts";
+export type * from "./segment-types.ts";

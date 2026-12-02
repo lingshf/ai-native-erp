@@ -23,6 +23,8 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   }),
   // FAMA-08 (D861): the saved budget against the month's actual; nothing else to choose.
   z.strictObject({ kind: z.literal("budget") }),
+  // FAMA-06 (D862): the server checks the code and the 50-column limit.
+  z.strictObject({ kind: z.literal("segment"), dimension: z.string().max(32) }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

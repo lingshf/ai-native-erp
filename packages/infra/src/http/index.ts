@@ -19,6 +19,7 @@ import { registerBusinessRoutes } from "./business-events.ts";
 import { registerReportRoutes } from "./reports.ts";
 import { registerManagementAccountingRoutes, type MaApiOptions } from "./management-accounting.ts";
 import { registerInsightsRoutes } from "./insights.ts";
+import { registerSegmentsRoutes } from "./ma-segments.ts";
 import { registerPeriodCloseRoutes } from "./period-close.ts";
 import { registerAiRoutes } from "./ai-assistant.ts";
 import { registerAiIntentRoute } from "./ai-intent.ts";
@@ -75,6 +76,7 @@ export interface CreateApiOptions extends MaApiOptions {
   readonly events?: ApplicationServices["events"];
   readonly reports?: ApplicationServices["reports"];
   readonly insights?: ApplicationServices["insights"];
+  readonly segments?: ApplicationServices["segments"];
   readonly closing?: ApplicationServices["closing"];
   /** FAMA-02b: `/api/v1/demo/textbook` teaching-sample catalogue and generator (D842). */
   readonly textbook?: ApplicationServices["textbook"];
@@ -169,6 +171,7 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
     registerReportRoutes(server, options.reports, boundary);
     registerManagementAccountingRoutes(server, options, boundary);
     registerInsightsRoutes(server, options.insights, boundary);
+    registerSegmentsRoutes(server, options.segments, boundary);
     registerPeriodCloseRoutes(server, options.closing, boundary);
     registerDemoRoutes(server, options.textbook, boundary);
     registerAiRoutes(

@@ -30,6 +30,8 @@ export class RuntimeInfoService {
 export * from "./reports.ts";
 export * from "./management-accounting/cvp.ts";
 export * from "./management-accounting/actuals.ts";
+export * from "./management-accounting/segments.ts";
+export * from "./management-accounting/allocation.ts";
 export * from "./insights.ts";
 export * from "./management-accounting/budgets.ts";
 export * from "./management-accounting/budget-actual.ts";

@@ -30,6 +30,7 @@ const domainContracts = [
   "legacy",
   "management-accounting",
   "budgets",
+  "management-segments",
   "insights",
   "period-close",
   "reports",
