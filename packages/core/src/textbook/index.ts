@@ -48,3 +48,4 @@ export const textbooks: readonly Textbook[] = [
 
 /** Every sample in the catalogue, in the order of FAMA §2.1. */
 export const textbookScenarios = [fa1ServiceCycle] as const;
+export { fa2Merchandising } from "./fa2-merchandising.ts";

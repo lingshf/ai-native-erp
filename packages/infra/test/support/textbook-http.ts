@@ -14,7 +14,7 @@ import { SqliteExecutor } from "../../src/workers/executor.ts";
 export type Stage = "unadjusted" | "adjusted" | "postClosing";
 // biome-ignore lint/suspicious/noExplicitAny: response bodies are asserted per test
 export type Body = any;
-export type Call = (method: "GET" | "POST", url: string, payload?: object) => Promise<Body>;
+export type Call = (method: "GET" | "POST" | "PUT", url: string, payload?: object) => Promise<Body>;
 
 /** A decimal string such as "37500.00" in minor units of `scale`, without floating point. */
 export function minor(amount: string, scale: number): number {

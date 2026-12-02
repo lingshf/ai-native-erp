@@ -1,6 +1,7 @@
 import { AiFailure, type AiPort } from "@erp/core/application";
 import type { AiIntentContext } from "@erp/core/domain";
 import {
+  type DemoIntentScript,
   demoIntentScripts,
   demoIntentUnsupported,
   demoInterpretAnswer,
@@ -69,9 +70,24 @@ function demoPick(items: AiIntentContext["parties"], side: "AP" | "AR", prompt: 
   return (eligible.find((item) => prompt.includes(item.name)) ?? eligible[0])?.code ?? null;
 }
 
+/** FAMA-05 (D859): the codes of a script's required records; null when either is not eligible. */
+function demoRequired(script: DemoIntentScript, context: AiIntentContext) {
+  if (script.kind !== "invoice" || !script.requires) return undefined;
+  const { side, requires } = script;
+  const party = context.parties.find(
+    (item) => item.name === requires.party && item.sides.includes(side),
+  );
+  const product = context.products.find(
+    (item) => item.name === requires.product && item.type === "stock" && item.sides.includes(side),
+  );
+  return party && product ? { party: party.code, product: product.code } : null;
+}
+
 export function demoIntentAnswer(prompt: string, context: AiIntentContext): string {
   const language = demoLanguage(prompt);
-  const script = demoIntentScripts.find((item) => item.match.test(prompt));
+  const script = demoIntentScripts.find(
+    (item) => item.match.test(prompt) && demoRequired(item, context) !== null,
+  );
   if (!script)
     return JSON.stringify({ kind: "unsupported", reason: demoIntentUnsupported(language) });
   if (script.kind === "journal") {
@@ -86,14 +102,15 @@ export function demoIntentAnswer(prompt: string, context: AiIntentContext): stri
       explanation: journal.rationale[language],
     });
   }
+  const required = demoRequired(script, context);
   return JSON.stringify({
     kind: "invoice",
     side: script.side,
-    party: demoPick(context.parties, script.side, prompt),
+    party: required?.party ?? demoPick(context.parties, script.side, prompt),
     ...(script.currency && { currency: script.currency }),
     lines: [
       {
-        product: demoPick(context.products, script.side, prompt),
+        product: required?.product ?? demoPick(context.products, script.side, prompt),
         quantity: script.quantity,
         unitPrice: script.unitPrice,
       },

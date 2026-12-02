@@ -83,6 +83,7 @@
   "packages/infra/test/legacy-snapshot-producer.test.ts": 3311,
   "packages/infra/test/legacy-teaching.test.ts": 1065,
   "packages/infra/test/scenarios/textbook/fa1-service-cycle.test.ts": 8200,
+  "packages/infra/test/scenarios/textbook/fa2-merchandising.test.ts": 8300,
   "packages/infra/test/storage-admin-cli.test.ts": 12469,
   "packages/infra/test/storage-backup.test.ts": 6623,
   "packages/infra/test/storage-sqlite.test.ts": 9616,
