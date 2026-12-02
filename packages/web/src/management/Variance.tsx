@@ -86,7 +86,7 @@ function VarianceWorkspace({
   const { language, teaching } = preferences;
   const t = varianceText(language);
   const navigate = useNavigate();
-  const options = useVarianceAccounts(company);
+  const accounts = useVarianceAccounts(company);
   const calculation = useVarianceCalculation();
   const entry = useVarianceCalculation();
   const [inputs, setInputs] = useState<VarianceInputsDto>(ma2Inputs);
@@ -144,8 +144,8 @@ function VarianceWorkspace({
             />
           </div>
           <VarianceAccountsCard
-            accounts={options.accounts}
-            failed={options.failed}
+            options={accounts.options}
+            failed={accounts.failed}
             chosen={chosen}
             choose={choose}
             fill={fill}

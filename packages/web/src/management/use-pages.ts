@@ -6,15 +6,20 @@ import { masterRequest } from "../master-data-client.ts";
 // FAMA-03 / FAMA-06 (D857, D862): the cursor-paged pick lists the management pages share.
 type Page<T> = { items: T[]; nextCursor: string | null };
 
-/** One cursor-paged list; every page stays reachable through `fetchNextPage`. */
+/**
+ * One cursor-paged list; every page stays reachable through `fetchNextPage`. Nothing is read
+ * while `enabled` is false.
+ */
 export function usePages<T>(
   path: string,
   company: string,
   schema: ContractSchema<Page<T>>,
   filter = "",
+  enabled = true,
 ) {
   return useInfiniteQuery({
     queryKey: ["ma-pages", path, company, filter],
+    enabled,
     initialPageParam: "",
     queryFn: ({ pageParam, signal }) =>
       masterRequest(

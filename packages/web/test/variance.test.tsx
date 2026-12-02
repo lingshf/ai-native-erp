@@ -26,14 +26,27 @@ async function loadMa2(t: typeof zh | typeof varianceEn = zh) {
   fireEvent.click(screen.getByRole("button", { name: t["variance.sample"] }));
   return await screen.findByRole("table", { name: t["variance.result"] });
 }
+/** Focuses a role's account field, types `text` and resolves to its open option list. */
+async function search(role: keyof typeof varianceCodes, text = "") {
+  const field = await screen.findByRole("combobox", { name: zh[`variance.${role}`] });
+  fireEvent.focus(field);
+  if (text) fireEvent.change(field, { target: { value: text } });
+  return screen.getByRole("listbox", { name: zh[`variance.${role}`] });
+}
 async function chooseAll() {
   for (const [role, code] of Object.entries(varianceCodes)) {
-    const select = await screen.findByLabelText(zh[`variance.${role}` as keyof typeof zh]);
-    await within(select).findByRole("option", { name: `${code} · Account ${code}` });
-    fireEvent.change(select, { target: { value: code } });
+    const list = await search(role as keyof typeof varianceCodes, code);
+    fireEvent.mouseDown(
+      await within(list).findByRole("option", { name: `${code} · Account ${code}` }),
+    );
   }
   fireEvent.click(screen.getByRole("button", { name: zh["variance.fill"] }));
 }
+const accountReads = (fetcher: ReturnType<typeof serveVariance>) =>
+  fetcher.mock.calls
+    .map(([url]) => new URL(String(url), "http://localhost"))
+    .filter((url) => url.pathname === "/api/v1/accounts")
+    .map((url) => url.searchParams.get("cursor"));
 
 describe("standard cost variance page (FAMA-07)", () => {
   it("keeps the page's MA-2 sample equal to the textbook's", () => {
@@ -61,14 +74,15 @@ describe("standard cost variance page (FAMA-07)", () => {
     ]);
   });
 
-  it("lists only active manual accounts and fills the candidate into Journals unsaved", async () => {
+  it("reads accounts only on focus, offers active manual ones, fills Journals unsaved", async () => {
     const fetcher = serveVariance();
     render(<App />);
     await loadMa2();
-    const select = await screen.findByLabelText(zh["variance.materials"]);
-    await within(select).findByRole("option", { name: /^1403/u });
-    expect(within(select).queryByRole("option", { name: /^5405/u })).toBeNull();
-    expect(within(select).queryByRole("option", { name: /^1122/u })).toBeNull();
+    expect(accountReads(fetcher)).toEqual([]);
+    const list = await search("materials");
+    await within(list).findByRole("option", { name: /^1403/u });
+    expect(within(list).queryByRole("option", { name: /^5405/u })).toBeNull();
+    expect(within(list).queryByRole("option", { name: /^1122/u })).toBeNull();
     await chooseAll();
     await vi.waitFor(() => expect(window.location.hash).toBe("#/journals?company=DEFAULT"));
     expect(bodies(fetcher, "/api/v1/ma/variance").at(-1)).toEqual({
@@ -84,6 +98,22 @@ describe("standard cost variance page (FAMA-07)", () => {
     ]);
   });
 
+  it("shows at most 20 accounts and finds one on a later page by typing (PG-05)", async () => {
+    const fetcher = serveVariance(undefined, 150);
+    render(<App />);
+    await loadMa2();
+    const list = await search("materials");
+    await vi.waitFor(() => expect(within(list).getAllByRole("option")).toHaveLength(20));
+    expect(accountReads(fetcher)).toEqual([null]);
+    fireEvent.mouseDown(
+      await within(await search("materials", "1403")).findByRole("option", { name: /^1403/u }),
+    );
+    expect(accountReads(fetcher)).toEqual([null, "6099"]);
+    expect(
+      screen.getByRole<HTMLInputElement>("combobox", { name: zh["variance.materials"] }).value,
+    ).toBe("1403");
+  });
+
   it("shows a line's preview error at its account and any other path at the top", async () => {
     serveVariance(() =>
       rejected([
@@ -94,9 +124,9 @@ describe("standard cost variance page (FAMA-07)", () => {
     render(<App />);
     await loadMa2();
     await chooseAll();
-    const select = screen.getByLabelText(zh["variance.materialsQuantity"]);
-    await vi.waitFor(() => expect(select.getAttribute("aria-invalid")).toBe("true"));
-    const describedBy = select.getAttribute("aria-describedby") ?? "";
+    const field = screen.getByRole("combobox", { name: zh["variance.materialsQuantity"] });
+    await vi.waitFor(() => expect(field.getAttribute("aria-invalid")).toBe("true"));
+    const describedBy = field.getAttribute("aria-describedby") ?? "";
     expect(document.getElementById(describedBy)?.textContent).toBe(
       zh["variance.journal.account"].replace("{field}", zh["variance.materialsQuantity"]),
     );

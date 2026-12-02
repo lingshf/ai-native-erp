@@ -125,8 +125,10 @@ test("AC8/AC9: MA-2 fills an unsaved journal, no write until Save, posts; AI int
     const state = () => ({ hash: snapshotCompanyDb(filename).hash, commits: commits.version() });
     await loadMa2(page, "zh");
     const baseline = state();
-    for (const [role, code] of Object.entries(varianceAccounts))
-      await page.locator(`#variance-account-${role}`).selectOption(code);
+    for (const [role, code] of Object.entries(varianceAccounts)) {
+      await page.locator(`#variance-account-${role}`).fill(code);
+      await page.locator(`#variance-account-${role}-option-${code}`).click();
+    }
     await tabAndEnter(page, button(page, varianceZh["variance.fill"]));
     await visible(page.getByText(filledText));
     assert.match(page.url(), /#\/journals\?company=MA2/u);

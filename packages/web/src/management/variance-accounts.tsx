@@ -1,7 +1,7 @@
 import type { FormEvent } from "react";
-import type { AccountDto } from "@erp/core/contracts/master-data";
 import type { VarianceAccountsDto } from "@erp/core/contracts/variance";
 import { MessageBar } from "../ui/components/message-bar.tsx";
+import { type AccountOptions, AccountField } from "./variance-account-field.tsx";
 import type { Role, VarianceIssues } from "./variance-issues.ts";
 import type { VarianceText } from "./variance-labels.ts";
 
@@ -21,10 +21,10 @@ const complete = (chosen: ChosenAccounts): chosen is VarianceAccountsDto =>
 
 /**
  * FAMA-07 (D863): the seven accounts of the entry and "Fill into journal (not saved)". A journal
- * preview issue on a line shows next to that line's select; any other issue above the selects.
+ * preview issue on a line shows at that line's account; any other issue above the fields.
  */
 export function VarianceAccountsCard({
-  accounts,
+  options,
   failed,
   chosen,
   choose,
@@ -33,8 +33,9 @@ export function VarianceAccountsCard({
   issues,
   t,
 }: {
-  accounts: readonly AccountDto[];
-  failed: boolean;
+  options: AccountOptions;
+  /** Retries the account page that failed. */
+  failed: (() => void) | undefined;
   chosen: ChosenAccounts;
   choose: (chosen: ChosenAccounts) => void;
   fill: (accounts: VarianceAccountsDto) => void;
@@ -56,7 +57,10 @@ export function VarianceAccountsCard({
       <p className="variance-hint">{t("variance.accountsHint")}</p>
       {failed && (
         <MessageBar tone="danger" role="alert">
-          {t("variance.accountsFailed")}
+          {t("variance.accountsFailed")}{" "}
+          <button type="button" className="btn btn-secondary btn-sm" onClick={failed}>
+            {t("master.retry")}
+          </button>
         </MessageBar>
       )}
       {issues && issues.top.length > 0 && (
@@ -65,34 +69,18 @@ export function VarianceAccountsCard({
         </MessageBar>
       )}
       <fieldset className="ui-form-grid" disabled={pending}>
-        {roles.map((role) => {
-          const issue = issues?.roles[role];
-          return (
-            <div className="ui-field" key={role}>
-              <label htmlFor={`variance-account-${role}`}>{t(`variance.${role}`)}</label>
-              <select
-                id={`variance-account-${role}`}
-                required
-                value={chosen[role] ?? ""}
-                aria-invalid={issue ? true : undefined}
-                aria-describedby={issue ? `variance-account-${role}-issue` : undefined}
-                onChange={(event) => choose({ ...chosen, [role]: event.target.value })}
-              >
-                <option value="">{t("variance.choose")}</option>
-                {accounts.map((account) => (
-                  <option key={account.code} value={account.code}>
-                    {account.code} · {account.name}
-                  </option>
-                ))}
-              </select>
-              {issue && (
-                <span className="variance-issue" id={`variance-account-${role}-issue`} role="alert">
-                  {issue}
-                </span>
-              )}
-            </div>
-          );
-        })}
+        {roles.map((role) => (
+          <AccountField
+            key={role}
+            id={`variance-account-${role}`}
+            label={t(`variance.${role}`)}
+            value={chosen[role] ?? ""}
+            choose={(code) => choose({ ...chosen, [role]: code })}
+            options={options}
+            issue={issues?.roles[role]}
+            t={t}
+          />
+        ))}
       </fieldset>
       <div className="ui-form-actions">
         <button type="submit" className="btn btn-primary" disabled={pending}>

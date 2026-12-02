@@ -1,8 +1,10 @@
-import { useEffect } from "react";
-import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { accountsPageSchema } from "@erp/core/contracts/master-data";
 import { type VarianceRequestDto, varianceResultSchema } from "@erp/core/contracts/variance";
 import { masterRequest } from "../master-data-client.ts";
+import { listMore, pageItems, usePages } from "./use-pages.ts";
+import type { AccountOptions } from "./variance-account-field.tsx";
 
 /** FAMA-07 (D863): the variances, and with accounts the checked entry; nothing is stored. */
 export function useVarianceCalculation() {
@@ -13,29 +15,20 @@ export function useVarianceCalculation() {
 }
 
 /**
- * Every page of the company's accounts, read one after another; only active accounts that allow
- * manual entries can take a line of the entry.
+ * The company's accounts in pages of 100, read only after an account field is first focused and
+ * then page by page as the fields ask (PG-05). Only active accounts that allow manual entries can
+ * take a line of the entry.
  */
 export function useVarianceAccounts(company: string) {
-  const query = useInfiniteQuery({
-    queryKey: ["variance", "accounts", company],
-    initialPageParam: "",
-    queryFn: ({ pageParam, signal }) =>
-      masterRequest(
-        `/api/v1/accounts?company=${encodeURIComponent(company)}&limit=100${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ""}`,
-        accountsPageSchema,
-        { signal },
-      ),
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-  });
-  const { hasNextPage, isFetching, isError, fetchNextPage } = query;
-  useEffect(() => {
-    if (hasNextPage && !isFetching && !isError) void fetchNextPage();
-  }, [hasNextPage, isFetching, isError, fetchNextPage]);
-  return {
-    accounts: (query.data?.pages.flatMap((page) => page.items) ?? []).filter(
-      (account) => account.active && account.manualAllowed,
-    ),
-    failed: isError,
+  const [opened, setOpened] = useState(false);
+  const query = usePages("/api/v1/accounts", company, accountsPageSchema, "", opened);
+  const accounts = pageItems(query).filter((account) => account.active && account.manualAllowed);
+  const { more, failed } = listMore(query);
+  const options: AccountOptions = {
+    accounts,
+    open: () => setOpened(true),
+    more,
+    searching: query.isFetching,
   };
+  return { options, failed };
 }
