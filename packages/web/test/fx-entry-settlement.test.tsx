@@ -114,6 +114,7 @@ function serveSettlements() {
 
 const currencySelect = async () => {
   const select = await screen.findByLabelText<HTMLSelectElement>("币种");
+  fireEvent.focus(select);
   await within(select).findByRole("option", { name: "USD" });
   return select;
 };

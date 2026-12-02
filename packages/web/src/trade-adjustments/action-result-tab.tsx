@@ -5,10 +5,8 @@ import type {
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { FastTab } from "../ui/components/index.tsx";
 import type { Language } from "../ui/index.ts";
-import { detailLabel } from "../ui/trade-invoice-detail-labels.ts";
-import { fxLabel } from "../ui/trade-fx-labels.ts";
 import { RealizedKpi } from "../trade-fx/realized-kpi.tsx";
-import { accountingMoney } from "../trade-invoices/invoice-fx-summary.tsx";
+import { AdvanceFxSummary } from "../trade-fx/fx-lazy.tsx";
 import { advanceFx, type Key, type Money, type T } from "./action-draft.ts";
 import type { ReturnText } from "../ui/inventory-return-labels.ts";
 import type { usePreviewLines } from "./use-action-entry.ts";
@@ -131,24 +129,7 @@ const documentCurrency = (result: Result) => result.changes[0]?.after.currency;
 const realizedItems = (result: Result) =>
   result.fx && "items" in result.fx ? result.fx.items : [];
 
-type AdvanceFxProps = { fx: NonNullable<ReturnType<typeof advanceFx>> } & AccountingProps;
 type AccountingProps = { company: Pick<CompanyDto, "currency" | "scale">; language: Language };
-
-/** FX-08b design decision 5: an advance shows its accounting-currency gross; no net or tax. */
-function AdvanceFxSummary({ fx, company, language }: AdvanceFxProps) {
-  const title = detailLabel(language, "tinv.fx.accounting");
-  return (
-    <section aria-label={title}>
-      <h4>{title}</h4>
-      <dl className="kpis">
-        <div className="kpi">
-          <dt className="label">{fxLabel(language, "tfx.advance")}</dt>
-          <dd className="value">{accountingMoney(company, language)(fx.grossAccMinor)}</dd>
-        </div>
-      </dl>
-    </section>
-  );
-}
 
 type ActionResultTabProps = AccountingProps & {
   t: T;

@@ -45,6 +45,7 @@ export function SettlementGeneralTab(props: SettlementGeneralTabProps) {
         <SettlementCurrencyField
           company={company}
           language={language}
+          label={t("tinv.currency")}
           command={command}
           rate={rate}
           onChange={onChange}

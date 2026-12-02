@@ -46,6 +46,7 @@ function serve(reject?: Rejection) {
 async function enterUsdAdvance() {
   render(<App />);
   const select = await screen.findByLabelText<HTMLSelectElement>("币种");
+  fireEvent.focus(select);
   await within(select).findByRole("option", { name: "USD" });
   fireEvent.change(select, { target: { value: "USD" } });
   fireEvent.change(screen.getByLabelText(t("tinv.party")), { target: { value: "V1" } });

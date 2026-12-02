@@ -2,7 +2,6 @@ import { z } from "zod";
 import { companyCodeSchema } from "../master-data.ts";
 import {
   openItemPageSchema,
-  openItemQuerySchema,
   tradeActionCommandSchema,
   tradeActionConfirmSchema,
   tradeActionListSchema,
@@ -27,6 +26,7 @@ import {
   tradeSettlementPreviewSchema,
   tradeSettlementReceiptSchema,
 } from "../trade-documents.ts";
+import { openItemFilterSchema } from "../trade-open-items.ts";
 import { tradeOpenApiParts } from "./trade-parts.ts";
 
 const { ref, errors, query, pathParam } = tradeOpenApiParts;
@@ -210,7 +210,7 @@ export const tradeDocumentsOpenApi = {
     "/api/v1/trade/open-items": {
       get: {
         operationId: "listOpenItems",
-        parameters: query(openItemQuerySchema),
+        parameters: query(openItemFilterSchema),
         responses: {
           200: { description: "AP/AR open items by due date.", ...ref("OpenItemPage") },
           ...errors([400, 403, 404, 405, 500, 503]),

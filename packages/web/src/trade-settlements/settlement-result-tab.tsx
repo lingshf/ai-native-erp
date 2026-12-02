@@ -6,7 +6,7 @@ import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { FastTab } from "../ui/components/index.tsx";
 import type { Language } from "../ui/index.ts";
 import type { Money, T } from "./settlement-model.ts";
-import { SettlementFxSummary } from "./settlement-fx-summary.tsx";
+import { SettlementFxSummary } from "../trade-fx/fx-lazy.tsx";
 import { SettlementKpis, SettlementTableHead } from "./settlement-table-parts.tsx";
 
 type SettlementResultTabProps = {

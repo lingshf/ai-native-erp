@@ -71,6 +71,7 @@ export function ActionGeneralTab(props: ActionGeneralTabProps) {
             <DraftField view={view} field="party" label={t("tinv.party")} />
             <CurrencySelect
               id="tadj-currency"
+              label={t("tinv.currency")}
               company={company}
               value={draft.currency || company.currency}
               language={language}

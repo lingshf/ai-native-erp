@@ -65,6 +65,7 @@ export function InvoiceGeneralTab({
         </div>
         <CurrencySelect
           id="tinv-currency"
+          label={t("tinv.currency")}
           company={company}
           value={currency}
           language={language}

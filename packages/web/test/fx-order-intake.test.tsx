@@ -79,6 +79,7 @@ it("(b4) enters and saves an order in USD", async () => {
   visit("trade-orders");
   const select = await screen.findByLabelText<HTMLSelectElement>("币种");
   expect(select.value).toBe("EUR");
+  fireEvent.focus(select);
   await within(select).findByRole("option", { name: "USD" });
   expect(within(select).queryByRole("option", { name: "GBP" })).toBeNull();
   fireEvent.change(select, { target: { value: "USD" } });

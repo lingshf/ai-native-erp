@@ -108,6 +108,7 @@ export function OrderGeneralTab(props: OrderGeneralTabProps) {
         </div>
         <CurrencySelect
           id="tord-currency"
+          label={t("tord.currency")}
           company={company}
           value={draft.currency || company.currency}
           language={language}

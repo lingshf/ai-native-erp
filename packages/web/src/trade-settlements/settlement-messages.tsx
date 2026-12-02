@@ -1,7 +1,7 @@
 import type { TradeSettlementReceiptDto } from "@erp/core/contracts/trade-documents";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { Language } from "../ui/index.ts";
-import { FxProblemBar } from "../trade-fx/fx-problem-text.tsx";
+import { FxProblemBar } from "../trade-fx/fx-lazy.tsx";
 import type { SettlementError, T } from "./settlement-model.ts";
 
 type ErrorBarsProps = {

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { TradeActionReceiptDto } from "@erp/core/contracts/trade-documents";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { Language } from "../ui/index.ts";
-import { FxProblemBar } from "../trade-fx/fx-problem-text.tsx";
+import { FxProblemBar } from "../trade-fx/fx-lazy.tsx";
 import type { FxProblem } from "../trade-fx/fx-problem.ts";
 import type { T } from "./action-draft.ts";
 import type { ActionError } from "./use-action-entry.ts";
