@@ -1,9 +1,8 @@
-import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import { StorageError } from "@erp/core/application";
 import { tradeConfigSchema } from "@erp/core/contracts";
 import { addTradeDays, checkedTradePercent, type TradeConfig } from "@erp/core/domain";
 import { fxRevaluationObjects } from "./fx-unrealized-storage-migration.ts";
+import { migrationFile } from "./migration-files.ts";
 import type { Connection } from "./types.ts";
 import { schemaFingerprint } from "./schema.ts";
 import { refreshTradeOrderInvoicing } from "./trade-documents.ts";
@@ -259,26 +258,7 @@ const invoicingBackfills = new Set([
   "020-trade-order-invoicing-credits.sql",
 ]);
 export const latestMigrationVersion = filenames.length;
-
-export function normalizeMigration(text: string): string {
-  const normalized = text.replaceAll("\r\n", "\n");
-  if (normalized.includes("\r") || normalized.includes("\uFEFF"))
-    throw new StorageError("SCHEMA_MISMATCH");
-  return normalized;
-}
-
-async function migration(filename: string): Promise<{ sql: string; checksum: string }> {
-  let sql: string;
-  try {
-    const bytes = await readFile(new URL(`../../migrations/sqlite/${filename}`, import.meta.url));
-    sql = normalizeMigration(
-      new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes),
-    );
-  } catch {
-    throw new StorageError("SCHEMA_MISMATCH");
-  }
-  return { sql, checksum: createHash("sha256").update(sql, "utf8").digest("hex") };
-}
+export { normalizeMigration } from "./migration-files.ts";
 
 async function recoverLegacyTradeTerms(connection: Connection) {
   // 010 has no invoice-to-config revision pointer. Per-object revisions prove
@@ -571,7 +551,7 @@ export async function inspectSchema(
   )
     throw new StorageError("SCHEMA_MISMATCH");
   for (const [index, version] of versions.entries()) {
-    const { checksum } = await migration(filenames[index]);
+    const { checksum } = await migrationFile(filenames[index]);
     if (
       (version.version !== index + 1 && version.version !== BigInt(index + 1)) ||
       version.dialect !== "sqlite" ||
@@ -633,7 +613,7 @@ async function rebuildingParents(
 export async function migrateConnection(connection: Connection): Promise<void> {
   const applied = await inspectSchema(connection, true);
   for (let index = applied; index < filenames.length; index++) {
-    const current = await migration(filenames[index]);
+    const current = await migrationFile(filenames[index]);
     const legacyTerms =
       filenames[index] === "011-trade-settlements.sql"
         ? await recoverLegacyTradeTerms(connection)
