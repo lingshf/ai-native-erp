@@ -39,24 +39,17 @@ async function sample(read: () => Promise<CashFlow>) {
     if (iteration >= warmups) rawMs.push(elapsed);
   }
   const sorted = [...rawMs].sort((a, b) => a - b);
-  const percentile = (fraction: number) =>
-    sorted[Math.ceil(samples * fraction) - 1] ?? Number.NaN;
-  return {
-    p50Ms: percentile(0.5),
-    p95Ms: percentile(0.95),
-    rawMs,
-    first: first!,
-  };
+  const percentile = (fraction: number) => sorted[Math.ceil(samples * fraction) - 1] ?? Number.NaN;
+  if (!first) throw new Error("Cash flow benchmark took no samples");
+  return { p50Ms: percentile(0.5), p95Ms: percentile(0.95), rawMs, first };
 }
 
 async function readOverHttp(base: string): Promise<CashFlow> {
   const query = new URLSearchParams({ company: COMPANY, month, stage });
   const response = await fetch(`${base}/api/v1/reports/cash-flow?${query}`);
-  if (!response.ok)
-    throw new Error(`Cash flow benchmark HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`Cash flow benchmark HTTP ${response.status}`);
   const parsed = reportSchema.safeParse(JSON.parse(await response.text()));
-  if (!parsed.success)
-    throw new Error("Invalid cash flow benchmark response contract");
+  if (!parsed.success) throw new Error("Invalid cash flow benchmark response contract");
   return parsed.data.cashFlow;
 }
 
@@ -79,8 +72,7 @@ export async function cashFlowBenchmark() {
     executor = await SqliteExecutor.create({ filename, readers: 2 });
     const services = executor.services();
     const worker = await sample(
-      async () =>
-        (await services.reports.report(COMPANY, month, stage)).cashFlow,
+      async () => (await services.reports.report(COMPANY, month, stage)).cashFlow,
     );
     api = await createApi({
       environment: { ERP_PORT: "0" },
@@ -121,10 +113,7 @@ export async function cashFlowBenchmark() {
 }
 if (import.meta.main) {
   const output = process.argv[2];
-  if (!output)
-    throw new Error(
-      "Usage: node packages/infra/bench/cash-flow.ts OUTPUT.json",
-    );
+  if (!output) throw new Error("Usage: node packages/infra/bench/cash-flow.ts OUTPUT.json");
   const result = await cashFlowBenchmark();
   await writeFile(output, `${JSON.stringify(result, null, 2)}\n`);
   const { http, diagnosticWorker, ...summary } = result;
