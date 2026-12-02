@@ -57,9 +57,12 @@ export function difference(line: DraftLine): bigint | null {
 /** §16.12: a manual surplus cost is only open when counted exceeds the book. */
 export const isSurplus = (line: DraftLine) => (difference(line) ?? 0n) > 0n;
 
-/** The first field to fix, as the id of its input, or null when the line can be submitted. */
+/**
+ * The first field to fix, as the id of its input, or null when the line can be submitted. A line
+ * without its book cannot be classified, so its manual surplus cost could be wrongly dropped.
+ */
 export function lineIssue(line: DraftLine, index: number): string | null {
-  if (!decimal.test(line.counted)) return `count-counted-${index}`;
+  if (!decimal.test(line.counted) || line.book === null) return `count-counted-${index}`;
   if (isSurplus(line) && line.surplusCost !== "" && !decimal.test(line.surplusCost))
     return `count-cost-${index}`;
   return null;

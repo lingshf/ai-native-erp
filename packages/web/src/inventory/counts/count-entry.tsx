@@ -88,6 +88,7 @@ function useEntryActions(
     if (!draft.lines.length) return setProblem({ text: t("inv.count.noLines") });
     const bad = draft.lines.findIndex((line, index) => lineIssue(line, index));
     if (bad >= 0) {
+      if ((draft.lines[bad] as DraftLine).book === null) book.refresh();
       setProblem({ text: t("inv.count.fix", { line: bad + 1 }) });
       return state.show(bad, lineIssue(draft.lines[bad] as DraftLine, bad) as string);
     }
@@ -187,7 +188,7 @@ export function CountEntry({ company, language, t, initial, onDone }: EntryProps
         <button
           type="button"
           className="btn btn-primary"
-          disabled={actions.pending}
+          disabled={actions.pending || actions.reading}
           onClick={actions.submit}
         >
           {t("inv.count.submit")}
