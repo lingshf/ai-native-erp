@@ -3,6 +3,7 @@
   "packages/core/test/application/storage.test.ts": 32,
   "packages/core/test/contracts/contracts.test.ts": 676,
   "packages/core/test/contracts/legacy-contracts.test.ts": 23,
+  "packages/core/test/domain/ai-assistant.test.ts": 3,
   "packages/core/test/domain/business-events.test.ts": 3,
   "packages/core/test/domain/dimensions.test.ts": 11,
   "packages/core/test/domain/fx-revaluation.test.ts": 5,

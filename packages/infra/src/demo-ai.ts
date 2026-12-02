@@ -31,7 +31,10 @@ export class DemoAiAdapter implements AiPort {
 export function demoAnswer({ mode, prompt, context }: CompletionInput): string {
   const language = demoLanguage(prompt);
   const script = demoScripts.find((item) => item.match.test(prompt));
-  if (!script) return demoUnsupported(language);
+  if (!script) {
+    const unsupported = demoUnsupported(language);
+    return mode === "draft" ? JSON.stringify({ rationale: unsupported }) : unsupported;
+  }
   if (mode === "explain") return script.explain[language];
   return JSON.stringify({
     date: `${context.period.month}-01`,

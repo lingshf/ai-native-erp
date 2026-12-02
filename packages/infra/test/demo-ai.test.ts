@@ -39,13 +39,15 @@ it("scripts the rent example as a balanced candidate dated in the requested mont
 it("answers explain with fixed text and lists the supported examples for any other prompt", async () => {
   expect(await ask(aiDemoExamples.en[0], "explain")).toMatch(/^Demo explanation: paying rent/);
   expect(await ask(aiDemoExamples.zh[1], "explain")).toMatch(/^演示讲解：现金收入/);
-  const zh = await ask("帮我做工资分录");
-  expect(zh).toBe(`演示模式只支持以下示例：${aiDemoExamples.zh.join("；")}`);
-  expect(() => JSON.parse(zh)).toThrow();
+  expect(JSON.parse(await ask("帮我做工资分录"))).toEqual({
+    rationale: `演示模式只支持以下示例：${aiDemoExamples.zh.join("；")}`,
+  });
   expect(await ask("Book payroll", "explain")).toBe(
     `Demo mode only supports these examples: ${aiDemoExamples.en.join("; ")}`,
   );
-  expect(demoAnswer({ mode: "draft", prompt: "rental car", context })).toMatch(/^Demo mode only/);
+  expect(JSON.parse(demoAnswer({ mode: "draft", prompt: "rental car", context }))).toEqual({
+    rationale: `Demo mode only supports these examples: ${aiDemoExamples.en.join("; ")}`,
+  });
 });
 
 it("serves one call at a time and honours cancellation", async () => {

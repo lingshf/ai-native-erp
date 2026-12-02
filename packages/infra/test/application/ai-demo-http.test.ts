@@ -76,7 +76,7 @@ it("demo drafts a previewed candidate, lists examples for other prompts and expl
     expect(unknown).toEqual({
       status: "invalid",
       draft: null,
-      rationale: null,
+      rationale: `Demo mode only supports these examples: ${aiDemoExamples.en.join("; ")}`,
       issues: [{ path: "candidate", messageKey: "api.error.ai.candidate" }],
     });
     const text = aiExplainResultSchema.parse(await (await demo.send("explain", rent("en"))).json());

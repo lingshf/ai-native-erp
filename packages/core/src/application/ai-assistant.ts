@@ -3,6 +3,7 @@ import {
   checkedCode,
   checkedTeachingMonth,
   parseAiCandidate,
+  parseAiRationale,
   buildReports,
   journalError,
   type Company,
@@ -197,7 +198,7 @@ export class AiAssistantService {
     const issue = (path: string, messageKey: string) => ({
       status: "invalid" as const,
       draft: candidate?.draft ?? null,
-      rationale: candidate?.rationale ?? null,
+      rationale: candidate?.rationale ?? parseAiRationale(text),
       issues: [{ path, messageKey }],
     });
     if (!candidate) return issue("candidate", "api.error.ai.candidate");
