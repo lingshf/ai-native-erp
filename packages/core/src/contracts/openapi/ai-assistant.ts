@@ -7,7 +7,7 @@ import {
 } from "../ai-assistant.ts";
 import { aiIntentResultSchema } from "../ai-intent.ts";
 import { aiInterpretRequestSchema, aiInterpretResultSchema } from "../ai-interpret.ts";
-import { aiBudgetDraftRequestSchema, aiBudgetDraftResultSchema } from "../management-accounting.ts";
+import { aiBudgetDraftRequestSchema, aiBudgetDraftResultSchema } from "../budgets.ts";
 
 const components = {
   AiRequest: aiRequestSchema,

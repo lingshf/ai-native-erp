@@ -1,7 +1,7 @@
 // FAMA-08 (D861): the stubbed API behind the budget page tests; every request is recorded and a
 // PUT replaces the month like the server does (409 when the revision is stale).
 import { vi } from "vitest";
-import type { BudgetViewDto } from "@erp/core/contracts/management-accounting";
+import type { BudgetViewDto } from "@erp/core/contracts/budgets";
 import { company, response } from "./trade-orders-fixtures.ts";
 
 type Account = BudgetViewDto["accounts"][number];

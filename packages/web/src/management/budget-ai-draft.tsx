@@ -3,7 +3,7 @@ import { aiStatusSchema, type AiStatusDto } from "@erp/core/contracts/ai-assista
 import {
   type AiBudgetDraftResultDto,
   aiBudgetDraftResultSchema,
-} from "@erp/core/contracts/management-accounting";
+} from "@erp/core/contracts/budgets";
 import { aiGuideUrl, aiStatusLabels } from "../ai-panel/ai-status-labels.ts";
 import { AiErrorBar, AiStatusBar } from "../ai-panel/ai-status-bars.tsx";
 import type { T } from "../ai-panel/ai-text.ts";

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { BudgetActualDto, BudgetViewDto } from "@erp/core/contracts/management-accounting";
+import type { BudgetActualDto, BudgetViewDto } from "@erp/core/contracts/budgets";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import { useInvoiceLeaveGuard } from "../trade-invoices/use-invoice-leave-guard.ts";
 import { MessageBar } from "../ui/components/message-bar.tsx";

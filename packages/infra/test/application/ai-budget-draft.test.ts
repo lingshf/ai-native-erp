@@ -2,7 +2,7 @@
 // bounded before any call, checks the reply with the PUT rules all or nothing, and writes nothing.
 import { afterEach, expect, it } from "vitest";
 import type { AiPort } from "@erp/core/application";
-import { aiBudgetDraftResultSchema } from "@erp/core/contracts/management-accounting";
+import { aiBudgetDraftResultSchema } from "@erp/core/contracts/budgets";
 import { DemoAiAdapter } from "../../src/demo-ai.ts";
 import { aiHttpFixture, holdable } from "../support/ai-http.ts";
 import { copilotPort, recordingPort, type AiCall } from "../support/ai-intent.ts";

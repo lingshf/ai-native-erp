@@ -4,7 +4,7 @@ import {
   aiBudgetDraftRequestSchema,
   aiBudgetDraftResultSchema,
   type AiBudgetDraftRequestDto,
-} from "@erp/core/contracts/management-accounting";
+} from "@erp/core/contracts/budgets";
 import {
   aiRequestSchema,
   aiDraftResultSchema,

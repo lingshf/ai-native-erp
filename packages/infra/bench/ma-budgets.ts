@@ -8,7 +8,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { cpus, release, tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
-import { budgetActualSchema, budgetViewSchema } from "@erp/core/contracts/management-accounting";
+import { budgetActualSchema, budgetViewSchema } from "@erp/core/contracts/budgets";
 import { createApi } from "../src/http/index.ts";
 import { SqliteExecutor } from "../src/workers/executor.ts";
 import { COMPANY, generateFxFixture } from "./fx-fixture.ts";

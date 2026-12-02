@@ -5,7 +5,7 @@ import {
   budgetActualSchema,
   type BudgetViewDto,
   budgetViewSchema,
-} from "@erp/core/contracts/management-accounting";
+} from "@erp/core/contracts/budgets";
 import { masterRequest } from "../master-data-client.ts";
 import type { BudgetCandidate } from "./budget-ai-draft.tsx";
 import { type BudgetDraft, savedDraft } from "./budget-model.ts";

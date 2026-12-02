@@ -5,7 +5,7 @@ import {
   budgetRequestSchema,
   budgetSaveRequestSchema,
   budgetViewSchema,
-} from "@erp/core/contracts/management-accounting";
+} from "@erp/core/contracts/budgets";
 import type { LocalFinanceBoundary } from "./legacy.ts";
 import { httpError } from "./errors.ts";
 

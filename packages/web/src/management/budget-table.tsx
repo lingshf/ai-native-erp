@@ -1,4 +1,4 @@
-import type { BudgetActualDto } from "@erp/core/contracts/management-accounting";
+import type { BudgetActualDto } from "@erp/core/contracts/budgets";
 import type { Language } from "../ui/index.ts";
 import type { BudgetText } from "./budget-labels.ts";
 import { type BudgetDraft, type BudgetLine, budgetNumber, rateText } from "./budget-model.ts";

@@ -4,11 +4,13 @@ import {
   cvpActualsResultSchema,
   cvpInputsSchema,
   cvpResultSchema,
+} from "../management-accounting.ts";
+import {
   budgetActualSchema,
   budgetRequestSchema,
   budgetSaveRequestSchema,
   budgetViewSchema,
-} from "../management-accounting.ts";
+} from "../budgets.ts";
 
 const components = {
   CvpRequest: cvpInputsSchema,

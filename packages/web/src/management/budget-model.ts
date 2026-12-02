@@ -1,4 +1,4 @@
-import type { BudgetActualDto, BudgetViewDto } from "@erp/core/contracts/management-accounting";
+import type { BudgetActualDto, BudgetViewDto } from "@erp/core/contracts/budgets";
 import { formatDecimal } from "../decimal-format.ts";
 import { MasterDataFailure } from "../master-data-client.ts";
 import type { Language } from "../ui/index.ts";
