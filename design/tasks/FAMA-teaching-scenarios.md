@@ -133,9 +133,41 @@
 
 部门维度 `DEPT`：行政部 `ADMIN`、销售部 `SALES`、设计部 `DESIGN`。行政部本月管理费用 18,000，按人数 4 : 5 分摊到销售部与设计部：销售部 8,000、设计部 10,000。分摊凭证：借 管理费用（SALES）8,000、管理费用（DESIGN）10,000；贷 管理费用（ADMIN）18,000。尾差规则另有一例：10,000 按 1 : 1 : 1 → 3,333.33、3,333.33、3,333.34。
 
+部门损益的完整数据（FAMA-06 用；公司“青石设计公司”，科目 1000 银行存款、4000 主营业务收入、5300 管理费用，4000 与 5300 启用 `DEPT` 但不必填）：
+
+| # | 日期 | 凭证 | 金额 |
+| --- | --- | --- | --- |
+| 1 | 1/10 | 借 1000；贷 4000（SALES） | 30,000 |
+| 2 | 1/12 | 借 1000；贷 4000（DESIGN） | 20,000 |
+| 3 | 1/20 | 借 5300（ADMIN）；贷 1000 | 18,000 |
+| 4 | 1/20 | 借 5300（SALES）；贷 1000 | 6,000 |
+| 5 | 1/20 | 借 5300（DESIGN）；贷 1000 | 7,000 |
+| 6 | 1/25 | 借 5300（不带 DEPT）；贷 1000 | 1,000 |
+| 7 | 1/31 | 分摊凭证（上文），由分摊候选填入后确认 | 18,000 |
+
+预期部门损益（收入 / 费用 / 利润）：
+
+| 列 | 分摊前（第 1–6 笔） | 分摊后（第 1–7 笔） |
+| --- | --- | --- |
+| ADMIN | 0 / 18,000 / −18,000 | 0 / 0 / 0 |
+| DESIGN | 20,000 / 7,000 / 13,000 | 20,000 / 17,000 / 3,000 |
+| SALES | 30,000 / 6,000 / 24,000 | 30,000 / 14,000 / 16,000 |
+| 未分配 | 0 / 1,000 / −1,000 | 0 / 1,000 / −1,000 |
+| 合计（= 利润表） | 50,000 / 32,000 / 18,000 | 50,000 / 32,000 / 18,000 |
+
 ### MA-4 预算与实际
 
 用 FA-1 的公司：一月预算收入 15,000、管理费用 8,000。预期：收入差异 −2,000（不利），管理费用差异 +700（不利）。
+
+完整预期（FAMA-08 用；差异 = 实际 − 预算，差异率 = 差异 ÷ 预算，百分数保留两位、四舍五入；实际取调整后阶段该月净发生额，按科目正常方向，不含结账凭证，所以结账前后相同）：
+
+| 行 | 预算 | 实际 | 差异 | 差异率 | 判定 |
+| --- | --- | --- | --- | --- | --- |
+| 4000 主营业务收入 | 15,000.00 | 13,000.00 | −2,000.00 | −13.33% | 不利 |
+| 5300 管理费用 | 8,000.00 | 8,700.00 | 700.00 | 8.75% | 不利 |
+| 利润 | 7,000.00 | 4,300.00 | −2,700.00 | −38.57% | 不利 |
+
+AI 起草预算（演示模式）：目标月 2026-02，语句“按上月实际，收入增长 10%，费用持平”。演示适配器的固定规则：收入类 = 上月实际 × 1.10，费用类 = 上月实际 × 1.00，按公司小数位四舍五入。预期候选：4000 → 14,300.00，5300 → 8,700.00，其他收入、费用科目上月实际为 0，候选为 0.00。
 
 ## 5. 端到端测试方案（D841）
 
@@ -160,7 +192,7 @@
 | FAMA-07 | 标准成本差异（MA-2） | 无 | AI-02（交接模块）、AI-04 | “✦ AI 解读”差异与可能原因；差异分录以凭证候选填入 |
 | FAMA-08 | 预算与实际（MA-4） | **033** | FAMA-04 合并并跑完 R3、AI-04 | “✦ AI 起草预算”（新模式 `budget-draft`，候选填入同页预算表格，不保存）；“✦ AI 解读”差异（`budget` 范围） |
 
-管理会计页面放在导航新分组“管理会计 / Management accounting”，各页懒加载；新契约一律走子路径 `@erp/core/contracts/management-accounting`，不进 barrel（D814）。管理会计计算端点只读（D844）。
+管理会计页面各自懒加载，链接沿 D857 ③ 放在已有“只读报表”导航组、本量利之后，不新建导航组；新契约一律走子路径 `@erp/core/contracts/management-accounting`，不进 barrel（D814）。管理会计计算端点只读（D844）。
 
 ### FAMA-01 样例数据目录与 FA-1 端到端（现在可派）
 
@@ -268,9 +300,29 @@
 
 ### FAMA-06 分摊与部门损益
 
-**设计（D845）**：分摊页选月份、来源科目与维度值、目标维度值与动因数量 → 只读端点算出分摊凭证候选（尾差按最大余数，并列时给最后一行）→ “填入凭证（不保存）”经 AI-02 的交接模块（D835）到凭证页，用户预览、确认。部门损益：报表页加“按维度”视图，每个维度值一列，另加“未分配”列，各列合计 = 总利润。
-**验收**：第 4 节 MA-3 两例相等；部门损益合计与利润表相等；分摊端点零写入；`segment` 载荷与 AI 史诗 §2.1 逐键相等。
-**预算**：部门损益热读 p95 ≤ 1,000 ms（D797 规模，50 个维度值）；新页 chunk ≤ 8,192 B。
+**AI-05 合并后可派**（共用 `App.tsx` 与解读注册文件）。新页“分摊与部门损益”：按维度看部门损益，并把分摊结果作为凭证候选填入凭证页；AI 触点为“✦ AI 解读”部门损益（D848）。不加迁移（D862）。
+
+**设计（D845、D862）**
+- 契约追加到子路径 `@erp/core/contracts/management-accounting`（不进 barrel，D814）。服务端新文件：`core/src/application/management-accounting/segments.ts`、`allocation.ts`，`infra/src/storage/ma-segments.ts`，`infra/src/http/ma-segments.ts`；在 `use-cases.ts`、`application/index.ts`、`http/index.ts`、`openapi/index.ts` 各加一行登记（只追加）。
+- `GET /api/v1/ma/segments?company&month&dimension`（只读）：列集合 = 该维度的全部启用值 ∪ 该月有已过账损益发生额的已停用值（停用值保留为历史列，名称后标“（已停用）”），按代码升序；另加“未分配”列（分录没有这个维度）。这样后来停用的维度值上的历史数额不会落空，各列合计仍等于利润；AI 解读的 `segment` 载荷用同一个列集合（每个值带 `active` 标志），50 个的上限也按这个集合计数（D862）。每列收入、费用、利润；合计列等于利润表该月利润。数额取调整后阶段该月净发生额，按科目正常方向，不含结账凭证；外币分录用会计币种金额。上述列集合超过 50 个值返回 400 `too_many_values`。公司、期间或维度不存在为 `NOT_FOUND`。
+- `POST /api/v1/ma/allocation`（只读，不保存，D844）：输入公司、月份、费用科目、维度、来源值、目标值与动因数量（2–50 个）。来源金额 = 来源值在该科目该月的调整后净发生额。按动因比例分摊到公司小数位，尾差按最大余数法，并列时给最后一行（D845）。返回凭证候选（`JournalDraftDto`）：日期为该月最后一天；借 各目标值，贷 来源值，摘要写明来源、动因与比例。问题码：`not_expense_account`、`source_in_targets`、`duplicate_target`、`driver_not_positive`、`too_many_targets`、`unknown_value`（值不存在）、`reference`（来源值或任一目标值在候选日期，即月末，不能过账：已停用或不在生效期间。与凭证预览同一判断——`core/src/domain/dimension-catalog.ts` 的 `effective`——同一原因码，不放宽凭证校验）、`nothing_to_allocate`（来源金额 ≤ 0）。已停用的值仍作为历史列出现在部门损益与 AI 载荷里，但不能作分摊的来源或目标，因为候选必须能原样通过凭证预览、确认。
+- 页面 `/management/segments`（`web/src/management/Segments.tsx` 及同目录新文件，懒加载）：公司选择复用 `_company-selector`，选月份与维度；上方是部门损益表，下方是分摊表单；“填入凭证（不保存）”用现有交接 `offerAiHandoff({ page: "journals", ... })`（D835），**不改 `ai-handoff.ts` 的类型**。凭证页原有的预览、确认、期间检查照走。
+- AI 解读：新范围文件 `core/src/application/ai-interpret-scopes/segment.ts`，载荷严格按 AI 史诗 §2.1 的 FAMA-06 `segment` 行；页面用共用 `InterpretButton`。
+
+**冲突域**：上面的新文件；`contracts/management-accounting.ts`、`openapi/management-accounting.ts` 只追加；登记文件各加一行；解读注册（`ai-interpret-scopes/index.ts`、`contracts/ai-interpret.ts`、`core/src/application/ai-interpret.ts` 的 `baseInstructions` 穷举映射——给范围联合加 `segment` 必须同时加一条指令、`web/src/ai-interpret/interpret-labels.ts`）只追加；Worker 接线：`infra/src/workers/entry.ts`（构造新服务，沿用现有 `managementAccounting` 写法）与 `infra/src/workers/executor.ts`（新服务方法的 `bind(...)` 绑定）只追加；`web/src/App.tsx`（一个懒加载路由 + 一个导航链接）与 `web/src/ui/labels.ts`（导航文案）。**碰 `App.tsx`、导航、Worker 接线与解读注册**，所以 AI-05 合并后再派；与 FAMA-08 共用同一批登记、Worker 与注册文件，后合并者 rebase。不碰 `ai-handoff.ts`、凭证页、迁移。新测试：`infra/test/scenarios/textbook/ma3-allocation.test.ts`、`infra/test/http/ma-segments.test.ts`、`infra/test/http/segments-gui.slow.test.ts`、`infra/test/application/ai-interpret-segment.test.ts`、Web 单测；分片权重只叠加新键。
+
+**验收标准**
+1. 端到端（`ma3-allocation.test.ts`）：新建公司，只用公开 HTTP API 建科目、维度与值，过账第 4 节 MA-3 第 1–6 笔；部门损益与“分摊前”列逐项相等；分摊端点（ADMIN → SALES 4、DESIGN 5）返回借 8,000.00 / 10,000.00、贷 18,000.00 的候选；候选经凭证预览、确认过账后，部门损益与“分摊后”列逐项相等；两次的合计都等于利润表利润 18,000.00。
+2. 尾差：10,000.00 按 1 : 1 : 1 得 3,333.33、3,333.33、3,333.34（最后一行拿尾差）。
+3. 八个问题码各有一例，返回 400 与对应的码；51 个维度值返回 `too_many_values`。
+4. 两个端点零写入：调用前后全部表内容哈希相等，且受跟踪连接的 `total_changes()` 不变（AI 史诗 §2 第 5 条）。
+5. 停用后对账：在 AC1 的公司把 DESIGN 的分录过账后，用现有维度 API 停用 DESIGN（同 `infra/test/http/dimensions.test.ts` 的停用写法）；再读部门损益：DESIGN 仍是一列，标“（已停用）”，数额与停用前相等，各列合计仍等于利润表利润 18,000.00；`segment` 载荷含同一列、`active: false`、数额相等；分摊端点以 DESIGN 为目标返回 400 `reference`；以 DESIGN 为来源（目标 ADMIN、SALES）同样返回 400 `reference`，都不产生候选。另有一例：停用值在所选月份没有发生额时不出列。
+6. `segment` 载荷与 §2.1 逐键、含嵌套相等；超过 50 个维度值（按上述列集合计数）返回 `invalid` 且不调用模型（假适配器调用次数 0）。
+7. 慢测试（`AI_PROVIDER=demo`）：在页面看到分摊前损益；填分摊表单并“填入凭证（不保存）”，凭证页显示候选且未保存；从点“填入”之前到落在凭证页、点保存之前，内容哈希与 `total_changes()` 都不变；保存、确认后回到本页，损益与“分摊后”列相等；“✦ AI 解读”显示演示讲解。
+8. 键盘：表单各项与“填入”“AI 解读”按钮可用 Tab 到达、Enter 触发；中英文案齐全；有利 / 不利或正负不只用颜色区分。
+9. 耗时：端到端 ≤ 10 s，慢测试 ≤ 60 s，都进 Full。
+
+**预算**：部门损益热读 p95 ≤ 1,000 ms（D797 规模，50 个维度值，最重月份），分摊端点 p95 ≤ 200 ms，基准放 `infra/bench/ma-segments.ts`；不加迁移，若达不到预算需要索引，停下报 PO，不擅自加迁移（D685）。页面 chunk ≤ 8,192 B gz；首屏 ≤ +120 B gz（一个路由 + 一个导航链接，D857 先例 +111 B）；解读面板路由 ≤ +500 B；其余路由 ±0，超出按 D454 在 PR 中逐项说明。**需要 R3**：中、英各一张部门损益、分摊候选已填入凭证页（未保存）、AI 解读面板的截图。
 
 ### FAMA-07 标准成本差异
 
@@ -280,9 +332,34 @@
 
 ### FAMA-08 预算与实际
 
-**设计（D846）**：预算按公司 × 月 × 科目存储（迁移 033，带修订号，乐观锁）；预算页可编辑表格；“预算与实际”报表列预算、实际、差异、差异率与有利 / 不利（收入类实际高于预算为有利，费用类实际低于预算为有利）。“✦ AI 起草预算”：新模式 `budget-draft` 的只读端点，载荷严格按 AI 史诗 §2.1 的“FAMA-08 预算起草”行（收入、费用类科目每科目一行，上月已过账净发生额按科目汇总为一个数，≤ 200 行）；返回每科目一个预算数的候选，直接填入**同一页**的预算表格（组件内状态，不经跨页交接），用户保存前不入库；行数超限返回 `invalid` 并提示选科目组。
-**验收**：第 4 节 MA-4 相等；AI 候选未保存前不入库（按 AI 史诗 §2 第 5 条做内容快照比对）；`budget-draft` 与 `budget` 载荷与 §2.1 逐键相等，201 个科目时返回 `invalid`；迁移证据与 R3 同上。
-**预算**：报表热读 p95 ≤ 1,000 ms（500 个科目 × 12 个月）；页面 chunk ≤ 10,240 B。
+**迁移 033**：FAMA-04（032）合并后的 R3 跑完、且没有别的迁移在途时合并（D685、D847）。新页“预算与实际”：按月编辑预算、看预算与实际差异；AI 触点为“✦ AI 起草预算”与“✦ AI 解读”差异（D848）。D861 记下本节的细化。
+
+**设计（D846、D861）**
+- **存储（迁移 033）**：两张新表。`ma_budget_months`（公司、月份、修订号 ≥ 1）与 `ma_budget_lines`（公司、月份、科目代码、金额最小单位整数 ≥ 0；主键公司 + 月份 + 科目；外键到科目与 `ma_budget_months`）。金额按科目正常方向（收入、费用都写正数）。只建表，不回填，不改已有表。
+- **契约**追加到子路径 `@erp/core/contracts/management-accounting`。服务端新文件：`core/src/application/management-accounting/budgets.ts`、`budget-actual.ts`，`infra/src/storage/ma-budgets.ts`，`infra/src/http/ma-budgets.ts`；登记文件各加一行（同 FAMA-06）。
+- `GET /api/v1/ma/budgets?company&month`：返回 `revision`（没有预算时为 0）与各科目预算。
+- `PUT /api/v1/ma/budgets`：`{ company, month, revision, rows: [{ account, amount }] }` 整月替换，成功后修订号加一；修订号不符返回 409 `CONFLICT`（`revision` / `stale`，沿用现有乐观锁写法）。校验：只有**可预算科目**——存在、启用（`active`）、不是备抵科目（`contraOf` 为空）、类别为 `REVENUE` 或 `EXPENSE`——可以写入，否则 400 `not_budget_account`；科目重复 400 `duplicate`；金额为十进制字符串、≥ 0、小数位不超过公司小数位；≤ 500 行。`PUT` **整月替换**：该月原有而新 `rows` 里没有的科目行删除；空的 `rows` 即清空该月预算。月份不要求开放（预算不是账务）。
+- `GET /api/v1/ma/budget-actual?company&month`（只读）：每个有预算或有实际发生的收入、费用科目一行：代码、名称、类别、是否可预算、预算、实际、差异（实际 − 预算）、差异率（差异 ÷ 预算，百分数两位、四舍五入；预算为 0 时线上为 `null`，界面显示“—”）、判定：收入类差异 > 0 有利、< 0 不利；费用类差异 < 0 有利、> 0 不利；差异 = 0 为**持平**（D861）。不可预算但有实际发生的科目（已停用或备抵科目）照样列出，预算按 0、预算格不可编辑，这样合计不漏数；另有收入合计、费用合计、利润三行，与利润表该月数相等（备抵科目按其类别冲减），判定规则同上（利润差异 > 0 有利、< 0 不利、= 0 持平）。实际取调整后阶段该月净发生额，按正常方向，不含结账凭证，外币用会计币种金额。
+- **AI 起草预算**：新模式 `budget-draft`，端点 `POST /api/v1/ai/budget-draft`（`{ company, month, prompt, reportGroups? }`），载荷严格按 §2.1 的 FAMA-08 预算起草行，只含可预算科目；超过 200 个科目返回 `invalid` 并提示选报表分组。模型返回的候选按 `PUT` 的同一套规则校验，且科目只能来自上下文；任一行不合规时整个候选为 `invalid`，不返回部分结果。AI 状态的 `modes` 加 `budget-draft`（枚举上限 4 → 5），与其他模式走同一个适配器槽位，并发得 409 `busy`。Copilot 适配器为这个模式加一段系统指令，工具集仍为空。路由放在现有 `infra/src/http/ai-assistant.ts`（与 draft / explain / intent 同模块，经同一槽位）；上下文由 `use-cases.ts` 的 `aiContext` 新增 `budgetDraft` 方法提供，并在 Worker 的 `executor.ts` 加 `budgetDraft: bind("aiContext", "budgetDraft")`。演示适配器只认语句“按上月实际，收入增长 10%，费用持平”（首尾空白与句末标点可容），用第 4 节 MA-4 的固定规则算候选；其他语句返回演示模式的“不支持”提示。
+- **AI 解读**：新范围文件 `ai-interpret-scopes/budget.ts`，载荷严格按 §2.1 的 FAMA-08 `budget` 行，只用已保存的预算（不发编辑器里未保存的值，F17）。
+- **页面** `/management/budget`（`web/src/management/Budget.tsx` 及同目录新文件，懒加载；链接在本量利之后）：公司选择复用 `_company-selector`，选月份；表格每个收入、费用科目一行，预算列可编辑，可按报表分组筛选；实际、差异、差异率、判定只读，判定用文字加颜色（不只靠颜色）；保存带修订号，409 时保留用户输入并提示重新载入；有未保存修改时离开页面要确认（沿用现有离开提示）。“✦ AI 起草预算”另拆懒加载块：输入语句 → 候选值填入预算列，标“AI 候选（未保存）”，用户保存后才入库；AI 区域写明“本次发送给 AI 的数据：…”（§2 第 4 条）。
+
+**冲突域**：迁移 `infra/migrations/sqlite/033-*.sql`；上面的服务端新文件；`contracts/management-accounting.ts`、`openapi/management-accounting.ts` 只追加；登记文件各加一行；新模式要改的 AI 共用文件只追加：`contracts/ai-assistant.ts`（模式枚举）、`openapi/ai-assistant.ts`、`infra/src/http/ai-assistant.ts`（状态模式 + `POST /api/v1/ai/budget-draft` 路由）、`use-cases.ts` 的 `aiContext`、`infra/src/ai-composition.ts`、Copilot 系统指令、`infra/src/demo-ai.ts` 与 `demo-ai-scripts.ts`；Worker 接线只追加：`infra/src/workers/entry.ts`（构造预算服务）与 `infra/src/workers/executor.ts`（预算服务方法与 `aiContext.budgetDraft` 的 `bind(...)`）；解读注册四个文件只追加（含 `core/src/application/ai-interpret.ts` 的 `baseInstructions` 穷举映射加 `budget` 一条）；`web/src/App.tsx`（一个路由 + 一个导航链接）与 `web/src/ui/labels.ts`。**碰 `App.tsx`、导航、Worker 接线与解读注册**：与在途的 AI-05 共用 `App.tsx` 与解读注册，可并行开发，后合并者 rebase（AI-05 已在 R3，预计先合并）；与 FAMA-06 同理。不碰 `ai-handoff.ts`（候选只在同一页填入）。新测试：`infra/test/scenarios/textbook/ma4-budget.test.ts`、`infra/test/http/ma-budgets.test.ts`、`infra/test/http/budget-gui.slow.test.ts`、`infra/test/application/ai-budget-draft.test.ts`、`ai-interpret-budget.test.ts`、迁移测试、Web 单测；分片权重只叠加新键。
+
+**验收标准**
+1. 端到端（`ma4-budget.test.ts`）：新建公司，按 FA-1 样例过账一月；`PUT` 一月预算 4000 = 15,000.00、5300 = 8,000.00；预算与实际三行与第 4 节 MA-4 表逐项相等（含差异率 −13.33%、8.75%、−38.57% 与三个“不利”）；按 FA-1 结账后再读，结果不变。
+2. 乐观锁与校验：用旧修订号保存得 409 `revision` / `stale`，库内容不变；`not_budget_account` 三例（资产科目、已停用的费用科目、备抵收入科目）、`duplicate`、负数、小数位过多、501 行各一例 400；保存后读回逐项相等，修订号每次加一；整月替换：测试先经公开 API 建一个可预算费用科目 6100 差旅费，存 {4000, 5300, 6100} 三行，再存只含 {5300} 的一行，读回只剩 5300 且 4000、6100 两行已删除；空 `rows` 清空后读回 `revision` 加一、行为空。
+3. 判定与差异率边界：某费用科目预算 = 实际（如 5300 预算 8,700.00）时差异 0.00、判定“持平”（不是有利），利润行同理；某科目预算 0、实际 500.00 时差异率线上为 `null`、界面显示“—”；不可预算但有发生额的科目（停用科目）列出、预算 0、格不可编辑，收入、费用合计与利润表相等。
+4. 预算与实际、AI 起草、AI 解读三个端点零写入：调用前后全部表内容哈希相等，且 `total_changes()` 不变。
+5. `budget-draft` 载荷与 §2.1 逐键、含嵌套相等（不含凭证、往来单位、维度值）；201 个科目返回 `invalid` 且假适配器调用次数为 0；501 字的语句 400；序列化超过 64 KB 返回 `invalid`；模型返回上下文以外的科目或负数时整个候选为 `invalid`。
+6. `budget` 载荷与 §2.1 逐键相等，只含已保存预算；201 行返回 `invalid` 且不调用模型。
+7. AI 状态：`copilot` 与 `demo` 两种模式的 `modes` 都含 `budget-draft`；未启用 AI 时与其他模式一样返回 503；两个 AI 请求并发时第二个得 409 `busy`。
+8. 慢测试（`AI_PROVIDER=demo`）：在按 FA-1 过账的公司打开预算页、选 2026-02，在提交 AI 语句**之前**取基线；输入第 4 节 MA-4 的演示语句，候选 4000 = 14,300.00、5300 = 8,700.00 填入预算列并标“AI 候选（未保存）”；填入后、点保存之前再比一次，内容哈希与 `total_changes()` 都不变；保存后 `GET` 读回这两个数、修订号 1；切回 2026-01 录入 MA-4 预算并保存后“✦ AI 解读”显示演示讲解；有未保存修改时离开页面弹出确认。
+9. 迁移：在空库与带 032 数据的库上都能升级，升级前后已有表内容哈希相等；新表约束（金额 ≥ 0、外键、主键）各有一例被拒。
+10. 键盘：预算列可用 Tab 逐格移动、直接输入；保存、AI 起草、AI 解读按钮可用键盘触发；中英文案齐全。
+11. 耗时：端到端 ≤ 10 s，慢测试 ≤ 60 s，都进 Full。
+
+**预算**：预算与实际热读 p95 ≤ 1,000 ms（D797 账套，500 个科目 × 12 个月预算，最重月份）；保存 500 行 p95 ≤ 500 ms；基准放 `infra/bench/ma-budgets.ts`。页面 chunk ≤ 10,240 B gz，AI 起草块另计 ≤ 4,096 B gz；首屏 ≤ +120 B gz（D857 先例）；解读面板路由 ≤ +500 B；其余路由 ±0，超出按 D454 逐项说明。**需要 R3**（迁移 + 新页面，合并后跑，D685）：中、英各一张预算与实际（MA-4，三个“不利”）、AI 起草候选已填入未保存、AI 解读面板、409 冲突提示的截图。
 
 ## 7. 设计自查
 
