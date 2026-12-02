@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { parseRuntimeConfiguration, RuntimeConfigurationError } from "./index.ts";
+import { parseAiProvider, parseRuntimeConfiguration, RuntimeConfigurationError } from "./index.ts";
 import type { SqliteExecutor } from "./workers/executor.ts";
 import type { MigrationReader } from "./workers/migration-reader.ts";
 
@@ -12,14 +12,13 @@ try {
     ...(process.env.ERP_PORT !== undefined ? { ERP_PORT: process.env.ERP_PORT } : {}),
   };
   parseRuntimeConfiguration(environment);
+  const aiProvider = parseAiProvider(process.env.AI_PROVIDER);
   await import("./workers/main-thread-guard.ts");
-  const [{ createApi }, { defaultErrorLogger }, { AiAssistantService }, { SqliteExecutor }] =
-    await Promise.all([
-      import("./http/index.ts"),
-      import("./http/errors.ts"),
-      import("@erp/core/application"),
-      import("./workers/executor.ts"),
-    ]);
+  const [{ createApi }, { defaultErrorLogger }, { SqliteExecutor }] = await Promise.all([
+    import("./http/index.ts"),
+    import("./http/errors.ts"),
+    import("./workers/executor.ts"),
+  ]);
   if (process.env.ERP_SQLITE_FILE !== undefined) {
     const { MigrationReader } = await import("./workers/migration-reader.ts");
     migration = new MigrationReader(process.env.ERP_SQLITE_FILE);
@@ -36,42 +35,16 @@ try {
     }
   }
   const services = executor?.services();
-  const aiModel = process.env.AI_MODEL?.trim();
-  const aiTimeout = Number(process.env.AI_TIMEOUT_MS ?? "30000");
-  const aiConfigured = Boolean(
-    aiModel &&
-      aiModel !== "auto" &&
-      (!process.env.AI_PROVIDER || process.env.AI_PROVIDER === "copilot") &&
-      Number.isInteger(aiTimeout) &&
-      aiTimeout >= 1 &&
-      aiTimeout <= 300000,
+  const { composeAiAssistant, executorAiReads } = await import("./ai-composition.ts");
+  const ai = await composeAiAssistant(
+    { provider: aiProvider, model: process.env.AI_MODEL, timeout: process.env.AI_TIMEOUT_MS },
+    services && executorAiReads(services),
   );
   const api = await createApi({
     environment,
     ...(migration ? { migration } : {}),
-    ...(services
-      ? {
-          ...services,
-          ...(aiConfigured
-            ? {
-                assistant: new AiAssistantService(
-                  {
-                    context: (mode, input) => services.aiContext[mode](input),
-                    preview: services.journals.preview,
-                  },
-                  new (await import("./copilot-ai.ts")).CopilotAiAdapter({
-                    ...(process.env.AI_MODEL !== undefined ? { model: process.env.AI_MODEL } : {}),
-                    ...(process.env.AI_PROVIDER !== undefined
-                      ? { provider: process.env.AI_PROVIDER }
-                      : {}),
-                  }),
-                  { id: randomUUID },
-                  aiTimeout,
-                ),
-              }
-            : {}),
-        }
-      : {}),
+    ...(services ? services : {}),
+    ...ai,
   });
   await api.listen();
   const close = () => {
@@ -99,6 +72,7 @@ try {
       : error instanceof Error && error.name === "RuntimeConfigurationError"
         ? "RuntimeConfigurationError"
         : "StartupError";
-  console.error(JSON.stringify({ requestId: randomUUID(), errorType: kind }));
+  const diagnostic = error instanceof RuntimeConfigurationError ? error.diagnostic : undefined;
+  console.error(JSON.stringify({ requestId: randomUUID(), errorType: kind, ...diagnostic }));
   process.exitCode = 1;
 }

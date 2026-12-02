@@ -11,7 +11,7 @@
 | `ERP_SQLITE_FILE` | 未设置 | 目标库的绝对路径。未设置时只启动“未配置壳” |
 | `ERP_PROFILE` / `ERP_HOST` / `ERP_PORT` | `local` / `127.0.0.1` / `4180` | `ERP_PROFILE` 只能是 `local`；`ERP_HOST` 只能是字面量 `127.0.0.1` 或 `::1`；`ERP_PORT` 须为 1–65535 的纯数字，端口 0 与保留的 4173 被拒绝。违反即 `RuntimeConfigurationError` |
 | `ERP_SQLITE_READERS` | 内置默认 | 仅在已设置 `ERP_SQLITE_FILE` 时校验：须为 2–32 的整数，否则启动失败 |
-| `AI_PROVIDER` / `AI_MODEL` / `AI_TIMEOUT_MS` | `copilot` / 空 / `30000` | AI 助手，仅在已连接业务库时才会创建。`AI_MODEL` 为空或 `auto`、`AI_PROVIDER` 已设置且不是 `copilot`、`AI_TIMEOUT_MS` 不是 1–300000 的整数时，助手不启用，不报启动错误，其余功能照常 |
+| `AI_PROVIDER` / `AI_MODEL` / `AI_TIMEOUT_MS` | `copilot` / 空 / `30000` | AI 助手，仅在已连接业务库时才会创建。`AI_PROVIDER=demo` 启用不需凭据的演示 AI（脚本输出）；`AI_PROVIDER` 是其他非空值（不是 `copilot`/`demo`）时**启动失败**。Copilot 提供方下 `AI_MODEL` 为空或 `auto`、`AI_TIMEOUT_MS` 不是 1–300000 的整数时，助手不启用，不报启动错误，其余功能照常。当前状态见 `GET /api/v1/ai/status` |
 
 启动只校验目标库已是最新 schema，**不自动迁移、不自动建库**；新建或升级目标库的步骤见[迁移操作手册 §10](migration-runbook.md#10-新建或升级目标库schema-迁移)。
 

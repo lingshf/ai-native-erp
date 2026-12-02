@@ -10,6 +10,7 @@ import { createSqliteStorage } from "../../../src/storage/index.ts";
 import { createMasterDataStore } from "../../../src/storage/master-data.ts";
 import { SqliteExecutor } from "../../../src/workers/executor.ts";
 import { createApi, type LocalApi } from "../../../src/http/index.ts";
+import { composeAiAssistant, executorAiReads } from "../../../src/ai-composition.ts";
 import { type Diagnostic, timed, watchRequests } from "./diagnostics.ts";
 import { artifacts, root } from "./paths.ts";
 
@@ -127,12 +128,21 @@ export async function provisionServer(
   return await api.listen();
 }
 
-/** The API and built web app over an already provisioned database file (not yet listening). */
+/**
+ * The API and built web app over an already provisioned database file (not yet listening). Only
+ * `AI_PROVIDER=demo` (set by R3 and demo steps) turns AI on here; no test ever builds a Copilot client.
+ */
 export async function serveFile(webRoot: string, servers: Server[], filename: string) {
   const server: Server = { executor: await SqliteExecutor.create({ filename }) };
   servers.push(server);
+  const services = server.executor.services();
+  const ai =
+    process.env.AI_PROVIDER === "demo"
+      ? await composeAiAssistant({ provider: "demo" }, executorAiReads(services))
+      : {};
   server.api = await createApi({
-    ...server.executor.services(),
+    ...services,
+    ...ai,
     webRoot,
     allowPortZero: true,
     environment: { ERP_PROFILE: "local", ERP_HOST: "127.0.0.1", ERP_PORT: "0" },

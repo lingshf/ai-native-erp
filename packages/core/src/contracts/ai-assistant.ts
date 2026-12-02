@@ -24,3 +24,13 @@ export const aiDraftResultSchema = z.discriminatedUnion("status", [
 ]);
 export const aiExplainResultSchema = z.strictObject({ text: z.string().min(1).max(262144) });
 export type AiDraftResultDto = z.infer<typeof aiDraftResultSchema>;
+export const aiStatusSchema = z.strictObject({
+  provider: z.enum(["off", "copilot", "demo"]),
+  modes: z.array(z.enum(["draft", "explain"])).max(2),
+});
+export type AiStatusDto = z.infer<typeof aiStatusSchema>;
+/** D849: the only prompts the demo adapter scripts; shared by the adapter and the panel. */
+export const aiDemoExamples = {
+  zh: ["用现金支付本月房租 3,000 元", "服务收入 5,000 元"],
+  en: ["Rent 3,000 in cash", "Services 5,000"],
+} as const;

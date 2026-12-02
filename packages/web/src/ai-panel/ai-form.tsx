@@ -48,12 +48,14 @@ export function AiForm({
 export function AiSendActions({
   t,
   pending,
+  sendLabel,
   sendDisabled,
   send,
   cancel,
 }: {
   t: T;
   pending: boolean;
+  sendLabel: string;
   sendDisabled: boolean;
   send: () => Promise<void>;
   cancel: () => void;
@@ -66,7 +68,7 @@ export function AiSendActions({
         disabled={sendDisabled}
         onClick={() => void send()}
       >
-        {t("ai.send")}
+        {sendLabel}
       </button>
       {pending && (
         <button type="button" className="btn btn-subtle" onClick={cancel}>

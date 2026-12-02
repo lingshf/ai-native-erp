@@ -1,0 +1,57 @@
+import { aiDemoExamples } from "@erp/core/contracts";
+
+export type DemoLanguage = "zh" | "en";
+export interface DemoScript {
+  /** Matched against the prompt; the first matching script wins. */
+  readonly match: RegExp;
+  readonly memo: Record<DemoLanguage, string>;
+  readonly rationale: Record<DemoLanguage, string>;
+  readonly explain: Record<DemoLanguage, string>;
+  readonly debit: string;
+  readonly credit: string;
+  readonly amount: string;
+}
+
+// D849: template accounts only (master-data.ts template): 1000 cash, 4000 service revenue, 5000 rent.
+export const demoScripts: readonly DemoScript[] = [
+  {
+    match: /房租|\brent\b/iu,
+    memo: { zh: "演示：现金支付本月房租", en: "Demo: rent paid in cash" },
+    rationale: {
+      zh: "演示脚本：房租是本月费用，借记 5000 租金费用；现金减少，贷记 1000 现金。",
+      en: "Demo script: rent is this month's expense, so debit 5000 Rent expense; cash goes down, so credit 1000 Cash.",
+    },
+    explain: {
+      zh: "演示讲解：支付房租让费用增加、现金减少。费用类科目增加记借方，资产类科目减少记贷方，借贷金额相等，所以利润减少 3,000，现金也减少 3,000。",
+      en: "Demo explanation: paying rent raises an expense and lowers cash. Expenses increase on the debit side and assets decrease on the credit side; both sides are equal, so profit and cash each fall by 3,000.",
+    },
+    debit: "5000",
+    credit: "1000",
+    amount: "3000",
+  },
+  {
+    match: /服务收入|\bservices?\b/iu,
+    memo: { zh: "演示：收到现金服务收入", en: "Demo: cash service revenue" },
+    rationale: {
+      zh: "演示脚本：收到现金，借记 1000 现金；提供服务取得收入，贷记 4000 服务收入。",
+      en: "Demo script: cash comes in, so debit 1000 Cash; the service earns revenue, so credit 4000 Service revenue.",
+    },
+    explain: {
+      zh: "演示讲解：现金收入让资产增加、收入增加。资产增加记借方，收入增加记贷方，所以利润增加 5,000，现金也增加 5,000。",
+      en: "Demo explanation: a cash sale raises an asset and revenue. Assets increase on the debit side and revenue increases on the credit side, so profit and cash each rise by 5,000.",
+    },
+    debit: "1000",
+    credit: "4000",
+    amount: "5000",
+  },
+];
+
+export function demoLanguage(prompt: string): DemoLanguage {
+  return /[\u3400-\u9fff]/u.test(prompt) ? "zh" : "en";
+}
+
+export function demoUnsupported(language: DemoLanguage): string {
+  const lead =
+    language === "zh" ? "演示模式只支持以下示例：" : "Demo mode only supports these examples: ";
+  return `${lead}${aiDemoExamples[language].join(language === "zh" ? "；" : "; ")}`;
+}

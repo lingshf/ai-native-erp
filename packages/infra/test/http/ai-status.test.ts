@@ -1,0 +1,120 @@
+import { spawnSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, expect, it, vi } from "vitest";
+import type { AiPort, AiReads } from "@erp/core/application";
+import { aiStatusSchema } from "@erp/core/contracts";
+import { composeAiAssistant } from "../../src/ai-composition.ts";
+import { createApi } from "../../src/http/index.ts";
+import { parseAiProvider, RuntimeConfigurationError } from "../../src/index.ts";
+
+const reads: AiReads = {
+  context: async () => {
+    throw new Error("unused");
+  },
+  preview: async () => {
+    throw new Error("unused");
+  },
+};
+const fakePort: AiPort = { complete: async () => "unused" };
+
+it("parses AI_PROVIDER strictly: copilot by default, demo on request, anything else fails startup", () => {
+  expect([undefined, "", "copilot", "demo"].map(parseAiProvider)).toEqual([
+    "copilot",
+    "copilot",
+    "copilot",
+    "demo",
+  ]);
+  for (const value of ["Demo", "openai", " demo", "off"])
+    expect(() => parseAiProvider(value)).toThrow(RuntimeConfigurationError);
+});
+
+it("composes demo without touching the copilot factory and copilot only with an explicit model", async () => {
+  const copilot = vi.fn(async () => fakePort);
+  const demo = await composeAiAssistant({ provider: "demo" }, reads, copilot);
+  expect(demo.aiProvider).toBe("demo");
+  expect(demo.assistant).toBeDefined();
+  expect(copilot).toHaveBeenCalledTimes(0);
+  for (const model of [undefined, "", " ", "auto"])
+    expect(await composeAiAssistant({ provider: "copilot", model }, reads, copilot)).toEqual({
+      aiProvider: "off",
+    });
+  expect(copilot).toHaveBeenCalledTimes(0);
+  for (const timeout of ["0", "1.5", "300001", "x"])
+    expect(await composeAiAssistant({ provider: "demo", timeout }, reads, copilot)).toEqual({
+      aiProvider: "off",
+    });
+  expect(await composeAiAssistant({ provider: "demo" }, undefined, copilot)).toEqual({
+    aiProvider: "off",
+  });
+  const live = await composeAiAssistant({ provider: "copilot", model: "m-1" }, reads, copilot);
+  expect(live.aiProvider).toBe("copilot");
+  expect(copilot).toHaveBeenCalledExactlyOnceWith({ model: "m-1", provider: "copilot" });
+});
+
+let close: (() => Promise<void>) | undefined;
+afterEach(async () => {
+  await close?.();
+  close = undefined;
+});
+async function statusOf(options: Partial<Parameters<typeof createApi>[0]>) {
+  const api = await createApi({ environment: { ERP_PORT: "0" }, allowPortZero: true, ...options });
+  close = () => api.close();
+  return api.listen();
+}
+
+it("reports off, copilot and demo through GET /api/v1/ai/status only", async () => {
+  const { assistant } = await composeAiAssistant({ provider: "demo" }, reads);
+  const cases = [
+    [{}, { provider: "off", modes: [] }],
+    [{ aiProvider: "demo" as const }, { provider: "off", modes: [] }],
+    [{ assistant }, { provider: "copilot", modes: ["draft", "explain"] }],
+    [
+      { assistant, aiProvider: "demo" as const },
+      { provider: "demo", modes: ["draft", "explain"] },
+    ],
+    [
+      { assistant, aiProvider: "off" as const },
+      { provider: "off", modes: [] },
+    ],
+  ] as const;
+  for (const [options, expected] of cases) {
+    const base = await statusOf(options);
+    const response = await fetch(`${base}/api/v1/ai/status`);
+    expect(response.status).toBe(200);
+    expect(aiStatusSchema.parse(await response.json())).toEqual(expected);
+    if (expected.provider === "demo") {
+      expect((await fetch(`${base}/api/v1/ai/status?x=1`)).status).toBe(400);
+      expect((await fetch(`${base}/api/v1/ai/status`, { method: "POST" })).status).toBe(405);
+      const foreign = { headers: { origin: "https://foreign.example" } };
+      expect((await fetch(`${base}/api/v1/ai/status`, foreign)).status).toBe(403);
+    }
+    await close?.();
+    close = undefined;
+  }
+});
+
+it("refuses to start with an unknown AI_PROVIDER before loading the application", () => {
+  const bootstrap = resolve(dirname(fileURLToPath(import.meta.url)), "../../src/main.ts");
+  const child = spawnSync(process.execPath, [bootstrap], {
+    encoding: "utf8",
+    timeout: 10000,
+    env: {
+      ...process.env,
+      ERP_PROFILE: "local",
+      ERP_HOST: "127.0.0.1",
+      ERP_PORT: "4180",
+      AI_PROVIDER: "openai",
+    },
+  });
+  expect(child.status, child.stderr).toBe(1);
+  const diagnostic = JSON.parse(child.stderr.trim());
+  expect(Object.keys(diagnostic)).toEqual(["requestId", "errorType", "setting", "allowed"]);
+  expect(diagnostic).toMatchObject({
+    errorType: "RuntimeConfigurationError",
+    setting: "AI_PROVIDER",
+    allowed: ["copilot", "demo"],
+  });
+  expect(child.stderr).not.toContain("openai");
+  expect(child.stdout).toBe("");
+});

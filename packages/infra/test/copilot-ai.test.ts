@@ -2,6 +2,7 @@ import { access } from "node:fs/promises";
 import { afterEach, it, expect, vi } from "vitest";
 import type { CopilotClientOptions, SessionConfig } from "@github/copilot-sdk";
 import { CopilotAiAdapter, type CopilotTextRuntime } from "../src/copilot-ai.ts";
+import { fakeCopilotRuntime } from "./support/copilot-runtime-fake.ts";
 
 const model = "explicit-model";
 const answer = "Synthetic explanation";
@@ -17,51 +18,8 @@ const input = {
   },
 };
 
-type Reply = { data: { content?: unknown } } | undefined;
-
-function fakeRuntime(
-  overrides: Partial<Pick<CopilotTextRuntime, "stop" | "forceStop">> & { reply?: Reply } = {},
-) {
-  const seen: { config?: SessionConfig; sent?: string } = {};
-  const stop = vi.fn(overrides.stop ?? (async () => []));
-  const forceStop = vi.fn(overrides.forceStop ?? (async () => {}));
-  const runtime: CopilotTextRuntime = {
-    start: async () => {},
-    getAuthStatus: async () => ({ isAuthenticated: true }),
-    listModels: async () => [{ id: model }],
-    createSession: async (config) => {
-      seen.config = config;
-      return {
-        rpc: {
-          tools: {
-            initializeAndValidate: async () => {},
-            getCurrentMetadata: async () => ({ tools: [] }),
-          },
-          model: { getCurrent: async () => ({ modelId: model }) },
-        },
-        sendAndWait: async (request) => {
-          seen.sent = request.prompt;
-          config.onEvent?.({
-            type: "assistant.message",
-            id: "event",
-            timestamp: new Date().toISOString(),
-            parentId: null,
-            data: { messageId: "message", content: answer },
-          });
-          return (
-            "reply" in overrides ? overrides.reply : { data: { content: answer } }
-          ) as Awaited<
-            ReturnType<Awaited<ReturnType<CopilotTextRuntime["createSession"]>>["sendAndWait"]>
-          >;
-        },
-      };
-    },
-    stop,
-    forceStop,
-  };
-  return { runtime, seen, stop, forceStop };
-}
-
+const fakeRuntime = (overrides: Parameters<typeof fakeCopilotRuntime>[2] = {}) =>
+  fakeCopilotRuntime(model, answer, overrides);
 function adapterFor(runtime: CopilotTextRuntime, cleanupTimeoutMs?: number) {
   return new CopilotAiAdapter({ model, cleanupTimeoutMs, clientFactory: () => runtime });
 }

@@ -1,17 +1,41 @@
 import { z } from "zod";
-import { aiDraftResultSchema, aiExplainResultSchema, aiRequestSchema } from "../ai-assistant.ts";
+import {
+  aiDraftResultSchema,
+  aiExplainResultSchema,
+  aiRequestSchema,
+  aiStatusSchema,
+} from "../ai-assistant.ts";
 
 const components = {
   AiRequest: aiRequestSchema,
   AiDraftResult: aiDraftResultSchema,
   AiExplainResult: aiExplainResultSchema,
+  AiStatus: aiStatusSchema,
+};
+const json = (name: string) => ({
+  "application/json": { schema: { $ref: `#/components/schemas/${name}` } },
+});
+const statusPath = {
+  "/api/v1/ai/status": {
+    get: {
+      operationId: "ai-status",
+      responses: Object.fromEntries(
+        [200, 400, 403, 405, 500].map((status) => [
+          String(status),
+          status === 200
+            ? { description: "Configured AI provider; no AI call.", content: json("AiStatus") }
+            : { description: "Redacted error.", content: json("ErrorResponse") },
+        ]),
+      ),
+    },
+  },
 };
 export const aiOpenApi = {
   schemas: Object.fromEntries(
     Object.entries(components).map(([name, schema]) => [name, z.toJSONSchema(schema)]),
   ),
-  paths: Object.fromEntries(
-    [
+  paths: Object.fromEntries([
+    ...[
       ["draft", "AiDraftResult"],
       ["explain", "AiExplainResult"],
     ].map(([action, output]) => [
@@ -19,10 +43,7 @@ export const aiOpenApi = {
       {
         post: {
           operationId: `ai-${action}`,
-          requestBody: {
-            required: true,
-            content: { "application/json": { schema: { $ref: "#/components/schemas/AiRequest" } } },
-          },
+          requestBody: { required: true, content: json("AiRequest") },
           responses: Object.fromEntries(
             [200, 400, 403, 404, 405, 409, 415, 500, 502, 503, 504].map((status) => [
               String(status),
@@ -31,18 +52,13 @@ export const aiOpenApi = {
                   status === 200
                     ? "Candidate or explanation only; never saved or posted."
                     : "Redacted AI error.",
-                content: {
-                  "application/json": {
-                    schema: {
-                      $ref: `#/components/schemas/${status === 200 ? output : "ErrorResponse"}`,
-                    },
-                  },
-                },
+                content: json(status === 200 ? String(output) : "ErrorResponse"),
               },
             ]),
           ),
         },
       },
     ]),
-  ),
+    ...Object.entries(statusPath),
+  ]),
 };

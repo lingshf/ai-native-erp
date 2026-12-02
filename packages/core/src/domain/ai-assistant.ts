@@ -3,6 +3,23 @@ import type { JournalDraft, JournalInputLine } from "./journals.ts";
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
+/**
+ * D849: an answer that is only `{"rationale": "..."}` carries no candidate but explains why (the
+ * demo adapter lists its examples this way); the draft result is still `invalid`.
+ */
+export function parseAiRationale(text: string): string | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!record(value) || Object.keys(value).length !== 1) return null;
+  const { rationale } = value;
+  return typeof rationale === "string" && rationale.trim() && rationale.length <= 2000
+    ? rationale
+    : null;
+}
 export function parseAiCandidate(
   text: string,
   id: string,
