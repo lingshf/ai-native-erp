@@ -31,6 +31,6 @@ export const aiStatusSchema = z.strictObject({
 export type AiStatusDto = z.infer<typeof aiStatusSchema>;
 /** D849: the only prompts the demo adapter scripts; shared by the adapter and the panel. */
 export const aiDemoExamples = {
-  zh: ["用现金支付本月房租 3,000 元", "收到现金服务收入 5,000 元"],
-  en: ["Pay this month's rent of 3,000 in cash", "Receive 5,000 in cash for services"],
+  zh: ["用现金支付本月房租 3,000 元", "服务收入 5,000 元"],
+  en: ["Rent 3,000 in cash", "Services 5,000"],
 } as const;

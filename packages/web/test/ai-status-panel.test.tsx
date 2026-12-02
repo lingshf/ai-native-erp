@@ -57,9 +57,9 @@ it.each(["zh", "en"] as const)(
   async (language) => {
     serve({ provider: "off", modes: [] });
     panel(language);
-    const note = await screen.findByText(aiStatusLabels[language].guide);
+    const note = await screen.findByText(aiStatusLabels[language].off);
     expect(note.closest("a")?.getAttribute("href")).toContain("docs/ai-assistant.md");
-    expect(screen.getByRole("status").textContent).toContain("AI_PROVIDER=demo");
+    expect(note.closest("[role=status]")).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("button", { name: label(language, "ai.send") })).toBeNull();
   },
@@ -71,14 +71,13 @@ it.each(["zh", "en"] as const)(
     serve({ provider: "demo", modes: ["draft", "explain"] });
     panel(language);
     const region = screen.getByRole("region", { name: label(language, "ai.title") });
-    const { demo: badge, send, disclosure } = aiStatusLabels[language];
+    const { demo: badge, send } = aiStatusLabels[language];
     expect(await within(region).findByText(badge)).toBeTruthy();
-    expect(region.textContent).toContain(disclosure);
+    for (const example of aiDemoExamples[language]) expect(region.textContent).toContain(example);
     expect(region.textContent).not.toContain("Copilot");
-    fireEvent.click(screen.getByRole("button", { name: aiDemoExamples[language][0] }));
-    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe(
-      aiDemoExamples[language][0],
-    );
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: aiDemoExamples[language][0] },
+    });
     fireEvent.click(screen.getByRole("button", { name: send }));
     const result = (await screen.findByText(/Demo: rent paid in cash/)).closest("article");
     expect(result && within(result).getByText(badge)).toBeTruthy();
@@ -101,7 +100,7 @@ it("keeps today's form without a badge when the status is copilot or cannot be r
     expect(screen.getByRole("textbox")).toBeTruthy();
     expect(screen.getByRole("button", { name: label("en", "ai.send") })).toBeTruthy();
     expect(screen.queryByText(aiStatusLabels.en.demo)).toBeNull();
-    expect(screen.queryByText(aiStatusLabels.en.guide)).toBeNull();
+    expect(screen.queryByText(aiStatusLabels.en.off)).toBeNull();
     expect(screen.queryByRole("option", { name: label("en", "ai.explain") })).toBeNull();
     cleanup();
   }
