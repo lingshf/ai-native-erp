@@ -998,6 +998,25 @@ M1-R3（#78）、M1-R4（#81）已完成。
 | [INV-18](INV-18-stocktake-ui.md) | 盘点：界面、文案与用户文档（商品表单字段已移至 INV-16，D792） | 页面 + 文档 | P2 | INV-17b（已合并，可派） | `packages/web/`、`docs/user/` | 不加 | 需要（R3，D442） | done（打包预算 D822，最终上限 D823：盘点 chunk ≤ 7.5 KB；慢测证据 D825） | [#586](https://github.com/lingshf/ai-native-erp/pull/586)（`890396d`） |
 | [REFAC-46](REFAC-46-contracts-barrel-out-of-entry.md) | 契约 barrel 移出 Web 入口：46a core 拆分（`shell`、`openapi` 子路径）+ 首屏切断，46b web 改分域子路径（D800） | 重构（core + web） | P2 | FX-06、INV-16 合并；46b 依赖 46a | 46a：`core/src/contracts/`、`core/package.json`、`generate-openapi.mjs`、`web/src/health.ts`；46b：web 全部契约导入、`scripts/check-boundaries.mjs` | 不加 | 不需要 | done | 46a [#570](https://github.com/lingshf/ai-native-erp/pull/570)（`b46110c`）；46b [#576](https://github.com/lingshf/ai-native-erp/pull/576)（`7c336ca`） |
 | [INV-19](INV-19-stocktake-bench.md) | 盘点：性能场景 S10–S14 | 基准 | P2 | INV-17b（已合并，可派；经 HTTP 计时；可与 INV-18 并行） | `packages/infra/bench/` | 不加 | 不需要 | done | [#585](https://github.com/lingshf/ai-native-erp/pull/585)（`a8d4527`） |
+| [AI-01](AI-NATIVE-epic.md#ai-01-演示适配器与-ai-状态现在可派) | AI：演示适配器 `AI_PROVIDER=demo` + `GET /api/v1/ai/status`，Demo 与 R3 不配凭据也能看到 AI（D833） | 服务 + 页面 | P1 | — | `infra/src/demo-ai.ts`（新）、`main.ts`、`http/ai-assistant.ts`、AI 契约、`web/src/ai-panel/*`、`ui/ai-labels.ts`、`.env.example` | 不加 | 需要（R3，D838） | todo（可派） | — |
+| [AI-02](AI-NATIVE-epic.md#ai-02-意图后端现在可派) | AI：意图后端，自然语言 → 凭证或 AP/AR 发票候选，经只读预览校验（D834） | 服务 + 契约 | P1 | — | AI 意图新文件、`http/index.ts`、`use-cases.ts`、`workers/entry.ts`、`copilot-ai-session.ts`、`main.ts` | 不加 | 不需要 | todo（可派） | — |
+| [AI-03](AI-NATIVE-epic.md#ai-03-全局命令栏与填入表单) | AI：全局命令栏（`Ctrl+K`）与“填入表单（不保存）”（D835） | 页面 | P1 | AI-01、AI-02、FX-08b、FX-08c | `App.tsx`、`web/src/ai-command/*`、`web/src/ai-handoff.ts`、发票与凭证录入 | 不加 | 需要 | todo | — |
+| [AI-04](AI-NATIVE-epic.md#ai-04-ai-解读框架与首个范围试算与报表) | AI：“AI 解读”框架 + 试算与报表范围（D836） | 服务 + 页面 | P1 | AI-01 | AI 解读新文件、注册文件、`web/src/ai-interpret/*`、`reports/trial-report.tsx` | 不加 | 需要 | todo | — |
+| [AI-05](AI-NATIVE-epic.md#ai-05-首页需要关注) | AI：首页“需要关注”（确定性洞见 + 问 AI，D839） | 服务 + 页面 | P1 | AI-04、FX-08c | `App.tsx` Overview、`web/src/home-insights/*`、洞见新文件 | 不加 | 需要 | todo | — |
+| [AI-06..AI-10](AI-NATIVE-epic.md#ai-06ai-10排在后面开工前由-po-按本书格式补全验收) | AI：解读扩展、意图扩展、核销建议、结账清单；来源标记（P3，需迁移） | 服务 + 页面 | P2/P3 | 见任务书 | 见任务书 | AI-10 需要 | 需要 | todo（任务书待补全） | — |
+| [FAMA-01](FAMA-teaching-scenarios.md#fama-01-样例数据目录与-fa-1-端到端现在可派) | 教学样例：样例数据目录 + FA-1 服务企业会计循环端到端（D840、D841） | 测试 + 样例数据 | P1 | AI-01（界面 AI 步骤；可并行开发，AI-01 后合并） | `core/src/textbook/*`（新）、`core/package.json`、边界脚本、新测试、分片权重（只叠加新键） | 不加 | 不需要 | todo（可派） | — |
+| [FAMA-02](FAMA-teaching-scenarios.md#fama-02-实体与教学样例公司) | 教学样例：公司沙盒标记、新建公司、全局切换、一键生成教学样例公司（D842） | 迁移 + 服务 + 页面 | P1 | FAMA-01、FX-08c、AI-04 | 迁移、主数据契约与存储、`App.tsx`、`web/src/companies/*` | 031（D847） | 合并后需要 | todo | — |
+| [FAMA-03](FAMA-teaching-scenarios.md#fama-03-本量利) | 教学样例：本量利（MA-1） | 服务 + 页面 | P1 | AI-04 | 管理会计子路径契约、`web/src/management/*` | 不加 | 需要 | todo | — |
+| [FAMA-04](FAMA-teaching-scenarios.md#fama-04-现金流量表直接法) | 教学样例：现金流量表直接法（FA-3，D843） | 迁移 + 报表 | P1 | FAMA-02 迁移合并 | 迁移、`domain/reports.ts`、报表页 | 032（D847） | 合并后需要 | todo | — |
+| [FAMA-05..08](FAMA-teaching-scenarios.md#6-切片按优先级) | 教学样例：商品流通端到端、分摊与部门损益、标准成本差异、预算与实际 | 见任务书 | P2 | 见任务书 | 见任务书 | FAMA-08 占 033 | 需要 | todo | — |
+
+### S37 下一批可派（main `ea12010`，D831）
+
+1. **AI-01 演示适配器**：不加迁移；冲突域见上表；与 FX-08b、FX-08c 不相交；需要 R3。
+2. **AI-02 意图后端**：不加迁移；与 AI-01 只共用 `infra/src/main.ts`，后合并者 rebase；不改 web。
+3. **FAMA-01 样例数据与 FA-1 端到端**：不加迁移；只加样例数据与测试；界面 AI 步骤用 AI-01 的演示适配器，AI-01 合并后再合并。
+
+其后：AI-04（AI-01 后）→ FAMA-03；FX-08b/08c 合并后 AI-03、AI-05、FAMA-02。FX-13a、OPS-02 仍可派，排在上面三项之后。
 
 ### 下一批可派（FX-08a 合并后，main `f4882f8`）
 
