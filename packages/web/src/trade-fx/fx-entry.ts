@@ -1,4 +1,4 @@
-// FX-08b (D829): the FX entry chunk. Imported only by fx-lazy.tsx, so a page that stays in the
+// FX-08b (D830): the FX entry chunk. Imported only by fx-lazy.tsx, so a page that stays in the
 // accounting currency never downloads the copy, the rate line, the currency list or the summaries.
 export { fxLabel } from "../ui/trade-fx-labels.ts";
 export {

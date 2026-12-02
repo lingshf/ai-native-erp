@@ -1,6 +1,6 @@
 import { type ComponentProps, type ComponentType, useEffect, useState } from "react";
 
-// FX-08b (D829): the one boundary to the FX entry chunk (fx-entry.ts). Entry pages import from
+// FX-08b (D830): the one boundary to the FX entry chunk (fx-entry.ts). Entry pages import from
 // here only; the chunk loads when a page needs it — a foreign currency, an opened currency picker,
 // an FX rejection or an FX result — and never on the accounting-currency path.
 // The FX rejection classification is tiny and rides along with the boundary.

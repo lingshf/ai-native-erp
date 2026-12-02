@@ -1,4 +1,4 @@
-// FX-08a/08b 贸易页的外币文案（汇率行、会计币金额、已实现损益与外币录入），只随 FX 懒加载 chunk（D829）下载。
+// FX-08a/08b 贸易页的外币文案（汇率行、会计币金额、已实现损益与外币录入），只随 FX 懒加载 chunk（D830）下载。
 // 同一错误码的中英文与 FX-08c 重估页（fx-revaluation-labels.ts）一致（验收 x1）。
 import type { Language } from "./labels.ts";
 

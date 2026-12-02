@@ -160,7 +160,7 @@ function DetailBody({
   useCurrencyReads(company, [invoice.currency]);
   const tradeMoney = useTradeMoney(company, preferences.language);
   const money = (minor: number) => tradeMoney.money(minor, invoice.currency);
-  // FX-08a amounts appear once the FX chunk (D829) has loaded; a company-currency invoice never loads it.
+  // FX-08a amounts appear once the FX chunk (D830) has loaded; a company-currency invoice never loads it.
   const fxEntry = useFxEntry(Boolean(fx));
   const accounting = fxEntry?.accountingMoney(company, preferences.language);
   const day = (iso: string) => iso.slice(0, 10);

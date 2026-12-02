@@ -2,7 +2,7 @@ import { MasterDataFailure } from "../master-data-client.ts";
 
 // FX-08b (D821 design decisions 5 and 6, "入口参数与异常"): the FX rejections an entry page explains
 // with its own sentence and next step. Only the classification lives here; the copy loads with the
-// FX entry chunk (fx-problem-text.tsx, D829).
+// FX entry chunk (fx-problem-text.tsx, D830).
 const reasons = [
   "FX_RATE_MISSING",
   "FX_RATE_STALE",

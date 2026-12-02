@@ -1,7 +1,7 @@
 import type { ContractSchema } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 
-// FX-08b (D829): the currency register read for the entry picker, kept in the FX entry chunk.
+// FX-08b (D830): the currency register read for the entry picker, kept in the FX entry chunk.
 // It checks only what the picker shows instead of importing the FX-02 contract, whose schemas
 // would split the FX-03 client chunk (fx/fx-api.ts) and change the FxRates route.
 export type CurrencyPage = {

@@ -149,7 +149,7 @@ describe("FX-08a foreign amounts", () => {
       expect(command).toMatchObject(expected);
       const result = screen.getByRole("region", { name: t("tadj.result") });
       expect(result.querySelector(".kpi.emphasis")?.textContent).toContain(gross);
-      // The realized KPI renders from the lazy FX chunk (D829), so a realizing action waits for it.
+      // The realized KPI renders from the lazy FX chunk (D830), so a realizing action waits for it.
       if (realizes) {
         const kpi = (await within(result).findByText(fx(key))).closest(".kpi");
         expect(kpi?.textContent).toContain(realized < 0 ? "12.34" : "9.87");

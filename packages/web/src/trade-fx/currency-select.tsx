@@ -6,7 +6,7 @@ import type { InvoiceFx } from "../trade-invoices/invoice-fx-summary.tsx";
 import type { CurrencyPage } from "./currency-pages.ts";
 import { loadFxEntry, useFxEntry } from "./fx-lazy.tsx";
 
-// FX-08b (D821 design decision 7, D829): the document currency. Options are the accounting
+// FX-08b (D821 design decision 7, D830): the document currency. Options are the accounting
 // currency, the company's active foreign currencies from the loaded register pages (100 each; the
 // next page only on [Load more currencies]) and the current value. The register and its copy load
 // with the FX entry chunk when the picker opens (focus or press) or the value is foreign, so the
