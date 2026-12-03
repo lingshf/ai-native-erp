@@ -896,5 +896,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D864 | 表 | AI-06 范围：① 三个新解读范围 `ageing`（可选 `side`）、`reconciliation`、`tra`… | [design/tasks/S37.md:61](tasks/S37.md) |
 | D865 | 表 | AI-07 范围：① 意图加 `order`（AP / AR）与 `quote`（只 AR），载荷与 AI-02 完全相… | [design/tasks/S37.md:62](tasks/S37.md) |
 | D866 | 表 | AI-08 范围：① 新模式 `match` 与只读端点 `POST /api/v1/ai/settlement-sug`… | [design/tasks/S37.md:63](tasks/S37.md) |
-| D867 | 表 | AI-09 范围：① 确定性清单纯函数 `closeChecklist`，按 `priorPeriods` → `dra`… | [design/tasks/S37.md:64](tasks/S37.md)；[design/tasks/README.md:1029](tasks/README.md) |
+| D867 | 表 | AI-09 范围：① 确定性清单纯函数 `closeChecklist`，按 `priorPeriods` → `dra`… | [design/tasks/S37.md:64](tasks/S37.md) |
 | D868 | 表 | PERF-SCHEMA：每次存储事务的结构检查（`inspectSchema`）不再每次重读、重算迁移文件——① 迁移文… | [design/tasks/S37.md:65](tasks/S37.md) |

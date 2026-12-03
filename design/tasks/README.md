@@ -1008,8 +1008,8 @@ M1-R3（#78）、M1-R4（#81）已完成。
 | [AI-05](AI-NATIVE-epic.md#ai-05-首页需要关注) | AI：首页“需要关注”（确定性洞见 + 问 AI，D839） | 服务 + 页面 | P1 | AI-04（AI-02 合并后改 `App.tsx`） | `App.tsx` Overview、`web/src/home-insights/*`、洞见新文件 | 不加 | 需要 | done（D860） | [#613](https://github.com/lingshf/ai-native-erp/pull/613)（`c6619b5`） |
 | [AI-06](AI-NATIVE-epic.md#ai-06-解读扩展账龄对账未结项详情现在可派) | AI：解读扩展到账龄、对账、未结项详情（`ageing`、`reconciliation`、`tradeItem`，D864） | 服务 + 页面 | P2 | AI-04、FX-13a（均已合并） | `ai-interpret-scopes/` 三个新文件、解读注册（只追加）、`web/src/TradeReports.tsx`、`web/src/trade-reports/*` | 不加 | 需要（R3） | done（D864） | [#622](https://github.com/lingshf/ai-native-erp/pull/622)（`ae06c64`） |
 | [AI-07](AI-NATIVE-epic.md#ai-07-意图扩展订单与报价现在可派) | AI：意图扩展到订单（AP / AR）、报价（AR）；付款收款、盘点返回带去向的 `unsupported`（D865） | 服务 + 页面 | P2 | AI-03（已合并） | AI 意图 domain / application / 契约、`ai-composition.ts` 的 `executorAiReads`、`test/support/ai-http.ts`、`demo-ai-scripts.ts`（只追加）、`web/src/ai-command/*`、`ai-handoff.ts`、订单与报价录入 | 不加 | 需要（R3） | in review（D865） | [#624](https://github.com/lingshf/ai-native-erp/pull/624) |
-| [AI-08](AI-NATIVE-epic.md#ai-08-ai-核销建议现在可派) | AI：核销建议（新模式 `match`，`POST /api/v1/ai/settlement-suggest`），放入核销选择由用户确认（D866） | 服务 + 页面 | P2 | AI-04（已合并） | 新契约 / domain / application / http、注册文件与 Worker 接线、AI 模式共用文件、`web/src/TradeSettlements.tsx`、`web/src/trade-settlements/*` | 不加 | 需要（R3） | in review（D866） | [#623](https://github.com/lingshf/ai-native-erp/pull/623) |
-| [AI-09](AI-NATIVE-epic.md#ai-09-结账清单现在可派) | AI：结账清单（确定性清单 + 深链 + `close` 解读，D867） | 服务 + 页面 | P2 | AI-04（已合并）；与 AI-06 共用解读注册，后合并者 rebase | `domain/close-checklist.ts`、`period-close.ts`、`storage/period-close.ts`、期间契约与路由、注册文件与 Worker 接线、`close` 范围、`period-close/close-preview.tsx` | 不加 | 需要（R3） | todo（下一个，可派） | — |
+| [AI-08](AI-NATIVE-epic.md#ai-08-ai-核销建议现在可派) | AI：核销建议（新模式 `match`，`POST /api/v1/ai/settlement-suggest`），放入核销选择由用户确认（D866） | 服务 + 页面 | P2 | AI-04（已合并） | 新契约 / domain / application / http、注册文件与 Worker 接线、AI 模式共用文件、`web/src/TradeSettlements.tsx`、`web/src/trade-settlements/*` | 不加 | 需要（R3） | done（D866） | [#623](https://github.com/lingshf/ai-native-erp/pull/623)（`e004310`） |
+| [AI-09](AI-NATIVE-epic.md#ai-09-结账清单现在可派) | AI：结账清单（确定性清单 + 深链 + `close` 解读，D867） | 服务 + 页面 | P2 | AI-04（已合并）；与 AI-06 共用解读注册，后合并者 rebase | `domain/close-checklist.ts`、`period-close.ts`、`storage/period-close.ts`、期间契约与路由、注册文件与 Worker 接线、`close` 范围、`period-close/close-preview.tsx` | 不加 | 需要（R3） | in progress（已派发，开发中） | — |
 | [AI-10](AI-NATIVE-epic.md#ai-10-ai-来源标记p3待办) | AI：已保存单据的 AI 来源标记（P3，需迁移） | 迁移 + 页面 | P3 | AI-03；按 D685 排队 | 待补 | 需要（034） | 需要 | todo（不排期，任务书待补全） | — |
 | [FAMA-01](FAMA-teaching-scenarios.md#fama-01-样例数据目录与-fa-1-端到端现在可派) | 教学样例：样例数据目录 + FA-1 服务企业会计循环端到端（D840、D841） | 测试 + 样例数据 | P1 | AI-01（界面 AI 步骤；可并行开发，AI-01 后合并） | `core/src/textbook/*`（新）、`core/package.json`、边界脚本、新测试、分片权重（只叠加新键） | 不加 | 不需要 | done | [#595](https://github.com/lingshf/ai-native-erp/pull/595)（`4035649`） |
 | [FAMA-02a](FAMA-teaching-scenarios.md#fama-02a-沙盒标记与服务端保护迁移-031) | 教学样例：公司沙盒标记、建公司接口收 `sandbox`、迁移入口服务端拒绝沙盒目标（D842；无界面，D848 例外） | 迁移 + 服务 | P1 | FAMA-01 | 迁移、主数据契约与存储、`legacy-import.ts` | 031（D847） | 合并后需要（迁移） | done（实现取舍 D850；bundle 例外 D850 ⑤：共享契约块 `_master-data.js` +31 B gz，22 个引用路由各 +31 B，首屏 0，TL 接受） | [#599](https://github.com/lingshf/ai-native-erp/pull/599)（`96b5297`） |
@@ -1022,12 +1022,12 @@ M1-R3（#78）、M1-R4（#81）已完成。
 | [FAMA-07](FAMA-teaching-scenarios.md#fama-07-标准成本差异) | 教学样例：标准成本差异（MA-2）+ 差异分录候选 + `variance` 解读（D863） | 服务 + 页面 | P2 | AI-02、AI-04；与在途 FAMA-06 并行，后合并者 rebase | `textbook/ma2-standard-cost.ts`、`contracts/variance.ts`、`domain/standard-cost.ts`、`management-accounting/variance.ts`、`http/ma-variance.ts`、`web/src/management/Variance.tsx`、`variance` 解读范围；`App.tsx`、`ui/labels.ts`、Worker `entry.ts`/`executor.ts`、`demo-ai-scripts.ts` 与解读注册只追加 | 不加 | 需要（R3） | done（D863） | [#620](https://github.com/lingshf/ai-native-erp/pull/620)（`4d20446`） |
 | [FAMA-08](FAMA-teaching-scenarios.md#fama-08-预算与实际) | 教学样例：预算与实际（MA-4）+ AI 起草预算（`budget-draft`）+ `budget` 解读（D846、D861） | 迁移 + 服务 + 页面 | P2 | FAMA-04（032）R3 跑完、无别的迁移在途（D685）、AI-04；与 AI-05 并行开发，后合并者 rebase | 迁移 033、`management-accounting/budgets.ts`、`budget-actual.ts`、`storage/ma-budgets.ts`、`http/ma-budgets.ts`、AI 模式共用文件（只追加）、`web/src/management/Budget.tsx`、`budget` 解读范围；`App.tsx` 与注册文件只追加 | 033（D847） | 合并后需要（迁移 + 页面） | done（D861） | [#616](https://github.com/lingshf/ai-native-erp/pull/616)（`6b39131`） |
 
-### S37 下一批可派（main `ae06c64`，AI-06 已合并）
+### S37 下一批可派（main `e004310`，AI-06、AI-08 已合并）
 
-已合并：AI-01..AI-06、AI-LAZY、FAMA-01..FAMA-08（迁移 031–033）、PERF-SCHEMA（D868）。评审中：AI-07（[#624](https://github.com/lingshf/ai-native-erp/pull/624)，D865）、AI-08（[#623](https://github.com/lingshf/ai-native-erp/pull/623)，D866），两者共用 `ai-composition.ts`（只追加），后合并者 rebase。
+已合并：AI-01..AI-06、AI-08、AI-LAZY、FAMA-01..FAMA-08（迁移 031–033）、PERF-SCHEMA（D868）。评审中：AI-07（[#624](https://github.com/lingshf/ai-native-erp/pull/624)，D865；与已合并的 AI-08 共用 `ai-composition.ts`，只追加，rebase 到 main）。开发中：AI-09（D867，已派发）。
 
-1. **[AI-09](AI-NATIVE-epic.md#ai-09-结账清单现在可派) 结账清单**（D867）：下一个，现在可派。不加迁移；AI-06 已合并，解读注册不再与在途项冲突；改 `storage/period-close.ts`、期间契约与路由、注册文件与 Worker 接线（与评审中的 AI-08 只追加，后合并者 rebase）、`period-close/close-preview.tsx`。
-2. AI-10（P3，需迁移 034）排最后，033 的 R3 跑完且没有别的迁移在途时再派，任务书待补全。OPS-02 仍可派，排在 AI-09 之后；PERF-AGE（P3，需迁移）任务书待写，不排期。
+1. OPS-02（P3，`full.yml` 加 `workflow_dispatch`）：现在可派，不加迁移，与在途 AI-07、AI-09 无冲突。
+2. AI-10（P3，需迁移 034）排最后，033 的 R3 跑完且没有别的迁移在途时再派，任务书待补全。PERF-AGE（P3，需迁移）任务书待写，不排期。
 
 ### 下一批可派（FX-08a 合并后，main `f4882f8`）
 
