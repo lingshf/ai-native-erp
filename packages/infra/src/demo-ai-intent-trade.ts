@@ -1,5 +1,5 @@
-// AI-07 (D865): the demo scripts for orders, quotes and the prompts redirected elsewhere. They sit
-// before the generic purchase / sale invoice scripts, so "采购订单" is an order, not an invoice.
+// AI-07 (D865): the demo scripts for orders, quotes and the prompts redirected elsewhere. They lead
+// the intent scripts, so "采购订单" is an order, not an invoice, and a payment is never an order.
 import type { AiIntentContext } from "@erp/core/domain";
 import { aiIntentRedirects } from "@erp/core/contracts/ai-intent";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
@@ -20,6 +20,13 @@ export type DemoTradeIntentScript =
     };
 
 export const demoTradeIntentScripts: readonly DemoTradeIntentScript[] = [
+  // Redirects first: a payment, receipt or stocktake that names an order or quote is not one.
+  {
+    match: /付款|收款|\bpay(?:ment)?\b|\breceipt\b/iu,
+    kind: "redirect",
+    reason: "settlement",
+  },
+  { match: /盘点|stocktake/iu, kind: "redirect", reason: "stocktake" },
   {
     match: /采购订单|purchase order/iu,
     kind: "order",
@@ -53,12 +60,6 @@ export const demoTradeIntentScripts: readonly DemoTradeIntentScript[] = [
       en: "Demo script: a quotation becomes a sales quote candidate: 5 units at 30, using the product's default tax code, valid for 30 days; you fill in the quote number.",
     },
   },
-  {
-    match: /付款|收款|\bpay(?:ment)?\b|\breceipt\b/iu,
-    kind: "redirect",
-    reason: "settlement",
-  },
-  { match: /盘点|stocktake/iu, kind: "redirect", reason: "stocktake" },
 ];
 
 /** Named in the prompt first, otherwise the lowest code; null when none has the side. */

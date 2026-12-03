@@ -358,6 +358,7 @@ export class SqliteExecutor implements ApplicationExecutor {
         interpret: bind("aiContext", "interpret"),
         budgetDraft: bind("aiContext", "budgetDraft"),
         settlementMatch: bind("aiContext", "settlementMatch"),
+        intentTaxCodes: bind("aiContext", "intentTaxCodes"),
       },
       textbook: {
         catalogue: bind("textbook", "catalogue"),

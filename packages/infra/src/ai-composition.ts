@@ -81,6 +81,7 @@ export function executorAiReads(services: {
     interpret: AiInterpretReads["context"];
     budgetDraft: AiBudgetDraftReads["context"];
     settlementMatch: AiSettlementSuggestReads["context"];
+    intentTaxCodes: AiIntentReads["productTaxCodes"];
   };
   journals: { preview: AiReads["preview"] };
   tradeDocs: {
@@ -99,6 +100,7 @@ export function executorAiReads(services: {
       invoicePreview: services.tradeDocs.preview,
       orderPreview: services.tradeDocs.previewOrder,
       quotePreview: services.tradeQuotes.previewQuote,
+      productTaxCodes: services.aiContext.intentTaxCodes,
     },
     interpret: { context: services.aiContext.interpret },
     budgetDraft: { context: services.aiContext.budgetDraft },

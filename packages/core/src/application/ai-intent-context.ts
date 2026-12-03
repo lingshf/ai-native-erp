@@ -10,6 +10,7 @@ import {
   aiIntentLimits,
   journalError,
   type AiIntentContext,
+  type IntentProductTaxCodes,
   type Page,
   type TradeConfig,
   type TradeKind,
@@ -84,4 +85,27 @@ export async function readIntentContext(
       .map(({ code, name, reportGroup, normalSide }) => ({ code, name, reportGroup, normalSide })),
     dimensions: intentDimensionValues(await repo.dimensionCatalog(input.company), date),
   };
+}
+
+/**
+ * D865 AC3: the default tax codes of products outside the context, read by code with the same rule
+ * as the context's `taxCode`. An inactive product keeps its default so the preview reports it.
+ */
+export async function readIntentProductTaxCodes(
+  repo: MasterDataRepository,
+  company: string,
+  month: string,
+  codes: readonly string[],
+): Promise<IntentProductTaxCodes> {
+  const date = intentDate(month);
+  const products = await repo.tradeConfigsByCodes(company, "tradeProduct", [...new Set(codes)]);
+  const allowed = [...new Set(products.flatMap((product) => product.data.allowedTaxCodes))].sort();
+  const taxes = await repo.tradeConfigsByCodes(company, "taxCode", allowed);
+  const taxCodes = new Map(taxes.map((tax) => [tax.code, tax]));
+  return Object.fromEntries(
+    products.map((product) => [
+      product.code,
+      intentDefaultTaxCode(product.data.allowedTaxCodes, taxCodes, date),
+    ]),
+  );
 }

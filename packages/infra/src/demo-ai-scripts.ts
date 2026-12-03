@@ -102,6 +102,8 @@ export type DemoIntentScript =
   | DemoTradeIntentScript;
 const [rentScript, servicesScript] = demoScripts as [DemoScript, DemoScript];
 export const demoIntentScripts: readonly DemoIntentScript[] = [
+  // AI-07 (D865): redirects, orders and quotes first, so they win over every invoice below.
+  ...demoTradeIntentScripts,
   // AI-03 (D853): a foreign-currency purchase; listed first so it wins over the plain one.
   {
     match: /(?:赊购|\bbuy\b.*\bon credit\b).*(?:美元|\bUSD\b)/iu,
@@ -129,8 +131,6 @@ export const demoIntentScripts: readonly DemoIntentScript[] = [
       en: "Demo script: the FA-2 teaching prompt becomes an AP invoice candidate from 远山纸业 for 200 notebooks at 10, using the product's default tax code.",
     },
   },
-  // AI-07 (D865): orders, quotes and redirected prompts, before the generic purchase and sale.
-  ...demoTradeIntentScripts,
   {
     match: /赊购|\bbuy\b.*\bon credit\b/iu,
     kind: "invoice",

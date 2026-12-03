@@ -14,6 +14,8 @@ import {
   postJson,
   type IntentFixture,
 } from "../support/ai-intent.ts";
+import type { TradeWrite } from "@erp/core/domain";
+import { configWindow } from "../support/trade-ledger.ts";
 import { d865Order, d865Quote, seedD865 } from "../support/ai-intent-trade.ts";
 
 // AI-07 AC2/AC3/AC4 (D865): an AP quote is invalid, preview rejections keep the direct preview's
@@ -79,7 +81,7 @@ it("keeps the direct preview's codes for a party of the wrong side and an inacti
   const product = await target.trade.get("AI", "tradeProduct", "P");
   await target.trade.save({ ...product, company: "AI", active: false, expectedRevision: 1 });
   const inactive = await askIntent(target, intentBody("给客户报价"));
-  // P is now outside the context, so the line carries the first listed tax code (V13).
+  // P is now outside the context; the line still carries P's own default tax code (V13).
   const quoteIssues = await directIssue(target, "/api/v1/trade/quotes/preview", {
     ...d865Quote("QU-DIRECT"),
     lines: [{ ...line, ...d865Quote("").lines[0] }],
@@ -103,10 +105,75 @@ it("redirects payment, receipt and stocktake prompts in both languages, with no 
     ["Pay supplier S", "en", "settlement"],
     ["Record a customer receipt", "en", "settlement"],
     ["Run the month-end stocktake", "en", "stocktake"],
+    // A payment, receipt or stocktake that only names an order or quote is still redirected.
+    ["Pay the supplier for purchase order PO-1", "en", "settlement"],
+    ["按采购订单 PO-1 给供应商付款", "zh", "settlement"],
+    ["Record the customer receipt for sales order SO-1", "en", "settlement"],
+    ["收到销售订单 SO-1 的收款", "zh", "settlement"],
+    ["收到报价 QU-1 对应的收款", "zh", "settlement"],
+    ["Stocktake the goods from purchase order PO-1", "en", "stocktake"],
+    ["按采购订单 PO-1 盘点到货", "zh", "stocktake"],
   ] as const)
     expect(await askIntent(target, intentBody(prompt)), prompt).toEqual({
       status: "unsupported",
       reason: aiIntentRedirects[language][reason],
     });
   for (const preview of previews) expect(preview).not.toHaveBeenCalled();
+}, 60_000);
+
+/** Reviewer scenario: A05 sorts first and 20 earlier products fill the context, leaving P out. */
+async function crowdOut(target: IntentFixture) {
+  const base = { company: "AI", active: true, expectedRevision: 0 };
+  const product = (await target.trade.get("AI", "tradeProduct", "P")).data;
+  const writes = [
+    {
+      ...base,
+      kind: "taxCode",
+      code: "A05",
+      data: {
+        ...configWindow,
+        mode: "ordinary",
+        deductiblePercent: "100",
+        inputAccount: "1400",
+        outputAccount: "2200",
+        rates: [{ id: "R05", from: "2026-01-01", to: "2026-12-31", ratePercent: "5" }],
+      },
+    },
+    ...Array.from({ length: 20 }, (_, index) => ({
+      ...base,
+      kind: "tradeProduct",
+      code: `A${String(index + 1).padStart(2, "0")}`,
+      data: { ...product, name: `Earlier ${index + 1}`, allowedTaxCodes: ["A05"] },
+    })),
+  ] as TradeWrite[];
+  for (const write of writes) await target.trade.save(write);
+  for (const code of ["S", "C"]) {
+    const party = await target.trade.get("AI", "tradeParty", code);
+    const data = { ...party.data, allowedTaxCodes: ["A05", "V13"] };
+    await target.trade.save({ ...party, data, company: "AI", expectedRevision: 1 } as TradeWrite);
+  }
+}
+
+it("reads an out-of-context product's own default tax code, as the direct preview does", async () => {
+  const target = await seeded(
+    scripted(
+      { kind: "order", side: "AP", party: "S", lines: [line] },
+      { kind: "quote", party: "C", lines: [{ ...line, quantity: "5", unitPrice: "30" }] },
+    ),
+    "copilot",
+  );
+  await crowdOut(target);
+  const order = (await askIntent(target, intentBody("下一张采购订单"))) as Record<string, never>;
+  expect(order.status, JSON.stringify(order)).toBe("candidate");
+  const orderId = (order.previewCommand as { orderId: string }).orderId;
+  expect(order.previewCommand).toEqual(d865Order(orderId));
+  const directOrder = await postJson(target, "/api/v1/trade/orders/preview", d865Order(orderId));
+  expect(await directOrder.json()).toEqual(order.preview);
+
+  const quote = (await askIntent(target, intentBody("给客户报价"))) as Record<string, never>;
+  expect(quote.status, JSON.stringify(quote)).toBe("candidate");
+  const quoteId = (quote.previewCommand as { quoteId: string }).quoteId;
+  expect(quote.previewCommand).toEqual(d865Quote(quoteId));
+  const directQuote = await postJson(target, "/api/v1/trade/quotes/preview", d865Quote(quoteId));
+  expect(await directQuote.json()).toEqual(quote.preview);
 }, 60_000);

@@ -20,6 +20,7 @@ const reads: AiModeReads = {
     invoicePreview: unused,
     orderPreview: unused,
     quotePreview: unused,
+    productTaxCodes: unused,
   },
   interpret: { context: unused },
   budgetDraft: { context: unused },

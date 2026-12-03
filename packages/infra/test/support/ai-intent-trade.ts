@@ -1,4 +1,4 @@
-import { TradeMasterService } from "@erp/core/application";
+import type { TradeMasterService } from "@erp/core/application";
 import type { TradeWrite } from "@erp/core/domain";
 import type { IntentFixture } from "./ai-intent.ts";
 import { configWindow, seedTradeMasters } from "./trade-ledger.ts";

@@ -66,23 +66,43 @@ export function intentQuote(value: Json, fields: Fields): AiIntentQuote {
 }
 
 type Completion = Pick<AiIntentContext, "company" | "period" | "products" | "taxCodes">;
+/**
+ * Default tax codes the server read by code for line products outside the context (D865 AC3):
+ * code → its default, null when it has none; a product that does not exist is absent.
+ */
+export type IntentProductTaxCodes = Readonly<Record<string, string | null>>;
+
+/** Line products the context does not list, ascending and distinct. */
+export function intentUnlistedProducts(
+  lines: readonly AiIntentTradeLine[],
+  context: Pick<AiIntentContext, "products">,
+): string[] {
+  const listed = new Set(context.products.map((item) => item.code));
+  return [...new Set(lines.map((line) => line.product))].filter((code) => !listed.has(code)).sort();
+}
 
 /**
- * The product's default tax code. A product outside the context (unknown, inactive, out of its
- * window) takes the first listed code, so the preview reports the product itself (D865 AC3); a
- * listed product without a default is left empty and reported on its tax code.
+ * The product's own default tax code, from the context or read by code; empty when it has none,
+ * so the preview reports the tax code. Only a product that does not exist takes the first listed
+ * code, a well-formed placeholder that lets the preview report the product itself.
  */
-function lineTaxCode(product: string, context: Completion) {
+function lineTaxCode(product: string, context: Completion, read: IntentProductTaxCodes) {
   const listed = context.products.find((item) => item.code === product);
-  return listed ? (listed.taxCode ?? "") : (context.taxCodes[0]?.code ?? "");
+  if (listed) return listed.taxCode ?? "";
+  if (Object.hasOwn(read, product)) return read[product] ?? "";
+  return context.taxCodes[0]?.code ?? "";
 }
 
 /** Order-entry defaults (order-draft.ts): line ids `L1…`, the product's default tax code. */
-function orderLines(lines: readonly AiIntentTradeLine[], context: Completion) {
+function orderLines(
+  lines: readonly AiIntentTradeLine[],
+  context: Completion,
+  read: IntentProductTaxCodes,
+) {
   return lines.map((line, index) => ({
     lineId: `L${index + 1}`,
     product: line.product,
-    taxCode: lineTaxCode(line.product, context),
+    taxCode: lineTaxCode(line.product, context, read),
     quantity: line.quantity,
     unitPrice: line.unitPrice,
     discountPercent: "0",
@@ -95,6 +115,7 @@ export function intentOrderCommand(
   output: AiIntentOrder,
   orderId: string,
   context: Completion,
+  read: IntentProductTaxCodes,
 ): TradeOrderCommand {
   return {
     company: context.company.code,
@@ -105,7 +126,7 @@ export function intentOrderCommand(
     orderDate: context.period.date,
     priceIncludesTax: false,
     rounding: "line",
-    lines: orderLines(output.lines, context),
+    lines: orderLines(output.lines, context, read),
   };
 }
 
@@ -114,6 +135,7 @@ export function intentQuoteCommand(
   output: AiIntentQuote,
   quoteId: string,
   context: Completion,
+  read: IntentProductTaxCodes,
 ): TradeQuoteCommand {
   const date = context.period.date;
   return {
@@ -125,6 +147,6 @@ export function intentQuoteCommand(
     validUntil: addTradeDays(date, intentQuoteValidDays),
     priceIncludesTax: false,
     rounding: "line",
-    lines: orderLines(output.lines, context),
+    lines: orderLines(output.lines, context, read),
   };
 }

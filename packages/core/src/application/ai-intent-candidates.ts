@@ -2,11 +2,14 @@ import {
   DomainError,
   intentOrderCommand,
   intentQuoteCommand,
+  intentUnlistedProducts,
   type AiIntentContext,
   type AiIntentIssue,
   type AiIntentKind,
   type AiIntentOrder,
   type AiIntentQuote,
+  type AiIntentTradeLine,
+  type IntentProductTaxCodes,
 } from "@erp/core/domain";
 import type { TradeDocumentService } from "./trade-documents.ts";
 import type { TradeQuoteService } from "./trade-quotes.ts";
@@ -43,6 +46,23 @@ export async function previewed<T>(kind: AiIntentKind, work: () => Promise<T>) {
 export interface AiIntentTradeReads {
   orderPreview: TradeDocumentService["previewOrder"];
   quotePreview: TradeQuoteService["previewQuote"];
+  /** The default tax codes of the named products, read by code (D865 AC3). */
+  productTaxCodes(
+    company: string,
+    month: string,
+    products: readonly string[],
+  ): Promise<IntentProductTaxCodes>;
+}
+
+/** Products outside the context keep their own default tax code, never another code. */
+function ownTaxCodes(
+  lines: readonly AiIntentTradeLine[],
+  context: AiIntentContext,
+  reads: AiIntentTradeReads,
+): Promise<IntentProductTaxCodes> {
+  const unlisted = intentUnlistedProducts(lines, context);
+  if (!unlisted.length) return Promise.resolve({});
+  return reads.productTaxCodes(context.company.code, context.period.month, unlisted);
 }
 
 /**
@@ -55,7 +75,8 @@ export async function orderCandidate(
   context: AiIntentContext,
   reads: AiIntentTradeReads,
 ) {
-  const previewCommand = intentOrderCommand(output, id.toUpperCase(), context);
+  const read = await ownTaxCodes(output.lines, context, reads);
+  const previewCommand = intentOrderCommand(output, id.toUpperCase(), context, read);
   const checked = await previewed("order", () => reads.orderPreview(previewCommand));
   if ("failed" in checked) return checked.failed;
   return {
@@ -75,7 +96,8 @@ export async function quoteCandidate(
   context: AiIntentContext,
   reads: AiIntentTradeReads,
 ) {
-  const previewCommand = intentQuoteCommand(output, id.toUpperCase(), context);
+  const read = await ownTaxCodes(output.lines, context, reads);
+  const previewCommand = intentQuoteCommand(output, id.toUpperCase(), context, read);
   const checked = await previewed("quote", () => reads.quotePreview(previewCommand));
   if ("failed" in checked) return checked.failed;
   return {

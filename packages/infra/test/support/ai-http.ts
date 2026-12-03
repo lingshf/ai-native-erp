@@ -63,6 +63,7 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
       invoicePreview: tradeDocs.preview.bind(tradeDocs),
       orderPreview: tradeDocs.previewOrder.bind(tradeDocs),
       quotePreview: tradeQuotes.previewQuote.bind(tradeQuotes),
+      productTaxCodes: context.intentTaxCodes.bind(context),
     },
     port,
     journalTools,
