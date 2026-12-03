@@ -901,3 +901,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D869 | 表 | OPS-02：`full.yml` 加 `workflow_dispatch`，必填输入 `ref`（优先用完整 SHA… | [design/tasks/S37.md:66](tasks/S37.md) |
 | D870 | 表 | AI-10 AI 来源标记：① 范围为凭证（含草稿与分摊、差异候选的交接）、AP/AR 发票、AP/AR 订单、AR 报… | [design/tasks/S37.md:67](tasks/S37.md) |
 | D871 | 表 | PERF-AGE 往来账龄缓存：① 新派生表 `open_item_month_balances` 存每项截至各月末的累… | [design/tasks/S37.md:68](tasks/S37.md) |
+| D872 | 表 | AI-10 实现补充（D870 的落地细节，不改范围）：① “✦ AI 起草”徽标与列表 ✦ 的中英文文字放在懒加载的 … | [design/tasks/S37.md:69](tasks/S37.md) |
