@@ -85,9 +85,7 @@ export default function SettlementAiSuggest({ entry, money, language, close: hid
             <p>{t("ai.invalid")}</p>
             <ul>
               {result.issues.map(({ path, code }) => (
-                <li key={`${path.join(".")}:${code}`}>
-                  {text.issues[code] ?? t("ai.response")}
-                </li>
+                <li key={`${path.join(".")}:${code}`}>{text.issues[code] ?? t("ai.response")}</li>
               ))}
             </ul>
           </div>

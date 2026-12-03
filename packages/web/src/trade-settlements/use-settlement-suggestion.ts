@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { aiStatusSchema, type AiStatusDto } from "@erp/core/contracts/ai-assistant";
 import {
   type AiSettlementSuggestViewDto,
-  aiSettlementSuggestViewSchema,
+  aiSettlementSuggestView,
 } from "@erp/core/contracts/ai-settlement-suggest-view";
 import { masterRequest } from "../master-data-client.ts";
 import type { Language } from "../ui/index.ts";
@@ -34,15 +34,11 @@ export function useSuggestion({ company, command }: SettlementContext, language:
       const { side, party, currency } = command;
       const note = prompt.trim() ? { prompt: prompt.trim() } : {};
       const body = { company: company.code, side, party, currency, date, amount, language };
-      const value = await masterRequest(
-        "/api/v1/ai/settlement-suggest",
-        aiSettlementSuggestViewSchema,
-        {
-          method: "POST",
-          body: { ...body, amount: amount.trim(), ...note },
-          signal: controller.signal,
-        },
-      );
+      const value = await masterRequest("/api/v1/ai/settlement-suggest", aiSettlementSuggestView, {
+        method: "POST",
+        body: { ...body, amount: amount.trim(), ...note },
+        signal: controller.signal,
+      });
       if (active.current === controller) setResult(value);
     } catch (failure) {
       if (active.current === controller) setError(failure);

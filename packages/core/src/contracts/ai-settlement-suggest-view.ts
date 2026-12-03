@@ -25,13 +25,29 @@ export const aiSettlementSuggestInvalidSchema = z.strictObject({
     .min(1)
     .max(20),
 });
-/** The panel's view: a candidate keeps only its items and explanation; the preview is dropped. */
+/** The panel's view; a candidate's `preview`/`previewCommand` are dropped first (see below). */
 export const aiSettlementSuggestViewSchema = z.discriminatedUnion("status", [
-  z.object({
+  z.strictObject({
     status: z.literal("candidate"),
     items: aiSettlementSuggestItemsSchema,
     explanation: aiSettlementSuggestExplanationSchema,
+    previewOnly: z.tuple([z.literal("paymentId")]),
   }),
   aiSettlementSuggestInvalidSchema,
 ]);
 export type AiSettlementSuggestViewDto = z.infer<typeof aiSettlementSuggestViewSchema>;
+
+/**
+ * What the panel parses a reply with. The panel never reads the preview, so a candidate's
+ * `preview` and `previewCommand` are left out before the strict parse; this keeps the trade
+ * schemas (and any zod builder no other screen uses) out of the lazy chunk.
+ */
+export const aiSettlementSuggestView = {
+  safeParse: (value: unknown) => aiSettlementSuggestViewSchema.safeParse(withoutPreview(value)),
+};
+
+function withoutPreview(value: unknown) {
+  if (typeof value !== "object" || value === null) return value;
+  const { preview, previewCommand, ...view } = value as Record<string, unknown>;
+  return view.status === "candidate" ? view : value;
+}
