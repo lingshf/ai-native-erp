@@ -1,6 +1,7 @@
 // FX-02 acceptance 2 (fx design §13.6): the shared posted ledger the migration is proven on, and
 // the reconciliation and ageing outputs (O) compared before and after migration 025.
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import Database from "better-sqlite3";
 import {
   DimensionService,
@@ -13,6 +14,7 @@ import type { TradeSettlementCommand } from "@erp/core/domain";
 import { journalTools } from "../../src/storage/journals.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import {
+  ageingCacheMigrationVersion,
   fxAmountsMigrationVersion,
   fxUnrealizedStorageMigrationVersion,
 } from "../../src/storage/migrations.ts";
@@ -145,6 +147,16 @@ const unrealizedBalancesStandIn = `CREATE TEMP VIEW fx_unrealized_balances AS
   SELECT company_id,item_id,pl_account,dimension_key,sum(amount_acc_minor) amount_acc_minor
   FROM fx_unrealized_entries GROUP BY company_id,item_id,pl_account,dimension_key
   HAVING sum(amount_acc_minor)<>0`;
+// Before migration 035 (PERF-AGE) the reads find its cache as TEMP objects built by its own
+// table, view and backfill SQL; the triggers are left out, since nothing is written here.
+const ageingCacheStandIn = () =>
+  readFileSync(
+    new URL("../../migrations/sqlite/035-open-item-month-balances.sql", import.meta.url),
+    "utf8",
+  )
+    .split("CREATE TRIGGER")[0]
+    ?.replace("CREATE TABLE", "CREATE TEMP TABLE")
+    .replace("CREATE VIEW", "CREATE TEMP VIEW") ?? "";
 
 /** Reconciliation at the cutoff and the ageing report, read straight from storage at any version. */
 export async function reportingOutputs(filename: string) {
@@ -153,6 +165,7 @@ export async function reportingOutputs(filename: string) {
     const version = raw.prepare("SELECT max(version) FROM schema_migrations").pluck().get();
     if (Number(version) < fxAmountsMigrationVersion) raw.exec(sideTableStandIns);
     if (Number(version) < fxUnrealizedStorageMigrationVersion) raw.exec(unrealizedBalancesStandIn);
+    if (Number(version) < ageingCacheMigrationVersion) raw.exec(ageingCacheStandIn());
     const repo = tradeReportingRepository({
       query: async (sql, values = []) =>
         raw.prepare(sql).all(...values) as Record<string, unknown>[],

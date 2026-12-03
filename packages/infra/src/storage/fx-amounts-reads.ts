@@ -176,3 +176,18 @@ export async function assertFxItemSources(
       count: String(missing.length),
     });
 }
+
+/**
+ * D874: the reports count foreign items without H₀ in their own pass (`fx_missing` in `rows`), so
+ * the item list is read only when there are some, to throw exactly as {@link assertFxItemSources}.
+ */
+export async function assertFxSourcesCounted(
+  db: Db,
+  rows: readonly Row[],
+  company: string,
+  cutoff: string,
+  scope: FxSourceScope,
+): Promise<void> {
+  if (rows.some((row) => Number(row.fx_missing) > 0))
+    await assertFxItemSources(db, company, cutoff, scope);
+}

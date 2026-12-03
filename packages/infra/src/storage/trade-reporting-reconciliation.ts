@@ -1,6 +1,6 @@
 import type { TradeReportingRepository } from "@erp/core/application";
 import type { TradeReconciliationRow } from "@erp/core/domain";
-import { assertFxItemSources } from "./fx-amounts-reads.ts";
+import { assertFxSourcesCounted } from "./fx-amounts-reads.ts";
 import { inventorySubledger } from "./trade-reporting-inventory.ts";
 import { projection } from "./trade-reporting-projection.ts";
 import { integer, text } from "./trade-reporting-rows.ts";
@@ -28,13 +28,13 @@ export function tradeReconciliationRepository(
 ): Pick<TradeReportingRepository, "tradeReconciliation"> {
   return {
     async tradeReconciliation(company, cutoff) {
-      await assertFxItemSources(db, company, cutoff, {});
       const p = projection(company, {}, cutoff, cutoff, { detail: false });
       const inventory = inventorySubledger(company, cutoff);
       const rows = await db.query(
         `${p.sql}, open_item_subledger AS MATERIALIZED (
         SELECT control_account account,
-          sum(balance_acc * CASE WHEN (side='AR' AND kind='invoice') OR (side='AP' AND kind<>'invoice') THEN 1 ELSE -1 END) balance
+          sum(balance_acc * CASE WHEN (side='AR' AND kind='invoice') OR (side='AP' AND kind<>'invoice') THEN 1 ELSE -1 END) balance,
+          sum(fx_missing) fx_missing
         FROM aged GROUP BY control_account
       ), ${inventory.sql}, subledger AS MATERIALIZED (
         SELECT account,sum(balance) balance FROM (
@@ -77,7 +77,8 @@ export function tradeReconciliationRepository(
         -- except lines of entries whose receipt module is neither TRADE nor FX (FX-07 revaluation).
         SELECT account,sum(amount) balance,sum(amount)-sum(other) trade FROM gl_parts GROUP BY account
       ) SELECT a.account,coalesce(s.balance,0) subledger,coalesce(g.balance,0) gl,
-        coalesce(g.trade,0) trade,coalesce(o.balance,0) opening FROM accounts_in_scope a
+        coalesce(g.trade,0) trade,coalesce(o.balance,0) opening,
+        (SELECT sum(fx_missing) FROM open_item_subledger) fx_missing FROM accounts_in_scope a
         LEFT JOIN subledger s USING(account) LEFT JOIN gl g USING(account)
         LEFT JOIN opening o USING(account) ORDER BY a.account`,
         [
@@ -96,6 +97,7 @@ export function tradeReconciliationRepository(
           company,
         ],
       );
+      await assertFxSourcesCounted(db, rows, company, cutoff, {});
       return rows.map(reconciliationRow);
     },
   };

@@ -1,6 +1,6 @@
 // FX-04 acceptance 8 (F5, D745): over 10,000 accounting-currency open items every statement of the
 // reconciliation and ageing reads reaches open_items by its intended path and the side tables only
-// by their key prefixes; and at run time accounting-currency rows never read a side table, while a
+// by their key prefixes (D874: the scope reports count missing sources in their aggregate pass); and at run time accounting-currency rows never read a side table, while a
 // foreign item trips the source guards and, with its H₀ present, the CASE's foreign branch.
 import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
@@ -29,6 +29,7 @@ const cutoffRange =
 const itemPoint = "SEARCH o USING PRIMARY KEY (company_id=? AND item_id=?)";
 const pageWalk = "SEARCH o USING PRIMARY KEY (company_id=? AND item_id>?)";
 const guardProbe = "SEARCH f USING PRIMARY KEY (company_id=? AND item_id=?) LEFT-JOIN";
+const cacheSeek = "SEARCH b USING PRIMARY KEY (company_id=? AND item_id=? AND month<?)";
 // The side-table aliases of fx-amounts-reads.ts: f item, x settlement/action, u unrealized.
 const foreignBranch = [
   "SEARCH f USING PRIMARY KEY (company_id=? AND item_id=?)",
@@ -112,7 +113,7 @@ const firstItem = (filename: string) =>
   withRaw(filename, (db) => db.prepare("SELECT item_id FROM open_items LIMIT 1").pluck().get());
 
 describe("the reads' query plans over 10,000 items", () => {
-  it("range by cutoff in guards and aggregates, walk keys on the page, probe side tables by key", async () => {
+  it("range by cutoff in aggregates, walk keys on the page, probe side tables and the cache by key", async () => {
     const filename = await foreignLedger("plans.sqlite");
     await withRaw(filename, (db) => addAccountingItems(db, 10_000));
     const itemId = (await firstItem(filename)) as string;
@@ -120,30 +121,30 @@ describe("the reads' query plans over 10,000 items", () => {
     const list = await planned(filename, ageing);
     const item = await planned(filename, itemRead(itemId));
     expect(list.result.items.length).toBeGreaterThan(400);
-    const [reportGuard = [], aggregate = []] = reconciliation.plans;
-    const [listGuard = [], page = [], totals = []] = list.plans;
+    const [aggregate = []] = reconciliation.plans;
+    const [page = [], totals = []] = list.plans;
     const [itemGuard = [], detail = []] = item.plans;
-    expect([reconciliation.plans, list.plans, item.plans].map((p) => p.length)).toEqual([2, 3, 2]);
+    expect([reconciliation.plans, list.plans, item.plans].map((p) => p.length)).toEqual([1, 2, 2]);
 
-    for (const guard of [reportGuard, listGuard]) {
-      expect(access(guard, "o")).toEqual([cutoffRange]);
-      expect(guard.filter((line) => line.startsWith("SCAN"))).toEqual([]);
-    }
     expect(access(itemGuard, "o")).toEqual([itemPoint]);
-    for (const guard of [reportGuard, listGuard, itemGuard])
-      expect(sideTableAccess(guard)).toEqual([guardProbe]);
+    expect(sideTableAccess(itemGuard)).toEqual([guardProbe]);
 
+    const [itemProbe = "", ...rest] = foreignBranch;
     for (const aggregated of [aggregate, totals]) {
       expect(access(aggregated, "o").length).toBeGreaterThan(0);
       for (const line of access(aggregated, "o")) expect(line).toBe(cutoffRange);
+      // The folded source count (D874) probes f by key besides the foreign branch.
+      expect(sideTableAccess(aggregated)).toEqual([itemProbe, itemProbe, ...rest]);
     }
+    // PERF-AGE (D874): one cache seek per item, whether summed or joined for the page.
+    for (const plan of [aggregate, page, totals, detail])
+      expect(access(plan, "b")).toEqual([cacheSeek]);
     // The ordered page keeps its keyset walk; its scope is the guard's and the totals' range.
     expect(access(page, "o")).toEqual([pageWalk]);
     expect(access(detail, "o")).toEqual([itemPoint]);
 
-    // FX-13a (D828): the ageing page, totals and detail reuse the aggregate's foreign branch.
-    for (const plan of [aggregate, page, totals, detail])
-      expect(sideTableAccess(plan)).toEqual(foreignBranch);
+    // FX-13a (D828): the ageing page and detail reuse the aggregate's foreign branch.
+    for (const plan of [page, detail]) expect(sideTableAccess(plan)).toEqual(foreignBranch);
   });
 });
 
