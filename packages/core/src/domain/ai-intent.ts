@@ -11,10 +11,17 @@ import {
   Fields,
   isRecord,
   type Json,
-  positive,
 } from "./ai-intent-fields.ts";
+import {
+  type AiIntentOrder,
+  type AiIntentQuote,
+  intentOrder,
+  intentQuote,
+  intentTradeLines,
+} from "./ai-intent-trade.ts";
 
 export { aiIntentIssueLimits } from "./ai-intent-fields.ts";
+export * from "./ai-intent-trade.ts";
 
 // AI-02 (D851): the model only writes this narrow shape; everything else is filled in below.
 export type AiIntentPath = readonly (string | number)[];
@@ -49,12 +56,15 @@ export interface AiIntentInvoice {
 export type AiIntentOutput =
   | AiIntentJournal
   | AiIntentInvoice
+  | AiIntentOrder
+  | AiIntentQuote
   | { readonly kind: "unsupported"; readonly reason: string };
+export type AiIntentKind = Exclude<AiIntentOutput["kind"], "unsupported">;
 export type AiIntentParse =
   | { readonly ok: true; readonly output: AiIntentOutput }
   | {
       readonly ok: false;
-      readonly kind: "journal" | "invoice" | null;
+      readonly kind: AiIntentKind | null;
       readonly issues: readonly AiIntentIssue[];
     };
 
@@ -91,15 +101,7 @@ function journal(value: Json, fields: Fields): AiIntentJournal {
 
 function invoice(value: Json, fields: Fields): AiIntentInvoice {
   fields.object(value, [], ["kind", "side", "party", "lines"], ["currency", "explanation"]);
-  const lines = fields.list(value.lines, ["lines"], 1, 20).map((raw, index) => {
-    const path = ["lines", index];
-    const line = fields.object(raw, path, ["product", "quantity", "unitPrice"]) ?? {};
-    return {
-      product: fields.text(line.product, [...path, "product"], 60, code) ?? "",
-      quantity: fields.amount(line.quantity, [...path, "quantity"]) ?? "",
-      unitPrice: fields.text(line.unitPrice, [...path, "unitPrice"], 19, positive) ?? "",
-    };
-  });
+  const lines = intentTradeLines(value, fields);
   return {
     kind: "invoice",
     side: fields.oneOf(value.side, ["side"], ["AP", "AR"] as const) ?? "AP",
@@ -112,6 +114,16 @@ function invoice(value: Json, fields: Fields): AiIntentInvoice {
       (value.explanation != null && fields.text(value.explanation, ["explanation"], 2000)) || "",
   };
 }
+
+const parsers: Record<
+  AiIntentKind,
+  (value: Json, fields: Fields) => Exclude<AiIntentOutput, { kind: "unsupported" }>
+> = {
+  journal,
+  invoice,
+  order: intentOrder,
+  quote: intentQuote,
+};
 
 export function parseAiIntent(text: string): AiIntentParse {
   let value: unknown;
@@ -129,11 +141,14 @@ export function parseAiIntent(text: string): AiIntentParse {
       ? { ok: false, kind: null, issues: bounded(fields.issues) }
       : { ok: true, output: { kind: "unsupported", reason } };
   }
-  if (value.kind !== "journal" && value.kind !== "invoice") {
+  const parse = Object.hasOwn(parsers, String(value.kind))
+    ? parsers[value.kind as AiIntentKind]
+    : undefined;
+  if (!parse) {
     fields.fail(["kind"], value.kind == null ? "required" : "invalid");
     return { ok: false, kind: null, issues: fields.issues };
   }
-  const output = value.kind === "journal" ? journal(value, fields) : invoice(value, fields);
+  const output = parse(value, fields);
   return fields.issues.length
     ? { ok: false, kind: output.kind, issues: bounded(fields.issues) }
     : { ok: true, output };

@@ -81,12 +81,15 @@ export function executorAiReads(services: {
     interpret: AiInterpretReads["context"];
     budgetDraft: AiBudgetDraftReads["context"];
     settlementMatch: AiSettlementSuggestReads["context"];
+    intentTaxCodes: AiIntentReads["productTaxCodes"];
   };
   journals: { preview: AiReads["preview"] };
   tradeDocs: {
     preview: AiIntentReads["invoicePreview"];
     previewSettlement: AiSettlementSuggestReads["preview"];
+    previewOrder: AiIntentReads["orderPreview"];
   };
+  tradeQuotes: { previewQuote: AiIntentReads["quotePreview"] };
 }): AiModeReads {
   return {
     context: (mode, input) => services.aiContext[mode](input),
@@ -95,6 +98,9 @@ export function executorAiReads(services: {
       context: services.aiContext.intent,
       journalPreview: services.journals.preview,
       invoicePreview: services.tradeDocs.preview,
+      orderPreview: services.tradeDocs.previewOrder,
+      quotePreview: services.tradeQuotes.previewQuote,
+      productTaxCodes: services.aiContext.intentTaxCodes,
     },
     interpret: { context: services.aiContext.interpret },
     budgetDraft: { context: services.aiContext.budgetDraft },

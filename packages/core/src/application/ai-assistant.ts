@@ -16,7 +16,7 @@ import {
 import type { MasterDataStore } from "./master-data.ts";
 import type { JournalService, JournalTools } from "./journals.ts";
 import { AiFailure, callAi, checkedAiTimeout, type AiPort } from "./ai-call.ts";
-import { readIntentContext } from "./ai-intent-context.ts";
+import { readIntentContext, readIntentProductTaxCodes } from "./ai-intent-context.ts";
 import {
   readInterpretContext,
   type AiInterpretContext,
@@ -82,6 +82,14 @@ export class AiContextService {
   intent(input: AiRequest): Promise<AiIntentContext> {
     checkedAiRequest(input);
     return this.store.read((repo) => readIntentContext(repo, input));
+  }
+  /** AI-07 (D865 AC3): the default tax codes of at most 20 products outside the context. */
+  intentTaxCodes(company: string, month: string, products: readonly string[]) {
+    checkedCode(company);
+    checkedTeachingMonth(month);
+    if (!Array.isArray(products) || products.length > 20) throw new DomainError("INVALID_INPUT");
+    for (const product of products) checkedCode(product);
+    return this.store.read((repo) => readIntentProductTaxCodes(repo, company, month, products));
   }
   /** AI-04 (D852): the registered scope's read-only context. */
   interpret(input: AiInterpretRequest): Promise<AiInterpretContext> {

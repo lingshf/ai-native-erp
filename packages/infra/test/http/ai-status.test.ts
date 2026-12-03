@@ -14,7 +14,14 @@ const unused = async (): Promise<never> => {
 const reads: AiModeReads = {
   context: unused,
   preview: unused,
-  intent: { context: unused, journalPreview: unused, invoicePreview: unused },
+  intent: {
+    context: unused,
+    journalPreview: unused,
+    invoicePreview: unused,
+    orderPreview: unused,
+    quotePreview: unused,
+    productTaxCodes: unused,
+  },
   interpret: { context: unused },
   budgetDraft: { context: unused },
   match: { context: unused, preview: unused },

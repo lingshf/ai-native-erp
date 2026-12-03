@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
 import { label, type Language } from "../ui/index.ts";
-import { offerAiHandoff } from "../ai-handoff.ts";
+import { type AiHandoff, offerAiHandoff } from "../ai-handoff.ts";
 import { mayLeaveGuarded } from "../leave-guard-history.ts";
 import { useModalDialog } from "../inventory/use-modal-dialog.ts";
 import { aiGuideUrl, aiStatusLabels } from "../ai-panel/ai-status-labels.ts";
@@ -13,11 +13,31 @@ import { type Candidate, IntentResult } from "./intent-result.tsx";
 import { type IntentState, useIntent } from "./use-intent.ts";
 import "./ai-command.css";
 
+const candidatePaths = {
+  journal: "/journals",
+  invoice: "/trade-invoices",
+  order: "/trade-orders",
+  quote: "/trade-quotes",
+} as const;
+
+/** The page's hand-off; the preview-only number named by `previewOnly` stays behind (D865 ②). */
+function candidateHandoff(candidate: Candidate, company: string): AiHandoff {
+  if (candidate.kind === "journal") return { company, page: "journals", draft: candidate.command };
+  if (candidate.kind === "invoice")
+    return { company, page: "tradeInvoices", command: candidate.command };
+  if (candidate.kind === "order") {
+    const { orderId: _, ...command } = candidate.previewCommand;
+    return { company, page: "tradeOrders", command };
+  }
+  const { quoteId: _, ...command } = candidate.previewCommand;
+  return { company, page: "tradeQuotes", command };
+}
+
 /**
  * AI-02 (D851): the lazy Ctrl+K command bar. Off (or no `intent` mode) shows only the setup guide
  * with the input disabled; demo shows the badge, the demo wording and "Run demo". A journal candidate
  * is handed to the journals page, an invoice candidate (AI-03, D853) to the trade invoices page, each
- * as a new unsaved entry.
+ * as a new unsaved entry; AI-07 (D865) adds orders and quotes, handed over without their number.
  */
 export default function CommandBar({ language, close }: { language: Language; close: () => void }) {
   const dialog = useModalDialog(close);
@@ -37,15 +57,13 @@ export default function CommandBar({ language, close }: { language: Language; cl
     const company = intent.resultCompany;
     // A candidate is filled only into the company it was asked for (FAMA-02c, D842).
     if (!company || company !== intent.company) return;
-    const path = candidate.kind === "journal" ? "/journals" : "/trade-invoices";
+    const path = candidatePaths[candidate.kind];
     // The open editor of the same page and company takes it in place, asking there before replacing
     // (once) and keeping the address and history; any other target leaves this page, so its guard
     // asks first, and a cancel or busy page stays put (D853).
     const samePage = here.pathname === path && intent.company === company;
     if (!samePage && !mayLeaveGuarded()) return close();
-    if (candidate.kind === "journal")
-      offerAiHandoff({ company, page: "journals", draft: candidate.command });
-    else offerAiHandoff({ company, page: "tradeInvoices", command: candidate.command });
+    offerAiHandoff(candidateHandoff(candidate, company));
     if (!samePage) navigate(`${path}?company=${encodeURIComponent(company)}`);
     close();
   }
@@ -90,6 +108,7 @@ export default function CommandBar({ language, close }: { language: Language; cl
           t={t}
           text={text}
           language={language}
+          scale={intent.scale}
           badge={badge}
           fill={fill}
           rewrite={rewrite}
