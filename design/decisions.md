@@ -889,7 +889,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D857 | 表 | FAMA-03 实现取舍：① 契约为子路径导出 `@erp/core/contracts/management-acco`… | [design/tasks/S37.md:54](tasks/S37.md) |
 | D858 | 表 | FAMA-02c 实现取舍：① 应用栏“当前公司”切换框 `AppCompanySwitch`（`web/src/com`… | [design/tasks/S37.md:55](tasks/S37.md) |
 | D859 | 表 | FAMA-05 范围与派发：① FA-2 样例只写样例数据、端到端测试与慢测试，不加进一键生成器的 `textbookS`… | [design/tasks/S37.md:56](tasks/S37.md) |
-| D860 | 表 | AI-05 实现取舍：① 契约为子路径导出 `@erp/core/contracts/insights`（不进首屏） | [design/tasks/S37.md:57](tasks/S37.md) |
+| D860 | 表 | AI-05 实现取舍：① 契约为子路径导出 `@erp/core/contracts/insights`（不进首屏） | [design/tasks/S37.md:57](tasks/S37.md)；[design/tasks/PERF-AGE-trade-ageing-cache.md:4](tasks/PERF-AGE-trade-ageing-cache.md) |
 | D861 | 表 | FAMA-08 细化：① 迁移 033 建 `ma_budget_months`（修订号）与 `ma_budget_li`… | [design/tasks/S37.md:58](tasks/S37.md) |
 | D862 | 表 | FAMA-06 细化：① 部门损益列集合 = 启用值 ∪ 当月有发生额的已停用值（历史列标“已停用”），另加“未分配”，… | [design/tasks/S37.md:59](tasks/S37.md) |
 | D863 | 表 | FAMA-07 细化：① 新子路径 `@erp/core/contracts/variance`，纯计算 `domain`… | [design/tasks/S37.md:60](tasks/S37.md) |
@@ -899,3 +899,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D867 | 表 | AI-09 范围：① 确定性清单纯函数 `closeChecklist`，按 `priorPeriods` → `dra`… | [design/tasks/S37.md:64](tasks/S37.md) |
 | D868 | 表 | PERF-SCHEMA：每次存储事务的结构检查（`inspectSchema`）不再每次重读、重算迁移文件——① 迁移文… | [design/tasks/S37.md:65](tasks/S37.md) |
 | D869 | 表 | OPS-02：`full.yml` 加 `workflow_dispatch`，必填输入 `ref`（优先用完整 SHA… | [design/tasks/S37.md:66](tasks/S37.md) |
+| D870 | 表 | AI-10 AI 来源标记：① 范围为凭证（含草稿与分摊、差异候选的交接）、AP/AR 发票、AP/AR 订单、AR 报… | [design/tasks/S37.md:67](tasks/S37.md) |
+| D871 | 表 | PERF-AGE 往来账龄缓存：① 新派生表 `open_item_month_balances` 存每项截至各月末的累… | [design/tasks/S37.md:68](tasks/S37.md) |
