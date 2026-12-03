@@ -104,7 +104,7 @@ jobs:
 
   trade-http:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     concurrency:
       group: bench-trade-${{ inputs.ref || github.ref }}
       cancel-in-progress: true
@@ -123,9 +123,30 @@ jobs:
       - name: Install trade benchmark dependencies
         if: steps.gate.outputs.run == 'true'
         run: npm ci --no-audit --no-fund
+      - name: Check out requested baseline for PERF-AGE write overhead (D871 AC7)
+        if: steps.gate.outputs.run == 'true' && inputs.baseline != ''
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.baseline }}
+          path: .bench-baseline
+          fetch-depth: 1
+      - name: Install PERF-AGE baseline dependencies
+        if: steps.gate.outputs.run == 'true' && inputs.baseline != ''
+        working-directory: .bench-baseline
+        run: npm ci --no-audit --no-fund
+      - name: Baseline production HTTP trade benchmark (PERF-AGE AC7, base before head)
+        if: steps.gate.outputs.run == 'true' && inputs.baseline != ''
+        working-directory: .bench-baseline
+        run: node packages/infra/bench/trade-http.ts
       - name: Production HTTP trade benchmark (three identical-load repetitions)
         if: steps.gate.outputs.run == 'true'
         run: node packages/infra/bench/trade-http.ts
+      - name: PERF-AGE write overhead vs base (invoice posting, settlement, action confirm)
+        if: steps.gate.outputs.run == 'true'
+        run: node packages/infra/bench/trade-write-overhead.ts artifacts/ci/trade-write-overhead.json
+        env:
+          ERP_BENCH_BASE_ROOT: ${{ inputs.baseline != '' && '.bench-baseline' || '' }}
+          ERP_BENCH_BASELINE_SHA: ${{ inputs.baseline }}
       - name: AI-02 intent prefilter over 10,000 parties and products (AC10)
         if: steps.gate.outputs.run == 'true'
         run: node packages/infra/bench/ai-intent.ts artifacts/ci/trade-ai-intent.json
@@ -133,7 +154,9 @@ jobs:
         if: always() && steps.gate.outputs.run == 'true'
         with:
           name: trade-http-${{ github.run_id }}-${{ github.run_attempt }}
-          path: artifacts/ci/trade*.json
+          path: |
+            artifacts/ci/trade*.json
+            .bench-baseline/artifacts/ci/trade*.json
           retention-days: 14
           if-no-files-found: error
 
@@ -203,7 +226,7 @@ jobs:
 
   fx:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     concurrency:
       group: bench-fx-${{ inputs.ref || github.ref }}
       cancel-in-progress: true
@@ -237,17 +260,26 @@ jobs:
       - name: AI-09 close checklist (HTTP) and close interpret context on the D797 ledger (D867 AC8)
         if: steps.gate.outputs.run == 'true'
         run: node packages/infra/bench/close-checklist.ts artifacts/ci/fx-close-checklist.json
-      - name: Check out requested baseline for AI-06 (D864)
+      - name: Check out requested baseline for AI-06 (D864) and PERF-AGE (D874)
         if: steps.gate.outputs.run == 'true' && inputs.baseline != ''
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.baseline }}
           path: .bench-baseline
           fetch-depth: 1
-      - name: Install AI-06 baseline dependencies
+      - name: Install AI-06 and PERF-AGE baseline dependencies
         if: steps.gate.outputs.run == 'true' && inputs.baseline != ''
         working-directory: .bench-baseline
         run: npm ci --no-audit --no-fund
+      - name: PERF-AGE trade report and insights reads on the D797 ledger vs base (AC6, D874)
+        if: steps.gate.outputs.run == 'true'
+        run: node packages/infra/bench/trade-ageing.ts artifacts/ci/fx-trade-ageing.json
+        env:
+          ERP_BENCH_BASE_ROOT: ${{ inputs.baseline != '' && '.bench-baseline' || '' }}
+          ERP_BENCH_BASELINE_SHA: ${{ inputs.baseline }}
+      - name: AI-05 insights list and context on the D797 ledger (D860)
+        if: steps.gate.outputs.run == 'true'
+        run: node packages/infra/bench/insights.ts artifacts/ci/fx-insights.json
       - name: AI-06 trade interpret contexts vs base report reads (D864 AC9)
         if: steps.gate.outputs.run == 'true'
         run: node packages/infra/bench/ai-interpret-trade.ts artifacts/ci/fx-ai-interpret-trade.json
