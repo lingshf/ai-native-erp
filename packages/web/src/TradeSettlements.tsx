@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
@@ -29,6 +29,8 @@ import { SettlementAllocationTab } from "./trade-settlements/settlement-allocati
 import { SettlementResultTab } from "./trade-settlements/settlement-result-tab.tsx";
 import "./pages/trade-settlements.css";
 import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
+
+const SettlementAiSuggest = lazy(() => import("./trade-settlements/settlement-ai-suggest.tsx"));
 export function TradeSettlements({ preferences }: { preferences: Preferences }) {
   const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
     label(preferences.language, key);
@@ -115,6 +117,10 @@ function SettlementEntry({
   const openItems = useOpenItems(company, command.currency);
   const entry: SettlementContext = { ...draft, company, t, page: openItems.page };
   const confirm = () => confirmSettlement(entry);
+  // AI-08 (D866): the button's words stay inline so the route grows by the lazy entry only.
+  const [ai, setAi] = useState(false);
+  const aiButton = useRef<HTMLButtonElement>(null);
+  const aiReady = command.party !== "" && command.currency !== "";
   return (
     <div className="tset-entry">
       <SettlementCommandBar
@@ -124,6 +130,30 @@ function SettlementEntry({
         onPreview={() => runPreview(entry)}
         onConfirm={confirm}
       />
+      {aiReady && (
+        <button
+          ref={aiButton}
+          type="button"
+          className="btn btn-secondary tset-ai-open"
+          aria-expanded={ai}
+          onClick={() => setAi(!ai)}
+        >
+          ✦ {preferences.language === "zh" ? "AI 建议核销" : "AI settlement suggestion"}
+        </button>
+      )}
+      {ai && aiReady && (
+        <Suspense fallback={null}>
+          <SettlementAiSuggest
+            entry={entry}
+            money={money}
+            language={preferences.language}
+            close={() => {
+              setAi(false);
+              aiButton.current?.focus();
+            }}
+          />
+        </Suspense>
+      )}
       <SettlementErrorBars
         language={preferences.language}
         company={company.code}

@@ -112,6 +112,8 @@ export interface OpenItemQuery extends PageQuery {
   readonly status?: OpenItem["status"];
   /** FX-08b: only items in this document currency. */
   readonly currency?: string;
+  /** AI-08 (D866): only items on this side. */
+  readonly side?: TradeSide;
 }
 /** TORD-05: optional filters, combined with AND; the keyset stays on orderId. */
 export interface TradeOrderListQuery extends PageQuery {
@@ -1166,6 +1168,8 @@ export class TradeDocumentService {
       tradeDocumentError("status", "shape");
     if (query.currency !== undefined && !/^[A-Z]{3}$/u.test(query.currency))
       tradeDocumentError("currency", "shape");
+    if (query.side !== undefined && query.side !== "AP" && query.side !== "AR")
+      tradeDocumentError("side", "shape");
     if (query.cursor !== undefined && !/^\d{4}-\d\d-\d\d\|[0-9a-f-]{36}$/u.test(query.cursor))
       tradeDocumentError("cursor", "shape");
     return this.store.read(async (repo) => {

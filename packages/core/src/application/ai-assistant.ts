@@ -23,6 +23,10 @@ import {
   type AiInterpretRequest,
 } from "./ai-interpret-scopes/index.ts";
 import { readBudgetDraftContext, type AiBudgetDraftRequest } from "./ai-budget-draft.ts";
+import {
+  readSettlementMatchContext,
+  type AiSettlementSuggestRequest,
+} from "./ai-settlement-suggest.ts";
 
 export { AiFailure, type AiFailureReason, type AiPort, type AiPortInput } from "./ai-call.ts";
 export interface AiContext {
@@ -86,6 +90,10 @@ export class AiContextService {
   /** FAMA-08 (D861): the budgetable accounts' previous-month nets and saved budgets. */
   budgetDraft(input: AiBudgetDraftRequest) {
     return this.store.read((repo) => readBudgetDraftContext(repo, input));
+  }
+  /** AI-08 (D866): the party's first 50 open items on one side and currency. */
+  settlementMatch(input: AiSettlementSuggestRequest) {
+    return this.store.read((repo) => readSettlementMatchContext(repo, input));
   }
   context(mode: "draft" | "explain", input: AiRequest): Promise<AiContext> {
     checkedAiRequest(input);

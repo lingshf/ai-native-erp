@@ -7,6 +7,7 @@ import {
   AiContextService,
   AiIntentService,
   AiInterpretService,
+  AiSettlementSuggestService,
   BudgetService,
   DimensionService,
   JournalService,
@@ -85,6 +86,15 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
       port,
       3000,
     ),
+    aiSettlementSuggest: new AiSettlementSuggestService(
+      {
+        context: context.settlementMatch.bind(context),
+        preview: tradeDocs.previewSettlement.bind(tradeDocs),
+      },
+      port,
+      journalTools,
+      3000,
+    ),
     ...(aiProvider ? { aiProvider } : {}),
   });
   const base = await api.listen();
@@ -92,9 +102,10 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     filename,
     store,
     master,
+    tradeDocs,
     base,
     send: (
-      action: "draft" | "explain" | "intent" | "interpret" | "budget-draft",
+      action: "draft" | "explain" | "intent" | "interpret" | "budget-draft" | "settlement-suggest",
       body: unknown = aiInput,
     ) =>
       fetch(`${base}/api/v1/ai/${action}`, {

@@ -6,6 +6,8 @@ import {
   AiIntentService,
   AiInterpretService,
   type AiInterpretReads,
+  AiSettlementSuggestService,
+  type AiSettlementSuggestReads,
   type AiContext,
   type AiIntentReads,
   type AiPort,
@@ -26,6 +28,7 @@ export type AiModeReads = AiReads & {
   readonly intent: AiIntentReads;
   readonly interpret: AiInterpretReads;
   readonly budgetDraft: AiBudgetDraftReads;
+  readonly match: AiSettlementSuggestReads;
 };
 export interface ComposedAi {
   readonly aiProvider: AiStatusDto["provider"];
@@ -33,6 +36,7 @@ export interface ComposedAi {
   readonly aiIntent?: AiIntentService;
   readonly aiInterpret?: AiInterpretService;
   readonly aiBudgetDraft?: AiBudgetDraftService;
+  readonly aiSettlementSuggest?: AiSettlementSuggestService;
 }
 export type CopilotFactory = (options: { model: string; provider: "copilot" }) => Promise<AiPort>;
 
@@ -43,7 +47,7 @@ const copilotAdapter: CopilotFactory = async (options) =>
  * D849: picks the AI adapter. `demo` needs no model and never calls the copilot factory; `copilot`
  * still needs an explicit non-auto `AI_MODEL`. Without a database or a valid timeout, AI is off.
  * D851: draft, explain and intent share one adapter instance, hence its single call slot; so does
- * interpret (D852) and budget-draft (D861).
+ * interpret (D852), budget-draft (D861) and match (D866).
  */
 export async function composeAiAssistant(
   settings: AiSettings,
@@ -66,6 +70,7 @@ export async function composeAiAssistant(
     aiIntent: new AiIntentService(reads.intent, port, tools, timeout),
     aiInterpret: new AiInterpretService(reads.interpret, port, timeout),
     aiBudgetDraft: new AiBudgetDraftService(reads.budgetDraft, port, timeout),
+    aiSettlementSuggest: new AiSettlementSuggestService(reads.match, port, tools, timeout),
   };
 }
 
@@ -75,9 +80,13 @@ export function executorAiReads(services: {
     intent: AiIntentReads["context"];
     interpret: AiInterpretReads["context"];
     budgetDraft: AiBudgetDraftReads["context"];
+    settlementMatch: AiSettlementSuggestReads["context"];
   };
   journals: { preview: AiReads["preview"] };
-  tradeDocs: { preview: AiIntentReads["invoicePreview"] };
+  tradeDocs: {
+    preview: AiIntentReads["invoicePreview"];
+    previewSettlement: AiSettlementSuggestReads["preview"];
+  };
 }): AiModeReads {
   return {
     context: (mode, input) => services.aiContext[mode](input),
@@ -89,5 +98,9 @@ export function executorAiReads(services: {
     },
     interpret: { context: services.aiContext.interpret },
     budgetDraft: { context: services.aiContext.budgetDraft },
+    match: {
+      context: services.aiContext.settlementMatch,
+      preview: services.tradeDocs.previewSettlement,
+    },
   };
 }

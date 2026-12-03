@@ -57,6 +57,7 @@ export function registerAiRoutes(
   intent = false,
   interpret = false,
   budgetDraft?: AiBudgetDraftService,
+  match = false,
 ) {
   const on = !!service && provider !== "off";
   const status = aiStatusSchema.parse(
@@ -69,6 +70,7 @@ export function registerAiRoutes(
             ...(intent ? ["intent"] : []),
             ...(interpret ? ["interpret"] : []),
             ...(budgetDraft ? ["budget-draft"] : []),
+            ...(match ? ["match"] : []),
           ],
         }
       : { provider: "off", modes: [] },

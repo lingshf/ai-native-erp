@@ -320,6 +320,7 @@ export * from "./cash-flow.ts";
 export * from "./ai-assistant.ts";
 export * from "./ai-intent.ts";
 export * from "./ai-intent-context.ts";
+export * from "./ai-settlement-suggest.ts";
 export * from "./trade-reporting.ts";
 export { dimensionCode, dimensionValue } from "./ai-intent-fields.ts";
 export { effective } from "./dimension-catalog.ts";
