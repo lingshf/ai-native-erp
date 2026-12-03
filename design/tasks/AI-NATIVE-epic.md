@@ -438,16 +438,15 @@
 4. **订单、报价**：交接填入并保存，为 true。同一单号、同一命令、不同 `aiFilled` 重放：返回原收据，标记不变；存储里的 `command_hash` 与不带 `aiFilled` 保存时相同（测试直接比较存储的哈希）。
 5. **预览契约与指纹**：
    - 发票：预览请求带 `aiFilled` 返回 400（预览契约不变）。用合法预览得到的指纹 F，分别在两份相同状态的库上以 `aiFilled: true` 与 `false` 过账，都被接受，两份收据除 `aiFilled` 读值外相同。
-   - 凭证：预览请求带 `aiFilled` 返回 400。内容相同、一份 `ai_filled = 1`、一份为 0 的两张草稿，预览指纹相同，都能用各自的指纹过账。
+   - 凭证：预览请求带 `aiFilled` 返回 400。指纹的哈希含草稿 ID 与 `revision`，所以夹具固定两者：两份相同状态的库，各有一张 ID 相同（固定 UUID）、`revision` 相同、内容相同的草稿，一份 `ai_filled = 1`、一份为 0；两份预览指纹相同，各自用该指纹过账都被接受。另加一份对照：只改 `revision` 或草稿 ID，指纹不同（证明夹具确实固定了这两项）。
 6. **页面状态**：
    - 交接后点“新建”或切换公司，再保存，为 false。
    - 交接后放弃，不写任何行。
    - 刷新后交接已丢（D835），再保存，为 false。
-7. **迁移**，按 D657 走两条带数据的升级路径（做法同 #616）：
-   - 全链：从带数据的 022 起跑（四类单据所在的表在 022 都已存在），夹具含凭证、草稿、AP/AR 发票、AP/AR 订单、AR 报价各至少一张，逐个经过 023–033 升到 034。
-   - 紧邻：从带数据的 033 升到 034，夹具同上，另含 033 的预算行。
-   - 两条路径都比较：`journal_entries`、`journal_lines`、`journal_drafts`（不含新列）、`trade_documents`、`trade_orders`、`trade_quotes`、`open_items`、`ma_budget_months` 与 `ma_budget_lines` 的全表哈希与升级前相同；每张已有单据的读 DTO 与升级前相同，只多出 `aiFilled: false`；`journal_drafts.ai_filled` 全为 0，`ai_document_origins` 为空。
-   - 附加对照：空库全新安装的结构指纹与两条升级路径相同。
+7. **迁移**，按 D657 走两条带数据的升级路径（做法同 #616）。两条路径的夹具与基线分开：全链只管“起点数据能一路升上来”，逐值对照只在紧邻路径做（022 还没有预算表，中间迁移也可能改动单据表，不能拿 022 的哈希或 DTO 当 034 的基线）。
+   - **全链**：起点数据为带数据的 022 库（四类单据所在的表在 022 都已存在），含凭证、草稿、AP/AR 发票、AP/AR 订单、AR 报价各至少一张，逐个经过 023–033 升到 034。断言：每次升级成功；各单据表的行数与主键集合与 022 起点相同；034 上每张单据的读 DTO 可读且 `aiFilled: false`；`journal_drafts.ai_filled` 全为 0，`ai_document_origins` 为空。不比较全表哈希与 DTO 逐值。
+   - **紧邻**：起点为带数据的 033 库，夹具同上，另含 033 的预算行。基线在升级前、在同一夹具上取：用 AI-10 的 base 提交（033 代码）读出每张单据的读 DTO，并记录 `journal_entries`、`journal_lines`、`journal_drafts`（不含新列）、`trade_documents`、`trade_orders`、`trade_quotes`、`open_items`、`ma_budget_months`、`ma_budget_lines` 的全表哈希，存为测试基线。升到 034 后：全表哈希与基线相同；每张单据的读 DTO 与基线相同，只多出 `aiFilled: false`；`journal_drafts.ai_filled` 全为 0，`ai_document_origins` 为空。
+   - 附加对照：空库全新安装的结构指纹与两条升级路径的终点相同。
    - 对 `ai_document_origins` 的 UPDATE 与 DELETE 被触发器拒绝。
 8. **其他来源**：旧账导入（`legacy-import.ts`）与教学样例生成的单据全部为 false。
 9. **显示与键盘**：四类单据的详情徽标与列表 ✦ 都有中英文案；屏幕阅读器名称为“AI 起草” / “AI drafted”；Tab 可聚焦徽标并显示提示文字；红绿主题只用主题变量。

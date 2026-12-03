@@ -1022,9 +1022,9 @@ M1-R3（#78）、M1-R4（#81）已完成。
 | [FAMA-07](FAMA-teaching-scenarios.md#fama-07-标准成本差异) | 教学样例：标准成本差异（MA-2）+ 差异分录候选 + `variance` 解读（D863） | 服务 + 页面 | P2 | AI-02、AI-04；与在途 FAMA-06 并行，后合并者 rebase | `textbook/ma2-standard-cost.ts`、`contracts/variance.ts`、`domain/standard-cost.ts`、`management-accounting/variance.ts`、`http/ma-variance.ts`、`web/src/management/Variance.tsx`、`variance` 解读范围；`App.tsx`、`ui/labels.ts`、Worker `entry.ts`/`executor.ts`、`demo-ai-scripts.ts` 与解读注册只追加 | 不加 | 需要（R3） | done（D863） | [#620](https://github.com/lingshf/ai-native-erp/pull/620)（`4d20446`） |
 | [FAMA-08](FAMA-teaching-scenarios.md#fama-08-预算与实际) | 教学样例：预算与实际（MA-4）+ AI 起草预算（`budget-draft`）+ `budget` 解读（D846、D861） | 迁移 + 服务 + 页面 | P2 | FAMA-04（032）R3 跑完、无别的迁移在途（D685）、AI-04；与 AI-05 并行开发，后合并者 rebase | 迁移 033、`management-accounting/budgets.ts`、`budget-actual.ts`、`storage/ma-budgets.ts`、`http/ma-budgets.ts`、AI 模式共用文件（只追加）、`web/src/management/Budget.tsx`、`budget` 解读范围；`App.tsx` 与注册文件只追加 | 033（D847） | 合并后需要（迁移 + 页面） | done（D861） | [#616](https://github.com/lingshf/ai-native-erp/pull/616)（`6b39131`） |
 
-### S37 下一批可派（main `da9d323`，AI-07 已合并）
+### S37 下一批可派（main `0efd1ef`，AI-07、OPS-02 已合并）
 
-已合并：AI-01..AI-08、AI-LAZY、FAMA-01..FAMA-08（迁移 031–033）、PERF-SCHEMA（D868）。开发中：AI-09（D867）、OPS-02（D869）。
+已合并：AI-01..AI-08、AI-LAZY、FAMA-01..FAMA-08（迁移 031–033）、PERF-SCHEMA（D868）、OPS-02（[#627](https://github.com/lingshf/ai-native-erp/pull/627)，D869）。开发中：AI-09（D867）。
 
 1. AI-10（P3，迁移 034，D870）：任务书已补全。033（FAMA-08）的迁移 R3 跑完（AI-09 的界面 R3 不能代替）、AI-09 合并并跑完 R3、没有别的迁移在途时派；它改四类单据的契约与存储，期间不派改贸易单据或凭证存储的切片。
 2. PERF-AGE（P3，迁移在派工时取号，D871）：任务书已写。排在 AI-10 之后，AI-10 合并并跑完 034 的 R3 再派，迁移号按实际前序取（D685）；可与 AI-10 以外不碰 `trade-reporting*.ts`、`insights-reads.ts` 的切片并行。
