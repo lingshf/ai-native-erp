@@ -1,4 +1,11 @@
-import { type FocusEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import {
+  type FocusEvent,
+  type KeyboardEvent,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { AccountDto } from "@erp/core/contracts/master-data";
 import type { VarianceText } from "./variance-labels.ts";
 
@@ -10,8 +17,10 @@ export type AccountOptions = {
   readonly accounts: readonly AccountDto[];
   /** Reads the first page; called when any account field is first focused. */
   readonly open: () => void;
-  /** Reads the next page, only on the user's "Load more"; undefined when none or one is in flight. */
-  readonly more: (() => void) | undefined;
+  /** Whether the cursor has a later page; while one is read `searching` is true. */
+  readonly hasMore: boolean;
+  /** Reads the next page, only on the user's "Load more"; ignored while a page is in flight. */
+  readonly more: () => void;
   readonly searching: boolean;
 };
 
@@ -60,6 +69,45 @@ function useAccountSearch(value: string, choose: (code: string) => void, options
     } else if (event.key === "Escape") setExpanded(false);
   };
   return { text, expanded, setExpanded, found, current, pick, type, keys };
+}
+
+/**
+ * "Load more" stays mounted and only turns busy while its page is read, so keyboard focus is
+ * kept (PG-04). When the last page arrives it hands focus back to the field before it goes.
+ */
+function LoadMore({
+  options,
+  input,
+  leave,
+  t,
+}: {
+  options: AccountOptions;
+  input: RefObject<HTMLInputElement | null>;
+  leave: (event: FocusEvent) => void;
+  t: VarianceText;
+}) {
+  const button = useRef<HTMLButtonElement>(null);
+  const [shown, setShown] = useState(options.hasMore);
+  useEffect(() => {
+    if (options.hasMore) return setShown(true);
+    if (button.current && button.current === document.activeElement) input.current?.focus();
+    setShown(false);
+  }, [options.hasMore, input]);
+  if (!shown) return null;
+  return (
+    <button
+      ref={button}
+      type="button"
+      className="btn btn-secondary btn-sm"
+      aria-disabled={options.searching || undefined}
+      aria-busy={options.searching || undefined}
+      onMouseDown={(event) => event.preventDefault()}
+      onBlur={leave}
+      onClick={options.more}
+    >
+      {t("variance.loadMore")}
+    </button>
+  );
 }
 
 const optionId = (id: string, account: AccountDto) => `${id}-option-${account.code}`;
@@ -160,17 +208,7 @@ export function AccountField({
               {t(options.searching ? "variance.searching" : "variance.noMatch")}
             </span>
           )}
-          {options.more && (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onMouseDown={(event) => event.preventDefault()}
-              onBlur={leave}
-              onClick={options.more}
-            >
-              {t("variance.loadMore")}
-            </button>
-          )}
+          <LoadMore options={options} input={input} leave={leave} t={t} />
         </div>
       )}
       {issue && (

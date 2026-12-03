@@ -144,6 +144,36 @@ describe("standard cost variance page (FAMA-07)", () => {
     ).toBe("1403");
     expect(screen.queryByRole("button", { name: zh["variance.loadMore"] })).toBeNull();
   });
+  it("keeps keyboard focus on Load more while it reads and hands it back at the end (PG-04)", async () => {
+    const fetcher = serveVariance(undefined, 250);
+    let release = () => {};
+    vi.stubGlobal("fetch", async (...call: Parameters<typeof fetch>) => {
+      if (String(call[0]).includes("cursor=")) await new Promise<void>((go) => (release = go));
+      return fetcher(...call);
+    });
+    render(<App />);
+    await loadMa2();
+    await search("materials");
+    await screen.findAllByRole("option");
+    await search("materials", "9999");
+    const field = screen.getByRole("combobox", { name: zh["variance.materials"] });
+    const more = screen.getByRole("button", { name: zh["variance.loadMore"] });
+    const press = async () => {
+      more.focus();
+      fireEvent.click(more);
+      await vi.waitFor(() => expect(more.getAttribute("aria-busy")).toBe("true"));
+      expect(more.getAttribute("aria-disabled")).toBe("true");
+      expect(document.activeElement).toBe(more);
+      release();
+    };
+    await press();
+    await vi.waitFor(() => expect(more.hasAttribute("aria-busy")).toBe(false));
+    expect(document.activeElement).toBe(more);
+    await press();
+    await vi.waitFor(() => expect(more.isConnected).toBe(false));
+    expect(document.activeElement).toBe(field);
+    expect(accountReads(fetcher)).toEqual([null, "6099", "6199"]);
+  });
   it("shows a line's preview error at its account and any other path at the top", async () => {
     serveVariance(() =>
       rejected([

@@ -39,7 +39,8 @@ export function useVarianceAccounts(company: string) {
       (account) => account.active && account.manualAllowed,
     ),
     open: () => setOpened(true),
-    more: hasNextPage && !isError && !isFetching ? () => void fetchNextPage() : undefined,
+    hasMore: hasNextPage && !isError,
+    more: () => void (isFetching || fetchNextPage()),
     searching: isFetching,
   };
   const failed =
