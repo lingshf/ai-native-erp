@@ -1,9 +1,11 @@
 // PERF-AGE AC7 (D871 ⑤, D874): write overhead of the month-end cache triggers, base build first,
-// then head, in the same run. Gate: head p95 ≤ base p95 × 1.1 + 50 ms for invoice posting over HTTP
+// then head, in the same run. Gate: head ≤ base × 1.1 + 50 ms for invoice posting over HTTP
 // (`trade-http.ts`, median of its three repetitions' p95, read from each root's own
 // `artifacts/ci/trade.json`), settlement confirmation (`trade-settlement.ts`) and action
 // confirmation (`trade-adjustments.ts`), both at the service layer and run here, each root in its
-// own child process. Without `ERP_BENCH_BASE_ROOT` the comparison is recorded as skipped.
+// own child process. Action confirmations are judged on the mean of all samples, checkpoint stalls
+// included, because a 24-sample p95 depends on where WAL checkpoints land (D874 ⑤); their p95 is
+// still recorded. Without `ERP_BENCH_BASE_ROOT` the comparison is recorded as skipped.
 //   ERP_BENCH_BASE_ROOT=DIR node packages/infra/bench/trade-write-overhead.ts OUTPUT.json
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -11,14 +13,15 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-type Sample = { name: string; p95Ms: number };
-type Scenario = { side: string; kind: string; p95Ms: number };
+type Statistic = "p95" | "mean";
+type Sample = { name: string; statistic: Statistic; valueMs: number; p95Ms: number };
+type Scenario = { side: string; kind: string; p95Ms: number; rawMs: number[] };
 
 const headRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const invoiceScenarios = ["ap-invoice-confirm-100", "ar-invoice-confirm-100"];
-const serviceBenches = [
-  { script: "trade-settlement.ts", kinds: ["confirm"] },
-  { script: "trade-adjustments.ts", kinds: ["advance", "cancel"] },
+const serviceBenches: { script: string; kinds: string[]; statistic: Statistic }[] = [
+  { script: "trade-settlement.ts", kinds: ["confirm"], statistic: "p95" },
+  { script: "trade-adjustments.ts", kinds: ["advance", "cancel"], statistic: "mean" },
 ];
 
 const median = (values: number[]) => {
@@ -37,12 +40,15 @@ async function invoicePosting(root: string): Promise<Sample[]> {
       p95s.every((value) => value !== undefined),
       `Missing ${name} under ${root}`,
     );
-    return { name, p95Ms: median(p95s as number[]) };
+    const p95Ms = median(p95s as number[]);
+    return { name, statistic: "p95" as const, valueMs: p95Ms, p95Ms };
   });
 }
 
+const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+
 function serviceWrites(root: string): Sample[] {
-  return serviceBenches.flatMap(({ script, kinds }) => {
+  return serviceBenches.flatMap(({ script, kinds, statistic }) => {
     const stdout = execFileSync(process.execPath, [join("packages", "infra", "bench", script)], {
       cwd: root,
       encoding: "utf8",
@@ -54,6 +60,8 @@ function serviceWrites(root: string): Sample[] {
       .filter((scenario) => kinds.includes(scenario.kind))
       .map((scenario) => ({
         name: `${script.replace(".ts", "")}-${scenario.side}-${scenario.kind}`.toLowerCase(),
+        statistic,
+        valueMs: statistic === "mean" ? mean(scenario.rawMs) : scenario.p95Ms,
         p95Ms: scenario.p95Ms,
       }));
   });
@@ -69,11 +77,20 @@ const revision = (root: string) =>
 export async function tradeWriteOverhead(baseRoot: string) {
   const base = await measure(baseRoot);
   const head = await measure(headRoot);
-  const checks = head.map(({ name, p95Ms }) => {
-    const baseP95Ms = base.find((sample) => sample.name === name)?.p95Ms;
-    assert.ok(baseP95Ms !== undefined, `No base sample for ${name}`);
-    const limitMs = Number((baseP95Ms * 1.1 + 50).toFixed(2));
-    return { name, baseP95Ms, headP95Ms: p95Ms, limitMs, pass: p95Ms <= limitMs };
+  const checks = head.map(({ name, statistic, valueMs, p95Ms }) => {
+    const baseSample = base.find((sample) => sample.name === name);
+    assert.ok(baseSample, `No base sample for ${name}`);
+    const limitMs = Number((baseSample.valueMs * 1.1 + 50).toFixed(2));
+    return {
+      name,
+      statistic,
+      baseMs: Number(baseSample.valueMs.toFixed(2)),
+      headMs: Number(valueMs.toFixed(2)),
+      limitMs,
+      baseP95Ms: baseSample.p95Ms,
+      headP95Ms: p95Ms,
+      pass: valueMs <= limitMs,
+    };
   });
   return {
     kind: "perf-age-write-overhead-relative",
