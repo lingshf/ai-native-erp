@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { CloseChecklistItemDto } from "@erp/core/contracts/close-checklist";
+import type { ClosePreviewDto } from "@erp/core/contracts/period-close";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Language, Preferences } from "../ui/index.ts";
@@ -45,14 +46,10 @@ const text = {
  * explains the order in plain text. Nothing here resolves a blocker.
  */
 export default function CloseChecklist({
-  company,
-  month,
-  fingerprint,
+  preview: { company, month, fingerprint },
   preferences: { language, teaching },
 }: {
-  company: string;
-  month: string;
-  fingerprint: string;
+  preview: Pick<ClosePreviewDto, "company" | "month" | "fingerprint">;
   preferences: Preferences;
 }) {
   const t = text[language];

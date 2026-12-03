@@ -34,13 +34,8 @@ export function ClosePreviewCard({
           </dd>
         </div>
       </dl>
-      <Suspense fallback={null}>
-        <CloseChecklist
-          company={preview.company}
-          month={preview.month}
-          fingerprint={preview.fingerprint}
-          preferences={preferences}
-        />
+      <Suspense>
+        <CloseChecklist preview={preview} preferences={preferences} />
       </Suspense>
       {preview.blockers.map((blocker) => (
         <MessageBar tone="danger" role="alert" key={blocker}>
