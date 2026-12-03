@@ -81,6 +81,7 @@ const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/variance": "contracts",
   "@erp/core/contracts/insights": "contracts",
   "@erp/core/contracts/period-close": "contracts",
+  "@erp/core/contracts/close-checklist": "contracts",
   "@erp/core/contracts/reports": "contracts",
   "@erp/core/contracts/tax-settlement": "contracts",
   "@erp/core/contracts/trade-documents": "contracts",

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import type { CloseChecklistItemDto } from "@erp/core/contracts/period-close";
+import type { CloseChecklistItemDto } from "@erp/core/contracts/close-checklist";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Language, Preferences } from "../ui/index.ts";

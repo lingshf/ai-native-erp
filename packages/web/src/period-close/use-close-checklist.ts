@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { closeChecklistSchema } from "@erp/core/contracts/period-close";
+import { closeChecklistSchema } from "@erp/core/contracts/close-checklist";
 import { masterRequest } from "../master-data-client.ts";
 
 /**

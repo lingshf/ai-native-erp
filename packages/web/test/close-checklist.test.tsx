@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { CloseChecklistDto, ClosePreviewDto } from "@erp/core/contracts/period-close";
+import type { CloseChecklistDto } from "@erp/core/contracts/close-checklist";
+import type { ClosePreviewDto } from "@erp/core/contracts/period-close";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { prefer } from "./cvp-stub.ts";

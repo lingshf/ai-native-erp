@@ -36,6 +36,7 @@ const domainContracts = [
   "variance",
   "insights",
   "period-close",
+  "close-checklist",
   "reports",
   "tax-settlement",
   "trade-documents",

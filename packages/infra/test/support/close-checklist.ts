@@ -3,7 +3,8 @@ import Database from "better-sqlite3";
 import { expect } from "vitest";
 import { BusinessEventService, JournalService } from "@erp/core/application";
 import type { JournalDraft } from "@erp/core/domain";
-import { closeChecklistSchema, closePreviewSchema } from "@erp/core/contracts/period-close";
+import { closeChecklistSchema } from "@erp/core/contracts/close-checklist";
+import { closePreviewSchema } from "@erp/core/contracts/period-close";
 import { journalTools } from "../../src/storage/journals.ts";
 import type { aiHttpFixture } from "./ai-http.ts";
 

@@ -7,7 +7,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type CloseChecklistDto, closeChecklistSchema } from "@erp/core/contracts/period-close";
+import { type CloseChecklistDto, closeChecklistSchema } from "@erp/core/contracts/close-checklist";
 import { createApi } from "../src/http/index.ts";
 import { SqliteExecutor } from "../src/workers/executor.ts";
 import { assertHotBudgets, briefSample, hotSample } from "./hot-sample.ts";

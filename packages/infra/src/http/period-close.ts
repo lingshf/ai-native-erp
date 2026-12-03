@@ -8,7 +8,10 @@ import {
   closeResultSchema,
   periodSchema,
 } from "@erp/core/contracts";
-import { closeChecklistQuerySchema, closeChecklistSchema } from "@erp/core/contracts/period-close";
+import {
+  closeChecklistQuerySchema,
+  closeChecklistSchema,
+} from "@erp/core/contracts/close-checklist";
 import type { LocalFinanceBoundary } from "./legacy.ts";
 import { httpError } from "./errors.ts";
 export function registerPeriodCloseRoutes(

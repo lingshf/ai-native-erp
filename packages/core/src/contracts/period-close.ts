@@ -39,20 +39,3 @@ export const closeResultSchema = z.strictObject({
 });
 export type ClosePreviewDto = z.infer<typeof closePreviewSchema>;
 export type CloseResultDto = z.infer<typeof closeResultSchema>;
-
-// AI-09 (D867): `GET /api/v1/periods/close-checklist`, the close preview's blockers with links.
-export const closeChecklistQuerySchema = z.strictObject({ company: companyCodeSchema, month });
-export const closeChecklistItemSchema = z.strictObject({
-  key: closePreviewSchema.shape.blockers.element,
-  count: z.number().int().positive(),
-  earliestPrior: month.optional(),
-  href: z.string().max(300),
-});
-export const closeChecklistSchema = z.strictObject({
-  company: companyCodeSchema,
-  month,
-  status: periodSchema.shape.status,
-  items: z.array(closeChecklistItemSchema).max(3),
-});
-export type CloseChecklistDto = z.infer<typeof closeChecklistSchema>;
-export type CloseChecklistItemDto = z.infer<typeof closeChecklistItemSchema>;
