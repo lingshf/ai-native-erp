@@ -13,12 +13,14 @@ import {
   journalPreviewSchema,
   journalReceiptSchema,
   journalSaveSchema,
+  journalSavedDraftSchema,
 } from "../journals.ts";
 
 /** The module's private `id` (z.uuidv4()), reached through an exported schema. */
 const id = journalEntrySchema.shape.id;
 const components = {
   JournalDraft: journalDraftSchema,
+  JournalSavedDraft: journalSavedDraftSchema,
   JournalSave: journalSaveSchema,
   JournalPreviewRequest: journalPreviewRequestSchema,
   JournalPreview: journalPreviewSchema,
@@ -88,17 +90,17 @@ export const journalsOpenApi = {
       get: httpOperation("listJournals", "JournalPage", undefined, journalListQuerySchema),
     },
     "/api/v1/journals/drafts": {
-      post: httpOperation("createJournalDraft", "JournalDraft", "JournalSave"),
+      post: httpOperation("createJournalDraft", "JournalSavedDraft", "JournalSave"),
     },
     "/api/v1/journals/drafts/{id}": {
       get: httpOperation(
         "getJournalDraft",
-        "JournalDraft",
+        "JournalSavedDraft",
         undefined,
         journalDetailQuerySchema,
         true,
       ),
-      put: httpOperation("saveJournalDraft", "JournalDraft", "JournalSave", undefined, true),
+      put: httpOperation("saveJournalDraft", "JournalSavedDraft", "JournalSave", undefined, true),
       delete: httpOperation(
         "deleteJournalDraft",
         "JournalDeleted",
@@ -119,7 +121,7 @@ export const journalsOpenApi = {
     ...Object.fromEntries(
       ["reverse", "replace", "reclassify"].map((action) => [
         `/api/v1/journals/${action}`,
-        { post: httpOperation(`createJournal${action}`, "JournalDraft", "JournalSave") },
+        { post: httpOperation(`createJournal${action}`, "JournalSavedDraft", "JournalSave") },
       ]),
     ),
   },

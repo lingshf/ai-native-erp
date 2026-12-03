@@ -102,6 +102,30 @@ test("on-demand OpenAPI artifact exactly matches every generated DTO and rejects
   }
 });
 
+// AI-10 (D870): every route answering a saved journal draft publishes its required `aiFilled`.
+test("journal draft responses declare the required aiFilled label; preview input stays strict", () => {
+  const { paths, components } = openApiDocument as unknown as {
+    paths: Record<string, Record<string, { operationId: string; responses: object }>>;
+    components: { schemas: Record<string, { properties: object; required?: string[] }> };
+  };
+  const operations = Object.values(paths).flatMap((path) => Object.values(path));
+  const drafts = operations.filter(({ operationId }) =>
+    /^(createJournalDraft|getJournalDraft|saveJournalDraft|createJournal(reverse|replace|reclassify))$/u.test(
+      operationId,
+    ),
+  );
+  assert.equal(drafts.length, 6);
+  for (const { operationId, responses } of drafts)
+    for (const [status, response] of Object.entries(responses).filter(([code]) => code < "300")) {
+      const ref: string = response.content["application/json"].schema.$ref;
+      const schema = components.schemas[ref.split("/").at(-1) ?? ""];
+      assert.ok(schema.required?.includes("aiFilled"), `${operationId} ${status}`);
+      assert.deepEqual(schema.properties.aiFilled, { type: "boolean" });
+    }
+  const preview = components.schemas.JournalPreviewRequest.properties as Record<string, unknown>;
+  assert.equal("aiFilled" in preview, false);
+});
+
 // INV-14 (D786): the exact invoice row a pre-count server sends, without the count keys.
 const preCountInvoiceRow = {
   sequence: 7,

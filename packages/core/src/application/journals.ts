@@ -74,6 +74,10 @@ function required<T>(value: T | null): T {
   if (value === null) throw new DomainError("NOT_FOUND");
   return value;
 }
+/** AI-10 (D870 ①): only an ordinary journal draft carries its stored label; derived ones never. */
+async function draftLabel(repo: MasterDataRepository, company: string, draft: JournalDraft) {
+  return draft.operation === "journal" && (await repo.journalDraftAiFilled(company, draft.id));
+}
 export class JournalService {
   private readonly store: MasterDataStore;
   private readonly tools: JournalTools;
@@ -127,7 +131,7 @@ export class JournalService {
     return this.store.read(async (repo) => {
       required(await repo.company(company));
       const draft = required(await repo.journalDraft(company, id));
-      return { ...draft, aiFilled: await repo.journalDraftAiFilled(company, id) };
+      return { ...draft, aiFilled: await draftLabel(repo, company, draft) };
     });
   }
   entry(company: string, id: string) {
@@ -161,7 +165,7 @@ export class JournalService {
       await repo.saveJournalDraft(company, saved, draft.revision, label);
       return {
         draft: saved,
-        aiFilled: label || (await repo.journalDraftAiFilled(company, saved.id)),
+        aiFilled: label || (await draftLabel(repo, company, saved)),
       };
     });
   }
@@ -305,7 +309,7 @@ export class JournalService {
       const current = await this.planFor(repo, input.company, draft, [], adapter);
       if (current.fingerprint !== input.fingerprint) journalError("fingerprint", "stale", true);
       const receipt = await this.commit(repo, current, input.idempotencyKey);
-      if (await repo.journalDraftAiFilled(input.company, input.draftId))
+      if (await draftLabel(repo, input.company, draft))
         for (const id of receipt.journalIds)
           await repo.insertAiOrigin(input.company, "journal", id, receipt.postedAt);
       await repo.deleteJournalDraft(input.company, input.draftId, input.revision);

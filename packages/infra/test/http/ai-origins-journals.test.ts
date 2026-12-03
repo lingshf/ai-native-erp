@@ -135,6 +135,19 @@ it("never labels a reversal or replacement of an AI-drafted journal, even when a
   ]);
 });
 
+it("clears the label when a labelled draft is resaved as a reversal at its current revision", async () => {
+  const api = await journalApi();
+  const [manual] = await post(api, (await save(api, await api.candidate())).draft);
+  const labelled = await save(api, await api.candidate(), true);
+  expect(labelled.aiFilled).toBe(true);
+  const { id, revision } = labelled.draft;
+  const reverse = await save(api, { ...derived("reverse", manual, []), id, revision }, true);
+  expect(reverse.aiFilled).toBe(false);
+  expect((await api.call("GET", `/drafts/${id}?company=${company}`)).body.aiFilled).toBe(false);
+  const outputs = await post(api, reverse.draft);
+  expect(await labels(api, outputs)).toEqual(outputs.map(() => [false, false]));
+});
+
 it("rejects aiFilled on the strict preview request", async () => {
   const api = await journalApi();
   const draft = await api.candidate();

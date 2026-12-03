@@ -27,7 +27,8 @@ export function journalDraftStore(
       );
       return Number(rows[0]?.ai_filled) === 1;
     },
-    // AI-10 (D870): saving with `aiFilled` sets the label; a later save never clears it.
+    // AI-10 (D870): saving with `aiFilled` sets the label and a later ordinary save keeps it; a
+    // resave as a reversal or replacement clears it, since derived output is never labelled.
     async saveJournalDraft(company, draft, expected, aiFilled = false) {
       const values = [
         draft.revision,
@@ -48,8 +49,13 @@ export function journalDraftStore(
       else if (
         (
           await db.query(
-            "UPDATE journal_drafts SET revision=?,source_ref=?,accounting_date=?,memo=?,operation=?,data=?,ai_filled=max(ai_filled,?) WHERE company_id=? AND id=? AND revision=? RETURNING id",
-            [...values, expected],
+            "UPDATE journal_drafts SET revision=?,source_ref=?,accounting_date=?,memo=?,operation=?,data=?,ai_filled=CASE WHEN ? THEN max(ai_filled,?) ELSE 0 END WHERE company_id=? AND id=? AND revision=? RETURNING id",
+            [
+              ...values.slice(0, 6),
+              Number(draft.operation === "journal"),
+              ...values.slice(6),
+              expected,
+            ],
           )
         ).length !== 1
       )
