@@ -31,7 +31,13 @@ const linkyAnswer =
   "先结 [2026-01](/period-close?company=M&month=2026-01)，见 https://example.test/x";
 const reply = (value: unknown) => new Response(JSON.stringify(value));
 
-function serve(items: CloseChecklistDto["items"]) {
+type PeriodsReply = (url: URL) => unknown;
+const onePeriod: PeriodsReply = () => ({
+  items: [{ month: "2026-02", status: "open", revision: 1 }],
+  nextCursor: null,
+});
+
+function serve(items: CloseChecklistDto["items"], periods = onePeriod) {
   const preview = (body: { revision: number; commandId: string }): ClosePreviewDto => ({
     company: "M",
     month: "2026-02",
@@ -49,11 +55,7 @@ function serve(items: CloseChecklistDto["items"]) {
   const fetcher = vi.fn<typeof fetch>(async (path, init) => {
     const url = new URL(String(path), "http://localhost");
     if (url.pathname === "/api/v1/companies") return reply({ items: [company], nextCursor: null });
-    if (url.pathname === "/api/v1/periods")
-      return reply({
-        items: [{ month: "2026-02", status: "open", revision: 1 }],
-        nextCursor: null,
-      });
+    if (url.pathname === "/api/v1/periods") return reply(periods(url));
     if (url.pathname.endsWith("/close-preview"))
       return reply(preview(JSON.parse(String(init?.body))));
     if (url.pathname === "/api/v1/periods/close-checklist")
@@ -124,4 +126,67 @@ it("follows a checklist link to the page that resolves the blocker", async () =>
   expect(card.getByText("2")).toBeTruthy();
   fireEvent.click(drafts);
   await waitFor(() => expect(window.location.hash).toBe("#/journals?company=M"));
+});
+
+it("cold-opens a prior-period link on the second page and pages no further (AC3)", async () => {
+  const closed = Array.from({ length: 100 }, (_, index) => ({
+    month: `${2010 + Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`,
+    status: "closed" as const,
+    revision: 2,
+  }));
+  const later = ["2018-05", "2018-06"].map((month) => ({ month, status: "open", revision: 1 }));
+  const fetcher = serve(threeItems, (url) =>
+    url.searchParams.get("cursor") === "2018-04"
+      ? { items: later, nextCursor: "2018-06" }
+      : { items: closed, nextCursor: "2018-04" },
+  );
+  prefer("en", false);
+  window.history.replaceState(null, "", "/#/period-close?company=M&month=2018-05");
+  render(<App />);
+  fireEvent.click(await screen.findByRole("button", { name: "Preview close" }));
+  await waitFor(() =>
+    expect(fetcher.mock.calls.some(([path]) => String(path).endsWith("/close-preview"))).toBe(true),
+  );
+  const previewed = fetcher.mock.calls.find(([path]) => String(path).endsWith("/close-preview"));
+  expect(String(previewed?.[0])).toContain("2018-05");
+  const listed = fetcher.mock.calls
+    .map(([path]) => new URL(String(path), "http://localhost"))
+    .filter((url) => url.pathname === "/api/v1/periods");
+  expect(listed.map((url) => url.searchParams.get("cursor"))).toEqual([null, "2018-04"]);
+});
+
+it("stops paging at the cap and says the linked month was not found", async () => {
+  const fetcher = serve(threeItems, (url) => {
+    const page = Number(url.searchParams.get("cursor")?.slice(0, 4) ?? 1900);
+    const items = Array.from({ length: 100 }, (_, index) => ({
+      month: `${page + 1 + index}-01`,
+      status: "closed" as const,
+      revision: 2,
+    }));
+    return { items, nextCursor: `${page + 100}-01` };
+  });
+  prefer("en", false);
+  window.history.replaceState(null, "", "/#/period-close?company=M&month=9000-01");
+  render(<App />);
+  expect(await screen.findByText(/^Invalid selection\./u, {}, { timeout: 5000 })).toBeTruthy();
+  const listed = () =>
+    fetcher.mock.calls.filter(([path]) => String(path).startsWith("/api/v1/periods?"));
+  await waitFor(() => expect(listed()).toHaveLength(10));
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(listed()).toHaveLength(10);
+  expect(screen.queryByRole("button", { name: "Preview close" })).toBeNull();
+});
+
+it("stops paging when a later page fails", async () => {
+  const fetcher = serve(threeItems, (url) => {
+    if (url.searchParams.has("cursor")) throw new TypeError("Lost page");
+    return { items: [{ month: "2026-02", status: "open", revision: 1 }], nextCursor: "2026-02" };
+  });
+  prefer("en", false);
+  window.history.replaceState(null, "", "/#/period-close?company=M&month=2026-05");
+  render(<App />);
+  expect(await screen.findByRole("button", { name: "Retry" })).toBeTruthy();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  const listed = fetcher.mock.calls.filter(([path]) => String(path).startsWith("/api/v1/periods?"));
+  expect(listed).toHaveLength(2);
 });

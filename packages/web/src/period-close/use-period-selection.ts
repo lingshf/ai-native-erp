@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -9,6 +9,9 @@ import {
 } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 import { activeCompany } from "../companies/company-switcher.tsx";
+
+/** Months the list may page through to reach a linked month (ten pages), past any real ledger. */
+const LINK_MONTH_CAP = 1000;
 
 function useCompanyPeriods(params: URLSearchParams) {
   const companies = useInfiniteQuery({
@@ -37,13 +40,24 @@ function useCompanyPeriods(params: URLSearchParams) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const months = periods.data?.pages.flatMap((page) => page.items) ?? [];
+  const linked = params.get("month");
   const period = months.find(
     (item) =>
       item.month ===
-      (params.get("month") ??
-        months.find((row) => row.status === "open")?.month ??
-        months.at(-1)?.month),
+      (linked ?? months.find((row) => row.status === "open")?.month ?? months.at(-1)?.month),
   );
+  // A deep link's month can lie past the loaded pages: page on until it appears, capped.
+  useEffect(() => {
+    if (
+      linked &&
+      !period &&
+      periods.hasNextPage &&
+      !periods.isFetching &&
+      !periods.error &&
+      months.length < LINK_MONTH_CAP
+    )
+      void periods.fetchNextPage();
+  });
   return { companies, items, company, periods, months, period };
 }
 
