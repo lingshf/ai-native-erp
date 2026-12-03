@@ -21,6 +21,8 @@ export function useInvoiceEntryState(company: CompanyDto, onGuard: (guard: Guard
   const [draft, setDraft] = useState(() => saved?.draft ?? blankDraft());
   const [documentId, setDocumentId] = useState(() => saved?.documentId ?? crypto.randomUUID());
   const [dirty, setDirty] = useState(saved?.dirty ?? false);
+  // AI-10 (D870): the document id an AI hand-off filled; any new document id leaves it behind.
+  const [aiOrigin, setAiOrigin] = useState<string | null>(null);
   const [preview, setPreview] = useState<PreviewState | null>(null);
   const [pending, setPending] = useState<Pending | null>(saved?.pending ?? null);
   const [busy, setBusy] = useState(false);
@@ -49,6 +51,8 @@ export function useInvoiceEntryState(company: CompanyDto, onGuard: (guard: Guard
     setDocumentId,
     dirty,
     setDirty,
+    aiOrigin,
+    setAiOrigin,
     preview,
     setPreview,
     pending,

@@ -88,6 +88,7 @@ export function detail(options: Options = {}): TradeInvoiceDetailDto {
     revision: 1,
   };
   return tradeInvoiceDetailSchema.parse({
+    aiFilled: false,
     actions: options.actions ?? [],
     settlements: options.settlements ?? [],
     document: {
@@ -193,6 +194,7 @@ export const row = (value: TradeInvoiceDetailDto) => ({
   journalId,
   orderId: value.document.orderId,
   cursor: "1",
+  aiFilled: false,
 });
 
 export const detailPath = `/api/v1/trade/invoices/${documentId}?company=DEFAULT`;

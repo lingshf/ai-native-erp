@@ -86,6 +86,7 @@ export default function OrderAiFill(props: {
     fill: ({ command }) => {
       entry.setDraft(draftFromCommand(command, company));
       entry.setDirty(true);
+      entry.setAiOrigin(true);
       entry.setPreview(null);
       entry.setFailure(null);
       entry.setSaved(null);

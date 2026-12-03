@@ -48,6 +48,7 @@ export default function InvoiceAiFill(props: { entry: InvoiceEntryContext; langu
       const documentId = crypto.randomUUID();
       entry.setDraft(draftFromCommand(command));
       entry.setDocumentId(documentId);
+      entry.setAiOrigin(documentId);
       entry.setDirty(true);
       entry.setPreview(null);
       entry.setError(null);

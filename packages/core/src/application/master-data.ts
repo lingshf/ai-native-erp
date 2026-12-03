@@ -21,6 +21,7 @@ import {
 } from "@erp/core/domain";
 import type { DimensionRepository } from "./dimensions.ts";
 import type { JournalRepository } from "./journals.ts";
+import type { AiOriginRepository } from "./ai-origins.ts";
 import type { BusinessRepository } from "./business-events.ts";
 import type { ReportRepository } from "./reports.ts";
 import type { ManagementAccountingRepository } from "./management-accounting/actuals.ts";
@@ -54,6 +55,7 @@ export interface PeriodChangeCommand {
 export interface MasterDataRepository
   extends DimensionRepository,
     JournalRepository,
+    AiOriginRepository,
     BusinessRepository,
     ReportRepository,
     ManagementAccountingRepository,

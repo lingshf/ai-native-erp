@@ -38,6 +38,7 @@ function discard(entry: QuoteEntryContext) {
   if (entry.busy || !window.confirm(entry.t("tord.discardConfirm"))) return;
   entry.setDraft(blankQuoteDraft(entry.businessDay));
   entry.setDirty(false);
+  entry.setAiOrigin(false);
   entry.setFailure(null);
   entry.setPreview(null);
 }
@@ -88,12 +89,14 @@ async function save(entry: QuoteEntryContext, event: FormEvent) {
   entry.setWorking("save");
   entry.setFailure(null);
   try {
-    const body = { method: "POST", body: command } as const;
+    const aiFilled = entry.aiOrigin && { aiFilled: true };
+    const body = { method: "POST", body: { ...command, ...aiFilled } } as const;
     const quote = await masterRequest("/api/v1/trade/quotes", tradeQuoteSchema, body);
     entry.setSaved(quote);
     entry.setPreview(null);
     entry.setDraft(blankQuoteDraft(entry.businessDay));
     entry.setDirty(false);
+    entry.setAiOrigin(false);
     void entry.client.resetQueries({ queryKey: quoteListKey(entry.company.code) });
     entry.onSaved(quote);
   } catch (error) {

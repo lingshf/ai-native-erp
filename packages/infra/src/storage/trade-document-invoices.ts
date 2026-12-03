@@ -12,8 +12,14 @@ import {
 } from "./trade-document-invoice-posting.ts";
 import { refreshTradeOrderInvoicing } from "./trade-document-order-invoicing.ts";
 import { documentLineRow, int, json, optional, str } from "./trade-document-rows.ts";
+import { aiFilled, aiFilledColumn } from "./ai-origins.ts";
 import type { Connection } from "./types.ts";
 
+const invoiceAiFilled = aiFilledColumn(
+  "tradeInvoice",
+  "trade_documents.company_id",
+  "trade_documents.document_id",
+);
 // TINV-05: one statement per invoice-list page, newest sequence first. The text is assembled only
 // from fixed fragments chosen by which filters are present; every value is bound. With a party the
 // statement SEARCHes trade_documents_party (company_id, party_id, sequence), already in sequence
@@ -23,7 +29,7 @@ export function tradeDocumentPageStatement(
   company: string,
   query: TradeInvoiceListQuery,
 ): { readonly sql: string; readonly values: readonly (string | number)[] } {
-  let sql = `SELECT sequence,document_id,side,party_id,external_no,accounting_date,document_date,due_date,po_match,gross_minor,currency,journal_id,order_id FROM trade_documents INDEXED BY ${query.party === undefined ? "trade_documents_company" : "trade_documents_party"} WHERE company_id=?`;
+  let sql = `SELECT sequence,document_id,side,party_id,external_no,accounting_date,document_date,due_date,po_match,gross_minor,currency,journal_id,order_id,${invoiceAiFilled} FROM trade_documents INDEXED BY ${query.party === undefined ? "trade_documents_company" : "trade_documents_party"} WHERE company_id=?`;
   const values: (string | number)[] = [company];
   const add = (fragment: string, value: string | number | undefined) => {
     if (value === undefined) return;
@@ -137,6 +143,7 @@ export function tradeInvoiceRecords(
         journalId: str(row.journal_id),
         orderId: optional(row.order_id),
         cursor: String(int(row.sequence)),
+        aiFilled: aiFilled(row),
       }));
       return {
         items,

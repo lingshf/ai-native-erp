@@ -105,6 +105,7 @@ import {
 import { FxError } from "./fx-errors.ts";
 import type { JournalPreview, JournalService, JournalTools } from "./journals.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
+import { recordAiOrigin, withAiOrigin, type AiLabelled } from "./ai-origins.ts";
 
 export type OpenItemWithStock = OpenItem & { readonly stockLines: readonly string[] };
 export interface OpenItemQuery extends PageQuery {
@@ -236,7 +237,7 @@ export interface TradeDocumentRepository {
   latestSettlementDate(company: string, itemId: string): Promise<string>;
 }
 export interface TradeOrderInvoicing {
-  readonly order: TradeOrder;
+  readonly order: AiLabelled<TradeOrder>;
   readonly invoiced: readonly {
     readonly lineId: string;
     readonly invoicedQuantity: string;
@@ -259,6 +260,7 @@ export interface TradeInvoicePreview {
   readonly fx?: TradeFxInvoiceAmounts;
 }
 export interface TradeInvoiceDetail {
+  readonly aiFilled: boolean;
   readonly actions: readonly TradeActionRecord[];
   readonly document: Omit<TradeDocumentRecord, "snapshot"> & { fx?: TradeFxInvoiceAmounts };
   readonly calculation: TradeCalculation;
@@ -779,18 +781,21 @@ export class TradeDocumentService {
     });
   }
 
-  async createOrder(command: TradeOrderCommand): Promise<TradeOrder> {
+  async createOrder(command: TradeOrderCommand, aiFilled = false): Promise<AiLabelled<TradeOrder>> {
     checkedTradeOrder(command);
     const commandHash = this.orderHash(command);
+    const { company, orderId } = command;
     return this.store.write(async (repo) => {
-      const currency = await this.currency(repo, command.company, command.currency);
-      const existing = await repo.tradeOrder(command.company, command.orderId);
+      const currency = await this.currency(repo, company, command.currency);
+      const existing = await repo.tradeOrder(company, orderId);
       if (existing) {
         if (existing.commandHash !== commandHash) tradeDocumentError("orderId", "duplicate", true);
-        return existing;
+        return withAiOrigin(repo, company, "tradeOrder", orderId, existing);
       }
       const calculation = await this.calculateOrder(repo, command, currency);
-      return this.insertOrder(repo, command, calculation);
+      const order = await this.insertOrder(repo, command, calculation);
+      await recordAiOrigin(repo, company, "tradeOrder", orderId, order.recordedAt, aiFilled);
+      return { ...order, aiFilled };
     });
   }
 
@@ -1056,6 +1061,15 @@ export class TradeDocumentService {
         },
       };
       await repo.insertTradeDocument(command.company, record);
+      const { aiFilled } = input;
+      await recordAiOrigin(
+        repo,
+        command.company,
+        "tradeInvoice",
+        record.documentId,
+        record.postedAt,
+        aiFilled,
+      );
       if (prepared.fx) {
         const rows = invoiceFxRows(record, prepared.fx, preview.journal);
         await repo.insertFxTradeAmounts(command.company, rows);
@@ -1099,6 +1113,7 @@ export class TradeDocumentService {
       const { snapshot, ...document } = record;
       const fx = snapshot.receipt.fx;
       return {
+        aiFilled: await repo.aiOrigin(company, "tradeInvoice", documentId),
         actions: await repo.tradeItemActions(company, documentId),
         document: { ...document, ...(fx && { fx }) },
         calculation: snapshot.calculation,
@@ -1109,10 +1124,13 @@ export class TradeDocumentService {
       };
     });
   }
-  async order(company: string, orderId: string): Promise<TradeOrder> {
+  async order(company: string, orderId: string): Promise<AiLabelled<TradeOrder>> {
     checkedCode(company);
     checkedCode(orderId);
-    return this.store.read(async (repo) => required(await repo.tradeOrder(company, orderId)));
+    return this.store.read(async (repo) => {
+      const order = required(await repo.tradeOrder(company, orderId));
+      return withAiOrigin(repo, company, "tradeOrder", orderId, order);
+    });
   }
   /**
    * TINV-01: invoiced quantity per order line from the same tradeOrderInvoiced used by matching.
@@ -1133,7 +1151,7 @@ export class TradeDocumentService {
         ).map((row) => [row.orderLineId, row]),
       );
       return {
-        order,
+        order: await withAiOrigin(repo, company, "tradeOrder", orderId, order),
         invoiced: order.lines.map((line) => {
           const row = invoiced.get(line.lineId);
           return {

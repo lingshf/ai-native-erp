@@ -38,10 +38,15 @@ export const tradeOrderCommandSchema = z.strictObject({
   ...orderHeader,
   lines: lines(z.strictObject(orderLineInput)),
 });
+/** AI-10 (D870): the save request; `aiFilled` is split off before the command is hashed. */
+export const tradeOrderSaveSchema = tradeOrderCommandSchema.extend({
+  aiFilled: z.boolean().optional(),
+});
 export const tradeOrderSchema = z.strictObject({
   ...orderHeader,
   commandHash: fingerprint,
   recordedAt: z.iso.datetime({ precision: 3 }),
+  aiFilled: z.boolean(),
   lines: lines(
     z.strictObject({
       ...orderLineInput,
@@ -114,6 +119,8 @@ export const tradeInvoiceConfirmSchema = z.strictObject({
   confirmation: z.literal("POST"),
   /** FX-05: required on a foreign-currency invoice, taken from the preview's `fx.rate`. */
   rate: fxRate.optional(),
+  /** AI-10 (D870): the user-reported "AI drafted" label, outside the command and fingerprint. */
+  aiFilled: z.boolean().optional(),
 });
 /** FX-05 (fx design §5.2): the accounting-currency amounts of a foreign invoice or credit note. */
 const fxTotals = {
@@ -523,6 +530,7 @@ const documentLine = z.strictObject({
   matchStatus: poMatch,
 });
 export const tradeInvoiceDetailSchema = z.strictObject({
+  aiFilled: z.boolean(),
   actions: tradeActionListSchema,
   settlements: z.array(tradeSettlementReceiptSchema),
   document: z.strictObject({
@@ -604,6 +612,7 @@ export const tradeInvoicePageSchema = z.strictObject({
         journalId: id,
         orderId: companyCodeSchema.nullable(),
         cursor: z.string().regex(/^[1-9]\d{0,15}$/u),
+        aiFilled: z.boolean(),
       }),
     )
     .max(500),
@@ -646,6 +655,7 @@ export const tradeOrderPageSchema = z.strictObject({
         tax: minor,
         gross: minor,
         invoicing: tradeOrderInvoicingStatusSchema,
+        aiFilled: z.boolean(),
       }),
     )
     .max(500),

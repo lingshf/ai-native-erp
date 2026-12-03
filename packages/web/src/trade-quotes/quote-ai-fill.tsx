@@ -28,6 +28,7 @@ export default function QuoteAiFill(props: {
         lines: linesFromCommand(command.lines),
       });
       entry.setDirty(true);
+      entry.setAiOrigin(true);
       entry.setPreview(null);
       entry.setFailure(null);
       entry.setSaved(null);

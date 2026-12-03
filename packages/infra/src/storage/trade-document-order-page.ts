@@ -1,9 +1,10 @@
 import type { TradeOrderListQuery } from "@erp/core/application";
+import { aiFilledColumn } from "./ai-origins.ts";
 
 type PageDriver = "o" | "s";
 // `driver` is the alias whose (company_id, order_id) drives the page: the keyset and its order.
 const tradeOrderPageSelect = (from: string, driver: PageDriver = "o") =>
-  `SELECT o.order_id,o.side,o.party_id,o.order_date,o.currency,o.price_includes_tax,o.rounding_mode,o.recorded_at,s.status AS invoicing,count(*) AS line_count,sum(l.net_minor) AS net_minor,sum(l.tax_minor) AS tax_minor,sum(l.gross_minor) AS gross_minor FROM ${from} JOIN trade_order_lines l ON l.company_id=o.company_id AND l.order_id=o.order_id WHERE ${driver}.company_id=?`;
+  `SELECT o.order_id,o.side,o.party_id,o.order_date,o.currency,o.price_includes_tax,o.rounding_mode,o.recorded_at,s.status AS invoicing,${aiFilledColumn("tradeOrder", "o.company_id", "o.order_id")},count(*) AS line_count,sum(l.net_minor) AS net_minor,sum(l.tax_minor) AS tax_minor,sum(l.gross_minor) AS gross_minor FROM ${from} JOIN trade_order_lines l ON l.company_id=o.company_id AND l.order_id=o.order_id WHERE ${driver}.company_id=?`;
 const tradeOrderPageOrder = (driver: PageDriver = "o") =>
   ` GROUP BY ${driver}.order_id ORDER BY ${driver}.order_id LIMIT ?`;
 // TORD-06: the stored status joined on its primary key (one row per order). CROSS JOIN keeps the

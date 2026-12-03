@@ -214,6 +214,7 @@ async function postInvoice(entry: InvoiceEntryContext, request: Pending) {
         idempotencyKey: request.key,
         confirmation: "POST",
         ...(request.rate && { rate: request.rate }),
+        ...(request.aiFilled && { aiFilled: true }),
       },
     });
     entry.setReceipt(value);
@@ -247,6 +248,7 @@ function confirmInvoice(entry: InvoiceEntryContext) {
     fingerprint: preview.value.fingerprint,
     key: crypto.randomUUID(),
     ...(rate && { rate: { validFrom: rate.validFrom, version: rate.version } }),
+    ...(entry.aiOrigin === documentId && { aiFilled: true }),
   };
   // D7: the original envelope must be durable before the request can reach the server.
   if (!storeSaved(company.code, { draft, documentId, dirty, pending: request })) {

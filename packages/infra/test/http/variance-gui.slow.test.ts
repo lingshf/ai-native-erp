@@ -19,7 +19,13 @@ import {
   visible,
 } from "../support/business-events-gui.ts";
 import { snapshotCompanyDb, watchCommits } from "../support/company-db-snapshot.ts";
-import { type Call, httpCall, migrateFile } from "../support/textbook-http.ts";
+import {
+  type Call,
+  expectOneAiDraftedSince,
+  httpCall,
+  journalLabels,
+  migrateFile,
+} from "../support/textbook-http.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
 import {
@@ -137,6 +143,7 @@ test("AC8/AC9: MA-2 fills an unsaved journal, no write until Save, posts; AI int
       varianceDate,
     );
     assert.deepEqual(state(), baseline, "filling the candidate must not write");
+    const labels = await journalLabels(call, COMPANY);
     await button(page, t("journal.save")).click();
     await visible(page.getByRole("status").filter({ hasText: t("journal.saved") }));
     const saved = state();
@@ -149,6 +156,7 @@ test("AC8/AC9: MA-2 fills an unsaved journal, no write until Save, posts; AI int
       /^\/api\/v1\/journals\/confirm$/u,
     );
     await expectMa2Trial(call, COMPANY);
+    await expectOneAiDraftedSince(call, COMPANY, labels);
 
     await loadMa2(page, "zh");
     const answer = await interpret(page, "zh");

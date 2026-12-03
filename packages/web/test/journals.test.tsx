@@ -295,6 +295,7 @@ describe("journal editor", () => {
                     memo: saved!.memo,
                     operation: "journal",
                     revision: null,
+                    aiFilled: false,
                   },
                 ]
               : [],
@@ -360,7 +361,7 @@ describe("journal editor", () => {
         if (body?.draft) {
           writes++;
           saved = { ...body.draft, revision: body.draft.revision + 1 };
-          return response(saved);
+          return response({ ...saved, aiFilled: false });
         }
         if (!saved) throw new Error("Missing saved mock journal");
         const entry: JournalEntryDto = {
@@ -375,6 +376,7 @@ describe("journal editor", () => {
           operation: "journal",
           postedAt: "2026-01-15T10:00:00.000Z",
           fingerprint: "a".repeat(64),
+          aiFilled: false,
         };
         return response({ entry, chain: [], businessEventId: eventOwned ? saved!.id : null });
       }),
@@ -545,6 +547,7 @@ describe("journal editor", () => {
               memo: "",
               operation: "journal",
               revision: 1,
+              aiFilled: false,
             })),
             nextCursor: second ? null : id(100),
           });
@@ -580,7 +583,7 @@ describe("journal editor", () => {
           const body = JSON.parse(String(options.body));
           saved = { ...body.draft, revision: body.draft.revision + 1 };
         }
-        return response(saved);
+        return response({ ...saved, aiFilled: false });
       }),
     );
     render(<App />);

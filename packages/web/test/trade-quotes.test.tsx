@@ -82,6 +82,7 @@ const quoteOf = (
   orderId,
   status,
   commandHash: "c".repeat(64),
+  aiFilled: false,
   lines: [line],
 });
 type Quote = ReturnType<typeof quoteOf>;
@@ -102,6 +103,7 @@ const orderOf = (orderId: string, orderDate: string) => ({
   rounding: "line",
   commandHash: "d".repeat(64),
   recordedAt: "2026-04-01T08:00:00.000Z",
+  aiFilled: false,
   lines: [line],
 });
 

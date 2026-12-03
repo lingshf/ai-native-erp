@@ -244,6 +244,7 @@ describe("trade orders", () => {
     tax: 0,
     gross,
     invoicing,
+    aiFilled: false,
   });
   const listTable = () => screen.findByRole("table", { name: t("tord.list") });
 

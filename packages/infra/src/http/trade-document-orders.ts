@@ -7,6 +7,7 @@ import {
   tradeOrderListQuerySchema,
   tradeOrderPageSchema,
   tradeOrderPreviewSchema,
+  tradeOrderSaveSchema,
   tradeOrderSchema,
 } from "@erp/core/contracts";
 import type { LocalFinanceBoundary } from "./legacy.ts";
@@ -38,7 +39,8 @@ export function registerOrderEntryRoutes(
         }),
       );
     }
-    const order = await app.createOrder(parse(tradeOrderCommandSchema, request.body));
+    const { aiFilled, ...command } = parse(tradeOrderSaveSchema, request.body);
+    const order = await app.createOrder(command, aiFilled);
     return reply.code(201).send(tradeOrderSchema.parse(order));
   });
   server.all("/api/v1/trade/orders/preview", async (request, reply) => {

@@ -24,6 +24,8 @@ export function useJournalState(initialEntryId: string | null) {
     [busy, setBusy] = useState(false),
     [uncertain, setUncertain] = useState(false),
     [deleting, setDeleting] = useState(false);
+  // AI-10 (D870): the id of the draft taken from an AI hand-off, until it is saved or left.
+  const [aiOrigin, setAiOrigin] = useState<string | null>(null);
   return {
     status,
     setStatus,
@@ -49,6 +51,8 @@ export function useJournalState(initialEntryId: string | null) {
     setUncertain,
     deleting,
     setDeleting,
+    aiOrigin,
+    setAiOrigin,
   };
 }
 export type JournalState = ReturnType<typeof useJournalState>;

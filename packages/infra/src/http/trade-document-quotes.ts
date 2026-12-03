@@ -10,6 +10,7 @@ import {
   tradeQuoteConvertBodySchema,
   tradeQuoteListQuerySchema,
   tradeQuotePageSchema,
+  tradeQuoteSaveSchema,
   tradeQuoteSchema,
 } from "@erp/core/contracts";
 import type { LocalFinanceBoundary } from "./legacy.ts";
@@ -40,7 +41,8 @@ export function registerTradeQuoteRoutes(
       });
       return tradeQuotePageSchema.parse(page);
     }
-    const quote = await app.createQuote(parse(tradeQuoteCommandSchema, request.body));
+    const { aiFilled, ...command } = parse(tradeQuoteSaveSchema, request.body);
+    const quote = await app.createQuote(command, aiFilled);
     return reply.code(201).send(tradeQuoteSchema.parse(quote));
   });
   server.all("/api/v1/trade/quotes/preview", async (request, reply) => {

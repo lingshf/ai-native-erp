@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { tradeQuotePageSchema } from "@erp/core/contracts/trade-quotes";
@@ -13,6 +14,8 @@ import {
   quoteListKey,
   quoteStatusTone,
 } from "./quote-model.ts";
+
+const AiDrafted = lazy(() => import("../ai-drafted.tsx"));
 
 /** The company's quote pages (100 rows each, by quote number) and their rows in load order. */
 function useQuoteRows(company: string) {
@@ -35,9 +38,15 @@ export function QuoteStatusBadge({ t, quote }: { t: QT; quote: Pick<QuoteRow, "s
   return <Badge tone={quoteStatusTone[quote.status]}>{t(`tquo.status.${quote.status}`)}</Badge>;
 }
 
-type QuoteTableProps = { t: QT; money: Money; rows: QuoteRow[]; onOpen: (quoteId: string) => void };
+type QuoteTableProps = {
+  language: Preferences["language"];
+  t: QT;
+  money: Money;
+  rows: QuoteRow[];
+  onOpen: (quoteId: string) => void;
+};
 
-function QuoteTable({ t, money, rows, onOpen }: QuoteTableProps) {
+function QuoteTable({ language, t, money, rows, onOpen }: QuoteTableProps) {
   const columns = ["tquo.quoteId", "tquo.customer", "tquo.quoteDate", "tquo.validUntil"] as const;
   return (
     <div className="grid-wrap">
@@ -62,6 +71,11 @@ function QuoteTable({ t, money, rows, onOpen }: QuoteTableProps) {
           {rows.map((row) => (
             <tr key={row.quoteId}>
               <td>
+                {row.aiFilled && (
+                  <Suspense fallback={null}>
+                    <AiDrafted language={language} mark />
+                  </Suspense>
+                )}
                 <button type="button" className="cell-link" onClick={() => onOpen(row.quoteId)}>
                   {row.quoteId}
                 </button>
@@ -101,7 +115,9 @@ export function QuoteList({ company, language, money, t, onOpen }: QuoteListProp
       {page.isPending && <p role="status">{label(language, "master.loading")}</p>}
       {page.isError && <OrderListFailure language={language} onRetry={() => void page.refetch()} />}
       {page.isSuccess && rows.length === 0 && <p className="empty-state">{t("tquo.listEmpty")}</p>}
-      {rows.length > 0 && <QuoteTable t={t} money={money} rows={rows} onOpen={onOpen} />}
+      {rows.length > 0 && (
+        <QuoteTable language={language} t={t} money={money} rows={rows} onOpen={onOpen} />
+      )}
       {page.hasNextPage && (
         <OrderListMore
           language={language}

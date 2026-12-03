@@ -74,6 +74,7 @@ const savedOrder = {
   rounding: "line",
   commandHash: "b".repeat(64),
   recordedAt: "2026-04-01T08:00:00.000Z",
+  aiFilled: false,
   lines: [
     {
       lineId: "L1",

@@ -27,6 +27,7 @@ import { createSqliteStorage } from "../src/storage/index.ts";
 import { createMasterDataStore } from "../src/storage/master-data.ts";
 import { tradeOrderPageStatement, tradeOrderStatuses } from "../src/storage/trade-documents.ts";
 import { SqliteExecutor } from "../src/workers/executor.ts";
+import { labelHalf } from "./ai-origin-seed.ts";
 
 const orders = 10_000;
 const warmups = 10;
@@ -132,6 +133,7 @@ async function seed(filename: string) {
           status.run(invoicingOf(index), orderId(index));
       })();
     }
+    assert.equal(labelHalf(db, "tradeOrder"), Math.floor(orders / 2));
   } finally {
     db.close();
   }

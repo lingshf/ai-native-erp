@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode, lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import {
@@ -18,6 +18,8 @@ import { InvoiceFxSummary, useFxEntry } from "./trade-fx/fx-lazy.tsx";
 import { Badge, MessageBar, TeachingTip } from "./ui/components/index.tsx";
 import { openItemTone, poMatchTone } from "./trade-invoice-status.ts";
 import { formatDecimal } from "./decimal-format.ts";
+
+const AiDrafted = lazy(() => import("./ai-drafted.tsx"));
 
 type Key = Exclude<LabelKey, "shell.httpError"> | TradeInvoiceDetailKey;
 type T = (key: Key) => string;
@@ -115,6 +117,11 @@ export function TradeInvoiceDetail({
     >
       <header className="tinv-detail-head">
         <h3>{title}</h3>
+        {detail.data?.aiFilled && (
+          <Suspense fallback={null}>
+            <AiDrafted language={preferences.language} />
+          </Suspense>
+        )}
         <button type="button" className="btn btn-secondary" onClick={close}>
           {t("tinv.detail.close")}
         </button>

@@ -6,7 +6,7 @@ import { performance, monitorEventLoopDelay } from "node:perf_hooks";
 import Database from "better-sqlite3";
 import { DimensionService, JournalService, MasterDataService } from "@erp/core/application";
 import {
-  journalDraftSchema,
+  journalSavedDraftSchema,
   journalPreviewSchema,
   journalReceiptSchema,
   journalPageSchema,
@@ -75,12 +75,14 @@ export async function journalBenchmark() {
       if (!parsed.success) throw new Error("Invalid journal benchmark response contract");
       return parsed.data;
     }
-    const previews: number[] = [],
+    const saves: number[] = [],
+      previews: number[] = [],
       confirms: number[] = [];
     lag.enable();
     for (let sample = 0; sample < 110; sample++) {
       const id = randomUUID();
-      const draft = await post(
+      let start = performance.now();
+      const { aiFilled, ...draft } = await post(
         "drafts",
         {
           company: "DEFAULT",
@@ -102,10 +104,14 @@ export async function journalBenchmark() {
               suspense: null,
             })),
           },
+          // AI-10 (D870): half the drafts carry the AI label, so it is in the saves, posts and list.
+          ...(sample % 2 === 0 ? { aiFilled: true } : {}),
         },
-        journalDraftSchema,
+        journalSavedDraftSchema,
       );
-      let start = performance.now();
+      const saveMs = performance.now() - start;
+      if (aiFilled !== (sample % 2 === 0)) throw new Error("Invalid journal benchmark label");
+      start = performance.now();
       const plan = await post("preview", { company: "DEFAULT", draft }, journalPreviewSchema);
       const previewMs = performance.now() - start;
       if (plan.plan.journals[0].lines.length !== 100 || plan.plan.journals[0].debit !== 5050)
@@ -126,6 +132,7 @@ export async function journalBenchmark() {
       const confirmMs = performance.now() - start;
       if (receipt.journalIds[0] !== id) throw new Error("Invalid journal benchmark receipt");
       if (sample >= 10) {
+        saves.push(saveMs);
         previews.push(previewMs);
         confirms.push(confirmMs);
       }
@@ -146,7 +153,8 @@ export async function journalBenchmark() {
       samples.sort((a, b) => a - b);
       return { p50Ms: samples[49], p95Ms: samples[94], p99Ms: samples[98] };
     };
-    const preview = percentiles(previews),
+    const save = percentiles(saves),
+      preview = percentiles(previews),
       confirm = percentiles(confirms),
       list = percentiles(reads);
     const verification = new Database(config.filename, { readonly: true });
@@ -174,6 +182,7 @@ export async function journalBenchmark() {
       dimensionsPerLine: 3,
       warmup: 10,
       samples: 100,
+      save,
       preview,
       confirm,
       list,

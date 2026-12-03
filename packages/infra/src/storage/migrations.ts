@@ -120,6 +120,7 @@ const filenames = [
   "031-company-sandbox.sql",
   "032-account-cash-flow-class.sql",
   "033-budgets.sql",
+  "034-ai-document-origins.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -140,6 +141,13 @@ export const cashFlowClassMigrationVersion =
 export const budgetMigrationVersion = filenames.indexOf("033-budgets.sql") + 1;
 /** Schema objects migration 033 adds (FAMA-08). */
 export const budgetNames: readonly string[] = ["table:ma_budget_months", "table:ma_budget_lines"];
+export const aiOriginMigrationVersion = filenames.indexOf("034-ai-document-origins.sql") + 1;
+/** Schema objects migration 034 adds (AI-10); it also adds the column `journal_drafts.ai_filled`. */
+export const aiOriginNames: readonly string[] = [
+  "table:ai_document_origins",
+  "trigger:ai_document_origins_no_update",
+  "trigger:ai_document_origins_no_delete",
+];
 const fxRevaluationVersions = {
   revaluation: fxRevaluationMigrationVersion,
   unrealizedStorage: fxUnrealizedStorageMigrationVersion,
@@ -547,6 +555,7 @@ export async function inspectSchema(
       ...fxRevaluationObjects(latest, fxRevaluationVersions, fxRevaluationNames),
       ...(latest >= companySandboxMigrationVersion ? companySandboxNames : []),
       ...(latest >= budgetMigrationVersion ? budgetNames : []),
+      ...(latest >= aiOriginMigrationVersion ? aiOriginNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");

@@ -1,6 +1,7 @@
 import type { TradeQuoteRepository } from "@erp/core/application";
 import type { TradeQuote, TradeQuoteSummary } from "@erp/core/domain";
 import { int, optional, orderLineRow, str } from "./trade-document-rows.ts";
+import { aiFilled, aiFilledColumn } from "./ai-origins.ts";
 import type { Connection, Row } from "./types.ts";
 
 type Query = Pick<Connection, "query">;
@@ -10,9 +11,11 @@ const quoteWithOrder =
   "trade_quotes q LEFT JOIN trade_quote_conversions c ON c.company_id=q.company_id AND c.quote_id=q.quote_id";
 // One statement per page; parameters are (company, cursor or "", limit + 1). Quotes always have
 // 1–100 lines, so the inner join keeps every quote.
-const quotePageSql = `SELECT q.*,c.order_id,count(*) AS line_count,sum(l.net_minor) AS net_minor,sum(l.tax_minor) AS tax_minor,sum(l.gross_minor) AS gross_minor FROM ${quoteWithOrder} JOIN trade_quote_lines l ON l.company_id=q.company_id AND l.quote_id=q.quote_id WHERE q.company_id=? AND q.quote_id>? GROUP BY q.quote_id ORDER BY q.quote_id LIMIT ?`;
+const quotePageSql = `SELECT q.*,c.order_id,${aiFilledColumn("tradeQuote", "q.company_id", "q.quote_id")},count(*) AS line_count,sum(l.net_minor) AS net_minor,sum(l.tax_minor) AS tax_minor,sum(l.gross_minor) AS gross_minor FROM ${quoteWithOrder} JOIN trade_quote_lines l ON l.company_id=q.company_id AND l.quote_id=q.quote_id WHERE q.company_id=? AND q.quote_id>? GROUP BY q.quote_id ORDER BY q.quote_id LIMIT ?`;
 
-function quoteHeaderRow(row: Row): Omit<TradeQuoteSummary, "lineCount" | "net" | "tax" | "gross"> {
+function quoteHeaderRow(
+  row: Row,
+): Omit<TradeQuoteSummary, "lineCount" | "net" | "tax" | "gross" | "aiFilled"> {
   return {
     quoteId: str(row.quote_id),
     party: str(row.party_id),
@@ -32,6 +35,7 @@ function quoteSummaryRow(row: Row): TradeQuoteSummary {
     net: int(row.net_minor),
     tax: int(row.tax_minor),
     gross: int(row.gross_minor),
+    aiFilled: aiFilled(row),
   };
 }
 

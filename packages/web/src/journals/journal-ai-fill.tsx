@@ -19,6 +19,7 @@ export default function JournalAiFill(props: {
     fill: ({ draft }) => {
       if ((journal.dirty || journal.busy) && !window.confirm(leave)) return null;
       adoptDraft(journal, draft);
+      journal.setAiOrigin(draft.id);
       return draft.id;
     },
   });

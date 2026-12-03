@@ -19,6 +19,7 @@ import { tradeInvoicePageSchema } from "@erp/core/contracts";
 import { createApi } from "../src/http/index.ts";
 import { tradeDocumentPageStatement } from "../src/storage/trade-documents.ts";
 import { SqliteExecutor } from "../src/workers/executor.ts";
+import { labelHalf } from "./ai-origin-seed.ts";
 import {
   fixtureDocumentId,
   type InvoiceListRow,
@@ -160,6 +161,12 @@ try {
   const seededAt = performance.now();
   const seeded = await seedInvoiceList(filename, parties, rows());
   assert.equal(seeded, invoices);
+  const labelling = new Database(filename);
+  try {
+    assert.equal(labelHalf(labelling, "tradeInvoice"), Math.floor(invoices / 2));
+  } finally {
+    labelling.close();
+  }
   console.info(
     JSON.stringify({
       node: process.version,

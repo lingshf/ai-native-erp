@@ -67,6 +67,12 @@ import {
   tradeSteps,
 } from "../support/trade-ledger.ts";
 
+// AI-10 (D870): every list page adds one primary-key lookup per row for its aiFilled column.
+const aiOriginPlan = [
+  "CORRELATED SCALAR SUBQUERY 1",
+  "SEARCH ao USING PRIMARY KEY (company_id=? AND document_kind=? AND document_id=?)",
+] as const;
+
 describe("trade invoices on real SQLite", () => {
   let templateDirectory: string, template: string;
   let directory: string, filename: string;
@@ -3005,6 +3011,7 @@ describe("trade invoices on real SQLite", () => {
             "SEARCH o USING PRIMARY KEY (company_id=? AND order_id>?)",
             "SEARCH s USING PRIMARY KEY (company_id=? AND order_id=?)",
             "SEARCH l USING PRIMARY KEY (company_id=? AND order_id=?)",
+            ...aiOriginPlan,
           ]);
         }
       } finally {
@@ -3258,7 +3265,7 @@ describe("trade invoices on real SQLite", () => {
             .prepare(`EXPLAIN QUERY PLAN ${statement.sql}`)
             .all(...statement.values)
             .map((row) => (row as { detail: string }).detail);
-          expect(plan).toEqual([orders, stored, lines]);
+          expect(plan).toEqual([orders, stored, lines, ...aiOriginPlan]);
         }
     } finally {
       raw.close();
@@ -3886,6 +3893,7 @@ describe("trade invoices on real SQLite", () => {
         "SEARCH o USING PRIMARY KEY (company_id=? AND order_id>?)",
         "SEARCH s USING PRIMARY KEY (company_id=? AND order_id=?)",
         "SEARCH l USING PRIMARY KEY (company_id=? AND order_id=?)",
+        ...aiOriginPlan,
       ]);
     } finally {
       raw.close();
@@ -4226,7 +4234,7 @@ describe("trade invoices on real SQLite", () => {
                 .prepare(`EXPLAIN QUERY PLAN ${statement.sql}`)
                 .all(...statement.values)
                 .map((row) => (row as { detail: string }).detail);
-              expect(detail).toEqual(plan);
+              expect(detail).toEqual([...plan, ...aiOriginPlan]);
               expect(detail.join("\n")).not.toMatch(/TEMP B-TREE/u);
             }
         } finally {
@@ -4480,7 +4488,7 @@ describe("trade invoices on real SQLite", () => {
       await counted.list("DEFAULT", { limit: 2 });
       const pageSql = statements.filter((sql) => sql.includes("FROM trade_documents"));
       expect(pageSql).toEqual([
-        "SELECT sequence,document_id,side,party_id,external_no,accounting_date,document_date,due_date,po_match,gross_minor,currency,journal_id,order_id FROM trade_documents INDEXED BY trade_documents_company WHERE company_id=? AND sequence<? ORDER BY sequence DESC LIMIT ?",
+        "SELECT sequence,document_id,side,party_id,external_no,accounting_date,document_date,due_date,po_match,gross_minor,currency,journal_id,order_id,EXISTS(SELECT 1 FROM ai_document_origins ao WHERE ao.company_id=trade_documents.company_id AND ao.document_kind='tradeInvoice' AND ao.document_id=trade_documents.document_id) AS ai_filled FROM trade_documents INDEXED BY trade_documents_company WHERE company_id=? AND sequence<? ORDER BY sequence DESC LIMIT ?",
       ]);
     } finally {
       await db.release();
@@ -4743,7 +4751,7 @@ describe("trade invoices on real SQLite", () => {
             .prepare(`EXPLAIN QUERY PLAN ${statement.sql}`)
             .all(...statement.values)
             .map((row) => (row as { detail: string }).detail);
-          expect(detail).toEqual([plan]);
+          expect(detail).toEqual([plan, ...aiOriginPlan]);
           expect(detail.join("\n")).not.toMatch(/TEMP B-TREE/u);
         }
     } finally {
@@ -4843,9 +4851,13 @@ describe("TINV-05 invoice list compatibility: unfiltered pages are byte-identica
         const bytes = Buffer.from(await response.arrayBuffer());
         expect(response.status).toBe(200);
         expect(response.headers.get("content-type")).toBe("application/json; charset=utf-8");
-        expect(bytes.length).toBe(expected.length);
-        expect(createHash("sha256").update(bytes).digest("hex")).toBe(expected.sha256);
-        expect(bytes.equals(Buffer.from(expected.body, "utf8"))).toBe(true);
+        const base = Buffer.from(expected.body, "utf8");
+        expect(base.length).toBe(expected.length);
+        expect(createHash("sha256").update(base).digest("hex")).toBe(expected.sha256);
+        // AI-10 (D870) adds the required row field aiFilled after cursor; nothing else changes.
+        const labelled = expected.body.replace(/("cursor":"\d+")\}/gu, '$1,"aiFilled":false}');
+        expect(labelled.split('"aiFilled":false').length - 1).toBe(2);
+        expect(bytes.toString("utf8")).toBe(labelled);
       }
     } finally {
       await api.close();

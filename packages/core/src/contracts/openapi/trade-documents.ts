@@ -16,6 +16,7 @@ import {
   tradeInvoicePreviewSchema,
   tradeInvoiceReceiptSchema,
   tradeOrderCommandSchema,
+  tradeOrderSaveSchema,
   tradeOrderInvoicingSchema,
   tradeOrderListQuerySchema,
   tradeOrderPageSchema,
@@ -112,7 +113,7 @@ export const tradeDocumentsOpenApi = {
       },
       post: {
         operationId: "createTradeOrder",
-        requestBody: { required: true, ...ref("TradeOrderCommand") },
+        requestBody: { required: true, ...ref("TradeOrderSave") },
         responses: {
           201: {
             description: "Immutable purchase/sales order; identical retries return it.",
@@ -229,6 +230,7 @@ export const tradeDocumentsOpenApi = {
     TradeSettlementPreview: z.toJSONSchema(tradeSettlementPreviewSchema),
     TradeSettlementReceipt: z.toJSONSchema(tradeSettlementReceiptSchema),
     TradeOrderCommand: z.toJSONSchema(tradeOrderCommandSchema),
+    TradeOrderSave: z.toJSONSchema(tradeOrderSaveSchema),
     TradeOrder: z.toJSONSchema(tradeOrderSchema),
     TradeOrderPreview: z.toJSONSchema(tradeOrderPreviewSchema),
     TradeOrderPage: z.toJSONSchema(tradeOrderPageSchema),

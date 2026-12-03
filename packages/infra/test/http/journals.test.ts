@@ -7,6 +7,7 @@ import { JournalService, MasterDataService, DimensionService } from "@erp/core/a
 import {
   errorSchema,
   journalDraftSchema,
+  journalSavedDraftSchema,
   journalPreviewSchema,
   journalReceiptSchema,
   journalDetailSchema,
@@ -75,7 +76,10 @@ it("round-trips independent dates while rejecting client-supplied adapter author
       ],
     });
     const request = { company: "DEFAULT", draft };
-    const saved = journalDraftSchema.parse((await post("drafts", request)).json());
+    const { aiFilled, ...saved } = journalSavedDraftSchema.parse(
+      (await post("drafts", request)).json(),
+    );
+    expect(aiFilled).toBe(false);
     const before = await journals.list("DEFAULT", "draft", { limit: 100 });
     const control = {
       ...saved,
@@ -233,7 +237,8 @@ it("exposes strict journal DTOs, actionable field errors, immutable methods and 
     expect(journalPageSchema.parse(list.json()).items).toEqual([]);
     const created = await post("drafts", { company: "DEFAULT", draft: bounded });
     expect(created.statusCode).toBe(201);
-    const persisted = journalDraftSchema.parse(created.json());
+    const { aiFilled, ...persisted } = journalSavedDraftSchema.parse(created.json());
+    expect(aiFilled).toBe(false);
     const edited = journalPreviewSchema.parse(
       (
         await post("preview", { company: "DEFAULT", draft: { ...persisted, memo: "Not saved" } })
@@ -243,7 +248,7 @@ it("exposes strict journal DTOs, actionable field errors, immutable methods and 
       method: "GET",
       url: `${base}/api/v1/journals/drafts/${draft.id}?company=DEFAULT`,
     });
-    expect(journalDraftSchema.parse(unchanged.json())).toEqual(persisted);
+    expect(journalSavedDraftSchema.parse(unchanged.json())).toEqual({ ...persisted, aiFilled });
     const rejectedEdit = await post("confirm", {
       company: "DEFAULT",
       draftId: persisted.id,
@@ -259,7 +264,8 @@ it("exposes strict journal DTOs, actionable field errors, immutable methods and 
       url: `${base}/api/v1/journals/drafts/${draft.id}`,
       payload: { company: "DEFAULT", draft: { ...persisted, memo: "Not saved" } },
     });
-    const resaved = journalDraftSchema.parse(saved.json());
+    const { aiFilled: resavedLabel, ...resaved } = journalSavedDraftSchema.parse(saved.json());
+    expect(resavedLabel).toBe(false);
     expect(resaved.revision).toBe(persisted.revision + 1);
     const selection = { company: "DEFAULT", draftId: draft.id, revision: resaved.revision };
     const preview = await post("preview", { company: "DEFAULT", draft: resaved });

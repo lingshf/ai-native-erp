@@ -372,6 +372,7 @@ describe("TINV-07 company in the link and the fromOrder entry", () => {
       rounding: "document",
       commandHash: fingerprint,
       recordedAt: "2026-01-10T00:00:00.000Z",
+      aiFilled: false,
       lines: [
         {
           lineId: "OL1",

@@ -1,0 +1,721 @@
+{
+  "base": "32b97ed05e73c9bfbead2d43c0aa8962b127f398",
+  "columns": {
+    "journal_entries": [
+      "sequence",
+      "company_id",
+      "id",
+      "receipt_key",
+      "source_ref",
+      "accounting_date",
+      "period",
+      "memo",
+      "kind",
+      "operation",
+      "role",
+      "posted_at",
+      "fingerprint",
+      "document_date",
+      "tax_date",
+      "import_run"
+    ],
+    "journal_lines": [
+      "company_id",
+      "entry_id",
+      "line_no",
+      "period",
+      "account_code",
+      "debit_minor",
+      "credit_minor",
+      "dimensions",
+      "evidence"
+    ],
+    "journal_drafts": [
+      "company_id",
+      "id",
+      "revision",
+      "source_ref",
+      "accounting_date",
+      "memo",
+      "operation",
+      "data"
+    ],
+    "trade_documents": [
+      "sequence",
+      "company_id",
+      "document_id",
+      "kind",
+      "side",
+      "party_id",
+      "external_no",
+      "external_no_normalized",
+      "currency",
+      "accounting_date",
+      "document_date",
+      "tax_date",
+      "due_date",
+      "order_id",
+      "po_match",
+      "exception_reason",
+      "net_minor",
+      "tax_minor",
+      "gross_minor",
+      "journal_id",
+      "receipt_key",
+      "fingerprint",
+      "command_hash",
+      "snapshot",
+      "posted_at"
+    ],
+    "trade_orders": [
+      "company_id",
+      "order_id",
+      "side",
+      "party_id",
+      "currency",
+      "order_date",
+      "price_includes_tax",
+      "rounding_mode",
+      "command_hash",
+      "recorded_at"
+    ],
+    "trade_quotes": [
+      "company_id",
+      "quote_id",
+      "party_id",
+      "currency",
+      "quote_date",
+      "valid_until",
+      "price_includes_tax",
+      "rounding_mode",
+      "command_hash",
+      "recorded_at"
+    ],
+    "open_items": [
+      "company_id",
+      "item_id",
+      "side",
+      "party_id",
+      "control_account",
+      "dimensions",
+      "currency",
+      "accounting_date",
+      "document_date",
+      "due_date",
+      "discount_date",
+      "gross_minor",
+      "net_minor",
+      "tax_minor",
+      "remaining_gross_minor",
+      "remaining_net_minor",
+      "remaining_tax_minor",
+      "status",
+      "revision"
+    ],
+    "ma_budget_months": ["company_id", "month", "revision", "recorded_at"],
+    "ma_budget_lines": ["company_id", "month", "account_code", "amount_minor"]
+  },
+  "hashes": {
+    "journal_entries": [
+      "3e2150570ceaf714e351408b59eb90603d81d95c5246a685c8e48c66ff42f8e8",
+      "7f2f718dadca9304323436a62e752335f2fd61eeccdc6c7740efeaf095587ef1",
+      "8dc44682abe751c54e92f61b264bdd6dd25a11ac20108aabbf435edda6286e95"
+    ],
+    "journal_lines": [
+      "095fb27e7c41760c0ec7ccbbf6b22336b97d5edde323390ea113c255fab82ff6",
+      "1900b9735670a2e23213287f70afb001aa6c163742257f21c8c0fc8b98e03ff5",
+      "315d9258f53a1c6597451a48d14ddd2208420371e4643eea7abfdf0a5e8a6b59",
+      "48f35a215f006c688aa699d43dba47876107d3df651c9be75f998a44cdfecfd4",
+      "729c98fa54370206ac8e32cd002ac00a5cc18fd5125ef121d362b7ee1562208e",
+      "a29fa6d8b09a820f1b0ed9b58499031df8430894786482220c4b03714db8e56c",
+      "b52d0af73ec2567615e24f98fa2362a5d5b7dcc732c898a975d2dc186efcf8b9",
+      "ecd37baf5eb6b10ae94285779513acbc0b90bf09b4da1f73f7e87a785b199c5f"
+    ],
+    "journal_drafts": ["06a3a60fab23e566a8332ffcc4d4c40f6a1dbe381a271a79ec8d2e1f1f11400f"],
+    "trade_documents": [
+      "576f748d48c4e20a3ee7dd3393243332e73a65adb068d8b308ce2bead4f73804",
+      "ffd8d81cf51fcf8fa1820e7356e8de9bfa7dcc3b59b708724efcf8c08787a990"
+    ],
+    "trade_orders": [
+      "23ddc831d7cb06cc2890b08b1afa938c1d04aed6f4305f4d69e248195c694d9c",
+      "bab61a9034347ece8e012fd861d18cd82ffa5e97fbeaaaeea84418d28da6ab36"
+    ],
+    "trade_quotes": ["6675bbd8b1f790c41e97397ad94af481774728180b7d382223479b5418bb4570"],
+    "open_items": [
+      "0cb8d0d085bdc8dbf681f94b5e606c4b8ff604c7a33c84ca43a11f8d815f8043",
+      "ff11decbb40af0e0dc15cd329fb13dd890829fbdfefcb3ca69594cb348580578"
+    ],
+    "ma_budget_months": ["a7aa000e778fca49e9fe14828fe57df2c90058773d9b4e33fd5452947af452a3"],
+    "ma_budget_lines": [
+      "20796154544c37203900cf55866e18ce18aac1df587286126a7842fda707245d",
+      "3ad9173565d2fe41ce896495e27548df704310ea7960187657b2f0a98bebc5de"
+    ]
+  },
+  "reads": {
+    "journalEntry": {
+      "entry": {
+        "kind": "normal",
+        "role": "normal",
+        "lines": [
+          {
+            "account": "1000",
+            "debit": 1000,
+            "credit": 0,
+            "dimensions": {},
+            "dimensionOrigins": {},
+            "role": "business",
+            "suspense": null,
+            "balancing": null,
+            "historical": null,
+            "group": null
+          },
+          {
+            "account": "4000",
+            "debit": 0,
+            "credit": 1000,
+            "dimensions": {},
+            "dimensionOrigins": {},
+            "role": "business",
+            "suspense": null,
+            "balancing": null,
+            "historical": null,
+            "group": null
+          }
+        ],
+        "debit": 1000,
+        "credit": 1000,
+        "id": "00000000-0000-4000-8000-000000000001",
+        "sourceRef": "AI10-POSTED",
+        "date": "2026-01-20",
+        "documentDate": "2026-01-20",
+        "taxDate": "2026-01-20",
+        "module": null,
+        "memo": "Synthetic close checklist",
+        "operation": "journal",
+        "postedAt": "2026-04-25T12:00:00.000Z",
+        "fingerprint": "c3d9de1164d13d57dae49e9639810ac3abadd71d44dd47102c679bac5d570151"
+      },
+      "chain": [],
+      "businessEventId": null
+    },
+    "journalDraft": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "revision": 1,
+      "sourceRef": "AI10-D",
+      "date": "2026-01-21",
+      "documentDate": "2026-01-21",
+      "taxDate": "2026-01-21",
+      "memo": "Synthetic close checklist",
+      "kind": "normal",
+      "operation": "journal",
+      "originalId": null,
+      "headerDimensions": {},
+      "lines": [
+        {
+          "account": "1000",
+          "debit": "10",
+          "credit": "",
+          "dimensions": {},
+          "suspense": null
+        },
+        {
+          "account": "4000",
+          "debit": "",
+          "credit": "10",
+          "dimensions": {},
+          "suspense": null
+        }
+      ]
+    },
+    "postedJournals": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "sourceRef": "AI10-POSTED",
+          "date": "2026-01-20",
+          "memo": "Synthetic close checklist",
+          "operation": "journal",
+          "revision": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "sourceRef": "TRADE-AP-INV:00000000-0000-4000-8000-000000000003",
+          "date": "2026-01-20",
+          "memo": "AP invoice AI10-AP",
+          "operation": "journal",
+          "revision": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "sourceRef": "TRADE-AR-INV:00000000-0000-4000-8000-000000000004",
+          "date": "2026-01-20",
+          "memo": "AR invoice AI10-AR",
+          "operation": "journal",
+          "revision": null
+        }
+      ],
+      "nextCursor": null
+    },
+    "draftJournals": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "sourceRef": "AI10-D",
+          "date": "2026-01-21",
+          "memo": "Synthetic close checklist",
+          "operation": "journal",
+          "revision": 1
+        }
+      ],
+      "nextCursor": null
+    },
+    "apInvoice": {
+      "actions": [],
+      "document": {
+        "documentId": "00000000-0000-4000-8000-000000000003",
+        "side": "AP",
+        "party": "V1",
+        "externalNo": "AI10-AP",
+        "externalNoNormalized": "AI10-AP",
+        "currency": "CNY",
+        "accountingDate": "2026-01-20",
+        "documentDate": "2026-01-18",
+        "taxDate": "2026-01-19",
+        "dueDate": "2026-02-17",
+        "discountDate": "2026-01-25",
+        "orderId": null,
+        "poMatch": "notApplicable",
+        "exceptionReason": null,
+        "net": 10000,
+        "tax": 1300,
+        "gross": 11300,
+        "journalId": "00000000-0000-4000-8000-000000000003",
+        "receiptKey": "00000000-0000-4000-8000-000000000902",
+        "fingerprint": "b608d883aa255522488a72193eb7b34aaeeb0f853fb9621aeb3aec8d29b48e27",
+        "commandHash": "4ead3371b44b9c4f6e0a5eeb3aa688b3a5209519a4eb4607d7b8662c0503352f",
+        "postedAt": "2026-04-25T12:00:00.000Z",
+        "controlAccount": "2100",
+        "controlDimensions": {},
+        "lines": [
+          {
+            "lineId": "L1",
+            "lineNo": 1,
+            "product": "RENT",
+            "account": "5000",
+            "taxCode": "VAT",
+            "taxRateId": "OLD",
+            "ratePercent": "13",
+            "quantity": "10",
+            "unitPrice": "10.00",
+            "discountPercent": "0",
+            "taxableCharge": "0",
+            "net": 10000,
+            "tax": 1300,
+            "gross": 11300,
+            "deductibleTax": 1300,
+            "orderId": null,
+            "orderLineId": null,
+            "expectedNet": null,
+            "matchStatus": "notApplicable"
+          }
+        ]
+      },
+      "calculation": {
+        "algorithm": "trade-v1-half-up-largest-remainder",
+        "currency": "CNY",
+        "scale": 2,
+        "priceMode": "exclusive",
+        "rounding": "line",
+        "net": 10000,
+        "tax": 1300,
+        "gross": 11300,
+        "deductibleTax": 1300,
+        "nonDeductibleTax": 0,
+        "expense": 10000,
+        "cashDiscountBase": 10000,
+        "lines": [
+          {
+            "id": "L1",
+            "taxCode": "VAT",
+            "treatment": "standard",
+            "net": 10000,
+            "tax": 1300,
+            "gross": 11300,
+            "deductibleTax": 1300,
+            "nonDeductibleTax": 0,
+            "expense": 10000,
+            "cashDiscountBase": 10000,
+            "roundingSource": {
+              "lineIndex": 0,
+              "group": ["VAT", "standard", "13000000", "100000000"],
+              "exactTaxNumerator": "130000000000",
+              "exactTaxDenominator": "100000000",
+              "lineRoundedTax": 1300,
+              "adjustment": 0
+            }
+          }
+        ]
+      },
+      "matches": [],
+      "receipt": {
+        "company": "DEFAULT",
+        "documentId": "00000000-0000-4000-8000-000000000003",
+        "idempotencyKey": "00000000-0000-4000-8000-000000000902",
+        "fingerprint": "b608d883aa255522488a72193eb7b34aaeeb0f853fb9621aeb3aec8d29b48e27",
+        "sourceRef": "TRADE-AP-INV:00000000-0000-4000-8000-000000000003",
+        "journalIds": ["00000000-0000-4000-8000-000000000003"],
+        "poMatch": "notApplicable",
+        "gross": 11300,
+        "postedAt": "2026-04-25T12:00:00.000Z"
+      },
+      "openItem": {
+        "kind": "invoice",
+        "segments": [
+          {
+            "dimensions": {},
+            "gross": 11300,
+            "remainingGross": 11300
+          }
+        ],
+        "discountPercent": "1.5",
+        "allowPartialDiscount": true,
+        "itemId": "00000000-0000-4000-8000-000000000003",
+        "side": "AP",
+        "party": "V1",
+        "externalNo": "AI10-AP",
+        "controlAccount": "2100",
+        "dimensions": {},
+        "currency": "CNY",
+        "accountingDate": "2026-01-20",
+        "documentDate": "2026-01-18",
+        "dueDate": "2026-02-17",
+        "discountDate": "2026-01-25",
+        "gross": 11300,
+        "net": 10000,
+        "tax": 1300,
+        "remainingGross": 11300,
+        "remainingNet": 10000,
+        "remainingTax": 1300,
+        "status": "open",
+        "revision": 1
+      },
+      "settlements": []
+    },
+    "arInvoice": {
+      "actions": [],
+      "document": {
+        "documentId": "00000000-0000-4000-8000-000000000004",
+        "side": "AR",
+        "party": "C1",
+        "externalNo": "AI10-AR",
+        "externalNoNormalized": "AI10-AR",
+        "currency": "CNY",
+        "accountingDate": "2026-01-20",
+        "documentDate": "2026-01-18",
+        "taxDate": "2026-01-19",
+        "dueDate": "2026-02-17",
+        "discountDate": "2026-01-25",
+        "orderId": null,
+        "poMatch": "notApplicable",
+        "exceptionReason": null,
+        "net": 10000,
+        "tax": 1300,
+        "gross": 11300,
+        "journalId": "00000000-0000-4000-8000-000000000004",
+        "receiptKey": "00000000-0000-4000-8000-000000000903",
+        "fingerprint": "af4ce8597d94b706014c8b86fe344c8edfda69c0d48e98d150e53ff5d0120d3b",
+        "commandHash": "36d1c27933b07b23ce6501fd5f71572b9f4055c55d1d2334af0be43e60a045f3",
+        "postedAt": "2026-04-25T12:00:00.000Z",
+        "controlAccount": "1300",
+        "controlDimensions": {},
+        "lines": [
+          {
+            "lineId": "L1",
+            "lineNo": 1,
+            "product": "CONSULT",
+            "account": "4000",
+            "taxCode": "VAT",
+            "taxRateId": "OLD",
+            "ratePercent": "13",
+            "quantity": "10",
+            "unitPrice": "10.00",
+            "discountPercent": "0",
+            "taxableCharge": "0",
+            "net": 10000,
+            "tax": 1300,
+            "gross": 11300,
+            "deductibleTax": 0,
+            "orderId": null,
+            "orderLineId": null,
+            "expectedNet": null,
+            "matchStatus": "notApplicable"
+          }
+        ]
+      },
+      "calculation": {
+        "algorithm": "trade-v1-half-up-largest-remainder",
+        "currency": "CNY",
+        "scale": 2,
+        "priceMode": "exclusive",
+        "rounding": "line",
+        "net": 10000,
+        "tax": 1300,
+        "gross": 11300,
+        "deductibleTax": 0,
+        "nonDeductibleTax": 0,
+        "expense": 0,
+        "cashDiscountBase": 10000,
+        "lines": [
+          {
+            "id": "L1",
+            "taxCode": "VAT",
+            "treatment": "standard",
+            "net": 10000,
+            "tax": 1300,
+            "gross": 11300,
+            "deductibleTax": 0,
+            "nonDeductibleTax": 0,
+            "expense": 0,
+            "cashDiscountBase": 10000,
+            "roundingSource": {
+              "lineIndex": 0,
+              "group": ["VAT", "standard", "13000000", "100000000"],
+              "exactTaxNumerator": "130000000000",
+              "exactTaxDenominator": "100000000",
+              "lineRoundedTax": 1300,
+              "adjustment": 0
+            }
+          }
+        ]
+      },
+      "matches": [],
+      "receipt": {
+        "company": "DEFAULT",
+        "documentId": "00000000-0000-4000-8000-000000000004",
+        "idempotencyKey": "00000000-0000-4000-8000-000000000903",
+        "fingerprint": "af4ce8597d94b706014c8b86fe344c8edfda69c0d48e98d150e53ff5d0120d3b",
+        "sourceRef": "TRADE-AR-INV:00000000-0000-4000-8000-000000000004",
+        "journalIds": ["00000000-0000-4000-8000-000000000004"],
+        "poMatch": "notApplicable",
+        "gross": 11300,
+        "postedAt": "2026-04-25T12:00:00.000Z"
+      },
+      "openItem": {
+        "kind": "invoice",
+        "segments": [
+          {
+            "dimensions": {},
+            "gross": 11300,
+            "remainingGross": 11300
+          }
+        ],
+        "discountPercent": "1.5",
+        "allowPartialDiscount": true,
+        "itemId": "00000000-0000-4000-8000-000000000004",
+        "side": "AR",
+        "party": "C1",
+        "externalNo": "AI10-AR",
+        "controlAccount": "1300",
+        "dimensions": {},
+        "currency": "CNY",
+        "accountingDate": "2026-01-20",
+        "documentDate": "2026-01-18",
+        "dueDate": "2026-02-17",
+        "discountDate": "2026-01-25",
+        "gross": 11300,
+        "net": 10000,
+        "tax": 1300,
+        "remainingGross": 11300,
+        "remainingNet": 10000,
+        "remainingTax": 1300,
+        "status": "open",
+        "revision": 1
+      },
+      "settlements": []
+    },
+    "invoices": {
+      "items": [
+        {
+          "documentId": "00000000-0000-4000-8000-000000000004",
+          "side": "AR",
+          "party": "C1",
+          "externalNo": "AI10-AR",
+          "accountingDate": "2026-01-20",
+          "documentDate": "2026-01-18",
+          "dueDate": "2026-02-17",
+          "poMatch": "notApplicable",
+          "gross": 11300,
+          "currency": "CNY",
+          "journalId": "00000000-0000-4000-8000-000000000004",
+          "orderId": null,
+          "cursor": "2"
+        },
+        {
+          "documentId": "00000000-0000-4000-8000-000000000003",
+          "side": "AP",
+          "party": "V1",
+          "externalNo": "AI10-AP",
+          "accountingDate": "2026-01-20",
+          "documentDate": "2026-01-18",
+          "dueDate": "2026-02-17",
+          "poMatch": "notApplicable",
+          "gross": 11300,
+          "currency": "CNY",
+          "journalId": "00000000-0000-4000-8000-000000000003",
+          "orderId": null,
+          "cursor": "1"
+        }
+      ],
+      "nextCursor": null
+    },
+    "apOrder": {
+      "orderId": "PO-AI10",
+      "side": "AP",
+      "party": "V1",
+      "currency": "CNY",
+      "orderDate": "2026-01-05",
+      "priceIncludesTax": false,
+      "rounding": "line",
+      "commandHash": "4c7692cfaa93a71183b9c8f8ff5c58b5d72ff455859a722793b56ac174402471",
+      "recordedAt": "2026-04-25T12:00:00.000Z",
+      "lines": [
+        {
+          "lineId": "OL1",
+          "lineNo": 1,
+          "product": "RENT",
+          "taxCode": "VAT",
+          "quantity": "10",
+          "unitPrice": "10.00",
+          "discountPercent": "0",
+          "taxableCharge": "0",
+          "net": 10000,
+          "tax": 1300,
+          "gross": 11300
+        },
+        {
+          "lineId": "OL2",
+          "lineNo": 2,
+          "product": "WAGE",
+          "taxCode": "VAT",
+          "quantity": "4",
+          "unitPrice": "25.00",
+          "discountPercent": "0",
+          "taxableCharge": "0",
+          "net": 10000,
+          "tax": 1300,
+          "gross": 11300
+        }
+      ]
+    },
+    "arOrder": {
+      "orderId": "SO-AI10",
+      "side": "AR",
+      "party": "C1",
+      "currency": "CNY",
+      "orderDate": "2026-01-05",
+      "priceIncludesTax": false,
+      "rounding": "line",
+      "commandHash": "8e13c9155f4bfc77f9ff36ffedc31993c3b089efe3bd68e61d7a48b7126b6da4",
+      "recordedAt": "2026-04-25T12:00:00.000Z",
+      "lines": [
+        {
+          "lineId": "OL1",
+          "lineNo": 1,
+          "product": "CONSULT",
+          "taxCode": "VAT",
+          "quantity": "2",
+          "unitPrice": "50.00",
+          "discountPercent": "0",
+          "taxableCharge": "0",
+          "net": 10000,
+          "tax": 1300,
+          "gross": 11300
+        }
+      ]
+    },
+    "orders": {
+      "items": [
+        {
+          "orderId": "PO-AI10",
+          "side": "AP",
+          "party": "V1",
+          "orderDate": "2026-01-05",
+          "currency": "CNY",
+          "priceIncludesTax": false,
+          "rounding": "line",
+          "recordedAt": "2026-04-25T12:00:00.000Z",
+          "lineCount": 2,
+          "net": 20000,
+          "tax": 2600,
+          "gross": 22600,
+          "invoicing": "none"
+        },
+        {
+          "orderId": "SO-AI10",
+          "side": "AR",
+          "party": "C1",
+          "orderDate": "2026-01-05",
+          "currency": "CNY",
+          "priceIncludesTax": false,
+          "rounding": "line",
+          "recordedAt": "2026-04-25T12:00:00.000Z",
+          "lineCount": 1,
+          "net": 10000,
+          "tax": 1300,
+          "gross": 11300,
+          "invoicing": "none"
+        }
+      ],
+      "nextCursor": null
+    },
+    "quote": {
+      "quoteId": "Q-AI10",
+      "party": "C1",
+      "currency": "CNY",
+      "quoteDate": "2026-04-25",
+      "validUntil": "2026-04-30",
+      "priceIncludesTax": false,
+      "rounding": "line",
+      "recordedAt": "2026-04-25T12:00:00.000Z",
+      "orderId": null,
+      "commandHash": "0a6d7ddea0d4dc60a5573252ea08c36c6a50a66825e96d60d996171c1f2afb1b",
+      "lines": [
+        {
+          "lineId": "L1",
+          "lineNo": 1,
+          "product": "CONSULT",
+          "taxCode": "VAT",
+          "quantity": "3",
+          "unitPrice": "40.00",
+          "discountPercent": "0",
+          "taxableCharge": "0",
+          "net": 12000,
+          "tax": 1080,
+          "gross": 13080
+        }
+      ],
+      "status": "open"
+    },
+    "quotes": {
+      "items": [
+        {
+          "quoteId": "Q-AI10",
+          "party": "C1",
+          "currency": "CNY",
+          "quoteDate": "2026-04-25",
+          "validUntil": "2026-04-30",
+          "priceIncludesTax": false,
+          "rounding": "line",
+          "recordedAt": "2026-04-25T12:00:00.000Z",
+          "orderId": null,
+          "lineCount": 1,
+          "net": 12000,
+          "tax": 1080,
+          "gross": 13080,
+          "status": "open"
+        }
+      ],
+      "nextCursor": null
+    }
+  }
+}

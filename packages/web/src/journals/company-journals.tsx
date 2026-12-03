@@ -49,7 +49,7 @@ export function CompanyJournals({
           {t("journal.error")}
         </MessageBar>
       )}
-      <JournalList journal={journal} listing={listing} t={t} />
+      <JournalList journal={journal} listing={listing} language={language} t={t} />
       {listing.hasNextPage && (
         <button
           type="button"

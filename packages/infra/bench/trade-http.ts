@@ -501,6 +501,8 @@ async function runOnce(filename: string, run: number, history: TradeHistoryExpec
               fingerprint: preview.fingerprint,
               idempotencyKey: randomUUID(),
               confirmation: "POST",
+              // AI-10 (D870): even samples carry the AI label, so the origin insert is timed.
+              ...(index % 2 === 0 ? { aiFilled: true } : {}),
             });
             const receipt = confirmed.value;
             assert.equal(receipt.documentId, command.documentId);

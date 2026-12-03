@@ -1,14 +1,25 @@
 import { StorageError, type JournalRepository } from "@erp/core/application";
-import { journalDraftSchema, journalEntrySchema, journalLineSchema } from "@erp/core/contracts";
+import {
+  journalDraftSchema,
+  journalLineSchema,
+  journalStoredEntrySchema,
+} from "@erp/core/contracts";
 import { correctionOperation, json } from "./journal-rows.ts";
+import { aiFilled, aiFilledColumn } from "./ai-origins.ts";
 import type { Connection } from "./types.ts";
 
 export function journalPageReader(db: Connection): Pick<JournalRepository, "journalPage"> {
   return {
     async journalPage(company, status, query) {
-      const table = status === "draft" ? "journal_drafts" : "journal_entries";
+      const [table, columns] =
+        status === "draft"
+          ? ["journal_drafts", "revision,ai_filled"]
+          : [
+              "journal_entries",
+              `NULL AS revision,${aiFilledColumn("journal", "e.company_id", "e.id")}`,
+            ];
       const rows = await db.query(
-        `SELECT id,source_ref,accounting_date,memo,operation,${status === "draft" ? "revision" : "NULL AS revision"} FROM ${table} WHERE company_id=? AND id>? ORDER BY id LIMIT ?`,
+        `SELECT id,source_ref,accounting_date,memo,operation,${columns} FROM ${table} e WHERE company_id=? AND id>? ORDER BY id LIMIT ?`,
         [company, query.cursor ?? "", query.limit + 1],
       );
       const items = rows.slice(0, query.limit).map((row) => ({
@@ -18,6 +29,7 @@ export function journalPageReader(db: Connection): Pick<JournalRepository, "jour
         memo: String(row.memo),
         operation: journalDraftSchema.shape.operation.parse(row.operation),
         revision: row.revision === null ? null : Number(row.revision),
+        aiFilled: aiFilled(row),
       }));
       return { items, nextCursor: rows.length > query.limit ? items[items.length - 1].id : null };
     },
@@ -49,7 +61,7 @@ export function journalEntryReader(db: Connection): Pick<JournalRepository, "jou
           dimensions: json(line.dimensions),
         });
       });
-      return journalEntrySchema.parse({
+      return journalStoredEntrySchema.parse({
         id,
         sourceRef: row.source_ref,
         date: row.accounting_date,
