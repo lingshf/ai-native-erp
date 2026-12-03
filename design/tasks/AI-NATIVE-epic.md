@@ -83,7 +83,7 @@
 | **AI-07** | 意图扩展：订单（AP / AR）、报价（AR）；付款收款、盘点返回带去向的 `unsupported`（D865） | 无 | AI-03（已合并） | **可派**；改意图与交接、订单与报价录入 |
 | **AI-08** | AI 核销建议（新模式 `match`），放入核销页由用户确认（D866） | 无 | AI-04（已合并） | **可派**；改核销页与 AI 模式共用文件 |
 | **AI-09** | 结账清单：确定性清单 + 深链 + `close` 解读（D867） | 无 | AI-04（已合并） | **可派**；改结账页；与 AI-06 共用解读注册 |
-| AI-10 | 已保存单据的 AI 来源标记（P3 待办） | 需要 | AI-03 | 不排期 |
+| AI-10 | 已保存单据的 AI 来源标记（D870） | 034 | AI-03；AI-09 合并并跑完 R3、没有别的迁移在途（D685） | 改四类单据的契约、存储与录入页；不与贸易单据或凭证存储的切片并行 |
 
 **合并顺序（共用文件）**：AI-01 → AI-02 → AI-04，依次 rebase 在前一个之上。三者共用 `infra/src/main.ts`、`ai-composition.ts`、`copilot-ai-session.ts`、`demo-ai.ts` 与 `demo-ai-scripts.ts`（脚本表）、`ui/ai-labels.ts`；AI-02 与 AI-04 另共用注册文件 `infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`。三者可以并行开发，但合并严格按此顺序；FAMA-01 在 AI-01 之后合并。
 
@@ -372,9 +372,89 @@
 
 **打包**：结账页路由 ≤ +200 B；首屏与共用解读面板 ±0；其余 ±0。**迁移**：不加。**R3**：结账页有阻断（三项）、无阻断、解读候选、演示、不可用 × D838 矩阵，教学模式关闭一张。
 
-### AI-10 AI 来源标记（P3，待办）
+### AI-10 AI 来源标记（P3，迁移 034）
 
-保存的单据记录“由 AI 填写”，需要迁移，按 D685 排队，不排期；开工前由 PO 按本书格式补全验收。
+**目标**：用户从 AI 候选“填入（不保存）”开始、核对后保存的单据，保存后仍能看出是“AI 起草”。现有“由 AI 填写”提示（`packages/web/src/ai-fill.tsx`）只在未保存且有改动时显示，保存后就消失，事后无从查证。这是**用户一侧自报的来源标签**，不是审计证据：服务端不核对它是否真的来自某次 AI 调用（单用户、无登录；按 D832，AI 端点零业务写入，没有可对照的调用记录），文案与用户文档都这样说明。
+
+**范围**：四类有交接的录入。
+- 凭证（含草稿）：命令栏候选、FAMA-06 分摊候选、FAMA-07 差异候选都经凭证交接，一并覆盖。
+- AP / AR 发票。
+- AP / AR 订单。
+- AR 报价。
+
+**不在范围**：
+- AI-08 核销建议：核销收据是一次性证据，另议。
+- FAMA-08 预算：按月整体替换，没有单据身份。
+- 反向、更正、业务事件转凭证、旧账导入、教学样例生成的单据：一律为否。
+
+**设计**，见 D870：
+- **语义**：一张录入在接收交接时记为“AI 起草”，直到这张录入保存、放弃、新建或切换公司为止。用户中途修改不清除，标签的含义就是“AI 起草、用户核对后保存”。现有的未保存提示（要求有改动）不变。
+- **存储（迁移 034）**：
+  - 新表 `ai_document_origins(company_id, document_kind, document_id, created_at)`，主键 `(company_id, document_kind, document_id)`；`document_kind` 用 CHECK 限定为 `journal`、`tradeInvoice`、`tradeOrder`、`tradeQuote`。
+  - 新表只插入，加 no-update / no-delete 触发器。被标的四类单据所在的表本来就只插入（`004`/`014` 的 `journal_entries`、`010` 的 `trade_orders` 与 `trade_documents`、`022` 的 `trade_quotes` 都有 no-update 触发器），所以不改这些表，不重建表。
+  - `journal_drafts`（可改可删）加列 `ai_filled INTEGER NOT NULL DEFAULT 0 CHECK (ai_filled IN (0,1))`。
+  - 写入与单据写入在同一事务。没有外键（多态），由写入路径保证；存储测试断言每一行都指向存在的单据。
+- **契约**：`aiFilled` 放在命令**之外**，不进命令哈希、指纹与幂等身份。
+  - 凭证：`journalSaveSchema` 加可选 `aiFilled: boolean`（新建 `POST /api/v1/journals` 与改存 `/api/v1/journals/drafts/:id` 都用它）。`true` 把草稿置为 1；省略或 `false` 不清除已有的 1。过账请求 `journalConfirmSchema` 不变：草稿为 1 时，过账在同一事务插入一行 `journal`。
+  - 发票：`tradeInvoiceConfirmSchema` 加可选 `aiFilled`。
+  - 订单、报价：现在请求体就是命令本身（`tradeOrderCommandSchema`、`tradeQuoteCommandSchema`，都是 strict）。新增保存请求 schema = 命令 + 可选 `aiFilled`；路由先拆出 `aiFilled`，再用原命令算 `command_hash`。预览端点不变。
+  - 幂等重放（同一幂等键，或同一单号同一命令）返回原收据，不补也不删标记：标记只看第一次写入。
+  - 读：`journalEntrySchema`、`journalDetailSchema`（含草稿）、`tradeInvoiceDetailSchema` 与 `tradeInvoicePageSchema` 的行、订单列表行与详情、`tradeQuoteSchema` 与 `tradeQuotePageSchema` 的行都加必填 `aiFilled: boolean`。重新生成 OpenAPI。
+- **页面**：
+  - 各录入页在接收交接时记下 `aiOrigin`，保存时随请求发送。
+  - 详情与只读视图在标题旁显示徽标“✦ AI 起草” / “✦ AI drafted”，提示文字“由 AI 候选填入，经你核对后保存” / “Filled from an AI candidate and saved after your review”。
+  - 列表在单号单元格内显示同一个 ✦，带 `aria-label`；不加列，不加筛选。
+  - 徽标与 AI 是否已配置、教学模式开关无关，一律显示；颜色只用主题变量。
+
+**冲突域**：
+- 迁移 `034-ai-document-origins.sql`。
+- infra 存储：凭证草稿与过账、`trade-document-invoice-posting.ts` 与 `trade-document-invoices.ts`、`trade-document-orders.ts`、`trade-quotes.ts`、列表读取（`trade-document-order-page.ts`、`trade-document-rows.ts` 与凭证分页、报价分页）。
+- core：契约 `journals.ts`、`trade-documents.ts`、`trade-quotes.ts`；凭证、发票、订单、报价的保存用例。
+- http：`journals.ts`、`trade-document-invoices.ts`、`trade-document-orders.ts`、`trade-document-quotes.ts`；OpenAPI 生成物。
+- web：`ai-fill.tsx`、`ui/ai-labels.ts`（只追加），以及凭证、发票、订单、报价的录入、列表与详情。
+- bench：列表基准的种子。
+- 不碰意图、解读、AI 模式、Worker 接线、`App.tsx`。
+- 它几乎碰到所有贸易单据与凭证的存储和契约，所以不与任何改这些文件的切片并行。
+
+**派发条件**：AI-09 已合并且跑完 R3；没有别的迁移在途（D685；PERF-AGE 也要加迁移，两者串行）；贸易单据与凭证存储没有在途切片。
+
+**验收标准**
+1. **凭证**（`aiHttpFixture` + GUI 慢测）：
+   - 演示模式下，命令栏凭证候选 → “填入凭证（不保存）” → 改一行金额 → 存草稿，草稿 `aiFilled: true`；过账后，凭证详情与列表行都是 `aiFilled: true`。
+   - 同一草稿再存一次、请求不带 `aiFilled`，仍为 true。
+   - 手工新建的凭证为 false。
+   - 经 FAMA-06 分摊候选与 FAMA-07 差异候选交接后保存的凭证，各一条，都为 true。
+2. **派生单据**：对 AI 起草的凭证做反向或更正，新生成的凭证 `aiFilled: false`，原凭证仍为 true。
+3. **发票**：AP、AR 各一张。
+   - 交接填入后过账，详情与列表行为 true。
+   - 用同一 `idempotencyKey` 重放、第二次带 `aiFilled: false`：返回原收据，标记仍为 true。
+   - 反过来，先 false 后带 true 重放：仍为 false。
+4. **订单、报价**：交接填入并保存，为 true。同一单号、同一命令、不同 `aiFilled` 重放：返回原收据，标记不变；存储里的 `command_hash` 与不带 `aiFilled` 保存时相同（测试直接比较存储的哈希）。
+5. **指纹不变**：同一发票命令带与不带 `aiFilled`，预览得到同一指纹；凭证预览不受草稿标记影响。
+6. **页面状态**：
+   - 交接后点“新建”或切换公司，再保存，为 false。
+   - 交接后放弃，不写任何行。
+   - 刷新后交接已丢（D835），再保存，为 false。
+7. **迁移**，按 D657 走两条升级路径：
+   - 空库全新安装，与从 033 带数据升级（夹具含凭证、草稿、发票、订单、报价各至少一张），结构指纹相同。
+   - 升级后所有已有单据 `aiFilled: false`。
+   - 对 `ai_document_origins` 的 UPDATE 与 DELETE 被触发器拒绝。
+8. **其他来源**：旧账导入（`legacy-import.ts`）与教学样例生成的单据全部为 false。
+9. **显示与键盘**：四类单据的详情徽标与列表 ✦ 都有中英文案；屏幕阅读器名称为“AI 起草” / “AI drafted”；Tab 可聚焦徽标并显示提示文字；红绿主题只用主题变量。
+10. **零写入不变**：AI 端点（意图、解读、核销建议）照旧零写入；标记只在用户保存时写入。
+
+**Bench**：
+- 参照与门槛：同一次运行中，以未改动的 base 构建为参照，head 各项 p95 ≤ base p95 × 1.1 + 20 ms，并且原有绝对门槛仍然通过。
+- 覆盖的场景：
+  - `journals.ts`：预览、过账 ≤ 2,000 ms，分页列表 ≤ 1,000 ms；
+  - `trade-http.ts`：AP / AR 发票过账场景（`*-invoice-*-100`）；
+  - `trade-invoice-list.ts` 与 `trade-order-list.ts`：≤ 1,000 ms。
+- 列表基准的种子给一半单据加标记，确保关联读取被测到。
+- PR 贴 base 与 head 的原始 p95。
+
+**打包**：首屏 ±0；凭证、发票、订单、报价四个路由各 ≤ +200 B（徽标、文案与随请求发送的字段）；`ai-fill` 所在的共用块 ≤ +120 B；其余 ±0。按 D815 取证，PR 贴 bundle-measure run 编号。
+
+**R3**：四类单据的详情徽标与列表 ✦，按 D838 矩阵（zh-red 1440、en-green 1440、zh-red 390）拍有徽标与无徽标两种状态。迁移合并后按 D685 跑 R3。
 
 ## 6. 不在范围
 
