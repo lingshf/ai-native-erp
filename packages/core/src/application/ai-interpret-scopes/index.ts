@@ -7,6 +7,9 @@ import { readScenarioContext, scenarioSample, type ScenarioContext } from "./sce
 import { acceptsSegment, readSegmentContext, type SegmentContext } from "./segment.ts";
 import { readStatementsContext, type StatementsContext } from "./statements.ts";
 import { acceptsVariance, readVarianceContext, type VarianceContext } from "./variance.ts";
+import { acceptsAgeing, readAgeingContext, type AgeingContext } from "./ageing.ts";
+import { readReconciliationContext, type ReconciliationContext } from "./reconciliation.ts";
+import { acceptsTradeItem, readTradeItemContext, type TradeItemContext } from "./trade-item.ts";
 
 export type { CvpContext } from "./cvp.ts";
 export type { InsightContext } from "./insight.ts";
@@ -15,6 +18,9 @@ export type { ScenarioContext } from "./scenario.ts";
 export type { SegmentContext } from "./segment.ts";
 export type { StatementsContext } from "./statements.ts";
 export type { VarianceContext } from "./variance.ts";
+export type { AgeingContext } from "./ageing.ts";
+export type { ReconciliationContext } from "./reconciliation.ts";
+export type { TradeItemContext } from "./trade-item.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
 export type AiInterpretScope =
   | { readonly kind: "statements"; readonly stage: TrialStage }
@@ -23,7 +29,10 @@ export type AiInterpretScope =
   | { readonly kind: "insight"; readonly category: string; readonly currency?: string | undefined }
   | { readonly kind: "budget" }
   | { readonly kind: "segment"; readonly dimension: string }
-  | { readonly kind: "variance"; readonly inputs: Readonly<Record<string, string>> };
+  | { readonly kind: "variance"; readonly inputs: Readonly<Record<string, string>> }
+  | { readonly kind: "ageing"; readonly side?: "AP" | "AR" | undefined }
+  | { readonly kind: "reconciliation" }
+  | { readonly kind: "tradeItem"; readonly itemId: string };
 export interface AiInterpretRequest {
   readonly company: string;
   readonly month: string;
@@ -39,7 +48,10 @@ export type AiInterpretContext =
   | InsightContext
   | BudgetContext
   | SegmentContext
-  | VarianceContext;
+  | VarianceContext
+  | AgeingContext
+  | ReconciliationContext
+  | TradeItemContext;
 
 interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
@@ -80,6 +92,20 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     maxRows: 50,
   },
   variance: { accepts: acceptsVariance, read: readVarianceContext, rows: () => 1, maxRows: 1 },
+  // AI-06 (D864): over 10 currencies or 50 accounts is `invalid`; overdue items are cut to 10.
+  ageing: {
+    accepts: acceptsAgeing,
+    read: readAgeingContext,
+    rows: (context) => (context.scope === "ageing" ? context.currencies.length : 0),
+    maxRows: 10,
+  },
+  reconciliation: {
+    accepts: ({ scope }) => scope.kind === "reconciliation",
+    read: readReconciliationContext,
+    rows: (context) => (context.scope === "reconciliation" ? context.accounts.length : 0),
+    maxRows: 50,
+  },
+  tradeItem: { accepts: acceptsTradeItem, read: readTradeItemContext, rows: () => 1, maxRows: 1 },
 };
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {

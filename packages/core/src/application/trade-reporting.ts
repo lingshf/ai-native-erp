@@ -4,6 +4,7 @@ import {
   checkedJournalId,
   checkedPage,
   checkedTeachingMonth,
+  type AgeingBucket,
   type TradeCurrencyAgeing,
   type TradeReport,
   type TradeReportItem,
@@ -34,6 +35,29 @@ export interface TradeReportingRepository {
     ageingDate: string,
   ): Promise<TradeReportItem | null>;
   tradeReconciliation(company: string, cutoff: string): Promise<readonly TradeReconciliationRow[]>;
+  /**
+   * AI-06 (D864): the same totals as `tradeReport` (one row per currency, any order) and the
+   * `overdueLimit` most overdue open invoices (overdue days descending, then itemId), in one read.
+   */
+  tradeAgeing(
+    company: string,
+    scope: Pick<TradeReportScope, "side">,
+    cutoff: string,
+    ageingDate: string,
+    overdueLimit: number,
+  ): Promise<TradeAgeingSummary>;
+}
+/** One overdue open invoice, without its party, number or itemId (D864). */
+export interface TradeOverdueItem {
+  readonly currency: string;
+  readonly remainingGrossMinor: number;
+  readonly dueDate: string;
+  readonly overdueDays: number;
+  readonly ageingBucket: Exclude<AgeingBucket, "notDue">;
+}
+export interface TradeAgeingSummary {
+  readonly totals: readonly TradeCurrencyAgeing[];
+  readonly overdue: readonly TradeOverdueItem[];
 }
 export function tradeReportDates(month: string | undefined, now: string) {
   if (month !== undefined) checkedTeachingMonth(month);

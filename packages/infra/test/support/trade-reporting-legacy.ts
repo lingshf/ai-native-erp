@@ -55,9 +55,10 @@ function projection(company: string, scope: TradeReportScope, cutoff: string, ag
     ],
   };
 }
+// The oracle covers the report paths it predates; AI-06's `tradeAgeing` shares the optimized totals SQL.
 export function legacyTradeReportingRepository(
   db: Pick<Connection, "query">,
-): TradeReportingRepository {
+): Omit<TradeReportingRepository, "tradeAgeing"> {
   return {
     async tradeReportStamp(company) {
       const row = (

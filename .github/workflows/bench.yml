@@ -234,6 +234,23 @@ jobs:
       - name: FAMA-04 cash flow statement on the D797 ledger (D843)
         if: steps.gate.outputs.run == 'true'
         run: node packages/infra/bench/cash-flow.ts artifacts/ci/fx-cash-flow.json
+      - name: Check out requested baseline for AI-06 (D864)
+        if: steps.gate.outputs.run == 'true' && inputs.baseline != ''
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.baseline }}
+          path: .bench-baseline
+          fetch-depth: 1
+      - name: Install AI-06 baseline dependencies
+        if: steps.gate.outputs.run == 'true' && inputs.baseline != ''
+        working-directory: .bench-baseline
+        run: npm ci --no-audit --no-fund
+      - name: AI-06 trade interpret contexts vs base report reads (D864 AC9)
+        if: steps.gate.outputs.run == 'true'
+        run: node packages/infra/bench/ai-interpret-trade.ts artifacts/ci/fx-ai-interpret-trade.json
+        env:
+          ERP_BENCH_BASE_ROOT: ${{ inputs.baseline != '' && '.bench-baseline' || '' }}
+          ERP_BENCH_BASELINE_SHA: ${{ inputs.baseline }}
       - uses: actions/upload-artifact@v7
         if: always() && steps.gate.outputs.run == 'true'
         with:

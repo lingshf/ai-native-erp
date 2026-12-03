@@ -17,7 +17,8 @@ type CompletionInput = Parameters<AiPort["complete"]>[0];
  * D849: `AI_PROVIDER=demo`. Scripted, deterministic and offline: it never creates an SDK client and
  * reads only the prompt, the mode and `context.period.month` (to date the candidate in that month).
  * In intent mode (D851) it also picks the party and product codes from the context it was given.
- * In interpret mode (D852) it returns fixed text chosen only by `context.language` and `teaching`.
+ * In interpret mode (D852) it returns fixed text chosen only by `context.language` and `teaching`,
+ * except AI-06's trade scopes (D864), whose text is computed from the context (demo-ai-trade.ts).
  * In budget-draft mode (D861) it accepts one sentence and scales `previousNet` (demo-ai-budget.ts).
  */
 export class DemoAiAdapter implements AiPort {

@@ -115,7 +115,7 @@ function CompanyReports({
         {t("trpt.teaching")}
       </TeachingTip>
       <ReportFilters state={state} t={t} />
-      <ReportToolbar state={state} t={t} />
+      <ReportToolbar state={state} t={t} company={company.code} preferences={preferences} />
       {!valid && (
         <MessageBar tone="danger" role="alert">
           {t("master.error")}
@@ -152,6 +152,7 @@ function CompanyReports({
           preferences={preferences}
           company={company}
           money={money}
+          month={state.month}
         />
       )}
     </>

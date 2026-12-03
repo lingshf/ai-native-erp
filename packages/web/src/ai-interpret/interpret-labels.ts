@@ -50,6 +50,21 @@ export const interpretLabels = {
         detail:
           "你的追问（至多 500 字）、教学模式与界面语言；产量、单位标准用量与价格、标准工时与工资率、实际用量与价格、实际工时与工资率，以及由它们算出的四项差异与有利 / 不利。不发科目、公司名称与凭证。",
       },
+      ageing: {
+        summary: "发送给 AI：所选方向全部往来的账龄合计与逾期最久的 10 项（不按往来单位筛选）",
+        detail:
+          "你的追问、教学模式与界面语言；月份、账龄日与方向；各币种账龄合计（≤10 个）；逾期项的币种、未结额、到期日、逾期天数与账龄段。不发往来单位与单号。",
+      },
+      reconciliation: {
+        summary: "发送给 AI：截止日各控制科目的明细账、总账与差异",
+        detail:
+          "你的追问、教学模式与界面语言；月份与截止日；记账本位币；各控制科目（≤50 个）的代码、名称与 7 个金额。不发凭证与往来单位。",
+      },
+      tradeItem: {
+        summary: "发送给 AI：这一未结项的类型、日期、金额、账龄与核销合计",
+        detail:
+          "你的追问、教学模式与界面语言；类型、方向、币种、日期、原额与未结额、账龄、核销笔数与核销合计；发票另加行数与税码。不发往来单位、单号与商品名。",
+      },
     },
   },
   en: {
@@ -108,6 +123,23 @@ export const interpretLabels = {
           "Sent to AI: output, the standard cost card, actual usage and prices and the four variances",
         detail:
           "Your question (up to 500 characters), the teaching flag and language; units produced, standard quantity and price, standard hours and rate, actual quantity and price, actual hours and rate, and the four variances calculated from them with favourable / unfavourable. No accounts, company name or journals.",
+      },
+      ageing: {
+        summary:
+          "Sent to AI: ageing totals for the whole side and the 10 most overdue items (ignores the party filter)",
+        detail:
+          "Your question, the teaching flag and language; month, ageing date and side; ageing totals per currency (up to 10); overdue items' currency, open amount, due date, days overdue and ageing bucket. No parties or document numbers.",
+      },
+      reconciliation: {
+        summary:
+          "Sent to AI: each control account's subledger, ledger and difference at the cutoff",
+        detail:
+          "Your question, the teaching flag and language; month and cutoff; the accounting currency; each control account's code, name and seven amounts (up to 50). No journals or parties.",
+      },
+      tradeItem: {
+        summary: "Sent to AI: this open item's kind, dates, amounts, ageing and settled total",
+        detail:
+          "Your question, the teaching flag and language; kind, side, currency, dates, original and open amounts, ageing, settlement count and settled total; invoice line count and tax codes. No parties, document numbers or product names.",
       },
     },
   },

@@ -1,6 +1,8 @@
+import type { AiInterpretContext } from "@erp/core/application";
 import { aiDemoExamples } from "@erp/core/contracts";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
 import { demoBudget } from "./demo-ai-budget.ts";
+import { demoTradeAnswer } from "./demo-ai-trade.ts";
 import { demoVariance } from "./demo-ai-variance.ts";
 
 export type DemoLanguage = "zh" | "en";
@@ -225,18 +227,13 @@ const interpretScripts: Record<string, DemoInterpretScript> = {
   budget: demoBudget,
   segment: demoSegment,
 };
-export function demoInterpretAnswer(context: {
-  readonly scope?: unknown;
-  readonly language: DemoLanguage;
-  readonly teaching: boolean;
-  readonly variances?: unknown;
-}): string {
+export function demoInterpretAnswer(context: AiInterpretContext): string {
   const kind = typeof context.scope === "string" ? context.scope : "";
   const script =
-    kind === "variance"
+    context.scope === "variance"
       ? demoVariance(context)
       : ((Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ??
         demoStatements);
-  const { text, principles } = script[context.language];
+  const { text, principles } = demoTradeAnswer(context) ?? script[context.language];
   return context.teaching ? `${text}\n\n${principles}` : text;
 }

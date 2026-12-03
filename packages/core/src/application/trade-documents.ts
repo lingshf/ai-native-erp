@@ -54,6 +54,7 @@ import {
   type TradeFxSettlement,
 } from "@erp/core/domain";
 import { readTradeReport, readTradeReconciliation, tradeReportDates } from "./trade-reporting.ts";
+import { readTradeItemDetail, required } from "./trade-item-detail.ts";
 import { prepareTradeAction } from "./trade-adjustments.ts";
 import { fxActionRows } from "./trade-action-fx.ts";
 import { invoiceAccountRoleInputs } from "./trade-invoice-account-roles.ts";
@@ -286,10 +287,6 @@ interface Prepared {
     readonly allowPartialDiscount: boolean;
   };
 }
-function required<T>(value: T | null): T {
-  if (value === null) throw new DomainError("NOT_FOUND");
-  return value;
-}
 function cursorNumber(cursor: string | undefined): void {
   if (cursor !== undefined && !/^[1-9]\d{0,15}$/u.test(cursor))
     tradeDocumentError("cursor", "shape");
@@ -315,46 +312,9 @@ export class TradeDocumentService {
     checkedCode(company);
     checkedJournalId(id);
     const dates = tradeReportDates(month, this.tools.now());
-    return this.store.read(async (repo) => {
-      required(await repo.company(company));
-      const selected = required(
-        await repo.tradeReportItem(company, id, dates.cutoff, dates.ageingDate),
-      );
-      const current = required(await repo.openItem(company, id));
-      const source = required(await repo.tradeItemSource(company, id));
-      const record =
-        selected.kind === "invoice" && !source.opening
-          ? required(await repo.tradeDocument(company, id))
-          : null;
-      let document: TradeInvoiceDetail["document"] | null = null;
-      if (record !== null) {
-        const { snapshot: _, ...saved } = record;
-        document = saved;
-      }
-      const actions = (await repo.tradeItemActions(company, id)).filter(
-        (a) => a.command.accountingDate <= dates.cutoff,
-      );
-      const settlements = (await repo.itemSettlements(company, id)).filter((s) =>
-        s.allocations.some((a) => a.itemId === id),
-      );
-      // Payment dates come from immutable linked journals, not postedAt wall-clock time.
-      const dated = await Promise.all(
-        settlements.map(async (s) => ({
-          receipt: s,
-          date: required(await repo.journalEntry(company, s.journalIds[0])).date,
-        })),
-      );
-      return {
-        company,
-        asOf: dates.asOf,
-        selected,
-        current,
-        actions,
-        document,
-        originalDocumentId: source.originalId,
-        settlements: dated.filter((s) => s.date <= dates.cutoff).map((s) => s.receipt),
-      };
-    });
+    return this.store.read(
+      async (repo) => (await readTradeItemDetail(repo, company, id, dates)).detail,
+    );
   }
   async previewAction(command: TradeActionCommand): Promise<TradeActionPreview> {
     checkedTradeAction(command);
