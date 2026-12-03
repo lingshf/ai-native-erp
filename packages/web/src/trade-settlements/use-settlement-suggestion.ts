@@ -7,13 +7,17 @@ import {
 import { masterRequest } from "../master-data-client.ts";
 import type { Language } from "../ui/index.ts";
 import type { SettlementContext } from "./settlement-commands.ts";
-/** Status once per opening; one request at a time; a cancelled or unmounted request is dropped. */
+/**
+ * Status once per opening; one request at a time; a cancelled or unmounted request is dropped. Each
+ * answer keeps the side/party/currency it was asked for and shows only while the draft still has
+ * that scope, so a late or stale answer can never reach another draft.
+ */
 export function useSuggestion({ company, command }: SettlementContext, language: Language) {
   const [status, setStatus] = useState<AiStatusDto | "failed">();
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(command.accountingDate);
   const [prompt, setPrompt] = useState("");
-  const [result, setResult] = useState<AiSettlementSuggestViewDto | null>(null);
+  const [answer, setAnswer] = useState<{ scope: string; value: AiSettlementSuggestViewDto }>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>();
   const active = useRef<AbortController | null>(null);
@@ -22,6 +26,8 @@ export function useSuggestion({ company, command }: SettlementContext, language:
     return () => active.current?.abort();
   }, []);
   const ready = typeof status === "object" && status.modes.includes("match");
+  const scope = `${command.side}|${command.party}|${command.currency}`;
+  const result = answer?.scope === scope ? answer.value : null;
   const sendable = ready && !pending && amount.trim() !== "" && date !== "";
   async function send() {
     if (active.current || !sendable) return;
@@ -29,9 +35,10 @@ export function useSuggestion({ company, command }: SettlementContext, language:
     active.current = controller;
     setPending(true);
     setError(undefined);
-    setResult(null);
+    setAnswer(undefined);
     try {
       const { side, party, currency } = command;
+      const asked = scope;
       const note = prompt.trim() ? { prompt: prompt.trim() } : {};
       const body = { company: company.code, side, party, currency, date, amount, language };
       const value = await masterRequest("/api/v1/ai/settlement-suggest", aiSettlementSuggestView, {
@@ -39,7 +46,7 @@ export function useSuggestion({ company, command }: SettlementContext, language:
         body: { ...body, amount: amount.trim(), ...note },
         signal: controller.signal,
       });
-      if (active.current === controller) setResult(value);
+      if (active.current === controller) setAnswer({ scope: asked, value });
     } catch (failure) {
       if (active.current === controller) setError(failure);
     } finally {

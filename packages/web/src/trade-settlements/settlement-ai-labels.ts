@@ -7,7 +7,7 @@ export const settlementAiLabels = {
     title: "AI 建议核销",
     summary: "本次发送给 AI 的数据",
     detail:
-      "公司、方向、往来单位代码、币种、核销日期、金额、界面语言、补充说明；该往来单位该方向该币种到期最早的至多 50 个未结项的单号、单据日、到期日、现金折扣日、未结含税额。不发名称、其他往来单位与发票明细。",
+      "公司、方向、往来单位代码、币种、核销日期、金额、界面语言、补充说明；该往来单位该方向该币种到期最早的至多 50 个未结项的内部编号（itemId）、单号、单据日、到期日、现金折扣日、未结含税额。不发名称、其他往来单位与发票明细。",
     demoScope: "演示 AI 不联网，按到期先后核销。",
     amount: "本次金额",
     date: "核销日期",
@@ -15,7 +15,6 @@ export const settlementAiLabels = {
     send: "建议",
     apply: "放入核销选择",
     replace: "替换当前选择？",
-    applied: "由 AI 建议，请核对后再预览和保存",
     issues: {
       no_open_items: "没有可核销的未结项",
       amount: "金额无效",
@@ -27,7 +26,7 @@ export const settlementAiLabels = {
     title: "AI settlement suggestion",
     summary: "Data sent to AI",
     detail:
-      "Company, side, party code, currency, settlement date, amount, page language, note; number, document date, due date, cash discount date and remaining gross of at most the 50 earliest-due open items of this party, side and currency. No names, other parties or invoice lines.",
+      "Company, side, party code, currency, settlement date, amount, page language, note; internal item ID (itemId), number, document date, due date, cash discount date and remaining gross of at most the 50 earliest-due open items of this party, side and currency. No names, other parties or invoice lines.",
     demoScope: "Demo AI is offline and settles the earliest due first.",
     amount: "Amount",
     date: "Settlement date",
@@ -35,7 +34,6 @@ export const settlementAiLabels = {
     send: "Suggest",
     apply: "Put into selection",
     replace: "Replace the current selection?",
-    applied: "Suggested by AI. Check it before you preview and save.",
     issues: {
       no_open_items: "No open items to settle",
       amount: "Invalid amount",

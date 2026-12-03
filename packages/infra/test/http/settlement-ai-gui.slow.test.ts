@@ -74,7 +74,8 @@ test("AC5/AC7: a suggestion fills the selection without writing; the user's save
     await visible(panel.getByRole("cell", { name: "500.00" }).first());
     await button(panel, text.apply).focus();
     await page.keyboard.press("Enter");
-    await visible(panel.getByText(text.applied));
+    const notice = page.locator(".tset-entry > *").first();
+    await visible(notice.getByText("由 AI 建议，请核对后再预览和保存"));
     const amount = page.getByRole("spinbutton", { name: `${t("tset.amount")} FA-2-2` });
     assert.equal(await amount.inputValue(), "50000");
     assert.ok(await page.getByRole("checkbox", { name: `${t("tset.select")} FA-2-2` }).isChecked());
@@ -82,6 +83,7 @@ test("AC5/AC7: a suggestion fills the selection without writing; the user's save
     await page.keyboard.press("Escape");
     await panel.waitFor({ state: "detached" });
     assert.equal(await open.evaluate((element) => element === document.activeElement), true);
+    await visible(notice.getByText("由 AI 建议，请核对后再预览和保存"));
     await button(page, t("tinv.preview")).click();
     await visible(page.getByRole("region", { name: t("tset.result") }));
     assert.deepEqual(state(), baseline, "a preview must not write");

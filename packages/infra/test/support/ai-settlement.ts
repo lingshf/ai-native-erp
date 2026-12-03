@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import Database from "better-sqlite3";
-import { TradeMasterService, type AiPort } from "@erp/core/application";
+import {
+  type AiPort,
+  type SettlementMatchContext,
+  TradeMasterService,
+} from "@erp/core/application";
 import { aiSettlementSuggestResultSchema } from "@erp/core/contracts/ai-settlement-suggest";
 import type { TradeWrite } from "@erp/core/domain";
 import { expect } from "vitest";
@@ -140,14 +144,13 @@ export async function askMatch(fixture: MatchFixture, body: unknown) {
 }
 
 /** A port answering every `match` call with `reply`, counting the calls. */
-export function scriptedPort(reply: (context: { openItems: { itemId: string }[] }) => unknown) {
+export function scriptedPort(reply: (context: SettlementMatchContext) => unknown) {
   const calls: unknown[] = [];
   const port: AiPort = {
     complete: async (input) => {
       calls.push(structuredClone(input));
-      return JSON.stringify(
-        reply((input as { context: { openItems: { itemId: string }[] } }).context),
-      );
+      if (input.mode !== "match") throw new Error(`Unexpected mode ${input.mode}`);
+      return JSON.stringify(reply(input.context));
     },
   };
   return { port, calls };

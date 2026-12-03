@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import type { AiSettlementSuggestViewDto } from "@erp/core/contracts/ai-settlement-suggest-view";
 import { aiGuideUrl, aiStatusLabels } from "../ai-panel/ai-status-labels.ts";
 import { AiErrorBar, AiStatusBar } from "../ai-panel/ai-status-bars.tsx";
-import { MessageBar } from "../ui/components/message-bar.tsx";
 import { label, type Language } from "../ui/index.ts";
 import type { SettlementContext } from "./settlement-commands.ts";
 import { settlementAiLabels, type SettlementAiText } from "./settlement-ai-labels.ts";
@@ -11,20 +10,28 @@ import { useSuggestion } from "./use-settlement-suggestion.ts";
 
 type Candidate = Extract<AiSettlementSuggestViewDto, { status: "candidate" }>;
 type T = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) => string;
-type Props = { entry: SettlementContext; money: Money; language: Language; close: () => void };
+type Props = {
+  entry: SettlementContext;
+  money: Money;
+  language: Language;
+  close: () => void;
+  /** The route keeps its page-top notice while the draft holds exactly these items. */
+  applied: (items: SettlementContext["command"]["items"]) => void;
+};
 
 /**
  * AI-08 (D866): "✦ AI settlement suggestion", a lazy chunk of its own. Putting a candidate into
  * the selection is the manual tick, item for item, in the same draft; the preview's `paymentId`
- * stays behind (`previewOnly`). Nothing is previewed or saved for the user.
+ * stays behind (`previewOnly`). Nothing is previewed or saved for the user. Only the answer for the
+ * draft's current scope can be put in, and never while a preview or save holds the draft lock.
  */
-export default function SettlementAiSuggest({ entry, money, language, close: hide }: Props) {
+export default function SettlementAiSuggest(props: Props) {
+  const { entry, money, language, close: hide, applied } = props;
   const text = settlementAiLabels[language];
   const status = aiStatusLabels[language];
   const t: T = (key) => label(language, key);
   const state = useSuggestion(entry, language);
   const [confirming, setConfirming] = useState<Candidate | null>(null);
-  const [applied, setApplied] = useState(false);
   const panel = useRef<HTMLElement>(null);
   // The route renders this panel right after its "✦" button; closing hands focus back to it.
   const opener = useRef<Element | null>(null);
@@ -37,6 +44,8 @@ export default function SettlementAiSuggest({ entry, money, language, close: hid
     (opener.current as HTMLElement | null)?.focus();
   }
   function put(candidate: Candidate) {
+    setConfirming(null);
+    if (entry.locked || entry.running.current) return;
     const items = candidate.items.map(({ itemId, revision, gross }) => {
       return { itemId, revision, gross, takeDiscount: false };
     });
@@ -46,8 +55,7 @@ export default function SettlementAiSuggest({ entry, money, language, close: hid
     entry.setPreview(null);
     entry.setReceipt(null);
     entry.setError(null);
-    setConfirming(null);
-    setApplied(true);
+    applied(items);
   }
   const result = state.result;
   return (
@@ -66,7 +74,6 @@ export default function SettlementAiSuggest({ entry, money, language, close: hid
         </button>
       </header>
       <div className="body">
-        {applied && <MessageBar tone="warning">{text.applied}</MessageBar>}
         {state.off ? (
           <AiStatusBar>
             <a href={aiGuideUrl}>{status.off}</a>
@@ -102,10 +109,15 @@ export default function SettlementAiSuggest({ entry, money, language, close: hid
             }
           />
         )}
-        {confirming && (
+        {confirming && confirming === result && (
           <div className="ui-form-actions" role="alertdialog" aria-labelledby="tset-ai-replace">
             <p id="tset-ai-replace">{text.replace}</p>
-            <button type="button" className="btn btn-primary" onClick={() => put(confirming)}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={entry.locked}
+              onClick={() => put(confirming)}
+            >
               {t("journal.replace")}
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => setConfirming(null)}>

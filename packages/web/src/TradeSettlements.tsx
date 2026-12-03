@@ -119,8 +119,18 @@ function SettlementEntry({
   const confirm = () => confirmSettlement(entry);
   // AI-08 (D866): the button's words stay inline so the route grows by the lazy entry only.
   const [ai, setAi] = useState(false);
+  // The AI notice lives and dies with the suggested items, not with the panel.
+  const [aiItems, setAiItems] = useState<unknown>();
+  const zh = preferences.language === "zh";
   return (
     <div className="tset-entry">
+      {aiItems === command.items && (
+        <MessageBar tone="warning">
+          {zh
+            ? "由 AI 建议，请核对后再预览和保存"
+            : "Suggested by AI. Check it before you preview and save."}
+        </MessageBar>
+      )}
       <SettlementCommandBar
         t={t}
         previewDisabled={locked || command.items.length === 0}
@@ -136,7 +146,7 @@ function SettlementEntry({
             aria-expanded={ai}
             onClick={() => setAi(!ai)}
           >
-            ✦ {preferences.language === "zh" ? "AI 建议核销" : "AI settlement suggestion"}
+            ✦ {zh ? "AI 建议核销" : "AI settlement suggestion"}
           </button>
           {ai && (
             <Suspense fallback={null}>
@@ -145,6 +155,7 @@ function SettlementEntry({
                 money={money}
                 language={preferences.language}
                 close={() => setAi(false)}
+                applied={setAiItems}
               />
             </Suspense>
           )}
