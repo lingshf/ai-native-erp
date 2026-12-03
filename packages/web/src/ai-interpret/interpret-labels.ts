@@ -65,6 +65,11 @@ export const interpretLabels = {
         detail:
           "你的追问、教学模式与界面语言；类型、方向、币种、日期、原额与未结额、账龄、核销笔数与核销合计；发票另加行数与税码。不发往来单位、单号与商品名。",
       },
+      close: {
+        summary: "发送给 AI：本月期间状态与结账清单的计数",
+        detail:
+          "你的追问、教学模式与界面语言；月份、期间状态；前期未结、草稿、队列三项的计数与最早未结前期。不发链接、凭证与队列内容。",
+      },
     },
   },
   en: {
@@ -140,6 +145,11 @@ export const interpretLabels = {
         summary: "Sent to AI: this open item's kind, dates, amounts, ageing and settled total",
         detail:
           "Your question, the teaching flag and language; kind, side, currency, dates, original and open amounts, ageing, settlement count and settled total; invoice line count and tax codes. No parties, document numbers or product names.",
+      },
+      close: {
+        summary: "Sent to AI: this month's period status and close checklist counts",
+        detail:
+          "Your question, the teaching flag and language; month and period status; the earlier-period, draft and queue counts and the earliest open earlier period. No links, journals or queue contents.",
       },
     },
   },

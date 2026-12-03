@@ -3,6 +3,7 @@ export * from "./dimensions.ts";
 export * from "./journals.ts";
 export * from "./business-events.ts";
 export * from "./period-close.ts";
+export * from "./close-checklist.ts";
 export * from "./trade-calculator.ts";
 export * from "./trade-master.ts";
 export * from "./trade-documents.ts";

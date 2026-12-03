@@ -14,8 +14,13 @@ import {
 } from "@erp/core/domain";
 import { JournalService, type JournalTools, type JournalPreview } from "./journals.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
+import { readCloseChecklist } from "./close-checklist.ts";
 
 export interface PeriodCloseRepository {
+  /**
+   * The close blockers' counts for `month`. `earliestPrior` is the minimum month under the same
+   * condition that counts `priorPeriods` (AI-09, D867), or null when that count is 0.
+   */
   closeState(
     company: string,
     month: string,
@@ -24,6 +29,7 @@ export interface PeriodCloseRepository {
     drafts: number;
     queue: number;
     priorPeriods: number;
+    earliestPrior: string | null;
   }>;
   periodClose(company: string, key: string): Promise<CloseResult | null>;
   insertPeriodClose(result: CloseResult): Promise<void>;
@@ -33,6 +39,10 @@ type CloseState = Awaited<ReturnType<PeriodCloseRepository["closeState"]>>;
 /** The close preview's blockers; AI-05's home list counts them with the same rule (D839). */
 export function closeBlockers(state: CloseState) {
   return (["drafts", "queue", "priorPeriods"] as const).filter((key) => state[key] !== 0);
+}
+/** Only the three counts, as hashed by the close preview and sent by `explain` before AI-09. */
+export function closeCounts({ drafts, queue, priorPeriods }: CloseState) {
+  return { drafts, queue, priorPeriods };
 }
 function command(input: CloseCommand) {
   checkedCode(input.company);
@@ -81,7 +91,7 @@ export class PeriodCloseService {
       period,
       snapshot,
       await repo.journalConfigurationStamp(input.company),
-      state,
+      closeCounts(state),
       rows,
       built,
       turnover,
@@ -121,6 +131,12 @@ export class PeriodCloseService {
   preview(input: CloseCommand) {
     command(input);
     return this.store.read(async (repo) => (await this.plan(repo, input)).preview);
+  }
+  /** AI-09 (D867): the month's close checklist; one read, no writes. */
+  checklist(input: { company: string; month: string }) {
+    checkedCode(input.company);
+    checkedTeachingMonth(input.month);
+    return this.store.read((repo) => readCloseChecklist(repo, input.company, input.month));
   }
   confirm(
     input: CloseCommand & { fingerprint: string; confirmation: "CLOSE" },

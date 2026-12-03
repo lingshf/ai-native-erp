@@ -5,6 +5,7 @@ import {
   checkedCode,
   checkedTeachingMonth,
   formatMinor,
+  insightHref,
   type Period,
 } from "@erp/core/domain";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
@@ -89,9 +90,8 @@ export interface Insights {
 export const insightTopLimit = 5;
 const byCurrency = (a: InsightCurrencyTotal, b: InsightCurrencyTotal) =>
   a.currency < b.currency ? -1 : a.currency > b.currency ? 1 : 0;
-export function insightHref(path: string, params: Record<string, string>): string {
-  return `${path}?${new URLSearchParams(params)}`;
-}
+// AI-09 (D867): moved to the domain so the close checklist builds its links the same way.
+export { insightHref };
 
 /** The default month: the earliest open period, else the latest one, else none. */
 export function defaultInsightMonth(periods: readonly Pick<Period, "month" | "status">[]) {

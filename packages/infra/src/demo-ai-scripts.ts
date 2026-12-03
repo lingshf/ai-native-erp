@@ -5,6 +5,7 @@ import { demoBudget } from "./demo-ai-budget.ts";
 import { type DemoTradeIntentScript, demoTradeIntentScripts } from "./demo-ai-intent-trade.ts";
 import { demoTradeAnswer } from "./demo-ai-trade.ts";
 import { demoVariance } from "./demo-ai-variance.ts";
+import { demoCloseAnswer } from "./demo-ai-close.ts";
 
 export type DemoLanguage = "zh" | "en";
 export interface DemoScript {
@@ -245,6 +246,7 @@ export function demoInterpretAnswer(context: AiInterpretContext): string {
       ? demoVariance(context)
       : ((Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ??
         demoStatements);
-  const { text, principles } = demoTradeAnswer(context) ?? script[context.language];
+  const { text, principles } =
+    demoTradeAnswer(context) ?? demoCloseAnswer(context) ?? script[context.language];
   return context.teaching ? `${text}\n\n${principles}` : text;
 }

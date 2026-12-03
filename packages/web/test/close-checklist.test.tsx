@@ -1,0 +1,126 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { CloseChecklistDto, ClosePreviewDto } from "@erp/core/contracts/period-close";
+import { App } from "../src/App.tsx";
+import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
+import { prefer } from "./cvp-stub.ts";
+
+// AI-09 ACs 3 and 7 (D867): the close checklist above the preview's blockers, links only from the
+// checklist, the AI answer as plain text even when it contains links, and both languages.
+const company = {
+  code: "M",
+  name: "Synthetic monthly",
+  currency: "CNY",
+  scale: 2,
+  year: 2026,
+  closeMode: "monthly-teaching" as const,
+  revision: 1,
+};
+const threeItems: CloseChecklistDto["items"] = [
+  {
+    key: "priorPeriods",
+    count: 1,
+    earliestPrior: "2026-01",
+    href: "/period-close?company=M&month=2026-01",
+  },
+  { key: "drafts", count: 2, href: "/journals?company=M" },
+  { key: "queue", count: 1, href: "/events?company=M&view=queue" },
+];
+const linkyAnswer =
+  "先结 [2026-01](/period-close?company=M&month=2026-01)，见 https://example.test/x";
+const reply = (value: unknown) => new Response(JSON.stringify(value));
+
+function serve(items: CloseChecklistDto["items"]) {
+  const preview = (body: { revision: number; commandId: string }): ClosePreviewDto => ({
+    company: "M",
+    month: "2026-02",
+    ...body,
+    fingerprint: "b".repeat(64),
+    action: "close",
+    snapshot: { watermark: 1, accountRevision: 8 },
+    date: "2026-02-28",
+    netProfit: 0,
+    blockers: (["drafts", "queue", "priorPeriods"] as const).filter((key) =>
+      items.some((item) => item.key === key),
+    ),
+    lines: [],
+  });
+  const fetcher = vi.fn<typeof fetch>(async (path, init) => {
+    const url = new URL(String(path), "http://localhost");
+    if (url.pathname === "/api/v1/companies") return reply({ items: [company], nextCursor: null });
+    if (url.pathname === "/api/v1/periods")
+      return reply({
+        items: [{ month: "2026-02", status: "open", revision: 1 }],
+        nextCursor: null,
+      });
+    if (url.pathname.endsWith("/close-preview"))
+      return reply(preview(JSON.parse(String(init?.body))));
+    if (url.pathname === "/api/v1/periods/close-checklist")
+      return reply({ company: "M", month: "2026-02", status: "open", items });
+    if (url.pathname === "/api/v1/ai/status")
+      return reply({ provider: "demo", modes: ["draft", "explain", "intent", "interpret"] });
+    if (url.pathname === "/api/v1/ai/interpret")
+      return reply({ status: "answer", text: linkyAnswer });
+    throw new Error(`Unexpected ${url}`);
+  });
+  vi.stubGlobal("fetch", fetcher);
+  return fetcher;
+}
+async function openPreview(previewButton: string, heading: string) {
+  window.history.replaceState(null, "", "/#/period-close?company=M&month=2026-02");
+  render(<App />);
+  fireEvent.click(await screen.findByRole("button", { name: previewButton }));
+  const title = await screen.findByRole("heading", { name: heading });
+  return title.closest("section") as HTMLElement;
+}
+
+beforeEach(() => window.localStorage.clear());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, "", "/");
+});
+
+it("lists each blocker with its link and interprets the close as plain text (AC3)", async () => {
+  const fetcher = serve(threeItems);
+  prefer("zh", false);
+  const card = within(await openPreview("预览结账", "结账清单"));
+  const links = await card.findAllByRole("link");
+  expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+    ["未结账的前期", "#/period-close?company=M&month=2026-01"],
+    ["未过账的凭证草稿", "#/journals?company=M"],
+    ["待转凭证的业务事件", "#/events?company=M&view=queue"],
+  ]);
+  expect(card.getByText("1 个，最早 2026-01")).toBeTruthy();
+  expect(card.getByText("2 张")).toBeTruthy();
+  fireEvent.click(card.getByRole("button", { name: "✦ AI 解读" }));
+  const aside = await screen.findByRole("complementary", { name: interpretLabels.zh.title });
+  expect(within(aside).getByText(interpretLabels.zh.scopes.close.summary)).toBeTruthy();
+  fireEvent.click(
+    await within(aside).findByRole("button", { name: `✦ ${interpretLabels.zh.demoSend}` }),
+  );
+  expect(await within(aside).findByText(linkyAnswer)).toBeTruthy();
+  expect(within(aside).queryAllByRole("link")).toEqual([]);
+  const sent = fetcher.mock.calls.filter(([path]) => String(path) === "/api/v1/ai/interpret");
+  expect(sent.map(([, init]) => JSON.parse(String(init?.body)))).toEqual([
+    { company: "M", month: "2026-02", scope: { kind: "close" }, teaching: false, language: "zh" },
+  ]);
+});
+
+it("says nothing blocks in English (AC7)", async () => {
+  serve([]);
+  prefer("en", true);
+  const card = within(await openPreview("Preview close", "Close checklist"));
+  expect(await card.findByText("Nothing blocks the close; you can close this month")).toBeTruthy();
+  expect(card.queryAllByRole("link")).toEqual([]);
+  expect(card.getByRole("button", { name: "✦ AI interpret" })).toBeTruthy();
+});
+
+it("follows a checklist link to the page that resolves the blocker", async () => {
+  serve(threeItems);
+  prefer("en", false);
+  const card = within(await openPreview("Preview close", "Close checklist"));
+  const drafts = await card.findByRole("link", { name: "Unposted journal drafts" });
+  expect(card.getByText("2")).toBeTruthy();
+  fireEvent.click(drafts);
+  await waitFor(() => expect(window.location.hash).toBe("#/journals?company=M"));
+});

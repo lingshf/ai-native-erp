@@ -17,6 +17,7 @@ import type { MasterDataStore } from "./master-data.ts";
 import type { JournalService, JournalTools } from "./journals.ts";
 import { AiFailure, callAi, checkedAiTimeout, type AiPort } from "./ai-call.ts";
 import { readIntentContext, readIntentProductTaxCodes } from "./ai-intent-context.ts";
+import { closeCounts } from "./period-close.ts";
 import {
   readInterpretContext,
   type AiInterpretContext,
@@ -153,10 +154,8 @@ export class AiContextService {
         ...(rows
           ? {
               report: buildReports(owner, input.month, "adjusted", rows),
-              closing: await repo.closeState(
-                input.company,
-                input.month,
-                owner.closeMode === "annual",
+              closing: closeCounts(
+                await repo.closeState(input.company, input.month, owner.closeMode === "annual"),
               ),
             }
           : {}),

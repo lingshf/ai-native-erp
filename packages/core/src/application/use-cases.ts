@@ -117,7 +117,7 @@ export interface ApplicationServices {
   insights: Pick<InsightsService, "read">;
   budgets: Pick<BudgetService, "budget" | "saveBudget" | "budgetActual">;
   variance: Pick<VarianceService, "calculate">;
-  closing: Pick<PeriodCloseService, "preview" | "confirm" | "openNext">;
+  closing: Pick<PeriodCloseService, "preview" | "confirm" | "openNext" | "checklist">;
   aiContext: Pick<
     AiContextService,
     | "draft"
@@ -231,7 +231,7 @@ export const applicationLanes = {
   insights: { read: "heavy" },
   budgets: { budget: "light", saveBudget: "write", budgetActual: "heavy" },
   variance: { calculate: "heavy" },
-  closing: { preview: "heavy", confirm: "write", openNext: "write" },
+  closing: { preview: "heavy", confirm: "write", openNext: "write", checklist: "light" },
   aiContext: {
     draft: "light",
     explain: "heavy",

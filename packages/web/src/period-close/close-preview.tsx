@@ -1,9 +1,13 @@
+import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import type { ClosePreviewDto } from "@erp/core/contracts/period-close";
 import { VirtualRows } from "../journals/virtual-rows.tsx";
 import { FastTab, MessageBar } from "../ui/components/index.tsx";
+import type { Preferences } from "../ui/index.ts";
 import type { Pending } from "./close-commands.ts";
 import type { CloseText } from "./close-text.ts";
+
+const CloseChecklist = lazy(() => import("./close-checklist.tsx"));
 
 type AmountProps = {
   pending: Pending | null;
@@ -14,8 +18,9 @@ type AmountProps = {
 export function ClosePreviewCard({
   t,
   preview,
+  preferences,
   ...amount
-}: AmountProps & { t: CloseText; preview: ClosePreviewDto }) {
+}: AmountProps & { t: CloseText; preview: ClosePreviewDto; preferences: Preferences }) {
   return (
     <FastTab
       id="close-preview"
@@ -29,6 +34,14 @@ export function ClosePreviewCard({
           </dd>
         </div>
       </dl>
+      <Suspense fallback={null}>
+        <CloseChecklist
+          company={preview.company}
+          month={preview.month}
+          fingerprint={preview.fingerprint}
+          preferences={preferences}
+        />
+      </Suspense>
       {preview.blockers.map((blocker) => (
         <MessageBar tone="danger" role="alert" key={blocker}>
           {t(`close.block.${blocker}`)}

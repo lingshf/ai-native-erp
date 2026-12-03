@@ -43,7 +43,14 @@ export function CloseWizard({
       {error !== null && <CloseErrorBar t={t} pending={pending} />}
       {closedView && <ClosedNotice t={t} company={company} result={result} />}
       {preview && (
-        <ClosePreviewCard t={t} preview={preview} pending={pending} fmt={fmt} source={source} />
+        <ClosePreviewCard
+          t={t}
+          preview={preview}
+          preferences={preferences}
+          pending={pending}
+          fmt={fmt}
+          source={source}
+        />
       )}
     </>
   );
