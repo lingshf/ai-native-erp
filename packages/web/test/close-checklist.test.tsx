@@ -55,7 +55,7 @@ function serve(items: CloseChecklistDto["items"], periods = onePeriod) {
   const fetcher = vi.fn<typeof fetch>(async (path, init) => {
     const url = new URL(String(path), "http://localhost");
     if (url.pathname === "/api/v1/companies") return reply({ items: [company], nextCursor: null });
-    if (url.pathname === "/api/v1/periods") return reply(periods(url));
+    if (url.pathname === "/api/v1/periods") return reply(await periods(url));
     if (url.pathname.endsWith("/close-preview"))
       return reply(preview(JSON.parse(String(init?.body))));
     if (url.pathname === "/api/v1/periods/close-checklist")
@@ -128,31 +128,43 @@ it("follows a checklist link to the page that resolves the blocker", async () =>
   await waitFor(() => expect(window.location.hash).toBe("#/journals?company=M"));
 });
 
-it("cold-opens a prior-period link on the second page and pages no further (AC3)", async () => {
+it("cold-opens a prior-period link on the second page, quietly while it pages (AC3)", async () => {
   const closed = Array.from({ length: 100 }, (_, index) => ({
     month: `${2010 + Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`,
     status: "closed" as const,
     revision: 2,
   }));
   const later = ["2018-05", "2018-06"].map((month) => ({ month, status: "open", revision: 1 }));
-  const fetcher = serve(threeItems, (url) =>
-    url.searchParams.get("cursor") === "2018-04"
-      ? { items: later, nextCursor: "2018-06" }
-      : { items: closed, nextCursor: "2018-04" },
-  );
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const fetcher = serve(threeItems, async (url) => {
+    if (url.searchParams.get("cursor") !== "2018-04")
+      return { items: closed, nextCursor: "2018-04" };
+    await held;
+    return { items: later, nextCursor: "2018-06" };
+  });
+  const listed = () =>
+    fetcher.mock.calls
+      .map(([path]) => new URL(String(path), "http://localhost"))
+      .filter((url) => url.pathname === "/api/v1/periods");
   prefer("en", false);
   window.history.replaceState(null, "", "/#/period-close?company=M&month=2018-05");
   render(<App />);
-  fireEvent.click(await screen.findByRole("button", { name: "Preview close" }));
+  await waitFor(() => expect(listed()).toHaveLength(2));
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.getByRole("status").textContent).toBe("Loading…");
+  release();
+  const preview = await screen.findByRole("button", { name: "Preview close" });
+  expect(screen.queryByRole("alert")).toBeNull();
+  fireEvent.click(preview);
   await waitFor(() =>
     expect(fetcher.mock.calls.some(([path]) => String(path).endsWith("/close-preview"))).toBe(true),
   );
   const previewed = fetcher.mock.calls.find(([path]) => String(path).endsWith("/close-preview"));
   expect(String(previewed?.[0])).toContain("2018-05");
-  const listed = fetcher.mock.calls
-    .map(([path]) => new URL(String(path), "http://localhost"))
-    .filter((url) => url.pathname === "/api/v1/periods");
-  expect(listed.map((url) => url.searchParams.get("cursor"))).toEqual([null, "2018-04"]);
+  expect(listed().map((url) => url.searchParams.get("cursor"))).toEqual([null, "2018-04"]);
 });
 
 it("stops paging at the cap and says the linked month was not found", async () => {
@@ -177,7 +189,7 @@ it("stops paging at the cap and says the linked month was not found", async () =
   expect(screen.queryByRole("button", { name: "Preview close" })).toBeNull();
 });
 
-it("stops paging when a later page fails", async () => {
+it("stops paging when a later page fails and offers only a retry", async () => {
   const fetcher = serve(threeItems, (url) => {
     if (url.searchParams.has("cursor")) throw new TypeError("Lost page");
     return { items: [{ month: "2026-02", status: "open", revision: 1 }], nextCursor: "2026-02" };
@@ -189,4 +201,6 @@ it("stops paging when a later page fails", async () => {
   await new Promise((resolve) => setTimeout(resolve, 100));
   const listed = fetcher.mock.calls.filter(([path]) => String(path).startsWith("/api/v1/periods?"));
   expect(listed).toHaveLength(2);
+  expect(screen.getAllByRole("alert")).toHaveLength(1);
+  expect(screen.queryByText(/^Invalid selection\./u)).toBeNull();
 });

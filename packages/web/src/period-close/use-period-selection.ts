@@ -47,18 +47,15 @@ function useCompanyPeriods(params: URLSearchParams) {
       (linked ?? months.find((row) => row.status === "open")?.month ?? months.at(-1)?.month),
   );
   // A deep link's month can lie past the loaded pages: page on until it appears, capped.
+  const paging =
+    !!linked && !period && !periods.error && periods.hasNextPage && months.length < LINK_MONTH_CAP;
   useEffect(() => {
-    if (
-      linked &&
-      !period &&
-      periods.hasNextPage &&
-      !periods.isFetching &&
-      !periods.error &&
-      months.length < LINK_MONTH_CAP
-    )
-      void periods.fetchNextPage();
+    if (paging && !periods.isFetching) void periods.fetchNextPage();
   });
-  return { companies, items, company, periods, months, period };
+  // Still looking (first load or capped paging): neither invalid nor failed yet. A disabled
+  // query (no company) is not loading.
+  const searching = companies.isPending || periods.isLoading || paging;
+  return { companies, items, company, periods, months, period, searching };
 }
 
 export function usePeriodSelection() {
@@ -69,7 +66,8 @@ export function usePeriodSelection() {
     null,
   );
   const [held, setHeld] = useState<{ company: CompanyDto; period: PeriodDto } | null>(null);
-  const { companies, items, company, periods, months, period } = useCompanyPeriods(params);
+  const { companies, items, company, periods, months, period, searching } =
+    useCompanyPeriods(params);
   // While the wizard runs, hold the period it started on so a refetched list cannot swap it out.
   const lock = useCallback(
     (value: boolean) => {
@@ -98,6 +96,7 @@ export function usePeriodSelection() {
     periods,
     months,
     period,
+    searching,
     held,
     locked,
     admissionLocked,
