@@ -4,16 +4,19 @@ import type { TradeItemDetailDto } from "@erp/core/contracts/trade-reporting";
 import type { CompanyMoney } from "../trade-money.ts";
 import { label, type Preferences } from "../ui/index.ts";
 import { tradeReportFxText } from "../ui/trade-report-fx-labels.ts";
+import { TradeInterpret } from "./trade-interpret.tsx";
 function ItemDetail({
   detail,
   preferences,
   company,
   money: tradeMoney,
+  month,
 }: {
   detail: TradeItemDetailDto;
   preferences: Preferences;
   company: CompanyDto;
   money: CompanyMoney;
+  month: string;
 }) {
   const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
     label(preferences.language, key);
@@ -29,6 +32,12 @@ function ItemDetail({
         <span className="summary">
           <Link to={journal(row.journalId)}>{t("journal.title")}</Link>
         </span>
+        <TradeInterpret
+          company={company.code}
+          month={month}
+          scope={{ kind: "tradeItem", itemId: row.documentId }}
+          preferences={preferences}
+        />
       </header>
       <div className="body">
         <ItemFacts detail={detail} preferences={preferences} company={company} money={tradeMoney} />

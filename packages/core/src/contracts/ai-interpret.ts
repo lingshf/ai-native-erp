@@ -30,6 +30,10 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("variance"),
     inputs: z.record(z.string().max(40), z.string().max(40)),
   }),
+  // AI-06 (D864): the server checks the item id; an unknown one is the detail endpoint's 404.
+  z.strictObject({ kind: z.literal("ageing"), side: z.enum(["AP", "AR"]).optional() }),
+  z.strictObject({ kind: z.literal("reconciliation") }),
+  z.strictObject({ kind: z.literal("tradeItem"), itemId: z.string().max(36) }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

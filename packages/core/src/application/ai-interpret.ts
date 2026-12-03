@@ -70,6 +70,28 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     "currency; a positive variance is unfavourable (actual above standard).",
     ...replyRules,
   ].join(" "),
+  ageing: [
+    "Interpret the receivables/payables ageing in `context` for an accountant, in plain text only.",
+    "Per currency (never add currencies together), say how much is overdue and in which buckets,",
+    "and name the most overdue items in `context.overdue`. Amounts are decimal strings in each",
+    "group's currency; `accGross` is in the accounting currency, the first group's currency.",
+    "`context.side` null means both AP and AR. No party or document numbers are given; invent none.",
+    ...replyRules,
+  ].join(" "),
+  reconciliation: [
+    "Interpret the subledger-to-general-ledger reconciliation in `context`, in plain text only.",
+    "Per control account, compare `subledger` with `gl` and explain any `difference` and",
+    "`tradeDifference` (amounts are signed decimal strings in the account row's `currency`);",
+    "when every difference is 0, say the ledgers agree.",
+    ...replyRules,
+  ].join(" "),
+  tradeItem: [
+    "Interpret the single open item in `context.item` for an accountant, in plain text only.",
+    "Explain what remains open against the original amount, its due and cash-discount dates,",
+    "how overdue it is in the month and its settlements. Amounts are decimal strings in its currency.",
+    "No party, document number or product is given; do not invent any.",
+    ...replyRules,
+  ].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +
