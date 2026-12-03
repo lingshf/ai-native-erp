@@ -345,6 +345,7 @@ export class SqliteExecutor implements ApplicationExecutor {
         saveBudget: bind("budgets", "saveBudget"),
         budgetActual: bind("budgets", "budgetActual"),
       },
+      variance: { calculate: bind("variance", "calculate") },
       closing: {
         preview: bind("closing", "preview"),
         confirm: bind("closing", "confirm"),

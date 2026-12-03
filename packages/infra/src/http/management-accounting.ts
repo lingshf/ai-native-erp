@@ -13,6 +13,7 @@ import {
 import type { LocalFinanceBoundary } from "./legacy.ts";
 import { httpError } from "./errors.ts";
 import { registerBudgetRoutes } from "./ma-budgets.ts";
+import { registerVarianceRoutes } from "./ma-variance.ts";
 
 /** The management accounting part of `CreateApiOptions`. */
 export interface MaApiOptions {
@@ -21,6 +22,8 @@ export interface MaApiOptions {
   readonly budgets?: ApplicationServices["budgets"];
   /** FAMA-08: `POST /api/v1/ai/budget-draft`; composed on the assistant's adapter (D861). */
   readonly aiBudgetDraft?: AiBudgetDraftService;
+  /** FAMA-07: standard cost variances and their journal candidate (D863). */
+  readonly variance?: ApplicationServices["variance"];
 }
 
 export function jsonOnly(request: FastifyRequest) {
@@ -41,6 +44,7 @@ export function registerManagementAccountingRoutes(
 ) {
   const service = options.managementAccounting;
   registerBudgetRoutes(server, options.budgets, boundary);
+  registerVarianceRoutes(server, options.variance, boundary);
   server.all("/api/v1/ma/cvp", async (request, reply) => {
     boundary.assert(request, reply, ["POST"]);
     jsonOnly(request);

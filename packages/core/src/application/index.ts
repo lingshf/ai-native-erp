@@ -35,6 +35,7 @@ export * from "./management-accounting/allocation.ts";
 export * from "./insights.ts";
 export * from "./management-accounting/budgets.ts";
 export * from "./management-accounting/budget-actual.ts";
+export * from "./management-accounting/variance.ts";
 export * from "./period-close.ts";
 export * from "./legacy-period.ts";
 export * from "./ai-assistant.ts";

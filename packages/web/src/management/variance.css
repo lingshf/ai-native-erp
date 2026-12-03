@@ -1,0 +1,87 @@
+/* FAMA-07 (D863): the standard cost variance page. Shared looks live in components.css; this lays
+ * out the two input cards side by side when wide and colours assessments next to their words. */
+.variance {
+  display: grid;
+  gap: var(--space-4);
+}
+.variance-inputs {
+  display: grid;
+  gap: var(--space-3);
+}
+.variance-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.variance-cards legend {
+  font-weight: 600;
+  padding: 0;
+}
+.variance-inputs .ui-form-actions {
+  align-items: end;
+  flex-wrap: wrap;
+}
+.variance-result caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.variance-hint {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.variance-accounts {
+  display: grid;
+  gap: var(--space-3);
+}
+.variance-accounts h3,
+.variance-accounts .variance-hint {
+  margin: 0;
+  padding: 0;
+}
+.variance-account {
+  position: relative;
+}
+.variance-options {
+  position: absolute;
+  z-index: 10;
+  inset-inline: 0;
+  top: 100%;
+  max-height: 16rem;
+  overflow: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+.variance-options > .btn {
+  margin: var(--space-2) var(--space-3);
+}
+.variance-options > .btn[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.6;
+}
+.variance-options [role="option"] {
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+.variance-options [aria-selected="true"],
+.variance-options [role="option"]:hover {
+  background: var(--color-surface-alt);
+}
+.variance-issue {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+.variance-favourable {
+  color: var(--color-success);
+}
+.variance-unfavourable {
+  color: var(--color-danger);
+}
+.variance-ai {
+  justify-self: start;
+}

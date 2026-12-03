@@ -45,6 +45,11 @@ export const interpretLabels = {
         detail:
           "你的追问、教学模式与界面语言；维度与各值的代码、名称、是否停用。不发科目、凭证与往来方。",
       },
+      variance: {
+        summary: "发送给 AI：产量、标准成本卡、实际用量与价格及四项差异",
+        detail:
+          "你的追问（至多 500 字）、教学模式与界面语言；产量、单位标准用量与价格、标准工时与工资率、实际用量与价格、实际工时与工资率，以及由它们算出的四项差异与有利 / 不利。不发科目、公司名称与凭证。",
+      },
     },
   },
   en: {
@@ -97,6 +102,12 @@ export const interpretLabels = {
         summary: "Sent to AI: each value's and unassigned revenue, expense and profit this month",
         detail:
           "Your question, the teaching flag and language; dimension and value codes, names and whether deactivated. No accounts, journals or parties.",
+      },
+      variance: {
+        summary:
+          "Sent to AI: output, the standard cost card, actual usage and prices and the four variances",
+        detail:
+          "Your question (up to 500 characters), the teaching flag and language; units produced, standard quantity and price, standard hours and rate, actual quantity and price, actual hours and rate, and the four variances calculated from them with favourable / unfavourable. No accounts, company name or journals.",
       },
     },
   },

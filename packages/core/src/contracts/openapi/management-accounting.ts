@@ -17,6 +17,7 @@ import {
   segmentsSchema,
 } from "../management-segments.ts";
 import { journalDraftSchema } from "../journals.ts";
+import { varianceRequestSchema, varianceResultSchema } from "../variance.ts";
 
 const components = {
   CvpRequest: cvpInputsSchema,
@@ -29,6 +30,8 @@ const components = {
   Segments: segmentsSchema,
   AllocationRequest: allocationRequestSchema,
   AllocationCandidate: journalDraftSchema,
+  VarianceRequest: varianceRequestSchema,
+  VarianceResult: varianceResultSchema,
 };
 const json = (name: string) => ({
   "application/json": { schema: { $ref: `#/components/schemas/${name}` } },
@@ -79,6 +82,7 @@ const read = (
  * FAMA-03 (D844): cost-volume-profit and its month actuals, both read-only. FAMA-08 (D861): the
  * month's budget (GET, and PUT replacing it under its revision) and budget vs actual (read-only).
  * FAMA-06 (D862): departmental P&L and an allocation journal candidate, both read-only.
+ * FAMA-07 (D863): standard cost variances with their journal candidate (read-only).
  */
 export const managementAccountingOpenApi = {
   schemas: Object.fromEntries(
@@ -122,6 +126,12 @@ export const managementAccountingOpenApi = {
       "AllocationRequest",
       "AllocationCandidate",
       [200, 400, 403, 404, 405, 415, 500, 503],
+    ),
+    "/api/v1/ma/variance": operation(
+      "ma-variance",
+      "VarianceRequest",
+      "VarianceResult",
+      [200, 400, 403, 404, 405, 409, 415, 500, 503],
     ),
   },
 };

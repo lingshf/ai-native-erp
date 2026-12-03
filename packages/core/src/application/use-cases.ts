@@ -7,6 +7,7 @@ import type { ManagementAccountingService } from "./management-accounting/actual
 import type { SegmentsService } from "./management-accounting/allocation.ts";
 import type { InsightsService } from "./insights.ts";
 import type { BudgetService } from "./management-accounting/budgets.ts";
+import type { VarianceService } from "./management-accounting/variance.ts";
 import type { PeriodCloseService } from "./period-close.ts";
 import type { AiContextService } from "./ai-assistant.ts";
 import type { TextbookGeneratorService } from "./textbook-generator.ts";
@@ -115,6 +116,7 @@ export interface ApplicationServices {
   segments: Pick<SegmentsService, "read" | "allocate">;
   insights: Pick<InsightsService, "read">;
   budgets: Pick<BudgetService, "budget" | "saveBudget" | "budgetActual">;
+  variance: Pick<VarianceService, "calculate">;
   closing: Pick<PeriodCloseService, "preview" | "confirm" | "openNext">;
   aiContext: Pick<AiContextService, "draft" | "explain" | "intent" | "interpret" | "budgetDraft">;
   textbook: Pick<TextbookGeneratorService, "catalogue" | "create" | "postSamples">;
@@ -219,6 +221,7 @@ export const applicationLanes = {
   segments: { read: "heavy", allocate: "heavy" },
   insights: { read: "heavy" },
   budgets: { budget: "light", saveBudget: "write", budgetActual: "heavy" },
+  variance: { calculate: "heavy" },
   closing: { preview: "heavy", confirm: "write", openNext: "write" },
   aiContext: {
     draft: "light",

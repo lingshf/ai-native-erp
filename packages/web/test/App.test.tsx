@@ -393,7 +393,10 @@ describe("UI-14 sidebar navigation groups", () => {
         "close.title",
       ],
     ],
-    ["reports.group", ["reports.trial", "shell.cvp", "shell.budget", "shell.segments"]],
+    [
+      "reports.group",
+      ["reports.trial", "shell.cvp", "shell.budget", "shell.segments", "shell.variance"],
+    ],
   ] as const;
   const sequence = [
     "shell.overview",
@@ -421,6 +424,7 @@ describe("UI-14 sidebar navigation groups", () => {
     "shell.cvp",
     "shell.budget",
     "shell.segments",
+    "shell.variance",
   ] as const;
 
   it.each(["zh", "en"] as const)(
