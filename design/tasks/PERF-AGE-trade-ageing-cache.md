@@ -9,7 +9,7 @@
 - **目标**：把“截至某月末的余额”预先存好，读取改为每项一次索引查找。下列读取在 D797 规模下 p95 ≤ 1,000 ms（见验收 6），结果与改前逐行相同。
 - **依赖**：
   - AI-05 已合并；
-  - 派工时没有别的迁移在途（D685）。AI-10 占 034，本任务的迁移号在派工时取，按当前顺序预计为 035，与 AI-10 串行。
+  - AI-10（迁移 034）已合并，并跑完 034 的迁移 R3；派工时没有别的迁移在途（D685）。本任务的迁移号按实际前序在派工时取，按当前顺序预计为 035。
 - **迁移**：只**新增一张派生表**并加触发器，不重建任何已有表。合并后按 D685 跑 R3（只做迁移后的冒烟，不涉及界面）。
 - 类型：性能（存储 + 读取）　优先级：P3
 
@@ -56,18 +56,30 @@
 - 迁移：新增 `packages/infra/migrations/sqlite/0NN-open-item-month-balances.sql`；修改 `packages/infra/src/storage/migrations.ts`（文件名单与结构名单）。
 - infra 读：`trade-reporting-projection.ts`（主改动），以及在需要时改 `trade-reporting.ts`、`trade-reporting-ageing.ts`、`trade-reporting-reconciliation.ts`、`insights-reads.ts`，只改它们调用投影的方式。
 - 测试：新增 `packages/infra/test/open-item-month-balances.test.ts`、对照实现与迁移测试；已有贸易报表、账龄、核对、首页测试只增不删。
-- bench：新增 `packages/infra/bench/trade-ageing.ts`，加入 `.github/workflows/bench.yml` 的 `fx` 作业；`trade-http.ts` 只读其结果，不改计时边界与样本数。
+- bench：新增 `packages/infra/bench/trade-ageing.ts`；`bench/insights.ts` 只改门槛；`.github/workflows/bench.yml` 的 `fx` 作业加 `trade-ageing.ts` 与 `insights.ts`，`trade-http` 作业加 `trade-settlement.ts` 与 `trade-adjustments.ts`，并加取 base 构建的步骤。`trade-http.ts` 不改。
 - **不改**：`settlements`、`open_items`、`trade_actions` 的写入代码；契约、HTTP 路由、OpenAPI；`packages/web/`；AI 端点与载荷白名单。
 - 与在途工作的冲突：任何带迁移的任务（D685）；改 `trade-reporting*.ts`、`insights-reads.ts` 的任务。AI-10 改的是单据存储，不碰投影，但迁移要串行。
 - D695：不涉及网页打包。R3 只因迁移而需要。
 
 ## 手算夹具（验收 1、2 用）
 
-一张 AR 发票：含税 1,130.00（净 1,000.00，税 130.00），记账日 2026-01-05，到期日 2026-01-31。之后依次插入（插入顺序 ≠ 日期顺序）：
+公司本位币 CNY。一张 CNY 的 AR 发票：含税 1,130.00（净 1,000.00，税 130.00），记账日 2026-01-05，到期日 2026-01-31。之后按下列顺序插入（插入顺序 ≠ 日期顺序）：
 
 1. 收款核销 400.00，日期 2026-02-10；
-2. **倒签**收款核销 130.00，日期 2026-01-20（在第 1 条之后插入）；
-3. 贷项或调整动作，把剩余含税减少 100.00，日期 2026-03-05。
+2. 贷项或调整动作，把剩余含税减少 100.00，日期 2026-03-05；
+3. **倒签**收款核销 130.00，日期 2026-01-20。插入时 2 月、3 月的行都已存在。
+
+**新表在第 3 步前后**（`event_count` 为累计结算条数 + 动作变更条数）：
+
+| 月份 | 第 3 步前：含税余额 / `event_count` | 第 3 步后：含税余额 / `event_count` |
+| --- | --- | --- |
+| 2026-01 | 1,130.00 / 0 | 1,000.00 / 1 |
+| 2026-02 | 730.00 / 1 | 600.00 / 2 |
+| 2026-03 | 630.00 / 2 | 500.00 / 3 |
+
+第 3 步只改这三行，不新增行，2 月与 3 月两行的余额和 `event_count` 都变。
+
+**贸易报表、单项明细、账龄**（第 3 步后）：
 
 | 截至 | 含税余额 | 账龄日 − 到期日 | 桶 | `historical_revision` |
 | --- | --- | --- | --- | --- |
@@ -77,21 +89,49 @@
 | 不选月份 | 500.00 | 随今天变化，不断言 | — | 4 |
 | 2025-12 | 不出现（记账日晚于截至日） | — | — | — |
 
-净额与税额按核销与变更里给出的拆分逐项手算，写在测试注释里。
+**首页“需要关注”**（`GET /api/v1/insights?month=…`，该公司只有这一张未结项；首页不返回桶）：
+
+| 月份 | 预期 |
+| --- | --- |
+| 2026-01 | 没有 `overdueReceivables:CNY` 卡（该项未逾期） |
+| 2026-02，第 3 步前 | `overdueReceivables:CNY`：`count` 1，`amount` "730.00"，`top` 只有这一项，`dueDate` 2026-01-31，`amount` "730.00" |
+| 2026-02，第 3 步后 | 同上，金额都为 "600.00" |
+| 2026-03 | 同上，金额都为 "500.00" |
+
+本位币单据不产生外币卡。净额与税额按核销与变更里给出的拆分逐项手算，写在测试注释里。
 
 ## 验收标准
 
-1. **手算**：上表每一行，报表首页、单项明细、账龄、首页“需要关注”的金额与桶都与手算相同；倒签插入后，二月、三月的行被同步更新。
+1. **手算**：上面三张表逐格相同。新表断言第 3 步前后两列；报表首页、单项明细、账龄断言第二张表；首页“需要关注”断言第三张表。
 2. **对照**：在 D797 夹具与一个混合夹具（AP/AR、外币、预付预收、贷项、反向、取消、旧账期初）上，对每一项、从最早记账月到最后事件月的每个月末，以及不选月份：新读取与原 SQL 的余额（gross/net/tax）、`historical_revision`、桶完全相同。
 3. **全表一致**：在 2 的夹具上，新表的每一行都等于从来源表重算的结果；来源表里每一项在新表都有期初行。
 4. **只由触发器写**：生产代码（`packages/*/src`）中没有对新表的 INSERT、UPDATE、DELETE，测试扫描源码断言。新表不加 no-update 触发器，因为维护触发器要更新后续月份的行。
-5. **迁移**，按 D657 走两条升级路径：空库全新安装与从上一迁移带数据升级（含 2 的混合夹具）结构指纹相同；升级后的新表与第 3 条的重算结果逐行相同。在 D797 夹具上记录回填耗时，预算 ≤ 60 s。
-6. **读性能**：D797 夹具，月份 2027-01，PG-05 的 HTTP 边界，4 次预热 + 24 个计量样本。
-   - 贸易报表首页 100 条 + 合计，选月份与不选月份各一项：p95 ≤ 1,000 ms；
-   - GL 核对：p95 ≤ 1,000 ms；
-   - `GET /api/v1/insights`：p95 ≤ 1,000 ms，Worker 上下文 p95 ≤ 1,000 ms；
-   - AI-06 的各上下文仍满足 D864 的相对门槛。
-7. **写开销**：`trade-http.ts` 的 AP/AR 发票过账与收付款核销场景，同一次运行中 head p95 ≤ 未改动 base 构建 p95 × 1.1 + 50 ms，原有 1,000 ms 绝对门槛仍通过。
+5. **迁移**，按 D657 走两条带数据的升级路径（做法同 #616）：
+   - 全链：从带数据的 012 起跑（`settlements`、`trade_actions`、`trade_action_items` 在 012 都已存在），夹具含 AP/AR 发票、收付款核销、预付预收、贷项、反向、取消，含一条倒签核销，逐个经过后续迁移升到本迁移。
+   - 紧邻：从紧邻的前一迁移（届时预计 034）带数据升级，夹具为第 2 条的混合夹具（另含外币与旧账期初）。
+   - 两条路径都比较：`open_items`、`settlements`、`trade_actions`、`trade_action_items` 的全表哈希与升级前相同；新表与第 3 条的重算结果逐行相同；每一项在每个月末与不选月份的报表读取，与升级前用原 SQL 读到的余额、`historical_revision`、桶相同。
+   - 附加对照：空库全新安装的结构指纹与两条升级路径相同。
+   - 在 D797 夹具上记录回填耗时，预算 ≤ 60 s。
+6. **读性能**：D797 夹具，月份 2027-01，4 次预热 + 24 个计量样本。
+
+   | 基准与场景 | 计量边界 | 原有门槛 | 本任务的门槛 |
+   | --- | --- | --- | --- |
+   | 新 `bench/trade-ageing.ts` 的 `report-open-items-2027-01-first-100`（首页 100 条 + 合计） | PG-05 HTTP | 无（D797 规模实测 2.1–2.7 s） | 新增：p95 ≤ 1,000 ms |
+   | 同上 `report-open-items-all-first-100`（不选月份） | PG-05 HTTP | 无 | 新增：p95 ≤ 1,000 ms |
+   | 同上 `gl-reconciliation-2027-01` | PG-05 HTTP | 无 | 新增：p95 ≤ 1,000 ms |
+   | `bench/insights.ts` 的 HTTP 列表与 Worker 上下文 | 同现有 | p95 ≤ 2,000 ms | 收紧：p95 ≤ 1,000 ms，并加入 `bench.yml` 的 `fx` 作业 |
+   | `trade-http.ts` 的 `open-items-first-100`、`aging-current-100`、`historical-balances-2026-06`、`gl-reconciliation` 与各 `concurrent-*` | 同现有（它自己的夹具） | p95 ≤ 1,000 ms | 不变 |
+   | `ai-interpret-trade.ts` 的各上下文 | 同现有 | D864 的相对门槛 | 不变 |
+
+7. **写开销**：同一次运行里先跑未改动的 base 构建，再跑 head。新增的相对门槛一律为 head p95 ≤ base p95 × 1.1 + 50 ms。
+
+   | 基准与场景 | 计量边界与样本 | 原有绝对门槛 | 本任务的门槛 |
+   | --- | --- | --- | --- |
+   | `trade-http.ts` 的 `ap-invoice-confirm-100`、`ar-invoice-confirm-100`（100 行发票过账） | HTTP，同现有 | p95 ≤ 2,000 ms | 原门槛不变，另加相对门槛 |
+   | `trade-settlement.ts` 的 AP、AR `confirm`（一次核销 100 条未结项） | 服务层（`TradeDocumentService.confirmSettlement`，不经 HTTP），每个样本用夹具的新副本，4 + 24 | 无 | 新增相对门槛 |
+   | `trade-adjustments.ts` 的动作确认（`TradeDocumentService.confirmAction`，写 `trade_action_items`） | 服务层，同现有，4 + 24 | 无 | 新增相对门槛 |
+
+   `trade-http.ts` 没有核销写入场景，所以核销与动作的写开销在服务层计量；这两个基准加入 `bench.yml` 的 `trade-http` 作业，只加作业步骤，不改它们的计时边界与样本数。
 8. **证据**：PR 正文贴第 6、7 条的原始 p95（base 与 head）、回填耗时，以及 bench 作业的运行编号。
 
 ## R3
