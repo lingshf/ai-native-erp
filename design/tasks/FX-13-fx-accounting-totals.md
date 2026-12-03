@@ -158,7 +158,7 @@
 | 验收 | 命令 | 取证位置 | 核对 |
 | --- | --- | --- | --- |
 | a1–a5、b1–b5、x1 | `npx vitest run <报表存储、HTTP、页面测试>`；`npx vitest run packages/infra/test/http/fx-revaluation*.test.ts packages/web/test/fx-revaluations.test.tsx` | 本机 + CI（PR 层） | QA |
-| x2 | 慢测在 main Full 的 `browser` 通道运行；合并前按 D825 在 Windows 本机对 PR 的确切 head 运行并贴收据；权重按 D821 只覆写本切片拥有的键 | 本机 + main Full | QA |
+| x2 | 慢测在 main Full 的 `browser` 通道运行；合并前按 D825 在 Windows 本机对 PR 的确切 head 运行并贴收据，或按 D869 对该 head 手动触发 `Full` 并贴运行链接与 tested SHA；权重按 D821 只覆写本切片拥有的键 | 本机 + main Full | QA |
 | x3、x1 截图 | R3 取证（参照 `scripts/r3/`，PR 写明命令与夹具） | 本机 D442 时段 | QA |
 | x4 | Bench 工作流（Linux）：13a 附 F5 全部项；13b 附 F4 第 1、2 页预览、确认与运行列表的 p95 | Linux CI | QA |
 | x5 | 本机按 D695 两侧逐步构建后比较；D815 情形之外用 `bundle-measure.yml`（D818），工件钉住同一个 head SHA | 本机 D442 时段 + Linux 工作流 | QA |
