@@ -51,6 +51,8 @@ export type Pending = {
   fingerprint: string;
   key: string;
   rate?: PinnedRate | undefined;
+  /** AI-10 (D870): the draft came from an AI hand-off; a retry resends the same envelope. */
+  aiFilled?: true | undefined;
 };
 export type Saved = { draft: Draft; documentId: string; dirty: boolean; pending: Pending | null };
 export type Guard = { busy: boolean; unsaved: boolean };

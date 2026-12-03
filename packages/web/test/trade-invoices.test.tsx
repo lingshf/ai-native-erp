@@ -462,6 +462,7 @@ describe("trade invoices from an order (TINV-01)", () => {
       rounding: "document",
       commandHash: fingerprint,
       recordedAt: "2026-01-10T00:00:00.000Z",
+      aiFilled: false,
       lines: [orderLine("OL1", 1, "10"), orderLine("OL2", 2, "2"), orderLine("OL3", 3, "1.5")],
     },
     invoiced: [
@@ -798,6 +799,7 @@ describe("trade invoices leave guard", () => {
     journalId: documentId,
     orderId,
     cursor: side === "AP" ? "2" : "1",
+    aiFilled: false,
   });
   const listed = [
     summary("00000000-0000-4000-8000-000000000001", "AP", "PO:1.A"),
@@ -1000,6 +1002,7 @@ describe("trade invoice list filters (TINV-05)", () => {
     journalId: `00000000-0000-4000-8000-00000000000${n}`,
     orderId: null,
     cursor: String(n),
+    aiFilled: false,
   });
   const receipt = (documentId: string, key: string) => ({
     company: "DEFAULT",

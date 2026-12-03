@@ -1,8 +1,12 @@
+import { lazy, Suspense } from "react";
 import type { JournalPageDto } from "@erp/core/contracts/journals";
+import type { Language } from "../ui/index.ts";
 import type { T as Translate } from "./dialogs.tsx";
 import { VirtualRows } from "./virtual-rows.tsx";
 import { openListRow, startNewDraft, type JournalContext } from "./journal-commands.ts";
 import type { JournalLookups } from "./use-journal-lookups.ts";
+
+const AiDrafted = lazy(() => import("../ai-drafted.tsx"));
 
 type ListProps = { journal: JournalContext; listing: JournalLookups["listing"]; t: Translate };
 type ListRow = JournalPageDto["items"][number];
@@ -45,12 +49,19 @@ export function JournalToolbar({ journal, listing, t }: ListProps) {
     </div>
   );
 }
-function listRowCells(row: ListRow, journal: JournalContext, t: Translate) {
+function listRowCells(row: ListRow, journal: JournalContext, language: Language, t: Translate) {
   const action = t(row.revision === null ? "journal.view" : "journal.edit");
   return (
     <>
       <td>{row.date}</td>
-      <td>{row.sourceRef}</td>
+      <td>
+        {row.aiFilled && (
+          <Suspense fallback={null}>
+            <AiDrafted language={language} mark />
+          </Suspense>
+        )}
+        {row.sourceRef}
+      </td>
       <td>{row.memo}</td>
       <td>
         {/* The source reference is already in its own column and can be 100 chars; keep it only in the accessible name. */}
@@ -67,7 +78,7 @@ function listRowCells(row: ListRow, journal: JournalContext, t: Translate) {
     </>
   );
 }
-export function JournalList({ journal, listing, t }: ListProps) {
+export function JournalList({ journal, listing, language, t }: ListProps & { language: Language }) {
   const rows = listing.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <div className="card jv-list">
@@ -80,7 +91,7 @@ export function JournalList({ journal, listing, t }: ListProps) {
           t("journal.memo"),
           t("journal.actions"),
         ]}
-        render={(row) => listRowCells(row, journal, t)}
+        render={(row) => listRowCells(row, journal, language, t)}
       />
       {!listing.isPending && !listing.isError && !rows.length && (
         <p className="empty-state">{t("journal.empty")}</p>

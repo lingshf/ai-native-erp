@@ -103,6 +103,7 @@ export interface TradeOrderSummary extends Omit<TradeOrder, "commandHash" | "lin
   readonly tax: number;
   readonly gross: number;
   readonly invoicing: TradeOrderInvoicingStatus;
+  readonly aiFilled: boolean;
 }
 export interface TradeInvoiceLineInput {
   readonly lineId: string;
@@ -144,6 +145,8 @@ export interface TradeInvoiceConfirm {
   readonly confirmation: "POST";
   /** FX-05: the previewed rate version; required exactly on foreign-currency invoices. */
   readonly rate?: { readonly validFrom: string; readonly version: number };
+  /** AI-10 (D870): the user-reported "AI drafted" label; outside the command, hash and fingerprint. */
+  readonly aiFilled?: boolean;
 }
 /** FX-05: the rate a foreign document was converted with (fx design §5.2). */
 export interface TradeFxRate {
@@ -314,6 +317,7 @@ export interface TradeDocumentSummary {
   readonly journalId: string;
   readonly orderId: string | null;
   readonly cursor: string;
+  readonly aiFilled: boolean;
 }
 export interface TradeDocumentRecord {
   readonly documentId: string;

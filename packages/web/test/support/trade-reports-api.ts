@@ -197,6 +197,7 @@ export function mockApi(held = false) {
             operation: "journal",
             postedAt: "2026-01-05T00:00:00.000Z",
             fingerprint,
+            aiFilled: false,
             kind: "normal",
             role: "normal",
             debit: 8197,

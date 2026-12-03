@@ -6,7 +6,10 @@ import type { Connection } from "./types.ts";
 
 export function journalDraftStore(
   db: Connection,
-): Pick<JournalRepository, "journalDraft" | "saveJournalDraft" | "deleteJournalDraft"> {
+): Pick<
+  JournalRepository,
+  "journalDraft" | "journalDraftAiFilled" | "saveJournalDraft" | "deleteJournalDraft"
+> {
   return {
     async journalDraft(company, id) {
       const rows = await db.query("SELECT data FROM journal_drafts WHERE company_id=? AND id=?", [
@@ -17,7 +20,15 @@ export function journalDraftStore(
       const draft = journalDraftSchema.parse(json(rows[0].data));
       return { ...draft, ...journalDates(draft) };
     },
-    async saveJournalDraft(company, draft, expected) {
+    async journalDraftAiFilled(company, id) {
+      const rows = await db.query(
+        "SELECT ai_filled FROM journal_drafts WHERE company_id=? AND id=?",
+        [company, id],
+      );
+      return Number(rows[0]?.ai_filled) === 1;
+    },
+    // AI-10 (D870): saving with `aiFilled` sets the label; a later save never clears it.
+    async saveJournalDraft(company, draft, expected, aiFilled = false) {
       const values = [
         draft.revision,
         draft.sourceRef,
@@ -25,18 +36,19 @@ export function journalDraftStore(
         draft.memo,
         draft.operation,
         JSON.stringify(draft),
+        Number(aiFilled),
         company,
         draft.id,
       ];
       if (expected === 0)
         await db.query(
-          "INSERT INTO journal_drafts(revision,source_ref,accounting_date,memo,operation,data,company_id,id) VALUES(?,?,?,?,?,?,?,?)",
+          "INSERT INTO journal_drafts(revision,source_ref,accounting_date,memo,operation,data,ai_filled,company_id,id) VALUES(?,?,?,?,?,?,?,?,?)",
           values,
         );
       else if (
         (
           await db.query(
-            "UPDATE journal_drafts SET revision=?,source_ref=?,accounting_date=?,memo=?,operation=?,data=? WHERE company_id=? AND id=? AND revision=? RETURNING id",
+            "UPDATE journal_drafts SET revision=?,source_ref=?,accounting_date=?,memo=?,operation=?,data=?,ai_filled=max(ai_filled,?) WHERE company_id=? AND id=? AND revision=? RETURNING id",
             [...values, expected],
           )
         ).length !== 1

@@ -4,6 +4,7 @@ import { tradeCompanyQuerySchema } from "../trade-documents.ts";
 import {
   tradeBusinessDaySchema,
   tradeQuoteCommandSchema,
+  tradeQuoteSaveSchema,
   tradeQuoteConvertBodySchema,
   tradeQuoteListQuerySchema,
   tradeQuotePageSchema,
@@ -42,7 +43,7 @@ export const tradeQuotesOpenApi = {
       },
       post: {
         operationId: "createTradeQuote",
-        requestBody: { required: true, ...ref("TradeQuoteCommand") },
+        requestBody: { required: true, ...ref("TradeQuoteSave") },
         responses: {
           201: {
             description: "Immutable sales quote; identical retries return it.",
@@ -93,6 +94,7 @@ export const tradeQuotesOpenApi = {
   },
   schemas: {
     TradeQuoteCommand: z.toJSONSchema(tradeQuoteCommandSchema),
+    TradeQuoteSave: z.toJSONSchema(tradeQuoteSaveSchema),
     TradeQuote: z.toJSONSchema(tradeQuoteSchema),
     TradeQuotePage: z.toJSONSchema(tradeQuotePageSchema),
     TradeQuoteConvert: z.toJSONSchema(tradeQuoteConvertBodySchema),

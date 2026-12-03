@@ -21,7 +21,13 @@ import {
 } from "../support/business-events-gui.ts";
 import { snapshotCompanyDb, watchCommits } from "../support/company-db-snapshot.ts";
 import { postMa3Steps, seedMa3Company } from "../support/ma3-segments.ts";
-import { type Call, httpCall, migrateFile } from "../support/textbook-http.ts";
+import {
+  type Call,
+  expectOneAiDraftedSince,
+  httpCall,
+  journalLabels,
+  migrateFile,
+} from "../support/textbook-http.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
 
@@ -125,6 +131,8 @@ test("MA-3 by department, read by the AI, and its allocation filled into a journ
       assert.match(page.url(), new RegExp(`#/journals\\?company=${COMPANY}`, "u"));
       assert.deepEqual(state(), before, "no write before Save");
 
+      const labels = await journalLabels(call, COMPANY);
+
       await button(page, t("journal.save")).click();
       await visible(page.getByRole("status").filter({ hasText: t("journal.saved") }));
       await button(page, t("journal.preview")).click();
@@ -134,6 +142,7 @@ test("MA-3 by department, read by the AI, and its allocation filled into a journ
         button(dialog, t("journal.confirm")),
         /^\/api\/v1\/journals\/confirm$/,
       );
+      await expectOneAiDraftedSince(call, COMPANY, labels);
       const after = state();
       assert.ok(after.hash !== before.hash && after.commits !== before.commits, "Save writes");
       await expectRows(await segmentsPage(page), [

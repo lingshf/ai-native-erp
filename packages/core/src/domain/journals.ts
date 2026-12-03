@@ -154,6 +154,7 @@ export interface JournalSummary {
   readonly memo: string;
   readonly operation: JournalOperation;
   readonly revision: number | null;
+  readonly aiFilled: boolean;
 }
 export function checkedJournalId(id: string): void {
   if (

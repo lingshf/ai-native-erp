@@ -33,6 +33,7 @@ export interface TradeQuoteSummary extends Omit<TradeQuote, "commandHash" | "lin
   readonly net: number;
   readonly tax: number;
   readonly gross: number;
+  readonly aiFilled: boolean;
 }
 export interface TradeQuoteConvertCommand {
   readonly company: string;

@@ -92,7 +92,7 @@ export interface ApplicationServices {
   dimensions: Pick<DimensionService, "list" | "catalog" | "save">;
   journals: Pick<
     JournalService,
-    "list" | "draft" | "entry" | "save" | "remove" | "preview" | "confirm"
+    "list" | "draft" | "entry" | "save" | "saveDraft" | "remove" | "preview" | "confirm"
   >;
   events: Pick<
     BusinessEventService,
@@ -205,6 +205,7 @@ export const applicationLanes = {
     draft: "light",
     entry: "light",
     save: "write",
+    saveDraft: "write",
     remove: "write",
     preview: "heavy",
     confirm: "write",

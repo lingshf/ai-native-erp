@@ -34,12 +34,22 @@ export const journalDraftSchema = z.strictObject({
   headerDimensions: dimensionMapSchema,
   lines: z.array(journalInputLineSchema).max(500),
 });
+/** AI-10 (D870): `aiFilled` is the user-reported "AI drafted" label, outside the draft and its fingerprint. */
 export const journalSaveSchema = z.strictObject({
   company: companyCodeSchema,
   draft: journalDraftSchema,
+  aiFilled: z.boolean().optional(),
+});
+/** A saved draft as read back: the draft plus its label. */
+export const journalSavedDraftSchema = z.strictObject({
+  ...journalDraftSchema.shape,
+  aiFilled: z.boolean(),
 });
 const selection = { company: companyCodeSchema, draftId: id, revision: revisionSchema };
-export const journalPreviewRequestSchema = journalSaveSchema;
+export const journalPreviewRequestSchema = z.strictObject({
+  company: companyCodeSchema,
+  draft: journalDraftSchema,
+});
 export const journalConfirmSchema = z.strictObject({
   ...selection,
   fingerprint,
@@ -106,7 +116,8 @@ const planned = {
   debit: minor,
   credit: minor,
 };
-export const journalEntrySchema = z.strictObject({
+/** A posted journal as stored; reads add the AI-10 label (`journalEntrySchema`). */
+export const journalStoredEntrySchema = z.strictObject({
   ...planned,
   id,
   sourceRef,
@@ -118,6 +129,10 @@ export const journalEntrySchema = z.strictObject({
   operation,
   postedAt: z.iso.datetime(),
   fingerprint,
+});
+export const journalEntrySchema = z.strictObject({
+  ...journalStoredEntrySchema.shape,
+  aiFilled: z.boolean(),
 });
 const correction = z.strictObject({
   originalId: id,
@@ -181,12 +196,14 @@ export const journalPageSchema = z.strictObject({
         memo: z.string().max(200),
         operation,
         revision: revisionSchema.nullable(),
+        aiFilled: z.boolean(),
       }),
     )
     .max(500),
   nextCursor: id.nullable(),
 });
 export type JournalDraftDto = z.infer<typeof journalDraftSchema>;
+export type JournalSavedDraftDto = z.infer<typeof journalSavedDraftSchema>;
 export type JournalPreviewDto = z.infer<typeof journalPreviewSchema>;
 export type JournalEntryDto = z.infer<typeof journalEntrySchema>;
 export type JournalPageDto = z.infer<typeof journalPageSchema>;

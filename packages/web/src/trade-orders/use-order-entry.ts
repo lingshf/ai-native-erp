@@ -29,6 +29,8 @@ export function useOrderEntryState(
 ) {
   const [draft, setDraft] = useState(blankDraft);
   const [dirty, setDirty] = useState(false);
+  // AI-10 (D870): the draft came from an AI hand-off; cleared when it is saved or discarded.
+  const [aiOrigin, setAiOrigin] = useState(false);
   const [working, setWorking] = useState<"save" | "preview" | null>(null);
   const busy = working !== null;
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -66,6 +68,8 @@ export function useOrderEntryState(
     setDraft,
     dirty,
     setDirty,
+    aiOrigin,
+    setAiOrigin,
     working,
     setWorking,
     busy,

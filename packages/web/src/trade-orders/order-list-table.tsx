@@ -1,8 +1,11 @@
+import { lazy, Suspense } from "react";
 import type { TradeOrderPageDto } from "@erp/core/contracts/trade-documents";
 import { label, type Preferences } from "../ui/index.ts";
 import { Badge } from "../ui/components/index.tsx";
 import type { CompanyMoney } from "../trade-money.ts";
 import type { T } from "./order-model.ts";
+
+const AiDrafted = lazy(() => import("../ai-drafted.tsx"));
 
 type OrderRowDto = TradeOrderPageDto["items"][number];
 
@@ -50,6 +53,11 @@ export function OrderTable({
           {rows.map((row) => (
             <tr key={row.orderId}>
               <td>
+                {row.aiFilled && (
+                  <Suspense fallback={null}>
+                    <AiDrafted language={language} mark />
+                  </Suspense>
+                )}
                 <button type="button" className="cell-link" onClick={() => onOpen(row.orderId)}>
                   {row.orderId}
                 </button>

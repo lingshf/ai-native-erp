@@ -43,6 +43,7 @@ const orderRow = (n: number) => ({
   tax: 0,
   gross: 100 * n,
   invoicing: "none",
+  aiFilled: false,
 });
 const invoiceRow = (n: number) => ({
   documentId: `00000000-0000-4000-8000-00000000000${n}`,
@@ -58,6 +59,7 @@ const invoiceRow = (n: number) => ({
   journalId: `00000000-0000-4000-8000-00000000001${n}`,
   orderId: null,
   cursor: String(n),
+  aiFilled: false,
 });
 // The invoice page needs only the companies and its list; everything else is not found.
 const stubInvoices = (list: Handler) =>

@@ -312,6 +312,7 @@ export class SqliteExecutor implements ApplicationExecutor {
         draft: bind("journals", "draft"),
         entry: bind("journals", "entry"),
         save: bind("journals", "save"),
+        saveDraft: bind("journals", "saveDraft"),
         remove: bind("journals", "remove"),
         preview: bind("journals", "preview"),
         confirm: bind("journals", "confirm"),

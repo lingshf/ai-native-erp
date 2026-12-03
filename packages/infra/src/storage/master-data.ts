@@ -9,6 +9,7 @@ import { storageError } from "./errors.ts";
 import { inspectSchema } from "./migrations.ts";
 import { dimensionRepository } from "./dimensions.ts";
 import { journalRepository } from "./journals.ts";
+import { aiOriginRepository } from "./ai-origins.ts";
 import { businessRepository } from "./business-events.ts";
 import { reportRepository } from "./reports.ts";
 import { managementAccountingRepository } from "./management-accounting.ts";
@@ -53,6 +54,7 @@ export function masterDataRepository(
     ...fxRevaluationRepository(db),
     ...dimensionRepository(db),
     ...journalRepository(db),
+    ...aiOriginRepository(db),
     ...businessRepository(db),
     ...reportRepository(db),
     ...managementAccountingRepository(db),

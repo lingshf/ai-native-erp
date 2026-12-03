@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
@@ -12,6 +13,8 @@ import { useCurrencyReads } from "../trade-money.ts";
 import { QuoteConvert } from "./quote-convert.tsx";
 import { QuoteStatusBadge } from "./quote-list.tsx";
 import { type Money, type QT, type Quote, quoteListKey } from "./quote-model.ts";
+
+const AiDrafted = lazy(() => import("../ai-drafted.tsx"));
 
 type Language = Preferences["language"];
 
@@ -130,6 +133,11 @@ export function QuoteView({ company, quoteId, language, money, t, onClose }: Quo
     <section className="tquo-view" aria-label={t("tquo.detail", { quoteId })}>
       <div className="tquo-view-head">
         {quote.data && <QuoteStatusBadge t={t} quote={quote.data} />}
+        {quote.data?.aiFilled && (
+          <Suspense fallback={null}>
+            <AiDrafted language={language} />
+          </Suspense>
+        )}
         <button type="button" className="btn btn-subtle btn-sm" onClick={onClose}>
           {t("tquo.close")}
         </button>

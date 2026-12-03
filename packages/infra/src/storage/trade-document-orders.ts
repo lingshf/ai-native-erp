@@ -7,6 +7,7 @@ import {
 } from "./trade-document-order-invoicing.ts";
 import { tradeOrderPageStatement } from "./trade-document-order-page.ts";
 import { int, orderLineRow, str } from "./trade-document-rows.ts";
+import { aiFilled } from "./ai-origins.ts";
 import type { Connection } from "./types.ts";
 
 export function tradeOrderRecords(
@@ -97,6 +98,7 @@ export function tradeOrderQueries(
         tax: int(row.tax_minor),
         gross: int(row.gross_minor),
         invoicing: str(row.invoicing) as TradeOrderSummary["invoicing"],
+        aiFilled: aiFilled(row),
       }));
       return {
         items,

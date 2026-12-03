@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import type { BusinessResultDto } from "@erp/core/contracts/business-events";
 import type { JournalDetailDto, JournalReceiptDto } from "@erp/core/contracts/journals";
@@ -12,6 +13,8 @@ import {
   type CorrectionOperation,
   type JournalContext,
 } from "./journal-commands.ts";
+
+const AiDrafted = lazy(() => import("../ai-drafted.tsx"));
 
 type DetailProps = {
   journal: JournalContext;
@@ -84,6 +87,11 @@ export function PostedJournalDetail(props: DetailProps) {
         <h3>
           {detail.entry.sourceRef} · {detail.entry.date}
         </h3>
+        {detail.entry.aiFilled && (
+          <Suspense fallback={null}>
+            <AiDrafted language={language} />
+          </Suspense>
+        )}
       </header>
       <div className="body">
         <p>{detail.entry.memo}</p>

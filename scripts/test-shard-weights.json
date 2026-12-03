@@ -292,5 +292,15 @@
   "packages/infra/test/application/close-checklist.test.ts": 3200,
   "packages/infra/test/application/ai-interpret-close.test.ts": 2300,
   "packages/infra/test/http/close-checklist-gui.slow.test.ts": 12000,
-  "packages/web/test/close-checklist.test.tsx": 1600
+  "packages/web/test/close-checklist.test.tsx": 1600,
+  "packages/infra/test/http/ai-journal-origin-gui.slow.test.ts": 12000,
+  "packages/web/test/ai-drafted.test.tsx": 5267,
+  "packages/web/test/ai-origin-state-invoice.test.tsx": 667,
+  "packages/web/test/ai-origin-state-trade.test.tsx": 1379,
+  "packages/web/test/ai-origin-state.test.tsx": 463,
+  "packages/infra/test/ai-origins-sources.test.ts": 4531,
+  "packages/infra/test/storage/ai-origins-migration.test.ts": 2046,
+  "packages/infra/test/storage/ai-origins-storage.test.ts": 255,
+  "packages/infra/test/http/ai-origins-journals.test.ts": 1806,
+  "packages/infra/test/http/ai-origins-trade.test.ts": 1417
 }

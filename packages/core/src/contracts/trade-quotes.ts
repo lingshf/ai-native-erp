@@ -27,11 +27,17 @@ export const tradeQuoteCommandSchema = z.strictObject({
   ...quoteHeader,
   lines: lines(z.strictObject(orderLineInput)),
 });
+/** AI-10 (D870): the save request; `aiFilled` is split off before the command is hashed. */
+export const tradeQuoteSaveSchema = z.strictObject({
+  ...tradeQuoteCommandSchema.shape,
+  aiFilled: z.boolean().optional(),
+});
 export const tradeQuoteSchema = z.strictObject({
   ...quoteHeader,
   ...recorded,
   commandHash: fingerprint,
   lines: tradeOrderSchema.shape.lines,
+  aiFilled: z.boolean(),
 });
 /** The quote number is the path's; the quote must not be expired and the order date must lie within its validity. */
 export const tradeQuoteConvertBodySchema = z.strictObject({
@@ -54,6 +60,7 @@ export const tradeQuotePageSchema = z.strictObject({
         net: minor,
         tax: minor,
         gross: minor,
+        aiFilled: z.boolean(),
       }),
     )
     .max(500),

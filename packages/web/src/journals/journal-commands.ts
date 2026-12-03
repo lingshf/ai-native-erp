@@ -3,9 +3,9 @@ import type { QueryClient } from "@tanstack/react-query";
 import { businessResultSchema, type BusinessResultDto } from "@erp/core/contracts/business-events";
 import {
   journalDeletedSchema,
-  journalDraftSchema,
   journalPreviewSchema,
   journalReceiptSchema,
+  journalSavedDraftSchema,
   type JournalDetailDto,
   type JournalDraftDto,
   type JournalReceiptDto,
@@ -37,6 +37,7 @@ export function edit(journal: JournalContext, value: JournalDraftDto | null) {
   journal.cancelDetail();
   journal.lineKeys.current = value?.lines.map(() => crypto.randomUUID()) ?? [];
   journal.setDraft(value);
+  journal.setAiOrigin(null);
   journal.setDirty(value !== null && value.revision === 0);
   journal.lock(value !== null);
   journal.setPlan(null);
@@ -63,18 +64,27 @@ export async function run(journal: JournalContext, action: () => Promise<void>) 
     if (alive.current) journal.setBusy(false);
   }
 }
+/** A saved draft as the editor holds it: its AI-10 label stays on the server (D870). */
+async function readDraft(path: string, init?: Parameters<typeof masterRequest>[2]) {
+  const { aiFilled: _, ...draft } = await masterRequest(path, journalSavedDraftSchema, init);
+  return draft;
+}
 async function save(journal: JournalContext): Promise<JournalDraftDto> {
   const { draft, company } = journal;
   if (!draft) throw new Error("Missing journal editor");
-  const saved = await masterRequest(
+  const aiFilled = journal.aiOrigin === draft.id;
+  const saved = await readDraft(
     draft.revision
       ? `/api/v1/journals/drafts/${draft.id}`
       : `/api/v1/journals/${draft.operation === "journal" ? "drafts" : draft.operation}`,
-    journalDraftSchema,
-    { method: draft.revision ? "PUT" : "POST", body: { company: company.code, draft } },
+    {
+      method: draft.revision ? "PUT" : "POST",
+      body: { company: company.code, draft, ...(aiFilled && { aiFilled }) },
+    },
   );
   if (journal.alive.current) {
     journal.setDraft(saved);
+    journal.setAiOrigin(null);
     journal.setDirty(false);
     void journal.client.invalidateQueries({ queryKey: ["journals", company.code] });
   }
@@ -257,9 +267,8 @@ export const openListRow = (
   run(journal, async () => {
     journal.cancelDetail();
     if (row.revision !== null) {
-      const value = await masterRequest(
+      const value = await readDraft(
         `/api/v1/journals/drafts/${row.id}?${companyParam(journal.company.code)}`,
-        journalDraftSchema,
       );
       if (journal.alive.current) {
         edit(journal, value);
@@ -271,9 +280,8 @@ export const openListRow = (
   });
 export const reloadDraft = (journal: JournalContext, draft: JournalDraftDto) =>
   run(journal, async () => {
-    const saved = await masterRequest(
+    const saved = await readDraft(
       `/api/v1/journals/drafts/${draft.id}?${companyParam(journal.company.code)}`,
-      journalDraftSchema,
     );
     if (journal.alive.current) edit(journal, saved);
   });

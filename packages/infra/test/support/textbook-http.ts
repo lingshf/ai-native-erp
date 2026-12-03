@@ -157,7 +157,10 @@ export function postStep(call: Call, company: string, step: PostedStep) {
 
 /** Saves `draft` (a journal draft body), previews it and confirms the previewed fingerprint. */
 export async function postDraft(call: Call, company: string, body: object) {
-  const draft = await call("POST", "/api/v1/journals/drafts", { company, draft: body });
+  const { aiFilled: _, ...draft } = await call("POST", "/api/v1/journals/drafts", {
+    company,
+    draft: body,
+  });
   const preview = await call("POST", "/api/v1/journals/preview", { company, draft });
   return await call("POST", "/api/v1/journals/confirm", {
     company,
@@ -184,4 +187,27 @@ export async function closeMonth(call: Call, company: string, month: string) {
     confirmation: "CLOSE",
   });
   return preview;
+}
+
+/**
+ * AI-10 (D870): asserts the journals posted since `before` (a `journalLabels` result) are exactly
+ * one, labelled AI-drafted, and that the earlier journals are unchanged and unlabelled.
+ */
+export async function expectOneAiDraftedSince(
+  call: Call,
+  company: string,
+  before: Record<string, boolean>,
+) {
+  const after = await journalLabels(call, company);
+  const added = Object.keys(after).filter((id) => !(id in before));
+  expect(added.map((id) => after[id])).toEqual([true]);
+  const earlier = Object.entries(after).filter(([id]) => id in before);
+  expect(Object.fromEntries(earlier)).toEqual(before);
+  expect(Object.values(before)).not.toContain(true);
+}
+
+/** AI-10: `aiFilled` of each posted journal of `company`, by id. */
+export async function journalLabels(call: Call, company: string): Promise<Record<string, boolean>> {
+  const page = await call("GET", `/api/v1/journals?company=${company}&status=posted&limit=100`);
+  return Object.fromEntries(page.items.map((item: Body) => [item.id, item.aiFilled]));
 }

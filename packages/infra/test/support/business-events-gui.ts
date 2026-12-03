@@ -144,7 +144,7 @@ export async function seedClearingSources(send: Send, account: string, sourcePre
 }
 
 async function postJournal(send: Send, sourceRef: string, [debit, credit]: [string, string]) {
-  const draft = await send("POST", "/api/v1/journals/drafts", {
+  const { aiFilled: _, ...draft } = await send("POST", "/api/v1/journals/drafts", {
     company: COMPANY,
     draft: {
       id: randomUUID(),

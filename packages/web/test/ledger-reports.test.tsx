@@ -318,6 +318,7 @@ it("preserves report snapshots, statement-period drilldowns and latest journal s
               memo: "Selected journal B",
               operation: "journal",
               revision: null,
+              aiFilled: false,
             },
           ],
           nextCursor: null,
@@ -343,6 +344,7 @@ it("preserves report snapshots, statement-period drilldowns and latest journal s
               role: "normal",
               postedAt: "2026-01-03T00:00:00.000Z",
               fingerprint: "a".repeat(64),
+              aiFilled: false,
               debit: 3000,
               credit: 3000,
               lines: ["1000", "4400"].map((code, index) => ({

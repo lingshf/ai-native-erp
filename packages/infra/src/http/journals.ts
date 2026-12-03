@@ -1,7 +1,7 @@
 import { DomainError, type ApplicationServices } from "@erp/core/application";
 import {
   journalSaveSchema,
-  journalDraftSchema,
+  journalSavedDraftSchema,
   journalPreviewRequestSchema,
   journalPreviewSchema,
   journalConfirmSchema,
@@ -31,6 +31,8 @@ function noQuery(request: FastifyRequest) {
   )
     throw httpError(400);
 }
+const savedDraft = (saved: { draft: object; aiFilled: boolean }) =>
+  journalSavedDraftSchema.parse({ ...saved.draft, aiFilled: saved.aiFilled });
 export function registerJournalRoutes(
   server: FastifyInstance,
   service: ApplicationServices["journals"] | undefined,
@@ -57,13 +59,13 @@ export function registerJournalRoutes(
     server.all(`/api/v1/journals/${action}`, async (request, reply) => {
       boundary.assert(request, reply, ["POST"]);
       const app = ready(request);
-      const { company, draft } = parse(journalSaveSchema, request.body);
+      const { company, draft, aiFilled } = parse(journalSaveSchema, request.body);
       if (
         draft.revision !== 0 ||
         (action === "drafts" ? draft.operation !== "journal" : draft.operation !== action)
       )
         throw httpError(400);
-      return reply.code(201).send(journalDraftSchema.parse(await app.save(company, draft)));
+      return reply.code(201).send(savedDraft(await app.saveDraft(company, draft, !!aiFilled)));
     });
   }
   server.all<{ Params: { id: string } }>("/api/v1/journals/drafts/:id", async (request, reply) => {
@@ -71,15 +73,15 @@ export function registerJournalRoutes(
     const app = ready(request);
     if (request.method === "GET") {
       const { company } = parse(journalDetailQuerySchema, request.query);
-      return journalDraftSchema.parse(await app.draft(company, request.params.id));
+      return journalSavedDraftSchema.parse(await app.draft(company, request.params.id));
     }
     if (request.method === "DELETE") {
       const { company, revision } = parse(journalDeleteSchema, request.body);
       return journalDeletedSchema.parse(await app.remove(company, request.params.id, revision));
     }
-    const { company, draft } = parse(journalSaveSchema, request.body);
+    const { company, draft, aiFilled } = parse(journalSaveSchema, request.body);
     if (draft.id !== request.params.id || draft.revision === 0) throw httpError(400);
-    return journalDraftSchema.parse(await app.save(company, draft));
+    return savedDraft(await app.saveDraft(company, draft, !!aiFilled));
   });
   server.all("/api/v1/journals/preview", async (request, reply) => {
     boundary.assert(request, reply, ["POST"]);

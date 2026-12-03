@@ -24,6 +24,9 @@ import {
 import type { JournalTools } from "./journals.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 import type { TradeDocumentService } from "./trade-documents.ts";
+import { recordAiOrigin, withAiOrigin, type AiLabelled } from "./ai-origins.ts";
+
+type LabelledQuote = AiLabelled<WithQuoteStatus<TradeQuote>>;
 
 export interface TradeQuoteConversionRecord {
   readonly quoteId: string;
@@ -75,14 +78,15 @@ export class TradeQuoteService {
     return this.orders.previewOrder(quoteAsOrder(command));
   }
 
-  async createQuote(command: TradeQuoteCommand): Promise<WithQuoteStatus<TradeQuote>> {
+  async createQuote(command: TradeQuoteCommand, aiFilled = false): Promise<LabelledQuote> {
     checkedTradeQuote(command);
     const commandHash = this.tools.hash(["trade-quote-v1", command]);
+    const { company, quoteId } = command;
     return this.store.write(async (repo) => {
-      const existing = await repo.tradeQuote(command.company, command.quoteId);
+      const existing = await repo.tradeQuote(company, quoteId);
       if (existing) {
         if (existing.commandHash !== commandHash) tradeDocumentError("quoteId", "duplicate", true);
-        return this.withStatus(existing);
+        return withAiOrigin(repo, company, "tradeQuote", quoteId, this.withStatus(existing));
       }
       const calculation = await this.orders.priceOrder(repo, quoteAsOrder(command));
       const quote = this.pricedQuote(command, commandHash, calculation);
@@ -94,35 +98,42 @@ export class TradeQuoteService {
         { commandHash, party: command.party, lines: command.lines.length },
         quote.recordedAt,
       );
-      return this.withStatus(quote);
+      await recordAiOrigin(repo, company, "tradeQuote", quoteId, quote.recordedAt, aiFilled);
+      return { ...this.withStatus(quote), aiFilled };
     });
   }
 
-  /** Converts once: a retry of the same conversion returns its order; anything else is a 409. */
-  async convertQuote(command: TradeQuoteConvertCommand): Promise<TradeOrder> {
+  /**
+   * Converts once: a retry of the same conversion returns its order; anything else is a 409.
+   * The order is derived from the quote, so it is never "AI drafted" (D870).
+   */
+  async convertQuote(command: TradeQuoteConvertCommand): Promise<AiLabelled<TradeOrder>> {
     checkedQuoteConversion(command);
     const commandHash = this.tools.hash(["trade-quote-convert-v1", command]);
     return this.store.write(async (repo) => {
       const quote = required(await repo.tradeQuote(command.company, command.quoteId));
       const converted = await repo.tradeQuoteConversion(command.company, command.quoteId);
-      if (converted) return this.replayedConversion(repo, command.company, converted, commandHash);
+      if (converted) {
+        const order = await this.replayedConversion(repo, command.company, converted, commandHash);
+        return { ...order, aiFilled: false };
+      }
       checkedConvertible(quote, this.businessDay());
       checkedConversionDate(quote, command.orderDate);
       if (await repo.tradeOrder(command.company, command.orderId))
         tradeDocumentError("orderId", "duplicate", true);
       const order = await this.convertedOrder(repo, command, quote);
       await this.recordConversion(repo, command, commandHash, order.recordedAt);
-      return order;
+      return { ...order, aiFilled: false };
     });
   }
 
-  async quote(company: string, quoteId: string): Promise<WithQuoteStatus<TradeQuote>> {
+  async quote(company: string, quoteId: string): Promise<LabelledQuote> {
     checkedCode(company);
     checkedCode(quoteId);
-    const quote = await this.store.read(async (repo) =>
-      required(await repo.tradeQuote(company, quoteId)),
-    );
-    return this.withStatus(quote);
+    return this.store.read(async (repo) => {
+      const quote = required(await repo.tradeQuote(company, quoteId));
+      return withAiOrigin(repo, company, "tradeQuote", quoteId, this.withStatus(quote));
+    });
   }
 
   async listQuotes(

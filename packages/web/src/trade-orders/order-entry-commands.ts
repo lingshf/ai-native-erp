@@ -51,6 +51,7 @@ function discardDraft(entry: OrderEntryContext) {
   if (entry.busy || !window.confirm(entry.t("tord.discardConfirm"))) return;
   entry.setDraft(blankDraft());
   entry.setDirty(false);
+  entry.setAiOrigin(false);
   entry.setFailure(null);
   entry.setPreview(null);
 }
@@ -112,12 +113,13 @@ async function saveOrder(entry: OrderEntryContext, event: FormEvent) {
   try {
     const order = await masterRequest("/api/v1/trade/orders", tradeOrderSchema, {
       method: "POST",
-      body: command,
+      body: { ...command, ...(entry.aiOrigin && { aiFilled: true }) },
     });
     entry.setSaved(order);
     entry.setPreview(null);
     entry.setDraft(blankDraft());
     entry.setDirty(false);
+    entry.setAiOrigin(false);
     void entry.client.resetQueries({ queryKey: ["trade-orders", entry.company.code] });
   } catch (error) {
     failed(entry, error, command.lines, "tord.invalid", "tord.uncertain");

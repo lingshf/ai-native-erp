@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
 import { detailLabel } from "../ui/trade-invoice-detail-labels.ts";
@@ -7,6 +8,8 @@ import { poMatchTone } from "../trade-invoice-status.ts";
 import type { T } from "./invoice-model.ts";
 import { SourceOrderCell } from "./source-order.tsx";
 import { INVOICE_ROW_HEIGHT, type InvoiceRowDto } from "./use-invoice-list.ts";
+
+const AiDrafted = lazy(() => import("../ai-drafted.tsx"));
 
 const headers = [
   "tinv.side",
@@ -50,6 +53,11 @@ function InvoiceRow({
       <td>{t(`trade.${row.side}`)}</td>
       <td>{row.party}</td>
       <td>
+        {row.aiFilled && (
+          <Suspense fallback={null}>
+            <AiDrafted language={preferences.language} mark />
+          </Suspense>
+        )}
         <button
           type="button"
           className="tinv-detail-trigger"
