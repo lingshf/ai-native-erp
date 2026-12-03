@@ -8,7 +8,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { aiOriginMigrationVersion, quoteMigrationVersion } from "../../src/storage/migrations.ts";
+import {
+  aiOriginMigrationVersion,
+  latestMigrationVersion,
+  quoteMigrationVersion,
+} from "../../src/storage/migrations.ts";
 import {
   type DocumentReads,
   documentLedger,
@@ -94,7 +98,7 @@ describe("034 AI document origins", () => {
     }
     await migrated(filename);
 
-    expect(schemaVersion(filename)).toBe(aiOriginMigrationVersion);
+    expect(schemaVersion(filename)).toBe(latestMigrationVersion);
     expect(documentKeys(filename)).toEqual(keys);
     expect(pragmaChecks(filename)).toEqual(clean);
     const reads = await documentReads(filename);
@@ -115,7 +119,7 @@ describe("034 AI document origins", () => {
 
     await migrated(filename);
 
-    expect(schemaVersion(filename)).toBe(aiOriginMigrationVersion);
+    expect(schemaVersion(filename)).toBe(latestMigrationVersion);
     const upgraded = tableColumns(filename);
     expect(upgraded.journal_drafts).toEqual([...base.columns.journal_drafts, "ai_filled"]);
     expect(rowHashes(filename, base.columns)).toEqual(base.hashes);

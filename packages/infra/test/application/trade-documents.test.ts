@@ -3,6 +3,7 @@ import { copyFile, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
+import { expectOracleParity } from "../support/trade-ageing-parity.ts";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   JournalService,
@@ -109,6 +110,7 @@ describe("trade invoices on real SQLite", () => {
         },
       } as unknown as Pick<Connection, "query">;
       expect(await compareWithLegacyReports(db, tradeReportingRepository(db))).toBeGreaterThan(14);
+      expect(expectOracleParity(raw)).toBeGreaterThan(0);
     } finally {
       raw.close();
     }

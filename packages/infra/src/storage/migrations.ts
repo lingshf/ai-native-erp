@@ -121,6 +121,7 @@ const filenames = [
   "032-account-cash-flow-class.sql",
   "033-budgets.sql",
   "034-ai-document-origins.sql",
+  "035-open-item-month-balances.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -147,6 +148,16 @@ export const aiOriginNames: readonly string[] = [
   "table:ai_document_origins",
   "trigger:ai_document_origins_no_update",
   "trigger:ai_document_origins_no_delete",
+];
+export const ageingCacheMigrationVersion =
+  filenames.indexOf("035-open-item-month-balances.sql") + 1;
+/** Schema objects migration 035 adds (PERF-AGE, D871). */
+export const ageingCacheNames: readonly string[] = [
+  "table:open_item_month_balances",
+  "view:open_item_action_changes",
+  ...["opening", "settlement", "action"].map(
+    (event) => `trigger:open_item_month_balances_${event}`,
+  ),
 ];
 const fxRevaluationVersions = {
   revaluation: fxRevaluationMigrationVersion,
@@ -556,6 +567,7 @@ export async function inspectSchema(
       ...(latest >= companySandboxMigrationVersion ? companySandboxNames : []),
       ...(latest >= budgetMigrationVersion ? budgetNames : []),
       ...(latest >= aiOriginMigrationVersion ? aiOriginNames : []),
+      ...(latest >= ageingCacheMigrationVersion ? ageingCacheNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");

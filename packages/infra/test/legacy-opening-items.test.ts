@@ -12,6 +12,7 @@ import { checkLegacyOpeningItems, executeLegacyImport } from "../src/storage/leg
 import { createMasterDataStore } from "../src/storage/master-data.ts";
 import { journalTools } from "../src/storage/journals.ts";
 import { captureDirectory, openingItemsFile } from "./support/legacy-fixture.mjs";
+import { expectOracleParity } from "./support/trade-ageing-parity.ts";
 import {
   accounts,
   choices,
@@ -698,6 +699,12 @@ test("opening items settle by payment and apply on their own accounts; credit an
       { issue: { scope: "tradeDocument", path: "itemId", rule: "reference" } },
     );
     assert.deepEqual(rows(target, "SELECT * FROM open_items ORDER BY item_id"), before);
+    const db = new Database(target, { readonly: true });
+    try {
+      assert.ok(expectOracleParity(db) > 0);
+    } finally {
+      db.close();
+    }
   } finally {
     await store.close();
   }
