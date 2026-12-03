@@ -34,22 +34,17 @@ export const journalDraftSchema = z.strictObject({
   headerDimensions: dimensionMapSchema,
   lines: z.array(journalInputLineSchema).max(500),
 });
-/** AI-10 (D870): `aiFilled` is the user-reported "AI drafted" label, outside the draft and its fingerprint. */
-export const journalSaveSchema = z.strictObject({
-  company: companyCodeSchema,
-  draft: journalDraftSchema,
-  aiFilled: z.boolean().optional(),
-});
-/** A saved draft as read back: the draft plus its label. */
-export const journalSavedDraftSchema = z.strictObject({
-  ...journalDraftSchema.shape,
-  aiFilled: z.boolean(),
-});
-const selection = { company: companyCodeSchema, draftId: id, revision: revisionSchema };
 export const journalPreviewRequestSchema = z.strictObject({
   company: companyCodeSchema,
   draft: journalDraftSchema,
 });
+/** AI-10 (D870): `aiFilled` is the user-reported "AI drafted" label, outside the draft and its fingerprint. */
+export const journalSaveSchema = journalPreviewRequestSchema.extend({
+  aiFilled: z.boolean().optional(),
+});
+/** A saved draft as read back: the draft plus its label. */
+export const journalSavedDraftSchema = journalDraftSchema.extend({ aiFilled: z.boolean() });
+const selection = { company: companyCodeSchema, draftId: id, revision: revisionSchema };
 export const journalConfirmSchema = z.strictObject({
   ...selection,
   fingerprint,
@@ -130,10 +125,7 @@ export const journalStoredEntrySchema = z.strictObject({
   postedAt: z.iso.datetime(),
   fingerprint,
 });
-export const journalEntrySchema = z.strictObject({
-  ...journalStoredEntrySchema.shape,
-  aiFilled: z.boolean(),
-});
+export const journalEntrySchema = journalStoredEntrySchema.extend({ aiFilled: z.boolean() });
 const correction = z.strictObject({
   originalId: id,
   outputId: id,

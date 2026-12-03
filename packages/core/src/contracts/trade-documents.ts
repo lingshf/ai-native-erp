@@ -39,8 +39,7 @@ export const tradeOrderCommandSchema = z.strictObject({
   lines: lines(z.strictObject(orderLineInput)),
 });
 /** AI-10 (D870): the save request; `aiFilled` is split off before the command is hashed. */
-export const tradeOrderSaveSchema = z.strictObject({
-  ...tradeOrderCommandSchema.shape,
+export const tradeOrderSaveSchema = tradeOrderCommandSchema.extend({
   aiFilled: z.boolean().optional(),
 });
 export const tradeOrderSchema = z.strictObject({
