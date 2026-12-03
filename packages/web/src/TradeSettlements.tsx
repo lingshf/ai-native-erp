@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
@@ -29,6 +29,8 @@ import { SettlementAllocationTab } from "./trade-settlements/settlement-allocati
 import { SettlementResultTab } from "./trade-settlements/settlement-result-tab.tsx";
 import "./pages/trade-settlements.css";
 import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
+
+const SettlementAiSuggest = lazy(() => import("./trade-settlements/settlement-ai-suggest.tsx"));
 export function TradeSettlements({ preferences }: { preferences: Preferences }) {
   const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
     label(preferences.language, key);
@@ -115,8 +117,20 @@ function SettlementEntry({
   const openItems = useOpenItems(company, command.currency);
   const entry: SettlementContext = { ...draft, company, t, page: openItems.page };
   const confirm = () => confirmSettlement(entry);
+  // AI-08 (D866): the button's words stay inline so the route grows by the lazy entry only.
+  const [ai, setAi] = useState(false);
+  // The AI notice lives and dies with the suggested items, not with the panel.
+  const [aiItems, setAiItems] = useState<unknown>();
+  const zh = preferences.language === "zh";
   return (
     <div className="tset-entry">
+      {aiItems === command.items && (
+        <MessageBar tone="warning">
+          {zh
+            ? "由 AI 建议，请核对后再预览和保存"
+            : "Suggested by AI. Check it before you preview and save."}
+        </MessageBar>
+      )}
       <SettlementCommandBar
         t={t}
         previewDisabled={locked || command.items.length === 0}
@@ -124,6 +138,29 @@ function SettlementEntry({
         onPreview={() => runPreview(entry)}
         onConfirm={confirm}
       />
+      {command.party && command.currency && (
+        <>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            aria-expanded={ai}
+            onClick={() => setAi(!ai)}
+          >
+            ✦ {zh ? "AI 建议核销" : "AI settlement suggestion"}
+          </button>
+          {ai && (
+            <Suspense fallback={null}>
+              <SettlementAiSuggest
+                entry={entry}
+                money={money}
+                language={preferences.language}
+                close={() => setAi(false)}
+                applied={setAiItems}
+              />
+            </Suspense>
+          )}
+        </>
+      )}
       <SettlementErrorBars
         language={preferences.language}
         company={company.code}

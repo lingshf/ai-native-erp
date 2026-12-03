@@ -65,6 +65,8 @@ const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/ai-assistant": "contracts",
   "@erp/core/contracts/ai-intent": "contracts",
   "@erp/core/contracts/ai-interpret": "contracts",
+  "@erp/core/contracts/ai-settlement-suggest": "contracts",
+  "@erp/core/contracts/ai-settlement-suggest-view": "contracts",
   "@erp/core/contracts/demo-textbook": "contracts",
   "@erp/core/contracts/business-events": "contracts",
   "@erp/core/contracts/dimensions": "contracts",

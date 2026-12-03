@@ -10,6 +10,7 @@ import {
   demoUnsupported,
 } from "./demo-ai-scripts.ts";
 import { demoBudgetDraftAnswer } from "./demo-ai-budget.ts";
+import { demoMatchAnswer } from "./demo-ai-match.ts";
 
 type CompletionInput = Parameters<AiPort["complete"]>[0];
 
@@ -20,6 +21,7 @@ type CompletionInput = Parameters<AiPort["complete"]>[0];
  * In interpret mode (D852) it returns fixed text chosen only by `context.language` and `teaching`,
  * except AI-06's trade scopes (D864), whose text is computed from the context (demo-ai-trade.ts).
  * In budget-draft mode (D861) it accepts one sentence and scales `previousNet` (demo-ai-budget.ts).
+ * In match mode (D866) it settles the open items first due, first settled (demo-ai-match.ts).
  */
 export class DemoAiAdapter implements AiPort {
   private busy = false;
@@ -51,6 +53,7 @@ export function demoAnswer(input: CompletionInput): string {
       input.context,
       demoUnsupported(demoLanguage(input.prompt)),
     );
+  if (input.mode === "match") return demoMatchAnswer(input.context);
   const { mode, prompt, context } = input;
   const language = demoLanguage(prompt);
   const script = demoScripts.find((item) => item.match.test(prompt));

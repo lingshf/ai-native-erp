@@ -26,7 +26,9 @@ export const aiExplainResultSchema = z.strictObject({ text: z.string().min(1).ma
 export type AiDraftResultDto = z.infer<typeof aiDraftResultSchema>;
 export const aiStatusSchema = z.strictObject({
   provider: z.enum(["off", "copilot", "demo"]),
-  modes: z.array(z.enum(["draft", "explain", "intent", "interpret", "budget-draft"])).max(5),
+  modes: z
+    .array(z.enum(["draft", "explain", "intent", "interpret", "budget-draft", "match"]))
+    .max(6),
 });
 export type AiStatusDto = z.infer<typeof aiStatusSchema>;
 /** D849: the only prompts the demo adapter scripts; shared by the adapter and the panel. */

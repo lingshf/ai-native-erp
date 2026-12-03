@@ -42,6 +42,7 @@ export * from "./ai-assistant.ts";
 export * from "./ai-intent.ts";
 export * from "./ai-interpret.ts";
 export * from "./ai-budget-draft.ts";
+export * from "./ai-settlement-suggest.ts";
 export * from "./use-cases.ts";
 export * from "./textbook-generator.ts";
 export { postingAdapters, type PostingAdapterRegistry } from "./posting-adapters.ts";

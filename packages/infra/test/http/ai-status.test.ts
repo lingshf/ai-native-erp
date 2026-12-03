@@ -17,6 +17,16 @@ const reads: AiModeReads = {
   intent: { context: unused, journalPreview: unused, invoicePreview: unused },
   interpret: { context: unused },
   budgetDraft: { context: unused },
+  match: { context: unused, preview: unused },
+};
+const matchBody = {
+  company: "AI",
+  side: "AR",
+  party: "C1",
+  currency: "CNY",
+  date: "2026-02-20",
+  amount: "1",
+  language: "zh",
 };
 const fakePort: AiPort = { complete: async () => "unused" };
 const interpretBody = {
@@ -46,6 +56,7 @@ it("composes demo without touching the copilot factory and copilot only with an 
   expect(demo.aiIntent).toBeDefined();
   expect(demo.aiInterpret).toBeDefined();
   expect(demo.aiBudgetDraft).toBeDefined();
+  expect(demo.aiSettlementSuggest).toBeDefined();
   expect(copilot).toHaveBeenCalledTimes(0);
   for (const model of [undefined, "", " ", "auto"])
     expect(await composeAiAssistant({ provider: "copilot", model }, reads, copilot)).toEqual({
@@ -76,10 +87,8 @@ async function statusOf(options: Partial<Parameters<typeof createApi>[0]>) {
 }
 
 it("reports off, copilot and demo through GET /api/v1/ai/status only", async () => {
-  const { assistant, aiIntent, aiInterpret, aiBudgetDraft } = await composeAiAssistant(
-    { provider: "demo" },
-    reads,
-  );
+  const { assistant, aiIntent, aiInterpret, aiBudgetDraft, aiSettlementSuggest } =
+    await composeAiAssistant({ provider: "demo" }, reads);
   const cases = [
     [{}, { provider: "off", modes: [] }],
     [{ aiProvider: "demo" as const }, { provider: "off", modes: [] }],
@@ -124,6 +133,28 @@ it("reports off, copilot and demo through GET /api/v1/ai/status only", async () 
       { assistant, aiBudgetDraft, aiProvider: "off" as const },
       { provider: "off", modes: [] },
     ],
+    [
+      { assistant, aiInterpret, aiSettlementSuggest },
+      { provider: "copilot", modes: ["draft", "explain", "interpret", "match"] },
+    ],
+    [
+      {
+        assistant,
+        aiIntent,
+        aiInterpret,
+        aiBudgetDraft,
+        aiSettlementSuggest,
+        aiProvider: "demo" as const,
+      },
+      {
+        provider: "demo",
+        modes: ["draft", "explain", "intent", "interpret", "budget-draft", "match"],
+      },
+    ],
+    [
+      { assistant, aiSettlementSuggest, aiProvider: "off" as const },
+      { provider: "off", modes: [] },
+    ],
   ] as const;
   for (const [options, expected] of cases) {
     const base = await statusOf(options);
@@ -154,6 +185,14 @@ it("reports off, copilot and demo through GET /api/v1/ai/status only", async () 
     });
     if (expected.provider === "off" || !("aiBudgetDraft" in options))
       expect(budgetDraft.status, JSON.stringify(options)).toBe(503);
+    // AI-08 (D866) AC6: settlement-suggest is served exactly when the status lists `match`.
+    const match = await fetch(`${base}/api/v1/ai/settlement-suggest`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(matchBody),
+    });
+    if (expected.provider === "off" || !("aiSettlementSuggest" in options))
+      expect(match.status, JSON.stringify(options)).toBe(503);
     if (expected.provider === "demo") {
       expect((await fetch(`${base}/api/v1/ai/status?x=1`)).status).toBe(400);
       expect((await fetch(`${base}/api/v1/ai/status`, { method: "POST" })).status).toBe(405);

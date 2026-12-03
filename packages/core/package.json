@@ -16,6 +16,8 @@
     "./contracts/ai-assistant": "./src/contracts/ai-assistant.ts",
     "./contracts/ai-intent": "./src/contracts/ai-intent.ts",
     "./contracts/ai-interpret": "./src/contracts/ai-interpret.ts",
+    "./contracts/ai-settlement-suggest": "./src/contracts/ai-settlement-suggest.ts",
+    "./contracts/ai-settlement-suggest-view": "./src/contracts/ai-settlement-suggest-view.ts",
     "./contracts/business-events": "./src/contracts/business-events.ts",
     "./contracts/demo-textbook": "./src/contracts/demo-textbook.ts",
     "./contracts/dimensions": "./src/contracts/dimensions.ts",

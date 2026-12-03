@@ -2,6 +2,7 @@ import type { AiIntentContext } from "@erp/core/domain";
 import type { AiContext } from "./ai-assistant.ts";
 import type { AiInterpretContext } from "./ai-interpret-scopes/index.ts";
 import type { BudgetDraftContext } from "./ai-budget-draft.ts";
+import type { SettlementMatchContext } from "./ai-settlement-suggest.ts";
 
 export type AiFailureReason =
   | "unavailable"
@@ -37,6 +38,12 @@ export type AiPortInput =
       readonly mode: "budget-draft";
       readonly prompt: string;
       readonly context: BudgetDraftContext;
+    }
+  | {
+      readonly mode: "match";
+      /** The optional note, possibly empty (AI-08, D866). */
+      readonly prompt: string;
+      readonly context: SettlementMatchContext;
     };
 /** One adapter instance serves every mode; it owns the single in-flight call slot (D849, D851). */
 export interface AiPort {

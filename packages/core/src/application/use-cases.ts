@@ -118,7 +118,10 @@ export interface ApplicationServices {
   budgets: Pick<BudgetService, "budget" | "saveBudget" | "budgetActual">;
   variance: Pick<VarianceService, "calculate">;
   closing: Pick<PeriodCloseService, "preview" | "confirm" | "openNext">;
-  aiContext: Pick<AiContextService, "draft" | "explain" | "intent" | "interpret" | "budgetDraft">;
+  aiContext: Pick<
+    AiContextService,
+    "draft" | "explain" | "intent" | "interpret" | "budgetDraft" | "settlementMatch"
+  >;
   textbook: Pick<TextbookGeneratorService, "catalogue" | "create" | "postSamples">;
 }
 
@@ -229,6 +232,7 @@ export const applicationLanes = {
     intent: "heavy",
     interpret: "heavy",
     budgetDraft: "heavy",
+    settlementMatch: "heavy",
   },
   textbook: { catalogue: "light", create: "write", postSamples: "write" },
 } as const satisfies {

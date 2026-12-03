@@ -59,8 +59,9 @@ async function requestPreview(entry: SettlementContext, notice: SettlementError 
   } catch (error) {
     if (sequence.current === version) report(entry, error);
   } finally {
+    // The lock is `running`; busy always clears with it, even when a newer edit superseded us.
     running.current = false;
-    if (sequence.current === version) entry.setBusy(false);
+    entry.setBusy(false);
   }
 }
 
@@ -126,8 +127,9 @@ export async function confirmSettlement(entry: SettlementContext) {
       } else entry.setUncertain(true);
     }
   } finally {
+    // The lock is `running`; busy always clears with it, even when a newer edit superseded us.
     running.current = false;
-    if (sequence.current === version) entry.setBusy(false);
+    entry.setBusy(false);
   }
   // A corrected rate is previewed again once and waits for the user to confirm (decision 5).
   if (stale) await requestPreview(entry, stale);
