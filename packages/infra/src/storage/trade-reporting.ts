@@ -30,7 +30,7 @@ export function tradeReportingRepository(db: Pick<Connection, "query">): TradeRe
         `${page.sql} SELECT * FROM aged WHERE balance_gross>0 ORDER BY item_id LIMIT ?`,
         [...page.values, query.limit + 1],
       );
-      const p = projection(company, scope, cutoff, ageingDate, { detail: false });
+      const p = projection(company, scope, cutoff, ageingDate, { detail: false, totals: true });
       const totals = await db.query(`${p.sql} ${ageingTotalsSql("aged")}`, p.values);
       // The whole scope, not just this page: the totals cover all of it (D874).
       await assertFxSourcesCounted(db, totals, company, cutoff, scope);

@@ -42,7 +42,7 @@ export function tradeAgeingRepository(
 ): Pick<TradeReportingRepository, "tradeAgeing"> {
   return {
     async tradeAgeing(company, scope, cutoff, ageingDate, overdueLimit) {
-      const p = projection(company, scope, cutoff, ageingDate, { detail: false });
+      const p = projection(company, scope, cutoff, ageingDate, { detail: false, totals: true });
       const rows = await db.query(
         `${p.sql}, all_items AS MATERIALIZED (SELECT item_id,currency,kind,bucket,days,
             balance_gross,balance_acc,fx_missing FROM aged),

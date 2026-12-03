@@ -99,7 +99,7 @@ function projection(
   scope: TradeReportScope,
   cutoff: string,
   ageingDate: string,
-  shape: { detail: boolean; where?: string; whereValues?: readonly string[] },
+  shape: { detail: boolean; totals?: boolean; where?: string; whereValues?: readonly string[] },
 ) {
   const { balance, revision, join } = reductionsAt(cutoff, shape.detail);
   const scoped = `WHERE o.company_id=? AND o.accounting_date<=?
@@ -116,8 +116,9 @@ function projection(
   const later = fxLaterUnrealizedValues(company, cutoff);
   const gross = balance("gross");
   // Aggregates omit the source-journal join: enforced foreign keys guarantee it always matches.
-  // OFFSET 0 stops SQLite flattening the inner select, which would repeat the cache seek for each
-  // later use of balance_gross (D874).
+  // ageingTotalsSql reads balance_gross three times; for it (`totals`) OFFSET 0 stops SQLite
+  // flattening the inner select, which would repeat the cache seek for each use (D874).
+  const once = shape.totals ? "LIMIT -1 OFFSET 0" : "";
   if (!shape.detail)
     return {
       sql: `WITH ${fxLaterUnrealizedCte}, aged AS (SELECT *,${accountingBalance} FROM (
@@ -125,8 +126,7 @@ function projection(
         fx_missing
       FROM (SELECT o.company_id,o.item_id,o.currency,o.side,o.control_account,s.kind,
           ${gross.sql} balance_gross,${days},${fxMissing}
-        FROM open_items o JOIN trade_item_sources s USING(company_id,item_id) ${scoped}
-        LIMIT -1 OFFSET 0)
+        FROM open_items o JOIN trade_item_sources s USING(company_id,item_id) ${scoped} ${once})
     ) t)`,
       values: [...later, ...fx, ...gross.values, ageingDate, company, ...fromValues],
     };
