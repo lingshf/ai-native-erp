@@ -5,6 +5,15 @@ on:
     branches: [main]
   schedule:
     - cron: "17 3 * * *"
+  # OPS-02 (D869): run the full suite, slow tests included, on a PR head before merge.
+  # The workflow definition comes from the branch picked with --ref (normally main); the code
+  # tested comes from the `ref` input, e.g. gh workflow run full.yml -f ref=<PR head SHA>.
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit SHA (preferred), branch, tag or refs/pull/<n>/head to test
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -22,8 +31,9 @@ jobs:
         # Unit and browser use 6 shards each. Browser (planned by measured weight): each part 2 of the
         # full keyboard trade GUI (zh/red, en/green), the business-event GUI, the page smoke and zh/red
         # part 1 get their own runner; migration GUI and en/green part 1 share the sixth.
+    # A manual run is grouped by the ref it tests, so it never cancels a main push run.
     concurrency:
-      group: full-${{ github.ref }}-${{ matrix.lane }}-${{ matrix.shard }}
+      group: full-${{ inputs.ref && format('dispatch-{0}', inputs.ref) || github.ref }}-${{ matrix.lane }}-${{ matrix.shard }}
       cancel-in-progress: true
     env:
       CI_TEST_LAYER: full
@@ -31,9 +41,21 @@ jobs:
       ERP_E2E_BROWSER_CHANNEL: chrome
       ERP_E2E_ARTIFACTS: artifacts/ci/trade-e2e
     steps:
+      # No credential is left in .git: a manual run may execute a PR head's scripts.
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 1
+          persist-credentials: false
+      # The receipt for D825 / D869: the exact commit this job tested.
+      - name: Record tested commit
+        env:
+          REQUESTED_REF: ${{ inputs.ref || github.sha }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          echo "Tested commit $sha (requested $REQUESTED_REF)"
+          printf '## Tested commit\n\nEvent: %s; requested: `%s`; tested SHA: `%s`.\n' \
+            "$GITHUB_EVENT_NAME" "$REQUESTED_REF" "$sha" >> "$GITHUB_STEP_SUMMARY"
       # Hosted runner disks are hydrated lazily; a cold Chrome install made single launches
       # take 8-16s. Reading the files into the page cache overlaps with setup-node and npm ci.
       - name: Prewarm Chrome disk cache in background
