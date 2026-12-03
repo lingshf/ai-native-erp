@@ -11,6 +11,7 @@ import {
 } from "./demo-ai-scripts.ts";
 import { demoBudgetDraftAnswer } from "./demo-ai-budget.ts";
 import { demoMatchAnswer } from "./demo-ai-match.ts";
+import { demoPick, demoTradeIntentAnswer } from "./demo-ai-intent-trade.ts";
 
 type CompletionInput = Parameters<AiPort["complete"]>[0];
 
@@ -74,14 +75,6 @@ export function demoAnswer(input: CompletionInput): string {
   });
 }
 
-/** Named in the prompt first, otherwise the lowest code; null when none has the side. */
-function demoPick(items: AiIntentContext["parties"], side: "AP" | "AR", prompt: string) {
-  const eligible = items
-    .filter((item) => item.sides.includes(side))
-    .sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
-  return (eligible.find((item) => prompt.includes(item.name)) ?? eligible[0])?.code ?? null;
-}
-
 /** FAMA-05 (D859): the codes of a script's required records; null when either is not eligible. */
 function demoRequired(script: DemoIntentScript, context: AiIntentContext) {
   if (script.kind !== "invoice" || !script.requires) return undefined;
@@ -101,7 +94,12 @@ export function demoIntentAnswer(prompt: string, context: AiIntentContext): stri
     (item) => item.match.test(prompt) && demoRequired(item, context) !== null,
   );
   if (!script)
-    return JSON.stringify({ kind: "unsupported", reason: demoIntentUnsupported(language) });
+    return JSON.stringify({
+      kind: "unsupported",
+      reason: demoIntentUnsupported(language),
+    });
+  if (script.kind !== "journal" && script.kind !== "invoice")
+    return demoTradeIntentAnswer(script, prompt, context, language);
   if (script.kind === "journal") {
     const { journal } = script;
     return JSON.stringify({

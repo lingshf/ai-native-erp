@@ -79,7 +79,7 @@ it("lists one issue per field instead of one vague failure (AC3)", () => {
     ],
   });
   expect(issues("not json")).toEqual({ kind: null, issues: [{ path: [], code: "invalid" }] });
-  expect(issues({ kind: "quote" })).toEqual({
+  expect(issues({ kind: "stocktake" })).toEqual({
     kind: null,
     issues: [{ path: ["kind"], code: "invalid" }],
   });

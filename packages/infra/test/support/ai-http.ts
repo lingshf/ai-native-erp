@@ -14,6 +14,7 @@ import {
   MasterDataService,
   TradeDocumentService,
   TradeMasterService,
+  TradeQuoteService,
   type AiPort,
 } from "@erp/core/application";
 import { createSqliteStorage } from "../../src/storage/index.ts";
@@ -54,11 +55,14 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     3000,
   );
   const tradeDocs = new TradeDocumentService(store, journals, journalTools);
+  const tradeQuotes = new TradeQuoteService(store, tradeDocs, journalTools);
   const aiIntent = new AiIntentService(
     {
       context: context.intent.bind(context),
       journalPreview: journals.preview.bind(journals),
       invoicePreview: tradeDocs.preview.bind(tradeDocs),
+      orderPreview: tradeDocs.previewOrder.bind(tradeDocs),
+      quotePreview: tradeQuotes.previewQuote.bind(tradeQuotes),
     },
     port,
     journalTools,
@@ -76,6 +80,7 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     dimensions: new DimensionService(store),
     trade: new TradeMasterService(store),
     tradeDocs,
+    tradeQuotes,
     journals,
     assistant,
     aiIntent,

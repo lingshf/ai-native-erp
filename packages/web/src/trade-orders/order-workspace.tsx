@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
 import { useCurrencyReads, useTradeMoney } from "../trade-money.ts";
@@ -16,6 +17,8 @@ import { OrderErrorBar, OrderPreviewResult, OrderSavedNotice } from "./order-mes
 import { OrderOptionLists, OrderOptionsFailed, orderOptions } from "./order-option-lists.tsx";
 import { OrderGeneralTab } from "./order-general-tab.tsx";
 import { OrderLinesTab } from "./order-lines-tab.tsx";
+
+const OrderAiFill = lazy(() => import("./order-ai-fill.tsx"));
 
 type OrderWorkspaceProps = {
   company: CompanyDto;
@@ -67,6 +70,14 @@ export function OrderWorkspace(props: OrderWorkspaceProps) {
         {preview && (
           <OrderPreviewResult t={t} preview={preview} money={amount} result={entry.previewResult} />
         )}
+        <Suspense fallback={null}>
+          <OrderAiFill
+            entry={entry}
+            company={company}
+            confirm={t("tord.leaveConfirm")}
+            language={language}
+          />
+        </Suspense>
         {options.failed && <OrderOptionsFailed t={t} />}
         <OrderGeneralTab
           t={t}

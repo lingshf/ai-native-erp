@@ -51,7 +51,7 @@ it("answers every intent example with a candidate, byte-identically on repeat (A
 it("lists the intent examples for any other prompt (AC8)", async () => {
   const { target } = await demo();
   for (const [language, prompt] of [
-    ["zh", "给客户报价 5 件"],
+    ["zh", "给员工发工资"],
     ["en", "Book payroll"],
   ] as const)
     expect(await askIntent(target, intentBody(prompt))).toEqual({

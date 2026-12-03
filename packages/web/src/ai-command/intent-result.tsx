@@ -11,12 +11,14 @@ type ResultProps = {
   t: T;
   text: AiCommandText;
   language: Language;
+  /** The company's amount decimals, for order and quote amounts. */
+  scale: number;
   badge: ReactNode;
   fill: (candidate: Candidate) => void;
   rewrite: () => void;
 };
 
-/** One AI-02 result: a candidate card, the invalid issue list or the unsupported reason (D851). */
+/** One AI-02 / AI-07 result: a candidate card, the invalid issue list or the unsupported reason (D851). */
 export function IntentResult({ result, t, text, badge, rewrite, ...rest }: ResultProps) {
   if (result.status === "candidate")
     return <CandidateCard candidate={result} t={t} text={text} badge={badge} {...rest} />;
@@ -61,10 +63,11 @@ function CandidateCard({
   t,
   text,
   language,
+  scale,
   badge,
   fill,
 }: Omit<ResultProps, "result" | "rewrite"> & { candidate: Candidate }) {
-  const title = candidate.kind === "journal" ? text.journal : text[candidate.target.side];
+  const { title, button } = cardText(candidate, text);
   return (
     <section className="ai-result" aria-label={title}>
       <header>
@@ -75,7 +78,7 @@ function CandidateCard({
       {candidate.kind === "journal" ? (
         <JournalLines draft={candidate.command} text={text} />
       ) : (
-        <InvoiceLines candidate={candidate} text={text} language={language} />
+        <TradeLines {...tradeFacts(candidate, scale)} text={text} language={language} />
       )}
       <p>{text.previewOk}</p>
       {candidate.explanation && (
@@ -84,10 +87,19 @@ function CandidateCard({
         </p>
       )}
       <button type="button" className="btn btn-primary" onClick={() => fill(candidate)}>
-        {candidate.kind === "journal" ? text.fill : text.fillInvoice}
+        {button}
       </button>
     </section>
   );
+}
+
+function cardText(candidate: Candidate, text: AiCommandText) {
+  if (candidate.kind === "journal") return { title: text.journal, button: text.fill };
+  if (candidate.kind === "invoice")
+    return { title: text[candidate.target.side], button: text.fillInvoice };
+  if (candidate.kind === "order")
+    return { title: text[`order${candidate.target.side}`], button: text.fillOrder };
+  return { title: text.quote, button: text.fillQuote };
 }
 
 function JournalLines({ draft, text }: { draft: JournalDraftDto; text: AiCommandText }) {
@@ -104,32 +116,45 @@ function JournalLines({ draft, text }: { draft: JournalDraftDto; text: AiCommand
   );
 }
 
-type InvoiceCandidate = Extract<Candidate, { kind: "invoice" }>;
-function InvoiceLines(props: {
-  candidate: InvoiceCandidate;
-  text: AiCommandText;
-  language: Language;
-}) {
-  const { candidate, text, language } = props;
-  const { command } = candidate,
-    { calculation } = candidate.preview;
+type TradeFacts = {
+  command: { party: string; lines: { product: string; quantity: string; unitPrice: string }[] };
+  amounts: { currency: string; scale: number; net: number; tax: number; gross: number };
+  validUntil?: string;
+};
+/** An invoice prices with its own scale; an order or quote (D865) with the company's. */
+function tradeFacts(candidate: Exclude<Candidate, { kind: "journal" }>, scale: number): TradeFacts {
+  if (candidate.kind === "invoice")
+    return { command: candidate.command, amounts: candidate.preview.calculation };
+  const amounts = { ...candidate.preview, currency: candidate.previewCommand.currency, scale };
+  return candidate.kind === "quote"
+    ? {
+        command: candidate.previewCommand,
+        amounts,
+        validUntil: candidate.previewCommand.validUntil,
+      }
+    : { command: candidate.previewCommand, amounts };
+}
+
+function TradeLines(props: TradeFacts & { text: AiCommandText; language: Language }) {
+  const { command, amounts, validUntil, text, language } = props;
   const money = (minor: number) =>
-    (minor / 10 ** calculation.scale).toLocaleString(language === "zh" ? "zh-CN" : "en-US", {
-      minimumFractionDigits: calculation.scale,
-      maximumFractionDigits: calculation.scale,
+    (minor / 10 ** amounts.scale).toLocaleString(language === "zh" ? "zh-CN" : "en-US", {
+      minimumFractionDigits: amounts.scale,
+      maximumFractionDigits: amounts.scale,
     });
   return (
     <>
       <p>
-        {text.party}: {command.party} · {calculation.currency}
+        {text.party}: {command.party} · {amounts.currency}
+        {validUntil && ` · ${text.validUntil} ${validUntil}`}
       </p>
       <Rows
         head={[text.product, text.quantity, text.unitPrice]}
         rows={command.lines.map((line) => [line.product, line.quantity, line.unitPrice])}
       />
       <p>
-        {text.net} {money(calculation.net)} · {text.tax} {money(calculation.tax)} · {text.gross}{" "}
-        {money(calculation.gross)}
+        {text.net} {money(amounts.net)} · {text.tax} {money(amounts.tax)} · {text.gross}{" "}
+        {money(amounts.gross)}
       </p>
     </>
   );

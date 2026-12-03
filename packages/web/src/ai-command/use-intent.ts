@@ -22,7 +22,8 @@ export function useIntent() {
   const [params] = useSearchParams();
   const [status, setStatus] = useState<AiStatusDto | "failed">();
   const companies = useCompanies();
-  const company = activeCompany(companies.items, params.get("company"))?.code ?? "";
+  const listed = activeCompany(companies.items, params.get("company"));
+  const company = listed?.code ?? "";
   const [month, setMonthValue] = useState(thisMonth);
   const [prompt, setPrompt] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
@@ -89,6 +90,7 @@ export function useIntent() {
     ready,
     sendable: ready && !pending && !!company && monthValid && !!prompt.trim(),
     company,
+    scale: listed?.scale ?? 2,
     foreign,
     month,
     setMonth,

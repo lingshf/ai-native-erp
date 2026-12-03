@@ -1,11 +1,14 @@
 // AI-02 AC10 (D851): the intent prefilter's hot read over 10,000 parties and 10,000 products,
 // through the production worker dispatch (`executorAiReads`' intent context), 4 warmups + 24 samples.
+// AI-07 AC8 (D865): on the same file, order and quote intents end to end (demo adapter, preview
+// included) through the production wiring `composeAiAssistant` + `executorAiReads`.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { aiIntentLimits } from "@erp/core/domain";
 import { SqliteExecutor } from "../src/workers/executor.ts";
+import { composeAiAssistant, executorAiReads } from "../src/ai-composition.ts";
 import { seedIntentFile } from "../test/support/ai-intent-file.ts";
 
 const warmups = 4;
@@ -13,6 +16,10 @@ const samples = 24;
 const budgetMs = 1000;
 /** Names a partner and a product deep in code order: the prefilter must rank named ones first. */
 const input = { company: "DEFAULT", month: "2026-01", prompt: "向 Partner 9876 赊购 Product 4321" };
+const tradeInputs = {
+  order: { company: "DEFAULT", month: "2026-01", prompt: "下一张采购订单" },
+  quote: { company: "DEFAULT", month: "2026-01", prompt: "给客户报价 5 件" },
+} as const;
 
 const rows = 10_000;
 
@@ -50,6 +57,19 @@ async function seed(filename: string) {
   }
 }
 
+/** Times `run` over the warmups and samples; p50 and p95 of the samples. */
+async function sample(run: () => Promise<void>) {
+  const rawMs: number[] = [];
+  for (let iteration = 0; iteration < warmups + samples; iteration++) {
+    const started = performance.now();
+    await run();
+    if (iteration >= warmups) rawMs.push(performance.now() - started);
+  }
+  const sorted = [...rawMs].sort((a, b) => a - b);
+  const at = (share: number) => sorted[Math.ceil(samples * share) - 1] ?? Number.NaN;
+  return { p50Ms: at(0.5), p95Ms: at(0.95), rawMs };
+}
+
 export async function aiIntentBenchmark() {
   const directory = await mkdtemp(join(tmpdir(), "erp-ai-intent-bench-"));
   const filename = join(directory, "synthetic.sqlite");
@@ -58,34 +78,43 @@ export async function aiIntentBenchmark() {
     await seed(filename);
     executor = await SqliteExecutor.create({ filename, readers: 2 });
     const read = executor.services().aiContext.intent;
-    const rawMs: number[] = [];
-    for (let iteration = 0; iteration < warmups + samples; iteration++) {
-      const started = performance.now();
-      const context = await read(input);
-      const elapsed = performance.now() - started;
+    const context = await sample(async () => {
+      const result = await read(input);
       if (
-        context.parties.length > aiIntentLimits.parties ||
-        context.products.length > aiIntentLimits.products ||
-        !context.parties.some((party) => party.name === "Partner 9876") ||
-        !context.products.some((product) => product.name === "Product 4321")
+        result.parties.length > aiIntentLimits.parties ||
+        result.products.length > aiIntentLimits.products ||
+        !result.parties.some((party) => party.name === "Partner 9876") ||
+        !result.products.some((product) => product.name === "Product 4321")
       )
         throw new Error("AI intent benchmark returned an invalid prefilter");
-      if (iteration >= warmups) rawMs.push(elapsed);
-    }
-    const sorted = [...rawMs].sort((a, b) => a - b);
-    const p95Ms = sorted[Math.ceil(samples * 0.95) - 1] ?? Number.NaN;
-    if (!(p95Ms <= budgetMs)) throw new Error(`AI intent prefilter p95 ${p95Ms}ms > ${budgetMs}ms`);
+    });
+    const { aiIntent } = await composeAiAssistant(
+      { provider: "demo" },
+      executorAiReads(executor.services()),
+    );
+    if (!aiIntent) throw new Error("AI intent benchmark needs the demo intent service");
+    const trade = async (kind: keyof typeof tradeInputs) =>
+      sample(async () => {
+        const result = await aiIntent.intent(tradeInputs[kind]);
+        if (result?.status !== "candidate" || result.kind !== kind)
+          throw new Error(`AI intent benchmark: ${kind} returned ${JSON.stringify(result)}`);
+      });
+    const endToEnd = { order: await trade("order"), quote: await trade("quote") };
+    for (const [kind, { p95Ms }] of Object.entries({ context, ...endToEnd }))
+      if (!(p95Ms <= budgetMs)) throw new Error(`AI intent ${kind} p95 ${p95Ms}ms > ${budgetMs}ms`);
+    const { p50Ms, p95Ms, rawMs } = context;
     return {
       kind: "production-worker-ai-intent-context-read",
       rowsPerKind: rows,
       warmups,
       samples,
-      p50Ms: sorted[Math.ceil(samples * 0.5) - 1],
+      p50Ms,
       p95Ms,
       p95BudgetMs: budgetMs,
       readWorkers: executor.readers,
       rawMs,
-      note: "Independent synthetic ledger; the AI-02 intent context (prefiltered parties and products, accounts, taxes, dimensions) read through the production worker. No model call.",
+      endToEnd,
+      note: "Independent synthetic ledger; the AI-02 intent context (prefiltered parties and products, accounts, taxes, dimensions) read through the production worker. endToEnd: AI-07 order and quote intents through composeAiAssistant(demo) + executorAiReads, preview included. No model call.",
     };
   } finally {
     await executor?.close();

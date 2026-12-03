@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
 import { MessageBar } from "../ui/components/index.tsx";
@@ -17,6 +18,8 @@ import { WithBusinessDay } from "./business-day.tsx";
 import { bindQuoteCommands } from "./quote-entry-commands.ts";
 import { QuoteGeneralTab } from "./quote-general-tab.tsx";
 import type { QT, Quote } from "./quote-model.ts";
+
+const QuoteAiFill = lazy(() => import("./quote-ai-fill.tsx"));
 
 const quoteHeaderKeys = {
   quoteId: "tquo.quoteId",
@@ -51,6 +54,7 @@ export function QuoteEntry(props: QuoteEntryProps) {
 
 function QuoteEntryForm({
   company,
+  language,
   money,
   t,
   onGuard,
@@ -89,6 +93,14 @@ function QuoteEntryForm({
       {preview && (
         <OrderPreviewResult t={t} preview={preview} money={money} result={entry.previewResult} />
       )}
+      <Suspense fallback={null}>
+        <QuoteAiFill
+          entry={entry}
+          company={company}
+          confirm={t("tord.leaveConfirm")}
+          language={language}
+        />
+      </Suspense>
       {options.failed && <OrderOptionsFailed t={t} />}
       <QuoteGeneralTab
         t={t}

@@ -1,16 +1,24 @@
 import type { JournalDraftDto } from "@erp/core/contracts/journals";
-import type { TradeInvoiceCommandDto } from "@erp/core/contracts/trade-documents";
+import type {
+  TradeInvoiceCommandDto,
+  tradeOrderCommandSchema,
+} from "@erp/core/contracts/trade-documents";
+import type { TradeQuoteCommandDto } from "@erp/core/contracts/trade-quotes";
 
 /**
- * AI-02 / AI-03 (D835, D851, D853): one in-memory hand-off from the command bar to a target page.
+ * AI-02 / AI-03 / AI-07 (D835, D851, D853, D865): one in-memory hand-off from the command bar to a target page.
  * Taken once and then cleared; never written to localStorage, sessionStorage or the address, so a
- * reload drops it.
+ * reload drops it. An order or quote arrives without its number (D865 ②): the user fills it in.
  */
 export type AiHandoff =
   | { company: string; page: "journals"; draft: JournalDraftDto }
-  | { company: string; page: "tradeInvoices"; command: TradeInvoiceCommandDto };
+  | { company: string; page: "tradeInvoices"; command: TradeInvoiceCommandDto }
+  | { company: string; page: "tradeOrders"; command: Omit<TradeOrderCommandDto, "orderId"> }
+  | { company: string; page: "tradeQuotes"; command: Omit<TradeQuoteCommandDto, "quoteId"> };
 export type AiHandoffPage = AiHandoff["page"];
 export type AiHandoffFor<P extends AiHandoffPage> = Extract<AiHandoff, { page: P }>;
+
+type TradeOrderCommandDto = ReturnType<typeof tradeOrderCommandSchema.parse>;
 
 let pending: AiHandoff | null = null;
 const listeners = new Set<() => void>();

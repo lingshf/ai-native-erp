@@ -2,6 +2,7 @@ import type { AiInterpretContext } from "@erp/core/application";
 import { aiDemoExamples } from "@erp/core/contracts";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
 import { demoBudget } from "./demo-ai-budget.ts";
+import { type DemoTradeIntentScript, demoTradeIntentScripts } from "./demo-ai-intent-trade.ts";
 import { demoTradeAnswer } from "./demo-ai-trade.ts";
 import { demoVariance } from "./demo-ai-variance.ts";
 
@@ -52,7 +53,10 @@ export const demoScripts: readonly DemoScript[] = [
   // FAMA-01 (D848): FA-1 step 5, the textbook sample's AI touchpoint (`fa1ServiceCycle.aiTouchpoint`).
   {
     match: /设计服务/u,
-    memo: { zh: "演示：提供设计服务收到银行存款", en: "Demo: design services paid to the bank" },
+    memo: {
+      zh: "演示：提供设计服务收到银行存款",
+      en: "Demo: design services paid to the bank",
+    },
     rationale: {
       zh: "演示脚本：银行存款增加，借记 1000；提供设计服务取得收入，贷记 4000 服务收入。",
       en: "Demo script: the bank balance goes up, so debit 1000; the design service earns revenue, so credit 4000 Service revenue.",
@@ -79,7 +83,11 @@ export function demoUnsupported(language: DemoLanguage): string {
 
 /** AI-02 (D851): intent-mode scripts; the first match wins. Journals reuse the two D849 scripts. */
 export type DemoIntentScript =
-  | { readonly match: RegExp; readonly kind: "journal"; readonly journal: DemoScript }
+  | {
+      readonly match: RegExp;
+      readonly kind: "journal";
+      readonly journal: DemoScript;
+    }
   | {
       readonly match: RegExp;
       readonly kind: "invoice";
@@ -90,7 +98,8 @@ export type DemoIntentScript =
       /** The script applies only when the context has this party and stock product for its side. */
       readonly requires?: { readonly party: string; readonly product: string };
       readonly explanation: Record<DemoLanguage, string>;
-    };
+    }
+  | DemoTradeIntentScript;
 const [rentScript, servicesScript] = demoScripts as [DemoScript, DemoScript];
 export const demoIntentScripts: readonly DemoIntentScript[] = [
   // AI-03 (D853): a foreign-currency purchase; listed first so it wins over the plain one.
@@ -120,6 +129,8 @@ export const demoIntentScripts: readonly DemoIntentScript[] = [
       en: "Demo script: the FA-2 teaching prompt becomes an AP invoice candidate from 远山纸业 for 200 notebooks at 10, using the product's default tax code.",
     },
   },
+  // AI-07 (D865): orders, quotes and redirected prompts, before the generic purchase and sale.
+  ...demoTradeIntentScripts,
   {
     match: /赊购|\bbuy\b.*\bon credit\b/iu,
     kind: "invoice",
