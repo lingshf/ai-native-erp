@@ -177,11 +177,11 @@ describe("AI settlement suggestion (AI-08)", () => {
     const panel = await suggest();
     fireEvent.click(within(panel).getByRole("button", { name: zh.apply }));
     const confirm = within(panel).getByRole("alertdialog", { name: zh.replace });
-    fireEvent.click(within(confirm).getByRole("button", { name: zh.replaceNo }));
+    fireEvent.click(within(confirm).getByRole("button", { name: t("master.cancel") }));
     expect(stored()).toEqual(before);
     expect(within(panel).queryByRole("alertdialog")).toBeNull();
     fireEvent.click(within(panel).getByRole("button", { name: zh.apply }));
-    fireEvent.click(within(panel).getByRole("button", { name: zh.replaceYes }));
+    fireEvent.click(within(panel).getByRole("button", { name: t("journal.replace") }));
     expect(stored().items.map((line) => line.itemId)).toEqual(ids);
     fireEvent.keyDown(panel, { key: "Escape" });
     expect(screen.queryByRole("region", { name: `✦ ${zh.title}` })).toBeNull();
@@ -189,7 +189,12 @@ describe("AI settlement suggestion (AI-08)", () => {
   });
 
   it("shows invalid reasons and the unconfigured state without changing the selection", async () => {
-    mockApi({ status: "invalid", issues: [{ path: ["items", 1], code: "exceeds_remaining" }] });
+    const stale = "api.error.tradeDocument.stale";
+    const issues = [
+      { path: ["items", 1], code: "exceeds_remaining" },
+      { path: [], code: stale },
+    ];
+    mockApi({ status: "invalid", issues });
     const view = render(<App />);
     await chooseParty();
     fireEvent.click(aiButton());
@@ -198,7 +203,8 @@ describe("AI settlement suggestion (AI-08)", () => {
     const send = within(panel).getByRole("button", { name: `✦ ${zh.send}` });
     await waitFor(() => expect(send.matches(":disabled")).toBe(false));
     fireEvent.click(send);
-    expect(await within(panel).findByText(zh.issues.exceeds_remaining)).not.toBeNull();
+    expect(await within(panel).findByText(zh.issues[stale] ?? "")).not.toBeNull();
+    expect(within(panel).getByText(t("ai.response"))).not.toBeNull();
     expect(stored().items).toEqual([]);
     view.unmount();
     vi.unstubAllGlobals();

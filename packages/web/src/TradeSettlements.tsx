@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
@@ -119,8 +119,6 @@ function SettlementEntry({
   const confirm = () => confirmSettlement(entry);
   // AI-08 (D866): the button's words stay inline so the route grows by the lazy entry only.
   const [ai, setAi] = useState(false);
-  const aiButton = useRef<HTMLButtonElement>(null);
-  const aiReady = command.party !== "" && command.currency !== "";
   return (
     <div className="tset-entry">
       <SettlementCommandBar
@@ -130,29 +128,27 @@ function SettlementEntry({
         onPreview={() => runPreview(entry)}
         onConfirm={confirm}
       />
-      {aiReady && (
-        <button
-          ref={aiButton}
-          type="button"
-          className="btn btn-secondary tset-ai-open"
-          aria-expanded={ai}
-          onClick={() => setAi(!ai)}
-        >
-          ✦ {preferences.language === "zh" ? "AI 建议核销" : "AI settlement suggestion"}
-        </button>
-      )}
-      {ai && aiReady && (
-        <Suspense fallback={null}>
-          <SettlementAiSuggest
-            entry={entry}
-            money={money}
-            language={preferences.language}
-            close={() => {
-              setAi(false);
-              aiButton.current?.focus();
-            }}
-          />
-        </Suspense>
+      {command.party && command.currency && (
+        <>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            aria-expanded={ai}
+            onClick={() => setAi(!ai)}
+          >
+            ✦ {preferences.language === "zh" ? "AI 建议核销" : "AI settlement suggestion"}
+          </button>
+          {ai && (
+            <Suspense fallback={null}>
+              <SettlementAiSuggest
+                entry={entry}
+                money={money}
+                language={preferences.language}
+                close={() => setAi(false)}
+              />
+            </Suspense>
+          )}
+        </>
       )}
       <SettlementErrorBars
         language={preferences.language}
