@@ -12,6 +12,7 @@ import {
   DimensionService,
   JournalService,
   MasterDataService,
+  PeriodCloseService,
   TradeDocumentService,
   TradeMasterService,
   TradeQuoteService,
@@ -101,6 +102,7 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
       journalTools,
       3000,
     ),
+    closing: new PeriodCloseService(store, journalTools),
     ...(aiProvider ? { aiProvider } : {}),
   });
   const base = await api.listen();

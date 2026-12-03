@@ -34,6 +34,8 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("ageing"), side: z.enum(["AP", "AR"]).optional() }),
   z.strictObject({ kind: z.literal("reconciliation") }),
   z.strictObject({ kind: z.literal("tradeItem"), itemId: z.string().max(36) }),
+  // AI-09 (D867): the request's month; the checklist is read on the server.
+  z.strictObject({ kind: z.literal("close") }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

@@ -11,28 +11,13 @@ import { join } from "node:path";
 import { insightsSchema, type InsightsDto } from "@erp/core/contracts/insights";
 import { createApi } from "../src/http/index.ts";
 import { SqliteExecutor } from "../src/workers/executor.ts";
+import { assertHotBudgets, briefSample, hotSample } from "./hot-sample.ts";
 import { COMPANY, generateFxFixture } from "./fx-fixture.ts";
 import { seedFxRevaluation } from "./fx-revaluation-fixture.ts";
 
-const warmups = 4;
-const samples = 24;
 const budgetMs = 2000;
 /** F4's period, where the 100,000 USD items are open. */
 const month = "2027-01";
-
-async function sample<T>(read: () => Promise<T>, check: (value: T) => void) {
-  const rawMs: number[] = [];
-  for (let iteration = 0; iteration < warmups + samples; iteration++) {
-    const started = performance.now();
-    const value = await read();
-    const elapsed = performance.now() - started;
-    check(value);
-    if (iteration >= warmups) rawMs.push(Number(elapsed.toFixed(2)));
-  }
-  const sorted = [...rawMs].sort((a, b) => a - b);
-  const at = (fraction: number) => sorted[Math.ceil(samples * fraction) - 1] ?? Number.NaN;
-  return { warmups, samples, p50Ms: at(0.5), p95Ms: at(0.95), p95BudgetMs: budgetMs, rawMs };
-}
 
 async function readOverHttp(base: string): Promise<InsightsDto> {
   const query = new URLSearchParams({ company: COMPANY, month });
@@ -41,14 +26,6 @@ async function readOverHttp(base: string): Promise<InsightsDto> {
   const parsed = insightsSchema.safeParse(JSON.parse(await response.text()));
   if (!parsed.success) throw new Error("Invalid insights benchmark response contract");
   return parsed.data;
-}
-
-function assertBudgets(results: Record<string, { p50Ms: number; p95Ms: number; rawMs: number[] }>) {
-  for (const [name, result] of Object.entries(results))
-    if (!(result.p95Ms <= budgetMs))
-      throw new Error(
-        `Insights ${name} p95 ${result.p95Ms}ms > ${budgetMs}ms (p50 ${result.p50Ms}ms; raw ${result.rawMs.join(", ")})`,
-      );
 }
 
 export async function insightsBenchmark() {
@@ -69,13 +46,18 @@ export async function insightsBenchmark() {
       if (value.month !== month || value.items.length !== first.items.length)
         throw new Error("Insights benchmark returned a different list");
     };
-    const diagnosticWorkerList = await sample(() => services.insights.read(query), sameList);
+    const diagnosticWorkerList = await hotSample(
+      budgetMs,
+      () => services.insights.read(query),
+      sameList,
+    );
     const scope = {
       kind: "insight" as const,
       category: item.category,
       ...(item.currency && { currency: item.currency }),
     };
-    const context = await sample(
+    const context = await hotSample(
+      budgetMs,
       () => services.aiContext.interpret({ ...query, scope, teaching: true, language: "zh" }),
       (value) => {
         if (value.scope !== "insight" || value.count !== item.count)
@@ -84,8 +66,8 @@ export async function insightsBenchmark() {
     );
     api = await createApi({ environment: { ERP_PORT: "0" }, allowPortZero: true, ...services });
     const base = await api.listen();
-    const list = await sample(() => readOverHttp(base), sameList);
-    assertBudgets({ "list (HTTP)": list, "context (worker)": context });
+    const list = await hotSample(budgetMs, () => readOverHttp(base), sameList);
+    assertHotBudgets("Insights", { "list (HTTP)": list, "context (worker)": context });
     return {
       kind: "loopback-http-list-and-worker-context",
       ledger: "D797 (FX-10a fixture + F4 100,000 USD AR items)",
@@ -117,14 +99,13 @@ if (import.meta.main) {
   const result = await insightsBenchmark();
   await writeFile(output, `${JSON.stringify(result, null, 2)}\n`);
   const { list, context, diagnosticWorkerList, ...summary } = result;
-  const brief = <T extends { rawMs: number[] }>({ rawMs: _, ...rest }: T) => rest;
   console.log(
     JSON.stringify({
       output,
       ...summary,
-      list: brief(list),
-      context: brief(context),
-      diagnosticWorkerList: brief(diagnosticWorkerList),
+      list: briefSample(list),
+      context: briefSample(context),
+      diagnosticWorkerList: briefSample(diagnosticWorkerList),
     }),
   );
 }

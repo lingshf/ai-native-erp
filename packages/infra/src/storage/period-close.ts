@@ -12,8 +12,9 @@ export function periodCloseRepository(db: Connection): PeriodCloseRepository {
         (SELECT count(*) FROM journal_drafts WHERE company_id=? AND substr(accounting_date,1,7) BETWEEN ? AND ?) AS drafts,
         (SELECT count(*) FROM transfer_queue q JOIN business_events e ON e.company_id=q.company_id AND e.id=q.id
           WHERE q.company_id=? AND q.status IN('pending','failed') AND substr(e.accounting_date,1,7) BETWEEN ? AND ?) AS queue,
-        (SELECT count(*) FROM periods WHERE company_id=? AND month<? AND
-          (status='open' OR (month<? AND status<>'closed'))) AS prior
+        p.prior, p.earliest
+      FROM (SELECT count(*) AS prior, min(month) AS earliest FROM periods WHERE company_id=? AND month<? AND
+          (status='open' OR (month<? AND status<>'closed'))) p
       `,
           [
             company,
@@ -32,6 +33,8 @@ export function periodCloseRepository(db: Connection): PeriodCloseRepository {
         drafts: Number(row.drafts),
         queue: Number(row.queue),
         priorPeriods: Number(row.prior),
+        // AI-09 (D867): the minimum under the very condition counted above; null when none.
+        earliestPrior: typeof row.earliest === "string" ? row.earliest : null,
       };
     },
     async periodClose(company, key) {

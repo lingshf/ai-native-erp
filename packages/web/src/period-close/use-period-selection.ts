@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -9,6 +9,9 @@ import {
 } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 import { activeCompany } from "../companies/company-switcher.tsx";
+
+/** Months the list may page through to reach a linked month (ten pages), past any real ledger. */
+const LINK_MONTH_CAP = 1000;
 
 function useCompanyPeriods(params: URLSearchParams) {
   const companies = useInfiniteQuery({
@@ -37,14 +40,22 @@ function useCompanyPeriods(params: URLSearchParams) {
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const months = periods.data?.pages.flatMap((page) => page.items) ?? [];
+  const linked = params.get("month");
   const period = months.find(
     (item) =>
       item.month ===
-      (params.get("month") ??
-        months.find((row) => row.status === "open")?.month ??
-        months.at(-1)?.month),
+      (linked ?? months.find((row) => row.status === "open")?.month ?? months.at(-1)?.month),
   );
-  return { companies, items, company, periods, months, period };
+  // A deep link's month can lie past the loaded pages: page on until it appears, capped.
+  const paging =
+    !!linked && !period && !periods.error && periods.hasNextPage && months.length < LINK_MONTH_CAP;
+  useEffect(() => {
+    if (paging && !periods.isFetching) void periods.fetchNextPage();
+  });
+  // Still looking (first load or capped paging): neither invalid nor failed yet. A disabled
+  // query (no company) is not loading.
+  const searching = companies.isPending || periods.isLoading || paging;
+  return { companies, items, company, periods, months, period, searching };
 }
 
 export function usePeriodSelection() {
@@ -55,7 +66,8 @@ export function usePeriodSelection() {
     null,
   );
   const [held, setHeld] = useState<{ company: CompanyDto; period: PeriodDto } | null>(null);
-  const { companies, items, company, periods, months, period } = useCompanyPeriods(params);
+  const { companies, items, company, periods, months, period, searching } =
+    useCompanyPeriods(params);
   // While the wizard runs, hold the period it started on so a refetched list cannot swap it out.
   const lock = useCallback(
     (value: boolean) => {
@@ -84,6 +96,7 @@ export function usePeriodSelection() {
     periods,
     months,
     period,
+    searching,
     held,
     locked,
     admissionLocked,

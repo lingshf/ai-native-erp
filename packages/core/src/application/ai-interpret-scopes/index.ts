@@ -10,6 +10,7 @@ import { acceptsVariance, readVarianceContext, type VarianceContext } from "./va
 import { acceptsAgeing, readAgeingContext, type AgeingContext } from "./ageing.ts";
 import { readReconciliationContext, type ReconciliationContext } from "./reconciliation.ts";
 import { acceptsTradeItem, readTradeItemContext, type TradeItemContext } from "./trade-item.ts";
+import { readCloseContext, type CloseContext } from "./close.ts";
 
 export type { CvpContext } from "./cvp.ts";
 export type { InsightContext } from "./insight.ts";
@@ -21,6 +22,7 @@ export type { VarianceContext } from "./variance.ts";
 export type { AgeingContext } from "./ageing.ts";
 export type { ReconciliationContext } from "./reconciliation.ts";
 export type { TradeItemContext } from "./trade-item.ts";
+export type { CloseContext } from "./close.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
 export type AiInterpretScope =
   | { readonly kind: "statements"; readonly stage: TrialStage }
@@ -32,7 +34,8 @@ export type AiInterpretScope =
   | { readonly kind: "variance"; readonly inputs: Readonly<Record<string, string>> }
   | { readonly kind: "ageing"; readonly side?: "AP" | "AR" | undefined }
   | { readonly kind: "reconciliation" }
-  | { readonly kind: "tradeItem"; readonly itemId: string };
+  | { readonly kind: "tradeItem"; readonly itemId: string }
+  | { readonly kind: "close" };
 export interface AiInterpretRequest {
   readonly company: string;
   readonly month: string;
@@ -51,7 +54,8 @@ export type AiInterpretContext =
   | VarianceContext
   | AgeingContext
   | ReconciliationContext
-  | TradeItemContext;
+  | TradeItemContext
+  | CloseContext;
 
 interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
@@ -106,6 +110,13 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     maxRows: 50,
   },
   tradeItem: { accepts: acceptsTradeItem, read: readTradeItemContext, rows: () => 1, maxRows: 1 },
+  // AI-09 (D867): at most the three blockers; the checklist never has more.
+  close: {
+    accepts: ({ scope }) => scope.kind === "close",
+    read: readCloseContext,
+    rows: (context) => (context.scope === "close" ? context.checklist.length : 0),
+    maxRows: 3,
+  },
 };
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {

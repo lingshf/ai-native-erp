@@ -350,6 +350,7 @@ export class SqliteExecutor implements ApplicationExecutor {
         preview: bind("closing", "preview"),
         confirm: bind("closing", "confirm"),
         openNext: bind("closing", "openNext"),
+        checklist: bind("closing", "checklist"),
       },
       aiContext: {
         draft: bind("aiContext", "draft"),

@@ -287,5 +287,10 @@
   "packages/infra/test/application/ai-interpret-trade.test.ts": 14411,
   "packages/infra/test/application/ai-interpret-trade-limits.test.ts": 24903,
   "packages/infra/test/http/ai-interpret-trade-gui.slow.test.ts": 18000,
-  "packages/web/test/trade-reports-interpret.test.tsx": 2800
+  "packages/web/test/trade-reports-interpret.test.tsx": 2800,
+  "packages/core/test/domain/close-checklist.test.ts": 5,
+  "packages/infra/test/application/close-checklist.test.ts": 3200,
+  "packages/infra/test/application/ai-interpret-close.test.ts": 2300,
+  "packages/infra/test/http/close-checklist-gui.slow.test.ts": 12000,
+  "packages/web/test/close-checklist.test.tsx": 1600
 }

@@ -92,6 +92,14 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     "No party, document number or product is given; do not invent any.",
     ...replyRules,
   ].join(" "),
+  close: [
+    "Explain the period close checklist in `context.checklist` for the month, in plain text only.",
+    "Say in its fixed order what to resolve first and why: earlier periods (`priorPeriods`, the",
+    "earliest is `earliestPrior`), then journal drafts (`drafts`), then transfer queue events",
+    "(`queue`), quoting each count. When the checklist is empty, say the month can be closed.",
+    "Never write a link, URL or page path; the page shows the links.",
+    ...replyRules,
+  ].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +

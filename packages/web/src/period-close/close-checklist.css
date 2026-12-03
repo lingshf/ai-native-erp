@@ -1,0 +1,25 @@
+/* AI-09 (D867): the close checklist above the close preview's blockers. Shared looks live in
+ * components.css; this only lays out the heading beside the AI button and the numbered rows. */
+.close-checklist > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.close-checklist-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.close-checklist-list {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+.close-checklist-list > li {
+  padding-block: var(--space-1);
+}
+.close-checklist-count {
+  margin-inline-start: var(--space-3);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}

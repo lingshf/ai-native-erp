@@ -13,7 +13,7 @@ import { PeriodTable } from "./period-close/period-table.tsx";
 import "./pages/period-close.css";
 export function PeriodClose({ preferences }: { preferences: Preferences }) {
   const selection = usePeriodSelection();
-  const { setParams, companies, company, periods, months, period, held, error } = selection;
+  const { setParams, companies, periods, months, period, searching, held, error } = selection;
   const { locked, admissionLocked, setAdmissionLocked, admissionSaved, setAdmissionSaved } =
     selection;
   const { lock, selectedCompany, selectedPeriod } = selection;
@@ -26,9 +26,12 @@ export function PeriodClose({ preferences }: { preferences: Preferences }) {
         context={<PeriodPicker t={t} language={preferences.language} selection={selection} />}
       />
       <MessageBar tone="info">{t("close.note")}</MessageBar>
-      {error && <PeriodLoadError t={t} companies={companies} periods={periods} />}
-      {!held && !companies.isPending && (!company || (!periods.isPending && !period)) && (
-        <InvalidSelectionNotice t={t} />
+      {error ? (
+        <PeriodLoadError t={t} companies={companies} periods={periods} />
+      ) : (
+        !held &&
+        !period &&
+        (searching ? <p role="status">{t("master.loading")}</p> : <InvalidSelectionNotice t={t} />)
       )}
       <TeachingTip teaching={preferences.teaching} title={t("master.teachingTitle")}>
         {t("close.teaching")}

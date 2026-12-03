@@ -234,6 +234,9 @@ jobs:
       - name: FAMA-04 cash flow statement on the D797 ledger (D843)
         if: steps.gate.outputs.run == 'true'
         run: node packages/infra/bench/cash-flow.ts artifacts/ci/fx-cash-flow.json
+      - name: AI-09 close checklist (HTTP) and close interpret context on the D797 ledger (D867 AC8)
+        if: steps.gate.outputs.run == 'true'
+        run: node packages/infra/bench/close-checklist.ts artifacts/ci/fx-close-checklist.json
       - name: Check out requested baseline for AI-06 (D864)
         if: steps.gate.outputs.run == 'true' && inputs.baseline != ''
         uses: actions/checkout@v7
