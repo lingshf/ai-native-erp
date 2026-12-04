@@ -10,7 +10,7 @@
 
 > **版本差异（D483）**：两点 [v0.25.0..v0.26.0](https://github.com/lingshf/ai-native-erp/compare/v0.25.0..v0.26.0) 与三点 [v0.25.0...v0.26.0](https://github.com/lingshf/ai-native-erp/compare/v0.25.0...v0.26.0) 都是 240 个文件；合并基就是旧 tag 提交 `2d4b97c1acaad9320f4f3b05e7f29bc2b54be8f0`（v0.25.0 的 tag 目标），所以两者相同。链接在打 tag 前无法访问；插入行数等细节见[发布说明](docs/release/v0.26.0-release-notes.md)。
 >
-> **发布**：2026-12-04。tag `v0.26.0` 按 D21 打在本日期 PR 的 squash 提交上（该提交 main Full 为绿后才打 tag）。**产品等价**：产品代码范围终点是 `99e0fdd`；与 RC 提交 `b2fd1b1` 相比，其后到本日期 PR 之前只有 `docs/`、`design/` 变化（`git diff --name-only b2fd1b1 <日期 PR 前的 main> -- . ':!docs' ':!design'` 无输出），Demo 复跑脚本在 `docs/demo/v0.26.0/scripts/`。Demo 正式单次 capture 通过、有偏差，见 [run-through](docs/demo/v0.26.0/run-through.md) 与决定 D909（[S38](design/tasks/S38.md)）。
+> **已发布**：tag `v0.26.0`（annotated，tag 对象 `d3296ad4337289a39788fc546f0ce2ea8210f751`）打在 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`（[#650](https://github.com/lingshf/ai-native-erp/pull/650) 的 squash 提交，位于 main；该提交的 main Full 为绿，run [47425563471](https://github.com/lingshf/ai-native-erp/actions/runs/47425563471)）。发布日 2026-12-04。Release：<https://github.com/lingshf/ai-native-erp/releases/tag/v0.26.0>。**产品等价**：产品代码范围终点是 `99e0fdd`；与 RC 提交 `b2fd1b1` 相比，只有 `docs/`、`design/` 变化，Demo 复跑脚本在 `docs/demo/v0.26.0/scripts/`。Demo 正式单次 capture 通过、有偏差，见 [run-through](docs/demo/v0.26.0/run-through.md) 与决定 D909（[S38](design/tasks/S38.md)）；Sprint 评审与回顾在同一 run-through 的 §11–§12。
 >
 > **版本号**：minor（0.25.0 → 0.26.0）：Sprint S38 的新功能，**含面向调用方的不兼容变更**（见下“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更），无新迁移。范围起点是 v0.25.0 的 tag 目标 `2d4b97c1acaad9320f4f3b05e7f29bc2b54be8f0`（[#636](https://github.com/lingshf/ai-native-erp/pull/636)）；`git rev-list --first-parent --count v0.25.0..99e0fddea6b61feca5dfd21246e112a9cd77853e` 输出 `10`。
 >
