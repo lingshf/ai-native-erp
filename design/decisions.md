@@ -877,7 +877,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D845 | 表 | 分摊尾差按最大余数法，并列时给最后一行；按维度损益另列“未分配”，各列合计等于总利润 | [design/tasks/S37.md:42](tasks/S37.md) |
 | D846 | 表 | 预算按公司 × 月 × 科目存储（迁移 033，修订号乐观锁） | [design/tasks/S37.md:43](tasks/S37.md) |
 | D847 | 表 | 本 Sprint 迁移顺序：031（FAMA-02 公司沙盒）→ 032（FAMA-04 现金流量分类）→ 033（FA… | [design/tasks/S37.md:44](tasks/S37.md) |
-| D848 | 表 | 每个教学样例切片必须有一个界面上的 AI 触点（见 FAMA 切片表），并有演示模式下的慢测试证明 | [design/tasks/S37.md:45](tasks/S37.md)；[design/tasks/FAMA-11-13-teaching-samples-2.md:16](tasks/FAMA-11-13-teaching-samples-2.md) |
+| D848 | 表 | 每个教学样例切片必须有一个界面上的 AI 触点（见 FAMA 切片表），并有演示模式下的慢测试证明 | [design/tasks/S37.md:45](tasks/S37.md)；[design/tasks/FAMA-11-13-teaching-samples-2.md:22](tasks/FAMA-11-13-teaching-samples-2.md) |
 | D849 | 表 | AI-01 实现取舍：① `AI_PROVIDER` 省略、空或 `copilot` 为 Copilot，`demo` … | [design/tasks/S37.md:46](tasks/S37.md) |
 | D850 | 表 | FAMA-02a 实现取舍：① `ledger_companies.sandbox` 为 0/1 整数，默认 0（迁移 … | [design/tasks/S37.md:47](tasks/S37.md) |
 | D851 | 表 | AI-02 实现取舍：① 发票候选的 `externalInvoice` 取 `AI-<文档 id>`（规格写空串，但发… | [design/tasks/S37.md:48](tasks/S37.md) |
@@ -929,11 +929,11 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D897 | 表 | PERF-AGE-2 按方向 A 实现（TL 确认，不加迁移）：① 合计、账龄与首页的聚合形状在读一次屏障（`once`… | [design/tasks/S38.md:63](tasks/S38.md) |
 | D898 | 表 | AI-12 打包一次性例外（TL 批准方案 A）：bundle-measure run 47394185770（base… | [design/tasks/S38.md:64](tasks/S38.md) |
 | D899 | 表 | FX-14 打包例外（TL 批准）：bundle-measure run 47397365678（base 797db5… | [design/tasks/S38.md:65](tasks/S38.md) |
-| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:66](tasks/S38.md)；[design/tasks/AI-NATIVE-epic.md:590](tasks/AI-NATIVE-epic.md)；[design/tasks/TEMPLATE.md:104](tasks/TEMPLATE.md) |
-| D901 | 表 | S39 目标、顺序与范围：① 教学样例缺口优先，从 FAMA §1 “以后再做”中选不需用户决定、不加迁移、能用现有数据… | [design/tasks/S39.md:53](tasks/S39.md) |
-| D902 | 表 | FAMA-11 间接法：① 不加迁移、不加“非现金”标记，由科目现有现金流量类别推出，规则唯一 | [design/tasks/S39.md:54](tasks/S39.md) |
-| D903 | 表 | FAMA-12 弹性预算与制造费用差异：① 浏览器内纯计算（BigInt，同本量利），无计算端点、不生成凭证 | [design/tasks/S39.md:55](tasks/S39.md) |
-| D904 | 表 | FAMA-13 资本预算：① 浏览器内纯计算，BigInt 精确有理数，合计与净现值按未舍入值、输出时舍入一次，逐年现值… | [design/tasks/S39.md:56](tasks/S39.md) |
-| D905 | 表 | FAMA-11..13 共同规则：样例在 `core/src/textbook/` 各加一个文件并在目录、手算常数与导出… | [design/tasks/S39.md:57](tasks/S39.md) |
-| D906 | 表 | AI-13 付款与收款意图：① 载荷与 AI-02 相同，模型只给方向、往来单位、可选币种、金额与 ≤ 10 个单号 | [design/tasks/S39.md:58](tasks/S39.md) |
-| D907 | 表 | FOCUS-03 焦点规则：发送后焦点到“取消”并给面板 `aria-busy` | [design/tasks/S39.md:59](tasks/S39.md)；[design/tasks/S38.md:36](tasks/S38.md) |
+| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:66](tasks/S38.md)；[design/tasks/AI-NATIVE-epic.md:594](tasks/AI-NATIVE-epic.md)；[design/tasks/TEMPLATE.md:104](tasks/TEMPLATE.md) |
+| D901 | 表 | S39 目标、顺序与范围：① 教学样例缺口优先，从 FAMA §1 “以后再做”中选不需用户决定、不加迁移、能用现有数据… | [design/tasks/S39.md:55](tasks/S39.md) |
+| D902 | 表 | FAMA-11 间接法：① 不加迁移、不加“非现金”标记，由科目现有现金流量类别推出，规则唯一 | [design/tasks/S39.md:56](tasks/S39.md) |
+| D903 | 表 | FAMA-12 弹性预算与制造费用差异：① 浏览器内纯计算（BigInt），无计算端点、不生成凭证——与本量利不同（本量… | [design/tasks/S39.md:57](tasks/S39.md) |
+| D904 | 表 | FAMA-13 资本预算：① 浏览器内纯计算，BigInt 精确有理数，位置同 D903 ①（`contracts/ca`… | [design/tasks/S39.md:58](tasks/S39.md) |
+| D905 | 表 | FAMA-11..13 共同规则：样例在 `core/src/textbook/` 各加一个文件并在目录、手算常数与导出… | [design/tasks/S39.md:59](tasks/S39.md) |
+| D906 | 表 | AI-13 付款与收款意图：① 载荷与 AI-02 相同，模型只给方向、往来单位、可选币种、金额与 ≤ 10 个单号 | [design/tasks/S39.md:60](tasks/S39.md) |
+| D907 | 表 | FOCUS-03 焦点规则：发送后焦点到“取消”并给面板 `aria-busy` | [design/tasks/S39.md:61](tasks/S39.md)；[design/tasks/S38.md:36](tasks/S38.md) |

@@ -63,8 +63,8 @@
 | AI-12 `fxRevaluation` | `interpret` | 同 AI-04 | 单次已记录运行：范围（条目 / 现金 / 总账）、重估日、会计日期、是否冲销运行及其冲销的重估日、是否已被冲销；`objectCount`、`gain`、`loss`（与运行列表同一口径，D877）；按币种：币种、行数、汇率（`rateE8`、`factor`、`validFrom`、`version`）、收益、损失；同一范围上一次未冲销原运行的 `{ revaluationDate, gain, loss }` 或 `null`。**不发**对象 ID、未结项、往来单位、凭证（D893） | 币种 ≤ 20 |
 | AI-13 意图（扩） | `intent` | 同 AI-02 | 与 AI-02 行**完全相同**，不加键；模型看不到未结项，核销分配由服务端确定性完成（D906） | 同 AI-02 |
 | FAMA-11 `statements`（扩） | `interpret` | 同 AI-04 | FAMA-04 行 + `cashFlow.indirect`：`basisStage`、`netIncome`、`nonOperatingPnl`、`nonCashAdjustments`、按报表分组的营运资本变化 `{ reportGroup, change }`、`operating`、`directOperating`、`difference`。**不发**科目代码与名称、凭证、往来单位（D902） | 营运资本行受报表分组上限（≤ 30） |
-| FAMA-12 `flexibleBudget` | `interpret` | 同 AI-04 | 13 项输入；服务端按同一核心函数重算的弹性预算对比表（7 行 × 5 列，含有利 / 不利）与四项制造费用差异。**不发**公司名称、科目、凭证（D903） | 1 组 |
-| FAMA-13 `capitalBudget` | `interpret` | 同 AI-04 | 初始投资、折现率、各年净现金流量；服务端重算的回收期、折现回收期、净现值、现值指数、内含报酬率（或 `null` 与原因）与逐年表。**不发**公司名称、科目、凭证（D904） | 年数 ≤ 30；31 年 `invalid`，不截断 |
+| FAMA-12 `flexibleBudget` | `interpret` | 同 AI-04 | 14 项输入（请求只含输入，结果字段 400）；服务端按同一核心函数重算的弹性预算对比表（7 行 × 5 列，含有利 / 不利）与四项制造费用差异。**不发**公司名称、科目、凭证（D903） | 1 组 |
+| FAMA-13 `capitalBudget` | `interpret` | 同 AI-04 | 初始投资、折现率、各年净现金流量；服务端重算的回收期、折现回收期、净现值、现值指数、内含报酬率（`value`，或 `notApplicable` 与原因）与逐年表。**不发**公司名称、科目、凭证（D904） | 年数 ≤ 30；31 年 `invalid`，不截断 |
 
 ## 3. 界面原则（D837、D838）
 
@@ -582,12 +582,17 @@ PR 正文贴表中每一项 base 与 head 的原始 p95。
 **来由**：AI-07 对付款、收款提示返回 `unsupported`（`aiIntentRedirects.settlement`，指向核销页的 ✦ AI 建议核销）；用户仍要先进核销页、选往来单位与金额才能用 AI。AI-08（核销建议）与 AI-11（同一意图端点的候选扩展）都已合并，可以让命令栏一句话起草核销单，仍由用户在核销页预览与保存。见 [S39](S39.md) 第 4 项（D901）。
 
 **设计**，见 D906：
-- **新候选 `settlement`**：载荷与 AI-02 **完全相同**（§2.1 AI-13 行），模型看不到未结项与余额。模型只给 `side`（付款 → AP、收款 → AR）、`party`（上下文中的往来单位代码）、`currency`（可空 = 公司会计币种）、`amount`（正数，十进制字符串）与可选的单号 `refs`（`externalNo`，≤ 10 个；11 个按 AI-02 现有的“模型输出无效”路径返回，不读库）；不给日期、汇率、`itemId`、折扣。
+- **新候选 `settlement`**：载荷与 AI-02 **完全相同**（§2.1 AI-13 行），模型看不到未结项与余额。模型只给 `side`（付款 → AP、收款 → AR）、`party`（上下文中的往来单位代码）、`currency`（可空 = 公司会计币种）、`amount`（正数，十进制字符串）与可选的单号 `refs`（`externalNo`，≤ 10 个，按模型给出的顺序；11 个按 AI-02 现有的“模型输出无效”路径返回，不读库）；不给日期、汇率、`itemId`、折扣。
 - **服务端确定性分配**（规则唯一，无模式开关）：
   - 读未结项：复用 `tradeDocs.openItems(company, { side, party, currency, status: "open", limit: 51 })`（`application/trade-documents.ts:1202`，内部即 AI-08 `readSettlementMatchContext` 所用的 `openItemPage`，同一排序：到期日升序，再按 `itemId`），一次读取，与该往来单位的未结项总数无关。
-  - 给了 `refs`：按 `refs` 顺序取这些单据，每个须在读到的前 50 项中，否则返回 `invalid`（路径 `refs[i]`，“该单据不在前 50 个未结项中，请在核销页用 ✦ AI 建议核销”）；未给：按读取顺序。
-  - 依次全额核销，最后一项可部分核销，`takeDiscount: false`；金额用 `parseMinor` 按币种小数位解析，不做舍入。
-  - **超限拒绝，不截断**（D900）：分配需要第 51 项（前 50 项合计 < 金额且读取有第 51 项）→ `invalid`（路径 `amount`，“范围过大，请在核销页用 ✦ AI 建议核销”）；金额 > 全部未结合计（读取不足 51 项）→ `invalid`（路径 `amount`，“金额超过该往来单位的未结合计”）；没有未结项 → `invalid`（路径 `party`）。
+  - **读库前校验**（任一失败即返回，不读未结项、不调用预览）：
+    - `refs` 去重规则：**重复即拒绝**，不静默去重——同一单号出现两次 → `invalid`（路径为第二次出现的 `refs[j]`，“单号重复”）；
+    - `amount` 必须 > 0（0 或负数 → `invalid`，路径 `amount`）；小数位不超过币种小数位（币种取 `currency` 或公司会计币种的现有币种定义；超出 → `invalid`，路径 `amount`，“金额精度超过币种小数位”），用 `parseMinor` 解析，不做舍入。
+  - **给了 `refs`**：核销行按 `refs` 的给出顺序（不是到期日顺序）。每个单号须恰好对应读到的前 50 项中的一个未结项：读取不足 51 项（已读全）而找不到 → `invalid`（`refs[i]`，“不是该往来单位的未结单据”）；读到第 51 项（未读全）而前 50 项中找不到 → `invalid`（`refs[i]`，“该单据不在前 50 个未结项中，请在核销页用 ✦ AI 建议核销”）；同一单号对应多个未结项 → `invalid`（`refs[i]`，“单号对应多个未结项”）。**所选单据合计不足**：金额 > 所选单据未结合计 → `invalid`（`amount`，“金额超过所选单据的未结合计 X”），**不用未选单据凑金额**。
+  - **未给 `refs`**：按读取顺序（到期日升序，再按 `itemId`）。
+  - 依次全额核销，最后一项可部分核销，`takeDiscount: false`。
+  - **超限拒绝，不截断**（D900）：只在**分配需要第 51 项**时拒绝——前 50 项合计 < 金额且读取有第 51 项 → `invalid`（路径 `amount`，“范围过大，请在核销页用 ✦ AI 建议核销”）；有 51 个以上未结项但前 50 项已够金额时正常给候选。金额 > 全部未结合计（读取不足 51 项）→ `invalid`（路径 `amount`，“金额超过该往来单位的未结合计”）；没有未结项 → `invalid`（路径 `party`）。
+  - 以上读库后的拒绝都**不调用预览**。
   - 日期：`accountingDate`、`documentDate`、`taxDate` 都取意图日期（与 AI-03 发票候选相同）；汇率不由 AI 给：外币候选按现有预览取当日汇率，缺汇率时预览的原因码原样进入问题列表。
   - 用服务端 `tools.id()` 生成的预览用 `paymentId` 调用现有只读 `previewSettlement`（与 AI-08 同一绑定），错误经 `previewIssue` 原样映射；候选响应带 `previewOnly: ["paymentId"]`，交接时不带。
 - **候选响应**：`{ status: "candidate", kind: "settlement", target: { page: "tradeSettlements" }, command（不含 paymentId）, preview, explanation }`；候选卡片表格列出单号、到期日、未结额、本次核销额（部分核销标“部分”文字），合计与金额一行。
@@ -596,7 +601,7 @@ PR 正文贴表中每一项 base 与 head 的原始 p95。
 - **不改** `contracts/trade-documents.ts`（共享块 `_trade-documents.js` 被 14 个模块加载，D899）；交接类型在 `ai-handoff.ts` 中由现有 DTO 类型派生（只用类型，不增运行时代码）。不加 AI-10 来源标记（核销不在 D870 范围），不加迁移。
 - **演示脚本**（`demoIntentScripts` 只追加，放在 AI-07 的付款、收款 `unsupported` 规则所在位置并替换它）：`冲销|撤销|保存核销|reverse|cancel` 且含付款、收款词 → `unsupported`（`settlementWorkflow`）；`收款|receipt|receive` → AR、上下文第一个 AR 往来单位、语句中第一个数字为金额、语句中 `INV-\S+` 形式的词为 `refs`；`付款|pay(ment)?` → AP 同理。`aiIntentDemoExamples` 中英各加一条“收到客户 C 货款 2,000” / “Received 2,000 from customer C”。
 
-**工具输入边界**（D900）：意图请求不变（`prompt` 1–4,000 字）；模型输出 `refs` ≤ 10（超出走模型输出无效路径）、`amount` 为正且不超过币种小数位（否则 `invalid`）；服务端读取上限 50 项 + 1 项探测，超限**拒绝**，不截断。发送：与 AI-02 相同；不发送：未结项、余额、单据金额。
+**工具输入边界**（D900）：意图请求不变（`prompt` 1–4,000 字）。模型输出：`refs` 0–10 个、不得重复；`amount` > 0、小数位 ≤ 币种小数位、≤ 所选（或全部已读）未结合计。服务端读取上限 50 项 + 1 项探测，只在需要第 51 项时**拒绝**，不截断。每条上下限的 N / N+1 见验收 3。发送：与 AI-02 相同；不发送：未结项、余额、单据金额。
 
 **冲突域**：
 - core：`domain/ai-intent.ts`（输出加 `settlement`）、`application/ai-intent.ts`（`AiIntentReads` 加 `settlementItems`、`settlementPreview`，只追加分支）、`application/ai-intent-candidates.ts`（只追加）、新 `application/ai-intent-settlement.ts`（分配函数）、`contracts/ai-intent.ts`（结果联合、`aiIntentRedirects`、示例）；
@@ -610,10 +615,17 @@ PR 正文贴表中每一项 base 与 head 的原始 p95。
 1. **载荷不变**（`aiHttpFixture`）：付款、收款意图交给假适配器的上下文与 §2.1 AI-02 行逐键相等，不含任何未结项字段。
 2. **分配与手算常数**（演示适配器）：
    - “收到客户 C 货款 2,000” → INV-1 1,130.00（全额）、INV-2 870.00（部分），合计 2,000.00，日期都为 1 月 31 日，`takeDiscount: false`；
-   - 假适配器给 `refs: ["INV-3"]`、金额 565 → 只核销 INV-3 565.00；
-   - 金额 3,955.00 → 三张全额；金额 4,000 → `invalid`（`amount`，超过未结合计 3,955.00）；
+   - 假适配器给 `refs: ["INV-3", "INV-1"]`、金额 1,000 → INV-3 565.00、INV-1 435.00（部分），按 `refs` 顺序而非到期日；
    - 常数是独立断言，不由预览推出；另把候选 `command` 补上新 UUID `paymentId` 后直接 `POST` 现有核销预览，结果与候选预览逐字段相等（正对照）。
-3. **边界**：同一往来单位 50 张发票、金额等于全部合计 → 候选 50 行；51 张、金额需要第 51 张 → `invalid`（范围过大），不返回部分候选；`refs` 指向第 51 张 → `invalid`（`refs[0]`）；模型给 11 个 `refs` → 模型输出无效路径，不读库。
+3. **边界**（每条一对 N / N+1，`aiHttpFixture` 记录读取与预览调用次数；“不读库”= 未结项读取 0 次，“不预览”= 预览 0 次）：
+   - `refs` 个数：10 个（各不相同，都在前 50 项）→ 候选 10 行，按 `refs` 顺序；11 个 → 模型输出无效路径，不读库、不预览。
+   - `refs` 重复：`["INV-1", "INV-2"]` → 候选；`["INV-1", "INV-1"]` → `invalid`（`refs[1]`，单号重复），不读库、不预览。
+   - 所选单据合计：`refs: ["INV-3"]`，金额 565.00 → 候选只有 INV-3 565.00；565.01 → `invalid`（`amount`，超过所选单据未结合计 565.00），不用 INV-1、INV-2 凑，不预览。
+   - 金额下限：0.01 → 候选（INV-1 部分 0.01）；0 与 −1 → `invalid`（`amount`），不读库、不预览。
+   - 币种精度：CNY 2 位，`1.00` → 候选；`1.001` → `invalid`（`amount`，精度超限），不读库、不预览；另以 0 位小数币种（夹具加一个 JPY 往来单位）`1` / `1.5` 各一条。
+   - 金额上限：3,955.00 → 三张全额；3,955.01 → `invalid`（`amount`，超过未结合计 3,955.00），不预览。
+   - 读取上限：50 张发票、金额等于全部合计 → 候选 50 行；51 张、金额需要第 51 张 → `invalid`（范围过大），不返回部分候选、不预览；51 张、前 50 张已够金额 → 正常候选（不误伤）。
+   - `refs` 指向第 51 张 → `invalid`（`refs[0]`，不在前 50 项）；指向已核销完的单号（读取不足 51 项）→ `invalid`（`refs[0]`，不是未结单据）。
 4. **预览错误原样**：往来单位不可用于该侧、外币缺当日汇率两例，问题列表原因码与直接预览相同。
 5. **不代办**：“冲销这笔收款”“保存核销”中英各一条返回 `unsupported`（`settlementWorkflow`），不调用读取与预览；AI-07 验收 4 的付款、收款部分改由本条与验收 2 覆盖（D889 先例，在 PR 中注明并更新原测试断言）。
 6. **交接**（GUI 慢测，生产服务器，`AI_PROVIDER=demo`）：命令栏 → “填入核销（不保存）” → 核销页录入已有 C、AR、两行与金额，“由 AI 填写”可见，`paymentId` 为新值；已有带行草稿时出现替换确认，取消后原草稿不变；正常进入核销页（无交接）时网络记录中**没有** `settlement-ai-fill` 块。零写入：从提交语句到填入完成，全表哈希 + 单独连接的 `data_version` 不变；随后由测试点“过账”作正对照。
@@ -622,7 +634,7 @@ PR 正文贴表中每一项 base 与 head 的原始 p95。
 9. **性能**：AI-02 意图 Bench 加一个场景：一个往来单位 10,000 个未结项（生产 Worker 接线、假适配器，含读取与预览），p95 ≤ 1,000 ms；`previewSettlement` 现有基准 head ≤ 同次 base × 1.1 + 50 ms。
 10. **生产接线**：`executorAiReads` 一条测试证明两个新读取绑定到 Worker；验收 6 在生产服务器上走通。
 
-**测试**：core 单元测试（分配函数：全额、部分、`refs`、边界 50/51、超额）；`aiHttpFixture` HTTP 测试（验收 1–5、7）；GUI 慢测一个用例（≤ 60 s，权重只叠加新键，D821）；Bench 场景（验收 9）。
+**测试**：core 单元测试（分配函数：全额、部分、`refs` 顺序、重复、所选合计不足、精度、边界 50/51 与“51 项但前 50 项已够”、超额）；`aiHttpFixture` HTTP 测试（验收 1–5、7）；GUI 慢测一个用例（≤ 60 s，权重只叠加新键，D821）；Bench 场景（验收 9）。
 
 **预期 bundle 增长**（base `99e0fdd`，本地 masked gzip-9；Linux 为准）：
 
