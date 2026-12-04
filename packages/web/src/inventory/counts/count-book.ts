@@ -35,12 +35,16 @@ function mergeOnHand(lines: readonly DraftLine[], stock: Stock) {
   return [...loaded, ...extra];
 }
 
-/** The book of each line on the stock's date; unknown (null) when the product is not listed. */
+/**
+ * The book of each line on the stock's date; unknown (null) when the product is not listed. A
+ * line without its name (an AI-11 fill) takes the listed name.
+ */
 function rebook(lines: readonly DraftLine[], stock: Stock) {
-  const books = new Map(stock.map((row) => [row.product, row.quantityMicros]));
+  const rows = new Map(stock.map((row) => [row.product, row]));
   return lines.map((line) => ({
     ...line,
-    book: books.get(line.product) ?? null,
+    name: line.name || (rows.get(line.product)?.name ?? ""),
+    book: rows.get(line.product)?.quantityMicros ?? null,
   }));
 }
 

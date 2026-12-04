@@ -4,6 +4,7 @@ import type { JournalDraftDto } from "@erp/core/contracts/journals";
 import type { Language } from "../ui/index.ts";
 import type { T } from "../ai-panel/ai-text.ts";
 import type { AiCommandText } from "./ai-command-labels.ts";
+import { CountLines } from "./count-candidate.tsx";
 
 export type Candidate = Extract<AiIntentResultDto, { status: "candidate" }>;
 type ResultProps = {
@@ -18,7 +19,7 @@ type ResultProps = {
   rewrite: () => void;
 };
 
-/** One AI-02 / AI-07 result: a candidate card, the invalid issue list or the unsupported reason (D851). */
+/** One AI-02 / AI-07 / AI-11 result: a candidate card, the invalid issue list or the unsupported reason (D851). */
 export function IntentResult({ result, t, text, badge, rewrite, ...rest }: ResultProps) {
   if (result.status === "candidate")
     return <CandidateCard candidate={result} t={t} text={text} badge={badge} {...rest} />;
@@ -77,6 +78,8 @@ function CandidateCard({
       </header>
       {candidate.kind === "journal" ? (
         <JournalLines draft={candidate.command} text={text} />
+      ) : candidate.kind === "count" ? (
+        <CountLines candidate={candidate} text={text} language={language} />
       ) : (
         <TradeLines {...tradeFacts(candidate, scale)} text={text} language={language} />
       )}
@@ -95,6 +98,7 @@ function CandidateCard({
 
 function cardText(candidate: Candidate, text: AiCommandText) {
   if (candidate.kind === "journal") return { title: text.journal, button: text.fill };
+  if (candidate.kind === "count") return { title: text.count, button: text.fillCount };
   if (candidate.kind === "invoice")
     return { title: text[candidate.target.side], button: text.fillInvoice };
   if (candidate.kind === "order")
@@ -122,7 +126,10 @@ type TradeFacts = {
   validUntil?: string;
 };
 /** An invoice prices with its own scale; an order or quote (D865) with the company's. */
-function tradeFacts(candidate: Exclude<Candidate, { kind: "journal" }>, scale: number): TradeFacts {
+function tradeFacts(
+  candidate: Exclude<Candidate, { kind: "journal" | "count" }>,
+  scale: number,
+): TradeFacts {
   if (candidate.kind === "invoice")
     return { command: candidate.command, amounts: candidate.preview.calculation };
   const amounts = { ...candidate.preview, currency: candidate.previewCommand.currency, scale };

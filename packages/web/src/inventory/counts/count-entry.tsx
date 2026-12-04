@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../../ui/index.ts";
 import type { InventoryText } from "../../ui/inventory-labels.ts";
@@ -21,6 +21,8 @@ type EntryProps = {
   language: Language;
   t: InventoryText;
   initial: Draft;
+  /** AI-11: read the names and books of the initial lines once on open. */
+  rebookOnOpen?: boolean;
   onDone: (count: string | null) => void;
 };
 type Problem = { text: string } | { error: unknown } | null;
@@ -149,10 +151,15 @@ function EntryHeader({ t, draft, onChange, onLoad, onAdd }: HeaderProps) {
 }
 
 /** §16.12 entry: count date, note, the lines from stock on hand or one by one, then submit. */
-export function CountEntry({ company, language, t, initial, onDone }: EntryProps) {
+export function CountEntry({ company, language, t, initial, rebookOnOpen, onDone }: EntryProps) {
   const state = useDraftState(company.code, initial);
   const { draft, setDraft, setLines } = state;
   const actions = useEntryActions(company.code, t, state, onDone);
+  const opening = useRef(rebookOnOpen);
+  useEffect(() => {
+    if (opening.current) actions.refresh();
+    opening.current = false;
+  });
   const { problem } = actions;
   return (
     <section aria-labelledby="count-entry-title">

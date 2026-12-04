@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../../ui/index.ts";
@@ -9,53 +9,74 @@ import { CountEntry } from "./count-entry.tsx";
 import { countAddress } from "./count-link.ts";
 import { CountList } from "./count-list.tsx";
 
+const CountAiFill = lazy(() => import("./count-ai-fill.tsx"));
+
 type ViewProps = { company: CompanyDto; language: Language; t: InventoryText };
+type Opened = { draft: Draft | null; entering: boolean; fromAi: boolean };
 
 /**
  * INV-18 stock counts: the list, a draft being entered, or the count named by `count` in the
  * address. Only the open count lives in the address (replace); the draft lives in sessionStorage.
+ * AI-11 (D881): a command bar candidate opens as a new draft whose books are read on open.
  */
 export default function CountsView({ company, language, t }: ViewProps) {
   const [params, setParams] = useSearchParams();
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const [entering, setEntering] = useState(false);
+  const [opened, setOpened] = useState<Opened>({ draft: null, entering: false, fromAi: false });
+  const enter = (draft: Draft | null, fromAi = false) =>
+    setOpened({ draft, entering: true, fromAi });
   const openCount = (count: string | null) => setParams(countAddress({ count }), { replace: true });
   const count = params.get("count");
   const parts = { company, language, t };
-  if (count)
-    return (
-      <CountDetail
-        key={count}
-        {...parts}
-        countId={count}
-        onBack={() => openCount(null)}
-        onCopy={(copy) => {
-          setDraft(copy);
-          setEntering(true);
+  const { draft, entering } = opened;
+  const aiFill = (
+    <Suspense fallback={null}>
+      <CountAiFill
+        company={company.code}
+        language={language}
+        current={entering && !count ? (draft?.countId ?? null) : null}
+        open={(filled) => {
+          enter(filled, true);
           openCount(null);
         }}
       />
+    </Suspense>
+  );
+  if (count)
+    return (
+      <>
+        {aiFill}
+        <CountDetail
+          key={count}
+          {...parts}
+          countId={count}
+          onBack={() => openCount(null)}
+          onCopy={(copy) => {
+            enter(copy);
+            openCount(null);
+          }}
+        />
+      </>
     );
   if (entering)
     return (
-      <CountEntry
-        {...parts}
-        initial={draft ?? newDraft()}
-        onDone={(created) => {
-          setDraft(null);
-          setEntering(false);
-          if (created) openCount(created);
-        }}
-      />
+      <>
+        {aiFill}
+        <CountEntry
+          key={draft?.countId ?? "new"}
+          {...parts}
+          initial={draft ?? newDraft()}
+          rebookOnOpen={opened.fromAi}
+          onDone={(created) => {
+            setOpened({ draft: null, entering: false, fromAi: false });
+            if (created) openCount(created);
+          }}
+        />
+      </>
     );
   return (
-    <CountList
-      {...parts}
-      onOpen={openCount}
-      onNew={() => {
-        setDraft(loadDraft(company.code));
-        setEntering(true);
-      }}
-    />
+    <>
+      {aiFill}
+      <CountList {...parts} onOpen={openCount} onNew={() => enter(loadDraft(company.code))} />
+    </>
   );
 }

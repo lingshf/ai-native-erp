@@ -1,0 +1,94 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { App } from "../src/App.tsx";
+import { offerAiHandoff } from "../src/ai-handoff.ts";
+import { preferenceStorageKey } from "../src/ui/index.ts";
+import { inventoryText } from "../src/ui/inventory-labels.ts";
+import { company, response } from "./trade-orders-fixtures.ts";
+
+// AI-11 (D881): the counts page takes the command bar hand-off as a new draft, reads its names and
+// books for the count date, shows the "filled by AI" bar and guards leaving; a saved draft is
+// replaced only after a confirm, and a cancel keeps it.
+const zh = inventoryText("zh");
+const filledBar = "✦ 这些内容由 AI 填写，请核对后保存";
+const savedKey = "erp.inventoryCount.v1.DEFAULT";
+const handoff = {
+  company: "DEFAULT",
+  page: "inventoryCounts",
+  countDate: "2026-01-31",
+  lines: [{ product: "P", countedQuantity: "8" }],
+} as const;
+
+function serveStock(asOfs: string[]) {
+  vi.stubGlobal("fetch", (input: string) => {
+    const url = new URL(input, "http://localhost");
+    if (url.pathname === "/api/v1/companies")
+      return Promise.resolve(response({ items: [company], nextCursor: null }));
+    if (url.pathname === "/api/v1/trade/inventory") {
+      asOfs.push(url.searchParams.get("asOf") ?? "");
+      const row = { product: "P", name: "Fictional pump", quantityMicros: 10e6, valueMinor: 100 };
+      return Promise.resolve(response({ items: [row], nextCursor: null }));
+    }
+    return Promise.resolve(response({ items: [], nextCursor: null }));
+  });
+}
+
+const counted = () => screen.getByLabelText<HTMLInputElement>(`${zh("inv.count.counted")} P`);
+
+beforeEach(() => {
+  window.history.replaceState(null, "", "/#/inventory?company=DEFAULT&view=counts");
+  window.localStorage.setItem(
+    preferenceStorageKey,
+    JSON.stringify({ language: "zh", theme: "red", teaching: false }),
+  );
+});
+afterEach(() => {
+  window.history.replaceState(null, "", "/");
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+it("fills a new count draft with its book and name, then guards leaving", async () => {
+  const asOfs: string[] = [];
+  serveStock(asOfs);
+  offerAiHandoff(handoff);
+  render(<App />);
+  expect((await screen.findByText(filledBar)).textContent).toBe(filledBar);
+  expect(counted().value).toBe("8");
+  expect(screen.getByLabelText<HTMLInputElement>(zh("inv.count.countDate")).value).toBe(
+    "2026-01-31",
+  );
+  await vi.waitFor(() => expect(screen.getByText("Fictional pump")).toBeTruthy());
+  expect(asOfs).toContain("2026-01-31");
+  expect(screen.getByText("-2")).toBeTruthy();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  const link = document.createElement("a");
+  link.href = "#/journals";
+  document.body.append(link);
+  act(() => link.click());
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(counted().value).toBe("8");
+  link.remove();
+});
+
+it("asks before replacing a saved draft and keeps it on cancel", async () => {
+  serveStock([]);
+  const saved = {
+    countId: crypto.randomUUID(),
+    countDate: "2026-01-15",
+    note: "mine",
+    lines: [{ product: "P", name: "Fictional pump", book: 10e6, counted: "9", surplusCost: "" }],
+  };
+  window.sessionStorage.setItem(savedKey, JSON.stringify(saved));
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  render(<App />);
+  await screen.findByRole("button", { name: zh("inv.count.new") });
+  act(() => offerAiHandoff(handoff));
+  expect(confirm).toHaveBeenCalledWith("用 AI 候选替换当前盘点草稿？");
+  expect(screen.queryByText(filledBar)).toBeNull();
+  expect(JSON.parse(window.sessionStorage.getItem(savedKey) ?? "null")).toEqual(saved);
+  fireEvent.click(screen.getByRole("button", { name: zh("inv.count.new") }));
+  expect(counted().value).toBe("9");
+});
