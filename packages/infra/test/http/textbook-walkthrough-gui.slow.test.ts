@@ -17,7 +17,6 @@ import {
   ma2StandardCost,
   ma3Allocation,
   ma3Figures,
-  fa2Merchandising,
   ma4Budget,
 } from "@erp/core/textbook";
 import { budgetDraftLabels } from "../../../web/src/management/budget-ai-labels.ts";
@@ -34,8 +33,7 @@ import {
   type Theme,
   visible,
 } from "../support/business-events-gui.ts";
-import { httpCall, migrateFile } from "../support/textbook-http.ts";
-import { setupTradeCompany } from "../support/textbook-trade.ts";
+import { migrateFile } from "../support/textbook-http.ts";
 import {
   expectTheme,
   figure,
@@ -57,12 +55,6 @@ const log = diagnostics("walkthrough");
 const harness = guiHarness(phase, log);
 const servers: Server[] = [];
 const MONTH = "2026-01";
-/**
- * FA-2's AI purchase runs on its setup-only company, as in textbook-gui.slow.test.ts: a candidate
- * is dated the month's first day, and the generated FA-2 host has already moved stock through
- * January with no later month open, so there it is rightly refused.
- */
-const FA2 = "FA2";
 let filename = "";
 let address = "";
 let hosts: Hosts;
@@ -83,7 +75,6 @@ beforeAll(async () => {
   vi.stubEnv("AI_PROVIDER", "demo");
   address = await (await serveFile(harness.webRoot, servers, filename)).listen();
   hosts = await generateSamples(options("walkthrough-generate", "zh", "red"), address, filename);
-  await setupTradeCompany(httpCall(address), FA2, fa2Merchandising);
   phase("database", started);
 }, 60_000);
 afterAll(async () => {
@@ -108,7 +99,7 @@ test("financial accounting with the keyboard only: FA-1, FA-3, FA-2 (zh, red)", 
     await expectTheme(page, "red");
     const reports = `/#/ledger-reports?company=${hosts["FA-3"]}&month=${MONTH}&stage=adjusted`;
     await interpretFa3(page, writes, `${address}${reports}`);
-    await fillFa2(page, t, writes, `${address}/#/journals?company=${FA2}`);
+    await fillFa2(page, t, writes, hosts["FA-2"]);
   });
 }, 90_000);
 

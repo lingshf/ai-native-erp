@@ -20,7 +20,8 @@ import {
 const MAX_TABS = 300;
 /** Keys that type an ISO date into Chromium's en-US date field, whose order is month/day/year. */
 const dateKeys = (iso: string) => iso.replace(/^(\d{4})-(\d\d)-(\d\d)$/u, "$2$3$1");
-const FA2_MONTH = "2026-01";
+/** FA-2 posted stock through January, so its purchase is drafted in the month the student opens. */
+const FA2_MONTH = "2026-02";
 const FA1_MEMO = "演示：提供设计服务收到银行存款";
 
 export const isFocused = (target: Locator) =>
@@ -100,13 +101,39 @@ async function openAndCloseBar(page: Page, opener: Locator) {
   assert.ok(await isFocused(opener), "focus returns to ✦ 问 AI");
 }
 
-/** FA-2: the command bar fills an unsaved AP invoice for the sample's purchase sentence. */
-export async function fillFa2(page: Page, t: T, guard: WriteGuard, url: string) {
+/**
+ * The student's own steps before FA-2's purchase, on the period-close page: preview and confirm
+ * January's close, open the next period, then admit trade and tax to it (new periods admit
+ * neither). These are writes, so they stay outside the guard.
+ */
+async function openFebruary(page: Page, t: T, url: string) {
+  await page.goto(url);
+  await activate(page, button(page, t("close.preview")));
+  await activate(page, button(page, t("close.confirm")));
+  await activate(page, button(page, t("close.next")));
+  await visible(page.getByText(`${FA2_MONTH} · ${t("close.status.open")}`));
+  for (const module of ["trpt.trade", "trpt.taxModule"] as const) {
+    await tabTo(page, page.getByLabel(t(module), { exact: true }));
+    await page.keyboard.press("Space");
+  }
+  await tabTo(page, page.getByLabel(t("trpt.reason"), { exact: true }));
+  await page.keyboard.type("开始 2 月购销业务");
+  await activate(page, button(page, t("trpt.save")));
+  await visible(page.getByText(t("trpt.saved")));
+}
+
+/**
+ * FA-2 on the generated host: February is opened as a student would, then the command bar fills
+ * an unsaved AP invoice dated February 1st for the sample's purchase sentence.
+ */
+export async function fillFa2(page: Page, t: T, guard: WriteGuard, host: string) {
   const step = fa2Merchandising.steps.find(({ id }) => id === fa2Merchandising.aiTouchpoint.step);
   assert.ok(step?.kind === "invoice", "FA-2's AI step is an invoice");
   // The command bar's month is today's.
   await page.clock.setFixedTime(new Date(`${FA2_MONTH}-15T10:00:00`));
-  await page.goto(url);
+  const { origin } = new URL(page.url());
+  await openFebruary(page, t, `${origin}/#/period-close?company=${host}&month=2026-01`);
+  await page.goto(`${origin}/#/journals?company=${host}`);
   const opener = button(page, `✦ ${t("ai.ask")}`);
   await openAndCloseBar(page, opener);
   await guard.unchanged("FA-2 command bar fill", async () => {
@@ -126,12 +153,13 @@ export async function fillFa2(page: Page, t: T, guard: WriteGuard, url: string) 
       page.getByLabel(line ? `${t(key)} ${line}` : t(key), { exact: true }).inputValue();
     assert.deepEqual(
       [
+        await read("tinv.accountingDate"),
         await read("tinv.party"),
         await read("tinv.product", "L1"),
         await read("tinv.quantity", "L1"),
         await read("tinv.unitPrice", "L1"),
       ],
-      [step.party, fa2Merchandising.product.code, step.quantity, step.unitPrice],
+      [`${FA2_MONTH}-01`, step.party, fa2Merchandising.product.code, step.quantity, step.unitPrice],
     );
   });
 }
