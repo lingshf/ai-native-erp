@@ -904,19 +904,19 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D872 | 表 | AI-10 实现补充（D870 的落地细节，不改范围）：① “✦ AI 起草”徽标与列表 ✦ 的中英文文字放在懒加载的 … | [design/tasks/S37.md:69](tasks/S37.md) |
 | D873 | 表 | AI-10 trade-http 相对闸复跑口径（门槛负责人 TL 定于复评 6173784602 之后、复跑之前 | [design/tasks/S37.md:70](tasks/S37.md) |
 | D874 | 表 | PERF-AGE 实现补充与 AC6 改述（Team Leader 决定）：① 迁移号 035 | [design/tasks/S37.md:71](tasks/S37.md) |
-| D875 | 表 | PERF-AGE-2 任务书：① 两阶段，先在 PERF-AGE 合并后的 main 上剖析（每条 SQL 的查询计划、… | [design/tasks/S38.md:38](tasks/S38.md)；[design/tasks/S38.md:38](tasks/S38.md)；[design/tasks/S38.md:38](tasks/S38.md) |
-| D876 | 表 | S38 Backlog 顺序与范围：① 教学样例缺口优先，FAMA-09 一键样例公司生成全部样例、FAMA-10 从样… | [design/tasks/S38.md:39](tasks/S38.md)；[design/tasks/S38.md:39](tasks/S38.md)；[design/tasks/S38.md:39](tasks/S38.md) |
-| D877 | 表 | FX-13b 运行列表合计：`GET /fx-revaluations` 每条运行新增 `objectCount`、`g`… | [design/tasks/S38.md:40](tasks/S38.md)；[design/tasks/S38.md:40](tasks/S38.md)；[design/tasks/S38.md:40](tasks/S38.md) |
-| D878 | 表 | FX-13b 预览翻页：`POST /fx-revaluations/preview` 接受可选 `cursor`（上一… | [design/tasks/S38.md:41](tasks/S38.md)；[design/tasks/S38.md:41](tasks/S38.md)；[design/tasks/S38.md:41](tasks/S38.md) |
-| D879 | 表 | FX-13b 的 D873 相对闸用独立运行器：完整 FX bench 单次约 13 min，ABAB 一轮 12 次超… | [design/tasks/S38.md:42](tasks/S38.md)；[design/tasks/S38.md:42](tasks/S38.md)；[design/tasks/S38.md:42](tasks/S38.md) |
-| D880 | 表 | FAMA-09 任务书：① 一次生成三家连号 `TBnn` 沙盒公司：FA-1 公司承载 FA-1、FA-3、MA-4（… | [design/tasks/S38.md:43](tasks/S38.md)；[design/tasks/S38.md:43](tasks/S38.md)；[design/tasks/S38.md:43](tasks/S38.md) |
-| D881 | 表 | AI-11 任务书：① 意图端点加 `count` 候选，载荷不变，模型只给 1–20 行 `{ product, co`… | [design/tasks/S38.md:44](tasks/S38.md)；[design/tasks/S38.md:44](tasks/S38.md)；[design/tasks/S38.md:44](tasks/S38.md) |
+| D875 | 表 | PERF-AGE-2 任务书：① 两阶段，先在 PERF-AGE 合并后的 main 上剖析（每条 SQL 的查询计划、… | [design/tasks/S38.md:38](tasks/S38.md) |
+| D876 | 表 | S38 Backlog 顺序与范围：① 教学样例缺口优先，FAMA-09 一键样例公司生成全部样例、FAMA-10 从样… | [design/tasks/S38.md:39](tasks/S38.md) |
+| D877 | 表 | FX-13b 运行列表合计：`GET /fx-revaluations` 每条运行新增 `objectCount`、`g`… | [design/tasks/S38.md:40](tasks/S38.md) |
+| D878 | 表 | FX-13b 预览翻页：`POST /fx-revaluations/preview` 接受可选 `cursor`（上一… | [design/tasks/S38.md:41](tasks/S38.md) |
+| D879 | 表 | FX-13b 的 D873 相对闸用独立运行器：完整 FX bench 单次约 13 min，ABAB 一轮 12 次超… | [design/tasks/S38.md:42](tasks/S38.md) |
+| D880 | 表 | FAMA-09 任务书：① 一次生成三家连号 `TBnn` 沙盒公司：FA-1 公司承载 FA-1、FA-3、MA-4（… | [design/tasks/S38.md:43](tasks/S38.md) |
+| D881 | 表 | AI-11 任务书：① 意图端点加 `count` 候选，载荷不变，模型只给 1–20 行 `{ product, co`… | [design/tasks/S38.md:44](tasks/S38.md) |
 | D882 | 表 | PERF-AGE 写开销 ABAB 移到 GitHub 托管 runner（本机两轮因主机后台负载各只得 5、4 个有效… | [design/tasks/S37.md:72](tasks/S37.md) |
-| D883 | 表 | FAMA-09 FA-2 的来源标记：FA-2 步骤 1–6 走贸易应用服务，过账凭证的来源由贸易模块自己定（`TRAD`… | [design/tasks/S38.md:45](tasks/S38.md)；[design/tasks/S38.md:45](tasks/S38.md)；[design/tasks/S38.md:45](tasks/S38.md) |
-| D884 | 表 | FAMA-09 文件拆分：生成器按职责拆为 `textbook-generator.ts`（清单、建公司、承载推导）、``… | [design/tasks/S38.md:46](tasks/S38.md)；[design/tasks/S38.md:46](tasks/S38.md)；[design/tasks/S38.md:46](tasks/S38.md) |
-| D885 | 表 | FAMA-09 部分失败参数：错误参数只能是字符串，`params.completedCompanies` 为逗号连接的… | [design/tasks/S38.md:47](tasks/S38.md)；[design/tasks/S38.md:47](tasks/S38.md)；[design/tasks/S38.md:47](tasks/S38.md) |
-| D886 | 表 | FAMA-09 承载推导与讲解数字：① 清单只看沙盒且代码为 `TBnn` 的公司（按代码倒序，最多 200 家），按 … | [design/tasks/S38.md:48](tasks/S38.md)；[design/tasks/S38.md:48](tasks/S38.md)；[design/tasks/S38.md:48](tasks/S38.md) |
-| D887 | 表 | AI-11 共用检查与问题参数：① 从 `submitCount` 抽出 `checkCountLines`（商品存在、… | [design/tasks/S38.md:49](tasks/S38.md)；[design/tasks/S38.md:49](tasks/S38.md)；[design/tasks/S38.md:49](tasks/S38.md) |
-| D888 | 表 | AI-11 盘点日取所选月份的最后一天（如 2026-01 → 2026-01-31，闰年 2 月取 29 日），不取意… | [design/tasks/S38.md:50](tasks/S38.md)；[design/tasks/S38.md:50](tasks/S38.md)；[design/tasks/S38.md:50](tasks/S38.md) |
-| D889 | 表 | AI-11 范围补充：① 任务书文件清单外另改 `demo-ai-intent-trade.ts`（去掉原盘点重定向脚本… | [design/tasks/S38.md:51](tasks/S38.md)；[design/tasks/S38.md:51](tasks/S38.md)；[design/tasks/S38.md:51](tasks/S38.md) |
-| D890 | 表 | AI-11 盘点页接收：① 盘点页的交接接收 `CountAiFill` 懒加载，不进首屏 | [design/tasks/S38.md:52](tasks/S38.md)；[design/tasks/S38.md:52](tasks/S38.md)；[design/tasks/S38.md:52](tasks/S38.md) |
+| D883 | 表 | FAMA-09 FA-2 的来源标记：FA-2 步骤 1–6 走贸易应用服务，过账凭证的来源由贸易模块自己定（`TRAD`… | [design/tasks/S38.md:45](tasks/S38.md) |
+| D884 | 表 | FAMA-09 文件拆分：生成器按职责拆为 `textbook-generator.ts`（清单、建公司、承载推导）、``… | [design/tasks/S38.md:46](tasks/S38.md) |
+| D885 | 表 | FAMA-09 部分失败参数：错误参数只能是字符串，`params.completedCompanies` 为逗号连接的… | [design/tasks/S38.md:47](tasks/S38.md) |
+| D886 | 表 | FAMA-09 承载推导与讲解数字：① 清单只看沙盒且代码为 `TBnn` 的公司（按代码倒序，最多 200 家），按 … | [design/tasks/S38.md:48](tasks/S38.md) |
+| D887 | 表 | AI-11 共用检查与问题参数：① 从 `submitCount` 抽出 `checkCountLines`（商品存在、… | [design/tasks/S38.md:49](tasks/S38.md) |
+| D888 | 表 | AI-11 盘点日取所选月份的最后一天（如 2026-01 → 2026-01-31，闰年 2 月取 29 日），不取意… | [design/tasks/S38.md:50](tasks/S38.md) |
+| D889 | 表 | AI-11 范围补充：① 任务书文件清单外另改 `demo-ai-intent-trade.ts`（去掉原盘点重定向脚本… | [design/tasks/S38.md:51](tasks/S38.md) |
+| D890 | 表 | AI-11 盘点页接收：① 盘点页的交接接收 `CountAiFill` 懒加载，不进首屏 | [design/tasks/S38.md:52](tasks/S38.md) |
