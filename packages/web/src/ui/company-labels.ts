@@ -33,11 +33,11 @@ export const companyEn = {
     "Not saved: this company code already exists, or this ledger already uses the currency with a different number of decimals. Your input is kept.",
   "tb.title": "Teaching samples",
   "tb.description":
-    "Each click creates three new sandbox companies (TB01, TB02, TB03, then TB04 …) that hold every textbook sample. Existing companies are never changed.",
+    "Each click adds three sandbox companies (TB01–TB03, then TB04–TB06 …) holding every sample. Existing companies stay unchanged.",
   "tb.generate": "Generate a teaching-sample company",
   "tb.generating": "Generating…",
   "tb.generated":
-    "Created {list}. Their months are left open for you to close, and MA-3's cost allocation is left for you on the segment page.",
+    "Created {list}. Their months stay open for you to close; finish MA-3's allocation on the segment page.",
   "tb.generatedItem": "{code} ({samples})",
   "tb.separator": ", ",
   "tb.incomplete":
@@ -47,7 +47,6 @@ export const companyEn = {
   "tb.sample": "Sample",
   "tb.chapters": "Textbook chapters",
   "tb.host": "Company",
-  "tb.open": "Open",
   "tb.explainColumn": "AI explanation",
   "tb.steps": "{month} · {steps} steps",
   "tb.calculator": "Calculator",
@@ -55,8 +54,7 @@ export const companyEn = {
   "tb.noHost": "Generate the teaching-sample companies first",
   "tb.allHosts": "All {count} companies",
   "tb.noBudget": "Generate again to get the budget data",
-  "tb.openSample": "Open {sample}",
-  "tb.explain": "Have AI explain this example",
+  "tb.explain": "Explain this example",
 } as const;
 
 export const companyZh = {
@@ -88,11 +86,10 @@ export const companyZh = {
   "co.conflict": "未保存：公司代码已存在，或本库已登记该币种但金额小数位不同。你的输入已保留。",
   "tb.title": "教学样例",
   "tb.description":
-    "每点一次都新建三家沙盒公司（TB01、TB02、TB03，再点是 TB04……），合起来含全部教材样例；已有公司不会被改动。",
+    "每点一次新建三家沙盒公司（TB01–TB03，再点是 TB04–TB06……），合起来含全部样例；已有公司不变。",
   "tb.generate": "一键生成教学样例公司",
   "tb.generating": "正在生成…",
-  "tb.generated":
-    "已生成 {list}。各公司当月未结账，留给你练习结账；MA-3 的费用分摊留给你在部门损益页完成。",
+  "tb.generated": "已生成 {list}。当月未结账，留给你练习；MA-3 的费用分摊请在部门损益页完成。",
   "tb.generatedItem": "{code}（{samples}）",
   "tb.separator": "、",
   "tb.incomplete":
@@ -102,7 +99,6 @@ export const companyZh = {
   "tb.sample": "样例",
   "tb.chapters": "教材章节",
   "tb.host": "所在公司",
-  "tb.open": "打开",
   "tb.explainColumn": "AI 讲解",
   "tb.steps": "{month} · {steps} 步",
   "tb.calculator": "计算器",
@@ -110,7 +106,6 @@ export const companyZh = {
   "tb.noHost": "先生成教学样例公司",
   "tb.allHosts": "全部 {count} 家",
   "tb.noBudget": "重新生成可得预算数据",
-  "tb.openSample": "打开 {sample}",
   "tb.explain": "讲解这个例子",
 } as const satisfies Record<keyof typeof companyEn, string>;
 

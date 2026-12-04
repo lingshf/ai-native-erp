@@ -1,7 +1,7 @@
-import type { FormEvent } from "react";
+import { type FormEvent, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { CvpInputsDto } from "@erp/core/contracts/management-accounting";
 import type { CvpText } from "./cvp-labels.ts";
-import { useSampleParam } from "./sample-param.ts";
 
 export const inputKeys = [
   "price",
@@ -42,7 +42,14 @@ export function CvpInputsCard({
     setInputs(ma1Inputs);
     calculate(ma1Inputs);
   }
-  useSampleParam("MA-1", loadSample);
+  const [params, setParams] = useSearchParams();
+  // FAMA-09 (D880): `?sample=MA-1` works as in variance-inputs.tsx (kept per chunk for the budget).
+  useEffect(() => {
+    if (params.get("sample") !== "MA-1") return;
+    params.delete("sample");
+    setParams(params, { replace: true });
+    loadSample();
+  });
   return (
     <form className="card cvp-inputs" aria-labelledby="cvp-inputs-title" onSubmit={submit}>
       <h3 id="cvp-inputs-title">{t("cvp.inputs")}</h3>

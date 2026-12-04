@@ -30,7 +30,7 @@ export function useTextbookCatalogue() {
 
 /**
  * FAMA-02b (D842), FAMA-09 (D880): creates the next three teaching-sample companies, then re-reads
- * the companies and which samples they host, also after a failure, which may leave completed and
+ * every query (companies and which samples they host), also after a failure, which may leave completed and
  * incomplete sandbox companies behind (D856 ⑪).
  */
 export function useGenerateTextbook() {
@@ -41,11 +41,7 @@ export function useGenerateTextbook() {
         method: "POST",
         body: {},
       }),
-    onSettled: () =>
-      Promise.all([
-        client.invalidateQueries({ queryKey: ["companies"] }),
-        client.invalidateQueries({ queryKey: ["demo-textbook"] }),
-      ]),
+    onSettled: () => client.invalidateQueries(),
   });
 }
 

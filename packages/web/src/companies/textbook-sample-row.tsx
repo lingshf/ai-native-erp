@@ -8,13 +8,12 @@ import type { Language } from "../ui/index.ts";
 
 export type RowShared = { t: CompanyText; teaching: boolean; language: Language };
 
-/** `?company=<code>` added to a path, plus `sample=<id>` for a calculator's prefilled deep link. */
-function sampleLink(sample: TextbookSampleDto, company: string | undefined) {
-  const search = new URLSearchParams();
-  if (company) search.set("company", company);
-  if (sample.kind === "calculator") search.set("sample", sample.id);
-  const query = search.toString();
-  return query ? `${sample.route}?${query}` : sample.route;
+/** `?company=<code>` (codes are URL-safe) added to a path, plus `sample=<id>` for a calculator's prefilled deep link. */
+function sampleLink({ route, kind, id }: TextbookSampleDto, company: string | undefined) {
+  const query = [company && `company=${company}`, kind === "calculator" && `sample=${id}`].filter(
+    Boolean,
+  );
+  return query.length > 0 ? `${route}?${query.join("&")}` : route;
 }
 
 /**
@@ -79,9 +78,9 @@ export function TextbookSampleRow({
         <Link
           className="btn btn-subtle btn-sm"
           to={sampleLink(sample, company)}
-          aria-label={t("tb.openSample", { sample: sample.id })}
+          aria-label={`${t("co.open")} ${sample.id}`}
         >
-          {t("tb.open")}
+          {t("co.open")}
         </Link>
       </td>
       <td>
@@ -115,7 +114,7 @@ function HostCell({ hosts, t }: { hosts: readonly string[]; t: CompanyText }) {
   const [first, ...others] = hosts;
   if (!first) return <span className="ui-hint">{t("tb.noHost")}</span>;
   const link = (code: string) => (
-    <Link key={code} to={`?company=${encodeURIComponent(code)}`}>
+    <Link key={code} to={`?company=${code}`}>
       {code}
     </Link>
   );

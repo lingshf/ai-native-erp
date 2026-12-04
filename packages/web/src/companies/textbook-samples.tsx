@@ -87,7 +87,7 @@ export function TextbookSamples({
               <th scope="col">{t("tb.sample")}</th>
               <th scope="col">{t("tb.chapters")}</th>
               <th scope="col">{t("tb.host")}</th>
-              <th scope="col">{t("tb.open")}</th>
+              <th scope="col">{t("co.open")}</th>
               <th scope="col">{t("tb.explainColumn")}</th>
             </tr>
           </thead>

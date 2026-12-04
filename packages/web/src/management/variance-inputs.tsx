@@ -1,6 +1,6 @@
-import type { FormEvent } from "react";
+import { type FormEvent, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { VarianceInputsDto } from "@erp/core/contracts/variance";
-import { useSampleParam } from "./sample-param.ts";
 import type { VarianceText } from "./variance-labels.ts";
 
 /** Teaching sample MA-2 (FAMA-07), the same numbers as `@erp/core/textbook` `ma2StandardCost.inputs`. */
@@ -48,7 +48,15 @@ export function VarianceInputsCard({
     setInputs(ma2Inputs);
     calculate(ma2Inputs);
   }
-  useSampleParam("MA-2", loadSample);
+  const [params, setParams] = useSearchParams();
+  // FAMA-09 (D880): the deep link `?sample=MA-2` loads the sample once and leaves the address, so a
+  // refresh does not. Kept in this chunk: a shared hook costs a chunk on both pages (bundle budget).
+  useEffect(() => {
+    if (params.get("sample") !== "MA-2") return;
+    params.delete("sample");
+    setParams(params, { replace: true });
+    loadSample();
+  });
   return (
     <form className="variance-inputs" aria-label={t("variance.title")} onSubmit={submit}>
       <div className="variance-cards">

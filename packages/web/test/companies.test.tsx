@@ -224,7 +224,7 @@ describe("companies page (FAMA-02b)", () => {
     const ledger = (await within(list).findByRole("link", { name: "TB01" })).closest("tr");
     const open = (row: Element | null, id: string) =>
       within(row as HTMLElement).getByRole("link", {
-        name: companyZh["tb.openSample"].replace("{sample}", id),
+        name: `${companyZh["co.open"]} ${id}`,
       });
     expect(open(ledger, "FA-1").getAttribute("href")).toBe("#/journals?company=TB01");
     const row = within(list).getByText(companyZh["tb.noData"]).closest("tr");
