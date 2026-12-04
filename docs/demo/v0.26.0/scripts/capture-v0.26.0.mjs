@@ -32,7 +32,10 @@ const L = {
   interpretSend: { zh: "生成演示解读", en: "Run demo interpretation" },
   interpret: { zh: "AI 解读", en: "AI interpret" },
   taxHint: { zh: "选择税期后可解读", en: "Pick a tax period to interpret" },
+  unsupported: { zh: /本版只支持/u, en: /This release supports/u },
+  teachingSwitch: { zh: "显示教学说明", en: "Show teaching explanations" },
 };
+const HEIGHT = 900;
 const SUBMIT_COUNT = "提交盘点";
 
 const log = [];
@@ -45,6 +48,7 @@ try {
     await inPage(combo, tag, textbookExplain);
     await inPage(combo, tag, countSubmitUnsupported);
     await inPage(combo, tag, taxInterpretHint);
+    await inPage(combo, tag, teachingOff);
   }
 } finally {
   await browser.close();
@@ -89,7 +93,13 @@ async function textbookGenerate({ page, combo, tag }) {
   const rows = await table.locator("tbody tr").count();
   log.push({ step: `${tag} catalogue rows`, rows });
   must(rows === 7, `${tag} catalogue rows ${rows}, expected 7`);
-  await shoot(page, combo, `01-textbook-catalogue-${tag}`);
+  // Open the AI panel so the demo badge is on screen with the catalogue.
+  await page.getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") }).first().click();
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
+  await table.scrollIntoViewIfNeeded();
+  const box = await table.boundingBox();
+  must(box && box.y >= 0 && box.y + box.height <= HEIGHT, `${tag} catalogue outside the viewport: ${JSON.stringify(box)}`);
+  await shoot(page, combo, `01-textbook-catalogue-${tag}`, { keepScroll: true });
 }
 
 async function textbookExplain({ page, combo, tag }) {
@@ -100,6 +110,7 @@ async function textbookExplain({ page, combo, tag }) {
   await explain.click();
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await page.getByText(L.badge[combo.lang]).first().waitFor();
+  await page.locator(".ai-interpret article.ai-result .ai-interpret-answer").waitFor();
   await shoot(page, combo, `02-textbook-explain-${tag}`);
 }
 
@@ -111,6 +122,8 @@ async function countSubmitUnsupported({ page, combo, tag }) {
   await page.locator("dialog.ai-command section.ai-result").waitFor();
   const text = await page.locator("dialog.ai-command section.ai-result").innerText();
   must(!text.includes(L.candidate[combo.lang]), `${tag} submit-count produced a candidate: ${text}`);
+  must(L.unsupported[combo.lang].test(text), `${tag} submit-count lacks the unsupported answer: ${text}`);
+  must(/AI 不代办/u.test(text), `${tag} submit-count lacks the refusal reason: ${text}`);
   const hash = await page.evaluate(() => location.hash);
   must(!hash.startsWith("#/inventory"), `${tag} navigated: ${hash}`);
   log.push({ step: `${tag} submit-count unsupported`, text, hash });
@@ -118,39 +131,44 @@ async function countSubmitUnsupported({ page, combo, tag }) {
 }
 
 async function taxInterpretHint({ page, combo, tag }) {
-  const post = (path, body) =>
-    fetch(`${base}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  // A tax settlement account must not be any tax code's account, so the demo ledger gets its own.
-  const account = await post("/api/v1/accounts", {
-    company: "DEFAULT", code: "2199", name: "税款结算（演示）", category: "LIABILITY", reportGroup: "taxLiabilities",
-    normalSide: "CREDIT", purpose: "control", controlModule: "TAX", contraOf: null, manualAllowed: false, active: true, revision: 0,
-  });
-  must(account.ok || account.status === 409, `${tag} settlement account: HTTP ${account.status} ${await account.text()}`);
-  const chart = (await (await fetch(`${base}/api/v1/accounts?company=DEFAULT&limit=500`)).json()).items;
-  const payment = chart.find((a) => a.active && a.reportGroup === "cash" && a.purpose === "general");
-  must(payment, `${tag} no cash account in the chart (${chart.length} accounts)`);
-  const saved = await post("/api/v1/tax-settlements/settings", {
-    company: "DEFAULT", settlementAccount: "2199", paymentAccount: payment.code,
-  });
-  must(saved.ok || saved.status === 409, `${tag} tax settings: HTTP ${saved.status} ${await saved.text()}`);
-  log.push({ step: `${tag} tax settings`, status: saved.status });
+  // Read-only: the runner seeded the settings; the capture only checks them.
+  const cfg = await (await fetch(`${base}/api/v1/tax-settlements/settings?company=DEFAULT`)).json();
+  must(cfg.settings?.settlementAccount === "2199", `${tag} runner tax seed missing: ${JSON.stringify(cfg)}`);
   await page.goto(`${base}/#/tax-settlements`);
   const period = page.locator("#tax-period");
   await period.waitFor();
   const button = page.getByRole("button", { name: new RegExp(L.interpret[combo.lang], "u") }).first();
   await button.waitFor();
   must(await button.isEnabled(), `${tag} tax interpret button is disabled with the default period`);
+  await button.click();
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
   await period.fill("2026-1");
   await page.getByText(L.taxHint[combo.lang]).first().waitFor();
   must(await button.isDisabled(), `${tag} tax interpret button is enabled with a partly typed period`);
   await shoot(page, combo, `04-tax-interpret-disabled-${tag}`);
   await period.fill("2026-11");
   await page.getByText(L.taxHint[combo.lang]).first().waitFor({ state: "detached" });
-  await button.click();
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await page.getByText(L.badge[combo.lang]).first().waitFor();
   await page.locator(".ai-interpret article.ai-result .ai-interpret-answer").waitFor();
   await shoot(page, combo, `05-tax-interpret-demo-${tag}`);
+}
+
+async function teachingOff({ page, combo, tag }) {
+  await page.goto(`${base}/#/tax-settlements`);
+  const tips = page.locator("aside.teaching-tip");
+  await tips.first().waitFor();
+  const before = await tips.count();
+  await page.getByRole("checkbox", { name: L.teachingSwitch[combo.lang] }).uncheck();
+  await tips.first().waitFor({ state: "detached" });
+  const after = await tips.count();
+  log.push({ step: `${tag} teaching tips`, before, after });
+  must(before > 0 && after === 0, `${tag} teaching tips before ${before} after ${after}`);
+  await page.getByRole("button", { name: new RegExp(L.interpret[combo.lang], "u") }).first().click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
+  await page.locator(".ai-interpret article.ai-result .ai-interpret-answer").waitFor();
+  await shoot(page, combo, `06-teaching-off-${tag}`, { teaching: false });
 }
 
 async function openBar(page, combo) {
@@ -160,9 +178,10 @@ async function openBar(page, combo) {
   await page.getByText(L.badge[combo.lang]).first().waitFor();
 }
 
-/** Asserts width and the stored language, theme and teaching switch, then shoots. */
-async function shoot(page, combo, name) {
-  await page.evaluate(() => window.scrollTo(0, 0));
+/** Asserts width, the stored language, theme and teaching switch and a demo-AI badge inside the viewport, then shoots. */
+async function shoot(page, combo, name, opts = {}) {
+  const teaching = opts.teaching ?? true;
+  if (!opts.keepScroll) await page.evaluate(() => window.scrollTo(0, 0));
   const state = await page.evaluate(() => ({
     width: window.innerWidth,
     prefs: JSON.parse(window.localStorage.getItem("erp.workspace.preferences.v1") ?? "{}"),
@@ -170,11 +189,21 @@ async function shoot(page, combo, name) {
   must(state.width === WIDTH, `${name}: width ${state.width}`);
   must(state.prefs.language === combo.lang, `${name}: language pref ${state.prefs.language}`);
   must(state.prefs.theme === combo.theme, `${name}: theme pref ${state.prefs.theme}`);
-  must(state.prefs.teaching === true, `${name}: teaching pref ${state.prefs.teaching}`);
+  must(state.prefs.teaching === teaching, `${name}: teaching pref ${state.prefs.teaching}`);
+  const badgeVisible = await page.getByText(L.badge[combo.lang]).evaluateAll(
+    (els, size) =>
+      els.some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden" &&
+          r.top >= 0 && r.left >= 0 && r.bottom <= size.h && r.right <= size.w;
+      }),
+    { w: WIDTH, h: HEIGHT },
+  );
+  must(badgeVisible, `${name}: no demo-AI badge inside the viewport`);
   const loading = await page.getByText(/正在加载|Loading/u).count();
   must(loading === 0, `${name}: page still shows a loading state`);
   await page.screenshot({ path: join(out, `${name}.png`), fullPage: false });
-  log.push({ shot: `${name}.png`, state });
+  log.push({ shot: `${name}.png`, state, badgeVisible });
 }
 
 function must(condition, message) {
