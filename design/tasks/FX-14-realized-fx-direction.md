@@ -36,18 +36,23 @@
    - 取消（`cancelFx`）：镜像的已实现额为 0，方向为 `none`。
    - `effectOf` 从 `domain/fx-settlement.ts` 导出（目前是模块内函数），与 `reversedEffect` 一起是唯一规则；结算、核销、冲销都调用它们，不在应用层另写判断。
    - 已存的份额行（`trade-fx-settlement-repository.ts`、`storage/fx-settlement-amounts.ts`）不加列：方向可由项目方向与金额推出，**不加迁移**。
-5. **旧回执重放**：幂等重试（`trade-documents.ts:344–355` 动作、`538–547` 结算）在键与指纹相符时直接返回持久化的回执；升级前写入的回执没有 `realizedEffect`，原样返回会过不了新 schema。
-   - 返回前经一个补齐函数 `withRealizedEffect`（core，应用层）：行已带方向的原样返回；缺方向的行按第 2 点同一规则补齐，不重过账，也不改写存储里的回执。
-   - 来源类别取自重试请求的命令（命令哈希已与存储相符）：结算回执用结算口径；动作 `apply` 用核销口径；`reverse` 按被冲销来源的口径求原方向再反转；`cancel` 为 `none`。
-   - 只有结算口径（结算回执，或冲销结算的回执）需要项目借贷方向：按回执行的 `itemId` 一次批量读取项目的类别与往来方向（创建后不变），仅在缺方向的旧回执重放时发生；新回执不读。
-   - 任何把已存回执返回给调用方的路径都走这个函数；目前只有上述两处幂等重放（其他读取已存动作、付款的地方只用于校验，不返回回执）。
+5. **返回已存回执时补齐方向**：升级前写入的回执没有 `realizedEffect`，原样返回会过不了新 schema。返回已存回执的路径有两类，都要补齐：
+   - 幂等重试：`trade-documents.ts:344–355`（动作）、`538–547`（结算），键与指纹相符时直接返回持久化的回执；
+   - GET 读取：项目动作列表（`trade-documents.ts:419–425` 的 `actions`，返回 `tradeItemActions`）、发票详情（`tradeInvoiceDetailSchema` 的 `actions` 与 `settlements`，`trade-documents.ts:1116–1123`）、项目详情（`trade-item-detail.ts` 的 `actions` 与结算），它们的 schema 嵌套同一回执（`contracts/trade-documents.ts:503–507`、`534–535`）。
+   - 这些路径返回前都经同一个补齐函数 `withRealizedEffect`（core，应用层）：行已带方向的原样返回；缺方向的行按第 2 点同一规则补齐。不重过账，不改写存储里的回执或历史记录，HTTP 状态码与其他字段不变。
+   - 来源类别取自已存记录本身，不取自请求：
+     - 结算回执用结算口径；
+     - 动作记录的 `command.kind` 为 `apply` 用核销口径，`cancel` 为 `none`；
+     - `reverse` 命令只有 `settlementId`：按 `reverseApplication`（`trade-action-settlement.ts`）同一识别方式，`settlementId` 对应 `apply` 动作即核销来源，对应付款即结算来源；按该来源的口径恢复原方向，再经 `reversedEffect` 反转。
+   - 只有结算口径（结算回执，或冲销结算的回执）需要项目借贷方向：按回执行的 `itemId` 一次批量读取项目的类别与往来方向（创建后不变）。这些读取只在回执缺方向时发生；新写入的回执已带方向，不读。
+   - 其他读取已存动作、付款的地方（冲销、分摊、撤销的校验）只在服务端内部使用，不返回回执，不经此函数。
 3. **页面**（`realized-kpi.tsx`）：输入改为 `{ realizedAccMinor, realizedEffect }[]`；按 `realizedEffect` 分别汇总绝对值，“已实现收益”与“已实现损失”各占一格，各自为 0 时不显示，两者都为 0 时整个 KPI 不显示。不再根据符号判断，不显示净额（收益与损失分属两个科目，不互相抵消）。文字沿用 `tfx.realizedGain`、`tfx.realizedLoss`（`ui/trade-fx-labels.ts`），不靠颜色区分，不新增颜色。
 4. **使用者**：`trade-settlements/settlement-fx-summary.tsx` 与 `trade-adjustments/action-result-tab.tsx`（经 `fx-lazy.tsx`、`fx-entry.ts` 懒加载）只改传入的字段，布局不变。
 
 ## 3. 冲突域
 
-- core：`contracts/trade-documents.ts`（`fxItemShare` 与相关 schema）及其 OpenAPI 片段、`domain/trade-documents.ts`（`TradeFxItemShare`）、`domain/fx-settlement.ts`（导出 `effectOf`、新增 `reversedEffect`）、`application/trade-settlement-fx.ts`、`application/trade-action-fx.ts`、`application/trade-documents.ts`（只改两处幂等重放的返回，经 `withRealizedEffect`）；
-- infra：不改存储查询（镜像用已载入的项目；旧回执重放读项目用现有的项目读取方法）；测试 `infra/test/**/fx-settlement*.test.ts`、动作测试；
+- core：`contracts/trade-documents.ts`（`fxItemShare` 与相关 schema）及其 OpenAPI 片段、`domain/trade-documents.ts`（`TradeFxItemShare`）、`domain/fx-settlement.ts`（导出 `effectOf`、新增 `reversedEffect`）、`application/trade-settlement-fx.ts`、`application/trade-action-fx.ts`、`application/trade-documents.ts`（两处幂等重放与 `actions`、发票详情的返回经 `withRealizedEffect`）、`application/trade-item-detail.ts`（返回经同一函数）；
+- infra：不改存储查询（镜像用已载入的项目；补齐旧回执时读项目与来源记录，都用现有读取方法）；测试 `infra/test/**/fx-settlement*.test.ts`、动作测试；
 - web：`web/src/trade-fx/realized-kpi.tsx`、`trade-settlements/settlement-fx-summary.tsx`、`trade-adjustments/action-result-tab.tsx`（只改传参）及其测试（`fx-amounts-display.test.tsx`、`fx-entry-recovery.test.tsx`）；
 - 不碰：过账规则与凭证行（`realizedLine` 不变）、存储表结构与查询、重估、账龄、AI 文件。与 FAMA-10、AI-11、AI-12 不相交；与 FX-13b 已合并，无冲突。
 
@@ -91,9 +96,10 @@ E3、E4 的 `realizedAccMinor` 符号不写死，由领域决定；测试断言�
    - 中英文案齐全；红绿主题下只用现有类名，文字区分收益与损失（不只靠颜色）。
 6. **现有测试**：`fx-amounts-display.test.tsx`、`fx-entry-recovery.test.tsx` 与 infra 结算、动作测试的夹具补 `realizedEffect`，现有断言只改形状，不删；PR 逐条列出。
 7. **不改过账**：E1–E12 的凭证行与改前逐行相同（同一夹具在 base 与 head 各跑一次，比较凭证行哈希）。
-8. **升级前写入、升级后同键重试**（HTTP 测试，`infra`）：用改前的代码（base 构建，同一测试数据库文件）确认 E3 结算、E9 核销、E10 冲销、E11 贷项核销与一次取消，存下回执；换成 head 后用相同的幂等键、指纹与命令重试：
-   - 返回 200，响应通过新 schema，每行 `realizedEffect` 与第 1 点的预期相同；
-   - 不重过账：凭证数、凭证行、未结项与份额行与重试前相同（全表哈希不变）；存储里的回执 JSON 逐字节不变；
+8. **升级前写入、升级后读取与同键重试**（HTTP 测试，`infra`）：用改前的代码（base 构建，同一测试数据库文件）确认 E3 结算、E8（冲销 E3，AP 结算的冲销）、E9 核销、E10（冲销 E9，AP 核销的冲销）、E11 贷项核销与一次取消，存下回执；换成 head 后：
+   - 用相同的幂等键、指纹与命令重试每一项：沿用现有成功状态码 201（`trade-document-actions.ts:33,56`，HTTP 行为不变），响应通过新 schema，每行 `realizedEffect` 与第 1 点的预期相同（E8 为 `gain`，E10 为 `loss`）；
+   - 读取涉及的项目动作列表、发票详情与项目详情：响应通过新 schema，其中每张回执的方向与重试结果相同；
+   - 不重过账、不改写历史：重试与读取前后全表哈希不变（凭证、凭证行、未结项、份额行、回执 JSON 都不变）；
    - 改用不同指纹的重试仍返回幂等冲突（原有行为不变）。
    不能用 base 构建时，按 D657 的做法用 base 版本的回执 JSON 夹具（去掉 `realizedEffect` 的同形回执）写入存储再重试，并在 PR 里说明。
 
