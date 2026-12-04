@@ -61,8 +61,11 @@ describe("standard cost variance page (FAMA-07)", () => {
     render(<App />);
     const group = await screen.findByRole("group", { name: "只读报表" });
     const links = within(group).getAllByRole("link");
-    expect(links.at(-1)?.textContent).toBe("标准成本差异");
-    expect(links.at(-1)?.getAttribute("href")).toBe("#/management/variance");
+    const names = links.map((link) => link.textContent);
+    const variance = names.indexOf("标准成本差异");
+    expect(variance).toBeGreaterThan(names.indexOf("预算与实际"));
+    expect(names.indexOf("预算与实际")).toBeGreaterThanOrEqual(0);
+    expect(links[variance]?.getAttribute("href")).toBe("#/management/variance");
     expect(await screen.findByRole("complementary", { name: zh["variance.teachingTitle"] }));
     const rows = within(await loadMa2()).getAllByRole("row");
     expect(rows.slice(1).map((row) => row.textContent)).toEqual([

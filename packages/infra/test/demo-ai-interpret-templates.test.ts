@@ -1,9 +1,16 @@
 // FAMA-10 (D892): the four demo interpretation templates quote the context's own numbers, in zh and
 // en, and leave out a sentence whose context item is missing instead of throwing.
-import { calculateCvp, type BudgetContext, type SegmentContext } from "@erp/core/application";
+import {
+  calculateCvp,
+  calculateFlexibleBudget,
+  type BudgetContext,
+  type SegmentContext,
+} from "@erp/core/application";
+import { ma5FlexibleBudget } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoBudgetInterpret } from "../src/demo-ai-budget-interpret.ts";
 import { demoCvp } from "../src/demo-ai-cvp.ts";
+import { demoFlexibleBudget } from "../src/demo-ai-flexible-budget.ts";
 import type { DemoLanguage } from "../src/demo-ai-scripts.ts";
 import { demoSegment } from "../src/demo-ai-segment.ts";
 import { demoStatements, type DemoStatementsInput } from "../src/demo-ai-statements.ts";
@@ -141,5 +148,27 @@ describe("demoBudgetInterpret", () => {
     const row = budgetRow("5400", ["0.00", "0.00", "0.00", null], "even");
     expect(demoBudgetInterpret({ rows: [row] })[language].text).not.toMatch(/差异率|rate /u);
     expect(demoBudgetInterpret({ rows: [] })[language].text).not.toMatch(/逐行看|Line by line/u);
+  });
+});
+
+// FAMA-12 (D903): MA-5's hand-calculated figures appear in the demo text, in zh and en.
+describe("demoFlexibleBudget", () => {
+  const inputs = ma5FlexibleBudget.inputs as Parameters<typeof calculateFlexibleBudget>[0];
+
+  it.each(languages)("quotes the profit split and the four overhead variances (%s)", (language) => {
+    const { text } = demoFlexibleBudget({ result: calculateFlexibleBudget(inputs) })[language];
+    expect(text).toMatch(disclaimer[language]);
+    for (const figure of ["\u22124,690.00", "\u22127,200.00", "2,920.00", "260.00", "160.00"])
+      expect(text).toContain(figure);
+    expect(text).toContain("500.00");
+    expect(text).toContain("2,000.00");
+    expect(text).toContain(language === "zh" ? "不利" : "unfavourable");
+  });
+
+  it.each(languages)("keeps only the general text for an invalid result (%s)", (language) => {
+    const result = calculateFlexibleBudget({ ...inputs, budgetUnits: "0" });
+    const { text } = demoFlexibleBudget({ result })[language];
+    expect(text).toMatch(disclaimer[language]);
+    expect(text).not.toMatch(/营业利润的弹性预算差异|Operating profit:/u);
   });
 });

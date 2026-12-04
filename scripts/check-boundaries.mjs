@@ -89,7 +89,12 @@ const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/trade-quotes": "contracts",
   "@erp/core/contracts/trade-reporting": "contracts",
   "@erp/core/textbook": "textbook",
+  "@erp/core/contracts/flexible-budget": "contracts",
+  "@erp/core/contracts/ai-interpret-request": "contracts",
 });
+// FAMA-12 (D903): MA-5's pure calculation lives in a contract so the browser can run it; the
+// application's interpret scope recomputes with the same code, and may import only these.
+const applicationContracts = new Set(["@erp/core/contracts/flexible-budget"]);
 // REFAC-46b (D800): lazy routes must pull only the contract domains they use.
 const webForbidden = new Set(["@erp/core/contracts", "@erp/core/contracts/openapi"]);
 // AI-LAZY (D855): browsers keep a failed module fetch, so the journal AI panel's [Retry] imports its
@@ -146,6 +151,7 @@ export function checkImportBoundaries(file, text) {
           : /^@erp\/web(?:\/|$)/.test(name)
             ? "web"
             : undefined));
+    if (owner === "application" && applicationContracts.has(name)) return;
     if (name.startsWith(".") || name.startsWith("@erp/")) {
       if (!destination || !edges[owner].includes(destination))
         report(node, `${owner} cannot import ${name}.`);

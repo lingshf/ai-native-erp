@@ -20,6 +20,9 @@ export const textbookSampleSchema = z.strictObject({
     "/management/variance",
     "/management/budget",
     "/management/segments",
+    // FAMA-12 (D905 ⑥): MA-5 and MA-6, added together; nothing else may change this list.
+    "/management/flexible-budget",
+    "/management/capital-budgeting",
   ]),
   steps: z.number().int().min(0).max(30),
   references: z

@@ -1,0 +1,115 @@
+import { interpretInstruction } from "@erp/core/application";
+import { ma5FlexibleBudget as ma5 } from "@erp/core/textbook";
+import { afterEach, expect, it } from "vitest";
+import { DemoAiAdapter } from "../../src/demo-ai.ts";
+import { aiHttpFixture } from "../support/ai-http.ts";
+import { copilotPort, recordingPort, type AiCall } from "../support/ai-intent.ts";
+import { askInterpret } from "../support/ai-interpret.ts";
+import { expectNoWritesTo, trackSqliteConnections } from "../support/company-db-snapshot.ts";
+
+// S39 management accounting scopes (D903, AI epic §2.1): only the inputs are sent; the server
+// recomputes the result and a page-sent result is a 400. FAMA-13 appends its cases below.
+let fixture: Awaited<ReturnType<typeof aiHttpFixture>> | undefined;
+let tracking: { stop(): void } | undefined;
+afterEach(async () => {
+  await fixture?.close();
+  tracking?.stop();
+  fixture = tracking = undefined;
+});
+
+const modes = {
+  demo() {
+    const recorded = recordingPort(new DemoAiAdapter());
+    return { ...recorded, provider: "demo" as const, sent: () => recorded.calls.at(-1) };
+  },
+  copilot() {
+    const copilot = copilotPort("Synthetic interpretation.");
+    const recorded = recordingPort(copilot.port);
+    return { ...recorded, provider: "copilot" as const, sent: copilot.payload };
+  },
+};
+async function start(mode: keyof typeof modes) {
+  tracking = trackSqliteConnections();
+  const adapter = modes[mode]();
+  fixture = await aiHttpFixture(adapter.port, adapter.provider);
+  return { target: fixture, adapter };
+}
+const flexibleBody = (scope: object = { inputs: ma5.inputs }, overrides: object = {}) => ({
+  company: "AI",
+  month: "2026-02",
+  scope: { kind: "flexibleBudget", ...scope },
+  teaching: true,
+  language: "zh",
+  ...overrides,
+});
+
+/** §2.1 `flexibleBudget` row: the fourteen inputs and MA-5's hand-calculated tables, nothing else. */
+const flexibleExpected = (prompt: string): AiCall => ({
+  mode: "interpret",
+  prompt,
+  instruction: interpretInstruction(true, "flexibleBudget"),
+  context: {
+    scope: "flexibleBudget",
+    teaching: true,
+    language: "zh",
+    inputs: ma5.inputs,
+    result: { status: "result", ...ma5.expected },
+  },
+});
+
+for (const mode of ["demo", "copilot"] as const)
+  it(`${mode}: flexibleBudget sends the inputs and the server's result, without writing`, async () => {
+    const { target, adapter } = await start(mode);
+    await expectNoWritesTo(target.filename, async () => {
+      const result = await askInterpret(
+        target,
+        flexibleBody(undefined, { question: "为何利润下降？" }),
+      );
+      expect(result).toMatchObject({ status: "answer" });
+      if (mode === "demo" && result.status === "answer") {
+        expect(result.text).toMatch(/^演示解读/u);
+        expect(result.text).toContain("\u22124,690.00");
+        expect(result.text).toContain("2,000.00");
+        expect(result.text).toContain("管理会计原理");
+      }
+    });
+    expect(adapter.calls).toEqual([flexibleExpected("为何利润下降？")]);
+    expect(adapter.sent()).toEqual(flexibleExpected("为何利润下降？"));
+  }, 60_000);
+
+it("flexibleBudget answers in English without the teaching section", async () => {
+  const { target } = await start("demo");
+  const result = await askInterpret(
+    target,
+    flexibleBody(undefined, { teaching: false, language: "en" }),
+  );
+  expect(result.status === "answer" && result.text).toMatch(/^Demo interpretation/u);
+  expect(result.status === "answer" && result.text).toContain("\u22124,690.00");
+  expect(result.status === "answer" && result.text).not.toContain("principles");
+});
+
+it("flexibleBudget rejects a sent result and out-of-rule inputs without calling AI", async () => {
+  const { target, adapter } = await start("demo");
+  const { actualFixedOverhead: _, ...thirteen } = ma5.inputs;
+  const bodies = [
+    flexibleBody({ inputs: ma5.inputs, result: { status: "result", ...ma5.expected } }),
+    flexibleBody({ inputs: { ...ma5.inputs, operatingProfit: "19310" } }),
+    flexibleBody({ inputs: thirteen }),
+    flexibleBody({ inputs: { ...ma5.inputs, budgetUnits: "0" } }),
+    flexibleBody({ inputs: { ...ma5.inputs, standardHoursPerUnit: "0" } }),
+    flexibleBody({ inputs: { ...ma5.inputs, actualMaterial: "30450.001" } }),
+    flexibleBody({ inputs: { ...ma5.inputs, actualHours: "-1" } }),
+    flexibleBody({ inputs: { ...ma5.inputs, fixedOverheadBudget: "1000000000000.01" } }),
+    flexibleBody({ inputs: { ...ma5.inputs, actualHours: "1000000000000.000001" } }),
+  ];
+  for (const body of bodies) expect((await target.send("interpret", body)).status).toBe(400);
+  expect(adapter.calls).toEqual([]);
+});
+
+it("flexibleBudget accepts the limit with six places (N of review 6196887673)", async () => {
+  const { target, adapter } = await start("demo");
+  const inputs = { ...ma5.inputs, actualHours: "1000000000000.000000" };
+  const result = await askInterpret(target, flexibleBody({ inputs }));
+  expect(result).toMatchObject({ status: "answer" });
+  expect(adapter.calls).toHaveLength(1);
+});

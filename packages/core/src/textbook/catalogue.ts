@@ -11,11 +11,13 @@ import {
   ma2Figures,
   ma3Figures,
   ma4Figures,
+  ma5Figures,
 } from "./figures.ts";
 import { ma1Cvp as ma1 } from "./ma1-cvp.ts";
 import { ma2StandardCost as ma2 } from "./ma2-standard-cost.ts";
 import { ma3Allocation as ma3 } from "./ma3-allocation.ts";
 import { ma4Budget as ma4 } from "./ma4-budget.ts";
+import { ma5FlexibleBudget as ma5 } from "./ma5-flexible-budget.ts";
 import type { TextbookTradeStep } from "./trade-types.ts";
 import type { TextbookFigure, TextbookReference } from "./types.ts";
 
@@ -26,7 +28,10 @@ export type TextbookRoute =
   | "/management/cvp"
   | "/management/variance"
   | "/management/budget"
-  | "/management/segments";
+  | "/management/segments"
+  // FAMA-12 (D905 ⑥): MA-5 and MA-6 join at once; FAMA-13 adds only its catalogue entry.
+  | "/management/flexible-budget"
+  | "/management/capital-budgeting";
 /** The three samples the generator posts, one company each (D880 table). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3";
 export interface TextbookStepSummary {
@@ -133,6 +138,12 @@ export const textbookCatalogue: readonly TextbookCatalogueEntry[] = [
     host: "FA-1",
     steps: fa1Steps,
     figures: ma4Figures(ma4),
+  },
+  {
+    ...about(ma5),
+    ...calculator,
+    route: "/management/flexible-budget",
+    figures: ma5Figures(ma5),
   },
 ];
 

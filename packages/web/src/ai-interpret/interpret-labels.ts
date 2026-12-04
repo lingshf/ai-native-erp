@@ -80,6 +80,11 @@ export const interpretLabels = {
         detail:
           "你的追问、教学模式与界面语言；范围、重估日、会计日期、是否冲销运行及冲销的重估日、是否已被冲销；对象数、收益、损失；各币种（≤20 个）的行数、汇率、版本、收益与损失；同一范围上一次原运行的重估日、收益与损失。不发对象、未结项、往来单位与凭证。",
       },
+      flexibleBudget: {
+        summary: "发送给 AI：本页 14 项输入与服务端重算的两张差异表",
+        detail:
+          "你的追问、教学模式与界面语言；14 项输入（产量、售价、单位标准成本与工时、费用率、固定预算与各项实际金额）；服务端用同一函数重算的弹性预算对比表与制造费用差异表。不发公司名称、科目、凭证与往来单位。",
+      },
     },
   },
   en: {
@@ -171,6 +176,12 @@ export const interpretLabels = {
         summary: "Sent to AI: this revaluation run's object count, gain, loss and currency rates",
         detail:
           "Your question, the teaching flag and language; scope, revaluation date, accounting date, whether it is a reversal and of which date, whether it was reversed; object count, gain and loss; per currency (up to 20) the line count, rate, version, gain and loss; the previous original run of the same scope with its date, gain and loss. No objects, open items, parties or journals.",
+      },
+      flexibleBudget: {
+        summary:
+          "Sent to AI: this page's 14 inputs and both variance tables, recomputed on the server",
+        detail:
+          "Your question, the teaching flag and language; the 14 inputs (volumes, prices, unit standards and hours, the overhead rate, the fixed budget and the actual amounts); the flexible budget table and the overhead variance table, recomputed on the server with the page's own function. No company name, accounts, journals or parties.",
       },
     },
   },

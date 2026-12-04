@@ -6,7 +6,8 @@ import {
   aiStatusSchema,
 } from "../ai-assistant.ts";
 import { aiIntentResultSchema } from "../ai-intent.ts";
-import { aiInterpretRequestSchema, aiInterpretResultSchema } from "../ai-interpret.ts";
+import { aiInterpretResultSchema } from "../ai-interpret.ts";
+import { aiInterpretServerRequestSchema } from "../ai-interpret-request.ts";
 import { aiBudgetDraftRequestSchema, aiBudgetDraftResultSchema } from "../budgets.ts";
 import {
   aiSettlementSuggestRequestSchema,
@@ -19,7 +20,7 @@ const components = {
   AiExplainResult: aiExplainResultSchema,
   AiStatus: aiStatusSchema,
   AiIntentResult: aiIntentResultSchema,
-  AiInterpretRequest: aiInterpretRequestSchema,
+  AiInterpretRequest: aiInterpretServerRequestSchema,
   AiInterpretResult: aiInterpretResultSchema,
   AiBudgetDraftRequest: aiBudgetDraftRequestSchema,
   AiBudgetDraftResult: aiBudgetDraftResultSchema,

@@ -1,10 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import type { AiInterpretService } from "@erp/core/application";
+import { aiInterpretResultSchema } from "@erp/core/contracts/ai-interpret";
 import {
-  aiInterpretRequestSchema,
-  aiInterpretResultSchema,
-  type AiInterpretRequestDto,
-} from "@erp/core/contracts/ai-interpret";
+  aiInterpretServerRequestSchema,
+  type AiInterpretServerRequestDto,
+} from "@erp/core/contracts/ai-interpret-request";
 import type { LocalFinanceBoundary } from "./legacy.ts";
 import { registerAiPost } from "./ai-assistant.ts";
 
@@ -14,13 +14,13 @@ export function registerAiInterpretRoute(
   service: AiInterpretService | undefined,
   boundary: LocalFinanceBoundary,
 ) {
-  registerAiPost<AiInterpretRequestDto>(
+  registerAiPost<AiInterpretServerRequestDto>(
     server,
     boundary,
     "interpret",
     service &&
       (async (input, signal) =>
         aiInterpretResultSchema.parse(await service.interpret(input, signal))),
-    aiInterpretRequestSchema,
+    aiInterpretServerRequestSchema,
   );
 }

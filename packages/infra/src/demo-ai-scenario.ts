@@ -51,6 +51,14 @@ const labels: Readonly<Record<string, Label>> = {
   budgetProfit: ["预算利润", "budgeted profit"],
   actualProfit: ["实际利润", "actual profit"],
   profitVariance: ["利润预算差异", "profit budget variance"],
+  staticProfit: ["静态预算利润", "static budget profit"],
+  flexibleBudgetVariance: ["利润的弹性预算差异", "flexible budget variance in profit"],
+  salesVolumeVariance: ["利润的销量差异", "sales volume variance in profit"],
+  overheadVariance: ["制造费用差异合计", "total overhead variance"],
+  variableSpending: ["变动制造费用耗费差异", "variable overhead spending variance"],
+  variableEfficiency: ["变动制造费用效率差异", "variable overhead efficiency variance"],
+  fixedSpending: ["固定制造费用耗费差异", "fixed overhead spending variance"],
+  fixedVolume: ["固定制造费用产量差异", "fixed overhead volume variance"],
 };
 const units: Record<DemoLanguage, Record<Unit, string>> = {
   zh: { money: " 元", percent: "%", units: " 件", times: " 倍" },
@@ -68,6 +76,7 @@ const subjects: Readonly<Record<string, Record<DemoLanguage, string>>> = {
   "MA-2": { zh: "标准成本差异", en: "standard cost variances" },
   "MA-3": { zh: "部门损益与费用分摊", en: "departmental P&L and cost allocation" },
   "MA-4": { zh: "预算与实际对比", en: "budget against actual" },
+  "MA-5": { zh: "弹性预算与制造费用差异", en: "flexible budget and overhead variances" },
 };
 
 /** A decimal string grouped by thousands at its own scale: "-1050.00" → "-1,050.00". */

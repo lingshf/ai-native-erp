@@ -2,6 +2,7 @@
 // trials equal the sample's hand-calculated constants, and leaves every existing company unchanged.
 // FAMA-09 (D880): a click now creates three companies; the FA-1 one is the first of them.
 import { nextTextbookCode } from "@erp/core/application";
+import { textbookSampleSchema } from "@erp/core/contracts/demo-textbook";
 import { openApiDocument } from "@erp/core/contracts/openapi";
 import { fa1ServiceCycle as sample } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
@@ -68,6 +69,7 @@ describe("/api/v1/demo/textbook", () => {
       "MA-2",
       "MA-3",
       "MA-4",
+      "MA-5",
     ]);
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -79,6 +81,21 @@ describe("/api/v1/demo/textbook", () => {
       references: expect.any(Array),
     });
     expect(samples[0].references).toHaveLength(sample.references.length);
+    expect(samples.at(-1)).toMatchObject({
+      id: "MA-5",
+      kind: "calculator",
+      route: "/management/flexible-budget",
+      steps: 0,
+    });
+  });
+
+  it("accepts the MA-5 and MA-6 routes and still rejects any other (FAMA-12, D905 ⑥)", () => {
+    const listed = { id: "MA-5", title: "t", month: "2026-01", kind: "calculator", steps: 0 };
+    const parse = (route: string) =>
+      textbookSampleSchema.safeParse({ ...listed, route, references: [] }).success;
+    expect(parse("/management/flexible-budget")).toBe(true);
+    expect(parse("/management/capital-budgeting")).toBe(true);
+    expect(parse("/management/flexible")).toBe(false);
   });
 
   it("rejects a query string, a non-JSON body and a non-empty body without creating a company", async () => {

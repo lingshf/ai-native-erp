@@ -296,3 +296,23 @@ test("Local Vite serves same-origin assets without reflecting cross-origin CORS 
     assert.equal(response.headers.get("access-control-allow-credentials"), null);
   }
 });
+
+test("application may import only the flexible-budget contract (FAMA-12, D903)", () => {
+  const file = "packages/core/src/application/management-accounting/flexible-budget.ts";
+  assert.deepEqual(
+    checkImportBoundaries(file, "export { x } from '@erp/core/contracts/flexible-budget';"),
+    [],
+  );
+  for (const source of [
+    "import { x } from '@erp/core/contracts/variance';",
+    "import { x } from '@erp/core/contracts';",
+    "import { x } from '../../contracts/flexible-budget.ts';",
+  ])
+    assert.ok(checkImportBoundaries(file, source).length, source);
+  assert.ok(
+    checkImportBoundaries(
+      "packages/core/src/domain/money.ts",
+      "import { x } from '@erp/core/contracts/flexible-budget';",
+    ).length,
+  );
+});
