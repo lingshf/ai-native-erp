@@ -648,7 +648,7 @@ PR 正文贴表中每一项 base 与 head 的原始 p95。
 | 项 | 预算 |
 | --- | --- |
 | 首屏 | ±0 |
-| 受影响路由 | 命令栏块 ≤ +700 B（base 19,039 B；新卡片表格）；`src/TradeSettlements.tsx` ≤ +500 B（base 26,441 B；首次静态引入 `_ai-handoff.js` 188 B 与交接检查） |
+| 受影响路由 | 命令栏块 ≤ +700 B（base 19,039 B；新卡片表格；D916 修订为 ≤ +900 B）；`src/TradeSettlements.tsx` ≤ +500 B（base 26,441 B；首次静态引入 `_ai-handoff.js` 188 B 与交接检查） |
 | 共用解读面板与 `InterpretButton` | 不适用（不用解读） |
 | 共享契约块 | 不改 `contracts/trade-documents.ts`，`_trade-documents.js` ±0；`_ai-handoff.js` 被 5 个模块加载（`_ai-fill`、命令栏、盘点、Segments、Variance），只加类型时应为 0，若变化每个 ≤ +80 B，超出停下报 TL |
 | 自动加载的闭包 | 新懒块 `settlement-ai-fill` ≤ 2,048 B，只在有待取交接时加载；正常进入核销页不下载（验收 6） |
