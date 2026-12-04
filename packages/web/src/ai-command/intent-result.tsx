@@ -4,6 +4,7 @@ import type { JournalDraftDto } from "@erp/core/contracts/journals";
 import type { Language } from "../ui/index.ts";
 import type { T } from "../ai-panel/ai-text.ts";
 import type { AiCommandText } from "./ai-command-labels.ts";
+import { localeNumber, Rows } from "./candidate-rows.tsx";
 import { CountLines } from "./count-candidate.tsx";
 
 export type Candidate = Extract<AiIntentResultDto, { status: "candidate" }>;
@@ -145,10 +146,7 @@ function tradeFacts(
 function TradeLines(props: TradeFacts & { text: AiCommandText; language: Language }) {
   const { command, amounts, validUntil, text, language } = props;
   const money = (minor: number) =>
-    (minor / 10 ** amounts.scale).toLocaleString(language === "zh" ? "zh-CN" : "en-US", {
-      minimumFractionDigits: amounts.scale,
-      maximumFractionDigits: amounts.scale,
-    });
+    localeNumber(minor / 10 ** amounts.scale, language, [amounts.scale, amounts.scale]);
   return (
     <>
       <p>
@@ -164,34 +162,5 @@ function TradeLines(props: TradeFacts & { text: AiCommandText; language: Languag
         {money(amounts.gross)}
       </p>
     </>
-  );
-}
-
-function Rows({ head, rows }: { head: string[]; rows: string[][] }) {
-  return (
-    <div className="grid-wrap">
-      <table className="grid">
-        <thead>
-          <tr>
-            {head.map((cell) => (
-              <th key={cell} scope="col">
-                {cell}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: read-only candidate rows never reorder.
-            <tr key={index}>
-              {row.map((cell, column) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: fixed columns.
-                <td key={column}>{cell}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   );
 }
