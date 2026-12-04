@@ -57,6 +57,40 @@ describe("demoStatements", () => {
   });
 });
 
+// FAMA-11 (D902): FA-1's adjusted reconciliation, 4,300.00 + 200.00 − 5,000.00 = −500.00.
+const indirect = {
+  basisStage: "adjusted" as const,
+  netIncome: 430_000,
+  nonOperatingPnl: 0,
+  nonCashAdjustments: 20_000,
+  workingCapital: [
+    { reportGroup: "receivables" as const, change: -600_000 },
+    { reportGroup: "payables" as const, change: 100_000 },
+  ],
+  operating: -50_000,
+  directOperating: -50_000,
+  difference: 0,
+};
+
+describe("demoStatements indirect method", () => {
+  it.each(languages)("quotes net income, each adjustment and both methods (%s)", (language) => {
+    const cashFlow = { ...statements.cashFlow!, indirect };
+    const { text } = demoStatements({ ...statements, cashFlow })[language];
+    expect(text).toMatch(
+      language === "zh" ? /间接法：净利润 4,300\.00/u : /Indirect method: net income 4,300\.00/u,
+    );
+    for (const figure of ["200.00", "\u22125,000.00", "\u2212500.00"])
+      expect(text).toContain(figure);
+    expect(text).toMatch(
+      language === "zh" ? /直接法为 \u2212500\.00/u : /direct method gives \u2212500\.00/u,
+    );
+  });
+
+  it.each(languages)("leaves out the indirect sentence when it is missing (%s)", (language) => {
+    expect(demoStatements(statements)[language].text).not.toMatch(/间接法|Indirect method/u);
+  });
+});
+
 const cvpInputs = {
   price: "60",
   unitVariableCost: "36",

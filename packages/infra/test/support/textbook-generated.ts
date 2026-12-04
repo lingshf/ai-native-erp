@@ -11,9 +11,11 @@ import type { Body, Call } from "./textbook-http.ts";
 export const tb = (n: number) => `TB${String(n).padStart(2, "0")}`;
 const named = (company: { name: string }) => `${textbookCompanyName}：${company.name}`;
 
+/** The samples the FA-1 company hosts, in catalogue order (FAMA-11 appends FA-4). */
+export const fa1HostSamples = ["FA-1", "FA-3", "MA-4", "FA-4"];
 /** The three companies one click creates from `TB<first>`, as the D880 table lists them. */
 export const generatedFrom = (first: number) => [
-  { code: tb(first), name: named(fa1.company), sandbox: true, samples: ["FA-1", "FA-3", "MA-4"] },
+  { code: tb(first), name: named(fa1.company), sandbox: true, samples: fa1HostSamples },
   { code: tb(first + 1), name: named(fa2.company), sandbox: true, samples: ["FA-2"] },
   { code: tb(first + 2), name: named(ma3.company), sandbox: true, samples: ["MA-3"] },
 ];

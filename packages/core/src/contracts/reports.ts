@@ -104,6 +104,19 @@ const cashFlow = z.strictObject({
       )
       .max(100),
   }),
+  /** FAMA-11 (D902): net income reconciled to operating cash flow; net credits, minor units. */
+  indirect: z.strictObject({
+    basisStage: z.enum(["unadjusted", "adjusted"]),
+    netIncome: minor,
+    nonOperatingPnl: minor,
+    nonCashAdjustments: minor,
+    workingCapital: z
+      .array(z.strictObject({ reportGroup: accountSchema.shape.reportGroup, change: minor }))
+      .max(30),
+    operating: minor,
+    directOperating: minor,
+    difference: minor,
+  }),
 });
 export const reportSchema = z.strictObject({
   ...scope,

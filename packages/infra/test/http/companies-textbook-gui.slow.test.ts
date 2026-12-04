@@ -73,7 +73,7 @@ const hostLink = (page: Page, id: string, code: string) =>
 const generatedText = (list: string) => companyZh["tb.generated"].replace("{list}", list);
 const generatedList = (first: number) => {
   const code = (n: number) => `TB${String(n).padStart(2, "0")}`;
-  return `${code(first)}（FA-1、FA-3、MA-4）、${code(first + 1)}（FA-2）、${code(first + 2)}（MA-3）`;
+  return `${code(first)}（FA-1、FA-3、MA-4、FA-4）、${code(first + 1)}（FA-2）、${code(first + 2)}（MA-3）`;
 };
 
 /** Opens the ✦ panel for `row` and sends the demo request; returns the panel and the body sent. */
@@ -136,7 +136,7 @@ test("generate TB01–TB03, then AI explains FA-1 with the scenario scope in dem
   });
 }, 60_000);
 
-test("FAMA-09: nine samples (MA-5, MA-6 from FAMA-12/13); FA-2 explained, MA-1 and MA-2 open prefilled; no writes", async () => {
+test("FAMA-09: ten samples (FA-4, MA-5, MA-6 from FAMA-11/12/13); FA-2 explained, MA-1 and MA-2 open prefilled; no writes", async () => {
   await runCase(zhRed("companies-textbook-all"), async (page) => {
     const commits = watchCommits(filename);
     try {
@@ -149,13 +149,14 @@ test("FAMA-09: nine samples (MA-5, MA-6 from FAMA-12/13); FA-2 explained, MA-1 a
       const generated = state();
       assert.notEqual(generated.hash, before.hash);
       assert.notEqual(generated.commits, before.commits);
-      assert.equal(await samples(page).getByRole("row").count(), 1 + 9);
+      assert.equal(await samples(page).getByRole("row").count(), 1 + 10);
       for (const [id, code] of [
         ["FA-1", "TB04"],
         ["FA-2", "TB05"],
         ["FA-3", "TB04"],
         ["MA-3", "TB06"],
         ["MA-4", "TB04"],
+        ["FA-4", "TB04"],
       ])
         await visible(hostLink(page, id, code));
 

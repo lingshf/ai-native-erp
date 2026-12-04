@@ -52,7 +52,11 @@ const mixed = (n: number) =>
     { account: "3000", debit: 200, credit: 0 },
   ]);
 function report(vouchers: CashFlowVoucher[]): ReportDto {
-  const built = withCashFlow(buildReports(company, "2026-01", "adjusted", rows), rows, vouchers);
+  const built = withCashFlow(buildReports(company, "2026-01", "adjusted", rows), rows, vouchers, {
+    stage: "adjusted",
+    rows,
+    nonCashLines: [],
+  });
   return { ...built, watermark: 1, accountRevision: 1 } as ReportDto;
 }
 const t = ledgerT("zh");

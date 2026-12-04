@@ -66,6 +66,17 @@ const expected = (teaching: boolean, prompt: string): AiCall => ({
       investing: { inflow: 0, outflow: 0 },
       financing: { inflow: 0, outflow: 0 },
       unclassifiedCount: 0,
+      // FAMA-11 (§2.1 FAMA-11 row): the loss is all cash, so nothing adjusts it; no account codes.
+      indirect: {
+        basisStage: "adjusted",
+        netIncome: -300000,
+        nonOperatingPnl: 0,
+        nonCashAdjustments: 0,
+        workingCapital: [],
+        operating: -300000,
+        directOperating: -300000,
+        difference: 0,
+      },
     },
   },
 });
@@ -106,6 +117,10 @@ it("sends null for the previous month when the ledger has no period before", asy
     previousMonth: null,
     stage: "postClosing",
     profit: { month: 500000, previousMonth: null },
-    cashFlow: { operating: { inflow: 500000, outflow: 0 }, unclassifiedCount: 0 },
+    cashFlow: {
+      operating: { inflow: 500000, outflow: 0 },
+      unclassifiedCount: 0,
+      indirect: { basisStage: "adjusted", operating: 500000, difference: 0 },
+    },
   });
 }, 60_000);

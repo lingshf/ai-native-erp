@@ -1,5 +1,6 @@
 // FAMA-09 (D880): the hand-calculated numbers each sample's ✦ explanation quotes, picked from
 // the sample files' constants. Pure functions, shared by the `scenario` scope and the tests.
+import type { fa4IndirectCashFlow } from "./fa4-indirect-cash-flow.ts";
 import type { BudgetScenario } from "./ma4-budget.ts";
 import type { FlexibleBudgetScenario } from "./ma5-flexible-budget.ts";
 import type { CapitalBudgetingScenario } from "./ma6-capital-budgeting.ts";
@@ -103,6 +104,13 @@ export function ma4Figures({ expected }: BudgetScenario): TextbookFigure[] {
     actualProfit: expected.profit.actual,
     profitVariance: expected.profit.variance,
   });
+}
+
+/** FA-4: the adjusted stage's indirect reconciliation and its tie to the direct method. */
+export function fa4Figures({ expected }: typeof fa4IndirectCashFlow): TextbookFigure[] {
+  const { netIncome, nonCashAdjustments, operating, directOperating, difference } =
+    expected.adjusted;
+  return listed({ netIncome, nonCashAdjustments, operating, directOperating, difference });
 }
 
 /** MA-5: the operating profit gap, its flexible and volume parts, and the overhead variances. */

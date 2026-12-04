@@ -8,6 +8,7 @@ import { fa1ServiceCycle as sample } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { companyRowsHash } from "../support/textbook-company-rows.ts";
 import { expectCycleResults } from "../support/textbook-expect.ts";
+import { fa1HostSamples } from "../support/textbook-generated.ts";
 import { createSampleCompany, postStep, startTextbookApiAt } from "../support/textbook-http.ts";
 
 describe("nextTextbookCode", () => {
@@ -30,7 +31,7 @@ describe("/api/v1/demo/textbook", () => {
     expect([first.company.code, second.company.code]).toEqual(["TB01", "TB04"]);
     for (const generated of [first, second]) {
       expect(generated.company).toMatchObject({ sandbox: true, currency: "CNY", scale: 2 });
-      expect(generated.samples).toEqual(["FA-1", "FA-3", "MA-4"]);
+      expect(generated.samples).toEqual(fa1HostSamples);
     }
     expect(companyRowsHash(filename, "REAL")).toBe(before);
 
@@ -69,6 +70,7 @@ describe("/api/v1/demo/textbook", () => {
       "MA-2",
       "MA-3",
       "MA-4",
+      "FA-4",
       "MA-5",
       "MA-6",
     ]);

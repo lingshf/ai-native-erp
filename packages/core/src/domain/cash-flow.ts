@@ -1,6 +1,7 @@
 // FAMA-04 (D843): the direct-method cash flow statement, classified only where a voucher's class is
 // unambiguous; anything else is listed for the user to split, never guessed.
 import { DomainError } from "./index.ts";
+import { buildIndirectCashFlow, type IndirectBasis } from "./cash-flow-indirect.ts";
 import { cashFlowClasses, type CashFlowClass, type ReportGroup } from "./master-data.ts";
 import { reportMinor } from "./report-measures.ts";
 import { reportCheck, type ReportRow } from "./reports.ts";
@@ -74,14 +75,19 @@ const flow = (cashFlowClass: CashFlowClass, inflow: number, outflow: number): Fl
   outflow,
 });
 
-/** Cash opening and closing come from the stage's `cash` rows, so the check ties to the balance sheet. */
-export function buildCashFlow(rows: readonly ReportRow[], vouchers: readonly CashFlowVoucher[]) {
+/** Cash Flow Class per account: its own setting, else its report group's default (D843). */
+export function cashFlowClassOf(rows: readonly ReportRow[]) {
   const accounts = new Map(rows.map((row) => [row.code, row]));
-  const classOf = (code: string) => {
+  return (code: string): CashFlowClass | "cash" => {
     const account = accounts.get(code);
     if (!account) throw new DomainError("INVALID_INPUT");
     return account.cashFlowClass ?? defaultCashFlowClass(account.reportGroup);
   };
+}
+
+/** Cash opening and closing come from the stage's `cash` rows, so the check ties to the balance sheet. */
+export function buildCashFlow(rows: readonly ReportRow[], vouchers: readonly CashFlowVoucher[]) {
+  const classOf = cashFlowClassOf(rows);
   const totals = Object.fromEntries(
     cashFlowClasses.map((name) => [name, { inflow: 0, outflow: 0 }]),
   ) as Record<CashFlowClass, { inflow: number; outflow: number }>;
@@ -133,12 +139,28 @@ export function cashFlowCheck(cashFlow: CashFlowReport) {
   return { ...check, pass: check.pass && cashFlow.unclassified.count === 0 };
 }
 
-/** Adds the cash flow section and its check to a stage report built by `buildReports`. */
+/** Adds the cash flow section, its FAMA-11 indirect supplement and its check to a stage report. */
 export function withCashFlow<
-  T extends { reconciliation: { checks: readonly ReturnType<typeof reportCheck>[] } },
->(report: T, rows: readonly ReportRow[], vouchers: readonly CashFlowVoucher[]) {
-  const cashFlow = buildCashFlow(rows, vouchers);
-  const checks = [...report.reconciliation.checks, cashFlowCheck(cashFlow)];
+  T extends {
+    income: { month: { profit: number } };
+    reconciliation: { checks: readonly ReturnType<typeof reportCheck>[] };
+  },
+>(
+  report: T,
+  rows: readonly ReportRow[],
+  vouchers: readonly CashFlowVoucher[],
+  basis: IndirectBasis,
+) {
+  const direct = buildCashFlow(rows, vouchers);
+  const directOperating = direct.classes.find((total) => total.cashFlowClass === "operating");
+  const indirect = buildIndirectCashFlow(
+    basis,
+    cashFlowClassOf(basis.rows),
+    report.income.month.profit,
+    directOperating?.net ?? 0,
+  );
+  const cashFlow = { ...direct, indirect };
+  const checks = [...report.reconciliation.checks, cashFlowCheck(direct)];
   return {
     ...report,
     cashFlow,

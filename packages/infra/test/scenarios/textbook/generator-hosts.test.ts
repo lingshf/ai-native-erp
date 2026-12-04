@@ -6,7 +6,13 @@ import { readdir, readFile } from "node:fs/promises";
 import { expect, it } from "vitest";
 import { textbookCompanyName } from "@erp/core/application";
 import { fa1ServiceCycle as fa1 } from "@erp/core/textbook";
-import { generate, hostsFrom, hostsOf, tb } from "../../support/textbook-generated.ts";
+import {
+  fa1HostSamples,
+  generate,
+  hostsFrom,
+  hostsOf,
+  tb,
+} from "../../support/textbook-generated.ts";
 import { createSampleCompany, postStep, startTextbookApiAt } from "../../support/textbook-http.ts";
 
 it("derives hosts from posted refs: a pre-FAMA-09 company counts, a real company never does", async () => {
@@ -19,7 +25,7 @@ it("derives hosts from posted refs: a pre-FAMA-09 company counts, a real company
   for (const code of ["TB04", "TB05"])
     for (const step of fa1.steps) await postStep(call, code, step, `TEXTBOOK:FA-1:${step.id}`);
   expect(await hostsOf(call)).toEqual([
-    { company: "TB04", samples: ["FA-1", "FA-3", "MA-4"], legacy: true },
+    { company: "TB04", samples: fa1HostSamples, legacy: true },
     ...hostsFrom(1),
   ]);
 

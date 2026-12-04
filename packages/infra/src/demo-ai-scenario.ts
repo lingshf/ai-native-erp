@@ -51,6 +51,10 @@ const labels: Readonly<Record<string, Label>> = {
   budgetProfit: ["预算利润", "budgeted profit"],
   actualProfit: ["实际利润", "actual profit"],
   profitVariance: ["利润预算差异", "profit budget variance"],
+  netIncome: ["净利润", "net income"],
+  nonCashAdjustments: ["加回的非现金投资 / 筹资项目", "non-cash investing / financing add-back"],
+  directOperating: ["直接法经营活动现金流量净额", "direct-method net operating cash flow"],
+  difference: ["间接法与直接法差额", "indirect less direct difference"],
   staticProfit: ["静态预算利润", "static budget profit"],
   flexibleBudgetVariance: ["利润的弹性预算差异", "flexible budget variance in profit"],
   salesVolumeVariance: ["利润的销量差异", "sales volume variance in profit"],
@@ -82,6 +86,7 @@ const subjects: Readonly<Record<string, Record<DemoLanguage, string>>> = {
   "MA-2": { zh: "标准成本差异", en: "standard cost variances" },
   "MA-3": { zh: "部门损益与费用分摊", en: "departmental P&L and cost allocation" },
   "MA-4": { zh: "预算与实际对比", en: "budget against actual" },
+  "FA-4": { zh: "间接法现金流量表", en: "the indirect-method cash flow statement" },
   "MA-5": { zh: "弹性预算与制造费用差异", en: "flexible budget and overhead variances" },
   "MA-6": { zh: "资本预算", en: "capital budgeting" },
 };

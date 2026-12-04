@@ -3,6 +3,7 @@
 import { fa1ServiceCycle as fa1 } from "./fa1-service-cycle.ts";
 import { fa2Merchandising as fa2 } from "./fa2-merchandising.ts";
 import { fa3CashFlow as fa3 } from "./fa3-cash-flow.ts";
+import { fa4IndirectCashFlow as fa4 } from "./fa4-indirect-cash-flow.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -11,6 +12,7 @@ import {
   ma2Figures,
   ma3Figures,
   ma4Figures,
+  fa4Figures,
   ma5Figures,
   ma6Figures,
 } from "./figures.ts";
@@ -140,6 +142,15 @@ export const textbookCatalogue: readonly TextbookCatalogueEntry[] = [
     host: "FA-1",
     steps: fa1Steps,
     figures: ma4Figures(ma4),
+  },
+  {
+    ...about(fa4),
+    month,
+    kind: "ledger",
+    route: "/reports",
+    host: "FA-1",
+    steps: fa1Steps,
+    figures: fa4Figures(fa4),
   },
   {
     ...about(ma5),

@@ -69,12 +69,12 @@ export async function generateSamples(options: CaseOptions, address: string, fil
   return hosts;
 }
 
-/** "TB01（FA-1、FA-3、MA-4）、TB02（FA-2）…" → { "FA-1": "TB01", … }. */
+/** "TB01（FA-1、FA-3、MA-4、FA-4）、TB02（FA-2）…" → { "FA-1": "TB01", … }. */
 export function parseHosts(notice: string): Hosts {
   const hosts: Partial<Record<string, string>> = {};
   for (const [, code = "", samples = ""] of notice.matchAll(/([A-Z0-9]+)（([^）]+)）/gu))
     for (const id of samples.split("、")) hosts[id] = code;
-  for (const id of ["FA-1", "FA-2", "FA-3", "MA-3", "MA-4"])
+  for (const id of ["FA-1", "FA-2", "FA-3", "MA-3", "MA-4", "FA-4"])
     assert.ok(hosts[id], `the notice names the company of ${id}: ${notice}`);
   return hosts as Hosts;
 }
