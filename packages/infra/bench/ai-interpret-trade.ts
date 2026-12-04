@@ -1,11 +1,14 @@
 // AI-06 AC9 (D864 ⑥): the ageing, reconciliation and tradeItem interpret contexts on the D797 ledger
 // (FX-10a fixture plus F4's 100,000 USD AR items), relative to the report reads they explain.
 // Both sides are measured at the production Worker boundary in child processes on one fixture: the
-// unchanged base build first (reports only), then head (contexts interleaved with the same reports).
-// Gates: head context and head report p95 ≤ base report p95 × 1.1 + 100 ms; tradeItem p95 ≤ 1,000 ms.
+// unchanged base build first, then head, each with the contexts interleaved with the same reports (a
+// base older than AI-06 has no contexts and runs the reports alone).
+// Gates: head context and head report p95 ≤ base report p95 × 1.1 + 100 ms; tradeItem p95 ≤ 1,000 ms;
+// and (D875 ⑥) each head context p95 ≤ the same base context p95 × 1.1 + 20 ms when base has it.
 // The reports' HTTP boundary (PG-05) is recorded on head for information only. No model call.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import { copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -29,15 +32,20 @@ const run = promisify(execFile);
 const headRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const readsScript = fileURLToPath(new URL("./ai-interpret-trade-reads.ts", import.meta.url));
 const TRADE_ITEM_BUDGET_MS = 1000;
+const CONTEXTS = ["ageingContext", "reconciliationContext", "tradeItemContext"];
 const OPEN_ITEMS_PATH = `/api/v1/trade/reports/open-items?company=${COMPANY}&month=${MONTH}&limit=100`;
 const RECONCILIATION_PATH = `/api/v1/trade/reports/reconciliation?company=${COMPANY}&month=${MONTH}`;
 
 const revision = async (root: string) =>
   (await run("git", ["rev-parse", "HEAD"], { cwd: root })).stdout.trim();
 
-/** `itemId` null measures reports only (the base build); otherwise contexts too (head). */
+/** AI-06 (#622) added the interpret scopes; a base without them can only measure the reports. */
+const hasContexts = (root: string) =>
+  existsSync(join(root, "packages/core/src/application/ai-interpret-scopes/ageing.ts"));
+
+/** `itemId` null measures reports only (a pre-AI-06 base); otherwise contexts too. */
 async function childReads(root: string, filename: string, itemId: string | null) {
-  const output = `${filename}.${itemId ? "head" : "base"}.json`;
+  const output = `${filename}.${root === headRoot ? "head" : "base"}.json`;
   const args = [readsScript, root, filename, COMPANY, output, ...(itemId ? [itemId] : [])];
   await run(process.execPath, args, { cwd: root, maxBuffer: 16 * 1024 * 1024 });
   return JSON.parse(await readFile(output, "utf8")) as WorkerReads;
@@ -92,20 +100,32 @@ function gate(head: WorkerReads, base: WorkerReads | null) {
     checks.push({ name: `${kind}Context`, p95Ms: p95(head, `${kind}Context`), limitMs });
     checks.push({ name: `${kind}Report`, p95Ms: p95(head, `${kind}Report`), limitMs });
   }
+  for (const name of CONTEXTS) {
+    if (!base?.[name]) continue;
+    const limitMs = p95(base, name) * 1.1 + 20;
+    checks.push({ name: `${name}VsBase`, p95Ms: p95(head, name), limitMs });
+  }
   return checks.map((check) => ({ ...check, pass: check.p95Ms <= check.limitMs }));
 }
 
 function rawP95s(head: WorkerReads, base: WorkerReads | null) {
-  return Object.fromEntries(
-    ["ageing", "reconciliation"].map((kind) => [
-      kind,
-      {
-        baseReport: base?.[`${kind}Report`]?.p95Ms ?? null,
-        headReport: head[`${kind}Report`]?.p95Ms,
-        headContext: head[`${kind}Context`]?.p95Ms,
-      },
-    ]),
-  );
+  return {
+    ...Object.fromEntries(
+      ["ageing", "reconciliation"].map((kind) => [
+        kind,
+        {
+          baseReport: base?.[`${kind}Report`]?.p95Ms ?? null,
+          headReport: head[`${kind}Report`]?.p95Ms,
+          baseContext: base?.[`${kind}Context`]?.p95Ms ?? null,
+          headContext: head[`${kind}Context`]?.p95Ms,
+        },
+      ]),
+    ),
+    tradeItem: {
+      baseContext: base?.tradeItemContext?.p95Ms ?? null,
+      headContext: head.tradeItemContext?.p95Ms,
+    },
+  };
 }
 
 /** `ERP_BENCH_FIXTURE` reuses a pristine generated copy, as `reports.ts` does. */
@@ -122,7 +142,9 @@ export async function aiInterpretTradeBenchmark(baseRoot: string | null) {
   try {
     await prepareFixture(filename);
     const itemId = await postDetailInvoice(filename);
-    const base = baseRoot ? await childReads(baseRoot, filename, null) : null;
+    const base = baseRoot
+      ? await childReads(baseRoot, filename, hasContexts(baseRoot) ? itemId : null)
+      : null;
     const head = await childReads(headRoot, filename, itemId);
     const http = await httpBoundary(filename);
     const checks = gate(head, base);

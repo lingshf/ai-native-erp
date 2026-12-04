@@ -7,6 +7,9 @@ import { cachedMonthBalances, recomputedMonthBalances } from "./open-item-month-
 import { oracleProjection } from "./trade-projection-oracle.ts";
 
 type Projection = typeof projection;
+// PERF-AGE-2 (D897): "once" is the aggregate shape behind the read-once barrier (report totals,
+// ageing and the home list), compared like the plain aggregate shape GL reconciliation reads.
+type Shape = "detail" | "aggregate" | "once";
 const columns = {
   detail:
     "company_id,item_id,balance_gross,balance_net,balance_tax,historical_revision,bucket,balance_acc",
@@ -46,12 +49,18 @@ function read(
   build: Projection,
   company: string,
   cutoff: string,
-  detail: boolean,
+  shape: Shape,
 ) {
   const ageingDate = cutoff === "9999-12-31" ? "2030-01-01" : cutoff;
-  const { sql, values } = build(company, {}, cutoff, ageingDate, { detail });
-  const shape = detail ? columns.detail : columns.aggregate;
-  return db.prepare(`${sql} SELECT ${shape} FROM aged ORDER BY company_id,item_id`).all(...values);
+  const detail = shape === "detail";
+  const { sql, values } = build(company, {}, cutoff, ageingDate, {
+    detail,
+    once: shape === "once",
+  });
+  const selected = detail ? columns.detail : columns.aggregate;
+  return db
+    .prepare(`${sql} SELECT ${selected} FROM aged ORDER BY company_id,item_id`)
+    .all(...values);
 }
 
 /**
@@ -75,12 +84,12 @@ export function expectOracleParity(db: Database.Database): number {
   let compared = 0;
   for (const company of companies)
     for (const cutoff of parityCutoffs(db))
-      for (const detail of [true, false]) {
-        const expected = read(db, oracleProjection, company, cutoff, detail);
+      for (const shape of ["detail", "aggregate", "once"] as const) {
+        const expected = read(db, oracleProjection, company, cutoff, shape);
         assert.deepEqual(
-          read(db, projection, company, cutoff, detail),
+          read(db, projection, company, cutoff, shape),
           expected,
-          `${company} ${cutoff} ${detail ? "detail" : "aggregate"}`,
+          `${company} ${cutoff} ${shape}`,
         );
         compared += expected.length;
       }

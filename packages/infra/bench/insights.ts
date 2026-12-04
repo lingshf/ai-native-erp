@@ -1,6 +1,6 @@
 // AI-05 (D839, D860): hot-read p95 on the D797 ledger (FX-10a fixture plus F4's 100,000 USD AR open
-// items), 4 warmups + 24 samples each, p95 ≤ 2,000 ms (kept by D874 after PERF-AGE's month-end balance cache;
-// the remaining full scan and grouping is PERF-AGE-2). Gates: the list at the PG-05 public
+// items), 4 warmups + 24 samples each, p95 ≤ 1,000 ms (D875 ⑤; PERF-AGE-2 reads the totals in one
+// grouped pass and ranks only the top candidates). Gates: the list at the PG-05 public
 // boundary (loopback HTTP GET /api/v1/insights through full body read and client contract parse)
 // and one item's AI interpret context through the production worker (no model call). The list's
 // worker read is kept as diagnostic evidence.
@@ -15,7 +15,7 @@ import { assertHotBudgets, briefSample, hotSample } from "./hot-sample.ts";
 import { COMPANY, generateFxFixture } from "./fx-fixture.ts";
 import { seedFxRevaluation } from "./fx-revaluation-fixture.ts";
 
-const budgetMs = 2000;
+const budgetMs = 1000;
 /** F4's period, where the 100,000 USD items are open. */
 const month = "2027-01";
 

@@ -44,9 +44,14 @@ const unrealizedSql = (o: string) =>
   `coalesce((SELECT sum(u.amount_acc_minor) FROM fx_unrealized_balances u WHERE ${ofItem(o, "u")}),0)
     -coalesce((SELECT l.amount FROM fx_unrealized_later l WHERE l.item_id=${o}.item_id),0)`;
 
-/** Accounting-currency balance of foreign item `o` at a cutoff: H₀ − H consumed + U. */
-export const fxBalanceSql = (o: string) =>
-  `${heldSql(o)}-${settledSql(o)}-${actedSql(o)}+${unrealizedSql(o)}`;
+/**
+ * Accounting-currency balance of foreign item `o` at a cutoff: H₀ − H consumed + U. `held` is H₀
+ * when the caller has already read it (PERF-AGE-2), else it is read here.
+ */
+export const fxBalanceSql = (o: string, held = heldSql(o)) =>
+  `${held}-${settledSql(o)}-${actedSql(o)}+${unrealizedSql(o)}`;
+/** H₀ of foreign item `o` for {@link fxBalanceSql}'s `held`; null without its side row. */
+export const fxHeldSql = heldSql;
 /** The values of the two `?` in {@link fxBalanceSql}. */
 export const fxBalanceValues = (cutoff: string) => [cutoff, cutoff];
 
