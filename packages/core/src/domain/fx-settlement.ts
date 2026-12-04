@@ -86,10 +86,15 @@ function itemShares(item: FxOpenItem, appliedMinor: bigint): FxResult<{ shares: 
   return sharesAreSafe(shares) ? { ok: true, shares } : fxFailure("overflow");
 }
 
-function effectOf(amountMinor: bigint, gainWhenPositive: boolean): FxEffect {
+/** The direction of a realized difference: settlements gain when positive on debit-balance items, netting always does. */
+export function effectOf(amountMinor: bigint, gainWhenPositive: boolean): FxEffect {
   if (amountMinor === 0n) return "none";
   return amountMinor > 0n === gainWhenPositive ? "gain" : "loss";
 }
+
+/** Reversing a realized gain books a loss and vice versa (FX-14, D895). */
+export const reversedEffect = (effect: FxEffect): FxEffect =>
+  effect === "gain" ? "loss" : effect === "loss" ? "gain" : "none";
 
 export interface SettlementInput {
   readonly item: FxOpenItem;

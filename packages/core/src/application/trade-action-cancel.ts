@@ -5,7 +5,7 @@ import {
   type TradeBranchOutcome,
   type TradeCommandOf,
 } from "./trade-action-context.ts";
-import { cancelFx } from "./trade-action-fx.ts";
+import { cancelFx } from "./trade-action-fx-mirror.ts";
 import { changed } from "./trade-action-item-changes.ts";
 import { planInventoryCancel } from "./trade-inventory-cancel.ts";
 import { planReturnCancel } from "./trade-inventory-return.ts";

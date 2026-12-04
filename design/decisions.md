@@ -928,5 +928,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D896 | 表 | FX-14 页面：已实现 KPI 按 `realizedEffect` 分列“已实现收益”“已实现损失”（各为绝对值之和… | [design/tasks/S38.md:62](tasks/S38.md) |
 | D897 | 表 | PERF-AGE-2 按方向 A 实现（TL 确认，不加迁移）：① 合计、账龄与首页的聚合形状在读一次屏障（`once`… | [design/tasks/S38.md:63](tasks/S38.md) |
 | D898 | 表 | AI-12 打包一次性例外（TL 批准方案 A）：bundle-measure run 47394185770（base… | [design/tasks/S38.md:64](tasks/S38.md) |
-| D899 | 提及 | | [design/tasks/S38.md](tasks/S38.md)；[design/tasks/TEMPLATE.md](tasks/TEMPLATE.md) |
-| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:65](tasks/S38.md)；[design/tasks/TEMPLATE.md:104](tasks/TEMPLATE.md) |
+| D899 | 表 | FX-14 打包例外（TL 批准）：bundle-measure run 47397365678（base 797db5… | [design/tasks/S38.md:65](tasks/S38.md) |
+| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:66](tasks/S38.md)；[design/tasks/TEMPLATE.md:104](tasks/TEMPLATE.md) |

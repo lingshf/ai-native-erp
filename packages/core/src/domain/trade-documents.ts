@@ -4,6 +4,7 @@ import {
   checkedJournalId,
   roundTradeRatio,
   type DimensionMap,
+  type FxEffect,
   type TradeCalculation,
   type JournalPlan,
 } from "./index.ts";
@@ -181,6 +182,8 @@ export interface TradeFxItemShare {
   readonly histAccMinor: number;
   readonly unrealizedAccMinor: number;
   readonly realizedAccMinor: number;
+  /** FX-14 (D895): the direction the journal booked `realizedAccMinor` in; `none` when it is 0. */
+  readonly realizedEffect: FxEffect;
 }
 export interface TradeFxSettlementItem extends TradeFxItemShare {
   /** P: cash plus discount in the accounting currency. */

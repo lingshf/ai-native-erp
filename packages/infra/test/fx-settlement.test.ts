@@ -136,6 +136,7 @@ describe("FX-06 discount and currency notes (acceptance 8)", () => {
         histAccMinor: 92000,
         unrealizedAccMinor: 0,
         realizedAccMinor: 1000,
+        realizedEffect: "gain",
         paidAccMinor: 93000,
         discountAccMinor: 1860,
       },

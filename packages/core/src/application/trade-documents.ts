@@ -57,6 +57,7 @@ import { readTradeReport, readTradeReconciliation, tradeReportDates } from "./tr
 import { readTradeItemDetail, required } from "./trade-item-detail.ts";
 import { prepareTradeAction } from "./trade-adjustments.ts";
 import { fxActionRows } from "./trade-action-fx.ts";
+import { withRealizedEffect } from "./trade-fx-effects.ts";
 import { invoiceAccountRoleInputs } from "./trade-invoice-account-roles.ts";
 import { calculateInvoice, type InvoiceResolvedLine } from "./trade-invoice-calculation.ts";
 import { writeTradeInventory } from "./trade-inventory-return-write.ts";
@@ -216,6 +217,14 @@ export interface TradeDocumentRepository {
     query: TradeInvoiceListQuery,
   ): Promise<Page<TradeDocumentSummary>>;
   openItem(company: string, itemId: string): Promise<OpenItem | null>;
+  /**
+   * FX-14 (D895): the immutable kind and side of these items in one query; only for filling the
+   * realized direction of settlement receipts stored before FX-14.
+   */
+  openItemSides(
+    company: string,
+    itemIds: readonly string[],
+  ): Promise<readonly Pick<OpenItem, "itemId" | "kind" | "side">[]>;
   /** §15.11 D707: each item with its invoice's stock line ids; empty for other items. */
   openItemPage(company: string, query: OpenItemQuery): Promise<Page<OpenItemWithStock>>;
   tradePayment(
@@ -351,7 +360,7 @@ export class TradeDocumentService {
             !sameRate(fx && "rate" in fx ? fx.rate : undefined, input.rate))
         )
           tradeDocumentError("idempotencyKey", "idempotency", true);
-        return previous.receipt;
+        return (await withRealizedEffect.action(repo, command.company, previous)).receipt;
       }
       if (await repo.journalReceipt(command.company, input.idempotencyKey))
         tradeDocumentError("idempotencyKey", "idempotency", true);
@@ -421,7 +430,11 @@ export class TradeDocumentService {
     checkedJournalId(itemId);
     return this.store.read(async (repo) => {
       required(await repo.openItem(company, itemId));
-      return repo.tradeItemActions(company, itemId);
+      return withRealizedEffect.actions(
+        repo,
+        company,
+        await repo.tradeItemActions(company, itemId),
+      );
     });
   }
   private async prepareSettlement(
@@ -543,7 +556,7 @@ export class TradeDocumentService {
           !sameRate(previous.receipt.fx?.rate, input.rate)
         )
           tradeDocumentError("idempotencyKey", "idempotency", true);
-        return previous.receipt;
+        return withRealizedEffect.settlement(repo, command.company, previous.receipt);
       }
       if (await repo.journalReceipt(command.company, input.idempotencyKey))
         tradeDocumentError("idempotencyKey", "idempotency", true);
@@ -1114,13 +1127,21 @@ export class TradeDocumentService {
       const fx = snapshot.receipt.fx;
       return {
         aiFilled: await repo.aiOrigin(company, "tradeInvoice", documentId),
-        actions: await repo.tradeItemActions(company, documentId),
+        actions: await withRealizedEffect.actions(
+          repo,
+          company,
+          await repo.tradeItemActions(company, documentId),
+        ),
         document: { ...document, ...(fx && { fx }) },
         calculation: snapshot.calculation,
         matches: snapshot.matches,
         receipt: snapshot.receipt,
         openItem: required(await repo.openItem(company, documentId)),
-        settlements: await repo.itemSettlements(company, documentId),
+        settlements: await withRealizedEffect.settlements(
+          repo,
+          company,
+          await repo.itemSettlements(company, documentId),
+        ),
       };
     });
   }

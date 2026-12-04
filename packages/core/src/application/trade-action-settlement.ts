@@ -6,7 +6,8 @@ import {
   type TradeBranchOutcome,
   type TradeCommandOf,
 } from "./trade-action-context.ts";
-import { applyLines, reverseFx } from "./trade-action-fx.ts";
+import { applyLines } from "./trade-action-fx.ts";
+import { reverseFx } from "./trade-action-fx-mirror.ts";
 import { changed, consume } from "./trade-action-item-changes.ts";
 
 export async function prepareApply(
