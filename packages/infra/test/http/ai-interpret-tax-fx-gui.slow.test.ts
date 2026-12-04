@@ -54,7 +54,9 @@ async function seedFx(filename: string) {
     await steps.saveSettings(1, "2026-07-01");
     await steps.receivable("2026-07-02", "0.9");
     await steps.closing("2026-07-31", "0.92");
-    return (await steps.revalue("items", "2026-07-31")).receipt.runId;
+    const { runId: id } = (await steps.revalue("items", "2026-07-31")).receipt;
+    assert.ok(id);
+    return id;
   } finally {
     await store.close();
   }
