@@ -148,21 +148,19 @@ const fxItemShare = {
   realizedAccMinor: signed,
   realizedEffect: z.enum(["gain", "loss", "none"]),
 };
-const effectMatchesAmount = (
-  share: { readonly realizedAccMinor: number; readonly realizedEffect: string },
-  ctx: z.RefinementCtx,
-) => {
-  if ((share.realizedAccMinor === 0) !== (share.realizedEffect === "none"))
-    ctx.addIssue({ code: "custom", path: ["realizedEffect"], message: "effect_amount" });
-};
-const fxItemShares = lines(z.strictObject(fxItemShare).superRefine(effectMatchesAmount));
+const effectMatchesAmount = (share: {
+  readonly realizedAccMinor: number;
+  readonly realizedEffect: string;
+}) => !share.realizedAccMinor === (share.realizedEffect === "none");
+const effectIssue = { path: ["realizedEffect"], message: "effect_amount" };
+const fxItemShares = lines(z.strictObject(fxItemShare).refine(effectMatchesAmount, effectIssue));
 const fxSettlementSchema = z.strictObject({
   rate: fxTotals.rate,
   settingsRevision: fxVersion,
   items: lines(
     z
       .strictObject({ ...fxItemShare, paidAccMinor: minor, discountAccMinor: minor })
-      .superRefine(effectMatchesAmount),
+      .refine(effectMatchesAmount, effectIssue),
   ),
 });
 /** A credit's totals, an advance's H, an apply's shares, or a cancel's or reversal's mirror. */
