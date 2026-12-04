@@ -6,12 +6,74 @@
 
 ## [Unreleased]
 
-- 新增库存盘点单：按盘点日账面比较实盘，模拟批准后过账盘盈（新成本层）与盘亏（FIFO 扣减），可整单取消冲回（INV-C）。
-- 库存商品行支持实物退货贷项：采购退货按入库层成本、销售退货按原出库成本生成新层；可随贷项取消冲回（INV-B）。调整页显示“实物退货”标签、退货成本与毛利影响，以及成本层不足与后续贷项的拒绝提示（INV-12）。
-- 外币金额按币种小数位显示并带币种代码（如 `1,234.50 USD`、`1,235 JPY`），取代 FX-05 期间的隐藏金额提示；小数位读取失败时显示 `— USD` 并可重试。外币发票详情显示过账汇率与会计币净额、税额、价税合计；账龄合计按币种分组，不跨币种相加；外币未结项的应用、取消、冲销与贷项可预览和确认，预览显示已实现收益或损失；从外币订单开票的提示改为“外币订单：暂不能在网页开票，未带入”（FX-08a）。见[贸易](docs/user/trade.md#外币金额fx-08a)。
-- 新增外币重估页（总账 → 外币重估，`/fx-revaluations`）：设置汇兑收益与损失科目（无当前设置时显示新建表单，未来生效的修订不当作当前设置），登记外币现金科目并分页列出，按未结项、现金或总账范围预览并确认重估（显示对象表、对象总数与收益、损失合计），查看历史运行的明细并可预览后取消；范围与日期保存在地址中。服务端新增只读端点 `GET /companies/{company}/account-currencies`（FX-08c）。
-- 账龄页显示会计币金额：有外币项时未结项表多一列“会计币 EUR”，外币币种组的指标多一项会计币余额，多个币种时另显示“全部币种合计 · 会计币 EUR”；未结项详情显示会计币余额。API 的未结项新增 `remainingAccGrossMinor`，币种合计新增 `accGrossMinor`，报告新增 `accountingTotal`（FX-13a）。
-- 录入发票、订单、结算与预收付时可选择币种：选外币后预览显示所用汇率行（类型、汇率、生效日与版本）及会计币金额，确认时按预览的汇率入账；汇率已更正时自动重新预览并提示，缺汇率时给出去汇率页录入的链接。报价可转为外币订单；从外币订单开票按订单币种带入。结算页按所选币种列出未结项，已选未结项时改币种需确认；服务端 `GET /trade/open-items` 新增可选 `currency` 参数（FX-08b）。
+## [0.25.0] - 待定
+
+> **草稿（RC1）**：未发布，没有 tag，没有 GitHub Release；tag 与 Release 须等协调者授权。tag 目标按 D21 与 `docs/release/README.md` 第 4 步：RC PR 合并后、该 squash 提交的 main Full 为绿时，打在该 squash 提交上。
+>
+> **版本号**：minor（0.24.0 → 0.25.0）：Sprint S36 与 S37 的新功能（库存退货与盘点、月度税结算、外币、AI 功能、教学样例公司与管理会计）。S36 没有单独发版，两个 Sprint 的内容合并在本版。范围起点是 v0.24.0 的 tag 目标 `8e09e29306f54de168ed247226bc4565319a6809`（[#512](https://github.com/lingshf/ai-native-erp/pull/512)）；本版相对该 tag 取 `git rev-list --first-parent --count v0.24.0..af1fad779e850337b645841c828c29cce21456aa`，输出 `121`。
+>
+> **RC 范围终点**固定为完整 SHA `af1fad779e850337b645841c828c29cce21456aa`（[#635](https://github.com/lingshf/ai-native-erp/pull/635)，PERF-AGE，main 上该提交的 Full 为绿，run [47277127955](https://github.com/lingshf/ai-native-erp/actions/runs/47277127955)）。
+>
+> **迁移与依赖**：与 v0.24.0 相比**新增迁移 023–035（13 个）**，`git diff --stat v0.24.0 af1fad779e850337b645841c828c29cce21456aa -- packages/infra/migrations` 列出 13 个新增文件。启动不自动迁移，已有账套须先显式 `migrate` 到 035，见[迁移手册](docs/migration-runbook.md)第 10 节；升级前先备份。没有依赖版本变化：`git diff --name-only v0.24.0 af1fad779e850337b645841c828c29cce21456aa -- package.json package-lock.json` 输出为空；`packages/core/package.json` 只增加了 `exports` 子路径（REFAC-46，不改依赖）。
+
+### Added（用户可见）
+
+**AI 功能（S37，D831–D839、D849–D882；用法见 [AI 功能](docs/user/ai.md)，流程图见 [ai-flow](docs/flows/ai-flow.md)）**
+
+AI 仍然只给候选：不写业务数据，保存、预览、确认由用户在原有流程里完成。
+
+- 演示 AI：`AI_PROVIDER=demo` 给出确定性的脚本输出，不需凭据，界面常驻“✦ 演示 AI”标记；`GET /api/v1/ai/status` 报告状态（AI-01，[#596](https://github.com/lingshf/ai-native-erp/pull/596)）。
+- 命令栏（应用栏“✦ 问 AI”或 Ctrl/Cmd+K）：用一句话生成凭证、AP/AR 发票候选（AI-02，[#600](https://github.com/lingshf/ai-native-erp/pull/600)）、采购/销售订单与报价候选（AI-07，[#624](https://github.com/lingshf/ai-native-erp/pull/624)）。发票候选填入发票表单（AI-03，[#602](https://github.com/lingshf/ai-native-erp/pull/602)）。付款/收款和盘点类的话会被引到“AI 建议核销”或提示暂不支持。
+- “✦ AI 解读”：试算与报表（AI-04，[#603](https://github.com/lingshf/ai-native-erp/pull/603)），账龄、GL 核对与贸易未结项（AI-06，[#622](https://github.com/lingshf/ai-native-erp/pull/622)）；教学模式关闭时仍可用，开启时多一段会计原理（D836）。
+- 首页“需要关注”：由确定性查询列出逾期应收应付、草稿凭证、待转事件、结账阻塞项等，每条可“问 AI”（AI-05，[#613](https://github.com/lingshf/ai-native-erp/pull/613)）。
+- 付款/收款页“✦ AI 建议核销”（AI-08，[#623](https://github.com/lingshf/ai-native-erp/pull/623)）。
+- 结账页清单：深链接到待处理项，并可请 AI 解读结账结果（AI-09，[#628](https://github.com/lingshf/ai-native-erp/pull/628)）。
+- AI 起草来源标记“✦ AI 起草”（AI-10，迁移 034，[#630](https://github.com/lingshf/ai-native-erp/pull/630)）；标记由用户操作产生，不是审计证据。
+- 凭证页的 AI 面板改为懒加载（AI-LAZY，[#604](https://github.com/lingshf/ai-native-erp/pull/604)）。
+
+**教学样例公司与管理会计（S37，D840–D848、D850–D862；见[教学样例与公司](docs/user/teaching-samples.md)、[管理会计](docs/user/management-accounting.md)、[teaching-samples-flow](docs/flows/teaching-samples-flow.md)）**
+
+- 公司可标记为“沙盒”（迁移 031，只在创建时设定，不可改；服务端拒绝改标记，[#599](https://github.com/lingshf/ai-native-erp/pull/599)）。公司页可新建公司、一键生成教学样例公司 `TB01`、`TB02`……，不覆盖不删除；目前生成的样例是 FA-1 一个（[#606](https://github.com/lingshf/ai-native-erp/pull/606)，样例数据 [#595](https://github.com/lingshf/ai-native-erp/pull/595)）。应用栏新增“当前公司”全局切换，切换时丢弃未保存草稿（[#609](https://github.com/lingshf/ai-native-erp/pull/609)）。
+- 总账报表新增现金流量表（直接法）：账户可覆盖现金流量分类（迁移 032），无法无歧义分类的凭证单列为“未能分类的凭证”并使检查项失败（FAMA-04，[#605](https://github.com/lingshf/ai-native-erp/pull/605)、[#607](https://github.com/lingshf/ai-native-erp/pull/607)）。
+- 管理会计页面（均为只读计算，需要入账的结果以凭证候选交接到凭证页）：本量利 MA-1（[#608](https://github.com/lingshf/ai-native-erp/pull/608)）、标准成本差异 MA-2（[#620](https://github.com/lingshf/ai-native-erp/pull/620)）、分摊与部门损益 MA-3（[#618](https://github.com/lingshf/ai-native-erp/pull/618)）、预算与实际 MA-4（迁移 033，预算可由 AI 起草为候选，[#616](https://github.com/lingshf/ai-native-erp/pull/616)）；每页有 AI 解读入口。
+- 教学样例 FA-2 商品流通业的端到端测试（[#614](https://github.com/lingshf/ai-native-erp/pull/614)）；它是测试用样例，本版公司页的一键生成不含 FA-2。
+
+**外币（S36–S37，D730–D748、D776–D828；见[外币](docs/user/foreign-currency.md)、[fx-flow](docs/flows/fx-flow.md)）**
+
+- 币种、汇率与外币设置（迁移 025）：新增汇率页 `#/fx-rates`，汇率区分即期与期末（[#530](https://github.com/lingshf/ai-native-erp/pull/530)、[#537](https://github.com/lingshf/ai-native-erp/pull/537)）。
+- 外币金额存储（迁移 026）与外币发票、贷项过账（[#538](https://github.com/lingshf/ai-native-erp/pull/538)、[#542](https://github.com/lingshf/ai-native-erp/pull/542)）；外币结算、预收付与动作，并算已实现汇兑损益（[#555](https://github.com/lingshf/ai-native-erp/pull/555)）。
+- 外币金额按币种小数位显示并带币种代码（如 `1,234.50 USD`、`1,235 JPY`）；外币发票详情显示过账汇率与会计币金额（FX-08a，[#587](https://github.com/lingshf/ai-native-erp/pull/587)）。
+- 录入发票、订单、结算与预收付时可选币种：预览显示所用汇率行与会计币金额，汇率更正时自动重新预览，缺汇率时提示去汇率页；外币订单可开票、报价可转外币订单（FX-08b，[#592](https://github.com/lingshf/ai-native-erp/pull/592)）。**网页的报价录入页仍只能选会计币**，外币报价目前只能经 API 建立。
+- 外币重估（迁移 028、030）：服务端按未结项、现金或总账范围预览、确认、取消（[#560](https://github.com/lingshf/ai-native-erp/pull/560)）；重估页 `#/fx-revaluations`（导航“总账与结账 → 汇率重估”，[#591](https://github.com/lingshf/ai-native-erp/pull/591)），运行合计与预览分页（FX-13b，[#634](https://github.com/lingshf/ai-native-erp/pull/634)）。
+- 账龄页显示会计币金额与按币种分组的合计，多币种另显示“全部币种合计”；API 的未结项新增 `remainingAccGrossMinor`、币种合计新增 `accGrossMinor`、报告新增 `accountingTotal`（FX-13a，[#594](https://github.com/lingshf/ai-native-erp/pull/594)）。
+
+**月度税结算（S36，D710–D724；见[月度税结算](docs/user/tax-settlement.md)、[tax-settlement-flow](docs/flows/tax-settlement-flow.md)）**
+
+- 新增税结算页 `#/tax-settlements`：设置、预览、确认、付款、取消、历史与核对（迁移 024，[#528](https://github.com/lingshf/ai-native-erp/pull/528)、[#532](https://github.com/lingshf/ai-native-erp/pull/532)、[#544](https://github.com/lingshf/ai-native-erp/pull/544)）；预览显示结算后的留抵与应缴（TAX-06，[#548](https://github.com/lingshf/ai-native-erp/pull/548)）。
+
+**库存退货与盘点（S36，D750–D775、D802–D809；见[库存与成本](docs/user/inventory.md)、[stocktake-flow](docs/flows/stocktake-flow.md)）**
+
+- 库存商品行支持实物退货贷项：采购退货按入库层成本、销售退货按原出库成本生成新层；贷项取消可冲回（迁移 023，[#521](https://github.com/lingshf/ai-native-erp/pull/521)、[#529](https://github.com/lingshf/ai-native-erp/pull/529)）。调整页显示“实物退货”标签、退货成本与毛利影响，并给出成本层不足与后续贷项的拒绝提示（INV-12，[#533](https://github.com/lingshf/ai-native-erp/pull/533)）。
+- 库存盘点单：按盘点日账面比较实盘，批准后过账盘盈（新成本层）与盘亏（FIFO 扣减），可整单取消冲回（迁移 027、029；商品可设盘亏/盘盈科目；列表、录入、详情、批准、退回、取消界面，[#547](https://github.com/lingshf/ai-native-erp/pull/547)、[#553](https://github.com/lingshf/ai-native-erp/pull/553)、[#566](https://github.com/lingshf/ai-native-erp/pull/566)、[#573](https://github.com/lingshf/ai-native-erp/pull/573)、[#586](https://github.com/lingshf/ai-native-erp/pull/586)）。
+
+### Changed
+
+- 账龄性能：账龄按月末余额缓存（迁移 035，PERF-AGE，[#635](https://github.com/lingshf/ai-native-erp/pull/635)）；迁移 035 会按现有未结项回填。对界面没有改动，只影响速度，本 RC 没有测得具体数字。
+- 迁移文件校验和按进程缓存，数据库检查仍按事务进行（PERF-SCHEMA，[#621](https://github.com/lingshf/ai-native-erp/pull/621)）；外币重估预览与存储的性能改动（FX-11、FX-12，[#579](https://github.com/lingshf/ai-native-erp/pull/579)、[#582](https://github.com/lingshf/ai-native-erp/pull/582)），不改界面。
+- 内部拆分与工具：REFAC-44/45/46（[#516](https://github.com/lingshf/ai-native-erp/pull/516)、[#518](https://github.com/lingshf/ai-native-erp/pull/518)、[#570](https://github.com/lingshf/ai-native-erp/pull/570)、[#576](https://github.com/lingshf/ai-native-erp/pull/576)）；CI：OPS-01 Linux bundle 测量（[#577](https://github.com/lingshf/ai-native-erp/pull/577)）、OPS-02 手动指定 ref 的 Full（[#627](https://github.com/lingshf/ai-native-erp/pull/627)）；测试稳定性修复（[#559](https://github.com/lingshf/ai-native-erp/pull/559)、[#610](https://github.com/lingshf/ai-native-erp/pull/610)、[#611](https://github.com/lingshf/ai-native-erp/pull/611)）。
+- 性能基准（不影响用户）：TAX-05（[#541](https://github.com/lingshf/ai-native-erp/pull/541)）、INV-13（[#539](https://github.com/lingshf/ai-native-erp/pull/539)）、FX-10a/10b（[#558](https://github.com/lingshf/ai-native-erp/pull/558)、[#569](https://github.com/lingshf/ai-native-erp/pull/569)）、INV-19（[#585](https://github.com/lingshf/ai-native-erp/pull/585)）。
+- 设计与文档 PR（不含代码）：`git log --first-parent --format=%s v0.24.0..af1fad779e850337b645841c828c29cce21456aa` 中标题以 `design` 或 `docs` 开头的 50 条（含 #514、#515 的 v0.24.0 Demo 记录与发布日期）。
+
+### 已知限制与差异（以代码和测试为准）
+
+- **教学样例**：一键生成目前只含 FA-1；FA-2 与 MA-1…MA-4 在各自页面操作，MA-4 没有样例文件（`packages/core/src/textbook/index.ts:52`）。FAMA-09（生成全部样例）与 AI-11（盘点的 AI 入口）只有任务书，没有实现（[#633](https://github.com/lingshf/ai-native-erp/pull/633)）。
+- **沙盒与旧账导入**：只有导入计划的公司代码在目标库里已是沙盒公司时，命令行导入才以 `SANDBOX_TARGET` 拒绝；这是命令行/存储层错误，不是网页提示。
+- **外币**：网页报价录入只能选会计币；重估的总账范围目前总是空的（`fx-revaluation-objects.ts:93-94`）；单张重估凭证最多 500 行；账龄外币组超过 999 个时抛 `FX_REPORT_CURRENCY_LIMIT`；已实现汇兑损益在个别情形下方向可能显示相反，已作为 FX-14 登记（`design/tasks/README.md`）。
+- **税结算**：不含反向征收、预收税、外币税额和按税码分解；税结算凭证与盘点凭证超过 500 行会被拒绝。
+- **库存**：本版升级前创建的商品没有盘亏/盘盈科目，且没有批量修复；盘点商品需逐个设置。
+- **AI**：命令栏对盘点返回“不支持”；起草来源标记是用户报告，不是审计证据；演示 AI 是脚本输出，不是模型；真实模型路径沿用 D571 的未验证项。
+- **文档与代码差异（已按代码改文档）**：任务书写“生成器过账全部样例”“改沙盒标记返回 `INVALID_INPUT`”，代码为只有 FA-1、HTTP 400 `INVALID_REQUEST`；迁移手册与根 README 里“最新 schema”原写 020/022，现为 035。
+- **Demo**：见本版 [Demo 记录](docs/demo/v0.25.0/README.md)（RC 合并后实跑；实跑前此处不声称任何 Demo 结果）。
 
 ## [0.24.0] - 2026-11-30
 
@@ -862,7 +924,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.24.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/lingshf/ai-native-erp/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/lingshf/ai-native-erp/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/lingshf/ai-native-erp/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/lingshf/ai-native-erp/compare/v0.21.0...v0.22.0
