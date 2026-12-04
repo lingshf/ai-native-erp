@@ -137,18 +137,33 @@ const fxTotals = {
   grossAccMinor: minor.min(1),
 };
 const fxCreditSchema = z.strictObject(fxTotals);
-/** FX-06: one item's H and U shares and realized difference (signed; mirrors are negated). */
+/**
+ * FX-06: one item's H and U shares and realized difference (signed; mirrors are negated).
+ * FX-14 (D895): `realizedEffect` is the booked direction, `none` exactly when the amount is 0.
+ */
 const fxItemShare = {
   itemId: id,
   histAccMinor: signed,
   unrealizedAccMinor: signed,
   realizedAccMinor: signed,
+  realizedEffect: z.enum(["gain", "loss", "none"]),
 };
-const fxItemShares = lines(z.strictObject(fxItemShare));
+const effectMatchesAmount = (
+  share: { readonly realizedAccMinor: number; readonly realizedEffect: string },
+  ctx: z.RefinementCtx,
+) => {
+  if ((share.realizedAccMinor === 0) !== (share.realizedEffect === "none"))
+    ctx.addIssue({ code: "custom", path: ["realizedEffect"], message: "effect_amount" });
+};
+const fxItemShares = lines(z.strictObject(fxItemShare).superRefine(effectMatchesAmount));
 const fxSettlementSchema = z.strictObject({
   rate: fxTotals.rate,
   settingsRevision: fxVersion,
-  items: lines(z.strictObject({ ...fxItemShare, paidAccMinor: minor, discountAccMinor: minor })),
+  items: lines(
+    z
+      .strictObject({ ...fxItemShare, paidAccMinor: minor, discountAccMinor: minor })
+      .superRefine(effectMatchesAmount),
+  ),
 });
 /** A credit's totals, an advance's H, an apply's shares, or a cancel's or reversal's mirror. */
 const fxActionSchema = z.union([

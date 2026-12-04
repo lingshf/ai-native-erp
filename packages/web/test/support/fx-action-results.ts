@@ -12,11 +12,13 @@ import { uuid } from "./trade-invoice-fixtures.ts";
 // an apply splits shares between source and target, a credit carries only its totals at a rate.
 
 type Find = (id: string) => OpenItem;
+/** FX-14: the fixtures pair a negative realized amount with the `loss` the server marks. */
 const share = (item: OpenItem, realized: number) => ({
   itemId: item.itemId,
   histAccMinor: 0,
   unrealizedAccMinor: 0,
   realizedAccMinor: realized,
+  realizedEffect: realized === 0 ? "none" : realized < 0 ? "loss" : "gain",
 });
 type Status = TradeActionPreviewDto["changes"][number]["after"]["status"];
 const settle = (item: OpenItem, paid: number, status: Status) => {

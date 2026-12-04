@@ -28,7 +28,13 @@ const fx = (command: TradeSettlementCommandDto) =>
         fx: {
           ...{ rate: usdRate, settingsRevision: 1 },
           items: command.items.map(({ itemId }) => ({
-            ...{ itemId, histAccMinor: 112000, unrealizedAccMinor: 0, realizedAccMinor: -630 },
+            ...{
+              itemId,
+              histAccMinor: 112000,
+              unrealizedAccMinor: 0,
+              realizedAccMinor: -630,
+              realizedEffect: "loss",
+            },
             ...{ paidAccMinor: 112630, discountAccMinor: 0 },
           })),
         },

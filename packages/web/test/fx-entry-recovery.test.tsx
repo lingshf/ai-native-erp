@@ -90,7 +90,15 @@ it("shows a failed FX chunk with [Retry] instead of nothing, and loads it on ret
   try {
     const { RealizedKpi } = await import("../src/trade-fx/fx-lazy.tsx");
     const money = (minor: number) => `${minor / 100} EUR`;
-    render(wrap(<RealizedKpi language="zh" money={money} items={[{ realizedAccMinor: 500 }]} />));
+    render(
+      wrap(
+        <RealizedKpi
+          language="zh"
+          money={money}
+          items={[{ realizedAccMinor: 500, realizedEffect: "gain" }]}
+        />,
+      ),
+    );
     await screen.findByRole("alert");
     fail = false;
     await act(async () => fireEvent.click(retry()));

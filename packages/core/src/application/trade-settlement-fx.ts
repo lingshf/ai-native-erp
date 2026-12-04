@@ -7,6 +7,7 @@ import {
   tradeDocumentError,
   type Company,
   type JournalPlan,
+  type TradeFxSettlementItem,
   type TradeSettlementCommand,
 } from "@erp/core/domain";
 import { FxError } from "./fx-errors.ts";
@@ -24,11 +25,7 @@ import {
   releasedRows,
   type FxExtraLine,
 } from "./trade-fx-lines.ts";
-import type {
-  FxSettlementItemRow,
-  FxSettlementRows,
-  FxUnrealizedRow,
-} from "./trade-fx-settlement-repository.ts";
+import type { FxSettlementRows, FxUnrealizedRow } from "./trade-fx-settlement-repository.ts";
 import {
   documentCurrency,
   invoiceRate,
@@ -51,7 +48,7 @@ export interface SettlementLineAmounts {
 export interface SettlementFx {
   readonly snapshot: FxSnapshot;
   readonly settings: FxSettings;
-  readonly items: readonly FxSettlementItemRow[];
+  readonly items: readonly TradeFxSettlementItem[];
   readonly unrealized: readonly FxUnrealizedRow[];
   readonly lines: SettlementLineAmounts;
 }
@@ -111,7 +108,7 @@ export async function settlementFx(
   };
   const convert = (minor: number) =>
     fxValue(convertToAccounting(BigInt(minor), conversion)).amountMinor;
-  const items: FxSettlementItemRow[] = [];
+  const items: TradeFxSettlementItem[] = [];
   const unrealized: FxUnrealizedRow[] = [];
   const amounts = { controls: [] as number[][], cash: 0, discount: 0, extra: [] as FxExtraLine[] };
   for (const [index, allocation] of allocations.entries()) {
@@ -139,6 +136,7 @@ export async function settlementFx(
       paidAccMinor: Number(cash + discount),
       discountAccMinor: Number(discount),
       realizedAccMinor: Number(shares.realizedMinor),
+      realizedEffect: shares.realizedEffect,
     });
     unrealized.push(...releasedRows(allocation.itemId, shares.bucketShares));
   }

@@ -1,6 +1,7 @@
 import { DomainError } from "@erp/core/domain";
 import type { MasterDataRepository } from "./master-data.ts";
 import type { TradeInvoiceDetail } from "./trade-documents.ts";
+import { withRealizedEffect } from "./trade-fx-effects.ts";
 import type { tradeReportDates } from "./trade-reporting.ts";
 
 export function required<T>(value: T | null): T {
@@ -51,10 +52,14 @@ export async function readTradeItemDetail(
     asOf: dates.asOf,
     selected,
     current,
-    actions,
+    actions: await withRealizedEffect.actions(repo, company, actions),
     document,
     originalDocumentId: source.originalId,
-    settlements: dated.filter((s) => s.date <= dates.cutoff).map((s) => s.receipt),
+    settlements: await withRealizedEffect.settlements(
+      repo,
+      company,
+      dated.filter((s) => s.date <= dates.cutoff).map((s) => s.receipt),
+    ),
   };
   // `opening` stays outside the endpoint's response shape.
   return { detail, opening: source.opening };

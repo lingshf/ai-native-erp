@@ -1,5 +1,5 @@
 import { StorageError, type TradeDocumentRepository } from "@erp/core/application";
-import type { TradeActionRecord, TradeCreditLine } from "@erp/core/domain";
+import type { OpenItem, TradeActionRecord, TradeCreditLine } from "@erp/core/domain";
 import { tradeDimensionKey, tradeDocumentError } from "@erp/core/domain";
 import { refreshOrdersOfItem } from "./trade-document-order-invoicing.ts";
 import { int, json, optional, str } from "./trade-document-rows.ts";
@@ -38,8 +38,24 @@ export function tradeActionQueries(
 }
 export function tradeItemQueries(
   db: Pick<Connection, "query">,
-): Pick<TradeDocumentRepository, "tradeItemSource" | "tradeOpeningItems" | "tradeCreditLines"> {
+): Pick<
+  TradeDocumentRepository,
+  "tradeItemSource" | "tradeOpeningItems" | "tradeCreditLines" | "openItemSides"
+> {
   return {
+    async openItemSides(company, itemIds) {
+      if (!itemIds.length) return [];
+      const rows = await db.query(
+        `SELECT o.item_id,s.kind,o.side FROM open_items o JOIN trade_item_sources s ON s.company_id=o.company_id AND s.item_id=o.item_id
+        WHERE o.company_id=? AND o.item_id IN (${itemIds.map(() => "?").join(",")})`,
+        [company, ...itemIds],
+      );
+      return rows.map((row) => ({
+        itemId: str(row.item_id),
+        kind: str(row.kind) as OpenItem["kind"],
+        side: str(row.side) as OpenItem["side"],
+      }));
+    },
     async tradeItemSource(company, itemId) {
       const rows = await db.query(
         "SELECT journal_id,original_id,EXISTS(SELECT 1 FROM legacy_refs r WHERE r.object_type='opening_items' AND r.target_id=s.item_id) AS opening FROM trade_item_sources s WHERE company_id=? AND item_id=?",

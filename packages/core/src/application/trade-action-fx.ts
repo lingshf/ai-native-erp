@@ -1,23 +1,25 @@
 // FX-06 (fx design §6.4, §6.6, D776): the foreign side of trade actions — an advance's H₀ at its
-// own spot rate, an application's netting shares, and the mirrored rows of a cancel or reverse.
+// own spot rate and an application's netting shares; cancel and reverse mirrors are in
+// trade-action-fx-mirror.ts.
 // Accounting-currency actions return null before any read except the advance's cash rule.
 import {
   allocateTradeSegments,
   nettingShares,
   tradeDocumentError,
+  type FxEffect,
   type JournalPlan,
   type OpenItem,
   type TradeActionPreview,
+  type TradeFxItemShare,
 } from "@erp/core/domain";
 import { readEffectiveFxSettings } from "./fx-settings.ts";
 import { assertNotRevalued } from "./fx-revaluation-guard.ts";
-import { required, type TradeActionContext, type TradeCommandOf } from "./trade-action-context.ts";
+import type { TradeActionContext, TradeCommandOf } from "./trade-action-context.ts";
 import type { CreditFx } from "./trade-action-credit-fx.ts";
 import type { FxSnapshot } from "./trade-fx-amounts.ts";
 import type {
   FxActionRows,
   FxCurrencyLineRow,
-  FxItemShareRow,
   FxUnrealizedRow,
 } from "./trade-fx-settlement-repository.ts";
 import {
@@ -41,7 +43,7 @@ import {
 export interface FxActionPlan {
   /** Only on an apply, which reads the realized accounts. */
   readonly settingsRevision?: number;
-  readonly items: readonly FxItemShareRow[];
+  readonly items: readonly TradeFxItemShare[];
   readonly unrealized: readonly FxUnrealizedRow[];
   /** The rate of each pushed control line, by line index. */
   readonly rates: ReadonlyMap<number, FxSnapshot>;
@@ -128,17 +130,18 @@ export async function applyLines(
     extra.push(realizedLine(settings, shares.differenceMinor, shares.differenceEffect));
   for (const line of extra)
     ctx.push(line.account, line.debit, line.amount, line.dimensions, {}, false);
-  const row = (itemId: string, s: typeof shares.offset, realized: bigint) => ({
+  const row = (itemId: string, s: typeof shares.offset, realized: bigint, effect: FxEffect) => ({
     itemId,
     histAccMinor: Number(s.historicalShareMinor),
     unrealizedAccMinor: Number(s.unrealizedShareMinor),
     realizedAccMinor: Number(realized),
+    realizedEffect: effect,
   });
   return {
     settingsRevision: settings.revision,
     items: [
-      row(source.itemId, shares.offset, 0n),
-      row(target.itemId, shares.invoice, shares.differenceMinor),
+      row(source.itemId, shares.offset, 0n, "none"),
+      row(target.itemId, shares.invoice, shares.differenceMinor, shares.differenceEffect),
     ],
     unrealized: [
       ...releasedRows(source.itemId, shares.offset.bucketShares),
@@ -147,69 +150,6 @@ export async function applyLines(
     rates,
     mirror: [],
   };
-}
-
-/** §6.6: the negation of what the original wrote, and its original-currency lines to mirror. */
-async function mirrorFxRows(
-  { repo, companyCode }: TradeActionContext,
-  items: readonly FxItemShareRow[],
-  unrealized: readonly FxUnrealizedRow[],
-  originalEntryId: string | null,
-): Promise<FxActionPlan> {
-  return {
-    items: items.map((item) => ({
-      itemId: item.itemId,
-      histAccMinor: -item.histAccMinor,
-      unrealizedAccMinor: -item.unrealizedAccMinor,
-      realizedAccMinor: -item.realizedAccMinor,
-    })),
-    unrealized: unrealized.map((row) => ({ ...row, amountAccMinor: -row.amountAccMinor })),
-    rates: new Map(),
-    mirror: originalEntryId ? await repo.fxJournalLineCurrency(companyCode, originalEntryId) : [],
-  };
-}
-
-/** Reversing a foreign application or settlement mirrors its rows; null for accounting items. */
-export async function reverseFx(
-  ctx: TradeActionContext,
-  kind: "action" | "settlement",
-  settlementId: string,
-  originalEntryId: string | null,
-): Promise<FxActionPlan | null> {
-  const restored = ctx.changes.map((change) => required(change.before));
-  if (restored[0].currency === ctx.company.currency) return null;
-  const { repo, companyCode } = ctx;
-  const items =
-    kind === "action"
-      ? await repo.fxActionItemRows(companyCode, settlementId)
-      : await repo.fxSettlementRows(companyCode, settlementId);
-  const itemIds = restored.map((item) => item.itemId);
-  await assertNotRevalued(repo, companyCode, ctx.day, itemIds);
-  const unrealized = await repo.fxUnrealizedBySource(companyCode, itemIds, kind, settlementId);
-  return mirrorFxRows(ctx, items, unrealized, originalEntryId);
-}
-
-/** Cancelling a foreign item returns all of H₀; any U still open refuses the cancel. */
-export async function cancelFx(
-  ctx: TradeActionContext,
-  item: OpenItem,
-  originalEntryId: string | null,
-): Promise<FxActionPlan | null> {
-  if (item.currency === ctx.company.currency) return null;
-  const { repo, companyCode, day } = ctx;
-  await assertNotRevalued(repo, companyCode, day, [item.itemId]);
-  await repo.assertFxItemSources(companyCode, day, [item.itemId]);
-  const held = required(await repo.fxItemHeld(companyCode, item.itemId));
-  const buckets = await repo.fxUnrealizedBuckets(companyCode, item.itemId, day);
-  if (buckets.reduce((sum, bucket) => sum + bucket.amountAccMinor, 0) !== 0)
-    tradeDocumentError("itemId", "reference");
-  const original = { itemId: item.itemId, unrealizedAccMinor: 0, realizedAccMinor: 0 };
-  return mirrorFxRows(
-    ctx,
-    [{ ...original, histAccMinor: -held.grossAccMinor }],
-    [],
-    originalEntryId,
-  );
 }
 
 /** The action's `fx` block: an apply's settings revision and shares, or mirrored shares. */
