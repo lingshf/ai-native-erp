@@ -927,4 +927,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D895 | 表 | FX-14 方向标记：项目份额 `fxItemShare` 加必填 `realizedEffect`（`gain`/`l`… | [design/tasks/S38.md:57](tasks/S38.md) |
 | D896 | 表 | FX-14 页面：已实现 KPI 按 `realizedEffect` 分列“已实现收益”“已实现损失”（各为绝对值之和… | [design/tasks/S38.md:58](tasks/S38.md) |
 | D897 | 表 | PERF-AGE-2 按方向 A 实现（TL 确认，不加迁移）：① 合计、账龄与首页的聚合形状在读一次屏障（`once`… | [design/tasks/S38.md:59](tasks/S38.md) |
-| D899 | 表 | FX-14 打包例外（TL 批准）：契约 `fxItemShare` 的必填 `realizedEffect` 与金额一致性检查（AC3）位于共用块 `_trade-documents.js`… | [design/tasks/S38.md:60](tasks/S38.md) |
+| D898 | 提及 | | [design/tasks/S38.md](tasks/S38.md) |
+| D899 | 表 | FX-14 打包例外（TL 批准）：bundle-measure run 47397365678（base 797db5… | [design/tasks/S38.md:60](tasks/S38.md) |
