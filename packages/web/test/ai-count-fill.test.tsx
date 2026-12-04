@@ -19,7 +19,7 @@ const handoff: AiHandoff = {
   lines: [{ product: "P", countedQuantity: "8" }],
 };
 
-function serveStock(asOfs: string[], gate: Promise<unknown> = Promise.resolve()) {
+function serveStock(asOfs: string[], gate = () => Promise.resolve()) {
   vi.stubGlobal("fetch", (input: string) => {
     const url = new URL(input, "http://localhost");
     if (url.pathname === "/api/v1/companies")
@@ -27,7 +27,7 @@ function serveStock(asOfs: string[], gate: Promise<unknown> = Promise.resolve())
     if (url.pathname === "/api/v1/trade/inventory") {
       asOfs.push(url.searchParams.get("asOf") ?? "");
       const row = { product: "P", name: "Fictional pump", quantityMicros: 10e6, valueMinor: 100 };
-      return gate.then(() => response({ items: [row], nextCursor: null }));
+      return gate().then(() => response({ items: [row], nextCursor: null }));
     }
     return Promise.resolve(response({ items: [], nextCursor: null }));
   });
@@ -113,7 +113,8 @@ it("asks before replacing a saved draft and keeps it on cancel", async () => {
 it("asks again when a draft was entered while the books were read; a cancel keeps it", async () => {
   const asOfs: string[] = [];
   let release = () => {};
-  serveStock(asOfs, new Promise<void>((resolve) => (release = resolve)));
+  const held = new Promise<void>((resolve) => (release = resolve));
+  serveStock(asOfs, () => held);
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
   render(<App />);
   await screen.findByRole("button", { name: zh("inv.count.new") });
@@ -146,4 +147,28 @@ it("asks before the stock tab leaves the AI-filled draft; a cancel stays, a conf
   fireEvent.click(stockTab);
   expect(confirm).toHaveBeenCalledTimes(2);
   await vi.waitFor(() => expect(window.location.hash).toBe("#/inventory?company=DEFAULT"));
+});
+
+it("keeps the AI bar and leave guard while a second hand-off waits and after it is cancelled", async () => {
+  let gate = Promise.resolve();
+  let release = () => {};
+  serveStock([], () => gate);
+  offerAiHandoff(handoff);
+  render(<App />);
+  await screen.findByText(filledBar);
+  await vi.waitFor(() => expect(screen.getByText("Fictional pump")).toBeTruthy());
+  gate = new Promise<void>((resolve) => (release = resolve));
+  // Replace (yes), then the re-ask after the edit (no), then the stock tab's leave guard (no).
+  const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(true).mockReturnValue(false);
+  act(() => offerAiHandoff({ ...handoff, lines: [{ product: "P", countedQuantity: "7" }] }));
+  await vi.waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+  expect(screen.getByText(filledBar)).toBeTruthy();
+  fireEvent.change(counted(), { target: { value: "6" } });
+  await act(async () => release());
+  await vi.waitFor(() => expect(confirm).toHaveBeenCalledTimes(2));
+  expect(counted().value).toBe("6");
+  expect(screen.getByText(filledBar)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: zh("inv.tab.stock") }));
+  expect(confirm).toHaveBeenCalledTimes(3);
+  expect(window.location.hash).toBe("#/inventory?company=DEFAULT&view=counts");
 });

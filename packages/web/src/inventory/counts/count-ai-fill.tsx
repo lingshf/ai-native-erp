@@ -1,6 +1,6 @@
 import { label, type Language } from "../../ui/index.ts";
 import { AiFillBars, useAiHandoff } from "../../ai-fill.tsx";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { mayLeaveGuarded } from "../../leave-guard-history.ts";
 import { useInvoiceLeaveGuard } from "../../trade-invoices/use-invoice-leave-guard.ts";
 import { countsLeave } from "./count-tabs.tsx";
@@ -48,6 +48,8 @@ export default function CountAiFill(props: {
   tools: CountTools;
 }) {
   const { company, language, tools } = props;
+  // The AI draft's id, set only once a candidate opens: a pending or cancelled one keeps the bar.
+  const [aiDraft, setAiDraft] = useState<string | null>(null);
   // The company this fill still serves; null once unmounted, so a late read opens nothing.
   const live = useRef<string | null>(company);
   useEffect(() => {
@@ -58,7 +60,7 @@ export default function CountAiFill(props: {
       countsLeave.mayLeave = () => true;
     };
   }, [company]);
-  const { filled, notice } = useAiHandoff("inventoryCounts", company, {
+  const { notice } = useAiHandoff("inventoryCounts", company, {
     locked: () => false,
     fill: ({ countDate, lines }) => {
       const before = tools.loadDraft(company);
@@ -73,11 +75,12 @@ export default function CountAiFill(props: {
           if (live.current !== company) return;
           if (JSON.stringify(now) !== JSON.stringify(before) && keepsSaved(now, language)) return;
           props.open({ ...draft, lines: linesOf(lines, stock) });
+          setAiDraft(draft.countId);
         });
-      return draft.countId;
+      return null;
     },
   });
-  const aiFilled = filled !== null && props.current === filled;
+  const aiFilled = aiDraft !== null && props.current === aiDraft;
   useInvoiceLeaveGuard({ busy: false, unsaved: aiFilled }, label(language, "trade.leaveConfirm"));
   return <AiFillBars notice={notice} aiFilled={aiFilled} language={language} />;
 }
