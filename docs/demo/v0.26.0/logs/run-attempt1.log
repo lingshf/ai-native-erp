@@ -1,0 +1,24 @@
+day=2026-12-04 start=2026-12-04 12:17:44 -08:00
+web-dist: ok C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo26-app\packages\web\dist\index.html dist-index=2026-12-04T20:17:13.5146160Z head-commit=2026-12-04T20:10:02.0000000Z
+demo-account-path=C:\Users\shaoling\AppData\Local\Temp\erp-demo-07034318-fa10-4206-b941-791527b9cf94
+prepared C:\Users\shaoling\AppData\Local\Temp\erp-demo-07034318-fa10-4206-b941-791527b9cf94\demo.sqlite 2026
+ready port=4451 pid=58496 at=12:17:56
+ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('教材样例').first() to be visible
+
+    at textbookGenerate (C:\GithubCopilot\copilot-worktrees\ai-native-erp\lingshf-animated-disco\docs\demo\v0.26.0\scripts\capture-v0.26.0.mjs:83:57)
+    at async inPage (C:\GithubCopilot\copilot-worktrees\ai-native-erp\lingshf-animated-disco\docs\demo\v0.26.0\scripts\capture-v0.26.0.mjs:68:7)
+    at async file:///C:/GithubCopilot/copilot-worktrees/ai-native-erp/lingshf-animated-disco/docs/demo/v0.26.0/scripts/capture-v0.26.0.mjs:44:5 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.13.0
+port 4451 released

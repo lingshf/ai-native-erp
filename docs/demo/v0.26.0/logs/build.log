@@ -1,0 +1,121 @@
+
+> ai-native-erp@0.1.0 build
+> npm run build --workspace @erp/web
+
+
+> @erp/web@0.1.0 build
+> vite build
+
+[36mvite v8.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 664 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                     0.45 kB │ gzip:   0.29 kB
+dist/assets/use-pages-BVVWMIIM.css                  0.03 kB │ gzip:   0.05 kB
+dist/assets/TradeQuotes-DVRAI5-Z.css                0.35 kB │ gzip:   0.18 kB
+dist/assets/close-checklist-Cb26Tqw5.css            0.42 kB │ gzip:   0.22 kB
+dist/assets/Segments-vLGUvbcg.css                   0.46 kB │ gzip:   0.26 kB
+dist/assets/Cvp-DZkBp9W8.css                        0.51 kB │ gzip:   0.26 kB
+dist/assets/insights-card-BvA4ZA8I.css              0.68 kB │ gzip:   0.28 kB
+dist/assets/Companies-BHn4-GM7.css                  0.70 kB │ gzip:   0.33 kB
+dist/assets/ai-drafted-BSTTkcau.css                 0.87 kB │ gzip:   0.37 kB
+dist/assets/Accounts-0Trj-Hyg.css                   0.89 kB │ gzip:   0.37 kB
+dist/assets/command-bar-DjwEIbFi.css                0.93 kB │ gzip:   0.39 kB
+dist/assets/interpret-panel-BqEiug1d.css            1.06 kB │ gzip:   0.44 kB
+dist/assets/Inventory-PSkAFfI9.css                  1.29 kB │ gzip:   0.53 kB
+dist/assets/Budget-B43wP7Dg.css                     1.31 kB │ gzip:   0.51 kB
+dist/assets/Variance-BK-isbh_.css                   1.48 kB │ gzip:   0.57 kB
+dist/assets/master-l0PINZ8G.css                     1.77 kB │ gzip:   0.73 kB
+dist/assets/TradeReports-GwD17hP4.css               2.01 kB │ gzip:   0.62 kB
+dist/assets/ledger-BsKUGf7q.css                     2.08 kB │ gzip:   0.73 kB
+dist/assets/PeriodClose-Cnfbimgu.css                2.24 kB │ gzip:   0.73 kB
+dist/assets/trade-settlements-KB9rSY3-.css          2.86 kB │ gzip:   0.82 kB
+dist/assets/trade-orders-DnGspDwj.css               2.97 kB │ gzip:   0.88 kB
+dist/assets/Migration-Dt5F-mml.css                  5.03 kB │ gzip:   1.15 kB
+dist/assets/TradeInvoices-kBLB4k2f.css              5.33 kB │ gzip:   1.25 kB
+dist/assets/virtual-rows-ChoCV142.css               5.89 kB │ gzip:   1.61 kB
+dist/assets/index-DFXA-b7M.css                     10.84 kB │ gzip:   2.98 kB
+dist/assets/components-BSHRe5rS.css                12.42 kB │ gzip:   2.57 kB
+dist/assets/useQuery-CvD_5TY1.js                    0.09 kB │ gzip:   0.10 kB
+dist/assets/decimal-format-BWPY7JQR.js              0.20 kB │ gzip:   0.18 kB
+dist/assets/ai-handoff-BmYL_Re5.js                  0.25 kB │ gzip:   0.18 kB
+dist/assets/tax-address-BUnYW8ID.js                 0.41 kB │ gzip:   0.27 kB
+dist/assets/leave-guard-history-BCktqBJD.js         0.45 kB │ gzip:   0.30 kB
+dist/assets/invoice-link-Bd5MFWyx.js                0.53 kB │ gzip:   0.37 kB
+dist/assets/journal-ai-fill-ppxbNgoH.js             0.53 kB │ gzip:   0.37 kB
+dist/assets/ai-drafted-xI8YhLh3.js                  0.64 kB │ gzip:   0.44 kB
+dist/assets/quote-ai-fill-B8pzyZJ3.js               0.70 kB │ gzip:   0.42 kB
+dist/assets/master-data-client-Dd0PJH2s.js          0.71 kB │ gzip:   0.45 kB
+dist/assets/use-modal-dialog-Bb0XhYaj.js            0.72 kB │ gzip:   0.44 kB
+dist/assets/order-list-bars-Cp_6w1OS.js             0.84 kB │ gzip:   0.38 kB
+dist/assets/trade-quotes-CvoMlKsg.js                0.90 kB │ gzip:   0.53 kB
+dist/assets/use-invoice-leave-guard-OrBZW_u7.js     1.02 kB │ gzip:   0.53 kB
+dist/assets/interpret-button-CrT23sHn.js            1.11 kB │ gzip:   0.67 kB
+dist/assets/order-ai-fill-CiAQ3fPZ.js               1.20 kB │ gzip:   0.65 kB
+dist/assets/invoice-ai-fill-DPfWQZ-l.js             1.21 kB │ gzip:   0.65 kB
+dist/assets/iso-DzOdWeia.js                         1.24 kB │ gzip:   0.52 kB
+dist/assets/ai-fill-CLzbcLF9.js                     1.26 kB │ gzip:   0.82 kB
+dist/assets/virtual-rows-BN1KS726.js                1.33 kB │ gzip:   0.66 kB
+dist/assets/count-ai-fill-C4pJR9aq.js               1.34 kB │ gzip:   0.84 kB
+dist/assets/dimensions-D88EnSTG.js                  1.41 kB │ gzip:   0.72 kB
+dist/assets/ai-status-bars-C7GNX1DM.js              1.53 kB │ gzip:   0.97 kB
+dist/assets/sandbox-banner-C6IuuGSG.js              1.61 kB │ gzip:   0.97 kB
+dist/assets/components-BgecgXdu.js                  1.68 kB │ gzip:   0.73 kB
+dist/assets/tax-actions-PPxekDKh.js                 1.68 kB │ gzip:   0.85 kB
+dist/assets/payment-section-CtzES58Y.js             1.72 kB │ gzip:   0.86 kB
+dist/assets/trade-master-DmhJ6pcN.js                2.16 kB │ gzip:   0.93 kB
+dist/assets/settings-section-BBtufCO9.js            2.21 kB │ gzip:   1.04 kB
+dist/assets/useMutation-CRb6Lqmn.js                 2.29 kB │ gzip:   0.95 kB
+dist/assets/trade-money-DI6l7ZI3.js                 2.48 kB │ gzip:   1.27 kB
+dist/assets/use-pages-DIPnGkJZ.js                   2.56 kB │ gzip:   1.29 kB
+dist/assets/close-checklist-C-oaSY2o.js             2.63 kB │ gzip:   1.34 kB
+dist/assets/company-switcher-B9cXA9dD.js            2.87 kB │ gzip:   1.50 kB
+dist/assets/currency-select-BngbEKVB.js             2.89 kB │ gzip:   1.51 kB
+dist/assets/company-selector-BWlU0Sjk.js            2.99 kB │ gzip:   1.46 kB
+dist/assets/fx-api-E_du37FG.js                      3.10 kB │ gzip:   1.45 kB
+dist/assets/inventory-rejection-view-BUOOCIDZ.js    3.14 kB │ gzip:   1.21 kB
+dist/assets/journals-NwMYMkDt.js                    3.16 kB │ gzip:   1.23 kB
+dist/assets/reports-data-B1YmA31L.js                3.38 kB │ gzip:   1.57 kB
+dist/assets/history-section-3BXPGM9z.js             3.62 kB │ gzip:   1.38 kB
+dist/assets/insights-card-C3gjOz50.js               4.17 kB │ gzip:   1.99 kB
+dist/assets/statement-section-B_0FKQ9a.js           5.37 kB │ gzip:   2.02 kB
+dist/assets/budget-ai-draft-bLcuDWeZ.js             5.66 kB │ gzip:   2.76 kB
+dist/assets/Migration-Cm0kKC6v.js                   5.87 kB │ gzip:   2.19 kB
+dist/assets/AiPanel-D4L1Y64u.js                     7.42 kB │ gzip:   2.51 kB
+dist/assets/fx-entry-CWDWsx-N.js                    7.55 kB │ gzip:   3.20 kB
+dist/assets/settlement-ai-suggest-BhsgwVGi.js       7.84 kB │ gzip:   3.37 kB
+dist/assets/useBaseQuery-CoNM_5OO.js                7.87 kB │ gzip:   2.90 kB
+dist/assets/business-events-0ONo1eP_.js             7.90 kB │ gzip:   3.06 kB
+dist/assets/trade-documents-DNn21NKM.js             8.79 kB │ gzip:   2.88 kB
+dist/assets/Dimensions-C2dFJpSX.js                 11.67 kB │ gzip:   4.14 kB
+dist/assets/Reports-BOKAOQe4.js                    12.93 kB │ gzip:   4.06 kB
+dist/assets/esm-Bard3z17.js                        12.95 kB │ gzip:   4.28 kB
+dist/assets/Accounts-Xk6M09F0.js                   14.09 kB │ gzip:   4.54 kB
+dist/assets/Segments-4RlQXbR1.js                   14.94 kB │ gzip:   5.50 kB
+dist/assets/interpret-panel-CUmzsyTm.js            15.42 kB │ gzip:   6.05 kB
+dist/assets/Companies-DgztviqT.js                  15.85 kB │ gzip:   5.65 kB
+dist/assets/Cvp-BL10oaJK.js                        16.06 kB │ gzip:   5.79 kB
+dist/assets/TaxSettlement-xvRQQ_u1.js              16.19 kB │ gzip:   6.42 kB
+dist/assets/command-bar-CDr_opeN.js                16.35 kB │ gzip:   6.74 kB
+dist/assets/TradeMaster-DE34Wmin.js                16.41 kB │ gzip:   5.98 kB
+dist/assets/PeriodClose-C-ycMQjB.js                17.04 kB │ gzip:   5.93 kB
+dist/assets/Budget-BngfEFA3.js                     17.33 kB │ gzip:   6.61 kB
+dist/assets/TradeReports-BoIfQC3G.js               18.14 kB │ gzip:   5.54 kB
+dist/assets/TradeSettlements-C2pqIdgc.js           18.43 kB │ gzip:   6.48 kB
+dist/assets/FxRates-DpbcQIFf.js                    18.79 kB │ gzip:   6.42 kB
+dist/assets/Variance-9cPG_44E.js                   19.71 kB │ gzip:   7.34 kB
+dist/assets/TradeOrders-DdLEIeEs.js                20.69 kB │ gzip:   6.40 kB
+dist/assets/TradeQuotes-D1znk7Yx.js                22.87 kB │ gzip:   7.96 kB
+dist/assets/TradeAdjustments-Bsot4vON.js           23.66 kB │ gzip:   8.40 kB
+dist/assets/trade-orders-CqA9nYJb.js               24.86 kB │ gzip:   9.05 kB
+dist/assets/LedgerReports-BOagNZFq.js              25.02 kB │ gzip:   7.28 kB
+dist/assets/counts-view-Dio1YUCM.js                25.26 kB │ gzip:   7.78 kB
+dist/assets/Journals-DNQpeXce.js                   28.23 kB │ gzip:   8.34 kB
+dist/assets/Inventory-B8ZPLKta.js                  29.15 kB │ gzip:   9.84 kB
+dist/assets/FxRevaluations-CsOVNCL5.js             31.81 kB │ gzip:  10.28 kB
+dist/assets/BusinessEvents-Gy-M-BJU.js             34.16 kB │ gzip:   8.46 kB
+dist/assets/TradeInvoices-YmZ2P1w5.js              45.66 kB │ gzip:  13.40 kB
+dist/assets/index-DYBtwfjq.js                     497.55 kB │ gzip: 154.62 kB
+
+[32m✓ built in 982ms[39m

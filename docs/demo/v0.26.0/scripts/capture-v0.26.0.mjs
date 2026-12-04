@@ -67,6 +67,9 @@ async function inPage(combo, tag, scene) {
       page.on("pageerror", (error) => pageErrors.push(String(error)));
       await scene({ page, combo, tag });
       must(pageErrors.length === 0, `${tag} ${scene.name}: ${JSON.stringify(pageErrors)}`);
+    } catch (error) {
+      await page.screenshot({ path: join(out, `FAILED-${scene.name}-${tag}.png`) }).catch(() => {});
+      throw error;
     } finally {
       dialogs.close();
     }
@@ -80,8 +83,10 @@ async function textbookGenerate({ page, combo, tag }) {
   const button = page.getByRole("button", { name: L.generate[combo.lang] });
   await button.waitFor();
   await button.click();
-  await page.getByText(L.catalogue[combo.lang]).first().waitFor();
-  const rows = await page.locator("table").filter({ hasText: "MA-4" }).locator("tbody tr").count();
+  const table = page.getByRole("table", { name: L.catalogue[combo.lang] });
+  await table.locator("tbody tr").first().waitFor();
+  await page.getByRole("status").filter({ hasText: /MA-4/u }).first().waitFor();
+  const rows = await table.locator("tbody tr").count();
   log.push({ step: `${tag} catalogue rows`, rows });
   must(rows === 7, `${tag} catalogue rows ${rows}, expected 7`);
   await shoot(page, combo, `01-textbook-catalogue-${tag}`);
@@ -89,7 +94,7 @@ async function textbookGenerate({ page, combo, tag }) {
 
 async function textbookExplain({ page, combo, tag }) {
   await page.goto(`${base}/#/companies`);
-  await page.getByText(L.catalogue[combo.lang]).first().waitFor();
+  await page.getByRole("table", { name: L.catalogue[combo.lang] }).locator("tbody tr").first().waitFor();
   const explain = page.getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") }).first();
   await explain.waitFor();
   await explain.click();
@@ -113,17 +118,46 @@ async function countSubmitUnsupported({ page, combo, tag }) {
 }
 
 async function taxInterpretHint({ page, combo, tag }) {
+  const post = (path, body) =>
+    fetch(`${base}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  // A tax settlement account must not be any tax code's account, so the demo ledger gets its own.
+  const account = await post("/api/v1/accounts", {
+    company: "DEFAULT", code: "2199", name: "税款结算（演示）", category: "LIABILITY", reportGroup: "taxLiabilities",
+    normalSide: "CREDIT", purpose: "control", controlModule: "TAX", contraOf: null, manualAllowed: false, active: true, revision: 0,
+  });
+  must(account.ok || account.status === 409, `${tag} settlement account: HTTP ${account.status} ${await account.text()}`);
+  const chart = (await (await fetch(`${base}/api/v1/accounts?company=DEFAULT&limit=500`)).json()).items;
+  const payment = chart.find((a) => a.active && a.reportGroup === "cash" && a.purpose === "general");
+  must(payment, `${tag} no cash account in the chart (${chart.length} accounts)`);
+  const saved = await post("/api/v1/tax-settlements/settings", {
+    company: "DEFAULT", settlementAccount: "2199", paymentAccount: payment.code,
+  });
+  must(saved.ok || saved.status === 409, `${tag} tax settings: HTTP ${saved.status} ${await saved.text()}`);
+  log.push({ step: `${tag} tax settings`, status: saved.status });
   await page.goto(`${base}/#/tax-settlements`);
-  await page.getByText(L.taxHint[combo.lang]).first().waitFor();
+  const period = page.locator("#tax-period");
+  await period.waitFor();
   const button = page.getByRole("button", { name: new RegExp(L.interpret[combo.lang], "u") }).first();
-  must(await button.isDisabled(), `${tag} tax interpret button is enabled without a period`);
+  await button.waitFor();
+  must(await button.isEnabled(), `${tag} tax interpret button is disabled with the default period`);
+  await period.fill("2026-1");
+  await page.getByText(L.taxHint[combo.lang]).first().waitFor();
+  must(await button.isDisabled(), `${tag} tax interpret button is enabled with a partly typed period`);
   await shoot(page, combo, `04-tax-interpret-disabled-${tag}`);
+  await period.fill("2026-11");
+  await page.getByText(L.taxHint[combo.lang]).first().waitFor({ state: "detached" });
+  await button.click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
+  await page.locator(".ai-interpret article.ai-result .ai-interpret-answer").waitFor();
+  await shoot(page, combo, `05-tax-interpret-demo-${tag}`);
 }
 
 async function openBar(page, combo) {
-  await page.getByText(L.badge[combo.lang]).first().waitFor();
+  await page.locator("dialog.ai-command, header, main").first().waitFor();
   await page.keyboard.press("Control+k");
   await page.locator("dialog.ai-command").waitFor();
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
 }
 
 /** Asserts width and the stored language, theme and teaching switch, then shoots. */

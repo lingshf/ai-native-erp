@@ -1,0 +1,21 @@
+day=2026-12-04 start=2026-12-04 12:23:24 -08:00
+web-dist: ok C:\GithubCopilot\copilot-worktrees\ai-native-erp\demo26-app\packages\web\dist\index.html dist-index=2026-12-04T20:17:13.5146160Z head-commit=2026-12-04T20:10:02.0000000Z
+demo-account-path=C:\Users\shaoling\AppData\Local\Temp\erp-demo-b22fcef0-c20d-4cf0-9ff1-2c7563cfca9f
+prepared C:\Users\shaoling\AppData\Local\Temp\erp-demo-b22fcef0-c20d-4cf0-9ff1-2c7563cfca9f\demo.sqlite 2026
+ready port=4451 pid=66088 at=12:23:41
+ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+file:///C:/GithubCopilot/copilot-worktrees/ai-native-erp/lingshf-animated-disco/docs/demo/v0.26.0/scripts/capture-v0.26.0.mjs:164
+  if (!condition) throw new Error(`assertion failed: ${message}`);
+                        ^
+
+Error: assertion failed: zh-red-1440 tax settings: HTTP 400 {"code":"INVALID_REQUEST","messageKey":"api.error.invalidRequest","params":{"reason":"TAX_SETTLEMENT_ACCOUNT_INVALID"},"fieldErrors":[{"path":"settlementAccount","messageKey":"api.error.taxSettlement.accountInvalid"}],"requestId":"f97402ee-e650-494a-8bee-d453164b8052","retryable":false}
+    at must (file:///C:/GithubCopilot/copilot-worktrees/ai-native-erp/lingshf-animated-disco/docs/demo/v0.26.0/scripts/capture-v0.26.0.mjs:164:25)
+    at taxInterpretHint (file:///C:/GithubCopilot/copilot-worktrees/ai-native-erp/lingshf-animated-disco/docs/demo/v0.26.0/scripts/capture-v0.26.0.mjs:130:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async inPage (file:///C:/GithubCopilot/copilot-worktrees/ai-native-erp/lingshf-animated-disco/docs/demo/v0.26.0/scripts/capture-v0.26.0.mjs:68:7)
+    at async file:///C:/GithubCopilot/copilot-worktrees/ai-native-erp/lingshf-animated-disco/docs/demo/v0.26.0/scripts/capture-v0.26.0.mjs:47:5
+
+Node.js v26.13.0
+port 4451 released
