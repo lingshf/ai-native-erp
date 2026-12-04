@@ -1,0 +1,11 @@
+day=2026-12-04 start=2026-12-04 06:37:10 -08:00
+web-dist: ok C:\GithubCopilot\demo25-app\packages\web\dist\index.html dist-index=2026-12-04T14:32:26.0000000Z head-commit=2026-12-04T14:27:00.0000000Z
+demo-account-path=C:\Users\shaoling\AppData\Local\Temp\erp-demo-bd0cf25f-199a-4b34-8f1b-2a92f9f81141
+prepared C:\Users\shaoling\AppData\Local\Temp\erp-demo-bd0cf25f-199a-4b34-8f1b-2a92f9f81141\demo.sqlite 2026
+ready port=4431 pid=16196 at=06:37:25
+ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+capture skipped (dry-run)
+port 4431 released
+exit=0

@@ -1,0 +1,14 @@
+fetch-deps: worktree=C:\GithubCopilot\demo25-app head=2d4b97c1acaad9320f4f3b05e7f29bc2b54be8f0
+fetch-deps: manifest ok: commit=2d4b97c1acaad9320f4f3b05e7f29bc2b54be8f0 lockSha256=e742985925f6721b1b757148ea20db508bb09e58bcd4079d0b10dd31006b2029 platform=win32 arch=x64 abi=147 archiveSha256=992a760a13b01e0e999f4b7d20f0ee35ab7d737e2eda4a0e0df7e28dab18e148
+fetch-deps: manifest run=47354757137 event=workflow_dispatch toolCommit=2d4b97c1acaad9320f4f3b05e7f29bc2b54be8f0 files=11914 bytes=173432295
+fetch-deps: excluded non-ASCII paths (D682): 1
+fetch-deps:   node_modules/@fastify/send/test/fixtures/snow ☃
+fetch-deps: members ok: 13207
+fetch-deps: moved node_modules and packages/web/dist into C:\GithubCopilot\demo25-app
+fetch-deps: link node_modules/@erp/core -> C:\GithubCopilot\demo25-app\packages\core
+fetch-deps: link node_modules/@erp/infra -> C:\GithubCopilot\demo25-app\packages\infra
+fetch-deps: link node_modules/@erp/web -> C:\GithubCopilot\demo25-app\packages\web
+fetch-deps: git status --porcelain empty, HEAD unchanged
+fetch-deps: better-sqlite3 loaded from C:\GithubCopilot\demo25-app\node_modules\better-sqlite3\lib\index.js, in-memory sqlite 3.53.4
+fetch-deps: PASS exit=0
+exit=0
