@@ -1,19 +1,14 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { refetchFirstPage } from "../fx/fx-api.ts";
 import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
 import { Field } from "./field.tsx";
 import type { Money } from "./line-table.tsx";
-import { type PreviewPage, PreviewResult } from "./preview-result.tsx";
-import { type Scope, keys, postConfirm, postPreview, reasonOf } from "./revaluation-api.ts";
+import { PreviewResult } from "./preview-result.tsx";
+import type { Scope } from "./revaluation-api.ts";
 import { Outcome } from "./outcome.tsx";
 import { Problem, fieldText } from "./revaluation-problem.tsx";
-import { useAction } from "./use-action.ts";
+import { type Choice, useRevaluationRun } from "./use-revaluation-run.ts";
 
 export const scopes: readonly Scope[] = ["items", "cash", "gl"];
 type Props = { t: FxRevaluationText; company: string; money: Money };
-
-type Choice = { scope: Scope; date: string };
 
 /** Scope and day (both in the address) and [Preview]. */
 function RunControls({
@@ -86,38 +81,9 @@ export function RunSection({
   date,
   onChange,
 }: Props & Choice & { onChange: (next: Choice) => void }) {
-  const client = useQueryClient();
-  const [shown, setShown] = useState<(Choice & PreviewPage) | null>(null);
-  const [confirmed, setConfirmed] = useState<string | null>(null);
-  const { busy, failure, act, retry } = useAction();
-  const page = shown?.scope === scope && shown.date === date ? shown : null;
+  const { busy, failure, retry, page, confirmed, runPreview, nextPage, confirm } =
+    useRevaluationRun(company, { scope, date });
   const preview = page?.preview ?? null;
-  const input = { scope, revaluationDate: date };
-  const runPreview = () =>
-    act(
-      () => postPreview(company, input),
-      (next) => {
-        setShown({ scope, date, preview: next, offset: 0 });
-        setConfirmed(null);
-      },
-    );
-  /** D828: a changed plan (FX_RATE_STALE) drops the pages; [Preview] starts again at page 1. */
-  const nextPage = ({ preview: { fingerprint, objects }, offset }: PreviewPage, cursor: string) =>
-    act(
-      () => postPreview(company, { ...input, cursor, fingerprint }),
-      (next) => setShown({ scope, date, preview: next, offset: offset + objects.length }),
-      (error) => reasonOf(error) === "FX_RATE_STALE" && setShown(null),
-    );
-  const confirm = (fingerprint: string) =>
-    act(
-      () => postConfirm(company, { ...input, fingerprint }),
-      (receipt) => {
-        setShown(null);
-        setConfirmed(receipt.runId);
-        void refetchFirstPage(client, keys.runs(company));
-      },
-      (error) => reasonOf(error) === "FX_RATE_STALE" && setShown(null),
-    );
   return (
     <section aria-labelledby="fxr-run">
       <h2 id="fxr-run">{t("fx.run")}</h2>
