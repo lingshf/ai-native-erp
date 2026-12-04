@@ -13,6 +13,7 @@ type DemoAnswer = { readonly text: string; readonly principles: string };
 /** A decimal string as integer units at its own scale; `"1130.00"` → 113000n. */
 const units = (amount: string) => BigInt(amount.replace(".", ""));
 const decimals = (amount: string) => amount.split(".")[1]?.length ?? 0;
+export { units as demoMinorUnits, decimals as demoScale };
 
 /** Integer units back to a decimal string with thousands separators; 113000n, 2 → "1,130.00". */
 export function demoGrouped(value: bigint, scale: number): string {

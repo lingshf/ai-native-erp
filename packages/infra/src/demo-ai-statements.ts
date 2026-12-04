@@ -1,0 +1,72 @@
+import type { StatementsContext } from "@erp/core/application";
+import type { DemoLanguage } from "./demo-ai-scripts.ts";
+import { demoGrouped } from "./demo-ai-trade.ts";
+
+type Script = Record<DemoLanguage, { text: string; principles: string }>;
+/** The keys the template reads; `cashFlow` may be missing, and then its sentence is left out. */
+export type DemoStatementsInput = Pick<StatementsContext, "company" | "profit"> &
+  Partial<Pick<StatementsContext, "cashFlow">>;
+
+type Money = (minor: number) => string;
+const classes = ["operating", "investing", "financing"] as const;
+const classNames: Record<DemoLanguage, Record<(typeof classes)[number] | "change", string>> = {
+  zh: {
+    operating: "经营活动现金流量净额",
+    investing: "投资活动现金流量净额",
+    financing: "筹资活动现金流量净额",
+    change: "现金净增加额",
+  },
+  en: {
+    operating: "net cash from operating activities",
+    investing: "net cash from investing activities",
+    financing: "net cash from financing activities",
+    change: "net increase in cash",
+  },
+};
+
+function profitSentence(language: DemoLanguage, { profit }: DemoStatementsInput, money: Money) {
+  const month = money(profit.month);
+  if (profit.previousMonth === null)
+    return language === "zh" ? `本月利润 ${month}。` : `This month's profit is ${month}.`;
+  const previous = money(profit.previousMonth);
+  const change = money(profit.month - profit.previousMonth);
+  return language === "zh"
+    ? `本月利润 ${month}，上月 ${previous}，比上月变动 ${change}。`
+    : `This month's profit is ${month} against ${previous} last month, a change of ${change}.`;
+}
+
+function cashSentence(language: DemoLanguage, { cashFlow }: DemoStatementsInput, money: Money) {
+  if (!cashFlow) return "";
+  const nets = classes.map((key) => cashFlow[key].inflow - cashFlow[key].outflow);
+  const items = classes.map((key, i) => `${classNames[language][key]} ${money(nets[i] ?? 0)}`);
+  items.push(`${classNames[language].change} ${money(nets.reduce((sum, net) => sum + net, 0))}`);
+  return language === "zh"
+    ? `现金流量表（直接法）：${items.join("；")}。`
+    : `Cash flow statement (direct method): ${items.join("; ")}.`;
+}
+
+/**
+ * FAMA-10 (D892): the demo interpretation of the statements, filled from the context's profit and
+ * cash flow classes at the company's decimal places, negatives with a true minus as in `demoVariance`;
+ * no sample number is written here.
+ */
+export function demoStatements(context: DemoStatementsInput): Script {
+  const { scale } = context.company;
+  const money: Money = (minor) => demoGrouped(BigInt(minor), scale).replace(/^-/u, "\u2212");
+  const filled = (language: DemoLanguage) =>
+    [profitSentence(language, context, money), cashSentence(language, context, money)]
+      .filter(Boolean)
+      .join(language === "zh" ? "" : " ");
+  return {
+    zh: {
+      text: `演示解读：这是演示模式的模板，只把本月报表的数字填进来，不是真实分析。${filled("zh")}利润等于本月收入减费用；资产负债表上，资产等于负债加所有者权益，本月利润会增加权益。`,
+      principles:
+        "会计原理：权责发生制——收入在赚取时、费用在发生时确认，与收付现金的时间无关；借贷记账法保证每笔凭证借贷相等，所以试算平衡。",
+    },
+    en: {
+      text: `Demo interpretation: this is a demo template with only this month's report figures filled in, not a real analysis. ${filled("en")} Profit is this month's revenue less expenses; on the balance sheet, assets equal liabilities plus equity, and this month's profit adds to equity.`,
+      principles:
+        "Accounting principles: accrual basis — revenue is recognised when earned and expenses when incurred, whenever cash moves; double entry keeps every journal's debits equal to its credits, so the trial balance agrees.",
+    },
+  };
+}

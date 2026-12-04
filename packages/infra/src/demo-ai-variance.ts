@@ -21,7 +21,7 @@ const verdicts: Record<DemoLanguage, Record<string, string>> = {
 };
 
 /** A decimal string with thousands separators and a true minus sign: "-1050.00" → "−1,050.00". */
-function grouped(amount: string): string {
+export function demoAmount(amount: string): string {
   const negative = amount.startsWith("-");
   const [whole = "0", fraction] = amount.slice(negative ? 1 : 0).split(".");
   const text = `${whole.replace(/\B(?=(\d{3})+$)/gu, ",")}${fraction ? `.${fraction}` : ""}`;
@@ -49,7 +49,7 @@ export function demoVariance(context: { readonly variances?: unknown }): Script 
     variances
       .map(
         ({ kind, amount, verdict }) =>
-          `${names[language][kind] ?? kind} ${grouped(amount)}${open}${verdicts[language][verdict] ?? verdict}${close}`,
+          `${names[language][kind] ?? kind} ${demoAmount(amount)}${open}${verdicts[language][verdict] ?? verdict}${close}`,
       )
       .join(language === "zh" ? "；" : "; ");
   return {
