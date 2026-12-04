@@ -61,6 +61,10 @@
 | AI-09 `close` | `interpret` | 同 AI-04 | 月份与期间状态；确定性清单（`priorPeriods`、`drafts`、`queue` 三项的计数，`priorPeriods` 另带最早阻断前期月份，与计数同一条件，D867）。**不发**深链、凭证、队列内容（D867） | 3 行 |
 | AI-12 `taxStatement` | `interpret` | 同 AI-04 | 税期与状态（未结算 / 已结算）；会计币种代码与以下十进制字符串（公司小数位）：`outputTax`、`inputTax`、`amount`（= 销项 − 进项，负数为留抵）、`creditOffset`（本次消耗的留抵）、`payableAfter`（结算后应缴）；按科目分组：科目代码、名称、净额、明细数；更早未结税期（升序前 12 个与总数）；旧账税明细的数与净额；当前头寸：应缴、留抵批数与留抵合计；上一张未取消的结算单 `{ taxPeriod, amount }` 或 `null`。**不发**指纹、凭证行、维度、事件 ID、发票与往来单位（D893） | 科目组 ≤ 50 |
 | AI-12 `fxRevaluation` | `interpret` | 同 AI-04 | 单次已记录运行：范围（条目 / 现金 / 总账）、重估日、会计日期、是否冲销运行及其冲销的重估日、是否已被冲销；`objectCount`、`gain`、`loss`（与运行列表同一口径，D877）；按币种：币种、行数、汇率（`rateE8`、`factor`、`validFrom`、`version`）、收益、损失；同一范围上一次未冲销原运行的 `{ revaluationDate, gain, loss }` 或 `null`。**不发**对象 ID、未结项、往来单位、凭证（D893） | 币种 ≤ 20 |
+| AI-13 意图（扩） | `intent` | 同 AI-02 | 与 AI-02 行**完全相同**，不加键；模型看不到未结项，核销分配由服务端确定性完成（D906） | 同 AI-02 |
+| FAMA-11 `statements`（扩） | `interpret` | 同 AI-04 | FAMA-04 行 + `cashFlow.indirect`：`basisStage`、`netIncome`、`nonOperatingPnl`、`nonCashAdjustments`、按报表分组的营运资本变化 `{ reportGroup, change }`、`operating`、`directOperating`、`difference`。**不发**科目代码与名称、凭证、往来单位（D902） | 营运资本行受报表分组上限（≤ 30） |
+| FAMA-12 `flexibleBudget` | `interpret` | 同 AI-04 | 14 项输入（请求只含输入，结果字段 400）；服务端按同一核心函数重算的弹性预算对比表（7 行 × 5 列，含有利 / 不利）与四项制造费用差异。**不发**公司名称、科目、凭证（D903） | 1 组 |
+| FAMA-13 `capitalBudget` | `interpret` | 同 AI-04 | 初始投资、折现率、各年净现金流量；服务端重算的回收期、折现回收期、净现值、现值指数、内含报酬率（`value`，或 `notApplicable` 与原因）与逐年表。**不发**公司名称、科目、凭证（D904） | 年数 ≤ 30；31 年 `invalid`，不截断 |
 
 ## 3. 界面原则（D837、D838）
 
@@ -88,6 +92,7 @@
 | AI-10 | 已保存单据的 AI 来源标记（D870） | 034 | AI-03；033 的迁移 R3 跑完；AI-09 合并并跑完 R3；没有别的迁移在途（D685） | 改四类单据的契约、存储与录入页；不与贸易单据或凭证存储的切片并行 |
 | AI-11 | 意图扩展：盘点表候选“填入盘点（不提交）”，提交与审批仍由用户在盘点页完成（D881） | 无 | AI-07（已合并） | 改意图与交接、盘点录入；与 FAMA-09、AI-12 只共用演示脚本表（只追加） |
 | AI-12 | 解读扩展：税结算单（`taxStatement`）与已记录的外币重估运行（`fxRevaluation`），只读（D893、D894） | 无 | AI-04（已合并）、FX-13b（已合并，共用运行合计口径） | 改税页结算区与重估页历史区；与 AI-11、FAMA-10 只共用演示脚本表与解读注册（只追加） |
+| AI-13 | 意图扩展：付款、收款 → 核销候选“填入核销（不保存）”，服务端按到期日确定性分配（D906） | 无 | AI-08、AI-11（均已合并） | 改意图与交接、核销页接收；与 FAMA-11..13 只共用演示脚本表（只追加） |
 
 **合并顺序（共用文件）**：AI-01 → AI-02 → AI-04，依次 rebase 在前一个之上。三者共用 `infra/src/main.ts`、`ai-composition.ts`、`copilot-ai-session.ts`、`demo-ai.ts` 与 `demo-ai-scripts.ts`（脚本表）、`ui/ai-labels.ts`；AI-02 与 AI-04 另共用注册文件 `infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`。三者可以并行开发，但合并严格按此顺序；FAMA-01 在 AI-01 之后合并。
 
@@ -571,6 +576,84 @@ PR 正文贴表中每一项 base 与 head 的原始 p95。
 **测试**：core 单元测试（抽出的税读取与 `planStatement` 结果相同、两个上下文构造）；`aiHttpFixture` HTTP 测试（验收 1–6，新文件 `infra/test/http/ai-interpret-tax-fx.test.ts`，≤ 20 s）；GUI 慢测一个用例（验收 6，≤ 60 s，权重只叠加新键，D821）；Bench 两个场景（验收 8）。
 
 **打包**：税路由、重估路由各 ≤ +200 B；首屏与共用解读面板 ±0（D454、D815）；其余 ±0。**迁移**：不加。**R3**：需要（界面，D838）：税页与重估页各拍候选、演示、不可用；各加教学模式关闭一张；税页未选税期的禁用按钮一张。
+
+### AI-13 意图扩展：付款与收款（S39）
+
+**来由**：AI-07 对付款、收款提示返回 `unsupported`（`aiIntentRedirects.settlement`，指向核销页的 ✦ AI 建议核销）；用户仍要先进核销页、选往来单位与金额才能用 AI。AI-08（核销建议）与 AI-11（同一意图端点的候选扩展）都已合并，可以让命令栏一句话起草核销单，仍由用户在核销页预览与保存。见 [S39](S39.md) 第 4 项（D901）。
+
+**设计**，见 D906：
+- **新候选 `settlement`**：载荷与 AI-02 **完全相同**（§2.1 AI-13 行），模型看不到未结项与余额。模型只给 `side`（付款 → AP、收款 → AR）、`party`（上下文中的往来单位代码）、`currency`（可空 = 公司会计币种）、`amount`（正数，十进制字符串）与可选的单号 `refs`（`externalNo`，≤ 10 个，按模型给出的顺序；11 个按 AI-02 现有的“模型输出无效”路径返回，不读库）；不给日期、汇率、`itemId`、折扣。
+- **服务端确定性分配**（规则唯一，无模式开关）：
+  - 读未结项：复用 `tradeDocs.openItems(company, { side, party, currency, status: "open", limit: 51 })`（`application/trade-documents.ts:1202`，内部即 AI-08 `readSettlementMatchContext` 所用的 `openItemPage`，同一排序：到期日升序，再按 `itemId`），一次读取，与该往来单位的未结项总数无关。
+  - **读库前校验**（任一失败即返回，不读未结项、不调用预览）：
+    - `refs` 去重规则：**重复即拒绝**，不静默去重——同一单号出现两次 → `invalid`（路径为第二次出现的 `refs[j]`，“单号重复”）；
+    - `amount` 必须 > 0（0 或负数 → `invalid`，路径 `amount`）；小数位不超过币种小数位（币种取 `currency` 或公司会计币种的现有币种定义；超出 → `invalid`，路径 `amount`，“金额精度超过币种小数位”），用 `parseMinor` 解析，不做舍入。
+  - **给了 `refs`**：核销行按 `refs` 的给出顺序（不是到期日顺序）。每个单号须恰好对应读到的前 50 项中的一个未结项：读取不足 51 项（已读全）而找不到 → `invalid`（`refs[i]`，“不是该往来单位的未结单据”）；读到第 51 项（未读全）而前 50 项中找不到 → `invalid`（`refs[i]`，“该单据不在前 50 个未结项中，请在核销页用 ✦ AI 建议核销”）；同一单号对应多个未结项 → `invalid`（`refs[i]`，“单号对应多个未结项”）。**所选单据合计不足**：金额 > 所选单据未结合计 → `invalid`（`amount`，“金额超过所选单据的未结合计 X”），**不用未选单据凑金额**。
+  - **未给 `refs`**：按读取顺序（到期日升序，再按 `itemId`）。
+  - 依次全额核销，最后一项可部分核销，`takeDiscount: false`。
+  - **超限拒绝，不截断**（D900）：只在**分配需要第 51 项**时拒绝——前 50 项合计 < 金额且读取有第 51 项 → `invalid`（路径 `amount`，“范围过大，请在核销页用 ✦ AI 建议核销”）；有 51 个以上未结项但前 50 项已够金额时正常给候选。金额 > 全部未结合计（读取不足 51 项）→ `invalid`（路径 `amount`，“金额超过该往来单位的未结合计”）；没有未结项 → `invalid`（路径 `party`）。
+  - 以上读库后的拒绝都**不调用预览**。
+  - 日期：`accountingDate`、`documentDate`、`taxDate` 都取意图日期（与 AI-03 发票候选相同）；汇率不由 AI 给：外币候选按现有预览取当日汇率，缺汇率时预览的原因码原样进入问题列表。
+  - 用服务端 `tools.id()` 生成的预览用 `paymentId` 调用现有只读 `previewSettlement`（与 AI-08 同一绑定），错误经 `previewIssue` 原样映射；候选响应带 `previewOnly: ["paymentId"]`，交接时不带。
+- **候选响应**：`{ status: "candidate", kind: "settlement", target: { page: "tradeSettlements" }, command（不含 paymentId）, preview, explanation }`；候选卡片表格列出单号、到期日、未结额、本次核销额（部分核销标“部分”文字），合计与金额一行。
+- **`unsupported` 调整**：`aiIntentRedirects` 删去 `settlement` 一项（D889 先例），新增 `settlementWorkflow`：冲销、取消、过账、保存类提示（“冲销这笔收款”“保存核销”等）返回 `unsupported`，原因“核销的保存与冲销请在核销页操作，AI 不代办”（中英）。
+- **交接**：`web/src/ai-handoff.ts` 加页面 `tradeSettlements`：`{ company, page: "tradeSettlements", command: Omit<TradeSettlementCommandDto, "paymentId"> }`。候选卡片按钮“填入核销（不保存）”，转到核销页。核销页只在有待取的交接时懒加载新块 `trade-settlements/settlement-ai-fill.tsx`：生成新的 `paymentId`（UUID），按现有 `use-settlement-draft` 打开录入，显示“由 AI 填写”提示；当前草稿已有核销行时先确认“用 AI 候选替换当前核销草稿？”，取消则保留原草稿、丢弃交接。不自动预览、不自动保存；离开守卫同 AI-02 AC11。
+- **不改** `contracts/trade-documents.ts`（共享块 `_trade-documents.js` 被 14 个模块加载，D899）；交接类型在 `ai-handoff.ts` 中由现有 DTO 类型派生（只用类型，不增运行时代码）。不加 AI-10 来源标记（核销不在 D870 范围），不加迁移。
+- **演示脚本**（`demoIntentScripts` 只追加，放在 AI-07 的付款、收款 `unsupported` 规则所在位置并替换它）：`冲销|撤销|保存核销|reverse|cancel` 且含付款、收款词 → `unsupported`（`settlementWorkflow`）；`收款|receipt|receive` → AR、上下文第一个 AR 往来单位、语句中第一个数字为金额、语句中 `INV-\S+` 形式的词为 `refs`；`付款|pay(ment)?` → AP 同理。`aiIntentDemoExamples` 中英各加一条“收到客户 C 货款 2,000” / “Received 2,000 from customer C”。
+
+**工具输入边界**（D900）：意图请求不变（`prompt` 1–4,000 字）。模型输出：`refs` 0–10 个、不得重复；`amount` > 0、小数位 ≤ 币种小数位、≤ 所选（或全部已读）未结合计。服务端读取上限 50 项 + 1 项探测，只在需要第 51 项时**拒绝**，不截断。每条上下限的 N / N+1 见验收 3。发送：与 AI-02 相同；不发送：未结项、余额、单据金额。
+
+**冲突域**：
+- core：`domain/ai-intent.ts`（输出加 `settlement`）、`application/ai-intent.ts`（`AiIntentReads` 加 `settlementItems`、`settlementPreview`，只追加分支）、`application/ai-intent-candidates.ts`（只追加）、新 `application/ai-intent-settlement.ts`（分配函数）、`contracts/ai-intent.ts`（结果联合、`aiIntentRedirects`、示例）；
+- infra：`ai-composition.ts` 的 `executorAiReads`（`intent.settlementItems`、`intent.settlementPreview`，复用 Worker 已有的 `tradeDocs.openItems`、`tradeDocs.previewSettlement` 绑定（`workers/executor.ts`），**不改** `entry.ts`/`executor.ts`）、`infra/test/support/ai-http.ts`（接上同一读取）、`demo-ai-scripts.ts`（只追加 / 替换 AI-07 的付款收款一条）；
+- web：`web/src/ai-command/*`（候选卡片）、`web/src/ai-handoff.ts`、`web/src/TradeSettlements.tsx`（只加交接检查与懒加载）、新 `trade-settlements/settlement-ai-fill.tsx`、`ui/ai-labels.ts`（只追加）；
+- 不碰：核销保存、冲销的写路径与契约，`contracts/trade-documents.ts`，AI-08 的 `match` 模式，解读注册，迁移。与 FAMA-11..13 只共用 `demo-ai-scripts.ts` 与权重表（只追加，后合并者 rebase）。
+
+**手算夹具**（测试自建公司，CNY，2 位小数；不读真实旧账）：客户 C（AR）；发票 INV-1 含税 1,130.00 到期 1 月 10 日、INV-2 2,260.00 到期 1 月 20 日、INV-3 565.00 到期 2 月 5 日；意图日期 1 月 31 日。
+
+**验收标准**
+1. **载荷不变**（`aiHttpFixture`）：付款、收款意图交给假适配器的上下文与 §2.1 AI-02 行逐键相等，不含任何未结项字段。
+2. **分配与手算常数**（演示适配器）：
+   - “收到客户 C 货款 2,000” → INV-1 1,130.00（全额）、INV-2 870.00（部分），合计 2,000.00，日期都为 1 月 31 日，`takeDiscount: false`；
+   - 假适配器给 `refs: ["INV-3", "INV-1"]`、金额 1,000 → INV-3 565.00、INV-1 435.00（部分），按 `refs` 顺序而非到期日；
+   - 常数是独立断言，不由预览推出。
+   - **正对照：业务字段逐字段等同**（D908）：把候选 `command` 补上一个新 UUID v4 `paymentId`（与候选内部预览所用的不同，模拟交接后核销页的行为）后直接 `POST /api/v1/trade/settlements/preview`。新预览与候选预览比较以下业务字段，逐字段相等：
+     - 金额：`gross`、`cash`、`discount`；
+     - 所核销单据及其分配：`allocations[]` 逐行的 `itemId`、`revision`、`gross`、`net`、`tax`、`discount`、`cash`、`discountAvailable`、`discountDate`、`settledGross`、`remainingGross`、`remainingNet`、`remainingTax` 与 `segments`；
+     - 凭证计划：`journal` 的 `company`、`currency`、`scale`、`date`、`documentDate`、`taxDate`、`memo`（含对方往来单位）、`operation`、`originalId`，以及 `journals[]` 逐张的 `kind`、`role`、`debit`、`credit` 和 `lines[]` 逐行的科目、借方、贷方、维度（含对方）、外币字段等全部行字段；
+     - 外币：有 `fx` 时整体相等（本例 CNY，两边都没有 `fx`）。
+   - **排除在比较之外**：由 `paymentId` 派生的 `fingerprint`、`journal.draftId`（凭证 ID）、`journal.sourceRef`。另用一条断言验证它们绑定新的 `paymentId`：`journal.draftId` 等于新 `paymentId`，`journal.sourceRef` 等于 `TRADE-PAY:<新 paymentId>`，`fingerprint` 与候选预览不同（随 `paymentId` 变化）。比较用“删去这三项后的整体对象深相等”实现，不逐个挑选字段，以免漏比新增的业务字段。
+   - 交接继续由核销页生成新 UUID，不复用预览用的 `paymentId`；不改核销核心（`previewSettlement`、`settlementDraft`、指纹算法）。
+3. **边界**（每条一对 N / N+1，`aiHttpFixture` 记录读取与预览调用次数；“不读库”= 未结项读取 0 次，“不预览”= 预览 0 次）：
+   - `refs` 个数：10 个（各不相同，都在前 50 项）→ 候选 10 行，按 `refs` 顺序；11 个 → 模型输出无效路径，不读库、不预览。
+   - `refs` 重复：`["INV-1", "INV-2"]` → 候选；`["INV-1", "INV-1"]` → `invalid`（`refs[1]`，单号重复），不读库、不预览。
+   - 所选单据合计：`refs: ["INV-3"]`，金额 565.00 → 候选只有 INV-3 565.00；565.01 → `invalid`（`amount`，超过所选单据未结合计 565.00），不用 INV-1、INV-2 凑，不预览。
+   - 金额下限：0.01 → 候选（INV-1 部分 0.01）；0 与 −1 → `invalid`（`amount`），不读库、不预览。
+   - 币种精度：CNY 2 位，`1.00` → 候选；`1.001` → `invalid`（`amount`，精度超限），不读库、不预览；另以 0 位小数币种（夹具加一个 JPY 往来单位）`1` / `1.5` 各一条。
+   - 金额上限：3,955.00 → 三张全额；3,955.01 → `invalid`（`amount`，超过未结合计 3,955.00），不预览。
+   - 读取上限：50 张发票、金额等于全部合计 → 候选 50 行；51 张、金额需要第 51 张 → `invalid`（范围过大），不返回部分候选、不预览；51 张、前 50 张已够金额 → 正常候选（不误伤）。
+   - `refs` 指向第 51 张 → `invalid`（`refs[0]`，不在前 50 项）；指向已核销完的单号（读取不足 51 项）→ `invalid`（`refs[0]`，不是未结单据）。
+4. **预览错误原样**：往来单位不可用于该侧、外币缺当日汇率两例，问题列表原因码与直接预览相同。
+5. **不代办**：“冲销这笔收款”“保存核销”中英各一条返回 `unsupported`（`settlementWorkflow`），不调用读取与预览；AI-07 验收 4 的付款、收款部分改由本条与验收 2 覆盖（D889 先例，在 PR 中注明并更新原测试断言）。
+6. **交接**（GUI 慢测，生产服务器，`AI_PROVIDER=demo`）：命令栏 → “填入核销（不保存）” → 核销页录入已有 C、AR、两行与金额，“由 AI 填写”可见，`paymentId` 为新值；已有带行草稿时出现替换确认，取消后原草稿不变；正常进入核销页（无交接）时网络记录中**没有** `settlement-ai-fill` 块。零写入：从提交语句到填入完成，全表哈希 + 单独连接的 `data_version` 不变；随后由测试点“过账”作正对照。
+7. **零写入**（`aiHttpFixture`）：候选、`invalid`、`unsupported` 各一次，全表哈希 + `total_changes()` 不变。
+8. **键盘、双语、主题**：候选卡片表格与按钮 Tab 可达、Enter 触发；“部分”用文字标出；中英、红绿。
+9. **性能**：AI-02 意图 Bench 加一个场景：一个往来单位 10,000 个未结项（生产 Worker 接线、假适配器，含读取与预览），p95 ≤ 1,000 ms；`previewSettlement` 现有基准 head ≤ 同次 base × 1.1 + 50 ms。
+10. **生产接线**：`executorAiReads` 一条测试证明两个新读取绑定到 Worker；验收 6 在生产服务器上走通。
+
+**测试**：core 单元测试（分配函数：全额、部分、`refs` 顺序、重复、所选合计不足、精度、边界 50/51 与“51 项但前 50 项已够”、超额）；`aiHttpFixture` HTTP 测试（验收 1–5、7）；GUI 慢测一个用例（≤ 60 s，权重只叠加新键，D821）；Bench 场景（验收 9）。
+
+**预期 bundle 增长**（base `99e0fdd`，本地 masked gzip-9；Linux 为准）：
+
+| 项 | 预算 |
+| --- | --- |
+| 首屏 | ±0 |
+| 受影响路由 | 命令栏块 ≤ +700 B（base 19,039 B；新卡片表格）；`src/TradeSettlements.tsx` ≤ +500 B（base 26,441 B；首次静态引入 `_ai-handoff.js` 188 B 与交接检查） |
+| 共用解读面板与 `InterpretButton` | 不适用（不用解读） |
+| 共享契约块 | 不改 `contracts/trade-documents.ts`，`_trade-documents.js` ±0；`_ai-handoff.js` 被 5 个模块加载（`_ai-fill`、命令栏、盘点、Segments、Variance），只加类型时应为 0，若变化每个 ≤ +80 B，超出停下报 TL |
+| 自动加载的闭包 | 新懒块 `settlement-ai-fill` ≤ 2,048 B，只在有待取交接时加载；正常进入核销页不下载（验收 6） |
+
+**迁移**：不加。**R3**：需要（界面）：中、英各一张核销候选卡（含部分核销）、一张已填入的核销录入（“由 AI 填写”）、一张 `settlementWorkflow` 的 `unsupported`、一张“范围过大”的 `invalid`；红绿主题各一张候选卡。
 
 ## 6. 不在范围
 
