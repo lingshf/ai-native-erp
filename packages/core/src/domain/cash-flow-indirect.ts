@@ -3,7 +3,9 @@
 // to zero, so its non-operating lines are added back; a voucher with cash leaves exactly its
 // operating lines, which is the direct-method amount whenever the voucher is classified. The
 // difference therefore equals the operating lines of the unclassified vouchers and nothing else.
-import type { CashFlowLine } from "./cash-flow.ts";
+// The vouchers without cash are not read: their non-operating lines are the month's non-operating
+// activity less the cash vouchers' non-operating lines, which the direct method already reads.
+import type { CashFlowLine, CashFlowVoucher } from "./cash-flow.ts";
 import { reportGroups, type CashFlowClass, type ReportGroup } from "./master-data.ts";
 import { reportMinor, sum } from "./report-measures.ts";
 import type { ReportRow, TrialStage } from "./reports.ts";
@@ -14,8 +16,6 @@ export interface IndirectBasis {
   readonly stage: IndirectBasisStage;
   /** The basis stage's rows; their debit and credit never include closing journals. */
   readonly rows: readonly ReportRow[];
-  /** The basis stage's posted vouchers without a cash line, summed per account. */
-  readonly nonCashLines: readonly CashFlowLine[];
 }
 export interface WorkingCapitalChange {
   readonly reportGroup: ReportGroup;
@@ -61,8 +61,10 @@ export function workingCapitalChanges(
   });
 }
 
+/** Closing journals never touch cash, so the report stage's cash vouchers are the basis stage's. */
 export function buildIndirectCashFlow(
   basis: IndirectBasis,
+  cashVouchers: readonly CashFlowVoucher[],
   classOf: ClassOf,
   netIncome: number,
   directOperating: number,
@@ -72,8 +74,10 @@ export function buildIndirectCashFlow(
       .filter((row) => isProfitOrLoss(row) && isNonOperating(classOf(row.code)))
       .map(netCredit),
   );
-  const nonCashAdjustments = sum(
-    basis.nonCashLines.filter((line) => isNonOperating(classOf(line.account))).map(netCredit),
+  const cashLines = cashVouchers.flatMap((voucher) => voucher.lines);
+  const nonCashAdjustments = reportMinor(
+    sum(basis.rows.filter((row) => isNonOperating(classOf(row.code))).map(netCredit)) -
+      sum(cashLines.filter((line) => isNonOperating(classOf(line.account))).map(netCredit)),
   );
   const workingCapital = workingCapitalChanges(basis.rows, classOf);
   const operating = sum([

@@ -125,3 +125,21 @@ it("returns scope_too_large over 30 groups or 64 KB without calling the adapter"
   expect(await fits.interpret(request)).toEqual({ status: "answer", text: "Synthetic answer" });
   expect(calls).toBe(1);
 });
+
+// FAMA-11 (D902) AC9: reading the cash flow statement (with its indirect method) and interpreting it
+// once each writes nothing.
+it("reads the indirect cash flow and interprets it without writing (FAMA-11 AC9)", async () => {
+  const demo = await aiHttpFixture(new DemoAiAdapter(), "demo");
+  fixture = demo;
+  await postTwoMonths(demo);
+  await expectNoWritesTo(demo.filename, async () => {
+    const query = "company=AI&month=2026-02&stage=adjusted";
+    const response = await fetch(`${demo.base}/api/v1/reports/cash-flow?${query}`);
+    expect(response.status).toBe(200);
+    const { cashFlow } = await response.json();
+    expect(cashFlow.indirect).toMatchObject({ operating: -300000, difference: 0 });
+    const answer = await askInterpret(demo, interpretBody());
+    expect(answer.status === "answer" && answer.text).toContain("间接法");
+    expect(answer.status === "answer" && answer.text).not.toContain("会计原理");
+  });
+});

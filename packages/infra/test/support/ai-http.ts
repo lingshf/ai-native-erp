@@ -13,6 +13,7 @@ import {
   JournalService,
   MasterDataService,
   PeriodCloseService,
+  ReportService,
   TradeDocumentService,
   TradeMasterService,
   TradeQuoteService,
@@ -111,6 +112,8 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     // AI-12 (D893, D894): the deterministic endpoints the tax and revaluation interpretations match.
     tax: new TaxSettlementService(store, journals, journalTools),
     fxRevaluation: new FxRevaluationService(store, journals, journalTools),
+    // FAMA-11 (D902) AC9: the report the statements interpretation explains, read in the same check.
+    reports: new ReportService(store),
     ...(aiProvider ? { aiProvider } : {}),
   });
   const base = await api.listen();

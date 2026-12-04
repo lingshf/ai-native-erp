@@ -4,6 +4,7 @@ import { DemoAiAdapter } from "../../src/demo-ai.ts";
 import { aiHttpFixture } from "../support/ai-http.ts";
 import { copilotPort, recordingPort, type AiCall } from "../support/ai-intent.ts";
 import { askInterpret, interpretBody, postTwoMonths } from "../support/ai-interpret.ts";
+import { httpCall, postStep } from "../support/textbook-http.ts";
 
 // AI-04 AC1/AC2 (D832 §2.1 AI-04 and FAMA-04 rows, D836, D852): exactly this leaves for the model,
 // in both modes.
@@ -123,4 +124,57 @@ it("sends null for the previous month when the ledger has no period before", asy
       indirect: { basisStage: "adjusted", operating: 500000, difference: 0 },
     },
   });
+}, 60_000);
+
+// FAMA-11 (D902) AC5: 60 operating balance sheet accounts in 6 report groups leave as 6 working
+// capital rows, never as account codes.
+const workingCapitalGroups = [
+  ["receivables", "ASSET"],
+  ["inventory", "ASSET"],
+  ["prepayments", "ASSET"],
+  ["otherAssets", "ASSET"],
+  ["payables", "LIABILITY"],
+  ["taxLiabilities", "LIABILITY"],
+] as const;
+const sixtyCodes = workingCapitalGroups.flatMap((_, group) =>
+  Array.from({ length: 10 }, (_, n) => `9${group + 1}0${n}`),
+);
+
+it("sends one working capital row per report group for 60 accounts, with no account code (AC5)", async () => {
+  const { target, adapter } = await ledger("demo");
+  const call = httpCall(target.base);
+  for (const [index, code] of sixtyCodes.entries()) {
+    const [reportGroup, category] = workingCapitalGroups[Math.floor(index / 10)] ?? [];
+    await call("POST", "/api/v1/accounts", {
+      ...{
+        company: "AI",
+        revision: 0,
+        code,
+        name: `Working capital ${code}`,
+        category,
+        reportGroup,
+      },
+      ...{ normalSide: category === "ASSET" ? "DEBIT" : "CREDIT", purpose: "general" },
+      ...{ controlModule: null, contraOf: null, manualAllowed: true, active: true },
+    });
+  }
+  const lines = sixtyCodes.map((code, index) =>
+    index < 40
+      ? { account: code, debit: "1.00", credit: "0" }
+      : { account: code, debit: "0", credit: "1.00" },
+  );
+  lines.push({ account: "4000", debit: "0", credit: "20.00" });
+  const description = "Sixty accounts";
+  await postStep(call, "AI", { id: "WC", date: "2026-02-20", description, kind: "normal", lines });
+  await askInterpret(target, interpretBody());
+  const call0 = adapter.calls.at(-1);
+  const context = call0?.mode === "interpret" ? call0.context : undefined;
+  expect(context?.cashFlow?.indirect?.workingCapital).toEqual(
+    workingCapitalGroups.map(([reportGroup, category]) => ({
+      reportGroup,
+      change: category === "ASSET" ? -1000 : 1000,
+    })),
+  );
+  const sent = JSON.stringify(context);
+  for (const code of sixtyCodes) expect(sent).not.toContain(code);
 }, 60_000);

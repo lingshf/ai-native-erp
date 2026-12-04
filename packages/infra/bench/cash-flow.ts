@@ -24,6 +24,16 @@ type CashFlow = ReportDto["cashFlow"];
 function assertStatement(cashFlow: CashFlow) {
   if (cashFlow.classes.length !== 3 || cashFlow.change === 0)
     throw new Error("Cash flow benchmark returned an invalid statement");
+  // FAMA-11 (D902): post-closing reconciles on the adjusted basis; the two methods differ only by
+  // the unclassified vouchers.
+  const { indirect, unclassified } = cashFlow;
+  if (
+    indirect.basisStage !== "adjusted" ||
+    indirect.operating - indirect.directOperating !== indirect.difference
+  )
+    throw new Error("Cash flow benchmark returned an invalid indirect method");
+  if (unclassified.count === 0 && indirect.difference !== 0)
+    throw new Error("Cash flow benchmark's indirect method differs with nothing unclassified");
 }
 
 /** Times `read` over warmups + samples and returns the sorted percentiles and the first result. */

@@ -4,7 +4,6 @@ import {
   reportCheck,
   withCashFlow,
   type CashFlowVoucher,
-  type CashFlowLine,
   type IndirectBasisStage,
   checkedReportSnapshot,
   checkedCode,
@@ -40,13 +39,6 @@ export interface ReportRepository {
     stage: TrialStage,
     watermark?: number,
   ): Promise<readonly CashFlowVoucher[]>;
-  /** FAMA-11: the month's posted vouchers without cash, excluding closing journals, per account. */
-  cashFlowNonCashLines(
-    company: string,
-    month: string,
-    stage: IndirectBasisStage,
-    watermark?: number,
-  ): Promise<readonly CashFlowLine[]>;
   ledgerPage(
     company: string,
     account: string,
@@ -56,7 +48,7 @@ export interface ReportRepository {
 }
 /** The company reports for one stage; post-closing income still comes from the adjusted stage. */
 export async function stageReport(
-  repo: Pick<ReportRepository, "reportBalances" | "cashFlowVouchers" | "cashFlowNonCashLines">,
+  repo: Pick<ReportRepository, "reportBalances" | "cashFlowVouchers">,
   owner: Company,
   month: string,
   stage: TrialStage,
@@ -68,27 +60,8 @@ export async function stageReport(
       ? rows
       : await repo.reportBalances(owner.code, month, incomeStage(stage), watermark);
   const vouchers = await repo.cashFlowVouchers(owner.code, month, stage, watermark);
-  const basis = await indirectBasis(
-    repo,
-    owner.code,
-    month,
-    incomeStage(stage),
-    incomeRows,
-    watermark,
-  );
+  const basis = { stage: incomeStage(stage), rows: incomeRows };
   return withCashFlow(buildReports(owner, month, stage, rows, incomeRows), rows, vouchers, basis);
-}
-/** FAMA-11: the indirect method reads the income stage, so post-closing uses the adjusted rows. */
-async function indirectBasis(
-  repo: Pick<ReportRepository, "cashFlowNonCashLines">,
-  company: string,
-  month: string,
-  stage: IndirectBasisStage,
-  rows: readonly ReportRow[],
-  watermark?: number,
-) {
-  const nonCashLines = await repo.cashFlowNonCashLines(company, month, stage, watermark);
-  return { stage, rows, nonCashLines };
 }
 /** The month's profit for a stage, from the single read its income statement uses. */
 export async function stageProfit(
@@ -154,14 +127,7 @@ export class ReportService {
       );
       const vouchers = await repo.cashFlowVouchers(company, month, stage, historical);
       const basisStage = incomeStage(stage);
-      const basis = await indirectBasis(
-        repo,
-        company,
-        month,
-        basisStage,
-        stages[basisStage],
-        historical,
-      );
+      const basis = { stage: basisStage, rows: stages[basisStage] };
       const selected = withCashFlow(
         stage === "unadjusted" ? unadjusted : stage === "postClosing" ? postClosing : adjusted,
         stages[stage],

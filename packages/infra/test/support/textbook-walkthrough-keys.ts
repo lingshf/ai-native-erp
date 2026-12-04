@@ -3,9 +3,16 @@
 // its opener. No pointer events are used anywhere in this file.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
-import { fa1ServiceCycle, fa2Merchandising, fa3Figures } from "@erp/core/textbook";
+import {
+  fa1ServiceCycle,
+  fa2Merchandising,
+  fa3Figures,
+  fa4Figures,
+  fa4IndirectCashFlow,
+} from "@erp/core/textbook";
 import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
+import { cashFlowLabel } from "../../../web/src/ui/cash-flow-labels.ts";
 import { bar, filledText, prompt, text as command } from "./ai-command-gui.ts";
 import { button, type T, visible } from "./business-events-gui.ts";
 import {
@@ -74,15 +81,18 @@ export async function draftFa1(page: Page, t: T, guard: WriteGuard, url: string)
   });
 }
 
-/** FA-3: ✦ on FA-1's adjusted January statements quotes the three cash flow nets and the change. */
-export async function interpretFa3(page: Page, guard: WriteGuard, url: string) {
-  await page.goto(url);
+/** ✦ AI 解读 on the statements page by keyboard: the answer quotes `quotes`, Esc returns focus. */
+async function interpretStatements(
+  page: Page,
+  guard: WriteGuard,
+  sample: string,
+  quotes: string[],
+) {
   const opener = button(page, "✦ AI 解读");
-  await guard.unchanged("FA-3 interpretation", async () => {
+  await guard.unchanged(`${sample} interpretation`, async () => {
     await activate(page, opener);
     const panel = interpretPanel(page, "zh");
     await activate(page, demoSend(panel, "zh"));
-    const quotes = fa3Figures(fa1ServiceCycle).map(({ value }) => money(value));
     await expectAnswer(panel, "zh", quotes, true);
     // Sending disables the button, so focus first moves back into the panel; Esc is the close.
     await tabTo(page, button(panel, interpretLabels.zh.collapse));
@@ -90,6 +100,27 @@ export async function interpretFa3(page: Page, guard: WriteGuard, url: string) {
     await panel.waitFor({ state: "detached" });
   });
   assert.ok(await isFocused(opener), "focus returns to ✦ AI 解读");
+}
+
+/** FA-3: ✦ on FA-1's adjusted January statements quotes the three cash flow nets and the change. */
+export async function interpretFa3(page: Page, guard: WriteGuard, url: string) {
+  await page.goto(url);
+  const quotes = fa3Figures(fa1ServiceCycle).map(({ value }) => money(value));
+  await interpretStatements(page, guard, "FA-3", quotes);
+}
+
+/**
+ * FAMA-11 (D902) FA-4: FA-1's cash flow view shows the supplementary note's figures, reachable by
+ * Tab, and ✦ quotes the indirect method beside the direct one. `url` opens the cash flow view.
+ */
+export async function interpretFa4(page: Page, guard: WriteGuard, url: string) {
+  await page.goto(url);
+  const note = page.getByRole("table", { name: cashFlowLabel("zh", "cashFlow.indirect") });
+  const quotes = fa4Figures(fa4IndirectCashFlow).map(({ value }) => money(value));
+  // The report page writes a negative with an ASCII hyphen; the answer uses the minus sign.
+  for (const quote of quotes)
+    await visible(note.getByText(quote.replace("\u2212", "-"), { exact: true }).first());
+  await interpretStatements(page, guard, "FA-4", quotes);
 }
 
 /** The command bar opens from "✦ 问 AI" by Tab and Enter, and Esc hands focus back to it. */

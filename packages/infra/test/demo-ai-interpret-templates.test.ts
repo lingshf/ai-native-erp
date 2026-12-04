@@ -74,7 +74,7 @@ const indirect = {
 
 describe("demoStatements indirect method", () => {
   it.each(languages)("quotes net income, each adjustment and both methods (%s)", (language) => {
-    const cashFlow = { ...statements.cashFlow!, indirect };
+    const cashFlow = statements.cashFlow && { ...statements.cashFlow, indirect };
     const { text } = demoStatements({ ...statements, cashFlow })[language];
     expect(text).toMatch(
       language === "zh" ? /间接法：净利润 4,300\.00/u : /Indirect method: net income 4,300\.00/u,

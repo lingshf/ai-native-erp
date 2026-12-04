@@ -155,6 +155,7 @@ export function withCashFlow<
   const directOperating = direct.classes.find((total) => total.cashFlowClass === "operating");
   const indirect = buildIndirectCashFlow(
     basis,
+    vouchers,
     cashFlowClassOf(basis.rows),
     report.income.month.profit,
     directOperating?.net ?? 0,

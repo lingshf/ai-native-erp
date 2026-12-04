@@ -117,7 +117,6 @@ it("drills preview amounts at the same compound pin and retries unknown close/ne
           ...withCashFlow(buildReports(company, month, "adjusted", rows), rows, [], {
             stage: "adjusted",
             rows,
-            nonCashLines: [],
           }),
           watermark: 1,
           accountRevision: 8,

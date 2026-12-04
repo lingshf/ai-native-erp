@@ -6,7 +6,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { JournalService, MasterDataService, ReportService } from "@erp/core/application";
+import {
+  JournalService,
+  MasterDataService,
+  PeriodCloseService,
+  ReportService,
+} from "@erp/core/application";
 import type { AccountInput, JournalDraft, TrialStage } from "@erp/core/domain";
 import { reportSchema } from "@erp/core/contracts";
 import { createSqliteStorage } from "../../src/storage/index.ts";
@@ -25,32 +30,16 @@ const general = {
   manualAllowed: true,
   active: true,
 } as const;
+type AccountFields = Pick<AccountInput, "category" | "reportGroup" | "cashFlowClass">;
+const account = (code: string, name: string, side: "DEBIT" | "CREDIT", fields: AccountFields) =>
+  ({ ...general, code, name, normalSide: side, ...fields }) satisfies AccountInput;
 const added: AccountInput[] = [
-  {
-    ...general,
-    code: "1002",
-    name: "Bank",
-    category: "ASSET",
-    reportGroup: "cash",
-    normalSide: "DEBIT",
-  },
-  {
-    ...general,
-    code: "1600",
-    name: "Equipment",
-    category: "ASSET",
-    reportGroup: "fixedAssets",
-    normalSide: "DEBIT",
-  },
-  {
-    ...general,
-    code: "2100",
-    name: "Short-term loan",
-    category: "LIABILITY",
-    reportGroup: "otherLiabilities",
-    normalSide: "CREDIT",
+  account("1002", "Bank", "DEBIT", { category: "ASSET", reportGroup: "cash" }),
+  account("1600", "Equipment", "DEBIT", { category: "ASSET", reportGroup: "fixedAssets" }),
+  account("2100", "Short-term loan", "CREDIT", {
+    ...{ category: "LIABILITY", reportGroup: "otherLiabilities" },
     cashFlowClass: "financing",
-  },
+  }),
 ];
 beforeEach(async () => {
   directory = await mkdtemp(join(tmpdir(), "erp-cash-flow-"));
@@ -230,4 +219,32 @@ it("round-trips the override through the account store and refuses one on a cash
     operating: [5000, 0],
     financing: [0, 0],
   });
+});
+
+// FAMA-11 (D902) AC3: a closed month reconciles on the pre-closing (adjusted) basis, and the
+// indirect method adds no reconciliation check.
+it("reads a closed month's indirect method on the adjusted basis and leaves the checks as they were", async () => {
+  const monthly = { code: "M", name: "M", currency: "CNY", scale: 2, year: 2026 } as const;
+  await master.createCompany({ ...monthly, closeMode: "monthly-teaching" });
+  const pair = (debit: string, credit: string, amount: string): Line[] => [
+    [debit, amount, ""],
+    [credit, "", amount],
+  ];
+  await post("M", "2026-01-02", pair("1000", "4000", "100.00"));
+  await post("M", "2026-01-03", pair("5000", "1200", "30.00"));
+  await post("M", "2026-01-31", pair("5000", "1200", "5.00"), "adjusting");
+  const closing = new PeriodCloseService(store, journalTools);
+  const command = { company: "M", month: "2026-01", revision: 1, commandId: randomUUID() };
+  const preview = await closing.preview(command);
+  expect(preview).toMatchObject({ action: "close", netProfit: 6500, blockers: [] });
+  await closing.confirm({ ...command, fingerprint: preview.fingerprint, confirmation: "CLOSE" });
+  const read = async (stage: TrialStage) =>
+    reportSchema.parse(await reports.report("M", "2026-01", stage));
+  const [adjusted, closed] = [await read("adjusted"), await read("postClosing")];
+  expect(adjusted.cashFlow.indirect).toMatchObject({ basisStage: "adjusted", difference: 0 });
+  expect(closed.cashFlow.indirect).toEqual(adjusted.cashFlow.indirect);
+  expect(closed.reconciliation.checks.map(({ id, pass }) => [id, pass])).toEqual(
+    ["trial", "balanceSheet", "equitySummary", "profit", "cashFlow"].map((id) => [id, true]),
+  );
+  expect(closed.reconciliation.allPass).toBe(true);
 });
