@@ -1,0 +1,49 @@
+/* FAMA-13 (D904): the capital budgeting page. Shared looks live in components.css; this only lays
+ * out the cards, the cash flow rows, the measures as a wrapping list of terms and values, and the
+ * yearly table, which scrolls in its own .grid-wrap.scroll-hint on narrow screens. */
+.capital-budgeting,
+.capital-budgeting-inputs,
+.capital-budgeting-results {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.capital-budgeting-inputs h3,
+.capital-budgeting-measures h3 {
+  margin: 0;
+}
+.capital-budgeting-flows {
+  max-inline-size: 40rem;
+}
+.capital-budgeting-flows input {
+  inline-size: 100%;
+}
+.capital-budgeting-results caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.capital-budgeting-measures {
+  display: grid;
+  gap: var(--space-3);
+}
+.capital-budgeting-measures dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+.capital-budgeting-measures dt {
+  color: var(--color-text-muted);
+}
+.capital-budgeting-measures dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.capital-budgeting-note {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  color: var(--color-text-muted);
+}

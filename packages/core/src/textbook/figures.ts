@@ -2,6 +2,7 @@
 // the sample files' constants. Pure functions, shared by the `scenario` scope and the tests.
 import type { BudgetScenario } from "./ma4-budget.ts";
 import type { FlexibleBudgetScenario } from "./ma5-flexible-budget.ts";
+import type { CapitalBudgetingScenario } from "./ma6-capital-budgeting.ts";
 import type { StandardCostScenario } from "./ma2-standard-cost.ts";
 import type { SegmentReport, SegmentScenario } from "./segment-types.ts";
 import type { TradeCycleScenario } from "./trade-types.ts";
@@ -116,4 +117,10 @@ export function ma5Figures({ expected }: FlexibleBudgetScenario): TextbookFigure
     overheadVariance: expected.overhead.total.amount,
     ...Object.fromEntries(expected.overhead.variances.map(({ kind, amount }) => [kind, amount])),
   });
+}
+
+/** MA-6: the five measures and the total present value. */
+export function ma6Figures({ expected }: CapitalBudgetingScenario): TextbookFigure[] {
+  const { presentValueTotal, npv, profitabilityIndex, payback, discountedPayback, irr } = expected;
+  return listed({ presentValueTotal, npv, profitabilityIndex, payback, discountedPayback, irr });
 }

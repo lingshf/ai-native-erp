@@ -7,6 +7,7 @@ import { type DemoTradeIntentScript, demoTradeIntentScripts } from "./demo-ai-in
 import { demoTradeAnswer } from "./demo-ai-trade.ts";
 import { demoVariance } from "./demo-ai-variance.ts";
 import { demoFlexibleBudget } from "./demo-ai-flexible-budget.ts";
+import { demoCapitalBudget } from "./demo-ai-capital-budget.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
 import { demoSegment } from "./demo-ai-segment.ts";
@@ -211,6 +212,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "segment") return demoSegment(context);
   if (context.scope === "budget") return demoBudgetInterpret(context);
   if (context.scope === "flexibleBudget") return demoFlexibleBudget(context);
+  if (context.scope === "capitalBudget") return demoCapitalBudget(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (
     (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoInsight

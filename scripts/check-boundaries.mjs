@@ -91,10 +91,15 @@ const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/textbook": "textbook",
   "@erp/core/contracts/flexible-budget": "contracts",
   "@erp/core/contracts/ai-interpret-request": "contracts",
+  "@erp/core/contracts/capital-budgeting": "contracts",
 });
 // FAMA-12 (D903): MA-5's pure calculation lives in a contract so the browser can run it; the
 // application's interpret scope recomputes with the same code, and may import only these.
-const applicationContracts = new Set(["@erp/core/contracts/flexible-budget"]);
+// FAMA-13 (D904) adds MA-6's on the same terms.
+const applicationContracts = new Set([
+  "@erp/core/contracts/flexible-budget",
+  "@erp/core/contracts/capital-budgeting",
+]);
 // REFAC-46b (D800): lazy routes must pull only the contract domains they use.
 const webForbidden = new Set(["@erp/core/contracts", "@erp/core/contracts/openapi"]);
 // AI-LAZY (D855): browsers keep a failed module fetch, so the journal AI panel's [Retry] imports its

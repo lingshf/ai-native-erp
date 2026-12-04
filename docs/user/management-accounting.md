@@ -19,7 +19,20 @@ S39（FAMA-12）新增，同在“只读报表”组。**只在浏览器里计�
 - **制造费用差异表**：标准工时 = 实际产量 × 单位标准工时；固定费用率 = 固定预算 ÷（预算产量 × 单位标准工时）。变动制造费用耗费差异、效率差异，固定制造费用耗费（预算）差异、产量差异；四项之和即“合计（实际 − 已分配）”。产量差异只说明产能利用，不是多花钱。
 - **AI**：“✦ 让 AI 解读这些差异”（范围 `flexibleBudget`）只发 14 项输入；服务端用同一核心函数重算两张表交给 AI，请求里夹带结果字段返回 400。
 - 样例数字（MA-5）：营业利润实际 19,310.00、弹性 24,000.00、静态 31,200.00，弹性预算差异 −4,690.00、销量差异 −7,200.00，均不利；制造费用合计差异 2,920.00 不利（耗费 260、效率 160、固定耗费 500、产量 2,000）。
-- 来源：`core/src/contracts/flexible-budget.ts`；`core/src/textbook/ma5-flexible-budget.ts`；`infra/test/scenarios/textbook/ma5-flexible-budget.test.ts`；`infra/test/http/ai-interpret-ma-s39.test.ts`；`web/test/flexible-budget.test.tsx`；`textbook-walkthrough-gui.slow.test.ts`（“management accounting with the mouse: MA-1 to MA-5”）。
+- 来源：`core/src/contracts/flexible-budget.ts`；`core/src/textbook/ma5-flexible-budget.ts`；`infra/test/scenarios/textbook/ma5-flexible-budget.test.ts`；`infra/test/http/ai-interpret-ma-s39.test.ts`；`web/test/flexible-budget.test.tsx`；`textbook-walkthrough-gui.slow.test.ts`（“management accounting with the mouse: MA-1 to MA-6”）。
+
+## 资本预算 `#/management/capital-budgeting`
+
+S39（FAMA-13）新增，同在“只读报表”组，紧跟弹性预算。**只在浏览器里计算，不读账，不生成凭证**（页面顶部写明“本页只计算，不生成凭证。”）。
+
+- **输入**（边输入边计算）：初始投资（大于 0）；折现率（百分数，0–100，至多 4 位小数）；第 1–30 年的年末净现金流量（可为负数，用于非常规现金流量）。金额至多 2 位小数、绝对值不超过 1,000,000,000,000。“加一年”到 30 行时禁用，每行可“删除”（至少留一行）。空项不报错但不出结果；不合规的项在框下写原因，同时清空结果。按钮“载入教学样例 MA-6”，或从公司页样例目录“打开”（`?sample=MA-6`，读取一次后从地址里去掉）。
+- **结果**：净现值、内含报酬率、现值指数、静态回收期、折现回收期、现值合计；逐年表列出现金流量、折现系数、现值、累计现金流量、累计现值。
+- **两层口径**（D904）：所有合计、累计与判定用精确有理数计算，只在显示时各舍入一次（金额 2 位、现值指数 4 位、折现系数 6 位、回收期 2 位、内含报酬率 2 位）。所以各行现值之和可能与“现值合计”差几分，而累计现值末行恒等于净现值；页面注明“各行四舍五入，合计与累计按未舍入值计算”。
+- **回收期**：累计首次 ≥ 0 的那一年之前的年数 + 剩余未回收额 ÷ 当年金额；始终未回收显示“期内未回收”。
+- **内含报酬率**：现金流量（−投资、各年金额，忽略 0）恰变号一次时，在 −99%～1,000% 内求根，可为负数；不变号、多次变号或根在区间外时不显示数字，只写原因（“现金流量没有由负转正，内含报酬率不适用”等）。
+- **AI**：“✦ 让 AI 解读这项投资”（范围 `capitalBudget`）只发三项输入；服务端用同一核心函数重算后交给 AI。超过 30 年返回“范围过大”，不截断（D912）；请求里夹带结果字段返回 400。
+- 样例数字（MA-6）：投资 100,000，折现率 10%，第 1–4 年各 30,000、第 5 年 40,000；净现值 19,932.82，现值指数 1.1993，静态回收期 3.33 年，折现回收期 4.20 年，内含报酬率 17.23%；折现率 20% 时净现值 −6,262.86。
+- 来源：`core/src/contracts/capital-budgeting.ts`；`core/src/textbook/ma6-capital-budgeting.ts`；`core/test/application/capital-budgeting.test.ts`；`infra/test/scenarios/textbook/ma6-capital-budgeting.test.ts`；`infra/test/http/ai-interpret-ma-s39.test.ts`；`web/test/capital-budgeting.test.tsx`；`textbook-walkthrough-gui.slow.test.ts`。
 
 ## 本量利分析 `#/management/cvp`
 

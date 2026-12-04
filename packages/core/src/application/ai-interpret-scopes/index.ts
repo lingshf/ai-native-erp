@@ -1,5 +1,6 @@
 import { DomainError, checkedCode, checkedTeachingMonth, type TrialStage } from "@erp/core/domain";
 import type { MasterDataRepository } from "../master-data.ts";
+import { CAPITAL_BUDGET_MAX_YEARS } from "../management-accounting/capital-budgeting.ts";
 import { acceptsCvp, readCvpContext, type CvpContext } from "./cvp.ts";
 import { acceptsInsight, readInsightContext, type InsightContext } from "./insight.ts";
 import { readBudgetContext, type BudgetContext } from "./budget.ts";
@@ -26,6 +27,11 @@ import {
   readFlexibleBudgetContext,
   type FlexibleBudgetContext,
 } from "./flexible-budget.ts";
+import {
+  acceptsCapitalBudget,
+  readCapitalBudgetContext,
+  type CapitalBudgetContext,
+} from "./capital-budget.ts";
 
 export type { CvpContext } from "./cvp.ts";
 export type { InsightContext } from "./insight.ts";
@@ -41,6 +47,7 @@ export type { CloseContext } from "./close.ts";
 export type { TaxStatementContext } from "./tax-statement.ts";
 export type { FxRevaluationContext } from "./fx-revaluation.ts";
 export type { FlexibleBudgetContext } from "./flexible-budget.ts";
+export type { CapitalBudgetContext } from "./capital-budget.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
 export type AiInterpretScope =
   | { readonly kind: "statements"; readonly stage: TrialStage }
@@ -56,7 +63,14 @@ export type AiInterpretScope =
   | { readonly kind: "close" }
   | { readonly kind: "taxStatement" }
   | { readonly kind: "fxRevaluation"; readonly runId: string }
-  | { readonly kind: "flexibleBudget"; readonly inputs: Readonly<Record<string, string>> };
+  | { readonly kind: "flexibleBudget"; readonly inputs: Readonly<Record<string, string>> }
+  | { readonly kind: "capitalBudget"; readonly inputs: CapitalBudgetScopeInputs };
+/** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
+interface CapitalBudgetScopeInputs {
+  readonly initialInvestment: string;
+  readonly discountRate: string;
+  readonly cashFlows: readonly string[];
+}
 export interface AiInterpretRequest {
   readonly company: string;
   readonly month: string;
@@ -79,7 +93,8 @@ export type AiInterpretContext =
   | CloseContext
   | TaxStatementContext
   | FxRevaluationContext
-  | FlexibleBudgetContext;
+  | FlexibleBudgetContext
+  | CapitalBudgetContext;
 
 interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
@@ -160,6 +175,13 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     read: readFlexibleBudgetContext,
     rows: () => 1,
     maxRows: 1,
+  },
+  // FAMA-13 (D904 ④): one row per year; 31 years is `invalid`, never cut (cutting moves the NPV).
+  capitalBudget: {
+    accepts: acceptsCapitalBudget,
+    read: readCapitalBudgetContext,
+    rows: (context) => (context.scope === "capitalBudget" ? context.inputs.cashFlows.length : 0),
+    maxRows: CAPITAL_BUDGET_MAX_YEARS,
   },
 };
 

@@ -2,7 +2,7 @@ import type { ScenarioContext } from "@erp/core/application";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 import { demoGrouped } from "./demo-ai-trade.ts";
 
-type Unit = "money" | "percent" | "units" | "times";
+type Unit = "money" | "percent" | "units" | "times" | "years";
 type Label = readonly [zh: string, en: string, unit?: Unit];
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
 
@@ -59,10 +59,16 @@ const labels: Readonly<Record<string, Label>> = {
   variableEfficiency: ["变动制造费用效率差异", "variable overhead efficiency variance"],
   fixedSpending: ["固定制造费用耗费差异", "fixed overhead spending variance"],
   fixedVolume: ["固定制造费用产量差异", "fixed overhead volume variance"],
+  presentValueTotal: ["现值合计", "total present value"],
+  npv: ["净现值", "net present value"],
+  profitabilityIndex: ["现值指数", "profitability index", "times"],
+  payback: ["静态回收期", "payback period", "years"],
+  discountedPayback: ["折现回收期", "discounted payback period", "years"],
+  irr: ["内含报酬率", "internal rate of return", "percent"],
 };
 const units: Record<DemoLanguage, Record<Unit, string>> = {
-  zh: { money: " 元", percent: "%", units: " 件", times: " 倍" },
-  en: { money: " yuan", percent: "%", units: " units", times: "×" },
+  zh: { money: " 元", percent: "%", units: " 件", times: " 倍", years: " 年" },
+  en: { money: " yuan", percent: "%", units: " units", times: "×", years: " years" },
 };
 /** A sample's own subject, the opening of its explanation. */
 const subjects: Readonly<Record<string, Record<DemoLanguage, string>>> = {
@@ -77,6 +83,7 @@ const subjects: Readonly<Record<string, Record<DemoLanguage, string>>> = {
   "MA-3": { zh: "部门损益与费用分摊", en: "departmental P&L and cost allocation" },
   "MA-4": { zh: "预算与实际对比", en: "budget against actual" },
   "MA-5": { zh: "弹性预算与制造费用差异", en: "flexible budget and overhead variances" },
+  "MA-6": { zh: "资本预算", en: "capital budgeting" },
 };
 
 /** A decimal string grouped by thousands at its own scale: "-1050.00" → "-1,050.00". */

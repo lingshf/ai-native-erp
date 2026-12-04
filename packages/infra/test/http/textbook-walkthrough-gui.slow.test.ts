@@ -47,6 +47,7 @@ import {
 } from "../support/textbook-walkthrough.ts";
 import { draftFa1, fillFa2, interpretFa3 } from "../support/textbook-walkthrough-keys.ts";
 import { walkMa5 } from "../support/textbook-walkthrough-ma5.ts";
+import { walkMa6 } from "../support/textbook-walkthrough-ma6.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
@@ -205,7 +206,7 @@ async function draftMa4(page: Page, writes: WriteGuard, januaryExpenses: Map<str
   });
 }
 
-test("management accounting with the mouse: MA-1 to MA-5 (en, green)", async () => {
+test("management accounting with the mouse: MA-1 to MA-6 (en, green)", async () => {
   await runCase(options("walkthrough-ma", "en", "green"), async (page) => {
     const writes = guard();
     await teachingOn(page, "en", "green");
@@ -215,7 +216,9 @@ test("management accounting with the mouse: MA-1 to MA-5 (en, green)", async () 
     await walkMa2(page, writes);
     await walkMa3(page, writes);
     await draftMa4(page, writes, await walkMa4(page, writes));
-    await walkMa5(page, writes, `${address}/#/companies?company=${hosts["MA-4"]}`);
+    const list = `${address}/#/companies?company=${hosts["MA-4"]}`;
+    await walkMa5(page, writes, list);
+    await walkMa6(page, writes, list);
   });
 }, 90_000);
 

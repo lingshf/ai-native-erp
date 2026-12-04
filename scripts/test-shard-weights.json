@@ -330,5 +330,8 @@
   "packages/core/test/application/flexible-budget.test.ts": 47,
   "packages/infra/test/http/ai-interpret-ma-s39.test.ts": 1926,
   "packages/infra/test/scenarios/textbook/ma5-flexible-budget.test.ts": 3,
-  "packages/web/test/flexible-budget.test.tsx": 1854
+  "packages/web/test/flexible-budget.test.tsx": 1854,
+  "packages/core/test/application/capital-budgeting.test.ts": 600,
+  "packages/infra/test/scenarios/textbook/ma6-capital-budgeting.test.ts": 3,
+  "packages/web/test/capital-budgeting.test.tsx": 4600
 }

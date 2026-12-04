@@ -2,13 +2,15 @@
 // en, and leave out a sentence whose context item is missing instead of throwing.
 import {
   calculateCvp,
+  calculateCapitalBudget,
   calculateFlexibleBudget,
   type BudgetContext,
   type SegmentContext,
 } from "@erp/core/application";
-import { ma5FlexibleBudget } from "@erp/core/textbook";
+import { ma5FlexibleBudget, ma6CapitalBudgeting } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoBudgetInterpret } from "../src/demo-ai-budget-interpret.ts";
+import { demoCapitalBudget } from "../src/demo-ai-capital-budget.ts";
 import { demoCvp } from "../src/demo-ai-cvp.ts";
 import { demoFlexibleBudget } from "../src/demo-ai-flexible-budget.ts";
 import type { DemoLanguage } from "../src/demo-ai-scripts.ts";
@@ -170,5 +172,36 @@ describe("demoFlexibleBudget", () => {
     const { text } = demoFlexibleBudget({ result })[language];
     expect(text).toMatch(disclaimer[language]);
     expect(text).not.toMatch(/营业利润的弹性预算差异|Operating profit:/u);
+  });
+});
+
+// FAMA-13 (D904): MA-6's hand-calculated measures appear in the demo text, in zh and en.
+describe("demoCapitalBudget", () => {
+  const inputs = {
+    ...ma6CapitalBudgeting.inputs,
+    cashFlows: [...ma6CapitalBudgeting.inputs.cashFlows],
+  };
+  const answer = (overrides: Partial<typeof inputs>, language: DemoLanguage) => {
+    const asked = { ...inputs, ...overrides };
+    return demoCapitalBudget({ inputs: asked, result: calculateCapitalBudget(asked) })[language];
+  };
+
+  it.each(languages)("quotes the NPV, the IRR and the payback (%s)", (language) => {
+    const { text } = answer({}, language);
+    expect(text).toMatch(disclaimer[language]);
+    for (const figure of ["19,932.82", "17.23%", "3.33", "4.20", "1.1993"])
+      expect(text).toContain(figure);
+  });
+
+  it.each(languages)("gives the reason when the IRR does not apply (%s)", (language) => {
+    const { text } = answer({ initialInvestment: "100", cashFlows: ["230", "-132"] }, language);
+    expect(text).toContain(language === "zh" ? "多次变号" : "more than once");
+    expect(text).not.toMatch(/内含报酬率 \d|internal rate of return \d/u);
+  });
+
+  it.each(languages)("keeps only the general text for an invalid result (%s)", (language) => {
+    const { text } = answer({ initialInvestment: "0" }, language);
+    expect(text).toMatch(disclaimer[language]);
+    expect(text).not.toMatch(/净现值 [\d−]|net present value is [\d−]/u);
   });
 });

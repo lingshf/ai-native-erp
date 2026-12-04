@@ -70,6 +70,7 @@ describe("/api/v1/demo/textbook", () => {
       "MA-3",
       "MA-4",
       "MA-5",
+      "MA-6",
     ]);
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -82,9 +83,9 @@ describe("/api/v1/demo/textbook", () => {
     });
     expect(samples[0].references).toHaveLength(sample.references.length);
     expect(samples.at(-1)).toMatchObject({
-      id: "MA-5",
+      id: "MA-6",
       kind: "calculator",
-      route: "/management/flexible-budget",
+      route: "/management/capital-budgeting",
       steps: 0,
     });
   });
