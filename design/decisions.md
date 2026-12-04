@@ -240,7 +240,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D208 | 提及 | | [docs/demo/v0.6.0/run-through.md](../docs/demo/v0.6.0/run-through.md)；[docs/demo/v0.7.0/run-through.md](../docs/demo/v0.7.0/run-through.md) |
 | D209 | 无 | | |
 | D210 | 无 | | |
-| D211 | 提及 | | [docs/demo/v0.26.0/run-through.md](../docs/demo/v0.26.0/run-through.md) |
+| D211 | 无 | | |
 | D212 | 无 | | |
 | D213 | 无 | | |
 | D214 | 无 | | |
@@ -272,7 +272,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D240 | 无 | | |
 | D241 | 无 | | |
 | D242 | 表 | TINV-01 | [design/reviews/S8.md:86](reviews/S8.md) |
-| D243 | 提及 | | [design/reviews/S8.md](reviews/S8.md)；[design/tasks/README.md](tasks/README.md) |
+| D243 | 提及 | | [design/reviews/S8.md](reviews/S8.md)；[design/tasks/README.md](tasks/README.md)；[docs/demo/v0.26.0/run-through.md](../docs/demo/v0.26.0/run-through.md) |
 | D244 | 条目 |  | [design/reviews/S8.md:50](reviews/S8.md) |
 | D245 | 提及 | | [design/reviews/S8.md](reviews/S8.md) |
 | D246 | 无 | | |
