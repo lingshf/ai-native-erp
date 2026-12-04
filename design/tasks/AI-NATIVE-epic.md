@@ -533,6 +533,10 @@ PR 正文贴表中每一项 base 与 head 的原始 p95。
   - 新增两个 repo 只读方法（SQL 放 `infra/src/storage/fx-revaluation*.ts`）：
     1. 单个运行的合计：与 FX-13b 列表同一 CTE（D877）取 `objectCount`、`gainMinor`、`lossMinor`，冲销运行为原运行的相反数；
     2. 按币种汇总该运行的行：`GROUP BY currency`，给行数、所用汇率（`rateE8`、`factor`、`validFrom`、`version`）、收益合计与损失合计。差额按借方为正存放（`revaluationDelta`：目标 − 现账面，正数借记控制科目），收益 = 正差额之和、损失 = 负差额之和的绝对值，与 `domain/fx-revaluation.ts` 打包凭证时的 `gainMinor`/`lossMinor` 同一规则，所以各币种之和等于运行合计；模型与模板只读带名字的收益、损失，不自己判断正负号。
+  - **冲销运行**：冲销不存对象行（`planCancel` 的 `lines: []`），所以上面两个读取对冲销运行都取被冲销的原运行（`cancels` 指向的运行，与 D877 的 `coalesce(cancels, run_id)` 一致）：
+    - 币种行沿用原运行的币种与汇率；
+    - 收益、损失各取原值的相反数，不互换；
+    - `objectCount` 与各币种行数不取反，等于原运行。
   - 另读同一范围（条目 / 现金 / 总账）上一次未冲销的原运行：`{ revaluationDate, gain, loss }`，没有时为 `null`。
   - 币种超过 20 个返回 `invalid`（“范围过大”）。
   - 页面：`web/src/fx-revaluation/` 历史区展开某次运行时（`run-row.tsx` 或 `run-lines.tsx`）一个 ✦ 按钮，目标为该运行。
@@ -542,9 +546,9 @@ PR 正文贴表中每一项 base 与 head 的原始 p95。
 
 **冲突域**：
 - core：新文件 `ai-interpret-scopes/tax-statement.ts`、`fx-revaluation.ts`；`application/tax-settlement-actions.ts`（只抽出读取，不改行为）；FX 重估 repo 接口（只追加两个读方法）；共用注册文件（§AI-06..09 共同规则，只追加）与 OpenAPI `contracts/openapi/ai-assistant.ts`（只追加）；
-- infra：`infra/src/storage/fx-revaluation*.ts`（只追加读取）、`infra/src/demo-ai-tax-fx.ts`（新）、`demo-ai-scripts.ts`（只追加一环）、`test/support/ai-http.ts`（如需接上 repo）、`bench/` 两个场景（见验收 8）、`scripts/test-shard-weights.json`（D821）；
+- infra：`infra/src/storage/fx-revaluation*.ts`（只追加读取）、`infra/src/demo-ai-tax-fx.ts`（新）、`demo-ai-scripts.ts`（只追加一环）、`test/support/ai-http.ts`（与 AI-11 共享的夹具，AI-11 [#639](https://github.com/lingshf/ai-native-erp/pull/639) 已在其中绑定盘点预览：本任务只追加接线，不改既有绑定，后合并者 rebase）、`bench/` 两个场景（见验收 8）、`scripts/test-shard-weights.json`（D821）；
 - web：`web/src/tax/statement-section.tsx`、`web/src/fx-revaluation/run-row.tsx` 或 `run-lines.tsx`、`ai-interpret/interpret-labels.ts`（只追加）；
-- 不碰：税与重估的写路径、契约中的预览与确认、迁移、AI 模式枚举、`App.tsx`。与 FAMA-10、AI-11 只共用 `demo-ai-scripts.ts` 与权重表（只追加，后合并者 rebase）；与 FX-14 不相交。
+- 不碰：税与重估的写路径、契约中的预览与确认、迁移、AI 模式枚举、`App.tsx`。与 FAMA-10、AI-11 只共用 `demo-ai-scripts.ts` 与权重表，与 AI-11 另共用 `test/support/ai-http.ts`（都只追加，后合并者 rebase）；与 FX-14 不相交。
 
 **手算夹具**（测试自建公司，会计币种 CNY，2 位小数，增值税 13%；不读真实旧账）：
 - 税：2025-12 只有一张 AP 发票，不含税 5,000.00、进项 650.00；结算 2025-12 得留抵 650.00。2026-01 有 AR 发票不含税 10,000.00（销项 1,300.00）与 AP 发票不含税 4,000.00（进项 520.00）：本期应缴 780.00，抵减 650.00，结算后应缴 130.00；上一张结算单为 2025-12（金额 −650.00，即留抵）。
@@ -552,8 +556,8 @@ PR 正文贴表中每一项 base 与 head 的原始 p95。
 
 **验收标准**
 1. **载荷**（`aiHttpFixture`）：两个范围各一条，交给假适配器的上下文与 §2.1 对应行逐键、含嵌套比较；`taxStatement` 51 个科目组返回 `invalid`（“范围过大”）；更早未结税期 14 个时只发前 12 个、总数为 14；`fxRevaluation` 21 个币种返回 `invalid`。载荷中没有指纹、凭证行、维度、事件 ID、对象 ID、往来单位（逐键比较已覆盖，另断言序列化文本不含夹具里的往来单位代码）。
-2. **手算常数**（`aiHttpFixture`，上面的夹具，常数写在测试里，不由被测代码算出）：`taxStatement`（2026-01）`outputTax` = 1,300.00、`inputTax` = 520.00、`amount` = 780.00、`creditOffset` = 650.00、`payableAfter` = 130.00、`previousStatement` = `{ taxPeriod: "2025-12", amount: "-650.00" }`；`fxRevaluation`（原运行）`objectCount` = 2、`gain` = 100.00、`loss` = 40.00，USD 一行：行数 2、汇率 7.20、收益 100.00、损失 40.00（AP 的正负号写错时这里会变成收益 140.00、损失 0.00，测试据此防回归）；冲销运行 `gain` = −100.00、`loss` = −40.00、`reversal` 为真且指向原运行的重估日。
-3. **与确定性端点一致**（`aiHttpFixture`）：`taxStatement` 的金额与符号逐项等于同一公司、同一税期、会计日期 = 税期末日的 `POST /api/v1/tax-settlements/preview`（预览不写库）；`fxRevaluation` 的 `objectCount`、`gain`、`loss` 逐项等于 `GET /api/v1/companies/:company/fx-revaluations` 列表中该运行的值，币种行的行数之和等于 `/:run/lines` 的总行数。
+2. **手算常数**（`aiHttpFixture`，上面的夹具，常数写在测试里，不由被测代码算出）：`taxStatement`（2026-01）`outputTax` = 1,300.00、`inputTax` = 520.00、`amount` = 780.00、`creditOffset` = 650.00、`payableAfter` = 130.00、`previousStatement` = `{ taxPeriod: "2025-12", amount: "-650.00" }`；`fxRevaluation`（原运行）`objectCount` = 2、`gain` = 100.00、`loss` = 40.00，USD 一行：行数 2、汇率 7.20、收益 100.00、损失 40.00（AP 的正负号写错时这里会变成收益 140.00、损失 0.00，测试据此防回归）；冲销运行 `objectCount` = 2、`gain` = −100.00、`loss` = −40.00、`reversal` 为真且指向原运行的重估日，USD 一行：行数 2、汇率 7.20、收益 −100.00、损失 −40.00（收益与损失没有互换）。
+3. **与确定性端点一致**（`aiHttpFixture`）：`taxStatement` 的金额与符号逐项等于同一公司、同一税期、会计日期 = 税期末日的 `POST /api/v1/tax-settlements/preview`（预览不写库）；`fxRevaluation` 的 `objectCount`、`gain`、`loss` 逐项等于 `GET /api/v1/companies/:company/fx-revaluations` 列表中该运行的值，币种行的行数之和等于 `/:run/lines` 的总行数；冲销运行自己的 `/:run/lines` 为空，它的币种行数之和与**原运行**的 `/:run/lines` 总行数比较，`gain`、`loss` 等于列表中冲销运行的值（原运行的相反数）。
 4. **月份与错误**：`fxRevaluation` 的 `month` 与重估日月份不符 → `INVALID_INPUT`；`runId` 不存在 → 404；税设置缺失时 `taxStatement` 的错误码与预览端点相同；未知 `kind` 400；忙时 409 `busy`。
 5. **演示**：`AI_PROVIDER=demo` 下 `taxStatement` 回答含“780.00”“650.00”“130.00”；`fxRevaluation` 回答含“100.00”“40.00”“7.20”，冲销运行回答说明是冲销；中英各一次；教学模式关闭时没有“会计原理”一节。
 6. **零写入**：`aiHttpFixture` 两个范围各一次，全表哈希 + 受跟踪连接的 `total_changes()` 不变。GUI 慢测（生产服务器，`AI_PROVIDER=demo`）在税页与重估页各打开一次解读：全表哈希 + 单独连接读取的 `data_version` 不变；随后在同一测试里确认一张税结算单作正对照（两者都变化）。

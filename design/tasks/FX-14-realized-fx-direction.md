@@ -8,10 +8,12 @@
 
 结算与动作的预览、回执里，每个未结项带一行 `{ itemId, histAccMinor, unrealizedAccMinor, realizedAccMinor }`（`domain/trade-documents.ts` 的 `TradeFxItemShare`，契约 `contracts/trade-documents.ts` 的 `fxItemShare`）。`realizedAccMinor` 是带符号的会计币金额，但**正负号的含义随未结项方向而变**：领域规则 `domain/fx-settlement.ts` 的 `effectOf` 写明，借方余额项目（AR 发票、AP 预付）为正是收益，贷方余额项目（AP 发票、AR 预收）为正是损失；冲销与取消的镜像行（`trade-action-fx.ts` 的 `mirrorFxRows`）又把金额取反。
 
+核销（预收、预付冲发票）的差额又是另一种口径：`nettingShares` 固定取“贷方余额项目 − 借方余额项目”，正数在 AR、AP 两侧都是收益（`domain/fx-settlement.ts:137–154`），与项目方向无关。
+
 页面 `web/src/trade-fx/realized-kpi.tsx` 只把各行相加，**正数一律写“已实现收益”**。所以：
 - AP 发票付款时汇率上升（多付了会计币）：服务端过账为汇兑损失，页面却写“已实现收益”；
 - 同一笔结算里一张 AR 收益与一张 AP 收益会互相抵消，页面显示的净额既不是收益也不是损失；
-- 冲销一笔收益时，页面按镜像的符号判断，AP 一侧同样反了。
+- 冲销一笔收益时，页面按镜像的符号判断，AP 一侧同样反了；核销与结算的正号含义又不同，同一个按项目方向的规则不能同时套用在两者的冲销上。
 
 总账没有错（过账走 `realizedLine(settings, amount, effect)`，用的是领域算出的 `effect`）；错的是页面对符号的猜测。修法是让服务端把领域已经算出的方向一起返回，页面不再猜。
 
@@ -19,12 +21,20 @@
 
 **设计**，见 D895、D896：
 
-1. **契约**：`fxItemShare` 加必填 `realizedEffect: "gain" | "loss" | "none"`（`TradeFxItemShare` 同步；OpenAPI 同步）。`realizedAccMinor` 不改名、不改符号，保持向后可读；`realizedAccMinor = 0` 时必为 `none`，非 0 时必不为 `none`（契约 `superRefine` 检查）。所有带这一形状的响应都带：结算预览与回执（`fxSettlementSchema.items`）、动作预览与回执中带项目份额的形状（核销、取消与冲销的镜像）。
+1. **契约**：`fxItemShare` 加必填 `realizedEffect: "gain" | "loss" | "none"`（`TradeFxItemShare` 同步；OpenAPI 同步）。`realizedAccMinor` 不改名、不改符号、金额语义不变（只是保留旧金额的含义，并不表示旧响应能通过新 schema：新字段必填，旧响应缺这一字段会解析失败；所有生产者与本仓库的使用者在同一 PR 内一起改）；`realizedAccMinor = 0` 时必为 `none`，非 0 时必不为 `none`（契约 `superRefine` 检查）。所有带这一形状的响应都带：结算预览与回执（`fxSettlementSchema.items`）、动作预览与回执中带项目份额的形状（核销、取消与冲销的镜像）。
 2. **方向的来源**（只在服务端算，一处规则）：
    - 结算：直接用领域结果 `shares.realizedEffect`（`trade-settlement-fx.ts`，已在过账时使用）。
    - 核销（贷项或预收付冲发票）：目标行用 `shares.differenceEffect`（与过账同一个值）；来源行 `realizedAccMinor` 为 0，`none`。
-   - 取消与冲销的镜像：按“这一次过账对损益的影响”给方向，即对取反后的金额按项目方向重新求 `effectOf`：原来是收益，镜像就是 `loss`；原来是损失，镜像就是 `gain`。这样页面显示与这次冲销凭证在总账上的方向一致（冲销收益 = 借记汇兑收益科目）。镜像需要每行未结项是借方余额还是贷方余额（与 `effectOf` 的 `gainWhenPositive` 同一判断）：`mirrorFxRows` 的调用处已知被冲销的结算或动作；现有读取不带方向时，在读原份额行的同一查询里追加只读字段，一次批量，不逐项查询。
-   - `effectOf` 从 `domain/fx-settlement.ts` 导出（目前是模块内函数），供镜像使用，规则只写一处。
+   - 冲销的镜像：**先按原来源的口径求出原方向，再反转**，不对取反后的金额套用项目方向规则。
+     - 原方向：`reverseFx` 已知被冲销的来源类别 `kind`。
+       - `kind = "settlement"`：原方向 = `effectOf(原 realizedAccMinor, isDebitBalance(项目))`，与 `settlementShares` 同一口径。
+       - `kind = "action"`（核销）：原方向 = `effectOf(原 realizedAccMinor, true)`，与 `nettingShares` 同一口径。
+       - 原值为 0 时是 `none`；贷项核销与取消没有已实现差额，也是 `none`。
+     - 镜像方向 = 原方向反转（`gain` ↔ `loss`，`none` 不变），新增领域函数 `reversedEffect` 表达这一步。
+     - 结果：冲回收益是 `loss`（凭证借记汇兑收益科目），冲回损失是 `gain`（凭证贷记汇兑损失科目），AR、AP，结算、核销都一样。
+     - 项目的借贷方向用 `reverseFx` 已载入的 `ctx.changes[].before`（`isDebitBalance`，`trade-fx-lines.ts`）求出，**不新增读取**，也不改 `fxSettlementRows`、`fxActionItemRows` 的查询。
+   - 取消（`cancelFx`）：镜像的已实现额为 0，方向为 `none`。
+   - `effectOf` 从 `domain/fx-settlement.ts` 导出（目前是模块内函数），与 `reversedEffect` 一起是唯一规则；结算、核销、冲销都调用它们，不在应用层另写判断。
    - 已存的份额行（`trade-fx-settlement-repository.ts`、`storage/fx-settlement-amounts.ts`）不加列：方向可由项目方向与金额推出，**不加迁移**。
 3. **页面**（`realized-kpi.tsx`）：输入改为 `{ realizedAccMinor, realizedEffect }[]`；按 `realizedEffect` 分别汇总绝对值，“已实现收益”与“已实现损失”各占一格，各自为 0 时不显示，两者都为 0 时整个 KPI 不显示。不再根据符号判断，不显示净额（收益与损失分属两个科目，不互相抵消）。文字沿用 `tfx.realizedGain`、`tfx.realizedLoss`（`ui/trade-fx-labels.ts`），不靠颜色区分，不新增颜色。
 4. **使用者**：`trade-settlements/settlement-fx-summary.tsx` 与 `trade-adjustments/action-result-tab.tsx`（经 `fx-lazy.tsx`、`fx-entry.ts` 懒加载）只改传入的字段，布局不变。
@@ -32,9 +42,9 @@
 ## 3. 冲突域
 
 - core：`contracts/trade-documents.ts`（`fxItemShare` 与相关 schema）及其 OpenAPI 片段、`domain/trade-documents.ts`（`TradeFxItemShare`）、`domain/fx-settlement.ts`（只导出 `effectOf`）、`application/trade-settlement-fx.ts`、`application/trade-action-fx.ts`；
-- infra：如镜像需要读项目方向，只在 `infra/src/storage/fx-settlement-amounts.ts` 或 `fx-amounts.ts` 追加只读字段；测试 `infra/test/**/fx-settlement*.test.ts`、动作测试；
+- infra：不改存储查询（镜像用已载入的项目，不新增读取）；测试 `infra/test/**/fx-settlement*.test.ts`、动作测试；
 - web：`web/src/trade-fx/realized-kpi.tsx`、`trade-settlements/settlement-fx-summary.tsx`、`trade-adjustments/action-result-tab.tsx`（只改传参）及其测试（`fx-amounts-display.test.tsx`、`fx-entry-recovery.test.tsx`）；
-- 不碰：过账规则与凭证行（`realizedLine` 不变）、存储表结构、重估、账龄、AI 文件。与 FAMA-10、AI-11、AI-12 不相交；与 FX-13b 已合并，无冲突。
+- 不碰：过账规则与凭证行（`realizedLine` 不变）、存储表结构与查询、重估、账龄、AI 文件。与 FAMA-10、AI-11、AI-12 不相交；与 FX-13b 已合并，无冲突。
 
 ## 4. 手算夹具
 
@@ -49,14 +59,21 @@
 | E5 | 同一客户两张 AR 发票 A、B 各 1,000.00 USD，一次收款 2,000.00 USD | A 7.10、B 7.30 | 7.20 | 收 2,000.00 USD | A +100.00、B −100.00 | A `gain`、B `loss` | 收益 100.00、损失 100.00（现状页面相加为 0，KPI 整个不显示） |
 | E6 | USD 预收冲 AR 发票（核销），预收汇率 7.00、发票汇率 7.10 | — | — | 1,000.00 USD | 目标行为差额 | 与凭证的汇兑行方向一致 | 借记汇兑损失 100.00（预收按 7.00、发票按 7.10，冲销时差额为损失） |
 | E7 | 冲销 E1 的结算 | — | — | — | −100.00 | `loss` | 借记汇兑收益 100.00（冲回收益） |
-| E8 | 冲销 E3 的结算 | — | — | — | 取反 | `gain` | 冲回损失 |
+| E8 | 冲销 E3 的结算 | — | — | — | 取反 | `gain` | 贷记汇兑损失 50.00（冲回损失） |
+| E9 | USD 预付冲 AP 发票（核销），预付汇率 7.00、发票汇率 7.10 | — | — | 1,000.00 USD | 目标行（AP 发票）为差额 +100.00（贷方 7,100.00 − 借方 7,000.00，核销口径正数为收益） | `gain` | 贷记汇兑收益 100.00 |
+| E10 | 冲销 E9 的核销 | — | — | — | −100.00 | `loss` | 借记汇兑收益 100.00（冲回收益） |
 
-E3、E4 的 `realizedAccMinor` 符号不写死，由领域决定；测试断言的是方向与金额绝对值，以及方向与总账一致。
+E3、E4 的 `realizedAccMinor` 符号不写死，由领域决定；测试断言的是方向与金额绝对值，以及方向与总账一致。E10 是 AP 核销的冲销：若对取反后的 −100.00 按 AP 发票（贷方余额）套用结算口径，会得出 `gain`，与凭证相反；本例防止这一错误。
 
 ## 5. 验收标准
 
-1. **方向与总账一致**（HTTP 测试，`infra`）：E1–E8 每一例，预览与回执中每行的 `realizedEffect` 与这次凭证上汇兑行的科目与借贷一致：`gain` ⇔ 贷记已实现汇兑收益科目（冲销时为借记该科目冲回），`loss` ⇔ 借记已实现汇兑损失科目（冲销时为贷记冲回），`none` ⇔ 没有已实现汇兑行；金额绝对值等于该行 `|realizedAccMinor|`。断言以凭证行为独立依据，不由被测的方向代码推出。
-2. **手算常数**：E1、E2 的 `realizedAccMinor` 分别为 +100.00、−100.00；E3、E4 的绝对值为 50.00；E7 为 −100.00 且 `loss`；E3 的方向为 `loss`（这是本任务要修的情形）。
+1. **方向与总账一致**（HTTP 测试，`infra`）：E1–E10 每一例，预览与回执中每行的 `realizedEffect` 与这次凭证上已实现汇兑行的借贷一致：
+   - `gain` ⇔ 贷记已实现汇兑收益科目，**或**贷记已实现汇兑损失科目（冲回损失，E8）；
+   - `loss` ⇔ 借记已实现汇兑损失科目，**或**借记已实现汇兑收益科目（冲回收益，E7、E10）；
+   - `none` ⇔ 没有已实现汇兑行。
+
+   金额绝对值等于该行 `|realizedAccMinor|`。断言以凭证行为独立依据，不由被测的方向代码推出。
+2. **手算常数**：E1、E2 的 `realizedAccMinor` 分别为 +100.00、−100.00；E3、E4 的绝对值为 50.00；E7 为 −100.00 且 `loss`；E3 的方向为 `loss`（这是本任务要修的情形）；E9 为 +100.00 且 `gain`，E10 为 −100.00 且 `loss`（AP 核销的冲销）。
 3. **契约**：`realizedEffect` 必填；`realizedAccMinor = 0` 而方向不为 `none`、或非 0 而为 `none` 时契约解析失败（单元测试）；OpenAPI 与 zod 同步（现有 OpenAPI 一致性测试通过）。
 4. **预览与回执相同**：同一操作的预览与回执，每行 `realizedEffect` 相同。
 5. **页面**（web 测试）：
@@ -66,13 +83,13 @@ E3、E4 的 `realizedAccMinor` 符号不写死，由领域决定；测试断言�
    - 全为 `none` 时不显示 KPI；
    - 中英文案齐全；红绿主题下只用现有类名，文字区分收益与损失（不只靠颜色）。
 6. **现有测试**：`fx-amounts-display.test.tsx`、`fx-entry-recovery.test.tsx` 与 infra 结算、动作测试的夹具补 `realizedEffect`，现有断言只改形状，不删；PR 逐条列出。
-7. **不改过账**：E1–E8 的凭证行与改前逐行相同（同一夹具在 base 与 head 各跑一次，比较凭证行哈希）。
+7. **不改过账**：E1–E10 的凭证行与改前逐行相同（同一夹具在 base 与 head 各跑一次，比较凭证行哈希）。
 
 ## 6. 测试、预算与 R3
 
-**测试**：core 单元测试（契约约束、镜像方向）；infra HTTP 测试（验收 1、2、4、7，加在现有外币结算与动作测试旁，≤ 20 s）；web 组件测试（验收 5、6）。不加慢测。
+**测试**：core 单元测试（契约约束；`reversedEffect` 与镜像方向，覆盖 AR、AP 结算与 AR、AP 核销四种来源的冲销）；infra HTTP 测试（验收 1、2、4、7，加在现有外币结算与动作测试旁，≤ 20 s）；web 组件测试（验收 5、6）。不加慢测。
 
-**性能**：只多一个字段与一次按项目的方向判断；外币结算与动作的现有 Bench 门槛不变（`fx-settlement-bench.ts` 等，head 跑一次核对）。镜像需新增读取时，冲销现有 Bench head ≤ 同次 base × 1.1 + 50 ms（D873 口径）。
+**性能**：只多一个字段与每行一次纯函数判断；镜像只用已载入的项目，**不新增读取、不改查询**，所以不触发 D873 相对门槛。外币结算与动作的现有 Bench 门槛不变（`fx-settlement-bench.ts` 等，head 跑一次核对）。F3 把冲销当作未计时的样本复位，不能作冲销耗时的证据；若实现中发现必须新增读取，停下报 PO，先加一个只计冲销（结算或核销各一）、复位不计时的独立场景，再按 head ≤ 同次 base × 1.1 + 50 ms（D873）评判。
 
 **打包**：外币懒加载块（`fx-entry`）≤ +150 B；结算页、动作页路由各 ≤ +100 B；首屏 ±0（D454、D815）；其余 ±0。
 
