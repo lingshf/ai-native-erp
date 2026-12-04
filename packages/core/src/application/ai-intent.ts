@@ -16,15 +16,16 @@ import {
   previewed,
   quoteCandidate,
 } from "./ai-intent-candidates.ts";
+import { type AiIntentCountReads, countCandidate } from "./ai-intent-count.ts";
 
-export interface AiIntentReads extends AiIntentTradeReads {
+export interface AiIntentReads extends AiIntentTradeReads, AiIntentCountReads {
   context(input: AiRequest): Promise<AiIntentContext>;
   journalPreview: JournalService["preview"];
   invoicePreview: TradeDocumentService["preview"];
 }
 /**
  * AI-02 (D851): one prompt becomes a journal or an AP/AR invoice candidate; AI-07 (D865) adds AP/AR
- * order and AR quote candidates. The model writes only
+ * order and AR quote candidates; AI-11 (D881) stocktake count sheets. The model writes only
  * the narrow shape; the domain completes the command and the existing read-only preview checks it.
  * Nothing is written: the user saves through the normal form.
  */
@@ -65,6 +66,7 @@ export class AiIntentService {
       return orderCandidate(output, this.tools.id(), context, this.reads);
     if (output.kind === "quote")
       return quoteCandidate(output, this.tools.id(), context, this.reads);
+    if (output.kind === "count") return countCandidate(output, context, this.reads);
     if (output.kind === "journal") {
       const command = intentJournalDraft(output, this.tools.id(), input.month);
       const checked = await previewed("journal", () =>

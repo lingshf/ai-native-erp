@@ -3,6 +3,11 @@
 import type { AiIntentContext } from "@erp/core/domain";
 import { aiIntentRedirects } from "@erp/core/contracts/ai-intent";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
+import {
+  type DemoCountIntentScript,
+  demoCountAnswer,
+  demoCountIntentScripts,
+} from "./demo-ai-intent-count.ts";
 
 export type DemoTradeIntentScript =
   | {
@@ -16,17 +21,19 @@ export type DemoTradeIntentScript =
   | {
       readonly match: RegExp;
       readonly kind: "redirect";
-      readonly reason: "settlement" | "stocktake";
-    };
+      readonly reason: "settlement" | "countWorkflow";
+    }
+  | DemoCountIntentScript;
 
 export const demoTradeIntentScripts: readonly DemoTradeIntentScript[] = [
-  // Redirects first: a payment, receipt or stocktake that names an order or quote is not one.
+  // Redirects first: a payment or receipt that names an order or quote is not one.
   {
     match: /付款|收款|\bpay(?:ment)?\b|\breceipt\b/iu,
     kind: "redirect",
     reason: "settlement",
   },
-  { match: /盘点|stocktake/iu, kind: "redirect", reason: "stocktake" },
+  // AI-11 (D881): a stocktake that names an order is a count, or its submission a redirect.
+  ...demoCountIntentScripts,
   {
     match: /采购订单|purchase order/iu,
     kind: "order",
@@ -80,6 +87,7 @@ export function demoTradeIntentAnswer(
   context: AiIntentContext,
   language: DemoLanguage,
 ): string {
+  if (script.kind === "count") return demoCountAnswer(prompt, context, language);
   if (script.kind === "redirect")
     return JSON.stringify({
       kind: "unsupported",

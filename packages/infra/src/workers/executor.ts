@@ -277,6 +277,7 @@ export class SqliteExecutor implements ApplicationExecutor {
         list: bind("inventoryCounts", "list"),
         detail: bind("inventoryCounts", "detail"),
         lines: bind("inventoryCounts", "lines"),
+        previewDraft: bind("inventoryCounts", "previewDraft"),
       },
       fx: {
         currencies: bind("fx", "currencies"),

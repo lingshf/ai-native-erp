@@ -19,15 +19,19 @@ import {
   intentQuote,
   intentTradeLines,
 } from "./ai-intent-trade.ts";
+import { type AiIntentCount, intentCount } from "./ai-intent-count.ts";
 
 export { aiIntentIssueLimits } from "./ai-intent-fields.ts";
 export * from "./ai-intent-trade.ts";
+export * from "./ai-intent-count.ts";
 
 // AI-02 (D851): the model only writes this narrow shape; everything else is filled in below.
 export type AiIntentPath = readonly (string | number)[];
 export interface AiIntentIssue {
   readonly path: AiIntentPath;
   readonly code: string;
+  /** D887: an inventory rejection's reason and product state, as the direct HTTP error's params. */
+  readonly params?: { readonly reason: string; readonly productState?: string };
 }
 export interface AiIntentJournal {
   readonly kind: "journal";
@@ -58,6 +62,7 @@ export type AiIntentOutput =
   | AiIntentInvoice
   | AiIntentOrder
   | AiIntentQuote
+  | AiIntentCount
   | { readonly kind: "unsupported"; readonly reason: string };
 export type AiIntentKind = Exclude<AiIntentOutput["kind"], "unsupported">;
 export type AiIntentParse =
@@ -123,6 +128,7 @@ const parsers: Record<
   invoice,
   order: intentOrder,
   quote: intentQuote,
+  count: intentCount,
 };
 
 export function parseAiIntent(text: string): AiIntentParse {

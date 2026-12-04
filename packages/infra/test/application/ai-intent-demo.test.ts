@@ -11,6 +11,7 @@ import {
   type IntentFixture,
 } from "../support/ai-intent.ts";
 import { configs } from "../support/trade-ledger.ts";
+import { saveInventoryAccount, stockProduct } from "../support/ai-intent-trade.ts";
 
 // AI-02 AC8 (D851): demo mode is scripted, deterministic and reads only the prompt and the context.
 let fixture: IntentFixture | undefined;
@@ -34,7 +35,10 @@ async function retire(target: IntentFixture, ...codes: string[]) {
 
 it("answers every intent example with a candidate, byte-identically on repeat (AC8)", async () => {
   const { target, answers } = await demo();
-  const kinds = ["journal", "invoice", "invoice"];
+  // AI-11: the stocktake example counts the first stock product in the context.
+  await saveInventoryAccount(target);
+  await target.trade.save(stockProduct("STK", "Stock item", "VAT"));
+  const kinds = ["journal", "invoice", "invoice", "count"];
   for (const language of ["zh", "en"] as const)
     for (const [index, prompt] of aiIntentDemoExamples[language].entries()) {
       const first = await askIntent(target, intentBody(prompt));
@@ -42,10 +46,18 @@ it("answers every intent example with a candidate, byte-identically on repeat (A
       expect(first).toMatchObject({ status: "candidate", kind: kinds[index] });
       expect(answers.at(-1)).toBe(answers.at(-2));
       if (first.status !== "candidate" || second.status !== "candidate") continue;
+      if (first.kind === "count") {
+        // AI-11 (D881): the count date is the intent date, the period's last day.
+        expect(first.draft).toEqual({
+          countDate: "2026-01-31",
+          lines: [{ product: "STK", countedQuantity: "8" }],
+        });
+        continue;
+      }
       const date = first.kind === "journal" ? first.command.date : first.command.accountingDate;
       expect(date).toBe("2026-01-01");
     }
-  expect(answers).toHaveLength(12);
+  expect(answers).toHaveLength(16);
 }, 60_000);
 
 it("lists the intent examples for any other prompt (AC8)", async () => {
