@@ -108,7 +108,7 @@ R3 取证会遇到 `alert`、`confirm`、`prompt` 或 `beforeunload` 对话框�
   | 首屏 | 默认 ±0；被改文件在首屏 chunk 中时写出增量 | D454、D815 |
   | 受影响路由 | 每个路由的“路由新增”预算（`--route`）与估算方法 | D894、D896 |
   | 共用解读面板与 `InterpretButton` 的固定成本 | 路由首次静态引入 `InterpretButton` 时，共用 `_interpret-button.js` 块（AI-12 实测 583 B）整块计入该路由或闭包，按钮不懒加载（D864 ⑬）；只追加范围披露等对 `interpret-labels.ts`、`interpret-panel.tsx` 的改动，写出共用面板块的预期增量，不写 ±0 | D898 |
-  | 共享契约块的跨路由增量 | 改动共享契约模块（如 `contracts/trade-documents.ts` → `_trade-documents.js`）时，按 base manifest 列出加载该块的全部路由，写出路由个数与每个路由的增量上限，不写“其余 ±0” | D899（[#645](https://github.com/lingshf/ai-native-erp/pull/645)，合并前以该 PR 为准） |
+  | 共享契约块的跨路由增量 | 改动共享契约模块（如 `contracts/trade-documents.ts` → `_trade-documents.js`）时，按 base manifest 列出加载该块的全部路由，写出路由个数与每个路由的增量上限，不写“其余 ±0” | [D899](S38.md#决定)（[#645](https://github.com/lingshf/ai-native-erp/pull/645)，`99e0fdd`） |
   | 自动加载的闭包 | 页面打开即自动加载的懒加载块（无需用户操作）计入该页：列出闭包内各 chunk（`--chunk`）、合计预算与加载条件；只在需要时加载的，写明条件与普通进入时不下载的验收 | D898 补充（`tax/statement-section.tsx`）、D890 ⑤（`CountAiFill`） |
 
   任务书只写预算参数与上表；测量按“证据要求”中的 MEAS-01 用 `bundle-measure.mjs`。
