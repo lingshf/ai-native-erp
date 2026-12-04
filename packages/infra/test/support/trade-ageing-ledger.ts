@@ -27,25 +27,35 @@ const envelope = <T>(command: T, fingerprint: string) => ({
   confirmation: "POST" as const,
 });
 
+type Store = ReturnType<typeof createMasterDataStore>;
+type Trade = TradeDocumentService;
+
 export async function ageingLedger(template: string, filename: string, invoiceId: string) {
   await copyFile(template, filename);
   const store = createMasterDataStore({ filename });
-  const master = new MasterDataService(store);
   const service = new TradeDocumentService(
     store,
     new JournalService(store, journalTools),
     journalTools,
   );
+  return {
+    store,
+    service,
+    filename,
+    close: () => store.close(),
+    ...ledgerPostings(service, invoiceId),
+    ...ledgerReads(store, filename, invoiceId),
+  };
+}
+
+/** Posts the fixture's invoice, receipts and advance applications through the domain services. */
+function ledgerPostings(service: Trade, invoiceId: string) {
   const revision = async (id: string) =>
     (await service.openItems("DEFAULT", { limit: 10 })).items.find((item) => item.itemId === id)
       ?.revision as number;
   const act = async (command: TradeActionCommand) =>
     service.confirmAction(envelope(command, (await service.previewAction(command)).fingerprint));
   return {
-    store,
-    service,
-    filename,
-    close: () => store.close(),
     // N30 terms from the 2026-01-01 document date: due 2026-01-31. VAT 13%: 1,000.00 + 130.00.
     async postInvoice() {
       const command = invoice({
@@ -101,6 +111,12 @@ export async function ageingLedger(template: string, filename: string, invoiceId
         gross,
       });
     },
+  };
+}
+
+/** Reads the fixture back: cache rows, the reporting repository and the insights card. */
+function ledgerReads(store: Store, filename: string, invoiceId: string) {
+  return {
     /** The invoice's month rows as [month, balance, events], after asserting the cache equals the recompute. */
     rows: () =>
       withReadonly(filename, (raw) => {
@@ -118,31 +134,33 @@ export async function ageingLedger(template: string, filename: string, invoiceId
           } as Pick<Connection, "query">),
         ),
       ),
-    /** The home overdue-receivables card for the month, through HTTP. */
-    async overdueCard(month: string) {
-      const api = await createApi({
-        environment: { ERP_PORT: "0" },
-        allowPortZero: true,
-        masterData: master,
-        insights: new InsightsService(store),
-      });
-      try {
-        const response = await fetch(
-          `${await api.listen()}/api/v1/insights?company=DEFAULT&month=${month}`,
-        );
-        const card = insightsSchema
-          .parse(await response.json())
-          .items.find((item) => item.id === "overdueReceivables:CNY");
-        return (
-          card && {
-            count: card.count,
-            amount: card.amount,
-            top: card.top?.map((top) => [top.documentId, top.dueDate, top.amount]),
-          }
-        );
-      } finally {
-        await api.close();
-      }
-    },
+    overdueCard: (month: string) => overdueCard(store, month),
   };
+}
+
+/** The home overdue-receivables card for the month, through HTTP. */
+async function overdueCard(store: Store, month: string) {
+  const api = await createApi({
+    environment: { ERP_PORT: "0" },
+    allowPortZero: true,
+    masterData: new MasterDataService(store),
+    insights: new InsightsService(store),
+  });
+  try {
+    const response = await fetch(
+      `${await api.listen()}/api/v1/insights?company=DEFAULT&month=${month}`,
+    );
+    const card = insightsSchema
+      .parse(await response.json())
+      .items.find((item) => item.id === "overdueReceivables:CNY");
+    return (
+      card && {
+        count: card.count,
+        amount: card.amount,
+        top: card.top?.map((top) => [top.documentId, top.dueDate, top.amount]),
+      }
+    );
+  } finally {
+    await api.close();
+  }
 }

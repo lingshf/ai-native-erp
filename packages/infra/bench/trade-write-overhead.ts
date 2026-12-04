@@ -80,13 +80,13 @@ export async function tradeWriteOverhead(baseRoot: string) {
   const checks = head.map(({ name, statistic, valueMs, p95Ms }) => {
     const baseSample = base.find((sample) => sample.name === name);
     assert.ok(baseSample, `No base sample for ${name}`);
-    const limitMs = Number((baseSample.valueMs * 1.1 + 50).toFixed(2));
+    const limitMs = baseSample.valueMs * 1.1 + 50;
     return {
       name,
       statistic,
       baseMs: Number(baseSample.valueMs.toFixed(2)),
       headMs: Number(valueMs.toFixed(2)),
-      limitMs,
+      limitMs: Number(limitMs.toFixed(2)),
       baseP95Ms: baseSample.p95Ms,
       headP95Ms: p95Ms,
       pass: valueMs <= limitMs,

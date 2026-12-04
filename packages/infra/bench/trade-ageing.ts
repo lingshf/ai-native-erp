@@ -140,8 +140,9 @@ function relativeGate(head: readonly Read[], base: readonly Read[]) {
   return head.map(({ name, p95Ms }) => {
     const baseP95Ms = base.find((read) => read.name === name)?.p95Ms;
     assert.ok(baseP95Ms !== undefined, `No base read for ${name}`);
-    const limitMs = Number((baseP95Ms * 1.1 + 50).toFixed(2));
-    return { name, baseP95Ms, headP95Ms: p95Ms, limitMs, pass: p95Ms <= limitMs };
+    const limitMs = baseP95Ms * 1.1 + 50;
+    const pass = p95Ms <= limitMs;
+    return { name, baseP95Ms, headP95Ms: p95Ms, limitMs: Number(limitMs.toFixed(2)), pass };
   });
 }
 

@@ -26,26 +26,53 @@ export function trader(filename: string, company: string, first: number) {
   const tools: JournalTools = { id, now: () => at, hash: journalTools.hash };
   const store = createMasterDataStore({ filename });
   const service = new TradeDocumentService(store, new JournalService(store, tools), tools);
-  const envelope = <T>(command: T, fingerprint: string, fx: Fx) => ({
-    command,
-    fingerprint,
-    idempotencyKey: id(),
-    confirmation: "POST" as const,
-    ...confirmRate(fx),
-  });
-  const revision = async (itemId: string) =>
-    (await service.openItems(company, { limit: 500 })).items.find((item) => item.itemId === itemId)
-      ?.revision as number;
-  const header = (day: string) => ({ company, actionId: id(), ...dated(day) });
-  async function act(command: TradeActionCommand) {
-    const preview = await service.previewAction(command);
-    const fx = preview.fx && !("netAccMinor" in preview.fx) ? (preview.fx as Fx) : undefined;
-    return (await service.confirmAction(envelope(command, preview.fingerprint, fx))).actionId;
-  }
+  const writer: Writer = {
+    company,
+    service,
+    id,
+    envelope: (command, fingerprint, fx) => ({
+      command,
+      fingerprint,
+      idempotencyKey: id(),
+      confirmation: "POST" as const,
+      ...confirmRate(fx),
+    }),
+    revision: async (itemId) =>
+      (await service.openItems(company, { limit: 500 })).items.find(
+        (item) => item.itemId === itemId,
+      )?.revision as number,
+  };
   return {
     store,
     id,
     close: () => store.close(),
+    ...documentWrites(writer),
+    ...actionWrites(writer),
+  };
+}
+export type Trader = ReturnType<typeof trader>;
+
+type Writer = {
+  company: string;
+  service: TradeDocumentService;
+  id: () => string;
+  envelope: <T>(
+    command: T,
+    fingerprint: string,
+    fx: Fx,
+  ) => {
+    command: T;
+    fingerprint: string;
+    idempotencyKey: string;
+    confirmation: "POST";
+    rate?: { validFrom: string; version: number };
+  };
+  revision: (itemId: string) => Promise<number>;
+};
+
+/** Invoice posting and settlement. */
+function documentWrites({ company, service, id, envelope, revision }: Writer) {
+  return {
     async post(command: Omit<TradeInvoiceCommand, "documentId">) {
       const documentId = id();
       const externalInvoice = `PA-${documentId.slice(-6)}`;
@@ -77,6 +104,18 @@ export function trader(filename: string, company: string, first: number) {
       await service.confirmSettlement(envelope(command, preview.fingerprint, preview.fx));
       return command.paymentId;
     },
+  };
+}
+
+/** Trade actions: advance, credit, apply, cancel and settlement reversal. */
+function actionWrites({ company, service, id, envelope, revision }: Writer) {
+  const header = (day: string) => ({ company, actionId: id(), ...dated(day) });
+  async function act(command: TradeActionCommand) {
+    const preview = await service.previewAction(command);
+    const fx = preview.fx && !("netAccMinor" in preview.fx) ? (preview.fx as Fx) : undefined;
+    return (await service.confirmAction(envelope(command, preview.fingerprint, fx))).actionId;
+  }
+  return {
     advance: (side: TradeSide, party: string, currency: string, gross: number, day: string) =>
       act({ ...header(day), kind: "advance", side, party, currency, gross, dimensions: {} }),
     credit: async (invoiceId: string, sourceLineId: string, quantity: string, day: string) =>
@@ -116,4 +155,3 @@ export function trader(filename: string, company: string, first: number) {
       }),
   };
 }
-export type Trader = ReturnType<typeof trader>;
