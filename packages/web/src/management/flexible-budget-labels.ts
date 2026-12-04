@@ -60,7 +60,7 @@ export const flexibleBudgetEn = {
     "Standard hours {standardHours}, budget hours {budgetHours}, fixed rate {fixedRate} per hour; applied {applied} (variable {appliedVariable} + fixed {appliedFixed}), actual {actual}.",
   "flexibleBudget.verdict.favourable": "Favourable",
   "flexibleBudget.verdict.unfavourable": "Unfavourable",
-  "flexibleBudget.verdict.even": "No variance",
+  "flexibleBudget.verdict.even": "Even",
   "flexibleBudget.explain": "Ask AI to interpret these variances",
 };
 
@@ -120,7 +120,7 @@ export const flexibleBudgetZh = {
     "标准工时 {standardHours}，预算工时 {budgetHours}，固定费用率每工时 {fixedRate}；已分配 {applied}（变动 {appliedVariable} + 固定 {appliedFixed}），实际 {actual}。",
   "flexibleBudget.verdict.favourable": "有利",
   "flexibleBudget.verdict.unfavourable": "不利",
-  "flexibleBudget.verdict.even": "无差异",
+  "flexibleBudget.verdict.even": "持平",
   "flexibleBudget.explain": "让 AI 解读这些差异",
 } as const satisfies Record<keyof typeof flexibleBudgetEn, string>;
 

@@ -54,7 +54,7 @@ describe("flexible budget page (FAMA-12)", () => {
     expect(rowText(table, "直接材料")).toBe(
       "直接材料30,450.0030,000.0036,000.00450.00 不利−6,000.00 有利",
     );
-    expect(rowText(table, "固定制造费用")).toContain("500.00 不利0.00 无差异");
+    expect(rowText(table, "固定制造费用")).toContain("500.00 不利0.00 持平");
     expect(rowText(table, "营业利润")).toBe(
       "营业利润19,310.0024,000.0031,200.00−4,690.00 不利−7,200.00 不利",
     );

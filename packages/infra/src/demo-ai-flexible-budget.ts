@@ -6,7 +6,7 @@ type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Verdict = FlexibleBudgetFigures["overhead"]["total"]["verdict"];
 
 const verdicts: Record<DemoLanguage, Record<Verdict, string>> = {
-  zh: { favourable: "有利", unfavourable: "不利", even: "无差异" },
+  zh: { favourable: "有利", unfavourable: "不利", even: "持平" },
   en: { favourable: "favourable", unfavourable: "unfavourable", even: "even" },
 };
 const overheadNames: Record<DemoLanguage, Record<string, string>> = {
