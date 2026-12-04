@@ -903,3 +903,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D871 | 表 | PERF-AGE 往来账龄缓存：① 新派生表 `open_item_month_balances` 存每项截至各月末的累… | [design/tasks/S37.md:68](tasks/S37.md) |
 | D872 | 表 | AI-10 实现补充（D870 的落地细节，不改范围）：① “✦ AI 起草”徽标与列表 ✦ 的中英文文字放在懒加载的 … | [design/tasks/S37.md:69](tasks/S37.md) |
 | D873 | 表 | AI-10 trade-http 相对闸复跑口径（门槛负责人 TL 定于复评 6173784602 之后、复跑之前 | [design/tasks/S37.md:70](tasks/S37.md) |
+| D874 | 提及 | | [design/tasks/PERF-AGE-2-trade-read-aggregates.md](tasks/PERF-AGE-2-trade-read-aggregates.md)；[design/tasks/README.md](tasks/README.md)；[design/tasks/S37.md](tasks/S37.md) |
+| D875 | 表 | PERF-AGE-2 任务书：① 两阶段，先在 PERF-AGE 合并后的 main 上剖析（每条 SQL 的查询计划、… | [design/tasks/S38.md:39](tasks/S38.md) |
+| D876 | 表 | S38 Backlog 顺序与范围（提案）：① 教学样例缺口优先，FAMA-09 一键样例公司生成全部样例、FAMA-1… | [design/tasks/S38.md:40](tasks/S38.md) |
