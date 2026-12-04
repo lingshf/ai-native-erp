@@ -1,5 +1,6 @@
 import { cleanup, configure } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, vi } from "vitest";
+import type { AiHandoffPage } from "../src/ai-handoff.ts";
 
 // FLAKE-09 (D531): 3000 ms still timed out under heavy load; 5000 ms is 1/3 of testTimeout.
 const ASYNC_WAIT_MS = 5000;
@@ -22,6 +23,21 @@ beforeAll(async () => {
 beforeEach(() => {
   window.localStorage.clear();
   window.history.replaceState(null, "", "/");
+});
+
+// The AI hand-off is module state, so with isolate: false an offer a test never took reaches a
+// later file's page (an AI-filled journal editor hid ledger-reports' drilldown detail). Imported
+// per test so it is the instance the pages use, also after vi.resetModules().
+const handoffPages: readonly AiHandoffPage[] = [
+  "journals",
+  "tradeInvoices",
+  "tradeOrders",
+  "tradeQuotes",
+  "inventoryCounts",
+];
+beforeEach(async () => {
+  const { takeAiHandoff } = await import("../src/ai-handoff.ts");
+  for (const page of handoffPages) takeAiHandoff(page, () => true);
 });
 
 afterEach(() => {
