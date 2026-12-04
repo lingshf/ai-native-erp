@@ -130,11 +130,16 @@ describe("the reads' query plans over 10,000 items", () => {
     expect(sideTableAccess(itemGuard)).toEqual([guardProbe]);
 
     const [itemProbe = "", ...rest] = foreignBranch;
-    for (const aggregated of [aggregate, totals]) {
+    // PERF-AGE-2 (D897 ①): behind the read-once barrier the totals probe f's H₀ once per item for
+    // both the folded source count (D874) and the foreign branch; GL reconciliation reads without
+    // the barrier, so SQLite inlines the probe into each use, as before.
+    for (const [aggregated, probes] of [
+      [aggregate, [itemProbe, itemProbe]],
+      [totals, [itemProbe]],
+    ] as const) {
       expect(access(aggregated, "o").length).toBeGreaterThan(0);
       for (const line of access(aggregated, "o")) expect(line).toBe(cutoffRange);
-      // The folded source count (D874) probes f by key besides the foreign branch.
-      expect(sideTableAccess(aggregated)).toEqual([itemProbe, itemProbe, ...rest]);
+      expect(sideTableAccess(aggregated)).toEqual([...probes, ...rest]);
     }
     // PERF-AGE (D874): one cache seek per item, whether summed or joined for the page.
     for (const plan of [aggregate, page, totals, detail])

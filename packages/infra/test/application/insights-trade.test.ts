@@ -4,6 +4,7 @@
 import { expect, it } from "vitest";
 import { InsightsService } from "@erp/core/application";
 import { snapshotCompanyDb } from "../support/company-db-snapshot.ts";
+import { expectInsightsParity } from "../support/insights-oracle.ts";
 import { useInventoryLedger } from "../support/inventory-ledger.ts";
 import {
   company,
@@ -103,6 +104,7 @@ it("keeps the top five by earliest due date, then the largest balance", async ()
   const [item] = (await read("2026-09")).items;
   expect(item?.count).toBe(6);
   expect(item?.top?.map((row) => row.documentId)).toEqual([ids[2], ids[1], ids[4], ids[5], ids[0]]);
+  expect(await expectInsightsParity(env.ledger.filename)).toBeGreaterThan(0);
 });
 
 it("counts zero-cost stock products and nets foreign open items as AR less AP", async () => {
@@ -147,4 +149,6 @@ it("counts zero-cost stock products and nets foreign open items as AR less AP", 
       href: `/trade-reports?company=${company}&month=2026-07`,
     },
   ]);
+  expect(await expectInsightsParity(env.ledger.filename)).toBeGreaterThan(0);
+  expect(await expectInsightsParity(env.ledger.filename)).toBeGreaterThan(0);
 });

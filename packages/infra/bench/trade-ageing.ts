@@ -1,12 +1,14 @@
-// PERF-AGE AC6 (D871 ⑤, D874): trade report and insights reads on the D797 ledger (FX-10a fixture
-// plus F4's 100,000 USD AR items) at the PG-05 boundary (loopback HTTP through full body read and
-// client contract parse), month 2027-01, 4 warmups + 24 samples. Absolute p95 budgets per scenario
-// below; with a base build (`ERP_BENCH_BASE_ROOT`) every scenario also needs head p95 ≤ base p95 ×
-// 1.1 + 50 ms, the base build serving a copy of the same ledger with migration 035 removed. Also
+// PERF-AGE AC6 (D871 ⑤, D874) and PERF-AGE-2 (D875 ⑤⑥): trade report and insights reads on the
+// D797 ledger (FX-10a fixture plus F4's 100,000 USD AR items) at the PG-05 boundary (loopback HTTP
+// through full body read and client contract parse), month 2027-01, 4 warmups + 24 samples.
+// Absolute p95 budgets per scenario below; with a base build (`ERP_BENCH_BASE_ROOT`) every scenario
+// also needs head p95 ≤ base p95 × 1.1 + 20 ms, the base build serving a copy of the same ledger
+// (with migration 035 removed when the base build predates it). Also
 // records the time 035's SQL takes to backfill the month-end cache on this ledger (AC5, ≤ 60 s).
 //   [ERP_BENCH_BASE_ROOT=DIR] node packages/infra/bench/trade-ageing.ts OUTPUT.json
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -22,13 +24,14 @@ import { machine, samples, startProduction, summarizeTradeSamples, warmups } fro
 const BACKFILL_BUDGET_MS = 60_000;
 const MONTH = "2027-01";
 const headRoot = fileURLToPath(new URL("../../../", import.meta.url));
-const migration = new URL("../migrations/sqlite/035-open-item-month-balances.sql", import.meta.url);
+const migrationPath = "migrations/sqlite/035-open-item-month-balances.sql";
+const migration = new URL(`../${migrationPath}`, import.meta.url);
 const report = `/api/v1/trade/reports/open-items?company=${COMPANY}`;
 const scenarios = [
   {
     name: "report-open-items-2027-01-first-100",
     path: `${report}&month=${MONTH}&limit=100`,
-    budgetMs: 1200,
+    budgetMs: 1000,
     contract: tradeReportSchema,
   },
   {
@@ -46,7 +49,7 @@ const scenarios = [
   {
     name: "insights-list-2027-01",
     path: `/api/v1/insights?company=${COMPANY}&month=${MONTH}`,
-    budgetMs: 2000,
+    budgetMs: 1000,
     contract: insightsSchema,
   },
 ] as const;
@@ -88,10 +91,11 @@ async function timeBackfill(filename: string) {
   }
 }
 
-/** The same ledger as a base build (migrations ≤ 034) sees it. */
-async function baseLedger(filename: string) {
+/** The same ledger as the base build sees it: without 035's cache when the base predates it. */
+async function baseLedger(baseRoot: string, filename: string) {
   const copy = `${filename}.base.sqlite`;
   await copyFile(filename, copy);
+  if (existsSync(join(baseRoot, "packages", "infra", migrationPath))) return copy;
   const db = new Database(copy);
   try {
     db.transaction(() => {
@@ -127,7 +131,7 @@ async function readScenarios(filename: string, start: Start) {
 async function baseReads(baseRoot: string, filename: string) {
   const bench = pathToFileURL(join(baseRoot, "packages", "infra", "bench", "trade-http.ts"));
   const { startProduction: startBase } = (await import(bench.href)) as { startProduction: Start };
-  const copy = await baseLedger(filename);
+  const copy = await baseLedger(baseRoot, filename);
   try {
     return await readScenarios(copy, startBase);
   } finally {
@@ -135,12 +139,12 @@ async function baseReads(baseRoot: string, filename: string) {
   }
 }
 
-/** D874: head p95 ≤ base p95 × 1.1 + 50 ms in every scenario. */
+/** D875 ⑥: head p95 ≤ base p95 × 1.1 + 20 ms in every scenario. */
 function relativeGate(head: readonly Read[], base: readonly Read[]) {
   return head.map(({ name, p95Ms }) => {
     const baseP95Ms = base.find((read) => read.name === name)?.p95Ms;
     assert.ok(baseP95Ms !== undefined, `No base read for ${name}`);
-    const limitMs = baseP95Ms * 1.1 + 50;
+    const limitMs = baseP95Ms * 1.1 + 20;
     const pass = p95Ms <= limitMs;
     return { name, baseP95Ms, headP95Ms: p95Ms, limitMs: Number(limitMs.toFixed(2)), pass };
   });

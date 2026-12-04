@@ -3,6 +3,7 @@ import {
   accountingCurrencySql,
   fxBalanceSql,
   fxBalanceValues,
+  fxHeldSql,
   fxLaterUnrealizedCte,
   fxLaterUnrealizedValues,
 } from "./fx-amounts-reads.ts";
@@ -78,17 +79,22 @@ function reductionsAt(cutoff: string, detail: boolean) {
 }
 
 /**
- * D874: 1 for a foreign item without its H₀ (fx_item_amounts) row, else 0, counted in the
- * aggregate's own pass so FX_ITEM_SOURCE_MISSING needs no separate scan (one `?`: the company).
+ * D874, PERF-AGE-2: aggregates read a foreign item's H₀ once in the inner pass (`held`, null for
+ * accounting-currency items and for a foreign item without its fx_item_amounts row, whose
+ * gross_acc_minor is NOT NULL). `fx_missing` is then 1 for a foreign item without H₀, counted in the
+ * aggregate's own pass so FX_ITEM_SOURCE_MISSING needs no separate scan. Two `?`: the company.
  */
-const fxMissing = `o.currency<>${accountingCurrencySql} AND NOT EXISTS(SELECT 1 FROM fx_item_amounts f
-    WHERE f.company_id=o.company_id AND f.item_id=o.item_id) fx_missing`;
+const heldOnce = `o.currency=${accountingCurrencySql} is_local,
+  CASE WHEN o.currency=${accountingCurrencySql} THEN NULL ELSE ${fxHeldSql("o")} END held`;
 
 // fx design §9 (FX-04): the accounting-currency balance of reconciliation, which the ageing rows and
 // totals reuse (D828). CASE evaluates just the matching branch, so accounting-currency items never
-// read the fx side tables. Its values: the company, then fxBalanceValues.
+// read the fx side tables. The detail form's values: the company, then fxBalanceValues; the
+// aggregate form reuses `held` and `is_local`, so only fxBalanceValues.
 const accountingBalance = `CASE WHEN t.currency=${accountingCurrencySql} THEN t.balance_gross
   ELSE ${fxBalanceSql("t")} END balance_acc`;
+const heldBalance = `CASE WHEN t.is_local THEN t.balance_gross
+  ELSE ${fxBalanceSql("t", "t.held")} END balance_acc`;
 const bucket = `CASE WHEN kind<>'invoice' THEN NULL WHEN days<=0 THEN 'notDue'
   WHEN days<=30 THEN 'overdue1_30' WHEN days<=60 THEN 'overdue31_60'
   WHEN days<=90 THEN 'overdue61_90' ELSE 'overdue91Plus' END bucket`;
@@ -99,7 +105,7 @@ function projection(
   scope: TradeReportScope,
   cutoff: string,
   ageingDate: string,
-  shape: { detail: boolean; totals?: boolean; where?: string; whereValues?: readonly string[] },
+  shape: { detail: boolean; once?: boolean; where?: string; whereValues?: readonly string[] },
 ) {
   const { balance, revision, join } = reductionsAt(cutoff, shape.detail);
   const scoped = `WHERE o.company_id=? AND o.accounting_date<=?
@@ -116,19 +122,27 @@ function projection(
   const later = fxLaterUnrealizedValues(company, cutoff);
   const gross = balance("gross");
   // Aggregates omit the source-journal join: enforced foreign keys guarantee it always matches.
-  // ageingTotalsSql reads balance_gross three times; for it (`totals`) OFFSET 0 stops SQLite
-  // flattening the inner select, which would repeat the cache seek for each use (D874).
-  const once = shape.totals ? "LIMIT -1 OFFSET 0" : "";
+  // A reader using a column more than once (`once`: totals, AI-06 ageing, insights) gets OFFSET 0,
+  // which stops SQLite flattening the inner select and repeating the cache seek per use (D874).
+  const once = shape.once ? "LIMIT -1 OFFSET 0" : "";
   if (!shape.detail)
     return {
-      sql: `WITH ${fxLaterUnrealizedCte}, aged AS (SELECT *,${accountingBalance} FROM (
-      SELECT company_id,item_id,currency,side,control_account,kind,balance_gross,${bucket},days,
-        fx_missing
-      FROM (SELECT o.company_id,o.item_id,o.currency,o.side,o.control_account,s.kind,
-          ${gross.sql} balance_gross,${days},${fxMissing}
+      sql: `WITH ${fxLaterUnrealizedCte}, aged AS (SELECT *,${heldBalance} FROM (
+      SELECT company_id,item_id,currency,side,control_account,kind,due_date,balance_gross,${bucket},
+        days,is_local,held,NOT is_local AND held IS NULL fx_missing
+      FROM (SELECT o.company_id,o.item_id,o.currency,o.side,o.control_account,o.due_date,s.kind,
+          ${gross.sql} balance_gross,${days},${heldOnce}
         FROM open_items o JOIN trade_item_sources s USING(company_id,item_id) ${scoped} ${once})
     ) t)`,
-      values: [...later, ...fx, ...gross.values, ageingDate, company, ...fromValues],
+      values: [
+        ...later,
+        ...fxBalanceValues(cutoff),
+        ...gross.values,
+        ageingDate,
+        company,
+        company,
+        ...fromValues,
+      ],
     };
   const [net, tax] = [balance("net"), balance("tax")];
   return {
