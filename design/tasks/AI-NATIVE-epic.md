@@ -616,7 +616,14 @@ PR 正文贴表中每一项 base 与 head 的原始 p95。
 2. **分配与手算常数**（演示适配器）：
    - “收到客户 C 货款 2,000” → INV-1 1,130.00（全额）、INV-2 870.00（部分），合计 2,000.00，日期都为 1 月 31 日，`takeDiscount: false`；
    - 假适配器给 `refs: ["INV-3", "INV-1"]`、金额 1,000 → INV-3 565.00、INV-1 435.00（部分），按 `refs` 顺序而非到期日；
-   - 常数是独立断言，不由预览推出；另把候选 `command` 补上新 UUID `paymentId` 后直接 `POST` 现有核销预览，结果与候选预览逐字段相等（正对照）。
+   - 常数是独立断言，不由预览推出。
+   - **正对照：业务字段逐字段等同**（D908）：把候选 `command` 补上一个新 UUID v4 `paymentId`（与候选内部预览所用的不同，模拟交接后核销页的行为）后直接 `POST /api/v1/trade/settlements/preview`。新预览与候选预览比较以下业务字段，逐字段相等：
+     - 金额：`gross`、`cash`、`discount`；
+     - 所核销单据及其分配：`allocations[]` 逐行的 `itemId`、`revision`、`gross`、`net`、`tax`、`discount`、`cash`、`discountAvailable`、`discountDate`、`settledGross`、`remainingGross`、`remainingNet`、`remainingTax` 与 `segments`；
+     - 凭证计划：`journal` 的 `company`、`currency`、`scale`、`date`、`documentDate`、`taxDate`、`memo`（含对方往来单位）、`operation`、`originalId`，以及 `journals[]` 逐张的 `kind`、`role`、`debit`、`credit` 和 `lines[]` 逐行的科目、借方、贷方、维度（含对方）、外币字段等全部行字段；
+     - 外币：有 `fx` 时整体相等（本例 CNY，两边都没有 `fx`）。
+   - **排除在比较之外**：由 `paymentId` 派生的 `fingerprint`、`journal.draftId`（凭证 ID）、`journal.sourceRef`。另用一条断言验证它们绑定新的 `paymentId`：`journal.draftId` 等于新 `paymentId`，`journal.sourceRef` 等于 `TRADE-PAY:<新 paymentId>`，`fingerprint` 与候选预览不同（随 `paymentId` 变化）。比较用“删去这三项后的整体对象深相等”实现，不逐个挑选字段，以免漏比新增的业务字段。
+   - 交接继续由核销页生成新 UUID，不复用预览用的 `paymentId`；不改核销核心（`previewSettlement`、`settlementDraft`、指纹算法）。
 3. **边界**（每条一对 N / N+1，`aiHttpFixture` 记录读取与预览调用次数；“不读库”= 未结项读取 0 次，“不预览”= 预览 0 次）：
    - `refs` 个数：10 个（各不相同，都在前 50 项）→ 候选 10 行，按 `refs` 顺序；11 个 → 模型输出无效路径，不读库、不预览。
    - `refs` 重复：`["INV-1", "INV-2"]` → 候选；`["INV-1", "INV-1"]` → `invalid`（`refs[1]`，单号重复），不读库、不预览。

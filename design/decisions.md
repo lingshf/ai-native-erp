@@ -937,3 +937,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D905 | 表 | FAMA-11..13 共同规则：样例在 `core/src/textbook/` 各加一个文件并在目录、手算常数与导出… | [design/tasks/S39.md:59](tasks/S39.md) |
 | D906 | 表 | AI-13 付款与收款意图：① 载荷与 AI-02 相同，模型只给方向、往来单位、可选币种、金额与 ≤ 10 个单号 | [design/tasks/S39.md:60](tasks/S39.md) |
 | D907 | 表 | FOCUS-03 焦点规则：发送后焦点到“取消”并给面板 `aria-busy` | [design/tasks/S39.md:61](tasks/S39.md)；[design/tasks/S38.md:36](tasks/S38.md) |
+| D908 | 表 | AI-13 预览正对照（AC2）：交接用新 UUID `paymentId`，所以候选预览与核销页预览不可能整体相等 | [design/tasks/S39.md:62](tasks/S39.md)；[design/tasks/AI-NATIVE-epic.md:620](tasks/AI-NATIVE-epic.md) |
