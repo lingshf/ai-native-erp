@@ -44,7 +44,8 @@ export function TextbookSamples({
     companies.find((company) => company.code === selected)?.code ??
     catalogue.data?.hosts[0]?.company ??
     companies[0]?.code;
-  const legacy = catalogue.data?.hosts.find((host) => host.company === active)?.legacy;
+  // MA-4's row opens its highest host (hosts are highest first), so that host decides the hint (D886).
+  const legacy = catalogue.data?.hosts.find(({ samples }) => samples.includes("MA-4"))?.legacy;
   return (
     <section className="card textbook-samples" aria-labelledby="textbook-title">
       <div className="textbook-head">

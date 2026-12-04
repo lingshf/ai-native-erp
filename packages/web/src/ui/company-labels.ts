@@ -41,7 +41,7 @@ export const companyEn = {
   "tb.generatedItem": "{code} ({samples})",
   "tb.separator": ", ",
   "tb.incomplete":
-    "Generation incomplete: {code} was created but not every sample was posted; it stays listed. Generate again for the next company.",
+    "Generation incomplete: {code} was created but not every sample was posted. Generate again for the next company.",
   "tb.completed": " Done: {list}.",
   "tb.none": "No sample company yet.",
   "tb.list": "Textbook samples",
@@ -93,7 +93,7 @@ export const companyZh = {
   "tb.generated": "已生成 {list}。当月未结账，留给你练习；MA-3 的费用分摊请在部门损益页完成。",
   "tb.generatedItem": "{code}（{samples}）",
   "tb.separator": "、",
-  "tb.incomplete": "生成未完成：{code} 已建好但样例未全部过账，留在列表里；再点生成下一家。",
+  "tb.incomplete": "生成未完成：{code} 已建好但样例未全部过账；再点生成下一家。",
   "tb.completed": "已完成：{list}。",
   "tb.none": "还没有教学样例公司。",
   "tb.list": "教材样例",

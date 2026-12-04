@@ -166,4 +166,50 @@ describe("companies page (FAMA-02b)", () => {
     render(<App />);
     expect(await screen.findByText(companyZh["tb.noBudget"])).toBeTruthy();
   });
+  it.each([
+    {
+      open: "TB10",
+      ma4: "TB09",
+      hosts: [
+        ["TB10", false, ["MA-3"]],
+        ["TB09", true, ["MA-4"]],
+      ],
+    },
+    {
+      open: "TB09",
+      ma4: "TB12",
+      hosts: [
+        ["TB12", false, ["MA-4"]],
+        ["TB09", true, ["MA-4"]],
+      ],
+    },
+  ] as const)(
+    "judges MA-4's hint by its row's host $ma4 while $open is open (D886)",
+    async ({ open, ma4, hosts }) => {
+      window.history.replaceState(null, "", `/#/companies?company=${open}`);
+      const server = serve();
+      const [real] = (await (await server("/api/v1/companies")).json()).items;
+      const budget = { ...calculator, id: "MA-4", kind: "ledger", route: "/management/budget" };
+      const catalogue = hosts.map(([company, legacy, samples]) => ({ company, legacy, samples }));
+      vi.stubGlobal("fetch", (path: string, init?: RequestInit) => {
+        const route = new URL(path, "http://localhost").pathname;
+        if (init?.method) return server(path, init);
+        if (route === "/api/v1/demo/textbook") return json({ samples: [budget], hosts: catalogue });
+        if (route === "/api/v1/companies")
+          return json({
+            items: [real, ...hosts.map(([code]) => ({ ...real, code, sandbox: true }))],
+            nextCursor: null,
+          });
+        return server(path, init);
+      });
+      render(<App />);
+      const list = await screen.findByRole("table", { name: companyZh["tb.list"] });
+      const link = await within(list).findByRole("link", { name: `${companyZh["co.open"]} MA-4` });
+      expect(link.getAttribute("href")).toBe(`#/management/budget?company=${ma4}`);
+      const row = link.closest("tr");
+      expect(within(row as HTMLElement).queryByText(companyZh["tb.noBudget"]) !== null).toBe(
+        ma4 === "TB09",
+      );
+    },
+  );
 });
