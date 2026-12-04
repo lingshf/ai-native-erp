@@ -13,7 +13,7 @@ export interface DemoSettlementIntentScript {
 export const demoSettlementIntentScripts: readonly DemoTradeIntentScript[] = [
   {
     match:
-      /保存核销|过账核销|(?:冲销|撤销|取消).*(?:付款|收款)|\b(?:save|post)\b.*\bsettlement|\b(?:reverse|cancel)\b.*\b(?:pay(?:ment)?|receipt)\b/iu,
+      /(?:保存|过账|冲销|撤销|取消|反)核销|(?:冲销|撤销|取消).*(?:付款|收款|收到|核销)|\b(?:save|post|reverse|cancel|undo)\b.*\bsettlement|\b(?:reverse|cancel|undo)\b.*\b(?:pay(?:ment)?|paid|receipt|receiv(?:e|ed))\b/iu,
     kind: "redirect",
     reason: "settlementWorkflow",
   },
@@ -28,10 +28,14 @@ const explanation: Record<DemoLanguage, string> = {
 
 const refPattern = /INV-\S+/gu;
 
-/** The first number outside the document numbers, with its thousands separators removed. */
+/**
+ * The first number outside the document numbers, with its thousands separators removed and its
+ * sign kept (a minus or "−" before it), so a negative amount is rejected rather than settled.
+ */
 function demoAmount(prompt: string): string {
   const text = prompt.replace(refPattern, " ");
-  return /\d[\d,]*(?:\.\d+)?/u.exec(text)?.[0].replaceAll(",", "") ?? "0";
+  const found = /[-−]?\d[\d,]*(?:\.\d+)?/u.exec(text)?.[0] ?? "0";
+  return found.replace("−", "-").replaceAll(",", "");
 }
 
 /** `party` is the caller's pick for the script's side (`demoPick`), null when none has it. */

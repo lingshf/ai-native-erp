@@ -1,12 +1,19 @@
 import type { ReactNode } from "react";
 import type { Language } from "../ui/index.ts";
 
-/** A number in the language's grouping, with `digits` as the fraction digits (minimum, maximum). */
-export const localeNumber = (value: number, language: Language, digits: [number, number]) =>
-  value.toLocaleString(language === "zh" ? "zh-CN" : "en-US", {
+/**
+ * A number in the language's grouping, with `digits` as the fraction digits (minimum, maximum). A
+ * decimal string is formatted exactly, never rounded through a JavaScript number.
+ */
+export const localeNumber = (
+  value: number | Intl.StringNumericLiteral,
+  language: Language,
+  digits: [number, number],
+) =>
+  new Intl.NumberFormat(language === "zh" ? "zh-CN" : "en-US", {
     minimumFractionDigits: digits[0],
     maximumFractionDigits: digits[1],
-  });
+  }).format(value);
 
 /** The read-only table of a candidate card: one header row, then fixed columns per line. */
 export function Rows({ head, rows }: { head: string[]; rows: ReactNode[][] }) {

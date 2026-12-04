@@ -5,7 +5,8 @@
 // confirmation (`trade-adjustments.ts`), both at the service layer and run here, each root in its
 // own child process. Action confirmations are judged on the mean of all samples, checkpoint stalls
 // included, because a 24-sample p95 depends on where WAL checkpoints land (D874 ⑤); their p95 is
-// still recorded. Without `ERP_BENCH_BASE_ROOT` the comparison is recorded as skipped.
+// still recorded. AI-13 AC9 (D906) adds the settlement preview (`previewSettlement`, p95) to the
+// same gate. Without `ERP_BENCH_BASE_ROOT` the comparison is recorded as skipped.
 //   ERP_BENCH_BASE_ROOT=DIR node packages/infra/bench/trade-write-overhead.ts OUTPUT.json
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -20,7 +21,7 @@ type Scenario = { side: string; kind: string; p95Ms: number; rawMs: number[] };
 const headRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const invoiceScenarios = ["ap-invoice-confirm-100", "ar-invoice-confirm-100"];
 const serviceBenches: { script: string; kinds: string[]; statistic: Statistic }[] = [
-  { script: "trade-settlement.ts", kinds: ["confirm"], statistic: "p95" },
+  { script: "trade-settlement.ts", kinds: ["preview", "confirm"], statistic: "p95" },
   { script: "trade-adjustments.ts", kinds: ["advance", "cancel"], statistic: "mean" },
 ];
 

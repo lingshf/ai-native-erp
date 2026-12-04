@@ -17,9 +17,11 @@ export function SettlementLines(props: {
 }) {
   const { candidate, text, language } = props;
   const { command } = candidate;
-  // Every amount is written at the currency's scale, so the total's decimals are the scale.
+  // Every amount is a contract decimal written at the currency's scale, so the total's decimals
+  // are the scale; it is formatted as written, never through a JavaScript number.
   const scale = candidate.amount.split(".")[1]?.length ?? 0;
-  const money = (amount: string) => localeNumber(Number(amount), language, [scale, scale]);
+  const money = (amount: string) =>
+    localeNumber(amount as Intl.StringNumericLiteral, language, [scale, scale]);
   return (
     <>
       <p>

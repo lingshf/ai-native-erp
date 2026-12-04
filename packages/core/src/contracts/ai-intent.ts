@@ -64,7 +64,7 @@ const countCandidateSchema = z.strictObject({
 });
 // AI-13 (D906, D915): the allocated settlement without its preview-only `paymentId`, and one card
 // row per settled item (number, due date, open and settled amount, whether in part).
-const settlementCandidateSchema = z.strictObject({
+export const settlementCandidateSchema = z.strictObject({
   status: z.literal("candidate"),
   kind: z.literal("settlement"),
   target: z.strictObject({ page: z.literal("tradeSettlements") }),

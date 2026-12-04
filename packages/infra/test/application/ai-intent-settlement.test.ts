@@ -103,6 +103,25 @@ it("AC2 previews like the settlement page once the page gives it a new payment i
   expect(direct.fingerprint).not.toBe(result.preview.fingerprint);
 }, 60_000);
 
+it("AC3 keeps a demo amount's sign: a negative or zero amount is invalid with no read", async () => {
+  const spies = settlementSpies();
+  const { target } = await demo();
+  spies.reset();
+  for (const prompt of ["收到客户 C 货款 -1", "Received -1 from customer C", "收到客户 C 货款 0"])
+    expect(await askIntent(target, intentBody(prompt)), prompt).toMatchObject({
+      status: "invalid",
+      kind: "settlement",
+      issues: [{ path: ["amount"] }],
+    });
+  expect(spies.reads).not.toHaveBeenCalled();
+  expect(spies.previews).not.toHaveBeenCalled();
+  // Positive control: the same prompt with a positive amount reads and previews.
+  expect(rows(await candidate(target, "Received 1 from customer C"))).toEqual([
+    ["INV-1", "1.00", true],
+  ]);
+  expect(spies.reads).toHaveBeenCalled();
+  expect(spies.previews).toHaveBeenCalled();
+}, 60_000);
 it("AC5 redirects saving, posting or reversing a settlement with no read", async () => {
   const spies = settlementSpies();
   const { target } = await demo();
@@ -110,8 +129,13 @@ it("AC5 redirects saving, posting or reversing a settlement with no read", async
   for (const [prompt, language] of [
     ["冲销这笔收款", "zh"],
     ["保存核销", "zh"],
+    ["冲销核销", "zh"],
+    ["冲销核销：收到客户 C 货款 500", "zh"],
+    ["撤销核销 INV-1 收款 500", "zh"],
     ["Reverse this receipt", "en"],
     ["Save the settlement", "en"],
+    ["Reverse the settlement", "en"],
+    ["Reverse the settlement: received 500 from customer C", "en"],
   ] as const)
     expect(await askIntent(target, intentBody(prompt)), prompt).toEqual({
       status: "unsupported",
