@@ -8,16 +8,9 @@ import { type Run, fetchRunPage, keys } from "./revaluation-api.ts";
 import { Outcome } from "./outcome.tsx";
 import { Problem } from "./revaluation-problem.tsx";
 import { RunLines } from "./run-lines.tsx";
+import { RunRow, cancelId } from "./run-row.tsx";
 
 type Props = { t: FxRevaluationText; company: string; money: Money };
-const cancelId = (runId: string) => `fxr-cancel-${runId}`;
-
-/** D821 11: cancelled, a cancel run (naming what it reverses) or in effect. */
-function statusOf(t: FxRevaluationText, run: Run) {
-  if (run.cancelledBy) return t("fx.status.cancelled");
-  if (run.cancels) return t("fx.status.cancelRun", { runId: run.cancels });
-  return t("fx.status.active");
-}
 
 /** A closed dialog gives the focus back to that row's [Cancel] (FX-AC-19); a done one does not. */
 function useCancelling() {
@@ -34,49 +27,13 @@ function useCancelling() {
   return [run, setRun, finish] as const;
 }
 
-function RunRow({
-  t,
-  run,
-  onLines,
-  onCancel,
-}: {
-  t: FxRevaluationText;
-  run: Run;
-  onLines: () => void;
-  onCancel: () => void;
-}) {
-  const active = !run.cancelledBy && !run.cancels;
-  return (
-    <tr>
-      <td>{t(`fx.scope.${run.scope}`)}</td>
-      <td>{run.revaluationDate}</td>
-      <td>{run.accountingDate}</td>
-      <td>{statusOf(t, run)}</td>
-      <td>{run.journalIds.join(", ")}</td>
-      <td>
-        <button type="button" className="btn btn-secondary" onClick={onLines}>
-          {t("fx.lines")}
-        </button>{" "}
-        {active && (
-          <button
-            id={cancelId(run.runId)}
-            type="button"
-            className="btn btn-secondary"
-            onClick={onCancel}
-          >
-            {t("fx.cancel")}
-          </button>
-        )}
-      </td>
-    </tr>
-  );
-}
-
 const columns = [
   "fx.scope",
   "fx.revaluationDate",
   "fx.accountingDate",
   "fx.status",
+  "fx.objectCount",
+  "fx.deltaTotal",
   "fx.journals",
   "fx.actions",
 ] as const;
@@ -84,11 +41,13 @@ const columns = [
 /** The runs read so far and [Load more]. */
 function RunTable({
   t,
+  money,
   pages,
   onLines,
   onCancel,
 }: {
   t: FxRevaluationText;
+  money: Money;
   pages: ReturnType<typeof useRuns>;
   onLines: (run: Run) => void;
   onCancel: (run: Run) => void;
@@ -114,6 +73,7 @@ function RunTable({
                 <RunRow
                   key={run.runId}
                   t={t}
+                  money={money}
                   run={run}
                   onLines={() => onLines(run)}
                   onCancel={() => onCancel(run)}
@@ -162,6 +122,7 @@ export function HistorySection({ t, company, money }: Props) {
       {cancelled && <Outcome text={t("fx.cancel.done", { runId: cancelled })} />}
       <RunTable
         t={t}
+        money={money}
         pages={pages}
         onLines={(run) => setLines(run.runId)}
         onCancel={setCancelling}

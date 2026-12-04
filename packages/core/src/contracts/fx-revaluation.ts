@@ -15,6 +15,12 @@ const linesLimit = z.string().regex(/^(?:[1-9]\d?|[1-4]\d{2}|500)$/u);
 export const fxRevaluationRunIdSchema = runId;
 export const fxRevaluationInputSchema = z.strictObject({ scope, revaluationDate: day });
 export const fxRevaluationConfirmSchema = fxRevaluationInputSchema.extend({ fingerprint });
+/** FX-13b (D828): a later preview page is the objects after `cursor` of the plan `fingerprint` names. */
+export const fxRevaluationPreviewInputSchema = fxRevaluationInputSchema
+  .extend({ cursor: objectId.optional(), fingerprint: fingerprint.optional() })
+  .refine((input) => input.cursor === undefined || input.fingerprint !== undefined, {
+    path: ["fingerprint"],
+  });
 export const fxRevaluationCancelInputSchema = z.strictObject({ accountingDate: day });
 export const fxRevaluationCancelConfirmSchema = fxRevaluationCancelInputSchema.extend({
   fingerprint,
@@ -69,6 +75,7 @@ export const fxRevaluationPreviewSchema = z.strictObject({
   objects: z.array(fxRevaluationLineSchema).max(100),
   objectCount: count,
   fingerprint,
+  nextCursor: objectId.nullable(),
 });
 const receipt = {
   runId: runId.nullable(),
@@ -95,6 +102,10 @@ export const fxRevaluationRunSchema = z.strictObject({
   recordedAt: z.string().min(1).max(40),
   cancelledBy: runId.nullable(),
   journalIds: z.array(z.string()),
+  /** FX-13b (D828): a cancel run shows its target's object count and the negated totals. */
+  objectCount: count,
+  gainMinor: signed,
+  lossMinor: signed,
 });
 export const fxRevaluationRunPageSchema = z.strictObject({
   items: z.array(fxRevaluationRunSchema).max(100),

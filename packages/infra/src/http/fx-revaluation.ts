@@ -6,9 +6,9 @@ import {
   fxRevaluationCancelPreviewSchema,
   fxRevaluationCancelReceiptSchema,
   fxRevaluationConfirmSchema,
-  fxRevaluationInputSchema,
   fxRevaluationLinePageSchema,
   fxRevaluationLinesQuerySchema,
+  fxRevaluationPreviewInputSchema,
   fxRevaluationPreviewSchema,
   fxRevaluationReceiptSchema,
   fxRevaluationRunIdSchema,
@@ -41,7 +41,7 @@ export function registerFxRevaluationRoutes(
   server.all<CompanyRoute>(`${base}/preview`, async (request, reply) => {
     boundary.assert(request, reply, ["POST"]);
     const app = ready(request);
-    const input = parseFx(fxRevaluationInputSchema, request.body);
+    const input = parseFx(fxRevaluationPreviewInputSchema, request.body);
     return fxRevaluationPreviewSchema.parse(
       await app.preview({ company: companyOf(request), ...input }),
     );

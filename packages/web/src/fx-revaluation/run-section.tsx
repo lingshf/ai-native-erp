@@ -3,50 +3,15 @@ import { useState } from "react";
 import { refetchFirstPage } from "../fx/fx-api.ts";
 import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
 import { Field } from "./field.tsx";
-import { LineTable, type Money } from "./line-table.tsx";
-import {
-  type Preview,
-  type Scope,
-  keys,
-  postConfirm,
-  postPreview,
-  reasonOf,
-} from "./revaluation-api.ts";
+import type { Money } from "./line-table.tsx";
+import { type PreviewPage, PreviewResult } from "./preview-result.tsx";
+import { type Scope, keys, postConfirm, postPreview, reasonOf } from "./revaluation-api.ts";
 import { Outcome } from "./outcome.tsx";
 import { Problem, fieldText } from "./revaluation-problem.tsx";
 import { useAction } from "./use-action.ts";
 
 export const scopes: readonly Scope[] = ["items", "cash", "gl"];
 type Props = { t: FxRevaluationText; company: string; money: Money };
-
-/** The preview of one scope and day: ≤ 100 objects, the count note and the totals in words. */
-function PreviewResult({
-  t,
-  company,
-  money,
-  scope,
-  preview,
-}: Props & { scope: Scope; preview: Preview }) {
-  if (preview.empty) return <p>{t("fx.preview.none", { scope: t(`fx.scope.${scope}`) })}</p>;
-  const { gainMinor, lossMinor } = preview.summary;
-  return (
-    <>
-      <LineTable
-        t={t}
-        company={company}
-        money={money}
-        lines={preview.objects}
-        caption={t("fx.preview")}
-      />
-      <p>{t("fx.preview.count", { objectCount: preview.objectCount })}</p>
-      <p>
-        {t("fx.preview.gain", { amount: money.amount(gainMinor) })}
-        {" · "}
-        {t("fx.preview.loss", { amount: money.amount(lossMinor) })}
-      </p>
-    </>
-  );
-}
 
 type Choice = { scope: Scope; date: string };
 
@@ -122,18 +87,26 @@ export function RunSection({
   onChange,
 }: Props & Choice & { onChange: (next: Choice) => void }) {
   const client = useQueryClient();
-  const [shown, setShown] = useState<(Choice & { preview: Preview }) | null>(null);
+  const [shown, setShown] = useState<(Choice & PreviewPage) | null>(null);
   const [confirmed, setConfirmed] = useState<string | null>(null);
   const { busy, failure, act, retry } = useAction();
-  const preview = shown?.scope === scope && shown.date === date ? shown.preview : null;
+  const page = shown?.scope === scope && shown.date === date ? shown : null;
+  const preview = page?.preview ?? null;
   const input = { scope, revaluationDate: date };
   const runPreview = () =>
     act(
       () => postPreview(company, input),
       (next) => {
-        setShown({ scope, date, preview: next });
+        setShown({ scope, date, preview: next, offset: 0 });
         setConfirmed(null);
       },
+    );
+  /** D828: a changed plan (FX_RATE_STALE) drops the pages; [Preview] starts again at page 1. */
+  const nextPage = ({ preview: { fingerprint, objects }, offset }: PreviewPage, cursor: string) =>
+    act(
+      () => postPreview(company, { ...input, cursor, fingerprint }),
+      (next) => setShown({ scope, date, preview: next, offset: offset + objects.length }),
+      (error) => reasonOf(error) === "FX_RATE_STALE" && setShown(null),
     );
   const confirm = (fingerprint: string) =>
     act(
@@ -157,8 +130,16 @@ export function RunSection({
         onChange={onChange}
         onPreview={runPreview}
       />
-      {preview && (
-        <PreviewResult t={t} company={company} money={money} scope={scope} preview={preview} />
+      {page && (
+        <PreviewResult
+          t={t}
+          company={company}
+          money={money}
+          scope={scope}
+          busy={busy}
+          page={page}
+          onNext={(cursor) => nextPage(page, cursor)}
+        />
       )}
       {preview && (
         <button

@@ -45,6 +45,13 @@ export interface FxRevaluationRunView extends FxRevaluationRunRow {
   readonly cancelledBy: string | null;
   readonly journalIds: readonly string[];
 }
+/** FX-13b (D828): a listed run with its object count and posted gain and loss (signed: a cancel
+ * run carries its target's count and the negated totals). */
+export interface FxRevaluationRunListItem extends FxRevaluationRunView {
+  readonly objectCount: number;
+  readonly gainMinor: number;
+  readonly lossMinor: number;
+}
 
 /** One fx_revaluation_lines row: the object, the closing rate and the amounts (D793). */
 export interface FxRevaluationLineRow {
@@ -103,7 +110,7 @@ export interface FxRevaluationRepository {
     company: string,
     scope: FxRevaluationScope | null,
     query: FxRevaluationPageQuery,
-  ): Promise<FxRevaluationPage<FxRevaluationRunView>>;
+  ): Promise<FxRevaluationPage<FxRevaluationRunListItem>>;
   /** A run's lines by object id; the cursor is the last object id returned. */
   fxRevaluationLinesPage(
     company: string,

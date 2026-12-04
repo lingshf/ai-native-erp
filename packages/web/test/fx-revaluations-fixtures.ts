@@ -1,40 +1,14 @@
 // FX-08c page tests: a stateful stand-in for the FX-02/FX-07 endpoints; every request is recorded.
 import { vi } from "vitest";
-import type { AccountDto } from "@erp/core/contracts";
 import type { FxAccountCurrencyDto, FxSettingsDto } from "@erp/core/contracts/fx";
 import type { Run } from "../src/fx-revaluation/revaluation-api.ts";
+import { accounts } from "./fx-revaluations-accounts.ts";
 import { second } from "./fx-rates-fixtures.ts";
 import { company, response } from "./trade-orders-fixtures.ts";
 
 const recordedAt = "2026-07-01T08:00:00.000Z";
 export const fingerprint = "a".repeat(64);
 export const cancelFingerprint = "b".repeat(64);
-const account = (code: string, fields: Partial<AccountDto>): AccountDto => ({
-  code,
-  name: `Account ${code}`,
-  category: "ASSET",
-  reportGroup: "cash",
-  normalSide: "DEBIT",
-  purpose: "general",
-  controlModule: null,
-  contraOf: null,
-  manualAllowed: true,
-  active: true,
-  revision: 1,
-  builtin: false,
-  ...fields,
-});
-const pnl = { reportGroup: "otherRevenue", normalSide: "CREDIT" } as const;
-const accounts = [
-  account("1002", {}),
-  account("1199", {}),
-  account("1122", { controlModule: "AR", purpose: "control", reportGroup: "receivables" }),
-  account("6061", { ...pnl, category: "REVENUE" }),
-  account("6062", { ...pnl, category: "REVENUE" }),
-  account("6603", { category: "EXPENSE", reportGroup: "otherExpense" }),
-  account("6604", { category: "EXPENSE", reportGroup: "otherExpense" }),
-];
-
 export const settings = (revision: number, effectiveFrom: string): FxSettingsDto => ({
   realizedGain: "6061",
   realizedLoss: "6603",
@@ -49,6 +23,15 @@ export const cash = (account: string, currency = "USD"): FxAccountCurrencyDto =>
   currency,
   recordedAt,
 });
+/** One run's lines and posted totals (D828); a cancel run carries them negated. */
+const totals = { objectCount: 3, gainMinor: 12345, lossMinor: 2000 };
+const summaryOf = (objectCount: number) => ({
+  ...totals,
+  objectCount,
+  journals: [{ lines: 4 }],
+  rates: [],
+  settingsRevision: 1,
+});
 export const run = (n: number, fields: Partial<Run> = {}): Run => ({
   runId: `R-${n}`,
   scope: "items",
@@ -60,6 +43,7 @@ export const run = (n: number, fields: Partial<Run> = {}): Run => ({
   recordedAt,
   cancelledBy: null,
   journalIds: [`J-${n}`],
+  ...totals,
   ...fields,
 });
 const line = (index: number) => ({
@@ -92,6 +76,8 @@ export const world = {
   failing: null as RegExp | null,
   /** While set, cancel previews answer only once it resolves (a slow server). */
   cancelPreviewHeld: null as Promise<void> | null,
+  /** While set, a preview page after the first answers FX_RATE_STALE (a new rate version). */
+  previewStale: false,
 };
 export type Request = { method: string; url: URL; body: unknown };
 
@@ -143,18 +129,17 @@ function registerCash(input: FxAccountCurrencyDto) {
   );
 }
 
-function preview(body: { scope: string }) {
-  const count = body.scope === "gl" ? 0 : world.objectCount;
-  const summary = {
-    objectCount: count,
-    gainMinor: 12345,
-    lossMinor: 2000,
-    journals: [{ lines: 4 }],
-  };
+type PreviewBody = { scope: string; cursor?: string; fingerprint?: string };
+function preview({ scope, cursor }: PreviewBody) {
+  if (cursor && world.previewStale) return problem(409, "CONFLICT", "FX_RATE_STALE");
+  const count = scope === "gl" ? 0 : world.objectCount;
+  const rest = lines(count).filter((row) => !cursor || row.objectId > cursor);
+  const objects = rest.slice(0, 100);
   return response({
     empty: count === 0,
-    summary: { ...summary, rates: [], settingsRevision: 1 },
-    objects: lines(Math.min(count, 100)),
+    summary: summaryOf(count),
+    objects,
+    nextCursor: rest.length > 100 ? (objects.at(-1)?.objectId ?? null) : null,
     objectCount: count,
     fingerprint,
   });
@@ -167,14 +152,8 @@ function confirm(body: { scope: Run["scope"]; revaluationDate: string; fingerpri
     revaluationDate: body.revaluationDate,
   });
   world.runs.unshift(next);
-  const summary = { objectCount: 3, gainMinor: 12345, lossMinor: 2000, journals: [{ lines: 4 }] };
   return response(
-    {
-      runId: next.runId,
-      boundarySequence: 1,
-      journalIds: next.journalIds,
-      summary: { ...summary, rates: [], settingsRevision: 1 },
-    },
+    { runId: next.runId, boundarySequence: 1, journalIds: next.journalIds, summary: summaryOf(3) },
     201,
   );
 }
@@ -185,7 +164,13 @@ function cancel(runId: string, action: string | undefined, body: { accountingDat
     if (world.cancelRefusal) return problem(409, "CONFLICT", world.cancelRefusal);
     return response({ summary, fingerprint: cancelFingerprint });
   }
-  const next = run(world.runs.length + 1, { cancels: runId, accountingDate: body.accountingDate });
+  const target = world.runs.find((row) => row.runId === runId);
+  const next = run(world.runs.length + 1, {
+    cancels: runId,
+    accountingDate: body.accountingDate,
+    gainMinor: -(target?.gainMinor ?? 0),
+    lossMinor: -(target?.lossMinor ?? 0),
+  });
   world.runs = world.runs.map((row) =>
     row.runId === runId ? { ...row, cancelledBy: next.runId } : row,
   );
@@ -213,7 +198,7 @@ function answer({ method, url, body }: Request) {
     return method === "POST"
       ? registerCash(body as FxAccountCurrencyDto)
       : slice(world.cash, (row) => row.account, query);
-  if (id === "preview") return preview(body as { scope: string });
+  if (id === "preview") return preview(body as PreviewBody);
   if (sub === "lines") return slice(lines(world.objectCount), (row) => row.objectId, query);
   if (sub === "cancel") return cancel(id ?? "", action, body as { accountingDate: string });
   return method === "POST"
@@ -247,4 +232,5 @@ export function reset() {
   world.cancelRefusal = null;
   world.failing = null;
   world.cancelPreviewHeld = null;
+  world.previewStale = false;
 }

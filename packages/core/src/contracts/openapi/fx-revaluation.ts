@@ -8,6 +8,7 @@ import {
   fxRevaluationInputSchema,
   fxRevaluationLinePageSchema,
   fxRevaluationLinesQuerySchema,
+  fxRevaluationPreviewInputSchema,
   fxRevaluationPreviewSchema,
   fxRevaluationReceiptSchema,
   fxRevaluationRunIdSchema,
@@ -50,9 +51,9 @@ const receiptResponses = (schema: string) => ({
 
 export const fxRevaluationOpenApi = {
   paths: {
-    [`${base}/preview`]: write("previewFxRevaluation", company, "FxRevaluationInput", {
+    [`${base}/preview`]: write("previewFxRevaluation", company, "FxRevaluationPreviewInput", {
       200: ok(
-        "Summary, first 100 objects and the fingerprint, also when empty.",
+        "Summary, 100 objects after the cursor (first page without one) and the fingerprint, also when empty.",
         "FxRevaluationPreview",
       ),
     }),
@@ -88,6 +89,7 @@ export const fxRevaluationOpenApi = {
   },
   schemas: {
     FxRevaluationInput: z.toJSONSchema(fxRevaluationInputSchema),
+    FxRevaluationPreviewInput: z.toJSONSchema(fxRevaluationPreviewInputSchema),
     FxRevaluationConfirm: z.toJSONSchema(fxRevaluationConfirmSchema),
     FxRevaluationPreview: z.toJSONSchema(fxRevaluationPreviewSchema),
     FxRevaluationReceipt: z.toJSONSchema(fxRevaluationReceiptSchema),

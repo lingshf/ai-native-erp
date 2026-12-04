@@ -12,6 +12,8 @@ import { tradeReportFxText } from "../../../web/src/ui/trade-report-fx-labels.ts
 import { journalTools } from "../../src/storage/journals.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { type Phase, runCase } from "../support/business-events-gui.ts";
+import { withRaw } from "../support/fx-amounts-fixture.ts";
+import { cloneIds, cloneItem } from "../support/fx-item-clones.ts";
 import { fxRevaluationSteps } from "../support/fx-revaluation-steps.ts";
 import { policies, seedFxSettlementTemplate } from "../support/fx-settlement-steps.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
@@ -24,14 +26,27 @@ const harness = guiHarness(phase, log);
 const servers: Server[] = [];
 let address = "";
 
-async function seedLedger(filename: string) {
+/** `clones` more copies of the receivable (FX-13b) under settings version 1, when given. */
+async function seedLedger(filename: string, clones = 0) {
   await seedFxSettlementTemplate(filename);
   const store = createMasterDataStore({ filename });
   try {
     const journals = new JournalService(store, journalTools);
     const service = new TradeDocumentService(store, journals, journalTools);
     const steps = fxRevaluationSteps({ ledger: { filename, journals, service }, store });
-    await steps.receivable("2026-07-02", "0.9");
+    if (clones > 0) {
+      await steps.saveSettings(1, "2026-07-01");
+      await steps.departments(["D000"]);
+    }
+    const source = await steps.receivable("2026-07-02", "0.9");
+    if (clones > 0)
+      await withRaw(filename, (db) =>
+        cloneItem(
+          db,
+          source,
+          cloneIds(clones, () => "D000"),
+        ),
+      );
     await steps.closing("2026-07-31", "0.92");
   } finally {
     await store.close();
@@ -136,3 +151,30 @@ test("x2: settings, preview, confirm and cancel by keyboard only (zh/red)", asyn
     },
   );
 }, 60_000);
+
+// FX-13b (D828 x2, x3): 150 receivables preview as two pages; [Next page] is reached by Tab and
+// pressed by Enter, the focus lands on the page's title, and the confirmed run lists its 150
+// objects and the gain they posted, 150 × 20.00.
+test("x2 (FX-13b): preview page 2, confirm, history totals by keyboard only (zh/red)", async () => {
+  const filename = join(harness.directory, "fx-revaluation-pages.sqlite");
+  await seedLedger(filename, 149);
+  const pages = await (await serveFile(harness.webRoot, servers, filename)).listen();
+  await runCase(caseOf("fx-revaluation-pages"), async (page) => {
+    await page.clock.setFixedTime(new Date("2026-07-31T12:00:00Z"));
+    await page.goto(`${pages}/#/fx-revaluations?scope=items&date=2026-07-31`);
+    await activate(page, page.getByRole("button", { name: t("fx.preview"), exact: true }));
+    const preview = page.getByRole("table", { name: t("fx.preview"), exact: true });
+    await expect.poll(() => preview.locator("tbody tr").count()).toBe(100);
+    await activate(page, page.getByRole("button", { name: t("fx.preview.next"), exact: true }));
+    await expect.poll(() => preview.locator("tbody tr").count()).toBe(50);
+    await focused(page, "#fxr-preview-page");
+    await expect
+      .poll(() => page.locator("#fxr-preview-page").textContent())
+      .toBe(t("fx.preview.range", { first: 101, last: 150, objectCount: 150 }));
+    await activate(page, page.getByRole("button", { name: t("fx.confirm"), exact: true }));
+    await expect.poll(() => history(page).locator("tbody tr").count()).toBe(1);
+    const cells = history(page).locator("tbody tr td");
+    await expect.poll(() => cells.nth(4).textContent()).toBe("150");
+    await expect.poll(() => cells.nth(5).textContent()).toContain("3,000.00");
+  });
+}, 90_000);

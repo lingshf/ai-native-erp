@@ -24,6 +24,26 @@ export const runView = (row: Row): FxRevaluationRunView => ({
   cancelledBy: row.cancelled_by === null ? null : String(row.cancelled_by),
   journalIds: JSON.parse(String(row.journal_ids)) as string[],
 });
+/** FX-13b (D828): a cancel run counts its target's lines; gain/loss as the preview sums them. */
+const withTotals = (page: string) => `WITH page AS (${page}),
+  counted AS (SELECT t.run_id,(SELECT count(*) FROM fx_revaluation_lines l WHERE l.company_id=t.company_id
+      AND l.run_id=t.run_id) object_count FROM (SELECT DISTINCT company_id,coalesce(cancels,run_id) run_id FROM page) t),
+  posted AS (SELECT p.run_id,
+      sum(iif(l.account_code=s.unrealized_gain,l.credit_minor-l.debit_minor,0)) gain_minor,
+      sum(iif(l.account_code=s.unrealized_loss,l.debit_minor-l.credit_minor,0)) loss_minor
+    FROM page p JOIN fx_settings s ON s.company_id=p.company_id AND s.revision=p.settings_revision
+      JOIN fx_revaluation_journals j ON j.company_id=p.company_id AND j.run_id=p.run_id
+      JOIN journal_lines l ON l.company_id=j.company_id AND l.entry_id=j.journal_id
+    GROUP BY p.run_id)
+  SELECT page.*,c.object_count,coalesce(t.gain_minor,0) gain_minor,coalesce(t.loss_minor,0) loss_minor FROM page
+    JOIN counted c ON c.run_id=coalesce(page.cancels,page.run_id) LEFT JOIN posted t ON t.run_id=page.run_id
+  ORDER BY page.recorded_at DESC,page.run_id DESC`;
+const runListItem = (row: Row) => ({
+  ...runView(row),
+  objectCount: amount(row.object_count),
+  gainMinor: amount(row.gain_minor),
+  lossMinor: amount(row.loss_minor),
+});
 const lineView = (row: Row): FxRevaluationLineRow => ({
   objectKind: row.object_kind as FxRevaluationLineRow["objectKind"],
   objectId: String(row.object_id),
@@ -54,8 +74,8 @@ export async function runsPage(
       : `AND (r.recorded_at,r.run_id)<(SELECT recorded_at,run_id
     FROM fx_revaluation_runs WHERE company_id=r.company_id AND run_id=?)`;
   const rows = await db.query(
-    `${runSelect} ${scope === null ? "" : "AND r.scope=?"} ${after}
-      ORDER BY r.recorded_at DESC,r.run_id DESC LIMIT ?`,
+    withTotals(`${runSelect} ${scope === null ? "" : "AND r.scope=?"} ${after}
+      ORDER BY r.recorded_at DESC,r.run_id DESC LIMIT ?`),
     [
       company,
       ...(scope === null ? [] : [scope]),
@@ -63,7 +83,7 @@ export async function runsPage(
       query.limit + 1,
     ],
   );
-  return page(rows.map(runView), query.limit, (run) => run.runId);
+  return page(rows.map(runListItem), query.limit, (run) => run.runId);
 }
 
 export async function linesPage(
