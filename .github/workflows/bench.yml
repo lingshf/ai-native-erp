@@ -216,6 +216,9 @@ jobs:
       - name: Production HTTP tax settlement benchmark (TAX-AC-20)
         if: steps.gate.outputs.run == 'true'
         run: node packages/infra/bench/tax.ts
+      - name: AI-12 taxStatement interpret context on the T3a period (D893 AC8)
+        if: steps.gate.outputs.run == 'true'
+        run: node packages/infra/bench/ai-interpret-tax.ts artifacts/ci/tax-ai-interpret.json
       - uses: actions/upload-artifact@v7
         if: always() && steps.gate.outputs.run == 'true'
         with:
@@ -260,6 +263,9 @@ jobs:
       - name: AI-09 close checklist (HTTP) and close interpret context on the D797 ledger (D867 AC8)
         if: steps.gate.outputs.run == 'true'
         run: node packages/infra/bench/close-checklist.ts artifacts/ci/fx-close-checklist.json
+      - name: AI-12 fxRevaluation interpret context on the F4 items run (D894 AC8)
+        if: steps.gate.outputs.run == 'true'
+        run: node packages/infra/bench/ai-interpret-fx-revaluation.ts artifacts/ci/fx-ai-interpret-fx-revaluation.json
       - name: Check out requested baseline for AI-06 (D864) and PERF-AGE (D874)
         if: steps.gate.outputs.run == 'true' && inputs.baseline != ''
         uses: actions/checkout@v7

@@ -36,6 +36,10 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("tradeItem"), itemId: z.string().max(36) }),
   // AI-09 (D867): the request's month; the checklist is read on the server.
   z.strictObject({ kind: z.literal("close") }),
+  // AI-12 (D893, D894): the month is the tax period; the server checks the run id, an unknown
+  // run is the lines endpoint's 404.
+  z.strictObject({ kind: z.literal("taxStatement") }),
+  z.strictObject({ kind: z.literal("fxRevaluation"), runId: z.string().max(64) }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

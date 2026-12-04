@@ -53,6 +53,19 @@ export interface FxRevaluationRunListItem extends FxRevaluationRunView {
   readonly lossMinor: number;
 }
 
+/** AI-12 (D894): a run's lines of one currency and rate, with their gain and loss (a cancel run
+ * carries its target's counts and rates and the negated gain and loss). */
+export interface FxRevaluationCurrencyTotal {
+  readonly currency: string;
+  readonly lineCount: number;
+  readonly rateE8: number;
+  readonly factor: number;
+  readonly validFrom: string;
+  readonly version: number;
+  readonly gainMinor: number;
+  readonly lossMinor: number;
+}
+
 /** One fx_revaluation_lines row: the object, the closing rate and the amounts (D793). */
 export interface FxRevaluationLineRow {
   readonly objectKind: FxRevaluationObjectKind;
@@ -131,4 +144,11 @@ export interface FxRevaluationRepository {
   journalSequenceMax(company: string): Promise<number>;
   /** Inserts in foreign-key order: run, lines, journal links, U entries. */
   insertFxRevaluation(company: string, rows: FxRevaluationRows): Promise<void>;
+  /** AI-12: one run with its list totals (the list's CTE, D877), or null. */
+  fxRevaluationRunTotals(company: string, runId: string): Promise<FxRevaluationRunListItem | null>;
+  /** AI-12: a run's lines per currency and rate, by currency. */
+  fxRevaluationCurrencyTotals(
+    company: string,
+    runId: string,
+  ): Promise<FxRevaluationCurrencyTotal[]>;
 }

@@ -1,11 +1,18 @@
 import type { ReactNode } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { MessageBar } from "../ui/components/index.tsx";
+import type { Language } from "../ui/index.ts";
 import type { TaxText } from "../ui/tax-labels.ts";
 import { ruleOf } from "./tax-api.ts";
 
-/** What every section of the page needs: the company, its text and its money format. */
-export type TaxPage = { company: CompanyDto; t: TaxText; money: (minor: number) => string };
+/** What every section of the page needs: the company, its text, its money format and preferences. */
+export type TaxPage = {
+  company: CompanyDto;
+  t: TaxText;
+  money: (minor: number) => string;
+  language: Language;
+  teaching: boolean;
+};
 
 /** A labelled field (Tab order follows the wireframe, top to bottom). */
 export function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
