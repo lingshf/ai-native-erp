@@ -549,7 +549,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D517 | 表 | SLOT-06：`slot-run.ps1` 在所有退出码 4 的检查之后、端口检查之前自动起 `gate-snapsh`… | [design/tasks/S23.md:167](tasks/S23.md) |
 | D518 | 表 | TSET-01 焦点方案 | [design/reviews/S22-review.md:78](reviews/S22-review.md)；[design/tasks/S23.md:168](tasks/S23.md) |
 | D519 | 表 | DEMO-22 体积例外 | [design/reviews/S22-review.md:79](reviews/S22-review.md)；[design/tasks/S23.md:169](tasks/S23.md) |
-| D520 | 表 | TSET-01 N7 首屏预算口径 | [design/reviews/S22-review.md:80](reviews/S22-review.md)；[design/tasks/S23.md:170](tasks/S23.md)；[design/tasks/TEMPLATE.md:148](tasks/TEMPLATE.md) |
+| D520 | 表 | TSET-01 N7 首屏预算口径 | [design/reviews/S22-review.md:80](reviews/S22-review.md)；[design/tasks/S23.md:170](tasks/S23.md)；[design/tasks/TEMPLATE.md:164](tasks/TEMPLATE.md) |
 | D521 | 表 | DEMO-22 K2 金额断言作废，改由 TLIST-06 S3 证明 | [design/reviews/S22-review.md:81](reviews/S22-review.md)；[design/tasks/S23.md:171](tasks/S23.md)；[design/reviews/S22-retro.md:25](reviews/S22-retro.md) |
 | D522 | 表 | SLOT-06 快照日志命名 `.stdout.log` / `.stderr.log` | [design/reviews/S22-review.md:82](reviews/S22-review.md)；[design/tasks/S23.md:172](tasks/S23.md) |
 | D523 | 表 | TSET-01 测试行数超上限，接受 | [design/reviews/S22-review.md:83](reviews/S22-review.md)；[design/tasks/S23.md:173](tasks/S23.md) |
@@ -603,7 +603,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D571 | 表 | SEC-02 R6b：Windows 防火墙下的运行不计入验收，只记为流程偏差 | [design/tasks/S24.md:212](tasks/S24.md) |
 | D572 | 表 | MCLOSE-01 R1：Delivery/Release 用一个只改文档的 PR 补齐 CHANGELOG `[Unr`… | [design/tasks/S24.md:213](tasks/S24.md) |
 | D573 | 表 | MCLOSE-01 R2：v0.22.0 改基于从当前 main 新切的 RC，DEMO-23 RC `3566ddb`… | [design/tasks/S24.md:214](tasks/S24.md) |
-| D574 | 表 | MCLOSE-01 K3：修订 D561，钉版本在同一 PR 的下一轮完成，或每个里程碑批量钉 | [design/tasks/S24.md:215](tasks/S24.md)；[design/tasks/TEMPLATE.md:154](tasks/TEMPLATE.md) |
+| D574 | 表 | MCLOSE-01 K3：修订 D561，钉版本在同一 PR 的下一轮完成，或每个里程碑批量钉 | [design/tasks/S24.md:215](tasks/S24.md)；[design/tasks/TEMPLATE.md:170](tasks/TEMPLATE.md) |
 | D575 | 表 | MCLOSE-01：其余 P2/P3 发现转为 Backlog 候选，各带负责人、优先级、验收标准与目标里程碑 | [design/tasks/S24.md:216](tasks/S24.md) |
 | D576 | 表 | MCLOSE-01 R8b：REFAC-31、REFAC-34 的 R8b 不用 main Full 绿灯补记，记为“未… | [design/tasks/S24.md:217](tasks/S24.md) |
 | D577 | 表 | MCLOSE-01：Backlog 中 SEC-01 的“现在只去掉……”改为历史基线措辞，由设计在收尾 PR 中修改 | [design/tasks/S24.md:218](tasks/S24.md) |
@@ -620,11 +620,11 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D588 | 表 | M1 之后的贸易设计（订单 TORD、从订单开票 TINV、TSET-01 等）散在各 Sprint 任务书，没有一页汇… | [design/tasks/S25.md:57](tasks/S25.md) |
 | D589 | 表 | 关闭 C1（ADR-SME-001 等历史页与现行架构冲突）：这些页已有 D560 的“已取代”页首 | [design/tasks/S25.md:58](tasks/S25.md) |
 | D590 | 表 | 授权 Release + Knowledge Lead（同一会话，以 KL 身份落文）为 MCF-12 修改根 `REA`… | [design/tasks/S25.md:59](tasks/S25.md) |
-| D591 | 表 | 采纳 S25 回顾的三条行动：行动 3（生成器对“提及”只记文件、不记行号）并入 MCF-21 | [design/tasks/S25.md:60](tasks/S25.md)；[design/tasks/TEMPLATE.md:153](tasks/TEMPLATE.md)；[design/tasks/TEMPLATE.md:154](tasks/TEMPLATE.md) |
+| D591 | 表 | 采纳 S25 回顾的三条行动：行动 3（生成器对“提及”只记文件、不记行号）并入 MCF-21 | [design/tasks/S25.md:60](tasks/S25.md)；[design/tasks/TEMPLATE.md:169](tasks/TEMPLATE.md)；[design/tasks/TEMPLATE.md:170](tasks/TEMPLATE.md) |
 | D592 | 表 | 接受 S26 计划：目标、范围顺序、A–D 泳道与开发名额按本文件 | [design/tasks/S26.md:59](tasks/S26.md) |
 | D593 | 表 | MCF-21 统一采用严格规则：不设豁免表，不改验收口径 | [design/tasks/S26.md:60](tasks/S26.md) |
 | D594 | 表 | MCF-20 PR 照常评审，不在该 PR 内修统计预览崩溃：验收 3 标为 partial（GUI 只验到预览请求），… | [design/tasks/S26.md:61](tasks/S26.md) |
-| D595 | 表 | 采纳 S26 回顾三项行动：① 需要开发的任务书逐条验收写明 PR 正文证据计划（证据类型 → 命令或产物 → 取证位置… | [design/tasks/S26.md:62](tasks/S26.md)；[design/tasks/TEMPLATE.md:155](tasks/TEMPLATE.md)；[design/tasks/TEMPLATE.md:156](tasks/TEMPLATE.md) |
+| D595 | 表 | 采纳 S26 回顾三项行动：① 需要开发的任务书逐条验收写明 PR 正文证据计划（证据类型 → 命令或产物 → 取证位置… | [design/tasks/S26.md:62](tasks/S26.md)；[design/tasks/TEMPLATE.md:171](tasks/TEMPLATE.md)；[design/tasks/TEMPLATE.md:172](tasks/TEMPLATE.md) |
 | D596 | 表 | 接受 S27 计划：目标、范围（KGAP-06 至 KGAP-09）、A–C 泳道与开发名额按本文件 | [design/tasks/S27.md:103](tasks/S27.md)；[design/reviews/S27-review.md:14](reviews/S27-review.md) |
 | D597 | 表 | TORD-05 订单列表筛选（补登编号，规则不变）：`party`、`side`、订单日期 `from` / `to`（… | [design/tasks/S27.md:104](tasks/S27.md) |
 | D598 | 表 | TINV-05 发票列表筛选（补登编号，规则不变）：`party`、`side`、记账日期 `from` / `to`（… | [design/tasks/S27.md:105](tasks/S27.md) |
@@ -718,7 +718,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D686 | 表 | 设计的落点与门禁：INV-B、INV-C 写成 `design/inventory-design.md` 的续篇章节（I… | [design/tasks/S36.md:180](tasks/S36.md) |
 | D687 | 表 | 税的第一块选月度税结算：按税期汇总进项、销项，生成结算凭证，处理留抵与税款支付，迟到的更正按 OQ-05 归期 | [design/tasks/S36.md:181](tasks/S36.md) |
 | D688 | 表 | ② 存量本 Sprint 拆 `MasterSettings`（175 行）与 `TradePeriodAdmissio`… | [design/tasks/S36.md:182](tasks/S36.md) |
-| D689 | 表 | S35 回顾行动 2、3 由 PROC-11 写入模板 | [design/tasks/S36.md:183](tasks/S36.md) |
+| D689 | 表 | S35 回顾行动 2、3 由 PROC-11 写入模板 | [design/tasks/S36.md:183](tasks/S36.md)；[design/tasks/TEMPLATE.md:104](tasks/TEMPLATE.md) |
 | D690 | 表 | v0.24.0 Demo 的步骤 7–9 与 390 宽缺口按偏差接受，不补跑。理由：步骤 7 已到发票预览 | [design/tasks/S36.md:184](tasks/S36.md) |
 | D691 | 表 | v0.24.0 Demo 的过程偏差接受，不追溯补证：没做 12(a)/(b) 核对、命令不是逐字原文、截图没断言教学开… | [design/tasks/S36.md:185](tasks/S36.md) |
 | D692 | 表 | 经用户授权，v0.23.0（tag 指向 `7ac5841`）与 v0.24.0（tag 指向 `8e09e29`，La… | [design/tasks/S36.md:186](tasks/S36.md) |
@@ -904,27 +904,29 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D872 | 表 | AI-10 实现补充（D870 的落地细节，不改范围）：① “✦ AI 起草”徽标与列表 ✦ 的中英文文字放在懒加载的 … | [design/tasks/S37.md:69](tasks/S37.md) |
 | D873 | 表 | AI-10 trade-http 相对闸复跑口径（门槛负责人 TL 定于复评 6173784602 之后、复跑之前 | [design/tasks/S37.md:70](tasks/S37.md) |
 | D874 | 表 | PERF-AGE 实现补充与 AC6 改述（Team Leader 决定）：① 迁移号 035 | [design/tasks/S37.md:71](tasks/S37.md) |
-| D875 | 表 | PERF-AGE-2 任务书：① 两阶段，先在 PERF-AGE 合并后的 main 上剖析（每条 SQL 的查询计划、… | [design/tasks/S38.md:38](tasks/S38.md) |
-| D876 | 表 | S38 Backlog 顺序与范围：① 教学样例缺口优先，FAMA-09 一键样例公司生成全部样例、FAMA-10 从样… | [design/tasks/S38.md:39](tasks/S38.md) |
-| D877 | 表 | FX-13b 运行列表合计：`GET /fx-revaluations` 每条运行新增 `objectCount`、`g`… | [design/tasks/S38.md:40](tasks/S38.md) |
-| D878 | 表 | FX-13b 预览翻页：`POST /fx-revaluations/preview` 接受可选 `cursor`（上一… | [design/tasks/S38.md:41](tasks/S38.md) |
-| D879 | 表 | FX-13b 的 D873 相对闸用独立运行器：完整 FX bench 单次约 13 min，ABAB 一轮 12 次超… | [design/tasks/S38.md:42](tasks/S38.md) |
-| D880 | 表 | FAMA-09 任务书：① 一次生成三家连号 `TBnn` 沙盒公司：FA-1 公司承载 FA-1、FA-3、MA-4（… | [design/tasks/S38.md:43](tasks/S38.md) |
-| D881 | 表 | AI-11 任务书：① 意图端点加 `count` 候选，载荷不变，模型只给 1–20 行 `{ product, co`… | [design/tasks/S38.md:44](tasks/S38.md) |
+| D875 | 表 | PERF-AGE-2 任务书：① 两阶段，先在 PERF-AGE 合并后的 main 上剖析（每条 SQL 的查询计划、… | [design/tasks/S38.md:42](tasks/S38.md) |
+| D876 | 表 | S38 Backlog 顺序与范围：① 教学样例缺口优先，FAMA-09 一键样例公司生成全部样例、FAMA-10 从样… | [design/tasks/S38.md:43](tasks/S38.md) |
+| D877 | 表 | FX-13b 运行列表合计：`GET /fx-revaluations` 每条运行新增 `objectCount`、`g`… | [design/tasks/S38.md:44](tasks/S38.md) |
+| D878 | 表 | FX-13b 预览翻页：`POST /fx-revaluations/preview` 接受可选 `cursor`（上一… | [design/tasks/S38.md:45](tasks/S38.md) |
+| D879 | 表 | FX-13b 的 D873 相对闸用独立运行器：完整 FX bench 单次约 13 min，ABAB 一轮 12 次超… | [design/tasks/S38.md:46](tasks/S38.md) |
+| D880 | 表 | FAMA-09 任务书：① 一次生成三家连号 `TBnn` 沙盒公司：FA-1 公司承载 FA-1、FA-3、MA-4（… | [design/tasks/S38.md:47](tasks/S38.md) |
+| D881 | 表 | AI-11 任务书：① 意图端点加 `count` 候选，载荷不变，模型只给 1–20 行 `{ product, co`… | [design/tasks/S38.md:48](tasks/S38.md) |
 | D882 | 表 | PERF-AGE 写开销 ABAB 移到 GitHub 托管 runner（本机两轮因主机后台负载各只得 5、4 个有效… | [design/tasks/S37.md:72](tasks/S37.md) |
-| D883 | 表 | FAMA-09 FA-2 的来源标记：FA-2 步骤 1–6 走贸易应用服务，过账凭证的来源由贸易模块自己定（`TRAD`… | [design/tasks/S38.md:45](tasks/S38.md) |
-| D884 | 表 | FAMA-09 文件拆分：生成器按职责拆为 `textbook-generator.ts`（清单、建公司、承载推导）、``… | [design/tasks/S38.md:46](tasks/S38.md) |
-| D885 | 表 | FAMA-09 部分失败参数：错误参数只能是字符串，`params.completedCompanies` 为逗号连接的… | [design/tasks/S38.md:47](tasks/S38.md) |
-| D886 | 表 | FAMA-09 承载推导与讲解数字：① 清单只看沙盒且代码为 `TBnn` 的公司（按代码倒序，最多 200 家），按 … | [design/tasks/S38.md:48](tasks/S38.md) |
-| D887 | 表 | AI-11 共用检查与问题参数：① 从 `submitCount` 抽出 `checkCountLines`（商品存在、… | [design/tasks/S38.md:49](tasks/S38.md) |
-| D888 | 表 | AI-11 盘点日取所选月份的最后一天（如 2026-01 → 2026-01-31，闰年 2 月取 29 日），不取意… | [design/tasks/S38.md:50](tasks/S38.md) |
-| D889 | 表 | AI-11 范围补充：① 任务书文件清单外另改 `demo-ai-intent-trade.ts`（去掉原盘点重定向脚本… | [design/tasks/S38.md:51](tasks/S38.md) |
-| D890 | 表 | AI-11 盘点页接收：① 盘点页的交接接收 `CountAiFill` 懒加载，不进首屏 | [design/tasks/S38.md:52](tasks/S38.md) |
-| D891 | 表 | FAMA-10 任务书：① 新慢测文件 `textbook-walkthrough-gui.slow.test.ts`，… | [design/tasks/S38.md:53](tasks/S38.md) |
-| D892 | 表 | FAMA-10 演示文字：`statements`、`cvp`、`segment`、`budget` 四个解读范围的演示… | [design/tasks/S38.md:54](tasks/S38.md) |
-| D893 | 表 | AI-12 任务书：① 解读登记表加 `taxStatement`（请求月份即税期，会计日期取税期末日）与 `fxRev`… | [design/tasks/S38.md:55](tasks/S38.md) |
-| D894 | 表 | AI-12 界面与预算：税页结算区与重估页历史区各一个 ✦ 按钮（未选税期时禁用并说明） | [design/tasks/S38.md:56](tasks/S38.md) |
-| D895 | 表 | FX-14 方向标记：项目份额 `fxItemShare` 加必填 `realizedEffect`（`gain`/`l`… | [design/tasks/S38.md:57](tasks/S38.md) |
-| D896 | 表 | FX-14 页面：已实现 KPI 按 `realizedEffect` 分列“已实现收益”“已实现损失”（各为绝对值之和… | [design/tasks/S38.md:58](tasks/S38.md) |
-| D897 | 表 | PERF-AGE-2 按方向 A 实现（TL 确认，不加迁移）：① 合计、账龄与首页的聚合形状在读一次屏障（`once`… | [design/tasks/S38.md:59](tasks/S38.md) |
-| D898 | 表 | AI-12 打包一次性例外（TL 批准方案 A）：bundle-measure run 47394185770（base… | [design/tasks/S38.md:60](tasks/S38.md) |
+| D883 | 表 | FAMA-09 FA-2 的来源标记：FA-2 步骤 1–6 走贸易应用服务，过账凭证的来源由贸易模块自己定（`TRAD`… | [design/tasks/S38.md:49](tasks/S38.md) |
+| D884 | 表 | FAMA-09 文件拆分：生成器按职责拆为 `textbook-generator.ts`（清单、建公司、承载推导）、``… | [design/tasks/S38.md:50](tasks/S38.md) |
+| D885 | 表 | FAMA-09 部分失败参数：错误参数只能是字符串，`params.completedCompanies` 为逗号连接的… | [design/tasks/S38.md:51](tasks/S38.md) |
+| D886 | 表 | FAMA-09 承载推导与讲解数字：① 清单只看沙盒且代码为 `TBnn` 的公司（按代码倒序，最多 200 家），按 … | [design/tasks/S38.md:52](tasks/S38.md) |
+| D887 | 表 | AI-11 共用检查与问题参数：① 从 `submitCount` 抽出 `checkCountLines`（商品存在、… | [design/tasks/S38.md:53](tasks/S38.md) |
+| D888 | 表 | AI-11 盘点日取所选月份的最后一天（如 2026-01 → 2026-01-31，闰年 2 月取 29 日），不取意… | [design/tasks/S38.md:54](tasks/S38.md) |
+| D889 | 表 | AI-11 范围补充：① 任务书文件清单外另改 `demo-ai-intent-trade.ts`（去掉原盘点重定向脚本… | [design/tasks/S38.md:55](tasks/S38.md) |
+| D890 | 表 | AI-11 盘点页接收：① 盘点页的交接接收 `CountAiFill` 懒加载，不进首屏 | [design/tasks/S38.md:56](tasks/S38.md) |
+| D891 | 表 | FAMA-10 任务书：① 新慢测文件 `textbook-walkthrough-gui.slow.test.ts`，… | [design/tasks/S38.md:57](tasks/S38.md) |
+| D892 | 表 | FAMA-10 演示文字：`statements`、`cvp`、`segment`、`budget` 四个解读范围的演示… | [design/tasks/S38.md:58](tasks/S38.md) |
+| D893 | 表 | AI-12 任务书：① 解读登记表加 `taxStatement`（请求月份即税期，会计日期取税期末日）与 `fxRev`… | [design/tasks/S38.md:59](tasks/S38.md) |
+| D894 | 表 | AI-12 界面与预算：税页结算区与重估页历史区各一个 ✦ 按钮（未选税期时禁用并说明） | [design/tasks/S38.md:60](tasks/S38.md) |
+| D895 | 表 | FX-14 方向标记：项目份额 `fxItemShare` 加必填 `realizedEffect`（`gain`/`l`… | [design/tasks/S38.md:61](tasks/S38.md) |
+| D896 | 表 | FX-14 页面：已实现 KPI 按 `realizedEffect` 分列“已实现收益”“已实现损失”（各为绝对值之和… | [design/tasks/S38.md:62](tasks/S38.md) |
+| D897 | 表 | PERF-AGE-2 按方向 A 实现（TL 确认，不加迁移）：① 合计、账龄与首页的聚合形状在读一次屏障（`once`… | [design/tasks/S38.md:63](tasks/S38.md) |
+| D898 | 表 | AI-12 打包一次性例外（TL 批准方案 A）：bundle-measure run 47394185770（base… | [design/tasks/S38.md:64](tasks/S38.md) |
+| D899 | 提及 | | [design/tasks/S38.md](tasks/S38.md)；[design/tasks/TEMPLATE.md](tasks/TEMPLATE.md) |
+| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:65](tasks/S38.md)；[design/tasks/TEMPLATE.md:104](tasks/TEMPLATE.md) |
