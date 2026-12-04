@@ -6,7 +6,7 @@
 
 ## [Unreleased]
 
-## [0.25.0] - 待定
+## [0.25.0] - 2026-12-04
 
 > **草稿（RC1）**：未发布，没有 tag，没有 GitHub Release；tag 与 Release 须等协调者授权。tag 目标按 D21 与 `docs/release/README.md` 第 4 步：RC PR 合并后、该 squash 提交的 main Full 为绿时，打在该 squash 提交上。
 >
