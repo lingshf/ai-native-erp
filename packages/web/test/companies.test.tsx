@@ -1,79 +1,13 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { App } from "../src/App.tsx";
+import { calculator, conflict, json, serve, unavailable } from "./companies-stub.ts";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { companyEn, companyZh } from "../src/ui/company-labels.ts";
 import { masterZh } from "../src/ui/master-labels.ts";
 import { preferenceStorageKey } from "../src/ui/preferences.ts";
 
-const real: CompanyDto = {
-  code: "DEFAULT",
-  name: "Teaching",
-  currency: "CNY",
-  scale: 2,
-  year: 2026,
-  closeMode: "monthly-teaching",
-  sandbox: false,
-  revision: 1,
-};
-const sample = {
-  id: "FA-1",
-  title: "Service company accounting cycle",
-  month: "2026-01",
-  steps: 12,
-  references: [{ book: "OpenStax Principles of Accounting, Volume 1", chapters: ["3", "4", "5"] }],
-};
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
-const conflict = {
-  code: "CONFLICT",
-  messageKey: "api.error.conflict",
-  params: {},
-  fieldErrors: [],
-  requestId: "00000000-0000-4000-8000-000000000001",
-  retryable: false,
-};
 const bannerText = "演示 / 练习数据，不是真实账务";
-
-const unavailable = (params: Record<string, string>) =>
-  json({ ...conflict, code: "UNAVAILABLE", messageKey: "api.error.unavailable", params }, 503);
-
-/**
- * The server as the page sees it: a company list that create and generate append to. `generated`
- * answers a generation that created TB01; a pre-creation failure answers before it does.
- */
-function serve(
-  create: (body: CompanyDto) => Response = (body) => json(body, 201),
-  generated: (company: CompanyDto) => Response = (company) =>
-    json({ company, samples: [sample.id] }, 201),
-  preCreation?: Response,
-) {
-  const companies: CompanyDto[] = [real];
-  const fetcher = vi.fn<typeof fetch>(async (path, init) => {
-    const url = new URL(String(path), "http://localhost");
-    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
-    if (url.pathname === "/api/v1/companies" && init?.method === "POST") {
-      const answer = create({ ...body, sandbox: body.sandbox, revision: 1 });
-      if (answer.ok) companies.push({ ...body, revision: 1 });
-      return answer;
-    }
-    if (url.pathname === "/api/v1/companies") return json({ items: companies, nextCursor: null });
-    if (url.pathname === "/api/v1/demo/textbook" && init?.method === "POST") {
-      if (preCreation) return preCreation;
-      const company = { ...real, code: "TB01", name: "Teaching samples TB01", sandbox: true };
-      companies.push(company);
-      return generated(company);
-    }
-    if (url.pathname === "/api/v1/demo/textbook") return json({ samples: [sample] });
-    if (url.pathname === "/api/v1/ai/status")
-      return json({ provider: "demo", modes: ["draft", "explain", "intent", "interpret"] });
-    if (url.pathname === "/api/v1/ai/interpret")
-      return json({ status: "answer", text: "演示讲解：FA-1" });
-    return json(conflict, 404);
-  });
-  vi.stubGlobal("fetch", fetcher);
-  return fetcher;
-}
 const posts = (fetcher: ReturnType<typeof serve>, path: string) =>
   fetcher.mock.calls.filter(([url, init]) => String(url) === path && init?.method === "POST");
 const fill = (name: string, value: string) =>
@@ -139,7 +73,22 @@ describe("companies page (FAMA-02b)", () => {
     expect((await screen.findByRole("alert")).textContent).toContain(
       companyZh["tb.incomplete"].replace("{code}", "TB01"),
     );
-    expect(await screen.findByRole("region", { name: "TB01 · 教学样例" })).toBeTruthy();
+    const list = await screen.findByRole("table", { name: companyZh["tb.list"] });
+    expect(await within(list).findByRole("link", { name: "TB01" })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).not.toContain(
+      companyZh["tb.completed"].slice(0, 3),
+    );
+    cleanup();
+
+    serve(undefined, () =>
+      unavailable({ incompleteCompany: "TB03", completedCompanies: "TB01,TB02" }),
+    );
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: companyZh["tb.generate"] }));
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      companyZh["tb.incomplete"].replace("{code}", "TB03") +
+        companyZh["tb.completed"].replace("{list}", "TB01、TB02"),
+    );
     cleanup();
 
     serve(undefined, undefined, unavailable({}));
@@ -150,7 +99,7 @@ describe("companies page (FAMA-02b)", () => {
     expect(alert).not.toContain("TB01");
   });
 
-  it("generates TB01 and lets AI explain each sample with the scenario scope", async () => {
+  it("generates TB01–TB03 and lets AI explain each sample with the scenario scope", async () => {
     const fetcher = serve();
     window.localStorage.setItem(
       preferenceStorageKey,
@@ -158,9 +107,15 @@ describe("companies page (FAMA-02b)", () => {
     );
     render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: companyEn["tb.generate"] }));
-    const samples = await screen.findByRole("region", { name: "TB01 · teaching samples" });
+    expect(
+      await screen.findByText(/Created TB01 \(FA-1, FA-3, MA-4\), TB02 \(FA-2\), TB03 \(MA-3\)\./u),
+    ).toBeTruthy();
+    const list = await screen.findByRole("table", { name: companyEn["tb.list"] });
+    const row = (await within(list).findByRole("link", { name: "TB01" })).closest("tr");
     expect(await screen.findByText(/Demo \/ practice data/u)).toBeTruthy();
-    fireEvent.click(within(samples).getByRole("button", { name: `✦ ${companyEn["tb.explain"]}` }));
+    fireEvent.click(
+      within(row as HTMLElement).getByRole("button", { name: `✦ ${companyEn["tb.explain"]}` }),
+    );
     expect(await screen.findByText(interpretLabels.en.scopes.scenario.summary)).toBeTruthy();
     fireEvent.click(
       await screen.findByRole("button", { name: `✦ ${interpretLabels.en.demoSend}` }),
@@ -176,4 +131,85 @@ describe("companies page (FAMA-02b)", () => {
     });
     expect(posts(fetcher, "/api/v1/demo/textbook")).toHaveLength(1);
   });
+
+  it("shows each sample's company and opens a calculator prefilled for the selected TBnn", async () => {
+    serve();
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: companyZh["tb.generate"] }));
+    const list = await screen.findByRole("table", { name: companyZh["tb.list"] });
+    const ledger = (await within(list).findByRole("link", { name: "TB01" })).closest("tr");
+    const open = (row: Element | null, id: string) =>
+      within(row as HTMLElement).getByRole("link", {
+        name: `${companyZh["co.open"]} ${id}`,
+      });
+    expect(open(ledger, "FA-1").getAttribute("href")).toBe("#/journals?company=TB01");
+    const row = within(list).getByText(companyZh["tb.noData"]).closest("tr");
+    // Generation opens TB01, the first company it created; a calculator uses the open one.
+    await vi.waitFor(() =>
+      expect(open(row, "MA-1").getAttribute("href")).toBe(
+        "#/management/cvp?company=TB01&sample=MA-1",
+      ),
+    );
+    expect(
+      within(row as HTMLElement).getByRole("button", { name: `✦ ${companyZh["tb.explain"]}` }),
+    ).toBeTruthy();
+  });
+  it("flags MA-4 of a pre-FAMA-09 host even when it is not on the loaded company page (D886)", async () => {
+    const server = serve();
+    const budget = { ...calculator, id: "MA-4", route: "/management/budget" };
+    const legacy = { company: "TB09", samples: ["FA-1", "FA-3", "MA-4"], legacy: true };
+    vi.stubGlobal("fetch", (path: string, init?: RequestInit) =>
+      new URL(path, "http://localhost").pathname === "/api/v1/demo/textbook" && !init?.method
+        ? json({ samples: [budget], hosts: [legacy] })
+        : server(path, init),
+    );
+    render(<App />);
+    expect(await screen.findByText(companyZh["tb.noBudget"])).toBeTruthy();
+  });
+  it.each([
+    {
+      open: "TB10",
+      ma4: "TB09",
+      hosts: [
+        ["TB10", false, ["MA-3"]],
+        ["TB09", true, ["MA-4"]],
+      ],
+    },
+    {
+      open: "TB09",
+      ma4: "TB12",
+      hosts: [
+        ["TB12", false, ["MA-4"]],
+        ["TB09", true, ["MA-4"]],
+      ],
+    },
+  ] as const)(
+    "judges MA-4's hint by its row's host $ma4 while $open is open (D886)",
+    async ({ open, ma4, hosts }) => {
+      window.history.replaceState(null, "", `/#/companies?company=${open}`);
+      const server = serve();
+      const [real] = (await (await server("/api/v1/companies")).json()).items;
+      const budget = { ...calculator, id: "MA-4", kind: "ledger", route: "/management/budget" };
+      const catalogue = hosts.map(([company, legacy, samples]) => ({ company, legacy, samples }));
+      vi.stubGlobal("fetch", (path: string, init?: RequestInit) => {
+        const route = new URL(path, "http://localhost").pathname;
+        if (init?.method) return server(path, init);
+        if (route === "/api/v1/demo/textbook") return json({ samples: [budget], hosts: catalogue });
+        if (route === "/api/v1/companies")
+          return json({
+            items: [real, ...hosts.map(([code]) => ({ ...real, code, sandbox: true }))],
+            nextCursor: null,
+          });
+        return server(path, init);
+      });
+      render(<App />);
+      const list = await screen.findByRole("table", { name: companyZh["tb.list"] });
+      const link = await within(list).findByRole("link", { name: `${companyZh["co.open"]} MA-4` });
+      expect(link.getAttribute("href")).toBe(`#/management/budget?company=${ma4}`);
+      const row = link.closest("tr");
+      expect(within(row as HTMLElement).queryByText(companyZh["tb.noBudget"]) !== null).toBe(
+        ma4 === "TB09",
+      );
+    },
+  );
 });

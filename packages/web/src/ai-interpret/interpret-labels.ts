@@ -24,7 +24,7 @@ export const interpretLabels = {
       scenario: {
         summary: "本次发送给 AI 的数据：这个样例的步骤说明、手算预期数字与本公司试算合计",
         detail:
-          "你的追问（原文，至多 500 字）、教学模式开关与界面语言；样例编号与月份；样例自编的每步说明（至多 30 步）；手算的试算借贷合计（调整前、调整后、结账后）与报表数字；这家沙盒公司该月调整后试算的借、贷合计。不发科目明细、其他公司数据与往来单位。",
+          "你的追问（原文，至多 500 字）、教学模式开关与界面语言；样例编号与月份；样例自编的每步说明（至多 30 步，计算器样例没有）；样例的手算数字（至多 20 项，如试算合计、毛利、保本量、各项差异）；账务样例另发这家沙盒公司该月调整后试算的借、贷合计。不发科目明细、其他公司数据与往来单位。",
       },
       cvp: {
         summary: "发送给 AI：本页五个输入与计算结果",
@@ -101,7 +101,7 @@ export const interpretLabels = {
         summary:
           "Data sent to AI: this sample's step descriptions, hand-calculated figures and this company's trial totals",
         detail:
-          "Your question (verbatim, up to 500 characters), the teaching-mode flag and the interface language; the sample id and month; the sample's own description of each step (up to 30 steps); the hand-calculated trial debit and credit totals (unadjusted, adjusted, post-closing) and statement figures; this sandbox company's adjusted trial debit and credit totals for that month. No account detail, other companies' data or parties are sent.",
+          "Your question (verbatim, up to 500 characters), the teaching-mode flag and the interface language; the sample id and month; the sample's own description of each step (up to 30 steps; none for a calculator sample); the sample's hand-calculated figures (up to 20, such as trial totals, gross profit, break-even volume or variances); for a ledger sample, this sandbox company's adjusted trial debit and credit totals for that month. No account detail, other companies' data or parties are sent.",
       },
       cvp: {
         summary: "Sent to AI: this page's five inputs and their result",

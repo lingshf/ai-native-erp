@@ -6,9 +6,9 @@
 
 ## [Unreleased]
 
-## [0.25.0] - 待定
+## [0.25.0] - 2026-12-04
 
-> **草稿（RC1）**：未发布，没有 tag，没有 GitHub Release；tag 与 Release 须等协调者授权。tag 目标按 D21 与 `docs/release/README.md` 第 4 步：RC PR 合并后、该 squash 提交的 main Full 为绿时，打在该 squash 提交上。
+> **已发布**：tag `v0.25.0`（annotated，tag 对象 `39d2c378cdb858832c272f8e68bc609a55b3237d`）打在 `2d4b97c1acaad9320f4f3b05e7f29bc2b54be8f0`（[#636](https://github.com/lingshf/ai-native-erp/pull/636) 的 squash 提交，位于 main；该提交的 main Full 为绿，run [47354063370](https://github.com/lingshf/ai-native-erp/actions/runs/47354063370)）。发布日 2026-12-04，[GitHub Release](https://github.com/lingshf/ai-native-erp/releases/tag/v0.25.0)。产品代码范围终点是 `af1fad7`，其后只有文档提交（D21）。
 >
 > **版本号**：minor（0.24.0 → 0.25.0）：Sprint S36 与 S37 的新功能（库存退货与盘点、月度税结算、外币、AI 功能、教学样例公司与管理会计）。S36 没有单独发版，两个 Sprint 的内容合并在本版。范围起点是 v0.24.0 的 tag 目标 `8e09e29306f54de168ed247226bc4565319a6809`（[#512](https://github.com/lingshf/ai-native-erp/pull/512)）；本版相对该 tag 取 `git rev-list --first-parent --count v0.24.0..af1fad779e850337b645841c828c29cce21456aa`，输出 `121`。
 >
@@ -73,7 +73,7 @@ AI 仍然只给候选：不写业务数据，保存、预览、确认由用户�
 - **库存**：本版升级前创建的商品没有盘亏/盘盈科目，且没有批量修复；盘点商品需逐个设置。
 - **AI**：命令栏对盘点返回“不支持”；起草来源标记是用户报告，不是审计证据；演示 AI 是脚本输出，不是模型；真实模型路径沿用 D571 的未验证项。
 - **文档与代码差异（已按代码改文档）**：任务书写“生成器过账全部样例”“改沙盒标记返回 `INVALID_INPUT`”，代码为只有 FA-1、HTTP 400 `INVALID_REQUEST`；迁移手册与根 README 里“最新 schema”原写 020/022，现为 035。
-- **Demo**：见本版 [Demo 记录](docs/demo/v0.25.0/README.md)（RC 合并后实跑；实跑前此处不声称任何 Demo 结果）。
+- **Demo**：已在 `2d4b97c` 上实跑一次（演示 AI），部分覆盖：命令栏凭证候选、“盘点”不支持回复（无跳转）、总账报表 AI 解读、结账页；填入后的凭证表单没有拍到；赊销发票、首页、教学样例公司、外币、预算 AI 起草未实跑；tool 工作树 `fetch-deps` exit=3 为已批准例外。见 [Demo 记录](docs/demo/v0.25.0/run-through.md)。
 
 ## [0.24.0] - 2026-11-30
 

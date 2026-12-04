@@ -29,8 +29,9 @@ export function useTextbookCatalogue() {
 }
 
 /**
- * FAMA-02b (D842): creates the next teaching-sample company TBnn, then re-reads the companies, also
- * after a failure, which may leave an incomplete sandbox company behind (D856 ⑪).
+ * FAMA-02b (D842), FAMA-09 (D880): creates the next three teaching-sample companies, then re-reads
+ * every query (companies and which samples they host), also after a failure, which may leave completed and
+ * incomplete sandbox companies behind (D856 ⑪).
  */
 export function useGenerateTextbook() {
   const client = useQueryClient();
@@ -40,7 +41,7 @@ export function useGenerateTextbook() {
         method: "POST",
         body: {},
       }),
-    onSettled: () => client.invalidateQueries({ queryKey: ["companies"] }),
+    onSettled: () => client.invalidateQueries(),
   });
 }
 
@@ -53,11 +54,16 @@ export const isTextbookCompany = (company: CompanyDto) =>
  * other failure keep the shared master-data texts. Not imported from the accounts page, which would
  * split its messages into a chunk shared with this page.
  */
-/** A generation that failed after creating its company names it; otherwise as `failureText`. */
+/**
+ * A generation that failed after creating a company names it and the companies already complete
+ * (D885: `completedCompanies` is comma-joined, possibly empty); otherwise as `failureText`.
+ */
 export function generateFailureText(error: unknown, t: CompanyText) {
-  const code =
-    error instanceof MasterDataFailure ? error.detail?.params.incompleteCompany : undefined;
-  return typeof code === "string" ? t("tb.incomplete", { code }) : failureText(error, t);
+  const params = error instanceof MasterDataFailure ? error.detail?.params : undefined;
+  const code = params?.incompleteCompany;
+  const list = String(params?.completedCompanies ?? "").replaceAll(",", t("tb.separator"));
+  if (typeof code !== "string") return failureText(error, t);
+  return t("tb.incomplete", { code }) + (list && t("tb.completed", { list }));
 }
 
 export function failureText(error: unknown, t: CompanyText) {

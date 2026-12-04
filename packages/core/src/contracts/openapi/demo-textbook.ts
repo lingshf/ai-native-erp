@@ -33,13 +33,18 @@ export const demoTextbookOpenApi = {
   ),
   paths: {
     "/api/v1/demo/textbook": {
-      get: operation("listTextbookSamples", 200, "TextbookCatalogue", "Teaching samples; no read."),
+      get: operation(
+        "listTextbookSamples",
+        200,
+        "TextbookCatalogue",
+        "All seven teaching samples and the sandbox companies hosting them.",
+      ),
       post: {
         ...operation(
           "generateTextbookCompany",
           201,
           "TextbookGenerated",
-          "A new sandbox company TBnn with every sample posted; existing companies unchanged.",
+          "Three new sandbox companies (FA-1, FA-2, MA-3 hosts); existing companies unchanged. On a partial failure the error params name incompleteCompany and completedCompanies.",
         ),
         requestBody: { required: true, content: json("TextbookGenerate") },
       },

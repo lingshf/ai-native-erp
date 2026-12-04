@@ -1,4 +1,5 @@
-import type { FormEvent } from "react";
+import { type FormEvent, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { CvpInputsDto } from "@erp/core/contracts/management-accounting";
 import type { CvpText } from "./cvp-labels.ts";
 
@@ -37,6 +38,18 @@ export function CvpInputsCard({
     event.preventDefault();
     calculate(inputs);
   }
+  function loadSample() {
+    setInputs(ma1Inputs);
+    calculate(ma1Inputs);
+  }
+  const [params, setParams] = useSearchParams();
+  // FAMA-09 (D880): `?sample=MA-1` works as in variance-inputs.tsx (kept per chunk for the budget).
+  useEffect(() => {
+    if (params.get("sample") !== "MA-1") return;
+    params.delete("sample");
+    setParams(params, { replace: true });
+    loadSample();
+  });
   return (
     <form className="card cvp-inputs" aria-labelledby="cvp-inputs-title" onSubmit={submit}>
       <h3 id="cvp-inputs-title">{t("cvp.inputs")}</h3>
@@ -60,15 +73,7 @@ export function CvpInputsCard({
         <button type="submit" className="btn btn-primary" disabled={pending}>
           {pending ? t("cvp.calculating") : t("cvp.calculate")}
         </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={pending}
-          onClick={() => {
-            setInputs(ma1Inputs);
-            calculate(ma1Inputs);
-          }}
-        >
+        <button type="button" className="btn btn-secondary" disabled={pending} onClick={loadSample}>
           {t("cvp.sample")}
         </button>
       </div>

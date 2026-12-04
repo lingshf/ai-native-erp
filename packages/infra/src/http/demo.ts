@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import type { ApplicationServices } from "@erp/core/application";
+import { type ApplicationServices, textbookHostOrder } from "@erp/core/application";
 import {
   textbookCatalogueSchema,
   textbookGenerateSchema,
@@ -9,9 +9,11 @@ import type { LocalFinanceBoundary } from "./legacy.ts";
 import { httpError, withErrorParams } from "./errors.ts";
 
 /**
- * FAMA-02b (D842): `GET /api/v1/demo/textbook` lists the teaching samples; `POST` creates a new
- * sandbox company `TBnn` with every sample posted through the normal journal services. When posting
- * fails after the company was committed, the error names it (`params.incompleteCompany`, D856 ⑪).
+ * FAMA-02b (D842), FAMA-09 (D880): `GET /api/v1/demo/textbook` lists the teaching samples and the
+ * sandbox companies hosting them; `POST` creates three sandbox companies `TBnn` (FA-1, FA-2, MA-3)
+ * in turn, each posted through the normal services. When posting fails after a company was
+ * committed, the error names it (`params.incompleteCompany`, D856 ⑪) and the companies already
+ * complete (`params.completedCompanies`, comma-separated, possibly empty; D885); they are kept.
  */
 export function registerDemoRoutes(
   server: FastifyInstance,
@@ -30,12 +32,16 @@ export function registerDemoRoutes(
     }
     if (!service) throw httpError(503);
     if (request.method === "GET") return textbookCatalogueSchema.parse(await service.catalogue());
-    const company = await service.create();
-    try {
-      const { samples } = await service.postSamples(company.code);
-      return reply.code(201).send(textbookGeneratedSchema.parse({ company, samples }));
-    } catch (error) {
-      throw withErrorParams(error, { incompleteCompany: company.code });
+    const companies = [];
+    for (const host of textbookHostOrder) {
+      const company = await service.create(host);
+      try {
+        companies.push({ company, ...(await service.postSamples(company.code)) });
+      } catch (error) {
+        const completedCompanies = companies.map((done) => done.company.code).join(",");
+        throw withErrorParams(error, { incompleteCompany: company.code, completedCompanies });
+      }
     }
+    return reply.code(201).send(textbookGeneratedSchema.parse({ companies }));
   });
 }

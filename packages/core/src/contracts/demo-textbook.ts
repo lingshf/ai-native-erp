@@ -4,23 +4,47 @@ import { companySchema } from "./master-data.ts";
 // FAMA-02b (D842): `/api/v1/demo/textbook`. A subpath export (D814): it stays out of the barrel
 // and the first screen. The web app cannot import `@erp/core/textbook`, so GET serves the
 // catalogue it shows; POST creates one new sandbox company with every sample posted.
+// FAMA-09 (D880): all seven samples, each with its kind and page; the catalogue also says which
+// sandbox `TBnn` companies host which samples; POST creates three companies.
+const sampleId = z.string().regex(/^[A-Z]{2,4}-\d{1,2}$/u);
 export const textbookSampleSchema = z.strictObject({
-  id: z.string().regex(/^[A-Z]{2,4}-\d{1,2}$/u),
+  id: sampleId,
   title: z.string().min(1).max(200),
   month: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u),
-  steps: z.number().int().min(1).max(30),
+  kind: z.enum(["ledger", "calculator"]),
+  route: z.enum([
+    "/journals",
+    "/trade-reports",
+    "/reports",
+    "/management/cvp",
+    "/management/variance",
+    "/management/budget",
+    "/management/segments",
+  ]),
+  steps: z.number().int().min(0).max(30),
   references: z
     .array(z.strictObject({ book: z.string().max(200), chapters: z.array(z.string().max(200)) }))
     .max(10),
 });
+/** A sandbox company and the samples it hosts (derived from its posted `TEXTBOOK:` journals). */
+export const textbookHostSchema = z.strictObject({
+  company: companySchema.shape.code,
+  samples: z.array(sampleId).max(20),
+  /** Generated before FAMA-09 (named without a sample company): hosts MA-4 without budget rows (D886). */
+  legacy: z.boolean(),
+});
 export const textbookCatalogueSchema = z.strictObject({
   samples: z.array(textbookSampleSchema).max(20),
+  /** The 200 highest-numbered sandbox `TBnn` companies, highest first. */
+  hosts: z.array(textbookHostSchema).max(200),
 });
 export const textbookGenerateSchema = z.strictObject({});
 export const textbookGeneratedSchema = z.strictObject({
-  company: companySchema,
-  samples: z.array(textbookSampleSchema.shape.id).min(1).max(20),
+  companies: z
+    .array(z.strictObject({ company: companySchema, samples: z.array(sampleId).min(1).max(20) }))
+    .length(3),
 });
+export type TextbookHostDto = z.infer<typeof textbookHostSchema>;
 export type TextbookSampleDto = z.infer<typeof textbookSampleSchema>;
 export type TextbookCatalogueDto = z.infer<typeof textbookCatalogueSchema>;
 export type TextbookGeneratedDto = z.infer<typeof textbookGeneratedSchema>;

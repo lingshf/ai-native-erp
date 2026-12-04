@@ -1,0 +1,124 @@
+{
+  "log": [
+    {
+      "shot": "01-command-bar-journal-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      }
+    },
+    {
+      "shot": "02-journal-filled-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      }
+    },
+    {
+      "step": "zh-red-1440 unsupported",
+      "text": "本版只支持凭证、应付 / 应收发票与订单、销售报价。 ✦ 演示 AI · 脚本输出，非模型\n\n盘点需走提交与审批流程，AI 暂不起草",
+      "hash": "#/"
+    },
+    {
+      "shot": "03-command-bar-unsupported-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      }
+    },
+    {
+      "shot": "04-ledger-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      }
+    },
+    {
+      "shot": "05-period-close-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      }
+    },
+    {
+      "shot": "01-command-bar-journal-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      }
+    },
+    {
+      "shot": "02-journal-filled-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      }
+    },
+    {
+      "step": "en-green-1440 unsupported",
+      "text": "This release supports journals, AP / AR invoices and orders, and sales quotes only. ✦ Demo AI · scripted, not a model\n\n盘点需走提交与审批流程，AI 暂不起草",
+      "hash": "#/"
+    },
+    {
+      "shot": "03-command-bar-unsupported-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      }
+    },
+    {
+      "shot": "04-ledger-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      }
+    },
+    {
+      "shot": "05-period-close-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      }
+    }
+  ]
+}

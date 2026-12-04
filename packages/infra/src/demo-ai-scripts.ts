@@ -6,6 +6,7 @@ import { type DemoTradeIntentScript, demoTradeIntentScripts } from "./demo-ai-in
 import { demoTradeAnswer } from "./demo-ai-trade.ts";
 import { demoVariance } from "./demo-ai-variance.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
+import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
 
 export type DemoLanguage = "zh" | "en";
 export interface DemoScript {
@@ -240,6 +241,10 @@ const interpretScripts: Record<string, DemoInterpretScript> = {
   segment: demoSegment,
 };
 export function demoInterpretAnswer(context: AiInterpretContext): string {
+  if (context.scope === "scenario") {
+    const { text, principles } = demoScenarioAnswer(context)[context.language];
+    return context.teaching ? `${text}\n\n${principles}` : text;
+  }
   const kind = typeof context.scope === "string" ? context.scope : "";
   const script =
     context.scope === "variance"

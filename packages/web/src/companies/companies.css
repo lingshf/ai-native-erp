@@ -1,5 +1,5 @@
-/* FAMA-02b (D842): the companies page. Shared looks live in components.css; this only lays out the
- * sample list so its AI buttons sit beside each sample, and stack under it on narrow screens. */
+/* FAMA-02b (D842), FAMA-09 (D880): the companies page. Shared looks live in components.css; this
+ * only lays out the sample table's cells, which scroll sideways on narrow screens. */
 .companies {
   display: grid;
   gap: var(--space-4);
@@ -11,28 +11,39 @@
   display: grid;
   gap: var(--space-3);
 }
-.textbook-head,
-.textbook-company li {
+.textbook-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-2);
 }
-.textbook-head h3,
-.textbook-company h4 {
+.textbook-head h3 {
   margin: 0;
 }
-.textbook-company ul {
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: var(--space-2);
+/* Chapter titles are long: wrap them (overriding .grid td nowrap) so the host and ✦ columns stay
+ * on screen at 1440 px. */
+.companies .textbook-table th[scope="row"],
+.companies .textbook-table td {
+  vertical-align: top;
+  white-space: normal;
 }
-.textbook-sample {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  flex: 1 1 18rem;
+.companies .textbook-table th[scope="row"] {
+  min-width: 12rem;
+  text-align: start;
+  font-weight: normal;
+}
+.textbook-chapters {
+  min-width: 16rem;
+  margin: 0;
+  padding-inline-start: var(--space-3);
+}
+.textbook-table .ui-hint {
+  display: block;
+}
+.textbook-hosts p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
 }
