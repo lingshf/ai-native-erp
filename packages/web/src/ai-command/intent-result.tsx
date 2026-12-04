@@ -4,6 +4,8 @@ import type { JournalDraftDto } from "@erp/core/contracts/journals";
 import type { Language } from "../ui/index.ts";
 import type { T } from "../ai-panel/ai-text.ts";
 import type { AiCommandText } from "./ai-command-labels.ts";
+import { localeNumber, Rows } from "./candidate-rows.tsx";
+import { CountLines } from "./count-candidate.tsx";
 
 export type Candidate = Extract<AiIntentResultDto, { status: "candidate" }>;
 type ResultProps = {
@@ -18,7 +20,7 @@ type ResultProps = {
   rewrite: () => void;
 };
 
-/** One AI-02 / AI-07 result: a candidate card, the invalid issue list or the unsupported reason (D851). */
+/** One AI-02 / AI-07 / AI-11 result: a candidate card, the invalid issue list or the unsupported reason (D851). */
 export function IntentResult({ result, t, text, badge, rewrite, ...rest }: ResultProps) {
   if (result.status === "candidate")
     return <CandidateCard candidate={result} t={t} text={text} badge={badge} {...rest} />;
@@ -77,6 +79,8 @@ function CandidateCard({
       </header>
       {candidate.kind === "journal" ? (
         <JournalLines draft={candidate.command} text={text} />
+      ) : candidate.kind === "count" ? (
+        <CountLines candidate={candidate} text={text} language={language} />
       ) : (
         <TradeLines {...tradeFacts(candidate, scale)} text={text} language={language} />
       )}
@@ -95,6 +99,7 @@ function CandidateCard({
 
 function cardText(candidate: Candidate, text: AiCommandText) {
   if (candidate.kind === "journal") return { title: text.journal, button: text.fill };
+  if (candidate.kind === "count") return { title: text.count, button: text.fillCount };
   if (candidate.kind === "invoice")
     return { title: text[candidate.target.side], button: text.fillInvoice };
   if (candidate.kind === "order")
@@ -122,7 +127,10 @@ type TradeFacts = {
   validUntil?: string;
 };
 /** An invoice prices with its own scale; an order or quote (D865) with the company's. */
-function tradeFacts(candidate: Exclude<Candidate, { kind: "journal" }>, scale: number): TradeFacts {
+function tradeFacts(
+  candidate: Exclude<Candidate, { kind: "journal" | "count" }>,
+  scale: number,
+): TradeFacts {
   if (candidate.kind === "invoice")
     return { command: candidate.command, amounts: candidate.preview.calculation };
   const amounts = { ...candidate.preview, currency: candidate.previewCommand.currency, scale };
@@ -138,10 +146,7 @@ function tradeFacts(candidate: Exclude<Candidate, { kind: "journal" }>, scale: n
 function TradeLines(props: TradeFacts & { text: AiCommandText; language: Language }) {
   const { command, amounts, validUntil, text, language } = props;
   const money = (minor: number) =>
-    (minor / 10 ** amounts.scale).toLocaleString(language === "zh" ? "zh-CN" : "en-US", {
-      minimumFractionDigits: amounts.scale,
-      maximumFractionDigits: amounts.scale,
-    });
+    localeNumber(minor / 10 ** amounts.scale, language, [amounts.scale, amounts.scale]);
   return (
     <>
       <p>
@@ -157,34 +162,5 @@ function TradeLines(props: TradeFacts & { text: AiCommandText; language: Languag
         {money(amounts.gross)}
       </p>
     </>
-  );
-}
-
-function Rows({ head, rows }: { head: string[]; rows: string[][] }) {
-  return (
-    <div className="grid-wrap">
-      <table className="grid">
-        <thead>
-          <tr>
-            {head.map((cell) => (
-              <th key={cell} scope="col">
-                {cell}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: read-only candidate rows never reorder.
-            <tr key={index}>
-              {row.map((cell, column) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: fixed columns.
-                <td key={column}>{cell}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
   );
 }

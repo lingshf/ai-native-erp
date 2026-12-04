@@ -4,6 +4,14 @@ import type { Language } from "../../ui/index.ts";
 import type { InventoryText } from "../../ui/inventory-labels.ts";
 
 const CountsView = lazy(() => import("./counts-view.tsx"));
+/** AI-11: declared beside the counts view's lazy import so they share this chunk's preload table. */
+export const LazyCountAiFill = lazy(() => import("./count-ai-fill.tsx"));
+
+/**
+ * Whether the inventory page may rewrite its address now (D890). The AI fill sets it while it is
+ * mounted, so the tabs and the company switch ask the armed leave guards first.
+ */
+export const countsLeave = { mayLeave: () => true };
 
 /** "Stock | Stock counts" (§16.12); the view is the address's `view`. */
 export function ViewTabs({
@@ -38,9 +46,8 @@ export function ViewTabs({
 
 /** The counts view in its own chunk (D822), loaded the first time the tab opens. */
 export function LazyCountsView({
-  company,
-  language,
   t,
+  ...props
 }: {
   company: CompanyDto;
   language: Language;
@@ -48,7 +55,7 @@ export function LazyCountsView({
 }) {
   return (
     <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
-      <CountsView key={company.code} company={company} language={language} t={t} />
+      <CountsView key={props.company.code} {...props} t={t} />
     </Suspense>
   );
 }

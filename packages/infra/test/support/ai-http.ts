@@ -18,6 +18,7 @@ import {
   TradeQuoteService,
   type AiPort,
 } from "@erp/core/application";
+import { InventoryCountService } from "@erp/core/application/inventory-counts";
 import { createSqliteStorage } from "../../src/storage/index.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { journalTools } from "../../src/storage/journals.ts";
@@ -57,6 +58,7 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
   );
   const tradeDocs = new TradeDocumentService(store, journals, journalTools);
   const tradeQuotes = new TradeQuoteService(store, tradeDocs, journalTools);
+  const inventoryCounts = new InventoryCountService(store, journals, journalTools);
   const aiIntent = new AiIntentService(
     {
       context: context.intent.bind(context),
@@ -64,6 +66,7 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
       invoicePreview: tradeDocs.preview.bind(tradeDocs),
       orderPreview: tradeDocs.previewOrder.bind(tradeDocs),
       quotePreview: tradeQuotes.previewQuote.bind(tradeQuotes),
+      countPreview: inventoryCounts.previewDraft.bind(inventoryCounts),
       productTaxCodes: context.intentTaxCodes.bind(context),
     },
     port,
@@ -83,6 +86,7 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     trade: new TradeMasterService(store),
     tradeDocs,
     tradeQuotes,
+    inventoryCounts,
     journals,
     assistant,
     aiIntent,
@@ -111,6 +115,7 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     store,
     master,
     tradeDocs,
+    inventoryCounts,
     base,
     send: (
       action: "draft" | "explain" | "intent" | "interpret" | "budget-draft" | "settlement-suggest",

@@ -33,7 +33,12 @@ import type {
   RejectInventoryCount,
   SubmitInventoryCount,
 } from "./inventory-count-repository.ts";
-import { COUNT_LINE_LIMIT, requireCountShape, submitCount } from "./inventory-count-submit.ts";
+import {
+  COUNT_LINE_LIMIT,
+  checkCountLines,
+  requireCountShape,
+  submitCount,
+} from "./inventory-count-submit.ts";
 import { writeCountPostings, writeCountReversals } from "./inventory-count-writes.ts";
 import type { JournalPreview, JournalService, JournalTools } from "./journals.ts";
 import { assertLastGroup, reversedLayers } from "./trade-inventory-cancel.ts";
@@ -48,6 +53,8 @@ import { distinct } from "./trade-inventory-lines.ts";
 
 export type * from "./inventory-count-repository.ts";
 export type { CountPosting } from "./inventory-count-journal.ts";
+/** AI-11: a count draft to check; the date and lines a submit would carry. */
+export type CountDraft = Pick<SubmitInventoryCount, "company" | "countDate" | "lines">;
 
 interface CountDeps {
   readonly journals: JournalService;
@@ -74,6 +81,13 @@ export class InventoryCountService {
       requireCountShape(command.lines);
       const company = found(await repo.company(command.company));
       return found(await submitCount(repo, this.deps.tools, company, command));
+    });
+  }
+  /** AI-11 (D881 ②): submit's checks and book on a draft, without a number or any write. */
+  previewDraft(draft: CountDraft): Promise<InventoryCountLine[]> {
+    return this.store.read(async (repo) => {
+      requireCountShape(draft.lines);
+      return checkCountLines(repo, found(await repo.company(draft.company)), draft);
     });
   }
   previewApprove(command: ApproveInventoryCount): Promise<InventoryCountPreview> {

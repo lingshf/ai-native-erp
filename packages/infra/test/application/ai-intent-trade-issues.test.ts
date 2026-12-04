@@ -90,7 +90,9 @@ it("keeps the direct preview's codes for a party of the wrong side and an inacti
   expect(inactive).toEqual({ status: "invalid", kind: "quote", issues: quoteIssues });
 }, 60_000);
 
-it("redirects payment, receipt and stocktake prompts in both languages, with no preview (AC4)", async () => {
+// AI-11 (D881 AC4): the stocktake rows moved to ai-intent-count-workflow.test.ts; a stocktake is
+// now a count candidate and only its submission or approval is redirected.
+it("redirects payment and receipt prompts in both languages, with no preview (AC4)", async () => {
   const previews = [
     vi.spyOn(JournalService.prototype, "preview"),
     vi.spyOn(TradeDocumentService.prototype, "preview"),
@@ -101,18 +103,14 @@ it("redirects payment, receipt and stocktake prompts in both languages, with no 
   for (const [prompt, language, reason] of [
     ["给供应商 S 付款 1000", "zh", "settlement"],
     ["收到客户 C 的收款", "zh", "settlement"],
-    ["月末盘点库存", "zh", "stocktake"],
     ["Pay supplier S", "en", "settlement"],
     ["Record a customer receipt", "en", "settlement"],
-    ["Run the month-end stocktake", "en", "stocktake"],
-    // A payment, receipt or stocktake that only names an order or quote is still redirected.
+    // A payment or receipt that only names an order or quote is still redirected.
     ["Pay the supplier for purchase order PO-1", "en", "settlement"],
     ["按采购订单 PO-1 给供应商付款", "zh", "settlement"],
     ["Record the customer receipt for sales order SO-1", "en", "settlement"],
     ["收到销售订单 SO-1 的收款", "zh", "settlement"],
     ["收到报价 QU-1 对应的收款", "zh", "settlement"],
-    ["Stocktake the goods from purchase order PO-1", "en", "stocktake"],
-    ["按采购订单 PO-1 盘点到货", "zh", "stocktake"],
   ] as const)
     expect(await askIntent(target, intentBody(prompt)), prompt).toEqual({
       status: "unsupported",
