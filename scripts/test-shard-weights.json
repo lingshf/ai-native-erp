@@ -204,7 +204,7 @@
   "packages/core/test/application/tax-statement-outcome.test.ts": 23000,
   "packages/core/test/domain/inventory-counts.test.ts": 20,
   "packages/infra/test/fx-settlement.test.ts": 6000,
-  "packages/infra/test/fx-realized-effect.test.ts": 4000,
+  "packages/infra/test/fx-realized-effect.test.ts": 9000,
   "packages/infra/test/fx-settlement-rules.test.ts": 7000,
   "packages/infra/test/fx-actions.test.ts": 5500,
   "packages/infra/test/fx-action-reversals.test.ts": 6000,
