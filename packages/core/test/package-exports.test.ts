@@ -34,6 +34,7 @@ const domainContracts = [
   "budgets",
   "management-segments",
   "variance",
+  "flexible-budget",
   "insights",
   "period-close",
   "close-checklist",

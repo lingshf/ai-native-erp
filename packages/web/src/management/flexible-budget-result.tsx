@@ -20,7 +20,7 @@ function VarianceCell({ variance, language, t }: { variance: FlexibleBudgetVaria
 function BudgetTable({ rows, language, t }: Pick<FlexibleBudgetFigures, "rows"> & Shown) {
   const columns = ["actual", "flexible", "static", "flexibleVariance", "volumeVariance"] as const;
   return (
-    <div className="card grid-wrap">
+    <div className="card grid-wrap scroll-hint">
       <table className="grid">
         <caption>{t("flexibleBudget.budgetTable")}</caption>
         <thead>
@@ -53,7 +53,7 @@ function BudgetTable({ rows, language, t }: Pick<FlexibleBudgetFigures, "rows"> 
 function OverheadTable({ overhead, language, t }: Pick<FlexibleBudgetFigures, "overhead"> & Shown) {
   const amount = (value: string) => decimalText(value, language);
   return (
-    <div className="card grid-wrap">
+    <div className="card grid-wrap scroll-hint">
       <table className="grid">
         <caption>{t("flexibleBudget.overheadTable")}</caption>
         <thead>

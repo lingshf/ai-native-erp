@@ -48,6 +48,7 @@
 | MA-2 标准成本差异 | `#/management/variance`，按钮“载入教材例题 MA-2” | 产量 1,000，标准 2 kg × 15，实际 2,100 kg × 14.5；标准 0.5 h × 40，实际 520 h × 41 | 材料价格 −1,050.00（有利）、材料数量 +1,500.00、工资率 +520.00、效率 +800.00（`ma2-standard-cost.ts`；`standard-cost.test.ts`） |
 | MA-3 分摊与部门损益 | `#/management/segments`（需维度 DEPT 与已过账数据） | 管理部门费用 18,000 按销售 4 : 设计 5 分摊 | 分摊后销售部 16,000、设计部 3,000、管理部 0，合计利润 18,000 不变（`ma3-allocation.ts`；`ma3-allocation.test.ts`） |
 | MA-4 预算与实际 | `#/management/budget`（在 FA-1 公司的 2026-01 录入预算） | 收入预算 15,000、费用预算 8,000 | 收入差异 −2,000.00、费用 +700.00、利润 −2,700.00，三项均“不利”；结账前后相同（测试常数 `ma4-budget.test.ts`；`budget-gui.slow.test.ts`） |
+| MA-5 弹性预算与制造费用差异 | `#/management/flexible-budget`，按钮“载入教学样例 MA-5”或样例目录“打开”（计算器样例，不占公司） | 预算产量 1,200、实际 1,000，单位标准工时 0.5，固定制造费用预算 12,000 | 营业利润弹性预算差异 −4,690.00、销量差异 −7,200.00，均不利；制造费用合计 2,920.00 不利（耗费 260、效率 160、固定耗费 500、产量 2,000）（`ma5-flexible-budget.ts`；`ma5-flexible-budget.test.ts`；`textbook-walkthrough-gui.slow.test.ts`） |
 
 MA-4 没有独立的样例文件，数字只在测试里。
 

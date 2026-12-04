@@ -1,6 +1,7 @@
 /* FAMA-12 (D903): the flexible budget page. Shared looks live in components.css; this only lays
- * out the cards, the two result tables (side by side when wide) and the assessment colours, which
- * repeat the words beside them. */
+ * out the cards, the two result tables (stacked: the five-column comparison needs the full width,
+ * and both tables scroll in their own .grid-wrap.scroll-hint on narrow screens) and the
+ * assessment colours, which repeat the words beside them. */
 .flexible-budget {
   display: grid;
   gap: var(--space-4);
@@ -14,7 +15,6 @@
 }
 .flexible-budget-results {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   gap: var(--space-4);
   align-items: start;
 }
