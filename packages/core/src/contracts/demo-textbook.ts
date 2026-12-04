@@ -30,6 +30,8 @@ export const textbookSampleSchema = z.strictObject({
 export const textbookHostSchema = z.strictObject({
   company: companySchema.shape.code,
   samples: z.array(sampleId).max(20),
+  /** Generated before FAMA-09 (named without a sample company): hosts MA-4 without budget rows (D886). */
+  legacy: z.boolean(),
 });
 export const textbookCatalogueSchema = z.strictObject({
   samples: z.array(textbookSampleSchema).max(20),

@@ -33,15 +33,16 @@ export const companyEn = {
     "Not saved: this company code already exists, or this ledger already uses the currency with a different number of decimals. Your input is kept.",
   "tb.title": "Teaching samples",
   "tb.description":
-    "Each click adds three sandbox companies (TB01–TB03, then TB04–TB06 …) holding every sample. Existing companies stay unchanged.",
+    "Each click adds three sandbox companies (TB01–TB03, then TB04–TB06 …) with every sample; existing ones stay unchanged.",
   "tb.generate": "Generate a teaching-sample company",
   "tb.generating": "Generating…",
   "tb.generated":
-    "Created {list}. Their months stay open for you to close; finish MA-3's allocation on the segment page.",
+    "Created {list}. Months stay open for you to close; do MA-3's allocation on the segment page.",
   "tb.generatedItem": "{code} ({samples})",
   "tb.separator": ", ",
   "tb.incomplete":
     "Generation incomplete: sandbox company {code} was created, but not every sample was posted. It stays in the list; generate again to get the next company.",
+  "tb.completed": " Completed: {list}.",
   "tb.none": "No teaching-sample company yet.",
   "tb.list": "Textbook samples",
   "tb.sample": "Sample",
@@ -51,9 +52,9 @@ export const companyEn = {
   "tb.steps": "{month} · {steps} steps",
   "tb.calculator": "Calculator",
   "tb.noData": "No company data needed",
-  "tb.noHost": "Generate the teaching-sample companies first",
+  "tb.noHost": "Generate the sample companies first",
   "tb.allHosts": "All {count} companies",
-  "tb.noBudget": "Generate again to get the budget data",
+  "tb.noBudget": "Generate again for budget data",
   "tb.explain": "Explain this example",
 } as const;
 
@@ -94,6 +95,7 @@ export const companyZh = {
   "tb.separator": "、",
   "tb.incomplete":
     "生成未完成：已建好沙盒公司 {code}，但样例没有全部过账。这家公司留在列表里；再点一次会生成下一家。",
+  "tb.completed": "已完成：{list}。",
   "tb.none": "还没有教学样例公司。",
   "tb.list": "教材样例",
   "tb.sample": "样例",

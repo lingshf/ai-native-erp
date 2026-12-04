@@ -44,6 +44,7 @@ export function TextbookSamples({
     companies.find((company) => company.code === selected)?.code ??
     catalogue.data?.hosts[0]?.company ??
     companies[0]?.code;
+  const legacy = catalogue.data?.hosts.find((host) => host.company === active)?.legacy;
   return (
     <section className="card textbook-samples" aria-labelledby="textbook-title">
       <div className="textbook-head">
@@ -98,7 +99,7 @@ export function TextbookSamples({
                 sample={sample}
                 hosts={hosts.get(sample.id) ?? []}
                 active={active}
-                companies={companies}
+                legacy={legacy === true}
                 {...shared}
               />
             ))}

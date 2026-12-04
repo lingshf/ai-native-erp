@@ -43,11 +43,14 @@ export async function readScenarioContext(
   if (!sample) throw new DomainError("INVALID_INPUT");
   const owner = await repo.company(input.company);
   const ledger = sample.kind === "ledger";
-  if (!owner || (ledger && !(await repo.period(input.company, input.month))))
-    throw new DomainError("NOT_FOUND");
+  if (!owner) throw new DomainError("NOT_FOUND");
+  // An existing company that may not explain this sample is rejected before its periods are read
+  // (D880 AC6): a real company, or a sandbox that does not host a ledger sample.
   if (!owner.sandbox) throw new DomainError("INVALID_INPUT");
   if (ledger && !(await textbookHostedSamples(repo, owner.code)).includes(sample.id))
     throw new DomainError("INVALID_INPUT");
+  if (ledger && !(await repo.period(input.company, input.month)))
+    throw new DomainError("NOT_FOUND");
   const trial = ledger ? (await stageReport(repo, owner, input.month, "adjusted")).trial : null;
   return {
     scope: "scenario",

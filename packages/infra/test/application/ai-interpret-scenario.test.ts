@@ -106,6 +106,22 @@ it("rejects a real company, another month and an unknown sample without calling 
   expect(adapter.calls).toEqual([]);
 });
 
+it("AC6: an existing ineligible company without the sample month is 400, an unknown one 404", async () => {
+  const { target, adapter } = await sampleCompany("demo");
+  const { month: _, ...settings } = sample.company;
+  for (const [code, sandbox] of [
+    ["REAL27", false],
+    ["SB27", true],
+  ] as const)
+    await fixture?.master.createCompany({ ...settings, code, year: 2027, sandbox });
+  await expectNoWritesTo(target.filename, async () => {
+    for (const company of ["REAL27", "SB27"])
+      expect((await target.send("interpret", body({ company }))).status, company).toBe(400);
+    expect((await target.send("interpret", body({ company: "NOPE" }))).status).toBe(404);
+  });
+  expect(adapter.calls).toEqual([]);
+});
+
 it("returns scope_too_large past 30 steps and never calls AI", async () => {
   const steps = Array.from({ length: 31 }, (_, index) => ({ id: `${index}`, description: "x" }));
   const context = { ...expected("").context, steps } as AiInterpretContext;

@@ -1,111 +1,13 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { App } from "../src/App.tsx";
+import { calculator, conflict, json, serve, unavailable } from "./companies-stub.ts";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { companyEn, companyZh } from "../src/ui/company-labels.ts";
 import { masterZh } from "../src/ui/master-labels.ts";
 import { preferenceStorageKey } from "../src/ui/preferences.ts";
 
-const real: CompanyDto = {
-  code: "DEFAULT",
-  name: "Teaching",
-  currency: "CNY",
-  scale: 2,
-  year: 2026,
-  closeMode: "monthly-teaching",
-  sandbox: false,
-  revision: 1,
-};
-const sample = {
-  id: "FA-1",
-  title: "Service company accounting cycle",
-  month: "2026-01",
-  kind: "ledger",
-  route: "/journals",
-  steps: 12,
-  references: [{ book: "OpenStax Principles of Accounting, Volume 1", chapters: ["3", "4", "5"] }],
-};
-const calculator = {
-  ...sample,
-  id: "MA-1",
-  title: "Cost-volume-profit",
-  kind: "calculator",
-  route: "/management/cvp",
-  steps: 0,
-};
-/** FAMA-09 (D880): one generation creates three companies; TB01 holds FA-1. */
-const hosted = { TB01: ["FA-1", "FA-3", "MA-4"], TB02: ["FA-2"], TB03: ["MA-3"] };
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
-const conflict = {
-  code: "CONFLICT",
-  messageKey: "api.error.conflict",
-  params: {},
-  fieldErrors: [],
-  requestId: "00000000-0000-4000-8000-000000000001",
-  retryable: false,
-};
 const bannerText = "演示 / 练习数据，不是真实账务";
-
-const unavailable = (params: Record<string, string>) =>
-  json({ ...conflict, code: "UNAVAILABLE", messageKey: "api.error.unavailable", params }, 503);
-
-/**
- * The server as the page sees it: a company list that create and generate append to. `generated`
- * answers a generation that created TB01–TB03; a pre-creation failure answers before it does.
- */
-function serve(
-  create: (body: CompanyDto) => Response = (body) => json(body, 201),
-  generated: (companies: CompanyDto[]) => Response = (companies) =>
-    json(
-      {
-        companies: companies.map((company) => ({
-          company,
-          samples: hosted[company.code as keyof typeof hosted],
-        })),
-      },
-      201,
-    ),
-  preCreation?: Response,
-) {
-  const companies: CompanyDto[] = [real];
-  const fetcher = vi.fn<typeof fetch>(async (path, init) => {
-    const url = new URL(String(path), "http://localhost");
-    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
-    if (url.pathname === "/api/v1/companies" && init?.method === "POST") {
-      const answer = create({ ...body, sandbox: body.sandbox, revision: 1 });
-      if (answer.ok) companies.push({ ...body, revision: 1 });
-      return answer;
-    }
-    if (url.pathname === "/api/v1/companies") return json({ items: companies, nextCursor: null });
-    if (url.pathname === "/api/v1/demo/textbook" && init?.method === "POST") {
-      if (preCreation) return preCreation;
-      const created = Object.keys(hosted).map((code) => ({
-        ...real,
-        code,
-        name: `Teaching samples ${code}`,
-        sandbox: true,
-      }));
-      companies.push(...created);
-      return generated(created);
-    }
-    if (url.pathname === "/api/v1/demo/textbook") {
-      const codes = companies.map(({ code }) => code).filter((code) => code in hosted);
-      const hosts = codes.reverse().map((code) => ({
-        company: code,
-        samples: hosted[code as keyof typeof hosted],
-      }));
-      return json({ samples: [sample, calculator], hosts });
-    }
-    if (url.pathname === "/api/v1/ai/status")
-      return json({ provider: "demo", modes: ["draft", "explain", "intent", "interpret"] });
-    if (url.pathname === "/api/v1/ai/interpret")
-      return json({ status: "answer", text: "演示讲解：FA-1" });
-    return json(conflict, 404);
-  });
-  vi.stubGlobal("fetch", fetcher);
-  return fetcher;
-}
 const posts = (fetcher: ReturnType<typeof serve>, path: string) =>
   fetcher.mock.calls.filter(([url, init]) => String(url) === path && init?.method === "POST");
 const fill = (name: string, value: string) =>
@@ -173,6 +75,20 @@ describe("companies page (FAMA-02b)", () => {
     );
     const list = await screen.findByRole("table", { name: companyZh["tb.list"] });
     expect(await within(list).findByRole("link", { name: "TB01" })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).not.toContain(
+      companyZh["tb.completed"].slice(0, 3),
+    );
+    cleanup();
+
+    serve(undefined, () =>
+      unavailable({ incompleteCompany: "TB03", completedCompanies: "TB01,TB02" }),
+    );
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: companyZh["tb.generate"] }));
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      companyZh["tb.incomplete"].replace("{code}", "TB03") +
+        companyZh["tb.completed"].replace("{list}", "TB01、TB02"),
+    );
     cleanup();
 
     serve(undefined, undefined, unavailable({}));
@@ -237,5 +153,17 @@ describe("companies page (FAMA-02b)", () => {
     expect(
       within(row as HTMLElement).getByRole("button", { name: `✦ ${companyZh["tb.explain"]}` }),
     ).toBeTruthy();
+  });
+  it("flags MA-4 of a pre-FAMA-09 host even when it is not on the loaded company page (D886)", async () => {
+    const server = serve();
+    const budget = { ...calculator, id: "MA-4", route: "/management/budget" };
+    const legacy = { company: "TB09", samples: ["FA-1", "FA-3", "MA-4"], legacy: true };
+    vi.stubGlobal("fetch", (path: string, init?: RequestInit) =>
+      new URL(path, "http://localhost").pathname === "/api/v1/demo/textbook" && !init?.method
+        ? json({ samples: [budget], hosts: [legacy] })
+        : server(path, init),
+    );
+    render(<App />);
+    expect(await screen.findByText(companyZh["tb.noBudget"])).toBeTruthy();
   });
 });

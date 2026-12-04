@@ -21,7 +21,7 @@ export const generatedFrom = (first: number) => [
 /** The catalogue's hosts for those companies: highest code first. */
 export const hostsFrom = (first: number) =>
   generatedFrom(first)
-    .map(({ code, samples }) => ({ company: code, samples }))
+    .map(({ code, samples }) => ({ company: code, samples, legacy: false }))
     .reverse();
 
 /** Clicks "generate" once; returns the raw status so failures can be asserted. */

@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { TextbookSampleDto } from "@erp/core/contracts/demo-textbook";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import { Badge } from "../ui/components/index.tsx";
@@ -17,22 +16,16 @@ function sampleLink({ route, kind, id }: TextbookSampleDto, company: string | un
 }
 
 /**
- * Companies generated before FAMA-09 are named exactly the textbook company name, without the
- * "：<sample company>" suffix (D886); they host FA-1 but have no MA-4 budget rows.
- */
-const isLegacy = (company: CompanyDto | undefined) => !!company && !company.name.includes("：");
-
-/**
  * FAMA-09 (D880): one sample of the catalogue — its chapters, the company holding it (the
  * highest-numbered host; all of them on demand), the page it opens and "✦ Explain this example".
  * `hosts` are the codes hosting a ledger sample, highest first; `active` is the sandbox a
- * calculator's explanation and link use.
+ * calculator's explanation and link use; `legacy` flags MA-4 in a pre-FAMA-09 company (D886).
  */
 export function TextbookSampleRow({
   sample,
   hosts,
   active,
-  companies,
+  legacy,
   t,
   teaching,
   language,
@@ -40,11 +33,10 @@ export function TextbookSampleRow({
   sample: TextbookSampleDto;
   hosts: readonly string[];
   active: string | undefined;
-  companies: readonly CompanyDto[];
+  legacy: boolean;
 }) {
   const calculator = sample.kind === "calculator";
   const company = calculator ? active : hosts[0];
-  const legacy = sample.id === "MA-4" && isLegacy(companies.find((item) => item.code === company));
   return (
     <tr>
       <th scope="row">
@@ -72,7 +64,7 @@ export function TextbookSampleRow({
         ) : (
           <HostCell hosts={hosts} t={t} />
         )}
-        {legacy && <span className="ui-hint">{t("tb.noBudget")}</span>}
+        {legacy && sample.id === "MA-4" && <span className="ui-hint">{t("tb.noBudget")}</span>}
       </td>
       <td>
         <Link

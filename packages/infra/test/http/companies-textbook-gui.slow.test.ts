@@ -194,7 +194,9 @@ test("a generation that fails after creating TB08 names it; the next click creat
     await page.goto(`${address}/#/companies`);
     await visible(hostLink(page, "FA-1", "TB04"));
     await button(page, companyZh["tb.generate"]).click();
-    const incomplete = companyZh["tb.incomplete"].replace("{code}", "TB08");
+    const incomplete =
+      companyZh["tb.incomplete"].replace("{code}", "TB08") +
+      companyZh["tb.completed"].replace("{list}", "TB07");
     await visible(page.getByRole("alert").getByText(incomplete));
     await visible(hostLink(page, "FA-1", "TB07"));
     await visible(page.getByRole("table", { name: companyZh["co.list"] }).getByText("TB08"));

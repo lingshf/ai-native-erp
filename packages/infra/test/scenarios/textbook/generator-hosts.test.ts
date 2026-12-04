@@ -19,7 +19,7 @@ it("derives hosts from posted refs: a pre-FAMA-09 company counts, a real company
   for (const code of ["TB04", "TB05"])
     for (const step of fa1.steps) await postStep(call, code, step, `TEXTBOOK:FA-1:${step.id}`);
   expect(await hostsOf(call)).toEqual([
-    { company: "TB04", samples: ["FA-1", "FA-3", "MA-4"] },
+    { company: "TB04", samples: ["FA-1", "FA-3", "MA-4"], legacy: true },
     ...hostsFrom(1),
   ]);
 
@@ -32,8 +32,8 @@ it("derives hosts from posted refs: a pre-FAMA-09 company counts, a real company
   const hosts = await hostsOf(empty.call);
   expect([hosts.length, hosts[0], hosts.at(-1)]).toEqual([
     200,
-    { company: "TB201", samples: [] },
-    { company: "TB02", samples: [] },
+    { company: "TB201", samples: [], legacy: false },
+    { company: "TB02", samples: [], legacy: false },
   ]);
 }, 60_000);
 

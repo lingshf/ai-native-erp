@@ -31,6 +31,8 @@ export interface TextbookSample {
 export interface TextbookHost {
   readonly company: string;
   readonly samples: readonly string[];
+  /** Generated before FAMA-09: named exactly `textbookCompanyName`, so no MA-4 budget (D886). */
+  readonly legacy: boolean;
 }
 export type TextbookGeneratorDeps = Omit<TextbookTradeLedger & TextbookSegmentLedger, "id">;
 
@@ -103,12 +105,15 @@ export class TextbookGeneratorService {
     return this.store.read(async (repo) => {
       const sandboxes = (await allCompanies(repo))
         .filter((company) => company.sandbox && codePattern.test(company.code))
-        .map((company) => company.code)
-        .sort((a, b) => textbookNumber(b) - textbookNumber(a))
+        .sort((a, b) => textbookNumber(b.code) - textbookNumber(a.code))
         .slice(0, textbookHostLimit);
       const hosts: TextbookHost[] = [];
-      for (const company of sandboxes)
-        hosts.push({ company, samples: await textbookHostedSamples(repo, company) });
+      for (const { code, name } of sandboxes)
+        hosts.push({
+          company: code,
+          samples: await textbookHostedSamples(repo, code),
+          legacy: name === textbookCompanyName,
+        });
       return { samples: textbookCatalogue.map(sampleSummary), hosts };
     });
   }
