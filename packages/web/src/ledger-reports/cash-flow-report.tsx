@@ -85,11 +85,13 @@ function UnclassifiedList({ cashFlow, fmt, t }: { cashFlow: CashFlow; fmt: Forma
 
 export function CashFlowReport({
   report,
+  language,
   unclassifiedLink,
   fmt,
   t,
 }: {
   report: ReportDto;
+  language: "zh" | "en";
   unclassifiedLink: string;
   fmt: Format;
   t: T;
@@ -112,8 +114,8 @@ export function CashFlowReport({
       />
       <ClassTable cashFlow={cashFlow} fmt={fmt} t={t} />
       <CashFlowIndirect
-        cashFlow={cashFlow}
-        postClosing={report.stage === "postClosing"}
+        report={report}
+        language={language}
         unclassifiedLink={unclassifiedLink}
         fmt={fmt}
         t={t}

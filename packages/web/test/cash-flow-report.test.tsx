@@ -27,7 +27,10 @@ const company = {
   revision: 1,
 };
 const movements: Record<string, number> = { "1000": 10000, "4000": -10000 };
-const rows: ReportRow[] = defaultAccounts().map((account) => {
+// A receivables account joins the default chart: the note reads each working-capital group's
+// category from the report's trial rows, where every group with activity appears.
+const receivables = { ...defaultAccounts()[1], code: "1100", reportGroup: "receivables" as const };
+const rows: ReportRow[] = [...defaultAccounts(), receivables].map((account) => {
   const net = movements[account.code] ?? 0;
   return {
     ...account,
@@ -61,10 +64,16 @@ function report(vouchers: CashFlowVoucher[]): ReportDto {
 const t = ledgerT("zh");
 const fmt = (n: number) => (n / 100).toFixed(2);
 const unclassifiedLink = "/ledger-reports?view=cash-flow#cash-flow-unclassified";
-const renderCashFlow = (dto: ReportDto, translate = t) =>
+const renderCashFlow = (dto: ReportDto, language: "zh" | "en" = "zh") =>
   render(
     <MemoryRouter>
-      <CashFlowReport report={dto} unclassifiedLink={unclassifiedLink} fmt={fmt} t={translate} />
+      <CashFlowReport
+        report={dto}
+        language={language}
+        unclassifiedLink={unclassifiedLink}
+        fmt={fmt}
+        t={ledgerT(language)}
+      />
     </MemoryRouter>,
   );
 
@@ -169,9 +178,8 @@ it("reconciles net income to operating cash flow, with increase or decrease in w
 });
 
 it("notes the pre-closing basis after closing and links the hint to the unclassified list (en)", () => {
-  const en = ledgerT("en");
   const failing = report([mixed(1), mixed(2)]);
-  renderCashFlow(withIndirect(failing, { stage: "postClosing" }), en);
+  renderCashFlow(withIndirect(failing, { stage: "postClosing" }), "en");
   const title = "Supplementary note: reconciling net income to operating cash flow";
   expect(indirectCells(title)[0]).toBe("Net income4300.00");
   expect(indirectCells(title)[3]).toBe("Receivables increase-2000.00");

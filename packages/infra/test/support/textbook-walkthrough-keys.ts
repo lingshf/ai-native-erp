@@ -12,7 +12,7 @@ import {
 } from "@erp/core/textbook";
 import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
-import { cashFlowLabel } from "../../../web/src/ui/cash-flow-labels.ts";
+import { indirectLabels } from "../../../web/src/ledger-reports/cash-flow-indirect-labels.ts";
 import { companyZh } from "../../../web/src/ui/company-labels.ts";
 import { zh as shellZh } from "../../../web/src/ui/labels.ts";
 import { ledgerZh } from "../../../web/src/ui/ledger-labels.ts";
@@ -146,7 +146,7 @@ export async function interpretFa4(
   { address, host, month }: { address: string; host: string; month: string },
 ) {
   await openFa4(page, address, host, month);
-  const note = page.getByRole("table", { name: cashFlowLabel("zh", "cashFlow.indirect") });
+  const note = page.getByRole("table", { name: indirectLabels("zh").title });
   const quotes = fa4Figures(fa4IndirectCashFlow).map(({ value }) => money(value));
   // The report page writes a negative with an ASCII hyphen; the answer uses the minus sign.
   for (const quote of quotes)

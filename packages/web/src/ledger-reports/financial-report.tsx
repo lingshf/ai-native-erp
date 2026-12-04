@@ -104,7 +104,13 @@ export function FinancialReport({
         {t("ledger.accountRevision")}: {report.accountRevision}
       </p>
       {view === "cash-flow" ? (
-        <CashFlowReport report={report} unclassifiedLink={unclassifiedLink} fmt={fmt} t={t} />
+        <CashFlowReport
+          report={report}
+          language={preferences.language}
+          unclassifiedLink={unclassifiedLink}
+          fmt={fmt}
+          t={t}
+        />
       ) : view === "reconciliation" ? (
         <ReconciliationReport
           checks={report.reconciliation.checks}
