@@ -6,7 +6,7 @@
 
 | 角色 | 值 |
 | --- | --- |
-| tag 目标 / app 树 | `b2fd1b1598cdbd3f5be1d4db17c1c37ff08353e3`（#647 squash；产品代码与 `99e0fdd` 相同，仅多文档） |
+| Demo app SHA | `b2fd1b1598cdbd3f5be1d4db17c1c37ff08353e3`（#647 squash；产品代码与 `99e0fdd` 相同，仅多文档）。**不是 tag 目标**：tag 目标是 #650 的 squash 提交（D21） |
 | 依赖包 | Demo-deps run 47416358449（commit=`b2fd1b1`） |
 | 冻结脚本 head | `d17d8ac38b33bf5d51daf888d1ac420ca38e22df`（PR #648 分支 `demo/v0.26.0-scripts`） |
 | `run-v0.26.0.ps1` | git blob `20ea08ff623ae8dac3ba78cb5bf83a7a82b20f79` |
@@ -74,10 +74,11 @@ capture-log.json：12 张图的 `badgeVisible` 全为 true（视口内可见“�
 
 1. 第 1 步首次失败（`node_modules already exists`），重建 app 树并重取包后继续；经 TL 批准（方案 B）。
 2. 时段内 capture 干跑（模板 18b）按 TL 决定取消。冻结脚本在时段外做过真实环境预验证（第 10 次迭代，12 张图全过），这不算时段内干跑，也不是正式证据。
-3. runner 清理阶段失败（§7），runner 退出码非零；capture 本身 exit 0。清理应改为等句柄释放后短重试，列入改进项，本次不改脚本。
-4. gate snapshot 有 85 行，含他人会话的 node 进程；TSV 含他人进程细节，未入库，只记录哈希与行数。
-5. 没有 slot-run；没有录像。
-6. 日志已脱敏：`C:\Users\<用户>` 替换为 `<user-home>`，工作树路径替换为 `<app-tree>`、`<tool-tree>`、`<worktrees>`，用户名替换为 `<user>`；已检查无残留。原始日志哈希见 §10。
+3. **未使用 slot-run**（D909 ③）。
+4. runner 清理阶段失败（§7），runner 退出码非零；capture 本身 exit 0。清理应改为等句柄释放后短重试，列入改进项，本次不改脚本。
+5. gate snapshot 有 85 行，含他人会话的 node 进程；TSV 含他人进程细节，未入库，只记录哈希与行数。
+6. 没有录像（下个 Demo 补跑，不在 D909 接受范围内）。
+7. 日志已脱敏：`C:\Users\<用户>` 替换为 `<user-home>`，工作树路径替换为 `<app-tree>`、`<tool-tree>`、`<worktrees>`，用户名替换为 `<user>`；已检查无残留。原始日志哈希见 §10。
 
 协调者接受上述偏差 1–4：决定 **D909**（[S38 决定表](../../../design/tasks/S38.md)），决定时间在本次正式跑之后，不是执行前决定。接受范围仅限 v0.26.0 Demo 证据：可称“正式单次 capture 通过、有偏差”，不能宣称标准流程全部通过；录像与 5 个未覆盖项仍为下个 Demo 补跑。
 
