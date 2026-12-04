@@ -13,6 +13,7 @@ import { fxCurrencyPageSchema, fxRatePageSchema, fxRateSchema } from "@erp/core/
 import { COMPANY, INVOICE_DAY, fixtureRate, fxLoad, generateFxFixture } from "./fx-fixture.ts";
 import { type LedgerProbe, ledgerProbe } from "./fx-probe.ts";
 import { measureRevaluation } from "./fx-revaluation-bench.ts";
+import { measureRevaluationTotals } from "./fx-revaluation-totals-bench.ts";
 import {
   type RevaluationSeed,
   revaluationLoad,
@@ -37,8 +38,9 @@ const FX_BASE = `/api/v1/companies/${COMPANY}`;
 const CURRENCIES_PATH = `${FX_BASE}/currencies?limit=${PAGE_SIZE}`;
 const RATES_PATH = `${FX_BASE}/fx-rates?type=spot&currency=USD&limit=${PAGE_SIZE}`;
 const EFFECTIVE_PATH = `${FX_BASE}/fx-rates/effective?type=spot&currency=USD&date=${INVOICE_DAY}`;
-/** F1 page head and effective rate; F2, F3 and F4 preview and confirm each; F4's reset cancel. */
-const SCENARIO_COUNT = 10;
+/** F1 page head and effective rate; F2, F3 and F4 preview and confirm each; F4's reset cancel;
+ * F4's second preview page and run history (FX-13b). */
+const SCENARIO_COUNT = 12;
 const output = resolve("artifacts", "ci", "fx");
 
 /** F1: the rate page's first screen (currencies and the first USD spot page) and one effective rate. */
@@ -103,6 +105,7 @@ async function runScenarios(filename: string, seed: RevaluationSeed) {
       ...(await measurePosting(server, probe)),
       ...(await measureSettlement(server, probe, POSTING_BUDGET_MS)),
       ...(await measureRevaluation(server, probe, seed, POSTING_BUDGET_MS)),
+      ...(await measureRevaluationTotals(server, seed, POSTING_BUDGET_MS, READ_BUDGET_MS)),
     ];
     assert.deepEqual(probe.balances(), before, "AC5: balances back to their pre-scenario values");
     return { scenarios, balancesRestored: true };

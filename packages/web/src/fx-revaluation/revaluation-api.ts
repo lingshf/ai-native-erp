@@ -81,7 +81,9 @@ export const fetchLinePage = (
   );
 
 type RunInput = { scope: Scope; revaluationDate: string };
-export const postPreview = (company: string, input: RunInput) =>
+/** FX-13b: a later page names the last object shown and the plan's fingerprint. */
+type PageInput = { cursor: string; fingerprint: string };
+export const postPreview = (company: string, input: RunInput & Partial<PageInput>) =>
   post(`${base(company)}/fx-revaluations/preview`, fxRevaluationPreviewSchema, input);
 export type Preview = Awaited<ReturnType<typeof postPreview>>;
 export type Line = Preview["objects"][number];

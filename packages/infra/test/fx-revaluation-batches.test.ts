@@ -2,12 +2,12 @@
 // one-transaction rollback, and preview statements independent of the item count. The large
 // fixtures clone a posted item in SQL; 1300 / 2100 are the AR / AP control accounts, 6611 / 6621
 // the settings version 1 gain / loss accounts.
-import { randomUUID } from "node:crypto";
 import { FxRevaluationService, JournalService } from "@erp/core/application";
 import Database from "better-sqlite3";
 import { describe, expect, it, vi } from "vitest";
 import { journalTools } from "../src/storage/journals.ts";
 import { withRaw } from "./support/fx-amounts-fixture.ts";
+import { cloneIds, cloneItem } from "./support/fx-item-clones.ts";
 import { fxRevaluationSteps } from "./support/fx-revaluation-steps.ts";
 import { seedFxSettlementTemplate } from "./support/fx-settlement-steps.ts";
 import { company, fxInvoice, fxLine } from "./support/fx-trade-fixture.ts";
@@ -17,30 +17,6 @@ const env = useInventoryLedger("erp-fx07-batches", seedFxSettlementTemplate);
 const steps = fxRevaluationSteps(env);
 const { closing, receivable, revalue, rows, tableCounts } = steps;
 
-type Raw = Parameters<Parameters<typeof withRaw>[1]>[0];
-const CLONED: Record<string, Record<string, string>> = {
-  trade_item_sources: { external_no: "'FX07-'||(c.value->>0)" },
-  open_items: { dimensions: "json_object('DEPT',c.value->>1)" },
-  trade_invoice_terms: {},
-  trade_control_segments: { dimension_key: "json_object('DEPT',c.value->>1)" },
-  fx_item_amounts: {},
-};
-
-/** Copies of item `source`, one per [new item id, DEPT value], in every table the item lives in. */
-function cloneItem(db: Raw, source: string, clones: readonly (readonly [string, string])[]) {
-  for (const [table, overrides] of Object.entries(CLONED)) {
-    const columns = (db.pragma(`table_info(${table})`) as { name: string }[]).map((c) => c.name);
-    const values = columns.map((name) =>
-      name === "item_id" ? "c.value->>0" : (overrides[name] ?? `t.${name}`),
-    );
-    db.prepare(
-      `INSERT INTO ${table}(${columns.join(",")}) SELECT ${values.join(",")} FROM ${table} t,
-        json_each(?) c WHERE t.company_id=? AND t.item_id=?`,
-    ).run(JSON.stringify(clones), company, source);
-  }
-}
-const cloneIds = (count: number, dept: (n: number) => string) =>
-  Array.from({ length: count }, (_, n) => [randomUUID(), dept(n)] as const);
 const dept = (n: number) => `D${String(n % 300).padStart(3, "0")}`;
 
 /** DEPT D000–D299; then an AR item (two per DEPT value) and an AP item (one per value) at 0.9. */

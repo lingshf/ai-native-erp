@@ -81,6 +81,13 @@ describe("FX-11 revaluation equivalence (acceptance 3)", () => {
     expect(actual.items.preview.objectCount).toBeGreaterThan(SEEDED_ITEMS);
     expect(actual.items.receipt.journalIds).toHaveLength(2);
     if (process.env.FX_GOLDEN_WRITE === "1") writeFileSync(GOLDEN, `${JSON.stringify(actual)}\n`);
+    // FX-13b (D828): the base had no preview pages; its golden stays as generated, and each
+    // preview's cursor is checked against its own objects instead.
+    const cursors = { items: actual.items.preview.objects.at(-1).objectId, cash: null };
+    for (const scope of ["items", "cash"] as const) {
+      expect(actual[scope].preview.nextCursor, scope).toBe(cursors[scope]);
+      delete actual[scope].preview.nextCursor;
+    }
     expect(actual).toEqual(JSON.parse(readFileSync(GOLDEN, "utf8")));
   });
 });

@@ -12,7 +12,7 @@ import {
   requiredCompany,
   requiredRun,
 } from "./fx-revaluation-plan.ts";
-import type { FxRevaluationScope } from "./fx-revaluation-repository.ts";
+import type { FxRevaluationLineRow, FxRevaluationScope } from "./fx-revaluation-repository.ts";
 import type { JournalService, JournalTools } from "./journals.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 import type { ExecutionLane } from "./use-cases.ts";
@@ -28,6 +28,10 @@ const OBJECT_ID = /^[!-~]{1,100}$/u;
 const FINGERPRINT = /^[0-9a-f]{64}$/u;
 
 export type FxRevaluationConfirm<R> = R & { readonly fingerprint: string };
+export type FxRevaluationPreviewRequest = FxRevaluationRequest & {
+  readonly cursor?: string;
+  readonly fingerprint?: string;
+};
 export interface FxRevaluationPageRequest {
   readonly limit?: number;
   readonly cursor?: string;
@@ -51,6 +55,18 @@ function checkedPage(query: FxRevaluationPageRequest, max: number, cursor: RegEx
   ensure(query.cursor === undefined || cursor.test(query.cursor), "cursor");
   return { limit, ...(query.cursor === undefined ? {} : { cursor: query.cursor }) };
 }
+function checkedPreviewPage({ cursor, fingerprint }: FxRevaluationPreviewRequest): void {
+  ensure(cursor === undefined || OBJECT_ID.test(cursor), "cursor");
+  if (cursor !== undefined || fingerprint !== undefined) checkedFingerprint(fingerprint);
+}
+/** FX-13b (D828): plan lines ascend by object id, as run lines are paged (fx-revaluation-runs.ts). */
+function previewPage(lines: readonly FxRevaluationLineRow[], cursor: string | undefined) {
+  const start = cursor === undefined ? 0 : lines.findIndex((line) => line.objectId > cursor);
+  const rest = start < 0 ? [] : lines.slice(start);
+  const objects = rest.slice(0, PREVIEW_OBJECTS);
+  const nextCursor = rest.length > PREVIEW_OBJECTS ? objects[objects.length - 1].objectId : null;
+  return { objects, nextCursor };
+}
 /** A confirm writes only the plan its preview showed (D796). */
 function matching<P extends RunPlan>(plan: P, fingerprint: string): P {
   if (plan.fingerprint !== fingerprint) throw new FxError("FX_RATE_STALE");
@@ -67,12 +83,16 @@ export class FxRevaluationService {
     this.tools = tools;
   }
 
-  preview(request: FxRevaluationRequest) {
+  /** A later page (with `cursor`) recomputes the plan and fails FX_RATE_STALE once it changed. */
+  preview(request: FxRevaluationPreviewRequest) {
     checkedRequest(request);
+    checkedPreviewPage(request);
     return this.store.read(async (repo) => {
-      const { lines, summary, fingerprint } = await planRun(this.context(repo), request);
-      const objects = lines.slice(0, PREVIEW_OBJECTS);
-      return { empty: !lines.length, summary, objects, objectCount: lines.length, fingerprint };
+      const plan = await planRun(this.context(repo), request);
+      if (request.fingerprint !== undefined) matching(plan, request.fingerprint);
+      const { lines, summary, fingerprint } = plan;
+      const page = previewPage(lines, request.cursor);
+      return { empty: !lines.length, summary, ...page, objectCount: lines.length, fingerprint };
     });
   }
   confirm(request: FxRevaluationConfirm<FxRevaluationRequest>) {
