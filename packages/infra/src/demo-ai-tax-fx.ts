@@ -68,7 +68,7 @@ function fxText(context: FxRevaluationContext): string {
     ? `This is a reversal run that cancels the revaluation of ${run.reverses}. `
     : "";
   return (
-    `${lead.en}${reversal}The ${run.revaluationDate} revaluation covers ${objectCount} objects: ` +
+    `${lead.en}${reversal}The ${run.revaluationDate} revaluation covers ${objectCount} object${objectCount === 1 ? "" : "s"}: ` +
     `gain ${gain}, loss ${loss} ${currency}. ${lines}.`
   );
 }
