@@ -19,7 +19,7 @@ const handoff: AiHandoff = {
   lines: [{ product: "P", countedQuantity: "8" }],
 };
 
-function serveStock(asOfs: string[]) {
+function serveStock(asOfs: string[], gate: Promise<unknown> = Promise.resolve()) {
   vi.stubGlobal("fetch", (input: string) => {
     const url = new URL(input, "http://localhost");
     if (url.pathname === "/api/v1/companies")
@@ -27,7 +27,7 @@ function serveStock(asOfs: string[]) {
     if (url.pathname === "/api/v1/trade/inventory") {
       asOfs.push(url.searchParams.get("asOf") ?? "");
       const row = { product: "P", name: "Fictional pump", quantityMicros: 10e6, valueMinor: 100 };
-      return Promise.resolve(response({ items: [row], nextCursor: null }));
+      return gate.then(() => response({ items: [row], nextCursor: null }));
     }
     return Promise.resolve(response({ items: [], nextCursor: null }));
   });
@@ -108,6 +108,26 @@ it("asks before replacing a saved draft and keeps it on cancel", async () => {
   expect(JSON.parse(window.sessionStorage.getItem(savedKey) ?? "null")).toEqual(saved);
   fireEvent.click(screen.getByRole("button", { name: zh("inv.count.new") }));
   expect(counted().value).toBe("9");
+});
+
+it("asks again when a draft was entered while the books were read; a cancel keeps it", async () => {
+  const asOfs: string[] = [];
+  let release = () => {};
+  serveStock(asOfs, new Promise<void>((resolve) => (release = resolve)));
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  render(<App />);
+  await screen.findByRole("button", { name: zh("inv.count.new") });
+  act(() => offerAiHandoff(handoff));
+  await vi.waitFor(() => expect(asOfs).toContain("2026-01-31"));
+  fireEvent.click(screen.getByRole("button", { name: zh("inv.count.new") }));
+  const note = screen.getByLabelText<HTMLInputElement>(zh("inv.count.note"));
+  fireEvent.change(note, { target: { value: "typed by hand" } });
+  await act(async () => release());
+  await vi.waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+  expect(confirm).toHaveBeenCalledWith("用 AI 候选替换当前盘点草稿？");
+  expect(screen.getByLabelText<HTMLInputElement>(zh("inv.count.note")).value).toBe("typed by hand");
+  expect(screen.queryByText(filledBar)).toBeNull();
+  expect(screen.queryByLabelText(`${zh("inv.count.counted")} P`)).toBeNull();
 });
 
 it("asks before the stock tab leaves the AI-filled draft; a cancel stays, a confirm leaves", async () => {

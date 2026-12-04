@@ -1,6 +1,6 @@
 import { label, type Language } from "../../ui/index.ts";
 import { AiFillBars, useAiHandoff } from "../../ai-fill.tsx";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { mayLeaveGuarded } from "../../leave-guard-history.ts";
 import { useInvoiceLeaveGuard } from "../../trade-invoices/use-invoice-leave-guard.ts";
 import { countsLeave } from "./count-tabs.tsx";
@@ -48,21 +48,32 @@ export default function CountAiFill(props: {
   tools: CountTools;
 }) {
   const { company, language, tools } = props;
+  // The company this fill still serves; null once unmounted, so a late read opens nothing.
+  const live = useRef<string | null>(company);
   useEffect(() => {
+    live.current = company;
     countsLeave.mayLeave = mayLeaveGuarded;
     return () => {
+      live.current = null;
       countsLeave.mayLeave = () => true;
     };
-  }, []);
+  }, [company]);
   const { filled, notice } = useAiHandoff("inventoryCounts", company, {
     locked: () => false,
     fill: ({ countDate, lines }) => {
-      if (keepsSaved(tools.loadDraft(company), language)) return null;
+      const before = tools.loadDraft(company);
+      if (keepsSaved(before, language)) return null;
       const draft = tools.newDraft(countDate);
       void tools
         .readOnHand(company, countDate)
         .catch(() => [])
-        .then((stock) => props.open({ ...draft, lines: linesOf(lines, stock) }));
+        .then((stock) => {
+          // The user may have entered a draft while the books were read: ask again before replacing.
+          const now = tools.loadDraft(company);
+          if (live.current !== company) return;
+          if (JSON.stringify(now) !== JSON.stringify(before) && keepsSaved(now, language)) return;
+          props.open({ ...draft, lines: linesOf(lines, stock) });
+        });
       return draft.countId;
     },
   });
