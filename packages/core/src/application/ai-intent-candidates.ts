@@ -12,6 +12,7 @@ import {
   type IntentProductTaxCodes,
 } from "@erp/core/domain";
 import type { TradeDocumentService } from "./trade-documents.ts";
+import { FxError } from "./fx-errors.ts";
 import { TradeInventoryError } from "./trade-inventory-errors.ts";
 import type { TradeQuoteService } from "./trade-quotes.ts";
 
@@ -44,12 +45,19 @@ function inventoryParams({ reason, params }: TradeInventoryError) {
   const { productState } = params;
   return productState ? { reason, productState } : { reason };
 }
+/**
+ * D915: a settlement's missing rate or FX policy (NOT_FOUND) is the company's data, not a missing
+ * resource; it is answered like any other preview rejection, with the direct preview's code.
+ */
+const rejection = (kind: AiIntentKind, error: unknown): error is DomainError =>
+  error instanceof DomainError &&
+  (["INVALID_INPUT", "CONFLICT"].includes(error.code) ||
+    (kind === "settlement" && error instanceof FxError));
 export async function previewed<T>(kind: AiIntentKind, work: () => Promise<T>) {
   try {
     return { preview: await work() };
   } catch (error) {
-    if (!(error instanceof DomainError) || !["INVALID_INPUT", "CONFLICT"].includes(error.code))
-      throw error;
+    if (!rejection(kind, error)) throw error;
     return { failed: invalidIntent(kind, [previewIssue(kind, error)]) };
   }
 }

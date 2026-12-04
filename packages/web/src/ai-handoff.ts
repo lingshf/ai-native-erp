@@ -1,6 +1,7 @@
 import type { JournalDraftDto } from "@erp/core/contracts/journals";
 import type {
   TradeInvoiceCommandDto,
+  TradeSettlementCommandDto,
   tradeOrderCommandSchema,
 } from "@erp/core/contracts/trade-documents";
 import type { TradeQuoteCommandDto } from "@erp/core/contracts/trade-quotes";
@@ -10,12 +11,18 @@ import type { TradeQuoteCommandDto } from "@erp/core/contracts/trade-quotes";
  * Taken once and then cleared; never written to localStorage, sessionStorage or the address, so a
  * reload drops it. An order or quote arrives without its number (D865 ②): the user fills it in.
  * AI-11 (D881): a stock count arrives as its date and counted lines only; the page adds the rest.
+ * AI-13 (D906): a settlement arrives without its payment id; the page draws a new one.
  */
 export type AiHandoff =
   | { company: string; page: "journals"; draft: JournalDraftDto }
   | { company: string; page: "tradeInvoices"; command: TradeInvoiceCommandDto }
   | { company: string; page: "tradeOrders"; command: Omit<TradeOrderCommandDto, "orderId"> }
   | { company: string; page: "tradeQuotes"; command: Omit<TradeQuoteCommandDto, "quoteId"> }
+  | {
+      company: string;
+      page: "tradeSettlements";
+      command: Omit<TradeSettlementCommandDto, "paymentId">;
+    }
   | {
       company: string;
       page: "inventoryCounts";

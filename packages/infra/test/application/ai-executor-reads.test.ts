@@ -22,7 +22,13 @@ it("binds the intent order and quote previews to the Worker's trade previews", (
       intentTaxCodes: sentinel("intentTaxCodes"),
     },
     journals: { preview: sentinel("journalPreview") },
-    tradeDocs: { preview: sentinel("invoicePreview"), previewOrder: sentinel("previewOrder") },
+    tradeDocs: {
+      preview: sentinel("invoicePreview"),
+      previewOrder: sentinel("previewOrder"),
+      openItems: sentinel("openItems"),
+      previewSettlement: sentinel("previewSettlement"),
+    },
+    fx: { currency: sentinel("currency") },
     tradeQuotes: { previewQuote: sentinel("previewQuote") },
     inventoryCounts: { previewDraft: sentinel("previewDraft") },
   } as Services;
@@ -35,6 +41,10 @@ it("binds the intent order and quote previews to the Worker's trade previews", (
   expect(intent.orderPreview).not.toBe(intent.quotePreview);
   // AI-11 (D881) AC9: the count preview is the Worker's read-only count check.
   expect(intent.countPreview).toBe(services.inventoryCounts.previewDraft);
+  // AI-13 (D906) AC10: the settlement reads are the Worker's open items, settlement preview and currency.
+  expect(intent.settlementItems).toBe(services.tradeDocs.openItems);
+  expect(intent.settlementPreview).toBe(services.tradeDocs.previewSettlement);
+  expect(intent.settlementCurrency).toBe(services.fx.currency);
 });
 
 // D865 AC3 (review): the out-of-context tax-code read runs over the real Worker lanes and applies

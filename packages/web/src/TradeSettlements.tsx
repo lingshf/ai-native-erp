@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
@@ -29,8 +29,19 @@ import { SettlementAllocationTab } from "./trade-settlements/settlement-allocati
 import { SettlementResultTab } from "./trade-settlements/settlement-result-tab.tsx";
 import "./pages/trade-settlements.css";
 import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
+import { hasAiHandoff, watchAiHandoff } from "./ai-handoff.ts";
 
 const SettlementAiSuggest = lazy(() => import("./trade-settlements/settlement-ai-suggest.tsx"));
+const SettlementAiFill = lazy(() => import("./trade-settlements/settlement-ai-fill.tsx"));
+
+/** AI-13 (D906): true from the first pending settlement hand-off on, so the fill loads only then. */
+function useSettlementHandoff() {
+  const [seen, setSeen] = useState(() => hasAiHandoff("tradeSettlements"));
+  useEffect(() => {
+    if (!seen) return watchAiHandoff(() => setSeen(hasAiHandoff("tradeSettlements")));
+  }, [seen]);
+  return seen;
+}
 export function TradeSettlements({ preferences }: { preferences: Preferences }) {
   const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
     label(preferences.language, key);
@@ -121,9 +132,15 @@ function SettlementEntry({
   const [ai, setAi] = useState(false);
   // The AI notice lives and dies with the suggested items, not with the panel.
   const [aiItems, setAiItems] = useState<unknown>();
+  const handoff = useSettlementHandoff();
   const zh = preferences.language === "zh";
   return (
     <div className="tset-entry">
+      {handoff && (
+        <Suspense fallback={null}>
+          <SettlementAiFill entry={entry} language={preferences.language} />
+        </Suspense>
+      )}
       {aiItems === command.items && (
         <MessageBar tone="warning">
           {zh

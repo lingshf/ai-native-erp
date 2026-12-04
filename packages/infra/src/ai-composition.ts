@@ -88,7 +88,9 @@ export function executorAiReads(services: {
     preview: AiIntentReads["invoicePreview"];
     previewSettlement: AiSettlementSuggestReads["preview"];
     previewOrder: AiIntentReads["orderPreview"];
+    openItems: AiIntentReads["settlementItems"];
   };
+  fx: { currency: AiIntentReads["settlementCurrency"] };
   tradeQuotes: { previewQuote: AiIntentReads["quotePreview"] };
   inventoryCounts: { previewDraft: AiIntentReads["countPreview"] };
 }): AiModeReads {
@@ -103,6 +105,10 @@ export function executorAiReads(services: {
       quotePreview: services.tradeQuotes.previewQuote,
       countPreview: services.inventoryCounts.previewDraft,
       productTaxCodes: services.aiContext.intentTaxCodes,
+      // AI-13 (D906): the open items and settlement preview the worker already binds for AI-08.
+      settlementItems: services.tradeDocs.openItems,
+      settlementPreview: services.tradeDocs.previewSettlement,
+      settlementCurrency: services.fx.currency,
     },
     interpret: { context: services.aiContext.interpret },
     budgetDraft: { context: services.aiContext.budgetDraft },

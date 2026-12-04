@@ -2,7 +2,8 @@
 // through the production worker dispatch (`executorAiReads`' intent context), 4 warmups + 24 samples.
 // AI-07 AC8 (D865): on the same file, order and quote intents end to end (demo adapter, preview
 // included) through the production wiring `composeAiAssistant` + `executorAiReads`.
-// AI-11 AC8 (D881): the stocktake intent on its own file (bench/ai-intent-count.ts).
+// AI-11 AC8 (D881): the stocktake intent on its own file (bench/ai-intent-count.ts); AI-13 AC9
+// (D906) the receipt intent over 10,000 open items on its own (bench/ai-intent-settlement.ts).
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,6 +13,7 @@ import { SqliteExecutor } from "../src/workers/executor.ts";
 import { composeAiAssistant, executorAiReads } from "../src/ai-composition.ts";
 import { seedIntentFile } from "../test/support/ai-intent-file.ts";
 import { countIntentScenario } from "./ai-intent-count.ts";
+import { settlementIntentScenario } from "./ai-intent-settlement.ts";
 
 const warmups = 4;
 const samples = 24;
@@ -105,6 +107,7 @@ export async function aiIntentBenchmark() {
       order: await trade("order"),
       quote: await trade("quote"),
       count: await countIntentScenario(directory, sample),
+      settlement: await settlementIntentScenario(directory, sample),
     };
     for (const [kind, { p95Ms }] of Object.entries({ context, ...endToEnd }))
       if (!(p95Ms <= budgetMs)) throw new Error(`AI intent ${kind} p95 ${p95Ms}ms > ${budgetMs}ms`);
@@ -120,7 +123,7 @@ export async function aiIntentBenchmark() {
       readWorkers: executor.readers,
       rawMs,
       endToEnd,
-      note: "Independent synthetic ledger; the AI-02 intent context (prefiltered parties and products, accounts, taxes, dimensions) read through the production worker. endToEnd: AI-07 order and quote intents through composeAiAssistant(demo) + executorAiReads, preview included; AI-11 count: a fake adapter counts 20 stock products with 50 movements each, previewDraft included. No model call.",
+      note: "Independent synthetic ledger; the AI-02 intent context (prefiltered parties and products, accounts, taxes, dimensions) read through the production worker. endToEnd: AI-07 order and quote intents through composeAiAssistant(demo) + executorAiReads, preview included; AI-11 count: a fake adapter counts 20 stock products with 50 movements each, previewDraft included; AI-13 settlement: a fake adapter receives 30,000.00 from a customer with 10,000 open items, the first 51 read and previewSettlement included. No model call.",
     };
   } finally {
     await executor?.close();

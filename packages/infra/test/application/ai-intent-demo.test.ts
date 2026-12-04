@@ -12,6 +12,7 @@ import {
 } from "../support/ai-intent.ts";
 import { configs } from "../support/trade-ledger.ts";
 import { saveInventoryAccount, stockProduct } from "../support/ai-intent-trade.ts";
+import { postIntentInvoice } from "../support/ai-intent-settlement.ts";
 
 // AI-02 AC8 (D851): demo mode is scripted, deterministic and reads only the prompt and the context.
 let fixture: IntentFixture | undefined;
@@ -38,7 +39,9 @@ it("answers every intent example with a candidate, byte-identically on repeat (A
   // AI-11: the stocktake example counts the first stock product in the context.
   await saveInventoryAccount(target);
   await target.trade.save(stockProduct("STK", "Stock item", "VAT"));
-  const kinds = ["journal", "invoice", "invoice", "count"];
+  // AI-13: the receipt example settles the first customer's open items.
+  await postIntentInvoice(target, { side: "AR", party: "C1", date: "2026-01-01", net: "2000.00" });
+  const kinds = ["journal", "invoice", "invoice", "count", "settlement"];
   for (const language of ["zh", "en"] as const)
     for (const [index, prompt] of aiIntentDemoExamples[language].entries()) {
       const first = await askIntent(target, intentBody(prompt));
@@ -54,10 +57,16 @@ it("answers every intent example with a candidate, byte-identically on repeat (A
         });
         continue;
       }
+      if (first.kind === "settlement") {
+        // AI-13 (D914): dated on the intent month's last day; 2,000 of the one 2,260.00 item.
+        expect(first.command).toMatchObject({ accountingDate: "2026-01-31", party: "C1" });
+        expect(first.lines).toMatchObject([{ gross: "2000.00", partial: true }]);
+        continue;
+      }
       const date = first.kind === "journal" ? first.command.date : first.command.accountingDate;
       expect(date).toBe("2026-01-01");
     }
-  expect(answers).toHaveLength(16);
+  expect(answers).toHaveLength(20);
 }, 60_000);
 
 it("lists the intent examples for any other prompt (AC8)", async () => {

@@ -1,5 +1,6 @@
 // AI-07 (D865): the demo scripts for orders, quotes and the prompts redirected elsewhere. They lead
-// the intent scripts, so "采购订单" is an order, not an invoice, and a payment is never an order.
+// the intent scripts, so "采购订单" is an order, not an invoice; AI-13 (D906) payments and receipts
+// lead them all, so a payment is never an order.
 import type { AiIntentContext } from "@erp/core/domain";
 import { aiIntentRedirects } from "@erp/core/contracts/ai-intent";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
@@ -8,6 +9,11 @@ import {
   demoCountAnswer,
   demoCountIntentScripts,
 } from "./demo-ai-intent-count.ts";
+import {
+  type DemoSettlementIntentScript,
+  demoSettlementAnswer,
+  demoSettlementIntentScripts,
+} from "./demo-ai-intent-settlement.ts";
 
 export type DemoTradeIntentScript =
   | {
@@ -21,17 +27,14 @@ export type DemoTradeIntentScript =
   | {
       readonly match: RegExp;
       readonly kind: "redirect";
-      readonly reason: "settlement" | "countWorkflow";
+      readonly reason: "settlementWorkflow" | "countWorkflow";
     }
-  | DemoCountIntentScript;
+  | DemoCountIntentScript
+  | DemoSettlementIntentScript;
 
 export const demoTradeIntentScripts: readonly DemoTradeIntentScript[] = [
-  // Redirects first: a payment or receipt that names an order or quote is not one.
-  {
-    match: /付款|收款|\bpay(?:ment)?\b|\breceipt\b/iu,
-    kind: "redirect",
-    reason: "settlement",
-  },
+  // AI-13 (D906): replaces AI-07's payment and receipt redirect; one that names an order is not one.
+  ...demoSettlementIntentScripts,
   // AI-11 (D881): a stocktake that names an order is a count, or its submission a redirect.
   ...demoCountIntentScripts,
   {
@@ -88,6 +91,10 @@ export function demoTradeIntentAnswer(
   language: DemoLanguage,
 ): string {
   if (script.kind === "count") return demoCountAnswer(prompt, context, language);
+  if (script.kind === "settlement") {
+    const party = demoPick(context.parties, script.side, prompt);
+    return demoSettlementAnswer(script, prompt, party, language);
+  }
   if (script.kind === "redirect")
     return JSON.stringify({
       kind: "unsupported",

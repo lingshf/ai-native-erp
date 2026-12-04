@@ -92,7 +92,10 @@ it("keeps the direct preview's codes for a party of the wrong side and an inacti
 
 // AI-11 (D881 AC4): the stocktake rows moved to ai-intent-count-workflow.test.ts; a stocktake is
 // now a count candidate and only its submission or approval is redirected.
-it("redirects payment and receipt prompts in both languages, with no preview (AC4)", async () => {
+// AI-13 (D906, D889 precedent): a payment or receipt is now a settlement candidate (its happy
+// path is AI-13 AC2, its redirects AC5). What stays here: it is never an order, quote, invoice or
+// journal, even when it names an order or quote; saving or reversing it is still redirected.
+it("never previews a payment or receipt as an order, quote, invoice or journal (AC4)", async () => {
   const previews = [
     vi.spyOn(JournalService.prototype, "preview"),
     vi.spyOn(TradeDocumentService.prototype, "preview"),
@@ -100,21 +103,28 @@ it("redirects payment and receipt prompts in both languages, with no preview (AC
     vi.spyOn(TradeQuoteService.prototype, "previewQuote"),
   ];
   const target = await seeded(new DemoAiAdapter(), "demo");
-  for (const [prompt, language, reason] of [
-    ["给供应商 S 付款 1000", "zh", "settlement"],
-    ["收到客户 C 的收款", "zh", "settlement"],
-    ["Pay supplier S", "en", "settlement"],
-    ["Record a customer receipt", "en", "settlement"],
-    // A payment or receipt that only names an order or quote is still redirected.
-    ["Pay the supplier for purchase order PO-1", "en", "settlement"],
-    ["按采购订单 PO-1 给供应商付款", "zh", "settlement"],
-    ["Record the customer receipt for sales order SO-1", "en", "settlement"],
-    ["收到销售订单 SO-1 的收款", "zh", "settlement"],
-    ["收到报价 QU-1 对应的收款", "zh", "settlement"],
+  for (const prompt of [
+    "给供应商 S 付款 1000",
+    "收到客户 C 的收款",
+    "Pay supplier S",
+    "Record a customer receipt",
+    "Pay the supplier for purchase order PO-1",
+    "按采购订单 PO-1 给供应商付款",
+    "Record the customer receipt for sales order SO-1",
+    "收到销售订单 SO-1 的收款",
+    "收到报价 QU-1 对应的收款",
+  ])
+    expect(await askIntent(target, intentBody(prompt)), prompt).toMatchObject({
+      status: "invalid",
+      kind: "settlement",
+    });
+  for (const [prompt, language] of [
+    ["冲销这笔付款", "zh"],
+    ["Reverse the supplier payment", "en"],
   ] as const)
     expect(await askIntent(target, intentBody(prompt)), prompt).toEqual({
       status: "unsupported",
-      reason: aiIntentRedirects[language][reason],
+      reason: aiIntentRedirects[language].settlementWorkflow,
     });
   for (const preview of previews) expect(preview).not.toHaveBeenCalled();
 }, 60_000);

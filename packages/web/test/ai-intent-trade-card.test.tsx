@@ -116,9 +116,13 @@ it("has every command bar label in both languages, Chinese only in zh", () => {
   }
 });
 
-it.each(["zh", "en"] as const)("shows the payment redirect as unsupported (%s)", (language) => {
-  const reason = aiIntentRedirects[language].settlement;
-  show({ status: "unsupported", reason }, language);
-  const card = screen.getByRole("region", { name: aiCommandLabels[language].unsupported });
-  expect(card.textContent).toContain(reason);
-});
+// AI-13 (D906): payments and receipts are candidates now; saving or reversing one stays redirected.
+it.each(["zh", "en"] as const)(
+  "shows the settlement workflow redirect as unsupported (%s)",
+  (language) => {
+    const reason = aiIntentRedirects[language].settlementWorkflow;
+    show({ status: "unsupported", reason }, language);
+    const card = screen.getByRole("region", { name: aiCommandLabels[language].unsupported });
+    expect(card.textContent).toContain(reason);
+  },
+);
