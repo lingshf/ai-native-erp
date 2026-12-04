@@ -272,7 +272,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D240 | 无 | | |
 | D241 | 无 | | |
 | D242 | 表 | TINV-01 | [design/reviews/S8.md:86](reviews/S8.md) |
-| D243 | 提及 | | [design/reviews/S8.md](reviews/S8.md)；[design/tasks/README.md](tasks/README.md) |
+| D243 | 提及 | | [design/reviews/S8.md](reviews/S8.md)；[design/tasks/README.md](tasks/README.md)；[docs/demo/v0.26.0/run-through.md](../docs/demo/v0.26.0/run-through.md) |
 | D244 | 条目 |  | [design/reviews/S8.md:50](reviews/S8.md) |
 | D245 | 提及 | | [design/reviews/S8.md](reviews/S8.md) |
 | D246 | 无 | | |
@@ -938,3 +938,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D906 | 表 | AI-13 付款与收款意图：① 载荷与 AI-02 相同，模型只给方向、往来单位、可选币种、金额与 ≤ 10 个单号 | [design/tasks/S39.md:60](tasks/S39.md) |
 | D907 | 表 | FOCUS-03 焦点规则：发送后焦点到“取消”并给面板 `aria-busy` | [design/tasks/S39.md:61](tasks/S39.md)；[design/tasks/S38.md:36](tasks/S38.md) |
 | D908 | 表 | AI-13 预览正对照（AC2）：交接用新 UUID `paymentId`，所以候选预览与核销页预览不可能整体相等 | [design/tasks/S39.md:62](tasks/S39.md)；[design/tasks/AI-NATIVE-epic.md:620](tasks/AI-NATIVE-epic.md) |
+| D909 | 表 | v0.26.0 Demo 正式跑偏差接受（协调者在正式跑完成之后决定，不是执行前决定）：接受 ① 时段内删除 app 树… | [design/tasks/S38.md:67](tasks/S38.md) |

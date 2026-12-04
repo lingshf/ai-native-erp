@@ -1,0 +1,176 @@
+{
+  "log": [
+    {
+      "step": "zh-red-1440 catalogue rows",
+      "rows": 7
+    },
+    {
+      "shot": "01-textbook-catalogue-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "02-textbook-explain-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 submit-count unsupported",
+      "text": "本版只支持凭证、应付 / 应收发票与订单、销售报价、盘点。 ✦ 演示 AI · 脚本输出，非模型\n\n盘点的提交与审批请在库存页的盘点中操作，AI 不代办",
+      "hash": "#/"
+    },
+    {
+      "shot": "03-count-submit-unsupported-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "04-tax-interpret-disabled-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "05-tax-interpret-demo-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 teaching tips",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "shot": "06-teaching-off-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": false
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 catalogue rows",
+      "rows": 7
+    },
+    {
+      "shot": "01-textbook-catalogue-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "02-textbook-explain-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 submit-count unsupported",
+      "text": "This release supports journals, AP / AR invoices and orders, sales quotes and stock counts only. ✦ Demo AI · scripted, not a model\n\n盘点的提交与审批请在库存页的盘点中操作，AI 不代办",
+      "hash": "#/"
+    },
+    {
+      "shot": "03-count-submit-unsupported-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "04-tax-interpret-disabled-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "05-tax-interpret-demo-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 teaching tips",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "shot": "06-teaching-off-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": false
+        }
+      },
+      "badgeVisible": true
+    }
+  ]
+}
