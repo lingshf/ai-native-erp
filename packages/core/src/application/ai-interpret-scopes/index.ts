@@ -76,7 +76,7 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   },
   scenario: {
     accepts: ({ scope, month }) =>
-      scope.kind === "scenario" && scenarioSample(scope.sample)?.company.month === month,
+      scope.kind === "scenario" && scenarioSample(scope.sample)?.month === month,
     read: readScenarioContext,
     rows: (context) => (context.scope === "scenario" ? context.steps.length : 0),
     maxRows: 30,

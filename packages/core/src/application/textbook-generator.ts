@@ -1,123 +1,142 @@
-import type { Company, ReportGroup } from "@erp/core/domain";
-import { textbooks, textbookScenarios, type JournalCycleScenario } from "@erp/core/textbook";
-import type { JournalService } from "./journals.ts";
-import type { MasterDataService, MasterDataStore } from "./master-data.ts";
+import { type Company, DomainError } from "@erp/core/domain";
+import {
+  type TextbookCatalogueEntry,
+  type TextbookHostSample,
+  fa1ServiceCycle,
+  fa2Merchandising,
+  ma3Allocation,
+  textbookCatalogue,
+  textbooks,
+} from "@erp/core/textbook";
+import type { MasterDataStore, MasterDataRepository } from "./master-data.ts";
+import { postFa1, postMa3, type TextbookSegmentLedger } from "./textbook-generator-samples.ts";
+import { postFa2, type TextbookTradeLedger } from "./textbook-generator-trade.ts";
 
-/** FAMA-02b (D842): the fixed name of every generated teaching-sample company. */
+/** FAMA-02b (D842): the name of every generated company; FAMA-09 adds "：<sample company>". */
 export const textbookCompanyName = "教学样例公司 / Textbook sample company";
 const codePattern = /^TB(\d{2,})$/u;
+const textbookNumber = (code: string) => Number(codePattern.exec(code)?.[1] ?? 0);
+/** FAMA-09 (D880): the catalogue lists at most this many host companies, highest code first. */
+export const textbookHostLimit = 200;
 
 export interface TextbookSample {
   readonly id: string;
   readonly title: string;
   readonly month: string;
+  readonly kind: TextbookCatalogueEntry["kind"];
+  readonly route: TextbookCatalogueEntry["route"];
   readonly steps: number;
   readonly references: readonly { readonly book: string; readonly chapters: readonly string[] }[];
 }
+export interface TextbookHost {
+  readonly company: string;
+  readonly samples: readonly string[];
+}
+export type TextbookGeneratorDeps = Omit<TextbookTradeLedger & TextbookSegmentLedger, "id">;
 
 const bookTitle = (id: string) => textbooks.find((book) => book.id === id)?.title ?? id;
-const sampleSummary = (sample: JournalCycleScenario): TextbookSample => ({
+const sampleSummary = (sample: TextbookCatalogueEntry): TextbookSample => ({
   id: sample.id,
   title: sample.title,
-  month: sample.company.month,
+  month: sample.month,
+  kind: sample.kind,
+  route: sample.route,
   steps: sample.steps.length,
   references: sample.references.map(({ book, chapters }) => ({ book: bookTitle(book), chapters })),
 });
+const refs = (sample: string, steps: readonly { readonly id: string }[]) =>
+  steps.map((step) => `TEXTBOOK:${sample}:${step.id}`);
+/** Each posted sample's company settings, and the journal source refs that mark its host. */
+const hostSamples = {
+  "FA-1": { company: fa1ServiceCycle.company, markers: refs("FA-1", fa1ServiceCycle.steps) },
+  "FA-2": { company: fa2Merchandising.company, markers: refs("FA-2", [fa2Merchandising.opening]) },
+  "MA-3": { company: ma3Allocation.company, markers: refs("MA-3", ma3Allocation.steps) },
+} as const;
+const hostOrder = Object.keys(hostSamples) as TextbookHostSample[];
+const hostedBy = (host: TextbookHostSample) =>
+  textbookCatalogue.filter((sample) => sample.host === host).map((sample) => sample.id);
+const companyName = (host: TextbookHostSample) =>
+  `${textbookCompanyName}：${hostSamples[host].company.name}`;
 
 /** The next free `TBnn` code after every existing one; never reuses a code. */
 export function nextTextbookCode(codes: readonly string[]): string {
-  const used = codes.map((code) => Number(codePattern.exec(code)?.[1] ?? 0));
-  return `TB${String(Math.max(0, ...used) + 1).padStart(2, "0")}`;
+  return `TB${String(Math.max(0, ...codes.map(textbookNumber)) + 1).padStart(2, "0")}`;
+}
+
+async function allCompanies(repo: MasterDataRepository): Promise<Company[]> {
+  const companies: Company[] = [];
+  let cursor: string | null = null;
+  do {
+    const page = await repo.companies({ limit: 500, ...(cursor ? { cursor } : {}) });
+    companies.push(...page.items);
+    cursor = page.nextCursor;
+  } while (cursor);
+  return companies;
+}
+
+/** The samples `company` hosts, from its posted `TEXTBOOK:` journals (D880). */
+export async function textbookHostedSamples(repo: MasterDataRepository, company: string) {
+  for (const host of hostOrder)
+    for (const marker of hostSamples[host].markers)
+      if (await repo.journalSourceExists(company, marker)) return hostedBy(host);
+  return [];
 }
 
 /**
- * FAMA-02b (D842, D841): creates a new sandbox company, then posts every teaching sample through
- * the same application services a user drives (save → preview → confirm). It never overwrites or
- * deletes a company, and leaves the month open so the learner can close it. Two calls, so a caller
- * still knows the new code when posting fails after the company was committed (D856 ⑪).
+ * FAMA-02b (D842, D841), FAMA-09 (D880): creates new sandbox companies and posts the teaching
+ * samples into them through the same application services a user drives (save → preview →
+ * confirm). It never overwrites or deletes a company, and leaves the month open so the learner
+ * can close it. Two calls per company, so a caller still knows the new code when posting fails
+ * after the company was committed (D856 ⑪).
  */
 export class TextbookGeneratorService {
   private readonly store: MasterDataStore;
-  private readonly masterData: MasterDataService;
-  private readonly journals: JournalService;
+  private readonly deps: TextbookGeneratorDeps;
   private readonly id: () => string;
-  constructor(
-    store: MasterDataStore,
-    masterData: MasterDataService,
-    journals: JournalService,
-    tools: { id(): string },
-  ) {
+  constructor(store: MasterDataStore, deps: TextbookGeneratorDeps, tools: { id(): string }) {
     this.store = store;
-    this.masterData = masterData;
-    this.journals = journals;
+    this.deps = deps;
     this.id = () => tools.id();
   }
-  catalogue(): Promise<{ samples: readonly TextbookSample[] }> {
-    return Promise.resolve({ samples: textbookScenarios.map(sampleSummary) });
+  /** All seven samples, and the sandbox `TBnn` companies with the samples each hosts. */
+  catalogue(): Promise<{ samples: readonly TextbookSample[]; hosts: readonly TextbookHost[] }> {
+    return this.store.read(async (repo) => {
+      const sandboxes = (await allCompanies(repo))
+        .filter((company) => company.sandbox && codePattern.test(company.code))
+        .map((company) => company.code)
+        .sort((a, b) => textbookNumber(b) - textbookNumber(a))
+        .slice(0, textbookHostLimit);
+      const hosts: TextbookHost[] = [];
+      for (const company of sandboxes)
+        hosts.push({ company, samples: await textbookHostedSamples(repo, company) });
+      return { samples: textbookCatalogue.map(sampleSummary), hosts };
+    });
   }
-  async create(): Promise<Company> {
-    const { month: _, name: __, ...settings } = textbookScenarios[0].company;
-    const code = nextTextbookCode(await this.companyCodes());
-    return this.masterData.createCompany({
-      code,
-      name: textbookCompanyName,
+  /** A new empty sandbox company for `host`, named after its sample company. */
+  async create(host: TextbookHostSample = "FA-1"): Promise<Company> {
+    const { month: _, name: __, ...settings } = hostSamples[host].company;
+    const codes = await this.store.read(async (repo) =>
+      (await allCompanies(repo)).map((company) => company.code),
+    );
+    return this.deps.masterData.createCompany({
+      code: nextTextbookCode(codes),
+      name: companyName(host),
       ...settings,
       sandbox: true,
     });
   }
-  /** Posts every sample into `company`, which `create` just returned; the posted sample ids. */
+  /** Posts the samples of the company `create` just returned; the sample ids it now hosts. */
   async postSamples(company: string): Promise<{ samples: readonly string[] }> {
-    for (const sample of textbookScenarios) await this.post(company, sample);
-    return { samples: textbookScenarios.map((sample) => sample.id) };
-  }
-  private companyCodes(): Promise<string[]> {
-    return this.store.read(async (repo) => {
-      const codes: string[] = [];
-      let cursor: string | null = null;
-      do {
-        const page = await repo.companies({ limit: 500, ...(cursor ? { cursor } : {}) });
-        codes.push(...page.items.map((company) => company.code));
-        cursor = page.nextCursor;
-      } while (cursor);
-      return codes;
-    });
-  }
-  private async post(company: string, sample: JournalCycleScenario) {
-    for (const account of sample.accounts)
-      await this.masterData.saveAccount(
-        company,
-        {
-          ...account,
-          reportGroup: account.reportGroup as ReportGroup,
-          purpose: "general",
-          controlModule: null,
-          manualAllowed: true,
-          active: true,
-        },
-        0,
-      );
-    for (const step of sample.steps) {
-      const draft = await this.journals.save(company, {
-        id: this.id(),
-        revision: 0,
-        sourceRef: `TEXTBOOK:${sample.id}:${step.id}`,
-        date: step.date,
-        memo: step.description,
-        kind: step.kind,
-        operation: "journal",
-        originalId: null,
-        headerDimensions: {},
-        lines: step.lines.map((line) => ({ ...line, dimensions: {}, suspense: null })),
-      });
-      const { fingerprint } = await this.journals.preview(company, draft);
-      await this.journals.confirm({
-        company,
-        draftId: draft.id,
-        revision: draft.revision,
-        fingerprint,
-        idempotencyKey: this.id(),
-        confirmation: "POST",
-      });
-    }
+    const owner = await this.store.read((repo) => repo.company(company));
+    const host = hostOrder.find((candidate) => owner?.name === companyName(candidate));
+    if (!host) throw new DomainError("INVALID_INPUT");
+    const ledger = { ...this.deps, id: this.id };
+    if (host === "FA-1") await postFa1(ledger, company);
+    else if (host === "FA-2") await postFa2(ledger, company);
+    else await postMa3(ledger, company);
+    return { samples: hostedBy(host) };
   }
 }
+
+/** The posted samples in the order POST creates their companies (D880). */
+export const textbookHostOrder: readonly TextbookHostSample[] = hostOrder;

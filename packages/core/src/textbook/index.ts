@@ -1,5 +1,4 @@
 // FAMA teaching sample catalogue (D840, D841), server-only via `@erp/core/textbook`.
-import { fa1ServiceCycle } from "./fa1-service-cycle.ts";
 import type { Textbook } from "./types.ts";
 
 export type * from "./types.ts";
@@ -48,6 +47,9 @@ export const textbooks: readonly Textbook[] = [
   },
 ];
 
-/** Every sample in the catalogue, in the order of FAMA §2.1. */
-export const textbookScenarios = [fa1ServiceCycle] as const;
 export { fa2Merchandising } from "./fa2-merchandising.ts";
+export { fa3CashFlow } from "./fa3-cash-flow.ts";
+export { ma4Budget, type BudgetScenario } from "./ma4-budget.ts";
+export * from "./figures.ts";
+/** FAMA-09 (D880): all seven samples, in the order of FAMA §2.1. */
+export * from "./catalogue.ts";

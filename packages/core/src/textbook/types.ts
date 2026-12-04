@@ -160,3 +160,9 @@ export interface CvpScenario {
 
 export type * from "./trade-types.ts";
 export type * from "./segment-types.ts";
+
+/** FAMA-09 (D880): one hand-calculated number the ✦ explanation quotes; a decimal string. */
+export interface TextbookFigure {
+  readonly key: string;
+  readonly value: string;
+}

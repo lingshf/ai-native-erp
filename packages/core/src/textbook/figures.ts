@@ -1,0 +1,104 @@
+// FAMA-09 (D880): the hand-calculated numbers each sample's ✦ explanation quotes, picked from
+// the sample files' constants. Pure functions, shared by the `scenario` scope and the tests.
+import type { BudgetScenario } from "./ma4-budget.ts";
+import type { StandardCostScenario } from "./ma2-standard-cost.ts";
+import type { SegmentReport, SegmentScenario } from "./segment-types.ts";
+import type { TradeCycleScenario } from "./trade-types.ts";
+import type { CvpScenario, JournalCycleScenario, TextbookFigure } from "./types.ts";
+
+const listed = (values: Readonly<Record<string, string>>): TextbookFigure[] =>
+  Object.entries(values).map(([key, value]) => ({ key, value }));
+
+/** FA-1: the three trial stages (debits equal credits) and the statements. */
+export function fa1Figures({ expected }: JournalCycleScenario): TextbookFigure[] {
+  const { revenue, expense, profit, assets, liabilities, equity } = expected.statements;
+  return listed({
+    unadjustedTrial: expected.unadjusted.debit,
+    adjustedTrial: expected.adjusted.debit,
+    postClosingTrial: expected.postClosing.debit,
+    revenue,
+    expense,
+    profit,
+    assets,
+    liabilities,
+    equity,
+  });
+}
+
+/** FA-2: gross profit, stock, VAT, cash, the open receivable and the adjusted trial. */
+export function fa2Figures({ expected }: TradeCycleScenario): TextbookFigure[] {
+  return listed({
+    netSales: expected.netSales,
+    costOfSales: expected.costOfSales,
+    grossProfit: expected.grossProfit,
+    inventory: expected.inventory.value,
+    vatPayable: expected.vat.payable,
+    bank: expected.bank,
+    ...Object.fromEntries(
+      expected.openItems.AR.map(({ invoice, remaining }) => [`receivable:${invoice}`, remaining]),
+    ),
+    adjustedTrial: expected.adjusted.debit,
+  });
+}
+
+/** FA-3: the net of each cash flow class and the change in cash, from FA-1. */
+export function fa3Figures({ expected }: JournalCycleScenario): TextbookFigure[] {
+  const cash = expected.cashFlow;
+  if (!cash) return [];
+  return listed({
+    operating: cash.operating.net,
+    investing: cash.investing.net,
+    financing: cash.financing.net,
+    cashChange: cash.change,
+  });
+}
+
+/** MA-1: contribution, break-even, margin of safety and operating leverage. */
+export function ma1Figures({ expected }: CvpScenario): TextbookFigure[] {
+  return listed({
+    unitContribution: expected.unitContribution,
+    contributionRatio: expected.contributionRatio,
+    breakEvenVolume: expected.breakEvenVolume,
+    breakEvenSales: expected.breakEvenSales,
+    marginOfSafetyRatio: expected.marginOfSafety.ratio,
+    operatingLeverage: expected.operatingLeverage,
+  });
+}
+
+/** MA-2: standard and actual cost, and the four variances. */
+export function ma2Figures({ expected }: StandardCostScenario): TextbookFigure[] {
+  return listed({
+    standardCost: expected.standard.total,
+    actualCost: expected.actual.total,
+    ...expected.variances,
+  });
+}
+
+/** MA-3: the cost allocated, and the two business departments' profit before and after. */
+export function ma3Figures({ expected }: SegmentScenario): TextbookFigure[] {
+  const { before, after } = expected;
+  const column = (report: SegmentReport, code: string) => {
+    const amounts = report.columns[code];
+    if (!amounts) throw new Error(`MA-3 has no ${code} column`);
+    return amounts;
+  };
+  return listed({
+    allocatedCost: column(before, "ADMIN").expense,
+    salesProfitBefore: column(before, "SALES").profit,
+    designProfitBefore: column(before, "DESIGN").profit,
+    salesProfitAfter: column(after, "SALES").profit,
+    designProfitAfter: column(after, "DESIGN").profit,
+    totalProfit: before.total.profit,
+  });
+}
+
+/** MA-4: the three budget variances and the budgeted and actual profit. */
+export function ma4Figures({ expected }: BudgetScenario): TextbookFigure[] {
+  return listed({
+    revenueVariance: expected.revenue.variance,
+    expenseVariance: expected.expense.variance,
+    budgetProfit: expected.profit.budget,
+    actualProfit: expected.profit.actual,
+    profitVariance: expected.profit.variance,
+  });
+}

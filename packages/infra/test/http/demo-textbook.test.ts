@@ -1,37 +1,13 @@
 // FAMA-02b (D842): one click creates a new sandbox teaching-sample company (TB01, TB02, …) whose
 // trials equal the sample's hand-calculated constants, and leaves every existing company unchanged.
-import { createHash } from "node:crypto";
-import Database from "better-sqlite3";
+// FAMA-09 (D880): a click now creates three companies; the FA-1 one is the first of them.
 import { nextTextbookCode } from "@erp/core/application";
 import { openApiDocument } from "@erp/core/contracts/openapi";
 import { fa1ServiceCycle as sample } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
+import { companyRowsHash } from "../support/textbook-company-rows.ts";
 import { expectCycleResults } from "../support/textbook-expect.ts";
 import { createSampleCompany, postStep, startTextbookApiAt } from "../support/textbook-http.ts";
-
-/** Hash of every row, in every table, whose `company_id` is `code` (D832-style evidence). */
-function companyRowsHash(filename: string, code: string): string {
-  const db = new Database(filename, { readonly: true, fileMustExist: true });
-  try {
-    const hash = createHash("sha256");
-    const tables = db
-      .prepare("SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name")
-      .pluck()
-      .all() as string[];
-    for (const table of tables) {
-      const columns = db.prepare(`PRAGMA table_info("${table}")`).all() as { name: string }[];
-      if (!columns.some((column) => column.name === "company_id")) continue;
-      const order = columns.map((_, index) => index + 1).join(",");
-      const rows = db
-        .prepare(`SELECT * FROM "${table}" WHERE company_id = ? ORDER BY ${order}`)
-        .raw();
-      hash.update(`${table}\n${JSON.stringify(rows.all(code))}\n`);
-    }
-    return hash.digest("hex");
-  } finally {
-    db.close();
-  }
-}
 
 describe("nextTextbookCode", () => {
   it("takes the highest TBnn plus one and ignores other codes", () => {
@@ -42,23 +18,23 @@ describe("nextTextbookCode", () => {
 });
 
 describe("/api/v1/demo/textbook", () => {
-  it("generates TB01 then TB02, each matching FA-1, without changing an existing company", async () => {
+  it("generates TB01 then TB04, each matching FA-1, without changing an existing company", async () => {
     const { call, filename } = await startTextbookApiAt();
     await createSampleCompany(call, "REAL", sample);
     await postStep(call, "REAL", sample.steps[0]);
     const before = companyRowsHash(filename, "REAL");
 
-    const first = await call("POST", "/api/v1/demo/textbook", {});
-    const second = await call("POST", "/api/v1/demo/textbook", {});
-    expect([first.company.code, second.company.code]).toEqual(["TB01", "TB02"]);
+    const first = (await call("POST", "/api/v1/demo/textbook", {})).companies[0];
+    const second = (await call("POST", "/api/v1/demo/textbook", {})).companies[0];
+    expect([first.company.code, second.company.code]).toEqual(["TB01", "TB04"]);
     for (const generated of [first, second]) {
       expect(generated.company).toMatchObject({ sandbox: true, currency: "CNY", scale: 2 });
-      expect(generated.samples).toEqual(["FA-1"]);
+      expect(generated.samples).toEqual(["FA-1", "FA-3", "MA-4"]);
     }
     expect(companyRowsHash(filename, "REAL")).toBe(before);
 
     await expectCycleResults(call, "TB01", sample);
-    await expectCycleResults(call, "TB02", sample);
+    await expectCycleResults(call, "TB04", sample);
     // Two real generations (≤ 3 s p95 each, D856 ⑨) plus a server start: 15 s is too tight under load.
   }, 30_000);
 
@@ -72,25 +48,36 @@ describe("/api/v1/demo/textbook", () => {
     expect(response.status).toBe(503);
     expect(await response.json()).toMatchObject({
       code: "UNAVAILABLE",
-      params: { incompleteCompany: "TB01" },
+      params: { incompleteCompany: "TB01", completedCompanies: "" },
     });
     const { items } = await call("GET", "/api/v1/companies");
     expect(items).toEqual([expect.objectContaining({ code: "TB01", sandbox: true })]);
-    expect((await call("POST", "/api/v1/demo/textbook", {})).company.code).toBe("TB02");
+    expect((await call("POST", "/api/v1/demo/textbook", {})).companies[0].company.code).toBe(
+      "TB02",
+    );
   }, 30_000);
 
   it("lists the catalogue with each sample's month, step count and textbook references", async () => {
     const { call } = await startTextbookApiAt();
     const { samples } = await call("GET", "/api/v1/demo/textbook");
-    expect(samples).toEqual([
-      {
-        id: "FA-1",
-        title: sample.title,
-        month: "2026-01",
-        steps: sample.steps.length,
-        references: expect.any(Array),
-      },
+    expect(samples.map((item: { id: string }) => item.id)).toEqual([
+      "FA-1",
+      "FA-2",
+      "FA-3",
+      "MA-1",
+      "MA-2",
+      "MA-3",
+      "MA-4",
     ]);
+    expect(samples[0]).toEqual({
+      id: "FA-1",
+      title: sample.title,
+      month: "2026-01",
+      kind: "ledger",
+      route: "/journals",
+      steps: sample.steps.length,
+      references: expect.any(Array),
+    });
     expect(samples[0].references).toHaveLength(sample.references.length);
   });
 

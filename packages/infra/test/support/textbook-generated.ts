@@ -1,0 +1,46 @@
+// FAMA-09 (D880): what one "generate teaching sample companies" click is expected to create, and
+// HTTP helpers to make that click and read the catalogue back.
+import { textbookCompanyName } from "@erp/core/application";
+import {
+  fa1ServiceCycle as fa1,
+  fa2Merchandising as fa2,
+  ma3Allocation as ma3,
+} from "@erp/core/textbook";
+import type { Body, Call } from "./textbook-http.ts";
+
+export const tb = (n: number) => `TB${String(n).padStart(2, "0")}`;
+const named = (company: { name: string }) => `${textbookCompanyName}：${company.name}`;
+
+/** The three companies one click creates from `TB<first>`, as the D880 table lists them. */
+export const generatedFrom = (first: number) => [
+  { code: tb(first), name: named(fa1.company), sandbox: true, samples: ["FA-1", "FA-3", "MA-4"] },
+  { code: tb(first + 1), name: named(fa2.company), sandbox: true, samples: ["FA-2"] },
+  { code: tb(first + 2), name: named(ma3.company), sandbox: true, samples: ["MA-3"] },
+];
+
+/** The catalogue's hosts for those companies: highest code first. */
+export const hostsFrom = (first: number) =>
+  generatedFrom(first)
+    .map(({ code, samples }) => ({ company: code, samples }))
+    .reverse();
+
+/** Clicks "generate" once; returns the raw status so failures can be asserted. */
+export async function generate(base: string) {
+  const response = await fetch(new URL("/api/v1/demo/textbook", base), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}",
+  });
+  return { status: response.status, body: (await response.json()) as Body };
+}
+
+/** A generation response reduced to the `generatedFrom` shape. */
+export const generated = ({ companies }: Body) =>
+  companies.map(({ company, samples }: Body) => ({
+    code: company.code,
+    name: company.name,
+    sandbox: company.sandbox,
+    samples,
+  }));
+
+export const hostsOf = async (call: Call) => (await call("GET", "/api/v1/demo/textbook")).hosts;

@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import type { CvpInputsDto } from "@erp/core/contracts/management-accounting";
 import type { CvpText } from "./cvp-labels.ts";
+import { useSampleParam } from "./sample-param.ts";
 
 export const inputKeys = [
   "price",
@@ -37,6 +38,11 @@ export function CvpInputsCard({
     event.preventDefault();
     calculate(inputs);
   }
+  function loadSample() {
+    setInputs(ma1Inputs);
+    calculate(ma1Inputs);
+  }
+  useSampleParam("MA-1", loadSample);
   return (
     <form className="card cvp-inputs" aria-labelledby="cvp-inputs-title" onSubmit={submit}>
       <h3 id="cvp-inputs-title">{t("cvp.inputs")}</h3>
@@ -60,15 +66,7 @@ export function CvpInputsCard({
         <button type="submit" className="btn btn-primary" disabled={pending}>
           {pending ? t("cvp.calculating") : t("cvp.calculate")}
         </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={pending}
-          onClick={() => {
-            setInputs(ma1Inputs);
-            calculate(ma1Inputs);
-          }}
-        >
+        <button type="button" className="btn btn-secondary" disabled={pending} onClick={loadSample}>
           {t("cvp.sample")}
         </button>
       </div>

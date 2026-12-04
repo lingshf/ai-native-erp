@@ -69,17 +69,19 @@ it("labels no journal or draft written by the legacy import", async (t) => {
 
 it("labels no journal the teaching-sample generator posts", async () => {
   const { call, filename } = await startTextbookApiAt();
-  const { company } = await call("POST", "/api/v1/demo/textbook", {});
-  const page = await call(
-    "GET",
-    `/api/v1/journals?company=${company.code}&status=posted&limit=100`,
-  );
-  expect(page.items.length).toBeGreaterThan(0);
-  expect(page.items.map((item: { aiFilled: boolean }) => item.aiFilled)).not.toContain(true);
-  const { entry } = await call(
-    "GET",
-    `/api/v1/journals/${page.items[0].id}?company=${company.code}`,
-  );
-  expect(entry.aiFilled).toBe(false);
+  const { companies } = await call("POST", "/api/v1/demo/textbook", {});
+  for (const { company } of companies) {
+    const page = await call(
+      "GET",
+      `/api/v1/journals?company=${company.code}&status=posted&limit=100`,
+    );
+    expect(page.items.length).toBeGreaterThan(0);
+    expect(page.items.map((item: { aiFilled: boolean }) => item.aiFilled)).not.toContain(true);
+    const { entry } = await call(
+      "GET",
+      `/api/v1/journals/${page.items[0].id}?company=${company.code}`,
+    );
+    expect(entry.aiFilled).toBe(false);
+  }
   expectNoLabels(filename);
 }, 30_000);

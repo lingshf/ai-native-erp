@@ -139,12 +139,17 @@ export async function createSampleCompany(
 type DimensionLine = TextbookLine & { readonly dimensions?: Readonly<Record<string, string>> };
 type PostedStep = Omit<TextbookJournalStep, "lines"> & { readonly lines: readonly DimensionLine[] };
 
-/** Saves a step as a journal draft, previews it and confirms the previewed fingerprint. */
-export function postStep(call: Call, company: string, step: PostedStep) {
+/** Saves a step as a journal draft (source ref `sourceRef`), previews it and confirms it. */
+export function postStep(
+  call: Call,
+  company: string,
+  step: PostedStep,
+  sourceRef = `TEXTBOOK:${step.id}`,
+) {
   return postDraft(call, company, {
     id: randomUUID(),
     revision: 0,
-    sourceRef: `TEXTBOOK:${step.id}`,
+    sourceRef,
     date: step.date,
     memo: step.description,
     kind: step.kind,

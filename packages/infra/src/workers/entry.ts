@@ -71,7 +71,14 @@ try {
     variance: new VarianceService(store, journals, journalTools),
     closing: new PeriodCloseService(store, journalTools),
     aiContext: new AiContextService(store),
-    textbook: new TextbookGeneratorService(store, masterData, journals, { id: randomUUID }),
+    textbook: new TextbookGeneratorService(
+      store,
+      {
+        ...{ masterData, journals, trade: new TradeMasterService(store), tradeDocs },
+        ...{ dimensions: new DimensionService(store), budgets: new BudgetService(store) },
+      },
+      { id: randomUUID },
+    ),
   };
   if (config.testGate && !config.writer) {
     const gate = new Int32Array(config.testGate);

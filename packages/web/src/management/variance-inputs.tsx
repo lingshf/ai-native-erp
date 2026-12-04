@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
 import type { VarianceInputsDto } from "@erp/core/contracts/variance";
+import { useSampleParam } from "./sample-param.ts";
 import type { VarianceText } from "./variance-labels.ts";
 
 /** Teaching sample MA-2 (FAMA-07), the same numbers as `@erp/core/textbook` `ma2StandardCost.inputs`. */
@@ -43,6 +44,11 @@ export function VarianceInputsCard({
     event.preventDefault();
     calculate(inputs);
   }
+  function loadSample() {
+    setInputs(ma2Inputs);
+    calculate(ma2Inputs);
+  }
+  useSampleParam("MA-2", loadSample);
   return (
     <form className="variance-inputs" aria-label={t("variance.title")} onSubmit={submit}>
       <div className="variance-cards">
@@ -81,15 +87,7 @@ export function VarianceInputsCard({
         <button type="submit" className="btn btn-primary" disabled={pending}>
           {pending ? t("variance.calculating") : t("variance.calculate")}
         </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={pending}
-          onClick={() => {
-            setInputs(ma2Inputs);
-            calculate(ma2Inputs);
-          }}
-        >
+        <button type="button" className="btn btn-secondary" disabled={pending} onClick={loadSample}>
           {t("variance.sample")}
         </button>
       </div>

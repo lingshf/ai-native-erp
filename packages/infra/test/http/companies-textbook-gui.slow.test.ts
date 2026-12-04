@@ -1,17 +1,24 @@
 // FAMA-02b AC2–AC3 (D842, D848): the companies page in real Chrome over a real demo-AI server.
 // A sandbox company created in the form opens with the resident banner, which follows it to other
-// pages; a repeated code shows the server's conflict. One click generates TB01, whose FA-1 sample
-// has "✦ 让 AI 讲解这个例子": the scripted answer comes back for exactly the scenario scope. Posting
-// fails for TB02 after it was created (D856 ⑪): the page names TB02, which stays in the list.
+// pages; a repeated code shows the server's conflict. One click generates TB01–TB03 (FAMA-09,
+// D880), whose FA-1 row has "✦ 讲解这个例子": the scripted answer comes back for exactly the
+// scenario scope. FAMA-09: the list has all seven samples, FA-2's explanation quotes its figures,
+// MA-1 and MA-2 open prefilled and calculated, and none of it writes (all-table hash and
+// PRAGMA data_version, D859; the generation is the positive control). Posting fails for TB08
+// after it was created (D856 ⑪): the page names TB08, which stays in the list.
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { MasterDataService } from "@erp/core/application";
+import { ma1Cvp, ma2StandardCost } from "@erp/core/textbook";
 import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
+import { cvpZh } from "../../../web/src/management/cvp-labels.ts";
+import { varianceZh } from "../../../web/src/management/variance-labels.ts";
 import { companyZh } from "../../../web/src/ui/company-labels.ts";
 import { button, type Phase, runCase, visible } from "../support/business-events-gui.ts";
+import { snapshotCompanyDb, watchCommits } from "../support/company-db-snapshot.ts";
 import { migrateFile } from "../support/textbook-http.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
@@ -23,11 +30,13 @@ const harness = guiHarness(phase, log);
 const servers: Server[] = [];
 const text = interpretLabels.zh;
 const BANNER = "演示 / 练习数据，不是真实账务";
+const EXPLAIN = `✦ ${companyZh["tb.explain"]}`;
+let filename = "";
 let address = "";
 
 beforeAll(async () => {
   const started = performance.now();
-  const filename = join(harness.directory, "companies.sqlite");
+  filename = join(harness.directory, "companies.sqlite");
   await migrateFile(filename);
   const store = createMasterDataStore({ filename });
   try {
@@ -36,7 +45,7 @@ beforeAll(async () => {
     await store.close();
   }
   vi.stubEnv("AI_PROVIDER", "demo");
-  address = await (await serveFile(harness.webRoot, servers, filename, "TB02")).listen();
+  address = await (await serveFile(harness.webRoot, servers, filename, "TB08")).listen();
   phase("database", started);
 }, 60_000);
 afterAll(async () => {
@@ -52,6 +61,37 @@ async function createCompany(page: Page, code: string, name: string, sandbox: bo
   await page.getByLabel(companyZh["co.name"], { exact: true }).fill(name);
   if (sandbox) await page.getByLabel(companyZh["co.sandboxField"]).check();
   await button(page, companyZh["co.create"]).click();
+}
+
+const samples = (page: Page) => page.getByRole("table", { name: companyZh["tb.list"] });
+const sampleRow = (page: Page, id: string) =>
+  samples(page)
+    .getByRole("row")
+    .filter({ has: page.getByRole("rowheader", { name: new RegExp(`^${id} ·`, "u") }) });
+const hostLink = (page: Page, id: string, code: string) =>
+  sampleRow(page, id).getByRole("link", { name: code, exact: true });
+const generatedText = (list: string) => companyZh["tb.generated"].replace("{list}", list);
+const generatedList = (first: number) => {
+  const code = (n: number) => `TB${String(n).padStart(2, "0")}`;
+  return `${code(first)}（FA-1、FA-3、MA-4）、${code(first + 1)}（FA-2）、${code(first + 2)}（MA-3）`;
+};
+
+/** Opens the ✦ panel for `row` and sends the demo request; returns the panel and the body sent. */
+async function explain(page: Page, row: Locator) {
+  await button(row, EXPLAIN).click();
+  const panel = page.getByRole("complementary", { name: text.title, exact: true });
+  await visible(panel.getByText(aiStatusLabels.zh.demo).first());
+  await visible(panel.getByText(text.scopes.scenario.summary));
+  const [sent] = await Promise.all([
+    page.waitForRequest((request) => request.url().endsWith("/api/v1/ai/interpret")),
+    button(panel, `✦ ${text.demoSend}`).click(),
+  ]);
+  return { panel, answer: panel.getByRole("article"), sent: sent.postDataJSON() };
+}
+
+async function expectInputs(page: Page, prefix: string, inputs: Readonly<Record<string, string>>) {
+  for (const [key, value] of Object.entries(inputs))
+    assert.equal(await page.locator(`#${prefix}-${key}`).inputValue(), value, key);
 }
 
 test("a sandbox company opens with the banner on every page; a repeated code shows the conflict", async () => {
@@ -76,45 +116,91 @@ test("a sandbox company opens with the banner on every page; a repeated code sho
   });
 }, 60_000);
 
-test("generate TB01, then AI explains FA-1 with the scenario scope in demo mode", async () => {
+test("generate TB01–TB03, then AI explains FA-1 with the scenario scope in demo mode", async () => {
   await runCase(zhRed("companies-textbook"), async (page) => {
     await page.goto(`${address}/#/companies`);
     await button(page, companyZh["tb.generate"]).click();
-    const samples = page.getByRole("region", { name: "TB01 · 教学样例" });
-    await visible(samples);
+    await visible(page.getByRole("status").getByText(generatedText(generatedList(1))));
+    await visible(hostLink(page, "FA-1", "TB01"));
     await visible(page.getByText(BANNER));
-    await button(samples, `✦ ${companyZh["tb.explain"]}`).click();
-    const panel = page.getByRole("complementary", { name: text.title, exact: true });
-    await visible(panel.getByText(aiStatusLabels.zh.demo).first());
-    await visible(panel.getByText(text.scopes.scenario.summary));
-    const [sent] = await Promise.all([
-      page.waitForRequest((request) => request.url().endsWith("/api/v1/ai/interpret")),
-      button(panel, `✦ ${text.demoSend}`).click(),
-    ]);
-    assert.deepEqual(sent.postDataJSON(), {
+    const { answer, sent } = await explain(page, sampleRow(page, "FA-1"));
+    assert.deepEqual(sent, {
       company: "TB01",
       month: "2026-01",
       scope: { kind: "scenario", sample: "FA-1" },
       teaching: false,
       language: "zh",
     });
-    const answer = panel.getByRole("article");
     await visible(answer.getByText(/^演示讲解/u));
     await visible(answer.getByText(text.boundary));
   });
 }, 60_000);
 
-test("a generation that fails after creating TB02 names it; the next click creates TB03", async () => {
+test("FAMA-09: seven samples; FA-2 explained, MA-1 and MA-2 open prefilled; no writes", async () => {
+  await runCase(zhRed("companies-textbook-all"), async (page) => {
+    const commits = watchCommits(filename);
+    try {
+      const state = () => ({ hash: snapshotCompanyDb(filename).hash, commits: commits.version() });
+      await page.goto(`${address}/#/companies`);
+      await visible(hostLink(page, "MA-3", "TB03"));
+      const before = state();
+      await button(page, companyZh["tb.generate"]).click();
+      await visible(page.getByRole("status").getByText(generatedText(generatedList(4))));
+      const generated = state();
+      assert.notEqual(generated.hash, before.hash);
+      assert.notEqual(generated.commits, before.commits);
+      assert.equal(await samples(page).getByRole("row").count(), 1 + 7);
+      for (const [id, code] of [
+        ["FA-1", "TB04"],
+        ["FA-2", "TB05"],
+        ["FA-3", "TB04"],
+        ["MA-3", "TB06"],
+        ["MA-4", "TB04"],
+      ])
+        await visible(hostLink(page, id, code));
+
+      const { panel, answer, sent } = await explain(page, sampleRow(page, "FA-2"));
+      assert.deepEqual(sent.scope, { kind: "scenario", sample: "FA-2" });
+      assert.equal(sent.company, "TB05");
+      await visible(answer.getByText(/1,120\.00/u).first());
+      await button(panel, text.collapse).click();
+
+      await page.goto(`${address}/#/companies?company=TB04`);
+      await sampleRow(page, "MA-1").getByRole("link", { name: "打开 MA-1" }).click();
+      await visible(page.getByRole("table", { name: cvpZh["cvp.result"] }));
+      assert.match(page.url(), /#\/management\/cvp\?company=TB04$/u);
+      await expectInputs(page, "cvp", ma1Cvp.inputs);
+
+      await page.goto(`${address}/#/companies?company=TB04`);
+      await sampleRow(page, "MA-2").getByRole("link", { name: "打开 MA-2" }).click();
+      await visible(page.getByRole("table", { name: varianceZh["variance.result"] }));
+      assert.match(page.url(), /#\/management\/variance\?company=TB04$/u);
+      await expectInputs(page, "variance", ma2StandardCost.inputs);
+      await page.reload();
+      await visible(page.locator("#variance-units"));
+      assert.equal(
+        await page.getByRole("table", { name: varianceZh["variance.result"] }).count(),
+        0,
+      );
+      assert.deepEqual(state(), generated);
+    } finally {
+      commits.close();
+    }
+  });
+}, 90_000);
+
+test("a generation that fails after creating TB08 names it; the next click creates TB09", async () => {
   await runCase(zhRed("companies-textbook-incomplete"), async (page) => {
     await page.goto(`${address}/#/companies`);
-    await visible(page.getByRole("region", { name: "TB01 · 教学样例" }));
+    await visible(hostLink(page, "FA-1", "TB04"));
     await button(page, companyZh["tb.generate"]).click();
-    const incomplete = companyZh["tb.incomplete"].replace("{code}", "TB02");
+    const incomplete = companyZh["tb.incomplete"].replace("{code}", "TB08");
     await visible(page.getByRole("alert").getByText(incomplete));
-    await visible(page.getByRole("region", { name: "TB02 · 教学样例" }));
-    await visible(page.getByRole("table", { name: companyZh["co.list"] }).getByText("TB02"));
+    await visible(hostLink(page, "FA-1", "TB07"));
+    await visible(page.getByRole("table", { name: companyZh["co.list"] }).getByText("TB08"));
     await button(page, companyZh["tb.generate"]).click();
-    await visible(page.getByRole("region", { name: "TB03 · 教学样例" }));
+    await visible(page.getByRole("status").getByText(generatedText(generatedList(9))));
+    await visible(hostLink(page, "FA-1", "TB09"));
     assert.equal(await page.getByText(incomplete).count(), 0);
   });
 }, 60_000);

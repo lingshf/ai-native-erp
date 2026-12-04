@@ -29,8 +29,9 @@ export function useTextbookCatalogue() {
 }
 
 /**
- * FAMA-02b (D842): creates the next teaching-sample company TBnn, then re-reads the companies, also
- * after a failure, which may leave an incomplete sandbox company behind (D856 ⑪).
+ * FAMA-02b (D842), FAMA-09 (D880): creates the next three teaching-sample companies, then re-reads
+ * the companies and which samples they host, also after a failure, which may leave completed and
+ * incomplete sandbox companies behind (D856 ⑪).
  */
 export function useGenerateTextbook() {
   const client = useQueryClient();
@@ -40,7 +41,11 @@ export function useGenerateTextbook() {
         method: "POST",
         body: {},
       }),
-    onSettled: () => client.invalidateQueries({ queryKey: ["companies"] }),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: ["companies"] }),
+        client.invalidateQueries({ queryKey: ["demo-textbook"] }),
+      ]),
   });
 }
 
