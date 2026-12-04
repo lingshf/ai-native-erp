@@ -240,7 +240,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D208 | 提及 | | [docs/demo/v0.6.0/run-through.md](../docs/demo/v0.6.0/run-through.md)；[docs/demo/v0.7.0/run-through.md](../docs/demo/v0.7.0/run-through.md) |
 | D209 | 无 | | |
 | D210 | 无 | | |
-| D211 | 无 | | |
+| D211 | 提及 | | [docs/demo/v0.26.0/run-through.md](../docs/demo/v0.26.0/run-through.md) |
 | D212 | 无 | | |
 | D213 | 无 | | |
 | D214 | 无 | | |
