@@ -1,0 +1,99 @@
+name: Bench ABAB
+
+# PERF-AGE write-overhead ABAB on GitHub-hosted runners (D873, D874 ⑤, D882). Runs only when the
+# `bench-abab` label is added to a pull request, so it is outside the PR CI ≤10 minute budget.
+# Each pair job checks out base and the exact PR head on one runner and runs base, then head;
+# the judge takes the first six valid pairs in pair order (at most ten pairs are run).
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-abab-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  ERP_ABAB_BASE_SHA: 5a4d349d7d56165c100383d34433554dd837c0a2
+  ERP_ABAB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+jobs:
+  pair:
+    if: github.event.label.name == 'bench-abab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.ERP_ABAB_HEAD_SHA }}
+          path: head
+          fetch-depth: 1
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.ERP_ABAB_BASE_SHA }}
+          path: base
+          fetch-depth: 1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+          cache: npm
+          cache-dependency-path: |
+            head/package-lock.json
+            base/package-lock.json
+      - name: Install head dependencies
+        working-directory: head
+        run: npm ci --no-audit --no-fund
+      - name: Install base dependencies
+        working-directory: base
+        run: npm ci --no-audit --no-fund
+      - name: ABAB pair ${{ matrix.pair }} (base, then head, CPU sampled every second)
+        run: node head/packages/infra/bench/abab-pair.ts ${{ matrix.pair }} abab/pair-${{ matrix.pair }}
+        env:
+          ERP_ABAB_BASE_ROOT: base
+          ERP_ABAB_HEAD_ROOT: head
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: abab-pair-${{ matrix.pair }}
+          path: abab/pair-${{ matrix.pair }}
+          retention-days: 30
+          if-no-files-found: error
+
+  judge:
+    needs: pair
+    if: always() && github.event.label.name == 'bench-abab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.ERP_ABAB_HEAD_SHA }}
+          fetch-depth: 1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: abab-pair-*
+          path: abab
+      - name: Judge (D873 ③, D874 ⑤)
+        run: node packages/infra/bench/abab-judge.ts abab abab/judgement.md
+        env:
+          ERP_ABAB_RUN: run ${{ github.run_id }} attempt ${{ github.run_attempt }}
+      - name: Job summary
+        if: always()
+        run: cat abab/judgement.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: abab-judgement
+          path: abab/judgement.md
+          retention-days: 30
+          if-no-files-found: error

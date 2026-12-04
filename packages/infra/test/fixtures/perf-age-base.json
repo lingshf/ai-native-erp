@@ -1,0 +1,927 @@
+{
+  "base": "5a4d349d7d56165c100383d34433554dd837c0a2",
+  "columns": {
+    "open_items": [
+      "company_id",
+      "item_id",
+      "side",
+      "party_id",
+      "control_account",
+      "dimensions",
+      "currency",
+      "accounting_date",
+      "document_date",
+      "due_date",
+      "discount_date",
+      "gross_minor",
+      "net_minor",
+      "tax_minor",
+      "remaining_gross_minor",
+      "remaining_net_minor",
+      "remaining_tax_minor",
+      "status",
+      "revision"
+    ],
+    "settlements": [
+      "company_id",
+      "settlement_id",
+      "item_id",
+      "side",
+      "accounting_date",
+      "applied_gross_minor",
+      "applied_net_minor",
+      "applied_tax_minor",
+      "discount_minor",
+      "receipt_key",
+      "journal_id",
+      "recorded_at"
+    ],
+    "trade_actions": [
+      "sequence",
+      "company_id",
+      "action_id",
+      "kind",
+      "related_id",
+      "accounting_date",
+      "receipt_key",
+      "command_hash",
+      "record"
+    ],
+    "trade_action_items": ["company_id", "action_id", "item_id"]
+  },
+  "hashes": {
+    "open_items": [
+      "34d9e518b98ce50494c65ed328cf8ef592d69ec558fe83efd0966068b105d41d",
+      "3de23c55c622d81a2215ca221bfe369b11a018c397942ab500ea39a085d2d48b",
+      "411d63f2838437bcb077a28dd16700d87707531cf242d36cfc71b63c5fcfaa85",
+      "66c3824197f758ad668acb3bda12a002b9a3e6325c913a20abb80c25ef6cf707",
+      "6975cd46fd1b0018a1ece1d4738cef74a679d497a720bf4790334e96aaa09e9b",
+      "7db67402ae40befd6ddbe6041b1ade18d03feb8591a9211f39c9290058693e98",
+      "7dd8a4a03c8825705d4e638ba76388aaf546062026644756f79c2760a945f422",
+      "98d0b10a8a0db97ee0df0633f942e8ad7f3de53df995eba1fd1749b474c6c073",
+      "a72633ba2372b17fefe041fd863471096a503a50628585f6bcfec8c853cf3f5b",
+      "c69c702bbccc6f3a15f32c1f1f681d8b7d2c0c43fdb300450088e4cb2b00246d",
+      "de8727b2b1bd73c4a0c6892ddac4262f21562b7d8c53f67257e09169237cc10c",
+      "e0c17f5f7bd4af5533345e59c107e1aa4163e3d57d0e0ad15a1f1a2ed64d3d87",
+      "e3ca6bb8ece033f309f1d5294670693dd54a294d81f63fad45809c1f5c293d5c"
+    ],
+    "settlements": [
+      "46984120afd33bfc578eb670c0aa760b9377421b86919d18ae8ea49dfab29a03",
+      "5d35fe91607646739331cd5dd32523db059e65dbd288cdba1e88f7164135a1f3",
+      "86a11f742618e8c3493be77353bbf90150a38fb80624ede73ee2eac5347f6fb2",
+      "c30578f543ed9ec5cd6e0d08d3cff33be1c41d72454873011320494f9e921e92",
+      "ef91942420ddf86cda3846ff50529457e33099452561117d0a764ec345d0cbee"
+    ],
+    "trade_actions": [
+      "0c8fa6b53e3a56e6ee2a3a48d2677a9973db14ac78164cbf71b09c0383b2151c",
+      "1447eeba1507d5448d9c0058a0625bb6f3dd9211122cef3f1dfa2684cd9dac4e",
+      "1f082d6003f05e158b94fc7ffc3dbf6b4196a95ee8a8018ab7dff98d22c77ec8",
+      "81e9e1198e08951fc20dd4401696f337bbe512ca16d399e4e0dc90a7e4174e2b",
+      "adfd61e7cddcacc54f8e3ae10b91cf7247525660371d3e11261fad0f1958014b",
+      "b20a89ef320fc04e3f345395cbcb3150457a148c4d455c9838b2a01411bc3833"
+    ],
+    "trade_action_items": [
+      "0583efe203d2c2ba1a893dfcc0760011db09150de39b7a224122c6609d20a14e",
+      "28cc89dc5796448b50f4364a4973f8adae5256472a0de9421d58917ee4be3762",
+      "3156bdde876ea07e310f0b1db162db2a66cf0fe5232e9dc4ddba69b84fa52d96",
+      "3ab5b6a33f2d116841f6ab7a14e1a476993009c25c5bc2916aec2aff92f5e413",
+      "409ce4ef8de2e9ca938027e06499c5633d291ce233e3edde7c48ee89290c15b1",
+      "8ca35cb61c07d7ea7548bc4327534d5422397daabdab9934e25a2759b9523aca",
+      "98263bd93a0d26ab5278fe27520234b5c1b183a84b882b88b99e2c0eae6acf93",
+      "ca4b3ea7dfa6c5c55d5e796a2688ee8fc2baba205e500c7036b60944918e9210",
+      "e20947612e76f74ae9ad58ff355bd91ed919ba5f34c74b1b28b89be97bf64296"
+    ]
+  },
+  "reads": {
+    "DEFAULT 2026-01-31": [],
+    "DEFAULT 2026-02-28": [],
+    "DEFAULT 2026-03-31": [],
+    "DEFAULT 2026-04-30": [],
+    "DEFAULT 2026-05-31": [],
+    "DEFAULT 2026-06-30": [],
+    "DEFAULT 2026-07-31": [
+      {
+        "item_id": "00000000-0000-4000-9000-000000002001",
+        "balance_gross": 36000,
+        "balance_net": 30000,
+        "balance_tax": 6000,
+        "historical_revision": 2,
+        "bucket": "notDue"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002003",
+        "balance_gross": 24000,
+        "balance_net": 20000,
+        "balance_tax": 4000,
+        "historical_revision": 1,
+        "bucket": "notDue"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002005",
+        "balance_gross": 36000,
+        "balance_net": 30000,
+        "balance_tax": 6000,
+        "historical_revision": 1,
+        "bucket": "notDue"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002007",
+        "balance_gross": 12000,
+        "balance_net": 10000,
+        "balance_tax": 2000,
+        "historical_revision": 1,
+        "bucket": "notDue"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002009",
+        "balance_gross": 12000,
+        "balance_net": 10000,
+        "balance_tax": 2000,
+        "historical_revision": 1,
+        "bucket": "notDue"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002011",
+        "balance_gross": 12000,
+        "balance_net": 10000,
+        "balance_tax": 2000,
+        "historical_revision": 1,
+        "bucket": null
+      }
+    ],
+    "DEFAULT 2026-08-31": [
+      {
+        "item_id": "00000000-0000-4000-9000-000000002001",
+        "balance_gross": 31000,
+        "balance_net": 25833,
+        "balance_tax": 5167,
+        "historical_revision": 3,
+        "bucket": "overdue31_60"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002003",
+        "balance_gross": 14000,
+        "balance_net": 11667,
+        "balance_tax": 2333,
+        "historical_revision": 2,
+        "bucket": "overdue1_30"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002005",
+        "balance_gross": 36000,
+        "balance_net": 30000,
+        "balance_tax": 6000,
+        "historical_revision": 1,
+        "bucket": "overdue1_30"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002007",
+        "balance_gross": 12000,
+        "balance_net": 10000,
+        "balance_tax": 2000,
+        "historical_revision": 1,
+        "bucket": "overdue1_30"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002009",
+        "balance_gross": 12000,
+        "balance_net": 10000,
+        "balance_tax": 2000,
+        "historical_revision": 1,
+        "bucket": "overdue1_30"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002011",
+        "balance_gross": 12000,
+        "balance_net": 10000,
+        "balance_tax": 2000,
+        "historical_revision": 1,
+        "bucket": null
+      }
+    ],
+    "DEFAULT 2026-09-30": [
+      {
+        "item_id": "00000000-0000-4000-9000-000000002001",
+        "balance_gross": 31000,
+        "balance_net": 25833,
+        "balance_tax": 5167,
+        "historical_revision": 3,
+        "bucket": "overdue61_90"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002003",
+        "balance_gross": 14000,
+        "balance_net": 11667,
+        "balance_tax": 2333,
+        "historical_revision": 2,
+        "bucket": "overdue31_60"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002005",
+        "balance_gross": 24000,
+        "balance_net": 20000,
+        "balance_tax": 4000,
+        "historical_revision": 2,
+        "bucket": "overdue31_60"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002007",
+        "balance_gross": 10000,
+        "balance_net": 8333,
+        "balance_tax": 1667,
+        "historical_revision": 2,
+        "bucket": "overdue31_60"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002009",
+        "balance_gross": 12000,
+        "balance_net": 10000,
+        "balance_tax": 2000,
+        "historical_revision": 1,
+        "bucket": "overdue31_60"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002011",
+        "balance_gross": 12000,
+        "balance_net": 10000,
+        "balance_tax": 2000,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002019",
+        "balance_gross": 1000,
+        "balance_net": 1000,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      }
+    ],
+    "DEFAULT 2026-10-31": [
+      {
+        "item_id": "00000000-0000-4000-9000-000000002001",
+        "balance_gross": 36000,
+        "balance_net": 30000,
+        "balance_tax": 6000,
+        "historical_revision": 4,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002003",
+        "balance_gross": 14000,
+        "balance_net": 11667,
+        "balance_tax": 2333,
+        "historical_revision": 2,
+        "bucket": "overdue61_90"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002005",
+        "balance_gross": 24000,
+        "balance_net": 20000,
+        "balance_tax": 4000,
+        "historical_revision": 2,
+        "bucket": "overdue61_90"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002007",
+        "balance_gross": 10000,
+        "balance_net": 8333,
+        "balance_tax": 1667,
+        "historical_revision": 2,
+        "bucket": "overdue61_90"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002009",
+        "balance_gross": 0,
+        "balance_net": 0,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue61_90"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002011",
+        "balance_gross": 12000,
+        "balance_net": 10000,
+        "balance_tax": 2000,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002019",
+        "balance_gross": 1000,
+        "balance_net": 1000,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      }
+    ],
+    "DEFAULT 9999-12-31": [
+      {
+        "item_id": "00000000-0000-4000-9000-000000002001",
+        "balance_gross": 36000,
+        "balance_net": 30000,
+        "balance_tax": 6000,
+        "historical_revision": 4,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002003",
+        "balance_gross": 14000,
+        "balance_net": 11667,
+        "balance_tax": 2333,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002005",
+        "balance_gross": 24000,
+        "balance_net": 20000,
+        "balance_tax": 4000,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002007",
+        "balance_gross": 10000,
+        "balance_net": 8333,
+        "balance_tax": 1667,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002009",
+        "balance_gross": 0,
+        "balance_net": 0,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002011",
+        "balance_gross": 12000,
+        "balance_net": 10000,
+        "balance_tax": 2000,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "00000000-0000-4000-9000-000000002019",
+        "balance_gross": 1000,
+        "balance_net": 1000,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      }
+    ],
+    "F 2026-01-31": [
+      {
+        "item_id": "4127aff2-022a-4736-82a6-42cf9e365eb5",
+        "balance_gross": 25,
+        "balance_net": 25,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "5b884642-a879-41ae-ba01-7974d192d33b",
+        "balance_gross": 0,
+        "balance_net": 0,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      },
+      {
+        "item_id": "7388eef4-9b8b-4e69-8d9c-98a35e7089c4",
+        "balance_gross": 100,
+        "balance_net": 100,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "8372d0bd-1a9c-4046-ae16-f926181a8963",
+        "balance_gross": 30,
+        "balance_net": 30,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "notDue"
+      },
+      {
+        "item_id": "ada83490-5dc8-4c3f-9d08-3c95b89cd16a",
+        "balance_gross": 70,
+        "balance_net": 70,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "notDue"
+      },
+      {
+        "item_id": "ba1002df-d16c-4a4c-8faa-5e2ba9cc1a86",
+        "balance_gross": 50,
+        "balance_net": 50,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "notDue"
+      }
+    ],
+    "F 2026-02-28": [
+      {
+        "item_id": "4127aff2-022a-4736-82a6-42cf9e365eb5",
+        "balance_gross": 25,
+        "balance_net": 25,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "5b884642-a879-41ae-ba01-7974d192d33b",
+        "balance_gross": 0,
+        "balance_net": 0,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      },
+      {
+        "item_id": "7388eef4-9b8b-4e69-8d9c-98a35e7089c4",
+        "balance_gross": 100,
+        "balance_net": 100,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "8372d0bd-1a9c-4046-ae16-f926181a8963",
+        "balance_gross": 30,
+        "balance_net": 30,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue1_30"
+      },
+      {
+        "item_id": "ada83490-5dc8-4c3f-9d08-3c95b89cd16a",
+        "balance_gross": 70,
+        "balance_net": 70,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue1_30"
+      },
+      {
+        "item_id": "ba1002df-d16c-4a4c-8faa-5e2ba9cc1a86",
+        "balance_gross": 50,
+        "balance_net": 50,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue1_30"
+      }
+    ],
+    "F 2026-03-31": [
+      {
+        "item_id": "4127aff2-022a-4736-82a6-42cf9e365eb5",
+        "balance_gross": 25,
+        "balance_net": 25,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "5b884642-a879-41ae-ba01-7974d192d33b",
+        "balance_gross": 0,
+        "balance_net": 0,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      },
+      {
+        "item_id": "7388eef4-9b8b-4e69-8d9c-98a35e7089c4",
+        "balance_gross": 100,
+        "balance_net": 100,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "8372d0bd-1a9c-4046-ae16-f926181a8963",
+        "balance_gross": 30,
+        "balance_net": 30,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue31_60"
+      },
+      {
+        "item_id": "ada83490-5dc8-4c3f-9d08-3c95b89cd16a",
+        "balance_gross": 70,
+        "balance_net": 70,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue31_60"
+      },
+      {
+        "item_id": "ba1002df-d16c-4a4c-8faa-5e2ba9cc1a86",
+        "balance_gross": 50,
+        "balance_net": 50,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue31_60"
+      }
+    ],
+    "F 2026-04-30": [
+      {
+        "item_id": "4127aff2-022a-4736-82a6-42cf9e365eb5",
+        "balance_gross": 25,
+        "balance_net": 25,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "5b884642-a879-41ae-ba01-7974d192d33b",
+        "balance_gross": 0,
+        "balance_net": 0,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      },
+      {
+        "item_id": "7388eef4-9b8b-4e69-8d9c-98a35e7089c4",
+        "balance_gross": 100,
+        "balance_net": 100,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "8372d0bd-1a9c-4046-ae16-f926181a8963",
+        "balance_gross": 30,
+        "balance_net": 30,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue61_90"
+      },
+      {
+        "item_id": "ada83490-5dc8-4c3f-9d08-3c95b89cd16a",
+        "balance_gross": 70,
+        "balance_net": 70,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue61_90"
+      },
+      {
+        "item_id": "ba1002df-d16c-4a4c-8faa-5e2ba9cc1a86",
+        "balance_gross": 50,
+        "balance_net": 50,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue61_90"
+      }
+    ],
+    "F 2026-05-31": [
+      {
+        "item_id": "4127aff2-022a-4736-82a6-42cf9e365eb5",
+        "balance_gross": 25,
+        "balance_net": 25,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "5b884642-a879-41ae-ba01-7974d192d33b",
+        "balance_gross": 0,
+        "balance_net": 0,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      },
+      {
+        "item_id": "7388eef4-9b8b-4e69-8d9c-98a35e7089c4",
+        "balance_gross": 100,
+        "balance_net": 100,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "8372d0bd-1a9c-4046-ae16-f926181a8963",
+        "balance_gross": 30,
+        "balance_net": 30,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ada83490-5dc8-4c3f-9d08-3c95b89cd16a",
+        "balance_gross": 70,
+        "balance_net": 70,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ba1002df-d16c-4a4c-8faa-5e2ba9cc1a86",
+        "balance_gross": 50,
+        "balance_net": 50,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      }
+    ],
+    "F 2026-06-30": [
+      {
+        "item_id": "4127aff2-022a-4736-82a6-42cf9e365eb5",
+        "balance_gross": 25,
+        "balance_net": 25,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "5b884642-a879-41ae-ba01-7974d192d33b",
+        "balance_gross": 0,
+        "balance_net": 0,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      },
+      {
+        "item_id": "7388eef4-9b8b-4e69-8d9c-98a35e7089c4",
+        "balance_gross": 100,
+        "balance_net": 100,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "8372d0bd-1a9c-4046-ae16-f926181a8963",
+        "balance_gross": 30,
+        "balance_net": 30,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ada83490-5dc8-4c3f-9d08-3c95b89cd16a",
+        "balance_gross": 70,
+        "balance_net": 70,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ba1002df-d16c-4a4c-8faa-5e2ba9cc1a86",
+        "balance_gross": 50,
+        "balance_net": 50,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      }
+    ],
+    "F 2026-07-31": [
+      {
+        "item_id": "4127aff2-022a-4736-82a6-42cf9e365eb5",
+        "balance_gross": 25,
+        "balance_net": 25,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "5b884642-a879-41ae-ba01-7974d192d33b",
+        "balance_gross": 0,
+        "balance_net": 0,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      },
+      {
+        "item_id": "7388eef4-9b8b-4e69-8d9c-98a35e7089c4",
+        "balance_gross": 100,
+        "balance_net": 100,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "8372d0bd-1a9c-4046-ae16-f926181a8963",
+        "balance_gross": 30,
+        "balance_net": 30,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ada83490-5dc8-4c3f-9d08-3c95b89cd16a",
+        "balance_gross": 70,
+        "balance_net": 70,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ba1002df-d16c-4a4c-8faa-5e2ba9cc1a86",
+        "balance_gross": 50,
+        "balance_net": 50,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      }
+    ],
+    "F 2026-08-31": [
+      {
+        "item_id": "4127aff2-022a-4736-82a6-42cf9e365eb5",
+        "balance_gross": 25,
+        "balance_net": 25,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "5b884642-a879-41ae-ba01-7974d192d33b",
+        "balance_gross": 0,
+        "balance_net": 0,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      },
+      {
+        "item_id": "7388eef4-9b8b-4e69-8d9c-98a35e7089c4",
+        "balance_gross": 100,
+        "balance_net": 100,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "8372d0bd-1a9c-4046-ae16-f926181a8963",
+        "balance_gross": 30,
+        "balance_net": 30,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ada83490-5dc8-4c3f-9d08-3c95b89cd16a",
+        "balance_gross": 70,
+        "balance_net": 70,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ba1002df-d16c-4a4c-8faa-5e2ba9cc1a86",
+        "balance_gross": 50,
+        "balance_net": 50,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      }
+    ],
+    "F 2026-09-30": [
+      {
+        "item_id": "4127aff2-022a-4736-82a6-42cf9e365eb5",
+        "balance_gross": 25,
+        "balance_net": 25,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "5b884642-a879-41ae-ba01-7974d192d33b",
+        "balance_gross": 0,
+        "balance_net": 0,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      },
+      {
+        "item_id": "7388eef4-9b8b-4e69-8d9c-98a35e7089c4",
+        "balance_gross": 100,
+        "balance_net": 100,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "8372d0bd-1a9c-4046-ae16-f926181a8963",
+        "balance_gross": 30,
+        "balance_net": 30,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ada83490-5dc8-4c3f-9d08-3c95b89cd16a",
+        "balance_gross": 70,
+        "balance_net": 70,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ba1002df-d16c-4a4c-8faa-5e2ba9cc1a86",
+        "balance_gross": 50,
+        "balance_net": 50,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      }
+    ],
+    "F 2026-10-31": [
+      {
+        "item_id": "4127aff2-022a-4736-82a6-42cf9e365eb5",
+        "balance_gross": 25,
+        "balance_net": 25,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "5b884642-a879-41ae-ba01-7974d192d33b",
+        "balance_gross": 0,
+        "balance_net": 0,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      },
+      {
+        "item_id": "7388eef4-9b8b-4e69-8d9c-98a35e7089c4",
+        "balance_gross": 100,
+        "balance_net": 100,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "8372d0bd-1a9c-4046-ae16-f926181a8963",
+        "balance_gross": 30,
+        "balance_net": 30,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ada83490-5dc8-4c3f-9d08-3c95b89cd16a",
+        "balance_gross": 70,
+        "balance_net": 70,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ba1002df-d16c-4a4c-8faa-5e2ba9cc1a86",
+        "balance_gross": 50,
+        "balance_net": 50,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      }
+    ],
+    "F 9999-12-31": [
+      {
+        "item_id": "4127aff2-022a-4736-82a6-42cf9e365eb5",
+        "balance_gross": 25,
+        "balance_net": 25,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "5b884642-a879-41ae-ba01-7974d192d33b",
+        "balance_gross": 0,
+        "balance_net": 0,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": null
+      },
+      {
+        "item_id": "7388eef4-9b8b-4e69-8d9c-98a35e7089c4",
+        "balance_gross": 100,
+        "balance_net": 100,
+        "balance_tax": 0,
+        "historical_revision": 1,
+        "bucket": null
+      },
+      {
+        "item_id": "8372d0bd-1a9c-4046-ae16-f926181a8963",
+        "balance_gross": 30,
+        "balance_net": 30,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ada83490-5dc8-4c3f-9d08-3c95b89cd16a",
+        "balance_gross": 70,
+        "balance_net": 70,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      },
+      {
+        "item_id": "ba1002df-d16c-4a4c-8faa-5e2ba9cc1a86",
+        "balance_gross": 50,
+        "balance_net": 50,
+        "balance_tax": 0,
+        "historical_revision": 2,
+        "bucket": "overdue91Plus"
+      }
+    ]
+  }
+}

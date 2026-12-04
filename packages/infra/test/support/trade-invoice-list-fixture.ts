@@ -268,6 +268,12 @@ export function copyLedgerRows(source: string, target: string): void {
         assert.ok(failed.length < pending.length, `cannot copy ${failed.join(", ")}`);
         pending = failed;
       }
+      // PERF-AGE: rows retried after the cache was copied added to it again through its triggers;
+      // the cache is derived, so the source's rows replace whatever the copy left there.
+      for (const table of tables.filter((name) => name === "open_item_month_balances"))
+        db.exec(
+          `DELETE FROM main."${table}"; INSERT INTO main."${table}" SELECT * FROM src."${table}"`,
+        );
     })();
     for (const [table, list] of columns) assertSameRows(db, table, list);
     db.exec("DETACH DATABASE src");

@@ -1,5 +1,5 @@
 import type { TradeReportingRepository } from "@erp/core/application";
-import { assertFxItemSources } from "./fx-amounts-reads.ts";
+import { assertFxItemSources, assertFxSourcesCounted } from "./fx-amounts-reads.ts";
 import { projection } from "./trade-reporting-projection.ts";
 import { ageingTotalsSql, tradeAgeingRepository } from "./trade-reporting-ageing.ts";
 import { tradeReconciliationRepository } from "./trade-reporting-reconciliation.ts";
@@ -21,8 +21,6 @@ export function tradeReportingRepository(db: Pick<Connection, "query">): TradeRe
       return [row.journals, row.actions, row.settlements].map(integer).join(":");
     },
     async tradeReport(company, scope, cutoff, ageingDate, query) {
-      // The whole scope, not just this page: the totals cover all of it.
-      await assertFxItemSources(db, company, cutoff, scope);
       const page = projection(company, scope, cutoff, ageingDate, {
         detail: true,
         where: "AND o.item_id>?",
@@ -32,8 +30,10 @@ export function tradeReportingRepository(db: Pick<Connection, "query">): TradeRe
         `${page.sql} SELECT * FROM aged WHERE balance_gross>0 ORDER BY item_id LIMIT ?`,
         [...page.values, query.limit + 1],
       );
-      const p = projection(company, scope, cutoff, ageingDate, { detail: false });
+      const p = projection(company, scope, cutoff, ageingDate, { detail: false, totals: true });
       const totals = await db.query(`${p.sql} ${ageingTotalsSql("aged")}`, p.values);
+      // The whole scope, not just this page: the totals cover all of it (D874).
+      await assertFxSourcesCounted(db, totals, company, cutoff, scope);
       const items = rows.slice(0, query.limit).map(item);
       return {
         items,

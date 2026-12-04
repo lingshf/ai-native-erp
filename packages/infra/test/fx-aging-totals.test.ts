@@ -7,6 +7,7 @@ import type { TradeReportQuery, TradeReportScope } from "@erp/core/domain";
 import { addSettlement, withRaw } from "./support/fx-amounts-fixture.ts";
 import { addRawCurrencies, addRawForeignItem } from "./support/fx-raw-currencies.ts";
 import { useInventoryLedger } from "./support/inventory-ledger.ts";
+import { expectOracleParity } from "./support/trade-ageing-parity.ts";
 import { fxActions } from "./support/fx-trade-actions.ts";
 import {
   company,
@@ -90,6 +91,7 @@ describe("FX-05 ageing totals by currency (D778)", () => {
     const second = await report({ limit: 1, cursor: nextCursor ?? "", snapshot });
     expect(second.items).not.toEqual(first.items);
     expect(second.totals).toEqual(first.totals);
+    await withRaw(ledger.filename, (db) => expect(expectOracleParity(db)).toBeGreaterThan(0));
   });
 
   it("returns one all-zero EUR group for an empty scope", async () => {
