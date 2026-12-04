@@ -78,3 +78,21 @@ flowchart TD
   D --> L[离开 有未保存修改]
   L --> M[确认后放弃]
 ```
+
+## 一键生成 7 个样例（FAMA-09，v0.26.0）
+
+```mermaid
+flowchart TD
+  A[一键生成教学样例公司] --> B[TBnn: FA-1 FA-3 MA-4]
+  A --> C[TBnn+1: FA-2]
+  A --> D[TBnn+2: MA-3]
+  B --> E{中途失败?}
+  C --> E
+  D --> E
+  E -- 是 --> F[列出已完成公司 再点从下一个继续]
+  E -- 否 --> G[7 行样例目录]
+  G --> H[✦ 讲解这个例子]
+  G --> I[MA-1 MA-2 打开 预填数字]
+```
+
+来源：#637；`core/src/textbook/catalogue.ts`。

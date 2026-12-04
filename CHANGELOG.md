@@ -6,6 +6,47 @@
 
 ## [Unreleased]
 
+## [0.26.0] - 待定
+
+> **草稿（RC1）**：未发布，无 tag，无 GitHub Release；发布日待授权后由日期 PR 填写。tag 目标按 D21 取本 RC PR 合并后的 squash 提交（该提交 main Full 为绿后才可打 tag）。
+>
+> **版本号**：minor（0.25.0 → 0.26.0）：Sprint S38 的新功能，无破坏性变更，无新迁移。范围起点是 v0.25.0 的 tag 目标 `2d4b97c1acaad9320f4f3b05e7f29bc2b54be8f0`（[#636](https://github.com/lingshf/ai-native-erp/pull/636)）；`git rev-list --first-parent --count v0.25.0..99e0fddea6b61feca5dfd21246e112a9cd77853e` 输出 `10`。
+>
+> **产品代码范围终点（基线）**固定为完整 SHA `99e0fddea6b61feca5dfd21246e112a9cd77853e`（[#645](https://github.com/lingshf/ai-native-erp/pull/645)，FX-14；该提交的 main Full 为绿，run [47412844960](https://github.com/lingshf/ai-native-erp/actions/runs/47412844960)）。本 RC PR 的 head 另行记录，两者不同。
+>
+> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status v0.25.0 99e0fddea6b61feca5dfd21246e112a9cd77853e -- packages/infra/migrations` 输出为空；已 migrate 到 035 的账套无需任何操作。没有依赖变化：同范围 `-- package.json package-lock.json packages/core/package.json` 输出为空。
+
+### Added（用户可见）
+
+**教学样例（FAMA-09、FAMA-10，D880、D883–D886、D891、D892；见[教学样例与公司](docs/user/teaching-samples.md)、[teaching-samples-flow](docs/flows/teaching-samples-flow.md)）**
+
+- “一键生成教学样例公司”现在一次生成 3 家沙盒公司，覆盖全部 7 个样例：TBnn（FA-1、FA-3、MA-4）、TBnn+1（FA-2）、TBnn+2（MA-3）；MA-1、MA-2 是计算器样例，“打开”跳到本量利 / 差异页并预填数字。公司页有 7 行样例目录和“✦ 讲解这个例子”。中途失败时列出已完成的公司，重试从下一个代码继续。升级前生成的公司仍只含 FA-1、FA-3、MA-4（FAMA-09，[#637](https://github.com/lingshf/ai-native-erp/pull/637)）。
+- 演示 AI 的解读不再是固定文字，引用当前页数字（按公司小数位），覆盖报表页、本量利、部门损益、预算与实际；仍带“演示”声明（FAMA-10，[#643](https://github.com/lingshf/ai-native-erp/pull/643)）。
+
+**AI 功能（AI-11、AI-12，D881、D887–D890、D891–D898；见 [AI 功能](docs/user/ai.md)、[ai-flow](docs/flows/ai-flow.md)）**
+
+AI 仍然只给候选或文字，不写业务数据。
+
+- 命令栏支持盘点：如“盘点：P 实盘 8 件”生成盘点表候选（盘点日取意图月末，显示账面数、实盘数、带符号差异；盘盈行提示补填盈余成本），“填入盘点（不提交）”跳到库存页盘点视图预填；覆盖草稿与离开页面都先确认。提交、审批、取消盘点仍返回“不支持”（AI-11，[#639](https://github.com/lingshf/ai-native-erp/pull/639)）。
+- 税结算页（选定税期后）与汇率重估页（展开某次运行）新增“✦ 解读”，只读（AI-12，[#644](https://github.com/lingshf/ai-native-erp/pull/644)）。
+
+### Fixed（用户可见）
+
+- **外币已实现损益方向**：服务端给每个未结项份额算出方向；应付按更高汇率付款现显示损失、一张收款核销两张发票（一赚一亏）不再相抵为 0、冲销收益现显示为损失；“已实现”指标拆成“已实现收益”“已实现损失”（取绝对值，为 0 的一侧隐藏，不显示净额）。旧结算在读取时补算方向，不写库；过账不变（FX-14，[#645](https://github.com/lingshf/ai-native-erp/pull/645)，E1–E12 凭证哈希与基线相同）。
+- 外币重估按币种合计的收益 / 损失符号修正（随 AI-12，[#644](https://github.com/lingshf/ai-native-erp/pull/644)，`fx-revaluation-runs.ts`）。
+
+### Changed
+
+- 账龄与首页“需要关注”：贸易报表聚合只读一次，首页提示查询改写，结果与改前相同（有 oracle 测试）；用户可见内容不变。Linux bench p95：账龄 441.8 → 385.8 ms，提示列表 604.1 → 327.8 ms（PERF-AGE-2，[#642](https://github.com/lingshf/ai-native-erp/pull/642)；测量对象与方法见其正文）。
+
+### Contract（面向调用方，附加式）
+
+- `ai-intent` 的问题项新增可选 `params`；新增 `count` 候选（[#639](https://github.com/lingshf/ai-native-erp/pull/639)）；`ai-interpret` 新增范围 `taxStatement`、`fxRevaluation`（[#644](https://github.com/lingshf/ai-native-erp/pull/644)）；`demo-textbook` 响应改为多公司（[#637](https://github.com/lingshf/ai-native-erp/pull/637)）；`trade-documents` 的每个 `fxItemShare` 新增必填 `realizedEffect`（[#645](https://github.com/lingshf/ai-native-erp/pull/645)）。路径：`git diff --name-only v0.25.0 99e0fdd -- packages/core/src/contracts` 列出 5 个文件（含 `openapi/demo-textbook.ts`）。
+
+### Docs / Design
+
+- 任务书与决策：D891–D896（[#641](https://github.com/lingshf/ai-native-erp/pull/641)）；PROC-11 模板条款与 FOCUS-03 可访问性待办（D900，[#646](https://github.com/lingshf/ai-native-erp/pull/646)）。v0.25.0 Demo 记录、Sprint 评审与回顾（[#638](https://github.com/lingshf/ai-native-erp/pull/638)）、发布日期（[#640](https://github.com/lingshf/ai-native-erp/pull/640)）。
+
 ## [0.25.0] - 2026-12-04
 
 > **已发布**：tag `v0.25.0`（annotated，tag 对象 `39d2c378cdb858832c272f8e68bc609a55b3237d`）打在 `2d4b97c1acaad9320f4f3b05e7f29bc2b54be8f0`（[#636](https://github.com/lingshf/ai-native-erp/pull/636) 的 squash 提交，位于 main；该提交的 main Full 为绿，run [47354063370](https://github.com/lingshf/ai-native-erp/actions/runs/47354063370)）。发布日 2026-12-04，[GitHub Release](https://github.com/lingshf/ai-native-erp/releases/tag/v0.25.0)。产品代码范围终点是 `af1fad7`，其后只有文档提交（D21）。
@@ -924,7 +965,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.25.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/lingshf/ai-native-erp/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/lingshf/ai-native-erp/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/lingshf/ai-native-erp/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/lingshf/ai-native-erp/compare/v0.22.0...v0.23.0
