@@ -1,8 +1,8 @@
 # Demo 脚本：v0.25.0 AI 功能（计划）
 
-> **状态：未运行。** 本文是 RC 阶段的计划；RC PR 合并后向协调者申请 D442 时段，拿到时段才能在本机运行 node、npm、应用或 Chrome。运行时按 [`docs/demo/TEMPLATE.md`](../TEMPLATE.md)：用 CI-05 依赖包（`demo-deps-windows` + `fetch-deps`，不执行 `npm ci`）、`slot-run`、临时演示账套、不同于 4173 及此前 Demo 的端口。结果与截图在实跑后补入 run-through。
+> **状态：已于 2026-12-04 在 D442 时段运行（部分覆盖）。** 在 `2d4b97c`（RC1 squash，产品代码范围同 `af1fad7`）上，用 CI-05 依赖包、临时账套、端口 4431、`AI_PROVIDER=demo` 运行，一次、无重试，退出码 0。**实跑的只有下表的步骤 1、2（仅候选，填入后的表单未拍到）、4、6、7（仅结账页）；其余步骤“仅对照代码，未实跑”。** 逐条结果、偏差与产物清单见 [run-through.md](run-through.md)（含：tool 工作树 `fetch-deps` exit=3 的已批准例外、capture 选择器修正、没有单独干跑）。
 >
-> 预期结果取自 [AI 功能](../../user/ai.md) 等用户文档，**以代码和测试为准**；未实跑前不声称任何结果。
+> 下表“预期”取自 [AI 功能](../../user/ai.md) 等用户文档，**以代码和测试为准**；以 run-through 记录的实测为准。
 
 ## 准备（时段内）
 
