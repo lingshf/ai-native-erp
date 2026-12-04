@@ -75,3 +75,4 @@ export type { TaxConfirmResult } from "./tax-settlement-replay.ts";
 export * from "./fx-revaluation.ts";
 export type * from "./fx-revaluation-repository.ts";
 export { assertNotRevalued } from "./fx-revaluation-guard.ts";
+export * from "./management-accounting/flexible-budget.ts";

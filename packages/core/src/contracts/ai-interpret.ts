@@ -40,6 +40,12 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   // run is the lines endpoint's 404.
   z.strictObject({ kind: z.literal("taxStatement") }),
   z.strictObject({ kind: z.literal("fxRevaluation"), runId: z.string().max(64) }),
+  // FAMA-12 (D903): light like cvp, and only inputs: a result beside them is a 400; the server
+  // accepts exactly the fourteen fields of contracts/flexible-budget.ts and recomputes.
+  z.strictObject({
+    kind: z.literal("flexibleBudget"),
+    inputs: z.record(z.string().max(40), z.string().max(40)),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

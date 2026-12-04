@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+import {
+  calculateFlexibleBudget,
+  flexibleBudgetInputKeys,
+  flexibleBudgetInputSchema,
+  type FlexibleBudgetInputs,
+} from "@erp/core/application";
+import { ma2StandardCost, ma5FlexibleBudget as ma5 } from "@erp/core/textbook";
+
+// FAMA-12 (MA-5, D903): the flexible budget and overhead variances, exactly.
+const inputs = ma5.inputs as FlexibleBudgetInputs;
+const result = (overrides: Partial<FlexibleBudgetInputs> = {}) => {
+  const value = calculateFlexibleBudget({ ...inputs, ...overrides });
+  if (value.status !== "result") throw new Error(JSON.stringify(value.issues));
+  return value;
+};
+const cents = (text: string) => BigInt(text.replace(".", ""));
+
+describe("calculateFlexibleBudget", () => {
+  it("reproduces both MA-5 tables and every verdict", () => {
+    expect(result()).toEqual({ status: "result", ...ma5.expected });
+  });
+
+  it("splits a fixed overhead budget at the cent: 10,000 over 3 budget hours, 1 standard hour", () => {
+    const { overhead } = result({
+      budgetUnits: "3",
+      actualUnits: "1",
+      standardHoursPerUnit: "1",
+      fixedOverheadBudget: "10000",
+    });
+    expect(overhead.appliedFixed).toBe("3333.33");
+    expect(overhead.variances.find((item) => item.kind === "fixedVolume")?.amount).toBe("6666.67");
+  });
+
+  it("agrees with MA-2: each flexible budget variance is that sample's two variances", () => {
+    const { materialsPrice, materialsQuantity, labourRate, labourEfficiency } =
+      ma2StandardCost.expected.variances;
+    const rows = result().rows;
+    const flexible = (key: string) => rows.find((row) => row.key === key)?.flexibleVariance.amount;
+    expect(cents(flexible("materials") ?? "")).toBe(
+      cents(materialsPrice) + cents(materialsQuantity),
+    );
+    expect(cents(flexible("labor") ?? "")).toBe(cents(labourRate) + cents(labourEfficiency));
+  });
+
+  it("names each field outside its rule and accepts the edge values", () => {
+    expect(
+      calculateFlexibleBudget({
+        ...inputs,
+        budgetUnits: "0",
+        standardHoursPerUnit: "0.0000001",
+        actualPrice: "88.001",
+        actualMaterial: "1000000000000.01",
+        actualFixedOverhead: "-0.01",
+      }),
+    ).toEqual({
+      status: "invalid",
+      issues: [
+        { key: "budgetUnits", code: "not_positive" },
+        { key: "actualPrice", code: "invalid_decimal" },
+        { key: "standardHoursPerUnit", code: "invalid_decimal" },
+        { key: "actualMaterial", code: "too_large" },
+        { key: "actualFixedOverhead", code: "invalid_decimal" },
+      ],
+    });
+    const edges = {
+      budgetUnits: "0.000001",
+      standardHoursPerUnit: "0.000001",
+      actualUnits: "0",
+      actualPrice: "88.01",
+      actualMaterial: "1000000000000",
+    };
+    expect(result(edges).status).toBe("result");
+  });
+
+  it("accepts exactly the fourteen fields in the request schema", () => {
+    expect(flexibleBudgetInputSchema.safeParse(inputs).success).toBe(true);
+    const { actualHours: _, ...thirteen } = inputs;
+    for (const value of [
+      thirteen,
+      { ...inputs, operatingProfit: "1" },
+      { ...inputs, actualHours: 520 },
+    ])
+      expect(flexibleBudgetInputSchema.safeParse(value).success).toBe(false);
+  });
+
+  it("keeps every identity for 200 random inputs (seed 20260212)", () => {
+    const random = seededRandom(20260212);
+    const decimal = (places: number, limit: number) =>
+      (random(limit * 10 ** places) / 10 ** places).toFixed(places);
+    for (let draw = 0; draw < 200; draw += 1) {
+      const sample = Object.fromEntries(
+        flexibleBudgetInputKeys.map((key) => [key, decimal(2, 100_000)]),
+      ) as Record<string, string>;
+      for (const key of ["budgetUnits", "actualUnits", "standardHoursPerUnit", "actualHours"])
+        sample[key] = decimal(6, 5_000);
+      sample.budgetUnits = String(1 + random(9_999));
+      sample.standardHoursPerUnit = ((1 + random(9_999_999)) / 1_000_000).toFixed(6);
+      expectIdentities(result(sample as FlexibleBudgetInputs));
+    }
+  });
+});
+
+function expectIdentities({ rows, overhead }: ReturnType<typeof result>) {
+  for (const row of rows) {
+    expect(cents(row.flexibleVariance.amount) + cents(row.volumeVariance.amount)).toBe(
+      cents(row.actual) - cents(row.static),
+    );
+  }
+  const sum = overhead.variances.reduce((total, item) => total + cents(item.amount), 0n);
+  expect(sum).toBe(cents(overhead.actual) - cents(overhead.applied));
+  expect(sum).toBe(cents(overhead.total.amount));
+  const cell = (key: string) => rows.find((row) => row.key === key)?.actual ?? "";
+  expect(cents(cell("operatingProfit"))).toBe(
+    cents(cell("contribution")) - cents(cell("fixedOverhead")),
+  );
+}
+
+/** Park–Miller minimal standard generator: a whole number in [0, limit). */
+function seededRandom(seed: number): (limit: number) => number {
+  let state = seed;
+  return (limit) => {
+    state = (state * 16_807) % 2_147_483_647;
+    return Math.floor((state / 2_147_483_647) * limit);
+  };
+}

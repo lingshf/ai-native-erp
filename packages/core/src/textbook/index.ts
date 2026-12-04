@@ -53,3 +53,4 @@ export { ma4Budget, type BudgetScenario } from "./ma4-budget.ts";
 export * from "./figures.ts";
 /** FAMA-09 (D880): all seven samples, in the order of FAMA §2.1. */
 export * from "./catalogue.ts";
+export { ma5FlexibleBudget, type FlexibleBudgetScenario } from "./ma5-flexible-budget.ts";

@@ -1,6 +1,7 @@
 // FAMA-09 (D880): the hand-calculated numbers each sample's ✦ explanation quotes, picked from
 // the sample files' constants. Pure functions, shared by the `scenario` scope and the tests.
 import type { BudgetScenario } from "./ma4-budget.ts";
+import type { FlexibleBudgetScenario } from "./ma5-flexible-budget.ts";
 import type { StandardCostScenario } from "./ma2-standard-cost.ts";
 import type { SegmentReport, SegmentScenario } from "./segment-types.ts";
 import type { TradeCycleScenario } from "./trade-types.ts";
@@ -100,5 +101,19 @@ export function ma4Figures({ expected }: BudgetScenario): TextbookFigure[] {
     budgetProfit: expected.profit.budget,
     actualProfit: expected.profit.actual,
     profitVariance: expected.profit.variance,
+  });
+}
+
+/** MA-5: the operating profit gap, its flexible and volume parts, and the overhead variances. */
+export function ma5Figures({ expected }: FlexibleBudgetScenario): TextbookFigure[] {
+  const profit = expected.rows.find((row) => row.key === "operatingProfit");
+  if (!profit) throw new Error("MA-5 has no operating profit row");
+  return listed({
+    actualProfit: profit.actual,
+    staticProfit: profit.static,
+    flexibleBudgetVariance: profit.flexibleVariance.amount,
+    salesVolumeVariance: profit.volumeVariance.amount,
+    overheadVariance: expected.overhead.total.amount,
+    ...Object.fromEntries(expected.overhead.variances.map(({ kind, amount }) => [kind, amount])),
   });
 }

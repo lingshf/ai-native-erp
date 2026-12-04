@@ -21,6 +21,11 @@ import {
   readFxRevaluationContext,
   type FxRevaluationContext,
 } from "./fx-revaluation.ts";
+import {
+  acceptsFlexibleBudget,
+  readFlexibleBudgetContext,
+  type FlexibleBudgetContext,
+} from "./flexible-budget.ts";
 
 export type { CvpContext } from "./cvp.ts";
 export type { InsightContext } from "./insight.ts";
@@ -35,6 +40,7 @@ export type { TradeItemContext } from "./trade-item.ts";
 export type { CloseContext } from "./close.ts";
 export type { TaxStatementContext } from "./tax-statement.ts";
 export type { FxRevaluationContext } from "./fx-revaluation.ts";
+export type { FlexibleBudgetContext } from "./flexible-budget.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
 export type AiInterpretScope =
   | { readonly kind: "statements"; readonly stage: TrialStage }
@@ -49,7 +55,8 @@ export type AiInterpretScope =
   | { readonly kind: "tradeItem"; readonly itemId: string }
   | { readonly kind: "close" }
   | { readonly kind: "taxStatement" }
-  | { readonly kind: "fxRevaluation"; readonly runId: string };
+  | { readonly kind: "fxRevaluation"; readonly runId: string }
+  | { readonly kind: "flexibleBudget"; readonly inputs: Readonly<Record<string, string>> };
 export interface AiInterpretRequest {
   readonly company: string;
   readonly month: string;
@@ -71,7 +78,8 @@ export type AiInterpretContext =
   | TradeItemContext
   | CloseContext
   | TaxStatementContext
-  | FxRevaluationContext;
+  | FxRevaluationContext
+  | FlexibleBudgetContext;
 
 interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
@@ -145,6 +153,13 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     read: readFxRevaluationContext,
     rows: (context) => (context.scope === "fxRevaluation" ? context.currencies.length : 0),
     maxRows: 20,
+  },
+  // FAMA-12 (D903): one calculation, never cut; the server recomputes it from the inputs.
+  flexibleBudget: {
+    accepts: acceptsFlexibleBudget,
+    read: readFlexibleBudgetContext,
+    rows: () => 1,
+    maxRows: 1,
   },
 };
 

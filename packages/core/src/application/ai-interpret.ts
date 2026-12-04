@@ -124,6 +124,17 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     deterministicRules,
     ...replyRules,
   ].join(" "),
+  flexibleBudget: [
+    "Interpret the flexible budget and overhead variances in `context.result` for a manager, in",
+    "plain text only. Explain how the operating profit gap between actual and static budget splits",
+    "into the flexible budget variance (actual − flexible, at the actual volume) and the sales",
+    "volume variance (flexible − static), then the four overhead variances in",
+    "`context.result.overhead.variances`; quote each `verdict` (favourable, unfavourable or even).",
+    "Amounts are decimal strings; for costs a positive variance is unfavourable. When",
+    "`context.result.status` is invalid, explain the field issues; do not guess.",
+    deterministicRules,
+    ...replyRules,
+  ].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +
