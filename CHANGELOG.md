@@ -8,7 +8,7 @@
 
 ## [0.25.0] - 2026-12-04
 
-> **草稿（RC1）**：未发布，没有 tag，没有 GitHub Release；tag 与 Release 须等协调者授权。tag 目标按 D21 与 `docs/release/README.md` 第 4 步：RC PR 合并后、该 squash 提交的 main Full 为绿时，打在该 squash 提交上。
+> **已发布**：tag `v0.25.0`（annotated，tag 对象 `39d2c378cdb858832c272f8e68bc609a55b3237d`）打在 `2d4b97c1acaad9320f4f3b05e7f29bc2b54be8f0`（[#636](https://github.com/lingshf/ai-native-erp/pull/636) 的 squash 提交，位于 main；该提交的 main Full 为绿，run [47354063370](https://github.com/lingshf/ai-native-erp/actions/runs/47354063370)）。发布日 2026-12-04，[GitHub Release](https://github.com/lingshf/ai-native-erp/releases/tag/v0.25.0)。产品代码范围终点是 `af1fad7`，其后只有文档提交（D21）。
 >
 > **版本号**：minor（0.24.0 → 0.25.0）：Sprint S36 与 S37 的新功能（库存退货与盘点、月度税结算、外币、AI 功能、教学样例公司与管理会计）。S36 没有单独发版，两个 Sprint 的内容合并在本版。范围起点是 v0.24.0 的 tag 目标 `8e09e29306f54de168ed247226bc4565319a6809`（[#512](https://github.com/lingshf/ai-native-erp/pull/512)）；本版相对该 tag 取 `git rev-list --first-parent --count v0.24.0..af1fad779e850337b645841c828c29cce21456aa`，输出 `121`。
 >
