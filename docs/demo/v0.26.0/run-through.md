@@ -65,6 +65,8 @@ capture-log.json：12 张图的 `badgeVisible` 全为 true（视口内可见“�
 - 临时账套：`erp-demo-6c8fdc31-722c-4baa-bb6a-744bc1667df9`（位于 `%TEMP%`），含 `demo.sqlite`（1212416 B）、`demo.sqlite-shm`（32768 B）、`demo.sqlite-wal`（4128272 B）。
 - **runner 的 finally 清理失败**：`Remove-Item` 报 `demo.sqlite` 仍被占用（停服务后句柄尚未释放），runner 因此非零退出，`run-formal.log` 没有 `port 4451 released` 行。这不是对 capture 的重试：capture 已成功（exit 0）。
 - 我随后手动核验并清理（12:44:39）：服务进程已退出，4451 无监听者，临时账套目录已删除（`Test-Path` = False）。
+- **人工清理的命令与输出**：执行了端口监听者检查、服务进程检查、删除临时账套目录和 `Test-Path` 复核；逐字命令文本与控制台原始输出**未留存**。留存的只有结论（进程已退出、4451 监听者 0、目录已删除、`Test-Path` = False）和删除前的文件大小。
+- **runner 实际退出码**：非零（`Remove-Item` 失败导致），具体数值**未留存**；`run-formal.log` 也没有退出码行。capture 的 `capture exit 0` 有日志为证。
 - `%TEMP%` 中另有 5 个更早的 `erp-demo-*` 目录，不属于本次，未动。
 - app 树（detached worktree）在评审后移除。
 
@@ -76,6 +78,8 @@ capture-log.json：12 张图的 `badgeVisible` 全为 true（视口内可见“�
 4. gate snapshot 有 85 行，含他人会话的 node 进程；TSV 含他人进程细节，未入库，只记录哈希与行数。
 5. 没有 slot-run；没有录像。
 6. 日志已脱敏：`C:\Users\<用户>` 替换为 `<user-home>`，工作树路径替换为 `<app-tree>`、`<tool-tree>`、`<worktrees>`，用户名替换为 `<user>`；已检查无残留。原始日志哈希见 §10。
+
+协调者接受上述偏差 1–4：决定 **D909**（[S38 决定表](../../../design/tasks/S38.md)），决定时间在本次正式跑之后，不是执行前决定。接受范围仅限 v0.26.0 Demo 证据：可称“正式单次 capture 通过、有偏差”，不能宣称标准流程全部通过；录像与 5 个未覆盖项仍为下个 Demo 补跑。
 
 ## 9. 此前迭代（不作证据）
 
