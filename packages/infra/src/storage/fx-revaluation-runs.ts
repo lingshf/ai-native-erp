@@ -107,20 +107,26 @@ export async function runTotals(db: Db, company: string, runId: string) {
 }
 
 /**
- * AI-12 (D894): a run's lines per currency and rate; gain sums the positive deltas, loss the
- * negative ones as a magnitude (domain/fx-revaluation.ts). A cancel run has no lines: it reads its
- * target's, gain and loss negated, counts not.
+ * AI-12 (D894): a run's lines per currency and rate. A line's delta is in its balance direction;
+ * debit-signed (accounts and debit-balance items as is, isDebitBalance), positive deltas are gain
+ * and negative ones loss as a magnitude (domain/fx-revaluation.ts). A cancel run has no lines: it
+ * reads its target's, gain and loss negated, counts not.
  */
 export async function currencyTotals(db: Db, company: string, runId: string) {
   const rows = await db.query(
-    `SELECT l.currency,count(*) line_count,l.rate_e8,l.factor,l.valid_from,l.version,
-      iif(r.cancels IS NULL,1,-1)*sum(iif(l.delta_acc_minor>0,l.delta_acc_minor,0)) gain_minor,
-      iif(r.cancels IS NULL,1,-1)*sum(iif(l.delta_acc_minor<0,-l.delta_acc_minor,0)) loss_minor
-    FROM fx_revaluation_runs r CROSS JOIN fx_revaluation_lines l
-      ON l.company_id=r.company_id AND l.run_id=coalesce(r.cancels,r.run_id)
-    WHERE r.company_id=? AND r.run_id=?
-    GROUP BY l.currency,l.rate_e8,l.factor,l.valid_from,l.version
-    ORDER BY l.currency,l.valid_from,l.version`,
+    `WITH signed AS (SELECT r.cancels,l.currency,l.rate_e8,l.factor,l.valid_from,l.version,
+        iif(l.object_kind='item' AND (d.kind='invoice')<>(o.side='AR'),-1,1)*l.delta_acc_minor delta
+      FROM fx_revaluation_runs r CROSS JOIN fx_revaluation_lines l
+        ON l.company_id=r.company_id AND l.run_id=coalesce(r.cancels,r.run_id)
+      LEFT JOIN open_items o ON l.object_kind='item' AND o.company_id=l.company_id AND o.item_id=l.object_id
+      LEFT JOIN trade_item_sources d ON d.company_id=o.company_id AND d.item_id=o.item_id
+      WHERE r.company_id=? AND r.run_id=?)
+    SELECT currency,count(*) line_count,rate_e8,factor,valid_from,version,
+      iif(cancels IS NULL,1,-1)*sum(iif(delta>0,delta,0)) gain_minor,
+      iif(cancels IS NULL,1,-1)*sum(iif(delta<0,-delta,0)) loss_minor
+    FROM signed
+    GROUP BY currency,rate_e8,factor,valid_from,version
+    ORDER BY currency,valid_from,version`,
     [company, runId],
   );
   return rows.map((row) => ({

@@ -19,6 +19,7 @@ import {
   type AiPort,
 } from "@erp/core/application";
 import { InventoryCountService } from "@erp/core/application/inventory-counts";
+import { FxRevaluationService, TaxSettlementService } from "@erp/core/application";
 import { createSqliteStorage } from "../../src/storage/index.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { journalTools } from "../../src/storage/journals.ts";
@@ -107,6 +108,9 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
       3000,
     ),
     closing: new PeriodCloseService(store, journalTools),
+    // AI-12 (D893, D894): the deterministic endpoints the tax and revaluation interpretations match.
+    tax: new TaxSettlementService(store, journals, journalTools),
+    fxRevaluation: new FxRevaluationService(store, journals, journalTools),
     ...(aiProvider ? { aiProvider } : {}),
   });
   const base = await api.listen();
