@@ -912,3 +912,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D880 | 表 | FAMA-09 任务书：① 一次生成三家连号 `TBnn` 沙盒公司：FA-1 公司承载 FA-1、FA-3、MA-4（… | [design/tasks/S38.md:43](tasks/S38.md) |
 | D881 | 表 | AI-11 任务书：① 意图端点加 `count` 候选，载荷不变，模型只给 1–20 行 `{ product, co`… | [design/tasks/S38.md:44](tasks/S38.md) |
 | D882 | 表 | PERF-AGE 写开销 ABAB 移到 GitHub 托管 runner（本机两轮因主机后台负载各只得 5、4 个有效… | [design/tasks/S37.md:72](tasks/S37.md) |
+| D883 | 表 | FAMA-09 FA-2 的来源标记：FA-2 步骤 1–6 走贸易应用服务，过账凭证的来源由贸易模块自己定（`TRAD`… | [design/tasks/S38.md:45](tasks/S38.md) |
+| D884 | 表 | FAMA-09 文件拆分：生成器按职责拆为 `textbook-generator.ts`（清单、建公司、承载推导）、``… | [design/tasks/S38.md:46](tasks/S38.md) |
+| D885 | 表 | FAMA-09 部分失败参数：错误参数只能是字符串，`params.completedCompanies` 为逗号连接的… | [design/tasks/S38.md:47](tasks/S38.md) |
+| D886 | 表 | FAMA-09 承载推导与讲解数字：① 清单只看沙盒且代码为 `TBnn` 的公司（按代码倒序，最多 200 家），按 … | [design/tasks/S38.md:48](tasks/S38.md) |

@@ -1,4 +1,5 @@
-import type { FormEvent } from "react";
+import { type FormEvent, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { VarianceInputsDto } from "@erp/core/contracts/variance";
 import type { VarianceText } from "./variance-labels.ts";
 
@@ -43,6 +44,19 @@ export function VarianceInputsCard({
     event.preventDefault();
     calculate(inputs);
   }
+  function loadSample() {
+    setInputs(ma2Inputs);
+    calculate(ma2Inputs);
+  }
+  const [params, setParams] = useSearchParams();
+  // FAMA-09 (D880): the deep link `?sample=MA-2` loads the sample once and leaves the address, so a
+  // refresh does not. Kept in this chunk: a shared hook costs a chunk on both pages (bundle budget).
+  useEffect(() => {
+    if (params.get("sample") !== "MA-2") return;
+    params.delete("sample");
+    setParams(params, { replace: true });
+    loadSample();
+  });
   return (
     <form className="variance-inputs" aria-label={t("variance.title")} onSubmit={submit}>
       <div className="variance-cards">
@@ -81,15 +95,7 @@ export function VarianceInputsCard({
         <button type="submit" className="btn btn-primary" disabled={pending}>
           {pending ? t("variance.calculating") : t("variance.calculate")}
         </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={pending}
-          onClick={() => {
-            setInputs(ma2Inputs);
-            calculate(ma2Inputs);
-          }}
-        >
+        <button type="button" className="btn btn-secondary" disabled={pending} onClick={loadSample}>
           {t("variance.sample")}
         </button>
       </div>
