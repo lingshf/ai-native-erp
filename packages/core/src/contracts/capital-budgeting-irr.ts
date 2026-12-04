@@ -36,44 +36,49 @@ function npvSign(investment: bigint, flows: readonly bigint[], units: bigint): -
   return value === 0n ? 0 : value > 0n ? 1 : -1;
 }
 
-/** The root in rate units, or undefined when both ends of the interval share a sign. */
-function bisect(investment: bigint, flows: readonly bigint[]): bigint | undefined {
+/** The bracketed root in rate units; `exact` when the net present value is zero there. */
+type Root = { readonly units: bigint; readonly exact: boolean };
+
+/** The root, or undefined when both ends of the interval share a sign. */
+function bisect(investment: bigint, flows: readonly bigint[]): Root | undefined {
   let low = LOWEST;
   let high = HIGHEST;
   const lowSign = npvSign(investment, flows, low);
   const highSign = npvSign(investment, flows, high);
-  if (lowSign === 0) return low;
-  if (highSign === 0) return high;
+  if (lowSign === 0) return { units: low, exact: true };
+  if (highSign === 0) return { units: high, exact: true };
   if (lowSign === highSign) return undefined;
   while (high - low >= WIDTH) {
     const middle = (low + high) / 2n;
     const sign = npvSign(investment, flows, middle);
-    if (sign === 0) return middle;
+    if (sign === 0) return { units: middle, exact: true };
     if (sign === lowSign) low = middle;
     else high = middle;
   }
-  return (low + high) / 2n;
+  return { units: (low + high) / 2n, exact: false };
 }
 
 /**
- * Whether the exact root rounds above a rate point (in rate units): below the root the net present
- * value keeps the sign it has at −99%, and a root exactly on a half point rounds away from zero.
+ * Whether the exact root rounds above a half point (in rate units). The series starts with
+ * −investment and changes sign once, so the net present value is positive below the root and
+ * negative above it; a root exactly on the half point rounds away from zero.
  */
 function roundsAbove(investment: bigint, flows: readonly bigint[], point: bigint): boolean {
   const sign = npvSign(investment, flows, point);
-  if (sign === 0) return point > 0n;
-  return sign === npvSign(investment, flows, LOWEST);
+  return sign === 0 ? point > 0n : sign > 0;
 }
 
 /**
- * The root in hundredths of a percent. The bisection only brackets the root, so each half point
- * next to its rounded value is settled by the exact sign rather than by a smaller tolerance.
+ * The root in hundredths of a percent. An exact root is rounded directly. Otherwise the bracket is
+ * narrower than 10⁻⁸ and a shown step is 10⁻⁴, so the exact root lies within one step of the
+ * bracket's rounded value: only the two half points next to it are settled by the exact sign.
  */
-function shownRate(investment: bigint, flows: readonly bigint[], root: bigint): bigint {
+function shownRate(investment: bigint, flows: readonly bigint[], root: Root): bigint {
+  const shown = roundedUnits(root.units, UNITS_PER_SHOWN);
+  if (root.exact) return shown;
   const above = (point: bigint) => roundsAbove(investment, flows, point);
-  let shown = roundedUnits(root, UNITS_PER_SHOWN);
-  while (!above(shown * UNITS_PER_SHOWN - HALF_SHOWN)) shown -= 1n;
-  while (above(shown * UNITS_PER_SHOWN + HALF_SHOWN)) shown += 1n;
+  if (!above(shown * UNITS_PER_SHOWN - HALF_SHOWN)) return shown - 1n;
+  if (above(shown * UNITS_PER_SHOWN + HALF_SHOWN)) return shown + 1n;
   return shown;
 }
 

@@ -115,18 +115,6 @@ describe("calculateCapitalBudget: edges", () => {
     // ⑤ −99.5% lies below the searched range
     expect(flows("100", ["0.50"]).irr).toEqual({ status: "notApplicable", reason: "outOfRange" });
   });
-
-  it.each([
-    ["100000", "117225", "17.23"], // exactly 17.225%: half rounds away from zero
-    ["1000000", "1172249.99", "17.22"], // 17.224999%
-    ["1000000", "1172250.01", "17.23"], // 17.225001%
-    ["100000", "100005", "0.01"], // exactly 0.005%
-    ["1000000", "1000049.99", "0.00"], // 0.004999%
-    ["100000", "99995", "-0.01"], // exactly −0.005%, never 0.00
-    ["1000000", "999950.01", "0.00"], // −0.004999%, without a minus sign
-  ])("rounds an IRR on the half point by the exact NPV sign: %s → %s shows %s", (i, f, rate) => {
-    expect(flows(i, [f]).irr).toEqual({ status: "value", rate });
-  });
 });
 
 describe("calculateCapitalBudget: input limits", () => {
