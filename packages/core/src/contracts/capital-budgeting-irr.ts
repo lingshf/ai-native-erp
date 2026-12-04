@@ -22,6 +22,7 @@ const HIGHEST = 100_000_000_000n; // 1,000%
 const WIDTH = 100n;
 /** One hundredth of a percent is 10⁻⁴, that is 10⁶ rate units. */
 const UNITS_PER_SHOWN = 1_000_000n;
+const HALF_SHOWN = UNITS_PER_SHOWN / 2n;
 
 /** Sign changes of the series, ignoring zeros. */
 function signChanges(series: readonly bigint[]): number {
@@ -54,6 +55,28 @@ function bisect(investment: bigint, flows: readonly bigint[]): bigint | undefine
   return (low + high) / 2n;
 }
 
+/**
+ * Whether the exact root rounds above a rate point (in rate units): below the root the net present
+ * value keeps the sign it has at −99%, and a root exactly on a half point rounds away from zero.
+ */
+function roundsAbove(investment: bigint, flows: readonly bigint[], point: bigint): boolean {
+  const sign = npvSign(investment, flows, point);
+  if (sign === 0) return point > 0n;
+  return sign === npvSign(investment, flows, LOWEST);
+}
+
+/**
+ * The root in hundredths of a percent. The bisection only brackets the root, so each half point
+ * next to its rounded value is settled by the exact sign rather than by a smaller tolerance.
+ */
+function shownRate(investment: bigint, flows: readonly bigint[], root: bigint): bigint {
+  const above = (point: bigint) => roundsAbove(investment, flows, point);
+  let shown = roundedUnits(root, UNITS_PER_SHOWN);
+  while (!above(shown * UNITS_PER_SHOWN - HALF_SHOWN)) shown -= 1n;
+  while (above(shown * UNITS_PER_SHOWN + HALF_SHOWN)) shown += 1n;
+  return shown;
+}
+
 /** The rate for an investment and its yearly flows, all in cents. */
 export function internalRateOfReturn(
   investment: bigint,
@@ -67,5 +90,5 @@ export function internalRateOfReturn(
     };
   const root = bisect(investment, flows);
   if (root === undefined) return { status: "notApplicable", reason: "outOfRange" };
-  return { status: "value", rate: fixed(roundedUnits(root, UNITS_PER_SHOWN), 2) };
+  return { status: "value", rate: fixed(shownRate(investment, flows, root), 2) };
 }

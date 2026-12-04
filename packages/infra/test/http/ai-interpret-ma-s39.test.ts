@@ -184,6 +184,22 @@ it("capitalBudget answers 30 years and refuses 31 as too large, never cut (D904)
   expect(adapter.calls).toHaveLength(1);
 });
 
+it("capitalBudget lets 60 years and 4 rate places through the schema, not 61 or 5 (D912)", async () => {
+  const { target, adapter } = await start("demo");
+  const flowsOf = (count: number) => Array.from({ length: count }, () => "30000");
+  const sixty = capitalBody({ inputs: { ...ma6.inputs, cashFlows: flowsOf(60) } });
+  expect(await askInterpret(target, sixty)).toEqual({
+    status: "invalid",
+    issues: [{ path: [], code: "scope_too_large" }],
+  });
+  const sixtyOne = capitalBody({ inputs: { ...ma6.inputs, cashFlows: flowsOf(61) } });
+  expect((await target.send("interpret", sixtyOne)).status).toBe(400);
+  const rate = (discountRate: string) => capitalBody({ inputs: { ...ma6.inputs, discountRate } });
+  expect(await askInterpret(target, rate("10.1234"))).toMatchObject({ status: "answer" });
+  expect((await target.send("interpret", rate("10.12345"))).status).toBe(400);
+  expect(adapter.calls).toHaveLength(1);
+});
+
 it("capitalBudget rejects a sent result, extra fields and out-of-rule inputs without AI", async () => {
   const { target, adapter } = await start("demo");
   const { discountRate: _rate, ...two } = ma6.inputs;

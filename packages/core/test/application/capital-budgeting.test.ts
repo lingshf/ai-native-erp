@@ -115,6 +115,18 @@ describe("calculateCapitalBudget: edges", () => {
     // ⑤ −99.5% lies below the searched range
     expect(flows("100", ["0.50"]).irr).toEqual({ status: "notApplicable", reason: "outOfRange" });
   });
+
+  it.each([
+    ["100000", "117225", "17.23"], // exactly 17.225%: half rounds away from zero
+    ["1000000", "1172249.99", "17.22"], // 17.224999%
+    ["1000000", "1172250.01", "17.23"], // 17.225001%
+    ["100000", "100005", "0.01"], // exactly 0.005%
+    ["1000000", "1000049.99", "0.00"], // 0.004999%
+    ["100000", "99995", "-0.01"], // exactly −0.005%, never 0.00
+    ["1000000", "999950.01", "0.00"], // −0.004999%, without a minus sign
+  ])("rounds an IRR on the half point by the exact NPV sign: %s → %s shows %s", (i, f, rate) => {
+    expect(flows(i, [f]).irr).toEqual({ status: "value", rate });
+  });
 });
 
 describe("calculateCapitalBudget: input limits", () => {
@@ -124,6 +136,7 @@ describe("calculateCapitalBudget: input limits", () => {
       { initialInvestment: "0.01" },
       { discountRate: "100" },
       { discountRate: "0.0001" },
+      { discountRate: "10.1234" },
       { cashFlows: ["1000000000000", "-1000000000000.00"] },
     ];
     for (const value of accepted) expect(result(value).status).toBe("result");
@@ -160,6 +173,9 @@ describe("calculateCapitalBudget: input limits", () => {
     expect(issues({ discountRate: "10.00001" })).toEqual([
       { field: "discountRate", code: "invalid_decimal" },
     ]);
+    expect(issues({ discountRate: "10.12345" })).toEqual([
+      { field: "discountRate", code: "invalid_decimal" },
+    ]);
   });
 
   it("takes 1 to 30 years and refuses 0 or 31 without cutting", () => {
@@ -185,6 +201,18 @@ describe("capitalBudgetInputSchema", () => {
       { ...sample, cashFlows: ["1.234"] },
     ])
       expect(capitalBudgetInputSchema.safeParse(value).success).toBe(false);
+  });
+
+  it("lets 60 years and a 4-place rate through, refusing 61 and 5 places (D912)", () => {
+    const parse = (inputs: Partial<CapitalBudgetInputs>) =>
+      capitalBudgetInputSchema.safeParse({ ...sample, ...inputs }).success;
+    const years = (count: number) => Array.from({ length: count }, () => "1000");
+    expect([parse({ cashFlows: years(60) }), parse({ cashFlows: years(61) })]).toEqual([
+      true,
+      false,
+    ]);
+    const rate = (discountRate: string) => parse({ discountRate });
+    expect([rate("10.1234"), rate("10.12345")]).toEqual([true, false]);
   });
 
   it("publishes the same three strict fields in OpenAPI", () => {

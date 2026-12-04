@@ -109,6 +109,22 @@ describe("capital budgeting page (FAMA-13)", () => {
     expect(measure("静态回收期")).toBe(zh["capitalBudgeting.notRecovered"]);
   });
 
+  it("shows an IRR exactly on a half point rounded away from zero (review 6197743205)", async () => {
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await yearlyTable(zh);
+    fireEvent.change(input(zh["capitalBudgeting.initialInvestment"]), {
+      target: { value: "100000" },
+    });
+    for (const year of [2, 3, 4, 5])
+      fireEvent.change(yearInput(zh, year), { target: { value: "0" } });
+    fireEvent.change(yearInput(zh, 1), { target: { value: "117225" } });
+    expect(measure("内含报酬率")).toBe("17.23%");
+    fireEvent.change(yearInput(zh, 1), { target: { value: "99995" } });
+    expect(measure("内含报酬率")).toMatch(/^[−-]0\.01%$/u);
+  });
+
   const investment = zh["capitalBudgeting.initialInvestment"];
   const rate = zh["capitalBudgeting.discountRate"];
   const year1 = zh["capitalBudgeting.cashFlowOf"].replace("{year}", "1");
