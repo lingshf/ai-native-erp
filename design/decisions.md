@@ -906,8 +906,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D874 | 提及 | | [design/tasks/PERF-AGE-2-trade-read-aggregates.md](tasks/PERF-AGE-2-trade-read-aggregates.md)；[design/tasks/README.md](tasks/README.md)；[design/tasks/S37.md](tasks/S37.md) |
 | D875 | 表 | PERF-AGE-2 任务书：① 两阶段，先在 PERF-AGE 合并后的 main 上剖析（每条 SQL 的查询计划、… | [design/tasks/S38.md:38](tasks/S38.md) |
 | D876 | 表 | S38 Backlog 顺序与范围：① 教学样例缺口优先，FAMA-09 一键样例公司生成全部样例、FAMA-10 从样… | [design/tasks/S38.md:39](tasks/S38.md) |
-| D877 | 提及 | | [design/tasks/S37.md](tasks/S37.md)；[design/tasks/S38.md](tasks/S38.md) |
-| D878 | 无 | | |
-| D879 | 提及 | | [design/tasks/S38.md](tasks/S38.md) |
-| D880 | 表 | FAMA-09 任务书：① 一次生成三家连号 `TBnn` 沙盒公司：FA-1 公司承载 FA-1、FA-3、MA-4（… | [design/tasks/S38.md:40](tasks/S38.md) |
-| D881 | 表 | AI-11 任务书：① 意图端点加 `count` 候选，载荷不变，模型只给 1–20 行 `{ product, co`… | [design/tasks/S38.md:41](tasks/S38.md) |
+| D877 | 表 | FX-13b 运行列表合计：`GET /fx-revaluations` 每条运行新增 `objectCount`、`g`… | [design/tasks/S38.md:40](tasks/S38.md) |
+| D878 | 表 | FX-13b 预览翻页：`POST /fx-revaluations/preview` 接受可选 `cursor`（上一… | [design/tasks/S38.md:41](tasks/S38.md) |
+| D879 | 表 | FX-13b 的 D873 相对闸用独立运行器：完整 FX bench 单次约 13 min，ABAB 一轮 12 次超… | [design/tasks/S38.md:42](tasks/S38.md) |
+| D880 | 表 | FAMA-09 任务书：① 一次生成三家连号 `TBnn` 沙盒公司：FA-1 公司承载 FA-1、FA-3、MA-4（… | [design/tasks/S38.md:43](tasks/S38.md) |
+| D881 | 表 | AI-11 任务书：① 意图端点加 `count` 候选，载荷不变，模型只给 1–20 行 `{ product, co`… | [design/tasks/S38.md:44](tasks/S38.md) |
