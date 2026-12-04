@@ -10,7 +10,7 @@
 
 > **草稿（RC1）**：未发布，无 tag，无 GitHub Release；发布日待授权后由日期 PR 填写。tag 目标按 D21 取本 RC PR 合并后的 squash 提交（该提交 main Full 为绿后才可打 tag）。
 >
-> **版本号**：minor（0.25.0 → 0.26.0）：Sprint S38 的新功能，无破坏性变更，无新迁移。范围起点是 v0.25.0 的 tag 目标 `2d4b97c1acaad9320f4f3b05e7f29bc2b54be8f0`（[#636](https://github.com/lingshf/ai-native-erp/pull/636)）；`git rev-list --first-parent --count v0.25.0..99e0fddea6b61feca5dfd21246e112a9cd77853e` 输出 `10`。
+> **版本号**：minor（0.25.0 → 0.26.0）：Sprint S38 的新功能，**含面向调用方的不兼容变更**（见下“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更），无新迁移。范围起点是 v0.25.0 的 tag 目标 `2d4b97c1acaad9320f4f3b05e7f29bc2b54be8f0`（[#636](https://github.com/lingshf/ai-native-erp/pull/636)）；`git rev-list --first-parent --count v0.25.0..99e0fddea6b61feca5dfd21246e112a9cd77853e` 输出 `10`。
 >
 > **产品代码范围终点（基线）**固定为完整 SHA `99e0fddea6b61feca5dfd21246e112a9cd77853e`（[#645](https://github.com/lingshf/ai-native-erp/pull/645)，FX-14；该提交的 main Full 为绿，run [47412844960](https://github.com/lingshf/ai-native-erp/actions/runs/47412844960)）。本 RC PR 的 head 另行记录，两者不同。
 >
@@ -37,11 +37,20 @@ AI 仍然只给候选或文字，不写业务数据。
 
 ### Changed
 
-- 账龄与首页“需要关注”：贸易报表聚合只读一次，首页提示查询改写，结果与改前相同（有 oracle 测试）；用户可见内容不变。Linux bench p95：账龄 441.8 → 385.8 ms，提示列表 604.1 → 327.8 ms（PERF-AGE-2，[#642](https://github.com/lingshf/ai-native-erp/pull/642)；测量对象与方法见其正文）。
+- 账龄与首页“需要关注”：贸易报表聚合只读一次，首页提示查询改写，结果与改前相同（有 oracle 测试）；用户可见内容不变（PERF-AGE-2，[#642](https://github.com/lingshf/ai-native-erp/pull/642)）。耗时数字见 release notes 的“可追溯的测量”。
 
-### Contract（面向调用方，附加式）
+### 破坏性变化 / 升级影响（面向调用方）
 
-- `ai-intent` 的问题项新增可选 `params`；新增 `count` 候选（[#639](https://github.com/lingshf/ai-native-erp/pull/639)）；`ai-interpret` 新增范围 `taxStatement`、`fxRevaluation`（[#644](https://github.com/lingshf/ai-native-erp/pull/644)）；`demo-textbook` 响应改为多公司（[#637](https://github.com/lingshf/ai-native-erp/pull/637)）；`trade-documents` 的每个 `fxItemShare` 新增必填 `realizedEffect`（[#645](https://github.com/lingshf/ai-native-erp/pull/645)）。路径：`git diff --name-only v0.25.0 99e0fdd -- packages/core/src/contracts` 列出 5 个文件（含 `openapi/demo-textbook.ts`）。
+本版**包含不兼容变更**。项目处于 0.x 初始开发阶段，minor 版本可以包含不兼容变更（SemVer §4），因此版本号仍取 0.26.0。
+
+- **`/api/v1/demo/textbook`（[#637](https://github.com/lingshf/ai-native-erp/pull/637)，`packages/core/src/contracts/demo-textbook.ts`）**：
+  - `POST` 响应顶层的 `company` 与 `samples` **被移除**，替换为 `companies`（恰好 3 项，每项 `{ company, samples }`）。
+  - `GET` 响应顶层新增必填 `hosts`；每个样例新增必填 `kind`（`ledger`/`calculator`）与 `route`；`steps` 下限由 1 放宽为 0。
+  - 这些 schema 是 `z.strictObject`：按旧形状严格解析的客户端会在 `POST` 上因缺少 `company`/`samples`、`GET` 上因未知字段而解析失败。迁移：`POST` 改读 `companies[0]`（TBnn，含 FA-1）起的各项；`GET` 容忍新字段；不要再假定一次只建一家公司。
+  - 出错时 `params` 新增 `completedCompanies`（逗号分隔，可为空），`incompleteCompany` 仍保留。
+- **`trade-documents`（[#645](https://github.com/lingshf/ai-native-erp/pull/645)）**：响应中每个 `fxItemShare` 新增必填 `realizedEffect`（`gain`/`loss`/`none`）；严格解析旧形状的客户端会因未知字段失败。升级前保存的回执在读取与重试时补齐，不写库。
+- **`ai-intent`、`ai-interpret`（[#639](https://github.com/lingshf/ai-native-erp/pull/639)、[#644](https://github.com/lingshf/ai-native-erp/pull/644)）**：问题项新增可选 `params`；响应可出现新的 `count` 候选；`ai-interpret` 新增范围 `taxStatement`、`fxRevaluation`。旧客户端遇到未知候选种类或范围须按“不支持”处理。
+- 证据：`git diff --name-only v0.25.0 99e0fdd -- packages/core/src/contracts` 列出 5 个文件（含 `openapi/demo-textbook.ts`）。没有数据库迁移，已有账套无需操作。
 
 ### Docs / Design
 
