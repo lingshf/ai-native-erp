@@ -99,7 +99,7 @@ export function TextbookSamples({
                 sample={sample}
                 hosts={hosts.get(sample.id) ?? []}
                 active={active}
-                legacy={legacy === true}
+                legacy={legacy}
                 {...shared}
               />
             ))}

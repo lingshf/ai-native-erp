@@ -37,13 +37,13 @@ export const companyEn = {
   "tb.generate": "Generate a teaching-sample company",
   "tb.generating": "Generating…",
   "tb.generated":
-    "Created {list}. Months stay open for you to close; do MA-3's allocation on the segment page.",
+    "Created {list}. Their months stay open for you to close; finish MA-3's allocation on the segment page.",
   "tb.generatedItem": "{code} ({samples})",
   "tb.separator": ", ",
   "tb.incomplete":
-    "Generation incomplete: sandbox company {code} was created, but not every sample was posted. It stays in the list; generate again to get the next company.",
-  "tb.completed": " Completed: {list}.",
-  "tb.none": "No teaching-sample company yet.",
+    "Generation incomplete: {code} was created but not every sample was posted; it stays listed. Generate again for the next company.",
+  "tb.completed": " Done: {list}.",
+  "tb.none": "No sample company yet.",
   "tb.list": "Textbook samples",
   "tb.sample": "Sample",
   "tb.chapters": "Textbook chapters",
@@ -54,7 +54,7 @@ export const companyEn = {
   "tb.noData": "No company data needed",
   "tb.noHost": "Generate the sample companies first",
   "tb.allHosts": "All {count} companies",
-  "tb.noBudget": "Generate again for budget data",
+  "tb.noBudget": "Regenerate for budget data",
   "tb.explain": "Explain this example",
 } as const;
 
@@ -93,8 +93,7 @@ export const companyZh = {
   "tb.generated": "已生成 {list}。当月未结账，留给你练习；MA-3 的费用分摊请在部门损益页完成。",
   "tb.generatedItem": "{code}（{samples}）",
   "tb.separator": "、",
-  "tb.incomplete":
-    "生成未完成：已建好沙盒公司 {code}，但样例没有全部过账。这家公司留在列表里；再点一次会生成下一家。",
+  "tb.incomplete": "生成未完成：{code} 已建好但样例未全部过账，留在列表里；再点生成下一家。",
   "tb.completed": "已完成：{list}。",
   "tb.none": "还没有教学样例公司。",
   "tb.list": "教材样例",
@@ -105,9 +104,9 @@ export const companyZh = {
   "tb.steps": "{month} · {steps} 步",
   "tb.calculator": "计算器",
   "tb.noData": "无需公司数据",
-  "tb.noHost": "先生成教学样例公司",
+  "tb.noHost": "先生成样例公司",
   "tb.allHosts": "全部 {count} 家",
-  "tb.noBudget": "重新生成可得预算数据",
+  "tb.noBudget": "再生成可得预算",
   "tb.explain": "讲解这个例子",
 } as const satisfies Record<keyof typeof companyEn, string>;
 

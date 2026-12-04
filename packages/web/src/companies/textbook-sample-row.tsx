@@ -33,7 +33,7 @@ export function TextbookSampleRow({
   sample: TextbookSampleDto;
   hosts: readonly string[];
   active: string | undefined;
-  legacy: boolean;
+  legacy: boolean | undefined;
 }) {
   const calculator = sample.kind === "calculator";
   const company = calculator ? active : hosts[0];
