@@ -44,7 +44,7 @@
      - 结算回执用结算口径；
      - 动作记录的 `command.kind` 为 `apply` 用核销口径，`cancel` 为 `none`；
      - `reverse` 命令只有 `settlementId`：按 `reverseApplication`（`trade-action-settlement.ts`）同一识别方式，`settlementId` 对应 `apply` 动作即核销来源，对应付款即结算来源；按该来源的口径恢复原方向，再经 `reversedEffect` 反转。
-   - 只有结算口径（结算回执，或冲销结算的回执）需要项目借贷方向：按回执行的 `itemId` 一次批量读取项目的类别与往来方向（创建后不变）。这些读取只在回执缺方向时发生；新写入的回执已带方向，不读。
+   - 只有结算口径（结算回执，或冲销结算的回执）需要项目借贷方向：旧回执的 `allocations` 不带项目类别与方向，仓库现有只有按单个 ID 的 `openItem` 与分页的 `openItemPage`，所以**新增一个只供旧回执补齐使用的仓库读取** `openItemSides(company, itemIds)`：按公司 + 一组 `itemId` 一条查询批量返回 `{ itemId, kind, side }`（创建后不变），不读分段明细、余额或份额。一张回执补齐只调用它一次，不逐项读；回执已带方向时不调用。正常写入、预览与新回执的查询都不变。
    - 其他读取已存动作、付款的地方（冲销、分摊、撤销的校验）只在服务端内部使用，不返回回执，不经此函数。
 3. **页面**（`realized-kpi.tsx`）：输入改为 `{ realizedAccMinor, realizedEffect }[]`；按 `realizedEffect` 分别汇总绝对值，“已实现收益”与“已实现损失”各占一格，各自为 0 时不显示，两者都为 0 时整个 KPI 不显示。不再根据符号判断，不显示净额（收益与损失分属两个科目，不互相抵消）。文字沿用 `tfx.realizedGain`、`tfx.realizedLoss`（`ui/trade-fx-labels.ts`），不靠颜色区分，不新增颜色。
 4. **使用者**：`trade-settlements/settlement-fx-summary.tsx` 与 `trade-adjustments/action-result-tab.tsx`（经 `fx-lazy.tsx`、`fx-entry.ts` 懒加载）只改传入的字段，布局不变。
@@ -52,9 +52,10 @@
 ## 3. 冲突域
 
 - core：`contracts/trade-documents.ts`（`fxItemShare` 与相关 schema）及其 OpenAPI 片段、`domain/trade-documents.ts`（`TradeFxItemShare`）、`domain/fx-settlement.ts`（导出 `effectOf`、新增 `reversedEffect`）、`application/trade-settlement-fx.ts`、`application/trade-action-fx.ts`、`application/trade-documents.ts`（两处幂等重放与 `actions`、发票详情的返回经 `withRealizedEffect`）、`application/trade-item-detail.ts`（返回经同一函数）；
-- infra：不改存储查询（镜像用已载入的项目；补齐旧回执时读项目与来源记录，都用现有读取方法）；测试 `infra/test/**/fx-settlement*.test.ts`、动作测试；
+- core 另加：仓库接口（`trade-documents.ts` 的 repo 接口）追加 `openItemSides` 一个方法；
+- infra：未结项存储文件（`infra/src/storage/trade-document-items.ts`）追加 `openItemSides` 的实现，只读类别与方向；其余存储查询不改（镜像用已载入的项目；冲销来源识别用现有的 `tradeAction`、`tradePayment`）；测试 `infra/test/**/fx-settlement*.test.ts`、动作测试；
 - web：`web/src/trade-fx/realized-kpi.tsx`、`trade-settlements/settlement-fx-summary.tsx`、`trade-adjustments/action-result-tab.tsx`（只改传参）及其测试（`fx-amounts-display.test.tsx`、`fx-entry-recovery.test.tsx`）；
-- 不碰：过账规则与凭证行（`realizedLine` 不变）、存储表结构与查询、重估、账龄、AI 文件。与 FAMA-10、AI-11、AI-12 不相交；与 FX-13b 已合并，无冲突。
+- 不碰：过账规则与凭证行（`realizedLine` 不变）、存储表结构与现有查询（只追加 `openItemSides`）、重估、账龄、AI 文件。与 FAMA-10、AI-11、AI-12 不相交；与 FX-13b 已合并，无冲突。
 
 ## 4. 手算夹具
 
@@ -96,9 +97,10 @@ E3、E4 的 `realizedAccMinor` 符号不写死，由领域决定；测试断言�
    - 中英文案齐全；红绿主题下只用现有类名，文字区分收益与损失（不只靠颜色）。
 6. **现有测试**：`fx-amounts-display.test.tsx`、`fx-entry-recovery.test.tsx` 与 infra 结算、动作测试的夹具补 `realizedEffect`，现有断言只改形状，不删；PR 逐条列出。
 7. **不改过账**：E1–E12 的凭证行与改前逐行相同（同一夹具在 base 与 head 各跑一次，比较凭证行哈希）。
-8. **升级前写入、升级后读取与同键重试**（HTTP 测试，`infra`）：用改前的代码（base 构建，同一测试数据库文件）确认 E3 结算、E8（冲销 E3，AP 结算的冲销）、E9 核销、E10（冲销 E9，AP 核销的冲销）、E11 贷项核销与一次取消，存下回执；换成 head 后：
+8. **升级前写入、升级后读取与同键重试**（HTTP 测试，`infra`）：用改前的代码（base 构建，同一测试数据库文件）确认 E3 结算、E5（两行结算）、E8（冲销 E3，AP 结算的冲销）、E9 核销、E10（冲销 E9，AP 核销的冲销）、E11 贷项核销与一次取消，存下回执；换成 head 后：
    - 用相同的幂等键、指纹与命令重试每一项：沿用现有成功状态码 201（`trade-document-actions.ts:33,56`，HTTP 行为不变），响应通过新 schema，每行 `realizedEffect` 与第 1 点的预期相同（E8 为 `gain`，E10 为 `loss`）；
    - 读取涉及的项目动作列表、发票详情与项目详情：响应通过新 schema，其中每张回执的方向与重试结果相同；
+   - 一次批读：多行旧结算回执（E5 形状，两行以上）补齐时，`openItemSides` 只被调用 1 次，`openItem` 不被逐项调用（测试计调用次数）；正常确认、预览与新回执的读取不调用 `openItemSides`；
    - 不重过账、不改写历史：重试与读取前后全表哈希不变（凭证、凭证行、未结项、份额行、回执 JSON 都不变）；
    - 改用不同指纹的重试仍返回幂等冲突（原有行为不变）。
    不能用 base 构建时，按 D657 的做法用 base 版本的回执 JSON 夹具（去掉 `realizedEffect` 的同形回执）写入存储再重试，并在 PR 里说明。
