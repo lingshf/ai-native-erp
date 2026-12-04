@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
-import { offerAiHandoff } from "../src/ai-handoff.ts";
+import { type AiHandoff, offerAiHandoff } from "../src/ai-handoff.ts";
 import { preferenceStorageKey } from "../src/ui/index.ts";
 import { inventoryText } from "../src/ui/inventory-labels.ts";
 import { company, response } from "./trade-orders-fixtures.ts";
@@ -12,12 +12,12 @@ import { company, response } from "./trade-orders-fixtures.ts";
 const zh = inventoryText("zh");
 const filledBar = "✦ 这些内容由 AI 填写，请核对后保存";
 const savedKey = "erp.inventoryCount.v1.DEFAULT";
-const handoff = {
+const handoff: AiHandoff = {
   company: "DEFAULT",
   page: "inventoryCounts",
   countDate: "2026-01-31",
   lines: [{ product: "P", countedQuantity: "8" }],
-} as const;
+};
 
 function serveStock(asOfs: string[]) {
   vi.stubGlobal("fetch", (input: string) => {
