@@ -32,6 +32,7 @@
     "./contracts/management-segments": "./src/contracts/management-segments.ts",
     "./contracts/variance": "./src/contracts/variance.ts",
     "./contracts/flexible-budget": "./src/contracts/flexible-budget.ts",
+    "./contracts/ai-interpret-request": "./src/contracts/ai-interpret-request.ts",
     "./contracts/insights": "./src/contracts/insights.ts",
     "./contracts/period-close": "./src/contracts/period-close.ts",
     "./contracts/close-checklist": "./src/contracts/close-checklist.ts",

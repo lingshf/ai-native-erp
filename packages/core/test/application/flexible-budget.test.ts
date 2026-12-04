@@ -6,6 +6,7 @@ import {
   type FlexibleBudgetInputs,
 } from "@erp/core/application";
 import { ma2StandardCost, ma5FlexibleBudget as ma5 } from "@erp/core/textbook";
+import { openApiDocument } from "../../src/contracts/openapi/index.ts";
 
 // FAMA-12 (MA-5, D903): the flexible budget and overhead variances, exactly.
 const inputs = ma5.inputs as FlexibleBudgetInputs;
@@ -51,6 +52,7 @@ describe("calculateFlexibleBudget", () => {
         standardHoursPerUnit: "0.0000001",
         actualPrice: "88.001",
         actualMaterial: "1000000000000.01",
+        actualHours: "1000000000000.000001",
         actualFixedOverhead: "-0.01",
       }),
     ).toEqual({
@@ -60,6 +62,7 @@ describe("calculateFlexibleBudget", () => {
         { key: "actualPrice", code: "invalid_decimal" },
         { key: "standardHoursPerUnit", code: "invalid_decimal" },
         { key: "actualMaterial", code: "too_large" },
+        { key: "actualHours", code: "too_large" },
         { key: "actualFixedOverhead", code: "invalid_decimal" },
       ],
     });
@@ -69,6 +72,7 @@ describe("calculateFlexibleBudget", () => {
       actualUnits: "0",
       actualPrice: "88.01",
       actualMaterial: "1000000000000",
+      actualHours: "1000000000000.000000",
     };
     expect(result(edges).status).toBe("result");
   });
@@ -82,6 +86,20 @@ describe("calculateFlexibleBudget", () => {
       { ...inputs, actualHours: 520 },
     ])
       expect(flexibleBudgetInputSchema.safeParse(value).success).toBe(false);
+  });
+
+  it("publishes the same fourteen strict fields in OpenAPI (review 6196887673)", () => {
+    const { scope } = openApiDocument.components.schemas.AiInterpretRequest.properties;
+    const member = scope.oneOf.find(
+      (option: { properties: { kind: { const: string } } }) =>
+        option.properties.kind.const === "flexibleBudget",
+    );
+    expect(member.properties.inputs).toMatchObject({
+      type: "object",
+      required: [...flexibleBudgetInputKeys],
+      additionalProperties: false,
+    });
+    expect(Object.keys(member.properties.inputs.properties)).toEqual([...flexibleBudgetInputKeys]);
   });
 
   it("keeps every identity for 200 random inputs (seed 20260212)", () => {

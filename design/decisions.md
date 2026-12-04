@@ -940,3 +940,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D908 | 表 | AI-13 预览正对照（AC2）：交接用新 UUID `paymentId`，所以候选预览与核销页预览不可能整体相等 | [design/tasks/S39.md:62](tasks/S39.md)；[design/tasks/AI-NATIVE-epic.md:620](tasks/AI-NATIVE-epic.md) |
 | D909 | 表 | v0.26.0 Demo 正式跑偏差接受（协调者在正式跑完成之后决定，不是执行前决定）：接受 ① 时段内删除 app 树… | [design/tasks/S38.md:67](tasks/S38.md) |
 | D910 | 表 | FAMA-12 一次性打包额度与零差异措辞：① 新页复用 `management/company-page.tsx` 与… | [design/tasks/S39.md:63](tasks/S39.md) |
+| D911 | 表 | FAMA-12 评审 6196887673 的两处修正：① 输入上限按文本比较，不经 `Number`（`1000000`… | [design/tasks/S39.md:64](tasks/S39.md) |

@@ -100,7 +100,16 @@ it("flexibleBudget rejects a sent result and out-of-rule inputs without calling 
     flexibleBody({ inputs: { ...ma5.inputs, actualMaterial: "30450.001" } }),
     flexibleBody({ inputs: { ...ma5.inputs, actualHours: "-1" } }),
     flexibleBody({ inputs: { ...ma5.inputs, fixedOverheadBudget: "1000000000000.01" } }),
+    flexibleBody({ inputs: { ...ma5.inputs, actualHours: "1000000000000.000001" } }),
   ];
   for (const body of bodies) expect((await target.send("interpret", body)).status).toBe(400);
   expect(adapter.calls).toEqual([]);
+});
+
+it("flexibleBudget accepts the limit with six places (N of review 6196887673)", async () => {
+  const { target, adapter } = await start("demo");
+  const inputs = { ...ma5.inputs, actualHours: "1000000000000.000000" };
+  const result = await askInterpret(target, flexibleBody({ inputs }));
+  expect(result).toMatchObject({ status: "answer" });
+  expect(adapter.calls).toHaveLength(1);
 });

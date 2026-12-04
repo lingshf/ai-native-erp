@@ -37,7 +37,18 @@ const positiveKeys: ReadonlySet<FlexibleBudgetInputKey> = new Set([
 ]);
 const AMOUNT = /^(?:0|[1-9]\d{0,12})(?:\.\d{1,2})?$/u;
 const QUANTITY = /^(?:0|[1-9]\d{0,12})(?:\.\d{1,6})?$/u;
-const LIMIT = 1_000_000_000_000;
+/** 1,000,000,000,000: the only well-formed thirteen-digit integer part that is in range. */
+const LIMIT_INTEGER = "1000000000000";
+
+/**
+ * Compared as text, never through Number: 1000000000000.000001 rounds to the limit as a double.
+ * The patterns above already refuse a fourteenth integer digit and leading zeros.
+ */
+function exceedsLimit(value: string): boolean {
+  const [integer = "", fraction = ""] = value.split(".");
+  if (integer.length < LIMIT_INTEGER.length) return false;
+  return integer !== LIMIT_INTEGER || /[1-9]/u.test(fraction);
+}
 
 export type FlexibleBudgetIssueCode = "invalid_decimal" | "too_large" | "not_positive";
 export interface FlexibleBudgetIssue {
@@ -52,8 +63,8 @@ export function flexibleBudgetFieldIssue(
 ): FlexibleBudgetIssueCode | undefined {
   const pattern = flexibleBudgetQuantityKeys.has(key) ? QUANTITY : AMOUNT;
   if (typeof value !== "string" || !pattern.test(value)) return "invalid_decimal";
-  if (Number(value) > LIMIT) return "too_large";
-  if (positiveKeys.has(key) && Number(value) === 0) return "not_positive";
+  if (exceedsLimit(value)) return "too_large";
+  if (positiveKeys.has(key) && !/[1-9]/u.test(value)) return "not_positive";
   return undefined;
 }
 

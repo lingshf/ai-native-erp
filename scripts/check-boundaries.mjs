@@ -90,6 +90,7 @@ const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/trade-reporting": "contracts",
   "@erp/core/textbook": "textbook",
   "@erp/core/contracts/flexible-budget": "contracts",
+  "@erp/core/contracts/ai-interpret-request": "contracts",
 });
 // FAMA-12 (D903): MA-5's pure calculation lives in a contract so the browser can run it; the
 // application's interpret scope recomputes with the same code, and may import only these.

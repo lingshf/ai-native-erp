@@ -1,7 +1,6 @@
 import {
   calculateFlexibleBudget,
-  flexibleBudgetInputKeys,
-  flexibleBudgetIssues,
+  flexibleBudgetInputSchema,
   type FlexibleBudgetInputs,
   type FlexibleBudgetResult,
 } from "../management-accounting/flexible-budget.ts";
@@ -20,18 +19,14 @@ export interface FlexibleBudgetContext {
   readonly result: FlexibleBudgetResult;
 }
 
-/** The fourteen valid inputs in form order, or undefined for any other shape or value. */
+/**
+ * The fourteen valid inputs, or undefined for any other shape or value. The route has already
+ * parsed them with the same strict schema (D911); callers of the service are held to it too.
+ */
 function flexibleBudgetInputsOf({ scope }: AiInterpretRequest): FlexibleBudgetInputs | undefined {
   if (scope.kind !== "flexibleBudget") return undefined;
-  const { inputs } = scope;
-  const keys = Object.keys(inputs);
-  const exact =
-    keys.length === flexibleBudgetInputKeys.length &&
-    flexibleBudgetInputKeys.every((key) => Object.hasOwn(inputs, key));
-  if (!exact || flexibleBudgetIssues(inputs).length > 0) return undefined;
-  return Object.fromEntries(
-    flexibleBudgetInputKeys.map((key) => [key, inputs[key]]),
-  ) as FlexibleBudgetInputs;
+  const parsed = flexibleBudgetInputSchema.safeParse(scope.inputs);
+  return parsed.success ? parsed.data : undefined;
 }
 
 /** The scope's inputs are exactly the fourteen fields, each within its rule. */

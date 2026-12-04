@@ -111,6 +111,13 @@ describe("flexible budget page (FAMA-12)", () => {
       zh["flexibleBudget.issue.too_large"],
     ],
     ["actualLabor", "0", "-0.01", zh["flexibleBudget.issue.amount"]],
+    // Review 6196887673: as a double, 1000000000000.000001 rounds to the limit.
+    [
+      "actualHours",
+      "1000000000000.000000",
+      "1000000000000.000001",
+      zh["flexibleBudget.issue.too_large"],
+    ],
     ["budgetUnits", "0.000001", "0", zh["flexibleBudget.issue.not_positive"]],
     ["standardHoursPerUnit", "0.000001", "0", zh["flexibleBudget.issue.not_positive"]],
   ];
