@@ -13,7 +13,8 @@
           "theme": "red",
           "teaching": true
         }
-      }
+      },
+      "badgeVisible": true
     },
     {
       "shot": "02-textbook-explain-zh-red-1440.png",
@@ -24,7 +25,8 @@
           "theme": "red",
           "teaching": true
         }
-      }
+      },
+      "badgeVisible": true
     },
     {
       "step": "zh-red-1440 submit-count unsupported",
@@ -40,11 +42,8 @@
           "theme": "red",
           "teaching": true
         }
-      }
-    },
-    {
-      "step": "zh-red-1440 tax settings",
-      "status": 200
+      },
+      "badgeVisible": true
     },
     {
       "shot": "04-tax-interpret-disabled-zh-red-1440.png",
@@ -55,7 +54,8 @@
           "theme": "red",
           "teaching": true
         }
-      }
+      },
+      "badgeVisible": true
     },
     {
       "shot": "05-tax-interpret-demo-zh-red-1440.png",
@@ -66,7 +66,25 @@
           "theme": "red",
           "teaching": true
         }
-      }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 teaching tips",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "shot": "06-teaching-off-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": false
+        }
+      },
+      "badgeVisible": true
     },
     {
       "step": "en-green-1440 catalogue rows",
@@ -81,7 +99,8 @@
           "theme": "green",
           "teaching": true
         }
-      }
+      },
+      "badgeVisible": true
     },
     {
       "shot": "02-textbook-explain-en-green-1440.png",
@@ -92,7 +111,8 @@
           "theme": "green",
           "teaching": true
         }
-      }
+      },
+      "badgeVisible": true
     },
     {
       "step": "en-green-1440 submit-count unsupported",
@@ -108,11 +128,8 @@
           "theme": "green",
           "teaching": true
         }
-      }
-    },
-    {
-      "step": "en-green-1440 tax settings",
-      "status": 200
+      },
+      "badgeVisible": true
     },
     {
       "shot": "04-tax-interpret-disabled-en-green-1440.png",
@@ -123,7 +140,8 @@
           "theme": "green",
           "teaching": true
         }
-      }
+      },
+      "badgeVisible": true
     },
     {
       "shot": "05-tax-interpret-demo-en-green-1440.png",
@@ -134,7 +152,25 @@
           "theme": "green",
           "teaching": true
         }
-      }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 teaching tips",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "shot": "06-teaching-off-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": false
+        }
+      },
+      "badgeVisible": true
     }
   ]
 }

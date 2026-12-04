@@ -1,0 +1,11 @@
+day=2026-12-04 start=2026-12-04 12:37:59 -08:00
+web-dist: ok <app-tree>\packages\web\dist\index.html dist-index=2026-12-04T20:17:13.5146160Z head-commit=2026-12-04T20:10:02.0000000Z
+demo-account=erp-demo-620a9329-7a70-493a-b722-212918ffc9e0 (under TEMP)
+prepared <user-home>\AppData\Local\Temp\erp-demo-620a9329-7a70-493a-b722-212918ffc9e0\demo.sqlite 2026
+ready port=4451 pid=62960 at=12:38:13
+ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+tax-seed ok settlement=2199 payment=1000
+capture skipped (dry-run)
+port 4451 released
