@@ -3,9 +3,8 @@ import type { Preferences } from "./ui/index.ts";
 import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { type InventoryText, inventoryText } from "./ui/inventory-labels.ts";
 import { countAddress, isCountsView } from "./inventory/counts/count-link.ts";
-import { LazyCountsView, ViewTabs } from "./inventory/counts/count-tabs.tsx";
+import { countsLeave, LazyCountsView, ViewTabs } from "./inventory/counts/count-tabs.tsx";
 import { nextAddress } from "./inventory/inventory-link.ts";
-import { mayLeaveGuarded } from "./leave-guard-history.ts";
 import type { PageState } from "./inventory/paged.tsx";
 import { InventoryWorkspace } from "./inventory/inventory-workspace.tsx";
 import { useCompanies } from "./inventory/use-inventory.ts";
@@ -55,16 +54,16 @@ export function Inventory({ preferences }: { preferences: Preferences }) {
   const { pages: companies, rows } = useCompanies();
   const asked = params.get("company");
   const company = activeCompany(rows, asked);
-  // The tabs and the company switch rewrite the address in place, which no click or history guard
-  // sees, so they ask the armed guards first (an AI-filled count, D890).
+  const counts = isCountsView(params);
+  // The tabs and the company switch rewrite the address in place, which no link or history guard
+  // sees: they ask `countsLeave` first (D890).
   const go = (next: URLSearchParams) =>
-    (`${next}` === `${params}` || mayLeaveGuarded()) && setParams(next, { replace: true });
+    (`${next}` === `${params}` || countsLeave.mayLeave()) && setParams(next, { replace: true });
   const switchTo = (code: string) => {
     const next = nextAddress({ company: code, product: null });
     next.delete("count");
     go(next);
   };
-  const counts = isCountsView(params);
   const showCounts = (value: boolean) =>
     go(countAddress({ view: value ? "counts" : null, count: null }));
   return (
