@@ -4,6 +4,7 @@ export {
   flexibleBudgetInputKeys,
   flexibleBudgetInputSchema,
   flexibleBudgetIssues,
+  type FlexibleBudgetFigures,
   type FlexibleBudgetInputs,
   type FlexibleBudgetResult,
 } from "@erp/core/contracts/flexible-budget";

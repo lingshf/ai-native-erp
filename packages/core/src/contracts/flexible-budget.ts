@@ -23,7 +23,7 @@ export const flexibleBudgetInputKeys = [
 export type FlexibleBudgetInputKey = (typeof flexibleBudgetInputKeys)[number];
 export type FlexibleBudgetInputs = Readonly<Record<FlexibleBudgetInputKey, string>>;
 /** Money takes two places; volumes, hours and the overhead rate take six (as in cvp.ts). */
-const quantityKeys: ReadonlySet<FlexibleBudgetInputKey> = new Set([
+export const flexibleBudgetQuantityKeys: ReadonlySet<FlexibleBudgetInputKey> = new Set([
   "budgetUnits",
   "actualUnits",
   "standardHoursPerUnit",
@@ -50,7 +50,7 @@ export function flexibleBudgetFieldIssue(
   key: FlexibleBudgetInputKey,
   value: unknown,
 ): FlexibleBudgetIssueCode | undefined {
-  const pattern = quantityKeys.has(key) ? QUANTITY : AMOUNT;
+  const pattern = flexibleBudgetQuantityKeys.has(key) ? QUANTITY : AMOUNT;
   if (typeof value !== "string" || !pattern.test(value)) return "invalid_decimal";
   if (Number(value) > LIMIT) return "too_large";
   if (positiveKeys.has(key) && Number(value) === 0) return "not_positive";

@@ -326,5 +326,9 @@
   "packages/infra/test/http/ai-interpret-tax-fx.test.ts": 4200,
   "packages/infra/test/http/ai-interpret-tax-fx-limits.test.ts": 4200,
   "packages/web/test/tax-fx-interpret.test.tsx": 2000,
-  "packages/infra/test/http/ai-interpret-tax-fx-gui.slow.test.ts": 25000
+  "packages/infra/test/http/ai-interpret-tax-fx-gui.slow.test.ts": 25000,
+  "packages/core/test/application/flexible-budget.test.ts": 47,
+  "packages/infra/test/http/ai-interpret-ma-s39.test.ts": 1926,
+  "packages/infra/test/scenarios/textbook/ma5-flexible-budget.test.ts": 3,
+  "packages/web/test/flexible-budget.test.tsx": 1854
 }

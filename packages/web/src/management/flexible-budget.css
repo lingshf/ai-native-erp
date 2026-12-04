@@ -1,0 +1,37 @@
+/* FAMA-12 (D903): the flexible budget page. Shared looks live in components.css; this only lays
+ * out the cards, the two result tables (side by side when wide) and the assessment colours, which
+ * repeat the words beside them. */
+.flexible-budget {
+  display: grid;
+  gap: var(--space-4);
+}
+.flexible-budget-inputs {
+  display: grid;
+  gap: var(--space-3);
+}
+.flexible-budget-inputs h3 {
+  margin: 0;
+}
+.flexible-budget-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.flexible-budget-results caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.flexible-budget-basis,
+.flexible-budget-incomplete {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  color: var(--color-text-muted);
+}
+.flexible-budget-favourable {
+  color: var(--color-success);
+}
+.flexible-budget-unfavourable {
+  color: var(--color-danger);
+}
