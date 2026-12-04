@@ -46,7 +46,7 @@
 | AI-02 意图 | `intent` | `prompt` 原文，1–4,000 字 | 公司（含本位币）；当前开放月份与凭证日期；往来单位（代码、名称、`sides`，按 AI-02 资格规则）；商品（代码、名称、类型、`sides`、默认税码，按 AI-02 资格规则）；有效税码（代码、税率）；币种代码；启用且可手工记账科目（代码、名称、报表分组、正常方向）；维度（维度代码、值代码、值名称）。**不发**余额、未结项、单据金额、历史单据 | 往来单位、商品按提示词预筛各 ≤ 20；科目 ≤ 500；维度值 ≤ 200 |
 | AI-04 `statements` | `interpret` | 追问原文 ≤ 500 字，可空；教学模式标志；界面语言（D852） | 公司；月份与上月；试算阶段；各报表分组的期初、本期、期末合计；本月与上月利润。**不发**科目明细、凭证、往来单位 | 报表分组 ≤ 30 |
 | AI-05 `insight` | `interpret` | 同 AI-04 | 单条洞见：类别、计数、金额、币种、月份。**不发**单号、往来单位名称 | 1 条 |
-| FAMA-02 `scenario` | `interpret` | 同 AI-04 | 样例编号、自编步骤说明、手算预期数字；该沙盒公司当期试算借贷合计（D856：步骤只取编号与说明，试算为调整后阶段的十进制字符串，仅限沙盒公司） | 步骤 ≤ 30 |
+| FAMA-02 `scenario`（FAMA-09 扩到全部 7 个样例） | `interpret` | 同 AI-04 | `sample`、`month`、`steps`（编号与说明，计算器为空）、`figures`（样例手算常数 `{ key, value }`，原 `expected` 改为此形状）、`trial`（该沙盒公司当月调整后试算借贷合计；计算器样例为 `null`）（D856：步骤只取编号与说明，试算为调整后阶段的十进制字符串，仅限沙盒公司；D880） | 步骤 ≤ 30；`figures` ≤ 20 |
 | FAMA-03 `cvp` | `interpret` | 同 AI-04 | 五个输入（单价、单位变动成本、固定成本、目标利润、实际销量）与计算结果；“从本月实际取数”时只发汇总后的这五个数，不发发票或科目明细 | 1 组 |
 | FAMA-04 `statements`（扩） | `interpret` | 同 AI-04 | AI-04 行 + 现金流量三类的流入、流出合计与未能分类的凭证数 | 同 AI-04 |
 | FAMA-06 `segment` | `interpret` | 同 AI-04 | 维度代码；每列（启用值 ∪ 当月有发生额的已停用值，D862）的代码、名称、`active` 与收入、费用、利润合计；“未分配”列合计 | 维度值 ≤ 50 |
@@ -84,13 +84,14 @@
 | **AI-08** | AI 核销建议（新模式 `match`），放入核销页由用户确认（D866） | 无 | AI-04（已合并） | **可派**；改核销页与 AI 模式共用文件 |
 | **AI-09** | 结账清单：确定性清单 + 深链 + `close` 解读（D867） | 无 | AI-04（已合并） | **可派**；改结账页；与 AI-06 共用解读注册 |
 | AI-10 | 已保存单据的 AI 来源标记（D870） | 034 | AI-03；033 的迁移 R3 跑完；AI-09 合并并跑完 R3；没有别的迁移在途（D685） | 改四类单据的契约、存储与录入页；不与贸易单据或凭证存储的切片并行 |
+| AI-11 | 意图扩展：盘点表候选“填入盘点（不提交）”，提交与审批仍由用户在盘点页完成（D881） | 无 | AI-07（已合并） | 改意图与交接、盘点录入；与 FAMA-09、AI-12 只共用演示脚本表（只追加） |
 
 **合并顺序（共用文件）**：AI-01 → AI-02 → AI-04，依次 rebase 在前一个之上。三者共用 `infra/src/main.ts`、`ai-composition.ts`、`copilot-ai-session.ts`、`demo-ai.ts` 与 `demo-ai-scripts.ts`（脚本表）、`ui/ai-labels.ts`；AI-02 与 AI-04 另共用注册文件 `infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`。三者可以并行开发，但合并严格按此顺序；FAMA-01 在 AI-01 之后合并。
 
 **谁消费哪一片**：
 - AI-02 的意图端点 → AI-03（发票候选）、AI-07（订单、报价）、FAMA-05（命令栏生成样例赊购发票）。
 - AI-02 的 `web/src/ai-handoff.ts`（跨页交接，D835）→ AI-03、FAMA-06（分摊凭证候选）、FAMA-07（差异分录候选）。
-- AI-04 的解读框架与共用面板 → AI-05、AI-06（`ageing`、`reconciliation`、`tradeItem`）、AI-09（`close`）、FAMA-02（`scenario`）、FAMA-03（`cvp`）、FAMA-04（`statements` 扩）、FAMA-06（`segment`）、FAMA-07（`variance`）、FAMA-08（`budget`）。每个消费者各自加一个范围文件并在 §2.1 已有一行白名单。
+- AI-04 的解读框架与共用面板 → AI-05、AI-06（`ageing`、`reconciliation`、`tradeItem`）、AI-09（`close`）、FAMA-02（`scenario`，FAMA-09 扩到全部 7 个样例）、FAMA-03（`cvp`）、FAMA-04（`statements` 扩）、FAMA-06（`segment`）、FAMA-07（`variance`）、FAMA-08（`budget`）。每个消费者各自加一个范围文件并在 §2.1 已有一行白名单。
 - AI-08 的核销建议是新模式 `match`，自带端点，与 `budget-draft` 一样共用 AI 调用槽；候选只放入**同一页**的核销选择，不用交接模块。
 - FAMA-08 的预算起草是新模式 `budget-draft`，自带端点；候选只在**同一页**的预算表格里填入（组件内状态，不跨页，所以不用交接模块），用户保存前不入库。它需要 AI-04（共用面板、注册文件之后合并）与 FAMA-04 的迁移已合并。
 
@@ -291,7 +292,7 @@
 - `quote`：只有 AR。`quoteDate` = 意图日期，`validUntil` = 意图日期 + 30 天，`priceIncludesTax: false`、`rounding: "line"`（同 `quote-draft.ts`）；走现有 `previewQuote`。
 - **预览单号**，见 D865 ②：服务端每次用 `tools.id()` 生成真实 UUID v4（与 AI-02 发票候选相同的来源，不用固定字面量、不加前缀）。订单与报价单号的契约是 `companyCodeSchema`（大写），所以写入命令时取该 UUID 的大写形式，仍是合法 UUID v4 文本。候选响应带 `previewCommand`（预览实际用的完整命令）与单独字段 `previewOnly: ["orderId"]`（报价为 `["quoteId"]`），标明该单号只供预览；交接与填入表单时不带这个单号，单号留空由用户填写。
 - 交接：`web/src/ai-handoff.ts` 的页面加 `tradeOrders`、`tradeQuotes`。候选卡片按钮“填入订单（不保存）” / “填入报价（不保存）”；填入后单号留空由用户填写，表单处于未保存状态，离开守卫提示（与 AI-02 AC11 相同）。不自动保存、不自动预览。
-- 付款、收款、盘点类提示返回 `unsupported`，原因分别为：“付款与收款请在核销页使用 ✦ AI 建议核销”（指向 AI-08）；“盘点需走提交与审批流程，AI 暂不起草”。盘点意图记入待办，不排期。
+- 付款、收款、盘点类提示返回 `unsupported`，原因分别为：“付款与收款请在核销页使用 ✦ AI 建议核销”（指向 AI-08）；“盘点需走提交与审批流程，AI 暂不起草”。盘点意图记入待办（S38 已排为 AI-11，见 D881；AI-11 合并后盘点提示改为候选，本条只余付款、收款）。
 - 演示脚本（追加到 `demoIntentScripts`，放在现有通用 `赊购`、`赊销` 之前，用整句以外更窄的关键词）：`采购订单|purchase order` → AP 订单 10 × 20；`销售订单|sales order` → AR 订单 5 × 30；`报价|quotation|\bquote\b` → AR 报价 5 × 30、有效期 30 天；`付款|收款|\bpay(ment)?\b|\breceipt\b` → `unsupported`（核销页）；`盘点|stocktake` → `unsupported`（流程）。
 
 **冲突域**：`core/src/domain/ai-intent.ts`、`core/src/application/ai-intent.ts`（`AiIntentReads` 加 `orderPreview`、`quotePreview`）、`core/src/contracts/` 意图契约；**生产接线** `infra/src/ai-composition.ts` 的 `executorAiReads`（`intent` 加 `orderPreview: services.tradeDocs.previewOrder`、`quotePreview: services.tradeQuotes.previewQuote`，`main.ts` 与 GUI 测试服务器 `test/support/trade-gui/harness.ts` 经它共用；复用 Worker `executor.ts` 已有的 `tradeDocs.previewOrder`、`tradeQuotes.previewQuote` 绑定，**不改** `entry.ts`/`executor.ts`）；测试夹具提供方 `infra/test/support/ai-http.ts`（同样接上两个预览）；`infra/src/demo-ai-scripts.ts`（脚本表，只追加）、`web/src/ai-command/*`、`web/src/ai-handoff.ts`、`web/src/trade-orders/use-order-entry.ts` 与 `order-draft.ts`、`web/src/trade-quotes/use-quote-entry.ts` 与 `quote-draft.ts`。不碰解读注册、AI 模式枚举、核销页。
@@ -470,6 +471,48 @@ PR 正文贴表中每一项 base 与 head 的原始 p95。
 **打包**：首屏 ±0；凭证、发票、订单、报价四个路由各 ≤ +200 B（徽标、文案与随请求发送的字段）；`ai-fill` 所在的共用块 ≤ +120 B；其余 ±0。按 D815 取证，PR 贴 bundle-measure run 编号。
 
 **R3**：四类单据的详情徽标与列表 ✦，按 D838 矩阵（zh-red 1440、en-green 1440、zh-red 390）拍有徽标与无徽标两种状态。迁移合并后按 D685 跑 R3。
+
+### AI-11 意图扩展：盘点（S38）
+
+**来由**：AI-07 对盘点类提示返回 `unsupported`（“盘点需走提交与审批流程，AI 暂不起草”），记入待办。盘点已完整交付（INV-14..INV-19），AI 可以只起草盘点表、仍由用户提交与审批。见 [S38](S38.md) 第 3 项（D876）。
+
+**设计**，见 D881：
+- **新候选 `count`**：AI-02 的意图端点加一类候选，载荷与 AI-02 完全相同（§2.1 AI-02 行不变：上下文的商品已带 `type`）。模型只给 `lines: [{ product, countedQuantity }]`（1–20 行，即上下文商品上限）与说明；不给盘点日、不给盈余成本、不给盘点 ID。
+- **服务端补齐与检查**：盘点日 = 意图日期（`context.period.date`），备注为空。候选经新的只读方法 `InventoryCountService.previewDraft({ company, countDate, lines })` 检查：从 `submitCount` 抽出共用的检查函数（行数与重复、商品存在且为库存商品且在盘点日有效、数量格式与范围、当日账面数），`submit` 与 `previewDraft` 都调用它，所以两者的原因码与路径完全相同；`previewDraft` 不取编号、不写库。错误经现有 `previewIssue` 映射为问题列表，原因码原样（含 `INVENTORY_COUNT_PRODUCT_INVALID` 的 `productState`）。
+- **候选响应**：`{ status: "candidate", kind: "count", target: { page: "inventoryCounts" }, draft: { countDate, lines }, preview, explanation }`。`preview` 每行给 `product`、`bookQuantityMicros`、`countedQuantityMicros`、`differenceMicros`，另给盘亏、盘盈行数；盘盈行标 `needsSurplusCost: true`（盈余成本按 §16.5 由用户填写，AI 不给）。不带盘点 ID：填入时由盘点页按现有 `newDraft` 生成新的 UUID。`invalid` 的 `kind` 枚举加 `count`。
+- **`unsupported` 调整**：`aiIntentRedirects` 删去 `stocktake` 一项，付款与收款一项不变。提交、审批、取消、驳回类提示（“提交盘点”“审批盘点单”等）返回 `unsupported`，原因“盘点的提交与审批请在库存页的盘点中操作，AI 不代办”（中英），新增 `aiIntentRedirects.countWorkflow`。
+- **交接**：`web/src/ai-handoff.ts` 加页面 `inventoryCounts`：`{ company, page: "inventoryCounts", countDate, lines }`。候选卡片按钮“填入盘点（不提交）”，转到 `#/inventory?company=…&view=counts`，盘点页取走交接，用 `newDraft(countDate, lines)` 打开录入，并按页面已有的读取补上商品名称与账面数。
+  - 当前公司已有保存在 sessionStorage 的盘点草稿时，先弹确认“用 AI 候选替换当前盘点草稿？”；取消则保留原草稿，交接丢弃。
+  - 填入后显示现有的“由 AI 填写”提示（`ai-fill.tsx`），离开守卫与 AI-02 AC11 相同；不自动提交。
+  - 盘点不在 AI-10 来源标记范围内（D870 只覆盖凭证、发票、订单、报价），本任务不加迁移，不加标记。
+- **候选卡片**：表格列出商品、账面数、实盘数、差异（盘亏、盘盈用现有语义色并带文字“盘亏”“盘盈”，不只靠颜色）；有盘盈行时卡片提示“盘盈行需在盘点页填写盈余成本”。
+- **演示脚本**（`demoIntentScripts` 只追加，放在通用脚本之前）：`盘点|stocktake|\bcount\b` 且不含提交、审批类词 → `count` 候选：上下文中第一个库存商品，`countedQuantity` 取语句中第一个数字（无数字时为 0）；`提交盘点|审批盘点|approve.*count|submit.*count` → `unsupported`（`countWorkflow`）。`aiIntentDemoExamples` 中英各加一条“盘点：实盘 8 件” / “Stocktake: 8 units counted”。
+
+**冲突域**：
+- core：`domain/ai-intent.ts`（输出加 `count`）、`application/ai-intent.ts`（`AiIntentReads` 加 `countPreview`，只追加盘点分支）、`application/ai-intent-candidates.ts`（只追加）、`contracts/ai-intent.ts`（结果联合与 `aiIntentRedirects`、示例）、`application/inventory-count-submit.ts`（抽出共用检查）、`application/inventory-counts.ts`（加 `previewDraft`）；
+- infra：`infra/src/ai-composition.ts` 的 `executorAiReads`（`intent.countPreview: services.inventoryCounts.previewDraft`）、`infra/src/workers/executor.ts`（`inventoryCounts` 只追加 `previewDraft` 绑定）、`infra/test/support/ai-http.ts`（接上同一预览）、`infra/src/demo-ai-scripts.ts`（只追加）；
+- web：`web/src/ai-command/*`（候选卡片与按钮）、`web/src/ai-handoff.ts`、`web/src/inventory/counts/counts-view.tsx`、`count-entry.tsx`、`count-draft.ts`（只加接收交接）、`ui/ai-labels.ts` 或盘点标签（只追加）；
+- 不碰：盘点提交、审批、取消的写路径与契约，迁移，解读注册。与 FAMA-09、AI-12 只可能共用 `demo-ai-scripts.ts` 与权重表（只追加，后合并者 rebase）。
+
+**手算夹具**（测试自建公司，CNY，2 位小数；不读真实旧账）：库存商品 P（AP 可用）、Q；1 月 5 日 P 入库 10 件、Q 入库 4 件（经现有采购发票与入库路径）；服务商品 S（非库存）。意图日期 1 月 31 日。
+
+**验收标准**
+1. **载荷不变**（`aiHttpFixture`）：盘点意图交给假适配器的上下文与 §2.1 AI-02 行逐键相等。
+2. **候选与手算常数**（`aiHttpFixture`，演示适配器）：
+   - “盘点：P 实盘 8 件” → `count` 候选：盘点日 1 月 31 日，1 行 P，账面 10、实盘 8、差异 −2（micros 为 10,000,000、8,000,000、−2,000,000），盘亏 1 行、盘盈 0 行；
+   - 假适配器给 P = 8、Q = 6 → 2 行，Q 差异 +2，`needsSurplusCost: true`，盘亏、盘盈各 1 行；
+   - 以上常数是独立断言，不由预览结果推出；另用候选直接 `POST /api/v1/inventory/counts` 提交，请求体须满足严格的提交契约 `inventoryCountSubmitSchema`：`{ company, countId: 新 UUID, countDate: draft.countDate, note: "", lines: draft.lines }`（候选不带公司、编号与备注，测试补齐这三项，不加别的键），保存的每行账面数、实盘数与候选预览逐字段相等（正对照，提交后有写入）。
+3. **检查与提交一致**：S（非库存）、停用商品、未知商品、同一商品两行、数量格式错误五种输入，候选返回 `invalid`，每个问题的路径与原因码与把同样的行直接提交得到的错误相同（逐例对比）。模型给 21 行属于输出解析错误（提交上限为 2,000 行，不作对比），按 AI-02 现有的模型输出无效路径返回，不调用预览。
+4. **工作流不代办**：“提交盘点”“审批盘点单”中英各一条返回 `unsupported` 与 `countWorkflow` 原因；不调用任何预览；付款、收款提示的 `unsupported` 不变（AI-07 验收 4 的付款与收款部分仍通过；其盘点部分改由本条与验收 2 覆盖，在 PR 中注明）。
+5. **交接**（GUI 慢测，生产服务器，`AI_PROVIDER=demo`）：命令栏 → “填入盘点（不提交）” → 库存页盘点录入已有 P 一行、实盘 8、账面 10，“由 AI 填写”提示可见，盘点日 1 月 31 日；已有草稿时出现替换确认，取消后原草稿不变；离开时守卫提示。零写入：从提交语句到填入完成，全表哈希 + 单独连接读取的 `data_version` 不变（生产 Worker 夹具不能用 `total_changes()`）；随后由测试点“提交”作正对照（两者都变化）。
+6. **零写入**（`aiHttpFixture`）：候选、`invalid`、`unsupported` 各一次，全表哈希 + 受跟踪连接的 `total_changes()` 不变。
+7. **键盘、双语、主题**：候选卡片表格与按钮 Tab 可达、Enter 触发；中英文案齐全；盘亏、盘盈在红绿主题下用现有语义色且带文字。
+8. **性能**：沿用 AI-02 的意图 Bench（10,000 个往来单位、10,000 个商品），另加 20 个库存商品各有 50 条出入库记录的盘点意图场景（生产 Worker 接线、假适配器，含 `previewDraft`）：p95 ≤ 1,000 ms；`inventory-counts` 现有提交基准 head ≤ 同次 base × 1.1 + 50 ms（抽出共用检查不得使提交变慢）。
+9. **生产接线**：`executorAiReads` 一条测试证明 `intent.countPreview` 绑定到 Worker 的 `inventoryCounts.previewDraft`；验收 5 在生产服务器上走通。
+
+**测试**：core 单元测试（意图解析 `count`、共用检查函数）；`aiHttpFixture` HTTP 测试（验收 1–4、6，加在现有意图测试旁）；GUI 慢测一个用例（验收 5，≤ 60 s，权重只叠加新键，D821）；Bench 场景（验收 8）。
+
+**打包**：命令栏 chunk ≤ +600 B（新卡片表格）；库存路由 ≤ +400 B；首屏 ±0（D454）；其余 ±0。**迁移**：不加。**R3**：需要（界面）：中、英各一张盘点候选卡（含盘盈提示）、一张已填入的盘点录入（“由 AI 填写”）、一张 `countWorkflow` 的 `unsupported`；红绿主题各一张候选卡。
 
 ## 6. 不在范围
 
