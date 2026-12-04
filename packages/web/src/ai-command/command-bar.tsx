@@ -18,11 +18,17 @@ const candidatePaths = {
   invoice: "/trade-invoices",
   order: "/trade-orders",
   quote: "/trade-quotes",
+  count: "/inventory",
 } as const;
+
+/** The target address; a count opens the inventory page's counts view (AI-11, §16.12). */
+const candidateQuery = (kind: Candidate["kind"], company: string) =>
+  new URLSearchParams(kind === "count" ? { company, view: "counts" } : { company });
 
 /** The page's hand-off; the preview-only number named by `previewOnly` stays behind (D865 ②). */
 function candidateHandoff(candidate: Candidate, company: string): AiHandoff {
   if (candidate.kind === "journal") return { company, page: "journals", draft: candidate.command };
+  if (candidate.kind === "count") return { company, page: "inventoryCounts", ...candidate.draft };
   if (candidate.kind === "invoice")
     return { company, page: "tradeInvoices", command: candidate.command };
   if (candidate.kind === "order") {
@@ -61,10 +67,13 @@ export default function CommandBar({ language, close }: { language: Language; cl
     // The open editor of the same page and company takes it in place, asking there before replacing
     // (once) and keeping the address and history; any other target leaves this page, so its guard
     // asks first, and a cancel or busy page stays put (D853).
-    const samePage = here.pathname === path && intent.company === company;
+    const query = candidateQuery(candidate.kind, company);
+    const view = new URLSearchParams(here.search).get("view");
+    const samePage =
+      here.pathname === path && intent.company === company && view === query.get("view");
     if (!samePage && !mayLeaveGuarded()) return close();
     offerAiHandoff(candidateHandoff(candidate, company));
-    if (!samePage) navigate(`${path}?company=${encodeURIComponent(company)}`);
+    if (!samePage) navigate(`${path}?${query}`);
     close();
   }
   function rewrite() {

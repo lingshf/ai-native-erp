@@ -90,6 +90,7 @@ export function executorAiReads(services: {
     previewOrder: AiIntentReads["orderPreview"];
   };
   tradeQuotes: { previewQuote: AiIntentReads["quotePreview"] };
+  inventoryCounts: { previewDraft: AiIntentReads["countPreview"] };
 }): AiModeReads {
   return {
     context: (mode, input) => services.aiContext[mode](input),
@@ -100,6 +101,7 @@ export function executorAiReads(services: {
       invoicePreview: services.tradeDocs.preview,
       orderPreview: services.tradeDocs.previewOrder,
       quotePreview: services.tradeQuotes.previewQuote,
+      countPreview: services.inventoryCounts.previewDraft,
       productTaxCodes: services.aiContext.intentTaxCodes,
     },
     interpret: { context: services.aiContext.interpret },

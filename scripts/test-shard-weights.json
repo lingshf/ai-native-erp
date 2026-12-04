@@ -307,6 +307,11 @@
   "packages/infra/test/storage/ai-origins-storage.test.ts": 255,
   "packages/infra/test/http/ai-origins-journals.test.ts": 1806,
   "packages/infra/test/http/ai-origins-trade.test.ts": 1417,
+  "packages/infra/test/http/ai-count-fill-gui.slow.test.ts": 12000,
+  "packages/infra/test/application/ai-intent-count.test.ts": 3000,
+  "packages/infra/test/application/ai-intent-count-issues.test.ts": 5000,
+  "packages/web/test/ai-count-fill.test.tsx": 800,
+  "packages/web/test/ai-intent-count-card.test.tsx": 600,
   "packages/infra/test/scenarios/textbook/generator-all.test.ts": 16000,
   "packages/infra/test/scenarios/textbook/generator-hosts.test.ts": 12000,
   "packages/infra/test/scenarios/textbook/generator-all-ai.test.ts": 4000

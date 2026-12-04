@@ -24,6 +24,7 @@ it("binds the intent order and quote previews to the Worker's trade previews", (
     journals: { preview: sentinel("journalPreview") },
     tradeDocs: { preview: sentinel("invoicePreview"), previewOrder: sentinel("previewOrder") },
     tradeQuotes: { previewQuote: sentinel("previewQuote") },
+    inventoryCounts: { previewDraft: sentinel("previewDraft") },
   } as Services;
   const { intent } = executorAiReads(services);
   expect(intent.orderPreview).toBe(services.tradeDocs.previewOrder);
@@ -32,6 +33,8 @@ it("binds the intent order and quote previews to the Worker's trade previews", (
   expect(intent.journalPreview).toBe(services.journals.preview);
   expect(intent.productTaxCodes).toBe(services.aiContext.intentTaxCodes);
   expect(intent.orderPreview).not.toBe(intent.quotePreview);
+  // AI-11 (D881) AC9: the count preview is the Worker's read-only count check.
+  expect(intent.countPreview).toBe(services.inventoryCounts.previewDraft);
 });
 
 // D865 AC3 (review): the out-of-context tax-code read runs over the real Worker lanes and applies
@@ -51,6 +54,11 @@ it("reads products' default tax codes over the Worker, as the intent context doe
     const read = await intent.productTaxCodes("DEFAULT", "2026-01", ["RENT", "WAGE", "NOPE"]);
     expect(read).toEqual({ RENT: listed.RENT, WAGE: listed.WAGE });
     expect(Object.values(read).every((code) => typeof code === "string")).toBe(true);
+    // AI-11 AC9: the count preview runs over the Worker and keeps the submit check's refusal.
+    const draft = { company: "DEFAULT", countDate: "2026-01-31" };
+    await expect(
+      intent.countPreview({ ...draft, lines: [{ product: "RENT", countedQuantity: "1" }] }),
+    ).rejects.toMatchObject({ reason: "INVENTORY_COUNT_PRODUCT_INVALID" });
   } finally {
     await executor?.close();
     await rm(directory, { recursive: true, force: true });

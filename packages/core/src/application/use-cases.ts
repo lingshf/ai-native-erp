@@ -60,6 +60,7 @@ export interface ApplicationServices {
     | "list"
     | "detail"
     | "lines"
+    | "previewDraft"
   >;
   fx: Pick<
     FxService,
@@ -172,6 +173,7 @@ export const applicationLanes = {
     list: "light",
     detail: "light",
     lines: "light",
+    previewDraft: "light",
   },
   fx: {
     currencies: "light",

@@ -12,6 +12,7 @@ import {
   type IntentProductTaxCodes,
 } from "@erp/core/domain";
 import type { TradeDocumentService } from "./trade-documents.ts";
+import { TradeInventoryError } from "./trade-inventory-errors.ts";
 import type { TradeQuoteService } from "./trade-quotes.ts";
 
 export const invalidIntent = (kind: AiIntentKind | null, issues: readonly AiIntentIssue[]) => ({
@@ -20,8 +21,11 @@ export const invalidIntent = (kind: AiIntentKind | null, issues: readonly AiInte
   issues,
 });
 
-/** A preview rejection keeps its own path and `api.error.<scope>.<rule>` code (AI-02 AC2). */
-function previewIssue(error: DomainError): AiIntentIssue {
+/**
+ * A preview rejection keeps its own path and `api.error.<scope>.<rule>` code (AI-02 AC2); a count's
+ * inventory rejection also keeps its reason and product state (D887).
+ */
+function previewIssue(kind: AiIntentKind, error: DomainError): AiIntentIssue {
   if (!error.issue)
     return {
       path: [],
@@ -31,7 +35,14 @@ function previewIssue(error: DomainError): AiIntentIssue {
   return {
     path: error.issue.path.split(".").map((part) => (/^\d+$/u.test(part) ? Number(part) : part)),
     code: `api.error.${scope}.${error.issue.rule}`,
+    ...(kind === "count" &&
+      error instanceof TradeInventoryError && { params: inventoryParams(error) }),
   };
+}
+/** D887: the stocktake rejection's reason and, for a product, its state (unknown, notStock…). */
+function inventoryParams({ reason, params }: TradeInventoryError) {
+  const { productState } = params;
+  return productState ? { reason, productState } : { reason };
 }
 export async function previewed<T>(kind: AiIntentKind, work: () => Promise<T>) {
   try {
@@ -39,7 +50,7 @@ export async function previewed<T>(kind: AiIntentKind, work: () => Promise<T>) {
   } catch (error) {
     if (!(error instanceof DomainError) || !["INVALID_INPUT", "CONFLICT"].includes(error.code))
       throw error;
-    return { failed: invalidIntent(kind, [previewIssue(error)]) };
+    return { failed: invalidIntent(kind, [previewIssue(kind, error)]) };
   }
 }
 

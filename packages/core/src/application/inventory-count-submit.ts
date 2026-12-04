@@ -1,5 +1,6 @@
 // INV-17a (D808): submit — the count's shape and products checked, then the book quantity on the
 // count date kept on every line (D753, §16.3). Relative imports only.
+import { positive } from "../domain/ai-intent-fields.ts";
 import type { Company } from "../domain/master-data.ts";
 import { decimal } from "../domain/trade-calculation-values.ts";
 import { tradeDocumentError } from "../domain/trade-documents.ts";
@@ -29,12 +30,7 @@ export async function submitCount(
     if (existing.commandHash !== commandHash) tradeDocumentError("countId", "idempotency", true);
     return existing;
   }
-  const products = command.lines.map((line) => line.product);
-  await requireStockProducts(repo, company.code, products, command.countDate);
-  const book = await repo.bookAsOf(company.code, products, command.countDate);
-  const lines = command.lines.map((line, index) =>
-    countLine(line, index, book.get(line.product) ?? 0, company),
-  );
+  const lines = await checkCountLines(repo, company, command);
   const { countId, countDate, note } = command;
   const number = await repo.nextCountNumber(company.code);
   await repo.insertCount(
@@ -50,6 +46,23 @@ export async function submitCount(
     lines,
   );
   return repo.readCount(company.code, countId);
+}
+
+/**
+ * AI-11 (D887): the checks after the shape — products, book and each line — shared by submit and
+ * the read-only `previewDraft`, so both reject with the same path and code. Writes nothing.
+ */
+export async function checkCountLines(
+  repo: InventoryCountScope,
+  company: Company,
+  draft: Pick<SubmitInventoryCount, "countDate" | "lines">,
+): Promise<InventoryCountLine[]> {
+  const products = draft.lines.map((line) => line.product);
+  await requireStockProducts(repo, company.code, products, draft.countDate);
+  const book = await repo.bookAsOf(company.code, products, draft.countDate);
+  return draft.lines.map((line, index) =>
+    countLine(line, index, book.get(line.product) ?? 0, company),
+  );
 }
 
 export function requireCountShape(lines: SubmitInventoryCount["lines"]) {
@@ -93,7 +106,10 @@ function countLine(
   bookMicros: number,
   company: Company,
 ): InventoryCountLine {
-  const counted = scaled(line.countedQuantity, 6, `lines.${index}.countedQuantity`);
+  const path = `lines.${index}.countedQuantity`;
+  // The submit contract's decimal: HTTP refuses it first; a preview gets the same `shape` (D887).
+  if (!positive.test(line.countedQuantity)) tradeDocumentError(path, "shape");
+  const counted = scaled(line.countedQuantity, 6, path);
   const cost = line.surplusCost ?? null;
   if (cost !== null && counted <= bookMicros)
     tradeDocumentError(`lines.${index}.surplusCost`, "shape");

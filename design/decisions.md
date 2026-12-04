@@ -916,13 +916,13 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D884 | 表 | FAMA-09 文件拆分：生成器按职责拆为 `textbook-generator.ts`（清单、建公司、承载推导）、``… | [design/tasks/S38.md:46](tasks/S38.md) |
 | D885 | 表 | FAMA-09 部分失败参数：错误参数只能是字符串，`params.completedCompanies` 为逗号连接的… | [design/tasks/S38.md:47](tasks/S38.md) |
 | D886 | 表 | FAMA-09 承载推导与讲解数字：① 清单只看沙盒且代码为 `TBnn` 的公司（按代码倒序，最多 200 家），按 … | [design/tasks/S38.md:48](tasks/S38.md) |
-| D887 | 提及 | | [design/tasks/S37.md](tasks/S37.md)；[design/tasks/S38.md](tasks/S38.md)；[docs/demo/v0.21.0/run-through.md](../docs/demo/v0.21.0/run-through.md) |
-| D888 | 无 | | |
-| D889 | 无 | | |
-| D890 | 提及 | | [design/tasks/S37.md](tasks/S37.md)；[design/tasks/S38.md](tasks/S38.md) |
-| D891 | 表 | FAMA-10 任务书：① 新慢测文件 `textbook-walkthrough-gui.slow.test.ts`，… | [design/tasks/S38.md:49](tasks/S38.md) |
-| D892 | 表 | FAMA-10 演示文字：`statements`、`cvp`、`segment`、`budget` 四个解读范围的演示… | [design/tasks/S38.md:50](tasks/S38.md) |
-| D893 | 表 | AI-12 任务书：① 解读登记表加 `taxStatement`（请求月份即税期，会计日期取税期末日）与 `fxRev`… | [design/tasks/S38.md:51](tasks/S38.md) |
-| D894 | 表 | AI-12 界面与预算：税页结算区与重估页历史区各一个 ✦ 按钮（未选税期时禁用并说明） | [design/tasks/S38.md:52](tasks/S38.md) |
-| D895 | 表 | FX-14 方向标记：项目份额 `fxItemShare` 加必填 `realizedEffect`（`gain`/`l`… | [design/tasks/S38.md:53](tasks/S38.md) |
-| D896 | 表 | FX-14 页面：已实现 KPI 按 `realizedEffect` 分列“已实现收益”“已实现损失”（各为绝对值之和… | [design/tasks/S38.md:54](tasks/S38.md) |
+| D887 | 表 | AI-11 共用检查与问题参数：① 从 `submitCount` 抽出 `checkCountLines`（商品存在、… | [design/tasks/S38.md:49](tasks/S38.md) |
+| D888 | 表 | AI-11 盘点日取所选月份的最后一天（如 2026-01 → 2026-01-31，闰年 2 月取 29 日），不取意… | [design/tasks/S38.md:50](tasks/S38.md) |
+| D889 | 表 | AI-11 范围补充：① 任务书文件清单外另改 `demo-ai-intent-trade.ts`（去掉原盘点重定向脚本… | [design/tasks/S38.md:51](tasks/S38.md) |
+| D890 | 表 | AI-11 盘点页接收：① 盘点页的交接接收 `CountAiFill` 懒加载，不进首屏 | [design/tasks/S38.md:52](tasks/S38.md) |
+| D891 | 表 | FAMA-10 任务书：① 新慢测文件 `textbook-walkthrough-gui.slow.test.ts`，… | [design/tasks/S38.md:53](tasks/S38.md) |
+| D892 | 表 | FAMA-10 演示文字：`statements`、`cvp`、`segment`、`budget` 四个解读范围的演示… | [design/tasks/S38.md:54](tasks/S38.md) |
+| D893 | 表 | AI-12 任务书：① 解读登记表加 `taxStatement`（请求月份即税期，会计日期取税期末日）与 `fxRev`… | [design/tasks/S38.md:55](tasks/S38.md) |
+| D894 | 表 | AI-12 界面与预算：税页结算区与重估页历史区各一个 ✦ 按钮（未选税期时禁用并说明） | [design/tasks/S38.md:56](tasks/S38.md) |
+| D895 | 表 | FX-14 方向标记：项目份额 `fxItemShare` 加必填 `realizedEffect`（`gain`/`l`… | [design/tasks/S38.md:57](tasks/S38.md) |
+| D896 | 表 | FX-14 页面：已实现 KPI 按 `realizedEffect` 分列“已实现收益”“已实现损失”（各为绝对值之和… | [design/tasks/S38.md:58](tasks/S38.md) |

@@ -14,26 +14,9 @@ export async function seedD865(target: IntentFixture) {
       kept.has(command.code) ? target.trade.save(command) : Promise.resolve(),
   } as unknown as TradeMasterService;
   await seedTradeMasters(target.master, filtered, "AI", 1);
-  // A stock product is the one type that both buys and sells (AP and AR).
-  await target.master.saveAccount(
-    "AI",
-    {
-      code: "1310",
-      name: "Inventory",
-      category: "ASSET",
-      reportGroup: "inventory",
-      controlModule: "INVENTORY",
-      purpose: "control",
-      normalSide: "DEBIT",
-      contraOf: null,
-      active: true,
-      manualAllowed: false,
-    },
-    0,
-  );
+  await saveInventoryAccount(target);
   const base = { company: "AI", active: true, expectedRevision: 0 };
-  const data = { ...configWindow, defaultDimensions: {} };
-  const party = { ...data, terms: "N30", allowedTaxCodes: ["V13"] };
+  const party = { ...configWindow, defaultDimensions: {}, terms: "N30", allowedTaxCodes: ["V13"] };
   const writes = [
     {
       ...base,
@@ -60,26 +43,53 @@ export async function seedD865(target: IntentFixture) {
       code: "C",
       data: { ...party, name: "Customer C", role: "customer", apProfile: null, arProfile: "REC" },
     },
-    {
-      ...base,
-      kind: "tradeProduct",
-      code: "P",
-      data: {
-        ...data,
-        name: "Product P",
-        type: "stock",
-        expenseAccount: null,
-        revenueAccount: "4000",
-        inventoryAccount: "1310",
-        cogsAccount: "5000",
-        shrinkageAccount: "5000",
-        overageAccount: "4000",
-        allowedTaxCodes: ["V13"],
-      },
-    },
+    stockProduct("P", "Product P", "V13"),
   ] as TradeWrite[];
   for (const write of writes) await target.trade.save(write);
 }
+
+/** Inventory control account 1310 of company AI, which a stock product books to. */
+export async function saveInventoryAccount(target: IntentFixture) {
+  await target.master.saveAccount(
+    "AI",
+    {
+      code: "1310",
+      name: "Inventory",
+      category: "ASSET",
+      reportGroup: "inventory",
+      controlModule: "INVENTORY",
+      purpose: "control",
+      normalSide: "DEBIT",
+      contraOf: null,
+      active: true,
+      manualAllowed: false,
+    },
+    0,
+  );
+}
+
+/** A stock product of company AI on account 1310: the one type that both buys and sells (AP and AR). */
+export const stockProduct = (code: string, name: string, taxCode: string) =>
+  ({
+    company: "AI",
+    active: true,
+    expectedRevision: 0,
+    kind: "tradeProduct",
+    code,
+    data: {
+      ...configWindow,
+      defaultDimensions: {},
+      name,
+      type: "stock",
+      expenseAccount: null,
+      revenueAccount: "4000",
+      inventoryAccount: "1310",
+      cogsAccount: "5000",
+      shrinkageAccount: "5000",
+      overageAccount: "4000",
+      allowedTaxCodes: [taxCode],
+    },
+  }) as TradeWrite;
 
 /** The full completed commands of AC2, hand-written; the id is the candidate's preview-only one. */
 export const d865Order = (orderId: string) => ({
