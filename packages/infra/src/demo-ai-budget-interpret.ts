@@ -20,7 +20,9 @@ function rowItem(language: DemoLanguage, row: Row): string {
 function rowsSentence(language: DemoLanguage, rows: readonly Row[]): string {
   if (!rows.length) return "";
   const items = rows.map((row) => rowItem(language, row));
-  return language === "zh" ? `逐行看：${items.join("；")}。` : `Line by line: ${items.join("; ")}. `;
+  return language === "zh"
+    ? `逐行看：${items.join("；")}。`
+    : `Line by line: ${items.join("; ")}. `;
 }
 
 /**

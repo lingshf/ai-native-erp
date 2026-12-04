@@ -314,5 +314,6 @@
   "packages/web/test/ai-intent-count-card.test.tsx": 600,
   "packages/infra/test/scenarios/textbook/generator-all.test.ts": 16000,
   "packages/infra/test/scenarios/textbook/generator-hosts.test.ts": 12000,
-  "packages/infra/test/scenarios/textbook/generator-all-ai.test.ts": 4000
+  "packages/infra/test/scenarios/textbook/generator-all-ai.test.ts": 4000,
+  "packages/infra/test/http/textbook-walkthrough-gui.slow.test.ts": 25000
 }

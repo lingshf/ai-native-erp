@@ -1,0 +1,137 @@
+// FAMA-10 (D891): the financial-accounting walk through FA-1, FA-3 and FA-2 with the keyboard
+// alone — Tab reaches every control, Enter triggers it, Esc closes a panel and focus returns to
+// its opener. No pointer events are used anywhere in this file.
+import assert from "node:assert/strict";
+import type { Locator, Page } from "playwright";
+import { fa1ServiceCycle, fa2Merchandising, fa3Figures } from "@erp/core/textbook";
+import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
+import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
+import { bar, filledText, prompt, text as command } from "./ai-command-gui.ts";
+import { button, type T, visible } from "./business-events-gui.ts";
+import {
+  demoSend,
+  expectAnswer,
+  interpretPanel,
+  money,
+  type WriteGuard,
+} from "./textbook-walkthrough.ts";
+
+/** More stops than any page here has, so a missing control fails instead of cycling for ever. */
+const MAX_TABS = 300;
+/** Keys that type an ISO date into Chromium's en-US date field, whose order is month/day/year. */
+const dateKeys = (iso: string) => iso.replace(/^(\d{4})-(\d\d)-(\d\d)$/u, "$2$3$1");
+const FA2_MONTH = "2026-01";
+const FA1_MEMO = "演示：提供设计服务收到银行存款";
+
+export const isFocused = (target: Locator) =>
+  target.evaluate((element) => element === document.activeElement);
+
+/**
+ * Presses Tab (or Shift+Tab, to reach a control after the journal editor, whose last cell adds a
+ * line on Tab) until `target` holds the focus.
+ */
+export async function tabTo(page: Page, target: Locator, key: "Tab" | "Shift+Tab" = "Tab") {
+  await visible(target);
+  for (let stops = 0; stops < MAX_TABS; stops++) {
+    if (await isFocused(target)) return;
+    await page.keyboard.press(key);
+  }
+  throw new Error(`Tab never reached ${target}`);
+}
+
+/** Tab to `target`, then Enter. */
+async function activate(page: Page, target: Locator) {
+  await tabTo(page, target);
+  await page.keyboard.press("Enter");
+}
+
+/** FA-1 step 5 drafted by the demo AI on the journals page; the candidate is not adopted. */
+export async function draftFa1(page: Page, t: T, guard: WriteGuard, url: string) {
+  const step = fa1ServiceCycle.steps.find(({ id }) => id === fa1ServiceCycle.aiTouchpoint.step);
+  assert.ok(step, "FA-1 names its AI step");
+  await page.goto(url);
+  await guard.unchanged("FA-1 AI draft", async () => {
+    await activate(page, button(page, t("journal.new")));
+    // The AI panel takes its context month from the journal date.
+    const date = page.getByLabel(t("journal.date"), { exact: true });
+    await tabTo(page, date);
+    await page.keyboard.type(dateKeys(step.date));
+    assert.equal(await date.inputValue(), step.date, "journal date typed");
+    const panel = page.getByRole("region", { name: t("ai.title"), exact: true });
+    await tabTo(page, panel.getByLabel(t("ai.prompt"), { exact: true }), "Shift+Tab");
+    await page.keyboard.type(fa1ServiceCycle.aiTouchpoint.prompt);
+    await activate(page, button(panel, aiStatusLabels.zh.send));
+    const candidate = panel.getByRole("article");
+    await visible(candidate.getByRole("heading", { name: new RegExp(` · ${FA1_MEMO}$`, "u") }));
+    const rows = candidate.getByRole("table", { name: t("ai.draft") }).getByRole("row");
+    const lines = (await rows.allInnerTexts()).slice(1).map((row) => row.split("\t"));
+    const amount = (value = "") => Number(value || 0);
+    assert.deepEqual(
+      lines.map(([account, debit, credit]) => [account, amount(debit), amount(credit)]),
+      step.lines.map((line) => [line.account, amount(line.debit), amount(line.credit)]),
+    );
+  });
+}
+
+/** FA-3: ✦ on FA-1's adjusted January statements quotes the three cash flow nets and the change. */
+export async function interpretFa3(page: Page, guard: WriteGuard, url: string) {
+  await page.goto(url);
+  const opener = button(page, "✦ AI 解读");
+  await guard.unchanged("FA-3 interpretation", async () => {
+    await activate(page, opener);
+    const panel = interpretPanel(page, "zh");
+    await activate(page, demoSend(panel, "zh"));
+    const quotes = fa3Figures(fa1ServiceCycle).map(({ value }) => money(value));
+    await expectAnswer(panel, "zh", quotes, true);
+    // Sending disables the button, so focus first moves back into the panel; Esc is the close.
+    await tabTo(page, button(panel, interpretLabels.zh.collapse));
+    await page.keyboard.press("Escape");
+    await panel.waitFor({ state: "detached" });
+  });
+  assert.ok(await isFocused(opener), "focus returns to ✦ AI 解读");
+}
+
+/** The command bar opens from "✦ 问 AI" by Tab and Enter, and Esc hands focus back to it. */
+async function openAndCloseBar(page: Page, opener: Locator) {
+  await activate(page, opener);
+  await visible(bar(page));
+  await page.keyboard.press("Escape");
+  await bar(page).waitFor({ state: "detached" });
+  assert.ok(await isFocused(opener), "focus returns to ✦ 问 AI");
+}
+
+/** FA-2: the command bar fills an unsaved AP invoice for the sample's purchase sentence. */
+export async function fillFa2(page: Page, t: T, guard: WriteGuard, url: string) {
+  const step = fa2Merchandising.steps.find(({ id }) => id === fa2Merchandising.aiTouchpoint.step);
+  assert.ok(step?.kind === "invoice", "FA-2's AI step is an invoice");
+  // The command bar's month is today's.
+  await page.clock.setFixedTime(new Date(`${FA2_MONTH}-15T10:00:00`));
+  await page.goto(url);
+  const opener = button(page, `✦ ${t("ai.ask")}`);
+  await openAndCloseBar(page, opener);
+  await guard.unchanged("FA-2 command bar fill", async () => {
+    await page.keyboard.press("Enter");
+    await tabTo(page, prompt(page));
+    assert.equal(
+      await bar(page).getByLabel(command.month, { exact: true }).inputValue(),
+      FA2_MONTH,
+    );
+    await page.keyboard.type(fa2Merchandising.aiTouchpoint.prompt);
+    await page.keyboard.press("Enter");
+    const result = bar(page).getByRole("region", { name: command.AP, exact: true });
+    await activate(page, button(result, command.fillInvoice));
+    await bar(page).waitFor({ state: "detached" });
+    await visible(page.getByText(filledText));
+    const read = (key: Parameters<T>[0], line = "") =>
+      page.getByLabel(line ? `${t(key)} ${line}` : t(key), { exact: true }).inputValue();
+    assert.deepEqual(
+      [
+        await read("tinv.party"),
+        await read("tinv.product", "L1"),
+        await read("tinv.quantity", "L1"),
+        await read("tinv.unitPrice", "L1"),
+      ],
+      [step.party, fa2Merchandising.product.code, step.quantity, step.unitPrice],
+    );
+  });
+}

@@ -209,7 +209,9 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "segment") return demoSegment(context);
   if (context.scope === "budget") return demoBudgetInterpret(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
-  return (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoInsight;
+  return (
+    (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoInsight
+  );
 }
 export function demoInterpretAnswer(context: AiInterpretContext): string {
   if (context.scope === "scenario") {
