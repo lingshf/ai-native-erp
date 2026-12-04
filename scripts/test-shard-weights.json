@@ -320,5 +320,11 @@
   "packages/infra/test/scenarios/textbook/generator-hosts.test.ts": 12000,
   "packages/infra/test/scenarios/textbook/generator-all-ai.test.ts": 4000,
   "packages/infra/test/http/textbook-walkthrough-gui.slow.test.ts": 25000,
-  "packages/infra/test/demo-ai-interpret-templates.test.ts": 50
+  "packages/infra/test/demo-ai-interpret-templates.test.ts": 50,
+  "packages/core/test/application/ai-interpret-tax-statement.test.ts": 400,
+  "packages/core/test/application/ai-interpret-fx-revaluation.test.ts": 1600,
+  "packages/infra/test/http/ai-interpret-tax-fx.test.ts": 4200,
+  "packages/infra/test/http/ai-interpret-tax-fx-limits.test.ts": 4200,
+  "packages/web/test/tax-fx-interpret.test.tsx": 2000,
+  "packages/infra/test/http/ai-interpret-tax-fx-gui.slow.test.ts": 25000
 }

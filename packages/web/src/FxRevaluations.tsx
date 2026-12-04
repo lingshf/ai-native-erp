@@ -27,12 +27,13 @@ const isScope = (value: string | null): value is Scope => scopes.some((scope) =>
 function Workspace({
   t,
   company,
-  language,
+  preferences,
 }: {
   t: FxRevaluationText;
   company: CompanyDto;
-  language: Preferences["language"];
+  preferences: Preferences;
 }) {
+  const { language } = preferences;
   const [params, setParams] = useSearchParams();
   const today = localToday();
   const scope = params.get("scope");
@@ -52,7 +53,7 @@ function Workspace({
         // The address keeps scope and day (push, so Back returns); never the preview.
         onChange={(next) => setParams({ company: company.code, ...next })}
       />
-      <HistorySection t={t} company={company.code} money={money} />
+      <HistorySection t={t} company={company.code} money={money} preferences={preferences} />
     </>
   );
 }
@@ -92,7 +93,9 @@ export function FxRevaluations({ preferences }: { preferences: Preferences }) {
       {companies.isError && (
         <Problem t={t} error={companies.error} company="" onRetry={companies.refetch} />
       )}
-      {company && <Workspace key={company.code} t={t} company={company} language={language} />}
+      {company && (
+        <Workspace key={company.code} t={t} company={company} preferences={preferences} />
+      )}
     </section>
   );
 }

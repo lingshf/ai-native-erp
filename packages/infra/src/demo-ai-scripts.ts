@@ -10,6 +10,7 @@ import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
 import { demoSegment } from "./demo-ai-segment.ts";
 import { demoStatements } from "./demo-ai-statements.ts";
+import { demoTaxFxAnswer } from "./demo-ai-tax-fx.ts";
 
 export type DemoLanguage = "zh" | "en";
 export interface DemoScript {
@@ -219,6 +220,9 @@ export function demoInterpretAnswer(context: AiInterpretContext): string {
     return context.teaching ? `${text}\n\n${principles}` : text;
   }
   const { text, principles } =
-    demoTradeAnswer(context) ?? demoCloseAnswer(context) ?? scopeScript(context)[context.language];
+    demoTradeAnswer(context) ??
+    demoCloseAnswer(context) ??
+    demoTaxFxAnswer(context) ??
+    scopeScript(context)[context.language];
   return context.teaching ? `${text}\n\n${principles}` : text;
 }

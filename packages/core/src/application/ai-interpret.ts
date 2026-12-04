@@ -17,6 +17,11 @@ const replyRules = [
   "Reply in `context.language` (zh = Simplified Chinese, en = English), at most 1,200 characters.",
   "Never return commands, JSON or code.",
 ];
+// AI-12 (D876 ②, D893, D894): interpretation explains deterministic results, it never re-decides them.
+const deterministicRules =
+  "Tax amounts and revaluation differences come from deterministic rules; only explain what makes " +
+  "them up and how they changed. Never suggest changing tax rates, exchange rates or settings, and " +
+  "give no conclusion beyond filing and accounting treatment.";
 const baseInstructions: Record<AiInterpretScope["kind"], string> = {
   statements: [
     "Interpret the company's financial statements for the month in `context`, in plain text only.",
@@ -98,6 +103,25 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     "earliest is `earliestPrior`), then journal drafts (`drafts`), then transfer queue events",
     "(`queue`), quoting each count. When the checklist is empty, say the month can be closed.",
     "Never write a link, URL or page path; the page shows the links.",
+    ...replyRules,
+  ].join(" "),
+  taxStatement: [
+    "Explain the monthly tax settlement in `context` (the month is the tax period), in plain text.",
+    "Say how output tax minus input tax gives `amount` (negative is a carry-forward credit), how",
+    "`creditOffset` uses earlier credits and what `payableAfter` is; name the largest `groups`,",
+    "compare with `previousStatement` (null: none) and mention earlier unsettled periods or legacy",
+    "details when present. Amounts are decimal strings in `context.currency`.",
+    deterministicRules,
+    ...replyRules,
+  ].join(" "),
+  fxRevaluation: [
+    "Explain the recorded foreign-currency revaluation run in `context.run`, in plain text only.",
+    "Quote `objectCount`, `gain` and `loss`, and per currency the rate (`rateE8` ÷ 10^8 per",
+    "`factor` units) with its gain and loss; compare with `previousRun` (null: none). When",
+    "`run.reversal` is true, say it cancels the run of `run.reverses` and that its negative gain and",
+    "loss undo that run. Amounts are decimal strings in `context.currency`; use gain and loss as",
+    "named, do not infer them from signs.",
+    deterministicRules,
     ...replyRules,
   ].join(" "),
 };

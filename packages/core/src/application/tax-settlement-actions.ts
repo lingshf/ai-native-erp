@@ -115,6 +115,28 @@ const groupView = ({ details, ...group }: TaxSettlementGroup): TaxStatementGroup
   detailCount: details.length,
 });
 
+/** The reads a statement is planned from; AI-12's interpretation shares them (D893). */
+export interface TaxStatementReading {
+  readonly details: readonly TaxDetail[];
+  readonly plan: TaxSettlementPlan;
+  readonly earlierPeriods: readonly string[];
+  readonly legacy: { readonly count: number; readonly netMinor: number };
+}
+
+/** R2–R7, R12: the unclaimed details of a tax period grouped and checked, read only. */
+export async function readStatement(
+  repo: MasterDataRepository,
+  company: string,
+  settlementAccount: string,
+  taxPeriod: string,
+): Promise<TaxStatementReading> {
+  const details = await repo.taxUnsettledDetails(company, taxPeriod);
+  const plan = checkedPlan(details, settlementAccount);
+  const earlierPeriods = await repo.taxEarlierUnsettledPeriods(company, taxPeriod);
+  const legacy = await repo.taxLegacyDetails(company, taxPeriod);
+  return { details, plan, earlierPeriods, legacy };
+}
+
 /** R2–R8, R11, R12: settle the unclaimed details of a tax period. */
 export async function planStatement(
   ctx: TaxActionContext,
@@ -125,8 +147,8 @@ export async function planStatement(
   const settings = requiredSettings(state);
   const taxDate = taxPeriodEnd(taxPeriod);
   earliestDate(accountingDate, taxDate);
-  const details = await repo.taxUnsettledDetails(company.code, taxPeriod);
-  const plan = checkedPlan(details, settings.settlementAccount);
+  const reading = await readStatement(repo, company.code, settings.settlementAccount, taxPeriod);
+  const { details, plan } = reading;
   const eventId = nextEventId(state, "statement");
   const journal =
     details.length === 0
@@ -150,8 +172,8 @@ export async function planStatement(
     inputMinor: plan.inputMinor,
     outputMinor: plan.outputMinor,
     amountMinor: plan.amountMinor,
-    earlierPeriods: await repo.taxEarlierUnsettledPeriods(company.code, taxPeriod),
-    legacy: await repo.taxLegacyDetails(company.code, taxPeriod),
+    earlierPeriods: reading.earlierPeriods,
+    legacy: reading.legacy,
   };
   const insert = (receipt: JournalReceipt, recordedAt: string) =>
     repo.insertTaxStatement({

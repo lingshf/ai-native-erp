@@ -99,3 +99,44 @@ export async function linesPage(
   );
   return page(rows.map(lineView), query.limit, (line) => line.objectId);
 }
+
+/** AI-12 (D894): one run with its list totals (the same CTE as the list), or null. */
+export async function runTotals(db: Db, company: string, runId: string) {
+  const [row] = await db.query(withTotals(`${runSelect} AND r.run_id=?`), [company, runId]);
+  return row === undefined ? null : runListItem(row);
+}
+
+/**
+ * AI-12 (D894): a run's lines per currency and rate. A line's delta is in its balance direction;
+ * debit-signed (accounts and debit-balance items as is, isDebitBalance), positive deltas are gain
+ * and negative ones loss as a magnitude (domain/fx-revaluation.ts). A cancel run has no lines: it
+ * reads its target's, gain and loss negated, counts not.
+ */
+export async function currencyTotals(db: Db, company: string, runId: string) {
+  const rows = await db.query(
+    `WITH signed AS (SELECT r.cancels,l.currency,l.rate_e8,l.factor,l.valid_from,l.version,
+        iif(l.object_kind='item' AND (d.kind='invoice')<>(o.side='AR'),-1,1)*l.delta_acc_minor delta
+      FROM fx_revaluation_runs r CROSS JOIN fx_revaluation_lines l
+        ON l.company_id=r.company_id AND l.run_id=coalesce(r.cancels,r.run_id)
+      LEFT JOIN open_items o ON l.object_kind='item' AND o.company_id=l.company_id AND o.item_id=l.object_id
+      LEFT JOIN trade_item_sources d ON d.company_id=o.company_id AND d.item_id=o.item_id
+      WHERE r.company_id=? AND r.run_id=?)
+    SELECT currency,count(*) line_count,rate_e8,factor,valid_from,version,
+      iif(cancels IS NULL,1,-1)*sum(iif(delta>0,delta,0)) gain_minor,
+      iif(cancels IS NULL,1,-1)*sum(iif(delta<0,-delta,0)) loss_minor
+    FROM signed
+    GROUP BY currency,rate_e8,factor,valid_from,version
+    ORDER BY currency,valid_from,version`,
+    [company, runId],
+  );
+  return rows.map((row) => ({
+    currency: String(row.currency),
+    lineCount: amount(row.line_count),
+    rateE8: amount(row.rate_e8),
+    factor: amount(row.factor),
+    validFrom: String(row.valid_from),
+    version: amount(row.version),
+    gainMinor: amount(row.gain_minor),
+    lossMinor: amount(row.loss_minor),
+  }));
+}

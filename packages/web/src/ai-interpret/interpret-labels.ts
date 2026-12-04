@@ -70,6 +70,16 @@ export const interpretLabels = {
         detail:
           "你的追问、教学模式与界面语言；月份、期间状态；前期未结、草稿、队列三项的计数与最早未结前期。不发链接、凭证与队列内容。",
       },
+      taxStatement: {
+        summary: "发送给 AI：所选税期的销项、进项、应缴、留抵抵减与按科目合计",
+        detail:
+          "你的追问、教学模式与界面语言；税期与状态；会计币种与销项税、进项税、本期结算额、抵减留抵、结算后应缴；各科目（≤50 个）的代码、名称、净额与明细数；更早未结税期（前 12 个与总数）；旧账税明细数与净额；当前应缴、留抵批数与留抵合计；上一张结算单的税期与金额。不发指纹、凭证行、维度、事件、发票与往来单位。",
+      },
+      fxRevaluation: {
+        summary: "发送给 AI：这次重估运行的对象数、收益、损失与各币种汇率",
+        detail:
+          "你的追问、教学模式与界面语言；范围、重估日、会计日期、是否冲销运行及冲销的重估日、是否已被冲销；对象数、收益、损失；各币种（≤20 个）的行数、汇率、版本、收益与损失；同一范围上一次原运行的重估日、收益与损失。不发对象、未结项、往来单位与凭证。",
+      },
     },
   },
   en: {
@@ -150,6 +160,17 @@ export const interpretLabels = {
         summary: "Sent to AI: this month's period status and close checklist counts",
         detail:
           "Your question, the teaching flag and language; month and period status; the earlier-period, draft and queue counts and the earliest open earlier period. No links, journals or queue contents.",
+      },
+      taxStatement: {
+        summary:
+          "Sent to AI: the tax period's output, input, amount due, credit offset and account totals",
+        detail:
+          "Your question, the teaching flag and language; tax period and status; the accounting currency with output tax, input tax, the period amount, credit offset and payable after settlement; each account's code, name, net and detail count (up to 50); earlier unsettled periods (first 12 and the total); legacy detail count and net; the current payable, credit batches and credit total; the previous statement's period and amount. No fingerprint, journal lines, dimensions, events, invoices or parties.",
+      },
+      fxRevaluation: {
+        summary: "Sent to AI: this revaluation run's object count, gain, loss and currency rates",
+        detail:
+          "Your question, the teaching flag and language; scope, revaluation date, accounting date, whether it is a reversal and of which date, whether it was reversed; object count, gain and loss; per currency (up to 20) the line count, rate, version, gain and loss; the previous original run of the same scope with its date, gain and loss. No objects, open items, parties or journals.",
       },
     },
   },
