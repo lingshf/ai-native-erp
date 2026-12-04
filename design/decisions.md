@@ -926,3 +926,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D894 | 表 | AI-12 界面与预算：税页结算区与重估页历史区各一个 ✦ 按钮（未选税期时禁用并说明） | [design/tasks/S38.md:56](tasks/S38.md) |
 | D895 | 表 | FX-14 方向标记：项目份额 `fxItemShare` 加必填 `realizedEffect`（`gain`/`l`… | [design/tasks/S38.md:57](tasks/S38.md) |
 | D896 | 表 | FX-14 页面：已实现 KPI 按 `realizedEffect` 分列“已实现收益”“已实现损失”（各为绝对值之和… | [design/tasks/S38.md:58](tasks/S38.md) |
+| D897 | 表 | PERF-AGE-2 按方向 A 实现（TL 确认，不加迁移）：① 合计、账龄与首页的聚合形状在读一次屏障（`once`… | [design/tasks/S38.md:59](tasks/S38.md) |
