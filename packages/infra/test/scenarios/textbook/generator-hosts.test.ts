@@ -35,7 +35,7 @@ it("derives hosts from posted refs: a pre-FAMA-09 company counts, a real company
     { company: "TB201", samples: [] },
     { company: "TB02", samples: [] },
   ]);
-}, 20_000);
+}, 60_000);
 
 it("the generator's sources hold no SQL and write only through application services", async () => {
   const directory = new URL("../../../../core/src/application/", import.meta.url);

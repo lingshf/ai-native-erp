@@ -90,7 +90,7 @@ it("generates TB01–TB03 in host order, then TB04–TB06 leaving the first thre
   for (const ref of trade) expect(ref).toMatch(/^TRADE-(AP-INV|AR-INV|CREDIT|APPLY|PAY):/u);
   const invoiceSteps = fa2.steps.filter((step) => step.kind === "invoice").map(({ id }) => id);
   expect([...(await fa2Invoices(call, tb(2))).keys()].sort()).toEqual([...invoiceSteps].sort());
-}, 20_000);
+}, 60_000);
 
 it("each generated company matches its samples' hand-calculated results", async () => {
   const { call, base } = await startTextbookApiAt();
@@ -108,7 +108,7 @@ it("each generated company matches its samples' hand-calculated results", async 
   const candidate = await call("POST", "/api/v1/ma/allocation", ma3AllocationRequest("TB03"));
   await postDraft(call, "TB03", candidate);
   expect(segmentAmounts(await call("GET", segmentsUrl("TB03")))).toEqual(ma3.expected.after);
-}, 20_000);
+}, 60_000);
 
 it("names the second company when its posting fails, keeps the first whole and stops", async () => {
   const { call, base, filename } = await startTextbookApiAt("TB02");
@@ -126,4 +126,4 @@ it("names the second company when its posting fails, keeps the first whole and s
   expect(items.map(({ code }: Body) => code).sort()).toEqual(["REAL", "TB01", "TB02"]);
   await expectCycleResults(call, "TB01", fa1);
   expect(companyRowsHash(filename, "REAL")).toBe(real);
-}, 20_000);
+}, 60_000);

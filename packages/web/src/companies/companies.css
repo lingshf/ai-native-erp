@@ -21,16 +21,20 @@
 .textbook-head h3 {
   margin: 0;
 }
-.textbook-table th[scope="row"],
-.textbook-table td {
+/* Chapter titles are long: wrap them (overriding .grid td nowrap) so the host and ✦ columns stay
+ * on screen at 1440 px. */
+.companies .textbook-table th[scope="row"],
+.companies .textbook-table td {
   vertical-align: top;
+  white-space: normal;
 }
-.textbook-table th[scope="row"] {
+.companies .textbook-table th[scope="row"] {
   min-width: 12rem;
   text-align: start;
   font-weight: normal;
 }
 .textbook-chapters {
+  min-width: 16rem;
   margin: 0;
   padding-inline-start: var(--space-3);
 }
