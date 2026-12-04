@@ -22,7 +22,7 @@
 | 发票详情 | 解读这张单据的过账、税额、未结状态 | 无 | AI-06 |
 | 试算与报表 | 解读利润、资产负债的构成与变化 | 无 | AI-04（首个范围） |
 | 期末结账 | AI 结账清单：按预览结果说明阻断项与建议顺序 | 结账预览只有确定性列表 | AI-09 |
-| 主数据、汇率、税、迁移、业务事件 | 本期不做 AI 入口：主数据与迁移是低频配置，错误代价高；汇率与税以确定性规则为准 | 无 | 不在本史诗；需要时另立。S38 提案另立 AI-12，只给税结算与外币重估加只读解读（[S38](S38.md#决定) D876） |
+| 主数据、汇率、税、迁移、业务事件 | 本期不做 AI 入口：主数据与迁移是低频配置，错误代价高；汇率与税以确定性规则为准 | 无 | 主数据、迁移、业务事件仍不在本史诗。税结算与外币重估的只读解读归 [AI-12](#ai-12-解读扩展税结算与外币重估s38)（D876、D893）；税额与汇率仍只由确定性规则算出 |
 | 管理会计（新） | AI 解读本量利、差异、分部利润，AI 起草预算 | 功能尚无 | [FAMA 任务书](FAMA-teaching-scenarios.md) 各切片 |
 
 ## 2. 共同的安全边界（D832，每个切片都适用）
@@ -59,6 +59,8 @@
 | AI-07 意图（扩） | `intent` | 同 AI-02 | 与 AI-02 行**完全相同**，不加键（D865） | 同 AI-02 |
 | AI-08 核销建议 | `match`（新模式） | 可选补充说明 ≤ 500 字；界面语言 | 公司；`side`；往来单位代码；币种；核销日期；本次金额；未结项（只取该 `side`，`itemId`、单号 `externalNo`、单据日、到期日、现金折扣日、未结含税额）。**不发**往来单位名称、其他往来单位、发票明细（D866） | 未结项 ≤ 50（到期日升序，再按 `itemId`） |
 | AI-09 `close` | `interpret` | 同 AI-04 | 月份与期间状态；确定性清单（`priorPeriods`、`drafts`、`queue` 三项的计数，`priorPeriods` 另带最早阻断前期月份，与计数同一条件，D867）。**不发**深链、凭证、队列内容（D867） | 3 行 |
+| AI-12 `taxStatement` | `interpret` | 同 AI-04 | 税期与状态（未结算 / 已结算）；会计币种代码与以下十进制字符串（公司小数位）：`outputTax`、`inputTax`、`amount`（= 销项 − 进项，负数为留抵）、`creditOffset`（本次消耗的留抵）、`payableAfter`（结算后应缴）；按科目分组：科目代码、名称、净额、明细数；更早未结税期（升序前 12 个与总数）；旧账税明细的数与净额；当前头寸：应缴、留抵批数与留抵合计；上一张未取消的结算单 `{ taxPeriod, amount }` 或 `null`。**不发**指纹、凭证行、维度、事件 ID、发票与往来单位（D893） | 科目组 ≤ 50 |
+| AI-12 `fxRevaluation` | `interpret` | 同 AI-04 | 单次已记录运行：范围（条目 / 现金 / 总账）、重估日、会计日期、是否冲销运行及其冲销的重估日、是否已被冲销；`objectCount`、`gain`、`loss`（与运行列表同一口径，D877）；按币种：币种、行数、汇率（`rateE8`、`factor`、`validFrom`、`version`）、收益、损失；同一范围上一次未冲销原运行的 `{ revaluationDate, gain, loss }` 或 `null`。**不发**对象 ID、未结项、往来单位、凭证（D893） | 币种 ≤ 20 |
 
 ## 3. 界面原则（D837、D838）
 
@@ -85,13 +87,14 @@
 | **AI-09** | 结账清单：确定性清单 + 深链 + `close` 解读（D867） | 无 | AI-04（已合并） | **可派**；改结账页；与 AI-06 共用解读注册 |
 | AI-10 | 已保存单据的 AI 来源标记（D870） | 034 | AI-03；033 的迁移 R3 跑完；AI-09 合并并跑完 R3；没有别的迁移在途（D685） | 改四类单据的契约、存储与录入页；不与贸易单据或凭证存储的切片并行 |
 | AI-11 | 意图扩展：盘点表候选“填入盘点（不提交）”，提交与审批仍由用户在盘点页完成（D881） | 无 | AI-07（已合并） | 改意图与交接、盘点录入；与 FAMA-09、AI-12 只共用演示脚本表（只追加） |
+| AI-12 | 解读扩展：税结算单（`taxStatement`）与已记录的外币重估运行（`fxRevaluation`），只读（D893、D894） | 无 | AI-04（已合并）、FX-13b（已合并，共用运行合计口径） | 改税页结算区与重估页历史区；与 AI-11、FAMA-10 只共用演示脚本表与解读注册（只追加） |
 
 **合并顺序（共用文件）**：AI-01 → AI-02 → AI-04，依次 rebase 在前一个之上。三者共用 `infra/src/main.ts`、`ai-composition.ts`、`copilot-ai-session.ts`、`demo-ai.ts` 与 `demo-ai-scripts.ts`（脚本表）、`ui/ai-labels.ts`；AI-02 与 AI-04 另共用注册文件 `infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`。三者可以并行开发，但合并严格按此顺序；FAMA-01 在 AI-01 之后合并。
 
 **谁消费哪一片**：
 - AI-02 的意图端点 → AI-03（发票候选）、AI-07（订单、报价）、FAMA-05（命令栏生成样例赊购发票）。
 - AI-02 的 `web/src/ai-handoff.ts`（跨页交接，D835）→ AI-03、FAMA-06（分摊凭证候选）、FAMA-07（差异分录候选）。
-- AI-04 的解读框架与共用面板 → AI-05、AI-06（`ageing`、`reconciliation`、`tradeItem`）、AI-09（`close`）、FAMA-02（`scenario`，FAMA-09 扩到全部 7 个样例）、FAMA-03（`cvp`）、FAMA-04（`statements` 扩）、FAMA-06（`segment`）、FAMA-07（`variance`）、FAMA-08（`budget`）。每个消费者各自加一个范围文件并在 §2.1 已有一行白名单。
+- AI-04 的解读框架与共用面板 → AI-05、AI-06（`ageing`、`reconciliation`、`tradeItem`）、AI-09（`close`）、AI-12（`taxStatement`、`fxRevaluation`）、FAMA-02（`scenario`，FAMA-09 扩到全部 7 个样例）、FAMA-03（`cvp`）、FAMA-04（`statements` 扩）、FAMA-06（`segment`）、FAMA-07（`variance`）、FAMA-08（`budget`）。每个消费者各自加一个范围文件并在 §2.1 已有一行白名单。
 - AI-08 的核销建议是新模式 `match`，自带端点，与 `budget-draft` 一样共用 AI 调用槽；候选只放入**同一页**的核销选择，不用交接模块。
 - FAMA-08 的预算起草是新模式 `budget-draft`，自带端点；候选只在**同一页**的预算表格里填入（组件内状态，不跨页，所以不用交接模块），用户保存前不入库。它需要 AI-04（共用面板、注册文件之后合并）与 FAMA-04 的迁移已合并。
 
@@ -514,10 +517,65 @@ PR 正文贴表中每一项 base 与 head 的原始 p95。
 
 **打包**：命令栏 chunk ≤ +600 B（新卡片表格）；库存路由 ≤ +400 B；首屏 ±0（D454）；其余 ±0。**迁移**：不加。**R3**：需要（界面）：中、英各一张盘点候选卡（含盘盈提示）、一张已填入的盘点录入（“由 AI 填写”）、一张 `countWorkflow` 的 `unsupported`；红绿主题各一张候选卡。
 
+### AI-12 解读扩展：税结算与外币重估（S38）
+
+**来由**：§1 把汇率与税排除在 AI 入口之外，理由是“以确定性规则为准”。这条仍成立：税额与重估差额只由确定性规则算出。但用户看到结算单与重估运行时，同样需要“这个数怎么来的、和上期比怎样”，这正是 AI-04 解读的用途。D876 ② 放宽 §1、§6：只加只读解读，不起草、不改规则、不改设置。见 [S38](S38.md) 第 4 项。
+
+**设计**，见 D893、D894：在 AI-04 的登记表加两个范围，都只读，不加端点、不加模式。
+
+- **`taxStatement`**：`{ kind: "taxStatement" }`，请求的 `month` 即税期（`taxPeriod`）。
+  - 新文件 `core/src/application/ai-interpret-scopes/tax-statement.ts`。从 `planStatement`（`tax-settlement-actions.ts`）抽出纯读取部分供两者共用：未结税明细（`repo.taxUnsettledDetails`）、按科目分组与检查（`checkedPlan`）、更早未结税期、旧账税明细、以及抵减与结算后应缴的计算（`statementOutcome`/`taxLedgerState`）。抽出后 `planStatement` 调用它再规划凭证，行为与结果不变；解读只调用读取部分，不规划凭证、不算指纹。
+  - 会计日期取税期末日（与页面预览默认值相同）。税设置缺失等错误原样透传（与预览端点同一错误码）。
+  - 上下文见 §2.1 行；`groups` 超过 50 个科目返回 `invalid`（“范围过大”），不截断；更早未结税期只发升序前 12 个加总数。
+  - 页面：`web/src/tax/statement-section.tsx` 合计区旁一个 ✦ 按钮，目标为所选税期；未选税期时禁用，说明“选择税期后可解读” / “Pick a tax period to interpret”。
+- **`fxRevaluation`**：`{ kind: "fxRevaluation", runId }`，只解读**已记录的运行**（含冲销运行）；预览不解读（预览按页取、范围大，留待以后）。
+  - 新文件 `core/src/application/ai-interpret-scopes/fx-revaluation.ts`。请求的 `month` 必须等于该运行重估日所在月份，否则 `INVALID_INPUT`；`runId` 不存在或不属于该公司返回 404（与 `/:run/lines` 相同的错误）。
+  - 新增两个 repo 只读方法（SQL 放 `infra/src/storage/fx-revaluation*.ts`）：
+    1. 单个运行的合计：与 FX-13b 列表同一 CTE（D877）取 `objectCount`、`gainMinor`、`lossMinor`，冲销运行为原运行的相反数；
+    2. 按币种汇总该运行的行：`GROUP BY currency`，给行数、所用汇率（`rateE8`、`factor`、`validFrom`、`version`）、收益合计与损失合计。差额按借方为正存放（`revaluationDelta`：目标 − 现账面，正数借记控制科目），收益 = 正差额之和、损失 = 负差额之和的绝对值，与 `domain/fx-revaluation.ts` 打包凭证时的 `gainMinor`/`lossMinor` 同一规则，所以各币种之和等于运行合计；模型与模板只读带名字的收益、损失，不自己判断正负号。
+  - **冲销运行**：冲销不存对象行（`planCancel` 的 `lines: []`），所以上面两个读取对冲销运行都取被冲销的原运行（`cancels` 指向的运行，与 D877 的 `coalesce(cancels, run_id)` 一致）：
+    - 币种行沿用原运行的币种与汇率；
+    - 收益、损失各取原值的相反数，不互换；
+    - `objectCount` 与各币种行数不取反，等于原运行。
+  - 另读同一范围（条目 / 现金 / 总账）上一次未冲销的原运行：`{ revaluationDate, gain, loss }`，没有时为 `null`。
+  - 币种超过 20 个返回 `invalid`（“范围过大”）。
+  - 页面：`web/src/fx-revaluation/` 历史区展开某次运行时（`run-row.tsx` 或 `run-lines.tsx`）一个 ✦ 按钮，目标为该运行。
+- **系统指令**：`baseInstructions` 追加两个范围的说明，并明确“税额与重估差额由确定性规则算出，解读只说明构成与变化，不建议改税率、汇率或设置，不给出申报或会计处理以外的结论”。
+- **演示**：新文件 `infra/src/demo-ai-tax-fx.ts`，接入 `demoInterpretAnswer` 的链（只追加一环）。`taxStatement` 引用销项、进项、本期应缴、上期留抵抵减、结算后应缴与上一张结算单；`fxRevaluation` 引用对象数、收益、损失、每个币种的汇率与收益、损失，冲销运行说明“冲销某日的运行”。中英两份，带演示声明。
+- 生产环境复用通用 `aiContext.interpret` Worker 绑定，**不改** `workers/entry.ts`、`ai-composition.ts`；新 repo 方法经现有存储组合接入。
+
+**冲突域**：
+- core：新文件 `ai-interpret-scopes/tax-statement.ts`、`fx-revaluation.ts`；`application/tax-settlement-actions.ts`（只抽出读取，不改行为）；FX 重估 repo 接口（只追加两个读方法）；共用注册文件（§AI-06..09 共同规则，只追加）与 OpenAPI `contracts/openapi/ai-assistant.ts`（只追加）；
+- infra：`infra/src/storage/fx-revaluation*.ts`（只追加读取）、`infra/src/demo-ai-tax-fx.ts`（新）、`demo-ai-scripts.ts`（只追加一环）、`test/support/ai-http.ts`（与 AI-11 共享的夹具，AI-11 [#639](https://github.com/lingshf/ai-native-erp/pull/639) 已在其中绑定盘点预览：本任务只追加接线，不改既有绑定，后合并者 rebase）、`bench/` 两个场景（见验收 8）、`scripts/test-shard-weights.json`（D821）；
+- web：`web/src/tax/statement-section.tsx`、`web/src/fx-revaluation/run-row.tsx` 或 `run-lines.tsx`、`ai-interpret/interpret-labels.ts`（只追加）；
+- 不碰：税与重估的写路径、契约中的预览与确认、迁移、AI 模式枚举、`App.tsx`。与 FAMA-10、AI-11 只共用 `demo-ai-scripts.ts` 与权重表，与 AI-11 另共用 `test/support/ai-http.ts`（都只追加，后合并者 rebase）；与 FX-14 不相交。
+
+**手算夹具**（测试自建公司，会计币种 CNY，2 位小数，增值税 13%；不读真实旧账）：
+- 税：2025-12 只有一张 AP 发票，不含税 5,000.00、进项 650.00；结算 2025-12 得留抵 650.00。2026-01 有 AR 发票不含税 10,000.00（销项 1,300.00）与 AP 发票不含税 4,000.00（进项 520.00）：本期应缴 780.00，抵减 650.00，结算后应缴 130.00；上一张结算单为 2025-12（金额 −650.00，即留抵）。
+- 重估：会计币种 CNY；USD AR 发票 1,000.00 USD（入账汇率 7.10）与 USD AP 发票 400.00 USD（入账汇率 7.10），重估日 2026-01-31 汇率 7.20，范围“条目”：AR 差额 +100.00（借记应收）→ 收益 100.00；AP 负债增加，差额 −40.00（贷记应付）→ 损失 40.00；运行合计对象数 2、收益 100.00、损失 40.00。随后冲销这次运行：冲销运行收益 −100.00、损失 −40.00（与 FX-13b 列表相同）。
+
+**验收标准**
+1. **载荷**（`aiHttpFixture`）：两个范围各一条，交给假适配器的上下文与 §2.1 对应行逐键、含嵌套比较；`taxStatement` 51 个科目组返回 `invalid`（“范围过大”）；更早未结税期 14 个时只发前 12 个、总数为 14；`fxRevaluation` 21 个币种返回 `invalid`。载荷中没有指纹、凭证行、维度、事件 ID、对象 ID、往来单位（逐键比较已覆盖，另断言序列化文本不含夹具里的往来单位代码）。
+2. **手算常数**（`aiHttpFixture`，上面的夹具，常数写在测试里，不由被测代码算出）：`taxStatement`（2026-01）`outputTax` = 1,300.00、`inputTax` = 520.00、`amount` = 780.00、`creditOffset` = 650.00、`payableAfter` = 130.00、`previousStatement` = `{ taxPeriod: "2025-12", amount: "-650.00" }`；`fxRevaluation`（原运行）`objectCount` = 2、`gain` = 100.00、`loss` = 40.00，USD 一行：行数 2、汇率 7.20、收益 100.00、损失 40.00（AP 的正负号写错时这里会变成收益 140.00、损失 0.00，测试据此防回归）；冲销运行 `objectCount` = 2、`gain` = −100.00、`loss` = −40.00、`reversal` 为真且指向原运行的重估日，USD 一行：行数 2、汇率 7.20、收益 −100.00、损失 −40.00（收益与损失没有互换）。
+3. **与确定性端点一致**（`aiHttpFixture`）：`taxStatement` 的金额与符号逐项等于同一公司、同一税期、会计日期 = 税期末日的 `POST /api/v1/tax-settlements/preview`（预览不写库）；`fxRevaluation` 的 `objectCount`、`gain`、`loss` 逐项等于 `GET /api/v1/companies/:company/fx-revaluations` 列表中该运行的值，币种行的行数之和等于 `/:run/lines` 的总行数；冲销运行自己的 `/:run/lines` 为空，它的币种行数之和与**原运行**的 `/:run/lines` 总行数比较，`gain`、`loss` 等于列表中冲销运行的值（原运行的相反数）。
+4. **月份与错误**：`fxRevaluation` 的 `month` 与重估日月份不符 → `INVALID_INPUT`；`runId` 不存在 → 404；税设置缺失时 `taxStatement` 的错误码与预览端点相同；未知 `kind` 400；忙时 409 `busy`。
+5. **演示**：`AI_PROVIDER=demo` 下 `taxStatement` 回答含“780.00”“650.00”“130.00”；`fxRevaluation` 回答含“100.00”“40.00”“7.20”，冲销运行回答说明是冲销；中英各一次；教学模式关闭时没有“会计原理”一节。
+6. **零写入**：`aiHttpFixture` 两个范围各一次，全表哈希 + 受跟踪连接的 `total_changes()` 不变。GUI 慢测（生产服务器，`AI_PROVIDER=demo`）在税页与重估页各打开一次解读：全表哈希 + 单独连接读取的 `data_version` 不变；随后在同一测试里确认一张税结算单作正对照（两者都变化）。
+7. **界面、键盘、双语、主题**：税页未选税期时按钮禁用并有说明；切换税期或展开另一运行后，已打开的面板清空旧回答；两个按钮 Tab 可达、Enter 打开、Esc 关闭后焦点回按钮；中英文案齐全（缺键测试）；红绿主题只用主题变量。
+8. **性能**：Worker 边界，D797 账套，4 预热 + 24 样本，假适配器，不调模型：
+   - `taxStatement`：在 `bench/tax.ts` 的 10,000 条明细税期（与 `T3a-statement-preview-10000` 同一夹具）上，上下文构造 p95 ≤ 1,000 ms；同次记录 `T3a` 预览的 p95 作对照，不设门槛。现有 `T1`..`T6` 门槛不变（抽出读取不得改变它们）。
+   - `fxRevaluation`：在 F4 的 100,000 条 USD AR 条目重估运行（`fx-revaluation-totals-bench.ts` 同一夹具）上，上下文构造 p95 ≤ 1,000 ms；`F4-revaluation-runs-first-page-56` 等现有场景门槛不变。
+   - 达不到且需要索引或迁移时停下报 PO（同 AI-06..09 共同规则）。
+9. **生产接线**：验收 6 的 GUI 慢测在生产服务器上走通两个范围（证明 Worker 上的 repo 方法已接入）。
+
+**测试**：core 单元测试（抽出的税读取与 `planStatement` 结果相同、两个上下文构造）；`aiHttpFixture` HTTP 测试（验收 1–6，新文件 `infra/test/http/ai-interpret-tax-fx.test.ts`，≤ 20 s）；GUI 慢测一个用例（验收 6，≤ 60 s，权重只叠加新键，D821）；Bench 两个场景（验收 8）。
+
+**打包**：税路由、重估路由各 ≤ +200 B；首屏与共用解读面板 ±0（D454、D815）；其余 ±0。**迁移**：不加。**R3**：需要（界面，D838）：税页与重估页各拍候选、演示、不可用；各加教学模式关闭一张；税页未选税期的禁用按钮一张。
+
 ## 6. 不在范围
 
 - AI 直接保存、过账、确认任何业务数据；AI 调用外部工具或 MCP。
-- 主数据、迁移、汇率、税的 AI 入口。S38 提案的 AI-12 只给税结算与外币重估加只读解读，不在本史诗内（D876）。
+- 主数据、迁移的 AI 入口；汇率与税的起草、改设置或改规则。AI-12 只给税结算单与已记录的外币重估运行加只读解读（D876、D893），重估预览不解读。
 - 多模型选择、流式输出、对话历史持久化。
 
 ## 7. 设计自查

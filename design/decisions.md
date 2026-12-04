@@ -160,9 +160,9 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D128 | 无 | | |
 | D129 | 无 | | |
 | D130 | 无 | | |
-| D131 | 表 | 改为 D133；S5 累计 CSS gzip +413 B | [design/reviews/S5.md:50](reviews/S5.md)；[design/roadmap.md:80](roadmap.md)；[design/tasks/README.md:303](tasks/README.md) |
+| D131 | 表 | 改为 D133；S5 累计 CSS gzip +413 B | [design/reviews/S5.md:50](reviews/S5.md)；[design/roadmap.md:80](roadmap.md)；[design/tasks/README.md:303](tasks/README.md) 等 5 处 |
 | D132 | 无 | | |
-| D133 | 条目 |  | [design/roadmap.md:80](roadmap.md)；[design/tasks/README.md:303](tasks/README.md) |
+| D133 | 条目 |  | [design/roadmap.md:80](roadmap.md)；[design/tasks/README.md:303](tasks/README.md)；[design/tasks/README.md:303](tasks/README.md) 等 4 处 |
 | D134 | 无 | | |
 | D135 | 无 | | |
 | D136 | 提及 | | [docs/release/v0.5.0-release-notes.md](../docs/release/v0.5.0-release-notes.md) |
@@ -292,7 +292,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D260 | 无 | | |
 | D261 | 无 | | |
 | D262 | 无 | | |
-| D263 | 条目 |  | [design/tasks/README.md:538](tasks/README.md)；[design/tasks/S10.md:17](tasks/S10.md)；[design/tasks/S11.md:19](tasks/S11.md) |
+| D263 | 条目 |  | [design/tasks/README.md:538](tasks/README.md)；[design/tasks/README.md:538](tasks/README.md)；[design/tasks/README.md:538](tasks/README.md) 等 5 处 |
 | D264 | 条目 |  | [design/tasks/TINV-04-invoice-list-source-order.md:36](tasks/TINV-04-invoice-list-source-order.md) |
 | D265 | 无 | | |
 | D266 | 条目 |  | [design/reviews/S9.md:59](reviews/S9.md) |
@@ -463,18 +463,18 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D431 | 提及 | | [design/reviews/S13.md](reviews/S13.md)；[design/tasks/README.md](tasks/README.md)；[design/tasks/S13.md](tasks/S13.md) |
 | D432 | 条目 |  | [design/reviews/S13.md:79](reviews/S13.md)；[design/tasks/REFAC-03b-company-journals-split.md:161](tasks/REFAC-03b-company-journals-split.md)；[design/tasks/REFAC-05b-order-workspace-split.md:115](tasks/REFAC-05b-order-workspace-split.md) 等 12 处 |
 | D433 | 条目 |  | [design/reviews/S13.md:79](reviews/S13.md)；[design/tasks/S13.md:316](tasks/S13.md) |
-| D434 | 条目 |  | [design/reviews/S13.md:83](reviews/S13.md)；[design/tasks/README.md:643](tasks/README.md)；[design/tasks/S13.md:41](tasks/S13.md) |
+| D434 | 条目 |  | [design/reviews/S13.md:83](reviews/S13.md)；[design/tasks/README.md:643](tasks/README.md)；[design/tasks/README.md:643](tasks/README.md) 等 5 处 |
 | D435 | 条目 |  | [design/reviews/S13.md:79](reviews/S13.md) |
 | D436 | 条目 |  | [design/reviews/S13.md:87](reviews/S13.md) |
 | D437 | 条目 |  | [design/reviews/S12-retro.md:60](reviews/S12-retro.md)；[design/reviews/S13.md:83](reviews/S13.md) |
-| D438 | 条目 |  | [design/reviews/S13.md:88](reviews/S13.md)；[design/tasks/README.md:642](tasks/README.md)；[design/tasks/S13.md:40](tasks/S13.md) |
+| D438 | 条目 |  | [design/reviews/S13.md:88](reviews/S13.md)；[design/tasks/README.md:642](tasks/README.md)；[design/tasks/README.md:642](tasks/README.md) 等 5 处 |
 | D439 | 表 | REFAC-03b 的 P7 路由预算放宽：五个路由（凭证、业务事件、总账报表、期末结账、贸易报表）按同一口径（屏蔽哈希… | [design/tasks/S13.md:384](tasks/S13.md)；[design/reviews/S12-retro.md:61](reviews/S12-retro.md)；[design/reviews/S13.md:88](reviews/S13.md) 等 4 处 |
 | D440 | 表 | DEMO-12 再给一次时段，不降级。“卡片标题与筛选栏间距 16 px”断言改为只记录实测值 | [design/tasks/S13.md:385](tasks/S13.md)；[design/reviews/S12.md:81](reviews/S12.md) |
 | D441 | 表 | 上一次失败（准入徽标的正则把可访问名称中的 “trade” 当成原始键）按脚本问题处理，再给一次时段，排在 REFAC-… | [design/tasks/S13.md:386](tasks/S13.md)；[design/reviews/S12.md:81](reviews/S12.md) |
 | D442 | 表 | 浏览器时段独占：本地 node / npm / vitest 只能在自己的修订轮次内运行 | [design/tasks/S13.md:387](tasks/S13.md)；[design/roadmap.md:141](roadmap.md)；[design/tasks/S14.md:43](tasks/S14.md) 等 15 处 |
 | D443 | 表 | M2-05b 例外（方案 A）：允许新增 `packages/infra/test/legacy-opening-bat`… | [design/tasks/S13.md:388](tasks/S13.md)；[design/reviews/S12-retro.md:62](reviews/S12-retro.md)；[design/reviews/S13.md:89](reviews/S13.md) |
 | D444 | 条目 |  | [design/reviews/S12.md:81](reviews/S12.md)；[design/roadmap.md:144](roadmap.md)；[design/tasks/S15.md:48](tasks/S15.md) 等 12 处 |
-| D445 | 条目 |  | [design/tasks/README.md:623](tasks/README.md) |
+| D445 | 条目 |  | [design/tasks/README.md:623](tasks/README.md)；[design/tasks/README.md:623](tasks/README.md)；[design/tasks/README.md:623](tasks/README.md) |
 | D446 | 条目 |  | [design/reviews/S12.md:81](reviews/S12.md)；[design/reviews/S13.md:90](reviews/S13.md) |
 | D447 | 提及 | | [design/tasks/README.md](tasks/README.md)；[design/tasks/S14.md](tasks/S14.md) |
 | D448 | 条目 |  | [design/reviews/S13.md:90](reviews/S13.md) |
@@ -485,7 +485,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D453 | 表 | REFAC-04 修正 CSS 顺序的例外：① L2 只放宽一处：`journals/virtual-rows.tsx`… | [design/tasks/S14.md:385](tasks/S14.md)；[design/reviews/S14.md:68](reviews/S14.md) |
 | D454 | 表 | 修订 D452（适用范围不变：S14 各 REFAC 任务的首屏条款） | [design/tasks/S14.md:386](tasks/S14.md)；[design/reviews/S14.md:69](reviews/S14.md)；[design/tasks/REFAC-05b-order-workspace-split.md:115](tasks/REFAC-05b-order-workspace-split.md) 等 9 处 |
 | D455 | 表 | 用户文档与流程图中指向拆分前文件的 `file:line` 来源引用，逐条改到 `48ba245` 上的实际位置（5 个… | [design/tasks/S14.md:387](tasks/S14.md)；[design/reviews/S14.md:70](reviews/S14.md) |
-| D456 | 表 | ① 认可 S13 回顾的 7 条行动项，落点写入 S15 计划 | [design/tasks/S14.md:388](tasks/S14.md)；[design/reviews/S14.md:71](reviews/S14.md)；[design/roadmap.md:97](roadmap.md) 等 18 处 |
+| D456 | 表 | ① 认可 S13 回顾的 7 条行动项，落点写入 S15 计划 | [design/tasks/S14.md:388](tasks/S14.md)；[design/reviews/S14.md:71](reviews/S14.md)；[design/roadmap.md:97](roadmap.md) 等 20 处 |
 | D457 | 表 | 接受 DEMO-14 的偏差，不重跑：① 时段前没有做 `slot-run -Stub` 桩演练与无浏览器演练 | [design/tasks/S14.md:389](tasks/S14.md)；[design/reviews/S14.md:72](reviews/S14.md)；[design/reviews/S14.md:80](reviews/S14.md) |
 | D458 | 表 | （协调者，2026-11-23）v0.13.1 的日期 PR #246 同时更新 `docs/release/v0.13`… | [design/tasks/S14.md:390](tasks/S14.md)；[design/reviews/S14.md:73](reviews/S14.md) |
 | D459 | 表 | 批准 S15 计划 | [design/tasks/S15.md:373](tasks/S15.md)；[design/reviews/S15.md:71](reviews/S15.md) |
@@ -904,19 +904,25 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D872 | 表 | AI-10 实现补充（D870 的落地细节，不改范围）：① “✦ AI 起草”徽标与列表 ✦ 的中英文文字放在懒加载的 … | [design/tasks/S37.md:69](tasks/S37.md) |
 | D873 | 表 | AI-10 trade-http 相对闸复跑口径（门槛负责人 TL 定于复评 6173784602 之后、复跑之前 | [design/tasks/S37.md:70](tasks/S37.md) |
 | D874 | 表 | PERF-AGE 实现补充与 AC6 改述（Team Leader 决定）：① 迁移号 035 | [design/tasks/S37.md:71](tasks/S37.md) |
-| D875 | 表 | PERF-AGE-2 任务书：① 两阶段，先在 PERF-AGE 合并后的 main 上剖析（每条 SQL 的查询计划、… | [design/tasks/S38.md:38](tasks/S38.md) |
-| D876 | 表 | S38 Backlog 顺序与范围：① 教学样例缺口优先，FAMA-09 一键样例公司生成全部样例、FAMA-10 从样… | [design/tasks/S38.md:39](tasks/S38.md) |
-| D877 | 表 | FX-13b 运行列表合计：`GET /fx-revaluations` 每条运行新增 `objectCount`、`g`… | [design/tasks/S38.md:40](tasks/S38.md) |
-| D878 | 表 | FX-13b 预览翻页：`POST /fx-revaluations/preview` 接受可选 `cursor`（上一… | [design/tasks/S38.md:41](tasks/S38.md) |
-| D879 | 表 | FX-13b 的 D873 相对闸用独立运行器：完整 FX bench 单次约 13 min，ABAB 一轮 12 次超… | [design/tasks/S38.md:42](tasks/S38.md) |
-| D880 | 表 | FAMA-09 任务书：① 一次生成三家连号 `TBnn` 沙盒公司：FA-1 公司承载 FA-1、FA-3、MA-4（… | [design/tasks/S38.md:43](tasks/S38.md) |
-| D881 | 表 | AI-11 任务书：① 意图端点加 `count` 候选，载荷不变，模型只给 1–20 行 `{ product, co`… | [design/tasks/S38.md:44](tasks/S38.md) |
+| D875 | 表 | PERF-AGE-2 任务书：① 两阶段，先在 PERF-AGE 合并后的 main 上剖析（每条 SQL 的查询计划、… | [design/tasks/S38.md:38](tasks/S38.md)；[design/tasks/S38.md:38](tasks/S38.md)；[design/tasks/S38.md:38](tasks/S38.md) |
+| D876 | 表 | S38 Backlog 顺序与范围：① 教学样例缺口优先，FAMA-09 一键样例公司生成全部样例、FAMA-10 从样… | [design/tasks/S38.md:39](tasks/S38.md)；[design/tasks/S38.md:39](tasks/S38.md)；[design/tasks/S38.md:39](tasks/S38.md) |
+| D877 | 表 | FX-13b 运行列表合计：`GET /fx-revaluations` 每条运行新增 `objectCount`、`g`… | [design/tasks/S38.md:40](tasks/S38.md)；[design/tasks/S38.md:40](tasks/S38.md)；[design/tasks/S38.md:40](tasks/S38.md) |
+| D878 | 表 | FX-13b 预览翻页：`POST /fx-revaluations/preview` 接受可选 `cursor`（上一… | [design/tasks/S38.md:41](tasks/S38.md)；[design/tasks/S38.md:41](tasks/S38.md)；[design/tasks/S38.md:41](tasks/S38.md) |
+| D879 | 表 | FX-13b 的 D873 相对闸用独立运行器：完整 FX bench 单次约 13 min，ABAB 一轮 12 次超… | [design/tasks/S38.md:42](tasks/S38.md)；[design/tasks/S38.md:42](tasks/S38.md)；[design/tasks/S38.md:42](tasks/S38.md) |
+| D880 | 表 | FAMA-09 任务书：① 一次生成三家连号 `TBnn` 沙盒公司：FA-1 公司承载 FA-1、FA-3、MA-4（… | [design/tasks/S38.md:43](tasks/S38.md)；[design/tasks/S38.md:43](tasks/S38.md)；[design/tasks/S38.md:43](tasks/S38.md) |
+| D881 | 表 | AI-11 任务书：① 意图端点加 `count` 候选，载荷不变，模型只给 1–20 行 `{ product, co`… | [design/tasks/S38.md:44](tasks/S38.md)；[design/tasks/S38.md:44](tasks/S38.md)；[design/tasks/S38.md:44](tasks/S38.md) |
 | D882 | 表 | PERF-AGE 写开销 ABAB 移到 GitHub 托管 runner（本机两轮因主机后台负载各只得 5、4 个有效… | [design/tasks/S37.md:72](tasks/S37.md) |
-| D883 | 表 | FAMA-09 FA-2 的来源标记：FA-2 步骤 1–6 走贸易应用服务，过账凭证的来源由贸易模块自己定（`TRAD`… | [design/tasks/S38.md:45](tasks/S38.md) |
-| D884 | 表 | FAMA-09 文件拆分：生成器按职责拆为 `textbook-generator.ts`（清单、建公司、承载推导）、``… | [design/tasks/S38.md:46](tasks/S38.md) |
-| D885 | 表 | FAMA-09 部分失败参数：错误参数只能是字符串，`params.completedCompanies` 为逗号连接的… | [design/tasks/S38.md:47](tasks/S38.md) |
-| D886 | 表 | FAMA-09 承载推导与讲解数字：① 清单只看沙盒且代码为 `TBnn` 的公司（按代码倒序，最多 200 家），按 … | [design/tasks/S38.md:48](tasks/S38.md) |
-| D887 | 表 | AI-11 共用检查与问题参数：① 从 `submitCount` 抽出 `checkCountLines`（商品存在、… | [design/tasks/S38.md:49](tasks/S38.md) |
-| D888 | 表 | AI-11 盘点日取所选月份的最后一天（如 2026-01 → 2026-01-31，闰年 2 月取 29 日），不取意… | [design/tasks/S38.md:50](tasks/S38.md) |
-| D889 | 表 | AI-11 范围补充：① 任务书文件清单外另改 `demo-ai-intent-trade.ts`（去掉原盘点重定向脚本… | [design/tasks/S38.md:51](tasks/S38.md) |
-| D890 | 表 | AI-11 盘点页接收：① 盘点页的交接接收 `CountAiFill` 懒加载，不进首屏 | [design/tasks/S38.md:52](tasks/S38.md) |
+| D883 | 表 | FAMA-09 FA-2 的来源标记：FA-2 步骤 1–6 走贸易应用服务，过账凭证的来源由贸易模块自己定（`TRAD`… | [design/tasks/S38.md:45](tasks/S38.md)；[design/tasks/S38.md:45](tasks/S38.md)；[design/tasks/S38.md:45](tasks/S38.md) |
+| D884 | 表 | FAMA-09 文件拆分：生成器按职责拆为 `textbook-generator.ts`（清单、建公司、承载推导）、``… | [design/tasks/S38.md:46](tasks/S38.md)；[design/tasks/S38.md:46](tasks/S38.md)；[design/tasks/S38.md:46](tasks/S38.md) |
+| D885 | 表 | FAMA-09 部分失败参数：错误参数只能是字符串，`params.completedCompanies` 为逗号连接的… | [design/tasks/S38.md:47](tasks/S38.md)；[design/tasks/S38.md:47](tasks/S38.md)；[design/tasks/S38.md:47](tasks/S38.md) |
+| D886 | 表 | FAMA-09 承载推导与讲解数字：① 清单只看沙盒且代码为 `TBnn` 的公司（按代码倒序，最多 200 家），按 … | [design/tasks/S38.md:48](tasks/S38.md)；[design/tasks/S38.md:48](tasks/S38.md)；[design/tasks/S38.md:48](tasks/S38.md) |
+| D887 | 表 | AI-11 共用检查与问题参数：① 从 `submitCount` 抽出 `checkCountLines`（商品存在、… | [design/tasks/S38.md:49](tasks/S38.md)；[design/tasks/S38.md:49](tasks/S38.md)；[design/tasks/S38.md:49](tasks/S38.md) |
+| D888 | 表 | AI-11 盘点日取所选月份的最后一天（如 2026-01 → 2026-01-31，闰年 2 月取 29 日），不取意… | [design/tasks/S38.md:50](tasks/S38.md)；[design/tasks/S38.md:50](tasks/S38.md)；[design/tasks/S38.md:50](tasks/S38.md) |
+| D889 | 表 | AI-11 范围补充：① 任务书文件清单外另改 `demo-ai-intent-trade.ts`（去掉原盘点重定向脚本… | [design/tasks/S38.md:51](tasks/S38.md)；[design/tasks/S38.md:51](tasks/S38.md)；[design/tasks/S38.md:51](tasks/S38.md) |
+| D890 | 表 | AI-11 盘点页接收：① 盘点页的交接接收 `CountAiFill` 懒加载，不进首屏 | [design/tasks/S38.md:52](tasks/S38.md)；[design/tasks/S38.md:52](tasks/S38.md)；[design/tasks/S38.md:52](tasks/S38.md) |
+| D891 | 表 | FAMA-10 任务书：① 新慢测文件 `textbook-walkthrough-gui.slow.test.ts`，… | [design/tasks/S38.md:53](tasks/S38.md)；[design/tasks/S38.md:53](tasks/S38.md)；[design/tasks/S38.md:53](tasks/S38.md) |
+| D892 | 表 | FAMA-10 演示文字：`statements`、`cvp`、`segment`、`budget` 四个解读范围的演示… | [design/tasks/S38.md:54](tasks/S38.md)；[design/tasks/S38.md:54](tasks/S38.md)；[design/tasks/S38.md:54](tasks/S38.md) |
+| D893 | 表 | AI-12 任务书：① 解读登记表加 `taxStatement`（请求月份即税期，会计日期取税期末日）与 `fxRev`… | [design/tasks/S38.md:55](tasks/S38.md)；[design/tasks/S38.md:55](tasks/S38.md)；[design/tasks/S38.md:55](tasks/S38.md) |
+| D894 | 表 | AI-12 界面与预算：税页结算区与重估页历史区各一个 ✦ 按钮（未选税期时禁用并说明） | [design/tasks/S38.md:56](tasks/S38.md)；[design/tasks/S38.md:56](tasks/S38.md)；[design/tasks/S38.md:56](tasks/S38.md) |
+| D895 | 表 | FX-14 方向标记：项目份额 `fxItemShare` 加必填 `realizedEffect`（`gain`/`l`… | [design/tasks/S38.md:57](tasks/S38.md)；[design/tasks/S38.md:57](tasks/S38.md)；[design/tasks/S38.md:57](tasks/S38.md) |
+| D896 | 表 | FX-14 页面：已实现 KPI 按 `realizedEffect` 分列“已实现收益”“已实现损失”（各为绝对值之和… | [design/tasks/S38.md:58](tasks/S38.md)；[design/tasks/S38.md:58](tasks/S38.md)；[design/tasks/S38.md:58](tasks/S38.md) |
