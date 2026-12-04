@@ -316,3 +316,14 @@ test("application may import only the flexible-budget contract (FAMA-12, D903)",
     ).length,
   );
 });
+
+test("application may import the capital-budgeting contract too (FAMA-13, D904)", () => {
+  const file = "packages/core/src/application/management-accounting/capital-budgeting.ts";
+  assert.deepEqual(
+    checkImportBoundaries(file, "export { x } from '@erp/core/contracts/capital-budgeting';"),
+    [],
+  );
+  assert.ok(
+    checkImportBoundaries(file, "import { x } from '../../contracts/capital-budgeting.ts';").length,
+  );
+});

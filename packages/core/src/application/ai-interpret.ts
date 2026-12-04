@@ -135,6 +135,16 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     deterministicRules,
     ...replyRules,
   ].join(" "),
+  capitalBudget: [
+    "Interpret the investment appraisal in `context.result` for a manager, in plain text only.",
+    "Quote the net present value (`npv`), profitability index, payback and discounted payback in",
+    "years (null: not recovered within the years given) and the internal rate of return: when",
+    "`irr.status` is notApplicable, say why from `irr.reason` and never give a rate. Say whether",
+    "the project earns more than `context.inputs.discountRate` percent. Amounts are decimal",
+    "strings. When `context.result.status` is invalid, explain the field issues; do not guess.",
+    deterministicRules,
+    ...replyRules,
+  ].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +

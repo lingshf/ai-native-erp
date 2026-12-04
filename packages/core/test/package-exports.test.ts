@@ -36,6 +36,7 @@ const domainContracts = [
   "variance",
   "flexible-budget",
   "ai-interpret-request",
+  "capital-budgeting",
   "insights",
   "period-close",
   "close-checklist",

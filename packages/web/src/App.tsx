@@ -91,6 +91,11 @@ const Variance = lazy(() =>
 const FlexibleBudget = lazy(() =>
   import("./management/FlexibleBudget.tsx").then((module) => ({ default: module.FlexibleBudget })),
 );
+const CapitalBudgeting = lazy(() =>
+  import("./management/CapitalBudgeting.tsx").then((module) => ({
+    default: module.CapitalBudgeting,
+  })),
+);
 // The sandbox banner and the app-bar company switch share one chunk and one preload entry.
 const appBar = () => import("./companies/sandbox-banner.tsx");
 const SandboxBanner = lazy(() => appBar().then((bar) => ({ default: bar.SandboxBanner })));
@@ -293,6 +298,9 @@ function Workspace() {
               <NavLink to={`/management/flexible-budget${keep}`}>
                 {t("shell.flexibleBudget")}
               </NavLink>
+              <NavLink to={`/management/capital-budgeting${keep}`}>
+                {t("shell.capitalBudgeting")}
+              </NavLink>
             </div>
             {/* biome-ignore-end lint/a11y/useSemanticElements: UI-14 link groups. */}
           </nav>
@@ -361,6 +369,14 @@ function Workspace() {
                 element={
                   <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
                     <FlexibleBudget preferences={preferences} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/management/capital-budgeting"
+                element={
+                  <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
+                    <CapitalBudgeting preferences={preferences} />
                   </Suspense>
                 }
               />

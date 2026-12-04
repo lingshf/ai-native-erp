@@ -85,6 +85,12 @@ export const interpretLabels = {
         detail:
           "你的追问、教学模式与界面语言；14 项输入（产量、售价、单位标准成本与工时、费用率、固定预算与各项实际金额）；服务端用同一函数重算的弹性预算对比表与制造费用差异表。不发公司名称、科目、凭证与往来单位。",
       },
+      capitalBudget: {
+        summary:
+          "发送给 AI：本页的初始投资、折现率与各年现金流量，以及服务端重算的五项指标与逐年表",
+        detail:
+          "你的追问、教学模式与界面语言；初始投资、折现率与 1–30 年的年末净现金流量；服务端用同一函数重算的静态与折现回收期、净现值、现值指数、内含报酬率与逐年表。不发公司名称、科目、凭证与往来单位。",
+      },
     },
   },
   en: {
@@ -182,6 +188,12 @@ export const interpretLabels = {
           "Sent to AI: this page's 14 inputs and both variance tables, recomputed on the server",
         detail:
           "Your question, the teaching flag and language; the 14 inputs (volumes, prices, unit standards and hours, the overhead rate, the fixed budget and the actual amounts); the flexible budget table and the overhead variance table, recomputed on the server with the page's own function. No company name, accounts, journals or parties.",
+      },
+      capitalBudget: {
+        summary:
+          "Sent to AI: this page's investment, discount rate and yearly cash flows, with the five measures and the yearly table recomputed on the server",
+        detail:
+          "Your question, the teaching flag and language; the initial investment, the discount rate and the year-end net cash flows of 1–30 years; the payback and discounted payback, net present value, profitability index, internal rate of return and the yearly table, recomputed on the server with the page's own function. No company name, accounts, journals or parties.",
       },
     },
   },

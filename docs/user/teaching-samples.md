@@ -49,6 +49,7 @@
 | MA-3 分摊与部门损益 | `#/management/segments`（需维度 DEPT 与已过账数据） | 管理部门费用 18,000 按销售 4 : 设计 5 分摊 | 分摊后销售部 16,000、设计部 3,000、管理部 0，合计利润 18,000 不变（`ma3-allocation.ts`；`ma3-allocation.test.ts`） |
 | MA-4 预算与实际 | `#/management/budget`（在 FA-1 公司的 2026-01 录入预算） | 收入预算 15,000、费用预算 8,000 | 收入差异 −2,000.00、费用 +700.00、利润 −2,700.00，三项均“不利”；结账前后相同（测试常数 `ma4-budget.test.ts`；`budget-gui.slow.test.ts`） |
 | MA-5 弹性预算与制造费用差异 | `#/management/flexible-budget`，按钮“载入教学样例 MA-5”或样例目录“打开”（计算器样例，不占公司） | 预算产量 1,200、实际 1,000，单位标准工时 0.5，固定制造费用预算 12,000 | 营业利润弹性预算差异 −4,690.00、销量差异 −7,200.00，均不利；制造费用合计 2,920.00 不利（耗费 260、效率 160、固定耗费 500、产量 2,000）（`ma5-flexible-budget.ts`；`ma5-flexible-budget.test.ts`；`textbook-walkthrough-gui.slow.test.ts`） |
+| MA-6 资本预算 | `#/management/capital-budgeting`，按钮“载入教学样例 MA-6”或样例目录“打开”（计算器样例，不占公司） | 包装机更新：投资 100,000，折现率 10%，第 1–4 年各 30,000，第 5 年 40,000（含残值 10,000） | 净现值 19,932.82、现值指数 1.1993、静态回收期 3.33 年、折现回收期 4.20 年、内含报酬率 17.23%；现值合计 119,932.82（各行现值展示值之和 119,932.81）（`ma6-capital-budgeting.ts`；`ma6-capital-budgeting.test.ts`；`textbook-walkthrough-gui.slow.test.ts`） |
 
 MA-4 没有独立的样例文件，数字只在测试里。
 

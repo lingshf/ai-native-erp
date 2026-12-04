@@ -2,7 +2,7 @@
 // A sandbox company created in the form opens with the resident banner, which follows it to other
 // pages; a repeated code shows the server's conflict. One click generates TB01–TB03 (FAMA-09,
 // D880), whose FA-1 row has "✦ 讲解这个例子": the scripted answer comes back for exactly the
-// scenario scope. FAMA-09: the list has all eight samples (MA-5 added by FAMA-12), FA-2's explanation quotes its figures,
+// scenario scope. FAMA-09: the list has all nine samples (MA-5 added by FAMA-12, MA-6 by FAMA-13), FA-2's explanation quotes its figures,
 // MA-1 and MA-2 open prefilled and calculated, and none of it writes (all-table hash and
 // PRAGMA data_version, D859; the generation is the positive control). Posting fails for TB08
 // after it was created (D856 ⑪): the page names TB08, which stays in the list.
@@ -136,7 +136,7 @@ test("generate TB01–TB03, then AI explains FA-1 with the scenario scope in dem
   });
 }, 60_000);
 
-test("FAMA-09: eight samples (MA-5 from FAMA-12); FA-2 explained, MA-1 and MA-2 open prefilled; no writes", async () => {
+test("FAMA-09: nine samples (MA-5, MA-6 from FAMA-12/13); FA-2 explained, MA-1 and MA-2 open prefilled; no writes", async () => {
   await runCase(zhRed("companies-textbook-all"), async (page) => {
     const commits = watchCommits(filename);
     try {
@@ -149,7 +149,7 @@ test("FAMA-09: eight samples (MA-5 from FAMA-12); FA-2 explained, MA-1 and MA-2 
       const generated = state();
       assert.notEqual(generated.hash, before.hash);
       assert.notEqual(generated.commits, before.commits);
-      assert.equal(await samples(page).getByRole("row").count(), 1 + 8);
+      assert.equal(await samples(page).getByRole("row").count(), 1 + 9);
       for (const [id, code] of [
         ["FA-1", "TB04"],
         ["FA-2", "TB05"],

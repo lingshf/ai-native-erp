@@ -941,3 +941,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D909 | 表 | v0.26.0 Demo 正式跑偏差接受（协调者在正式跑完成之后决定，不是执行前决定）：接受 ① 时段内删除 app 树… | [design/tasks/S38.md:67](tasks/S38.md) |
 | D910 | 表 | FAMA-12 一次性打包额度与零差异措辞：① 新页复用 `management/company-page.tsx` 与… | [design/tasks/S39.md:63](tasks/S39.md) |
 | D911 | 表 | FAMA-12 评审 6196887673 的两处修正：① 输入上限按文本比较，不经 `Number`（`1000000`… | [design/tasks/S39.md:64](tasks/S39.md) |
+| D912 | 表 | FAMA-13 年数上限与输入边界的分层：① 年数 1–30 由计算函数 `calculateCapitalBudget`… | [design/tasks/S39.md:65](tasks/S39.md) |
