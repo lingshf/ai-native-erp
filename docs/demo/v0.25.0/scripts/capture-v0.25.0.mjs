@@ -24,7 +24,7 @@ const L = {
   fill: { zh: "填入凭证（不保存）", en: "Fill a journal (not saved)" },
   candidate: { zh: "候选 · 未保存", en: "Candidate · not saved" },
   interpret: { zh: "AI 解读", en: "AI interpret" },
-  interpretSend: { zh: "解读", en: "Interpret" },
+  interpretSend: { zh: "生成演示解读", en: "Run demo interpretation" },
 };
 const PROMPT = "服务收入";
 const STOCKTAKE = "盘点";
@@ -72,7 +72,7 @@ async function inPage(combo, tag, scene) {
 async function commandBarJournal({ page, combo, tag }) {
   await page.goto(`${base}/#/`);
   await openBar(page, combo);
-  await page.locator("dialog.ai-command input").fill(PROMPT);
+  await page.locator("dialog.ai-command label.ai-command-prompt input").fill(PROMPT);
   await page.getByRole("button", { name: L.send[combo.lang] }).click();
   await page.getByText(L.candidate[combo.lang]).waitFor();
   await shoot(page, combo, `01-command-bar-journal-${tag}`);
@@ -85,7 +85,7 @@ async function commandBarJournal({ page, combo, tag }) {
 async function commandBarUnsupported({ page, combo, tag }) {
   await page.goto(`${base}/#/`);
   await openBar(page, combo);
-  await page.locator("dialog.ai-command input").fill(STOCKTAKE);
+  await page.locator("dialog.ai-command label.ai-command-prompt input").fill(STOCKTAKE);
   await page.getByRole("button", { name: L.send[combo.lang] }).click();
   await page.locator("dialog.ai-command section.ai-result").waitFor();
   const text = await page.locator("dialog.ai-command section.ai-result").innerText();
@@ -99,7 +99,7 @@ async function commandBarUnsupported({ page, combo, tag }) {
 async function ledgerInterpret({ page, combo, tag }) {
   await page.goto(`${base}/#/ledger-reports?company=DEFAULT`);
   await page.getByRole("button", { name: new RegExp(L.interpret[combo.lang], "u") }).first().click();
-  await page.getByRole("button", { name: L.interpretSend[combo.lang], exact: true }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await page.getByText(L.badge[combo.lang]).first().waitFor();
   await settle(page);
   await shoot(page, combo, `04-ledger-interpret-${tag}`);
