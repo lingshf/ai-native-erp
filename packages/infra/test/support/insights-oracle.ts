@@ -52,7 +52,10 @@ function oracleInsights(
   const rows = db
     .prepare(openItemsSql(p.sql))
     .all(...p.values, limit, company, company, company, company, company) as Row[];
-  const overdue = new Map<string, InsightOverdueTotal>();
+  const overdue = new Map<
+    string,
+    InsightOverdueTotal & { top: InsightOverdueTotal["top"][number][] }
+  >();
   for (const row of rows.filter((entry) => entry.part === "overdue")) {
     const key = `${text(row.side)}:${text(row.currency)}`;
     const entry = overdue.get(key) ?? { ...total(row), side: text(row.side) as "AR", top: [] };
