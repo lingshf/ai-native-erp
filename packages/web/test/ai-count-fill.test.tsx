@@ -33,6 +33,13 @@ function serveStock(asOfs: string[]) {
   });
 }
 
+// Must run first: the module stays cached once a hand-off has loaded it.
+const fillLoads = vi.hoisted(() => ({ count: 0 }));
+vi.mock("../src/inventory/counts/count-ai-fill.tsx", async (importOriginal) => {
+  fillLoads.count += 1;
+  return importOriginal();
+});
+
 const counted = () => screen.getByLabelText<HTMLInputElement>(`${zh("inv.count.counted")} P`);
 
 beforeEach(() => {
@@ -50,12 +57,21 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("does not load the AI fill chunk for a plain visit to the counts", async () => {
+  serveStock([]);
+  render(<App />);
+  await screen.findByRole("button", { name: zh("inv.count.new") });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(fillLoads.count).toBe(0);
+});
+
 it("fills a new count draft with its book and name, then guards leaving", async () => {
   const asOfs: string[] = [];
   serveStock(asOfs);
   offerAiHandoff(handoff);
   render(<App />);
   expect((await screen.findByText(filledBar)).textContent).toBe(filledBar);
+  expect(fillLoads.count).toBe(1);
   expect(counted().value).toBe("8");
   expect(screen.getByLabelText<HTMLInputElement>(zh("inv.count.countDate")).value).toBe(
     "2026-01-31",
@@ -86,9 +102,28 @@ it("asks before replacing a saved draft and keeps it on cancel", async () => {
   render(<App />);
   await screen.findByRole("button", { name: zh("inv.count.new") });
   act(() => offerAiHandoff(handoff));
+  await vi.waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
   expect(confirm).toHaveBeenCalledWith("用 AI 候选替换当前盘点草稿？");
   expect(screen.queryByText(filledBar)).toBeNull();
   expect(JSON.parse(window.sessionStorage.getItem(savedKey) ?? "null")).toEqual(saved);
   fireEvent.click(screen.getByRole("button", { name: zh("inv.count.new") }));
   expect(counted().value).toBe("9");
+});
+
+it("asks before the stock tab leaves the AI-filled draft; a cancel stays, a confirm leaves", async () => {
+  serveStock([]);
+  offerAiHandoff(handoff);
+  render(<App />);
+  await screen.findByText(filledBar);
+  await vi.waitFor(() => expect(screen.getByText("Fictional pump")).toBeTruthy());
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  const stockTab = screen.getByRole("button", { name: zh("inv.tab.stock") });
+  fireEvent.click(stockTab);
+  expect(confirm).toHaveBeenCalledTimes(1);
+  expect(window.location.hash).toBe("#/inventory?company=DEFAULT&view=counts");
+  expect(counted().value).toBe("8");
+  confirm.mockReturnValue(true);
+  fireEvent.click(stockTab);
+  expect(confirm).toHaveBeenCalledTimes(2);
+  await vi.waitFor(() => expect(window.location.hash).toBe("#/inventory?company=DEFAULT"));
 });

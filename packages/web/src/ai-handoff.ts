@@ -49,6 +49,9 @@ export function takeAiHandoff<P extends AiHandoffPage>(
   return value;
 }
 
+/** True while a hand-off for `page` waits to be taken. */
+export const hasAiHandoff = (page: AiHandoffPage) => pending?.page === page;
+
 /** Calls `listener` on every later offer; returns the unsubscribe function. */
 export function watchAiHandoff(listener: () => void) {
   listeners.add(listener);

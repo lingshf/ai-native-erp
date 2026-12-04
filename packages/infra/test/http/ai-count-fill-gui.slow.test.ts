@@ -1,9 +1,10 @@
 // AI-11 (D881) AC5/AC9: on the production server (executorAiReads over the Worker), a stocktake
 // prompt in the Ctrl+K command bar shows the count card and fills a new, unsubmitted count draft on
 // the counts page: the date is the intent month's last day, the counted quantity is the
-// candidate's and the book is read for that date. The leave guard asks, and nothing is written
-// until the user submits: the all-table hash and PRAGMA data_version on a separately held
-// connection stay equal through the fill, then the user's submit changes both (positive control).
+// candidate's and the book is read for that date. The leave guard asks on a link and on the stock
+// tab (which rewrites the address in place); a saved draft is replaced only after a confirm.
+// Nothing is written until the user submits: the all-table hash and PRAGMA data_version on a
+// separately held connection stay equal through the fill, then the user's submit changes both.
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
@@ -119,6 +120,13 @@ test("demo: a stocktake fills an unsubmitted count dated at month end; no write 
         .click();
       assert.deepEqual(seen, ["confirm"]);
       await visible(page.getByText(filledText));
+
+      // The stock tab rewrites the address in place (no link): it asks too once the book is read.
+      await visible(page.getByText("-2", { exact: true }).first());
+      await button(page, c("inv.tab.stock")).click();
+      assert.deepEqual(seen, ["confirm", "confirm"]);
+      assert.match(page.url(), /#\/inventory\?company=DEFAULT&view=counts/u);
+      assert.equal(await counted.inputValue(), "8");
       assert.deepEqual(file.state(), before);
 
       // Positive control: the user submits the count; both witnesses move.
@@ -129,5 +137,25 @@ test("demo: a stocktake fills an unsubmitted count dated at month end; no write 
     } finally {
       file.close();
     }
+  });
+}, 90_000);
+
+test("demo: a saved count draft is replaced only after a confirm; a cancel keeps it", async () => {
+  const options = { launching: harness.launching, phase, log, name: "ai-count-keep" };
+  await runCase({ ...options, language: "zh", theme: "red" }, async (page, t) => {
+    const c = inventoryText("zh");
+    const seen = recordDialogs(page);
+    await page.clock.setFixedTime(new Date("2026-06-30T12:00:00Z"));
+    await page.goto(`${address}/#/inventory?company=DEFAULT&view=counts`);
+    await button(page, c("inv.count.new")).click();
+    await page.locator("#count-note").fill("mine");
+    await openBar(page, address, t);
+    const { card } = await askCount(page, "盘点：BOLT 实盘 8 件");
+    await button(card, text.fillCount).click();
+    await bar(page).waitFor({ state: "detached" });
+    await vi.waitFor(() => assert.deepEqual(seen, ["confirm"]), { timeout: 10_000 });
+    await button(page, c("inv.count.new")).click();
+    assert.equal(await page.locator("#count-note").inputValue(), "mine");
+    assert.equal(await page.getByText(filledText).count(), 0);
   });
 }, 90_000);

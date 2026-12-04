@@ -1,8 +1,9 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../../ui/index.ts";
 import type { InventoryText } from "../../ui/inventory-labels.ts";
+import { hasAiHandoff, watchAiHandoff } from "../../ai-handoff.ts";
 import { CountDetail } from "./count-detail.tsx";
 import { type Draft, loadDraft, newDraft } from "./count-draft.ts";
 import { CountEntry } from "./count-entry.tsx";
@@ -13,6 +14,15 @@ const CountAiFill = lazy(() => import("./count-ai-fill.tsx"));
 
 type ViewProps = { company: CompanyDto; language: Language; t: InventoryText };
 type Opened = { draft: Draft | null; entering: boolean; fromAi: boolean };
+
+/** True from the first count hand-off on; until then the AI fill chunk is not loaded at all. */
+function useCountHandoff() {
+  const [seen, setSeen] = useState(() => hasAiHandoff("inventoryCounts"));
+  useEffect(() => {
+    if (!seen) return watchAiHandoff(() => setSeen(hasAiHandoff("inventoryCounts")));
+  }, [seen]);
+  return seen;
+}
 
 /**
  * INV-18 stock counts: the list, a draft being entered, or the count named by `count` in the
@@ -28,7 +38,7 @@ export default function CountsView({ company, language, t }: ViewProps) {
   const count = params.get("count");
   const parts = { company, language, t };
   const { draft, entering } = opened;
-  const aiFill = (
+  const aiFill = useCountHandoff() && (
     <Suspense fallback={null}>
       <CountAiFill
         company={company.code}
