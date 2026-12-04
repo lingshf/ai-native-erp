@@ -74,7 +74,7 @@ function contextReads(services: Services, company: string, itemId: string) {
 }
 
 /**
- * Reports only for a base build (it has no AI-06 scopes, so `itemId` is null); on head the same
+ * Reports only for a pre-AI-06 base (no interpret scopes, so `itemId` is null); otherwise the same
  * reports interleaved with the three contexts, `tradeItem` on the invoice the driver posted.
  */
 export async function measureWorkerReads(
