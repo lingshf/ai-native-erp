@@ -63,7 +63,7 @@ export function CashFlowIndirect({
         </MessageBar>
       )}
       <div className="grid-wrap">
-        <table className="grid" aria-label={title}>
+        <table className="grid cash-flow-indirect" aria-label={title}>
           <thead>
             <tr>
               <th>{t("cashFlow.item")}</th>

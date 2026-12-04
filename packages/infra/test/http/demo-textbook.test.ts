@@ -2,9 +2,9 @@
 // trials equal the sample's hand-calculated constants, and leaves every existing company unchanged.
 // FAMA-09 (D880): a click now creates three companies; the FA-1 one is the first of them.
 import { nextTextbookCode } from "@erp/core/application";
-import { textbookSampleSchema } from "@erp/core/contracts/demo-textbook";
+import { textbookCatalogueSchema, textbookSampleSchema } from "@erp/core/contracts/demo-textbook";
 import { openApiDocument } from "@erp/core/contracts/openapi";
-import { fa1ServiceCycle as sample } from "@erp/core/textbook";
+import { fa1ServiceCycle as sample, textbookCatalogue } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { companyRowsHash } from "../support/textbook-company-rows.ts";
 import { expectCycleResults } from "../support/textbook-expect.ts";
@@ -91,6 +91,17 @@ describe("/api/v1/demo/textbook", () => {
       steps: 0,
     });
   });
+
+  it("after generation, strictly parses all ten samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
+    const { call } = await startTextbookApiAt();
+    const fa1 = (await call("POST", "/api/v1/demo/textbook", {})).companies[0].company.code;
+    const catalogue = textbookCatalogueSchema.parse(await call("GET", "/api/v1/demo/textbook"));
+    expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
+    expect(catalogue.samples).toHaveLength(10);
+    const host = catalogue.hosts.find(({ company }) => company === fa1);
+    expect(host?.samples).toEqual(fa1HostSamples);
+    expect(host?.samples).toContain("FA-4");
+  }, 30_000);
 
   it("accepts the MA-5 and MA-6 routes and still rejects any other (FAMA-12, D905 ⑥)", () => {
     const listed = { id: "MA-5", title: "t", month: "2026-01", kind: "calculator", steps: 0 };

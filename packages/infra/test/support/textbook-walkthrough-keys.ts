@@ -1,4 +1,4 @@
-// FAMA-10 (D891): the financial-accounting walk through FA-1, FA-3 and FA-2 with the keyboard
+// FAMA-10 (D891): the financial-accounting walk through FA-1, FA-3, FA-4 and FA-2 with the keyboard
 // alone — Tab reaches every control, Enter triggers it, Esc closes a panel and focus returns to
 // its opener. No pointer events are used anywhere in this file.
 import assert from "node:assert/strict";
@@ -13,6 +13,9 @@ import {
 import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
 import { cashFlowLabel } from "../../../web/src/ui/cash-flow-labels.ts";
+import { companyZh } from "../../../web/src/ui/company-labels.ts";
+import { zh as shellZh } from "../../../web/src/ui/labels.ts";
+import { ledgerZh } from "../../../web/src/ui/ledger-labels.ts";
 import { bar, filledText, prompt, text as command } from "./ai-command-gui.ts";
 import { button, type T, visible } from "./business-events-gui.ts";
 import {
@@ -109,12 +112,40 @@ export async function interpretFa3(page: Page, guard: WriteGuard, url: string) {
   await interpretStatements(page, guard, "FA-3", quotes);
 }
 
+/** From the list's "打开 FA-4" (the catalogue's `/reports`) to the ledger reports' cash flow view. */
+async function openFa4(page: Page, address: string, host: string, month: string) {
+  await page.goto(`${address}/#/companies?company=${host}`);
+  await activate(
+    page,
+    page.getByRole("link", { name: `${companyZh["co.open"]} FA-4`, exact: true }),
+  );
+  await page.waitForURL((url) => url.hash === `#/reports/trial?company=${host}`);
+  const ledgerNav = page.getByLabel(shellZh["shell.nav.ledger"], { exact: true });
+  await activate(
+    page,
+    ledgerNav.getByRole("link", { name: ledgerZh["ledger.title"], exact: true }),
+  );
+  for (const [label, value] of [
+    [ledgerZh["ledger.period"], month],
+    [ledgerZh["ledger.view"], "cash-flow"],
+    [ledgerZh["ledger.stage"], "adjusted"],
+  ]) {
+    const select = page.getByLabel(label, { exact: true });
+    await tabTo(page, select);
+    await select.selectOption(value);
+  }
+}
+
 /**
- * FAMA-11 (D902) FA-4: FA-1's cash flow view shows the supplementary note's figures, reachable by
- * Tab, and ✦ quotes the indirect method beside the direct one. `url` opens the cash flow view.
+ * FAMA-11 (D902) FA-4, opened from the companies list of its `host` (FA-1's company): the cash flow
+ * view shows the supplementary note's figures and ✦ quotes the indirect method beside the direct one.
  */
-export async function interpretFa4(page: Page, guard: WriteGuard, url: string) {
-  await page.goto(url);
+export async function interpretFa4(
+  page: Page,
+  guard: WriteGuard,
+  { address, host, month }: { address: string; host: string; month: string },
+) {
+  await openFa4(page, address, host, month);
   const note = page.getByRole("table", { name: cashFlowLabel("zh", "cashFlow.indirect") });
   const quotes = fa4Figures(fa4IndirectCashFlow).map(({ value }) => money(value));
   // The report page writes a negative with an ASCII hyphen; the answer uses the minus sign.

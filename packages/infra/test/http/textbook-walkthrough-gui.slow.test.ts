@@ -106,7 +106,7 @@ test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-2 (zh, r
     await expectTheme(page, "red");
     const reports = `/#/ledger-reports?company=${hosts["FA-3"]}&month=${MONTH}&stage=adjusted`;
     await interpretFa3(page, writes, `${address}${reports}`);
-    await interpretFa4(page, writes, `${address}${reports}&view=cash-flow`);
+    await interpretFa4(page, writes, { address, host: fa1, month: MONTH });
     await fillFa2(page, t, writes, hosts["FA-2"]);
   });
 }, 90_000);

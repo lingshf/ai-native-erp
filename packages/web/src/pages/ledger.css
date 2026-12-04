@@ -119,3 +119,8 @@
     line-height: 44px;
   }
 }
+
+/* FA-4 supplementary note: long reconciliation labels wrap so the amount column stays on screen at 390 px. */
+.ledger-page .cash-flow-indirect th[scope="row"] {
+  white-space: normal;
+}
