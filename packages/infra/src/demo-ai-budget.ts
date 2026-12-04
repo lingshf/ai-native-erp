@@ -37,17 +37,3 @@ export function demoBudgetDraftAnswer(
     explanation: "演示候选：收入类按上月实际增长 10%，费用类与上月实际持平，金额四舍五入。",
   });
 }
-
-/** FAMA-08 (D861): the fixed demo interpretation of budget against actual. */
-export const demoBudget: Record<DemoLanguage, { text: string; principles: string }> = {
-  zh: {
-    text: "演示解读：这是演示模式的固定文字，不是对这组数字的真实分析。差异 = 实际 − 预算：收入高于预算、费用低于预算是有利差异，反之是不利差异，相等为持平。先看金额最大的差异，再问原因——是销量、价格还是用量变了，然后决定是改进经营还是修正预算。",
-    principles:
-      "管理会计原理：预算控制——预算是事前的计划，把实际与预算逐项比较、分析差异原因并采取行动，就是“计划—执行—检查—改进”的循环；差异本身不说明好坏的原因，只指出该去追问的地方。",
-  },
-  en: {
-    text: "Demo interpretation: this is fixed demo text, not a real analysis of these numbers. Variance = actual − budget: revenue above budget or expense below budget is favourable, the opposite is unfavourable, and equal is even. Start with the largest variances and ask why — volume, price or usage — then decide whether to change operations or revise the budget.",
-    principles:
-      "Management accounting principles: budgetary control — a budget is the plan made in advance; comparing actual with budget line by line, finding the causes of variances and acting on them closes the plan–do–check–act loop. A variance does not explain itself; it points to where to ask.",
-  },
-};

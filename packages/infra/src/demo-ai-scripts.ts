@@ -1,12 +1,15 @@
 import type { AiInterpretContext } from "@erp/core/application";
 import { aiDemoExamples } from "@erp/core/contracts";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
-import { demoBudget } from "./demo-ai-budget.ts";
+import { demoBudgetInterpret } from "./demo-ai-budget-interpret.ts";
+import { demoCvp } from "./demo-ai-cvp.ts";
 import { type DemoTradeIntentScript, demoTradeIntentScripts } from "./demo-ai-intent-trade.ts";
 import { demoTradeAnswer } from "./demo-ai-trade.ts";
 import { demoVariance } from "./demo-ai-variance.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
+import { demoSegment } from "./demo-ai-segment.ts";
+import { demoStatements } from "./demo-ai-statements.ts";
 
 export type DemoLanguage = "zh" | "en";
 export interface DemoScript {
@@ -168,19 +171,6 @@ export function demoIntentUnsupported(language: DemoLanguage): string {
 }
 
 type DemoInterpretScript = Record<DemoLanguage, { text: string; principles: string }>;
-/** AI-04 (D836): the fixed demo interpretation, in the requested language, with the teaching section. */
-const demoStatements: DemoInterpretScript = {
-  zh: {
-    text: "演示解读：这是演示模式的固定文字，不是对本月数字的真实分析。利润等于本月收入减费用；资产负债表上，资产等于负债加所有者权益，本月利润会增加权益。与上月相比，请看各报表分组“本期”列的变化最大的几项。",
-    principles:
-      "会计原理：权责发生制——收入在赚取时、费用在发生时确认，与收付现金的时间无关；借贷记账法保证每笔凭证借贷相等，所以试算平衡。",
-  },
-  en: {
-    text: "Demo interpretation: this is fixed demo text, not a real analysis of this month's numbers. Profit is this month's revenue less expenses; on the balance sheet, assets equal liabilities plus equity, and this month's profit adds to equity. To compare with last month, look at the report groups whose activity changed most.",
-    principles:
-      "Accounting principles: accrual basis — revenue is recognised when earned and expenses when incurred, whenever cash moves; double entry keeps every journal's debits equal to its credits, so the trial balance agrees.",
-  },
-};
 /** FAMA-02b (D842): the fixed demo explanation of a teaching sample. */
 const demoScenario: DemoInterpretScript = {
   zh: {
@@ -192,19 +182,6 @@ const demoScenario: DemoInterpretScript = {
     text: "Demo explanation: this is fixed demo text, not a real analysis of this sample. The sample records one month of business in order: every step is a journal whose debits equal its credits, and month-end adjusting entries put revenue and expenses in the month they belong to. Compare the adjusted trial debit and credit totals with the sample's hand-calculated figures: equal totals only mean these two totals agree with the hand-calculated figures, not that every journal is right (the same amounts in different accounts can give the same totals); different totals mean the numbers differ, and the demo AI does not know which change caused it.",
     principles:
       "Accounting principles: matching — a month's expenses are recognised with the revenue they helped earn; adjusting entries spread prepayments, accruals and depreciation into the right period, and closing then moves profit into retained earnings.",
-  },
-};
-/** FAMA-03 (D857): the fixed demo interpretation of a cost-volume-profit result. */
-const demoCvp: DemoInterpretScript = {
-  zh: {
-    text: "演示解读：这是演示模式的固定文字，不是对这组数字的真实分析。单价减单位变动成本是单位边际贡献，每多卖一件就多这么多钱弥补固定成本；固定成本除以单位边际贡献得到保本销量，实际销量超出保本销量的部分就是安全边际，越大越安全。经营杠杆系数说明销量变动 1% 时利润变动几个百分点；敏感性表里系数绝对值最大的因素对利润影响最大，通常是单价。",
-    principles:
-      "管理会计原理：成本性态——成本分为随销量变动的变动成本和在相关范围内不变的固定成本；本量利分析就建立在这一划分和“单价、单位变动成本在相关范围内不变”的假设上。",
-  },
-  en: {
-    text: "Demo interpretation: this is fixed demo text, not a real analysis of these numbers. Price less unit variable cost is the unit contribution: each extra unit sold adds that much towards fixed costs. Fixed costs divided by unit contribution give the break-even volume, and the actual volume above it is the margin of safety — the larger, the safer. Operating leverage says how many percent profit moves when volume moves 1%; in the sensitivity table, the factor with the largest coefficient moves profit most, usually price.",
-    principles:
-      "Management accounting principles: cost behaviour — costs split into variable costs that move with volume and fixed costs that stay put within the relevant range; cost-volume-profit analysis rests on this split and on price and unit variable cost staying constant within that range.",
   },
 };
 /** AI-05 (D839): the fixed demo explanation of one home-page attention item. */
@@ -220,38 +197,26 @@ const demoInsight: DemoInterpretScript = {
       "Accounting principles: accrual and period matching — the month's business must be recorded and checked within the month; every open item left before closing affects the completeness and accuracy of that month's statements.",
   },
 };
-/** FAMA-06 (D862): the fixed demo interpretation of a departmental P&L. */
-const demoSegment: DemoInterpretScript = {
-  zh: {
-    text: "演示解读：这是演示模式的固定文字，不是对这张表的真实分析。部门损益把本月的收入和费用按部门拆开：利润为负的部门要看是收入不足还是费用偏高；行政等服务部门通常只有费用，把它的费用按人数等动因分摊给受益部门后，各部门利润才可比。“未分配”是没有填部门的收入和费用，各列加上它正好等于利润表。标为“已停用”的部门保留本月的历史数字。",
-    principles:
-      "管理会计原理：责任会计与受益原则——按部门归集收入和费用来考核各责任中心；共同费用按受益程度（动因）分摊，分摊只在部门之间移动费用，不改变公司总利润。",
-  },
-  en: {
-    text: "Demo interpretation: this is fixed demo text, not a real analysis of this table. The departmental P&L splits the month's revenue and expenses by department: for a department with a loss, check whether revenue is short or expenses are high. Service departments such as administration usually carry only expenses; once their costs are allocated to the departments they serve, by a driver such as headcount, departmental profits become comparable. “Unassigned” is revenue and expense without a department; the columns plus it add up to the income statement. A deactivated department keeps this month's figures for history.",
-    principles:
-      "Management accounting principles: responsibility accounting and the benefit principle — revenue and costs are gathered by department to assess each responsibility centre; shared costs are allocated by how much each department benefits (the driver), which moves costs between departments without changing the company's total profit.",
-  },
-};
 const interpretScripts: Record<string, DemoInterpretScript> = {
   scenario: demoScenario,
-  cvp: demoCvp,
   insight: demoInsight,
-  budget: demoBudget,
-  segment: demoSegment,
 };
+/** The scopes whose demo text quotes the context's own numbers (D863, D892), else the fixed text. */
+function scopeScript(context: AiInterpretContext): DemoInterpretScript {
+  if (context.scope === "statements") return demoStatements(context);
+  if (context.scope === "variance") return demoVariance(context);
+  if (context.scope === "cvp") return demoCvp(context);
+  if (context.scope === "segment") return demoSegment(context);
+  if (context.scope === "budget") return demoBudgetInterpret(context);
+  const kind = typeof context.scope === "string" ? context.scope : "";
+  return (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoInsight;
+}
 export function demoInterpretAnswer(context: AiInterpretContext): string {
   if (context.scope === "scenario") {
     const { text, principles } = demoScenarioAnswer(context)[context.language];
     return context.teaching ? `${text}\n\n${principles}` : text;
   }
-  const kind = typeof context.scope === "string" ? context.scope : "";
-  const script =
-    context.scope === "variance"
-      ? demoVariance(context)
-      : ((Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ??
-        demoStatements);
   const { text, principles } =
-    demoTradeAnswer(context) ?? demoCloseAnswer(context) ?? script[context.language];
+    demoTradeAnswer(context) ?? demoCloseAnswer(context) ?? scopeScript(context)[context.language];
   return context.teaching ? `${text}\n\n${principles}` : text;
 }
