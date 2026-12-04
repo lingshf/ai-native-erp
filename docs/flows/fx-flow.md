@@ -48,3 +48,20 @@ flowchart TD
 ```
 
 来源：`fx-revaluation/*`、`fx-revaluations*.test.tsx`、`core/src/domain/fx-revaluation.ts:14`（每张凭证最多 500 行）。“总账科目”范围当前总是空（`fx-revaluation-objects.ts:93-94`）。
+
+## 已实现损益分列（FX-14，v0.26.0）
+
+```mermaid
+flowchart TD
+  A[外币结算 预览 回执] --> B[每个未结项份额]
+  B --> C[服务端算 realizedEffect]
+  C --> D{方向}
+  D -- 收益 --> E[已实现收益]
+  D -- 损失 --> F[已实现损失]
+  D -- 无 --> G[不计]
+  E --> H[KPI 分列 取绝对值]
+  F --> H
+  H --> I[为 0 的一侧隐藏 无净额]
+```
+
+来源：#645；旧结算读取时补算方向，不写库。

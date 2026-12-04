@@ -46,3 +46,5 @@ flowchart TD
 ```
 
 来源：`inventory-counts*.test.tsx`；迁移 029 注释（零成本盘点无凭证，`journal_id` 为空）；`inventory-labels.ts`。
+
+> AI 盘点候选的流程见 [ai-flow.md](ai-flow.md)（AI-11，v0.26.0）。

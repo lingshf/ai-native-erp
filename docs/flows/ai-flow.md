@@ -112,3 +112,38 @@ flowchart TD
   L --> M[提示: 由 AI 建议, 请核对]
   M --> N[你预览, 确认]
 ```
+
+## 盘点候选与填入（AI-11，v0.26.0）
+
+```mermaid
+flowchart TD
+  A[Ctrl+K 输入: 盘点 P 实盘 8 件] --> B{提交 审批 取消盘点?}
+  B -- 是 --> C[不支持: 请在盘点页操作]
+  B -- 否 --> D[盘点候选卡]
+  D --> E[盘点日 = 意图月末]
+  D --> F[账面数 实盘数 差异]
+  F --> G{有盘盈行?}
+  G -- 是 --> H[提示补填盈余成本]
+  G -- 否 --> I[填入盘点 不提交]
+  H --> I
+  I --> J{已有草稿?}
+  J -- 是 --> K[确认覆盖]
+  J -- 否 --> L[盘点页 预填]
+  K --> L
+  L --> M[你核对 保存 提交 审批]
+```
+
+## 解读按钮：税结算与汇率重估（AI-12，v0.26.0）
+
+```mermaid
+flowchart TD
+  A[税结算页] --> B{选了税期?}
+  B -- 否 --> C[按钮置灰: 选择税期后可解读]
+  B -- 是 --> D[✦ 解读 taxStatement]
+  E[汇率重估页 展开某次运行] --> F[✦ 解读 fxRevaluation]
+  D --> G[只读文字面板]
+  F --> G
+  G --> H[Esc 关闭 焦点回按钮]
+```
+
+来源：`ai-command-labels.ts`、`demo-ai-intent-count.ts`、`tax/statement-section.tsx`；#639、#644。

@@ -16,7 +16,7 @@
 | [period-close-flow.md](period-close-flow.md) | 期末结账向导 |
 | [inventory-flow.md](inventory-flow.md) | 库存与成本：总图、销售发票预览与确认、取消与库存页（v0.23.0） |
 | [quote-flow.md](quote-flow.md) | 销售报价单：录入、列表、详情、转销售订单（v0.23.0） |
-| [ai-flow.md](ai-flow.md) | AI 功能：总图、命令栏到候选再到预填表单、解读面板、首页需要关注、结账清单、核销建议（v0.25.0） |
+| [ai-flow.md](ai-flow.md) | AI 功能：总图、命令栏到候选再到预填表单、解读面板、首页需要关注、结账清单、核销建议、盘点候选与解读按钮（v0.25.0 / v0.26.0） |
 | [teaching-samples-flow.md](teaching-samples-flow.md) | 教学样例与管理会计：总图、公司创建与切换、差异页、预算（v0.25.0） |
 | [fx-flow.md](fx-flow.md) | 外币：总图与细节图（v0.25.0） |
 | [tax-settlement-flow.md](tax-settlement-flow.md) | 月度税结算（v0.25.0） |
