@@ -24,16 +24,16 @@ export const runView = (row: Row): FxRevaluationRunView => ({
   cancelledBy: row.cancelled_by === null ? null : String(row.cancelled_by),
   journalIds: JSON.parse(String(row.journal_ids)) as string[],
 });
-/** FX-13b (D828): a cancel run counts its target's lines; gain/loss as the preview sums them. */
+/** FX-13b (D828, D877): cancels count their target's lines; MATERIALIZED counts each target once. */
 const withTotals = (page: string) => `WITH page AS (${page}),
-  counted AS (SELECT t.run_id,(SELECT count(*) FROM fx_revaluation_lines l WHERE l.company_id=t.company_id
+  counted AS MATERIALIZED (SELECT t.run_id,(SELECT count(*) FROM fx_revaluation_lines l WHERE l.company_id=t.company_id
       AND l.run_id=t.run_id) object_count FROM (SELECT DISTINCT company_id,coalesce(cancels,run_id) run_id FROM page) t),
   posted AS (SELECT p.run_id,
       sum(iif(l.account_code=s.unrealized_gain,l.credit_minor-l.debit_minor,0)) gain_minor,
       sum(iif(l.account_code=s.unrealized_loss,l.debit_minor-l.credit_minor,0)) loss_minor
-    FROM page p JOIN fx_settings s ON s.company_id=p.company_id AND s.revision=p.settings_revision
-      JOIN fx_revaluation_journals j ON j.company_id=p.company_id AND j.run_id=p.run_id
-      JOIN journal_lines l ON l.company_id=j.company_id AND l.entry_id=j.journal_id
+    FROM page p CROSS JOIN fx_revaluation_journals j ON j.company_id=p.company_id AND j.run_id=p.run_id
+      CROSS JOIN fx_settings s ON s.company_id=p.company_id AND s.revision=p.settings_revision
+      CROSS JOIN journal_lines l ON l.company_id=j.company_id AND l.entry_id=j.journal_id
     GROUP BY p.run_id)
   SELECT page.*,c.object_count,coalesce(t.gain_minor,0) gain_minor,coalesce(t.loss_minor,0) loss_minor FROM page
     JOIN counted c ON c.run_id=coalesce(page.cancels,page.run_id) LEFT JOIN posted t ON t.run_id=page.run_id

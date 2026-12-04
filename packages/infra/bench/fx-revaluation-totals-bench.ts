@@ -18,9 +18,13 @@ const PREVIEW_PATH = `${BASE}/preview`;
 const RUNS_PATH = `${BASE}?limit=100`;
 const PREVIEW_PAGE = 100;
 
-/** Page 1 untimed, then page 2 timed: the next 100 objects, ascending, after page 1's cursor. */
+/**
+ * Page 1 untimed, then page 2 timed: the next 100 objects, ascending, after page 1's cursor. On
+ * D₂₈, the latest run's date: an earlier day is refused once F4 has run (FX_REVALUATION_NOT_LATEST),
+ * and every F4 run is cancelled by now, so D₂₈ is no duplicate.
+ */
 async function previewPage2(server: Server) {
-  const command = { scope: "items", revaluationDate: closingDays[0] as string };
+  const command = { scope: "items", revaluationDate: closingDays.at(-1) as string };
   const first = await server.http(PREVIEW_PATH, fxRevaluationPreviewSchema, command);
   const { fingerprint, nextCursor: cursor } = first.value;
   assert.ok(cursor, "100,000 objects span more than one page");
