@@ -193,7 +193,7 @@ AI 起草预算（演示模式）：目标月 2026-02，语句“按上月实际
 | FAMA-06 | 分摊工具 + 按部门损益（MA-3） | 无 | AI-02（交接模块）、AI-04 | “✦ AI 解读”部门损益；分摊结果以凭证候选填入凭证页 |
 | FAMA-07 | 标准成本差异（MA-2） | 无 | AI-02（交接模块）、AI-04 | “✦ AI 解读”差异与可能原因；差异分录以凭证候选填入 |
 | FAMA-08 | 预算与实际（MA-4） | **033** | FAMA-04 合并并跑完 R3、AI-04 | “✦ AI 起草预算”（新模式 `budget-draft`，候选填入同页预算表格，不保存）；“✦ AI 解读”差异（`budget` 范围） |
-| FAMA-09 | 一键生成全部教学样例：三家样例公司（FA-1/FA-3/MA-4、FA-2、MA-3），计算器样例给预填深链（D880） | 无 | FAMA-01..08（均已合并） | 清单每个样例“✦ 讲解这个例子”（`scenario` 范围扩到 8 个样例） |
+| FAMA-09 | 一键生成全部教学样例：三家样例公司（FA-1/FA-3/MA-4、FA-2、MA-3），计算器样例给预填深链（D880） | 无 | FAMA-01..08（均已合并） | 清单每个样例“✦ 讲解这个例子”（`scenario` 范围扩到全部 7 个样例） |
 
 管理会计页面各自懒加载，链接沿 D857 ③ 放在已有“只读报表”导航组、本量利之后，不新建导航组；新契约一律走子路径 `@erp/core/contracts/management-accounting`，不进 barrel（D814）。管理会计计算端点只读（D844）。
 
@@ -414,12 +414,12 @@ AI 起草预算（演示模式）：目标月 2026-02，语句“按上月实际
    名称 = 现有 `textbookCompanyName` + “：” + 样例公司名（≤ 160 字符，契约已有上限）。FA-3 由 FA-1 的现金科目直接得到，不另写数据；MA-1、MA-2 是只读计算器，没有业务数据。
 2. **不加迁移，不加表**。样例与公司的对应关系由数据推出：每一笔样例过账都带 `sourceRef` `TEXTBOOK:<样例>:<步骤>`（已有约定），落在 `receipts(company_id, source_ref)` 的唯一索引上。某家公司承载的样例 = 其 `receipts` 中 `TEXTBOOK:` 前缀的样例编号集合；FA-3、MA-4 跟随 FA-1。这样 FAMA-09 之前生成的旧样例公司自动显示为承载 FA-1、FA-3、MA-4（旧公司没有预算行，MA-4 行提示“重新生成可得预算数据”）。FA-2、MA-3 的每一笔写入都必须带对应的 `sourceRef`；不经凭证的写入（税码、商品、往来单位、预算）不要求。
 3. **契约**（`contracts/demo-textbook.ts`，同步 OpenAPI）：
-   - 清单 `GET /api/v1/demo/textbook` 的每个样例加 `kind`（`ledger` 有账务数据，`calculator` 计算器）与 `route`（打开的页面，限定为 `/journals`、`/trade-reports`、`/reports`、`/management/cvp`、`/management/variance`、`/management/budget`、`/management/segments` 之一）；`steps` 下限改为 0（计算器为 0）。清单列出全部 8 个样例：FA-1、FA-2、FA-3、MA-1..MA-4，顺序同 §2.1。
+   - 清单 `GET /api/v1/demo/textbook` 的每个样例加 `kind`（`ledger` 有账务数据，`calculator` 计算器）与 `route`（打开的页面，限定为 `/journals`、`/trade-reports`、`/reports`、`/management/cvp`、`/management/variance`、`/management/budget`、`/management/segments` 之一）；`steps` 下限改为 0（计算器为 0）。清单列出全部 7 个样例：FA-1、FA-2、FA-3、MA-1、MA-2、MA-3、MA-4（即 §2 样例表的全部编号），顺序同 §2.1。
    - 清单响应另加 `hosts: [{ company, samples }]`：编号最大的 200 家 `TBnn` 沙盒公司各自承载的样例（第 2 条的规则），一次请求返回，不逐家请求。
    - 生成响应改为 `{ companies: [{ company, samples }] }`，3 项。部分失败时沿用 D856 ⑪ 的 `incompleteCompany`（出错的那家），另加 `completedCompanies`（已完整生成的代码，可为空）；已完成的公司保留，不回滚，不删除。
 4. **生成走正常服务**：`TextbookGeneratorService` 新增依赖（贸易配置、贸易单据、核销、动作、维度、预算服务），每一笔都经各自的预览与确认，与用户手工操作同一路径，不直接写表；Worker 构造处 `infra/src/workers/entry.ts` 只改这一处的参数。FA-2 的步骤到服务的映射在 PR 正文逐步列出。
 5. **深链带预填**：清单每行“打开”链接到 `route`，带 `company` 参数；计算器另带 `sample=MA-1` / `sample=MA-2`，页面读到后执行与“载入教材示例”按钮相同的动作（只填输入，不写库），随后从地址删去 `sample`（replace），刷新不再重复填入。
-6. **AI 在清单上可见**：每一行都有“✦ 讲解这个例子”，用 AI-04 的 `scenario` 范围，8 个样例同一个按钮、同一个面板。
+6. **AI 在清单上可见**：每一行都有“✦ 讲解这个例子”，用 AI-04 的 `scenario` 范围，7 个样例同一个按钮、同一个面板。
    - 上下文统一为：`sample`、`month`、`steps`（编号与说明，计算器为空）、`figures`（≤ 20 个 `{ key, value }`，取自样例文件的手算常数，例如 FA-2 的销售净额、销售成本、毛利、应收余额，MA-1 的保本量与保本额，MA-2 的四项差异）、`trial`（只对账务样例：所在公司该月调整后试算借贷合计；计算器为 `null`）。FA-1 现有的 `expected` 字段改为同一 `figures` 形状，§2.1 FAMA-02 行同步改写。`figures` 的选取写在 `core/src/textbook/` 每个样例旁（纯函数，测试与范围共用）。
    - 账务样例要求所在公司是承载它的沙盒公司，否则 `INVALID_INPUT`；计算器样例要求任一沙盒公司（面板取当前选中的 `TBnn`；没有样例公司时按钮禁用并提示“先生成教学样例公司”）。
    - 演示适配器（`demo-ai-scripts.ts` 只追加）：讲解文字由上下文的 `figures` 拼出，逐项引用数字与单位，不写死任何样例数字；教学模式开时附“会计原理”一节。
@@ -442,18 +442,18 @@ AI 起草预算（演示模式）：目标月 2026-02，语句“按上月实际
 3. **对应关系由数据推出**：清单的 `hosts` 对上面的生成结果给出同样的对应；直接经 HTTP 只生成 FA-1 的旧式公司（用现有 `createSampleCompany` + FA-1 步骤并带 `TEXTBOOK:FA-1:*` 引用）显示为承载 FA-1、FA-3、MA-4；非沙盒公司即使带同样前缀的引用也不出现。`hosts` 上限 200，超过时取编号最大的 200 家（测试用 201 家空沙盒公司验证截断与排序，只断言长度与首尾代码）。
 4. **部分失败**：用现有 `failPostingFor` 让第 2 家的某一步失败：响应为错误，`incompleteCompany` = 第 2 家代码、`completedCompanies` = 第 1 家；第 1 家完整可用（验收 2 的 FA-1 断言通过），没有生成第 3 家；非沙盒公司全表哈希不变。
 5. **只经服务**：生成器源文件不含 SQL，不直接调用存储层写方法（源码扫描测试，同现有边界检查做法）；FA-2、MA-3 的每张凭证在 `receipts` 中都有对应的 `TEXTBOOK:` 引用。
-6. **✦ 讲解，8 个样例**（`aiHttpFixture`，演示适配器）：每个样例一次 `scenario` 解读：
+6. **✦ 讲解，7 个样例**（`aiHttpFixture`，演示适配器）：每个样例一次 `scenario` 解读：
    - 交给适配器的上下文逐键等于第 6 条的白名单（`figures` 与样例文件的常数逐项相等；计算器的 `trial` 为 `null`）；
    - 演示文字包含该样例全部 `figures` 的值（按公司小数位格式化），中英各一次；教学模式关闭时没有“会计原理”一节；
    - 账务样例用不承载它的沙盒公司请求返回 `INVALID_INPUT`，用非沙盒公司返回 `INVALID_INPUT`；
    - 零写入：每次解读前后全表哈希与受跟踪连接的 `total_changes()` 都不变（`aiHttpFixture` 在进程内，允许用 `total_changes()`）。
-7. **界面**（GUI 慢测，生产服务器，`AI_PROVIDER=demo`）：在公司页点“生成教学样例公司” → 成功提示列出三家与各自样例 → 清单 8 行，所在公司与第 1 条一致 → FA-2 行“✦ 讲解这个例子”面板显示毛利 1,120.00 → MA-1 行“打开”到本量利页，输入已是样例数值、地址里已无 `sample`。零写入：点 ✦ 讲解与打开计算器的前后，全表哈希 + 单独连接读取的 `data_version` 不变（生产 Worker 夹具不能用 `total_changes()`），生成那一步作为正对照（哈希与 `data_version` 都变化）。
+7. **界面**（GUI 慢测，生产服务器，`AI_PROVIDER=demo`）：在公司页点“生成教学样例公司” → 成功提示列出三家与各自样例 → 清单 7 行，所在公司与第 1 条一致 → FA-2 行“✦ 讲解这个例子”面板显示毛利 1,120.00 → MA-1 行“打开”到本量利页，输入已是样例数值、地址里已无 `sample`；在同一用例内返回清单，MA-2 行“打开”到差异页，输入逐项等于 MA-2 样例文件的标准与实际数值、地址里已无 `sample`、刷新后不再重复填入（只加这一组断言，不另开慢测套件）。零写入：点 ✦ 讲解与打开计算器的前后，全表哈希 + 单独连接读取的 `data_version` 不变（生产 Worker 夹具不能用 `total_changes()`），生成那一步作为正对照（哈希与 `data_version` 都变化）。
 8. **键盘、双语、主题**：生成按钮、表中每个链接与 ✦ 按钮都可用 Tab 到达、Enter 触发；中英文案齐全；“无需公司数据”与失败提示在红绿主题下用现有语义色，不新增颜色。
 9. **旧接口使用者**：仓库内所有使用生成响应的地方改用新形状（main `7748e6b` 上为 `infra/test/http/demo-textbook.test.ts`、`infra/test/ai-origins-sources.test.ts` 与 web 的 `use-companies.ts`；开工时在实际 base 上用 `rg "demo/textbook"` 重核），每处在 PR 中逐条列出；现有断言只改形状，不删。
 
 **测试**：core 单元测试（`nextTextbookCode` 连取三个、`figures` 选取与常数相等、对应关系推导）；HTTP 场景测试（验收 1–6，新文件 `test/scenarios/textbook/generator-all.test.ts`，进 Full，≤ 20 s）；慢测加一个用例（验收 7，≤ 90 s，权重只叠加新键，D821）。
 
-**预算**：生成三家 p95 ≤ 5 s（本机，HTTP 端到端，记录不设 CI 闸）；清单读取（含 `hosts`，200 家）p95 ≤ 200 ms，放 `infra/bench/` 已有的公司或 Demo 基准里只记录；公司页路由 ≤ +1,024 B gz；本量利、差异页路由各 ≤ +150 B；首屏 ±0（D454）。**迁移**：不加。**R3**：需要（界面）：中、英各一张生成成功提示与 8 行清单、一张 FA-2 讲解面板、一张预填后的本量利页；红绿主题各一张清单。
+**预算**：生成三家 p95 ≤ 5 s（本机，HTTP 端到端，记录不设 CI 闸）；清单读取（含 `hosts`，200 家）p95 ≤ 200 ms，放 `infra/bench/` 已有的公司或 Demo 基准里只记录；公司页路由 ≤ +1,024 B gz；本量利、差异页路由各 ≤ +150 B；首屏 ±0（D454）。**迁移**：不加。**R3**：需要（界面）：中、英各一张生成成功提示与 7 行清单、一张 FA-2 讲解面板、预填后的本量利页与差异页各一张；红绿主题各一张清单。
 
 ## 7. 设计自查
 
