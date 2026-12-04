@@ -11,7 +11,11 @@ import { acceptsAgeing, readAgeingContext, type AgeingContext } from "./ageing.t
 import { readReconciliationContext, type ReconciliationContext } from "./reconciliation.ts";
 import { acceptsTradeItem, readTradeItemContext, type TradeItemContext } from "./trade-item.ts";
 import { readCloseContext, type CloseContext } from "./close.ts";
-import { readTaxStatementContext, type TaxStatementContext } from "./tax-statement.ts";
+import {
+  readTaxStatementContext,
+  TAX_STATEMENT_MAX_ACCOUNTS,
+  type TaxStatementContext,
+} from "./tax-statement.ts";
 import {
   acceptsFxRevaluation,
   readFxRevaluationContext,
@@ -134,7 +138,7 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     accepts: ({ scope }) => scope.kind === "taxStatement",
     read: readTaxStatementContext,
     rows: (context) => (context.scope === "taxStatement" ? context.groups.length : 0),
-    maxRows: 50,
+    maxRows: TAX_STATEMENT_MAX_ACCOUNTS,
   },
   fxRevaluation: {
     accepts: acceptsFxRevaluation,

@@ -2,13 +2,17 @@
 // from, and the taxStatement context is built from it with the period end as accounting date.
 import { describe, expect, it } from "vitest";
 import {
+  addManyTaxAccounts,
   company,
   inputTax,
   outputTax,
   settlementAccount,
   useTaxSettlementApp,
 } from "../../../infra/test/support/tax-settlement-app.ts";
-import { readTaxStatementContext } from "../../src/application/ai-interpret-scopes/tax-statement.ts";
+import {
+  readTaxStatementContext,
+  TAX_STATEMENT_MAX_ACCOUNTS,
+} from "../../src/application/ai-interpret-scopes/tax-statement.ts";
 import { readStatement } from "../../src/application/tax-settlement-actions.ts";
 
 const app = useTaxSettlementApp();
@@ -94,5 +98,35 @@ describe("readTaxStatementContext", () => {
     );
     expect(june).toMatchObject({ status: "settled", amount: "0.00", groups: [] });
     expect(june.previousStatement).toBeNull();
+  });
+
+  it("reads the account names in one batch, and none over the account limit", async () => {
+    await postJuneAndJuly();
+    const read = () =>
+      app().store.read(async (repo) => {
+        const calls = { account: 0, accountsByCodes: 0 };
+        const counted = new Proxy(repo, {
+          get(target, key, receiver) {
+            if (key === "account" || key === "accountsByCodes") calls[key] += 1;
+            return Reflect.get(target, key, receiver);
+          },
+        });
+        const context = await readTaxStatementContext(counted, request("2026-07"));
+        return { context, calls };
+      });
+    const july = await read();
+    expect(july.context.groups.map(({ account, name }) => ({ account, name }))).toEqual([
+      { account: inputTax, name: expect.stringMatching(/\S/) },
+      { account: outputTax, name: expect.stringMatching(/\S/) },
+    ]);
+    expect(july.calls).toEqual({ account: 0, accountsByCodes: 1 });
+    const codes = addManyTaxAccounts(app().filename).slice(0, TAX_STATEMENT_MAX_ACCOUNTS);
+    await app().postJournal("TRADE", "2026-07-25", [
+      ...codes.map((code) => [code, -100] as const),
+      ["1300", 100 * codes.length],
+    ]);
+    const over = await read();
+    expect(over.context.groups).toHaveLength(TAX_STATEMENT_MAX_ACCOUNTS + 2);
+    expect(over.calls).toEqual({ account: 0, accountsByCodes: 0 });
   });
 });

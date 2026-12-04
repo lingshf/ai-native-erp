@@ -76,7 +76,7 @@ describe("tax statement ✦", () => {
     expect(opener().matches(":disabled")).toBe(true);
     const hint = screen.getByText("选择税期后可解读");
     expect(opener().closest("fieldset")?.getAttribute("aria-describedby")).toBe(hint.id);
-    expect(opener().closest("fieldset")?.getAttribute("style")).not.toMatch(/#[0-9a-f]{3}/iu);
+    expect(opener().closest("fieldset")?.getAttribute("style")).toBeNull();
     change("tax-period", "2026-08");
     expect(opener().matches(":disabled")).toBe(false);
     expect(screen.queryByText("选择税期后可解读")).toBeNull();

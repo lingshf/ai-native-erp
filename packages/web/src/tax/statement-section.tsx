@@ -39,8 +39,14 @@ export function StatementSection({ page }: { page: TaxPage }) {
 }
 
 /** Tax period, accounting date and [Preview]; a partly typed month cannot be previewed. */
-function StatementForm({ page, statement }: { page: TaxPage; statement: Statement }) {
-  const { t } = page;
+function StatementForm({
+  page: { t, company, language, teaching },
+  statement,
+}: {
+  page: TaxPage;
+  statement: Statement;
+}) {
+  const { complete, period } = statement;
   return (
     <>
       <Field id="tax-period" label={t("tax.preview.period")}>
@@ -63,51 +69,33 @@ function StatementForm({ page, statement }: { page: TaxPage; statement: Statemen
       <button
         type="button"
         className="btn btn-secondary"
-        disabled={statement.ask.pending || !statement.complete}
+        disabled={statement.ask.pending || !complete}
         onClick={statement.start}
       >
         {t("tax.preview")}
       </button>
-      <TaxInterpret page={page} statement={statement} />
+      {/* AI-12 (D893): ✦ for the chosen tax period, read-only; disabled by the fieldset while the
+      period is partly typed; keyed by period, so another period starts a fresh panel. Theme classes
+      only: ui-form-grid resets the fieldset frame, the later ui-check lays it out inline. */}
+      <fieldset
+        className="ui-form-grid ui-check"
+        disabled={!complete}
+        aria-describedby={complete ? undefined : "tax-interpret-hint"}
+      >
+        <InterpretButton
+          key={period}
+          target={{ company: company.code, month: period, scope: { kind: "taxStatement" } }}
+          teaching={teaching}
+          language={language}
+        />
+        {!complete && <span id="tax-interpret-hint">{periodHint[language]}</span>}
+      </fieldset>
     </>
   );
 }
 
 const periodHint = { zh: "选择税期后可解读", en: "Pick a tax period to interpret" } as const;
-const inline = {
-  display: "inline-flex",
-  alignItems: "center",
-  gap: "var(--space-2)",
-  margin: 0,
-  padding: 0,
-  border: 0,
-  color: "var(--color-text-muted)",
-} as const;
 
-/**
- * AI-12 (D893): "✦ AI interpretation" of the chosen tax period; read-only, it previews nothing.
- * Disabled (by its fieldset) while the period is partly typed; keyed by period, so another period
- * starts a fresh panel.
- */
-function TaxInterpret({ page, statement }: { page: TaxPage; statement: Statement }) {
-  const { company, language, teaching } = page;
-  const chosen = statement.complete;
-  return (
-    <fieldset
-      style={inline}
-      disabled={!chosen}
-      aria-describedby={chosen ? undefined : "tax-interpret-hint"}
-    >
-      <InterpretButton
-        key={statement.period}
-        target={{ company: company.code, month: statement.period, scope: { kind: "taxStatement" } }}
-        teaching={teaching}
-        language={language}
-      />
-      {!chosen && <span id="tax-interpret-hint">{periodHint[language]}</span>}
-    </fieldset>
-  );
-}
 function PreviewResult({ page, preview }: { page: TaxPage; preview: TaxStatementPreviewDto }) {
   const { t, money } = page;
   const { earlierPeriods, legacy } = preview;

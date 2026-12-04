@@ -12,6 +12,8 @@ import type { AiInterpretRequest } from "./index.ts";
 
 /** At most this many earlier unsettled tax periods are listed; `total` counts them all. */
 export const EARLIER_PERIODS_SENT = 12;
+/** Over this many tax accounts the scope is `invalid` (D894). */
+export const TAX_STATEMENT_MAX_ACCOUNTS = 50;
 
 /**
  * AI-12 `taxStatement` (AI epic §2.1, D893): the only keys sent for this scope. The month is the
@@ -65,15 +67,19 @@ async function accountGroups(
     total.detailCount += group.details.length;
     totals.set(group.account, total);
   }
-  const accounts = [...totals.entries()];
-  return Promise.all(
-    accounts.map(async ([account, { net, detailCount }]) => ({
-      account,
-      name: required(await repo.account(company, account)).name,
-      net: money(checkedMinor(net, 0)),
-      detailCount,
-    })),
+  // Over the limit the context is `invalid` and never sent, so its names are not read.
+  const codes = [...totals.keys()];
+  const names = new Map(
+    codes.length > TAX_STATEMENT_MAX_ACCOUNTS
+      ? []
+      : (await repo.accountsByCodes(company, codes)).map((account) => [account.code, account.name]),
   );
+  return [...totals.entries()].map(([account, { net, detailCount }]) => ({
+    account,
+    name: names.get(account) ?? "",
+    net: money(checkedMinor(net, 0)),
+    detailCount,
+  }));
 }
 
 function positionView({ position }: TaxLedgerState, money: Money) {
