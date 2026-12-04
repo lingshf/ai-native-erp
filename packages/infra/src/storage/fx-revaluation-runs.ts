@@ -99,3 +99,38 @@ export async function linesPage(
   );
   return page(rows.map(lineView), query.limit, (line) => line.objectId);
 }
+
+/** AI-12 (D894): one run with its list totals (the same CTE as the list), or null. */
+export async function runTotals(db: Db, company: string, runId: string) {
+  const [row] = await db.query(withTotals(`${runSelect} AND r.run_id=?`), [company, runId]);
+  return row === undefined ? null : runListItem(row);
+}
+
+/**
+ * AI-12 (D894): a run's lines per currency and rate; gain sums the positive deltas, loss the
+ * negative ones as a magnitude (domain/fx-revaluation.ts). A cancel run has no lines: it reads its
+ * target's, gain and loss negated, counts not.
+ */
+export async function currencyTotals(db: Db, company: string, runId: string) {
+  const rows = await db.query(
+    `SELECT l.currency,count(*) line_count,l.rate_e8,l.factor,l.valid_from,l.version,
+      iif(r.cancels IS NULL,1,-1)*sum(iif(l.delta_acc_minor>0,l.delta_acc_minor,0)) gain_minor,
+      iif(r.cancels IS NULL,1,-1)*sum(iif(l.delta_acc_minor<0,-l.delta_acc_minor,0)) loss_minor
+    FROM fx_revaluation_runs r CROSS JOIN fx_revaluation_lines l
+      ON l.company_id=r.company_id AND l.run_id=coalesce(r.cancels,r.run_id)
+    WHERE r.company_id=? AND r.run_id=?
+    GROUP BY l.currency,l.rate_e8,l.factor,l.valid_from,l.version
+    ORDER BY l.currency,l.valid_from,l.version`,
+    [company, runId],
+  );
+  return rows.map((row) => ({
+    currency: String(row.currency),
+    lineCount: amount(row.line_count),
+    rateE8: amount(row.rate_e8),
+    factor: amount(row.factor),
+    validFrom: String(row.valid_from),
+    version: amount(row.version),
+    gainMinor: amount(row.gain_minor),
+    lossMinor: amount(row.loss_minor),
+  }));
+}

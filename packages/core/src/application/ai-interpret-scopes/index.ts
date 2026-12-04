@@ -11,6 +11,12 @@ import { acceptsAgeing, readAgeingContext, type AgeingContext } from "./ageing.t
 import { readReconciliationContext, type ReconciliationContext } from "./reconciliation.ts";
 import { acceptsTradeItem, readTradeItemContext, type TradeItemContext } from "./trade-item.ts";
 import { readCloseContext, type CloseContext } from "./close.ts";
+import { readTaxStatementContext, type TaxStatementContext } from "./tax-statement.ts";
+import {
+  acceptsFxRevaluation,
+  readFxRevaluationContext,
+  type FxRevaluationContext,
+} from "./fx-revaluation.ts";
 
 export type { CvpContext } from "./cvp.ts";
 export type { InsightContext } from "./insight.ts";
@@ -23,6 +29,8 @@ export type { AgeingContext } from "./ageing.ts";
 export type { ReconciliationContext } from "./reconciliation.ts";
 export type { TradeItemContext } from "./trade-item.ts";
 export type { CloseContext } from "./close.ts";
+export type { TaxStatementContext } from "./tax-statement.ts";
+export type { FxRevaluationContext } from "./fx-revaluation.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
 export type AiInterpretScope =
   | { readonly kind: "statements"; readonly stage: TrialStage }
@@ -35,7 +43,9 @@ export type AiInterpretScope =
   | { readonly kind: "ageing"; readonly side?: "AP" | "AR" | undefined }
   | { readonly kind: "reconciliation" }
   | { readonly kind: "tradeItem"; readonly itemId: string }
-  | { readonly kind: "close" };
+  | { readonly kind: "close" }
+  | { readonly kind: "taxStatement" }
+  | { readonly kind: "fxRevaluation"; readonly runId: string };
 export interface AiInterpretRequest {
   readonly company: string;
   readonly month: string;
@@ -55,7 +65,9 @@ export type AiInterpretContext =
   | AgeingContext
   | ReconciliationContext
   | TradeItemContext
-  | CloseContext;
+  | CloseContext
+  | TaxStatementContext
+  | FxRevaluationContext;
 
 interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
@@ -116,6 +128,19 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     read: readCloseContext,
     rows: (context) => (context.scope === "close" ? context.checklist.length : 0),
     maxRows: 3,
+  },
+  // AI-12 (D893, D894): over 50 tax accounts or 20 currencies is `invalid`, never cut.
+  taxStatement: {
+    accepts: ({ scope }) => scope.kind === "taxStatement",
+    read: readTaxStatementContext,
+    rows: (context) => (context.scope === "taxStatement" ? context.groups.length : 0),
+    maxRows: 50,
+  },
+  fxRevaluation: {
+    accepts: acceptsFxRevaluation,
+    read: readFxRevaluationContext,
+    rows: (context) => (context.scope === "fxRevaluation" ? context.currencies.length : 0),
+    maxRows: 20,
   },
 };
 

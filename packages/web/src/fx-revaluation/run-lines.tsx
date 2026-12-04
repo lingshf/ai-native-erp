@@ -1,21 +1,29 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
+import type { Preferences } from "../ui/index.ts";
 import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
 import { LineTable, type Money } from "./line-table.tsx";
-import { fetchLinePage, keys } from "./revaluation-api.ts";
+import { type Run, fetchLinePage, keys } from "./revaluation-api.ts";
 import { Problem } from "./revaluation-problem.tsx";
 
-/** [Lines] of one run: `/:run/lines` 100 a page, [Load more] for the next (D821 11). */
+/**
+ * [Lines] of one run: `/:run/lines` 100 a page, [Load more] for the next (D821 11). AI-12 (D894):
+ * "✦ AI interpretation" of the recorded run, in its revaluation month; the history keys this
+ * section by run, so another run starts a fresh panel.
+ */
 export function RunLines({
   t,
   company,
   money,
-  runId,
+  run: { runId, revaluationDate },
+  preferences: { language, teaching },
   onClose,
 }: {
   t: FxRevaluationText;
   company: string;
   money: Money;
-  runId: string;
+  run: Run;
+  preferences: Preferences;
   onClose: () => void;
 }) {
   const pages = useInfiniteQuery({
@@ -29,6 +37,15 @@ export function RunLines({
   return (
     <section aria-label={title}>
       <h3>{title}</h3>
+      <InterpretButton
+        target={{
+          company,
+          month: revaluationDate.slice(0, 7),
+          scope: { kind: "fxRevaluation", runId },
+        }}
+        teaching={teaching}
+        language={language}
+      />
       {pages.isPending && <p role="status">{t("master.loading")}</p>}
       {pages.isError && (
         <Problem t={t} error={pages.error} company={company} onRetry={pages.refetch} />

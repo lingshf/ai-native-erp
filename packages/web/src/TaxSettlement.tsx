@@ -26,6 +26,8 @@ export function TaxSettlement({ preferences }: { preferences: Preferences }) {
     company,
     t,
     money: (minor: number) => formatMinor(minor, language, company.scale),
+    language,
+    teaching,
   };
   return (
     <section className="page">

@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { refetchFirstPage } from "../fx/fx-api.ts";
+import type { Preferences } from "../ui/index.ts";
 import type { FxRevaluationText } from "../ui/fx-revaluation-labels.ts";
 import { CancelDialog } from "./cancel-dialog.tsx";
 import type { Money } from "./line-table.tsx";
@@ -10,7 +11,7 @@ import { Problem } from "./revaluation-problem.tsx";
 import { RunLines } from "./run-lines.tsx";
 import { RunRow, cancelId } from "./run-row.tsx";
 
-type Props = { t: FxRevaluationText; company: string; money: Money };
+type Props = { t: FxRevaluationText; company: string; money: Money; preferences: Preferences };
 
 /** A closed dialog gives the focus back to that row's [Cancel] (FX-AC-19); a done one does not. */
 function useCancelling() {
@@ -106,10 +107,10 @@ const useRuns = (company: string) =>
   });
 
 /** The company's runs, newest first, 100 a page; [Lines] and [Cancel] per run. */
-export function HistorySection({ t, company, money }: Props) {
+export function HistorySection({ t, company, money, preferences }: Props) {
   const client = useQueryClient();
   const pages = useRuns(company);
-  const [lines, setLines] = useState<string | null>(null);
+  const [lines, setLines] = useState<Run | null>(null);
   const [cancelling, setCancelling, finishCancelling] = useCancelling();
   const [cancelled, setCancelled] = useState<string | null>(null);
   return (
@@ -120,20 +121,15 @@ export function HistorySection({ t, company, money }: Props) {
         <Problem t={t} error={pages.error} company={company} onRetry={pages.refetch} />
       )}
       {cancelled && <Outcome text={t("fx.cancel.done", { runId: cancelled })} />}
-      <RunTable
-        t={t}
-        money={money}
-        pages={pages}
-        onLines={(run) => setLines(run.runId)}
-        onCancel={setCancelling}
-      />
+      <RunTable t={t} money={money} pages={pages} onLines={setLines} onCancel={setCancelling} />
       {lines && (
         <RunLines
-          key={lines}
+          key={lines.runId}
           t={t}
           company={company}
           money={money}
-          runId={lines}
+          run={lines}
+          preferences={preferences}
           onClose={() => setLines(null)}
         />
       )}

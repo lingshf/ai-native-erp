@@ -11,7 +11,14 @@ import type {
 import { insertFxUnrealizedEntries, writer } from "./fx-amounts.ts";
 import { accountingCurrencySql, fxUnrealizedOfSourceSql } from "./fx-amounts-reads.ts";
 import { fxRevaluationItemScan } from "./fx-revaluation-objects.ts";
-import { linesPage, runSelect, runView, runsPage } from "./fx-revaluation-runs.ts";
+import {
+  currencyTotals,
+  linesPage,
+  runSelect,
+  runTotals,
+  runView,
+  runsPage,
+} from "./fx-revaluation-runs.ts";
 import type { Connection } from "./types.ts";
 
 type Db = Pick<Connection, "query">;
@@ -194,5 +201,7 @@ export function fxRevaluationRepository(db: Db): FxRevaluationRepository {
       return amount(row?.top ?? 0);
     },
     insertFxRevaluation: (company, rows) => insertFxRevaluation(db, company, rows),
+    fxRevaluationRunTotals: (company, runId) => runTotals(db, company, runId),
+    fxRevaluationCurrencyTotals: (company, runId) => currencyTotals(db, company, runId),
   };
 }

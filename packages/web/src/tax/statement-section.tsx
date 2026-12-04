@@ -1,4 +1,5 @@
 import type { TaxStatementPreviewDto } from "@erp/core/contracts/tax-settlement";
+import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import { MessageBar } from "../ui/components/index.tsx";
 import { GroupTable } from "./group-table.tsx";
 import { useStatement } from "./statement-state.ts";
@@ -38,7 +39,8 @@ export function StatementSection({ page }: { page: TaxPage }) {
 }
 
 /** Tax period, accounting date and [Preview]; a partly typed month cannot be previewed. */
-function StatementForm({ page: { t }, statement }: { page: TaxPage; statement: Statement }) {
+function StatementForm({ page, statement }: { page: TaxPage; statement: Statement }) {
+  const { t } = page;
   return (
     <>
       <Field id="tax-period" label={t("tax.preview.period")}>
@@ -66,7 +68,44 @@ function StatementForm({ page: { t }, statement }: { page: TaxPage; statement: S
       >
         {t("tax.preview")}
       </button>
+      <TaxInterpret page={page} statement={statement} />
     </>
+  );
+}
+
+const periodHint = { zh: "选择税期后可解读", en: "Pick a tax period to interpret" } as const;
+const inline = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "var(--space-2)",
+  margin: 0,
+  padding: 0,
+  border: 0,
+  color: "var(--color-text-muted)",
+} as const;
+
+/**
+ * AI-12 (D893): "✦ AI interpretation" of the chosen tax period; read-only, it previews nothing.
+ * Disabled (by its fieldset) while the period is partly typed; keyed by period, so another period
+ * starts a fresh panel.
+ */
+function TaxInterpret({ page, statement }: { page: TaxPage; statement: Statement }) {
+  const { company, language, teaching } = page;
+  const chosen = statement.complete;
+  return (
+    <fieldset
+      style={inline}
+      disabled={!chosen}
+      aria-describedby={chosen ? undefined : "tax-interpret-hint"}
+    >
+      <InterpretButton
+        key={statement.period}
+        target={{ company: company.code, month: statement.period, scope: { kind: "taxStatement" } }}
+        teaching={teaching}
+        language={language}
+      />
+      {!chosen && <span id="tax-interpret-hint">{periodHint[language]}</span>}
+    </fieldset>
   );
 }
 function PreviewResult({ page, preview }: { page: TaxPage; preview: TaxStatementPreviewDto }) {
