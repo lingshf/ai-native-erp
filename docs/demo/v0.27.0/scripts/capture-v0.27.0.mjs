@@ -3,7 +3,7 @@
 // and en/green. AI is visible in every shot (the demo AI badge). Scenes: the 10-row catalogue
 // (FAMA-11/12/13), MA-5 flexible budget and its demo-AI interpretation, MA-6 capital budgeting and
 // its interpretation, FA-4 indirect cash flow with the interpretation, an AI-13 payment candidate
-// filled into the settlement page, teaching off. FOCUS-03 (#656) is a placeholder until it merges.
+// filled into the settlement page, teaching off, and the FOCUS-03 (#656) keyboard-send focus on the answer.
 // Every shot waits for a named element (never only network idle) and asserts the badge is inside
 // the viewport, the catalogue is not cropped, and the language/theme/teaching preferences.
 // All server writes belong to the runner (seed); the teaching-sample generation writes through
@@ -62,6 +62,7 @@ try {
     await inPage(combo, tag, fa4Indirect);
     await inPage(combo, tag, paymentCandidate);
     await inPage(combo, tag, teachingOff);
+    await inPage(combo, tag, focusAnswer);
   }
 } finally {
   await browser.close();
@@ -191,6 +192,28 @@ async function teachingOff({ page, combo, tag }) {
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
   await shoot(page, combo, `06-teaching-off-${tag}`, { teaching: false });
+}
+
+// FOCUS-03 (#656): sending by keyboard ends with focus on the answer (the transient "Cancel" stop is
+// too short to assert against the demo AI); the shot shows the focused answer and the demo-AI badge.
+async function focusAnswer({ page, combo, tag }) {
+  await page.goto(`${base}/#/management/flexible-budget`);
+  const sample = page.getByRole("button", { name: L.sample5[combo.lang] });
+  await sample.waitFor();
+  await sample.click();
+  await page.getByRole("table", { name: L.budgetTable[combo.lang] }).waitFor();
+  await page.getByRole("button", { name: L.explain5[combo.lang] }).click();
+  const send = page.getByRole("button", { name: L.interpretSend[combo.lang] });
+  await send.waitFor();
+  await send.focus();
+  await page.keyboard.press("Enter");
+  await waitAnswer(page, combo);
+  const answer = page.locator(".ai-interpret article.ai-result");
+  await answer.waitFor();
+  const focused = await answer.evaluate((el) => el === document.activeElement);
+  log.push({ step: `${tag} focus on answer`, focused });
+  must(focused, `${tag} focus is not on the answer after a keyboard send`);
+  await shoot(page, combo, `07-focus-answer-${tag}`);
 }
 
 async function openInterpret(page, combo) {

@@ -10,7 +10,7 @@
 
 > **状态：日期 PR，尚未发布。** 没有 tag，没有 GitHub Release；“已发布”横幅在协调者授权打 tag 后补。tag 目标按 D21 是本日期 PR 的 squash 提交。S39 的 5 项都已合并。
 >
-> **版本差异（D483）**：两点 [v0.26.0..v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0..v0.27.0) 与三点 [v0.26.0...v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0...v0.27.0) 的合并基预期是旧 tag 提交 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`，两者应相同；文件数在打 tag 后用 `git diff --shortstat` 重跑填写。链接在打 tag 前无法访问。
+> **版本差异（D483）**：两点 [v0.26.0..v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0..v0.27.0) 与三点 [v0.26.0...v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0...v0.27.0) 的合并基预期是旧 tag 提交 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`，两者应相同。**日期 PR 候选计数**（`fe98a49`→`02e24c9`，两点与三点都是 148 个文件，7,919 插入、198 删除，merge-base 即 `fe98a49`；仅产品基线 `18f73dd` 是 138 个文件）；squash 后、打 tag 前用 `git diff --shortstat` 再核对，打 tag 后以 tag 对比为准。链接在打 tag 前无法访问。
 >
 > **版本号**：minor（0.26.0 → 0.27.0）：Sprint S39 的新功能，**含面向调用方的不兼容变更**（见下“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更），无新迁移。范围起点是 v0.26.0 的 tag 目标 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`（[#650](https://github.com/lingshf/ai-native-erp/pull/650)）。
 >
@@ -30,7 +30,7 @@
 
 AI 仍然只给候选或文字，不写业务数据。
 
-- **命令栏支持付款与收款核销候选**：如“收到客户 C 货款 2,000”生成核销候选卡（按到期日先后全额核销，最后一张可部分核销，不取折扣），“填入核销（不保存）”跳到核销页并预填；保存、过账、冲销、撤销核销返回“不支持”，请在核销页操作；超过 50 个未结项、金额超过未结合计、单号重复或不存在、小数位过多等返回“无效”并说明原因（AI-13，[#655](https://github.com/lingshf/ai-native-erp/pull/655)）。**这改变了 AI-07 的行为**：此前付款与收款会跳转到核销页，现在生成候选（见“破坏性变化”）。
+- **命令栏支持付款与收款核销候选**：如“收到客户 C 货款 2,000”生成核销候选卡（按到期日先后全额核销，最后一张可部分核销，不取折扣），“填入核销（不保存）”跳到核销页并预填；保存、过账、冲销、撤销核销返回“不支持”，请在核销页操作；只有核销金额需要读到第 51 个未结项才够时（范围过大）、金额超过未结合计、单号重复或不存在、小数位过多等返回“无效”并说明原因；前 50 项已够时仍生成候选（AI-13，[#655](https://github.com/lingshf/ai-native-erp/pull/655)）。**这改变了 AI-07 的行为**：此前付款与收款会跳转到核销页，现在生成候选（见“破坏性变化”）。
 - **解读面板键盘与读屏焦点**（FOCUS-03，[#656](https://github.com/lingshf/ai-native-erp/pull/656)）：键盘用户发送后焦点移到“取消”（此前落到 `body`），成功后移到答案（`article`，以其标题通过 `aria-labelledby` 命名），无效或 503 时回到输入框且错误提示保留，取消时回到“发送”；处理中面板带 `aria-busy="true"`；等待期间用户把焦点移出面板，面板不抢回。打开与关闭行为不变。只改 `interpret-panel.tsx` 与测试，无新依赖（D917）；解读面板 chunk +302 B 是一次性例外（D918）。
 
 ### Fixed（用户可见）
@@ -46,9 +46,9 @@ AI 仍然只给候选或文字，不写业务数据。
 本版**包含不兼容变更**。项目处于 0.x 初始开发阶段，minor 版本可以包含不兼容变更（SemVer §4），因此版本号取 0.27.0。契约都是 `z.strictObject`，按旧形状严格解析的客户端会失败。
 
 - **`ai-intent`（[#655](https://github.com/lingshf/ai-native-erp/pull/655)，`packages/core/src/contracts/ai-intent.ts`）**：
-  - `unsupported` 的原因码 `settlement` 被移除，替换为 `settlementWorkflow`（保存 / 过账 / 冲销 / 撤销核销）；付款与收款提示不再返回 `unsupported`，改为新的 `settlement` 候选（`status: "candidate"`，`kind: "settlement"`，含 `target.page = tradeSettlements`、`command`、`previewOnly: ["paymentId"]`、`lines`、`preview`）。
+  - **HTTP 行为**：`unsupported.reason` 过去和现在都是本地化文本，不是机器原因码，这一点没有变；变化是付款与收款提示不再返回 `unsupported`，改为新的 `settlement` 候选（`status: "candidate"`，`kind: "settlement"`，含 `target.page = tradeSettlements`、`command`、`previewOnly: ["paymentId"]`、`lines`、`preview`）。
   - 候选种类枚举新增 `settlement`；问题项 `params` 在原有对象之外允许 `{ total }`。
-  - 迁移：旧客户端把未知候选种类按“不支持”处理；不要依赖原因码 `settlement`；`params` 按联合类型读取。
+  - **源码兼容性**（只影响直接引用 `core` 导出的代码）：导出常量 `aiIntentRedirects` 的键 `settlement` 更名为 `settlementWorkflow`（保存 / 过账 / 冲销 / 撤销核销）；引用旧键的代码需改名。\n  - 迁移：旧客户端把未知候选种类按“不支持”处理；`params` 按联合类型读取。
 - **`reports`（[#654](https://github.com/lingshf/ai-native-erp/pull/654)）**：现金流量表响应新增必填 `cashFlow.indirect`（`basisStage`、`netIncome`、`nonOperatingPnl`、`nonCashAdjustments`、`workingCapital`、`operating`、`directOperating`、`difference`）。严格解析旧形状的客户端会因未知字段失败；迁移：容忍新字段。
 - **`ai-interpret`（[#651](https://github.com/lingshf/ai-native-erp/pull/651)、[#653](https://github.com/lingshf/ai-native-erp/pull/653)）**：新增范围 `flexibleBudget`、`capitalBudget`（只含 `inputs`，服务端重算，带多余字段返回 400）；旧客户端遇到未知范围按“不支持”处理。
 - **`demo-textbook`（[#651](https://github.com/lingshf/ai-native-erp/pull/651)）**：目录路由新增 `/management/flexible-budget`、`/management/capital-budgeting`；样例目录由 7 行增至 10 行（若契约测试按 7 行断言须更新）。
