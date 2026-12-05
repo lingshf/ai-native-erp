@@ -145,6 +145,16 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     deterministicRules,
     ...replyRules,
   ].join(" "),
+  activityCosting: [
+    "Interpret the activity-based costing in `context.result` for a manager, in plain text only.",
+    "Quote each activity's `rate`, then per product its activity-based unit cost (`abcUnitCost`)",
+    "against the labour-hour unit cost (`traditional.unitCost`) and the `verdict`: undercosted",
+    "means the single labour-hour rate understates that product. Explain which activities drive the",
+    "gap. When `traditional.status` is notApplicable there are no labour hours: give no traditional",
+    "figure. Amounts are decimal strings.",
+    deterministicRules,
+    ...replyRules,
+  ].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +
@@ -196,6 +206,8 @@ export class AiInterpretService {
       new TextEncoder().encode(JSON.stringify(payload)).length > aiInterpretLimits.bytes
     )
       return tooLarge;
+    const refused = scope.refusal?.(context);
+    if (refused) return { status: "invalid" as const, issues: refused };
     const text = (await callAi(this.port, this.timeoutMs, payload, signal)).trim();
     if (text.length > aiInterpretLimits.answer) throw new AiFailure("response");
     return { status: "answer" as const, text };

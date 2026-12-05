@@ -961,4 +961,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D929 | 无 | | |
 | D930 | 表 | FLAKE-11 修法 A + C（第二轮评审后修订）：① A：`SqliteExecutor.create` 让写 w… | [design/tasks/FLAKE-11-ma3-allocation-timeout.md:74](tasks/FLAKE-11-ma3-allocation-timeout.md) |
 | D931 | 表 | C 已采纳，在 FLAKE-11 中落地：① 用仓内 `SqliteHandle` 替换 Kysely，并删除 `kys`… | [design/tasks/FLAKE-11-ma3-allocation-timeout.md:75](tasks/FLAKE-11-ma3-allocation-timeout.md) |
-| D932 | 表 | FLAKE-11 并行目标：锁定分片并行时 MA-3 最大耗时 ≤ 7 s，即相对 10 s 超时余量 ≥ 3 s（原 … | [design/tasks/FLAKE-11-ma3-allocation-timeout.md:76](tasks/FLAKE-11-ma3-allocation-timeout.md)；[design/tasks/FLAKE-11-ma3-allocation-timeout.md:67](tasks/FLAKE-11-ma3-allocation-timeout.md) |
+| D932 | 表 | FLAKE-11 并行目标：锁定分片并行时 MA-3 最大耗时 ≤ 7 s，即相对 10 s 超时余量 ≥ 3 s（原 … | [design/tasks/FLAKE-11-ma3-allocation-timeout.md:76](tasks/FLAKE-11-ma3-allocation-timeout.md)；[design/tasks/S40.md:61](tasks/S40.md)；[design/tasks/FLAKE-11-ma3-allocation-timeout.md:67](tasks/FLAKE-11-ma3-allocation-timeout.md) |

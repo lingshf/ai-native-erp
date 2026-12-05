@@ -91,6 +91,11 @@ export const interpretLabels = {
         detail:
           "你的追问、教学模式与界面语言；初始投资、折现率与 1–30 年的年末净现金流量；服务端用同一函数重算的静态与折现回收期、净现值、现值指数、内含报酬率与逐年表。不发公司名称、科目、凭证与往来单位。",
       },
+      activityCosting: {
+        summary: "发送给 AI：本页的产品表与作业表，以及服务端重算的分配率与两种方法的单位成本",
+        detail:
+          "你的追问、教学模式与界面语言；产品的产量、单位直接成本与工时，作业的成本、动因与各产品动因量；服务端用同一函数重算的分配率与两种方法的单位成本。不发公司名称、科目、凭证与往来单位。",
+      },
     },
   },
   en: {
@@ -194,6 +199,12 @@ export const interpretLabels = {
           "Sent to AI: this page's investment, discount rate and yearly cash flows, with the five measures and the yearly table recomputed on the server",
         detail:
           "Your question, the teaching flag and language; the initial investment, the discount rate and the year-end net cash flows of 1–30 years; the payback and discounted payback, net present value, profitability index, internal rate of return and the yearly table, recomputed on the server with the page's own function. No company name, accounts, journals or parties.",
+      },
+      activityCosting: {
+        summary:
+          "Sent to AI: this page's products and activities, with the rates and both methods' unit costs recomputed on the server",
+        detail:
+          "Your question, the teaching flag and language; each product's units, unit direct cost and labor hours, each activity's cost, driver and driver quantities; the rates and both methods' unit costs, recomputed on the server with the page's own function. No company name, accounts, journals or parties.",
       },
     },
   },

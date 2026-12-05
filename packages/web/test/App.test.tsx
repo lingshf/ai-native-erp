@@ -403,6 +403,7 @@ describe("UI-14 sidebar navigation groups", () => {
         "shell.variance",
         "shell.flexibleBudget",
         "shell.capitalBudgeting",
+        "shell.activityCosting",
       ],
     ],
   ] as const;
@@ -435,6 +436,7 @@ describe("UI-14 sidebar navigation groups", () => {
     "shell.variance",
     "shell.flexibleBudget",
     "shell.capitalBudgeting",
+    "shell.activityCosting",
   ] as const;
 
   it.each(["zh", "en"] as const)(

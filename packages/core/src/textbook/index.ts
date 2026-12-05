@@ -51,7 +51,7 @@ export { fa2Merchandising } from "./fa2-merchandising.ts";
 export { fa3CashFlow } from "./fa3-cash-flow.ts";
 export { ma4Budget, type BudgetScenario } from "./ma4-budget.ts";
 export * from "./figures.ts";
-/** FAMA-09 (D880): all ten samples, in the order of FAMA §2.1. */
+/** FAMA-09 (D880): all twelve samples, in the order of FAMA §2.1. */
 export * from "./catalogue.ts";
 export { fa4IndirectCashFlow } from "./fa4-indirect-cash-flow.ts";
 export { ma5FlexibleBudget, type FlexibleBudgetScenario } from "./ma5-flexible-budget.ts";
@@ -65,3 +65,8 @@ export {
   type RatioAnalysisScenario,
   type RatioExpectation,
 } from "./fa5-ratio-analysis.ts";
+export {
+  ma7ActivityCosting,
+  ma7RoundingFixture,
+  type ActivityCostingScenario,
+} from "./ma7-activity-costing.ts";

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { activityCostingInputSchema } from "./activity-costing.ts";
 import { aiInterpretRequestSchema, aiInterpretScopeSchema } from "./ai-interpret.ts";
 import { capitalBudgetInputSchema } from "./capital-budgeting.ts";
 import { flexibleBudgetInputSchema } from "./flexible-budget.ts";
@@ -7,10 +8,12 @@ import { flexibleBudgetInputSchema } from "./flexible-budget.ts";
 // `ai-interpret.ts` for the result schema, so the flexible budget input rule stays out of it (it
 // would join the first screen); here the light `flexibleBudget` member is swapped for the strict
 // fourteen fields of contracts/flexible-budget.ts. Every other scope is taken as it is.
-// FAMA-13 (D904) swaps the light `capitalBudget` member the same way.
+// FAMA-13 (D904) swaps the light `capitalBudget` member the same way, and FAMA-15 (D923)
+// `activityCosting`.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
+  z.strictObject({ kind: z.literal("activityCosting"), inputs: activityCostingInputSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

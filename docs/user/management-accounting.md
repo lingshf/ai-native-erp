@@ -1,6 +1,6 @@
 # 管理会计页面
 
-S37（FAMA-03、06、07、08）在侧栏“只读报表”组新增四页：本量利分析、预算与实际、分摊与部门损益、标准成本差异；S39（FAMA-12、13，v0.27.0）再新增弹性预算、资本预算两页。样例数字见[教学样例](teaching-samples.md)，AI 的总体说明见 [AI 助手](../ai-assistant.md)。与代码或测试不一致时，以代码和测试为准。
+S37（FAMA-03、06、07、08）在侧栏“只读报表”组新增四页：本量利分析、预算与实际、分摊与部门损益、标准成本差异；S39（FAMA-12、13，v0.27.0）再新增弹性预算、资本预算两页；S40（FAMA-15）新增作业成本法一页。样例数字见[教学样例](teaching-samples.md)，AI 的总体说明见 [AI 助手](../ai-assistant.md)。与代码或测试不一致时，以代码和测试为准。
 
 ## 共同规则
 
@@ -19,7 +19,7 @@ S39（FAMA-12）新增，同在“只读报表”组。**只在浏览器里计�
 - **制造费用差异表**：标准工时 = 实际产量 × 单位标准工时；固定费用率 = 固定预算 ÷（预算产量 × 单位标准工时）。变动制造费用耗费差异、效率差异，固定制造费用耗费（预算）差异、产量差异；四项之和即“合计（实际 − 已分配）”。产量差异只说明产能利用，不是多花钱。
 - **AI**：“✦ 让 AI 解读这些差异”（范围 `flexibleBudget`）只发 14 项输入；服务端用同一核心函数重算两张表交给 AI，请求里夹带结果字段返回 400。
 - 样例数字（MA-5）：营业利润实际 19,310.00、弹性 24,000.00、静态 31,200.00，弹性预算差异 −4,690.00、销量差异 −7,200.00，均不利；制造费用合计差异 2,920.00 不利（耗费 260、效率 160、固定耗费 500、产量 2,000）。
-- 来源：`core/src/contracts/flexible-budget.ts`；`core/src/textbook/ma5-flexible-budget.ts`；`infra/test/scenarios/textbook/ma5-flexible-budget.test.ts`；`infra/test/http/ai-interpret-ma-s39.test.ts`；`web/test/flexible-budget.test.tsx`；`textbook-walkthrough-gui.slow.test.ts`（“management accounting with the mouse: MA-1 to MA-6”）。
+- 来源：`core/src/contracts/flexible-budget.ts`；`core/src/textbook/ma5-flexible-budget.ts`；`infra/test/scenarios/textbook/ma5-flexible-budget.test.ts`；`infra/test/http/ai-interpret-ma-s39.test.ts`；`web/test/flexible-budget.test.tsx`；`textbook-walkthrough-gui.slow.test.ts`（“management accounting with the mouse: MA-1 to MA-7”）。
 
 ## 资本预算 `#/management/capital-budgeting`
 
@@ -33,6 +33,19 @@ S39（FAMA-13）新增，同在“只读报表”组，紧跟弹性预算。**�
 - **AI**：“✦ 让 AI 解读这项投资”（范围 `capitalBudget`）只发三项输入；服务端用同一核心函数重算后交给 AI。超过 30 年返回“范围过大”，不截断（D912）；请求里夹带结果字段返回 400。
 - 样例数字（MA-6）：投资 100,000，折现率 10%，第 1–4 年各 30,000、第 5 年 40,000；净现值 19,932.82，现值指数 1.1993，静态回收期 3.33 年，折现回收期 4.20 年，内含报酬率 17.23%；折现率 20% 时净现值 −6,262.86。
 - 来源：`core/src/contracts/capital-budgeting.ts`；`core/src/textbook/ma6-capital-budgeting.ts`；`core/test/application/capital-budgeting.test.ts`；`infra/test/scenarios/textbook/ma6-capital-budgeting.test.ts`；`infra/test/http/ai-interpret-ma-s39.test.ts`；`web/test/capital-budgeting.test.tsx`；`textbook-walkthrough-gui.slow.test.ts`。
+
+## 作业成本法 `#/management/activity-costing`
+
+S40（FAMA-15）新增，同在“只读报表”组，紧跟资本预算。**只在浏览器里计算，不读账，不生成凭证**（页面顶部写明“本页只计算，不生成凭证。”）。表格上方一句话说明“作业成本法按各作业的动因分配，传统法按直接人工工时一个分配率”。
+
+- **输入**（边输入边计算，没有“计算”按钮，D932 ②）：产品表 1–10 行（名称、产量、单位直接成本、直接人工工时）；作业表 1–10 行（作业名称、作业成本、成本动因、每个产品的动因量）。名称 1–40 字、同表不重复；产量大于 0；工时与动因量 ≥ 0、至多 6 位小数、不超过 1,000,000,000；金额 ≥ 0、至多 2 位小数、不超过 1,000,000,000,000。“加产品”“加作业”到 10 行时禁用；加减产品时每个作业的动因量同步加减。空项不报错但不出结果；不合规的项在该行框下写原因（屏幕阅读器朗读），同时清空结果并禁用 ✦ 按钮。某作业动因量合计为 0 时，原因写在该作业名称下。按钮“载入教学样例 MA-7”，或从公司页样例目录“打开”（`?sample=MA-7`，读取一次后从地址里去掉）。
+- **结果**：作业分配率表（各作业的分配率 = 作业成本 ÷ 动因量合计，及传统法全厂分配率 = 制造费用合计 ÷ 直接人工工时合计）；两种方法对照表（每个产品的作业成本法分配、单位制造费用、单位成本，传统法分配、单位制造费用、单位成本，差额 = 作业成本法 − 传统法，判定“传统法低估 / 传统法高估 / 持平”，写成文字，不只靠颜色）。教学模式下结果下方有“会计原理”一段。
+- **工时合计为 0**：传统法整组不适用，全厂分配率与每个产品的传统法各格都显示“不适用（直接人工工时合计为 0）”，没有判定；作业成本法照常。某产品工时为 0 而合计 > 0 是合法输入，其传统法分配额为 0.00。
+- **两层口径**：两种方法的分配合计在精确层恒等于作业成本合计；各行显示时各舍入一次，所以展示值相加可能差几分，页面注明“各行四舍五入，合计按未舍入值计算”。
+- **窄屏**：390 px 宽度下各表在自己的框内横向滚动，首列（产品或作业名称）固定可见。
+- **AI**：“✦ 让 AI 解读这组对照”（范围 `activityCosting`）只发两张输入表；服务端用同一核心函数重算后交给 AI。产品或作业超过 10 行返回“范围过大”，不截断；重名、动因量合计为 0 或动因量个数与产品数不符时返回 `invalid`、不调用 AI；请求里夹带结果字段返回 400。
+- 样例数字（MA-7）：制造费用 100,000，分配率 生产准备 1,000.00、质量检验 200.00、机器运行 10.00，传统法 20.00/工时；A（标准款）单位成本 作业成本法 128.00、传统法 150.00，差额 −22.00（传统法高估）；B（定制款）360.00、250.00，差额 +110.00（传统法低估）。
+- 来源：`core/src/contracts/activity-costing.ts`；`core/src/textbook/ma7-activity-costing.ts`；`core/test/application/activity-costing.test.ts`；`infra/test/scenarios/textbook/ma7-activity-costing.test.ts`；`infra/test/http/ai-interpret-ma-s40.test.ts`；`web/test/activity-costing.test.tsx`；`textbook-walkthrough-gui.slow.test.ts`（“management accounting with the mouse: MA-1 to MA-7”）。
 
 ## 本量利分析 `#/management/cvp`
 

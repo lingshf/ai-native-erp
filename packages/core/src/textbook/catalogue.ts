@@ -17,6 +17,7 @@ import {
   ma5Figures,
   ma6Figures,
   fa5Figures,
+  ma7Figures,
 } from "./figures.ts";
 import { ma1Cvp as ma1 } from "./ma1-cvp.ts";
 import { ma2StandardCost as ma2 } from "./ma2-standard-cost.ts";
@@ -24,6 +25,7 @@ import { ma3Allocation as ma3 } from "./ma3-allocation.ts";
 import { ma4Budget as ma4 } from "./ma4-budget.ts";
 import { ma5FlexibleBudget as ma5 } from "./ma5-flexible-budget.ts";
 import { ma6CapitalBudgeting as ma6 } from "./ma6-capital-budgeting.ts";
+import { ma7ActivityCosting as ma7 } from "./ma7-activity-costing.ts";
 import type { TextbookTradeStep } from "./trade-types.ts";
 import type { TextbookFigure, TextbookReference } from "./types.ts";
 
@@ -180,6 +182,12 @@ export const textbookCatalogue: readonly TextbookCatalogueEntry[] = [
     host: "FA-2",
     steps: fa2Steps,
     figures: fa5Figures(fa5),
+  },
+  {
+    ...about(ma7),
+    ...calculator,
+    route: "/management/activity-costing",
+    figures: ma7Figures(ma7),
   },
 ];
 
