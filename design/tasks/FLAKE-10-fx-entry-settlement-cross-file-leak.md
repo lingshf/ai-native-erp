@@ -82,3 +82,9 @@
 - 查明的泄漏文件或模块：只做清理或中止。
 - 如新增文件：`scripts/test-shard-weights.json`，只追加。
 - 不与任何迁移任务冲突。
+
+## 决定
+
+| 编号 | 决定 | 类别 | 依据 |
+| --- | --- | --- | --- |
+| D920 | FLAKE-10 根因与修法：① 已证明：`company-empty-param.test.tsx` 的 `/trade-settlements` 对照用例以 CNY 公司 DEFAULT 打开付款页，页面把草稿写入 `sessionStorage["erp.tradeSettlements.v1.DEFAULT"]`（币种 CNY），该文件不清会话存储；`setup.ts` 只清 `localStorage`，同 worker 后跑的 `fx-entry-settlement.test.tsx` 读到这份草稿，草稿保留自身币种（FX-08b），页面按 CNY 读币种精度（桩无 CNY，`404`，显示带[重试]的 `CurrencyScaleFailure`）并按 CNY 读未结项（空表），于是找不到 INV-EUR；② 修法在源头：`packages/web/test/setup.ts` 每个用例前与 `localStorage` 一并清空 `sessionStorage`，任何文件留下的页面草稿都到不了后续文件；不改断言、不加超时或重试、web 仍 `isolate: false`（D11）；③ 证据：两文件单 worker（`--no-file-parallelism`）base 红、head 绿，反序为绿；修复后该组合连续 20 次绿，完整分片 2 三个 shuffle seed 各 1 次绿 | 实现决定（开发者定，待评审） | 本页；D11、D825；[#654](https://github.com/lingshf/ai-native-erp/pull/654) |
