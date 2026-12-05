@@ -29,7 +29,7 @@ const external = {
   application: [],
   contracts: ["zod"],
   textbook: [],
-  infra: ["kysely", "better-sqlite3", "fastify", "@fastify/static", "@github/copilot-sdk"],
+  infra: ["better-sqlite3", "fastify", "@fastify/static", "@github/copilot-sdk"],
   web: [
     "react",
     "react-dom",

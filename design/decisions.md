@@ -959,5 +959,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D927 | 无 | | |
 | D928 | 无 | | |
 | D929 | 无 | | |
-| D930 | 表 | FLAKE-11 修法 A：`SqliteExecutor.create` 让写 worker 与读 worker 同时… | [design/tasks/FLAKE-11-ma3-allocation-timeout.md:66](tasks/FLAKE-11-ma3-allocation-timeout.md) |
-| D931 | 表 | C（减轻 worker 模块图，缩短每个 worker 约 1.7 s 的模块加载）登记为后续候选，不放进 FLAKE-… | [design/tasks/FLAKE-11-ma3-allocation-timeout.md:67](tasks/FLAKE-11-ma3-allocation-timeout.md)；[design/tasks/FLAKE-11-ma3-allocation-timeout.md:58](tasks/FLAKE-11-ma3-allocation-timeout.md) |
+| D930 | 表 | FLAKE-11 修法 A + C（第二轮评审后修订）：① A：`SqliteExecutor.create` 让写 w… | [design/tasks/FLAKE-11-ma3-allocation-timeout.md:74](tasks/FLAKE-11-ma3-allocation-timeout.md) |
+| D931 | 表 | C 已采纳，在 FLAKE-11 中落地：① 用仓内 `SqliteHandle` 替换 Kysely，并删除 `kys`… | [design/tasks/FLAKE-11-ma3-allocation-timeout.md:75](tasks/FLAKE-11-ma3-allocation-timeout.md) |
+| D932 | 表 | FLAKE-11 并行目标：锁定分片并行时 MA-3 最大耗时 ≤ 7 s，即相对 10 s 超时余量 ≥ 3 s（原 … | [design/tasks/FLAKE-11-ma3-allocation-timeout.md:76](tasks/FLAKE-11-ma3-allocation-timeout.md)；[design/tasks/FLAKE-11-ma3-allocation-timeout.md:67](tasks/FLAKE-11-ma3-allocation-timeout.md) |
