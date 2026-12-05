@@ -1,0 +1,10 @@
+pre-window (gate-snapshot exit 0, errors=0):
+snapshot=1 takenAt=2026-12-04T22:43:39.8846471-08:00 node=2 ancestor=2 error=0 listen4463=none listen4173=none
+in-window (per-minute tool, exit per file):
+snapshot=1 takenAt=2026-12-04T22:43:54.0400062-08:00 node=5 ancestor=7 error=0 listen4463=none listen4173=none
+snapshot=2 takenAt=2026-12-04T22:44:55.1549138-08:00 node=2 ancestor=2 error=0 listen4463=none listen4173=none
+snapshot=3 takenAt=2026-12-04T22:45:56.5230023-08:00 node=4 ancestor=4 error=0 listen4463=61232 listen4173=none
+slot-run automatic snapshots (SLOT-06):
+snapshot=1 takenAt=2026-12-04T22:43:58.8776924-08:00 node=0 ancestor=0 error=0 listen4463=none listen4173=none
+snapshot=2 takenAt=2026-12-04T22:44:59.1851341-08:00 node=1 ancestor=1 error=0 listen4463=none listen4173=none
+snapshot=3 takenAt=2026-12-04T22:45:59.3870405-08:00 node=4 ancestor=4 error=0 listen4463=61232 listen4173=none
