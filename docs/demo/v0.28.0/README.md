@@ -1,6 +1,6 @@
 # v0.28.0 Demo 计划
 
-> **状态：正式完整 Demo 通过（18 张，经 slot-run；首跑失败已按 D941 记录，不作证据）。** 证据见 [run-through.md](run-through.md)、`shots/`、`logs/`。
+> **状态：单次 capture 通过，证据有偏差（18 张，经 slot-run，D941a 加严后的脚本；首跑与第一次正式重跑已记录，不作证据）。** 证据见 [run-through.md](run-through.md)、`shots/`、`logs/`。
 
 ## 规则（沿用 v0.27.0，含 D919 的教训）
 

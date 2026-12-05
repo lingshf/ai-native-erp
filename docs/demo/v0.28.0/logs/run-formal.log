@@ -1,8 +1,8 @@
-day=2026-12-05 start=2026-12-04 22:45:19 -08:00
-web-dist: ok <app-tree>\packages\web\dist\index.html dist-index=2026-12-05T06:44:20.9453531Z head-commit=2026-12-05T06:08:36.0000000Z
-demo-account=erp-demo-1c2d22f9-c882-4ee1-845b-6b1f729c9f3b (under TEMP)
-prepared <temp>\erp-demo-1c2d22f9-c882-4ee1-845b-6b1f729c9f3b\demo.sqlite 2026
-ready port=4463 pid=61232 at=22:45:33
+day=2026-12-05 start=2026-12-05 00:15:29 -08:00
+web-dist: ok <app-tree>\packages\web\dist\index.html dist-index=2026-12-05T08:14:35.0323800Z head-commit=2026-12-05T06:08:36.0000000Z
+demo-account=erp-demo-<guid> (under TEMP)
+prepared <temp>\erp-demo-<guid>\demo.sqlite 2026
+ready port=4463 pid=33180 at=00:15:40
 ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
 posted PARTY AP-DEMO 11300
 posted PARTY2 AP-DEMO2 11300
