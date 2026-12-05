@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { type FocusEvent, type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 import type { AiInterpretResultDto } from "@erp/core/contracts/ai-interpret";
 import { label, type Language } from "../ui/index.ts";
 import { aiGuideUrl, aiStatusLabels } from "../ai-panel/ai-status-labels.ts";
@@ -25,17 +25,20 @@ export default function InterpretPanel({ target, teaching, language, close }: Pr
   const text = interpretLabels[language],
     status = aiStatusLabels[language];
   const state = useInterpret(target, { teaching, language });
-  const panel = useRef<HTMLElement>(null);
+  const focus = useSendFocus(state);
   const scope = text.scopes[target.scope.kind];
   useEffect(() => {
-    panel.current?.focus();
-  }, []);
+    focus.panel.current?.focus();
+  }, [focus.panel]);
   return (
     <aside
-      ref={panel}
+      ref={focus.panel}
       tabIndex={-1}
       className="ai-interpret"
       aria-labelledby="ai-interpret-title"
+      aria-busy={state.pending || undefined}
+      onFocus={focus.onFocus}
+      onBlur={focus.onBlur}
       onKeyDown={(event) => {
         if (event.key === "Escape") close();
       }}
@@ -57,11 +60,21 @@ export default function InterpretPanel({ target, teaching, language, close }: Pr
           <p>{state.demo ? `${scope.detail} ${text.demoScope}` : scope.detail}</p>
         </details>
       )}
-      <QuestionForm state={state} text={text} sendLabel={state.demo ? text.demoSend : text.send} />
+      <QuestionForm
+        state={state}
+        text={text}
+        sendLabel={state.demo ? text.demoSend : text.send}
+        focus={focus}
+      />
       {state.pending && <AiStatusBar>{t("ai.pending")}</AiStatusBar>}
       {state.error !== undefined && <AiErrorBar t={t} error={state.error} />}
       {state.result ? (
-        <InterpretResult result={state.result} text={text} badge={state.demo && status.demo} />
+        <InterpretResult
+          result={state.result}
+          text={text}
+          badge={state.demo && status.demo}
+          answerRef={focus.answer}
+        />
       ) : (
         !state.pending && state.error === undefined && !state.off && <p>{text.empty}</p>
       )}
@@ -69,25 +82,74 @@ export default function InterpretPanel({ target, teaching, language, close }: Pr
   );
 }
 
+type SendFocus = ReturnType<typeof useSendFocus>;
+
+/**
+ * FOCUS-03 (D907): when a request starts, ends or is cancelled, focus moves once to the control
+ * the new state offers — unless the user had moved focus out of the panel meanwhile. Whether the
+ * panel owns focus is recorded before the state changes: afterwards a disabled send button or an
+ * unmounted cancel button has already dropped focus to `body`.
+ */
+function useSendFocus(state: InterpretState) {
+  const panel = useRef<HTMLElement>(null);
+  const send = useRef<HTMLButtonElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const question = useRef<HTMLTextAreaElement>(null);
+  const answer = useRef<HTMLElement>(null);
+  const ownsFocus = useRef(false);
+  const wasPending = useRef(state.pending);
+  // Runs after every commit but moves focus only when `pending` flips.
+  useLayoutEffect(() => {
+    if (wasPending.current === state.pending) return;
+    wasPending.current = state.pending;
+    if (!ownsFocus.current) return;
+    if (state.pending) cancel.current?.focus();
+    else if (state.result?.status === "answer") answer.current?.focus();
+    else if (state.result || state.error !== undefined) question.current?.focus();
+    else send.current?.focus();
+  });
+  return {
+    panel,
+    send,
+    cancel,
+    question,
+    answer,
+    claim() {
+      ownsFocus.current = panel.current?.contains(document.activeElement) ?? false;
+    },
+    onFocus() {
+      ownsFocus.current = true;
+    },
+    onBlur(event: FocusEvent) {
+      const next = event.relatedTarget;
+      if (next instanceof Node && !panel.current?.contains(next)) ownsFocus.current = false;
+    },
+  };
+}
+
 function QuestionForm({
   state,
   text,
   sendLabel,
+  focus,
 }: {
   state: InterpretState;
   text: InterpretText;
   sendLabel: string;
+  focus: SendFocus;
 }) {
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
+        focus.claim();
         void state.send();
       }}
     >
       <label className="ai-interpret-question">
         {text.question}
         <textarea
+          ref={focus.question}
           rows={2}
           maxLength={500}
           value={state.question}
@@ -96,11 +158,24 @@ function QuestionForm({
         />
       </label>
       <div className="ai-interpret-actions">
-        <button type="submit" className="btn btn-primary" disabled={!state.sendable}>
+        <button
+          ref={focus.send}
+          type="submit"
+          className="btn btn-primary"
+          disabled={!state.sendable}
+        >
           ✦ {sendLabel}
         </button>
         {state.pending && (
-          <button type="button" className="btn btn-secondary" onClick={state.cancel}>
+          <button
+            ref={focus.cancel}
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              focus.claim();
+              state.cancel();
+            }}
+          >
             {text.cancel}
           </button>
         )}
@@ -113,10 +188,12 @@ function InterpretResult({
   result,
   text,
   badge,
+  answerRef,
 }: {
   result: AiInterpretResultDto;
   text: InterpretText;
   badge: string | false;
+  answerRef: RefObject<HTMLElement | null>;
 }) {
   if (result.status === "invalid")
     return (
@@ -132,9 +209,14 @@ function InterpretResult({
       </div>
     );
   return (
-    <article className="ai-result">
+    <article
+      ref={answerRef}
+      tabIndex={-1}
+      className="ai-result"
+      aria-labelledby="ai-interpret-answer-title"
+    >
       <header>
-        <h3>{text.answer}</h3>
+        <h3 id="ai-interpret-answer-title">{text.answer}</h3>
         {badge && <span className="badge">{badge}</span>}
       </header>
       <div className="ai-interpret-answer">{result.text}</div>

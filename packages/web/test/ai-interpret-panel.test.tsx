@@ -22,7 +22,7 @@ const unavailable = {
   retryable: true,
 };
 
-function serve(status: unknown, answer: () => Response) {
+function serve(status: unknown, answer: () => Response | Promise<Response>) {
   const fetcher = vi.fn<typeof fetch>(async (path) =>
     String(path) === "/api/v1/ai/status" ? json(status) : answer(),
   );
@@ -121,4 +121,85 @@ it("collapses on Escape and returns focus to the button", async () => {
   expect(screen.queryByRole("complementary")).toBeNull();
   expect(document.activeElement).toBe(opener);
   expect(opener.getAttribute("aria-expanded")).toBe("false");
+});
+
+// FOCUS-03 (D907, D917): no user-event in the repo, so a key press is the keydown plus the click
+// the browser fires for Enter or Space on a focused button; focus is read from activeElement.
+function press(button: HTMLElement, key: "Enter" | " ") {
+  button.focus();
+  fireEvent.keyDown(button, { key });
+  if (key === " ") fireEvent.keyUp(button, { key });
+  fireEvent.click(button);
+}
+function deferredReply() {
+  let resolve: (reply: Response) => void = () => {};
+  const promise = new Promise<Response>((settle) => {
+    resolve = settle;
+  });
+  return { promise, resolve };
+}
+async function openReady() {
+  await open("en");
+  await screen.findAllByText(aiStatusLabels.en.demo);
+}
+const panel = () => screen.getByRole("complementary");
+const findCancel = () => screen.findByRole("button", { name: interpretLabels.en.cancel });
+const findAnswer = () => screen.findByRole("article", { name: interpretLabels.en.answer });
+
+it.each(["Enter", " "] as const)(
+  "moves focus to Cancel while sending from the keyboard and then to the answer (%j)",
+  async (key) => {
+    const reply = deferredReply();
+    const fetcher = serve(demo, () => reply.promise);
+    await openReady();
+    const question = screen.getByRole("textbox");
+    question.focus();
+    fireEvent.keyDown(question, { key: "Enter" });
+    fireEvent.change(question, { target: { value: "Why\na loss?" } });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    press(sendButton("en"), key);
+    const cancel = await findCancel();
+    expect(document.activeElement).toBe(cancel);
+    expect(panel().getAttribute("aria-busy")).toBe("true");
+    reply.resolve(json({ status: "answer", text: "ok" }));
+    const answer = await findAnswer();
+    expect(document.activeElement).toBe(answer);
+    expect(panel().hasAttribute("aria-busy")).toBe(false);
+    expect(JSON.parse(String(fetcher.mock.calls[1]?.[1]?.body)).question).toBe("Why\na loss?");
+  },
+);
+
+it.each([
+  ["an invalid result", () => json({ status: "invalid", issues: [{ path: [], code: "x" }] })],
+  ["an unavailable AI", () => json(unavailable, 503)],
+])("moves focus to the question after %s", async (_, reply) => {
+  serve(demo, reply);
+  await openReady();
+  press(sendButton("en"), "Enter");
+  expect((await screen.findByRole("alert")).textContent).not.toBe("");
+  expect(document.activeElement).toBe(screen.getByRole("textbox"));
+});
+
+it("moves focus back to Send when the request is cancelled from the keyboard", async () => {
+  serve(demo, () => new Promise<Response>(() => {}));
+  await openReady();
+  press(sendButton("en"), "Enter");
+  press(await findCancel(), "Enter");
+  expect(document.activeElement).toBe(sendButton("en"));
+  expect(screen.queryByRole("article")).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+it("leaves focus outside the panel when the user moved it there while waiting", async () => {
+  const reply = deferredReply();
+  serve(demo, () => reply.promise);
+  await openReady();
+  render(<button type="button">Outside</button>);
+  press(sendButton("en"), "Enter");
+  await findCancel();
+  const outside = screen.getByRole("button", { name: "Outside" });
+  outside.focus();
+  reply.resolve(json({ status: "answer", text: "ok" }));
+  await findAnswer();
+  expect(document.activeElement).toBe(outside);
 });

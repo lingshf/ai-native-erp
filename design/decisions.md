@@ -946,3 +946,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D914 | 表 | AI-13 核销日期：D906 ④ 的“意图日期”取意图月份的最后一天（与盘点 D888 相同），使该月入账的未结项都可… | [design/tasks/S39.md:67](tasks/S39.md) |
 | D915 | 表 | AI-13 候选与拒绝的形状：① 候选含不带 `paymentId` 的核销命令（`previewOnly: ["pay`… | [design/tasks/S39.md:68](tasks/S39.md) |
 | D916 | 表 | AI-13 命令栏块预算：D906 ⑧ 的命令栏 ≤ +700 B 修订为 ≤ +900 B，仅限 AI-13 本次（实… | [design/tasks/S39.md:69](tasks/S39.md) |
+| D917 | 表 | FOCUS-03 组件测试不加 `@testing-library/user-event` 与 jest-dom：验收 … | [design/tasks/S39.md:70](tasks/S39.md) |
+| D918 | 表 | FOCUS-03 共用面板块一次性打包例外：`interpret-panel.tsx` 块 masked gzip-9 … | [design/tasks/S39.md:71](tasks/S39.md) |
