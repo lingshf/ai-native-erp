@@ -245,7 +245,7 @@ async function fa5Ratios({ page, combo, tag }) {
   await page.getByLabel(L.period[combo.lang], { exact: true }).selectOption(MONTH);
   await page.getByRole("table", { name: new RegExp(L.solvency[combo.lang], "u") }).first().waitFor();
   // The ratio tables render after the period change; wait for the numbers instead of reading the page once (en run 1 raced).
-  await page.waitForFunction(() => /34\.94/u.test(document.querySelector("main")?.innerText ?? "") && /20\.14\s?%/u.test(document.querySelector("main")?.innerText ?? ""), null, { timeout: WAIT_MS }).catch(() => {});
+  await page.waitForFunction(() => /34\.94/u.test(document.querySelector("main")?.innerText ?? "") && /20\.14\s?%/u.test(document.querySelector("main")?.innerText ?? ""), null, { timeout: WAIT_MS });
   const text = await page.locator("main").innerText();
   must(/34\.94/u.test(text) && /20\.14\s?%/u.test(text), `${tag} FA-5 numbers not on the page`);
   await openInterpret(page, combo);
