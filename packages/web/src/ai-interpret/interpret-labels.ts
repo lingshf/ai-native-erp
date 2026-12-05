@@ -96,6 +96,11 @@ export const interpretLabels = {
         detail:
           "你的追问、教学模式与界面语言；产品的产量、单位直接成本与工时，作业的成本、动因与各产品动因量；服务端用同一函数重算的分配率与两种方法的单位成本。不发公司名称、科目、凭证与往来单位。",
       },
+      bankReconciliation: {
+        summary: "发送给 AI：本页的两边余额与未达账项，以及服务端重算的调节表",
+        detail:
+          "你的追问、教学模式与界面语言；日记账与对账单余额，四类未达账项的摘要与金额；服务端用同一函数重算的调节后余额、判定与差额。不发公司名称、科目、凭证与往来单位。",
+      },
     },
   },
   en: {
@@ -205,6 +210,12 @@ export const interpretLabels = {
           "Sent to AI: this page's products and activities, with the rates and both methods' unit costs recomputed on the server",
         detail:
           "Your question, the teaching flag and language; each product's units, unit direct cost and labor hours, each activity's cost, driver and driver quantities; the rates and both methods' unit costs, recomputed on the server with the page's own function. No company name, accounts, journals or parties.",
+      },
+      bankReconciliation: {
+        summary:
+          "Sent to AI: this page's two balances and reconciling items, with the statement recomputed on the server",
+        detail:
+          "Your question, the teaching flag and language; the book and bank statement balances, each reconciling item's memo and amount; the adjusted balances, verdict and difference, recomputed on the server with the page's own function. No company name, accounts, journals or parties.",
       },
     },
   },

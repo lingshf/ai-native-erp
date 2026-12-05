@@ -6,6 +6,7 @@ import type { BudgetScenario } from "./ma4-budget.ts";
 import type { FlexibleBudgetScenario } from "./ma5-flexible-budget.ts";
 import type { CapitalBudgetingScenario } from "./ma6-capital-budgeting.ts";
 import type { ActivityCostingScenario } from "./ma7-activity-costing.ts";
+import type { BankReconciliationScenario } from "./fa6-bank-reconciliation.ts";
 import type { StandardCostScenario } from "./ma2-standard-cost.ts";
 import type { SegmentReport, SegmentScenario } from "./segment-types.ts";
 import type { TradeCycleScenario } from "./trade-types.ts";
@@ -160,5 +161,21 @@ export function ma7Figures({ expected }: ActivityCostingScenario): TextbookFigur
     productBAbcUnitCost: b.abcUnitCost,
     productBTraditionalUnitCost: b.traditional.unitCost,
     productBDifference: b.traditional.difference,
+  });
+}
+
+/** FA-6: both sides' balances, additions, deductions and adjusted balances, and the difference. */
+export function fa6Figures({ expected }: BankReconciliationScenario): TextbookFigure[] {
+  const { book, bank, difference } = expected;
+  return listed({
+    bookBalance: book.balance,
+    bookAdd: book.add,
+    bookLess: book.less,
+    bookAdjusted: book.adjusted,
+    bankBalance: bank.balance,
+    bankAdd: bank.add,
+    bankLess: bank.less,
+    bankAdjusted: bank.adjusted,
+    difference,
   });
 }

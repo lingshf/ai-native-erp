@@ -75,6 +75,7 @@ describe("/api/v1/demo/textbook", () => {
       "MA-6",
       "FA-5",
       "MA-7",
+      "FA-6",
     ]);
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -86,13 +87,14 @@ describe("/api/v1/demo/textbook", () => {
       references: expect.any(Array),
     });
     expect(samples[0].references).toHaveLength(sample.references.length);
-    expect(samples.at(-3)).toMatchObject({
+    expect(samples.at(-4)).toMatchObject({
       id: "MA-6",
       kind: "calculator",
       route: "/management/capital-budgeting",
       steps: 0,
     });
-    // FAMA-14 (D922 ⑩): only FA-5 carries `view`; every other sample's summary has no such key.
+    // FAMA-14 (D922 ⑩), FAMA-16 (D936): FA-5 opens the ratios, FA-3 and FA-4 the cash flow view;
+    // every other sample's summary has no `view` key.
     const fa5 = samples.find((listed: { id: string }) => listed.id === "FA-5");
     expect(fa5).toEqual({
       id: "FA-5",
@@ -104,21 +106,33 @@ describe("/api/v1/demo/textbook", () => {
       steps: expect.any(Number),
       references: expect.any(Array),
     });
-    for (const listed of samples) if (listed !== fa5) expect(listed).not.toHaveProperty("view");
-    expect(samples.at(-1)).toMatchObject({
+    const cashFlow = samples.filter((listed: { id: string }) =>
+      ["FA-3", "FA-4"].includes(listed.id),
+    );
+    for (const listed of cashFlow)
+      expect(listed).toMatchObject({ kind: "ledger", route: "/ledger-reports", view: "cash-flow" });
+    for (const listed of samples)
+      if (listed !== fa5 && !cashFlow.includes(listed)) expect(listed).not.toHaveProperty("view");
+    expect(samples.at(-2)).toMatchObject({
       id: "MA-7",
       kind: "calculator",
       route: "/management/activity-costing",
       steps: 0,
     });
+    expect(samples.at(-1)).toMatchObject({
+      id: "FA-6",
+      kind: "calculator",
+      route: "/bank-reconciliation",
+      steps: 0,
+    });
   });
 
-  it("after generation, strictly parses all twelve samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
+  it("after generation, strictly parses all thirteen samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
     const { call } = await startTextbookApiAt();
     const fa1 = (await call("POST", "/api/v1/demo/textbook", {})).companies[0].company.code;
     const catalogue = textbookCatalogueSchema.parse(await call("GET", "/api/v1/demo/textbook"));
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
-    expect(catalogue.samples).toHaveLength(12);
+    expect(catalogue.samples).toHaveLength(13);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
@@ -143,6 +157,19 @@ describe("/api/v1/demo/textbook", () => {
     expect(parse({ route: "/ledger-reports", view: "ratios" })).toBe(true);
     expect(parse({ route: "/ledger-reports", view: "income" })).toBe(false);
     expect(parse({ route: "/ledger-reports", view: "" })).toBe(false);
+  });
+
+  it("accepts FA-6 and MA-8's routes and view cash-flow, keeps /reports (FAMA-16, D938)", () => {
+    const listed = { id: "FA-6", title: "t", month: "2026-01", kind: "calculator", steps: 0 };
+    const parse = (fields: object) =>
+      textbookSampleSchema.safeParse({ ...listed, references: [], ...fields }).success;
+    expect(parse({ route: "/bank-reconciliation" })).toBe(true);
+    expect(parse({ route: "/management/process-costing" })).toBe(true);
+    expect(parse({ route: "/reports" })).toBe(true);
+    expect(parse({ route: "/ledger-reports", view: "cash-flow" })).toBe(true);
+    expect(parse({ route: "/bank" })).toBe(false);
+    expect(parse({ route: "/management/process" })).toBe(false);
+    expect(parse({ route: "/ledger-reports", view: "cashflow" })).toBe(false);
   });
 
   it("rejects a query string, a non-JSON body and a non-empty body without creating a company", async () => {

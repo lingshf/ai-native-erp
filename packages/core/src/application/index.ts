@@ -78,3 +78,4 @@ export { assertNotRevalued } from "./fx-revaluation-guard.ts";
 export * from "./management-accounting/flexible-budget.ts";
 export * from "./management-accounting/capital-budgeting.ts";
 export * from "./management-accounting/activity-costing.ts";
+export * from "./bank-reconciliation.ts";

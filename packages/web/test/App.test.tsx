@@ -391,6 +391,7 @@ describe("UI-14 sidebar navigation groups", () => {
         "shell.taxSettlements",
         "shell.fxRevaluations",
         "close.title",
+        "shell.bankReconciliation",
       ],
     ],
     [
@@ -429,6 +430,7 @@ describe("UI-14 sidebar navigation groups", () => {
     "shell.taxSettlements",
     "shell.fxRevaluations",
     "close.title",
+    "shell.bankReconciliation",
     "reports.trial",
     "shell.cvp",
     "shell.budget",

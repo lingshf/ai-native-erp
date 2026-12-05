@@ -18,6 +18,7 @@ import {
   ma6Figures,
   fa5Figures,
   ma7Figures,
+  fa6Figures,
 } from "./figures.ts";
 import { ma1Cvp as ma1 } from "./ma1-cvp.ts";
 import { ma2StandardCost as ma2 } from "./ma2-standard-cost.ts";
@@ -26,6 +27,7 @@ import { ma4Budget as ma4 } from "./ma4-budget.ts";
 import { ma5FlexibleBudget as ma5 } from "./ma5-flexible-budget.ts";
 import { ma6CapitalBudgeting as ma6 } from "./ma6-capital-budgeting.ts";
 import { ma7ActivityCosting as ma7 } from "./ma7-activity-costing.ts";
+import { fa6BankReconciliation as fa6 } from "./fa6-bank-reconciliation.ts";
 import type { TextbookTradeStep } from "./trade-types.ts";
 import type { TextbookFigure, TextbookReference } from "./types.ts";
 
@@ -42,7 +44,10 @@ export type TextbookRoute =
   | "/management/capital-budgeting"
   // FAMA-14 (D922 ⑩): FA-5 and MA-7's pages join at once; FAMA-15 adds only its catalogue entry.
   | "/ledger-reports"
-  | "/management/activity-costing";
+  | "/management/activity-costing"
+  // FAMA-16 (D938): FA-6 and MA-8's pages join at once; FAMA-17 adds only its catalogue entry.
+  | "/bank-reconciliation"
+  | "/management/process-costing";
 /** The three samples the generator posts, one company each (D880 table). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3";
 export interface TextbookStepSummary {
@@ -57,8 +62,8 @@ export interface TextbookCatalogueEntry {
   /** `ledger` samples live in a company's books; `calculator` samples need no company data. */
   readonly kind: "ledger" | "calculator";
   readonly route: TextbookRoute;
-  /** The page's view to open on; only FA-5 opens the ledger reports' ratios (D922 ⑩). */
-  readonly view?: "ratios";
+  /** The ledger reports' view to open on: FA-5's ratios (D922 ⑩), FA-3 and FA-4's cash flow (D936). */
+  readonly view?: "ratios" | "cash-flow";
   /** The posted sample whose company also hosts this one; null for a calculator. */
   readonly host: TextbookHostSample | null;
   readonly steps: readonly TextbookStepSummary[];
@@ -127,7 +132,8 @@ export const textbookCatalogue: readonly TextbookCatalogueEntry[] = [
     ...about(fa3),
     month,
     kind: "ledger",
-    route: "/reports",
+    route: "/ledger-reports",
+    view: "cash-flow",
     host: "FA-1",
     steps: fa1Steps,
     figures: fa3Figures(fa1),
@@ -156,7 +162,8 @@ export const textbookCatalogue: readonly TextbookCatalogueEntry[] = [
     ...about(fa4),
     month,
     kind: "ledger",
-    route: "/reports",
+    route: "/ledger-reports",
+    view: "cash-flow",
     host: "FA-1",
     steps: fa1Steps,
     figures: fa4Figures(fa4),
@@ -188,6 +195,12 @@ export const textbookCatalogue: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/management/activity-costing",
     figures: ma7Figures(ma7),
+  },
+  {
+    ...about(fa6),
+    ...calculator,
+    route: "/bank-reconciliation",
+    figures: fa6Figures(fa6),
   },
 ];
 

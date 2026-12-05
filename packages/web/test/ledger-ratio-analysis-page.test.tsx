@@ -1,5 +1,5 @@
 // FAMA-14 (D922 ⑩) AC3, page level: FA-5's catalogue link opens the ledger reports on the ratios
-// view while the other links stay as they were (MA-7, FAMA-15, opens its calculator); the view is the last option of the view list;
+// view of its month (FAMA-16, D936, as FA-3 and FA-4 open the cash flow view) while the other 9 links stay as they were; the view is the last option of the view list;
 // at the post-closing stage its button moves the page to the adjusted stage and shows the ratios.
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -20,23 +20,27 @@ const hosts = [
   { company: "TB02", samples: ["FA-2", "FA-5"], legacy: false },
   { company: "TB01", samples: ["FA-1", "FA-3", "MA-4", "FA-4"], legacy: false },
 ];
-/** The links every sample had before FAMA-14, written out; FA-5 and MA-7 (FAMA-15) are new. */
-const links = {
+/** The 9 links of e975f01 that FAMA-16 leaves as they were, written out verbatim. */
+const unchanged = {
   "FA-1": "#/journals?company=TB01",
   "FA-2": "#/trade-reports?company=TB02",
-  "FA-3": "#/reports?company=TB01",
   "MA-1": "#/management/cvp?company=TB01&sample=MA-1",
   "MA-2": "#/management/variance?company=TB01&sample=MA-2",
   "MA-3": "#/management/segments?company=TB03",
   "MA-4": "#/management/budget?company=TB01",
-  "FA-4": "#/reports?company=TB01",
   "MA-5": "#/management/flexible-budget?company=TB01&sample=MA-5",
   "MA-6": "#/management/capital-budgeting?company=TB01&sample=MA-6",
-  "FA-5": "#/ledger-reports?company=TB02&view=ratios",
   "MA-7": "#/management/activity-costing?company=TB01&sample=MA-7",
 };
+/** FAMA-16 (D936): FA-3..FA-5 open their view of January directly; FA-6 is new. */
+const changed = {
+  "FA-3": "#/ledger-reports?company=TB01&view=cash-flow&month=2026-01",
+  "FA-4": "#/ledger-reports?company=TB01&view=cash-flow&month=2026-01",
+  "FA-5": "#/ledger-reports?company=TB02&view=ratios&month=2026-01",
+  "FA-6": "#/bank-reconciliation?company=TB01&sample=FA-6",
+};
 
-it("links FA-5 to the ratios view of its FA-2 company and leaves the other links unchanged", async () => {
+it("links FA-3..FA-5 to their view and month, FA-6 to its calculator, and leaves 9 links unchanged", async () => {
   window.history.replaceState(null, "", "/#/companies?company=TB01");
   const server = serve();
   const [real] = (await (await server("/api/v1/companies")).json()).items;
@@ -56,10 +60,14 @@ it("links FA-5 to the ratios view of its FA-2 company and leaves the other links
   });
   render(<App />);
   const list = await screen.findByRole("table", { name: companyZh["tb.list"] });
-  for (const [id, href] of Object.entries(links)) {
+  expect(Object.keys(unchanged)).toHaveLength(9);
+  for (const [id, href] of Object.entries({ ...unchanged, ...changed })) {
     const link = await within(list).findByRole("link", { name: `${companyZh["co.open"]} ${id}` });
     expect(link.getAttribute("href"), id).toBe(href);
   }
+  expect(
+    within(list).getAllByRole("link", { name: new RegExp(`^${companyZh["co.open"]} `, "u") }),
+  ).toHaveLength(13);
 });
 
 const company = {

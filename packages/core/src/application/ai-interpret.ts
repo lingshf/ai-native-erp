@@ -155,6 +155,15 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     deterministicRules,
     ...replyRules,
   ].join(" "),
+  bankReconciliation: [
+    "Interpret the bank reconciliation statement in `context.result` for an accountant, in plain",
+    "text only. For the book side and the bank side quote the balance, what is added (`add`), taken",
+    "off (`less`) and the adjusted balance. Say whether the statement is `balanced`; when",
+    "unbalanced quote `difference` (bank side less book side) and suggest a recording error or a",
+    "missed reconciling item. Amounts are decimal strings; a negative balance is an overdraft.",
+    deterministicRules,
+    ...replyRules,
+  ].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +

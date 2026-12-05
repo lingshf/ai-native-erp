@@ -136,7 +136,7 @@ test("generate TB01–TB03, then AI explains FA-1 with the scenario scope in dem
   });
 }, 60_000);
 
-test("FAMA-09: twelve samples (FA-4, MA-5, MA-6, FA-5, MA-7 from FAMA-11..15); FA-2 explained, MA-1 and MA-2 open prefilled; no writes", async () => {
+test("FAMA-09: thirteen samples (FA-4, MA-5, MA-6, FA-5, MA-7, FA-6 from FAMA-11..16); FA-2 explained, MA-1 and MA-2 open prefilled; no writes", async () => {
   await runCase(zhRed("companies-textbook-all"), async (page) => {
     const commits = watchCommits(filename);
     try {
@@ -149,7 +149,7 @@ test("FAMA-09: twelve samples (FA-4, MA-5, MA-6, FA-5, MA-7 from FAMA-11..15); F
       const generated = state();
       assert.notEqual(generated.hash, before.hash);
       assert.notEqual(generated.commits, before.commits);
-      assert.equal(await samples(page).getByRole("row").count(), 1 + 12);
+      assert.equal(await samples(page).getByRole("row").count(), 1 + 13);
       for (const [id, code] of [
         ["FA-1", "TB04"],
         ["FA-2", "TB05"],

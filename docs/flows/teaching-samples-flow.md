@@ -130,4 +130,4 @@ flowchart TD
   H --> J[MA-7 打开 预填计算器]
 ```
 
-一键生成仍是 3 家公司；新增的 FA-5 复用 FA-2 的公司，MA-7 是计算器样例，都没有增加公司。FA-5 见[ratio-analysis-flow](ratio-analysis-flow.md)，MA-7 见[activity-costing-flow](activity-costing-flow.md)。FA-5 的“打开”落在报表页默认的最新月份，FA-2 已有二月，需把期间改选一月再核对。
+一键生成仍是 3 家公司；新增的 FA-5 复用 FA-2 的公司，MA-7 是计算器样例，都没有增加公司。FA-5 见[ratio-analysis-flow](ratio-analysis-flow.md)，MA-7 见[activity-costing-flow](activity-costing-flow.md)。S41 起（FAMA-16，D936）FA-5 的“打开”带 `month=2026-01`，直接落在一月的比率分析；FA-3、FA-4 同样直达一月的现金流量表视图。

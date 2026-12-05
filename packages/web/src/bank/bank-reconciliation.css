@@ -1,0 +1,101 @@
+/* FAMA-16 (D935): the bank reconciliation page. Shared looks live in components.css; this lays out
+ * the cards, the four item tables — which scroll in their own .grid-wrap.scroll-hint and keep the
+ * memo column in view on narrow screens — and the two-column statement, stacked below 600 px. */
+.bank-reconciliation,
+.bank-reconciliation-inputs,
+.bank-reconciliation-results,
+.bank-reconciliation-items {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.bank-reconciliation-items {
+  gap: var(--space-2);
+}
+.bank-reconciliation h3,
+.bank-reconciliation-principles h4,
+.bank-reconciliation-principles p,
+.bank-reconciliation-intro,
+.bank-reconciliation-verdict {
+  margin: 0;
+}
+.bank-reconciliation-balances {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-3) var(--space-4);
+}
+.bank-reconciliation-balance {
+  display: grid;
+  gap: var(--space-1);
+}
+.bank-reconciliation-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.bank-reconciliation-balances .bank-reconciliation-note {
+  flex-basis: 100%;
+  padding: 0;
+}
+.bank-reconciliation-table caption,
+.bank-reconciliation-statement caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.bank-reconciliation-table td,
+.bank-reconciliation-table th {
+  vertical-align: top;
+}
+.bank-reconciliation-table input {
+  inline-size: 100%;
+  min-inline-size: 12rem;
+}
+.bank-reconciliation-table .num input {
+  min-inline-size: 10rem;
+  text-align: end;
+}
+.bank-reconciliation .ui-error-text {
+  display: block;
+  max-inline-size: 16rem;
+  margin-block-start: var(--space-1);
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+.bank-reconciliation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.bank-reconciliation-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.bank-reconciliation-statement th[scope="row"] {
+  white-space: normal;
+}
+.bank-reconciliation-adjusted th {
+  font-weight: 700;
+}
+.bank-reconciliation-verdict {
+  font-weight: 600;
+}
+.bank-reconciliation-principles {
+  display: grid;
+  gap: var(--space-2);
+}
+@media (max-width: 599px) {
+  .bank-reconciliation-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-reconciliation-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

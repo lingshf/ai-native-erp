@@ -15,6 +15,7 @@ import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { watchDialogs } from "../../../../scripts/r3/dialogs.mjs";
+import { guardedShot } from "./shoot-guard.mjs";
 
 const { chromium } = createRequire(join(process.cwd(), "package.json"))("playwright");
 const [base, out] = process.argv.slice(2);
@@ -52,10 +53,12 @@ const L = {
   sample7: { zh: "载入教学样例 MA-7", en: "Load teaching sample MA-7" },
   explain7: { zh: "让 AI 解读这组对照", en: "Ask AI to interpret this comparison" },
   solvency: { zh: "偿债能力", en: "Solvency" },
+  profitability: { zh: "盈利能力", en: "Profitability" },
   ratesTable: { zh: "作业分配率", en: "Activity rates" },
   unitCostTable: { zh: "两种方法的单位成本", en: "Unit cost by method" },
   teachingSwitch: { zh: "显示教学说明", en: "Show teaching explanations" },
 };
+const RATIO_LOADING = /正在读取|Reading the read-only|Loading|正在加载/u;
 const MONTH = "2026-01"; // FA-1's month; the run-through records the value read from the page
 const PAYMENT_PROMPT = { zh: "付款 50", en: "Pay 50" };
 
@@ -251,7 +254,47 @@ async function fa5Ratios({ page, combo, tag }) {
   await openInterpret(page, combo);
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
-  await shoot(page, combo, `08-fa5-ratios-${tag}`);
+  // The ratio view refetches after the interpretation lands (en formal run showed Loading... in main, D941a). The criterion is the
+  // visible ratio tables themselves. `shoot` runs the hooks in order: settle (stable for HOLD_MS), check just before the capture,
+  // capture, check again right after it; the shot is recorded only if all pass. This is the only FA-5 guard.
+  await shoot(page, combo, `08-fa5-ratios-${tag}`, {
+    settle: () => ratiosStable(page, combo),
+    check: () => must_ratios(page, combo, `${tag} at the shot`),
+  });
+}
+
+/** True only if the visible solvency table shows 34.94 in the current ratio row, the profitability table 20.14% in the ROE row, and main has no loading text. */
+function ratiosShown(page, combo) {
+  return page.evaluate(({ solvency, profitability, loading }) => {
+    const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
+    const cell = (label, row) => {
+      const table = [...document.querySelectorAll("main table")].find((t) => t.getAttribute("aria-label") === label);
+      if (!table || !visible(table)) return "";
+      const tr = table.querySelectorAll("tbody tr")[row];
+      const td = tr?.querySelector("td:last-child");
+      return td && visible(td) ? td.textContent.trim() : "";
+    };
+    const main = document.querySelector("main")?.innerText ?? "";
+    return !new RegExp(loading, "u").test(main) && cell(solvency, 0) === "34.94" && /^20\.14\s?%$/u.test(cell(profitability, 3));
+  }, { solvency: L.solvency[combo.lang], profitability: L.profitability[combo.lang], loading: RATIO_LOADING.source });
+}
+
+async function ratiosStable(page, combo) {
+  const HOLD_MS = 2_000;
+  const deadline = Date.now() + WAIT_MS;
+  let since = null;
+  while (Date.now() < deadline) {
+    if (await ratiosShown(page, combo)) {
+      since ??= Date.now();
+      if (Date.now() - since >= HOLD_MS) return;
+    } else since = null;
+    await page.waitForTimeout(100);
+  }
+  throw new Error(`assertion failed: FA-5 ratio tables were not stable for ${HOLD_MS} ms within ${WAIT_MS} ms`);
+}
+
+async function must_ratios(page, combo, when) {
+  must(await ratiosShown(page, combo), `FA-5 ratio tables not showing 34.94 / 20.14% ${when}`);
 }
 
 // MA-7 (#665): the calculator sample. Activity rates 1,000.00 / 200.00 / 10.00; unit cost A 128.00 vs 150.00, B 360.00 vs 250.00.
@@ -280,6 +323,21 @@ async function waitAnswer(page, combo) {
   await page.locator(".ai-interpret article.ai-result .ai-interpret-answer").waitFor();
 }
 
+/** Polls every 100 ms; the loading text must be absent on every poll for HOLD_MS (a loading state restarts the clock), else fail after WAIT_MS. */
+async function noLoadingStable(page, name) {
+  const HOLD_MS = 1_000;
+  const deadline = Date.now() + WAIT_MS;
+  let since = null;
+  while (Date.now() < deadline) {
+    if ((await page.getByText(/正在加载|Loading/u).count()) === 0) {
+      since ??= Date.now();
+      if (Date.now() - since >= HOLD_MS) return;
+    } else since = null;
+    await page.waitForTimeout(100);
+  }
+  throw new Error(`assertion failed: ${name}: loading state did not stay away for ${HOLD_MS} ms within ${WAIT_MS} ms`);
+}
+
 /** Asserts width, the stored language, theme and teaching switch and a demo-AI badge inside the viewport, then shoots. */
 async function shoot(page, combo, name, opts = {}) {
   const teaching = opts.teaching ?? true;
@@ -302,10 +360,20 @@ async function shoot(page, combo, name, opts = {}) {
     { w: WIDTH, h: page.viewportSize().height },
   );
   must(badgeVisible, `${name}: no demo-AI badge inside the viewport`);
-  const loading = await page.getByText(/正在加载|Loading/u).count();
-  must(loading === 0, `${name}: page still shows a loading state`);
-  await page.screenshot({ path: join(out, `${name}.png`), fullPage: false });
-  log.push({ shot: `${name}.png`, state, badgeVisible });
+  const noLoading = async (when) =>
+    must((await page.getByText(/正在加载|Loading/u).count()) === 0, `${name}: loading state ${when}`);
+  await guardedShot({
+    settle: async () => {
+      await noLoadingStable(page, name);
+      await opts.settle?.();
+    },
+    check: async (when) => {
+      await noLoading(when);
+      await opts.check?.();
+    },
+    capture: () => page.screenshot({ path: join(out, `${name}.png`), fullPage: false }),
+    record: () => log.push({ shot: `${name}.png`, state, badgeVisible }),
+  });
 }
 
 function must(condition, message) {
