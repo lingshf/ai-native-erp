@@ -948,5 +948,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D916 | 表 | AI-13 命令栏块预算：D906 ⑧ 的命令栏 ≤ +700 B 修订为 ≤ +900 B，仅限 AI-13 本次（实… | [design/tasks/S39.md:70](tasks/S39.md) |
 | D917 | 表 | FOCUS-03 组件测试不加 `@testing-library/user-event` 与 jest-dom：验收 … | [design/tasks/S39.md:71](tasks/S39.md) |
 | D918 | 表 | FOCUS-03 共用面板块一次性打包例外：`interpret-panel.tsx` 块 masked gzip-9 … | [design/tasks/S39.md:72](tasks/S39.md) |
-| D919 | 无 | | |
+| D919 | 表 | v0.27.0 Demo 正式跑偏差接受（协调者在正式跑完成之后决定，不是执行前决定）：接受 ① capture 脚本在… | [design/tasks/S39.md:73](tasks/S39.md) |
 | D920 | 表 | FLAKE-10 根因与修法：① 已证明：`company-empty-param.test.tsx` 的 `/trad`… | [design/tasks/FLAKE-10-fx-entry-settlement-cross-file-leak.md:90](tasks/FLAKE-10-fx-entry-settlement-cross-file-leak.md) |
