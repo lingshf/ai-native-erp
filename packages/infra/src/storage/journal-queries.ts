@@ -3,7 +3,7 @@ import {
   journalDraftSchema,
   journalLineSchema,
   journalStoredEntrySchema,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/journals";
 import { correctionOperation, json } from "./journal-rows.ts";
 import { aiFilled, aiFilledColumn } from "./ai-origins.ts";
 import type { Connection } from "./types.ts";

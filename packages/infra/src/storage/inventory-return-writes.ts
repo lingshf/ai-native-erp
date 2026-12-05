@@ -1,6 +1,6 @@
 // INV-09 (design/inventory-design.md §15.2, §15.3, §15.7): the four return writes. Each writes its
 // movement and then the layer or consumption rows the plan implies; costs come from the caller.
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import { inventoryConsumptionsOfMovement } from "./inventory-reads.ts";
 import type { InventoryMovementKind, NewInventoryMovement } from "./inventory-rows.ts";
 import { insertInventoryLayer, insertInventoryMovement } from "./inventory-writes.ts";

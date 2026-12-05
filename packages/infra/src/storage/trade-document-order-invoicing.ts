@@ -1,4 +1,4 @@
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import type { TradeOrderSummary } from "@erp/core/domain";
 import { quantityMicros } from "@erp/core/domain";
 import { str } from "./trade-document-rows.ts";

@@ -1,5 +1,5 @@
 import { StorageError, type BusinessRepository } from "@erp/core/application";
-import { businessMasterSchema, postingRuleSchema } from "@erp/core/contracts";
+import { businessMasterSchema, postingRuleSchema } from "@erp/core/contracts/business-events";
 import type { Connection, Row } from "./types.ts";
 import { decoded, json, page } from "./business-rows.ts";
 function flag(value: unknown): boolean {

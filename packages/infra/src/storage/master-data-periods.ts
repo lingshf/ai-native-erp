@@ -1,5 +1,5 @@
 import { StorageError, type MasterDataRepository } from "@erp/core/application";
-import { periodCommandSchema, periodSchema } from "@erp/core/contracts";
+import { periodCommandSchema, periodSchema } from "@erp/core/contracts/master-data";
 import { decode, page, periodRow } from "./master-data-rows.ts";
 import type { Connection } from "./types.ts";
 

@@ -1,5 +1,5 @@
 import type { BusinessRepository } from "@erp/core/application";
-import { businessRecordSchema, businessSummarySchema } from "@erp/core/contracts";
+import { businessRecordSchema, businessSummarySchema } from "@erp/core/contracts/business-events";
 import type { Connection } from "./types.ts";
 import { storedJournalPlan } from "./journals.ts";
 import { decoded, json, page } from "./business-rows.ts";

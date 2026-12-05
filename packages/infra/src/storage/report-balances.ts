@@ -1,5 +1,5 @@
 import { reportMinor, type ReportRow, type TrialStage } from "@erp/core/domain";
-import { accountSchema } from "@erp/core/contracts";
+import { accountSchema } from "@erp/core/contracts/master-data";
 import { amount } from "./report-values.ts";
 import type { Connection, Row } from "./types.ts";
 

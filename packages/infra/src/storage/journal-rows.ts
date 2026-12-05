@@ -1,4 +1,4 @@
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import type { Row } from "./types.ts";
 
 export function json(value: unknown): unknown {

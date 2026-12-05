@@ -1,4 +1,4 @@
-import type { StorageScope, UnitOfWork } from "@erp/core/application";
+import type { StorageScope, UnitOfWork } from "@erp/core/application/storage";
 
 export interface TargetStorage extends UnitOfWork {
   verifySchema(): Promise<void>;
