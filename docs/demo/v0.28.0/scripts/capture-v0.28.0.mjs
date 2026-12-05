@@ -321,6 +321,21 @@ async function waitAnswer(page, combo) {
   await page.locator(".ai-interpret article.ai-result .ai-interpret-answer").waitFor();
 }
 
+/** Polls every 100 ms; the loading text must be absent on every poll for HOLD_MS (a loading state restarts the clock), else fail after WAIT_MS. */
+async function noLoadingStable(page, name) {
+  const HOLD_MS = 1_000;
+  const deadline = Date.now() + WAIT_MS;
+  let since = null;
+  while (Date.now() < deadline) {
+    if ((await page.getByText(/正在加载|Loading/u).count()) === 0) {
+      since ??= Date.now();
+      if (Date.now() - since >= HOLD_MS) return;
+    } else since = null;
+    await page.waitForTimeout(100);
+  }
+  throw new Error(`assertion failed: ${name}: loading state did not stay away for ${HOLD_MS} ms within ${WAIT_MS} ms`);
+}
+
 /** Asserts width, the stored language, theme and teaching switch and a demo-AI badge inside the viewport, then shoots. */
 async function shoot(page, combo, name, opts = {}) {
   const teaching = opts.teaching ?? true;
@@ -343,9 +358,10 @@ async function shoot(page, combo, name, opts = {}) {
     { w: WIDTH, h: page.viewportSize().height },
   );
   must(badgeVisible, `${name}: no demo-AI badge inside the viewport`);
-  const loading = await page.getByText(/正在加载|Loading/u).count();
-  must(loading === 0, `${name}: page still shows a loading state`);
+  await noLoadingStable(page, name);
+  must((await page.getByText(/正在加载|Loading/u).count()) === 0, `${name}: page still shows a loading state`);
   await page.screenshot({ path: join(out, `${name}.png`), fullPage: false });
+  must((await page.getByText(/正在加载|Loading/u).count()) === 0, `${name}: loading state appeared during the shot`);
   log.push({ shot: `${name}.png`, state, badgeVisible });
 }
 
