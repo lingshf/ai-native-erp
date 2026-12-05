@@ -11,7 +11,7 @@ import { type ActivityCostingState, useActivityCosting } from "./use-activity-co
 import "./activity-costing.css";
 
 /**
- * FAMA-15 (D923, D932): activity-based costing against one labor-hour rate (MA-7). Calculated in
+ * FAMA-15 (D923, D933): activity-based costing against one labor-hour rate (MA-7). Calculated in
  * the browser as the inputs are typed; nothing is read from or written to the books.
  */
 export function ActivityCosting({ preferences }: { preferences: Preferences }) {
@@ -81,7 +81,7 @@ const sentInputs = ({ products, activities }: ActivityCostingInputs) => ({
 });
 
 /**
- * D932 ②: no Calculate button — the results follow the inputs. While an input is broken there is
+ * D933 ②: no Calculate button — the results follow the inputs. While an input is broken there is
  * no result and the ✦ button stays disabled, saying why.
  */
 function ActivityCostingWorkspace({

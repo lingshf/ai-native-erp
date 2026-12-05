@@ -1,4 +1,4 @@
-// FAMA-15 (D923, D932): the activity-based costing page's text, downloaded with its lazy chunk. The
+// FAMA-15 (D923, D933): the activity-based costing page's text, downloaded with its lazy chunk. The
 // entry adds only the navigation label `shell.activityCosting`.
 import type { Language } from "../ui/labels.ts";
 import { type PageText, pageText } from "./page-text.ts";

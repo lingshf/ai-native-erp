@@ -71,7 +71,7 @@ const replaced = <T>(rows: readonly T[], index: number, row: T) =>
 const without = <T>(rows: readonly T[], index: number) => rows.filter((_item, at) => at !== index);
 
 /**
- * FAMA-15 (D923, D932 ②): the product and activity tables, calculated in the browser as they are
+ * FAMA-15 (D923, D933 ②): the product and activity tables, calculated in the browser as they are
  * typed with the same core function the `activityCosting` interpret scope runs on the server.
  * Each activity keeps one driver quantity per product, so adding or removing a product does too.
  */

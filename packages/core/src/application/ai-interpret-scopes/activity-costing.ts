@@ -56,7 +56,7 @@ export function activityCostingRows(context: AiInterpretContext): number {
 /**
  * The whole-table problems the model must not be asked about (duplicate names, a zero driver
  * total, driver quantities not matching the products), one per table and code so the answer stays
- * within ten issues (D932 ③); undefined when there is a result to explain.
+ * within ten issues (D933 ③); undefined when there is a result to explain.
  */
 export function activityCostingRefusal(context: AiInterpretContext) {
   if (context.scope !== "activityCosting" || context.result.status !== "invalid") return undefined;

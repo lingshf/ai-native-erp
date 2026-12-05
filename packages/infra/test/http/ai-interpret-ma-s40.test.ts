@@ -128,7 +128,7 @@ it("activityCosting answers 10 rows, refuses 11 and 20 as too large and 21 with 
   expect(adapter.calls).toHaveLength(2);
 });
 
-it("activityCosting refuses whole-table problems as invalid on the server, without AI (D932 ③)", async () => {
+it("activityCosting refuses whole-table problems as invalid on the server, without AI (D933 ③)", async () => {
   const { target, adapter } = await start();
   const twin = { ...ma7.inputs, products: [ma7.inputs.products[0]!, ma7.inputs.products[0]!] };
   expect(await askInterpret(target, body(twin))).toEqual({

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { activityCostingFigures, type ActivityCostingFigures } from "./activity-costing-calc.ts";
 
-// FAMA-15 (D923, D932): activity-based costing against one plant-wide labour-hour rate (MA-7). A
+// FAMA-15 (D923, D933): activity-based costing against one plant-wide labour-hour rate (MA-7). A
 // subpath export of its own (D814) holding the one input rule and the pure calculation: the page
 // calculates in the browser and the `activityCosting` interpret scope recomputes on the server.
 export interface ActivityCostingProduct {
@@ -19,7 +19,7 @@ export interface ActivityCostingActivity {
   readonly cost: string;
   /** The cost driver's name, such as "setups". */
   readonly driver: string;
-  /** Driver quantity used by each product, in the order of `products` (D932 ①). */
+  /** Driver quantity used by each product, in the order of `products` (D933 ①). */
   readonly usage: readonly string[];
 }
 export interface ActivityCostingInputs {

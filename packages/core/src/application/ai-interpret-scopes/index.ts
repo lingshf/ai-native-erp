@@ -196,7 +196,7 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     rows: (context) => (context.scope === "capitalBudget" ? context.inputs.cashFlows.length : 0),
     maxRows: CAPITAL_BUDGET_MAX_YEARS,
   },
-  // FAMA-15 (D923): 11–20 rows are `scope_too_large`; whole-table problems are refused (D932 ③).
+  // FAMA-15 (D923): 11–20 rows are `scope_too_large`; whole-table problems are refused (D933 ③).
   activityCosting: {
     accepts: acceptsActivityCosting,
     read: readActivityCostingContext,

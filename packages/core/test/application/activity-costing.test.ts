@@ -61,7 +61,7 @@ describe("calculateActivityCosting", () => {
     ]);
   });
 
-  it("refuses driver quantities that do not match the products one for one (D932 ①)", () => {
+  it("refuses driver quantities that do not match the products one for one (D933 ①)", () => {
     expect(issues(withActivity(0, ["10"]))).toEqual([
       { table: "activities", row: 1, field: "usage", code: "usage_mismatch" },
     ]);
