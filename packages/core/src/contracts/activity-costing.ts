@@ -80,9 +80,15 @@ export interface ActivityCostingIssue {
   readonly code: ActivityCostingIssueCode;
 }
 
-/** A name or driver is 1–40 characters once trimmed. */
+/** The request's cap on a name's raw text, so the page refuses whatever the schema would (D933 ⑦). */
+const MAX_RAW_NAME = MAX_NAME * 2;
+
+/** A name or driver is 1–40 characters once trimmed, and at most 80 UTF-16 units as typed. */
 const nameIssue = (value: unknown): ActivityCostingFieldCode | undefined =>
-  typeof value === "string" && value.trim() !== "" && [...value.trim()].length <= MAX_NAME
+  typeof value === "string" &&
+  value.length <= MAX_RAW_NAME &&
+  value.trim() !== "" &&
+  [...value.trim()].length <= MAX_NAME
     ? undefined
     : "invalid_name";
 
@@ -164,14 +170,17 @@ function usageIssues({ products, activities }: ActivityCostingInputs): ActivityC
 export function activityCostingIssues(inputs: ActivityCostingInputs): ActivityCostingIssue[] {
   const fields = activityCostingFieldIssues(inputs);
   const { products, activities } = inputs;
-  return [
-    ...fields,
+  const ranges: ActivityCostingIssue[] = [
     ...(inRange(products.length)
       ? []
       : [{ table: "products" as const, code: "products_out_of_range" as const }]),
     ...(inRange(activities.length)
       ? []
       : [{ table: "activities" as const, code: "activities_out_of_range" as const }]),
+  ];
+  return [
+    ...fields,
+    ...ranges,
     ...duplicates(
       "products",
       products.map(({ name }) => name),
@@ -180,24 +189,25 @@ export function activityCostingIssues(inputs: ActivityCostingInputs): ActivityCo
       "activities",
       activities.map(({ name }) => name),
     ),
-    ...(fields.length ? [] : usageIssues(inputs)),
+    ...(fields.length || ranges.length ? [] : usageIssues(inputs)),
   ];
 }
 
 const text = z.string().max(40);
-const name = z.string().max(MAX_NAME * 2);
-/** Exactly these fields, each by the rule above; whole-table rules are the calculation's (D923 ⑥). */
+const name = z.string().max(MAX_RAW_NAME);
+/**
+ * Exactly these fields, each by the rule above; row counts (an empty table too) and the other
+ * whole-table rules are the calculation's (D923 ⑥, D933 ⑦).
+ */
 export const activityCostingInputSchema = z
   .strictObject({
     products: z
       .array(z.strictObject({ name, units: text, unitDirectCost: text, laborHours: text }))
-      .min(1)
       .max(MAX_SENT_ROWS),
     activities: z
       .array(
         z.strictObject({ name, cost: text, driver: name, usage: z.array(text).max(MAX_SENT_ROWS) }),
       )
-      .min(1)
       .max(MAX_SENT_ROWS),
   })
   .superRefine((inputs, context) => {

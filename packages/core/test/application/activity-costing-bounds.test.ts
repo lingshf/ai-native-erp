@@ -30,10 +30,13 @@ describe("activityCostingFieldIssue", () => {
     expect(issue(field, value)).toBe(code);
   });
 
-  it("takes names and drivers of 1–40 characters once trimmed", () => {
+  it("takes names and drivers of 1–40 characters once trimmed and 80 UTF-16 units as typed", () => {
     expect(issue("name", "作".repeat(40))).toBeUndefined();
     expect(issue("name", ` ${"作".repeat(40)} `)).toBeUndefined();
     expect(issue("name", "作".repeat(41))).toBe("invalid_name");
+    expect(issue("name", "𝔸".repeat(40))).toBeUndefined();
+    expect(issue("name", ` ${"作".repeat(39)}`.padEnd(80))).toBeUndefined();
+    expect(issue("name", ` ${"作".repeat(39)}`.padEnd(81))).toBe("invalid_name");
     expect(issue("driver", "   ")).toBe("invalid_name");
     expect(issue("driver", 1)).toBe("invalid_name");
   });
@@ -44,16 +47,19 @@ describe("activityCostingInputSchema", () => {
   const product = ma7.inputs.products[0]!;
   const activity = { ...ma7.inputs.activities[0]!, usage: ["1"] };
 
-  it("accepts MA-7 and up to 20 rows per table; whole-table rules are left to the calculation", () => {
+  it("accepts MA-7, an empty table and up to 20 rows; whole-table rules are the calculation's", () => {
     expect(activityCostingInputSchema.safeParse(ma7.inputs).success).toBe(true);
     const twenty = { products: rows(product, 20), activities: rows(activity, 20) };
     expect(activityCostingInputSchema.safeParse(twenty).success).toBe(true);
+    for (const table of ["products", "activities"])
+      expect(activityCostingInputSchema.safeParse({ ...ma7.inputs, [table]: [] }).success).toBe(
+        true,
+      );
   });
 
-  it("refuses 21 rows, an empty table, an extra field and a bad cell with its path", () => {
+  it("refuses 21 rows, an extra field and a bad cell with its path", () => {
     const refused = (value: unknown) => activityCostingInputSchema.safeParse(value).success;
     expect(refused({ ...ma7.inputs, products: rows(product, 21) })).toBe(false);
-    expect(refused({ ...ma7.inputs, activities: [] })).toBe(false);
     expect(refused({ ...ma7.inputs, result: {} })).toBe(false);
     expect(refused({ ...ma7.inputs, products: [{ ...product, extra: "1" }] })).toBe(false);
     const bad = { ...ma7.inputs, activities: [{ ...activity, usage: ["1", "x"] }] };

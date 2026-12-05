@@ -37,4 +37,19 @@ describe("demoActivityCosting", () => {
     expect(text).toMatch(disclaimer[language]);
     expect(text).not.toContain("128.00");
   });
+
+  it("names the most under- and overcosted of three products and counts the rest", () => {
+    const [a, b] = ma7.inputs.products;
+    const middle = { ...a!, name: "C", laborHours: "0" };
+    const products = [a!, middle, b!];
+    const activities = ma7.inputs.activities.map((activity) => ({
+      ...activity,
+      usage: [activity.usage[0]!, "0", activity.usage[1]!],
+    }));
+    const zh = answer({ products, activities }, "zh");
+    for (const figure of ["传统法低估 B", "传统法高估 A", "其余 1 种见页面表格"])
+      expect(zh).toContain(figure);
+    expect(zh).not.toMatch(/低估 C|高估 C|持平 C/u);
+    expect(answer({ products, activities }, "en")).toContain("1 more in the table");
+  });
 });

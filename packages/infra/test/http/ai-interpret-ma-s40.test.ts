@@ -63,6 +63,22 @@ const withActivity = (fields: object) => ({
   activities: [{ ...ma7.inputs.activities[0]!, ...fields }, ...ma7.inputs.activities.slice(1)],
 });
 const tooLarge = { status: "invalid", issues: [{ path: [], code: "scope_too_large" }] };
+/** Ten distinct names of 40 astral characters: 80 UTF-16 units, the longest a name can be. */
+const longName = (at: number) => "𝔸".repeat(39) + String.fromCodePoint(0x1d7ce + at);
+const longest = (): Inputs => ({
+  products: Array.from({ length: 10 }, (_item, at) => ({
+    name: longName(at),
+    units: "0.000001",
+    unitDirectCost: "1000000000000",
+    laborHours: at === 0 ? "1000000000" : "0.000001",
+  })),
+  activities: Array.from({ length: 10 }, (_item, at) => ({
+    name: longName(at),
+    cost: "1000000000000",
+    driver: longName(at),
+    usage: Array.from({ length: 10 }, (_use, of) => (of === at ? "1000000000" : "0.000001")),
+  })),
+});
 
 /** §2.1 `activityCosting` row: both tables' inputs and MA-7's hand-calculated result, nothing else. */
 const expected = (prompt: string): AiCall => ({
@@ -128,6 +144,29 @@ it("activityCosting answers 10 rows, refuses 11 and 20 as too large and 21 with 
   expect(adapter.calls).toHaveLength(2);
 });
 
+it("activityCosting's demo answer stays within 1,200 characters for 10 rows of longest names (D933 ⑦)", async () => {
+  const { target } = await start();
+  for (const language of ["zh", "en"])
+    for (const teaching of [true, false]) {
+      const result = await askInterpret(target, body(longest(), { language, teaching }));
+      expect(result.status).toBe("answer");
+      if (result.status === "answer") expect(result.text.length).toBeLessThanOrEqual(1200);
+    }
+});
+
+it("activityCosting refuses an empty table as invalid on the server, without AI (D933 ⑦)", async () => {
+  const { target, adapter } = await start();
+  for (const [table, code] of [
+    ["products", "products_out_of_range"],
+    ["activities", "activities_out_of_range"],
+  ] as const)
+    expect(await askInterpret(target, body({ ...ma7.inputs, [table]: [] }))).toEqual({
+      status: "invalid",
+      issues: [{ path: [table], code }],
+    });
+  expect(adapter.calls).toEqual([]);
+});
+
 it("activityCosting refuses whole-table problems as invalid on the server, without AI (D933 ③)", async () => {
   const { target, adapter } = await start();
   const twin = { ...ma7.inputs, products: [ma7.inputs.products[0]!, ma7.inputs.products[0]!] };
@@ -166,7 +205,6 @@ it("activityCosting rejects a sent result and extra fields with a 400, without A
     body(withProduct({ extra: "1" })),
     body(withActivity({ rate: "1000.00" })),
     body({ products: ma7.inputs.products }),
-    body({ ...ma7.inputs, products: [] }),
   ];
   for (const sent of bodies) expect((await target.send("interpret", sent)).status).toBe(400);
   expect(adapter.calls).toEqual([]);
@@ -179,6 +217,11 @@ it.each([
   ["direct cost", { unitDirectCost: "1000000000000" }, { unitDirectCost: "1000000000000.01" }],
   ["hours ≥ 0", { laborHours: "0" }, { laborHours: "-1" }],
   ["name", { name: "名".repeat(40) }, { name: "名".repeat(41) }],
+  [
+    "name as typed",
+    { name: ` ${"名".repeat(39)} `.padEnd(80) },
+    { name: ` ${"名".repeat(39)}`.padEnd(81) },
+  ],
 ])("activityCosting product %s: N answers, N+1 is a 400 (D900)", async (_name, at, past) => {
   const { target, adapter } = await start();
   expect(await askInterpret(target, body(withProduct(at)))).toMatchObject({ status: "answer" });

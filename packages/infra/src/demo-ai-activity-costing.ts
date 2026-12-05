@@ -7,19 +7,16 @@ type Figures = Extract<ActivityCostingContext["result"], { status: "value" }>;
 type Product = Figures["products"][number];
 type Verdict = Extract<Product["traditional"], { status: "value" }>["verdict"];
 
-const verdicts: Record<DemoLanguage, Record<Verdict, (name: string) => string>> = {
-  zh: {
-    undercosted: (name) => `传统法低估 ${name}`,
-    overcosted: (name) => `传统法高估 ${name}`,
-    even: (name) => `${name} 两种方法持平`,
-  },
+const verdicts: Record<DemoLanguage, Record<Verdict, string>> = {
+  zh: { undercosted: "传统法低估", overcosted: "传统法高估", even: "两种方法持平" },
   en: {
-    undercosted: (name) => `the labor-hour method undercosts ${name}`,
-    overcosted: (name) => `the labor-hour method overcosts ${name}`,
-    even: (name) => `both methods give ${name} the same cost`,
+    undercosted: "the labor-hour method undercosts",
+    overcosted: "the labor-hour method overcosts",
+    even: "both methods agree on",
   },
 };
 
+/** One product's two unit costs, its name quoted once so ten 40-character names stay short. */
 function productSentence(language: DemoLanguage, product: Product): string {
   const abc = demoAmount(product.abcUnitCost);
   const { traditional } = product;
@@ -27,21 +24,51 @@ function productSentence(language: DemoLanguage, product: Product): string {
     return language === "zh"
       ? `${product.name} 作业成本法单位成本 ${abc} 元（无直接人工工时，传统法不适用）`
       : `${product.name} costs ${abc} yuan a unit by activities (no labor hours, so no traditional cost)`;
-  const verdict = verdicts[language][traditional.verdict](product.name);
+  const verdict = `${verdicts[language][traditional.verdict]} ${product.name}`;
   const old = demoAmount(traditional.unitCost);
   return language === "zh"
-    ? `${product.name} 作业成本法单位成本 ${abc} 元，传统法 ${old} 元，${verdict}`
-    : `${product.name} costs ${abc} yuan a unit by activities and ${old} yuan by labor hours: ${verdict}`;
+    ? `${verdict}：作业成本法单位成本 ${abc} 元，传统法 ${old} 元`
+    : `${verdict}: ${abc} yuan a unit by activities, ${old} by labor hours`;
 }
 
-function figuresSentence(language: DemoLanguage, figures: Figures): string {
-  const products = figures.products.map((product) => productSentence(language, product));
-  return language === "zh" ? `${products.join("；")}。` : `${products.join("; ")}. `;
+/** Cents as a BigInt, for ordering the two-place differences without Number (D911 ①). */
+const cents = (amount: string) => BigInt(amount.replace(".", ""));
+const difference = ({ traditional }: Product) =>
+  traditional.status === "value" ? cents(traditional.difference) : 0n;
+
+/**
+ * The products the answer names (D933 ⑦): every one when there are two at most, else the most
+ * undercosted and the most overcosted (or the first when no product has a traditional cost).
+ */
+export function keyProducts(products: readonly Product[]): readonly Product[] {
+  if (products.length <= 2) return products;
+  const [first] = products;
+  if (!first) return [];
+  const pick = (better: (a: bigint, b: bigint) => boolean) =>
+    products.reduce((kept, product) =>
+      better(difference(product), difference(kept)) ? product : kept,
+    );
+  const under = pick((a, b) => a > b);
+  const over = pick((a, b) => a < b);
+  const keys = [under, over].filter((product) => difference(product) !== 0n);
+  return keys.length ? [...new Set(keys)] : [first];
+}
+
+function figuresSentence(language: DemoLanguage, { products }: Figures): string {
+  const named = keyProducts(products);
+  const sentences = named.map((product) => productSentence(language, product));
+  const others = products.length - named.length;
+  if (others)
+    sentences.push(
+      language === "zh" ? `其余 ${others} 种见页面表格` : `${others} more in the table`,
+    );
+  return language === "zh" ? `${sentences.join("；")}。` : `${sentences.join("; ")}. `;
 }
 
 /**
- * FAMA-15 (D923): the demo interpretation of activity-based costing, quoting the context's own
- * unit costs; an invalid result has no figures, so only the general explanation is given.
+ * FAMA-15 (D923, D933 ⑦): the demo interpretation of activity-based costing, quoting the context's
+ * own unit costs; within 1,200 characters for any valid input. An invalid result has no figures,
+ * so only the general explanation is given.
  */
 export function demoActivityCosting({ result }: Pick<ActivityCostingContext, "result">): Script {
   const filled = (language: DemoLanguage) =>
@@ -53,7 +80,7 @@ export function demoActivityCosting({ result }: Pick<ActivityCostingContext, "re
         "管理会计原理：成本因果关系——制造费用应按引起它的作业动因分配给产品，分配基础与成本动因不一致时，产品成本会被扭曲，进而影响定价与产品组合决策。",
     },
     en: {
-      text: `Demo interpretation: this is a demo template with only these numbers filled in, not a real analysis. ${filled("en")}Activity-based costing allocates overhead by each activity's driver, while the traditional method uses one labor-hour rate; batch activities such as setups and inspections are used heavily by small-batch products that need few labor hours, so the traditional method undercosts them.`,
+      text: `Demo interpretation: a demo template with these numbers filled in, not a real analysis. ${filled("en")}Activity-based costing allocates overhead by each activity's driver; the traditional method uses one labor-hour rate, so small-batch products with many setups and inspections but few labor hours are undercosted.`,
       principles:
         "Management accounting principles: cause and effect — overhead should follow the activity drivers that cause it; when the allocation base does not match the cost driver, product costs are distorted and so are pricing and product-mix decisions.",
     },

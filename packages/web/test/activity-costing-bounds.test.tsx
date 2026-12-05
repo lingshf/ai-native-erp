@@ -36,6 +36,12 @@ const boundaries: readonly [string, string, string, string][] = [
   ["A（标准款）：直接人工工时", "1000000000", "1000000000.000001", issue("too_large")],
   ["生产准备：作业", name40, `${name40}名`, issue("invalid_name")],
   ["生产准备：成本动因", name40, `${name40}名`, issue("invalid_name")],
+  [
+    "生产准备：成本动因",
+    ` ${"名".repeat(39)}`.padEnd(80),
+    ` ${"名".repeat(39)}`.padEnd(81),
+    issue("invalid_name"),
+  ],
   ["生产准备：作业成本", "1000000000000", "1000000000000.01", issue("too_large")],
   ["生产准备：作业成本", "0", "-0.01", issue("invalid_decimal")],
   ["生产准备：A（标准款）动因量", "0", "-1", issue("invalid_decimal")],
