@@ -969,3 +969,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D937 | 表 | FAMA-17 分步法（MA-8）：① 只做计算器，新路由 `/management/process-costing`，… | [design/tasks/S41.md:59](tasks/S41.md) |
 | D938 | 表 | FAMA-16..17 共同规则：沿用 D924——样例在 `core/src/textbook/` 各加一个文件并只追… | [design/tasks/S41.md:60](tasks/S41.md) |
 | D939 | 表 | FLAKE-12：① 目标是结构性的：在新线程中加载 `workers/entry.ts` 与 `workers/mig`… | [design/tasks/S41.md:61](tasks/S41.md) |
+| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:62](tasks/S41.md) |
