@@ -27,7 +27,7 @@
 
 ### Changed
 
-- **启动更快**（FLAKE-11，D925、D930–D932，[#663](https://github.com/lingshf/ai-native-erp/pull/663)）：写入与读取 worker 并发启动，Kysely 换成仓库内的 `SqliteHandle`（`sqlite-handle.ts` 134 行含空行，锁与事务语义不变）。执行器启动约 2.8 s → 约 1.0 s；单 worker 约 1.38 s → 约 0.94 s；worker 加载的模块 672 → 426（本地 Windows 测量，#663 正文未记录测量 SHA）。测试超时仍是 10,000 ms，没有放宽。FLAKE-11 起因是 MA-3 样例测试在并行分片中超时；后续候选：让 worker 与迁移路径不再加载 zod 与契约总入口（约 120 个文件）。
+- **启动更快**（FLAKE-11，D925、D930–D932，[#663](https://github.com/lingshf/ai-native-erp/pull/663)）：写入与读取 worker 并发启动，Kysely 换成仓库内的 `SqliteHandle`（`sqlite-handle.ts` 134 行含空行，锁与事务语义不变）。应用启动略快（定性说明：#663 的耗时数字没有固定的测量 head，且只测了写 worker，所以不在此给出）；worker 加载的模块 672 → 426。测试超时仍是 10,000 ms，没有放宽。FLAKE-11 起因是 MA-3 样例测试在并行分片中超时；后续候选：让 worker 与迁移路径不再加载 zod 与契约总入口（约 120 个文件）。
 - 两个取整工具 `fixed` / `roundedUnits` 从 `capital-budgeting-exact.ts` 移到新的 `contracts/exact-decimal.ts`（内部重构，行为不变）。
 
 ### Fixed
@@ -57,7 +57,7 @@
 | MA-7 新路由 | 17,237 B | ≤ 20,480 B | #665 | 同上 |
 | MA-7 解读面板 | +213 B | ≤ +400 B | #665 | 同上 |
 | FA-5 与 MA-7 累计：解读面板 / 首屏 | +325 B（≤ +550 B）/ +137 B | 见 #665 | #665 | e5d23b5 → 3f0d4e2，run 47481197270（ea8e5b3 只改 CSS） |
-| FLAKE-11 启动耗时 | 约 2.8 s → 约 1.0 s；单 worker 约 1.38 s → 约 0.94 s | 无 | #663 | 本地 Windows 测量，正文未记录 SHA / run；模块数 672 → 426 |
+| FLAKE-11 worker 模块数 | 672 → 426（计数，不是耗时） | 无 | #663 | #663 正文的前后对照；启动耗时没有固定测量 head，本说明不给耗时数字 |
 
 测试数量不在此列：#665 初版报告的 81 个新测试在最终 head 又有增加，本说明不引用；以各 PR 的 CI 为准。
 ### Docs / Design
