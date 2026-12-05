@@ -13,7 +13,7 @@ export interface DemoSettlementIntentScript {
 export const demoSettlementIntentScripts: readonly DemoTradeIntentScript[] = [
   {
     match:
-      /(?:保存|过账|冲销|撤销|取消|反)核销|(?:冲销|撤销|取消).*(?:付款|收款|收到|核销)|\b(?:save|post|reverse|cancel|undo)\b.*\bsettlement|\b(?:reverse|cancel|undo)\b.*\b(?:pay(?:ment)?|paid|receipt|receiv(?:e|ed))\b/iu,
+      /(?:保存|过账|冲销|撤销|取消|反)核销|(?:保存|过账|冲销|撤销|取消).*(?:付款|收款|收到|核销)|\b(?:save|post|reverse|cancel|undo)\b.*\bsettlement|\b(?:save|post|reverse|cancel|undo)\b.*\b(?:pay(?:ment)?|paid|receipt|receiv(?:e|ed))\b/iu,
     kind: "redirect",
     reason: "settlementWorkflow",
   },

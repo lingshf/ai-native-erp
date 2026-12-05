@@ -136,6 +136,10 @@ it("AC5 redirects saving, posting or reversing a settlement with no read", async
     ["Save the settlement", "en"],
     ["Reverse the settlement", "en"],
     ["Reverse the settlement: received 500 from customer C", "en"],
+    ["保存这笔收款 500", "zh"],
+    ["过账这笔付款 500", "zh"],
+    ["Post this receipt for 500", "en"],
+    ["Save this payment for 500", "en"],
   ] as const)
     expect(await askIntent(target, intentBody(prompt)), prompt).toEqual({
       status: "unsupported",
