@@ -38,6 +38,26 @@ const group = (reportGroup: string, opening: number, activity: number, closing: 
   activity,
   closing,
 });
+const notApplicable = { status: "notApplicable", reason: "nonPositiveDenominator" } as const;
+const value = (numerator: string, denominator: string, display: string) =>
+  ({ status: "value", numerator, denominator, display }) as const;
+// FAMA-14 (§2.1 FAMA-14 row, D922): average assets (5,000.00 + 2,000.00) ÷ 2 = 3,500.00 = average
+// equity; no liabilities, inventory or receivables; FEB has no revenue, so the margins and DuPont
+// are not applicable, and turnover is 0.00 ÷ 3,500.00.
+const ratios = {
+  currentRatio: notApplicable,
+  quickRatio: notApplicable,
+  debtRatio: value("0.00", "2000.00", "0.00%"),
+  grossMargin: notApplicable,
+  netMargin: notApplicable,
+  returnOnAssets: value("-3000.00", "3500.00", "-85.71%"),
+  returnOnEquity: value("-3000.00", "3500.00", "-85.71%"),
+  inventoryTurnover: notApplicable,
+  receivablesTurnover: notApplicable,
+  assetTurnover: value("0.00", "3500.00", "0.00"),
+  equityMultiplier: value("3500.00", "3500.00", "1.00"),
+  dupont: { status: "notApplicable", reason: "factorNotApplicable", factors: ["netMargin"] },
+};
 /** Hand-written from the §2.1 AI-04 row; minor units at scale 2. Nothing else may be sent. */
 const expected = (teaching: boolean, prompt: string): AiCall => ({
   mode: "interpret",
@@ -61,6 +81,7 @@ const expected = (teaching: boolean, prompt: string): AiCall => ({
       group("sales", 500000, 0, 500000),
     ],
     profit: { month: -300000, previousMonth: 500000 },
+    ratios,
     // FAMA-04 (§2.1 FAMA-04 row): FEB pays 3,000.00 of expense from cash, a one-way outflow.
     cashFlow: {
       operating: { inflow: 0, outflow: 300000 },

@@ -1,0 +1,144 @@
+// FAMA-14 (D922 ⑩) AC3, page level: FA-5's catalogue link opens the ledger reports on the ratios
+// view while the other ten links stay as they were; the view is the last option of the view list;
+// at the post-closing stage its button moves the page to the adjusted stage and shows the ratios.
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { buildReports, withCashFlow, type ReportRow } from "@erp/core/domain";
+import { fa5RatioAnalysis as fa5, textbookCatalogue } from "@erp/core/textbook";
+import { App } from "../src/App.tsx";
+import { json, serve } from "./companies-stub.ts";
+import { companyZh } from "../src/ui/company-labels.ts";
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, "", "/");
+});
+
+const hosts = [
+  { company: "TB03", samples: ["MA-3"], legacy: false },
+  { company: "TB02", samples: ["FA-2", "FA-5"], legacy: false },
+  { company: "TB01", samples: ["FA-1", "FA-3", "MA-4", "FA-4"], legacy: false },
+];
+/** The links every sample had before FAMA-14, written out; only FA-5 is new. */
+const links = {
+  "FA-1": "#/journals?company=TB01",
+  "FA-2": "#/trade-reports?company=TB02",
+  "FA-3": "#/reports?company=TB01",
+  "MA-1": "#/management/cvp?company=TB01&sample=MA-1",
+  "MA-2": "#/management/variance?company=TB01&sample=MA-2",
+  "MA-3": "#/management/segments?company=TB03",
+  "MA-4": "#/management/budget?company=TB01",
+  "FA-4": "#/reports?company=TB01",
+  "MA-5": "#/management/flexible-budget?company=TB01&sample=MA-5",
+  "MA-6": "#/management/capital-budgeting?company=TB01&sample=MA-6",
+  "FA-5": "#/ledger-reports?company=TB02&view=ratios",
+};
+
+it("links FA-5 to the ratios view of its FA-2 company and leaves the other ten links unchanged", async () => {
+  window.history.replaceState(null, "", "/#/companies?company=TB01");
+  const server = serve();
+  const [real] = (await (await server("/api/v1/companies")).json()).items;
+  const samples = textbookCatalogue.map(({ id, title, month, kind, route, view }) => ({
+    ...{ id, title, month, kind, route, steps: 0, references: [] },
+    ...(view && { view }),
+  }));
+  vi.stubGlobal("fetch", (path: string, init?: RequestInit) => {
+    const route = new URL(path, "http://localhost").pathname;
+    if (route === "/api/v1/demo/textbook") return json({ samples, hosts });
+    if (route === "/api/v1/companies")
+      return json({
+        items: [real, ...hosts.map(({ company }) => ({ ...real, code: company, sandbox: true }))],
+        nextCursor: null,
+      });
+    return server(path, init);
+  });
+  render(<App />);
+  const list = await screen.findByRole("table", { name: companyZh["tb.list"] });
+  for (const [id, href] of Object.entries(links)) {
+    const link = await within(list).findByRole("link", { name: `${companyZh["co.open"]} ${id}` });
+    expect(link.getAttribute("href"), id).toBe(href);
+  }
+});
+
+const company = {
+  code: "TB02",
+  name: "Teaching samples TB02",
+  currency: "CNY",
+  scale: 2,
+  year: 2026,
+  closeMode: "monthly-teaching" as const,
+  sandbox: true,
+  revision: 1,
+};
+const categories: Readonly<Record<string, ReportRow["category"]>> = {
+  taxLiabilities: "LIABILITY",
+  sales: "REVENUE",
+  costOfSales: "EXPENSE",
+};
+/** FA-2's adjusted January as one account per report group; credits are negative balances. */
+const rows: ReportRow[] = Object.entries(fa5.groups).map(([reportGroup, amount], index) => {
+  const category = categories[reportGroup] ?? "ASSET";
+  const debitSide = category === "ASSET" || category === "EXPENSE";
+  const closing = Number(amount.replace(".", "")) * (debitSide ? 1 : -1);
+  return {
+    code: String(1000 + index * 100),
+    name: reportGroup,
+    category,
+    reportGroup: reportGroup as ReportRow["reportGroup"],
+    normalSide: debitSide ? "DEBIT" : "CREDIT",
+    purpose: "general",
+    controlModule: null,
+    contraOf: null,
+    manualAllowed: true,
+    active: true,
+    builtin: false,
+    revision: 1,
+    opening: 0,
+    debit: Math.max(closing, 0),
+    credit: Math.max(-closing, 0),
+    closing,
+    yearNet: closing,
+  };
+});
+const report = {
+  ...withCashFlow(buildReports(company, "2026-01", "adjusted", rows), rows, [], {
+    stage: "adjusted",
+    rows,
+  }),
+  watermark: 1,
+  accountRevision: 1,
+};
+
+it("lists the ratios view last and switches a post-closing page to the adjusted ratios", async () => {
+  window.history.replaceState(
+    null,
+    "",
+    "/#/ledger-reports?company=TB02&month=2026-01&stage=postClosing&view=ratios",
+  );
+  const requests: string[] = [];
+  vi.stubGlobal("fetch", async (path: string) => {
+    const url = new URL(path, "http://localhost");
+    requests.push(url.pathname);
+    if (url.pathname === "/api/v1/companies") return json({ items: [company], nextCursor: null });
+    if (url.pathname === "/api/v1/periods")
+      return json({ items: [{ month: "2026-01", status: "open", revision: 1 }], nextCursor: null });
+    if (url.pathname === "/api/v1/reports/balance-sheet") return json(report);
+    return json({}, 404);
+  });
+  render(<App />);
+  const button = await screen.findByRole("button", { name: "切换到调整后" });
+  expect(screen.getByText(/结账后阶段请改看调整后报表/u)).toBeTruthy();
+  expect(requests.filter((path) => path.startsWith("/api/v1/reports/"))).toEqual([]);
+  const select = screen.getByLabelText<HTMLSelectElement>("报表");
+  expect(select.id).toBe("ledger-view");
+  expect(select.tabIndex).toBe(0);
+  expect([...select.options].at(-1)?.textContent).toBe("比率分析");
+  button.focus();
+  fireEvent.click(button);
+  const dupont = await screen.findByRole("table", { name: "杜邦分析" });
+  expect(within(dupont).getAllByRole("row").at(-1)?.textContent).toMatch(/20\.14%$/u);
+  await waitFor(() => expect(window.location.hash).toContain("stage=adjusted"));
+  expect(window.location.hash).toContain("view=ratios");
+  expect(requests).toContain("/api/v1/reports/balance-sheet");
+});

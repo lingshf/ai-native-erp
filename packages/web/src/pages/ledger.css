@@ -124,3 +124,16 @@
 .ledger-page .cash-flow-indirect th[scope="row"] {
   white-space: normal;
 }
+/* FAMA-14 ratio analysis: the ratio name and its formula wrap so the numerator, denominator and
+   result columns stay on screen at 390 px without sideways scrolling. */
+.ledger-page .ratio-analysis th[scope="row"] {
+  white-space: normal;
+}
+.ledger-page .ratio-analysis :is(th, td) {
+  padding-inline: var(--space-2);
+}
+.ratio-formula {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

@@ -1,10 +1,5 @@
-import {
-  discounted,
-  npvNumerator,
-  roundedUnits,
-  fixed,
-  type ExactRate,
-} from "./capital-budgeting-exact.ts";
+import { discounted, npvNumerator, type ExactRate } from "./capital-budgeting-exact.ts";
+import { fixed, roundedUnits } from "./exact-decimal.ts";
 
 // FAMA-13 (D904 ③): the internal rate of return has three outcomes and is never a stand-in zero.
 // Only a series (−investment, CF₁..CFₙ) that changes sign exactly once has one root in (−100%, ∞);

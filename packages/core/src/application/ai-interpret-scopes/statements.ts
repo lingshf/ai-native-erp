@@ -4,6 +4,11 @@ import {
   type IndirectCashFlow,
   type TrialStage,
 } from "@erp/core/domain";
+import { financialRatios } from "@erp/core/contracts/financial-ratios";
+import {
+  type FinancialRatiosContext,
+  financialRatiosContext,
+} from "@erp/core/contracts/financial-ratios-context";
 import type { MasterDataRepository } from "../master-data.ts";
 import { stageProfit, stageReport } from "../reports.ts";
 import type { AiInterpretRequest } from "./index.ts";
@@ -13,7 +18,8 @@ import type { AiInterpretRequest } from "./index.ts";
  * integer minor units of the company currency. Never account rows, journals or parties. FAMA-04
  * (D843) adds the three cash flow classes' inflow and outflow totals and the unclassified count only.
  * FAMA-11 (D902) adds the indirect reconciliation: its parts and the working capital change per
- * report group, never per account.
+ * report group, never per account. FAMA-14 (D922) adds the 11 ratios and the DuPont block as
+ * display strings, recomputed here from the same groups; null in the post-closing stage.
  */
 export interface StatementsContext {
   readonly scope: "statements";
@@ -43,6 +49,7 @@ export interface StatementsContext {
     readonly unclassifiedCount: number;
     readonly indirect: IndirectCashFlow;
   };
+  readonly ratios: FinancialRatiosContext | null;
 }
 type CashFlowTotals = { readonly inflow: number; readonly outflow: number };
 
@@ -108,5 +115,16 @@ export async function readStatementsContext(
       unclassifiedCount: report.cashFlow.unclassified.count,
       indirect: indirectContext(report.cashFlow.indirect),
     },
+    ratios:
+      stage === "postClosing"
+        ? null
+        : financialRatiosContext(
+            financialRatios({
+              groups: report.groups,
+              revenue: report.income.month.revenue,
+              profit: report.income.month.profit,
+              scale: owner.scale,
+            }),
+          ),
   };
 }

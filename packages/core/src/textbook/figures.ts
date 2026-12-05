@@ -1,6 +1,7 @@
 // FAMA-09 (D880): the hand-calculated numbers each sample's ✦ explanation quotes, picked from
 // the sample files' constants. Pure functions, shared by the `scenario` scope and the tests.
 import type { fa4IndirectCashFlow } from "./fa4-indirect-cash-flow.ts";
+import type { RatioAnalysisScenario } from "./fa5-ratio-analysis.ts";
 import type { BudgetScenario } from "./ma4-budget.ts";
 import type { FlexibleBudgetScenario } from "./ma5-flexible-budget.ts";
 import type { CapitalBudgetingScenario } from "./ma6-capital-budgeting.ts";
@@ -131,4 +132,13 @@ export function ma5Figures({ expected }: FlexibleBudgetScenario): TextbookFigure
 export function ma6Figures({ expected }: CapitalBudgetingScenario): TextbookFigure[] {
   const { presentValueTotal, npv, profitabilityIndex, payback, discountedPayback, irr } = expected;
   return listed({ presentValueTotal, npv, profitabilityIndex, payback, discountedPayback, irr });
+}
+
+/** FA-5: each ratio's display value and the DuPont product. */
+export function fa5Figures({ expected }: RatioAnalysisScenario): TextbookFigure[] {
+  const { ratios, dupont } = expected;
+  return listed({
+    ...Object.fromEntries(Object.entries(ratios).map(([key, { display }]) => [key, display])),
+    dupontProduct: dupont.product,
+  });
 }

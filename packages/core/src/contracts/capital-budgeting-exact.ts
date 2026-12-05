@@ -1,7 +1,7 @@
 // FAMA-13 (D904 ①): the exact layer of MA-6. Amounts are BigInt cents and a rate is the exact
 // fraction numerator ÷ denominator, so every present value shares the common denominator
 // (denominator + numerator)ⁿ and sums, comparisons and signs are exact. Nothing is rounded here
-// except by `roundedUnits`, which the display layer calls once per shown value.
+// except by `roundedUnits` (exact-decimal.ts), which the display layer calls once per shown value.
 
 /** A rate r = numerator ÷ denominator, with a positive denominator and r > −1. */
 export interface ExactRate {
@@ -51,22 +51,4 @@ export const sum = (values: readonly bigint[]) =>
 /** The net present value in cents as numerator ÷ the common denominator. */
 export function npvNumerator(investment: bigint, present: Discounted): bigint {
   return sum(present.numerators) - investment * present.denominator;
-}
-
-/** `numerator / denominator` as a whole number of units, rounded half away from zero. */
-export function roundedUnits(numerator: bigint, denominator: bigint): bigint {
-  const negative = numerator < 0n !== denominator < 0n;
-  const n = numerator < 0n ? -numerator : numerator;
-  const d = denominator < 0n ? -denominator : denominator;
-  const units = (n * 2n + d) / (d * 2n);
-  return negative ? -units : units;
-}
-
-/** Whole units of 10^-places as a decimal string; zero never shows a minus sign. */
-export function fixed(units: bigint, places: number): string {
-  const sign = units < 0n ? "-" : "";
-  const size = units < 0n ? -units : units;
-  const scale = 10n ** BigInt(places);
-  const fraction = String(size % scale).padStart(places, "0");
-  return `${sign}${size / scale}${places ? `.${fraction}` : ""}`;
 }

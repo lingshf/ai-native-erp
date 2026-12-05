@@ -1,15 +1,14 @@
 import type { CapitalBudgetInputs } from "./capital-budgeting.ts";
 import {
   discounted,
-  fixed,
   npvNumerator,
   percentRate,
-  roundedUnits,
   scaled,
   sum,
   type Discounted,
   type ExactRate,
 } from "./capital-budgeting-exact.ts";
+import { fixed, roundedUnits } from "./exact-decimal.ts";
 import { internalRateOfReturn, type CapitalBudgetIrr } from "./capital-budgeting-irr.ts";
 
 // FAMA-13 (D904 ①): the display layer of MA-6. Every value below is its exact value rounded once:

@@ -343,5 +343,11 @@
   "packages/infra/test/scenarios/textbook/ma6-capital-budgeting.test.ts": 3,
   "packages/web/test/capital-budgeting.test.tsx": 4600,
   "packages/core/test/domain/cash-flow-indirect.test.ts": 400,
-  "packages/infra/test/scenarios/textbook/fa4-indirect-cash-flow.test.ts": 3000
+  "packages/infra/test/scenarios/textbook/fa4-indirect-cash-flow.test.ts": 3000,
+  "packages/core/test/application/financial-ratios.test.ts": 30,
+  "packages/infra/test/demo-ai-statements-ratios.test.ts": 20,
+  "packages/infra/test/http/ai-interpret-statements-ratios.test.ts": 3000,
+  "packages/infra/test/scenarios/textbook/fa5-ratio-analysis.test.ts": 7000,
+  "packages/web/test/ledger-ratio-analysis-page.test.tsx": 3500,
+  "packages/web/test/ledger-ratio-analysis.test.tsx": 1500
 }

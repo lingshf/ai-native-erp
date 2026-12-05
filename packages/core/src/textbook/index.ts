@@ -59,3 +59,9 @@ export {
   ma6CapitalBudgeting,
   type CapitalBudgetingScenario,
 } from "./ma6-capital-budgeting.ts";
+export {
+  fa5DupontFixture,
+  fa5RatioAnalysis,
+  type RatioAnalysisScenario,
+  type RatioExpectation,
+} from "./fa5-ratio-analysis.ts";
