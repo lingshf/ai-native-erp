@@ -1,0 +1,3 @@
+run-v0.27.0.ps1  git-blob=1d4562f1c11552ca37801233da6006c4530f1c6c  sha256(LF blob content)=c214a3d2a8a160106cb1c6d93d73d67f74d56c9b6ad0f049bc61c953657fcca4
+capture-v0.27.0.mjs  git-blob=65c40c438ff66de9c1d07ab917fb95d12d14c95c  sha256(LF blob content)=0d23cdc11e014cacf25ce42baed67ea08290d0b5e97466985218dfc10788ed49
+(git blob SHA 取自 git rev-parse HEAD:<path>；SHA-256 为 blob 内容（LF）的哈希，不是 Windows 工作区 CRLF 文件的哈希。)

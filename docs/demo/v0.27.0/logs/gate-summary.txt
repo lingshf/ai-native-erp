@@ -1,0 +1,7 @@
+gate-snapshot 汇总（脱敏：已去掉其他会话的进程标识、路径与命令行，原始 TSV 不入库）
+命令：scripts\slot\gate-snapshot.ps1 -Ports "4453,4173" -Once
+结果：snapshots=1 rows=18 errors=0 timedOut=false exit=0
+快照时间：2026-12-04 17:16:27（-08:00，单次；没有连续快照）
+行构成（共 18 行）：node=7、ancestor=9、listen=2
+监听行：端口 4453 一行、端口 4173 一行（均为端口查询项；本表不含进程归属）
+另一会话的 Vitest：4 个 vitest 的 node 进程在快照中，创建时间 17:16:14–17:16:16，仍在运行；runner 17:16:29 开始

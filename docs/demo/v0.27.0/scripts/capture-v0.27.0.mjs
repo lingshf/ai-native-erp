@@ -34,6 +34,8 @@ const L = {
   sample6: { zh: "载入教学样例 MA-6", en: "Load teaching sample MA-6" },
   explain5: { zh: "让 AI 解读这些差异", en: "Ask AI to interpret these variances" },
   explain6: { zh: "让 AI 解读这项投资", en: "Ask AI to interpret this investment" },
+  explain: { zh: "讲解这个例子", en: "Explain this example" },
+  supplement: { zh: "补充资料：将净利润调节为经营活动现金流量", en: "Supplementary note: reconciling net income to operating cash flow" },
   interpret: { zh: "AI 解读", en: "AI interpret" },
   interpretSend: { zh: "生成演示解读", en: "Run demo interpretation" },
   budgetTable: { zh: "弹性预算对比", en: "Flexible budget comparison" },
@@ -112,10 +114,13 @@ async function catalogueTen({ page, combo, tag }) {
   const rows = await table.locator("tbody tr").count();
   log.push({ step: `${tag} catalogue rows`, rows });
   must(rows === 10, `${tag} catalogue rows ${rows}, expected 10`);
-  await openInterpret(page, combo);
+  await page.getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") }).first().click();
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
+  // The 10-row catalogue is about 1,110 px tall: this scene alone uses a taller viewport.
+  await page.setViewportSize({ width: WIDTH, height: 1300 });
   await table.scrollIntoViewIfNeeded();
   const box = await table.boundingBox();
-  must(box && box.y >= 0 && box.y + box.height <= HEIGHT, `${tag} catalogue outside the viewport: ${JSON.stringify(box)}`);
+  must(box && box.y >= 0 && box.y + box.height <= page.viewportSize().height, `${tag} catalogue outside the viewport: ${JSON.stringify(box)}`);
   await shoot(page, combo, `01-catalogue-10-${tag}`, { keepScroll: true });
 }
 
@@ -159,7 +164,8 @@ async function fa4Indirect({ page, combo, tag }) {
   await openInterpret(page, combo);
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
-  await shoot(page, combo, `04-fa4-indirect-${tag}`);
+  await page.getByText(L.supplement[combo.lang]).first().evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await shoot(page, combo, `04-fa4-indirect-${tag}`, { keepScroll: true });
 }
 
 async function paymentCandidate({ page, combo, tag }) {
@@ -245,7 +251,7 @@ async function shoot(page, combo, name, opts = {}) {
         return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden" &&
           r.top >= 0 && r.left >= 0 && r.bottom <= size.h && r.right <= size.w;
       }),
-    { w: WIDTH, h: HEIGHT },
+    { w: WIDTH, h: page.viewportSize().height },
   );
   must(badgeVisible, `${name}: no demo-AI badge inside the viewport`);
   const loading = await page.getByText(/正在加载|Loading/u).count();
