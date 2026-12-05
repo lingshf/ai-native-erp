@@ -1,0 +1,38 @@
+# v0.27.0 Demo 实跑记录
+
+状态：**正式单次 capture 通过，有偏差**（不是“标准流程全部通过”）。协调者尚未对本次偏差下决定；以下偏差如实记录，待协调者决定。
+
+## 1. SHA 角色
+- Demo app SHA：`dfba669f0e1162ea6399d0c0853c7cf5513635dc`（#657 的 squash 提交，也是 v0.27.0 的 tag 目标，D21）。
+- 脚本来源：本 PR（见 §8 偏差 1）。`run-v0.27.0.ps1` blob `1d4562f1c11552ca37801233da6006c4530f1c6c`（与 dfba669 相同）；`capture-v0.27.0.mjs` blob `65c40c438ff66de9c1d07ab917fb95d12d14c95c`（dfba669 上为 `f3c19799c929a9082c7b50fb35ecde1f7506f937`）。
+- 完整 SHA-256：run `C214A3D2A8A160106CB1C6D93D73D67F74D56C9B6AD0F049BC61C953657FCCA4`；capture `0D23CDC11E014CACF25CE42BAED67EA08290D0B5E97466985218DFC10788ED49`。
+
+## 2. 授权与时段
+D442 时段，协调者授权。应用端口 4453（非 4173）；演示账套为临时 `%TEMP%\erp-demo-<guid>`，不碰 4173、真实旧账与 `.bak`。
+
+## 3. 命令与结果
+1. `scripts\demo\fetch-deps.ps1 -Worktree demo27-app -Run 47459287434`（Windows 依赖包来自 workflow `demo-deps-windows.yml` 对 dfba669 的运行）：退出 0，见 `logs/fetch-deps.log`。
+2. `scripts\slot\gate-snapshot.ps1 -Ports "4453,4173" -Once`：`rows=18 errors=0`（快照含其他会话进程信息，不入库）。
+3. 正式 capture（在 app 树内执行，输出重定向到 `logs/run-formal.log`）：`run-v0.27.0.ps1 -Shots <shots> -Port 4453`，runner 退出码 0；`capture exit 0`、`demo-account removed (try 1)`、`port 4453 released`。
+
+## 4. 场景（14 张，全部在截图中可见演示 AI 标识；`badgeVisible=true`）
+01 目录 10 项（1440×1300，不裁切）；02 弹性预算；03 资本预算；04 FA-4 间接费用补充表；05 付款候选；06 教学关闭；07 提问后焦点落在回答上（键盘 Enter）。每个场景中文（红）与英文（绿）各一张，`capture-log.json` 记录语言、主题、教学开关。
+
+## 5. 未覆盖
+无录像；上版遗留五项（盘点候选与填入、外币已实现损益分列、汇率重估解读、赊销发票、首页“需要关注”）仍留给下个 Demo。
+
+## 6. 写入与归属
+Capture 通过 UI 生成教学样例，会写入演示账套（非只读）；税相关 POST 与两张采购发票由 runner 预置。写入仅限本次临时账套，runner 结束时已删除。
+
+## 7. 清理
+runner 日志显示账套第 1 次即删除、端口已释放。`demo27-app` 树在评审后清理。
+
+## 8. 偏差（如实）
+1. **脚本不是 dfba669 上的冻结版**：capture 脚本在同一 app 树、同一端口 4452 的 5 次非证据预验证中修了 5 处（目录“讲解这个例子”按钮、01 视口 1300 高度、04 滚动到补充表标题、标签、07 焦点断言）。修正后的脚本随本 PR 入库；正式跑使用修正后的版本，脚本在正式跑途中没有改动。
+2. **时段内预验证运行**：正式跑之前在时段内跑了 5 次干跑（端口 4452，日志仅本地，不作证据）。
+3. 正式跑端口为 4453，与预验证不同；未使用 slot-run。
+4. 正式 capture 没有重试，没有中途改脚本。
+
+## 9. 证据清单（SHA-256）
+- 14 张 PNG 与 `capture-log.json`、`logs/*` 的 SHA-256：见 `evidence-sha256.txt`。
+- 日志已脱敏：用户目录 → `<user-home>`，用户名 → `<user>`，工作树 → `<app-tree>` / `<tool-tree>` / `<worktrees>`。
