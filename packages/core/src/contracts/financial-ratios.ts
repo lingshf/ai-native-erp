@@ -1,11 +1,11 @@
-import { z } from "zod";
-import { fixed, roundedUnits } from "./capital-budgeting-exact.ts";
+import { fixed, roundedUnits } from "./exact-decimal.ts";
 
 // FAMA-14 (D922): financial statement analysis (FA-5). A subpath export of its own (D814): the
 // ledger reports page calculates in the browser from the balance sheet response, and the
 // `statements` interpret scope recomputes on the server with the same code (D903 ① precedent).
 // Every amount is an exact rational of minor units; only the display strings are rounded, each
-// once, half away from zero (D904 ①).
+// once, half away from zero (D904 ①). The interpret context schema is in
+// financial-ratios-context.ts (D926 ①), which the browser never imports.
 
 /** One report group as the report carries it, in minor units, positive on its normal side. */
 export interface RatioGroup {
@@ -187,54 +187,4 @@ export function financialRatios(inputs: RatioInputs): FinancialRatios {
     }),
   ) as Record<RatioKey, Ratio>;
   return { ...ratios, dupont: dupont(ratios) };
-}
-
-const shown = z.string().min(1).max(40);
-const ratioSchema = z.discriminatedUnion("status", [
-  z.strictObject({
-    status: z.literal("value"),
-    numerator: shown,
-    denominator: shown,
-    display: shown,
-  }),
-  z.strictObject({
-    status: z.literal("notApplicable"),
-    reason: z.literal("nonPositiveDenominator"),
-  }),
-]);
-const dupontSchema = z.discriminatedUnion("status", [
-  z.strictObject({
-    status: z.literal("value"),
-    netMargin: shown,
-    assetTurnover: shown,
-    equityMultiplier: shown,
-    product: shown,
-  }),
-  z.strictObject({
-    status: z.literal("notApplicable"),
-    reason: z.literal("factorNotApplicable"),
-    factors: z.array(z.enum(dupontFactors)).min(1).max(3),
-  }),
-]);
-/** The `statements` context's `ratios` key (D922 ⑦): a fixed strict object, no lists to cut. */
-export const financialRatiosContextSchema = z.strictObject({
-  ...(Object.fromEntries(ratioKeys.map((key) => [key, ratioSchema])) as Record<
-    RatioKey,
-    typeof ratioSchema
-  >),
-  dupont: dupontSchema,
-});
-export type FinancialRatiosContext = z.infer<typeof financialRatiosContextSchema>;
-
-/** The ratios as the interpret context sends them: display strings only, no exact values. */
-export function financialRatiosContext(ratios: FinancialRatios): FinancialRatiosContext {
-  const strip = (item: Ratio | Dupont) => {
-    if (item.status !== "value") return item;
-    const { exact: _, ...shown } = item;
-    return shown;
-  };
-  return financialRatiosContextSchema.parse({
-    ...Object.fromEntries(ratioKeys.map((key) => [key, strip(ratios[key])])),
-    dupont: strip(ratios.dupont),
-  });
 }

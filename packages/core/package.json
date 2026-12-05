@@ -35,6 +35,7 @@
     "./contracts/ai-interpret-request": "./src/contracts/ai-interpret-request.ts",
     "./contracts/capital-budgeting": "./src/contracts/capital-budgeting.ts",
     "./contracts/financial-ratios": "./src/contracts/financial-ratios.ts",
+    "./contracts/financial-ratios-context": "./src/contracts/financial-ratios-context.ts",
     "./contracts/insights": "./src/contracts/insights.ts",
     "./contracts/period-close": "./src/contracts/period-close.ts",
     "./contracts/close-checklist": "./src/contracts/close-checklist.ts",

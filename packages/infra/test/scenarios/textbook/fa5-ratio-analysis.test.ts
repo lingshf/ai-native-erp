@@ -2,7 +2,8 @@
 // company through the public HTTP API, its report groups equal FA-5's hand-calculated constants
 // and the ratios calculated from the response equal FA-5's expected ratios (D841).
 import { expect, it } from "vitest";
-import { financialRatios, financialRatiosContext } from "@erp/core/contracts/financial-ratios";
+import { financialRatios } from "@erp/core/contracts/financial-ratios";
+import { financialRatiosContext } from "@erp/core/contracts/financial-ratios-context";
 import { fa2Merchandising, fa5RatioAnalysis as sample } from "@erp/core/textbook";
 import { minor, startTextbookApi } from "../../support/textbook-http.ts";
 import { setupTradeCompany } from "../../support/textbook-trade.ts";

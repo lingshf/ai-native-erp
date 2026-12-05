@@ -4,11 +4,11 @@ import {
   type IndirectCashFlow,
   type TrialStage,
 } from "@erp/core/domain";
+import { financialRatios } from "@erp/core/contracts/financial-ratios";
 import {
   type FinancialRatiosContext,
-  financialRatios,
   financialRatiosContext,
-} from "@erp/core/contracts/financial-ratios";
+} from "@erp/core/contracts/financial-ratios-context";
 import type { MasterDataRepository } from "../master-data.ts";
 import { stageProfit, stageReport } from "../reports.ts";
 import type { AiInterpretRequest } from "./index.ts";

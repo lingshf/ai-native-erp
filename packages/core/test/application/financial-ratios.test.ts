@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   financialRatios,
-  financialRatiosContext,
-  financialRatiosContextSchema,
   type RatioGroup,
   type RatioInputs,
 } from "@erp/core/contracts/financial-ratios";
+import {
+  financialRatiosContext,
+  financialRatiosContextSchema,
+} from "@erp/core/contracts/financial-ratios-context";
 import { fa5DupontFixture, fa5RatioAnalysis as fa5 } from "@erp/core/textbook";
 
 // FAMA-14 (FA-5, D922): 11 ratios and the DuPont block on exact rationals, rounded once for display.
