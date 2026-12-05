@@ -114,24 +114,13 @@ describe("/api/v1/demo/textbook", () => {
       expect(listed).toMatchObject({ kind: "ledger", route: "/ledger-reports", view: "cash-flow" });
     for (const listed of samples)
       if (listed !== fa5 && !cashFlow.includes(listed)) expect(listed).not.toHaveProperty("view");
-    expect(samples.at(-3)).toMatchObject({
-      id: "MA-7",
-      kind: "calculator",
-      route: "/management/activity-costing",
-      steps: 0,
-    });
-    expect(samples.at(-1)).toMatchObject({
-      id: "MA-8",
-      kind: "calculator",
-      route: "/management/process-costing",
-      steps: 0,
-    });
-    expect(samples.at(-2)).toMatchObject({
-      id: "FA-6",
-      kind: "calculator",
-      route: "/bank-reconciliation",
-      steps: 0,
-    });
+    const tail = [
+      ["MA-7", "/management/activity-costing"],
+      ["FA-6", "/bank-reconciliation"],
+      ["MA-8", "/management/process-costing"],
+    ];
+    for (const [index, [id, route]] of tail.entries())
+      expect(samples.at(index - 3)).toMatchObject({ id, kind: "calculator", route, steps: 0 });
   });
 
   it("after generation, strictly parses all fourteen samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {

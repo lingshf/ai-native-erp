@@ -37,7 +37,7 @@ afterEach(() => {
 
 const { expected } = ma8ProcessCosting;
 
-describe("process costing page (FAMA-17)", () => {
+describe("process costing page: results (FAMA-17)", () => {
   it("keeps the page's MA-8 sample equal to the textbook's", () => {
     expect(ma8Inputs).toEqual(ma8ProcessCosting.inputs);
   });
@@ -97,7 +97,9 @@ describe("process costing page (FAMA-17)", () => {
       language: "en",
     });
   });
+});
 
+describe("process costing page: a method that does not apply (FAMA-17)", () => {
   it("says why FIFO does not apply instead of showing 0, and still lets AI interpret", async () => {
     serve();
     prefer("zh", false, "red");
@@ -128,7 +130,9 @@ describe("process costing page (FAMA-17)", () => {
     expect(rows).toEqual(expectedCells(zh, "zh", ma8NoUnitsCompleted.expected, ["same", "same"]));
     expect(rows[3]?.slice(1, 3)).toEqual(["本月无完工产品，不适用", "本月无完工产品，不适用"]);
   });
+});
 
+describe("process costing page: inputs and errors (FAMA-17)", () => {
   it.each([
     ["unitsCompleted", "1201", "completed_exceeds_available"],
     ["openingUnits", "0", "opening_cost_without_units"],
@@ -177,7 +181,9 @@ describe("process costing page (FAMA-17)", () => {
     fireEvent.click(sample);
     expect(cells(await table(zh))).toEqual(expectedCells(zh, "zh", expected));
   });
+});
 
+describe("process costing page: labels (FAMA-17)", () => {
   it("has a label for every field, issue and reason in both languages", () => {
     expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort());
     const codes: ProcessCostingIssueCode[] = [
