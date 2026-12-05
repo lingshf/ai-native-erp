@@ -9,7 +9,7 @@ import { beforeEach, afterEach, it, expect, vi } from "vitest";
 import { accountsPageSchema, errorSchema, reportSchema } from "@erp/core/contracts";
 import { StorageError } from "@erp/core/application";
 import { createSqliteStorage } from "../../src/storage/index.ts";
-import { SqliteExecutor } from "../../src/workers/executor.ts";
+import { SqliteExecutor, type ExecutorOptions } from "../../src/workers/executor.ts";
 import type { SchedulerEvent } from "../../src/workers/protocol.ts";
 import { createApi } from "../../src/http/index.ts";
 
@@ -133,33 +133,68 @@ it("returns a safe HTTP 503 after writer loss without replay, then rebuilds and 
   expect(accountsPageSchema.parse(await accounts.json()).items).toHaveLength(5);
 }, 15000);
 
+/** Starts an executor while recording every Worker it constructs and listens to. */
+async function createCapturing(options: ExecutorOptions) {
+  const workers = new Set<Worker>();
+  const on = Worker.prototype.on;
+  // Node's own constructor also calls `on`, before a workerData clone can fail; only the
+  // executor subscribes to "message", so that event identifies the workers it owns.
+  const spy = vi.spyOn(Worker.prototype, "on").mockImplementation(function (this: Worker, ...args) {
+    if (args[0] === "message") workers.add(this);
+    return on.apply(this, args);
+  });
+  const ready = events.length;
+  try {
+    const error = await SqliteExecutor.create(options).then(
+      () => undefined,
+      (reason: unknown) => reason,
+    );
+    const readyCount = events.slice(ready).filter((event) => event.event === "ready").length;
+    return { error, workers: [...workers], readyCount };
+  } finally {
+    spy.mockRestore();
+  }
+}
+
 it("stops every started worker and rethrows the writer's startup error (D930)", async () => {
   // Not an ERP file: the writer's schema check fails while the gated readers, which open the
   // file at startup, become ready concurrently.
   const foreign = await mkdtemp(join(tmpdir(), "erp-worker-start-"));
   const filename = join(foreign, "foreign.sqlite");
   new Database(filename).exec("CREATE TABLE t (x)").close();
-  const workers = new Set<Worker>();
-  const on = Worker.prototype.on;
-  const spy = vi.spyOn(Worker.prototype, "on").mockImplementation(function (this: Worker, ...args) {
-    workers.add(this);
-    return on.apply(this, args);
+  const started = await createCapturing({
+    filename,
+    readers: 2,
+    testGate: new SharedArrayBuffer(8),
   });
-  const ready = events.length;
-  try {
-    const start = SqliteExecutor.create({
-      filename,
-      readers: 2,
-      testGate: new SharedArrayBuffer(8),
-    });
-    await expect(start).rejects.toThrow(StorageError);
-    await expect(start).rejects.toMatchObject({ code: "STORAGE_FAILURE" });
-  } finally {
-    spy.mockRestore();
-  }
-  expect(workers.size).toBe(3);
-  expect(events.slice(ready).filter((event) => event.event === "ready")).toHaveLength(2);
-  expect([...workers].map((worker) => worker.threadId)).toEqual([-1, -1, -1]);
+  expect(started.error).toBeInstanceOf(StorageError);
+  expect(started.error).toMatchObject({ code: "STORAGE_FAILURE" });
+  expect(started.workers).toHaveLength(3);
+  expect(started.readyCount).toBe(2);
+  expect(started.workers.map((worker) => worker.threadId)).toEqual([-1, -1, -1]);
   // No reader kept the file open (an open handle makes this fail on Windows).
   await rm(foreign, { recursive: true });
+});
+
+it("stops every started worker when a Worker constructor throws (D930)", async () => {
+  const fresh = await mkdtemp(join(tmpdir(), "erp-worker-start-"));
+  const filename = join(fresh, "ledger.sqlite");
+  const storage = createSqliteStorage({ filename });
+  await storage.migrate().finally(() => storage.close());
+  // The second read is the first reader's workerData: a function cannot be cloned, so
+  // `new Worker` throws synchronously while the writer and the other reader start.
+  let reads = 0;
+  const started = await createCapturing({
+    get filename() {
+      reads += 1;
+      return reads === 2 ? ((() => filename) as unknown as string) : filename;
+    },
+    readers: 2,
+    testGate: new SharedArrayBuffer(8),
+  });
+  expect(started.error).toMatchObject({ name: "DataCloneError" });
+  expect(started.workers).toHaveLength(2);
+  expect(started.readyCount).toBe(2);
+  expect(started.workers.map((worker) => worker.threadId)).toEqual([-1, -1]);
+  await rm(fresh, { recursive: true });
 });
