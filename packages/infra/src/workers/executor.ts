@@ -60,14 +60,14 @@ export class SqliteExecutor implements ApplicationExecutor {
   }
   static async create(options: ExecutorOptions): Promise<SqliteExecutor> {
     const executor = new SqliteExecutor(options);
-    try {
-      await executor.addSlot(true);
-      await Promise.all(Array.from({ length: executor.readers }, () => executor.addSlot(false)));
-      return executor;
-    } catch (error) {
-      await executor.close();
-      throw error;
-    }
+    // FLAKE-11 (D930): the writer (which verifies the schema) and the readers load together;
+    // no job is scheduled before every worker is ready, so readers never see an unverified file.
+    const slots = [true, ...Array<boolean>(executor.readers).fill(false)];
+    const started = await Promise.allSettled(slots.map((writer) => executor.addSlot(writer)));
+    const failure = started.find((result) => result.status === "rejected");
+    if (!failure) return executor;
+    await executor.close().catch(() => {});
+    throw failure.reason;
   }
   private emit(event: SchedulerEvent["event"], job: Job | undefined, slot: Slot) {
     telemetry.publish({

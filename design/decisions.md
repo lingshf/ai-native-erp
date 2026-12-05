@@ -955,3 +955,9 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D923 | 表 | FAMA-15 作业成本法：① 只做计算器，不接入账簿、不生成凭证、不加迁移 | [design/tasks/S40.md:57](tasks/S40.md) |
 | D924 | 表 | FAMA-14..15 共同规则：沿用 D905——样例在 `core/src/textbook/` 各加一个文件并只追… | [design/tasks/S40.md:58](tasks/S40.md) |
 | D925 | 表 | FLAKE-11：① 先给耗时分解与成因（H1–H3 逐条证实或排除） | [design/tasks/S40.md:59](tasks/S40.md) |
+| D926 | 提及 | | [design/tasks/S40.md](tasks/S40.md) |
+| D927 | 无 | | |
+| D928 | 无 | | |
+| D929 | 无 | | |
+| D930 | 表 | FLAKE-11 修法 A：`SqliteExecutor.create` 让写 worker 与读 worker 同时… | [design/tasks/FLAKE-11-ma3-allocation-timeout.md:66](tasks/FLAKE-11-ma3-allocation-timeout.md) |
+| D931 | 表 | C（减轻 worker 模块图，缩短每个 worker 约 1.7 s 的模块加载）登记为后续候选，不放进 FLAKE-… | [design/tasks/FLAKE-11-ma3-allocation-timeout.md:67](tasks/FLAKE-11-ma3-allocation-timeout.md)；[design/tasks/FLAKE-11-ma3-allocation-timeout.md:58](tasks/FLAKE-11-ma3-allocation-timeout.md) |

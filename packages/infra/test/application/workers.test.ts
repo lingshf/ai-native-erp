@@ -3,8 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { channel } from "node:diagnostics_channel";
 import { spawnSync } from "node:child_process";
+import { Worker } from "node:worker_threads";
+import Database from "better-sqlite3";
 import { beforeEach, afterEach, it, expect, vi } from "vitest";
 import { accountsPageSchema, errorSchema, reportSchema } from "@erp/core/contracts";
+import { StorageError } from "@erp/core/application";
 import { createSqliteStorage } from "../../src/storage/index.ts";
 import { SqliteExecutor } from "../../src/workers/executor.ts";
 import type { SchedulerEvent } from "../../src/workers/protocol.ts";
@@ -129,3 +132,34 @@ it("returns a safe HTTP 503 after writer loss without replay, then rebuilds and 
   expect(accounts.status).toBe(200);
   expect(accountsPageSchema.parse(await accounts.json()).items).toHaveLength(5);
 }, 15000);
+
+it("stops every started worker and rethrows the writer's startup error (D930)", async () => {
+  // Not an ERP file: the writer's schema check fails while the gated readers, which open the
+  // file at startup, become ready concurrently.
+  const foreign = await mkdtemp(join(tmpdir(), "erp-worker-start-"));
+  const filename = join(foreign, "foreign.sqlite");
+  new Database(filename).exec("CREATE TABLE t (x)").close();
+  const workers = new Set<Worker>();
+  const on = Worker.prototype.on;
+  const spy = vi.spyOn(Worker.prototype, "on").mockImplementation(function (this: Worker, ...args) {
+    workers.add(this);
+    return on.apply(this, args);
+  });
+  const ready = events.length;
+  try {
+    const start = SqliteExecutor.create({
+      filename,
+      readers: 2,
+      testGate: new SharedArrayBuffer(8),
+    });
+    await expect(start).rejects.toThrow(StorageError);
+    await expect(start).rejects.toMatchObject({ code: "STORAGE_FAILURE" });
+  } finally {
+    spy.mockRestore();
+  }
+  expect(workers.size).toBe(3);
+  expect(events.slice(ready).filter((event) => event.event === "ready")).toHaveLength(2);
+  expect([...workers].map((worker) => worker.threadId)).toEqual([-1, -1, -1]);
+  // No reader kept the file open (an open handle makes this fail on Windows).
+  await rm(foreign, { recursive: true });
+});
