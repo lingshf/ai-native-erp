@@ -80,7 +80,9 @@ export async function walkFa5(
   // FA-5 lands on 比率分析; Home leaves it so the arrow keys choose it again.
   await tabTo(page, view);
   await page.keyboard.press("Home");
-  await expect.poll(() => view.inputValue(), "Home leaves the ratios view").not.toBe("ratios");
+  await expect
+    .poll(() => view.inputValue(), { message: "Home leaves the ratios view" })
+    .not.toBe("ratios");
   await chooseByArrows(page, view, "ratios");
   assert.equal(await view.inputValue(), "ratios", "比率分析 chosen by keyboard");
   // The page opens on the latest month; FA-2 continues into February, so January is chosen.
