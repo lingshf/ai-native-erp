@@ -6,6 +6,7 @@ import { masterRequest, MasterDataFailure } from "../master-data-client.ts";
 import { formatMinor } from "../reports-data.ts";
 import { CashFlowReport, UNCLASSIFIED_ANCHOR } from "./cash-flow-report.tsx";
 import { ErrorBox } from "./error-box.tsx";
+import { RatioAnalysis } from "./ratio-analysis.tsx";
 import { ReportKpis, reportKpis } from "./report-kpis.tsx";
 import {
   AccountTable,
@@ -39,7 +40,9 @@ function useReport({ company, month, stage, view, group, search }: ReportFilters
     staleTime: 0,
     refetchOnMount: "always",
     queryFn: async ({ signal }) => {
-      const report = await masterRequest(`/api/v1/reports/${view}?${search}`, reportSchema, {
+      // FAMA-14 (D922): the server has no `ratios` kind; the view calculates from the balance sheet.
+      const kind = view === "ratios" ? "balance-sheet" : view;
+      const report = await masterRequest(`/api/v1/reports/${kind}?${search}`, reportSchema, {
         signal,
       });
       if (
@@ -110,6 +113,13 @@ export function FinancialReport({
           unclassifiedLink={unclassifiedLink}
           fmt={fmt}
           t={t}
+        />
+      ) : view === "ratios" ? (
+        <RatioAnalysis
+          report={report}
+          scale={company.scale}
+          language={preferences.language}
+          teaching={preferences.teaching}
         />
       ) : view === "reconciliation" ? (
         <ReconciliationReport

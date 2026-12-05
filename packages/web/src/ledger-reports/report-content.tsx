@@ -5,6 +5,7 @@ import { FinancialReport } from "./financial-report.tsx";
 import { ledgerFilters } from "./ledger-query.ts";
 import { LedgerGrid } from "./ledger-grid.tsx";
 import { LedgerSnapshot } from "./ledger-snapshot.tsx";
+import { RatioPostClosing } from "./ratio-analysis.tsx";
 import type { T, View } from "./types.ts";
 
 export function ReportContent({
@@ -19,6 +20,7 @@ export function ReportContent({
   preferences,
   conflict,
   setConflict,
+  onAdjusted,
   t,
 }: {
   ledger: boolean;
@@ -32,6 +34,7 @@ export function ReportContent({
   preferences: Preferences;
   conflict: MasterDataFailure | null;
   setConflict: (error: MasterDataFailure | null) => void;
+  onAdjusted: () => void;
   t: T;
 }) {
   return ledger ? (
@@ -55,6 +58,8 @@ export function ReportContent({
         t={t}
       />
     )
+  ) : view === "ratios" && stage === "postClosing" ? (
+    <RatioPostClosing language={preferences.language} onAdjusted={onAdjusted} />
   ) : (
     <FinancialReport
       company={company}

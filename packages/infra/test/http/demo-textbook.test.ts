@@ -73,6 +73,7 @@ describe("/api/v1/demo/textbook", () => {
       "FA-4",
       "MA-5",
       "MA-6",
+      "FA-5",
     ]);
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -84,20 +85,32 @@ describe("/api/v1/demo/textbook", () => {
       references: expect.any(Array),
     });
     expect(samples[0].references).toHaveLength(sample.references.length);
-    expect(samples.at(-1)).toMatchObject({
+    expect(samples.at(-2)).toMatchObject({
       id: "MA-6",
       kind: "calculator",
       route: "/management/capital-budgeting",
       steps: 0,
     });
+    // FAMA-14 (D922 ⑩): only FA-5 carries `view`; every other sample's summary has no such key.
+    expect(samples.at(-1)).toEqual({
+      id: "FA-5",
+      title: expect.any(String),
+      month: "2026-01",
+      kind: "ledger",
+      route: "/ledger-reports",
+      view: "ratios",
+      steps: expect.any(Number),
+      references: expect.any(Array),
+    });
+    for (const listed of samples.slice(0, -1)) expect(listed).not.toHaveProperty("view");
   });
 
-  it("after generation, strictly parses all ten samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
+  it("after generation, strictly parses all eleven samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
     const { call } = await startTextbookApiAt();
     const fa1 = (await call("POST", "/api/v1/demo/textbook", {})).companies[0].company.code;
     const catalogue = textbookCatalogueSchema.parse(await call("GET", "/api/v1/demo/textbook"));
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
-    expect(catalogue.samples).toHaveLength(10);
+    expect(catalogue.samples).toHaveLength(11);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
@@ -110,6 +123,18 @@ describe("/api/v1/demo/textbook", () => {
     expect(parse("/management/flexible-budget")).toBe(true);
     expect(parse("/management/capital-budgeting")).toBe(true);
     expect(parse("/management/flexible")).toBe(false);
+  });
+
+  it("accepts the ledger reports and activity costing routes and only view ratios (FAMA-14, D922 ⑩)", () => {
+    const listed = { id: "FA-5", title: "t", month: "2026-01", kind: "ledger", steps: 0 };
+    const parse = (fields: object) =>
+      textbookSampleSchema.safeParse({ ...listed, references: [], ...fields }).success;
+    expect(parse({ route: "/ledger-reports" })).toBe(true);
+    expect(parse({ route: "/management/activity-costing" })).toBe(true);
+    expect(parse({ route: "/ledger-reports?view=ratios" })).toBe(false);
+    expect(parse({ route: "/ledger-reports", view: "ratios" })).toBe(true);
+    expect(parse({ route: "/ledger-reports", view: "income" })).toBe(false);
+    expect(parse({ route: "/ledger-reports", view: "" })).toBe(false);
   });
 
   it("rejects a query string, a non-JSON body and a non-empty body without creating a company", async () => {

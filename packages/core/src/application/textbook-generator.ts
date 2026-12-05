@@ -25,6 +25,7 @@ export interface TextbookSample {
   readonly month: string;
   readonly kind: TextbookCatalogueEntry["kind"];
   readonly route: TextbookCatalogueEntry["route"];
+  readonly view?: TextbookCatalogueEntry["view"];
   readonly steps: number;
   readonly references: readonly { readonly book: string; readonly chapters: readonly string[] }[];
 }
@@ -43,6 +44,7 @@ const sampleSummary = (sample: TextbookCatalogueEntry): TextbookSample => ({
   month: sample.month,
   kind: sample.kind,
   route: sample.route,
+  ...(sample.view && { view: sample.view }),
   steps: sample.steps.length,
   references: sample.references.map(({ book, chapters }) => ({ book: bookTitle(book), chapters })),
 });

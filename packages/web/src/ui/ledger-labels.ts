@@ -63,6 +63,7 @@ export const ledgerZh = {
     "金额为公司本位币；余额借正贷负。按当前科目配置归类，停用不隐藏历史。利润表为本期及日历年累计；资产负债表保留全部历史未结转损益。点击类别金额 → 科目 → 总账行 → 原凭证。",
   "ledger.snapshot":
     "报表下钻继承 GL 水位和科目配置版本；独立账页固定首屏两者。科目配置变更须显式刷新，新过账行也仅在刷新后显示。",
+  "ledger.ratios": "比率分析",
 } as const;
 export const ledgerEn = {
   "ledger.watermark": "Posting watermark",
@@ -131,4 +132,5 @@ export const ledgerEn = {
     "Company currency; debit-positive signed balances. Current account configuration classifies all history, including inactive accounts. Income is period and calendar YTD; the balance sheet retains all unclosed historical earnings. Select group amount → account → ledger line → original journal.",
   "ledger.snapshot":
     "Report drilldowns inherit both the GL watermark and account configuration revision; standalone pages pin both on their first read. Configuration changes require an explicit refresh, which also includes new postings.",
+  "ledger.ratios": "Ratio analysis",
 } as const satisfies Record<keyof typeof ledgerZh, string>;

@@ -4,6 +4,7 @@ import { fa1ServiceCycle as fa1 } from "./fa1-service-cycle.ts";
 import { fa2Merchandising as fa2 } from "./fa2-merchandising.ts";
 import { fa3CashFlow as fa3 } from "./fa3-cash-flow.ts";
 import { fa4IndirectCashFlow as fa4 } from "./fa4-indirect-cash-flow.ts";
+import { fa5RatioAnalysis as fa5 } from "./fa5-ratio-analysis.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -15,6 +16,7 @@ import {
   fa4Figures,
   ma5Figures,
   ma6Figures,
+  fa5Figures,
 } from "./figures.ts";
 import { ma1Cvp as ma1 } from "./ma1-cvp.ts";
 import { ma2StandardCost as ma2 } from "./ma2-standard-cost.ts";
@@ -35,7 +37,10 @@ export type TextbookRoute =
   | "/management/segments"
   // FAMA-12 (D905 ⑥): MA-5 and MA-6 join at once; FAMA-13 adds only its catalogue entry.
   | "/management/flexible-budget"
-  | "/management/capital-budgeting";
+  | "/management/capital-budgeting"
+  // FAMA-14 (D922 ⑩): FA-5 and MA-7's pages join at once; FAMA-15 adds only its catalogue entry.
+  | "/ledger-reports"
+  | "/management/activity-costing";
 /** The three samples the generator posts, one company each (D880 table). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3";
 export interface TextbookStepSummary {
@@ -50,6 +55,8 @@ export interface TextbookCatalogueEntry {
   /** `ledger` samples live in a company's books; `calculator` samples need no company data. */
   readonly kind: "ledger" | "calculator";
   readonly route: TextbookRoute;
+  /** The page's view to open on; only FA-5 opens the ledger reports' ratios (D922 ⑩). */
+  readonly view?: "ratios";
   /** The posted sample whose company also hosts this one; null for a calculator. */
   readonly host: TextbookHostSample | null;
   readonly steps: readonly TextbookStepSummary[];
@@ -163,6 +170,16 @@ export const textbookCatalogue: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/management/capital-budgeting",
     figures: ma6Figures(ma6),
+  },
+  {
+    ...about(fa5),
+    month: fa2.company.month,
+    kind: "ledger",
+    route: "/ledger-reports",
+    view: "ratios",
+    host: "FA-2",
+    steps: fa2Steps,
+    figures: fa5Figures(fa5),
   },
 ];
 
