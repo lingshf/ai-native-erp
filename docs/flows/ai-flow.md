@@ -189,7 +189,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   A[总账报表 比率分析] --> B[✦ 解读 statements]
-  B --> C[上下文多一个 ratios 块 结账后为空]
+  B --> C[服务端生成 ratios 交给适配器 结账后为 null]
   D[作业成本法页] --> E{输入合规且有结果?}
   E -- 否 --> F[按钮置灰 说明原因]
   E -- 是 --> G[✦ 解读 activityCosting]

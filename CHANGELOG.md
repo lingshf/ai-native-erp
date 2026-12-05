@@ -27,7 +27,7 @@
 
 ### Changed
 
-- **启动更快**（FLAKE-11，D925、D930–D932，[#663](https://github.com/lingshf/ai-native-erp/pull/663)）：写入与读取 worker 并发启动，Kysely 换成仓库内的 `SqliteHandle`（126 行，锁与事务语义不变）。执行器启动约 2.8 s → 约 1.0 s；单 worker 约 1.38 s → 约 0.94 s；worker 加载的模块 672 → 426。测试超时仍是 10,000 ms，没有放宽。FLAKE-11 起因是 MA-3 样例测试在并行分片中超时；后续候选：让 worker 与迁移路径不再加载 zod 与契约总入口（约 120 个文件）。
+- **启动更快**（FLAKE-11，D925、D930–D932，[#663](https://github.com/lingshf/ai-native-erp/pull/663)）：写入与读取 worker 并发启动，Kysely 换成仓库内的 `SqliteHandle`（`sqlite-handle.ts` 134 行含空行，锁与事务语义不变）。执行器启动约 2.8 s → 约 1.0 s；单 worker 约 1.38 s → 约 0.94 s；worker 加载的模块 672 → 426（本地 Windows 测量，#663 正文未记录测量 SHA）。测试超时仍是 10,000 ms，没有放宽。FLAKE-11 起因是 MA-3 样例测试在并行分片中超时；后续候选：让 worker 与迁移路径不再加载 zod 与契约总入口（约 120 个文件）。
 - 两个取整工具 `fixed` / `roundedUnits` 从 `capital-budgeting-exact.ts` 移到新的 `contracts/exact-decimal.ts`（内部重构，行为不变）。
 
 ### Fixed
@@ -38,17 +38,28 @@
 
 本版**包含不兼容变更**。0.x 阶段 minor 版本可以包含不兼容变更（SemVer §4），所以版本号取 0.28.0。契约都是 `z.strictObject`，按旧形状严格解析的客户端会失败。
 
-- **`ai-interpret`**（[#664](https://github.com/lingshf/ai-native-erp/pull/664)、[#665](https://github.com/lingshf/ai-native-erp/pull/665)）：新增范围 `activityCosting`（只含 `inputs`，服务端重算，多余字段返回 400）；`statements` 的解读上下文新增固定键 `ratios`（结账后阶段为 `null`），请求模式不变。旧客户端遇到未知范围按“不支持”处理。
+- **`ai-interpret`**（[#664](https://github.com/lingshf/ai-native-erp/pull/664)、[#665](https://github.com/lingshf/ai-native-erp/pull/665)）：新增范围 `activityCosting`（只含 `inputs`，服务端重算，多余字段返回 400）；浏览器发给 `/ai/interpret` 的请求仍是 `statements` 范围、请求模式不变；服务端额外生成固定键 `ratios` 交给 AI 适配器（结账后阶段为显式 `null`），不是请求或响应的新字段。旧客户端遇到未知范围按“不支持”处理。
 - **`demo-textbook`**：样例模式新增可选字段 `view`（只允许 `"ratios"`）；目录路由枚举新增 `/ledger-reports` 与 `/management/activity-costing`；目录由 10 行增至 12 行（若契约测试按 10 行断言须更新）。
 - **报表**：没有 `reportSchema` 或端点变化，比率视图复用 `balance-sheet` 种类。
 - **依赖与包导出**：移除 `kysely`（直接 `import "kysely"` 的外部代码须自带依赖）；`core` 新增 3 个 `exports` 子路径。
 - 证据：`git diff --stat dfba669 e975f01 -- packages/core/src/contracts` 核对契约文件。没有数据库迁移，已有账套无需操作。
 
-### 测量（取自各 PR 正文，发布准备时没有重新测量）
+### 测量（取自各 PR 正文，发布准备时没有重新测量；不同 base 的数字不可相加）
 
-- 包体积（masked gzip-9）：FA-5 总账报表路由 +3,243 B（D926 ⑦，预算修订为 ≤ +3,300 B，Bundle run 47473068543，base 22a5d1c → head c18c81c）；首屏 +52 B（≤ +64 B）；资本预算路由 +103 B；公司页 +44 B；解读面板 +112 B。MA-7（run 47481469677，base b517af3）：首屏 +85 B（≤ +120 B）、新路由 17,237 B（≤ 20,480 B）、解读面板 +213 B（≤ +400 B）。两者合计（run 47481197270）：解读面板 +325 B、首屏 +137 B。
-- 测试：MA-7 新增 81 个测试；FLAKE-11 新增 7 个存储用例（含 2 个差分用例）。
+均为 Linux `bundle-measure`，masked gzip-9；“预算”是 PR 正文所写限额，不是本版新承诺。
 
+| 项 | 数字 | 预算 | 来源 PR | base → head 与 run |
+| --- | --- | --- | --- | --- |
+| FA-5 总账报表路由 | +3,243 B | ≤ +3,300 B（D926 ⑦ 修订） | #664 | 22a5d1c → c18c81c，run 47473068543 |
+| FA-5 首屏 | +52 B | ≤ +64 B | #664 | 同上 |
+| FA-5 资本预算路由 / 公司页 / 解读面板 | +103 B / +44 B / +112 B | 各见 #664 | #664 | 同上 |
+| MA-7 首屏 | +85 B | ≤ +120 B | #665（FAMA-15 单独） | b517af3 → ea8e5b3，run 47481469677 |
+| MA-7 新路由 | 17,237 B | ≤ 20,480 B | #665 | 同上 |
+| MA-7 解读面板 | +213 B | ≤ +400 B | #665 | 同上 |
+| FA-5 与 MA-7 累计：解读面板 / 首屏 | +325 B（≤ +550 B）/ +137 B | 见 #665 | #665 | e5d23b5 → 3f0d4e2，run 47481197270（ea8e5b3 只改 CSS） |
+| FLAKE-11 启动耗时 | 约 2.8 s → 约 1.0 s；单 worker 约 1.38 s → 约 0.94 s | 无 | #663 | 本地 Windows 测量，正文未记录 SHA / run；模块数 672 → 426 |
+
+测试数量不在此列：#665 初版报告的 81 个新测试在最终 head 又有增加，本说明不引用；以各 PR 的 CI 为准。
 ### Docs / Design
 
 - S40 任务书与决策 D921–D926、D933（[S40](design/tasks/S40.md)）；FLAKE-11 决策 D930–D932（[任务书](design/tasks/FLAKE-11-ma3-allocation-timeout.md)）；v0.27.0 “已发布”横幅、Sprint 评审与回顾（[#661](https://github.com/lingshf/ai-native-erp/pull/661)）、Demo 正式跑证据与 D919（[#659](https://github.com/lingshf/ai-native-erp/pull/659)）、D920（[#660](https://github.com/lingshf/ai-native-erp/pull/660)）。v0.28.0 的 Demo 计划与脚本草稿见 [docs/demo/v0.28.0](docs/demo/v0.28.0/README.md)（**尚未实跑**，需 D442 时段）。
@@ -1076,7 +1087,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/lingshf/ai-native-erp/compare/v0.27.0...v0.28.0
 [0.26.0]: https://github.com/lingshf/ai-native-erp/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/lingshf/ai-native-erp/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/lingshf/ai-native-erp/compare/v0.23.0...v0.24.0
