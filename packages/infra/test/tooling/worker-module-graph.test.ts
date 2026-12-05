@@ -76,24 +76,25 @@ function repoPath(url: string): string {
   return new URL(url).pathname.replace(/^.*?\/packages\//u, "packages/");
 }
 
+function normalize(reply: Graph): Graph {
+  return { ...reply, files: reply.files.map(repoPath), importers: reply.importers.map(repoPath) };
+}
+
+/** Asks every thread started since the last dump for the modules it has loaded so far. */
 async function dumpGraphs(): Promise<Graph[]> {
   const expected = graph.started.splice(0).length;
   const channel = new BroadcastChannel(graph.channel);
+  const replies: Graph[] = [];
+  const done = new Promise<Graph[]>((resolve) => {
+    channel.onmessage = (event) => {
+      const reply = (event as MessageEvent<Graph | "dump">).data;
+      if (reply !== "dump") replies.push(normalize(reply));
+      if (replies.length === expected) resolve(replies);
+    };
+  });
+  channel.postMessage("dump");
   try {
-    return await new Promise<Graph[]>((resolve) => {
-      const replies: Graph[] = [];
-      channel.onmessage = (event) => {
-        const reply = (event as MessageEvent<Graph | "dump">).data;
-        if (reply === "dump") return;
-        replies.push({
-          ...reply,
-          files: reply.files.map(repoPath),
-          importers: reply.importers.map(repoPath),
-        });
-        if (replies.length === expected) resolve(replies);
-      };
-      channel.postMessage("dump");
-    });
+    return await done;
   } finally {
     channel.close();
   }
