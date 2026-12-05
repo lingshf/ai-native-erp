@@ -251,7 +251,18 @@ async function fa5Ratios({ page, combo, tag }) {
   await openInterpret(page, combo);
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
+  // The ratio view refetches after the interpretation lands (en formal run showed Loading... in main, D941 sub-clause):
+  // wait for the table and numbers with no loading text in main, hold that state, then re-check it after the shot.
+  const settled = () => page.waitForFunction(() => {
+    const m = document.querySelector("main")?.innerText ?? "";
+    return !/正在读取|Reading the read-only|Loading|正在加载/u.test(m) && /34\.94/u.test(m) && /20\.14\s?%/u.test(m);
+  }, null, { timeout: WAIT_MS });
+  await settled();
+  await page.waitForTimeout(1500);
+  await settled();
   await shoot(page, combo, `08-fa5-ratios-${tag}`);
+  const after = await page.locator("main").innerText();
+  must(/34\.94/u.test(after) && /20\.14\s?%/u.test(after) && !/正在读取|Reading the read-only|Loading|正在加载/u.test(after), `${tag} FA-5 main was not settled at the shot`);
 }
 
 // MA-7 (#665): the calculator sample. Activity rates 1,000.00 / 200.00 / 10.00; unit cost A 128.00 vs 150.00, B 360.00 vs 250.00.
