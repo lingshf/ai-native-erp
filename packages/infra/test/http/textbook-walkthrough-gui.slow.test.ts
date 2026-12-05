@@ -52,6 +52,7 @@ import {
   interpretFa4,
 } from "../support/textbook-walkthrough-keys.ts";
 import { walkFa5 } from "../support/textbook-walkthrough-fa5.ts";
+import { walkFa6 } from "../support/textbook-walkthrough-fa6.ts";
 import { walkMa5 } from "../support/textbook-walkthrough-ma5.ts";
 import { walkMa6 } from "../support/textbook-walkthrough-ma6.ts";
 import { walkMa7 } from "../support/textbook-walkthrough-ma7.ts";
@@ -98,7 +99,7 @@ function guard() {
   return writes;
 }
 
-test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-2 (zh, red)", async () => {
+test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6, FA-2 (zh, red)", async () => {
   await runCase(options("walkthrough-fa", "zh", "red"), async (page, t) => {
     const writes = guard();
     await teachingOn(page, "zh", "red");
@@ -106,10 +107,10 @@ test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-2 
     const fa1 = hosts["FA-1"];
     await draftFa1(page, t, writes, `${address}/#/journals?company=${fa1}`);
     await expectTheme(page, "red");
-    const reports = `/#/ledger-reports?company=${hosts["FA-3"]}&month=${MONTH}&stage=adjusted`;
-    await interpretFa3(page, writes, `${address}${reports}`);
+    await interpretFa3(page, writes, { address, host: hosts["FA-3"], month: MONTH });
     await interpretFa4(page, writes, { address, host: fa1, month: MONTH });
     await walkFa5(page, writes, { address, host: hosts["FA-2"], month: MONTH });
+    await walkFa6(page, writes, { address, host: hosts["FA-2"] });
     await fillFa2(page, t, writes, hosts["FA-2"]);
   });
 }, 90_000);

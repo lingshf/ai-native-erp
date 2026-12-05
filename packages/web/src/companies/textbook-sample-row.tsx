@@ -7,12 +7,19 @@ import type { Language } from "../ui/index.ts";
 
 export type RowShared = { t: CompanyText; teaching: boolean; language: Language };
 
-/** `?company=<code>` (codes are URL-safe) added to a path, plus `sample=<id>` for a calculator's prefilled deep link and `view=<view>` for a sample that opens on one (FA-5, D922 ⑩). */
-function sampleLink({ route, kind, id, view }: TextbookSampleDto, company: string | undefined) {
+/**
+ * `?company=<code>` (codes are URL-safe) added to a path, plus `sample=<id>` for a calculator's
+ * prefilled deep link, and `view=<view>&month=<month>` for a sample that opens on one view of its
+ * month (FA-5, D922 ⑩; FA-3 and FA-4, D936).
+ */
+function sampleLink(
+  { route, kind, id, view, month }: TextbookSampleDto,
+  company: string | undefined,
+) {
   const query = [
     company && `company=${company}`,
     kind === "calculator" && `sample=${id}`,
-    view && `view=${view}`,
+    view && `view=${view}&month=${month}`,
   ].filter(Boolean);
   return query.length > 0 ? `${route}?${query.join("&")}` : route;
 }
