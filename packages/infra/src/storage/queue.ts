@@ -1,4 +1,4 @@
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 
 interface Waiter {
   readonly grant: (release: () => void) => void;

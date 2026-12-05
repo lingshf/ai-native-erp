@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 
 /** The normalized SQL of one shipped migration file and its SHA-256 checksum. */
 export type MigrationFile = { readonly sql: string; readonly checksum: string };

@@ -1,5 +1,5 @@
-import { StorageError } from "@erp/core/application";
-import type { ContractSchema } from "@erp/core/contracts";
+import { StorageError } from "@erp/core/application/storage";
+import type { ContractSchema } from "@erp/core/contracts/master-data";
 import type { Page, PageQuery } from "@erp/core/domain";
 import type { Row } from "./types.ts";
 export function decoded<T>(schema: ContractSchema<T>, value: unknown): T {

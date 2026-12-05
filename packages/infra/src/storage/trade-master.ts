@@ -1,5 +1,5 @@
 import { StorageError, type TradeRepository } from "@erp/core/application";
-import { tradeConfigSchema } from "@erp/core/contracts";
+import { tradeConfigSchema } from "@erp/core/contracts/trade-master";
 import { productAccount, withProductAccounts } from "@erp/core/domain";
 import type { TradeKind, TradeConfig } from "@erp/core/domain";
 import type { Connection, Row, Parameters } from "./types.ts";

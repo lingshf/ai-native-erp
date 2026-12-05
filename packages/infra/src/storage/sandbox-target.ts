@@ -1,4 +1,4 @@
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import type Database from "better-sqlite3";
 
 /** D842: an import may never write into a sandbox (demo or practice) company. */

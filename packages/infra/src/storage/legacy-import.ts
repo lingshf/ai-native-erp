@@ -19,12 +19,9 @@ import {
   type MasterDataRepository,
   type MasterDataStore,
 } from "@erp/core/application";
-import {
-  accountSchema,
-  companySchema,
-  dimensionConfigSchema,
-  journalDraftSchema,
-} from "@erp/core/contracts";
+import { dimensionConfigSchema } from "@erp/core/contracts/dimensions";
+import { journalDraftSchema } from "@erp/core/contracts/journals";
+import { accountSchema, companySchema } from "@erp/core/contracts/master-data";
 import {
   checkedAccount,
   assertAccountRelationships,

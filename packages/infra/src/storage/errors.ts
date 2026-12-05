@@ -1,4 +1,4 @@
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 
 export function storageError(error: unknown): StorageError {
   if (error instanceof StorageError) return error;

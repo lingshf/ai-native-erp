@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { StorageError, parseLockPlan, parseScope } from "@erp/core/application";
+import { StorageError, parseLockPlan, parseScope } from "@erp/core/application/storage";
 import type {
   CompanyScope,
   LockPlan,
@@ -7,7 +7,7 @@ import type {
   StorageScope,
   StorageWriteSession,
   TransactionOptions,
-} from "@erp/core/application";
+} from "@erp/core/application/storage";
 import { storageError } from "./errors.ts";
 import { inspectSchema, migrateConnection } from "./migrations.ts";
 import { Queue } from "./queue.ts";

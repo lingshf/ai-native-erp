@@ -1,5 +1,5 @@
 import { canonicalJson, type JournalRepository } from "@erp/core/application";
-import { journalReceiptSchema } from "@erp/core/contracts";
+import { journalReceiptSchema } from "@erp/core/contracts/journals";
 import { json } from "./journal-rows.ts";
 import type { Connection } from "./types.ts";
 

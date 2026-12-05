@@ -1,4 +1,4 @@
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import type { Connection } from "./types.ts";
 
 export async function advanceWriteSequence(db: Pick<Connection, "query">): Promise<void> {

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import type { Connection, Row } from "./types.ts";
 
 function stable(value: unknown): unknown {

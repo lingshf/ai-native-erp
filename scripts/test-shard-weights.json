@@ -105,6 +105,7 @@
   "packages/infra/test/tooling/demo-pack-deps.test.ts": 20,
   "packages/infra/test/tooling/r3-dialogs.test.ts": 5817,
   "packages/infra/test/tooling/resolve-ref.test.ts": 300,
+  "packages/infra/test/tooling/worker-module-graph.test.ts": 2000,
   "packages/web/test/App.test.tsx": 1294,
   "packages/web/test/ai-invoice-fill.test.tsx": 1500,
   "packages/infra/test/application/ai-intent-trade.test.ts": 3000,
