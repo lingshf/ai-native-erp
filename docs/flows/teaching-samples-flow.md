@@ -114,3 +114,20 @@ flowchart TD
 ```
 
 一键生成仍是 3 家公司；新增 3 个样例没有增加公司。弹性预算与资本预算见[budget-calculators-flow](budget-calculators-flow.md)，FA-4 见[cash-flow-indirect-flow](cash-flow-indirect-flow.md)。
+
+## 样例目录扩展到 12 行（FAMA-14、15，v0.28.0）
+
+```mermaid
+flowchart TD
+  A[公司页 样例目录 12 行] --> B[账内样例 7 个]
+  A --> C[计算器样例 5 个]
+  B --> D[FA-1 FA-3 FA-4 MA-4 宿主 TBnn]
+  B --> E[FA-2 FA-5 宿主 TBnn+1]
+  B --> F[MA-3 宿主 TBnn+2]
+  C --> G[MA-1 MA-2 MA-5 MA-6]
+  C --> H[MA-7 作业成本法]
+  E --> I[FA-5 打开 到比率分析视图]
+  H --> J[MA-7 打开 预填计算器]
+```
+
+一键生成仍是 3 家公司；新增的 FA-5 复用 FA-2 的公司，MA-7 是计算器样例，都没有增加公司。FA-5 见[ratio-analysis-flow](ratio-analysis-flow.md)，MA-7 见[activity-costing-flow](activity-costing-flow.md)。FA-5 的“打开”落在报表页默认的最新月份，FA-2 已有二月，需把期间改选一月再核对。
