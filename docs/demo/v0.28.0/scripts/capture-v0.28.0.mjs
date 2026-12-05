@@ -128,7 +128,13 @@ async function catalogueTwelve({ page, combo, tag }) {
   // The 12-row catalogue is taller than 1,300 px (estimate, to be checked by the first dry run): this scene alone uses a taller viewport.
   await page.setViewportSize({ width: WIDTH, height: 1500 });
   await table.scrollIntoViewIfNeeded();
-  const box = await table.boundingBox();
+  let box = await table.boundingBox();
+  // The English catalogue is taller than 1,500 px: size the viewport to the measured height (zh keeps 1,500), then assert in full.
+  if (box && box.y + box.height > page.viewportSize().height) {
+    await page.setViewportSize({ width: WIDTH, height: Math.ceil(box.y + box.height) + 60 });
+    await table.scrollIntoViewIfNeeded();
+    box = await table.boundingBox();
+  }
   must(box && box.y >= 0 && box.y + box.height <= page.viewportSize().height, `${tag} catalogue outside the viewport: ${JSON.stringify(box)}`);
   await shoot(page, combo, `01-catalogue-12-${tag}`, { keepScroll: true });
 }
@@ -238,6 +244,8 @@ async function fa5Ratios({ page, combo, tag }) {
   await page.getByRole("link", { name: `${L.open[combo.lang]} FA-5`, exact: true }).click();
   await page.getByLabel(L.period[combo.lang], { exact: true }).selectOption(MONTH);
   await page.getByRole("table", { name: new RegExp(L.solvency[combo.lang], "u") }).first().waitFor();
+  // The ratio tables render after the period change; wait for the numbers instead of reading the page once (en run 1 raced).
+  await page.waitForFunction(() => /34\.94/u.test(document.querySelector("main")?.innerText ?? "") && /20\.14\s?%/u.test(document.querySelector("main")?.innerText ?? ""), null, { timeout: WAIT_MS });
   const text = await page.locator("main").innerText();
   must(/34\.94/u.test(text) && /20\.14\s?%/u.test(text), `${tag} FA-5 numbers not on the page`);
   await openInterpret(page, combo);
