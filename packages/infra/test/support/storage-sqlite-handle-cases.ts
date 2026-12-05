@@ -118,5 +118,34 @@ export function sqliteHandleCases() {
       await handle.destroy();
       await assert.rejects(handle.query("SELECT 1", []), /destroyed/);
     });
+
+    test("COMMIT hands the lock to the queued query before a later one (Kysely: [1, 2])", async () => {
+      const { handle } = open();
+      const transaction = await handle.beginTransaction();
+      const order: number[] = [];
+      const insert = (id: number) =>
+        handle.query("INSERT INTO parent VALUES (?)", [id]).then(() => order.push(id));
+      const queued = insert(1);
+      await settle();
+      const committed = transaction.commit();
+      const later = insert(2);
+      await Promise.all([committed, queued, later]);
+      assert.deepEqual(order, [1, 2]);
+    });
+
+    test("destroy retries a close that failed (Kysely: second destroy closes)", async () => {
+      const { handle } = open();
+      const close = handle.database.close.bind(handle.database);
+      let failures = 1;
+      handle.database.close = () => {
+        if (failures-- > 0) throw new Error("close failed");
+        return close();
+      };
+      await assert.rejects(handle.destroy(), /close failed/);
+      assert.equal(handle.database.open, true);
+      await handle.destroy();
+      assert.equal(handle.database.open, false);
+      await assert.rejects(handle.query("SELECT 1", []), /destroyed/);
+    });
   });
 }

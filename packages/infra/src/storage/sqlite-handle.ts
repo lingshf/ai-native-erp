@@ -3,10 +3,11 @@ import type { Parameters, Row } from "./types.ts";
 
 // FLAKE-11 (D931): replaces Kysely's single-connection SQLite driver, which this package
 // used only for raw SQL while its ~255 modules dominated worker startup. Kept semantics:
-// - one lock per handle, taken in call order;
+// - one lock per handle, taken in call order and handed directly to the next waiter;
 // - a plain query holds the lock only while it runs;
 // - a transaction holds it from BEGIN until COMMIT or ROLLBACK;
-// - a failed COMMIT keeps the transaction and the lock; ROLLBACK always releases both.
+// - a failed COMMIT keeps the transaction and the lock; ROLLBACK always releases both;
+// - destroy closes once; a failed close is retried by the next destroy.
 
 type BeginStatement = "BEGIN" | "BEGIN IMMEDIATE";
 type TransactionState = "active" | "committed" | "rolled back";
@@ -17,23 +18,23 @@ export interface SqliteTransaction {
   rollback(): Promise<void>;
 }
 
-/** A FIFO lock: each holder waits for the previous one to release. */
+/** A FIFO lock: release hands it straight to the oldest waiter, so later callers queue behind. */
 class ConnectionLock {
-  #held: Promise<void> | undefined;
-  #release: (() => void) | undefined;
+  #held = false;
+  readonly #waiting: Array<() => void> = [];
 
-  async obtain(): Promise<void> {
-    while (this.#held) await this.#held;
-    this.#held = new Promise((resolve) => {
-      this.#release = resolve;
-    });
+  obtain(): Promise<void> {
+    if (!this.#held) {
+      this.#held = true;
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => this.#waiting.push(resolve));
   }
 
   release(): void {
-    const release = this.#release;
-    this.#held = undefined;
-    this.#release = undefined;
-    release?.();
+    const next = this.#waiting.shift();
+    if (next) next();
+    else this.#held = false;
   }
 }
 
@@ -86,7 +87,7 @@ export class SqliteHandle {
   readonly database: Database.Database;
   readonly #begin: BeginStatement;
   readonly #lock = new ConnectionLock();
-  #destroyed = false;
+  #destroying: Promise<void> | undefined;
 
   constructor(database: Database.Database, begin: BeginStatement) {
     this.database = database;
@@ -113,14 +114,21 @@ export class SqliteHandle {
     return new HandleTransaction(this.database, this.#lock);
   }
 
+  /** Closes the database once; if closing fails, a later call tries again (as Kysely does). */
   async destroy(): Promise<void> {
-    if (this.#destroyed) return;
-    this.#destroyed = true;
+    this.#destroying ??= this.#close().catch((error: unknown) => {
+      this.#destroying = undefined;
+      throw error;
+    });
+    await this.#destroying;
+  }
+
+  async #close(): Promise<void> {
     this.database.close();
   }
 
   async #obtainLock(): Promise<void> {
-    if (this.#destroyed) throw new Error("driver has already been destroyed");
+    if (this.#destroying) throw new Error("driver has already been destroyed");
     await this.#lock.obtain();
   }
 }
