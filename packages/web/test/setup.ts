@@ -19,9 +19,12 @@ beforeAll(async () => {
 
 // With isolate: false the address outlives a file. A page still settling when its test ends can
 // rewrite it after the file's own reset (its router replaces `#/page?…`), so every test starts
-// at the overview address.
+// at the overview address. Session storage holds page drafts that keep their own fields (a
+// settlement draft keeps its currency, FLAKE-10): a draft a file left behind must not reach a
+// later file's page.
 beforeEach(() => {
   window.localStorage.clear();
+  window.sessionStorage.clear();
   window.history.replaceState(null, "", "/");
 });
 
