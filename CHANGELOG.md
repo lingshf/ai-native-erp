@@ -8,9 +8,9 @@
 
 ## [0.27.0] - 2026-12-04
 
-> **状态：日期 PR，尚未发布。** 没有 tag，没有 GitHub Release；“已发布”横幅在协调者授权打 tag 后补。tag 目标按 D21 是本日期 PR 的 squash 提交。S39 的 5 项都已合并。
+> **已发布**：tag `v0.27.0`（annotated，tag 对象 `22467a7239a7e28cbf1a18be11dbf0b63a8ebbf3`）打在 `dfba669f0e1162ea6399d0c0853c7cf5513635dc`（[#657](https://github.com/lingshf/ai-native-erp/pull/657) 的 squash 提交，位于 main；该提交的 main Full [47459018330](https://github.com/lingshf/ai-native-erp/actions/runs/47459018330) 为绿）。GitHub Release：[v0.27.0](https://github.com/lingshf/ai-native-erp/releases/tag/v0.27.0)。发布日 2026-12-04。**产品等价**：与产品基线 `18f73dd` 相比只有 `docs/`、`design/` 变化。tag 之后的文档提交（[#659](https://github.com/lingshf/ai-native-erp/pull/659) Demo 证据，`e5d23b5`；本小 PR）不改变 tag。
 >
-> **版本差异（D483）**：两点 [v0.26.0..v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0..v0.27.0) 与三点 [v0.26.0...v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0...v0.27.0) 的合并基预期是旧 tag 提交 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`，两者应相同。**日期 PR 候选计数**（`fe98a49`→`02e24c9`，两点与三点都是 148 个文件，merge-base 即 `fe98a49`；仅产品基线 `18f73dd` 是 138 个文件）；squash 后、打 tag 前用 `git diff --shortstat` 再核对，打 tag 后以 tag 对比为准。链接在打 tag 前无法访问。
+> **版本差异（D483）**：[v0.26.0..v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0..v0.27.0) 与 [v0.26.0...v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0...v0.27.0) 两点、三点都是 148 个文件；合并基就是旧 tag 提交 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`（v0.26.0 的 tag 目标），所以两者相同。链接已可访问（发布后核验）。仅产品基线 `18f73dd` 是 138 个文件。
 >
 > **版本号**：minor（0.26.0 → 0.27.0）：Sprint S39 的新功能，**含面向调用方的不兼容变更**（见下“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更），无新迁移。范围起点是 v0.26.0 的 tag 目标 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`（[#650](https://github.com/lingshf/ai-native-erp/pull/650)）。
 >
@@ -57,7 +57,7 @@ AI 仍然只给候选或文字，不写业务数据。
 
 ### Docs / Design
 
-- S39 任务书与决策 D901–D918（[S39](design/tasks/S39.md)）；v0.26.0 “已发布”横幅、Sprint 评审与回顾（[#652](https://github.com/lingshf/ai-native-erp/pull/652)）。v0.27.0 的 Demo 计划与脚本草稿见 [docs/demo/v0.27.0](docs/demo/v0.27.0/README.md)（**尚未实跑**，需 D442 时段）。
+- S39 任务书与决策 D901–D918（[S39](design/tasks/S39.md)）；v0.26.0 “已发布”横幅、Sprint 评审与回顾（[#652](https://github.com/lingshf/ai-native-erp/pull/652)）。v0.27.0 的 Demo 计划、脚本与正式单次实跑记录见 [docs/demo/v0.27.0](docs/demo/v0.27.0/README.md)（有偏差，D919 接受，[#659](https://github.com/lingshf/ai-native-erp/pull/659)；无录像）；S39 Sprint 评审与回顾见 [S39](design/tasks/S39.md)。
 
 ## [0.26.0] - 2026-12-04
 
