@@ -28,6 +28,14 @@
 .activity-costing-table th {
   vertical-align: top;
 }
+.activity-costing-table .ui-error-text {
+  display: block;
+  max-inline-size: 16rem;
+  margin-block-start: var(--space-1);
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+  white-space: normal;
+}
 .activity-costing-principles {
   display: grid;
   gap: var(--space-2);
