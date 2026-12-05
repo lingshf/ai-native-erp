@@ -119,7 +119,7 @@ PR #669。测量机器：AMD EPYC 7763（16 逻辑核）、Windows、Node v26.13
 
 R1–R3 中 head 中位数低于 base，R4 高于 base。只有 R2 满足 head 最大值 ≤ 7 s。R3 和 R4 中 base 与 head 都有 `resolve-ref` 超时（这些文件在两边完全相同），R3 head 的 25 s 出现在 resolve-ref 也卡住的同一次运行里。12 个 seed 合并计算：base 中位数 6444 ms、最大值 9578 ms；head 中位数 6072 ms。
 
-**MA-3 (b)**：最终 head `fc1a71b` 上，`vitest list` 显示包含 MA-3 的仍是 `--shard=2/6`，与固定清单相同。默认文件并行，三个 seed 的 MA-3 分别为 9642、9106、6636 ms。每个 seed 都只有 `resolve-ref` R2 超时一项失败（环境原因，同上）。本机在当前负载下未取得全绿、≤ 7 s 的一轮。
+**MA-3 (b)**：最终 head `fc1a71b` 上，`vitest list` 显示包含 MA-3 的仍是 `--shard=2/6`，与固定清单相同。默认文件并行，三个 seed 的 MA-3 分别为 9642、9106、6636 ms。每个 seed 都只有 `resolve-ref` R2 超时一项失败（环境原因，同上）。本机在当前负载下未取得全绿、≤ 7 s 的一轮。作为旁证，同一 head 的 [Full 47491815259](https://github.com/lingshf/ai-native-erp/actions/runs/47491815259) 全绿：unit shard 2 是同样的 53 个文件，MA-3 用时 2998 ms，resolve-ref 用时 565 ms（本机为 23–30 s）。
 
 **bundle**：[Bundle measure 47490929487](https://github.com/lingshf/ai-native-erp/actions/runs/47490929487) 的全部行 Δ gzip 均为 0。
 
