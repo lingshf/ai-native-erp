@@ -1,6 +1,6 @@
 # v0.27.0 Demo 实跑记录
 
-状态：**正式单次 capture 通过，有偏差**（不是“标准流程全部通过”）。协调者在正式跑完成之后（不是执行前）以 [D919](../../design/tasks/S39.md) 接受下列 4 项偏差，为一次性例外，仅限本次 Demo 证据；可称“正式单次 capture 通过、有偏差”，不能宣称标准流程全部通过。
+状态：**正式单次 capture 通过，有偏差**（不是“标准流程全部通过”）。协调者在正式跑完成之后（不是执行前）以 [D919](../../design/tasks/S39.md) 接受下列 5 项偏差，为一次性例外，仅限本次 Demo 证据；可称“正式单次 capture 通过、有偏差”，不能宣称标准流程全部通过。
 
 ## 1. SHA 角色
 - Demo app SHA：`dfba669f0e1162ea6399d0c0853c7cf5513635dc`（#657 的 squash 提交，也是 v0.27.0 的 tag 目标，D21）。
@@ -12,11 +12,16 @@ D442 时段，协调者授权。应用端口 4453（非 4173）；演示账套�
 
 ## 3. 命令与结果
 1. `scripts\demo\fetch-deps.ps1 -Worktree demo27-app -Run 47459287434`（Windows 依赖包来自 workflow `demo-deps-windows.yml` 对 dfba669 的运行）：退出 0，见 `logs/fetch-deps.log`。
-2. `scripts\slot\gate-snapshot.ps1 -Ports "4453,4173" -Once`：`rows=18 errors=0`；脱敏后的原始输出见 `logs/gate-snapshots-formal.tsv`（其他会话的进程命令行中的编码载荷已替换为 `<redacted>`，路径已脱敏）。未使用 slot-run，所以没有 slot 开窗记录、窗口编号或关窗记录；本次没有留存这类记录。
+2. `scripts\slot\gate-snapshot.ps1 -Ports "4453,4173" -Once`：`rows=18 errors=0`；只保留汇总证据 `logs/gate-summary.txt`（其他会话的标识、路径、命令不入库）。
 3. 正式 capture（在 app 树内执行，输出重定向到 `logs/run-formal.log`）：`run-v0.27.0.ps1 -Shots <shots> -Port 4453`，runner 退出码 0；`capture exit 0`、`demo-account removed (try 1)`、`port 4453 released`。
 
+### 缺失的记录（逐项）
+- **开窗记录：缺失**。未使用 slot-run，没有 slot 开窗、窗口编号或批准窗口的时间范围记录。
+- **连续快照：缺失**。只有 17:16:27 的一次 gate snapshot；runner 期间与结束后没有快照。
+- **退出码：只留存 runner 的退出码 0**（`runner exit=0`）。fetch-deps 与 gate snapshot 的退出码未单独留存（fetch-deps 以日志为准，gate 见汇总 `exit=0`）。
+
 ## 4. 场景（14 张，全部在截图中可见演示 AI 标识；`badgeVisible=true`）
-01 目录 10 项（1440×1300，不裁切）；02 弹性预算；03 资本预算；04 FA-4 间接费用补充表；05 付款候选；06 教学关闭；07 提问后焦点落在回答上（键盘 Enter）。每个场景中文（红）与英文（绿）各一张，`capture-log.json` 记录语言、主题、教学开关。
+01 目录 10 项（1440×1300，不裁切）；02 弹性预算；03 资本预算；04 FA-4：现金流量表的间接法补充资料；05 付款候选；06 教学关闭；07 提问后焦点落在回答上（键盘 Enter）。每个场景中文（红）与英文（绿）各一张，`capture-log.json` 记录语言、主题、教学开关。
 
 ## 5. 未覆盖
 无录像；上版遗留五项（盘点候选与填入、外币已实现损益分列、汇率重估解读、赊销发票、首页“需要关注”）仍留给下个 Demo。
@@ -33,6 +38,11 @@ runner 日志显示账套第 1 次即删除、端口已释放。`demo27-app` 树
 3. **未使用 slot-run**。
 4. **正式端口 4453**（预验证用 4452）。
 
+5. **同时段另一会话在跑 Vitest（协调者在正式跑之后以 D919 第 5 项接受，不重跑 Demo；是协调疏漏：同期派了 FLAKE-10 复现）**。
+   - 已知事实：17:16:27 的 gate 快照里另一会话的 Vitest（4 个 node 进程，创建于 17:16:14–17:16:16）仍在运行；runner 于 17:16:29 开始。
+   - 未知范围：批准窗口、该 Vitest 何时退出、两者实际是否重叠，都没有记录。
+   - 影响判断：只可能影响耗时，不影响截图内容；应用实例、端口（4453）、账套独立，gate errors=0，14 张图内容正确。本次 Demo 不作任何性能结论。
+
 另：正式 capture 只跑一次，没有重试，没有中途改脚本。
 
 ## 9. 证据清单（SHA-256）
@@ -41,3 +51,4 @@ runner 日志显示账套第 1 次即删除、端口已释放。`demo27-app` 树
 
 ## 10. 下次改进（D919）
 先把修正版脚本合并进 main，再跑正式 Demo；使用 slot-run；录像和未覆盖的 5 项补跑。
+下次 Demo 时段内暂停其他本地测试（含其他会话的 Vitest），并在开窗前后各留一次快照。
