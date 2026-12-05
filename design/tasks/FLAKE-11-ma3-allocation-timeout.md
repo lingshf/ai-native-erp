@@ -49,8 +49,28 @@
 
 - `packages/infra/test/scenarios/textbook/ma3-allocation.test.ts`；必要时 `infra/test/support/ma3-segments.ts`、`textbook-http.ts`、`company-db-snapshot.ts`（只在成因指向时改，行为对其他调用者不变）。
 - 与 FAMA-14、FAMA-15 的交集：两项会新增 `fa5-ratio-analysis.test.ts`、`ma7-activity-costing.test.ts` 并可能调用 `textbook-http.ts`；若本项改共用辅助，后合并者 rebase，不改他人已加的调用。
-- 不碰：产品代码、迁移、CI 与分片配置、`scripts/test-shard-weights.json` 的已有键（新测试文件才加键）。
+- 不碰：产品代码（D930、D931 批准的执行器与 storage/sqlite.ts 例外除外）、迁移、CI 与分片配置、`scripts/test-shard-weights.json` 的已有键（新测试文件才加键）。
 
+## 调查结论与修法（D930–D932）
+
+- **成因**：用例本身只占约 1 s，时间花在 `SqliteExecutor.create` 上。
+  - 每个 worker 线程从头加载完整模块图：672 个文件，在 Windows 上单独运行约 1.5 s，主要是文件系统调用，成本随文件数增长。
+  - 旧实现先起写 worker、再起读 worker，单独运行约 2.8 s。
+  - 分片内多个文件同时启动执行器，CPU 争用把启动拉长到约 7 s。
+  - 结论：H1 部分成立（用例贴近上限，但原因在启动，不在哈希或 HTTP）；H2 排除（各用例独立 `mkdtemp`）；H3 成立（并行启动执行器）。
+- **修法 A**：写、读 worker 同时启动。任一 worker 启动失败（包括 `new Worker` 同步抛错）时，等全部 worker 退出后再抛出原始错误；关闭时等每个 worker 都处理完再报第一个失败。
+- **修法 C**：去掉 Kysely。
+  - 全仓只有 `storage/sqlite.ts` 用 Kysely，而且只用来执行原生 SQL；它占 worker 模块图中的 255 个文件。
+  - 改为仓内的 `storage/sqlite-handle.ts`，保留 Kysely 单连接驱动的锁与事务语义，并删除 `kysely` 依赖。
+  - 效果：worker 模块图从 672 个文件降到 426 个；单个执行器启动（单独运行）从约 1.52 s 降到约 1.04 s。
+- 这是 TL 批准的产品代码例外（第 4 条）；不加迁移，超时仍为 `10_000`，测试不删、不削弱。
+- **后续候选**（D932）：让 worker 与迁移不加载 zod 和 contracts 桶文件（约 120 个文件）。这要改 core 的导出结构，与 FAMA-14 合并后再评估。
 ## 决定
 
-见 [S40 决定](S40.md#决定) D925。
+见 [S40 决定](S40.md#决定) D925。实现决定如下。
+
+| 编号 | 决定 | 类别 | 依据 |
+| --- | --- | --- | --- |
+| D930 | FLAKE-11 修法 A + C（第二轮评审后修订）：① A：`SqliteExecutor.create` 让写 worker 与读 worker 同时启动；② 对外行为不变：`create` 的返回与关闭语义不变，返回前所有 worker（含校验结构的写 worker）都已就绪，作业只能在 `create` 返回后调度；③ 启动失败：先收集全部 worker 的构造与启动结果（`new Worker` 同步抛错也算失败），等全部 worker 退出后再抛出第一个原始错误；关闭时等每个 worker 都处理完，再报第一个失败；单测证明线程全部退出、文件句柄全部释放；④ C 见 D931；⑤ 不采用 B（读 worker 减为 2，并行余量不足）与 D（测试绕开 worker 路径，削弱测试，违反 D11）；⑥ 这是对“不碰产品代码”的例外，由 TL 批准 | 技术决定（TL 批准） | 本页“调查结论与修法”；D11、D925 |
+| D931 | C 已采纳，在 FLAKE-11 中落地：① 用仓内 `SqliteHandle` 替换 Kysely，并删除 `kysely` 依赖与边界白名单项；② 语义与 Kysely 单连接驱动一致：每个连接一把先来先得的锁，释放时直接交给队首等待者（`COMMIT` 后才发出的查询排在已排队的查询之后）；普通查询只在执行时持锁；事务从 `BEGIN`（写连接 `BEGIN IMMEDIATE`）持锁到 `COMMIT` 或 `ROLLBACK`；`BEGIN` 失败释放锁；`COMMIT` 失败保留事务与锁；`ROLLBACK` 无论成败都结束事务并释放锁；`destroy` 关闭失败时，下次 `destroy` 重试关闭；行原样返回；③ 单测逐项覆盖，并已对照 Kysely 实现验证同样通过；④ 不采用懒加载读 worker：它会让每个读 worker 的首个作业慢约 1.4 s，改变对外行为 | 技术决定（TL 批准） | 本页“调查结论与修法”；D930 |
+| D932 | FLAKE-11 并行目标：锁定分片并行时 MA-3 最大耗时 ≤ 7 s，即相对 10 s 超时余量 ≥ 3 s（原 ≤ 6 s 目标在 A + C 后实测约 6.6 s，TL 放宽）；不采用的方向：改 core 导出以避开 zod（登记为后续候选，与 FAMA-14 合并后再评估）、读 worker 后台启动（改变对外行为）、拆分 MA-3 测试文件（改变分片成员） | 技术决定（TL 批准） | 本页“调查结论与修法”；D930、D931 |

@@ -60,14 +60,17 @@ export class SqliteExecutor implements ApplicationExecutor {
   }
   static async create(options: ExecutorOptions): Promise<SqliteExecutor> {
     const executor = new SqliteExecutor(options);
-    try {
-      await executor.addSlot(true);
-      await Promise.all(Array.from({ length: executor.readers }, () => executor.addSlot(false)));
-      return executor;
-    } catch (error) {
-      await executor.close();
-      throw error;
-    }
+    // FLAKE-11 (D930): the writer (which verifies the schema) and the readers load together;
+    // no job is scheduled before every worker is ready, so readers never see an unverified file.
+    // A worker constructor that throws synchronously must not stop the other slots from
+    // starting, or a started worker would be left out of the cleanup below.
+    const slots = [true, ...Array<boolean>(executor.readers).fill(false)];
+    const started = await Promise.allSettled(slots.map(async (writer) => executor.addSlot(writer)));
+    const failure = started.find((result) => result.status === "rejected");
+    if (!failure) return executor;
+    // close() settles every slot before it reports; the startup error is the one to rethrow.
+    await executor.close().catch(() => {});
+    throw failure.reason;
   }
   private emit(event: SchedulerEvent["event"], job: Job | undefined, slot: Slot) {
     telemetry.publish({
@@ -407,24 +410,25 @@ export class SqliteExecutor implements ApplicationExecutor {
       await new Promise<void>((resolve) => {
         this.drained = resolve;
       });
-    await Promise.all(
-      this.slots.map(async (slot) => {
-        if (!slot.worker) return;
-        if (slot.state === "failed") {
-          await slot.worker?.terminate();
-          return;
-        }
-        await slot.ready.catch(() => {});
-        const worker = slot.worker;
-        if (worker.threadId === -1) return;
-        slot.state = "closing";
-        await new Promise<void>((resolve, reject) => {
-          worker.once("exit", (code) =>
-            code === 0 ? resolve() : reject(new StorageError("STORAGE_FAILURE")),
-          );
-          worker.postMessage({ type: "close" });
-        });
-      }),
-    );
+    // Every slot is closed before any failure is reported, so no worker outlives close().
+    const closed = await Promise.allSettled(this.slots.map((slot) => this.closeSlot(slot)));
+    const failure = closed.find((result) => result.status === "rejected");
+    if (failure) throw failure.reason;
+  }
+  private async closeSlot(slot: Slot): Promise<void> {
+    await slot.ready.catch(() => {});
+    const worker = slot.worker;
+    if (!worker || worker.threadId === -1) return;
+    if (slot.state === "failed") {
+      await worker.terminate();
+      return;
+    }
+    slot.state = "closing";
+    await new Promise<void>((resolve, reject) => {
+      worker.once("exit", (code) =>
+        code === 0 ? resolve() : reject(new StorageError("STORAGE_FAILURE")),
+      );
+      worker.postMessage({ type: "close" });
+    });
   }
 }

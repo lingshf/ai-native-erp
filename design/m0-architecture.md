@@ -9,7 +9,7 @@ packages/
   core/    src/domain/       纯领域：金额、科目、凭证、期间、规则求值……无 I/O、无外部运行时依赖
            src/application/  用例与端口（仓储/UoW、时钟、AI 助手接口），只依赖 domain
            src/contracts/    HTTP DTO 与 zod schema，前后端共享；不依赖 domain/application
-  infra/   src/storage/      Kysely + better-sqlite3 实现仓储/UoW，SQL 迁移
+  infra/   src/storage/      better-sqlite3 实现仓储/UoW（原生 SQL，FLAKE-11 D931 起不再用 Kysely），SQL 迁移
            src/http/         Fastify 路由（每模块一个文件）、错误映射、静态资源
            src/ai/           Copilot SDK 适配器（实现 application 的 AI 端口）
            src/legacy/       旧账套只读读取器（保留到 M2 账套迁移）
@@ -24,7 +24,7 @@ packages/
 | core/domain | 仅 core/domain |
 | core/application | core/domain |
 | core/contracts | zod |
-| infra | core/*、Node 内置、kysely、better-sqlite3、fastify、@fastify/static、@github/copilot-sdk |
+| infra | core/*、Node 内置、better-sqlite3、fastify、@fastify/static、@github/copilot-sdk |
 | web | core/contracts（经 `@erp/core/contracts`，或 `@erp/core/contracts/migration`、`@erp/core/contracts/master-data` 两条子路径；不得导入 `@erp/core/application/storage`）、浏览器 API、React 生态 |
 
 core 不得导入 infra/web；web 不得导入 Node 内置或服务端库。

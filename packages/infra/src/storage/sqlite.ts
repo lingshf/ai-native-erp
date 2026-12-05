@@ -2,42 +2,16 @@ import { constants } from "node:fs";
 import { lstat, open } from "node:fs/promises";
 import { isAbsolute, resolve, win32 } from "node:path";
 import Database from "better-sqlite3";
-import {
-  CompiledQuery,
-  Kysely,
-  SqliteAdapter,
-  SqliteDriver,
-  SqliteIntrospector,
-  SqliteQueryCompiler,
-} from "kysely";
-import type { DatabaseConnection } from "kysely";
 import { StorageError } from "@erp/core/application";
 import { inspectSchema } from "./migrations.ts";
 import { acquireDatabaseLease } from "./maintenance.ts";
 import { advanceWriteSequence, assertReconciledImport } from "./write-sequence.ts";
+import { SqliteHandle, type SqliteTransaction } from "./sqlite-handle.ts";
 import type { Backend, Connection, Parameters, Row, SqliteStorageConfig } from "./types.ts";
 import { APPLICATION_ID } from "./application-id.ts";
 
 export { APPLICATION_ID };
 const initializing = new Set<string>();
-
-class ImmediateDriver extends SqliteDriver {
-  override async beginTransaction(connection: DatabaseConnection): Promise<void> {
-    await connection.executeQuery(CompiledQuery.raw("BEGIN IMMEDIATE"));
-  }
-}
-
-function adapter(database: Database.Database, writable: boolean): Kysely<Record<string, never>> {
-  return new Kysely({
-    dialect: {
-      createAdapter: () => new SqliteAdapter(),
-      createDriver: () =>
-        writable ? new ImmediateDriver({ database }) : new SqliteDriver({ database }),
-      createIntrospector: (db) => new SqliteIntrospector(db),
-      createQueryCompiler: () => new SqliteQueryCompiler(),
-    },
-  });
-}
 
 async function checkFile(filename: string, create: boolean): Promise<void> {
   let created = false;
@@ -119,9 +93,9 @@ export function sqliteBackend(config: SqliteStorageConfig): Backend {
   ) {
     throw new StorageError("INVALID_INPUT");
   }
-  const resources: Kysely<Record<string, never>>[] = [];
-  let writer: { database: Database.Database; db: Kysely<Record<string, never>> } | undefined;
-  let reader: { database: Database.Database; db: Kysely<Record<string, never>> } | undefined;
+  const resources: SqliteHandle[] = [];
+  let writer: SqliteHandle | undefined;
+  let reader: SqliteHandle | undefined;
   let closed = false;
   let lease: Promise<() => void> | undefined;
 
@@ -146,45 +120,40 @@ export function sqliteBackend(config: SqliteStorageConfig): Backend {
           timeout: 5000,
         });
         database.defaultSafeIntegers(true);
-        const db = adapter(database, !readOnly);
-        resource = { database, db };
-        resources.push(db);
+        resource = new SqliteHandle(database, readOnly ? "BEGIN" : "BEGIN IMMEDIATE");
+        resources.push(resource);
         if (readOnly) reader = resource;
         else writer = resource;
       }
-      const { database, db } = resource;
-      let transaction:
-        | Awaited<ReturnType<ReturnType<typeof db.startTransaction>["execute"]>>
-        | undefined;
+      const handle = resource;
+      const { database } = handle;
+      let transaction: SqliteTransaction | undefined;
       const connection: Connection = {
         async query(text: string, parameters: Parameters = []): Promise<readonly Row[]> {
-          const result = await (transaction ?? db).executeQuery<Row>(
-            CompiledQuery.raw(text, [...parameters]),
-          );
-          return result.rows;
+          return (transaction ?? handle).query(text, parameters);
         },
         async script(text) {
           database.exec(text);
         },
         async begin() {
-          transaction = await db.startTransaction().execute();
+          transaction = await handle.beginTransaction();
         },
         async commit() {
           if (transaction) {
             if (!readOnly && !migrating) await advanceWriteSequence(connection);
-            await transaction.commit().execute();
+            await transaction.commit();
             transaction = undefined;
           }
         },
         async rollback() {
           if (transaction) {
-            await transaction.rollback().execute();
+            await transaction.rollback();
             transaction = undefined;
           }
         },
         async release(destroy = false) {
           if (destroy) {
-            await db.destroy();
+            await handle.destroy();
             if (readOnly) reader = undefined;
             else writer = undefined;
           }

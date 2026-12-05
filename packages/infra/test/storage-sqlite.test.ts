@@ -11,6 +11,7 @@ import { sqliteBackend } from "../src/storage/sqlite.ts";
 import { targetStorage } from "../src/storage/core.ts";
 import { rawContract } from "./support/storage-raw-contract.mjs";
 import { sqliteCases } from "./support/storage-sqlite-cases.mjs";
+import { sqliteHandleCases } from "./support/storage-sqlite-handle-cases.ts";
 
 describe("SQLite real target contract", () => {
   const directory = resolve(".storage-test-fixtures", `sqlite-${process.pid}`);
@@ -60,6 +61,8 @@ describe("SQLite real target contract", () => {
   });
   sqliteCases(directory);
 });
+
+sqliteHandleCases();
 
 test("existing DELETE target configures busy timeout at its first WAL switch", {
   timeout: 10000,
