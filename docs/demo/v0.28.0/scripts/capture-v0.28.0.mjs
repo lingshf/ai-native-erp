@@ -15,6 +15,7 @@ import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { watchDialogs } from "../../../../scripts/r3/dialogs.mjs";
+import { guardedShot } from "./shoot-guard.mjs";
 
 const { chromium } = createRequire(join(process.cwd(), "package.json"))("playwright");
 const [base, out] = process.argv.slice(2);
@@ -254,11 +255,12 @@ async function fa5Ratios({ page, combo, tag }) {
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
   // The ratio view refetches after the interpretation lands (en formal run showed Loading... in main, D941a). The criterion is the
-  // visible ratio tables themselves; it must hold on every poll for HOLD_MS (a loading state restarts the clock), and again before and after the shot.
-  await ratiosStable(page, combo);
-  await must_ratios(page, combo, `${tag} before the shot`);
-  await shoot(page, combo, `08-fa5-ratios-${tag}`);
-  await must_ratios(page, combo, `${tag} after the shot`);
+  // visible ratio tables themselves. `shoot` runs the hooks in order: settle (stable for HOLD_MS), check just before the capture,
+  // capture, check again right after it; the shot is recorded only if all pass. This is the only FA-5 guard.
+  await shoot(page, combo, `08-fa5-ratios-${tag}`, {
+    settle: () => ratiosStable(page, combo),
+    check: () => must_ratios(page, combo, `${tag} at the shot`),
+  });
 }
 
 /** True only if the visible solvency table shows 34.94 in the current ratio row, the profitability table 20.14% in the ROE row, and main has no loading text. */
@@ -358,11 +360,20 @@ async function shoot(page, combo, name, opts = {}) {
     { w: WIDTH, h: page.viewportSize().height },
   );
   must(badgeVisible, `${name}: no demo-AI badge inside the viewport`);
-  await noLoadingStable(page, name);
-  must((await page.getByText(/正在加载|Loading/u).count()) === 0, `${name}: page still shows a loading state`);
-  await page.screenshot({ path: join(out, `${name}.png`), fullPage: false });
-  must((await page.getByText(/正在加载|Loading/u).count()) === 0, `${name}: loading state appeared during the shot`);
-  log.push({ shot: `${name}.png`, state, badgeVisible });
+  const noLoading = async (when) =>
+    must((await page.getByText(/正在加载|Loading/u).count()) === 0, `${name}: loading state ${when}`);
+  await guardedShot({
+    settle: async () => {
+      await noLoadingStable(page, name);
+      await opts.settle?.();
+    },
+    check: async (when) => {
+      await noLoading(when);
+      await opts.check?.();
+    },
+    capture: () => page.screenshot({ path: join(out, `${name}.png`), fullPage: false }),
+    record: () => log.push({ shot: `${name}.png`, state, badgeVisible }),
+  });
 }
 
 function must(condition, message) {
