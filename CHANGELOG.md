@@ -6,6 +6,64 @@
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-05
+
+> **状态：日期 PR，尚未发布。** 没有 tag，没有 GitHub Release；“已发布”横幅在协调者授权打 tag 后补。tag 目标按 D21 是本日期 PR 的 squash 提交。S40 的 3 项都已合并。
+>
+> **版本差异（D483）**：两点 [v0.27.0..v0.28.0](https://github.com/lingshf/ai-native-erp/compare/v0.27.0..v0.28.0) 与三点 [v0.27.0...v0.28.0](https://github.com/lingshf/ai-native-erp/compare/v0.27.0...v0.28.0) 的合并基预期是旧 tag 提交 `dfba669f0e1162ea6399d0c0853c7cf5513635dc`，两者应相同。产品基线 `e975f01` 的候选计数：两点与三点都是 117 个文件，merge-base 即 `dfba669`；本 RC PR 会再增加文档文件，squash 后、打 tag 前用 `git diff --shortstat` 复核，打 tag 后以 tag 对比为准。链接在打 tag 前无法访问。
+>
+> **版本号**：minor（0.27.0 → 0.28.0）：Sprint S40 的新功能，**含面向调用方的不兼容变更**（见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.27.0 的 tag 目标 `dfba669f0e1162ea6399d0c0853c7cf5513635dc`。
+>
+> **产品代码范围终点（基线）**固定为 40 位 SHA `e975f01c0f752d4e655d80613ab4a5ba4dbe0d53`（[#665](https://github.com/lingshf/ai-native-erp/pull/665)，FAMA-15；该提交的 main Full 为绿，run [47485201565](https://github.com/lingshf/ai-native-erp/actions/runs/47485201565)）。`git rev-list --first-parent --count dfba669..e975f01` 输出 `8`：#658、#660、#659、#661（只改文档或测试）、#662（S40 任务书）、#664、#663、#665。本日期 PR 的 head 另行记录，与基线不同。
+>
+> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status dfba669 e975f01 -- packages/infra/migrations` 输出为空。**依赖变化：`packages/infra` 移除 `kysely` 0.29.8**（FLAKE-11，[#663](https://github.com/lingshf/ai-native-erp/pull/663)；`package-lock.json` 同步，`scripts/check-boundaries.mjs` 随之修改）。`packages/core/package.json` 增加 3 个 `exports` 子路径：`./contracts/financial-ratios`、`./contracts/financial-ratios-context`、`./contracts/activity-costing`。
+
+### Added（用户可见）
+
+- **FA-5 财务比率与杜邦分析**（FAMA-14，D922、D926，[#664](https://github.com/lingshf/ai-native-erp/pull/664)）：总账报表“报表”下拉新增“比率分析”视图。11 个比率分三组：偿债能力（流动比率、速动比率、资产负债率）、盈利能力（毛利率、净利率、总资产收益率、净资产收益率）、营运能力（存货周转率、应收周转率、总资产周转率、权益乘数）；另有杜邦块：净资产收益率 = 净利率 × 总资产周转率 × 权益乘数（按未取整因子计算）。比率“不适用”只在它自己的分母 ≤ 0 时出现；流动负债按全部负债口径（教学简化）；周转率按当月计算，不年化。结账后阶段不发请求，显示提示和“切换到调整后”按钮。
+- **MA-7 作业成本法对照计算器**（FAMA-15，D923、D933，[#665](https://github.com/lingshf/ai-native-erp/pull/665)）：新页面 `#/management/activity-costing`（侧栏在资本预算之后）。1–10 个产品、1–10 项作业，输入作业成本池与各产品的动因量，实时计算（无“计算”按钮）；输出作业分配率表、与传统工时法的单位成本对照，并判定“传统法低估 / 高估 / 持平”。工时合计为 0 时传统法“不适用”；某项动因合计为 0 写在该作业名下报错。不读账、不生成凭证。
+- **教学样例目录增至 12 行**：新增 FA-5（复用 FA-2 的公司，宿主 TBnn+1）和 MA-7（计算器样例）；一键生成仍是 3 家公司。FA-5 的“打开”落在报表页最新月份，FA-2 已有二月，核对时须改选 2026-01。
+- **AI 解读**：总账报表“比率分析”可用“✦ 解读”；MA-7 页新增“让 AI 解读这组对照”（有输入错误时置灰）。MA-7 的演示 AI 回答不超过 1,200 字；产品多于 2 个时点名低估最多与高估最多的产品，无极值时引用首行示例。演示 AI 是脚本输出，不是模型。
+
+### Changed
+
+- **启动更快**（FLAKE-11，D925、D930–D932，[#663](https://github.com/lingshf/ai-native-erp/pull/663)）：写入与读取 worker 并发启动，Kysely 换成仓库内的 `SqliteHandle`（`sqlite-handle.ts` 134 行含空行，锁与事务语义不变）。应用启动略快（定性说明：#663 的耗时数字没有固定的测量 head，所以不在此给出）；worker 加载的模块 672 → 426。测试超时仍是 10,000 ms，没有放宽。FLAKE-11 起因是 MA-3 样例测试在并行分片中超时；后续候选：让 worker 与迁移路径不再加载 zod 与契约总入口（约 120 个文件）。
+- 两个取整工具 `fixed` / `roundedUnits` 从 `capital-budgeting-exact.ts` 移到新的 `contracts/exact-decimal.ts`（内部重构，行为不变）。
+
+### Fixed
+
+- 管理会计用户文档：MA-7 点名说明补充“无极值时引用首行示例”（评审遗留的非阻塞项）。
+
+### 破坏性变化 / 升级影响（面向调用方）
+
+本版**包含不兼容变更**。0.x 阶段 minor 版本可以包含不兼容变更（SemVer §4），所以版本号取 0.28.0。契约都是 `z.strictObject`，按旧形状严格解析的客户端会失败。
+
+- **`ai-interpret`**（[#664](https://github.com/lingshf/ai-native-erp/pull/664)、[#665](https://github.com/lingshf/ai-native-erp/pull/665)）：新增范围 `activityCosting`（只含 `inputs`，服务端重算，多余字段返回 400）；浏览器发给 `/ai/interpret` 的请求仍是 `statements` 范围、请求模式不变；服务端额外生成固定键 `ratios` 交给 AI 适配器（结账后阶段为显式 `null`），不是请求或响应的新字段。旧客户端遇到未知范围按“不支持”处理。
+- **`demo-textbook`**：样例模式新增可选字段 `view`（只允许 `"ratios"`）；目录路由枚举新增 `/ledger-reports` 与 `/management/activity-costing`；目录由 10 行增至 12 行（若契约测试按 10 行断言须更新）。
+- **报表**：没有 `reportSchema` 或端点变化，比率视图复用 `balance-sheet` 种类。
+- **依赖与包导出**：移除 `kysely`（直接 `import "kysely"` 的外部代码须自带依赖）；`core` 新增 3 个 `exports` 子路径。
+- 证据：`git diff --stat dfba669 e975f01 -- packages/core/src/contracts` 核对契约文件。没有数据库迁移，已有账套无需操作。
+
+### 测量（取自各 PR 正文，发布准备时没有重新测量；不同 base 的数字不可相加）
+
+均为 Linux `bundle-measure`，masked gzip-9；“预算”是 PR 正文所写限额，不是本版新承诺。
+
+| 项 | 数字 | 预算 | 来源 PR | base → head 与 run |
+| --- | --- | --- | --- | --- |
+| FA-5 总账报表路由 | +3,243 B | ≤ +3,300 B（D926 ⑦ 修订） | #664 | 22a5d1c → c18c81c，run 47473068543 |
+| FA-5 首屏 | +52 B | ≤ +64 B | #664 | 同上 |
+| FA-5 资本预算路由 / 公司页 / 解读面板 | +103 B / +44 B / +112 B | 各见 #664 | #664 | 同上 |
+| MA-7 首屏 | +85 B | ≤ +120 B | #665（FAMA-15 单独） | b517af3 → ea8e5b3，run 47481469677 |
+| MA-7 新路由 | 17,237 B | ≤ 20,480 B | #665 | 同上 |
+| MA-7 解读面板 | +213 B | ≤ +400 B | #665 | 同上 |
+| FA-5 与 MA-7 累计：解读面板 / 首屏 | +325 B（≤ +550 B）/ +137 B | 见 #665 | #665 | e5d23b5 → 3f0d4e2，run 47481197270（ea8e5b3 只改 CSS） |
+| FLAKE-11 worker 模块数 | 672 → 426（计数，不是耗时） | 无 | #663 | #663 正文的前后对照；启动耗时没有固定测量 head，本说明不给耗时数字 |
+
+测试数量不在此列：#665 初版报告的 81 个新测试在最终 head 又有增加，本说明不引用；以各 PR 的 CI 为准。
+### Docs / Design
+
+- S40 任务书与决策 D921–D926、D933（[S40](design/tasks/S40.md)）；FLAKE-11 决策 D930–D932（[任务书](design/tasks/FLAKE-11-ma3-allocation-timeout.md)）；v0.27.0 “已发布”横幅、Sprint 评审与回顾（[#661](https://github.com/lingshf/ai-native-erp/pull/661)）、Demo 正式跑证据与 D919（[#659](https://github.com/lingshf/ai-native-erp/pull/659)）、D920（[#660](https://github.com/lingshf/ai-native-erp/pull/660)）。v0.28.0 的 Demo 计划与脚本草稿见 [docs/demo/v0.28.0](docs/demo/v0.28.0/README.md)（**尚未实跑**，需 D442 时段）。
+- 新增界面流程图：[ratio-analysis-flow](docs/flows/ratio-analysis-flow.md)、[activity-costing-flow](docs/flows/activity-costing-flow.md)；更新 teaching-samples-flow、ai-flow。
 ## [0.27.0] - 2026-12-04
 
 > **已发布**：tag `v0.27.0`（annotated，tag 对象 `22467a7239a7e28cbf1a18be11dbf0b63a8ebbf3`）打在 `dfba669f0e1162ea6399d0c0853c7cf5513635dc`（[#657](https://github.com/lingshf/ai-native-erp/pull/657) 的 squash 提交，位于 main；该提交的 main Full [47459018330](https://github.com/lingshf/ai-native-erp/actions/runs/47459018330) 为绿）。GitHub Release：[v0.27.0](https://github.com/lingshf/ai-native-erp/releases/tag/v0.27.0)。发布日 2026-12-04。**产品等价**：与产品基线 `18f73dd` 相比只有根目录 `CHANGELOG.md`、`docs/`、`design/` 变化。tag 之后的文档提交（[#659](https://github.com/lingshf/ai-native-erp/pull/659) Demo 证据，`e5d23b5`；本小 PR）不改变 tag。
@@ -1029,7 +1087,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/lingshf/ai-native-erp/compare/v0.27.0...v0.28.0
 [0.26.0]: https://github.com/lingshf/ai-native-erp/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/lingshf/ai-native-erp/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/lingshf/ai-native-erp/compare/v0.23.0...v0.24.0

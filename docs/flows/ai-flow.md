@@ -183,3 +183,21 @@ flowchart TD
 ```
 
 来源：`ai-command-labels.ts`、`demo-ai-intent-count.ts`、`tax/statement-section.tsx`；#639、#644。
+
+## 解读按钮：财务比率与作业成本法（FAMA-14、15，v0.28.0）
+
+```mermaid
+flowchart TD
+  A[总账报表 比率分析] --> B[✦ 解读 statements]
+  B --> C[服务端生成 ratios 交给适配器 结账后为 null]
+  D[作业成本法页] --> E{输入合规且有结果?}
+  E -- 否 --> F[按钮置灰 说明原因]
+  E -- 是 --> G[✦ 解读 activityCosting]
+  G --> H{超过 10 行?}
+  H -- 是 --> I[范围过大 不调用模型]
+  H -- 否 --> J[服务端重算 再交给 AI]
+  C --> K[只读文字面板]
+  J --> K
+```
+
+来源：`core/src/application/ai-interpret-scopes/`；PR #664、#665。
