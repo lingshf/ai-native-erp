@@ -1,0 +1,55 @@
+# FLAKE-11：`ma3-allocation` 在全文件并行下撞 10 s 超时
+
+- Sprint：[S40](S40.md) 第 3 项（D925）。类型：测试基础设施 / 偶发失败。优先级：P2。建议分支：`flake-11-ma3-allocation-timeout`。
+- **负责人**：
+  - **调查与修复**：Software Developer（infra 测试），由 TL 派发。
+  - **独立复核**：QA Engineer，在 PR 的 head 上复跑复现命令与验收 3、4。
+  - **评审**：Code Reviewer。
+- 迁移：**不加**。浏览器时段：**不需要**（Node 场景测试）。数据：只用 MA-3 教学样例的虚构数据，不读真实旧账、4173 账套或 `.bak`。
+- **AI 在界面上的体现**：不适用（不改界面与 AI）。**工具输入边界**：不适用（不涉及 AI 工具或请求 schema）。
+- **预期打包增长**：0（只改测试与测试夹具，不改 `packages/web/src`）。
+- **可读性**：不涉及界面；PR 中的耗时分解用表格（步骤 | 单独 | 并行），一眼可见时间花在哪一步。
+
+## 现象（证据）
+
+- **来源**：FLAKE-10 开发在 [#660](https://github.com/lingshf/ai-native-erp/pull/660)（base main `0992600`，head `5415103`）复跑分片时发现；CI 尚未见失败。
+- **用例**：`packages/infra/test/scenarios/textbook/ma3-allocation.test.ts` 的整用例超时 `10_000`（:85）。单独跑能通过；在全绿的那次运行中耗时 9.4 s，离超时仅约 0.6 s 余量。
+- **复现条件**：
+  - 命令：分片 2 的等效命令 `npm run test:ci -- '--project=!infra-browser' --shard=2/6`。
+  - 文件并行：默认并行，不加 `--no-file-parallelism`。
+  - 环境：本地 16 逻辑 CPU。
+  - 顺序：`TEST_FILE_ORDER=shuffle:1` 或 `shuffle:2` 时超时，`shuffle:3` 全绿。
+  - base 上 `shuffle:1` 同样失败（`Test Files  1 failed | 55 passed (56)`）。加 `--no-file-parallelism` 时，三个 seed 均全绿。
+  - 由此判断不是 #660 引入：infra 不加载 web 的 `setup.ts`。
+- **用例做的事**（读代码所得，未计时）：启动教材 API（`startTextbookApiAt`）→ 播种 MA-3 公司（`seedMa3Company`）→ 过账 MA-3 各步（`postMa3Steps`）→ 每次断言前取全库哈希（`snapshotCompanyDb`）→ 读部门损益、请求分摊候选、过账候选、再读两次报表。
+- **待证假设**（均未证实，调查时逐条证实或排除）：
+  - H1：用例本身耗时接近上限（播种与过账逐笔走 HTTP，或全库哈希做了多次），在 CPU 争用下超时。
+  - H2：与同 worker 的文件存在状态或 SQLite 资源竞争（如同一临时目录、文件锁或 WAL 检查点）。
+  - H3：分片组成或 shuffle 顺序使某个重负载文件与本文件同时运行。
+
+## 要做的事
+
+1. 在复现条件下给出**耗时分解**：每一步（启动、播种、过账、各次哈希、各次读取、过账候选）单独运行与并行运行各多少毫秒，至少各 3 次取中位数。
+2. 据分解证实或排除 H1–H3，写明成因。
+3. **修在源头**：例如减少无谓开销（合并重复的全库哈希、用已有的批量播种辅助）或消除资源竞争。**不得只调大超时**；不删除、不削弱、不跳过断言，不改 `--no-file-parallelism` 或分片配置来躲开（D11）。如成因在共用辅助（`textbook-http.ts`、`company-db-snapshot.ts`、`ma3-segments.ts`），修法须对其他调用者行为不变，并在 PR 中列出受影响的测试文件。
+4. 若查明成因不在本文件且需要改产品代码或加迁移，停下报 PO 与 TL，不擅自扩大范围。
+
+## 验收标准
+
+| 编号 | 验收 | 证据类型 | 平台 | 来源 |
+| --- | --- | --- | --- | --- |
+| 1 | 耗时分解表与成因（证实或排除 H1–H3 各一句，附数据） | PR 说明 | 本地 Windows + Linux CI | PR |
+| 2 | 修法在源头，超时值仍为 `10_000`，断言集合不变（PR diff 中断言行只增不减） | 代码评审 | — | PR diff |
+| 3 | 修复前红、修复后绿：在复现条件下，修复前 `shuffle:1`、`shuffle:2` 至少一个为红（贴原文），修复后 `shuffle:1`、`shuffle:2`、`shuffle:3` 各连续 3 次全绿（贴原文） | 命令输出 | 本地 16 逻辑 CPU | PR |
+| 4 | 余量：修复后单独运行 5 次的最大耗时 ≤ 5,000 ms（即超时的一半），PR 写明数值；QA 独立复跑验收 3 的修复后部分至少 1 轮 | 命令输出 | 本地 + QA | PR、QA 记录 |
+| 5 | 关闭条件（同 FLAKE-10 B6）：合并后 main 的 Full 首跑为绿 | CI run | Linux CI | main Full |
+
+## 冲突域
+
+- `packages/infra/test/scenarios/textbook/ma3-allocation.test.ts`；必要时 `infra/test/support/ma3-segments.ts`、`textbook-http.ts`、`company-db-snapshot.ts`（只在成因指向时改，行为对其他调用者不变）。
+- 与 FAMA-14、FAMA-15 的交集：两项会新增 `fa5-ratio-analysis.test.ts`、`ma7-activity-costing.test.ts` 并可能调用 `textbook-http.ts`；若本项改共用辅助，后合并者 rebase，不改他人已加的调用。
+- 不碰：产品代码、迁移、CI 与分片配置、`scripts/test-shard-weights.json` 的已有键（新测试文件才加键）。
+
+## 决定
+
+见 [S40 决定](S40.md#决定) D925。

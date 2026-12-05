@@ -950,3 +950,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D918 | 表 | FOCUS-03 共用面板块一次性打包例外：`interpret-panel.tsx` 块 masked gzip-9 … | [design/tasks/S39.md:110](tasks/S39.md) |
 | D919 | 表 | v0.27.0 Demo 正式跑偏差接受（协调者在正式跑完成之后决定，不是执行前决定）：接受 ① capture 脚本在… | [design/tasks/S39.md:111](tasks/S39.md) |
 | D920 | 表 | FLAKE-10 根因与修法：① 已证明：`company-empty-param.test.tsx` 的 `/trad`… | [design/tasks/FLAKE-10-fx-entry-settlement-cross-file-leak.md:90](tasks/FLAKE-10-fx-entry-settlement-cross-file-leak.md) |
+| D921 | 表 | S40 目标、顺序与范围：① 财务 / 管理会计端到端缺口优先：FAMA-14 财务报表分析（FA-5）补财务主线“读报… | [design/tasks/S40.md:55](tasks/S40.md) |
+| D922 | 表 | FAMA-14 财务报表分析：① 账簿报表页新视图 `ratios`，取数同资产负债表（`balance-sheet` … | [design/tasks/S40.md:56](tasks/S40.md) |
+| D923 | 表 | FAMA-15 作业成本法：① 只做计算器，不接入账簿、不生成凭证、不加迁移 | [design/tasks/S40.md:57](tasks/S40.md) |
+| D924 | 表 | FAMA-14..15 共同规则：沿用 D905——样例在 `core/src/textbook/` 各加一个文件并只追… | [design/tasks/S40.md:58](tasks/S40.md) |
+| D925 | 表 | FLAKE-11：① 先给耗时分解与成因（H1–H3 逐条证实或排除） | [design/tasks/S40.md:59](tasks/S40.md) |
