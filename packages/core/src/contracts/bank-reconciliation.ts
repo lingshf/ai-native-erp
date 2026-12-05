@@ -26,8 +26,9 @@ export const BANK_RECONCILIATION_MAX_ITEMS = 10;
 /** The request's own cap; 11..20 items reach the calculation and are refused there (D912). */
 const MAX_SENT_ITEMS = 20;
 const MAX_MEMO = 40;
-/** The schema's cap in UTF-16 units: room for 40 code points outside the BMP (D933 ⑦). */
-const MAX_SENT_MEMO = MAX_MEMO * 4;
+/** The schema's cap in UTF-16 units: room for 40 code points outside the BMP (D933 ⑦, D940 ②). */
+const MAX_SENT_MEMO_UNITS = MAX_MEMO * 4;
+export const BANK_RECONCILIATION_SENT_MEMO_ISSUE = "memo_over_160_utf16_units";
 const BALANCE = /^-?(?:0|[1-9]\d{0,12})(?:\.\d{1,2})?$/u;
 const AMOUNT = /^(?:0|[1-9]\d{0,12})(?:\.\d{1,2})?$/u;
 const LIMIT = "1000000000000";
@@ -108,9 +109,11 @@ export function bankReconciliationIssues(
 }
 
 const text = z.string().max(40);
-const items = z
-  .array(z.strictObject({ memo: z.string().max(MAX_SENT_MEMO), amount: text }))
-  .max(MAX_SENT_ITEMS);
+/** `.length` counts UTF-16 units; Zod's `max` counts code points, so it cannot hold this cap. */
+const sentMemo = z
+  .string()
+  .refine((memo) => memo.length <= MAX_SENT_MEMO_UNITS, BANK_RECONCILIATION_SENT_MEMO_ISSUE);
+const items = z.array(z.strictObject({ memo: sentMemo, amount: text })).max(MAX_SENT_ITEMS);
 /**
  * Exactly these fields, each by the rule above; an empty table is valid, and the 0..10 item count
  * is the calculation's (D935 ⑥). A `result` sent along is an unknown key and fails.

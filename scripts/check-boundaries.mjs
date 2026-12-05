@@ -99,10 +99,9 @@ const coreEntries = Object.assign(Object.create(null), {
 });
 // FAMA-12 (D903): MA-5's pure calculation lives in a contract so the browser can run it; the
 // application's interpret scope recomputes with the same code, and may import only these.
-// FAMA-13 (D904) adds MA-6's on the same terms.
+// FAMA-13 (D904) adds MA-6's, and FAMA-16 (D935) FA-6's bank reconciliation, on the same terms.
 // FAMA-14 (D922) adds FA-5's ratios, which the `statements` scope recomputes.
 // FAMA-15 (D923) adds MA-7's activity costing, which the `activityCosting` scope recomputes.
-// FAMA-16 (D935) adds FA-6's bank reconciliation, which `bankReconciliation` recomputes.
 const applicationContracts = new Set([
   "@erp/core/contracts/flexible-budget",
   "@erp/core/contracts/capital-budgeting",

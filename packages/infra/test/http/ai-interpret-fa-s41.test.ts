@@ -168,3 +168,11 @@ it.each([
   expect((await target.send("interpret", body(withItem(past)))).status).toBe(400);
   expect(adapter.calls).toHaveLength(1);
 });
+
+it("bankReconciliation refuses a memo of 161 UTF-16 units (81 code points) at transport, without AI (D940 ②)", async () => {
+  const { target, adapter } = await start();
+  const memo = `${"𠀀".repeat(80)}a`;
+  expect([memo.length, Array.from(memo).length]).toEqual([161, 81]);
+  expect((await target.send("interpret", body(withItem({ memo })))).status).toBe(400);
+  expect(adapter.calls).toEqual([]);
+});
