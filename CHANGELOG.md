@@ -14,7 +14,7 @@
 >
 > **版本号**：minor（0.27.0 → 0.28.0）：Sprint S40 的新功能，**含面向调用方的不兼容变更**（见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.27.0 的 tag 目标 `dfba669f0e1162ea6399d0c0853c7cf5513635dc`。
 >
-> **产品代码范围终点（基线）**固定为完整 SHA `e975f01`（[#665](https://github.com/lingshf/ai-native-erp/pull/665)，FAMA-15；该提交的 main Full 为绿，run [47485201565](https://github.com/lingshf/ai-native-erp/actions/runs/47485201565)）。`git rev-list --first-parent --count dfba669..e975f01` 输出 `8`：#658、#660、#659、#661（只改文档或测试）、#662（S40 任务书）、#664、#663、#665。本日期 PR 的 head 另行记录，与基线不同。
+> **产品代码范围终点（基线）**固定为 40 位 SHA `e975f01c0f752d4e655d80613ab4a5ba4dbe0d53`（[#665](https://github.com/lingshf/ai-native-erp/pull/665)，FAMA-15；该提交的 main Full 为绿，run [47485201565](https://github.com/lingshf/ai-native-erp/actions/runs/47485201565)）。`git rev-list --first-parent --count dfba669..e975f01` 输出 `8`：#658、#660、#659、#661（只改文档或测试）、#662（S40 任务书）、#664、#663、#665。本日期 PR 的 head 另行记录，与基线不同。
 >
 > **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status dfba669 e975f01 -- packages/infra/migrations` 输出为空。**依赖变化：`packages/infra` 移除 `kysely` 0.29.8**（FLAKE-11，[#663](https://github.com/lingshf/ai-native-erp/pull/663)；`package-lock.json` 同步，`scripts/check-boundaries.mjs` 随之修改）。`packages/core/package.json` 增加 3 个 `exports` 子路径：`./contracts/financial-ratios`、`./contracts/financial-ratios-context`、`./contracts/activity-costing`。
 
@@ -27,7 +27,7 @@
 
 ### Changed
 
-- **启动更快**（FLAKE-11，D925、D930–D932，[#663](https://github.com/lingshf/ai-native-erp/pull/663)）：写入与读取 worker 并发启动，Kysely 换成仓库内的 `SqliteHandle`（`sqlite-handle.ts` 134 行含空行，锁与事务语义不变）。应用启动略快（定性说明：#663 的耗时数字没有固定的测量 head，且只测了写 worker，所以不在此给出）；worker 加载的模块 672 → 426。测试超时仍是 10,000 ms，没有放宽。FLAKE-11 起因是 MA-3 样例测试在并行分片中超时；后续候选：让 worker 与迁移路径不再加载 zod 与契约总入口（约 120 个文件）。
+- **启动更快**（FLAKE-11，D925、D930–D932，[#663](https://github.com/lingshf/ai-native-erp/pull/663)）：写入与读取 worker 并发启动，Kysely 换成仓库内的 `SqliteHandle`（`sqlite-handle.ts` 134 行含空行，锁与事务语义不变）。应用启动略快（定性说明：#663 的耗时数字没有固定的测量 head，所以不在此给出）；worker 加载的模块 672 → 426。测试超时仍是 10,000 ms，没有放宽。FLAKE-11 起因是 MA-3 样例测试在并行分片中超时；后续候选：让 worker 与迁移路径不再加载 zod 与契约总入口（约 120 个文件）。
 - 两个取整工具 `fixed` / `roundedUnits` 从 `capital-budgeting-exact.ts` 移到新的 `contracts/exact-decimal.ts`（内部重构，行为不变）。
 
 ### Fixed
