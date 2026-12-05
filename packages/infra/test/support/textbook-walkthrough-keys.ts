@@ -51,7 +51,7 @@ export async function tabTo(page: Page, target: Locator, key: "Tab" | "Shift+Tab
 }
 
 /** Tab to `target`, then Enter. */
-async function activate(page: Page, target: Locator) {
+export async function activate(page: Page, target: Locator) {
   await tabTo(page, target);
   await page.keyboard.press("Enter");
 }
@@ -85,7 +85,7 @@ export async function draftFa1(page: Page, t: T, guard: WriteGuard, url: string)
 }
 
 /** ✦ AI 解读 on the statements page by keyboard: the answer quotes `quotes`, Esc returns focus. */
-async function interpretStatements(
+export async function interpretStatements(
   page: Page,
   guard: WriteGuard,
   sample: string,

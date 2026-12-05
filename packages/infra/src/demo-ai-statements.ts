@@ -11,6 +11,7 @@ type CashFlowContext = StatementsContext["cashFlow"];
 export type DemoStatementsInput = Pick<StatementsContext, "company" | "profit"> & {
   readonly cashFlow?: Omit<CashFlowContext, "indirect"> &
     Partial<Pick<CashFlowContext, "indirect">>;
+  readonly ratios?: StatementsContext["ratios"];
 };
 
 type Money = (minor: number) => string;
@@ -67,6 +68,27 @@ function indirectSentence(language: DemoLanguage, { cashFlow }: DemoStatementsIn
     : `Indirect method: net income ${income}, adjusted by ${nonCash} for non-cash and non-operating items and ${capital} for working capital changes, gives net cash from operating activities of ${operating}; the direct method gives ${direct}.`;
 }
 
+/** FAMA-14 (D922): the current ratio, return on equity and the DuPont factors, as the context shows them. */
+function ratiosSentence(language: DemoLanguage, { ratios }: DemoStatementsInput) {
+  if (!ratios) return "";
+  const na = language === "zh" ? "不适用" : "not applicable";
+  const shown = (ratio: (typeof ratios)["currentRatio"]) =>
+    ratio.status === "value" ? ratio.display : na;
+  const [current, roe] = [shown(ratios.currentRatio), shown(ratios.returnOnEquity)];
+  const { dupont } = ratios;
+  if (language === "zh")
+    return `财务比率：流动比率 ${current}，净资产收益率 ${roe}；${
+      dupont.status === "value"
+        ? `杜邦分解为净利率 ${dupont.netMargin} × 总资产周转率 ${dupont.assetTurnover} × 权益乘数 ${dupont.equityMultiplier}。`
+        : "杜邦分解有因子不适用。"
+    }`;
+  return `Ratios: current ratio ${current}, return on equity ${roe}; ${
+    dupont.status === "value"
+      ? `DuPont: net margin ${dupont.netMargin} × asset turnover ${dupont.assetTurnover} × equity multiplier ${dupont.equityMultiplier}.`
+      : "a DuPont factor is not applicable."
+  }`;
+}
+
 /**
  * FAMA-10 (D892): the demo interpretation of the statements, filled from the context's profit and
  * cash flow classes at the company's decimal places, negatives with a true minus as in `demoVariance`;
@@ -80,6 +102,7 @@ export function demoStatements(context: DemoStatementsInput): Script {
       profitSentence(language, context, money),
       cashSentence(language, context, money),
       indirectSentence(language, context, money),
+      ratiosSentence(language, context),
     ]
       .filter(Boolean)
       .join(language === "zh" ? "" : " ");

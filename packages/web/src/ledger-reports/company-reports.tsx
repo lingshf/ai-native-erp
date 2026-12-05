@@ -130,6 +130,7 @@ export function CompanyReports({
           preferences={preferences}
           conflict={conflict}
           setConflict={setConflict}
+          onAdjusted={() => change({ stage: "adjusted" })}
           t={t}
         />
       )}
