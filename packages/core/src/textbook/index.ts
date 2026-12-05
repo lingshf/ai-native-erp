@@ -75,3 +75,11 @@ export {
   fa6Unbalanced,
   type BankReconciliationScenario,
 } from "./fa6-bank-reconciliation.ts";
+export {
+  ma8NoUnitsCompleted,
+  ma8OpeningNotCompleted,
+  ma8ProcessCosting,
+  ma8RoundingFixture,
+  type ProcessCostingExpectation,
+  type ProcessCostingScenario,
+} from "./ma8-process-costing.ts";

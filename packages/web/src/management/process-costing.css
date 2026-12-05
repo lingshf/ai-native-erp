@@ -1,0 +1,102 @@
+/* FAMA-17 (D937): the process costing page. Shared looks live in components.css; this lays out the
+ * three input blocks (stacked below 600 px) and the comparison table, which scrolls in its own
+ * .grid-wrap.scroll-hint and keeps the item column in view on narrow screens (D940 ④). */
+.process-costing,
+.process-costing-inputs,
+.process-costing-results {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.process-costing h3,
+.process-costing-principles h4,
+.process-costing-principles p {
+  margin: 0;
+}
+.process-costing-blocks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.process-costing-block {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+.process-costing-block legend {
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+.process-costing-field {
+  display: grid;
+  gap: var(--space-1);
+}
+.process-costing-field input {
+  inline-size: 100%;
+  text-align: end;
+}
+.process-costing-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.process-costing .ui-error-text {
+  display: block;
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+.process-costing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.process-costing-table td,
+.process-costing-table th {
+  vertical-align: top;
+}
+.process-costing-table th[scope="row"] {
+  min-inline-size: 12rem;
+  white-space: normal;
+}
+.process-costing-basis {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+.process-costing-parts summary {
+  cursor: pointer;
+}
+.process-costing-parts ul {
+  margin: var(--space-1) 0 0;
+  padding-inline-start: var(--space-4);
+  text-align: start;
+}
+.process-costing-parts-title {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-align: start;
+}
+.process-costing-principles {
+  display: grid;
+  gap: var(--space-2);
+}
+@media (max-width: 599px) {
+  .process-costing-blocks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .process-costing-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

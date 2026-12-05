@@ -47,6 +47,7 @@ import {
   readBankReconciliationContext,
   type BankReconciliationContext,
 } from "./bank-reconciliation.ts";
+import { processCostingScope, type ProcessCostingContext } from "./process-costing.ts";
 
 export type { CvpContext } from "./cvp.ts";
 export type { InsightContext } from "./insight.ts";
@@ -65,6 +66,7 @@ export type { FlexibleBudgetContext } from "./flexible-budget.ts";
 export type { CapitalBudgetContext } from "./capital-budget.ts";
 export type { ActivityCostingContext } from "./activity-costing.ts";
 export type { BankReconciliationContext } from "./bank-reconciliation.ts";
+export type { ProcessCostingContext } from "./process-costing.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
 export type AiInterpretScope =
   | { readonly kind: "statements"; readonly stage: TrialStage }
@@ -83,7 +85,8 @@ export type AiInterpretScope =
   | { readonly kind: "flexibleBudget"; readonly inputs: Readonly<Record<string, string>> }
   | { readonly kind: "capitalBudget"; readonly inputs: CapitalBudgetScopeInputs }
   | { readonly kind: "activityCosting"; readonly inputs: unknown }
-  | { readonly kind: "bankReconciliation"; readonly inputs: unknown };
+  | { readonly kind: "bankReconciliation"; readonly inputs: unknown }
+  | { readonly kind: "processCosting"; readonly inputs: unknown };
 /** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
 interface CapitalBudgetScopeInputs {
   readonly initialInvestment: string;
@@ -115,7 +118,8 @@ export type AiInterpretContext =
   | FlexibleBudgetContext
   | CapitalBudgetContext
   | ActivityCostingContext
-  | BankReconciliationContext;
+  | BankReconciliationContext
+  | ProcessCostingContext;
 
 interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
@@ -221,6 +225,7 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     rows: bankReconciliationRows,
     maxRows: BANK_RECONCILIATION_MAX_ITEMS,
   },
+  processCosting: processCostingScope,
 };
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {

@@ -68,6 +68,8 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("bankReconciliation"),
     inputs: z.record(z.string(), z.union([z.string(), z.array(z.record(z.string(), z.string()))])),
   }),
+  // FAMA-17 (D937): nine strings; the server swaps in contracts/process-costing.ts.
+  z.strictObject({ kind: z.literal("processCosting"), inputs: z.record(z.string(), z.string()) }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,
