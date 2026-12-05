@@ -52,10 +52,12 @@ const L = {
   sample7: { zh: "载入教学样例 MA-7", en: "Load teaching sample MA-7" },
   explain7: { zh: "让 AI 解读这组对照", en: "Ask AI to interpret this comparison" },
   solvency: { zh: "偿债能力", en: "Solvency" },
+  profitability: { zh: "盈利能力", en: "Profitability" },
   ratesTable: { zh: "作业分配率", en: "Activity rates" },
   unitCostTable: { zh: "两种方法的单位成本", en: "Unit cost by method" },
   teachingSwitch: { zh: "显示教学说明", en: "Show teaching explanations" },
 };
+const RATIO_LOADING = /正在读取|Reading the read-only|Loading|正在加载/u;
 const MONTH = "2026-01"; // FA-1's month; the run-through records the value read from the page
 const PAYMENT_PROMPT = { zh: "付款 50", en: "Pay 50" };
 
@@ -251,18 +253,46 @@ async function fa5Ratios({ page, combo, tag }) {
   await openInterpret(page, combo);
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
-  // The ratio view refetches after the interpretation lands (en formal run showed Loading... in main, D941 sub-clause):
-  // wait for the table and numbers with no loading text in main, hold that state, then re-check it after the shot.
-  const settled = () => page.waitForFunction(() => {
-    const m = document.querySelector("main")?.innerText ?? "";
-    return !/正在读取|Reading the read-only|Loading|正在加载/u.test(m) && /34\.94/u.test(m) && /20\.14\s?%/u.test(m);
-  }, null, { timeout: WAIT_MS });
-  await settled();
-  await page.waitForTimeout(1500);
-  await settled();
+  // The ratio view refetches after the interpretation lands (en formal run showed Loading... in main, D941a). The criterion is the
+  // visible ratio tables themselves; it must hold on every poll for HOLD_MS (a loading state restarts the clock), and again before and after the shot.
+  await ratiosStable(page, combo);
+  await must_ratios(page, combo, `${tag} before the shot`);
   await shoot(page, combo, `08-fa5-ratios-${tag}`);
-  const after = await page.locator("main").innerText();
-  must(/34\.94/u.test(after) && /20\.14\s?%/u.test(after) && !/正在读取|Reading the read-only|Loading|正在加载/u.test(after), `${tag} FA-5 main was not settled at the shot`);
+  await must_ratios(page, combo, `${tag} after the shot`);
+}
+
+/** True only if the visible solvency table shows 34.94 in the current ratio row, the profitability table 20.14% in the ROE row, and main has no loading text. */
+function ratiosShown(page, combo) {
+  return page.evaluate(({ solvency, profitability, loading }) => {
+    const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
+    const cell = (label, row) => {
+      const table = [...document.querySelectorAll("main table")].find((t) => t.getAttribute("aria-label") === label);
+      if (!table || !visible(table)) return "";
+      const tr = table.querySelectorAll("tbody tr")[row];
+      const td = tr?.querySelector("td:last-child");
+      return td && visible(td) ? td.textContent.trim() : "";
+    };
+    const main = document.querySelector("main")?.innerText ?? "";
+    return !new RegExp(loading, "u").test(main) && cell(solvency, 0) === "34.94" && /^20\.14\s?%$/u.test(cell(profitability, 3));
+  }, { solvency: L.solvency[combo.lang], profitability: L.profitability[combo.lang], loading: RATIO_LOADING.source });
+}
+
+async function ratiosStable(page, combo) {
+  const HOLD_MS = 2_000;
+  const deadline = Date.now() + WAIT_MS;
+  let since = null;
+  while (Date.now() < deadline) {
+    if (await ratiosShown(page, combo)) {
+      since ??= Date.now();
+      if (Date.now() - since >= HOLD_MS) return;
+    } else since = null;
+    await page.waitForTimeout(100);
+  }
+  throw new Error(`assertion failed: FA-5 ratio tables were not stable for ${HOLD_MS} ms within ${WAIT_MS} ms`);
+}
+
+async function must_ratios(page, combo, when) {
+  must(await ratiosShown(page, combo), `FA-5 ratio tables not showing 34.94 / 20.14% ${when}`);
 }
 
 // MA-7 (#665): the calculator sample. Activity rates 1,000.00 / 200.00 / 10.00; unit cost A 128.00 vs 150.00, B 360.00 vs 250.00.
