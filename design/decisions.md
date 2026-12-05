@@ -955,4 +955,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D923 | 表 | FAMA-15 作业成本法：① 只做计算器，不接入账簿、不生成凭证、不加迁移 | [design/tasks/S40.md:57](tasks/S40.md) |
 | D924 | 表 | FAMA-14..15 共同规则：沿用 D905——样例在 `core/src/textbook/` 各加一个文件并只追… | [design/tasks/S40.md:58](tasks/S40.md) |
 | D925 | 表 | FLAKE-11：① 先给耗时分解与成因（H1–H3 逐条证实或排除） | [design/tasks/S40.md:59](tasks/S40.md) |
-| D926 | 表 | FAMA-14 实现：① 精确比率的展示复用 MA-6 的 `fixed`/`roundedUnits`（`contra`… | [design/tasks/S40.md:60](tasks/S40.md) |
+| D926 | 表 | FAMA-14 实现：① 精确比率的展示复用 MA-6 的 `fixed`/`roundedUnits`，两者从 `co`… | [design/tasks/S40.md:60](tasks/S40.md) |
