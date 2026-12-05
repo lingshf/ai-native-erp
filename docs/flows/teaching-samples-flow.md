@@ -96,3 +96,21 @@ flowchart TD
 ```
 
 来源：#637；`core/src/textbook/catalogue.ts`。
+
+## 样例目录扩展到 10 行（FAMA-11、12、13，v0.27.0）
+
+```mermaid
+flowchart TD
+  A[公司页 样例目录 10 行] --> B[账内样例 6 个]
+  A --> C[计算器样例 4 个]
+  B --> D[FA-1 FA-3 FA-4 MA-4 宿主 TBnn]
+  B --> E[FA-2 宿主 TBnn+1]
+  B --> F[MA-3 宿主 TBnn+2]
+  C --> G[MA-1 本量利]
+  C --> H[MA-2 差异]
+  C --> I[MA-5 弹性预算]
+  C --> J[MA-6 资本预算]
+  D --> K[FA-4 打开 到报表页]
+```
+
+一键生成仍是 3 家公司；新增 3 个样例没有增加公司。弹性预算与资本预算见[budget-calculators-flow](budget-calculators-flow.md)，FA-4 见[cash-flow-indirect-flow](cash-flow-indirect-flow.md)。

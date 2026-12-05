@@ -62,6 +62,22 @@ flowchart TD
   B --> M[Esc 或 收起, 焦点回按钮]
 ```
 
+### 解读面板的焦点（FOCUS-03，v0.27.0）
+
+```mermaid
+flowchart TD
+  A[键盘 Enter 或 Space 发送] --> B[面板 aria-busy, 焦点到 取消]
+  B --> C{结果}
+  C -- 成功 --> D[焦点到答案 以标题命名]
+  C -- 无效 或 503 --> E[焦点回输入框, 错误条保留]
+  B --> F[点 取消]
+  F --> G[焦点回 发送]
+  B --> H[你把焦点移出面板]
+  H --> I[面板不抢回]
+```
+
+来源：#656；`web/src/ai-interpret/interpret-panel.tsx`。
+
 ## 细节：首页需要关注
 
 ```mermaid

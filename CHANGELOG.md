@@ -6,6 +6,59 @@
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-04
+
+> **状态：日期 PR，尚未发布。** 没有 tag，没有 GitHub Release；“已发布”横幅在协调者授权打 tag 后补。tag 目标按 D21 是本日期 PR 的 squash 提交。S39 的 5 项都已合并。
+>
+> **版本差异（D483）**：两点 [v0.26.0..v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0..v0.27.0) 与三点 [v0.26.0...v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0...v0.27.0) 的合并基预期是旧 tag 提交 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`，两者应相同。**日期 PR 候选计数**（`fe98a49`→`02e24c9`，两点与三点都是 148 个文件，merge-base 即 `fe98a49`；仅产品基线 `18f73dd` 是 138 个文件）；squash 后、打 tag 前用 `git diff --shortstat` 再核对，打 tag 后以 tag 对比为准。链接在打 tag 前无法访问。
+>
+> **版本号**：minor（0.26.0 → 0.27.0）：Sprint S39 的新功能，**含面向调用方的不兼容变更**（见下“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更），无新迁移。范围起点是 v0.26.0 的 tag 目标 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`（[#650](https://github.com/lingshf/ai-native-erp/pull/650)）。
+>
+> **产品代码范围终点（基线）**固定为完整 SHA `18f73dd51f20577ec19de3d8fd39f3cc74fc8215`（[#656](https://github.com/lingshf/ai-native-erp/pull/656)，FOCUS-03；该提交的 main Full 为绿，run [47457456274](https://github.com/lingshf/ai-native-erp/actions/runs/47457456274)，其中 fx-entry-settlement 分片 5 首跑偶发失败，重跑通过）。`git rev-list --first-parent --count fe98a49..18f73dd` 输出 `6`：#652（只改文档，v0.26.0 横幅与回顾）、#651、#653、#654、#655、#656。本日期 PR 的 head 另行记录，与基线不同。
+>
+> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status fe98a49 18f73dd -- packages/infra/migrations` 输出为空；已 migrate 到 035 的账套无需操作。没有依赖变化：`package.json`、`package-lock.json` 无改动；`packages/core/package.json` 只增加 3 个 `exports` 子路径（`./contracts/flexible-budget`、`./contracts/capital-budgeting`、`./contracts/ai-interpret-request`），不改依赖。
+
+### Added（用户可见）
+
+**教学样例补全到 10 个（FAMA-11、FAMA-12、FAMA-13，D902–D905、D910–D913；见[教学样例与公司](docs/user/teaching-samples.md)、[管理会计](docs/user/management-accounting.md)、[总账与结账](docs/user/ledger.md)；流程图 [budget-calculators-flow](docs/flows/budget-calculators-flow.md)、[cash-flow-indirect-flow](docs/flows/cash-flow-indirect-flow.md)、[teaching-samples-flow](docs/flows/teaching-samples-flow.md)）**
+
+- **MA-5 弹性预算**（`#/management/flexible-budget`）：14 项输入，实际 / 弹性预算 / 静态预算对比表与四项制造费用差异表，有利 / 不利 / 持平判定；只在浏览器计算，不读账、不生成凭证；带教学说明与“载入教学样例 MA-5”，“✦ 让 AI 解读这些差异”由服务端重算后解读（FAMA-12，[#651](https://github.com/lingshf/ai-native-erp/pull/651)）。
+- **MA-6 资本预算**（`#/management/capital-budgeting`）：净现值、内含报酬率、现值指数、静态与折现回收期，1–30 年现金流；IRR 不适用时写明原因；只在浏览器计算；“让 AI 解读这项投资”（FAMA-13，[#653](https://github.com/lingshf/ai-native-erp/pull/653)）。评审后修正：IRR 的显示以半点处的精确净现值符号判断，并修正端点情形。
+- **FA-4 现金流量表补充资料（间接法）**：现金流量表下新增“将净利润调节为经营活动现金流量”，与直接法并列核对，差额只可能来自未分类凭证（出现警告与清单链接）；“✦ AI 解读”引用调节过程。教学样例目录现为 10 行，FA-4 的宿主是 FA-1 的 TBnn 公司，一键生成仍是 3 家公司（FAMA-11，[#654](https://github.com/lingshf/ai-native-erp/pull/654)；无迁移）。
+
+**AI 功能（AI-13、FOCUS-03，D906、D914–D916、D907、D917、D918；见 [AI 功能](docs/user/ai.md)、[ai-flow](docs/flows/ai-flow.md)）**
+
+AI 仍然只给候选或文字，不写业务数据。
+
+- **命令栏支持付款与收款核销候选**：如“收到客户 C 货款 2,000”生成核销候选卡（按到期日先后全额核销，最后一张可部分核销，不取折扣），“填入核销（不保存）”跳到核销页并预填；保存、过账、冲销、撤销核销返回“不支持”，请在核销页操作；只有核销金额需要读到第 51 个未结项才够时（范围过大）、金额超过未结合计、单号重复或不存在、小数位过多等返回“无效”并说明原因；前 50 项已够时仍生成候选（AI-13，[#655](https://github.com/lingshf/ai-native-erp/pull/655)）。**这改变了 AI-07 的行为**：此前付款与收款会跳转到核销页，现在生成候选（见“破坏性变化”）。
+- **解读面板键盘与读屏焦点**（FOCUS-03，[#656](https://github.com/lingshf/ai-native-erp/pull/656)）：键盘用户发送后焦点移到“取消”（此前落到 `body`），成功后移到答案（`article`，以其标题通过 `aria-labelledby` 命名），无效或 503 时回到输入框且错误提示保留，取消时回到“发送”；处理中面板带 `aria-busy="true"`；等待期间用户把焦点移出面板，面板不抢回。打开与关闭行为不变。只改 `interpret-panel.tsx` 与测试，无新依赖（D917）；解读面板 chunk +302 B 是一次性例外（D918）。
+
+### Fixed（用户可见）
+
+- **测试隔离**：`packages/web/test/setup.ts` 在每个测试前清空待接收的 AI 交接，消除跨文件泄漏（#654，只影响测试，用户无感）。
+
+### Changed
+
+- 演示 AI 的核销脚本、`ai-interpret` 的 `flexibleBudget` / `capitalBudget` 范围由服务端重算并拒绝多余字段（D903、D904、D911）。用户可见内容见上。
+
+### 破坏性变化 / 升级影响（面向调用方）
+
+本版**包含不兼容变更**。项目处于 0.x 初始开发阶段，minor 版本可以包含不兼容变更（SemVer §4），因此版本号取 0.27.0。契约都是 `z.strictObject`，按旧形状严格解析的客户端会失败。
+
+- **`ai-intent`（[#655](https://github.com/lingshf/ai-native-erp/pull/655)，`packages/core/src/contracts/ai-intent.ts`）**：
+  - **HTTP 行为**：`unsupported.reason` 过去和现在都是本地化文本，不是机器原因码，这一点没有变；变化是付款与收款提示不再返回 `unsupported`，改为新的 `settlement` 候选（`status: "candidate"`，`kind: "settlement"`，含 `target.page = tradeSettlements`、`command`、`previewOnly: ["paymentId"]`、`lines`、`preview`）。
+  - 候选种类枚举新增 `settlement`；问题项 `params` 在原有对象之外允许 `{ total }`。
+  - **源码兼容性**（只影响直接引用 `core` 导出的代码）：导出常量 `aiIntentRedirects` 的键 `settlement` 更名为 `settlementWorkflow`（保存 / 过账 / 冲销 / 撤销核销）；引用旧键的代码需改名。
+  - 迁移：旧客户端把未知候选种类按“不支持”处理；`params` 按联合类型读取。
+- **`reports`（[#654](https://github.com/lingshf/ai-native-erp/pull/654)）**：现金流量表响应新增必填 `cashFlow.indirect`（`basisStage`、`netIncome`、`nonOperatingPnl`、`nonCashAdjustments`、`workingCapital`、`operating`、`directOperating`、`difference`）。严格解析旧形状的客户端会因未知字段失败；迁移：容忍新字段。
+- **`ai-interpret`（[#651](https://github.com/lingshf/ai-native-erp/pull/651)、[#653](https://github.com/lingshf/ai-native-erp/pull/653)）**：新增范围 `flexibleBudget`、`capitalBudget`（只含 `inputs`，服务端重算，带多余字段返回 400）；旧客户端遇到未知范围按“不支持”处理。
+- **`demo-textbook`（[#651](https://github.com/lingshf/ai-native-erp/pull/651)）**：目录路由新增 `/management/flexible-budget`、`/management/capital-budgeting`；样例目录由 7 行增至 10 行（若契约测试按 7 行断言须更新）。
+- 证据：`git diff --stat fe98a49 18f73dd -- packages/core/src/contracts` 列出 12 个文件（含 `openapi/ai-assistant.ts`；#656 只改 web，契约不变）。没有数据库迁移，已有账套无需操作。
+
+### Docs / Design
+
+- S39 任务书与决策 D901–D918（[S39](design/tasks/S39.md)）；v0.26.0 “已发布”横幅、Sprint 评审与回顾（[#652](https://github.com/lingshf/ai-native-erp/pull/652)）。v0.27.0 的 Demo 计划与脚本草稿见 [docs/demo/v0.27.0](docs/demo/v0.27.0/README.md)（**尚未实跑**，需 D442 时段）。
+
 ## [0.26.0] - 2026-12-04
 
 > **版本差异（D483）**：两点 [v0.25.0..v0.26.0](https://github.com/lingshf/ai-native-erp/compare/v0.25.0..v0.26.0) 与三点 [v0.25.0...v0.26.0](https://github.com/lingshf/ai-native-erp/compare/v0.25.0...v0.26.0) 都是 240 个文件；合并基就是旧 tag 提交 `2d4b97c1acaad9320f4f3b05e7f29bc2b54be8f0`（v0.25.0 的 tag 目标），所以两者相同。链接在打 tag 前无法访问；插入行数等细节见[发布说明](docs/release/v0.26.0-release-notes.md)。
