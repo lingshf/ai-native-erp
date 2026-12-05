@@ -69,6 +69,16 @@ const labels: Readonly<Record<string, Label>> = {
   payback: ["静态回收期", "payback period", "years"],
   discountedPayback: ["折现回收期", "discounted payback period", "years"],
   irr: ["内含报酬率", "internal rate of return", "percent"],
+  setupRate: ["生产准备分配率（元 / 次）", "setup rate (yuan a setup)"],
+  inspectionRate: ["质量检验分配率（元 / 次）", "inspection rate (yuan an inspection)"],
+  machineRate: ["机器运行分配率（元 / 小时）", "machine rate (yuan an hour)"],
+  traditionalRate: ["传统法全厂分配率（元 / 工时）", "plant-wide rate (yuan a labor hour)"],
+  productAAbcUnitCost: ["A 作业成本法单位成本", "A's activity-based unit cost"],
+  productATraditionalUnitCost: ["A 传统法单位成本", "A's traditional unit cost"],
+  productADifference: ["A 单位成本差额", "A's unit cost difference"],
+  productBAbcUnitCost: ["B 作业成本法单位成本", "B's activity-based unit cost"],
+  productBTraditionalUnitCost: ["B 传统法单位成本", "B's traditional unit cost"],
+  productBDifference: ["B 单位成本差额", "B's unit cost difference"],
 };
 const units: Record<DemoLanguage, Record<Unit, string>> = {
   zh: { money: " 元", percent: "%", units: " 件", times: " 倍", years: " 年" },
@@ -89,6 +99,7 @@ const subjects: Readonly<Record<string, Record<DemoLanguage, string>>> = {
   "FA-4": { zh: "间接法现金流量表", en: "the indirect-method cash flow statement" },
   "MA-5": { zh: "弹性预算与制造费用差异", en: "flexible budget and overhead variances" },
   "MA-6": { zh: "资本预算", en: "capital budgeting" },
+  "MA-7": { zh: "作业成本法", en: "activity-based costing" },
 };
 
 /** A decimal string grouped by thousands at its own scale: "-1050.00" → "-1,050.00". */

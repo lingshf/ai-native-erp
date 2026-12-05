@@ -32,6 +32,14 @@ import {
   readCapitalBudgetContext,
   type CapitalBudgetContext,
 } from "./capital-budget.ts";
+import {
+  acceptsActivityCosting,
+  activityCostingRefusal,
+  activityCostingRows,
+  readActivityCostingContext,
+  type ActivityCostingContext,
+} from "./activity-costing.ts";
+import { ACTIVITY_COSTING_MAX_ROWS } from "../management-accounting/activity-costing.ts";
 
 export type { CvpContext } from "./cvp.ts";
 export type { InsightContext } from "./insight.ts";
@@ -48,6 +56,7 @@ export type { TaxStatementContext } from "./tax-statement.ts";
 export type { FxRevaluationContext } from "./fx-revaluation.ts";
 export type { FlexibleBudgetContext } from "./flexible-budget.ts";
 export type { CapitalBudgetContext } from "./capital-budget.ts";
+export type { ActivityCostingContext } from "./activity-costing.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
 export type AiInterpretScope =
   | { readonly kind: "statements"; readonly stage: TrialStage }
@@ -64,7 +73,8 @@ export type AiInterpretScope =
   | { readonly kind: "taxStatement" }
   | { readonly kind: "fxRevaluation"; readonly runId: string }
   | { readonly kind: "flexibleBudget"; readonly inputs: Readonly<Record<string, string>> }
-  | { readonly kind: "capitalBudget"; readonly inputs: CapitalBudgetScopeInputs };
+  | { readonly kind: "capitalBudget"; readonly inputs: CapitalBudgetScopeInputs }
+  | { readonly kind: "activityCosting"; readonly inputs: unknown };
 /** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
 interface CapitalBudgetScopeInputs {
   readonly initialInvestment: string;
@@ -94,7 +104,8 @@ export type AiInterpretContext =
   | TaxStatementContext
   | FxRevaluationContext
   | FlexibleBudgetContext
-  | CapitalBudgetContext;
+  | CapitalBudgetContext
+  | ActivityCostingContext;
 
 interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
@@ -103,6 +114,8 @@ interface ScopeEntry {
   /** The rows counted against the §2.1 row limit. */
   rows(context: AiInterpretContext): number;
   readonly maxRows: number;
+  /** Problems found after the read that make the scope `invalid` without asking the model. */
+  refusal?(context: AiInterpretContext): { path: string[]; code: string }[] | undefined;
 }
 const stages: readonly unknown[] = ["unadjusted", "adjusted", "postClosing"];
 /** The registry of read-only context builders, keyed by `scope.kind`. */
@@ -182,6 +195,14 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     read: readCapitalBudgetContext,
     rows: (context) => (context.scope === "capitalBudget" ? context.inputs.cashFlows.length : 0),
     maxRows: CAPITAL_BUDGET_MAX_YEARS,
+  },
+  // FAMA-15 (D923): 11–20 rows are `scope_too_large`; whole-table problems are refused (D933 ③).
+  activityCosting: {
+    accepts: acceptsActivityCosting,
+    read: readActivityCostingContext,
+    rows: activityCostingRows,
+    maxRows: ACTIVITY_COSTING_MAX_ROWS,
+    refusal: activityCostingRefusal,
   },
 };
 

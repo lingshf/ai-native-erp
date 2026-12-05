@@ -5,6 +5,7 @@ import type { RatioAnalysisScenario } from "./fa5-ratio-analysis.ts";
 import type { BudgetScenario } from "./ma4-budget.ts";
 import type { FlexibleBudgetScenario } from "./ma5-flexible-budget.ts";
 import type { CapitalBudgetingScenario } from "./ma6-capital-budgeting.ts";
+import type { ActivityCostingScenario } from "./ma7-activity-costing.ts";
 import type { StandardCostScenario } from "./ma2-standard-cost.ts";
 import type { SegmentReport, SegmentScenario } from "./segment-types.ts";
 import type { TradeCycleScenario } from "./trade-types.ts";
@@ -140,5 +141,24 @@ export function fa5Figures({ expected }: RatioAnalysisScenario): TextbookFigure[
   return listed({
     ...Object.fromEntries(Object.entries(ratios).map(([key, { display }]) => [key, display])),
     dupontProduct: dupont.product,
+  });
+}
+
+/** MA-7: the activity rates, the plant-wide rate and both products' unit costs under each method. */
+export function ma7Figures({ expected }: ActivityCostingScenario): TextbookFigure[] {
+  const [setup, inspection, machine] = expected.activities;
+  const [a, b] = expected.products;
+  if (!setup || !inspection || !machine || !a || !b) throw new Error("MA-7 is incomplete");
+  return listed({
+    setupRate: setup.rate,
+    inspectionRate: inspection.rate,
+    machineRate: machine.rate,
+    traditionalRate: expected.traditionalRate.display,
+    productAAbcUnitCost: a.abcUnitCost,
+    productATraditionalUnitCost: a.traditional.unitCost,
+    productADifference: a.traditional.difference,
+    productBAbcUnitCost: b.abcUnitCost,
+    productBTraditionalUnitCost: b.traditional.unitCost,
+    productBDifference: b.traditional.difference,
   });
 }

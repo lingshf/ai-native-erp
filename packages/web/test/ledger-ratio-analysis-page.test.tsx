@@ -1,5 +1,5 @@
 // FAMA-14 (D922 ⑩) AC3, page level: FA-5's catalogue link opens the ledger reports on the ratios
-// view while the other ten links stay as they were; the view is the last option of the view list;
+// view while the other links stay as they were (MA-7, FAMA-15, opens its calculator); the view is the last option of the view list;
 // at the post-closing stage its button moves the page to the adjusted stage and shows the ratios.
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -20,7 +20,7 @@ const hosts = [
   { company: "TB02", samples: ["FA-2", "FA-5"], legacy: false },
   { company: "TB01", samples: ["FA-1", "FA-3", "MA-4", "FA-4"], legacy: false },
 ];
-/** The links every sample had before FAMA-14, written out; only FA-5 is new. */
+/** The links every sample had before FAMA-14, written out; FA-5 and MA-7 (FAMA-15) are new. */
 const links = {
   "FA-1": "#/journals?company=TB01",
   "FA-2": "#/trade-reports?company=TB02",
@@ -33,9 +33,10 @@ const links = {
   "MA-5": "#/management/flexible-budget?company=TB01&sample=MA-5",
   "MA-6": "#/management/capital-budgeting?company=TB01&sample=MA-6",
   "FA-5": "#/ledger-reports?company=TB02&view=ratios",
+  "MA-7": "#/management/activity-costing?company=TB01&sample=MA-7",
 };
 
-it("links FA-5 to the ratios view of its FA-2 company and leaves the other ten links unchanged", async () => {
+it("links FA-5 to the ratios view of its FA-2 company and leaves the other links unchanged", async () => {
   window.history.replaceState(null, "", "/#/companies?company=TB01");
   const server = serve();
   const [real] = (await (await server("/api/v1/companies")).json()).items;
