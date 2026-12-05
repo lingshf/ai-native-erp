@@ -35,5 +35,5 @@
 2026-12-05T08:16:45.912Z step demo28-formal exit=0 counted-after=0
 2026-12-05T08:16:46.080Z runner done head=c72580d615f7d41faa80c2fce614c3893ee58091 status=[]
 2026-12-05T08:16:46.310Z gate snapshot exit=0 gate-snapshot done snapshots=3 rows=12 errors=0 timedOut=false exit=0
-[excluded processes: 10 lines (SR-X2=7, SR-X3=1, SR-X5=1, SR-X6=1); system or unknown processes with no repository evidence, identifiers/paths/commands omitted here]
+[excluded processes: excluded.tsv 140 data rows (SR-X2=98, SR-X3=14, SR-X5=14, SR-X6=14); distinct PIDs per rule 7/1/1/1 (10 total); system or unknown processes with no repository evidence, identifiers/paths/commands omitted here]
 exit=0
