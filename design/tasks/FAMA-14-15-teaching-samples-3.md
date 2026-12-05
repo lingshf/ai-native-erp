@@ -192,13 +192,13 @@
 - **两层对照用例**（自编）：一个作业 100.00、三个产品动因量各 1 → 每个产品精确 100/3，展示 33.33；“各行展示值之和”99.99 ≠ 合计 100.00，测试同时断言两者并注明层。
 
 **工具输入边界**（D900）：
-- **三层，同一规则函数**（与弹性预算的 `flexibleBudgetFieldIssue` 同法）：`core/src/contracts/activity-costing.ts` 导出 `activityCostingFieldIssue`（逐字段）与 `activityCostingIssues`（整表：行数、重名、动因量合计为 0），三层都调用它，不各写一套：
-  - **页面**：逐字段显示错误；有错误时“计算”与 ✦ 解读按钮都禁用。页面只是方便用户，不是唯一防线。
-  - **HTTP**：严格请求 schema `activityCostingInputSchema`（`ai-interpret-request.ts` 只引用它，D911 ②）。所有数字都是字符串（`z.string().max(40)`），在 `superRefine` 中调用 `activityCostingFieldIssue`，字段不合规 → 400；数组上限 20 行，21 行 → 400；多余字段 → 400。
-  - **核心**：`calculateActivityCosting` 再调用 `activityCostingIssues`。不合规（含 11–20 行、重名、动因量合计为 0）时返回 `invalid`，不抛错、不截断。
+- **三层，同一规则函数**（与弹性预算的 `flexibleBudgetFieldIssue` 同法）：`core/src/contracts/activity-costing.ts` 导出 `activityCostingFieldIssue`（逐字段）与 `activityCostingIssues`（整表：产品与作业各 1–10 行、重名、动因量合计为 0）。各层分工如下，规则只写一处，不各写一套：
+  - **页面**：调用两个函数，逐字段、逐行显示错误；有错误时“计算”与 ✦ 解读按钮都禁用。页面只是方便用户，不是唯一防线。
+  - **HTTP**：严格请求 schema `activityCostingInputSchema`（`ai-interpret-request.ts` 只引用它，D911 ②）**只校验字段与请求上限**：所有数字都是字符串（`z.string().max(40)`），在 `superRefine` 中只调用 `activityCostingFieldIssue`，字段不合规 → 400；产品、作业数组各 ≤ 20 行（只为限制请求体大小），21 行 → 400；多余字段 → 400。schema **不调用** `activityCostingIssues`，不判定 1–10 行、重名或动因量合计为 0。
+  - **核心（服务端执行整表规则）**：`calculateActivityCosting` 调用 `activityCostingIssues`；解读时由服务端在 schema 通过后调用，整表不合规则范围返回 `invalid`（行数超限为 `scope_too_large`）、HTTP 200，不调用模型。不合规（含 11–20 行、重名、动因量合计为 0）时返回 `invalid`，不抛错、不截断。
 - 页面字段：名称 1–40 字（去首尾空格后非空，同表内不重复）；产量 0 < x ≤ 1,000,000,000、最多 6 位小数；单位直接成本 0 ≤ x ≤ 1,000,000,000,000、最多 2 位小数；工时与动因量 0 ≤ x ≤ 1,000,000,000、最多 6 位小数；作业成本 0 ≤ x ≤ 1,000,000,000,000、最多 2 位小数。上限按文本比较，不经 `Number`（D911 ①）。每个边界都在三层各测一次 N 与 N+1（上限与上限加最小单位、6 与 7 位小数、0 与负数、40 与 41 字名称）：组件测试（页面显示错误、按钮禁用）、HTTP 测试（绕过页面直接发请求得 400）、单元测试（`calculateActivityCosting` 返回 `invalid` 并指出字段）。
 - 行数：产品 1–10、作业 1–10 由计算函数判定（`products_out_of_range`、`activities_out_of_range`），页面到 10 行禁用“加一行”。
-- `activityCosting` 解读：严格请求 schema 另设 20 行的请求上限（只为限制请求体大小，21 行 400）；11–20 行通过 schema 后由范围返回 `invalid`/`scope_too_large`（“范围过大”），**拒绝不截断**（截断会改变分配率）——分层同 D912。产品、作业各一组 N/N+1：10 通过、11 `invalid`、21 400。发送：输入、分配率、逐产品结果。不发送：公司名称、科目、凭证、往来单位。
+- `activityCosting` 解读：严格请求 schema 另设 20 行的请求上限（只为限制请求体大小，21 行 400）；11–20 行通过 schema 后由范围返回 `invalid`/`scope_too_large`（“范围过大”），**拒绝不截断**（截断会改变分配率）——分层同 D912。产品、作业各一组对照：10 行通过；11 行与 **20 行**都通过 schema、返回 200 且结果 `invalid`/`scope_too_large`；**21 行** 400。重名、动因量合计为 0 也各测一次：通过 schema，返回 200 且结果 `invalid`。发送：输入、分配率、逐产品结果。不发送：公司名称、科目、凭证、往来单位。
 
 **冲突域**：
 - core：新 `contracts/activity-costing.ts`（纯函数与 schema）；`core/package.json` 子路径与 `scripts/check-boundaries.mjs` 映射（只追加）；新 `ai-interpret-scopes/activity-costing.ts`；解读登记、范围枚举、`contracts/ai-interpret.ts` 与 `contracts/ai-interpret-request.ts`（只追加 `activityCosting` 成员，D911 ② 的分层）、OpenAPI（只追加）；`textbook/`（追加 MA-7）。
@@ -213,7 +213,7 @@
 | 1 | MA-7 手算常数：两张表每格（展示层字符串）；两种方法分配合计 100,000.00（精确层）；两层对照用例 99.99 ≠ 100.00（断言注明层） | 单元测试 + 场景测试 | Linux CI | 新增 `core/test/application/activity-costing.test.ts`、`infra/test/scenarios/textbook/ma7-activity-costing.test.ts` |
 | 2 | 边界：动因量合计为 0 → `zero_driver_total` 并指出作业；工时合计为 0 → 传统法分配率、各产品传统法分配额、单位成本、差额、判定都为 `notApplicable`/`zeroLaborHours`，作业成本法照常、守恒仍成立；某产品工时为 0 而合计 > 0 → 该产品传统法分配额 0.00；重复名称 → `duplicate_name`；某产品不耗用某作业（动因量 0）合法；10 × 10 且金额取上限不溢出、不丢精度；差额为 0 判定“持平” | 单元测试 | Linux CI | 同 1 |
 | 3 | 页面：深链 `?sample=MA-7` 预填并显示两张表；到 10 行时“加产品”“加作业”禁用；错误显示在出错的行旁并由 `role="alert"` 朗读；工时合计为 0 时传统法各格显示“不适用（直接人工工时合计为 0）”、没有判定文字；390 px 宽度下表格横向滚动、首列固定可见；中英、红绿；只用键盘可完成；缺键测试；字段边界 N/N+1 | 组件测试 + 走查慢测（MA 用例） | Linux CI | 新增 `web/test/activity-costing.test.tsx`；走查慢测追加 |
-| 4 | 解读：服务端上下文 `result` 与上面“解读范围”一节的 MA-7 JSON 逐键、逐值相等（服务端重算，页面送来的结果被忽略）；同一输入下页面两张表的每格与该 JSON 一致；产品、作业各 10 通过、11 `invalid`、21 400；字段边界在 HTTP 层 N 通过、N+1 400；多余字段 400 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-ma-s40.test.ts` |
+| 4 | 解读：服务端上下文 `result` 与上面“解读范围”一节的 MA-7 JSON 逐键、逐值相等（服务端重算，页面送来的结果被忽略）；同一输入下页面两张表的每格与该 JSON 一致；产品、作业各 10 通过、11 与 20 返回 200 且 `invalid`/`scope_too_large`、21 返回 400；重名与动因量合计为 0 返回 200 且 `invalid`（整表规则由服务端核心执行，schema 不判定）；字段边界在 HTTP 层 N 通过、N+1 400；多余字段 400 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-ma-s40.test.ts` |
 | 5 | 演示回答引用“128.00”“360.00”与“传统法低估 B”（中英各一）；教学模式关闭时无“会计原理” | 单元测试 | Linux CI | 新增 |
 | 6 | 零写入：解读一次，全表哈希与 `total_changes()` 不变 | HTTP 测试 | Linux CI | 同 4 |
 | 7 | 打包：按下表，附 bundle-measure 结果 | bundle-measure | Linux CI | PR |
