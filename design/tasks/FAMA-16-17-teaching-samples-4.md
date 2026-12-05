@@ -52,9 +52,9 @@
     - HTTP 测试：绕过页面直接发请求得 400；
     - 单元测试：计算函数返回 `invalid` 并指出字段。
 - **390 px 与键盘的证据**，见 D940 ⑤：
-  - 390 px 布局只认真实 Chrome 中的断言（走查慢测），不以 jsdom 布局代替。统一判据：视口 390 px 时 `document.documentElement.scrollWidth ≤ 390`（页面无横溢）；把表格的滚动容器滚到最右后，固定列的单元格仍在容器可见范围内。各项的具体断言写在各自验收里。
+  - 390 px 布局只认真实 Chrome 中的断言（走查慢测），不以 jsdom 布局代替。统一判据：视口 390 px 时 `document.documentElement.scrollWidth ≤ 390`（页面无横溢）；固定列按顺序断言三步——先断言表格滚动容器确实可横向滚动（`scrollWidth > clientWidth`），再滚到最右并断言 `scrollLeft` 确实变大，最后断言固定列的单元格仍在容器可见范围内。各项的具体断言写在各自验收里。
   - 键盘：FA-6 由财务会计走查（全程键盘）与组件测试覆盖；MA-8 的走查是鼠标用例，键盘证据由组件测试“只用键盘”一例承担。
-- **可读性适用范围**，见 D940 ⑤：按 [`design/roadmap.md`](../roadmap.md) 可读性完成定义（第 89–92 行，唯一口径）：本 PR 新写或重写的产品代码、测试、走查支持文件与脚本都适用。函数 ≤ 80 行（不计空行与只有注释的行）、嵌套 ≤ 3 层，即仓库默认，本 Sprint **不另设更严的数**。PR 列出新写函数中最长的三个及其行数与最大嵌套。慢测文件 ≤ 250 行是另加的任务规则（D926 ⑤），只针对该文件。
+- **可读性适用范围**，见 D940 ⑤：按 [`design/roadmap.md`](../roadmap.md) 可读性完成定义（第 89–92 行，唯一口径）：本 PR 所有新写和改动的产品代码、测试、走查支持文件与脚本都适用，沿用常设门槛：**文件 ≤ 250 行、函数 ≤ 80 行**（不计空行与只有注释的行）、**嵌套 ≤ 3 层**。PR 列出新写或改动的文件中最长的三个文件与三个函数，及其行数与最大嵌套。走查慢测文件的 ≤ 250 行（D926 ⑤）同属此门槛。
 - **打包口径**，见 D940 ⑤：单项预算按本 PR **实际 base → head** 的 bundle-measure 计；表中括号里的字节数是 `e975f01` 参考值。累计预算按 `e975f01` → 最终 head 计，由后合并的 FAMA-17 报告。
 - **两层口径**，先例 D904 ①：中间计算一律用 BigInt 精确有理数，不舍入；只在展示层对每个值各舍入一次（四舍五入、远离零）。验收断言写明比较的是精确层还是展示层。
 
@@ -220,7 +220,7 @@
 | 6 | 零写入：解读一次，全表哈希与 `total_changes()` 不变 | HTTP 测试 | Linux CI | 同 4 |
 | 7 | 教材契约：<br>• 两个新路由与 `cash-flow` 视图被接受；<br>• 枚举外的路由与视图仍被拒绝；<br>• `/reports` 仍被接受；<br>• FA-3、FA-4 目录项为 `/ledger-reports` + `cash-flow` | 契约测试 + 单元测试 | Linux CI | 现有 demo-textbook 契约测试追加 |
 | 8 | 清单链接：<br>• 组件测试逐字断言 FA-3、FA-4、FA-5 的链接如上表；<br>• FA-6 链接为 `/bank-reconciliation?company=<活动公司>&sample=FA-6`；<br>• 其余 9 个样例（基线 12 项减去 FA-3、FA-4、FA-5）的链接与 `e975f01` 逐字相同；FA-6 是新增项，没有基线可比 | 组件测试 | Linux CI | 现有 companies 测试追加 |
-| 9 | 走查：<br>• 财务会计用例从清单用 Tab 与 Enter 打开 FA-3，落在 `#/ledger-reports?company=…&view=cash-flow&month=2026-01` 并完成 ✦ 解读；<br>• 打开 FA-4 时，断言三个下拉框已是 `2026-01`、`cash-flow`、`adjusted`，间接法补充资料表照旧显示手算数并完成 ✦ 解读；<br>• 打开 FA-5 时，断言地址含 `view=ratios&month=2026-01`，三个下拉框初值为 `2026-01`、`ratios`、`adjusted`，然后才演示方向键；<br>• 打开 FA-6 后填好的样例显示 62,000.00 与“已平衡”，✦ 解读引用“62000.00”；<br>• FA-6 在真实 Chrome 390 px 下：页面无横溢（共同规则判据）；银行一栏的上边 ≥ 企业一栏的下边（上下排列）；未达账项表滚动容器滚到最右后，摘要列单元格仍可见；<br>• 财务会计用例的支持文件中 `selectOption` 出现 0 次（PR 附 `rg -c selectOption` 输出）；<br>• 用例 ≤ 90 s | 走查慢测 | Linux CI | `textbook-walkthrough-gui.slow.test.ts` 与支持文件 |
+| 9 | 走查：<br>• 财务会计用例从清单用 Tab 与 Enter 打开 FA-3，落在 `#/ledger-reports?company=…&view=cash-flow&month=2026-01` 并完成 ✦ 解读；<br>• 打开 FA-4 时，断言三个下拉框已是 `2026-01`、`cash-flow`、`adjusted`，间接法补充资料表照旧显示手算数并完成 ✦ 解读；<br>• 打开 FA-5 时，断言地址含 `view=ratios&month=2026-01`，三个下拉框初值为 `2026-01`、`ratios`、`adjusted`，然后才演示方向键；<br>• 打开 FA-6 后填好的样例显示 62,000.00 与“已平衡”，✦ 解读引用“62000.00”；<br>• FA-6 在真实 Chrome 390 px 下：页面无横溢（共同规则判据）；银行一栏的上边 ≥ 企业一栏的下边（上下排列）；未达账项表滚动容器先断言 `scrollWidth > clientWidth`，滚到最右后断言 `scrollLeft` 变大，再断言摘要列单元格仍可见；<br>• 财务会计用例的支持文件中 `selectOption` 出现 0 次（PR 附 `rg -c selectOption` 输出）；<br>• 用例 ≤ 90 s | 走查慢测 | Linux CI | `textbook-walkthrough-gui.slow.test.ts` 与支持文件 |
 | 10 | 打包：按下表，附 bundle-measure 结果（单项按本 PR 实际 base → head） | bundle-measure | Linux CI | PR |
 | 11 | 用户文档：第二部分“用户文档”所列各处已改；`docs/user/teaching-samples.md` 中不再出现要求手动选月或经试算表进入的步骤 | 文档评审 | — | PR |
 
@@ -411,7 +411,7 @@
 | 4 | 解读：<br>• 服务端上下文 `result` 与上面 MA-8 JSON 逐键、逐值相等（服务端重算）；<br>• 请求夹带 `result` 字段返回 400（浏览器只发 `inputs`）；<br>• 同一输入下页面每格与该 JSON 一致；<br>• 三条整组规则各返回 200 且 `invalid`（schema 不判定）；<br>• 先进先出法不适用的输入返回 200 且 `fifo.status` 为 `notApplicable`；<br>• 零完工输入返回 200，`result.status` 为 `value`，两种方法 `completed.averageUnitCost` 为 `notApplicable`/`noUnitsCompleted`；<br>• 字段边界在 HTTP 层 N 通过、N+1 返回 400；<br>• 多余字段返回 400 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-ma-s41.test.ts` |
 | 5 | 演示回答引用“49.00”“48.53”“10380.00”“10800.00”（中英各一）；零完工输入下不出现平均单位成本数字，引用“本月无完工产品”与“1500.00”；教学模式关闭时无“会计原理” | 单元测试 | Linux CI | 新增 |
 | 6 | 零写入：解读一次，全表哈希与 `total_changes()` 不变 | HTTP 测试 | Linux CI | 同 4 |
-| 7 | 整合验收（见“共同规则”）：<br>• 目录严格解析 14 项、顺序与 FA-3/FA-4 字段正确；<br>• 管理会计用例从清单用鼠标打开 MA-8，页面显示 49.00 与 48.53，✦ 解读引用“48.53”；<br>• MA-8 在真实 Chrome 390 px 下：页面无横溢（共同规则判据）；对照表滚动容器滚到最右后，首列单元格仍可见；<br>• 两个用例各 ≤ 90 s；<br>• 慢测文件 ≤ 250 行 | HTTP 测试 + 走查慢测 | Linux CI | rebase 到 FAMA-16 之后 |
+| 7 | 整合验收（见“共同规则”）：<br>• 目录严格解析 14 项、顺序与 FA-3/FA-4 字段正确；<br>• 管理会计用例从清单用鼠标打开 MA-8，页面显示 49.00 与 48.53，✦ 解读引用“48.53”；<br>• MA-8 在真实 Chrome 390 px 下：页面无横溢（共同规则判据）；对照表滚动容器先断言 `scrollWidth > clientWidth`，滚到最右后断言 `scrollLeft` 变大，再断言首列单元格仍可见；<br>• 两个用例各 ≤ 90 s；<br>• 慢测文件 ≤ 250 行 | HTTP 测试 + 走查慢测 | Linux CI | rebase 到 FAMA-16 之后 |
 | 8 | 打包：按下表，附 bundle-measure 结果（单项按本 PR 实际 base → head）；同时报告首屏、共用解读面板、公司页 `e975f01` → 本 PR head 的累计增量（≤ +240 B、≤ +800 B、≤ +128 B） | bundle-measure | Linux CI | PR |
 
 ### 性能考虑
