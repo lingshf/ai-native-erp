@@ -27,17 +27,19 @@ beforeEach(() => {
 
 // The AI hand-off is module state, so with isolate: false an offer a test never took reaches a
 // later file's page (an AI-filled journal editor hid ledger-reports' drilldown detail). Imported
-// per test so it is the instance the pages use, also after vi.resetModules().
-const handoffPages: readonly AiHandoffPage[] = [
-  "journals",
-  "tradeInvoices",
-  "tradeOrders",
-  "tradeQuotes",
-  "inventoryCounts",
-];
+// per test so it is the instance the pages use, also after vi.resetModules(). The table must name
+// every hand-off page, so a new page that is left out fails the typecheck.
+const handoffPages = {
+  journals: true,
+  tradeInvoices: true,
+  tradeOrders: true,
+  tradeQuotes: true,
+  inventoryCounts: true,
+  tradeSettlements: true,
+} satisfies Record<AiHandoffPage, true>;
 beforeEach(async () => {
   const { takeAiHandoff } = await import("../src/ai-handoff.ts");
-  for (const page of handoffPages) takeAiHandoff(page, () => true);
+  for (const page of Object.keys(handoffPages) as AiHandoffPage[]) takeAiHandoff(page, () => true);
 });
 
 afterEach(() => {
