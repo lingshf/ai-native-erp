@@ -63,6 +63,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
       activities: z.array(z.record(z.string(), z.union([z.string(), z.array(z.string())]))),
     }),
   }),
+  // FAMA-16 (D935): light like activityCosting; the server swaps in contracts/bank-reconciliation.ts.
+  z.strictObject({
+    kind: z.literal("bankReconciliation"),
+    inputs: z.record(z.string(), z.union([z.string(), z.array(z.record(z.string(), z.string()))])),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

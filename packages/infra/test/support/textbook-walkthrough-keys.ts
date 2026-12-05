@@ -3,6 +3,7 @@
 // its opener. No pointer events are used anywhere in this file.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
+import { expect } from "vitest";
 import {
   fa1ServiceCycle,
   fa2Merchandising,
@@ -14,7 +15,6 @@ import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
 import { indirectLabels } from "../../../web/src/ledger-reports/cash-flow-indirect-labels.ts";
 import { companyZh } from "../../../web/src/ui/company-labels.ts";
-import { zh as shellZh } from "../../../web/src/ui/labels.ts";
 import { ledgerZh } from "../../../web/src/ui/ledger-labels.ts";
 import { bar, filledText, prompt, text as command } from "./ai-command-gui.ts";
 import { button, type T, visible } from "./business-events-gui.ts";
@@ -84,14 +84,15 @@ export async function draftFa1(page: Page, t: T, guard: WriteGuard, url: string)
   });
 }
 
-/** ✦ AI 解读 on the statements page by keyboard: the answer quotes `quotes`, Esc returns focus. */
+/** ✦ `name` (AI 解读 by default) by keyboard: the answer quotes `quotes`, Esc returns focus. */
 export async function interpretStatements(
   page: Page,
   guard: WriteGuard,
   sample: string,
   quotes: string[],
+  name = "✦ AI 解读",
 ) {
-  const opener = button(page, "✦ AI 解读");
+  const opener = button(page, name);
   await guard.unchanged(`${sample} interpretation`, async () => {
     await activate(page, opener);
     const panel = interpretPanel(page, "zh");
@@ -102,50 +103,50 @@ export async function interpretStatements(
     await page.keyboard.press("Escape");
     await panel.waitFor({ state: "detached" });
   });
-  assert.ok(await isFocused(opener), "focus returns to ✦ AI 解读");
+  assert.ok(await isFocused(opener), `focus returns to ${name}`);
 }
 
-/** FA-3: ✦ on FA-1's adjusted January statements quotes the three cash flow nets and the change. */
-export async function interpretFa3(page: Page, guard: WriteGuard, url: string) {
-  await page.goto(url);
+/** FAMA-16 (D936): "打开 {sample}" in the companies list of `host` by Tab and Enter, landing on `hash`. */
+export async function openFromList(
+  page: Page,
+  { address, host }: { address: string; host: string },
+  sample: string,
+  hash: string,
+) {
+  await page.goto(`${address}/#/companies?company=${host}`);
+  const link = page.getByRole("link", { name: `${companyZh["co.open"]} ${sample}`, exact: true });
+  await activate(page, link);
+  await page.waitForURL((url) => url.hash === hash);
+}
+
+/** The ledger reports' period, view and stage as the link left them; nothing is chosen here. */
+export async function expectReportSelects(page: Page, values: readonly string[]) {
+  const labels = ["ledger.period", "ledger.view", "ledger.stage"] as const;
+  const read = () =>
+    Promise.all(
+      labels.map((label) => page.getByLabel(ledgerZh[label], { exact: true }).inputValue()),
+    );
+  // The period list is fetched after the page opens, so the period reads empty until it arrives.
+  await expect.poll(read, { message: "period, view and stage", timeout: 10_000 }).toEqual(values);
+}
+
+type Opened = { address: string; host: string; month: string };
+const cashFlow = ({ host, month }: Opened) =>
+  `#/ledger-reports?company=${host}&view=cash-flow&month=${month}`;
+
+/** FA-3 from the list: ✦ on FA-1's adjusted January statements quotes the three nets and the change. */
+export async function interpretFa3(page: Page, guard: WriteGuard, opened: Opened) {
+  await openFromList(page, opened, "FA-3", cashFlow(opened));
   const quotes = fa3Figures(fa1ServiceCycle).map(({ value }) => money(value));
   await interpretStatements(page, guard, "FA-3", quotes);
 }
-
-/** From the list's "打开 FA-4" (the catalogue's `/reports`) to the ledger reports' cash flow view. */
-async function openFa4(page: Page, address: string, host: string, month: string) {
-  await page.goto(`${address}/#/companies?company=${host}`);
-  await activate(
-    page,
-    page.getByRole("link", { name: `${companyZh["co.open"]} FA-4`, exact: true }),
-  );
-  await page.waitForURL((url) => url.hash === `#/reports/trial?company=${host}`);
-  const ledgerNav = page.getByLabel(shellZh["shell.nav.ledger"], { exact: true });
-  await activate(
-    page,
-    ledgerNav.getByRole("link", { name: ledgerZh["ledger.title"], exact: true }),
-  );
-  for (const [label, value] of [
-    [ledgerZh["ledger.period"], month],
-    [ledgerZh["ledger.view"], "cash-flow"],
-    [ledgerZh["ledger.stage"], "adjusted"],
-  ]) {
-    const select = page.getByLabel(label, { exact: true });
-    await tabTo(page, select);
-    await select.selectOption(value);
-  }
-}
-
 /**
  * FAMA-11 (D902) FA-4, opened from the companies list of its `host` (FA-1's company): the cash flow
  * view shows the supplementary note's figures and ✦ quotes the indirect method beside the direct one.
  */
-export async function interpretFa4(
-  page: Page,
-  guard: WriteGuard,
-  { address, host, month }: { address: string; host: string; month: string },
-) {
-  await openFa4(page, address, host, month);
+export async function interpretFa4(page: Page, guard: WriteGuard, opened: Opened) {
+  await openFromList(page, opened, "FA-4", cashFlow(opened));
+  await expectReportSelects(page, [opened.month, "cash-flow", "adjusted"]);
   const note = page.getByRole("table", { name: indirectLabels("zh").title });
   const quotes = fa4Figures(fa4IndirectCashFlow).map(({ value }) => money(value));
   // The report page writes a negative with an ASCII hyphen; the answer uses the minus sign.

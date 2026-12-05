@@ -26,9 +26,12 @@ export const textbookSampleSchema = z.strictObject({
     // FAMA-14 (D922 ⑩): FA-5's page and MA-7's, added together; FAMA-14 is the only editor.
     "/ledger-reports",
     "/management/activity-costing",
+    // FAMA-16 (D938): FA-6's page and MA-8's, added together; FAMA-16 is the only editor.
+    "/bank-reconciliation",
+    "/management/process-costing",
   ]),
-  /** The page's view to open on, as `?view=`; only FA-5 sets it. */
-  view: z.enum(["ratios"]).optional(),
+  /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
+  view: z.enum(["ratios", "cash-flow"]).optional(),
   steps: z.number().int().min(0).max(30),
   references: z
     .array(z.strictObject({ book: z.string().max(200), chapters: z.array(z.string().max(200)) }))

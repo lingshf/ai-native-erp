@@ -40,6 +40,7 @@ const domainContracts = [
   "financial-ratios",
   "financial-ratios-context",
   "activity-costing",
+  "bank-reconciliation",
   "insights",
   "period-close",
   "close-checklist",

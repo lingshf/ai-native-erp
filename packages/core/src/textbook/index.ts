@@ -70,3 +70,8 @@ export {
   ma7RoundingFixture,
   type ActivityCostingScenario,
 } from "./ma7-activity-costing.ts";
+export {
+  fa6BankReconciliation,
+  fa6Unbalanced,
+  type BankReconciliationScenario,
+} from "./fa6-bank-reconciliation.ts";
