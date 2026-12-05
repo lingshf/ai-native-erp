@@ -86,7 +86,42 @@ PR 附 bundle-measure 结果，确认全部为 0。
 
 ## 结果
 
-（实现后由开发者填写：base 与 head 的文件数、启动耗时中位数与最大值、MA-3 最大耗时、仍加载 zod 的模块。）
+PR #669。测量机器：AMD EPYC 7763（16 逻辑核）、Windows、Node v26.13.0；base `e975f01`，head 为 base 加本项（main 此后只改文档）。测量期间 Defender/EDR 持续占用约 2–3 核，未改动的 `resolve-ref.test.ts` 在 base 与 head 上都会超时，所以下面的耗时噪声很大。
+
+**文件数**（守卫测试的输出，经真实入口启动）：
+
+| 入口 | base | head |
+| --- | --- | --- |
+| 写 worker（`workers/entry.ts`） | 426 | 413 |
+| 迁移读取线程（`workers/migration-reader.ts`） | 332 | 116 |
+
+两条入口仍各自加载 zod 的 95 个文件。原因是 storage 用 `contracts/*` 子路径里的 zod schema（如 `journalDraftSchema`）做解析，任何一个 contracts 子路径都会引入 zod。写 worker 仍加载的 contracts 模块有 trade-master、master-data、dimensions、journals、business-events、reports、period-close，以及 application 计算模块引用的 capital-budgeting、financial-ratios、flexible-budget、activity-costing 等。可选项 application 桶：凡导入名全部来自 `application/storage.ts` 的 23 个文件改走 `@erp/core/application/storage`，迁移读取线程因此从 313 降到 116。写 worker 仍有 storage 文件需要 application 桶里的仓储接口与服务，再降就要新增 application 子路径，留作下个 Sprint 的候选。
+
+**启动耗时**：`SqliteExecutor.create` 到 close，每次一个新进程，base 与 head 交替各 5 次。
+
+| 树 | 各次（ms） | 中位数 | 最大值 |
+| --- | --- | --- | --- |
+| base | 1125, 1149, 1303, 1133, 1051 | 1133 | 1303 |
+| head | 1036, 1081, 1225, 927, 1054 | 1054 | 1225 |
+
+**MA-3 (a)**：固定清单为 head 上 `--shard=2/6` 的 53 个文件，无只在 head 存在的文件。默认文件并行，base 与 head 按 seed 交替执行。表中为 MA-3 文件耗时（ms）。
+
+| 轮 | 树 | shuffle:1 | :2 | :3 | 中位数 | 最大值 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R1（rebase 前） | base | 6575 | 8911 | 6001 | 6575 | 8911 |
+| R1（rebase 前） | head | 3377 | 7727 | 5424 | 5424 | 7727 |
+| R2 | base | 5249 | 7518 | 5760 | 5760 | 7518 |
+| R2 | head | 3915 | 6859 | 4964 | 4964 | 6859 |
+| R3 | base | 6524 | 9578 | 6364 | 6524 | 9578 |
+| R3 | head | 4510 | 25060 | 5395 | 5395 | 25060 |
+| R4 | base | 6199 | 8561 | 5803 | 6199 | 8561 |
+| R4 | head | 8037 | 8747 | 6720 | 8037 | 8747 |
+
+R1–R3 中 head 中位数低于 base，R4 高于 base。只有 R2 满足 head 最大值 ≤ 7 s。R3 和 R4 中 base 与 head 都有 `resolve-ref` 超时（这些文件在两边完全相同），R3 head 的 25 s 出现在 resolve-ref 也卡住的同一次运行里。12 个 seed 合并计算：base 中位数 6444 ms、最大值 9578 ms；head 中位数 6072 ms。
+
+**MA-3 (b)**：最终 head `fc1a71b` 上，`vitest list` 显示包含 MA-3 的仍是 `--shard=2/6`，与固定清单相同。默认文件并行，三个 seed 的 MA-3 分别为 9642、9106、6636 ms。每个 seed 都只有 `resolve-ref` R2 超时一项失败（环境原因，同上）。本机在当前负载下未取得全绿、≤ 7 s 的一轮。
+
+**bundle**：[Bundle measure 47490929487](https://github.com/lingshf/ai-native-erp/actions/runs/47490929487) 的全部行 Δ gzip 均为 0。
 
 ## 不在范围
 
