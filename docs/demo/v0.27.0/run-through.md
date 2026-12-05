@@ -12,13 +12,15 @@ D442 时段，协调者授权。应用端口 4453（非 4173）；演示账套�
 
 ## 3. 命令与结果
 1. `scripts\demo\fetch-deps.ps1 -Worktree demo27-app -Run 47459287434`（Windows 依赖包来自 workflow `demo-deps-windows.yml` 对 dfba669 的运行）：退出 0，见 `logs/fetch-deps.log`。
-2. `scripts\slot\gate-snapshot.ps1 -Ports "4453,4173" -Once`：`rows=18 errors=0`；只保留汇总证据 `logs/gate-summary.txt`（其他会话的标识、路径、命令不入库）。
-3. 正式 capture（在 app 树内执行，输出重定向到 `logs/run-formal.log`）：`run-v0.27.0.ps1 -Shots <shots> -Port 4453`，runner 退出码 0；`capture exit 0`、`demo-account removed (try 1)`、`port 4453 released`。
+2. `scripts\slot\gate-snapshot.ps1 -Ports "4453,4173" -Once`：采集退出 0、`rows=18 errors=0`（只说明快照采集成功，**不是独占通过**）；只保留汇总证据 `logs/gate-summary.txt`（其他会话的标识、路径、命令不入库）。
+3. 正式 capture（在 app 树内执行，输出重定向到 `logs/run-formal.log`）：`run-v0.27.0.ps1 -Shots <shots> -Port 4453`，runner 的外层退出码 0 **未留存**（只在操作终端输出中见过 `runner exit=0`，入库日志里没有这一行，无其他退出码收据）；入库日志中有 `capture exit 0`、`demo-account removed (try 1)`、`port 4453 released`。
 
 ### 缺失的记录（逐项）
 - **开窗记录：缺失**。未使用 slot-run，没有 slot 开窗、窗口编号或批准窗口的时间范围记录。
 - **连续快照：缺失**。只有 17:16:27 的一次 gate snapshot；runner 期间与结束后没有快照。
-- **退出码：只留存 runner 的退出码 0**（`runner exit=0`）。fetch-deps 与 gate snapshot 的退出码未单独留存（fetch-deps 以日志为准，gate 见汇总 `exit=0`）。
+- **退出码：runner 外层退出码未留存**（见 §3）；留存的只有日志中的 `capture exit 0`、账套已删除、端口已释放，以及汇总里 gate 的 `exit=0`。fetch-deps 的退出码未单独留存，以日志为准。
+- **开窗前 `-SkipCapture` 演练：本次未执行，也无记录**（取而代之的是 5 次完整非证据干跑，见偏差 2）。
+- **取包时点：未留存**（`fetch-deps.log` 无时间戳；依赖包来自 workflow run 47459287434，其时间可在 GitHub 上查到）。
 
 ## 4. 场景（14 张，全部在截图中可见演示 AI 标识；`badgeVisible=true`）
 01 目录 10 项（1440×1300，不裁切）；02 弹性预算；03 资本预算；04 FA-4：现金流量表的间接法补充资料；05 付款候选；06 教学关闭；07 提问后焦点落在回答上（键盘 Enter）。每个场景中文（红）与英文（绿）各一张，`capture-log.json` 记录语言、主题、教学开关。
@@ -41,7 +43,7 @@ runner 日志显示账套第 1 次即删除、端口已释放。`demo27-app` 树
 5. **同时段另一会话在跑 Vitest（协调者在正式跑之后以 D919 第 5 项接受，不重跑 Demo；是协调疏漏：同期派了 FLAKE-10 复现）**。
    - 已知事实：17:16:27 的 gate 快照里另一会话的 Vitest（4 个 node 进程，创建于 17:16:14–17:16:16）仍在运行；runner 于 17:16:29 开始。
    - 未知范围：批准窗口、该 Vitest 何时退出、两者实际是否重叠，都没有记录。
-   - 影响判断：只可能影响耗时，不影响截图内容；应用实例、端口（4453）、账套独立，gate errors=0，14 张图内容正确。本次 Demo 不作任何性能结论。
+   - 影响判断：快照只证明 runner 启动前约两秒该 Vitest 仍活跃；实际重叠及影响未知，存在资源争用风险；14 张图和中/英两次焦点证据未观察到内容异常。应用实例、端口（4453）、账套独立。本次 Demo 不作任何性能结论。
 
 另：正式 capture 只跑一次，没有重试，没有中途改脚本。
 
@@ -51,4 +53,4 @@ runner 日志显示账套第 1 次即删除、端口已释放。`demo27-app` 树
 
 ## 10. 下次改进（D919）
 先把修正版脚本合并进 main，再跑正式 Demo；使用 slot-run；录像和未覆盖的 5 项补跑。
-下次 Demo 时段内暂停其他本地测试（含其他会话的 Vitest），并在开窗前后各留一次快照。
+下次 Demo 时段内暂停其他本地测试（含其他会话的 Vitest），并在开窗前、关窗后各留一次快照；窗口内沿用发布指南的每分钟快照，两次快照不能替代窗口内每分钟快照。
