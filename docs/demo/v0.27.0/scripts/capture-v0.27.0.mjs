@@ -1,0 +1,236 @@
+// v0.27.0 Demo capture (release docs, not product or CI code). DRAFT: not yet run and not yet
+// verified against a stand-in; it must not run outside a D442 slot. Real Chrome, 1440 wide, zh/red
+// and en/green. AI is visible in every shot (the demo AI badge). Scenes: the 10-row catalogue
+// (FAMA-11/12/13), MA-5 flexible budget and its demo-AI interpretation, MA-6 capital budgeting and
+// its interpretation, FA-4 indirect cash flow with the interpretation, an AI-13 payment candidate
+// filled into the settlement page, teaching off. FOCUS-03 (#656) is a placeholder until it merges.
+// Every shot waits for a named element (never only network idle) and asserts the badge is inside
+// the viewport, the catalogue is not cropped, and the language/theme/teaching preferences.
+// All server writes belong to the runner (seed); the teaching-sample generation writes through
+// the UI, as in v0.26.0, and is disclosed in the run-through.
+// Usage: node capture-v0.27.0.mjs <address> <outDir>   (cwd = app worktree)
+import { createRequire } from "node:module";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { watchDialogs } from "../../../../scripts/r3/dialogs.mjs";
+
+const { chromium } = createRequire(join(process.cwd(), "package.json"))("playwright");
+const [base, out] = process.argv.slice(2);
+if (!base || !out) throw new Error("usage: capture-v0.27.0.mjs <address> <outDir>");
+const WIDTH = 1440;
+const HEIGHT = 900;
+const WAIT_MS = 30_000;
+const COMBOS = [
+  { lang: "zh", theme: "red" },
+  { lang: "en", theme: "green" },
+];
+const L = {
+  badge: { zh: "演示 AI", en: "Demo AI" },
+  send: { zh: "生成演示", en: "Run demo" },
+  generate: { zh: "一键生成教学样例公司", en: "Generate a teaching-sample company" },
+  catalogue: { zh: "教材样例", en: "Textbook samples" },
+  open: { zh: "打开", en: "Open" },
+  sample5: { zh: "载入教学样例 MA-5", en: "Load teaching sample MA-5" },
+  sample6: { zh: "载入教学样例 MA-6", en: "Load teaching sample MA-6" },
+  explain5: { zh: "让 AI 解读这些差异", en: "Ask AI to interpret these variances" },
+  explain6: { zh: "让 AI 解读这项投资", en: "Ask AI to interpret this investment" },
+  interpret: { zh: "AI 解读", en: "AI interpret" },
+  interpretSend: { zh: "生成演示解读", en: "Run demo interpretation" },
+  budgetTable: { zh: "弹性预算对比", en: "Flexible budget comparison" },
+  overheadTable: { zh: "制造费用差异", en: "Overhead variances" },
+  npv: { zh: "净现值", en: "Net present value" },
+  ledgerNav: { zh: "总账报表", en: "Ledger reports" },
+  period: { zh: "期间", en: "Period" },
+  view: { zh: "报表", en: "Report" },
+  stage: { zh: "试算阶段", en: "Trial stage" },
+  candidate: { zh: "付款核销候选", en: "Payment candidate" },
+  fill: { zh: "填入核销（不保存）", en: "Fill a settlement (not saved)" },
+  teachingSwitch: { zh: "显示教学说明", en: "Show teaching explanations" },
+};
+const MONTH = "2026-01"; // FA-1's month; the run-through records the value read from the page
+const PAYMENT_PROMPT = { zh: "付款 50", en: "Pay 50" };
+
+const log = [];
+await mkdir(out, { recursive: true });
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+try {
+  for (const combo of COMBOS) {
+    const tag = `${combo.lang}-${combo.theme}-${WIDTH}`;
+    await inPage(combo, tag, catalogueTen);
+    await inPage(combo, tag, flexibleBudget);
+    await inPage(combo, tag, capitalBudgeting);
+    await inPage(combo, tag, fa4Indirect);
+    await inPage(combo, tag, paymentCandidate);
+    await inPage(combo, tag, teachingOff);
+  }
+} finally {
+  await browser.close();
+  await writeFile(join(out, "capture-log.json"), JSON.stringify({ log }, null, 2));
+}
+console.log(`capture done shots=${log.filter((entry) => entry.shot).length}`);
+
+async function inPage(combo, tag, scene) {
+  const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT } });
+  try {
+    await context.addInitScript(
+      (value) => window.localStorage.setItem("erp.workspace.preferences.v1", value),
+      JSON.stringify({ language: combo.lang, theme: combo.theme, teaching: true }),
+    );
+    const page = await context.newPage();
+    const dialogs = watchDialogs(page);
+    const pageErrors = [];
+    try {
+      page.setDefaultTimeout(WAIT_MS);
+      page.on("pageerror", (error) => pageErrors.push(String(error)));
+      await scene({ page, combo, tag });
+      must(pageErrors.length === 0, `${tag} ${scene.name}: ${JSON.stringify(pageErrors)}`);
+    } catch (error) {
+      await page.screenshot({ path: join(out, `FAILED-${scene.name}-${tag}.png`) }).catch(() => {});
+      throw error;
+    } finally {
+      dialogs.close();
+    }
+  } finally {
+    await context.close();
+  }
+}
+
+async function generate(page, combo) {
+  await page.goto(`${base}/#/companies`);
+  const button = page.getByRole("button", { name: L.generate[combo.lang] });
+  await button.waitFor();
+  await button.click();
+  const table = page.getByRole("table", { name: L.catalogue[combo.lang] });
+  await table.locator("tbody tr").first().waitFor();
+  return table;
+}
+
+async function catalogueTen({ page, combo, tag }) {
+  const table = await generate(page, combo);
+  await page.getByRole("status").filter({ hasText: /MA-4/u }).first().waitFor();
+  const rows = await table.locator("tbody tr").count();
+  log.push({ step: `${tag} catalogue rows`, rows });
+  must(rows === 10, `${tag} catalogue rows ${rows}, expected 10`);
+  await openInterpret(page, combo);
+  await table.scrollIntoViewIfNeeded();
+  const box = await table.boundingBox();
+  must(box && box.y >= 0 && box.y + box.height <= HEIGHT, `${tag} catalogue outside the viewport: ${JSON.stringify(box)}`);
+  await shoot(page, combo, `01-catalogue-10-${tag}`, { keepScroll: true });
+}
+
+async function flexibleBudget({ page, combo, tag }) {
+  await page.goto(`${base}/#/management/flexible-budget`);
+  const sample = page.getByRole("button", { name: L.sample5[combo.lang] });
+  await sample.waitFor();
+  await sample.click();
+  await page.getByRole("table", { name: L.budgetTable[combo.lang] }).waitFor();
+  await page.getByRole("table", { name: L.overheadTable[combo.lang] }).waitFor();
+  await page.getByRole("button", { name: L.explain5[combo.lang] }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `02-flexible-budget-${tag}`);
+}
+
+async function capitalBudgeting({ page, combo, tag }) {
+  await page.goto(`${base}/#/management/capital-budgeting`);
+  const sample = page.getByRole("button", { name: L.sample6[combo.lang] });
+  await sample.waitFor();
+  await sample.click();
+  await page.getByText(L.npv[combo.lang]).first().waitFor();
+  await page.getByRole("button", { name: L.explain6[combo.lang] }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `03-capital-budgeting-${tag}`);
+}
+
+async function fa4Indirect({ page, combo, tag }) {
+  await generate(page, combo);
+  await page.getByRole("link", { name: `${L.open[combo.lang]} FA-4`, exact: true }).click();
+  await page.getByRole("link", { name: L.ledgerNav[combo.lang], exact: true }).click();
+  for (const [label, value] of [
+    [L.period[combo.lang], MONTH],
+    [L.view[combo.lang], "cash-flow"],
+    [L.stage[combo.lang], "adjusted"],
+  ]) await page.getByLabel(label, { exact: true }).selectOption(value);
+  // The supplementary note is the last table on the cash flow view; FA-4's operating cash flow is -500.00.
+  const note = page.locator("table").filter({ hasText: /-500\.00|−500\.00/u }).last();
+  await note.waitFor();
+  await openInterpret(page, combo);
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `04-fa4-indirect-${tag}`);
+}
+
+async function paymentCandidate({ page, combo, tag }) {
+  await page.goto(`${base}/#/`);
+  await page.locator("header, main").first().waitFor();
+  await page.keyboard.press("Control+k");
+  await page.locator("dialog.ai-command").waitFor();
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
+  await page.locator("dialog.ai-command label.ai-command-prompt input").fill(PAYMENT_PROMPT[combo.lang]);
+  await page.getByRole("button", { name: L.send[combo.lang] }).click();
+  await page.getByText(L.candidate[combo.lang]).first().waitFor();
+  await shoot(page, combo, `05-payment-candidate-${tag}`);
+  await page.getByRole("button", { name: L.fill[combo.lang] }).click();
+  await page.waitForURL((url) => url.hash.includes("settlement"));
+  log.push({ step: `${tag} fill`, hash: await page.evaluate(() => location.hash) });
+}
+
+async function teachingOff({ page, combo, tag }) {
+  await page.goto(`${base}/#/management/flexible-budget`);
+  const tips = page.locator("aside.teaching-tip");
+  await tips.first().waitFor();
+  const before = await tips.count();
+  await page.getByRole("checkbox", { name: L.teachingSwitch[combo.lang] }).uncheck();
+  await tips.first().waitFor({ state: "detached" });
+  const after = await tips.count();
+  log.push({ step: `${tag} teaching tips`, before, after });
+  must(before > 0 && after === 0, `${tag} teaching tips before ${before} after ${after}`);
+  await page.getByRole("button", { name: L.sample5[combo.lang] }).click();
+  await page.getByRole("button", { name: L.explain5[combo.lang] }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `06-teaching-off-${tag}`, { teaching: false });
+}
+
+async function openInterpret(page, combo) {
+  await page.getByRole("button", { name: new RegExp(L.interpret[combo.lang], "u") }).first().click();
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
+}
+
+async function waitAnswer(page, combo) {
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
+  await page.locator(".ai-interpret article.ai-result .ai-interpret-answer").waitFor();
+}
+
+/** Asserts width, the stored language, theme and teaching switch and a demo-AI badge inside the viewport, then shoots. */
+async function shoot(page, combo, name, opts = {}) {
+  const teaching = opts.teaching ?? true;
+  if (!opts.keepScroll) await page.evaluate(() => window.scrollTo(0, 0));
+  const state = await page.evaluate(() => ({
+    width: window.innerWidth,
+    prefs: JSON.parse(window.localStorage.getItem("erp.workspace.preferences.v1") ?? "{}"),
+  }));
+  must(state.width === WIDTH, `${name}: width ${state.width}`);
+  must(state.prefs.language === combo.lang, `${name}: language pref ${state.prefs.language}`);
+  must(state.prefs.theme === combo.theme, `${name}: theme pref ${state.prefs.theme}`);
+  must(state.prefs.teaching === teaching, `${name}: teaching pref ${state.prefs.teaching}`);
+  const badgeVisible = await page.getByText(L.badge[combo.lang]).evaluateAll(
+    (els, size) =>
+      els.some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden" &&
+          r.top >= 0 && r.left >= 0 && r.bottom <= size.h && r.right <= size.w;
+      }),
+    { w: WIDTH, h: HEIGHT },
+  );
+  must(badgeVisible, `${name}: no demo-AI badge inside the viewport`);
+  const loading = await page.getByText(/正在加载|Loading/u).count();
+  must(loading === 0, `${name}: page still shows a loading state`);
+  await page.screenshot({ path: join(out, `${name}.png`), fullPage: false });
+  log.push({ shot: `${name}.png`, state, badgeVisible });
+}
+
+function must(condition, message) {
+  if (!condition) throw new Error(`assertion failed: ${message}`);
+}
