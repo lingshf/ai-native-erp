@@ -38,6 +38,7 @@
     "./contracts/financial-ratios-context": "./src/contracts/financial-ratios-context.ts",
     "./contracts/activity-costing": "./src/contracts/activity-costing.ts",
     "./contracts/bank-reconciliation": "./src/contracts/bank-reconciliation.ts",
+    "./contracts/process-costing": "./src/contracts/process-costing.ts",
     "./contracts/insights": "./src/contracts/insights.ts",
     "./contracts/period-close": "./src/contracts/period-close.ts",
     "./contracts/close-checklist": "./src/contracts/close-checklist.ts",

@@ -101,6 +101,9 @@ const ActivityCosting = lazy(() =>
     default: module.ActivityCosting,
   })),
 );
+const ProcessCosting = lazy(() =>
+  import("./management/ProcessCosting.tsx").then((module) => ({ default: module.ProcessCosting })),
+);
 const BankReconciliation = lazy(() =>
   import("./bank/BankReconciliation.tsx").then((module) => ({
     default: module.BankReconciliation,
@@ -315,6 +318,9 @@ function Workspace() {
               <NavLink to={`/management/activity-costing${keep}`}>
                 {t("shell.activityCosting")}
               </NavLink>
+              <NavLink to={`/management/process-costing${keep}`}>
+                {t("shell.processCosting")}
+              </NavLink>
             </div>
             {/* biome-ignore-end lint/a11y/useSemanticElements: UI-14 link groups. */}
           </nav>
@@ -399,6 +405,14 @@ function Workspace() {
                 element={
                   <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
                     <ActivityCosting preferences={preferences} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/management/process-costing"
+                element={
+                  <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
+                    <ProcessCosting preferences={preferences} />
                   </Suspense>
                 }
               />

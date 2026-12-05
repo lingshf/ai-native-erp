@@ -164,6 +164,17 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     deterministicRules,
     ...replyRules,
   ].join(" "),
+  processCosting: [
+    "Interpret the process costing in `context.result` for a cost accountant, in plain text only.",
+    "For the weighted-average and FIFO methods quote the equivalent units, the cost per equivalent",
+    "unit (`unitCost`), the cost of units completed and of ending work in process. The cost per",
+    "equivalent unit and `completed.averageUnitCost` (per unit completed) are different measures:",
+    "never compare a unit cost with an average unit cost. When `averageUnitCost.status` or",
+    "`fifo.status` is notApplicable, say why from `reason` and give no figure. Amounts are decimal",
+    "strings.",
+    deterministicRules,
+    ...replyRules,
+  ].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +

@@ -76,6 +76,7 @@ describe("/api/v1/demo/textbook", () => {
       "FA-5",
       "MA-7",
       "FA-6",
+      "MA-8",
     ]);
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -87,7 +88,7 @@ describe("/api/v1/demo/textbook", () => {
       references: expect.any(Array),
     });
     expect(samples[0].references).toHaveLength(sample.references.length);
-    expect(samples.at(-4)).toMatchObject({
+    expect(samples.at(-5)).toMatchObject({
       id: "MA-6",
       kind: "calculator",
       route: "/management/capital-budgeting",
@@ -113,13 +114,19 @@ describe("/api/v1/demo/textbook", () => {
       expect(listed).toMatchObject({ kind: "ledger", route: "/ledger-reports", view: "cash-flow" });
     for (const listed of samples)
       if (listed !== fa5 && !cashFlow.includes(listed)) expect(listed).not.toHaveProperty("view");
-    expect(samples.at(-2)).toMatchObject({
+    expect(samples.at(-3)).toMatchObject({
       id: "MA-7",
       kind: "calculator",
       route: "/management/activity-costing",
       steps: 0,
     });
     expect(samples.at(-1)).toMatchObject({
+      id: "MA-8",
+      kind: "calculator",
+      route: "/management/process-costing",
+      steps: 0,
+    });
+    expect(samples.at(-2)).toMatchObject({
       id: "FA-6",
       kind: "calculator",
       route: "/bank-reconciliation",
@@ -127,12 +134,12 @@ describe("/api/v1/demo/textbook", () => {
     });
   });
 
-  it("after generation, strictly parses all thirteen samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
+  it("after generation, strictly parses all fourteen samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
     const { call } = await startTextbookApiAt();
     const fa1 = (await call("POST", "/api/v1/demo/textbook", {})).companies[0].company.code;
     const catalogue = textbookCatalogueSchema.parse(await call("GET", "/api/v1/demo/textbook"));
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
-    expect(catalogue.samples).toHaveLength(13);
+    expect(catalogue.samples).toHaveLength(14);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");

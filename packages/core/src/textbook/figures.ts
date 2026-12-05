@@ -7,6 +7,7 @@ import type { FlexibleBudgetScenario } from "./ma5-flexible-budget.ts";
 import type { CapitalBudgetingScenario } from "./ma6-capital-budgeting.ts";
 import type { ActivityCostingScenario } from "./ma7-activity-costing.ts";
 import type { BankReconciliationScenario } from "./fa6-bank-reconciliation.ts";
+import type { ProcessCostingScenario } from "./ma8-process-costing.ts";
 import type { StandardCostScenario } from "./ma2-standard-cost.ts";
 import type { SegmentReport, SegmentScenario } from "./segment-types.ts";
 import type { TradeCycleScenario } from "./trade-types.ts";
@@ -177,5 +178,25 @@ export function fa6Figures({ expected }: BankReconciliationScenario): TextbookFi
     bankLess: bank.less,
     bankAdjusted: bank.adjusted,
     difference,
+  });
+}
+
+/** MA-8: both methods' unit costs, costs completed and in process, and the differences. */
+export function ma8Figures({ expected }: ProcessCostingScenario): TextbookFigure[] {
+  const { weightedAverage: average, fifo, difference } = expected;
+  const shown = (cost: typeof average.completed.averageUnitCost) =>
+    cost.status === "value" ? cost.value : "—";
+  return listed({
+    totalCost: expected.totalCost,
+    averageUnitCost: average.unitCost.total,
+    averageCompleted: average.completed.total,
+    averageCompletedUnitCost: shown(average.completed.averageUnitCost),
+    averageEndingWip: average.endingWip.total,
+    fifoUnitCost: fifo.unitCost.total,
+    fifoCompleted: fifo.completed.total,
+    fifoCompletedUnitCost: shown(fifo.completed.averageUnitCost),
+    fifoEndingWip: fifo.endingWip.total,
+    completedDifference: difference.completed,
+    endingWipDifference: difference.endingWip,
   });
 }

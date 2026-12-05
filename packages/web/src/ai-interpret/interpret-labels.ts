@@ -101,6 +101,11 @@ export const interpretLabels = {
         detail:
           "你的追问、教学模式与界面语言；日记账与对账单余额，四类未达账项的摘要与金额；服务端用同一函数重算的调节后余额、判定与差额。不发公司名称、科目、凭证与往来单位。",
       },
+      processCosting: {
+        summary: "发送给 AI：本页的九项产量、完工程度与成本，以及服务端重算的两种方法对照表",
+        detail:
+          "你的追问、教学模式与界面语言；月初在产品、本月投产与完工的数量、完工程度与成本九项输入；服务端用同一函数重算的约当产量、两种单位成本、完工产品与月末在产品成本及两法差额。不发公司名称、科目、凭证与往来单位。",
+      },
     },
   },
   en: {
@@ -216,6 +221,12 @@ export const interpretLabels = {
           "Sent to AI: this page's two balances and reconciling items, with the statement recomputed on the server",
         detail:
           "Your question, the teaching flag and language; the book and bank statement balances, each reconciling item's memo and amount; the adjusted balances, verdict and difference, recomputed on the server with the page's own function. No company name, accounts, journals or parties.",
+      },
+      processCosting: {
+        summary:
+          "Sent to AI: this page's nine units, completion and cost inputs, with both methods' comparison recomputed on the server",
+        detail:
+          "Your question, the teaching flag and language; the nine inputs — opening work in process, units started and completed, their completion and costs; the equivalent units, both unit costs, the cost of units completed and of ending work in process and the difference between the methods, recomputed on the server with the page's own function. No company name, accounts, journals or parties.",
       },
     },
   },

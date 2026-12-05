@@ -19,6 +19,7 @@ import {
   fa5Figures,
   ma7Figures,
   fa6Figures,
+  ma8Figures,
 } from "./figures.ts";
 import { ma1Cvp as ma1 } from "./ma1-cvp.ts";
 import { ma2StandardCost as ma2 } from "./ma2-standard-cost.ts";
@@ -28,6 +29,7 @@ import { ma5FlexibleBudget as ma5 } from "./ma5-flexible-budget.ts";
 import { ma6CapitalBudgeting as ma6 } from "./ma6-capital-budgeting.ts";
 import { ma7ActivityCosting as ma7 } from "./ma7-activity-costing.ts";
 import { fa6BankReconciliation as fa6 } from "./fa6-bank-reconciliation.ts";
+import { ma8ProcessCosting as ma8 } from "./ma8-process-costing.ts";
 import type { TextbookTradeStep } from "./trade-types.ts";
 import type { TextbookFigure, TextbookReference } from "./types.ts";
 
@@ -201,6 +203,12 @@ export const textbookCatalogue: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/bank-reconciliation",
     figures: fa6Figures(fa6),
+  },
+  {
+    ...about(ma8),
+    ...calculator,
+    route: "/management/process-costing",
+    figures: ma8Figures(ma8),
   },
 ];
 
