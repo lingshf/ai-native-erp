@@ -10,7 +10,7 @@
 
 > **状态：日期 PR，尚未发布。** 没有 tag，没有 GitHub Release；“已发布”横幅在协调者授权打 tag 后补。tag 目标按 D21 是本日期 PR 的 squash 提交。S39 的 5 项都已合并。
 >
-> **版本差异（D483）**：两点 [v0.26.0..v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0..v0.27.0) 与三点 [v0.26.0...v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0...v0.27.0) 的合并基预期是旧 tag 提交 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`，两者应相同。**日期 PR 候选计数**（`fe98a49`→`02e24c9`，两点与三点都是 148 个文件，7,919 插入、198 删除，merge-base 即 `fe98a49`；仅产品基线 `18f73dd` 是 138 个文件）；squash 后、打 tag 前用 `git diff --shortstat` 再核对，打 tag 后以 tag 对比为准。链接在打 tag 前无法访问。
+> **版本差异（D483）**：两点 [v0.26.0..v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0..v0.27.0) 与三点 [v0.26.0...v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0...v0.27.0) 的合并基预期是旧 tag 提交 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`，两者应相同。**日期 PR 候选计数**（`fe98a49`→`02e24c9`，两点与三点都是 148 个文件，merge-base 即 `fe98a49`；仅产品基线 `18f73dd` 是 138 个文件）；squash 后、打 tag 前用 `git diff --shortstat` 再核对，打 tag 后以 tag 对比为准。链接在打 tag 前无法访问。
 >
 > **版本号**：minor（0.26.0 → 0.27.0）：Sprint S39 的新功能，**含面向调用方的不兼容变更**（见下“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更），无新迁移。范围起点是 v0.26.0 的 tag 目标 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`（[#650](https://github.com/lingshf/ai-native-erp/pull/650)）。
 >
@@ -48,7 +48,8 @@ AI 仍然只给候选或文字，不写业务数据。
 - **`ai-intent`（[#655](https://github.com/lingshf/ai-native-erp/pull/655)，`packages/core/src/contracts/ai-intent.ts`）**：
   - **HTTP 行为**：`unsupported.reason` 过去和现在都是本地化文本，不是机器原因码，这一点没有变；变化是付款与收款提示不再返回 `unsupported`，改为新的 `settlement` 候选（`status: "candidate"`，`kind: "settlement"`，含 `target.page = tradeSettlements`、`command`、`previewOnly: ["paymentId"]`、`lines`、`preview`）。
   - 候选种类枚举新增 `settlement`；问题项 `params` 在原有对象之外允许 `{ total }`。
-  - **源码兼容性**（只影响直接引用 `core` 导出的代码）：导出常量 `aiIntentRedirects` 的键 `settlement` 更名为 `settlementWorkflow`（保存 / 过账 / 冲销 / 撤销核销）；引用旧键的代码需改名。\n  - 迁移：旧客户端把未知候选种类按“不支持”处理；`params` 按联合类型读取。
+  - **源码兼容性**（只影响直接引用 `core` 导出的代码）：导出常量 `aiIntentRedirects` 的键 `settlement` 更名为 `settlementWorkflow`（保存 / 过账 / 冲销 / 撤销核销）；引用旧键的代码需改名。
+  - 迁移：旧客户端把未知候选种类按“不支持”处理；`params` 按联合类型读取。
 - **`reports`（[#654](https://github.com/lingshf/ai-native-erp/pull/654)）**：现金流量表响应新增必填 `cashFlow.indirect`（`basisStage`、`netIncome`、`nonOperatingPnl`、`nonCashAdjustments`、`workingCapital`、`operating`、`directOperating`、`difference`）。严格解析旧形状的客户端会因未知字段失败；迁移：容忍新字段。
 - **`ai-interpret`（[#651](https://github.com/lingshf/ai-native-erp/pull/651)、[#653](https://github.com/lingshf/ai-native-erp/pull/653)）**：新增范围 `flexibleBudget`、`capitalBudget`（只含 `inputs`，服务端重算，带多余字段返回 400）；旧客户端遇到未知范围按“不支持”处理。
 - **`demo-textbook`（[#651](https://github.com/lingshf/ai-native-erp/pull/651)）**：目录路由新增 `/management/flexible-budget`、`/management/capital-budgeting`；样例目录由 7 行增至 10 行（若契约测试按 7 行断言须更新）。
