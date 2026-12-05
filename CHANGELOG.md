@@ -8,7 +8,7 @@
 
 ## [0.28.0] - 2026-12-05
 
-> **状态：日期 PR，尚未发布。** 没有 tag，没有 GitHub Release；“已发布”横幅在协调者授权打 tag 后补。tag 目标按 D21 是本日期 PR 的 squash 提交。S40 的 3 项都已合并。
+> **已发布**：tag `v0.28.0`（annotated，tag 对象 `1b53c9e32ae9a2925906cb5b6d26abed57150dda`）打在 `c72580d615f7d41faa80c2fce614c3893ee58091`（[#666](https://github.com/lingshf/ai-native-erp/pull/666) 的 squash 提交，D21；main Full [47487384415](https://github.com/lingshf/ai-native-erp/actions/runs/47487384415) 为绿），GitHub Release [v0.28.0](https://github.com/lingshf/ai-native-erp/releases/tag/v0.28.0) 发布于 2026-12-05。Demo 证据在 [#671](https://github.com/lingshf/ai-native-erp/pull/671)（`2274d3a`，tag 之后）。S40 的 3 项都已合并。
 >
 > **版本差异（D483）**：两点 [v0.27.0..v0.28.0](https://github.com/lingshf/ai-native-erp/compare/v0.27.0..v0.28.0) 与三点 [v0.27.0...v0.28.0](https://github.com/lingshf/ai-native-erp/compare/v0.27.0...v0.28.0) 的合并基预期是旧 tag 提交 `dfba669f0e1162ea6399d0c0853c7cf5513635dc`，两者应相同。产品基线 `e975f01` 的候选计数：两点与三点都是 117 个文件，merge-base 即 `dfba669`；本 RC PR 会再增加文档文件，squash 后、打 tag 前用 `git diff --shortstat` 复核，打 tag 后以 tag 对比为准。链接在打 tag 前无法访问。
 >
