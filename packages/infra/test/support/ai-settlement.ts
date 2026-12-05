@@ -111,7 +111,12 @@ const cloned = [
 ];
 
 /** Copies open item `source` (with its source, terms and segments rows) once per change set. */
-export function cloneItems(filename: string, source: string, changes: readonly object[]) {
+export function cloneItems(
+  filename: string,
+  source: string,
+  changes: readonly object[],
+  company = "AI",
+) {
   const db = new Database(filename);
   try {
     return db.transaction(() =>
@@ -119,8 +124,8 @@ export function cloneItems(filename: string, source: string, changes: readonly o
         const itemId = randomUUID();
         for (const table of cloned)
           for (const row of db
-            .prepare(`SELECT * FROM ${table} WHERE company_id='AI' AND item_id=?`)
-            .all(source) as Record<string, unknown>[]) {
+            .prepare(`SELECT * FROM ${table} WHERE company_id=? AND item_id=?`)
+            .all(company, source) as Record<string, unknown>[]) {
             const next: Record<string, unknown> = { ...row, item_id: itemId };
             for (const [key, value] of Object.entries(change)) if (key in row) next[key] = value;
             if (table === "trade_item_sources") next.external_no = `CLONE-${itemId.slice(0, 8)}`;

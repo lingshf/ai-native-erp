@@ -102,23 +102,21 @@ it.each(["zh", "en"] as const)(
 it("has every command bar label in both languages, Chinese only in zh", () => {
   const { zh, en } = aiCommandLabels;
   expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort());
-  for (const key of [
-    "orderAP",
-    "orderAR",
-    "quote",
-    "fillOrder",
-    "fillQuote",
-    "validUntil",
-  ] as const) {
+  // Every key, so each card's labels (orders, quotes, counts, settlements) are covered here once.
+  for (const key of Object.keys(zh) as (keyof typeof zh)[]) {
     expect([zh[key].trim() !== "", en[key].trim() !== ""]).toEqual([true, true]);
     expect(zh[key]).not.toBe(en[key]);
     expect(en[key]).not.toMatch(/\p{Script=Han}/u);
   }
 });
 
-it.each(["zh", "en"] as const)("shows the payment redirect as unsupported (%s)", (language) => {
-  const reason = aiIntentRedirects[language].settlement;
-  show({ status: "unsupported", reason }, language);
-  const card = screen.getByRole("region", { name: aiCommandLabels[language].unsupported });
-  expect(card.textContent).toContain(reason);
-});
+// AI-13 (D906): payments and receipts are candidates now; saving or reversing one stays redirected.
+it.each(["zh", "en"] as const)(
+  "shows the settlement workflow redirect as unsupported (%s)",
+  (language) => {
+    const reason = aiIntentRedirects[language].settlementWorkflow;
+    show({ status: "unsupported", reason }, language);
+    const card = screen.getByRole("region", { name: aiCommandLabels[language].unsupported });
+    expect(card.textContent).toContain(reason);
+  },
+);

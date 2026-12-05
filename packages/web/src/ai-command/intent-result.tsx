@@ -6,6 +6,7 @@ import type { T } from "../ai-panel/ai-text.ts";
 import type { AiCommandText } from "./ai-command-labels.ts";
 import { localeNumber, Rows } from "./candidate-rows.tsx";
 import { CountLines } from "./count-candidate.tsx";
+import { SettlementLines } from "./settlement-candidate.tsx";
 
 export type Candidate = Extract<AiIntentResultDto, { status: "candidate" }>;
 type ResultProps = {
@@ -20,7 +21,7 @@ type ResultProps = {
   rewrite: () => void;
 };
 
-/** One AI-02 / AI-07 / AI-11 result: a candidate card, the invalid issue list or the unsupported reason (D851). */
+/** One AI-02 / AI-07 / AI-11 / AI-13 result: a candidate card, the invalid issue list or the unsupported reason (D851). */
 export function IntentResult({ result, t, text, badge, rewrite, ...rest }: ResultProps) {
   if (result.status === "candidate")
     return <CandidateCard candidate={result} t={t} text={text} badge={badge} {...rest} />;
@@ -52,11 +53,13 @@ export function IntentResult({ result, t, text, badge, rewrite, ...rest }: Resul
   );
 }
 
-export function issueText({ path, code }: AiIntentIssueDto, text: AiCommandText) {
+export function issueText({ path, code, params }: AiIntentIssueDto, text: AiCommandText) {
   if (code === "required" && path.length === 1 && path[0] === "party") return text.missingParty;
   if (code === "required" && path[0] === "lines" && path[2] === "product")
     return text.missingProduct;
-  const word = code in text ? text[code as keyof AiCommandText] : code;
+  const known = code in text ? text[code as keyof AiCommandText] : code;
+  // AI-13 (D915): an amount over the open items names their total.
+  const word = params && "total" in params ? `${known} ${params.total}` : known;
   return path.length ? `${path.join(".")}: ${word}` : word;
 }
 
@@ -81,6 +84,8 @@ function CandidateCard({
         <JournalLines draft={candidate.command} text={text} />
       ) : candidate.kind === "count" ? (
         <CountLines candidate={candidate} text={text} language={language} />
+      ) : candidate.kind === "settlement" ? (
+        <SettlementLines candidate={candidate} text={text} language={language} />
       ) : (
         <TradeLines {...tradeFacts(candidate, scale)} text={text} language={language} />
       )}
@@ -100,6 +105,8 @@ function CandidateCard({
 function cardText(candidate: Candidate, text: AiCommandText) {
   if (candidate.kind === "journal") return { title: text.journal, button: text.fill };
   if (candidate.kind === "count") return { title: text.count, button: text.fillCount };
+  if (candidate.kind === "settlement")
+    return { title: text[`settlement${candidate.command.side}`], button: text.fillSettlement };
   if (candidate.kind === "invoice")
     return { title: text[candidate.target.side], button: text.fillInvoice };
   if (candidate.kind === "order")
@@ -128,7 +135,7 @@ type TradeFacts = {
 };
 /** An invoice prices with its own scale; an order or quote (D865) with the company's. */
 function tradeFacts(
-  candidate: Exclude<Candidate, { kind: "journal" | "count" }>,
+  candidate: Exclude<Candidate, { kind: "journal" | "count" | "settlement" }>,
   scale: number,
 ): TradeFacts {
   if (candidate.kind === "invoice")

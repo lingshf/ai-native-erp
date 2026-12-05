@@ -19,6 +19,7 @@ const candidatePaths = {
   order: "/trade-orders",
   quote: "/trade-quotes",
   count: "/inventory",
+  settlement: "/trade-settlements",
 } as const;
 
 /** The target address; a count opens the inventory page's counts view (AI-11, §16.12). */
@@ -31,6 +32,8 @@ function candidateHandoff(candidate: Candidate, company: string): AiHandoff {
   if (candidate.kind === "count") return { company, page: "inventoryCounts", ...candidate.draft };
   if (candidate.kind === "invoice")
     return { company, page: "tradeInvoices", command: candidate.command };
+  if (candidate.kind === "settlement")
+    return { company, page: "tradeSettlements", command: candidate.command };
   if (candidate.kind === "order") {
     const { orderId: _, ...command } = candidate.previewCommand;
     return { company, page: "tradeOrders", command };
@@ -43,7 +46,8 @@ function candidateHandoff(candidate: Candidate, company: string): AiHandoff {
  * AI-02 (D851): the lazy Ctrl+K command bar. Off (or no `intent` mode) shows only the setup guide
  * with the input disabled; demo shows the badge, the demo wording and "Run demo". A journal candidate
  * is handed to the journals page, an invoice candidate (AI-03, D853) to the trade invoices page, each
- * as a new unsaved entry; AI-07 (D865) adds orders and quotes, handed over without their number.
+ * as a new unsaved entry; AI-07 (D865) adds orders and quotes, handed over without their number,
+ * and AI-13 (D906) settlements, without their payment id.
  */
 export default function CommandBar({ language, close }: { language: Language; close: () => void }) {
   const dialog = useModalDialog(close);

@@ -943,3 +943,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D911 | 表 | FAMA-12 评审 6196887673 的两处修正：① 输入上限按文本比较，不经 `Number`（`1000000`… | [design/tasks/S39.md:64](tasks/S39.md) |
 | D912 | 表 | FAMA-13 年数上限与输入边界的分层：① 年数 1–30 由计算函数 `calculateCapitalBudget`… | [design/tasks/S39.md:65](tasks/S39.md) |
 | D913 | 表 | FAMA-11 非现金投资、筹资项目的取数：不加查询 | [design/tasks/S39.md:66](tasks/S39.md) |
+| D914 | 表 | AI-13 核销日期：D906 ④ 的“意图日期”取意图月份的最后一天（与盘点 D888 相同），使该月入账的未结项都可… | [design/tasks/S39.md:67](tasks/S39.md) |
+| D915 | 表 | AI-13 候选与拒绝的形状：① 候选含不带 `paymentId` 的核销命令（`previewOnly: ["pay`… | [design/tasks/S39.md:68](tasks/S39.md) |
+| D916 | 表 | AI-13 命令栏块预算：D906 ⑧ 的命令栏 ≤ +700 B 修订为 ≤ +900 B，仅限 AI-13 本次（实… | [design/tasks/S39.md:69](tasks/S39.md) |

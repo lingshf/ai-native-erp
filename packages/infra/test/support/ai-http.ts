@@ -10,6 +10,7 @@ import {
   AiSettlementSuggestService,
   BudgetService,
   DimensionService,
+  FxService,
   JournalService,
   MasterDataService,
   PeriodCloseService,
@@ -59,6 +60,7 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     3000,
   );
   const tradeDocs = new TradeDocumentService(store, journals, journalTools);
+  const fx = new FxService(store);
   const tradeQuotes = new TradeQuoteService(store, tradeDocs, journalTools);
   const inventoryCounts = new InventoryCountService(store, journals, journalTools);
   const aiIntent = new AiIntentService(
@@ -70,6 +72,9 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
       quotePreview: tradeQuotes.previewQuote.bind(tradeQuotes),
       countPreview: inventoryCounts.previewDraft.bind(inventoryCounts),
       productTaxCodes: context.intentTaxCodes.bind(context),
+      settlementItems: tradeDocs.openItems.bind(tradeDocs),
+      settlementPreview: tradeDocs.previewSettlement.bind(tradeDocs),
+      settlementCurrency: fx.currency.bind(fx),
     },
     port,
     journalTools,
