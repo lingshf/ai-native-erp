@@ -1,0 +1,39 @@
+2026-12-05T08:14:18.727Z runner start head=c72580d615f7d41faa80c2fce614c3893ee58091 rules=R3 ports=4463 status=[]
+2026-12-05T08:14:18.947Z tooling head=0d83eaa9c7b7265fbafcca18f55af6435a4dc0cb dir=<tool-tree>\scripts\slot
+2026-12-05T08:14:20.717Z base head=0d83eaa9c7b7265fbafcca18f55af6435a4dc0cb status=[]
+2026-12-05T08:14:21.204Z call location ok root=<app-tree> tool=<tool-tree> steps-worktree=none
+2026-12-05T08:14:21.301Z steps from <temp>\demo28-steps.ps1: demo28-formal
+2026-12-05T08:14:21.399Z gate snapshot started pid=56012 file=<temp>\slot-demo28-r6\gate-snapshot-20261205T081421321Z.tsv ports=4173,4463
+2026-12-05T08:14:26.349Z ports free phase=before-preflight ports=4463
+2026-12-05T08:14:29.428Z preflight head exit=0 log=<temp>\slot-demo28-r6\preflight-head.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-05T08:14:32.246Z preflight base exit=0 log=<temp>\slot-demo28-r6\preflight-base.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-05T08:14:32.260Z build start
+2026-12-05T08:14:35.594Z dist check web-dist: ok <app-tree>\packages\web\dist\index.html dist-index=2026-12-05T08:14:35.0323800Z head-commit=2026-12-05T06:08:36.0000000Z
+2026-12-05T08:14:36.064Z runner-tree n=2 phase=precheck-1
+2026-12-05T08:14:36.238Z precheck 1 counted=0 consecutive-zero=1
+2026-12-05T08:14:46.481Z runner-tree n=2 phase=precheck-2
+2026-12-05T08:14:46.636Z precheck 2 counted=0 consecutive-zero=2
+2026-12-05T08:14:56.900Z runner-tree n=2 phase=precheck-3
+2026-12-05T08:14:57.059Z precheck 3 counted=0 consecutive-zero=3
+2026-12-05T08:15:07.297Z runner-tree n=2 phase=precheck-4
+2026-12-05T08:15:07.444Z precheck 4 counted=0 consecutive-zero=4
+2026-12-05T08:15:17.663Z runner-tree n=2 phase=precheck-5
+2026-12-05T08:15:17.814Z precheck 5 counted=0 consecutive-zero=5
+2026-12-05T08:15:28.099Z runner-tree n=2 phase=precheck-6
+2026-12-05T08:15:28.244Z precheck 6 counted=0 consecutive-zero=6
+2026-12-05T08:15:29.060Z ports free phase=before-steps ports=4463
+2026-12-05T08:15:29.420Z step demo28-formal PSModulePath=<omitted>
+2026-12-05T08:15:29.441Z step demo28-formal start: [<app-tree>] pwsh.exe -NoProfile -File "<tool-tree>\docs\demo\v0.28.0\scripts\run-v0.28.0.ps1" -Shots "<temp>\slot-demo28-r6\shots" -Port 4463
+2026-12-05T08:15:39.686Z runner-tree n=5 phase=run-demo28-formal
+2026-12-05T08:15:50.126Z runner-tree n=14 phase=run-demo28-formal
+2026-12-05T08:16:00.550Z runner-tree n=14 phase=run-demo28-formal
+2026-12-05T08:16:10.993Z runner-tree n=18 phase=run-demo28-formal
+2026-12-05T08:16:21.495Z runner-tree n=14 phase=run-demo28-formal
+2026-12-05T08:16:31.919Z runner-tree n=11 phase=run-demo28-formal
+2026-12-05T08:16:42.342Z runner-tree n=5 phase=run-demo28-formal
+2026-12-05T08:16:45.760Z runner-tree n=2 phase=after-demo28-formal
+2026-12-05T08:16:45.912Z step demo28-formal exit=0 counted-after=0
+2026-12-05T08:16:46.080Z runner done head=c72580d615f7d41faa80c2fce614c3893ee58091 status=[]
+2026-12-05T08:16:46.310Z gate snapshot exit=0 gate-snapshot done snapshots=3 rows=12 errors=0 timedOut=false exit=0
+[excluded processes: excluded.tsv 140 data rows (SR-X2=98, SR-X3=14, SR-X5=14, SR-X6=14); distinct PIDs per rule 7/1/1/1 (10 total); system or unknown processes with no repository evidence, identifiers/paths/commands omitted here]
+exit=0

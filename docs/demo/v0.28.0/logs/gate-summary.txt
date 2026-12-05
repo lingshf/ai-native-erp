@@ -1,0 +1,18 @@
+成功窗口（r6）
+pre-window (gate-snapshot -Once, exit 0, errors=0):
+snapshot=1 takenAt=2026-12-05T00:14:14.6136078-08:00 node=0 error=0 listen4463=none listen4173=none
+in-window (per-minute tool via Start-Process -PassThru, exit=0, snapshots=3 rows=12 errors=0 timedOut=false):
+snapshot=1 takenAt=2026-12-05T00:14:17.7160154-08:00 node=0 ancestor=0 error=0 listen4463=none listen4173=none
+snapshot=2 takenAt=2026-12-05T00:15:17.7671956-08:00 node=0 ancestor=0 error=0 listen4463=none listen4173=none
+snapshot=3 takenAt=2026-12-05T00:16:17.8737453-08:00 node=2 ancestor=2 error=0 listen4463=33180 listen4173=none
+slot-run automatic snapshots (SLOT-06): 3 snapshots, rows=12, errors=0, exit=0 (见 slot-run-summary.log 末行)
+
+退出码记录
+r6 pre-gate=0 slot-run=0 window-gate=0
+窗口 2026-12-05T00:14:16.4 – 00:16:46.4 -08:00
+
+失败的尝试（不是证据；原因都是本机其他会话的进程，不是产品缺陷；r3 已进入 capture 并产生 17 张截图后才中止，17 张作废未入库，其余尝试无截图产出；同一 app c72580d、tooling 0d83eaa、端口 4463）
+r2 2026-12-04T23:32:25 – 23:35:41 -08:00  pre-gate=0 slot-run=2 window-gate=0  ABORT: external counted process during demo28-formal (counted=1)
+r3 2026-12-04T23:36:11 – 23:40:52 -08:00  pre-gate=0 slot-run=2 window-gate=0  ABORT: external counted process during demo28-formal (counted=21)
+r4 2026-12-04T23:41:30 – 23:56:52 -08:00  pre-gate=0 slot-run=3 window-gate=0  precheck timeout after 15 min
+r5 2026-12-04T23:57:29 – 2026-12-05T00:13:00 -08:00  pre-gate=0 slot-run=3 window-gate=0  precheck timeout after 15 min
