@@ -40,8 +40,9 @@
 | --- | --- | --- | --- | --- |
 | 1 | 耗时分解表与成因（证实或排除 H1–H3 各一句，附数据） | PR 说明 | 本地 Windows + Linux CI | PR |
 | 2 | 修法在源头，超时值仍为 `10_000`，断言集合不变（PR diff 中断言行只增不减） | 代码评审 | — | PR diff |
-| 3 | 修复前红、修复后绿：在复现条件下，修复前 `shuffle:1`、`shuffle:2` 至少一个为红（贴原文），修复后 `shuffle:1`、`shuffle:2`、`shuffle:3` 各连续 3 次全绿（贴原文） | 命令输出 | 本地 16 逻辑 CPU | PR |
-| 4 | 余量：修复后单独运行 5 次的最大耗时 ≤ 5,000 ms（即超时的一半），PR 写明数值；QA 独立复跑验收 3 的修复后部分至少 1 轮 | 命令输出 | 本地 + QA | PR、QA 记录 |
+| 3 | 修复前红、修复后绿，**锁定对照条件**，防止分片成员变化造成假绿：① 开工时记下锁定 base SHA（PR 的 merge-base）；② 用 `npx vitest list --shard=2/6 '--project=!infra-browser'`（或等效命令）在锁定 base 上导出分片 2 的实际文件清单，贴 PR，并确认含 `ma3-allocation.test.ts`；③ 修复前在锁定 base 上、按该清单与 `TEST_FILE_ORDER=shuffle:1`、`shuffle:2` 运行，至少一个为红（贴原文）；④ 修复后在“锁定 base + 只有本修复的 diff”上，用**同一清单**与 `shuffle:1`、`shuffle:2`、`shuffle:3` 各连续 3 次全绿（贴原文），每次先核对实际文件清单与 ② 相同，不同则该次作废；⑤ 若 FAMA-14/15 等先合并、rebase 后分片成员变化，仍以锁定条件的红绿对照为修复证据，不用新的分片组成替代 | 命令输出 | 本地 16 逻辑 CPU | PR |
+| 3b | 最终 head 补充证据：PR 最终 head 上用默认分片命令与默认文件并行，`shuffle:1`、`shuffle:2`、`shuffle:3` 各一次全绿（贴原文与该次的分片文件清单）；它只证明合入后不回归，不替代验收 3 | 命令输出 | 本地 16 逻辑 CPU | PR |
+| 4 | 余量：修复后单独运行 5 次的最大耗时 ≤ 5,000 ms（即超时的一半），PR 写明数值；QA 在 PR 最终 head 上独立复跑：`shuffle:1`、`shuffle:2`、`shuffle:3` 各一次，按验收 3 ② 的方式核对分片清单并贴原文 | 命令输出 | 本地 + QA | PR、QA 记录 |
 | 5 | 关闭条件（同 FLAKE-10 B6）：合并后 main 的 Full 首跑为绿 | CI run | Linux CI | main Full |
 
 ## 冲突域
