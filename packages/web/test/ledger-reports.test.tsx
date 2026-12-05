@@ -51,7 +51,7 @@ const withSale = (
       { account: revenue, debit: 0, credit: amount },
     ],
   };
-  return withCashFlow(report, rows, [sale]);
+  return withCashFlow(report, rows, [sale], { stage: "adjusted", rows });
 };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const initialOnline = onlineManager.isOnline();

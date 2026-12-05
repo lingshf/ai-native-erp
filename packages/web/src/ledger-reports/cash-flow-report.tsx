@@ -2,6 +2,7 @@
 // vouchers that could not be classified without guessing.
 import type { ReportDto } from "@erp/core/contracts/reports";
 import { Badge, MessageBar } from "../ui/components/index.tsx";
+import { CashFlowIndirect } from "./cash-flow-indirect.tsx";
 import { ReportKpis } from "./report-kpis.tsx";
 import type { Format, T } from "./types.ts";
 
@@ -82,7 +83,19 @@ function UnclassifiedList({ cashFlow, fmt, t }: { cashFlow: CashFlow; fmt: Forma
   );
 }
 
-export function CashFlowReport({ report, fmt, t }: { report: ReportDto; fmt: Format; t: T }) {
+export function CashFlowReport({
+  report,
+  language,
+  unclassifiedLink,
+  fmt,
+  t,
+}: {
+  report: ReportDto;
+  language: "zh" | "en";
+  unclassifiedLink: string;
+  fmt: Format;
+  t: T;
+}) {
   const { cashFlow } = report;
   const check = report.reconciliation.checks.find((item) => item.id === "cashFlow");
   return (
@@ -100,6 +113,13 @@ export function CashFlowReport({ report, fmt, t }: { report: ReportDto; fmt: For
         fmt={fmt}
       />
       <ClassTable cashFlow={cashFlow} fmt={fmt} t={t} />
+      <CashFlowIndirect
+        report={report}
+        language={language}
+        unclassifiedLink={unclassifiedLink}
+        fmt={fmt}
+        t={t}
+      />
       <UnclassifiedList cashFlow={cashFlow} fmt={fmt} t={t} />
     </>
   );

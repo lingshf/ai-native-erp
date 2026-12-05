@@ -85,6 +85,7 @@ export function FinancialReport({
   const report = query.data,
     fmt = (n: number) => formatMinor(n, preferences.language, company.scale);
   const { pinnedSearch, toLedger } = drilldownLinks(report, search);
+  const unclassifiedLink = `/ledger-reports?${cashFlowSearch(pinnedSearch)}#${UNCLASSIFIED_ANCHOR}`;
   const selected = report.trial.rows.filter(
     (row) => (!group || row.reportGroup === group) && isReportCategory(view, row.category),
   );
@@ -103,12 +104,18 @@ export function FinancialReport({
         {t("ledger.accountRevision")}: {report.accountRevision}
       </p>
       {view === "cash-flow" ? (
-        <CashFlowReport report={report} fmt={fmt} t={t} />
+        <CashFlowReport
+          report={report}
+          language={preferences.language}
+          unclassifiedLink={unclassifiedLink}
+          fmt={fmt}
+          t={t}
+        />
       ) : view === "reconciliation" ? (
         <ReconciliationReport
           checks={report.reconciliation.checks}
           summary={summary}
-          cashFlowLink={`/ledger-reports?${cashFlowSearch(pinnedSearch)}#${UNCLASSIFIED_ANCHOR}`}
+          cashFlowLink={unclassifiedLink}
           fmt={fmt}
           t={t}
         />

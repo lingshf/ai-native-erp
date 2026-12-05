@@ -3,9 +3,15 @@ import type { DemoLanguage } from "./demo-ai-scripts.ts";
 import { demoGrouped } from "./demo-ai-trade.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
-/** The keys the template reads; `cashFlow` may be missing, and then its sentence is left out. */
-export type DemoStatementsInput = Pick<StatementsContext, "company" | "profit"> &
-  Partial<Pick<StatementsContext, "cashFlow">>;
+type CashFlowContext = StatementsContext["cashFlow"];
+/**
+ * The keys the template reads; `cashFlow` or its `indirect` may be missing, and then their
+ * sentences are left out.
+ */
+export type DemoStatementsInput = Pick<StatementsContext, "company" | "profit"> & {
+  readonly cashFlow?: Omit<CashFlowContext, "indirect"> &
+    Partial<Pick<CashFlowContext, "indirect">>;
+};
 
 type Money = (minor: number) => string;
 const classes = ["operating", "investing", "financing"] as const;
@@ -45,6 +51,22 @@ function cashSentence(language: DemoLanguage, { cashFlow }: DemoStatementsInput,
     : `Cash flow statement (direct method): ${items.join("; ")}.`;
 }
 
+function indirectSentence(language: DemoLanguage, { cashFlow }: DemoStatementsInput, money: Money) {
+  const indirect = cashFlow?.indirect;
+  if (!indirect) return "";
+  const workingCapital = indirect.workingCapital.reduce((total, row) => total + row.change, 0);
+  const [income, nonCash, capital, operating, direct] = [
+    indirect.netIncome,
+    indirect.nonCashAdjustments - indirect.nonOperatingPnl,
+    workingCapital,
+    indirect.operating,
+    indirect.directOperating,
+  ].map(money);
+  return language === "zh"
+    ? `间接法：净利润 ${income}，调整非现金及非经营项目 ${nonCash}、营运资本变动 ${capital}，得经营活动现金流量净额 ${operating}；直接法为 ${direct}。`
+    : `Indirect method: net income ${income}, adjusted by ${nonCash} for non-cash and non-operating items and ${capital} for working capital changes, gives net cash from operating activities of ${operating}; the direct method gives ${direct}.`;
+}
+
 /**
  * FAMA-10 (D892): the demo interpretation of the statements, filled from the context's profit and
  * cash flow classes at the company's decimal places, negatives with a true minus as in `demoVariance`;
@@ -54,7 +76,11 @@ export function demoStatements(context: DemoStatementsInput): Script {
   const { scale } = context.company;
   const money: Money = (minor) => demoGrouped(BigInt(minor), scale).replace(/^-/u, "\u2212");
   const filled = (language: DemoLanguage) =>
-    [profitSentence(language, context, money), cashSentence(language, context, money)]
+    [
+      profitSentence(language, context, money),
+      cashSentence(language, context, money),
+      indirectSentence(language, context, money),
+    ]
       .filter(Boolean)
       .join(language === "zh" ? "" : " ");
   return {

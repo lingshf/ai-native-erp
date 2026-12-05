@@ -4,6 +4,7 @@ import {
   reportCheck,
   withCashFlow,
   type CashFlowVoucher,
+  type IndirectBasisStage,
   checkedReportSnapshot,
   checkedCode,
   checkedAccountCode,
@@ -59,7 +60,8 @@ export async function stageReport(
       ? rows
       : await repo.reportBalances(owner.code, month, incomeStage(stage), watermark);
   const vouchers = await repo.cashFlowVouchers(owner.code, month, stage, watermark);
-  return withCashFlow(buildReports(owner, month, stage, rows, incomeRows), rows, vouchers);
+  const basis = { stage: incomeStage(stage), rows: incomeRows };
+  return withCashFlow(buildReports(owner, month, stage, rows, incomeRows), rows, vouchers, basis);
 }
 /** The month's profit for a stage, from the single read its income statement uses. */
 export async function stageProfit(
@@ -71,7 +73,8 @@ export async function stageProfit(
   const rows = await repo.reportBalances(owner.code, month, incomeStage(stage));
   return buildReports(owner, month, incomeStage(stage), rows).income.month.profit;
 }
-const incomeStage = (stage: TrialStage) => (stage === "postClosing" ? "adjusted" : stage);
+const incomeStage = (stage: TrialStage): IndirectBasisStage =>
+  stage === "postClosing" ? "adjusted" : stage;
 function checkedScope(company: string, month: string, stage: TrialStage) {
   checkedCode(company);
   checkedTeachingMonth(month);
@@ -123,10 +126,13 @@ export class ReportService {
         adjusted.trial.rows,
       );
       const vouchers = await repo.cashFlowVouchers(company, month, stage, historical);
+      const basisStage = incomeStage(stage);
+      const basis = { stage: basisStage, rows: stages[basisStage] };
       const selected = withCashFlow(
         stage === "unadjusted" ? unadjusted : stage === "postClosing" ? postClosing : adjusted,
         stages[stage],
         vouchers,
+        basis,
       );
       const checks = [
         reportCheck("tb.unadjusted", unadjusted.trial.debit, unadjusted.trial.credit),

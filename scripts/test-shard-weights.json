@@ -334,5 +334,7 @@
   "packages/core/test/application/capital-budgeting-irr.test.ts": 300,
   "packages/core/test/application/capital-budgeting.test.ts": 600,
   "packages/infra/test/scenarios/textbook/ma6-capital-budgeting.test.ts": 3,
-  "packages/web/test/capital-budgeting.test.tsx": 4600
+  "packages/web/test/capital-budgeting.test.tsx": 4600,
+  "packages/core/test/domain/cash-flow-indirect.test.ts": 400,
+  "packages/infra/test/scenarios/textbook/fa4-indirect-cash-flow.test.ts": 3000
 }

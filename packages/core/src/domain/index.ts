@@ -318,6 +318,7 @@ export function projectTeachingLedger(
 }
 export * from "./reports.ts";
 export * from "./cash-flow.ts";
+export * from "./cash-flow-indirect.ts";
 export * from "./ai-assistant.ts";
 export * from "./ai-intent.ts";
 export * from "./ai-intent-context.ts";

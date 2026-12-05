@@ -1,11 +1,21 @@
-// FAMA-10 (D891): the financial-accounting walk through FA-1, FA-3 and FA-2 with the keyboard
+// FAMA-10 (D891): the financial-accounting walk through FA-1, FA-3, FA-4 and FA-2 with the keyboard
 // alone — Tab reaches every control, Enter triggers it, Esc closes a panel and focus returns to
 // its opener. No pointer events are used anywhere in this file.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
-import { fa1ServiceCycle, fa2Merchandising, fa3Figures } from "@erp/core/textbook";
+import {
+  fa1ServiceCycle,
+  fa2Merchandising,
+  fa3Figures,
+  fa4Figures,
+  fa4IndirectCashFlow,
+} from "@erp/core/textbook";
 import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
+import { indirectLabels } from "../../../web/src/ledger-reports/cash-flow-indirect-labels.ts";
+import { companyZh } from "../../../web/src/ui/company-labels.ts";
+import { zh as shellZh } from "../../../web/src/ui/labels.ts";
+import { ledgerZh } from "../../../web/src/ui/ledger-labels.ts";
 import { bar, filledText, prompt, text as command } from "./ai-command-gui.ts";
 import { button, type T, visible } from "./business-events-gui.ts";
 import {
@@ -74,15 +84,18 @@ export async function draftFa1(page: Page, t: T, guard: WriteGuard, url: string)
   });
 }
 
-/** FA-3: ✦ on FA-1's adjusted January statements quotes the three cash flow nets and the change. */
-export async function interpretFa3(page: Page, guard: WriteGuard, url: string) {
-  await page.goto(url);
+/** ✦ AI 解读 on the statements page by keyboard: the answer quotes `quotes`, Esc returns focus. */
+async function interpretStatements(
+  page: Page,
+  guard: WriteGuard,
+  sample: string,
+  quotes: string[],
+) {
   const opener = button(page, "✦ AI 解读");
-  await guard.unchanged("FA-3 interpretation", async () => {
+  await guard.unchanged(`${sample} interpretation`, async () => {
     await activate(page, opener);
     const panel = interpretPanel(page, "zh");
     await activate(page, demoSend(panel, "zh"));
-    const quotes = fa3Figures(fa1ServiceCycle).map(({ value }) => money(value));
     await expectAnswer(panel, "zh", quotes, true);
     // Sending disables the button, so focus first moves back into the panel; Esc is the close.
     await tabTo(page, button(panel, interpretLabels.zh.collapse));
@@ -90,6 +103,55 @@ export async function interpretFa3(page: Page, guard: WriteGuard, url: string) {
     await panel.waitFor({ state: "detached" });
   });
   assert.ok(await isFocused(opener), "focus returns to ✦ AI 解读");
+}
+
+/** FA-3: ✦ on FA-1's adjusted January statements quotes the three cash flow nets and the change. */
+export async function interpretFa3(page: Page, guard: WriteGuard, url: string) {
+  await page.goto(url);
+  const quotes = fa3Figures(fa1ServiceCycle).map(({ value }) => money(value));
+  await interpretStatements(page, guard, "FA-3", quotes);
+}
+
+/** From the list's "打开 FA-4" (the catalogue's `/reports`) to the ledger reports' cash flow view. */
+async function openFa4(page: Page, address: string, host: string, month: string) {
+  await page.goto(`${address}/#/companies?company=${host}`);
+  await activate(
+    page,
+    page.getByRole("link", { name: `${companyZh["co.open"]} FA-4`, exact: true }),
+  );
+  await page.waitForURL((url) => url.hash === `#/reports/trial?company=${host}`);
+  const ledgerNav = page.getByLabel(shellZh["shell.nav.ledger"], { exact: true });
+  await activate(
+    page,
+    ledgerNav.getByRole("link", { name: ledgerZh["ledger.title"], exact: true }),
+  );
+  for (const [label, value] of [
+    [ledgerZh["ledger.period"], month],
+    [ledgerZh["ledger.view"], "cash-flow"],
+    [ledgerZh["ledger.stage"], "adjusted"],
+  ]) {
+    const select = page.getByLabel(label, { exact: true });
+    await tabTo(page, select);
+    await select.selectOption(value);
+  }
+}
+
+/**
+ * FAMA-11 (D902) FA-4, opened from the companies list of its `host` (FA-1's company): the cash flow
+ * view shows the supplementary note's figures and ✦ quotes the indirect method beside the direct one.
+ */
+export async function interpretFa4(
+  page: Page,
+  guard: WriteGuard,
+  { address, host, month }: { address: string; host: string; month: string },
+) {
+  await openFa4(page, address, host, month);
+  const note = page.getByRole("table", { name: indirectLabels("zh").title });
+  const quotes = fa4Figures(fa4IndirectCashFlow).map(({ value }) => money(value));
+  // The report page writes a negative with an ASCII hyphen; the answer uses the minus sign.
+  for (const quote of quotes)
+    await visible(note.getByText(quote.replace("\u2212", "-"), { exact: true }).first());
+  await interpretStatements(page, guard, "FA-4", quotes);
 }
 
 /** The command bar opens from "✦ 问 AI" by Tab and Enter, and Esc hands focus back to it. */

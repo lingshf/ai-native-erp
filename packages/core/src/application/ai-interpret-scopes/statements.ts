@@ -1,4 +1,9 @@
-import { DomainError, type CashFlowClass, type TrialStage } from "@erp/core/domain";
+import {
+  DomainError,
+  type CashFlowClass,
+  type IndirectCashFlow,
+  type TrialStage,
+} from "@erp/core/domain";
 import type { MasterDataRepository } from "../master-data.ts";
 import { stageProfit, stageReport } from "../reports.ts";
 import type { AiInterpretRequest } from "./index.ts";
@@ -7,6 +12,8 @@ import type { AiInterpretRequest } from "./index.ts";
  * AI-04 `statements` (D832 §2.1 AI-04 row, D852): the only keys sent for this scope. Amounts are
  * integer minor units of the company currency. Never account rows, journals or parties. FAMA-04
  * (D843) adds the three cash flow classes' inflow and outflow totals and the unclassified count only.
+ * FAMA-11 (D902) adds the indirect reconciliation: its parts and the working capital change per
+ * report group, never per account.
  */
 export interface StatementsContext {
   readonly scope: "statements";
@@ -34,6 +41,7 @@ export interface StatementsContext {
     readonly investing: CashFlowTotals;
     readonly financing: CashFlowTotals;
     readonly unclassifiedCount: number;
+    readonly indirect: IndirectCashFlow;
   };
 }
 type CashFlowTotals = { readonly inflow: number; readonly outflow: number };
@@ -42,6 +50,20 @@ export function monthBefore(month: string): string {
   const [year, number] = month.split("-").map(Number) as [number, number];
   const [y, m] = number === 1 ? [year - 1, 12] : [year, number - 1];
   return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}`;
+}
+
+function indirectContext(indirect: IndirectCashFlow): IndirectCashFlow {
+  const { basisStage, netIncome, nonOperatingPnl, nonCashAdjustments, workingCapital } = indirect;
+  return {
+    basisStage,
+    netIncome,
+    nonOperatingPnl,
+    nonCashAdjustments,
+    workingCapital: workingCapital.map(({ reportGroup, change }) => ({ reportGroup, change })),
+    operating: indirect.operating,
+    directOperating: indirect.directOperating,
+    difference: indirect.difference,
+  };
 }
 
 export async function readStatementsContext(
@@ -84,6 +106,7 @@ export async function readStatementsContext(
         ]),
       ) as Record<CashFlowClass, CashFlowTotals>),
       unclassifiedCount: report.cashFlow.unclassified.count,
+      indirect: indirectContext(report.cashFlow.indirect),
     },
   };
 }

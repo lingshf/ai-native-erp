@@ -114,7 +114,10 @@ it("drills preview amounts at the same compound pin and retries unknown close/ne
         }));
         const month = url.searchParams.get("month") ?? "2026-12";
         return reply({
-          ...withCashFlow(buildReports(company, month, "adjusted", rows), rows, []),
+          ...withCashFlow(buildReports(company, month, "adjusted", rows), rows, [], {
+            stage: "adjusted",
+            rows,
+          }),
           watermark: 1,
           accountRevision: 8,
         });

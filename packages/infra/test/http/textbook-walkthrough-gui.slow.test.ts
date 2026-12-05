@@ -45,7 +45,12 @@ import {
   money,
   teachingOn,
 } from "../support/textbook-walkthrough.ts";
-import { draftFa1, fillFa2, interpretFa3 } from "../support/textbook-walkthrough-keys.ts";
+import {
+  draftFa1,
+  fillFa2,
+  interpretFa3,
+  interpretFa4,
+} from "../support/textbook-walkthrough-keys.ts";
 import { walkMa5 } from "../support/textbook-walkthrough-ma5.ts";
 import { walkMa6 } from "../support/textbook-walkthrough-ma6.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
@@ -91,7 +96,7 @@ function guard() {
   return writes;
 }
 
-test("financial accounting with the keyboard only: FA-1, FA-3, FA-2 (zh, red)", async () => {
+test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-2 (zh, red)", async () => {
   await runCase(options("walkthrough-fa", "zh", "red"), async (page, t) => {
     const writes = guard();
     await teachingOn(page, "zh", "red");
@@ -101,6 +106,7 @@ test("financial accounting with the keyboard only: FA-1, FA-3, FA-2 (zh, red)", 
     await expectTheme(page, "red");
     const reports = `/#/ledger-reports?company=${hosts["FA-3"]}&month=${MONTH}&stage=adjusted`;
     await interpretFa3(page, writes, `${address}${reports}`);
+    await interpretFa4(page, writes, { address, host: fa1, month: MONTH });
     await fillFa2(page, t, writes, hosts["FA-2"]);
   });
 }, 90_000);
