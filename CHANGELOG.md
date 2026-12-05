@@ -8,13 +8,13 @@
 
 ## [0.27.0] - 2026-12-04
 
-> **已发布**：tag `v0.27.0`（annotated，tag 对象 `22467a7239a7e28cbf1a18be11dbf0b63a8ebbf3`）打在 `dfba669f0e1162ea6399d0c0853c7cf5513635dc`（[#657](https://github.com/lingshf/ai-native-erp/pull/657) 的 squash 提交，位于 main；该提交的 main Full [47459018330](https://github.com/lingshf/ai-native-erp/actions/runs/47459018330) 为绿）。GitHub Release：[v0.27.0](https://github.com/lingshf/ai-native-erp/releases/tag/v0.27.0)。发布日 2026-12-04。**产品等价**：与产品基线 `18f73dd` 相比只有 `docs/`、`design/` 变化。tag 之后的文档提交（[#659](https://github.com/lingshf/ai-native-erp/pull/659) Demo 证据，`e5d23b5`；本小 PR）不改变 tag。
+> **已发布**：tag `v0.27.0`（annotated，tag 对象 `22467a7239a7e28cbf1a18be11dbf0b63a8ebbf3`）打在 `dfba669f0e1162ea6399d0c0853c7cf5513635dc`（[#657](https://github.com/lingshf/ai-native-erp/pull/657) 的 squash 提交，位于 main；该提交的 main Full [47459018330](https://github.com/lingshf/ai-native-erp/actions/runs/47459018330) 为绿）。GitHub Release：[v0.27.0](https://github.com/lingshf/ai-native-erp/releases/tag/v0.27.0)。发布日 2026-12-04。**产品等价**：与产品基线 `18f73dd` 相比只有根目录 `CHANGELOG.md`、`docs/`、`design/` 变化。tag 之后的文档提交（[#659](https://github.com/lingshf/ai-native-erp/pull/659) Demo 证据，`e5d23b5`；本小 PR）不改变 tag。
 >
 > **版本差异（D483）**：[v0.26.0..v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0..v0.27.0) 与 [v0.26.0...v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0...v0.27.0) 两点、三点都是 148 个文件；合并基就是旧 tag 提交 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`（v0.26.0 的 tag 目标），所以两者相同。链接已可访问（发布后核验）。仅产品基线 `18f73dd` 是 138 个文件。
 >
 > **版本号**：minor（0.26.0 → 0.27.0）：Sprint S39 的新功能，**含面向调用方的不兼容变更**（见下“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更），无新迁移。范围起点是 v0.26.0 的 tag 目标 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`（[#650](https://github.com/lingshf/ai-native-erp/pull/650)）。
 >
-> **产品代码范围终点（基线）**固定为完整 SHA `18f73dd51f20577ec19de3d8fd39f3cc74fc8215`（[#656](https://github.com/lingshf/ai-native-erp/pull/656)，FOCUS-03；该提交的 main Full 为绿，run [47457456274](https://github.com/lingshf/ai-native-erp/actions/runs/47457456274)，其中 fx-entry-settlement 分片 5 首跑偶发失败，重跑通过）。`git rev-list --first-parent --count fe98a49..18f73dd` 输出 `6`：#652（只改文档，v0.26.0 横幅与回顾）、#651、#653、#654、#655、#656。本日期 PR 的 head 另行记录，与基线不同。
+> **产品代码范围终点（基线）**固定为完整 SHA `18f73dd51f20577ec19de3d8fd39f3cc74fc8215`（[#656](https://github.com/lingshf/ai-native-erp/pull/656)，FOCUS-03；该提交的 main Full 为绿，run [47457456274](https://github.com/lingshf/ai-native-erp/actions/runs/47457456274)，其中 unit shard 2（[job 145474412739](https://github.com/lingshf/ai-native-erp/actions/runs/47457456274/job/145474412739)）首跑失败，重跑通过，该偶发已登记 FLAKE-10）。`git rev-list --first-parent --count fe98a49..18f73dd` 输出 `6`：#652（只改文档，v0.26.0 横幅与回顾）、#651、#653、#654、#655、#656。本日期 PR 的 head 另行记录，与基线不同。
 >
 > **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status fe98a49 18f73dd -- packages/infra/migrations` 输出为空；已 migrate 到 035 的账套无需操作。没有依赖变化：`package.json`、`package-lock.json` 无改动；`packages/core/package.json` 只增加 3 个 `exports` 子路径（`./contracts/flexible-budget`、`./contracts/capital-budgeting`、`./contracts/ai-interpret-request`），不改依赖。
 
