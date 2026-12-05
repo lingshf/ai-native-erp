@@ -6,15 +6,17 @@
 
 ## [Unreleased]
 
-## [0.27.0] - 待定（RC 草稿）
+## [0.27.0] - 2026-12-04
 
-> **状态：RC 草稿，尚未发布。** 没有 tag，没有 GitHub Release；日期、tag 目标与“已发布”横幅待日期 PR 与协调者授权后填写。**FOCUS-03（[#656](https://github.com/lingshf/ai-native-erp/pull/656)）仍在评审，未合并**：下文标“占位”的条目与数字在它合并后补全，产品代码范围终点（基线）届时重新固定。
+> **状态：日期 PR，尚未发布。** 没有 tag，没有 GitHub Release；“已发布”横幅在协调者授权打 tag 后补。tag 目标按 D21 是本日期 PR 的 squash 提交。S39 的 5 项都已合并。
+>
+> **版本差异（D483）**：两点 [v0.26.0..v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0..v0.27.0) 与三点 [v0.26.0...v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0...v0.27.0) 的合并基预期是旧 tag 提交 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`，两者应相同；文件数在打 tag 后用 `git diff --shortstat` 重跑填写。链接在打 tag 前无法访问。
 >
 > **版本号**：minor（0.26.0 → 0.27.0）：Sprint S39 的新功能，**含面向调用方的不兼容变更**（见下“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更），无新迁移。范围起点是 v0.26.0 的 tag 目标 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`（[#650](https://github.com/lingshf/ai-native-erp/pull/650)）。
 >
-> **当前已合并范围终点**为 `38f5116`（[#655](https://github.com/lingshf/ai-native-erp/pull/655)，AI-13）；`git log --first-parent fe98a49..38f5116` 列出 5 个提交：#652（只改文档，v0.26.0 横幅与回顾）、#651、#653、#654、#655。完整 SHA 与 first-parent 计数在 FOCUS-03 合并后固定。
+> **产品代码范围终点（基线）**固定为完整 SHA `18f73dd51f20577ec19de3d8fd39f3cc74fc8215`（[#656](https://github.com/lingshf/ai-native-erp/pull/656)，FOCUS-03；该提交的 main Full 为绿，run [47457456274](https://github.com/lingshf/ai-native-erp/actions/runs/47457456274)，其中 fx-entry-settlement 分片 5 首跑偶发失败，重跑通过）。`git rev-list --first-parent --count fe98a49..18f73dd` 输出 `6`：#652（只改文档，v0.26.0 横幅与回顾）、#651、#653、#654、#655、#656。本日期 PR 的 head 另行记录，与基线不同。
 >
-> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status fe98a49 38f5116 -- packages/infra/migrations` 输出为空；已 migrate 到 035 的账套无需操作。没有依赖变化：`package.json`、`package-lock.json` 无改动；`packages/core/package.json` 只增加 3 个 `exports` 子路径（`./contracts/flexible-budget`、`./contracts/capital-budgeting`、`./contracts/ai-interpret-request`），不改依赖。
+> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status fe98a49 18f73dd -- packages/infra/migrations` 输出为空；已 migrate 到 035 的账套无需操作。没有依赖变化：`package.json`、`package-lock.json` 无改动；`packages/core/package.json` 只增加 3 个 `exports` 子路径（`./contracts/flexible-budget`、`./contracts/capital-budgeting`、`./contracts/ai-interpret-request`），不改依赖。
 
 ### Added（用户可见）
 
@@ -29,7 +31,7 @@
 AI 仍然只给候选或文字，不写业务数据。
 
 - **命令栏支持付款与收款核销候选**：如“收到客户 C 货款 2,000”生成核销候选卡（按到期日先后全额核销，最后一张可部分核销，不取折扣），“填入核销（不保存）”跳到核销页并预填；保存、过账、冲销、撤销核销返回“不支持”，请在核销页操作；超过 50 个未结项、金额超过未结合计、单号重复或不存在、小数位过多等返回“无效”并说明原因（AI-13，[#655](https://github.com/lingshf/ai-native-erp/pull/655)）。**这改变了 AI-07 的行为**：此前付款与收款会跳转到核销页，现在生成候选（见“破坏性变化”）。
-- **解读面板键盘与读屏焦点**（占位，FOCUS-03，[#656](https://github.com/lingshf/ai-native-erp/pull/656)，待合并）：评审中的内容是发送后焦点依次到“取消”和答案（以标题命名），无效或 503 时回到输入框，取消时回到“发送”，处理中带 `aria-busy`；以合并后的 PR 为准，本节届时重写。
+- **解读面板键盘与读屏焦点**（FOCUS-03，[#656](https://github.com/lingshf/ai-native-erp/pull/656)）：键盘用户发送后焦点移到“取消”（此前落到 `body`），成功后移到答案（`article`，以其标题通过 `aria-labelledby` 命名），无效或 503 时回到输入框且错误提示保留，取消时回到“发送”；处理中面板带 `aria-busy="true"`；等待期间用户把焦点移出面板，面板不抢回。打开与关闭行为不变。只改 `interpret-panel.tsx` 与测试，无新依赖（D917）；解读面板 chunk +302 B 是一次性例外（D918）。
 
 ### Fixed（用户可见）
 
@@ -50,11 +52,11 @@ AI 仍然只给候选或文字，不写业务数据。
 - **`reports`（[#654](https://github.com/lingshf/ai-native-erp/pull/654)）**：现金流量表响应新增必填 `cashFlow.indirect`（`basisStage`、`netIncome`、`nonOperatingPnl`、`nonCashAdjustments`、`workingCapital`、`operating`、`directOperating`、`difference`）。严格解析旧形状的客户端会因未知字段失败；迁移：容忍新字段。
 - **`ai-interpret`（[#651](https://github.com/lingshf/ai-native-erp/pull/651)、[#653](https://github.com/lingshf/ai-native-erp/pull/653)）**：新增范围 `flexibleBudget`、`capitalBudget`（只含 `inputs`，服务端重算，带多余字段返回 400）；旧客户端遇到未知范围按“不支持”处理。
 - **`demo-textbook`（[#651](https://github.com/lingshf/ai-native-erp/pull/651)）**：目录路由新增 `/management/flexible-budget`、`/management/capital-budgeting`；样例目录由 7 行增至 10 行（若契约测试按 7 行断言须更新）。
-- 证据：`git diff --stat fe98a49 38f5116 -- packages/core/src/contracts` 列出 12 个文件（含 `openapi/ai-assistant.ts`）。没有数据库迁移，已有账套无需操作。
+- 证据：`git diff --stat fe98a49 18f73dd -- packages/core/src/contracts` 列出 12 个文件（含 `openapi/ai-assistant.ts`；#656 只改 web，契约不变）。没有数据库迁移，已有账套无需操作。
 
 ### Docs / Design
 
-- S39 任务书与决策 D901–D918（[S39](design/tasks/S39.md)）；v0.26.0 “已发布”横幅、Sprint 评审与回顾（[#652](https://github.com/lingshf/ai-native-erp/pull/652)）。v0.27.0 的 Demo 计划与脚本草稿见 [docs/demo/v0.27.0](docs/demo/v0.27.0/README.md)（**尚未实跑**）。
+- S39 任务书与决策 D901–D918（[S39](design/tasks/S39.md)）；v0.26.0 “已发布”横幅、Sprint 评审与回顾（[#652](https://github.com/lingshf/ai-native-erp/pull/652)）。v0.27.0 的 Demo 计划与脚本草稿见 [docs/demo/v0.27.0](docs/demo/v0.27.0/README.md)（**尚未实跑**，需 D442 时段）。
 
 ## [0.26.0] - 2026-12-04
 
