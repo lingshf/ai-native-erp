@@ -10,12 +10,16 @@ import { MigrationReader } from "../../src/workers/migration-reader.ts";
 // FLAKE-12 (D939, D940): threads started by the real executor and migration reader must not
 // load the contracts barrel. Each Worker is wrapped by a bootstrap that registers a recording
 // hook, keeps the real workerData and options, then imports the real entry.
-const graph = vi.hoisted(() => ({ channel: "erp-module-graph", started: [] as string[] }));
+interface Started {
+  entry: string;
+  worker: import("node:worker_threads").Worker;
+}
+const graph = vi.hoisted(() => ({ channel: "erp-module-graph", started: [] as Started[] }));
 vi.mock("node:worker_threads", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:worker_threads")>();
   const bootstrap = (entry: string) => `
 const { registerHooks } = require("node:module");
-const { BroadcastChannel, workerData } = require("node:worker_threads");
+const { BroadcastChannel, threadId, workerData } = require("node:worker_threads");
 const files = new Set();
 const importers = new Set();
 registerHooks({
@@ -35,15 +39,15 @@ channel.unref();
 channel.onmessage = ({ data }) => {
   if (data !== "dump") return;
   const writer = workerData?.writer === true;
-  channel.postMessage({ entry: ${JSON.stringify(entry)}, writer, files: [...files], importers: [...importers] });
+  channel.postMessage({ entry: ${JSON.stringify(entry)}, threadId, writer, files: [...files], importers: [...importers] });
 };
 import(${JSON.stringify(entry)});
 `;
   class RecordingWorker extends actual.Worker {
     constructor(filename: string | URL, options: import("node:worker_threads").WorkerOptions) {
       const entry = String(filename);
-      graph.started.push(entry);
       super(bootstrap(entry), { ...options, eval: true });
+      graph.started.push({ entry, worker: this });
     }
   }
   return { ...actual, Worker: RecordingWorker, default: { ...actual, Worker: RecordingWorker } };
@@ -51,6 +55,7 @@ import(${JSON.stringify(entry)});
 
 interface Graph {
   entry: string;
+  threadId: number;
   writer: boolean;
   files: string[];
   importers: string[];
@@ -80,22 +85,40 @@ function normalize(reply: Graph): Graph {
   return { ...reply, files: reply.files.map(repoPath), importers: reply.importers.map(repoPath) };
 }
 
+// Well inside the 10 s case timeout, so a missing reply fails with a diagnosis instead of hanging.
+const DUMP_TIMEOUT_MS = 3_000;
+
+function missingReplies(started: Started[], replies: Graph[]): Error {
+  const answered = new Set(replies.map((reply) => reply.threadId));
+  const missing = started.filter(({ worker }) => !answered.has(worker.threadId));
+  const names = missing.map(
+    ({ entry, worker }) => `${repoPath(entry)} (thread ${worker.threadId})`,
+  );
+  return new Error(`no module-graph reply within ${DUMP_TIMEOUT_MS} ms from: ${names.join(", ")}`);
+}
+
 /** Asks every thread started since the last dump for the modules it has loaded so far. */
 async function dumpGraphs(): Promise<Graph[]> {
-  const expected = graph.started.splice(0).length;
+  const started = graph.started.splice(0);
   const channel = new BroadcastChannel(graph.channel);
   const replies: Graph[] = [];
-  const done = new Promise<Graph[]>((resolve) => {
+  let timer: NodeJS.Timeout | undefined;
+  const done = new Promise<Graph[]>((resolve, reject) => {
     channel.onmessage = (event) => {
       const reply = (event as MessageEvent<Graph | "dump">).data;
       if (reply !== "dump") replies.push(normalize(reply));
-      if (replies.length === expected) resolve(replies);
+      if (replies.length === started.length) resolve(replies);
     };
+    timer = setTimeout(() => reject(missingReplies(started, replies)), DUMP_TIMEOUT_MS);
   });
   channel.postMessage("dump");
   try {
     return await done;
+  } catch (error) {
+    await Promise.all(started.map(({ worker }) => worker.terminate()));
+    throw error;
   } finally {
+    clearTimeout(timer);
     channel.close();
   }
 }
