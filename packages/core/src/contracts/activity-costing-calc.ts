@@ -151,3 +151,43 @@ export function activityCostingTotals(inputs: ActivityCostingInputs) {
     exact: { cost, abc: total(abc), traditional: traditional && total(traditional) },
   };
 }
+
+export interface ActivityCostingExtremes {
+  readonly undercosted: number | undefined;
+  readonly overcosted: number | undefined;
+}
+
+/** The first row with `verdict` whose difference lies furthest from zero, if any. */
+function furthest(differences: readonly ExactCents[], verdict: "undercosted" | "overcosted") {
+  // Undercosted differences are positive, overcosted negative; denominators are positive.
+  const sign = verdict === "undercosted" ? 1n : -1n;
+  let best: ExactCents | undefined;
+  let row: number | undefined;
+  differences.forEach((difference, at) => {
+    if (verdictOf(difference) !== verdict) return;
+    const further =
+      !best ||
+      sign * (difference.numerator * best.denominator - best.numerator * difference.denominator) >
+        0n;
+    if (further) [best, row] = [difference, at];
+  });
+  return row;
+}
+
+/**
+ * The rows (from 0) of the most undercosted and the most overcosted product by the exact unit-cost
+ * difference that also gives each verdict, so a product shown 0.00 still counts and an even one is
+ * never chosen; the first row wins a tie (D933 ⑧). Neither without labour hours.
+ */
+export function activityCostingExtremes(inputs: ActivityCostingInputs): ActivityCostingExtremes {
+  const { abc, traditional } = allocations(inputs);
+  if (!traditional) return { undercosted: undefined, overcosted: undefined };
+  // ABC − traditional unit cost: the direct cost is the same under both and cancels.
+  const differences = inputs.products.map(({ units: produced }, at) =>
+    times(minus(abc[at]!, traditional[at]!), MICRO, micros(produced)),
+  );
+  return {
+    undercosted: furthest(differences, "undercosted"),
+    overcosted: furthest(differences, "overcosted"),
+  };
+}

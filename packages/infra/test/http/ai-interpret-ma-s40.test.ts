@@ -154,6 +154,14 @@ it("activityCosting's demo answer stays within 1,200 characters for 10 rows of l
     }
 });
 
+it("activityCosting's demo names the exact extremes when all differences show 0.00 (D933 ⑧)", async () => {
+  const { target } = await start();
+  const activities = [{ ...sized(3, 1).activities[0]!, cost: "1" }];
+  const products = ["1", "0", "2"].map((laborHours, at) => ({ ...product(at), laborHours }));
+  const result = await askInterpret(target, body({ products, activities }));
+  expect(result.status === "answer" && result.text).toMatch(/传统法低估 P1.*传统法高估 P2/u);
+});
+
 it("activityCosting refuses an empty table as invalid on the server, without AI (D933 ⑦)", async () => {
   const { target, adapter } = await start();
   for (const [table, code] of [

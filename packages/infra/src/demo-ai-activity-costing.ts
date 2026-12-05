@@ -1,4 +1,8 @@
-import type { ActivityCostingContext } from "@erp/core/application";
+import {
+  activityCostingExtremes,
+  type ActivityCostingContext,
+  type ActivityCostingInputs,
+} from "@erp/core/application";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 import { demoAmount } from "./demo-ai-variance.ts";
 
@@ -31,31 +35,24 @@ function productSentence(language: DemoLanguage, product: Product): string {
     : `${verdict}: ${abc} yuan a unit by activities, ${old} by labor hours`;
 }
 
-/** Cents as a BigInt, for ordering the two-place differences without Number (D911 ①). */
-const cents = (amount: string) => BigInt(amount.replace(".", ""));
-const difference = ({ traditional }: Product) =>
-  traditional.status === "value" ? cents(traditional.difference) : 0n;
-
 /**
- * The products the answer names (D933 ⑦): every one when there are two at most, else the most
- * undercosted and the most overcosted (or the first when no product has a traditional cost).
+ * The products the answer names (D933 ⑦ ⑧): every one when there are two at most, else the most
+ * undercosted and the most overcosted by the core's exact differences, never an even one (or the
+ * first when no product is under- or overcosted). The rounded figures are only quoted.
  */
-export function keyProducts(products: readonly Product[]): readonly Product[] {
+function keyProducts(inputs: ActivityCostingInputs, products: readonly Product[]) {
   if (products.length <= 2) return products;
-  const [first] = products;
-  if (!first) return [];
-  const pick = (better: (a: bigint, b: bigint) => boolean) =>
-    products.reduce((kept, product) =>
-      better(difference(product), difference(kept)) ? product : kept,
-    );
-  const under = pick((a, b) => a > b);
-  const over = pick((a, b) => a < b);
-  const keys = [under, over].filter((product) => difference(product) !== 0n);
-  return keys.length ? [...new Set(keys)] : [first];
+  const { undercosted, overcosted } = activityCostingExtremes(inputs);
+  const rows = [undercosted, overcosted].filter((row) => row !== undefined);
+  return rows.length ? rows.map((row) => products[row]!) : products.slice(0, 1);
 }
 
-function figuresSentence(language: DemoLanguage, { products }: Figures): string {
-  const named = keyProducts(products);
+function figuresSentence(
+  language: DemoLanguage,
+  inputs: ActivityCostingInputs,
+  { products }: Figures,
+) {
+  const named = keyProducts(inputs, products);
   const sentences = named.map((product) => productSentence(language, product));
   const others = products.length - named.length;
   if (others)
@@ -70,9 +67,12 @@ function figuresSentence(language: DemoLanguage, { products }: Figures): string 
  * own unit costs; within 1,200 characters for any valid input. An invalid result has no figures,
  * so only the general explanation is given.
  */
-export function demoActivityCosting({ result }: Pick<ActivityCostingContext, "result">): Script {
+export function demoActivityCosting({
+  inputs,
+  result,
+}: Pick<ActivityCostingContext, "inputs" | "result">): Script {
   const filled = (language: DemoLanguage) =>
-    result.status === "value" ? figuresSentence(language, result) : "";
+    result.status === "value" ? figuresSentence(language, inputs, result) : "";
   return {
     zh: {
       text: `演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。${filled("zh")}作业成本法按各作业的动因分配制造费用，传统法只按直接人工工时一个分配率；准备、检验这类按批次发生的作业，小批量产品耗用得多而工时少，所以传统法会低估它的成本。`,

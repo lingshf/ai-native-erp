@@ -5,10 +5,20 @@ import { demoActivityCosting } from "../src/demo-ai-activity-costing.ts";
 import type { DemoLanguage } from "../src/demo-ai-scripts.ts";
 
 // FAMA-15 (D923): MA-7's hand-calculated unit costs and verdicts appear in the demo text.
+/** One cent over three single units, hours [1, 0, 2]: even, undercosted, overcosted, all 0.00. */
+const oneCent = {
+  products: ["甲", "乙", "丙"].map((name, at) => ({
+    name,
+    units: "1",
+    unitDirectCost: "0",
+    laborHours: ["1", "0", "2"][at]!,
+  })),
+  activities: [{ name: "检验", cost: "0.01", driver: "次数", usage: ["1", "1", "1"] }],
+};
 const languages: DemoLanguage[] = ["zh", "en"];
 const disclaimer = { zh: /^演示解读/u, en: /^Demo interpretation/u };
 const answer = (inputs: typeof ma7.inputs, language: DemoLanguage) =>
-  demoActivityCosting({ result: calculateActivityCosting(inputs) })[language].text;
+  demoActivityCosting({ inputs, result: calculateActivityCosting(inputs) })[language].text;
 
 describe("demoActivityCosting", () => {
   it("quotes both unit costs and says the labour-hour method undercosts B", () => {
@@ -51,5 +61,13 @@ describe("demoActivityCosting", () => {
       expect(zh).toContain(figure);
     expect(zh).not.toMatch(/低估 C|高估 C|持平 C/u);
     expect(answer({ products, activities }, "en")).toContain("1 more in the table");
+  });
+
+  it("picks by the exact verdict when every difference shows 0.00, never the even one (D933 ⑧)", () => {
+    const zh = answer(oneCent, "zh");
+    for (const named of ["传统法低估 乙", "传统法高估 丙", "其余 1 种见页面表格"])
+      expect(zh).toContain(named);
+    expect(zh).not.toContain("持平 甲");
+    expect(answer(oneCent, "en")).toContain("undercosts 乙");
   });
 });

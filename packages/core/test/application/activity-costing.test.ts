@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  activityCostingExtremes,
   activityCostingTotals,
   calculateActivityCosting,
   type ActivityCostingFigures,
@@ -154,5 +155,33 @@ describe("calculateActivityCosting", () => {
     expect(issues({ ...inputs, activities: [] }).map(({ code }) => code)).toEqual([
       "activities_out_of_range",
     ]);
+  });
+
+  it("finds the exact extremes, skipping even rows and keeping the first of a tie (D933 ⑧)", () => {
+    const three = (laborHours: readonly string[]) => ({
+      products: laborHours.map((hours, at) => ({
+        name: `P${at}`,
+        units: "1",
+        unitDirectCost: "0",
+        laborHours: hours,
+      })),
+      activities: [{ name: "X", cost: "0.01", driver: "D", usage: ["1", "1", "1"] }],
+    });
+    expect(activityCostingExtremes(three(["1", "0", "2"]))).toEqual({
+      undercosted: 1,
+      overcosted: 2,
+    });
+    expect(activityCostingExtremes(three(["0", "0", "3"]))).toEqual({
+      undercosted: 0,
+      overcosted: 2,
+    });
+    expect(activityCostingExtremes(three(["1", "1", "1"]))).toEqual({
+      undercosted: undefined,
+      overcosted: undefined,
+    });
+    expect(activityCostingExtremes(three(["0", "0", "0"]))).toEqual({
+      undercosted: undefined,
+      overcosted: undefined,
+    });
   });
 });

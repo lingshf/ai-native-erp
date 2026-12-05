@@ -230,10 +230,11 @@ export function calculateActivityCosting(inputs: ActivityCostingInputs): Activit
 }
 
 export type {
+  ActivityCostingExtremes,
   ActivityCostingFigures,
   ActivityCostingNotApplicable,
   ActivityCostingProductResult,
   ActivityCostingTraditional,
   ActivityCostingVerdict,
 } from "./activity-costing-calc.ts";
-export { activityCostingTotals } from "./activity-costing-calc.ts";
+export { activityCostingExtremes, activityCostingTotals } from "./activity-costing-calc.ts";
