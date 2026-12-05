@@ -123,6 +123,20 @@ head 中位数 5063 ≤ base 5089，head 最大值 5297 ms ≤ 7 s。六次运�
 | shuffle:2 | 5201 | 494 个全绿 | 0 |
 | shuffle:3 | 4068 | 494 个全绿 | 0 |
 
+**FAMA-17 合入后（D942）**：rebase 到 `714bb3a`，head 为 `2bdfeb6`。MA-3 所在分片从 63 个文件增至 69 个，base 与 head 的文件相同。
+
+- (a) 固定清单 69 个文件：base 中位数 5834，head 中位数 6026，head 最大值 6448。
+- (b) 最终 head：shuffle:2 两轮分别为 8169 与 7301 ms，均超过 7 s，**未达标**。
+
+改用 shuffle:2 做 base/head 成对追踪，每边 8 次：
+
+| 树 | 中位数 | 超过 7 s |
+| --- | --- | --- |
+| base | ≈6.5 s | 4/8 |
+| head | ≈7.35 s | 5/8 |
+
+两边的分布重叠。分阶段计时显示，MA-3 的耗时约等于 4 个 worker 全部就绪的时间再加约 2.5 s；就绪时间几乎全花在模块加载上。较快的一组线程在 base 与 head 上都约 2.5 s 加载完，较慢的一组在 CPU 饱和时会拖到 4–5 s，两棵树都一样。按 D942，本项 AC4 以“相对 base 无回归”判定；绝对 7 s 目标转给新的 FLAKE 条目，门槛不放宽。原始数据与分阶段计时见 PR #669。
+
 此前在 Defender/EDR 持续占用 2–3 核时测的几轮、被 Demo 静默暂停打断的一轮，都按 TL 决定作废，不计入证据。`resolve-ref.test.ts` 在负载下 base 也超时，是既有问题，已报 TL 另行登记，不在本项范围。
 **bundle**：[Bundle measure 47490929487](https://github.com/lingshf/ai-native-erp/actions/runs/47490929487) 的全部行 Δ gzip 均为 0。
 
