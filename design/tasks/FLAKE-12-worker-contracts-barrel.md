@@ -86,7 +86,7 @@ PR 附 bundle-measure 结果，确认全部为 0。
 
 ## 结果
 
-PR #669。测量机器：AMD EPYC 7763（16 逻辑核）、Windows、Node v26.13.0；base `e975f01`，head 为 base 加本项（main 此后只改文档）。测量期间 Defender/EDR 持续占用约 2–3 核，未改动的 `resolve-ref.test.ts` 在 base 与 head 上都会超时，所以下面的耗时噪声很大。
+PR #669。测量机器：AMD EPYC 7763（16 逻辑核）、Windows、Node v26.13.0；文件数与启动耗时的 base 是 `e975f01`，对比的 head 是 base 加本项。MA-3 是在 rebase 到 FAMA-16 之后测的：base `0d83eaa`（当时的 main），head `34f9e69`（`0d83eaa` 加本项）。
 
 **文件数**（守卫测试的输出，经真实入口启动）：
 
@@ -104,23 +104,26 @@ PR #669。测量机器：AMD EPYC 7763（16 逻辑核）、Windows、Node v26.13
 | base | 1125, 1149, 1303, 1133, 1051 | 1133 | 1303 |
 | head | 1036, 1081, 1225, 927, 1054 | 1054 | 1225 |
 
-**MA-3 (a)**：固定清单为 head 上 `--shard=2/6` 的 53 个文件，无只在 head 存在的文件。默认文件并行，base 与 head 按 seed 交替执行。表中为 MA-3 文件耗时（ms）。
+**MA-3 测法**：TL 要求在安静的机器上重测。脚本每次运行前都等待：连续 2 分钟 CPU 负载平均 ≤ 20%、最高 ≤ 35%，并且本机没有其他会话的 vitest 进程。每次运行前后各做一次负载快照，记录 5 秒内的负载值和 CPU 占用最高的 5 个进程，同时记录退出码。默认文件并行；base 与 head 成对执行，每个 seed 内的先后顺序交替。表中为 MA-3 文件耗时（ms），完整日志在 PR 中。
 
-| 轮 | 树 | shuffle:1 | :2 | :3 | 中位数 | 最大值 |
+**MA-3 (a)**：head 上包含 `ma3-allocation.test.ts` 的默认 unit 分片是 `--shard=2/6`，共 63 个文件（FAMA-16 合入后），没有只在 head 存在的文件。清单贴在 PR 中。
+
+| 树 | shuffle:1 | :2 | :3 | 中位数 | 最大值 | 退出码 |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1（rebase 前） | base | 6575 | 8911 | 6001 | 6575 | 8911 |
-| R1（rebase 前） | head | 3377 | 7727 | 5424 | 5424 | 7727 |
-| R2 | base | 5249 | 7518 | 5760 | 5760 | 7518 |
-| R2 | head | 3915 | 6859 | 4964 | 4964 | 6859 |
-| R3 | base | 6524 | 9578 | 6364 | 6524 | 9578 |
-| R3 | head | 4510 | 25060 | 5395 | 5395 | 25060 |
-| R4 | base | 6199 | 8561 | 5803 | 6199 | 8561 |
-| R4 | head | 8037 | 8747 | 6720 | 8037 | 8747 |
+| base `0d83eaa` | 5692 | 5089 | 4308 | 5089 | 5692 | 0, 0, 0 |
+| head `34f9e69` | 5063 | 5297 | 4324 | 5063 | 5297 | 0, 0, 0 |
 
-R1–R3 中 head 中位数低于 base，R4 高于 base。只有 R2 满足 head 最大值 ≤ 7 s。R3 和 R4 中 base 与 head 都有 `resolve-ref` 超时（这些文件在两边完全相同），R3 head 的 25 s 出现在 resolve-ref 也卡住的同一次运行里。12 个 seed 合并计算：base 中位数 6444 ms、最大值 9578 ms；head 中位数 6072 ms。
+head 中位数 5063 ≤ base 5089，head 最大值 5297 ms ≤ 7 s。六次运行全绿，每次 494 个用例。运行前快照的负载平均为 5–17%，运行后为 13–27%。
 
-**MA-3 (b)**：最终 head `fc1a71b` 上，`vitest list` 显示包含 MA-3 的仍是 `--shard=2/6`，与固定清单相同。默认文件并行，三个 seed 的 MA-3 分别为 9642、9106、6636 ms。每个 seed 都只有 `resolve-ref` R2 超时一项失败（环境原因，同上）。本机在当前负载下未取得全绿、≤ 7 s 的一轮。作为旁证，同一 head 的 [Full 47491815259](https://github.com/lingshf/ai-native-erp/actions/runs/47491815259) 全绿：unit shard 2 是同样的 53 个文件，MA-3 用时 2998 ms，resolve-ref 用时 565 ms（本机为 23–30 s）。
+**MA-3 (b)**：最终 head `34f9e69` 上用 `vitest list` 重新查找，包含 MA-3 的仍是 `--shard=2/6`（63 个文件），按默认文件并行跑整个分片。
 
+| seed | MA-3（ms） | 结果 | 退出码 |
+| --- | --- | --- | --- |
+| shuffle:1 | 4930 | 494 个全绿 | 0 |
+| shuffle:2 | 5201 | 494 个全绿 | 0 |
+| shuffle:3 | 4068 | 494 个全绿 | 0 |
+
+此前在 Defender/EDR 持续占用 2–3 核时测的几轮、被 Demo 静默暂停打断的一轮，都按 TL 决定作废，不计入证据。`resolve-ref.test.ts` 在负载下 base 也超时，是既有问题，已报 TL 另行登记，不在本项范围。
 **bundle**：[Bundle measure 47490929487](https://github.com/lingshf/ai-native-erp/actions/runs/47490929487) 的全部行 Δ gzip 均为 0。
 
 ## 不在范围
