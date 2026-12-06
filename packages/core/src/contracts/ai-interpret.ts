@@ -3,6 +3,10 @@ import { companyCodeSchema, periodSchema } from "./master-data.ts";
 
 // AI-04 (D836, D852): `POST /api/v1/ai/interpret`. A subpath export (D814): it stays out of the
 // barrel and out of the first screen. Each scope kind is one member; an unknown kind is a 400.
+const rowsAndStrings = z.record(
+  z.string(),
+  z.union([z.string(), z.array(z.record(z.string(), z.string()))]),
+);
 export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("statements"),
@@ -64,12 +68,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     }),
   }),
   // FAMA-16 (D935): light like activityCosting; the server swaps in contracts/bank-reconciliation.ts.
-  z.strictObject({
-    kind: z.literal("bankReconciliation"),
-    inputs: z.record(z.string(), z.union([z.string(), z.array(z.record(z.string(), z.string()))])),
-  }),
+  z.strictObject({ kind: z.literal("bankReconciliation"), inputs: rowsAndStrings }),
   // FAMA-17 (D937): nine strings; the server swaps in contracts/process-costing.ts.
   z.strictObject({ kind: z.literal("processCosting"), inputs: z.record(z.string(), z.string()) }),
+  // FAMA-18 (D944): buckets and one balance; the server swaps in contracts/bad-debt-allowance.ts.
+  z.strictObject({ kind: z.literal("badDebtAllowance"), inputs: rowsAndStrings }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

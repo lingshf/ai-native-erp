@@ -83,3 +83,10 @@ export {
   type ProcessCostingExpectation,
   type ProcessCostingScenario,
 } from "./ma8-process-costing.ts";
+export {
+  fa7BadDebtAllowance,
+  fa7Contrasts,
+  fa7ShownLossSum,
+  type BadDebtAllowanceExpectation,
+  type BadDebtAllowanceScenario,
+} from "./fa7-bad-debt-allowance.ts";

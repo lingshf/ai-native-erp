@@ -1,0 +1,9 @@
+// FAMA-18 (D946): the walk's per-sample steps in one import, so the slow test stays within 250
+// lines as samples join. Re-exports only; each step lives in its own file.
+export { walkFa5 } from "./textbook-walkthrough-fa5.ts";
+export { walkFa6 } from "./textbook-walkthrough-fa6.ts";
+export { walkFa7 } from "./textbook-walkthrough-fa7.ts";
+export { walkMa5 } from "./textbook-walkthrough-ma5.ts";
+export { walkMa6 } from "./textbook-walkthrough-ma6.ts";
+export { walkMa7 } from "./textbook-walkthrough-ma7.ts";
+export { walkMa8 } from "./textbook-walkthrough-ma8.ts";

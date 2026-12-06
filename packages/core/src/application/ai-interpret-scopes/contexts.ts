@@ -1,0 +1,20 @@
+/** The context type of every scope, one per scope file. */
+export type { CvpContext } from "./cvp.ts";
+export type { InsightContext } from "./insight.ts";
+export type { BudgetContext } from "./budget.ts";
+export type { ScenarioContext } from "./scenario.ts";
+export type { SegmentContext } from "./segment.ts";
+export type { StatementsContext } from "./statements.ts";
+export type { VarianceContext } from "./variance.ts";
+export type { AgeingContext } from "./ageing.ts";
+export type { ReconciliationContext } from "./reconciliation.ts";
+export type { TradeItemContext } from "./trade-item.ts";
+export type { CloseContext } from "./close.ts";
+export type { TaxStatementContext } from "./tax-statement.ts";
+export type { FxRevaluationContext } from "./fx-revaluation.ts";
+export type { FlexibleBudgetContext } from "./flexible-budget.ts";
+export type { CapitalBudgetContext } from "./capital-budget.ts";
+export type { ActivityCostingContext } from "./activity-costing.ts";
+export type { BankReconciliationContext } from "./bank-reconciliation.ts";
+export type { ProcessCostingContext } from "./process-costing.ts";
+export type { BadDebtAllowanceContext } from "./bad-debt-allowance.ts";

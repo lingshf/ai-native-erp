@@ -29,6 +29,9 @@ export const textbookSampleSchema = z.strictObject({
     // FAMA-16 (D938): FA-6's page and MA-8's, added together; FAMA-16 is the only editor.
     "/bank-reconciliation",
     "/management/process-costing",
+    // FAMA-18 (D946): FA-7's page and MA-9's, added together; FAMA-18 is the only editor.
+    "/bad-debt-allowance",
+    "/management/special-order",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),

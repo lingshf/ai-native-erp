@@ -80,3 +80,4 @@ export * from "./management-accounting/capital-budgeting.ts";
 export * from "./management-accounting/activity-costing.ts";
 export * from "./bank-reconciliation.ts";
 export * from "./process-costing.ts";
+export * from "./bad-debt-allowance.ts";

@@ -175,6 +175,17 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     deterministicRules,
     ...replyRules,
   ].join(" "),
+  badDebtAllowance: [
+    "Interpret the allowance for doubtful accounts in `context.result` for an accountant, in plain",
+    "text only. Quote each ageing bucket's `estimatedLoss`, the `requiredAllowance` (the balance",
+    "the allowance should have) and this period's `adjustment`: the required balance and the",
+    "adjustment are different figures. A `reversal` is shown as a positive amount; a negative",
+    "`existingAllowance` is a debit balance, so more is provided. Quote `netReceivables`; when",
+    "`allowanceRatio.status` is notApplicable there are no receivables: give no ratio. Rates that do",
+    "not rise with age are valid but worth pointing out. Amounts are decimal strings.",
+    deterministicRules,
+    ...replyRules,
+  ].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +

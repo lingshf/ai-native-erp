@@ -109,6 +109,8 @@ const BankReconciliation = lazy(() =>
     default: module.BankReconciliation,
   })),
 );
+// FAMA-18: a default export keeps this registration within the first-screen budget.
+const BadDebtAllowance = lazy(() => import("./receivables/BadDebtAllowance.tsx"));
 // The sandbox banner and the app-bar company switch share one chunk and one preload entry.
 const appBar = () => import("./companies/sandbox-banner.tsx");
 const SandboxBanner = lazy(() => appBar().then((bar) => ({ default: bar.SandboxBanner })));
@@ -299,6 +301,7 @@ function Workspace() {
               <NavLink to={`/fx-revaluations${keep}`}>{t("shell.fxRevaluations")}</NavLink>
               <NavLink to={`/period-close${keep}`}>{t("close.title")}</NavLink>
               <NavLink to={`/bank-reconciliation${keep}`}>{t("shell.bankReconciliation")}</NavLink>
+              <NavLink to={`/bad-debt-allowance${keep}`}>{t("shell.badDebt")}</NavLink>
             </div>
             <div className="nav-group" role="group" aria-labelledby="nav-group-reports">
               <span id="nav-group-reports">{t("reports.group")}</span>
@@ -421,6 +424,14 @@ function Workspace() {
                 element={
                   <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
                     <BankReconciliation preferences={preferences} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/bad-debt-allowance"
+                element={
+                  <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
+                    <BadDebtAllowance preferences={preferences} />
                   </Suspense>
                 }
               />

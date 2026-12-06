@@ -84,13 +84,17 @@ export async function draftFa1(page: Page, t: T, guard: WriteGuard, url: string)
   });
 }
 
-/** ✦ `name` (AI 解读 by default) by keyboard: the answer quotes `quotes`, Esc returns focus. */
+/**
+ * ✦ `name` (AI 解读 by default) by keyboard: the answer quotes `quotes`, `whileOpen` checks the
+ * page with the panel still open, Esc returns focus.
+ */
 export async function interpretStatements(
   page: Page,
   guard: WriteGuard,
   sample: string,
   quotes: string[],
   name = "✦ AI 解读",
+  whileOpen?: (panel: Locator) => Promise<void>,
 ) {
   const opener = button(page, name);
   await guard.unchanged(`${sample} interpretation`, async () => {
@@ -98,6 +102,7 @@ export async function interpretStatements(
     const panel = interpretPanel(page, "zh");
     await activate(page, demoSend(panel, "zh"));
     await expectAnswer(panel, "zh", quotes, true);
+    await whileOpen?.(panel);
     // Sending disables the button, so focus first moves back into the panel; Esc is the close.
     await tabTo(page, button(panel, interpretLabels.zh.collapse));
     await page.keyboard.press("Escape");

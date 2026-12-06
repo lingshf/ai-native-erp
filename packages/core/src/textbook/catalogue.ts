@@ -20,6 +20,7 @@ import {
   ma7Figures,
   fa6Figures,
   ma8Figures,
+  fa7Figures,
 } from "./figures.ts";
 import { ma1Cvp as ma1 } from "./ma1-cvp.ts";
 import { ma2StandardCost as ma2 } from "./ma2-standard-cost.ts";
@@ -30,6 +31,7 @@ import { ma6CapitalBudgeting as ma6 } from "./ma6-capital-budgeting.ts";
 import { ma7ActivityCosting as ma7 } from "./ma7-activity-costing.ts";
 import { fa6BankReconciliation as fa6 } from "./fa6-bank-reconciliation.ts";
 import { ma8ProcessCosting as ma8 } from "./ma8-process-costing.ts";
+import { fa7BadDebtAllowance as fa7 } from "./fa7-bad-debt-allowance.ts";
 import type { TextbookTradeStep } from "./trade-types.ts";
 import type { TextbookFigure, TextbookReference } from "./types.ts";
 
@@ -49,7 +51,10 @@ export type TextbookRoute =
   | "/management/activity-costing"
   // FAMA-16 (D938): FA-6 and MA-8's pages join at once; FAMA-17 adds only its catalogue entry.
   | "/bank-reconciliation"
-  | "/management/process-costing";
+  | "/management/process-costing"
+  // FAMA-18 (D946): FA-7 and MA-9's pages join at once; FAMA-19 adds only its catalogue entry.
+  | "/bad-debt-allowance"
+  | "/management/special-order";
 /** The three samples the generator posts, one company each (D880 table). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3";
 export interface TextbookStepSummary {
@@ -210,6 +215,7 @@ export const textbookCatalogue: readonly TextbookCatalogueEntry[] = [
     route: "/management/process-costing",
     figures: ma8Figures(ma8),
   },
+  { ...about(fa7), ...calculator, route: "/bad-debt-allowance", figures: fa7Figures(fa7) },
 ];
 
 /** The catalogue entry named `id`, or undefined when there is no such sample. */

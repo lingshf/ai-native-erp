@@ -106,6 +106,11 @@ export const interpretLabels = {
         detail:
           "你的追问、教学模式与界面语言；月初在产品、本月投产与完工的数量、完工程度与成本九项输入；服务端用同一函数重算的约当产量、两种单位成本、完工产品与月末在产品成本及两法差额。不发公司名称、科目、凭证与往来单位。",
       },
+      badDebtAllowance: {
+        summary: "发送给 AI：本页的账龄组与调整前余额，以及服务端重算的坏账准备与本期调整",
+        detail:
+          "你的追问、教学模式与界面语言；各账龄组的名称、应收余额与损失率，调整前坏账准备余额；服务端用同一函数重算的各组估计损失、应有余额、本期计提或转回、账面价值与比例。不发公司名称、科目、凭证、往来单位与账龄表。",
+      },
     },
   },
   en: {
@@ -227,6 +232,12 @@ export const interpretLabels = {
           "Sent to AI: this page's nine units, completion and cost inputs, with both methods' comparison recomputed on the server",
         detail:
           "Your question, the teaching flag and language; the nine inputs — opening work in process, units started and completed, their completion and costs; the equivalent units, both unit costs, the cost of units completed and of ending work in process and the difference between the methods, recomputed on the server with the page's own function. No company name, accounts, journals or parties.",
+      },
+      badDebtAllowance: {
+        summary:
+          "Sent to AI: this page's ageing buckets and balance before adjustment, with the allowance and this period's adjustment recomputed on the server",
+        detail:
+          "Your question, the teaching flag and language; each bucket's name, receivable balance and loss rate, and the allowance before adjustment; each bucket's estimated loss, the required allowance, this period's provision or reversal, net receivables and the ratio, recomputed on the server with the page's own function. No company name, accounts, journals, parties or ageing report.",
       },
     },
   },
