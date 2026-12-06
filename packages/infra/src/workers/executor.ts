@@ -154,15 +154,20 @@ export class SqliteExecutor implements ApplicationExecutor {
   }
   /**
    * FLAKE-14 (D952): a ready reader whose services failed to load fails only its own request;
-   * queued reads stay for the healthy readers while a fresh worker takes over the slot.
+   * queued reads stay for the healthy readers while a fresh worker takes over the slot. During
+   * close the slot is not restarted; once no reader is left, the queued reads fail so close ends.
    */
   private replace(slot: Slot, worker: Worker) {
     const job = slot.job;
     slot.job = undefined;
     job?.reject(new StorageError("STORAGE_FAILURE"));
     void worker.terminate();
-    if (this.closing) slot.state = "failed";
-    else void this.start(slot).catch(() => this.failQueued(slot.writer));
+    if (!this.closing) void this.start(slot).catch(() => this.failQueued(slot.writer));
+    else {
+      slot.state = "failed";
+      if (this.slots.every((item) => item.writer || item.state === "failed"))
+        this.failQueued(false);
+    }
     this.schedule();
   }
   execute<S extends ServiceName, M extends MethodName<S>>(

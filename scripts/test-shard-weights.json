@@ -107,6 +107,7 @@
   "packages/infra/test/application/trade-order-stock-invoicing.test.ts": 393,
   "packages/infra/test/application/trade-quotes.test.ts": 430,
   "packages/infra/test/application/trade-reporting-inventory.test.ts": 2244,
+  "packages/infra/test/application/workers-reader-failure.test.ts": 3460,
   "packages/infra/test/application/workers.test.ts": 6354,
   "packages/infra/test/budget-migration.test.ts": 1295,
   "packages/infra/test/company-sandbox-migration.test.ts": 788,
