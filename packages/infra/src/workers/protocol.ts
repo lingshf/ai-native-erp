@@ -91,9 +91,7 @@ export type WorkerReply =
   | { readonly type: "closed" }
   | { readonly type: "startup-error" }
   | { readonly type: "result"; readonly id: number; readonly value: unknown }
-  | { readonly type: "error"; readonly id: number; readonly error: SafeWorkerError }
-  /** A reader whose services failed to load: this request fails, the slot is replaced. */
-  | { readonly type: "retired"; readonly id: number; readonly error: SafeWorkerError };
+  | { readonly type: "error"; readonly id: number; readonly error: SafeWorkerError };
 export interface SchedulerEvent {
   readonly event: "start" | "finish" | "queued" | "ready";
   readonly id: number;

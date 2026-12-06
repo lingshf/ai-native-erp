@@ -1,7 +1,7 @@
 import { type MessagePort, parentPort, workerData } from "node:worker_threads";
 import Database from "better-sqlite3";
 import { StorageError } from "@erp/core/application/storage";
-import type { SafeWorkerError, WorkerConfiguration, WorkRequest } from "./protocol.ts";
+import type { WorkerConfiguration, WorkRequest } from "./protocol.ts";
 import type { WorkerServices } from "./services.ts";
 
 type Loaded = typeof import("./services.ts") & WorkerServices;
@@ -46,21 +46,8 @@ function openTestGate(testGate: SharedArrayBuffer) {
   return database;
 }
 
-/**
- * A reader whose services cannot load fails only this request: it retires so the executor
- * replaces it, instead of staying schedulable with a rejected graph (D952).
- */
-async function retire(id: number) {
-  const error: SafeWorkerError = { kind: "storage", code: "STORAGE_FAILURE" };
-  port.postMessage({ type: "retired", id, error });
-  await close();
-  port.close();
-}
-
 async function answer(message: WorkRequest) {
-  const loaded = await services().catch(() => undefined);
-  if (!loaded) return retire(message.id);
-  const { applicationLanes, safeWorkerError, services: targets } = loaded;
+  const { applicationLanes, safeWorkerError, services: targets } = await services();
   try {
     const { service, method, args, id } = message;
     const lanes = applicationLanes[service];
@@ -88,10 +75,16 @@ try {
       port.close();
       return;
     }
-    await answer(message);
+    // A reader whose services cannot load reports a late startup error; the executor fails
+    // only this request and replaces the reader (D952).
+    await answer(message).catch(async () => {
+      await close();
+      port.postMessage({ type: "startup-error" });
+      port.close();
+    });
   });
   port.postMessage({ type: "ready" });
-  // Readers load in the background; a failure surfaces on the first request via retire().
+  // Readers load in the background; a failure surfaces on the first request via answer().
   if (!config.writer) services().catch(() => {});
 } catch {
   await close();

@@ -1,7 +1,7 @@
 // FLAKE-14: everything a worker needs to answer requests. `entry.ts` imports this module in
 // the writer before `ready` (to verify the schema) and in a reader in the background right after
 // `ready`, so executor startup does not wait for every reader to compile the application and
-// storage module graph. A reader that cannot load it retires on its first request (D952).
+// storage module graph. A reader that cannot load it is replaced on its first request (D952).
 import { randomUUID } from "node:crypto";
 import {
   MasterDataService,
