@@ -13,12 +13,12 @@
 ## 3. 命令与结果（时序，-08:00）
 - 约 19:34 协调者开窗（口头消息，没有时间戳回执）并批准端口 4471；本次**没有独立的开窗前双端口门禁快照**（`gate-snapshot.ps1 -Once`），缺失已登记，见 §6。
 1. **依赖（偏差，见 §6）**：19:35:18–19:35:57 app 树、19:36:06–19:36:36 tool 树各自 `npm ci`（时点取自 `node_modules` 的创建与修改时间，不是命令回执）；19:35:57 之后 app 树 `npm run build`（`assert-web-dist` 要求 dist 比 HEAD 提交新，通过；dist 时间 19:40:21 由 slot-run 的 build 门禁重建）。本次没有使用 `fetch-deps.ps1`。
-2. **直接预演**（19:36:47 起，窗口内）：tool 树 `run-v0.29.0.ps1 -SkipCapture -Port 4471`（cwd 在 app 树）：起应用、seed、清理均 exit 0。
+2. **直接预演**（19:36:47 起，窗口内）：tool 树 `run-v0.29.0.ps1 -SkipCapture -Port 4471`（cwd 在 app 树）：起应用、seed、清理均 exit 0。**D509 偏差**：该预演应在开窗前做，本次是开窗后才做（见 §6）；其控制台输出没有留存（D492：无日志文件、无哈希，只有本节记录的 exit 0 与 `port 4471 released` 的观察）。
 3. **窗口内干跑**（19:37:01–19:40:01，**不是证据**）：同一 slot-run 入口、独立 OutDir：exit 0，22 张；自带快照 3 次，errors=0。
 4. **窗口内正式运行**（19:40:08–19:43:01，约 3 分钟；slot-run 日志 UTC 03:40:07.972Z–03:43:00.742Z）：app 树内
    `pwsh -NoProfile -File <tool-tree>\scripts\slot\slot-run.ps1 -OutDir <temp>\slot-demo29 -StepsFile <tool-tree>\docs\demo\v0.29.0\scripts\steps-v0.29.0.ps1 -BaseRoot <tool-tree> -Ports 4471`，环境变量 `ERP_DEMO_PORT=4471`。
    - 摘要日志（`logs/slot-run-summary.log`）：runner head = tooling head = base head = `735c214`；`call location ok`；静态预检 head / base 均 exit 0、新增键 0；预检连续 6 次 counted=0；`step demo-v0.29.0 exit=0 counted-after=0`；`runner done … status=[]`。
-   - **slot-run exit=0**；自带快照 3 次，rows=12，errors=0，exit=0（`logs/gate-summary.txt`）；4471 仅在第 3 次由本 Demo 的 app 占用，4173 全程无监听。
+   - **slot-run exit=0**；自带快照 3 次，rows=12，errors=0，exit=0（`logs/gate-summary.txt`）；4471 仅在第 3 次由本 Demo 的 app 占用；正式运行的三次采样均未发现 4173 监听（采样之间没有记录）。
    - `logs/run-formal.log`：`capture done shots=22`、`capture exit 0`、`demo-account removed (try 1)`、`port 4471 released`。
 ## 4. 场景（22 张，全部可见演示 AI 标识：`badgeVisible=true`）
 01 目录 **14 行**（zh 红 / en 绿，1440 px）；02 弹性预算；03 资本预算；04 FA-4 间接法（经“打开”链接，等 href 含 `company=` 再点）；05 付款候选；06 教学关闭；07 提问后焦点在回答上；08 FA-5 比率；09 MA-7 作业成本法；**10 FA-6 银行存款余额调节表**；**11 MA-8 分步法对照**。每个场景中文（红）与英文（绿）各一张；`shots/capture-log.json` 记录语言、主题、教学开关。
@@ -34,9 +34,10 @@ v0.28.0 的 08（FA-5）里 AI 面板遮住比率表数值列，交设计排期�
 
 ## 6. 偏差与观察
 - **每分钟快照**用的是 slot-run 自带的 3 次快照（exit 0、errors=0）；没有另起一个独立的 `gate-snapshot.ps1` 进程。
-- **D681 例外（未取得）**：两个工作树用本机 `npm ci`，没有按 `docs/demo/TEMPLATE.md` §17 / D681 用 `fetch-deps.ps1` 取 CI 构建的依赖包，也**没有取得协调者对本机 npm ci 的明确例外**；安装时点只有文件时间（§3）。本次不把它描述成标准流程，登记为偏差，交协调者处置；锁文件在 `735c214` 上固定，app 树结束时 `status=[]`。
-- **开窗前门禁缺失**：窗口约 19:34 开启，没有开窗前的 `gate-snapshot.ps1 -Once` 双端口回执；最早的快照来自 19:37:01 起的干跑，19:36:47 的 `-SkipCapture` 预演也没有独立快照。干跑与预演都在窗口内，不在窗口前（此前 gate-summary 的“窗口前”措辞已更正）。
-- **D492：未入库产物的脱敏清单**（均在本机 `%TEMP%`，不是持久存储；`excluded.tsv`、`processes.tsv`、快照 TSV 含其他会话的命令行与本机路径，因此不入库，也不上传）。列：运行 / 脱敏路径 / SHA-256 / 字节 / 行数（`excluded.tsv` 含表头；正式一次的 160 个数据行为 SR-X2=112、SR-X3=16、SR-X5=16、SR-X6=16）。19:36:47 的 SkipCapture 预演没有产物文件。
+- **D681 例外（TL 追认，D950）**：两个工作树用本机 `npm ci`，没有按 `docs/demo/TEMPLATE.md` §17 / D681 用 `fetch-deps.ps1` 取 CI 构建的依赖包。协调者事后追认为 D681 的一次性例外（D950，决定于本次 Demo 之后；安装当时没有事先授权）。条件的核对：Node `v26.13.0`、npm `11.20.0`；`package-lock.json` SHA-256 `043a1759fd0b3ac2458b327dea30d0c4c67f860d909a41e7a22f07800824d7f8`（git blob `0989623cdd7e34e90c7b155a34b9e1b968a4fbc4`，两树相同）；两树 HEAD 均为 `735c214617d10d493462a6ab8e34a3a7464b21e1`，`git status --porcelain` 为空（`npm ci` 只写被忽略的 `node_modules`，没有改动目标树）。安装时点只有 `node_modules` 的文件时间（§3），没有命令回执。
+- **D509 偏差**：`-SkipCapture` 预演在窗口开启（约 19:34）之后才运行（19:36:47），不是开窗前；它的原始输出没有留存，按 D492 标为未留存，不补造。
+- **开窗前门禁缺失**：窗口约 19:34 开启，没有开窗前的 `gate-snapshot.ps1 -Once` 双端口回执；最早的快照来自 19:37:01 起的干跑，19:36:47 的 `-SkipCapture` 预演也没有独立快照与日志。该材料**缺失**：当时没有运行 `gate-snapshot.ps1 -Once`，因此没有可哈希的原始文件，也不补造；TL 同意如实登记（D950）。干跑的时间区间与其原始 TSV / 日志的哈希见下表。干跑与预演都在窗口内，不在窗口前（此前 gate-summary 的“窗口前”措辞已更正）。
+- **D492：未入库产物的脱敏清单**（均在本机 `%TEMP%`，不是持久存储；`excluded.tsv`、`processes.tsv`、快照 TSV 含其他会话的命令行与本机路径，因此不入库，也不上传）。列：运行 / 脱敏路径 / SHA-256 / 字节 / 行数（`excluded.tsv` 含表头；正式一次的 160 个数据行为 SR-X2=112、SR-X3=16、SR-X5=16、SR-X6=16）。19:36:47 的 SkipCapture 预演的输出未留存。
 
 | 运行 | 路径 | SHA-256 | 字节 | 行数 |
 | --- | --- | --- | --- | --- |
