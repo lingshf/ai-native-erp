@@ -28,7 +28,7 @@
 
 ### Changed
 
-- **启动执行器的线程少加载模块**（FLAKE-12，D934–D940，[#669](https://github.com/lingshf/ai-native-erp/pull/669)）：写入 worker 与迁移读取线程改为按子路径导入 `@erp/core/contracts/*`，不再加载 contracts 总入口。内部重构，**没有用户可见变化**；新增守卫测试 `worker-module-graph.test.ts`，断言这两类线程既不导入也不加载总入口。worker 模块文件数：写入 worker 426 → 413，迁移读取线程 332 → 116（计数，不是耗时）。另有 23 个 infra 文件改为从 `@erp/core/application/storage` 导入。
+- **启动执行器的线程少加载模块**（FLAKE-12，D934–D940，[#669](https://github.com/lingshf/ai-native-erp/pull/669)）：写入 worker 与迁移读取线程改为按子路径导入 `@erp/core/contracts/*`，不再加载 contracts 总入口。内部重构，**没有用户可见变化**；新增守卫测试 `worker-module-graph.test.ts`，断言这两类线程既不导入也不加载总入口。另有 23 个 infra 文件改为从 `@erp/core/application/storage` 导入。
 - 公司页样例目录 12 → 14 行；FA-4 的 GUI 走查改为只用键盘（Tab + Enter 打开样例并断言落地 hash 与下拉框的值），FA-3、FA-5 同样，新增 FA-6 与 MA-8 段（测试，不影响运行时）。
 
 ### Fixed
