@@ -76,42 +76,43 @@ function issuesBySpot(
  * server. Each table holds 0..10 items; an amount is kept without surrounding spaces, a memo as typed.
  */
 export function useBankReconciliation() {
-  const [inputs, setInputs] = useState<BankReconciliationInputs>(blankInputs);
   const [params, setParams] = useSearchParams();
-  // FAMA-09 (D880): the deep link `?sample=FA-6` loads the sample once and leaves the address.
+  // FAMA-09 (D880), FLAKE-15 (D951): the deep link `?sample=FA-6` is the first state, so the page
+  // shows the sample from its first render; the prefill happens only once, and later user actions
+  // are never overwritten. The effect below only takes `sample` out of the address.
+  const [inputs, setInputs] = useState(() =>
+    params.get("sample") === "FA-6" ? fa6Inputs : blankInputs,
+  );
   useEffect(() => {
     if (params.get("sample") !== "FA-6") return;
     params.delete("sample");
     setParams(params, { replace: true });
-    setInputs(fa6Inputs);
-  });
-  const setTable = (table: BankReconciliationTable, items: readonly BankReconciliationItem[]) =>
-    setInputs({ ...inputs, [table]: items });
+  }, [params, setParams]);
+  const setTable = (
+    table: BankReconciliationTable,
+    items: (current: readonly BankReconciliationItem[]) => readonly BankReconciliationItem[],
+  ) => setInputs((current) => ({ ...current, [table]: items(current[table]) }));
   const calculated = calculateBankReconciliation(inputs);
   return {
     inputs,
     setBalance: (field: BankReconciliationBalance, value: string) =>
-      setInputs({ ...inputs, [field]: value.trim() }),
+      setInputs((current) => ({ ...current, [field]: value.trim() })),
     setItem: (
       table: BankReconciliationTable,
       index: number,
       field: keyof BankReconciliationItem,
       value: string,
     ) =>
-      setTable(
-        table,
-        inputs[table].map((item, at) =>
+      setTable(table, (items) =>
+        items.map((item, at) =>
           at === index ? { ...item, [field]: field === "amount" ? value.trim() : value } : item,
         ),
       ),
     canAdd: (table: BankReconciliationTable) =>
       inputs[table].length < BANK_RECONCILIATION_MAX_ITEMS,
-    addItem: (table: BankReconciliationTable) => setTable(table, [...inputs[table], blankItem]),
+    addItem: (table: BankReconciliationTable) => setTable(table, (items) => [...items, blankItem]),
     removeItem: (table: BankReconciliationTable, index: number) =>
-      setTable(
-        table,
-        inputs[table].filter((_item, at) => at !== index),
-      ),
+      setTable(table, (items) => items.filter((_item, at) => at !== index)),
     loadSample: () => setInputs(fa6Inputs),
     issues: issuesBySpot(inputs, calculated.status === "invalid" ? calculated.issues : []),
     result: calculated.status === "value" ? calculated : undefined,
