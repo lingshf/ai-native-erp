@@ -66,10 +66,14 @@ afterAll(async () => {
   await closeAll(undefined, servers);
 });
 
-/** Opens `sample` from the companies list, as a student would. */
-async function openSample(page: Page, language: Language, sample: string) {
+/**
+ * Opens `sample` from the companies list, as a student would. The link renders before the host
+ * company loads; a ledger sample waits for `company=` so it does not land on DEFAULT.
+ */
+async function openSample(page: Page, language: Language, sample: string, ledger = false) {
   await page.goto(`${address}/#/companies`);
-  await page.getByRole("link", { name: `${open[language]} ${sample}`, exact: true }).click();
+  const href = ledger ? '[href*="company="]' : "";
+  await page.locator(`a[aria-label="${open[language]} ${sample}"]${href}`).click();
 }
 
 /** Opens the panel from `opener` and waits for the demo answer. */
@@ -106,7 +110,7 @@ test.each(fa5Cases)(
   "FA-5 ($language, $theme): the ratio numbers clear the open panel from 1180 px",
   async ({ language, theme, widths }) => {
     await runCase(options(`layout-fa5-${language}`, language, theme), async (page) => {
-      await openSample(page, language, "FA-5");
+      await openSample(page, language, "FA-5", true);
       await visible(page.getByRole("table", { name: ratioTables(language)[0], exact: true }));
       const before = await mainRight(page);
       const panel = await openAnswer(page, language, button(page, interpret[language]));
@@ -145,7 +149,7 @@ test.each([1024, 390])(
   async (width) => {
     await runCase(options(`layout-overlay-${width}`, "zh", "red"), async (page) => {
       await page.setViewportSize({ width, height: 844 });
-      await openSample(page, "zh", "FA-5");
+      await openSample(page, "zh", "FA-5", true);
       const opener = button(page, interpret.zh);
       for (const { name, close } of closers) {
         await opener.click();
