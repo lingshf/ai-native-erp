@@ -83,6 +83,7 @@
 - FLAKE-13：`infra/test/tooling/resolve-ref.test.ts` 与同级支持文件；`scripts/test-shard-weights.json`（只在新增测试文件时追加）。
 - FLAKE-14：`infra/src/workers/entry.ts`、可能的 `infra/src/workers/` 新加载辅助文件、`scripts/test-shard-weights.json`（方案 3 会改已有权重）。
 - 两项互不相交。FLAKE-14 若选方案 3，不得与同时在改分片权重的项并行合并：后合并者 rebase 并重新做验收 2、3。
+- 与 FLAKE-15（D951）：两者谁后合并，谁负责在合并后的基线（已含先合并一方）上重跑分片测量；重跑须纳入先合并一方新增的测试和分片权重变化，并在 PR 中写明。FLAKE-14 若后合并，即按验收 2、3 在该基线上的最终 head 重新成对复测。
 
 ## 不在范围
 
