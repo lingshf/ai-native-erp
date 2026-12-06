@@ -43,7 +43,7 @@
 
 - FAMA-17（#674）合并后，默认 unit 分片 2/6 从 63 个文件增到 69 个。seed 2 下，MA-3（`packages/infra/test/scenarios/textbook/ma3-allocation.test.ts`，分段夹具 `test/support/ma3-segments.ts`）的 4 个 worker 并行加载 ESM 模块时被 CPU 挤压，base `714bb3a` 也会超过 7 s（8 对中 4 次超时）。证据：#669 正文。
 - worker 入口 `packages/infra/src/workers/entry.ts`（126 行）在第 4–33 行静态导入应用服务、存储与日记账工具；每个 worker 启动都加载整张模块图。
-- D942：#669 的 AC4 改为相对 base 判无回归，绝对 7 s 目标转交本项。D942a：相对无回归只用通过静默门的成对常规运行判定；判据 1 逐对差（head − base）的中位数 ≤ base 中位数的 +5%，#669 以补跑的 10 对为准，余量只有 1 ms。
+- D942：#669 的 AC4 改为相对 base 判无回归，绝对 7 s 目标转交本项。D942a：相对无回归只用通过静默门的成对常规运行判定；判据 1 比较的是 **MA-3 用例的耗时**：逐对差（head − base）的中位数 ≤ base 中位数的 +5%，#669 以补跑的 10 对为准，余量只有 1 ms。
 
 ### 范围
 
@@ -59,7 +59,7 @@
 | 编号 | 验收 | 证据 |
 | --- | --- | --- |
 | 1 | 修复前：在锁定的 base（本项 PR 的实际 base）、默认 unit 分片中实际包含 MA-3 的那一片、seed 2，复现 MA-3 超过 7 s，记录负载与退出码 | PR 正文原文 |
-| 2 | 修复后：同一分片、同一 seed，base 与 head **成对、静默**运行（同一机器、同等负载，口径同 FLAKE-12 AC4 与 D942a：通过静默门的常规运行用于判定，插桩运行只作诊断），至少 10 对：<br>• head 每次 MA-3 最大耗时 ≤ 7 s；<br>• D942a 判据 1 复核：逐对差（head − base）的中位数 ≤ base 中位数的 +5%（整个分片耗时）；<br>• 逐对列出 base、head 耗时、退出码与负载 | PR 正文原文 |
+| 2 | 修复后：同一分片、同一 seed，base 与 head **成对、静默**运行（同一机器、同等负载，口径同 FLAKE-12 AC4 与 D942a：通过静默门的常规运行用于判定，插桩运行只作诊断），至少 10 对：<br>• head 每次 MA-3 用例最大耗时 ≤ 7 s；<br>• D942a 判据 1 复核，对象是 **MA-3 用例的耗时**（不是整个分片的耗时）：逐对差（head − base）的中位数 ≤ base 中位数的 +5%；<br>• 逐对列出 base、head 的 MA-3 用例耗时、退出码与负载；分片总耗时可另列作参考，不参与判定；<br>• 分片成员一旦变化（rebase 或其他项合并），本条须在最终 head 的同一分片上**重新成对复测**，不能只刷新验收 3 的成员清单而沿用旧的耗时数据 | PR 正文原文 |
 | 3 | 分片验证在最终 head 上、实际包含 MA-3 的默认 unit 分片中做；分片重排后若 MA-3 不在被测分片里，结果无效 | PR 正文：分片成员列表原文 |
 | 4 | QA 独立复跑验收 2 至少 5 对，判据相同 | QA 评论 |
 | 5 | worker 相关测试全部通过、断言不改；若选方案 1，加一条测试断言入口加载后、未处理请求前不加载 services 模块（例如检查模块图或加载计数） | CI |
@@ -82,7 +82,7 @@
 
 - FLAKE-13：`infra/test/tooling/resolve-ref.test.ts` 与同级支持文件；`scripts/test-shard-weights.json`（只在新增测试文件时追加）。
 - FLAKE-14：`infra/src/workers/entry.ts`、可能的 `infra/src/workers/` 新加载辅助文件、`scripts/test-shard-weights.json`（方案 3 会改已有权重）。
-- 两项互不相交。FLAKE-14 若选方案 3，不得与同时在改分片权重的项并行合并：后合并者 rebase 并重新做验收 3。
+- 两项互不相交。FLAKE-14 若选方案 3，不得与同时在改分片权重的项并行合并：后合并者 rebase 并重新做验收 2、3。
 
 ## 不在范围
 
