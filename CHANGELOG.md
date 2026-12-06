@@ -8,7 +8,7 @@
 
 ## [0.29.0] - 2026-12-05
 
-> **已发布**：tag `v0.29.0`（annotated，tag 对象 `7e2e17a1250b50757b4ebd551ab704931ac70aa4`）指向 [#678](https://github.com/lingshf/ai-native-erp/pull/678) 合并后的 main squash 提交 `735c214617d10d493462a6ab8e34a3a7464b21e1`，含 PANEL-01（[#679](https://github.com/lingshf/ai-native-erp/pull/679)）与 hotfix（[#681](https://github.com/lingshf/ai-native-erp/pull/681)）；[GitHub Release v0.29.0](https://github.com/lingshf/ai-native-erp/releases/tag/v0.29.0)。#678 之后 main 只增加文档。
+> **已发布**：tag `v0.29.0`（annotated，tag 对象 `7e2e17a1250b50757b4ebd551ab704931ac70aa4`）指向 [#678](https://github.com/lingshf/ai-native-erp/pull/678) 合并后的 main squash 提交 `735c214617d10d493462a6ab8e34a3a7464b21e1`，含 PANEL-01（[#679](https://github.com/lingshf/ai-native-erp/pull/679)）与 hotfix（[#681](https://github.com/lingshf/ai-native-erp/pull/681)）；[GitHub Release v0.29.0](https://github.com/lingshf/ai-native-erp/releases/tag/v0.29.0)。#678 之后 main 的产品代码不在 v0.29.0 内：#680（`601cc9f`，FAMA-18，FA-7 坏账准备）的产品代码将随下一版本发布，不属于 v0.29.0；其余为文档提交。
 >
 > **版本号**：minor（0.28.0 → 0.29.0）：Sprint S41 的新功能，**含面向调用方的不兼容变更**（见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.28.0 的 tag 目标 `c72580d615f7d41faa80c2fce614c3893ee58091`。
 >
