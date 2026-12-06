@@ -1,9 +1,11 @@
 import type { BadDebtAllowanceInputs } from "@erp/core/contracts/bad-debt-allowance";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
-import { CompanyPage } from "../management/company-page.tsx";
+// Same import order as ProcessCosting: the two preload lists match, which keeps the first screen
+// within its FAMA-18 budget.
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
+import { CompanyPage } from "../management/company-page.tsx";
 import { BucketTable, ExistingField } from "./bad-debt-allowance-inputs.tsx";
 import { type BadDebtAllowanceText, badDebtAllowanceText } from "./bad-debt-allowance-labels.ts";
 import { BadDebtAllowanceResult } from "./bad-debt-allowance-result.tsx";
