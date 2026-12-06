@@ -34,6 +34,7 @@ v0.28.0 的 08（FA-5）里 AI 面板遮住比率表数值列，交设计排期�
 
 ## 6. 偏差与观察
 - **每分钟快照**用的是 slot-run 自带的 3 次快照（exit 0、errors=0）；没有另起一个独立的 `gate-snapshot.ps1` 进程。
+- **D950 总处置**：协调者一次性接受三项偏差——D681（本机 `npm ci`）、D507（开窗前双端口快照缺失）、D509（`-SkipCapture` 在开窗后）；不重做。接受依据：窗口内 6 次连续零计数预检、counted-after=0、22 张截图已独立核验。下一个 Sprint 起这三项按 `docs/demo/TEMPLATE.md` 要求 26 强制在开窗前完成。
 - **D681 例外（TL 追认，D950）**：两个工作树用本机 `npm ci`，没有按 `docs/demo/TEMPLATE.md` §17 / D681 用 `fetch-deps.ps1` 取 CI 构建的依赖包。协调者事后追认为 D681 的一次性例外（D950，决定于本次 Demo 之后；安装当时没有事先授权）。条件的核对：Node `v26.13.0`、npm `11.20.0`；`package-lock.json` SHA-256 `043a1759fd0b3ac2458b327dea30d0c4c67f860d909a41e7a22f07800824d7f8`（git blob `0989623cdd7e34e90c7b155a34b9e1b968a4fbc4`，两树相同）；两树 HEAD 均为 `735c214617d10d493462a6ab8e34a3a7464b21e1`，`git status --porcelain` 为空（`npm ci` 只写被忽略的 `node_modules`，没有改动目标树）。安装时点只有 `node_modules` 的文件时间（§3），没有命令回执。
 - **D509 偏差**：`-SkipCapture` 预演在窗口开启（约 19:34）之后才运行（19:36:47），不是开窗前；它的原始输出没有留存，按 D492 标为未留存，不补造。
 - **开窗前门禁缺失**：窗口约 19:34 开启，没有开窗前的 `gate-snapshot.ps1 -Once` 双端口回执；最早的快照来自 19:37:01 起的干跑，19:36:47 的 `-SkipCapture` 预演也没有独立快照与日志。该材料**缺失**：当时没有运行 `gate-snapshot.ps1 -Once`，因此没有可哈希的原始文件，也不补造；TL 同意如实登记（D950）。干跑的时间区间与其原始 TSV / 日志的哈希见下表。干跑与预演都在窗口内，不在窗口前（此前 gate-summary 的“窗口前”措辞已更正）。
