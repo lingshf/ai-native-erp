@@ -15,4 +15,4 @@
 3. 时段内暂停其他本地测试，窗口内每分钟快照；
 4. 改了 capture 之后，时段内的干跑要留证；开窗前的 `-SkipCapture` 演练与时段内干跑是两道不同门槛。
 
-开窗前的直接预演（不拍图）：在 app 树（cwd）里用**工具树**的 runner 绝对路径：`pwsh -NoProfile -File <工具树>\docs\demo\v0.29.0\scripts\run-v0.29.0.ps1 -Shots <目录> -Port <批准端口> -SkipCapture`（tag 的 app 树没有本目录的 runner）。去掉 `-SkipCapture` 的完整本地拍图只是作者自查，不是证据。
+开窗前的直接预演（不拍图）：在 app 树（cwd）里用**工具树**的 runner 绝对路径：`pwsh -NoProfile -File <工具树>\docs\demo\v0.29.0\scripts\run-v0.29.0.ps1 -Shots <目录> -Port <批准端口> -SkipCapture`（工具树独立存在，是为遵守 SLOT-04：cwd 不能等于 `-BaseRoot`）。去掉 `-SkipCapture` 的完整本地拍图只是作者自查，不是证据。
