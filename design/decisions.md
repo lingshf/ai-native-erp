@@ -50,7 +50,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D18 | 提及 | | [design/reviews/M1.md](reviews/M1.md)；[design/reviews/S25-retro.md](reviews/S25-retro.md)；[design/tasks/M1-R3-trade-report-capacity.md](tasks/M1-R3-trade-report-capacity.md) 等 7 处 |
 | D19 | 无 | | |
 | D20 | 提及 | SemVer，tag 写作 `vX.Y.Z`，修复用 Z 位；“按里程碑划分 Sprint”已由 D555 取代（同页第 5 行） | [docs/release/README.md](../docs/release/README.md)；[design/reviews/S25-retro.md](reviews/S25-retro.md)；[design/reviews/S25-review.md](reviews/S25-review.md) 等 6 处 |
-| D21 | 提及 | tag 打在发布 PR 合并后的 squash 提交上 | [docs/release/README.md](../docs/release/README.md)；[design/reviews/S7.md](reviews/S7.md)；[design/tasks/PROC-01-release-claims-and-demo.md](tasks/PROC-01-release-claims-and-demo.md) 等 26 处 |
+| D21 | 提及 | tag 打在发布 PR 合并后的 squash 提交上 | [docs/release/README.md](../docs/release/README.md)；[design/reviews/S7.md](reviews/S7.md)；[design/tasks/PROC-01-release-claims-and-demo.md](tasks/PROC-01-release-claims-and-demo.md) 等 25 处 |
 | D22 | 无 | | |
 | D23 | 无 | | |
 | D24 | 无 | | |
@@ -978,3 +978,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D946 | 表 | FAMA-18..19 共同规则：沿用 D924、D938——样例各加一个文件、只追加目录与手算常数 | [design/tasks/S42.md:74](tasks/S42.md) |
 | D947 | 表 | PANEL-01 解读面板不遮挡数值列：① 视口 ≥ 1180 px 时，面板打开期间主内容右侧让出面板宽度（420 p… | [design/tasks/S42.md:75](tasks/S42.md) |
 | D948 | 表 | S42 派发与 FLAKE 排期：① 第一批 FAMA-18、PANEL-01、FLAKE-13 并行 | [design/tasks/S42.md:76](tasks/S42.md) |
+| D949 | 无 | | |
+| D950 | 表 | v0.29.0 Demo 一次性接受三项流程偏差：D681（两个工作树用本机 `npm ci`，未用 `fetch-de`… | [design/tasks/S42.md:77](tasks/S42.md) |
