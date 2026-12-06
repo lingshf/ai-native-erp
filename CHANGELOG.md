@@ -37,7 +37,7 @@
 
 ### 已知限制
 
-- **MA-3 样例测试在负载下偶尔超过 7 s**：FAMA-17 使 MA-3 所在测试分片由 63 增至 69 个文件；FLAKE-12 的 AC4 按 D942、D942a 改判为“相对 base 无回归”（10 对不带计时的运行，差值中位数 +325 ms，限额 +326 ms，以 1 ms 之差通过；把更早的 2 对一并计入 12 对则不通过）。绝对 7 s 目标转为后续 FLAKE 条目（D942；FLAKE-12 任务书与 #669 正文称 FLAKE-14，该编号已登记，随 S42 任务书进入 main），门槛没有放宽，测试超时仍是 10,000 ms。详见 [FLAKE-12 任务书](design/tasks/FLAKE-12-worker-contracts-barrel.md)。
+- **MA-3 样例测试在负载下偶尔超过 7 s**：FAMA-17 使 MA-3 所在测试分片由 63 增至 69 个文件；FLAKE-12 的 AC4 按 D942、D942a 改判为“相对 base 无回归”（10 对不带计时的运行，差值中位数 +325 ms，限额 +326 ms，以 1 ms 之差通过；把更早的 2 对一并计入 12 对则不通过）。绝对 7 s 目标转为后续 FLAKE 条目（D942；FLAKE-12 任务书与 #669 正文称 FLAKE-14，该编号已登记在 S42 任务书 design/tasks/FLAKE-13-14-test-timeouts.md），门槛没有放宽，测试超时仍是 10,000 ms。详见 [FLAKE-12 任务书](design/tasks/FLAKE-12-worker-contracts-barrel.md)。
 
 ### 破坏性变化 / 升级影响（面向调用方）
 
