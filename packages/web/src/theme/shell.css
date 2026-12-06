@@ -95,6 +95,14 @@
   align-items: center;
   gap: var(--space-2);
 }
+/* PANEL-01 hotfix：长公司名在较宽字体（Linux）下会把桌面顶栏撑出视口；公司下拉框随标题一起收缩，原生下拉框截断文字。 */
+.appbar-company,
+.appbar-company select {
+  min-width: 0;
+}
+.appbar-company label {
+  white-space: nowrap;
+}
 /* FAMA-02c（D858）：顶栏“当前公司”与偏好下拉框同外观。 */
 .appbar-company label,
 .appbar-prefs label {
@@ -271,9 +279,6 @@ main {
   .appbar-company select,
   .appbar-prefs select {
     min-width: 0;
-  }
-  .appbar-company {
-    flex-shrink: 1;
   }
   /* 窄屏只显示品牌图标与“✦”；标题和按钮文字视觉隐藏但仍在无障碍树中（不用 display/visibility） */
   .appbar h1,
