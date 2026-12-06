@@ -1,7 +1,7 @@
 import { type MessagePort, parentPort, workerData } from "node:worker_threads";
 import Database from "better-sqlite3";
 import { StorageError } from "@erp/core/application/storage";
-import type { WorkerConfiguration, WorkRequest } from "./protocol.ts";
+import type { SafeWorkerError, WorkerConfiguration, WorkRequest } from "./protocol.ts";
 import type { WorkerServices } from "./services.ts";
 
 type Loaded = typeof import("./services.ts") & WorkerServices;
@@ -46,8 +46,21 @@ function openTestGate(testGate: SharedArrayBuffer) {
   return database;
 }
 
+/**
+ * A reader whose services cannot load fails only this request: it retires so the executor
+ * replaces it, instead of staying schedulable with a rejected graph (D952).
+ */
+async function retire(id: number) {
+  const error: SafeWorkerError = { kind: "storage", code: "STORAGE_FAILURE" };
+  port.postMessage({ type: "retired", id, error });
+  await close();
+  port.close();
+}
+
 async function answer(message: WorkRequest) {
-  const { applicationLanes, safeWorkerError, services: targets } = await services();
+  const loaded = await services().catch(() => undefined);
+  if (!loaded) return retire(message.id);
+  const { applicationLanes, safeWorkerError, services: targets } = loaded;
   try {
     const { service, method, args, id } = message;
     const lanes = applicationLanes[service];
@@ -75,15 +88,10 @@ try {
       port.close();
       return;
     }
-    // A services module that cannot load is a startup failure that surfaced late.
-    await answer(message).catch(async () => {
-      await close();
-      port.postMessage({ type: "startup-error" });
-      port.close();
-    });
+    await answer(message);
   });
   port.postMessage({ type: "ready" });
-  // Readers load in the background; a failure surfaces on the first request via answer().
+  // Readers load in the background; a failure surfaces on the first request via retire().
   if (!config.writer) services().catch(() => {});
 } catch {
   await close();

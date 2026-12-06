@@ -133,7 +133,7 @@ export class SqliteExecutor implements ApplicationExecutor {
           resolve();
           this.schedule();
         } else if (reply.type === "startup-error") failed();
-        else if (reply.type === "result" || reply.type === "error") {
+        else if (reply.type === "result" || reply.type === "error" || reply.type === "retired") {
           const job = slot.job;
           if (!job || job.request.id !== reply.id) {
             failed();
@@ -144,11 +144,24 @@ export class SqliteExecutor implements ApplicationExecutor {
           this.emit("finish", job, slot);
           if (reply.type === "result") job.resolve(reply.value);
           else job.reject(restoreWorkerError(reply.error));
+          if (reply.type === "retired") this.replace(slot, worker);
           this.schedule();
         }
       });
     });
     return slot.ready;
+  }
+  /**
+   * FLAKE-14 (D952): a reader whose services failed to load has already failed its own request;
+   * queued reads stay for the healthy readers while a fresh worker takes over the slot.
+   */
+  private replace(slot: Slot, worker: Worker) {
+    void worker.terminate();
+    if (this.closing) {
+      slot.state = "failed";
+      return;
+    }
+    void this.start(slot).catch(() => this.failQueued(slot.writer));
   }
   execute<S extends ServiceName, M extends MethodName<S>>(
     service: S,
