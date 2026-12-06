@@ -67,7 +67,6 @@ const L = {
   solvency: { zh: "偿债能力", en: "Solvency" },
   profitability: { zh: "盈利能力", en: "Profitability" },
   fa6Results: { zh: "调节结果", en: "Reconciliation statement" },
-  collapse: { zh: "收起", en: "Collapse" },
   fa6Balanced: { zh: "已平衡", en: "Balanced" },
   explain6Bank: { zh: "让 AI 解读这张调节表", en: "Ask AI to interpret this reconciliation" },
   ma8Results: { zh: "两种方法对照", en: "Comparison of the two methods" },
@@ -400,13 +399,8 @@ async function fa6BankReconciliation({ page, combo, tag }) {
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
   await shoot(page, combo, `10-fa6-bank-reconciliation-${tag}`, resultCells(page, `${tag} FA-6`, {
-    cells: [{ selector: BOOK_ADJUSTED, expected: "62,000.00" }],
-  }));
-  // The open AI panel covers the bank-statement column at 1,440 px (shot 10 checks only the book-side cell); the companion shot shows both adjusted balances with the panel collapsed.
-  await page.getByRole("button", { name: L.collapse[combo.lang], exact: true }).click();
-  await shoot(page, combo, `10b-fa6-both-sides-${tag}`, { panelClosed: true, ...resultCells(page, `${tag} FA-6 panel closed`, {
     cells: [{ selector: BOOK_ADJUSTED, expected: "62,000.00" }, { selector: BANK_ADJUSTED, expected: "62,000.00" }],
-  }) });
+  }));
 }
 
 // MA-8 (#674): opened from the catalogue link. Weighted average unit cost 49.00, FIFO 51.00 per equivalent unit, 48.53 per completed unit.
@@ -420,18 +414,8 @@ async function ma8ProcessCosting({ page, combo, tag }) {
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
   await shoot(page, combo, `11-ma8-process-costing-${tag}`, resultCells(page, `${tag} MA-8`, {
-    cells: [{ selector: MA8_WA_COMPLETED, expected: "44,100.00" }, { selector: MA8_WA_ENDING, expected: "10,380.00" }],
+    cells: [{ selector: MA8_WA_COMPLETED, expected: "44,100.00" }, { selector: MA8_FIFO_COMPLETED, expected: "43,680.00" }, { selector: MA8_WA_ENDING, expected: "10,380.00" }, { selector: MA8_FIFO_ENDING, expected: "10,800.00" }],
   }));
-  // The open AI panel covers the FIFO column at 1,440 px (shot 11 checks the weighted-average column); the companion shot shows both methods with the panel collapsed.
-  await page.getByRole("button", { name: L.collapse[combo.lang], exact: true }).click();
-  await shoot(page, combo, `11b-ma8-both-methods-${tag}`, { panelClosed: true, ...resultCells(page, `${tag} MA-8 panel closed`, {
-    cells: [
-      { selector: MA8_WA_COMPLETED, expected: "44,100.00" },
-      { selector: MA8_FIFO_COMPLETED, expected: "43,680.00" },
-      { selector: MA8_WA_ENDING, expected: "10,380.00" },
-      { selector: MA8_FIFO_ENDING, expected: "10,800.00" },
-    ],
-  }) });
 }
 
 async function openInterpret(page, combo) {
@@ -485,8 +469,8 @@ async function shoot(page, combo, name, opts = {}) {
   must(state.prefs.theme === combo.theme, `${name}: theme pref ${state.prefs.theme}`);
   must(state.prefs.teaching === teaching, `${name}: teaching pref ${state.prefs.teaching}`);
   const badgeVisible = await badgeInViewport(page, combo);
-  // panelClosed shots (the closed-panel companion of an AI shot) must instead show no demo-AI badge at all.
-  must(opts.panelClosed ? !badgeVisible : badgeVisible, `${name}: demo-AI badge ${opts.panelClosed ? "still" : "not"} inside the viewport`);  const noLoading = async (when) =>
+  must(badgeVisible, `${name}: demo-AI badge not inside the viewport`);
+  const noLoading = async (when) =>
     must((await page.getByText(/正在加载|Loading/u).count()) === 0, `${name}: loading state ${when}`);
   await guardedShot({
     settle: async () => {
@@ -496,7 +480,7 @@ async function shoot(page, combo, name, opts = {}) {
     check: async (when) => {
       await noLoading(when);
       const badgeNow = await badgeInViewport(page, combo);
-      must(opts.panelClosed ? !badgeNow : badgeNow, `${name}: demo-AI badge ${opts.panelClosed ? "still" : "not"} inside the viewport ${when}`);
+      must(badgeNow, `${name}: demo-AI badge not inside the viewport ${when}`);
       await opts.check?.();
     },
     capture: () => page.screenshot({ path: join(out, `${name}.png`), fullPage: false }),
