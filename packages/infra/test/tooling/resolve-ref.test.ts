@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, test } from "vitest";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { EXIT_CODES } from "../../../../scripts/measure/bundle-errors.mjs";
@@ -21,8 +21,14 @@ const UPSTREAM_REFS = [
   commitTo("refs/pull/7/head", 3, "pull head"),
 ].join("");
 
+// What `git remote add origin <upstream>` writes, plus no auto-maintenance: a successful fetch
+// would otherwise start a detached `git maintenance run` that competes with the next test.
+const cloneConfig = (upstream) =>
+  `[remote "origin"]\n\turl = ${upstream.replaceAll("\\", "/")}\n` +
+  "\tfetch = +refs/heads/*:refs/remotes/origin/*\n[maintenance]\n\tauto = false\n";
+
 // Each git process costs 0.1-0.5 s on a loaded Windows machine (FLAKE-13), so the repositories
-// are built once per file with four git calls: an upstream holding every ref, and an empty clone
+// are built once per file with three git calls: an upstream holding every ref, and an empty clone
 // whose origin is that upstream. R2 only reads the upstream; only R3's own fetches write the clone.
 function buildSharedRepos() {
   const root = mkdtempSync(join(tmpdir(), "erp-resolve-ref-"));
@@ -30,7 +36,7 @@ function buildSharedRepos() {
   git(root, ["init", "--quiet", upstream]);
   git(upstream, ["fast-import", "--quiet", "--export-marks=.git/marks"], UPSTREAM_REFS);
   git(root, ["init", "--quiet", clone]);
-  git(clone, ["remote", "add", "origin", upstream]);
+  appendFileSync(join(clone, ".git", "config"), cloneConfig(upstream));
   const marks = new Map(
     readFileSync(join(upstream, ".git", "marks"), "utf8")
       .trim()
