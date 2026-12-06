@@ -1,5 +1,5 @@
 // FAMA-18 (D944): the bad debt allowance page's text, downloaded with its lazy chunk. The entry
-// adds only the navigation label `shell.badDebtAllowance`.
+// adds only the navigation label `shell.badDebt`.
 import { type PageText, pageText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
 

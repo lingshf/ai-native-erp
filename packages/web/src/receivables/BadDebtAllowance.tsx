@@ -15,7 +15,7 @@ import "./bad-debt-allowance.css";
  * teaching calculator. Calculated in the browser as the inputs are typed; nothing is read from or
  * written to the books.
  */
-export function BadDebtAllowance({ preferences }: { preferences: Preferences }) {
+export default function BadDebtAllowance({ preferences }: { preferences: Preferences }) {
   const { language, teaching } = preferences;
   const t = badDebtAllowanceText(language);
   return (
