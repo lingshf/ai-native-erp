@@ -53,13 +53,15 @@ describe("demoSpecialOrder", () => {
     expect(zh.text).not.toContain("221.43");
   });
 
-  // Review 6208820867: a 1/3 break-even price shows 0.33, yet 0.33 still loses 0.01.
+  // Reviews 6208820867 and 6208866916: 0.33 is only the rounded break-even price; below the exact
+  // price loses, equal breaks even (0.00, indifferent), above makes a profit.
   it.each([
-    ["0.33", "reject", "-0.01"],
-    ["0.34", "accept", "0.02"],
+    ["1.00", "0.33", "reject", "-0.01"],
+    ["1.00", "0.34", "accept", "0.02"],
+    ["0.99", "0.33", "indifferent", "0.00"],
   ] as const)(
-    "calls the rounded 0.33 approximate when the order price is %s",
-    (price, decision, profit) => {
+    "gives the three bands around the rounded 0.33 (specific cost %s, price %s)",
+    (specificFixedCost, price, decision, profit) => {
       const inputs = {
         capacityUnits: "3",
         regularUnits: "0",
@@ -68,16 +70,16 @@ describe("demoSpecialOrder", () => {
         fixedCost: "0.00",
         orderUnits: "3",
         orderPrice: price,
-        specificFixedCost: "1.00",
+        specificFixedCost,
       };
       const result = calculateSpecialOrder(inputs);
       expect(result).toMatchObject({ decision, minimumPrice: "0.33", incremental: { profit } });
       const { zh, en } = answer(inputs);
       expect(zh.text).toContain(
-        "保本单价约为 0.33 元（四舍五入），报价须高于精确保本单价才不亏，不能把这个约数当作门槛",
+        "保本单价约为 0.33 元（四舍五入），这个约数不能当作门槛：报价低于精确保本单价则亏损，等于则保本，高于则盈利",
       );
       expect(en.text).toContain(
-        "the break-even price is about 0.33 (rounded); only a price above the exact break-even price avoids a loss",
+        "the break-even price is about 0.33 (rounded), and the rounded figure is not the threshold: a price below the exact break-even price makes a loss, a price equal to it breaks even, and a price above it makes a profit",
       );
     },
   );

@@ -58,9 +58,9 @@ export const specialOrderInstructions = [
   "Interpret the special order decision in `context.result` for a management accountant, in",
   "plain text only. State the `decision` and quote the incremental `profit`, the",
   "`opportunityCost` (the contribution margin lost on `displacedUnits` of regular sales beyond",
-  "`spareCapacity`) and the `minimumPrice` (rounded to two places, so it is approximate: never",
-  "say a price at that figure avoids a loss, only that the price must exceed the exact break-even",
-  "price). A negative opportunity cost",
+  "`spareCapacity`) and the `minimumPrice` (rounded to two places, so it is approximate and not",
+  "the threshold: against the exact break-even price, a price below it makes a loss, a price",
+  "equal to it breaks even and a price above it makes a profit). A negative opportunity cost",
   "means the displaced regular sales were themselves loss-making. The fixed cost is the same in",
   "both profit columns, so it is irrelevant to the decision. Amounts are decimal strings.",
 ].join(" ");

@@ -5,13 +5,13 @@ type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Figures = Extract<SpecialOrderContext["result"], { status: "value" }>;
 
 /**
- * The break-even price as shown, rounded to two places: an approximation, never a promise that a
- * price at that figure does not lose money (a 1/3 threshold shows 0.33 and 0.33 still loses 0.01).
+ * The break-even price as shown, rounded to two places: an approximation, not the threshold (a
+ * 1/3 threshold shows 0.33, and 0.33 still loses 0.01). The three bands are against the exact price.
  */
 function thresholdClause(language: DemoLanguage, minimumPrice: string) {
   return language === "zh"
-    ? `保本单价约为 ${minimumPrice} 元（四舍五入），报价须高于精确保本单价才不亏，不能把这个约数当作门槛`
-    : `the break-even price is about ${minimumPrice} (rounded); only a price above the exact break-even price avoids a loss, so do not treat the rounded figure as the threshold`;
+    ? `保本单价约为 ${minimumPrice} 元（四舍五入），这个约数不能当作门槛：报价低于精确保本单价则亏损，等于则保本，高于则盈利`
+    : `the break-even price is about ${minimumPrice} (rounded), and the rounded figure is not the threshold: a price below the exact break-even price makes a loss, a price equal to it breaks even, and a price above it makes a profit`;
 }
 
 /** The decision and why, quoted as the context's own strings ("-3000.00", "221.43"). */
@@ -27,8 +27,8 @@ function decisionSentence(
       : `The incremental profit is ${profit}, so accept the order; ${threshold}. `;
   if (decision === "indifferent")
     return language === "zh"
-      ? `差量利润 ${profit} 元，接受与否利润相同：订单单价正好等于精确保本单价（约 ${minimumPrice} 元）。`
-      : `The incremental profit is ${profit}: accepting or not gives the same profit, as the price equals the exact break-even price (about ${minimumPrice}). `;
+      ? `差量利润 ${profit} 元，接受与否利润相同，订单单价正好等于精确保本单价；${threshold}。`
+      : `The incremental profit is ${profit}: accepting or not gives the same profit, as the price equals the exact break-even price; ${threshold}. `;
   return language === "zh"
     ? `差量利润 ${profit} 元为负，应拒绝这笔订单；${threshold}。`
     : `The incremental profit is ${profit}, so reject the order; ${threshold}. `;
