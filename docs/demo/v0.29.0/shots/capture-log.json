@@ -1,0 +1,302 @@
+{
+  "log": [
+    {
+      "step": "zh-red-1440 catalogue rows",
+      "rows": 14
+    },
+    {
+      "shot": "01-catalogue-14-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "02-flexible-budget-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "03-capital-budgeting-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "04-fa4-indirect-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "05-payment-candidate-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 fill",
+      "hash": "#/trade-settlements?company=DEFAULT"
+    },
+    {
+      "step": "zh-red-1440 teaching tips",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "shot": "06-teaching-off-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": false
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 focus on answer",
+      "focused": true
+    },
+    {
+      "shot": "07-focus-answer-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "08-fa5-ratios-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "09-ma7-activity-costing-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "10-fa6-bank-reconciliation-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "11-ma8-process-costing-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 catalogue rows",
+      "rows": 14
+    },
+    {
+      "shot": "01-catalogue-14-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "02-flexible-budget-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "03-capital-budgeting-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "04-fa4-indirect-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "05-payment-candidate-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 fill",
+      "hash": "#/trade-settlements?company=DEFAULT"
+    },
+    {
+      "step": "en-green-1440 teaching tips",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "shot": "06-teaching-off-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": false
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 focus on answer",
+      "focused": true
+    },
+    {
+      "shot": "07-focus-answer-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "08-fa5-ratios-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "09-ma7-activity-costing-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "10-fa6-bank-reconciliation-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "11-ma8-process-costing-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    }
+  ]
+}

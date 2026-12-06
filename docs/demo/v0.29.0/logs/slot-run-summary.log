@@ -1,0 +1,39 @@
+2026-12-06T03:40:07.972Z runner start head=735c214617d10d493462a6ab8e34a3a7464b21e1 rules=R3 ports=4471 status=[]
+2026-12-06T03:40:08.155Z tooling head=735c214617d10d493462a6ab8e34a3a7464b21e1 dir=<tool-tree>\scripts\slot
+2026-12-06T03:40:08.617Z base head=735c214617d10d493462a6ab8e34a3a7464b21e1 status=[]
+2026-12-06T03:40:09.145Z call location ok root=<app-tree> tool=<tool-tree> steps-worktree=<tool-tree>
+2026-12-06T03:40:09.183Z steps from <tool-tree>\docs\demo\v0.29.0\scripts\steps-v0.29.0.ps1: demo-v0.29.0
+2026-12-06T03:40:09.255Z gate snapshot started pid=38952 file=<temp>\slot-demo29\gate-snapshot-20261206T034009202Z.tsv ports=4173,4471
+2026-12-06T03:40:13.871Z ports free phase=before-preflight ports=4471
+2026-12-06T03:40:16.572Z preflight head exit=0 log=<temp>\slot-demo29\preflight-head.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-06T03:40:19.217Z preflight base exit=0 log=<temp>\slot-demo29\preflight-base.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-06T03:40:19.232Z build start
+2026-12-06T03:40:22.204Z dist check web-dist: ok <app-tree>\packages\web\dist\index.html dist-index=2026-12-06T03:40:21.6762312Z head-commit=2026-12-06T03:31:43.0000000Z
+2026-12-06T03:40:22.662Z runner-tree n=2 phase=precheck-1
+2026-12-06T03:40:22.855Z precheck 1 counted=0 consecutive-zero=1
+2026-12-06T03:40:33.131Z runner-tree n=2 phase=precheck-2
+2026-12-06T03:40:33.298Z precheck 2 counted=0 consecutive-zero=2
+2026-12-06T03:40:43.567Z runner-tree n=2 phase=precheck-3
+2026-12-06T03:40:43.730Z precheck 3 counted=0 consecutive-zero=3
+2026-12-06T03:40:53.997Z runner-tree n=2 phase=precheck-4
+2026-12-06T03:40:54.159Z precheck 4 counted=0 consecutive-zero=4
+2026-12-06T03:41:04.424Z runner-tree n=2 phase=precheck-5
+2026-12-06T03:41:04.581Z precheck 5 counted=0 consecutive-zero=5
+2026-12-06T03:41:14.835Z runner-tree n=2 phase=precheck-6
+2026-12-06T03:41:14.991Z precheck 6 counted=0 consecutive-zero=6
+2026-12-06T03:41:15.644Z ports free phase=before-steps ports=4471
+2026-12-06T03:41:16.006Z step demo-v0.29.0 PSModulePath=C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\PowerShell\Modules\
+2026-12-06T03:41:16.027Z step demo-v0.29.0 start: [<app-tree>] pwsh -NoProfile -File "<tool-tree>\docs\demo\v0.29.0\scripts\run-v0.29.0.ps1" -Shots "<temp>\slot-demo29\shots" -Port 4471
+2026-12-06T03:41:26.329Z runner-tree n=6 phase=run-demo-v0.29.0
+2026-12-06T03:41:36.784Z runner-tree n=14 phase=run-demo-v0.29.0
+2026-12-06T03:41:47.209Z runner-tree n=14 phase=run-demo-v0.29.0
+2026-12-06T03:41:57.656Z runner-tree n=18 phase=run-demo-v0.29.0
+2026-12-06T03:42:08.037Z runner-tree n=14 phase=run-demo-v0.29.0
+2026-12-06T03:42:18.458Z runner-tree n=14 phase=run-demo-v0.29.0
+2026-12-06T03:42:28.925Z runner-tree n=14 phase=run-demo-v0.29.0
+2026-12-06T03:42:39.331Z runner-tree n=14 phase=run-demo-v0.29.0
+2026-12-06T03:42:49.774Z runner-tree n=14 phase=run-demo-v0.29.0
+2026-12-06T03:43:00.222Z runner-tree n=2 phase=after-demo-v0.29.0
+2026-12-06T03:43:00.373Z step demo-v0.29.0 exit=0 counted-after=0
+2026-12-06T03:43:00.596Z runner done head=735c214617d10d493462a6ab8e34a3a7464b21e1 status=[]
+2026-12-06T03:43:00.742Z gate snapshot exit=0 gate-snapshot done snapshots=3 rows=12 errors=0 timedOut=false exit=0

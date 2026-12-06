@@ -1,0 +1,13 @@
+成功窗口（单次正式运行，D442，端口 4471）
+slot-run 自带快照（SLOT-06）：3 次，rows=12，errors=0，exit=0（见 slot-run-summary.log 末行）
+snapshot=1 takenAt=2026-12-05T19:40:10.7213785-08:00 node=0 listen4471=none listen4173=none
+snapshot=2 takenAt=2026-12-05T19:41:10.7871976-08:00 node=0 listen4471=none listen4173=none
+snapshot=3 takenAt=2026-12-05T19:42:10.9215952-08:00 node=2 ancestor=2 listen4471=本 Demo 的 app（node pid 44744） listen4173=none
+
+退出码记录
+窗口内 slot-run=0；步骤 demo-v0.29.0 exit=0 counted-after=0；runner done status=[]
+窗口内干跑（19:37:01–19:40:01，同一 slot-run 入口、独立 OutDir，不是证据）：exit=0，22 张；19:36:47 的 -SkipCapture 预演 exit=0（开窗后才做，D509 偏差；输出未留存，D492）
+开窗前双端口门禁快照：无（未留存，见 run-through.md §6）
+正式窗口 2026-12-05T19:40:08 – 19:43:01 -08:00（slot-run 日志 UTC 03:40:07.972Z – 03:43:00.742Z）
+
+失败的尝试：无。本窗口第一次正式运行即通过；没有重试，运行中没有修改脚本。

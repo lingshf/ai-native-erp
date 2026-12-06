@@ -73,7 +73,7 @@ FLAKE-12 的 worker 模块文件数和启动耗时只见于 #669 正文自报，
 
 - S41 任务书与决策 D934–D942（[S41](design/tasks/S41.md)；FAMA-16 与 FAMA-17 的任务书 [FAMA-16-17](design/tasks/FAMA-16-17-teaching-samples-4.md)；[FLAKE-12 任务书](design/tasks/FLAKE-12-worker-contracts-barrel.md)）；S40 Sprint 评审与回顾（[#675](https://github.com/lingshf/ai-native-erp/pull/675)）；v0.28.0 Demo 脚本修复 D941、D941a（[#668](https://github.com/lingshf/ai-native-erp/pull/668)、[#672](https://github.com/lingshf/ai-native-erp/pull/672)）、Demo 证据（[#671](https://github.com/lingshf/ai-native-erp/pull/671)）与“已发布”横幅（[#673](https://github.com/lingshf/ai-native-erp/pull/673)）。
 - 新增界面流程图：[bank-reconciliation-flow](docs/flows/bank-reconciliation-flow.md)、[process-costing-flow](docs/flows/process-costing-flow.md)；cash-flow-indirect-flow 与 teaching-samples-flow 随 #670 更新。用户文档：[总账](docs/user/ledger.md)“银行存款余额调节表（FA-6）”、[管理会计](docs/user/management-accounting.md)“分步法（约当产量）”、[教学样例与公司](docs/user/teaching-samples.md)、[AI 功能](docs/user/ai.md)。
-- v0.29.0 的 Demo 计划与脚本草稿尚未写入：Demo 需要 D442 静默时段，由发布候选合并后的单独 PR 提交；**尚未实跑**。
+- v0.29.0 的 Demo 已在 D442 窗口内于 `735c214617d10d493462a6ab8e34a3a7464b21e1` 上经 slot-run 单次实跑（端口 4471，exit 0，22 张），见 `docs/demo/v0.29.0/run-through.md`；偏差与观察逐项记在其中。
 
 ## [0.28.0] - 2026-12-05
 
