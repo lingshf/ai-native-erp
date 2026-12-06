@@ -1,6 +1,6 @@
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
-import { StorageError } from "@erp/core/application";
-import { migrationStatusSchema, type MigrationStatus } from "@erp/core/contracts";
+import { StorageError } from "@erp/core/application/storage";
+import { migrationStatusSchema, type MigrationStatus } from "@erp/core/contracts/migration";
 import { acquireDatabaseLease } from "../storage/maintenance.ts";
 
 if (!isMainThread) {

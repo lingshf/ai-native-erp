@@ -1,11 +1,11 @@
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import {
   reportMinor,
   type LedgerCursor,
   type LedgerLine,
   type LedgerQuery,
 } from "@erp/core/domain";
-import { dimensionMapSchema } from "@erp/core/contracts";
+import { dimensionMapSchema } from "@erp/core/contracts/dimensions";
 import { amount } from "./report-values.ts";
 import type { LedgerScope } from "./report-ledger-queries.ts";
 import type { Row } from "./types.ts";

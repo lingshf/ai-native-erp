@@ -10,7 +10,7 @@ import {
   parseReceiptBinding,
   parseReceiptInput,
   parseScope,
-} from "@erp/core/application";
+} from "@erp/core/application/storage";
 import type {
   AuditInput,
   AuditQuery,
@@ -23,7 +23,7 @@ import type {
   StorageWriteSession,
   StoredAudit,
   StoredReceipt,
-} from "@erp/core/application";
+} from "@erp/core/application/storage";
 import { performance } from "node:perf_hooks";
 import { storageError } from "./errors.ts";
 import type { Connection, Parameters, Row } from "./types.ts";

@@ -1,11 +1,11 @@
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import type { Account, Company, Page, PageQuery, Period } from "@erp/core/domain";
 import {
   accountSchema,
   companySchema,
   periodSchema,
   type ContractSchema,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/master-data";
 import type { Row } from "./types.ts";
 
 function decode<T>(schema: ContractSchema<T>, value: unknown): T {

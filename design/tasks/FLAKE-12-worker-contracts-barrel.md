@@ -86,7 +86,59 @@ PR 附 bundle-measure 结果，确认全部为 0。
 
 ## 结果
 
-（实现后由开发者填写：base 与 head 的文件数、启动耗时中位数与最大值、MA-3 最大耗时、仍加载 zod 的模块。）
+PR #669。测量机器：AMD EPYC 7763（16 逻辑核）、Windows、Node v26.13.0；文件数与启动耗时的 base 是 `e975f01`，对比的 head 是 base 加本项。MA-3 是在 rebase 到 FAMA-16 之后测的：base `0d83eaa`（当时的 main），head `34f9e69`（`0d83eaa` 加本项）。
+
+**文件数**（守卫测试的输出，经真实入口启动）：
+
+| 入口 | base | head |
+| --- | --- | --- |
+| 写 worker（`workers/entry.ts`） | 426 | 413 |
+| 迁移读取线程（`workers/migration-reader.ts`） | 332 | 116 |
+
+两条入口仍各自加载 zod 的 95 个文件。原因是 storage 用 `contracts/*` 子路径里的 zod schema（如 `journalDraftSchema`）做解析，任何一个 contracts 子路径都会引入 zod。写 worker 仍加载的 contracts 模块有 trade-master、master-data、dimensions、journals、business-events、reports、period-close，以及 application 计算模块引用的 capital-budgeting、financial-ratios、flexible-budget、activity-costing 等。可选项 application 桶：凡导入名全部来自 `application/storage.ts` 的 23 个文件改走 `@erp/core/application/storage`，迁移读取线程因此从 313 降到 116。写 worker 仍有 storage 文件需要 application 桶里的仓储接口与服务，再降就要新增 application 子路径，留作下个 Sprint 的候选。
+
+**启动耗时**：`SqliteExecutor.create` 到 close，每次一个新进程，base 与 head 交替各 5 次。
+
+| 树 | 各次（ms） | 中位数 | 最大值 |
+| --- | --- | --- | --- |
+| base | 1125, 1149, 1303, 1133, 1051 | 1133 | 1303 |
+| head | 1036, 1081, 1225, 927, 1054 | 1054 | 1225 |
+
+**MA-3 测法**：TL 要求在安静的机器上重测。脚本每次运行前都等待：连续 2 分钟 CPU 负载平均 ≤ 20%、最高 ≤ 35%，并且本机没有其他会话的 vitest 进程。每次运行前后各做一次负载快照，记录 5 秒内的负载值和 CPU 占用最高的 5 个进程，同时记录退出码。默认文件并行；base 与 head 成对执行，每个 seed 内的先后顺序交替。表中为 MA-3 文件耗时（ms），完整日志在 PR 中。
+
+**MA-3 (a)**：head 上包含 `ma3-allocation.test.ts` 的默认 unit 分片是 `--shard=2/6`，共 63 个文件（FAMA-16 合入后），没有只在 head 存在的文件。清单贴在 PR 中。
+
+| 树 | shuffle:1 | :2 | :3 | 中位数 | 最大值 | 退出码 |
+| --- | --- | --- | --- | --- | --- | --- |
+| base `0d83eaa` | 5692 | 5089 | 4308 | 5089 | 5692 | 0, 0, 0 |
+| head `34f9e69` | 5063 | 5297 | 4324 | 5063 | 5297 | 0, 0, 0 |
+
+head 中位数 5063 ≤ base 5089，head 最大值 5297 ms ≤ 7 s。六次运行全绿，每次 494 个用例。运行前快照的负载平均为 5–17%，运行后为 13–27%。
+
+**MA-3 (b)**：最终 head `34f9e69` 上用 `vitest list` 重新查找，包含 MA-3 的仍是 `--shard=2/6`（63 个文件），按默认文件并行跑整个分片。
+
+| seed | MA-3（ms） | 结果 | 退出码 |
+| --- | --- | --- | --- |
+| shuffle:1 | 4930 | 494 个全绿 | 0 |
+| shuffle:2 | 5201 | 494 个全绿 | 0 |
+| shuffle:3 | 4068 | 494 个全绿 | 0 |
+
+**FAMA-17 合入后（D942）**：rebase 到 `714bb3a`，head 为 `2bdfeb6`。MA-3 所在分片从 63 个文件增至 69 个，base 与 head 的文件相同。
+
+- (a) 固定清单 69 个文件：base 中位数 5834，head 中位数 6026，head 最大值 6448。
+- (b) 最终 head：shuffle:2 两轮分别为 8169 与 7301 ms，均超过 7 s，**未达标**。
+
+改用 shuffle:2 做 base/head 成对追踪，每边 8 次：
+
+| 树 | 中位数 | 超过 7 s |
+| --- | --- | --- |
+| base | ≈6.5 s | 4/8 |
+| head | ≈7.35 s | 5/8 |
+
+两边的分布重叠。分阶段计时显示，MA-3 的耗时约等于 4 个 worker 全部就绪的时间再加约 2.5 s；就绪时间几乎全花在模块加载上。较快的一组线程在 base 与 head 上都约 2.5 s 加载完，较慢的一组在 CPU 饱和时会拖到 4–5 s，两棵树都一样。按 D942，本项 AC4 以“相对 base 无回归”判定；绝对 7 s 目标转给新的 FLAKE 条目，门槛不放宽。原始数据与分阶段计时见 PR #669。
+
+此前在 Defender/EDR 持续占用 2–3 核时测的几轮、被 Demo 静默暂停打断的一轮，都按 TL 决定作废，不计入证据。`resolve-ref.test.ts` 在负载下 base 也超时，是既有问题，已报 TL 另行登记，不在本项范围。
+**bundle**：[Bundle measure 47490929487](https://github.com/lingshf/ai-native-erp/actions/runs/47490929487) 的全部行 Δ gzip 均为 0。
 
 ## 不在范围
 

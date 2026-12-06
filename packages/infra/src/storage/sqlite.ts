@@ -2,7 +2,7 @@ import { constants } from "node:fs";
 import { lstat, open } from "node:fs/promises";
 import { isAbsolute, resolve, win32 } from "node:path";
 import Database from "better-sqlite3";
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import { inspectSchema } from "./migrations.ts";
 import { acquireDatabaseLease } from "./maintenance.ts";
 import { advanceWriteSequence, assertReconciledImport } from "./write-sequence.ts";

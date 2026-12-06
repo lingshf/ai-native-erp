@@ -3,7 +3,7 @@ import {
   queueSummarySchema,
   transferQueueSchema,
   businessPreviewSchema,
-} from "@erp/core/contracts";
+} from "@erp/core/contracts/business-events";
 import type { Connection, Row } from "./types.ts";
 import { storedJournalPlan } from "./journals.ts";
 import { decoded, json, page } from "./business-rows.ts";

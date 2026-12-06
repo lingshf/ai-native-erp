@@ -1,6 +1,6 @@
 import { DomainError, StorageError } from "@erp/core/application";
 import type { LedgerCursor } from "@erp/core/domain";
-import { ledgerCursorSchema } from "@erp/core/contracts";
+import { ledgerCursorSchema } from "@erp/core/contracts/reports";
 import type { Row } from "./types.ts";
 
 export const amount = (row: Row, name: string) => {

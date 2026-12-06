@@ -1,6 +1,6 @@
 // INV-14 count storage (design/inventory-design.md §16.1–§16.7). Counts, lines and events are
 // insert-only (027 triggers); a count's state is derived from its events by `countStateSql`.
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import type { Page } from "@erp/core/domain";
 import { signedQuantity } from "./inventory-page.ts";
 import { type InventoryMovement, inventoryMovementRow } from "./inventory-rows.ts";

@@ -1,5 +1,5 @@
-import { StorageError } from "@erp/core/application";
-import { tradeConfigSchema } from "@erp/core/contracts";
+import { StorageError } from "@erp/core/application/storage";
+import { tradeConfigSchema } from "@erp/core/contracts/trade-master";
 import { addTradeDays, checkedTradePercent, type TradeConfig } from "@erp/core/domain";
 import { fxRevaluationObjects } from "./fx-unrealized-storage-migration.ts";
 import { migrationFile } from "./migration-files.ts";

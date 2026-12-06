@@ -1,5 +1,5 @@
 import { StorageError, type JournalRepository } from "@erp/core/application";
-import { journalDraftSchema } from "@erp/core/contracts";
+import { journalDraftSchema } from "@erp/core/contracts/journals";
 import { journalDates } from "@erp/core/domain";
 import { json } from "./journal-rows.ts";
 import type { Connection } from "./types.ts";
