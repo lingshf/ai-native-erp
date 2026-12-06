@@ -39,6 +39,14 @@ beforeEach(async () => {
     testGate: gate.buffer as SharedArrayBuffer,
   });
   await executor.execute("masterData", "initialize", [2026]);
+  // FLAKE-14: readers load their services in the background after `ready`; two concurrent
+  // light reads reach both readers, so the cases below time lane scheduling, not loading.
+  const page = [{ limit: 1 }] as const;
+  await Promise.all([
+    executor.execute("masterData", "companies", page),
+    executor.execute("masterData", "companies", page),
+  ]);
+  events.length = 0;
   api = await createApi({
     environment: { ERP_PORT: "0" },
     allowPortZero: true,
