@@ -22,6 +22,17 @@ const { chromium } = createRequire(join(process.cwd(), "package.json"))("playwri
 const [base, out] = process.argv.slice(2);
 if (!base || !out) throw new Error("usage: capture-v0.29.0.mjs <address> <outDir>");
 const WIDTH = 1440;
+
+// Result cells bound by side (book / bank) and by row x column, never pooled: the adjusted-balance cell of each statement side.
+const BOOK_ADJUSTED = ".bank-reconciliation-book tr.bank-reconciliation-adjusted td.num";
+const BANK_ADJUSTED = ".bank-reconciliation-bank tr.bank-reconciliation-adjusted td.num";
+// MA-8 table rows: 3 = cost of units completed, 5 = ending work in process; columns: 2 = weighted average, 3 = FIFO (completed cost is its details summary).
+const MA8 = "table.process-costing-table tbody";
+const MA8_WA_COMPLETED = `${MA8} tr:nth-child(3) td:nth-child(2)`;
+const MA8_FIFO_COMPLETED = `${MA8} tr:nth-child(3) td:nth-child(3) summary`;
+const MA8_WA_ENDING = `${MA8} tr:nth-child(5) td:nth-child(2)`;
+const MA8_FIFO_ENDING = `${MA8} tr:nth-child(5) td:nth-child(3)`;
+
 const HEIGHT = 900;
 const WAIT_MS = 30_000;
 const COMBOS = [
@@ -319,20 +330,20 @@ async function must_ratios(page, combo, when) {
   must(await ratiosShown(page, combo), `FA-5 ratio tables not showing 34.94 / 20.14% ${when}`);
 }
 
-/** True only if every expected value is shown in a result cell that lies fully inside the viewport and is the topmost element at its centre (the AI panel does not cover it). */
-function resultCellsShown(page, { cells, expected }) {
-  return page.evaluate(({ cells, expected }) => {
-    const found = [...document.querySelectorAll(cells)].map((el) => {
-      const r = el.getBoundingClientRect();
-      const inside = r.width > 0 && r.height > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
-      const top = inside ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
-      return { text: el.textContent.trim(), ok: inside && getComputedStyle(el).visibility !== "hidden" && !!top && el.contains(top) };
-    });
-    const pool = found.filter((c) => c.ok).map((c) => c.text);
-    return expected.every((value) => { const i = pool.findIndex((text) => text === value || (text.endsWith(value) && !/[\d,.]/u.test(text.charAt(text.length - value.length - 1)))); if (i < 0) return false; pool.splice(i, 1); return true; });
-  }, { cells, expected });
+/** True only if every bound cell (one selector, one expected value) exists, lies fully inside the viewport, is the topmost element at its centre (the AI panel does not cover it) and shows its value. */
+function resultCellsShown(page, { cells }) {
+  return page.evaluate((bound) => bound.every(({ selector, expected }) => {
+    const el = document.querySelector(selector);
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth)) return false;
+    if (getComputedStyle(el).visibility === "hidden") return false;
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const text = el.textContent.trim();
+    const matches = text === expected || (text.endsWith(expected) && !/[\d,.]/u.test(text.charAt(text.length - expected.length - 1)));
+    return !!top && el.contains(top) && matches;
+  }), cells);
 }
-
 /** Scene hooks for shoot: scroll the result into view, hold the condition for HOLD_MS (restart on any miss), then re-check right before and right after the capture. */
 function resultCells(page, what, spec) {
   return {
@@ -342,7 +353,13 @@ function resultCells(page, what, spec) {
       const deadline = Date.now() + WAIT_MS;
       let since = null;
       while (Date.now() < deadline) {
-        await page.locator(spec.cells).first().scrollIntoViewIfNeeded();
+        await page.evaluate((bound) => {
+          const rects = bound.map(({ selector }) => document.querySelector(selector)?.getBoundingClientRect()).filter(Boolean);
+          if (!rects.length) return;
+          const top = Math.min(...rects.map((r) => r.top));
+          const bottom = Math.max(...rects.map((r) => r.bottom));
+          scrollBy(0, (top + bottom) / 2 - innerHeight / 2);
+        }, spec.cells);
         if (await resultCellsShown(page, spec)) {
           since ??= Date.now();
           if (Date.now() - since >= HOLD_MS) return;
@@ -383,14 +400,12 @@ async function fa6BankReconciliation({ page, combo, tag }) {
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
   await shoot(page, combo, `10-fa6-bank-reconciliation-${tag}`, resultCells(page, `${tag} FA-6`, {
-    cells: "table.bank-reconciliation-statement tr.bank-reconciliation-adjusted td.num",
-    expected: ["62,000.00"],
+    cells: [{ selector: BOOK_ADJUSTED, expected: "62,000.00" }],
   }));
   // The open AI panel covers the bank-statement column at 1,440 px (shot 10 checks only the book-side cell); the companion shot shows both adjusted balances with the panel collapsed.
   await page.getByRole("button", { name: L.collapse[combo.lang], exact: true }).click();
   await shoot(page, combo, `10b-fa6-both-sides-${tag}`, { panelClosed: true, ...resultCells(page, `${tag} FA-6 panel closed`, {
-    cells: "table.bank-reconciliation-statement tr.bank-reconciliation-adjusted td.num",
-    expected: ["62,000.00", "62,000.00"],
+    cells: [{ selector: BOOK_ADJUSTED, expected: "62,000.00" }, { selector: BANK_ADJUSTED, expected: "62,000.00" }],
   }) });
 }
 
@@ -405,14 +420,17 @@ async function ma8ProcessCosting({ page, combo, tag }) {
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
   await shoot(page, combo, `11-ma8-process-costing-${tag}`, resultCells(page, `${tag} MA-8`, {
-    cells: "table.process-costing-table td.num, table.process-costing-table td.num summary",
-    expected: ["44,100.00", "10,380.00"],
+    cells: [{ selector: MA8_WA_COMPLETED, expected: "44,100.00" }, { selector: MA8_WA_ENDING, expected: "10,380.00" }],
   }));
   // The open AI panel covers the FIFO column at 1,440 px (shot 11 checks the weighted-average column); the companion shot shows both methods with the panel collapsed.
   await page.getByRole("button", { name: L.collapse[combo.lang], exact: true }).click();
   await shoot(page, combo, `11b-ma8-both-methods-${tag}`, { panelClosed: true, ...resultCells(page, `${tag} MA-8 panel closed`, {
-    cells: "table.process-costing-table td.num, table.process-costing-table td.num summary",
-    expected: ["44,100.00", "43,680.00", "10,380.00", "10,800.00"],
+    cells: [
+      { selector: MA8_WA_COMPLETED, expected: "44,100.00" },
+      { selector: MA8_FIFO_COMPLETED, expected: "43,680.00" },
+      { selector: MA8_WA_ENDING, expected: "10,380.00" },
+      { selector: MA8_FIFO_ENDING, expected: "10,800.00" },
+    ],
   }) });
 }
 
@@ -441,6 +459,19 @@ async function noLoadingStable(page, name) {
   throw new Error(`assertion failed: ${name}: loading state did not stay away for ${HOLD_MS} ms within ${WAIT_MS} ms`);
 }
 
+/** True if a demo-AI badge is fully inside the current viewport. */
+function badgeInViewport(page, combo) {
+  return page.getByText(L.badge[combo.lang]).evaluateAll(
+    (els, size) =>
+      els.some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden" &&
+          r.top >= 0 && r.left >= 0 && r.bottom <= size.h && r.right <= size.w;
+      }),
+    { w: WIDTH, h: page.viewportSize().height },
+  );
+}
+
 /** Asserts width, the stored language, theme and teaching switch and a demo-AI badge inside the viewport, then shoots. */
 async function shoot(page, combo, name, opts = {}) {
   const teaching = opts.teaching ?? true;
@@ -453,18 +484,9 @@ async function shoot(page, combo, name, opts = {}) {
   must(state.prefs.language === combo.lang, `${name}: language pref ${state.prefs.language}`);
   must(state.prefs.theme === combo.theme, `${name}: theme pref ${state.prefs.theme}`);
   must(state.prefs.teaching === teaching, `${name}: teaching pref ${state.prefs.teaching}`);
-  const badgeVisible = await page.getByText(L.badge[combo.lang]).evaluateAll(
-    (els, size) =>
-      els.some((el) => {
-        const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden" &&
-          r.top >= 0 && r.left >= 0 && r.bottom <= size.h && r.right <= size.w;
-      }),
-    { w: WIDTH, h: page.viewportSize().height },
-  );
+  const badgeVisible = await badgeInViewport(page, combo);
   // panelClosed shots (the closed-panel companion of an AI shot) must instead show no demo-AI badge at all.
-  must(opts.panelClosed ? !badgeVisible : badgeVisible, `${name}: demo-AI badge ${opts.panelClosed ? "still" : "not"} inside the viewport`);
-  const noLoading = async (when) =>
+  must(opts.panelClosed ? !badgeVisible : badgeVisible, `${name}: demo-AI badge ${opts.panelClosed ? "still" : "not"} inside the viewport`);  const noLoading = async (when) =>
     must((await page.getByText(/正在加载|Loading/u).count()) === 0, `${name}: loading state ${when}`);
   await guardedShot({
     settle: async () => {
@@ -473,6 +495,8 @@ async function shoot(page, combo, name, opts = {}) {
     },
     check: async (when) => {
       await noLoading(when);
+      const badgeNow = await badgeInViewport(page, combo);
+      must(opts.panelClosed ? !badgeNow : badgeNow, `${name}: demo-AI badge ${opts.panelClosed ? "still" : "not"} inside the viewport ${when}`);
       await opts.check?.();
     },
     capture: () => page.screenshot({ path: join(out, `${name}.png`), fullPage: false }),
