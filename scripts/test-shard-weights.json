@@ -357,6 +357,7 @@
   "packages/infra/test/scenarios/textbook/fa6-bank-reconciliation.test.ts": 3,
   "packages/web/test/bank-reconciliation.test.tsx": 5000,
   "packages/web/test/bank-reconciliation-keys.test.tsx": 6900,
+  "packages/web/test/bank-reconciliation-prefill.test.tsx": 3000,
   "packages/core/test/application/process-costing.test.ts": 300,
   "packages/core/test/application/process-costing-bounds.test.ts": 300,
   "packages/infra/test/demo-ai-process-costing.test.ts": 50,
