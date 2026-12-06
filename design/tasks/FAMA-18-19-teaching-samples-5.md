@@ -341,7 +341,11 @@
 - docs：`docs/user/teaching-samples.md` 追加 MA-9 行与样例数说明（rebase 到 FAMA-18 的改动之后）。
 - web：
   - 新 `management/SpecialOrder.tsx`、`special-order-labels.ts`、`use-special-order.ts`；
-  - `App.tsx`（只追加一项）；
+  - `App.tsx`（只追加一项）；首屏处理按 D949 预先定好：
+    - 首屏只新增四样：一行默认导出的懒加载注册 `lazy(() => import("./management/SpecialOrder.tsx"))`、一个 `NavLink`、一个 `Route`（`Suspense` 回退沿用 `master.loading`）、`ui/labels.ts` 中英各一条导航文案（短键 `shell.specialOrder`）；
+    - 页面、hook、页面文案、契约与解读文案全部留在懒加载块内；首屏不得新增 import，也不得引用 `core` 契约的值；
+    - 沿用 #680 的做法：页面默认导出；导入顺序与同组的 `ProcessCosting` 一致，使预加载列表可被 gzip 复用；
+    - 不得为凑预算缩短用户可见的导航文案、删除无障碍属性或改动其他首屏代码；超过 +150 B 即停下报 TL，不自行放宽；
   - `interpret-labels.ts`（只追加）。
   - 复用 `management/company-page.tsx` 与 `page-text.ts`，不复制。
 - 不碰：教材契约（由 FAMA-18 一并加入 `/management/special-order`，本项在其后 rebase 合并）、`ai-interpret.css` 与面板组件、其他管理会计页面与端点、迁移。
@@ -357,7 +361,7 @@
 | 5 | 演示回答引用“-3000.00”“72000.00”“221.43”（中英各一）；不挤占输入下引用“接受”与“45000.00”；教学模式关闭时无“会计原理” | 单元测试 | Linux CI | 新增 |
 | 6 | 零写入：解读一次，全表哈希与 `total_changes()` 不变 | HTTP 测试 | Linux CI | 同 4 |
 | 7 | 整合验收（见“共同规则”）：<br>• 目录严格解析 16 项、顺序正确；<br>• 管理会计用例从清单用鼠标打开 MA-9，页面显示 −3,000.00 与“拒绝”，✦ 解读引用“72000.00”；<br>• MA-9 在真实 Chrome 390 px 下：页面无横溢；利润对照表滚动容器先断言 `scrollWidth > clientWidth`，滚到最右后断言 `scrollLeft` 变大，再断言首列单元格仍可见；<br>• 两个用例各 ≤ 90 s；<br>• 慢测文件 ≤ 250 行 | HTTP 测试 + 走查慢测 | Linux CI | rebase 到 FAMA-18 之后 |
-| 8 | 打包：按下表，附 bundle-measure 结果（单项按本 PR 实际 base → head）；同时报告首屏、共用解读面板、公司页 `101dd8f` → 本 PR head 的累计增量（≤ +240 B、≤ +800 B、≤ +128 B；PANEL-01 若已合并，其面板增量另列） | bundle-measure | Linux CI | PR |
+| 8 | 打包：按下表，附 bundle-measure 结果（单项按本 PR 实际 base → head）；同时报告首屏、共用解读面板、公司页 `101dd8f` → 本 PR head 的累计增量（≤ +270 B、≤ +800 B、≤ +128 B；PANEL-01 若已合并，其面板增量另列）；首屏按 D949：单项 ≤ +150 B，并在 PR 中列出首屏新增的全部源码行，证明只有 D949 ① 允许的注册项 | bundle-measure | Linux CI | PR |
 
 ### 性能考虑
 
@@ -367,7 +371,7 @@
 
 | 项 | 预算 |
 | --- | --- |
-| 首屏（152,650 B） | ≤ +120 B（新路由一项与导航文案）；与 FAMA-18 累计 ≤ +240 B |
+| 首屏（152,650 B） | ≤ +150 B（D949：只含懒加载注册一行、导航一项、路由一项与中英导航文案各一条）；`101dd8f` → 最终 head 与 FAMA-18 累计 ≤ +270 B |
 | 受影响路由 | • 新路由 `src/management/SpecialOrder.tsx` 合计 ≤ 20,480 B；<br>• 公司页单项 ±0（不改契约）；`101dd8f` → 最终 head 累计 ≤ +128 B；<br>• 其余路由 ±0 |
 | 共用解读面板与 `InterpretButton` | `_interpret-button.js` 计入新路由合计；共用解读面板块 ≤ +400 B，与 FAMA-18 累计 ≤ +800 B |
 | 共享契约块 | 同 FAMA-18 |

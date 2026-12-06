@@ -972,11 +972,11 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md) |
 | D941 | 表 | v0.28.0 Demo 首跑失败与重跑（TL 决定，格式参照 D919）：① 首跑（c72580d，端口 4463，d… | [design/tasks/S40.md:62](tasks/S40.md)；[design/tasks/S40.md:63](tasks/S40.md) |
 | D942 | 表 | #669（FLAKE-12）AC4 改判：① AC4 改为**相对 base 判无回归**——在锁定的 base 与 h… | [design/tasks/S41.md:65](tasks/S41.md) |
-| D943 | 表 | S42 目标、顺序与范围：① 教材缺口优先：FAMA-18 坏账准备（FA-7）排第 1，FAMA-19 特殊订单决策（… | [design/tasks/S42.md:73](tasks/S42.md) |
-| D944 | 表 | FAMA-18 应收款项坏账准备（FA-7）：① 只做计算器，新路由 `/bad-debt-allowance`，导航放… | [design/tasks/S42.md:74](tasks/S42.md) |
-| D945 | 表 | FAMA-19 特殊订单决策（MA-9）：① 只做计算器，新路由 `/management/special-order`… | [design/tasks/S42.md:75](tasks/S42.md) |
-| D946 | 表 | FAMA-18..19 共同规则：沿用 D924、D938——样例各加一个文件、只追加目录与手算常数 | [design/tasks/S42.md:76](tasks/S42.md) |
-| D947 | 表 | PANEL-01 解读面板不遮挡数值列：① 视口 ≥ 1180 px 时，面板打开期间主内容右侧让出面板宽度（420 p… | [design/tasks/S42.md:77](tasks/S42.md) |
-| D948 | 表 | S42 派发与 FLAKE 排期：① 第一批 FAMA-18、PANEL-01、FLAKE-13 并行 | [design/tasks/S42.md:78](tasks/S42.md) |
-| D949 | 无 | | |
-| D950 | 表 | v0.29.0 Demo 一次性接受三项流程偏差：D681（两个工作树用本机 `npm ci`，未用 `fetch-de`… | [design/tasks/S42.md:79](tasks/S42.md) |
+| D943 | 表 | S42 目标、顺序与范围：① 教材缺口优先：FAMA-18 坏账准备（FA-7）排第 1，FAMA-19 特殊订单决策（… | [design/tasks/S42.md:73](tasks/S42.md)；[design/tasks/S42.md:73](tasks/S42.md)；[design/tasks/S42.md:73](tasks/S42.md) |
+| D944 | 表 | FAMA-18 应收款项坏账准备（FA-7）：① 只做计算器，新路由 `/bad-debt-allowance`，导航放… | [design/tasks/S42.md:74](tasks/S42.md)；[design/tasks/S42.md:74](tasks/S42.md)；[design/tasks/S42.md:74](tasks/S42.md) |
+| D945 | 表 | FAMA-19 特殊订单决策（MA-9）：① 只做计算器，新路由 `/management/special-order`… | [design/tasks/S42.md:75](tasks/S42.md)；[design/tasks/S42.md:75](tasks/S42.md)；[design/tasks/S42.md:75](tasks/S42.md) |
+| D946 | 表 | FAMA-18..19 共同规则：沿用 D924、D938——样例各加一个文件、只追加目录与手算常数 | [design/tasks/S42.md:76](tasks/S42.md)；[design/tasks/S42.md:76](tasks/S42.md)；[design/tasks/S42.md:76](tasks/S42.md) |
+| D947 | 表 | PANEL-01 解读面板不遮挡数值列：① 视口 ≥ 1180 px 时，面板打开期间主内容右侧让出面板宽度（420 p… | [design/tasks/S42.md:77](tasks/S42.md)；[design/tasks/S42.md:77](tasks/S42.md)；[design/tasks/S42.md:77](tasks/S42.md) |
+| D948 | 表 | S42 派发与 FLAKE 排期：① 第一批 FAMA-18、PANEL-01、FLAKE-13 并行 | [design/tasks/S42.md:78](tasks/S42.md)；[design/tasks/S42.md:78](tasks/S42.md)；[design/tasks/S42.md:78](tasks/S42.md) |
+| D949 | 表 | FAMA-19 首屏预算预先核定（取代 D945 ⑧ 中的首屏一项）：① 首屏只允许新增懒加载注册一行（页面默认导出）、… | [design/tasks/S42.md:79](tasks/S42.md)；[design/tasks/S42.md:79](tasks/S42.md)；[design/tasks/S42.md:79](tasks/S42.md) |
+| D950 | 表 | v0.29.0 Demo 一次性接受三项流程偏差：D681（两个工作树用本机 `npm ci`，未用 `fetch-de`… | [design/tasks/S42.md:80](tasks/S42.md)；[design/tasks/S42.md:80](tasks/S42.md)；[design/tasks/S42.md:80](tasks/S42.md) |
