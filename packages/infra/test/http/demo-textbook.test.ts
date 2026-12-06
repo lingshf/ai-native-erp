@@ -77,6 +77,7 @@ describe("/api/v1/demo/textbook", () => {
       "MA-7",
       "FA-6",
       "MA-8",
+      "FA-7",
     ]);
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -88,7 +89,7 @@ describe("/api/v1/demo/textbook", () => {
       references: expect.any(Array),
     });
     expect(samples[0].references).toHaveLength(sample.references.length);
-    expect(samples.at(-5)).toMatchObject({
+    expect(samples.at(-6)).toMatchObject({
       id: "MA-6",
       kind: "calculator",
       route: "/management/capital-budgeting",
@@ -118,17 +119,18 @@ describe("/api/v1/demo/textbook", () => {
       ["MA-7", "/management/activity-costing"],
       ["FA-6", "/bank-reconciliation"],
       ["MA-8", "/management/process-costing"],
+      ["FA-7", "/bad-debt-allowance"],
     ];
     for (const [index, [id, route]] of tail.entries())
-      expect(samples.at(index - 3)).toMatchObject({ id, kind: "calculator", route, steps: 0 });
+      expect(samples.at(index - 4)).toMatchObject({ id, kind: "calculator", route, steps: 0 });
   });
 
-  it("after generation, strictly parses all fourteen samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
+  it("after generation, strictly parses all fifteen samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
     const { call } = await startTextbookApiAt();
     const fa1 = (await call("POST", "/api/v1/demo/textbook", {})).companies[0].company.code;
     const catalogue = textbookCatalogueSchema.parse(await call("GET", "/api/v1/demo/textbook"));
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
-    expect(catalogue.samples).toHaveLength(14);
+    expect(catalogue.samples).toHaveLength(15);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
@@ -166,6 +168,16 @@ describe("/api/v1/demo/textbook", () => {
     expect(parse({ route: "/bank" })).toBe(false);
     expect(parse({ route: "/management/process" })).toBe(false);
     expect(parse({ route: "/ledger-reports", view: "cashflow" })).toBe(false);
+  });
+
+  it("accepts FA-7 and MA-9's routes together and still rejects any other (FAMA-18, D946)", () => {
+    const listed = { id: "FA-7", title: "t", month: "2026-01", kind: "calculator", steps: 0 };
+    const parse = (route: string) =>
+      textbookSampleSchema.safeParse({ ...listed, route, references: [] }).success;
+    expect(parse("/bad-debt-allowance")).toBe(true);
+    expect(parse("/management/special-order")).toBe(true);
+    expect(parse("/bad-debt")).toBe(false);
+    expect(parse("/management/special-orders")).toBe(false);
   });
 
   it("rejects a query string, a non-JSON body and a non-empty body without creating a company", async () => {

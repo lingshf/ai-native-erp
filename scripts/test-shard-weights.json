@@ -372,5 +372,12 @@
   "packages/infra/test/scenarios/textbook/fa5-ratio-analysis.test.ts": 7000,
   "packages/web/test/ledger-ratio-analysis-page.test.tsx": 3500,
   "packages/web/test/ledger-ratio-analysis.test.tsx": 1500,
-  "packages/infra/test/http/ai-interpret-layout-gui.slow.test.ts": 18000
+  "packages/infra/test/http/ai-interpret-layout-gui.slow.test.ts": 18000,
+  "packages/core/test/application/bad-debt-allowance.test.ts": 300,
+  "packages/core/test/application/bad-debt-allowance-bounds.test.ts": 300,
+  "packages/infra/test/demo-ai-bad-debt-allowance.test.ts": 50,
+  "packages/infra/test/http/ai-interpret-fa-s42.test.ts": 6000,
+  "packages/infra/test/scenarios/textbook/fa7-bad-debt-allowance.test.ts": 3,
+  "packages/web/test/bad-debt-allowance.test.tsx": 6000,
+  "packages/web/test/bad-debt-allowance-keys.test.tsx": 6000
 }

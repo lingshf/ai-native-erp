@@ -48,25 +48,9 @@ import {
   type BankReconciliationContext,
 } from "./bank-reconciliation.ts";
 import { processCostingScope, type ProcessCostingContext } from "./process-costing.ts";
+import { badDebtAllowanceScope, type BadDebtAllowanceContext } from "./bad-debt-allowance.ts";
 
-export type { CvpContext } from "./cvp.ts";
-export type { InsightContext } from "./insight.ts";
-export type { BudgetContext } from "./budget.ts";
-export type { ScenarioContext } from "./scenario.ts";
-export type { SegmentContext } from "./segment.ts";
-export type { StatementsContext } from "./statements.ts";
-export type { VarianceContext } from "./variance.ts";
-export type { AgeingContext } from "./ageing.ts";
-export type { ReconciliationContext } from "./reconciliation.ts";
-export type { TradeItemContext } from "./trade-item.ts";
-export type { CloseContext } from "./close.ts";
-export type { TaxStatementContext } from "./tax-statement.ts";
-export type { FxRevaluationContext } from "./fx-revaluation.ts";
-export type { FlexibleBudgetContext } from "./flexible-budget.ts";
-export type { CapitalBudgetContext } from "./capital-budget.ts";
-export type { ActivityCostingContext } from "./activity-costing.ts";
-export type { BankReconciliationContext } from "./bank-reconciliation.ts";
-export type { ProcessCostingContext } from "./process-costing.ts";
+export type * from "./contexts.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
 export type AiInterpretScope =
   | { readonly kind: "statements"; readonly stage: TrialStage }
@@ -86,7 +70,8 @@ export type AiInterpretScope =
   | { readonly kind: "capitalBudget"; readonly inputs: CapitalBudgetScopeInputs }
   | { readonly kind: "activityCosting"; readonly inputs: unknown }
   | { readonly kind: "bankReconciliation"; readonly inputs: unknown }
-  | { readonly kind: "processCosting"; readonly inputs: unknown };
+  | { readonly kind: "processCosting"; readonly inputs: unknown }
+  | { readonly kind: "badDebtAllowance"; readonly inputs: unknown };
 /** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
 interface CapitalBudgetScopeInputs {
   readonly initialInvestment: string;
@@ -119,7 +104,8 @@ export type AiInterpretContext =
   | CapitalBudgetContext
   | ActivityCostingContext
   | BankReconciliationContext
-  | ProcessCostingContext;
+  | ProcessCostingContext
+  | BadDebtAllowanceContext;
 
 interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
@@ -226,6 +212,7 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     maxRows: BANK_RECONCILIATION_MAX_ITEMS,
   },
   processCosting: processCostingScope,
+  badDebtAllowance: badDebtAllowanceScope,
 };
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {

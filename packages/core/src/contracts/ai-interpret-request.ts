@@ -5,19 +5,22 @@ import { bankReconciliationInputSchema } from "./bank-reconciliation.ts";
 import { capitalBudgetInputSchema } from "./capital-budgeting.ts";
 import { flexibleBudgetInputSchema } from "./flexible-budget.ts";
 import { processCostingInputSchema } from "./process-costing.ts";
+import { badDebtAllowanceInputSchema } from "./bad-debt-allowance.ts";
 
 // FAMA-12 (D911): the request the interpret route parses and OpenAPI publishes. The browser loads
 // `ai-interpret.ts` for the result schema, so the flexible budget input rule stays out of it (it
 // would join the first screen); here the light `flexibleBudget` member is swapped for the strict
 // fourteen fields of contracts/flexible-budget.ts. Every other scope is taken as it is.
 // FAMA-13 (D904) swaps the light `capitalBudget` member the same way, FAMA-15 (D923)
-// `activityCosting`, FAMA-16 (D935) `bankReconciliation` and FAMA-17 (D937) `processCosting`.
+// `activityCosting`, FAMA-16 (D935) `bankReconciliation`, FAMA-17 (D937) `processCosting` and
+// FAMA-18 (D944) `badDebtAllowance`.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
   z.strictObject({ kind: z.literal("activityCosting"), inputs: activityCostingInputSchema }),
   z.strictObject({ kind: z.literal("bankReconciliation"), inputs: bankReconciliationInputSchema }),
   z.strictObject({ kind: z.literal("processCosting"), inputs: processCostingInputSchema }),
+  z.strictObject({ kind: z.literal("badDebtAllowance"), inputs: badDebtAllowanceInputSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

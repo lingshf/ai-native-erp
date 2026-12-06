@@ -1,0 +1,100 @@
+/* FAMA-18 (D944): the bad debt allowance page. Shared looks live in components.css; this lays out
+ * the cards, the bucket table — which scrolls in its own .grid-wrap.scroll-hint and keeps the name
+ * column in view on narrow screens — the adjustment figure and the journal preview. */
+.bad-debt,
+.bad-debt-inputs,
+.bad-debt-results,
+.bad-debt-buckets {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.bad-debt-buckets {
+  gap: var(--space-2);
+}
+.bad-debt h3,
+.bad-debt h4,
+.bad-debt-principles p,
+.bad-debt-net {
+  margin: 0;
+}
+.bad-debt-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.bad-debt-existing {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+.bad-debt-table caption,
+.bad-debt-losses caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.bad-debt-table td,
+.bad-debt-table th {
+  vertical-align: top;
+}
+.bad-debt-table input {
+  inline-size: 100%;
+  min-inline-size: 12rem;
+}
+.bad-debt-table .num input,
+.bad-debt-existing input {
+  min-inline-size: 10rem;
+  text-align: end;
+}
+.bad-debt .ui-error-text {
+  display: block;
+  max-inline-size: 16rem;
+  margin-block-start: var(--space-1);
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+.bad-debt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.bad-debt-total th,
+.bad-debt-total td {
+  font-weight: 700;
+}
+.bad-debt-adjustment {
+  display: grid;
+  gap: var(--space-1);
+}
+.bad-debt-figure {
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+.bad-debt-journal,
+.bad-debt-principles {
+  display: grid;
+  gap: var(--space-2);
+}
+.bad-debt-journal dl {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+.bad-debt-journal dd {
+  margin: 0;
+}
+.bad-debt-credit {
+  padding-inline-start: var(--space-4);
+}
+@media (max-width: 599px) {
+  .bad-debt-table tr > :first-child,
+  .bad-debt-losses tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

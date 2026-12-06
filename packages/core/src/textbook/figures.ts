@@ -8,6 +8,7 @@ import type { CapitalBudgetingScenario } from "./ma6-capital-budgeting.ts";
 import type { ActivityCostingScenario } from "./ma7-activity-costing.ts";
 import type { BankReconciliationScenario } from "./fa6-bank-reconciliation.ts";
 import type { ProcessCostingScenario } from "./ma8-process-costing.ts";
+import type { BadDebtAllowanceScenario } from "./fa7-bad-debt-allowance.ts";
 import type { StandardCostScenario } from "./ma2-standard-cost.ts";
 import type { SegmentReport, SegmentScenario } from "./segment-types.ts";
 import type { TradeCycleScenario } from "./trade-types.ts";
@@ -198,5 +199,18 @@ export function ma8Figures({ expected }: ProcessCostingScenario): TextbookFigure
     fifoEndingWip: fifo.endingWip.total,
     completedDifference: difference.completed,
     endingWipDifference: difference.endingWip,
+  });
+}
+
+/** FA-7: receivables, the required allowance, this period's adjustment, net value and ratio. */
+export function fa7Figures({ expected }: BadDebtAllowanceScenario): TextbookFigure[] {
+  const { allowanceRatio } = expected;
+  return listed({
+    totalReceivables: expected.totalReceivables,
+    requiredAllowance: expected.requiredAllowance,
+    existingAllowance: expected.existingAllowance,
+    adjustment: expected.adjustment.amount,
+    netReceivables: expected.netReceivables,
+    allowanceRatio: allowanceRatio.status === "value" ? allowanceRatio.value : "—",
   });
 }

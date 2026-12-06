@@ -42,6 +42,7 @@ const domainContracts = [
   "activity-costing",
   "bank-reconciliation",
   "process-costing",
+  "bad-debt-allowance",
   "insights",
   "period-close",
   "close-checklist",

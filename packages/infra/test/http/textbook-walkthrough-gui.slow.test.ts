@@ -1,10 +1,6 @@
-// FAMA-10 (D891, D892): one walk through the textbook samples in real Chrome over a real demo-AI
-// server, starting from "generate textbook sample companies" as a student would. The financial
-// accounting case (zh, red) uses the keyboard alone; the management accounting case (en, green)
-// uses the mouse; a third case shows the ✦ answer without "accounting principles" when teaching is
-// off. No AI touchpoint writes anything (all-table hash and data_version, D859); the generation is
-// the positive control. Saving, the seven-row list and the deep links' prefills belong to
-// textbook-gui.slow.test.ts and companies-textbook-gui.slow.test.ts and are not repeated here.
+// FAMA-10 (D891, D892): the textbook samples in real Chrome over a demo-AI server: FA by keyboard
+// (zh, red), MA by mouse (en, green), ✦ without principles when teaching is off; nothing is written
+// (D859). Saving, the list and deep-link prefills: textbook-gui and companies-textbook-gui tests.
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, onTestFinished, test, vi } from "vitest";
@@ -51,12 +47,15 @@ import {
   interpretFa3,
   interpretFa4,
 } from "../support/textbook-walkthrough-keys.ts";
-import { walkFa5 } from "../support/textbook-walkthrough-fa5.ts";
-import { walkFa6 } from "../support/textbook-walkthrough-fa6.ts";
-import { walkMa5 } from "../support/textbook-walkthrough-ma5.ts";
-import { walkMa6 } from "../support/textbook-walkthrough-ma6.ts";
-import { walkMa7 } from "../support/textbook-walkthrough-ma7.ts";
-import { walkMa8 } from "../support/textbook-walkthrough-ma8.ts";
+import {
+  walkFa5,
+  walkFa6,
+  walkFa7,
+  walkMa5,
+  walkMa6,
+  walkMa7,
+  walkMa8,
+} from "../support/textbook-walkthrough-samples.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
@@ -100,7 +99,7 @@ function guard() {
   return writes;
 }
 
-test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6, FA-2 (zh, red)", async () => {
+test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6, FA-7, FA-2 (zh, red)", async () => {
   await runCase(options("walkthrough-fa", "zh", "red"), async (page, t) => {
     const writes = guard();
     await teachingOn(page, "zh", "red");
@@ -112,6 +111,7 @@ test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6,
     await interpretFa4(page, writes, { address, host: fa1, month: MONTH });
     await walkFa5(page, writes, { address, host: hosts["FA-2"], month: MONTH });
     await walkFa6(page, writes, { address, host: hosts["FA-2"] });
+    await walkFa7(page, writes, { address, host: hosts["FA-2"] });
     await fillFa2(page, t, writes, hosts["FA-2"]);
   });
 }, 90_000);
