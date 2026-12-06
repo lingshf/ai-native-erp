@@ -21,17 +21,21 @@ const UPSTREAM_REFS = [
   commitTo("refs/pull/7/head", 3, "pull head"),
 ].join("");
 
+// A git config value in double quotes, so `#` and `;` in a temp path don't start a comment.
+const quotedConfigValue = (value) => `"${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
+
 // What `git remote add origin <upstream>` writes, plus no auto-maintenance: a successful fetch
 // would otherwise start a detached `git maintenance run` that competes with the next test.
 const cloneConfig = (upstream) =>
-  `[remote "origin"]\n\turl = ${upstream.replaceAll("\\", "/")}\n` +
+  `[remote "origin"]\n\turl = ${quotedConfigValue(upstream.replaceAll("\\", "/"))}\n` +
   "\tfetch = +refs/heads/*:refs/remotes/origin/*\n[maintenance]\n\tauto = false\n";
 
 // Each git process costs 0.1-0.5 s on a loaded Windows machine (FLAKE-13), so the repositories
 // are built once per file with three git calls: an upstream holding every ref, and an empty clone
 // whose origin is that upstream. R2 only reads the upstream; only R3's own fetches write the clone.
 function buildSharedRepos() {
-  const root = mkdtempSync(join(tmpdir(), "erp-resolve-ref-"));
+  // `#` and `;` are config comment characters; R3's fetches would miss origin if the url broke.
+  const root = mkdtempSync(join(tmpdir(), "erp-resolve-ref-#;-"));
   const [upstream, clone] = [join(root, "upstream"), join(root, "clone")];
   git(root, ["init", "--quiet", upstream]);
   git(upstream, ["fast-import", "--quiet", "--export-marks=.git/marks"], UPSTREAM_REFS);
@@ -49,6 +53,8 @@ function buildSharedRepos() {
     branchSha: marks.get(":1"),
     tagSha: marks.get(":2"),
     pullSha: marks.get(":3"),
+    upstreamDir: upstream,
+    cloneDir: clone,
     upstream: resolverIn(upstream),
     clone: resolverIn(clone),
   };
@@ -59,6 +65,13 @@ beforeAll(() => {
   repos = buildSharedRepos();
 });
 afterAll(() => rmSync(repos.root, { recursive: true, force: true }));
+
+test("fixture: the clone's origin url keeps a temp path containing # and ;", () => {
+  const { upstreamDir, cloneDir } = repos;
+  assert.match(upstreamDir, /#;/);
+  const url = git(cloneDir, ["config", "--get", "remote.origin.url"]).trim();
+  assert.equal(url, upstreamDir.replaceAll("\\", "/"));
+});
 
 const refusal = (pattern) => (error) =>
   error.exitCode === EXIT_CODES.usage && pattern.test(error.message);
