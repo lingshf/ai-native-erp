@@ -78,6 +78,7 @@ describe("/api/v1/demo/textbook", () => {
       "FA-6",
       "MA-8",
       "FA-7",
+      "MA-9",
     ]);
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -89,7 +90,7 @@ describe("/api/v1/demo/textbook", () => {
       references: expect.any(Array),
     });
     expect(samples[0].references).toHaveLength(sample.references.length);
-    expect(samples.at(-6)).toMatchObject({
+    expect(samples.at(-7)).toMatchObject({
       id: "MA-6",
       kind: "calculator",
       route: "/management/capital-budgeting",
@@ -120,17 +121,18 @@ describe("/api/v1/demo/textbook", () => {
       ["FA-6", "/bank-reconciliation"],
       ["MA-8", "/management/process-costing"],
       ["FA-7", "/bad-debt-allowance"],
+      ["MA-9", "/management/special-order"],
     ];
     for (const [index, [id, route]] of tail.entries())
-      expect(samples.at(index - 4)).toMatchObject({ id, kind: "calculator", route, steps: 0 });
+      expect(samples.at(index - 5)).toMatchObject({ id, kind: "calculator", route, steps: 0 });
   });
 
-  it("after generation, strictly parses all fifteen samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
+  it("after generation, strictly parses all sixteen samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
     const { call } = await startTextbookApiAt();
     const fa1 = (await call("POST", "/api/v1/demo/textbook", {})).companies[0].company.code;
     const catalogue = textbookCatalogueSchema.parse(await call("GET", "/api/v1/demo/textbook"));
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
-    expect(catalogue.samples).toHaveLength(15);
+    expect(catalogue.samples).toHaveLength(16);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");

@@ -40,6 +40,7 @@
     "./contracts/bank-reconciliation": "./src/contracts/bank-reconciliation.ts",
     "./contracts/process-costing": "./src/contracts/process-costing.ts",
     "./contracts/bad-debt-allowance": "./src/contracts/bad-debt-allowance.ts",
+    "./contracts/special-order": "./src/contracts/special-order.ts",
     "./contracts/insights": "./src/contracts/insights.ts",
     "./contracts/period-close": "./src/contracts/period-close.ts",
     "./contracts/close-checklist": "./src/contracts/close-checklist.ts",

@@ -90,3 +90,10 @@ export {
   type BadDebtAllowanceExpectation,
   type BadDebtAllowanceScenario,
 } from "./fa7-bad-debt-allowance.ts";
+export {
+  ma9Contrasts,
+  ma9MinimumPriceLayers,
+  ma9SpecialOrder,
+  type SpecialOrderExpectation,
+  type SpecialOrderScenario,
+} from "./ma9-special-order.ts";

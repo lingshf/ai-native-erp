@@ -21,6 +21,7 @@ import {
   fa6Figures,
   ma8Figures,
   fa7Figures,
+  ma9Figures,
 } from "./figures.ts";
 import { ma1Cvp as ma1 } from "./ma1-cvp.ts";
 import { ma2StandardCost as ma2 } from "./ma2-standard-cost.ts";
@@ -32,6 +33,7 @@ import { ma7ActivityCosting as ma7 } from "./ma7-activity-costing.ts";
 import { fa6BankReconciliation as fa6 } from "./fa6-bank-reconciliation.ts";
 import { ma8ProcessCosting as ma8 } from "./ma8-process-costing.ts";
 import { fa7BadDebtAllowance as fa7 } from "./fa7-bad-debt-allowance.ts";
+import { ma9SpecialOrder as ma9 } from "./ma9-special-order.ts";
 import type { TextbookTradeStep } from "./trade-types.ts";
 import type { TextbookFigure, TextbookReference } from "./types.ts";
 
@@ -216,6 +218,7 @@ export const textbookCatalogue: readonly TextbookCatalogueEntry[] = [
     figures: ma8Figures(ma8),
   },
   { ...about(fa7), ...calculator, route: "/bad-debt-allowance", figures: fa7Figures(fa7) },
+  { ...about(ma9), ...calculator, route: "/management/special-order", figures: ma9Figures(ma9) },
 ];
 
 /** The catalogue entry named `id`, or undefined when there is no such sample. */

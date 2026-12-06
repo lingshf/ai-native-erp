@@ -1,6 +1,8 @@
 // AI-04 (D836, D852): interpret panel wording. Only the lazy panel imports this, so the first screen
 // and the report route stay within budget; the button's own two words live in interpret-button.tsx.
 // Each scope's disclosure matches its §2.1 whitelist row (D832) field for field.
+import { specialOrderInterpretLabels } from "./interpret-labels-special-order.ts";
+
 export const interpretLabels = {
   zh: {
     title: "✦ AI 解读",
@@ -111,6 +113,7 @@ export const interpretLabels = {
         detail:
           "你的追问、教学模式与界面语言；各账龄组的名称、应收余额与损失率，调整前坏账准备余额；服务端用同一函数重算的各组估计损失、应有余额、本期计提或转回、账面价值与比例。不发公司名称、科目、凭证、往来单位与账龄表。",
       },
+      specialOrder: specialOrderInterpretLabels.zh,
     },
   },
   en: {
@@ -239,6 +242,7 @@ export const interpretLabels = {
         detail:
           "Your question, the teaching flag and language; each bucket's name, receivable balance and loss rate, and the allowance before adjustment; each bucket's estimated loss, the required allowance, this period's provision or reversal, net receivables and the ratio, recomputed on the server with the page's own function. No company name, accounts, journals, parties or ageing report.",
       },
+      specialOrder: specialOrderInterpretLabels.en,
     },
   },
 } as const;
