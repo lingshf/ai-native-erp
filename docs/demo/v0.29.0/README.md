@@ -10,7 +10,7 @@
 - 目录的“打开”链接在宿主公司加载完成前会渲染成不带 `company=` 的链接（点了会落到 DEFAULT）。脚本先等生成成功状态，再等链接的 href 含 `company=` 才点击，不靠加长超时掩盖（产品缺陷另行登记）。
 - `shoot` 沿用 D941a 的钩子顺序：等加载态消失并稳定、场景检查、截图、截图后再检查，全部通过才记录；不吞错。
 - 日志里的本机路径先脱敏；证据记录完整 SHA-256、脚本 blob SHA（`git hash-object`）与运行命令。
-- Demo 对象是 v0.29.0 的发布候选提交 `fd61d3d`（#676 的 squash 提交，D21：tag 目标）上的 app。
+- Demo 对象是 v0.29.0 的 tag 目标上的 app：**#678 合并后的 main SHA**（含 PANEL-01 #679 与 hotfix #681；TL 的决定，取代原先的 `fd61d3d`，因为 `fd61d3d` 没有面板让位，22 张的完整核验在其上不成立）。下文记为 `<目标 SHA>`。
 
 ## 场景（中文 / 红色、英文 / 绿色，1440 px；共 22 张）
 
@@ -45,10 +45,10 @@
 ## 步骤（D442 窗口内如何预演与正式运行）
 
 1. 脚本合并后，向协调者申请 D442 时段与端口（记为 `<端口>`，非 4173）；冻结 `scripts/` 并记录脚本 blob SHA。
-2. 在 tag 目标 `fd61d3d` 上建 app 树，`npm ci`、`npm run build`（`assert-web-dist` 要求 dist 比 HEAD 提交新）；另备工具树（含本目录的已合并脚本；记为 `<工具树>`，一律用绝对路径）。
+2. 在 tag 目标 `<目标 SHA>`（#678 合并后的 main）上建 app 树，`npm ci`、`npm run build`（`assert-web-dist` 要求 dist 比 HEAD 提交新）；另备工具树（含本目录的已合并脚本；记为 `<工具树>`，一律用绝对路径）。
 3. **预演，开窗前**：`-SkipCapture` 演练（起应用、seed、清理）。
 4. **预演，窗口内**：先用与正式相同的 slot-run 入口干跑一次并留证（开窗、连续快照、退出码）。不通过就修脚本、重新合并，再开新窗口；干跑不是正式证据。
-5. **正式运行**：先 `Set-Location` 到 `fd61d3d` 的 **app 树**（slot-run 以调用者 cwd 为 app root；cwd 等于 `-BaseRoot` 会按 SLOT-04 直接 exit 4），再用工具树的绝对路径调用（单次、不重试、不在途中改脚本；窗口内预演与正式各用独立的 `-OutDir`）：
+5. **正式运行**：先 `Set-Location` 到 `<目标 SHA>` 的 **app 树**（slot-run 以调用者 cwd 为 app root；cwd 等于 `-BaseRoot` 会按 SLOT-04 直接 exit 4），再用工具树的绝对路径调用（单次、不重试、不在途中改脚本；窗口内预演与正式各用独立的 `-OutDir`）：
 
 ```powershell
 $env:ERP_DEMO_PORT = "<端口>"

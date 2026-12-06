@@ -8,15 +8,15 @@
 
 ## [0.29.0] - 2026-12-05
 
-> **日期 PR，尚未发布**：本节随 v0.29.0 发布候选 PR 合并；tag `v0.29.0` 与 GitHub Release 须经协调者授权后才创建，按 D21 打在本 PR 的 squash 提交上。发布后由一个“已发布”小 PR 把本横幅改成已发布（tag 对象、目标 SHA、Release 链接）。
+> **日期 PR，尚未发布**：本节随 v0.29.0 发布候选 PR 合并；tag `v0.29.0` 与 GitHub Release 须经协调者授权后才创建，按 TL 的决定（回应 #678 复审 6208061977，D21 的延伸）打在 [#678](https://github.com/lingshf/ai-native-erp/pull/678)（v0.29.0 Demo 脚本）合并后的 main squash 提交上，该提交含 PANEL-01（[#679](https://github.com/lingshf/ai-native-erp/pull/679)）与 hotfix（[#681](https://github.com/lingshf/ai-native-erp/pull/681)），不再是 RC 提交 `fd61d3d`。发布后由一个“已发布”小 PR 把本横幅改成已发布（tag 对象、目标 SHA、Release 链接）。
 >
 > **版本号**：minor（0.28.0 → 0.29.0）：Sprint S41 的新功能，**含面向调用方的不兼容变更**（见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.28.0 的 tag 目标 `c72580d615f7d41faa80c2fce614c3893ee58091`。
 >
-> **产品代码范围终点（基线）**固定为 40 位 SHA `101dd8f80959191444928d6826a70e8ea700ab5a`（[#669](https://github.com/lingshf/ai-native-erp/pull/669)，FLAKE-12；该提交的 main Full [47591849657](https://github.com/lingshf/ai-native-erp/actions/runs/47591849657) 为绿）。`git log --first-parent --oneline c72580d..101dd8f` 输出 8 个提交：#667（S41 任务书）、#668 与 #672（v0.28.0 Demo 脚本修复，只改文档）、#671 与 #673（v0.28.0 Demo 证据与“已发布”横幅，只改文档）、#670、#674、#669（三项产品改动）。本发布候选 PR 的 head 另行记录，与基线不同。
+> **产品代码范围终点（基线）**固定为 40 位 SHA `b5cb8069137c50218bf5cf24c0a74084b57660f9`（[#681](https://github.com/lingshf/ai-native-erp/pull/681)，hotfix；该提交的 main Full [47602010980](https://github.com/lingshf/ai-native-erp/actions/runs/47602010980) 为绿）。此前的基线是 `101dd8f`（[#669](https://github.com/lingshf/ai-native-erp/pull/669)，FLAKE-12），因 PANEL-01 的面板让位和顶栏收缩是用户可见修复，TL 把终点移到 #681。`git log --first-parent --oneline c72580d..b5cb806` 输出 13 个提交：文档提交 #667（S41 任务书）、#668、#672、#671、#673（v0.28.0 Demo 与横幅）、#675（S40 回顾）、#677（S42 任务书）、#676（本版发布候选）；产品提交 #670、#674、#669、#679、#681。Demo 脚本 PR #678 合并后只增加文档。
 >
-> **版本差异（D483）**：v0.28.0 到基线 `101dd8f` 的两点、三点对比都是 162 个文件（其中 `packages/` 105 个，`scripts/` 2 个，`design/` 19 个，`docs/` 35 个，`CHANGELOG.md` 1 个；`git diff --name-only v0.28.0 101dd8f`）；合并基是 v0.28.0 的 tag 目标 `c72580d`。发布后的 [v0.28.0..v0.29.0](https://github.com/lingshf/ai-native-erp/compare/v0.28.0..v0.29.0) 与 [v0.28.0...v0.29.0](https://github.com/lingshf/ai-native-erp/compare/v0.28.0...v0.29.0) 的文件数以发布后核验为准，包含本 PR 的文件。
+> **版本差异（D483）**：两点、三点对比的文件数以 tag 之后核验为准（旧的 `c72580d..101dd8f` 的 162 个文件已不含 #679、#681，不再沿用）；合并基是 v0.28.0 的 tag 目标 `c72580d`。发布后的 [v0.28.0..v0.29.0](https://github.com/lingshf/ai-native-erp/compare/v0.28.0..v0.29.0) 与 [v0.28.0...v0.29.0](https://github.com/lingshf/ai-native-erp/compare/v0.28.0...v0.29.0) 在 tag 之前无法访问。
 >
-> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status c72580d 101dd8f -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package.json`、`package-lock.json` 无改动；`packages/core/package.json` 只增加 2 个 `exports` 子路径。已 migrate 到 035 的账套无需操作。
+> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status c72580d b5cb806 -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package.json`、`package-lock.json` 无改动；`packages/core/package.json` 只增加 2 个 `exports` 子路径。已 migrate 到 035 的账套无需操作。
 
 ### Added（用户可见）
 
@@ -33,7 +33,8 @@
 
 ### Fixed
 
-- 无用户可见的缺陷修复。
+- **AI 解读面板不再盖住数值列**（PANEL-01，D947，[#679](https://github.com/lingshf/ai-native-erp/pull/679)）：视口 ≥ 1,180 px 时，打开 ✦ AI 解读面板后主内容让出面板的 420 px，FA-5 比率表和 MA-8 对照表的数值列在面板左侧完整可见；收起面板即恢复原宽度。< 1,180 px（1,179 / 1,024 / 390）保持原样，面板覆盖内容，Esc 与“收起”仍把焦点还给 ✦。只改版面，无数据、无契约变化。
+- **顶栏的“当前公司”下拉框可收缩**（[#681](https://github.com/lingshf/ai-native-erp/pull/681)，PANEL-01 的 hotfix）：所有宽度下都允许它收缩，长公司名由下拉框自行截断，标签不换行。原先英文界面在 Linux 字体下 1,440 px 会让顶栏溢出视口 23 px（“Show teaching explanations” 被挤出），该问题早已存在，由 PANEL-01 新增的页面溢出断言首次抓到。
 
 ### 已知限制
 
@@ -46,7 +47,7 @@
 - **`ai-interpret`**（#670、#674）：请求新增两个范围 `bankReconciliation` 与 `processCosting`（各只含 `inputs`，服务端重算，多余字段返回 400）。旧客户端遇到未知范围按“不支持”处理。
 - **`demo-textbook`**（#670）：样例的 `view` 字段由只允许 `"ratios"` 改为 `"ratios"` 或 `"cash-flow"`；路由枚举新增 `/bank-reconciliation` 与 `/management/process-costing`；目录由 12 行增至 14 行（若契约测试按 12 行断言须更新）；FA-3、FA-4 的 `route` 由 `/reports` 变为 `/ledger-reports` 并带 `view=cash-flow`。
 - **包导出**：`@erp/core` 新增 `./contracts/bank-reconciliation` 与 `./contracts/process-costing`。FLAKE-12 没有改 `core/package.json` 与边界检查；它让 worker 线程用已有的子路径，所以直接导入 contracts 总入口的外部代码不受影响，但 worker 线程不再经总入口加载（对外无行为变化）。
-- **没有数据库迁移，没有依赖变化**，已有账套无需操作。证据：`git diff --stat c72580d 101dd8f -- packages/core/src/contracts packages/core/package.json` 核对契约与导出。
+- **没有数据库迁移，没有依赖变化**，已有账套无需操作。证据：`git diff --stat c72580d b5cb806 -- packages/core/src/contracts packages/core/package.json` 核对契约与导出。
 
 ### 测量（取自各 PR 正文，发布准备时没有重新测量；不同 base 的数字不可相加）
 
@@ -56,13 +57,15 @@ Linux `bundle-measure`，masked gzip-9；“预算”是 PR 正文所写限额�
 | --- | --- | --- | --- | --- |
 | FA-6 首屏 | +111 B | ≤ +120 B | #670 | c45cddc → b1623be，run 47490632054 |
 | FA-6 新路由 | 16,253 B | ≤ 20,480 B | #670 | c45cddc → b1623be，run 47490632054 |
-| FA-6 / MA-8 新路由在 101dd8f 上的绝对值 | 16,291 B / 17,493 B | ≤ 20,480 B | S42 规划重测 | 101dd8f，Bundle measure run 47596614129（base 与 head 都是 101dd8f，各路由 Δ 为 0 只是自比较，只取绝对值） |
+| FA-6 / MA-8 新路由在 101dd8f 上的绝对值（PANEL-01 之前） | 16,291 B / 17,493 B | ≤ 20,480 B | S42 规划重测 | 101dd8f，Bundle measure run 47596614129（base 与 head 都是 101dd8f，各路由 Δ 为 0 只是自比较，只取绝对值） |
 | FA-6 公司页 / 解读面板 | +42 B / +185 B | ≤ +128 B / ≤ +400 B | #670 | c45cddc → b1623be，run 47490632054 |
 | MA-8 首屏 | +95 B | ≤ +120 B | #674（FAMA-17 单独） | 8bc9a70 → 67d5788，run 47499271319 |
 | MA-8 新路由 | 17,493 B（chunk 7,270 + CSS 579） | ≤ 20,480 B | #674 | 同上 |
 | MA-8 解读面板 | +245 B | ≤ +400 B | #674 | 同上 |
 | FA-6 与 MA-8 累计：首屏 / 解读面板 / 公司页 | +206 B / +430 B / +42 B | ≤ +240 B / ≤ +800 B / ≤ +128 B | #674 | e975f01 → 67d5788，run 47499300836 |
 | FLAKE-12 各路由 gzip 变化 | 0 | 无 | #669 | 2274d3a → 5628a02，run 47502805944（只含 FLAKE-12，不含 MA-8） |
+
+PANEL-01 的 CSS 打包增量（#679 正文：base 5f61f51 → head cff21aa，run 47598948870）和 #681 的改动没有在本版重新测量，不列数字，见 #679 正文的表。
 
 FLAKE-12 的 worker 模块文件数和启动耗时只见于 #669 正文自报，没有绑定确切测量修订和回执，本版不列具体数字，也不构成承诺。启动耗时的测量方式是同一机器、每次新进程，base 与 head 各 5 次交替，每次在该进程中测 `SqliteExecutor.create` → close。
 
