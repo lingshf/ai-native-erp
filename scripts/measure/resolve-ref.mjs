@@ -35,10 +35,28 @@ export function runGit(args, cwd = process.cwd()) {
 const peelToCommit = (git, sha) =>
   git(["rev-parse", "--verify", "--quiet", "--end-of-options", `${sha}^{commit}`]);
 
-// Exactly this fully qualified ref (no shorthand lookup), peeled to its commit.
-function refCommit(git, fullRef) {
-  const sha = git(["show-ref", "--verify", "--hash", "--end-of-options", fullRef]);
-  return sha !== undefined && FULL_SHA.test(sha) ? peelToCommit(git, sha) : undefined;
+// The object, type and (for an annotated tag) peeled object of each ref, in one git call.
+const REF_FORMAT = "%(refname) %(objecttype) %(objectname) %(*objecttype) %(*objectname)";
+
+// Peels one for-each-ref line to its commit; nested tags or non-commits fall back to git.
+function lineCommit(git, [, type, sha, peeledType, peeledSha]) {
+  if (!FULL_SHA.test(sha)) return undefined;
+  if (type === "commit") return sha;
+  if (peeledType === "commit") return peeledSha;
+  return peelToCommit(git, sha);
+}
+
+// Exactly these fully qualified refs (no shorthand lookup), each peeled to its commit, in order.
+// for-each-ref also matches a pattern as a prefix up to "/", so only exact names are kept.
+function refCommits(git, fullRefs) {
+  const out = git(["for-each-ref", `--format=${REF_FORMAT}`, "--end-of-options", ...fullRefs]);
+  const lines = new Map(
+    (out ?? "")
+      .split("\n")
+      .map((line) => line.split(" "))
+      .map((fields) => [fields[0], fields]),
+  );
+  return fullRefs.map((ref) => (lines.has(ref) ? lineCommit(git, lines.get(ref)) : undefined));
 }
 
 // Every commit whose SHA starts with the (abbreviated) hex ref.
@@ -50,10 +68,9 @@ function shaCommits(git, ref) {
 
 // refs/... is taken as given; a short name may be a remote branch, a tag or a SHA prefix.
 function localCandidates(git, ref) {
-  if (ref.startsWith("refs/")) return [refCommit(git, ref)];
+  if (ref.startsWith("refs/")) return refCommits(git, [ref]);
   return [
-    refCommit(git, `refs/remotes/${REMOTE}/${ref}`),
-    refCommit(git, `refs/tags/${ref}`),
+    ...refCommits(git, [`refs/remotes/${REMOTE}/${ref}`, `refs/tags/${ref}`]),
     ...shaCommits(git, ref),
   ];
 }
