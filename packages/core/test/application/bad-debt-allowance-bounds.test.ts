@@ -13,9 +13,12 @@ const badDebtBounds = [
   ["balance", "0", "-0.01", "invalid_decimal"],
   ["balance", "12.25", "12.255", "invalid_decimal"],
   ["rate", "100.00", "100.01", "too_large"],
+  ["rate", "0", "-0.01", "invalid_decimal"],
   ["rate", "0.01", "0.001", "invalid_decimal"],
   ["existingAllowance", "-1000000000000.00", "-1000000000000.01", "too_large"],
   ["existingAllowance", "1000000000000", "1000000000000.01", "too_large"],
+  // 39 code points but 41 UTF-16 units: only a count of units refuses it.
+  ["label", `${"天".repeat(38)}😀`, `${"天".repeat(39)}😀`, "invalid_label"],
 ] as const;
 
 const withField = (field: (typeof badDebtBounds)[number][0], value: string) =>
@@ -40,10 +43,9 @@ describe("FA-7 field bounds (unit layer)", () => {
     expect(badDebtAllowanceFieldIssue("balance", text)).toBe("invalid_decimal");
   });
 
-  it("takes a name of 40 UTF-16 units, spaces kept, and refuses 41 or a blank one", () => {
+  it("keeps spaces in a name of 40 units and refuses 41 or a blank one", () => {
     expect(badDebtAllowanceFieldIssue("label", " 逾期".padEnd(40, "天"))).toBeUndefined();
     expect(badDebtAllowanceFieldIssue("label", "a".repeat(41))).toBe("invalid_label");
-    expect(badDebtAllowanceFieldIssue("label", "😀".repeat(21))).toBe("invalid_label");
     expect(badDebtAllowanceFieldIssue("label", "   ")).toBe("invalid_label");
   });
 

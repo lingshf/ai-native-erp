@@ -142,9 +142,13 @@ it.each([
   ["balance ≥ 0", inBucket("balance", "0"), inBucket("balance", "-0.01")],
   ["balance places", inBucket("balance", "12.25"), inBucket("balance", "12.255")],
   ["rate", inBucket("rate", "100.00"), inBucket("rate", "100.01")],
+  ["rate ≥ 0", inBucket("rate", "0"), inBucket("rate", "-0.01")],
   ["rate places", inBucket("rate", "0.01"), inBucket("rate", "0.001")],
   ["existing", existing("-1000000000000.00"), existing("-1000000000000.01")],
-  ["label", inBucket("label", "天".repeat(40)), inBucket("label", " ")],
+  ["existing > 0", existing("1000000000000.00"), existing("1000000000000.01")],
+  // 41 UTF-16 units in 40 code points: the bound counts units.
+  ["label", inBucket("label", `${"天".repeat(38)}😀`), inBucket("label", `${"天".repeat(39)}😀`)],
+  ["blank label", inBucket("label", "天".repeat(40)), inBucket("label", " ")],
 ])("badDebtAllowance %s: N answers, N+1 is a 400 (D900)", async (_name, at, past) => {
   const { target, adapter } = await start();
   expect(await askInterpret(target, at)).toMatchObject({ status: "answer" });

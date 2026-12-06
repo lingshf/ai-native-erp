@@ -1,26 +1,35 @@
 import type { BadDebtAllowanceInputs } from "./bad-debt-allowance.ts";
-import {
-  ZERO,
-  compare,
-  decimal,
-  div,
-  isZero,
-  money,
-  mul,
-  sub,
-  sum,
-  type Ratio,
-} from "./process-costing-ratio.ts";
+import { fixed, roundedUnits } from "./exact-decimal.ts";
 
 // FAMA-18 (D944 ④–⑥): the exact layer of FA-7 and the one rounding step of each shown figure. The
 // allowance is the sum of the exact losses, so it may differ from the sum of the shown losses.
+// Every figure but the ratio is a decimal: n over a power of ten, so sums only align the scales.
+// It needs only exact-decimal, the rounding chunk every teaching route already shares; borrowing
+// MA-8's ratio helpers would split them out of MA-8's route (D695).
 
-const HUNDRED: Ratio = { n: 100n, d: 1n };
+/** An exact value `n / d`; `d` is positive, and a power of ten except in `allowanceRatio`. */
+export interface Ratio {
+  readonly n: bigint;
+  readonly d: bigint;
+}
+
+const ZERO: Ratio = { n: 0n, d: 1n };
 
 /** A well-formed decimal string that may carry a minus sign, exactly. */
-const signed = (value: string): Ratio =>
-  value.startsWith("-") ? sub(ZERO, decimal(value.slice(1))) : decimal(value);
+function decimal(value: string): Ratio {
+  const [integer = "0", fraction = ""] = value.split(".");
+  return { n: BigInt(integer + fraction), d: 10n ** BigInt(fraction.length) };
+}
 
+/** `a + sign × b` over the larger of two powers of ten. */
+function plus(a: Ratio, b: Ratio, sign = 1n): Ratio {
+  const d = a.d >= b.d ? a.d : b.d;
+  return { n: a.n * (d / a.d) + sign * b.n * (d / b.d), d };
+}
+const sub = (a: Ratio, b: Ratio) => plus(a, b, -1n);
+const sum = (values: readonly Ratio[]) => values.reduce((total, value) => plus(total, value), ZERO);
+/** Two places, rounded half away from zero, no separators. */
+const money = (a: Ratio) => fixed(roundedUnits(a.n * 100n, a.d), 2);
 export interface BadDebtAllowanceExact {
   /** Each bucket's balance × rate ÷ 100, in the order given. */
   readonly losses: readonly Ratio[];
@@ -37,12 +46,13 @@ export interface BadDebtAllowanceExact {
 /** The exact figures of well-formed inputs; nothing is rounded here (D904 ①). */
 export function badDebtAllowanceExact(inputs: BadDebtAllowanceInputs): BadDebtAllowanceExact {
   const balances = inputs.buckets.map(({ balance }) => decimal(balance));
-  const losses = inputs.buckets.map((bucket, index) =>
-    div(mul(balances[index] ?? ZERO, decimal(bucket.rate)), HUNDRED),
-  );
-  const totalReceivables = sum(...balances);
-  const requiredAllowance = sum(...losses);
-  const existingAllowance = signed(inputs.existingAllowance);
+  const losses = inputs.buckets.map((bucket, index) => {
+    const [balance, rate] = [balances[index] ?? ZERO, decimal(bucket.rate)];
+    return { n: balance.n * rate.n, d: balance.d * rate.d * 100n };
+  });
+  const totalReceivables = sum(balances);
+  const requiredAllowance = sum(losses);
+  const existingAllowance = decimal(inputs.existingAllowance);
   return {
     losses,
     totalReceivables,
@@ -50,9 +60,13 @@ export function badDebtAllowanceExact(inputs: BadDebtAllowanceInputs): BadDebtAl
     existingAllowance,
     adjustment: sub(requiredAllowance, existingAllowance),
     netReceivables: sub(totalReceivables, requiredAllowance),
-    allowanceRatio: isZero(totalReceivables)
-      ? undefined
-      : mul(div(requiredAllowance, totalReceivables), HUNDRED),
+    allowanceRatio:
+      totalReceivables.n === 0n
+        ? undefined
+        : {
+            n: requiredAllowance.n * totalReceivables.d * 100n,
+            d: requiredAllowance.d * totalReceivables.n,
+          },
   };
 }
 
@@ -83,10 +97,10 @@ export interface BadDebtAllowanceFigures {
 }
 
 function adjustmentOf(adjustment: Ratio): BadDebtAdjustment {
-  const sign = compare(adjustment, ZERO);
-  if (sign === 0) return { direction: "none", amount: money(ZERO) };
-  if (sign > 0) return { direction: "provision", amount: money(adjustment) };
-  return { direction: "reversal", amount: money(sub(ZERO, adjustment)) };
+  const sign = adjustment.n;
+  if (sign === 0n) return { direction: "none", amount: money(ZERO) };
+  if (sign > 0n) return { direction: "provision", amount: money(adjustment) };
+  return { direction: "reversal", amount: money({ n: -adjustment.n, d: adjustment.d }) };
 }
 
 /** Every figure of FA-7, each rounded once to two places, half away from zero. */

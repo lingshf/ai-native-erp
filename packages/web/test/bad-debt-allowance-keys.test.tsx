@@ -52,6 +52,7 @@ const bounds: readonly (readonly [BadDebtAllowanceField, string, string, string]
   ["balance", "0", "-0.01", "请输入不小于 0、最多 2 位小数的数字。"],
   ["balance", "12.25", "12.255", "请输入不小于 0、最多 2 位小数的数字。"],
   ["rate", "100.00", "100.01", "不能超过 100。"],
+  ["rate", "0", "-0.01", "请输入不小于 0、最多 2 位小数的数字。"],
   ["rate", "0.01", "0.001", "请输入不小于 0、最多 2 位小数的数字。"],
   [
     "existingAllowance",
@@ -59,7 +60,14 @@ const bounds: readonly (readonly [BadDebtAllowanceField, string, string, string]
     "-1000000000000.01",
     "超出上限（绝对值不超过 1,000,000,000,000）。",
   ],
-  ["label", "天".repeat(40), "天".repeat(41), "名称填 1–40 个字，不能全是空格。"],
+  [
+    "existingAllowance",
+    "1000000000000.00",
+    "1000000000000.01",
+    "超出上限（绝对值不超过 1,000,000,000,000）。",
+  ],
+  // 41 UTF-16 units in 40 code points: the bound counts units.
+  ["label", `${"天".repeat(38)}😀`, `${"天".repeat(39)}😀`, "名称填 1–40 个字，不能全是空格。"],
 ];
 
 describe("bad debt allowance field bounds (FAMA-18)", () => {
