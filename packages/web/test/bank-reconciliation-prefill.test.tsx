@@ -13,6 +13,7 @@ import { serve } from "./cvp-stub.ts";
 beforeEach(() => at("?sample=FA-6"));
 afterEach(() => {
   cleanup();
+  vi.doUnmock("../src/bank/BankReconciliation.tsx");
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   window.localStorage.clear();
@@ -73,6 +74,33 @@ function addOnFirstUse(way: Way) {
   });
 }
 
+/**
+ * A fresh App whose bank page chunk has not arrived yet; `arrive` delivers it later, outside any
+ * act, so the page mounts in a scheduler task of its own, as a chunk fetched over the network does.
+ */
+async function withPendingPage() {
+  let arrive = () => {};
+  const arrived = new Promise<void>((resolve) => (arrive = resolve));
+  vi.resetModules();
+  vi.doMock("../src/bank/BankReconciliation.tsx", async (load) => {
+    await arrived;
+    return load();
+  });
+  return { App: (await import("../src/App.tsx")).App, arrive };
+}
+
+/**
+ * Resolves once the app's companies request has answered and React Query has told its readers,
+ * which it does in a task of its own; until then that answer, not the page, would mount the page.
+ */
+async function companiesKnown() {
+  const companies = () =>
+    vi.mocked(fetch).mock.calls.findIndex(([path]) => String(path).startsWith("/api/v1/companies"));
+  await vi.waitFor(() => expect(companies()).toBeGreaterThanOrEqual(0));
+  await vi.mocked(fetch).mock.results[companies()]?.value;
+  await new Promise((resolve) => setTimeout(resolve));
+}
+
 /** Both balances and every row of the four tables are FA-6's; `extra` blank rows follow its rows. */
 function expectSample(values: ReturnType<typeof snapshot>, extra: number) {
   for (const balance of ["bookBalance", "bankBalance"] as const)
@@ -114,6 +142,21 @@ describe("bank reconciliation deep link against an early add (FLAKE-15)", () => 
     openSample(true);
     const added = addOnFirstUse(way);
     render(<App />);
+    expectSample(await added, 0);
+    await leftAddress();
+    expect(document.activeElement).toBe(input(memo(3)));
+    expectSample(snapshot(), 1);
+  });
+
+  // D953 (#687 follow-up): the page's chunk came after the first render, and the add landed after the
+  // commit that mounted the page but before its effects; the mount effect took the new row's focus.
+  it.each(ways)("focuses row 3 when %s adds before a late page's first effects", async (_, way) => {
+    const late = await withPendingPage();
+    openSample(true);
+    const added = addOnFirstUse(way);
+    render(<late.App />);
+    await companiesKnown();
+    late.arrive();
     expectSample(await added, 0);
     await leftAddress();
     expect(document.activeElement).toBe(input(memo(3)));
