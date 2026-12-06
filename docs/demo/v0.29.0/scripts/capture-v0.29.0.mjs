@@ -56,6 +56,7 @@ const L = {
   solvency: { zh: "偿债能力", en: "Solvency" },
   profitability: { zh: "盈利能力", en: "Profitability" },
   fa6Results: { zh: "调节结果", en: "Reconciliation statement" },
+  collapse: { zh: "收起", en: "Collapse" },
   fa6Balanced: { zh: "已平衡", en: "Balanced" },
   explain6Bank: { zh: "让 AI 解读这张调节表", en: "Ask AI to interpret this reconciliation" },
   ma8Results: { zh: "两种方法对照", en: "Comparison of the two methods" },
@@ -125,12 +126,25 @@ async function generate(page, combo) {
   await button.click();
   const table = page.getByRole("table", { name: L.catalogue[combo.lang] });
   await table.locator("tbody tr").first().waitFor();
+  // The catalogue renders before the generated company exists; its links point at DEFAULT until the success status (listing MA-4) appears.
+  await page.getByRole("status").filter({ hasText: /MA-4/u }).first().waitFor();
   return table;
+}
+
+/** Click a catalogue "open" link only once its href carries company= (the link renders before the host company loads and would land on DEFAULT). */
+async function openSample(page, combo, id) {
+  const link = page.getByRole("link", { name: `${L.open[combo.lang]} ${id}`, exact: true });
+  await link.waitFor();
+  const deadline = Date.now() + WAIT_MS;
+  while (!/[?&]company=/u.test((await link.getAttribute("href")) ?? "")) {
+    must(Date.now() < deadline, `${id} open link never got company= in its href`);
+    await page.waitForTimeout(100);
+  }
+  await link.click();
 }
 
 async function catalogueFourteen({ page, combo, tag }) {
   const table = await generate(page, combo);
-  await page.getByRole("status").filter({ hasText: /MA-4/u }).first().waitFor();
   const rows = await table.locator("tbody tr").count();
   log.push({ step: `${tag} catalogue rows`, rows });
   must(rows === 14, `${tag} catalogue rows ${rows}, expected 14`);
@@ -177,7 +191,7 @@ async function capitalBudgeting({ page, combo, tag }) {
 
 async function fa4Indirect({ page, combo, tag }) {
   await generate(page, combo);
-  await page.getByRole("link", { name: `${L.open[combo.lang]} FA-4`, exact: true }).click();
+  await openSample(page, combo, "FA-4");
   await page.getByRole("link", { name: L.ledgerNav[combo.lang], exact: true }).click();
   for (const [label, value] of [
     [L.period[combo.lang], MONTH],
@@ -252,7 +266,7 @@ async function focusAnswer({ page, combo, tag }) {
 // so the period is set to 2026-01. FA-5 numbers: current ratio 34.94, debt ratio 2.86%, ROE 20.14%.
 async function fa5Ratios({ page, combo, tag }) {
   await generate(page, combo);
-  await page.getByRole("link", { name: `${L.open[combo.lang]} FA-5`, exact: true }).click();
+  await openSample(page, combo, "FA-5");
   await page.getByLabel(L.period[combo.lang], { exact: true }).selectOption(MONTH);
   await page.getByRole("table", { name: new RegExp(L.solvency[combo.lang], "u") }).first().waitFor();
   // The ratio tables render after the period change; wait for the numbers instead of reading the page once (en run 1 raced).
@@ -305,6 +319,42 @@ async function must_ratios(page, combo, when) {
   must(await ratiosShown(page, combo), `FA-5 ratio tables not showing 34.94 / 20.14% ${when}`);
 }
 
+/** True only if every expected value is shown in a result cell that lies fully inside the viewport and is the topmost element at its centre (the AI panel does not cover it). */
+function resultCellsShown(page, { cells, expected }) {
+  return page.evaluate(({ cells, expected }) => {
+    const found = [...document.querySelectorAll(cells)].map((el) => {
+      const r = el.getBoundingClientRect();
+      const inside = r.width > 0 && r.height > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
+      const top = inside ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+      return { text: el.textContent.trim(), ok: inside && getComputedStyle(el).visibility !== "hidden" && !!top && el.contains(top) };
+    });
+    const pool = found.filter((c) => c.ok).map((c) => c.text);
+    return expected.every((value) => { const i = pool.findIndex((text) => text === value || (text.endsWith(value) && !/[\d,.]/u.test(text.charAt(text.length - value.length - 1)))); if (i < 0) return false; pool.splice(i, 1); return true; });
+  }, { cells, expected });
+}
+
+/** Scene hooks for shoot: scroll the result into view, hold the condition for HOLD_MS (restart on any miss), then re-check right before and right after the capture. */
+function resultCells(page, what, spec) {
+  return {
+    keepScroll: true,
+    settle: async () => {
+      const HOLD_MS = 2_000;
+      const deadline = Date.now() + WAIT_MS;
+      let since = null;
+      while (Date.now() < deadline) {
+        await page.locator(spec.cells).first().scrollIntoViewIfNeeded();
+        if (await resultCellsShown(page, spec)) {
+          since ??= Date.now();
+          if (Date.now() - since >= HOLD_MS) return;
+        } else since = null;
+        await page.waitForTimeout(100);
+      }
+      throw new Error(`assertion failed: ${what} result cells not visible and unobstructed for ${HOLD_MS} ms within ${WAIT_MS} ms`);
+    },
+    check: async () => must(await resultCellsShown(page, spec), `${what} result cells not fully in the viewport and unobstructed at the shot`),
+  };
+}
+
 // MA-7 (#665): the calculator sample. Activity rates 1,000.00 / 200.00 / 10.00; unit cost A 128.00 vs 150.00, B 360.00 vs 250.00.
 async function ma7ActivityCosting({ page, combo, tag }) {
   await page.goto(`${base}/#/management/activity-costing`);
@@ -324,7 +374,7 @@ async function ma7ActivityCosting({ page, combo, tag }) {
 // FA-6 (#670): opened from the catalogue link, which prefills the sample. Adjusted balance 62,000.00 on both sides, balanced.
 async function fa6BankReconciliation({ page, combo, tag }) {
   await generate(page, combo);
-  await page.getByRole("link", { name: `${L.open[combo.lang]} FA-6`, exact: true }).click();
+  await openSample(page, combo, "FA-6");
   await page.getByRole("heading", { name: L.fa6Results[combo.lang] }).waitFor();
   await page.getByText(L.fa6Balanced[combo.lang]).first().waitFor();
   const text = await page.locator("main").innerText();
@@ -332,20 +382,38 @@ async function fa6BankReconciliation({ page, combo, tag }) {
   await page.getByRole("button", { name: L.explain6Bank[combo.lang] }).click();
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
-  await shoot(page, combo, `10-fa6-bank-reconciliation-${tag}`);
+  await shoot(page, combo, `10-fa6-bank-reconciliation-${tag}`, resultCells(page, `${tag} FA-6`, {
+    cells: "table.bank-reconciliation-statement tr.bank-reconciliation-adjusted td.num",
+    expected: ["62,000.00"],
+  }));
+  // The open AI panel covers the bank-statement column at 1,440 px (shot 10 checks only the book-side cell); the companion shot shows both adjusted balances with the panel collapsed.
+  await page.getByRole("button", { name: L.collapse[combo.lang], exact: true }).click();
+  await shoot(page, combo, `10b-fa6-both-sides-${tag}`, { panelClosed: true, ...resultCells(page, `${tag} FA-6 panel closed`, {
+    cells: "table.bank-reconciliation-statement tr.bank-reconciliation-adjusted td.num",
+    expected: ["62,000.00", "62,000.00"],
+  }) });
 }
 
 // MA-8 (#674): opened from the catalogue link. Weighted average unit cost 49.00, FIFO 51.00 per equivalent unit, 48.53 per completed unit.
 async function ma8ProcessCosting({ page, combo, tag }) {
   await generate(page, combo);
-  await page.getByRole("link", { name: `${L.open[combo.lang]} MA-8`, exact: true }).click();
+  await openSample(page, combo, "MA-8");
   await page.getByRole("table", { name: L.ma8Results[combo.lang] }).waitFor();
   const text = await page.locator("main").innerText();
   must(/49\.00/u.test(text) && /48\.53/u.test(text) && /44,100\.00/u.test(text) && /43,680\.00/u.test(text), `${tag} MA-8 numbers not on the page`);
   await page.getByRole("button", { name: L.explain8[combo.lang] }).click();
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
-  await shoot(page, combo, `11-ma8-process-costing-${tag}`);
+  await shoot(page, combo, `11-ma8-process-costing-${tag}`, resultCells(page, `${tag} MA-8`, {
+    cells: "table.process-costing-table td.num, table.process-costing-table td.num summary",
+    expected: ["44,100.00", "10,380.00"],
+  }));
+  // The open AI panel covers the FIFO column at 1,440 px (shot 11 checks the weighted-average column); the companion shot shows both methods with the panel collapsed.
+  await page.getByRole("button", { name: L.collapse[combo.lang], exact: true }).click();
+  await shoot(page, combo, `11b-ma8-both-methods-${tag}`, { panelClosed: true, ...resultCells(page, `${tag} MA-8 panel closed`, {
+    cells: "table.process-costing-table td.num, table.process-costing-table td.num summary",
+    expected: ["44,100.00", "43,680.00", "10,380.00", "10,800.00"],
+  }) });
 }
 
 async function openInterpret(page, combo) {
@@ -394,7 +462,8 @@ async function shoot(page, combo, name, opts = {}) {
       }),
     { w: WIDTH, h: page.viewportSize().height },
   );
-  must(badgeVisible, `${name}: no demo-AI badge inside the viewport`);
+  // panelClosed shots (the closed-panel companion of an AI shot) must instead show no demo-AI badge at all.
+  must(opts.panelClosed ? !badgeVisible : badgeVisible, `${name}: demo-AI badge ${opts.panelClosed ? "still" : "not"} inside the viewport`);
   const noLoading = async (when) =>
     must((await page.getByText(/正在加载|Loading/u).count()) === 0, `${name}: loading state ${when}`);
   await guardedShot({
