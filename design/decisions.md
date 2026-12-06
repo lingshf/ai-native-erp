@@ -963,11 +963,18 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D931 | 表 | C 已采纳，在 FLAKE-11 中落地：① 用仓内 `SqliteHandle` 替换 Kysely，并删除 `kys`… | [design/tasks/FLAKE-11-ma3-allocation-timeout.md:75](tasks/FLAKE-11-ma3-allocation-timeout.md) |
 | D932 | 表 | FLAKE-11 并行目标：锁定分片并行时 MA-3 最大耗时 ≤ 7 s，即相对 10 s 超时余量 ≥ 3 s（原 … | [design/tasks/FLAKE-11-ma3-allocation-timeout.md:76](tasks/FLAKE-11-ma3-allocation-timeout.md)；[design/tasks/FLAKE-11-ma3-allocation-timeout.md:67](tasks/FLAKE-11-ma3-allocation-timeout.md)；[design/tasks/S41.md:15](tasks/S41.md) |
 | D933 | 表 | FAMA-15 实现：① 动因量 `usage` 是与产品表逐位对齐的数组 | [design/tasks/S40.md:61](tasks/S40.md) |
-| D934 | 表 | S41 目标、顺序与范围：① 财务 / 管理会计基础章缺口优先：FAMA-16 银行存款余额调节表（FA-6，含 FA-… | [design/tasks/S41.md:56](tasks/S41.md) |
-| D935 | 表 | FAMA-16 银行存款余额调节表（FA-6）：① 只做计算器，新路由 `/bank-reconciliation`，导… | [design/tasks/S41.md:57](tasks/S41.md) |
-| D936 | 表 | FA-3、FA-4 直达与 FA-4 纯键盘走查：① 契约 `view` 枚举追加 `cash-flow`，FA-3、F… | [design/tasks/S41.md:58](tasks/S41.md) |
-| D937 | 表 | FAMA-17 分步法（MA-8）：① 只做计算器，新路由 `/management/process-costing`，… | [design/tasks/S41.md:59](tasks/S41.md) |
-| D938 | 表 | FAMA-16..17 共同规则：沿用 D924——样例在 `core/src/textbook/` 各加一个文件并只追… | [design/tasks/S41.md:60](tasks/S41.md) |
-| D939 | 表 | FLAKE-12：① 目标是结构性的：在新线程中加载 `workers/entry.ts` 与 `workers/mig`… | [design/tasks/S41.md:61](tasks/S41.md) |
-| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:62](tasks/S41.md) |
+| D934 | 表 | S41 目标、顺序与范围：① 财务 / 管理会计基础章缺口优先：FAMA-16 银行存款余额调节表（FA-6，含 FA-… | [design/tasks/S41.md:58](tasks/S41.md) |
+| D935 | 表 | FAMA-16 银行存款余额调节表（FA-6）：① 只做计算器，新路由 `/bank-reconciliation`，导… | [design/tasks/S41.md:59](tasks/S41.md) |
+| D936 | 表 | FA-3、FA-4 直达与 FA-4 纯键盘走查：① 契约 `view` 枚举追加 `cash-flow`，FA-3、F… | [design/tasks/S41.md:60](tasks/S41.md) |
+| D937 | 表 | FAMA-17 分步法（MA-8）：① 只做计算器，新路由 `/management/process-costing`，… | [design/tasks/S41.md:61](tasks/S41.md) |
+| D938 | 表 | FAMA-16..17 共同规则：沿用 D924——样例在 `core/src/textbook/` 各加一个文件并只追… | [design/tasks/S41.md:62](tasks/S41.md) |
+| D939 | 表 | FLAKE-12：① 目标是结构性的：在新线程中加载 `workers/entry.ts` 与 `workers/mig`… | [design/tasks/S41.md:63](tasks/S41.md) |
+| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md) |
 | D941 | 表 | v0.28.0 Demo 首跑失败与重跑（TL 决定，格式参照 D919）：① 首跑（c72580d，端口 4463，d… | [design/tasks/S40.md:62](tasks/S40.md)；[design/tasks/S40.md:63](tasks/S40.md) |
+| D942 | 表 | #669（FLAKE-12）AC4 改判：① AC4 改为**相对 base 判无回归**——在锁定的 base 与 h… | [design/tasks/S41.md:65](tasks/S41.md) |
+| D943 | 表 | S42 目标、顺序与范围：① 教材缺口优先：FAMA-18 坏账准备（FA-7）排第 1，FAMA-19 特殊订单决策（… | [design/tasks/S42.md:71](tasks/S42.md) |
+| D944 | 表 | FAMA-18 应收款项坏账准备（FA-7）：① 只做计算器，新路由 `/bad-debt-allowance`，导航放… | [design/tasks/S42.md:72](tasks/S42.md) |
+| D945 | 表 | FAMA-19 特殊订单决策（MA-9）：① 只做计算器，新路由 `/management/special-order`… | [design/tasks/S42.md:73](tasks/S42.md) |
+| D946 | 表 | FAMA-18..19 共同规则：沿用 D924、D938——样例各加一个文件、只追加目录与手算常数 | [design/tasks/S42.md:74](tasks/S42.md) |
+| D947 | 表 | PANEL-01 解读面板不遮挡数值列：① 视口 ≥ 1180 px 时，面板打开期间主内容右侧让出面板宽度（420 p… | [design/tasks/S42.md:75](tasks/S42.md) |
+| D948 | 表 | S42 派发与 FLAKE 排期：① 第一批 FAMA-18、PANEL-01、FLAKE-13 并行 | [design/tasks/S42.md:76](tasks/S42.md) |
