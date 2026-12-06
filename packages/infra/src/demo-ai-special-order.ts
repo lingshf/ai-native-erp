@@ -4,23 +4,34 @@ import type { DemoLanguage } from "./demo-ai-scripts.ts";
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Figures = Extract<SpecialOrderContext["result"], { status: "value" }>;
 
+/**
+ * The break-even price as shown, rounded to two places: an approximation, never a promise that a
+ * price at that figure does not lose money (a 1/3 threshold shows 0.33 and 0.33 still loses 0.01).
+ */
+function thresholdClause(language: DemoLanguage, minimumPrice: string) {
+  return language === "zh"
+    ? `保本单价约为 ${minimumPrice} 元（四舍五入），报价须高于精确保本单价才不亏，不能把这个约数当作门槛`
+    : `the break-even price is about ${minimumPrice} (rounded); only a price above the exact break-even price avoids a loss, so do not treat the rounded figure as the threshold`;
+}
+
 /** The decision and why, quoted as the context's own strings ("-3000.00", "221.43"). */
 function decisionSentence(
   language: DemoLanguage,
   { decision, incremental, minimumPrice }: Figures,
 ) {
   const { profit } = incremental;
+  const threshold = thresholdClause(language, minimumPrice);
   if (decision === "accept")
     return language === "zh"
-      ? `差量利润 ${profit} 元为正，应接受这笔订单；单价不低于 ${minimumPrice} 元时接受都不吃亏。`
-      : `The incremental profit is ${profit}, so accept the order; any price of at least ${minimumPrice} would not lose money. `;
+      ? `差量利润 ${profit} 元为正，应接受这笔订单；${threshold}。`
+      : `The incremental profit is ${profit}, so accept the order; ${threshold}. `;
   if (decision === "indifferent")
     return language === "zh"
-      ? `差量利润 ${profit} 元，接受与否利润相同：订单单价正好等于最低可接受单价 ${minimumPrice} 元。`
-      : `The incremental profit is ${profit}: accepting or not gives the same profit, as the price equals the minimum acceptable price of ${minimumPrice}. `;
+      ? `差量利润 ${profit} 元，接受与否利润相同：订单单价正好等于精确保本单价（约 ${minimumPrice} 元）。`
+      : `The incremental profit is ${profit}: accepting or not gives the same profit, as the price equals the exact break-even price (about ${minimumPrice}). `;
   return language === "zh"
-    ? `差量利润 ${profit} 元为负，应拒绝这笔订单；单价至少要 ${minimumPrice} 元才值得接受。`
-    : `The incremental profit is ${profit}, so reject the order; it would need a price of at least ${minimumPrice}. `;
+    ? `差量利润 ${profit} 元为负，应拒绝这笔订单；${threshold}。`
+    : `The incremental profit is ${profit}, so reject the order; ${threshold}. `;
 }
 
 /** The opportunity cost when regular sales are displaced; nothing when the order fits. */
