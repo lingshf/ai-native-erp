@@ -9,6 +9,7 @@ import type { ActivityCostingScenario } from "./ma7-activity-costing.ts";
 import type { BankReconciliationScenario } from "./fa6-bank-reconciliation.ts";
 import type { ProcessCostingScenario } from "./ma8-process-costing.ts";
 import type { BadDebtAllowanceScenario } from "./fa7-bad-debt-allowance.ts";
+import type { SpecialOrderScenario } from "./ma9-special-order.ts";
 import type { StandardCostScenario } from "./ma2-standard-cost.ts";
 import type { SegmentReport, SegmentScenario } from "./segment-types.ts";
 import type { TradeCycleScenario } from "./trade-types.ts";
@@ -212,5 +213,19 @@ export function fa7Figures({ expected }: BadDebtAllowanceScenario): TextbookFigu
     adjustment: expected.adjustment.amount,
     netReceivables: expected.netReceivables,
     allowanceRatio: allowanceRatio.status === "value" ? allowanceRatio.value : "—",
+  });
+}
+
+/** MA-9: the incremental profit and its parts, the decision's minimum price and both profits. */
+export function ma9Figures({ expected }: SpecialOrderScenario): TextbookFigure[] {
+  const { incremental, profit } = expected;
+  return listed({
+    displacedUnits: expected.displacedUnits,
+    incrementalRevenue: incremental.revenue,
+    opportunityCost: incremental.opportunityCost,
+    incrementalProfit: incremental.profit,
+    minimumPrice: expected.minimumPrice,
+    profitWithoutOrder: profit.withoutOrder,
+    profitWithOrder: profit.withOrder,
   });
 }

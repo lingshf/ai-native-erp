@@ -1,0 +1,114 @@
+/* FAMA-19 (D945): the special order page. Shared looks live in components.css; this lays out the two
+ * input blocks (stacked below 600 px), the incremental table, the decision in large type and the
+ * profit comparison, which scrolls in its own .grid-wrap.scroll-hint and keeps the item column in
+ * view on narrow screens. */
+.special-order,
+.special-order-inputs,
+.special-order-results {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.special-order h3,
+.special-order h4,
+.special-order-principles p {
+  margin: 0;
+}
+.special-order-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.special-order-block {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+.special-order-block legend {
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+.special-order-field {
+  display: grid;
+  gap: var(--space-1);
+}
+.special-order-field input {
+  inline-size: 100%;
+  text-align: end;
+}
+.special-order-note,
+.special-order-displaced {
+  margin: 0;
+}
+.special-order-note {
+  color: var(--color-text-muted);
+}
+.special-order-displaced {
+  font-weight: 600;
+}
+.special-order .ui-error-text {
+  display: block;
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+.special-order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.special-order-incremental caption,
+.special-order-profit caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.special-order-incremental th[scope="row"],
+.special-order-profit th[scope="row"] {
+  white-space: normal;
+}
+.special-order-profit {
+  min-inline-size: 34rem;
+}
+.special-order-basis {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+.special-order-total th,
+.special-order-total td {
+  font-weight: 700;
+}
+.special-order-decision,
+.special-order-principles {
+  display: grid;
+  gap: var(--space-1);
+}
+.special-order-figure {
+  font-size: var(--text-xl);
+}
+.special-order-accept .special-order-figure {
+  color: var(--color-success);
+}
+.special-order-reject .special-order-figure {
+  color: var(--color-danger);
+}
+@media (max-width: 599px) {
+  .special-order-blocks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .special-order-profit tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

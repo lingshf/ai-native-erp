@@ -379,5 +379,12 @@
   "packages/infra/test/http/ai-interpret-fa-s42.test.ts": 6000,
   "packages/infra/test/scenarios/textbook/fa7-bad-debt-allowance.test.ts": 3,
   "packages/web/test/bad-debt-allowance.test.tsx": 6000,
-  "packages/web/test/bad-debt-allowance-keys.test.tsx": 6000
+  "packages/web/test/bad-debt-allowance-keys.test.tsx": 6000,
+  "packages/core/test/application/special-order.test.ts": 300,
+  "packages/core/test/application/special-order-bounds.test.ts": 300,
+  "packages/infra/test/demo-ai-special-order.test.ts": 50,
+  "packages/infra/test/http/ai-interpret-ma-s42.test.ts": 6000,
+  "packages/infra/test/scenarios/textbook/ma9-special-order.test.ts": 3,
+  "packages/web/test/special-order.test.tsx": 6000,
+  "packages/web/test/special-order-keys.test.tsx": 6000
 }

@@ -55,6 +55,7 @@ import {
   walkMa6,
   walkMa7,
   walkMa8,
+  walkMa9,
 } from "../support/textbook-walkthrough-samples.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
@@ -217,7 +218,7 @@ async function draftMa4(page: Page, writes: WriteGuard, januaryExpenses: Map<str
   });
 }
 
-test("management accounting with the mouse: MA-1 to MA-8 (en, green)", async () => {
+test("management accounting with the mouse: MA-1 to MA-9 (en, green)", async () => {
   await runCase(options("walkthrough-ma", "en", "green"), async (page) => {
     const writes = guard();
     await teachingOn(page, "en", "green");
@@ -232,6 +233,7 @@ test("management accounting with the mouse: MA-1 to MA-8 (en, green)", async () 
     await walkMa6(page, writes, list);
     await walkMa7(page, writes, list);
     await walkMa8(page, writes, list);
+    await walkMa9(page, writes, list);
   });
 }, 90_000);
 
