@@ -1025,4 +1025,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:129](tasks/S45.md) |
 | D994 | 表 | FA-10 利润分配与留存收益：计算器 `/profit-appropriation`，八个固定字段（期初未分配利润、本… | [design/tasks/S45.md:130](tasks/S45.md) |
 | D995 | 表 | AI-15 库存台账存货明细解读：新范围 `{kind: "inventoryItem", product, asOf?`… | [design/tasks/S45.md:131](tasks/S45.md) |
-| D996 | 表 | UI-16 应用栏不折行：1440 px 与 1024 px、中英、红绿下，“✦ Ask AI / ✦ 问 AI”单行显… | [design/tasks/S45.md:132](tasks/S45.md) |
+| D996 | 表 | UI-16 应用栏不折行：分两种模式验收 | [design/tasks/S45.md:132](tasks/S45.md) |
