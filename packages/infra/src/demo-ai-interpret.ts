@@ -14,6 +14,7 @@ import { demoInventoryCosting } from "./demo-ai-inventory-costing.ts";
 import { demoMakeOrBuy } from "./demo-ai-make-or-buy.ts";
 import { demoInventoryWriteDown } from "./demo-ai-inventory-write-down.ts";
 import { demoJournalEntry } from "./demo-ai-journal-entry.ts";
+import { demoKeepOrDrop } from "./demo-ai-keep-or-drop.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
 import { demoSegment } from "./demo-ai-segment.ts";
@@ -72,6 +73,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "makeOrBuy") return demoMakeOrBuy(context);
   if (context.scope === "inventoryWriteDown") return demoInventoryWriteDown(context);
   if (context.scope === "journalEntry") return demoJournalEntry(context);
+  if (context.scope === "keepOrDrop") return demoKeepOrDrop(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (
     (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoInsight

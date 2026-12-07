@@ -121,3 +121,10 @@ export {
   type InventoryWriteDownScenario,
 } from "./fa9-inventory-write-down.ts";
 export { fa9Figures } from "./figures-fa9.ts";
+export {
+  ma11Contrasts,
+  ma11KeepOrDrop,
+  type KeepOrDropExpectation,
+  type KeepOrDropScenario,
+} from "./ma11-keep-or-drop.ts";
+export { ma11Figures } from "./figures-ma11.ts";

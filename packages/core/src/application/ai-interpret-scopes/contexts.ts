@@ -23,3 +23,4 @@ export type { InventoryCostingContext } from "./inventory-costing.ts";
 export type { MakeOrBuyContext } from "./make-or-buy.ts";
 export type { InventoryWriteDownContext } from "./inventory-write-down.ts";
 export type { JournalEntryContext } from "./journal-entry.ts";
+export type { KeepOrDropContext } from "./keep-or-drop.ts";

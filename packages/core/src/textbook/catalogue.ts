@@ -26,6 +26,7 @@ import {
 } from "./figures.ts";
 import { ma10Figures } from "./figures-ma10.ts";
 import { fa9Figures } from "./figures-fa9.ts";
+import { ma11Figures } from "./figures-ma11.ts";
 import { ma1Cvp as ma1 } from "./ma1-cvp.ts";
 import { ma2StandardCost as ma2 } from "./ma2-standard-cost.ts";
 import { ma3Allocation as ma3 } from "./ma3-allocation.ts";
@@ -40,6 +41,7 @@ import { ma9SpecialOrder as ma9 } from "./ma9-special-order.ts";
 import { fa8InventoryCosting as fa8 } from "./fa8-inventory-costing.ts";
 import { ma10MakeOrBuy as ma10 } from "./ma10-make-or-buy.ts";
 import { fa9InventoryWriteDown as fa9 } from "./fa9-inventory-write-down.ts";
+import { ma11KeepOrDrop as ma11 } from "./ma11-keep-or-drop.ts";
 import type { TextbookTradeStep } from "./trade-types.ts";
 import type { TextbookFigure, TextbookReference } from "./types.ts";
 
@@ -234,6 +236,7 @@ export const textbookCatalogue: readonly TextbookCatalogueEntry[] = [
   { ...about(fa8), ...calculator, route: "/inventory-costing", figures: fa8Figures(fa8) },
   { ...about(ma10), ...calculator, route: "/management/make-or-buy", figures: ma10Figures(ma10) },
   { ...about(fa9), ...calculator, route: "/inventory-write-down", figures: fa9Figures(fa9) },
+  { ...about(ma11), ...calculator, route: "/management/keep-or-drop", figures: ma11Figures(ma11) },
 ];
 
 /** The catalogue entry named `id`, or undefined when there is no such sample. */
