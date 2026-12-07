@@ -59,7 +59,7 @@ describe("standard cost variance page (FAMA-07)", () => {
     const fetcher = serveVariance();
     prefer("zh", true);
     render(<App />);
-    const group = await screen.findByRole("group", { name: "只读报表" });
+    const group = await screen.findByRole("group", { name: "管理会计" });
     const links = within(group).getAllByRole("link");
     const names = links.map((link) => link.textContent);
     const variance = names.indexOf("标准成本差异");

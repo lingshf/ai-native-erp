@@ -34,7 +34,7 @@ describe("budget vs actual page (FAMA-08)", () => {
     serveBudget();
     prefer("zh", true);
     render(<App />);
-    const group = await screen.findByRole("group", { name: "只读报表" });
+    const group = await screen.findByRole("group", { name: "管理会计" });
     const links = within(group)
       .getAllByRole("link")
       .map((link) => link.textContent);

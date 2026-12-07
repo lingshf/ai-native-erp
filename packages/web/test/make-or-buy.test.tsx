@@ -40,7 +40,7 @@ describe("make-or-buy page: results (FAMA-21)", () => {
     const fetcher = serve();
     prefer("zh", true, "red");
     render(<App />);
-    const group = await screen.findByRole("group", { name: "只读报表" });
+    const group = await screen.findByRole("group", { name: "管理会计" });
     expect(within(group).getByRole("link", { name: "自制或外购决策" }).getAttribute("href")).toBe(
       "#/management/make-or-buy",
     );
