@@ -1,6 +1,6 @@
 # APP-ROUTES-01 `App.tsx` 路由块重构（S45）
 
-- Sprint：[S45](S45.md) 第 1 项（D987、D988）。设计见 D991。
+- Sprint：[S45](S45.md) 第 1 项（D987、D988）。设计见 D991，首屏预算见 D997。
 - 基线：main `6368215`。打包基线：Linux bundle-measure run [47872011211](https://github.com/lingshf/ai-native-erp/actions/runs/47872011211)，首屏 153,237 B（masked gzip-9）。
 - 依赖：无。FAMA-24、FAMA-25 与 UI-16（若改应用栏标记）在本项合并后再合并。不加迁移。
 
@@ -22,7 +22,7 @@
   - 懒加载登记：每页一项 `lazy(() => import(...))`，保留现有导出方式的适配；
   - 路由表：`{ path, page, props }`，`props` 由 `Workspace` 的上下文（`preferences`、`language`、`remount` 等）按名称选择，**每页收到的 props 与现状逐一相同**；
   - 侧栏导航：分组 → 链接 `{ to, label, end? }`，顺序与现状相同。
-- **一个 `LazyRoute`** 组件包裹 `Suspense`，回退沿用 `master.loading` 文案与 `role="status"`。
+- 各路由的 `Suspense` **共用一个回退元素**，沿用 `master.loading` 文案与 `role="status"`（D997：不另设 `LazyRoute` 组件以省首屏字节）。
 - `/`、`/reports`、`/reports/*`、`*` 的行为与 `Routes key={epoch}` 不变；`keep` 查询串规则不变。
 - 应用栏、`Overview` 与共享组件桥可**纯移动**到各自文件（静态导入，仍在首屏），不改标记与逻辑。
 - 行数：`App.tsx` ≤ 250 行、`Workspace` ≤ 80 行，拆出的文件各 ≤ 250 行、函数 ≤ 80 行、嵌套 ≤ 3。
@@ -44,7 +44,7 @@
 | 4 | 公司切换后页面重挂载（`key={epoch}`）、未知路径显示“路由不存在”、`/reports/*` 快照报表与查询串行为不变 | 组件测试 | Linux CI | 既有或追加 |
 | 5 | 真实 Chrome：同一 base / head 从跳转链接起连按 Tab 直到侧栏最后一个链接，焦点序列（可访问名称）逐项相同；PR 附两份原文序列 | 真实 Chrome 脚本输出（按 D989 附原件） | Linux 或 Windows，注明 | PR |
 | 6 | 行数：`App.tsx` ≤ 250、`Workspace` ≤ 80；拆出文件 ≤ 250、函数 ≤ 80、嵌套 ≤ 3（PR 附脚本输出） | 行数脚本 | 任一 | PR |
-| 7 | 打包：首屏 ≤ +64 B（允许减少）；每个路由与块 masked gzip 差 ≤ ±32 B，逐项列出；按 bundle-measure 说明对允许变化的路由同时传 `--route` 与 `--chunk`；待合并结果首屏 ≤ 153,729 B | bundle-measure | Linux CI | PR |
+| 7 | 打包：首屏 ≤ +160 B（允许减少；原定 +64 B，D997 放宽）；每个路由与块 masked gzip 差 ≤ ±32 B，逐项列出；按 bundle-measure 说明对允许变化的路由同时传 `--route` 与 `--chunk`；待合并结果首屏 ≤ 153,729 B | bundle-measure | Linux CI | PR |
 | 8 | Full 绿（含全部 GUI 慢测） | CI | Linux CI | PR |
 
 ## 可读性

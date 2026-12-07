@@ -4,6 +4,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HashRouter, useLocation } from "react-router-dom";
 // The resident Back/Forward gate, before HashRouter registers its popstate listener (D280).
 import "./leave-guard-gate.ts";
+// Evaluated here, in the order the pre-split App imported them: the entry chunk keeps its module
+// order, which keeps the first screen's gzip size within budget (D997).
+import "./ui/index.ts";
+import "./ui/components/message-bar.tsx";
+import "./health.ts";
+import "./ai-command/ask-ai-button.tsx";
 import { useWorkspacePreferences } from "./app/use-workspace-preferences.ts";
 import { AppBar } from "./app/AppBar.tsx";
 import { Sidebar } from "./app/Sidebar.tsx";

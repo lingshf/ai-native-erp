@@ -41,57 +41,51 @@ export function AppBar({ preferences, onPreferences, companySwitch, onSwitch }: 
             <CompanySwitch language={language} onSwitch={onSwitch} />
           </Suspense>
         )}
-        <PreferenceControls preferences={preferences} onPreferences={onPreferences} />
+        <fieldset className="appbar-prefs">
+          <legend>{t("shell.preferences")}</legend>
+          <div className="appbar-pref">
+            <label htmlFor="workspace-language">{t("shell.language")}</label>
+            <select
+              id="workspace-language"
+              value={preferences.language}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (next === "zh" || next === "en")
+                  onPreferences({ ...preferences, language: next });
+              }}
+            >
+              <option value="zh">{t("shell.languageZh")}</option>
+              <option value="en">{t("shell.languageEn")}</option>
+            </select>
+          </div>
+          <div className="appbar-pref">
+            <label htmlFor="workspace-theme">{t("shell.theme")}</label>
+            <select
+              id="workspace-theme"
+              value={preferences.theme}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (next === "red" || next === "green")
+                  onPreferences({ ...preferences, theme: next });
+              }}
+            >
+              <option value="red">{t("shell.themeRed")}</option>
+              <option value="green">{t("shell.themeGreen")}</option>
+            </select>
+          </div>
+          <label className="checkbox-label" htmlFor="workspace-teaching">
+            <input
+              id="workspace-teaching"
+              type="checkbox"
+              checked={preferences.teaching}
+              onChange={(event) =>
+                onPreferences({ ...preferences, teaching: event.target.checked })
+              }
+            />
+            <span>{t("shell.showTeachingExplanations")}</span>
+          </label>
+        </fieldset>
       </header>
     </>
-  );
-}
-
-function PreferenceControls({
-  preferences,
-  onPreferences,
-}: Pick<AppBarProps, "preferences" | "onPreferences">) {
-  const t = shellText(preferences.language);
-  return (
-    <fieldset className="appbar-prefs">
-      <legend>{t("shell.preferences")}</legend>
-      <div className="appbar-pref">
-        <label htmlFor="workspace-language">{t("shell.language")}</label>
-        <select
-          id="workspace-language"
-          value={preferences.language}
-          onChange={(event) => {
-            const next = event.target.value;
-            if (next === "zh" || next === "en") onPreferences({ ...preferences, language: next });
-          }}
-        >
-          <option value="zh">{t("shell.languageZh")}</option>
-          <option value="en">{t("shell.languageEn")}</option>
-        </select>
-      </div>
-      <div className="appbar-pref">
-        <label htmlFor="workspace-theme">{t("shell.theme")}</label>
-        <select
-          id="workspace-theme"
-          value={preferences.theme}
-          onChange={(event) => {
-            const next = event.target.value;
-            if (next === "red" || next === "green") onPreferences({ ...preferences, theme: next });
-          }}
-        >
-          <option value="red">{t("shell.themeRed")}</option>
-          <option value="green">{t("shell.themeGreen")}</option>
-        </select>
-      </div>
-      <label className="checkbox-label" htmlFor="workspace-teaching">
-        <input
-          id="workspace-teaching"
-          type="checkbox"
-          checked={preferences.teaching}
-          onChange={(event) => onPreferences({ ...preferences, teaching: event.target.checked })}
-        />
-        <span>{t("shell.showTeachingExplanations")}</span>
-      </label>
-    </fieldset>
   );
 }

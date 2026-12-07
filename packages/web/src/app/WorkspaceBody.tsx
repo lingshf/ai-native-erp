@@ -2,10 +2,9 @@ import { Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import type { LabelKey, Preferences, PreferenceIssue } from "../ui/index.ts";
 import { MessageBar } from "../ui/components/message-bar.tsx";
-import { LazyRoute } from "./LazyRoute.tsx";
-import { SandboxBanner } from "./lazy-pages.ts";
+import { ReportIndex, SandboxBanner } from "./lazy-pages.ts";
 import { Overview } from "./Overview.tsx";
-import { type PageRoute, pageRoutes } from "./routes.ts";
+import { pageRoutes } from "./routes.ts";
 import { shellText } from "./shell-text.ts";
 
 const issueLabels = {
@@ -26,6 +25,7 @@ type WorkspaceBodyProps = {
 export function WorkspaceBody({ preferences, issues, epoch, sandboxBanner }: WorkspaceBodyProps) {
   const language = preferences.language;
   const t = shellText(language);
+  const loading = <p role="status">{t("master.loading")}</p>;
   return (
     <div className="shell-body">
       {issues.length > 0 && (
@@ -45,13 +45,25 @@ export function WorkspaceBody({ preferences, issues, epoch, sandboxBanner }: Wor
       )}
       <main id="workspace-main" tabIndex={-1}>
         <Routes key={epoch}>
-          {pageRoutes.map((route) => (
+          {pageRoutes.map(([path, Page]) => (
             <Route
-              key={route.path}
-              path={route.path}
-              element={<LazyRoute language={language}>{pageElement(route, preferences)}</LazyRoute>}
+              key={path}
+              path={path}
+              element={
+                <Suspense fallback={loading}>
+                  <Page preferences={preferences} />
+                </Suspense>
+              }
             />
           ))}
+          <Route
+            path="/reports"
+            element={
+              <Suspense fallback={loading}>
+                <ReportIndex />
+              </Suspense>
+            }
+          />
           <Route path="/" element={<Overview preferences={preferences} />} />
           <Route
             path="*"
@@ -66,8 +78,4 @@ export function WorkspaceBody({ preferences, issues, epoch, sandboxBanner }: Wor
       </main>
     </div>
   );
-}
-
-function pageElement(route: PageRoute, preferences: Preferences) {
-  return route.props === "none" ? <route.page /> : <route.page preferences={preferences} />;
 }
