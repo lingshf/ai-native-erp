@@ -6,6 +6,7 @@ import { makeOrBuyInterpretLabels } from "./interpret-labels-make-or-buy.ts";
 import { inventoryWriteDownInterpretLabels } from "./interpret-labels-inventory-write-down.ts";
 import { keepOrDropInterpretLabels } from "./interpret-labels-keep-or-drop.ts";
 import { productMixInterpretLabels } from "./interpret-labels-product-mix.ts";
+import { profitAppropriationInterpretLabels } from "./interpret-labels-profit-appropriation.ts";
 import { specialOrderInterpretLabels } from "./interpret-labels-special-order.ts";
 
 export const calculatorInterpretLabels = {
@@ -16,6 +17,7 @@ export const calculatorInterpretLabels = {
     inventoryWriteDown: inventoryWriteDownInterpretLabels.zh,
     keepOrDrop: keepOrDropInterpretLabels.zh,
     productMix: productMixInterpretLabels.zh,
+    profitAppropriation: profitAppropriationInterpretLabels.zh,
   },
   en: {
     specialOrder: specialOrderInterpretLabels.en,
@@ -24,5 +26,6 @@ export const calculatorInterpretLabels = {
     inventoryWriteDown: inventoryWriteDownInterpretLabels.en,
     keepOrDrop: keepOrDropInterpretLabels.en,
     productMix: productMixInterpretLabels.en,
+    profitAppropriation: profitAppropriationInterpretLabels.en,
   },
 } as const;

@@ -49,6 +49,7 @@ const changed = {
   "FA-9": "#/inventory-write-down?company=TB01&sample=FA-9",
   "MA-11": "#/management/keep-or-drop?company=TB01&sample=MA-11",
   "MA-12": "#/management/product-mix?company=TB01&sample=MA-12",
+  "FA-10": "#/profit-appropriation?company=TB01&sample=FA-10",
 };
 
 it("links FA-3..FA-5 to their view and month, FA-6 to its calculator, and leaves 9 links unchanged", async () => {
@@ -78,7 +79,7 @@ it("links FA-3..FA-5 to their view and month, FA-6 to its calculator, and leaves
   }
   expect(
     within(list).getAllByRole("link", { name: new RegExp(`^${companyZh["co.open"]} `, "u") }),
-  ).toHaveLength(21);
+  ).toHaveLength(22);
 });
 
 const company = {

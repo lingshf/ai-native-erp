@@ -12,6 +12,7 @@ import { makeOrBuyInputSchema } from "./make-or-buy.ts";
 import { inventoryWriteDownInputSchema } from "./inventory-write-down.ts";
 import { keepOrDropInputSchema } from "./keep-or-drop.ts";
 import { productMixInputSchema } from "./product-mix.ts";
+import { profitAppropriationInputSchema } from "./profit-appropriation.ts";
 
 // FAMA-12 (D911): the request the interpret route parses and OpenAPI publishes. The browser loads
 // `ai-interpret.ts` for the result schema, so the flexible budget input rule stays out of it (it
@@ -21,7 +22,8 @@ import { productMixInputSchema } from "./product-mix.ts";
 // `activityCosting`, FAMA-16 (D935) `bankReconciliation`, FAMA-17 (D937) `processCosting` and
 // FAMA-18 (D944) `badDebtAllowance`, FAMA-19 (D945) `specialOrder`, FAMA-20 (D958)
 // `inventoryCosting` and FAMA-21 (D959) `makeOrBuy`, FAMA-22 (D979) `inventoryWriteDown`,
-// FAMA-23 (D980) `keepOrDrop`, FAMA-24 (D993) `productMix`.
+// FAMA-23 (D980) `keepOrDrop`, FAMA-24 (D993) `productMix`, FAMA-25 (D994)
+// `profitAppropriation`.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -35,6 +37,10 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("inventoryWriteDown"), inputs: inventoryWriteDownInputSchema }),
   z.strictObject({ kind: z.literal("keepOrDrop"), inputs: keepOrDropInputSchema }),
   z.strictObject({ kind: z.literal("productMix"), inputs: productMixInputSchema }),
+  z.strictObject({
+    kind: z.literal("profitAppropriation"),
+    inputs: profitAppropriationInputSchema,
+  }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),
