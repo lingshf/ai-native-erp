@@ -6,6 +6,7 @@ import type {
 } from "@erp/core/application";
 import type { AgeingBucket } from "@erp/core/domain";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
+import { demoFitted } from "./demo-ai-list.ts";
 
 type Text = Record<DemoLanguage, string>;
 type DemoAnswer = { readonly text: string; readonly principles: string };
@@ -80,9 +81,12 @@ function reconciliationRow(row: ReconciliationContext["accounts"][number], langu
   const balanced = units(row.difference) === 0n;
   const [difference, trade] = [grouped(row.difference), grouped(row.tradeDifference)];
   return language === "zh"
-    ? `${row.code} ${row.name}：明细账 ${grouped(row.subledger)}，总账 ${grouped(row.gl)}，${balanced ? "差异为 0" : `差异为 ${difference}（贸易差异 ${trade}）`}。`
-    : `${row.code} ${row.name}: subledger ${grouped(row.subledger)}, general ledger ${grouped(row.gl)}, ${balanced ? "the difference is 0" : `the difference is ${difference} (trade difference ${trade})`}.`;
+    ? `${row.code} ${row.name}：明细账 ${grouped(row.subledger)}，总账 ${grouped(row.gl)}，${balanced ? "差异为 0" : `差异为 ${difference}（贸易差异 ${trade}）`}`
+    : `${row.code} ${row.name}: subledger ${grouped(row.subledger)}, general ledger ${grouped(row.gl)}, ${balanced ? "the difference is 0" : `the difference is ${difference} (trade difference ${trade})`}`;
 }
+
+/** The answer limit less the lead and principles (D990). */
+const accountsRoom: Record<DemoLanguage, number> = { zh: 1080, en: 940 };
 
 function reconciliationText({ language, accounts }: ReconciliationContext): string {
   const empty: Text = {
@@ -90,7 +94,9 @@ function reconciliationText({ language, accounts }: ReconciliationContext): stri
     en: "No control account has a balance at the cutoff.",
   };
   const rows = accounts.map((row) => reconciliationRow(row, language));
-  return `${lead[language]}${rows.length ? rows.join(language === "zh" ? "" : " ") : empty[language]}`;
+  const separator = language === "zh" ? "；" : "; ";
+  const listed = `${demoFitted(rows, accountsRoom[language], separator, language)}${language === "zh" ? "。" : "."}`;
+  return `${lead[language]}${rows.length ? listed : empty[language]}`;
 }
 
 const kindNames: Record<TradeItemContext["item"]["kind"], Text> = {

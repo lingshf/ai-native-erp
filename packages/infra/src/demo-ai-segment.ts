@@ -1,10 +1,13 @@
 import type { SegmentContext } from "@erp/core/application";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
+import { demoFitted } from "./demo-ai-list.ts";
 import { demoGrouped, demoMinorUnits, demoScale } from "./demo-ai-trade.ts";
 import { demoAmount } from "./demo-ai-variance.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Input = Pick<SegmentContext, "columns" | "unassigned">;
+/** The answer limit less the rest of the longest answer, principles included (D990). */
+const columnsRoom: Record<DemoLanguage, number> = { zh: 880, en: 200 };
 
 /** One column: its profit, or its expense when it has no revenue (a service department). */
 function columnItem(language: DemoLanguage, column: Input["columns"][number]): string {
@@ -25,9 +28,12 @@ function figuresSentence(language: DemoLanguage, input: Input): string {
   const items = input.columns.map((column) => columnItem(language, column));
   const unassigned = demoAmount(input.unassigned.profit);
   const total = totalProfit(input);
+  const separator = language === "zh" ? "，" : ", ";
+  const columns = demoFitted(items, columnsRoom[language], separator, language);
+  const listed = columns ? `${columns}${separator}` : "";
   return language === "zh"
-    ? `本月${[...items, `未分配利润 ${unassigned}`].join("，")}，合计利润 ${total}。`
-    : `This month: ${[...items, `unassigned profit ${unassigned}`].join(", ")}; total profit ${total}.`;
+    ? `本月${listed}未分配利润 ${unassigned}，合计利润 ${total}。`
+    : `This month: ${listed}unassigned profit ${unassigned}; total profit ${total}.`;
 }
 
 /**

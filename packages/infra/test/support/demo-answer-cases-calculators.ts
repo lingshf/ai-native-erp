@@ -1,0 +1,170 @@
+import {
+  type AiInterpretContext,
+  calculateActivityCosting,
+  calculateBadDebtAllowance,
+  calculateBankReconciliation,
+  calculateCapitalBudget,
+  calculateCvp,
+  calculateFlexibleBudget,
+  calculateInventoryCosting,
+  calculateInventoryWriteDown,
+  calculateKeepOrDrop,
+  calculateMakeOrBuy,
+  calculateProcessCosting,
+  calculateSpecialOrder,
+} from "@erp/core/application";
+import {
+  minorDecimal,
+  type StandardCostInputs,
+  standardCostVariances,
+  varianceKinds,
+  varianceVerdict,
+} from "@erp/core/domain";
+import {
+  fa6BankReconciliation,
+  fa6Unbalanced,
+  fa7BadDebtAllowance,
+  fa7Contrasts,
+  fa8Contrasts,
+  fa8InventoryCosting,
+  fa8OverIssue,
+  fa9AllowanceAboveCost,
+  fa9Contrasts,
+  fa9InventoryWriteDown,
+  ma1Cvp,
+  ma2StandardCost,
+  ma5FlexibleBudget,
+  ma6CapitalBudgeting,
+  ma7ActivityCosting,
+  ma8NoUnitsCompleted,
+  ma8OpeningNotCompleted,
+  ma8ProcessCosting,
+  ma9Contrasts,
+  ma9SpecialOrder,
+  ma10Contrasts,
+  ma10MakeOrBuy,
+  ma11Contrasts,
+  ma11KeepOrDrop,
+} from "@erp/core/textbook";
+import { activityCostingLongest, widest } from "./demo-answer-widest.ts";
+
+// AI-LEN-01 (D990): the calculator scopes' cases for the demo answer length guard. Each textbook
+// sample and contrast as it is, then — when its calculator accepts it — the same sample with
+// every field widened to the longest value the calculator still accepts (`widest`).
+export type AnswerCase = { readonly name: string; readonly context: AiInterpretContext };
+type Sample = readonly [name: string, inputs: unknown];
+type Calculate = (inputs: never) => { readonly status?: string };
+
+const contrasts = (id: string, table: Record<string, { readonly inputs: unknown }>): Sample[] =>
+  Object.entries(table).map(([name, { inputs }]) => [`${id} ${name}`, inputs]);
+
+const context = (scope: string, inputs: unknown, result: unknown) =>
+  ({ scope, teaching: true, language: "zh", inputs, result }) as AiInterpretContext;
+
+function calculatorCases(scope: string, calculate: Calculate, samples: Sample[]): AnswerCase[] {
+  const run = calculate as (inputs: unknown) => { readonly status?: string };
+  const accepts = (inputs: unknown) => run(inputs).status !== "invalid";
+  return samples.flatMap(([name, inputs]) => {
+    const own = { name, context: context(scope, inputs, run(inputs)) };
+    if (!accepts(inputs)) return [own];
+    const wide = widest(inputs, accepts);
+    return [own, { name: `${name} widest`, context: context(scope, wide, run(wide)) }];
+  });
+}
+
+/** The variance context as `readVarianceContext` builds it, at the largest company scale (4). */
+function varianceContext(inputs: StandardCostInputs): AiInterpretContext {
+  const scale = 4;
+  const { variances } = standardCostVariances(inputs, scale);
+  const { units, standardQuantity, standardPrice, standardHours, standardRate } = inputs;
+  const { actualQuantity, actualPrice, actualHours, actualRate } = inputs;
+  return {
+    scope: "variance",
+    teaching: true,
+    language: "zh",
+    units,
+    card: { standardQuantity, standardPrice, standardHours, standardRate },
+    actual: { actualQuantity, actualPrice, actualHours, actualRate },
+    variances: varianceKinds.map((kind) => ({
+      kind,
+      amount: minorDecimal(variances[kind], scale),
+      verdict: varianceVerdict(variances[kind]),
+    })),
+  };
+}
+
+function varianceCases(): AnswerCase[] {
+  const accepts = (inputs: StandardCostInputs) => {
+    try {
+      standardCostVariances(inputs, 4);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const inputs = ma2StandardCost.inputs;
+  return [
+    { name: "MA-2", context: varianceContext(inputs) },
+    { name: "MA-2 widest", context: varianceContext(widest(inputs, accepts)) },
+  ];
+}
+
+export const calculatorAnswerCases: readonly AnswerCase[] = [
+  ...calculatorCases("activityCosting", calculateActivityCosting, [
+    ["MA-7", ma7ActivityCosting.inputs],
+    // The 10 × 10 tables of longest names (D933 ⑦), as the HTTP guard sends them.
+    ["MA-7 longest names", activityCostingLongest()],
+  ]),
+  ...calculatorCases("bankReconciliation", calculateBankReconciliation, [
+    ["FA-6", fa6BankReconciliation.inputs],
+    ["FA-6 unbalanced", fa6Unbalanced.inputs],
+  ]),
+  ...calculatorCases("processCosting", calculateProcessCosting, [
+    ["MA-8", ma8ProcessCosting.inputs],
+    ["MA-8 opening not completed", ma8OpeningNotCompleted.inputs],
+    ["MA-8 no units completed", ma8NoUnitsCompleted.inputs],
+  ]),
+  ...calculatorCases("badDebtAllowance", calculateBadDebtAllowance, [
+    ["FA-7", fa7BadDebtAllowance.inputs],
+    ...contrasts("FA-7", fa7Contrasts),
+  ]),
+  ...calculatorCases("specialOrder", calculateSpecialOrder, [
+    ["MA-9", ma9SpecialOrder.inputs],
+    ...contrasts("MA-9", ma9Contrasts),
+  ]),
+  ...calculatorCases("inventoryCosting", calculateInventoryCosting, [
+    ["FA-8", fa8InventoryCosting.inputs],
+    ...contrasts("FA-8", fa8Contrasts),
+    // The largest figures the inventoryCosting contract accepts (D900): 21-digit amounts.
+    [
+      "FA-8 at the input bounds",
+      {
+        ...fa8InventoryCosting.inputs,
+        openingQuantity: "1000000000",
+        openingUnitCost: "1000000000000.00",
+      },
+    ],
+    ["FA-8 over issue", fa8OverIssue],
+  ]),
+  ...calculatorCases("makeOrBuy", calculateMakeOrBuy, [
+    ["MA-10", ma10MakeOrBuy.inputs],
+    ...contrasts("MA-10", ma10Contrasts),
+  ]),
+  ...calculatorCases("keepOrDrop", calculateKeepOrDrop, [
+    ["MA-11", ma11KeepOrDrop.inputs],
+    ...contrasts("MA-11", ma11Contrasts),
+  ]),
+  ...calculatorCases("inventoryWriteDown", calculateInventoryWriteDown, [
+    ["FA-9", fa9InventoryWriteDown.inputs],
+    ...contrasts("FA-9", fa9Contrasts),
+    ["FA-9 allowance above cost", fa9AllowanceAboveCost.inputs],
+  ]),
+  ...calculatorCases("flexibleBudget", calculateFlexibleBudget, [
+    ["MA-5", ma5FlexibleBudget.inputs],
+  ]),
+  ...calculatorCases("capitalBudget", calculateCapitalBudget, [
+    ["MA-6", ma6CapitalBudgeting.inputs],
+  ]),
+  ...calculatorCases("cvp", calculateCvp, [["MA-1", ma1Cvp.inputs]]),
+  ...varianceCases(),
+];
