@@ -48,7 +48,6 @@ export function TextbookSampleRow({
   const calculator = sample.kind === "calculator";
   const company = blocked ? undefined : calculator ? active : hosts[0];
   const hint = `tb-hint-${sample.id}`;
-  const open = `${t("co.open")} ${sample.id}`;
   return (
     <tr>
       <th scope="row">
@@ -79,25 +78,7 @@ export function TextbookSampleRow({
         {legacy && sample.id === "MA-4" && <span className="ui-hint">{t("tb.noBudget")}</span>}
       </td>
       <td>
-        {company ? (
-          <Link
-            className="btn btn-subtle btn-sm"
-            to={sampleLink(sample, company)}
-            aria-label={open}
-          >
-            {t("co.open")}
-          </Link>
-        ) : (
-          <button
-            type="button"
-            className="btn btn-subtle btn-sm"
-            disabled
-            aria-label={open}
-            aria-describedby={blocked ?? hint}
-          >
-            {t("co.open")}
-          </button>
-        )}
+        <OpenSample sample={sample} company={company} describedBy={blocked ?? hint} t={t} />
       </td>
       <td>
         {company ? (
@@ -148,5 +129,35 @@ function HostCell({ hosts, t }: { hosts: readonly string[]; t: CompanyText }) {
         </details>
       )}
     </>
+  );
+}
+
+/** TBLINK-01 (D960): a link once `company` is known, else a disabled button described by `describedBy`. */
+function OpenSample({
+  sample,
+  company,
+  describedBy,
+  t,
+}: {
+  sample: TextbookSampleDto;
+  company: string | undefined;
+  describedBy: string;
+  t: CompanyText;
+}) {
+  const name = `${t("co.open")} ${sample.id}`;
+  return company ? (
+    <Link className="btn btn-subtle btn-sm" to={sampleLink(sample, company)} aria-label={name}>
+      {t("co.open")}
+    </Link>
+  ) : (
+    <button
+      type="button"
+      className="btn btn-subtle btn-sm"
+      disabled
+      aria-label={name}
+      aria-describedby={describedBy}
+    >
+      {t("co.open")}
+    </button>
   );
 }
