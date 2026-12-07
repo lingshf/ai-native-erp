@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { writeFileSync } from "node:fs";
 import { createServer } from "node:net";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { type TestContext, test } from "vitest";
 import type { LegacyImportSnapshot } from "../../src/legacy/import-plan.ts";
@@ -23,6 +24,27 @@ async function reserve(t: TestContext) {
   const address = server.address();
   assert.ok(address !== null && typeof address === "object", "TCP server has an AddressInfo");
   return { server, port: address.port };
+}
+
+/**
+ * Waits until the child listens; stops when it exits (by code or signal) or when the test
+ * times out or is cancelled, so only the test timeout bounds a slow start (D973).
+ */
+async function firstResponse(
+  url: string,
+  child: ChildProcess,
+  stderr: () => string,
+  signal: AbortSignal,
+) {
+  for (;;) {
+    try {
+      return await fetch(url, { signal });
+    } catch {
+      signal.throwIfAborted();
+      assert.ok(child.exitCode === null && child.signalCode === null, stderr());
+      await delay(50, undefined, { signal });
+    }
+  }
 }
 
 test("launcher import has no execution side effects in a fresh process", () => {
@@ -102,17 +124,13 @@ test("actual CLI opens explicit fixture, serves financial data and terminates af
     }
   });
   const address = `http://127.0.0.1:${reserved.port}`;
-  let response: Response | undefined;
-  for (let attempt = 0; attempt < 100; attempt++) {
-    try {
-      response = await fetch(`${address}/api/v1/legacy/context`);
-      break;
-    } catch {
-      assert.equal(child.exitCode, null, stderr);
-      await new Promise((resolveWait) => setTimeout(resolveWait, 50));
-    }
-  }
-  assert.equal(response?.status, 200, stderr);
+  const response = await firstResponse(
+    `${address}/api/v1/legacy/context`,
+    child,
+    () => stderr,
+    t.signal,
+  );
+  assert.equal(response.status, 200, stderr);
   const context = await response.json();
   // legacy-fixture.mjs is plain JS, so tsc infers its manifest.ledgers as `{}`.
   const manifest = f.manifest as ConstructorParameters<typeof LegacyImportSnapshot>[1];
@@ -135,23 +153,27 @@ test("actual CLI opens explicit fixture, serves financial data and terminates af
   assert.deepEqual(captureDirectory(f.directory), before);
 });
 
-test("actual CLI missing snapshots and occupied listener fail nonzero without leaking paths", async (t) => {
+function assertStartupRejected(directory: string, port: string, expected: string) {
+  const child = spawnSync(process.execPath, [script, "--snapshot-dir", directory], {
+    env: { ...process.env, ...environment, ERP_PORT: port },
+    encoding: "utf8",
+    timeout: 10000,
+  });
+  assert.equal(child.status, 1, child.stderr);
+  assert.equal(JSON.parse(child.stderr.trim()).errorType, expected);
+  assert.equal(child.stderr.includes(directory), false);
+  assert.equal(child.stdout, "");
+}
+
+// One cold CLI start per test (D973): two in one test exceed the test timeout under load.
+test("actual CLI missing snapshots fail nonzero without leaking paths", () => {
+  assertStartupRejected("private-secret-missing", environment.ERP_PORT, "StartupError");
+});
+
+test("actual CLI occupied listener fails nonzero without leaking paths", async (t) => {
   const f = legacyFixture(t);
   const reserved = await reserve(t);
-  for (const [directory, port, expected] of [
-    ["private-secret-missing", environment.ERP_PORT, "StartupError"],
-    [f.target, String(reserved.port), "AddressInUse"],
-  ]) {
-    const child = spawnSync(process.execPath, [script, "--snapshot-dir", directory], {
-      env: { ...process.env, ...environment, ERP_PORT: port },
-      encoding: "utf8",
-      timeout: 10000,
-    });
-    assert.equal(child.status, 1, child.stderr);
-    assert.equal(JSON.parse(child.stderr.trim()).errorType, expected);
-    assert.equal(child.stderr.includes(directory), false);
-    assert.equal(child.stdout, "");
-  }
+  assertStartupRejected(f.target, String(reserved.port), "AddressInUse");
 });
 
 test("actual CLI rejects snapshot sidecars without changing either source or snapshot", (t) => {
