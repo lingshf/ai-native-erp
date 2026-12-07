@@ -13,9 +13,9 @@ let testDatabase: Database.Database | undefined;
 let loading: Promise<Loaded> | undefined;
 
 /**
- * FLAKE-14: the only place the services module graph is loaded, at most once per worker: by
- * the writer before `ready`, by a reader in the background right after `ready`. Executor
- * startup therefore waits only for the writer's graph, not for every reader's.
+ * FLAKE-14, WORKER-READY-01: the only place the services module graph is loaded, at most once
+ * per worker, in the background right after `ready`. Executor startup therefore waits only for
+ * the writer's schema check, which loads the storage graph alone (`schema-check.ts`).
  */
 function services(): Promise<Loaded> {
   loading ??= import("./services.ts").then((module) => ({
@@ -66,7 +66,7 @@ async function answer(message: WorkRequest) {
 }
 
 try {
-  if (config.writer) await (await services()).verifySchema(config.filename);
+  if (config.writer) await (await import("./schema-check.ts")).verifySchema(config.filename);
   if (config.testGate && !config.writer) testDatabase = openTestGate(config.testGate);
   port.on("message", async (message: WorkRequest | { type: "close" }) => {
     if (message.type === "close") {
@@ -75,8 +75,8 @@ try {
       port.close();
       return;
     }
-    // A reader whose services cannot load reports a late startup error; the executor fails
-    // only this request and replaces the reader (D952).
+    // A worker whose services cannot load reports a late startup error: the executor fails only
+    // this request and replaces a reader (D952), or handles a writer as a lost writer.
     await answer(message).catch(async () => {
       await close();
       port.postMessage({ type: "startup-error" });
@@ -84,8 +84,8 @@ try {
     });
   });
   port.postMessage({ type: "ready" });
-  // Readers load in the background; a failure surfaces on the first request via answer().
-  if (!config.writer) services().catch(() => {});
+  // Every worker loads in the background; a failure surfaces on the first request via answer().
+  services().catch(() => {});
 } catch {
   await close();
   port.postMessage({ type: "startup-error" });

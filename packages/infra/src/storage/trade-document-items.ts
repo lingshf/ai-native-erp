@@ -1,4 +1,5 @@
-import { StorageError, type TradeDocumentRepository } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
+import type { TradeDocumentRepository } from "@erp/core/application";
 import type { OpenItem, TradeActionRecord, TradeCreditLine } from "@erp/core/domain";
 import { tradeDimensionKey, tradeDocumentError } from "@erp/core/domain";
 import { refreshOrdersOfItem } from "./trade-document-order-invoicing.ts";
