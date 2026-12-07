@@ -407,6 +407,7 @@
   "packages/web/test/trade-reports.test.tsx": 1027,
   "packages/web/test/trade-settlements.test.tsx": 4396,
   "packages/web/test/ui.test.ts": 32,
+  "packages/web/test/use-focus-after-change.test.ts": 30,
   "packages/web/test/variance.test.tsx": 2842,
   "packages/web/test/prefill-initial-state.test.tsx": 21000
 }

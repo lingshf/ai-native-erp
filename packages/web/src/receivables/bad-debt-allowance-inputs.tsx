@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
 import type {
   BadDebtAllowanceField,
   BadDebtAllowanceIssueCode,
   BadDebtBucket,
 } from "@erp/core/contracts/bad-debt-allowance";
+import { useFocusAfterChange } from "../ui/use-focus-after-change.ts";
 import type { BadDebtAllowanceKey, BadDebtAllowanceText } from "./bad-debt-allowance-labels.ts";
 import { type BadDebtAllowanceState, issueSpot } from "./use-bad-debt-allowance.ts";
 
@@ -80,26 +80,6 @@ export function ExistingField({ state, t }: Props) {
   );
 }
 
-type PendingFocus = { target: "label"; row: number } | { target: "add" };
-
-/**
- * Keyboard users keep their place (D953, FLAKE-16): a new row takes the focus on its name, and
- * removing a row hands the focus to the add button, which is never disabled right after a removal.
- * A new row is awaited by its number: an effect of an earlier commit, run late, must not take it.
- */
-function useFocusAfterChange(count: number) {
-  const pending = useRef<PendingFocus | undefined>(undefined);
-  const add = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const next = pending.current;
-    if (next?.target === "label" && next.row !== count) return;
-    if (next?.target === "label") document.getElementById(`bad-debt-${count}-label`)?.focus();
-    if (next?.target === "add") add.current?.focus();
-    pending.current = undefined;
-  }, [count]);
-  return { add, focusNext: (next: PendingFocus) => (pending.current = next) };
-}
-
 const bucketFields = ["label", "balance", "rate"] as const;
 
 /** One ageing bucket: its name, balance and loss rate, and the button that removes it. */
@@ -143,7 +123,7 @@ function BucketRow({
 /** FAMA-18 (D944): the ageing buckets, the add button and the bucket-count problem. */
 export function BucketTable({ state, t }: Props) {
   const count = state.inputs.buckets.length;
-  const { add, focusNext } = useFocusAfterChange(count);
+  const { add, focusNewRow, focusAdd } = useFocusAfterChange(count, "bad-debt", "label");
   const countIssue = state.issues.get(issueSpot());
   return (
     <div className="bad-debt-buckets">
@@ -169,7 +149,7 @@ export function BucketTable({ state, t }: Props) {
                 key={index}
                 {...{ bucket, index, state, t }}
                 onRemove={() => {
-                  focusNext({ target: "add" });
+                  focusAdd();
                   state.removeBucket(index);
                 }}
               />
@@ -184,7 +164,7 @@ export function BucketTable({ state, t }: Props) {
           className="btn btn-secondary"
           disabled={!state.canAdd}
           onClick={() => {
-            focusNext({ target: "label", row: count + 1 });
+            focusNewRow();
             state.addBucket();
           }}
         >

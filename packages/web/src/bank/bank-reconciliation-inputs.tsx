@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "react";
 import {
   type BankReconciliationIssueCode,
   type BankReconciliationItem,
   type BankReconciliationTable,
   bankReconciliationTables,
 } from "@erp/core/contracts/bank-reconciliation";
+import { useFocusAfterChange } from "../ui/use-focus-after-change.ts";
 import type { BankReconciliationText } from "./bank-reconciliation-labels.ts";
 import { type BankReconciliationState, issueSpot } from "./use-bank-reconciliation.ts";
 
@@ -73,29 +73,6 @@ export function BalanceFields({ state, t }: Props) {
   );
 }
 
-type PendingFocus = { target: "memo"; row: number } | { target: "add" };
-
-/**
- * Keyboard users keep their place: a new row takes the focus on its memo, and removing a row hands
- * the focus to the table's add button, which is never disabled right after a removal. The new row
- * is awaited by its number (D953): an effect of an earlier commit, run late, must not take it.
- */
-function useFocusAfterChange(table: BankReconciliationTable, count: number) {
-  const pending = useRef<PendingFocus | undefined>(undefined);
-  const add = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const next = pending.current;
-    if (next?.target === "memo" && next.row !== count) return;
-    if (next?.target === "memo")
-      document.getElementById(`bank-reconciliation-${table}-${count}-memo`)?.focus();
-    if (next?.target === "add") add.current?.focus();
-    pending.current = undefined;
-  }, [table, count]);
-  const focusNext = (target: PendingFocus["target"]) =>
-    (pending.current = target === "memo" ? { target, row: count + 1 } : { target });
-  return { add, focusNext };
-}
-
 type TableProps = Props & { table: BankReconciliationTable; name: string };
 
 /** One reconciling item: its memo and amount, and the button that removes it. */
@@ -148,7 +125,11 @@ function ItemRow({
 function ItemsTable({ table, state, t }: Props & { table: BankReconciliationTable }) {
   const name = t(`bankReconciliation.table.${table}`);
   const count = state.inputs[table].length;
-  const { add, focusNext } = useFocusAfterChange(table, count);
+  const { add, focusNewRow, focusAdd } = useFocusAfterChange(
+    count,
+    `bank-reconciliation-${table}`,
+    "memo",
+  );
   const tableIssue = state.issues.get(issueSpot(table));
   const adjusts = t(`bankReconciliation.adjusts.${table}`);
   return (
@@ -179,7 +160,7 @@ function ItemsTable({ table, state, t }: Props & { table: BankReconciliationTabl
                 key={index}
                 {...{ table, name, item, index, state, t }}
                 onRemove={() => {
-                  focusNext("add");
+                  focusAdd();
                   state.removeItem(table, index);
                 }}
               />
@@ -195,7 +176,7 @@ function ItemsTable({ table, state, t }: Props & { table: BankReconciliationTabl
           aria-label={t("bankReconciliation.addTo", { table: name })}
           disabled={!state.canAdd(table)}
           onClick={() => {
-            focusNext("memo");
+            focusNewRow();
             state.addItem(table);
           }}
         >

@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
 import type {
   InventoryCostingField,
   InventoryCostingIssueCode,
   InventoryMovement,
 } from "@erp/core/contracts/inventory-costing";
+import { useFocusAfterChange } from "../ui/use-focus-after-change.ts";
 import type { InventoryCostingKey, InventoryCostingText } from "./inventory-costing-labels.ts";
 import {
   type InventoryCostingState,
@@ -85,26 +85,6 @@ export function OpeningInput({ field, state, t }: Props & { field: OpeningField 
   );
 }
 
-type PendingFocus = { target: "label"; row: number } | { target: "add" };
-
-/**
- * Keyboard users keep their place (D953): a new row takes the focus on its label, and removing a
- * row hands the focus to the add button, which is never disabled right after a removal. A new row
- * is awaited by its number: an effect of an earlier commit, run late, must not take it.
- */
-function useFocusAfterChange(count: number) {
-  const pending = useRef<PendingFocus | undefined>(undefined);
-  const add = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const next = pending.current;
-    if (next?.target === "label" && next.row !== count) return;
-    if (next?.target === "label") document.getElementById(`${ID}-${count}-label`)?.focus();
-    if (next?.target === "add") add.current?.focus();
-    pending.current = undefined;
-  }, [count]);
-  return { add, focusNext: (next: PendingFocus) => (pending.current = next) };
-}
-
 const isNumber = (field: string) => field === "quantity" || field === "unitCost";
 const columns = ["label", "kind", "quantity", "unitCost"] as const;
 
@@ -167,7 +147,7 @@ function MovementRow({
 /** FAMA-20 (D958): the month's receipts and issues, the add button and the row-count problem. */
 export function MovementTable({ state, t }: Props) {
   const count = state.inputs.movements.length;
-  const { add, focusNext } = useFocusAfterChange(count);
+  const { add, focusNewRow, focusAdd } = useFocusAfterChange(count, ID, "label");
   const countIssue = state.issues.get(issueSpot());
   return (
     <div className="inventory-costing-movements">
@@ -193,7 +173,7 @@ export function MovementTable({ state, t }: Props) {
                 key={index}
                 {...{ movement, index, state, t }}
                 onRemove={() => {
-                  focusNext({ target: "add" });
+                  focusAdd();
                   state.removeMovement(index);
                 }}
               />
@@ -208,7 +188,7 @@ export function MovementTable({ state, t }: Props) {
           className="btn btn-secondary"
           disabled={!state.canAdd}
           onClick={() => {
-            focusNext({ target: "label", row: count + 1 });
+            focusNewRow();
             state.addMovement();
           }}
         >

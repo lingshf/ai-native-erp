@@ -1,8 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { copyPerImporter } from "./vite-copy-per-importer.ts";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [copyPerImporter(["src/ui/use-focus-after-change.ts"]), react()],
   server: {
     host: "127.0.0.1",
     port: 5173,

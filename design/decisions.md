@@ -1003,3 +1003,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D971 | 表 | FLAKE-18：先以让 hand-off 用例先跑的 shuffle seed 复现 | [design/tasks/S43.md:103](tasks/S43.md) |
 | D972 | 表 | FLAKE-17/18 共同规则：不加迁移、不需要 R3、不新增测试文件 | [design/tasks/S43.md:104](tasks/S43.md) |
 | D973 | 表 | LAUNCHER-SLOW-01 修复路线：先试方案 B（缩短启动器的导入路径），再做方案 A | [design/tasks/S43.md:105](tasks/S43.md) |
+| D974 | 表 | CHUNK-01：`useFocusAfterChange` 合并为共用源 `web/src/ui/use-focus-`… | [design/tasks/S43.md:106](tasks/S43.md) |
