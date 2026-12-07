@@ -132,12 +132,6 @@
   white-space: nowrap;
   cursor: pointer;
 }
-/* UI-16（D996）：761 px 起公司下拉框收缩时以省略号截断公司名，完整名称见其 title；≤ 760 px 不变。 */
-@media (min-width: 761px) {
-  .appbar-company select {
-    text-overflow: ellipsis;
-  }
-}
 .appbar-company select option,
 .appbar-prefs select option {
   color: var(--color-text);
@@ -205,6 +199,12 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+/* UI-16（D996）：761 px 起公司下拉框收缩时以省略号截断公司名，完整名称见其 title；≤ 760 px 不变。 */
+@media (min-width: 761px) {
+  .appbar-company select {
+    text-overflow: ellipsis;
   }
 }
 /* D968 ②：761–1179 px 需要让出宽度时，先压缩偏好组（收缩系数远大于标题与公司项），偏好下拉框到 64 px 下限后，
