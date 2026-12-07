@@ -6,6 +6,91 @@
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-07
+
+> **状态：发布候选（RC），尚未打 tag。** tag 与 GitHub Release 须等 TL 授权。打 tag 的目标由 TL 按 D21 在 Demo 证据 PR 合并后确定；RC 文档 PR 只改文档。
+>
+> **版本号**：minor（0.31.0 → 0.32.0）：Sprint S44 与 S45 的新功能（FA-9、MA-11、MA-12、FA-10 四个教学计算器，凭证与库存明细的 ✦ AI 解读，侧栏“管理会计”组，应用栏不折行）。**含面向调用方的不兼容变更**（见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.31.0 的 tag 目标 `a41b313c20471277fdc61266ec41bb8cad4deb24`（tag 对象 `96c2bd3e4f062f3b8cf4453facfda9c8f7b1b3bc`）。
+>
+> **范围包含 S44 的已合并项**：v0.31.0 之后、S45 之前合并的 [#721](https://github.com/lingshf/ai-native-erp/pull/721)（FA-9）、[#719](https://github.com/lingshf/ai-native-erp/pull/719)（凭证 AI 解读）、[#725](https://github.com/lingshf/ai-native-erp/pull/725)（MA-11）、[#726](https://github.com/lingshf/ai-native-erp/pull/726)（侧栏分组）没有单独发版，随本版发布。S44 的 SPLIT-S44（[#718](https://github.com/lingshf/ai-native-erp/pull/718)）已在 v0.31.0 内。
+>
+> **产品代码范围终点**：[#732](https://github.com/lingshf/ai-native-erp/pull/732)（AI-15）的 squash 提交 `615f98ac277eecc173b0ef21d0b4a0b734a240f0`，main 上该提交的 push Full 为绿（run [47942834143](https://github.com/lingshf/ai-native-erp/actions/runs/47942834143)，12/12 分片 success）。终点之后到打 tag 前，main 上只允许文档提交；用 `git log 615f98ac277eecc173b0ef21d0b4a0b734a240f0..<tag 目标> -- packages` 核对，若有输出须在 Release 说明里列出例外。
+>
+> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status v0.31.0 615f98a -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package-lock.json` 与各 `package.json` 的依赖字段无改动；`packages/core/package.json` 只增加 6 个 `exports` 子路径（`./application/fx-errors`、`./application/trade-inventory-repository`、`./contracts/inventory-write-down`、`./contracts/keep-or-drop`、`./contracts/product-mix`、`./contracts/profit-appropriation`）。已 migrate 到 035 的账套无需操作。
+
+### Added（用户可见）
+
+- **限制资源下的产品组合（MA-12）**（FAMA-24，D992、D993，[#731](https://github.com/lingshf/ai-native-erp/pull/731)）：侧栏“管理会计”组新增 `#/management/product-mix`。输入 1–8 个产品（名称、单价、单位变动成本、单位耗用约束资源的小时数、最大需求量）与可用产能、固定成本，边输入边算，**只计算，不读账，不生成凭证**。结果分四块：按单位资源边际贡献排序的表、生产计划（产量、用时、是否满足需求，文字加图标）、利润（总边际贡献、固定成本、利润、闲置产能、“下一产品每小时边际贡献（近似）”与“多一小时实际增加”）、与按单位边际贡献排序的利润对照（带符号差额；差额为负时提示整数产量下按资源排序不一定最优）。单位边际贡献不为正的产品标“不生产”。错误写在字段旁（`role="alert"`），有错误时 ✦ 不可用；390 px 下表格横向滚动、首列固定。样例 MA-12：C 500、A 240、B 0，总边际贡献 22,000.00、利润 10,000.00，按单位边际贡献排序利润 5,000.00，差额 +5,000.00。
+- **利润分配与留存收益（FA-10）**（FAMA-25，D994，[#733](https://github.com/lingshf/ai-native-erp/pull/733)）：侧栏“总账与结账”组新增 `#/profit-appropriation`。八个输入（期初未分配利润、本年净利润、法定与任意盈余公积比例、法定公积上限占注册资本比例、法定盈余公积期初余额、注册资本、本年宣告现金股利）逐步显示：弥补以前年度亏损 → 提取基数 → 法定盈余公积（不超过距上限的余量）→ 任意盈余公积 → 可供分配 → 可供投资者分配 → 向投资者分配 → 期末未分配利润，另有**仅预览、不记账**的分录与会计原理。先法定后任意，每步四舍五入到分；股利超过可供投资者分配利润时报错（`dividends_exceed_distributable`）；0 股利合法；亏损年度不提取。样例 FA-10：基数 130,000.00、法定 13,000.00、任意 6,500.00、股利 60,000.00、期末未分配利润 50,500.00。**只计算，不读账，不生成凭证。**
+- **存货跌价准备（FA-9）**（FAMA-22，D979，[#721](https://github.com/lingshf/ai-native-erp/pull/721)）：侧栏“贸易往来”新增 `#/inventory-write-down`。1–8 个存货项目，逐项算可变现净值、应有准备与本期计提 / 转回（▲ 计提、▼ 转回、— 无需调整，图标加文字），并与按总额比较的结果对照；可变现净值为负的行注明“减记以成本为限”；分录预览仅预览；页面注明美国准则不允许转回。样例 FA-9：合计成本 109,000.00、可变现净值 111,063.55、合计计提 2,836.45、期末账面价值 101,163.55。**只计算，不读库存台账，不生成凭证。**
+- **亏损产品是否停产（MA-11）**（FAMA-23，D980，[#725](https://github.com/lingshf/ai-native-erp/pull/725)）：侧栏“管理会计”组新增 `#/management/keep-or-drop`。输入该产品的销售收入、变动成本、可避免的专属固定成本、分摊的共同固定成本，停产后腾出产能的收益，其余产品的营业利润。结果：产品损益（边际贡献 → 专属利润 → 营业利润，分摊行标“停产后仍发生”）、决定“继续生产 / 停产 / 无差别”（图标加文字）与停产影响、继续生产与停产两栏的公司利润。样例 MA-11：专属利润 50,562.50，营业利润 −24,437.50，决定继续生产；出租收益 60,000.00 时改为停产。**只计算，不读账，不生成凭证。**
+- **侧栏“管理会计”组**（UI-15，D982，[#726](https://github.com/lingshf/ai-native-erp/pull/726)）：原“只读报表”组拆成两组：“只读报表”只留试算表；新组“管理会计 / Management accounting”依原顺序放本量利至亏损产品是否停产的 11 个链接（本版 MA-12 再追加一个，共 12 个）。链接顺序、文字与路由不变；读屏会读出新组名；窄屏横排导航外观不变。
+- **凭证详情的 ✦ AI 解读**（AI-14，D981，[#719](https://github.com/lingshf/ai-native-erp/pull/719)）：已过账凭证详情的标题行新增“✦ AI 解读”（草稿、队列和回执区域不显示），只用键盘即可操作。新范围 `journalEntry`：服务端读取凭证并按科目汇总（按代码升序最多 40 个科目，其余计入省略数），凭证链列出产生本凭证的更正操作与其后续更正（最多 10 条，另报总数）。**不发送来源号、摘要、维度、外币明细，也不发送任何 id**；未知 id、其他公司的 id 和草稿 id 返回 404。演示 AI 只给中性的链长度，不逐条列出。
+- **库存明细的 ✦ AI 解读**（AI-15，D995，[#732](https://github.com/lingshf/ai-native-erp/pull/732)）：库存台账里存货明细对话框的标题行新增“AI 解读这项存货 / Interpret this item”。新范围 `inventoryItem`：服务端发送币种、计价方法（FIFO）、截至查询日的结存（数量、金额、平均成本）、按收发类型的汇总、收发笔数与当前剩余的前 10 个成本层。**不发送产品代码与名称、任何 id 与单据号、外部单号、盘点号、往来单位、存货科目、逐笔明细**；未知或他公司产品返回 404。键盘：Tab 到按钮、Enter 打开；面板中按 Esc 只关闭面板，焦点回到 ✦，明细对话框仍然开着。视口 ≥ 1,180 px 时，开着面板的明细对话框给 420 px 宽的面板让出右侧（PANEL-01）；390 px 时面板覆盖在对话框上。
+- **教学样例目录 18 → 22 行**：新增 FA-9、MA-11、MA-12、FA-10，都是计算器样例，不占公司，一键生成仍是 3 家公司；“打开”预填计算器（`?sample=`，读取一次后从地址里去掉），页面上也有“载入教学样例”按钮。
+- **AI 解读新范围**：`inventoryWriteDown`、`keepOrDrop`、`productMix`、`profitAppropriation` 四个计算器范围（服务端用同一核心函数重算，请求夹带 `result` 或多余字段返回 400；有输入错误时按钮禁用），以及上面两个对象范围 `journalEntry`、`inventoryItem`。范围总数 22 → 28。演示 AI 是脚本输出，不是模型。
+
+### Changed
+
+- **应用栏不折行**（UI-16，D996、D1001，[#734](https://github.com/lingshf/ai-native-erp/pull/734)）：1440 px 与 1024 px（完整模式，中英文、红绿主题）下，“✦ Ask AI / ✦ 问 AI”始终单行，应用栏高度保持 36 px，页面无横溢（改前英文 1440 px 折成“✦ Ask / AI”，关闭了 v0.30.0 Demo 登记的该项观察）。公司名很长时，公司下拉框以省略号收缩（≥ 761 px），悬停显示完整的“代码 · 名称”（`title`）。761–1023 px 仍是 D968 图标模式；390 px 不变。仅 CSS 与 `title` 属性。
+- **演示 AI 回答长度守卫覆盖全部 28 个范围**（AI-LEN-01，D990、D999，[#728](https://github.com/lingshf/ai-native-erp/pull/728)）：只有演示 AI 的文字变化，没有界面、schema 或迁移变化。报表（英文）措辞缩短；预算行、分部列、对账科目与外币币种的列表放不下时，回答只列放得下的项，并加“另有 N 项见页面表格 / N more in the table on the page”，合计仍按全部项计算；对账科目行改用分号连接。回答上限仍是 1,200 字符。
+- **APP-ROUTES-01**（D991、D997，[#730](https://github.com/lingshf/ai-native-erp/pull/730)）：`App.tsx` 的懒加载注册、路由表、侧栏导航改成数据模块，外壳拆成小组件（`App.tsx` 794 → 77 行）。纯重构：路由集合、每页的 props、侧栏链接序列与 Tab 顺序不变（真实 Chrome 下 Tab 序列逐字相同，截图逐字节相同）。以后加一个页面只需在三个数据模块各加一行。
+- **LEGACY-LOAD-01**（D986，[#729](https://github.com/lingshf/ai-native-erp/pull/729)）：旧账命令行（`read-legacy-ledger`、旧账对账、storage-admin backup / verify）与存储层改用窄子路径导入，冷启动更快（空闲时 `read-legacy-ledger --help` 约 850 → 135 ms）。无界面变化，没有改任何测试超时、没有加重试。
+- **内部与测试**：#735 修复 #734 之后主分支 Full 变红（贸易冒烟扫描把公司下拉框的 `title` 当作未翻译文字，仅测试）；#736（D998）记录“满负载下 Chrome 关闭慢属环境性问题”，只写决定、不改代码。
+
+### Fixed
+
+- **#735**：见上，修复 #734 引入的测试扫描误报（[#735](https://github.com/lingshf/ai-native-erp/pull/735)）。
+- **关闭的已知限制**：v0.31.0 登记的 LEGACY-LOAD-01（Windows 全量加载时部分 infra 测试可能超时）已由 #729 处理；窄屏按钮观察中“英文换行”一项由 UI-16 处理（见下“已知限制”对中文按钮的说明）。
+
+### 已知限制
+
+- **R3-CHROME-CLOSE-01（D998）**：满负载下 Windows 上 Chrome 关闭慢，`r3-dialogs` 的 `afterAll` 可能超时；按环境性问题记录，没有改代码，只影响测试。
+- **Trade* 页面没有覆盖“公司不在已加载页”的提示**（沿用 v0.31.0）。
+- **窄屏按钮观察**：v0.30.0 Demo 记录的“中文界面某个按钮被裁切”经 S45 复核，是截图时页面已滚动所致（UI-16 的 FA-7 滚动后截图确认“载入教学样例 FA-7”未被裁切），不是缺陷；英文换行由 UI-16 修复。
+- **MA-3 样例测试在高负载下可能仍然偏慢**（沿用）。
+- **整数产量下 MA-12 的资源排序法不一定最优**：这是教学内容而不是缺陷，页面有提示。
+
+### 破坏性变化 / 升级影响（面向调用方）
+
+本版**包含不兼容变更**。0.x 阶段 minor 版本可以包含不兼容变更（SemVer §4），所以版本号取 0.32.0。不兼容点集中在 `demo-textbook` 响应；其余是增量。
+
+- **`demo-textbook`（主要不兼容点）**（#721、#725、#731、#733）：路由枚举新增 `/inventory-write-down`、`/management/keep-or-drop`、`/management/product-mix`、`/profit-appropriation`，目录由 18 行增至 22 行。按旧路由枚举严格解析响应的客户端会解析失败；假定固定 18 项的调用方（含契约测试）须更新。
+- **`ai-interpret`**：请求联合类型新增六个成员：`inventoryWriteDown`、`keepOrDrop`、`productMix`、`profitAppropriation`（计算器输入）以及 `journalEntry`（`journalId`）、`inventoryItem`（`product`、可选 `asOf`）。既有合法请求与响应形状不变；新请求由服务端重算或读取，多余字段返回 400。
+- **包导出**：`@erp/core` 新增 6 个子路径（见上）；内部导入改窄子路径不影响外部调用方。
+- **没有数据库迁移，没有依赖变化**，已有账套无需操作。
+
+### 测量（取自各 PR 正文，发布准备时没有重新测量；不同 base 的数字不可相加）
+
+masked gzip-9；“预算”是 PR 正文所写限额，不是本版新承诺。平台按来源写在最后一列。
+
+| 项 | 数字 | 预算 | 来源 PR / 平台 |
+| --- | --- | --- | --- |
+| 首屏 | +101 B（153,001 → 153,102） | ≤ +150 B；绝对 ≤ 153,429 | #721（FA-9） |
+| 首屏 | ±0 | 同上 | #719（AI-14），Linux CI（run 47863094146） |
+| 首屏 | +98 B（153,102 → 153,200） | ≤ +150 B | #725（MA-11），本机 Windows，Linux run 47866346508 数字一致 |
+| 首屏 | +37 B（153,200 → 153,237） | ≤ +128 B（D982） | #726（UI-15），Linux CI（run 47868725807） |
+| 首屏 | +133 B（153,237 → 153,370） | ≤ +160 B（D997） | #730（APP-ROUTES-01） |
+| 首屏 | +87 B（153,370 → 153,457） | ≤ +150 B | #731（MA-12），run 47900360381 |
+| 首屏 | +92 B（153,457 → 153,549） | ≤ +150 B；绝对 ≤ 153,729 B | #733（FA-10），Linux CI（run 47909727486） |
+| 首屏 | ±0（153,549） | ≤ +128 B | #734（UI-16），Linux CI（run 47910576246） |
+| 首屏 | ±0（153,549） | ±0 | #732（AI-15），Linux CI（run 47938849268） |
+| 新路由 `ProfitAppropriation` | 17,988 B | 新增 | #733，Linux CI |
+| 库存路由 `src/Inventory.tsx` | +134 B | ≤ +512 B | #732 |
+| 共用解读面板路由 | +321 B（#732）；+383 B（#733） | ≤ +400 B | #732、#733；两者基线不同，不可相加 |
+| 盘点两个路由 | +134 B | D1000（TL 裁定） | #732 |
+| 应用栏样式（#734） | 路由与块 ≤ +25 B；`index.css` +9 B | ≤ +32 B / ≤ +16 B（D1001） | #734 |
+| 凭证页路由 + 按钮 chunk | +290 B | ≤ +512 B | #719 |
+| 凭证解读（2,000 行凭证）bench | p95 16.1 ms（本机）；CI 15.0 ms | ≤ 1,000 ms | #719 |
+| 库存明细解读（10,000 笔）bench | p50 9.40 ms，p95 10.89 ms | ≤ 1,000 ms | #732，Linux（AMD EPYC，4 核，Node v26.13.1） |
+
+累计：首屏自 v0.31.0 tag 目标 `a41b313`（153,001 B，见 #718）到 `615f98a`（153,549 B）共 +548 B，在 D988 的绝对上限 153,729 B 之内；这是把上表各项首屏数字按链式 base 相接得出的推算，不是对终点重新测量的结果。
+
+### Docs / Design
+
+- S44、S45 任务书与决策 D976–D1001（[S44](design/tasks/S44.md)、[S45](design/tasks/S45.md)）；[S43 评审与回顾](design/tasks/S43.md)（[#724](https://github.com/lingshf/ai-native-erp/pull/724)）。
+- 新增界面流程图：[inventory-write-down-flow](docs/flows/inventory-write-down-flow.md)、[keep-or-drop-flow](docs/flows/keep-or-drop-flow.md)、[product-mix-flow](docs/flows/product-mix-flow.md)、[profit-appropriation-flow](docs/flows/profit-appropriation-flow.md)；[ai-flow](docs/flows/ai-flow.md) 增加凭证与库存明细解读两节；[teaching-samples-flow](docs/flows/teaching-samples-flow.md) 增加 22 行目录。用户文档：[库存与成本](docs/user/inventory.md)（FA-9、明细解读）、[总账](docs/user/ledger.md)（FA-10、凭证解读）、[管理会计](docs/user/management-accounting.md)（MA-11、MA-12、侧栏分组）、[AI 功能](docs/user/ai.md)、[界面指南](docs/user/ui-guide.md)。
+- 发布说明：[v0.32.0-release-notes](docs/release/v0.32.0-release-notes.md)。Demo 计划见 `docs/demo/v0.32.0/`；Demo 证据在实跑后另开 PR。
 ## [0.31.0] - 2026-12-07
 
 > **已发布**：tag `v0.31.0`（annotated，tag 对象 `96c2bd3e4f062f3b8cf4453facfda9c8f7b1b3bc`）打在 `a41b313c20471277fdc61266ec41bb8cad4deb24`（[#720](https://github.com/lingshf/ai-native-erp/pull/720) 的 squash 提交；Demo 窗口内发现缺陷后的修复，偏离 D21，TL 决定），不是 RC 的 `d43c97e`、Demo 计划的 `1d2c292`，也不是 `55bc75e`。`55bc75e` 之后到 tag 目标之间，除文档提交外只有 [#718](https://github.com/lingshf/ai-native-erp/pull/718)（S44 纯搬移拆分）与 #720 两处产品代码提交。
