@@ -601,12 +601,16 @@ async function fa10Appropriation({ page, combo, tag }) {
       return {
         name: button.textContent.trim(),
         oneLine: boxes.length > 0 && top < bottom,
+        hasSpan: !!span,
+        hidden,
         spanRects: span ? span.getClientRects().length : 0,
+        spanInside: span ? span.getBoundingClientRect().left >= button.getBoundingClientRect().left && span.getBoundingClientRect().right <= button.getBoundingClientRect().right : false,
+        uncut: button.scrollWidth <= button.clientWidth,
         overflow: document.documentElement.scrollWidth > innerWidth,
       };
     });
     log.push({ step: `${tag} app bar`, bar });
-    must(bar.name.includes(L.askAi[combo.lang]) && bar.oneLine && bar.spanRects <= 1 && !bar.overflow, `${tag} app-bar Ask AI button wraps or the page overflows: ${JSON.stringify(bar)}`);
+    must(bar.name.includes(L.askAi[combo.lang]) && bar.oneLine && bar.hasSpan && !bar.hidden && bar.spanRects === 1 && bar.spanInside && bar.uncut && !bar.overflow, `${tag} app-bar Ask AI button wraps, is cut (the 1440 px bar shows the full text), or the page overflows: ${JSON.stringify(bar)}`);
   };  await shoot(page, combo, `19-fa10-appropriation-${tag}`, { ...cells, check: async () => { await cells.check(); await oneLine(); } });
 }
 async function openInterpret(page, combo) {
