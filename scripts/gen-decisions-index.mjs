@@ -25,10 +25,10 @@ const SOURCE = {
 const SKIP = new Set([224, 225, 226, 227, 228, 229].map((n) => `design/tasks/S12.md:${n}`));
 
 // Numbering pointer row, e.g. `| D525 | （下一个可用编号，尚未分配…） | — | — |`.
-const POINTER = /^\| D\d{1,3}(?: 起)? \| [^|]*下一个可用编号[^|]* \| — \| — \|$/u;
+const POINTER = /^\| D\d{1,4}(?: 起)? \| [^|]*下一个可用编号[^|]* \| — \| — \|$/u;
 const POINTER_WORD = "下一个可用编号";
 const ROW_START = /^\|\s*\*{0,2}D\d/u;
-const ROW = /^\|\s*\*{0,2}D(\d{1,3})(?!\d)((?:\\\||[^|])*)\|((?:\\\||[^|])*)\|/u;
+const ROW = /^\|\s*\*{0,2}D(\d{1,4})(?!\d)((?:\\\||[^|])*)\|((?:\\\||[^|])*)\|/u;
 // A list item with a bold lead cites a decision when its bold text, or the
 // parenthetical right after it, contains a decision number. Such an item is either
 // a decision entry, `**…**（…）：` (ENTRY_TAIL), or prose whose numbers are mentions:
@@ -40,12 +40,12 @@ const BOLD_ITEM = /^\s*(?:[-*]|\d+\.)\s*\*\*((?:[^*]|\*(?!\*))+)\*\*(.*)$/u;
 const ENTRY_TAIL = /^(?:（([^）]*)）)?\s*[：:]/u;
 const AFTER_BOLD = /^(?:（([^）]*)）)?\s*(.*)$/u;
 const PROSE_NEXT = /^(?:$|[。，；、！？,.;!?）)])/u;
-const EXPLICIT = /^\s*D\d{1,3}(?!\d)/u;
-const DN = /(?<![A-Za-z0-9_\-#/.])D(\d{1,3})(?!\d)/gu;
+const EXPLICIT = /^\s*D\d{1,4}(?!\d)/u;
+const DN = /(?<![A-Za-z0-9_\-#/.])D(\d{1,4})(?!\d)/gu;
 // In a parenthetical, each decision number must be a whole item: `（SEC-02，D568）`,
 // `（追加：D451）`, a range `D465–D467` or a supersede chain `D131 → D133`.
 const PAREN_SPLIT = /[，、；,;/：:]/u;
-const PAREN_ITEM = /^D\d{1,3}(?:\s*[–\-→]\s*D\d{1,3})?$/u;
+const PAREN_ITEM = /^D\d{1,4}(?:\s*[–\-→]\s*D\d{1,4})?$/u;
 
 const TABLE = 0;
 const ENTRY = 1;
@@ -64,8 +64,8 @@ function parseArgs(args) {
   if (unknown) usageError(`Unknown option: ${unknown}`);
   if (args.filter((a) => a === "--check").length > 1 || nums.length > 1)
     usageError(`Too many arguments: ${args.join(" ")}`);
-  if (nums.length === 1 && !/^[1-9]\d{0,2}$/.test(nums[0]))
-    usageError(`Invalid argument: ${nums[0]} (expected --check or a decision number 1-999)`);
+  if (nums.length === 1 && !/^[1-9]\d{0,3}$/.test(nums[0]))
+    usageError(`Invalid argument: ${nums[0]} (expected --check or a decision number 1-9999)`);
   return { check, maxArg: nums[0] };
 }
 

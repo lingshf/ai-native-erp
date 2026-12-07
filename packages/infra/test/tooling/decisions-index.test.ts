@@ -94,3 +94,17 @@ test("a well-formed entry is indexed at its line", (t) => {
   assert.match(index(), /^\| D2 \| 条目 \| {2}\| \[design\/log\.md:2\]\(log\.md\) \|$/mu);
   assert.equal(run("--check").status, 0);
 });
+
+test("four-digit decision numbers parse and sort after D999", (t) => {
+  assert.equal(classify("| D999 | 旧决定 | 类型 | 链接 |", true)?.table, 999);
+  assert.equal(classify("| D1000 | 新决定 | 类型 | 链接 |", true)?.table, 1000);
+  const { run, index } = repository(t, "| D1000 | 新决定 |\n| D999 | 旧决定 |");
+  assert.equal(run().status, 0);
+  const rows = index().match(/^\| D(?:998|999|1000) \|.*$/gmu);
+  assert.deepEqual(rows, [
+    "| D998 | 无 | | |",
+    "| D999 | 表 | 旧决定 | [design/log.md:3](log.md) |",
+    "| D1000 | 表 | 新决定 | [design/log.md:2](log.md) |",
+  ]);
+  assert.equal(run("--check").status, 0);
+});
