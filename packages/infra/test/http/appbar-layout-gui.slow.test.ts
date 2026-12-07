@@ -77,6 +77,8 @@ afterAll(async () => {
 
 type Sample = "FA-5" | "MA-8";
 type Case = { sample: Sample; language: Language; theme: Theme; widths: readonly number[] };
+/** Whether the page's ✦ panel is open. */
+type State = "closed" | "open";
 
 /** FA-5's ratio tables, by accessible name. */
 const ratioTables = (language: Language) => {
@@ -108,15 +110,25 @@ async function openPanel(page: Page, { sample, language }: Case) {
   await visible(panel.getByRole("article"));
 }
 
-/** D968 ③: the five app bar controls by name, in the Tab order of the markup. */
-async function expectNamedInOrder(page: Page, t: T, language: Language) {
+/**
+ * D968 ③: the five app bar controls by name, also where the compact bar hides their text labels,
+ * and (with the panel closed, so ✦ is the bar's own button) in the Tab order of the markup.
+ */
+async function expectNamedInOrder(
+  page: Page,
+  t: T,
+  language: Language,
+  state: State,
+  name: string,
+) {
   const bar = page.locator(".appbar");
   const ask = bar.getByRole("button", { name: `✦ ${t("ai.ask")}`, exact: true });
+  assert.equal(await ask.count(), 1, `${name}: ✦`);
   const named = [currentCompany[language], t("shell.language"), t("shell.theme")];
-  for (const name of named)
-    assert.equal(await bar.getByLabel(name, { exact: true }).count(), 1, name);
-  const teaching = bar.getByLabel(t("shell.showTeachingExplanations"), { exact: true });
-  assert.equal(await teaching.count(), 1, "teaching explanations");
+  named.push(t("shell.showTeachingExplanations"));
+  for (const label of named)
+    assert.equal(await bar.getByLabel(label, { exact: true }).count(), 1, `${name}: ${label}`);
+  if (state === "open") return;
   await ask.focus();
   const order: string[] = [];
   for (let step = 0; step < 4; step++) {
@@ -124,13 +136,13 @@ async function expectNamedInOrder(page: Page, t: T, language: Language) {
     order.push(await page.evaluate(() => document.activeElement?.id ?? ""));
   }
   const ids = ["company", "language", "theme", "teaching"].map((id) => `workspace-${id}`);
-  assert.deepEqual(order, ids, "Tab order from ✦");
+  assert.deepEqual(order, ids, `${name}: Tab order from ✦`);
 }
 
 /** R3 shots (task book): FA-5 en 800 and 761 px and zh 1024 px, closed and open. */
 const shots = new Set(["FA-5-en-800", "FA-5-zh-1024", "FA-5-en-761"]);
 
-async function expectAt(page: Page, kase: Case, width: number, state: "closed" | "open") {
+async function expectAt(page: Page, t: T, kase: Case, width: number, state: State) {
   await page.setViewportSize({ width, height: 900 });
   const name = `${kase.sample} ${kase.language} ${width} px, panel ${state}`;
   console.info(`appbar-layout ${name}: ${JSON.stringify(await appbarWidths(page))}`);
@@ -139,6 +151,7 @@ async function expectAt(page: Page, kase: Case, width: number, state: "closed" |
     await page.screenshot({ path: join(artifacts, `appbar-layout-${shot}-${state}.png`) });
   }
   await expectAppbarFits(page, name);
+  await expectNamedInOrder(page, t, kase.language, state, name);
   if (width >= 1024) await expectLabelsShown(page, name);
   if (kase.sample !== "FA-5") return;
   for (const table of ratioTables(kase.language)) {
@@ -159,11 +172,10 @@ test.each(cases)(
     const name = `appbar-${kase.sample}-${kase.language}`;
     await runCase(options(name, kase.language, kase.theme), async (page, t) => {
       await openSample(page, kase);
-      await expectNamedInOrder(page, t, kase.language);
-      for (const width of kase.widths) await expectAt(page, kase, width, "closed");
+      for (const width of kase.widths) await expectAt(page, t, kase, width, "closed");
       await page.setViewportSize({ width: 1440, height: 900 });
       await openPanel(page, kase);
-      for (const width of kase.widths) await expectAt(page, kase, width, "open");
+      for (const width of kase.widths) await expectAt(page, t, kase, width, "open");
     });
   },
   90_000,
