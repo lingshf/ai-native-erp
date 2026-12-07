@@ -6,7 +6,7 @@
 - `steps-v0.31.0.ps1`：slot-run 的 `-StepsFile`，一步运行上面的 runner；端口取环境变量 `ERP_DEMO_PORT`（拒绝 4173）。完整命令见 [../README.md](../README.md)。
 - `capture-v0.31.0.mjs`：15 个场景 × 中文红 / 英文绿，1440 px，共 30 张。场景 01–13 沿用 v0.30.0（01 改为 18 行目录），新增 14（FA-8 存货计价）和 15（MA-10 自制或外购），都从样例目录的“打开”链接进入，并各有演示解读。14、15 在截图前后核对结果格完整在视口内且不被面板遮挡（`resultCells`，机制同 10–13）。写入只来自 runner 的 seed 与 UI 的教学样例生成。
 
-**未经干跑核实的点（须在开窗前预演与窗口内干跑确认）**：18 行目录能否放进视口；“打开 FA-8/MA-10”链接、标题（“三种方法对照”“相关成本与决定”）、按钮名称（“让 AI 解读计价方法”“让 AI 解读这项决策”）、选择器（`.inventory-costing-comparison tbody` 的第 4、5 列，`table.make-or-buy-relevant tr.make-or-buy-total`）；目录链接在宿主公司加载前不带 `company=`，因此 `generate` 先等成功状态，`openSample` 再等 href 含 `company=` 才点击。
+**未经干跑核实的点（只能由窗口内正式运行前的单次 capture 干跑确认；开窗前 `-SkipCapture` 不验证 DOM）**：18 行目录能否放进视口；“打开 FA-8/MA-10”链接、标题（“三种方法对照”“相关成本与决定”）、按钮名称（“让 AI 解读计价方法”“让 AI 解读这项决策”）、选择器（`.inventory-costing-comparison tbody` 的第 4、5 列，`table.make-or-buy-relevant tr.make-or-buy-total`）；目录链接在宿主公司加载前不带 `company=`，因此 `generate` 先等成功状态，`openSample` 再等 href 含 `company=` 才点击。
 
 **D919 的教训，本版必须照做**：
 
