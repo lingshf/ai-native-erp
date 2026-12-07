@@ -11,6 +11,7 @@ import {
   calculateKeepOrDrop,
   calculateMakeOrBuy,
   calculateProcessCosting,
+  calculateProductMix,
   calculateSpecialOrder,
 } from "@erp/core/application";
 import {
@@ -45,8 +46,15 @@ import {
   ma10MakeOrBuy,
   ma11Contrasts,
   ma11KeepOrDrop,
+  ma12Contrasts,
+  ma12ProductMix,
 } from "@erp/core/textbook";
-import { activityCostingLongest, widest } from "./demo-answer-widest.ts";
+import {
+  activityCostingLongest,
+  productMixWidest,
+  productMixWidestNotOptimal,
+  widest,
+} from "./demo-answer-widest.ts";
 
 // AI-LEN-01 (D990): the calculator scopes' cases for the demo answer length guard. Each textbook
 // sample and contrast as it is, then — when its calculator accepts it — the same sample with
@@ -153,6 +161,13 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
   ...calculatorCases("keepOrDrop", calculateKeepOrDrop, [
     ["MA-11", ma11KeepOrDrop.inputs],
     ...contrasts("MA-11", ma11Contrasts),
+  ]),
+  ...calculatorCases("productMix", calculateProductMix, [
+    ["MA-12", ma12ProductMix.inputs],
+    ...contrasts("MA-12", ma12Contrasts),
+    // 8 rows of 40-unit labels at the field limits, two not produced; then a negative difference.
+    ["MA-12 at the input bounds", productMixWidest()],
+    ["MA-12 at the input bounds, not optimal", productMixWidestNotOptimal()],
   ]),
   ...calculatorCases("inventoryWriteDown", calculateInventoryWriteDown, [
     ["FA-9", fa9InventoryWriteDown.inputs],

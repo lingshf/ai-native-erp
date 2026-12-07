@@ -1,29 +1,35 @@
 import type { ProductMixContext } from "@erp/core/application";
+import { demoFitted } from "./demo-ai-list.ts";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Figures = Extract<ProductMixContext["result"], { status: "value" }>;
+/** The answer limit less the rest of the longest answer, principles included (D990). */
+const planRoom: Record<DemoLanguage, number> = { zh: 420, en: 100 };
+const notProducedRoom: Record<DemoLanguage, number> = { zh: 300, en: 75 };
+const listSeparator: Record<DemoLanguage, string> = { zh: "、", en: ", " };
 
 /** The plan and its profit ("22000.00", "10000.00"), each product's units in rank order. */
 function planSentence(language: DemoLanguage, { products, totals }: Figures) {
   const ranked = products
     .filter((product) => product.rank !== null)
     .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
-    .map(({ label, quantity }) => `${label} ${quantity}`)
-    .join(language === "zh" ? "、" : ", ");
+    .map(({ label, quantity }) => `${label} ${quantity}`);
+  const plan = demoFitted(ranked, planRoom[language], listSeparator[language], language);
   const { contribution, profit, idleHours } = totals;
   return language === "zh"
-    ? `按单位约束资源边际贡献（而非单位边际贡献）从高到低排序生产：${ranked}；总边际贡献 ${contribution} 元，利润 ${profit} 元，闲置产能 ${idleHours} 小时。`
-    : `Ranked by contribution per hour of the constrained resource, not by unit contribution, the plan is ${ranked}: total contribution ${contribution}, profit ${profit}, idle capacity ${idleHours} hours. `;
+    ? `按单位约束资源边际贡献（而非单位边际贡献）从高到低排序生产：${plan}；总边际贡献 ${contribution} 元，利润 ${profit} 元，闲置产能 ${idleHours} 小时。`
+    : `Ranked by contribution per hour, not by unit contribution: ${plan}; contribution ${contribution}, profit ${profit}, idle ${idleHours} hours. `;
 }
 
 /** The products whose contribution is not positive, which are not produced. */
 function notProducedSentence(language: DemoLanguage, { products }: Figures) {
   const labels = products.filter((product) => product.negativeMargin).map(({ label }) => label);
   if (labels.length === 0) return "";
+  const named = demoFitted(labels, notProducedRoom[language], listSeparator[language], language);
   return language === "zh"
-    ? `${labels.join("、")} 的单位边际贡献不为正，不生产。`
-    : `${labels.join(", ")} has a unit contribution that is not positive and is not produced. `;
+    ? `${named} 的单位边际贡献不为正，不生产。`
+    : `${named} has a unit contribution that is not positive: not produced. `;
 }
 
 /** The approximate next hour and what one more hour actually adds. */
@@ -32,7 +38,7 @@ function extraHourSentence(language: DemoLanguage, { totals }: Figures) {
   if (next === null)
     return language === "zh"
       ? `有边际贡献的产品需求已全部满足，再多一小时实际增加 ${extra} 元。`
-      : `Every product with a positive contribution has its demand met; one more hour actually adds ${extra}. `;
+      : `Every product with a positive contribution has its demand met; one more hour adds ${extra}. `;
   return language === "zh"
     ? `下一产品每小时边际贡献约 ${next} 元（近似），多一小时实际增加 ${extra} 元。`
     : `The next product earns about ${next} an hour (an approximation); one more hour actually adds ${extra}. `;
@@ -44,7 +50,7 @@ function contrastSentence(language: DemoLanguage, { byUnitContribution }: Figure
   const negative = difference.startsWith("-");
   if (language === "zh")
     return `按单位边际贡献排序的对照利润为 ${profit} 元，差额 ${difference} 元。${negative ? "整数产量下按资源排序不一定最优，剩余产能放不下下一件时，对照方案可能更好。" : ""}`;
-  return `Ranked by unit contribution instead, profit is ${profit}; the difference is ${difference}.${negative ? " With whole units the ranking is not always optimal: when the hours left cannot fit the next unit, the contrast can do better." : ""}`;
+  return `Ranked by unit contribution, profit is ${profit}; the difference is ${difference}.${negative ? " With whole units the ranking is not always optimal." : ""}`;
 }
 
 /**
@@ -68,7 +74,7 @@ export function demoProductMix({ result }: Pick<ProductMixContext, "result">): S
     en: {
       text: `Demo interpretation: a demo template with these numbers filled in, not a real analysis. ${filled("en")}`.trimEnd(),
       principles:
-        "Accounting principles: a constrained resource is one whose limited capacity caps output, such as machine hours. When it is scarce, produce in order of contribution per unit of the constrained resource (unit contribution divided by the resource one unit takes), meeting the demand of higher-ranked products first; fixed costs do not change with the mix and do not affect the ranking. Contribution per hour is only a continuous approximation; with whole units the hours left may not fit the next unit, so what one more hour actually adds is the measure.",
+        "Accounting principles: when a constrained resource such as machine hours caps output, produce in order of contribution per hour of it (unit contribution ÷ hours per unit), meeting the demand of higher-ranked products first; fixed costs do not change the ranking. Contribution per hour is only a continuous approximation: with whole units the hours left may not fit the next unit, so what one more hour actually adds is the measure.",
     },
   };
 }
