@@ -296,6 +296,7 @@
   "packages/infra/test/scenarios/textbook/ma1-cvp.test.ts": 1081,
   "packages/infra/test/scenarios/textbook/ma10-make-or-buy.test.ts": 3,
   "packages/infra/test/scenarios/textbook/ma11-keep-or-drop.test.ts": 3,
+  "packages/infra/test/scenarios/textbook/ma12-product-mix.test.ts": 3,
   "packages/infra/test/scenarios/textbook/ma2-standard-cost.test.ts": 1876,
   "packages/infra/test/scenarios/textbook/ma3-allocation.test.ts": 2721,
   "packages/infra/test/scenarios/textbook/ma4-budget.test.ts": 1633,

@@ -22,18 +22,20 @@ const signed = (value: string, language: Language) =>
 
 /** A captioned table of the products whose first column stays in view on narrow screens. */
 function ProductTable({
+  frame,
   caption,
   columns,
   rows,
   t,
 }: {
+  frame: "ranking" | "plan";
   caption: ProductMixKey;
   columns: readonly ProductMixKey[];
   rows: readonly (readonly [label: string, cells: readonly string[]])[];
   t: ProductMixText;
 }) {
   return (
-    <div className="card grid-wrap scroll-hint product-mix-frame">
+    <div className={`card grid-wrap scroll-hint product-mix-${frame}`}>
       <table className="grid product-mix-table">
         <caption>{t(caption)}</caption>
         <thead>
@@ -83,7 +85,15 @@ function Ranking({ result, language, t }: Shown) {
     "productMix.contributionPerHour",
     "productMix.rank",
   ] as const;
-  return <ProductTable caption="productMix.rankingTable" columns={columns} rows={rows} t={t} />;
+  return (
+    <ProductTable
+      frame="ranking"
+      caption="productMix.rankingTable"
+      columns={columns}
+      rows={rows}
+      t={t}
+    />
+  );
 }
 
 /** Block 2: the units, hours and contribution of each, and whether its demand is met. */
@@ -106,7 +116,9 @@ function Plan({ result, language, t }: Shown) {
     "productMix.contribution",
     "productMix.demand",
   ] as const;
-  return <ProductTable caption="productMix.planTable" columns={columns} rows={rows} t={t} />;
+  return (
+    <ProductTable frame="plan" caption="productMix.planTable" columns={columns} rows={rows} t={t} />
+  );
 }
 
 /** The hints under the profit: why one more hour adds nothing, and who is not produced (D992). */

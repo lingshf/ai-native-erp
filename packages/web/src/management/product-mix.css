@@ -31,6 +31,9 @@
 .product-mix-field input {
   text-align: end;
 }
+.product-mix-table {
+  min-inline-size: 30rem;
+}
 .product-mix-inputs-table {
   min-inline-size: 44rem;
 }
