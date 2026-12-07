@@ -1,0 +1,158 @@
+// FAMA-20 (D958): the inventory costing page's text, downloaded with its lazy chunk. The entry
+// adds only the navigation label `shell.inventoryCosting`.
+import { type PageText, pageText } from "../management/page-text.ts";
+import type { Language } from "../ui/labels.ts";
+
+export const inventoryCostingEn = {
+  "costing.title": "Inventory costing methods compared",
+  "costing.description":
+    "The same receipts and issues give a different cost of goods sold and ending inventory under each costing method; the gap widens when prices move.",
+  "costing.noJournal":
+    "This page only calculates; it reads nothing from the inventory ledger and creates no journal.",
+  "costing.teachingTitle": "Teaching note",
+  "costing.teaching":
+    "Cost available = opening stock + purchases = cost of goods sold + ending inventory. The method only decides how that cost is split.",
+  "costing.inputs": "Inputs",
+  "costing.sample": "Load teaching sample FA-8",
+  "costing.opening": "Opening stock",
+  "costing.openingQuantity": "Opening quantity",
+  "costing.openingUnitCost": "Opening unit cost",
+  "costing.movements": "Receipts and issues this month",
+  "costing.label": "Date or note",
+  "costing.kind": "Type",
+  "costing.kind.purchase": "Purchase",
+  "costing.kind.issue": "Issue",
+  "costing.quantity": "Quantity",
+  "costing.unitCost": "Unit cost",
+  "costing.actions": "Actions",
+  "costing.rowN": "row {row}",
+  "costing.fieldOf": "{row}: {field}",
+  "costing.addRow": "Add a row",
+  "costing.remove": "Remove",
+  "costing.removeRow": "Remove {row}",
+  "costing.maxRows": "At most 20 receipts and issues.",
+  "costing.salesRevenue": "Sales revenue this month",
+  "costing.issue.invalid_label": "Enter 1 to 20 characters that are not only spaces.",
+  "costing.issue.invalid_kind": "Choose purchase or issue.",
+  "costing.issue.invalid_quantity.openingQuantity": "Enter a whole number of 0 or more.",
+  "costing.issue.invalid_quantity.quantity": "Enter a whole number of 1 or more.",
+  "costing.issue.invalid_decimal": "Enter a number of 0 or more with up to 2 decimals.",
+  "costing.issue.too_large.quantity": "Too large (at most 1,000,000,000).",
+  "costing.issue.too_large.amount": "Too large (at most 1,000,000,000,000).",
+  "costing.issue.unit_cost_on_issue": "An issue has no unit cost.",
+  "costing.issue.movements_out_of_range": "Enter 1 to 20 receipts and issues.",
+  "costing.issue.insufficient_stock": "This issue is more than the stock on hand at that point.",
+  "costing.incomplete": "Fill in every field; the result appears once valid.",
+  "costing.results": "Three methods side by side",
+  "costing.comparison": "Cost by method",
+  "costing.method": "Method",
+  "costing.method.fifo": "First in, first out",
+  "costing.method.weightedAverage": "Monthly weighted average",
+  "costing.method.movingAverage": "Moving average",
+  "costing.costOfGoodsSold": "Cost of goods sold",
+  "costing.endingInventory": "Ending inventory",
+  "costing.grossProfit": "Gross profit",
+  "costing.byLayer": "By layer",
+  "costing.perIssue": "Per issue",
+  "costing.lowest": "lowest",
+  "costing.highest": "highest",
+  "costing.available": "Cost available {cost} ({quantity} units)",
+  "costing.availableNote": "The same for every method: cost of goods sold + ending inventory.",
+  "costing.rounding":
+    "Unit costs and amounts are each rounded; cost of goods sold + ending inventory = cost available holds for the unrounded values, so the two rounded figures may differ from it by 0.01.",
+  "costing.details": "Cost of each issue",
+  "costing.issueCost": "Cost",
+  "costing.journal": "Journal preview",
+  "costing.previewOnly": "Preview only; nothing is posted.",
+  "costing.debit": "Dr Cost of goods sold",
+  "costing.credit": "Cr Inventory",
+  "costing.principlesTitle": "Accounting principles",
+  "costing.principlesMethods":
+    "First in, first out assumes the oldest units go first; the monthly weighted average prices every issue at the month's average; the moving average recomputes the unit cost after each purchase.",
+  "costing.principlesPrices":
+    "If every unit cost, opening stock included, keeps rising, first in, first out issues the cheaper old cost, so its cost of goods sold is the lowest and its ending inventory the highest; if they keep falling, the order reverses. Otherwise the order also depends on the opening unit cost and when each issue happens.",
+  "costing.principlesConsistency":
+    "Once chosen, a method must not be changed at will; neither PRC standards nor IFRS allow last in, first out.",
+  "costing.explain": "Ask AI to interpret these methods",
+  "costing.explainBlocked": "Correct the inputs to ask AI.",
+} as const;
+
+export const inventoryCostingZh = {
+  "costing.title": "存货计价方法对照",
+  "costing.description":
+    "同一组收发，按不同计价方法算出的发出成本与期末存货不同；物价变动时差别更明显。",
+  "costing.noJournal": "本页只计算，不读库存台账，也不生成凭证。",
+  "costing.teachingTitle": "教学提示",
+  "costing.teaching":
+    "可供发出成本 = 期初存货 + 本月购入 = 发出成本 + 期末存货；计价方法只决定这笔成本怎么分。",
+  "costing.inputs": "输入",
+  "costing.sample": "载入教学样例 FA-8",
+  "costing.opening": "期初",
+  "costing.openingQuantity": "期初数量",
+  "costing.openingUnitCost": "期初单价",
+  "costing.movements": "本月收发",
+  "costing.label": "摘要",
+  "costing.kind": "类型",
+  "costing.kind.purchase": "购入",
+  "costing.kind.issue": "发出",
+  "costing.quantity": "数量",
+  "costing.unitCost": "单价",
+  "costing.actions": "操作",
+  "costing.rowN": "第 {row} 笔",
+  "costing.fieldOf": "{row}：{field}",
+  "costing.addRow": "添加一笔",
+  "costing.remove": "删除",
+  "costing.removeRow": "删除{row}",
+  "costing.maxRows": "最多 20 笔收发。",
+  "costing.salesRevenue": "本月销售收入",
+  "costing.issue.invalid_label": "摘要填 1–20 个字，不能全是空格。",
+  "costing.issue.invalid_kind": "请选择购入或发出。",
+  "costing.issue.invalid_quantity.openingQuantity": "请输入不小于 0 的整数。",
+  "costing.issue.invalid_quantity.quantity": "请输入不小于 1 的整数。",
+  "costing.issue.invalid_decimal": "请输入不小于 0、最多 2 位小数的数字。",
+  "costing.issue.too_large.quantity": "超出上限（不超过 1,000,000,000）。",
+  "costing.issue.too_large.amount": "超出上限（不超过 1,000,000,000,000）。",
+  "costing.issue.unit_cost_on_issue": "发出行不填单价。",
+  "costing.issue.movements_out_of_range": "请填 1–20 笔收发。",
+  "costing.issue.insufficient_stock": "这笔发出超过了当时的结存数量。",
+  "costing.incomplete": "填好每个字段，结果随即显示。",
+  "costing.results": "三种方法对照",
+  "costing.comparison": "各方法的成本",
+  "costing.method": "计价方法",
+  "costing.method.fifo": "先进先出",
+  "costing.method.weightedAverage": "月末一次加权平均",
+  "costing.method.movingAverage": "移动加权平均",
+  "costing.costOfGoodsSold": "发出成本",
+  "costing.endingInventory": "期末存货",
+  "costing.grossProfit": "毛利",
+  "costing.byLayer": "按批次",
+  "costing.perIssue": "逐笔",
+  "costing.lowest": "最低",
+  "costing.highest": "最高",
+  "costing.available": "可供发出成本 {cost}（{quantity} 件）",
+  "costing.availableNote": "三种方法相同：发出成本 + 期末存货。",
+  "costing.rounding":
+    "单价与金额各自四舍五入；发出成本 + 期末存货 = 可供发出成本只对未舍入值成立，两项舍入后的展示值相加可能与可供发出成本差 0.01。",
+  "costing.details": "每笔发出的成本",
+  "costing.issueCost": "成本",
+  "costing.journal": "分录预览",
+  "costing.previewOnly": "仅预览，不记账。",
+  "costing.debit": "借：主营业务成本",
+  "costing.credit": "贷：库存商品",
+  "costing.principlesTitle": "会计原理",
+  "costing.principlesMethods":
+    "先进先出假设先购入的先发出；月末一次加权平均以全月平均单价计价；移动加权平均在每次购入后重算单价。",
+  "costing.principlesPrices":
+    "若含期初在内的各批单价持续上涨，先进先出发出的是较早、较便宜的成本，发出成本最低、期末存货最高；持续下跌时顺序反转。其他情形下，顺序还取决于期初单价和每次发出的时点。",
+  "costing.principlesConsistency":
+    "计价方法一经确定，不得随意变更；我国企业会计准则与 IFRS 都不允许后进先出。",
+  "costing.explain": "让 AI 解读计价方法",
+  "costing.explainBlocked": "改正输入后才能让 AI 解读。",
+} as const satisfies Record<keyof typeof inventoryCostingEn, string>;
+
+export type InventoryCostingKey = keyof typeof inventoryCostingEn;
+export type InventoryCostingText = PageText<InventoryCostingKey>;
+
+/** The page's text function: its own keys, else the shared label. */
+export const inventoryCostingText = (language: Language): InventoryCostingText =>
+  pageText({ zh: inventoryCostingZh, en: inventoryCostingEn }, language);

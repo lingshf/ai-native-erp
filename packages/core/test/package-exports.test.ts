@@ -44,6 +44,7 @@ const domainContracts = [
   "process-costing",
   "bad-debt-allowance",
   "special-order",
+  "inventory-costing",
   "insights",
   "period-close",
   "close-checklist",

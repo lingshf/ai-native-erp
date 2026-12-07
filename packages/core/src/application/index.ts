@@ -82,3 +82,4 @@ export * from "./bank-reconciliation.ts";
 export * from "./process-costing.ts";
 export * from "./bad-debt-allowance.ts";
 export * from "./special-order.ts";
+export * from "./inventory-costing.ts";

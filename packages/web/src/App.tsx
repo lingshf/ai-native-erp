@@ -112,6 +112,7 @@ const BankReconciliation = lazy(() =>
 );
 // FAMA-18: a default export keeps this registration within the first-screen budget.
 const BadDebtAllowance = lazy(() => import("./receivables/BadDebtAllowance.tsx"));
+const InventoryCosting = lazy(() => import("./inventory/InventoryCosting.tsx"));
 // The sandbox banner and the app-bar company switch share one chunk and one preload entry.
 const appBar = () => import("./companies/sandbox-banner.tsx");
 const SandboxBanner = lazy(() => appBar().then((bar) => ({ default: bar.SandboxBanner })));
@@ -292,6 +293,7 @@ function Workspace() {
               <NavLink to={`/trade-settlements${keep}`}>{t("tset.title")}</NavLink>
               <NavLink to={`/trade-adjustments${keep}`}>{t("tadj.title")}</NavLink>
               <NavLink to={`/inventory${keep}`}>{t("shell.inventory")}</NavLink>
+              <NavLink to={`/inventory-costing${keep}`}>{t("shell.inventoryCosting")}</NavLink>
               <NavLink to={`/trade-reports${keep}`}>{t("trpt.title")}</NavLink>
             </div>
             <div className="nav-group" role="group" aria-labelledby="nav-group-ledger">
@@ -442,6 +444,14 @@ function Workspace() {
                 element={
                   <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
                     <BadDebtAllowance preferences={preferences} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/inventory-costing"
+                element={
+                  <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
+                    <InventoryCosting preferences={preferences} />
                   </Suspense>
                 }
               />

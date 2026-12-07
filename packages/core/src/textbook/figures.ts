@@ -10,6 +10,7 @@ import type { BankReconciliationScenario } from "./fa6-bank-reconciliation.ts";
 import type { ProcessCostingScenario } from "./ma8-process-costing.ts";
 import type { BadDebtAllowanceScenario } from "./fa7-bad-debt-allowance.ts";
 import type { SpecialOrderScenario } from "./ma9-special-order.ts";
+import type { InventoryCostingScenario } from "./fa8-inventory-costing.ts";
 import type { StandardCostScenario } from "./ma2-standard-cost.ts";
 import type { SegmentReport, SegmentScenario } from "./segment-types.ts";
 import type { TradeCycleScenario } from "./trade-types.ts";
@@ -227,5 +228,16 @@ export function ma9Figures({ expected }: SpecialOrderScenario): TextbookFigure[]
     minimumPrice: expected.minimumPrice,
     profitWithoutOrder: profit.withoutOrder,
     profitWithOrder: profit.withOrder,
+  });
+}
+
+/** FA-8: the available cost and each method's cost of goods sold. */
+export function fa8Figures({ expected }: InventoryCostingScenario): TextbookFigure[] {
+  return listed({
+    availableCost: expected.available.cost,
+    fifoCostOfGoodsSold: expected.fifo.costOfGoodsSold,
+    weightedAverageCostOfGoodsSold: expected.weightedAverage.costOfGoodsSold,
+    movingAverageCostOfGoodsSold: expected.movingAverage.costOfGoodsSold,
+    fifoGrossProfit: expected.fifo.grossProfit,
   });
 }
