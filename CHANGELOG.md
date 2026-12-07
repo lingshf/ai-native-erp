@@ -8,7 +8,7 @@
 
 ## [0.30.0] - 2026-12-06
 
-> **尚未发布**：这是发布候选（RC）。tag 与 GitHub Release 须等协调者授权；Demo 尚未实跑（需要 TL 开 D442 窗口，见 `docs/demo/v0.30.0/`）。**tag 目标**拟按 v0.29.0 的做法定为 Demo 计划 PR 合并后的 main squash 提交，待协调者确认；产品代码与 `bffa684` 相同，之后的提交都只改文档。
+> **已发布**：tag `v0.30.0`（annotated，tag 对象 `36d660f6df3a760459a625b18427e22ac28e50b3`）指向 [#691](https://github.com/lingshf/ai-native-erp/pull/691)（Demo 计划）合并后的 main squash 提交 `72eba6d5187ebdb5f423ff5f39049e36a95732d3`（含 RC 文档 [#690](https://github.com/lingshf/ai-native-erp/pull/690)）；[GitHub Release v0.30.0](https://github.com/lingshf/ai-native-erp/releases/tag/v0.30.0)。产品代码与 `bffa684` 相同，其后只有文档提交。Demo 已在该提交上于 D964 窗口经 slot-run 单次实跑（端口 4474，exit 0，26 张截图）；此前一次 D442 窗口的正式运行因外部进程被中止，作为失败记录保留；证据见 [#695](https://github.com/lingshf/ai-native-erp/pull/695)，合并后位于 `docs/demo/v0.30.0/run-through.md`。
 >
 > **版本号**：minor（0.29.0 → 0.30.0）：Sprint S42 的新功能（FA-7、MA-9 两个计算器与 AI 解读），**含面向调用方的不兼容变更**（见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.29.0 的 tag 目标 `735c214617d10d493462a6ab8e34a3a7464b21e1`。
 >
@@ -68,7 +68,7 @@ FLAKE-14 的耗时数字见上文“Changed”，取自 #688 正文自报。
 
 - S42 任务书与决策 D943–D956（[S42](design/tasks/S42.md)；S43 计划见 [S43](design/tasks/S43.md)）。
 - 新增界面流程图：[bad-debt-allowance-flow](docs/flows/bad-debt-allowance-flow.md)、[special-order-flow](docs/flows/special-order-flow.md)；teaching-samples-flow 增加 16 行目录一节。用户文档：[总账](docs/user/ledger.md)“坏账准备（账龄分析法）（FA-7）”、[管理会计](docs/user/management-accounting.md)“特殊订单决策”、[AI](docs/user/ai.md)、[教学样例](docs/user/teaching-samples.md)。
-- 发布说明草稿：[v0.30.0-release-notes](docs/release/v0.30.0-release-notes.md)。
+- 发布说明：[v0.30.0-release-notes](docs/release/v0.30.0-release-notes.md)；Demo 计划与证据：`docs/demo/v0.30.0/`。
 ## [0.29.0] - 2026-12-05
 
 > **已发布**：tag `v0.29.0`（annotated，tag 对象 `7e2e17a1250b50757b4ebd551ab704931ac70aa4`）指向 [#678](https://github.com/lingshf/ai-native-erp/pull/678) 合并后的 main squash 提交 `735c214617d10d493462a6ab8e34a3a7464b21e1`，含 PANEL-01（[#679](https://github.com/lingshf/ai-native-erp/pull/679)）与 hotfix（[#681](https://github.com/lingshf/ai-native-erp/pull/681)）；[GitHub Release v0.29.0](https://github.com/lingshf/ai-native-erp/releases/tag/v0.29.0)。#678 之后 main 的产品代码不在 v0.29.0 内：#680（`601cc9f`，FAMA-18，FA-7 坏账准备）的产品代码将随下一版本发布，不属于 v0.29.0；其余为文档提交。
