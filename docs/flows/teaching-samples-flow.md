@@ -131,3 +131,21 @@ flowchart TD
 ```
 
 一键生成仍是 3 家公司；新增的 FA-5 复用 FA-2 的公司，MA-7 是计算器样例，都没有增加公司。FA-5 见[ratio-analysis-flow](ratio-analysis-flow.md)，MA-7 见[activity-costing-flow](activity-costing-flow.md)。S41 起（FAMA-16，D936）FA-5 的“打开”带 `month=2026-01`，直接落在一月的比率分析；FA-3、FA-4 同样直达一月的现金流量表视图。
+
+## 样例目录扩展到 16 行（FAMA-16、17、18、19，v0.29.0–v0.30.0）
+
+```mermaid
+flowchart TD
+  A[公司页 样例目录 16 行] --> B[账内样例 7 个]
+  A --> C[计算器样例 9 个]
+  B --> D[FA-1 FA-3 FA-4 MA-4 宿主 TBnn]
+  B --> E[FA-2 FA-5 宿主 TBnn+1]
+  B --> F[MA-3 宿主 TBnn+2]
+  C --> G[MA-1 MA-2 MA-5 MA-6 MA-7]
+  C --> H[FA-6 MA-8 v0.29.0]
+  C --> I[FA-7 MA-9 v0.30.0]
+  H --> J[打开 预填计算器]
+  I --> J
+```
+
+一键生成仍是 3 家公司；FA-6、MA-8、FA-7、MA-9 都是计算器样例，不占公司；“打开”带 `?sample=`，页面读取一次后从地址里去掉。见[bank-reconciliation-flow](bank-reconciliation-flow.md)、[process-costing-flow](process-costing-flow.md)、[bad-debt-allowance-flow](bad-debt-allowance-flow.md)、[special-order-flow](special-order-flow.md)。
