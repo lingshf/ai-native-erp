@@ -1,0 +1,17 @@
+import { inventoryCostingInstructions } from "./inventory-costing.ts";
+import { makeOrBuyInstructions } from "./make-or-buy.ts";
+import { specialOrderInstructions } from "./special-order.ts";
+
+// FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
+// the shared rules so ai-interpret.ts takes them in with one line and stays within 250 lines. Later
+// calculator scopes append here.
+
+/** Each calculator scope's full instruction: its own text, then `sharedRules` in order. */
+export function calculatorBaseInstructions(sharedRules: readonly string[]) {
+  const joined = (own: string) => [own, ...sharedRules].join(" ");
+  return {
+    specialOrder: joined(specialOrderInstructions),
+    inventoryCosting: joined(inventoryCostingInstructions),
+    makeOrBuy: joined(makeOrBuyInstructions),
+  };
+}

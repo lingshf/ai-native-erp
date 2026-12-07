@@ -226,6 +226,7 @@ test("management accounting with the mouse: MA-1 to MA-9 (en, green)", async () 
     await samples.walkMa7(page, writes, list);
     await samples.walkMa8(page, writes, list);
     await samples.walkMa9(page, writes, list);
+    await samples.walkMa10(page, writes, list);
   });
 }, 90_000);
 

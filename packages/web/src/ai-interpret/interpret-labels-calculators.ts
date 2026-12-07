@@ -2,15 +2,18 @@
 // interpret-labels.ts takes them in with one line per language and stays within 250 lines. Later
 // calculator scopes append here.
 import { inventoryCostingInterpretLabels } from "./interpret-labels-inventory-costing.ts";
+import { makeOrBuyInterpretLabels } from "./interpret-labels-make-or-buy.ts";
 import { specialOrderInterpretLabels } from "./interpret-labels-special-order.ts";
 
 export const calculatorInterpretLabels = {
   zh: {
     specialOrder: specialOrderInterpretLabels.zh,
     inventoryCosting: inventoryCostingInterpretLabels.zh,
+    makeOrBuy: makeOrBuyInterpretLabels.zh,
   },
   en: {
     specialOrder: specialOrderInterpretLabels.en,
     inventoryCosting: inventoryCostingInterpretLabels.en,
+    makeOrBuy: makeOrBuyInterpretLabels.en,
   },
 } as const;
