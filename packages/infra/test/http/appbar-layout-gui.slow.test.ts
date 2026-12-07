@@ -23,7 +23,7 @@ import {
   expectLabelsShown,
   expectTableContained,
 } from "../support/ai-interpret-layout.ts";
-import { expectAskAiFits, expectNamesEllipsized } from "../support/appbar-fit.ts";
+import * as fit from "../support/appbar-fit.ts";
 import {
   button,
   type Phase,
@@ -162,7 +162,7 @@ async function expectAt(page: Page, t: T, kase: Case, width: number, state: Stat
   }
   await expectAppbarFits(page, name);
   await expectNamedInOrder(page, t, kase.language, state, name);
-  await expectAskAiFits(page, t("ai.ask"), width, name);
+  await fit.expectAskAiFits(page, t("ai.ask"), width, name);
   if (width >= 1024) await expectLabelsShown(page, name);
   if (kase.sample !== "FA-5") return;
   for (const table of ratioTables(kase.language)) {
@@ -221,25 +221,28 @@ const createLong = () =>
   }));
 
 test.each([
-  { language: "zh", theme: "red" },
-  { language: "en", theme: "green" },
+  { language: "zh", theme: "red", width: 1024 },
+  { language: "en", theme: "green", width: 1024 },
+  { language: "zh", theme: "red", width: 390 },
 ] as const)(
-  "long company name ($language, 1024 px): ✦ keeps one line, the names give way",
-  async ({ language, theme }) => {
+  "long company name ($language, $width px): ✦ keeps one line, the names give way from 761 px",
+  async ({ language, theme, width }) => {
     assert.equal((await createLong()).status, 201, "the long-named company");
-    await runCase(options(`appbar-long-${language}`, language, theme), async (page, t) => {
-      await page.setViewportSize({ width: 1024, height: 900 });
+    await runCase(options(`appbar-long-${language}-${width}`, language, theme), async (page, t) => {
+      await page.setViewportSize({ width, height: 900 });
       await page.goto(`${address}/#/companies?company=${LONG.code}`);
       await page
         .locator(`#workspace-company option[value="${LONG.code}"]`)
         .waitFor({ state: "attached" });
-      const path = join(artifacts, `appbar-layout-long-${language}-1024.png`);
+      const path = join(artifacts, `appbar-layout-long-${language}-${width}.png`);
       await page.screenshot({ path });
-      const name = `long company, ${language} 1024 px`;
+      const name = `long company, ${language} ${width} px`;
+      const full = `${LONG.code} · ${LONG.name}`;
+      if (width <= 760) return fit.expectNarrowCompanyUnchanged(page, full, name);
       await expectAppbarFits(page, name);
       await expectNamedInOrder(page, t, language, "closed", name);
-      await expectAskAiFits(page, t("ai.ask"), 1024, name);
-      await expectNamesEllipsized(page, `${LONG.code} · ${LONG.name}`, name);
+      await fit.expectAskAiFits(page, t("ai.ask"), width, name);
+      await fit.expectNamesEllipsized(page, full, name);
     });
   },
   90_000,

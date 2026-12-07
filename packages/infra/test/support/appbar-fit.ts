@@ -95,3 +95,15 @@ export async function expectNamesEllipsized(page: Page, full: string, name: stri
   assert.equal(fit.selectOverflow, "ellipsis", `${facts}: the company is cut without an ellipsis`);
   assert.equal(fit.titleOverflow, "ellipsis", `${facts}: the title is cut without an ellipsis`);
 }
+
+/** D996: at ≤ 760 px the company select keeps its pre-UI-16 cut (clipped, no ellipsis) and its title. */
+export async function expectNarrowCompanyUnchanged(page: Page, full: string, name: string) {
+  const select = page.locator("#workspace-company");
+  const fit = await select.evaluate((el) => ({
+    overflow: getComputedStyle(el).textOverflow,
+    title: (el as HTMLSelectElement).title,
+  }));
+  const facts = `${name}: ${JSON.stringify(fit)}`;
+  assert.equal(fit.overflow, "clip", `${facts}: the narrow company select's text changed`);
+  assert.equal(fit.title, full, `${facts}: the company select's title`);
+}
