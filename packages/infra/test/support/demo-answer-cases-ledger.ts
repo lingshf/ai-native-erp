@@ -1,6 +1,6 @@
 import type { AiInterpretContext } from "@erp/core/application";
 import { ratioKeys } from "@erp/core/contracts/financial-ratios";
-import { formatMinor } from "@erp/core/domain";
+import { formatMinor, reportGroups } from "@erp/core/domain";
 import { textbookCatalogue } from "@erp/core/textbook";
 import type { AnswerCase } from "./demo-answer-cases-calculators.ts";
 import { longName } from "./demo-answer-widest.ts";
@@ -13,7 +13,13 @@ const max = Number.MAX_SAFE_INTEGER;
 export const widestAmount = formatMinor(-max, 2);
 export const widestDifference = `-${(2n * BigInt(max)).toString().replace(/(\d\d)$/u, ".$1")}`;
 /** The registry's row limits (ai-interpret registry `maxRows`). */
-export const maxRows = { statements: 30, scenario: 30, budget: 200, segment: 50 } as const;
+export const maxRows = { budget: 200, segment: 50 } as const;
+/** Working capital has at most one change per balance-sheet report group (cash-flow-indirect.ts). */
+const balanceSheetGroups = [
+  ...reportGroups.ASSET,
+  ...reportGroups.LIABILITY,
+  ...reportGroups.EQUITY,
+];
 const code = (at: number) => String(1_000_000_000 + at);
 const base = { teaching: true, language: "zh" } as const;
 
@@ -42,8 +48,8 @@ function statementsCase(name: string, scale: number, minor: number, shown: strin
           netIncome: -minor,
           nonOperatingPnl: minor,
           nonCashAdjustments: -minor,
-          workingCapital: Array.from({ length: maxRows.statements }, () => ({
-            reportGroup: "currentAssets" as const,
+          workingCapital: balanceSheetGroups.map((reportGroup) => ({
+            reportGroup,
             change: -minor,
           })),
           operating: -minor,
