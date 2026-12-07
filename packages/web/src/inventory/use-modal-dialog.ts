@@ -5,8 +5,7 @@ const focusable =
 
 /**
  * A modal <dialog> as in TradeInvoiceDetail.tsx: showModal and focus on mount, Esc closes,
- * Tab cycles inside. Esc inside an AI-15 ✦ panel in the dialog leaves the dialog open, since the
- * panel closes itself. Returns the props to spread on the dialog.
+ * Tab cycles inside. Returns the props to spread on the dialog.
  */
 export function useModalDialog(close: () => void) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -20,7 +19,7 @@ export function useModalDialog(close: () => void) {
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     if (event.key === "Escape") {
       event.preventDefault();
-      if (!(event.target as Element).closest(".ai-interpret")) close();
+      close();
     }
     if (event.key === "Tab") cycleFocus(event);
   };

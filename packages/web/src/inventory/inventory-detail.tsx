@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { type KeyboardEvent, lazy, Suspense } from "react";
 import type { InventoryBalanceDto } from "@erp/core/contracts/inventory";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
@@ -75,9 +75,23 @@ function BalanceFailure({
   );
 }
 
+type DialogKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => void;
+
+/** Esc inside the ✦ panel, which renders in this dialog, closes only the panel, not the detail. */
+function keepOpenOnPanelEsc(onKeyDown: DialogKeyDown): DialogKeyDown {
+  return (event) => {
+    if (event.key === "Escape" && (event.target as Element).closest(".ai-interpret")) {
+      event.preventDefault();
+    } else {
+      onKeyDown(event);
+    }
+  };
+}
+
 /** One stock product: its balance, then its movement ledger and its current cost layers. */
 export function InventoryDetail({ company, preferences, t, product, asOf, close }: DetailProps) {
-  const dialog = useModalDialog(close);
+  const modal = useModalDialog(close);
+  const dialog = { ...modal, onKeyDown: keepOpenOnPanelEsc(modal.onKeyDown) };
   const balance = useInventoryBalance(company.code, product, asOf);
   const title = t("inv.detail.title", { product });
   const parts = { company, language: preferences.language, t, product };
