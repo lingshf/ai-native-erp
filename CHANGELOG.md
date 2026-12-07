@@ -6,6 +6,76 @@
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-07
+
+> **尚未发布（发布候选）**：tag `v0.31.0` 与 GitHub Release 须等协调者授权。按 D21 的做法，tag 将打在 Demo 计划 PR 合并后的 main squash 提交上，而不是本 RC PR 或 `55bc75e`；发布后再把本横幅改为已发布并写明 tag 对象与目标提交。
+>
+> **版本号**：minor（0.30.0 → 0.31.0）：Sprint S43 的新功能（FA-8、MA-10 两个计算器与 AI 解读）和若干界面修复，**含面向调用方的不兼容变更**（见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.30.0 的 tag 目标 `72eba6d5187ebdb5f423ff5f39049e36a95732d3`（tag 对象 `36d660f6df3a760459a625b18427e22ac28e50b3`）。
+>
+> **产品代码范围终点**：[#714](https://github.com/lingshf/ai-native-erp/pull/714)（WORKER-READY-01）的 squash 提交 `55bc75e41822635c5c8e7dc19fb8f33b99b745ce`，Full 为绿。S43 的 12 项全部合并。v0.30.0 与该终点之间有产品变更（见下文各条）；**终点之后**到打 tag 前，main 上只允许文档提交，产品代码与 `55bc75e` 相同，发布时用 `git diff 55bc75e41822635c5c8e7dc19fb8f33b99b745ce <tag 目标> -- packages` 核对。
+>
+> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status v0.30.0 55bc75e -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package-lock.json` 与依赖字段无改动；`packages/core/package.json` 只增加 2 个 `exports` 子路径。已 migrate 到 035 的账套无需操作。
+
+### Added（用户可见）
+
+- **存货发出计价三法对照（FA-8）**（FAMA-20，D957、D958，[#694](https://github.com/lingshf/ai-native-erp/pull/694)）：侧栏“贸易往来”下新增 `#/inventory-costing`（“存货计价方法对照”）。输入期初数量与单价、本月 1–20 笔购入或发出、销售收入，边输入边算，**只在浏览器里计算，不读库存台账，不生成凭证**。并列显示先进先出、月末一次加权平均、移动加权平均三法的单位成本、发出成本、期末存货和毛利，标出最低与最高（文字，不只靠颜色）；每种方法可展开逐笔发出成本，并给出“仅预览，不记账”的分录预览。可供发出成本三法相同，各数字分别四舍五入一次，所以发出成本加期末存货与可供发出成本可能差 0.01（页面有说明）。输入错误写在字段旁；发出超过当时结存时在该行报错（`insufficient_stock`）；行数不在 1–20 返回 `movements_out_of_range`。样例数字：先进先出发出成本 39,350.00、月末加权平均 39,795.92（单价 53.06）、移动加权平均 39,500.69。
+- **自制或外购决策（MA-10）**（FAMA-21，D957、D959，[#700](https://github.com/lingshf/ai-native-erp/pull/700)）：侧栏“只读报表”下新增 `#/management/make-or-buy`（“自制或外购决策”）。八项输入分“自制成本”“外购”“闲置产能”三块，边输入边算，**只计算，不读账，不生成凭证**。结果是相关成本表（自制与外购两列，每行写口径，不发生的写“不发生”）、决定（⚙ 自制 / 🛒 外购 / = 无差别，文字加符号）、差额（外购 − 自制）与最高可接受外购单价（四舍五入的约数），以及完全成本对照（分摊的共同固定成本标为无关成本）。有错误时隐藏结果并禁用 ✦ 按钮、写明原因。样例数字：自制相关成本 878,500.00，外购 858,000.00，差额 −20,500.00，决定外购，最高可接受外购单价 79.86。
+- **教学样例目录 16 → 18 行**：FA-8 与 MA-10 是计算器样例，不占公司，一键生成仍是 3 家公司；“打开”预填计算器（`?sample=`，读取一次后从地址里去掉），页面上也有“载入教学样例”按钮。
+- **AI 解读**：两个新页面各有只读的“✦ 让 AI 解读”（范围 `inventoryCosting`、`makeOrBuy`）。服务端用同一核心函数重算后交给 AI，上下文不含账簿数据；请求带 `result` 或多余字段返回 400。`inventoryCosting` 的 21–40 行返回“范围过大”，41 行返回 400。演示 AI 是脚本输出，不是模型。
+- **公司页样例目录在公司确定前不再误导**（TBLINK-01，D960、D965，[#692](https://github.com/lingshf/ai-native-erp/pull/692)）：目标公司尚未确定时，目录里的“打开”是禁用按钮（文字保留，并由 `aria-describedby` 关联一句提示），确定后才变成带 `company=` 的链接。目录上方有三种状态：“正在加载公司…”（`role="status"`）；“地址中的公司 {code} 不存在”（`role="alert"`，带“选择公司”按钮，焦点移到顶栏公司选择）；加载失败时有“重试”。不会退回到 DEFAULT 或第一家公司。
+- **地址里的公司尚未在已读页中找到时的提示**（COMPANY-SWITCHER-01，D966、D969，[#705](https://github.com/lingshf/ai-native-erp/pull/705)）：`?company=` 的公司在已读的公司页里还没找到、而仍有下一页（或读取失败）时——这个公司可能存在，也可能根本不存在，读完之前无法区分，不限定页码——顶栏切换器、公司页、预算与差异页显示“公司 X 不在已加载的页中”（`role="status"`）和“加载更多”按钮；读取下一页失败时显示“重试”，并按原游标重读。“找不到公司 X”只在全部页读完后才出现，中英文措辞统一。
+
+### Changed
+
+- **顶栏在 761–1179 px 宽度下不再溢出**（LAYOUT-01，D968，[#708](https://github.com/lingshf/ai-native-erp/pull/708)）：只改 CSS。紧凑顶栏的断点调到 ≤ 1023 px；761–1179 px 之间，偏好设置组先收缩（下限 64 px），再收缩公司选择（下限 120 px）。≥ 1180 px 没有变化。
+- **WORKER-READY-01**（D975，[#714](https://github.com/lingshf/ai-native-erp/pull/714)）：写入线程在 schema 校验通过后就发 ready，再在后台加载 services；存储层四个文件改从 `@erp/core/application/storage` 导入 `StorageError`（同一个类）。内部变化，没有界面变化，线协议不变。异常路径（`workers/entry.ts`、`workers/executor.ts`）：schema 校验失败仍在启动时报错；ready 之后 services 装配失败时，**reader** 只让当前这次读失败，并被替换；**writer** 当下不会被替换：当前写和已排队的写都返回 `STORAGE_FAILURE`，writer 槽进入 failed；之后到来的写入会触发重启该槽（`executor.ts`）。这是 executor 层的行为，不是 HTTP 层的提前监听：CLI 的启动初始化写仍先于 `api.listen()`，所以 writer 装配失败时服务仍不能启动。#714 正文自报的成对测量（本地 Windows；对照变体，不是干净的 base，4 个存储文件用的是本 PR 的版本）：空闲时 writer 就绪 1094 → 550 ms，满负载时 5028 → 1669 ms；但 writer 首写完成在空闲时 1122 → 1146 ms、满负载时 5098 → 5773 ms，没有证实负载下首写等效或更快。
+- **CHUNK-01**（D974，[#713](https://github.com/lingshf/ai-native-erp/pull/713)）：新增构建期 Vite 插件 `copyPerImporter`，共用的焦点 hook 源码只有一份，构建时每个路由块各打入一份副本。首屏 ±0，三条路由变小。无界面变化。
+- **FLAKE-16 / FLAKE-17 / FLAKE-18 / TAXORDER-01 / LAUNCHER-SLOW-01**（[#701](https://github.com/lingshf/ai-native-erp/pull/701)、[#710](https://github.com/lingshf/ai-native-erp/pull/710)、[#712](https://github.com/lingshf/ai-native-erp/pull/712)、[#706](https://github.com/lingshf/ai-native-erp/pull/706)、[#709](https://github.com/lingshf/ai-native-erp/pull/709)）：测试稳定性；其中 #706、#709、#710、#712 只改测试，不影响运行时。
+
+### Fixed
+
+- **FA-7 与 MA-5…MA-9 的样例深链不再与键盘输入竞争**（FLAKE-16，D962，[#701](https://github.com/lingshf/ai-native-erp/pull/701)）：`?sample=` 的预填成为页面的初始状态，不再在副作用里覆盖用户的第一笔输入；MA-1、MA-2 不再在副作用里 `setInputs`；FA-7 “加一行”的焦点记录目标行序号。这关闭了 v0.30.0 登记的“FA-7 深链预填存在同类竞争风险”。
+- **TAXORDER-01**（[#706](https://github.com/lingshf/ai-native-erp/pull/706)）：根因是在 `isolate:false` 下 `vi.mock("node:crypto")` 的作用域泄漏；仅测试。
+- **LAUNCHER-SLOW-01**（[#709](https://github.com/lingshf/ai-native-erp/pull/709)）：启动器慢测的就绪等待改为轮询并快速失败；仅测试。
+- 这三项（FLAKE-16、TAXORDER-01、LAUNCHER-SLOW-01）即 v0.30.0 “已知限制”中已登记的前三项。
+
+### 已知限制
+
+- **LEGACY-LOAD-01**：Windows 上全量加载时部分 infra 测试可能超时（S43 候选 13），只影响测试，本版未修复。
+- **Trade* 页面没有覆盖“公司不在已加载页”的提示**：COMPANY-SWITCHER-01 只覆盖顶栏切换器、公司页、预算与差异页；贸易类页面仍只按已加载的公司页判断。
+- **窄屏按钮的观察**（Demo v0.30.0 记录，未修复）：英文界面某个按钮换行，中文界面某个按钮被裁切；见 `docs/demo/v0.30.0/run-through.md`。
+- **MA-3 样例测试在高负载下可能仍然偏慢**（沿用 v0.30.0）：只影响测试耗时。
+
+### 破坏性变化 / 升级影响（面向调用方）
+
+本版**包含不兼容变更**。0.x 阶段 minor 版本可以包含不兼容变更（SemVer §4），所以版本号取 0.31.0。不兼容点集中在 `demo-textbook` 响应；其余是增量。
+
+- **`demo-textbook`（主要不兼容点）**（#694、#700）：路由枚举新增 `/inventory-costing` 与 `/management/make-or-buy`，目录由 16 行增至 18 行。按旧路由枚举严格解析响应的客户端会解析失败；假定固定 16 项的调用方（含契约测试）须更新。
+- **`ai-interpret`**（#694、#700）：请求联合类型新增成员 `inventoryCosting`（期初、行与收入）与 `makeOrBuy`（八项输入）。既有合法请求与响应形状不变；新请求由服务端重算，多余字段返回 400。
+- **包导出**：`@erp/core` 新增 `./contracts/inventory-costing` 与 `./contracts/make-or-buy`。
+- **没有数据库迁移，没有依赖变化**，已有账套无需操作。
+
+### 测量（取自各 PR 正文，发布准备时没有重新测量；不同 base 的数字不可相加）
+
+masked gzip-9；“预算”是 PR 正文所写限额，不是本版新承诺。平台按来源写在最后一列：#692、#694、#708 的正文写明 Linux CI；#700 取自 CI run 47747037380，正文未写平台；#705、#713 的正式报告是**本地 Windows**，不是 Linux。
+
+| 项 | 数字 | 预算 | 来源 PR / 平台 |
+| --- | --- | --- | --- |
+| FA-8 首屏 | +70 B | ≤ +150 B | #694，Linux CI（run 47741610271） |
+| FA-8 新路由合计 | 18,161 B | ≤ 20,480 B | #694，Linux CI（run 47741610271 的新 head；较早 head 的 18,015 B 已被取代） |
+| MA-10 首屏 | +88 B | ≤ +150 B | #700，CI run 47747037380（正文未写平台） |
+| MA-10 新路由 | 16,081 B | — | #700，同上 |
+| 公司页路由（TBLINK-01） | +712 B | ≤ +768 B（D965） | #692，Linux CI（run 47741785623） |
+| 首屏（COMPANY-SWITCHER-01） | −2 B | S43 首屏上限 153,273 B | #705，**本地 Windows**（官方 bundle-measure） |
+| 首屏（LAYOUT-01） | 0 | 同上 | #708，Linux CI（run 47760693376）；合并后 push Full 为 run 47762653779 |
+| 首屏（CHUNK-01） | 0 | 同上 | #713，**本地 Windows**，命令见 #713 正文 |
+| LAYOUT-01 的 `index.css` | +54 B | ≤ +160 B | #708，Linux CI |
+### Docs / Design
+
+- S43 任务书与决策 D954–D975（[S43](design/tasks/S43.md)）。
+- 新增界面流程图：[inventory-costing-flow](docs/flows/inventory-costing-flow.md)、[make-or-buy-flow](docs/flows/make-or-buy-flow.md)；teaching-samples-flow 增加 18 行目录与公司状态一节。用户文档：[库存与成本](docs/user/inventory.md)“存货计价方法对照（FA-8）”、[管理会计](docs/user/management-accounting.md)“自制或外购决策”、[教学样例](docs/user/teaching-samples.md)、[AI 助手](docs/user/ai.md)。
+- 发布说明：[v0.31.0-release-notes](docs/release/v0.31.0-release-notes.md)。Demo 计划与证据将在 `docs/demo/v0.31.0/`，不在本 RC PR 内。
+
 ## [0.30.0] - 2026-12-06
 
 > **已发布**：tag `v0.30.0`（annotated，tag 对象 `36d660f6df3a760459a625b18427e22ac28e50b3`）指向 [#691](https://github.com/lingshf/ai-native-erp/pull/691)（Demo 计划）合并后的 main squash 提交 `72eba6d5187ebdb5f423ff5f39049e36a95732d3`（含 RC 文档 [#690](https://github.com/lingshf/ai-native-erp/pull/690)）；[GitHub Release v0.30.0](https://github.com/lingshf/ai-native-erp/releases/tag/v0.30.0)。产品代码与 `bffa684` 相同，其后只有文档提交。Demo 已在该提交上于 D964 窗口经 slot-run 单次实跑（端口 4474，exit 0，26 张截图）；此前一次 D442 窗口的正式运行因外部进程被中止，作为失败记录保留；证据见 [#695](https://github.com/lingshf/ai-native-erp/pull/695)，合并后位于 `docs/demo/v0.30.0/run-through.md`。
@@ -1219,7 +1289,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/lingshf/ai-native-erp/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/lingshf/ai-native-erp/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/lingshf/ai-native-erp/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/lingshf/ai-native-erp/compare/v0.27.0...v0.28.0

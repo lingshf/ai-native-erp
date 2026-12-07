@@ -149,3 +149,25 @@ flowchart TD
 ```
 
 一键生成仍是 3 家公司；FA-6、MA-8、FA-7、MA-9 都是计算器样例，不占公司；“打开”带 `?sample=`，页面读取一次后从地址里去掉。见[bank-reconciliation-flow](bank-reconciliation-flow.md)、[process-costing-flow](process-costing-flow.md)、[bad-debt-allowance-flow](bad-debt-allowance-flow.md)、[special-order-flow](special-order-flow.md)。
+
+## 样例目录扩展到 18 行与公司状态（FAMA-20、21，TBLINK-01，COMPANY-SWITCHER-01，v0.31.0）
+
+```mermaid
+flowchart TD
+  A[公司页 样例目录 18 行] --> B[账内样例 7 个]
+  A --> C[计算器样例 11 个]
+  C --> D[FA-8 MA-10 v0.31.0]
+  D --> E[打开 预填计算器]
+  A --> F{目标公司已确定?}
+  F -- 否 --> G[打开 是禁用按钮 并有提示]
+  F -- 是 --> H1{目标是教学沙盒?}
+  H1 -- 是 --> H[打开 是带 company 的链接]
+  H1 -- 否 普通公司 --> H2[计算器样例的打开保持禁用 并说明 不跳到其他公司]
+  I[地址 company] --> J{公司状态}
+  J -- 加载中 --> K[正在加载公司 role status]
+  J -- 已读页未找到 仍有下一页 --> L[公司 X 不在已加载的页中 加载更多 可能存在也可能不存在]
+  J -- 全部页读完仍没有 --> M[不存在 role alert 选择公司]
+  J -- 加载失败 --> N[重试]
+```
+
+一键生成仍是 3 家公司；FA-8、MA-10 是计算器样例，不占公司。公司确定前不退回默认公司或第一家公司。见[inventory-costing-flow](inventory-costing-flow.md)、[make-or-buy-flow](make-or-buy-flow.md)。
