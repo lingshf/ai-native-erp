@@ -51,6 +51,7 @@ import { processCostingScope, type ProcessCostingContext } from "./process-costi
 import { badDebtAllowanceScope, type BadDebtAllowanceContext } from "./bad-debt-allowance.ts";
 import { specialOrderScope, type SpecialOrderContext } from "./special-order.ts";
 import { inventoryCostingScope, type InventoryCostingContext } from "./inventory-costing.ts";
+import { makeOrBuyScope, type MakeOrBuyContext } from "./make-or-buy.ts";
 
 export type * from "./contexts.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
@@ -75,7 +76,8 @@ export type AiInterpretScope =
   | { readonly kind: "processCosting"; readonly inputs: unknown }
   | { readonly kind: "badDebtAllowance"; readonly inputs: unknown }
   | { readonly kind: "specialOrder"; readonly inputs: unknown }
-  | { readonly kind: "inventoryCosting"; readonly inputs: unknown };
+  | { readonly kind: "inventoryCosting"; readonly inputs: unknown }
+  | { readonly kind: "makeOrBuy"; readonly inputs: unknown };
 /** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
 interface CapitalBudgetScopeInputs {
   readonly initialInvestment: string;
@@ -111,7 +113,8 @@ export type AiInterpretContext =
   | ProcessCostingContext
   | BadDebtAllowanceContext
   | SpecialOrderContext
-  | InventoryCostingContext;
+  | InventoryCostingContext
+  | MakeOrBuyContext;
 
 interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
@@ -221,6 +224,7 @@ const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   badDebtAllowance: badDebtAllowanceScope,
   specialOrder: specialOrderScope,
   inventoryCosting: inventoryCostingScope,
+  makeOrBuy: makeOrBuyScope,
 };
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {

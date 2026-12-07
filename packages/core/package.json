@@ -42,6 +42,7 @@
     "./contracts/bad-debt-allowance": "./src/contracts/bad-debt-allowance.ts",
     "./contracts/special-order": "./src/contracts/special-order.ts",
     "./contracts/inventory-costing": "./src/contracts/inventory-costing.ts",
+    "./contracts/make-or-buy": "./src/contracts/make-or-buy.ts",
     "./contracts/insights": "./src/contracts/insights.ts",
     "./contracts/period-close": "./src/contracts/period-close.ts",
     "./contracts/close-checklist": "./src/contracts/close-checklist.ts",

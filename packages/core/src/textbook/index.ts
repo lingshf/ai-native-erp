@@ -104,3 +104,11 @@ export {
   type InventoryCostingExpectation,
   type InventoryCostingScenario,
 } from "./fa8-inventory-costing.ts";
+export {
+  ma10Contrasts,
+  ma10MakeOrBuy,
+  ma10MaximumPriceLayers,
+  type MakeOrBuyExpectation,
+  type MakeOrBuyScenario,
+} from "./ma10-make-or-buy.ts";
+export { ma10Figures } from "./figures-ma10.ts";

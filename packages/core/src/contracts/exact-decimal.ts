@@ -10,6 +10,12 @@ export function roundedUnits(numerator: bigint, denominator: bigint): bigint {
   return negative ? -units : units;
 }
 
+/** A well-formed non-negative amount of at most two places as a whole number of cents. */
+export function centsOf(value: string): bigint {
+  const [integer = "0", fraction = ""] = value.split(".");
+  return BigInt(integer + fraction.padEnd(2, "0"));
+}
+
 /** Whole units of 10^-places as a decimal string; zero never shows a minus sign. */
 export function fixed(units: bigint, places: number): string {
   const sign = units < 0n ? "-" : "";

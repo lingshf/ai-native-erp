@@ -45,6 +45,7 @@ const domainContracts = [
   "bad-debt-allowance",
   "special-order",
   "inventory-costing",
+  "make-or-buy",
   "insights",
   "period-close",
   "close-checklist",

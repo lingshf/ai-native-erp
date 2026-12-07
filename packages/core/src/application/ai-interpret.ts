@@ -5,8 +5,7 @@ import {
   type AiInterpretRequest,
   type AiInterpretScope,
 } from "./ai-interpret-scopes/index.ts";
-import { specialOrderInstructions } from "./ai-interpret-scopes/special-order.ts";
-import { inventoryCostingInstructions } from "./ai-interpret-scopes/inventory-costing.ts";
+import { calculatorBaseInstructions } from "./ai-interpret-scopes/calculator-instructions.ts";
 
 export * from "./ai-interpret-scopes/index.ts";
 export interface AiInterpretReads {
@@ -188,8 +187,7 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     deterministicRules,
     ...replyRules,
   ].join(" "),
-  specialOrder: [specialOrderInstructions, deterministicRules, ...replyRules].join(" "),
-  inventoryCosting: [inventoryCostingInstructions, deterministicRules, ...replyRules].join(" "),
+  ...calculatorBaseInstructions([deterministicRules, ...replyRules]),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +

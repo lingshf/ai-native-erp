@@ -105,6 +105,7 @@ const ProcessCosting = lazy(() =>
   import("./management/ProcessCosting.tsx").then((module) => ({ default: module.ProcessCosting })),
 );
 const SpecialOrder = lazy(() => import("./management/SpecialOrder.tsx"));
+const MakeOrBuy = lazy(() => import("./management/MakeOrBuy.tsx"));
 const BankReconciliation = lazy(() =>
   import("./bank/BankReconciliation.tsx").then((module) => ({
     default: module.BankReconciliation,
@@ -328,6 +329,7 @@ function Workspace() {
                 {t("shell.processCosting")}
               </NavLink>
               <NavLink to={`/management/special-order${keep}`}>{t("shell.specialOrder")}</NavLink>
+              <NavLink to={`/management/make-or-buy${keep}`}>{t("shell.makeOrBuy")}</NavLink>
             </div>
             {/* biome-ignore-end lint/a11y/useSemanticElements: UI-14 link groups. */}
           </nav>
@@ -428,6 +430,14 @@ function Workspace() {
                 element={
                   <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
                     <SpecialOrder preferences={preferences} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/management/make-or-buy"
+                element={
+                  <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
+                    <MakeOrBuy preferences={preferences} />
                   </Suspense>
                 }
               />
