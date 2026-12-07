@@ -3,7 +3,7 @@
 import type { StatementsContext } from "@erp/core/application";
 import { fa5RatioAnalysis as fa5 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
-import { demoInterpretAnswer } from "../src/demo-ai-scripts.ts";
+import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 
 const ratios = { ...fa5.expected.ratios, dupont: fa5.expected.dupont };
 const context = (overrides: Partial<StatementsContext> = {}): StatementsContext => ({

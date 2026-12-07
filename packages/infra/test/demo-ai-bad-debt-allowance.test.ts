@@ -3,7 +3,7 @@ import { calculateBadDebtAllowance } from "@erp/core/application";
 import { fa7BadDebtAllowance as fa7, fa7Contrasts } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoBadDebtAllowance } from "../src/demo-ai-bad-debt-allowance.ts";
-import { demoInterpretAnswer } from "../src/demo-ai-scripts.ts";
+import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 
 // FAMA-18 (D944) AC: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof fa7.inputs) =>

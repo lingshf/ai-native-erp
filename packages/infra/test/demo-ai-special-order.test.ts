@@ -3,7 +3,7 @@ import { calculateSpecialOrder } from "@erp/core/application";
 import { ma9Contrasts, ma9SpecialOrder as ma9 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoSpecialOrder } from "../src/demo-ai-special-order.ts";
-import { demoInterpretAnswer } from "../src/demo-ai-scripts.ts";
+import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 
 // FAMA-19 (D945) AC 5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof ma9.inputs) =>

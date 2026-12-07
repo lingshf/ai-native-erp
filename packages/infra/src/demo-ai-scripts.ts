@@ -1,25 +1,6 @@
-import type { AiInterpretContext } from "@erp/core/application";
 import { aiDemoExamples } from "@erp/core/contracts";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
-import { demoBudgetInterpret } from "./demo-ai-budget-interpret.ts";
-import { demoCvp } from "./demo-ai-cvp.ts";
 import { type DemoTradeIntentScript, demoTradeIntentScripts } from "./demo-ai-intent-trade.ts";
-import { demoTradeAnswer } from "./demo-ai-trade.ts";
-import { demoVariance } from "./demo-ai-variance.ts";
-import { demoFlexibleBudget } from "./demo-ai-flexible-budget.ts";
-import { demoCapitalBudget } from "./demo-ai-capital-budget.ts";
-import { demoActivityCosting } from "./demo-ai-activity-costing.ts";
-import { demoBankReconciliation } from "./demo-ai-bank-reconciliation.ts";
-import { demoProcessCosting } from "./demo-ai-process-costing.ts";
-import { demoBadDebtAllowance } from "./demo-ai-bad-debt-allowance.ts";
-import { demoSpecialOrder } from "./demo-ai-special-order.ts";
-import { demoInventoryCosting } from "./demo-ai-inventory-costing.ts";
-import { demoMakeOrBuy } from "./demo-ai-make-or-buy.ts";
-import { demoCloseAnswer } from "./demo-ai-close.ts";
-import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
-import { demoSegment } from "./demo-ai-segment.ts";
-import { demoStatements } from "./demo-ai-statements.ts";
-import { demoTaxFxAnswer } from "./demo-ai-tax-fx.ts";
 
 export type DemoLanguage = "zh" | "en";
 export interface DemoScript {
@@ -178,69 +159,4 @@ export function demoIntentUnsupported(language: DemoLanguage): string {
       ? "演示模式的“问 AI”只支持以下示例："
       : "Demo mode Ask AI only supports these examples: ";
   return `${lead}${aiIntentDemoExamples[language].join(language === "zh" ? "；" : "; ")}`;
-}
-
-type DemoInterpretScript = Record<DemoLanguage, { text: string; principles: string }>;
-/** FAMA-02b (D842): the fixed demo explanation of a teaching sample. */
-const demoScenario: DemoInterpretScript = {
-  zh: {
-    text: "演示讲解：这是演示模式的固定文字，不是对这个样例的真实分析。样例按顺序记录一个月的业务：每一步都是一张借贷相等的凭证，月末再做调整分录，让收入和费用落在它们所属的月份。把调整后试算的借、贷合计和样例的手算数字对比：相等只说明这两个合计与手算数字一致，不能证明每张凭证都对（同样的金额记到不同科目，合计也可能相同）；不等说明数字有出入，演示 AI 不知道是哪处改动造成的。",
-    principles:
-      "会计原理：配比原则——当月的费用与当月赚取的收入一起确认；调整分录把预付、应计和折旧分摊到正确的期间，再由结账把损益结转到留存收益。",
-  },
-  en: {
-    text: "Demo explanation: this is fixed demo text, not a real analysis of this sample. The sample records one month of business in order: every step is a journal whose debits equal its credits, and month-end adjusting entries put revenue and expenses in the month they belong to. Compare the adjusted trial debit and credit totals with the sample's hand-calculated figures: equal totals only mean these two totals agree with the hand-calculated figures, not that every journal is right (the same amounts in different accounts can give the same totals); different totals mean the numbers differ, and the demo AI does not know which change caused it.",
-    principles:
-      "Accounting principles: matching — a month's expenses are recognised with the revenue they helped earn; adjusting entries spread prepayments, accruals and depreciation into the right period, and closing then moves profit into retained earnings.",
-  },
-};
-/** AI-05 (D839): the fixed demo explanation of one home-page attention item. */
-const demoInsight: DemoInterpretScript = {
-  zh: {
-    text: "演示讲解：这是演示模式的固定文字，不是对这一条的真实分析。首页列出的是本月需要处理的事项：逾期的应收要催收，逾期的应付要安排付款，草稿和待转队列要过账或撤回，结账阻塞项清掉后才能结账，零成本库存要核对入库成本，外币敞口说明汇率变动会影响利润。点进链接可以看到明细并在对应页面处理。",
-    principles:
-      "会计原理：权责发生制与期间配比——本月的业务要在本月入账、核对完毕，结账前的每个未决事项都会影响这个月报表的完整与准确。",
-  },
-  en: {
-    text: "Demo explanation: this is fixed demo text, not a real analysis of this item. The home list shows what needs handling this month: overdue receivables to collect, overdue payables to schedule, drafts and queued events to post or withdraw, close blockers to clear before closing, zero-cost stock to check against its receipt cost, and foreign-currency exposure that exchange-rate moves will turn into gains or losses. Follow the link to see the detail and resolve it on that page.",
-    principles:
-      "Accounting principles: accrual and period matching — the month's business must be recorded and checked within the month; every open item left before closing affects the completeness and accuracy of that month's statements.",
-  },
-};
-const interpretScripts: Record<string, DemoInterpretScript> = {
-  scenario: demoScenario,
-  insight: demoInsight,
-};
-/** The scopes whose demo text quotes the context's own numbers (D863, D892), else the fixed text. */
-function scopeScript(context: AiInterpretContext): DemoInterpretScript {
-  if (context.scope === "statements") return demoStatements(context);
-  if (context.scope === "variance") return demoVariance(context);
-  if (context.scope === "cvp") return demoCvp(context);
-  if (context.scope === "segment") return demoSegment(context);
-  if (context.scope === "budget") return demoBudgetInterpret(context);
-  if (context.scope === "flexibleBudget") return demoFlexibleBudget(context);
-  if (context.scope === "capitalBudget") return demoCapitalBudget(context);
-  if (context.scope === "activityCosting") return demoActivityCosting(context);
-  if (context.scope === "bankReconciliation") return demoBankReconciliation(context);
-  if (context.scope === "processCosting") return demoProcessCosting(context);
-  if (context.scope === "badDebtAllowance") return demoBadDebtAllowance(context);
-  if (context.scope === "specialOrder") return demoSpecialOrder(context);
-  if (context.scope === "inventoryCosting") return demoInventoryCosting(context);
-  if (context.scope === "makeOrBuy") return demoMakeOrBuy(context);
-  const kind = typeof context.scope === "string" ? context.scope : "";
-  return (
-    (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoInsight
-  );
-}
-export function demoInterpretAnswer(context: AiInterpretContext): string {
-  if (context.scope === "scenario") {
-    const { text, principles } = demoScenarioAnswer(context)[context.language];
-    return context.teaching ? `${text}\n\n${principles}` : text;
-  }
-  const { text, principles } =
-    demoTradeAnswer(context) ??
-    demoCloseAnswer(context) ??
-    demoTaxFxAnswer(context) ??
-    scopeScript(context)[context.language];
-  return context.teaching ? `${text}\n\n${principles}` : text;
 }

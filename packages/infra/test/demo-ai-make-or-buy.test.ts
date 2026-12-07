@@ -3,7 +3,7 @@ import { calculateMakeOrBuy } from "@erp/core/application";
 import { ma10Contrasts, ma10MakeOrBuy as ma10 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoMakeOrBuy } from "../src/demo-ai-make-or-buy.ts";
-import { demoInterpretAnswer } from "../src/demo-ai-scripts.ts";
+import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 
 // FAMA-21 (D959) AC 5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof ma10.inputs) =>
