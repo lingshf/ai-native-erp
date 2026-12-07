@@ -1,0 +1,185 @@
+// LAYOUT-01 (D968): the app bar fits the viewport from 761 to 1179 px in real Chrome over a demo-AI
+// server with the generated textbook samples. FA-5 (zh red, en green) at 1179, 1024, 800 and 761 px
+// and MA-8 (en green) at 1024 and 761 px, with the ✦ panel closed and open: the page, `main` and the
+// app bar do not overflow, the bar keeps one line, the current company stays at least 120 px wide,
+// the five app bar controls keep their names and Tab order, and from 1024 px the preference text
+// labels are laid out uncut. A ratio table only scrolls inside its own container. A wide-text
+// fixture (en, 761 px) reproduces the Linux overflow that base fails with.
+import { join } from "node:path";
+import assert from "node:assert/strict";
+import { afterAll, beforeAll, test, vi } from "vitest";
+import type { Page } from "playwright";
+import { MasterDataService } from "@erp/core/application";
+import { ratioLabels } from "../../../web/src/ledger-reports/ratio-analysis-labels.ts";
+import { processCostingEn } from "../../../web/src/management/process-costing-labels.ts";
+import { companyEn, companyZh } from "../../../web/src/ui/company-labels.ts";
+import type { Language } from "../../../web/src/ui/index.ts";
+import {
+  appbarWidths,
+  expectAppbarFits,
+  expectLabelsShown,
+  expectTableContained,
+} from "../support/ai-interpret-layout.ts";
+import {
+  button,
+  type Phase,
+  runCase,
+  type T,
+  type Theme,
+  visible,
+} from "../support/business-events-gui.ts";
+import { migrateFile } from "../support/textbook-http.ts";
+import { demoSend, generateSamples, interpretPanel } from "../support/textbook-walkthrough.ts";
+import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
+import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
+import { artifacts } from "../support/trade-gui/paths.ts";
+import { createMasterDataStore } from "../../src/storage/master-data.ts";
+
+const phase: Phase = (name, started) => guiPhase("appbar-layout", name, started);
+const log = diagnostics("appbar-layout");
+const harness = guiHarness(phase, log);
+const servers: Server[] = [];
+const open = { zh: companyZh["co.open"], en: companyEn["co.open"] };
+// The company switcher's label (companies/app-company-switch.tsx).
+const currentCompany = { zh: "当前公司", en: "Current company" };
+let address = "";
+
+/**
+ * The wide-text fixture: extra letter spacing on every app bar text, standing in for a Linux font
+ * wider than Chrome's default there (#681 used Verdana the same way). 1.2 px per glyph widens the
+ * English bar by about the Verdana margin measured in the LAYOUT-01 task book, so base overflows
+ * at 761 px and squeezes the company below 120 px.
+ */
+const WIDE_TEXT_SPACING = "1.2px";
+
+const options = (name: string, language: Language, theme: Theme) =>
+  ({ launching: harness.launching, phase, log, name, language, theme }) as const;
+
+beforeAll(async () => {
+  const started = performance.now();
+  const filename = join(harness.directory, "appbar.sqlite");
+  await migrateFile(filename);
+  const store = createMasterDataStore({ filename });
+  try {
+    await new MasterDataService(store).initialize(2026);
+  } finally {
+    await store.close();
+  }
+  vi.stubEnv("AI_PROVIDER", "demo");
+  address = await (await serveFile(harness.webRoot, servers, filename)).listen();
+  await generateSamples(options("appbar-generate", "zh", "red"), address, filename);
+  phase("database", started);
+}, 60_000);
+afterAll(async () => {
+  vi.unstubAllEnvs();
+  await closeAll(undefined, servers);
+});
+
+type Sample = "FA-5" | "MA-8";
+type Case = { sample: Sample; language: Language; theme: Theme; widths: readonly number[] };
+
+/** FA-5's ratio tables, by accessible name. */
+const ratioTables = (language: Language) => {
+  const l = ratioLabels(language);
+  return [...Object.values(l.groups).map(([title]) => title), l.dupontTitle];
+};
+
+/** Opens `sample` from the companies list on its host company, and waits for its content. */
+async function openSample(page: Page, { sample, language }: Case) {
+  await page.goto(`${address}/#/companies`);
+  const host = sample === "FA-5" ? '[href*="company="]' : "";
+  await page.locator(`a[aria-label="${open[language]} ${sample}"]${host}`).click();
+  const ready =
+    sample === "FA-5"
+      ? page.getByRole("table", { name: ratioTables(language)[0], exact: true })
+      : page.locator(".process-costing-frame");
+  await visible(ready);
+}
+
+/** Opens the page's ✦ panel and waits for the demo answer. */
+async function openPanel(page: Page, { sample, language }: Case) {
+  const opener =
+    sample === "FA-5"
+      ? { zh: "✦ AI 解读", en: "✦ AI interpret" }[language]
+      : `✦ ${processCostingEn["processCosting.explain"]}`;
+  await button(page, opener).click();
+  const panel = interpretPanel(page, language);
+  await demoSend(panel, language).click();
+  await visible(panel.getByRole("article"));
+}
+
+/** D968 ③: the five app bar controls by name, in the Tab order of the markup. */
+async function expectNamedInOrder(page: Page, t: T, language: Language) {
+  const bar = page.locator(".appbar");
+  const ask = bar.getByRole("button", { name: `✦ ${t("ai.ask")}`, exact: true });
+  const named = [currentCompany[language], t("shell.language"), t("shell.theme")];
+  for (const name of named)
+    assert.equal(await bar.getByLabel(name, { exact: true }).count(), 1, name);
+  const teaching = bar.getByLabel(t("shell.showTeachingExplanations"), { exact: true });
+  assert.equal(await teaching.count(), 1, "teaching explanations");
+  await ask.focus();
+  const order: string[] = [];
+  for (let step = 0; step < 4; step++) {
+    await page.keyboard.press("Tab");
+    order.push(await page.evaluate(() => document.activeElement?.id ?? ""));
+  }
+  const ids = ["company", "language", "theme", "teaching"].map((id) => `workspace-${id}`);
+  assert.deepEqual(order, ids, "Tab order from ✦");
+}
+
+/** R3 shots (task book): FA-5 en 800 and 761 px and zh 1024 px, closed and open. */
+const shots = new Set(["FA-5-en-800", "FA-5-zh-1024", "FA-5-en-761"]);
+
+async function expectAt(page: Page, kase: Case, width: number, state: "closed" | "open") {
+  await page.setViewportSize({ width, height: 900 });
+  const name = `${kase.sample} ${kase.language} ${width} px, panel ${state}`;
+  console.info(`appbar-layout ${name}: ${JSON.stringify(await appbarWidths(page))}`);
+  const shot = `${kase.sample}-${kase.language}-${width}`;
+  if (shots.has(shot)) {
+    await page.screenshot({ path: join(artifacts, `appbar-layout-${shot}-${state}.png`) });
+  }
+  await expectAppbarFits(page, name);
+  if (width >= 1024) await expectLabelsShown(page, name);
+  if (kase.sample !== "FA-5") return;
+  for (const table of ratioTables(kase.language)) {
+    const located = page.getByRole("table", { name: table, exact: true });
+    await expectTableContained(page, located, `${name}, ${table}`);
+  }
+}
+
+const cases: readonly Case[] = [
+  { sample: "FA-5", language: "zh", theme: "red", widths: [1179, 1024, 800, 761] },
+  { sample: "FA-5", language: "en", theme: "green", widths: [1179, 1024, 800, 761] },
+  { sample: "MA-8", language: "en", theme: "green", widths: [1024, 761] },
+];
+
+test.each(cases)(
+  "$sample ($language, $theme): the app bar fits and stays readable, panel closed and open",
+  async (kase) => {
+    const name = `appbar-${kase.sample}-${kase.language}`;
+    await runCase(options(name, kase.language, kase.theme), async (page, t) => {
+      await openSample(page, kase);
+      await expectNamedInOrder(page, t, kase.language);
+      for (const width of kase.widths) await expectAt(page, kase, width, "closed");
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await openPanel(page, kase);
+      for (const width of kase.widths) await expectAt(page, kase, width, "open");
+    });
+  },
+  90_000,
+);
+
+test("wide-text fixture (en, 761 px): the app bar still fits and keeps the company readable", async () => {
+  const kase: Case = { sample: "FA-5", language: "en", theme: "green", widths: [761] };
+  await runCase(options("appbar-wide-text", "en", "green"), async (page) => {
+    await page.setViewportSize({ width: 761, height: 900 });
+    await openSample(page, kase);
+    await page.addStyleTag({
+      content: `.appbar, .appbar * { letter-spacing: ${WIDE_TEXT_SPACING} !important; }`,
+    });
+    console.info(`appbar-layout wide text: ${JSON.stringify(await appbarWidths(page))}`);
+    const path = join(artifacts, "appbar-layout-wide-text-en-761.png");
+    await page.locator(".appbar").screenshot({ path });
+    await expectAppbarFits(page, "wide text, en 761 px");
+  });
+}, 90_000);

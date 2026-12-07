@@ -187,6 +187,7 @@
   "packages/infra/test/http/ai-settlement-fill-gui.slow.test.ts": 4377,
   "packages/infra/test/http/ai-status.test.ts": 650,
   "packages/infra/test/http/api.test.ts": 1668,
+  "packages/infra/test/http/appbar-layout-gui.slow.test.ts": 11000,
   "packages/infra/test/http/budget-gui.slow.test.ts": 3505,
   "packages/infra/test/http/business-events-gui.slow.test.ts": 6432,
   "packages/infra/test/http/business-events.test.ts": 378,
