@@ -8,9 +8,11 @@ import {
 import type { MasterDataRepository } from "../master-data.ts";
 import { inventoryMovementKinds } from "../trade-inventory-repository.ts";
 import { required } from "../trade-item-detail.ts";
-import type { AiInterpretRequest } from "./index.ts";
+import type { AiInterpretContext, AiInterpretRequest } from "./index.ts";
 
 export const INVENTORY_ITEM_MAX_LAYERS = 10;
+/** The widest per-kind total the scope sends: one stored integer, 2^63 − 1 micros or minor units. */
+export const INVENTORY_KIND_TOTAL_MAX = 2n ** 63n - 1n;
 
 type Layer = {
   readonly sequence: number;
@@ -98,7 +100,7 @@ function balanceSummary(balance: InventoryBalance, scale: number) {
   };
 }
 
-/** The kinds that occur, in the schema's order, with their signed totals. */
+/** The kinds that occur, in the schema's order, with their signed totals, exact at any width. */
 function kindSummary(kinds: InventoryInterpretFacts["kinds"], scale: number) {
   const byKind = new Map(kinds.map((total) => [total.kind, total]));
   return inventoryMovementKinds.flatMap((kind) => {
@@ -182,10 +184,32 @@ export const inventoryItemInstructions = [
   "decimal strings in `currency`.",
 ].join(" ");
 
+/** Digits of a decimal string as an integer at `places` (a total's fraction is never longer). */
+const magnitude = (text: string, places = 0) => {
+  const [whole = "", fraction = ""] = text.replace("-", "").split(".");
+  return BigInt(whole + fraction.padEnd(places, "0"));
+};
+
+/**
+ * A kind total wider than one stored integer (2^63 − 1 micros or minor units) is read exactly but
+ * refused as `scope_too_large` at `movementsByKind`, the code the panel already words, so the
+ * answer's widths stay bounded (D990, D999) and the model is never asked.
+ */
+export function inventoryItemRefusal(context: AiInterpretContext) {
+  if (context.scope !== "inventoryItem") return undefined;
+  const wide = context.movementsByKind.some(
+    ({ quantity, value }) =>
+      magnitude(quantity, 6) > INVENTORY_KIND_TOTAL_MAX ||
+      magnitude(value) > INVENTORY_KIND_TOTAL_MAX,
+  );
+  return wide ? [{ path: ["movementsByKind"], code: "scope_too_large" }] : undefined;
+}
+
 /** AI-15 (D995): the registry entry; one item, cut internally to 10 layers. */
 export const inventoryItemScope = {
   accepts: acceptsInventoryItem,
   read: readInventoryItemContext,
   rows: () => 1,
   maxRows: 1,
+  refusal: inventoryItemRefusal,
 };

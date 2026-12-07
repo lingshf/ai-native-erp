@@ -5,10 +5,13 @@ import type { AnswerCase } from "./demo-answer-cases-calculators.ts";
 
 // AI-15 (D995): the inventoryItem cases for the demo answer length guard (D990, D999) — the FA-2
 // NOTEBOOK sample and the widest context the reader can build: all 12 kinds, 10 layers with more
-// omitted, quantities and amounts at -Number.MAX_SAFE_INTEGER micros / minor units.
+// omitted, quantities and amounts at -Number.MAX_SAFE_INTEGER micros / minor units, and each kind's
+// totals at -(2^63 − 1), the widest the scope does not refuse (INVENTORY_KIND_TOTAL_MAX).
 const max = Number.MAX_SAFE_INTEGER;
 const quantity = "-9007199254.740991";
 const amount = formatMinor(-max, 2);
+const kindQuantity = "-9223372036854.775807";
+const kindValue = "-92233720368547758.07";
 const base = { teaching: true, language: "zh", scope: "inventoryItem", method: "FIFO" } as const;
 
 const fa2: AiInterpretContext = {
@@ -53,8 +56,8 @@ const widest: AiInterpretContext = {
   movementsByKind: inventoryMovementKinds.map((kind) => ({
     kind,
     count: max,
-    quantity,
-    value: amount,
+    quantity: kindQuantity,
+    value: kindValue,
   })),
   movementCount: max,
   layers: Array.from({ length: 10 }, (_layer, at) => ({

@@ -49,7 +49,7 @@ export interface InventoryLayerLine {
 export interface InventoryKindTotal {
   readonly kind: InventoryMovementKind;
   readonly count: number;
-  /** Exact: a kind's sum can pass 2^53 even when every movement and the balance are safe. */
+  /** Exact: a kind's sum can pass 2^53, or 2^63, even when every movement and the balance fit. */
   readonly quantityMicros: bigint;
   readonly costMinor: bigint;
 }

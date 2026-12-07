@@ -106,3 +106,38 @@ it("keeps per-kind totals past 2^53 micros exact with no stock left (AC3)", asyn
     exhaustedLayers: 2,
   });
 }, 60_000);
+
+// Review 6228405787: 1,024 used-up layers of 2^53 − 1 micros and one of `last` total
+// 2^63 − 1,024 + `last` per kind. With 1,023 that is 2^63 − 1, the widest sum one stored integer
+// holds (INVENTORY_KIND_TOTAL_MAX); with 1,024 it is 2^63, which SQLite's sum() cannot add. Costs
+// are (at + 1) × 1.00, so 1,025 layers total 1,025 × 1,026 ÷ 2 = 525,825.00.
+it("reads per-kind totals up to 2^63 − 1 exactly and refuses wider ones as scope_too_large (AC3)", async () => {
+  const { target, adapter } = await start();
+  const seed = (code: string, last: bigint) =>
+    seedLayeredProduct(target.filename, {
+      company: FA2,
+      from: NOTEBOOK,
+      code,
+      open: 0,
+      exhausted: 1025,
+      micros: [...Array.from({ length: 1024 }, () => BigInt(Number.MAX_SAFE_INTEGER)), last],
+    });
+  seed("EDGE", 1023n);
+  seed("PAST", 1024n);
+  await askInterpret(target, inventoryBody("EDGE"));
+  expect(sentContext(adapter)).toMatchObject({
+    balance: { quantity: "0", value: "0.00", averageCost: null },
+    movementsByKind: [
+      { kind: "receipt", count: 1025, quantity: "9223372036854.775807", value: "525825.00" },
+      { kind: "issue", count: 1025, quantity: "-9223372036854.775807", value: "-525825.00" },
+    ],
+    movementCount: 2050,
+  });
+  const past = await target.send("interpret", inventoryBody("PAST"));
+  expect(past.status).toBe(200);
+  expect(await past.json()).toEqual({
+    status: "invalid",
+    issues: [{ path: ["movementsByKind"], code: "scope_too_large" }],
+  });
+  expect(adapter.calls).toHaveLength(1);
+}, 60_000);
