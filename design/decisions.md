@@ -1005,7 +1005,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D973 | 表 | LAUNCHER-SLOW-01 修复路线：先试方案 B（缩短启动器的导入路径），再做方案 A | [design/tasks/S43.md:105](tasks/S43.md) |
 | D974 | 表 | CHUNK-01：`useFocusAfterChange` 合并为共用源 `web/src/ui/use-focus-`… | [design/tasks/S43.md:106](tasks/S43.md) |
 | D975 | 表 | WORKER-READY-01：writer 改为先做 schema 校验、发 ready，再与 reader 一样在后… | [design/tasks/S43.md:107](tasks/S43.md) |
-| D976 | 表 | S44 有序 Backlog（PO 起草，待 TL 确认）：⓪ SPLIT-S44（共用文件纯搬移腾行，前置）、① FA… | [design/tasks/S44.md:88](tasks/S44.md) |
+| D976 | 表 | S44 有序 Backlog（PO 起草，TL 确认）：⓪ SPLIT-S44（共用文件纯搬移腾行，前置）、① FAMA… | [design/tasks/S44.md:88](tasks/S44.md) |
 | D977 | 表 | S44 并行与派发：同时最多 3 个开发 | [design/tasks/S44.md:89](tasks/S44.md) |
 | D978 | 表 | FAMA-22..23 共同规则：沿用 D957 与 D946 全部条款 | [design/tasks/S44.md:90](tasks/S44.md) |
 | D979 | 表 | FA-9 存货跌价准备：计算器 `/inventory-write-down`，1–8 个存货项目（名称、成本、估计售价… | [design/tasks/S44.md:91](tasks/S44.md) |
