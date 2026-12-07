@@ -98,7 +98,13 @@ export function CompanyJournals({
       {queued && <QueuedNotice company={company} queued={queued} t={t} />}
       {receipt && <PostingReceipt journal={journal} receipt={receipt} t={t} />}
       {detail && (
-        <PostedJournalDetail journal={journal} detail={detail} language={language} t={t} />
+        <PostedJournalDetail
+          journal={journal}
+          detail={detail}
+          language={language}
+          teaching={teaching}
+          t={t}
+        />
       )}
     </>
   );

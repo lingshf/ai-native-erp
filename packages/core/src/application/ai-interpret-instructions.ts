@@ -1,5 +1,6 @@
 import type { AiInterpretScope } from "./ai-interpret-scopes/index.ts";
 import { calculatorBaseInstructions } from "./ai-interpret-scopes/calculator-instructions.ts";
+import { journalEntryInstructions } from "./ai-interpret-scopes/journal-entry.ts";
 
 // SPLIT-S44 (D977): each scope's fixed instruction, moved out of ai-interpret.ts.
 
@@ -178,6 +179,7 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
     ...replyRules,
   ].join(" "),
   ...calculatorBaseInstructions([deterministicRules, ...replyRules]),
+  journalEntry: [journalEntryInstructions, ...replyRules].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +
