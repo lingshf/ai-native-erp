@@ -131,3 +131,10 @@ export { ma11Figures } from "./figures-ma11.ts";
 export { ma12Contrasts, ma12ProductMix } from "./ma12-product-mix.ts";
 export type { ProductMixExpectation, ProductMixScenario } from "./product-mix-types.ts";
 export { ma12Figures } from "./figures-ma12.ts";
+export {
+  fa10ProfitAppropriation,
+  type ProfitAppropriationExpectation,
+  type ProfitAppropriationScenario,
+} from "./fa10-profit-appropriation.ts";
+export { fa10Contrasts } from "./fa10-profit-appropriation-contrasts.ts";
+export { fa10Figures } from "./figures-fa10.ts";

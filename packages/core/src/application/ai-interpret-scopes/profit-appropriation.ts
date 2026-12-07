@@ -1,0 +1,76 @@
+import {
+  calculateProfitAppropriation,
+  profitAppropriationInputSchema,
+  type ProfitAppropriationInputs,
+  type ProfitAppropriationResult,
+} from "@erp/core/contracts/profit-appropriation";
+import type { AiInterpretRequest } from "./index.ts";
+
+/**
+ * FAMA-25 `profitAppropriation` (D994): the only keys sent for this scope. The request's eight
+ * inputs as they passed the strict schema and the result the server recomputes from them with the
+ * page's own function; no company name, account code, voucher or ledger balance. A result sent by
+ * the page fails the schema.
+ */
+export interface ProfitAppropriationContext {
+  readonly scope: "profitAppropriation";
+  readonly teaching: boolean;
+  readonly language: "zh" | "en";
+  readonly inputs: ProfitAppropriationInputs;
+  readonly result: ProfitAppropriationResult;
+}
+
+/** The well-formed inputs, or undefined; the route has already parsed them the same way (D911). */
+function profitAppropriationInputsOf({
+  scope,
+}: AiInterpretRequest): ProfitAppropriationInputs | undefined {
+  if (scope.kind !== "profitAppropriation") return undefined;
+  const parsed = profitAppropriationInputSchema.safeParse(scope.inputs);
+  return parsed.success ? parsed.data : undefined;
+}
+
+/** Every field is well-formed; the dividend rule is the result's `invalid`, answered with 200. */
+export function acceptsProfitAppropriation(input: AiInterpretRequest): boolean {
+  return profitAppropriationInputsOf(input) !== undefined;
+}
+
+/** Nothing is read: the context is the request's own numbers and their calculation. */
+export async function readProfitAppropriationContext(
+  _repo: unknown,
+  input: AiInterpretRequest,
+): Promise<ProfitAppropriationContext> {
+  const inputs = profitAppropriationInputsOf(input);
+  if (!inputs) throw new TypeError("profitAppropriation scope expected");
+  return {
+    scope: "profitAppropriation",
+    teaching: input.teaching,
+    language: input.language,
+    inputs,
+    result: calculateProfitAppropriation(inputs),
+  };
+}
+
+/**
+ * What the model is told about this scope; ai-interpret.ts adds the shared rules. It states only
+ * what the calculation shows (D994): no tax, legal or dividend advice beyond these figures.
+ */
+export const profitAppropriationInstructions = [
+  "Interpret the profit appropriation in `context.result` for a financial accountant, in plain",
+  "text only. Follow the order: the `lossRecovered` makes good a loss brought forward, the rest of",
+  "the net profit is the `appropriationBase`; the `statutoryReserve` is drawn first, then the",
+  "`discretionaryReserve`; quote both, the `availableToInvestors`, the `dividends` and the",
+  "`endingRetained`. If `statutoryCapped` is true, say the statutory reserve has reached its cap",
+  "(`statutoryRoom`). If `discretionaryLimited` is true, say the discretionary reserve is limited",
+  "to what the statutory reserve left of the base. A negative `availableToInvestors` is a loss not",
+  "yet made good, never an excess appropriation. The rates are the user's inputs; the 10% and 50%",
+  "of Chinese company law are only a default reference and US GAAP has no statutory reserve.",
+  "Draw no conclusion the figures do not show. Amounts are decimal strings.",
+].join(" ");
+
+/** FAMA-25 (D994): the registry entry; eight fixed fields, no rows. */
+export const profitAppropriationScope = {
+  accepts: acceptsProfitAppropriation,
+  read: readProfitAppropriationContext,
+  rows: () => 1,
+  maxRows: 1,
+};

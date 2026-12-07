@@ -38,6 +38,7 @@ import { inventoryWriteDownScope } from "./inventory-write-down.ts";
 import { journalEntryScope } from "./journal-entry.ts";
 import { keepOrDropScope } from "./keep-or-drop.ts";
 import { productMixScope } from "./product-mix.ts";
+import { profitAppropriationScope } from "./profit-appropriation.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -154,4 +155,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   journalEntry: journalEntryScope,
   keepOrDrop: keepOrDropScope,
   productMix: productMixScope,
+  profitAppropriation: profitAppropriationScope,
 };
