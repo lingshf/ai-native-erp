@@ -49,13 +49,13 @@ export function VarianceInputsCard({
     calculate(ma2Inputs);
   }
   const [params, setParams] = useSearchParams();
-  // FAMA-09 (D880): the deep link `?sample=MA-2` loads the sample once and leaves the address, so a
-  // refresh does not. Kept in this chunk: a shared hook costs a chunk on both pages (bundle budget).
+  // FAMA-09 (D880), FLAKE-16 (D962): the page starts with the sample, so `?sample=MA-2` only
+  // calculates it, never overwriting typed input. Per chunk: a shared hook costs a chunk (budget).
   useEffect(() => {
     if (params.get("sample") !== "MA-2") return;
     params.delete("sample");
     setParams(params, { replace: true });
-    loadSample();
+    calculate(ma2Inputs);
   });
   return (
     <form className="variance-inputs" aria-label={t("variance.title")} onSubmit={submit}>

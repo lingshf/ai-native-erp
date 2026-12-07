@@ -76,15 +76,18 @@ const without = <T>(rows: readonly T[], index: number) => rows.filter((_item, at
  * Each activity keeps one driver quantity per product, so adding or removing a product does too.
  */
 export function useActivityCosting() {
-  const [inputs, setInputs] = useState<ActivityCostingInputs>(blankInputs);
   const [params, setParams] = useSearchParams();
-  // FAMA-09 (D880): the deep link `?sample=MA-7` loads the sample once and leaves the address.
+  // FAMA-09 (D880), FLAKE-16 (D962): the deep link `?sample=MA-7` is the first state, as on FA-6
+  // (FLAKE-15), so it is never written over what the user has typed. The effect only takes it out of
+  // the address. Kept in this chunk: a shared hook costs a chunk on every page (bundle budget).
+  const [inputs, setInputs] = useState<ActivityCostingInputs>(() =>
+    params.get("sample") === "MA-7" ? ma7Inputs : blankInputs,
+  );
   useEffect(() => {
     if (params.get("sample") !== "MA-7") return;
     params.delete("sample");
     setParams(params, { replace: true });
-    setInputs(ma7Inputs);
-  });
+  }, [params, setParams]);
   const { products, activities } = inputs;
   const calculated = calculateActivityCosting(inputs);
   const issues = calculated.status === "invalid" ? calculated.issues : [];

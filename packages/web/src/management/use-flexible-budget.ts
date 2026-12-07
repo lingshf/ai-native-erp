@@ -35,15 +35,18 @@ const blankInputs = Object.fromEntries(
  * error; any other broken field clears the result and shows its issue.
  */
 export function useFlexibleBudget() {
-  const [inputs, setInputs] = useState<FlexibleBudgetInputs>(blankInputs);
   const [params, setParams] = useSearchParams();
-  // FAMA-09 (D880): the deep link `?sample=MA-5` loads the sample once and leaves the address.
+  // FAMA-09 (D880), FLAKE-16 (D962): the deep link `?sample=MA-5` is the first state, as on FA-6
+  // (FLAKE-15), so it is never written over what the user has typed. The effect only takes it out of
+  // the address. Kept in this chunk: a shared hook costs a chunk on every page (bundle budget).
+  const [inputs, setInputs] = useState<FlexibleBudgetInputs>(() =>
+    params.get("sample") === "MA-5" ? ma5Inputs : blankInputs,
+  );
   useEffect(() => {
     if (params.get("sample") !== "MA-5") return;
     params.delete("sample");
     setParams(params, { replace: true });
-    setInputs(ma5Inputs);
-  });
+  }, [params, setParams]);
   const calculated = calculateFlexibleBudget(inputs);
   const fieldIssues = new Map<FlexibleBudgetInputKey, FlexibleBudgetIssueCode>(
     calculated.status === "invalid"
