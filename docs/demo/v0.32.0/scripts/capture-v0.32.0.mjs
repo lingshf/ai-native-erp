@@ -558,14 +558,14 @@ async function ma12ProductMix({ page, combo, tag }) {
   }));
 }
 
-// FA-9 (#721): opened from the catalogue link. Total cost 109,000.00, net realisable value 111,063.55, total provision 2,836.45, closing carrying value 101,163.55.
+// FA-9 (#721): opened from the catalogue link. The page shows per-item net realisable values 57,000.00 / 28,163.55 / 25,900.00, the item provision due 7,836.45, the period charge 2,836.45 and the closing carrying value 101,163.55. The total net realisable value 111,063.55 is not shown on the page (dry run 2026-12-07 failed on asserting it).
 // No result cell is bound here: the table's cell layout was not checked against a run, so the page text and the demo-AI badge are the only checks (a plan gap).
 async function fa9WriteDown({ page, combo, tag }) {
   await generate(page, combo);
   await openSample(page, combo, "FA-9");
   await page.getByRole("heading", { name: L.fa9Results[combo.lang] }).waitFor();
   const text = await page.locator("main").innerText();
-  must(/2,836\.45/u.test(text) && /111,063\.55/u.test(text) && /101,163\.55/u.test(text), `${tag} FA-9 numbers not on the page`);
+  for (const shown of ["57,000.00", "28,163.55", "25,900.00", "7,836.45", "2,836.45", "101,163.55"]) must(text.includes(shown), `${tag} FA-9 ${shown} not on the page`);
   await page.getByRole("button", { name: L.explain9Wd[combo.lang] }).click();
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
