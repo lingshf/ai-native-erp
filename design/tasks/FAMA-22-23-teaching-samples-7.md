@@ -22,7 +22,7 @@
 - **整合验收**：由后合并的 FAMA-23 负责。
   1. HTTP 测试：`GET /api/v1/demo/textbook` 经严格 schema 解析通过，`samples` 共 20 项，最后两项是 FA-9、MA-11。
   2. 走查慢测：财务会计用例从公司页清单打开 FA-9，管理会计用例从清单打开 MA-11，两页都显示手算结果。
-  3. 打包：每项只按本 PR 实际 base → head 报告单项增量；S44 首屏总量按合并后 main 的实测值核对（D977），不归某一项负责。
+  3. 打包：每项只按本 PR 实际 base → head 报告单项增量；另须在 rebase 到最新 main 的待合并结果上实测首屏绝对值 ≤ 153,429 B，超出不合并；合并后 main 再复测（D977）。
 - **走查慢测**：`infra/test/http/textbook-walkthrough-gui.slow.test.ts` 现 243 行。
   - 两项各在再导出文件 `textbook-walkthrough-samples.ts` 追加一行 `walkFa9` / `walkMa11`，在慢测用例里各加一次调用；新断言放同级支持文件 `textbook-walkthrough-fa9.ts`、`textbook-walkthrough-ma11.ts`。
   - FA-9 追加到财务会计用例、FA-8 之后（中文、红色、只用键盘，含 390 px 检查）；MA-11 追加到管理会计用例、MA-10 之后（英文、绿色、鼠标，含 390 px 检查）。

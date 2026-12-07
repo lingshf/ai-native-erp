@@ -65,7 +65,7 @@
 | FAMA-11 `statements`（扩） | `interpret` | 同 AI-04 | FAMA-04 行 + `cashFlow.indirect`：`basisStage`、`netIncome`、`nonOperatingPnl`、`nonCashAdjustments`、按报表分组的营运资本变化 `{ reportGroup, change }`、`operating`、`directOperating`、`difference`。**不发**科目代码与名称、凭证、往来单位（D902） | 营运资本行受报表分组上限（≤ 30） |
 | FAMA-12 `flexibleBudget` | `interpret` | 同 AI-04 | 14 项输入（请求只含输入，结果字段 400）；服务端按同一核心函数重算的弹性预算对比表（7 行 × 5 列，含有利 / 不利）与四项制造费用差异。**不发**公司名称、科目、凭证（D903） | 1 组 |
 | FAMA-13 `capitalBudget` | `interpret` | 同 AI-04 | 初始投资、折现率、各年净现金流量；服务端重算的回收期、折现回收期、净现值、现值指数、内含报酬率（`value`，或 `notApplicable` 与原因）与逐年表。**不发**公司名称、科目、凭证（D904） | 年数 ≤ 30；31 年 `invalid`，不截断 |
-| AI-14 `journalEntry` | `interpret` | 同 AI-04 | 单张已过账凭证：凭证头（来源号、日期、类型、角色、模块、借贷合计、行数）；按科目汇总（代码、名称、类别、正常方向、备抵对象、借、贷，代码升序）与 `omittedAccounts`；凭证链（操作、日期）与 `chainTotal`；`hasBusinessEvent`。**不发**摘要、维度、外币明细、往来单位与任何 id（D981） | 科目 ≤ 40、凭证链 ≤ 10，超出截断并报数量 |
+| AI-14 `journalEntry` | `interpret` | 同 AI-04 | 单张已过账凭证：会计币种；凭证头（日期、类型、角色、模块、借贷合计、行数）；按科目汇总（代码、名称、类别、正常方向、备抵对象、借、贷，代码升序）与 `omittedAccounts`；凭证链（操作、日期）与 `chainTotal`；`hasBusinessEvent`。**不发**来源号 `sourceRef`（可为外部单号或含派生 id）、摘要、维度、外币明细、往来单位与任何 id（D981） | 科目 ≤ 40、凭证链 ≤ 10，超出截断并报数量 |
 
 ## 3. 界面原则（D837、D838）
 

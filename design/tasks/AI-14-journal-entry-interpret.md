@@ -27,13 +27,13 @@
   | --- | --- |
   | `scope`、`teaching`、`language` | 同其他范围 |
   | `currency` | 公司会计币种代码 |
-  | `entry` | `sourceRef`、`date`、`kind`、`role`、`module`（可空）、`debit`、`credit`（会计币种十进制字符串，公司小数位，无千分位）、`lineCount` |
+  | `entry` | `date`、`kind`、`role`、`module`（可空）、`debit`、`credit`（会计币种十进制字符串，公司小数位，无千分位）、`lineCount` |
   | `accounts` | 按科目汇总：`code`、`name`、`category`、`normalSide`、`contraOf`（可空）、`debit`、`credit`（该科目在本凭证中的借贷合计）；按科目代码升序；**至多 40 个** |
   | `omittedAccounts` | 超出 40 个而未列出的科目数（未超出为 0） |
   | `chain` | 凭证链：`operation`、`date`，至多 10 条（按日期，再按链的原顺序）；另加 `chainTotal` |
   | `hasBusinessEvent` | `businessEventId` 是否非空（只发布尔值） |
 
-  - **不发送**：摘要 `memo`（用户自由文字）、维度、行角色、外币明细与汇率、`postedAt`、`aiFilled`、凭证链与业务事件的 id、往来单位与单据号。
+  - **不发送**：来源号 `sourceRef`（可打印文本最长 100 字符，手工录入可为任意外部单号，系统生成的如 `TRADE-PAY:<paymentId>` 含派生 id；来源只以既有 `module` 表达）、摘要 `memo`（用户自由文字）、维度、行角色、外币明细与汇率、`postedAt`、`aiFilled`、凭证链与业务事件的 id、往来单位与单据号。
   - 科目汇总用同一读事务内的科目主数据；凭证行引用的科目一定存在（过账约束），不另设缺失分支。
   - 范围过大不适用：汇总后至多 40 个科目、10 条链，载荷有上界（一张凭证至多 2,000 行）。
 - **演示回答**（`infra/src/demo-ai-journal-entry.ts`，演示脚本表只追加一环）：
@@ -56,16 +56,16 @@
 
 | 编号 | 验收 | 证据类型 | 平台 | 来源 |
 | --- | --- | --- | --- | --- |
-| 1 | FA-1 样例公司第 A2 步（设备折旧 200.00）的凭证：服务端上下文与下列常量逐键、逐值相等（`sourceRef` 取样例生成后该凭证的实际值）：`currency` `"CNY"`；`entry` 的 `date` `"2026-01-31"`、`kind` `"adjusting"`、`role` `"normal"`、`debit` 与 `credit` 均为 `"200.00"`、`lineCount` 2；`accounts` 依次为 `{code "1610", name "累计折旧 / Accumulated depreciation", category "ASSET", normalSide "CREDIT", contraOf "1600", debit "0.00", credit "200.00"}` 与 `{code "5300", name "管理费用 / Administrative expense", category "EXPENSE", normalSide "DEBIT", contraOf null, debit "200.00", credit "0.00"}`；`omittedAccounts` 0；`chain` 为空、`chainTotal` 0；`hasBusinessEvent` false。若样例生成的 `module`、链或业务事件与此不同，停下报 PO 改常量，不在测试里放宽 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-journal-entry.test.ts` |
+| 1 | FA-1 样例公司第 A2 步（设备折旧 200.00）的凭证：服务端上下文与下列常量逐键、逐值相等：`currency` `"CNY"`；`entry` 的 `date` `"2026-01-31"`、`kind` `"adjusting"`、`role` `"normal"`、`debit` 与 `credit` 均为 `"200.00"`、`lineCount` 2；`accounts` 依次为 `{code "1610", name "累计折旧 / Accumulated depreciation", category "ASSET", normalSide "CREDIT", contraOf "1600", debit "0.00", credit "200.00"}` 与 `{code "5300", name "管理费用 / Administrative expense", category "EXPENSE", normalSide "DEBIT", contraOf null, debit "200.00", credit "0.00"}`；`omittedAccounts` 0；`chain` 为空、`chainTotal` 0；`hasBusinessEvent` false。若样例生成的 `module`、链或业务事件与此不同，停下报 PO 改常量，不在测试里放宽 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-journal-entry.test.ts` |
 | 2 | 截断：45 个科目、每科目一借一贷的夹具凭证 → `accounts` 恰为代码最小的 40 个且升序，`omittedAccounts` 5，`lineCount` 90；同一科目多行汇总为一行；冲销凭证的 `role` 为 `"reversal"` 且 `chain` 含原凭证的操作；链 12 条时 `chain` 10 条、`chainTotal` 12 | HTTP 测试 | Linux CI | 同 1 |
-| 3 | 载荷白名单：交给假适配器的 `{mode, prompt, context}` 与史诗 §2.1 AI-14 行逐键（含嵌套）比较，多一个、少一个都失败；夹具凭证的摘要、维度值与外币明细的字符串不出现在载荷里 | HTTP 测试 | Linux CI | 同 1 |
+| 3 | 载荷白名单：交给假适配器的 `{mode, prompt, context}` 与史诗 §2.1 AI-14 行逐键（含嵌套）比较，多一个、少一个都失败；另用两张夹具凭证——手工凭证 `sourceRef` 为可识别的外部单号（如 `"EXT-INV-7Q3Z-0042"`），以及一张核销生成的付款凭证（`sourceRef` 为 `TRADE-PAY:<paymentId>`）——把交给适配器的**完整载荷**序列化后断言不含该 `sourceRef`、`paymentId`、凭证 id、凭证链与业务事件 id，也不含夹具的摘要、维度值与外币明细字符串 | HTTP 测试 | Linux CI | 同 1 |
 | 4 | 输入：未知 id、其他公司的 id → 404（与详情端点相同）；`journalId` 37 个字符或格式不合 → 400；多余字段 → 400；草稿 id（未过账）→ 404 | HTTP 测试 | Linux CI | 同 1 |
 | 5 | 零写入：解读一次，全表哈希与 `total_changes()` 不变（`snapshotCompanyDb`） | HTTP 测试 | Linux CI | 同 1 |
 | 6 | 演示回答：FA-1 A2 凭证下引用“200.00”“1610”“5300”（中英各一）；教学模式开启时解释“累计折旧增加记贷方”与“期末调整分录”，关闭时无“会计原理”；`omittedAccounts` 5 时说明另有 5 个科目 | 单元测试 | Linux CI | 新增 |
 | 7 | 页面：已过账凭证标题行有 ✦ 按钮；草稿与回执没有；按钮在“由 AI 起草”标记之后；中英、红绿；缺键测试；Esc 关闭后焦点回到按钮 | 组件测试 | Linux CI | 新增 `web/test/journal-interpret.test.tsx` |
 | 8 | 走查（E2E）：真实 Chrome 新慢测 `journal-interpret-gui.slow.test.ts`：生成 FA-1 样例公司 → 凭证页打开 A2 凭证 → 只用键盘 Tab 到 ✦ 并按 Enter → 面板显示演示回答，引用“200.00”，满足 PANEL-01 统一判据；1440 与 390 px 各一次，页面无横溢；用例 ≤ 90 s；文件 ≤ 250 行 | 慢测 | Linux CI | 新增 |
 | 9 | 性能：`journalEntry` 上下文构造进 Bench：D797 规模账套中一张 2,000 行、40 个以上科目的凭证，热读 p95 ≤ 1,000 ms（4 预热 + 24 样本，Worker 边界） | Bench | Linux CI | 新增 |
-| 10 | 打包：按下表，单项按本 PR 实际 base → head；首屏须满足 D454 四条（第四条允许 masked gzip ±10 B） | bundle-measure | Linux CI | PR |
+| 10 | 打包：按下表，单项按本 PR 实际 base → head；首屏须满足 D454 四条（第四条允许 masked gzip ±10 B）；并在 rebase 到最新 main 的待合并结果上实测首屏绝对值 ≤ 153,429 B，超出不合并（D977） | bundle-measure | Linux CI | PR |
 
 ## 性能考虑
 
@@ -85,7 +85,7 @@
 ## 可读性
 
 - 按钮紧跟标题，不挤占分录行；390 px 下标题行换行而不横溢。
-- 面板“本次发送给 AI 的数据”一行写明：凭证日期、类型、借贷合计、按科目汇总（至多 40 个）、凭证链操作；并写明不发送摘要、维度与外币明细。
+- 面板“本次发送给 AI 的数据”一行覆盖实际发送的全部类型：会计币种；凭证日期、类型、角色、模块、借贷合计与行数；按科目汇总（代码、名称、类别、正常方向、备抵对象、借贷，至多 40 个，另报未列出数）；凭证链操作与日期（至多 10 条，另报总数）；是否有业务事件。并写明不发送来源号、摘要、维度、外币明细与任何 id。组件测试断言这一行逐项与上表一致。
 - 演示回答先一句话总结（“这张凭证记录了……，借贷各 200.00”），再逐科目说明；金额沿用公司小数位，不加千分位，与面板其他范围一致。
 
 ## R3 与迁移

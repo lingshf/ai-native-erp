@@ -969,7 +969,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D937 | 表 | FAMA-17 分步法（MA-8）：① 只做计算器，新路由 `/management/process-costing`，… | [design/tasks/S41.md:61](tasks/S41.md) |
 | D938 | 表 | FAMA-16..17 共同规则：沿用 D924——样例在 `core/src/textbook/` 各加一个文件并只追… | [design/tasks/S41.md:62](tasks/S41.md) |
 | D939 | 表 | FLAKE-12：① 目标是结构性的：在新线程中加载 `workers/entry.ts` 与 `workers/mig`… | [design/tasks/S41.md:63](tasks/S41.md) |
-| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md)；[design/tasks/S43.md:78](tasks/S43.md)；[design/tasks/S44.md:76](tasks/S44.md) |
+| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md)；[design/tasks/S43.md:78](tasks/S43.md)；[design/tasks/S44.md:78](tasks/S44.md) |
 | D941 | 表 | v0.28.0 Demo 首跑失败与重跑（TL 决定，格式参照 D919）：① 首跑（c72580d，端口 4463，d… | [design/tasks/S40.md:62](tasks/S40.md)；[design/tasks/S40.md:63](tasks/S40.md) |
 | D942 | 表 | #669（FLAKE-12）AC4 改判：① AC4 改为**相对 base 判无回归**——在锁定的 base 与 h… | [design/tasks/S41.md:65](tasks/S41.md) |
 | D943 | 表 | S42 目标、顺序与范围：① 教材缺口优先：FAMA-18 坏账准备（FA-7）排第 1，FAMA-19 特殊订单决策（… | [design/tasks/S42.md:95](tasks/S42.md) |
@@ -1005,10 +1005,10 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D973 | 表 | LAUNCHER-SLOW-01 修复路线：先试方案 B（缩短启动器的导入路径），再做方案 A | [design/tasks/S43.md:105](tasks/S43.md) |
 | D974 | 表 | CHUNK-01：`useFocusAfterChange` 合并为共用源 `web/src/ui/use-focus-`… | [design/tasks/S43.md:106](tasks/S43.md) |
 | D975 | 表 | WORKER-READY-01：writer 改为先做 schema 校验、发 ready，再与 reader 一样在后… | [design/tasks/S43.md:107](tasks/S43.md) |
-| D976 | 表 | S44 有序 Backlog（PO 起草，TL 确认）：⓪ SPLIT-S44（共用文件纯搬移腾行，前置）、① FAMA… | [design/tasks/S44.md:88](tasks/S44.md) |
-| D977 | 表 | S44 并行与派发：同时最多 3 个开发 | [design/tasks/S44.md:89](tasks/S44.md) |
-| D978 | 表 | FAMA-22..23 共同规则：沿用 D957 与 D946 全部条款 | [design/tasks/S44.md:90](tasks/S44.md) |
-| D979 | 表 | FA-9 存货跌价准备：计算器 `/inventory-write-down`，1–8 个存货项目（名称、成本、估计售价… | [design/tasks/S44.md:91](tasks/S44.md) |
-| D980 | 表 | MA-11 亏损产品是否停产：计算器 `/management/keep-or-drop`，六个固定字段（收入、变动成本… | [design/tasks/S44.md:92](tasks/S44.md) |
-| D981 | 表 | AI-14 已过账凭证解读：新范围 `{kind: "journalEntry", journalId}`，id 用 ``… | [design/tasks/S44.md:93](tasks/S44.md) |
-| D982 | 表 | UI-15 管理会计导航分组：“只读报表”组只留试算表，其后新增 `shell.nav.management`“管理会计… | [design/tasks/S44.md:94](tasks/S44.md) |
+| D976 | 表 | S44 有序 Backlog（PO 起草，TL 确认）：⓪ SPLIT-S44（共用文件纯搬移腾行，前置）、① FAMA… | [design/tasks/S44.md:90](tasks/S44.md) |
+| D977 | 表 | S44 并行与派发：同时最多 3 个开发 | [design/tasks/S44.md:91](tasks/S44.md) |
+| D978 | 表 | FAMA-22..23 共同规则：沿用 D957 与 D946 全部条款 | [design/tasks/S44.md:92](tasks/S44.md) |
+| D979 | 表 | FA-9 存货跌价准备：计算器 `/inventory-write-down`，1–8 个存货项目（名称、成本、估计售价… | [design/tasks/S44.md:93](tasks/S44.md) |
+| D980 | 表 | MA-11 亏损产品是否停产：计算器 `/management/keep-or-drop`，六个固定字段（收入、变动成本… | [design/tasks/S44.md:94](tasks/S44.md) |
+| D981 | 表 | AI-14 已过账凭证解读：新范围 `{kind: "journalEntry", journalId}`，id 用 ``… | [design/tasks/S44.md:95](tasks/S44.md) |
+| D982 | 表 | UI-15 管理会计导航分组：“只读报表”组只留试算表，其后新增 `shell.nav.management`“管理会计… | [design/tasks/S44.md:96](tasks/S44.md) |
