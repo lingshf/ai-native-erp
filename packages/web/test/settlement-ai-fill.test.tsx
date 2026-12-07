@@ -1,7 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { App } from "../src/App.tsx";
-import { type AiHandoff, offerAiHandoff } from "../src/ai-handoff.ts";
+import type { AiHandoff } from "../src/ai-handoff.ts";
 import { chooseParty, ids, mockApi, previewId, stored, tick } from "./support/settlement-ai.ts";
 
 // AI-13 (D906) AC6: the settlement page takes the command bar hand-off as an unsaved draft under a
@@ -22,16 +21,35 @@ const handoff: AiHandoff = {
   },
 };
 
-// Must run first: the module stays cached once a hand-off has loaded it.
-const fillLoads = vi.hoisted(() => ({ count: 0 }));
-vi.mock("../src/trade-settlements/settlement-ai-fill.tsx", async (importOriginal) => {
-  fillLoads.count += 1;
-  return importOriginal();
-});
+// Imported per test: once watchFillLoads() has reset the modules, the pages an App loads read the
+// hand-off module of the current graph, so App and offerAiHandoff must come from it too.
+let App: typeof import("../src/App.tsx").App;
+let offerAiHandoff: typeof import("../src/ai-handoff.ts").offerAiHandoff;
+async function importApp() {
+  ({ App } = await import("../src/App.tsx"));
+  ({ offerAiHandoff } = await import("../src/ai-handoff.ts"));
+}
+
+/**
+ * D971: counts the loads of the AI fill chunk through a factory registered for this test alone.
+ * vi.doMock drops any earlier result for the chunk, and vi.resetModules() re-evaluates the page,
+ * whose lazy() keeps a chunk it once loaded, so any load from the App imported here calls it.
+ */
+async function watchFillLoads() {
+  const loads = { count: 0 };
+  vi.resetModules();
+  vi.doMock("../src/trade-settlements/settlement-ai-fill.tsx", async (load) => {
+    loads.count += 1;
+    return load();
+  });
+  await importApp();
+  return loads;
+}
 const requested = () =>
   vi.mocked(fetch).mock.calls.map(([path]) => String(path).split("?")[0] ?? "");
 
-beforeEach(() => {
+beforeEach(async () => {
+  await importApp();
   window.localStorage.clear();
   window.sessionStorage.clear();
   window.history.replaceState(null, "", "/#/trade-settlements");
@@ -45,18 +63,20 @@ afterEach(() => {
 
 it("does not load the AI fill chunk for a plain visit to the settlements", async () => {
   mockApi();
+  const loads = await watchFillLoads();
   render(<App />);
   await screen.findByText("INV-1");
   await new Promise((resolve) => setTimeout(resolve, 50));
-  expect(fillLoads.count).toBe(0);
+  expect(loads.count).toBe(0);
 });
 
 it("fills a draft under a new payment id and neither previews nor saves it", async () => {
   mockApi();
+  const loads = await watchFillLoads();
   offerAiHandoff(handoff);
   render(<App />);
   expect((await screen.findByText(filledBar)).textContent).toBe(filledBar);
-  expect(fillLoads.count).toBe(1);
+  expect(loads.count).toBe(1);
   const filled = stored();
   if (handoff.page !== "tradeSettlements") throw new Error("not a settlement hand-off");
   expect(filled).toMatchObject(handoff.command);

@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { App } from "../src/App.tsx";
-import { type AiHandoff, offerAiHandoff } from "../src/ai-handoff.ts";
+import type { AiHandoff } from "../src/ai-handoff.ts";
 import { preferenceStorageKey } from "../src/ui/index.ts";
 import { inventoryText } from "../src/ui/inventory-labels.ts";
 import { company, response } from "./trade-orders-fixtures.ts";
@@ -33,16 +32,35 @@ function serveStock(asOfs: string[], gate = () => Promise.resolve()) {
   });
 }
 
-// Must run first: the module stays cached once a hand-off has loaded it.
-const fillLoads = vi.hoisted(() => ({ count: 0 }));
-vi.mock("../src/inventory/counts/count-ai-fill.tsx", async (importOriginal) => {
-  fillLoads.count += 1;
-  return importOriginal();
-});
+// Imported per test: once watchFillLoads() has reset the modules, the pages an App loads read the
+// hand-off module of the current graph, so App and offerAiHandoff must come from it too.
+let App: typeof import("../src/App.tsx").App;
+let offerAiHandoff: typeof import("../src/ai-handoff.ts").offerAiHandoff;
+async function importApp() {
+  ({ App } = await import("../src/App.tsx"));
+  ({ offerAiHandoff } = await import("../src/ai-handoff.ts"));
+}
+
+/**
+ * D971: counts the loads of the AI fill chunk through a factory registered for this test alone.
+ * vi.doMock drops any earlier result for the chunk, and vi.resetModules() re-evaluates the page,
+ * whose lazy() keeps a chunk it once loaded, so any load from the App imported here calls it.
+ */
+async function watchFillLoads() {
+  const loads = { count: 0 };
+  vi.resetModules();
+  vi.doMock("../src/inventory/counts/count-ai-fill.tsx", async (load) => {
+    loads.count += 1;
+    return load();
+  });
+  await importApp();
+  return loads;
+}
 
 const counted = () => screen.getByLabelText<HTMLInputElement>(`${zh("inv.count.counted")} P`);
 
-beforeEach(() => {
+beforeEach(async () => {
+  await importApp();
   window.history.replaceState(null, "", "/#/inventory?company=DEFAULT&view=counts");
   window.localStorage.setItem(
     preferenceStorageKey,
@@ -59,19 +77,21 @@ afterEach(() => {
 
 it("does not load the AI fill chunk for a plain visit to the counts", async () => {
   serveStock([]);
+  const loads = await watchFillLoads();
   render(<App />);
   await screen.findByRole("button", { name: zh("inv.count.new") });
   await new Promise((resolve) => setTimeout(resolve, 50));
-  expect(fillLoads.count).toBe(0);
+  expect(loads.count).toBe(0);
 });
 
 it("fills a new count draft with its book and name, then guards leaving", async () => {
   const asOfs: string[] = [];
   serveStock(asOfs);
+  const loads = await watchFillLoads();
   offerAiHandoff(handoff);
   render(<App />);
   expect((await screen.findByText(filledBar)).textContent).toBe(filledBar);
-  expect(fillLoads.count).toBe(1);
+  expect(loads.count).toBe(1);
   expect(counted().value).toBe("8");
   expect(screen.getByLabelText<HTMLInputElement>(zh("inv.count.countDate")).value).toBe(
     "2026-01-31",
