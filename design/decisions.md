@@ -969,7 +969,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D937 | 表 | FAMA-17 分步法（MA-8）：① 只做计算器，新路由 `/management/process-costing`，… | [design/tasks/S41.md:61](tasks/S41.md) |
 | D938 | 表 | FAMA-16..17 共同规则：沿用 D924——样例在 `core/src/textbook/` 各加一个文件并只追… | [design/tasks/S41.md:62](tasks/S41.md) |
 | D939 | 表 | FLAKE-12：① 目标是结构性的：在新线程中加载 `workers/entry.ts` 与 `workers/mig`… | [design/tasks/S41.md:63](tasks/S41.md) |
-| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md)；[design/tasks/S43.md:66](tasks/S43.md) |
+| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md)；[design/tasks/S43.md:67](tasks/S43.md) |
 | D941 | 表 | v0.28.0 Demo 首跑失败与重跑（TL 决定，格式参照 D919）：① 首跑（c72580d，端口 4463，d… | [design/tasks/S40.md:62](tasks/S40.md)；[design/tasks/S40.md:63](tasks/S40.md) |
 | D942 | 表 | #669（FLAKE-12）AC4 改判：① AC4 改为**相对 base 判无回归**——在锁定的 base 与 h… | [design/tasks/S41.md:65](tasks/S41.md) |
 | D943 | 表 | S42 目标、顺序与范围：① 教材缺口优先：FAMA-18 坏账准备（FA-7）排第 1，FAMA-19 特殊订单决策（… | [design/tasks/S42.md:95](tasks/S42.md) |
@@ -978,20 +978,20 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D946 | 表 | FAMA-18..19 共同规则：沿用 D924、D938——样例各加一个文件、只追加目录与手算常数 | [design/tasks/S42.md:98](tasks/S42.md) |
 | D947 | 表 | PANEL-01 解读面板不遮挡数值列：① 视口 ≥ 1180 px 时，面板打开期间主内容右侧让出面板宽度（420 p… | [design/tasks/S42.md:99](tasks/S42.md) |
 | D948 | 表 | S42 派发与 FLAKE 排期：① 第一批 FAMA-18、PANEL-01、FLAKE-13 并行 | [design/tasks/S42.md:100](tasks/S42.md) |
-| D949 | 表 | FAMA-19 首屏预算预先核定（取代 D945 ⑧ 中的首屏一项）：① 首屏只允许新增懒加载注册一行（页面默认导出）、… | [design/tasks/S42.md:101](tasks/S42.md)；[design/tasks/FAMA-20-21-teaching-samples-6.md:30](tasks/FAMA-20-21-teaching-samples-6.md)；[design/tasks/S43.md:60](tasks/S43.md) |
+| D949 | 表 | FAMA-19 首屏预算预先核定（取代 D945 ⑧ 中的首屏一项）：① 首屏只允许新增懒加载注册一行（页面默认导出）、… | [design/tasks/S42.md:101](tasks/S42.md)；[design/tasks/FAMA-20-21-teaching-samples-6.md:30](tasks/FAMA-20-21-teaching-samples-6.md)；[design/tasks/S43.md:61](tasks/S43.md) |
 | D950 | 表 | v0.29.0 Demo 一次性接受三项流程偏差：D681（两个工作树用本机 `npm ci`，未用 `fetch-de`… | [design/tasks/S42.md:102](tasks/S42.md) |
 | D951 | 表 | FLAKE-15 提入 S42（TL 决定）：① `bank-reconciliation-keys.test.tsx`… | [design/tasks/S42.md:103](tasks/S42.md)；[design/tasks/S42.md:56](tasks/S42.md) |
 | D952 | 表 | FLAKE-14 方案与验收（TL 决定）：① 采用当前方案——writer 在发 ready 之前加载 service… | [design/tasks/S42.md:104](tasks/S42.md)；[design/tasks/FLAKE-13-14-test-timeouts.md:55](tasks/FLAKE-13-14-test-timeouts.md)；[design/tasks/S42.md:80](tasks/S42.md) 等 4 处 |
 | D953 | 表 | #687 遗留焦点缺陷并入 FLAKE-14（TL 决定）：① 现象：da148fe 的 Full 在 unit sha… | [design/tasks/S42.md:105](tasks/S42.md)；[design/tasks/FLAKE-13-14-test-timeouts.md:56](tasks/FLAKE-13-14-test-timeouts.md)；[design/tasks/FLAKE-16-prefill-focus-fa7-ma.md:24](tasks/FLAKE-16-prefill-focus-fa7-ma.md) |
-| D954 | 表 | S43 有序 Backlog（PO 起草，TL 确认）：① FAMA-20（FA-8 存货发出计价）、② FAMA-21… | [design/tasks/S43.md:75](tasks/S43.md) |
-| D955 | 表 | S43 两项新教材场景：① FA-8 存货发出计价，三法对照（先进先出、月末一次加权平均、移动加权平均），只做计算器，显… | [design/tasks/S43.md:76](tasks/S43.md) |
-| D956 | 表 | S43 并行与派发：第一批 FAMA-20、TBLINK-01、TAXORDER-01 | [design/tasks/S43.md:77](tasks/S43.md)；[design/tasks/FAMA-20-21-teaching-samples-6.md:30](tasks/FAMA-20-21-teaching-samples-6.md) |
-| D957 | 表 | FAMA-20..21 共同规则：沿用 D946 全部条款 | [design/tasks/S43.md:78](tasks/S43.md) |
-| D958 | 表 | FA-8 存货计价：计算器 `/inventory-costing`，期初加 1–20 行收发（按发生顺序）与本月销售收… | [design/tasks/S43.md:79](tasks/S43.md) |
-| D959 | 表 | MA-10 自制或外购：计算器 `/management/make-or-buy`，八个固定字段 | [design/tasks/S43.md:80](tasks/S43.md) |
-| D960 | 表 | TBLINK-01：目标公司未确定前不生成“打开”链接 | [design/tasks/S43.md:81](tasks/S43.md) |
-| D961 | 表 | TAXORDER-01：先以固定 seed 复现并给出最小组合，再让每个用例的 id 序列与数据库状态只取决于自身 | [design/tasks/S43.md:82](tasks/S43.md) |
-| D962 | 表 | FLAKE-16：FA-7 与列出的 MA 页面统一两条规则——深链预填是初始状态（FLAKE-15 方向 1），加行焦… | [design/tasks/S43.md:83](tasks/S43.md) |
-| D963 | 表 | （数值已由 D965 取代）TBLINK-01 打包预算：公司页路由增量由 ≤ +128 B 放宽为按实际 base ≤… | [design/tasks/S43.md:84](tasks/S43.md) |
-| D964 | 提及 | | [CHANGELOG.md](../CHANGELOG.md)；[docs/release/v0.30.0-release-notes.md](../docs/release/v0.30.0-release-notes.md) |
-| D965 | 表 | TBLINK-01 打包预算（取代 D963 的数值）：公司页路由增量按实际 base ≤ +768 B | [design/tasks/S43.md:85](tasks/S43.md) |
+| D954 | 表 | S43 有序 Backlog（PO 起草，TL 确认）：① FAMA-20（FA-8 存货发出计价）、② FAMA-21… | [design/tasks/S43.md:76](tasks/S43.md) |
+| D955 | 表 | S43 两项新教材场景：① FA-8 存货发出计价，三法对照（先进先出、月末一次加权平均、移动加权平均），只做计算器，显… | [design/tasks/S43.md:77](tasks/S43.md) |
+| D956 | 表 | S43 并行与派发：第一批 FAMA-20、TBLINK-01、TAXORDER-01 | [design/tasks/S43.md:78](tasks/S43.md)；[design/tasks/FAMA-20-21-teaching-samples-6.md:30](tasks/FAMA-20-21-teaching-samples-6.md) |
+| D957 | 表 | FAMA-20..21 共同规则：沿用 D946 全部条款 | [design/tasks/S43.md:79](tasks/S43.md) |
+| D958 | 表 | FA-8 存货计价：计算器 `/inventory-costing`，期初加 1–20 行收发（按发生顺序）与本月销售收… | [design/tasks/S43.md:80](tasks/S43.md) |
+| D959 | 表 | MA-10 自制或外购：计算器 `/management/make-or-buy`，八个固定字段 | [design/tasks/S43.md:81](tasks/S43.md) |
+| D960 | 表 | TBLINK-01：目标公司未确定前不生成“打开”链接 | [design/tasks/S43.md:82](tasks/S43.md) |
+| D961 | 表 | TAXORDER-01：先以固定 seed 复现并给出最小组合，再让每个用例的 id 序列与数据库状态只取决于自身 | [design/tasks/S43.md:83](tasks/S43.md) |
+| D962 | 表 | FLAKE-16：FA-7 与列出的 MA 页面统一两条规则——深链预填是初始状态（FLAKE-15 方向 1），加行焦… | [design/tasks/S43.md:84](tasks/S43.md) |
+| D963 | 表 | （数值已由 D965 取代）TBLINK-01 打包预算：公司页路由增量由 ≤ +128 B 放宽为按实际 base ≤… | [design/tasks/S43.md:85](tasks/S43.md) |
+| D964 | 提及 | | [CHANGELOG.md](../CHANGELOG.md)；[docs/demo/v0.30.0/README.md](../docs/demo/v0.30.0/README.md)；[docs/demo/v0.30.0/run-through.md](../docs/demo/v0.30.0/run-through.md) 等 4 处 |
+| D965 | 表 | TBLINK-01 打包预算（取代 D963 的数值）：公司页路由增量按实际 base ≤ +768 B | [design/tasks/S43.md:86](tasks/S43.md) |
