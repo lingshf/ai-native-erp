@@ -1,6 +1,6 @@
 # v0.31.0 Demo 脚本（基于 v0.31.0 的已验证脚本）
 
-这些脚本是发布文档，不是产品或 CI 代码。本 PR 里的脚本只做过语法检查与 `shoot-guard.selftest.mjs`，没有拍图干跑；正式运行只能在 D442 时段内经 slot-run（入口 `steps-v0.31.0.ps1`）。`shoot-guard.selftest.mjs` 3 项通过。
+这些脚本是发布文档，不是产品或 CI 代码。本 PR 里的脚本只做过语法检查与 `shoot-guard.selftest.mjs`，没有拍图干跑，也不代替 TEMPLATE 第 9–12 条的开窗前替身门槛（须另行记录替身成功 / 失败及写入覆盖）；`-SkipCapture` 不启动浏览器，不验证 DOM，capture 由窗口内干跑验证；正式运行只能在 D442 时段内经 slot-run（入口 `steps-v0.31.0.ps1`）。`shoot-guard.selftest.mjs` 3 项通过。
 
 - `run-v0.31.0.ps1`：新建临时账套（`%TEMP%\erp-demo-*`），启动演示 AI 应用，播种两张应付发票，启动 capture，清理（sqlite 句柄释放重试，记录每次结果）。端口必须是时段批准的值，拒绝 4173。`-SkipCapture` 会起应用、等就绪、seed、清理并释放端口，只是不启动浏览器、不拍图。
 - `steps-v0.31.0.ps1`：slot-run 的 `-StepsFile`，一步运行上面的 runner；端口取环境变量 `ERP_DEMO_PORT`（拒绝 4173）。完整命令见 [../README.md](../README.md)。

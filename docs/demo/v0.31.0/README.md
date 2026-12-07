@@ -41,7 +41,7 @@
 
 1. 脚本合并后，冻结 `scripts/` 并记录脚本 blob SHA。
 2. **开窗前（TEMPLATE 第 17、26 条，缺一项不批准窗口）**：在 `<目标 SHA>` 上建 **app 树与 tooling 树两处 worktree**；两处各以自己的 HEAD 手动运行 `demo-deps-windows.yml`，再在 tooling 树里按顺序运行 `fetch-deps.ps1 -Worktree <树> -Run <运行号>`（一处结束并记录退出码 0 后再取另一处；不在本机 `npm ci`，不在 worktree 之间复制 `node_modules`），输出存成文件，之后 `git status --porcelain` 为空。申请窗口时附上：两处运行号、`demo-deps-manifest.json`、退出码、lock 文件 blob、`git status` 输出。
-3. **开窗前预演**：用取包得到的**工件 dist**（不先 build，`assert-web-dist.ps1` 断言 dist 晚于 HEAD 提交时间）做 `-SkipCapture -Shots <目录>` 演练（起应用、seed、清理，日志含端口释放行）；再做 `gate-snapshot.ps1 -Once` 双端口快照（批准端口与 4173 各一行 `pid=none`，保存 TSV）。三项原始证据（路径、SHA-256、行数）留存。
+3. **开窗前预演与替身门槛**：先按 TEMPLATE 第 9–12 条用替身（`-Stub` 等，不启动浏览器）完整跑通 runner 的成功与失败分支，并记录替身成功 / 失败及写入覆盖（含目录生成、付款写入与 seed 的每个写请求）；语法检查与 shoot-guard 自测不代替。再用取包得到的**工件 dist**（不先 build，`assert-web-dist.ps1` 断言 dist 晚于 HEAD 提交时间）做 `-SkipCapture -Shots <目录>` 演练（起应用、seed、清理，日志含端口释放行）。**`-SkipCapture` 不启动浏览器，不能验证目录可见性、选择器或按钮**；改过的 capture 由窗口内正式运行前的单次干跑验证（TEMPLATE 第 18 条）。再做 `gate-snapshot.ps1 -Once` 双端口快照（批准端口与 4173 各一行 `pid=none`，保存 TSV）。三项原始证据（路径、SHA-256、行数）留存。
 4. **窗口内（每步一次、不重试）**：先在 app 树 `npm run build`（工件 dist 会比 HEAD 旧，须重建并在 `run-through.md` 记原因），再用与正式相同的 slot-run 入口**干跑**一次并留证；干跑不是正式证据。不通过就停下上报，修脚本、重新合并，再申请新窗口。
 5. **正式运行**：先 `Set-Location` 到 `<目标 SHA>` 的 **app 树**（cwd 等于 `-BaseRoot` 会按 SLOT-04 直接 exit 4），再用工具树的绝对路径调用（单次、不重试、不在途中改脚本；预演与正式各用独立的 `-OutDir`）：
 
