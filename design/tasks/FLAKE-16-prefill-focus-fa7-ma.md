@@ -1,0 +1,51 @@
+# FLAKE-16 FA-7 与 MA 计算器的预填竞态与焦点（S43）
+
+- Sprint：[S43](S43.md) 第 4 项（D954，P1，可能是产品缺陷）。来源：#687（FLAKE-15）抽查一节与 D953；候选登记在 [S42 候选](S42.md)。
+- 基线：main `bffa684`（#688 已合并，D953 的修复可作参照）。派发：有空位即派；与 FAMA-21 争空位时 FAMA-21 优先（D956）。
+- 不加迁移。
+
+## 问题
+
+FLAKE-15（#687）修好了银行余额调节表：深链预填改为初始状态（方向 1）。D953 修好了银行页 `useFocusAfterChange`：待聚焦记录目标行号，只有行数等于目标行时才聚焦。同样的模式在其他计算器页面仍然存在：
+
+- **FA-7 坏账准备（风险最高）**：
+  - `packages/web/src/receivables/use-bad-debt-allowance.ts` 第 55–60 行是无依赖的预填 effect，第 61 行 `setInputs({...inputs})`；用户在预填完成前加的行可能被覆盖，或预填完成前的提交不含样例数据。
+  - `bad-debt-allowance-inputs.tsx` 第 87 行有自己的一份 `useFocusAfterChange(count)`，只记类型、不记目标行（D953 修复前的形态）。
+  - `web/test/bad-debt-allowance-keys.test.tsx` 第 26 行与第 32–33 行是“等预填后加行”的写法。
+- **MA 计算器的无依赖预填 effect**：MA-1 `management/cvp-inputs.tsx:47-52`；MA-2 `variance-inputs.tsx:54-59`；MA-5 `use-flexible-budget.ts:41-46`；MA-6 `use-capital-budgeting.ts:38-43`；MA-7 `use-activity-costing.ts:82-87`；MA-8 `use-process-costing.ts:45-50`；MA-9 `use-special-order.ts:36-41`。
+- 同样“等预填后加行”的测试：`process-costing-keys.test.tsx:26`、`special-order-keys.test.tsx:34`。
+- 哪几页在 CI 中真的会失败是**待证假设**；修复前须按验收 1 逐页复现或记录未复现。
+
+## 设计（D962）
+
+一条规则，所有列出的页面统一，不加开关：
+
+1. **深链预填是初始状态**（FLAKE-15 方向 1）：有 `?sample=` 时，样例输入在第一次渲染前就绪；删除无依赖的预填 effect。控件首次可用时样例数据已在。
+2. **焦点记目标**（D953）：凡是“加行后聚焦新行”的页面，待聚焦记录目标行号，只有行数等于目标时才聚焦。FA-7 改用 D953 修好的共享实现，不再保留自己的副本；若共享实现目前只在银行页内，先把它移到 `web/src/ui/` 共用，银行页改为引用，行为不变。
+3. 没有行数组的页面（MA-1、MA-2、MA-5、MA-6、MA-9 等，以代码为准）只做第 1 条。
+
+## 冲突域
+
+- web：上面列出的 hook 与输入组件；FA-7 的 `bad-debt-allowance-inputs.tsx`；银行页焦点 hook（只在移到共用位置时改引用）；新共用 hook 放 `web/src/ui/`。
+- 测试：上面列出的 keys 测试与各页现有组件测试；新增复现测试可放一个新文件 `web/test/prefill-initial-state.test.tsx`；`scripts/test-shard-weights.json` 只追加。
+- 不碰：FAMA-20/21 的新页面与文件、`App.tsx`、契约、服务端、迁移。
+- 与 FAMA-21 的交集：无（FAMA-21 只加新文件，不改 MA-9 hook）。与 TBLINK-01、TAXORDER-01 无交集。
+
+## 验收标准
+
+| 编号 | 验收 | 证据类型 | 来源 |
+| --- | --- | --- | --- |
+| 1 | 修复前复现：在本 PR 实际 base 上，用 #687 的 `slowScheduler()` 手法（`performance.now` 每次读加 10 ms）与 D953 的“页面模块晚到”手法（`vi.resetModules` + `vi.doMock`，扣住页面块直到公司数据返回），对 FA-7 与每个列出的 MA 页面各跑一次；逐页记录“复现 / 未复现”与命令 | 组件测试 | PR 正文 |
+| 2 | 预填即初始状态：每个列出的页面，深链打开后控件首次可用时，样例输入已全部就绪（独立断言，不以 AI 请求作判据，不加人为延迟） | 组件测试 | 新增 `web/test/prefill-initial-state.test.tsx` |
+| 3 | FA-7 加行：控件首次可用时立即加一行，原五个账龄组不变，焦点落在第 6 行的名称上；预填完成后第一次提交（计算与 ✦ 解读请求）已含样例数据 | 组件测试 | 同 2 |
+| 4 | 焦点记目标：FA-7、MA-7、MA-8 等有行数组的页面，在“先热后冷”的顺序下（D953 复现手法）加行后焦点落在新行，而不是上一行 | 组件测试 | 同 2 |
+| 5 | 共用焦点 hook 只有一份；银行页行为不变，D953 与 FLAKE-15 的测试不改断言、仍通过 | 组件测试 | 现有 |
+| 6 | 稳定性：受影响的 keys 测试文件，在最终 head 上该文件所在的分片中，以 3 个 shuffle seed 各跑 1 次，全部通过；分片成员相对本 PR base 有变化时在 PR 中写明 | CI / 本地 | PR 正文 |
+| 7 | 现有走查慢测不改断言、仍通过 | 慢测 | 现有 |
+| 8 | 可读性常设门槛（D940），PR 列出改动文件中最长的三个文件与三个函数 | PR | PR |
+| 9 | 打包：首屏 ±0；受影响路由各自的增量列出，单页 ≤ +128 B | bundle-measure | PR |
+
+## 不在范围
+
+- 页面布局与文案；FAMA-20/21 的新页面（已在其任务书中要求预填作为初始状态）。
+- 银行页之外的其他焦点问题（如发现，登记为候选）。
