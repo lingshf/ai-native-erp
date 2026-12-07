@@ -39,8 +39,9 @@ function declarations(source: string, selector: string) {
 }
 
 describe("narrow app bar brand (UI-09b)", () => {
-  test("the title is visually hidden at ≤760px but stays in the accessibility tree", () => {
-    const narrow = mediaBlock("(max-width: 760px)");
+  // LAYOUT-01 (D968) extended the compact app bar from ≤760px to ≤1023px.
+  test("the title is visually hidden at ≤1023px but stays in the accessibility tree", () => {
+    const narrow = mediaBlock("(max-width: 1023px)");
     const h1 = declarations(narrow.slice(narrow.indexOf("{") + 1), ".appbar h1");
     expect(h1).toMatch(/(?:^|[;\s])clip(?:-path)?:/u);
     expect(h1).toMatch(/(?:^|[;\s])width:\s*1px/u);
