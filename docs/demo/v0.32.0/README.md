@@ -10,7 +10,7 @@
 - 目录“打开”链接在宿主公司加载完成前不带 `company=`；脚本先等生成成功状态，再等 href 含 `company=` 才点击。
 - `shoot` 沿用 D941a 的钩子顺序：等加载态消失并稳定、场景检查、截图、截图后再检查，全部通过才记录；不吞错。
 - 日志里的本机路径先脱敏；证据记录完整 SHA-256、脚本 blob SHA（`git hash-object`）与运行命令。
-- Demo 对象是 v0.32.0 的 tag 目标：**最后一个文档 / Demo 证据 PR 合并后的 main squash 提交**（D21；TL 可另行指定）。S45 起 main 产品代码以 `615f98a` 为基线。下文记为 `<目标 SHA>`。
+- Demo 在**窗口前已存在的冻结 SHA** 上运行：**#738（RC）与本计划 PR 都合并后的 main squash 提交**（如 v0.31.0，证据 PR 不可能先于自己存在而成为被测 SHA）。v0.32.0 的 tag 目标按 D21 是最后一个文档 / 证据 PR 的 squash 提交；它相对窗口 SHA 的“仅文档差异”（`git diff --stat` 与 `git log -- packages` 为空）在 run-through 与 Release 说明里单独记录。下文记为 `<目标 SHA>`（即窗口 SHA）。
 - **开窗前核对（TEMPLATE 第 26 条）**：`fetch-deps` 取 CI 包（D681）、`gate-snapshot.ps1 -Once` 双端口快照（批准端口与 4173，D507）、`-SkipCapture` 预演（D509，日志含端口释放行）都必须在开窗前完成并留存原始证据；窗口内 `npm ci` 或 `-SkipCapture` 属流程偏差，须另登记 Dxxx。申请窗口时请点名这三项。
 
 ## 场景（中文 / 红色、英文 / 绿色，1440 px；共 38 张）

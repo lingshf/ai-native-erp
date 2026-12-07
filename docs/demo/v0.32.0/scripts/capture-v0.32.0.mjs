@@ -103,13 +103,13 @@ const L = {
   explain8Inv: { zh: "让 AI 解读计价方法", en: "Ask AI to interpret these methods" },
   ma10Results: { zh: "相关成本与决定", en: "Relevant costs and decision" },
   explain10: { zh: "让 AI 解读这项决策", en: "Ask AI to interpret this decision" },
-  ma11Results: { zh: "产品损益与决定", en: "Product result and decision" },
+  ma11Results: { zh: "产品损益与决定", en: "Product profit and decision" },
   explain11: { zh: "让 AI 解读这项决策", en: "Ask AI to interpret this decision" },
   ma12Results: { zh: "排序、生产计划、利润与对照", en: "Ranking, production plan, profit and contrast" },
-  explain12: { zh: "让 AI 解读产品组合", en: "Ask AI to interpret the product mix" },
-  fa9Results: { zh: "逐项跌价准备与本期调整", en: "Allowance per item and this period's adjustment" },
-  explain9Wd: { zh: "让 AI 解读存货跌价准备", en: "Ask AI to interpret the inventory write-down" },
-  fa10Results: { zh: "逐步分配", en: "Step by step" },
+  explain12: { zh: "让 AI 解读产品组合", en: "Ask AI to interpret this product mix" },
+  fa9Results: { zh: "逐项跌价准备与本期调整", en: "Write-down by item and this period's adjustment" },
+  explain9Wd: { zh: "让 AI 解读存货跌价准备", en: "Ask AI to interpret this write-down" },
+  fa10Results: { zh: "逐步分配", en: "Appropriation step by step" },
   explain10Pa: { zh: "让 AI 解读这次利润分配", en: "Ask AI to interpret this appropriation" },
   askAi: { zh: "问 AI", en: "Ask AI" },
   teachingSwitch: { zh: "显示教学说明", en: "Show teaching explanations" },
@@ -584,17 +584,30 @@ async function fa10Appropriation({ page, combo, tag }) {
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
   const cells = resultCells(page, `${tag} FA-10`, { cells: [{ selector: FA10_ENDING, expected: "50,500.00" }] });
+  // UI-16 (D996): the app-bar "✦ Ask AI" button (.appbar .appbar-ai) keeps one line; text boxes of its visible nodes must share one horizontal band (as in packages/infra/test/support/appbar-fit.ts), and the page must not overflow sideways.
   const oneLine = async () => {
-    const bar = await page.evaluate((name) => {
-      const button = [...document.querySelectorAll("header button, header a")].find((el) => el.textContent.includes(name));
-      if (!button) return null;
-      const r = button.getBoundingClientRect();
-      return { height: r.height, overflow: document.documentElement.scrollWidth > innerWidth };
-    }, L.askAi[combo.lang]);
+    const bar = await page.locator(".appbar .appbar-ai").evaluate((button) => {
+      const span = button.querySelector("span");
+      const hidden = span ? getComputedStyle(span).clipPath !== "none" : false;
+      const boxes = [];
+      for (const node of button.childNodes) {
+        if (node === span && hidden) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        boxes.push(...[...range.getClientRects()].filter((rect) => rect.width > 0));
+      }
+      const top = Math.max(...boxes.map((rect) => rect.top));
+      const bottom = Math.min(...boxes.map((rect) => rect.bottom));
+      return {
+        name: button.textContent.trim(),
+        oneLine: boxes.length > 0 && top < bottom,
+        spanRects: span ? span.getClientRects().length : 0,
+        overflow: document.documentElement.scrollWidth > innerWidth,
+      };
+    });
     log.push({ step: `${tag} app bar`, bar });
-    must(bar !== null && bar.height < 40 && !bar.overflow, `${tag} app-bar Ask AI button not one line or page overflows: ${JSON.stringify(bar)}`);
-  };
-  await shoot(page, combo, `19-fa10-appropriation-${tag}`, { ...cells, check: async () => { await cells.check(); await oneLine(); } });
+    must(bar.name.includes(L.askAi[combo.lang]) && bar.oneLine && bar.spanRects <= 1 && !bar.overflow, `${tag} app-bar Ask AI button wraps or the page overflows: ${JSON.stringify(bar)}`);
+  };  await shoot(page, combo, `19-fa10-appropriation-${tag}`, { ...cells, check: async () => { await cells.check(); await oneLine(); } });
 }
 async function openInterpret(page, combo) {
   await page.getByRole("button", { name: new RegExp(L.interpret[combo.lang], "u") }).first().click();
