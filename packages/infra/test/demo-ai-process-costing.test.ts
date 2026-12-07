@@ -7,7 +7,7 @@ import {
 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoProcessCosting } from "../src/demo-ai-process-costing.ts";
-import { demoInterpretAnswer } from "../src/demo-ai-scripts.ts";
+import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 
 // FAMA-17 (D937) AC5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof ma8.inputs) =>

@@ -1,57 +1,30 @@
 import { DomainError, checkedCode, checkedTeachingMonth, type TrialStage } from "@erp/core/domain";
 import type { MasterDataRepository } from "../master-data.ts";
-import { CAPITAL_BUDGET_MAX_YEARS } from "../management-accounting/capital-budgeting.ts";
-import { acceptsCvp, readCvpContext, type CvpContext } from "./cvp.ts";
-import { acceptsInsight, readInsightContext, type InsightContext } from "./insight.ts";
-import { readBudgetContext, type BudgetContext } from "./budget.ts";
-import { readScenarioContext, scenarioSample, type ScenarioContext } from "./scenario.ts";
-import { acceptsSegment, readSegmentContext, type SegmentContext } from "./segment.ts";
-import { readStatementsContext, type StatementsContext } from "./statements.ts";
-import { acceptsVariance, readVarianceContext, type VarianceContext } from "./variance.ts";
-import { acceptsAgeing, readAgeingContext, type AgeingContext } from "./ageing.ts";
-import { readReconciliationContext, type ReconciliationContext } from "./reconciliation.ts";
-import { acceptsTradeItem, readTradeItemContext, type TradeItemContext } from "./trade-item.ts";
-import { readCloseContext, type CloseContext } from "./close.ts";
-import {
-  readTaxStatementContext,
-  TAX_STATEMENT_MAX_ACCOUNTS,
-  type TaxStatementContext,
-} from "./tax-statement.ts";
-import {
-  acceptsFxRevaluation,
-  readFxRevaluationContext,
-  type FxRevaluationContext,
-} from "./fx-revaluation.ts";
-import {
-  acceptsFlexibleBudget,
-  readFlexibleBudgetContext,
-  type FlexibleBudgetContext,
-} from "./flexible-budget.ts";
-import {
-  acceptsCapitalBudget,
-  readCapitalBudgetContext,
-  type CapitalBudgetContext,
-} from "./capital-budget.ts";
-import {
-  acceptsActivityCosting,
-  activityCostingRefusal,
-  activityCostingRows,
-  readActivityCostingContext,
-  type ActivityCostingContext,
-} from "./activity-costing.ts";
-import { ACTIVITY_COSTING_MAX_ROWS } from "../management-accounting/activity-costing.ts";
-import { BANK_RECONCILIATION_MAX_ITEMS } from "@erp/core/contracts/bank-reconciliation";
-import {
-  acceptsBankReconciliation,
-  bankReconciliationRows,
-  readBankReconciliationContext,
-  type BankReconciliationContext,
-} from "./bank-reconciliation.ts";
-import { processCostingScope, type ProcessCostingContext } from "./process-costing.ts";
-import { badDebtAllowanceScope, type BadDebtAllowanceContext } from "./bad-debt-allowance.ts";
-import { specialOrderScope, type SpecialOrderContext } from "./special-order.ts";
-import { inventoryCostingScope, type InventoryCostingContext } from "./inventory-costing.ts";
-import { makeOrBuyScope, type MakeOrBuyContext } from "./make-or-buy.ts";
+import { interpretScopes, type ScopeEntry } from "./registry.ts";
+import type {
+  CvpContext,
+  InsightContext,
+  BudgetContext,
+  ScenarioContext,
+  SegmentContext,
+  StatementsContext,
+  VarianceContext,
+  AgeingContext,
+  ReconciliationContext,
+  TradeItemContext,
+  CloseContext,
+  TaxStatementContext,
+  FxRevaluationContext,
+  FlexibleBudgetContext,
+  CapitalBudgetContext,
+  ActivityCostingContext,
+  BankReconciliationContext,
+  ProcessCostingContext,
+  BadDebtAllowanceContext,
+  SpecialOrderContext,
+  InventoryCostingContext,
+  MakeOrBuyContext,
+} from "./contexts.ts";
 
 export type * from "./contexts.ts";
 /** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
@@ -115,117 +88,6 @@ export type AiInterpretContext =
   | SpecialOrderContext
   | InventoryCostingContext
   | MakeOrBuyContext;
-
-interface ScopeEntry {
-  /** The scope's own fields are valid for this request (checked before any read). */
-  accepts(input: AiInterpretRequest): boolean;
-  read(repo: MasterDataRepository, input: AiInterpretRequest): Promise<AiInterpretContext>;
-  /** The rows counted against the §2.1 row limit. */
-  rows(context: AiInterpretContext): number;
-  readonly maxRows: number;
-  /** Problems found after the read that make the scope `invalid` without asking the model. */
-  refusal?(context: AiInterpretContext): { path: string[]; code: string }[] | undefined;
-}
-const stages: readonly unknown[] = ["unadjusted", "adjusted", "postClosing"];
-/** The registry of read-only context builders, keyed by `scope.kind`. */
-const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
-  statements: {
-    accepts: ({ scope }) => scope.kind === "statements" && stages.includes(scope.stage),
-    read: readStatementsContext,
-    rows: (context) => (context.scope === "statements" ? context.groups.length : 0),
-    maxRows: 30,
-  },
-  scenario: {
-    accepts: ({ scope, month }) =>
-      scope.kind === "scenario" && scenarioSample(scope.sample)?.month === month,
-    read: readScenarioContext,
-    rows: (context) => (context.scope === "scenario" ? context.steps.length : 0),
-    maxRows: 30,
-  },
-  cvp: { accepts: acceptsCvp, read: readCvpContext, rows: () => 1, maxRows: 1 },
-  insight: { accepts: acceptsInsight, read: readInsightContext, rows: () => 1, maxRows: 1 },
-  budget: {
-    accepts: ({ scope }) => scope.kind === "budget",
-    read: readBudgetContext,
-    rows: (context) => (context.scope === "budget" ? context.rows.length : 0),
-    maxRows: 200,
-  },
-  segment: {
-    accepts: acceptsSegment,
-    read: readSegmentContext,
-    rows: (context) => (context.scope === "segment" ? context.columns.length : 0),
-    maxRows: 50,
-  },
-  variance: { accepts: acceptsVariance, read: readVarianceContext, rows: () => 1, maxRows: 1 },
-  // AI-06 (D864): over 10 currencies or 50 accounts is `invalid`; overdue items are cut to 10.
-  ageing: {
-    accepts: acceptsAgeing,
-    read: readAgeingContext,
-    rows: (context) => (context.scope === "ageing" ? context.currencies.length : 0),
-    maxRows: 10,
-  },
-  reconciliation: {
-    accepts: ({ scope }) => scope.kind === "reconciliation",
-    read: readReconciliationContext,
-    rows: (context) => (context.scope === "reconciliation" ? context.accounts.length : 0),
-    maxRows: 50,
-  },
-  tradeItem: { accepts: acceptsTradeItem, read: readTradeItemContext, rows: () => 1, maxRows: 1 },
-  // AI-09 (D867): at most the three blockers; the checklist never has more.
-  close: {
-    accepts: ({ scope }) => scope.kind === "close",
-    read: readCloseContext,
-    rows: (context) => (context.scope === "close" ? context.checklist.length : 0),
-    maxRows: 3,
-  },
-  // AI-12 (D893, D894): over 50 tax accounts or 20 currencies is `invalid`, never cut.
-  taxStatement: {
-    accepts: ({ scope }) => scope.kind === "taxStatement",
-    read: readTaxStatementContext,
-    rows: (context) => (context.scope === "taxStatement" ? context.groups.length : 0),
-    maxRows: TAX_STATEMENT_MAX_ACCOUNTS,
-  },
-  fxRevaluation: {
-    accepts: acceptsFxRevaluation,
-    read: readFxRevaluationContext,
-    rows: (context) => (context.scope === "fxRevaluation" ? context.currencies.length : 0),
-    maxRows: 20,
-  },
-  // FAMA-12 (D903): one calculation, never cut; the server recomputes it from the inputs.
-  flexibleBudget: {
-    accepts: acceptsFlexibleBudget,
-    read: readFlexibleBudgetContext,
-    rows: () => 1,
-    maxRows: 1,
-  },
-  // FAMA-13 (D904 ④): one row per year; 31 years is `invalid`, never cut (cutting moves the NPV).
-  capitalBudget: {
-    accepts: acceptsCapitalBudget,
-    read: readCapitalBudgetContext,
-    rows: (context) => (context.scope === "capitalBudget" ? context.inputs.cashFlows.length : 0),
-    maxRows: CAPITAL_BUDGET_MAX_YEARS,
-  },
-  // FAMA-15 (D923): 11–20 rows are `scope_too_large`; whole-table problems are refused (D933 ③).
-  activityCosting: {
-    accepts: acceptsActivityCosting,
-    read: readActivityCostingContext,
-    rows: activityCostingRows,
-    maxRows: ACTIVITY_COSTING_MAX_ROWS,
-    refusal: activityCostingRefusal,
-  },
-  // FAMA-16 (D935 ⑥): 11–20 items in any table are `scope_too_large`, never cut.
-  bankReconciliation: {
-    accepts: acceptsBankReconciliation,
-    read: readBankReconciliationContext,
-    rows: bankReconciliationRows,
-    maxRows: BANK_RECONCILIATION_MAX_ITEMS,
-  },
-  processCosting: processCostingScope,
-  badDebtAllowance: badDebtAllowanceScope,
-  specialOrder: specialOrderScope,
-  inventoryCosting: inventoryCostingScope,
-  makeOrBuy: makeOrBuyScope,
-};
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

@@ -4,11 +4,11 @@ import {
   type DemoIntentScript,
   demoIntentScripts,
   demoIntentUnsupported,
-  demoInterpretAnswer,
   demoLanguage,
   demoScripts,
   demoUnsupported,
 } from "./demo-ai-scripts.ts";
+import { demoInterpretAnswer } from "./demo-ai-interpret.ts";
 import { demoBudgetDraftAnswer } from "./demo-ai-budget.ts";
 import { demoMatchAnswer } from "./demo-ai-match.ts";
 import { demoPick, demoTradeIntentAnswer } from "./demo-ai-intent-trade.ts";

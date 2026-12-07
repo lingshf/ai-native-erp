@@ -3,7 +3,7 @@ import { calculateInventoryCosting } from "@erp/core/application";
 import { fa8Contrasts, fa8InventoryCosting as fa8, fa8OverIssue } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoInventoryCosting } from "../src/demo-ai-inventory-costing.ts";
-import { demoInterpretAnswer } from "../src/demo-ai-scripts.ts";
+import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 
 // FAMA-20 (D958) AC 5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof fa8.inputs) =>
