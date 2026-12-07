@@ -8,7 +8,7 @@
 
 ## [0.31.0] - 2026-12-07
 
-> **尚未发布（发布候选）**：tag `v0.31.0` 与 GitHub Release 须等协调者授权。按 D21 的做法，tag 将打在 Demo 计划 PR 合并后的 main squash 提交上，而不是本 RC PR 或 `55bc75e`；发布后再把本横幅改为已发布并写明 tag 对象与目标提交。
+> **已发布**：tag `v0.31.0`（annotated，tag 对象 `96c2bd3e4f062f3b8cf4453facfda9c8f7b1b3bc`）打在 `a41b313c20471277fdc61266ec41bb8cad4deb24`（[#720](https://github.com/lingshf/ai-native-erp/pull/720) 的 squash 提交；Demo 窗口内发现缺陷后的修复，偏离 D21，TL 决定），不是 RC 的 `d43c97e`、Demo 计划的 `1d2c292`，也不是 `55bc75e`。`55bc75e` 之后到 tag 目标之间，除文档提交外只有 [#718](https://github.com/lingshf/ai-native-erp/pull/718)（S44 纯搬移拆分）与 #720 两处产品代码提交。
 >
 > **版本号**：minor（0.30.0 → 0.31.0）：Sprint S43 的新功能（FA-8、MA-10 两个计算器与 AI 解读）和若干界面修复，**含面向调用方的不兼容变更**（见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.30.0 的 tag 目标 `72eba6d5187ebdb5f423ff5f39049e36a95732d3`（tag 对象 `36d660f6df3a760459a625b18427e22ac28e50b3`）。
 >
