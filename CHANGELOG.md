@@ -38,6 +38,7 @@
 - **TAXORDER-01**（[#706](https://github.com/lingshf/ai-native-erp/pull/706)）：根因是在 `isolate:false` 下 `vi.mock("node:crypto")` 的作用域泄漏；仅测试。
 - **LAUNCHER-SLOW-01**（[#709](https://github.com/lingshf/ai-native-erp/pull/709)）：启动器慢测的就绪等待改为轮询并快速失败；仅测试。
 - 这三项（FLAKE-16、TAXORDER-01、LAUNCHER-SLOW-01）即 v0.30.0 “已知限制”中已登记的前三项。
+- **FA-8 存货计价在英文界面下的演示解读不再报“AI returned an unusable response”**（v0.31.0 Demo 干跑场景 14，[#720](https://github.com/lingshf/ai-native-erp/pull/720)）：演示 AI 的英文模板加上教学模式的会计原理后约 1,690 字符，超过解读回答的 1,200 字符上限，被服务端按无效回答拒绝；中文不受影响。现精简英文措辞（数字与结论不变，上限不放宽），并顺带把 MA-9 特殊订单“无差别”样例的英文原理压到上限内（原 1,215 字符）。新增测试对 FA-6…FA-8、MA-7…MA-10 的样例与对照样例、FA-8 输入上界，逐一检查中英文教学模式回答都在上限内。
 
 ### 已知限制
 

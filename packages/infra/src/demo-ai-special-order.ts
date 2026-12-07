@@ -73,7 +73,7 @@ export function demoSpecialOrder({ result }: Pick<SpecialOrderContext, "result">
     en: {
       text: `Demo interpretation: a demo template with these numbers filled in, not a real analysis. ${filled("en")}A price above the unit variable cost alone does not mean the order should be accepted.`,
       principles:
-        "Accounting principles: a short-term decision weighs only relevant costs, the revenues and costs that differ between accepting and rejecting. The order's variable cost, any fixed cost added for it, and the contribution margin lost on displaced regular sales (the opportunity cost) are relevant; fixed cost that does not change within capacity is the same either way, so it is irrelevant to the decision.",
+        "Accounting principles: a short-term decision weighs only relevant costs, those that differ between accepting and rejecting: the order's variable cost, any fixed cost added for it, and the contribution margin lost on displaced regular sales (the opportunity cost). Fixed cost unchanged within capacity is the same either way, so it is irrelevant.",
     },
   };
 }
