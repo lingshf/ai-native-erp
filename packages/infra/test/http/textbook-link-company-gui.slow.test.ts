@@ -1,8 +1,8 @@
 // TBLINK-01 (D960) in real Chrome over a real server. While Generate refetches the company list
 // and the catalogue (both held here), "打开 FA-1" is a disabled button: a forced mouse click and
 // every Tab stop lead nowhere, and once the reads finish the link opens FA-1 in TB01. An unknown
-// ?company= names the code and its button focuses the company select; a failed catalogue read
-// offers a retry reached and pressed with the keyboard.
+// ?company= names the code and its button focuses the company select; a failed catalogue or
+// company-list read offers a retry reached and pressed with the keyboard.
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test } from "vitest";
@@ -136,6 +136,29 @@ test("AC5: a failed catalogue read offers Retry by keyboard, which reads it once
     await visible(alert.getByText(masterZh["master.error"]));
     assert.equal(await page.getByRole("link", { name: OPEN_FA1, exact: true }).count(), 0);
     await activate(page, button(alert, masterZh["master.retry"]));
+    const link = page.getByRole("link", { name: OPEN_FA1, exact: true });
+    await visible(link);
+    assert.equal(await link.getAttribute("href"), "#/journals?company=TB01");
+    assert.equal(reads, 2);
+  });
+}, 60_000);
+
+test("AC8: a company list answered 500 offers Retry by keyboard, which reads it again and links", async () => {
+  await runCase(zhRed("textbook-link-list-retry"), async (page) => {
+    let reads = 0;
+    await page.route(
+      (url) => /\/api\/v1\/companies\?/u.test(url.href),
+      async (route: Route) => {
+        reads += 1;
+        if (reads === 1) return route.fulfill({ status: 500, body: "{}" });
+        return route.fallback();
+      },
+    );
+    await page.goto(`${address}/#/companies?company=TB01`);
+    const retry = button(page.getByRole("alert"), masterZh["master.retry"]);
+    await visible(retry);
+    assert.equal(await page.getByRole("link", { name: OPEN_FA1, exact: true }).count(), 0);
+    await activate(page, retry);
     const link = page.getByRole("link", { name: OPEN_FA1, exact: true });
     await visible(link);
     assert.equal(await link.getAttribute("href"), "#/journals?company=TB01");
