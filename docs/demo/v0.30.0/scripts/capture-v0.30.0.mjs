@@ -1,12 +1,13 @@
-// v0.30.0 Demo capture (release docs, not product or CI code). Derived from the v0.28.0 script (D941/D941a
+// v0.30.0 Demo capture (release docs, not product or CI code). Derived from the v0.29.0 script (D941/D941a
 // guards kept); it must not run outside a D442 slot. Real Chrome, 1440 wide, zh/red
 // and en/green. AI is visible in every shot (the demo AI badge). Scenes: the 10-row catalogue
 // (FAMA-11/12/13), MA-5 flexible budget and its demo-AI interpretation, MA-6 capital budgeting and
 // its interpretation, FA-4 indirect cash flow with the interpretation, an AI-13 payment candidate
 // filled into the settlement page, teaching off, the FOCUS-03 keyboard-send focus, FA-5 ratio analysis and MA-7
-// activity-based costing (scenes 08, 09), and the v0.30.0 scenes: the 14-row catalogue (scene 01), FA-6 bank
-// reconciliation (FAMA-16, scene 10) and MA-8 process costing (FAMA-17, scene 11), each opened from the catalogue
-// link and each with its demo-AI interpretation.
+// activity-based costing (scenes 08, 09), the v0.29.0 scenes FA-6 bank
+// reconciliation (FAMA-16, scene 10) and MA-8 process costing (FAMA-17, scene 11), and the v0.30.0 scenes: the 16-row
+// catalogue (scene 01), FA-7 bad debt allowance (FAMA-18, scene 12) and MA-9 special order (FAMA-19, scene 13). The
+// calculator scenes are opened from the catalogue link and each has its demo-AI interpretation.
 // Every shot waits for a named element (never only network idle) and asserts the badge is inside
 // the viewport, the catalogue is not cropped, and the language/theme/teaching preferences.
 // All server writes belong to the runner (seed); the teaching-sample generation writes through
@@ -32,6 +33,13 @@ const MA8_WA_COMPLETED = `${MA8} tr:nth-child(3) td:nth-child(2)`;
 const MA8_FIFO_COMPLETED = `${MA8} tr:nth-child(3) td:nth-child(3) summary`;
 const MA8_WA_ENDING = `${MA8} tr:nth-child(5) td:nth-child(2)`;
 const MA8_FIFO_ENDING = `${MA8} tr:nth-child(5) td:nth-child(3)`;
+// FA-7: the required allowance (total row, 4th cell after the row header) and the adjustment figure (direction word + amount; the amount ends the text).
+const FA7_REQUIRED = "table.bad-debt-losses tfoot tr.bad-debt-total td:nth-child(4)";
+const FA7_ADJUSTMENT = ".bad-debt-adjustment .bad-debt-figure";
+// MA-9: incremental profit (the only td.num of the total row), and the profit table's total row: cell 2 = reject, cell 3 = accept (cell 1 is the row header).
+const MA9_INCREMENTAL_PROFIT = "table.special-order-incremental tr.special-order-total td.num";
+const MA9_PROFIT_REJECT = "table.special-order-profit tr.special-order-total td:nth-child(2)";
+const MA9_PROFIT_ACCEPT = "table.special-order-profit tr.special-order-total td:nth-child(3)";
 
 const HEIGHT = 900;
 const WAIT_MS = 30_000;
@@ -73,6 +81,10 @@ const L = {
   explain8: { zh: "让 AI 解读这张对照表", en: "Ask AI to interpret this comparison" },
   ratesTable: { zh: "作业分配率", en: "Activity rates" },
   unitCostTable: { zh: "两种方法的单位成本", en: "Unit cost by method" },
+  fa7Results: { zh: "坏账准备与本期调整", en: "Allowance and this period's adjustment" },
+  explain7Bad: { zh: "让 AI 解读坏账准备", en: "Ask AI to interpret this allowance" },
+  ma9Results: { zh: "差量分析与决定", en: "Incremental analysis and decision" },
+  explain9: { zh: "让 AI 解读这项决策", en: "Ask AI to interpret this decision" },
   teachingSwitch: { zh: "显示教学说明", en: "Show teaching explanations" },
 };
 const RATIO_LOADING = /正在读取|Reading the read-only|Loading|正在加载/u;
@@ -85,7 +97,7 @@ const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   for (const combo of COMBOS) {
     const tag = `${combo.lang}-${combo.theme}-${WIDTH}`;
-    await inPage(combo, tag, catalogueFourteen);
+    await inPage(combo, tag, catalogueSixteen);
     await inPage(combo, tag, flexibleBudget);
     await inPage(combo, tag, capitalBudgeting);
     await inPage(combo, tag, fa4Indirect);
@@ -96,6 +108,8 @@ try {
     await inPage(combo, tag, ma7ActivityCosting);
     await inPage(combo, tag, fa6BankReconciliation);
     await inPage(combo, tag, ma8ProcessCosting);
+    await inPage(combo, tag, fa7BadDebtAllowance);
+    await inPage(combo, tag, ma9SpecialOrder);
   }
 } finally {
   await browser.close();
@@ -153,11 +167,11 @@ async function openSample(page, combo, id) {
   await link.click();
 }
 
-async function catalogueFourteen({ page, combo, tag }) {
+async function catalogueSixteen({ page, combo, tag }) {
   const table = await generate(page, combo);
   const rows = await table.locator("tbody tr").count();
   log.push({ step: `${tag} catalogue rows`, rows });
-  must(rows === 14, `${tag} catalogue rows ${rows}, expected 14`);
+  must(rows === 16, `${tag} catalogue rows ${rows}, expected 16`);
   await page.getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") }).first().click();
   await page.getByText(L.badge[combo.lang]).first().waitFor();
   // The catalogue is taller than the default viewport: this scene alone uses a taller viewport, sized to the measured table below.
@@ -171,7 +185,7 @@ async function catalogueFourteen({ page, combo, tag }) {
     box = await table.boundingBox();
   }
   must(box && box.y >= 0 && box.y + box.height <= page.viewportSize().height, `${tag} catalogue outside the viewport: ${JSON.stringify(box)}`);
-  await shoot(page, combo, `01-catalogue-14-${tag}`, { keepScroll: true });
+  await shoot(page, combo, `01-catalogue-16-${tag}`, { keepScroll: true });
 }
 
 async function flexibleBudget({ page, combo, tag }) {
@@ -415,6 +429,36 @@ async function ma8ProcessCosting({ page, combo, tag }) {
   await waitAnswer(page, combo);
   await shoot(page, combo, `11-ma8-process-costing-${tag}`, resultCells(page, `${tag} MA-8`, {
     cells: [{ selector: MA8_WA_COMPLETED, expected: "44,100.00" }, { selector: MA8_FIFO_COMPLETED, expected: "43,680.00" }, { selector: MA8_WA_ENDING, expected: "10,380.00" }, { selector: MA8_FIFO_ENDING, expected: "10,800.00" }],
+  }));
+}
+
+// FA-7 (#680): opened from the catalogue link, which prefills the sample. Required allowance 10,205.78, provision 3,405.78 (existing 6,800.00).
+async function fa7BadDebtAllowance({ page, combo, tag }) {
+  await generate(page, combo);
+  await openSample(page, combo, "FA-7");
+  await page.getByRole("heading", { name: L.fa7Results[combo.lang] }).waitFor();
+  const text = await page.locator("main").innerText();
+  must(/10,205\.78/u.test(text) && /3,405\.78/u.test(text) && /271,371\.87/u.test(text) && /281,577\.65/u.test(text), `${tag} FA-7 numbers not on the page`);
+  await page.getByRole("button", { name: L.explain7Bad[combo.lang] }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `12-fa7-bad-debt-allowance-${tag}`, resultCells(page, `${tag} FA-7`, {
+    cells: [{ selector: FA7_REQUIRED, expected: "10,205.78" }, { selector: FA7_ADJUSTMENT, expected: "3,405.78" }],
+  }));
+}
+
+// MA-9 (#686): opened from the catalogue link. Incremental profit -3,000.00 (U+2212 minus), reject; profit 420,000.00 without and 417,000.00 with the order.
+async function ma9SpecialOrder({ page, combo, tag }) {
+  await generate(page, combo);
+  await openSample(page, combo, "MA-9");
+  await page.getByRole("heading", { name: L.ma9Results[combo.lang] }).waitFor();
+  const text = await page.locator("main").innerText();
+  must(/−3,000\.00/u.test(text) && /72,000\.00/u.test(text) && /221\.43/u.test(text) && /420,000\.00/u.test(text) && /417,000\.00/u.test(text), `${tag} MA-9 numbers not on the page`);
+  await page.getByRole("button", { name: L.explain9[combo.lang] }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `13-ma9-special-order-${tag}`, resultCells(page, `${tag} MA-9`, {
+    cells: [{ selector: MA9_INCREMENTAL_PROFIT, expected: "−3,000.00" }, { selector: MA9_PROFIT_REJECT, expected: "420,000.00" }, { selector: MA9_PROFIT_ACCEPT, expected: "417,000.00" }],
   }));
 }
 
