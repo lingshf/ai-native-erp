@@ -67,14 +67,16 @@ function repository(t: { onTestFinished: (fn: () => void) => void }, logLine: st
   return { run, index };
 }
 
-test("a malformed entry fails both modes with exit 2 and leaves the index untouched", (t) => {
-  for (const bad of [
-    "- **D2 新决定**（方案 A） 新决定正文",
-    "- **D2 新决定**（方案 A：新决定正文",
-    "- **D2 新决定**（起因见 D1）：新决定正文",
-    "- **补充决定**（D2） 新决定正文",
-    "- **D2 新决定（方案 A）：新决定正文",
-  ]) {
+// One test per malformed line, so each line's four child processes share one test timeout (D973).
+test.for([
+  "- **D2 新决定**（方案 A） 新决定正文",
+  "- **D2 新决定**（方案 A：新决定正文",
+  "- **D2 新决定**（起因见 D1）：新决定正文",
+  "- **补充决定**（D2） 新决定正文",
+  "- **D2 新决定（方案 A）：新决定正文",
+])(
+  "a malformed entry fails both modes with exit 2 and leaves the index untouched: %s",
+  (bad, t) => {
     const { run, index } = repository(t, bad);
     for (const mode of [[], ["--check"]]) {
       const result = run(...mode);
@@ -83,8 +85,8 @@ test("a malformed entry fails both modes with exit 2 and leaves the index untouc
       assert.match(result.stderr, /design\/decisions\.md not written\./u);
       assert.equal(index(), INDEX);
     }
-  }
-});
+  },
+);
 
 test("a well-formed entry is indexed at its line", (t) => {
   const { run, index } = repository(t, "- **D2 新决定**（方案 A）：新决定正文");

@@ -1,4 +1,5 @@
-import { StorageError, type PeriodCloseRepository } from "@erp/core/application";
+import type { PeriodCloseRepository } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import { closeResultSchema } from "@erp/core/contracts/period-close";
 import type { Connection } from "./types.ts";
 

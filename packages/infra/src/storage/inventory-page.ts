@@ -1,12 +1,12 @@
-import {
-  StorageError,
-  type InventoryBalance,
-  type InventoryLayerLine,
-  type InventoryListQuery,
-  type InventoryMovementLine,
-  type InventoryMovementQuery,
-  type InventoryPageRepository,
+import type {
+  InventoryBalance,
+  InventoryLayerLine,
+  InventoryListQuery,
+  InventoryMovementLine,
+  InventoryMovementQuery,
+  InventoryPageRepository,
 } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import type { Page, PageQuery } from "@erp/core/domain";
 import { type InventoryMovementKind, inventoryMovementKinds } from "./inventory-rows.ts";
 import { int, str } from "./trade-document-rows.ts";

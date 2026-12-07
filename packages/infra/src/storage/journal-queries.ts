@@ -1,4 +1,5 @@
-import { StorageError, type JournalRepository } from "@erp/core/application";
+import type { JournalRepository } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import {
   journalDraftSchema,
   journalLineSchema,

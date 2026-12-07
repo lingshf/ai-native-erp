@@ -150,10 +150,12 @@ describe("in Chrome", () => {
   });
 
   test("times out when an expected dialog never opens", async () => {
+    // The bound covers the step alone; opening the page is setup, not part of the wait.
+    const run = await openPressPage("");
     const started = Date.now();
-    const run = await pressStep("", confirmStep("accept"), { timeoutMs: SHORT_TIMEOUT_MS });
+    const step = run.step(confirmStep("accept"), { timeoutMs: SHORT_TIMEOUT_MS });
     const reason = `timed out within ${SHORT_TIMEOUT_MS} ms`;
-    await assert.rejects(run.step, stepFailure("期待 1、实际 0", reason, "none"));
+    await assert.rejects(step, stepFailure("期待 1、实际 0", reason, "none"));
     const elapsed = Date.now() - started;
     assert.ok(elapsed < SHORT_TIMEOUT_BOUND_MS, `took ${elapsed} ms`);
   });

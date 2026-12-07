@@ -9,49 +9,57 @@ import { openLegacyTeachingSnapshot } from "../src/legacy/teaching.ts";
 import { captureDirectory, legacyFixture } from "./support/legacy-fixture.mjs";
 
 const script = fileURLToPath(new URL("../../../scripts/read-legacy-ledger.mjs", import.meta.url));
+const CLI_TIMEOUT_MS = 30_000;
 const run = (...args) =>
-  spawnSync(process.execPath, [script, ...args], { encoding: "utf8", timeout: 30000 });
+  spawnSync(process.execPath, [script, ...args], { encoding: "utf8", timeout: CLI_TIMEOUT_MS });
 
-test("legacy CLI help and invalid arguments never select an implicit database", () => {
+test("legacy CLI help never selects an implicit database", () => {
   const help = run("--help");
   assert.equal(help.status, 0, help.stderr);
   assert.match(help.stdout, /--snapshot-dir/);
-  for (const args of [
-    [],
-    ["trial"],
-    ["ledger", "--month", "2026-01"],
-    ["trial", "--snapshot-dir", "not-used", "--month", "2026-01", "--stage", "__proto__"],
-    [
-      "ledger",
-      "--snapshot-dir",
-      "not-used",
-      "--month",
-      "2026-01",
-      "--account",
-      "1000",
-      "--limit",
-      "101",
-    ],
-    [
-      "trial",
-      "--snapshot-dir",
-      "not-used",
-      "--month",
-      "2026-01",
-      "--stage",
-      "adjusted",
-      "--account",
-      "1000",
-    ],
-    ["--unknown"],
-  ]) {
+});
+
+const invalidArgumentLists = [
+  [],
+  ["trial"],
+  ["ledger", "--month", "2026-01"],
+  ["trial", "--snapshot-dir", "not-used", "--month", "2026-01", "--stage", "__proto__"],
+  [
+    "ledger",
+    "--snapshot-dir",
+    "not-used",
+    "--month",
+    "2026-01",
+    "--account",
+    "1000",
+    "--limit",
+    "101",
+  ],
+  [
+    "trial",
+    "--snapshot-dir",
+    "not-used",
+    "--month",
+    "2026-01",
+    "--stage",
+    "adjusted",
+    "--account",
+    "1000",
+  ],
+  ["--unknown"],
+];
+
+// One test per invalid argument list, so each CLI cold start has the whole test timeout (D973).
+test.for(invalidArgumentLists.map((args) => ({ args, shown: args.join(" ") || "(none)" })))(
+  "legacy CLI invalid argument list %# never selects an implicit database: $shown",
+  ({ args }) => {
     const result = run(...args);
     assert.equal(result.status, 1);
     assert.equal(result.stdout, "");
     assert.equal(JSON.parse(result.stderr).error.code, "INVALID_INPUT");
     assert.doesNotMatch(result.stderr, /not-used|node:|sqlite|SELECT|Error:/);
-  }
-});
+  },
+);
 
 test("legacy CLI selects exact stage and ledger page while preserving snapshot and fictional source", (t) => {
   const fixture = legacyFixture(t, { wal: true, history: true });

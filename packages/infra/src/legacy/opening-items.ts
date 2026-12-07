@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { ReconciliationConnection } from "../storage/reconciliation.ts";
 import { createOpeningStaging, type OpeningStaging } from "./opening-staging.ts";
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import {
   DomainError,
   assertTradeAccount,

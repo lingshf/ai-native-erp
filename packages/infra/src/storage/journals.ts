@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { StorageError, type JournalRepository, type JournalTools } from "@erp/core/application";
+import type { JournalRepository, JournalTools } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import { journalDraftStore } from "./journal-drafts.ts";
 import { insertEntry, journalTurnover } from "./journal-posting.ts";
 import { journalChainReader, journalEntryReader, journalPageReader } from "./journal-queries.ts";

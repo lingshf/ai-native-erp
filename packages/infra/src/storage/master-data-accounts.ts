@@ -1,4 +1,5 @@
-import { StorageError, type MasterDataRepository } from "@erp/core/application";
+import type { MasterDataRepository } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import { accountSchema } from "@erp/core/contracts/master-data";
 import { accountRow, decode, page } from "./master-data-rows.ts";
 import type { Connection } from "./types.ts";
