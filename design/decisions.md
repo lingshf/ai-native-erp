@@ -1027,3 +1027,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D995 | 表 | AI-15 库存台账存货明细解读：新范围 `{kind: "inventoryItem", product, asOf?`… | [design/tasks/S45.md:131](tasks/S45.md) |
 | D996 | 表 | UI-16 应用栏不折行：分两种模式验收 | [design/tasks/S45.md:132](tasks/S45.md) |
 | D997 | 表 | APP-ROUTES-01 首屏单项预算由 +64 B 放宽为 ≤ +160 B（允许减少） | [design/tasks/S45.md:133](tasks/S45.md) |
+| D998 | 无 | | |
+| D999 | 表 | AI-LEN-01 列表截断（偏离冲突域“只改字符串”，TL 批准）：budget 行、segment 列、reconc… | [design/tasks/S45.md:134](tasks/S45.md) |
