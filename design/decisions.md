@@ -992,3 +992,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D960 | 表 | TBLINK-01：目标公司未确定前不生成“打开”链接 | [design/tasks/S43.md:81](tasks/S43.md) |
 | D961 | 表 | TAXORDER-01：先以固定 seed 复现并给出最小组合，再让每个用例的 id 序列与数据库状态只取决于自身 | [design/tasks/S43.md:82](tasks/S43.md) |
 | D962 | 表 | FLAKE-16：FA-7 与列出的 MA 页面统一两条规则——深链预填是初始状态（FLAKE-15 方向 1），加行焦… | [design/tasks/S43.md:83](tasks/S43.md) |
+| D963 | 表 | TBLINK-01 打包预算：公司页路由增量由 ≤ +128 B 放宽为按实际 base ≤ +512 B | [design/tasks/S43.md:84](tasks/S43.md) |
