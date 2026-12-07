@@ -171,3 +171,21 @@ flowchart TD
 ```
 
 一键生成仍是 3 家公司；FA-8、MA-10 是计算器样例，不占公司。公司确定前不退回默认公司或第一家公司。见[inventory-costing-flow](inventory-costing-flow.md)、[make-or-buy-flow](make-or-buy-flow.md)。
+
+## 样例目录扩展到 22 行（FAMA-22、23、24、25，v0.32.0）
+
+新增四行都是计算器样例（不占公司，一键生成仍是 3 家公司）：FA-9 → `#/inventory-write-down`，MA-11 → `#/management/keep-or-drop`，MA-12 → `#/management/product-mix`，FA-10 → `#/profit-appropriation`。
+
+```mermaid
+flowchart TD
+  A[公司页 样例目录 22 行] --> B{选择样例}
+  B -- FA-9 --> C[存货跌价准备页 ?sample=FA-9]
+  B -- MA-11 --> D[亏损产品是否停产页 ?sample=MA-11]
+  B -- MA-12 --> E[产品组合页 ?sample=MA-12]
+  B -- FA-10 --> F[利润分配页 ?sample=FA-10]
+  C --> G[读取一次后从地址里去掉]
+  D --> G
+  E --> G
+  F --> G
+  G --> H[计算器预填 只计算 不读账]
+```

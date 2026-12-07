@@ -16,7 +16,7 @@
 | [period-close-flow.md](period-close-flow.md) | 期末结账向导 |
 | [inventory-flow.md](inventory-flow.md) | 库存与成本：总图、销售发票预览与确认、取消与库存页（v0.23.0） |
 | [quote-flow.md](quote-flow.md) | 销售报价单：录入、列表、详情、转销售订单（v0.23.0） |
-| [ai-flow.md](ai-flow.md) | AI 功能：总图、命令栏到候选再到预填表单、解读面板、首页需要关注、结账清单、核销建议、盘点候选、付款与收款核销候选（AI-13）与解读按钮（v0.25.0 / v0.26.0 / v0.27.0 / v0.28.0） |
+| [ai-flow.md](ai-flow.md) | AI 功能：总图、命令栏到候选再到预填表单、解读面板、首页需要关注、结账清单、核销建议、盘点候选、付款与收款核销候选（AI-13）与解读按钮（v0.25.0 / v0.26.0 / v0.27.0 / v0.28.0）；凭证与库存明细的解读（v0.32.0） |
 | [teaching-samples-flow.md](teaching-samples-flow.md) | 教学样例与管理会计：总图、公司创建与切换、差异页、预算（v0.25.0）、7 行目录（v0.26.0）、10 行目录（v0.27.0）、12 行目录（v0.28.0）、13 与 14 行目录及 FA-3、FA-4 直达（v0.29.0）、15 与 16 行目录（v0.30.0）、18 行目录与公司状态（v0.31.0） |
 | [budget-calculators-flow.md](budget-calculators-flow.md) | 弹性预算与资本预算：总图与两页细节（v0.27.0） |
 | [cash-flow-indirect-flow.md](cash-flow-indirect-flow.md) | 现金流量表补充资料（间接法）：总图与调节细节（v0.27.0） |
@@ -28,6 +28,10 @@
 | [special-order-flow.md](special-order-flow.md) | 特殊订单决策（MA-9）：总图、剩余产能与机会成本、决定与最低可接受单价、输入错误与 AI 范围（v0.30.0） |
 | [inventory-costing-flow.md](inventory-costing-flow.md) | 存货计价方法对照（FA-8）：总图、三种方法怎样算、输入限制与错误、AI 范围（v0.31.0） |
 | [make-or-buy-flow.md](make-or-buy-flow.md) | 自制或外购决策（MA-10）：总图、相关成本、决定与最高可接受外购单价、输入错误与 AI 范围（v0.31.0） |
+| [inventory-write-down-flow.md](inventory-write-down-flow.md) | 存货跌价准备（FA-9）：总图、逐项计算、输入错误与 AI 范围（v0.32.0） |
+| [keep-or-drop-flow.md](keep-or-drop-flow.md) | 亏损产品是否停产（MA-11）：总图、产品损益、决定、输入错误与 AI 范围（v0.32.0） |
+| [product-mix-flow.md](product-mix-flow.md) | 限制资源下的产品组合（MA-12）：总图、排序与分配、利润与对照、输入错误与 AI 范围（v0.32.0） |
+| [profit-appropriation-flow.md](profit-appropriation-flow.md) | 利润分配与留存收益（FA-10）：总图、提取基数与盈余公积、股利与期末余额、AI 范围（v0.32.0） |
 | [fx-flow.md](fx-flow.md) | 外币：总图与细节图（v0.25.0） |
 | [tax-settlement-flow.md](tax-settlement-flow.md) | 月度税结算（v0.25.0） |
 | [stocktake-flow.md](stocktake-flow.md) | 库存盘点与实物退货（v0.25.0） |

@@ -201,3 +201,24 @@ flowchart TD
 ```
 
 来源：`core/src/application/ai-interpret-scopes/`；PR #664、#665。
+
+## 解读按钮：凭证与库存明细（AI-14、AI-15，v0.32.0）
+
+```mermaid
+flowchart TD
+  A[已过账凭证详情 标题行 ✦ AI 解读] --> B[请求 journalEntry 只带 journalId]
+  C[库存明细对话框 标题行 ✦ AI 解读这项存货] --> D[请求 inventoryItem 带 product 与可选 asOf]
+  B --> E[服务端读取凭证]
+  D --> F[服务端读取截至 asOf 的台账]
+  E --> G[按科目汇总最多 40 个 加 凭证链最多 10 条]
+  F --> H[币种 计价方法 结存 按类型汇总 前 10 个成本层]
+  G --> I[交给 AI 不含来源号 摘要 维度 id]
+  H --> J[交给 AI 不含产品代码 名称 往来单位 id]
+  K[未知 他公司 草稿 对象] --> L[404]
+  I --> M[解读面板 只读 不写库]
+  J --> M
+  M --> N[Esc 只关面板 焦点回 ✦ 按钮]
+```
+
+另有四个计算器范围（`inventoryWriteDown`、`keepOrDrop`、`productMix`、`profitAppropriation`），做法同 v0.28.0 的计算器解读：服务端用同一核心函数重算，夹带 `result` 或多余字段返回 400，输入不合规时不调用 AI。流程图见各页流程图：[存货跌价准备](inventory-write-down-flow.md)、[亏损产品是否停产](keep-or-drop-flow.md)、[产品组合](product-mix-flow.md)、[利润分配](profit-appropriation-flow.md)。
+来源：`core/src/application/ai-interpret-scopes/journal-entry.ts`；`web/src/journals/journal-interpret-button.tsx`；PR #719、#732。
