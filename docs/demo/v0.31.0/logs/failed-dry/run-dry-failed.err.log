@@ -1,0 +1,21 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.ai-interpret article.ai-result .ai-interpret-answer') to be visible[22m
+
+    at waitAnswer (<tool-tree>\docs\demo\v0.31.0\scripts\capture-v0.31.0.mjs:518:78)
+    at async fa8InventoryCosting (<tool-tree>\docs\demo\v0.31.0\scripts\capture-v0.31.0.mjs:487:3)
+    at async inPage (<tool-tree>\docs\demo\v0.31.0\scripts\capture-v0.31.0.mjs:146:7)
+    at async file:///<tool-tree>/docs/demo/v0.31.0/scripts/capture-v0.31.0.mjs:124:5 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.13.0
+[31;1mException: [0m<tool-tree>\docs\demo\v0.31.0\scripts\run-v0.31.0.ps1:45[0m
+[31;1m[0m[36;1mLine |[0m
+[31;1m[0m[36;1m[36;1m  45 | [0m     if ($LASTEXITCODE) { [36;1mthrow "capture failed, exit $LASTEXITCODE"[0m }[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mcapture failed, exit 1[0m

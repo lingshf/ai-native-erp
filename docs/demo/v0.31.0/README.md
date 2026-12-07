@@ -1,6 +1,6 @@
 # v0.31.0 Demo 计划
 
-> **状态：待实跑。** 脚本只做过语法检查与 `shoot-guard.selftest.mjs`（3 项通过），没有拍图干跑；正式运行只能在 D442 时段内经 slot-run。运行后本行改为实跑结论，证据另开 PR（见 [../v0.30.0/run-through.md](../v0.30.0/run-through.md) 的写法）。
+> **状态：已实跑。** 单次正式 capture 通过，30 张（第二次 D442 窗口，目标 `a41b313`）；第一次窗口在场景 14 失败并已由 #720 修复。详见 [run-through.md](run-through.md)，证据在 `logs/` 与 `shots/`。
 
 ## 规则（沿用 v0.30.0，含 D919、D941、D941a、D950 的教训）
 
