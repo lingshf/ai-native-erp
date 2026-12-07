@@ -1,0 +1,115 @@
+import { lazy } from "react";
+
+// Lazily loaded pages, one per line in sidebar order; each keeps the export style of its module.
+export const Migration = lazy(() =>
+  import("../Migration.tsx").then((module) => ({ default: module.Migration })),
+);
+export const Companies = lazy(() =>
+  import("../companies/Companies.tsx").then((module) => ({ default: module.Companies })),
+);
+export const Accounts = lazy(() =>
+  import("../Accounts.tsx").then((module) => ({ default: module.Accounts })),
+);
+export const Dimensions = lazy(() =>
+  import("../Dimensions.tsx").then((module) => ({ default: module.Dimensions })),
+);
+export const TradeMaster = lazy(() =>
+  import("../TradeMaster.tsx").then((module) => ({ default: module.TradeMaster })),
+);
+export const FxRates = lazy(() =>
+  import("../FxRates.tsx").then((module) => ({ default: module.FxRates })),
+);
+export const Journals = lazy(() =>
+  import("../Journals.tsx").then((module) => ({ default: module.Journals })),
+);
+export const BusinessEvents = lazy(() =>
+  import("../BusinessEvents.tsx").then((module) => ({ default: module.BusinessEvents })),
+);
+export const TradeQuotes = lazy(() =>
+  import("../TradeQuotes.tsx").then((module) => ({ default: module.TradeQuotes })),
+);
+export const TradeOrders = lazy(() =>
+  import("../TradeOrders.tsx").then((module) => ({ default: module.TradeOrders })),
+);
+export const TradeInvoices = lazy(() =>
+  import("../TradeInvoices.tsx").then((module) => ({ default: module.TradeInvoices })),
+);
+export const TradeSettlements = lazy(() =>
+  import("../TradeSettlements.tsx").then((module) => ({ default: module.TradeSettlements })),
+);
+export const TradeAdjustments = lazy(() =>
+  import("../TradeAdjustments.tsx").then((module) => ({ default: module.TradeAdjustments })),
+);
+export const Inventory = lazy(() =>
+  import("../Inventory.tsx").then((module) => ({ default: module.Inventory })),
+);
+export const InventoryCosting = lazy(() => import("../inventory/InventoryCosting.tsx"));
+export const InventoryWriteDown = lazy(() => import("../inventory/InventoryWriteDown.tsx"));
+export const TradeReports = lazy(() =>
+  import("../TradeReports.tsx").then((module) => ({ default: module.TradeReports })),
+);
+export const LedgerReports = lazy(() =>
+  import("../LedgerReports.tsx").then((module) => ({ default: module.LedgerReports })),
+);
+export const TaxSettlement = lazy(() =>
+  import("../TaxSettlement.tsx").then((module) => ({ default: module.TaxSettlement })),
+);
+export const FxRevaluations = lazy(() =>
+  import("../FxRevaluations.tsx").then((module) => ({ default: module.FxRevaluations })),
+);
+export const PeriodClose = lazy(() =>
+  import("../PeriodClose.tsx").then((module) => ({ default: module.PeriodClose })),
+);
+export const BankReconciliation = lazy(() =>
+  import("../bank/BankReconciliation.tsx").then((module) => ({
+    default: module.BankReconciliation,
+  })),
+);
+// FAMA-18: a default export keeps this registration within the first-screen budget.
+export const BadDebtAllowance = lazy(() => import("../receivables/BadDebtAllowance.tsx"));
+export const ReportIndex = lazy(() =>
+  import("../Reports.tsx").then((module) => ({ default: module.ReportIndex })),
+);
+export const Reports = lazy(() =>
+  import("../Reports.tsx").then((module) => ({ default: module.Reports })),
+);
+export const Cvp = lazy(() =>
+  import("../management/Cvp.tsx").then((module) => ({ default: module.Cvp })),
+);
+export const Budget = lazy(() =>
+  import("../management/Budget.tsx").then((module) => ({ default: module.Budget })),
+);
+export const Segments = lazy(() =>
+  import("../management/Segments.tsx").then((module) => ({ default: module.Segments })),
+);
+export const Variance = lazy(() =>
+  import("../management/Variance.tsx").then((module) => ({ default: module.Variance })),
+);
+export const FlexibleBudget = lazy(() =>
+  import("../management/FlexibleBudget.tsx").then((module) => ({ default: module.FlexibleBudget })),
+);
+export const CapitalBudgeting = lazy(() =>
+  import("../management/CapitalBudgeting.tsx").then((module) => ({
+    default: module.CapitalBudgeting,
+  })),
+);
+export const ActivityCosting = lazy(() =>
+  import("../management/ActivityCosting.tsx").then((module) => ({
+    default: module.ActivityCosting,
+  })),
+);
+export const ProcessCosting = lazy(() =>
+  import("../management/ProcessCosting.tsx").then((module) => ({
+    default: module.ProcessCosting,
+  })),
+);
+export const SpecialOrder = lazy(() => import("../management/SpecialOrder.tsx"));
+export const MakeOrBuy = lazy(() => import("../management/MakeOrBuy.tsx"));
+export const KeepOrDrop = lazy(() => import("../management/KeepOrDrop.tsx"));
+
+// The sandbox banner and the app-bar company switch share one chunk and one preload entry.
+const appBar = () => import("../companies/sandbox-banner.tsx");
+export const SandboxBanner = lazy(() => appBar().then((bar) => ({ default: bar.SandboxBanner })));
+export const CompanySwitch = lazy(() =>
+  appBar().then((bar) => ({ default: bar.AppCompanySwitch })),
+);
