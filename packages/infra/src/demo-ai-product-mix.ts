@@ -1,0 +1,74 @@
+import type { ProductMixContext } from "@erp/core/application";
+import type { DemoLanguage } from "./demo-ai-scripts.ts";
+
+type Script = Record<DemoLanguage, { text: string; principles: string }>;
+type Figures = Extract<ProductMixContext["result"], { status: "value" }>;
+
+/** The plan and its profit ("22000.00", "10000.00"), each product's units in rank order. */
+function planSentence(language: DemoLanguage, { products, totals }: Figures) {
+  const ranked = products
+    .filter((product) => product.rank !== null)
+    .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
+    .map(({ label, quantity }) => `${label} ${quantity}`)
+    .join(language === "zh" ? "、" : ", ");
+  const { contribution, profit, idleHours } = totals;
+  return language === "zh"
+    ? `按单位约束资源边际贡献（而非单位边际贡献）从高到低排序生产：${ranked}；总边际贡献 ${contribution} 元，利润 ${profit} 元，闲置产能 ${idleHours} 小时。`
+    : `Ranked by contribution per hour of the constrained resource, not by unit contribution, the plan is ${ranked}: total contribution ${contribution}, profit ${profit}, idle capacity ${idleHours} hours. `;
+}
+
+/** The products whose contribution is not positive, which are not produced. */
+function notProducedSentence(language: DemoLanguage, { products }: Figures) {
+  const labels = products.filter((product) => product.negativeMargin).map(({ label }) => label);
+  if (labels.length === 0) return "";
+  return language === "zh"
+    ? `${labels.join("、")} 的单位边际贡献不为正，不生产。`
+    : `${labels.join(", ")} has a unit contribution that is not positive and is not produced. `;
+}
+
+/** The approximate next hour and what one more hour actually adds. */
+function extraHourSentence(language: DemoLanguage, { totals }: Figures) {
+  const { nextContributionPerHour: next, extraHourContribution: extra } = totals;
+  if (next === null)
+    return language === "zh"
+      ? `有边际贡献的产品需求已全部满足，再多一小时实际增加 ${extra} 元。`
+      : `Every product with a positive contribution has its demand met; one more hour actually adds ${extra}. `;
+  return language === "zh"
+    ? `下一产品每小时边际贡献约 ${next} 元（近似），多一小时实际增加 ${extra} 元。`
+    : `The next product earns about ${next} an hour (an approximation); one more hour actually adds ${extra}. `;
+}
+
+/** The contrast ranked by unit contribution and the signed difference ("5000.00", "-2.00"). */
+function contrastSentence(language: DemoLanguage, { byUnitContribution }: Figures) {
+  const { profit, difference } = byUnitContribution;
+  const negative = difference.startsWith("-");
+  if (language === "zh")
+    return `按单位边际贡献排序的对照利润为 ${profit} 元，差额 ${difference} 元。${negative ? "整数产量下按资源排序不一定最优，剩余产能放不下下一件时，对照方案可能更好。" : ""}`;
+  return `Ranked by unit contribution instead, profit is ${profit}; the difference is ${difference}.${negative ? " With whole units the ranking is not always optimal: when the hours left cannot fit the next unit, the contrast can do better." : ""}`;
+}
+
+/**
+ * FAMA-24 (D993): the demo interpretation of the product mix, quoting the context's own figures and
+ * stating only what they show. An invalid result has no figures: only the general text is given.
+ */
+export function demoProductMix({ result }: Pick<ProductMixContext, "result">): Script {
+  const value = result.status === "value" ? result : undefined;
+  const filled = (language: DemoLanguage) =>
+    value
+      ? [planSentence, notProducedSentence, extraHourSentence, contrastSentence]
+          .map((sentence) => sentence(language, value))
+          .join("")
+      : "";
+  return {
+    zh: {
+      text: `演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。${filled("zh")}`,
+      principles:
+        "会计原理：约束资源是产能有限、限制产量的资源（如机器小时）。资源有限时，按单位约束资源边际贡献（单位边际贡献 ÷ 单位产品耗用的资源）从高到低安排生产，先满足排在前面的产品需求；固定成本不随产品组合变化，不影响排序。单位约束资源边际贡献只是产量可取小数时的连续近似；整数产量下剩余产能可能放不下下一件，应以多一小时的实际增量为准。",
+    },
+    en: {
+      text: `Demo interpretation: a demo template with these numbers filled in, not a real analysis. ${filled("en")}`.trimEnd(),
+      principles:
+        "Accounting principles: a constrained resource is one whose limited capacity caps output, such as machine hours. When it is scarce, produce in order of contribution per unit of the constrained resource (unit contribution divided by the resource one unit takes), meeting the demand of higher-ranked products first; fixed costs do not change with the mix and do not affect the ranking. Contribution per hour is only a continuous approximation; with whole units the hours left may not fit the next unit, so what one more hour actually adds is the measure.",
+    },
+  };
+}
