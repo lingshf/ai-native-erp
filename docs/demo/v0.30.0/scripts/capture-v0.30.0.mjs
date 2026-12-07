@@ -1,0 +1,537 @@
+// v0.30.0 Demo capture (release docs, not product or CI code). Derived from the v0.29.0 script (D941/D941a
+// guards kept); it must not run outside a D442 slot. Real Chrome, 1440 wide, zh/red
+// and en/green. AI is visible in every shot (the demo AI badge). Scenes: the 10-row catalogue
+// (FAMA-11/12/13), MA-5 flexible budget and its demo-AI interpretation, MA-6 capital budgeting and
+// its interpretation, FA-4 indirect cash flow with the interpretation, an AI-13 payment candidate
+// filled into the settlement page, teaching off, the FOCUS-03 keyboard-send focus, FA-5 ratio analysis and MA-7
+// activity-based costing (scenes 08, 09), the v0.29.0 scenes FA-6 bank
+// reconciliation (FAMA-16, scene 10) and MA-8 process costing (FAMA-17, scene 11), and the v0.30.0 scenes: the 16-row
+// catalogue (scene 01), FA-7 bad debt allowance (FAMA-18, scene 12) and MA-9 special order (FAMA-19, scene 13). The
+// calculator scenes are opened from the catalogue link and each has its demo-AI interpretation.
+// Every shot waits for a named element (never only network idle) and asserts the badge is inside
+// the viewport, the catalogue is not cropped, and the language/theme/teaching preferences.
+// All server writes belong to the runner (seed); the teaching-sample generation writes through
+// the UI, as in v0.26.0, and is disclosed in the run-through.
+// Usage: node capture-v0.30.0.mjs <address> <outDir>   (cwd = app worktree)
+import { createRequire } from "node:module";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { watchDialogs } from "../../../../scripts/r3/dialogs.mjs";
+import { guardedShot } from "./shoot-guard.mjs";
+
+const { chromium } = createRequire(join(process.cwd(), "package.json"))("playwright");
+const [base, out] = process.argv.slice(2);
+if (!base || !out) throw new Error("usage: capture-v0.30.0.mjs <address> <outDir>");
+const WIDTH = 1440;
+
+// Result cells bound by side (book / bank) and by row x column, never pooled: the adjusted-balance cell of each statement side.
+const BOOK_ADJUSTED = ".bank-reconciliation-book tr.bank-reconciliation-adjusted td.num";
+const BANK_ADJUSTED = ".bank-reconciliation-bank tr.bank-reconciliation-adjusted td.num";
+// MA-8 table rows: 3 = cost of units completed, 5 = ending work in process; columns: 2 = weighted average, 3 = FIFO (completed cost is its details summary).
+const MA8 = "table.process-costing-table tbody";
+const MA8_WA_COMPLETED = `${MA8} tr:nth-child(3) td:nth-child(2)`;
+const MA8_FIFO_COMPLETED = `${MA8} tr:nth-child(3) td:nth-child(3) summary`;
+const MA8_WA_ENDING = `${MA8} tr:nth-child(5) td:nth-child(2)`;
+const MA8_FIFO_ENDING = `${MA8} tr:nth-child(5) td:nth-child(3)`;
+// FA-7: the required allowance (total row, 4th cell after the row header) and the adjustment figure (direction word + amount; the amount ends the text).
+const FA7_REQUIRED = "table.bad-debt-losses tfoot tr.bad-debt-total td:nth-child(4)";
+const FA7_ADJUSTMENT = ".bad-debt-adjustment .bad-debt-figure";
+// MA-9: incremental profit (the only td.num of the total row), and the profit table's total row: cell 2 = reject, cell 3 = accept (cell 1 is the row header).
+const MA9_INCREMENTAL_PROFIT = "table.special-order-incremental tr.special-order-total td.num";
+const MA9_PROFIT_REJECT = "table.special-order-profit tr.special-order-total td:nth-child(2)";
+const MA9_PROFIT_ACCEPT = "table.special-order-profit tr.special-order-total td:nth-child(3)";
+
+const HEIGHT = 900;
+const WAIT_MS = 30_000;
+const COMBOS = [
+  { lang: "zh", theme: "red" },
+  { lang: "en", theme: "green" },
+];
+const L = {
+  badge: { zh: "演示 AI", en: "Demo AI" },
+  send: { zh: "生成演示", en: "Run demo" },
+  generate: { zh: "一键生成教学样例公司", en: "Generate a teaching-sample company" },
+  catalogue: { zh: "教材样例", en: "Textbook samples" },
+  open: { zh: "打开", en: "Open" },
+  sample5: { zh: "载入教学样例 MA-5", en: "Load teaching sample MA-5" },
+  sample6: { zh: "载入教学样例 MA-6", en: "Load teaching sample MA-6" },
+  explain5: { zh: "让 AI 解读这些差异", en: "Ask AI to interpret these variances" },
+  explain6: { zh: "让 AI 解读这项投资", en: "Ask AI to interpret this investment" },
+  explain: { zh: "讲解这个例子", en: "Explain this example" },
+  supplement: { zh: "补充资料：将净利润调节为经营活动现金流量", en: "Supplementary note: reconciling net income to operating cash flow" },
+  interpret: { zh: "AI 解读", en: "AI interpret" },
+  interpretSend: { zh: "生成演示解读", en: "Run demo interpretation" },
+  budgetTable: { zh: "弹性预算对比", en: "Flexible budget comparison" },
+  overheadTable: { zh: "制造费用差异", en: "Overhead variances" },
+  npv: { zh: "净现值", en: "Net present value" },
+  ledgerNav: { zh: "总账报表", en: "Ledger reports" },
+  period: { zh: "期间", en: "Period" },
+  view: { zh: "报表", en: "Report" },
+  stage: { zh: "试算阶段", en: "Trial stage" },
+  candidate: { zh: "付款核销候选", en: "Payment candidate" },
+  fill: { zh: "填入核销（不保存）", en: "Fill a settlement (not saved)" },
+  sample7: { zh: "载入教学样例 MA-7", en: "Load teaching sample MA-7" },
+  explain7: { zh: "让 AI 解读这组对照", en: "Ask AI to interpret this comparison" },
+  solvency: { zh: "偿债能力", en: "Solvency" },
+  profitability: { zh: "盈利能力", en: "Profitability" },
+  fa6Results: { zh: "调节结果", en: "Reconciliation statement" },
+  fa6Balanced: { zh: "已平衡", en: "Balanced" },
+  explain6Bank: { zh: "让 AI 解读这张调节表", en: "Ask AI to interpret this reconciliation" },
+  ma8Results: { zh: "两种方法对照", en: "Comparison of the two methods" },
+  explain8: { zh: "让 AI 解读这张对照表", en: "Ask AI to interpret this comparison" },
+  ratesTable: { zh: "作业分配率", en: "Activity rates" },
+  unitCostTable: { zh: "两种方法的单位成本", en: "Unit cost by method" },
+  fa7Results: { zh: "坏账准备与本期调整", en: "Allowance and this period's adjustment" },
+  explain7Bad: { zh: "让 AI 解读坏账准备", en: "Ask AI to interpret this allowance" },
+  ma9Results: { zh: "差量分析与决定", en: "Incremental analysis and decision" },
+  explain9: { zh: "让 AI 解读这项决策", en: "Ask AI to interpret this decision" },
+  teachingSwitch: { zh: "显示教学说明", en: "Show teaching explanations" },
+};
+const RATIO_LOADING = /正在读取|Reading the read-only|Loading|正在加载/u;
+const MONTH = "2026-01"; // FA-1's month; the run-through records the value read from the page
+const PAYMENT_PROMPT = { zh: "付款 50", en: "Pay 50" };
+
+const log = [];
+await mkdir(out, { recursive: true });
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+try {
+  for (const combo of COMBOS) {
+    const tag = `${combo.lang}-${combo.theme}-${WIDTH}`;
+    await inPage(combo, tag, catalogueSixteen);
+    await inPage(combo, tag, flexibleBudget);
+    await inPage(combo, tag, capitalBudgeting);
+    await inPage(combo, tag, fa4Indirect);
+    await inPage(combo, tag, paymentCandidate);
+    await inPage(combo, tag, teachingOff);
+    await inPage(combo, tag, focusAnswer);
+    await inPage(combo, tag, fa5Ratios);
+    await inPage(combo, tag, ma7ActivityCosting);
+    await inPage(combo, tag, fa6BankReconciliation);
+    await inPage(combo, tag, ma8ProcessCosting);
+    await inPage(combo, tag, fa7BadDebtAllowance);
+    await inPage(combo, tag, ma9SpecialOrder);
+  }
+} finally {
+  await browser.close();
+  await writeFile(join(out, "capture-log.json"), JSON.stringify({ log }, null, 2));
+}
+console.log(`capture done shots=${log.filter((entry) => entry.shot).length}`);
+
+async function inPage(combo, tag, scene) {
+  const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT } });
+  try {
+    await context.addInitScript(
+      (value) => window.localStorage.setItem("erp.workspace.preferences.v1", value),
+      JSON.stringify({ language: combo.lang, theme: combo.theme, teaching: true }),
+    );
+    const page = await context.newPage();
+    const dialogs = watchDialogs(page);
+    const pageErrors = [];
+    try {
+      page.setDefaultTimeout(WAIT_MS);
+      page.on("pageerror", (error) => pageErrors.push(String(error)));
+      await scene({ page, combo, tag });
+      must(pageErrors.length === 0, `${tag} ${scene.name}: ${JSON.stringify(pageErrors)}`);
+    } catch (error) {
+      await page.screenshot({ path: join(out, `FAILED-${scene.name}-${tag}.png`) }).catch(() => {});
+      throw error;
+    } finally {
+      dialogs.close();
+    }
+  } finally {
+    await context.close();
+  }
+}
+
+async function generate(page, combo) {
+  await page.goto(`${base}/#/companies`);
+  const button = page.getByRole("button", { name: L.generate[combo.lang] });
+  await button.waitFor();
+  await button.click();
+  const table = page.getByRole("table", { name: L.catalogue[combo.lang] });
+  await table.locator("tbody tr").first().waitFor();
+  // The catalogue renders before the generated company exists; its links point at DEFAULT until the success status (listing MA-4) appears.
+  await page.getByRole("status").filter({ hasText: /MA-4/u }).first().waitFor();
+  return table;
+}
+
+/** Click a catalogue "open" link only once its href carries company= (the link renders before the host company loads and would land on DEFAULT). */
+async function openSample(page, combo, id) {
+  const link = page.getByRole("link", { name: `${L.open[combo.lang]} ${id}`, exact: true });
+  await link.waitFor();
+  const deadline = Date.now() + WAIT_MS;
+  while (!/[?&]company=/u.test((await link.getAttribute("href")) ?? "")) {
+    must(Date.now() < deadline, `${id} open link never got company= in its href`);
+    await page.waitForTimeout(100);
+  }
+  await link.click();
+}
+
+async function catalogueSixteen({ page, combo, tag }) {
+  const table = await generate(page, combo);
+  const rows = await table.locator("tbody tr").count();
+  log.push({ step: `${tag} catalogue rows`, rows });
+  must(rows === 16, `${tag} catalogue rows ${rows}, expected 16`);
+  await page.getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") }).first().click();
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
+  // The catalogue is taller than the default viewport: this scene alone uses a taller viewport, sized to the measured table below.
+  await page.setViewportSize({ width: WIDTH, height: 1500 });
+  await table.scrollIntoViewIfNeeded();
+  let box = await table.boundingBox();
+  // If the table is still taller than 1,500 px, size the viewport to the measured height (zh keeps 1,500 when it fits), then assert in full.
+  if (box && box.y + box.height > page.viewportSize().height) {
+    await page.setViewportSize({ width: WIDTH, height: Math.ceil(box.y + box.height) + 60 });
+    await table.scrollIntoViewIfNeeded();
+    box = await table.boundingBox();
+  }
+  must(box && box.y >= 0 && box.y + box.height <= page.viewportSize().height, `${tag} catalogue outside the viewport: ${JSON.stringify(box)}`);
+  await shoot(page, combo, `01-catalogue-16-${tag}`, { keepScroll: true });
+}
+
+async function flexibleBudget({ page, combo, tag }) {
+  await page.goto(`${base}/#/management/flexible-budget`);
+  const sample = page.getByRole("button", { name: L.sample5[combo.lang] });
+  await sample.waitFor();
+  await sample.click();
+  await page.getByRole("table", { name: L.budgetTable[combo.lang] }).waitFor();
+  await page.getByRole("table", { name: L.overheadTable[combo.lang] }).waitFor();
+  await page.getByRole("button", { name: L.explain5[combo.lang] }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `02-flexible-budget-${tag}`);
+}
+
+async function capitalBudgeting({ page, combo, tag }) {
+  await page.goto(`${base}/#/management/capital-budgeting`);
+  const sample = page.getByRole("button", { name: L.sample6[combo.lang] });
+  await sample.waitFor();
+  await sample.click();
+  await page.getByText(L.npv[combo.lang]).first().waitFor();
+  await page.getByRole("button", { name: L.explain6[combo.lang] }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `03-capital-budgeting-${tag}`);
+}
+
+async function fa4Indirect({ page, combo, tag }) {
+  await generate(page, combo);
+  await openSample(page, combo, "FA-4");
+  await page.getByRole("link", { name: L.ledgerNav[combo.lang], exact: true }).click();
+  for (const [label, value] of [
+    [L.period[combo.lang], MONTH],
+    [L.view[combo.lang], "cash-flow"],
+    [L.stage[combo.lang], "adjusted"],
+  ]) await page.getByLabel(label, { exact: true }).selectOption(value);
+  // The supplementary note is the last table on the cash flow view; FA-4's operating cash flow is -500.00.
+  const note = page.locator("table").filter({ hasText: /-500\.00|−500\.00/u }).last();
+  await note.waitFor();
+  await openInterpret(page, combo);
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await page.getByText(L.supplement[combo.lang]).first().evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await shoot(page, combo, `04-fa4-indirect-${tag}`, { keepScroll: true });
+}
+
+async function paymentCandidate({ page, combo, tag }) {
+  await page.goto(`${base}/#/`);
+  await page.locator("header, main").first().waitFor();
+  await page.keyboard.press("Control+k");
+  await page.locator("dialog.ai-command").waitFor();
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
+  await page.locator("dialog.ai-command label.ai-command-prompt input").fill(PAYMENT_PROMPT[combo.lang]);
+  await page.getByRole("button", { name: L.send[combo.lang] }).click();
+  await page.getByText(L.candidate[combo.lang]).first().waitFor();
+  await shoot(page, combo, `05-payment-candidate-${tag}`);
+  await page.getByRole("button", { name: L.fill[combo.lang] }).click();
+  await page.waitForURL((url) => url.hash.includes("settlement"));
+  log.push({ step: `${tag} fill`, hash: await page.evaluate(() => location.hash) });
+}
+
+async function teachingOff({ page, combo, tag }) {
+  await page.goto(`${base}/#/management/flexible-budget`);
+  const tips = page.locator("aside.teaching-tip");
+  await tips.first().waitFor();
+  const before = await tips.count();
+  await page.getByRole("checkbox", { name: L.teachingSwitch[combo.lang] }).uncheck();
+  await tips.first().waitFor({ state: "detached" });
+  const after = await tips.count();
+  log.push({ step: `${tag} teaching tips`, before, after });
+  must(before > 0 && after === 0, `${tag} teaching tips before ${before} after ${after}`);
+  await page.getByRole("button", { name: L.sample5[combo.lang] }).click();
+  await page.getByRole("button", { name: L.explain5[combo.lang] }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `06-teaching-off-${tag}`, { teaching: false });
+}
+
+// FOCUS-03 (#656): sending by keyboard ends with focus on the answer (the transient "Cancel" stop is
+// too short to assert against the demo AI); the shot shows the focused answer and the demo-AI badge.
+async function focusAnswer({ page, combo, tag }) {
+  await page.goto(`${base}/#/management/flexible-budget`);
+  const sample = page.getByRole("button", { name: L.sample5[combo.lang] });
+  await sample.waitFor();
+  await sample.click();
+  await page.getByRole("table", { name: L.budgetTable[combo.lang] }).waitFor();
+  await page.getByRole("button", { name: L.explain5[combo.lang] }).click();
+  const send = page.getByRole("button", { name: L.interpretSend[combo.lang] });
+  await send.waitFor();
+  await send.focus();
+  await page.keyboard.press("Enter");
+  await waitAnswer(page, combo);
+  const answer = page.locator(".ai-interpret article.ai-result");
+  await answer.waitFor();
+  const focused = await answer.evaluate((el) => el === document.activeElement);
+  log.push({ step: `${tag} focus on answer`, focused });
+  must(focused, `${tag} focus is not on the answer after a keyboard send`);
+  await shoot(page, combo, `07-focus-answer-${tag}`);
+}
+
+// FA-5 (#664): the company page link opens the ratio view on the latest month; FA-2 has a February,
+// so the period is set to 2026-01. FA-5 numbers: current ratio 34.94, debt ratio 2.86%, ROE 20.14%.
+async function fa5Ratios({ page, combo, tag }) {
+  await generate(page, combo);
+  await openSample(page, combo, "FA-5");
+  await page.getByLabel(L.period[combo.lang], { exact: true }).selectOption(MONTH);
+  await page.getByRole("table", { name: new RegExp(L.solvency[combo.lang], "u") }).first().waitFor();
+  // The ratio tables render after the period change; wait for the numbers instead of reading the page once (en run 1 raced).
+  await page.waitForFunction(() => /34\.94/u.test(document.querySelector("main")?.innerText ?? "") && /20\.14\s?%/u.test(document.querySelector("main")?.innerText ?? ""), null, { timeout: WAIT_MS });
+  const text = await page.locator("main").innerText();
+  must(/34\.94/u.test(text) && /20\.14\s?%/u.test(text), `${tag} FA-5 numbers not on the page`);
+  await openInterpret(page, combo);
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  // The ratio view refetches after the interpretation lands (en formal run showed Loading... in main, D941a). The criterion is the
+  // visible ratio tables themselves. `shoot` runs the hooks in order: settle (stable for HOLD_MS), check just before the capture,
+  // capture, check again right after it; the shot is recorded only if all pass. This is the only FA-5 guard.
+  await shoot(page, combo, `08-fa5-ratios-${tag}`, {
+    settle: () => ratiosStable(page, combo),
+    check: () => must_ratios(page, combo, `${tag} at the shot`),
+  });
+}
+
+/** True only if the visible solvency table shows 34.94 in the current ratio row, the profitability table 20.14% in the ROE row, and main has no loading text. */
+function ratiosShown(page, combo) {
+  return page.evaluate(({ solvency, profitability, loading }) => {
+    const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden"; };
+    const cell = (label, row) => {
+      const table = [...document.querySelectorAll("main table")].find((t) => t.getAttribute("aria-label") === label);
+      if (!table || !visible(table)) return "";
+      const tr = table.querySelectorAll("tbody tr")[row];
+      const td = tr?.querySelector("td:last-child");
+      return td && visible(td) ? td.textContent.trim() : "";
+    };
+    const main = document.querySelector("main")?.innerText ?? "";
+    return !new RegExp(loading, "u").test(main) && cell(solvency, 0) === "34.94" && /^20\.14\s?%$/u.test(cell(profitability, 3));
+  }, { solvency: L.solvency[combo.lang], profitability: L.profitability[combo.lang], loading: RATIO_LOADING.source });
+}
+
+async function ratiosStable(page, combo) {
+  const HOLD_MS = 2_000;
+  const deadline = Date.now() + WAIT_MS;
+  let since = null;
+  while (Date.now() < deadline) {
+    if (await ratiosShown(page, combo)) {
+      since ??= Date.now();
+      if (Date.now() - since >= HOLD_MS) return;
+    } else since = null;
+    await page.waitForTimeout(100);
+  }
+  throw new Error(`assertion failed: FA-5 ratio tables were not stable for ${HOLD_MS} ms within ${WAIT_MS} ms`);
+}
+
+async function must_ratios(page, combo, when) {
+  must(await ratiosShown(page, combo), `FA-5 ratio tables not showing 34.94 / 20.14% ${when}`);
+}
+
+/** True only if every bound cell (one selector, one expected value) exists, lies fully inside the viewport, is the topmost element at its centre (the AI panel does not cover it) and shows its value. */
+function resultCellsShown(page, { cells }) {
+  return page.evaluate((bound) => bound.every(({ selector, expected }) => {
+    const el = document.querySelector(selector);
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth)) return false;
+    if (getComputedStyle(el).visibility === "hidden") return false;
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const text = el.textContent.trim();
+    const matches = text === expected || (text.endsWith(expected) && !/[\d,.]/u.test(text.charAt(text.length - expected.length - 1)));
+    return !!top && el.contains(top) && matches;
+  }), cells);
+}
+/** Scene hooks for shoot: scroll the result into view, hold the condition for HOLD_MS (restart on any miss), then re-check right before and right after the capture. */
+function resultCells(page, what, spec) {
+  return {
+    keepScroll: true,
+    settle: async () => {
+      const HOLD_MS = 2_000;
+      const deadline = Date.now() + WAIT_MS;
+      let since = null;
+      while (Date.now() < deadline) {
+        await page.evaluate((bound) => {
+          const rects = bound.map(({ selector }) => document.querySelector(selector)?.getBoundingClientRect()).filter(Boolean);
+          if (!rects.length) return;
+          const top = Math.min(...rects.map((r) => r.top));
+          const bottom = Math.max(...rects.map((r) => r.bottom));
+          scrollBy(0, (top + bottom) / 2 - innerHeight / 2);
+        }, spec.cells);
+        if (await resultCellsShown(page, spec)) {
+          since ??= Date.now();
+          if (Date.now() - since >= HOLD_MS) return;
+        } else since = null;
+        await page.waitForTimeout(100);
+      }
+      throw new Error(`assertion failed: ${what} result cells not visible and unobstructed for ${HOLD_MS} ms within ${WAIT_MS} ms`);
+    },
+    check: async () => must(await resultCellsShown(page, spec), `${what} result cells not fully in the viewport and unobstructed at the shot`),
+  };
+}
+
+// MA-7 (#665): the calculator sample. Activity rates 1,000.00 / 200.00 / 10.00; unit cost A 128.00 vs 150.00, B 360.00 vs 250.00.
+async function ma7ActivityCosting({ page, combo, tag }) {
+  await page.goto(`${base}/#/management/activity-costing`);
+  const sample = page.getByRole("button", { name: L.sample7[combo.lang] });
+  await sample.waitFor();
+  await sample.click();
+  await page.getByRole("table", { name: L.ratesTable[combo.lang] }).waitFor();
+  await page.getByRole("table", { name: L.unitCostTable[combo.lang] }).waitFor();
+  const text = await page.locator("main").innerText();
+  must(/128\.00/u.test(text) && /360\.00/u.test(text), `${tag} MA-7 numbers not on the page`);
+  await page.getByRole("button", { name: L.explain7[combo.lang] }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `09-ma7-activity-costing-${tag}`);
+}
+
+// FA-6 (#670): opened from the catalogue link, which prefills the sample. Adjusted balance 62,000.00 on both sides, balanced.
+async function fa6BankReconciliation({ page, combo, tag }) {
+  await generate(page, combo);
+  await openSample(page, combo, "FA-6");
+  await page.getByRole("heading", { name: L.fa6Results[combo.lang] }).waitFor();
+  await page.getByText(L.fa6Balanced[combo.lang]).first().waitFor();
+  const text = await page.locator("main").innerText();
+  must(/62,000\.00/u.test(text) && /12,300\.00/u.test(text) && /8,000\.00/u.test(text), `${tag} FA-6 numbers not on the page`);
+  await page.getByRole("button", { name: L.explain6Bank[combo.lang] }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `10-fa6-bank-reconciliation-${tag}`, resultCells(page, `${tag} FA-6`, {
+    cells: [{ selector: BOOK_ADJUSTED, expected: "62,000.00" }, { selector: BANK_ADJUSTED, expected: "62,000.00" }],
+  }));
+}
+
+// MA-8 (#674): opened from the catalogue link. Weighted average unit cost 49.00, FIFO 51.00 per equivalent unit, 48.53 per completed unit.
+async function ma8ProcessCosting({ page, combo, tag }) {
+  await generate(page, combo);
+  await openSample(page, combo, "MA-8");
+  await page.getByRole("table", { name: L.ma8Results[combo.lang] }).waitFor();
+  const text = await page.locator("main").innerText();
+  must(/49\.00/u.test(text) && /48\.53/u.test(text) && /44,100\.00/u.test(text) && /43,680\.00/u.test(text), `${tag} MA-8 numbers not on the page`);
+  await page.getByRole("button", { name: L.explain8[combo.lang] }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `11-ma8-process-costing-${tag}`, resultCells(page, `${tag} MA-8`, {
+    cells: [{ selector: MA8_WA_COMPLETED, expected: "44,100.00" }, { selector: MA8_FIFO_COMPLETED, expected: "43,680.00" }, { selector: MA8_WA_ENDING, expected: "10,380.00" }, { selector: MA8_FIFO_ENDING, expected: "10,800.00" }],
+  }));
+}
+
+// FA-7 (#680): opened from the catalogue link, which prefills the sample. Required allowance 10,205.78, provision 3,405.78 (existing 6,800.00).
+async function fa7BadDebtAllowance({ page, combo, tag }) {
+  await generate(page, combo);
+  await openSample(page, combo, "FA-7");
+  await page.getByRole("heading", { name: L.fa7Results[combo.lang] }).waitFor();
+  const text = await page.locator("main").innerText();
+  must(/10,205\.78/u.test(text) && /3,405\.78/u.test(text) && /271,371\.87/u.test(text) && /281,577\.65/u.test(text), `${tag} FA-7 numbers not on the page`);
+  await page.getByRole("button", { name: L.explain7Bad[combo.lang] }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `12-fa7-bad-debt-allowance-${tag}`, resultCells(page, `${tag} FA-7`, {
+    cells: [{ selector: FA7_REQUIRED, expected: "10,205.78" }, { selector: FA7_ADJUSTMENT, expected: "3,405.78" }],
+  }));
+}
+
+// MA-9 (#686): opened from the catalogue link. Incremental profit -3,000.00 (U+2212 minus), reject; profit 420,000.00 without and 417,000.00 with the order.
+async function ma9SpecialOrder({ page, combo, tag }) {
+  await generate(page, combo);
+  await openSample(page, combo, "MA-9");
+  await page.getByRole("heading", { name: L.ma9Results[combo.lang] }).waitFor();
+  const text = await page.locator("main").innerText();
+  must(/−3,000\.00/u.test(text) && /72,000\.00/u.test(text) && /221\.43/u.test(text) && /420,000\.00/u.test(text) && /417,000\.00/u.test(text), `${tag} MA-9 numbers not on the page`);
+  await page.getByRole("button", { name: L.explain9[combo.lang] }).click();
+  await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
+  await waitAnswer(page, combo);
+  await shoot(page, combo, `13-ma9-special-order-${tag}`, resultCells(page, `${tag} MA-9`, {
+    cells: [{ selector: MA9_INCREMENTAL_PROFIT, expected: "−3,000.00" }, { selector: MA9_PROFIT_REJECT, expected: "420,000.00" }, { selector: MA9_PROFIT_ACCEPT, expected: "417,000.00" }],
+  }));
+}
+
+async function openInterpret(page, combo) {
+  await page.getByRole("button", { name: new RegExp(L.interpret[combo.lang], "u") }).first().click();
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
+}
+
+async function waitAnswer(page, combo) {
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
+  await page.locator(".ai-interpret article.ai-result .ai-interpret-answer").waitFor();
+}
+
+/** Polls every 100 ms; the loading text must be absent on every poll for HOLD_MS (a loading state restarts the clock), else fail after WAIT_MS. */
+async function noLoadingStable(page, name) {
+  const HOLD_MS = 1_000;
+  const deadline = Date.now() + WAIT_MS;
+  let since = null;
+  while (Date.now() < deadline) {
+    if ((await page.getByText(/正在加载|Loading/u).count()) === 0) {
+      since ??= Date.now();
+      if (Date.now() - since >= HOLD_MS) return;
+    } else since = null;
+    await page.waitForTimeout(100);
+  }
+  throw new Error(`assertion failed: ${name}: loading state did not stay away for ${HOLD_MS} ms within ${WAIT_MS} ms`);
+}
+
+/** True if a demo-AI badge is fully inside the current viewport. */
+function badgeInViewport(page, combo) {
+  return page.getByText(L.badge[combo.lang]).evaluateAll(
+    (els, size) =>
+      els.some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden" &&
+          r.top >= 0 && r.left >= 0 && r.bottom <= size.h && r.right <= size.w;
+      }),
+    { w: WIDTH, h: page.viewportSize().height },
+  );
+}
+
+/** Asserts width, the stored language, theme and teaching switch and a demo-AI badge inside the viewport, then shoots. */
+async function shoot(page, combo, name, opts = {}) {
+  const teaching = opts.teaching ?? true;
+  if (!opts.keepScroll) await page.evaluate(() => window.scrollTo(0, 0));
+  const state = await page.evaluate(() => ({
+    width: window.innerWidth,
+    prefs: JSON.parse(window.localStorage.getItem("erp.workspace.preferences.v1") ?? "{}"),
+  }));
+  must(state.width === WIDTH, `${name}: width ${state.width}`);
+  must(state.prefs.language === combo.lang, `${name}: language pref ${state.prefs.language}`);
+  must(state.prefs.theme === combo.theme, `${name}: theme pref ${state.prefs.theme}`);
+  must(state.prefs.teaching === teaching, `${name}: teaching pref ${state.prefs.teaching}`);
+  const badgeVisible = await badgeInViewport(page, combo);
+  must(badgeVisible, `${name}: demo-AI badge not inside the viewport`);
+  const noLoading = async (when) =>
+    must((await page.getByText(/正在加载|Loading/u).count()) === 0, `${name}: loading state ${when}`);
+  await guardedShot({
+    settle: async () => {
+      await noLoadingStable(page, name);
+      await opts.settle?.();
+    },
+    check: async (when) => {
+      await noLoading(when);
+      const badgeNow = await badgeInViewport(page, combo);
+      must(badgeNow, `${name}: demo-AI badge not inside the viewport ${when}`);
+      await opts.check?.();
+    },
+    capture: () => page.screenshot({ path: join(out, `${name}.png`), fullPage: false }),
+    record: () => log.push({ shot: `${name}.png`, state, badgeVisible }),
+  });
+}
+
+function must(condition, message) {
+  if (!condition) throw new Error(`assertion failed: ${message}`);
+}
