@@ -2,6 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { TextbookCatalogueDto } from "@erp/core/contracts/demo-textbook";
+import { type CompanyLookup, lookupCompany } from "./company-switcher.tsx";
 import { useCompanyPages } from "./sandbox-banner.tsx";
 
 /**
@@ -12,15 +13,13 @@ export type Blocked = "loading" | "unlisted" | "missing" | "failed";
 
 type Reads = {
   catalogue: UseQueryResult<TextbookCatalogueDto>;
-  list: ReturnType<typeof useCompanyPages>;
-  known: boolean;
+  lookup: CompanyLookup;
 };
 
-function blockedBy({ catalogue, list, known }: Reads): Blocked | undefined {
-  if (catalogue.isFetching || (!known && list.isFetching)) return "loading";
+function blockedBy({ catalogue, lookup }: Reads): Blocked | undefined {
+  if (catalogue.isFetching || lookup === "loading") return "loading";
   if (catalogue.isError) return "failed";
-  if (known) return undefined;
-  return list.hasNextPage ? "unlisted" : "missing";
+  return lookup === "found" ? undefined : lookup;
 }
 
 /**
@@ -37,9 +36,8 @@ export function useTextbookHost(
   const [params] = useSearchParams();
   const list = useCompanyPages();
   const selected = params.get("company");
-  const known =
-    selected === null ||
-    Boolean(list.data?.pages.some(({ items }) => items.some(({ code }) => code === selected)));
+  const lookup = lookupCompany(list, selected);
+  const known = lookup === "found";
   const active =
     selected === null
       ? (catalogue.data?.hosts[0]?.company ?? sandboxes[0]?.code)
@@ -49,7 +47,7 @@ export function useTextbookHost(
     active,
     /** An existing `?company=` that is not a teaching sandbox, so calculators open nothing. */
     away: known && !active ? (selected ?? undefined) : undefined,
-    blocked: blockedBy({ catalogue, list, known }),
+    blocked: blockedBy({ catalogue, lookup }),
     more: () => void list.fetchNextPage(),
   };
 }

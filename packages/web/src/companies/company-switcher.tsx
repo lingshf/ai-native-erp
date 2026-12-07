@@ -15,9 +15,43 @@ export const firstCompany = <C extends Choice>(rows: readonly C[]): C | undefine
 export const activeCompany = <C extends Choice>(rows: readonly C[], asked: string | null) =>
   asked === null ? firstCompany(rows) : rows.find((row) => row.code === asked);
 
-/** FAMA-02c (D858): what the app bar and pages say for a `?company=` that names no company. */
-export const missingCompany = (language: Language, code: string) =>
-  language === "zh" ? `找不到公司 ${code}` : `Company ${code} not found`;
+/**
+ * COMPANY-SWITCHER-01 (D966): where `?company=` stands on the company pages read so far. Without
+ * one, or once a loaded page has it, `found`; while a read runs or before the first page, `loading`;
+ * not found yet with a page left (also after that page failed) or after a failed read, `unlisted`;
+ * `missing` only once every page has been read successfully.
+ */
+export type CompanyLookup = "found" | "loading" | "unlisted" | "missing";
+
+type CompanyList = {
+  data?: { pages: readonly { items: readonly Pick<Choice, "code">[] }[] };
+  isFetching: boolean;
+  isSuccess: boolean;
+  hasNextPage: boolean;
+};
+
+export function lookupCompany(list: CompanyList, asked: string | null): CompanyLookup {
+  const listed = list.data?.pages.some(({ items }) => items.some(({ code }) => code === asked));
+  if (asked === null || listed) return "found";
+  if (list.isFetching || !list.data) return "loading";
+  return list.hasNextPage || !list.isSuccess ? "unlisted" : "missing";
+}
+
+/** D858, D966: the one source of both sentences; the companies page's `tb.*` labels reuse it. */
+export const companyWords = {
+  zh: { unlisted: "公司 {code} 不在已加载的页中", missing: "找不到公司 {code}" },
+  en: {
+    unlisted: "Company {code} is not on the loaded pages",
+    missing: "Company {code} not found",
+  },
+} as const;
+
+const sentence = (kind: "unlisted" | "missing") => (language: Language, code: string) =>
+  companyWords[language][kind].replace("{code}", code);
+/** A `?company=` that no page read so far has, while another page may still have it. */
+export const unlistedCompany = sentence("unlisted");
+/** FAMA-02c (D858): a `?company=` that no page has. */
+export const missingCompany = sentence("missing");
 
 const option = (row: Choice) => (
   <option key={row.code} value={row.code}>

@@ -1,16 +1,13 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import type { VarianceAccountsDto, VarianceInputsDto } from "@erp/core/contracts/variance";
 import { offerAiHandoff } from "../ai-handoff.ts";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
-import { activeCompany, missingCompany } from "../companies/company-switcher.tsx";
-import { useCompanyPages } from "../companies/sandbox-banner.tsx";
 import { mayLeaveGuarded } from "../leave-guard-history.ts";
-import { CompanySelector } from "../ledger-reports/company-selector.tsx";
-import { ledgerT } from "../ledger-reports/types.ts";
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
+import { CompanyPage } from "./company-page.tsx";
 import { type ChosenAccounts, VarianceAccountsCard } from "./variance-accounts.tsx";
 import { ma2Inputs, VarianceInputsCard } from "./variance-inputs.tsx";
 import { varianceIssues } from "./variance-issues.ts";
@@ -26,51 +23,24 @@ import "./variance.css";
 export function Variance({ preferences }: { preferences: Preferences }) {
   const { language, teaching } = preferences;
   const t = varianceText(language);
-  const [params, setParams] = useSearchParams();
-  const companies = useCompanyPages();
-  const items = companies.data?.pages.flatMap((page) => page.items) ?? [];
-  const asked = params.get("company");
-  const company = activeCompany(items, asked);
-  if (companies.isPending) return <p role="status">{t("master.loading")}</p>;
-  if (companies.isSuccess && !company && asked !== null)
-    return (
-      <MessageBar tone="danger" role="alert">
-        {missingCompany(language, asked)}
-      </MessageBar>
-    );
-  if (companies.isError || !company)
-    return (
-      <MessageBar tone="danger" role="alert">
-        {t("master.error")}{" "}
-        <button type="button" className="btn btn-secondary" onClick={() => companies.refetch()}>
-          {t("master.retry")}
-        </button>
-      </MessageBar>
-    );
-  const selector = (
-    <CompanySelector
-      items={items}
-      company={company}
-      locked={false}
-      hasNextPage={companies.hasNextPage}
-      onSelect={(code) => setParams({ company: code })}
-      onLoadMore={() => void companies.fetchNextPage()}
-      t={ledgerT(language)}
-      language={language}
-    />
-  );
   return (
-    <section className="page variance">
-      <PageHeader
-        title={t("variance.title")}
-        description={t("variance.description")}
-        context={selector}
-      />
-      <TeachingTip teaching={teaching} title={t("variance.teachingTitle")}>
-        {t("variance.teaching")}
-      </TeachingTip>
-      <VarianceWorkspace key={company.code} company={company.code} preferences={preferences} />
-    </section>
+    <CompanyPage
+      language={language}
+      t={t}
+      render={(selector, company) => (
+        <section className="page variance">
+          <PageHeader
+            title={t("variance.title")}
+            description={t("variance.description")}
+            context={selector}
+          />
+          <TeachingTip teaching={teaching} title={t("variance.teachingTitle")}>
+            {t("variance.teaching")}
+          </TeachingTip>
+          <VarianceWorkspace key={company} company={company} preferences={preferences} />
+        </section>
+      )}
+    />
   );
 }
 

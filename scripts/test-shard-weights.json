@@ -337,6 +337,7 @@
   "packages/web/test/companies.test.tsx": 1151,
   "packages/web/test/company-empty-param.test.tsx": 7139,
   "packages/web/test/company-switcher.test.tsx": 331,
+  "packages/web/test/company-unlisted.test.tsx": 6000,
   "packages/web/test/contrast.test.ts": 11,
   "packages/web/test/cvp.test.tsx": 1349,
   "packages/web/test/dimensions.test.tsx": 2189,
