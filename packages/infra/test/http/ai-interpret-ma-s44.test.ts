@@ -20,8 +20,7 @@ afterEach(async () => {
 
 const modes = {
   demo() {
-    const recorded = recordingPort(new DemoAiAdapter());
-    return { ...recorded, provider: "demo" as const, sent: () => recorded.calls.at(-1) };
+    return { ...recordingPort(new DemoAiAdapter()), provider: "demo" as const };
   },
   copilot() {
     const copilot = copilotPort("Synthetic interpretation.");
@@ -72,7 +71,8 @@ for (const mode of ["demo", "copilot"] as const)
       }
     });
     expect(adapter.calls).toEqual([expected("亏损为何不停产？")]);
-    expect(adapter.sent()).toEqual(expected("亏损为何不停产？"));
+    // Copilot only: the payload on the wire, independent of the recorded call.
+    if ("sent" in adapter) expect(adapter.sent()).toEqual(expected("亏损为何不停产？"));
     const sent = adapter.calls[0]?.context;
     expect(JSON.stringify(sent && "result" in sent ? sent.result : null)).toBe(
       JSON.stringify(ma11.expected),

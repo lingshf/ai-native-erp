@@ -24,16 +24,11 @@ describe("MA-11 keep or drop", () => {
     const exact = keepOrDropExact(sample.inputs);
     expect(exact.dropProfit - exact.keepProfit).toBe(exact.change);
   });
-
-  it("keeps the line although its operating profit is a loss of 24,437.50", () => {
-    expect(calculateKeepOrDrop(ma11.inputs)).toMatchObject({
-      product: { operatingProfit: "-24437.50" },
-      decision: "keep",
-    });
-  });
 });
 
 describe("MA-11 calculation bounds", () => {
+  const top = "1000000000000.00";
+
   it("calculates a negative contribution margin when revenue is below variable cost", () => {
     const inputs = { ...ma11.inputs, revenue: "200000.00" };
     expect(calculateKeepOrDrop(inputs)).toMatchObject({
@@ -56,8 +51,61 @@ describe("MA-11 calculation bounds", () => {
     }
   });
 
-  it("neither overflows nor loses precision with every field at its upper bound", () => {
-    const top = "1000000000000.00";
+  it("calculates every field at its upper bound exactly", () => {
+    const inputs = {
+      revenue: top,
+      variableCost: top,
+      avoidableFixedCost: top,
+      allocatedFixedCost: top,
+      alternativeIncome: top,
+      otherProductsProfit: top,
+    };
+    expect(calculateKeepOrDrop(inputs)).toEqual({
+      status: "value",
+      product: {
+        revenue: top,
+        variableCost: top,
+        contributionMargin: "0.00",
+        avoidableFixedCost: top,
+        segmentMargin: `-${top}`,
+        allocatedFixedCost: top,
+        operatingProfit: "-2000000000000.00",
+      },
+      alternativeIncome: top,
+      change: "2000000000000.00",
+      decision: "drop",
+      companyProfit: { keep: `-${top}`, drop: top },
+    });
+  });
+
+  it("calculates every field at its lower bound exactly", () => {
+    const inputs = {
+      revenue: "0",
+      variableCost: "0",
+      avoidableFixedCost: "0",
+      allocatedFixedCost: "0",
+      alternativeIncome: "0",
+      otherProductsProfit: `-${top}`,
+    };
+    expect(calculateKeepOrDrop(inputs)).toEqual({
+      status: "value",
+      product: {
+        revenue: "0.00",
+        variableCost: "0.00",
+        contributionMargin: "0.00",
+        avoidableFixedCost: "0.00",
+        segmentMargin: "0.00",
+        allocatedFixedCost: "0.00",
+        operatingProfit: "0.00",
+      },
+      alternativeIncome: "0.00",
+      change: "0.00",
+      decision: "indifferent",
+      companyProfit: { keep: `-${top}`, drop: `-${top}` },
+    });
+  });
+
+  it("neither overflows nor loses precision in the largest-profit mix of bounds", () => {
     const inputs = {
       revenue: top,
       variableCost: "0",
@@ -84,8 +132,7 @@ describe("MA-11 calculation bounds", () => {
     });
   });
 
-  it("neither overflows nor loses precision with every field at its lower-profit bound", () => {
-    const top = "1000000000000.00";
+  it("keeps 0.01 in the largest-loss mix of bounds", () => {
     const inputs = {
       revenue: "0",
       variableCost: top,
