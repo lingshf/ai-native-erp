@@ -12,6 +12,7 @@ import { makeOrBuyInputSchema } from "./make-or-buy.ts";
 import { inventoryWriteDownInputSchema } from "./inventory-write-down.ts";
 import { keepOrDropInputSchema } from "./keep-or-drop.ts";
 import { productMixInputSchema } from "./product-mix.ts";
+import { companyCodeSchema } from "./master-data.ts";
 import { profitAppropriationInputSchema } from "./profit-appropriation.ts";
 
 // FAMA-12 (D911): the request the interpret route parses and OpenAPI publishes. The browser loads
@@ -23,7 +24,7 @@ import { profitAppropriationInputSchema } from "./profit-appropriation.ts";
 // FAMA-18 (D944) `badDebtAllowance`, FAMA-19 (D945) `specialOrder`, FAMA-20 (D958)
 // `inventoryCosting` and FAMA-21 (D959) `makeOrBuy`, FAMA-22 (D979) `inventoryWriteDown`,
 // FAMA-23 (D980) `keepOrDrop`, FAMA-24 (D993) `productMix`, FAMA-25 (D994)
-// `profitAppropriation`.
+// `profitAppropriation`; AI-15 (D995) holds `inventoryItem` to a product code and a day.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -40,6 +41,11 @@ const strictScopes = [
   z.strictObject({
     kind: z.literal("profitAppropriation"),
     inputs: profitAppropriationInputSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("inventoryItem"),
+    product: companyCodeSchema,
+    asOf: z.iso.date().optional(),
   }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(

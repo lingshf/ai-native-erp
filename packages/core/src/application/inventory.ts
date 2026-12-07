@@ -45,6 +45,23 @@ export interface InventoryLayerLine {
   readonly remainingQuantityMicros: number;
   readonly remainingCostMinor: number;
 }
+/** One movement kind's count and signed totals up to a day (in positive, out negative). */
+export interface InventoryKindTotal {
+  readonly kind: InventoryMovementKind;
+  readonly count: number;
+  /** Exact: a kind's sum can pass 2^53, or 2^63, even when every movement and the balance fit. */
+  readonly quantityMicros: bigint;
+  readonly costMinor: bigint;
+}
+/** AI-15 (D995): what the `inventoryItem` interpretation reads besides the balance. */
+export interface InventoryInterpretFacts {
+  /** Only kinds that occur up to `asOf`, in no particular order. */
+  readonly kinds: readonly InventoryKindTotal[];
+  /** The first `layerLimit` current layers with quantity left, by sequence. */
+  readonly layers: readonly InventoryLayerLine[];
+  readonly openLayers: number;
+  readonly exhaustedLayers: number;
+}
 /** `asOf` absent means now (open layers); present means signed movements up to that day. */
 export interface InventoryListQuery extends PageQuery {
   readonly asOf?: string;
@@ -73,6 +90,13 @@ export interface InventoryPageRepository {
     product: string,
     query: PageQuery,
   ): Promise<Page<InventoryLayerLine>>;
+  /** Two statements: one GROUP BY kind, one for the first layers and the layer counts. */
+  inventoryInterpretFacts(
+    company: string,
+    product: string,
+    asOf: string | undefined,
+    layerLimit: number,
+  ): Promise<InventoryInterpretFacts>;
 }
 
 const dayPattern = /^\d{4}-\d{2}-\d{2}$/u;
@@ -82,7 +106,8 @@ const layerCursor = /^[1-9]\d{0,15}$/u;
 function invalid(): never {
   throw new DomainError("INVALID_INPUT");
 }
-function checkedDay(value: string | undefined): void {
+/** INVALID_INPUT unless `value` is absent or a real `YYYY-MM-DD` day. */
+export function checkedInventoryDay(value: string | undefined): void {
   if (value === undefined) return;
   if (
     !dayPattern.test(value) ||
@@ -107,7 +132,7 @@ export class InventoryService {
 
   async balances(company: string, query: InventoryListQuery): Promise<Page<InventoryBalance>> {
     checkedPage(query);
-    checkedDay(query.asOf);
+    checkedInventoryDay(query.asOf);
     if (query.prefix !== undefined) checkedCode(query.prefix);
     if (query.cursor !== undefined) checkedCode(query.cursor);
     return this.readCompany(company, (repo) => repo.inventoryPage(company, query));
@@ -115,7 +140,7 @@ export class InventoryService {
 
   async balance(company: string, product: string, asOf?: string): Promise<InventoryBalance> {
     checkedCode(product);
-    checkedDay(asOf);
+    checkedInventoryDay(asOf);
     return this.readCompany(company, async (repo) =>
       required(await repo.inventoryBalance(company, product, asOf)),
     );
@@ -127,7 +152,7 @@ export class InventoryService {
     query: InventoryMovementQuery,
   ): Promise<Page<InventoryMovementLine>> {
     checkedPage(query);
-    checkedDay(query.asOf);
+    checkedInventoryDay(query.asOf);
     checkedCursor(query.cursor, movementCursor);
     return this.readStock(company, product, (repo) =>
       repo.inventoryMovementPage(company, product, query),

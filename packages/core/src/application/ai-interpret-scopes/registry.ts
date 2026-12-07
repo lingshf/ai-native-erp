@@ -36,6 +36,7 @@ import { inventoryCostingScope } from "./inventory-costing.ts";
 import { makeOrBuyScope } from "./make-or-buy.ts";
 import { inventoryWriteDownScope } from "./inventory-write-down.ts";
 import { journalEntryScope } from "./journal-entry.ts";
+import { inventoryItemScope } from "./inventory-item.ts";
 import { keepOrDropScope } from "./keep-or-drop.ts";
 import { productMixScope } from "./product-mix.ts";
 import { profitAppropriationScope } from "./profit-appropriation.ts";
@@ -156,4 +157,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   keepOrDrop: keepOrDropScope,
   productMix: productMixScope,
   profitAppropriation: profitAppropriationScope,
+  inventoryItem: inventoryItemScope,
 };

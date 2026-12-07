@@ -26,6 +26,14 @@
   color: var(--color-text);
   box-shadow: var(--shadow-3);
 }
+/* AI-15（D995）：PANEL-01 的同一规则用于居中的模态详情——自 1,180 px 起，✦ 面板打开时对话框让出面板宽度，
+   在左侧剩余区域内居中；更窄时面板仍覆盖对话框。 */
+@media (min-width: 1180px) {
+  .inventory .inventory-detail:has(.ai-interpret) {
+    width: min(94vw - var(--ai-interpret-w), 1100px);
+    margin-right: var(--ai-interpret-w);
+  }
+}
 .inventory .inventory-detail-head {
   display: flex;
   flex-wrap: wrap;

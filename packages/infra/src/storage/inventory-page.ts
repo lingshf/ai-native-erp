@@ -1,5 +1,6 @@
 import type {
   InventoryBalance,
+  InventoryInterpretFacts,
   InventoryLayerLine,
   InventoryListQuery,
   InventoryMovementLine,
@@ -43,6 +44,20 @@ const movementPage = `SELECT m.sequence,m.kind,m.accounting_date,m.document_id,m
 const balanceThrough = `SELECT coalesce(sum(${signedQuantity}),0) AS quantity,coalesce(sum(${signedCost}),0) AS value FROM inventory_movements m INDEXED BY inventory_movements_product_date WHERE m.company_id=? AND m.product_id=? AND (m.accounting_date,m.sequence)<=(?,?)`;
 const layerPage =
   "SELECT l.*,m.accounting_date FROM inventory_layers l INDEXED BY inventory_layers_open JOIN inventory_movements m ON m.sequence=l.sequence WHERE l.company_id=? AND l.product_id=? AND l.remaining_quantity_micros>0 AND l.sequence>? ORDER BY l.sequence LIMIT ?";
+// SQLite's integer sum() fails past 2^63, which a kind's turnover can reach while the balance is
+// small. Summing each value's high and low 32-bit parts (v = high·2^32 + low; `/` truncates and
+// `%` keeps the sign) never does; `exactSum` adds them back in BigInt.
+const halves = (value: string, as: string) =>
+  `CAST(sum((${value})/4294967296) AS TEXT) AS ${as}_high,CAST(sum((${value})%4294967296) AS TEXT) AS ${as}_low`;
+const exactSum = (row: Row, as: string) =>
+  BigInt(str(row[`${as}_high`])) * 4294967296n + BigInt(str(row[`${as}_low`]));
+// AI-15 (D995): per-kind totals up to a day, never one row per movement. Parameters (company,
+// product, day).
+const kindTotals = `SELECT m.kind,count(*) AS count,${halves(signedQuantity, "quantity")},${halves(signedCost, "value")} FROM inventory_movements m INDEXED BY inventory_movements_product_date WHERE m.company_id=? AND m.product_id=? AND m.accounting_date<=? GROUP BY m.kind`;
+// The first open layers (the layer page from its start) beside the product's layer counts, which
+// are found through its movements, since layers are indexed by product only while open. One row
+// even with no open layer. Parameters (company, product, company, product, 0, limit).
+const layerFacts = `WITH c AS (SELECT count(*) AS total,coalesce(sum(l.remaining_quantity_micros>0),0) AS open FROM inventory_movements m INDEXED BY inventory_movements_product_date JOIN inventory_layers l ON l.company_id=m.company_id AND l.sequence=m.sequence WHERE m.company_id=? AND m.product_id=?), f AS (${layerPage}) SELECT c.total,c.open,f.* FROM c LEFT JOIN f ON 1 ORDER BY f.sequence`;
 
 function balanceRow(row: Row): InventoryBalance {
   return {
@@ -139,6 +154,29 @@ async function movementLines(
   return pageOf(ledgerLines(rows, opening), query.limit, movementCursorOf);
 }
 
+async function interpretFacts(
+  db: Query,
+  company: string,
+  product: string,
+  asOf: string | undefined,
+  layerLimit: number,
+): Promise<InventoryInterpretFacts> {
+  const kinds = await db.query(kindTotals, [company, product, asOf ?? noCutoff]);
+  const rows = await db.query(layerFacts, [company, product, company, product, 0, layerLimit]);
+  const [counts] = rows;
+  return {
+    kinds: kinds.map((row) => ({
+      kind: movementKind(row.kind),
+      count: int(row.count),
+      quantityMicros: exactSum(row, "quantity"),
+      costMinor: exactSum(row, "value"),
+    })),
+    layers: rows.filter((row) => row.sequence !== null).map(layerRow),
+    openLayers: int(counts.open),
+    exhaustedLayers: int(counts.total) - int(counts.open),
+  };
+}
+
 export function inventoryPageRepository(db: Query): InventoryPageRepository {
   return {
     async isStockProduct(company, product) {
@@ -160,5 +198,7 @@ export function inventoryPageRepository(db: Query): InventoryPageRepository {
       const rows = await db.query(layerPage, params);
       return pageOf(rows.map(layerRow), query.limit, (last) => String(last.sequence));
     },
+    inventoryInterpretFacts: (company, product, asOf, layerLimit) =>
+      interpretFacts(db, company, product, asOf, layerLimit),
   };
 }
