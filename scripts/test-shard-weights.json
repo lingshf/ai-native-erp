@@ -340,6 +340,7 @@
   "packages/web/test/ai-origin-state.test.tsx": 753,
   "packages/web/test/ai-panel-slot.test.tsx": 19,
   "packages/web/test/ai-status-panel.test.tsx": 117,
+  "packages/web/test/app-route-table.test.tsx": 8000,
   "packages/web/test/bad-debt-allowance-keys.test.tsx": 2765,
   "packages/web/test/bad-debt-allowance.test.tsx": 2585,
   "packages/web/test/bank-reconciliation-keys.test.tsx": 3380,

@@ -1020,9 +1020,10 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:124](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:125](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 4 处 |
 | D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:126](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/S45.md:82](tasks/S45.md) |
-| D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，一个通用 `Laz`… | [design/tasks/S45.md:127](tasks/S45.md) |
+| D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:127](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:128](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:129](tasks/S45.md) |
 | D994 | 表 | FA-10 利润分配与留存收益：计算器 `/profit-appropriation`，八个固定字段（期初未分配利润、本… | [design/tasks/S45.md:130](tasks/S45.md) |
 | D995 | 表 | AI-15 库存台账存货明细解读：新范围 `{kind: "inventoryItem", product, asOf?`… | [design/tasks/S45.md:131](tasks/S45.md) |
 | D996 | 表 | UI-16 应用栏不折行：分两种模式验收 | [design/tasks/S45.md:132](tasks/S45.md) |
+| D997 | 表 | APP-ROUTES-01 首屏单项预算由 +64 B 放宽为 ≤ +160 B（允许减少） | [design/tasks/S45.md:133](tasks/S45.md) |

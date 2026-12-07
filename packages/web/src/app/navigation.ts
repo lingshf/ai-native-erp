@@ -1,0 +1,87 @@
+import type { ShellKey } from "./shell-text.ts";
+
+export type NavItem = {
+  to: string;
+  label: ShellKey;
+  /** Active only on an exact match. */
+  end?: true;
+  /** Carries the snapshot-report query string when one is open, else the company. */
+  reportSearch?: true;
+};
+
+/** A titled group is announced as a named group; the untitled first group is not. */
+export type NavGroup = { heading: { id: string; label: ShellKey } | null; links: NavItem[] };
+
+// One line per sidebar link, in display order.
+export const navigation: readonly NavGroup[] = [
+  {
+    heading: null,
+    links: [
+      { to: "/", label: "shell.overview", end: true },
+      { to: "/migration", label: "migration.title" },
+    ],
+  },
+  {
+    heading: { id: "nav-group-master", label: "master.group" },
+    links: [
+      { to: "/companies", label: "shell.companies" },
+      { to: "/accounts", label: "master.title" },
+      { to: "/dimensions", label: "dim.title" },
+      { to: "/trade", label: "trade.title" },
+      { to: "/fx-rates", label: "shell.fxRates" },
+    ],
+  },
+  {
+    heading: { id: "nav-group-posting", label: "shell.nav.posting" },
+    links: [
+      { to: "/journals", label: "journal.title" },
+      { to: "/events", label: "business.title" },
+    ],
+  },
+  {
+    heading: { id: "nav-group-trade", label: "shell.nav.trade" },
+    links: [
+      { to: "/trade-quotes", label: "shell.tradeQuotes" },
+      { to: "/trade-orders", label: "shell.tradeOrders" },
+      { to: "/trade-invoices", label: "tinv.title" },
+      { to: "/trade-settlements", label: "tset.title" },
+      { to: "/trade-adjustments", label: "tadj.title" },
+      { to: "/inventory", label: "shell.inventory" },
+      { to: "/inventory-costing", label: "shell.inventoryCosting" },
+      { to: "/inventory-write-down", label: "shell.inventoryWriteDown" },
+      { to: "/trade-reports", label: "trpt.title" },
+    ],
+  },
+  {
+    heading: { id: "nav-group-ledger", label: "shell.nav.ledger" },
+    links: [
+      { to: "/ledger-reports", label: "ledger.title" },
+      { to: "/ledger", label: "ledger.detail" },
+      { to: "/tax-settlements", label: "shell.taxSettlements" },
+      { to: "/fx-revaluations", label: "shell.fxRevaluations" },
+      { to: "/period-close", label: "close.title" },
+      { to: "/bank-reconciliation", label: "shell.bankReconciliation" },
+      { to: "/bad-debt-allowance", label: "shell.badDebt" },
+    ],
+  },
+  {
+    heading: { id: "nav-group-reports", label: "reports.group" },
+    links: [{ to: "/reports/trial", label: "reports.trial", reportSearch: true }],
+  },
+  {
+    heading: { id: "nav-group-management", label: "shell.nav.management" },
+    links: [
+      { to: "/management/cvp", label: "shell.cvp" },
+      { to: "/management/budget", label: "shell.budget" },
+      { to: "/management/segments", label: "shell.segments" },
+      { to: "/management/variance", label: "shell.variance" },
+      { to: "/management/flexible-budget", label: "shell.flexibleBudget" },
+      { to: "/management/capital-budgeting", label: "shell.capitalBudgeting" },
+      { to: "/management/activity-costing", label: "shell.activityCosting" },
+      { to: "/management/process-costing", label: "shell.processCosting" },
+      { to: "/management/special-order", label: "shell.specialOrder" },
+      { to: "/management/make-or-buy", label: "shell.makeOrBuy" },
+      { to: "/management/keep-or-drop", label: "shell.keepOrDrop" },
+    ],
+  },
+];
