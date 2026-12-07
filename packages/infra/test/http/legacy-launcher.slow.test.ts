@@ -3,6 +3,7 @@ import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { writeFileSync } from "node:fs";
 import { createServer } from "node:net";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { type TestContext, test } from "vitest";
 import type { LegacyImportSnapshot } from "../../src/legacy/import-plan.ts";
@@ -25,14 +26,23 @@ async function reserve(t: TestContext) {
   return { server, port: address.port };
 }
 
-/** Waits until the child listens or exits; only the test timeout bounds a slow start (D973). */
-async function firstResponse(url: string, child: ChildProcess, stderr: () => string) {
+/**
+ * Waits until the child listens; stops when it exits (by code or signal) or when the test
+ * times out or is cancelled, so only the test timeout bounds a slow start (D973).
+ */
+async function firstResponse(
+  url: string,
+  child: ChildProcess,
+  stderr: () => string,
+  signal: AbortSignal,
+) {
   for (;;) {
     try {
-      return await fetch(url);
+      return await fetch(url, { signal });
     } catch {
-      assert.equal(child.exitCode, null, stderr());
-      await new Promise((resolveWait) => setTimeout(resolveWait, 50));
+      signal.throwIfAborted();
+      assert.ok(child.exitCode === null && child.signalCode === null, stderr());
+      await delay(50, undefined, { signal });
     }
   }
 }
@@ -114,7 +124,12 @@ test("actual CLI opens explicit fixture, serves financial data and terminates af
     }
   });
   const address = `http://127.0.0.1:${reserved.port}`;
-  const response = await firstResponse(`${address}/api/v1/legacy/context`, child, () => stderr);
+  const response = await firstResponse(
+    `${address}/api/v1/legacy/context`,
+    child,
+    () => stderr,
+    t.signal,
+  );
   assert.equal(response.status, 200, stderr);
   const context = await response.json();
   // legacy-fixture.mjs is plain JS, so tsc infers its manifest.ledgers as `{}`.
