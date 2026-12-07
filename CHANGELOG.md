@@ -12,7 +12,7 @@
 >
 > **版本号**：minor（0.30.0 → 0.31.0）：Sprint S43 的新功能（FA-8、MA-10 两个计算器与 AI 解读）和若干界面修复，**含面向调用方的不兼容变更**（见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.30.0 的 tag 目标 `72eba6d5187ebdb5f423ff5f39049e36a95732d3`（tag 对象 `36d660f6df3a760459a625b18427e22ac28e50b3`）。
 >
-> **产品代码范围终点**：[#714](https://github.com/lingshf/ai-native-erp/pull/714)（WORKER-READY-01）的 squash 提交 `55bc75e41822635c5c8e7dc19fb8f33b99b745ce`，Full 为绿。S43 的 12 项全部合并；v0.30.0 之后其余提交只改文档或测试。
+> **产品代码范围终点**：[#714](https://github.com/lingshf/ai-native-erp/pull/714)（WORKER-READY-01）的 squash 提交 `55bc75e41822635c5c8e7dc19fb8f33b99b745ce`，Full 为绿。S43 的 12 项全部合并。v0.30.0 与该终点之间有产品变更（见下文各条）；**终点之后**到打 tag 前，main 上只允许文档提交，产品代码与 `55bc75e` 相同，发布时用 `git diff 55bc75e41822635c5c8e7dc19fb8f33b99b745ce <tag 目标> -- packages` 核对。
 >
 > **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status v0.30.0 55bc75e -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package-lock.json` 与依赖字段无改动；`packages/core/package.json` 只增加 2 个 `exports` 子路径。已 migrate 到 035 的账套无需操作。
 
@@ -23,12 +23,12 @@
 - **教学样例目录 16 → 18 行**：FA-8 与 MA-10 是计算器样例，不占公司，一键生成仍是 3 家公司；“打开”预填计算器（`?sample=`，读取一次后从地址里去掉），页面上也有“载入教学样例”按钮。
 - **AI 解读**：两个新页面各有只读的“✦ 让 AI 解读”（范围 `inventoryCosting`、`makeOrBuy`）。服务端用同一核心函数重算后交给 AI，上下文不含账簿数据；请求带 `result` 或多余字段返回 400。`inventoryCosting` 的 21–40 行返回“范围过大”，41 行返回 400。演示 AI 是脚本输出，不是模型。
 - **公司页样例目录在公司确定前不再误导**（TBLINK-01，D960、D965，[#692](https://github.com/lingshf/ai-native-erp/pull/692)）：目标公司尚未确定时，目录里的“打开”是禁用按钮（文字保留，并由 `aria-describedby` 关联一句提示），确定后才变成带 `company=` 的链接。目录上方有三种状态：“正在加载公司…”（`role="status"`）；“地址中的公司 {code} 不存在”（`role="alert"`，带“选择公司”按钮，焦点移到顶栏公司选择）；加载失败时有“重试”。不会退回到 DEFAULT 或第一家公司。
-- **地址里的公司不在已加载页时的提示**（COMPANY-SWITCHER-01，D966、D969，[#705](https://github.com/lingshf/ai-native-erp/pull/705)）：`?company=` 的公司存在但不在已加载的公司页（第 2 页之后）时，顶栏切换器、公司页、预算与差异页显示“公司 X 不在已加载的页中”（`role="status"`）和“加载更多”按钮；读取下一页失败时显示“重试”，并按原游标重读。“找不到公司 X”只在全部页读完后才出现，中英文措辞统一。
+- **地址里的公司尚未在已读页中找到时的提示**（COMPANY-SWITCHER-01，D966、D969，[#705](https://github.com/lingshf/ai-native-erp/pull/705)）：`?company=` 的公司在已读的公司页里还没找到、而仍有下一页（或读取失败）时——这个公司可能存在，也可能根本不存在，读完之前无法区分，不限定页码——顶栏切换器、公司页、预算与差异页显示“公司 X 不在已加载的页中”（`role="status"`）和“加载更多”按钮；读取下一页失败时显示“重试”，并按原游标重读。“找不到公司 X”只在全部页读完后才出现，中英文措辞统一。
 
 ### Changed
 
 - **顶栏在 761–1179 px 宽度下不再溢出**（LAYOUT-01，D968，[#708](https://github.com/lingshf/ai-native-erp/pull/708)）：只改 CSS。紧凑顶栏的断点调到 ≤ 1023 px；761–1179 px 之间，偏好设置组先收缩（下限 64 px），再收缩公司选择（下限 120 px）。≥ 1180 px 没有变化。
-- **WORKER-READY-01**（D975，[#714](https://github.com/lingshf/ai-native-erp/pull/714)）：写入线程在 schema 校验通过后就发 ready，再在后台加载 services；存储层四个文件改从 `@erp/core/application/storage` 导入 `StorageError`（同一个类）。内部变化，没有界面变化，线协议不变。异常路径：schema 校验失败仍在启动时报错；ready 之后 services 装配失败，当前请求失败并按晚到的 startup-error 处理（reader 被替换，writer 按丢失 writer 处理，沿用 FLAKE-14 / D952 的路径，见 workers/entry.ts）。#714 的成对测量（取自其正文，自报）显示空闲时 writer 就绪由 1094 ms 降到 550 ms，满负载时 5028 ms 降到 1669 ms。
+- **WORKER-READY-01**（D975，[#714](https://github.com/lingshf/ai-native-erp/pull/714)）：写入线程在 schema 校验通过后就发 ready，再在后台加载 services；存储层四个文件改从 `@erp/core/application/storage` 导入 `StorageError`（同一个类）。内部变化，没有界面变化，线协议不变。异常路径（`workers/entry.ts`、`workers/executor.ts`）：schema 校验失败仍在启动时报错；ready 之后 services 装配失败时，**reader** 只让当前这次读失败，并被替换；**writer** 不替换：当前写和已排队的写都返回 `STORAGE_FAILURE`。这是 executor 层的行为，不是 HTTP 层的提前监听：CLI 的启动初始化写仍先于 `api.listen()`，所以 writer 装配失败时服务仍不能启动。#714 正文自报的成对测量（本地 Windows；对照变体，不是干净的 base，4 个存储文件用的是本 PR 的版本）：空闲时 writer 就绪 1094 → 550 ms，满负载时 5028 → 1669 ms；但 writer 首写完成在空闲时 1122 → 1146 ms、满负载时 5098 → 5773 ms，没有证实负载下首写等效或更快。
 - **CHUNK-01**（D974，[#713](https://github.com/lingshf/ai-native-erp/pull/713)）：新增构建期 Vite 插件 `copyPerImporter`，共用的焦点 hook 源码只有一份，构建时每个路由块各打入一份副本。首屏 ±0，三条路由变小。无界面变化。
 - **FLAKE-16 / FLAKE-17 / FLAKE-18 / TAXORDER-01 / LAUNCHER-SLOW-01**（[#701](https://github.com/lingshf/ai-native-erp/pull/701)、[#710](https://github.com/lingshf/ai-native-erp/pull/710)、[#712](https://github.com/lingshf/ai-native-erp/pull/712)、[#706](https://github.com/lingshf/ai-native-erp/pull/706)、[#709](https://github.com/lingshf/ai-native-erp/pull/709)）：测试稳定性；其中 #706、#709、#710、#712 只改测试，不影响运行时。
 
@@ -57,18 +57,19 @@
 
 ### 测量（取自各 PR 正文，发布准备时没有重新测量；不同 base 的数字不可相加）
 
-Linux `bundle-measure`，masked gzip-9；“预算”是 PR 正文所写限额，不是本版新承诺。
+masked gzip-9；“预算”是 PR 正文所写限额，不是本版新承诺。平台按来源写在最后一列：#692、#694、#705、#708 的正文写明 Linux CI；#700 取自 CI run 47747037380，正文未写平台；#713 的正式报告是**本地 Windows**，不是 Linux。
 
-| 项 | 数字 | 预算 | 来源 PR |
+| 项 | 数字 | 预算 | 来源 PR / 平台 |
 | --- | --- | --- | --- |
-| FA-8 首屏 | +70 B | ≤ +150 B | #694 |
-| FA-8 新路由合计 | 18,015 B | ≤ 20,480 B | #694 |
-| MA-10 首屏 | +88 B | ≤ +150 B | #700 |
-| MA-10 新路由 | 16,081 B | — | #700 |
-| 公司页路由（TBLINK-01） | +712 B | ≤ +768 B（D965） | #692 |
-| 首屏（COMPANY-SWITCHER-01 / LAYOUT-01 / CHUNK-01） | −2 B / 0 / 0 | S43 首屏上限 153,273 B | #705、#708、#713 |
-| LAYOUT-01 的 `index.css` | +54 B | ≤ +160 B | #708 |
-
+| FA-8 首屏 | +70 B | ≤ +150 B | #694，Linux CI（run 47741610271） |
+| FA-8 新路由合计 | 18,015 B | ≤ 20,480 B | #694，Linux CI |
+| MA-10 首屏 | +88 B | ≤ +150 B | #700，CI run 47747037380（正文未写平台） |
+| MA-10 新路由 | 16,081 B | — | #700，同上 |
+| 公司页路由（TBLINK-01） | +712 B | ≤ +768 B（D965） | #692，Linux CI（run 47741785623） |
+| 首屏（COMPANY-SWITCHER-01） | −2 B | S43 首屏上限 153,273 B | #705，Linux CI |
+| 首屏（LAYOUT-01） | 0 | 同上 | #708，Linux CI（run 47760693376） |
+| 首屏（CHUNK-01） | 0 | 同上 | #713，**本地 Windows**，命令见 #713 正文 |
+| LAYOUT-01 的 `index.css` | +54 B | ≤ +160 B | #708，Linux CI |
 ### Docs / Design
 
 - S43 任务书与决策 D954–D975（[S43](design/tasks/S43.md)）。
