@@ -176,9 +176,10 @@ it("migration reader thread does not load the contracts barrel after a real read
   }
 }, 10_000);
 
-// FLAKE-14: a reader posts `ready` before compiling the application and storage graph and
-// loads it in the background, so executor startup does not wait for every reader's graph;
-// the writer still loads it before `ready` to verify the schema (D930).
+// FLAKE-14, WORKER-READY-01: every worker posts `ready` before compiling the application graph
+// and loads it in the background. The writer verifies the schema first (D930) through the
+// storage graph alone, which must not reach the `@erp/core/application` barrel.
+const SCHEMA_CHECK = "packages/infra/src/workers/schema-check.ts";
 const SERVICES = [
   "packages/infra/src/workers/services.ts",
   "packages/core/src/application/index.ts",
@@ -188,18 +189,19 @@ function loaded(files: string[] | null) {
   return SERVICES.filter((file) => files?.includes(file));
 }
 
-it("read workers post ready before loading the services module, then load it", async () => {
+it("every worker posts ready before loading the services module, then loads it", async () => {
   const executor = await SqliteExecutor.create({ filename, readers: 2 });
   try {
     const started = [...graph.started];
     const atReady = (await dumpGraphs([...started])).map((item) => ({
       writer: item.writer,
       services: loaded(item.atReady),
+      schemaCheck: item.atReady?.includes(SCHEMA_CHECK),
     }));
     expect(atReady.sort((a, b) => Number(b.writer) - Number(a.writer))).toEqual([
-      { writer: true, services: SERVICES },
-      { writer: false, services: [] },
-      { writer: false, services: [] },
+      { writer: true, services: [], schemaCheck: true },
+      { writer: false, services: [], schemaCheck: false },
+      { writer: false, services: [], schemaCheck: false },
     ]);
     await vi.waitFor(
       async () => {
@@ -212,6 +214,7 @@ it("read workers post ready before loading the services module, then load it", a
     await expect(
       executor.execute("masterData", "companies", [{ limit: 1 }]),
     ).resolves.toBeDefined();
+    await expect(executor.execute("masterData", "initialize", [2026])).resolves.toBeUndefined();
   } finally {
     await executor.close();
   }

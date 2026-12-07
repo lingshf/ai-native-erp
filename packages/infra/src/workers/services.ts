@@ -1,7 +1,7 @@
-// FLAKE-14: everything a worker needs to answer requests. `entry.ts` imports this module in
-// the writer before `ready` (to verify the schema) and in a reader in the background right after
-// `ready`, so executor startup does not wait for every reader to compile the application and
-// storage module graph. A reader that cannot load it is replaced on its first request (D952).
+// FLAKE-14, WORKER-READY-01: everything a worker needs to answer requests. `entry.ts` imports
+// this module in the background right after `ready`, so executor startup does not wait for any
+// worker to compile the application module graph. A reader that cannot load it is replaced on
+// its first request (D952); the writer verifies the schema first, in `schema-check.ts`.
 import { randomUUID } from "node:crypto";
 import {
   MasterDataService,
@@ -28,7 +28,6 @@ import {
   type ApplicationServices,
 } from "@erp/core/application";
 import { InventoryCountService } from "@erp/core/application/inventory-counts";
-import { createSqliteStorage } from "../storage/index.ts";
 import { createMasterDataStore } from "../storage/master-data.ts";
 import { journalTools } from "../storage/journals.ts";
 import { safeWorkerError, type WorkerConfiguration } from "./protocol.ts";
@@ -38,16 +37,6 @@ export { applicationLanes, safeWorkerError };
 export interface WorkerServices {
   services: ApplicationServices;
   close(): Promise<void>;
-}
-
-/** The writer checks the schema before it reports `ready` (D930). */
-export async function verifySchema(filename: string): Promise<void> {
-  const storage = createSqliteStorage({ filename });
-  try {
-    await storage.verifySchema();
-  } finally {
-    await storage.close();
-  }
 }
 
 /** Opens the worker's store (the file itself is opened by the first transaction). */

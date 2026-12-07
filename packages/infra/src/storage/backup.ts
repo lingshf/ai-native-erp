@@ -3,7 +3,7 @@ import { constants } from "node:fs";
 import { copyFile, lstat, realpath, rename, unlink } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, win32 } from "node:path";
 import Database from "better-sqlite3";
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import { storageError } from "./errors.ts";
 import { acquireDatabaseLease, acquireMaintenance } from "./maintenance.ts";
 import { inspectSchema } from "./migrations.ts";

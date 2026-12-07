@@ -1,4 +1,5 @@
-import { StorageError, type TradeRepository } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
+import type { TradeRepository } from "@erp/core/application";
 import { tradeConfigSchema } from "@erp/core/contracts/trade-master";
 import { productAccount, withProductAccounts } from "@erp/core/domain";
 import type { TradeKind, TradeConfig } from "@erp/core/domain";
