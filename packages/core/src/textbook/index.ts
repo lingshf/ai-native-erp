@@ -112,3 +112,12 @@ export {
   type MakeOrBuyScenario,
 } from "./ma10-make-or-buy.ts";
 export { ma10Figures } from "./figures-ma10.ts";
+export {
+  fa9AllowanceAboveCost,
+  fa9Contrasts,
+  fa9InventoryWriteDown,
+  fa9JournalPreview,
+  type InventoryWriteDownExpectation,
+  type InventoryWriteDownScenario,
+} from "./fa9-inventory-write-down.ts";
+export { fa9Figures } from "./figures-fa9.ts";

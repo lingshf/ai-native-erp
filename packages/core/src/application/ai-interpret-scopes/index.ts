@@ -24,6 +24,7 @@ import type {
   SpecialOrderContext,
   InventoryCostingContext,
   MakeOrBuyContext,
+  InventoryWriteDownContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -50,7 +51,8 @@ export type AiInterpretScope =
   | { readonly kind: "badDebtAllowance"; readonly inputs: unknown }
   | { readonly kind: "specialOrder"; readonly inputs: unknown }
   | { readonly kind: "inventoryCosting"; readonly inputs: unknown }
-  | { readonly kind: "makeOrBuy"; readonly inputs: unknown };
+  | { readonly kind: "makeOrBuy"; readonly inputs: unknown }
+  | { readonly kind: "inventoryWriteDown"; readonly inputs: unknown };
 /** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
 interface CapitalBudgetScopeInputs {
   readonly initialInvestment: string;
@@ -87,7 +89,8 @@ export type AiInterpretContext =
   | BadDebtAllowanceContext
   | SpecialOrderContext
   | InventoryCostingContext
-  | MakeOrBuyContext;
+  | MakeOrBuyContext
+  | InventoryWriteDownContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

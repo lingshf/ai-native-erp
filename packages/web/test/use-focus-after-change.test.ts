@@ -9,6 +9,7 @@ const hook = "src/ui/use-focus-after-change.ts";
 const pages = [
   "bank/bank-reconciliation-inputs.tsx",
   "inventory/inventory-costing-inputs.tsx",
+  "inventory/inventory-write-down-inputs.tsx",
   "receivables/bad-debt-allowance-inputs.tsx",
 ];
 const sources = readdirSync(src, { recursive: true, encoding: "utf8" })

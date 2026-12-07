@@ -46,6 +46,7 @@ const domainContracts = [
   "special-order",
   "inventory-costing",
   "make-or-buy",
+  "inventory-write-down",
   "insights",
   "period-close",
   "close-checklist",

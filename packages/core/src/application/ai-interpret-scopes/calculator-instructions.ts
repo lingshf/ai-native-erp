@@ -1,5 +1,6 @@
 import { inventoryCostingInstructions } from "./inventory-costing.ts";
 import { makeOrBuyInstructions } from "./make-or-buy.ts";
+import { inventoryWriteDownInstructions } from "./inventory-write-down.ts";
 import { specialOrderInstructions } from "./special-order.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
@@ -13,5 +14,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     specialOrder: joined(specialOrderInstructions),
     inventoryCosting: joined(inventoryCostingInstructions),
     makeOrBuy: joined(makeOrBuyInstructions),
+    inventoryWriteDown: joined(inventoryWriteDownInstructions),
   };
 }
