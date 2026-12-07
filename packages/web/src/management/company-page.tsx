@@ -1,25 +1,25 @@
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useCompanyPages } from "../companies/sandbox-banner.tsx";
-import { activeCompany, missingCompany } from "../companies/company-switcher.tsx";
+import { activeCompany } from "../companies/company-switcher.tsx";
 import { CompanySelector } from "../ledger-reports/company-selector.tsx";
+import { companyNotice } from "../companies/company-lookup.tsx";
 import { ledgerT } from "../ledger-reports/types.ts";
-import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Language } from "../ui/labels.ts";
 import type { PageText } from "./page-text.ts";
 
 /**
  * FAMA-03 / FAMA-06 (D857, D862): the company a management page works on, from `?company=`.
- * Loading, an unknown code and a failed list each show their own message; otherwise `render`
- * gets the company selector and the chosen code.
+ * Until a loaded page has it, `companyNotice` says why (COMPANY-SWITCHER-01, D966); otherwise
+ * `render` gets the company selector and the chosen code. `t` stays in the props for the pages
+ * that pass it (D966 leaves their files alone); the shared labels come from `language`.
  */
 export function CompanyPage({
   language,
-  t,
   render,
 }: {
   language: Language;
-  t: PageText<never>;
+  t?: PageText<never>;
   render: (selector: ReactNode, company: string) => ReactNode;
 }) {
   const [params, setParams] = useSearchParams();
@@ -27,22 +27,8 @@ export function CompanyPage({
   const items = companies.data?.pages.flatMap((page) => page.items) ?? [];
   const asked = params.get("company");
   const company = activeCompany(items, asked);
-  if (companies.isPending) return <p role="status">{t("master.loading")}</p>;
-  if (companies.isSuccess && !company && asked !== null)
-    return (
-      <MessageBar tone="danger" role="alert">
-        {missingCompany(language, asked)}
-      </MessageBar>
-    );
-  if (companies.isError || !company)
-    return (
-      <MessageBar tone="danger" role="alert">
-        {t("master.error")}{" "}
-        <button type="button" className="btn btn-secondary" onClick={() => companies.refetch()}>
-          {t("master.retry")}
-        </button>
-      </MessageBar>
-    );
+  const notice = companyNotice(companies, asked, company, language);
+  if (notice !== null || !company) return notice;
   const selector = (
     <CompanySelector
       items={items}

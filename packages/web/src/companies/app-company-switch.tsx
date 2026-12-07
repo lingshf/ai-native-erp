@@ -2,7 +2,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import type { Language } from "../ui/index.ts";
 import { mayLeaveGuarded } from "../leave-guard-history.ts";
 import { useCompanyPages } from "./sandbox-banner.tsx";
-import { CompanySwitcher, activeCompany, missingCompany } from "./company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./company-switcher.tsx";
+import { lookupCompany, missingCompany, unlistedCompany } from "./company-lookup.tsx";
 
 const words = { zh: "当前公司", en: "Current company" } as const;
 
@@ -25,8 +26,11 @@ export function AppCompanySwitch({
   const rows = companies.data?.pages.flatMap((page) => page.items) ?? [];
   const asked = new URLSearchParams(search).get("company");
   const current = activeCompany(rows, asked);
-  // D858: an unlisted `?company=` stays unchosen (named in the placeholder) until the user picks one.
+  // D858: an unlisted `?company=` stays unchosen (named in the placeholder) until the user picks one;
+  // D966: it is "not found" only once every page is read, and the app bar never reads more itself.
   if (!current && (asked === null || rows.length === 0)) return null;
+  const notListed =
+    lookupCompany(companies, asked) === "missing" ? missingCompany : unlistedCompany;
   return (
     <CompanySwitcher
       id="workspace-company"
@@ -35,7 +39,7 @@ export function AppCompanySwitch({
       language={language}
       companies={rows}
       value={current?.code ?? ""}
-      placeholder={current ? undefined : missingCompany(language, asked ?? "")}
+      placeholder={current ? undefined : notListed(language, asked ?? "")}
       onChange={(code) => {
         if (code === current?.code || !mayLeaveGuarded()) return;
         navigate({ pathname, search: `?company=${encodeURIComponent(code)}` });

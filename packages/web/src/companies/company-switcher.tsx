@@ -15,10 +15,6 @@ export const firstCompany = <C extends Choice>(rows: readonly C[]): C | undefine
 export const activeCompany = <C extends Choice>(rows: readonly C[], asked: string | null) =>
   asked === null ? firstCompany(rows) : rows.find((row) => row.code === asked);
 
-/** FAMA-02c (D858): what the app bar and pages say for a `?company=` that names no company. */
-export const missingCompany = (language: Language, code: string) =>
-  language === "zh" ? `找不到公司 ${code}` : `Company ${code} not found`;
-
 const option = (row: Choice) => (
   <option key={row.code} value={row.code}>
     {row.code} · {row.name}

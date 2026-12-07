@@ -78,7 +78,9 @@ describe("the company a textbook link opens (TBLINK-01 review)", () => {
     window.history.replaceState(null, "", "/#/companies?company=TB02");
     render(<App />);
     const sentence = companyZh["tb.unlistedCompany"].replace("{code}", "TB02");
-    const notice = (await screen.findByText(sentence)).closest("[role=status]") as HTMLElement;
+    const notice = (await screen.findByText(sentence, { selector: "span" })).closest(
+      "[role=status]",
+    ) as HTMLElement;
     expect(notice).toBeTruthy();
     expect(screen.queryByText(companyZh["tb.missingCompany"].replace("{code}", "TB02"))).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
@@ -96,7 +98,9 @@ describe("the company a textbook link opens (TBLINK-01 review)", () => {
     window.history.replaceState(null, "", "/#/companies?company=ZZ");
     render(<App />);
     const sentence = companyZh["tb.unlistedCompany"].replace("{code}", "ZZ");
-    const notice = (await screen.findByText(sentence)).closest("[role=status]") as HTMLElement;
+    const notice = (await screen.findByText(sentence, { selector: "span" })).closest(
+      "[role=status]",
+    ) as HTMLElement;
     expect(screen.queryByRole("alert")).toBeNull();
     fireEvent.click(within(notice).getByRole("button", { name: masterZh["master.loadMore"] }));
     const alert = await screen.findByRole("alert");
@@ -111,7 +115,9 @@ describe("the company a textbook link opens (TBLINK-01 review)", () => {
     window.history.replaceState(null, "", "/#/companies?company=TB02");
     render(<App />);
     const sentence = companyZh["tb.unlistedCompany"].replace("{code}", "TB02");
-    const notice = (await screen.findByText(sentence)).closest("[role=status]") as HTMLElement;
+    const notice = (await screen.findByText(sentence, { selector: "span" })).closest(
+      "[role=status]",
+    ) as HTMLElement;
     fireEvent.click(within(notice).getByRole("button", { name: masterZh["master.loadMore"] }));
     const alert = await screen.findByRole("alert");
     expect(openLinks()).toEqual([]);

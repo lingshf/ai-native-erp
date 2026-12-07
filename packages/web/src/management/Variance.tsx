@@ -3,10 +3,11 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import type { VarianceAccountsDto, VarianceInputsDto } from "@erp/core/contracts/variance";
 import { offerAiHandoff } from "../ai-handoff.ts";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
-import { activeCompany, missingCompany } from "../companies/company-switcher.tsx";
+import { activeCompany } from "../companies/company-switcher.tsx";
 import { useCompanyPages } from "../companies/sandbox-banner.tsx";
 import { mayLeaveGuarded } from "../leave-guard-history.ts";
 import { CompanySelector } from "../ledger-reports/company-selector.tsx";
+import { companyNotice } from "../companies/company-lookup.tsx";
 import { ledgerT } from "../ledger-reports/types.ts";
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
@@ -31,22 +32,8 @@ export function Variance({ preferences }: { preferences: Preferences }) {
   const items = companies.data?.pages.flatMap((page) => page.items) ?? [];
   const asked = params.get("company");
   const company = activeCompany(items, asked);
-  if (companies.isPending) return <p role="status">{t("master.loading")}</p>;
-  if (companies.isSuccess && !company && asked !== null)
-    return (
-      <MessageBar tone="danger" role="alert">
-        {missingCompany(language, asked)}
-      </MessageBar>
-    );
-  if (companies.isError || !company)
-    return (
-      <MessageBar tone="danger" role="alert">
-        {t("master.error")}{" "}
-        <button type="button" className="btn btn-secondary" onClick={() => companies.refetch()}>
-          {t("master.retry")}
-        </button>
-      </MessageBar>
-    );
+  const notice = companyNotice(companies, asked, company, language);
+  if (notice !== null || !company) return notice;
   const selector = (
     <CompanySelector
       items={items}
