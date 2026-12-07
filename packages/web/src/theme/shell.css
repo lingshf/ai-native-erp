@@ -70,8 +70,8 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* LAYOUT-01（D968）：偏好组不再 `flex: none`；当前公司先收缩到 120 px 下限后，偏好下拉框再让出宽度（原生下拉框截断文字），文字标签不换行。 */
 .appbar-prefs {
-  flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -96,11 +96,12 @@
   gap: var(--space-2);
 }
 /* PANEL-01 hotfix：长公司名在较宽字体（Linux）下会把桌面顶栏撑出视口；公司下拉框随标题一起收缩，原生下拉框截断文字。 */
-.appbar-company,
-.appbar-company select {
+.appbar-pref,
+.appbar-company select,
+.appbar-prefs select {
   min-width: 0;
 }
-.appbar-company label {
+.appbar label {
   white-space: nowrap;
 }
 /* FAMA-02c（D858）：顶栏“当前公司”与偏好下拉框同外观。 */
@@ -167,6 +168,45 @@
   .appbar-prefs input[type="checkbox"] {
     width: 20px;
     height: 20px;
+  }
+}
+/* 紧凑顶栏（≤ 760 px 起用；LAYOUT-01 / D968 扩到 1023 px）：1023 px 以下，顶栏放不下偏好组的文字标签
+   （宽字体英文 761 px 横溢、当前公司被挤到 0），改为只显示品牌、“✦”与下拉框，让当前公司保持 ≥ 120 px 可读。 */
+@media (max-width: 1023px) {
+  .appbar-prefs {
+    gap: var(--space-2);
+    margin-left: auto;
+  }
+  /* AI-02（D851）：覆盖上方粗指针的 44 px 最小宽度，紧凑顶栏中偏好下拉框仍可收缩。 */
+  .appbar-pref,
+  .appbar-company select,
+  .appbar-prefs select {
+    min-width: 0;
+  }
+  /* 标题、按钮与偏好的文字视觉隐藏，但仍在无障碍树中（不用 display/visibility） */
+  .appbar h1,
+  .appbar-ai span,
+  .appbar-company label,
+  .appbar-prefs label:not(.checkbox-label),
+  .appbar-prefs .checkbox-label > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* D968 ②：761 px 起当前公司下拉框至少 120 px（约显示公司代码与名称开头）。下拉框宽 100% 使公司项的最小宽度
+   正好是标签加 120 px；公司项先收缩到这个下限（收缩系数远大于标题与偏好组），偏好组只在此之后让出宽度。 */
+@media (min-width: 761px) {
+  .appbar-company {
+    flex-shrink: 100;
+    min-width: auto;
+  }
+  .appbar-company select {
+    width: 100%;
+    min-width: 120px;
   }
 }
 
@@ -268,30 +308,6 @@ main {
   .appbar {
     gap: var(--space-3);
     padding: 0 var(--space-3);
-  }
-  .appbar-prefs {
-    flex-shrink: 1;
-    gap: var(--space-2);
-    margin-left: auto;
-  }
-  /* AI-02（D851）：加入“✦”按钮后 en 顶栏不够宽，允许偏好下拉框收缩（原生下拉框截断文字）。 */
-  .appbar-pref,
-  .appbar-company select,
-  .appbar-prefs select {
-    min-width: 0;
-  }
-  /* 窄屏只显示品牌图标与“✦”；标题和按钮文字视觉隐藏但仍在无障碍树中（不用 display/visibility） */
-  .appbar h1,
-  .appbar-ai span,
-  .appbar-company label,
-  .appbar-prefs label:not(.checkbox-label),
-  .appbar-prefs .checkbox-label > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   .shell {
     grid-template-columns: minmax(0, 1fr);

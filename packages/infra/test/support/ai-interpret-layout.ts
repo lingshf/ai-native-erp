@@ -91,6 +91,7 @@ export async function expectAppbarFits(page: Page, name: string) {
   await expectNoOverflow(page, name);
   const bar = await page.locator(".appbar").evaluate((element) => {
     const company = document.querySelector("#workspace-company");
+    const wrap = document.querySelector(".appbar-company");
     return {
       scroll: element.scrollWidth,
       client: element.clientWidth,
@@ -99,6 +100,7 @@ export async function expectAppbarFits(page: Page, name: string) {
       expected: Number.parseFloat(getComputedStyle(element).getPropertyValue("--appbar-h")),
       viewport: window.innerWidth,
       company: company?.getBoundingClientRect().width ?? 0,
+      companyOverflow: (wrap?.scrollWidth ?? 0) - (wrap?.clientWidth ?? 0),
     };
   });
   const facts = `${name}: ${JSON.stringify(bar)}`;
@@ -106,6 +108,7 @@ export async function expectAppbarFits(page: Page, name: string) {
   assert.ok(bar.right <= bar.viewport, `${facts}: the app bar ends past the viewport`);
   assert.ok(Math.abs(bar.height - bar.expected) < 0.5, `${facts}: the app bar wrapped`);
   assert.ok(bar.company >= COMPANY_MIN, `${facts}: the company is narrower than ${COMPANY_MIN}`);
+  assert.ok(bar.companyOverflow <= 1, `${facts}: the company spills out of its box`);
 }
 
 /**
