@@ -2,7 +2,7 @@
 // §4 R9, §7) on a real SQLite ledger, against fingerprints, responses and receipt rows that
 // confirms on main 4f06490 wrote (`fixtures/tax-06-base.json`).
 import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DomainError } from "@erp/core/domain";
 import {
   checkedPosition,
@@ -18,12 +18,21 @@ import {
   statementRequest,
 } from "./tax-statement-cases.ts";
 
-const uuids = vi.hoisted(() => ({ next: 0 }));
+// Files in a worker share one module graph (isolate: false), so an earlier file may already have
+// loaded the ledger and storage modules with the real randomUUID. Reloading them before the
+// imports lets the mock reach every module; reloading after keeps mocked ones from later files.
+const uuids = vi.hoisted(() => {
+  vi.resetModules();
+  return { next: 0 };
+});
+afterAll(() => {
+  vi.resetModules();
+});
 vi.mock("node:crypto", async (original) => ({
   ...(await original<typeof import("node:crypto")>()),
   randomUUID: () => `00000000-0000-4000-a000-${(uuids.next++).toString(16).padStart(12, "0")}`,
 }));
-// The template takes the first ids; each test continues from the same point.
+// The template takes the first ids; each test starts from the same id.
 beforeEach(() => {
   uuids.next = 1_000_000;
 });
