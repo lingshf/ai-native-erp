@@ -10,18 +10,15 @@ export type RowShared = { t: CompanyText; teaching: boolean; language: Language 
 /**
  * `?company=<code>` (codes are URL-safe) added to a path, plus `sample=<id>` for a calculator's
  * prefilled deep link, and `view=<view>&month=<month>` for a sample that opens on one view of its
- * month (FA-5, D922 ⑩; FA-3 and FA-4, D936).
+ * month (FA-5, D922 ⑩; FA-3 and FA-4, D936). TBLINK-01 (D960): never without its company.
  */
-function sampleLink(
-  { route, kind, id, view, month }: TextbookSampleDto,
-  company: string | undefined,
-) {
+function sampleLink({ route, kind, id, view, month }: TextbookSampleDto, company: string) {
   const query = [
-    company && `company=${company}`,
+    `company=${company}`,
     kind === "calculator" && `sample=${id}`,
     view && `view=${view}&month=${month}`,
   ].filter(Boolean);
-  return query.length > 0 ? `${route}?${query.join("&")}` : route;
+  return `${route}?${query.join("&")}`;
 }
 
 /**
@@ -29,12 +26,15 @@ function sampleLink(
  * highest-numbered host; all of them on demand), the page it opens and "✦ Explain this example".
  * `hosts` are the codes hosting a ledger sample, highest first; `active` is the sandbox a
  * calculator's explanation and link use; `legacy` flags MA-4 in a pre-FAMA-09 company (D886).
+ * TBLINK-01 (D960): while `blocked` names the notice saying why no company is known yet, or the row
+ * has no company, "Open" is a disabled button described by that notice or the row's hint.
  */
 export function TextbookSampleRow({
   sample,
   hosts,
   active,
   legacy,
+  blocked,
   t,
   teaching,
   language,
@@ -43,9 +43,12 @@ export function TextbookSampleRow({
   hosts: readonly string[];
   active: string | undefined;
   legacy: boolean | undefined;
+  blocked: string | undefined;
 }) {
   const calculator = sample.kind === "calculator";
-  const company = calculator ? active : hosts[0];
+  const company = blocked ? undefined : calculator ? active : hosts[0];
+  const hint = `tb-hint-${sample.id}`;
+  const open = `${t("co.open")} ${sample.id}`;
   return (
     <tr>
       <th scope="row">
@@ -76,13 +79,25 @@ export function TextbookSampleRow({
         {legacy && sample.id === "MA-4" && <span className="ui-hint">{t("tb.noBudget")}</span>}
       </td>
       <td>
-        <Link
-          className="btn btn-subtle btn-sm"
-          to={sampleLink(sample, company)}
-          aria-label={`${t("co.open")} ${sample.id}`}
-        >
-          {t("co.open")}
-        </Link>
+        {company ? (
+          <Link
+            className="btn btn-subtle btn-sm"
+            to={sampleLink(sample, company)}
+            aria-label={open}
+          >
+            {t("co.open")}
+          </Link>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-subtle btn-sm"
+            disabled
+            aria-label={open}
+            aria-describedby={blocked ?? hint}
+          >
+            {t("co.open")}
+          </button>
+        )}
       </td>
       <td>
         {company ? (
@@ -102,7 +117,11 @@ export function TextbookSampleRow({
             <button type="button" className="btn btn-secondary" disabled>
               ✦ {t("tb.explain")}
             </button>
-            <span className="ui-hint">{t("tb.noHost")}</span>
+            {!blocked && (
+              <span id={hint} className="ui-hint">
+                {t("tb.noHost")}
+              </span>
+            )}
           </>
         )}
       </td>

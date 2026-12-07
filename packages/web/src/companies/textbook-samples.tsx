@@ -1,10 +1,13 @@
-import { useSearchParams } from "react-router-dom";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { TextbookCatalogueDto, TextbookGeneratedDto } from "@erp/core/contracts/demo-textbook";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { CompanyText } from "../ui/company-labels.ts";
 import { type RowShared, TextbookSampleRow } from "./textbook-sample-row.tsx";
 import { generateFailureText, useGenerateTextbook, useTextbookCatalogue } from "./use-companies.ts";
+import { type Blocked, useTextbookHost } from "./use-textbook-host.ts";
+
+/** The notice every disabled "Open" is described by (TBLINK-01, D960). */
+const NOTICE = "textbook-notice";
 
 /** "TB04（FA-1、FA-3、MA-4）、TB05（FA-2）、TB06（MA-3）" — what one generation created. */
 function generatedList({ companies }: TextbookGeneratedDto, t: CompanyText) {
@@ -35,15 +38,10 @@ export function TextbookSamples({
   ...shared
 }: RowShared & { companies: readonly CompanyDto[]; generated: (company: CompanyDto) => void }) {
   const { t } = shared;
-  const [params] = useSearchParams();
   const catalogue = useTextbookCatalogue();
   const generate = useGenerateTextbook();
   const hosts = hostsBySample(catalogue.data);
-  const selected = params.get("company");
-  const active =
-    companies.find((company) => company.code === selected)?.code ??
-    catalogue.data?.hosts[0]?.company ??
-    companies[0]?.code;
+  const { selected, active, blocked } = useTextbookHost(companies, catalogue);
   // MA-4's row opens its highest host (hosts are highest first), so that host decides the hint (D886).
   const legacy = catalogue.data?.hosts.find(({ samples }) => samples.includes("MA-4"))?.legacy;
   return (
@@ -76,11 +74,12 @@ export function TextbookSamples({
           {t("tb.generated", { list: generatedList(generate.data, t) })}
         </MessageBar>
       )}
-      {catalogue.isError && (
-        <MessageBar tone="danger" role="alert">
-          {t("master.error")}
-        </MessageBar>
-      )}
+      <TextbookNotice
+        blocked={blocked}
+        code={selected}
+        retry={() => void catalogue.refetch()}
+        t={t}
+      />
       {companies.length === 0 && <p className="empty-state">{t("tb.none")}</p>}
       <div className="grid-wrap">
         <table className="grid textbook-table" aria-label={t("tb.list")}>
@@ -101,6 +100,7 @@ export function TextbookSamples({
                 hosts={hosts.get(sample.id) ?? []}
                 active={active}
                 legacy={legacy}
+                blocked={blocked && NOTICE}
                 {...shared}
               />
             ))}
@@ -108,5 +108,47 @@ export function TextbookSamples({
         </table>
       </div>
     </section>
+  );
+}
+
+/**
+ * TBLINK-01 (D960): one sentence above the catalogue while no sample may link — loading, a
+ * `?company=` no company has (focus moves to the app bar's company select), or a failed read.
+ */
+function TextbookNotice({
+  blocked,
+  code,
+  retry,
+  t,
+}: {
+  blocked: Blocked | undefined;
+  code: string | null;
+  retry: () => void;
+  t: CompanyText;
+}) {
+  const action = (name: "tb.chooseCompany" | "master.retry", onClick: () => void) => (
+    <button type="button" className="btn btn-secondary btn-sm" onClick={onClick}>
+      {t(name)}
+    </button>
+  );
+  return (
+    <div id={NOTICE}>
+      {blocked === "loading" && (
+        <MessageBar tone="info" role="status">
+          {t("tb.loadingCompany")}
+        </MessageBar>
+      )}
+      {blocked === "missing" && (
+        <MessageBar tone="danger" role="alert">
+          {t("tb.missingCompany", { code: code ?? "" })}{" "}
+          {action("tb.chooseCompany", () => document.getElementById("workspace-company")?.focus())}
+        </MessageBar>
+      )}
+      {blocked === "failed" && (
+        <MessageBar tone="danger" role="alert">
+          {t("master.error")} {action("master.retry", retry)}
+        </MessageBar>
+      )}
+    </div>
   );
 }
