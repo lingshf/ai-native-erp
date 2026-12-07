@@ -6,6 +6,7 @@ import { aiHttpFixture } from "../support/ai-http.ts";
 import { copilotPort, recordingPort, type AiCall } from "../support/ai-intent.ts";
 import { askInterpret } from "../support/ai-interpret.ts";
 import { expectNoWritesTo, trackSqliteConnections } from "../support/company-db-snapshot.ts";
+import { activityCostingLongest } from "../support/demo-answer-widest.ts";
 
 // S40 `activityCosting` (FAMA-15, D923): only both tables' inputs are sent; the server recomputes
 // the result, refuses 11–20 rows as too large and whole-table problems as invalid without AI.
@@ -63,23 +64,6 @@ const withActivity = (fields: object) => ({
   activities: [{ ...ma7.inputs.activities[0]!, ...fields }, ...ma7.inputs.activities.slice(1)],
 });
 const tooLarge = { status: "invalid", issues: [{ path: [], code: "scope_too_large" }] };
-/** Ten distinct names of 40 astral characters: 80 UTF-16 units, the longest a name can be. */
-const longName = (at: number) => "𝔸".repeat(39) + String.fromCodePoint(0x1d7ce + at);
-const longest = (): Inputs => ({
-  products: Array.from({ length: 10 }, (_item, at) => ({
-    name: longName(at),
-    units: "0.000001",
-    unitDirectCost: "1000000000000",
-    laborHours: at === 0 ? "1000000000" : "0.000001",
-  })),
-  activities: Array.from({ length: 10 }, (_item, at) => ({
-    name: longName(at),
-    cost: "1000000000000",
-    driver: longName(at),
-    usage: Array.from({ length: 10 }, (_use, of) => (of === at ? "1000000000" : "0.000001")),
-  })),
-});
-
 /** §2.1 `activityCosting` row: both tables' inputs and MA-7's hand-calculated result, nothing else. */
 const expected = (prompt: string): AiCall => ({
   mode: "interpret",
@@ -148,7 +132,10 @@ it("activityCosting's demo answer stays within 1,200 characters for 10 rows of l
   const { target } = await start();
   for (const language of ["zh", "en"])
     for (const teaching of [true, false]) {
-      const result = await askInterpret(target, body(longest(), { language, teaching }));
+      const result = await askInterpret(
+        target,
+        body(activityCostingLongest(), { language, teaching }),
+      );
       expect(result.status).toBe("answer");
       if (result.status === "answer") expect(result.text.length).toBeLessThanOrEqual(1200);
     }

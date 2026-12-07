@@ -4,6 +4,7 @@ import type {
   TaxStatementContext,
 } from "@erp/core/application";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
+import { demoFitted } from "./demo-ai-list.ts";
 
 type Text = Record<DemoLanguage, string>;
 
@@ -42,16 +43,19 @@ export function demoRate(rateE8: number): string {
   return `${whole}.${fraction}`;
 }
 
+/** The answer limit less the rest of the longest answer, principles included (D990). */
+const currenciesRoom: Record<DemoLanguage, number> = { zh: 980, en: 670 };
+
 function currencyLine(context: FxRevaluationContext): string {
-  const zh = context.language === "zh";
-  return context.currencies
-    .map(({ currency, factor, rateE8, gain, loss }) => {
-      const per = factor === 1 ? "" : ` / ${factor}`;
-      return zh
-        ? `${currency} 汇率 ${demoRate(rateE8)}${per}，收益 ${gain}，损失 ${loss}`
-        : `${currency} at ${demoRate(rateE8)}${per}: gain ${gain}, loss ${loss}`;
-    })
-    .join(zh ? "；" : "; ");
+  const { language } = context;
+  const zh = language === "zh";
+  const lines = context.currencies.map(({ currency, factor, rateE8, gain, loss }) => {
+    const per = factor === 1 ? "" : ` / ${factor}`;
+    return zh
+      ? `${currency} 汇率 ${demoRate(rateE8)}${per}，收益 ${gain}，损失 ${loss}`
+      : `${currency} at ${demoRate(rateE8)}${per}: gain ${gain}, loss ${loss}`;
+  });
+  return demoFitted(lines, currenciesRoom[language], zh ? "；" : "; ", language);
 }
 
 function fxText(context: FxRevaluationContext): string {

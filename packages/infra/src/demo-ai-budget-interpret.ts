@@ -1,11 +1,14 @@
 import type { BudgetContext } from "@erp/core/application";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
+import { demoFitted } from "./demo-ai-list.ts";
 import { demoAmount } from "./demo-ai-variance.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Row = BudgetContext["rows"][number];
 
 const unfavourable: Record<DemoLanguage, string> = { zh: "（不利）", en: " (unfavourable)" };
+/** The answer limit less the rest of the longest answer, principles included (D990). */
+const rowsRoom: Record<DemoLanguage, number> = { zh: 950, en: 500 };
 
 /** One row: budget, actual, variance and, when the budget is not zero, the rate. */
 function rowItem(language: DemoLanguage, row: Row): string {
@@ -21,8 +24,8 @@ function rowsSentence(language: DemoLanguage, rows: readonly Row[]): string {
   if (!rows.length) return "";
   const items = rows.map((row) => rowItem(language, row));
   return language === "zh"
-    ? `逐行看：${items.join("；")}。`
-    : `Line by line: ${items.join("; ")}. `;
+    ? `逐行看：${demoFitted(items, rowsRoom.zh, "；", "zh")}。`
+    : `Line by line: ${demoFitted(items, rowsRoom.en, "; ", "en")}. `;
 }
 
 /**
