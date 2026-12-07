@@ -94,21 +94,27 @@ it("profitAppropriation answers the capped contrast in English without the princ
   expect(adapter.calls.at(-1)?.context).toMatchObject({ result: fa10Contrasts.capped.expected });
 });
 
-it("profitAppropriation answers dividends above the available profit with a 200 invalid", async () => {
+it("profitAppropriation refuses dividends above the available profit with a 200 invalid", async () => {
   const { target, adapter } = await start();
-  const over = fa10Contrasts.lossForwardDividends;
-  const answer = await askInterpret(target, body(over.inputs));
-  expect(answer).toMatchObject({ status: "answer" });
-  expect(adapter.calls.at(-1)?.context).toMatchObject({ result: over.expected });
+  const refused = {
+    status: "invalid",
+    issues: [{ path: ["dividends"], code: "dividends_exceed_distributable" }],
+  };
+  const over = await target.send("interpret", body(fa10Contrasts.lossForwardDividends.inputs));
+  expect(over.status).toBe(200);
+  expect(await over.json()).toEqual(refused);
+  const pastExact = await target.send(
+    "interpret",
+    withField({ dividends: "110500.01" }, fa10.inputs),
+  );
+  expect(pastExact.status).toBe(200);
+  expect(await pastExact.json()).toEqual(refused);
+  expect(adapter.calls).toEqual([]);
   const exact = withField({ dividends: "110500.00" }, fa10.inputs);
-  const pastExact = withField({ dividends: "110500.01" }, fa10.inputs);
   expect(await askInterpret(target, exact)).toMatchObject({ status: "answer" });
-  expect(adapter.calls.at(-1)?.context).toMatchObject({
+  expect(adapter.calls).toHaveLength(1);
+  expect(adapter.calls[0]?.context).toMatchObject({
     result: { status: "value", endingRetained: "0.00" },
-  });
-  expect(await askInterpret(target, pastExact)).toMatchObject({ status: "answer" });
-  expect(adapter.calls.at(-1)?.context).toMatchObject({
-    result: { status: "invalid", issues: [{ code: "dividends_exceed_distributable" }] },
   });
 });
 

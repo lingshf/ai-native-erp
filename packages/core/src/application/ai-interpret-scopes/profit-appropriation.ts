@@ -4,7 +4,7 @@ import {
   type ProfitAppropriationInputs,
   type ProfitAppropriationResult,
 } from "@erp/core/contracts/profit-appropriation";
-import type { AiInterpretRequest } from "./index.ts";
+import type { AiInterpretContext, AiInterpretRequest } from "./index.ts";
 
 /**
  * FAMA-25 `profitAppropriation` (D994): the only keys sent for this scope. The request's eight
@@ -29,7 +29,7 @@ function profitAppropriationInputsOf({
   return parsed.success ? parsed.data : undefined;
 }
 
-/** Every field is well-formed; the dividend rule is the result's `invalid`, answered with 200. */
+/** Every field is well-formed; the dividend rule is refused with a 200 `invalid` (D912). */
 export function acceptsProfitAppropriation(input: AiInterpretRequest): boolean {
   return profitAppropriationInputsOf(input) !== undefined;
 }
@@ -50,6 +50,13 @@ export async function readProfitAppropriationContext(
   };
 }
 
+/** The dividend problem the model must not be asked about; undefined when there is a result. */
+export function profitAppropriationRefusal(context: AiInterpretContext) {
+  if (context.scope !== "profitAppropriation" || context.result.status !== "invalid")
+    return undefined;
+  return context.result.issues.map(({ field, code }) => ({ path: [field], code }));
+}
+
 /**
  * What the model is told about this scope; ai-interpret.ts adds the shared rules. It states only
  * what the calculation shows (D994): no tax, legal or dividend advice beyond these figures.
@@ -67,10 +74,11 @@ export const profitAppropriationInstructions = [
   "Draw no conclusion the figures do not show. Amounts are decimal strings.",
 ].join(" ");
 
-/** FAMA-25 (D994): the registry entry; eight fixed fields, no rows. */
+/** FAMA-25 (D994): the registry entry; eight fixed fields, no rows; dividends too high refused. */
 export const profitAppropriationScope = {
   accepts: acceptsProfitAppropriation,
   read: readProfitAppropriationContext,
   rows: () => 1,
   maxRows: 1,
+  refusal: profitAppropriationRefusal,
 };
