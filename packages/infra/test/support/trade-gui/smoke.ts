@@ -36,9 +36,10 @@ export function tradeGuiSmoke(combinations: readonly (readonly ["zh" | "en", "re
     await seedPartOne(httpSend(address), freshIds());
     // User data is not UI text: the initialized company name is deliberately bilingual.
     const companies = (await (await fetch(new URL("/api/v1/companies?limit=100", address))).json())
-      .items as { name: string }[];
-    // Seeded parties, items and memos are named `Fictional <code>`.
-    data = [...companies.map((company) => company.name), "Fictional"];
+      .items as { code: string; name: string }[];
+    // Seeded parties, items and memos are named `Fictional <code>`. The app bar select's title
+    // (UI-16, D1001) repeats its option as one string, `code · name`.
+    data = [...companies.flatMap(({ code, name }) => [name, `${code} · ${name}`]), "Fictional"];
     expect(data.length).toBeGreaterThan(0);
     phase("seed", started);
   }, 60_000);
