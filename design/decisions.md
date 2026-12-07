@@ -1015,7 +1015,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D983 | 表 | AI-14 实现中的两处例外（TL 裁定，PO 登记）：① `web/src/journals/company-jour`… | [design/tasks/S44.md:97](tasks/S44.md) |
 | D984 | 提及 | | [design/tasks/S45.md](tasks/S45.md) |
 | D985 | 无 | | |
-| D986 | 提及 | | [design/tasks/S45.md](tasks/S45.md) |
+| D986 | 表 | LEGACY-LOAD-01 修复路线：(A) 同步子进程——产品侧把旧账 CLI、storage-admin back… | [design/tasks/S44.md:98](tasks/S44.md) |
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:123](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:124](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:125](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 4 处 |
