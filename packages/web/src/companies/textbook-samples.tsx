@@ -1,10 +1,13 @@
-import { useSearchParams } from "react-router-dom";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { TextbookCatalogueDto, TextbookGeneratedDto } from "@erp/core/contracts/demo-textbook";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { CompanyText } from "../ui/company-labels.ts";
 import { type RowShared, TextbookSampleRow } from "./textbook-sample-row.tsx";
 import { generateFailureText, useGenerateTextbook, useTextbookCatalogue } from "./use-companies.ts";
+import { type Blocked, useTextbookHost } from "./use-textbook-host.ts";
+
+/** The notice every disabled "Open" is described by (TBLINK-01, D960). */
+const NOTICE = "textbook-notice";
 
 /** "TB04（FA-1、FA-3、MA-4）、TB05（FA-2）、TB06（MA-3）" — what one generation created. */
 function generatedList({ companies }: TextbookGeneratedDto, t: CompanyText) {
@@ -35,19 +38,66 @@ export function TextbookSamples({
   ...shared
 }: RowShared & { companies: readonly CompanyDto[]; generated: (company: CompanyDto) => void }) {
   const { t } = shared;
-  const [params] = useSearchParams();
   const catalogue = useTextbookCatalogue();
-  const generate = useGenerateTextbook();
   const hosts = hostsBySample(catalogue.data);
-  const selected = params.get("company");
-  const active =
-    companies.find((company) => company.code === selected)?.code ??
-    catalogue.data?.hosts[0]?.company ??
-    companies[0]?.code;
+  const { selected, active, away, blocked, more } = useTextbookHost(companies, catalogue);
   // MA-4's row opens its highest host (hosts are highest first), so that host decides the hint (D886).
   const legacy = catalogue.data?.hosts.find(({ samples }) => samples.includes("MA-4"))?.legacy;
   return (
     <section className="card textbook-samples" aria-labelledby="textbook-title">
+      <GenerateSamples generated={generated} t={t} />
+      {blocked && (
+        <TextbookNotice
+          blocked={blocked}
+          code={selected ?? ""}
+          retry={() => void catalogue.refetch()}
+          more={more}
+          t={t}
+        />
+      )}
+      {companies.length === 0 && <p className="empty-state">{t("tb.none")}</p>}
+      <div className="grid-wrap">
+        <table className="grid textbook-table" aria-label={t("tb.list")}>
+          <thead>
+            <tr>
+              <th scope="col">{t("tb.sample")}</th>
+              <th scope="col">{t("tb.chapters")}</th>
+              <th scope="col">{t("tb.host")}</th>
+              <th scope="col">{t("co.open")}</th>
+              <th scope="col">{t("tb.explainColumn")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(catalogue.data?.samples ?? []).map((sample) => (
+              <TextbookSampleRow
+                key={sample.id}
+                sample={sample}
+                hosts={hosts.get(sample.id) ?? []}
+                active={active}
+                legacy={legacy}
+                blocked={blocked && NOTICE}
+                away={away}
+                {...shared}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+/** The title, and the button generating the next three sample companies with what it created or why not. */
+function GenerateSamples({
+  generated,
+  t,
+}: {
+  generated: (company: CompanyDto) => void;
+  t: CompanyText;
+}) {
+  const generate = useGenerateTextbook();
+  return (
+    <>
       <div className="textbook-head">
         <div>
           <h3 id="textbook-title">{t("tb.title")}</h3>
@@ -76,37 +126,47 @@ export function TextbookSamples({
           {t("tb.generated", { list: generatedList(generate.data, t) })}
         </MessageBar>
       )}
-      {catalogue.isError && (
-        <MessageBar tone="danger" role="alert">
-          {t("master.error")}
-        </MessageBar>
+    </>
+  );
+}
+
+/**
+ * TBLINK-01 (D960): one sentence above the catalogue while no sample may link, and the way out —
+ * loading (none), a `?company=` not on the pages loaded so far (load the next page), one no page has
+ * (focus the app bar's company select), or a failed read (retry). Only the last two are errors.
+ * The sentence alone carries the id every disabled "Open" is described by.
+ */
+function TextbookNotice({
+  blocked,
+  code,
+  retry,
+  more,
+  t,
+}: {
+  blocked: Blocked;
+  code: string;
+  retry: () => void;
+  more: () => void;
+  t: CompanyText;
+}) {
+  const error = blocked === "missing" || blocked === "failed";
+  const choose = () => document.getElementById("workspace-company")?.focus();
+  // Each state's sentence, then its button's label and action (none while loading).
+  const notices: Record<Blocked, [sentence: string, label?: string, run?: () => void]> = {
+    loading: [t("tb.loadingCompany")],
+    unlisted: [t("tb.unlistedCompany", { code }), t("master.loadMore"), more],
+    missing: [t("tb.missingCompany", { code }), t("tb.chooseCompany"), choose],
+    failed: [t("master.error"), t("master.retry"), retry],
+  };
+  const [sentence, label, run] = notices[blocked];
+  return (
+    <MessageBar tone={error ? "danger" : "info"} role={error ? "alert" : "status"}>
+      <span id={NOTICE}>{sentence}</span>{" "}
+      {run && (
+        <button type="button" className="btn btn-secondary btn-sm" onClick={run}>
+          {label}
+        </button>
       )}
-      {companies.length === 0 && <p className="empty-state">{t("tb.none")}</p>}
-      <div className="grid-wrap">
-        <table className="grid textbook-table" aria-label={t("tb.list")}>
-          <thead>
-            <tr>
-              <th scope="col">{t("tb.sample")}</th>
-              <th scope="col">{t("tb.chapters")}</th>
-              <th scope="col">{t("tb.host")}</th>
-              <th scope="col">{t("co.open")}</th>
-              <th scope="col">{t("tb.explainColumn")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(catalogue.data?.samples ?? []).map((sample) => (
-              <TextbookSampleRow
-                key={sample.id}
-                sample={sample}
-                hosts={hosts.get(sample.id) ?? []}
-                active={active}
-                legacy={legacy}
-                {...shared}
-              />
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    </MessageBar>
   );
 }
