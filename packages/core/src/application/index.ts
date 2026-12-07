@@ -86,3 +86,4 @@ export * from "./inventory-costing.ts";
 export * from "./make-or-buy.ts";
 export * from "./inventory-write-down.ts";
 export * from "./keep-or-drop.ts";
+export * from "./product-mix.ts";

@@ -4,6 +4,7 @@ import { about, calculator, fa1Steps, summaries } from "./catalogue-shared.ts";
 import type { TextbookCatalogueEntry } from "./catalogue.ts";
 import { ma10Figures } from "./figures-ma10.ts";
 import { ma11Figures } from "./figures-ma11.ts";
+import { ma12Figures } from "./figures-ma12.ts";
 import {
   ma1Figures,
   ma2Figures,
@@ -26,6 +27,7 @@ import { ma8ProcessCosting as ma8 } from "./ma8-process-costing.ts";
 import { ma9SpecialOrder as ma9 } from "./ma9-special-order.ts";
 import { ma10MakeOrBuy as ma10 } from "./ma10-make-or-buy.ts";
 import { ma11KeepOrDrop as ma11 } from "./ma11-keep-or-drop.ts";
+import { ma12ProductMix as ma12 } from "./ma12-product-mix.ts";
 
 /** The MA samples, in id order. */
 export const managementEntries: readonly TextbookCatalogueEntry[] = [
@@ -76,4 +78,5 @@ export const managementEntries: readonly TextbookCatalogueEntry[] = [
   { ...about(ma9), ...calculator, route: "/management/special-order", figures: ma9Figures(ma9) },
   { ...about(ma10), ...calculator, route: "/management/make-or-buy", figures: ma10Figures(ma10) },
   { ...about(ma11), ...calculator, route: "/management/keep-or-drop", figures: ma11Figures(ma11) },
+  { ...about(ma12), ...calculator, route: "/management/product-mix", figures: ma12Figures(ma12) },
 ];

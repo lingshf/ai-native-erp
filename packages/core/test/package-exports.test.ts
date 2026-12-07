@@ -50,6 +50,7 @@ const domainContracts = [
   "make-or-buy",
   "inventory-write-down",
   "keep-or-drop",
+  "product-mix",
   "insights",
   "period-close",
   "close-checklist",

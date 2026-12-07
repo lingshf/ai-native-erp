@@ -30,7 +30,10 @@ export type TextbookRoute =
   | "/management/make-or-buy"
   // FAMA-22 (D978): FA-9 and MA-11's pages join at once; FAMA-23 adds only its catalogue entry.
   | "/inventory-write-down"
-  | "/management/keep-or-drop";
+  | "/management/keep-or-drop"
+  // FAMA-24 (D992): MA-12 and FA-10's pages join at once; FAMA-25 adds only its catalogue entry.
+  | "/management/product-mix"
+  | "/profit-appropriation";
 /** The three samples the generator posts, one company each (D880 table). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3";
 export interface TextbookStepSummary {
@@ -75,6 +78,7 @@ const order = [
   "MA-10",
   "FA-9",
   "MA-11",
+  "MA-12",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));
 
