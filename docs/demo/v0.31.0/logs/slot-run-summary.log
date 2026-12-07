@@ -1,0 +1,45 @@
+2026-12-07T15:23:48.989Z runner start head=a41b313c20471277fdc61266ec41bb8cad4deb24 rules=R3 ports=4474 status=[]
+2026-12-07T15:23:49.179Z tooling head=a41b313c20471277fdc61266ec41bb8cad4deb24 dir=<tool-tree>\scripts\slot
+2026-12-07T15:23:49.578Z base head=a41b313c20471277fdc61266ec41bb8cad4deb24 status=[]
+2026-12-07T15:23:50.059Z call location ok root=<app-tree> tool=<tool-tree> steps-worktree=<tool-tree>
+2026-12-07T15:23:50.098Z steps from <tool-tree>\docs\demo\v0.31.0\scripts\steps-v0.31.0.ps1: demo-v0.31.0
+2026-12-07T15:23:50.168Z gate snapshot started pid=46972 file=<temp>\demo31b-evidence\slot-formal\gate-snapshot-20261207T152350116Z.tsv ports=4173,4474
+2026-12-07T15:23:54.857Z ports free phase=before-preflight ports=4474
+2026-12-07T15:23:57.952Z preflight head exit=0 log=<temp>\demo31b-evidence\slot-formal\preflight-head.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-07T15:24:01.137Z preflight base exit=0 log=<temp>\demo31b-evidence\slot-formal\preflight-base.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-07T15:24:01.151Z build start
+2026-12-07T15:24:08.885Z dist check web-dist: ok <app-tree>\packages\web\dist\index.html dist-index=2026-12-07T15:24:08.3413157Z head-commit=2026-12-07T15:11:03.0000000Z
+2026-12-07T15:24:09.344Z runner-tree n=2 phase=precheck-1
+2026-12-07T15:24:09.383Z excluded pid=71832 rule=SR-X6 name=cmd.exe reason=[SR-X6 unknown: no repository evidence in process or 3 ancestor(s); ancestors-walked=3 name=cmd.exe pid=71832 ppid=28908 created=2026-12-05T06:33:07.2910710Z exe=C:\WINDOWS\system32\cmd.exe cwd=C:\Windows\ cmdline=[C:\WINDOWS\system32\cmd.exe /c ""C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd" login --only-show-errors -o none"]] cmdline=[C:\WINDOWS\system32\cmd.exe /c ""C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd" login --only-show-errors -o none"]
+2026-12-07T15:24:09.543Z precheck 1 counted=0 consecutive-zero=1
+2026-12-07T15:24:19.843Z runner-tree n=2 phase=precheck-2
+2026-12-07T15:24:19.996Z precheck 2 counted=0 consecutive-zero=2
+2026-12-07T15:24:30.216Z runner-tree n=2 phase=precheck-3
+2026-12-07T15:24:30.364Z precheck 3 counted=0 consecutive-zero=3
+2026-12-07T15:24:40.577Z runner-tree n=2 phase=precheck-4
+2026-12-07T15:24:40.736Z precheck 4 counted=0 consecutive-zero=4
+2026-12-07T15:24:50.953Z runner-tree n=2 phase=precheck-5
+2026-12-07T15:24:51.108Z precheck 5 counted=0 consecutive-zero=5
+2026-12-07T15:25:01.342Z runner-tree n=2 phase=precheck-6
+2026-12-07T15:25:01.505Z precheck 6 counted=0 consecutive-zero=6
+2026-12-07T15:25:02.286Z ports free phase=before-steps ports=4474
+2026-12-07T15:25:02.690Z step demo-v0.31.0 PSModulePath=C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\PowerShell\Modules\
+2026-12-07T15:25:02.709Z step demo-v0.31.0 start: [<app-tree>] pwsh -NoProfile -File "<tool-tree>\docs\demo\v0.31.0\scripts\run-v0.31.0.ps1" -Shots "<temp>\demo31b-evidence\slot-formal\shots" -Port 4474
+2026-12-07T15:25:12.981Z runner-tree n=5 phase=run-demo-v0.31.0
+2026-12-07T15:25:23.561Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T15:25:34.056Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T15:25:44.429Z runner-tree n=18 phase=run-demo-v0.31.0
+2026-12-07T15:25:54.810Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T15:26:05.251Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T15:26:15.651Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T15:26:26.036Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T15:26:36.453Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T15:26:46.863Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T15:26:57.292Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T15:27:07.675Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T15:27:18.049Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T15:27:28.432Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T15:27:37.260Z runner-tree n=2 phase=after-demo-v0.31.0
+2026-12-07T15:27:37.414Z step demo-v0.31.0 exit=0 counted-after=0
+2026-12-07T15:27:37.622Z runner done head=a41b313c20471277fdc61266ec41bb8cad4deb24 status=[]
+2026-12-07T15:27:37.830Z gate snapshot exit=0 gate-snapshot done snapshots=4 rows=18 errors=0 timedOut=false exit=0
