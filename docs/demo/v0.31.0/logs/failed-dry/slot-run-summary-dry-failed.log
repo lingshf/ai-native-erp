@@ -1,0 +1,48 @@
+2026-12-07T14:46:14.230Z runner start head=1d2c2928049fe9df77c2df4592f1626d02a8237c rules=R3 ports=4474 status=[]
+2026-12-07T14:46:14.375Z tooling head=1d2c2928049fe9df77c2df4592f1626d02a8237c dir=<tool-tree>\scripts\slot
+2026-12-07T14:46:14.813Z base head=1d2c2928049fe9df77c2df4592f1626d02a8237c status=[]
+2026-12-07T14:46:15.346Z call location ok root=<app-tree> tool=<tool-tree> steps-worktree=<tool-tree>
+2026-12-07T14:46:15.453Z steps from <tool-tree>\docs\demo\v0.31.0\scripts\steps-v0.31.0.ps1: demo-v0.31.0
+2026-12-07T14:46:15.544Z gate snapshot started pid=45548 file=<temp>\demo31-evidence\slot-dry\gate-snapshot-20261207T144615471Z.tsv ports=4173,4474
+2026-12-07T14:46:19.693Z ports free phase=before-preflight ports=4474
+2026-12-07T14:46:24.162Z preflight head exit=0 log=<temp>\demo31-evidence\slot-dry\preflight-head.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-07T14:46:28.438Z preflight base exit=0 log=<temp>\demo31-evidence\slot-dry\preflight-base.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-07T14:46:28.457Z build start
+2026-12-07T14:46:31.630Z dist check web-dist: ok <app-tree>\packages\web\dist\index.html dist-index=2026-12-07T14:46:31.0882014Z head-commit=2026-12-07T14:34:05.0000000Z
+2026-12-07T14:46:32.152Z runner-tree n=2 phase=precheck-1
+2026-12-07T14:46:32.186Z excluded pid=71832 rule=SR-X6 name=cmd.exe reason=[SR-X6 unknown: cmd.exe, command line omitted (D492)]
+2026-12-07T14:46:32.365Z precheck 1 counted=0 consecutive-zero=1
+2026-12-07T14:46:42.643Z runner-tree n=2 phase=precheck-2
+2026-12-07T14:46:42.802Z precheck 2 counted=0 consecutive-zero=2
+2026-12-07T14:46:53.034Z runner-tree n=2 phase=precheck-3
+2026-12-07T14:46:53.201Z precheck 3 counted=0 consecutive-zero=3
+2026-12-07T14:47:03.433Z runner-tree n=2 phase=precheck-4
+2026-12-07T14:47:03.602Z precheck 4 counted=0 consecutive-zero=4
+2026-12-07T14:47:13.827Z runner-tree n=2 phase=precheck-5
+2026-12-07T14:47:13.978Z precheck 5 counted=0 consecutive-zero=5
+2026-12-07T14:47:24.203Z runner-tree n=2 phase=precheck-6
+2026-12-07T14:47:24.359Z precheck 6 counted=0 consecutive-zero=6
+2026-12-07T14:47:25.090Z ports free phase=before-steps ports=4474
+2026-12-07T14:47:25.425Z step demo-v0.31.0 PSModulePath=<omitted>
+2026-12-07T14:47:25.444Z step demo-v0.31.0 start: [<app-tree>] pwsh -NoProfile -File "<tool-tree>\docs\demo\v0.31.0\scripts\run-v0.31.0.ps1" -Shots "<temp>\demo31-evidence\slot-dry\shots" -Port 4474
+2026-12-07T14:47:35.722Z runner-tree n=6 phase=run-demo-v0.31.0
+2026-12-07T14:47:46.143Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:47:56.517Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:48:06.933Z runner-tree n=18 phase=run-demo-v0.31.0
+2026-12-07T14:48:17.307Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:48:27.746Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:48:38.157Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:48:48.572Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:48:58.982Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:49:09.398Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:49:19.827Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:49:30.190Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:49:40.581Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:49:50.978Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:50:01.447Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:50:11.832Z runner-tree n=14 phase=run-demo-v0.31.0
+2026-12-07T14:50:22.187Z runner-tree n=3 phase=run-demo-v0.31.0
+2026-12-07T14:50:24.719Z runner-tree n=2 phase=after-demo-v0.31.0
+2026-12-07T14:50:24.878Z step demo-v0.31.0 exit=1 counted-after=0
+2026-12-07T14:50:24.895Z ABORT: demo-v0.31.0 exit 1
+2026-12-07T14:50:25.053Z gate snapshot exit=0 gate-snapshot done snapshots=5 rows=24 errors=0 timedOut=false exit=0

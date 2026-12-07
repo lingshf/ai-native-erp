@@ -1,9 +1,10 @@
 c1fa15f485a573aaf41f7c9afe74e7a97c77314b321e4b6e23fb0ee793226ca8  129040  logs/failed-dry/FAILED-fa8InventoryCosting-en-green-1440.png
 d5b937aa2f4cdcddb8a20a7cdc3e9ff619e77d7f861faf52d5b1236d8578ce3d  1106  logs/failed-dry/run-dry-failed.err.log
 a67008eb08ee64fcbec8038f971631bf87408d363589d7bebe525dc870f8a43d  555  logs/failed-dry/run-dry-failed.out.log
-20adb742e6c1f38fc050acc8583f828acf7ca51e24775d7e018b33d17beda1eb  4423  logs/failed-dry/slot-run-summary-dry-failed.log
+bba81ca8ca42cdd4e27ee5f55e625ba7aa769cc04bc3c663f96939ef622a0d80  3846  logs/failed-dry/slot-run-summary-dry-failed.log
+c529bc12ffe68a9bc724a157c091f3b8348cc4636e59b121a38946101aae4da0  1104  logs/gate-summary.txt
 c14265918514fdbddb9c490668309b780d8942d3cd068cb5764e506609c2bc09  592  logs/run-formal.log
-19377a915985b0366500558242164a6ef6b4f5851a26621895d014da32cd0602  4286  logs/slot-run-summary.log
+43f85e3242e0b89192bd0d51be55a73ad216b490e59bbae6ddcd5bcb3903b262  3709  logs/slot-run-summary.log
 4728acea14ac28974accd8160e3c2c557cdf89e9c8e654fe0242b394b943677e  573949  shots/01-catalogue-18-en-green-1440.png
 05685afec35fbde39789dab52ef22d48f228553cfa56eae74a3f1e57f3be1c9f  561917  shots/01-catalogue-18-zh-red-1440.png
 7b1a3561bfffd35225fd478f75362ce232cde85fce2b7ac25148bd3aab602c7e  156002  shots/02-flexible-budget-en-green-1440.png

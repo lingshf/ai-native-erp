@@ -1,6 +1,6 @@
 # v0.31.0 Demo 实跑记录
 
-状态：**单次正式 capture 通过，30 张**（第二次 D442 窗口，目标 a41b313）。同一窗口内先 build，再用同一 slot-run 入口干跑一次（exit 0，不作证据），再正式运行一次（exit 0，不重试、运行中不改脚本）。第一次窗口在干跑阶段暴露一个产品缺陷并中止（§6），已由 [#720](https://github.com/lingshf/ai-native-erp/pull/720) 修复，那次的截图全部作废。
+状态：**单次正式 capture 通过，30 张**（第二次 D442 窗口，目标 a41b313）。同一窗口内先 build，再用同一 slot-run 入口干跑一次（exit 0，不作证据），再正式运行一次（exit 0，不重试、运行中不改脚本）。第一次窗口在干跑阶段暴露一个产品缺陷并中止（§6），已由 [#720](https://github.com/lingshf/ai-native-erp/pull/720) 修复，那次落盘的 28 张截图全部作废。
 
 ## 1. SHA 角色
 - Demo app SHA 与 tooling SHA 相同：`a41b313c20471277fdc61266ec41bb8cad4deb24`（[#720](https://github.com/lingshf/ai-native-erp/pull/720) 的 squash 提交，**v0.31.0 的 tag 目标，TL 决定；偏离 D21**——D21 本应打在 Demo 计划 PR #717 的 squash `1d2c292`，但窗口内发现缺陷，须含修复）。
@@ -21,7 +21,7 @@ TL 批准在端口 4474 开窗（非 4173；4173 只是门禁核对端口）。�
 2. app 树 `npm run build`（exit 0；工件 dist 比 HEAD 提交旧，须重建）。
 3. **干跑**（slot-run，独立 OutDir）：exit 0，30 张，**不是证据**。
 4. **正式运行**（07:23:48–07:27:37；slot-run 日志 UTC 15:23:48Z–15:27:37Z）：app 树内 `pwsh -NoProfile -File <tool-tree>\scripts\slot\slot-run.ps1 -OutDir <temp>\… -StepsFile <tool-tree>\docs\demo\v0.31.0\scripts\steps-v0.31.0.ps1 -BaseRoot <tool-tree> -Ports 4474`，环境变量 `ERP_DEMO_PORT=4474`。
-   - 摘要日志（`logs/slot-run-summary.log`，已去掉其他进程的明细行，仅保留 SR-X6 未知命令行说明）：runner head = tooling head = base head = `a41b313`；`call location ok`；静态预检 head / base 均 exit 0；预检连续 6 次 counted=0；`step demo-v0.31.0 exit=0 counted-after=0`；`runner done … status=[]`。
+   - 摘要日志（`logs/slot-run-summary.log`，已去掉其他进程的明细行；SR-X6 命令行与 PSModulePath 已脱敏为占位）：runner head = tooling head = base head = `a41b313`；`call location ok`；静态预检 head / base 均 exit 0；预检连续 6 次 counted=0；`step demo-v0.31.0 exit=0 counted-after=0`；`runner done … status=[]`。
    - **slot-run exit=0**；窗口内快照循环 8 次，rows=36，errors=0，exit=0；slot-run 自带快照 4 次，rows=18，errors=0（`logs/gate-summary.txt`）。
    - `logs/run-formal.log`：`capture done shots=30`、`capture exit 0`、`demo-account removed (try 1)`、`port 4474 released`。
    - 结束后：4474 无监听，无 node 进程；已通知评审、AI-14、FAMA-22 可恢复本地运行。
@@ -39,7 +39,7 @@ TL 批准在端口 4474 开窗（非 4173；4173 只是门禁核对端口）。�
 目录由 16 行变 18 行，新增 FA-8（存货计价）与 MA-10（自制或外购）两个教学样例；其余场景延续。AI 能力在界面上可见。
 
 ## 6. 偏差与观察
-- **第一次窗口失败记录（保留，不作证据）**：06:46–06:52，目标 `1d2c292`，端口 4474。build exit 0；干跑 exit 1，场景 14（FA-8，英文/绿）等待 `.ai-interpret-answer` 30 s 超时，AI 面板显示 “AI returned an unusable response.”。原因：FA-8 英文演示回答超过解读长度上限；这是产品缺陷，按 TL 裁定修复而不是记为已知缺口：[#720](https://github.com/lingshf/ai-native-erp/pull/720) → `a41b313`，CHANGELOG 加了 Fixed 条目。未改脚本、未跑正式运行，关窗。那次 30 张干跑截图全部作废，不复用；日志与失败截图见 `logs/failed-dry/`（摘要已去掉其他进程的明细行）。
+- **第一次窗口失败记录（保留，不作证据）**：06:46–06:52，目标 `1d2c292`，端口 4474。build exit 0；干跑 exit 1，场景 14（FA-8，英文/绿）等待 `.ai-interpret-answer` 30 s 超时，AI 面板显示 “AI returned an unusable response.”。原因：FA-8 英文演示回答超过解读长度上限；这是产品缺陷，按 TL 裁定修复而不是记为已知缺口：[#720](https://github.com/lingshf/ai-native-erp/pull/720) → `a41b313`，CHANGELOG 加了 Fixed 条目。未改脚本、未跑正式运行，关窗。那次干跑只落盘 28 张（英文 FA-8 中止，未走完 30 张），全部作废，不复用；日志与失败截图见 `logs/failed-dry/`（摘要已去掉其他进程的明细行，SR-X6 命令行与 PSModulePath 已脱敏为占位）。
 - **tag 目标偏离 D21**：见 §1，tag 打在 `a41b313`（#720 squash），不是 #717 的 squash `1d2c292`，也不是 RC 的 `d43c97e`。
 - **跳过独立替身（stub）演练**：TEMPLATE 第 9–12 条的开窗前替身门槛，经 TL 接受不单独做。依据：runner 相对 v0.30.0 只改了 2 行，seed / prepare / slot 工具自 `72eba6d` 起未变；新场景由窗口内干跑验证。这是偏差，不是等价证明。
 - `-SkipCapture` 预演不验证 DOM，只验证编排与端口释放；DOM 只靠窗口内的干跑与正式 capture 的判据。

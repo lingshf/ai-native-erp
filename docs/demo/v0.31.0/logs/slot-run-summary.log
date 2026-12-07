@@ -10,7 +10,7 @@
 2026-12-07T15:24:01.151Z build start
 2026-12-07T15:24:08.885Z dist check web-dist: ok <app-tree>\packages\web\dist\index.html dist-index=2026-12-07T15:24:08.3413157Z head-commit=2026-12-07T15:11:03.0000000Z
 2026-12-07T15:24:09.344Z runner-tree n=2 phase=precheck-1
-2026-12-07T15:24:09.383Z excluded pid=71832 rule=SR-X6 name=cmd.exe reason=[SR-X6 unknown: no repository evidence in process or 3 ancestor(s); ancestors-walked=3 name=cmd.exe pid=71832 ppid=28908 created=2026-12-05T06:33:07.2910710Z exe=C:\WINDOWS\system32\cmd.exe cwd=C:\Windows\ cmdline=[C:\WINDOWS\system32\cmd.exe /c ""C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd" login --only-show-errors -o none"]] cmdline=[C:\WINDOWS\system32\cmd.exe /c ""C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd" login --only-show-errors -o none"]
+2026-12-07T15:24:09.383Z excluded pid=71832 rule=SR-X6 name=cmd.exe reason=[SR-X6 unknown: cmd.exe, command line omitted (D492)]
 2026-12-07T15:24:09.543Z precheck 1 counted=0 consecutive-zero=1
 2026-12-07T15:24:19.843Z runner-tree n=2 phase=precheck-2
 2026-12-07T15:24:19.996Z precheck 2 counted=0 consecutive-zero=2
@@ -23,7 +23,7 @@
 2026-12-07T15:25:01.342Z runner-tree n=2 phase=precheck-6
 2026-12-07T15:25:01.505Z precheck 6 counted=0 consecutive-zero=6
 2026-12-07T15:25:02.286Z ports free phase=before-steps ports=4474
-2026-12-07T15:25:02.690Z step demo-v0.31.0 PSModulePath=C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\PowerShell\Modules\
+2026-12-07T15:25:02.690Z step demo-v0.31.0 PSModulePath=<omitted>
 2026-12-07T15:25:02.709Z step demo-v0.31.0 start: [<app-tree>] pwsh -NoProfile -File "<tool-tree>\docs\demo\v0.31.0\scripts\run-v0.31.0.ps1" -Shots "<temp>\demo31b-evidence\slot-formal\shots" -Port 4474
 2026-12-07T15:25:12.981Z runner-tree n=5 phase=run-demo-v0.31.0
 2026-12-07T15:25:23.561Z runner-tree n=14 phase=run-demo-v0.31.0
