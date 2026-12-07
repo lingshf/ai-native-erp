@@ -132,8 +132,10 @@ export class SqliteExecutor implements ApplicationExecutor {
           this.emit("ready", undefined, slot);
           resolve();
           this.schedule();
-        } else if (reply.type === "startup-error") failed();
-        else if (reply.type === "result" || reply.type === "error") {
+        } else if (reply.type === "startup-error") {
+          if (initialized && !slot.writer) this.replace(slot, worker);
+          else failed();
+        } else if (reply.type === "result" || reply.type === "error") {
           const job = slot.job;
           if (!job || job.request.id !== reply.id) {
             failed();
@@ -149,6 +151,24 @@ export class SqliteExecutor implements ApplicationExecutor {
       });
     });
     return slot.ready;
+  }
+  /**
+   * FLAKE-14 (D952): a ready reader whose services failed to load fails only its own request;
+   * queued reads stay for the healthy readers while a fresh worker takes over the slot. During
+   * close the slot is not restarted; once no reader is left, the queued reads fail so close ends.
+   */
+  private replace(slot: Slot, worker: Worker) {
+    const job = slot.job;
+    slot.job = undefined;
+    job?.reject(new StorageError("STORAGE_FAILURE"));
+    void worker.terminate();
+    if (!this.closing) void this.start(slot).catch(() => this.failQueued(slot.writer));
+    else {
+      slot.state = "failed";
+      if (this.slots.every((item) => item.writer || item.state === "failed"))
+        this.failQueued(false);
+    }
+    this.schedule();
   }
   execute<S extends ServiceName, M extends MethodName<S>>(
     service: S,

@@ -19,9 +19,15 @@ vi.mock("node:worker_threads", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:worker_threads")>();
   const bootstrap = (entry: string) => `
 const { registerHooks } = require("node:module");
-const { BroadcastChannel, threadId, workerData } = require("node:worker_threads");
+const { BroadcastChannel, parentPort, threadId, workerData } = require("node:worker_threads");
 const files = new Set();
 const importers = new Set();
+let atReady = null;
+const post = parentPort.postMessage.bind(parentPort);
+parentPort.postMessage = (message, ...rest) => {
+  if (message?.type === "ready") atReady = [...files];
+  return post(message, ...rest);
+};
 registerHooks({
   resolve(specifier, context, nextResolve) {
     const resolved = nextResolve(specifier, context);
@@ -39,7 +45,7 @@ channel.unref();
 channel.onmessage = ({ data }) => {
   if (data !== "dump") return;
   const writer = workerData?.writer === true;
-  channel.postMessage({ entry: ${JSON.stringify(entry)}, threadId, writer, files: [...files], importers: [...importers] });
+  channel.postMessage({ entry: ${JSON.stringify(entry)}, threadId, writer, files: [...files], atReady, importers: [...importers] });
 };
 import(${JSON.stringify(entry)});
 `;
@@ -58,6 +64,8 @@ interface Graph {
   threadId: number;
   writer: boolean;
   files: string[];
+  /** Modules loaded when the thread posted `ready`; null for threads that never post it. */
+  atReady: string[] | null;
   importers: string[];
 }
 
@@ -82,7 +90,12 @@ function repoPath(url: string): string {
 }
 
 function normalize(reply: Graph): Graph {
-  return { ...reply, files: reply.files.map(repoPath), importers: reply.importers.map(repoPath) };
+  return {
+    ...reply,
+    files: reply.files.map(repoPath),
+    atReady: reply.atReady?.map(repoPath) ?? null,
+    importers: reply.importers.map(repoPath),
+  };
 }
 
 // Well inside the 10 s case timeout, so a missing reply fails with a diagnosis instead of hanging.
@@ -97,9 +110,8 @@ function missingReplies(started: Started[], replies: Graph[]): Error {
   return new Error(`no module-graph reply within ${DUMP_TIMEOUT_MS} ms from: ${names.join(", ")}`);
 }
 
-/** Asks every thread started since the last dump for the modules it has loaded so far. */
-async function dumpGraphs(): Promise<Graph[]> {
-  const started = graph.started.splice(0);
+/** Asks the given threads (by default every one started since the last dump) for their modules. */
+async function dumpGraphs(started = graph.started.splice(0)): Promise<Graph[]> {
   const channel = new BroadcastChannel(graph.channel);
   const replies: Graph[] = [];
   let timer: NodeJS.Timeout | undefined;
@@ -161,5 +173,46 @@ it("migration reader thread does not load the contracts barrel after a real read
     expect(item.files).toContain("packages/infra/src/storage/reconciliation.ts");
   } finally {
     await reader.close();
+  }
+}, 10_000);
+
+// FLAKE-14: a reader posts `ready` before compiling the application and storage graph and
+// loads it in the background, so executor startup does not wait for every reader's graph;
+// the writer still loads it before `ready` to verify the schema (D930).
+const SERVICES = [
+  "packages/infra/src/workers/services.ts",
+  "packages/core/src/application/index.ts",
+];
+
+function loaded(files: string[] | null) {
+  return SERVICES.filter((file) => files?.includes(file));
+}
+
+it("read workers post ready before loading the services module, then load it", async () => {
+  const executor = await SqliteExecutor.create({ filename, readers: 2 });
+  try {
+    const started = [...graph.started];
+    const atReady = (await dumpGraphs([...started])).map((item) => ({
+      writer: item.writer,
+      services: loaded(item.atReady),
+    }));
+    expect(atReady.sort((a, b) => Number(b.writer) - Number(a.writer))).toEqual([
+      { writer: true, services: SERVICES },
+      { writer: false, services: [] },
+      { writer: false, services: [] },
+    ]);
+    await vi.waitFor(
+      async () => {
+        const graphs = await dumpGraphs([...started]);
+        expect(graphs.map((item) => loaded(item.files))).toEqual([SERVICES, SERVICES, SERVICES]);
+      },
+      { timeout: 5_000, interval: 100 },
+    );
+    graph.started.length = 0;
+    await expect(
+      executor.execute("masterData", "companies", [{ limit: 1 }]),
+    ).resolves.toBeDefined();
+  } finally {
+    await executor.close();
   }
 }, 10_000);

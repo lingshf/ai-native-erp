@@ -12,6 +12,7 @@ import { createSqliteStorage } from "../../src/storage/index.ts";
 import { SqliteExecutor, type ExecutorOptions } from "../../src/workers/executor.ts";
 import type { SchedulerEvent } from "../../src/workers/protocol.ts";
 import { createApi } from "../../src/http/index.ts";
+import { swappedLedger, withFailingReaders } from "../support/worker-ledger.ts";
 
 let directory: string;
 let executor: SqliteExecutor;
@@ -39,6 +40,14 @@ beforeEach(async () => {
     testGate: gate.buffer as SharedArrayBuffer,
   });
   await executor.execute("masterData", "initialize", [2026]);
+  // FLAKE-14: readers load their services in the background after `ready`; two concurrent
+  // light reads reach both readers, so the cases below time lane scheduling, not loading.
+  const page = [{ limit: 1 }] as const;
+  await Promise.all([
+    executor.execute("masterData", "companies", page),
+    executor.execute("masterData", "companies", page),
+  ]);
+  events.length = 0;
   api = await createApi({
     environment: { ERP_PORT: "0" },
     allowPortZero: true,
@@ -177,24 +186,48 @@ it("stops every started worker and rethrows the writer's startup error (D930)", 
 });
 
 it("stops every started worker when a Worker constructor throws (D930)", async () => {
-  const fresh = await mkdtemp(join(tmpdir(), "erp-worker-start-"));
-  const filename = join(fresh, "ledger.sqlite");
-  const storage = createSqliteStorage({ filename });
-  await storage.migrate().finally(() => storage.close());
-  // The second read is the first reader's workerData: a function cannot be cloned, so
-  // `new Worker` throws synchronously while the writer and the other reader start.
-  let reads = 0;
-  const started = await createCapturing({
-    get filename() {
-      reads += 1;
-      return reads === 2 ? ((() => filename) as unknown as string) : filename;
-    },
-    readers: 2,
-    testGate: new SharedArrayBuffer(8),
-  });
+  // The first reader's workerData is a function, which cannot be cloned, so `new Worker` throws
+  // synchronously while the writer and the other reader start.
+  const gated = new SharedArrayBuffer(8);
+  const { fresh, options } = await swappedLedger([2], (filename) => () => filename, gated);
+  const started = await createCapturing(options);
   expect(started.error).toMatchObject({ name: "DataCloneError" });
   expect(started.workers).toHaveLength(2);
   expect(started.readyCount).toBe(2);
   expect(started.workers.map((worker) => worker.threadId)).toEqual([-1, -1]);
   await rm(fresh, { recursive: true });
 });
+
+// FLAKE-14 (D952): a reader posts `ready` before its services load, so a load failure reaches
+// the executor as `startup-error` from a ready reader. Only that request may fail.
+it("fails only the request of a reader whose services cannot load, then replaces it", () =>
+  withFailingReaders([2], async (read) => {
+    events.length = 0;
+    const settled = await Promise.allSettled([read(), read(), read()]);
+    expect(settled.map((result) => result.status)).toEqual(["rejected", "fulfilled", "fulfilled"]);
+    expect(settled[0]).toMatchObject({ reason: { code: "STORAGE_FAILURE" } });
+    await vi.waitFor(() =>
+      expect(events.some((event) => event.event === "ready" && event.workerId === 1)).toBe(true),
+    );
+    events.length = 0;
+    await expect(Promise.all([read(), read()])).resolves.toHaveLength(2);
+    const served = events.filter((event) => event.event === "finish").map((e) => e.workerId);
+    expect(served.sort()).toEqual([1, 2]);
+  }));
+
+// During close a failed reader is not restarted: a healthy reader drains the queue, and once no
+// reader is left the queued reads fail, so neither they nor close() can hang.
+it.each([
+  { bad: [2], statuses: ["rejected", "fulfilled", "fulfilled"] },
+  { bad: [2, 3], statuses: ["rejected", "rejected", "rejected"] },
+])("settles queued reads and close() when readers $bad cannot load during close", (cases) =>
+  withFailingReaders(cases.bad, async (read, failing) => {
+    const reads = [read(), read(), read()];
+    const closed = failing.close();
+    const settled = await Promise.allSettled(reads);
+    expect(settled.map((result) => result.status)).toEqual(cases.statuses);
+    for (const result of settled.filter((item) => item.status === "rejected"))
+      expect(result).toMatchObject({ reason: { code: "STORAGE_FAILURE" } });
+    await expect(closed).resolves.toBeUndefined();
+  }),
+);

@@ -73,20 +73,27 @@ export function BalanceFields({ state, t }: Props) {
   );
 }
 
+type PendingFocus = { target: "memo"; row: number } | { target: "add" };
+
 /**
  * Keyboard users keep their place: a new row takes the focus on its memo, and removing a row hands
- * the focus to the table's add button, which is never disabled right after a removal.
+ * the focus to the table's add button, which is never disabled right after a removal. The new row
+ * is awaited by its number (D953): an effect of an earlier commit, run late, must not take it.
  */
 function useFocusAfterChange(table: BankReconciliationTable, count: number) {
-  const pending = useRef<"memo" | "add" | undefined>(undefined);
+  const pending = useRef<PendingFocus | undefined>(undefined);
   const add = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (pending.current === "memo")
+    const next = pending.current;
+    if (next?.target === "memo" && next.row !== count) return;
+    if (next?.target === "memo")
       document.getElementById(`bank-reconciliation-${table}-${count}-memo`)?.focus();
-    if (pending.current === "add") add.current?.focus();
+    if (next?.target === "add") add.current?.focus();
     pending.current = undefined;
   }, [table, count]);
-  return { add, focusNext: (target: "memo" | "add") => (pending.current = target) };
+  const focusNext = (target: PendingFocus["target"]) =>
+    (pending.current = target === "memo" ? { target, row: count + 1 } : { target });
+  return { add, focusNext };
 }
 
 type TableProps = Props & { table: BankReconciliationTable; name: string };
