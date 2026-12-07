@@ -1,4 +1,8 @@
 import type { AiInterpretContext } from "@erp/core/application";
+import {
+  inventoryCountPreviewSchema,
+  inventoryCountSchema,
+} from "@erp/core/contracts/inventory-counts";
 import { fa2Merchandising } from "@erp/core/textbook";
 import { afterEach } from "vitest";
 import { DemoAiAdapter } from "../../src/demo-ai.ts";
@@ -6,7 +10,7 @@ import { aiHttpFixture } from "./ai-http.ts";
 import { copilotPort, recordingPort, type AiCall } from "./ai-intent.ts";
 import { interpretBody } from "./ai-interpret.ts";
 import { trackSqliteConnections } from "./company-db-snapshot.ts";
-import { httpCall } from "./textbook-http.ts";
+import { type Call, httpCall } from "./textbook-http.ts";
 import { setupTradeCompany } from "./textbook-trade.ts";
 import { runTradeSteps } from "./textbook-trade-steps.ts";
 
@@ -59,3 +63,24 @@ export function inventoryInterpretHarness() {
 
 export const sentContext = (adapter: { calls: AiCall[] }) =>
   adapter.calls.at(-1)?.context as Extract<AiInterpretContext, { scope: "inventoryItem" }>;
+
+const COUNTS = "/api/v1/trade/inventory-counts";
+/**
+ * Submits and approves count `countId` on 2026-01-31 over the stocktake routes: NOTEBOOK counted at
+ * 61 of 60, a surplus of 1 at 10.00. Returns the count's id and its assigned number.
+ */
+export async function postNotebookSurplus(call: Call, countId: string) {
+  const line = { product: NOTEBOOK, countedQuantity: "61", surplusCost: "10.00" };
+  const submitted = await call("POST", COUNTS, {
+    company: FA2,
+    countId,
+    countDate: "2026-01-31",
+    note: "",
+    lines: [line],
+  });
+  const approval = { company: FA2, accountingDate: "2026-01-31", acknowledgeSimulated: true };
+  const preview = await call("POST", `${COUNTS}/${countId}/approve/preview`, approval);
+  const { fingerprint } = inventoryCountPreviewSchema.parse(preview);
+  await call("POST", `${COUNTS}/${countId}/approve`, { ...approval, fingerprint });
+  return { countId, number: inventoryCountSchema.parse(submitted).number };
+}

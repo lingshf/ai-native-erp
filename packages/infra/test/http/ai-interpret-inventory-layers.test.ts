@@ -83,3 +83,26 @@ it("sends a null average cost and no layers when the stock is used up (AC3)", as
     exhaustedLayers: 1,
   });
 }, 60_000);
+
+it("keeps per-kind totals past 2^53 micros exact with no stock left (AC3)", async () => {
+  const { target, adapter } = await start();
+  seedLayeredProduct(target.filename, {
+    company: FA2,
+    from: NOTEBOOK,
+    code: "HUGE",
+    open: 0,
+    exhausted: 2,
+    micros: [4_503_599_627_370_497n, 4_503_599_627_370_496n],
+  });
+  await askInterpret(target, inventoryBody("HUGE"));
+  expect(sentContext(adapter)).toMatchObject({
+    balance: { quantity: "0", value: "0.00", averageCost: null },
+    movementsByKind: [
+      { kind: "receipt", count: 2, quantity: "9007199254.740993", value: "3.00" },
+      { kind: "issue", count: 2, quantity: "-9007199254.740993", value: "-3.00" },
+    ],
+    movementCount: 4,
+    layers: [],
+    exhaustedLayers: 2,
+  });
+}, 60_000);

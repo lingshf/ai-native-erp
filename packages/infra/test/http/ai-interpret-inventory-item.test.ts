@@ -6,6 +6,7 @@ import {
   inventoryBody,
   inventoryInterpretHarness,
   NOTEBOOK,
+  postNotebookSurplus,
   sentContext,
 } from "../support/ai-interpret-inventory-http.ts";
 import { expectNoWritesTo } from "../support/company-db-snapshot.ts";
@@ -72,8 +73,9 @@ it("sends FA-2's balance, kinds and layers, and asOf rolls back all but the laye
   });
 }, 60_000);
 
-it("never sends the product, its documents, parties or inventory account (AC4)", async () => {
-  const { target, adapter } = await start("copilot");
+it("never sends the product, its documents, counts, parties or inventory account (AC4)", async () => {
+  const { target, adapter, call } = await start("copilot");
+  const count = await postNotebookSurplus(call, "ai15-ac4-count-q7z");
   const db = new Database(target.filename, { readonly: true });
   const documents = db
     .prepare("SELECT document_id, external_no FROM trade_documents")
@@ -85,7 +87,8 @@ it("never sends the product, its documents, parties or inventory account (AC4)",
   expect(documents.length).toBeGreaterThanOrEqual(3);
   await askInterpret(target, inventoryBody(NOTEBOOK, {}, { teaching: true, language: "en" }));
   const wire = JSON.stringify(adapter.sent());
-  expect(wire).toContain('"movementCount":3');
+  expect(wire).toContain('"movementCount":4');
+  expect(wire).toContain('"kind":"count_surplus"');
   const { product, parties, accountMap } = fa2Merchandising;
   const secrets = [
     product.code,
@@ -94,6 +97,8 @@ it("never sends the product, its documents, parties or inventory account (AC4)",
     accountMap.库存商品,
     "inventoryAccount",
     "Merchandise inventory",
+    count.countId,
+    count.number,
     ...documents,
   ];
   for (const payload of [wire, JSON.stringify(adapter.calls)])

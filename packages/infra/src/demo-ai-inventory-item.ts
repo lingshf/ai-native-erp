@@ -55,6 +55,7 @@ function balanceText(language: DemoLanguage, { asOf, balance, currency }: Invent
 }
 
 function movementsText(language: DemoLanguage, context: InventoryItemContext) {
+  if (context.movementCount === 0) return language === "zh" ? "没有收发。" : " No movements.";
   const items = context.movementsByKind.map((entry) => kindItem(language, entry));
   const listed = demoFitted(items, kindsRoom[language], language === "zh" ? "；" : "; ", language);
   if (language === "zh") return `共 ${context.movementCount} 笔收发：${listed}。`;

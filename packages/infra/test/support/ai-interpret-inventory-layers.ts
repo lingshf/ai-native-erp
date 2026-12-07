@@ -3,7 +3,7 @@ import Database from "better-sqlite3";
 // AI-15 (D995) AC 3 and the AC 10 bench: a stock product cloned from `from` and written straight
 // into the posted ledger, as inventory-page-fixture.ts does — `open` layers with quantity left,
 // received a day apart from 2026-01-01, after `exhausted` layers that one issue each used up.
-// Layer `at` (0-based, in receipt order) holds 1 unit at (at + 1) × 100 minor units. No vitest
+// Layer `at` (0-based, in receipt order) holds 1 unit (or `micros[at]`) at (at + 1) × 100 minor units. No vitest
 // import: the bench runs this under plain Node.
 const unit = 1_000_000;
 
@@ -18,6 +18,8 @@ export interface LayeredProduct {
   readonly code: string;
   readonly open: number;
   readonly exhausted: number;
+  /** Quantity micros of layer `at`; 1 unit when absent. */
+  readonly micros?: readonly bigint[];
 }
 
 function cloneProduct(db: Database.Database, { company, from, code }: LayeredProduct) {
@@ -34,7 +36,7 @@ function cloneProduct(db: Database.Database, { company, from, code }: LayeredPro
 }
 
 export function seedLayeredProduct(filename: string, product: LayeredProduct) {
-  const { company, from, code, open, exhausted } = product;
+  const { company, from, code, open, exhausted, micros = [] } = product;
   const db = new Database(filename);
   try {
     db.transaction(() => {
@@ -56,6 +58,7 @@ export function seedLayeredProduct(filename: string, product: LayeredProduct) {
       for (let at = 0; at < open + exhausted; at++) {
         const day = layerDay(at);
         const cost = (at + 1) * 100;
+        const quantity = micros[at] ?? unit;
         const moved = (kind: string) =>
           move
             .pluck()
@@ -66,12 +69,12 @@ export function seedLayeredProduct(filename: string, product: LayeredProduct) {
               day,
               source.document_id,
               source.line_id,
-              unit,
+              quantity,
               cost,
               source.journal_id,
             ) as number;
         const sequence = moved("receipt");
-        layer.run({ sequence, code, quantity: unit, cost, company });
+        layer.run({ sequence, code, quantity, cost, company });
         if (at >= exhausted) continue;
         moved("issue");
         useUp.run(company, sequence);

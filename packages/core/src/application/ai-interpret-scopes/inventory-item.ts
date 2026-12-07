@@ -68,9 +68,16 @@ export function acceptsInventoryItem({ scope }: AiInterpretRequest): boolean {
 const abs = (value: bigint) => (value < 0n ? -value : value);
 
 /** Signed integer micros as a decimal quantity. */
-function quantityText(micros: number): string {
+function quantityText(micros: number | bigint): string {
   const value = BigInt(micros);
   return value < 0n ? `-${formatMicros(-value)}` : formatMicros(value);
+}
+
+/** Minor units `magnitude` as a decimal with `scale` places, exact past 2^53. */
+function minorText(magnitude: bigint, scale: number, negative: boolean) {
+  const text = magnitude.toString().padStart(scale + 1, "0");
+  const decimal = scale ? `${text.slice(0, -scale)}.${text.slice(-scale)}` : text;
+  return negative ? `-${decimal}` : decimal;
 }
 
 /** Exact in BigInt: a safe value over 1 micro can give an unsafe unit cost. */
@@ -79,9 +86,8 @@ function averageCostText(valueMinor: number, quantityMicros: number, scale: numb
   const numerator = BigInt(valueMinor) * 1_000_000n;
   const denominator = BigInt(quantityMicros);
   const [top, bottom] = [abs(numerator), abs(denominator)];
-  const text = ((top * 2n + bottom) / (bottom * 2n)).toString().padStart(scale + 1, "0");
-  const decimal = scale ? `${text.slice(0, -scale)}.${text.slice(-scale)}` : text;
-  return numerator < 0n !== denominator < 0n ? `-${decimal}` : decimal;
+  const rounded = (top * 2n + bottom) / (bottom * 2n);
+  return minorText(rounded, scale, numerator < 0n !== denominator < 0n);
 }
 
 function balanceSummary(balance: InventoryBalance, scale: number) {
@@ -100,7 +106,12 @@ function kindSummary(kinds: InventoryInterpretFacts["kinds"], scale: number) {
     if (!total) return [];
     const { count, quantityMicros, costMinor } = total;
     return [
-      { kind, count, quantity: quantityText(quantityMicros), value: formatMinor(costMinor, scale) },
+      {
+        kind,
+        count,
+        quantity: quantityText(quantityMicros),
+        value: minorText(abs(costMinor), scale, costMinor < 0n),
+      },
     ];
   });
 }

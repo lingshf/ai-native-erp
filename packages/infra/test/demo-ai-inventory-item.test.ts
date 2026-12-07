@@ -20,11 +20,12 @@ describe("AI-15 inventoryItem demo answer (D995)", () => {
     expect(en.principles).toContain("first in, first out");
   });
 
-  it("says the layers are not rolled back when asOf is set, and no stock has no average", () => {
+  it("says there are no movements, no average with no stock, and layers not rolled back", () => {
     const { zh, en } = demoInventoryItem(context("empty"));
     expect(zh.text).toContain("截至 2026-01-01，结存数量 0，金额 0.00 CNY，没有结存，无平均成本。");
+    expect(zh.text).toContain("无平均成本。没有收发。目前没有剩余成本层。");
     expect(zh.text).toContain("目前没有剩余成本层。成本层是当前状态，没有回溯到该日。");
-    expect(en.text).toContain("no average cost");
+    expect(en.text).toContain("no average cost. No movements. No cost layers are left.");
     expect(en.text).toContain("The layers are current, not rolled back to that day.");
   });
 

@@ -46,7 +46,7 @@ const layerPage =
   "SELECT l.*,m.accounting_date FROM inventory_layers l INDEXED BY inventory_layers_open JOIN inventory_movements m ON m.sequence=l.sequence WHERE l.company_id=? AND l.product_id=? AND l.remaining_quantity_micros>0 AND l.sequence>? ORDER BY l.sequence LIMIT ?";
 // AI-15 (D995): per-kind totals up to a day, never one row per movement. Parameters (company,
 // product, day).
-const kindTotals = `SELECT m.kind,count(*) AS count,sum(${signedQuantity}) AS quantity,sum(${signedCost}) AS value FROM inventory_movements m INDEXED BY inventory_movements_product_date WHERE m.company_id=? AND m.product_id=? AND m.accounting_date<=? GROUP BY m.kind`;
+const kindTotals = `SELECT m.kind,count(*) AS count,CAST(sum(${signedQuantity}) AS TEXT) AS quantity,CAST(sum(${signedCost}) AS TEXT) AS value FROM inventory_movements m INDEXED BY inventory_movements_product_date WHERE m.company_id=? AND m.product_id=? AND m.accounting_date<=? GROUP BY m.kind`;
 // The first open layers (the layer page from its start) beside the product's layer counts, which
 // are found through its movements, since layers are indexed by product only while open. One row
 // even with no open layer. Parameters (company, product, company, product, 0, limit).
@@ -161,8 +161,8 @@ async function interpretFacts(
     kinds: kinds.map((row) => ({
       kind: movementKind(row.kind),
       count: int(row.count),
-      quantityMicros: int(row.quantity),
-      costMinor: int(row.value),
+      quantityMicros: BigInt(str(row.quantity)),
+      costMinor: BigInt(str(row.value)),
     })),
     layers: rows.filter((row) => row.sequence !== null).map(layerRow),
     openLayers: int(counts.open),
