@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { cancelFingerprint, fingerprint, run, world } from "./fx-revaluations-fixtures.ts";
 import {
   address,
@@ -22,6 +22,21 @@ const historyRows = () => rowsOf(t("fx.history"));
 const confirmButton = () =>
   screen.queryByRole("button", { name: t("fx.confirm") }) as HTMLButtonElement | null;
 const cancelDialog = async () => within(await screen.findByRole("dialog"));
+
+/**
+ * FLAKE-17 (D970): leaves the current entry one before the end, as an earlier file's Back can
+ * with isolate: false. A push then drops the forward entry, so `history.length` stays the same;
+ * c6 counts the push itself instead.
+ */
+async function stopBeforeTheEnd() {
+  window.history.pushState(null, "", window.location.href);
+  window.history.pushState(null, "", window.location.href);
+  const landed = new Promise((resolve) => {
+    window.addEventListener("popstate", resolve, { once: true });
+  });
+  window.history.back();
+  await landed;
+}
 
 describe("FX-08c preview and confirm", () => {
   it("c4: items shows ≤ 100 objects, the count and both totals in words; confirm sends the fingerprint", async () => {
@@ -142,16 +157,22 @@ describe("FX-08c history and cancel", () => {
 
 describe("FX-08c address", () => {
   it("c6: the address restores scope and day without previewing; scope pushes; a company switch clears", async () => {
+    await stopBeforeTheEnd();
     const requests = start("?company=DEFAULT&scope=cash&date=2026-07-31");
     await waitFor(() => expect(field<HTMLSelectElement>("fxr-run-scope").value).toBe("cash"));
     expect(field("fxr-run-revaluationDate").value).toBe("2026-07-31");
     await section(t("fx.history"));
     expect(writes(requests, /\/preview$/u)).toHaveLength(0);
 
-    const before = window.history.length;
+    const push = vi.spyOn(window.history, "pushState");
+    const replace = vi.spyOn(window.history, "replaceState");
     change("fxr-run-scope", "items");
     await waitFor(() => expect(address().get("scope")).toBe("items"));
-    expect(window.history.length).toBe(before + 1);
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(replace).not.toHaveBeenCalled();
+    const pushed = new URLSearchParams(String(push.mock.calls[0]?.[2]).split("?")[1]);
+    expect(pushed.get("scope")).toBe("items");
+    expect(pushed.get("date")).toBe("2026-07-31");
     expect(address().get("date")).toBe("2026-07-31");
     await runPreview();
     await waitFor(async () => expect(await previewRows()).toHaveLength(3));
