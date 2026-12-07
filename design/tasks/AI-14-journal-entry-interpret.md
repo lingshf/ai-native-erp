@@ -50,6 +50,7 @@
 - web：`journals/journal-detail.tsx`（只在标题行加按钮与一个 import）；解读文案（只追加）。
 - 新测试文件在 `scripts/test-shard-weights.json` 追加权重（只追加，D821）。
 - 不碰：`App.tsx`、`ui/labels.ts`、凭证录入与起草（`AiPanel`、`company-journals.tsx`）、`ai-interpret.css` 与面板组件、迁移。
+  - 例外（D983，TL 裁定）：`company-journals.tsx` 可把教学偏好 prop 透传给凭证详情，只透传、不加逻辑。
 - 与 FAMA-22、FAMA-23 只共用解读登记、范围枚举、OpenAPI、演示脚本表与解读文案（只追加，后合并者 rebase）。
 
 ## 验收标准
@@ -81,6 +82,8 @@
 | 共用解读面板（路由 17,089 B） | ≤ +400 B（范围标题与发送说明） |
 | `_interpret-button.js`（583 B） | ±0 |
 | 其余路由 | ±0 |
+
+实测与裁定（D983）：首屏满足 D454 四条；不在首屏的三处增量按 D454 接受——`journal-ai-fill` +73 B、懒加载按钮路由 `src/journals/journal-interpret-button.tsx`（新块）800 B、独立 chunk +217 B。
 
 ## 可读性
 

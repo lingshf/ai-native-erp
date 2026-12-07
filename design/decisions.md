@@ -30,17 +30,17 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 
 | 编号 | 类型 | 摘要（仅表行） | 位置 |
 | --- | --- | --- | --- |
-| D1 | 表 | 一个总账模型，结账方式作为公司设置 | [design/reviews/M0.md:35](reviews/M0.md)；[design/roadmap.md:199](roadmap.md)；[design/roadmap.md:219](roadmap.md) |
-| D2 | 表 | Dependabot | [design/reviews/M0.md:36](reviews/M0.md)；[design/roadmap.md:200](roadmap.md)；[design/roadmap.md:220](roadmap.md) |
-| D3 | 表 | 4173 原账套不动 | [design/reviews/M0.md:37](reviews/M0.md)；[design/roadmap.md:201](roadmap.md)；[design/roadmap.md:221](roadmap.md) 等 4 处 |
+| D1 | 表 | 一个总账模型，结账方式作为公司设置 | [design/reviews/M0.md:35](reviews/M0.md)；[design/roadmap.md:202](roadmap.md)；[design/roadmap.md:222](roadmap.md) |
+| D2 | 表 | Dependabot | [design/reviews/M0.md:36](reviews/M0.md)；[design/roadmap.md:203](roadmap.md)；[design/roadmap.md:223](roadmap.md) |
+| D3 | 表 | 4173 原账套不动 | [design/reviews/M0.md:37](reviews/M0.md)；[design/roadmap.md:204](roadmap.md)；[design/roadmap.md:224](roadmap.md) 等 4 处 |
 | D4 | 表 | 存储与迁移版本 | [design/reviews/M0.md:38](reviews/M0.md) |
 | D5 | 表 | 维度组合统一采用 subset 口径：组合未列的维度不限制，必填、禁止仍独立校验 | [design/reviews/M0-decisions.md:11](reviews/M0-decisions.md)；[design/reviews/M0.md:39](reviews/M0.md) |
 | D6 | 表 | 历史反向逐行精确镜像同公司原已过账行，不按当前配置重跑默认或派生 | [design/reviews/M0-decisions.md:12](reviews/M0-decisions.md)；[design/reviews/M0.md:40](reviews/M0.md) |
 | D7 | 表 | 业务事件待转：转入时在写事务内按当前配置重算预览并比对指纹，指纹过期返回冲突，Web 只用原命令重试确认 | [design/reviews/M0-decisions.md:13](reviews/M0-decisions.md)；[design/reviews/M0.md:41](reviews/M0.md) |
 | D8 | 表 | 报表水位为二元组：凭证 MAX(sequence) 与同公司科目 SUM(revision)，两者分别比较，不相加 | [design/reviews/M0-decisions.md:14](reviews/M0-decisions.md)；[design/reviews/M0.md:42](reviews/M0.md) |
-| D9 | 表 | M0-R4 的 Windows `INVALID_SNAPSHOT` 无法复现时怎么结案（开发 5 在 main b0d… | [design/roadmap.md:202](roadmap.md) |
-| D10 | 表 | M2 草案评审第三轮的两项分歧 | [design/roadmap.md:203](roadmap.md)；[docs/tradeoffs.md:39](../docs/tradeoffs.md)；[design/tasks/M2-04-legacy-reconciliation.md:18](tasks/M2-04-legacy-reconciliation.md) |
-| D11 | 条目 |  | [design/reviews/S11.md:53](reviews/S11.md)；[design/reviews/S12.md:67](reviews/S12.md)；[design/reviews/S13.md:67](reviews/S13.md) 等 16 处 |
+| D9 | 表 | M0-R4 的 Windows `INVALID_SNAPSHOT` 无法复现时怎么结案（开发 5 在 main b0d… | [design/roadmap.md:205](roadmap.md) |
+| D10 | 表 | M2 草案评审第三轮的两项分歧 | [design/roadmap.md:206](roadmap.md)；[docs/tradeoffs.md:39](../docs/tradeoffs.md)；[design/tasks/M2-04-legacy-reconciliation.md:18](tasks/M2-04-legacy-reconciliation.md) |
+| D11 | 条目 |  | [design/reviews/S11.md:53](reviews/S11.md)；[design/reviews/S12.md:67](reviews/S12.md)；[design/reviews/S13.md:67](reviews/S13.md) 等 17 处 |
 | D12 | 提及 | | [design/tasks/M0-R2-test-speedup.md](tasks/M0-R2-test-speedup.md) |
 | D13 | 提及 | | [design/reviews/S4-retro.md](reviews/S4-retro.md)；[design/reviews/S4.md](reviews/S4.md)；[design/reviews/S5.md](reviews/S5.md) 等 7 处 |
 | D14 | 无 | | |
@@ -54,12 +54,12 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D22 | 无 | | |
 | D23 | 无 | | |
 | D24 | 无 | | |
-| D25 | 表 | 旧账 AP/AR 控制科目余额迁入后没有未结项，贸易子账与 GL 不一致（M1-R 提出） | [design/roadmap.md:204](roadmap.md)；[docs/tradeoffs.md:40](../docs/tradeoffs.md)；[design/tasks/M2-04-legacy-reconciliation.md:41](tasks/M2-04-legacy-reconciliation.md) |
-| D26 | 表 | M2-04 是否要等 M2-03b 才能交付 | [design/roadmap.md:205](roadmap.md)；[docs/tradeoffs.md:41](../docs/tradeoffs.md)；[design/tasks/M2-03b-legacy-opening-open-items.md:6](tasks/M2-03b-legacy-opening-open-items.md) 等 5 处 |
+| D25 | 表 | 旧账 AP/AR 控制科目余额迁入后没有未结项，贸易子账与 GL 不一致（M1-R 提出） | [design/roadmap.md:207](roadmap.md)；[docs/tradeoffs.md:40](../docs/tradeoffs.md)；[design/tasks/M2-04-legacy-reconciliation.md:41](tasks/M2-04-legacy-reconciliation.md) |
+| D26 | 表 | M2-04 是否要等 M2-03b 才能交付 | [design/roadmap.md:208](roadmap.md)；[docs/tradeoffs.md:41](../docs/tradeoffs.md)；[design/tasks/M2-03b-legacy-opening-open-items.md:6](tasks/M2-03b-legacy-opening-open-items.md) 等 5 处 |
 | D27 | 无 | | |
 | D28 | 无 | | |
 | D29 | 无 | | |
-| D30 | 表 | M2-03b 规范与 M1 模型的六处冲突/空白（不新增迁移） | [design/roadmap.md:206](roadmap.md)；[design/tasks/M2-03b-legacy-opening-open-items.md:8](tasks/M2-03b-legacy-opening-open-items.md)；[design/tasks/M2-03b-legacy-opening-open-items.md:115](tasks/M2-03b-legacy-opening-open-items.md) 等 4 处 |
+| D30 | 表 | M2-03b 规范与 M1 模型的六处冲突/空白（不新增迁移） | [design/roadmap.md:209](roadmap.md)；[design/tasks/M2-03b-legacy-opening-open-items.md:8](tasks/M2-03b-legacy-opening-open-items.md)；[design/tasks/M2-03b-legacy-opening-open-items.md:115](tasks/M2-03b-legacy-opening-open-items.md) 等 4 处 |
 | D31 | 提及 | | [design/tasks/REFAC-31-business-event-compute-split.md](tasks/REFAC-31-business-event-compute-split.md) |
 | D32 | 提及 | | [design/tasks/REFAC-31-business-event-compute-split.md](tasks/REFAC-31-business-event-compute-split.md) |
 | D33 | 无 | | |
@@ -80,7 +80,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D48 | 无 | | |
 | D49 | 无 | | |
 | D50 | 无 | | |
-| D51 | 表 | M1-R3 带核销/调整历史和并发后，账龄、余额和对账报表超出 D18 预算，是否允许新增迁移 | [design/roadmap.md:207](roadmap.md)；[design/roadmap.md:222](roadmap.md) |
+| D51 | 表 | M1-R3 带核销/调整历史和并发后，账龄、余额和对账报表超出 D18 预算，是否允许新增迁移 | [design/roadmap.md:210](roadmap.md)；[design/roadmap.md:225](roadmap.md) |
 | D52 | 无 | | |
 | D53 | 无 | | |
 | D54 | 无 | | |
@@ -119,9 +119,9 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D87 | 无 | | |
 | D88 | 无 | | |
 | D89 | 无 | | |
-| D90 | 条目 |  | [design/roadmap.md:133](roadmap.md) |
+| D90 | 条目 |  | [design/roadmap.md:136](roadmap.md) |
 | D91 | 无 | | |
-| D92 | 条目 |  | [design/roadmap.md:134](roadmap.md) |
+| D92 | 条目 |  | [design/roadmap.md:137](roadmap.md) |
 | D93 | 无 | | |
 | D94 | 无 | | |
 | D95 | 无 | | |
@@ -144,10 +144,10 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D112 | 提及 | | [design/reviews/S5.md](reviews/S5.md)；[design/tasks/README.md](tasks/README.md)；[design/tasks/S5-g-delete-global-element-rules.md](tasks/S5-g-delete-global-element-rules.md) 等 5 处 |
 | D113 | 无 | | |
 | D114 | 无 | | |
-| D115 | 条目 |  | [design/roadmap.md:139](roadmap.md) |
+| D115 | 条目 |  | [design/roadmap.md:142](roadmap.md) |
 | D116 | 条目 |  | [design/tasks/S5-i-grid-table-component-rules.md:35](tasks/S5-i-grid-table-component-rules.md) |
 | D117 | 无 | | |
-| D118 | 条目 |  | [design/roadmap.md:139](roadmap.md) |
+| D118 | 条目 |  | [design/roadmap.md:142](roadmap.md) |
 | D119 | 无 | | |
 | D120 | 无 | | |
 | D121 | 无 | | |
@@ -155,7 +155,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D123 | 无 | | |
 | D124 | 无 | | |
 | D125 | 无 | | |
-| D126 | 条目 |  | [design/roadmap.md:136](roadmap.md) |
+| D126 | 条目 |  | [design/roadmap.md:139](roadmap.md) |
 | D127 | 无 | | |
 | D128 | 无 | | |
 | D129 | 无 | | |
@@ -263,7 +263,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D231 | 无 | | |
 | D232 | 无 | | |
 | D233 | 提及 | | [design/reviews/S8.md](reviews/S8.md)；[design/reviews/S9.md](reviews/S9.md) |
-| D234 | 表 | S7 回顾行动项如何采纳 | [design/roadmap.md:208](roadmap.md)；[design/roadmap.md:140](roadmap.md)；[design/roadmap.md:145](roadmap.md) |
+| D234 | 表 | S7 回顾行动项如何采纳 | [design/roadmap.md:211](roadmap.md)；[design/roadmap.md:143](roadmap.md)；[design/roadmap.md:148](roadmap.md) |
 | D235 | 无 | | |
 | D236 | 无 | | |
 | D237 | 无 | | |
@@ -287,7 +287,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D255 | 表 | Demo | [design/reviews/S8.md:90](reviews/S8.md)；[docs/demo/v0.8.0/run-through.md:69](../docs/demo/v0.8.0/run-through.md) |
 | D256 | 表 | Demo | [design/reviews/S8.md:91](reviews/S8.md)；[docs/demo/v0.8.0/run-through.md:70](../docs/demo/v0.8.0/run-through.md) |
 | D257 | 表 | `cc2aae8` | [docs/demo/v0.8.0/run-through.md:71](../docs/demo/v0.8.0/run-through.md) |
-| D258 | 条目 |  | [design/roadmap.md:173](roadmap.md)；[design/roadmap.md:184](roadmap.md) |
+| D258 | 条目 |  | [design/roadmap.md:176](roadmap.md)；[design/roadmap.md:187](roadmap.md) |
 | D259 | 提及 | | [design/reviews/S8.md](reviews/S8.md) |
 | D260 | 无 | | |
 | D261 | 无 | | |
@@ -367,7 +367,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D335 | 提及 | | [design/reviews/S10.md](reviews/S10.md)；[CHANGELOG.md](../CHANGELOG.md)；[docs/release/README.md](../docs/release/README.md) 等 4 处 |
 | D336 | 提及 | | [design/reviews/S10.md](reviews/S10.md)；[design/tasks/README.md](tasks/README.md)；[design/tasks/S11.md](tasks/S11.md) |
 | D337 | 无 | | |
-| D338 | 表 | S10 回顾行动项如何采纳；S11 第三个开发名额与版本号 | [design/roadmap.md:209](roadmap.md)；[design/roadmap.md:147](roadmap.md)；[design/roadmap.md:187](roadmap.md) 等 5 处 |
+| D338 | 表 | S10 回顾行动项如何采纳；S11 第三个开发名额与版本号 | [design/roadmap.md:212](roadmap.md)；[design/roadmap.md:150](roadmap.md)；[design/roadmap.md:190](roadmap.md) 等 5 处 |
 | D339 | 提及 | | [design/reviews/S10-retro.md](reviews/S10-retro.md)；[design/reviews/S10.md](reviews/S10.md)；[design/reviews/S11.md](reviews/S11.md) 等 9 处 |
 | D340 | 条目 |  | [design/tasks/WEIGHT-01-shard-weight-calibration.md:12](tasks/WEIGHT-01-shard-weight-calibration.md) |
 | D341 | 条目 |  | [design/tasks/WEIGHT-01-shard-weight-calibration.md:22](tasks/WEIGHT-01-shard-weight-calibration.md) |
@@ -429,7 +429,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D397 | 无 | | |
 | D398 | 提及 | | [design/reviews/S11.md](reviews/S11.md)；[design/reviews/S12.md](reviews/S12.md)；[design/tasks/README.md](tasks/README.md) 等 9 处 |
 | D399 | 表 | TINV-07 A7 | [design/reviews/S12.md:161](reviews/S12.md)；[design/reviews/S12.md:74](reviews/S12.md) |
-| D400 | 条目 |  | [design/roadmap.md:146](roadmap.md)；[design/roadmap.md:176](roadmap.md) |
+| D400 | 条目 |  | [design/roadmap.md:149](roadmap.md)；[design/roadmap.md:179](roadmap.md) |
 | D401 | 条目 |  | [design/reviews/S12.md:76](reviews/S12.md) |
 | D402 | 表 | REFAC-01 F4 | [design/reviews/S12.md:162](reviews/S12.md)；[design/reviews/S12.md:77](reviews/S12.md) |
 | D403 | 条目 |  | [design/reviews/S12.md:77](reviews/S12.md) |
@@ -473,7 +473,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D441 | 表 | 上一次失败（准入徽标的正则把可访问名称中的 “trade” 当成原始键）按脚本问题处理，再给一次时段，排在 REFAC-… | [design/tasks/S13.md:386](tasks/S13.md)；[design/reviews/S12.md:81](reviews/S12.md) |
 | D442 | 表 | 浏览器时段独占：本地 node / npm / vitest 只能在自己的修订轮次内运行 | [design/tasks/S13.md:387](tasks/S13.md)；[docs/demo/v0.30.0/run-through.md:62](../docs/demo/v0.30.0/run-through.md)；[docs/demo/v0.30.0/run-through.md:63](../docs/demo/v0.30.0/run-through.md) 等 22 处 |
 | D443 | 表 | M2-05b 例外（方案 A）：允许新增 `packages/infra/test/legacy-opening-bat`… | [design/tasks/S13.md:388](tasks/S13.md)；[design/reviews/S12-retro.md:62](reviews/S12-retro.md)；[design/reviews/S13.md:89](reviews/S13.md) |
-| D444 | 条目 |  | [design/reviews/S12.md:81](reviews/S12.md)；[design/roadmap.md:144](roadmap.md)；[design/tasks/S15.md:48](tasks/S15.md) 等 12 处 |
+| D444 | 条目 |  | [design/reviews/S12.md:81](reviews/S12.md)；[design/roadmap.md:147](roadmap.md)；[design/tasks/S15.md:48](tasks/S15.md) 等 12 处 |
 | D445 | 条目 |  | [design/tasks/README.md:623](tasks/README.md) |
 | D446 | 条目 |  | [design/reviews/S12.md:81](reviews/S12.md)；[design/reviews/S13.md:90](reviews/S13.md) |
 | D447 | 提及 | | [design/tasks/README.md](tasks/README.md)；[design/tasks/S14.md](tasks/S14.md) |
@@ -503,8 +503,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D471 | 表 | DEMO-15 取图推迟，v0.14.0 的 tag 等 DEMO-15 完成 | [design/tasks/S16.md:371](tasks/S16.md)；[design/reviews/S15.md:79](reviews/S15.md) |
 | D472 | 表 | S15 回顾 6 条行动项全部认可 | [design/tasks/S16.md:372](tasks/S16.md)；[design/reviews/S16.md:71](reviews/S16.md)；[design/tasks/S16.md:13](tasks/S16.md) |
 | D473 | 表 | 取代 D472 的 tag 补充：v0.14.0 不在 main 上的任何合并提交打 tag | [design/tasks/S16.md:373](tasks/S16.md)；[design/reviews/S16.md:71](reviews/S16.md)；[design/tasks/S16.md:249](tasks/S16.md) 等 4 处 |
-| D474 | 表 | 接受 SLOT-03 在冲突域外改 `scripts/slot/check-manifest.mjs` 一行：规则表的定… | [design/tasks/S16.md:374](tasks/S16.md)；[design/reviews/S16.md:72](reviews/S16.md)；[design/roadmap.md:191](roadmap.md) |
-| D475 | 表 | 时段端口查询失败（提供程序报错或抛出异常）不算空闲：全量记录每条错误，exit 8，不重试 | [design/tasks/S16.md:375](tasks/S16.md)；[design/reviews/S16.md:73](reviews/S16.md)；[design/roadmap.md:191](roadmap.md) |
+| D474 | 表 | 接受 SLOT-03 在冲突域外改 `scripts/slot/check-manifest.mjs` 一行：规则表的定… | [design/tasks/S16.md:374](tasks/S16.md)；[design/reviews/S16.md:72](reviews/S16.md)；[design/roadmap.md:194](roadmap.md) |
+| D475 | 表 | 时段端口查询失败（提供程序报错或抛出异常）不算空闲：全量记录每条错误，exit 8，不重试 | [design/tasks/S16.md:375](tasks/S16.md)；[design/reviews/S16.md:73](reviews/S16.md)；[design/roadmap.md:194](roadmap.md) |
 | D476 | 表 | REFAC-07 调整页路由“路由新增”JS（屏蔽哈希后的 gzip-9）沿用 D461 上限 **+900 B**，不… | [design/tasks/S17.md:275](tasks/S17.md) |
 | D477 | 表 | 批准：TLIST-01 对存量超长函数 `OrderList`、`InvoiceList` 各给净增 ≤ 6 行的例外（… | [design/tasks/S17.md:276](tasks/S17.md) |
 | D478 | 表 | DEMO-15 真实时段的静默窗口：收到“resume”前，所有会话不启动 node / npm / git / pws… | [design/tasks/S16.md:376](tasks/S16.md)；[design/reviews/S16.md:74](reviews/S16.md) |
@@ -929,7 +929,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D897 | 表 | PERF-AGE-2 按方向 A 实现（TL 确认，不加迁移）：① 合计、账龄与首页的聚合形状在读一次屏障（`once`… | [design/tasks/S38.md:63](tasks/S38.md) |
 | D898 | 表 | AI-12 打包一次性例外（TL 批准方案 A）：bundle-measure run 47394185770（base… | [design/tasks/S38.md:64](tasks/S38.md) |
 | D899 | 表 | FX-14 打包例外（TL 批准）：bundle-measure run 47397365678（base 797db5… | [design/tasks/S38.md:65](tasks/S38.md) |
-| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:66](tasks/S38.md)；[design/tasks/AI-NATIVE-epic.md:596](tasks/AI-NATIVE-epic.md)；[design/tasks/TEMPLATE.md:104](tasks/TEMPLATE.md) |
+| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:66](tasks/S38.md)；[design/tasks/AI-NATIVE-epic.md:599](tasks/AI-NATIVE-epic.md)；[design/tasks/TEMPLATE.md:104](tasks/TEMPLATE.md) |
 | D901 | 表 | S39 目标、顺序与范围：① 教学样例缺口优先，从 FAMA §1 “以后再做”中选不需用户决定、不加迁移、能用现有数据… | [design/tasks/S39.md:94](tasks/S39.md) |
 | D902 | 表 | FAMA-11 间接法：① 不加迁移、不加“非现金”标记，由科目现有现金流量类别推出，规则唯一 | [design/tasks/S39.md:95](tasks/S39.md) |
 | D903 | 表 | FAMA-12 弹性预算与制造费用差异：① 浏览器内纯计算（BigInt），无计算端点、不生成凭证——与本量利不同（本量… | [design/tasks/S39.md:96](tasks/S39.md) |
@@ -937,7 +937,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D905 | 表 | FAMA-11..13 共同规则：样例在 `core/src/textbook/` 各加一个文件并在目录、手算常数与导出… | [design/tasks/S39.md:98](tasks/S39.md) |
 | D906 | 表 | AI-13 付款与收款意图：① 载荷与 AI-02 相同，模型只给方向、往来单位、可选币种、金额与 ≤ 10 个单号 | [design/tasks/S39.md:99](tasks/S39.md) |
 | D907 | 表 | FOCUS-03 焦点规则：发送后焦点到“取消”并给面板 `aria-busy` | [design/tasks/S39.md:100](tasks/S39.md)；[design/tasks/S38.md:36](tasks/S38.md) |
-| D908 | 表 | AI-13 预览正对照（AC2）：交接用新 UUID `paymentId`，所以候选预览与核销页预览不可能整体相等 | [design/tasks/S39.md:101](tasks/S39.md)；[design/tasks/AI-NATIVE-epic.md:622](tasks/AI-NATIVE-epic.md) |
+| D908 | 表 | AI-13 预览正对照（AC2）：交接用新 UUID `paymentId`，所以候选预览与核销页预览不可能整体相等 | [design/tasks/S39.md:101](tasks/S39.md)；[design/tasks/AI-NATIVE-epic.md:625](tasks/AI-NATIVE-epic.md) |
 | D909 | 表 | v0.26.0 Demo 正式跑偏差接受（协调者在正式跑完成之后决定，不是执行前决定）：接受 ① 时段内删除 app 树… | [design/tasks/S38.md:67](tasks/S38.md) |
 | D910 | 表 | FAMA-12 一次性打包额度与零差异措辞：① 新页复用 `management/company-page.tsx` 与… | [design/tasks/S39.md:102](tasks/S39.md) |
 | D911 | 表 | FAMA-12 评审 6196887673 的两处修正：① 输入上限按文本比较，不经 `Number`（`1000000`… | [design/tasks/S39.md:103](tasks/S39.md) |
@@ -969,7 +969,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D937 | 表 | FAMA-17 分步法（MA-8）：① 只做计算器，新路由 `/management/process-costing`，… | [design/tasks/S41.md:61](tasks/S41.md) |
 | D938 | 表 | FAMA-16..17 共同规则：沿用 D924——样例在 `core/src/textbook/` 各加一个文件并只追… | [design/tasks/S41.md:62](tasks/S41.md) |
 | D939 | 表 | FLAKE-12：① 目标是结构性的：在新线程中加载 `workers/entry.ts` 与 `workers/mig`… | [design/tasks/S41.md:63](tasks/S41.md) |
-| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md)；[design/tasks/S43.md:78](tasks/S43.md)；[design/tasks/S44.md:78](tasks/S44.md) |
+| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md)；[design/tasks/S43.md:78](tasks/S43.md)；[design/tasks/S44.md:78](tasks/S44.md) 等 4 处 |
 | D941 | 表 | v0.28.0 Demo 首跑失败与重跑（TL 决定，格式参照 D919）：① 首跑（c72580d，端口 4463，d… | [design/tasks/S40.md:62](tasks/S40.md)；[design/tasks/S40.md:63](tasks/S40.md) |
 | D942 | 表 | #669（FLAKE-12）AC4 改判：① AC4 改为**相对 base 判无回归**——在锁定的 base 与 h… | [design/tasks/S41.md:65](tasks/S41.md) |
 | D943 | 表 | S42 目标、顺序与范围：① 教材缺口优先：FAMA-18 坏账准备（FA-7）排第 1，FAMA-19 特殊订单决策（… | [design/tasks/S42.md:95](tasks/S42.md) |
@@ -1012,3 +1012,17 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D980 | 表 | MA-11 亏损产品是否停产：计算器 `/management/keep-or-drop`，六个固定字段（收入、变动成本… | [design/tasks/S44.md:94](tasks/S44.md) |
 | D981 | 表 | AI-14 已过账凭证解读：新范围 `{kind: "journalEntry", journalId}`，id 用 ``… | [design/tasks/S44.md:95](tasks/S44.md) |
 | D982 | 表 | UI-15 管理会计导航分组：“只读报表”组只留试算表，其后新增 `shell.nav.management`“管理会计… | [design/tasks/S44.md:96](tasks/S44.md) |
+| D983 | 表 | AI-14 实现中的两处例外（TL 裁定，PO 登记）：① `web/src/journals/company-jour`… | [design/tasks/S44.md:97](tasks/S44.md) |
+| D984 | 提及 | | [design/tasks/S45.md](tasks/S45.md) |
+| D985 | 无 | | |
+| D986 | 提及 | | [design/tasks/S45.md](tasks/S45.md) |
+| D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:123](tasks/S45.md) |
+| D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:124](tasks/S45.md) |
+| D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:125](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 4 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:126](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/S45.md:82](tasks/S45.md) |
+| D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，一个通用 `Laz`… | [design/tasks/S45.md:127](tasks/S45.md) |
+| D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:128](tasks/S45.md) |
+| D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:129](tasks/S45.md) |
+| D994 | 表 | FA-10 利润分配与留存收益：计算器 `/profit-appropriation`，八个固定字段（期初未分配利润、本… | [design/tasks/S45.md:130](tasks/S45.md) |
+| D995 | 表 | AI-15 库存台账存货明细解读：新范围 `{kind: "inventoryItem", product, asOf?`… | [design/tasks/S45.md:131](tasks/S45.md) |
+| D996 | 表 | UI-16 应用栏不折行：1440 px 与 1024 px、中英、红绿下，“✦ Ask AI / ✦ 问 AI”单行显… | [design/tasks/S45.md:132](tasks/S45.md) |
