@@ -32,15 +32,18 @@ const valueAt = (inputs: CapitalBudgetInputs, { field, year }: CapitalBudgetIssu
  * field is not yet an error; any other broken field clears the result and shows its issue.
  */
 export function useCapitalBudgeting() {
-  const [inputs, setInputs] = useState<CapitalBudgetInputs>(blankInputs);
   const [params, setParams] = useSearchParams();
-  // FAMA-09 (D880): the deep link `?sample=MA-6` loads the sample once and leaves the address.
+  // FAMA-09 (D880), FLAKE-16 (D962): the deep link `?sample=MA-6` is the first state, as on FA-6
+  // (FLAKE-15), so it is never written over what the user has typed. The effect only takes it out of
+  // the address. Kept in this chunk: a shared hook costs a chunk on every page (bundle budget).
+  const [inputs, setInputs] = useState<CapitalBudgetInputs>(() =>
+    params.get("sample") === "MA-6" ? ma6Inputs : blankInputs,
+  );
   useEffect(() => {
     if (params.get("sample") !== "MA-6") return;
     params.delete("sample");
     setParams(params, { replace: true });
-    setInputs(ma6Inputs);
-  });
+  }, [params, setParams]);
   const calculated = calculateCapitalBudget(inputs);
   const issues = calculated.status === "invalid" ? calculated.issues : [];
   const fieldIssues = new Map(

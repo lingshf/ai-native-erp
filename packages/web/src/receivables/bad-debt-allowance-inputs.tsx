@@ -80,19 +80,24 @@ export function ExistingField({ state, t }: Props) {
   );
 }
 
+type PendingFocus = { target: "label"; row: number } | { target: "add" };
+
 /**
- * Keyboard users keep their place: a new row takes the focus on its name, and removing a row hands
- * the focus to the add button, which is never disabled right after a removal.
+ * Keyboard users keep their place (D953, FLAKE-16): a new row takes the focus on its name, and
+ * removing a row hands the focus to the add button, which is never disabled right after a removal.
+ * A new row is awaited by its number: an effect of an earlier commit, run late, must not take it.
  */
 function useFocusAfterChange(count: number) {
-  const pending = useRef<"label" | "add" | undefined>(undefined);
+  const pending = useRef<PendingFocus | undefined>(undefined);
   const add = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (pending.current === "label") document.getElementById(`bad-debt-${count}-label`)?.focus();
-    if (pending.current === "add") add.current?.focus();
+    const next = pending.current;
+    if (next?.target === "label" && next.row !== count) return;
+    if (next?.target === "label") document.getElementById(`bad-debt-${count}-label`)?.focus();
+    if (next?.target === "add") add.current?.focus();
     pending.current = undefined;
   }, [count]);
-  return { add, focusNext: (target: "label" | "add") => (pending.current = target) };
+  return { add, focusNext: (next: PendingFocus) => (pending.current = next) };
 }
 
 const bucketFields = ["label", "balance", "rate"] as const;
@@ -164,7 +169,7 @@ export function BucketTable({ state, t }: Props) {
                 key={index}
                 {...{ bucket, index, state, t }}
                 onRemove={() => {
-                  focusNext("add");
+                  focusNext({ target: "add" });
                   state.removeBucket(index);
                 }}
               />
@@ -179,7 +184,7 @@ export function BucketTable({ state, t }: Props) {
           className="btn btn-secondary"
           disabled={!state.canAdd}
           onClick={() => {
-            focusNext("label");
+            focusNext({ target: "label", row: count + 1 });
             state.addBucket();
           }}
         >

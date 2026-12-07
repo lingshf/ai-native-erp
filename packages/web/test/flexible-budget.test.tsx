@@ -69,7 +69,8 @@ describe("flexible budget page (FAMA-12)", () => {
     expect(
       screen.getByRole("complementary", { name: zh["flexibleBudget.teachingTitle"] }),
     ).toBeTruthy();
-    expect(window.location.hash).toBe("#/management/flexible-budget");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/management/flexible-budget"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(paths.filter((path) => path.startsWith("/api/v1/ma"))).toEqual([]);
   });

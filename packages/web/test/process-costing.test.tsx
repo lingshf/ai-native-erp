@@ -67,7 +67,8 @@ describe("process costing page: results (FAMA-17)", () => {
     for (const key of ["noJournal", "assumptions", "rounding", "principles"] as const)
       expect(screen.getByText(zh[`processCosting.${key}`])).toBeTruthy();
     expect(screen.getByRole("heading", { name: "会计原理" })).toBeTruthy();
-    expect(window.location.hash).toBe("#/management/process-costing");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/management/process-costing"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

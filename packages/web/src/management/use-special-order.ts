@@ -30,15 +30,18 @@ const blankInputs = Object.fromEntries(
  * an error. Numbers are kept without surrounding spaces.
  */
 export function useSpecialOrder() {
-  const [inputs, setInputs] = useState<SpecialOrderInputs>(blankInputs);
   const [params, setParams] = useSearchParams();
-  // FAMA-09 (D880): the deep link `?sample=MA-9` loads the sample once and leaves the address.
+  // FAMA-09 (D880), FLAKE-16 (D962): the deep link `?sample=MA-9` is the first state, as on FA-6
+  // (FLAKE-15), so it is never written over what the user has typed. The effect only takes it out of
+  // the address. Kept in this chunk: a shared hook costs a chunk on every page (bundle budget).
+  const [inputs, setInputs] = useState<SpecialOrderInputs>(() =>
+    params.get("sample") === "MA-9" ? ma9Inputs : blankInputs,
+  );
   useEffect(() => {
     if (params.get("sample") !== "MA-9") return;
     params.delete("sample");
     setParams(params, { replace: true });
-    setInputs(ma9Inputs);
-  });
+  }, [params, setParams]);
   const calculated = calculateSpecialOrder(inputs);
   const issues = calculated.status === "invalid" ? calculated.issues : [];
   return {

@@ -49,30 +49,35 @@ function issuesBySpot(inputs: BadDebtAllowanceInputs, issues: readonly BadDebtAl
  * runs on the server. Numbers are kept without surrounding spaces, a bucket's name as typed.
  */
 export function useBadDebtAllowance() {
-  const [inputs, setInputs] = useState<BadDebtAllowanceInputs>(blankInputs);
   const [params, setParams] = useSearchParams();
-  // FAMA-09 (D880): the deep link `?sample=FA-7` loads the sample once and leaves the address.
+  // FAMA-09 (D880), FLAKE-16 (D962): the deep link `?sample=FA-7` is the first state, as on FA-6
+  // (FLAKE-15), so it is never written over what the user has typed. The effect only takes it out of
+  // the address. Kept in this chunk: a shared hook costs a chunk on every page (bundle budget).
+  const [inputs, setInputs] = useState<BadDebtAllowanceInputs>(() =>
+    params.get("sample") === "FA-7" ? fa7Inputs : blankInputs,
+  );
   useEffect(() => {
     if (params.get("sample") !== "FA-7") return;
     params.delete("sample");
     setParams(params, { replace: true });
-    setInputs(fa7Inputs);
-  });
-  const setBuckets = (buckets: readonly BadDebtBucket[]) => setInputs({ ...inputs, buckets });
+  }, [params, setParams]);
+  const setBuckets = (change: (buckets: readonly BadDebtBucket[]) => readonly BadDebtBucket[]) =>
+    setInputs((current) => ({ ...current, buckets: change(current.buckets) }));
   const calculated = calculateBadDebtAllowance(inputs);
   return {
     inputs,
-    setExisting: (value: string) => setInputs({ ...inputs, existingAllowance: value.trim() }),
+    setExisting: (value: string) =>
+      setInputs((current) => ({ ...current, existingAllowance: value.trim() })),
     setBucket: (index: number, field: keyof BadDebtBucket, value: string) =>
-      setBuckets(
-        inputs.buckets.map((bucket, at) =>
+      setBuckets((buckets) =>
+        buckets.map((bucket, at) =>
           at === index ? { ...bucket, [field]: field === "label" ? value : value.trim() } : bucket,
         ),
       ),
     canAdd: inputs.buckets.length < BAD_DEBT_ALLOWANCE_MAX_BUCKETS,
-    addBucket: () => setBuckets([...inputs.buckets, blankBucket]),
+    addBucket: () => setBuckets((buckets) => [...buckets, blankBucket]),
     removeBucket: (index: number) =>
-      setBuckets(inputs.buckets.filter((_bucket, at) => at !== index)),
+      setBuckets((buckets) => buckets.filter((_bucket, at) => at !== index)),
     loadSample: () => setInputs(fa7Inputs),
     issues: issuesBySpot(inputs, calculated.status === "invalid" ? calculated.issues : []),
     result: calculated.status === "value" ? calculated : undefined,

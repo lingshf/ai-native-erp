@@ -43,12 +43,13 @@ export function CvpInputsCard({
     calculate(ma1Inputs);
   }
   const [params, setParams] = useSearchParams();
-  // FAMA-09 (D880): `?sample=MA-1` works as in variance-inputs.tsx (kept per chunk for the budget).
+  // FAMA-09 (D880), FLAKE-16 (D962): the page starts with the sample, so `?sample=MA-1` only
+  // calculates it, never overwriting typed input. Per chunk: a shared hook costs a chunk (budget).
   useEffect(() => {
     if (params.get("sample") !== "MA-1") return;
     params.delete("sample");
     setParams(params, { replace: true });
-    loadSample();
+    calculate(ma1Inputs);
   });
   return (
     <form className="card cvp-inputs" aria-labelledby="cvp-inputs-title" onSubmit={submit}>
