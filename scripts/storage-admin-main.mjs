@@ -290,7 +290,7 @@ export async function runStorageAdmin(args, { stdout, stderr }) {
       await produceLegacySnapshot(command.source, command.output);
       stdout(JSON.stringify({ status: "ok", action: command.action }));
     } else {
-      const application = await import("@erp/core/application");
+      const application = await import("@erp/core/application/storage");
       StorageFailure = application.StorageError;
       const scope = command.scope ? application.parseScope(command.scope) : undefined;
       const { createSqliteStorage, backupSqlite, restoreSqlite } = await import(

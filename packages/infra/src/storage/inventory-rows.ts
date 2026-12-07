@@ -1,11 +1,11 @@
-import {
-  StorageError,
-  inventoryMovementKinds,
-  type InventoryConsumption,
-  type InventoryLayer,
-  type InventoryMovement,
-  type InventoryMovementKind,
+import type {
+  InventoryConsumption,
+  InventoryLayer,
+  InventoryMovement,
+  InventoryMovementKind,
 } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
+import { inventoryMovementKinds } from "@erp/core/application/trade-inventory-repository";
 import { int, str } from "./trade-document-rows.ts";
 import type { Row } from "./types.ts";
 

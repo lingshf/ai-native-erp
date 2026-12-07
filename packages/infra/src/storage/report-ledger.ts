@@ -1,4 +1,4 @@
-import { DomainError } from "@erp/core/application";
+import { DomainError } from "@erp/core/domain";
 import {
   reportMinor,
   checkedReportSnapshot,

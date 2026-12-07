@@ -5,21 +5,36 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-import { test } from "vitest";
+import { afterAll, beforeAll, describe, test } from "vitest";
 import { backupSqlite, createSqliteStorage } from "../src/storage/index.ts";
 import { legacyFixture, captureDirectory, openingItemsFile } from "./support/legacy-fixture.mjs";
 
 const root = resolve(import.meta.dirname, "..", "..", "..");
 const script = resolve(root, "scripts", "storage-admin.mjs");
+const CLI_TIMEOUT_MS = 15_000;
 function run(args, preload = []) {
   const result = spawnSync(process.execPath, [...preload, script, ...args], {
     cwd: root,
     encoding: "utf8",
-    timeout: 15_000,
+    timeout: CLI_TIMEOUT_MS,
   });
   assert.ifError(result.error);
   return result;
 }
+const decisionsWithoutDrafts = [
+  "--drafts",
+  "skip",
+  "--receipts",
+  "archive-only",
+  "--source-events",
+  "archive-only",
+  "--transfer-queue",
+  "archive-only",
+  "--seals",
+  "archive-only",
+  "--audit",
+  "archive-only",
+];
 function fixture(t) {
   const directory = mkdtempSync(resolve(tmpdir(), "erp-storage-cli-"));
   t.onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
@@ -37,126 +52,104 @@ test("legacy-import refuses a corrupt snapshot before creating a target", (t) =>
     f.target,
     "--target",
     target,
-    "--drafts",
-    "skip",
-    "--receipts",
-    "archive-only",
-    "--source-events",
-    "archive-only",
-    "--transfer-queue",
-    "archive-only",
-    "--seals",
-    "archive-only",
-    "--audit",
-    "archive-only",
+    ...decisionsWithoutDrafts,
   ]);
   assert.equal(result.status, 1);
   assert.equal(JSON.parse(result.stderr).error.code, "INVALID_SNAPSHOT");
   assert.equal(readdirSync(f.directory).includes("refused.sqlite"), false);
   assert.deepEqual(captureDirectory(f.target, { mtime: true }), before);
 });
-test("legacy-import CLI requires six explicit decisions, imports only a new target and leaves source snapshots untouched", (t) => {
-  const f = legacyFixture(t),
-    target = resolve(f.directory, "target.sqlite");
-  const options = ["legacy-import", "--snapshot-dir", f.target, "--target", target];
-  const explicit = [
-    "--drafts",
-    "skip",
-    "--receipts",
-    "archive-only",
-    "--source-events",
-    "archive-only",
-    "--transfer-queue",
-    "archive-only",
-    "--seals",
-    "archive-only",
-    "--audit",
-    "archive-only",
-  ];
+// Each legacy-import spawn cold-loads the whole application layer, so the cases below spawn it
+// once per test; the import and its repeat share one target in order (D973).
+test("legacy-import CLI requires six explicit decisions and leaves source snapshots untouched", (t) => {
+  const f = legacyFixture(t);
   const before = captureDirectory(f.target, { mtime: true });
-  const missing = run(options);
+  const target = resolve(f.directory, "target.sqlite");
+  const missing = run(["legacy-import", "--snapshot-dir", f.target, "--target", target]);
   assert.equal(missing.status, 1);
   assert.equal(JSON.parse(missing.stderr).error.code, "INVALID_INPUT");
-  const opening = resolve(f.directory, "opening-items.json");
-  writeFileSync(opening, openingItemsFile().bytes);
-  explicit.push("--opening-items", opening);
-  const imported = run([...options, ...explicit]);
-  assert.equal(imported.status, 0, imported.stderr);
-  assert.equal(JSON.parse(imported.stdout).status, "imported");
-  const check = new DatabaseSync(target, { readOnly: true });
-  try {
-    assert.equal(check.prepare("SELECT count(*) n FROM journal_drafts").get().n, 0);
-    assert.equal(
-      check.prepare("SELECT count(*) n FROM legacy_refs WHERE object_type='journals'").get().n,
-      3,
-    );
-  } finally {
-    check.close();
-  }
-  const bytes = readFileSync(target);
-  const repeated = run([...options, ...explicit]);
-  assert.equal(repeated.status, 1);
-  assert.equal(JSON.parse(repeated.stderr).error.code, "CONFLICT");
-  assert.deepEqual(readFileSync(target), bytes);
   assert.deepEqual(captureDirectory(f.target, { mtime: true }), before);
 });
-test("legacy-import CLI requires a readable opening-items file when AP/AR controls are in scope", (t) => {
-  const f = legacyFixture(t),
+describe("legacy-import CLI imports only a new target and leaves source snapshots untouched", {
+  sequential: true,
+}, () => {
+  const cleanups: (() => void)[] = [];
+  let f: ReturnType<typeof legacyFixture>;
+  let before: ReturnType<typeof captureDirectory>;
+  let importArgs: string[];
+  let target: string;
+  beforeAll(() => {
+    f = legacyFixture({ onTestFinished: (cleanup) => cleanups.push(cleanup) });
+    before = captureDirectory(f.target, { mtime: true });
     target = resolve(f.directory, "target.sqlite");
+    const opening = resolve(f.directory, "opening-items.json");
+    writeFileSync(opening, openingItemsFile().bytes);
+    importArgs = [
+      ...["legacy-import", "--snapshot-dir", f.target, "--target", target],
+      ...[...decisionsWithoutDrafts, "--opening-items", opening],
+    ];
+  });
+  afterAll(() => {
+    for (const cleanup of cleanups.reverse()) cleanup();
+  });
+  test("imports a new target with the explicit decisions", () => {
+    const imported = run(importArgs);
+    assert.equal(imported.status, 0, imported.stderr);
+    assert.equal(JSON.parse(imported.stdout).status, "imported");
+    const check = new DatabaseSync(target, { readOnly: true });
+    try {
+      assert.equal(check.prepare("SELECT count(*) n FROM journal_drafts").get().n, 0);
+      assert.equal(
+        check.prepare("SELECT count(*) n FROM legacy_refs WHERE object_type='journals'").get().n,
+        3,
+      );
+    } finally {
+      check.close();
+    }
+  });
+  test("refuses to import again into the existing target", () => {
+    const bytes = readFileSync(target);
+    const repeated = run(importArgs);
+    assert.equal(repeated.status, 1);
+    assert.equal(JSON.parse(repeated.stderr).error.code, "CONFLICT");
+    assert.deepEqual(readFileSync(target), bytes);
+    assert.deepEqual(captureDirectory(f.target, { mtime: true }), before);
+  });
+});
+/** A target path and every option except the opening-items file, with AP/AR controls in scope. */
+function importWithoutOpening(t) {
+  const f = legacyFixture(t);
+  const target = resolve(f.directory, "target.sqlite");
   const options = [
-    "legacy-import",
-    "--snapshot-dir",
-    f.target,
-    "--target",
-    target,
-    "--drafts",
-    "skip",
-    "--receipts",
-    "archive-only",
-    "--source-events",
-    "archive-only",
-    "--transfer-queue",
-    "archive-only",
-    "--seals",
-    "archive-only",
-    "--audit",
-    "archive-only",
+    ...["legacy-import", "--snapshot-dir", f.target, "--target", target],
+    ...decisionsWithoutDrafts,
   ];
+  const assertNoTarget = () =>
+    assert.equal(readdirSync(f.directory).includes("target.sqlite"), false);
+  return { f, options, assertNoTarget };
+}
+test("legacy-import CLI requires an opening-items file when AP/AR controls are in scope", (t) => {
+  const { options, assertNoTarget } = importWithoutOpening(t);
   const withoutOpening = run(options);
   assert.equal(withoutOpening.status, 1);
   const refused = JSON.parse(withoutOpening.stderr).error;
   assert.equal(refused.code, "INVALID_INPUT");
   assert.match(refused.message, /rule 1/u);
+  assertNoTarget();
+});
+test("legacy-import CLI requires a readable opening-items file when AP/AR controls are in scope", (t) => {
+  const { f, options, assertNoTarget } = importWithoutOpening(t);
   const absentFile = run([...options, "--opening-items", resolve(f.directory, "absent.json")]);
   assert.equal(absentFile.status, 1);
   assert.equal(JSON.parse(absentFile.stderr).error.code, "INVALID_INPUT");
-  assert.equal(readdirSync(f.directory).includes("target.sqlite"), false);
+  assertNoTarget();
 });
-test("legacy-import CLI reports an existing but unreadable opening-items file as INVALID_INPUT", (t) => {
-  const f = legacyFixture(t),
-    target = resolve(f.directory, "target.sqlite");
-  const options = [
-    "legacy-import",
-    "--snapshot-dir",
-    f.target,
-    "--target",
-    target,
-    "--drafts",
-    "skip",
-    "--receipts",
-    "archive-only",
-    "--source-events",
-    "archive-only",
-    "--transfer-queue",
-    "archive-only",
-    "--seals",
-    "archive-only",
-    "--audit",
-    "archive-only",
-  ];
-  const denied = resolve(f.directory, "denied.json");
-  writeFileSync(denied, openingItemsFile().bytes);
-  for (const code of ["EACCES", "EPERM"]) {
+test.for(["EACCES", "EPERM"])(
+  "legacy-import CLI reports an existing but unreadable (%s) opening-items file as INVALID_INPUT",
+  (code, t) => {
+    const { f, options, assertNoTarget } = importWithoutOpening(t);
+    const denied = resolve(f.directory, "denied.json");
+    writeFileSync(denied, openingItemsFile().bytes);
     const preload = resolve(f.directory, `deny-${code}.mjs`);
     writeFileSync(
       preload,
@@ -177,9 +170,9 @@ syncBuiltinESMExports();
     );
     assert.equal(unreadable.status, 1, unreadable.stderr);
     assert.equal(JSON.parse(unreadable.stderr).error.code, "INVALID_INPUT");
-  }
-  assert.equal(readdirSync(f.directory).includes("target.sqlite"), false);
-});
+    assertNoTarget();
+  },
+);
 
 test("storage CLI help and invalid configuration never choose an implicit target", (t) => {
   const directory = fixture(t);

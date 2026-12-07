@@ -1,4 +1,5 @@
-import { canonicalJson, type BusinessRepository } from "@erp/core/application";
+import type { BusinessRepository } from "@erp/core/application";
+import { canonicalJson } from "@erp/core/application/storage";
 import type { Connection } from "./types.ts";
 export function businessAuditLog(db: Connection): Pick<BusinessRepository, "businessAudit"> {
   return {

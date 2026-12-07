@@ -1,4 +1,5 @@
-import { StorageError, type DimensionRepository } from "@erp/core/application";
+import type { DimensionRepository } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import { dimensionConfigSchema } from "@erp/core/contracts/dimensions";
 import type { DimensionConfig } from "@erp/core/domain";
 import type { Connection, Row } from "./types.ts";

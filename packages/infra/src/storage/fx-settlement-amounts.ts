@@ -1,13 +1,13 @@
 // FX-06 (fx design §6.2–§6.6, §13.3): foreign settlements and actions read their items' H and U
 // as of a cutoff through the FX-04 readers, read a source's own rows back for reversal mirrors, and
 // write their side-table rows through the FX-04 writers in foreign-key order.
-import {
-  FxError,
-  type FxActionRows,
-  type FxSettlementRepository,
-  type FxSettlementRows,
-  type FxUnrealizedRow,
+import type {
+  FxActionRows,
+  FxSettlementRepository,
+  FxSettlementRows,
+  FxUnrealizedRow,
 } from "@erp/core/application";
+import { FxError } from "@erp/core/application/fx-errors";
 import {
   insertFxActionItemAmounts,
   insertFxSettlementAmounts,

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, parse, resolve, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { StorageError } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import { snapshotError, snapshotStat } from "@erp/infra/legacy-teaching";
 import { legacyEnterpriseIntegrity } from "./legacy-enterprise-integrity.mjs";
 

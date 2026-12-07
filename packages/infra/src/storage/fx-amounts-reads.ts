@@ -3,7 +3,7 @@
 // foreign items (behind a CASE on the company's accounting currency). FX-12: U at a cutoff is the
 // item's U balance less the U entries dated after the cutoff, which the statement sums per item
 // once (`fxLaterUnrealizedCte`) from a range of the entries' date-first key.
-import { FxError } from "@erp/core/application";
+import { FxError } from "@erp/core/application/fx-errors";
 import type { TradeReportScope } from "@erp/core/domain";
 import type { FxRateSnapshot } from "./fx-amounts.ts";
 import type { Connection, Row } from "./types.ts";

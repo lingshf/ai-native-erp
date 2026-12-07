@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import Database from "better-sqlite3";
-import { test } from "vitest";
+import { test, type TestContext } from "vitest";
 import { LegacyImportSnapshot, type ImportChoices } from "../src/legacy/import-plan.ts";
 import {
   checkLegacyReconciliation,
@@ -125,6 +126,8 @@ async function fixture(
   );
   return { ...f, snapshotReader: snapshot, targetFile: target, confirmation, report };
 }
+// The lease probe runs inside the synchronous afterRead hook, so it keeps a spawnSync deadline.
+const LEASE_PROBE_TIMEOUT_MS = 3000;
 async function storageAdmin(args: string[]) {
   const stdout: string[] = [],
     stderr: string[] = [];
@@ -132,6 +135,17 @@ async function storageAdmin(args: string[]) {
     stdout: (line: string) => stdout.push(`${line}\n`),
     stderr: (line: string) => stderr.push(`${line}\n`),
   });
+  return { status, stdout: stdout.join(""), stderr: stderr.join("") };
+}
+/** Spawns the real storage-admin CLI; only the test timeout bounds its cold start (D973). */
+async function storageAdminProcess(t: TestContext, args: string[]) {
+  const child = spawn(process.execPath, [resolve("scripts", "storage-admin.mjs"), ...args]);
+  t.onTestFinished(() => child.kill());
+  const stdout: string[] = [],
+    stderr: string[] = [];
+  child.stdout.setEncoding("utf8").on("data", (chunk: string) => stdout.push(chunk));
+  child.stderr.setEncoding("utf8").on("data", (chunk: string) => stderr.push(chunk));
+  const [status] = await once(child, "close");
   return { status, stdout: stdout.join(""), stderr: stderr.join("") };
 }
 function state(target: string) {
@@ -335,7 +349,7 @@ test("confirmation excludes another process's business admission and rejects a c
         catch(error) { if(error.code!=='BUSY') throw error; }
       `,
             ],
-            { encoding: "utf8", timeout: 3000 },
+            { encoding: "utf8", timeout: LEASE_PROBE_TIMEOUT_MS },
           );
           assert.ifError(child.error);
           assert.equal(child.status, 0, child.stderr);
@@ -388,23 +402,14 @@ test.for(["check", "confirm"] as const)(
   "CLI explicit %s preserves the verdict and exit status",
   async (action, t) => {
     const f = await fixture(t);
-    const args = [
-      resolve("scripts", "storage-admin.mjs"),
+    const result = await storageAdminProcess(t, [
       "legacy-reconcile",
       "--snapshot-dir",
       f.target,
       "--target",
       f.targetFile,
-    ];
-    const result = spawnSync(
-      process.execPath,
-      [...args, ...(action === "check" ? ["--check"] : ["--confirm", f.confirmation])],
-      {
-        encoding: "utf8",
-        timeout: 3000,
-      },
-    );
-    assert.ifError(result.error);
+      ...(action === "check" ? ["--check"] : ["--confirm", f.confirmation]),
+    ]);
     assert.equal(result.status, action === "check" ? 1 : 0, result.stderr);
     assert.equal(JSON.parse(result.stdout).verdict, action === "check" ? "pending" : "pass");
   },
@@ -522,21 +527,15 @@ test("CLI opening gate exits nonzero: LEGACY 100 / confirm", async (t) => {
     controlAmounts: [100],
     withoutOpening: true,
   });
-  const result = spawnSync(
-    process.execPath,
-    [
-      resolve("scripts", "storage-admin.mjs"),
-      "legacy-reconcile",
-      "--snapshot-dir",
-      f.target,
-      "--target",
-      f.targetFile,
-      "--confirm",
-      f.confirmation,
-    ],
-    { encoding: "utf8", timeout: 3000 },
-  );
-  assert.ifError(result.error);
+  const result = await storageAdminProcess(t, [
+    "legacy-reconcile",
+    "--snapshot-dir",
+    f.target,
+    "--target",
+    f.targetFile,
+    "--confirm",
+    f.confirmation,
+  ]);
   assert.equal(result.status, 1, result.stderr);
   assert.equal(JSON.parse(result.stdout).verdict, "blocked");
   assert.equal(state(f.targetFile).run.status, "imported");

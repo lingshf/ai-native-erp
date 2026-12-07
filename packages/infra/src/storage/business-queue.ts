@@ -1,4 +1,5 @@
-import { StorageError, type BusinessRepository, type QueueSummary } from "@erp/core/application";
+import type { BusinessRepository, QueueSummary } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import {
   queueSummarySchema,
   transferQueueSchema,

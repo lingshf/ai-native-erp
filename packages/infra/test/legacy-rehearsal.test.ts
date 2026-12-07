@@ -15,7 +15,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { test } from "vitest";
+import { afterAll, beforeAll, describe, test } from "vitest";
 import { captureDirectory, legacyFixture, openingItemsFile } from "./support/legacy-fixture.mjs";
 
 const root = resolve(import.meta.dirname, "..", "..", "..");
@@ -156,44 +156,84 @@ function assertCheckBeforeConfirmationIsReadOnly(rehearsal) {
   assert.equal(runStatus(rehearsal.target), "imported");
 }
 
-function rehearse(rehearsal) {
-  const { snapshot, target } = rehearsal;
-  const untouched = captureDirectory(rehearsal.fixture.directory, { mtime: true });
-  const listed = succeeded(storageAdmin("legacy-import", "--snapshot-dir", snapshot, "--dry-run"));
-  assert.equal(listed.choices.length, 6);
-  assert.equal(
-    succeeded(storageAdmin("legacy-import", "--snapshot-dir", snapshot, "--dry-run", ...decisionC))
-      .executable,
-    true,
-  );
-  assert.equal(succeeded(importTarget(rehearsal)).status, "imported");
-  assertCheckBeforeConfirmationIsReadOnly(rehearsal);
-  writeConfirmation(rehearsal);
-  assert.equal(
-    succeeded(reconcile(rehearsal, "--confirm", rehearsal.confirmation)).verdict,
-    "pass",
-  );
-  assert.equal(runStatus(target), "reconciled");
-  succeeded(storageAdmin("backup", target, rehearsal.backup));
-  succeeded(storageAdmin("verify", "--provider", "sqlite", "--file", rehearsal.backup));
-  const checked = succeeded(reconcile(rehearsal, "--check"));
-  assert.equal(checked.verdict, "pass");
-  assertTradeSubledgerBalanced(checked);
-  assert.deepEqual(captureDirectory(rehearsal.fixture.directory, { mtime: true }), untouched);
-  const targetCompanies = readTarget(target, (db) =>
+function assertTargetMatchesSnapshot(rehearsal) {
+  const targetCompanies = readTarget(rehearsal.target, (db) =>
     db.prepare("SELECT company_id FROM companies ORDER BY company_id").all(),
   ).map((row) => String(row.company_id));
-  assert.deepEqual(targetCompanies, snapshotCompanies(snapshot));
+  assert.deepEqual(targetCompanies, snapshotCompanies(rehearsal.snapshot));
 }
 
-test.skipIf(realSnapshotCapture)(
+/**
+ * One test per runbook step, sharing one target in order, so each CLI cold start has the whole
+ * test timeout instead of eight starts sharing one (D973). Run the group as a whole: a failed
+ * step usually makes later ones fail too, and filtering to one step does not run its prerequisites.
+ */
+function describeRehearsal(name: string, skip: boolean, options = {}) {
+  describe.skipIf(skip)(name, { sequential: true }, () => {
+    const cleanups: (() => void)[] = [];
+    let rehearsal: ReturnType<typeof rehearsalFixture>;
+    let untouched: ReturnType<typeof captureDirectory>;
+    beforeAll(() => {
+      rehearsal = rehearsalFixture(
+        { onTestFinished: (cleanup) => cleanups.push(cleanup) },
+        options,
+      );
+      untouched = captureDirectory(rehearsal.fixture.directory, { mtime: true });
+    });
+    afterAll(() => {
+      for (const cleanup of cleanups.reverse()) cleanup();
+    });
+    const dryRun = (...decisions: string[]) =>
+      storageAdmin(
+        "legacy-import",
+        "--snapshot-dir",
+        rehearsal.snapshot,
+        "--dry-run",
+        ...decisions,
+      );
+    test("J2 dry-run lists the six import choices", () => {
+      assert.equal(succeeded(dryRun()).choices.length, 6);
+    });
+    test("J2 dry-run with decision C is executable", () => {
+      assert.equal(succeeded(dryRun(...decisionC)).executable, true);
+    });
+    test("J3 import", () => {
+      assert.equal(succeeded(importTarget(rehearsal)).status, "imported");
+    });
+    test("J4b check before confirmation is read-only", () => {
+      assertCheckBeforeConfirmationIsReadOnly(rehearsal);
+    });
+    test("J4b confirm the saved known differences", () => {
+      writeConfirmation(rehearsal);
+      const confirmed = reconcile(rehearsal, "--confirm", rehearsal.confirmation);
+      assert.equal(succeeded(confirmed).verdict, "pass");
+      assert.equal(runStatus(rehearsal.target), "reconciled");
+    });
+    test("backup", () => {
+      succeeded(storageAdmin("backup", rehearsal.target, rehearsal.backup));
+    });
+    test("verify the backup", () => {
+      succeeded(storageAdmin("verify", "--provider", "sqlite", "--file", rehearsal.backup));
+    });
+    test("check passes, sources untouched, every snapshot company imported", () => {
+      const checked = succeeded(reconcile(rehearsal, "--check"));
+      assert.equal(checked.verdict, "pass");
+      assertTradeSubledgerBalanced(checked);
+      assert.deepEqual(captureDirectory(rehearsal.fixture.directory, { mtime: true }), untouched);
+      assertTargetMatchesSnapshot(rehearsal);
+    });
+  });
+}
+
+describeRehearsal(
   "J2/J3/J4b rehearsal from a fictional snapshot: dry-run, import, check, confirm, backup, verify, check",
-  (t) => rehearse(rehearsalFixture(t)),
+  realSnapshotCapture,
 );
 
-test.skipIf(!realSnapshotCapture)(
+describeRehearsal(
   "J2/J3/J4b/J5 rehearsal from a real Windows legacy-snapshot of fictional ledgers",
-  (t) => rehearse(rehearsalFixture(t, { captureWithCli: true })),
+  !realSnapshotCapture,
+  { captureWithCli: true },
 );
 
 test("J4a an opening-items total that differs from the control balance leaves no usable target", (t) => {

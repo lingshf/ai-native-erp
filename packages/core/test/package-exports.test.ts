@@ -2,8 +2,10 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as application from "@erp/core/application";
+import * as fxErrors from "@erp/core/application/fx-errors";
 import * as inventoryCounts from "@erp/core/application/inventory-counts";
 import * as applicationStorage from "@erp/core/application/storage";
+import * as tradeInventoryRepository from "@erp/core/application/trade-inventory-repository";
 import * as contracts from "@erp/core/contracts";
 import * as contractsMasterData from "@erp/core/contracts/master-data";
 import * as contractsMigration from "@erp/core/contracts/migration";
@@ -77,6 +79,8 @@ const reachesBarrel = (url: URL, seen = new Set<string>()): boolean => {
 
 test("narrow subpaths resolve to the same modules the barrels re-export", () => {
   assert.equal(applicationStorage.StorageError, application.StorageError);
+  assert.equal(fxErrors.FxError, application.FxError);
+  assert.equal(tradeInventoryRepository.inventoryMovementKinds, application.inventoryMovementKinds);
   assert.equal(contractsMigration.migrationReportSchema, contracts.migrationReportSchema);
   assert.equal(contractsMigration.migrationStatusSchema, contracts.migrationStatusSchema);
   assert.equal(contractsMasterData.accountFieldsSchema, contracts.accountFieldsSchema);
@@ -85,6 +89,11 @@ test("narrow subpaths resolve to the same modules the barrels re-export", () => 
 });
 
 const inventoryCountsTarget = "./src/application/inventory-counts.ts";
+// LEGACY-LOAD-01 (D986): value imports that let CLI cold starts skip the application barrel.
+const coldStartSubpaths = {
+  "./application/fx-errors": "./src/application/fx-errors.ts",
+  "./application/trade-inventory-repository": "./src/application/trade-inventory-repository.ts",
+};
 
 test("only the exact subpaths are added and the narrow ones import nothing beyond zod", () => {
   const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -94,6 +103,7 @@ test("only the exact subpaths are added and the narrow ones import nothing beyon
     "./contracts": "./src/contracts/index.ts",
     ...subpaths,
     "./application/inventory-counts": inventoryCountsTarget,
+    ...coldStartSubpaths,
     ...contractSubpaths,
     "./textbook": "./src/textbook/index.ts",
   });
@@ -112,7 +122,19 @@ test("only the exact subpaths are added and the narrow ones import nothing beyon
 /** INV-17a AC12 (D803 item 1): the entry and every module it reaches by relative imports. */
 test("the inventory-counts subpath reaches neither a barrel nor a contracts module", () => {
   assert.equal(typeof inventoryCounts.InventoryCountService, "function");
-  const pending = [new URL(`../${inventoryCountsTarget}`, import.meta.url)];
+  assert.ok(reachedWithoutBarrel(inventoryCountsTarget) > 1);
+});
+
+test.for(Object.entries(coldStartSubpaths))(
+  "the %s subpath reaches neither a barrel nor a contracts module",
+  ([, target]) => {
+    assert.ok(reachedWithoutBarrel(target) >= 1);
+  },
+);
+
+/** Walks `target` and every module it reaches by relative imports; returns how many it saw. */
+function reachedWithoutBarrel(target: string) {
+  const pending = [new URL(`../${target}`, import.meta.url)];
   const seen = new Set<string>();
   for (let file = pending.pop(); file; file = pending.pop()) {
     if (seen.has(file.href)) continue;
@@ -127,8 +149,8 @@ test("the inventory-counts subpath reaches neither a barrel nor a contracts modu
       if (specifier.startsWith(".")) pending.push(new URL(specifier, file));
     }
   }
-  assert.ok(seen.size > 1);
-});
+  return seen.size;
+}
 
 /** Static `from` clauses, side-effect `import "x"` and literal dynamic `import("x")`. */
 function specifiersOf(source: string) {
