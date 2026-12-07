@@ -397,10 +397,10 @@ describe("UI-14 sidebar navigation groups", () => {
         "shell.badDebt",
       ],
     ],
+    ["reports.group", ["reports.trial"]],
     [
-      "reports.group",
+      "shell.nav.management",
       [
-        "reports.trial",
         "shell.cvp",
         "shell.budget",
         "shell.segments",
