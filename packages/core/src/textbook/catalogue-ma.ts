@@ -1,0 +1,82 @@
+// FAMA-24 (D992): the management-accounting samples' catalogue entries, moved from catalogue.ts
+// unchanged; catalogue.ts puts them in FAMA §2.1 order.
+import { about, calculator, fa1Steps, summaries } from "./catalogue-shared.ts";
+import type { TextbookCatalogueEntry } from "./catalogue.ts";
+import { ma10Figures } from "./figures-ma10.ts";
+import { ma11Figures } from "./figures-ma11.ts";
+import { ma12Figures } from "./figures-ma12.ts";
+import {
+  ma1Figures,
+  ma2Figures,
+  ma3Figures,
+  ma4Figures,
+  ma5Figures,
+  ma6Figures,
+  ma7Figures,
+  ma8Figures,
+  ma9Figures,
+} from "./figures.ts";
+import { ma1Cvp as ma1 } from "./ma1-cvp.ts";
+import { ma2StandardCost as ma2 } from "./ma2-standard-cost.ts";
+import { ma3Allocation as ma3 } from "./ma3-allocation.ts";
+import { ma4Budget as ma4 } from "./ma4-budget.ts";
+import { ma5FlexibleBudget as ma5 } from "./ma5-flexible-budget.ts";
+import { ma6CapitalBudgeting as ma6 } from "./ma6-capital-budgeting.ts";
+import { ma7ActivityCosting as ma7 } from "./ma7-activity-costing.ts";
+import { ma8ProcessCosting as ma8 } from "./ma8-process-costing.ts";
+import { ma9SpecialOrder as ma9 } from "./ma9-special-order.ts";
+import { ma10MakeOrBuy as ma10 } from "./ma10-make-or-buy.ts";
+import { ma11KeepOrDrop as ma11 } from "./ma11-keep-or-drop.ts";
+import { ma12ProductMix as ma12 } from "./ma12-product-mix.ts";
+
+/** The MA samples, in id order. */
+export const managementEntries: readonly TextbookCatalogueEntry[] = [
+  { ...about(ma1), ...calculator, route: "/management/cvp", figures: ma1Figures(ma1) },
+  { ...about(ma2), ...calculator, route: "/management/variance", figures: ma2Figures(ma2) },
+  {
+    ...about(ma3),
+    month: ma3.company.month,
+    kind: "ledger",
+    route: "/management/segments",
+    host: "MA-3",
+    steps: summaries(ma3.steps),
+    figures: ma3Figures(ma3),
+  },
+  {
+    ...about(ma4),
+    month: ma4.month,
+    kind: "ledger",
+    route: "/management/budget",
+    host: "FA-1",
+    steps: fa1Steps,
+    figures: ma4Figures(ma4),
+  },
+  {
+    ...about(ma5),
+    ...calculator,
+    route: "/management/flexible-budget",
+    figures: ma5Figures(ma5),
+  },
+  {
+    ...about(ma6),
+    ...calculator,
+    route: "/management/capital-budgeting",
+    figures: ma6Figures(ma6),
+  },
+  {
+    ...about(ma7),
+    ...calculator,
+    route: "/management/activity-costing",
+    figures: ma7Figures(ma7),
+  },
+  {
+    ...about(ma8),
+    ...calculator,
+    route: "/management/process-costing",
+    figures: ma8Figures(ma8),
+  },
+  { ...about(ma9), ...calculator, route: "/management/special-order", figures: ma9Figures(ma9) },
+  { ...about(ma10), ...calculator, route: "/management/make-or-buy", figures: ma10Figures(ma10) },
+  { ...about(ma11), ...calculator, route: "/management/keep-or-drop", figures: ma11Figures(ma11) },
+  { ...about(ma12), ...calculator, route: "/management/product-mix", figures: ma12Figures(ma12) },
+];

@@ -1,5 +1,6 @@
 // APP-ROUTES-01 (D988): the shell at 6368215, as literals copied from packages/web/src/App.tsx —
 // the sidebar from lines 270–340 and the routes from lines 360–676 — never read from src/app/*.
+// A page added later appends its literals here, marked with its task.
 import type { LabelKey } from "../src/ui/index.ts";
 
 /** [route path, path visited, module (relative to this file), export, prop names] at 6368215. */
@@ -73,6 +74,14 @@ export const routes = [
     "/management/keep-or-drop",
     "/management/keep-or-drop",
     "../src/management/KeepOrDrop.tsx",
+    "default",
+    "preferences",
+  ],
+  // FAMA-24 (D993): appended after 6368215, the first page added through the route table.
+  [
+    "/management/product-mix",
+    "/management/product-mix",
+    "../src/management/ProductMix.tsx",
     "default",
     "preferences",
   ],
@@ -202,4 +211,6 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.management", "shell.specialOrder", "/management/special-order", false],
   ["shell.nav.management", "shell.makeOrBuy", "/management/make-or-buy", false],
   ["shell.nav.management", "shell.keepOrDrop", "/management/keep-or-drop", false],
+  // FAMA-24 (D993): appended after 6368215.
+  ["shell.nav.management", "shell.productMix", "/management/product-mix", false],
 ];

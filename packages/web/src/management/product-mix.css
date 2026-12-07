@@ -1,0 +1,101 @@
+/* FAMA-24 (D993): the product mix page. Shared looks live in components.css; this lays out the two
+ * whole-set fields above the editable product table, the ranking and plan tables, which scroll in their
+ * own .grid-wrap.scroll-hint and keep the product column in view on narrow screens, the profit figures
+ * and the contrast. */
+.product-mix,
+.product-mix-inputs,
+.product-mix-results,
+.product-mix-stack {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.product-mix h3,
+.product-mix h4,
+.product-mix p {
+  margin: 0;
+}
+.product-mix-whole {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.product-mix-field {
+  display: grid;
+  gap: var(--space-1);
+}
+.product-mix input {
+  inline-size: 100%;
+}
+.product-mix .num input,
+.product-mix-field input {
+  text-align: end;
+}
+.product-mix-table {
+  min-inline-size: 30rem;
+}
+.product-mix-inputs-table {
+  min-inline-size: 44rem;
+}
+.product-mix-note {
+  color: var(--color-text-muted);
+}
+.product-mix .ui-error-text {
+  display: block;
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+.product-mix-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.product-mix-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+/* Headings wrap (overriding .grid th nowrap, the FA-9 lesson) so the numbers, which stay on one line,
+ * set the column widths. */
+.product-mix-table th {
+  white-space: normal;
+}
+.product-mix-profit,
+.product-mix-contrast,
+.product-mix-principles {
+  display: grid;
+  gap: var(--space-2);
+}
+.product-mix-figures {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+.product-mix-figures > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.product-mix-figures dd {
+  margin: 0;
+}
+.product-mix-total {
+  font-weight: 700;
+}
+.product-mix-warning {
+  font-weight: 600;
+}
+@media (max-width: 599px) {
+  .product-mix-whole {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .product-mix-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

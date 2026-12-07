@@ -19,6 +19,51 @@ export const activityCostingLongest = () => ({
   })),
 });
 
+/** A distinct label of 40 UTF-16 units, the longest the productMix `label` schema accepts. */
+const mixLabel = (at: number) => `${"𝔸".repeat(19)}Z${at}`;
+const mixProduct = (
+  at: number,
+  [unitPrice, unitVariableCost, resourcePerUnit, maxDemand]: string[],
+) => ({ label: mixLabel(at), unitPrice, unitVariableCost, resourcePerUnit, maxDemand });
+/** Two products that lose the field limit on every unit, filling the table to its 8 rows. */
+const mixLosers = (from: number, count: number) =>
+  Array.from({ length: count }, (_item, at) =>
+    mixProduct(from + at, ["0.00", "1000000000.00", "9999.99", "1000000"]),
+  );
+
+/**
+ * FAMA-24 (D993): productMix's widest contexts. Eight 40-unit labels with every figure at its
+ * field limit: six ranked products the capacity cannot satisfy and two not produced; then the
+ * ranking-not-optimal branch (a negative difference) scaled to the price limit.
+ */
+export const productMixWidest = () => ({
+  products: [
+    ...["0.01", "0.02", "9999.99", "9999.98", "1234.57", "0.03"].map((hours, at) =>
+      mixProduct(at, ["1000000000.00", "0.01", hours, "1000000"]),
+    ),
+    ...mixLosers(6, 2),
+  ],
+  capacity: "1000000.00",
+  fixedCosts: "1000000000000.00",
+});
+export const productMixWidestNotOptimal = () => ({
+  products: [
+    mixProduct(0, ["600000000.00", "0.00", "2.00", "1"]),
+    mixProduct(1, ["800000000.00", "0.00", "3.00", "1"]),
+    ...mixLosers(2, 6),
+  ],
+  capacity: "3.00",
+  fixedCosts: "1000000000000.00",
+});
+/** Eight products whose price equals their variable cost: nothing is ranked or produced. */
+export const productMixWidestNoneRanked = () => ({
+  products: Array.from({ length: 8 }, (_item, at) =>
+    mixProduct(at, ["1000000000.00", "1000000000.00", "9999.99", "1000000"]),
+  ),
+  capacity: "1000000.00",
+  fixedCosts: "1000000000000.00",
+});
+
 const NUMBER = /^-?\d+(?:\.\d+)?$/u;
 /** Every all-nines decimal up to 13 integer and 6 fraction digits, longest first. */
 const nines = Array.from({ length: 13 }, (_d, d) =>
