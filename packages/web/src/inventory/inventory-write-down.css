@@ -31,6 +31,11 @@
 .write-down-table th {
   vertical-align: top;
 }
+/* Long headings such as "该项已有跌价准备余额" wrap (overriding .grid th nowrap) so the numbers,
+ * which stay on one line, set the column widths and the table fits beside the open ✦ panel. */
+.write-down-table thead th {
+  white-space: normal;
+}
 .write-down-inputs-table input {
   inline-size: 100%;
   min-inline-size: 10rem;

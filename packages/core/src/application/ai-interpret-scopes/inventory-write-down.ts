@@ -64,12 +64,13 @@ export function inventoryWriteDownRefusal(context: AiInterpretContext) {
 export const inventoryWriteDownInstructions = [
   "Interpret the inventory write-down in `context.result` for an accountant, in plain text only.",
   "Each item is measured at the lower of cost and net realizable value on its own: quote the",
-  "items' `requiredAllowance` and `adjustment` (a provision or a reversal, never above the",
-  "existing allowance) and the totals' `requiredAllowance`, `adjustment` and",
-  "`netRealizableValue`. `aggregateShortfall` compares the totals only as a contrast: items may",
-  "not be offset, so when it is 0.00 but the required allowance is not, say that the item-by-item",
-  "comparison still needs the allowance. An item with `nrvBelowZero` is written down to zero,",
-  "never below. Draw no conclusion the figures do not show. Amounts are decimal strings.",
+  "items' `requiredAllowance` and `adjustment` (a provision, which may exceed the existing",
+  "allowance, or a reversal, which never exceeds it) and the totals' `requiredAllowance`,",
+  "`adjustment` and `netRealizableValue`. `aggregateShortfall` compares the totals only as a",
+  "contrast: items may not be offset, so when it is 0.00 but the required allowance is not, say",
+  "that the item-by-item comparison still needs the allowance. An item with `nrvBelowZero` is",
+  "written down to zero, never below. Draw no conclusion the figures do not show. Amounts are",
+  "decimal strings.",
 ].join(" ");
 
 /**
