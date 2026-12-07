@@ -44,13 +44,12 @@
 - 390 px 窄屏版式不在本 Demo 的 1440 px 截图内。
 - 录像未计划；更早版本遗留的未覆盖项仍不在本版脚本内。
 
-## 步骤（D442 窗口内如何预演与正式运行）
+## 步骤（D442 窗口前后如何预演与正式运行）
 
-1. 脚本合并后，向协调者申请 D442 时段与端口（记为 `<端口>`，非 4173）；冻结 `scripts/` 并记录脚本 blob SHA。
-2. 在 tag 目标 `<目标 SHA>` 上建 app 树，**开窗前**完成 `fetch-deps`（D681）和 `npm run build`（`assert-web-dist` 要求 dist 比 HEAD 提交新）；另备工具树（含本目录的已合并脚本；记为 `<工具树>`，一律用绝对路径）。
-3. **预演，开窗前**：双端口快照与 `-SkipCapture` 演练（起应用、seed、清理，日志含端口释放行），连同 fetch-deps 输出一并留存。
-4. **预演，窗口内**：先用与正式相同的 slot-run 入口干跑一次并留证（开窗、连续快照、退出码）。不通过就修脚本、重新合并，再开新窗口；干跑不是正式证据。
-5. **正式运行**：先 `Set-Location` 到 `<目标 SHA>` 的 **app 树**（slot-run 以调用者 cwd 为 app root；cwd 等于 `-BaseRoot` 会按 SLOT-04 直接 exit 4），再用工具树的绝对路径调用（单次、不重试、不在途中改脚本；窗口内预演与正式各用独立的 `-OutDir`）：
+1. 脚本合并后，冻结 `scripts/` 并记录脚本 blob SHA。
+2. **开窗前（TEMPLATE 第 17、26 条，缺一项不批准窗口）**：在 `<目标 SHA>` 上建 **app 树与 tooling 树两处 worktree**；两处各以自己的 HEAD 手动运行 `demo-deps-windows.yml`，再在 tooling 树里按顺序运行 `fetch-deps.ps1 -Worktree <树> -Run <运行号>`（一处结束并记录退出码 0 后再取另一处；不在本机 `npm ci`，不在 worktree 之间复制 `node_modules`），输出存成文件，之后 `git status --porcelain` 为空。申请窗口时附上：两处运行号、`demo-deps-manifest.json`、退出码、lock 文件 blob、`git status` 输出。
+3. **开窗前预演**：用取包得到的**工件 dist**（不先 build，`assert-web-dist.ps1` 断言 dist 晚于 HEAD 提交时间；这是第 17 条唯一例外）做 `-SkipCapture -Shots <目录>` 演练（起应用、seed、清理，日志含端口释放行）；再做 `gate-snapshot.ps1 -Once` 双端口快照（批准端口与 4173 各一行 `pid=none`，保存 TSV）。三项原始证据（路径、SHA-256、行数）留存。
+4. **窗口内（每步一次、不重试）**：先在 app 树 `npm run build`（工件 dist 会比 HEAD 旧，须重建并在 `run-through.md` 记原因），再用与正式相同的 slot-run 入口**干跑**一次并留证（开窗、连续快照、退出码）；干跑不是正式证据。不通过就停下上报，修脚本、重新合并，再申请新窗口。5. **正式运行**：先 `Set-Location` 到 `<目标 SHA>` 的 **app 树**（slot-run 以调用者 cwd 为 app root；cwd 等于 `-BaseRoot` 会按 SLOT-04 直接 exit 4），再用工具树的绝对路径调用（单次、不重试、不在途中改脚本；窗口内预演与正式各用独立的 `-OutDir`）：
 
 ```powershell
 $env:ERP_DEMO_PORT = "<端口>"
