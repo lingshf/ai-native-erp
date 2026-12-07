@@ -58,8 +58,8 @@ export const companyEn = {
   "tb.explain": "Explain this example",
   "tb.loadingCompany": "Loading company…",
   "tb.missingCompany": "Company {code} in the address does not exist",
-  "tb.unlistedCompany": "Company {code} in the address is not among the companies loaded so far",
-  "tb.notSample": "{code} is not a sample company; choose a TB company to open the calculators",
+  "tb.unlistedCompany": "Company {code} is not on the loaded pages",
+  "tb.notSample": "{code} is not a sample company",
   "tb.chooseCompany": "Choose company",
 } as const;
 
@@ -115,8 +115,8 @@ export const companyZh = {
   "tb.explain": "讲解这个例子",
   "tb.loadingCompany": "正在加载公司…",
   "tb.missingCompany": "地址中的公司 {code} 不存在",
-  "tb.unlistedCompany": "地址中的公司 {code} 不在已加载的公司中",
-  "tb.notSample": "{code} 不是样例公司；选择 TB 公司后可打开计算器",
+  "tb.unlistedCompany": "公司 {code} 不在已加载的页中",
+  "tb.notSample": "{code} 不是样例公司",
   "tb.chooseCompany": "选择公司",
 } as const satisfies Record<keyof typeof companyEn, string>;
 

@@ -151,24 +151,20 @@ function TextbookNotice({
 }) {
   const error = blocked === "missing" || blocked === "failed";
   const choose = () => document.getElementById("workspace-company")?.focus();
-  const sentence = {
-    loading: t("tb.loadingCompany"),
-    unlisted: t("tb.unlistedCompany", { code }),
-    missing: t("tb.missingCompany", { code }),
-    failed: t("master.error"),
-  }[blocked];
-  const action = {
-    loading: undefined,
-    unlisted: { label: t("master.loadMore"), run: more },
-    missing: { label: t("tb.chooseCompany"), run: choose },
-    failed: { label: t("master.retry"), run: retry },
-  }[blocked];
+  // Each state's sentence, then its button's label and action (none while loading).
+  const notices: Record<Blocked, [sentence: string, label?: string, run?: () => void]> = {
+    loading: [t("tb.loadingCompany")],
+    unlisted: [t("tb.unlistedCompany", { code }), t("master.loadMore"), more],
+    missing: [t("tb.missingCompany", { code }), t("tb.chooseCompany"), choose],
+    failed: [t("master.error"), t("master.retry"), retry],
+  };
+  const [sentence, label, run] = notices[blocked];
   return (
     <MessageBar tone={error ? "danger" : "info"} role={error ? "alert" : "status"}>
       <span id={NOTICE}>{sentence}</span>{" "}
-      {action && (
-        <button type="button" className="btn btn-secondary btn-sm" onClick={action.run}>
-          {action.label}
+      {run && (
+        <button type="button" className="btn btn-secondary btn-sm" onClick={run}>
+          {label}
         </button>
       )}
     </MessageBar>
