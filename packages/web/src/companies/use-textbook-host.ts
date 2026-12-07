@@ -2,7 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { TextbookCatalogueDto } from "@erp/core/contracts/demo-textbook";
-import { type CompanyLookup, lookupCompany } from "./company-switcher.tsx";
+import { type CompanyLookup, lookupCompany } from "./company-lookup.tsx";
 import { useCompanyPages } from "./sandbox-banner.tsx";
 
 /**

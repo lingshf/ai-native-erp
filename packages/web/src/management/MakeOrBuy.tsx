@@ -21,7 +21,6 @@ export default function MakeOrBuy({ preferences }: { preferences: Preferences })
   return (
     <CompanyPage
       language={language}
-      t={t}
       render={(selector, company) => (
         <section className="page make-or-buy">
           <PageHeader

@@ -2,13 +2,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import type { Language } from "../ui/index.ts";
 import { mayLeaveGuarded } from "../leave-guard-history.ts";
 import { useCompanyPages } from "./sandbox-banner.tsx";
-import {
-  CompanySwitcher,
-  activeCompany,
-  lookupCompany,
-  missingCompany,
-  unlistedCompany,
-} from "./company-switcher.tsx";
+import { CompanySwitcher, activeCompany } from "./company-switcher.tsx";
+import { lookupCompany, missingCompany, unlistedCompany } from "./company-lookup.tsx";
 
 const words = { zh: "当前公司", en: "Current company" } as const;
 

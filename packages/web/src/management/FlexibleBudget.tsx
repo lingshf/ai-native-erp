@@ -19,7 +19,6 @@ export function FlexibleBudget({ preferences }: { preferences: Preferences }) {
   return (
     <CompanyPage
       language={language}
-      t={t}
       render={(selector, company) => (
         <section className="page flexible-budget">
           <PageHeader

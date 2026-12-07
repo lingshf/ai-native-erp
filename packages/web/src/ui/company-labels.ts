@@ -1,6 +1,6 @@
 // FAMA-02b (D842): the companies page's text, downloaded with its lazy chunk. The entry adds only
 // the navigation label `shell.companies`; the sandbox banner carries its own two strings.
-import { companyWords } from "../companies/company-switcher.tsx";
+import { missingCompany, unlistedCompany } from "../companies/company-lookup.tsx";
 import { type Language, label } from "./labels.ts";
 
 export const companyEn = {
@@ -58,8 +58,8 @@ export const companyEn = {
   "tb.noBudget": "Regenerate for budget data",
   "tb.explain": "Explain this example",
   "tb.loadingCompany": "Loading company…",
-  "tb.missingCompany": companyWords.en.missing,
-  "tb.unlistedCompany": companyWords.en.unlisted,
+  "tb.missingCompany": missingCompany("en", "{code}"),
+  "tb.unlistedCompany": unlistedCompany("en", "{code}"),
   "tb.notSample": "{code} is not a sample company",
   "tb.chooseCompany": "Choose company",
 } as const;
@@ -115,8 +115,8 @@ export const companyZh = {
   "tb.noBudget": "再生成可得预算",
   "tb.explain": "讲解这个例子",
   "tb.loadingCompany": "正在加载公司…",
-  "tb.missingCompany": companyWords.zh.missing,
-  "tb.unlistedCompany": companyWords.zh.unlisted,
+  "tb.missingCompany": missingCompany("zh", "{code}"),
+  "tb.unlistedCompany": unlistedCompany("zh", "{code}"),
   "tb.notSample": "{code} 不是样例公司",
   "tb.chooseCompany": "选择公司",
 } as const satisfies Record<keyof typeof companyEn, string>;

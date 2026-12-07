@@ -5,7 +5,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { App } from "../src/App.tsx";
-import { missingCompany, unlistedCompany } from "../src/companies/company-switcher.tsx";
+import { missingCompany, unlistedCompany } from "../src/companies/company-lookup.tsx";
 import { budgetZh } from "../src/management/budget-labels.ts";
 import { cvpZh } from "../src/management/cvp-labels.ts";
 import { varianceZh } from "../src/management/variance-labels.ts";

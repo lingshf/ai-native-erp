@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useCompanyPages } from "../companies/sandbox-banner.tsx";
+import { activeCompany } from "../companies/company-switcher.tsx";
+import { CompanySelector } from "../ledger-reports/company-selector.tsx";
+import { companyNotice } from "../companies/company-lookup.tsx";
+import { ledgerT } from "../ledger-reports/types.ts";
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { BudgetEditor } from "./budget-editor.tsx";
 import { budgetText, type BudgetText } from "./budget-labels.ts";
-import { CompanyPage } from "./company-page.tsx";
 import { type BudgetGroup, budgetGroups } from "./budget-model.ts";
 import { useBudgetActual, useBudgetSave, useBudgetView } from "./use-budget.ts";
 import "./budget.css";
@@ -22,50 +26,61 @@ export function Budget({ preferences }: { preferences: Preferences }) {
   const t = budgetText(language);
   const [params, setParams] = useSearchParams();
   const [dirty, setDirty] = useState(false);
+  const companies = useCompanyPages();
+  const items = companies.data?.pages.flatMap((page) => page.items) ?? [];
+  const asked = params.get("company");
+  const company = activeCompany(items, asked);
   const month = validMonth(params.get("month")) ?? thisMonth();
+  const notice = companyNotice(companies, asked, company, language);
+  if (notice !== null || !company) return notice;
   const go = (next: { company: string; month: string }) => {
     if (dirty && !window.confirm(t("budget.leave"))) return;
     setDirty(false);
     setParams(next);
   };
-  return (
-    <CompanyPage
-      language={language}
-      t={t}
+  const selector = (
+    <CompanySelector
+      items={items}
+      company={company}
+      locked={false}
+      hasNextPage={companies.hasNextPage}
       onSelect={(code) => go({ company: code, month })}
-      render={(selector, company) => (
-        <section className="page budget">
-          <PageHeader
-            title={t("budget.title")}
-            description={t("budget.description")}
-            context={selector}
-          />
-          <TeachingTip teaching={teaching} title={t("budget.teachingTitle")}>
-            {t("budget.teaching")}
-          </TeachingTip>
-          <label className="budget-field">
-            {t("budget.month")}
-            <input
-              type="month"
-              value={month}
-              required
-              onChange={(event) => {
-                const next = validMonth(event.target.value);
-                if (next) go({ company, month: next });
-              }}
-            />
-          </label>
-          <BudgetMonth
-            key={`${company} ${month}`}
-            company={company}
-            month={month}
-            setDirty={setDirty}
-            preferences={preferences}
-            t={t}
-          />
-        </section>
-      )}
+      onLoadMore={() => void companies.fetchNextPage()}
+      t={ledgerT(language)}
+      language={language}
     />
+  );
+  return (
+    <section className="page budget">
+      <PageHeader
+        title={t("budget.title")}
+        description={t("budget.description")}
+        context={selector}
+      />
+      <TeachingTip teaching={teaching} title={t("budget.teachingTitle")}>
+        {t("budget.teaching")}
+      </TeachingTip>
+      <label className="budget-field">
+        {t("budget.month")}
+        <input
+          type="month"
+          value={month}
+          required
+          onChange={(event) => {
+            const next = validMonth(event.target.value);
+            if (next) go({ company: company.code, month: next });
+          }}
+        />
+      </label>
+      <BudgetMonth
+        key={`${company.code} ${month}`}
+        company={company.code}
+        month={month}
+        setDirty={setDirty}
+        preferences={preferences}
+        t={t}
+      />
+    </section>
   );
 }
 

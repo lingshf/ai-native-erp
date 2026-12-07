@@ -20,7 +20,6 @@ export function CapitalBudgeting({ preferences }: { preferences: Preferences }) 
   return (
     <CompanyPage
       language={language}
-      t={t}
       render={(selector, company) => (
         <section className="page capital-budgeting">
           <PageHeader

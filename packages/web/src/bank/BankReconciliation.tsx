@@ -26,7 +26,6 @@ export function BankReconciliation({ preferences }: { preferences: Preferences }
   return (
     <CompanyPage
       language={language}
-      t={t}
       render={(selector, company) => (
         <section className="page bank-reconciliation">
           <PageHeader
