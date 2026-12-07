@@ -59,7 +59,9 @@ export const productMixEn = {
   "productMix.extraHour": "What one more hour actually adds",
   "productMix.allMet":
     "Every product with a positive contribution has its demand met; one more hour adds no contribution.",
-  "productMix.notPositive": "Products whose contribution is not positive are not produced.",
+  "productMix.noneRanked":
+    "No product has a positive unit contribution, so none is ranked or produced; one more hour adds no contribution.",
+  "productMix.notPositive": "Products whose unit contribution is not positive are not produced.",
   "productMix.extraHourZero": "One more hour is not enough to make one more unit.",
   "productMix.contrast": "Contrast: ranked by unit contribution",
   "productMix.contrastLine":
@@ -131,8 +133,9 @@ export const productMixZh = {
   "productMix.idleHours": "闲置产能（小时）",
   "productMix.nextPerHour": "下一产品每小时边际贡献（近似）",
   "productMix.extraHour": "多一小时实际增加",
-  "productMix.allMet": "有边际贡献的产品需求已全部满足，再多一小时不增加边际贡献。",
-  "productMix.notPositive": "边际贡献不为正的产品不生产。",
+  "productMix.allMet": "正边际贡献的产品需求已全部满足，再多一小时不增加边际贡献。",
+  "productMix.noneRanked": "没有单位边际贡献为正的产品，不排序、不生产，再多一小时不增加边际贡献。",
+  "productMix.notPositive": "单位边际贡献不为正的产品不生产。",
   "productMix.extraHourZero": "多出的一小时不够再生产一件。",
   "productMix.contrast": "对照：按单位边际贡献排序",
   "productMix.contrastLine":

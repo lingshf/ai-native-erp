@@ -126,6 +126,7 @@ function hourHints({ result }: Shown): ProductMixKey[] {
   const { nextContributionPerHour, extraHourContribution } = result.totals;
   if (nextContributionPerHour !== null)
     return extraHourContribution === "0.00" ? ["productMix.extraHourZero"] : [];
+  if (result.products.every((product) => product.rank === null)) return ["productMix.noneRanked"];
   const notPositive = result.products.some((product) => product.negativeMargin);
   return notPositive ? ["productMix.allMet", "productMix.notPositive"] : ["productMix.allMet"];
 }

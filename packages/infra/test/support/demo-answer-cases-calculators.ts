@@ -52,6 +52,7 @@ import {
 import {
   activityCostingLongest,
   productMixWidest,
+  productMixWidestNoneRanked,
   productMixWidestNotOptimal,
   widest,
 } from "./demo-answer-widest.ts";
@@ -165,9 +166,11 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
   ...calculatorCases("productMix", calculateProductMix, [
     ["MA-12", ma12ProductMix.inputs],
     ...contrasts("MA-12", ma12Contrasts),
-    // 8 rows of 40-unit labels at the field limits, two not produced; then a negative difference.
+    // 8 rows of 40-unit labels at the field limits, two not produced; then a negative difference;
+    // then none with a positive unit contribution.
     ["MA-12 at the input bounds", productMixWidest()],
     ["MA-12 at the input bounds, not optimal", productMixWidestNotOptimal()],
+    ["MA-12 at the input bounds, none ranked", productMixWidestNoneRanked()],
   ]),
   ...calculatorCases("inventoryWriteDown", calculateInventoryWriteDown, [
     ["FA-9", fa9InventoryWriteDown.inputs],

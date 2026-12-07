@@ -55,6 +55,14 @@ export const productMixWidestNotOptimal = () => ({
   capacity: "3.00",
   fixedCosts: "1000000000000.00",
 });
+/** Eight products whose price equals their variable cost: nothing is ranked or produced. */
+export const productMixWidestNoneRanked = () => ({
+  products: Array.from({ length: 8 }, (_item, at) =>
+    mixProduct(at, ["1000000000.00", "1000000000.00", "9999.99", "1000000"]),
+  ),
+  capacity: "1000000.00",
+  fixedCosts: "1000000000000.00",
+});
 
 const NUMBER = /^-?\d+(?:\.\d+)?$/u;
 /** Every all-nines decimal up to 13 integer and 6 fraction digits, longest first. */

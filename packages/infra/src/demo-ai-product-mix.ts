@@ -9,35 +9,51 @@ const planRoom: Record<DemoLanguage, number> = { zh: 420, en: 100 };
 const notProducedRoom: Record<DemoLanguage, number> = { zh: 300, en: 75 };
 const listSeparator: Record<DemoLanguage, string> = { zh: "、", en: ", " };
 
-/** The plan and its profit ("22000.00", "10000.00"), each product's units in rank order. */
-function planSentence(language: DemoLanguage, { products, totals }: Figures) {
-  const ranked = products
+const noneRanked = ({ products }: Figures) => products.every((product) => product.rank === null);
+
+/** The plan in rank order, or that no product has a positive unit contribution. */
+function rankingClause(language: DemoLanguage, figures: Figures) {
+  if (noneRanked(figures))
+    return language === "zh"
+      ? "没有单位边际贡献为正的产品，不排序、不生产"
+      : "No product has a positive unit contribution, so none is ranked or produced";
+  const ranked = figures.products
     .filter((product) => product.rank !== null)
     .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
     .map(({ label, quantity }) => `${label} ${quantity}`);
   const plan = demoFitted(ranked, planRoom[language], listSeparator[language], language);
-  const { contribution, profit, idleHours } = totals;
   return language === "zh"
-    ? `按单位约束资源边际贡献（而非单位边际贡献）从高到低排序生产：${plan}；总边际贡献 ${contribution} 元，利润 ${profit} 元，闲置产能 ${idleHours} 小时。`
-    : `Ranked by contribution per hour, not by unit contribution: ${plan}; contribution ${contribution}, profit ${profit}, idle ${idleHours} hours. `;
+    ? `按单位约束资源边际贡献（而非单位边际贡献）从高到低排序生产：${plan}`
+    : `Ranked by contribution per hour, not by unit contribution: ${plan}`;
 }
 
-/** The products whose contribution is not positive, which are not produced. */
+/** The plan and its profit ("22000.00", "10000.00"); the totals and idle hours are always given. */
+function planSentence(language: DemoLanguage, figures: Figures) {
+  const { contribution, profit, idleHours } = figures.totals;
+  const ranking = rankingClause(language, figures);
+  return language === "zh"
+    ? `${ranking}；总边际贡献 ${contribution} 元，利润 ${profit} 元，闲置产能 ${idleHours} 小时。`
+    : `${ranking}; contribution ${contribution}, profit ${profit}, idle ${idleHours} hours. `;
+}
+
+/** The products whose contribution is not positive, named after the statement (D993). */
 function notProducedSentence(language: DemoLanguage, { products }: Figures) {
   const labels = products.filter((product) => product.negativeMargin).map(({ label }) => label);
   if (labels.length === 0) return "";
   const named = demoFitted(labels, notProducedRoom[language], listSeparator[language], language);
   return language === "zh"
-    ? `${named} 的单位边际贡献不为正，不生产。`
-    : `${named} has a unit contribution that is not positive: not produced. `;
+    ? `单位边际贡献不为正、不生产的产品：${named}。`
+    : `Not produced, as the unit contribution is not positive: ${named}. `;
 }
 
 /** The approximate next hour and what one more hour actually adds. */
-function extraHourSentence(language: DemoLanguage, { totals }: Figures) {
-  const { nextContributionPerHour: next, extraHourContribution: extra } = totals;
+function extraHourSentence(language: DemoLanguage, figures: Figures) {
+  const { nextContributionPerHour: next, extraHourContribution: extra } = figures.totals;
+  if (next === null && noneRanked(figures))
+    return language === "zh" ? `再多一小时实际增加 ${extra} 元。` : `One more hour adds ${extra}. `;
   if (next === null)
     return language === "zh"
-      ? `有边际贡献的产品需求已全部满足，再多一小时实际增加 ${extra} 元。`
+      ? `正边际贡献的产品需求已全部满足，再多一小时实际增加 ${extra} 元。`
       : `Every product with a positive contribution has its demand met; one more hour adds ${extra}. `;
   return language === "zh"
     ? `下一产品每小时边际贡献约 ${next} 元（近似），多一小时实际增加 ${extra} 元。`

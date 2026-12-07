@@ -33,9 +33,29 @@ describe("demoProductMix", () => {
 
   it("says the product whose contribution is not positive is not produced", () => {
     const { zh, en } = answer(ma12Contrasts.negativeMargin.inputs);
-    expect(zh.text).toContain("D 小夜灯 的单位边际贡献不为正，不生产");
-    expect(en.text).toContain("D 小夜灯 has a unit contribution that is not positive");
+    expect(zh.text).toContain("单位边际贡献不为正、不生产的产品：D 小夜灯。");
+    expect(en.text).toContain("Not produced, as the unit contribution is not positive: D 小夜灯.");
     expect(zh.text).not.toContain("负贡献");
+  });
+
+  it("says none is ranked when no unit contribution is positive, the omission never a subject", () => {
+    const products = Array.from({ length: 8 }, (_item, at) => ({
+      ...(ma12.inputs.products[0] as (typeof ma12.inputs.products)[number]),
+      label: `${"产".repeat(38)}${at}号`,
+      unitVariableCost: "120.00",
+    }));
+    const { zh, en } = answer({ ...ma12.inputs, products });
+    expect(zh.text).toContain("没有单位边际贡献为正的产品，不排序、不生产；总边际贡献 0.00 元");
+    expect(zh.text).toContain("闲置产能 1000.00 小时");
+    expect(zh.text).toContain("单位边际贡献不为正、不生产的产品：");
+    expect(zh.text).toContain("再多一小时实际增加 0.00 元。");
+    expect(en.text).toContain("No product has a positive unit contribution, so none is ranked");
+    expect(en.text).toContain("idle 1000.00 hours");
+    expect(en.text).toMatch(/Not produced, as the unit contribution is not positive: [^.]+more/u);
+    for (const { text } of [zh, en]) {
+      expect(text).not.toMatch(/[：:]\s*[；;]/u);
+      expect(text).not.toMatch(/需求已全部满足|demand met/u);
+    }
   });
 
   it("writes -2.00 and says the ranking is not always optimal when the contrast is better", () => {
@@ -48,8 +68,9 @@ describe("demoProductMix", () => {
 
   it("says every product with a positive contribution is met when there is no next product", () => {
     const { zh, en } = answer(ma12Contrasts.allMetWithNegative.inputs);
-    expect(zh.text).toContain("有边际贡献的产品需求已全部满足");
-    expect(zh.text).toContain("D 小夜灯 的单位边际贡献不为正");
+    expect(zh.text).toContain("正边际贡献的产品需求已全部满足");
+    expect(zh.text).not.toContain("有边际贡献的产品");
+    expect(zh.text).toContain("单位边际贡献不为正、不生产的产品：D 小夜灯");
     expect(zh.text).not.toContain("全部需求已满足");
     expect(en.text).toContain("Every product with a positive contribution has its demand met");
   });

@@ -125,6 +125,21 @@ describe("product mix page: the contrasts (FAMA-24)", () => {
     expect(explain(zh).disabled).toBe(false);
   });
 
+  it("says none is ranked when no unit contribution is positive, never that demand is met", async () => {
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await ranking(zh);
+    const products = ma12.inputs.products.map((product) => ({
+      ...product,
+      unitVariableCost: product.unitPrice,
+    }));
+    fill(zh, { ...ma12.inputs, products });
+    await vi.waitFor(() => expect(hints(zh)).toEqual([zh["productMix.noneRanked"]]));
+    expect(zh["productMix.noneRanked"]).toContain("没有单位边际贡献为正的产品");
+    expect(screen.queryByText(/需求已全部满足/u)).toBeNull();
+  });
+
   it("signs a negative difference and says ranking is not always optimal with whole units", async () => {
     serve();
     prefer("zh", false, "red");
