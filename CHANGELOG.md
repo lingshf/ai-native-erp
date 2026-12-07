@@ -6,6 +6,69 @@
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-06
+
+> **尚未发布**：这是发布候选（RC）。tag 与 GitHub Release 须等协调者授权；Demo 尚未实跑（需要 TL 开 D442 窗口，见 `docs/demo/v0.30.0/`）。**tag 目标**拟按 v0.29.0 的做法定为 Demo 计划 PR 合并后的 main squash 提交，待协调者确认；产品代码与 `bffa684` 相同，之后的提交都只改文档。
+>
+> **版本号**：minor（0.29.0 → 0.30.0）：Sprint S42 的新功能（FA-7、MA-9 两个计算器与 AI 解读），**含面向调用方的不兼容变更**（见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.29.0 的 tag 目标 `735c214617d10d493462a6ab8e34a3a7464b21e1`。
+>
+> **产品代码范围终点**：[#688](https://github.com/lingshf/ai-native-erp/pull/688) 的 squash 提交（FLAKE-14），短 SHA `bffa684`（发布前用 `git rev-parse` 固定为 40 位）；规划 PR [#689](https://github.com/lingshf/ai-native-erp/pull/689) 合并为 `7aa0bac`，只改文档，该提交的 main Full 为绿。
+>
+> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status v0.29.0 7aa0bac -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package-lock.json` 无改动；`packages/core/package.json` 只增加 2 个 `exports` 子路径。已 migrate 到 035 的账套无需操作。
+
+### Added（用户可见）
+
+- **坏账准备（账龄分析法）计算器（FA-7）**（FAMA-18，D943–D948，[#680](https://github.com/lingshf/ai-native-erp/pull/680)）：侧栏“总账与结账”下新增 `#/bad-debt-allowance`。输入 1–8 个账龄组（名称、应收余额、损失率）和调整前坏账准备余额（借方余额填负数），边输入边算：各组估计损失、应有余额、**本期计提 / 转回 / 无需调整**（文字加金额）、分录预览（借 信用减值损失 贷 坏账准备；转回相反；仅预览）、应收账款账面价值与准备比例（零应收时“不适用”）。**只计算，不读账簿与账龄表，不生成凭证**；教学模式开启时有教学提示与会计原理。
+- **特殊订单决策（MA-9）**（FAMA-19，D945–D949，[#686](https://github.com/lingshf/ai-native-erp/pull/686)）：侧栏“只读报表”下新增 `#/management/special-order`。输入正常经营五项和特殊订单三项，得到五行差量表（差量收入、变动成本、专属成本、机会成本、差量利润）、“✓ 接受 / ✗ 拒绝 / = 无差别”的决定、最低可接受单价（四舍五入的约数，不是门槛）和利润对照（固定成本标“无关成本”）；订单超出剩余产能时提示挤占的正常销量。**只计算，不读账，不生成凭证**。
+- **教学样例目录 14 → 16 行**：FA-7 与 MA-9 是计算器样例，不占公司，一键生成仍是 3 家公司；“打开”预填计算器（`?sample=`，读取一次后从地址里去掉），页面上也有“载入教学样例”按钮。样例数字：FA-7 本期计提 3,405.78；MA-9 差量利润 −3,000.00，拒绝。
+- **AI 解读**：两个新页面各有只读的“✦ 让 AI 解读”（范围 `badDebtAllowance`、`specialOrder`）。请求外层带 `company` 与 `month`，`scope.inputs` 只含计算器输入；交给 AI 的上下文不含账簿数据（服务端用同一核心函数重算）；有输入错误时按钮禁用并说明原因。演示 AI 是脚本输出，不是模型。
+
+### Changed
+
+- **FLAKE-14**（D952、D953，[#688](https://github.com/lingshf/ai-native-erp/pull/688)）：worker 读取线程先发出 ready，再在后台加载 services；写入线程不变。正常路径没有界面变化，线协议不变，目的是让 MA-3 所在测试分片的并行 worker 启动不再被 CPU 挤压；同时重新平衡分片权重。#688 记录：最终 head 上 12 对 base/head 成对静默运行，MA-3 用例 head 12/12 次不超过 7 s（最慢 5,391 ms），head−base 中位数 −1,755 ms；这些数字取自 PR 正文，发布准备时没有重新测量。**异常路径有差异**：reader 已就绪后装配失败时，当前请求收到 `STORAGE_FAILURE`，executor 更换该 reader，其他排队的读继续；关闭期间不启动替代 worker（`workers/executor.ts`，`workers.test.ts`）。
+- **FLAKE-13**（[#685](https://github.com/lingshf/ai-native-erp/pull/685)）：resolve-ref 测试启动的 git 子进程减半（52 → 26），脚本改用 `for-each-ref`。内部，没有用户可见变化。
+- 公司页样例目录 14 → 16 行，教学走查慢测增加 FA-7 与 MA-9 段（测试，不影响运行时）。
+
+### Fixed
+
+- **银行存款余额调节表的样例深链不再与键盘输入竞争**（FLAKE-15，D951，[#687](https://github.com/lingshf/ai-native-erp/pull/687)，D953 的焦点修复在 #688）：`#/bank-reconciliation?sample=FA-6` 的预填改为页面的第一个状态。此前在较慢的机器上，按“加一行”后焦点可能落在样例第 2 项上，键盘用户输入的内容可能覆盖该项备注；现在焦点待办记录目标行号，只在对应行聚焦。
+
+### 已知限制
+
+- **FA-7 的深链预填存在同类竞争风险**：`?sample=FA-7` 仍用与 FA-6 修复前相同的预填 / 焦点写法，已登记为 S43 候选 FLAKE-16（P1，可能是产品缺陷，见 [S42 任务书](design/tasks/S42.md)）；本版**没有**修复它。慢机器上打开样例后立刻键盘输入，可能出现与 FA-6 修复前相同的现象。
+- **MA-3 样例测试在高负载下可能仍然偏慢**：FLAKE-14 在静默环境下 12/12 通过，但 CI 或开发机负载高时没有保证；这只影响测试耗时，不影响产品行为。
+- **TAXORDER-01：测试顺序依赖**：特殊分片或特定执行顺序下可能触发测试隔离问题，不是已证实的产品缺陷（见 [S42 任务书](design/tasks/S42.md) 与 #688“已知问题”），本版未修复。
+- **`legacy-launcher.slow` 慢测在 FLAKE-14 的 base 上就失败**，与本版改动无关，已登记为 S43 待查候选 LAUNCHER-SLOW-01（P2）。
+
+### 破坏性变化 / 升级影响（面向调用方）
+
+本版**包含不兼容变更**。0.x 阶段 minor 版本可以包含不兼容变更（SemVer §4），所以版本号取 0.30.0。不兼容点集中在 `demo-textbook` 响应；其余是增量。
+
+- **`demo-textbook`（主要不兼容点）**（#680、#686）：路由枚举新增 `/bad-debt-allowance` 与 `/management/special-order`，目录由 14 行增至 16 行。按旧路由枚举严格解析响应的客户端会解析失败；假定固定 14 项的调用方（含契约测试）须更新。
+- **`ai-interpret`**（#680、#686）：请求联合类型新增成员 `badDebtAllowance`（含 `buckets` 与 `existingAllowance`）与 `specialOrder`（八项输入）。既有合法请求与响应形状不变，旧请求不受影响；只有要处理新 scope 值的调用方才需扩充 scope 处理。新请求由服务端重算，多余字段返回 400。
+- **包导出**：`@erp/core` 新增 `./contracts/bad-debt-allowance` 与 `./contracts/special-order`。
+- **没有数据库迁移，没有依赖变化**，已有账套无需操作。证据：`git diff --stat v0.29.0 7aa0bac -- packages/core/src/contracts packages/core/package.json` 核对契约与导出。
+
+### 测量（取自各 PR 正文，发布准备时没有重新测量；不同 base 的数字不可相加）
+
+Linux `bundle-measure`，masked gzip-9；“预算”是 PR 正文所写限额，不是本版新承诺。
+
+| 项 | 数字 | 预算 | 来源 PR |
+| --- | --- | --- | --- |
+| FA-7 首屏 | +106 B | ≤ +120 B | #680 |
+| FA-7 新路由 `BadDebtAllowance.tsx` | 16,456 B | ≤ 20,480 B | #680 |
+| FA-7 公司页 / 解读面板 | +20 B / +269 B | 见 #680 正文 | #680 |
+| MA-9 首屏 | +89 B（与 FA-7 累计 +195 B） | ≤ +150 B（累计 ≤ +270 B） | #686，run 47615193771、47615197353 |
+| MA-9 新路由合计 | 16,140 B | ≤ 20,480 B | #686 |
+| 解读面板共享 JS | +379 B（累计 648 B） | ≤ +400 B | #686 |
+
+FLAKE-14 的耗时数字见上文“Changed”，取自 #688 正文自报。
+
+### Docs / Design
+
+- S42 任务书与决策 D943–D956（[S42](design/tasks/S42.md)；S43 计划见 [S43](design/tasks/S43.md)）。
+- 新增界面流程图：[bad-debt-allowance-flow](docs/flows/bad-debt-allowance-flow.md)、[special-order-flow](docs/flows/special-order-flow.md)；teaching-samples-flow 增加 16 行目录一节。用户文档：[总账](docs/user/ledger.md)“坏账准备（账龄分析法）（FA-7）”、[管理会计](docs/user/management-accounting.md)“特殊订单决策”、[AI](docs/user/ai.md)、[教学样例](docs/user/teaching-samples.md)。
+- 发布说明草稿：[v0.30.0-release-notes](docs/release/v0.30.0-release-notes.md)。
 ## [0.29.0] - 2026-12-05
 
 > **已发布**：tag `v0.29.0`（annotated，tag 对象 `7e2e17a1250b50757b4ebd551ab704931ac70aa4`）指向 [#678](https://github.com/lingshf/ai-native-erp/pull/678) 合并后的 main squash 提交 `735c214617d10d493462a6ab8e34a3a7464b21e1`，含 PANEL-01（[#679](https://github.com/lingshf/ai-native-erp/pull/679)）与 hotfix（[#681](https://github.com/lingshf/ai-native-erp/pull/681)）；[GitHub Release v0.29.0](https://github.com/lingshf/ai-native-erp/releases/tag/v0.29.0)。#678 之后 main 的产品代码不在 v0.29.0 内：#680（`601cc9f`，FAMA-18，FA-7 坏账准备）的产品代码将随下一版本发布，不属于 v0.29.0；其余为文档提交。
@@ -24,7 +87,7 @@
 - **分步法（约当产量）计算器（MA-8）**（FAMA-17，D934–D940，[#674](https://github.com/lingshf/ai-native-erp/pull/674)）：侧栏“只读报表”下新增 `#/management/process-costing`。输入月初在产品、本月生产、本月成本九项，对照加权平均法与先进先出法的约当产量、单位成本、完工产品成本与月末在产品成本及差额；先进先出法在完工少于月初在产品时显示“不适用”及原因，零完工时平均单位成本显示“本月无完工产品，不适用”。**只计算，不读账，不生成凭证。**
 - **教学样例目录增至 14 行**：FA-6 与 MA-8 是计算器样例，不占公司，一键生成仍是 3 家公司；“打开”预填计算器（`?sample=`，读取一次后从地址里去掉），页面上也有“载入教学样例”按钮。
 - **FA-3、FA-4 直达现金流量表，FA-5 直达一月比率分析**（D936，#670）：这三个样例的“打开”直接进入账簿报表页对应视图并选好 2026-01，不再经过试算表，也不用手动改期间或视图。其余 9 个样例的链接不变。（v0.28.0 里 FA-5 落在最新月份，核对时须改选 2026-01，这一条不再需要。）
-- **AI 解读**：两个新页面各有只读的“✦ 让 AI 解读”（范围 `bankReconciliation`、`processCosting`）。浏览器只发送输入，服务端用同一核心函数重算后再解读；有输入错误时按钮禁用并说明原因。演示 AI 是脚本输出，不是模型。
+- **AI 解读**：两个新页面各有只读的“✦ 让 AI 解读”（范围 `bankReconciliation`、`processCosting`）。请求外层带 `company` 与 `month`，`scope.inputs` 只含计算器输入；交给 AI 的上下文不含账簿数据（服务端用同一核心函数重算）；有输入错误时按钮禁用并说明原因。演示 AI 是脚本输出，不是模型。
 
 ### Changed
 
@@ -1156,7 +1219,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/lingshf/ai-native-erp/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/lingshf/ai-native-erp/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/lingshf/ai-native-erp/compare/v0.27.0...v0.28.0
 [0.26.0]: https://github.com/lingshf/ai-native-erp/compare/v0.25.0...v0.26.0

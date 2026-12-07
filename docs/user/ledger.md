@@ -61,6 +61,16 @@
 - **FA-3、FA-4、FA-5 的“打开”**（D936）：直接进入账簿报表页对应视图并选好 2026-01（FA-3、FA-4 为现金流量表，FA-5 为比率分析），不再经过试算表，也不用手动改期间或视图。其余样例的链接不变。
 - 来源：`core/src/contracts/bank-reconciliation.ts`；`web/src/bank/`；`infra/test/scenarios/textbook/fa6-bank-reconciliation.test.ts`；`infra/test/http/ai-interpret-fa-s41.test.ts`；`web/test/bank-reconciliation.test.tsx`。流程图见 [bank-reconciliation-flow](../flows/bank-reconciliation-flow.md)。
 
+## 坏账准备（账龄分析法）（FA-7）
+
+**坏账准备（FAMA-18，FA-7，S42 / v0.30.0，D943–D948）**：入口是侧栏“总账与结账” → “坏账准备（账龄分析法）”，路由 `#/bad-debt-allowance`。**只在浏览器里计算，不读公司账簿与账龄表，不生成凭证**（页面顶部写明）；边输入边算，没有“计算”按钮。
+
+- **输入**：1–8 个账龄组，每组有名称（1–40 个 UTF-16 码元，不能全是空格）、应收余额（0 以上，至多 2 位小数）和损失率（0–100，%，至多 2 位小数）；再加“调整前坏账准备余额”（贷方余额填正数，借方余额填负数，至多 2 位小数，正负都不超过 1,000,000,000,000）。错误写在对应格子下方（屏幕阅读器朗读），同时清空结果并禁用 ✦ 按钮；账龄组不在 1–8 个时提示“请填 1–8 个账龄组”。
+- **结果**：各组估计损失（余额 × 损失率）；应有余额（估计损失之和）；**本期调整 = 应有余额 − 调整前余额**，结果为正写“计提”，为负写“转回”，为零写“无需调整”，都用文字加金额表示，不只靠颜色；分录预览（计提：借 信用减值损失、贷 坏账准备；转回：借 坏账准备、贷 信用减值损失；**仅预览，不记账**）；应收账款账面价值（应收合计 − 应有余额）和准备比例（应有余额 ÷ 应收合计，零应收时显示“不适用”）。每个数各舍入一次，合计按未舍入值计算，所以各行估计损失的显示值相加可能差 0.01。
+- **教学**：按钮“载入教学样例 FA-7”，或公司页样例目录“打开”（`?sample=FA-7`，不占公司，读取一次后从地址里去掉）。教学模式开启时显示“教学提示”（公式）与“会计原理”（应有余额与本期计提是两个不同的数；调整前是借方余额时，计提还要补足这笔差额）。样例数字：五个账龄组，应收合计 281,577.65，应有余额 10,205.78（各行显示值相加为 10,205.79，差 0.01 是舍入），调整前 6,800.00，本期计提 3,405.78，应收账款账面价值 271,371.87，准备比例 3.62%；调整前改为 12,000.00 时“转回 1,794.22”。
+- **AI**：有结果时可点“✦ 让 AI 解读坏账准备”（范围 `badDebtAllowance`，只读）。浏览器请求外层带 `company` 与 `month`，`scope.inputs` 只含账龄组与调整前余额；服务端用同一核心函数重算后交给 AI，交给 AI 的上下文不含账簿数据；多余字段（含夹带结果）或越界返回 400，0 个账龄组返回 `invalid`，9–16 个返回“范围过大”（`scope_too_large`），都不调用 AI。演示 AI 是脚本输出，不是模型。
+- **窄屏**：390 px 下表格在自己的框内横向滚动，首列固定。
+- 来源：`core/src/contracts/bad-debt-allowance.ts`；`core/src/textbook/fa7-bad-debt-allowance.ts`；`web/src/receivables/`；`core/test/application/bad-debt-allowance.test.ts`；`infra/test/http/ai-interpret-fa-s42.test.ts`；`web/test/bad-debt-allowance.test.tsx`。流程图见 [bad-debt-allowance-flow](../flows/bad-debt-allowance-flow.md)。
 ## 期末结账
 
 ![期末结账](../demo/v0.1.0/screenshots/27-period-close.png)

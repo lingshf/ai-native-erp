@@ -17,13 +17,15 @@
 | [inventory-flow.md](inventory-flow.md) | 库存与成本：总图、销售发票预览与确认、取消与库存页（v0.23.0） |
 | [quote-flow.md](quote-flow.md) | 销售报价单：录入、列表、详情、转销售订单（v0.23.0） |
 | [ai-flow.md](ai-flow.md) | AI 功能：总图、命令栏到候选再到预填表单、解读面板、首页需要关注、结账清单、核销建议、盘点候选、付款与收款核销候选（AI-13）与解读按钮（v0.25.0 / v0.26.0 / v0.27.0 / v0.28.0） |
-| [teaching-samples-flow.md](teaching-samples-flow.md) | 教学样例与管理会计：总图、公司创建与切换、差异页、预算（v0.25.0）、7 行目录（v0.26.0）、10 行目录（v0.27.0）、12 行目录（v0.28.0）、13 与 14 行目录及 FA-3、FA-4 直达（v0.29.0） |
+| [teaching-samples-flow.md](teaching-samples-flow.md) | 教学样例与管理会计：总图、公司创建与切换、差异页、预算（v0.25.0）、7 行目录（v0.26.0）、10 行目录（v0.27.0）、12 行目录（v0.28.0）、13 与 14 行目录及 FA-3、FA-4 直达（v0.29.0）、15 与 16 行目录（v0.30.0） |
 | [budget-calculators-flow.md](budget-calculators-flow.md) | 弹性预算与资本预算：总图与两页细节（v0.27.0） |
 | [cash-flow-indirect-flow.md](cash-flow-indirect-flow.md) | 现金流量表补充资料（间接法）：总图与调节细节（v0.27.0） |
 | [ratio-analysis-flow.md](ratio-analysis-flow.md) | 财务比率与杜邦分析：总图、比率行与不适用、杜邦细节（v0.28.0） |
 | [activity-costing-flow.md](activity-costing-flow.md) | 作业成本法：总图、对照与判定、输入错误与 AI 范围（v0.28.0） |
 | [bank-reconciliation-flow.md](bank-reconciliation-flow.md) | 银行存款余额调节表：总图、四类未达账项与计算、输入错误与 AI 范围、FA-3/FA-4/FA-5 直达落地页（v0.29.0） |
 | [process-costing-flow.md](process-costing-flow.md) | 分步法（约当产量）：总图、两种方法的计算、不适用与边界、输入错误与 AI 范围（v0.29.0） |
+| [bad-debt-allowance-flow.md](bad-debt-allowance-flow.md) | 坏账准备（账龄分析法，FA-7）：总图、计提转回与无需调整、账面价值与准备比例、输入错误与 AI 范围（v0.30.0） |
+| [special-order-flow.md](special-order-flow.md) | 特殊订单决策（MA-9）：总图、剩余产能与机会成本、决定与最低可接受单价、输入错误与 AI 范围（v0.30.0） |
 | [fx-flow.md](fx-flow.md) | 外币：总图与细节图（v0.25.0） |
 | [tax-settlement-flow.md](tax-settlement-flow.md) | 月度税结算（v0.25.0） |
 | [stocktake-flow.md](stocktake-flow.md) | 库存盘点与实物退货（v0.25.0） |
