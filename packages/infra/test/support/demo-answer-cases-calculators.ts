@@ -12,6 +12,7 @@ import {
   calculateMakeOrBuy,
   calculateProcessCosting,
   calculateProductMix,
+  calculateProfitAppropriation,
   calculateSpecialOrder,
 } from "@erp/core/application";
 import {
@@ -32,6 +33,8 @@ import {
   fa9AllowanceAboveCost,
   fa9Contrasts,
   fa9InventoryWriteDown,
+  fa10Contrasts,
+  fa10ProfitAppropriation,
   ma1Cvp,
   ma2StandardCost,
   ma5FlexibleBudget,
@@ -176,6 +179,10 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
     ["FA-9", fa9InventoryWriteDown.inputs],
     ...contrasts("FA-9", fa9Contrasts),
     ["FA-9 allowance above cost", fa9AllowanceAboveCost.inputs],
+  ]),
+  ...calculatorCases("profitAppropriation", calculateProfitAppropriation, [
+    ["FA-10", fa10ProfitAppropriation.inputs],
+    ...contrasts("FA-10", fa10Contrasts),
   ]),
   ...calculatorCases("flexibleBudget", calculateFlexibleBudget, [
     ["MA-5", ma5FlexibleBudget.inputs],

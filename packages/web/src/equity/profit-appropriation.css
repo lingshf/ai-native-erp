@@ -1,0 +1,96 @@
+/* FAMA-25 (D994): the profit-appropriation page. Shared looks live in components.css; this lays out the
+ * two input groups (stacked below 600 px), the steps with their bases and notes, and the entries
+ * preview, which scrolls in its own .grid-wrap.scroll-hint and keeps the entry column in view on
+ * narrow screens. */
+.appropriation,
+.appropriation-inputs,
+.appropriation-results,
+.appropriation-stack {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.appropriation h3,
+.appropriation h4,
+.appropriation-stack p {
+  margin: 0;
+}
+.appropriation-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.appropriation-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.appropriation-block {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+.appropriation-block legend {
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+.appropriation-field {
+  display: grid;
+  gap: var(--space-1);
+}
+.appropriation-field input {
+  inline-size: 100%;
+  text-align: end;
+}
+.appropriation-hint,
+.appropriation-basis {
+  font-size: var(--text-xs);
+}
+.appropriation .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.appropriation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.appropriation-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.appropriation-table td,
+.appropriation-table th {
+  vertical-align: top;
+}
+.appropriation-basis,
+.appropriation-flag {
+  display: block;
+  max-inline-size: 18rem;
+  font-weight: 400;
+  white-space: normal;
+}
+.appropriation-flag {
+  font-size: var(--text-xs);
+}
+.appropriation-credit {
+  padding-inline-start: var(--space-6);
+}
+@media (max-width: 599px) {
+  .appropriation-blocks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .appropriation-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}
