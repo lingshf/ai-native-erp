@@ -52,6 +52,9 @@ const rules: Readonly<Record<Exclude<ProductMixField, "label">, NumberRule>> = {
   fixedCosts: { pattern: decimal(12), limit: "1000000000000", zero: true },
 };
 
+/** A numeric field's upper limit as text, for the page's "too large" message. */
+export const productMixLimit = (field: Exclude<ProductMixField, "label">) => rules[field].limit;
+
 /** Compared as text, never through Number (D911 ①); the patterns refuse longer integer parts. */
 function exceeds(value: string, limit: string): boolean {
   const [integer = "", fraction = ""] = value.split(".");

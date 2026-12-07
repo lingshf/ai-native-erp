@@ -398,6 +398,8 @@
   "packages/web/test/make-or-buy.test.tsx": 6000,
   "packages/web/test/keep-or-drop-keys.test.tsx": 6000,
   "packages/web/test/keep-or-drop.test.tsx": 6000,
+  "packages/web/test/product-mix-keys.test.tsx": 6000,
+  "packages/web/test/product-mix.test.tsx": 6000,
   "packages/web/test/migration.test.tsx": 740,
   "packages/web/test/overview-shared-ui.test.tsx": 186,
   "packages/web/test/period-close.test.tsx": 1177,

@@ -107,6 +107,7 @@ export const BadDebtAllowance = lazy(() => import("../receivables/BadDebtAllowan
 export const InventoryCosting = lazy(() => import("../inventory/InventoryCosting.tsx"));
 export const InventoryWriteDown = lazy(() => import("../inventory/InventoryWriteDown.tsx"));
 export const KeepOrDrop = lazy(() => import("../management/KeepOrDrop.tsx"));
+export const ProductMix = lazy(() => import("../management/ProductMix.tsx"));
 
 // The sandbox banner and the app-bar company switch share one chunk and one preload entry.
 const appBar = () => import("../companies/sandbox-banner.tsx");

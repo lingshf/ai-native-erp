@@ -412,6 +412,7 @@ describe("UI-14 sidebar navigation groups", () => {
         "shell.specialOrder",
         "shell.makeOrBuy",
         "shell.keepOrDrop",
+        "shell.productMix",
       ],
     ],
   ] as const;
@@ -453,6 +454,7 @@ describe("UI-14 sidebar navigation groups", () => {
     "shell.specialOrder",
     "shell.makeOrBuy",
     "shell.keepOrDrop",
+    "shell.productMix",
   ] as const;
 
   it.each(["zh", "en"] as const)(
