@@ -28,7 +28,7 @@
 ### Changed
 
 - **顶栏在 761–1179 px 宽度下不再溢出**（LAYOUT-01，D968，[#708](https://github.com/lingshf/ai-native-erp/pull/708)）：只改 CSS。紧凑顶栏的断点调到 ≤ 1023 px；761–1179 px 之间，偏好设置组先收缩（下限 64 px），再收缩公司选择（下限 120 px）。≥ 1180 px 没有变化。
-- **WORKER-READY-01**（D975，[#714](https://github.com/lingshf/ai-native-erp/pull/714)）：写入线程在 schema 校验通过后就发 ready，再在后台加载 services；存储层四个文件改从 `@erp/core/application/storage` 导入 `StorageError`（同一个类）。内部变化，没有界面变化，线协议不变。异常路径（`workers/entry.ts`、`workers/executor.ts`）：schema 校验失败仍在启动时报错；ready 之后 services 装配失败时，**reader** 只让当前这次读失败，并被替换；**writer** 不替换：当前写和已排队的写都返回 `STORAGE_FAILURE`。这是 executor 层的行为，不是 HTTP 层的提前监听：CLI 的启动初始化写仍先于 `api.listen()`，所以 writer 装配失败时服务仍不能启动。#714 正文自报的成对测量（本地 Windows；对照变体，不是干净的 base，4 个存储文件用的是本 PR 的版本）：空闲时 writer 就绪 1094 → 550 ms，满负载时 5028 → 1669 ms；但 writer 首写完成在空闲时 1122 → 1146 ms、满负载时 5098 → 5773 ms，没有证实负载下首写等效或更快。
+- **WORKER-READY-01**（D975，[#714](https://github.com/lingshf/ai-native-erp/pull/714)）：写入线程在 schema 校验通过后就发 ready，再在后台加载 services；存储层四个文件改从 `@erp/core/application/storage` 导入 `StorageError`（同一个类）。内部变化，没有界面变化，线协议不变。异常路径（`workers/entry.ts`、`workers/executor.ts`）：schema 校验失败仍在启动时报错；ready 之后 services 装配失败时，**reader** 只让当前这次读失败，并被替换；**writer** 当下不会被替换：当前写和已排队的写都返回 `STORAGE_FAILURE`，writer 槽进入 failed；之后到来的写入会触发重启该槽（`executor.ts`）。这是 executor 层的行为，不是 HTTP 层的提前监听：CLI 的启动初始化写仍先于 `api.listen()`，所以 writer 装配失败时服务仍不能启动。#714 正文自报的成对测量（本地 Windows；对照变体，不是干净的 base，4 个存储文件用的是本 PR 的版本）：空闲时 writer 就绪 1094 → 550 ms，满负载时 5028 → 1669 ms；但 writer 首写完成在空闲时 1122 → 1146 ms、满负载时 5098 → 5773 ms，没有证实负载下首写等效或更快。
 - **CHUNK-01**（D974，[#713](https://github.com/lingshf/ai-native-erp/pull/713)）：新增构建期 Vite 插件 `copyPerImporter`，共用的焦点 hook 源码只有一份，构建时每个路由块各打入一份副本。首屏 ±0，三条路由变小。无界面变化。
 - **FLAKE-16 / FLAKE-17 / FLAKE-18 / TAXORDER-01 / LAUNCHER-SLOW-01**（[#701](https://github.com/lingshf/ai-native-erp/pull/701)、[#710](https://github.com/lingshf/ai-native-erp/pull/710)、[#712](https://github.com/lingshf/ai-native-erp/pull/712)、[#706](https://github.com/lingshf/ai-native-erp/pull/706)、[#709](https://github.com/lingshf/ai-native-erp/pull/709)）：测试稳定性；其中 #706、#709、#710、#712 只改测试，不影响运行时。
 
@@ -67,7 +67,7 @@ masked gzip-9；“预算”是 PR 正文所写限额，不是本版新承诺。
 | MA-10 新路由 | 16,081 B | — | #700，同上 |
 | 公司页路由（TBLINK-01） | +712 B | ≤ +768 B（D965） | #692，Linux CI（run 47741785623） |
 | 首屏（COMPANY-SWITCHER-01） | −2 B | S43 首屏上限 153,273 B | #705，**本地 Windows**（官方 bundle-measure） |
-| 首屏（LAYOUT-01） | 0 | 同上 | #708，Linux CI（run 47760693376） |
+| 首屏（LAYOUT-01） | 0 | 同上 | #708，Linux CI（run 47760693376）；合并后 push Full 为 run 47762653779 |
 | 首屏（CHUNK-01） | 0 | 同上 | #713，**本地 Windows**，命令见 #713 正文 |
 | LAYOUT-01 的 `index.css` | +54 B | ≤ +160 B | #708，Linux CI |
 ### Docs / Design
