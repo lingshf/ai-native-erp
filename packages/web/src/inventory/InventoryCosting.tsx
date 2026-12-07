@@ -23,6 +23,7 @@ export default function InventoryCosting({ preferences }: { preferences: Prefere
   return (
     <CompanyPage
       language={language}
+      t={t}
       render={(selector, company) => (
         <section className="page inventory-costing">
           <PageHeader

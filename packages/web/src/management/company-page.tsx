@@ -6,17 +6,20 @@ import { CompanySelector } from "../ledger-reports/company-selector.tsx";
 import { companyNotice } from "../companies/company-lookup.tsx";
 import { ledgerT } from "../ledger-reports/types.ts";
 import type { Language } from "../ui/labels.ts";
+import type { PageText } from "./page-text.ts";
 
 /**
  * FAMA-03 / FAMA-06 (D857, D862): the company a management page works on, from `?company=`.
  * Until a loaded page has it, `companyNotice` says why (COMPANY-SWITCHER-01, D966); otherwise
- * `render` gets the company selector and the chosen code.
+ * `render` gets the company selector and the chosen code. `t` stays in the props for the pages
+ * that pass it (D966 leaves their files alone); the shared labels come from `language`.
  */
 export function CompanyPage({
   language,
   render,
 }: {
   language: Language;
+  t?: PageText<never>;
   render: (selector: ReactNode, company: string) => ReactNode;
 }) {
   const [params, setParams] = useSearchParams();

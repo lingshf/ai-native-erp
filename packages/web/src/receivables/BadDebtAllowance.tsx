@@ -23,6 +23,7 @@ export default function BadDebtAllowance({ preferences }: { preferences: Prefere
   return (
     <CompanyPage
       language={language}
+      t={t}
       render={(selector, company) => (
         <section className="page bad-debt">
           <PageHeader
