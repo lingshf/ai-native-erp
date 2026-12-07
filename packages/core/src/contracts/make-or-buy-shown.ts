@@ -1,4 +1,4 @@
-import { centsOf, fixed, roundedUnits } from "./exact-decimal.ts";
+import { fixed, roundedUnits } from "./exact-decimal.ts";
 import type { MakeOrBuyInputs } from "./make-or-buy.ts";
 
 // FAMA-21 (D959): the exact layer of MA-10 and the one rounding step of each shown figure. Units
@@ -9,6 +9,13 @@ import type { MakeOrBuyInputs } from "./make-or-buy.ts";
 export interface Ratio {
   readonly n: bigint;
   readonly d: bigint;
+}
+
+// Kept out of exact-decimal.ts so the chunk other routes share stays ±0 (D959 AC8).
+/** A well-formed non-negative amount of at most two places as a whole number of cents. */
+function centsOf(value: string): bigint {
+  const [integer = "0", fraction = ""] = value.split(".");
+  return BigInt(integer + fraction.padEnd(2, "0"));
 }
 
 const money = (cents: bigint) => fixed(cents, 2);
