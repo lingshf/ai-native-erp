@@ -40,7 +40,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D8 | 表 | 报表水位为二元组：凭证 MAX(sequence) 与同公司科目 SUM(revision)，两者分别比较，不相加 | [design/reviews/M0-decisions.md:14](reviews/M0-decisions.md)；[design/reviews/M0.md:42](reviews/M0.md) |
 | D9 | 表 | M0-R4 的 Windows `INVALID_SNAPSHOT` 无法复现时怎么结案（开发 5 在 main b0d… | [design/roadmap.md:202](roadmap.md) |
 | D10 | 表 | M2 草案评审第三轮的两项分歧 | [design/roadmap.md:203](roadmap.md)；[docs/tradeoffs.md:39](../docs/tradeoffs.md)；[design/tasks/M2-04-legacy-reconciliation.md:18](tasks/M2-04-legacy-reconciliation.md) |
-| D11 | 条目 |  | [design/reviews/S11.md:53](reviews/S11.md)；[design/reviews/S12.md:67](reviews/S12.md)；[design/reviews/S13.md:67](reviews/S13.md) 等 15 处 |
+| D11 | 条目 |  | [design/reviews/S11.md:53](reviews/S11.md)；[design/reviews/S12.md:67](reviews/S12.md)；[design/reviews/S13.md:67](reviews/S13.md) 等 16 处 |
 | D12 | 提及 | | [design/tasks/M0-R2-test-speedup.md](tasks/M0-R2-test-speedup.md) |
 | D13 | 提及 | | [design/reviews/S4-retro.md](reviews/S4-retro.md)；[design/reviews/S4.md](reviews/S4.md)；[design/reviews/S5.md](reviews/S5.md) 等 7 处 |
 | D14 | 无 | | |
@@ -929,7 +929,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D897 | 表 | PERF-AGE-2 按方向 A 实现（TL 确认，不加迁移）：① 合计、账龄与首页的聚合形状在读一次屏障（`once`… | [design/tasks/S38.md:63](tasks/S38.md) |
 | D898 | 表 | AI-12 打包一次性例外（TL 批准方案 A）：bundle-measure run 47394185770（base… | [design/tasks/S38.md:64](tasks/S38.md) |
 | D899 | 表 | FX-14 打包例外（TL 批准）：bundle-measure run 47397365678（base 797db5… | [design/tasks/S38.md:65](tasks/S38.md) |
-| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:66](tasks/S38.md)；[design/tasks/AI-NATIVE-epic.md:594](tasks/AI-NATIVE-epic.md)；[design/tasks/TEMPLATE.md:104](tasks/TEMPLATE.md) |
+| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:66](tasks/S38.md)；[design/tasks/AI-NATIVE-epic.md:596](tasks/AI-NATIVE-epic.md)；[design/tasks/TEMPLATE.md:104](tasks/TEMPLATE.md) |
 | D901 | 表 | S39 目标、顺序与范围：① 教学样例缺口优先，从 FAMA §1 “以后再做”中选不需用户决定、不加迁移、能用现有数据… | [design/tasks/S39.md:94](tasks/S39.md) |
 | D902 | 表 | FAMA-11 间接法：① 不加迁移、不加“非现金”标记，由科目现有现金流量类别推出，规则唯一 | [design/tasks/S39.md:95](tasks/S39.md) |
 | D903 | 表 | FAMA-12 弹性预算与制造费用差异：① 浏览器内纯计算（BigInt），无计算端点、不生成凭证——与本量利不同（本量… | [design/tasks/S39.md:96](tasks/S39.md) |
@@ -937,7 +937,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D905 | 表 | FAMA-11..13 共同规则：样例在 `core/src/textbook/` 各加一个文件并在目录、手算常数与导出… | [design/tasks/S39.md:98](tasks/S39.md) |
 | D906 | 表 | AI-13 付款与收款意图：① 载荷与 AI-02 相同，模型只给方向、往来单位、可选币种、金额与 ≤ 10 个单号 | [design/tasks/S39.md:99](tasks/S39.md) |
 | D907 | 表 | FOCUS-03 焦点规则：发送后焦点到“取消”并给面板 `aria-busy` | [design/tasks/S39.md:100](tasks/S39.md)；[design/tasks/S38.md:36](tasks/S38.md) |
-| D908 | 表 | AI-13 预览正对照（AC2）：交接用新 UUID `paymentId`，所以候选预览与核销页预览不可能整体相等 | [design/tasks/S39.md:101](tasks/S39.md)；[design/tasks/AI-NATIVE-epic.md:620](tasks/AI-NATIVE-epic.md) |
+| D908 | 表 | AI-13 预览正对照（AC2）：交接用新 UUID `paymentId`，所以候选预览与核销页预览不可能整体相等 | [design/tasks/S39.md:101](tasks/S39.md)；[design/tasks/AI-NATIVE-epic.md:622](tasks/AI-NATIVE-epic.md) |
 | D909 | 表 | v0.26.0 Demo 正式跑偏差接受（协调者在正式跑完成之后决定，不是执行前决定）：接受 ① 时段内删除 app 树… | [design/tasks/S38.md:67](tasks/S38.md) |
 | D910 | 表 | FAMA-12 一次性打包额度与零差异措辞：① 新页复用 `management/company-page.tsx` 与… | [design/tasks/S39.md:102](tasks/S39.md) |
 | D911 | 表 | FAMA-12 评审 6196887673 的两处修正：① 输入上限按文本比较，不经 `Number`（`1000000`… | [design/tasks/S39.md:103](tasks/S39.md) |
@@ -969,7 +969,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D937 | 表 | FAMA-17 分步法（MA-8）：① 只做计算器，新路由 `/management/process-costing`，… | [design/tasks/S41.md:61](tasks/S41.md) |
 | D938 | 表 | FAMA-16..17 共同规则：沿用 D924——样例在 `core/src/textbook/` 各加一个文件并只追… | [design/tasks/S41.md:62](tasks/S41.md) |
 | D939 | 表 | FLAKE-12：① 目标是结构性的：在新线程中加载 `workers/entry.ts` 与 `workers/mig`… | [design/tasks/S41.md:63](tasks/S41.md) |
-| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md)；[design/tasks/S43.md:78](tasks/S43.md) |
+| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md)；[design/tasks/S43.md:78](tasks/S43.md)；[design/tasks/S44.md:76](tasks/S44.md) |
 | D941 | 表 | v0.28.0 Demo 首跑失败与重跑（TL 决定，格式参照 D919）：① 首跑（c72580d，端口 4463，d… | [design/tasks/S40.md:62](tasks/S40.md)；[design/tasks/S40.md:63](tasks/S40.md) |
 | D942 | 表 | #669（FLAKE-12）AC4 改判：① AC4 改为**相对 base 判无回归**——在锁定的 base 与 h… | [design/tasks/S41.md:65](tasks/S41.md) |
 | D943 | 表 | S42 目标、顺序与范围：① 教材缺口优先：FAMA-18 坏账准备（FA-7）排第 1，FAMA-19 特殊订单决策（… | [design/tasks/S42.md:95](tasks/S42.md) |
@@ -1005,3 +1005,10 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D973 | 表 | LAUNCHER-SLOW-01 修复路线：先试方案 B（缩短启动器的导入路径），再做方案 A | [design/tasks/S43.md:105](tasks/S43.md) |
 | D974 | 表 | CHUNK-01：`useFocusAfterChange` 合并为共用源 `web/src/ui/use-focus-`… | [design/tasks/S43.md:106](tasks/S43.md) |
 | D975 | 表 | WORKER-READY-01：writer 改为先做 schema 校验、发 ready，再与 reader 一样在后… | [design/tasks/S43.md:107](tasks/S43.md) |
+| D976 | 表 | S44 有序 Backlog（PO 起草，待 TL 确认）：⓪ SPLIT-S44（共用文件纯搬移腾行，前置）、① FA… | [design/tasks/S44.md:88](tasks/S44.md) |
+| D977 | 表 | S44 并行与派发：同时最多 3 个开发 | [design/tasks/S44.md:89](tasks/S44.md) |
+| D978 | 表 | FAMA-22..23 共同规则：沿用 D957 与 D946 全部条款 | [design/tasks/S44.md:90](tasks/S44.md) |
+| D979 | 表 | FA-9 存货跌价准备：计算器 `/inventory-write-down`，1–8 个存货项目（名称、成本、估计售价… | [design/tasks/S44.md:91](tasks/S44.md) |
+| D980 | 表 | MA-11 亏损产品是否停产：计算器 `/management/keep-or-drop`，六个固定字段（收入、变动成本… | [design/tasks/S44.md:92](tasks/S44.md) |
+| D981 | 表 | AI-14 已过账凭证解读：新范围 `{kind: "journalEntry", journalId}`，id 用 ``… | [design/tasks/S44.md:93](tasks/S44.md) |
+| D982 | 表 | UI-15 管理会计导航分组：“只读报表”组只留试算表，其后新增 `shell.nav.management`“管理会计… | [design/tasks/S44.md:94](tasks/S44.md) |
