@@ -114,7 +114,11 @@ describe("✦ interprets the sample once (FLAKE-16 AC 4b)", () => {
       const sent = bodies(fetcher, "/api/v1/ai/interpret");
       expect(sent).toHaveLength(1);
       expect(sent[0].scope.inputs).toEqual(page.sample);
-      if (page.calculation) expect(bodies(fetcher, page.calculation.path)).toHaveLength(1);
+      const posted = fetcher.mock.calls.filter(([, init]) => init?.method === "POST");
+      const calculations = page.calculation ? [page.calculation.path] : [];
+      expect(posted.map(([url]) => String(url)).sort()).toEqual(
+        ["/api/v1/ai/interpret", ...calculations].sort(),
+      );
     },
   );
 });
