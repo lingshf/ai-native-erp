@@ -22,12 +22,12 @@ export type OpenPage = (language: Language, aiFilled: boolean) => Promise<Drafte
 const list = (item: unknown) => json({ items: [item], nextCursor: null });
 const empty = () => json({ items: [], nextCursor: null });
 
-const journalId = "00000000-0000-4000-8000-000000000088";
+export const journalId = "00000000-0000-4000-8000-000000000088";
 const postedLine = (account: string, debit: number, credit: number) => ({
   ...{ account, debit, credit, dimensions: {}, dimensionOrigins: {}, role: "business" },
   ...{ suspense: null, historical: null, balancing: null, group: null },
 });
-const journalEntry = (aiFilled: boolean) => ({
+export const journalEntry = (aiFilled: boolean) => ({
   ...{ kind: "normal", role: "normal", debit: 100, credit: 100 },
   lines: [postedLine("1000", 100, 0), postedLine("4000", 0, 100)],
   ...{ id: journalId, sourceRef: "JV-AI", date: "2026-01-15", documentDate: "2026-01-15" },

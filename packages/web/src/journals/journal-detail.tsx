@@ -15,11 +15,13 @@ import {
 } from "./journal-commands.ts";
 
 const AiDrafted = lazy(() => import("../ai-drafted.tsx"));
+const JournalInterpretButton = lazy(() => import("./journal-interpret-button.tsx"));
 
 type DetailProps = {
   journal: JournalContext;
   detail: JournalDetailDto;
   language: Language;
+  teaching: boolean;
   t: Translate;
 };
 const CORRECTIONS: readonly CorrectionOperation[] = ["reverse", "replace", "reclassify"];
@@ -80,7 +82,7 @@ export function PostingReceipt({
   );
 }
 export function PostedJournalDetail(props: DetailProps) {
-  const { journal, detail, language, t } = props;
+  const { journal, detail, language, teaching, t } = props;
   return (
     <section className="card jv-detail">
       <header>
@@ -92,6 +94,16 @@ export function PostedJournalDetail(props: DetailProps) {
             <AiDrafted language={language} />
           </Suspense>
         )}
+        <Suspense fallback={null}>
+          <JournalInterpretButton
+            key={detail.entry.id}
+            company={journal.company.code}
+            journalId={detail.entry.id}
+            date={detail.entry.date}
+            teaching={teaching}
+            language={language}
+          />
+        </Suspense>
       </header>
       <div className="body">
         <p>{detail.entry.memo}</p>

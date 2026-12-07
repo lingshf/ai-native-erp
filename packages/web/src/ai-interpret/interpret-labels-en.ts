@@ -1,5 +1,6 @@
 // SPLIT-S44 (D977): the English interpret panel wording, moved out of interpret-labels.ts.
 import { calculatorInterpretLabels } from "./interpret-labels-calculators.ts";
+import { journalEntryInterpretLabels } from "./interpret-labels-journal-entry.ts";
 
 export const interpretLabelsEn = {
   title: "✦ AI interpretation",
@@ -125,5 +126,6 @@ export const interpretLabelsEn = {
         "Your question, the teaching flag and language; each bucket's name, receivable balance and loss rate, and the allowance before adjustment; each bucket's estimated loss, the required allowance, this period's provision or reversal, net receivables and the ratio, recomputed on the server with the page's own function. No company name, accounts, journals, parties or ageing report.",
     },
     ...calculatorInterpretLabels.en,
+    journalEntry: journalEntryInterpretLabels.en,
   },
 } as const;

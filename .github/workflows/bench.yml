@@ -266,6 +266,9 @@ jobs:
       - name: AI-12 fxRevaluation interpret context on the F4 items run (D894 AC8)
         if: steps.gate.outputs.run == 'true'
         run: node packages/infra/bench/ai-interpret-fx-revaluation.ts artifacts/ci/fx-ai-interpret-fx-revaluation.json
+      - name: AI-14 journalEntry interpret context of a 2,000-line journal (D981 AC9)
+        if: steps.gate.outputs.run == 'true'
+        run: node packages/infra/bench/ai-interpret-journal-entry.ts artifacts/ci/fx-ai-interpret-journal-entry.json
       - name: Check out requested baseline for AI-06 (D864) and PERF-AGE (D874)
         if: steps.gate.outputs.run == 'true' && inputs.baseline != ''
         uses: actions/checkout@v7

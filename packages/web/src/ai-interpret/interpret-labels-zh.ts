@@ -1,5 +1,6 @@
 // SPLIT-S44 (D977): the Chinese interpret panel wording, moved out of interpret-labels.ts.
 import { calculatorInterpretLabels } from "./interpret-labels-calculators.ts";
+import { journalEntryInterpretLabels } from "./interpret-labels-journal-entry.ts";
 
 export const interpretLabelsZh = {
   title: "✦ AI 解读",
@@ -110,5 +111,6 @@ export const interpretLabelsZh = {
         "你的追问、教学模式与界面语言；各账龄组的名称、应收余额与损失率，调整前坏账准备余额；服务端用同一函数重算的各组估计损失、应有余额、本期计提或转回、账面价值与比例。不发公司名称、科目、凭证、往来单位与账龄表。",
     },
     ...calculatorInterpretLabels.zh,
+    journalEntry: journalEntryInterpretLabels.zh,
   },
 } as const;

@@ -35,6 +35,7 @@ import { specialOrderScope } from "./special-order.ts";
 import { inventoryCostingScope } from "./inventory-costing.ts";
 import { makeOrBuyScope } from "./make-or-buy.ts";
 import { inventoryWriteDownScope } from "./inventory-write-down.ts";
+import { journalEntryScope } from "./journal-entry.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -148,4 +149,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   inventoryCosting: inventoryCostingScope,
   makeOrBuy: makeOrBuyScope,
   inventoryWriteDown: inventoryWriteDownScope,
+  journalEntry: journalEntryScope,
 };

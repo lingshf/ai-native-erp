@@ -22,6 +22,7 @@ import {
   ma10Contrasts,
   ma10MakeOrBuy,
 } from "@erp/core/textbook";
+import { formatMinor } from "@erp/core/domain";
 import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 
@@ -82,4 +83,47 @@ describe("calculator demo answers fit the interpret answer limit", () => {
         const context = { scope, teaching: true, language, inputs, result } as AiInterpretContext;
         expect(demoInterpretAnswer(context).length).toBeLessThanOrEqual(aiInterpretLimits.answer);
       });
+});
+
+// AI-14 (D981): the longest journalEntry answer the contract allows: two 80-character contra
+// accounts (checkedName's maximum) at the largest posted total, an adjusting reversal, 1,960
+// omitted accounts and a long chain.
+describe("the journalEntry demo answer fits the interpret answer limit", () => {
+  const amount = formatMinor(Number.MAX_SAFE_INTEGER, 2);
+  const account = (code: string, normalSide: "DEBIT" | "CREDIT") => ({
+    code,
+    name: "W".repeat(80),
+    category: "ASSET" as const,
+    normalSide,
+    contraOf: "9999999999",
+    debit: normalSide === "DEBIT" ? amount : "0.00",
+    credit: normalSide === "CREDIT" ? amount : "0.00",
+  });
+  for (const language of ["zh", "en"] as const)
+    it(`${language}, teaching on`, () => {
+      const context: AiInterpretContext = {
+        scope: "journalEntry",
+        teaching: true,
+        language,
+        currency: "CNY",
+        entry: {
+          date: "2026-01-31",
+          kind: "adjusting",
+          role: "reversal",
+          module: null,
+          debit: amount,
+          credit: amount,
+          lineCount: 2000,
+        },
+        accounts: [account("1999999999", "DEBIT"), account("2999999999", "CREDIT")],
+        omittedAccounts: 1960,
+        chain: Array.from({ length: 10 }, () => ({
+          operation: "replace" as const,
+          date: "2026-12-31",
+        })),
+        chainTotal: 1999,
+        hasBusinessEvent: true,
+      };
+      expect(demoInterpretAnswer(context).length).toBeLessThanOrEqual(aiInterpretLimits.answer);
+    });
 });
