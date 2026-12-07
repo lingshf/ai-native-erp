@@ -80,7 +80,8 @@ describe("activity-based costing page (FAMA-15)", () => {
     for (const key of ["method", "rounding", "noJournal", "principles"] as const)
       expect(screen.getByText(zh[`activityCosting.${key}`])).toBeTruthy();
     expect(screen.getByRole("heading", { name: "会计原理" })).toBeTruthy();
-    expect(window.location.hash).toBe("#/management/activity-costing");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/management/activity-costing"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(paths.filter((path) => path.startsWith("/api/v1/ma"))).toEqual([]);
   });

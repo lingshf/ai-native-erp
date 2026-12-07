@@ -57,7 +57,8 @@ describe("special order page: results (FAMA-19)", () => {
     for (const key of ["description", "noJournal", "rounding", "principlesIrrelevant"] as const)
       expect(screen.getByText(zh[`specialOrder.${key}`])).toBeTruthy();
     expect(screen.queryByText(zh["specialOrder.negativeOpportunity"])).toBeNull();
-    expect(window.location.hash).toBe("#/management/special-order");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/management/special-order"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

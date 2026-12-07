@@ -66,7 +66,8 @@ describe("capital budgeting page (FAMA-13)", () => {
     expect(
       screen.getByRole("complementary", { name: zh["capitalBudgeting.teachingTitle"] }),
     ).toBeTruthy();
-    expect(window.location.hash).toBe("#/management/capital-budgeting");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/management/capital-budgeting"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(paths.filter((path) => path.startsWith("/api/v1/ma"))).toEqual([]);
   });

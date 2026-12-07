@@ -65,7 +65,8 @@ describe("bad debt allowance page: results (FAMA-18)", () => {
     expect(screen.getByText("应收款项账面价值 271,371.87；准备占应收比例 3.62%")).toBeTruthy();
     for (const key of ["noJournal", "rounding", "principlesRequired", "principlesDebit"] as const)
       expect(screen.getByText(zh[`badDebt.${key}`])).toBeTruthy();
-    expect(window.location.hash).toBe("#/bad-debt-allowance");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/bad-debt-allowance"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),
