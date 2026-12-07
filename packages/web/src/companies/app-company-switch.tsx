@@ -40,6 +40,7 @@ export function AppCompanySwitch({
       companies={rows}
       value={current?.code ?? ""}
       placeholder={current ? undefined : notListed(language, asked ?? "")}
+      title={current && `${current.code} · ${current.name}`}
       onChange={(code) => {
         if (code === current?.code || !mayLeaveGuarded()) return;
         navigate({ pathname, search: `?company=${encodeURIComponent(code)}` });

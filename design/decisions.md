@@ -1029,3 +1029,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D997 | 表 | APP-ROUTES-01 首屏单项预算由 +64 B 放宽为 ≤ +160 B（允许减少） | [design/tasks/S45.md:133](tasks/S45.md) |
 | D998 | 无 | | |
 | D999 | 表 | AI-LEN-01 列表截断（偏离冲突域“只改字符串”，TL 批准）：budget 行、segment 列、reconc… | [design/tasks/S45.md:134](tasks/S45.md) |
+| D1000 | 无 | | |
+| D1001 | 表 | UI-16 路由预算放宽（TL 批准）：保留公司选择框完整标题（D996 验收不变）会改动共享懒块，故本项各路由与块 m… | [design/tasks/S45.md:135](tasks/S45.md) |

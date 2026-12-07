@@ -74,6 +74,8 @@ function open(path: string, language: "zh" | "en" = "zh", theme: "red" | "green"
 async function showsTb02(title: string) {
   expect(await screen.findByRole("heading", { name: title })).toBeTruthy();
   await vi.waitFor(() => expect(appBar()?.value).toBe("TB02"));
+  // UI-16 (D996): the app bar select names the full company, also when narrowed to an ellipsis.
+  expect(appBar()?.title).toBe("TB02 · Company TB02");
   expect(screen.queryByText(unlistedCompany("zh", "TB02"))).toBeNull();
 }
 
@@ -103,6 +105,7 @@ describe("a ?company= on a page not loaded yet (COMPANY-SWITCHER-01)", () => {
       expect(sentence).toBe(t["tb.unlistedCompany"].replace("{code}", "TB02"));
       await vi.waitFor(() => expect(placeholder()).toBe(sentence));
       expect(appBar()?.value).toBe("");
+      expect(appBar()?.title).toBe("");
       const said = await vi.waitFor(() => {
         const found = screen.getAllByText(sentence);
         expect(found.map((element) => element.tagName)).toEqual(["OPTION", "SPAN"]);
