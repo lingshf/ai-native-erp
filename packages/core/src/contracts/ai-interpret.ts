@@ -92,6 +92,12 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("profitAppropriation"),
     inputs: z.record(z.string(), z.string()),
   }),
+  // AI-15 (D995): light; contracts/ai-interpret-request.ts holds the code and day rules.
+  z.strictObject({
+    kind: z.literal("inventoryItem"),
+    product: z.string().max(60),
+    asOf: z.string().max(10).optional(),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

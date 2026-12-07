@@ -4,6 +4,7 @@ import { textbookCatalogue } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 import { calculatorAnswerCases } from "./support/demo-answer-cases-calculators.ts";
+import { inventoryAnswerCases } from "./support/demo-answer-cases-inventory.ts";
 import { ledgerAnswerCases } from "./support/demo-answer-cases-ledger.ts";
 import { tradeAnswerCases } from "./support/demo-answer-cases-trade.ts";
 
@@ -12,7 +13,12 @@ import { tradeAnswerCases } from "./support/demo-answer-cases-trade.ts";
 // accounting principles teaching mode appends: the v0.31.0 dry run's FA-8 en answer did not.
 // AI-LEN-01 (D990) extends the guard from the calculator scopes to all of them, each with its
 // samples and the widest context its reader can build.
-const cases = [...calculatorAnswerCases, ...ledgerAnswerCases, ...tradeAnswerCases];
+const cases = [
+  ...calculatorAnswerCases,
+  ...ledgerAnswerCases,
+  ...tradeAnswerCases,
+  ...inventoryAnswerCases,
+];
 
 describe("every demo interpret answer fits the interpret answer limit", () => {
   for (const { name, context } of cases)

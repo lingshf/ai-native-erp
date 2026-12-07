@@ -1,6 +1,7 @@
 // SPLIT-S44 (D977): the Chinese interpret panel wording, moved out of interpret-labels.ts.
 import { calculatorInterpretLabels } from "./interpret-labels-calculators.ts";
 import { journalEntryInterpretLabels } from "./interpret-labels-journal-entry.ts";
+import { inventoryItemInterpretLabels } from "./interpret-labels-inventory-item.ts";
 
 export const interpretLabelsZh = {
   title: "✦ AI 解读",
@@ -112,5 +113,6 @@ export const interpretLabelsZh = {
     },
     ...calculatorInterpretLabels.zh,
     journalEntry: journalEntryInterpretLabels.zh,
+    inventoryItem: inventoryItemInterpretLabels.zh,
   },
 } as const;

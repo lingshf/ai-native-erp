@@ -445,5 +445,10 @@
   "packages/web/test/ui.test.ts": 32,
   "packages/web/test/use-focus-after-change.test.ts": 30,
   "packages/web/test/variance.test.tsx": 2842,
-  "packages/web/test/prefill-initial-state.test.tsx": 21000
+  "packages/web/test/prefill-initial-state.test.tsx": 21000,
+  "packages/infra/test/demo-ai-inventory-item.test.ts": 40,
+  "packages/infra/test/http/ai-interpret-inventory-item.test.ts": 3000,
+  "packages/infra/test/http/ai-interpret-inventory-layers.test.ts": 2000,
+  "packages/infra/test/http/inventory-interpret-gui.slow.test.ts": 18000,
+  "packages/web/test/inventory-interpret.test.tsx": 1500
 }

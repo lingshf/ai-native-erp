@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import type { InventoryBalanceDto } from "@erp/core/contracts/inventory";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
@@ -10,6 +11,8 @@ import { InventoryLayers } from "./inventory-layers.tsx";
 import { InventoryMovements } from "./inventory-movements.tsx";
 import { useInventoryBalance } from "./use-inventory.ts";
 import { useModalDialog } from "./use-modal-dialog.ts";
+
+const InventoryInterpretButton = lazy(() => import("./inventory-interpret-button.tsx"));
 
 type DetailProps = {
   company: CompanyDto;
@@ -82,6 +85,16 @@ export function InventoryDetail({ company, preferences, t, product, asOf, close 
     <dialog aria-modal="true" aria-label={title} className="inventory-detail" {...dialog}>
       <header className="inventory-detail-head">
         <h3>{title}</h3>
+        <Suspense fallback={null}>
+          <InventoryInterpretButton
+            key={`${product}@${asOf}`}
+            company={company.code}
+            product={product}
+            asOf={asOf}
+            teaching={preferences.teaching}
+            language={preferences.language}
+          />
+        </Suspense>
         <button type="button" className="btn btn-secondary" onClick={close}>
           {t("inv.detail.close")}
         </button>
