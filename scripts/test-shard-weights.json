@@ -373,6 +373,7 @@
   "packages/web/test/tax-settlement-writes.test.tsx": 877,
   "packages/web/test/tax-settlement.test.tsx": 3022,
   "packages/web/test/textbook-sample-link.test.tsx": 2000,
+  "packages/web/test/textbook-sample-host.test.tsx": 1500,
   "packages/web/test/trade-adjustments-returns.test.tsx": 972,
   "packages/web/test/trade-adjustments.test.tsx": 3124,
   "packages/web/test/trade-invoice-detail.test.tsx": 3580,

@@ -27,7 +27,8 @@ function sampleLink({ route, kind, id, view, month }: TextbookSampleDto, company
  * `hosts` are the codes hosting a ledger sample, highest first; `active` is the sandbox a
  * calculator's explanation and link use; `legacy` flags MA-4 in a pre-FAMA-09 company (D886).
  * TBLINK-01 (D960): while `blocked` names the notice saying why no company is known yet, or the row
- * has no company, "Open" is a disabled button described by that notice or the row's hint.
+ * has no company, "Open" is a disabled button described by that notice or the row's hint; `away`
+ * is an existing `?company=` that is not a sample company, which a calculator's hint names.
  */
 export function TextbookSampleRow({
   sample,
@@ -35,6 +36,7 @@ export function TextbookSampleRow({
   active,
   legacy,
   blocked,
+  away,
   t,
   teaching,
   language,
@@ -44,22 +46,14 @@ export function TextbookSampleRow({
   active: string | undefined;
   legacy: boolean | undefined;
   blocked: string | undefined;
+  away: string | undefined;
 }) {
   const calculator = sample.kind === "calculator";
   const company = blocked ? undefined : calculator ? active : hosts[0];
   const hint = `tb-hint-${sample.id}`;
   return (
     <tr>
-      <th scope="row">
-        <strong>
-          {sample.id} · {sample.title}
-        </strong>
-        <span className="ui-hint">
-          {calculator
-            ? t("tb.calculator")
-            : t("tb.steps", { month: sample.month, steps: sample.steps })}
-        </span>
-      </th>
+      <SampleName sample={sample} t={t} />
       <td>
         <ul className="textbook-chapters">
           {sample.references.map(({ book, chapters }) => (
@@ -100,13 +94,29 @@ export function TextbookSampleRow({
             </button>
             {!blocked && (
               <span id={hint} className="ui-hint">
-                {t("tb.noHost")}
+                {calculator && away ? t("tb.notSample", { code: away }) : t("tb.noHost")}
               </span>
             )}
           </>
         )}
       </td>
     </tr>
+  );
+}
+
+/** The sample's id and title, and what it opens: a calculator or a month of ledger steps. */
+function SampleName({ sample, t }: { sample: TextbookSampleDto; t: CompanyText }) {
+  return (
+    <th scope="row">
+      <strong>
+        {sample.id} · {sample.title}
+      </strong>
+      <span className="ui-hint">
+        {sample.kind === "calculator"
+          ? t("tb.calculator")
+          : t("tb.steps", { month: sample.month, steps: sample.steps })}
+      </span>
+    </th>
   );
 }
 

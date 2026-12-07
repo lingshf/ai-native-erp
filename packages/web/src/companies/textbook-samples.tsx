@@ -39,13 +39,65 @@ export function TextbookSamples({
 }: RowShared & { companies: readonly CompanyDto[]; generated: (company: CompanyDto) => void }) {
   const { t } = shared;
   const catalogue = useTextbookCatalogue();
-  const generate = useGenerateTextbook();
   const hosts = hostsBySample(catalogue.data);
-  const { selected, active, blocked } = useTextbookHost(companies, catalogue);
+  const { selected, active, away, blocked, more } = useTextbookHost(companies, catalogue);
   // MA-4's row opens its highest host (hosts are highest first), so that host decides the hint (D886).
   const legacy = catalogue.data?.hosts.find(({ samples }) => samples.includes("MA-4"))?.legacy;
   return (
     <section className="card textbook-samples" aria-labelledby="textbook-title">
+      <GenerateSamples generated={generated} t={t} />
+      {blocked && (
+        <TextbookNotice
+          blocked={blocked}
+          code={selected ?? ""}
+          retry={() => void catalogue.refetch()}
+          more={more}
+          t={t}
+        />
+      )}
+      {companies.length === 0 && <p className="empty-state">{t("tb.none")}</p>}
+      <div className="grid-wrap">
+        <table className="grid textbook-table" aria-label={t("tb.list")}>
+          <thead>
+            <tr>
+              <th scope="col">{t("tb.sample")}</th>
+              <th scope="col">{t("tb.chapters")}</th>
+              <th scope="col">{t("tb.host")}</th>
+              <th scope="col">{t("co.open")}</th>
+              <th scope="col">{t("tb.explainColumn")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(catalogue.data?.samples ?? []).map((sample) => (
+              <TextbookSampleRow
+                key={sample.id}
+                sample={sample}
+                hosts={hosts.get(sample.id) ?? []}
+                active={active}
+                legacy={legacy}
+                blocked={blocked && NOTICE}
+                away={away}
+                {...shared}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+/** The title, and the button generating the next three sample companies with what it created or why not. */
+function GenerateSamples({
+  generated,
+  t,
+}: {
+  generated: (company: CompanyDto) => void;
+  t: CompanyText;
+}) {
+  const generate = useGenerateTextbook();
+  return (
+    <>
       <div className="textbook-head">
         <div>
           <h3 id="textbook-title">{t("tb.title")}</h3>
@@ -74,79 +126,49 @@ export function TextbookSamples({
           {t("tb.generated", { list: generatedList(generate.data, t) })}
         </MessageBar>
       )}
-      {blocked && (
-        <TextbookNotice
-          blocked={blocked}
-          code={selected}
-          retry={() => void catalogue.refetch()}
-          t={t}
-        />
-      )}
-      {companies.length === 0 && <p className="empty-state">{t("tb.none")}</p>}
-      <div className="grid-wrap">
-        <table className="grid textbook-table" aria-label={t("tb.list")}>
-          <thead>
-            <tr>
-              <th scope="col">{t("tb.sample")}</th>
-              <th scope="col">{t("tb.chapters")}</th>
-              <th scope="col">{t("tb.host")}</th>
-              <th scope="col">{t("co.open")}</th>
-              <th scope="col">{t("tb.explainColumn")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(catalogue.data?.samples ?? []).map((sample) => (
-              <TextbookSampleRow
-                key={sample.id}
-                sample={sample}
-                hosts={hosts.get(sample.id) ?? []}
-                active={active}
-                legacy={legacy}
-                blocked={blocked && NOTICE}
-                {...shared}
-              />
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    </>
   );
 }
 
 /**
- * TBLINK-01 (D960): one sentence above the catalogue while no sample may link — loading, a
- * `?company=` no company has (its button focuses the app bar's company select), or a failed read
- * (its button retries). The sentence alone carries the id every disabled "Open" is described by.
+ * TBLINK-01 (D960): one sentence above the catalogue while no sample may link, and the way out —
+ * loading (none), a `?company=` not on the pages loaded so far (load the next page), one no page has
+ * (focus the app bar's company select), or a failed read (retry). Only the last two are errors.
+ * The sentence alone carries the id every disabled "Open" is described by.
  */
 function TextbookNotice({
   blocked,
   code,
   retry,
+  more,
   t,
 }: {
   blocked: Blocked;
-  code: string | null;
+  code: string;
   retry: () => void;
+  more: () => void;
   t: CompanyText;
 }) {
-  const loading = blocked === "loading";
-  const failed = blocked === "failed";
+  const error = blocked === "missing" || blocked === "failed";
+  const choose = () => document.getElementById("workspace-company")?.focus();
+  const sentence = {
+    loading: t("tb.loadingCompany"),
+    unlisted: t("tb.unlistedCompany", { code }),
+    missing: t("tb.missingCompany", { code }),
+    failed: t("master.error"),
+  }[blocked];
+  const action = {
+    loading: undefined,
+    unlisted: { label: t("master.loadMore"), run: more },
+    missing: { label: t("tb.chooseCompany"), run: choose },
+    failed: { label: t("master.retry"), run: retry },
+  }[blocked];
   return (
-    <MessageBar tone={loading ? "info" : "danger"} role={loading ? "status" : "alert"}>
-      <span id={NOTICE}>
-        {loading
-          ? t("tb.loadingCompany")
-          : failed
-            ? t("master.error")
-            : t("tb.missingCompany", { code: code ?? "" })}
-      </span>{" "}
-      {!loading && (
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          onClick={failed ? retry : () => document.getElementById("workspace-company")?.focus()}
-        >
-          {t(failed ? "master.retry" : "tb.chooseCompany")}
+    <MessageBar tone={error ? "danger" : "info"} role={error ? "alert" : "status"}>
+      <span id={NOTICE}>{sentence}</span>{" "}
+      {action && (
+        <button type="button" className="btn btn-secondary btn-sm" onClick={action.run}>
+          {action.label}
         </button>
       )}
     </MessageBar>
