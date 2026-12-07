@@ -133,13 +133,9 @@ describe("/api/v1/demo/textbook", () => {
       ["MA-11", "/management/keep-or-drop"],
       ["MA-12", "/management/product-mix"],
     ];
+    const first = -tail.length;
     for (const [index, [id, route]] of tail.entries())
-      expect(samples.at(index - tail.length)).toMatchObject({
-        id,
-        kind: "calculator",
-        route,
-        steps: 0,
-      });
+      expect(samples.at(first + index)).toMatchObject({ id, kind: "calculator", route, steps: 0 });
   });
 
   it("after generation, strictly parses all twenty-one samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {

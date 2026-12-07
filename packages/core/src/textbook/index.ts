@@ -128,10 +128,6 @@ export {
   type KeepOrDropScenario,
 } from "./ma11-keep-or-drop.ts";
 export { ma11Figures } from "./figures-ma11.ts";
-export {
-  ma12Contrasts,
-  ma12ProductMix,
-  type ProductMixExpectation,
-  type ProductMixScenario,
-} from "./ma12-product-mix.ts";
+export { ma12Contrasts, ma12ProductMix } from "./ma12-product-mix.ts";
+export type { ProductMixExpectation, ProductMixScenario } from "./product-mix-types.ts";
 export { ma12Figures } from "./figures-ma12.ts";

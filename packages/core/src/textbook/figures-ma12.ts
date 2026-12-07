@@ -1,5 +1,5 @@
 // FAMA-24 (D993): MA-12's quoted numbers, beside figures.ts so that file stays within 250 lines.
-import type { ProductMixScenario } from "./ma12-product-mix.ts";
+import type { ProductMixScenario } from "./product-mix-types.ts";
 import type { TextbookFigure } from "./types.ts";
 
 /** MA-12: the plan's contribution and profit, one more hour, and the by-unit contrast. */
