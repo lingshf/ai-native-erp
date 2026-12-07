@@ -62,11 +62,12 @@ export const inventoryCostingInstructions = [
   "Interpret the inventory costing comparison in `context.result` for an accountant, in plain",
   "text only. Quote the `available` cost and, for `fifo`, `weightedAverage` and `movingAverage`,",
   "the `costOfGoodsSold`, `endingInventory` and `grossProfit`. Say which method gives the lowest",
-  "and the highest cost of goods sold, and why, from the direction of the purchase prices in",
-  "`context.inputs.movements` (rising prices make first in, first out the lowest). Each unit cost",
-  "and amount is rounded once from its exact value, so a shown unit cost times a quantity can",
-  "differ from the shown cost, and cost of goods sold plus ending inventory can miss the",
-  "available cost by 0.01. Amounts are decimal strings.",
+  "and the highest cost of goods sold as the result shows. Do not infer from that order whether",
+  "purchase prices rose or fell: it also depends on the opening stock's unit cost and when each",
+  "issue happens. Each unit cost and amount is rounded once from its exact value, so a shown",
+  "unit cost times a quantity can differ from the shown cost by an amount that varies with the",
+  "quantity; separately, cost of goods sold plus ending inventory can miss the available cost",
+  "by 0.01. Amounts are decimal strings.",
 ].join(" ");
 
 /**

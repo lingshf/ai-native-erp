@@ -70,7 +70,7 @@ export const inventoryCostingEn = {
   "costing.principlesMethods":
     "First in, first out assumes the oldest units go first; the monthly weighted average prices every issue at the month's average; the moving average recomputes the unit cost after each purchase.",
   "costing.principlesPrices":
-    "When prices rise, first in, first out issues the cheaper old cost, so its cost of goods sold is the lowest and its ending inventory the highest; when prices fall, the order reverses.",
+    "If every unit cost, opening stock included, keeps rising, first in, first out issues the cheaper old cost, so its cost of goods sold is the lowest and its ending inventory the highest; if they keep falling, the order reverses. Otherwise the order also depends on the opening unit cost and when each issue happens.",
   "costing.principlesConsistency":
     "Once chosen, a method must not be changed at will; neither PRC standards nor IFRS allow last in, first out.",
   "costing.explain": "Ask AI to interpret these methods",
@@ -143,7 +143,7 @@ export const inventoryCostingZh = {
   "costing.principlesMethods":
     "先进先出假设先购入的先发出；月末一次加权平均以全月平均单价计价；移动加权平均在每次购入后重算单价。",
   "costing.principlesPrices":
-    "物价上涨时，先进先出发出的是较早、较便宜的成本，发出成本最低、期末存货最高；物价下跌时顺序反转。",
+    "若含期初在内的各批单价持续上涨，先进先出发出的是较早、较便宜的成本，发出成本最低、期末存货最高；持续下跌时顺序反转。其他情形下，顺序还取决于期初单价和每次发出的时点。",
   "costing.principlesConsistency":
     "计价方法一经确定，不得随意变更；我国企业会计准则与 IFRS 都不允许后进先出。",
   "costing.explain": "让 AI 解读计价方法",

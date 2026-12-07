@@ -89,15 +89,16 @@ type PendingFocus = { target: "label"; row: number } | { target: "add" };
 
 /**
  * Keyboard users keep their place (D953): a new row takes the focus on its label, and removing a
- * row hands the focus to the add button, which is never disabled right after a removal.
+ * row hands the focus to the add button, which is never disabled right after a removal. A new row
+ * is awaited by its number: an effect of an earlier commit, run late, must not take it.
  */
 function useFocusAfterChange(count: number) {
   const pending = useRef<PendingFocus | undefined>(undefined);
   const add = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const next = pending.current;
-    if (next?.target === "label" && next.row === count)
-      document.getElementById(`${ID}-${count}-label`)?.focus();
+    if (next?.target === "label" && next.row !== count) return;
+    if (next?.target === "label") document.getElementById(`${ID}-${count}-label`)?.focus();
     if (next?.target === "add") add.current?.focus();
     pending.current = undefined;
   }, [count]);
