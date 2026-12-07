@@ -115,6 +115,7 @@ const BankReconciliation = lazy(() =>
 const BadDebtAllowance = lazy(() => import("./receivables/BadDebtAllowance.tsx"));
 const InventoryCosting = lazy(() => import("./inventory/InventoryCosting.tsx"));
 const InventoryWriteDown = lazy(() => import("./inventory/InventoryWriteDown.tsx"));
+const KeepOrDrop = lazy(() => import("./management/KeepOrDrop.tsx"));
 // The sandbox banner and the app-bar company switch share one chunk and one preload entry.
 const appBar = () => import("./companies/sandbox-banner.tsx");
 const SandboxBanner = lazy(() => appBar().then((bar) => ({ default: bar.SandboxBanner })));
@@ -332,6 +333,7 @@ function Workspace() {
               </NavLink>
               <NavLink to={`/management/special-order${keep}`}>{t("shell.specialOrder")}</NavLink>
               <NavLink to={`/management/make-or-buy${keep}`}>{t("shell.makeOrBuy")}</NavLink>
+              <NavLink to={`/management/keep-or-drop${keep}`}>{t("shell.keepOrDrop")}</NavLink>
             </div>
             {/* biome-ignore-end lint/a11y/useSemanticElements: UI-14 link groups. */}
           </nav>
@@ -440,6 +442,14 @@ function Workspace() {
                 element={
                   <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
                     <MakeOrBuy preferences={preferences} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/management/keep-or-drop"
+                element={
+                  <Suspense fallback={<p role="status">{t("master.loading")}</p>}>
+                    <KeepOrDrop preferences={preferences} />
                   </Suspense>
                 }
               />

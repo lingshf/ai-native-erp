@@ -5,6 +5,7 @@ import {
   calculateBadDebtAllowance,
   calculateBankReconciliation,
   calculateInventoryCosting,
+  calculateKeepOrDrop,
   calculateMakeOrBuy,
   calculateProcessCosting,
   calculateSpecialOrder,
@@ -21,6 +22,8 @@ import {
   ma9SpecialOrder,
   ma10Contrasts,
   ma10MakeOrBuy,
+  ma11Contrasts,
+  ma11KeepOrDrop,
 } from "@erp/core/textbook";
 import { formatMinor } from "@erp/core/domain";
 import { describe, expect, it } from "vitest";
@@ -72,6 +75,13 @@ const samples: Record<string, Sample> = {
     Object.entries(ma10Contrasts).map(([name, { inputs }]) => [
       `MA-10 ${name}`,
       sample("makeOrBuy", calculateMakeOrBuy, inputs),
+    ]),
+  ),
+  "MA-11": sample("keepOrDrop", calculateKeepOrDrop, ma11KeepOrDrop.inputs),
+  ...Object.fromEntries(
+    Object.entries(ma11Contrasts).map(([name, { inputs }]) => [
+      `MA-11 ${name}`,
+      sample("keepOrDrop", calculateKeepOrDrop, inputs),
     ]),
   ),
 };

@@ -1,0 +1,116 @@
+/* FAMA-23 (D980): the keep-or-drop page. Shared looks live in components.css; this lays out the three
+ * input blocks (stacked below 600 px), the product P&L, which scrolls in its own .grid-wrap.scroll-hint
+ * and keeps the item column in view on narrow screens, the decision in large type and the company
+ * profit either way. */
+.keep-or-drop,
+.keep-or-drop-inputs,
+.keep-or-drop-results {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.keep-or-drop h3,
+.keep-or-drop h4,
+.keep-or-drop-principles p {
+  margin: 0;
+}
+.keep-or-drop-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.keep-or-drop-block-product {
+  grid-row: span 2;
+}
+.keep-or-drop-block {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+.keep-or-drop-block legend {
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+.keep-or-drop-field {
+  display: grid;
+  gap: var(--space-1);
+}
+.keep-or-drop-field input {
+  inline-size: 100%;
+  text-align: end;
+}
+.keep-or-drop-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.keep-or-drop .ui-error-text {
+  display: block;
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+.keep-or-drop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.keep-or-drop-product caption,
+.keep-or-drop-company-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+/* Headings wrap (overriding .grid th nowrap, the FA-9 lesson) so the numbers, which stay on one line,
+ * set the column widths and the tables fit beside the open ✦ panel. */
+.keep-or-drop-product th,
+.keep-or-drop-company-table th {
+  white-space: normal;
+}
+.keep-or-drop-product {
+  min-inline-size: 28rem;
+}
+.keep-or-drop-basis {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+.keep-or-drop-total th,
+.keep-or-drop-total td {
+  font-weight: 700;
+}
+.keep-or-drop-decision,
+.keep-or-drop-principles {
+  display: grid;
+  gap: var(--space-1);
+}
+.keep-or-drop-figure {
+  font-size: var(--text-xl);
+}
+.keep-or-drop-keep .keep-or-drop-figure {
+  color: var(--color-success);
+}
+.keep-or-drop-drop .keep-or-drop-figure {
+  color: var(--color-accent, var(--color-text));
+}
+@media (max-width: 599px) {
+  .keep-or-drop-blocks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .keep-or-drop-block-product {
+    grid-row: auto;
+  }
+  .keep-or-drop-product tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}
