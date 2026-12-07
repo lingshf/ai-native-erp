@@ -84,3 +84,4 @@ export * from "./bad-debt-allowance.ts";
 export * from "./special-order.ts";
 export * from "./inventory-costing.ts";
 export * from "./make-or-buy.ts";
+export * from "./inventory-write-down.ts";

@@ -35,6 +35,9 @@ export const textbookSampleSchema = z.strictObject({
     // FAMA-20 (D957): FA-8's page and MA-10's, added together; FAMA-20 is the only editor.
     "/inventory-costing",
     "/management/make-or-buy",
+    // FAMA-22 (D978): FA-9's page and MA-11's, added together; FAMA-22 is the only editor.
+    "/inventory-write-down",
+    "/management/keep-or-drop",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),

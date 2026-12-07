@@ -3,6 +3,7 @@
 // calculator scopes append here.
 import { inventoryCostingInterpretLabels } from "./interpret-labels-inventory-costing.ts";
 import { makeOrBuyInterpretLabels } from "./interpret-labels-make-or-buy.ts";
+import { inventoryWriteDownInterpretLabels } from "./interpret-labels-inventory-write-down.ts";
 import { specialOrderInterpretLabels } from "./interpret-labels-special-order.ts";
 
 export const calculatorInterpretLabels = {
@@ -10,10 +11,12 @@ export const calculatorInterpretLabels = {
     specialOrder: specialOrderInterpretLabels.zh,
     inventoryCosting: inventoryCostingInterpretLabels.zh,
     makeOrBuy: makeOrBuyInterpretLabels.zh,
+    inventoryWriteDown: inventoryWriteDownInterpretLabels.zh,
   },
   en: {
     specialOrder: specialOrderInterpretLabels.en,
     inventoryCosting: inventoryCostingInterpretLabels.en,
     makeOrBuy: makeOrBuyInterpretLabels.en,
+    inventoryWriteDown: inventoryWriteDownInterpretLabels.en,
   },
 } as const;

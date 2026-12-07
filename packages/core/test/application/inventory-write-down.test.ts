@@ -1,0 +1,115 @@
+// FAMA-22 (D979) FA-9 hand-calculated constants. Every amount is whole cents, so the exact and the
+// shown layers are the same: each assertion compares the result's two-place strings.
+import { describe, expect, it } from "vitest";
+import {
+  calculateInventoryWriteDown,
+  type InventoryWriteDownItem,
+  inventoryWriteDownJournal,
+} from "@erp/core/contracts/inventory-write-down";
+import {
+  fa9AllowanceAboveCost,
+  fa9Contrasts,
+  fa9InventoryWriteDown as fa9,
+  fa9JournalPreview,
+} from "@erp/core/textbook";
+
+const item = (cost: string, existingAllowance = "0.00", sellingPrice = "0.00") => ({
+  label: "样品",
+  cost,
+  sellingPrice,
+  costToComplete: "0.00",
+  sellingCosts: "0.00",
+  existingAllowance,
+});
+const only = (items: readonly InventoryWriteDownItem[]) => calculateInventoryWriteDown({ items });
+
+describe("FA-9 inventory write-down, hand-calculated", () => {
+  it("shows every figure in the scope's key order", () => {
+    const result = calculateInventoryWriteDown(fa9.inputs);
+    expect(result).toEqual(fa9.expected);
+    expect(JSON.stringify(result)).toBe(JSON.stringify(fa9.expected));
+  });
+
+  it("needs 7,836.45 item by item though the totals show no shortfall", () => {
+    expect(calculateInventoryWriteDown(fa9.inputs)).toMatchObject({
+      totals: { requiredAllowance: "7836.45" },
+      aggregateShortfall: "0.00",
+    });
+  });
+
+  it("previews one journal line for each item that provides or reverses", () => {
+    expect(inventoryWriteDownJournal(fa9.expected.items)).toEqual(fa9JournalPreview);
+  });
+
+  it.each(Object.entries(fa9Contrasts))(
+    "matches the %s contrast",
+    (_name, { inputs, expected }) => {
+      expect(calculateInventoryWriteDown(inputs)).toEqual(expected);
+    },
+  );
+
+  it("refuses an allowance above the item's cost as a row rule", () => {
+    expect(calculateInventoryWriteDown(fa9AllowanceAboveCost.inputs)).toEqual(
+      fa9AllowanceAboveCost.expected,
+    );
+  });
+});
+
+describe("FA-9 item counts and edges", () => {
+  it("takes one item and eight", () => {
+    expect(only([item("100.00", "0.00", "90.00")])).toMatchObject({
+      totals: { requiredAllowance: "10.00" },
+    });
+    const eight = Array.from({ length: 8 }, () => item("100.00", "0.00", "90.00"));
+    expect(only(eight)).toMatchObject({ status: "value", totals: { requiredAllowance: "80.00" } });
+  });
+
+  it("refuses no item and nine as items_out_of_range", () => {
+    expect(only([])).toEqual({ status: "invalid", issues: [{ code: "items_out_of_range" }] });
+    const nine = Array.from({ length: 9 }, () => item("1.00"));
+    expect(only(nine)).toEqual({ status: "invalid", issues: [{ code: "items_out_of_range" }] });
+  });
+
+  it("holds eight items at the largest values exactly", () => {
+    const largest = {
+      label: "上限",
+      cost: "1000000000000.00",
+      sellingPrice: "0.00",
+      costToComplete: "1000000000000.00",
+      sellingCosts: "999999999999.99",
+      existingAllowance: "999999999999.99",
+    };
+    expect(only(Array.from({ length: 8 }, () => largest))).toMatchObject({
+      totals: {
+        cost: "8000000000000.00",
+        netRealizableValue: "-15999999999999.92",
+        requiredAllowance: "8000000000000.00",
+        existingAllowance: "7999999999999.92",
+        adjustment: { direction: "provision", amount: "0.08" },
+        carryingAmount: "0.00",
+      },
+      aggregateShortfall: "23999999999999.92",
+    });
+  });
+
+  it("accepts an allowance equal to cost and refuses one cent more", () => {
+    expect(only([item("10.00", "10.00")])).toMatchObject({
+      items: [{ requiredAllowance: "10.00", adjustment: { direction: "none", amount: "0.00" } }],
+    });
+    expect(only([item("10.00", "10.01")])).toEqual({
+      status: "invalid",
+      issues: [{ row: 1, field: "existingAllowance", code: "allowance_exceeds_cost" }],
+    });
+  });
+
+  it("reports broken fields with their rows and skips the row rule on them", () => {
+    expect(only([{ ...item("x", "1.00"), label: " " }, item("1.00", "1.001")])).toEqual({
+      status: "invalid",
+      issues: [
+        { row: 1, field: "label", code: "invalid_label" },
+        { row: 1, field: "cost", code: "invalid_decimal" },
+        { row: 2, field: "existingAllowance", code: "invalid_decimal" },
+      ],
+    });
+  });
+});

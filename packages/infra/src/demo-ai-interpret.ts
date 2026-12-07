@@ -12,6 +12,7 @@ import { demoBadDebtAllowance } from "./demo-ai-bad-debt-allowance.ts";
 import { demoSpecialOrder } from "./demo-ai-special-order.ts";
 import { demoInventoryCosting } from "./demo-ai-inventory-costing.ts";
 import { demoMakeOrBuy } from "./demo-ai-make-or-buy.ts";
+import { demoInventoryWriteDown } from "./demo-ai-inventory-write-down.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
 import { demoSegment } from "./demo-ai-segment.ts";
@@ -68,6 +69,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "specialOrder") return demoSpecialOrder(context);
   if (context.scope === "inventoryCosting") return demoInventoryCosting(context);
   if (context.scope === "makeOrBuy") return demoMakeOrBuy(context);
+  if (context.scope === "inventoryWriteDown") return demoInventoryWriteDown(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (
     (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoInsight

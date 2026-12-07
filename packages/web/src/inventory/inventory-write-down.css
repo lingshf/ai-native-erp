@@ -1,0 +1,85 @@
+/* FAMA-22 (D979): the inventory write-down page. Shared looks live in components.css; this lays out
+ * the cards, the two item tables — each scrolls in its own .grid-wrap.scroll-hint and keeps the
+ * item column in view on narrow screens — the direction words and the journal preview. */
+.write-down,
+.write-down-stack {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.write-down h3,
+.write-down h4,
+.write-down-stack p {
+  margin: 0;
+}
+.write-down-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.write-down-cell-note {
+  display: block;
+  max-inline-size: 12rem;
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+.write-down-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.write-down-table td,
+.write-down-table th {
+  vertical-align: top;
+}
+.write-down-inputs-table input {
+  inline-size: 100%;
+  min-inline-size: 10rem;
+}
+.write-down-inputs-table .num input {
+  text-align: end;
+}
+.write-down .ui-error-text {
+  display: block;
+  max-inline-size: 16rem;
+  margin-block-start: var(--space-1);
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+.write-down-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.write-down-direction {
+  white-space: nowrap;
+}
+.write-down-totals {
+  display: grid;
+  gap: var(--space-1);
+}
+.write-down-figure {
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+.write-down-journal dl {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+.write-down-journal dd {
+  margin: 0;
+}
+.write-down-credit {
+  padding-inline-start: var(--space-4);
+}
+@media (max-width: 599px) {
+  .write-down-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

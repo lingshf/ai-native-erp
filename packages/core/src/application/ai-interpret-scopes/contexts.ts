@@ -21,3 +21,4 @@ export type { BadDebtAllowanceContext } from "./bad-debt-allowance.ts";
 export type { SpecialOrderContext } from "./special-order.ts";
 export type { InventoryCostingContext } from "./inventory-costing.ts";
 export type { MakeOrBuyContext } from "./make-or-buy.ts";
+export type { InventoryWriteDownContext } from "./inventory-write-down.ts";
