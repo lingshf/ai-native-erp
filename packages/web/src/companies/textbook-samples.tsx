@@ -74,12 +74,14 @@ export function TextbookSamples({
           {t("tb.generated", { list: generatedList(generate.data, t) })}
         </MessageBar>
       )}
-      <TextbookNotice
-        blocked={blocked}
-        code={selected}
-        retry={() => void catalogue.refetch()}
-        t={t}
-      />
+      {blocked && (
+        <TextbookNotice
+          blocked={blocked}
+          code={selected}
+          retry={() => void catalogue.refetch()}
+          t={t}
+        />
+      )}
       {companies.length === 0 && <p className="empty-state">{t("tb.none")}</p>}
       <div className="grid-wrap">
         <table className="grid textbook-table" aria-label={t("tb.list")}>
@@ -113,7 +115,8 @@ export function TextbookSamples({
 
 /**
  * TBLINK-01 (D960): one sentence above the catalogue while no sample may link — loading, a
- * `?company=` no company has (focus moves to the app bar's company select), or a failed read.
+ * `?company=` no company has (its button focuses the app bar's company select), or a failed read
+ * (its button retries). The sentence alone carries the id every disabled "Open" is described by.
  */
 function TextbookNotice({
   blocked,
@@ -121,34 +124,31 @@ function TextbookNotice({
   retry,
   t,
 }: {
-  blocked: Blocked | undefined;
+  blocked: Blocked;
   code: string | null;
   retry: () => void;
   t: CompanyText;
 }) {
-  const action = (name: "tb.chooseCompany" | "master.retry", onClick: () => void) => (
-    <button type="button" className="btn btn-secondary btn-sm" onClick={onClick}>
-      {t(name)}
-    </button>
-  );
+  const loading = blocked === "loading";
+  const failed = blocked === "failed";
   return (
-    <div id={NOTICE}>
-      {blocked === "loading" && (
-        <MessageBar tone="info" role="status">
-          {t("tb.loadingCompany")}
-        </MessageBar>
+    <MessageBar tone={loading ? "info" : "danger"} role={loading ? "status" : "alert"}>
+      <span id={NOTICE}>
+        {loading
+          ? t("tb.loadingCompany")
+          : failed
+            ? t("master.error")
+            : t("tb.missingCompany", { code: code ?? "" })}
+      </span>{" "}
+      {!loading && (
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={failed ? retry : () => document.getElementById("workspace-company")?.focus()}
+        >
+          {t(failed ? "master.retry" : "tb.chooseCompany")}
+        </button>
       )}
-      {blocked === "missing" && (
-        <MessageBar tone="danger" role="alert">
-          {t("tb.missingCompany", { code: code ?? "" })}{" "}
-          {action("tb.chooseCompany", () => document.getElementById("workspace-company")?.focus())}
-        </MessageBar>
-      )}
-      {blocked === "failed" && (
-        <MessageBar tone="danger" role="alert">
-          {t("master.error")} {action("master.retry", retry)}
-        </MessageBar>
-      )}
-    </div>
+    </MessageBar>
   );
 }

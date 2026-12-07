@@ -88,7 +88,7 @@ describe("textbook sample links (TBLINK-01)", () => {
     );
     expect(openLinks()).toEqual([]);
     for (const id of ["FA-1", "MA-1"])
-      expect(describedBy(tryOpen(id))).toContain(companyZh["tb.loadingCompany"]);
+      expect(describedBy(tryOpen(id))).toBe(companyZh["tb.loadingCompany"]);
     stub.release();
     const link = await screen.findByRole("link", { name: open("FA-1") });
     expect(href(link)).toBe("#/journals?company=TB01");
@@ -131,11 +131,12 @@ describe("textbook sample links (TBLINK-01)", () => {
       window.history.replaceState(null, "", "/#/companies?company=ZZ");
       render(<App />);
       const alert = await screen.findByRole("alert");
-      expect(alert.textContent).toContain(t["tb.missingCompany"].replace("{code}", "ZZ"));
+      const sentence = t["tb.missingCompany"].replace("{code}", "ZZ");
+      expect(alert.textContent).toContain(sentence);
       expect(screen.queryByText(t["tb.loadingCompany"])).toBeNull();
       const name = `${t["co.open"]} FA-1`;
       const button = (await screen.findByRole("button", { name })) as HTMLButtonElement;
-      expect([button.disabled, describedBy(button)]).toEqual([true, alert.textContent]);
+      expect([button.disabled, describedBy(button)]).toEqual([true, sentence]);
       expect(screen.queryAllByRole("link", { name: new RegExp(`^${t["co.open"]} `, "u") })).toEqual(
         [],
       );
@@ -179,7 +180,7 @@ describe("textbook sample links (TBLINK-01)", () => {
       const alert = await screen.findByText(masterZh["master.error"], { exact: false });
       expect(alert.closest("[role=alert]")).toBeTruthy();
       expect(openLinks()).toEqual([]);
-      expect(describedBy(tryOpen("FA-1"))).toContain(masterZh["master.error"]);
+      expect(describedBy(tryOpen("FA-1"))).toBe(masterZh["master.error"]);
       expect(document.body.textContent).not.toMatch(/\b(?:tb|co|master)\.[a-z]/u);
       stub.release();
       const reads = vi.mocked(fetch).mock.calls.length;
