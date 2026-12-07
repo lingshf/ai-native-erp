@@ -1,0 +1,13 @@
+成功窗口 D964（单次正式运行，端口 4474）
+开窗前（窗口内第一步）双端口门禁快照 gate-snapshot.ps1 -Once：node=0，4474 与 4173 均无监听（snapshots=1 rows=3 errors=0 exit=0）
+slot-run 自带快照（SLOT-06）：4 次，rows=18，errors=0，exit=0（见 slot-run-summary.log 末行）
+snapshot=1 takenAt=2026-12-06T19:05:50-08:00 node=0 listen4474=none listen4173=none
+snapshot=2 takenAt=2026-12-06T19:06:50-08:00 node=0 listen4474=none listen4173=none
+snapshot=3 takenAt=2026-12-06T19:07:50-08:00 node=2 listen4474=本 Demo 的 app（pid 73964） listen4173=none
+snapshot=4 takenAt=2026-12-06T19:08:50-08:00 node=2 listen4474=本 Demo 的 app（pid 73964） listen4173=none
+
+退出码记录
+D964 窗口内 build=0；干跑 slot-run=0（counted-after=0，26 张）；正式 slot-run=0；步骤 demo-v0.30.0 exit=0 counted-after=0；runner done status=[]
+正式窗口 2026-12-06T19:05:33 – 19:09:10 -08:00（slot-run 日志 UTC 03:05:36Z – 03:09:09Z）
+
+失败的尝试（保留，见 logs/failed-d442/）：D442 窗口 18:55–19:01 的正式运行在 19:01:10 被中止（exit 2）：run-demo 阶段第 3 次采样出现外部计数进程 counted=4（另一会话的 npm run check / biome ci）；之前 6 次预检与前 2 次运行采样均为 0。该次没有有效证据；未重试、未放宽断言。D964 窗口重新从头走完整流程。
