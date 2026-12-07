@@ -19,3 +19,4 @@ export type { BankReconciliationContext } from "./bank-reconciliation.ts";
 export type { ProcessCostingContext } from "./process-costing.ts";
 export type { BadDebtAllowanceContext } from "./bad-debt-allowance.ts";
 export type { SpecialOrderContext } from "./special-order.ts";
+export type { InventoryCostingContext } from "./inventory-costing.ts";

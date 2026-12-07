@@ -47,16 +47,7 @@ import {
   interpretFa3,
   interpretFa4,
 } from "../support/textbook-walkthrough-keys.ts";
-import {
-  walkFa5,
-  walkFa6,
-  walkFa7,
-  walkMa5,
-  walkMa6,
-  walkMa7,
-  walkMa8,
-  walkMa9,
-} from "../support/textbook-walkthrough-samples.ts";
+import * as samples from "../support/textbook-walkthrough-samples.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
@@ -100,7 +91,7 @@ function guard() {
   return writes;
 }
 
-test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6, FA-7, FA-2 (zh, red)", async () => {
+test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6, FA-7, FA-8, FA-2 (zh, red)", async () => {
   await runCase(options("walkthrough-fa", "zh", "red"), async (page, t) => {
     const writes = guard();
     await teachingOn(page, "zh", "red");
@@ -110,9 +101,10 @@ test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6,
     await expectTheme(page, "red");
     await interpretFa3(page, writes, { address, host: hosts["FA-3"], month: MONTH });
     await interpretFa4(page, writes, { address, host: fa1, month: MONTH });
-    await walkFa5(page, writes, { address, host: hosts["FA-2"], month: MONTH });
-    await walkFa6(page, writes, { address, host: hosts["FA-2"] });
-    await walkFa7(page, writes, { address, host: hosts["FA-2"] });
+    await samples.walkFa5(page, writes, { address, host: hosts["FA-2"], month: MONTH });
+    await samples.walkFa6(page, writes, { address, host: hosts["FA-2"] });
+    await samples.walkFa7(page, writes, { address, host: hosts["FA-2"] });
+    await samples.walkFa8(page, writes, { address, host: hosts["FA-2"] });
     await fillFa2(page, t, writes, hosts["FA-2"]);
   });
 }, 90_000);
@@ -229,11 +221,11 @@ test("management accounting with the mouse: MA-1 to MA-9 (en, green)", async () 
     await walkMa3(page, writes);
     await draftMa4(page, writes, await walkMa4(page, writes));
     const list = `${address}/#/companies?company=${hosts["MA-4"]}`;
-    await walkMa5(page, writes, list);
-    await walkMa6(page, writes, list);
-    await walkMa7(page, writes, list);
-    await walkMa8(page, writes, list);
-    await walkMa9(page, writes, list);
+    await samples.walkMa5(page, writes, list);
+    await samples.walkMa6(page, writes, list);
+    await samples.walkMa7(page, writes, list);
+    await samples.walkMa8(page, writes, list);
+    await samples.walkMa9(page, writes, list);
   });
 }, 90_000);
 

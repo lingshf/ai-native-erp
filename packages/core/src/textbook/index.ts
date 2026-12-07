@@ -97,3 +97,10 @@ export {
   type SpecialOrderExpectation,
   type SpecialOrderScenario,
 } from "./ma9-special-order.ts";
+export {
+  fa8Contrasts,
+  fa8InventoryCosting,
+  fa8OverIssue,
+  type InventoryCostingExpectation,
+  type InventoryCostingScenario,
+} from "./fa8-inventory-costing.ts";

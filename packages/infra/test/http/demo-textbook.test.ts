@@ -79,6 +79,7 @@ describe("/api/v1/demo/textbook", () => {
       "MA-8",
       "FA-7",
       "MA-9",
+      "FA-8",
     ]);
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -90,7 +91,7 @@ describe("/api/v1/demo/textbook", () => {
       references: expect.any(Array),
     });
     expect(samples[0].references).toHaveLength(sample.references.length);
-    expect(samples.at(-7)).toMatchObject({
+    expect(samples.at(-8)).toMatchObject({
       id: "MA-6",
       kind: "calculator",
       route: "/management/capital-budgeting",
@@ -122,17 +123,18 @@ describe("/api/v1/demo/textbook", () => {
       ["MA-8", "/management/process-costing"],
       ["FA-7", "/bad-debt-allowance"],
       ["MA-9", "/management/special-order"],
+      ["FA-8", "/inventory-costing"],
     ];
     for (const [index, [id, route]] of tail.entries())
-      expect(samples.at(index - 5)).toMatchObject({ id, kind: "calculator", route, steps: 0 });
+      expect(samples.at(index - 6)).toMatchObject({ id, kind: "calculator", route, steps: 0 });
   });
 
-  it("after generation, strictly parses all sixteen samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
+  it("after generation, strictly parses all seventeen samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
     const { call } = await startTextbookApiAt();
     const fa1 = (await call("POST", "/api/v1/demo/textbook", {})).companies[0].company.code;
     const catalogue = textbookCatalogueSchema.parse(await call("GET", "/api/v1/demo/textbook"));
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
-    expect(catalogue.samples).toHaveLength(16);
+    expect(catalogue.samples).toHaveLength(17);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
@@ -180,6 +182,16 @@ describe("/api/v1/demo/textbook", () => {
     expect(parse("/management/special-order")).toBe(true);
     expect(parse("/bad-debt")).toBe(false);
     expect(parse("/management/special-orders")).toBe(false);
+  });
+
+  it("accepts FA-8 and MA-10's routes together and still rejects any other (FAMA-20, D957)", () => {
+    const listed = { id: "FA-8", title: "t", month: "2026-01", kind: "calculator", steps: 0 };
+    const parse = (route: string) =>
+      textbookSampleSchema.safeParse({ ...listed, route, references: [] }).success;
+    expect(parse("/inventory-costing")).toBe(true);
+    expect(parse("/management/make-or-buy")).toBe(true);
+    expect(parse("/inventory")).toBe(false);
+    expect(parse("/management/make-or-buy?sample=MA-10")).toBe(false);
   });
 
   it("rejects a query string, a non-JSON body and a non-empty body without creating a company", async () => {
