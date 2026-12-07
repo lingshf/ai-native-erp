@@ -50,7 +50,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D18 | 提及 | | [design/reviews/M1.md](reviews/M1.md)；[design/reviews/S25-retro.md](reviews/S25-retro.md)；[design/tasks/M1-R3-trade-report-capacity.md](tasks/M1-R3-trade-report-capacity.md) 等 7 处 |
 | D19 | 无 | | |
 | D20 | 提及 | SemVer，tag 写作 `vX.Y.Z`，修复用 Z 位；“按里程碑划分 Sprint”已由 D555 取代（同页第 5 行） | [docs/release/README.md](../docs/release/README.md)；[design/reviews/S25-retro.md](reviews/S25-retro.md)；[design/reviews/S25-review.md](reviews/S25-review.md) 等 6 处 |
-| D21 | 提及 | tag 打在发布 PR 合并后的 squash 提交上 | [docs/release/README.md](../docs/release/README.md)；[design/reviews/S7.md](reviews/S7.md)；[design/tasks/PROC-01-release-claims-and-demo.md](tasks/PROC-01-release-claims-and-demo.md) 等 25 处 |
+| D21 | 提及 | tag 打在发布 PR 合并后的 squash 提交上 | [docs/release/README.md](../docs/release/README.md)；[design/reviews/S7.md](reviews/S7.md)；[design/tasks/PROC-01-release-claims-and-demo.md](tasks/PROC-01-release-claims-and-demo.md) 等 26 处 |
 | D22 | 无 | | |
 | D23 | 无 | | |
 | D24 | 无 | | |
@@ -993,5 +993,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D961 | 表 | TAXORDER-01：先以固定 seed 复现并给出最小组合，再让每个用例的 id 序列与数据库状态只取决于自身 | [design/tasks/S43.md:83](tasks/S43.md) |
 | D962 | 表 | FLAKE-16：FA-7 与列出的 MA 页面统一两条规则——深链预填是初始状态（FLAKE-15 方向 1），加行焦… | [design/tasks/S43.md:84](tasks/S43.md) |
 | D963 | 表 | （数值已由 D965 取代）TBLINK-01 打包预算：公司页路由增量由 ≤ +128 B 放宽为按实际 base ≤… | [design/tasks/S43.md:85](tasks/S43.md) |
-| D964 | 提及 | | [CHANGELOG.md](../CHANGELOG.md)；[docs/demo/v0.30.0/README.md](../docs/demo/v0.30.0/README.md)；[docs/demo/v0.30.0/run-through.md](../docs/demo/v0.30.0/run-through.md) 等 4 处 |
+| D964 | 提及 | | [design/tasks/S42.md](tasks/S42.md)；[CHANGELOG.md](../CHANGELOG.md)；[docs/demo/v0.30.0/README.md](../docs/demo/v0.30.0/README.md) 等 5 处 |
 | D965 | 表 | TBLINK-01 打包预算（取代 D963 的数值）：公司页路由增量按实际 base ≤ +768 B | [design/tasks/S43.md:86](tasks/S43.md) |
