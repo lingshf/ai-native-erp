@@ -24,7 +24,10 @@ export function Companies({ preferences }: { preferences: Preferences }) {
         <button
           type="button"
           className="btn btn-secondary"
-          onClick={() => void companies.refetch()}
+          // A failed later page is read again from its cursor; refetch() would reread only page one.
+          onClick={() =>
+            void (companies.isFetchNextPageError ? companies.fetchNextPage() : companies.refetch())
+          }
         >
           {t("master.retry")}
         </button>

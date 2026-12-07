@@ -20,18 +20,29 @@ const companyReads = () =>
       ([path, init]) => !init?.method && new URL(String(path), "http://x").pathname === COMPANIES,
     );
 
-/** companies-stub.ts after a generation: DEFAULT, TB01 on the first page; TB02, TB03 on the next. */
-async function twoPages() {
+const cursors = () =>
+  companyReads().map(([path]) => new URL(String(path), "http://x").searchParams.get("cursor"));
+
+/**
+ * companies-stub.ts after a generation: DEFAULT, TB01 on the first page; TB02, TB03 on the next,
+ * whose first read answers 500 when `failNextOnce`.
+ */
+async function twoPages({ failNextOnce = false } = {}) {
   const fetcher = serve();
   const answer = fetcher.getMockImplementation() as typeof fetch;
   await fetch("/api/v1/demo/textbook", { method: "POST", body: "{}" });
+  let failing = failNextOnce;
   fetcher.mockImplementation(async (path, init) => {
     const url = new URL(String(path), "http://localhost");
     if (url.pathname !== COMPANIES || init?.method) return answer(path, init);
     const { items } = await (await answer(path, init)).json();
-    return url.searchParams.has("cursor")
-      ? json({ items: items.slice(2), nextCursor: null })
-      : json({ items: items.slice(0, 2), nextCursor: items[1].code });
+    if (!url.searchParams.has("cursor"))
+      return json({ items: items.slice(0, 2), nextCursor: items[1].code });
+    if (failing) {
+      failing = false;
+      return json({}, 500);
+    }
+    return json({ items: items.slice(2), nextCursor: null });
   });
   fetcher.mockClear();
 }
@@ -93,5 +104,20 @@ describe("the company a textbook link opens (TBLINK-01 review)", () => {
     expect(within(alert).getByRole("button", { name: companyZh["tb.chooseCompany"] })).toBeTruthy();
     expect(openLinks()).toEqual([]);
     expect(companyReads()).toHaveLength(2);
+  });
+
+  it("retries a later company page that failed from its own cursor, then links", async () => {
+    await twoPages({ failNextOnce: true });
+    window.history.replaceState(null, "", "/#/companies?company=TB02");
+    render(<App />);
+    const sentence = companyZh["tb.unlistedCompany"].replace("{code}", "TB02");
+    const notice = (await screen.findByText(sentence)).closest("[role=status]") as HTMLElement;
+    fireEvent.click(within(notice).getByRole("button", { name: masterZh["master.loadMore"] }));
+    const alert = await screen.findByRole("alert");
+    expect(openLinks()).toEqual([]);
+    fireEvent.click(within(alert).getByRole("button", { name: masterZh["master.retry"] }));
+    const link = await screen.findByRole("link", { name: open("MA-1") });
+    expect(link.getAttribute("href")).toBe("#/management/cvp?company=TB02&sample=MA-1");
+    expect(cursors()).toEqual([null, "TB01", "TB01"]);
   });
 });
