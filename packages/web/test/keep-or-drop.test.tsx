@@ -42,7 +42,7 @@ describe("keep-or-drop page: results (FAMA-23)", () => {
     const fetcher = serve();
     prefer("zh", true, "red");
     render(<App />);
-    const group = await screen.findByRole("group", { name: "只读报表" });
+    const group = await screen.findByRole("group", { name: "管理会计" });
     expect(within(group).getByRole("link", { name: "亏损产品是否停产" }).getAttribute("href")).toBe(
       "#/management/keep-or-drop",
     );

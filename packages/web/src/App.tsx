@@ -315,6 +315,9 @@ function Workspace() {
               <NavLink to={{ pathname: "/reports/trial", search: reportSearch || keep }}>
                 {t("reports.trial")}
               </NavLink>
+            </div>
+            <div className="nav-group" role="group" aria-labelledby="nav-group-management">
+              <span id="nav-group-management">{t("shell.nav.management")}</span>
               <NavLink to={`/management/cvp${keep}`}>{t("shell.cvp")}</NavLink>
               <NavLink to={`/management/budget${keep}`}>{t("shell.budget")}</NavLink>
               <NavLink to={`/management/segments${keep}`}>{t("shell.segments")}</NavLink>

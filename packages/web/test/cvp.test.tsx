@@ -26,7 +26,7 @@ describe("cost-volume-profit page (FAMA-03)", () => {
     const fetcher = serve();
     prefer("zh", true);
     render(<App />);
-    const group = await screen.findByRole("group", { name: "只读报表" });
+    const group = await screen.findByRole("group", { name: "管理会计" });
     expect(within(group).getByRole("link", { name: "本量利分析" }).getAttribute("href")).toBe(
       "#/management/cvp",
     );

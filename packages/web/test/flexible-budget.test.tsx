@@ -43,7 +43,7 @@ describe("flexible budget page (FAMA-12)", () => {
     const fetcher = serve();
     prefer("zh", true);
     render(<App />);
-    const group = await screen.findByRole("group", { name: "只读报表" });
+    const group = await screen.findByRole("group", { name: "管理会计" });
     expect(within(group).getByRole("link", { name: "弹性预算" }).getAttribute("href")).toBe(
       "#/management/flexible-budget",
     );
