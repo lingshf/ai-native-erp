@@ -1,0 +1,109 @@
+// FAMA-24 (D992): the financial-accounting samples' catalogue entries, moved from catalogue.ts
+// unchanged; catalogue.ts puts them in FAMA §2.1 order.
+import { about, calculator, fa1Steps, month, summaries } from "./catalogue-shared.ts";
+import type { TextbookCatalogueEntry } from "./catalogue.ts";
+import { fa1ServiceCycle as fa1 } from "./fa1-service-cycle.ts";
+import { fa2Merchandising as fa2 } from "./fa2-merchandising.ts";
+import { fa3CashFlow as fa3 } from "./fa3-cash-flow.ts";
+import { fa4IndirectCashFlow as fa4 } from "./fa4-indirect-cash-flow.ts";
+import { fa5RatioAnalysis as fa5 } from "./fa5-ratio-analysis.ts";
+import { fa6BankReconciliation as fa6 } from "./fa6-bank-reconciliation.ts";
+import { fa7BadDebtAllowance as fa7 } from "./fa7-bad-debt-allowance.ts";
+import { fa8InventoryCosting as fa8 } from "./fa8-inventory-costing.ts";
+import { fa9InventoryWriteDown as fa9 } from "./fa9-inventory-write-down.ts";
+import { fa9Figures } from "./figures-fa9.ts";
+import {
+  fa1Figures,
+  fa2Figures,
+  fa3Figures,
+  fa4Figures,
+  fa5Figures,
+  fa6Figures,
+  fa7Figures,
+  fa8Figures,
+} from "./figures.ts";
+import type { TextbookTradeStep } from "./trade-types.ts";
+
+/** FA-2's trade steps have no description of their own; this one quotes the step's data. */
+function tradeStepDescription(step: TextbookTradeStep): string {
+  const party = (code: string) => fa2.parties.find((item) => item.code === code)?.name ?? code;
+  const { name } = fa2.product;
+  switch (step.kind) {
+    case "invoice":
+      return step.side === "AP"
+        ? `向${party(step.party)}赊购${name} ${step.quantity}，单价 ${step.unitPrice}，价税合计 ${step.gross}`
+        : `向${party(step.party)}赊销${name} ${step.quantity}，单价 ${step.unitPrice}，价税合计 ${step.gross}`;
+    case "return":
+      return `第 ${step.invoice} 步的销售退回 ${step.quantity}，价税合计 ${step.gross}`;
+    case "apply":
+      return `用第 ${step.source} 步的贷项冲抵第 ${step.target} 步的发票 ${step.gross}`;
+    case "settlement":
+      return `${step.side === "AP" ? "支付" : "收到"}第 ${step.invoice} 步发票的款项 ${step.gross}`;
+  }
+}
+
+const fa2Steps = [
+  ...summaries([fa2.opening]),
+  ...fa2.steps.map((step) => ({ id: step.id, description: tradeStepDescription(step) })),
+];
+
+/** The FA samples, in id order. */
+export const financialEntries: readonly TextbookCatalogueEntry[] = [
+  {
+    ...about(fa1),
+    month,
+    kind: "ledger",
+    route: "/journals",
+    host: "FA-1",
+    steps: fa1Steps,
+    figures: fa1Figures(fa1),
+  },
+  {
+    ...about(fa2),
+    month: fa2.company.month,
+    kind: "ledger",
+    route: "/trade-reports",
+    host: "FA-2",
+    steps: fa2Steps,
+    figures: fa2Figures(fa2),
+  },
+  {
+    ...about(fa3),
+    month,
+    kind: "ledger",
+    route: "/ledger-reports",
+    view: "cash-flow",
+    host: "FA-1",
+    steps: fa1Steps,
+    figures: fa3Figures(fa1),
+  },
+  {
+    ...about(fa4),
+    month,
+    kind: "ledger",
+    route: "/ledger-reports",
+    view: "cash-flow",
+    host: "FA-1",
+    steps: fa1Steps,
+    figures: fa4Figures(fa4),
+  },
+  {
+    ...about(fa5),
+    month: fa2.company.month,
+    kind: "ledger",
+    route: "/ledger-reports",
+    view: "ratios",
+    host: "FA-2",
+    steps: fa2Steps,
+    figures: fa5Figures(fa5),
+  },
+  {
+    ...about(fa6),
+    ...calculator,
+    route: "/bank-reconciliation",
+    figures: fa6Figures(fa6),
+  },
+  { ...about(fa7), ...calculator, route: "/bad-debt-allowance", figures: fa7Figures(fa7) },
+  { ...about(fa8), ...calculator, route: "/inventory-costing", figures: fa8Figures(fa8) },
+  { ...about(fa9), ...calculator, route: "/inventory-write-down", figures: fa9Figures(fa9) },
+];
