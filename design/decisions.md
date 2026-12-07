@@ -998,3 +998,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D966 | 表 | COMPANY-SWITCHER-01：`?company=` 的三种状态只判定一次（找到 / `unlisted` 还… | [design/tasks/S43.md:90](tasks/S43.md) |
 | D967 | 表 | FLAKE-16：`useFocusAfterChange` 暂不合并成共用 hook，各页（银行页、FA-7）内联，采… | [design/tasks/S43.md:91](tasks/S43.md) |
 | D968 | 表 | LAYOUT-01：中等宽度横溢的根因在应用栏，不在表格容器（比率表到视口每一层都有 `min-width: 0` 或滚… | [design/tasks/S43.md:92](tasks/S43.md)；[design/tasks/LAYOUT-01-appbar-mid-width.md:114](tasks/LAYOUT-01-appbar-mid-width.md) |
+| D969 | 表 | COMPANY-SWITCHER-01 打包预算（只对五条路由取代 D966 的单路由数值）：首屏须同时满足 D454 … | [design/tasks/S43.md:93](tasks/S43.md) |
