@@ -55,7 +55,7 @@
 | 6 | 不回退：#692 的 `textbook-sample-host`、`textbook-sample-link` 测试和慢测按“冲突域”的规定只改 `missing` 句子的文案来源，其余行为断言不变且仍通过；其他使用 `missingCompany` 的现有测试除 2–5 明确改变的断言外不改。PR 列出这些测试文件的 diff，评审逐行核对只涉及文案键 | 组件测试 / 慢测 | 现有 |
 | 7 | 中英、红绿主题与键盘：页面 `unlisted` 提示中的“加载更多”和 4b 的“重试”可用 Tab 到达、Enter 触发；`unlisted` 提示用现有 `MessageBar` 的 info 样式，失败与 `missing` 用 danger 样式，与 #692 目录一致，不新增样式 | 组件测试 | 同 2 |
 | 8 | 可读性常设门槛（D940）：PR 列出改动文件中最长的三个文件与三个函数 | PR | PR |
-| 9 | 打包：首屏 ±0（新文案与判定都不得进入首屏块；若 `company-switcher.tsx` 在首屏块内，文案放到懒加载块，由调用处传入）；首屏须同时满足 D454 四条（第④条允许屏蔽哈希后 gzip-9 差 ≤ ±10 B）才视同 ±0；公司页路由与其他受影响路由各自列出增量，每个 ≤ +448 B（D969，取代 D966 的 +256 B），按实际 base → head 计；新逻辑放进现有共享块，不新开会改变入口 `mapDeps` 的分块；S43 首屏总量上限 153,273 B 不变；PR 附完整 bundle-measure 报告（确切 base/head SHA、构建来源、D454 四条逐条结果、逐路由增量表）；D969 引用的 `19398c3` 数字为未验证估算，不作验收依据；超出即停下报 TL | bundle-measure | PR |
+| 9 | 打包：首屏 ±0（新文案与判定都不得进入首屏块；若 `company-switcher.tsx` 在首屏块内，文案放到懒加载块，由调用处传入）；首屏须同时满足 D454 四条（第④条允许屏蔽哈希后 gzip-9 差 ≤ ±10 B）才视同 ±0；受影响路由各自列出增量，按实际 base → head 计：Budget、budget-ai-draft、Variance、Companies、home insights-card 五条路由 各 ≤ +448 B（D969），其余路由各 ≤ +256 B（D966，不变）；新逻辑放进现有共享块，不新开会改变入口 `mapDeps` 的分块；S43 首屏总量上限 153,273 B 不变；PR 附完整 bundle-measure 报告（确切 base/head SHA、构建来源、D454 四条逐条结果、逐路由增量表）；[#705](https://github.com/lingshf/ai-native-erp/pull/705) 正文的局部路由表（`eda790c` → `19398c3`）可链接，但不代替完整报告；超出即停下报 TL | bundle-measure | PR |
 | 10 | 界面截图（R3）：应用栏 `unlisted` 状态，中文红、英文绿各一张，1440 px | 截图 | `design/ui/screenshots/COMPANY-SWITCHER-01/` |
 
 ## 不在范围
