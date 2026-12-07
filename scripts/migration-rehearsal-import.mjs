@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
+import Database from "better-sqlite3";
 import { memoryProbe } from "./migration-rehearsal-probe.mjs";
 
 /** `["--drafts", "skip", ...]` CLI options to the `choices` object the import takes. */
@@ -12,6 +13,21 @@ function choicesFrom(options) {
   for (let index = 0; index < options.length; index += 2)
     choices[options[index].slice(2)] = options[index + 1];
   return choices;
+}
+
+/** Phase marks around closing the target writer (its WAL checkpoint), without changing it. */
+function markTargetClose(target, probe) {
+  const close = Database.prototype.close;
+  Database.prototype.close = function () {
+    const writer = this.name === target && !this.readonly;
+    if (writer) probe.phase("targetCloseStart");
+    const result = close.call(this);
+    if (writer) probe.phase("targetClosed");
+    return result;
+  };
+  return () => {
+    Database.prototype.close = close;
+  };
 }
 
 /**
@@ -30,6 +46,7 @@ export async function importStep({ snapshot, target, openingItems }, options) {
   probe.phase("modulesLoaded");
   const manifest = JSON.parse(readFileSync(join(snapshot, "manifest.json"), "utf8"));
   const source = new LegacyImportSnapshot(snapshot, manifest);
+  const restoreClose = markTargetClose(target, probe);
   const at = {};
   const mark = (name) => () => {
     at[name] = performance.now();
@@ -49,7 +66,8 @@ export async function importStep({ snapshot, target, openingItems }, options) {
         afterOpeningValidation: mark("validationEnd"),
         beforeBatchCommit: () => {
           at.lastBatchCommit = performance.now();
-          probe.sample();
+          if (at.reconcileStart) probe.phase("finalCommitStart");
+          else probe.sample();
         },
         beforeOpeningWrite: mark("writeStart"),
         beforeOpeningRecheck: mark("recheckStart"),
@@ -62,6 +80,7 @@ export async function importStep({ snapshot, target, openingItems }, options) {
     mark("imported")();
     assert.equal(result.status, "imported");
   } finally {
+    restoreClose();
     source.close();
   }
   return {
