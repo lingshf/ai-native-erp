@@ -59,7 +59,7 @@ export type AiInterpretScope =
   | { readonly kind: "inventoryWriteDown"; readonly inputs: unknown }
   | { readonly kind: "journalEntry"; readonly journalId: string }
   | { readonly kind: "keepOrDrop"; readonly inputs: unknown }
-  | { readonly kind: "productMix"; readonly inputs: unknown };
+  | { readonly kind: "productMix"; readonly inputs: unknown }
   | { readonly kind: "profitAppropriation"; readonly inputs: unknown };
 /** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
 interface CapitalBudgetScopeInputs {
@@ -101,7 +101,7 @@ export type AiInterpretContext =
   | InventoryWriteDownContext
   | JournalEntryContext
   | KeepOrDropContext
-  | ProductMixContext;
+  | ProductMixContext
   | ProfitAppropriationContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {

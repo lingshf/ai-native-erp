@@ -62,6 +62,7 @@ export const navigation: readonly NavGroup[] = [
       { to: "/period-close", label: "close.title" },
       { to: "/bank-reconciliation", label: "shell.bankReconciliation" },
       { to: "/bad-debt-allowance", label: "shell.badDebt" },
+      { to: "/profit-appropriation", label: "shell.profitAppropriation" },
     ],
   },
   {

@@ -91,7 +91,7 @@ function guard() {
   return writes;
 }
 
-test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6, FA-7, FA-8, FA-9, FA-2 (zh, red)", async () => {
+test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6, FA-7, FA-8, FA-9, FA-10, FA-2 (zh, red)", async () => {
   await runCase(options("walkthrough-fa", "zh", "red"), async (page, t) => {
     const writes = guard();
     await teachingOn(page, "zh", "red");
@@ -106,6 +106,7 @@ test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6,
     await samples.walkFa7(page, writes, { address, host: hosts["FA-2"] });
     await samples.walkFa8(page, writes, { address, host: hosts["FA-2"] });
     await samples.walkFa9(page, writes, { address, host: hosts["FA-2"] });
+    await samples.walkFa10(page, writes, { address, host: hosts["FA-2"] });
     await fillFa2(page, t, writes, hosts["FA-2"]);
   });
 }, 90_000);

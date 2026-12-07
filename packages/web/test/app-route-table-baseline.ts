@@ -85,6 +85,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-25 (D994): appended after 6368215.
+  [
+    "/profit-appropriation",
+    "/profit-appropriation",
+    "../src/equity/ProfitAppropriation.tsx",
+    "default",
+    "preferences",
+  ],
   [
     "/bank-reconciliation",
     "/bank-reconciliation",
@@ -199,6 +207,8 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.ledger", "close.title", "/period-close", false],
   ["shell.nav.ledger", "shell.bankReconciliation", "/bank-reconciliation", false],
   ["shell.nav.ledger", "shell.badDebt", "/bad-debt-allowance", false],
+  // FAMA-25 (D994): appended after 6368215.
+  ["shell.nav.ledger", "shell.profitAppropriation", "/profit-appropriation", false],
   ["reports.group", "reports.trial", "/reports/trial", false],
   ["shell.nav.management", "shell.cvp", "/management/cvp", false],
   ["shell.nav.management", "shell.budget", "/management/budget", false],
