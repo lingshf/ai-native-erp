@@ -34,6 +34,7 @@ export function CompanySwitcher({
   onChange,
   disabled,
   placeholder,
+  title,
   className = "field",
 }: {
   id: string;
@@ -45,6 +46,8 @@ export function CompanySwitcher({
   disabled?: boolean;
   /** Shown, disabled, while `value` names no listed company (default "—", never another company). */
   placeholder?: string;
+  /** UI-16 (D996): the full choice, for a select narrowed to an ellipsis. */
+  title?: string;
   className?: string;
 }) {
   const sandboxes = companies.filter((row) => row.sandbox);
@@ -55,6 +58,7 @@ export function CompanySwitcher({
         id={id}
         value={value}
         disabled={disabled}
+        title={title}
         onChange={(event) => onChange(event.target.value)}
       >
         {value === "" && (

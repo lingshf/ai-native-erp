@@ -5,6 +5,9 @@
 // the five app bar controls keep their names and Tab order, and from 1024 px the preference text
 // labels are laid out uncut. A ratio table only scrolls inside its own container. A wide-text
 // fixture (en, 761 px) reproduces the Linux overflow that base fails with.
+// UI-16 (D996) adds 1440 px to FA-5: at every width the "✦ Ask AI" button keeps one line at the
+// baseline height (from 1024 px with its text shown); a long company name at 1024 px gives way
+// with an ellipsis while the select keeps its name and a title with the full company.
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
@@ -20,6 +23,7 @@ import {
   expectLabelsShown,
   expectTableContained,
 } from "../support/ai-interpret-layout.ts";
+import { expectAskAiFits, expectNamesEllipsized } from "../support/appbar-fit.ts";
 import {
   button,
   type Phase,
@@ -139,8 +143,14 @@ async function expectNamedInOrder(
   assert.deepEqual(order, ids, `${name}: Tab order from ✦`);
 }
 
-/** R3 shots (task book): FA-5 en 800 and 761 px and zh 1024 px, closed and open. */
-const shots = new Set(["FA-5-en-800", "FA-5-zh-1024", "FA-5-en-761"]);
+/** R3 shots (LAYOUT-01, UI-16): FA-5 zh 1440 and 1024 px and en 1440, 800 and 761 px, closed and open. */
+const shots = new Set([
+  "FA-5-zh-1440",
+  "FA-5-en-1440",
+  "FA-5-en-800",
+  "FA-5-zh-1024",
+  "FA-5-en-761",
+]);
 
 async function expectAt(page: Page, t: T, kase: Case, width: number, state: State) {
   await page.setViewportSize({ width, height: 900 });
@@ -152,6 +162,7 @@ async function expectAt(page: Page, t: T, kase: Case, width: number, state: Stat
   }
   await expectAppbarFits(page, name);
   await expectNamedInOrder(page, t, kase.language, state, name);
+  await expectAskAiFits(page, t("ai.ask"), width, name);
   if (width >= 1024) await expectLabelsShown(page, name);
   if (kase.sample !== "FA-5") return;
   for (const table of ratioTables(kase.language)) {
@@ -161,8 +172,8 @@ async function expectAt(page: Page, t: T, kase: Case, width: number, state: Stat
 }
 
 const cases: readonly Case[] = [
-  { sample: "FA-5", language: "zh", theme: "red", widths: [1179, 1024, 800, 761] },
-  { sample: "FA-5", language: "en", theme: "green", widths: [1179, 1024, 800, 761] },
+  { sample: "FA-5", language: "zh", theme: "red", widths: [1440, 1179, 1024, 800, 761] },
+  { sample: "FA-5", language: "en", theme: "green", widths: [1440, 1179, 1024, 800, 761] },
   { sample: "MA-8", language: "en", theme: "green", widths: [1024, 761] },
 ];
 
@@ -195,3 +206,41 @@ test("wide-text fixture (en, 761 px): the app bar still fits and keeps the compa
     await expectAppbarFits(page, "wide text, en 761 px");
   });
 }, 90_000);
+
+/** UI-16 (D996) ②: a company whose name is far wider than the 1024 px app bar can show. */
+const LONG = {
+  code: "LONG",
+  name: "Hangzhou Riverside Precision Instruments and Teaching Supplies Co., Ltd.",
+};
+let creating: Promise<Response> | undefined;
+const createLong = () =>
+  (creating ??= fetch(`${address}/api/v1/companies`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...LONG, currency: "CNY", scale: 2, year: 2026, closeMode: "annual" }),
+  }));
+
+test.each([
+  { language: "zh", theme: "red" },
+  { language: "en", theme: "green" },
+] as const)(
+  "long company name ($language, 1024 px): ✦ keeps one line, the names give way",
+  async ({ language, theme }) => {
+    assert.equal((await createLong()).status, 201, "the long-named company");
+    await runCase(options(`appbar-long-${language}`, language, theme), async (page, t) => {
+      await page.setViewportSize({ width: 1024, height: 900 });
+      await page.goto(`${address}/#/companies?company=${LONG.code}`);
+      await page
+        .locator(`#workspace-company option[value="${LONG.code}"]`)
+        .waitFor({ state: "attached" });
+      const path = join(artifacts, `appbar-layout-long-${language}-1024.png`);
+      await page.screenshot({ path });
+      const name = `long company, ${language} 1024 px`;
+      await expectAppbarFits(page, name);
+      await expectNamedInOrder(page, t, language, "closed", name);
+      await expectAskAiFits(page, t("ai.ask"), 1024, name);
+      await expectNamesEllipsized(page, `${LONG.code} · ${LONG.name}`, name);
+    });
+  },
+  90_000,
+);

@@ -125,9 +125,16 @@
   background: transparent;
   color: var(--color-on-appbar);
 }
+/* UI-16（D996）：按钮不随应用栏收缩、文字不折行；让出的宽度由偏好组、公司下拉框与标题承担。 */
 .appbar-ai {
+  flex: none;
   padding: 0 var(--space-2);
+  white-space: nowrap;
   cursor: pointer;
+}
+/* UI-16（D996）：公司下拉框收缩时以省略号截断公司名，完整名称见其 title。 */
+.appbar-company select {
+  text-overflow: ellipsis;
 }
 .appbar-company select option,
 .appbar-prefs select option {
