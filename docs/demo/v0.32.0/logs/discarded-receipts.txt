@@ -1,0 +1,117 @@
+# 未入库产物回执：sha256  字节  行数  脱敏路径（<temp> = 本机临时目录）
+# 干跑与第一窗口截图作废、不入库；仅留回执。formal 的 38 张入库，见 evidence-sha256.txt。
+## 第一窗口干跑(15:54-15:58,失败)
+eaffe353c9008f6ca02f6ece51482946ec7dfb5e8ab14262c19ef903da4089b8  1395  16  <temp>/slot-demo32-dry/demo-v0.32.0.err.log
+630056aec89de825e9a34e5edb7129a6a2c941d9beed95ee12b8182d24c146bf  641  10  <temp>/slot-demo32-dry/demo-v0.32.0.out.log
+d6c39958db732afdf6d8056cde76ec18acd110a939f2924d77fac7cd2db538f2  674509  -  <temp>/slot-demo32-dry/shots/01-catalogue-22-zh-red-1440.png
+87c69438116bc014e280d592bc9183ed49cf0c3e4199aee4272d57cf43a1edf6  153021  -  <temp>/slot-demo32-dry/shots/02-flexible-budget-zh-red-1440.png
+a19ff187f6e6d4daf26680c40e58061cde3f9567191e4a72d1e002e05f7de2ff  145311  -  <temp>/slot-demo32-dry/shots/03-capital-budgeting-zh-red-1440.png
+f3b9fd217d57c8be7ac68d95f51c201895d6dbd24a7e825ead29cf62c095cdbd  150878  -  <temp>/slot-demo32-dry/shots/04-fa4-indirect-zh-red-1440.png
+693d1644da0c8f9fa610f1bebf593ee726ed5dda929c4a614f17f97f4e387bf0  113977  -  <temp>/slot-demo32-dry/shots/05-payment-candidate-zh-red-1440.png
+0906fcec82a4dd93f6dcb09b36f5e5fd5bba62cf82e73cb056ef77cd3f229d13  141596  -  <temp>/slot-demo32-dry/shots/06-teaching-off-zh-red-1440.png
+ff62fb6d50bea9ed9c92f0fda0d19f2359b4b0597a32752286cbddc6a49dbf9c  153871  -  <temp>/slot-demo32-dry/shots/07-focus-answer-zh-red-1440.png
+f8f1676bd900ba1752c798b0f54a2484a1bb6373b9dac61b59bbff0bcefa6208  169432  -  <temp>/slot-demo32-dry/shots/08-fa5-ratios-zh-red-1440.png
+86e94c720ceb019768c8d9d10b0ac1ee907191924da926d3818ff5aed2314824  149617  -  <temp>/slot-demo32-dry/shots/09-ma7-activity-costing-zh-red-1440.png
+f1aa4a65168e341282d9aacab409f11009bc9e9c093e8aa6180f737fd1241c66  137667  -  <temp>/slot-demo32-dry/shots/10-fa6-bank-reconciliation-zh-red-1440.png
+bb60066135cc18b7e1009fdba9ccf25a3354dc62216f7f7c6010ab8e83f2cb53  163823  -  <temp>/slot-demo32-dry/shots/11-ma8-process-costing-zh-red-1440.png
+a08dfbb5901fe15cc021307eb0f5a5c224942202434ea5f2a76e2ce9c79c5965  160444  -  <temp>/slot-demo32-dry/shots/12-fa7-bad-debt-allowance-zh-red-1440.png
+c2b83ed65942cdab46fbe53fe50468e47d73e0731386e4364ab5b1e51ad136ea  166238  -  <temp>/slot-demo32-dry/shots/13-ma9-special-order-zh-red-1440.png
+6757d1fe9771654a34247025aa70568cd340b9b3a7091e6b04d43f8eec22a4f4  180094  -  <temp>/slot-demo32-dry/shots/14-fa8-inventory-costing-zh-red-1440.png
+506eb447ed18b1520790141834887019e6771146045ff04e302ce4e86e0a11f9  159497  -  <temp>/slot-demo32-dry/shots/15-ma10-make-or-buy-zh-red-1440.png
+f4ff45dffd25ab523e90365ca1e2942ad7ae50166a1b0ab44a4d83a6439da5b1  163648  -  <temp>/slot-demo32-dry/shots/16-ma11-keep-or-drop-zh-red-1440.png
+111283ba61f41d806d07ab9be702ec684d1673842f851e3e32e52422de345b1f  170802  -  <temp>/slot-demo32-dry/shots/17-ma12-product-mix-zh-red-1440.png
+c7a59ec2c5554314e75ae2a1d550c892a14a2b2b792cf784504bddeef1e52456  4653  -  <temp>/slot-demo32-dry/shots/capture-log.json
+744369a477374c6a88645bedd63b5d7952ad1e60b02c8fa90c679163b1a06ef3  105651  -  <temp>/slot-demo32-dry/shots/FAILED-fa9WriteDown-zh-red-1440.png
+592e003e073d6d7a9203188568c894dc8cac580cc446a2f48b88db51fa3e9923  11591  49  <temp>/slot-demo32-dry/slot-summary.log
+## 第二窗口干跑(不作证据)
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  0  <temp>/slot-demo32-dry2/demo-v0.32.0.err.log
+457ebbceb8f8538f367799cf5c43be7b35fb201525a2ef19ea925cf1604bc04d  679  12  <temp>/slot-demo32-dry2/demo-v0.32.0.out.log
+38e6f773e88069134ea6ced98ff3b064e5516c1c096ef2fe64bc6e983f87db0b  689796  -  <temp>/slot-demo32-dry2/shots/01-catalogue-22-en-green-1440.png
+d6c39958db732afdf6d8056cde76ec18acd110a939f2924d77fac7cd2db538f2  674509  -  <temp>/slot-demo32-dry2/shots/01-catalogue-22-zh-red-1440.png
+82163c91422336583967770af0accc1f5f5eef8f948fb56e6d09fb54e0b3bd86  157717  -  <temp>/slot-demo32-dry2/shots/02-flexible-budget-en-green-1440.png
+87c69438116bc014e280d592bc9183ed49cf0c3e4199aee4272d57cf43a1edf6  153021  -  <temp>/slot-demo32-dry2/shots/02-flexible-budget-zh-red-1440.png
+970d6980180a884fd6b590554707438b2cf8cc0a488085778ececb8430dfcc45  154439  -  <temp>/slot-demo32-dry2/shots/03-capital-budgeting-en-green-1440.png
+a19ff187f6e6d4daf26680c40e58061cde3f9567191e4a72d1e002e05f7de2ff  145311  -  <temp>/slot-demo32-dry2/shots/03-capital-budgeting-zh-red-1440.png
+1412ab75ed1edf1821b3aaa51ffdc9c9ac648fa919cb2c278b7edd027551c7d7  145001  -  <temp>/slot-demo32-dry2/shots/04-fa4-indirect-en-green-1440.png
+f3b9fd217d57c8be7ac68d95f51c201895d6dbd24a7e825ead29cf62c095cdbd  150878  -  <temp>/slot-demo32-dry2/shots/04-fa4-indirect-zh-red-1440.png
+ae36e25c33ad6a769b465327165a127a4564b00051b409ae7490ff9d78e9d938  126229  -  <temp>/slot-demo32-dry2/shots/05-payment-candidate-en-green-1440.png
+d249844522a5ebf7220a92f5ed7ae479cea597c1fa34e0fb05d6efbcc9b35ec9  113930  -  <temp>/slot-demo32-dry2/shots/05-payment-candidate-zh-red-1440.png
+3f70bfe97c5fb0cb937d30e41c3470003efd966161580169620aea4c8c606ea1  152370  -  <temp>/slot-demo32-dry2/shots/06-teaching-off-en-green-1440.png
+0906fcec82a4dd93f6dcb09b36f5e5fd5bba62cf82e73cb056ef77cd3f229d13  141596  -  <temp>/slot-demo32-dry2/shots/06-teaching-off-zh-red-1440.png
+4ce371ef855b3348922654108996954aa11a1cc4ce5b6d61df5880be2477eaaa  158734  -  <temp>/slot-demo32-dry2/shots/07-focus-answer-en-green-1440.png
+ff62fb6d50bea9ed9c92f0fda0d19f2359b4b0597a32752286cbddc6a49dbf9c  153871  -  <temp>/slot-demo32-dry2/shots/07-focus-answer-zh-red-1440.png
+8dbe94129393313c34bbccd94b92c3b060beaa1ce86f32d6ac3391407848703b  157223  -  <temp>/slot-demo32-dry2/shots/08-fa5-ratios-en-green-1440.png
+f8f1676bd900ba1752c798b0f54a2484a1bb6373b9dac61b59bbff0bcefa6208  169432  -  <temp>/slot-demo32-dry2/shots/08-fa5-ratios-zh-red-1440.png
+ed57c5fc66b24523507cb8ff569cf0279fe14c039e75c7420afbf6daa0cc8a1f  151897  -  <temp>/slot-demo32-dry2/shots/09-ma7-activity-costing-en-green-1440.png
+86e94c720ceb019768c8d9d10b0ac1ee907191924da926d3818ff5aed2314824  149617  -  <temp>/slot-demo32-dry2/shots/09-ma7-activity-costing-zh-red-1440.png
+f40b681c862cca9c676d9d7c5093f53fd35d443f823cc3aca62e22b3de790ac9  153200  -  <temp>/slot-demo32-dry2/shots/10-fa6-bank-reconciliation-en-green-1440.png
+f1aa4a65168e341282d9aacab409f11009bc9e9c093e8aa6180f737fd1241c66  137667  -  <temp>/slot-demo32-dry2/shots/10-fa6-bank-reconciliation-zh-red-1440.png
+ec3c2febf6988d70686d0d79d47cd8b5bc551443cb069fdd22452e90c9515eb9  175012  -  <temp>/slot-demo32-dry2/shots/11-ma8-process-costing-en-green-1440.png
+bb60066135cc18b7e1009fdba9ccf25a3354dc62216f7f7c6010ab8e83f2cb53  163823  -  <temp>/slot-demo32-dry2/shots/11-ma8-process-costing-zh-red-1440.png
+4d40ad5cdcceaf199ab9b990e931e984f27d174ec37c0f8454183fe51cf5d4e4  167573  -  <temp>/slot-demo32-dry2/shots/12-fa7-bad-debt-allowance-en-green-1440.png
+a08dfbb5901fe15cc021307eb0f5a5c224942202434ea5f2a76e2ce9c79c5965  160444  -  <temp>/slot-demo32-dry2/shots/12-fa7-bad-debt-allowance-zh-red-1440.png
+5007c4258b14ea471af270714e8eebf2caae880ecff4086987ecda2bcf84efed  173283  -  <temp>/slot-demo32-dry2/shots/13-ma9-special-order-en-green-1440.png
+c2b83ed65942cdab46fbe53fe50468e47d73e0731386e4364ab5b1e51ad136ea  166238  -  <temp>/slot-demo32-dry2/shots/13-ma9-special-order-zh-red-1440.png
+50158d99a0d7550b24c9a4fdeadad8e3a6e02df89dbf895f8fb59364f1045061  171714  -  <temp>/slot-demo32-dry2/shots/14-fa8-inventory-costing-en-green-1440.png
+6757d1fe9771654a34247025aa70568cd340b9b3a7091e6b04d43f8eec22a4f4  180094  -  <temp>/slot-demo32-dry2/shots/14-fa8-inventory-costing-zh-red-1440.png
+bba03ae5b9b5dfead14d4780b88559b1c043b6f6129502429996ec45ff5144e4  167986  -  <temp>/slot-demo32-dry2/shots/15-ma10-make-or-buy-en-green-1440.png
+506eb447ed18b1520790141834887019e6771146045ff04e302ce4e86e0a11f9  159497  -  <temp>/slot-demo32-dry2/shots/15-ma10-make-or-buy-zh-red-1440.png
+837f68118ced7eb83df5dc13576251424eaa23aad6be99c0393fd6fa71973c73  166537  -  <temp>/slot-demo32-dry2/shots/16-ma11-keep-or-drop-en-green-1440.png
+f4ff45dffd25ab523e90365ca1e2942ad7ae50166a1b0ab44a4d83a6439da5b1  163648  -  <temp>/slot-demo32-dry2/shots/16-ma11-keep-or-drop-zh-red-1440.png
+355b89ce4ef73728decae805b70c216cf92deac2d60c6e75af0228a87638d523  161197  -  <temp>/slot-demo32-dry2/shots/17-ma12-product-mix-en-green-1440.png
+111283ba61f41d806d07ab9be702ec684d1673842f851e3e32e52422de345b1f  170802  -  <temp>/slot-demo32-dry2/shots/17-ma12-product-mix-zh-red-1440.png
+0b841b679c811f784746ee5b7ac0fb037571736079dd82be068ad377e9b3c1ee  163862  -  <temp>/slot-demo32-dry2/shots/18-fa9-write-down-en-green-1440.png
+d60dbbd53aae8c1bc88e83e155d82a28bb338b1c35cb5688533edbce034d80d0  156009  -  <temp>/slot-demo32-dry2/shots/18-fa9-write-down-zh-red-1440.png
+48a5e0d50000fc632de6d97a93a5b509d5647eba8f34d7c360888bbaad69047c  184477  -  <temp>/slot-demo32-dry2/shots/19-fa10-appropriation-en-green-1440.png
+18cfed6a12205fce6c5f7d96a5f6b04e6999a27514abdb3826bf0bcd24d4159b  170767  -  <temp>/slot-demo32-dry2/shots/19-fa10-appropriation-zh-red-1440.png
+cf1ebaf7eef33f5a111d5b98228d26d331bcee7d4cbc3db9a6ca89d05831965c  11501  -  <temp>/slot-demo32-dry2/shots/capture-log.json
+72cf5182d036657277e7fe9574d09cb3eb8bf9ec0951552311d962d3fe02725c  12295  59  <temp>/slot-demo32-dry2/slot-summary.log
+## 第二窗口正式
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  0  0  <temp>/slot-demo32-formal/demo-v0.32.0.err.log
+13f30fb73cffa7d822dc7af05e7d8c20b8e2c8754d949f17dea2441b38d74da4  679  12  <temp>/slot-demo32-formal/demo-v0.32.0.out.log
+38e6f773e88069134ea6ced98ff3b064e5516c1c096ef2fe64bc6e983f87db0b  689796  -  <temp>/slot-demo32-formal/shots/01-catalogue-22-en-green-1440.png
+d6c39958db732afdf6d8056cde76ec18acd110a939f2924d77fac7cd2db538f2  674509  -  <temp>/slot-demo32-formal/shots/01-catalogue-22-zh-red-1440.png
+3acc92e6dc0f6e7fd115fdc558bb48ee19ee32b89378e216f9f56032f7b55e3f  157712  -  <temp>/slot-demo32-formal/shots/02-flexible-budget-en-green-1440.png
+87c69438116bc014e280d592bc9183ed49cf0c3e4199aee4272d57cf43a1edf6  153021  -  <temp>/slot-demo32-formal/shots/02-flexible-budget-zh-red-1440.png
+970d6980180a884fd6b590554707438b2cf8cc0a488085778ececb8430dfcc45  154439  -  <temp>/slot-demo32-formal/shots/03-capital-budgeting-en-green-1440.png
+a19ff187f6e6d4daf26680c40e58061cde3f9567191e4a72d1e002e05f7de2ff  145311  -  <temp>/slot-demo32-formal/shots/03-capital-budgeting-zh-red-1440.png
+1412ab75ed1edf1821b3aaa51ffdc9c9ac648fa919cb2c278b7edd027551c7d7  145001  -  <temp>/slot-demo32-formal/shots/04-fa4-indirect-en-green-1440.png
+f3b9fd217d57c8be7ac68d95f51c201895d6dbd24a7e825ead29cf62c095cdbd  150878  -  <temp>/slot-demo32-formal/shots/04-fa4-indirect-zh-red-1440.png
+ff43f2674817f105e41a09b612d58157bde2d3b2a1138458873c98de0a055a2a  126226  -  <temp>/slot-demo32-formal/shots/05-payment-candidate-en-green-1440.png
+d249844522a5ebf7220a92f5ed7ae479cea597c1fa34e0fb05d6efbcc9b35ec9  113930  -  <temp>/slot-demo32-formal/shots/05-payment-candidate-zh-red-1440.png
+3f70bfe97c5fb0cb937d30e41c3470003efd966161580169620aea4c8c606ea1  152370  -  <temp>/slot-demo32-formal/shots/06-teaching-off-en-green-1440.png
+0906fcec82a4dd93f6dcb09b36f5e5fd5bba62cf82e73cb056ef77cd3f229d13  141596  -  <temp>/slot-demo32-formal/shots/06-teaching-off-zh-red-1440.png
+4ce371ef855b3348922654108996954aa11a1cc4ce5b6d61df5880be2477eaaa  158734  -  <temp>/slot-demo32-formal/shots/07-focus-answer-en-green-1440.png
+ff62fb6d50bea9ed9c92f0fda0d19f2359b4b0597a32752286cbddc6a49dbf9c  153871  -  <temp>/slot-demo32-formal/shots/07-focus-answer-zh-red-1440.png
+8dbe94129393313c34bbccd94b92c3b060beaa1ce86f32d6ac3391407848703b  157223  -  <temp>/slot-demo32-formal/shots/08-fa5-ratios-en-green-1440.png
+f8f1676bd900ba1752c798b0f54a2484a1bb6373b9dac61b59bbff0bcefa6208  169432  -  <temp>/slot-demo32-formal/shots/08-fa5-ratios-zh-red-1440.png
+ed57c5fc66b24523507cb8ff569cf0279fe14c039e75c7420afbf6daa0cc8a1f  151897  -  <temp>/slot-demo32-formal/shots/09-ma7-activity-costing-en-green-1440.png
+86e94c720ceb019768c8d9d10b0ac1ee907191924da926d3818ff5aed2314824  149617  -  <temp>/slot-demo32-formal/shots/09-ma7-activity-costing-zh-red-1440.png
+f40b681c862cca9c676d9d7c5093f53fd35d443f823cc3aca62e22b3de790ac9  153200  -  <temp>/slot-demo32-formal/shots/10-fa6-bank-reconciliation-en-green-1440.png
+f1aa4a65168e341282d9aacab409f11009bc9e9c093e8aa6180f737fd1241c66  137667  -  <temp>/slot-demo32-formal/shots/10-fa6-bank-reconciliation-zh-red-1440.png
+ec3c2febf6988d70686d0d79d47cd8b5bc551443cb069fdd22452e90c9515eb9  175012  -  <temp>/slot-demo32-formal/shots/11-ma8-process-costing-en-green-1440.png
+bb60066135cc18b7e1009fdba9ccf25a3354dc62216f7f7c6010ab8e83f2cb53  163823  -  <temp>/slot-demo32-formal/shots/11-ma8-process-costing-zh-red-1440.png
+4d40ad5cdcceaf199ab9b990e931e984f27d174ec37c0f8454183fe51cf5d4e4  167573  -  <temp>/slot-demo32-formal/shots/12-fa7-bad-debt-allowance-en-green-1440.png
+a08dfbb5901fe15cc021307eb0f5a5c224942202434ea5f2a76e2ce9c79c5965  160444  -  <temp>/slot-demo32-formal/shots/12-fa7-bad-debt-allowance-zh-red-1440.png
+5007c4258b14ea471af270714e8eebf2caae880ecff4086987ecda2bcf84efed  173283  -  <temp>/slot-demo32-formal/shots/13-ma9-special-order-en-green-1440.png
+c2b83ed65942cdab46fbe53fe50468e47d73e0731386e4364ab5b1e51ad136ea  166238  -  <temp>/slot-demo32-formal/shots/13-ma9-special-order-zh-red-1440.png
+50158d99a0d7550b24c9a4fdeadad8e3a6e02df89dbf895f8fb59364f1045061  171714  -  <temp>/slot-demo32-formal/shots/14-fa8-inventory-costing-en-green-1440.png
+6757d1fe9771654a34247025aa70568cd340b9b3a7091e6b04d43f8eec22a4f4  180094  -  <temp>/slot-demo32-formal/shots/14-fa8-inventory-costing-zh-red-1440.png
+739acb2087680e84706402c1ce9a55fc8440c8125f79c2177614e177553dc6a6  167985  -  <temp>/slot-demo32-formal/shots/15-ma10-make-or-buy-en-green-1440.png
+506eb447ed18b1520790141834887019e6771146045ff04e302ce4e86e0a11f9  159497  -  <temp>/slot-demo32-formal/shots/15-ma10-make-or-buy-zh-red-1440.png
+837f68118ced7eb83df5dc13576251424eaa23aad6be99c0393fd6fa71973c73  166537  -  <temp>/slot-demo32-formal/shots/16-ma11-keep-or-drop-en-green-1440.png
+f4ff45dffd25ab523e90365ca1e2942ad7ae50166a1b0ab44a4d83a6439da5b1  163648  -  <temp>/slot-demo32-formal/shots/16-ma11-keep-or-drop-zh-red-1440.png
+355b89ce4ef73728decae805b70c216cf92deac2d60c6e75af0228a87638d523  161197  -  <temp>/slot-demo32-formal/shots/17-ma12-product-mix-en-green-1440.png
+111283ba61f41d806d07ab9be702ec684d1673842f851e3e32e52422de345b1f  170802  -  <temp>/slot-demo32-formal/shots/17-ma12-product-mix-zh-red-1440.png
+0b841b679c811f784746ee5b7ac0fb037571736079dd82be068ad377e9b3c1ee  163862  -  <temp>/slot-demo32-formal/shots/18-fa9-write-down-en-green-1440.png
+d60dbbd53aae8c1bc88e83e155d82a28bb338b1c35cb5688533edbce034d80d0  156009  -  <temp>/slot-demo32-formal/shots/18-fa9-write-down-zh-red-1440.png
+48a5e0d50000fc632de6d97a93a5b509d5647eba8f34d7c360888bbaad69047c  184477  -  <temp>/slot-demo32-formal/shots/19-fa10-appropriation-en-green-1440.png
+18cfed6a12205fce6c5f7d96a5f6b04e6999a27514abdb3826bf0bcd24d4159b  170767  -  <temp>/slot-demo32-formal/shots/19-fa10-appropriation-zh-red-1440.png
+cf1ebaf7eef33f5a111d5b98228d26d331bcee7d4cbc3db9a6ca89d05831965c  11501  -  <temp>/slot-demo32-formal/shots/capture-log.json
+80b950dc6734320bbee32a6331d750b2d79a23e5e2a11be689e6fe13047b6dad  12304  59  <temp>/slot-demo32-formal/slot-summary.log
+## 对照：入库拷贝（LF，等于 git blob 内容；与上面的原件哈希是两回事。slot-run-summary.log 的变换：删其他进程明细行、本机路径与 PSModulePath 换占位；failed-dry 日志：路径换 <wt>/<temp>）
+d23b21ad3143025ba385498fdfdc84ae5fc5f1ed1271e1cbd27910a6883925f6  3955  logs/slot-run-summary.log（入库）
+7c9c28bd9751de44bde3b7e4cd782bdd4a4f1a440f2ad2de3d6dc38821647671  605  logs/run-formal.log（入库）
+b480b5254d8fac2709e41cae1a8c8774aac47aa60c21125c2e91983bf12177ec  1115  logs/failed-dry/run-dry-failed.err.log（入库）
+a9b9df7b07597c5e45af253fd8d13aab9d5c8fed4f9a46f1e586711de6a98308  560  logs/failed-dry/run-dry-failed.out.log（入库）
+bd3d7b643ded6dfcf6e0132aa67e9dcc1282072b8edab89494a4c7aac027ae2c  3203  logs/failed-dry/slot-run-summary-dry-failed.log（入库）
