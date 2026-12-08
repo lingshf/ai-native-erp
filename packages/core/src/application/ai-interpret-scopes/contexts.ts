@@ -27,3 +27,4 @@ export type { InventoryItemContext } from "./inventory-item.ts";
 export type { KeepOrDropContext } from "./keep-or-drop.ts";
 export type { ProductMixContext } from "./product-mix.ts";
 export type { ProfitAppropriationContext } from "./profit-appropriation.ts";
+export type { InvestmentCenterContext } from "./investment-center.ts";

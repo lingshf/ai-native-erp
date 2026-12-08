@@ -40,6 +40,7 @@ import { inventoryItemScope } from "./inventory-item.ts";
 import { keepOrDropScope } from "./keep-or-drop.ts";
 import { productMixScope } from "./product-mix.ts";
 import { profitAppropriationScope } from "./profit-appropriation.ts";
+import { investmentCenterScope } from "./investment-center.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -158,4 +159,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   productMix: productMixScope,
   profitAppropriation: profitAppropriationScope,
   inventoryItem: inventoryItemScope,
+  investmentCenter: investmentCenterScope,
 };

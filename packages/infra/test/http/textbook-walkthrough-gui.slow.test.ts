@@ -212,7 +212,7 @@ async function draftMa4(page: Page, writes: WriteGuard, januaryExpenses: Map<str
   });
 }
 
-test("management accounting with the mouse: MA-1 to MA-12 (en, green)", async () => {
+test("management accounting with the mouse: MA-1 to MA-13 (en, green)", async () => {
   await runCase(options("walkthrough-ma", "en", "green"), async (page) => {
     const writes = guard();
     await teachingOn(page, "en", "green");
@@ -231,6 +231,7 @@ test("management accounting with the mouse: MA-1 to MA-12 (en, green)", async ()
     await samples.walkMa10(page, writes, list);
     await samples.walkMa11(page, writes, list);
     await samples.walkMa12(page, writes, list);
+    await samples.walkMa13(page, writes, list);
   });
 }, 90_000);
 
