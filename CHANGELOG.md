@@ -83,7 +83,7 @@ masked gzip-9；“预算”是 PR 正文所写限额，不是本版新承诺。
 
 > **状态：已发布。** tag `v0.33.0` → `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（D1020），[GitHub Release](https://github.com/lingshf/ai-native-erp/releases/tag/v0.33.0)；#754（AI-17）不属于本版本，计入 v0.34.0。
 >
-> **版本差异（D483）**：[v0.33.0..v0.34.0](https://github.com/lingshf/ai-native-erp/compare/v0.33.0..v0.34.0)（两点，tag 到 tag 的完整版本差异）与 [v0.33.0...v0.34.0](https://github.com/lingshf/ai-native-erp/compare/v0.33.0...v0.34.0)（三点，合并基对比）；v0.34.0 tag 创建前这两条链接不可达，tag 后再核对。用远端 v0.33.0 tag 在送审 head `1b2f9905c4b8cdf3a74940cd6e188ff1127e4710` 上实算：两点 334 files changed, 17154 insertions(+), 713 deletions(-)；三点同为 334 files、+17154/−713，合并基 `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（v0.33.0 的 tag 目标）。这是送审 head 的快照，最终按实际 squash 提交与 tag 重算，CHANGELOG、发布说明、在线 Release 三处一致。
+> **版本差异（D483）**：[v0.32.0..v0.33.0](https://github.com/lingshf/ai-native-erp/compare/v0.32.0..v0.33.0)（两点）131 files changed, 6924 insertions(+), 523 deletions(-)；[v0.32.0...v0.33.0](https://github.com/lingshf/ai-native-erp/compare/v0.32.0...v0.33.0)（三点）131 files changed, 6924 insertions(+), 523 deletions(-)；合并基 `17e9df86a1e8c77a323c8c0d230118533d12edc5`（v0.32.0 的 tag 目标，两者相同）。
 >
 > **版本号**：minor（0.32.0 → 0.33.0）：Sprint S46 的两个用户可见功能（MA-13 投资中心业绩评价、订单 ✦ AI 解读）和一处命令行行为变化（storage-admin 固定堆上限）。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.32.0 的 tag 目标 `17e9df86a1e8c77a323c8c0d230118533d12edc5`。
 >
@@ -375,7 +375,7 @@ FLAKE-14 的耗时数字见上文“Changed”，取自 #688 正文自报。
 >
 > **产品代码范围终点（基线）**固定为 40 位 SHA `b5cb8069137c50218bf5cf24c0a74084b57660f9`（[#681](https://github.com/lingshf/ai-native-erp/pull/681)，hotfix；该提交的 main Full [47602010980](https://github.com/lingshf/ai-native-erp/actions/runs/47602010980) 为绿）。此前的基线是 `101dd8f`（[#669](https://github.com/lingshf/ai-native-erp/pull/669)，FLAKE-12），因 PANEL-01 的面板让位和顶栏收缩是用户可见修复，TL 把终点移到 #681。`git log --first-parent --oneline c72580d..b5cb806` 输出 13 个提交：文档提交 #667（S41 任务书）、#668、#672、#671、#673（v0.28.0 Demo 与横幅）、#675（S40 回顾）、#677（S42 任务书）、#676（本版发布候选）；产品提交 #670、#674、#669、#679、#681。Demo 脚本 PR #678 合并后只增加文档。
 >
-> **版本差异（D483）**：[v0.33.0..v0.34.0](https://github.com/lingshf/ai-native-erp/compare/v0.33.0..v0.34.0)（两点，tag 到 tag 的完整版本差异）与 [v0.33.0...v0.34.0](https://github.com/lingshf/ai-native-erp/compare/v0.33.0...v0.34.0)（三点，合并基对比）；v0.34.0 tag 创建前这两条链接不可达，tag 后再核对。用远端 v0.33.0 tag 在送审 head `1b2f9905c4b8cdf3a74940cd6e188ff1127e4710` 上实算：两点 334 files changed, 17154 insertions(+), 713 deletions(-)；三点同为 334 files、+17154/−713，合并基 `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（v0.33.0 的 tag 目标）。这是送审 head 的快照，最终按实际 squash 提交与 tag 重算，CHANGELOG、发布说明、在线 Release 三处一致。
+> **版本差异（D483）**：两点、三点对比的文件数以 tag 之后核验为准（旧的 `c72580d..101dd8f` 的 162 个文件已不含 #679、#681，不再沿用）；合并基是 v0.28.0 的 tag 目标 `c72580d`。发布后的 [v0.28.0..v0.29.0](https://github.com/lingshf/ai-native-erp/compare/v0.28.0..v0.29.0) 与 [v0.28.0...v0.29.0](https://github.com/lingshf/ai-native-erp/compare/v0.28.0...v0.29.0) 在 tag 之前无法访问。
 >
 > **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status c72580d b5cb806 -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package.json`、`package-lock.json` 无改动；`packages/core/package.json` 只增加 2 个 `exports` 子路径。已 migrate 到 035 的账套无需操作。
 
@@ -440,7 +440,7 @@ FLAKE-12 的 worker 模块文件数和启动耗时只见于 #669 正文自报，
 
 > **已发布**：tag `v0.28.0`（annotated，tag 对象 `1b53c9e32ae9a2925906cb5b6d26abed57150dda`）打在 `c72580d615f7d41faa80c2fce614c3893ee58091`（[#666](https://github.com/lingshf/ai-native-erp/pull/666) 的 squash 提交，D21；main Full [47487384415](https://github.com/lingshf/ai-native-erp/actions/runs/47487384415) 为绿），GitHub Release [v0.28.0](https://github.com/lingshf/ai-native-erp/releases/tag/v0.28.0) 发布于 2026-12-05。Demo 证据在 [#671](https://github.com/lingshf/ai-native-erp/pull/671)（`2274d3a`，tag 之后）。S40 的 3 项都已合并。
 >
-> **版本差异（D483）**：[v0.33.0..v0.34.0](https://github.com/lingshf/ai-native-erp/compare/v0.33.0..v0.34.0)（两点，tag 到 tag 的完整版本差异）与 [v0.33.0...v0.34.0](https://github.com/lingshf/ai-native-erp/compare/v0.33.0...v0.34.0)（三点，合并基对比）；v0.34.0 tag 创建前这两条链接不可达，tag 后再核对。用远端 v0.33.0 tag 在送审 head `1b2f9905c4b8cdf3a74940cd6e188ff1127e4710` 上实算：两点 334 files changed, 17154 insertions(+), 713 deletions(-)；三点同为 334 files、+17154/−713，合并基 `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（v0.33.0 的 tag 目标）。这是送审 head 的快照，最终按实际 squash 提交与 tag 重算，CHANGELOG、发布说明、在线 Release 三处一致。
+> **版本差异（D483）**：两点 [v0.27.0..v0.28.0](https://github.com/lingshf/ai-native-erp/compare/v0.27.0..v0.28.0) 与三点 [v0.27.0...v0.28.0](https://github.com/lingshf/ai-native-erp/compare/v0.27.0...v0.28.0) 的合并基预期是旧 tag 提交 `dfba669f0e1162ea6399d0c0853c7cf5513635dc`，两者应相同。产品基线 `e975f01` 的候选计数：两点与三点都是 117 个文件，merge-base 即 `dfba669`；本 RC PR 会再增加文档文件，squash 后、打 tag 前用 `git diff --shortstat` 复核，打 tag 后以 tag 对比为准。链接在打 tag 前无法访问。
 >
 > **版本号**：minor（0.27.0 → 0.28.0）：Sprint S40 的新功能，**含面向调用方的不兼容变更**（见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.27.0 的 tag 目标 `dfba669f0e1162ea6399d0c0853c7cf5513635dc`。
 >
@@ -498,7 +498,7 @@ FLAKE-12 的 worker 模块文件数和启动耗时只见于 #669 正文自报，
 
 > **已发布**：tag `v0.27.0`（annotated，tag 对象 `22467a7239a7e28cbf1a18be11dbf0b63a8ebbf3`）打在 `dfba669f0e1162ea6399d0c0853c7cf5513635dc`（[#657](https://github.com/lingshf/ai-native-erp/pull/657) 的 squash 提交，位于 main；该提交的 main Full [47459018330](https://github.com/lingshf/ai-native-erp/actions/runs/47459018330) 为绿）。GitHub Release：[v0.27.0](https://github.com/lingshf/ai-native-erp/releases/tag/v0.27.0)。发布日 2026-12-04。**产品等价**：与产品基线 `18f73dd` 相比只有根目录 `CHANGELOG.md`、`docs/`、`design/` 变化。tag 之后的文档提交（[#659](https://github.com/lingshf/ai-native-erp/pull/659) Demo 证据，`e5d23b5`；本小 PR）不改变 tag。
 >
-> **版本差异（D483）**：[v0.33.0..v0.34.0](https://github.com/lingshf/ai-native-erp/compare/v0.33.0..v0.34.0)（两点，tag 到 tag 的完整版本差异）与 [v0.33.0...v0.34.0](https://github.com/lingshf/ai-native-erp/compare/v0.33.0...v0.34.0)（三点，合并基对比）；v0.34.0 tag 创建前这两条链接不可达，tag 后再核对。用远端 v0.33.0 tag 在送审 head `1b2f9905c4b8cdf3a74940cd6e188ff1127e4710` 上实算：两点 334 files changed, 17154 insertions(+), 713 deletions(-)；三点同为 334 files、+17154/−713，合并基 `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（v0.33.0 的 tag 目标）。这是送审 head 的快照，最终按实际 squash 提交与 tag 重算，CHANGELOG、发布说明、在线 Release 三处一致。
+> **版本差异（D483）**：[v0.26.0..v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0..v0.27.0) 与 [v0.26.0...v0.27.0](https://github.com/lingshf/ai-native-erp/compare/v0.26.0...v0.27.0) 两点、三点都是 148 个文件；合并基就是旧 tag 提交 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`（v0.26.0 的 tag 目标），所以两者相同。链接已可访问（发布后核验）。仅产品基线 `18f73dd` 是 138 个文件。
 >
 > **版本号**：minor（0.26.0 → 0.27.0）：Sprint S39 的新功能，**含面向调用方的不兼容变更**（见下“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更），无新迁移。范围起点是 v0.26.0 的 tag 目标 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`（[#650](https://github.com/lingshf/ai-native-erp/pull/650)）。
 >
@@ -549,7 +549,7 @@ AI 仍然只给候选或文字，不写业务数据。
 
 ## [0.26.0] - 2026-12-04
 
-> **版本差异（D483）**：[v0.33.0..v0.34.0](https://github.com/lingshf/ai-native-erp/compare/v0.33.0..v0.34.0)（两点，tag 到 tag 的完整版本差异）与 [v0.33.0...v0.34.0](https://github.com/lingshf/ai-native-erp/compare/v0.33.0...v0.34.0)（三点，合并基对比）；v0.34.0 tag 创建前这两条链接不可达，tag 后再核对。用远端 v0.33.0 tag 在送审 head `1b2f9905c4b8cdf3a74940cd6e188ff1127e4710` 上实算：两点 334 files changed, 17154 insertions(+), 713 deletions(-)；三点同为 334 files、+17154/−713，合并基 `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（v0.33.0 的 tag 目标）。这是送审 head 的快照，最终按实际 squash 提交与 tag 重算，CHANGELOG、发布说明、在线 Release 三处一致。
+> **版本差异（D483）**：两点 [v0.25.0..v0.26.0](https://github.com/lingshf/ai-native-erp/compare/v0.25.0..v0.26.0) 与三点 [v0.25.0...v0.26.0](https://github.com/lingshf/ai-native-erp/compare/v0.25.0...v0.26.0) 都是 240 个文件；合并基就是旧 tag 提交 `2d4b97c1acaad9320f4f3b05e7f29bc2b54be8f0`（v0.25.0 的 tag 目标），所以两者相同。链接在打 tag 前无法访问；插入行数等细节见[发布说明](docs/release/v0.26.0-release-notes.md)。
 >
 > **已发布**：tag `v0.26.0`（annotated，tag 对象 `d3296ad4337289a39788fc546f0ce2ea8210f751`）打在 `fe98a49ff2cc35f796f6bce54ddd4a2e9673134e`（[#650](https://github.com/lingshf/ai-native-erp/pull/650) 的 squash 提交，位于 main；该提交的 main Full 为绿，run [47425563471](https://github.com/lingshf/ai-native-erp/actions/runs/47425563471)）。发布日 2026-12-04。Release：<https://github.com/lingshf/ai-native-erp/releases/tag/v0.26.0>。**产品等价**：产品代码范围终点是 `99e0fdd`；与 RC 提交 `b2fd1b1` 相比，只有 `docs/`、`design/` 变化，Demo 复跑脚本在 `docs/demo/v0.26.0/scripts/`。Demo 正式单次 capture 通过、有偏差，见 [run-through](docs/demo/v0.26.0/run-through.md) 与决定 D909（[S38](design/tasks/S38.md)）；Sprint 评审与回顾在同一 run-through 的 §11–§12。
 >
