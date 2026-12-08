@@ -23,9 +23,9 @@
 | **22** | **凭证 ✦：已过账凭证详情（AP-STOCK34 的凭证），分录表含 1310，演示解读的分录行数与该表一致** | **AI-14** |
 | **23** | **存货明细 ✦：库存商品 STOCK 的明细对话框，流水行可见，解读的收发笔数与流水一致** | **AI-15** |
 | **24** | **报价 ✦：报价详情 QT-DEMO34，解读含状态、有效期与行数** | **AI-17** |
-| **25** | **发票列表 ✦：列表含四张发票（AP-DEMO、AP-DEMO2、AP-STOCK34、AR-STOCK34），解读的张数与之一致，不含单据号与往来单位** | **AI-18** |
+| **25** | **发票列表 ✦：列表含四张发票（AP-DEMO、AP-DEMO2、AP-STOCK34、AR-STOCK34），解读的张数与之一致** | **AI-18** |
 
-**格子判据**：01–19 沿用 v0.33.0 的结果格绑定；20 沿用 v0.33.0；21–25 按 D1022 ⑤ 断言“被解读对象可见 + 答案数字与该对象一致 + 答案不含订单号 / 报价号 / 往来单位”。目录完整性（24 行、整表在视口内）在 01 的 `shoot({ check })` 里于截图前后各核对一次。
+**格子判据**：01–19 沿用 v0.33.0 的结果格绑定；20 沿用 v0.33.0；21–25 按 D1022 ⑤ 断言“被解读对象可见 + 答案数字与该对象一致”；21–24 另断言答案不含订单号 / 报价号 / 往来单位（`WITHHELD`）。场景 25 的 `checkAnswer` 只核对张数，**不**断言答案不含发票号：“解读不含单据号与往来单位”是 AI-18 产品白名单的保证（由单元与 HTTP 测试覆盖），不是本镜头的断言；若要由截图验证，须先补断言并重走 D1022 ① 门禁（本版不做）。目录完整性（24 行、整表在视口内）在 01 的 `shoot({ check })` 里于截图前后各核对一次。
 
 **预期数字**（来自 seed 与源码；窗口内以页面为准）：目录 24 行；订单 PO-DEMO34 两行；报价 QT-DEMO34 有效期 = 当天 + 30 天；发票列表 4 张。演示解读不超过 1,200 字（D990）。
 
@@ -41,7 +41,7 @@
 1. **取包（D681）**：在窗口 SHA 上建 **app 树与 tooling 树两处 worktree**；两处各以自己的 HEAD 手动运行 `demo-deps-windows.yml`，在 tooling 树按顺序运行 `fetch-deps.ps1 -Worktree <树> -Run <运行号>`（一处结束并记录退出码 0 后再取另一处），输出存成文件，之后 `git status --porcelain` 为空。附：两处运行号、`demo-deps-manifest.json`、退出码、lock 文件 blob、`git status` 输出。
 2. **真实树 `-SkipCapture`（D509）**：用取包得到的工件 dist（`assert-web-dist.ps1` 断言 dist 晚于 HEAD 提交时间）在窗口 SHA 上再跑一次，日志含端口释放行与 `account-receipt.txt`。#763 已有同类证据（[real-skipcapture.txt](real-skipcapture.txt) 及回执，当时的树，**不能代替窗口 SHA 上的这一次**）。
 3. **双端口快照**：`gate-snapshot.ps1 -Once`（批准端口与 4173 各一行 `pid=none`，保存 TSV）。
-4. **替身演练与模板 25 回执（D1022 ①②）**：#763 已留存替身演练（[stub-rehearsal.txt](stub-rehearsal.txt) 与 `rehearsal-evidence/`）：A 成功并核对回执、B 归属被取走时拒绝且 0 次写入、E 回执写不出时账套保留、F 无人监听同样拒绝、C 有状态替身的正反例、D 快照回执。runner 或 seed 在 #763 之后有任何改动，须在窗口前重跑并留存新证据。**窗口申请附这些产物的路径、SHA-256、行数，以及正式候选的模板 25 回执（账套清单与快照 `.exit` 回执样本）**。
+4. **替身演练与模板 25 回执（D1022 ①②）**：#763 已留存替身演练（[stub-rehearsal.txt](stub-rehearsal.txt) 与 `rehearsal-evidence/`）：A 成功并核对回执、B 归属被取走时拒绝且 0 次写入、E 回执写不出时账套保留、F 无人监听同样拒绝、C 有状态替身的正反例、D 快照回执。runner 或 seed 在 #763 之后有任何改动，须在窗口前重跑并留存新证据。窗口申请附这些产物的路径、SHA-256、行数。**模板 25 与 27(b) 分开提交，互不替代**：模板 25 = 正式候选真实树上第 2 项 `-SkipCapture` 运行的**完整命令行**（形如 `run-v0.34.0.ps1 -SkipCapture -Port <批准端口> -Shots <目录>`）、**退出码 0**、日志路径及完整 SHA-256（日志含端口释放行）；27(b) = 账套清单与哈希样本（`account-receipt.txt`）和快照 `.exit` 回执样本。
 5. 以上证据缺任一项或与窗口 SHA 对不上，不开窗；窗口内 `npm ci` 或 `-SkipCapture` 属流程偏差，须另登记 Dxxx。
 
 ## tag 目标（D1022 ③，预先二选一，开窗后只按事实套用，不再裁定）
@@ -86,6 +86,6 @@ pwsh -NoProfile -File <工具树>\scripts\slot\slot-run.ps1 `
 ```
 
 4. 脱敏日志，记录 SHA-256、退出码与偏差，写 `run-through.md`：列出实际产物（路径、SHA-256、行数），含 `account-receipt.txt` 与快照 `.exit` 回执；缺件逐项作为偏差交 TL，不默认接受。证据另开 PR。
-5. 按上节套用 tag 目标。**打 tag 与发布 Release 须 TL 授权**；Release 正文取 release notes（去掉“候选 / 草稿”字样），证据链接用合并提交的 40 位 SHA。
+5. 按上节套用 tag 目标。**打 tag 与发布 Release 须 TL 授权**；Release 正文取 release notes（去掉“候选 / 草稿”字样），证据链接按上节 tag 目标的甲 / 乙规则：甲用 tag 链接；乙只对 tag 树中缺失的材料用实际合并提交的 40 位 SHA，树中已有的仍用 tag 链接。
 
 脚本说明见 [scripts/README.md](scripts/README.md)。
