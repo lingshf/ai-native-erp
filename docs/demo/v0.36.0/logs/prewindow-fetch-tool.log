@@ -1,0 +1,13 @@
+fetch-deps: worktree=<tool> head=717fcd806a3ec09c3c45576ea91b3f5a2d848b26
+fetch-deps: manifest ok: commit=717fcd806a3ec09c3c45576ea91b3f5a2d848b26 lockSha256=043a1759fd0b3ac2458b327dea30d0c4c67f860d909a41e7a22f07800824d7f8 platform=win32 arch=x64 abi=147 archiveSha256=b4527ae15a00e881a8b9218e92efdbdd0c3b79907cc19b1de18590c1e35ef597
+fetch-deps: manifest run=48113137183 event=workflow_dispatch toolCommit=717fcd806a3ec09c3c45576ea91b3f5a2d848b26 files=11360 bytes=173335334
+fetch-deps: excluded non-ASCII paths (D682): 1
+fetch-deps:   node_modules/@fastify/send/test/fixtures/snow ☃
+fetch-deps: members ok: 12623
+fetch-deps: moved node_modules and packages/web/dist into <tool>
+fetch-deps: link node_modules/@erp/core -> <tool>\packages\core
+fetch-deps: link node_modules/@erp/infra -> <tool>\packages\infra
+fetch-deps: link node_modules/@erp/web -> <tool>\packages\web
+fetch-deps: git status --porcelain empty, HEAD unchanged
+fetch-deps: better-sqlite3 loaded from <tool>\node_modules\better-sqlite3\lib\index.js, in-memory sqlite 3.53.4
+fetch-deps: PASS exit=0

@@ -1,0 +1,8 @@
+window start=2026-12-08T10:07:10.4360627-08:00 zone=Pacific Standard Time port=4391 app=<app> tool=<tool>
+entry-sha256=32b5035bc79b7fe99177942fa73020c3f133b86d9c10da0816232af48ddda7c6
+step=build exit=0 at=2026-12-08T10:07:16.1802535-08:00
+snapshot loop pid=7816 started=2026-12-08T10:07:16.4085396-08:00
+step=browser-dry exit=0 at=2026-12-08T10:13:40.0708374-08:00
+step=slot-run exit=2 at=2026-12-08T10:19:40.3805346-08:00
+step=snapshot-outer exit=0 at=2026-12-08T10:19:40.7163583-08:00
+window end=2026-12-08T10:19:40.7601916-08:00 failed=slot-run
