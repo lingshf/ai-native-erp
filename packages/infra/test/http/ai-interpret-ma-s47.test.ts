@@ -116,9 +116,11 @@ it.each([
   ["idle floor", at("idleCapacity", "0"), at("idleCapacity", "-1")],
   ["market", at("marketPrice", "1000000000.00"), at("marketPrice", "1000000000.01")],
   ["market floor", at("marketPrice", "0.01"), at("marketPrice", "0.00")],
+  ["variable", at("variableCost", "1000000000.00"), at("variableCost", "1000000000.01")],
   ["variable floor", at("variableCost", "0"), at("variableCost", "-0.01")],
   ["fixed", at("fixedCostPerUnit", "1000000000.00"), at("fixedCostPerUnit", "1000000000.01")],
   ["markup", at("markupRate", "1000.00"), at("markupRate", "1000.01")],
+  ["buyer", at("buyerOutsidePrice", "1000000000.00"), at("buyerOutsidePrice", "1000000000.01")],
   ["places", at("buyerOutsidePrice", "50.25"), at("buyerOutsidePrice", "50.255")],
   ["buyer floor", at("buyerOutsidePrice", "0.01"), at("buyerOutsidePrice", "0")],
 ])("transferPricing %s: N answers, N+1 is a 400 (D900)", async (_name, ok, past) => {
