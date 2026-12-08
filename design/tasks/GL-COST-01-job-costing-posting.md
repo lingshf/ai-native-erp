@@ -54,7 +54,7 @@ S49 D1040 把分批法的账簿接入从“以后再做”中提出。分步法�
   - 路由 `/costing-postings`，详情 `/costing-postings/:runId`；
   - 侧栏放“总账与结账”组末尾，标签键 `shell.costingPostings`；
   - 懒加载，不进首屏 chunk。
-- 列表页：按记账日期倒序，列出来源类型、批次号、期间、记账日期、凭证号、状态（已过账 / 已冲销）。
+- 列表页：按记账日期倒序、同日按 `run_id` 倒序（§5 读取），列出来源类型、批次号、期间、记账日期、凭证号、状态（已过账 / 已冲销）。
 - 新建过账，表单分四块：
   1. **来源**：来源类型（本项只有“分批法”一项，固定显示，不可选）；批次号 `sourceRef`，1–40 个字符，用公司代码字符集；记账日期。
   2. **分批法输入**：与 MA-15 相同的字段与字段规则。复用 `calculateJobCosting` 与 MA-15 的错误文案键，不复制规则。
@@ -95,11 +95,26 @@ S49 D1040 把分批法的账簿接入从“以后再做”中提出。分步法�
   - 六行全为 0 时拒绝，返回 `nothing_to_post`（用例 4）。
   - 任一行或借方合计超过 `Number.MAX_SAFE_INTEGER` 分时，返回 `amount_too_large`，带超限角色列表（用例 5）。在规划凭证之前判定。
 - **币种**：公司币种 `scale` 不是 2 时拒绝，返回 `currency_scale`。分批法字段是两位小数，不做换算。
-- **其他**：凭证行不带维度。若既有维度规则要求某科目必须带维度，规划器的错误原样返回，页面落到对应科目框，本项不提供维度输入。凭证 `kind` 为 `normal`，`memo` 为“分批法成本结转 <批次号>”。
+- **其他**：凭证 `kind` 为 `normal`，`memo` 为“分批法成本结转 <批次号>”。
+
+### 2a. 与既有规划器的对齐（不改规划器）
+
+本项把 §2 的行作为 `JournalInputLine` 交给 `adapter("JOBCOST").plan`，草稿不带表头维度、行不带手填维度。既有规划器 `journal-plan-lines.ts` 仍会做三件事，本项逐一约定：
+
+- **`manualAllowed`**：第 34 行对非控制科目要求 `manualAllowed`，即使经 adapter 也一样。§3 因此把 `manualAllowed = true` 列为六个科目的必备条件，不满足时在规划之前返回 `account_manual`，落到对应科目框。
+- **规则派生的维度**：`resolveLine` 可能按维度目录的科目默认 / 派生规则给行填维度。这些维度不改科目与金额，**接受**：
+  - 预览每行显示规划后的维度；
+  - 行快照存 `dimensions_json`，与凭证行逐行相同（§6）；
+  - 场景测试逐行核对快照与凭证行的科目、借、贷、维度。
+- **平衡行**：`appendBalancingLines`（第 67 行起）在平衡维度分组净额不为零时追加 `role: "balance"` 行，这会超出六行约定。本项**不接受**：
+  - 预览与确认在规划后都做一致性检查：凭证恰为一张；每行 `role` 为 `business`；行数与 §2 非零行数相同；逐行科目、借、贷与 §2 相同。
+  - 任一不符就返回 `invalid`，issue 为 `plan_mismatch`，并附原因：`balance`（出现平衡行）、`journals`（多于一张）或 `lines`（其他不符）。
+  - 页面提示“当前维度平衡规则会为本凭证追加平衡行，请调整维度规则或科目后再过账”。
+  - 规划器自身的错误（期间未开、维度必填等）原样返回。
 
 ### 3. 科目校验（服务端，D1043 ②）
 
-六个科目须两两不同，且每个都满足以下全部条件：存在、`active`、`controlModule` 为 null、`contraOf` 为 null。各角色另有要求：
+六个科目须两两不同，且每个都满足以下全部条件：存在、`active`、`manualAllowed`、`controlModule` 为 null、`contraOf` 为 null。各角色另有要求：
 
 | 角色 | `category` | `reportGroup` | `normalSide` | `purpose` |
 | --- | --- | --- | --- | --- |
@@ -108,7 +123,7 @@ S49 D1040 把分批法的账簿接入从“以后再做”中提出。分步法�
 | 直接人工 | LIABILITY | payables 或 otherLiabilities | CREDIT | general 或 clearing |
 | 制造费用 | ASSET 或 EXPENSE | inventory（ASSET 时）；costOfSales 或 operatingExpense（EXPENSE 时） | DEBIT | general 或 clearing |
 
-- 错误码按字段返回：`account_missing`、`account_inactive`、`account_control`（含 `controlModule` 非 null 或 purpose 为 control）、`account_kind`（类别、报表组、方向、用途、备抵不符）、`account_duplicate`。
+- 错误码按字段返回：`account_missing`、`account_inactive`、`account_manual`（`manualAllowed` 为 false，§2a）、`account_control`（含 `controlModule` 非 null 或 purpose 为 control）、`account_kind`（类别、报表组、方向、用途、备抵不符）、`account_duplicate`。
 - 控制科目一律拒绝，例如 FA-2 的 1310 库存商品是 INVENTORY 控制科目（`textbook/fa2-merchandising.ts` 第 62 行）。原因是本项不更新存货子账；产成品与物料子账的联动不在范围。
 - adapter 再兜一层：登记 `JOBCOST: []`，没有控制模块，所以规划器也拒绝任何控制科目行。
 
@@ -128,29 +143,44 @@ S49 D1040 把分批法的账簿接入从“以后再做”中提出。分步法�
 
 ### 5. 过账、幂等与冲销
 
-所有写入都在一个写事务内完成：运行行、凭证行快照、凭证、关联行。任何一步失败全部回滚。
+所有写入都在一个写事务内完成：运行行、凭证行快照、凭证与更正边、关联行。任何一步失败全部回滚。
+
+**两种标识，分开用：**
+
+- **命令标识**（稳定，用于幂等）：只覆盖请求本身，不含任何可变的账簿状态。
+  - 正向 `commandKey = hash("costing-posting-command-v1", sourceType, sourceRef, accountingDate, 规范化输入, 角色→科目代码)`，存在 `costing_posting_runs.command_key`。
+  - 冲销 `reversalKey = hash("costing-reversal-command-v1", runId, accountingDate)`，存在 `costing_posting_journals.command_key`（`role = 'reversal'` 行）；`posting` 行存正向的 `commandKey`。
+  - 规范化输入：金额去掉前导零与末尾零、补到两位小数；件数为整数文本；批次顺序保持；键按固定顺序。
+- **预览指纹**（易变，用于防陈旧）：`fingerprint = hash("costing-posting-preview-v1", commandKey 或 reversalKey, 规划结果指纹)`。规划结果指纹取 `journals.ts` 第 231 行的指纹，它覆盖科目版本、期间、配置戳与凭证规划。只在**没有历史记录**时使用。
 
 - **预览**：`POST /api/v1/companies/:company/costing-postings/preview`。
   - 请求体：`{ sourceType: "jobCosting", sourceRef, accountingDate, inputs, accounts: { workInProcess, finishedGoods, costOfGoodsSold, rawMaterials, labour, overhead } }`。
   - 返回 `{ status: "ok", figures, lines, fingerprint }` 或 `{ status: "invalid", issues }`。
-  - `figures` 为 D1031 的结果 JSON；`lines` 每行为 `{ role, account, name, category, reportGroup, debit, credit }`。
-  - `fingerprint` 为命令哈希：覆盖来源类型、批次号、记账日期、规范化输入、六个科目及其版本、凭证规划，算法同 `journals.ts` 第 231 行。
-- **过账**：`POST .../costing-postings`，请求体为预览请求体加 `fingerprint`。
-  - 重算指纹，不等时返回 409 `stale`。
-  - 唯一键为“公司 + 来源类型 + 批次号 + 期间”，期间取记账日期前 7 位。
-    - 键已存在且命令哈希相同：返回原运行与凭证，200，幂等。
-    - 键已存在但哈希不同：返回 409 `already_posted`，带已存在的 runId。
-  - 新过账返回 201 `{ runId, journalId }`。
+  - `figures` 为 D1031 的结果 JSON；`lines` 每行为 `{ role, account, name, category, reportGroup, debit, credit, dimensions }`。
+  - 同键已过账时，预览仍照常计算，但另返回 `existing: { runId, sameCommand }`，页面据此提示“已过账”。
+- **过账**：`POST .../costing-postings`，请求体为预览请求体加 `fingerprint`。在一个写事务内按以下顺序处理：
+  1. 校验请求形状并计算 `commandKey`。不读账簿状态，所以期间关闭或科目改动都不影响这一步。
+  2. 按唯一键“公司 + 来源类型 + 批次号 + 期间”读已提交的运行（期间取记账日期前 7 位）：
+     - 存在且 `command_key` 相同：返回原运行与过账凭证，200。不再核对指纹，也不重新规划；即使期间已关、科目已停用也照样返回。
+     - 存在但 `command_key` 不同：返回 409 `already_posted`，带已存在的 runId。
+  3. 不存在时，重新规划并计算指纹，与请求的 `fingerprint` 不等则返回 409 `stale`。
+  4. 用 `JournalService.commit(repo, plan, key)` 写入凭证、回执与审计（同 `fx-revaluation.ts` 第 158 行），`key` 取 `commandKey`。然后写运行行、行快照与 `posting` 关联行，返回 201 `{ runId, journalId }`。
 - **冲销**：`POST .../costing-postings/:runId/reversal/preview` 与 `POST .../costing-postings/:runId/reversal`。
-  - 请求体 `{ accountingDate }`，确认时加 `fingerprint`。
-  - 经 `adapter("JOBCOST").plan` 以 `operation: "reverse"`、`originalId = 过账凭证` 生成冲销凭证。
-  - 关联表插入一行 `role = 'reversal'`，运行行与原关联不动。
-  - 已冲销再冲销返回 409 `already_reversed`；同一请求重复提交时幂等，返回原冲销凭证。
+  - 请求体 `{ accountingDate }`，确认时加 `fingerprint`。确认在一个写事务内按以下顺序处理：
+    1. 计算 `reversalKey`，读该运行的 `reversal` 关联行：
+       - 存在且 `command_key` 相同：返回原冲销凭证，200。不再规划，因为更正链已拒绝对有更正边的原凭证再次规划。
+       - 存在但 `command_key` 不同：返回 409 `already_reversed`。
+    2. 不存在时，经 `adapter("JOBCOST").plan` 以 `operation: "reverse"`、`originalId = 过账凭证` 规划，核对指纹，不等时返回 409 `stale`。
+    3. 用 `JournalService.commit` 写入。它经 `writeEntries` 调用 `insertJournalCorrection`（`journals.ts` 第 350–351 行），持久化更正边。然后插入 `reversal` 关联行；运行行与原关联不动。
+  - 冲销预览：运行已冲销时返回 `existing: { journalId, sameCommand }`，不再规划。
 - **“红字凭证”的落地方式**：本条属 D1049，细化 D1043 ④ 与 TL 补充。
   - 本系统凭证金额非负，冲销沿用既有更正链 `reverse`，生成借贷互换的冲销凭证（`role: "reversal"`），不引入负金额行。
   - 运行记录与关联都不删除。
 - **冲销后重新过账**：同一批次同一期间不能再过账，唯一键保持。须用新的批次号，例如 `JC-2026-11-R1`。页面在已冲销运行的详情中提示这一点。
-- **读取**：`GET .../costing-postings` 支持游标分页，每页 50；`GET .../costing-postings/:runId`。
+- **读取**：
+  - `GET .../costing-postings` 按 `accounting_date DESC, run_id DESC` 排序，每页 50。
+  - 游标为上一页末行 `(accounting_date, run_id)` 的不透明编码，下一页条件为 `(accounting_date, run_id) < (?, ?)`。复合键唯一，同日多于 50 条也不漏不重。
+  - `GET .../costing-postings/:runId`。
 
 ### 6. 迁移 036（D1043 ③）
 
@@ -165,7 +195,7 @@ CREATE TABLE costing_posting_runs (
   accounting_date TEXT NOT NULL CHECK(length(accounting_date)=10 AND substr(accounting_date,1,7)=period),
   inputs_json TEXT NOT NULL,
   accounts_json TEXT NOT NULL,
-  command_hash TEXT NOT NULL CHECK(length(command_hash)=64),
+  command_key TEXT NOT NULL CHECK(length(command_key)=64),
   recorded_at TEXT NOT NULL,
   PRIMARY KEY(company_id,run_id),
   UNIQUE(company_id,source_type,source_ref,period),
@@ -177,6 +207,7 @@ CREATE TABLE costing_posting_lines (
   account TEXT NOT NULL,
   debit_minor INTEGER NOT NULL CHECK(debit_minor>=0),
   credit_minor INTEGER NOT NULL CHECK(credit_minor>=0),
+  dimensions_json TEXT NOT NULL,
   CHECK((debit_minor=0) <> (credit_minor=0)),
   PRIMARY KEY(company_id,run_id,line_no),
   FOREIGN KEY(company_id,run_id) REFERENCES costing_posting_runs(company_id,run_id)
@@ -184,12 +215,13 @@ CREATE TABLE costing_posting_lines (
 CREATE TABLE costing_posting_journals (
   company_id TEXT NOT NULL, run_id TEXT NOT NULL, journal_id TEXT NOT NULL,
   role TEXT NOT NULL CHECK(role IN ('posting','reversal')),
+  command_key TEXT NOT NULL CHECK(length(command_key)=64),
   PRIMARY KEY(company_id,run_id,role),
   UNIQUE(company_id,journal_id),
   FOREIGN KEY(company_id,run_id) REFERENCES costing_posting_runs(company_id,run_id),
   FOREIGN KEY(company_id,journal_id) REFERENCES journal_entries(company_id,id)
 ) WITHOUT ROWID;
-CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accounting_date);
+CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accounting_date DESC,run_id DESC);
 -- 六个 BEFORE UPDATE / BEFORE DELETE 触发器，RAISE(ABORT,'immutable costing posting')，同 028。
 ```
 
@@ -197,7 +229,7 @@ CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accoun
   - `role` 不设枚举 CHECK，由应用按来源类型校验。本项只接受 §2 的六个角色。
   - 方法专属输入存 `inputs_json`，即规范化后的 MA-15 输入；`accounts_json` 存角色到科目代码的映射。
   - 以后接分步法、作业成本法只加应用代码与角色，不加迁移（D1043 ③）。
-- **行快照**：`costing_posting_lines` 是“成本子账”一侧，记录过账时的角色、科目与金额。场景测试用它与总账核对（§8）。
+- **行快照**：`costing_posting_lines` 是“成本子账”一侧，记录过账时的角色、科目、金额与规划后的维度，与过账凭证逐行相同（§2a）。场景测试用它与总账核对（§8）。
 - **回滚说明**：写在 036 文件头注释与 PR 正文。
   - 本仓迁移只向前，没有逆向脚本。
   - 回滚做法：用升级前 `backup` 生成的 035 快照，配合旧版本程序 `restore`，流程见 infra README 的维护流程（D1043 ③）。
@@ -209,18 +241,17 @@ CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accoun
 
 - 新范围 `costingPosting`，以后其他来源类型共用这一范围，由 `sourceType` 区分。
 - 请求：`{ kind: "costingPosting", inputs: <预览请求体> }`。服务端重算预览，`invalid` 时不调用模型，与既有范围一致。
-- 上下文白名单，只含：
-  - `language`、`teaching`、`currency`；
-  - `sourceType`、期间 `period`；
-  - 批次数 `jobCount`；
-  - 汇总金额：直接材料、直接人工、已分配与实际制造费用、差额、`differenceEffect`、在产品、产成品、销售成本、调整后销售成本；
-  - 每行的 `{ role, side, amount, category, reportGroup }`。
-- **不发送**：科目代码与名称、公司 id 与名称、批次号、运行 id、凭证 id、逐批明细、记账日期（只发期间）。
+- 上下文**精确键集**（D1051；AC8 对顶层与逐行键做全等断言）：
+  - 顶层：`scope`、`teaching`、`language`、`currency`，与所有解读范围相同的公共字段；`sourceType`、`period`、`jobCount`，是 D1051 批准的三项非金额元数据；`amounts`；`lines`。
+  - `amounts` 只含金额与差额方向：`directMaterials`、`directLabour`、`appliedOverhead`、`actualOverhead`、`overheadDifference`、`differenceEffect`、`workInProcess`、`finishedGoods`、`costOfGoodsSold`、`adjustedCostOfGoodsSold`。
+  - `lines` 每行只含 `{ side, amount, category }`，其中 `category` 为科目的五类 `category`，即 D1043 ⑤ 所说的“各行科目类别”。行顺序同 §2。
+  - 不发 `role`、`reportGroup` 与维度：D1051 规定白名单外的字段一律收窄。
+- **不发送**：科目代码与名称、`reportGroup`、维度、公司 id 与名称、批次号、运行 id、凭证 id、逐批明细（状态、件数、单批金额）、记账日期（只发期间）。
 - 演示回答写在 `infra/src/demo-ai-costing-posting.ts`。写法与长度表照 FAMA-30 任务书的 D990 段：中英各一，教学开 / 关各一，按 `differenceEffect` 三态分支。
 
 **② 过账后凭证 ✦**
 
-- 沿用既有 `journalEntry` 范围，不新增；上下文 `entry.module = "JOBCOST"`。
+- 沿用既有 `journalEntry` 范围，**不加任何字段**；上下文 `entry.module = "JOBCOST"` 是既有字段的取值。
 - 演示回答对 JOBCOST 增加一个分支，说明这是成本结转凭证。若既有演示回答按 module 分支，就照它的写法；否则只在通用回答中提及 module。
 
 **共同只追加文件**：`ai-interpret.ts` 的范围联合、范围目录、演示回答登记、i18n 目录。规则同 D1027 / D1041；范围总数按合并顺序 +1，实现时 grep 当时的值写入 PR 正文。
@@ -238,12 +269,20 @@ CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accoun
   - (d) 唯一键：同一“公司 + 来源类型 + 批次号 + 期间”第二次插入失败；
   - (e) `accounting_date` 与 `period` 不一致时插入失败。
 - **HTTP 测试** `infra/test/http/costing-posting.test.ts`：
-  - 预览 → 过账 → 重复过账（200 同一 runId）→ 改输入再过账（409 `already_posted`）；
-  - `stale` 指纹 409；冲销 → 再冲销 409；
+  - 预览 → 过账 → 同请求重试，200 同一 runId；
+  - **丢响应重试**：首次过账提交后不读响应，然后关闭该期间、停用其中一个科目，再用同一请求（含旧指纹）重试，仍为 200 同一 runId 与 journalId，且没有新增凭证；
+  - 不同请求（改一个金额或换一个科目）同键：409 `already_posted`；
+  - 真正的 stale：无历史时，预览后修改某科目（版本变化）再确认，409 `stale`；
+  - 冲销同请求重试：200 同一冲销凭证；在冲销后关闭冲销期间再重试，仍为 200；换记账日期再冲销：409 `already_reversed`；
+  - 冲销后 `journalChain(过账凭证)` 恰有一条更正边，指向冲销凭证，直接断言仓储返回值；
+  - 科目 `manualAllowed = false`：`account_manual`；
+  - 平衡维度规则下 WIP 与销售成本的默认维度值不同，导致规划器追加平衡行：预览与确认都返回 `plan_mismatch`（`balance`），无凭证写入；
+  - 科目带默认维度但不触发平衡行：过账成功，行快照 `dimensions_json` 与凭证行维度逐行相等；
+  - 分页：同一记账日期插入 51 条运行，两页合计 51 条、runId 无重复、全集相等，翻页条件走复合游标；
   - 关闭期间被拒；控制科目被拒；`nothing_to_post`、`amount_too_large`、`currency_scale`；
   - 手工凭证页对 JOBCOST 凭证的更正被拒（既有 module 检查）。
 - **场景测试** `infra/test/scenarios/ma15-job-costing-posting.test.ts`：在教学账套里用 MA-15 输入与六个通用科目过账，然后断言：
-  - 运行行快照按科目汇总 = 总账中该运行凭证按科目的借贷发生额；
+  - 运行行快照与过账凭证逐行相等（科目、借、贷、维度），按科目汇总 = 总账该凭证按科目的借贷发生额；
   - 试算平衡借贷相等；
   - 冲销后六个科目在两张凭证上的净发生额为 0，运行行快照不变。
 - **GUI 慢测** `infra/test/http/costing-posting-gui.slow.test.ts`：真实浏览器只用键盘完成以下流程，满足 PANEL-01 统一判据：
@@ -305,14 +344,14 @@ CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accoun
 | AC | 内容 | 核验 |
 | --- | --- | --- |
 | AC1 | §2 六行规则与用例 1–5 的手算常量全部成立，随机输入借 = 贷 | 核心单测；`grep -n "184500.00\|750.00\|nothing_to_post\|amount_too_large" core/test/costing-posting.test.ts` |
-| AC2 | §3 科目校验：五类错误码各有用例，控制科目（含 1310 型）被拒 | 核心单测与 HTTP 测试；`grep -n "account_control\|account_kind\|account_duplicate" core/test/costing-posting.test.ts` |
+| AC2 | §3 科目校验：六类错误码各有用例，控制科目（含 1310 型）与 `manualAllowed = false` 被拒；§2a 平衡行返回 `plan_mismatch`，预览与确认都拒绝；规则派生维度写入快照且与凭证逐行相等 | 核心单测与 HTTP 测试；`grep -n "account_manual\|account_control\|account_kind\|account_duplicate\|plan_mismatch" core/test/costing-posting.test.ts infra/test/http/costing-posting.test.ts` |
 | AC3 | adapter `JOBCOST: []` 已登记，凭证 `module = "JOBCOST"`，`sourceRef` 形如 `JOBCOST:<runId>:posting` / `:reversal` | `grep -n "JOBCOST" core/src/application/posting-adapters.ts`；HTTP 测试断言 |
 | AC4 | 036 迁移 (a)–(e) 五项测试通过；036 文件头有回滚说明 | `infra/test/costing-posting-migration.test.ts`；`grep -n "restore" infra/migrations/sqlite/036-costing-postings.sql` |
-| AC5 | 幂等：同哈希重复过账返回同一 runId；不同哈希返回 409 `already_posted`；`stale` 返回 409 | HTTP 测试 |
-| AC6 | 冲销经更正链生成 `role: "reversal"` 凭证，关联表追加 `reversal` 行，运行与原关联不变；再冲销返回 409 | HTTP 测试与场景测试 |
+| AC5 | 幂等：先读已提交事实再核指纹。同请求重试（含丢响应后期间关闭、科目停用）返回同一 runId 且不新增凭证；不同请求返回 409 `already_posted`；无历史时的陈旧指纹返回 409 `stale`；同日 51 条运行复合游标翻页不漏不重 | HTTP 测试 |
+| AC6 | 冲销经 `JournalService.commit` 写入，`journalChain(过账凭证)` 恰含一条指向冲销凭证的更正边；关联表追加 `reversal` 行，运行与原关联不变；同请求重试返回原冲销凭证，不同请求返回 409 `already_reversed` | HTTP 测试与场景测试 |
 | AC7 | 场景测试：运行行快照按科目 = 总账发生额；冲销后净额为 0 | `infra/test/scenarios/ma15-job-costing-posting.test.ts` |
-| AC8 | ✦ `costingPosting`：上下文只含 §7 白名单键，不含科目代码 / 名称、公司、批次号、运行与凭证 id；`invalid` 不调用模型；演示回答三态 × 中英 × 教学开关 | 解读范围单测对上下文键做全等断言；`grep -n "costingPosting" core/src/contracts/ai-interpret.ts` |
-| AC9 | `journalEntry` ✦ 对 JOBCOST 凭证上下文 `entry.module = "JOBCOST"` | 解读范围单测 |
+| AC8 | ✦ `costingPosting`：上下文顶层键、`amounts` 键与每行键分别与 §7 精确键集全等，不含科目代码 / 名称、`reportGroup`、维度、公司、批次号、运行与凭证 id、逐批明细；`invalid` 不调用模型；演示回答三态 × 中英 × 教学开关 | 解读范围单测对三层键集做全等断言（`toEqual` 键数组，不用 `toMatchObject`）；`grep -n "costingPosting" core/src/contracts/ai-interpret.ts` |
+| AC9 | `journalEntry` ✦ 对 JOBCOST 凭证上下文 `entry.module = "JOBCOST"`，且 `journalEntry` 上下文键集与 main 相同 | 解读范围单测；`git diff origin/main -- packages/core/src/application/ai-interpret-scopes/journal-entry.ts` 为空 |
 | AC10 | GUI 慢测按 §8 流程全键盘通过，中英、红绿主题都覆盖，≤ 60 s | `infra/test/http/costing-posting-gui.slow.test.ts` |
 | AC11 | 教学模式开时显示行来由与差额说明，关时不显示 | GUI 慢测或组件测试 |
 | AC12 | `/management/job-costing` 页面与 MA-15 走查不变 | `git diff --stat origin/main -- web/src/management/JobCosting.tsx` 为空；MA 走查慢测通过 |
@@ -322,7 +361,7 @@ CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accoun
 ## 性能考虑
 
 - 预览与过账最多 5 个批次、6 行凭证，计算可忽略。
-- 列表分页 50，走 `costing_posting_runs_date` 索引。
+- 列表分页 50，按 `(accounting_date DESC, run_id DESC)` 复合游标，走同序的 `costing_posting_runs_date` 索引。
 - 写事务只多三张表的几行插入，不扫描既有凭证。
 - 不设新的性能阈值；既有 Full / Bench 不应退化。
 
@@ -360,6 +399,6 @@ CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accoun
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1049 | GL-COST-01 设计（细化 D1043）：<br>① 新页面 `/costing-postings`，计算器页不改；<br>② 一张凭证六行（在产品、产成品、调整后销售成本、原材料、直接人工、实际制造费用）按固定顺序，零行不生成；差额并入销售成本行，负数转贷方；由 calc 层逐批舍入保证借贷恒等，无倒挤行；全零返回 `nothing_to_post`，超 `MAX_SAFE_INTEGER` 分返回 `amount_too_large`，币种 scale ≠ 2 返回 `currency_scale`；<br>③ 科目两两不同、启用、非控制、非备抵，并按角色校验类别、报表组、方向与用途；<br>④ 模块代码为 `JOBCOST`，不用 D1043 的 `jobCosting`，因 `module` 用公司代码字符集只允许大写；adapter 不设控制模块，不加子账期间模块；`sourceRef` 为 `JOBCOST:<runId>:posting` / `:reversal`；<br>⑤ 迁移 036 新增三表：运行表以“公司 + 来源类型 + 批次号 + 期间”为唯一键，行快照 `role` 由应用校验，凭证关联表含 posting / reversal；三表都不可变；<br>⑥ 幂等：同键同命令哈希返回原运行，不同哈希返回 409；冲销经 JOBCOST 更正链 `reverse`，生成借贷互换的冲销凭证，作为“红字凭证”的落地方式，不引入负金额行；冲销后同键不能再过账，须换批次号；<br>⑦ ✦ 新范围 `costingPosting`，上下文白名单与不发送清单见 §7；`journalEntry` ✦ 沿用；<br>⑧ 测试：核心单测、迁移五项、HTTP、场景（运行行快照 = 总账发生额）、全键盘 GUI 慢测 | 设计（PO 提议；④ 模块代码与 ⑥ 冲销落地方式 TL 已确认） | S49 D1043；MA-15 D1031；外币重估 028；`journal-plan-corrections.ts`；`master-data.ts` 第 4 行；FR-C07 |
+| D1049 | GL-COST-01 设计（细化 D1043）：<br>① 新页面 `/costing-postings`，计算器页不改；<br>② 一张凭证六行（在产品、产成品、调整后销售成本、原材料、直接人工、实际制造费用）按固定顺序，零行不生成；差额并入销售成本行，负数转贷方；由 calc 层逐批舍入保证借贷恒等，无倒挤行；全零返回 `nothing_to_post`，超 `MAX_SAFE_INTEGER` 分返回 `amount_too_large`，币种 scale ≠ 2 返回 `currency_scale`；<br>③ 科目两两不同、启用、`manualAllowed`、非控制、非备抵；规划器派生的维度接受并写入快照，平衡行或多张凭证返回 `plan_mismatch`，不改规划器；列表按 `accounting_date DESC, run_id DESC` 复合游标；并按角色校验类别、报表组、方向与用途；<br>④ 模块代码为 `JOBCOST`，不用 D1043 的 `jobCosting`，因 `module` 用公司代码字符集只允许大写；adapter 不设控制模块，不加子账期间模块；`sourceRef` 为 `JOBCOST:<runId>:posting` / `:reversal`；<br>⑤ 迁移 036 新增三表：运行表以“公司 + 来源类型 + 批次号 + 期间”为唯一键，行快照 `role` 由应用校验，凭证关联表含 posting / reversal；三表都不可变；<br>⑥ 幂等：稳定命令标识（正向 `commandKey`、冲销 `reversalKey`，不含账簿状态）与易变预览指纹分开；确认先在写事务内读已提交事实，同命令返回原结果，不同命令返回 409，无历史时才重算并核指纹（`stale`）；写入走 `JournalService.commit`，冲销持久化更正边；冲销经 JOBCOST 更正链 `reverse`，生成借贷互换的冲销凭证，作为“红字凭证”的落地方式，不引入负金额行；冲销后同键不能再过账，须换批次号；<br>⑦ ✦ 新范围 `costingPosting`，精确键集与不发送清单见 §7（期间、来源类型、批次数按 D1051 列入，行内只发方向、金额与五类科目类别）；`journalEntry` ✦ 沿用且不加字段；<br>⑧ 测试：核心单测、迁移五项、HTTP、场景（运行行快照 = 总账发生额）、全键盘 GUI 慢测 | 设计（PO 提议；④ 模块代码与 ⑥ 冲销落地方式 TL 已确认） | S49 D1043；MA-15 D1031；外币重估 028；`journal-plan-corrections.ts`；`master-data.ts` 第 4 行；FR-C07 |
 
-D1050（首屏额度）见 [S49](S49.md) 决定表。
+D1050（首屏额度）、D1051（✦ 白名单例外）见 [S49](S49.md) 决定表。

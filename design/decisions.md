@@ -1078,5 +1078,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1046 | 表 | FAMA-31 FA-13 合并抵销（工作底稿）设计：新页面 `/consolidation-elimination`（… | [design/tasks/FAMA-31-consolidation-elimination.md:265](tasks/FAMA-31-consolidation-elimination.md) |
 | D1047 | 表 | FAMA-32 FA-14 承租人租赁负债设计：新页面 `/lease-liability`（“总账与结账”组、合并抵销… | [design/tasks/FAMA-32-lease-liability.md:224](tasks/FAMA-32-lease-liability.md) |
 | D1048 | 表 | S49 ② ③ 首屏额度（PO 提议，TL 已批准）：FAMA-30 合并后首屏推算 154,046 B（#788 在 … | [design/tasks/S49.md:85](tasks/S49.md) |
-| D1049 | 表 | GL-COST-01 设计（细化 D1043）：<br>① 新页面 `/costing-postings`，计算器页不改 | [design/tasks/GL-COST-01-job-costing-posting.md:363](tasks/GL-COST-01-job-costing-posting.md) |
+| D1049 | 表 | GL-COST-01 设计（细化 D1043）：<br>① 新页面 `/costing-postings`，计算器页不改 | [design/tasks/GL-COST-01-job-costing-posting.md:402](tasks/GL-COST-01-job-costing-posting.md) |
 | D1050 | 表 | S49 ① GL-COST-01 首屏额度（PO 提议，TL 已批准）：单项 ≤ +150 B，首屏绝对值上限 154,… | [design/tasks/S49.md:86](tasks/S49.md) |
+| D1051 | 表 | GL-COST-01 ✦ `costingPosting` 白名单例外（TL 裁定）：D1043 ⑤ 白名单之外，允许加… | [design/tasks/S49.md:87](tasks/S49.md) |
