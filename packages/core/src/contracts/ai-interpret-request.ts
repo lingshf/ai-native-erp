@@ -18,6 +18,7 @@ import { investmentCenterInputSchema } from "./investment-center.ts";
 import { transferPricingInputSchema } from "./transfer-pricing.ts";
 import { tradeInvoiceListQuerySchema } from "./trade-documents.ts";
 import { tradeOrderListQuerySchema } from "./trade-documents.ts";
+import { tradeSettlementCommandSchema, tradeSettlementConfirmSchema } from "./trade-documents.ts";
 import { deferredTaxInputSchema } from "./deferred-tax-schema.ts";
 import { jobCostingInputSchema } from "./job-costing-schema.ts";
 import { equityMethodInputSchema } from "./equity-method-schema.ts";
@@ -74,6 +75,7 @@ const tradeOrderListScopeSchema = z
 // FAMA-34 (D1059) swaps `fvociDebt`.
 // FAMA-35 (D1068) swaps `fairValueInvestment`.
 // AI-22 (D1067) holds `costingRun` to a v4 UUID, the run detail's own id rule.
+// AI-23 (D1072) holds `tradeSettlement` to the settlement preview's own command and fingerprint.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -119,6 +121,11 @@ const strictScopes = [
     inputs: fairValueInvestmentInputSchema,
   }),
   z.strictObject({ kind: z.literal("costingRun"), runId: costingRunIdSchema }),
+  z.strictObject({
+    kind: z.literal("tradeSettlement"),
+    command: tradeSettlementCommandSchema,
+    fingerprint: tradeSettlementConfirmSchema.shape.fingerprint,
+  }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

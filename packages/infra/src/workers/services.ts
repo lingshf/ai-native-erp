@@ -67,7 +67,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
     budgets: new BudgetService(store),
     variance: new VarianceService(store, journals, journalTools),
     closing: new PeriodCloseService(store, journalTools),
-    aiContext: new AiContextService(store, journalTools),
+    aiContext: new AiContextService(store, journalTools, { settlement: tradeDocs }),
     textbook: new TextbookGeneratorService(
       store,
       {

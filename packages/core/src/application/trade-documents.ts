@@ -603,7 +603,15 @@ export class TradeDocumentService {
   }
   async previewSettlement(command: TradeSettlementCommand): Promise<TradeSettlementPreview> {
     checkedTradeSettlement(command);
-    return this.store.read(async (repo) => (await this.prepareSettlement(repo, command)).preview);
+    return this.store.read((repo) => this.previewSettlementOn(repo, command));
+  }
+  /** AI-23 (D1072): the same read-only preview on a caller's open read (the interpretation's). */
+  async previewSettlementOn(
+    repo: Repo,
+    command: TradeSettlementCommand,
+  ): Promise<TradeSettlementPreview> {
+    checkedTradeSettlement(command);
+    return (await this.prepareSettlement(repo, command)).preview;
   }
   async confirmSettlement(input: {
     readonly command: TradeSettlementCommand;

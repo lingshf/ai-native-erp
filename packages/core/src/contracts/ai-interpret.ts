@@ -153,6 +153,12 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   }),
   // AI-22 (D1067): a recorded cost posting run; contracts/ai-interpret-request.ts holds the id rule.
   z.strictObject({ kind: z.literal("costingRun"), runId: z.string().max(36) }),
+  // AI-23 (D1072): a settlement preview; contracts/ai-interpret-request.ts holds the command rule.
+  z.strictObject({
+    kind: z.literal("tradeSettlement"),
+    command: z.record(z.string(), z.unknown()),
+    fingerprint: z.string().max(64),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

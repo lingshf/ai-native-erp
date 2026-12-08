@@ -47,6 +47,7 @@ async function requestPreview(entry: SettlementContext, notice: SettlementError 
   running.current = true;
   entry.setBusy(true);
   entry.setError(notice);
+  entry.setPreviewFailed(false);
   const version = ++sequence.current;
   try {
     const body = tradeSettlementCommandSchema.parse(command);
@@ -57,7 +58,10 @@ async function requestPreview(entry: SettlementContext, notice: SettlementError 
     );
     if (sequence.current === version) entry.setPreview(result);
   } catch (error) {
-    if (sequence.current === version) report(entry, error);
+    if (sequence.current === version) {
+      report(entry, error);
+      entry.setPreviewFailed(true);
+    }
   } finally {
     // The lock is `running`; busy always clears with it, even when a newer edit superseded us.
     running.current = false;
