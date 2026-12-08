@@ -1075,6 +1075,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1043 | 表 | GL-COST-01 设计方向（任务书据此展开，细节在任务书另定）：① 只接分批法，输入沿用 MA-15 的字段规则与 … | [design/tasks/S49.md:81](tasks/S49.md) |
 | D1044 | 表 | FAMA-30 实现：`equity-method-calc.ts` 本地定义 `hundredths`，不从 defe… | [design/tasks/S49.md:82](tasks/S49.md) |
 | D1045 | 表 | v0.35.0 纳入 FAMA-30，但本版不新增 Demo 场景，FA-12 的 Demo 留到 v0.36.0 | [design/tasks/S49.md:83](tasks/S49.md) |
-| D1046 | 表 | FAMA-31 FA-13 合并抵销（工作底稿）设计：新页面 `/consolidation-elimination`（… | [design/tasks/FAMA-31-consolidation-elimination.md:262](tasks/FAMA-31-consolidation-elimination.md) |
+| D1046 | 表 | FAMA-31 FA-13 合并抵销（工作底稿）设计：新页面 `/consolidation-elimination`（… | [design/tasks/FAMA-31-consolidation-elimination.md:265](tasks/FAMA-31-consolidation-elimination.md) |
 | D1047 | 表 | FAMA-32 FA-14 承租人租赁负债设计：新页面 `/lease-liability`（“总账与结账”组、合并抵销… | [design/tasks/FAMA-32-lease-liability.md:224](tasks/FAMA-32-lease-liability.md) |
 | D1048 | 表 | S49 ② ③ 首屏额度（PO 提议，TL 已批准）：FAMA-30 合并后首屏推算 154,046 B（#788 在 … | [design/tasks/S49.md:84](tasks/S49.md) |
