@@ -1098,6 +1098,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1066 | 表 | REFAC-47 首屏瘦身设计：<br>① `trpt`、`dim` 两个词典除侧栏与其他路由用到的五个键外，移到路由本… | [design/tasks/REFAC-47-first-screen-label-split.md:130](tasks/REFAC-47-first-screen-label-split.md) |
 | D1067 | 表 | AI-22 成本结转运行详情 ✦ 设计：<br>① 新范围 `{ kind: "costingRun", runId }`… | [design/tasks/AI-22-costing-run-interpret.md:153](tasks/AI-22-costing-run-interpret.md) |
 | D1068 | 表 | FAMA-35 / FIN-3 设计：<br>① 新页面 `/fair-value-investment`、样例 FA-… | [design/tasks/FAMA-35-fair-value-investment.md:281](tasks/FAMA-35-fair-value-investment.md) |
-| D1069 | 表 | S53 范围、顺序与人员：<br>① 两项两线：甲 FAMA-36（FIN-4，FA-18，`/expected-cre`… | [design/tasks/S53.md:83](tasks/S53.md) |
-| D1070 | 表 | FAMA-36 / FIN-4 设计：<br>① 新页面 `/expected-credit-loss`、样例 FA-1… | [design/tasks/FAMA-36-expected-credit-loss.md:297](tasks/FAMA-36-expected-credit-loss.md) |
-| D1071 | 表 | FLAKE-19 设计：<br>① 先受控复现等待落空，再修 | [design/tasks/FLAKE-19-trade-report-open-items-wait.md:56](tasks/FLAKE-19-trade-report-open-items-wait.md) |
+| D1069 | 表 | S53 范围、顺序与人员：<br>① 三项三线：甲 FAMA-36（FIN-4，FA-18，`/expected-cre`… | [design/tasks/S53.md:93](tasks/S53.md) |
+| D1070 | 表 | FAMA-36 / FIN-4 设计：<br>① 新页面 `/expected-credit-loss`、样例 FA-1… | [design/tasks/FAMA-36-expected-credit-loss.md:298](tasks/FAMA-36-expected-credit-loss.md) |
+| D1071 | 表 | FLAKE-19 设计：<br>① 菜单进入的地址不带 `month`，挂载请求不可能含 2026-01，故不以“挂载请… | [design/tasks/FLAKE-19-trade-report-open-items-wait.md:69](tasks/FLAKE-19-trade-report-open-items-wait.md) |
+| D1072 | 表 | AI-23 核销预览 ✦ 设计：<br>① 新范围 `{ kind: "tradeSettlement", comman`… | [design/tasks/AI-23-trade-settlement-interpret.md:142](tasks/AI-23-trade-settlement-interpret.md) |
