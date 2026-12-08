@@ -291,6 +291,9 @@ jobs:
       - name: AI-16 tradeOrder interpret context of a 100-line order, 3 invoices and a credit a line (D1008 AC11)
         if: steps.gate.outputs.run == 'true'
         run: node packages/infra/bench/ai-interpret-trade-order.ts artifacts/ci/fx-ai-interpret-trade-order.json
+      - name: AI-17 tradeQuote interpret context of a 100-line quote (D1012 AC11)
+        if: steps.gate.outputs.run == 'true'
+        run: node packages/infra/bench/ai-interpret-trade-quote.ts artifacts/ci/fx-ai-interpret-trade-quote.json
       - name: Check out requested baseline for AI-06 (D864) and PERF-AGE (D874)
         if: steps.gate.outputs.run == 'true' && inputs.baseline != ''
         uses: actions/checkout@v7

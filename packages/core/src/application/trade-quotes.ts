@@ -26,7 +26,7 @@ import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 import type { TradeDocumentService } from "./trade-documents.ts";
 import { recordAiOrigin, withAiOrigin, type AiLabelled } from "./ai-origins.ts";
 
-type LabelledQuote = AiLabelled<WithQuoteStatus<TradeQuote>>;
+export type LabelledQuote = AiLabelled<WithQuoteStatus<TradeQuote>>;
 
 export interface TradeQuoteConversionRecord {
   readonly quoteId: string;
@@ -50,6 +50,22 @@ export interface TradeQuoteRepository {
 function required<T>(value: T | null): T {
   if (value === null) throw new DomainError("NOT_FOUND");
   return value;
+}
+
+/**
+ * The one quote read (D1012): the quote with its status on business day `day` and its AI label.
+ * An unknown quote or one of another company is NOT_FOUND. The read endpoint and the `tradeQuote`
+ * interpretation both call it inside their own read transaction.
+ */
+export async function readLabelledQuote(
+  repo: MasterDataRepository,
+  company: string,
+  quoteId: string,
+  day: string,
+): Promise<LabelledQuote> {
+  const quote = required(await repo.tradeQuote(company, quoteId));
+  const labelled = { ...quote, status: quoteStatus(quote, day) };
+  return withAiOrigin(repo, company, "tradeQuote", quoteId, labelled);
 }
 // A quote prices like the sales order it describes, dated on the quote date.
 const quoteAsOrder = (command: TradeQuoteCommand) =>
@@ -130,10 +146,7 @@ export class TradeQuoteService {
   async quote(company: string, quoteId: string): Promise<LabelledQuote> {
     checkedCode(company);
     checkedCode(quoteId);
-    return this.store.read(async (repo) => {
-      const quote = required(await repo.tradeQuote(company, quoteId));
-      return withAiOrigin(repo, company, "tradeQuote", quoteId, this.withStatus(quote));
-    });
+    return this.store.read((repo) => readLabelledQuote(repo, company, quoteId, this.businessDay()));
   }
 
   async listQuotes(

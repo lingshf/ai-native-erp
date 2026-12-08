@@ -15,6 +15,7 @@ import { QuoteStatusBadge } from "./quote-list.tsx";
 import { type Money, type QT, type Quote, quoteListKey } from "./quote-model.ts";
 
 const AiDrafted = lazy(() => import("../ai-drafted.tsx"));
+const QuoteInterpretButton = lazy(() => import("./quote-interpret-button.tsx"));
 
 type Language = Preferences["language"];
 
@@ -119,12 +120,14 @@ type QuoteViewProps = {
   company: CompanyDto;
   quoteId: string;
   language: Language;
+  teaching: boolean;
   money: Money;
   t: QT;
   onClose: () => void;
 };
 
-export function QuoteView({ company, quoteId, language, money, t, onClose }: QuoteViewProps) {
+export function QuoteView(props: QuoteViewProps) {
+  const { company, quoteId, language, teaching, money, t, onClose } = props;
   const quote = useQuote(company.code, quoteId);
   const missing = quote.error instanceof MasterDataFailure && quote.error.status === 404;
   useCurrencyReads(company, [quote.data?.currency]);
@@ -136,6 +139,17 @@ export function QuoteView({ company, quoteId, language, money, t, onClose }: Quo
         {quote.data?.aiFilled && (
           <Suspense fallback={null}>
             <AiDrafted language={language} />
+          </Suspense>
+        )}
+        {quote.data && (
+          <Suspense fallback={null}>
+            <QuoteInterpretButton
+              company={company.code}
+              quoteId={quote.data.quoteId}
+              quoteDate={quote.data.quoteDate}
+              teaching={teaching}
+              language={language}
+            />
           </Suspense>
         )}
         <button type="button" className="btn btn-subtle btn-sm" onClick={onClose}>

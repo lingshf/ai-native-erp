@@ -102,6 +102,8 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("investmentCenter"), inputs: z.record(z.string(), z.string()) }),
   // AI-16 (D1008): light; contracts/ai-interpret-request.ts holds the order code rule.
   z.strictObject({ kind: z.literal("tradeOrder"), orderId: z.string().max(60) }),
+  // AI-17 (D1012): light; contracts/ai-interpret-request.ts holds the code rule.
+  z.strictObject({ kind: z.literal("tradeQuote"), quoteId: z.string().max(60) }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

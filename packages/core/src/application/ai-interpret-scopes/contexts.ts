@@ -29,3 +29,4 @@ export type { KeepOrDropContext } from "./keep-or-drop.ts";
 export type { ProductMixContext } from "./product-mix.ts";
 export type { ProfitAppropriationContext } from "./profit-appropriation.ts";
 export type { InvestmentCenterContext } from "./investment-center.ts";
+export type { TradeQuoteContext } from "./trade-quote.ts";

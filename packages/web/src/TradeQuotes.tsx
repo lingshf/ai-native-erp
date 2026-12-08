@@ -90,6 +90,7 @@ export function TradeQuotes({ preferences }: { preferences: Preferences }) {
           key={company.code}
           company={company}
           language={language}
+          teaching={preferences.teaching}
           t={t}
           openQuote={params.get("quote")}
           onOpen={(quote) => link({ company: company.code, quote })}

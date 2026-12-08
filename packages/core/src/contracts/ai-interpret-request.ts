@@ -26,7 +26,8 @@ import { investmentCenterInputSchema } from "./investment-center.ts";
 // `inventoryCosting` and FAMA-21 (D959) `makeOrBuy`, FAMA-22 (D979) `inventoryWriteDown`,
 // FAMA-23 (D980) `keepOrDrop`, FAMA-24 (D993) `productMix`, FAMA-25 (D994)
 // `profitAppropriation`; AI-15 (D995) holds `inventoryItem` to a product code and a day;
-// FAMA-26 (D1007) swaps `investmentCenter`; AI-16 (D1008) holds `tradeOrder` to an order code.
+// FAMA-26 (D1007) swaps `investmentCenter`; AI-16 (D1008) holds `tradeOrder` to an order code;
+// AI-17 (D1012) holds `tradeQuote` to a quote code.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -51,6 +52,7 @@ const strictScopes = [
   }),
   z.strictObject({ kind: z.literal("investmentCenter"), inputs: investmentCenterInputSchema }),
   z.strictObject({ kind: z.literal("tradeOrder"), orderId: companyCodeSchema }),
+  z.strictObject({ kind: z.literal("tradeQuote"), quoteId: companyCodeSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

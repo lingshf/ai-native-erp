@@ -32,6 +32,7 @@ import type {
   ProfitAppropriationContext,
   InvestmentCenterContext,
   TradeOrderContext,
+  TradeQuoteContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -70,7 +71,12 @@ export type AiInterpretScope =
       readonly product: string;
       readonly asOf?: string | undefined;
     }
-  | { readonly kind: "tradeOrder"; readonly orderId: string };
+  | { readonly kind: "tradeOrder"; readonly orderId: string }
+  | { readonly kind: "tradeQuote"; readonly quoteId: string };
+/** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
+export interface InterpretClock {
+  now(): string;
+}
 /** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
 interface CapitalBudgetScopeInputs {
   readonly initialInvestment: string;
@@ -115,7 +121,8 @@ export type AiInterpretContext =
   | ProfitAppropriationContext
   | InvestmentCenterContext
   | InventoryItemContext
-  | TradeOrderContext;
+  | TradeOrderContext
+  | TradeQuoteContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);
@@ -134,6 +141,10 @@ export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   return scope;
 }
 
-export function readInterpretContext(repo: MasterDataRepository, input: AiInterpretRequest) {
-  return checkedInterpretRequest(input).read(repo, input);
+export function readInterpretContext(
+  repo: MasterDataRepository,
+  input: AiInterpretRequest,
+  clock?: InterpretClock,
+) {
+  return checkedInterpretRequest(input).read(repo, input, clock);
 }
