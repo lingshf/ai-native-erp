@@ -34,8 +34,8 @@ const unchanged = {
 };
 /**
  * FAMA-16 (D936): FA-3..FA-5 open their view of January directly; FA-6, MA-8, FA-7, MA-9, FA-8,
- * MA-10, FA-9, MA-11, MA-12, FA-10, MA-13 (FAMA-26, D1007) and MA-14 (FAMA-27, D1017) are new:
- * 9 + 15 = 24 links.
+ * MA-10, FA-9, MA-11, MA-12, FA-10, MA-13 (FAMA-26, D1007), MA-14 (FAMA-27, D1017) and FA-11
+ * (FAMA-28, D1025) are new: 9 + 16 = 25 links.
  */
 const changed = {
   "FA-3": "#/ledger-reports?company=TB01&view=cash-flow&month=2026-01",
@@ -53,6 +53,7 @@ const changed = {
   "FA-10": "#/profit-appropriation?company=TB01&sample=FA-10",
   "MA-13": "#/management/investment-center?company=TB01&sample=MA-13",
   "MA-14": "#/management/transfer-pricing?company=TB01&sample=MA-14",
+  "FA-11": "#/deferred-tax?company=TB01&sample=FA-11",
 };
 
 it("links FA-3..FA-5 to their view and month, FA-6 to its calculator, and leaves 9 links unchanged", async () => {
@@ -82,7 +83,7 @@ it("links FA-3..FA-5 to their view and month, FA-6 to its calculator, and leaves
   }
   expect(
     within(list).getAllByRole("link", { name: new RegExp(`^${companyZh["co.open"]} `, "u") }),
-  ).toHaveLength(24);
+  ).toHaveLength(25);
 });
 
 const company = {

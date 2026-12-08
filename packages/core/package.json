@@ -51,6 +51,8 @@
     "./contracts/profit-appropriation": "./src/contracts/profit-appropriation.ts",
     "./contracts/investment-center": "./src/contracts/investment-center.ts",
     "./contracts/transfer-pricing": "./src/contracts/transfer-pricing.ts",
+    "./contracts/deferred-tax": "./src/contracts/deferred-tax.ts",
+    "./contracts/deferred-tax-schema": "./src/contracts/deferred-tax-schema.ts",
     "./contracts/insights": "./src/contracts/insights.ts",
     "./contracts/period-close": "./src/contracts/period-close.ts",
     "./contracts/close-checklist": "./src/contracts/close-checklist.ts",

@@ -34,3 +34,4 @@ export type { TransferPricingContext } from "./transfer-pricing.ts";
 export type { TradeInvoiceListContext } from "./trade-invoice-list.ts";
 export type { TradeOrderListContext } from "./trade-order-list.ts";
 export type { TradeQuoteListContext } from "./trade-quote-list.ts";
+export type { DeferredTaxContext } from "./deferred-tax.ts";

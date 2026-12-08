@@ -12,8 +12,10 @@ import { fa7BadDebtAllowance as fa7 } from "./fa7-bad-debt-allowance.ts";
 import { fa8InventoryCosting as fa8 } from "./fa8-inventory-costing.ts";
 import { fa9InventoryWriteDown as fa9 } from "./fa9-inventory-write-down.ts";
 import { fa10ProfitAppropriation as fa10 } from "./fa10-profit-appropriation.ts";
+import { fa11DeferredTax as fa11 } from "./fa11-deferred-tax.ts";
 import { fa9Figures } from "./figures-fa9.ts";
 import { fa10Figures } from "./figures-fa10.ts";
+import { fa11Figures } from "./figures-fa11.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -109,4 +111,5 @@ export const financialEntries: readonly TextbookCatalogueEntry[] = [
   { ...about(fa8), ...calculator, route: "/inventory-costing", figures: fa8Figures(fa8) },
   { ...about(fa9), ...calculator, route: "/inventory-write-down", figures: fa9Figures(fa9) },
   { ...about(fa10), ...calculator, route: "/profit-appropriation", figures: fa10Figures(fa10) },
+  { ...about(fa11), ...calculator, route: "/deferred-tax", figures: fa11Figures(fa11) },
 ];

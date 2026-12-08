@@ -153,3 +153,7 @@ export type {
   TransferPricingScenario,
 } from "./transfer-pricing-types.ts";
 export { ma14Figures } from "./figures-ma14.ts";
+export { fa11DeferredTax } from "./fa11-deferred-tax.ts";
+export { fa11Contrasts } from "./fa11-deferred-tax-contrasts.ts";
+export type * from "./deferred-tax-types.ts";
+export { fa11Figures } from "./figures-fa11.ts";

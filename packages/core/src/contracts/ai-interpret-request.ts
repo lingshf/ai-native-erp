@@ -18,6 +18,7 @@ import { investmentCenterInputSchema } from "./investment-center.ts";
 import { transferPricingInputSchema } from "./transfer-pricing.ts";
 import { tradeInvoiceListQuerySchema } from "./trade-documents.ts";
 import { tradeOrderListQuerySchema } from "./trade-documents.ts";
+import { deferredTaxInputSchema } from "./deferred-tax-schema.ts";
 
 const tradeInvoiceListScopeSchema = z
   .strictObject({
@@ -54,6 +55,7 @@ const tradeOrderListScopeSchema = z
 // AI-18 (D1021) holds `tradeInvoiceList` to the invoice list's own filter rules (no `cursor` or
 // `limit`).
 // AI-19 (D1026) holds `tradeOrderList` to the order list's own filter rules.
+// FAMA-28 (D1025) swaps `deferredTax`.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -82,6 +84,7 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("transferPricing"), inputs: transferPricingInputSchema }),
   tradeInvoiceListScopeSchema,
   tradeOrderListScopeSchema,
+  z.strictObject({ kind: z.literal("deferredTax"), inputs: deferredTaxInputSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

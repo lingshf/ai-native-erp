@@ -5,6 +5,7 @@ import {
   calculateBankReconciliation,
   calculateCapitalBudget,
   calculateCvp,
+  calculateDeferredTax,
   calculateFlexibleBudget,
   calculateInvestmentCenter,
   calculateInventoryCosting,
@@ -37,6 +38,8 @@ import {
   fa9InventoryWriteDown,
   fa10Contrasts,
   fa10ProfitAppropriation,
+  fa11Contrasts,
+  fa11DeferredTax,
   ma1Cvp,
   ma2StandardCost,
   ma5FlexibleBudget,
@@ -60,6 +63,7 @@ import {
 } from "@erp/core/textbook";
 import {
   activityCostingLongest,
+  deferredTaxBounds,
   productMixWidest,
   productMixWidestNoneRanked,
   productMixWidestNotOptimal,
@@ -225,6 +229,11 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
     // case 8); then no range at all, the lowest price far above the highest.
     ["MA-14 at the input bounds, conflict", transferPricingBounds("1000000000", "999999999.99")],
     ["MA-14 at the input bounds, no range", transferPricingBounds("0", "0.01")],
+  ]),
+  ...calculatorCases("deferredTax", calculateDeferredTax, [
+    ["FA-11", fa11DeferredTax.inputs],
+    ...contrasts("FA-11", fa11Contrasts),
+    ["FA-11 at the input bounds", deferredTaxBounds()],
   ]),
   ...calculatorCases("flexibleBudget", calculateFlexibleBudget, [
     ["MA-5", ma5FlexibleBudget.inputs],

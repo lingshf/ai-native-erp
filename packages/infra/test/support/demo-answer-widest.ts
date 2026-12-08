@@ -117,3 +117,23 @@ export function widest<T>(inputs: T, accepts: (inputs: T) => boolean): T {
   });
   return current;
 }
+
+/** Five rows and a 50% rate, every amount at its limit: four journal lines, 10-digit figures. */
+export const deferredTaxBounds = () => {
+  const max = "999999999.99";
+  const row = (item: string) => ({
+    item,
+    openingCarrying: "0.00",
+    openingTaxBase: "0.00",
+    closingCarrying: "0.00",
+    closingTaxBase: max,
+  });
+  const items = ["receivable", "inventory", "fixedAsset", "tradingFinancialAsset", "provision"];
+  return {
+    taxRate: "50.00",
+    accountingProfit: max,
+    nonDeductibleExpenses: max,
+    exemptIncome: "0.00",
+    items: items.map(row),
+  };
+};
