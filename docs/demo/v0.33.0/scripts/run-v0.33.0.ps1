@@ -38,6 +38,7 @@ try {
   Assert-Owner "before seed"
   # Seeds two AP invoices (AP-DEMO, AP-DEMO2); the payment prompt in the capture settles them.
   node docs/demo/v0.4.0/scripts/seed-trade.mjs "http://127.0.0.1:$Port" $day; if ($LASTEXITCODE) { throw "seed failed" }
+  Assert-Owner "before order seed"
   # Saves one unposted purchase order, PO-DEMO33 (two lines), for the order interpretation scene.
   node docs/demo/v0.33.0/scripts/seed-order.mjs "http://127.0.0.1:$Port" $day; if ($LASTEXITCODE) { throw "order seed failed" }
   Assert-Owner "before capture"

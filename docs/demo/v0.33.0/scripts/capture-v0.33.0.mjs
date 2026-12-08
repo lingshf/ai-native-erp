@@ -223,8 +223,14 @@ async function catalogueTwentyThree({ page, combo, tag }) {
     await table.scrollIntoViewIfNeeded();
     box = await table.boundingBox();
   }
-  must(box && box.y >= 0 && box.y + box.height <= page.viewportSize().height, `${tag} catalogue outside the viewport: ${JSON.stringify(box)}`);
-  await shoot(page, combo, `01-catalogue-23-${tag}`, { keepScroll: true });
+  // D941a: the full-catalogue check runs inside the shoot hooks (after settling, before and after the capture), not only here.
+  const complete = async () => {
+    const now = await table.boundingBox();
+    must(now && now.y >= 0 && now.y + now.height <= page.viewportSize().height, `${tag} catalogue outside the viewport: ${JSON.stringify(now)}`);
+    must((await table.locator("tbody tr").count()) === 23, `${tag} catalogue is not 23 rows at the shot`);
+  };
+  await complete();
+  await shoot(page, combo, `01-catalogue-23-${tag}`, { keepScroll: true, check: complete });
 }
 
 async function flexibleBudget({ page, combo, tag }) {
@@ -701,13 +707,23 @@ async function ma13InvestmentCenter({ page, combo, tag }) {
   const table = page.getByRole("table", { name: L.ma13Table[combo.lang], exact: true });
   await table.waitFor();
   const text = await table.innerText();
+  const figures = async () => {
+    const shown = await table.innerText();
+    must(/19\.54\s?%/u.test(shown) && shown.includes("59,000.00"), `${tag} MA-13 figures not in the table`);
+    must(await table.isVisible(), `${tag} MA-13 table not visible`);
+  };
   must(/19\.54\s?%/u.test(text) && text.includes("59,000.00"), `${tag} MA-13 figures not in the table`);
   await page.getByRole("button", { name: new RegExp(L.explain13[combo.lang], "u") }).click();
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
   const answer = await page.locator(".ai-interpret article.ai-result .ai-interpret-answer").first().innerText();
+  const quoted = async () => {
+    await figures();
+    const now = await page.locator(".ai-interpret article.ai-result .ai-interpret-answer").first().innerText();
+    must(now.includes("19.54"), `${tag} MA-13 answer does not quote 19.54`);
+  };
   must(answer.includes("19.54"), `${tag} MA-13 answer does not quote 19.54`);
-  await shoot(page, combo, `20-ma13-investment-center-${tag}`);
+  await shoot(page, combo, `20-ma13-investment-center-${tag}`, { check: quoted });
 }
 
 // AI-16: the saved order PO-DEMO33 (two AP lines, never invoiced; seeded by the runner) opened by its address. The ✦ answer must name the invoicing status and must not carry the order number or the party (the whitelist); the amounts are read from the answer in the run-through, not asserted here.
@@ -722,5 +738,14 @@ async function orderInterpret({ page, combo, tag }) {
   log.push({ step: `${tag} order answer`, answer });
   must(answer.includes(L.orderNotInvoiced[combo.lang]), `${tag} order answer lacks the invoicing status`);
   must(!answer.includes("PO-DEMO33") && !answer.includes("PARTY"), `${tag} order answer carries an identifier`);
-  await shoot(page, combo, `21-order-interpret-${tag}`);
+  // The two lines are never invoiced: their uninvoiced quantities are 10 and 4 (the amount format is not asserted).
+  const lines = combo.lang === "zh" ? [/第 1 行未开票 10(?!\d)/u, /第 2 行未开票 4(?!\d)/u] : [/line 1 has 10(?!\d)/u, /line 2 has 4(?!\d)/u];
+  const orderAnswer = async () => {
+    const now = await page.locator(".ai-interpret article.ai-result .ai-interpret-answer").first().innerText();
+    must(now.includes(L.orderNotInvoiced[combo.lang]), `${tag} order answer lacks the invoicing status at the shot`);
+    must(lines.every((pattern) => pattern.test(now)), `${tag} order answer lacks the 10 / 4 uninvoiced quantities: ${now}`);
+    must(!now.includes("PO-DEMO33") && !now.includes("PARTY"), `${tag} order answer carries an identifier at the shot`);
+  };
+  await orderAnswer();
+  await shoot(page, combo, `21-order-interpret-${tag}`, { check: orderAnswer });
 }
