@@ -10,7 +10,7 @@
 
 > **状态：待发布（日期 PR）。** tag 与 Release 尚未授权，发布日期 2026-12-08 为计划日期，tag 之日若不同则在发布状态 PR 更正。Demo 已跑：窗口 SHA `1a46623e235cfdcf0add7722efd59c185356126b`（#795 的 squash），全量干跑与正式 slot-run 均 exit 0、62 张截图，见 [实跑记录](docs/demo/v0.35.0/run-through.md)；窗口之前有两组失败的尝试（`ec83e91`、`ba5d676`），均在窗口外的 D480 预演拦下。
 >
-> **tag 目标**：按 D1045 经 TL 2026-12-08 修订，定为窗口 SHA `1a46623e235cfdcf0add7722efd59c185356126b`，使 tag 与实际演示的脚本一致（D1022 ③ 情形乙，[Demo 计划](docs/demo/v0.35.0/README.md)）。依据：`git diff --name-only 85c1529 1a46623e235cfdcf0add7722efd59c185356126b -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"` 输出为空（`85c1529` 是 FAMA-30 的 squash，v0.35.0 的产品终点）；对 #792 的 squash `ba5d6767` 的同一命令输出也为空。FAMA-31（[#794](https://github.com/lingshf/ai-native-erp/pull/794)，`0ae0a6f`）在窗口之后合入 main，**不属于 v0.35.0**，最新 main 不是 tag 目标。annotated tag（`git tag -a`），发 Release 前核对 `refs/tags/v0.35.0` 的 `.object.type` 为 `tag`（D1035、D1036 ③）；选定目标不等于 tag 与 Release 的授权。
+> **tag 目标**：按 D1045 经 TL 2026-12-08 修订，定为窗口 SHA `1a46623e235cfdcf0add7722efd59c185356126b`，使 tag 与实际演示的脚本一致（D1022 ③ 情形乙，[Demo 计划](docs/demo/v0.35.0/README.md)）。依据：`git diff --name-only 85c1529 1a46623e235cfdcf0add7722efd59c185356126b -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"` 输出为空（`85c1529` 是 FAMA-30 的 squash，v0.35.0 的产品终点）；对 #792 的 squash `ba5d6767` 的同一命令输出也为空。FAMA-31（[#794](https://github.com/lingshf/ai-native-erp/pull/794)，`0ae0a6f`）在窗口之后合入 main，**不属于 v0.35.0**，最新 main 不是 tag 目标。annotated tag（`git tag -a`），发 Release 前核对 `refs/tags/v0.35.0` 的 `.object.type` 为 `tag`（D1035、D1036 ③）；选定目标不等于 tag 与 Release 的授权。**tag 树外的材料**：Demo 截图与实跑记录（[#796](https://github.com/lingshf/ai-native-erp/pull/796)，合并提交 `126d367b4734d53883dc281a31716b2bcc1da7f4`）和本 PR 的最终发布文档都不在 tag 树中；tag 树里只有 RC 时的旧发布说明，其状态以本 PR 合并后的版本和 Release 正文为准。Release 正文中这些材料改用 40 位 SHA 固定链接。
 >
 > **版本号**：minor（0.34.0 → 0.35.0）：Sprint S48 的五个产品项：FAMA-28 所得税费用与递延所得税（FA-11）、FAMA-29 分批法（MA-15）、AI-20 报价列表 ✦ 解读、AI-21 发票详情 ✦ 解读，外加不改行为的发票详情拆分 SPLIT-INVD-01，以及 RC 之后并入的 S49 FAMA-30 长期股权投资权益法计算器（FA-12，D1045）。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。
 >
@@ -1584,7 +1584,6 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
 [Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.35.0...HEAD
-[0.35.0]: https://github.com/lingshf/ai-native-erp/compare/v0.34.0...v0.35.0
 [0.35.0]: https://github.com/lingshf/ai-native-erp/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/lingshf/ai-native-erp/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/lingshf/ai-native-erp/compare/v0.32.0...v0.33.0
