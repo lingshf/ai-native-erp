@@ -42,6 +42,8 @@ MA-13 讲了投资中心的考核口径会让经理拒绝对公司有利的项�
   | `web/test/App.test.tsx:417`、`:461` 侧栏序列（`shell.investmentCenter` 之后） | — | 追加 `shell.transferPricing` |
   | `docs/user/teaching-samples.md:49`、`:51`（目录行数与“打开”列表）及样例表 | 23 | 24 |
   | `docs/user/management-accounting.md:104`、`docs/user/ui-guide.md:163`（“该组现有 / 共 13 个链接”） | 13 | 14（新增一段，旧段保留其版本口径） |
+  | `docs/user/ui-guide.md:165`（v0.33 段“教学样例目录 23 行”） | 23 | 不改（历史口径）；在 S47 段新增“教学样例目录 24 行，新增 MA-14” |
+  | `docs/user/teaching-samples.md:49`（“S46 起样例共 23 个”） | 23 | 不改（历史口径）；其后新增“S47 起样例共 24 个”一条 |
 
   `packages/infra/bench/trade-http.test.ts` 中的 23 与样例无关，不改。
 
@@ -77,6 +79,10 @@ MA-13 讲了投资中心的考核口径会让经理拒绝对公司有利的项�
   - **最低价**（卖方）`minimumPrice` = VC + 单位机会成本；**最高价**（买方）`maximumPrice` = P；
   - 区间存在 `rangeExists` 当且仅当 最低价 ≤ 最高价（相等也存在）；
   - **公司整体利润变化** `companyGain` = Q × (最高价 − 最低价)。它与转移价无关（买方省下的外购支出 Q × P，减卖方增加的变动成本 Q × VC 与让出外销的边际贡献）。
+  - **两层输出**：
+    - **精确层**：`transferPricingExact(inputs)` 返回全部量的精确有理数（BigInt 分子 / 分母）和布尔决定，从 `transfer-pricing.ts` 导出，只供单元测试和格式化使用；
+    - **公开层**：`calculateTransferPricing(inputs)` 把精确层格式化为下面的“结果 JSON”（2 位字符串、`effect`、决定），是页面、HTTP 与解读上下文唯一使用的结果；
+    - 解读上下文不因单元测试增加任何字段（不发分数、不发未舍入值）。
   - 三种口径的转移价 TP：
     - 市价 `market` = MP；
     - 成本加成 `costPlus` = (VC + F) × (1 + m / 100)，即全部成本加成；
@@ -84,7 +90,7 @@ MA-13 讲了投资中心的考核口径会让经理拒绝对公司有利的项�
   - 对每种口径：
     - 卖方利润变化 `sellerGain` = Q × TP − Q × VC − displacedUnits × max(0, MP − VC)；
     - 买方利润变化 `buyerGain` = Q × (P − TP)；
-    - 恒等式 sellerGain + buyerGain = companyGain（单元测试对每个用例、每种口径断言精确相等）。
+    - 恒等式 sellerGain + buyerGain = companyGain：单元测试在**精确层**对每个用例、每种口径断言分数相等；公开层的 2 位字符串不要求满足（用例 8 即不满足）。
   - **决定**（一律用精确值，不用展示值）：
     - 卖方接受 `sellerAccepts` ⇔ TP ≥ 最低价（相等接受，利润不变）；
     - 买方接受 `buyerAccepts` ⇔ TP ≤ 最高价（相等接受，利润不变）；
@@ -191,24 +197,36 @@ MA-13 讲了投资中心的考核口径会让经理拒绝对公司有利的项�
 - **不碰**：
   - AI-17 的专属文件与它列入冲突域的共用非追加位置：`web/src/trade-quotes/`、`tradeQuote` 范围、`AiContextService` 时钟注入、`ScopeEntry.read` 签名、`readInterpretContext`、`services.ts`、`aiHttpFixture`。本项的 `read(_repo, input)` 不用时钟，与 AI-17 的可选第三参数兼容；
   - SPLIT-INV-01：`web/src/trade-invoices/`；
-  - `App.tsx`、其他计算器页面与其契约（含 `investment-center*`）、`ai-interpret.css` 与面板组件、迁移。
+  - `App.tsx`、其他计算器页面与其契约（含 `investment-center*`）、`ai-interpret.css` 与面板组件、迁移；
+  - AI-16 的订单文件：`web/src/trade-orders/`、`tradeOrder` 范围与其解读模板、`web/src/ai-handoff.ts` 及 trade-documents 相关代码。与本项共用的只有下一条列出的只追加文件。
 - 与 AI-17 共同的只追加文件：范围枚举、解读登记、`ai-interpret-instructions.ts`、`contracts/ai-interpret.ts`、`contracts/ai-interpret-request.ts`、OpenAPI、演示分派、D990 长度表、解读文案、`test-shard-weights.json`、边界数据模块。后合并者 rebase 后只解决追加行冲突；按 D1010 ③，有冲突解决的 rebase 不走简化复审。
 
 ## 验收标准
 
 | 编号 | 验收 | 证据类型 | 平台 | 来源 |
 | --- | --- | --- | --- | --- |
-| 1 | MA-14 手算常数：样例三种口径每格与区间；对照用例 1–5 每个键（含用例 2 区间为一点、三方为 0 不冲突，用例 3、5 `negotiated` 为 `null`，用例 5 机会成本为 0）；每个用例、每种口径 sellerGain + buyerGain 与 companyGain 精确相等；“companyGain < 0 且转移”在全部用例与边界组合中不出现 | 单元测试 + 场景测试 | Linux CI | 新增 `core/test/application/transfer-pricing.test.ts`、`infra/test/scenarios/textbook/ma14-transfer-pricing.test.ts` |
-| 2 | 精度与边界：<br>• 用例 6 的精确值 110/3、130/3 与展示 36.67、43.33，协商价下卖方、买方各精确 20.00；<br>• 用例 7 买方精确 −0.004 展示 “0.00”（无负号）、`effect` 为 `"loss"`、拒绝、冲突；<br>• 用例 7b 精确 +0.004 展示 0.00、`effect` 为 `"gain"`、接受；<br>• 用例 8 的 15.015 → 15.02、−0.015 → −0.02、2.495 → 2.50，两方展示之和比公司整体多 0.01；<br>• 全部字段取上限不溢出、不丢精度；<br>• 字段边界 N / N+1 三层 | 单元测试 | Linux CI | 同 1 |
-| 3 | 页面：<br>• 深链 `?sample=MA-14` 预填，显示区间（最低价、最高价、公司整体）与三种口径对照表（转移价、卖方、买方、决定）；<br>• 决定用文字加图标（接受 / 拒绝 / 转移 / 目标不一致），不只靠颜色；<br>• 措辞按“可读性”的判据：样例市价行买方写“不变”且不含“增加”；用例 7 成本加成行不出现 “50.00 > 50.00”，而写“按未舍入值高于”；用例 7b 写“按未舍入值略增”且不含“不变”；用例 2 三方写“不变”；用例 3 协商价行写“没有双方都能接受的价格”；<br>• 冲突说明只在 `goalConflict` 为真的口径下显示；<br>• 字段错误显示在字段旁，由 `role="alert"` 朗读；<br>• 只用键盘可完成全部输入；<br>• 中英、红绿；缺键测试 | 组件测试 | Linux CI | 新增 `web/test/transfer-pricing.test.tsx`（如超 250 行，按 MA-13 拆 `-ties`、`-keys`） |
-| 4 | 解读：服务端上下文 `result` 与样例 JSON 逐键、逐值相等；上下文顶层键集合严格等于 `scope`、`teaching`、`language`、`inputs`、`result`，`inputs` 严格为 7 个键；用例 3 时 `negotiated` 为 `null`；请求夹带 `result` 400；多余或缺少字段 400；同一输入下页面每格与该 JSON 一致 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-ma-s47.test.ts` |
+| 1 | MA-14 手算常数（公开层 `calculateTransferPricing` 的 2 位字符串、`effect` 与决定）：样例三种口径每格与区间；对照用例 1–5 每个键（含用例 2 区间为一点、三方为 0 不冲突，用例 3、5 `negotiated` 为 `null`，用例 5 机会成本为 0）；精确层 `transferPricingExact`：每个用例、每种口径 sellerGain + buyerGain 与 companyGain 分数相等；“companyGain < 0 且转移”在全部用例与边界组合中不出现 | 单元测试 + 场景测试 | Linux CI | 新增 `core/test/application/transfer-pricing.test.ts`、`infra/test/scenarios/textbook/ma14-transfer-pricing.test.ts` |
+| 2 | 精度与边界（精确层断言分数，公开层断言 2 位字符串与 `effect`，分别写）：<br>• 用例 6：精确层最低价 110/3、协商价 130/3、协商价下卖方与买方各 20；公开层 36.67、43.33、20.00 / 20.00；<br>• 用例 7：精确层买方 −1/250；公开层 “0.00”（无负号）、`effect` 为 `"loss"`、拒绝、冲突；<br>• 用例 7b：精确层 +1/250；公开层 “0.00”、`effect` 为 `"gain"`、接受；<br>• 用例 8：精确层 15.015、−0.015、2.495 且恒等式成立；公开层 15.02、−0.02、2.50，两方公开值之和比公开的公司整体多 0.01；<br>• 全部字段取上限不溢出、不丢精度；<br>• 字段边界 N / N+1 三层 | 单元测试 | Linux CI | 同 1 |
+| 3 | 页面：<br>• 深链 `?sample=MA-14` 预填，显示区间（最低价、最高价、公司整体）与三种口径对照表（转移价、卖方、买方、决定）；<br>• 决定用文字加图标（接受 / 拒绝 / 转移 / 目标不一致），不只靠颜色；<br>• 样例与用例 3、6、7、7b、8 的每格等于 AC1、AC2 公开层的同一组手算值（组件测试逐格断言，不经 HTTP）；<br>• 措辞按“可读性”的判据：样例市价行买方写“不变”且不含“增加”；用例 7 成本加成行不出现 “50.00 > 50.00”，而写“按未舍入值高于”；用例 7b 写“按未舍入值略增”且不含“不变”；用例 2 三方写“不变”；用例 3 协商价行写“没有双方都能接受的价格”；<br>• 冲突说明只在 `goalConflict` 为真的口径下显示；<br>• 字段错误显示在字段旁，由 `role="alert"` 朗读；<br>• 只用键盘可完成全部输入；<br>• 中英、红绿；缺键测试 | 组件测试 | Linux CI | 新增 `web/test/transfer-pricing.test.tsx`（如超 250 行，按 MA-13 拆 `-ties`、`-keys`） |
+| 4 | 解读：服务端上下文 `result` 与样例 JSON 逐键、逐值相等；上下文顶层键集合严格等于 `scope`、`teaching`、`language`、`inputs`、`result`，`inputs` 严格为 7 个键；用例 3 时 `negotiated` 为 `null`；请求夹带 `result` 400；多余或缺少字段 400。本项只验证服务端序列化结果；页面每格由 AC3 组件测试按同一组手算值验证 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-ma-s47.test.ts` |
 | 5 | 演示回答引用“38.00”“50.00”“120000.00”“52.50”并说明买方拒绝与目标不一致（中英各一）；用例 2 说明公司整体不变；用例 3 说明无可接受价格；用例 7b 写“略增”、不写“不变”；教学模式关闭时无“会计原理”；D990 长度表含 `transferPricing` 的样例、全部对照用例与最坏上下文（全部字段取上下限、市价与成本加成都冲突的分支，如用例 8；协商价按定义不会冲突）× 中英 × 教学开 / 关，≤ 1,200 字符 | 单元测试 | Linux CI | 新增；D990 长度表 |
 | 6 | 零写入：解读一次，全表哈希与 `total_changes()` 不变 | HTTP 测试 | Linux CI | 同 4 |
 | 7 | 走查（E2E）：管理会计用例在 MA-13 之后从公司页清单用鼠标打开 MA-14，页面显示 38.00、52.50、120,000.00 与成本加成行“目标不一致”；✦ 解读引用“52.50”并满足 PANEL-01 统一判据；真实 Chrome 390 px：页面无横溢，对照表在自身框内横向滚动、首列固定；管理会计用例 ≤ 90 s；慢测文件与新支持文件各 ≤ 250 行 | 走查慢测 | Linux CI | 现有管理会计走查慢测 |
 | 8 | 教材契约：新路由被接受、枚举外路由被拒绝；`GET /api/v1/demo/textbook` 经严格 schema 解析通过，`samples` 共 24 项，最后一项为 MA-14 | 契约测试 + HTTP 测试 | Linux CI | 既有契约与目录测试追加 |
-| 9 | **写死的样例数**：<br>• 现状表每一处按“改为”更新；<br>• PR 正文贴出 head 上 `git grep -nE "twenty-three\|toHaveLength\(23\)\|1 \+ 23\|MA-1 to MA-13\|9 \+ 14" -- packages docs/user` 的输出，应为空；再贴 `git grep -n "MA-13" -- packages/infra/test packages/web/test` 中断言“最后一项”的行，均已改为 MA-14；<br>• verify 不跑慢测，因此合并前在 head 上本地跑并贴结果：`companies-textbook-gui.slow`、`textbook-walkthrough-ma-gui.slow`、`ledger-ratio-analysis-page`、`demo-textbook`、`App.test` | 测试输出 | Linux CI + 本地 | PR |
+| 9 | **写死的样例数**：<br>• 现状表每一处按“改为”更新；<br>• 反向：PR 正文贴出表下命令 A 在 head 上的输出，应为空；<br>• 正向：贴出命令 B 的输出，现状表的每个测试文件至少命中一行：目录总数 24（`demo-textbook`、`companies-textbook-gui.slow`、`ledger-ratio-analysis-page`）、末项 MA-14 的准确跳转 `#/management/transfer-pricing?…sample=MA-14`（`companies-textbook-gui.slow`、`ledger-ratio-analysis-page`）、标题 “MA-1 to MA-14”（走查慢测）；<br>• verify 不跑慢测，因此合并前在 head 上本地跑并贴结果：`companies-textbook-gui.slow`、`textbook-walkthrough-ma-gui.slow`、`ledger-ratio-analysis-page`、`demo-textbook`、`App.test` | 测试输出 | Linux CI + 本地 | PR |
 | 10 | 打包：<br>• 第一次 bundle-measure 实测 base 首屏，按“基线”条款处置；<br>• 单项按本 PR 实际 base → head，按下表；<br>• PR 正文列出首屏新增的全部源码行；<br>• 每个待合并 head（含每次 rebase）首屏绝对值 ≤ 153,832 B（D1017） | bundle-measure | Linux CI | PR |
 | 11 | 独立 QA（D989）：在合并候选 head 上复跑验收 3、7 与 R3；回执写明 40 位 head、命令或场景原文与原始产物链接 | QA 回执 | Linux CI + Windows Chrome | QA |
+
+AC9 的命令（可直接复制；固定字符串，不用正则交替）：
+
+```sh
+# A：旧计数应全部消失
+git grep -n -F -e "twenty-three" -e "toHaveLength(23)" -e "1 + 23" -e "MA-1 to MA-13" -e "9 + 14" -- packages
+# B：新计数、末项准确跳转与标题
+git grep -n -F -e "twenty-four" -e "toHaveLength(24)" -e "1 + 24" -e "MA-1 to MA-14" -e "transfer-pricing?" -- packages/infra/test packages/web/test
+```
+
+`docs/user` 不进命令 A：其中按版本保留的历史计数（现状表标“不改”的两行）是有意保留的。
 
 ## 性能考虑
 
