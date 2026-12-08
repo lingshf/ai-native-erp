@@ -43,7 +43,8 @@ function Save-Exit([string]$Step, [int]$Code, [string]$RawLog) {
 function Get-FirstSample([string]$Path, [int[]]$Ports) {
   $result = @{ Ok = $false; Error = $false }
   if (-not (Test-Path -LiteralPath $Path)) { return $result }
-  $stream = [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+  # gate-snapshot creates the TSV with an exclusive handle while it writes the header; a read in that instant is not a failure, the caller polls again until its deadline.
+  try { $stream = [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite) } catch [IO.IOException] { return $result }
   try { $text = (New-Object IO.StreamReader($stream, $utf8)).ReadToEnd() } finally { $stream.Dispose() }
   $rows = @($text -split "`n" | Select-Object -Skip 1 | Where-Object { $_.Trim() } | ForEach-Object { $c = $_ -split "`t"; [pscustomobject]@{ Snapshot = $c[0]; Kind = $c[2]; Port = $c[12] } })
   $result.Error = [bool]@($rows | Where-Object { $_.Kind -eq "error" }).Count
