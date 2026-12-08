@@ -8,7 +8,7 @@
 
 ## [0.35.0] - 待定（草稿）
 
-> **状态：草稿（发布候选）。** Demo 未跑，tag 与 Release 未授权，发布日期待日期 PR 填入。tag 要用 annotated tag（`git tag -a`），发 Release 前核对 `refs/tags/v0.35.0` 的 `.object.type` 为 `tag`（D1035、D1036 ③）。tag 目标按 D1022 ③ 在 [Demo 计划](docs/demo/v0.35.0/README.md)里预先二选一。
+> **状态：草稿（发布候选）。** Demo 未跑，tag 与 Release 未授权，发布日期待日期 PR 填入。tag 要用 annotated tag（`git tag -a`），发 Release 前核对 `refs/tags/v0.35.0` 的 `.object.type` 为 `tag`（D1035、D1036 ③）。tag 目标按 D1045 定为补列 FAMA-30 的文档 PR（#792）的 squash 提交，前提是与窗口 SHA 相比无产品输入差异（D1022 ③，[Demo 计划](docs/demo/v0.35.0/README.md)）。
 >
 > **版本号**：minor（0.34.0 → 0.35.0）：Sprint S48 的五个产品项：FAMA-28 所得税费用与递延所得税（FA-11）、FAMA-29 分批法（MA-15）、AI-20 报价列表 ✦ 解读、AI-21 发票详情 ✦ 解读，外加不改行为的发票详情拆分 SPLIT-INVD-01，以及 RC 之后并入的 S49 FAMA-30 长期股权投资权益法计算器（FA-12，D1045）。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。
 >

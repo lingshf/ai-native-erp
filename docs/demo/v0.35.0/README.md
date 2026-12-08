@@ -31,7 +31,7 @@
 | 30 | 报价列表 ✦：解读全部报价，列表与解读张数一致 | AI-20 |
 | 31 | 发票详情 ✦：已保存发票详情，解读与详情的状态一致；Esc 只关面板 | AI-21 |
 
-预期数字取自样例与源码：目录 26 行；FA-11 与 MA-15 数字见 [教学样例](../../user/teaching-samples.md)；窗口内以页面为准。
+预期数字取自样例与源码：目录 27 行（FA-12 本版不演示，D1045）；FA-11 与 MA-15 数字见 [教学样例](../../user/teaching-samples.md)；窗口内以页面为准。
 
 ## 已知缺口（计划内）
 
@@ -48,21 +48,21 @@
 5. **真实浏览器预演（D1036 ①，d 门 2）**的证据，以及**单一入口 `window-commands.ps1` 的 SHA-256（D1036 ②）**；capture 自测（门 1）已随 Demo 更新 PR 合并。
 6. 缺任一项不开窗；窗口内 `npm ci` 或 `-SkipCapture` 属流程偏差，须另登记。
 
-## tag 目标（D1022 ③，预先二选一）
+## tag 目标（D1022 ③；D1045 已选：补文档 PR 的 squash）
 
 ```powershell
 git diff --name-only <窗口 SHA> <比较提交> -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"
 ```
 
-- **甲**：窗口 SHA 与日期 PR 的 squash 提交之间无产品输入差异（输出为空）→ tag 打在该 squash 提交，Release 里的相对链接改写为 tag 链接。
+- **甲**：窗口 SHA 与 tag 目标提交之间无产品输入差异（输出为空）→ tag 打在该提交，Release 里的相对链接改写为 tag 链接。D1045 选定该提交为补文档 PR（#792）的 squash；窗口在其合并后的 main 上跑，日期 PR 之后若仍无产品输入差异，tag 目标以 TL 授权时的 40 位 SHA 与本命令输出为准。
 - **乙**：有差异 → tag 打在窗口 SHA；不在 tag 树中的材料用实际合并提交的 40 位 SHA 固定链接。
-- 当前事实：产品终点是 main `4dadfeed3b09777662507a573201a6dc41df5b4d`；此后若无产品 PR 合入，预计情形甲，以窗口后实际差异输出为准。
+- 当前事实：产品终点是 FAMA-30（`85c1529`）合并后的 main，v0.35.0 含 FAMA-30（D1045）；S49 其后的产品 PR（如 FAMA-31/32）不属于 v0.35.0，若在 tag 前合入 main 则按乙处理，以实际差异输出为准。
 - D483：tag 之后重算两点 / 三点的统计与合并基，CHANGELOG、发布说明、在线 Release 三处一致。
 
-## D1022 ④ 全仓计数的硬编码位置（目录 26 行、范围总数 38）
+## D1022 ④ 全仓计数的硬编码位置（目录 27 行、范围总数 39）
 
 - `scripts/capture-v0.35.0.mjs` 的目录行数常量与截图名；[scripts/README.md](scripts/README.md)（均在 Demo 更新 PR 中创建）。
-- `docs/user/teaching-samples.md`（26 行）、`docs/user/ai.md`（范围 38）、CHANGELOG 与发布说明。
+- `docs/user/teaching-samples.md`（27 行）、`docs/user/ai.md`（范围 39）、CHANGELOG 与发布说明。
 - 产品侧契约测试已由各产品 PR 更新；本计划不改产品代码，发现不一致只报告。
 - grep 原文在日期 PR 正文里附上。
 
@@ -72,7 +72,7 @@ git diff --name-only <窗口 SHA> <比较提交> -- . ":(exclude)docs" ":(exclud
 2. 开窗前完成上节证据，向 TL 申请窗口（端口、时段、窗口 SHA、`window-commands.ps1` 的 SHA-256）。
 3. 窗口内只执行 `window-commands.ps1`，每步一次、不重试：重建 dist → 快照循环 → 浏览器干跑（**复验**，不通过就停手上报）→ 以 `slot-run.ps1` 正式运行；每步退出值即时写原始日志，另留 `.exit` 原件（含时区时间、mtime、SHA-256）。
 4. 脱敏日志，写 `run-through.md`（产物路径、SHA-256、行数、偏差），证据另开 PR，正文含模板 §24、§27 与 D1022 ② 自查表。
-5. 套用 tag 目标；**打 tag 与发布 Release 须 TL 授权**。
+5. 套用 tag 目标（D1045 已选补文档 PR 的 squash，仍须出示上述命令输出）；**打 tag 与发布 Release 须 TL 授权**。
 
 ## D1045：RC 之后并入 FAMA-30
 v0.35.0 包含 FAMA-30（FA-12，#788），但本版 Demo 不新增场景、不改已批准脚本的窗口入口（哈希不变）；样例目录断言改为 27 行（CATALOGUE_ROWS），FA-12 场景留到 v0.36.0。首次真实预演在 941eb4a 上因目录为 27 行（脚本断言 26）而失败，据此修正。tag 目标按 D1022 ③ 在日期 PR 重算。
