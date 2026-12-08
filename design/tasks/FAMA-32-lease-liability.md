@@ -1,6 +1,6 @@
 # FAMA-32 第十五批教学样例：承租人租赁负债与使用权资产（FA-14，S49）
 
-- Sprint：[S49](S49.md) 第 ③ 项（D1040）。设计见本文 D1045，并行规则见 S49 D1041，首屏上限见 D1046。依据：[FAMA 教学场景](FAMA-teaching-scenarios.md) §1 的范围与 §2.1 的样例表。
+- Sprint：[S49](S49.md) 第 ③ 项（D1040）。设计见本文 D1047，并行规则见 S49 D1041，首屏上限见 D1048。依据：[FAMA 教学场景](FAMA-teaching-scenarios.md) §1 的范围与 §2.1 的样例表。
 - 基线：main `85c1529`。本文“现状”表的计数（28 → 29）以 **FAMA-31 已合并** 为前提，是预计值：开工时在当时的 main 上重新 grep，与本表不符时以实际为准并在 PR 正文写明。
 - 并行（D1041 丙线）：FAMA-31 合并前，本项只做专属文件（`contracts/lease-liability*`、`application/lease-liability.ts`、`textbook/fa14-*` 与 `figures-fa14.ts`、`web/src/lease/`、`infra/src/demo-ai-lease-liability.ts` 与这些文件的单元、组件测试）；FA 共享面（目录、教材契约、解读登记与范围枚举、导航与路由表、写死计数、走查慢测、`docs/user`）在 FAMA-31 合并后 rebase 再改。
 - 打包基线：在 FAMA-31 合并后的实际 base 上实测首屏；推算值 = FAMA-31 合并 head 的实测首屏。
@@ -41,7 +41,7 @@
   | `docs/user/ledger.md` | — | FA-13 一节之后新增 FA-14 一节 |
   | `docs/user/ai.md` 范围表 | 40 | 追加 `leaseLiability`，“范围总数 41” |
 
-## 设计（D1045）
+## 设计（D1047）
 
 - 新页面 `/lease-liability`（`web/src/lease/LeaseLiability.tsx`）。
   - 名称：“租赁负债（承租人）”（en “Lease liability (lessee)”）。
@@ -165,7 +165,7 @@
 | 7 | 走查（E2E）：财务会计用例在 FA-13 之后只用键盘从公司页清单打开 FA-14，页面显示 432,947.67、442,947.67、67,052.33 与 5 行摊销表；✦ 解读引用“432947.67”并满足 PANEL-01 统一判据；真实 Chrome 390 px：页面无横溢，摊销表与分录表在自身框内横向滚动；财务会计用例 ≤ 90 s；慢测文件与新支持文件各 ≤ 250 行 | 走查慢测 | Linux CI | 现有财务会计走查慢测 |
 | 8 | 教材契约：新路由被接受、枚举外路由被拒绝；`GET /api/v1/demo/textbook` 经严格 schema 解析通过，`samples` 共 29 项，最后一项为 FA-14 | 契约测试 + HTTP 测试 | Linux CI | 既有契约与目录测试追加 |
 | 9 | **写死的样例数与侧栏序列**（D1022 ④）：现状表每一处按“改为”更新（开工时先在 base 上跑命令 A 的旧值版本确认现值）；PR 正文贴出命令 A（应为空）与命令 B（每个测试文件至少命中一行）在 head 上的输出；合并前在 head 上本地跑并贴结果：`companies-textbook-gui.slow`、`textbook-walkthrough-fa-gui.slow`、`ledger-ratio-analysis-page`、`demo-textbook`、`App.test` | 测试输出 | Linux CI + 本地 | PR |
-| 10 | 打包：第一次 bundle-measure 在实际 base（FAMA-31 已合并）实测首屏；单项按本 PR 实际 base → head，按下表；PR 正文列出首屏新增的全部源码行；**每个**合并候选 head 首屏绝对值 ≤ 154,346 B（D1046） | bundle-measure | Linux CI | PR |
+| 10 | 打包：第一次 bundle-measure 在实际 base（FAMA-31 已合并）实测首屏；单项按本 PR 实际 base → head，按下表；PR 正文列出首屏新增的全部源码行；**每个**合并候选 head 首屏绝对值 ≤ 154,346 B（D1048） | bundle-measure | Linux CI | PR |
 | 11 | 独立 QA（D989）：在合并候选 head 上复跑验收 3、7 与 R3；回执写明 40 位 head、命令或场景原文与原始产物链接 | QA 回执 | Linux CI + Windows Chrome | QA |
 
 AC9 的命令（FAMA-31 合并后的预计值；开工时据实修正，PR 正文写明修正处）：
@@ -188,7 +188,7 @@ git grep -n -F -e "twenty-nine" -e "toHaveLength(29)" -e "1 + 29" -e "9 + 20" -e
 
 | 项 | 预算 |
 | --- | --- |
-| 首屏 | ≤ +150 B（按本 PR 实际 base）；绝对值 ≤ 154,346 B（D1046） |
+| 首屏 | ≤ +150 B（按本 PR 实际 base）；绝对值 ≤ 154,346 B（D1048） |
 | 受影响路由 | • 新路由 `src/lease/LeaseLiability.tsx` 合计 ≤ 20,480 B；<br>• 公司页 ≤ +128 B；<br>• 其余路由 ±0 |
 | 共用解读面板与 `_interpret-button.js` | 共用解读面板 ≤ +400 B（只追加文案）；`_interpret-button.js` ±0 |
 
@@ -217,4 +217,4 @@ git grep -n -F -e "twenty-nine" -e "toHaveLength(29)" -e "1 + 29" -e "9 + 20" -e
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1045 | FAMA-32 FA-14 承租人租赁负债设计：新页面 `/lease-liability`（“总账与结账”组、合并抵销之后）与 ✦ 范围 `leaseLiability`（服务端重算，上下文顶层严格为 `scope`/`teaching`/`language`/`inputs`/`result`，摊销表只发第 1、2 行与最后一行的摘录与行数）；不依赖 OQ-08：付款时点 `end`/`start` 必填、无默认值，不判断豁免、不折旧、不记账；五个输入（每期利率 0.00–20.00，期数 1–60）；负债为未付付款的精确现值舍入到分，使用权资产 = 负债 + 期初已付 + 初始直接费用，每期利息按期初舍入、最后一期倒挤并给出 `finalAdjustment`；无整组规则，没有 HTTP 200 `invalid`；三笔分录预览（初始确认、第 1 期利息、第 1 期付款），零行与零笔不出现；样例与对照用例 1–5 为手算常数，D990 最长上下文用“全上限”；FAMA-31 合并前只做专属文件（D1041 丙线），之后 rebase 改共享面，写死的样例数 28 → 29 为预计值、开工时重新 grep；首屏单项 ≤ +150 B、绝对值 ≤ 154,346 B（D1046）；需要独立 QA | 设计 | 本文；S49 D1040、D1041、D1046；FAMA-31 D1044 先例 |
+| D1047 | FAMA-32 FA-14 承租人租赁负债设计：新页面 `/lease-liability`（“总账与结账”组、合并抵销之后）与 ✦ 范围 `leaseLiability`（服务端重算，上下文顶层严格为 `scope`/`teaching`/`language`/`inputs`/`result`，摊销表只发第 1、2 行与最后一行的摘录与行数）；不依赖 OQ-08：付款时点 `end`/`start` 必填、无默认值，不判断豁免、不折旧、不记账；五个输入（每期利率 0.00–20.00，期数 1–60）；负债为未付付款的精确现值舍入到分，使用权资产 = 负债 + 期初已付 + 初始直接费用，每期利息按期初舍入、最后一期倒挤并给出 `finalAdjustment`；无整组规则，没有 HTTP 200 `invalid`；三笔分录预览（初始确认、第 1 期利息、第 1 期付款），零行与零笔不出现；样例与对照用例 1–5 为手算常数，D990 最长上下文用“全上限”；FAMA-31 合并前只做专属文件（D1041 丙线），之后 rebase 改共享面，写死的样例数 28 → 29 为预计值、开工时重新 grep；首屏单项 ≤ +150 B、绝对值 ≤ 154,346 B（D1048）；需要独立 QA | 设计 | 本文；S49 D1040、D1041、D1048；FAMA-31 D1046 先例 |

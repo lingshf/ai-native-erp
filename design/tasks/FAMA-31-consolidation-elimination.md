@@ -1,6 +1,6 @@
 # FAMA-31 第十四批教学样例：合并工作底稿与抵销分录（FA-13，S49）
 
-- Sprint：[S49](S49.md) 第 ② 项（D1040）。设计见本文 D1044，并行规则见 S49 D1041，首屏上限见 D1046。依据：[FAMA 教学场景](FAMA-teaching-scenarios.md) §1 的范围（本项把“合并财务报表”以计算器形态从“以后再做”中提出，多法人账簿上的合并仍留在“以后再做”）与 §2.1 的样例表。
+- Sprint：[S49](S49.md) 第 ② 项（D1040）。设计见本文 D1046，并行规则见 S49 D1041，首屏上限见 D1048。依据：[FAMA 教学场景](FAMA-teaching-scenarios.md) §1 的范围（本项把“合并财务报表”以计算器形态从“以后再做”中提出，多法人账簿上的合并仍留在“以后再做”）与 §2.1 的样例表。
 - 基线：main `85c1529`（FAMA-30 #788 已合并）。
 - 打包基线：首屏 **推算** 154,046 B（#788 正文在 head `0450b07` 上的实测值；合并 head 为 `57f5738`，未再测）。**本项第一次 bundle-measure 须在实际 base 上实测首屏**：
   - 不等于推算值时，在 PR 正文写出差额与来由；
@@ -47,7 +47,7 @@ FA-12 让学员看到权益法下投资怎样随被投资单位净资产变动�
   | `docs/user/ledger.md`（“长期股权投资（权益法）（FA-12，S49）”一节） | — | 其后新增 FA-13 一节 |
   | `docs/user/ai.md` 范围表 | 39 | 追加一行 `consolidationElimination`，“范围总数 40” |
 
-## 设计（D1044）
+## 设计（D1046）
 
 - 新页面 `/consolidation-elimination`（`web/src/consolidation/ConsolidationElimination.tsx`）。
   - 名称：“合并抵销（工作底稿）”（en “Consolidation eliminations”）。
@@ -199,7 +199,7 @@ FA-12 让学员看到权益法下投资怎样随被投资单位净资产变动�
 | 7 | 走查（E2E）：财务会计用例在 FA-12 之后只用键盘从公司页清单打开 FA-13，页面显示 1,000,000.00、2,200,000.00、4,380,000.00 与六笔分录；✦ 解读引用“4380000.00”并满足 PANEL-01 统一判据；真实 Chrome 390 px：页面无横溢，分录表在自身框内横向滚动；财务会计用例 ≤ 90 s；慢测文件与新支持文件各 ≤ 250 行 | 走查慢测 | Linux CI | 现有财务会计走查慢测 |
 | 8 | 教材契约：新路由被接受、枚举外路由被拒绝；`GET /api/v1/demo/textbook` 经严格 schema 解析通过，`samples` 共 28 项，最后一项为 FA-13 | 契约测试 + HTTP 测试 | Linux CI | 既有契约与目录测试追加 |
 | 9 | **写死的样例数与侧栏序列**（D1022 ④）：现状表每一处按“改为”更新；PR 正文贴出下面命令 A（应为空）与命令 B（现状表每个测试文件至少命中一行）在 head 上的输出；verify 不跑慢测，合并前在 head 上本地跑并贴结果：`companies-textbook-gui.slow`、`textbook-walkthrough-fa-gui.slow`、`ledger-ratio-analysis-page`、`demo-textbook`、`App.test` | 测试输出 | Linux CI + 本地 | PR |
-| 10 | 打包：第一次 bundle-measure 实测 base 首屏，按“基线”条款处置；单项按本 PR 实际 base → head，按下表；PR 正文列出首屏新增的全部源码行；**每个**合并候选 head（含每次 rebase）首屏绝对值 ≤ 154,196 B（D1046） | bundle-measure | Linux CI | PR |
+| 10 | 打包：第一次 bundle-measure 实测 base 首屏，按“基线”条款处置；单项按本 PR 实际 base → head，按下表；PR 正文列出首屏新增的全部源码行；**每个**合并候选 head（含每次 rebase）首屏绝对值 ≤ 154,196 B（D1048） | bundle-measure | Linux CI | PR |
 | 11 | 独立 QA（D989）：在合并候选 head 上复跑验收 3、7 与 R3；回执写明 40 位 head、命令或场景原文与原始产物链接 | QA 回执 | Linux CI + Windows Chrome | QA |
 
 AC9 的命令（先在开工时的 base 上跑一次确认现值，再在 head 上运行；固定字符串）：
@@ -222,7 +222,7 @@ git grep -n -F -e "twenty-eight" -e "toHaveLength(28)" -e "1 + 28" -e "9 + 19" -
 
 | 项 | 预算 |
 | --- | --- |
-| 首屏（推算 base 见“基线”） | ≤ +150 B（按本 PR 实际 base）；绝对值 ≤ 154,196 B（D1046） |
+| 首屏（推算 base 见“基线”） | ≤ +150 B（按本 PR 实际 base）；绝对值 ≤ 154,196 B（D1048） |
 | 受影响路由 | • 新路由 `src/consolidation/ConsolidationElimination.tsx` 合计 ≤ 20,480 B；<br>• 公司页 ≤ +128 B（教材契约一个新路由）；<br>• 其余路由 ±0 |
 | 共用解读面板与 `_interpret-button.js` | 共用解读面板 ≤ +400 B（只追加文案）；`_interpret-button.js` ±0 |
 
@@ -253,4 +253,4 @@ git grep -n -F -e "twenty-eight" -e "toHaveLength(28)" -e "1 + 28" -e "9 + 19" -
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1044 | FAMA-31 FA-13 合并抵销（工作底稿）设计：新页面 `/consolidation-elimination`（“总账与结账”组、长期股权投资之后）与 ✦ 范围 `consolidationElimination`（服务端重算，上下文顶层严格为 `scope`/`teaching`/`language`/`inputs`/`result`，不发公司、科目与台账）；母公司年初以现金取得一家子公司 50.01 %–100.00 %，公允价值等于账面价值，少数股东权益按份额计量，母公司个别报表用成本法，只有一笔顺流内部存货交易，不计所得税影响；九个输入；各母公司份额逐项舍入到分（半分远离零），少数股东的数用“总额 − 母公司份额”求得；整组规则 `bargain_purchase`、`intra_sale_at_loss`、`negative_subsidiary_equity` 全部列出，计算器与 HTTP 都为 `{ status: "invalid", issues: [{ path: [], code }…] }`（HTTP 200，不调用 AI），结果不变式只对 `ok` 检查；六笔调整与抵销分录（成本法 → 权益法两笔、投资与权益、投资收益与利润分配、内部销售、未实现利润），负数移到另一方、零行与零笔不出现；样例与对照用例 1–6 为手算常数，D990 最长上下文用“全上限”；目录追加在最后（FA-13 在 FA-12 之后），全仓写死的样例数 27 → 28 逐处列出并附 grep，合并前本地跑慢测；本项到合并前独占 FA 共享面；首屏单项 ≤ +150 B、绝对值 ≤ 154,196 B（D1046）；需要独立 QA | 设计 | 本文；S49 D1040、D1041、D1046；FAMA-30 D1042 先例 |
+| D1046 | FAMA-31 FA-13 合并抵销（工作底稿）设计：新页面 `/consolidation-elimination`（“总账与结账”组、长期股权投资之后）与 ✦ 范围 `consolidationElimination`（服务端重算，上下文顶层严格为 `scope`/`teaching`/`language`/`inputs`/`result`，不发公司、科目与台账）；母公司年初以现金取得一家子公司 50.01 %–100.00 %，公允价值等于账面价值，少数股东权益按份额计量，母公司个别报表用成本法，只有一笔顺流内部存货交易，不计所得税影响；九个输入；各母公司份额逐项舍入到分（半分远离零），少数股东的数用“总额 − 母公司份额”求得；整组规则 `bargain_purchase`、`intra_sale_at_loss`、`negative_subsidiary_equity` 全部列出，计算器与 HTTP 都为 `{ status: "invalid", issues: [{ path: [], code }…] }`（HTTP 200，不调用 AI），结果不变式只对 `ok` 检查；六笔调整与抵销分录（成本法 → 权益法两笔、投资与权益、投资收益与利润分配、内部销售、未实现利润），负数移到另一方、零行与零笔不出现；样例与对照用例 1–6 为手算常数，D990 最长上下文用“全上限”；目录追加在最后（FA-13 在 FA-12 之后），全仓写死的样例数 27 → 28 逐处列出并附 grep，合并前本地跑慢测；本项到合并前独占 FA 共享面；首屏单项 ≤ +150 B、绝对值 ≤ 154,196 B（D1048）；需要独立 QA | 设计 | 本文；S49 D1040、D1041、D1048；FAMA-30 D1042 先例 |
