@@ -1,6 +1,6 @@
 # v0.35.0 Demo 脚本（基于 v0.34.0 的脚本，S48）
 
-这些脚本是发布文档，不是产品或 CI 代码。本 PR 的验证：语法检查；`shoot-guard.selftest.mjs`、`screen.selftest.mjs`（含顶层声明顺序守卫）；**capture 自测 `capture.selftest.mjs`（D1036 ① 门 1，31 个场景全量、两种语言共 62 张，另有负例）**；**窗口入口桩测 `window-commands.selftest.mjs`（5 项，无浏览器）**；以及下面的替身演练（开窗前另跑，证据随窗口申请）。自测的假 page 只按定位链的形状作答，证明场景流程、助手调用与断言接线（行数、引用数字、不得出现的标识符），**不证明选择器能匹配真实页面**；那是窗口前真实浏览器预演（门 2，D480）的事。`-SkipCapture` 与替身也都不启动浏览器。正式运行只能在 D442 时段内，且只通过单一入口 `window-commands.ps1`。
+这些脚本是发布文档，不是产品或 CI 代码。本 PR 的验证：语法检查；`shoot-guard.selftest.mjs`、`screen.selftest.mjs`（含顶层声明顺序守卫）；**capture 自测 `capture.selftest.mjs`（D1036 ① 门 1，31 个场景全量、两种语言共 62 张，另有负例）**；**窗口入口桩测 `window-commands.selftest.mjs`（8 项，无浏览器）**；以及下面的替身演练（开窗前另跑，证据随窗口申请）。自测的假 page 只按定位链的形状作答，证明场景流程、助手调用与断言接线（行数、引用数字、不得出现的标识符），**不证明选择器能匹配真实页面**；那是窗口前真实浏览器预演（门 2，D480）的事。`-SkipCapture` 与替身也都不启动浏览器。正式运行只能在 D442 时段内，且只通过单一入口 `window-commands.ps1`。
 
 ## 文件
 
@@ -11,8 +11,8 @@
 - `stub-server.mjs`、`stub-rehearsal.ps1`：替身与演练（见下）。
 - `screen.mjs`、`screen.selftest.mjs`：「元素是否整个在视口内（且在其滚动容器内）」的纯几何判定，`mustBeOnScreen` 用它；自测含 v0.35.0 首次干跑失败的真实数值（订单行表 y=995、视口高 900）的拒绝分支。`node --test docs/demo/v0.35.0/scripts/screen.selftest.mjs`。
 - `capture-v0.35.0.mjs`：31 个场景 × 中文红 / 英文绿，1440 px，共 62 张。01 目录改为 26 行（FA-11、MA-15 并入；行数是脚本顶部的常量 `CATALOGUE_ROWS`）；21–25 同 v0.34.0；**新增 26 FA-11 递延所得税、27 MA-15 分批法、28 MA-14 转移定价（可接受区间 38.00–50.00 同屏，补 D1028 缺口）、29 订单列表 ✦（AI-19，补 D1030 缺口）、30 报价列表 ✦（AI-20）、31 发票详情 ✦（AI-21，截图后按 Esc 只关 ✦ 面板、对话框仍在）**。场景函数在 `scenes` 数组里按序注册（函数声明，无 TDZ 风险；自测首次运行就抓到了一处 `const` 写法并已改掉）。环境变量 `ERP_CAPTURE_FAKE_BROWSER` / `ERP_CAPTURE_SCENES` 只供自测使用，正式运行不设。
-- `window-commands.ps1`（D1036 ②）：窗口的**唯一入口**，以其 SHA-256 申请批准。参数 `-AppRoot -ToolRoot -OutDir -Port`（拒绝 4173、两树相同、OutDir 在工作树内或非空）。顺序：app 树 `npm run build` → 后台 `snapshot-loop.ps1`（端口与 4173）→ 浏览器干跑（复验，失败即停）→ `slot-run.ps1`（`steps-v0.35.0.ps1`）→ 停止快照循环。每步在同一进程内即时把退出值追加到**该步自己的原始日志**（`build.log`、`browser-dry.log`、`slot-run.log`、`snapshot.tsv.log`）和 `window.log`，另写 `<步骤>.exit`（`exit=<n> at=<带时区偏移的时间>`）；快照循环须在浏览器阶段前有存活进程和首个样本，提前退出、无首个样本、非零退出、180 s 超时、回执缺失或无效都算窗口失败（`failed=snapshot`，退出非零）；最后写 `evidence-index.txt`：每个 `.exit` 的 mtime（含时区偏移）、UTC mtime、字节数和**原始字节**的 SHA-256。任一步非零即停，不重试。
-- `capture.selftest.mjs`、`fake-browser.mjs`（门 1）：`node --test docs/demo/v0.35.0/scripts/capture.selftest.mjs`。无场景过滤，走全部 31 个场景、两种语言共 62 张（假 page 对 02–20 的页面求值作了建模）；负例：答案含不得出现的标识符、答案只含调整后数字 102000.00（26/27 数字绑定到“少分配”）、缺少差额区（27）、未知场景名，均须失败。26/27/31 另有同屏断言（分录预览、差额区、发票行数与答案一致、借贷方词）。窗口入口另有 `window-commands.selftest.mjs`（`node --test`，桩树放 %TEMP%，不起浏览器、不开端口），覆盖成功路径的退出证据与四种快照失败。
+- `window-commands.ps1`（D1036 ②）：窗口的**唯一入口**，以其 SHA-256 申请批准。参数 `-AppRoot -ToolRoot -OutDir -Port`（拒绝 4173、两树相同、OutDir 在工作树内或非空）。顺序：app 树 `npm run build` → 后台 `snapshot-loop.ps1`（端口与 4173）→ 浏览器干跑（复验，失败即停）→ `slot-run.ps1`（`steps-v0.35.0.ps1`）→ 停止快照循环。每步在同一进程内即时把退出值追加到**该步自己的原始日志**（`build.log`、`browser-dry.log`、`slot-run.log`、`snapshot.tsv.log`）和 `window.log`，另写 `<步骤>.exit`（`exit=<n> at=<带时区偏移的时间>`）；快照循环须在浏览器阶段前有存活进程和**首个实际样本**（TSV 表头不算：snapshot 1 的数据行须覆盖应用端口与 4173 两个端口且无 error 行），干跑后进入正式 slot 前再查一次仍存活；提前退出、无首个样本、非零退出、180 s 超时、回执缺失或无效都算窗口失败（`failed=snapshot`，退出非零）；最后写 `evidence-index.txt`：每个 `.exit` 的 mtime（含时区偏移）、UTC mtime、字节数和**原始字节**的 SHA-256。任一步非零即停，不重试。
+- `capture.selftest.mjs`、`fake-browser.mjs`（门 1）：`node --test docs/demo/v0.35.0/scripts/capture.selftest.mjs`。无场景过滤，走全部 31 个场景、两种语言共 62 张（假 page 对 02–20 的页面求值作了建模）；负例：答案含不得出现的标识符、答案只含调整后数字 102000.00（只注入场景 27，断言 MA-15 的具体错误）、发票状态单独不符（场景 31，行数与方向正确）、缺少差额区（27）、未知场景名，均须失败。26/27/31 另有同屏断言（分录预览、差额区、发票行数、方向词与**状态**（对话框未结项徽标映射到答案状态句）与答案一致、借贷方词）。窗口入口另有 `window-commands.selftest.mjs`（`node --test`，桩树放 %TEMP%，不起浏览器、不开端口），覆盖成功路径的退出证据与四种快照失败。
 
 ## D1019：两个正式记录步骤
 

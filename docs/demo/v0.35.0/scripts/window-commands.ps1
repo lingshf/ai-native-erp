@@ -5,7 +5,7 @@
 # rehearsal (stops the window on failure) -> 3 formal slot-run (steps-v0.35.0.ps1) -> stop the snapshot loop.
 # Each step's exit value is appended to that step's own raw log (build.log, browser-dry.log, slot-run.log, snapshot.tsv.log), to
 # <OutDir>\window.log, and to <OutDir>\<step>.exit ("exit=<n> at=<time with UTC offset>"), all in this process right after the step.
-# The snapshot loop must show a live process and a first sample before the browser phase; an early exit, a non-zero exit, a 180 s
+# The snapshot loop must show a live process and a first sample (data rows of snapshot 1 listening on both ports, no error row, not just the TSV header) before the browser phase, and still be alive before the formal run; an early exit, a non-zero exit, a 180 s
 # timeout or a missing/invalid receipt fails the window (failed=snapshot). evidence-index.txt then lists, for every .exit original and the snapshot
 # receipt: its path, LastWriteTime with its UTC offset, LastWriteTimeUtc, byte count and the SHA-256 of the ORIGINAL bytes
 # (not a line-ending-normalised copy). Never port 4173; the account, shots and logs stay under -OutDir and %TEMP%.
@@ -39,6 +39,18 @@ function Save-Exit([string]$Step, [int]$Code, [string]$RawLog) {
   Write-Log "step=$Step exit=$Code at=$stamp" | Out-Null
   [IO.File]::WriteAllText((Join-Path $OutDir "$Step.exit"), "exit=$Code at=$stamp`n", $utf8)
 }
+# The TSV header is written before the first sample, so a non-empty file is not a sample: need data rows of snapshot 1 listening on every port, and no error row.
+function Get-FirstSample([string]$Path, [int[]]$Ports) {
+  $result = @{ Ok = $false; Error = $false }
+  if (-not (Test-Path -LiteralPath $Path)) { return $result }
+  $stream = [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+  try { $text = (New-Object IO.StreamReader($stream, $utf8)).ReadToEnd() } finally { $stream.Dispose() }
+  $rows = @($text -split "`n" | Select-Object -Skip 1 | Where-Object { $_.Trim() } | ForEach-Object { $c = $_ -split "`t"; [pscustomobject]@{ Snapshot = $c[0]; Kind = $c[2]; Port = $c[12] } })
+  $result.Error = [bool]@($rows | Where-Object { $_.Kind -eq "error" }).Count
+  $first = @($rows | Where-Object { $_.Snapshot -eq "1" -and $_.Kind -eq "listen" })
+  $result.Ok = -not $result.Error -and @($Ports | Where-Object { $port = "$_"; -not @($first | Where-Object { $_.Port -eq $port }).Count }).Count -eq 0
+  $result
+}
 function Write-EvidenceIndex {
   $files = @(Get-ChildItem -LiteralPath $OutDir -Filter "*.exit" -File | Sort-Object Name)
   $rows = foreach ($file in $files) {
@@ -63,13 +75,17 @@ try {
   Write-Log "snapshot loop pid=$($snapshot.Id) started=$([DateTimeOffset]::Now.ToString('o'))" | Out-Null
   $tsv = Join-Path $OutDir "snapshot.tsv"
   $deadline = [DateTime]::UtcNow.AddSeconds($SnapshotStartSeconds)
-  while (-not $snapshot.HasExited -and [DateTime]::UtcNow -lt $deadline -and -not ((Test-Path -LiteralPath $tsv) -and (Get-Item -LiteralPath $tsv).Length -gt 0)) { Start-Sleep -Milliseconds 500 }
+  do {
+    $sample = Get-FirstSample $tsv @($Port, 4173)
+    if ($sample.Ok -or $sample.Error -or $snapshot.HasExited) { break }
+    Start-Sleep -Milliseconds 500
+  } while ([DateTime]::UtcNow -lt $deadline)
   $snapshot.Refresh()
-  $first = (Test-Path -LiteralPath $tsv) -and (Get-Item -LiteralPath $tsv).Length -gt 0
+  $first = $sample.Ok
   if ($snapshot.HasExited -or -not $first) {
     $code = if ($snapshot.HasExited) { $snapshot.ExitCode } else { 124 }
     Save-Exit "snapshot-start" $code "snapshot.tsv.log"
-    Write-Log "snapshot did not start: exited=$($snapshot.HasExited) firstSample=$first" | Out-Null
+    Write-Log "snapshot did not start: exited=$($snapshot.HasExited) firstSample=$first errorRow=$($sample.Error)" | Out-Null
     $failed = "snapshot"; exit 1
   }
   # 2. browser dry run: a re-check of the real-browser rehearsal; a failure stops the window and is reported (no script edits inside the window)
@@ -78,6 +94,12 @@ try {
   try { & pwsh -NoProfile -File (Join-Path $scripts "run-v0.35.0.ps1") -Shots (Join-Path $OutDir "dry/shots") -Port $Port *>> (Join-Path $OutDir "browser-dry.log"); $code = $LASTEXITCODE } finally { Pop-Location }
   Save-Exit "browser-dry" $code "browser-dry.log"
   if ($code) { $failed = "browser-dry"; exit 1 }
+  $snapshot.Refresh()
+  if ($snapshot.HasExited) {
+    Save-Exit "snapshot-early" $snapshot.ExitCode "snapshot.tsv.log"
+    Write-Log "snapshot loop ended before the formal run: exit=$($snapshot.ExitCode)" | Out-Null
+    $failed = "snapshot"; exit 1
+  }
   # 3. formal run through the exclusive slot
   Push-Location $AppRoot
   try {

@@ -13,7 +13,14 @@ const here = import.meta.dirname;
 const SNAPSHOT_STUB = `param([string]$OutFile, [string]$Ports, [string]$StopFile, [int]$IntervalSeconds, [string]$Tool)
 $mode = $env:STUB_SNAP
 if ($mode -eq "early") { exit 3 }
-if ($mode -ne "nofirst") { [IO.File]::WriteAllText($OutFile, "t\`tport\`n1\`t1\`n") }
+$header = "snapshot\`ttakenAt\`tkind\`tpid\`tppid\`tdepth\`tname\`tcreated\`tcpuSeconds\`texe\`tcwd\`tcmdline\`tport\`tlocalAddress\`tnote"
+if ($mode -ne "nofirst") { [IO.File]::WriteAllText($OutFile, "$header\`n") }
+if ($mode -ne "nofirst" -and $mode -ne "headeronly") {
+  $kind = if ($mode -eq "errorrow") { "error" } else { "listen" }
+  $row = { param($port) "1\`tnow\`t$kind\`t1\`t\`t\`t\`t\`t\`t\`t\`t\`t$port\`t\`t" }
+  [IO.File]::AppendAllText($OutFile, ((& $row 4999) + "\`n" + (& $row 4173) + "\`n"))
+}
+if ($mode -eq "dieslate") { Start-Sleep -Seconds 3; exit 2 }
 while (-not (Test-Path -LiteralPath $StopFile)) { Start-Sleep -Milliseconds 200 }
 if ($mode -eq "norecept") { exit 0 }
 $code = if ($mode -eq "bad") { 1 } else { 0 }
@@ -32,7 +39,7 @@ function setup() {
   writeFileSync(join(app, "package.json"), JSON.stringify({ name: "stub", version: "0.0.0", scripts: { build: "node -e 0" } }));
   for (const name of ["window-commands.ps1", "run-lib.ps1"]) cpSync(join(here, name), join(scripts, name));
   writeFileSync(join(scripts, "snapshot-loop.ps1"), SNAPSHOT_STUB.replaceAll("\\`", "`"));
-  writeFileSync(join(scripts, "run-v0.35.0.ps1"), "param([string]$Shots, [int]$Port)\nexit 0\n");
+  writeFileSync(join(scripts, "run-v0.35.0.ps1"), "param([string]$Shots, [int]$Port)\nif ($env:STUB_SNAP -eq 'dieslate') { Start-Sleep -Seconds 6 }\nexit 0\n");
   writeFileSync(join(scripts, "steps-v0.35.0.ps1"), "\n");
   writeFileSync(join(tool, "scripts", "slot", "slot-run.ps1"), "param([string]$OutDir, [string]$StepsFile, [string]$Ports, [string]$BaseRoot)\nexit 0\n");
   return { root, app, tool, out: join(root, "out") };
@@ -66,18 +73,33 @@ test("a good run records each step's exit in its raw log and a timed .exit", () 
 for (const [mode, expected] of [
   ["early", /snapshot did not start: exited=True/u],
   ["nofirst", /snapshot did not start: exited=False firstSample=False/u],
+  ["headeronly", /snapshot did not start: exited=False firstSample=False/u],
+  ["errorrow", /snapshot did not start: exited=False firstSample=False errorRow=True/u],
   ["bad", /snapshot failed: exit=1/u],
   ["norecept", /snapshot failed: exit=0 receipt=\[\]/u],
 ]) {
   test(`a snapshot loop failing as "${mode}" fails the window`, () => {
-    const { result, root, log } = enter(mode);
+    const { result, out, root, log } = enter(mode);
     try {
       assert.notEqual(result.status, 0, result.stdout + log);
       assert.match(log, expected);
       assert.match(log, /failed=snapshot/u);
       assert.doesNotMatch(log, /failed=none/u);
+      if (mode === "headeronly" || mode === "errorrow" || mode === "early" || mode === "nofirst") assert.equal(existsSync(join(out, "browser-dry.log")), false, "the dry run must not start");
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
   });
 }
+
+test("a snapshot loop that ends during the dry run stops the window before the formal run", () => {
+  const { result, out, root, log } = enter("dieslate");
+  try {
+    assert.notEqual(result.status, 0, result.stdout + log);
+    assert.match(log, /snapshot loop ended before the formal run: exit=2/u);
+    assert.match(log, /failed=snapshot/u);
+    assert.equal(existsSync(join(out, "slot-run.log")), false, "the formal run must not start");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

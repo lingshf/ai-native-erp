@@ -17,7 +17,7 @@ const ANSWER = [
   `共 ${COUNTS.invoiceOpeners} 张发票 ${COUNTS.invoiceOpeners} invoices under the current filter`,
   `共 ${COUNTS.lists} 张订单，按方向与币种 ${COUNTS.lists} orders under the current filter`,
   `共 ${COUNTS.lists} 张报价，按币种 (statuses are dated by it), ${COUNTS.lists} quotes by currency`,
-  `这张采购发票价税合计 1,000.00 This purchase invoice totals 1,000.00`,
+  `这张采购发票价税合计 1,000.00 元，还欠 1,000.00；到期日 2026-02-14，尚未逾期。 This purchase invoice totals 1,000.00 gross with 1,000.00 still open; it is due on 2026-02-14 and not overdue yet.`,
   "19.54 252500.00 少分配 2000.00 元 2000.00 is under-applied, adjusted to 102000.00 38.00 50.00",
 ].join(" ");
 // The numbers scenes 02-20 look for in the page text are taken from the capture script itself, so the fake page always carries them.
@@ -100,6 +100,7 @@ class Loc {
     if (/ai-interpret-answer/u.test(d)) return process.env.ERP_FAKE_LEAK ? `${ANSWER} ${seeded.orderId}` : ANSWER;
     const cell = /nth\((\d)\)>css\(td\)>nth\(6\)$/u.exec(d);
     if (cell) return cell[1] === "0" ? "10" : "4";
+    if (/未结项|Open item/u.test(d)) return process.env.ERP_FAKE_STATUSWRONG ? (d.includes("未结项") ? "已结清" : "Settled") : d.includes("未结项") ? "未结" : "Open";
     if (/css\(h3\)$/u.test(d)) return `Sales invoice · ${invoiceNo}`;
     return FIGURES;
   }

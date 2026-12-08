@@ -58,9 +58,20 @@ test("a withheld identifier in the answer fails the run", () => {
 });
 
 test("an answer carrying only the adjusted figure fails scene 27", () => {
-  const { result, dir } = run({ ERP_FAKE_BADFIGURE: "1" });
+  const { result, dir } = run({ ERP_FAKE_BADFIGURE: "1", ERP_CAPTURE_SCENES: "ma15JobCosting" });
   try {
     assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-15 answer does not quote the key figure: 少分配 102000\.00 元/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a wrong invoice status alone fails scene 31 (lines and side are right)", () => {
+  const { result, dir } = run({ ERP_FAKE_STATUSWRONG: "1", ERP_CAPTURE_SCENES: "invoiceDetailInterpret" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /invoice detail shows status settled but the answer states open/u);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -136,12 +136,20 @@ const L = {
   orderList: { zh: "订单列表", en: "Orders" },
   quoteList: { zh: "报价列表", en: "Quotes" },
   invoiceLines: { zh: "发票行", en: "Invoice lines" },
+  invoiceOpenItem: { zh: "未结项", en: "Open item" },
   explainInvoice: { zh: "AI 解读这张发票", en: "Interpret this invoice" },
   askAi: { zh: "问 AI", en: "Ask AI" },
   teachingSwitch: { zh: "显示教学说明", en: "Show teaching explanations" },
 };
 const RATIO_LOADING = /正在读取|Reading the read-only|Loading|正在加载/u;
 const MONTH = "2026-01"; // FA-1's month; the run-through records the value read from the page
+// The dialog badge (tadj.* labels) mapped to the open-item status, and the demo answer's status sentence (demo-ai-trade-invoice.ts statusText) for each status; open covers due today, not yet due and overdue.
+const INVOICE_STATUS = { 未结: "open", 已结清: "settled", 已取消: "cancelled", Open: "open", Settled: "settled", Cancelled: "cancelled" };
+const INVOICE_STATUS_ANSWER = {
+  zh: { settled: /已全部结清/u, cancelled: /已冲销 \/ 取消/u, open: /到期日 \d{4}-\d\d-\d\d，|已于 \d{4}-\d\d-\d\d 到期/u },
+  en: { settled: /it is fully settled/u, cancelled: /reversed or cancelled/u, open: /it is due (?:today, |on )\d{4}-\d\d-\d\d|it fell due on/u },
+};
+
 const PAYMENT_PROMPT = { zh: "付款 50", en: "Pay 50" };
 // Declared here, before the scenes run: top-level const is not hoisted (the v0.34.0 dry-run failed with a TDZ error on answerText).
 const answerText = (page) => page.locator(".ai-interpret article.ai-result .ai-interpret-answer").first().innerText();
@@ -1064,6 +1072,12 @@ async function invoiceDetailInterpret({ page, combo, tag }) {
       const expected = combo.lang === "zh" ? `这张${side.zh}发票` : `This ${side.en} invoice`;
       must(answer.includes(expected), `${tag} invoice detail answer is not about a ${side[combo.lang]} invoice like ${number}: ${answer}`);
       must(!answer.includes(number), `${tag} invoice detail answer carries the invoice number ${number}`);
+      const badge = (await dialog.locator(`section[aria-label="${L.invoiceOpenItem[combo.lang]}"] dd`).first().innerText()).trim();
+      const status = INVOICE_STATUS[badge];
+      must(status !== undefined, `${tag} invoice detail status badge "${badge}" is not a known status`);
+      const wording = INVOICE_STATUS_ANSWER[combo.lang];
+      const named = Object.keys(wording).filter((key) => wording[key].test(answer));
+      must(named.length === 1 && named[0] === status, `${tag} invoice detail shows status ${status} but the answer states ${named.join("/") || "none"}: ${answer}`);
     },
   });  await page.keyboard.press("Escape");
   await page.locator(".ai-interpret article.ai-result").waitFor({ state: "detached" });
