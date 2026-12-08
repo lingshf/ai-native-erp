@@ -120,7 +120,7 @@ const activityGlCheck = z.strictObject({
 | 5 | 计数替身断言：可核对的分步法或作业成本法预览**恰好**调用一次 `reportBalances`（参数为 `company`、M、`"adjusted"`）；带 `existing`（`sameCommand` 两种取值各一例）、`invalid`、分批法与冲销预览调用**零**次；预览仍在单个 `store.read` 内；零写入：全表哈希与 `total_changes()` 不变 | 单元 + HTTP 测试 | Linux CI | 同 1、3 |
 | 6 | 页面：两张核对表按“设计 §3”显示，方向用文字“借 / 贷”；差额非 0 时显示对应原因句，为 0 时显示“一致”；“状态转换”表每行一个组件测试；确认按钮可用性不受核对结果影响；只用键盘可达；中英、红绿主题；缺键测试；390 px 无横溢 | 组件测试 | Linux CI | `web/test/costing-posting-activity.test.tsx`、`costing-posting-lines.test.tsx` 追加（或新 `costing-posting-gl-check.test.tsx`） |
 | 7 | 解读不变：`costingPosting` 与 `costingRun` 上下文白名单断言不变，不含 `glCheck` | HTTP 测试 | Linux CI | `infra/test/http/ai-interpret-costing-posting.test.ts`、`ai-interpret-costing-posting-activity.test.ts` |
-| 8 | 打包：首屏 ±0；成本过账路由（CostingPostings 路由与 chunk）≤ +1,536 B masked gzip（[D1081](S54.md#决定) 专项例外，原 +512 B）；CostingPostings.css 与其余路由 / chunk ±0；不以删减可见文案达标；PR 贴最终 head 的 Linux CI 原始数据 | bundle-measure | Linux CI | PR |
+| 8 | 打包：首屏 ±0；成本过账路由（`CostingPostings` 路由与 chunk）≤ +1,536 B masked gzip（[D1081](S54.md#决定) 专项例外，原 +512 B）；`CostingPostings.css` ≤ +64 B gzip（[D1083](S54.md#决定)，仅用于 390 px 英文“项目”列断行修复；已有共享类能解决时 ±0）；其余路由 / chunk ±0；不以删减可见文案达标；PR 贴最终 head 的 Linux CI 原始数据 | bundle-measure | Linux CI | PR |
 | 9 | 独立 QA（D989）：在合并候选 head 上复跑 1、4、6 与 R3，逐行走查“状态转换”表；回执写 40 位 head、命令原文与产物链接 | QA 回执 | Linux CI + Windows Chrome | QA |
 
 ## 性能考虑
@@ -133,6 +133,7 @@ const activityGlCheck = z.strictObject({
 | --- | --- |
 | 首屏 | ±0（文案全在懒加载的 `costing-labels*.ts`） |
 | 成本过账路由 | ≤ +1,536 B masked gzip（D1081；原 +512 B） |
+| `CostingPostings.css` | ≤ +64 B gzip（D1083；已有共享类能解决时 ±0） |
 | 其余路由与共享 chunk | ±0 |
 
 ## 可读性
