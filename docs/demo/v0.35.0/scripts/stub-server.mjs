@@ -47,6 +47,7 @@ function checkLines(side, lines) {
 function checkDocument(body, side, fields) {
   const required = missing(body, fields);
   if (required) return reject(required, "api.error.required");
+  for (const key of ["orderId", "quoteId"]) if (typeof body[key] === "string" && !/^[A-Z0-9][A-Z0-9_.:-]{0,59}$/u.test(body[key])) return reject(key, "api.error.tradeDocument.shape");
   if (!masters.tradeParty.has(body.party)) return reject("party", "api.error.tradeDocument.unknownReference");
   return checkLines(side, body.lines);
 }

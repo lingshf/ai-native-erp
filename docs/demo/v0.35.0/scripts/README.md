@@ -6,7 +6,7 @@
 
 - `run-v0.35.0.ps1`：新建临时账套（`%TEMP%\erp-demo-*`），启动演示 AI 应用，依次播种（`seed-trade.mjs`、`seed-docs.mjs`），每步前 `Assert-Owner`，启动 capture，清理。端口必须是时段批准的值，拒绝 4173。`-StubServer <路径>` 只替换真实树步骤（web dist、迁移、prepare 和应用本身），供替身演练用。
 - `run-lib.ps1`：`Assert-Owner`（不符时报 `port owner mismatch <步骤> listeners=<PID 列表或 none>`，能区分被他人接管与无人监听）、`Write-AccountReceipt`（SHA-256 用 .NET；枚举、哈希、写入任一出错即抛异常，并回读核对行数）。`prepare.mjs`：沿用 v0.23.0，额外建存货控制科目 1310（库存商品必需）。
-- `seed-docs.mjs`：经真实 HTTP API 保存场景要解读的单据，并写出 `seed-ids.json`：库存商品 STOCK（五个必填科目：收入 4000、存货 1310、销货成本 5000、盘亏 5000、盘盈 4000）与服务商品 SERVICE、采购发票 AP-STOCK34（过账凭证 = AI-14 的凭证）、销售发票 AR-STOCK34、订单 PO-demo35、报价 QT-demo35（有效期 = 当天 + 30 天）。
+- `seed-docs.mjs`：经真实 HTTP API 保存场景要解读的单据，并写出 `seed-ids.json`：库存商品 STOCK（五个必填科目：收入 4000、存货 1310、销货成本 5000、盘亏 5000、盘盈 4000）与服务商品 SERVICE、采购发票 AP-STOCK34（过账凭证 = AI-14 的凭证）、销售发票 AR-STOCK34、订单 PO-DEMO35、报价 QT-DEMO35（有效期 = 当天 + 30 天）。
 - `snapshot-loop.ps1`：包装 `scripts/slot/gate-snapshot.ps1`，工具退出后写 `<OutFile>.exit` 回执（退出码、行数、TSV 的 SHA-256、起止时间）。
 - `stub-server.mjs`、`stub-rehearsal.ps1`：替身与演练（见下）。
 - `screen.mjs`、`screen.selftest.mjs`：「元素是否整个在视口内（且在其滚动容器内）」的纯几何判定，`mustBeOnScreen` 用它；自测含 v0.35.0 首次干跑失败的真实数值（订单行表 y=995、视口高 900）的拒绝分支。`node --test docs/demo/v0.35.0/scripts/screen.selftest.mjs`。

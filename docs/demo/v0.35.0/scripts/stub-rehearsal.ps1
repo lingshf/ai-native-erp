@@ -125,7 +125,8 @@ try {
   Expect ((& $post "/api/v1/trade/quotes" (& $with $quote @{ party = "NOBODY" })) -eq 400) "a quote for an unknown partner answers 400"
   Expect ((& $post "/api/v1/trade/quotes" (& $with $quote @{ validUntil = "2026-12-01" })) -eq 400) "a quote valid until before its date answers 400"
   Expect ((& $post "/api/v1/trade/orders" (& $with $order @{ lines = @(& $with $line @{ taxCode = "NOPE" }) })) -eq 400) "an order line with an unknown tax code answers 400"
-  Expect ((& $post "/api/v1/trade/orders" @{ side = "AP"; party = "P1"; orderDate = "2026-12-07"; lines = @($line) }) -eq 400) "an order without its id answers 400"
+  Expect ((& $post "/api/v1/trade/orders" (& $with $order @{ orderId = "PO-demo35" })) -eq 400) "an order id with lowercase letters answers 400 (the real API takes company-code ids; the first v0.35.0 window attempt failed on PO-demo35)"
+Expect ((& $post "/api/v1/trade/orders" @{ side = "AP"; party = "P1"; orderDate = "2026-12-07"; lines = @($line) }) -eq 400) "an order without its id answers 400"
   Expect ((& $post "/api/v1/trade/invoices" @{ command = @{ documentId = "D1" }; fingerprint = ("f" * 64); confirmation = "POST" }) -eq 400) "posting an invoice that was never previewed answers 400"
   Expect ((& $post "/api/v1/trade/unknownThing" @{}) -eq 404) "a write route the seeds do not use answers 404"} finally { Stop-Process -Id $direct.Id -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PORT, Env:STUB_LOG -ErrorAction SilentlyContinue }
 Expect ($c.Code -eq 0) "the seeds use only allowed product roles (runner exit $($c.Code))"
