@@ -136,7 +136,7 @@ test("generate TB01–TB03, then AI explains FA-1 with the scenario scope in dem
   });
 }, 60_000);
 
-test("FAMA-09: twenty-two samples (FA-4, MA-5, MA-6, FA-5, MA-7, FA-6, MA-8, FA-7, MA-9, FA-8, MA-10, FA-9, MA-11, MA-12, FA-10 from FAMA-11..25); FA-2 explained, MA-1 and MA-2 open prefilled; no writes", async () => {
+test("FAMA-09: twenty-three samples (FA-4, MA-5, MA-6, FA-5, MA-7, FA-6, MA-8, FA-7, MA-9, FA-8, MA-10, FA-9, MA-11, MA-12, FA-10, MA-13 from FAMA-11..26); FA-2 explained, MA-1 and MA-2 open prefilled; no writes", async () => {
   await runCase(zhRed("companies-textbook-all"), async (page) => {
     const commits = watchCommits(filename);
     try {
@@ -149,7 +149,13 @@ test("FAMA-09: twenty-two samples (FA-4, MA-5, MA-6, FA-5, MA-7, FA-6, MA-8, FA-
       const generated = state();
       assert.notEqual(generated.hash, before.hash);
       assert.notEqual(generated.commits, before.commits);
-      assert.equal(await samples(page).getByRole("row").count(), 1 + 22);
+      assert.equal(await samples(page).getByRole("row").count(), 1 + 23);
+      const last = samples(page).getByRole("row").last();
+      await visible(last.getByRole("rowheader", { name: /^MA-13 ·/u }));
+      assert.match(
+        (await last.getByRole("link", { name: "打开 MA-13" }).getAttribute("href")) ?? "",
+        /^#\/management\/investment-center\?(company=TB\d{2}&)?sample=MA-13$/u,
+      );
       for (const [id, code] of [
         ["FA-1", "TB04"],
         ["FA-2", "TB05"],
