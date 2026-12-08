@@ -1092,3 +1092,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1060 | 表 | GL-COST-03 作业成本法过账设计（照 D1049 / D1057 追加第三种来源，不加迁移）：<br>① 沿用 … | [design/tasks/GL-COST-03-activity-costing-posting.md:212](tasks/GL-COST-03-activity-costing-posting.md) |
 | D1061 | 表 | S52 候选（高优先级）：成本结转运行详情页补 ✦ 解读入口（带 Demo AI 徽标 | [design/tasks/S51.md:81](tasks/S51.md)；[design/tasks/S51.md:44](tasks/S51.md) |
 | D1062 | 表 | FAMA-34 #809 的 `/debt-investment` 懒加载路由 chunk 净增 +238 B，接受：增… | [design/tasks/S51.md:82](tasks/S51.md) |
+| D1063 | 表 | 懒加载路由共享 chunk 通则（补充 D1036 ④）：增量来自把未改动的纯函数抽成共享 chunk 时，每个路由最多… | [design/tasks/S51.md:83](tasks/S51.md) |
