@@ -2,16 +2,16 @@ import { lazy, Suspense } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "./ui/index.ts";
 import { MessageBar } from "./ui/components/index.tsx";
-import { useModalDialog } from "./inventory/use-modal-dialog.ts";
+import { useInvoiceDetailDialog } from "./trade-invoices/use-invoice-detail-dialog.ts";
 import { invoiceDetailT, type InvoiceDetailT } from "./trade-invoices/invoice-detail-text.ts";
 import { useInvoiceDetail } from "./trade-invoices/use-invoice-detail.ts";
 import { InvoiceDetailBody } from "./trade-invoices/invoice-detail-body.tsx";
 
 const AiDrafted = lazy(() => import("./ai-drafted.tsx"));
 
-// TINV-06: read-only modal (showModal, focus on open, Esc / cancel closes, Tab cycles inside)
-// through the shared useModalDialog, so the invoice page does not import Journals.tsx or
-// journals.css. It never touches the address, history or the leave guard.
+// TINV-06: read-only modal whose dialog behavior lives in useInvoiceDetailDialog, so the invoice
+// page does not import Journals.tsx or journals.css. It never touches the address, history or
+// the leave guard.
 export function TradeInvoiceDetail({
   company,
   documentId,
@@ -27,7 +27,7 @@ export function TradeInvoiceDetail({
   close: () => void;
 }) {
   const t = invoiceDetailT(preferences.language);
-  const dialog = useModalDialog(close);
+  const dialog = useInvoiceDetailDialog(close);
   const { detail, wellFormed, notFound, code } = useInvoiceDetail(company, documentId);
   const number = externalNo ?? (detail.isSuccess ? detail.data.document.externalNo : undefined);
   const title =
