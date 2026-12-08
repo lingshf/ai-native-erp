@@ -739,7 +739,7 @@ async function orderInterpret({ page, combo, tag }) {
   must(answer.includes(L.orderNotInvoiced[combo.lang]), `${tag} order answer lacks the invoicing status`);
   must(!answer.includes("PO-DEMO33") && !answer.includes("PARTY"), `${tag} order answer carries an identifier`);
   // The two lines are never invoiced: their uninvoiced quantities are 10 and 4 (the amount format is not asserted).
-  const lines = combo.lang === "zh" ? [/第 1 行未开票 10(?!\d)/u, /第 2 行未开票 4(?!\d)/u] : [/line 1 has 10(?!\d)/u, /line 2 has 4(?!\d)/u];
+  const lines = combo.lang === "zh" ? [/第 1 行未开票 10(?:\.0+)?(?![\d.,])/u, /第 2 行未开票 4(?:\.0+)?(?![\d.,])/u] : [/line 1 has 10(?:\.0+)?(?![\d.,])/u, /line 2 has 4(?:\.0+)?(?![\d.,])/u];
   const orderAnswer = async () => {
     const now = await page.locator(".ai-interpret article.ai-result .ai-interpret-answer").first().innerText();
     must(now.includes(L.orderNotInvoiced[combo.lang]), `${tag} order answer lacks the invoicing status at the shot`);
