@@ -1,0 +1,83 @@
+# v0.35.0 Demo window: the single entry (D1036 ②, release docs, not product or CI code). It is approved by its SHA-256 and is the only
+# thing executed inside the D442 window; nothing is typed besides this command. Every step runs once, never retried.
+#   pwsh -NoProfile -File <tool>\docs\demo\v0.35.0\scripts\window-commands.ps1 -AppRoot <app tree> -ToolRoot <tool tree> -OutDir <new dir outside the repo> -Port <approved port>
+# Steps: 1 rebuild dist (app tree) -> background snapshot loop (4173 and the port) -> 2 browser dry run, a RE-CHECK of the
+# rehearsal (stops the window on failure) -> 3 formal slot-run (steps-v0.35.0.ps1) -> stop the snapshot loop.
+# Each step's exit value is written to <OutDir>\window.log in the same process, right after the step, and to its own
+# <OutDir>\<step>.exit original (one line, "exit=<n>"). evidence-index.txt then lists, for every .exit original and the snapshot
+# receipt: its path, LastWriteTime with its UTC offset, LastWriteTimeUtc, byte count and the SHA-256 of the ORIGINAL bytes
+# (not a line-ending-normalised copy). Never port 4173; the account, shots and logs stay under -OutDir and %TEMP%.
+param(
+  [Parameter(Mandatory)][string]$AppRoot,
+  [Parameter(Mandatory)][string]$ToolRoot,
+  [Parameter(Mandatory)][string]$OutDir,
+  [Parameter(Mandatory)][int]$Port,
+  [int]$SnapshotSeconds = 60
+)
+$ErrorActionPreference = "Stop"
+if ($Port -eq 4173) { throw "port 4173 is the user's ledger; never use it" }
+$AppRoot = (Resolve-Path -LiteralPath $AppRoot).Path
+$ToolRoot = (Resolve-Path -LiteralPath $ToolRoot).Path
+if ($AppRoot -eq $ToolRoot) { throw "the app tree and the tool tree must be two different worktrees (SLOT-04)" }
+$OutDir = [IO.Path]::GetFullPath($OutDir)
+if ($OutDir.StartsWith($AppRoot, [StringComparison]::OrdinalIgnoreCase) -or $OutDir.StartsWith($ToolRoot, [StringComparison]::OrdinalIgnoreCase)) { throw "OutDir must be outside both worktrees" }
+if ((Test-Path -LiteralPath $OutDir) -and @(Get-ChildItem -LiteralPath $OutDir -Force).Count) { throw "OutDir must be new or empty (no old evidence)" }
+New-Item -ItemType Directory -Force $OutDir | Out-Null
+$utf8 = New-Object Text.UTF8Encoding $false
+$scripts = Join-Path $ToolRoot "docs/demo/v0.35.0/scripts"
+$logFile = Join-Path $OutDir "window.log"
+. (Join-Path $scripts "run-lib.ps1")
+
+function Write-Log([string]$Line) { [IO.File]::AppendAllText($logFile, "$Line`n", $utf8); $Line }
+# The raw log line and the .exit original are written immediately after the step, in this process.
+function Save-Exit([string]$Step, [int]$Code) {
+  Write-Log "step=$Step exit=$Code at=$([DateTimeOffset]::Now.ToString('o'))" | Out-Null
+  [IO.File]::WriteAllText((Join-Path $OutDir "$Step.exit"), "exit=$Code`n", $utf8)
+}
+function Write-EvidenceIndex {
+  $files = @(Get-ChildItem -LiteralPath $OutDir -Filter "*.exit" -File | Sort-Object Name)
+  $rows = foreach ($file in $files) {
+    $local = [DateTimeOffset]::new($file.LastWriteTime)
+    "{0}`tmtime={1}`tmtimeUtc={2}`tbytes={3}`tsha256={4}" -f $file.Name, $local.ToString("o"), $file.LastWriteTimeUtc.ToString("o"), $file.Length, (Get-FileSha256 $file.FullName)
+  }
+  [IO.File]::WriteAllLines((Join-Path $OutDir "evidence-index.txt"), [string[]]@($rows), $utf8)
+}
+
+Write-Log "window start=$([DateTimeOffset]::Now.ToString('o')) zone=$([TimeZoneInfo]::Local.Id) port=$Port app=$AppRoot tool=$ToolRoot"
+Write-Log "entry-sha256=$(Get-FileSha256 $PSCommandPath)" | Out-Null
+$stop = Join-Path $OutDir "snapshot.stop"
+$snapshot = $null
+$failed = $null
+try {
+  # 1. rebuild dist in the app tree, then start the snapshot loop
+  Push-Location $AppRoot
+  try { npm run build *>> (Join-Path $OutDir "build.log"); $code = $LASTEXITCODE } finally { Pop-Location }
+  Save-Exit "build" $code
+  if ($code) { $failed = "build"; exit 1 }
+  $snapshot = Start-Process pwsh -PassThru -WindowStyle Hidden -ArgumentList @("-NoProfile", "-File", (Join-Path $scripts "snapshot-loop.ps1"), "-OutFile", (Join-Path $OutDir "snapshot.tsv"), "-Ports", "$Port,4173", "-StopFile", $stop, "-IntervalSeconds", "$SnapshotSeconds")
+  Write-Log "snapshot loop pid=$($snapshot.Id) started=$([DateTimeOffset]::Now.ToString('o'))" | Out-Null
+  # 2. browser dry run: a re-check of the real-browser rehearsal; a failure stops the window and is reported (no script edits inside the window)
+  $env:ERP_DEMO_PORT = "$Port"
+  Push-Location $AppRoot
+  try { & pwsh -NoProfile -File (Join-Path $scripts "run-v0.35.0.ps1") -Shots (Join-Path $OutDir "dry/shots") -Port $Port *>> (Join-Path $OutDir "browser-dry.log"); $code = $LASTEXITCODE } finally { Pop-Location }
+  Save-Exit "browser-dry" $code
+  if ($code) { $failed = "browser-dry"; exit 1 }
+  # 3. formal run through the exclusive slot
+  Push-Location $AppRoot
+  try {
+    & pwsh -NoProfile -File (Join-Path $ToolRoot "scripts/slot/slot-run.ps1") -OutDir (Join-Path $OutDir "slot") -StepsFile (Join-Path $scripts "steps-v0.35.0.ps1") -Ports $Port -BaseRoot $ToolRoot *>> (Join-Path $OutDir "slot-run.log")
+    $code = $LASTEXITCODE
+  } finally { Pop-Location }
+  Save-Exit "slot-run" $code
+  if ($code) { $failed = "slot-run" }
+} finally {
+  if ($snapshot) {
+    # The loop ends when the stop file exists; its own receipt (snapshot.tsv.exit) is written after the tool exited.
+    [IO.File]::WriteAllText($stop, "stop`n", $utf8)
+    if (-not $snapshot.WaitForExit(180000)) { Write-Log "snapshot loop did not end within 180 s; stopping pid=$($snapshot.Id)" | Out-Null; Stop-Process -Id $snapshot.Id }
+    else { Save-Exit "snapshot-outer" $snapshot.ExitCode }
+  }
+  Write-EvidenceIndex
+  Write-Log "window end=$([DateTimeOffset]::Now.ToString('o')) failed=$(if ($failed) { $failed } else { 'none' })" | Out-Null
+}
+if ($failed) { exit 1 }
