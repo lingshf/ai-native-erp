@@ -125,7 +125,7 @@ S45 评审的已知缺口：报价、订单、发票列表没有 ✦（D987）�
 
 | 编号 | 验收 | 证据类型 | 平台 | 来源 |
 | --- | --- | --- | --- | --- |
-| 1 | 聚合常数：测试内建订单夹具，至少覆盖两个方向、两种币种（本位币与一种外币）、三种开票状态（含有贷项的部分开票订单）与 AI 起草的订单。无筛选时，`groups` 逐组、逐键等于测试写出的常数，排序符合设计；每组三种状态计数之和等于 `orderCount`、三种状态金额之和等于 `gross`；各组 `orderCount`、`lineCount`、`net`、`tax`、`gross` 分别等于在同一筛选下把列表端点翻到最后一页后，按方向与币种统计的结果 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-trade-order-list.test.ts` |
+| 1 | 聚合常数：测试内建订单夹具，至少覆盖两个方向、两种币种（本位币与一种外币）、三种开票状态（含有贷项的部分开票订单），并有一组内 AI 起草与非 AI 起草的订单混合（断言该组 0 < `aiFilledCount` < `orderCount`）。无筛选时，`groups` 逐组、逐键等于测试写出的常数，排序符合设计；每组三种状态计数之和等于 `orderCount`、三种状态金额之和等于 `gross`；各组 `orderCount`、`lineCount`、`net`、`tax`、`gross` 分别等于在同一筛选下把列表端点翻到最后一页后，按方向与币种统计的结果。金额沿用已合并 AI-18 的 bigint 路径（`trade-invoice-list-summary.ts` 的 `exactMinor`，不经 `number`）；同一测试文件内另加一例，使某组价税合计超过 2^53 分（9,007,199,254,740,992，可直接写库构造），断言 `gross` 与各开票状态金额的字符串逐位等于测试用 `BigInt` 算出的值 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-trade-order-list.test.ts` |
 | 2 | 筛选：`party`、`side`、`from`、`to`、`invoicing` 单独与组合（`invoicing` 无 `party`，即状态索引驱动；`invoicing` + `party`；`side` + 日期区间 + `party`）各一例。每例的分组等于测试常数，且与同一筛选下列表端点翻页的结果相等；`filter` 原样反映 `side` / `from` / `to` / `invoicing`，`partyFiltered` 为真且载荷不含该代码；未知往来单位得到空 `groups`、`orderCount` 0、200 | HTTP 测试 | Linux CI | 同 1 |
 | 3 | 不用时钟：注入计数时钟，解读一次后时钟调用次数为 0；上下文不含 `businessDay` | HTTP 测试 | Linux CI | 同 1 |
 | 4 | 查询（两层计数，口径见设计“读取次数”）：① 仓储调用逐类精确——公司 1、`tradeOrderListSummary` 1、币种点查 = 去重后外币数 k；② 连接层语句计数——`tradeOrderListSummary` 一次调用恰执行 1 条 SQL，且整次解读的语句总数在同一 k 下与订单张数、行数无关。用例至少含：只有本位币（k = 0）；同一外币同时出现在 AP 与 AR（k = 1）；两种外币（k = 2）；10 种外币且无本位币（k = 10）；同一币种组合下 1 张 1 行与 50 张 20 行的两层次数都相同；`EXPLAIN QUERY PLAN` 在有 `party` 时用 `trade_orders_party`、有 `invoicing` 无 `party` 时用 `trade_order_invoicing_status`，`trade_order_lines` 走主键；列表端点与 TORD Bench 的既有断言不改、全部通过（列表语句文本不变） | HTTP 测试 + 既有测试 | Linux CI | 同 1 |
@@ -145,10 +145,18 @@ S45 评审的已知缺口：报价、订单、发票列表没有 ✦（D987）�
 - **底层 SQL**：一条语句，内层与列表同源（同一 FROM / WHERE 与索引），外层 `GROUP BY side, currency` 至多 20 组。与列表一页不同，聚合要扫描筛选范围内的全部订单及其行，所以 Bench 用最大的无筛选场景定门槛。
 - **Bench 门槛**（本文先定，验收 11）：
   - 新 `infra/bench/ai-interpret-trade-order-list.ts`，经生产 worker 分派（`aiContext.interpret`），4 次预热、24 次采样，p95 ≤ 1,000 ms，不调用模型。
-  - 夹具：与 TORD Bench 共用抽出的 `trade-order-list-fixture.ts`，规则不变：10,000 张订单（n = 1..10,000），每张 `1 + (n × 7919) % 20` 行，每行净额 10,000、税额 1,300、价税合计 11,300（分）；`P01` 为 n % 100 = 0，否则 `P{2 + n % 49}`；奇数 AP、偶数 AR；订单日期 n > 9,950 为 2026-12-15，否则 2026-01-01 + ((n − 1) % 334) 天；开票状态 n % 3 = 1 为 `full`，= 0 为 `partial`，= 2 为 `none`；AI 起草按 `labelHalf`；全为本位币 CNY。
+  - 夹具：与 TORD Bench 共用抽出的 `trade-order-list-fixture.ts`，规则不变：10,000 张订单（n = 1..10,000），每张 `1 + (n × 7919) % 20` 行，每行净额 10,000、税额 1,300、价税合计 11,300（分）；`P01` 为 n % 100 = 0，否则 `P{2 + n % 49}`；奇数 AP、偶数 AR；订单日期 n > 9,950 为 2026-12-15，否则 2026-01-01 + ((n − 1) % 334) 天；开票状态 n % 3 = 1 为 `full`，= 0 为 `partial`，= 2 为 `none`；AI 起草沿用 TORD 的 `labelHalf`（按订单号排序标偶数位，订单号定宽、与 n 同序，所以恰好标全部偶数 n，即全部 AR 订单、0 张 AP 订单）；全为本位币 CNY。共用夹具保持 TORD 的这一行为不变。
   - 五个场景：无筛选、`party=P01`、`side=AR`、订单日期 2026-12-01..2026-12-31（只含 n > 9,950 的 50 张）、`invoicing=full`（状态索引驱动）。
     - 每个场景先断言结果等于 Bench 内按上述规则独立算出的常数，再计时。
-    - 计时前另断言**覆盖**：无筛选时 AP、AR 两组的 `noneCount`、`partialCount`、`fullCount` 都 > 0，`aiFilledCount` > 0 且 < `orderCount`。
+    - 无筛选的常数（金额为元，由上述规则算出）：
+
+      | 组 | 张数 | 行数 | 净额 / 税额 / 价税合计 | AI 起草 | 未开票 张数 / 价税合计 | 部分开票 | 全部开票 |
+      | --- | --- | --- | --- | --- | --- | --- | --- |
+      | AP CNY | 5,000 | 55,000 | 5,500,000.00 / 715,000.00 / 6,215,000.00 | 0 | 1,666 / 2,070,838.00 | 1,667 / 2,072,420.00 | 1,667 / 2,071,742.00 |
+      | AR CNY | 5,000 | 50,000 | 5,000,000.00 / 650,000.00 / 5,650,000.00 | 5,000 | 1,667 / 1,883,371.00 | 1,666 / 1,882,580.00 | 1,667 / 1,884,049.00 |
+
+    - 计时前另断言**覆盖**：无筛选时 AP、AR 两组的 `noneCount`、`partialCount`、`fullCount` 都 > 0；`aiFilledCount` 合计为 5,000（全部 10,000 张的一半，AI 起草标记的查找按一半订单计时），且 AP 为 0、AR 等于其 `orderCount`。
+    - 同一组内 AI 起草与非 AI 起草混合的计数由验收 1 的 HTTP 夹具覆盖，不在 Bench 内验证。
   - 门槛取 1,000 ms，与 TORD 列表、AI-18 发票列表解读相同。不另设语句条数硬预算，语句条数由验收 4 约束。
   - 若实测超过门槛，或需要新索引才能达到，停下报 PO 与 TL，不加迁移、不放宽。
 - **上下文大小**：至多 20 组 × 14 个键，与订单张数无关。
