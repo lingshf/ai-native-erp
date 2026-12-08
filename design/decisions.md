@@ -1101,5 +1101,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1069 | 表 | S53 范围、顺序与人员：<br>① 三项三线：甲 FAMA-36（FIN-4，FA-18，`/expected-cre`… | [design/tasks/S53.md:93](tasks/S53.md) |
 | D1070 | 表 | FAMA-36 / FIN-4 设计：<br>① 新页面 `/expected-credit-loss`、样例 FA-1… | [design/tasks/FAMA-36-expected-credit-loss.md:298](tasks/FAMA-36-expected-credit-loss.md) |
 | D1071 | 表 | FLAKE-19 设计：<br>① 菜单进入的地址不带 `month`，挂载请求不可能含 2026-01，故不以“挂载请… | [design/tasks/FLAKE-19-trade-report-open-items-wait.md:69](tasks/FLAKE-19-trade-report-open-items-wait.md) |
-| D1072 | 表 | AI-23 核销预览 ✦ 设计：<br>① 新范围 `{ kind: "tradeSettlement", comman`… | [design/tasks/AI-23-trade-settlement-interpret.md:152](tasks/AI-23-trade-settlement-interpret.md) |
+| D1072 | 表 | AI-23 核销预览 ✦ 设计：<br>① 新范围 `{ kind: "tradeSettlement", comman`… | [design/tasks/AI-23-trade-settlement-interpret.md:153](tasks/AI-23-trade-settlement-interpret.md) |
 | D1073 | 表 | AI-23 共享解读按钮的包体例外（TL 裁定，D1036 ④ 例外）：<br>① AI-23 对共享 `_interp`… | [design/tasks/S53.md:94](tasks/S53.md) |
+| D1074 | 表 | AI-23 AC7 的包体增量归属（TL 裁定）：<br>① 某路由自身 chunk ±0，且其闭包增量全部来自一个已有… | [design/tasks/S53.md:95](tasks/S53.md) |

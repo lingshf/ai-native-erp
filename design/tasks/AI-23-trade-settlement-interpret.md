@@ -97,7 +97,7 @@
 | 4 | 页面：预览后结果页签显示“✦ 解读这笔核销”，点击后请求体为 `{ kind: "tradeSettlement", command, fingerprint }` 且与预览所用命令相同；回执、加载中、预览失败时不显示；用实际的 409 `fingerprint` / `stale` 响应体时显示“数据已变化，请重新预览”；用别的 409 或其他错误时仍显示 `AiErrorBar` 的原文案；其他范围的既有解读遇到 409 `stale` 时显示不变；只用键盘可打开与关闭面板；中英、红绿主题；缺键测试 | 组件测试 | Linux CI | 新增 `web/test/settlement-interpret.test.tsx` |
 | 5 | 披露：面板逐字段列出发送键，写明伙伴、单据号与科目不发送；中英 | 组件测试 | Linux CI | 同 4 |
 | 6 | 演示回答：三种情形各引用 §5 所列金额（中英）；教学关时无“会计原理”；D990 长度表按 §5 追加，每条 ≤ 1,200 字符 | 单元测试 | Linux CI | 新增；D990 长度表 |
-| 7 | 打包：按下“预期 bundle 增长”实测，PR 贴 Linux CI 原始数据 | bundle-measure | Linux CI | PR |
+| 7 | 打包：按下“预期 bundle 增长”实测，PR 贴最终 head 的 Linux CI 原始数据；增量归属按 D1074（自身 chunk ±0、闭包增量全部来自 `TradeSettlements` 预算 chunk 的路由计入该预算；新增懒加载 chunk `settlement-interpret-button` 自身 ≤ 400 B gzip，闭包中未改动的共享 chunk 不计） | bundle-measure | Linux CI | PR |
 | 8 | 真实浏览器：独立 QA 在合并候选 head 上用 Windows Chrome 走一遍（预览 → 只用键盘打开 ✦ → 演示回答引用金额、显示 Demo AI 徽标 → 关闭），以及 390 px 无横溢。本项不改贸易走查慢测（FLAKE-19 的冲突域）；把 ✦ 加入走查慢测列入 S54 候选 | QA 回执 | Windows Chrome | QA |
 | 9 | 文档：`docs/user/ai.md` 新增一行并写合并时的范围总数（附 grep）；[AI 史诗](AI-NATIVE-epic.md) §4 加 AI-23 行；`docs/user/` 付款与核销一节写明预览可解读 | 文档评审 | — | PR |
 | 10 | 独立 QA（D989）：在合并候选 head 上复跑验收 4、8 与 R3；回执写 40 位 head、命令原文与产物链接 | QA 回执 | Linux CI + Windows Chrome | QA |
@@ -116,9 +116,10 @@
 | 共用解读面板 | ≤ +450 B（披露文案，D1052）+ 过期判断 ≤ +160 B，合计 ≤ +610 B |
 | `_interpret-button.js` | 首选 **±0**（不改 `interpret-button.tsx`）；确需改时 ≤ +48 B gzip（D1073） |
 | 静态引入共享按钮的现有路由 | ±0；按钮确需改时，各路由增量只能来自共享按钮且 ≤ +48 B，路由源码与自身 chunk ±0（D1073），逐路由列出 CI raw / gzip |
-| 其余路由 | ±0 |
+| 新增懒加载 chunk `settlement-interpret-button` | 自身 ≤ 400 B gzip（D1074 ②；不算既有路由，闭包中已有且未改动的共享 chunk 不计） |
+| 其余路由 | ±0；自身 chunk ±0 且闭包增量全部来自 `TradeSettlements` 预算 chunk 的路由，计入该 ≤ +512 B 预算，不算其他路由增长（D1074 ①） |
 
-- 不从别的路由抽取代码，不适用 D1063 / D1064。共享按钮的例外只按 D1073，不援引其他例外。
+- 不从别的路由抽取代码，不适用 D1063 / D1064。共享按钮的例外只按 D1073，增量归属只按 D1074，不援引其他例外。
 
 ## 可读性
 
