@@ -9,7 +9,8 @@ flowchart TD
   A[查询订单 结果] --> C[订单详情]
   B[保存订单后 已保存订单] --> C
   C --> D[顶部 ✦ AI 解读这张订单]
-  D --> E[请求 tradeOrder 只带 orderId]
+  D --> E[浏览器请求 外层有 company month scope]
+  E --> E2[scope 内只带 tradeOrder 与 orderId]
   E --> F[服务端读取订单与开票数量]
   F --> G[白名单上下文]
   G --> H[交给 AI]
@@ -42,7 +43,8 @@ flowchart TD
   D -- 所有行已开票数量为 0 --> E[未开票]
   D -- 所有行已开票不少于订单数量 --> G[已开完]
   D -- 其他 --> F[部分开票]
-  C --> H[同一个核心函数 解读 订单页 存储层共用]
+  C --> H[解读用 orderLineRemaining 订单页用 orderLineRemainingMicros]
+  D --> I[开票状态 tradeOrderInvoicingStatus 解读与存储层共用]
 ```
 
 ## 细节：错误、顺序与教学模式
