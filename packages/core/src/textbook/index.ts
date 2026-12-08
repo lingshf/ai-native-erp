@@ -190,3 +190,8 @@ export { fa17Contrasts } from "./fa17-fair-value-investment-contrasts.ts";
 export { fa17Limits } from "./fa17-fair-value-investment-limits.ts";
 export type * from "./fair-value-investment-types.ts";
 export { fa17Figures } from "./figures-fa17.ts";
+export type * from "./expected-credit-loss-types.ts";
+export { fa18ExpectedCreditLoss } from "./fa18-expected-credit-loss.ts";
+export { fa18Contrasts } from "./fa18-expected-credit-loss-contrasts.ts";
+export { fa18Limits } from "./fa18-expected-credit-loss-limits.ts";
+export { fa18Figures } from "./figures-fa18.ts";

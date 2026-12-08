@@ -1,0 +1,109 @@
+/* FAMA-36 (D1070): the expected credit loss page. Shared looks live in components.css; this lays out
+ * the two input blocks (stacked below 600 px) and the result tables, each of which scrolls in its own
+ * .grid-wrap.scroll-hint and keeps its first column in view on narrow screens. */
+.expected-credit-loss,
+.expected-credit-loss-inputs,
+.expected-credit-loss-results,
+.expected-credit-loss-stack {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.expected-credit-loss h3,
+.expected-credit-loss h4,
+.expected-credit-loss-stack p,
+.expected-credit-loss-note p,
+.expected-credit-loss-note ul {
+  margin: 0;
+}
+.expected-credit-loss-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.expected-credit-loss-block {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+.expected-credit-loss-block > legend {
+  padding: 0 var(--space-1);
+  font-weight: 600;
+}
+.expected-credit-loss-block > .expected-credit-loss-note,
+.expected-credit-loss-block > .ui-error-text,
+.expected-credit-loss-block > .ui-form-actions {
+  grid-column: 1 / -1;
+}
+.expected-credit-loss-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.expected-credit-loss-row {
+  display: contents;
+}
+.expected-credit-loss-field input,
+.expected-credit-loss-field select {
+  inline-size: 100%;
+  min-inline-size: 8rem;
+  text-align: end;
+}
+.expected-credit-loss .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.expected-credit-loss-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.expected-credit-loss-refused {
+  margin: 0;
+}
+.expected-credit-loss-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.expected-credit-loss-schedule > .expected-credit-loss-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+/* AC3, AC7: at 390 px the table scrolls in its own frame with the period column held in view. */
+.expected-credit-loss-schedule > .expected-credit-loss-table {
+  min-inline-size: 66rem;
+}
+.expected-credit-loss-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.expected-credit-loss-summary > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--space-4);
+}
+.expected-credit-loss-summary dd {
+  margin: 0;
+}
+.expected-credit-loss-assessments {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+@media (max-width: 599px) {
+  .expected-credit-loss-block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .expected-credit-loss-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

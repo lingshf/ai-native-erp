@@ -151,6 +151,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-36 (D1070): appended after fair-value-investment.
+  [
+    "/expected-credit-loss",
+    "/expected-credit-loss",
+    "../src/financial-instruments/ExpectedCreditLoss.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-26 (D1007): appended after 6368215.
   [
     "/management/investment-center",
@@ -303,6 +311,7 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.ledger", "shell.debtInvestment", "/debt-investment", false],
   ["shell.nav.ledger", "shell.fvociDebt", "/fvoci-debt", false],
   ["shell.nav.ledger", "shell.fairValueInvestment", "/fair-value-investment", false],
+  ["shell.nav.ledger", "shell.expectedCreditLoss", "/expected-credit-loss", false],
   // GL-COST-01 (D1049): appended after lease-liability.
   ["shell.nav.ledger", "shell.costingPostings", "/costing-postings", false],
   ["reports.group", "reports.trial", "/reports/trial", false],
