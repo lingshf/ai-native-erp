@@ -43,22 +43,26 @@ const confirmRate = (preview: TradeActionPreview) =>
     ? { rate: { validFrom: preview.fx.rate.validFrom, version: preview.fx.rate.version } }
     : {};
 
-/** Commands for the five adjustments of company AI, with their previews and confirmations. */
+type Service = Started["target"]["tradeDocs"];
+
+async function revisionOf(service: Service, itemId: string) {
+  const page = await service.openItems(tradeCompany, { limit: 500 });
+  const item = page.items.find((entry) => entry.itemId === itemId);
+  if (!item) throw new Error(`No open item ${itemId}`);
+  return item.revision;
+}
+
+const header = (date: string) => ({
+  company: tradeCompany,
+  actionId: randomUUID(),
+  accountingDate: date,
+  documentDate: date,
+  taxDate: date,
+});
+
+/** Previews, confirms and settles for company AI. */
 function actionSteps(started: Started) {
   const service = started.target.tradeDocs;
-  const revision = async (itemId: string) => {
-    const page = await service.openItems(tradeCompany, { limit: 500 });
-    const item = page.items.find((entry) => entry.itemId === itemId);
-    if (!item) throw new Error(`No open item ${itemId}`);
-    return item.revision;
-  };
-  const header = (date: string) => ({
-    company: tradeCompany,
-    actionId: randomUUID(),
-    accountingDate: date,
-    documentDate: date,
-    taxDate: date,
-  });
   async function confirmAction(command: TradeActionCommand) {
     const preview = await service.previewAction(command);
     const confirmation = { idempotencyKey: randomUUID(), confirmation: "POST" as const };
@@ -74,6 +78,21 @@ function actionSteps(started: Started) {
     confirmAction,
     previewActionOverHttp: (command: TradeActionCommand) =>
       posted(started, "/api/v1/trade/actions/preview", command),
+    ...actionCommands(service),
+    /** Confirms the marker customer's CNY receipt of `itemIds` in full; returns its payment id. */
+    async settleInFull(date: string, picks: readonly [string, number][]) {
+      const command = await started.markerCommand(date, picks);
+      await started.confirm(command);
+      return command.paymentId;
+    },
+    markerParty: invoiceMarkers.party,
+  };
+}
+
+/** Commands for the five adjustments of company AI, at the items' current revisions. */
+function actionCommands(service: Service) {
+  const revision = (itemId: string) => revisionOf(service, itemId);
+  return {
     advance: (date: string, side: TradeSide, party: string, currency: string, gross: number) =>
       ({
         ...header(date),
@@ -126,13 +145,6 @@ function actionSteps(started: Started) {
         reason: cancelReason,
       } as const satisfies TradeActionCommand;
     },
-    /** Confirms the marker customer's CNY receipt of `itemIds` in full; returns its payment id. */
-    async settleInFull(date: string, picks: readonly [string, number][]) {
-      const command = await started.markerCommand(date, picks);
-      await started.confirm(command);
-      return command.paymentId;
-    },
-    markerParty: invoiceMarkers.party,
   };
 }
 

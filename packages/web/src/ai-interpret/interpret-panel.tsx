@@ -91,10 +91,7 @@ export default function InterpretPanel({ target, teaching, language, close }: Pr
   );
 }
 
-/**
- * AI-23 (D1072 ③), AI-24 (D1079 ③): a settlement or adjustment preview that changed after it was
- * shown; other errors keep AiErrorBar.
- */
+/** AI-23/24 (D1072 ③, D1079 ③): a trade preview that changed after it was shown; others keep AiErrorBar. */
 function staleTradePreview(target: InterpretTarget, error: unknown): boolean {
   return (
     (target.scope.kind === "tradeSettlement" || target.scope.kind === "tradeAction") &&
