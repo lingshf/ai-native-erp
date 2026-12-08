@@ -8,7 +8,9 @@
 
 ## [0.33.0] - 2026-12-07
 
-> **状态：发布候选（RC），尚未打 tag。** tag 与 GitHub Release 须等 TL 授权。**tag 目标是 Demo 窗口 SHA `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（D1020）**，不是证据 PR 的合并提交；#754（AI-17）不属于本版本，计入 v0.34.0。RC 文档 PR 只改文档。日期是 RC 写成时 main 的日期，打 tag 时如有出入以 tag 为准。
+> **状态：已发布。** tag `v0.33.0` → `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（D1020），[GitHub Release](https://github.com/lingshf/ai-native-erp/releases/tag/v0.33.0)；#754（AI-17）不属于本版本，计入 v0.34.0。
+>
+> **版本差异（D483）**：[v0.32.0..v0.33.0](https://github.com/lingshf/ai-native-erp/compare/v0.32.0..v0.33.0)（两点）131 files changed, 6924 insertions(+), 523 deletions(-)；[v0.32.0...v0.33.0](https://github.com/lingshf/ai-native-erp/compare/v0.32.0...v0.33.0)（三点）131 files changed, 6924 insertions(+), 523 deletions(-)；合并基 `17e9df86a1e8c77a323c8c0d230118533d12edc5`（v0.32.0 的 tag 目标，两者相同）。
 >
 > **版本号**：minor（0.32.0 → 0.33.0）：Sprint S46 的两个用户可见功能（MA-13 投资中心业绩评价、订单 ✦ AI 解读）和一处命令行行为变化（storage-admin 固定堆上限）。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.32.0 的 tag 目标 `17e9df86a1e8c77a323c8c0d230118533d12edc5`。
 >
