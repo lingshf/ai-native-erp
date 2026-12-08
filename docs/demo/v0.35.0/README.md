@@ -66,6 +66,15 @@ git diff --name-only <窗口 SHA> <比较提交> -- . ":(exclude)docs" ":(exclud
 - 产品侧契约测试已由各产品 PR 更新；本计划不改产品代码，发现不一致只报告。
 - grep 原文在日期 PR 正文里附上。
 
+## FAMA-30 产品基线核对（窗口步骤，D1045；失败即停并报 TL，不自动走乙）
+
+窗口与日期 PR 之前必须出示下列输出，**任一不符都停手上报 TL**，不自动选择乙分支：
+
+1. 固定 #792 的实际 squash 提交：`gh pr view 792 --json mergeCommit --jq .mergeCommit.oid`，记 40 位 SHA（下称 S792）。
+2. 窗口 SHA 与 S792 之间无产品输入差异：`git diff --name-only <窗口 SHA> <S792> -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"` 输出为空。
+3. 产品范围仍恰为 FAMA-30 为止：`git diff --name-only 85c1529 <S792> -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"` 输出为空（#792 之前若有后续产品 PR 合入，这里会列出其文件）。
+4. 有输出就停：不要把后续产品改动混入 v0.35.0，也不要自动改打在窗口 SHA。
+
 ## 步骤
 
 1. RC 与本计划合并后，Demo 更新 PR 提交脚本与替身演练；冻结 `scripts/` 并记录 blob SHA；窗口 SHA = 其合并后的 main。
