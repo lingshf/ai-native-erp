@@ -86,6 +86,7 @@ export const costingZh = {
   "costing.reversal.confirm": "确认冲销",
   "costing.close": "关闭",
   "costing.explain": "解读",
+  "costing.explainRun": "解读这次结转",
   "costing.sourceType.processCosting": "分步法",
   "costing.role.conversion": "加工成本",
   "costing.processOrigin.finishedGoods": "产成品 = 所选方法的完工产品成本",

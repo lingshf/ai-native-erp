@@ -47,3 +47,4 @@ export type {
 export type { DebtInvestmentContext } from "./debt-investment.ts";
 export type { FvociDebtContext } from "./fvoci-debt.ts";
 export type { FairValueInvestmentContext } from "./fair-value-investment.ts";
+export type { CostingRunContext } from "./costing-run.ts";

@@ -1,4 +1,4 @@
-import type { MasterDataRepository } from "../master-data.ts";
+import type { CostingPostingScope } from "../costing-posting-repository.ts";
 import type {
   AiInterpretContext,
   AiInterpretRequest,
@@ -62,6 +62,7 @@ import { costingPostingScope } from "./costing-posting.ts";
 import { debtInvestmentScope } from "./debt-investment.ts";
 import { fvociDebtScope } from "./fvoci-debt.ts";
 import { fairValueInvestmentScope } from "./fair-value-investment.ts";
+import { costingRunScope } from "./costing-run.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -70,7 +71,7 @@ export interface ScopeEntry {
   accepts(input: AiInterpretRequest): boolean;
   /** AI-17 (D1012): `clock` is the service's; only scopes that need the business day read it. */
   read(
-    repo: MasterDataRepository,
+    repo: CostingPostingScope,
     input: AiInterpretRequest,
     clock?: InterpretClock,
   ): Promise<AiInterpretContext>;
@@ -202,4 +203,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   debtInvestment: debtInvestmentScope,
   fvociDebt: fvociDebtScope,
   fairValueInvestment: fairValueInvestmentScope,
+  costingRun: costingRunScope,
 };

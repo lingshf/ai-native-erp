@@ -13,7 +13,7 @@ import {
   type Account,
   type AiIntentContext,
 } from "@erp/core/domain";
-import type { MasterDataStore } from "./master-data.ts";
+import type { CostingPostingStore } from "./costing-posting-repository.ts";
 import type { JournalService, JournalTools } from "./journals.ts";
 import { AiFailure, callAi, checkedAiTimeout, type AiPort } from "./ai-call.ts";
 import { readIntentContext, readIntentProductTaxCodes } from "./ai-intent-context.ts";
@@ -72,10 +72,10 @@ export function checkedAiRequest(input: AiRequest): void {
 }
 const systemClock: InterpretClock = { now: () => new Date().toISOString() };
 export class AiContextService {
-  private readonly store: MasterDataStore;
+  private readonly store: CostingPostingStore;
   private readonly clock: InterpretClock;
   /** AI-17 (D1012): `clock` dates the interpretations that need the business day. */
-  constructor(store: MasterDataStore, clock: InterpretClock = systemClock) {
+  constructor(store: CostingPostingStore, clock: InterpretClock = systemClock) {
     this.store = store;
     this.clock = clock;
   }

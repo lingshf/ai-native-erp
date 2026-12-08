@@ -89,6 +89,7 @@ export const costingEn = {
   "costing.reversal.confirm": "Confirm reversal",
   "costing.close": "Close",
   "costing.explain": "Explain",
+  "costing.explainRun": "Explain this posting",
   "costing.sourceType.processCosting": "Process costing",
   "costing.role.conversion": "Conversion cost",
   "costing.processOrigin.finishedGoods":

@@ -10,7 +10,6 @@ import {
   costingReversalKey,
   costingRunId,
   MasterDataService,
-  PeriodCloseService,
 } from "@erp/core/application";
 import type {
   CostingAccounts,
@@ -28,6 +27,7 @@ import { createSqliteStorage } from "../../src/storage/index.ts";
 import type { Call } from "./fx-worker-api.ts";
 import type { InventoryTestLedger } from "./inventory-ledger.ts";
 import { withReadonly } from "./trade-ledger.ts";
+import { changeCostingAccount, closeCostingPeriod } from "./costing-ledger-changes.ts";
 
 export const costingCompanies = ["A", "B"] as const;
 export const costingAccounts: CostingAccounts = {
@@ -196,25 +196,10 @@ export async function expectCostingJournal(
 export function costingLedgerSteps(env: InventoryTestLedger) {
   const master = () => new MasterDataService(env.store);
   const service = () => new CostingPostingService(env.store, env.ledger.journals, journalTools);
-  async function changeAccount(company: string, code: string, patch: Partial<AccountInput>) {
-    const { builtin: _, revision, ...account } = await master().account(company, code);
-    await master().saveAccount(company, { ...account, ...patch }, revision);
-  }
-  /** Closes every month of 2026 up to and including `month`, in order. */
-  async function closePeriod(company: string, month: string) {
-    const closing = new PeriodCloseService(env.store, journalTools);
-    const periods = await master().periods(company, { limit: 12 });
-    for (const period of periods.items.filter((item) => item.month <= month)) {
-      const command = {
-        company,
-        month: period.month,
-        revision: period.revision,
-        commandId: journalTools.id(),
-      };
-      const { fingerprint } = await closing.preview(command);
-      await closing.confirm({ ...command, fingerprint, confirmation: "CLOSE" });
-    }
-  }
+  const changeAccount = (company: string, code: string, patch: Partial<AccountInput>) =>
+    changeCostingAccount(env.store, company, code, patch);
+  const closePeriod = (company: string, month: string) =>
+    closeCostingPeriod(env.store, company, month);
   async function postInProcess(company: string, request: CostingPostingRequest) {
     const shown = await service().preview(company, request);
     if (shown.status !== "ok") throw new Error(JSON.stringify(shown));

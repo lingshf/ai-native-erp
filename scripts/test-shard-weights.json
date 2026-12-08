@@ -583,5 +583,9 @@
   "packages/infra/test/http/ai-interpret-costing-posting-activity.test.ts": 3000,
   "packages/infra/test/scenarios/ma7-activity-costing-posting.test.ts": 2000,
   "packages/web/test/costing-posting-activity.test.tsx": 500,
-  "packages/infra/test/http/costing-posting-activity-gui.slow.test.ts": 9000
+  "packages/infra/test/http/costing-posting-activity-gui.slow.test.ts": 9000,
+  "packages/infra/test/demo-ai-costing-run.test.ts": 200,
+  "packages/infra/test/http/ai-interpret-costing-run.test.ts": 3000,
+  "packages/infra/test/http/ai-interpret-costing-run-history.test.ts": 4000,
+  "packages/web/test/costing-run-interpret.test.tsx": 1500
 }

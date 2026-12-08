@@ -35,6 +35,7 @@ import { demoCostingPosting } from "./demo-ai-costing-posting.ts";
 import { demoDebtInvestment } from "./demo-ai-debt-investment.ts";
 import { demoFvociDebt } from "./demo-ai-fvoci-debt.ts";
 import { demoFairValueInvestment } from "./demo-ai-fair-value-investment.ts";
+import { demoCostingRun } from "./demo-ai-costing-run.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
 import { demoSegment } from "./demo-ai-segment.ts";
@@ -115,6 +116,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "debtInvestment") return demoDebtInvestment(context);
   if (context.scope === "fvociDebt") return demoFvociDebt(context);
   if (context.scope === "fairValueInvestment") return demoFairValueInvestment(context);
+  if (context.scope === "costingRun") return demoCostingRun(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (
     (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoInsight

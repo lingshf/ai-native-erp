@@ -11,7 +11,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
-import { readInterpretContext } from "@erp/core/application";
+import { type CostingPostingScope, readInterpretContext } from "@erp/core/application";
 import { createMasterDataStore } from "../src/storage/master-data.ts";
 import { tradeOrderListSummaryStatement } from "../src/storage/trade-order-list-summary.ts";
 import { SqliteExecutor } from "../src/workers/executor.ts";
@@ -32,7 +32,9 @@ async function checkConstants(filename: string) {
   const store = createMasterDataStore({ filename, readonly: true });
   try {
     for (const { name, filter } of scenarios) {
-      const context = await store.read((repo) => readInterpretContext(repo, request(filter)));
+      const context = await store.read((repo: CostingPostingScope) =>
+        readInterpretContext(repo, request(filter)),
+      );
       assert.deepEqual(context, expectedContext(filter), name);
     }
   } finally {

@@ -162,7 +162,7 @@ v0.36.0（GL-COST-01，D1049–D1051）新增，入口是侧栏“总账与结�
 - **重复与幂等**：同一批次、同一期间用**相同内容**再次过账，返回原凭证，不重复记账；**内容不同**则提示“该批次本期已过账且内容不同，请换一个批次号”。预览后数据已变化时提示重新预览。
 - **详情**：点列表中的一行，看输入、科目、凭证行和关联凭证（过账凭证；冲销后还有冲销凭证）；凭证号可打开既有凭证详情，凭证里的来源模块是 `JOBCOST`。
 - **冲销**：详情页“冲销”，选冲销记账日期，先预览再“确认冲销”。生成借贷互换的冲销凭证；运行记录不删除，状态变“已冲销”。冲销后同一批次、同一期间要重新过账，须换批次号。已冲销的运行不能再冲销。
-- **AI**：“预览”块标题行有“解读”（✦）（范围 `costingPosting`），见 [AI 助手](ai.md)。过账后的凭证沿用凭证详情上既有的 ✦ 解读（`journalEntry`）。
+- **AI**：“预览”块标题行有“解读”（✦）（范围 `costingPosting`），见 [AI 助手](ai.md)。过账后的凭证沿用凭证详情上既有的 ✦ 解读（`journalEntry`）。运行详情标题旁有“✦ 解读这次结转”（范围 `costingRun`，AI-22）：三种来源都有，已冲销的运行也可解读，之后停用科目或结账也不影响。
 - **升级**：本功能带来数据库迁移 036（新增三张只增不改的表），旧账套须先备份再显式 `migrate`；迁移只向前，回滚靠升级前的 035 快照，步骤见[迁移手册第 10 节“升级后回滚”](../migration-runbook.md)与 `packages/infra/README.md`。
 - **范围**：目前来源类型只有分批法；不改分批法计算器页；控制科目一律不能选。
 - 来源：`core/src/application/costing-posting*.ts`；`infra/src/http/costing-posting.ts`；`infra/migrations/sqlite/036-costing-postings.sql`；`web/src/CostingPostings.tsx`；`web/src/costing-posting/costing-labels.ts`；任务书 `design/tasks/GL-COST-01-job-costing-posting.md`。

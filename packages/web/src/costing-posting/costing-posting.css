@@ -4,3 +4,8 @@
 .costing-lines td:not(.num) {
   white-space: normal;
 }
+/* AI-22: as on the calculator page (job-costing.css), the run detail's frames hold the tables'
+ * absolutely placed hidden texts inside their scroll area, so they cannot widen the page at 390 px. */
+.costing-run .grid-wrap {
+  position: relative;
+}
