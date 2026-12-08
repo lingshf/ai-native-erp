@@ -168,6 +168,38 @@ export function checkedListFilters(query: TradeInvoiceListFilter): void {
   if (query.from !== undefined && query.to !== undefined && query.from > query.to)
     tradeDocumentError("to", "shape");
 }
+/** AI-19 (D1026): the order list's applied filters without paging. */
+export type TradeOrderListFilter = Omit<TradeOrderListQuery, keyof PageQuery>;
+/**
+ * AI-19 (D1026): one side × currency group of the order list under a filter, in minor units.
+ * The three invoicing counts add up to `orderCount` and their gross amounts to `grossMinor`.
+ * Amounts are exact bigints end to end (a sum may pass 2^53); only counts are numbers.
+ */
+export interface TradeOrderListSummaryRow {
+  readonly side: TradeSide;
+  readonly currency: string;
+  readonly orderCount: number;
+  readonly aiFilledCount: number;
+  readonly lineCount: number;
+  readonly netMinor: bigint;
+  readonly taxMinor: bigint;
+  readonly grossMinor: bigint;
+  readonly noneCount: number;
+  readonly partialCount: number;
+  readonly fullCount: number;
+  readonly noneGrossMinor: bigint;
+  readonly partialGrossMinor: bigint;
+  readonly fullGrossMinor: bigint;
+}
+/** TORD-05 / TORD-06, reused by AI-19 `tradeOrderList`: the list filters plus the stored status. */
+export function checkedOrderListFilters(filter: TradeOrderListFilter): void {
+  checkedListFilters(filter);
+  if (
+    filter.invoicing !== undefined &&
+    !(tradeOrderInvoicingStatuses as readonly string[]).includes(filter.invoicing)
+  )
+    tradeDocumentError("invoicing", "shape");
+}
 function checkedOrderDay(day: string, path: string): void {
   const time = Date.parse(`${day}T00:00:00.000Z`);
   if (
@@ -250,6 +282,14 @@ export interface TradeDocumentRepository {
     filter: TradeInvoiceListFilter,
     day: string,
   ): Promise<readonly TradeInvoiceListSummaryRow[]>;
+  /**
+   * AI-19 (D1026): one SQL statement grouping the list's orders under `filter` by side and
+   * currency, with the stored invoicing status split.
+   */
+  tradeOrderListSummary(
+    company: string,
+    filter: TradeOrderListFilter,
+  ): Promise<readonly TradeOrderListSummaryRow[]>;
   openItem(company: string, itemId: string): Promise<OpenItem | null>;
   /**
    * FX-14 (D895): the immutable kind and side of these items in one query; only for filling the
@@ -1222,12 +1262,7 @@ export class TradeDocumentService {
     checkedCode(company);
     checkedPage(query);
     if (query.cursor !== undefined) checkedCode(query.cursor);
-    checkedListFilters(query);
-    if (
-      query.invoicing !== undefined &&
-      !(tradeOrderInvoicingStatuses as readonly string[]).includes(query.invoicing)
-    )
-      tradeDocumentError("invoicing", "shape");
+    checkedOrderListFilters(query);
     return this.store.read(async (repo) => {
       required(await repo.company(company));
       return repo.tradeOrderPage(company, query);

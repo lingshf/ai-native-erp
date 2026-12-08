@@ -51,7 +51,7 @@ GROUP BY side,currency ORDER BY side,currency`;
 }
 
 /** A summed amount kept exact: the production connection answers bigint, never cut to number. */
-function exactMinor(value: unknown): bigint {
+export function exactMinor(value: unknown): bigint {
   if (typeof value === "bigint") return value;
   if (typeof value === "number" && Number.isSafeInteger(value)) return BigInt(value);
   throw new StorageError("STORAGE_FAILURE");

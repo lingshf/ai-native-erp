@@ -114,6 +114,15 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     from: z.string().max(10).optional(),
     to: z.string().max(10).optional(),
   }),
+  // AI-19 (D1026): light; contracts/ai-interpret-request.ts holds the list's filter rules.
+  z.strictObject({
+    kind: z.literal("tradeOrderList"),
+    party: z.string().max(60).optional(),
+    side: z.enum(["AP", "AR"]).optional(),
+    from: z.string().max(10).optional(),
+    to: z.string().max(10).optional(),
+    invoicing: z.enum(["none", "partial", "full"]).optional(),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

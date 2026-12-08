@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import { label, type Preferences } from "../ui/index.ts";
 import { orderFilterKeys, type OrderFilter } from "../trade-order-link.ts";
@@ -9,11 +10,14 @@ import { OrderFilterBar } from "./order-list-filter.tsx";
 import { OrderTable } from "./order-list-table.tsx";
 import { useOrderFilters, useOrderRows } from "./use-order-list.ts";
 
+const OrderListInterpretButton = lazy(() => import("./order-list-interpret-button.tsx"));
+
 export { restartOrderList } from "./use-order-list.ts";
 
 export function OrderList({
   company,
   language,
+  teaching,
   money,
   t,
   params,
@@ -22,6 +26,7 @@ export function OrderList({
 }: {
   company: CompanyDto;
   language: Preferences["language"];
+  teaching: boolean;
   money: CompanyMoney;
   t: T;
   params: URLSearchParams;
@@ -37,6 +42,16 @@ export function OrderList({
   const filtered = orderFilterKeys.some((key) => filters.applied[key]);
   return (
     <FastTab id="tord-list" title={t("tord.list")}>
+      <div className="toolbar-row" style={{ justifyContent: "flex-end" }}>
+        <Suspense fallback={null}>
+          <OrderListInterpretButton
+            company={company.code}
+            filter={filters.applied}
+            teaching={teaching}
+            language={language}
+          />
+        </Suspense>
+      </div>
       {filters.broken && <OrderLinkWarning t={t} onClear={filters.clear} />}
       <OrderFilterBar t={t} filters={filters} />
       {page.isPending && <p role="status">{label(language, "master.loading")}</p>}

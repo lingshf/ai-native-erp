@@ -560,10 +560,13 @@ describe("trade orders", () => {
     render(<App />);
     const table = await listTable();
     await within(table).findByRole("button", { name: "PO-1" });
+    // AI-19 (D1026): the lazily loaded ✦ list button is the content's first row.
+    const interpret = await screen.findByRole("button", { name: "✦ AI 解读当前列表" });
     const body = document.getElementById("tord-list-body") as HTMLElement;
     const focusable = [...body.querySelectorAll<HTMLElement>("input, select, button")];
     expect(focusable.every((element) => element.tabIndex === 0)).toBe(true);
     expect(focusable.map((element) => element.id || element.textContent)).toEqual([
+      interpret.textContent,
       "tord-filter-party",
       "tord-filter-side",
       "tord-filter-invoicing",

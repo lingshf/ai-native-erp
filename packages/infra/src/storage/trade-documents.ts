@@ -11,6 +11,7 @@ import { openItemQueries } from "./trade-document-open-items.ts";
 import { tradeOrderQueries, tradeOrderRecords } from "./trade-document-orders.ts";
 import { openItemSettlements, tradePaymentRecords } from "./trade-document-settlements.ts";
 import { tradeInvoiceListSummaries } from "./trade-invoice-list-summary.ts";
+import { tradeOrderListSummaries } from "./trade-order-list-summary.ts";
 import type { Connection } from "./types.ts";
 
 export { tradeOrderPageSql, tradeOrderPageStatement } from "./trade-document-order-page.ts";
@@ -37,5 +38,6 @@ export function tradeDocumentRepository(db: Connection): TradeDocumentRepository
     ...tradeInvoiceRecords(db),
     ...openItemQueries(db),
     ...tradeInvoiceListSummaries(db),
+    ...tradeOrderListSummaries(db),
   };
 }

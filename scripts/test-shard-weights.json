@@ -483,5 +483,11 @@
   "packages/infra/test/http/ai-interpret-trade-invoice-list.test.ts": 2254,
   "packages/infra/test/http/ai-interpret-trade-invoice-list-limits.test.ts": 2729,
   "packages/infra/test/http/trade-invoice-list-interpret-gui.slow.test.ts": 8185,
-  "packages/web/test/trade-invoice-list-interpret.test.tsx": 1915
+  "packages/web/test/trade-invoice-list-interpret.test.tsx": 1915,
+  "packages/infra/test/application/ai-interpret-trade-order-list-reads.test.ts": 4404,
+  "packages/infra/test/demo-ai-trade-order-list.test.ts": 8,
+  "packages/infra/test/http/ai-interpret-trade-order-list-limits.test.ts": 2729,
+  "packages/infra/test/http/ai-interpret-trade-order-list.test.ts": 2254,
+  "packages/infra/test/http/trade-order-list-interpret-gui.slow.test.ts": 8185,
+  "packages/web/test/trade-order-list-interpret.test.tsx": 1915
 }

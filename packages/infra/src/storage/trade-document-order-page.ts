@@ -26,7 +26,7 @@ export const tradeOrderPageSql = `${tradeOrderPageSelect(`trade_orders o${joinSt
 // TORD-06: every variant reads the stored status. An invoicing filter without a party drives the
 // page from trade_order_invoicing_status (company_id, status, order_id), also already in order_id
 // order; otherwise the status is joined on its primary key and filtered row by row.
-function tradeOrderPageFrom(query: TradeOrderListQuery): {
+function tradeOrderPageFrom(query: Pick<TradeOrderListQuery, "invoicing" | "party">): {
   readonly from: string;
   readonly driver: PageDriver;
 } {
@@ -36,11 +36,17 @@ function tradeOrderPageFrom(query: TradeOrderListQuery): {
     query.party === undefined ? "trade_orders o" : "trade_orders o INDEXED BY trade_orders_party";
   return { from: orders + joinStatus, driver: "o" };
 }
-export function tradeOrderPageStatement(
+type Statement = { readonly sql: string; readonly values: readonly (string | number)[] };
+/**
+ * The page's rows under `filter` before grouping: one row per order line. The page always passes a
+ * cursor (`""` for the first page); AI-19 (D1026) passes none so its summary sees every order.
+ */
+function tradeOrderFilteredRows(
   company: string,
-  query: TradeOrderListQuery,
-): { readonly sql: string; readonly values: readonly (string | number)[] } {
-  const { from, driver } = tradeOrderPageFrom(query);
+  filter: Omit<TradeOrderListQuery, "cursor" | "limit">,
+  cursor: string | undefined,
+): Statement & { readonly driver: PageDriver } {
+  const { from, driver } = tradeOrderPageFrom(filter);
   let sql = tradeOrderPageSelect(from, driver);
   const values: (string | number)[] = [company];
   const add = (fragment: string, value: string | undefined) => {
@@ -48,12 +54,26 @@ export function tradeOrderPageStatement(
     sql += fragment;
     values.push(value);
   };
-  add(" AND s.status=?", query.invoicing);
-  add(" AND o.party_id=?", query.party);
-  add(` AND ${driver}.order_id>?`, query.cursor ?? "");
-  add(" AND o.side=?", query.side);
-  add(" AND o.order_date>=?", query.from);
-  add(" AND o.order_date<=?", query.to);
-  values.push(query.limit + 1);
-  return { sql: sql + tradeOrderPageOrder(driver), values };
+  add(" AND s.status=?", filter.invoicing);
+  add(" AND o.party_id=?", filter.party);
+  add(` AND ${driver}.order_id>?`, cursor);
+  add(" AND o.side=?", filter.side);
+  add(" AND o.order_date>=?", filter.from);
+  add(" AND o.order_date<=?", filter.to);
+  return { sql, values, driver };
+}
+/** AI-19 (D1026): one row per order under `filter`, in no particular order and without a limit. */
+export function tradeOrderGroupedRows(
+  company: string,
+  filter: Omit<TradeOrderListQuery, "cursor" | "limit">,
+): Statement {
+  const rows = tradeOrderFilteredRows(company, filter, undefined);
+  return { sql: `${rows.sql} GROUP BY ${rows.driver}.order_id`, values: rows.values };
+}
+export function tradeOrderPageStatement(company: string, query: TradeOrderListQuery): Statement {
+  const rows = tradeOrderFilteredRows(company, query, query.cursor ?? "");
+  return {
+    sql: rows.sql + tradeOrderPageOrder(rows.driver),
+    values: [...rows.values, query.limit + 1],
+  };
 }

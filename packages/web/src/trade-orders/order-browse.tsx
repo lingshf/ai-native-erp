@@ -35,6 +35,7 @@ export function OrderBrowse(props: OrderBrowseProps) {
       <OrderList
         company={view.company}
         language={view.language}
+        teaching={view.teaching}
         money={view.money}
         t={view.t}
         params={params}

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { AiInterpretContext } from "@erp/core/application";
+import type { AiInterpretContext, InterpretClock } from "@erp/core/application";
 import { TradeMasterService } from "@erp/core/application";
 import type { TradeOrderCommand, TradeWrite } from "@erp/core/domain";
 import Database from "better-sqlite3";
@@ -157,10 +157,10 @@ export function tradeOrderInterpretHarness() {
     tracking?.stop();
     fixture = tracking = undefined;
   });
-  return async function start(mode: keyof typeof modes = "demo") {
+  return async function start(mode: keyof typeof modes = "demo", clock?: InterpretClock) {
     tracking = trackSqliteConnections();
     const adapter = modes[mode]();
-    fixture = await aiHttpFixture(adapter.port, adapter.provider);
+    fixture = await aiHttpFixture(adapter.port, adapter.provider, clock);
     const post = await seedTrade(fixture);
     const trade = new TradeMasterService(fixture.store);
     for (const write of masters(tradeCompany)) await trade.save(write);
