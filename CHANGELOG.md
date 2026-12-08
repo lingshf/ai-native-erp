@@ -6,9 +6,76 @@
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-07
+
+> **状态：发布候选（RC），尚未打 tag。** tag 与 GitHub Release 须等 TL 授权。打 tag 的目标由 TL 按 D21 在 Demo 证据 PR 合并后确定；RC 文档 PR 只改文档。日期是 RC 写成时 main 的日期，打 tag 时如有出入以 tag 为准。
+>
+> **版本号**：minor（0.32.0 → 0.33.0）：Sprint S46 的两个用户可见功能（MA-13 投资中心业绩评价、订单 ✦ AI 解读）和一处命令行行为变化（storage-admin 固定堆上限）。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.32.0 的 tag 目标 `17e9df86a1e8c77a323c8c0d230118533d12edc5`。
+>
+> **产品代码范围终点**：[#747](https://github.com/lingshf/ai-native-erp/pull/747)（AI-16）的 squash 提交 `f4648d11082c708c807c015730a5dd69c75ad570`，main 上该提交的 push Full 为绿（run [47975582616](https://github.com/lingshf/ai-native-erp/actions/runs/47975582616)，12/12 job success）。S46 的三项（IMPORT-RSS-01 是 S46 第 0 项）均已合并。终点之后到打 tag 前，main 上只允许文档提交；用 `git log f4648d11082c708c807c015730a5dd69c75ad570..<tag 目标> -- packages` 核对，若有输出须在 Release 说明里列出例外。
+>
+> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status v0.32.0 f4648d1 -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package-lock.json` 无改动；`packages/core/package.json` 只增加 2 个 `exports` 子路径（`./contracts/investment-center`、`./contracts/trade-order-remaining`）。已 migrate 到 035 的账套无需操作。
+
+### Added（用户可见）
+
+- **投资中心业绩评价：投资报酬率与剩余收益（MA-13）**（FAMA-26，D1007，[#749](https://github.com/lingshf/ai-native-erp/pull/749)、[#750](https://github.com/lingshf/ai-native-erp/pull/750)）：侧栏“管理会计”组新增 `#/management/investment-center`（该组现有 13 个链接）。输入投资中心的销售收入、营业利润（亏损填负数）、平均经营资产、要求的最低报酬率，另有可选的新项目（投资额、项目营业利润；两项要么都填要么都空，否则报“项目输入不完整”）。没有“计算”按钮，结果随输入更新；**只计算，不读账，不生成凭证**。结果表“现状、项目、接受后与变化”给出销售利润率、资产周转率、营业利润、平均资产、投资报酬率（ROI）、要求报酬、剩余收益；只有 ROI（带符号的百分点）和剩余收益显示变化。两种决策（“按投资报酬率”“按剩余收益”）各用文字加图标显示，并仅在两个决定不同时显示一行“目标不一致”提示（⚠；没有填项目时不出项目决策）：项目回报率不低于要求（含等于）但低于中心现有 ROI（ROI 拒绝、剩余收益接受；等于要求时仍须低于现有 ROI），或低于要求但不低于现有 ROI（反向）。决策用未舍入值判断：接受后 ROI ≥ 现有 ROI 即接受（相等接受）；项目剩余收益 ≥ 0 即接受（0 接受）。显示取最接近的两位小数、恰好一半时远离 0，页面不要求你用显示值手算；舍入后相等而未舍入不等时，页面另加括号说明。样例 MA-13：中心销售收入 2,000,000.00、营业利润 200,000.00、平均资产 1,000,000.00、要求 15.00 %；项目投资 300,000.00、营业利润 54,000.00。现状 ROI 20.00 %；项目 ROI 18.00 %、剩余收益 9,000.00；接受后 ROI 19.54 %（−0.46）、剩余收益 59,000.00（+9,000.00）。按 ROI 拒绝、按剩余收益接受，目标不一致。
+- **投资中心的 ✦ AI 解读**（FAMA-26，D1007，#749）：结果标题旁“让 AI 解读这次业绩评价”。范围 `investmentCenter`，只读：浏览器只发送输入，服务端用同一核心函数重算，多余字段返回 400；输入有错时按钮禁用并说明原因。演示 AI 引用现状 ROI、项目剩余收益、接受后 ROI，并说明“按 ROI 拒绝、按剩余收益接受”这一目标不一致；教学模式打开时再讲投资中心、ROI = 销售利润率 × 资产周转率（与 FA-5 杜邦分解相呼应）、剩余收益和只看比率的局限。
+- **订单的 ✦ AI 解读**（AI-16，D1008、D1010，[#747](https://github.com/lingshf/ai-native-erp/pull/747)）：订单详情顶部新增“✦ AI 解读这张订单 / ✦ Interpret this order”，出现在“查询订单”结果和保存后的“已保存订单”两处；**只读，不开票、不改订单**。新范围 `tradeOrder`（`orderId`）：服务端读取订单，只发送白名单：方向（采购 / 销售）、币种、订单日期、价格含税、舍入方式、是否 AI 填入、净额 / 税额 / 价税合计、开票状态（未开票 / 部分 / 已开完）、行数，以及至多 10 行的行号、数量、单价、折扣 %、净额、税额、价税合计、已开票数量（已扣贷项）、已贷项数量、未开票数量；超出 10 行时带“省略行数”。**不发送订单号、伙伴、商品、税码、行 id、命令哈希、记录时间，也不发送发票与贷项的号码或 id**；未知订单或其他公司的订单返回 404。演示 AI 说明方向、价税合计、开票状态与各行未开票数量（如“第 1 行未开票 6；第 2 行未开票 5”），有贷项时提到贷项，超出 10 行时写“另有 N 行见页面表格”；教学模式打开时再解释订单本身不过账、开票才确认应收 / 应付与收入 / 存货、部分开票、含税与不含税价格。Esc 只关面板，焦点回到 ✦。按钮懒加载，首屏不变。
+- **教学样例目录 22 → 23 行**：新增 MA-13，计算器样例，不占公司，一键生成仍是 3 家公司；“打开”预填计算器（`?sample=MA-13`，读取一次后从地址里去掉），页面上也有“载入教学样例 MA-13”按钮。
+- **AI 解读范围总数 28 → 30**：新增 `investmentCenter`（计算器范围）与 `tradeOrder`（对象范围）。演示 AI 是脚本输出，不是模型。
+- **storage-admin 固定堆上限**（IMPORT-RSS-01，D1002–D1004，[#743](https://github.com/lingshf/ai-native-erp/pull/743)）：命令行 `node scripts/storage-admin.mjs` 启动后自行重启一次，附加 `--max-old-space-size=1024`（1 GiB 老生代上限），调用者的参数与 `NODE_OPTIONS` 保持原样；实际堆上限与固定值不符时向 stderr 输出警告，退出码或信号照原样转发。旧账导入最后一个“交易核对”阶段的分页由 5000 改为默认的 1000。10 次 bench 峰值 375.5–394.1 MiB，低于 512 MiB 硬门。导入需要的堆超过固定值时进程以 V8 内存不足退出，可按迁移手册继续（见 [migration-runbook](docs/migration-runbook.md) §9）。更大账套所需的堆没有测过。
+
+### Changed
+
+- **CHECK-BOUND-01**（D1009，[#745](https://github.com/lingshf/ai-native-erp/pull/745)）：边界检查的数据拆到 `scripts/check-boundaries-data.mjs`，`check-boundaries.mjs` 由 277 行缩到 168 行。仅内部，无用户可见变化。
+- **`orderLineRemaining`**（AI-16，#747）：订单行“未开票数量 = 数量 − 已开票数量”改为核心里的一个纯函数（`contracts/trade-order-remaining`），解读范围用 `orderLineRemaining`，订单页的开票数量显示用同源的 `orderLineRemainingMicros`；存储层复用的是同一文件里的 `tradeOrderInvoicingStatus`（开票状态），不是未开票数量函数；界面数字不变。订单解读的仓储读取次数与行数无关（测试断言；D1014）：本位币订单共 4 次（订单与已开票数量各 1 次，加公司、AI 来源 2 次固定元数据点查），外币订单共 5 次（另加 1 次币种点查）。
+
+### Fixed
+
+- 本版没有单独的缺陷修复条目。[#750](https://github.com/lingshf/ai-native-erp/pull/750) 只让 FAMA-09 慢速 GUI 用例按 23 个样例断言并覆盖 MA-13（仅测试）。
+
+### 已知限制
+
+- **订单以外的单据没有 ✦ 解读**：报价与发票列表仍没有“让 AI 解读”（AI-17 报价解读是 S47 候选，未实现，不在本版）。
+- **storage-admin 堆上限**：1 GiB 是按现有基准账套定的，没有测过更大的账套；超出时 V8 内存不足退出，可断点续做，见迁移手册。
+- **R3-CHROME-CLOSE-01（D998）**：满负载下 Windows 上 Chrome 关闭慢，`r3-dialogs` 的 `afterAll` 可能超时；按环境性问题记录，只影响测试。
+- **Trade* 页面没有覆盖“公司不在已加载页”的提示**（沿用）。
+- **MA-3 样例测试在高负载下可能仍然偏慢**（沿用）。
+- **MA-13 的 ROI 与剩余收益可能给出相反结论**：这是教学内容（目标不一致），不是缺陷；页面有提示。
+
+### 破坏性变化 / 升级影响（面向调用方）
+
+本版**包含不兼容变更**（0.x 阶段 minor 可以，SemVer §4）。
+
+- **`demo-textbook`**（#749）：路由枚举新增 `/management/investment-center`，目录由 22 行增至 23 行。按旧路由枚举严格解析响应的客户端会解析失败；假定固定 22 项的调用方（含契约测试）须更新。
+- **`ai-interpret`**：请求联合类型新增两个成员：`investmentCenter`（`inputs`）与 `tradeOrder`（`orderId`）。既有合法请求与响应形状不变；新请求多余字段返回 400。
+- **包导出**：`@erp/core` 新增 2 个子路径（见上）。
+- **命令行**：`storage-admin` 会再启动一个子进程；依赖进程树或信号的外部脚本需知悉（退出码与信号照旧转发）。
+- **没有数据库迁移，没有依赖变化**，已有账套无需操作。
+
+### 测量（取自各 PR 正文，发布准备时没有重新测量；不同 base 的数字不可相加）
+
+masked gzip-9；“预算”是 PR 正文所写限额，不是本版新承诺。
+
+| 项 | 数字 | 预算 | 来源 PR / 平台 |
+| --- | --- | --- | --- |
+| 首屏 | 基线 153,549 B（v0.32.0 终点，#743 的 run 47966044523 实测） | S46 累计上限 153,699 B | #743 |
+| 首屏 | +123 B（153,549 → 153,672） | ≤ +150 B | #749（MA-13），run 47972345798 |
+| 首屏 | ±0（153,672） | ±0；累计 ≤ 153,699 B | #747（AI-16），run 47974863668，与 #749 之后基线 run 47974387372 数字相同 |
+| 订单解读 bench | p95 约 11 ms | ≤ 1,000 ms | #747 / #748 |
+| storage-admin 导入峰值 | 375.5–394.1 MiB（10 次） | ≤ 512 MiB 硬门 | #743 |
+
+累计：首屏自 v0.32.0 的 153,549 B 到 153,672 B 共 +123 B，在 S46 上限之内。
+
+### Docs / Design
+
+- S46 任务书、S45 评审与回顾、S47 候选与 AI-17 任务书、决策 D1003–D1014（[S45](design/tasks/S45.md)、[S46](design/tasks/S46.md)、[#742](https://github.com/lingshf/ai-native-erp/pull/742)、[#744](https://github.com/lingshf/ai-native-erp/pull/744)、[#746](https://github.com/lingshf/ai-native-erp/pull/746)、[#748](https://github.com/lingshf/ai-native-erp/pull/748)）。
+- 新增界面流程图：[investment-center-flow](docs/flows/investment-center-flow.md)、[order-interpret-flow](docs/flows/order-interpret-flow.md)；[ai-flow](docs/flows/ai-flow.md)、[teaching-samples-flow](docs/flows/teaching-samples-flow.md) 更新。用户文档：[管理会计](docs/user/management-accounting.md)（MA-13）、[贸易](docs/user/trade.md)（订单解读）、[AI 功能](docs/user/ai.md)、[界面指南](docs/user/ui-guide.md)。
+- 发布说明：[v0.33.0-release-notes](docs/release/v0.33.0-release-notes.md)。Demo 计划见 `docs/demo/v0.33.0/`；Demo 证据在实跑后另开 PR。
+
 ## [0.32.0] - 2026-12-07
 
-> **状态：发布候选（RC），尚未打 tag。** tag 与 GitHub Release 须等 TL 授权。打 tag 的目标由 TL 按 D21 在 Demo 证据 PR 合并后确定；RC 文档 PR 只改文档。
+> **已发布**：tag `v0.32.0`（轻量 tag）打在 `17e9df86a1e8c77a323c8c0d230118533d12edc5`（[#741](https://github.com/lingshf/ai-native-erp/pull/741)，Demo 证据 PR 的 squash 提交，按 D21）。从 Demo 窗口 SHA `d0141806` 到该提交，`packages` 下没有改动。
 >
 > **版本号**：minor（0.31.0 → 0.32.0）：Sprint S44 与 S45 的新功能（FA-9、MA-11、MA-12、FA-10 四个教学计算器，凭证与库存明细的 ✦ AI 解读，侧栏“管理会计”组，应用栏不折行）。**含面向调用方的不兼容变更**（见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.31.0 的 tag 目标 `a41b313c20471277fdc61266ec41bb8cad4deb24`（tag 对象 `96c2bd3e4f062f3b8cf4453facfda9c8f7b1b3bc`）。
 >
@@ -1375,7 +1442,9 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/lingshf/ai-native-erp/compare/v0.32.0...v0.33.0
+[0.32.0]: https://github.com/lingshf/ai-native-erp/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/lingshf/ai-native-erp/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/lingshf/ai-native-erp/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/lingshf/ai-native-erp/compare/v0.28.0...v0.29.0

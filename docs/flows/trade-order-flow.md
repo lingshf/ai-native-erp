@@ -4,6 +4,8 @@
 
 v0.24.0 起商品建议含库存商品（TORD-09）：保存不检查库存，开票过账才按[库存规则](inventory-flow.md)校验；v0.23.0 及更早只列费用或服务商品。
 
+v0.33.0 起订单详情顶部有 ✦ AI 解读按钮，见[订单解读流程](order-interpret-flow.md)。
+
 v0.8.0 起订单详情有已开票 / 未开票数量和“开票”入口，见[从订单开票流程](invoice-from-order-flow.md)；v0.9.0 起订单列表有“开票状态”列并支持 `?company=&order=` 深链接，见[订单与发票互相追溯流程](order-invoice-trace-flow.md)。
 
 ## 总图：列表、预览、保存、查询
