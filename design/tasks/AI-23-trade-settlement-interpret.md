@@ -27,7 +27,7 @@
 
 - 请求 `{ kind: "tradeSettlement", command, fingerprint }`，与其他解读请求一样带 `company`、`month`、`teaching`、`language`。`command` 按 `tradeSettlementCommandSchema` 严格解析，`fingerprint` 按 64 位十六进制校验；`command.company` ≠ 请求的 `company`，或 `month` ≠ `command.accountingDate` 的月份 → 400。
 - 服务端用同一 `command` 调用 `previewSettlement` 重算：
-  - 预览本身报错（未结项已变化、金额超出等）→ 沿用预览接口的同一状态码与错误码；
+  - 预览本身报错（未结项已变化、金额超出、选了不可用的折扣等）→ 沿用预览接口的同一状态码与错误码；选了不可用的折扣时预览已拒绝（`trade-settlement-allocation.ts` 的 `takeDiscount` / `reference`），不会产生可解读的上下文；
   - 重算的 `fingerprint` 与请求的不同 → 409 `fingerprint` / `stale`（既有约定），前端提示“数据已变化，请重新预览”；
   - 以上任一拒绝都不调用 AI（`adapter.calls` 为空）。
 - **为什么带指纹重算，而不是让前端把预览结果发上来**：数字以服务端为准，前端不能伪造；指纹保证解读的正是学员屏幕上那份预览，数据变了就拒绝而不是悄悄解读另一份。
@@ -38,9 +38,13 @@
 - 顶层：`scope`、`teaching`、`language`、`side`（AP / AR）、`currency`、`accountingDate`、`itemCount`。
 - 合计：`gross`、`cash`、`discount`。
 - `allocations`：按 `command.items` 的顺序至多 10 项，每项只发 `gross`、`net`、`tax`、`discount`、`cash`、`discountAvailable`、`takeDiscount`（取自命令）、`settledGross`、`remainingGross`。超过 10 项时只发前 10 项，`itemCount` 为实际项数。
-- 外币时多一个 `fx`：`rate`、`accountingCurrency`、`realized`（各项 `realizedAccMinor` 之和，按记账本位币的十进制字符串）、`realizedEffect`（合计为正 `gain`、为负 `loss`、为零 `none`）。本位币核销不带 `fx`。
+- 外币时多一个 `fx`：`rate`、`accountingCurrency`、`realized`、`realizedEffect`。
+  - **方向归一**：`realizedAccMinor` 的正负不表示收益或损失。同一个正数在收款可为收益、在付款可为损失（`core/test/domain/fx-settlement.test.ts` 的付款镜像：+1200 为 `loss`）。所以先按预览每一项自己的 `realizedEffect` 把金额归一：`gain` 取 +|金额|，`loss` 取 −|金额|，`none` 为 0。
+  - **净额**：对预览的**全部**项（不是截断后的 10 项摘录）求归一后金额的整数和，记为 N（本位币最小单位）。`realized` = |N| 的十进制字符串；`realizedEffect` = N > 0 为 `gain`，N < 0 为 `loss`，N = 0 为 `none`。
+  - 本位币核销不带 `fx`。
 - 金额一律为对应币种的十进制字符串（`trade-amounts.ts` 的 `currencyScale`，同 `tradeInvoice`）。
-- **值相等**（AC2）：上下文中的每个金额与同一 `command` 的 `previewSettlement` 返回值对应字段相等（换成十进制字符串后），不另算。
+- **值相等**（AC2）：上下文中的每个金额与同一 `command` 的 `previewSettlement` 返回值对应字段相等（换成十进制字符串后），不另算；`fx.realized` 与 `fx.realizedEffect` 按上一条由预览各项算出。
+- **各项金额的含义**：`gross` 是本次核销的含税金额，`net` 与 `tax` 是**这笔核销金额**的构成（不是折扣的拆分）；`discount` 按该项的 `net` 计算，`cash` = `gross` − `discount`。
 - **不发**：伙伴、付款 id、未结项 id 与修订号、单据号、`discountDate`、`remainingNet` / `remainingTax`、维度与 `segments`、`fingerprint`、凭证计划（含科目代码与名称）、`settingsRevision`、每项汇兑明细、`documentDate` 与 `taxDate`。
 - 面板披露（`interpret-labels-trade-settlement.ts`，懒加载）逐字段对应上述键，并写明“伙伴、单据号与科目不发送”。
 
@@ -48,7 +52,7 @@
 
 - `tradeSettlementInstructions`（中英）：
   - 这是一份尚未过账的核销预览，金额以预览为准；
-  - 现金折扣：`discount` > 0 时说明它减少了实付 / 实收现金；折扣对不含税金额与税额的影响只按上下文中各项的 `net`、`tax` 说明，不自行套用税率推算；`takeDiscount` 为 true 而 `discountAvailable` 为 false 时，说明已过折扣期、本项未取得折扣；
+  - 核销金额与折扣：每项核销金额 `gross` 由不含税金额 `net` 与税额 `tax` 构成；`discount` > 0 时说明它减少了实付 / 实收现金（`cash` = `gross` − `discount`）。不要把 `net`、`tax` 说成折扣的拆分，不推算折扣的税额；
   - 部分核销：`remainingGross` > 0 时说明余额仍挂在未结项上；
   - 外币：说明已实现汇兑损益来自核销汇率与原记账汇率之差，`realizedEffect` 给出方向；
   - 不建议操作，不评价伙伴。
@@ -59,34 +63,39 @@
 - 位置：结果页签 `settlement-result-tab.tsx` 的 KPI 行之后、外币摘要之前。文案“✦ 解读这笔核销”（en “✦ Explain this settlement”）。
 - 只在 `result` 是预览时显示；回执、预览加载中、预览失败时不显示。命令或页签输入在预览之后被修改，预览失效的既有行为不变；入口随预览一起消失。
 - 组件懒加载（同 `invoice-interpret-button.tsx`：`lazy(() => import(...))`，按钮文案在组件文件内），`InterpretButton` 留在 `_interpret-button.js` 共享块。
-- 409 过期时面板显示“数据已变化，请重新预览”，不显示原始错误码；文案进披露文件或按钮文件，不进 `ui/*-labels.ts`。
+- **过期提示的接线**：共用面板现在没有按范围改错误文案的入口：`InterpretButton` 只收目标、设置与按钮文案；面板的错误由 `AiErrorBar`（`ai-panel/ai-status-bars.tsx`）显示，它只认六种固定原因，其余一律显示通用的 `ai.error`。本项按下面的方式接线：
+  1. `InterpretButton` 增加一个可选属性 `staleLabel?: string`，原样传给 `InterpretPanel`；不传时行为不变。
+  2. `interpret-panel.tsx` 在显示错误前判断：传了 `staleLabel`，且错误是 HTTP 409、错误详情指向 `fingerprint` 且原因为 `stale` 时，用同一 `MessageBar`（`tone="danger"`、`role="alert"`）显示 `staleLabel`；**其他任何错误（含别的 409）仍交给 `AiErrorBar`，显示不变**。判断依据以实际错误响应体为准，开发在 PR 中贴出该响应体。
+  3. 不改 `AiErrorBar`、`ai-status-bars.tsx` 与 `ui/*-labels.ts`（它们被首屏的 AI 面板引用）。
+  4. 核销页的按钮组件传入“数据已变化，请重新预览”（en “The data has changed. Preview again.”），文案在 `settlement-interpret-button.tsx` 内。
 - 演示 AI 下面板显示 Demo AI 徽标（共用面板既有行为，不改面板）。
 
 ### 5. 演示回答（`infra/src/demo-ai-trade-settlement.ts`）
 
 - 三种情形 × 中英 × 教学开 / 关：
-  - 全额核销并取得现金折扣：引用 `discount` 与 `cash`，并按该项的 `net`、`tax` 说明核销金额的构成；
+  - 全额核销并取得现金折扣：引用 `discount` 与 `cash`，说明核销金额由 `net` 与 `tax` 构成、折扣减少现金；
   - 部分核销：引用 `settledGross` 与 `remainingGross`；
-  - 外币核销：引用 `rate` 与 `realized`，按 `realizedEffect` 说收益或损失。
+  - 外币核销：付款一组、收款一组，引用 `rate` 与 `realized`，按 `realizedEffect` 说收益或损失。
 - 教学开时有“会计原理”段（现金折扣为何减少实付 / 实收现金、汇兑损益为何在核销时实现），关时无。
-- D990 长度表追加上述 12 组以及一组 10 项上限、外币的预览，每条 ≤ 1,200 字符。
+- D990 长度表追加上述 16 组以及一组 10 项上限、外币的预览，每条 ≤ 1,200 字符。
 - `demo-ai-interpret.ts` 分派追加一行。
 
 ## 冲突域
 
+- **共用解读组件（有边界的修改）**：`web/src/ai-interpret/interpret-button.tsx` 与 `interpret-panel.tsx`，只做上面“过期提示的接线”第 1、2 条；不改其他行为与样式。FAMA-36 不改这两个文件，S53 内本项是唯一修改者。
 - **专属文件**：`ai-interpret-scopes/trade-settlement.ts`（新）、`web/src/trade-settlements/settlement-result-tab.tsx`、`web/src/trade-settlements/settlement-interpret-button.tsx`（新）、`web/src/ai-interpret/interpret-labels-trade-settlement.ts`（新）、`infra/src/demo-ai-trade-settlement.ts`（新），以及对应测试。若需把 `command` 与 `fingerprint` 传到结果页签，可改 `web/src/TradeSettlements.tsx` 与 `trade-settlements/` 内的状态文件。新测试文件在 `scripts/test-shard-weights.json` 追加权重（D821）。
 - **与 FAMA-36 同碰（只追加）**：`contracts/ai-interpret.ts` 范围并集、范围注册表与 `index.ts`、`demo-ai-interpret.ts` 分派、D990 长度表、`docs/user/ai.md` 范围总数、`scripts/test-shard-weights.json`。后合并者 rebase 后只解决追加行冲突，并把范围总数再加一；有冲突解决的 rebase 不走 D1010 ③ 简化复审（D1027 / D1041）。
 - **与 FLAKE-19 不相交**：不改 `infra/test/support/trade-gui/**`、`trade-gui-*.slow.test.ts` 与 `web/src/trade-reports/**`。本项不加走查慢测步骤（见验收 8）。
-- **不碰**：迁移；核销预览与过账逻辑、凭证规划器；`ui/labels.ts` 与 `ui/*-labels.ts`；共用解读面板组件与 `ai-interpret.css`；“AI 建议核销”；FA 共享面。
+- **不碰**：迁移；核销预览与过账逻辑、凭证规划器；`ui/labels.ts` 与 `ui/*-labels.ts`；`ai-panel/ai-status-bars.tsx` 与 `ai-interpret.css`；“AI 建议核销”；FA 共享面。
 
 ## 验收标准
 
 | 编号 | 验收 | 证据类型 | 平台 | 来源 |
 | --- | --- | --- | --- | --- |
-| 1 | 范围接受与拒绝：合规 `command` + 当前指纹被接受；`command` 多余键或缺键、指纹格式错、公司或月份不符 → 400；预览本身报错 → 与预览接口相同的状态码和错误码；数据变化后用旧指纹 → 409 `fingerprint` / `stale`；全部拒绝的 `adapter.calls` 为空 | HTTP 测试 | Linux CI | 新增 `ai-interpret-trade-settlement*.test.ts` |
-| 2 | 上下文：本位币全额带折扣、部分核销、外币带已实现汇兑损益各一份预览（用既有贸易测试夹具）。顶层键集严格等于 §2；每个金额等于同一 `command` 的 `previewSettlement` 对应字段；外币的 `realized` 等于各项 `realizedAccMinor` 之和，`realizedEffect` 与其符号一致；11 项时只发前 10 项且 `itemCount` 为 11；序列化文本不含伙伴代码、付款 id、未结项 id、单据号、指纹与任一科目代码 | HTTP 测试 | Linux CI | 同 1 |
+| 1 | 范围接受与拒绝：合规 `command` + 当前指纹被接受；`command` 多余键或缺键、指纹格式错、公司或月份不符 → 400；预览本身报错 → 与预览接口相同的状态码和错误码；选了不可用的折扣 → 与预览接口相同的拒绝；数据变化后用旧指纹 → 409 `fingerprint` / `stale`；全部拒绝的 `adapter.calls` 为空 | HTTP 测试 | Linux CI | 新增 `ai-interpret-trade-settlement*.test.ts` |
+| 2 | 上下文：本位币全额带折扣、部分核销、外币各一份预览（用既有贸易测试夹具）。顶层键集严格等于 §2；每个金额等于同一 `command` 的 `previewSettlement` 对应字段。外币至少两份：付款且某项 `realizedAccMinor` 为正、`realizedEffect` 为 `loss`，上下文为 `loss`；收款且原始金额为正、为 `gain`，上下文为 `gain`；`realized` 等于按 §2 方向归一后**全部项**净额的绝对值。另有一份超过 10 项的外币预览，被截掉的项也计入净额；11 项时只发前 10 项且 `itemCount` 为 11；序列化文本不含伙伴代码、付款 id、未结项 id、单据号、指纹与任一科目代码 | HTTP 测试 | Linux CI | 同 1 |
 | 3 | 零写入：解读一次（含被拒绝的一次），全表哈希与 `total_changes()` 不变 | HTTP 测试 | Linux CI | 同 1 |
-| 4 | 页面：预览后结果页签显示“✦ 解读这笔核销”，点击后请求体为 `{ kind: "tradeSettlement", command, fingerprint }` 且与预览所用命令相同；回执、加载中、预览失败时不显示；409 时显示“数据已变化，请重新预览”；只用键盘可打开与关闭面板；中英、红绿主题；缺键测试 | 组件测试 | Linux CI | 新增 `web/test/settlement-interpret.test.tsx` |
+| 4 | 页面：预览后结果页签显示“✦ 解读这笔核销”，点击后请求体为 `{ kind: "tradeSettlement", command, fingerprint }` 且与预览所用命令相同；回执、加载中、预览失败时不显示；用实际的 409 `fingerprint` / `stale` 响应体时显示“数据已变化，请重新预览”；用别的 409 或其他错误时仍显示 `AiErrorBar` 的原文案；不传 `staleLabel` 的既有解读按钮遇到 409 `stale` 时显示不变；只用键盘可打开与关闭面板；中英、红绿主题；缺键测试 | 组件测试 | Linux CI | 新增 `web/test/settlement-interpret.test.tsx` |
 | 5 | 披露：面板逐字段列出发送键，写明伙伴、单据号与科目不发送；中英 | 组件测试 | Linux CI | 同 4 |
 | 6 | 演示回答：三种情形各引用 §5 所列金额（中英）；教学关时无“会计原理”；D990 长度表按 §5 追加，每条 ≤ 1,200 字符 | 单元测试 | Linux CI | 新增；D990 长度表 |
 | 7 | 打包：按下“预期 bundle 增长”实测，PR 贴 Linux CI 原始数据 | bundle-measure | Linux CI | PR |
@@ -105,7 +114,8 @@
 | --- | --- |
 | 首屏 | **±0**（新代码全部懒加载；不改 `ui/labels.ts` 与 `ui/trade-labels.ts`） |
 | `src/TradeSettlements.tsx` 路由合计 | ≤ +512 B（入口条件、懒加载调用与把命令和指纹传入结果页签） |
-| 共用解读面板 | ≤ +450 B（只追加披露文案，D1052）；`_interpret-button.js` ±0 |
+| 共用解读面板 | ≤ +450 B（披露文案，D1052）+ 过期判断 ≤ +160 B，合计 ≤ +610 B |
+| `_interpret-button.js` | ≤ +32 B（只多转发一个可选属性） |
 | 其余路由 | ±0 |
 
 - 不从别的路由抽取代码，不适用 D1063 / D1064。
@@ -139,4 +149,4 @@
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1072 | AI-23 核销预览 ✦ 设计：<br>① 新范围 `{ kind: "tradeSettlement", command, fingerprint }`，服务端用同一命令调用只读的 `previewSettlement` 重算；公司或月份不符 400，预览报错沿用预览接口的错误，指纹不符 409 `fingerprint` / `stale`，拒绝时不调用 AI；只解读预览，不为回执设范围；<br>② 上下文只发方向、币种、记账日期、项数、三项合计、至多 10 项分配的金额与折扣标志，外币时加汇率、本位币与已实现汇兑损益合计及方向；金额与预览逐字段相等；不发伙伴、付款与未结项 id、单据号、指纹、凭证计划、科目与维度；<br>③ 入口在结果页签 KPI 之后，懒加载，首屏 ±0，路由 ≤ +512 B，面板 ≤ +450 B；<br>④ 不改贸易走查慢测，真实浏览器由独立 QA 走查；慢测步骤列入 S54 候选 | 设计（PO 提议） | TL S53 第三名额要求；AI-21 `tradeInvoice` 先例；D1041 |
+| D1072 | AI-23 核销预览 ✦ 设计：<br>① 新范围 `{ kind: "tradeSettlement", command, fingerprint }`，服务端用同一命令调用只读的 `previewSettlement` 重算；公司或月份不符 400，预览报错沿用预览接口的错误，指纹不符 409 `fingerprint` / `stale`，拒绝时不调用 AI；只解读预览，不为回执设范围；<br>② 上下文只发方向、币种、记账日期、项数、三项合计、至多 10 项分配的金额与折扣标志，外币时加汇率、本位币与已实现汇兑损益净额及方向；金额与预览逐字段相等；不发伙伴、付款与未结项 id、单据号、指纹、凭证计划、科目与维度；<br>③ 入口在结果页签 KPI 之后，懒加载，首屏 ±0，路由 ≤ +512 B，面板 ≤ +610 B，`_interpret-button.js` ≤ +32 B；过期提示经 `InterpretButton` 新增的可选属性 `staleLabel` 传入，面板只在 409 `fingerprint` / `stale` 时显示它，其他错误仍走 `AiErrorBar`，不改 `AiErrorBar`；<br>④ 不改贸易走查慢测，真实浏览器由独立 QA 走查；慢测步骤列入 S54 候选；<br>⑤ 外币汇兑损益按预览每项的 `realizedEffect` 归一为收益正、损失负，对全部项求净额定方向；核销金额的 `net` / `tax` 是核销金额的构成，不当作折扣拆分；选了不可用的折扣沿用预览的拒绝，不调用 AI | 设计（PO 提议） | TL S53 第三名额要求；AI-21 `tradeInvoice` 先例；D1041 |

@@ -1101,4 +1101,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1069 | 表 | S53 范围、顺序与人员：<br>① 三项三线：甲 FAMA-36（FIN-4，FA-18，`/expected-cre`… | [design/tasks/S53.md:93](tasks/S53.md) |
 | D1070 | 表 | FAMA-36 / FIN-4 设计：<br>① 新页面 `/expected-credit-loss`、样例 FA-1… | [design/tasks/FAMA-36-expected-credit-loss.md:298](tasks/FAMA-36-expected-credit-loss.md) |
 | D1071 | 表 | FLAKE-19 设计：<br>① 菜单进入的地址不带 `month`，挂载请求不可能含 2026-01，故不以“挂载请… | [design/tasks/FLAKE-19-trade-report-open-items-wait.md:69](tasks/FLAKE-19-trade-report-open-items-wait.md) |
-| D1072 | 表 | AI-23 核销预览 ✦ 设计：<br>① 新范围 `{ kind: "tradeSettlement", comman`… | [design/tasks/AI-23-trade-settlement-interpret.md:142](tasks/AI-23-trade-settlement-interpret.md) |
+| D1072 | 表 | AI-23 核销预览 ✦ 设计：<br>① 新范围 `{ kind: "tradeSettlement", comman`… | [design/tasks/AI-23-trade-settlement-interpret.md:152](tasks/AI-23-trade-settlement-interpret.md) |
