@@ -1,6 +1,6 @@
-# 报价与发票列表的 ✦ AI 解读流程图（AI-17、AI-18，v0.34.0）
+# 报价、发票列表与订单列表的 ✦ AI 解读流程图（AI-17、AI-18、AI-19，v0.34.0）
 
-页面：`#/trade-quotes`（报价详情）与 `#/trade-invoices`（发票列表）。两个入口都**只读**：不转订单、不改报价、不改发票。图中文字取自界面中文标签；与代码不一致时以代码和测试为准。文字说明见[贸易](../user/trade.md)、[AI 功能](../user/ai.md)。
+页面：`#/trade-quotes`（报价详情）、`#/trade-invoices`（发票列表）与 `#/trade-orders`（订单列表）。三个入口都**只读**：不转订单、不改报价、不改发票、不开票。图中文字取自界面中文标签；与代码不一致时以代码和测试为准。文字说明见[贸易](../user/trade.md)、[AI 功能](../user/ai.md)。
 
 ## 总图
 
@@ -71,4 +71,4 @@ flowchart TD
   L[不发送] --> M[单据号 往来单位 行明细]
 ```
 
-来源：`web/src/trade-quotes/quote-interpret-button.tsx`、`web/src/trade-invoices/invoice-list-interpret-button.tsx`；`web/src/ai-interpret/interpret-labels-trade-quote.ts`、`interpret-labels-trade-invoice-list.ts`；PR #754、#762。
+## 细节：订单列表解读（AI-19）

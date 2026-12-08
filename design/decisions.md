@@ -1058,3 +1058,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1026 | 表 | AI-19 设计：范围 `{ kind: "tradeOrderList", party?, side?, from?,`… | [design/tasks/S48.md:72](tasks/S48.md) |
 | D1027 | 表 | S48 并行与首屏规则：不加迁移的项都可与 Demo 并行（D1022 ③），并行不取消 D480 的本机安静时段，窗口… | [design/tasks/S48.md:73](tasks/S48.md) |
 | D1028 | 表 | v0.34.0 Demo 不补 MA-14 截图场景：MA-14 转移定价（#761）无截图场景，下个 Demo 补，在… | [design/tasks/S47.md:48](tasks/S47.md) |
+| D1029 | 无 | | |
+| D1030 | 表 | v0.34.0 纳入 AI-19 订单列表 ✦ 解读（#767，`e797ad8`），产品代码终点由 #762（`704`… | [design/tasks/S47.md:49](tasks/S47.md) |

@@ -1,6 +1,6 @@
 # 界面流程图
 
-| 图 | 内容 |
+  图   内容 |
 | --- | --- |
 | [overview.md](overview.md) | 总览：页面导航与主要业务路径 |
 | [journal-flow.md](journal-flow.md) | 凭证：草稿 → 预览 → 确认/排队 → 纠错 |
