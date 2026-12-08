@@ -15,11 +15,14 @@ const ANSWER = [
   `${COUNTS.other} 行分录 records ${COUNTS.other} lines 共 ${COUNTS.other} 笔收发 ${COUNTS.other} movements`,
   `共 ${COUNTS.other} 行 ${COUNTS.other} lines 共 ${COUNTS.other} 行： ${COUNTS.other} lines: 有效期至 ${seeded.validUntil} valid until ${seeded.validUntil}`,
   `共 ${COUNTS.invoiceOpeners} 张发票 ${COUNTS.invoiceOpeners} invoices under the current filter`,
-  `共 ${COUNTS.lists} 张订单 ${COUNTS.lists} orders under the current filter`,
-  `共 ${COUNTS.lists} 张报价 ${COUNTS.lists} quotes`,
-  "19.54 252500.00 2000.00 38.00 50.00",
+  `共 ${COUNTS.lists} 张订单，按方向与币种 ${COUNTS.lists} orders under the current filter`,
+  `共 ${COUNTS.lists} 张报价，按币种 (statuses are dated by it), ${COUNTS.lists} quotes by currency`,
+  `这张采购发票价税合计 1,000.00 This purchase invoice totals 1,000.00`,
+  "19.54 252500.00 少分配 2000.00 元 2000.00 is under-applied, adjusted to 102000.00 38.00 50.00",
 ].join(" ");
-const FIGURES = `19.54 % 59,000.00 252,500.00 182,500.00 38.00 50.00 ${seeded.stockAccount}`;
+// The numbers scenes 02-20 look for in the page text are taken from the capture script itself, so the fake page always carries them.
+const scriptNumbers = [...readFileSync(new URL("./capture-v0.35.0.mjs", import.meta.url), "utf8").matchAll(/-?\d+(?:,\d{3})*\\?\.\d+/gu)].map((match) => match[0].replace("\\", ""));
+const FIGURES = `${scriptNumbers.map((n) => `${n} ${n}% \u2212${n}`).join(" ")} 19.54 % 59,000.00 252,500.00 182,500.00 少分配 Under-applied 2,000.00 38.00 50.00 ${seeded.stockAccount}`;
 
 class Loc {
   constructor(page, desc) {
@@ -34,6 +37,9 @@ class Loc {
   }
   getByRole(role, options = {}) {
     return this.next(`role(${role},${options.name ?? ""})`);
+  }
+  getByLabel(label) {
+    return this.next(`label(${label})`);
   }
   getByText(text) {
     return this.next(`text(${text})`);
@@ -56,13 +62,22 @@ class Loc {
     if (/role\(button,[^)]*(解读这张发票|Interpret this invoice)/u.test(this.desc)) this.page.panelOpen = true;
   }
   async scrollIntoViewIfNeeded() {}
+  async fill() {}
+  async focus() {}
+  async selectOption() {}
+  async check() {}
+  async uncheck() {
+    this.page.teachingOff = true;
+  }
   async elementHandle() {
     return this;
   }
   async boundingBox() {
+    if (process.env.ERP_FAKE_NODIFF && /job-costing-difference/u.test(this.desc)) return null;
     return { x: 300, y: 120, width: 1000, height: 400 };
   }
   async isVisible() {
+    if (process.env.ERP_FAKE_NODIFF && /job-costing-difference/u.test(this.desc)) return false;
     return true;
   }
   async getAttribute(name) {
@@ -72,13 +87,16 @@ class Loc {
     const d = this.desc;
     if (/(Textbook samples|教材样例)\)?>css\(tbody tr\)/u.test(d)) return COUNTS.catalogue;
     if (/text\(\/正在加载/u.test(d)) return 0;
+    if (/aside\.teaching-tip/u.test(d)) return this.page.teachingOff ? 0 : COUNTS.other;
     if (/xpath=ancestor::td/u.test(d)) return 1;
     if (/tinv-list-scroll\)>css\(tbody tr button\)/u.test(d)) return COUNTS.invoiceOpeners;
     if (/role\(table,(订单列表|Orders)\)|role\(table,(报价列表|Quotes)\)/u.test(d)) return COUNTS.lists;
+    if (process.env.ERP_FAKE_NODIFF && /job-costing-difference/u.test(d)) return 0;
     return COUNTS.other;
   }
   async innerText() {
     const d = this.desc;
+    if (/ai-interpret-answer/u.test(d) && process.env.ERP_FAKE_BADFIGURE) return "少分配 102000.00 元 102000.00 is under-applied";
     if (/ai-interpret-answer/u.test(d)) return process.env.ERP_FAKE_LEAK ? `${ANSWER} ${seeded.orderId}` : ANSWER;
     const cell = /nth\((\d)\)>css\(td\)>nth\(6\)$/u.exec(d);
     if (cell) return cell[1] === "0" ? "10" : "4";
@@ -89,6 +107,8 @@ class Loc {
     const source = String(fn);
     if (source.includes("elementFromPoint")) return true;
     if (source.includes("scrollIntoView")) return undefined;
+    if (source.includes("activeElement")) return true;
+    if (source.includes("clipPath")) return { name: "✦ 问 AI Ask AI", oneLine: true, hasSpan: true, hidden: false, spanRects: 1, spanInside: true, uncut: true, overflow: false };
     throw new Error(`fake browser: unsupported locator.evaluate ${source.slice(0, 60)}`);
   }
   async evaluateAll() {
@@ -130,11 +150,16 @@ class Page extends Loc {
     this.log.push(`goto ${url}`);
   }
   async waitForTimeout() {}
+  async waitForURL() {}
+  async waitForFunction() {}
   async screenshot() {}
   async evaluate(fn) {
     const source = String(fn);
-    if (source.includes("localStorage")) return { width: this.size.width, prefs: this.prefs };
+    if (source.includes("localStorage")) return { width: this.size.width, prefs: { ...this.prefs, ...(this.teachingOff ? { teaching: false } : {}) } };
     if (source.includes("scrollTo")) return undefined;
+    if (source.includes("location.hash")) return "#/settlement";
+    if (source.includes("scrollBy")) return undefined;
+    if (source.includes("elementFromPoint") || source.includes("34.94")) return true;
     throw new Error(`fake browser: unsupported page.evaluate ${source.slice(0, 60)}`);
   }
 }

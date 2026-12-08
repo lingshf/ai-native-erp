@@ -135,6 +135,7 @@ const L = {
   ma14Range: { zh: "可接受的价格区间", en: "The acceptable price range" },
   orderList: { zh: "订单列表", en: "Orders" },
   quoteList: { zh: "报价列表", en: "Quotes" },
+  invoiceLines: { zh: "发票行", en: "Invoice lines" },
   explainInvoice: { zh: "AI 解读这张发票", en: "Interpret this invoice" },
   askAi: { zh: "问 AI", en: "Ask AI" },
   teachingSwitch: { zh: "显示教学说明", en: "Show teaching explanations" },
@@ -784,7 +785,7 @@ async function shootInterpretation(page, combo, name, { anchor, checkAnswer }) {
     await anchor();
     await mustBeOnScreen(page, page.locator(".ai-interpret article.ai-result .ai-interpret-answer"), `${name} interpretation answer`);
     const answer = await answerText(page);
-    checkAnswer(answer);
+    await checkAnswer(answer);
     for (const identifier of WITHHELD)
       must(!answer.includes(identifier), `${name}: the answer carries the withheld identifier ${identifier}`);
   };
@@ -908,14 +909,14 @@ async function invoiceListInterpret({ page, combo, tag }) {
     },
     checkAnswer: (answer) => {
       const count = seeded.invoices.length;
-      const quoted = combo.lang === "zh" ? new RegExp(`共 ${count} 张发票`, "u") : new RegExp(`${count} invoices under the current filter`, "u");
+      const quoted = combo.lang === "zh" ? new RegExp(`共 (?<![\\d.,])${count} 张发票`, "u") : new RegExp(`(?<![\\d.,])${count} invoices under the current filter`, "u");
       must(quoted.test(answer), `${tag} invoice list answer does not quote the ${count} invoices of the table: ${answer}`);
     },
   });
 }
 
 // The calculator scenes 26-28 share one shape: open the sample from the catalogue link, assert the result table on screen with its key figure, run the demo interpretation and assert the answer quotes the same figure (before and after the shot, in the guard hooks).
-async function calculatorInterpret({ page, combo, tag }, { id, table, figure, explain, name, answerFigure }) {
+async function calculatorInterpret({ page, combo, tag }, { id, table, figure, explain, name, answerFigure, also }) {
   await generate(page, combo);
   await openSample(page, combo, id);
   const results = page.getByRole("table", { name: table[combo.lang], exact: true });
@@ -923,6 +924,7 @@ async function calculatorInterpret({ page, combo, tag }, { id, table, figure, ex
   const shown = async () => {
     await mustBeOnScreen(page, results, `${tag} ${id} result table`);
     must(figure.test(await results.innerText()), `${tag} ${id} key figure not in the result table`);
+    await also(page, combo, tag);
   };
   await shown();
   await page.getByRole("button", { name: new RegExp(explain[combo.lang], "u") }).click();
@@ -940,14 +942,26 @@ async function calculatorInterpret({ page, combo, tag }, { id, table, figure, ex
 
 // FA-11 (FAMA-28): current tax 255,000.00 and deferred tax -2,500.00 give the expense 252,500.00; the answer quotes the unformatted strings of the context.
 function fa11DeferredTax(args) {
-  return calculatorInterpret(args, { id: "FA-11", table: L.fa11Results, figure: /252,500\.00/u, explain: L.explainFa11, name: "26-fa11-deferred-tax", answerFigure: /252,?500(?:\.00)?(?![\d.,])/u });
+  const journal = async (page, _combo, tag) => {
+    const preview = page.locator('section[aria-labelledby="deferred-tax-journal"]');
+    await mustBeOnScreen(page, preview.locator("table"), `${tag} FA-11 journal preview`);
+    must((await preview.locator("tbody tr").count()) >= 2, `${tag} FA-11 journal preview has fewer than two lines`);
+    must(/252,500\.00/u.test(await preview.innerText()), `${tag} FA-11 journal preview does not carry the expense 252,500.00`);
+  };
+  return calculatorInterpret(args, { id: "FA-11", table: L.fa11Results, figure: /252,500\.00/u, explain: L.explainFa11, name: "26-fa11-deferred-tax", answerFigure: /(?<![\d.,])252,?500(?:\.00)?(?![\d.,])/u, also: journal });
 }
 
-// MA-15 (FAMA-29): the sample under-applies 2,000.00 of overhead, which closes to cost of goods sold (adjusted 102,000.00). The table asserted is the job cost sheet, which carries the rate and totals.
+// MA-15 (FAMA-29): the sample under-applies 2,000.00 of overhead, which closes to cost of goods sold (adjusted 102,000.00). The table asserted is the job cost sheet; the difference section must be on screen as well. The answer figure is bound to the under-applied wording, so the tail of 102000.00 cannot match.
 function ma15JobCosting(args) {
-  return calculatorInterpret(args, { id: "MA-15", table: L.ma15Results, figure: /182,500\.00/u, explain: L.explainMa15, name: "27-ma15-job-costing", answerFigure: /2,?000(?:\.00)?(?![\d.,])/u });
+  const difference = async (page, combo, tag) => {
+    const section = page.locator('section[aria-labelledby="job-costing-difference"]');
+    await mustBeOnScreen(page, section, `${tag} MA-15 overhead difference`);
+    const text = await section.innerText();
+    must(/(少分配|Under-applied)/u.test(text) && /(?<![\d.,])2,000\.00(?![\d.,])/u.test(text), `${tag} MA-15 difference section does not show the under-applied 2,000.00: ${text}`);
+  };
+  const answerFigure = /少分配 (?<![\d.,])2,?000(?:\.00)? ?元|(?<![\d.,])2,?000(?:\.00)? is under-applied/u;
+  return calculatorInterpret(args, { id: "MA-15", table: L.ma15Results, figure: /182,500\.00/u, explain: L.explainMa15, name: "27-ma15-job-costing", answerFigure, also: difference });
 }
-
 // MA-14 (FAMA-27): the acceptable range 38.00 to 50.00 must also be on screen (the D1028 gap), and the answer quotes both bounds.
 async function ma14TransferPricing({ page, combo, tag }) {
   await generate(page, combo);
@@ -995,7 +1009,7 @@ async function orderListInterpret({ page, combo, tag }) {
       must((await rows.count()) === count, `${tag} order list rows changed`);
     },
     checkAnswer: (answer) => {
-      const quoted = combo.lang === "zh" ? new RegExp(`共 ${count} 张订单`, "u") : new RegExp(`${count} orders? under the current filter`, "u");
+      const quoted = combo.lang === "zh" ? new RegExp(`共 (?<![\\d.,])${count} 张订单，按方向`, "u") : new RegExp(`(?<![\\d.,])${count} orders? under the current filter`, "u");
       must(quoted.test(answer), `${tag} order list answer does not quote the ${count} orders of the table: ${answer}`);
     },
   });
@@ -1016,7 +1030,7 @@ async function quoteListInterpret({ page, combo, tag }) {
       must((await rows.count()) === count, `${tag} quote list rows changed`);
     },
     checkAnswer: (answer) => {
-      const quoted = combo.lang === "zh" ? new RegExp(`共 ${count} 张报价`, "u") : new RegExp(`${count} quotes?`, "u");
+      const quoted = combo.lang === "zh" ? new RegExp(`共 (?<![\\d.,])${count} 张报价，按币种`, "u") : new RegExp(`\\(statuses are dated by it\\), (?<![\\d.,])${count} quotes? by currency`, "u");
       must(quoted.test(answer), `${tag} quote list answer does not quote the ${count} quotes of the table: ${answer}`);
     },
   });
@@ -1033,19 +1047,25 @@ async function invoiceDetailInterpret({ page, combo, tag }) {
   const dialog = page.getByRole("dialog", { name: new RegExp(number, "u") });
   await dialog.waitFor();
   await askInterpretation(page, combo, L.explainInvoice);
+  const lines = dialog.getByRole("table", { name: L.invoiceLines[combo.lang], exact: true });
   const anchor = async () => {
     await mustBeOnScreen(page, dialog.locator("h3"), `${tag} invoice detail title`);
     must((await dialog.locator("h3").innerText()).includes(number), `${tag} invoice detail is not ${number}`);
+    await mustBeOnScreen(page, lines, `${tag} invoice detail lines table`);
   };
   await shootInterpretation(page, combo, `31-invoice-detail-interpret-${tag}`, {
     anchor,
-    checkAnswer: (answer) => {
-      const lines = combo.lang === "zh" ? /共 \d+ 行/u : /\d+ lines?:/u;
-      must(lines.test(answer), `${tag} invoice detail answer does not state its lines: ${answer}`);
+    checkAnswer: async (answer) => {
+      const stated = (combo.lang === "zh" ? /共 (\d+) 行：/u : /(?<![\d.,])(\d+) lines?:/u).exec(answer);
+      must(stated !== null, `${tag} invoice detail answer does not state its lines: ${answer}`);
+      const shown = await lines.locator("tbody tr").count();
+      must(Number(stated[1]) === shown, `${tag} invoice detail answer states ${stated[1]} lines, the detail shows ${shown}`);
+      const side = number.startsWith("AR") ? { zh: "销售", en: "sales" } : { zh: "采购", en: "purchase" };
+      const expected = combo.lang === "zh" ? `这张${side.zh}发票` : `This ${side.en} invoice`;
+      must(answer.includes(expected), `${tag} invoice detail answer is not about a ${side[combo.lang]} invoice like ${number}: ${answer}`);
       must(!answer.includes(number), `${tag} invoice detail answer carries the invoice number ${number}`);
     },
-  });
-  await page.keyboard.press("Escape");
+  });  await page.keyboard.press("Escape");
   await page.locator(".ai-interpret article.ai-result").waitFor({ state: "detached" });
   must(await dialog.isVisible(), `${tag} Esc closed the invoice dialog, not only the ✦ panel`);
 }

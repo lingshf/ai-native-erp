@@ -1,7 +1,6 @@
 // D1036 ① gate 1: runs capture-v0.35.0.mjs against fake-browser.mjs (no browser, no server, no account), cwd = repo root.
 //   node --test docs/demo/v0.35.0/scripts/capture.selftest.mjs   (not collected by Vitest)
-// It walks the catalogue (26 rows) and every scene that uses the shared ✦ helpers, 21-31, in both languages. Scenes 02-20 use page
-// evaluations the fake does not model and are unchanged since v0.34.0; they are covered by the real-browser rehearsal only.
+// It walks all 31 scenes in both languages (62 shots), with no scene filter.
 // The fake answers from the locator chain, so this does not verify a selector against the real page (gate 2 does).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -12,7 +11,6 @@ import { test } from "node:test";
 
 const here = import.meta.dirname;
 const capture = join(here, "capture-v0.35.0.mjs");
-const SCENES = "catalogue,orderInterpret,journalInterpret,inventoryInterpret,quoteInterpret,invoiceListInterpret,fa11DeferredTax,ma15JobCosting,ma14TransferPricing,orderListInterpret,quoteListInterpret,invoiceDetailInterpret";
 const seeded = {
   day: "2026-01-15",
   journalId: "J-fake",
@@ -31,17 +29,17 @@ function run(extra = {}) {
   const result = spawnSync(process.execPath, [capture, "http://127.0.0.1:1", join(dir, "shots"), seedFile], {
     cwd: resolve(here, "../../../.."),
     encoding: "utf8",
-    env: { ...process.env, ERP_CAPTURE_FAKE_BROWSER: join(here, "fake-browser.mjs"), ERP_CAPTURE_FAKE_SEED: seedFile, ERP_CAPTURE_SCENES: SCENES, ...extra },
+    env: { ...process.env, ERP_CAPTURE_FAKE_BROWSER: join(here, "fake-browser.mjs"), ERP_CAPTURE_FAKE_SEED: seedFile, ...extra },
   });
   return { result, dir };
 }
 
-test("walks the catalogue and scenes 21-31 in both languages and records every shot", () => {
+test("walks all 31 scenes in both languages and records every shot", () => {
   const { result, dir } = run();
   try {
     assert.equal(result.status, 0, result.stderr + result.stdout);
     const shots = JSON.parse(readFileSync(join(dir, "shots", "capture-log.json"), "utf8")).log.filter((entry) => entry.shot);
-    assert.equal(shots.length, 24, "12 scenes x 2 languages");
+    assert.equal(shots.length, 62, "31 scenes x 2 languages");
     for (const prefix of ["01-catalogue-26-", "26-fa11-", "27-ma15-", "28-ma14-", "29-order-list-", "30-quote-list-", "31-invoice-detail-"])
       assert.equal(shots.filter((entry) => entry.shot.startsWith(prefix)).length, 2, prefix);
   } finally {
@@ -54,6 +52,25 @@ test("a withheld identifier in the answer fails the run", () => {
   try {
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /withheld identifier PO-fake/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an answer carrying only the adjusted figure fails scene 27", () => {
+  const { result, dir } = run({ ERP_FAKE_BADFIGURE: "1" });
+  try {
+    assert.notEqual(result.status, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a missing difference section fails scene 27", () => {
+  const { result, dir } = run({ ERP_FAKE_NODIFF: "1" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-15 overhead difference/u);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
