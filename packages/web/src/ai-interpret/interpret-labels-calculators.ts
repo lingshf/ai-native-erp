@@ -18,6 +18,7 @@ import { leaseLiabilityInterpretLabels } from "./interpret-labels-lease-liabilit
 import { costingPostingInterpretLabels } from "./interpret-labels-costing-posting.ts";
 import { debtInvestmentInterpretLabels } from "./interpret-labels-debt-investment.ts";
 import { fvociDebtInterpretLabels } from "./interpret-labels-fvoci-debt.ts";
+import { fairValueInvestmentInterpretLabels } from "./interpret-labels-fair-value-investment.ts";
 
 export const calculatorInterpretLabels = {
   zh: {
@@ -38,6 +39,7 @@ export const calculatorInterpretLabels = {
     costingPosting: costingPostingInterpretLabels.zh,
     debtInvestment: debtInvestmentInterpretLabels.zh,
     fvociDebt: fvociDebtInterpretLabels.zh,
+    fairValueInvestment: fairValueInvestmentInterpretLabels.zh,
   },
   en: {
     specialOrder: specialOrderInterpretLabels.en,
@@ -57,5 +59,6 @@ export const calculatorInterpretLabels = {
     costingPosting: costingPostingInterpretLabels.en,
     debtInvestment: debtInvestmentInterpretLabels.en,
     fvociDebt: fvociDebtInterpretLabels.en,
+    fairValueInvestment: fairValueInvestmentInterpretLabels.en,
   },
 } as const;

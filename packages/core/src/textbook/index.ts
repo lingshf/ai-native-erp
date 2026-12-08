@@ -185,3 +185,8 @@ export { fa16OtherBonds } from "./fa16-fvoci-debt-other-bonds.ts";
 export { fa16Refusals, fa16Widest } from "./fa16-fvoci-debt-limits.ts";
 export type * from "./fvoci-debt-types.ts";
 export { fa16Figures } from "./figures-fa16.ts";
+export { fa17FairValueInvestment } from "./fa17-fair-value-investment.ts";
+export { fa17Contrasts } from "./fa17-fair-value-investment-contrasts.ts";
+export { fa17Limits } from "./fa17-fair-value-investment-limits.ts";
+export type * from "./fair-value-investment-types.ts";
+export { fa17Figures } from "./figures-fa17.ts";

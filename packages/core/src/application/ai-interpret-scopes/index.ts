@@ -47,6 +47,7 @@ import type {
   CostingPostingRefusedContext,
   DebtInvestmentContext,
   FvociDebtContext,
+  FairValueInvestmentContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -112,7 +113,8 @@ export type AiInterpretScope =
   | { readonly kind: "leaseLiability"; readonly inputs: unknown }
   | { readonly kind: "costingPosting"; readonly inputs: unknown }
   | { readonly kind: "debtInvestment"; readonly inputs: unknown }
-  | { readonly kind: "fvociDebt"; readonly inputs: unknown };
+  | { readonly kind: "fvociDebt"; readonly inputs: unknown }
+  | { readonly kind: "fairValueInvestment"; readonly inputs: unknown };
 /** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
 export interface InterpretClock {
   now(): string;
@@ -176,7 +178,8 @@ export type AiInterpretContext =
   | CostingPostingContext
   | CostingPostingRefusedContext
   | DebtInvestmentContext
-  | FvociDebtContext;
+  | FvociDebtContext
+  | FairValueInvestmentContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

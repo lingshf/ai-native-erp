@@ -59,6 +59,8 @@ export const textbookSampleSchema = z.strictObject({
     "/debt-investment",
     // FAMA-34 (D1059): FA-16's page alone; appended after FA-15.
     "/fvoci-debt",
+    // FAMA-35 (D1068): FA-17's page alone; appended after FA-16.
+    "/fair-value-investment",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),

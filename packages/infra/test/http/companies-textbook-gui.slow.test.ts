@@ -136,7 +136,7 @@ test("generate TB01–TB03, then AI explains FA-1 with the scenario scope in dem
   });
 }, 60_000);
 
-test("FAMA-09: thirty-one samples (FA-4, MA-5, MA-6, FA-5, MA-7, FA-6, MA-8, FA-7, MA-9, FA-8, MA-10, FA-9, MA-11, MA-12, FA-10, MA-13, MA-14, FA-11, MA-15, FA-12, FA-13, FA-14, FA-15, FA-16 from FAMA-11..34); FA-2 explained, MA-1 and MA-2 open prefilled; no writes", async () => {
+test("FAMA-09: thirty-two samples (FA-4, MA-5, MA-6, FA-5, MA-7, FA-6, MA-8, FA-7, MA-9, FA-8, MA-10, FA-9, MA-11, MA-12, FA-10, MA-13, MA-14, FA-11, MA-15, FA-12, FA-13, FA-14, FA-15, FA-16, FA-17 from FAMA-11..35); FA-2 explained, MA-1 and MA-2 open prefilled; no writes", async () => {
   await runCase(zhRed("companies-textbook-all"), async (page) => {
     const commits = watchCommits(filename);
     try {
@@ -149,14 +149,14 @@ test("FAMA-09: thirty-one samples (FA-4, MA-5, MA-6, FA-5, MA-7, FA-6, MA-8, FA-
       const generated = state();
       assert.notEqual(generated.hash, before.hash);
       assert.notEqual(generated.commits, before.commits);
-      assert.equal(await samples(page).getByRole("row").count(), 1 + 31);
+      assert.equal(await samples(page).getByRole("row").count(), 1 + 32);
       const last = samples(page).getByRole("row").last();
-      await visible(last.getByRole("rowheader", { name: /^FA-16 ·/u }));
+      await visible(last.getByRole("rowheader", { name: /^FA-17 ·/u }));
       const href =
-        (await last.getByRole("link", { name: "打开 FA-16" }).getAttribute("href")) ?? "";
+        (await last.getByRole("link", { name: "打开 FA-17" }).getAttribute("href")) ?? "";
       assert.equal(
         href.replace(/^(#\/[^?]+\?)company=TB\d{2}&/u, "$1"),
-        "#/fvoci-debt?sample=FA-16",
+        "#/fair-value-investment?sample=FA-17",
       );
       for (const [id, code] of [
         ["FA-1", "TB04"],
