@@ -1065,3 +1065,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1033 | 表 | AI-20 打包偏离（TL 预先批准，沿用 D1015 先例，有条件）：规则为仅限 `src/trade-quotes/`… | [design/tasks/S48.md:75](tasks/S48.md) |
 | D1034 | 表 | v0.34.0 Demo 的 D508 证据偏差（#775，TL 裁定）：接受 | [design/tasks/S47.md:50](tasks/S47.md) |
 | D1035 | 表 | v0.32.0、v0.33.0、v0.34.0 的 tag 都是 lightweight（`gh api repos/l`… | [design/tasks/S47.md:51](tasks/S47.md) |
+| D1036 | 表 | S47 回顾转为常设规则（PO 起草，待 TL 确认 | [design/reviews/S47-retro.md:80](reviews/S47-retro.md) |
