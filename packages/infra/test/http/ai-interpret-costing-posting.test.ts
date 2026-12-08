@@ -5,7 +5,11 @@ import { aiHttpFixture } from "../support/ai-http.ts";
 import { type AiCall, copilotPort, recordingPort } from "../support/ai-intent.ts";
 import { askInterpret } from "../support/ai-interpret.ts";
 import { expectNoWritesTo, trackSqliteConnections } from "../support/company-db-snapshot.ts";
-import { costingRequest, saveRoleAccounts } from "../support/costing-posting-ledger.ts";
+import {
+  costingRequest,
+  processRequest,
+  saveRoleAccounts,
+} from "../support/costing-posting-ledger.ts";
 
 // GL-COST-01 `costingPosting` (D1051) AC8: the server recomputes the preview and sends only the
 // whitelisted keys; an invalid preview is refused without the AI. MA-15's figures are hand constants.
@@ -149,3 +153,82 @@ it("costingPosting rejects a malformed preview body with a 400, without the AI",
     expect((await target.send("interpret", body(sent))).status).toBe(400);
   expect(adapter.calls).toEqual([]);
 });
+
+// GL-COST-02 `costingPosting` (D1057 ⑥) AC8: process costing adds `method`, non-monetary metadata,
+// in place of the job count; its eight amounts are MA-8 FIFO's figures as hand constants.
+const processExpected = (prompt: string): AiCall => ({
+  mode: "interpret",
+  prompt,
+  instruction: interpretInstruction(true, "costingPosting"),
+  context: {
+    scope: "costingPosting",
+    teaching: true,
+    language: "zh",
+    currency: "CNY",
+    sourceType: "processCosting",
+    period: "2026-11",
+    method: "fifo",
+    amounts: {
+      openingWip: "5480.00",
+      currentMaterials: "26000.00",
+      currentConversion: "23000.00",
+      totalCost: "54480.00",
+      completed: "43680.00",
+      endingWip: "10800.00",
+      postedEndingWip: "10800.00",
+      roundingAdjustment: "0.00",
+    },
+    lines: [
+      line("debit", "43680.00", "ASSET"),
+      line("debit", "5320.00", "ASSET"),
+      line("credit", "26000.00", "ASSET"),
+      line("credit", "23000.00", "EXPENSE"),
+    ],
+  },
+});
+
+for (const mode of ["demo", "copilot"] as const)
+  it(`${mode}: process costingPosting sends exactly its whitelisted keys, without writing`, async () => {
+    const { target, adapter } = await start(mode);
+    await expectNoWritesTo(target.filename, async () => {
+      const result = await askInterpret(target, body(processRequest(), "在产品为什么借记？"));
+      expect(result).toMatchObject({ status: "answer" });
+      if (mode === "demo" && result.status === "answer")
+        for (const quoted of ["43680.00", "10800.00", "先进先出"])
+          expect(result.text).toContain(quoted);
+    });
+    expect(adapter.calls).toEqual([processExpected("在产品为什么借记？")]);
+    if ("sent" in adapter) expect(adapter.sent()).toEqual(processExpected("在产品为什么借记？"));
+    const wire = JSON.stringify(adapter.calls[0]?.context);
+    for (const hidden of ["1410", "PC-2026-11", "2026-11-30", "openingUnits", "equivalent", "900"])
+      expect(wire).not.toContain(hidden);
+  }, 60_000);
+
+it("process costingPosting refuses a method that does not apply, without the AI", async () => {
+  const { target, adapter } = await start();
+  const inputs = { ...processRequest().inputs, unitsCompleted: "150" };
+  const response = await target.send("interpret", body(processRequest({ inputs })));
+  expect(await response.json()).toStrictEqual({
+    status: "invalid",
+    issues: [{ path: ["method"], code: "method_not_applicable" }],
+  });
+  expect(adapter.calls).toEqual([]);
+});
+
+it("a posted PROCCOST journal reads back to journalEntry with its module", async () => {
+  const { target, adapter } = await start();
+  const url = `${target.base}/api/v1/companies/AI/costing-postings`;
+  const send = (path: string, sent: unknown) =>
+    fetch(`${url}${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(sent),
+    }).then((reply) => reply.json());
+  const { fingerprint } = await send("/preview", processRequest());
+  const { journalId } = await send("", { ...processRequest(), fingerprint });
+  const scope = { kind: "journalEntry", journalId };
+  const asked = { company: "AI", month: "2026-11", scope, teaching: false, language: "zh" };
+  const result = await askInterpret(target, asked);
+  expect(result.status === "answer" && result.text).toContain("分步法成本过账");
+  expect(adapter.calls[0]?.context).toMatchObject({ entry: { module: "PROCCOST" } });
+}, 60_000);

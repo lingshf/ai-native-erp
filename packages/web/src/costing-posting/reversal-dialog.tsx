@@ -10,9 +10,33 @@ import {
   refusalOfError,
 } from "./costing-api.ts";
 import type { CostingText } from "./costing-labels.ts";
-import { PostingLines } from "./posting-lines.tsx";
+import { PostingLines, jobOrigin, processOrigin } from "./posting-lines.tsx";
 
-type Asked = { date: string; preview: Awaited<ReturnType<typeof postReversalPreview>> };
+type ReversalPreview = Awaited<ReturnType<typeof postReversalPreview>>;
+type Asked = { date: string; preview: ReversalPreview };
+type Shown = { t: CostingText; preferences: Preferences };
+
+/** The swapped lines, their roles' origins taken from the run's own source type. */
+function ReversalLines({
+  run,
+  preview,
+  t,
+  preferences,
+}: Shown & { run: RunDetail; preview: Extract<ReversalPreview, { status: "ok" }> }) {
+  const { language, teaching } = preferences;
+  const shown = { teaching, caption: t("costing.lines"), language, t };
+  if ("sourceType" in preview)
+    return run.sourceType === "processCosting" ? (
+      <PostingLines lines={preview.lines} origin={processOrigin({ t })} {...shown} />
+    ) : null;
+  return run.sourceType === "jobCosting" ? (
+    <PostingLines
+      lines={preview.lines}
+      origin={jobOrigin({ figures: run.figures, language, t })}
+      {...shown}
+    />
+  ) : null;
+}
 
 /** A refused reversal's sentence, or the failure and [Retry]. */
 function Refusal({ error, t, onRetry }: { error: unknown; t: CostingText; onRetry: () => void }) {
@@ -82,14 +106,7 @@ export function ReversalDialog({
         />
       </div>
       {shown?.status === "ok" && (
-        <PostingLines
-          lines={shown.lines}
-          figures={run.figures}
-          teaching={preferences.teaching}
-          caption={t("costing.lines")}
-          language={preferences.language}
-          t={t}
-        />
+        <ReversalLines run={run} preview={shown} t={t} preferences={preferences} />
       )}
       {shown?.status === "reversed" && (
         <MessageBar tone="info">{t("costing.error.already_reversed")}</MessageBar>

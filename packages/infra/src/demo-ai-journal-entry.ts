@@ -48,6 +48,11 @@ function chainText(language: DemoLanguage, { chainTotal }: JournalEntryContext) 
 
 /** GL-COST-01 (D1051): a JOBCOST journal is named as the cost posting's transfer. */
 function moduleText(language: DemoLanguage, { entry }: JournalEntryContext) {
+  // GL-COST-02 §7 (D1057): a PROCCOST journal is the process costing transfer.
+  if (entry.module === "PROCCOST")
+    return language === "zh"
+      ? "这是分步法成本过账生成的成本结转凭证。"
+      : " It is a cost transfer journal from a process costing posting.";
   if (entry.module !== "JOBCOST") return "";
   if (language === "zh") return "这是成本过账生成的成本结转凭证。";
   return " It is a cost transfer journal from a job costing posting.";

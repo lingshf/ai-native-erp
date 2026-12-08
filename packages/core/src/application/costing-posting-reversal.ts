@@ -1,9 +1,11 @@
 import { DomainError } from "@erp/core/domain";
 import type {
   CostingConfirmOutcome,
+  CostingPreviewLine,
   CostingReversalConfirm,
   CostingReversalPreview,
   CostingReversalRequest,
+  ProcessPreviewLine,
 } from "@erp/core/contracts/costing-posting";
 import {
   costingReversalConfirmSchema,
@@ -25,9 +27,11 @@ import {
   reversalDraft,
 } from "./costing-posting-plan.ts";
 import type { CostingPostingStoredRun } from "./costing-posting-repository.ts";
+import { costingMemo, costingModule } from "./costing-posting-source.ts";
 
-// GL-COST-01 §5: a red-letter reversal is the JOBCOST correction chain's `reverse` of the posting
+// GL-COST-01 §5: a red-letter reversal is the run module's correction chain `reverse` of the posting
 // journal: debits and credits swapped, never negative lines. The run and its posting stay as written.
+// GL-COST-02 §4: the module and memo come from the stored run's source type.
 
 interface ReversalCommand {
   readonly run: CostingPostingStoredRun;
@@ -72,11 +76,12 @@ async function planReversal(
   const ids = costingIds(ctx.tools.hash, company, reversalKey, "reversal");
   const header = {
     id: ids.journalId,
-    sourceRef: costingSourceRef(run.runId, "reversal"),
+    sourceRef: costingSourceRef(run.sourceType, run.runId, "reversal"),
     date: request.accountingDate,
-    memo: `分批法成本结转冲销 ${run.sourceRef}`,
+    memo: costingMemo(run.sourceType, "reversal", run.sourceRef),
   };
-  const preview = await planDraft(ctx, company, reversalDraft(header, command.postingJournalId));
+  const draft = reversalDraft(header, command.postingJournalId);
+  const preview = await planDraft(ctx, company, draft, costingModule(run.sourceType));
   const fingerprint = costingPreviewFingerprint(ctx.tools.hash, reversalKey, preview.fingerprint);
   return { ids, preview, fingerprint };
 }
@@ -94,7 +99,10 @@ export async function previewReversal(
   const snapshot = await ctx.repo.costingPostingLines(company, runId);
   const roles = snapshot.map((line) => line.role);
   const lines = await previewLines(ctx.repo, company, preview, roles);
-  return { status: "ok", lines, fingerprint };
+  if (command.run.sourceType === "jobCosting")
+    return { status: "ok", lines: lines as CostingPreviewLine[], fingerprint };
+  const sourceType = "processCosting";
+  return { status: "ok", sourceType, lines: lines as ProcessPreviewLine[], fingerprint };
 }
 
 /** Run inside the write transaction: committed reversal first, then plan, check and write. */

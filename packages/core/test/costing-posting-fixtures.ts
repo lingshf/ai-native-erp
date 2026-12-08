@@ -5,6 +5,7 @@ import {
   type CostingRole,
   costingRoles,
 } from "@erp/core/contracts/costing-posting";
+import type { ProcessCostingInputs } from "@erp/core/contracts/process-costing";
 
 export const account = (code: string, patch: Partial<Account> = {}): Account => ({
   code,
@@ -37,3 +38,17 @@ export const codes = Object.fromEntries(
   costingRoles.map((role) => [role, chart[role].code]),
 ) as unknown as CostingAccounts;
 export const found = new Map(costingRoles.map((role) => [chart[role].code, chart[role]]));
+
+/** GL-COST-02: MA-8's nine fields all zero, then `patch`. */
+export const processFields = (patch: Partial<ProcessCostingInputs>): ProcessCostingInputs => ({
+  openingUnits: "0",
+  openingCompletion: "0",
+  openingMaterials: "0.00",
+  openingConversion: "0.00",
+  unitsStarted: "0",
+  unitsCompleted: "0",
+  endingCompletion: "0",
+  currentMaterials: "0.00",
+  currentConversion: "0.00",
+  ...patch,
+});

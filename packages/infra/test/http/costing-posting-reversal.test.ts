@@ -13,7 +13,7 @@ import {
   costingLedgerSteps,
   costingRequest,
   derivedReversal,
-  expectJobcostJournal,
+  expectCostingJournal,
   seedCostingTemplate,
 } from "../support/costing-posting-ledger.ts";
 import { expectFxError, overApi } from "../support/fx-worker-api.ts";
@@ -41,7 +41,7 @@ describe("GL-COST-01 reversal (AC4)", () => {
       const created = await call("POST", url, { accountingDate: REVERSAL_DATE, fingerprint });
       expect(created.status, JSON.stringify(created.body)).toBe(201);
       expect(created.body).toEqual({ runId, journalId: derived.journalId });
-      await expectJobcostJournal(call, "A", derived.journalId, `JOBCOST:${runId}:reversal`);
+      await expectCostingJournal(call, "A", derived.journalId, `JOBCOST:${runId}:reversal`);
       const again = await call("POST", url, { accountingDate: REVERSAL_DATE, fingerprint });
       expect(again.status).toBe(200);
       expect(again.body).toEqual(created.body);

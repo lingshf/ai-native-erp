@@ -3,9 +3,10 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { costingText } from "../src/costing-posting/costing-labels.ts";
-import { PostingLines, type ShownLine } from "../src/costing-posting/posting-lines.tsx";
+import type { CostingRole } from "@erp/core/contracts/costing-posting";
+import { PostingLines, type ShownLine, jobOrigin } from "../src/costing-posting/posting-lines.tsx";
 
-const lines: ShownLine[] = [
+const lines: ShownLine<CostingRole>[] = [
   { role: "workInProcess", account: "W", debit: "42000.00", credit: "0.00" },
   { role: "finishedGoods", account: "G", debit: "40500.00", credit: "0.00" },
   { role: "costOfGoodsSold", account: "C", debit: "102000.00", credit: "0.00" },
@@ -19,7 +20,7 @@ function show(teaching: boolean, language: "zh" | "en" = "en") {
   render(
     <PostingLines
       lines={lines}
-      figures={under}
+      origin={jobOrigin({ figures: under, language, t: costingText(language) })}
       teaching={teaching}
       caption="lines"
       language={language}

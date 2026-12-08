@@ -1,7 +1,17 @@
 import { formatMinor } from "@erp/core/domain";
-import type { CostingPostingRequest } from "@erp/core/contracts/costing-posting";
-import { costingRoles } from "@erp/core/contracts/costing-posting";
+import type {
+  CostingPostingRequest,
+  CostingSourceType,
+  ProcessCostingPostingRequest,
+} from "@erp/core/contracts/costing-posting";
+import { costingRoles, processCostingRoles } from "@erp/core/contracts/costing-posting";
 import { hundredths, type JobCostingInputs } from "@erp/core/contracts/job-costing";
+import {
+  type ProcessCostingField,
+  type ProcessCostingInputs,
+  processCostingFields,
+} from "@erp/core/contracts/process-costing";
+import { costingModule } from "./costing-posting-source.ts";
 import type { JournalTools } from "./journals.ts";
 
 // GL-COST-01 §5: the command keys and every id derived from them. Nothing here reads the ledger,
@@ -28,6 +38,25 @@ export function normalizedCostingInputs(inputs: JobCostingInputs): JobCostingInp
   };
 }
 
+const moneyFields: ReadonlySet<ProcessCostingField> = new Set([
+  "openingMaterials",
+  "openingConversion",
+  "currentMaterials",
+  "currentConversion",
+]);
+/** Units and percents without trailing fractional zeros or a bare point: "40.50" → "40.5". */
+const plainNumber = (value: string) =>
+  value.includes(".") ? value.replace(/0+$/u, "").replace(/\.$/u, "") : value;
+
+/** GL-COST-02 §5: the MA-8 inputs in canonical text and `processCostingFields` order. */
+export function normalizedProcessInputs(inputs: ProcessCostingInputs): ProcessCostingInputs {
+  const entries = processCostingFields.map((field) => {
+    const value = inputs[field];
+    return [field, moneyFields.has(field) ? twoPlaces(value) : plainNumber(value)] as const;
+  });
+  return Object.fromEntries(entries) as ProcessCostingInputs;
+}
+
 /**
  * A v4-shaped id named by a hash: its first 32 hex digits as 8-4-4-4-12, with the version digit
  * set to 4 and the variant digit folded into 8–b, so it passes `checkedJournalId` and `z.uuidv4()`.
@@ -44,8 +73,23 @@ export function v4shape(hex: string): string {
     .join("-");
 }
 
+/** GL-COST-02 §5: the process command adds its method; the roles are its own four. */
+function processCommandKey(hash: Hash, request: ProcessCostingPostingRequest): string {
+  const { sourceType, sourceRef, accountingDate, method, inputs, accounts } = request;
+  return hash([
+    "costing-posting-command-v1",
+    sourceType,
+    sourceRef,
+    accountingDate,
+    method,
+    normalizedProcessInputs(inputs),
+    processCostingRoles.map((role) => [role, accounts[role]]),
+  ]);
+}
+
 /** The posting command: the request itself, never any ledger state (§5). */
 export function costingCommandKey(hash: Hash, request: CostingPostingRequest): string {
+  if (request.sourceType === "processCosting") return processCommandKey(hash, request);
   const { sourceType, sourceRef, accountingDate, inputs, accounts } = request;
   return hash([
     "costing-posting-command-v1",
@@ -73,8 +117,11 @@ export function costingIds(hash: Hash, company: string, key: string, role: Costi
 export const costingRunId = (hash: Hash, company: string, commandKey: string) =>
   v4shape(hash(["costing-run-id-v1", company, commandKey]));
 
-export const costingSourceRef = (runId: string, role: CostingJournalRole) =>
-  `JOBCOST:${runId}:${role}`;
+export const costingSourceRef = (
+  sourceType: CostingSourceType,
+  runId: string,
+  role: CostingJournalRole,
+) => `${costingModule(sourceType)}:${runId}:${role}`;
 
 /** The preview fingerprint: the command plus the planner's own fingerprint of the ledger state. */
 export const costingPreviewFingerprint = (hash: Hash, key: string, planFingerprint: string) =>
