@@ -811,8 +811,9 @@ async function orderInterpret({ page, combo, tag }) {
     anchor: async () => {
       const table = page.getByRole("table", { name: new RegExp(seeded.orderId, "u") });
       const scroller = page.locator(".grid-wrap").filter({ has: table });
-      await mustBeOnScreen(page, table.locator("thead"), `${tag} order line table header`, scroller);
-      // tbody also holds the total row: judge the two business lines and their uninvoiced cells (7th column), not the table's centre.
+      // The whole header is at least 1040 px wide and cannot fit beside the 420 px drawer: check only the uninvoiced column (7th) header and cells.
+      await mustBeOnScreen(page, table.locator("thead th").nth(6), `${tag} order line table uninvoiced header`, scroller);
+      // tbody also holds the total row: judge the two business lines' uninvoiced cells, not the table's centre.
       const lineRows = table.locator("tbody tr:not(.tord-total)");
       must((await lineRows.count()) === 2, `${tag} order line table does not show the two lines`);
       for (const [index, quantity] of [[0, "10"], [1, "4"]]) {
