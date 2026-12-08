@@ -22,6 +22,7 @@ import { deferredTaxInputSchema } from "./deferred-tax-schema.ts";
 import { jobCostingInputSchema } from "./job-costing-schema.ts";
 import { equityMethodInputSchema } from "./equity-method-schema.ts";
 import { consolidationEliminationInputSchema } from "./consolidation-elimination-schema.ts";
+import { leaseLiabilityInputSchema } from "./lease-liability-schema.ts";
 
 const tradeInvoiceListScopeSchema = z
   .strictObject({
@@ -63,6 +64,7 @@ const tradeOrderListScopeSchema = z
 // FAMA-29 (D1031) swaps `jobCosting`.
 // FAMA-30 (D1042) swaps `equityMethod`.
 // FAMA-31 (D1046) swaps `consolidationElimination`.
+// FAMA-32 (D1047) swaps `leaseLiability`.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -99,6 +101,7 @@ const strictScopes = [
     kind: z.literal("consolidationElimination"),
     inputs: consolidationEliminationInputSchema,
   }),
+  z.strictObject({ kind: z.literal("leaseLiability"), inputs: leaseLiabilityInputSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

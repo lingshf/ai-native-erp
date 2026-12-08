@@ -39,3 +39,4 @@ export type { TradeInvoiceContext } from "./trade-invoice.ts";
 export type { JobCostingContext } from "./job-costing.ts";
 export type { EquityMethodContext } from "./equity-method.ts";
 export type { ConsolidationEliminationContext } from "./consolidation-elimination.ts";
+export type { LeaseLiabilityContext } from "./lease-liability.ts";

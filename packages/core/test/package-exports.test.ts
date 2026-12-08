@@ -62,6 +62,8 @@ const domainContracts = [
   "equity-method-schema",
   "consolidation-elimination",
   "consolidation-elimination-schema",
+  "lease-liability",
+  "lease-liability-schema",
   "insights",
   "period-close",
   "close-checklist",

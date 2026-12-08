@@ -15,11 +15,13 @@ import { fa10ProfitAppropriation as fa10 } from "./fa10-profit-appropriation.ts"
 import { fa11DeferredTax as fa11 } from "./fa11-deferred-tax.ts";
 import { fa12EquityMethod as fa12 } from "./fa12-equity-method.ts";
 import { fa13ConsolidationElimination as fa13 } from "./fa13-consolidation-elimination.ts";
+import { fa14LeaseLiability as fa14 } from "./fa14-lease-liability.ts";
 import { fa9Figures } from "./figures-fa9.ts";
 import { fa10Figures } from "./figures-fa10.ts";
 import { fa11Figures } from "./figures-fa11.ts";
 import { fa12Figures } from "./figures-fa12.ts";
 import { fa13Figures } from "./figures-fa13.ts";
+import { fa14Figures } from "./figures-fa14.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -123,4 +125,5 @@ export const financialEntries: readonly TextbookCatalogueEntry[] = [
     route: "/consolidation-elimination",
     figures: fa13Figures(fa13),
   },
+  { ...about(fa14), ...calculator, route: "/lease-liability", figures: fa14Figures(fa14) },
 ];

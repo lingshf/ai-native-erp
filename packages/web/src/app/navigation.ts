@@ -66,6 +66,7 @@ export const navigation: readonly NavGroup[] = [
       { to: "/deferred-tax", label: "shell.deferredTax" },
       { to: "/equity-method", label: "shell.equityMethod" },
       { to: "/consolidation-elimination", label: "shell.consolidationElimination" },
+      { to: "/lease-liability", label: "shell.leaseLiability" },
     ],
   },
   {
