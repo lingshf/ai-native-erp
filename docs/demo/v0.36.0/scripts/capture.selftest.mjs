@@ -68,6 +68,16 @@ test("a consolidation journal preview with fewer than six entries fails scene 33
   }
 });
 
+test("a run detail without the batch number fails scene 36", () => {
+  const { result, dir } = run({ ERP_FAKE_NOBATCH: "1", ERP_CAPTURE_SCENES: "costingPostReverse" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /the run detail does not carry the batch number/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("an answer carrying only the adjusted figure fails scene 27", () => {
   const { result, dir } = run({ ERP_FAKE_BADFIGURE: "1", ERP_CAPTURE_SCENES: "ma15JobCosting" });
   try {

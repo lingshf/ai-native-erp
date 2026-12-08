@@ -10,6 +10,7 @@ const invoiceNo = seeded.invoices[0];
 const COUNTS = { catalogue: 29, invoiceOpeners: seeded.invoices.length, lists: 3, other: 2 };
 
 // One answer that carries every phrase the scenes look for, in both languages, and none of the withheld identifiers.
+const COSTING_ANSWER = "实际制造费用 63500.00 元高于已分配数，少分配 2000.00 元一并借记销售成本，调整后销售成本 102000.00 元。 Actual overhead of 63500.00 is above the amount applied: the under-applied 2000.00 is debited to cost of goods sold as well, adjusted to 102000.00.";
 const ANSWER = [
   "第 1 行未开票 10 第 2 行未开票 4 尚未开票 Line 1 has 10 line 2 has 4 not invoiced yet",
   `${COUNTS.other} 行分录 records ${COUNTS.other} lines 共 ${COUNTS.other} 笔收发 ${COUNTS.other} movements`,
@@ -21,7 +22,7 @@ const ANSWER = [
   "期末账面价值 4110000.00 元。 The investment carrying amount ends at 4110000.00.",
   "合并净利润 4380000.00 元，归属母公司 4080000.00 元。 Consolidated net income 4380000.00, of which the parent holds 4080000.00.",
   "租赁负债 432947.67 元。 The lease liability is 432947.67.",
-  "少分配 2000.00 元一并借记销售成本，调整后 102000.00 元。 The cost of goods sold is 80000.00 and the under-applied 2000.00 is debited with it, adjusted to 102000.00.",
+  "实际制造费用 63500.00 元高于按预定率分配的数，少分配 2000.00 元，全部转入销售成本，调整后销售成本 102000.00 元。 Actual overhead of 63500.00 is above the amount applied: 2000.00 is under-applied and closes to cost of goods sold, adjusted to 102000.00.",
   "19.54 252500.00 38.00 50.00",
 ].join(" ");
 // The numbers scenes 02-20 look for in the page text are taken from the capture script itself, so the fake page always carries them.
@@ -67,7 +68,9 @@ class Loc {
     if (/role\(button,(确认冲销|Confirm reversal)/u.test(this.desc)) this.page.reversed = true;
   }
   async scrollIntoViewIfNeeded() {}
-  async fill() {}
+  async fill(value) {
+    if (/costing-sourceRef/u.test(this.desc)) this.page.batch = value;
+  }
   async focus() {}
   async selectOption() {}
   async check() {}
@@ -96,6 +99,7 @@ class Loc {
     if (/text\(\/正在加载/u.test(d)) return 0;
     if (/aside\.teaching-tip/u.test(d)) return this.page.teachingOff ? 0 : COUNTS.other;
     if (/xpath=ancestor::td/u.test(d)) return 1;
+    if (/role\(cell,/u.test(d)) return 1;
     if (/consolidation-journal"\] tbody\)$/u.test(d)) return process.env.ERP_FAKE_FIVEENTRIES ? 5 : 6;
     if (/costing-journals[^>]*>css\(dd a\)/u.test(d)) return this.page.reversed ? 2 : 1;
     if (/role\(table,(凭证行|Journal lines)\)>css\(tbody tr\)/u.test(d)) return 3;
@@ -107,7 +111,9 @@ class Loc {
   async innerText() {
     const d = this.desc;
     if (/ai-interpret-answer/u.test(d) && process.env.ERP_FAKE_BADFIGURE) return "少分配 102000.00 元 102000.00 is under-applied";
+    if (/ai-interpret-answer/u.test(d) && /costing-postings/u.test(this.page.lastGoto ?? "")) return process.env.ERP_FAKE_LEAK ? `${COSTING_ANSWER} ${seeded.orderId}` : COSTING_ANSWER;
     if (/ai-interpret-answer/u.test(d)) return process.env.ERP_FAKE_LEAK ? `${ANSWER} ${seeded.orderId}` : ANSWER;
+    if (/costing-run/u.test(d)) return process.env.ERP_FAKE_NOBATCH ? "分批法 Job order costing" : `${this.page.batch} 分批法 Job order costing`;
     const cell = /nth\((\d)\)>css\(td\)>nth\(6\)$/u.exec(d);
     if (cell) return cell[1] === "0" ? "10" : "4";
     if (/未结项|Open item/u.test(d)) return process.env.ERP_FAKE_STATUSWRONG ? (d.includes("未结项") ? "✓\n已结清" : "✓\nSettled") : d.includes("未结项") ? "!\n未结" : "!\nOpen";
@@ -164,6 +170,7 @@ class Page extends Loc {
   }
   async goto(url) {
     this.log.push(`goto ${url}`);
+    this.lastGoto = url;
   }
   async waitForTimeout() {}
   async waitForURL() {}

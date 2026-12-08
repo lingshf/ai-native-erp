@@ -155,6 +155,7 @@ const L = {
   costLines: { zh: "凭证行", en: "Journal lines" },
   costReverse: { zh: "冲销", en: "Reverse" },
   costConfirmReverse: { zh: "确认冲销", en: "Confirm reversal" },
+  costModule: { zh: "分批法", en: "Job order costing" },
   costPosted: { zh: "已过账", en: "Posted" },
   costReversed: { zh: "已冲销", en: "Reversed" },
 };
@@ -1000,7 +1001,7 @@ function ma15JobCosting(args) {
     const text = await section.innerText();
     must(/(少分配|Under-applied)/u.test(text) && /(?<![\d.,])2,000\.00(?![\d.,])/u.test(text), `${tag} MA-15 difference section does not show the under-applied 2,000.00: ${text}`);
   };
-  const answerFigure = /少分配 ?(?<![\d.,])2,?000(?:\.00)? ?元|under-applied (?<![\d.,])2,?000(?:\.00)?(?!\d|[.,]\d) is debited/u;
+  const answerFigure = /少分配 (?<![\d.,])2,?000(?:\.00)? ?元|(?<![\d.,])2,?000(?:\.00)? is under-applied/u;
   return calculatorInterpret(args, { id: "MA-15", table: L.ma15Results, figure: /182,500\.00/u, explain: L.explainMa15, name: "27-ma15-job-costing", answerFigure, also: difference });
 }
 // MA-14 (FAMA-27): the acceptable range 38.00 to 50.00 must also be on screen (the D1028 gap), and the answer quotes both bounds.
@@ -1227,10 +1228,14 @@ async function costingPostReverse({ page, combo, tag }) {
   const row = page.getByRole("row").filter({ hasText: costBatch(tag) });
   await row.waitFor();
   must(await row.getByText(L.costPosted[combo.lang], { exact: false }).count() >= 1, `${tag} the run list does not show ${costBatch(tag)} as posted`);
+  must(await row.getByRole("cell", { name: L.costModule[combo.lang], exact: true }).count() === 1, `${tag} the run list row of ${costBatch(tag)} does not carry the module ${L.costModule[combo.lang]}`);
   await page.goto(new URL(journalHref, runUrl).href);
   await page.getByText(costBatch(tag), { exact: false }).first().waitFor();
   await page.goto(runUrl);
   await heading.waitFor();
+  const detail = page.locator('section[aria-labelledby="costing-run"]');
+  must((await detail.innerText()).includes(costBatch(tag)), `${tag} the run detail does not carry the batch number ${costBatch(tag)}`);
+  must(await detail.getByText(L.costModule[combo.lang], { exact: false }).count() >= 1, `${tag} the run detail does not carry the module ${L.costModule[combo.lang]}`);
   await page.getByRole("button", { name: L.costReverse[combo.lang], exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.waitFor();
