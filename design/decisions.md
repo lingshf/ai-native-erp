@@ -1040,3 +1040,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1008 | 表 | AI-16 订单解读：新范围 `{kind: "tradeOrder", orderId}`，`orderId` 用 ``… | [design/tasks/S46.md:87](tasks/S46.md) |
 | D1009 | 表 | CHECK-BOUND-01：`scripts/check-boundaries.mjs`（277 行）纯拆分为数据模块… | [design/tasks/S46.md:88](tasks/S46.md) |
 | D1010 | 表 | S45 回顾转为常设规则：① **决定号由 TL 统一分配**：PO 与开发登记决定前先向 TL 领号，PR 里只用领到… | [design/tasks/S46.md:89](tasks/S46.md) |
+| D1011 | 表 | S47 有序候选 Backlog（PO 起草，待 TL 确认）：⓪ AI-17 报价详情 ✦（可马上派发，与 S46 并… | [design/tasks/S47.md:38](tasks/S47.md) |
+| D1012 | 表 | AI-17 设计：范围 `{ kind: "tradeQuote", quoteId }`，未知与他公司 404 | [design/tasks/S47.md:39](tasks/S47.md) |
+| D1013 | 表 | AI-17 与 S46 在途项并行规则：专属文件与 AI-16、FAMA-26 不相交，共同文件只追加，AI-17 的少… | [design/tasks/S47.md:40](tasks/S47.md) |
