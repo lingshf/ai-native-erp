@@ -44,3 +44,4 @@ export type {
   CostingPostingContext,
   CostingPostingRefusedContext,
 } from "./costing-posting.ts";
+export type { DebtInvestmentContext } from "./debt-investment.ts";

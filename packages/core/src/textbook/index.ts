@@ -174,3 +174,8 @@ export { fa14LeaseLiability } from "./fa14-lease-liability.ts";
 export { fa14Contrasts, fa14Widest } from "./fa14-lease-liability-contrasts.ts";
 export type * from "./lease-liability-types.ts";
 export { fa14Figures } from "./figures-fa14.ts";
+export { fa15DebtInvestment } from "./fa15-debt-investment.ts";
+export { fa15Contrasts } from "./fa15-debt-investment-contrasts.ts";
+export { fa15Refusals, fa15Widest } from "./fa15-debt-investment-limits.ts";
+export type * from "./debt-investment-types.ts";
+export { fa15Figures } from "./figures-fa15.ts";

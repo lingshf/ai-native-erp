@@ -11,7 +11,7 @@ import { leaseLiabilityZh as zh } from "../../../web/src/lease/lease-liability-l
 import { expectClear, expectFrameClear, expectNoOverflow } from "./ai-interpret-layout.ts";
 import { visible } from "./business-events-gui.ts";
 import { interpretStatements, openFromList } from "./textbook-walkthrough-keys.ts";
-import { expectNarrowSticky } from "./textbook-walkthrough-narrow.ts";
+import { expectNarrowFramed, expectNarrowSticky } from "./textbook-walkthrough-narrow.ts";
 import { money, type WriteGuard } from "./textbook-walkthrough.ts";
 
 const { expected } = fa14;
@@ -27,25 +27,6 @@ async function expectFigures(page: Page) {
   const rows = table(page, zh["leaseLiability.scheduleTable"]).locator("tbody tr");
   assert.equal(await rows.count(), expected.schedule.length);
   assert.equal(expected.schedule.length, 5);
-}
-
-/** At 390 px the journal frame scrolls sideways itself instead of widening the page. */
-async function expectJournalFramed(page: Page) {
-  const viewport = page.viewportSize();
-  await page.setViewportSize({ width: 390, height: 844 });
-  try {
-    const overflow = await page
-      .locator(journal)
-      .evaluate((element) => getComputedStyle(element).overflowX);
-    assert.ok(
-      ["auto", "scroll"].includes(overflow),
-      `the journal scrolls in its frame: ${overflow}`,
-    );
-    const width = await page.evaluate(() => document.documentElement.scrollWidth);
-    assert.ok(width <= 390, `the page fits 390 px: ${width}`);
-  } finally {
-    if (viewport) await page.setViewportSize(viewport);
-  }
 }
 
 /** FA-14 from the list of `host`, the company the student has open: the figures, ✦, 390 px. */
@@ -76,5 +57,5 @@ export async function walkFa14(
     },
   );
   await expectNarrowSticky(page, schedule);
-  await expectJournalFramed(page);
+  await expectNarrowFramed(page, journal, "journal");
 }

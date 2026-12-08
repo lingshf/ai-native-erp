@@ -47,7 +47,9 @@ export type TextbookRoute =
   // FAMA-31 (D1046): FA-13 alone; FAMA-31 holds the FA shared surface until it merges.
   | "/consolidation-elimination"
   // FAMA-32 (D1047): FA-14 alone; appended after FA-13.
-  | "/lease-liability";
+  | "/lease-liability"
+  // FAMA-33 (D1055): FA-15 alone; appended after FA-14.
+  | "/debt-investment";
 /** The three samples the generator posts, one company each (D880 table). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3";
 export interface TextbookStepSummary {
@@ -101,6 +103,7 @@ const order = [
   "FA-12",
   "FA-13",
   "FA-14",
+  "FA-15",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));
 
