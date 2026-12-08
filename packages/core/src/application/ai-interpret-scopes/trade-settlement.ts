@@ -3,6 +3,7 @@ import {
   formatMinor,
   tradeDocumentError,
   type FxEffect,
+  type TradeFxItemShare,
   type TradeFxSettlement,
   type TradeSettlementAllocation,
   type TradeSettlementCommand,
@@ -119,7 +120,10 @@ export function settlementAllocations(
  * The net realized difference over every item (D1072 ⑤): the sign of `realizedAccMinor` is not the
  * direction, so each item counts by its own `realizedEffect` (gain +, loss −, none 0).
  */
-export function netRealized(fx: TradeFxSettlement): { minor: number; effect: FxEffect } {
+export function netRealized(fx: { readonly items: readonly TradeFxItemShare[] }): {
+  minor: number;
+  effect: FxEffect;
+} {
   const signed = { gain: 1, loss: -1, none: 0 } as const;
   const net = fx.items.reduce(
     (total, item) => total + signed[item.realizedEffect] * Math.abs(item.realizedAccMinor),

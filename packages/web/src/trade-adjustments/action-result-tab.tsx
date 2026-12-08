@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import type {
   TradeActionPreviewDto,
   TradeActionReceiptDto,
@@ -8,7 +9,9 @@ import type { Language } from "../ui/index.ts";
 import { AdvanceFxSummary, RealizedKpi } from "../trade-fx/fx-lazy.tsx";
 import { advanceFx, type Key, type Money, type T } from "./action-draft.ts";
 import type { ReturnText } from "../ui/inventory-return-labels.ts";
-import type { usePreviewLines } from "./use-action-entry.ts";
+import type { PreviewTarget, usePreviewLines } from "./use-action-entry.ts";
+
+const ActionInterpretButton = lazy(() => import("./action-interpret-button.tsx"));
 
 type Result = TradeActionPreviewDto | TradeActionReceiptDto;
 type PreviewLines = ReturnType<typeof usePreviewLines>;
@@ -137,10 +140,12 @@ type ActionResultTabProps = AccountingProps & {
   result: Result;
   preview: TradeActionPreviewDto | null;
   previewLines: PreviewLines;
+  /** AI-24 (D1079 ⑤): only for the latest successful preview's command and fingerprint. */
+  interpret?: PreviewTarget & { teaching: boolean };
 };
 
 export function ActionResultTab(props: ActionResultTabProps) {
-  const { t, r, company, language, money, result, preview, previewLines } = props;
+  const { t, r, company, language, money, result, preview, previewLines, interpret } = props;
   const advance = advanceFx(result);
   return (
     <FastTab id="tadj-result" title={t("tadj.result")}>
@@ -152,6 +157,11 @@ export function ActionResultTab(props: ActionResultTabProps) {
           </div>
           <RealizedKpi language={language} money={money} items={realizedItems(result)} />
         </dl>
+        {interpret && (
+          <Suspense fallback={null}>
+            <ActionInterpretButton key={interpret.fingerprint} {...interpret} language={language} />
+          </Suspense>
+        )}
         {advance && <AdvanceFxSummary fx={advance} company={company} language={language} />}
         <ChangesTable t={t} money={money} result={result} />
         {result.creditLines.length > 0 && (

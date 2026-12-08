@@ -31,7 +31,7 @@ export type ActionEntryContext = ActionDraftState &
 export function changeDraft(entry: ActionEntryContext, patch: Partial<Draft>) {
   entry.sequence.current++;
   entry.setSaved({ draft: { ...entry.draft, ...patch }, pending: null });
-  entry.setPreview(null);
+  entry.clearPreview();
   entry.setReceipt(null);
   entry.setError(null);
 }
@@ -51,7 +51,7 @@ export function applyPartyFilter(entry: ActionEntryContext) {
 export function clearEntry(entry: ActionEntryContext) {
   entry.sequence.current++;
   entry.setSaved({ draft: empty(), pending: null });
-  entry.setPreview(null);
+  entry.clearPreview();
   entry.setReceipt(null);
   if (entry.partyFilter)
     entry.client.removeQueries({
@@ -177,10 +177,12 @@ function stagePending(entry: ActionEntryContext): Pending | null {
 }
 
 function failAction(entry: ActionEntryContext, error: unknown, confirm: boolean) {
+  // AI-24 (D1079 ⑤): no ✦ after a failed request, even where the old preview stays shown.
+  entry.setPreviewTarget(null);
   report(entry, error);
   if (error instanceof MasterDataFailure && error.kind === "http" && (error.status ?? 500) < 500) {
     entry.setSaved((saved) => ({ ...saved, pending: null }));
-    entry.setPreview(null);
+    entry.clearPreview();
   } else if (confirm) entry.setUncertain(true);
 }
 
@@ -200,11 +202,12 @@ async function requestPreview(entry: ActionEntryContext, notice: { fx: FxProblem
   entry.setError(notice);
   const version = ++sequence.current;
   try {
+    const command = buildCommand(entry);
     const result = await masterRequest("/api/v1/trade/actions/preview", tradeActionPreviewSchema, {
       method: "POST",
-      body: buildCommand(entry),
+      body: command,
     });
-    if (sequence.current === version) entry.setPreview(result);
+    if (sequence.current === version) entry.showPreview(result, command);
   } catch (error) {
     if (sequence.current === version) failAction(entry, error, false);
   } finally {
@@ -230,7 +233,7 @@ async function confirmAction(entry: ActionEntryContext): Promise<FxProblem | nul
     });
     if (sequence.current !== version) return null;
     entry.setReceipt(result);
-    entry.setPreview(null);
+    entry.clearPreview();
     entry.setSaved({ draft: empty(), pending: null });
     await entry.page.refetch();
   } catch (error) {

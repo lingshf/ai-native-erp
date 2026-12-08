@@ -3,6 +3,7 @@ import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import {
   openItemPageSchema,
+  type TradeActionCommandDto,
   type TradeActionPreviewDto,
   type TradeActionReceiptDto,
 } from "@erp/core/contracts/trade-documents";
@@ -16,6 +17,8 @@ export type ActionError = ReactNode | { fx: FxProblem };
 export type ActionDraftState = ReturnType<typeof useActionDraft>;
 export type ActionItemsState = ReturnType<typeof useActionItems>;
 export type OpenItem = ActionItemsState["rows"][number];
+/** AI-24 (D1079 ⑤): the command a successful preview actually sent, with its response fingerprint. */
+export type PreviewTarget = { command: TradeActionCommandDto; fingerprint: string };
 
 // Draft, request and storage state of the entry form, plus the effects that persist the draft
 // and report the leave guard; the order of these hooks is the order ActionEntry always used.
@@ -24,6 +27,7 @@ export function useActionDraft(company: CompanyDto, onGuard: (guard: Guard) => v
   const [saved, setSaved] = useState(loaded.saved);
   const [storageFailed, setStorageFailed] = useState(loaded.failed);
   const [preview, setPreview] = useState<TradeActionPreviewDto | null>(null);
+  const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(null);
   const [receipt, setReceipt] = useState<TradeActionReceiptDto | null>(null);
   const [error, setError] = useState<ActionError>(null);
   const [busy, setBusy] = useState(false);
@@ -62,6 +66,14 @@ export function useActionDraft(company: CompanyDto, onGuard: (guard: Guard) => v
       ),
     });
   }, [busy, saved.pending, draft, onGuard]);
+  const showPreview = (result: TradeActionPreviewDto, command: TradeActionCommandDto) => {
+    setPreview(result);
+    setPreviewTarget({ command, fingerprint: result.fingerprint });
+  };
+  const clearPreview = () => {
+    setPreview(null);
+    setPreviewTarget(null);
+  };
   return {
     saved,
     setSaved,
@@ -69,6 +81,10 @@ export function useActionDraft(company: CompanyDto, onGuard: (guard: Guard) => v
     setStorageFailed,
     preview,
     setPreview,
+    previewTarget,
+    setPreviewTarget,
+    showPreview,
+    clearPreview,
     receipt,
     setReceipt,
     error,

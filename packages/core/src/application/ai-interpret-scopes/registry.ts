@@ -67,6 +67,7 @@ import { costingRunScope } from "./costing-run.ts";
 import { tradeSettlementScope } from "./trade-settlement.ts";
 import { expectedCreditLossScope } from "./expected-credit-loss.ts";
 import { bondPayableScope } from "./bond-payable.ts";
+import { tradeActionScope } from "./trade-action.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -215,4 +216,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   tradeSettlement: tradeSettlementScope,
   expectedCreditLoss: expectedCreditLossScope,
   bondPayable: bondPayableScope,
+  tradeAction: tradeActionScope,
 };

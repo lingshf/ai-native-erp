@@ -23,6 +23,7 @@ import { costingRunInterpretLabels } from "./interpret-labels-costing-run.ts";
 import { tradeSettlementInterpretLabels } from "./interpret-labels-trade-settlement.ts";
 import { expectedCreditLossInterpretLabels } from "./interpret-labels-expected-credit-loss.ts";
 import { bondPayableInterpretLabels } from "./interpret-labels-bond-payable.ts";
+import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 
 export const calculatorInterpretLabels = {
   zh: {
@@ -48,6 +49,7 @@ export const calculatorInterpretLabels = {
     tradeSettlement: tradeSettlementInterpretLabels.zh,
     expectedCreditLoss: expectedCreditLossInterpretLabels.zh,
     bondPayable: bondPayableInterpretLabels.zh,
+    tradeAction: tradeActionInterpretLabels.zh,
   },
   en: {
     specialOrder: specialOrderInterpretLabels.en,
@@ -72,5 +74,6 @@ export const calculatorInterpretLabels = {
     tradeSettlement: tradeSettlementInterpretLabels.en,
     expectedCreditLoss: expectedCreditLossInterpretLabels.en,
     bondPayable: bondPayableInterpretLabels.en,
+    tradeAction: tradeActionInterpretLabels.en,
   },
 } as const;

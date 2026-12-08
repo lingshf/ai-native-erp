@@ -22,6 +22,7 @@ import { fvociDebtAnswerCases } from "./support/demo-answer-cases-fvoci-debt.ts"
 import { fairValueInvestmentAnswerCases } from "./support/demo-answer-cases-fair-value-investment.ts";
 import { costingRunAnswerCases } from "./support/demo-answer-cases-costing-run.ts";
 import { tradeSettlementAnswerCases } from "./support/demo-answer-cases-trade-settlement.ts";
+import { tradeActionAnswerCases } from "./support/demo-answer-cases-trade-action.ts";
 import { expectedCreditLossAnswerCases } from "./support/demo-answer-cases-expected-credit-loss.ts";
 import { bondPayableAnswerCases } from "./support/demo-answer-cases-bond-payable.ts";
 
@@ -52,6 +53,7 @@ const cases = [
   ...tradeSettlementAnswerCases,
   ...expectedCreditLossAnswerCases,
   ...bondPayableAnswerCases,
+  ...tradeActionAnswerCases,
 ];
 
 describe("every demo interpret answer fits the interpret answer limit", () => {
