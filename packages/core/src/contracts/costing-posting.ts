@@ -6,6 +6,7 @@ import type {
   ActivityCostingRole,
   ActivityCostingRunDetail,
 } from "./costing-posting-activity.ts";
+import type { ProcessGlCheck } from "./costing-posting-gl-check.ts";
 import type { JobCostingFigures, JobCostingInputs, JobCostingIssue } from "./job-costing.ts";
 import type { ProcessCostingInputs, ProcessCostingIssue } from "./process-costing.ts";
 
@@ -158,6 +159,7 @@ export interface ProcessCostingPostingPreview {
   readonly lines: readonly ProcessPreviewLine[];
   readonly fingerprint: string;
   readonly existing?: { readonly runId: string; readonly sameCommand: boolean };
+  readonly glCheck?: ProcessGlCheck;
 }
 export type CostingPostingPreviewResult =
   | CostingPostingPreview
@@ -185,10 +187,7 @@ export type CostingReversalPreview =
       readonly status: "reversed";
       readonly existing: { readonly journalId: string; readonly sameCommand: boolean };
     };
-export interface CostingReversalReceipt {
-  readonly runId: string;
-  readonly journalId: string;
-}
+export type CostingReversalReceipt = CostingPostingReceipt;
 /** What a confirm did: `created` is false when the same command had already been written. */
 export type CostingConfirmOutcome =
   | {

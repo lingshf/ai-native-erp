@@ -598,5 +598,9 @@
   "packages/infra/test/demo-ai-trade-settlement.test.ts": 200,
   "packages/infra/test/http/ai-interpret-trade-settlement.test.ts": 2600,
   "packages/infra/test/http/ai-interpret-trade-settlement-context.test.ts": 3200,
-  "packages/web/test/settlement-interpret.test.tsx": 2900
+  "packages/web/test/settlement-interpret.test.tsx": 2900,
+  "packages/core/test/costing-posting-gl-check.test.ts": 100,
+  "packages/infra/test/application/costing-posting-gl-check-reads.test.ts": 2500,
+  "packages/infra/test/http/costing-posting-gl-check.test.ts": 18000,
+  "packages/web/test/costing-posting-gl-check.test.tsx": 7000
 }

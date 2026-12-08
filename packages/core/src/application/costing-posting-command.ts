@@ -114,10 +114,14 @@ export async function previewPosting(
   const lines = await previewLines(ctx.repo, company, planned.preview, roles);
   const run = await committedRun(ctx, company, command);
   const existing = run && { runId: run.runId, sameCommand: run.commandKey === command.commandKey };
+  // GL-COST-04 §2: only a checkable preview reads the period's balances, once.
+  const checked = !existing && request.sourceType !== "jobCosting";
+  const balances = checked && (await ctx.repo.reportBalances(company, command.period, "adjusted"));
   return previewOutcome(request, planned.evaluation, {
     lines,
     fingerprint: planned.fingerprint,
     ...(existing ? { existing } : {}),
+    ...(balances ? { balances } : {}),
   });
 }
 

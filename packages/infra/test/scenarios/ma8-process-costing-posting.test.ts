@@ -12,6 +12,7 @@ import {
   processRequest,
   seedCostingTemplate,
 } from "../support/costing-posting-ledger.ts";
+import { postManualJournal } from "../support/costing-gl-check.ts";
 import { overApi } from "../support/fx-worker-api.ts";
 import { useInventoryLedger } from "../support/inventory-ledger.ts";
 import { journalLines, netByAccount, trial } from "../support/costing-posting-scenario.ts";
@@ -67,6 +68,31 @@ describe("MA-8 process costing posted to the general ledger (AC7)", () => {
       const after = await detail();
       expect(after.lines).toEqual(before.lines);
       expect(after.reversalJournalId).toBe((reversed.body as CostingPostingReceipt).journalId);
+    });
+  });
+});
+
+describe("MA-8 general ledger check after posting (GL-COST-04 AC4)", () => {
+  it("leaves work in process at the after-posting ledger amount the preview showed", async () => {
+    await postManualJournal(env, "A", "2026-10-31", {
+      debit: "1410",
+      credit: "1403",
+      amount: "5480.00",
+    });
+    await postManualJournal(env, "A", "2026-11-15", {
+      debit: "1403",
+      credit: "1410",
+      amount: "300.00",
+    });
+    await overApi(env, async (call) => {
+      const http = costingHttp(call, "A");
+      const shown = await http.preview(processRequest());
+      const ledger = "glCheck" in shown ? shown.glCheck?.afterPosting.ledger : undefined;
+      expect(ledger).toBe("10500.00");
+      expect((await http.post(processRequest())).status).toBe(201);
+      const november = await trial(call, "2026-11", "adjusted");
+      const wip = november.trial.rows.find((row) => row.code === processAccounts.workInProcess);
+      expect(wip?.normalBalance).toBe(minor(ledger ?? "", 2));
     });
   });
 });

@@ -35,6 +35,19 @@ export const snapshotLineOf = <R extends string>(roles: readonly [R, ...R[]]) =>
   });
 export const runId = z.string();
 export const existing = z.strictObject({ runId, sameCommand: z.boolean() }).optional();
+// GL-COST-04 §2 (D1078): the optional general ledger check; amounts signed, debit positive.
+const signed = shown;
+const checkRow = z.strictObject({ ledger: signed, costing: signed, difference: signed });
+export const processGlCheck = z
+  .strictObject({ account: accountCode, opening: checkRow, afterPosting: checkRow })
+  .optional();
+const glCheckPool = z.strictObject({
+  account: accountCode,
+  monthBalance: signed,
+  allocated: signed,
+  remaining: signed,
+});
+export const activityGlCheck = z.strictObject({ pools: z.array(glCheckPool).max(20) }).optional();
 export const runSummary = z.strictObject({
   runId,
   sourceType: z.enum(costingSourceTypes),
