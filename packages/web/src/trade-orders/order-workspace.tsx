@@ -101,7 +101,14 @@ export function OrderWorkspace(props: OrderWorkspaceProps) {
       </form>
       {saved && (
         <FastTab id="tord-saved" title={t("tord.savedTitle")} summary={saved.orderId}>
-          <OrderView order={saved} company={company} language={language} money={money} t={t} />
+          <OrderView
+            order={saved}
+            company={company}
+            language={language}
+            teaching={preferences.teaching}
+            money={money}
+            t={t}
+          />
         </FastTab>
       )}
       <OrderList
@@ -116,6 +123,7 @@ export function OrderWorkspace(props: OrderWorkspaceProps) {
       <OrderLookup
         company={company}
         language={language}
+        teaching={preferences.teaching}
         money={money}
         t={t}
         request={entry.opened}

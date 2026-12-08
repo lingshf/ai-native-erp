@@ -11,6 +11,7 @@ import { useOrderLookup } from "./use-order-lookup.ts";
 export function OrderLookup({
   company,
   language,
+  teaching,
   money,
   t,
   request,
@@ -19,6 +20,7 @@ export function OrderLookup({
 }: {
   company: CompanyDto;
   language: Preferences["language"];
+  teaching: boolean;
   money: CompanyMoney;
   t: T;
   request: Opened | null;
@@ -53,6 +55,7 @@ export function OrderLookup({
           sectionRef={resultRef}
           company={company}
           language={language}
+          teaching={teaching}
           money={money}
           t={t}
         />

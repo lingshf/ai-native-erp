@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { lazy, Suspense, useId } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
 import { useCurrencyReads, type CompanyMoney } from "../trade-money.ts";
@@ -7,16 +7,21 @@ import { OrderFacts, OrderKpis } from "./order-view-facts.tsx";
 import { OrderLinesTable } from "./order-view-lines.tsx";
 import { OrderInvoiceActions, OrderInvoicingFailure } from "./order-view-actions.tsx";
 import type { T, Order } from "./order-model.ts";
+
+const OrderInterpretButton = lazy(() => import("./order-interpret-button.tsx"));
+
 export function OrderView({
   order,
   company,
   language,
+  teaching,
   money,
   t,
 }: {
   order: Order;
   company: CompanyDto;
   language: Preferences["language"];
+  teaching: boolean;
   money: CompanyMoney;
   t: T;
 }) {
@@ -27,6 +32,18 @@ export function OrderView({
   const invoiceLink = `/trade-invoices?${new URLSearchParams({ company: company.code, fromOrder: order.orderId })}`;
   return (
     <div className="tord-order">
+      <div className="tord-interpret">
+        <Suspense fallback={null}>
+          <OrderInterpretButton
+            key={`${company.code}/${order.orderId}`}
+            company={company.code}
+            orderId={order.orderId}
+            orderDate={order.orderDate}
+            teaching={teaching}
+            language={language}
+          />
+        </Suspense>
+      </div>
       <OrderKpis order={order} money={amount} t={t} />
       <OrderFacts order={order} language={language} t={t} />
       <OrderLinesTable

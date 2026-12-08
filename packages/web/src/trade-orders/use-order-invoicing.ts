@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
-import { tradeOrderInvoicingSchema } from "@erp/core/contracts/trade-documents";
+import {
+  orderLineRemainingMicros,
+  tradeOrderInvoicingSchema,
+} from "@erp/core/contracts/trade-documents";
 import { masterRequest } from "../master-data-client.ts";
-import { micros } from "./order-quantity.ts";
 import type { Order } from "./order-model.ts";
 
 export type OrderLine = Order["lines"][number];
@@ -25,7 +27,7 @@ export function useOrderInvoicing(order: Order, company: CompanyDto) {
   const credited = new Map(known?.invoiced.map((row) => [row.lineId, row.creditedQuantity]));
   const remaining = (line: OrderLine) => {
     const done = invoiced.get(line.lineId);
-    return done === undefined ? null : micros(line.quantity) - micros(done);
+    return done === undefined ? null : orderLineRemainingMicros(line.quantity, done);
   };
   const fullyInvoiced =
     known !== null && order.lines.every((line) => (remaining(line) ?? 1n) <= 0n);

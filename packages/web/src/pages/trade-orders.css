@@ -15,6 +15,13 @@
   gap: var(--space-4);
   min-width: 0;
 }
+/* AI-16：订单 ✦ 解读入口靠右，面板展开在其下方 */
+.trade-orders .tord-interpret {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
 
 /* 操作栏：保存订单 / 放弃草稿；右侧说明金额在保存后由服务端给出 */
 .trade-orders .tord-command-bar {
@@ -126,6 +133,13 @@
   display: grid;
   gap: var(--space-1);
   min-width: 0;
+}
+/* AI-16：订单 ✦ 解读入口靠右，面板展开在其下方 */
+.trade-orders .tord-interpret {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
 }
 .trade-orders .tord-facts dt {
   color: var(--color-text-muted);
