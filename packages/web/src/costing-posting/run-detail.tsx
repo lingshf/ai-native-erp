@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { useCompanyAccounts } from "./account-fields.tsx";
@@ -48,10 +49,19 @@ function RunView({ company, run, t, preferences }: Props & { run: RunDetail }) {
     void client.invalidateQueries({ queryKey: costingKeys.runs(company) });
   };
   return (
-    <section aria-labelledby="costing-run">
-      <h2 id="costing-run">
-        {t("costing.detail", { sourceRef: run.sourceRef, period: run.period })}
-      </h2>
+    <section className="costing-run" aria-labelledby="costing-run">
+      <div className="job-costing-head">
+        <h2 id="costing-run">
+          {t("costing.detail", { sourceRef: run.sourceRef, period: run.period })}
+        </h2>
+        <InterpretButton
+          key={`${company} ${run.runId}`}
+          target={{ company, month: run.period, scope: { kind: "costingRun", runId: run.runId } }}
+          teaching={preferences.teaching}
+          language={preferences.language}
+          label={t("costing.explainRun")}
+        />
+      </div>
       <p>
         {t("costing.column.accountingDate")}: {run.accountingDate} · <RunStatus run={run} t={t} />
       </p>

@@ -23,7 +23,7 @@ import { jobCostingInputSchema } from "./job-costing-schema.ts";
 import { equityMethodInputSchema } from "./equity-method-schema.ts";
 import { consolidationEliminationInputSchema } from "./consolidation-elimination-schema.ts";
 import { leaseLiabilityInputSchema } from "./lease-liability-schema.ts";
-import { costingPostingRequestSchema } from "./costing-posting-schema.ts";
+import { costingPostingRequestSchema, costingRunIdSchema } from "./costing-posting-schema.ts";
 import { debtInvestmentInputSchema } from "./debt-investment-schema.ts";
 import { fvociDebtInputSchema } from "./fvoci-debt-schema.ts";
 import { fairValueInvestmentInputSchema } from "./fair-value-investment-schema.ts";
@@ -73,6 +73,7 @@ const tradeOrderListScopeSchema = z
 // FAMA-33 (D1055) swaps `debtInvestment`.
 // FAMA-34 (D1059) swaps `fvociDebt`.
 // FAMA-35 (D1068) swaps `fairValueInvestment`.
+// AI-22 (D1067) holds `costingRun` to a v4 UUID, the run detail's own id rule.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -117,6 +118,7 @@ const strictScopes = [
     kind: z.literal("fairValueInvestment"),
     inputs: fairValueInvestmentInputSchema,
   }),
+  z.strictObject({ kind: z.literal("costingRun"), runId: costingRunIdSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

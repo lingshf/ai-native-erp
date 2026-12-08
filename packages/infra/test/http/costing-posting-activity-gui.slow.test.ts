@@ -2,7 +2,7 @@
 // real ledger with the demo AI. From the sidebar: new → activity costing, a pool chosen then cleared by
 // MA-7's sample, Tab from each activity's quantities to its own pool, one activity row added and removed
 // with its pool, work in process and three pools → preview; ✦ opens and closes;
-// post → the ABCCOST journal from the detail → its ✦; back to the run → reversal → "reversed".
+// post → the ABCCOST journal from the detail → its ✦; back to the run → reversal → "reversed" → the run's ✦ (AI-22).
 // zh/red with teaching on, en/green with it off.
 import assert from "node:assert/strict";
 import { join } from "node:path";
@@ -16,6 +16,7 @@ import { button, type Phase, runCase, type Theme } from "../support/business-eve
 import { activityAccounts } from "../support/costing-posting-activity.ts";
 import { interpretByKeys, openCostingPostings, pickRadio } from "../support/costing-posting-gui.ts";
 import { seedCostingTemplate } from "../support/costing-posting-ledger.ts";
+import { interpretRun, reversedQuote } from "../support/costing-run-gui.ts";
 import { expectTheme, teachingOn } from "../support/textbook-walkthrough.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
@@ -153,6 +154,7 @@ test.each(cases)(
       await fillAndPreview(page, flow);
       await postAndReadJournal(page, flow);
       await reverse(page, flow);
+      await interpretRun(page, flow, ["100000.00", reversedQuote[language]]);
     });
   },
   60_000,

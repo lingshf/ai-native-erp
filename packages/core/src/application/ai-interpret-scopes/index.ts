@@ -1,5 +1,5 @@
 import { DomainError, checkedCode, checkedTeachingMonth, type TrialStage } from "@erp/core/domain";
-import type { MasterDataRepository } from "../master-data.ts";
+import type { CostingPostingScope } from "../costing-posting-repository.ts";
 import { interpretScopes, type ScopeEntry } from "./registry.ts";
 import type {
   CvpContext,
@@ -48,6 +48,7 @@ import type {
   DebtInvestmentContext,
   FvociDebtContext,
   FairValueInvestmentContext,
+  CostingRunContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -114,7 +115,8 @@ export type AiInterpretScope =
   | { readonly kind: "costingPosting"; readonly inputs: unknown }
   | { readonly kind: "debtInvestment"; readonly inputs: unknown }
   | { readonly kind: "fvociDebt"; readonly inputs: unknown }
-  | { readonly kind: "fairValueInvestment"; readonly inputs: unknown };
+  | { readonly kind: "fairValueInvestment"; readonly inputs: unknown }
+  | { readonly kind: "costingRun"; readonly runId: string };
 /** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
 export interface InterpretClock {
   now(): string;
@@ -179,7 +181,8 @@ export type AiInterpretContext =
   | CostingPostingRefusedContext
   | DebtInvestmentContext
   | FvociDebtContext
-  | FairValueInvestmentContext;
+  | FairValueInvestmentContext
+  | CostingRunContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);
@@ -199,7 +202,7 @@ export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
 }
 
 export function readInterpretContext(
-  repo: MasterDataRepository,
+  repo: CostingPostingScope,
   input: AiInterpretRequest,
   clock?: InterpretClock,
 ) {

@@ -7,11 +7,12 @@ import type {
 import { costingPostingRequestSchema } from "@erp/core/contracts/costing-posting-schema";
 import type { JobCostingFigures } from "@erp/core/contracts/job-costing";
 import { formatMinor } from "@erp/core/domain";
+import { type CostingEvaluation, evaluateCostingPosting } from "../costing-posting-evaluate.ts";
 import {
-  type CostingEvaluation,
-  evaluateCostingPosting,
-  type JobCostingEvaluation,
-} from "../costing-posting-evaluate.ts";
+  type CostingSourceFigures,
+  costingContextBody,
+  costingContextLines,
+} from "./costing-context-parts.ts";
 import type { CostingRoleAccounts } from "../costing-posting-source.ts";
 import type { MasterDataRepository } from "../master-data.ts";
 import type { AiInterpretContext, AiInterpretRequest } from "./index.ts";
@@ -35,7 +36,7 @@ export interface CostingPostingAmounts {
  * category in §2's order. Never an account code or name, report group, dimension, company, batch
  * number, run or journal id, job detail or accounting date.
  */
-interface ContextLine {
+export interface CostingPostingContextLine {
   readonly side: "debit" | "credit";
   readonly amount: string;
   readonly category: string;
@@ -49,7 +50,7 @@ export interface JobCostingPostingContext {
   readonly period: string;
   readonly jobCount: number;
   readonly amounts: CostingPostingAmounts;
-  readonly lines: readonly ContextLine[];
+  readonly lines: readonly CostingPostingContextLine[];
 }
 /**
  * GL-COST-02 §7 (D1057 ⑥): the process costing context — the job count gives way to the method,
@@ -65,7 +66,7 @@ export interface ProcessCostingPostingContext {
   readonly period: string;
   readonly method: ProcessCostingMethod;
   readonly amounts: ProcessPostingFigures;
-  readonly lines: readonly ContextLine[];
+  readonly lines: readonly CostingPostingContextLine[];
 }
 /**
  * GL-COST-03 §7 (D1060): the activity costing context — no new metadata key; the amounts are the
@@ -84,7 +85,7 @@ export interface ActivityCostingPostingContext {
     readonly allocatedShown: string;
     readonly roundingAdjustment: string;
   };
-  readonly lines: readonly ContextLine[];
+  readonly lines: readonly CostingPostingContextLine[];
 }
 export type CostingPostingContext =
   | JobCostingPostingContext
@@ -109,31 +110,30 @@ export function acceptsCostingPosting(input: AiInterpretRequest): boolean {
   return costingRequestOf(input) !== undefined;
 }
 
-/** Each line's side, amount and account category, in §2's order. */
-function contextLines(evaluation: CostingEvaluation, accounts: CostingRoleAccounts) {
-  const money = (minor: bigint) => formatMinor(Number(minor), evaluation.company.scale);
-  return evaluation.lines.map(
-    (line): ContextLine => ({
-      side: line.debit > 0n ? "debit" : "credit",
-      amount: money(line.debit > 0n ? line.debit : line.credit),
-      category: evaluation.accounts.get(line.account ?? accounts[line.role] ?? "")?.category ?? "",
-    }),
-  );
+/** The evaluated figures with the request's job count or method, for the shared context body. */
+function evaluatedSource(
+  evaluation: CostingEvaluation,
+  request: CostingPostingRequest,
+): CostingSourceFigures {
+  const { sourceType } = evaluation;
+  if (sourceType === "activityCosting") return { sourceType, figures: evaluation.figures };
+  if (sourceType === "processCosting" && request.sourceType === "processCosting")
+    return { sourceType, method: request.method, figures: evaluation.figures };
+  if (sourceType === "jobCosting" && request.sourceType === "jobCosting")
+    return { sourceType, jobCount: request.inputs.jobs.length, figures: evaluation.figures };
+  throw new Error("evaluation of another source");
 }
 
-function jobAmounts({ figures }: JobCostingEvaluation): CostingPostingAmounts {
-  return {
-    directMaterials: figures.totals.directMaterials,
-    directLabour: figures.totals.directLabour,
-    appliedOverhead: figures.totals.appliedOverhead,
-    actualOverhead: figures.actualOverhead,
-    overheadDifference: figures.overheadDifference,
-    differenceEffect: figures.differenceEffect,
-    workInProcess: figures.workInProcess,
-    finishedGoods: figures.finishedGoods,
-    costOfGoodsSold: figures.costOfGoodsSold,
-    adjustedCostOfGoodsSold: figures.adjustedCostOfGoodsSold,
-  };
+/** The planned lines by account code, as decimal strings in the company's scale. */
+function evaluatedLines(evaluation: CostingEvaluation, request: CostingPostingRequest) {
+  const roles: CostingRoleAccounts =
+    request.sourceType === "activityCosting" ? {} : request.accounts;
+  const money = (minor: bigint) => formatMinor(Number(minor), evaluation.company.scale);
+  return evaluation.lines.map((line) => ({
+    account: line.account ?? roles[line.role] ?? "",
+    debit: money(line.debit),
+    credit: money(line.credit),
+  }));
 }
 
 /** Recomputes the preview's evaluation (§2–§3) for the request's own company; reads, never writes. */
@@ -147,33 +147,12 @@ export async function readCostingPostingContext(
   const evaluation = await evaluateCostingPosting(repo, input.company, request);
   if (evaluation.status === "invalid")
     return { scope: "costingPosting", teaching, language, refused: evaluation.issues };
-  const shared = {
-    scope: "costingPosting" as const,
-    teaching,
-    language,
-    currency: evaluation.company.currency,
-  };
+  const { currency } = evaluation.company;
+  const shared = { scope: "costingPosting" as const, teaching, language, currency };
+  const lines = costingContextLines(evaluatedLines(evaluation, request), evaluation.accounts);
   const period = request.accountingDate.slice(0, 7);
-  if (evaluation.sourceType === "activityCosting") {
-    const { totalCost, allocatedShown, roundingAdjustment } = evaluation.figures;
-    const amounts = { totalCost, allocatedShown, roundingAdjustment };
-    const lines = contextLines(evaluation, {});
-    return { ...shared, sourceType: "activityCosting", period, amounts, lines };
-  }
-  if (request.sourceType === "activityCosting") throw new Error("evaluation of another source");
-  const lines = contextLines(evaluation, request.accounts);
-  if (evaluation.sourceType === "processCosting" && request.sourceType === "processCosting") {
-    const { method } = request;
-    const amounts = evaluation.figures;
-    return { ...shared, sourceType: "processCosting", period, method, amounts, lines };
-  }
-  if (evaluation.sourceType !== "jobCosting" || request.sourceType !== "jobCosting")
-    throw new Error("evaluation of another source");
-  const jobCount = request.inputs.jobs.length;
-  const amounts = jobAmounts(evaluation);
-  return { ...shared, sourceType: "jobCosting", period, jobCount, amounts, lines };
+  return { ...shared, ...costingContextBody(evaluatedSource(evaluation, request), period, lines) };
 }
-
 /** The preview's issues, which the model must not be asked about; undefined otherwise. */
 export function costingPostingRefusal(context: AiInterpretContext) {
   if (context.scope !== "costingPosting" || !("refused" in context)) return undefined;

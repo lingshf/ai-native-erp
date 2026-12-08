@@ -1,7 +1,8 @@
 // GL-COST-02 (D1057 AC10, AC11): a process costing posting by keyboard alone in real Chrome over a
 // real ledger with the demo AI. From the sidebar: new → process costing, MA-8's sample, FIFO and four
 // accounts → preview; ✦ opens and closes; post → the journal from the detail → its ✦; back to the
-// run → reversal preview → confirm → "reversed". zh/red with teaching on, en/green with it off.
+// run → reversal preview → confirm → "reversed" → the run's ✦ with the Demo AI badge (AI-22 AC8).
+// zh/red with teaching on, en/green with it off.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
@@ -14,6 +15,7 @@ import { label, type Language } from "../../../web/src/ui/index.ts";
 import { expectClear, expectNoOverflow } from "../support/ai-interpret-layout.ts";
 import { button, type Phase, runCase, type Theme } from "../support/business-events-gui.ts";
 import { processAccounts, seedCostingTemplate } from "../support/costing-posting-ledger.ts";
+import { interpretRun, reversedQuote } from "../support/costing-run-gui.ts";
 import {
   demoSend,
   expectAnswer,
@@ -175,6 +177,7 @@ test.each(cases)(
       await fillAndPreview(page, flow);
       await postAndReadJournal(page, flow);
       await reverse(page, flow);
+      await interpretRun(page, flow, ["43680.00", "10800.00", reversedQuote[language]]);
     });
   },
   60_000,

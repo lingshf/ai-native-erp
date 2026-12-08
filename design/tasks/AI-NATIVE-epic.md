@@ -115,6 +115,7 @@
 | AI-19 | 解读扩展：订单列表（`tradeOrderList`），只发聚合，只读（D1026） | 无 | AI-18（已合并，复用列表聚合写法） | 改订单列表 FastTab 内容区首行；列表与聚合共用筛选条件构造函数；与 FAMA-28 只共用解读注册、范围枚举、契约、演示分派、长度表、文案与分片权重（只追加，D1027） |
 | AI-20 | 解读扩展：报价列表（`tradeQuoteList`），只发聚合，只读（D1032） | 无 | AI-19（已合并，复用列表聚合写法与读取计数） | 改报价列表 FastTab 内容区首行；列表与聚合共用每报价查询片段（列表语句逐字不变）；与 FAMA-28、FAMA-29 只共用解读注册、范围枚举、契约、演示分派、长度表、文案与分片权重（只追加，D1027） |
 | AI-21 | 解读扩展：发票详情（`tradeInvoice`），只读（D1038） | 无 | SPLIT-INVD-01（已合并，详情已拆分）；AI-17（已合并，复用解读时钟） | 改发票详情顶部标题行；`TradeDocumentService.detail` 的读取体提为 `readInvoiceDetail`，读端点与范围共用；与 FAMA-29 只共用解读注册、范围枚举、契约、演示分派、长度表、文案、分片权重与文档（只追加） |
+| AI-22 | 解读扩展：成本运行详情（`costingRun`），三种来源通用，只读（D1067） | 无 | GL-COST-01～03（已合并） | 改成本运行详情标题行；`costingPosting` 的上下文拆为共用部件，两个范围同一白名单，`costingRun` 另加 `reversed`；只共用解读注册、范围枚举、契约、演示分派、长度表、文案、分片权重与文档（只追加） |
 
 **合并顺序（共用文件）**：AI-01 → AI-02 → AI-04，依次 rebase 在前一个之上。三者共用 `infra/src/main.ts`、`ai-composition.ts`、`copilot-ai-session.ts`、`demo-ai.ts` 与 `demo-ai-scripts.ts`（脚本表）、`ui/ai-labels.ts`；AI-02 与 AI-04 另共用注册文件 `infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`。三者可以并行开发，但合并严格按此顺序；FAMA-01 在 AI-01 之后合并。
 

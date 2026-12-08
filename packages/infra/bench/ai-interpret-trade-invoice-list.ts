@@ -15,7 +15,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
-import { readInterpretContext } from "@erp/core/application";
+import { type CostingPostingScope, readInterpretContext } from "@erp/core/application";
 import { createMasterDataStore } from "../src/storage/master-data.ts";
 import { tradeInvoiceListSummaryStatement } from "../src/storage/trade-invoice-list-summary.ts";
 import { SqliteExecutor } from "../src/workers/executor.ts";
@@ -71,7 +71,7 @@ async function checkFixedDay(filename: string) {
   const clock = { now: () => BENCH_NOW };
   try {
     for (const { name, filter } of scenarios) {
-      const context = await store.read((repo) =>
+      const context = await store.read((repo: CostingPostingScope) =>
         readInterpretContext(repo, request(filter), clock),
       );
       assert.deepEqual(context, expectedContext(BENCH_DAY, filter), name);
