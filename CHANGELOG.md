@@ -6,6 +6,67 @@
 
 ## [Unreleased]
 
+## [0.35.0] - 待定（草稿）
+
+> **状态：草稿（发布候选）。** Demo 未跑，tag 与 Release 未授权，发布日期待日期 PR 填入。tag 要用 annotated tag（`git tag -a`），发 Release 前核对 `refs/tags/v0.35.0` 的 `.object.type` 为 `tag`（D1035、D1036 ③）。tag 目标按 D1022 ③ 在 [Demo 计划](docs/demo/v0.35.0/README.md)里预先二选一。
+>
+> **版本号**：minor（0.34.0 → 0.35.0）：Sprint S48 的五个产品项：FAMA-28 所得税费用与递延所得税（FA-11）、FAMA-29 分批法（MA-15）、AI-20 报价列表 ✦ 解读、AI-21 发票详情 ✦ 解读，外加不改行为的发票详情拆分 SPLIT-INVD-01。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。
+>
+> **范围**：自 v0.34.0 的 tag 目标 `917ef257f7bf758374fdcceb357bee6ec89eb6ae` 起，到 main `4dadfeed3b09777662507a573201a6dc41df5b4d`（#783 的 squash 提交，Full run 48035578217 绿，TL 通知）。`git log --first-parent --oneline v0.34.0..4dadfeed3b09777662507a573201a6dc41df5b4d` 共 10 个提交：产品 5 个（#774、#769、#781、#784、#783），文档与流程 5 个（#777、#778、#779、#780、#782，无用户可见变化）。
+>
+> **迁移与依赖**：**没有新增迁移**：`git diff --name-status v0.34.0 4dadfeed -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package.json` 与 `package-lock.json` 无改动；`packages/core/package.json` 增加 4 个 `exports` 子路径（`./contracts/deferred-tax`、`./contracts/deferred-tax-schema`、`./contracts/job-costing`、`./contracts/job-costing-schema`）。`.github/workflows/bench.yml` +3 行（只影响 CI；`git diff --stat v0.34.0 4dadfeed -- .github`）。
+>
+> **版本差异（D483，RC 时）**：`git diff --shortstat v0.34.0 4dadfeed3b09777662507a573201a6dc41df5b4d` 为 168 files changed, 11392 insertions(+), 502 deletions(-)；日期 PR 在 tag 目标上重算两点与三点对比后再写入 compare 链接。
+
+### Added（用户可见）
+
+- **所得税费用与递延所得税（FA-11，FAMA-28，D1025，[#769](https://github.com/lingshf/ai-native-erp/pull/769)）**：侧栏“总账与结账”组新增 `#/deferred-tax`，排在利润分配与留存收益之后。**只在浏览器里计算，不读账，不写账，不生成凭证。**输入税率、利润总额、不可扣除费用、免税收入和 1–5 个暂时性差异项目；结果给出暂时性差异表（期末 DTA / DTL 与本期变动）、从利润总额到应纳税所得额的调整、当期所得税、递延所得税、所得税费用、净利润与实际税负率（含税率核对与舍入差说明）和分录预览（不记账）。应纳税所得额为负时提示“可抵扣亏损的结转不在本页范围”，不显示税额与分录。样例 FA-11：应纳税所得额 1,020,000.00，当期所得税 255,000.00，递延所得税 −2,500.00，所得税费用 252,500.00，净利润 747,500.00，实际税率 25.25%（见[教学样例](docs/user/teaching-samples.md)）。
+- **所得税页的 ✦ AI 解读**（#769）：新范围 `deferredTax`，只读；服务端用同一函数重算后再发给 AI，面板披露发送内容；演示 AI 是脚本输出，不是模型。
+- **分批法（MA-15，FAMA-29，D1031，[#783](https://github.com/lingshf/ai-native-erp/pull/783)）**：侧栏“管理会计”组新增 `#/management/job-costing`，排在分步法之后，该组现有 15 个链接。**只在浏览器里计算，不读账，不生成凭证。**输入预计全年制造费用与直接人工工时（即时显示分配率，4 位小数，按精确值计算）、1–5 张订单（状态：已售 / 完工未售 / 在产）和本期实际制造费用；结果给出分批成本单、成本去向（在产品、产成品、销售成本，三项之和等于订单成本合计）、制造费用多分配 / 少分配 / 无差额与调整后销售成本，以及与分步法的静态对照。样例 MA-15：分配率 30.0000，订单成本合计 182,500.00，实际 63,500.00 少分配 2,000.00，调整后销售成本 102,000.00（见[管理会计](docs/user/management-accounting.md)）。
+- **分批法页的 ✦ AI 解读**（#783）：新范围 `jobCosting`，只读，服务端重算；输入不完整时按钮禁用并说明原因。
+- **报价列表的 ✦ AI 解读**（AI-20，D1032，[#774](https://github.com/lingshf/ai-native-erp/pull/774)）：报价页报价列表 FastTab 内容区首行、表格之上新增“✦ AI 解读当前列表 / ✦ Interpret this list”，列表为空时也可用，**只读，只发聚合**。新范围 `tradeQuoteList`，请求无参数，解读公司全部报价：按币种的张数、AI 起草张数、行数、净额 / 税额 / 价税合计，以及有效 / 已过期 / 已转订单的张数与价税合计（状态按营业日判定，有效期最后一天仍有效）；**不含报价号、订单号、客户、日期、行明细与逐张金额**。币种（含本位币）超过 10 种时返回“范围过大”，不截断，不调用 AI。
+- **发票详情的 ✦ AI 解读**（AI-21，D1038、D1039，[#784](https://github.com/lingshf/ai-native-erp/pull/784)）：发票详情对话框标题行、关闭按钮之前新增“✦ AI 解读这张发票 / ✦ Interpret this invoice”，详情读取成功后才出现，**只读，不收付款、不调整发票**。新范围 `tradeInvoice`（`documentId`；未知、他公司与期初导入项返回 404）。AI 只拿到白名单（方向、币种、各日期、现金折扣、未结状态与逾期天数、三单匹配结果、合计与剩余、收付款汇总、五类调整的次数与只计本发票的金额、前 10 行），**不含发票号、往来单位、订单号、产品、科目、税码与任何 id**。面板里按 Esc 只关闭面板；屏宽 ≥ 1180 px 时详情让出面板宽度并排显示。
+- **教学样例目录 24 → 26 行**：新增 FA-11 与 MA-15，都是计算器样例，不占公司，一键生成仍是 3 家公司；“打开”预填计算器（`?sample=FA-11`、`?sample=MA-15`）。
+- **AI 解读范围总数 34 → 38**：新增 `deferredTax`、`jobCosting`（计算器范围）、`tradeQuoteList`、`tradeInvoice`（`grep -c 'kind: z.literal(' packages/core/src/contracts/ai-interpret.ts` 在 `4dadfeed` 上输出 38，RC 时核对）。
+
+### Changed
+
+- **SPLIT-INVD-01**（[#781](https://github.com/lingshf/ai-native-erp/pull/781)）：`TradeInvoiceDetail.tsx` 由 387 行拆成 84 行的外壳加八个模块（对话框行为、详情查询、标签、正文与四节）。**无用户可见变化**，现有测试一行未改；为 AI-21 的 ✦ 按钮做准备。
+- **发票详情读取函数**（#784）：读端点的读取体提为唯一的只读函数 `readInvoiceDetail`，页面与 AI 同源；对 HTTP 响应的影响以 #784 的测试为准，RC 未逐项核对。
+- **`use-invoice-detail-dialog.ts`**（#784，D1039）：加 2 行 Esc 守卫，事件来自解读面板内时不关闭详情对话框；面板外按 Esc 仍关闭。
+
+### Fixed
+
+- 本版没有单独的缺陷修复条目。
+
+### 已知限制
+
+- **Demo 未跑**：本版 Demo 的计划与脚本在后续 PR，窗口按 D480 与 TL 批准执行；记录见 `docs/demo/v0.35.0/`（RC 时尚无）。
+- **截图场景缺口**：v0.34.0 遗留的 MA-14（D1028）与 AI-19 订单列表 ✦（D1030）无截图场景；本版新增的 FA-11、MA-15、AI-20、AI-21 也还没有。这些场景列为本版 Demo 更新项，最终覆盖以 Demo 记录为准。
+- **报价列表按全部报价统计**：AI-20 不随列表筛选变化（请求无参数）；见 #774。
+- **FA-11 的范围**：不含可抵扣亏损结转、合并报表、长期股权投资、租赁与金融工具（D1024 把它们留在“以后再做”）。
+- **MA-15 的简化**：单一工厂预定分配率，分配基础为直接人工工时；期初无在产品与产成品；多分配或少分配差额全部转入销售成本（按比例分摊不在范围，见[管理会计](docs/user/management-accounting.md)）。
+- **沿用**：R3-CHROME-CLOSE-01（D998）、Trade* “公司不在已加载页”提示、MA-3 样例测试偏慢、storage-admin 1 GiB 上限未测更大账套。
+
+### 破坏性变化 / 升级影响（面向调用方）
+
+本版**包含不兼容变更**（0.x 阶段 minor 可以，SemVer §4）。
+
+- **`demo-textbook`**：路由枚举新增 `/deferred-tax` 与 `/management/job-costing`，目录由 24 行增至 26 行。按旧路由枚举严格解析响应的客户端会解析失败；假定固定 24 项的调用方（含契约测试）须更新。
+- **`ai-interpret`**：请求联合类型新增四个成员：`deferredTax`（`inputs`）、`jobCosting`（`inputs`）、`tradeQuoteList`（无参数）与 `tradeInvoice`（`documentId`）。既有合法请求与响应形状不变；新请求多余字段返回 400。
+- **包导出**：`@erp/core` 新增 4 个子路径（见上）。
+- **没有数据库迁移，没有依赖变化**，已有账套无需操作。
+
+### 测量（取自各 PR 正文，发布准备时没有重新测量；不同 base 的数字不可相加）
+
+- **测量对象**：首屏入口 JS，masked gzip-9；方法：CI `Bundle measure`（`bundle-measure`）对比各 PR 的 base 与 head。
+- #769（[run 48019718278](https://github.com/lingshf/ai-native-erp/actions/runs/48019718278)，base `90c65e1` → head `845954a`）：153,794 B → 153,902 B（+108 B）。
+- #774（[run 48012330865](https://github.com/lingshf/ai-native-erp/actions/runs/48012330865)）：首屏 ±0（153,794 B）。
+- #781：首屏相对 main ±0（153,902 B → 153,902 B）。
+- #783（base `4c6e55c` → head `3ac903d`）：153,902 B → 153,954 B（+52 B）。
+- #784（最终候选 head `a9e0d59`，[run 48032333793](https://github.com/lingshf/ai-native-erp/actions/runs/48032333793)，base `86e4d00`）：首屏 153,902 B，±0。
+- 合入 main `4dadfeed` 后的终点没有重新测量；各 PR 的 base 不同，不能直接相加。
+
 ## [0.34.0] - 2026-12-08
 
 > **状态：已发布。** tag `v0.34.0` → `917ef257f7bf758374fdcceb357bee6ec89eb6ae`（D1022 ③ 情形甲：窗口 SHA `bdf95786b96cf5ede26dfe7d5bed653006f9e995` 之后只有文档与 design 提交，产品代码与窗口 SHA 相同，`git diff --name-only bdf9578 917ef257 -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"` 与对产品终点 `e797ad81` 的同一命令输出均为空；tag 打在日期 PR [#776](https://github.com/lingshf/ai-native-erp/pull/776) 的 squash 提交上），[GitHub Release](https://github.com/lingshf/ai-native-erp/releases/tag/v0.34.0)，发布日期 2026-12-08。Demo 窗口历经三次：前两次（`c7e0dfd`、`cdd25f4`）在场景 21 失败并按规则停手，第三次（`bdf9578`）全量干跑与正式 slot-run 均 exit 0，见 [实跑记录](docs/demo/v0.34.0/run-through.md)。
@@ -1518,6 +1579,7 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
 [Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.34.0...HEAD
+[0.35.0]: https://github.com/lingshf/ai-native-erp/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/lingshf/ai-native-erp/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/lingshf/ai-native-erp/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/lingshf/ai-native-erp/compare/v0.31.0...v0.32.0

@@ -36,6 +36,9 @@
 | [transfer-pricing-flow.md](transfer-pricing-flow.md) | 转移定价（MA-14）：总图、区间、三种口径与决定、输入错误与 AI 范围（S47） |
 | [order-interpret-flow.md](order-interpret-flow.md) | 订单的 ✦ AI 解读（AI-16）：总图、发送的白名单、开票数量、错误与键盘（v0.33.0） |
 | [quote-invoice-list-interpret-flow.md](quote-invoice-list-interpret-flow.md) | 报价详情、发票列表与订单列表的 ✦ AI 解读（AI-17、AI-18、AI-19）：总图、三个白名单、筛选与币种上限、错误（v0.34.0） |
+| [deferred-tax-flow.md](deferred-tax-flow.md) | 所得税费用与递延所得税（FA-11）：总图、应纳税所得额与结果、输入错误与 AI 范围（v0.35.0） |
+| [job-costing-flow.md](job-costing-flow.md) | 分批法（MA-15）：总图、订单状态与成本去向、差额（v0.35.0） |
+| [quote-list-invoice-detail-interpret-flow.md](quote-list-invoice-detail-interpret-flow.md) | 报价列表与发票详情的 ✦ AI 解读（AI-20、AI-21）：总图、报价列表、发票详情与 Esc（v0.35.0） |
 | [fx-flow.md](fx-flow.md) | 外币：总图与细节图（v0.25.0） |
 | [tax-settlement-flow.md](tax-settlement-flow.md) | 月度税结算（v0.25.0） |
 | [stocktake-flow.md](stocktake-flow.md) | 库存盘点与实物退货（v0.25.0） |
