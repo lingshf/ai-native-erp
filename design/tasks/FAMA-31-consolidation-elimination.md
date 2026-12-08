@@ -233,7 +233,7 @@ git grep -n -F -e "twenty-eight" -e "toHaveLength(28)" -e "1 + 28" -e "9 + 19" -
 | --- | --- |
 | 首屏（推算 base 见“基线”） | ≤ +150 B（按本 PR 实际 base）；绝对值 ≤ 154,196 B（D1048） |
 | 受影响路由 | • 新路由 `src/consolidation/ConsolidationElimination.tsx` 合计 ≤ 20,480 B；<br>• 公司页 ≤ +128 B（教材契约一个新路由）；<br>• 其余路由 ±0 |
-| 共用解读面板与 `_interpret-button.js` | 共用解读面板 ≤ +400 B（只追加文案）；`_interpret-button.js` ±0 |
+| 共用解读面板与 `_interpret-button.js` | 共用解读面板 ≤ +450 B（只追加文案；原为 +400 B，D1052 放宽）；`_interpret-button.js` ±0 |
 
 - 首屏只新增四样：懒加载注册一项、导航数据一项、路由表一项、`ui/labels.ts` 中英各一条导航文案；不得新增其他 import 或引用 `core` 契约的值。
 - 其他路由或共享块出现非零时，按 D1000 先例停下报 TL；只来自静态共享 chunk 的增量按 D1036 ④ 举证。
