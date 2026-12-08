@@ -1,0 +1,88 @@
+import { DomainError, formatMinor } from "@erp/core/domain";
+import {
+  COSTING_PAGE_SIZE,
+  type CostingPostingRunDetail,
+  type CostingPostingRunPage,
+  type CostingPostingRunSummary,
+} from "@erp/core/contracts/costing-posting";
+import { costingRunIdSchema } from "@erp/core/contracts/costing-posting-schema";
+import { jobCostingFigures } from "@erp/core/contracts/job-costing";
+import { checkedShape } from "./costing-posting-command.ts";
+import { requiredCostingCompany } from "./costing-posting-evaluate.ts";
+import type { CostingPostingStoredRun, CostingRunsAfter } from "./costing-posting-repository.ts";
+import type { MasterDataRepository } from "./master-data.ts";
+
+// GL-COST-01 §5: the run list, newest accounting date first, then run id descending. The cursor
+// names the last row shown, so runs on one day page through without gaps or repeats.
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/u;
+
+/** The opaque cursor: the hex of "<accounting date>|<run id>", both ASCII. */
+export const encodeCostingCursor = (after: CostingRunsAfter) =>
+  [...`${after.accountingDate}|${after.runId}`]
+    .map((char) => char.charCodeAt(0).toString(16).padStart(2, "0"))
+    .join("");
+
+export function decodeCostingCursor(cursor: string): CostingRunsAfter {
+  const pairs = /^(?:[0-9a-f]{2})+$/u.test(cursor) ? (cursor.match(/../gu) ?? []) : [];
+  const text = String.fromCharCode(...pairs.map((pair) => Number.parseInt(pair, 16)));
+  const [accountingDate = "", runId = "", ...rest] = text.split("|");
+  if (rest.length || !DAY.test(accountingDate) || !costingRunIdSchema.safeParse(runId).success)
+    throw new DomainError("INVALID_INPUT");
+  return { accountingDate, runId };
+}
+
+const journalOf = (run: CostingPostingStoredRun, role: "posting" | "reversal") =>
+  run.journals.find((journal) => journal.role === role)?.journalId ?? null;
+
+function runSummary(run: CostingPostingStoredRun): CostingPostingRunSummary {
+  const { runId, sourceType, sourceRef, period, accountingDate, recordedAt } = run;
+  const postingJournalId = journalOf(run, "posting");
+  if (!postingJournalId) throw new Error("costing run without its posting journal");
+  const reversalJournalId = journalOf(run, "reversal");
+  return {
+    runId,
+    sourceType,
+    sourceRef,
+    period,
+    accountingDate,
+    postingJournalId,
+    reversalJournalId,
+    recordedAt,
+  };
+}
+
+export async function costingRunsPage(
+  repo: MasterDataRepository,
+  company: string,
+  cursor: string | undefined,
+): Promise<CostingPostingRunPage> {
+  await requiredCostingCompany(repo, company);
+  const after = cursor === undefined ? null : decodeCostingCursor(cursor);
+  const rows = await repo.costingPostingRunsPage(company, after, COSTING_PAGE_SIZE + 1);
+  const items = rows.slice(0, COSTING_PAGE_SIZE).map(runSummary);
+  const last = items.at(-1);
+  const nextCursor = rows.length > COSTING_PAGE_SIZE && last ? encodeCostingCursor(last) : null;
+  return { items, nextCursor };
+}
+
+export async function costingRunDetail(
+  repo: MasterDataRepository,
+  company: string,
+  runId: string,
+): Promise<CostingPostingRunDetail> {
+  checkedShape(costingRunIdSchema, runId);
+  await requiredCostingCompany(repo, company);
+  const run = await repo.costingPostingRun(company, runId);
+  if (!run) throw new DomainError("NOT_FOUND");
+  const lines = (await repo.costingPostingLines(company, runId)).map((line) => ({
+    lineNo: line.lineNo,
+    role: line.role,
+    account: line.account,
+    debit: formatMinor(line.debitMinor, 2),
+    credit: formatMinor(line.creditMinor, 2),
+    dimensions: line.dimensions,
+  }));
+  const { inputs, accounts } = run;
+  return { ...runSummary(run), inputs, accounts, figures: jobCostingFigures(inputs), lines };
+}

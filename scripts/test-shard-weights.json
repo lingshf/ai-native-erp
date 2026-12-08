@@ -538,5 +538,11 @@
   "packages/infra/test/http/ai-interpret-fa-s49-lease.test.ts": 4500,
   "packages/infra/test/scenarios/textbook/fa14-lease-liability.test.ts": 3,
   "packages/web/test/consolidation-elimination-keys.test.tsx": 6000,
-  "packages/web/test/consolidation-elimination.test.tsx": 6000
+  "packages/web/test/consolidation-elimination.test.tsx": 6000,
+  "packages/core/test/costing-posting-keys.test.ts": 300,
+  "packages/core/test/costing-posting.test.ts": 600,
+  "packages/infra/test/costing-posting-migration.test.ts": 1600,
+  "packages/infra/test/http/costing-posting-reversal.test.ts": 12000,
+  "packages/infra/test/http/costing-posting.test.ts": 15000,
+  "packages/infra/test/scenarios/ma15-job-costing-posting.test.ts": 2000
 }

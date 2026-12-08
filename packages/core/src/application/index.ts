@@ -76,6 +76,15 @@ export type { TaxConfirmResult } from "./tax-settlement-replay.ts";
 export * from "./fx-revaluation.ts";
 export type * from "./fx-revaluation-repository.ts";
 export { assertNotRevalued } from "./fx-revaluation-guard.ts";
+export * from "./costing-posting.ts";
+export type * from "./costing-posting-repository.ts";
+export { evaluateCostingPosting } from "./costing-posting-evaluate.ts";
+export {
+  costingCommandKey,
+  costingIds,
+  costingReversalKey,
+  costingRunId,
+} from "./costing-posting-keys.ts";
 export * from "./management-accounting/flexible-budget.ts";
 export * from "./management-accounting/capital-budgeting.ts";
 export * from "./management-accounting/activity-costing.ts";

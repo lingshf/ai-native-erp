@@ -22,7 +22,11 @@ import {
   type InterpretClock,
 } from "@erp/core/application";
 import { InventoryCountService } from "@erp/core/application/inventory-counts";
-import { FxRevaluationService, TaxSettlementService } from "@erp/core/application";
+import {
+  CostingPostingService,
+  FxRevaluationService,
+  TaxSettlementService,
+} from "@erp/core/application";
 import { createSqliteStorage } from "../../src/storage/index.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { journalTools } from "../../src/storage/journals.ts";
@@ -127,6 +131,7 @@ export async function aiHttpFixture(
     // AI-12 (D893, D894): the deterministic endpoints the tax and revaluation interpretations match.
     tax: new TaxSettlementService(store, journals, journalTools),
     fxRevaluation: new FxRevaluationService(store, journals, journalTools),
+    costingPosting: new CostingPostingService(store, journals, journalTools),
     // FAMA-11 (D902) AC9: the report the statements interpretation explains, read in the same check.
     reports: new ReportService(store),
     ...(aiProvider ? { aiProvider } : {}),

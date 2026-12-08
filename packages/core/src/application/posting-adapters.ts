@@ -10,4 +10,6 @@ export const postingAdapters: PostingAdapterRegistry = Object.freeze({
   LEGACY: Object.freeze(["AP", "AR", "INVENTORY", "ASSET", "BANK", "TAX", "LEASE", "IC"] as const),
   TAX: Object.freeze(["TAX"] as const),
   FX: Object.freeze(["AP", "AR"] as const),
+  // GL-COST-01 §4: cost postings touch no subledger, so no control account may appear.
+  JOBCOST: Object.freeze([] as const),
 });

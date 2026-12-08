@@ -34,6 +34,7 @@ import { registerInventoryCountRoutes } from "./inventory-counts.ts";
 import { registerFxRoutes } from "./fx.ts";
 import { registerTaxSettlementRoutes } from "./tax-settlement.ts";
 import { registerFxRevaluationRoutes } from "./fx-revaluation.ts";
+import { registerCostingPostingRoutes } from "./costing-posting.ts";
 import { isMasterDataPath, registerMasterDataRoutes } from "./master-data.ts";
 import { registerDemoRoutes } from "./demo.ts";
 import { healthSchema, migrationStatusSchema, type MigrationStatus } from "@erp/core/contracts";
@@ -64,6 +65,7 @@ export interface CreateApiOptions extends MaApiOptions {
   readonly fx?: ApplicationServices["fx"];
   readonly tax?: ApplicationServices["tax"];
   readonly fxRevaluation?: ApplicationServices["fxRevaluation"];
+  readonly costingPosting?: ApplicationServices["costingPosting"];
   readonly environment?: RuntimeEnvironment;
   readonly allowPortZero?: boolean;
   readonly webRoot?: string;
@@ -204,6 +206,7 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
     registerFxRoutes(server, options.fx, boundary);
     registerTaxSettlementRoutes(server, options.tax, boundary);
     registerFxRevaluationRoutes(server, options.fxRevaluation, boundary);
+    registerCostingPostingRoutes(server, options.costingPosting, boundary);
     registerTradeRoutes(server, options.trade, boundary);
     const root = options.webRoot ?? defaultWebRoot();
     if (!isAbsolute(root)) throw new TypeError("Web root must be absolute");
