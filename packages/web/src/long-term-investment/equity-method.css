@@ -1,0 +1,110 @@
+/* FAMA-30 (D1042): the equity-method page. Shared looks live in components.css; this lays out the
+ * two field groups (stacked below 600 px) and the result tables, each of which scrolls in its own
+ * .grid-wrap.scroll-hint and keeps its first column in view on narrow screens. */
+.equity-method,
+.equity-method-inputs,
+.equity-method-results,
+.equity-method-stack {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.equity-method h3,
+.equity-method h4,
+.equity-method-stack p,
+.equity-method-note p,
+.equity-method-note ul {
+  margin: 0;
+}
+.equity-method-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.equity-method-block {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+.equity-method-block legend {
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+.equity-method-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.equity-method-field input {
+  inline-size: 100%;
+  min-inline-size: 8rem;
+  text-align: end;
+}
+.equity-method .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.equity-method-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.equity-method-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.equity-method-table td,
+.equity-method-table th {
+  vertical-align: top;
+}
+.equity-method-roll > .equity-method-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+/* AC7: at 390 px the roll-forward scrolls in its own frame with the step column held in view. */
+.equity-method-roll > .equity-method-table {
+  min-inline-size: 30rem;
+}
+.equity-method-flag {
+  display: block;
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+.equity-method-results > .equity-method-flag {
+  margin: 0;
+  font-size: inherit;
+}
+.equity-method-total {
+  font-weight: 600;
+}
+.equity-method-summary {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+.equity-method-summary dd {
+  margin: 0;
+}
+.equity-method-summary dd.num {
+  text-align: start;
+}
+@media (max-width: 599px) {
+  .equity-method-block,
+  .equity-method-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .equity-method-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

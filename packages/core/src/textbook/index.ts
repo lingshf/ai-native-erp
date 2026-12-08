@@ -161,3 +161,7 @@ export { ma15JobCosting } from "./ma15-job-costing.ts";
 export { ma15Contrasts } from "./ma15-job-costing-contrasts.ts";
 export type * from "./job-costing-types.ts";
 export { ma15Figures } from "./figures-ma15.ts";
+export { fa12EquityMethod } from "./fa12-equity-method.ts";
+export { fa12Contrasts, fa12OutOfRange, fa12Widest } from "./fa12-equity-method-contrasts.ts";
+export type * from "./equity-method-types.ts";
+export { fa12Figures } from "./figures-fa12.ts";

@@ -58,6 +58,8 @@ const domainContracts = [
   "deferred-tax-schema",
   "job-costing",
   "job-costing-schema",
+  "equity-method",
+  "equity-method-schema",
   "insights",
   "period-close",
   "close-checklist",

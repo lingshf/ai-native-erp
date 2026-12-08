@@ -12,6 +12,7 @@ import { profitAppropriationInterpretLabels } from "./interpret-labels-profit-ap
 import { specialOrderInterpretLabels } from "./interpret-labels-special-order.ts";
 import { deferredTaxInterpretLabels } from "./interpret-labels-deferred-tax.ts";
 import { jobCostingInterpretLabels } from "./interpret-labels-job-costing.ts";
+import { equityMethodInterpretLabels } from "./interpret-labels-equity-method.ts";
 
 export const calculatorInterpretLabels = {
   zh: {
@@ -26,6 +27,7 @@ export const calculatorInterpretLabels = {
     transferPricing: transferPricingInterpretLabels.zh,
     deferredTax: deferredTaxInterpretLabels.zh,
     jobCosting: jobCostingInterpretLabels.zh,
+    equityMethod: equityMethodInterpretLabels.zh,
   },
   en: {
     specialOrder: specialOrderInterpretLabels.en,
@@ -39,5 +41,6 @@ export const calculatorInterpretLabels = {
     transferPricing: transferPricingInterpretLabels.en,
     deferredTax: deferredTaxInterpretLabels.en,
     jobCosting: jobCostingInterpretLabels.en,
+    equityMethod: equityMethodInterpretLabels.en,
   },
 } as const;
