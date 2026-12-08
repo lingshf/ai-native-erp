@@ -22,7 +22,7 @@
 2026-12-08T18:15:14.849Z runner-tree n=2 phase=precheck-6
 2026-12-08T18:15:15.039Z precheck 6 counted=0 consecutive-zero=6
 2026-12-08T18:15:15.827Z ports free phase=before-steps ports=4391
-2026-12-08T18:15:16.463Z step demo-v0.36.0 start: [C:/GithubCopilot/copilot-worktrees/ai-native-erp/demo36-app] pwsh -NoProfile -File "<tool>\docs\demo\v0.36.0\scripts\run-v0.36.0.ps1" -Shots "<window-aborted>\slot\shots" -Port 4391
+2026-12-08T18:15:16.463Z step demo-v0.36.0 start: [<app>] pwsh -NoProfile -File "<tool>\docs\demo\v0.36.0\scripts\run-v0.36.0.ps1" -Shots "<window-aborted>\slot\shots" -Port 4391
 2026-12-08T18:15:26.919Z runner-tree n=5 phase=run-demo-v0.36.0
 2026-12-08T18:15:37.507Z runner-tree n=14 phase=run-demo-v0.36.0
 2026-12-08T18:15:48.035Z runner-tree n=14 phase=run-demo-v0.36.0

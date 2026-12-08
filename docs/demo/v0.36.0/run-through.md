@@ -33,6 +33,11 @@ TL 授权窗口 SHA、tool 树、端口 4391（非 4173）、入口哈希与新�
 
 各 `.exit` 的 mtime 见 `logs/window-evidence-index.txt`。快照循环：`exit=0 rows=81 sha256=9b3188bd9f339dbffbfd3220e44f4c5c8f3a71385cbe851d7f2957aee7370cf6 started=18:22:33Z ended=18:36:26Z`（`logs/snapshot-loop.exit.txt`）。
 
+- **D1022② 收据（路径 / SHA-256 / 字节 / 实际行数）**：
+  - 正式账套收据 `logs/account-receipt-formal.txt`：`fda1b0515951ea169d9f1f4dd2714334368620ef31c6cce3b6e1e1cc499fc636`，958 B，10 行（1 行账套标识 + 8 个文件行 + `files=8`）；文件行含 `demo.sqlite` 6819840 B、`-shm`、`-wal`、4 个 0 字节 `.users` 文件、`seed-ids.json`。
+  - 快照退出回执 `logs/snapshot-loop.exit.txt`：`6ea8cf48062f04c5cb1c89a70416bd07f503bdd5142ce10c34eea226f83e66a8`，159 B，1 行，内容 `exit=0 rows=81 …`；其所指 `snapshot.tsv`（未入库）实际 81 行（`Get-Content | measure -Line`），哈希见 §6。
+  - 干跑收据 `logs/account-receipt-dry.txt`：`3e4c285484626180edc85815f60b3cc485bbd9c4c5a172ce89ba51cd57f5b18c`，958 B（不是证据）。
+  - 两份 `slot-run-summary` 已把第 25 行的 app worktree 路径替换为 `<app>`，清单中的哈希随之更新。
 - 全量干跑：exit 0、`capture done shots=74`，账套回执 `logs/account-receipt-dry.txt`。**干跑不是证据**，干跑截图不入库。
 - 正式运行（UTC 18:28:48Z–18:36:25Z，摘要 `logs/slot-run-summary.log`，已去掉其他进程的 `excluded` 明细与 `PSModulePath`，本机路径换成 `<app>` / `<tool>` / `<window>` / `<temp>` / `<home>` / `<evidence>`）：runner head = `e352cc57`、tooling head = base head = `db0ba1ad`，`status=[]`；静态预检 head / base 均 exit 0（new-keys=0 reduced-keys=0）；预检连续 6 次 counted=0；`step demo-v0.36.0 exit=0 counted-after=0`；`runner done … status=[]`；slot-run 自带快照 8 次、42 行、0 错误、`timedOut=false`、exit 0。
 - `logs/runner-formal.out.log`：`saved order PO-DEMO35`、`saved quote QT-DEMO35`、`capture done shots=74`、`capture exit 0`、账套回执 8 个文件（`logs/account-receipt-formal.txt`）、`demo-account removed (try 1)`、`port 4391 released`；`.err.log` 为 0 字节。
