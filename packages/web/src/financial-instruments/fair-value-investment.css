@@ -1,0 +1,112 @@
+/* FAMA-35 (D1068): the FVTPL vs FVOCI equity page. Shared looks live in components.css; this lays
+ * out the three input blocks and the two result columns side by side (stacked below 600 px, so at
+ * 390 px FVTPL sits above FVOCI with the same row headings). Each table scrolls in its own
+ * .grid-wrap.scroll-hint and keeps its first column in view on narrow screens. */
+.fair-value-investment,
+.fair-value-investment-inputs,
+.fair-value-investment-results,
+.fair-value-investment-stack,
+.fair-value-investment-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+.fair-value-investment h3,
+.fair-value-investment h4,
+.fair-value-investment h5,
+.fair-value-investment-stack p,
+.fair-value-investment-note p,
+.fair-value-investment-note ul {
+  margin: 0;
+}
+.fair-value-investment-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.fair-value-investment-block {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+.fair-value-investment-block > legend {
+  padding: 0 var(--space-1);
+  font-weight: 600;
+}
+.fair-value-investment-block > .fair-value-investment-note,
+.fair-value-investment-block > .ui-form-actions {
+  grid-column: 1 / -1;
+}
+.fair-value-investment-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.fair-value-investment-field input {
+  inline-size: 100%;
+  min-inline-size: 8rem;
+  text-align: end;
+}
+.fair-value-investment .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.fair-value-investment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.fair-value-investment-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.fair-value-investment-stage > h5 {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.fair-value-investment-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.fair-value-investment-schedule > .fair-value-investment-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+.fair-value-investment-schedule > .fair-value-investment-table {
+  min-inline-size: 40rem;
+}
+.fair-value-investment-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.fair-value-investment-summary > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--space-4);
+}
+.fair-value-investment-summary dd {
+  margin: 0;
+}
+@media (max-width: 599px) {
+  .fair-value-investment-block,
+  .fair-value-investment-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fair-value-investment-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}
