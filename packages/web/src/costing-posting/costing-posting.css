@@ -9,9 +9,3 @@
 .costing-run .grid-wrap {
   position: relative;
 }
-/* GL-COST-04: the general ledger check's headings and row names wrap, so at 390 px only the
- * one-line amounts set the column widths and the table needs no sideways scroll. */
-.costing-gl-check th,
-.costing-gl-check td:not(.num) {
-  white-space: normal;
-}

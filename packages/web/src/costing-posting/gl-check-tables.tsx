@@ -44,7 +44,8 @@ function CheckTable({
       {teaching && <p>{t("costing.glCheck.teaching")}</p>}
       {/* biome-ignore lint/a11y/useSemanticElements lint/a11y/noNoninteractiveTabindex: Named scroll regions must stay keyboard-focusable. */}
       <div className="grid-wrap" role="region" aria-label={caption} tabIndex={0}>
-        <table className="grid">
+        {/* .costing-lines (costing-posting.css) wraps headings and row names so it fits 390 px. */}
+        <table className="grid costing-lines">
           <caption>{caption}</caption>
           <thead>
             <tr>

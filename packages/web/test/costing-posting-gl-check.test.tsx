@@ -183,12 +183,18 @@ it("has every check text in both languages (missing-key test)", () => {
   }
 });
 
-it("at 390 px wraps the check's headings and row names (costing-posting.css)", () => {
+it("at 390 px wraps the check's headings and row names (costing-posting.css)", async () => {
   const css = readFileSync(
     resolve(import.meta.dirname, "../src/costing-posting/costing-posting.css"),
     "utf8",
   );
   expect(css).toMatch(
-    /\.costing-gl-check th,\s*\.costing-gl-check td:not\(\.num\)\s*\{\s*white-space:\s*normal/u,
+    /\.costing-lines th,\s*\.costing-lines td:not\(\.num\)\s*\{\s*white-space:\s*normal/u,
   );
+  const { t, ask } = await openForm("processCosting", [
+    processPreview({ glCheck: processDiffers }),
+  ]);
+  await ask();
+  const shown = await screen.findByRole("table", { name: captionOf("processCosting", t) });
+  expect(shown.classList.contains("costing-lines")).toBe(true);
 });
