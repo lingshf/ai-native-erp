@@ -26,7 +26,7 @@ export const jobCostingZh = {
   "jobCosting.field.actualOverhead": "本期实际制造费用",
   "jobCosting.rate": "分配率 {rate} 元 / 工时",
   "jobCosting.rateNote": "按精确值计算，此处显示 4 位小数。",
-  "jobCosting.rateWaiting": "填完全部输入即显示分配率。",
+  "jobCosting.rateWaiting": "填好预计全年制造费用和预计全年直接人工工时，即显示分配率。",
   "jobCosting.jobsTable": "订单",
   "jobCosting.column.job": "订单",
   "jobCosting.column.status": "状态",

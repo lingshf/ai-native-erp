@@ -23,7 +23,8 @@ export const jobCostingEn = {
   "jobCosting.field.actualOverhead": "Actual overhead this period",
   "jobCosting.rate": "Rate {rate} per labour hour",
   "jobCosting.rateNote": "Calculated with the exact value; shown here to 4 decimal places.",
-  "jobCosting.rateWaiting": "The rate shows once every input is filled in.",
+  "jobCosting.rateWaiting":
+    "The rate shows once the budgeted overhead and budgeted direct labour hours for the year are filled in.",
   "jobCosting.jobsTable": "Jobs",
   "jobCosting.column.job": "Job",
   "jobCosting.column.status": "Status",
