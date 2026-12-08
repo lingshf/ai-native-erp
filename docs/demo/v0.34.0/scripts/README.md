@@ -1,6 +1,6 @@
 # v0.34.0 Demo 脚本（基于 v0.33.0 的脚本，S47 ⑤）
 
-这些脚本是发布文档，不是产品或 CI 代码。本 PR 里的脚本做过语法检查、`shoot-guard.selftest.mjs`（3 项通过）、`screen.selftest.mjs`（4 项通过）和下面的**替身演练**；另有真实树 `-SkipCapture` 运行（证据 `../real-skipcapture.txt` 与回执，**开窗前**、非拍图）：真实 API 接受了 seed-docs 的全部商品、发票、订单、报价。`-SkipCapture` 与替身都不启动浏览器、不验证 DOM，capture 只能由窗口内浏览器干跑验证；两份证据分开，互不替代。正式运行只能在 D442 时段内经 slot-run（入口 `steps-v0.34.0.ps1`）。
+这些脚本是发布文档，不是产品或 CI 代码。本 PR 里的脚本做过语法检查、`shoot-guard.selftest.mjs`（3 项通过）、`screen.selftest.mjs`（5 项通过，含顶层声明顺序守卫）和下面的**替身演练**；另有真实树 `-SkipCapture` 运行（证据 `../real-skipcapture.txt` 与回执，**开窗前**、非拍图）：真实 API 接受了 seed-docs 的全部商品、发票、订单、报价。`-SkipCapture` 与替身都不启动浏览器、不验证 DOM，capture 只能由窗口内浏览器干跑验证；两份证据分开，互不替代。正式运行只能在 D442 时段内经 slot-run（入口 `steps-v0.34.0.ps1`）。
 
 ## 文件
 
@@ -9,7 +9,7 @@
 - `seed-docs.mjs`：经真实 HTTP API 保存场景要解读的单据，并写出 `seed-ids.json`：库存商品 STOCK（五个必填科目：收入 4000、存货 1310、销货成本 5000、盘亏 5000、盘盈 4000）与服务商品 SERVICE、采购发票 AP-STOCK34（过账凭证 = AI-14 的凭证）、销售发票 AR-STOCK34、订单 PO-DEMO34、报价 QT-DEMO34（有效期 = 当天 + 30 天）。
 - `snapshot-loop.ps1`：包装 `scripts/slot/gate-snapshot.ps1`，工具退出后写 `<OutFile>.exit` 回执（退出码、行数、TSV 的 SHA-256、起止时间）。
 - `stub-server.mjs`、`stub-rehearsal.ps1`：替身与演练（见下）。
-- `screen.mjs`、`screen.selftest.mjs`：「元素是否整个在视口内（且在其滚动容器内）」的纯几何判定，`mustBeOnScreen` 用它；自测 4 项含 v0.34.0 首次干跑失败的真实数值（订单行表 y=995、视口高 900）的拒绝分支。`node --test docs/demo/v0.34.0/scripts/screen.selftest.mjs`。
+- `screen.mjs`、`screen.selftest.mjs`：「元素是否整个在视口内（且在其滚动容器内）」的纯几何判定，`mustBeOnScreen` 用它；自测含 v0.34.0 首次干跑失败的真实数值（订单行表 y=995、视口高 900）的拒绝分支。`node --test docs/demo/v0.34.0/scripts/screen.selftest.mjs`。
 - `capture-v0.34.0.mjs`：25 个场景 × 中文红 / 英文绿，1440 px，共 50 张。01 目录改为 24 行（MA-14 已并入；行数是脚本顶部的常量 `CATALOGUE_ROWS`）；21 订单（修正）、22 凭证（AI-14）、23 存货（AI-15）、24 报价（AI-17）、25 发票列表（AI-18）。
 
 ## D1019：两个正式记录步骤
@@ -39,3 +39,8 @@
 | 25 发票列表 | 列表容器内四个发票号的单元格 | 较低：列表在页首筛选之下，仅四行；仍统一处理 | `revealBottom(列表)` |
 
 边界：如果被滚动的元素加上其标题高于视口，`mustBeOnScreen` 会如实失败，不会放宽。这些位置判断来自源码与 21 的失败截图，不是浏览器运行；仍由窗口内的浏览器干跑首次验证（脚本没有场景子集开关，干跑跑全量）。
+
+## 第二次窗口干跑（cdd25f4）：TDZ 缺陷
+
+干跑在场景 21 失败：`ReferenceError: Cannot access 'answerText' before initialization`。原因是 #768 新增的顶层 `const answerText`、`WITHHELD`、`rowCount` 写在场景循环（顶层 `try {`）之后，而场景在文件顶部就开始执行；顶层 `const` 不提升。修法：三者移到 `PAYMENT_PROMPT` 之后、场景开始之前。防护：`screen.selftest.mjs` 的顺序守卫要求 `try {` 之后不得再出现顶层 `const`/`let`/`var`（旧脚本恰好报这三处）。Biome 的 `correctness/noInvalidUseBeforeDeclaration` 经试验**抓不到**（使用点在函数体内，规则不报），所以没有采用。
+**仍无浏览器覆盖的路径**：Node 自测和替身都不启动浏览器，选择器、锚点、`revealBottom` 实际滚动、25 个场景函数体（场景 21 在抛错点之后的部分也从未执行过）都只经窗口内全量干跑验证；本守卫只覆盖声明顺序，不覆盖函数体内的其他运行时错误。
