@@ -119,6 +119,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-32 (D1047): appended after consolidation-elimination.
+  [
+    "/lease-liability",
+    "/lease-liability",
+    "../src/lease/LeaseLiability.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-26 (D1007): appended after 6368215.
   [
     "/management/investment-center",
@@ -257,6 +265,8 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.ledger", "shell.equityMethod", "/equity-method", false],
   // FAMA-31 (D1046): appended after equity-method.
   ["shell.nav.ledger", "shell.consolidationElimination", "/consolidation-elimination", false],
+  // FAMA-32 (D1047): appended after consolidation-elimination.
+  ["shell.nav.ledger", "shell.leaseLiability", "/lease-liability", false],
   ["reports.group", "reports.trial", "/reports/trial", false],
   ["shell.nav.management", "shell.cvp", "/management/cvp", false],
   ["shell.nav.management", "shell.budget", "/management/budget", false],

@@ -53,6 +53,8 @@ export const textbookSampleSchema = z.strictObject({
     "/equity-method",
     // FAMA-31 (D1046): FA-13's page alone; FAMA-31 holds the FA shared surface until it merges.
     "/consolidation-elimination",
+    // FAMA-32 (D1047): FA-14's page alone; appended after FA-13.
+    "/lease-liability",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),

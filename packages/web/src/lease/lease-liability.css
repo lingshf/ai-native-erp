@@ -1,0 +1,100 @@
+/* FAMA-32 (D1047): the lease-liability page. Shared looks live in components.css; this lays out the
+ * input block (stacked below 600 px) and the result tables, each of which scrolls in its own
+ * .grid-wrap.scroll-hint and keeps its first column in view on narrow screens. */
+.lease-liability,
+.lease-liability-inputs,
+.lease-liability-results,
+.lease-liability-stack {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.lease-liability h3,
+.lease-liability h4,
+.lease-liability-stack p,
+.lease-liability-note p,
+.lease-liability-note ul,
+.lease-liability-unpaid {
+  margin: 0;
+}
+.lease-liability-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.lease-liability-block {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.lease-liability-field,
+.lease-liability-timing {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.lease-liability-timing {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.lease-liability-timing legend {
+  padding: 0;
+  margin-block-end: var(--space-1);
+}
+.lease-liability-field input {
+  inline-size: 100%;
+  min-inline-size: 8rem;
+  text-align: end;
+}
+.lease-liability .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.lease-liability-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.lease-liability-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.lease-liability-schedule > .lease-liability-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+/* AC7: at 390 px the schedule scrolls in its own frame with the period column held in view. */
+.lease-liability-schedule > .lease-liability-table {
+  min-inline-size: 32rem;
+}
+.lease-liability-total {
+  font-weight: 600;
+}
+.lease-liability-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.lease-liability-summary > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--space-4);
+}
+.lease-liability-summary dd {
+  margin: 0;
+}
+@media (max-width: 599px) {
+  .lease-liability-block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lease-liability-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

@@ -59,6 +59,8 @@
     "./contracts/equity-method-schema": "./src/contracts/equity-method-schema.ts",
     "./contracts/consolidation-elimination": "./src/contracts/consolidation-elimination.ts",
     "./contracts/consolidation-elimination-schema": "./src/contracts/consolidation-elimination-schema.ts",
+    "./contracts/lease-liability": "./src/contracts/lease-liability.ts",
+    "./contracts/lease-liability-schema": "./src/contracts/lease-liability-schema.ts",
     "./contracts/insights": "./src/contracts/insights.ts",
     "./contracts/period-close": "./src/contracts/period-close.ts",
     "./contracts/close-checklist": "./src/contracts/close-checklist.ts",

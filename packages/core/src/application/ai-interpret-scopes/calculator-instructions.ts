@@ -11,6 +11,7 @@ import { deferredTaxInstructions } from "./deferred-tax.ts";
 import { jobCostingInstructions } from "./job-costing.ts";
 import { equityMethodInstructions } from "./equity-method.ts";
 import { consolidationEliminationInstructions } from "./consolidation-elimination.ts";
+import { leaseLiabilityInstructions } from "./lease-liability.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
 // the shared rules so ai-interpret.ts takes them in with one line and stays within 250 lines. Later
@@ -33,5 +34,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     jobCosting: joined(jobCostingInstructions),
     equityMethod: joined(equityMethodInstructions),
     consolidationElimination: joined(consolidationEliminationInstructions),
+    leaseLiability: joined(leaseLiabilityInstructions),
   };
 }
