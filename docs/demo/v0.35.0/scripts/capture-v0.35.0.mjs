@@ -12,7 +12,7 @@
 // the viewport, the catalogue is not cropped, and the language/theme/teaching preferences.
 // All server writes belong to the runner (seed); the teaching-sample generation writes through
 // the UI, as in v0.26.0, and is disclosed in the run-through.
-// v0.35.0 scenes (S48): the 26-row catalogue (scene 01, FA-11 and MA-15 joined; asserted in the three places of that scene), FA-11 deferred tax (26), MA-15 job order costing (27), MA-14 transfer pricing (28, the D1028 gap), the AI-19 order-list ✦ (29, the D1030 gap), the AI-20 quote-list ✦ (30) and the AI-21 invoice-detail ✦ (31; Esc closes only the ✦ panel). Scenes 21-25 as in v0.34.0. Selectors for 26-31 come from source and are proven only by the real-browser rehearsal (D1036 ①).
+// v0.35.0 scenes (S48): the 27-row catalogue (scene 01, FA-11, MA-15 and FA-12 joined; asserted in the three places of that scene), FA-11 deferred tax (26), MA-15 job order costing (27), MA-14 transfer pricing (28, the D1028 gap), the AI-19 order-list ✦ (29, the D1030 gap), the AI-20 quote-list ✦ (30) and the AI-21 invoice-detail ✦ (31; Esc closes only the ✦ panel). Scenes 21-25 as in v0.34.0. Selectors for 26-31 come from source and are proven only by the real-browser rehearsal (D1036 ①).
 // v0.33.0 scenes: the 23-row catalogue (scene 01), MA-13 investment centre performance (scene 20, opened from the catalogue link, ✦ quoting ROI and residual income) and the saved order PO-DEMO33 with its ✦ interpretation (scene 21, AI-16; the runner seeds the order). Earlier: the 22-row catalogue and the four calculators MA-11, MA-12, FA-9 and FA-10 (scenes 16-19), each opened from the catalogue link with a demo-AI interpretation; scene 19 also asserts the app-bar Ask AI button stays on one line (UI-16). The journal-entry and inventory-item interpretations (AI-14, AI-15) have no scene (they need a posted journal or stock; see the plan README).
 // Earlier still: the 18-row catalogue (scene 01), FA-8 inventory costing (FAMA-20, scene 14) and MA-10 make or buy (FAMA-21, scene 15).
 // Usage: node capture-v0.35.0.mjs <address> <outDir> <seedIdsFile>   (cwd = app worktree)
@@ -31,7 +31,7 @@ const [base, out, seedIdsFile] = process.argv.slice(2);
 if (!base || !out || !seedIdsFile) throw new Error("usage: capture-v0.35.0.mjs <address> <outDir> <seedIdsFile>");
 /** What seed-docs.mjs saved: day, journalId, orderId, quoteId, stockProduct, invoices (see that script). */
 const seeded = JSON.parse(await readFile(seedIdsFile, "utf8"));
-const CATALOGUE_ROWS = 26;
+const CATALOGUE_ROWS = 27;
 const WIDTH = 1440;
 
 // Result cells bound by side (book / bank) and by row x column, never pooled: the adjusted-balance cell of each statement side.
