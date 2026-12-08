@@ -170,7 +170,18 @@ npm run storage:admin -- migrate --provider sqlite --file <新文件>.sqlite
 npm run storage:admin -- verify --provider sqlite --file <新文件>.sqlite
 ```
 
-期望：`migrate` 输出 `{"status":"ok","action":"migrate","provider":"sqlite"}` 且退出码 0；父目录须已存在；当前最新 schema 为 035，已发布迁移与 checksum 不变。`verify` 对文件不存在、非本系统库或 schema 不是最新的库以 `SCHEMA_MISMATCH` 退出 1。然后把 `ERP_SQLITE_FILE` 设为该文件的绝对路径再启动服务。不要把原账、快照或 `.bak` 选作目标库。
+期望：`migrate` 输出 `{"status":"ok","action":"migrate","provider":"sqlite"}` 且退出码 0；父目录须已存在；当前最新 schema 为 036，已发布迁移与 checksum 不变。`verify` 对文件不存在、非本系统库或 schema 不是最新的库以 `SCHEMA_MISMATCH` 退出 1。然后把 `ERP_SQLITE_FILE` 设为该文件的绝对路径再启动服务。不要把原账、快照或 `.bak` 选作目标库。
+
+### 升级后回滚（例如 036 回到 035）
+
+迁移只向前，不删表。回滚靠升级前用 `backup` 取得的 035 快照；单独的 `restore` 做不到：旧版 `restore` 拒绝 036 库并报 `SCHEMA_MISMATCH`，新版 `restore` 同样拒绝旧快照。按顺序：
+
+1. 停止服务进程。
+2. 把升级后的库及其 `-wal`、`-shm` 文件移出目录并保留，不要删除。
+3. 把升级前的快照复制到库路径（它已是校验过的独立 DELETE 模式文件）。
+4. 用旧版本运行 `verify`，再 `restore <db> <快照>`，然后启动旧版本。
+
+原文见 `packages/infra/README.md` 的 “Rolling back a schema upgrade”。
 
 ## 命令与测试对照
 

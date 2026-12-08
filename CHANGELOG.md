@@ -6,6 +6,60 @@
 
 ## [Unreleased]
 
+## [0.36.0] - 待定（发布日期在日期 PR 填写）
+
+> **状态：发布候选（RC），尚未打 tag、尚未发布。** Demo 未跑，窗口 SHA 定为 `e352cc57c32d584593a9ee0b8281e0b52815fd5a`（TL 2026-12-08 指定）；tag 目标按惯例取窗口 SHA（D1022 ③），待窗口通过、日期 PR 合并并经 TL 授权后确定。
+>
+> **版本号**：minor（0.35.0 → 0.36.0）：Sprint S49 的三个产品项：FAMA-31 合并抵销（FA-13）、FAMA-32 租赁负债（FA-14）、GL-COST-01 成本结转过账。FAMA-30（FA-12）已在 v0.35.0 发布，本版只补它的 Demo（D1045）。**FAMA-33（FA-15）不在本版**，它属于 S50（D1054）。
+>
+> **范围**：自 v0.35.0 的 tag 目标 `1a46623e235cfdcf0add7722efd59c185356126b` 起，到窗口 SHA `e352cc57c32d584593a9ee0b8281e0b52815fd5a`（均为 main 的 first-parent 祖先）。7 个 first-parent 提交：产品 3 个（#794、#793、#799），文档与流程 4 个（#796–#798、#800）。产品输入差异（`git diff --shortstat <tag 目标> <窗口 SHA> -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`）147 files changed, +11363/−21；其中非 `packages` 的只有 `scripts/check-boundaries-data.mjs` 与 `scripts/test-shard-weights.json`。
+>
+> **迁移与依赖**：**新增迁移 036**（`packages/infra/migrations/sqlite/036-costing-postings.sql`，`git diff --name-status <tag 目标> <窗口 SHA> -- packages/infra/migrations` 只有这一行 `A`）：三张只增不改的表，不回填。启动不自动迁移，已有账套须先备份再显式 `migrate` 到 036，见[迁移手册第 10 节“升级后回滚”](docs/migration-runbook.md)；`schema_migrations` 由 35 行变 36 行。**回滚不靠删表**，而是还原升级前的 035 快照（旧版 `restore` 拒绝 036 库并报 `SCHEMA_MISMATCH`），按该小节的四步（停服务、移走 036 库与 WAL/SHM、复制 035 快照、旧版 verify/restore）操作，原文在 `packages/infra/README.md`。**没有依赖变化**：`git diff --name-only <tag 目标> <窗口 SHA> -- package.json package-lock.json` 输出为空。
+>
+> **版本差异（D483）**：窗口 SHA 与 tag 目标的数字在日期 PR 取自 tag 后的 `git diff --shortstat`。RC 时：`git diff --shortstat 1a46623e e352cc57` 为 247 files changed, +13113/−52（含文档与设计）。
+
+### Added（用户可见）
+
+- **合并抵销（工作底稿）（FA-13，FAMA-31，D1046，[#794](https://github.com/lingshf/ai-native-erp/pull/794)）**：侧栏“总账与结账”组新增，`#/consolidation-elimination`，排在长期股权投资之后。九项输入，得到商誉与少数股东权益、权益法调整、未实现内部利润、合并净利润与归属母公司份额，以及六笔分录预览。只在浏览器里计算，不读账，不生成凭证。样例 FA-13：商誉 1,000,000.00，期末少数股东权益 2,200,000.00，未实现利润 120,000.00，合并净利润 4,380,000.00，归属母公司 4,080,000.00。
+- **租赁负债（承租人）（FA-14，FAMA-32，D1047，[#793](https://github.com/lingshf/ai-native-erp/pull/793)）**：`#/lease-liability`，排在合并抵销之后。五项输入（每期付款额、期数、每期利率、付款时点、初始直接费用），得到租赁负债、使用权资产、5 行摊销表与三笔分录预览。只计算，不读账。样例 FA-14：租赁负债 432,947.67，使用权资产 442,947.67，合计利息 67,052.33。
+- **成本结转过账（GL-COST-01，D1049–D1051、D1053，[#799](https://github.com/lingshf/ai-native-erp/pull/799)）**：侧栏“总账与结账”组末尾新增“成本结转过账”（`#/costing-postings`，详情 `#/costing-postings/<运行号>`，按需加载）。**这是本版唯一会写账的新页**：输入分批法（MA-15）的结果、选六个科目、预览后过账，生成一张 `JOBCOST` 凭证（最多六行：在产品、产成品、销售成本、原材料、直接人工、制造费用；零行省略，制造费用差额并入销售成本）；同一批次同一期间相同内容再过账返回原凭证；冲销沿用既有 `reverse` 更正链，生成借贷互换的凭证，运行记录保留，冲销后重新过账须换批次号。教学模式开时每行写明来由。分批法计算器页 `#/management/job-costing` 不变。
+- **三个页面的 ✦ AI 解读**：新范围 `consolidationElimination`、`leaseLiability`、`costingPosting`，均只读，服务端用同一函数重算后再发给 AI，面板披露发送内容。`costingPosting` 只发送期间、来源类型、批次数、十个金额与每行的借贷方向、金额和五类科目类别，**不发送科目编码与名称、维度、公司、批次号、运行号、凭证号**；过账后的凭证沿用既有的 `journalEntry` 解读。演示 AI 是脚本输出，不是模型。
+- **教学样例目录 27 → 29 行**：新增 FA-13、FA-14，都是计算器样例，不占公司，一键生成仍是 3 家公司。
+- **AI 解读范围总数 39 → 42**：新增 `consolidationElimination`、`leaseLiability`、`costingPosting`（`git show <窗口 SHA>:packages/core/src/contracts/ai-interpret.ts` 中 `kind: z.literal(` 共 42 处）。
+
+### Changed
+
+- **迁移手册**的“当前最新 schema”由 035 改为 036（RC 文档更新）。
+- **首屏入口 JS 预算**：D1052 把 FAMA-31 的解读面板预算上调到 ≤ +450 B；D1053 给 GL-COST-01 的首屏 ≤ +170 B（绝对上限 154,496 B）；D1056 把 S50 的绝对上限定为 154,600 B。
+
+### Fixed
+
+- 本版没有单独的缺陷修复条目。
+
+### 已知限制
+
+- **Demo**：RC 阶段未跑；窗口结果记录在 `docs/demo/v0.36.0/run-through.md`，由证据 PR 补入。FA-12（v0.35.0 未演示，D1045）在本版 Demo 补演示。
+- **成本结转过账只覆盖分批法**：来源类型目前只有 `jobCosting`；六个科目须互不相同且不能是控制科目或备抵科目；所选科目的维度规则若会追加平衡行，预览与过账都拒绝。
+- **FA-13、FA-14 都是单页计算器**：不读多法人账簿，不生成凭证；多法人合并不在范围。
+- **FAMA-33（FA-15 债权投资，摊余成本）不在本版**（D1054，S50）。
+- **沿用**：R3-CHROME-CLOSE-01（D998）、Trade* “公司不在已加载页”提示、MA-3 样例测试偏慢、storage-admin 1 GiB 上限未测更大账套。
+
+### 破坏性变化 / 升级影响（面向调用方与运维）
+
+本版**包含需要运维动作的变更**（0.x 阶段 minor 可以，SemVer §4）。
+
+- **数据库迁移 036**：见上。升级前先备份；启动不自动迁移，须显式 `migrate`；旧版二进制 `restore` 不能还原 036 库。
+- **`demo-textbook`**：路由枚举新增 `/consolidation-elimination` 与 `/lease-liability`，目录由 27 行增至 29 行；按旧枚举严格解析或假定固定 27 项的调用方须更新。
+- **`ai-interpret`**：请求联合类型新增三个成员（`consolidationElimination`、`leaseLiability`、`costingPosting`），既有请求不会失效；对请求联合做穷尽匹配的调用方须补上新成员。
+- **新 HTTP 资源**：`/api/v1/companies/:company/costing-postings`（列表、预览、过账、冲销）；新增 `JOBCOST` 凭证来源模块值。
+- **包导出**：`@erp/core` 新增 6 个 `exports` 子路径：`./contracts/consolidation-elimination`、`./contracts/consolidation-elimination-schema`、`./contracts/lease-liability`、`./contracts/lease-liability-schema`、`./contracts/costing-posting`、`./contracts/costing-posting-schema`。
+
+### 测量（取自各 PR 正文，RC 没有重新测量；不同 base 的数字不可相加）
+
+- **测量对象**：首屏入口 JS，masked gzip-9；方法：CI `Bundle measure`（`bundle-measure`）对比各 PR 的 base 与 head。
+- #794（FAMA-31）：首屏 +108 B（154,046 → 154,154 B）；新路由块 19,451 B；解读面板 +448 B。
+- #793（FAMA-32）：首屏 +101 B（到 154,255 B）；新路由块 18,017 B；解读面板 +293 B。
+- #799（GL-COST-01）：首屏 +163 B（154,255 → 154,418 B；D1053 允许 ≤ +170 B）；新路由块 8,712 B；解读面板 +329 B。
 ## [0.35.0] - 2026-12-08
 
 > **状态：已发布。** annotated tag `v0.35.0`（tag 对象 `e6cb4b9c5dd457e27db0eeb6d594c5c15ad4906a`）→ `1a46623e235cfdcf0add7722efd59c185356126b`（D1045 TL 修订，D1022 ③ 情形乙；`gh api repos/lingshf/ai-native-erp/git/refs/tags/v0.35.0 --jq .object.type` 输出 `tag`，`gh api repos/lingshf/ai-native-erp/git/tags/e6cb4b9c5dd457e27db0eeb6d594c5c15ad4906a --jq .object.sha` 输出 `1a46623e235cfdcf0add7722efd59c185356126b`），[GitHub Release](https://github.com/lingshf/ai-native-erp/releases/tag/v0.35.0)，发布日期 2026-12-08（与计划日期一致）；日期 PR [#797](https://github.com/lingshf/ai-native-erp/pull/797) 的 squash 为 `e7bde4ebb25e0608e186f609e449de0afc1e24f1`，tag 不在其上。Demo 已跑：窗口 SHA `1a46623e235cfdcf0add7722efd59c185356126b`（#795 的 squash），全量干跑与正式 slot-run 均 exit 0、62 张截图，见 [实跑记录](docs/demo/v0.35.0/run-through.md)；窗口之前有两组失败的尝试（`ec83e91`、`ba5d676`），均在窗口外的 D480 预演拦下。
@@ -1583,7 +1637,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.35.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.36.0...HEAD
+[0.36.0]: https://github.com/lingshf/ai-native-erp/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/lingshf/ai-native-erp/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/lingshf/ai-native-erp/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/lingshf/ai-native-erp/compare/v0.32.0...v0.33.0
