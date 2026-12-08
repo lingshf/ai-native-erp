@@ -16,6 +16,7 @@ import {
 } from "./quote-model.ts";
 
 const AiDrafted = lazy(() => import("../ai-drafted.tsx"));
+const QuoteListInterpretButton = lazy(() => import("./quote-list-interpret-button.tsx"));
 
 /** The company's quote pages (100 rows each, by quote number) and their rows in load order. */
 function useQuoteRows(company: string) {
@@ -99,12 +100,13 @@ function QuoteTable({ language, t, money, rows, onOpen }: QuoteTableProps) {
 type QuoteListProps = {
   company: CompanyDto;
   language: Preferences["language"];
+  teaching: boolean;
   money: Money;
   t: QT;
   onOpen: (quoteId: string) => void;
 };
 
-export function QuoteList({ company, language, money, t, onOpen }: QuoteListProps) {
+export function QuoteList({ company, language, teaching, money, t, onOpen }: QuoteListProps) {
   const { page, rows } = useQuoteRows(company.code);
   useCurrencyReads(
     company,
@@ -112,6 +114,15 @@ export function QuoteList({ company, language, money, t, onOpen }: QuoteListProp
   );
   return (
     <FastTab id="tquo-list" title={t("tquo.list")}>
+      <div className="toolbar-row" style={{ justifyContent: "flex-end" }}>
+        <Suspense fallback={null}>
+          <QuoteListInterpretButton
+            company={company.code}
+            teaching={teaching}
+            language={language}
+          />
+        </Suspense>
+      </div>
       {page.isPending && <p role="status">{label(language, "master.loading")}</p>}
       {page.isError && <OrderListFailure language={language} onRetry={() => void page.refetch()} />}
       {page.isSuccess && rows.length === 0 && <p className="empty-state">{t("tquo.listEmpty")}</p>}

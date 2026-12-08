@@ -51,6 +51,7 @@ export { postingAdapters, type PostingAdapterRegistry } from "./posting-adapters
 export * from "./trade-master.ts";
 export * from "./trade-documents.ts";
 export * from "./trade-quotes.ts";
+export type { TradeQuoteListSummaryRow } from "./trade-quote-list-summary.ts";
 export * from "./inventory.ts";
 export type { InventoryCountService } from "./inventory-counts.ts";
 export * from "./trade-reporting.ts";

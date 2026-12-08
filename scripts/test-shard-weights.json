@@ -489,5 +489,11 @@
   "packages/infra/test/http/ai-interpret-trade-order-list-limits.test.ts": 2729,
   "packages/infra/test/http/ai-interpret-trade-order-list.test.ts": 2254,
   "packages/infra/test/http/trade-order-list-interpret-gui.slow.test.ts": 8185,
-  "packages/web/test/trade-order-list-interpret.test.tsx": 1915
+  "packages/web/test/trade-order-list-interpret.test.tsx": 1915,
+  "packages/infra/test/application/ai-interpret-trade-quote-list-reads.test.ts": 4404,
+  "packages/infra/test/demo-ai-trade-quote-list.test.ts": 8,
+  "packages/infra/test/http/ai-interpret-trade-quote-list-limits.test.ts": 2729,
+  "packages/infra/test/http/ai-interpret-trade-quote-list.test.ts": 2254,
+  "packages/infra/test/http/trade-quote-list-interpret-gui.slow.test.ts": 8185,
+  "packages/web/test/trade-quote-list-interpret.test.tsx": 1915
 }

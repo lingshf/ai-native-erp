@@ -3,93 +3,20 @@
 // statements: the summary call executes exactly one statement, and the whole read's statement
 // count follows the currency count only, never the order or line count. The plan uses the list's
 // own indexes and the order line primary key.
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import Database from "better-sqlite3";
-import { afterEach, expect, it } from "vitest";
-import {
-  MasterDataService,
-  type MasterDataRepository,
-  readInterpretContext,
-} from "@erp/core/application";
-import { createSqliteStorage } from "../../src/storage/index.ts";
-import { createMasterDataStore, masterDataRepository } from "../../src/storage/master-data.ts";
-import { sqliteBackend } from "../../src/storage/sqlite.ts";
+import { expect, it } from "vitest";
+import { readInterpretContext } from "@erp/core/application";
 import { tradeOrderListSummaryStatement } from "../../src/storage/trade-order-list-summary.ts";
-import type { Connection } from "../../src/storage/types.ts";
 import { arOrders, usdOrders } from "../support/ai-interpret-order-list-data.ts";
 import { type StoredOrder, writeOrders } from "../support/ai-interpret-order-list-http.ts";
 import { tradeCompany } from "../support/ai-interpret-trade.ts";
+import { countedRead, migratedLedgers } from "../support/interpret-read-counting.ts";
 
-const directories: string[] = [];
-afterEach(async () => {
-  for (const directory of directories.splice(0))
-    await rm(directory, { recursive: true, force: true });
-});
+const migrated = migratedLedgers("erp-ai19-reads-");
 
 /** A migrated ledger with company AI (CNY, scale 2) holding just `orders`. */
-async function ledger(orders: readonly StoredOrder[]) {
-  const directory = await mkdtemp(join(tmpdir(), "erp-ai19-reads-"));
-  directories.push(directory);
-  const filename = join(directory, "ledger.sqlite");
-  const storage = createSqliteStorage({ filename });
-  try {
-    await storage.migrate();
-  } finally {
-    await storage.close();
-  }
-  const store = createMasterDataStore({ filename });
-  try {
-    const master = new MasterDataService(store);
-    await master.initialize(2026);
-    await master.createCompany({
-      code: tradeCompany,
-      name: "Synthetic",
-      currency: "CNY",
-      scale: 2,
-      year: 2026,
-      closeMode: "annual",
-    });
-  } finally {
-    await store.close();
-  }
-  writeOrders(filename, orders);
-  return filename;
-}
-
-/** Counts every SQL statement executed on `inner`. */
-function countedConnection(inner: Connection) {
-  const statements: string[] = [];
-  const db: Connection = {
-    ...inner,
-    query: (text, parameters) => {
-      statements.push(text);
-      return inner.query(text, parameters);
-    },
-  };
-  return { db, statements };
-}
-
-/** Records each repository call by name and the statements the summary call executes. */
-function countedRepository(inner: MasterDataRepository, statements: readonly string[]) {
-  const calls: string[] = [];
-  let perSummary = 0;
-  const repo = new Proxy(inner, {
-    get(target, name, receiver) {
-      const value = Reflect.get(target, name, receiver);
-      if (typeof value !== "function") return value;
-      return async (...args: unknown[]) => {
-        calls.push(String(name));
-        const before = statements.length;
-        const result = await value.apply(target, args);
-        if (name === "tradeOrderListSummary") perSummary = statements.length - before;
-        return result;
-      };
-    },
-  });
-  return { repo, calls, perSummary: () => perSummary };
-}
+const ledger = (orders: readonly StoredOrder[]) =>
+  migrated(tradeCompany, (filename) => writeOrders(filename, orders));
 
 const input = {
   company: tradeCompany,
@@ -100,20 +27,14 @@ const input = {
 };
 
 async function readsFor(filename: string) {
-  const backend = sqliteBackend({ filename, readonly: true });
-  const connection = await backend.acquire(true, false);
-  try {
-    const { db, statements } = countedConnection(connection);
-    const counted = countedRepository(masterDataRepository(db), statements);
-    const never = { now: (): string => expect.fail("the order list never reads the clock") };
-    const context = await readInterpretContext(counted.repo, input, never);
-    if (context.scope !== "tradeOrderList") throw new TypeError(context.scope);
-    const { calls, perSummary } = counted;
-    return { calls, statements: statements.length, perSummary: perSummary(), context };
-  } finally {
-    await connection.release();
-    await backend.close();
-  }
+  const never = { now: (): string => expect.fail("the order list never reads the clock") };
+  const { result: context, ...counts } = await countedRead(
+    filename,
+    "tradeOrderListSummary",
+    (repo) => readInterpretContext(repo, input, never),
+  );
+  if (context.scope !== "tradeOrderList") throw new TypeError(context.scope);
+  return { ...counts, context };
 }
 
 const scopeReads = (k: number) => [

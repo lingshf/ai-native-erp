@@ -929,7 +929,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D897 | 表 | PERF-AGE-2 按方向 A 实现（TL 确认，不加迁移）：① 合计、账龄与首页的聚合形状在读一次屏障（`once`… | [design/tasks/S38.md:63](tasks/S38.md) |
 | D898 | 表 | AI-12 打包一次性例外（TL 批准方案 A）：bundle-measure run 47394185770（base… | [design/tasks/S38.md:64](tasks/S38.md) |
 | D899 | 表 | FX-14 打包例外（TL 批准）：bundle-measure run 47397365678（base 797db5… | [design/tasks/S38.md:65](tasks/S38.md) |
-| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:66](tasks/S38.md)；[design/tasks/AI-NATIVE-epic.md:611](tasks/AI-NATIVE-epic.md)；[design/tasks/TEMPLATE.md:104](tasks/TEMPLATE.md) |
+| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:66](tasks/S38.md)；[design/tasks/AI-NATIVE-epic.md:614](tasks/AI-NATIVE-epic.md)；[design/tasks/TEMPLATE.md:104](tasks/TEMPLATE.md) |
 | D901 | 表 | S39 目标、顺序与范围：① 教学样例缺口优先，从 FAMA §1 “以后再做”中选不需用户决定、不加迁移、能用现有数据… | [design/tasks/S39.md:94](tasks/S39.md) |
 | D902 | 表 | FAMA-11 间接法：① 不加迁移、不加“非现金”标记，由科目现有现金流量类别推出，规则唯一 | [design/tasks/S39.md:95](tasks/S39.md) |
 | D903 | 表 | FAMA-12 弹性预算与制造费用差异：① 浏览器内纯计算（BigInt），无计算端点、不生成凭证——与本量利不同（本量… | [design/tasks/S39.md:96](tasks/S39.md) |
@@ -937,7 +937,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D905 | 表 | FAMA-11..13 共同规则：样例在 `core/src/textbook/` 各加一个文件并在目录、手算常数与导出… | [design/tasks/S39.md:98](tasks/S39.md) |
 | D906 | 表 | AI-13 付款与收款意图：① 载荷与 AI-02 相同，模型只给方向、往来单位、可选币种、金额与 ≤ 10 个单号 | [design/tasks/S39.md:99](tasks/S39.md) |
 | D907 | 表 | FOCUS-03 焦点规则：发送后焦点到“取消”并给面板 `aria-busy` | [design/tasks/S39.md:100](tasks/S39.md)；[design/tasks/S38.md:36](tasks/S38.md) |
-| D908 | 表 | AI-13 预览正对照（AC2）：交接用新 UUID `paymentId`，所以候选预览与核销页预览不可能整体相等 | [design/tasks/S39.md:101](tasks/S39.md)；[design/tasks/AI-NATIVE-epic.md:637](tasks/AI-NATIVE-epic.md) |
+| D908 | 表 | AI-13 预览正对照（AC2）：交接用新 UUID `paymentId`，所以候选预览与核销页预览不可能整体相等 | [design/tasks/S39.md:101](tasks/S39.md)；[design/tasks/AI-NATIVE-epic.md:640](tasks/AI-NATIVE-epic.md) |
 | D909 | 表 | v0.26.0 Demo 正式跑偏差接受（协调者在正式跑完成之后决定，不是执行前决定）：接受 ① 时段内删除 app 树… | [design/tasks/S38.md:67](tasks/S38.md) |
 | D910 | 表 | FAMA-12 一次性打包额度与零差异措辞：① 新页复用 `management/company-page.tsx` 与… | [design/tasks/S39.md:102](tasks/S39.md) |
 | D911 | 表 | FAMA-12 评审 6196887673 的两处修正：① 输入上限按文本比较，不经 `Number`（`1000000`… | [design/tasks/S39.md:103](tasks/S39.md) |

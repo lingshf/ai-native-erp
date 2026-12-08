@@ -24,6 +24,7 @@ import {
 import type { JournalTools } from "./journals.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 import type { TradeDocumentService } from "./trade-documents.ts";
+import type { TradeQuoteListSummaryRow } from "./trade-quote-list-summary.ts";
 import { recordAiOrigin, withAiOrigin, type AiLabelled } from "./ai-origins.ts";
 
 export type LabelledQuote = AiLabelled<WithQuoteStatus<TradeQuote>>;
@@ -45,6 +46,11 @@ export interface TradeQuoteRepository {
   insertTradeQuoteConversion(company: string, record: TradeQuoteConversionRecord): Promise<void>;
   /** One statement per page: keyset on quoteId, line totals grouped in storage. */
   tradeQuotePage(company: string, query: PageQuery): Promise<Page<TradeQuoteSummary>>;
+  /**
+   * AI-20 (D1032): one SQL statement grouping all the company's quotes by currency, each quote's
+   * status derived on business day `day` by the same rule as `quoteStatus`.
+   */
+  tradeQuoteListSummary(company: string, day: string): Promise<readonly TradeQuoteListSummaryRow[]>;
 }
 
 function required<T>(value: T | null): T {

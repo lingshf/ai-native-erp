@@ -33,3 +33,4 @@ export type { TradeQuoteContext } from "./trade-quote.ts";
 export type { TransferPricingContext } from "./transfer-pricing.ts";
 export type { TradeInvoiceListContext } from "./trade-invoice-list.ts";
 export type { TradeOrderListContext } from "./trade-order-list.ts";
+export type { TradeQuoteListContext } from "./trade-quote-list.ts";

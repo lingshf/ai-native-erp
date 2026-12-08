@@ -123,6 +123,8 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     to: z.string().max(10).optional(),
     invoicing: z.enum(["none", "partial", "full"]).optional(),
   }),
+  // AI-20 (D1032): the whole quote list; no filter or paging key is accepted.
+  z.strictObject({ kind: z.literal("tradeQuoteList") }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,
