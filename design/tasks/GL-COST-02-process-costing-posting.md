@@ -1,6 +1,6 @@
 # GL-COST-02 分步法成本结转过账（沿用运行表与过账页，+ ✦，S50）
 
-- Sprint：[S50](S50.md) 第 ② 项。设计见本文 D1057（PO 提议，待评审与 TL 确认）；并行与首屏见 S50。
+- Sprint：[S50](S50.md) 第 ② 项。设计见本文 D1057（PO 提议，TL 已确认 ⓪、⑥ 的 `method` 与 ⑦；待评审）；并行与首屏见 S50。
 - 基线：main `e352cc5`（GL-COST-01 #799 已合并为 `ad5d03c6`，FIN-SCOPE #800 已合并）。
 - 派发条件：本任务书合并。与 FAMA-33 并行，**不要迁移**；实现中发现需要迁移、新索引或改凭证规划器，停下报 PO 与 TL（D685）。
 - 独立 QA：**需要**（过账通道新增 adapter、既有过账页新增来源类型）。R3：需要（写总账）。
@@ -125,7 +125,7 @@ GL-COST-01（D1043、D1049）把分批法结果过账成一张成本结转凭证
 **① 过账预览 ✦**：沿用 `costingPosting` 范围，`sourceType = "processCosting"`。`invalid` 时不调用模型。
 
 - 上下文**精确键集**（AC8 对三层键做全等断言）：
-  - 顶层：`scope`、`teaching`、`language`、`currency`；`sourceType`、`period`（D1051 已批准）；**`method`**（新的非金额元数据，取 `weightedAverage` / `fifo`，按 D1051 的口径**须 TL 确认**，见 D1057 ⑥）；`amounts`；`lines`。不发 `jobCount`。
+  - 顶层：`scope`、`teaching`、`language`、`currency`；`sourceType`、`period`（D1051 已批准）；**`method`**（新的非金额元数据，取 `weightedAverage` / `fifo`，按 D1051 的口径，TL 已确认，见 D1057 ⑥）；`amounts`；`lines`。不发 `jobCount`。
   - `amounts`：`openingWip`、`currentMaterials`、`currentConversion`、`totalCost`、`completed`、`endingWip`、`postedEndingWip`、`roundingAdjustment`，均为两位小数字符串（`roundingAdjustment` 带符号，如 `"-0.01"`、`"0.00"`）。
   - `lines` 每行只含 `{ side, amount, category }`，顺序同 §2。
 - **不发送**：件数、完工率、约当产量、单位成本、另一方法的数字、科目代码与名称、`reportGroup`、维度、公司、批次号、运行与凭证 id、记账日期（只发期间）。
@@ -215,7 +215,7 @@ GL-COST-01（D1043、D1049）把分批法结果过账成一张成本结转凭证
 
 ## 预期 bundle 增长
 
-- 不加路由、侧栏项与 shell 文案，首屏预期 ±0。额度（S50 D1057 ⑦，PO 提议，待 TL 批准）：单项 ≤ +30 B 抖动，首屏绝对值上限仍为 D1056 的 **154,600 B**（154,418 + FAMA-33 的 150 + 30 = 154,598）。
+- 不加路由、侧栏项与 shell 文案，首屏预期 ±0。额度（S50 D1057 ⑦，TL 已批准）：单项 ≤ +30 B 抖动，首屏绝对值上限仍为 D1056 的 **154,600 B**（154,418 + FAMA-33 的 150 + 30 = 154,598）。FAMA-33 与 GL-COST-02 不论哪个先合并，后合并者须在当时的 main 上实测，不得超过绝对上限；超出即停下报告 TL。
 - `/costing-postings` 路由 chunk 会增长（分步法表单、四角色科目块、标签）；不预设阈值，实测值写入 PR 正文。
 - 分步法契约被过账页引用后，若构建器把它与 `/management/process-costing` 抽成共享 chunk，ProcessCosting 路由的变化按 D1036 ④ 举证（先例 D1053 的 job-costing 共享 chunk），不复制代码；其他路由应为 ±0。共用解读面板单项 +400 B 额度同 S49。
 
@@ -242,4 +242,4 @@ GL-COST-01（D1043、D1049）把分批法结果过账成一张成本结转凭证
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1057 | S50 并行项与 GL-COST-02 设计（照 D1043 / D1049 追加分步法，不加迁移）：<br>⓪ S50 第 ② 项，乙线，与 FAMA-33 并行；按冲突域选出（只改成本结转过账专属文件与 `posting-adapters.ts` 一行，不碰 FA 共享面），S50 无迁移项；<br>① 沿用 `/costing-postings` 与 `costingPosting` 范围，来源类型改为两项单选、默认分批法；方法（加权平均 / 先进先出）必选、不设默认；<br>② 一张凭证四行：借产成品 C、在产品净额 N = (T − C) − O 借或贷、贷原材料与加工成本，零行不生成；平衡恒成立，无倒挤行；期末在产品按 T − C 入账，与显示值的尾差 R ∈ {−0.01, 0} 在预览、详情与 ✦ 中显示；先进先出不适用时 `method_not_applicable`；期初在产品不读账核对；<br>③ 加工成本科目取 GL-COST-01 直接人工或制造费用规则之一，其余三科目为存货类；<br>④ 新模块 `PROCCOST`、adapter `PROCCOST: []`，由运行的来源类型在应用层固定映射模块；<br>⑤ 请求、预览与详情按 `sourceType` 判别，分批法分支、命令键与存法逐字节不变；分步法命令键含方法与规范化输入；`inputs_json` 存 `{method, inputs}`；幂等、派生 id、冲销与游标全部沿用 D1049 ⑥；<br>⑥ ✦ 上下文精确键集见 §7；新增非金额元数据 `method` 须 TL 按 D1051 口径确认，不发件数、完工率、约当产量与单位成本；`journalEntry` 不加字段，演示增加 `PROCCOST` 分支；<br>⑦ 首屏单项 ≤ +30 B，上限仍为 D1056 的 154,600 B；路由 chunk 实测写入 PR；<br>⑧ 测试：核心单测（用例 1–7 常量与随机 ≥ 2,000 组）、HTTP、解读、场景（MA-8）、全键盘 GUI 慢测，无迁移测试 | 产品 / 设计（PO 提议；⓪、⑥ 的 `method` 与 ⑦ 待 TL 确认） | [S50](S50.md)“并行项的选择”；S49 D1043、D1049、D1051；MA-8 D937；迁移 036；S50 D1056 |
+| D1057 | S50 并行项与 GL-COST-02 设计（照 D1043 / D1049 追加分步法，不加迁移）：<br>⓪ S50 第 ② 项，乙线，与 FAMA-33 并行；按冲突域选出（只改成本结转过账专属文件与 `posting-adapters.ts` 一行，不碰 FA 共享面），S50 无迁移项；<br>① 沿用 `/costing-postings` 与 `costingPosting` 范围，来源类型改为两项单选、默认分批法；方法（加权平均 / 先进先出）必选、不设默认；<br>② 一张凭证四行：借产成品 C、在产品净额 N = (T − C) − O 借或贷、贷原材料与加工成本，零行不生成；平衡恒成立，无倒挤行；期末在产品按 T − C 入账，与显示值的尾差 R ∈ {−0.01, 0} 在预览、详情与 ✦ 中显示；先进先出不适用时 `method_not_applicable`；期初在产品不读账核对；<br>③ 加工成本科目取 GL-COST-01 直接人工或制造费用规则之一，其余三科目为存货类；<br>④ 新模块 `PROCCOST`、adapter `PROCCOST: []`，由运行的来源类型在应用层固定映射模块；<br>⑤ 请求、预览与详情按 `sourceType` 判别，分批法分支、命令键与存法逐字节不变；分步法命令键含方法与规范化输入；`inputs_json` 存 `{method, inputs}`；幂等、派生 id、冲销与游标全部沿用 D1049 ⑥；<br>⑥ ✦ 上下文精确键集见 §7；新增非金额元数据 `method`（TL 已按 D1051 口径确认），不发件数、完工率、约当产量与单位成本；`journalEntry` 不加字段，演示增加 `PROCCOST` 分支；<br>⑦ 首屏单项 ≤ +30 B，上限仍为 D1056 的 154,600 B；与 FAMA-33 后合并者在当时的 main 上实测，超上限即停下报告 TL；路由 chunk 实测写入 PR；<br>⑧ 测试：核心单测（用例 1–7 常量与随机 ≥ 2,000 组）、HTTP、解读、场景（MA-8）、全键盘 GUI 慢测，无迁移测试 | 产品 / 设计（PO 提议；⓪、⑥ 的 `method` 与 ⑦ TL 已确认） | [S50](S50.md)“并行项的选择”；S49 D1043、D1049、D1051；MA-8 D937；迁移 036；S50 D1056 |
