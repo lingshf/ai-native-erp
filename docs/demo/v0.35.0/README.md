@@ -14,10 +14,9 @@
   3. 窗口内的干跑只是**复验**，不是第一次验证，也不是调试；不通过就停手上报，不在窗口内改脚本。
 - **D1036 ② 单一入口按哈希审批**：窗口的全部步骤写进唯一入口 `window-commands.ps1`（随 Demo 更新 PR 提交），以其 SHA-256 申请批准，窗口内只执行该入口，不另敲命令。入口里每一步在同一进程内即时把退出值写入原始日志，**另**留含时区时间的 `.exit` 原件，记录其 mtime 与 SHA-256；后台快照循环照模板自写。
 - **证据 PR 自查表**：run-through 证据 PR 正文按模板 §24、§27 与 D1022 ② 贴自查表，逐项写文件路径与 SHA-256（原件与入库 LF 版分开列）。
-- **D1036 ③ 发布后核对由评审把关**：tag 用 `git tag -a`；已发布标记 PR 的正文必须贴 D1035 两条 `gh api` 的**逐字命令和实际输出**，评审核对后才批准：
-  - `gh api repos/lingshf/ai-native-erp/git/refs/tags/v0.35.0 --jq .object.type` 须为 `tag`；
-  - `gh api repos/lingshf/ai-native-erp/git/tags/<上一条的对象 SHA> --jq .object.sha` 须等于 tag 目标的 40 位 SHA。
-- D1019 回执（`account-receipt.txt`、快照 `.exit`）与 D1022 ⑤（解读类截图断言被解读对象可见）照旧；日志中的本机路径先脱敏。
+- **D1036 ③ 发布后核对由评审把关**：tag 用 `git tag -a`。两项检查在**推送 tag 之后、发布 Release 之前**执行（类型不是 `tag` 就不发布）；已发布标记 PR 的正文再贴这两条命令的**逐字原文和实际输出**，评审核对后才批准：
+  - `gh api repos/lingshf/ai-native-erp/git/refs/tags/v0.35.0 --jq '.object | {type,sha}'`，`type` 须为 `tag`，`sha` 是 tag 对象 SHA；
+  - `gh api repos/lingshf/ai-native-erp/git/tags/<上一条的 sha> --jq .object.sha` 须等于 tag 目标的 40 位 SHA。- D1019 回执（`account-receipt.txt`、快照 `.exit`）与 D1022 ⑤（解读类截图断言被解读对象可见）照旧；日志中的本机路径先脱敏。
 
 ## 场景（中文 / 红色、英文 / 绿色，1440 px）
 
