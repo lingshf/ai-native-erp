@@ -126,7 +126,6 @@ export async function reconcileLegacy(
     for (const event of legacyImportPlan(snapshot, {
       choices: JSON.parse(run.choices) as ImportChoices,
       includeTotals: false,
-      batchSize: 5000,
     })) {
       if (event.type !== "record") continue;
       if (event.disposition === "mapped") {
