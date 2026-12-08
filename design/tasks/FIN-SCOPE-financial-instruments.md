@@ -41,7 +41,7 @@
   - FIN-3 不依赖实际利率法；
   - FIN-4 要引入阶段与准备，概念最多，放在分类讲完之后；
   - FIN-5 换到发行方视角，最后做。
-- **排期**：FIN-1 排入 S50（FAMA-33，已合并），FIN-2 排入 S51（FAMA-34，D1058），FIN-3 排入 S52（[FAMA-35](FAMA-35-fair-value-investment.md)，D1065、D1068），FIN-4 排入 S53（[FAMA-36](FAMA-36-expected-credit-loss.md)，D1069、D1070）。FIN-5 是 Backlog 候选，由 TL 在以后的 Sprint 计划中排入。排入前，PO 按本表写任务书；样例编号与路由以排入时的 main 为准，若被占用则顺延。
+- **排期**：FIN-1 排入 S50（FAMA-33，已合并），FIN-2 排入 S51（FAMA-34，D1058），FIN-3 排入 S52（[FAMA-35](FAMA-35-fair-value-investment.md)，D1065、D1068），FIN-4 排入 S53（[FAMA-36](FAMA-36-expected-credit-loss.md)，D1069、D1070）。FIN-5 排入 S54（[FAMA-37](FAMA-37-bond-payable.md)，D1076、D1077），按可转换公司债券发行方设计；普通应付债券是权益成分为零的情形。排入前，PO 按本表写任务书；样例编号与路由以排入时的 main 为准，若被占用则顺延。
 - **并行**：五片都改 FA 共享面（教材契约、`web/src/app/`、`ui/labels.ts`、财务会计走查慢测、写死的样例数），同一时刻只有一个修改者，沿用 S49 D1041。专属文件可以提前开工；复用 FIN-1 纯函数的片，须在 FIN-1 合并后开工。
 - **计数**：每片使样例数与解读范围数各 +1。各片任务书按 D1022 ④ 列出全仓写死的计数，并附 grep 命令。
 
