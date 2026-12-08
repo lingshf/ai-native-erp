@@ -27,7 +27,7 @@ S45 评审的已知缺口：报价、订单、发票列表仍无 ✦（D987）�
   | `currency` | 报价币种 |
   | `quoteDate` | 报价日期 |
   | `validUntil` | 有效期至 |
-  | `businessDay` | 判断状态所用的营业日（与读端点同一次取值） |
+  | `businessDay` | 判断状态所用的营业日（同一次解读内只取一次时钟，`status`/`daysToExpiry` 共用；与独立读端点仅在固定时钟下等价） |
   | `status` | `open` / `expired` / `converted`，由既有 `quoteStatus` 得出，与报价页状态徽标同一规则 |
   | `daysToExpiry` | `status` 为 `open` 时为 `validUntil − businessDay` 的天数（≥ 0；当天到期为 0）；其他状态为 `null` |
   | `priceIncludesTax` | 单价是否含税 |
