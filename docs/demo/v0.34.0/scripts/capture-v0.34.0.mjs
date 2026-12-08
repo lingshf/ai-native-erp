@@ -21,6 +21,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { watchDialogs } from "../../../../scripts/r3/dialogs.mjs";
 import { guardedShot } from "./shoot-guard.mjs";
+import { REVEAL_MARGIN, placementProblem } from "./screen.mjs";
 
 const { chromium } = createRequire(join(process.cwd(), "package.json"))("playwright");
 const [base, out, seedIdsFile] = process.argv.slice(2);
@@ -758,12 +759,8 @@ async function mustBeOnScreen(page, locator, what, within) {
   const target = locator.first();
   await target.waitFor({ state: "visible" });
   const box = await target.boundingBox();
-  const { width, height } = page.viewportSize();
-  must(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `${what} is not inside the viewport: ${JSON.stringify(box)}`);
-  if (within) {
-    const frame = await within.boundingBox();
-    must(frame && box.x >= frame.x && box.y >= frame.y && box.x + box.width <= frame.x + frame.width && box.y + box.height <= frame.y + frame.height, `${what} is cut off by its container: ${JSON.stringify({ box, frame })}`);
-  }
+  const problem = placementProblem(what, box, page.viewportSize(), within ? await within.boundingBox() : undefined);
+  must(problem === null, problem);
   const uncovered = await target.evaluate((element) => {
     const rect = element.getBoundingClientRect();
     const top = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
@@ -772,10 +769,26 @@ async function mustBeOnScreen(page, locator, what, within) {
   must(uncovered, `${what} is covered by another element`);
 }
 
-/** Asserts the object anchor and the answer checks, then shoots with the same assertions in the guard hooks. */
+/**
+ * Scrolls the page (and every scroll container around the element) so the element's bottom edge sits REVEAL_MARGIN px above the
+ * viewport bottom: the heading and figures above it come into view with it. The ✦ panel is position: fixed, so it stays on screen.
+ * The scenes assert the result with mustBeOnScreen; nothing here loosens that check.
+ */
+async function revealBottom(page, locator) {
+  await locator.last().waitFor({ state: "visible" });
+  await locator.last().evaluate((element, margin) => {
+    element.style.scrollMarginBottom = `${margin}px`;
+    element.scrollIntoView({ block: "end", behavior: "instant" });
+    element.style.scrollMarginBottom = "";
+  }, REVEAL_MARGIN);
+  await page.waitForTimeout(200);
+}
+
+/** Asserts the object anchor, the answer on screen and the answer checks, then shoots (keeping the revealed scroll position) with the same assertions in the guard hooks. */
 async function shootInterpretation(page, combo, name, { anchor, checkAnswer }) {
   const check = async () => {
     await anchor();
+    await mustBeOnScreen(page, page.locator(".ai-interpret article.ai-result .ai-interpret-answer"), `${name} interpretation answer`);
     const answer = await answerText(page);
     checkAnswer(answer);
     for (const identifier of WITHHELD)
@@ -783,7 +796,7 @@ async function shootInterpretation(page, combo, name, { anchor, checkAnswer }) {
   };
   await check();
   log.push({ step: `${name} answer`, answer: await answerText(page) });
-  await shoot(page, combo, name, { check });
+  await shoot(page, combo, name, { keepScroll: true, check });
 }
 
 const rowCount = (page, selector) => page.locator(selector).count();
@@ -792,6 +805,7 @@ const rowCount = (page, selector) => page.locator(selector).count();
 async function orderInterpret({ page, combo, tag }) {
   await page.goto(`${base}/#/trade-orders?company=DEFAULT&order=${seeded.orderId}`);
   await askInterpretation(page, combo, L.explainOrder);
+  await revealBottom(page, page.getByRole("table", { name: new RegExp(seeded.orderId, "u") }));
   const lines = combo.lang === "zh" ? [/第 1 行未开票 10(?:\.0+)?(?![\d.,])/u, /第 2 行未开票 4(?:\.0+)?(?![\d.,])/u] : [/[Ll]ine 1 has 10(?:\.0+)?(?![\d.,])/u, /[Ll]ine 2 has 4(?:\.0+)?(?![\d.,])/u];
   await shootInterpretation(page, combo, `21-order-interpret-${tag}`, {
     anchor: async () => {
@@ -813,6 +827,7 @@ async function journalInterpret({ page, combo, tag }) {
   await page.locator(rows).first().waitFor();
   const lineCount = await rowCount(page, rows);
   await askInterpretation(page, combo, L.interpret);
+  await revealBottom(page, page.locator(".jv-detail"));
   await shootInterpretation(page, combo, `22-journal-interpret-${tag}`, {
     anchor: async () => {
       await mustBeOnScreen(page, page.locator(".jv-detail h3"), `${tag} journal heading`);
@@ -835,6 +850,7 @@ async function inventoryInterpret({ page, combo, tag }) {
   await rows.first().waitFor();
   const movements = await rows.count();
   await askInterpretation(page, combo, L.explainItem);
+  await revealBottom(page, rows);
   await shootInterpretation(page, combo, `23-inventory-interpret-${tag}`, {
     anchor: async () => {
       await mustBeOnScreen(page, dialog.locator("h3"), `${tag} inventory dialog title`);
@@ -856,6 +872,7 @@ async function quoteInterpret({ page, combo, tag }) {
   await rows.first().waitFor();
   const lineCount = await rows.count();
   await askInterpretation(page, combo, L.explainQuote);
+  await revealBottom(page, region);
   await shootInterpretation(page, combo, `24-quote-interpret-${tag}`, {
     anchor: async () => {
       await mustBeOnScreen(page, region, `${tag} quote region`);
@@ -877,6 +894,7 @@ async function invoiceListInterpret({ page, combo, tag }) {
   const openers = list.locator("tbody tr button");
   await openers.first().waitFor();
   await askInterpretation(page, combo, L.explainList);
+  await revealBottom(page, list);
   await shootInterpretation(page, combo, `25-invoice-list-interpret-${tag}`, {
     anchor: async () => {
       await mustBeOnScreen(page, list, `${tag} invoice list area`);
