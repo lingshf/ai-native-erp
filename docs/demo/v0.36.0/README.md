@@ -14,7 +14,7 @@
   - `gh api repos/lingshf/ai-native-erp/git/refs/tags/v0.36.0 --jq '.object | {type,sha}'`，`type` 须为 `tag`；
   - `gh api repos/lingshf/ai-native-erp/git/tags/<上一条的 sha> --jq .object.sha` 须等于 tag 目标的 40 位 SHA。
 
-## A4：宽表场景“滚动后补拍”（设计/PO 决定，v0.36.0 起生效）
+## A4：宽表场景“滚动后补拍”（S48 回顾改进项 A4，设计/PO 决定，v0.36.0 起生效）
 
 - 宽表在 `.grid-wrap` 内横向滚动是产品既定行为，所以**不固定也不放宽视口宽度**。
 - **场景清单里加标记**：带 `（宽表）` 标记的场景，目前只有 28（MA-14 英文）。
@@ -22,7 +22,7 @@
 - **补拍断言**：最后一列的列头完整位于 `.grid-wrap` 可视区域内；不改其他断言。
 - **中文**若不溢出就不补拍。
 - 带标记且已补拍的场景，今后不再作为偏差披露；**未标记**的场景若出现截断，仍按偏差披露。
-- 实现：Demo 更新 PR 在 capture 脚本与自测里实现，并同步 [TEMPLATE](../TEMPLATE.md)。是否登记决定号由 TL 定。
+- 实现：Demo 更新 PR 在 capture 脚本与自测里实现，并同步 [TEMPLATE](../TEMPLATE.md)。TL 裁定不另登记决定号，本节与 Demo PR 引用 S48 回顾 A4。
 
 ## 场景（中文 / 红色、英文 / 绿色，1440 px）
 
