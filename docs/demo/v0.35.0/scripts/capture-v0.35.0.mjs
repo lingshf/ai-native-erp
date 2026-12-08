@@ -787,6 +787,17 @@ async function revealBottom(page, locator) {
   await page.waitForTimeout(200);
 }
 
+/** Scrolls the element's top edge to REVEAL_MARGIN px below the viewport top, so the heading above it shows with it (the opened sample lands scrolled past it). mustBeOnScreen still decides. */
+async function revealTop(page, locator) {
+  await locator.first().waitFor({ state: "visible" });
+  await locator.first().evaluate((element, margin) => {
+    element.style.scrollMarginTop = `${margin}px`;
+    element.scrollIntoView({ block: "start", behavior: "instant" });
+    element.style.scrollMarginTop = "";
+  }, REVEAL_MARGIN);
+  await page.waitForTimeout(200);
+}
+
 /** Asserts the object anchor, the answer on screen and the answer checks, then shoots (keeping the revealed scroll position) with the same assertions in the guard hooks. */
 async function shootInterpretation(page, combo, name, { anchor, checkAnswer }) {
   const check = async () => {
@@ -930,6 +941,7 @@ async function calculatorInterpret({ page, combo, tag }, { id, table, figure, ex
   const results = page.getByRole("table", { name: table[combo.lang], exact: true });
   await results.waitFor();
   const shown = async () => {
+    await revealTop(page, results);
     await mustBeOnScreen(page, results, `${tag} ${id} result table`);
     must(figure.test(await results.innerText()), `${tag} ${id} key figure not in the result table`);
     await also(page, combo, tag);
@@ -976,9 +988,16 @@ async function ma14TransferPricing({ page, combo, tag }) {
   await openSample(page, combo, "MA-14");
   const compared = page.getByRole("table", { name: L.ma14Results[combo.lang], exact: true });
   const range = page.locator("section.transfer-range");
+  // The comparison table scrolls inside its own .grid-wrap.scroll-hint (the product design); in English it is wider than the window, so the wrap is what must lie on screen, with its method column and first value column readable inside it.
+  const wrap = compared.locator("xpath=ancestor::div[contains(concat(\" \", normalize-space(@class), \" \"), \" grid-wrap \")][1]");
   await compared.waitFor();
   const shown = async () => {
-    await mustBeOnScreen(page, compared, `${tag} MA-14 comparison table`);
+    await revealBottom(page, compared);
+    await mustBeOnScreen(page, wrap, `${tag} MA-14 comparison table (scroll wrap)`);
+    // A box that merely starts inside the wrap could be clipped to a sliver: the method heading and the first value column header must be fully readable inside the wrap (the wider columns scroll, as in scene 21).
+    await mustBeOnScreen(page, compared.locator("thead th").nth(0), `${tag} MA-14 method column header`, wrap);
+    await mustBeOnScreen(page, compared.locator("thead th").nth(1), `${tag} MA-14 first value column header`, wrap);
+    await mustBeOnScreen(page, compared.locator("tbody tr").first().locator("th").first(), `${tag} MA-14 first method name`, wrap);
     await mustBeOnScreen(page, range, `${tag} MA-14 range`);
     const text = await range.innerText();
     must(text.includes("38.00") && text.includes("50.00"), `${tag} MA-14 range does not show 38.00 and 50.00`);
@@ -1058,7 +1077,7 @@ async function invoiceDetailInterpret({ page, combo, tag }) {
   const lines = dialog.getByRole("table", { name: L.invoiceLines[combo.lang], exact: true });
   const anchor = async () => {
     await mustBeOnScreen(page, dialog.locator("h3"), `${tag} invoice detail title`);
-    must((await dialog.locator("h3").innerText()).includes(number), `${tag} invoice detail is not ${number}`);
+    must((await dialog.locator("h3").first().innerText()).includes(number), `${tag} invoice detail is not ${number}`);
     await mustBeOnScreen(page, lines, `${tag} invoice detail lines table`);
   };
   await shootInterpretation(page, combo, `31-invoice-detail-interpret-${tag}`, {
@@ -1072,7 +1091,8 @@ async function invoiceDetailInterpret({ page, combo, tag }) {
       const expected = combo.lang === "zh" ? `这张${side.zh}发票` : `This ${side.en} invoice`;
       must(answer.includes(expected), `${tag} invoice detail answer is not about a ${side[combo.lang]} invoice like ${number}: ${answer}`);
       must(!answer.includes(number), `${tag} invoice detail answer carries the invoice number ${number}`);
-      const badge = (await dialog.locator(`section[aria-label="${L.invoiceOpenItem[combo.lang]}"] dd`).first().innerText()).trim();
+      // The real badge reads "<glyph>\n<word>" (the glyph keeps the status readable without colour); the word is the last token.
+      const badge = (await dialog.locator(`section[aria-label="${L.invoiceOpenItem[combo.lang]}"] dd`).first().innerText()).trim().split(/\s+/u).pop();
       const status = INVOICE_STATUS[badge];
       must(status !== undefined, `${tag} invoice detail status badge "${badge}" is not a known status`);
       const wording = INVOICE_STATUS_ANSWER[combo.lang];

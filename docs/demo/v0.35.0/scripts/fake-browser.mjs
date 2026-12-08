@@ -74,6 +74,7 @@ class Loc {
   }
   async boundingBox() {
     if (process.env.ERP_FAKE_NODIFF && /job-costing-difference/u.test(this.desc)) return null;
+    if (process.env.ERP_FAKE_MA14CLIP && /css\(thead th\)>nth\(1\)/u.test(this.desc) && /ma14|MA-14|transfer|comparison|比较|对比/iu.test(this.desc)) return { x: 1439, y: 120, width: 200, height: 30 };
     return { x: 300, y: 120, width: 1000, height: 400 };
   }
   async isVisible() {
@@ -100,8 +101,8 @@ class Loc {
     if (/ai-interpret-answer/u.test(d)) return process.env.ERP_FAKE_LEAK ? `${ANSWER} ${seeded.orderId}` : ANSWER;
     const cell = /nth\((\d)\)>css\(td\)>nth\(6\)$/u.exec(d);
     if (cell) return cell[1] === "0" ? "10" : "4";
-    if (/未结项|Open item/u.test(d)) return process.env.ERP_FAKE_STATUSWRONG ? (d.includes("未结项") ? "已结清" : "Settled") : d.includes("未结项") ? "未结" : "Open";
-    if (/css\(h3\)$/u.test(d)) return `Sales invoice · ${invoiceNo}`;
+    if (/未结项|Open item/u.test(d)) return process.env.ERP_FAKE_STATUSWRONG ? (d.includes("未结项") ? "✓\n已结清" : "✓\nSettled") : d.includes("未结项") ? "!\n未结" : "!\nOpen";
+    if (/css\(h3\)(>first)?$/u.test(d)) return `Sales invoice · ${invoiceNo}`;
     return FIGURES;
   }
   async evaluate(fn) {

@@ -77,6 +77,16 @@ test("a wrong invoice status alone fails scene 31 (lines and side are right)", (
   }
 });
 
+test("a clipped MA-14 value column fails scene 28", () => {
+  const { result, dir } = run({ ERP_FAKE_MA14CLIP: "1", ERP_CAPTURE_SCENES: "ma14TransferPricing" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-14 first value column header/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("a missing difference section fails scene 27", () => {
   const { result, dir } = run({ ERP_FAKE_NODIFF: "1" });
   try {
