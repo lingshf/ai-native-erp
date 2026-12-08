@@ -1,10 +1,11 @@
 // Part 2, first half: advance, AR credit with a lost result, cancellation rules and the
 // open-item reports.
 import { join } from "node:path";
+import type { Page } from "playwright";
 import { expect } from "vitest";
-import { activate, choose, tabTo, type } from "../keyboard.ts";
+import { activate, choose, tabTo, type, typeMonth } from "../keyboard.ts";
 import { artifacts } from "../paths.ts";
-import type { ScenarioContext } from "./context.ts";
+import { menuHash, type ScenarioContext } from "./context.ts";
 import type { TradeEntry } from "./invoice-entry.ts";
 
 type Document = { documentId: string };
@@ -80,27 +81,24 @@ export async function checkCancellationRules(
 }
 
 /** January's open items, ageing and reconciliation, read from the server's responses. */
-export async function checkOpenItemReports({ page, name, t, button, navigate }: ScenarioContext) {
+export async function checkOpenItemReports(scenario: ScenarioContext) {
+  await checkPrefilledMonth(scenario);
+  const { page, name, t, button, navigate } = scenario;
   await navigate("trade-reports");
-  // Use the rendered monthly filter and verify the actual returned values, not just text.
-  const report = page.waitForResponse(
-    (response) =>
-      response.url().includes("/trade/reports/open-items?") &&
-      response.url().includes("month=2026-01"),
-  );
-  await tabTo(page, page.locator("#trpt-month"));
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.type("01");
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.type("2026");
-  await page.keyboard.press("Tab");
+  // FLAKE-19 (D1071): start after the month control, the side the failed CI run arrived from
+  // (Shift+Tab, which dropped every typed digit). typeMonth must still enter the month.
+  await tabTo(page, page.locator("#trpt-party"));
+  const month = page.locator("#trpt-month");
+  await typeMonth(page, month, "2026-01");
+  expect(await month.inputValue()).toBe("2026-01");
+  // The applied month changes from none to 2026-01, so applying must read the report again.
+  const report = januaryReport(page);
   await activate(page, button("trpt.apply"));
   const balances = await (await report).json();
-  expect(balances.totals[0].invoiceGrossMinor).toBe(3650);
-  expect(balances.totals[0].advanceGrossMinor).toBe(0);
+  expect(new URL(page.url()).hash).toContain("month=2026-01");
+  expectJanuary(balances);
   await activate(page, button("trpt.ageing"));
   await page.getByRole("table", { name: t("trpt.ageing"), exact: true }).waitFor();
-  expect(balances.totals[0].notDue).toBe(3650);
   const reconResponse = page.waitForResponse((response) =>
     response.url().includes("/trade/reports/reconciliation?"),
   );
@@ -119,4 +117,45 @@ export async function checkOpenItemReports({ page, name, t, button, navigate }: 
     path: join(artifacts, `${name}-reconciliation.png`),
     fullPage: true,
   });
+}
+
+/**
+ * Robustness only (D1071 ③), not the CI failure's path: a separate page opened with month=2026-01
+ * in the address reads the month on its first request, so this checks the report values alone.
+ * Its own page keeps the scenario page's query cache and filters untouched.
+ */
+async function checkPrefilledMonth({ page }: ScenarioContext) {
+  const [path, query = ""] = menuHash(page, "trade-reports").split("?");
+  const params = new URLSearchParams(query);
+  params.set("month", "2026-01");
+  const url = new URL(page.url());
+  url.hash = `${path.slice(1)}?${params}`;
+  const prefilled = await page.context().newPage();
+  try {
+    const report = januaryReport(prefilled);
+    await prefilled.goto(url.href);
+    expectJanuary(await (await report).json());
+    expect(await prefilled.locator("#trpt-month").inputValue()).toBe("2026-01");
+  } finally {
+    await prefilled.close();
+  }
+}
+
+const januaryReport = (page: Page) =>
+  page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.pathname === "/api/v1/trade/reports/open-items" &&
+      url.searchParams.get("month") === "2026-01"
+    );
+  });
+
+type Balances = {
+  totals: { invoiceGrossMinor: number; advanceGrossMinor: number; notDue: number }[];
+};
+
+function expectJanuary({ totals: [january] }: Balances) {
+  expect(january.invoiceGrossMinor).toBe(3650);
+  expect(january.advanceGrossMinor).toBe(0);
+  expect(january.notDue).toBe(3650);
 }

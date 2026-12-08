@@ -4,11 +4,12 @@ import type { Locator, Page } from "playwright";
 
 // All user interaction uses real Tab/Shift+Tab and keyboard events, never focus(), fill(),
 // selectOption() or click(). Inspecting the DOM only identifies the next keyboard stop.
-export async function tabTo(page: Page, target: Locator) {
+// `arrive` forces the traversal direction; otherwise the shorter way round is taken.
+export async function tabTo(page: Page, target: Locator, arrive?: "Tab" | "Shift+Tab") {
   await target.waitFor({ state: "visible" });
   let handle = await target.elementHandle();
   // Keep the direction across document wrap, where activeElement briefly leaves the tab stops.
-  let direction: "Tab" | "Shift+Tab" | undefined;
+  let direction = arrive;
   try {
     for (let count = 0; count < 220; count++) {
       if (!handle) throw new Error("Keyboard target disappeared");
@@ -60,6 +61,17 @@ export async function type(page: Page, target: Locator, text: string) {
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.insertText(text);
   await page.keyboard.press("Tab");
+}
+// FLAKE-19 (D1071): Chrome's <input type="month"> takes typed digits only in its month and year
+// segments. Arriving by Shift+Tab lands after both segments, where every typed digit is dropped,
+// so always arrive forward: focus then starts on the month segment. That segment shows the month
+// name and does not move on by itself, hence ArrowRight before the year.
+export async function typeMonth(page: Page, target: Locator, month: string) {
+  const [year, number] = month.split("-");
+  await tabTo(page, target, "Tab");
+  await page.keyboard.type(number);
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.type(year);
 }
 // Concurrent tests pass their own `expect`: expect.poll needs the current test.
 // `observe` only records each polled value list (diagnostics); it never changes the result.
