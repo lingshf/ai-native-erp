@@ -5,6 +5,7 @@ import type Database from "better-sqlite3";
 const sources = {
   tradeInvoice: { table: "trade_documents", id: "document_id" },
   tradeOrder: { table: "trade_orders", id: "order_id" },
+  tradeQuote: { table: "trade_quotes", id: "quote_id" },
 } as const;
 
 /** Labels every second document of `kind` by id; returns how many it labelled. */

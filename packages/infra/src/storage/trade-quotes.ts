@@ -9,9 +9,16 @@ type Query = Pick<Connection, "query">;
 // QUO-01: the conversion row, when present, gives the quote its orderId.
 const quoteWithOrder =
   "trade_quotes q LEFT JOIN trade_quote_conversions c ON c.company_id=q.company_id AND c.quote_id=q.quote_id";
-// One statement per page; parameters are (company, cursor or "", limit + 1). Quotes always have
-// 1–100 lines, so the inner join keeps every quote.
-const quotePageSql = `SELECT q.*,c.order_id,${aiFilledColumn("tradeQuote", "q.company_id", "q.quote_id")},count(*) AS line_count,sum(l.net_minor) AS net_minor,sum(l.tax_minor) AS tax_minor,sum(l.gross_minor) AS gross_minor FROM ${quoteWithOrder} JOIN trade_quote_lines l ON l.company_id=q.company_id AND l.quote_id=q.quote_id WHERE q.company_id=? AND q.quote_id>? GROUP BY q.quote_id ORDER BY q.quote_id LIMIT ?`;
+/**
+ * One row per quote of the company with its order, AI mark and line totals, shared by the list
+ * page and the AI-20 summary (D1032) so both read the same quotes the same way. Quotes always have
+ * 1–100 lines, so the inner join keeps every quote. `columns` are appended to the select list and
+ * `where` follows `q.company_id=?`.
+ */
+export const quoteRowsSql = ({ columns = "", where = "" }) =>
+  `SELECT q.*,c.order_id,${aiFilledColumn("tradeQuote", "q.company_id", "q.quote_id")},count(*) AS line_count,sum(l.net_minor) AS net_minor,sum(l.tax_minor) AS tax_minor,sum(l.gross_minor) AS gross_minor${columns} FROM ${quoteWithOrder} JOIN trade_quote_lines l ON l.company_id=q.company_id AND l.quote_id=q.quote_id WHERE q.company_id=?${where} GROUP BY q.quote_id`;
+// One statement per page; parameters are (company, cursor or "", limit + 1).
+export const quotePageSql = `${quoteRowsSql({ where: " AND q.quote_id>?" })} ORDER BY q.quote_id LIMIT ?`;
 
 function quoteHeaderRow(
   row: Row,
@@ -76,7 +83,10 @@ async function insertQuote(db: Query, company: string, quote: TradeQuote) {
     );
 }
 
-export function tradeQuoteRepository(db: Query): TradeQuoteRepository {
+/** The quote rows and writes; master-data.ts adds the AI-20 summary from its own module. */
+export function tradeQuoteRepository(
+  db: Query,
+): Omit<TradeQuoteRepository, "tradeQuoteListSummary"> {
   return {
     async tradeQuote(company, quoteId) {
       const rows = await db.query(

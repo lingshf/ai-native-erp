@@ -22,6 +22,7 @@ import { periodCloseRepository } from "./period-close.ts";
 import { tradeRepository } from "./trade-master.ts";
 import { tradeDocumentRepository } from "./trade-documents.ts";
 import { tradeQuoteRepository } from "./trade-quotes.ts";
+import { tradeQuoteListSummaries } from "./trade-quote-list-summary.ts";
 import { inventoryPageRepository } from "./inventory-page.ts";
 import { tradeReportingRepository } from "./trade-reporting.ts";
 import { inventoryRepository } from "./inventory-repository.ts";
@@ -46,6 +47,7 @@ export function masterDataRepository(
     ...tradeRepository(db),
     ...tradeDocumentRepository(db),
     ...tradeQuoteRepository(db),
+    ...tradeQuoteListSummaries(db),
     ...inventoryPageRepository(db),
     ...tradeReportingRepository(db),
     ...inventoryRepository(db),

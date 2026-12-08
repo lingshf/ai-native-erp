@@ -53,7 +53,14 @@ export function QuoteWorkspace(props: QuoteWorkspaceProps) {
           />
         </FastTab>
       )}
-      <QuoteList company={company} language={language} money={money} t={t} onOpen={onOpen} />
+      <QuoteList
+        company={company}
+        language={language}
+        teaching={teaching}
+        money={money}
+        t={t}
+        onOpen={onOpen}
+      />
     </>
   );
 }
