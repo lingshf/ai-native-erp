@@ -1069,7 +1069,12 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1037 | 表 | SPLIT-INVD-01（#781）打包例外（TL 批准，已在 #781 正文与评审中引用）：条件为最终候选 head… | [design/tasks/S48.md:77](tasks/S48.md) |
 | D1038 | 表 | AI-21 发票详情 ✦ 解读设计：范围 `{ kind: "tradeInvoice", documentId }`，… | [design/tasks/AI-21-trade-invoice-interpret.md:136](tasks/AI-21-trade-invoice-interpret.md) |
 | D1039 | 表 | AI-21（#784）偏离任务书四项，TL 裁定全部接受：① `use-invoice-detail-dialog.ts`… | [design/tasks/S48.md:78](tasks/S48.md) |
-| D1040 | 表 | S49 有序 Backlog（PO 起草，TL 已确认）：⓪ FAMA-30 FA-12 长期股权投资（权益法计算器，可… | [design/tasks/S49.md:78](tasks/S49.md) |
-| D1041 | 表 | S49 人员、并行与首屏：开发同时在岗最多 3 人，分甲（FA 共享面，⓪ → ② → ③）、乙（迁移，①）、丙（② 或… | [design/tasks/S49.md:79](tasks/S49.md) |
+| D1040 | 表 | S49 有序 Backlog（PO 起草，TL 已确认）：⓪ FAMA-30 FA-12 长期股权投资（权益法计算器，可… | [design/tasks/S49.md:79](tasks/S49.md) |
+| D1041 | 表 | S49 人员、并行与首屏：开发同时在岗最多 3 人，分甲（FA 共享面，⓪ → ② → ③）、乙（迁移，①）、丙（② 或… | [design/tasks/S49.md:80](tasks/S49.md) |
 | D1042 | 表 | FAMA-30 FA-12 长期股权投资（权益法）设计：新页面 `/equity-method`（“总账与结账”组、递延… | [design/tasks/FAMA-30-equity-method.md:256](tasks/FAMA-30-equity-method.md) |
-| D1043 | 表 | GL-COST-01 设计方向（任务书据此展开，细节在任务书另定）：① 只接分批法，输入沿用 MA-15 的字段规则与 … | [design/tasks/S49.md:80](tasks/S49.md) |
+| D1043 | 表 | GL-COST-01 设计方向（任务书据此展开，细节在任务书另定）：① 只接分批法，输入沿用 MA-15 的字段规则与 … | [design/tasks/S49.md:81](tasks/S49.md) |
+| D1044 | 表 | FAMA-30 实现：`equity-method-calc.ts` 本地定义 `hundredths`，不从 defe… | [design/tasks/S49.md:82](tasks/S49.md) |
+| D1045 | 表 | v0.35.0 纳入 FAMA-30，但本版不新增 Demo 场景，FA-12 的 Demo 留到 v0.36.0 | [design/tasks/S49.md:83](tasks/S49.md) |
+| D1046 | 表 | FAMA-31 FA-13 合并抵销（工作底稿）设计：新页面 `/consolidation-elimination`（… | [design/tasks/FAMA-31-consolidation-elimination.md:265](tasks/FAMA-31-consolidation-elimination.md) |
+| D1047 | 表 | FAMA-32 FA-14 承租人租赁负债设计：新页面 `/lease-liability`（“总账与结账”组、合并抵销… | [design/tasks/FAMA-32-lease-liability.md:224](tasks/FAMA-32-lease-liability.md) |
+| D1048 | 表 | S49 ② ③ 首屏额度（PO 提议，TL 已批准）：FAMA-30 合并后首屏推算 154,046 B（#788 在 … | [design/tasks/S49.md:84](tasks/S49.md) |
