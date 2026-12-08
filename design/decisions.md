@@ -1033,4 +1033,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1001 | 表 | UI-16 路由预算放宽（TL 批准）：保留公司选择框完整标题（D996 验收不变）会改动共享懒块，故本项各路由与块 m… | [design/tasks/S45.md:201](tasks/S45.md) |
 | D1002 | 表 | IMPORT-RSS-01 列为 S46 第 0 项（P1）：迁移演练导入峰值 RSS 在 421–524 MiB 间波… | [design/tasks/S45.md:202](tasks/S45.md) |
 | D1003 | 无 | | |
-| D1004 | 表 | IMPORT-RSS-01 修订 D1002 修法 B 的前提（TL 决定，PO 无异议）：修法 A（核对阶段重放计划的… | [design/tasks/S45.md:203](tasks/S45.md) |
+| D1004 | 表 | IMPORT-RSS-01 下一步实验（TL 决定，PO 无异议 | [design/tasks/S45.md:203](tasks/S45.md) |
