@@ -21,7 +21,7 @@ const bucketNames: Record<DemoLanguage, Record<(typeof overdueBuckets)[number], 
     overdue1_30: "1–30 days overdue",
     overdue31_60: "31–60 days overdue",
     overdue61_90: "61–90 days overdue",
-    overdue91Plus: "over 91 days overdue",
+    overdue91Plus: "91+ days overdue",
   },
 };
 const sideNames = { zh: { AP: "应付", AR: "应收" }, en: { AP: "AP", AR: "AR" } } as const;
@@ -47,7 +47,7 @@ function overdueText(language: DemoLanguage, group: Group) {
   }
   if (!largest) return "nothing overdue";
   const most = `most is ${bucketNames.en[largest]} (${demoAmount(group[largest])})`;
-  return `${most}, over 91 days ${over91 ? demoAmount(group.overdue91Plus) : "is 0"}`;
+  return `${most}, 91+ days ${over91 ? demoAmount(group.overdue91Plus) : "is 0"}`;
 }
 
 /** One currency of one side: count and gross first, then the open balance and its overdue part. */
@@ -94,7 +94,7 @@ const principles: Record<DemoLanguage, string> = {
 /**
  * AI-18 (D1021): the demo interpretation of the invoice list under its filter — invoice count and
  * each group's gross first, then the open balance, its largest overdue bucket and whether anything
- * is over 91 days; each currency on its own. Long lists keep what fits and name the rest (D999).
+ * is 91 or more days overdue; each currency on its own. Long lists keep what fits and name the rest (D999).
  */
 export function demoTradeInvoiceList(context: TradeInvoiceListContext): Script {
   return {

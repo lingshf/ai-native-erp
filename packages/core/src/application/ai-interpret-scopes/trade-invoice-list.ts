@@ -1,4 +1,4 @@
-import { businessDay, formatMinor, type TradeSide } from "@erp/core/domain";
+import { businessDay, minorDecimal, type TradeSide } from "@erp/core/domain";
 import type { MasterDataRepository } from "../master-data.ts";
 import { required } from "../trade-item-detail.ts";
 import {
@@ -82,7 +82,7 @@ export function sortedGroups<T extends { side: TradeSide; currency: string }>(
 
 function formattedGroup(row: TradeInvoiceListSummaryRow, scale: number): TradeInvoiceListGroup {
   const amounts = Object.fromEntries(
-    Object.entries(amountNames).map(([name, key]) => [name, formatMinor(row[key], scale)]),
+    Object.entries(amountNames).map(([name, key]) => [name, minorDecimal(row[key], scale)]),
   ) as Record<AmountKey, string>;
   return {
     side: row.side,

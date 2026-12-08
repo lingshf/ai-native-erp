@@ -27,9 +27,11 @@ describe("AI-18 tradeInvoiceList demo answer (D1021)", () => {
     expect(zh.text).toContain("应收 USD 1 张，含税合计 120.50；未结余额 120.50，没有逾期");
     expect(en.text).toContain("7 invoices under the current filter");
     expect(en.text).toContain(
-      "AP CNY: 3 invoices, gross 3,000.00; open 1,500.00, most is 31–60 days overdue (1,000.00), over 91 days is 0",
+      "AP CNY: 3 invoices, gross 3,000.00; open 1,500.00, most is 31–60 days overdue (1,000.00), 91+ days is 0",
     );
-    expect(en.text).toContain("AR CNY: 3 invoices, gross 3,000.00, 1 of them cancelled;");
+    expect(en.text).toContain(
+      "AR CNY: 3 invoices, gross 3,000.00, 1 of them cancelled; open 2,200.00, most is 91+ days overdue (2,000.00), 91+ days 2,000.00",
+    );
     expect(en.text).toContain("AR USD: 1 invoice, gross 120.50; open 120.50, nothing overdue");
   });
 

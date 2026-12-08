@@ -139,23 +139,24 @@ export type TradeInvoiceListFilter = Omit<TradeInvoiceListQuery, keyof PageQuery
 /**
  * AI-18 (D1021): one side × currency group of the invoice list under a filter, in minor units.
  * `remainingMinor` is the open items' current remaining gross; the five buckets split it exactly.
+ * Amounts are exact bigints end to end (a sum may pass 2^53); only counts are numbers.
  */
 export interface TradeInvoiceListSummaryRow {
   readonly side: TradeSide;
   readonly currency: string;
   readonly invoiceCount: number;
   readonly aiFilledCount: number;
-  readonly grossMinor: number;
+  readonly grossMinor: bigint;
   readonly openCount: number;
   readonly settledCount: number;
   readonly cancelledCount: number;
-  readonly cancelledGrossMinor: number;
-  readonly remainingMinor: number;
-  readonly notDueMinor: number;
-  readonly overdue1_30Minor: number;
-  readonly overdue31_60Minor: number;
-  readonly overdue61_90Minor: number;
-  readonly overdue91PlusMinor: number;
+  readonly cancelledGrossMinor: bigint;
+  readonly remainingMinor: bigint;
+  readonly notDueMinor: bigint;
+  readonly overdue1_30Minor: bigint;
+  readonly overdue31_60Minor: bigint;
+  readonly overdue61_90Minor: bigint;
+  readonly overdue91PlusMinor: bigint;
 }
 /** AI-18 (D1021) reuses this for `tradeInvoiceList`: the same party, side and day rules. */
 export function checkedListFilters(query: TradeInvoiceListFilter): void {

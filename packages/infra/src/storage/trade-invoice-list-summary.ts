@@ -3,6 +3,7 @@ import type {
   TradeInvoiceListFilter,
   TradeInvoiceListSummaryRow,
 } from "@erp/core/application";
+import { StorageError } from "@erp/core/application/storage";
 import { int, str } from "./trade-document-rows.ts";
 import { invoiceAiFilled, invoiceListRange } from "./trade-document-invoices.ts";
 import { ageingBucketSql, ageingDaysSql } from "./trade-reporting-projection.ts";
@@ -49,23 +50,30 @@ GROUP BY side,currency ORDER BY side,currency`;
   return { sql, values: [day, ...range.values] };
 }
 
+/** A summed amount kept exact: the production connection answers bigint, never cut to number. */
+function exactMinor(value: unknown): bigint {
+  if (typeof value === "bigint") return value;
+  if (typeof value === "number" && Number.isSafeInteger(value)) return BigInt(value);
+  throw new StorageError("STORAGE_FAILURE");
+}
+
 function summaryRow(row: Row): TradeInvoiceListSummaryRow {
   return {
     side: str(row.side) as TradeInvoiceListSummaryRow["side"],
     currency: str(row.currency),
     invoiceCount: int(row.invoice_count),
     aiFilledCount: int(row.ai_filled_count),
-    grossMinor: int(row.gross),
+    grossMinor: exactMinor(row.gross),
     openCount: int(row.open_count),
     settledCount: int(row.settled_count),
     cancelledCount: int(row.cancelled_count),
-    cancelledGrossMinor: int(row.cancelled_gross),
-    remainingMinor: int(row.remaining),
-    notDueMinor: int(row.not_due),
-    overdue1_30Minor: int(row.overdue1_30),
-    overdue31_60Minor: int(row.overdue31_60),
-    overdue61_90Minor: int(row.overdue61_90),
-    overdue91PlusMinor: int(row.overdue91_plus),
+    cancelledGrossMinor: exactMinor(row.cancelled_gross),
+    remainingMinor: exactMinor(row.remaining),
+    notDueMinor: exactMinor(row.not_due),
+    overdue1_30Minor: exactMinor(row.overdue1_30),
+    overdue31_60Minor: exactMinor(row.overdue31_60),
+    overdue61_90Minor: exactMinor(row.overdue61_90),
+    overdue91PlusMinor: exactMinor(row.overdue91_plus),
   };
 }
 

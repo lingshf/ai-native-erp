@@ -1,6 +1,11 @@
 import { expect, it } from "vitest";
 import { askInterpret } from "../support/ai-interpret.ts";
-import { DAY, arInvoices } from "../support/ai-interpret-invoice-list-data.ts";
+import {
+  DAY,
+  type Invoice,
+  arInvoices,
+  customer,
+} from "../support/ai-interpret-invoice-list-data.ts";
 import {
   invoiceListHarness,
   listBody,
@@ -70,4 +75,53 @@ it("refuses 11 currencies as scope_too_large without calling AI (AC6)", async ()
   const { target, adapter } = await start("demo", undefined, arInvoices(11, ["CNY", ...foreign]));
   expect(await askInterpret(target, listBody())).toEqual(tooLarge);
   expect(adapter.calls).toHaveLength(0);
+});
+
+const openAr = (sequence: number, dueDate: string, minor: number): Invoice => ({
+  sequence,
+  side: "AR",
+  party: customer,
+  currency: "CNY",
+  accountingDate: "2025-11-01",
+  dueDate,
+  gross: minor,
+  status: "open",
+  remaining: minor,
+});
+
+it("sums amounts exactly past 2^53 minor units, never through a number (AC1)", async () => {
+  const rows = [
+    openAr(1, "2026-03-03", 5_000_000_000_000_000),
+    openAr(2, "2026-03-03", 5_000_000_000_000_001),
+  ];
+  const { target, adapter } = await start("demo", undefined, rows);
+  expect(await askInterpret(target, listBody())).toMatchObject({ status: "answer" });
+  expect(sentContext(adapter).groups).toEqual([
+    expect.objectContaining({
+      invoiceCount: 2,
+      gross: "100000000000000.01",
+      remaining: "100000000000000.01",
+      overdue1_30: "100000000000000.01",
+    }),
+  ]);
+});
+
+it("puts day 90 in 61–90 and days 91 and 92 in 91+ (AC3)", async () => {
+  const rows = [
+    openAr(1, "2025-12-10", 10000), // D−90
+    openAr(2, "2025-12-09", 20000), // D−91
+    openAr(3, "2025-12-08", 40000), // D−92
+  ];
+  const { target, adapter } = await start("demo", undefined, rows);
+  expect(await askInterpret(target, listBody())).toMatchObject({ status: "answer" });
+  expect(sentContext(adapter).groups).toEqual([
+    expect.objectContaining({
+      remaining: "700.00",
+      notDue: "0.00",
+      overdue1_30: "0.00",
+      overdue31_60: "0.00",
+      overdue61_90: "100.00",
+      overdue91Plus: "600.00",
+    }),
+  ]);
 });
