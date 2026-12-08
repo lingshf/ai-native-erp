@@ -1,0 +1,59 @@
+2026-12-08T03:42:51.889Z runner start head=d05e2d6ddce826f5b407fdc08fcba5dc9de9722f rules=R3 ports=4474 status=[]
+2026-12-08T03:42:52.076Z tooling head=d05e2d6ddce826f5b407fdc08fcba5dc9de9722f dir=<wt>\demo33-tool\scripts\slot
+2026-12-08T03:42:52.559Z base head=d05e2d6ddce826f5b407fdc08fcba5dc9de9722f status=[]
+2026-12-08T03:42:53.060Z call location ok root=<wt>\demo33-app tool=<wt>\demo33-tool steps-worktree=<wt>\demo33-tool
+2026-12-08T03:42:53.103Z steps from <wt>\demo33-tool\docs\demo\v0.33.0\scripts\steps-v0.33.0.ps1: demo-v0.33.0
+2026-12-08T03:42:53.174Z gate snapshot started pid=56796 file=<wt>\demo33-evidence\slot-formal\gate-snapshot-20261208T034253122Z.tsv ports=4173,4474
+2026-12-08T03:42:57.900Z ports free phase=before-preflight ports=4474
+2026-12-08T03:43:01.014Z preflight head exit=0 log=<wt>\demo33-evidence\slot-formal\preflight-head.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-08T03:43:03.881Z preflight base exit=0 log=<wt>\demo33-evidence\slot-formal\preflight-base.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-08T03:43:03.895Z build start
+2026-12-08T03:43:07.082Z dist check web-dist: ok <wt>\demo33-app\packages\web\dist\index.html dist-index=2026-12-08T03:43:06.5793699Z head-commit=2026-12-08T03:27:35.0000000Z
+2026-12-08T03:43:07.501Z runner-tree n=2 phase=precheck-1
+2026-12-08T03:43:07.520Z excluded pid=71832 rule=SR-X6 name=cmd.exe reason=[SR-X6 unknown: no repository evidence in process or 3 ancestor(s); ancestors-walked=3 name=cmd.exe pid=71832 ppid=28908 created=2026-12-05T06:33:07.2910710Z exe=C:\WINDOWS\system32\cmd.exe cwd=C:\Windows\ cmdline=[C:\WINDOWS\system32\cmd.exe /c ""C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd" login --only-show-errors -o none"]] cmdline=[C:\WINDOWS\system32\cmd.exe /c ""C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd" login --only-show-errors -o none"]
+2026-12-08T03:43:07.537Z excluded pid=13728 rule=SR-X5 name=cmd.exe reason=[SR-X5 system: D315 (a) exe under C:\Windows; (b) no repository evidence in process or ancestors; (c) command line readable, no ai-native-erp path; (d) no automation marker; D316 orphan cmd.exe (parent pid=71864 gone), cwd C:\Windows\System32\ without repository, live children: pid=31192 <home>\AppData\Local\Programs\Ollama\ollama app.exe] cmdline=["C:\WINDOWS\system32\cmd.exe" /C set PATH=<home>\AppData\Local\Programs\Ollama;%PATH% & "<home>\AppData\Local\Programs\Ollama\ollama app.exe"]
+2026-12-08T03:43:07.554Z excluded pid=38176 rule=SR-X2 name=msedge.exe reason=[SR-X2 system: D315 (a) exe under Program Files; (b) no repository evidence in process or ancestors; (c) command line readable, no ai-native-erp path; (d) no automation marker] cmdline=["C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --no-startup-window /prefetch:5]
+2026-12-08T03:43:07.571Z excluded pid=12072 rule=SR-X2 name=msedge.exe reason=[SR-X2 system: D315 (a) exe under Program Files; (b) no repository evidence in process or ancestors; (c) command line readable, no ai-native-erp path; (d) no automation marker] cmdline=["C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=crashpad-handler "--user-data-dir=<home>\AppData\Local\Microsoft\Edge\User Data" /prefetch:4 --monitor-self-annotation=ptype=crashpad-handler --user-stream-region=88,65568 "--database=<home>\AppData\Local\Microsoft\Edge\User Data\Crashpad" "--metrics-dir=<home>\AppData\Local\Microsoft\Edge\User Data" --annotation=IsOfficialBuild=1 --annotation=channel= --annotation=chromium-version=158.0.8127.108 "--annotation=exe=C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --annotation=plat=Win64 --annotation=prod=Edge --annotation=ver=158.0.4370.61 --initial-client-data=0x298,0x29c,0x2a0,0x294,0x2a8,0x7ff8765b4670,0x7ff8765b4680,0x7ff8765b4690]
+2026-12-08T03:43:07.588Z excluded pid=43692 rule=SR-X2 name=msedge.exe reason=[SR-X2 system: D315 (a) exe under Program Files; (b) no repository evidence in process or ancestors; (c) command line readable, no ai-native-erp path; (d) no automation marker] cmdline=["C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --startup-read-main-dll --metrics-shmem-handle=3128,i,7975154999884528114,14967024965299969218,524288 --field-trial-handle=3120,i,2895190018873617984,1841087698999418249,262144 --variations-seed-version --pseudonymization-salt-handle=3140,i,6300471951663616616,12821924820191585317,4 --trace-process-track-uuid=3190708989122997041 --mojo-platform-channel-handle=3364 /prefetch:11]
+2026-12-08T03:43:07.605Z excluded pid=19468 rule=SR-X2 name=msedge.exe reason=[SR-X2 system: D315 (a) exe under Program Files; (b) no repository evidence in process or ancestors; (c) command line readable, no ai-native-erp path; (d) no automation marker] cmdline=["C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=gpu-process --gpu-recent-crash-count=0 --gpu-preferences=WAAAAAAAAABgAACBAAAAAAAAAAAAAGAAQAAAAAAAAAADAAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAAEAAAAAIAAAABAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --startup-read-main-dll --metrics-shmem-handle=2956,i,1461326223881016207,6491237682512871,262144 --field-trial-handle=3120,i,2895190018873617984,1841087698999418249,262144 --variations-seed-version --pseudonymization-salt-handle=3140,i,6300471951663616616,12821924820191585317,4 --trace-process-track-uuid=3190708988185955192 --mojo-platform-channel-handle=3132 /prefetch:2]
+2026-12-08T03:43:07.622Z excluded pid=22756 rule=SR-X2 name=msedge.exe reason=[SR-X2 system: D315 (a) exe under Program Files; (b) no repository evidence in process or ancestors; (c) command line readable, no ai-native-erp path; (d) no automation marker] cmdline=["C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=utility --utility-sub-type=storage.mojom.StorageService --lang=en-US --service-sandbox-type=service --startup-read-main-dll --metrics-shmem-handle=3904,i,14477919519088403380,17628295191108416431,524288 --field-trial-handle=3120,i,2895190018873617984,1841087698999418249,262144 --variations-seed-version --pseudonymization-salt-handle=3140,i,6300471951663616616,12821924820191585317,4 --trace-process-track-uuid=3190708990060038890 --mojo-platform-channel-handle=3972 /prefetch:13]
+2026-12-08T03:43:07.639Z excluded pid=30968 rule=SR-X2 name=msedge.exe reason=[SR-X2 system: D315 (a) exe under Program Files; (b) no repository evidence in process or ancestors; (c) command line readable, no ai-native-erp path; (d) no automation marker] cmdline=["C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=renderer --extension-process --renderer-sub-type=extension --pdf-upsell-enabled --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=7 --dlp-protection-type=14 --skip-read-main-dll --launch-time-ticks=761893807797 --metrics-shmem-handle=5600,i,8647155946311070451,822749692913261848,1048576 --field-trial-handle=3120,i,2895190018873617984,1841087698999418249,262144 --variations-seed-version --pseudonymization-salt-handle=3140,i,6300471951663616616,12821924820191585317,4 --trace-process-track-uuid=3190708992871164437 --mojo-platform-channel-handle=5644 /prefetch:9]
+2026-12-08T03:43:07.658Z excluded pid=42668 rule=SR-X3 name=cmd.exe reason=[SR-X3 system: D315 (a) exe under C:\Windows; (b) no repository evidence in process or ancestors; (c) command line readable, no ai-native-erp path; (d) no automation marker; parent pid=38176 msedge.exe is an excluded system browser] cmdline=[C:\WINDOWS\system32\cmd.exe /d /s /c ""C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\mpextms.exe" chrome-extension://lcmcgbabdcbngcbcfabdncmoppkajglo/ --parent-window=0" < \\.\pipe\chrome.nativeMessaging.in.62ba05871ca8d120 > \\.\pipe\chrome.nativeMessaging.out.62ba05871ca8d120]
+2026-12-08T03:43:07.675Z excluded pid=16768 rule=SR-X2 name=msedge.exe reason=[SR-X2 system: D315 (a) exe under Program Files; (b) no repository evidence in process or ancestors; (c) command line readable, no ai-native-erp path; (d) no automation marker] cmdline=["C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --type=renderer --pdf-upsell-enabled --disable-gpu-compositing --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=12 --dlp-protection-type=14 --skip-read-main-dll --launch-time-ticks=761895854715 --metrics-shmem-handle=9068,i,2081395205113044720,9576661614741605612,1048576 --field-trial-handle=3120,i,2895190018873617984,1841087698999418249,262144 --variations-seed-version --pseudonymization-salt-handle=3140,i,6300471951663616616,12821924820191585317,4 --trace-process-track-uuid=3190708997556373682 --mojo-platform-channel-handle=8040 /prefetch:1]
+2026-12-08T03:43:07.689Z precheck 1 counted=0 consecutive-zero=1
+2026-12-08T03:43:17.949Z runner-tree n=2 phase=precheck-2
+2026-12-08T03:43:18.107Z precheck 2 counted=0 consecutive-zero=2
+2026-12-08T03:43:28.352Z runner-tree n=2 phase=precheck-3
+2026-12-08T03:43:28.508Z precheck 3 counted=0 consecutive-zero=3
+2026-12-08T03:43:38.748Z runner-tree n=2 phase=precheck-4
+2026-12-08T03:43:38.902Z precheck 4 counted=0 consecutive-zero=4
+2026-12-08T03:43:49.126Z runner-tree n=2 phase=precheck-5
+2026-12-08T03:43:49.277Z precheck 5 counted=0 consecutive-zero=5
+2026-12-08T03:43:59.529Z runner-tree n=2 phase=precheck-6
+2026-12-08T03:43:59.692Z precheck 6 counted=0 consecutive-zero=6
+2026-12-08T03:44:00.529Z ports free phase=before-steps ports=4474
+2026-12-08T03:44:00.991Z step demo-v0.33.0 start: [C:/GithubCopilot/copilot-worktrees/ai-native-erp/demo33-app] pwsh -NoProfile -File "<wt>\demo33-tool\docs\demo\v0.33.0\scripts\run-v0.33.0.ps1" -Shots "<wt>\demo33-evidence\slot-formal\shots" -Port 4474
+2026-12-08T03:44:11.290Z runner-tree n=5 phase=run-demo-v0.33.0
+2026-12-08T03:44:21.698Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:44:32.170Z runner-tree n=13 phase=run-demo-v0.33.0
+2026-12-08T03:44:42.651Z runner-tree n=18 phase=run-demo-v0.33.0
+2026-12-08T03:44:53.099Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:45:03.509Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:45:13.902Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:45:24.359Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:45:34.753Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:45:45.141Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:45:55.590Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:46:06.031Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:46:16.433Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:46:26.889Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:46:37.309Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:46:47.712Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:46:58.173Z runner-tree n=11 phase=run-demo-v0.33.0
+2026-12-08T03:47:08.631Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:47:19.037Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:47:29.666Z runner-tree n=14 phase=run-demo-v0.33.0
+2026-12-08T03:47:44.341Z runner-tree n=2 phase=after-demo-v0.33.0
+2026-12-08T03:47:44.492Z step demo-v0.33.0 exit=0 counted-after=0
+2026-12-08T03:47:44.793Z runner done head=d05e2d6ddce826f5b407fdc08fcba5dc9de9722f status=[]
+2026-12-08T03:47:45.034Z gate snapshot exit=0 gate-snapshot done snapshots=5 rows=24 errors=0 timedOut=false exit=0
