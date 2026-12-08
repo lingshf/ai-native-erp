@@ -140,6 +140,5 @@ export type TradeReportText = RouteText<TradeReportTextKey>;
 export const tradeReportTextResources = { zh: tradeReportTextZh, en: tradeReportTextEn } as const;
 
 /** The trade report and period admission text in `language`, falling back to the shared labels. */
-export function tradeReportText(language: Language): TradeReportText {
-  return routeText(tradeReportTextResources, language);
-}
+export const tradeReportText = (language: Language): TradeReportText =>
+  routeText(tradeReportTextResources, language);

@@ -116,6 +116,5 @@ export type DimensionText = RouteText<DimensionTextKey>;
 export const dimensionTextResources = { zh: dimensionTextZh, en: dimensionTextEn } as const;
 
 /** The financial dimensions page text in `language`, falling back to the shared labels. */
-export function dimensionText(language: Language): DimensionText {
-  return routeText(dimensionTextResources, language);
-}
+export const dimensionText = (language: Language): DimensionText =>
+  routeText(dimensionTextResources, language);
