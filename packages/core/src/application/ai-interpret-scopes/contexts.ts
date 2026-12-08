@@ -45,3 +45,4 @@ export type {
   CostingPostingRefusedContext,
 } from "./costing-posting.ts";
 export type { DebtInvestmentContext } from "./debt-investment.ts";
+export type { FvociDebtContext } from "./fvoci-debt.ts";

@@ -66,6 +66,8 @@ const domainContracts = [
   "lease-liability-schema",
   "debt-investment",
   "debt-investment-schema",
+  "fvoci-debt",
+  "fvoci-debt-schema",
   "costing-posting",
   "costing-posting-schema",
   "insights",

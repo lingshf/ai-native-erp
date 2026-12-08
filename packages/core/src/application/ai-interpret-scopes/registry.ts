@@ -60,6 +60,7 @@ import { consolidationEliminationScope } from "./consolidation-elimination.ts";
 import { leaseLiabilityScope } from "./lease-liability.ts";
 import { costingPostingScope } from "./costing-posting.ts";
 import { debtInvestmentScope } from "./debt-investment.ts";
+import { fvociDebtScope } from "./fvoci-debt.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -198,4 +199,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   leaseLiability: leaseLiabilityScope,
   costingPosting: costingPostingScope,
   debtInvestment: debtInvestmentScope,
+  fvociDebt: fvociDebtScope,
 };
