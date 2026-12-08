@@ -10,6 +10,7 @@ import { keepOrDropInterpretLabels } from "./interpret-labels-keep-or-drop.ts";
 import { productMixInterpretLabels } from "./interpret-labels-product-mix.ts";
 import { profitAppropriationInterpretLabels } from "./interpret-labels-profit-appropriation.ts";
 import { specialOrderInterpretLabels } from "./interpret-labels-special-order.ts";
+import { deferredTaxInterpretLabels } from "./interpret-labels-deferred-tax.ts";
 
 export const calculatorInterpretLabels = {
   zh: {
@@ -22,6 +23,7 @@ export const calculatorInterpretLabels = {
     profitAppropriation: profitAppropriationInterpretLabels.zh,
     investmentCenter: investmentCenterInterpretLabels.zh,
     transferPricing: transferPricingInterpretLabels.zh,
+    deferredTax: deferredTaxInterpretLabels.zh,
   },
   en: {
     specialOrder: specialOrderInterpretLabels.en,
@@ -33,5 +35,6 @@ export const calculatorInterpretLabels = {
     profitAppropriation: profitAppropriationInterpretLabels.en,
     investmentCenter: investmentCenterInterpretLabels.en,
     transferPricing: transferPricingInterpretLabels.en,
+    deferredTax: deferredTaxInterpretLabels.en,
   },
 } as const;

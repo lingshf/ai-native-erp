@@ -125,6 +125,8 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   }),
   // AI-20 (D1032): the whole quote list; no filter or paging key is accepted.
   z.strictObject({ kind: z.literal("tradeQuoteList") }),
+  // FAMA-28 (D1025): rows and four strings; the server swaps in contracts/deferred-tax.ts.
+  z.strictObject({ kind: z.literal("deferredTax"), inputs: rowsAndStrings }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

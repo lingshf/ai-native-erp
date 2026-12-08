@@ -109,6 +109,7 @@ export const InventoryWriteDown = lazy(() => import("../inventory/InventoryWrite
 export const KeepOrDrop = lazy(() => import("../management/KeepOrDrop.tsx"));
 export const ProductMix = lazy(() => import("../management/ProductMix.tsx"));
 export const ProfitAppropriation = lazy(() => import("../equity/ProfitAppropriation.tsx"));
+export const DeferredTax = lazy(() => import("../income-tax/DeferredTax.tsx"));
 export const InvestmentCenter = lazy(() => import("../management/InvestmentCenter.tsx"));
 export const TransferPricing = lazy(() => import("../management/TransferPricing.tsx"));
 

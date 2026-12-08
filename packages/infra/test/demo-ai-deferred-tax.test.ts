@@ -1,0 +1,101 @@
+import type { AiInterpretContext } from "@erp/core/application";
+import { calculateDeferredTax } from "@erp/core/application";
+import { fa11Contrasts, fa11DeferredTax as fa11 } from "@erp/core/textbook";
+import { describe, expect, it } from "vitest";
+import { demoDeferredTax } from "../src/demo-ai-deferred-tax.ts";
+import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
+
+// FAMA-28 (D1025): the demo answer quotes the context's own figures in both languages.
+type Inputs = Parameters<typeof calculateDeferredTax>[0];
+const answer = (inputs: Inputs) => demoDeferredTax({ result: calculateDeferredTax(inputs) });
+const context = (teaching: boolean, language: "zh" | "en" = "zh"): AiInterpretContext => ({
+  scope: "deferredTax",
+  teaching,
+  language,
+  inputs: fa11.inputs,
+  result: calculateDeferredTax(fa11.inputs),
+});
+const ZERO_ZH = "递延所得税净额为零，所得税费用等于当期所得税";
+const closing = (item: string, closingCarrying: string, closingTaxBase: string) => ({
+  item,
+  openingCarrying: "0.00",
+  openingTaxBase: "0.00",
+  closingCarrying,
+  closingTaxBase,
+});
+/** Equal movements of both sides: ΔDTA = ΔDTL = +25.00, so the net deferred tax is zero. */
+const equalMovements: Inputs = {
+  taxRate: "25.00",
+  accountingProfit: "1000.00",
+  nonDeductibleExpenses: "0.00",
+  exemptIncome: "0.00",
+  items: [closing("receivable", "0.00", "100.00"), closing("fixedAsset", "100.00", "0.00")],
+};
+
+describe("demoDeferredTax", () => {
+  it("quotes 1020000.00, 255000.00, -2500.00 and 252500.00 in order, in both languages", () => {
+    const { zh, en } = answer(fa11.inputs);
+    for (const { text } of [zh, en]) {
+      const at = ["1020000.00", "255000.00", "-2500.00", "252500.00"].map((f) => text.indexOf(f));
+      expect(at.every((index) => index >= 0)).toBe(true);
+      expect(at).toEqual([...at].sort((a, b) => a - b));
+    }
+    expect(zh.text).toMatch(/^演示解读/u);
+    expect(zh.text).toContain("所得税费用小于应交所得税");
+    expect(zh.text).toContain("本期可抵扣差异增加多于应纳税差异增加");
+    expect(zh.text).toContain("按税率计算的理论值 252500.00 元等于所得税费用");
+    expect(en.text).toContain("The expense is less than the tax payable");
+    expect(en.text).toContain("equals the theoretical 252500.00");
+  });
+
+  it("says only that the net is zero when nothing moved (case 1)", () => {
+    const { zh, en } = answer(fa11Contrasts.noDifferences.inputs);
+    expect(zh.text).toContain(ZERO_ZH);
+    expect(zh.text).not.toContain("没有暂时性差异变动");
+    expect(en.text).toContain("The net deferred tax is zero");
+  });
+
+  it("gives the same zero text when the asset and liability move by the same 25.00", () => {
+    const result = calculateDeferredTax(equalMovements);
+    expect(result).toMatchObject({
+      deferredTaxAsset: { movement: "25.00" },
+      deferredTaxLiability: { movement: "25.00" },
+      deferredEffect: "zero",
+    });
+    const { zh } = answer(equalMovements);
+    expect(zh.text).toContain(ZERO_ZH);
+    expect(zh.text).not.toContain("没有暂时性差异变动");
+  });
+
+  it("explains an expense above the tax payable (case 2)", () => {
+    const { zh, en } = answer(fa11Contrasts.signFlip.inputs);
+    expect(zh.text).toContain("所得税费用大于应交所得税");
+    expect(zh.text).toContain("递延所得税负债增加或资产转回使费用大于应交");
+    expect(en.text).toContain("The expense is more than the tax payable");
+  });
+
+  it("explains the rounding difference of -0.0025 (case 5)", () => {
+    const { zh, en } = answer(fa11Contrasts.rounding.inputs);
+    expect(zh.text).toContain(
+      "各项目余额与当期所得税分别舍入到分，所以与按税率计算的理论值差 -0.0025",
+    );
+    expect(en.text).toContain("rounded to the cent on their own");
+    expect(en.text).toContain("by -0.0025");
+  });
+
+  it("adds the principles only in teaching mode, contrasted with FA-10", () => {
+    const zh = demoInterpretAnswer(context(true));
+    for (const term of ["计税基础", "应纳税暂时性差异", "可抵扣暂时性差异", "资产负债表债务法"])
+      expect(zh).toContain(term);
+    expect(zh).toContain("永久性差异不产生递延所得税");
+    expect(zh).toContain("FA-10 利润分配的起点");
+    expect(demoInterpretAnswer(context(true, "en"))).toContain("FA-10");
+    expect(demoInterpretAnswer(context(false))).not.toContain("会计原理");
+  });
+
+  it("keeps only the general text for a tax loss (case 3)", () => {
+    const { zh } = answer(fa11Contrasts.taxLoss.inputs);
+    expect(zh.text).toMatch(/^演示解读/u);
+    expect(zh.text).not.toContain("-40000.00");
+  });
+});

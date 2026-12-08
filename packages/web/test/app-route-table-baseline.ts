@@ -93,6 +93,8 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-28 (D1025): appended after 2e77926.
+  ["/deferred-tax", "/deferred-tax", "../src/income-tax/DeferredTax.tsx", "default", "preferences"],
   // FAMA-26 (D1007): appended after 6368215.
   [
     "/management/investment-center",
@@ -225,6 +227,8 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.ledger", "shell.badDebt", "/bad-debt-allowance", false],
   // FAMA-25 (D994): appended after 6368215.
   ["shell.nav.ledger", "shell.profitAppropriation", "/profit-appropriation", false],
+  // FAMA-28 (D1025): appended after 2e77926.
+  ["shell.nav.ledger", "shell.deferredTax", "/deferred-tax", false],
   ["reports.group", "reports.trial", "/reports/trial", false],
   ["shell.nav.management", "shell.cvp", "/management/cvp", false],
   ["shell.nav.management", "shell.budget", "/management/budget", false],

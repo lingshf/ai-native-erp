@@ -1,0 +1,127 @@
+// FAMA-28 (D1025): the deferred-tax page's Chinese text and its text function; the English text is
+// deferred-tax-labels-en.ts, beside it so each file stays within 250 lines.
+import type { Language } from "../ui/labels.ts";
+import { type PageText, pageText } from "../management/page-text.ts";
+import { type DeferredTaxKey, deferredTaxEn } from "./deferred-tax-labels-en.ts";
+
+export const deferredTaxZh = {
+  "deferredTax.title": "所得税费用与递延所得税",
+  "deferredTax.description":
+    "所得税费用 = 当期应交所得税 + 递延所得税；会计与税法对同一资产或负债的金额不同，差额在以后年度转回，所以先按税率确认为递延所得税资产或负债。",
+  "deferredTax.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",
+  "deferredTax.teachingTitle": "教学提示",
+  "deferredTax.teaching":
+    "资产账面价值高于计税基础、或负债账面价值低于计税基础，以后要多交税，是应纳税暂时性差异；反之是可抵扣暂时性差异。永久性差异只影响本年的应交税。",
+  "deferredTax.inputs": "输入",
+  "deferredTax.assumptionsTitle": "假设：",
+  "deferredTax.assumption.method": "资产负债表债务法。",
+  "deferredTax.assumption.rate": "全年单一税率，期初与期末相同（税率变动不在范围）。",
+  "deferredTax.assumption.recognise":
+    "可抵扣暂时性差异全部确认递延所得税资产（假定未来有足够的应纳税所得额）。",
+  "deferredTax.assumption.gross": "递延所得税资产与负债按项目分别列示，不相互抵销。",
+  "deferredTax.assumption.profitOrLoss":
+    "暂时性差异全部计入损益（不涉及计入所有者权益或企业合并的情形）。",
+  "deferredTax.assumption.taxLoss": "应纳税所得额为负（可抵扣亏损）时只提示，不计算亏损结转。",
+  "deferredTax.block.profit": "税率、利润与永久性差异",
+  "deferredTax.field.taxRate": "所得税税率（%）",
+  "deferredTax.field.accountingProfit": "利润总额（会计利润，亏损为负）",
+  "deferredTax.field.nonDeductibleExpenses": "不可扣除的费用（永久性差异，调增）",
+  "deferredTax.field.exemptIncome": "免税收入（永久性差异，调减）",
+  "deferredTax.itemsTable": "暂时性差异项目",
+  "deferredTax.column.item": "项目",
+  "deferredTax.column.openingCarrying": "期初账面价值",
+  "deferredTax.column.openingTaxBase": "期初计税基础",
+  "deferredTax.column.openingDifference": "期初差异",
+  "deferredTax.column.closingCarrying": "期末账面价值",
+  "deferredTax.column.closingTaxBase": "期末计税基础",
+  "deferredTax.column.closingDifference": "期末差异",
+  "deferredTax.column.actions": "操作",
+  "deferredTax.column.balance": "期末递延所得税资产或负债",
+  "deferredTax.column.movement": "本期变动",
+  "deferredTax.column.line": "项目",
+  "deferredTax.column.amount": "金额",
+  "deferredTax.column.account": "科目",
+  "deferredTax.column.debit": "借方",
+  "deferredTax.column.credit": "贷方",
+  "deferredTax.rowN": "第 {row} 个项目",
+  "deferredTax.fieldOf": "{row}：{field}",
+  "deferredTax.addRow": "加一个项目",
+  "deferredTax.remove": "删除",
+  "deferredTax.removeRow": "删除{row}",
+  "deferredTax.maxRows": "最多 5 个项目。",
+  "deferredTax.chooseItem": "选择项目",
+  "deferredTax.item.receivable": "应收账款",
+  "deferredTax.item.inventory": "存货",
+  "deferredTax.item.fixedAsset": "固定资产",
+  "deferredTax.item.tradingFinancialAsset": "交易性金融资产",
+  "deferredTax.item.provision": "预计负债",
+  "deferredTax.sample": "填入教学样例 FA-11",
+  "deferredTax.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
+  "deferredTax.issue.too_large": "不能超过 999,999,999.99。",
+  "deferredTax.issue.too_large_rate": "不能超过 50%。",
+  "deferredTax.issue.too_small": "不能为负数。",
+  "deferredTax.issue.too_small_rate": "至少 0.01%。",
+  "deferredTax.issue.too_small_profit": "不能低于 −999,999,999.99。",
+  "deferredTax.issue.unknown_item": "请从列表中选择项目。",
+  "deferredTax.issue.duplicate_item": "这个项目已在前面的行里，每个项目只能出现一次。",
+  "deferredTax.issue.items_out_of_range": "至少保留一个项目。",
+  "deferredTax.incomplete": "填完全部输入即显示结果。",
+  "deferredTax.explain": "解读这笔所得税",
+  "deferredTax.explainBlocked": "AI 只解读完整的结果。",
+  "deferredTax.explainTaxLoss": "应纳税所得额为负，没有税额可解读。",
+  "deferredTax.results": "结果",
+  "deferredTax.differencesTable": "暂时性差异与递延所得税",
+  "deferredTax.differenceRule":
+    "差异 T：资产为账面价值 − 计税基础，负债为计税基础 − 账面价值。T > 0 为应纳税暂时性差异（递延所得税负债），T < 0 为可抵扣暂时性差异（递延所得税资产）。",
+  "deferredTax.kind.taxable": "应纳税",
+  "deferredTax.kind.deductible": "可抵扣",
+  "deferredTax.kind.none": "无差异",
+  "deferredTax.dta": "递延所得税资产 {amount}",
+  "deferredTax.dtl": "递延所得税负债 {amount}",
+  "deferredTax.taxableTable": "从利润总额到应纳税所得额",
+  "deferredTax.line.accountingProfit": "利润总额",
+  "deferredTax.line.nonDeductibleExpenses": "加：不可扣除的费用",
+  "deferredTax.line.exemptIncome": "减：免税收入",
+  "deferredTax.line.temporary": "暂时性差异：−Σ（期末 T − 期初 T）",
+  "deferredTax.line.taxableIncome": "应纳税所得额",
+  "deferredTax.taxLoss": "应纳税所得额为负（{amount}），可抵扣亏损的结转不在本页范围。",
+  "deferredTax.expenseTable": "当期所得税、递延所得税与所得税费用",
+  "deferredTax.line.currentTax": "当期所得税（应纳税所得额 × 税率）",
+  "deferredTax.line.deferredTaxAsset": "递延所得税资产",
+  "deferredTax.line.deferredTaxLiability": "递延所得税负债",
+  "deferredTax.line.deferredTax": "递延所得税（ΔDTL − ΔDTA）",
+  "deferredTax.line.incomeTaxExpense": "所得税费用（当期 + 递延）",
+  "deferredTax.line.netProfit": "净利润",
+  "deferredTax.line.effectiveRate": "实际税负率",
+  "deferredTax.balances": "{opening} → {closing}（{movement}）",
+  "deferredTax.withEffect": "{amount}（{effect}）",
+  "deferredTax.effect.expense": "递延所得税费用",
+  "deferredTax.effect.benefit": "递延所得税收益",
+  "deferredTax.effect.zero": "为零",
+  "deferredTax.notApplicable": "不适用",
+  "deferredTax.rateCheckTitle": "税率核对",
+  "deferredTax.rateCheck":
+    "（利润总额 + 不可扣除的费用 − 免税收入）× 税率 = {theoretical}；舍入差 {difference}。",
+  "deferredTax.roundingNote":
+    "各项目余额与当期所得税分别舍入到分，所以与按税率计算的理论值差 {difference}。",
+  "deferredTax.journal": "分录预览",
+  "deferredTax.journalTable": "所得税分录（不记账）",
+  "deferredTax.account.incomeTaxExpense": "所得税费用",
+  "deferredTax.account.deferredTaxAsset": "递延所得税资产",
+  "deferredTax.account.incomeTaxPayable": "应交税费—应交所得税",
+  "deferredTax.account.deferredTaxLiability": "递延所得税负债",
+  "deferredTax.previewOnly": "只是预览，不记账；金额为零的科目不列出。",
+  "deferredTax.principlesTitle": "会计原理",
+  "deferredTax.principlesBase":
+    "计税基础是税法认可的资产或负债金额。资产负债表债务法逐项比较账面价值与计税基础。",
+  "deferredTax.principlesKinds":
+    "应纳税暂时性差异形成递延所得税负债，可抵扣暂时性差异形成递延所得税资产；永久性差异不产生递延所得税。",
+  "deferredTax.principlesProfit": "扣除所得税费用后的净利润，就是 FA-10 利润分配的起点。",
+} as const satisfies Record<DeferredTaxKey, string>;
+
+export type DeferredTaxText = PageText<DeferredTaxKey>;
+export type { DeferredTaxKey };
+
+/** The page's text function: its own keys, else the shared label. */
+export const deferredTaxText = (language: Language): DeferredTaxText =>
+  pageText({ zh: deferredTaxZh, en: deferredTaxEn }, language);

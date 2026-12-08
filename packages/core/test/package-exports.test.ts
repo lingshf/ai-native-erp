@@ -54,6 +54,7 @@ const domainContracts = [
   "profit-appropriation",
   "investment-center",
   "transfer-pricing",
+  "deferred-tax",
   "insights",
   "period-close",
   "close-checklist",
