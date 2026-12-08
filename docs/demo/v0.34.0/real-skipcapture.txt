@@ -1,0 +1,16 @@
+day=2026-12-08 start=2026-12-07 21:51:39 -08:00
+web-dist: ok C:\GithubCopilot\copilot-worktrees\ai-native-erp\lingshf-animated-disco\packages\web\dist\index.html dist-index=2026-12-08T05:51:38.9193337Z head-commit=2026-12-08T05:44:59.0000000Z
+demo-account=erp-demo-54afafa6-1047-41ea-81e4-a0754c2a27ea (under TEMP)
+prepared C:\Users\shaoling\AppData\Local\Temp\erp-demo-54afafa6-1047-41ea-81e4-a0754c2a27ea\demo.sqlite 2026
+ready port=4492 pid=56804 at=21:51:48
+ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+posted AP AP-STOCK34
+posted AR AR-STOCK34
+saved order PO-DEMO34
+saved quote QT-DEMO34
+capture skipped (dry-run)
+account receipt: 6 files -> C:\Users\shaoling\AppData\Local\Temp\real34c\account-receipt.txt
+demo-account removed (try 1)
+port 4492 released

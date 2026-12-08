@@ -1,0 +1,14 @@
+day=2026-12-08 start=2026-12-07 21:50:36 -08:00
+demo-account=erp-demo-0107a26f-bed0-47f3-ad0b-573097c7b0fc (under TEMP)
+ready port=4491 pid=4796 at=21:50:39
+ai-status provider=demo modes=interpret
+posted PARTY AP-DEMO 1130
+posted PARTY2 AP-DEMO2 1130
+account receipt: 3 files -> C:\Users\shaoling\AppData\Local\Temp\reh34h\B-owner-steal\account-receipt.txt
+demo-account removed (try 1)
+port 4491 released
+[31;1mException: [0mC:\GithubCopilot\copilot-worktrees\ai-native-erp\lingshf-animated-disco\docs\demo\v0.34.0\scripts\run-lib.ps1:6[0m
+[31;1m[0m[36;1mLine |[0m
+[31;1m[0m[36;1m[36;1m   6 | [0m … ocess.Id) { [36;1mthrow "port owner mismatch $When listeners=$(if ($owners.[0m …[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mport owner mismatch before documents seed listeners=12160[0m

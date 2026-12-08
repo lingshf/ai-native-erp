@@ -1,0 +1,14 @@
+day=2026-12-08 start=2026-12-07 21:50:27 -08:00
+demo-account=erp-demo-f98a25bd-9f88-4043-9576-f5c4507d22a3 (under TEMP)
+ready port=4491 pid=36424 at=21:50:30
+ai-status provider=demo modes=interpret
+posted PARTY AP-DEMO 1130
+posted PARTY2 AP-DEMO2 1130
+posted AP AP-STOCK34
+posted AR AR-STOCK34
+saved order PO-DEMO34
+saved quote QT-DEMO34
+capture skipped (dry-run)
+account receipt: 4 files -> C:\Users\shaoling\AppData\Local\Temp\reh34h\A-pass\account-receipt.txt
+demo-account removed (try 1)
+port 4491 released
