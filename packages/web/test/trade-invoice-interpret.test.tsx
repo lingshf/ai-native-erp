@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
@@ -100,6 +100,21 @@ it("opens from the ?invoice= deep link", async () => {
   const sent = openPage("zh", "red");
   await interpret("zh", await dialogOf("zh"));
   expect(sent).toEqual([bodyOf("zh", false)]);
+});
+
+// D1039 ①: the dialog's Esc guard lets Esc inside the panel close only the panel; Esc elsewhere in
+// the dialog still closes the dialog.
+it("closes only the panel on Esc inside it, then the dialog on Esc outside it", async () => {
+  openPage("zh", "red");
+  const dialog = await openFromList("zh");
+  fireEvent.click(await within(dialog).findByRole("button", { name: opens.zh }));
+  const text = interpretLabels.zh;
+  const aside = await within(dialog).findByRole("complementary", { name: text.title });
+  fireEvent.keyDown(within(aside).getByRole("textbox"), { key: "Escape" });
+  expect(screen.queryByRole("complementary", { name: text.title })).toBeNull();
+  expect(screen.getByRole("dialog")).toBe(dialog);
+  fireEvent.keyDown(dialog, { key: "Escape" });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
 it.each([
