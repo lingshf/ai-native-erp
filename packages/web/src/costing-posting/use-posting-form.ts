@@ -9,6 +9,7 @@ import {
   costingRoles,
   processCostingRoles,
 } from "@erp/core/contracts/costing-posting";
+import type { ActivityCostingInputs } from "@erp/core/contracts/activity-costing";
 import type { JobCostingInputs } from "@erp/core/contracts/job-costing";
 import type { ProcessCostingInputs } from "@erp/core/contracts/process-costing";
 import {
@@ -24,24 +25,37 @@ import {
 /** The inputs block's current inputs, tagged with the source type whose block reported them. */
 export type SourceInputs =
   | { readonly sourceType: "jobCosting"; readonly inputs: JobCostingInputs }
-  | { readonly sourceType: "processCosting"; readonly inputs: ProcessCostingInputs };
+  | { readonly sourceType: "processCosting"; readonly inputs: ProcessCostingInputs }
+  | { readonly sourceType: "activityCosting"; readonly inputs: ActivityCostingInputs };
 type Accounts = Readonly<Partial<Record<CostingLineRole, string>>>;
 type Head = { sourceRef: string; accountingDate: string };
+type Chosen = { method: ProcessCostingMethod | null; accounts: Accounts; pools: readonly string[] };
+const inputsKeys: Partial<Record<CostingSourceType, Refusal["key"]>> = {
+  processCosting: "costing.error.processInputs",
+  activityCosting: "costing.error.activityInputs",
+};
 type Issue = Extract<Preview, { status: "invalid" }>["issues"][number];
 
 const today = () => new Date().toLocaleDateString("sv-SE");
 const accountsOf = <Role extends CostingLineRole>(roles: readonly Role[], accounts: Accounts) =>
   Object.fromEntries(roles.map((role) => [role, accounts[role] ?? ""])) as Record<Role, string>;
 
-/** The request on screen, or null while it cannot be asked: no inputs yet, or no method chosen. */
+/**
+ * The request on screen, or null while it cannot be asked: no inputs yet, or no method chosen.
+ * GL-COST-03: one cost pool account per activity row, in row order.
+ */
 function requestOf(
   head: Head,
   source: SourceInputs | null,
-  method: ProcessCostingMethod | null,
-  accounts: Accounts,
+  { method, accounts, pools }: Chosen,
 ): CostingPostingRequest | null {
   if (source?.sourceType === "jobCosting")
     return { ...source, ...head, accounts: accountsOf(costingRoles, accounts) };
+  if (source?.sourceType === "activityCosting") {
+    const workInProcess = accounts.workInProcess ?? "";
+    const chosen = source.inputs.activities.map((_activity, index) => pools[index] ?? "");
+    return { ...source, ...head, accounts: { workInProcess, pools: chosen } };
+  }
   if (!source || !method) return null;
   return { ...source, ...head, method, accounts: accountsOf(processCostingRoles, accounts) };
 }
@@ -56,8 +70,8 @@ function issueRefusal(issue: Issue, sourceType: CostingSourceType): Refusal {
       key: known ? `costing.method.${reason}` : "costing.error.method_not_applicable",
     };
   }
-  if (issue.path === "inputs" && sourceType === "processCosting")
-    return { path: "inputs", key: "costing.error.processInputs" };
+  const inputsKey = inputsKeys[sourceType];
+  if (issue.path === "inputs" && inputsKey) return { path: "inputs", key: inputsKey };
   return refusalOf(issue.path, issue.code);
 }
 
@@ -88,8 +102,10 @@ export function usePostingForm(company: string) {
   const [source, setSource] = useState<SourceInputs | null>(null);
   const [method, setMethod] = useState<ProcessCostingMethod | null>(null);
   const [accounts, setAccounts] = useState<Accounts>({});
+  const [pools, setPools] = useState<readonly string[]>([]);
   const shownSource = source?.sourceType === sourceType ? source : null;
-  const request = requestOf({ sourceRef, accountingDate }, shownSource, method, accounts);
+  const chosen = { method, accounts, pools };
+  const request = requestOf({ sourceRef, accountingDate }, shownSource, chosen);
   const requestKey = JSON.stringify(request);
   const preview = useMutation({
     mutationFn: (asked: { key: string; request: CostingPostingRequest }) =>
@@ -117,6 +133,7 @@ export function usePostingForm(company: string) {
       setSource(null);
       setMethod(null);
       setAccounts({});
+      setPools([]);
       preview.reset();
       confirm.reset();
     },
@@ -131,6 +148,15 @@ export function usePostingForm(company: string) {
     setAccountingDate,
     setAccount: (role: CostingLineRole, code: string) =>
       setAccounts((before) => ({ ...before, [role]: code })),
+    pools,
+    setPool: (index: number, code: string) =>
+      setPools((before) =>
+        Array.from({ length: Math.max(before.length, index + 1) }, (_v, at) =>
+          at === index ? code : (before[at] ?? ""),
+        ),
+      ),
+    /** An activity row removed takes its cost pool account with it. */
+    removePool: (index: number) => setPools((before) => before.filter((_v, at) => at !== index)),
     preview: current?.status === "ok" ? current : null,
     refusals: refusalsOf(current, failure, sourceType),
     failure: failure && !refusalOfError(failure) ? failure : null,

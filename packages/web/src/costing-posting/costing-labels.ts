@@ -6,7 +6,7 @@ import { type CostingKey, costingEn } from "./costing-labels-en.ts";
 export const costingZh = {
   "costing.title": "成本结转过账",
   "costing.description":
-    "把一次分批法或分步法计算过账到总账，生成一张凭证。已过账的运行只能冲销，不能修改。",
+    "把一次分批法、分步法或作业成本法计算过账到总账，生成一张凭证。已过账的运行只能冲销，不能修改。",
   "costing.teachingTitle": "教学说明",
   "costing.teaching":
     "计算器只说明成本去了哪里；过账把它记下来：借记在产品、产成品与销售成本，贷记原材料、直接人工与制造费用。",
@@ -108,6 +108,20 @@ export const costingZh = {
   "costing.summary.roundingAdjustment": "尾差",
   "costing.rounding":
     "为使借贷相等，期末在产品按总成本减完工成本入账（{posted}），与计算器显示的 {shown} 相差尾差 {amount}。",
+  "costing.sourceType.activityCosting": "作业成本法",
+  "costing.role.activityPool": "作业成本库",
+  "costing.poolOf": "作业成本库科目 · {activity}",
+  "costing.activityOrigin.workInProcess": "在产品 = 各作业成本库合计",
+  "costing.activityOrigin.activityPool": "结转本作业成本库",
+  "costing.activitySummary": "结果摘要（作业成本法）",
+  "costing.activitySummary.totalCost": "作业成本合计",
+  "costing.activitySummary.product": "{product} 的 ABC 制造费用",
+  "costing.activitySummary.allocatedShown": "分配显示合计",
+  "costing.activityLedger": "各产品分配额是教学展示：总账没有产品维度，凭证只记合计。",
+  "costing.activityRounding":
+    "各产品分配额分别舍入到分，显示合计 {shown} 与入账合计 {posted} 相差尾差 {amount}；尾差不入账。",
+  "costing.error.pool_count_mismatch": "每个作业须选一个成本库科目。",
+  "costing.error.activityInputs": "作业成本法输入有误，请按字段旁的提示修改。",
 } as const satisfies Record<CostingKey, string>;
 
 export type CostingText = PageText<CostingKey>;

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 import type { CostingLineRole } from "@erp/core/contracts/costing-posting";
 import { type AccountDto, accountsPageSchema } from "@erp/core/contracts/master-data";
 import { pageItems, usePages } from "../management/use-pages.ts";
@@ -15,9 +15,14 @@ export function useCompanyAccounts(company: string): readonly AccountDto[] {
   return pageItems(pages);
 }
 
-/** One role's account; its refusal (§3) sits beside it. */
-function AccountField({
+/**
+ * One role's account; its refusal (§3) sits beside it. GL-COST-03: a cost pool, one per activity,
+ * passes its own id and label.
+ */
+export function AccountField({
   role,
+  id = `costing-account-${role}`,
+  label,
   value,
   options,
   refusal,
@@ -25,17 +30,18 @@ function AccountField({
   onChange,
 }: {
   role: CostingLineRole;
+  id?: string;
+  label?: string;
   value: string;
   options: readonly AccountDto[];
   refusal: Refusal | undefined;
   t: CostingText;
   onChange: (code: string) => void;
 }) {
-  const id = `costing-account-${role}`;
   const errorId = `${id}-error`;
   return (
     <div className="ui-field">
-      <label htmlFor={id}>{t(`costing.role.${role}`)}</label>
+      <label htmlFor={id}>{label ?? t(`costing.role.${role}`)}</label>
       <select
         id={id}
         required
@@ -68,6 +74,7 @@ export function AccountFields<Role extends CostingLineRole>({
   refusals,
   t,
   onChange,
+  children,
 }: {
   roles: readonly Role[];
   accounts: Readonly<Partial<Record<Role, string>>>;
@@ -75,6 +82,7 @@ export function AccountFields<Role extends CostingLineRole>({
   refusals: readonly Refusal[];
   t: CostingText;
   onChange: (role: Role, code: string) => void;
+  children?: ReactNode;
 }) {
   const active = options.filter((account) => account.active);
   return (
@@ -91,6 +99,7 @@ export function AccountFields<Role extends CostingLineRole>({
           onChange={(code) => onChange(role, code)}
         />
       ))}
+      {children}
     </fieldset>
   );
 }

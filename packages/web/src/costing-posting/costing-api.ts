@@ -75,6 +75,7 @@ const knownCodes: ReadonlySet<string> = new Set([
   "stale",
   "id_collision",
   "method_not_applicable",
+  "pool_count_mismatch",
 ]);
 
 /** A coded issue (preview `invalid` or a refused write); job costing input codes stay beside their cells. */

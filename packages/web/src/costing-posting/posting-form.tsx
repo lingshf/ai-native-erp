@@ -6,19 +6,31 @@ import { JobCostingResult } from "../management/job-costing-result.tsx";
 import "../management/job-costing.css";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
-import { costingRoles, processCostingRoles } from "@erp/core/contracts/costing-posting";
+import {
+  activityCostingPostingRoles,
+  costingRoles,
+  processCostingRoles,
+} from "@erp/core/contracts/costing-posting";
 import { AccountFields, useCompanyAccounts } from "./account-fields.tsx";
+import { ActivityInputsBlock, PoolFields } from "./activity-blocks.tsx";
+import { ActivitySummary } from "./activity-summary.tsx";
 import type { PreviewOk, Refusal } from "./costing-api.ts";
 import type { CostingText } from "./costing-labels.ts";
-import { PostingLines, jobOrigin, processOrigin } from "./posting-lines.tsx";
+import { PostingLines, activityOrigin, jobOrigin, processOrigin } from "./posting-lines.tsx";
 import { ProcessSummary } from "./process-summary.tsx";
 import { type PostingForm, usePostingForm } from "./use-posting-form.ts";
 
 type Shown = { t: CostingText; preferences: Preferences };
 type Request = NonNullable<PostingForm["request"]>;
+const activityWip = activityCostingPostingRoles.slice(0, 1);
 const fieldPaths = new Set(["accountingDate", "method"]);
 const beside = (refusal: Refusal) =>
-  refusal.path.startsWith("accounts.") || fieldPaths.has(refusal.path);
+  (refusal.path.startsWith("accounts.") && refusal.path !== "accounts.pools") ||
+  fieldPaths.has(refusal.path);
+const activityNames = (request: Request) =>
+  request.sourceType === "activityCosting"
+    ? request.inputs.activities.map(({ name }) => name.trim())
+    : [];
 
 /** The previewed figures and journal lines of either source type. */
 function PreviewBody({
@@ -29,6 +41,18 @@ function PreviewBody({
 }: Shown & { request: Request; preview: PreviewOk }) {
   const { language, teaching } = preferences;
   const shown = { teaching, caption: t("costing.lines"), language, t };
+  if ("sourceType" in preview && preview.sourceType === "activityCosting")
+    return (
+      <>
+        <ActivitySummary figures={preview.figures} {...shown} />
+        <PostingLines
+          lines={preview.lines}
+          origin={activityOrigin({ t })}
+          activities={activityNames(request)}
+          {...shown}
+        />
+      </>
+    );
   if ("sourceType" in preview)
     return (
       <>
@@ -89,6 +113,30 @@ function PreviewBlock({
   );
 }
 
+/** §1 block 2: the chosen source type's inputs (and, for process costing, its method). */
+function InputsBlock({
+  form,
+  t,
+  language,
+}: Pick<Shown, "t"> & { form: PostingForm; language: Preferences["language"] }) {
+  if (form.sourceType === "processCosting")
+    return (
+      <>
+        <ProcessInputsBlock language={language} onInputs={form.setSource} />
+        <MethodBlock form={form} t={t} />
+      </>
+    );
+  if (form.sourceType === "activityCosting")
+    return (
+      <ActivityInputsBlock
+        language={language}
+        onInputs={form.setSource}
+        onRemoveActivity={form.removePool}
+      />
+    );
+  return <JobInputsBlock language={language} onInputs={form.setSource} />;
+}
+
 /** What is refused outside any field, or an unexplained failure with [Retry]. */
 function Problems({ form, t }: { form: PostingForm; t: CostingText }) {
   const general = form.refusals.filter((refusal) => !beside(refusal));
@@ -116,26 +164,33 @@ export function PostingFormPage({ company, t, preferences }: Shown & { company: 
   const options = useCompanyAccounts(company);
   const { preview, request } = form;
   const process = form.sourceType === "processCosting";
+  const activity = form.sourceType === "activityCosting";
   const methodMissing = process && form.method === null;
+  const roles = process ? processCostingRoles : activity ? activityWip : costingRoles;
   return (
     <section className="costing-form" aria-label={t("costing.new")}>
       <SourceBlock form={form} t={t} />
-      {process ? (
-        <>
-          <ProcessInputsBlock language={preferences.language} onInputs={form.setSource} />
-          <MethodBlock form={form} t={t} />
-        </>
-      ) : (
-        <JobInputsBlock language={preferences.language} onInputs={form.setSource} />
-      )}
+      <InputsBlock form={form} t={t} language={preferences.language} />
       <AccountFields
-        roles={process ? processCostingRoles : costingRoles}
+        roles={roles}
         accounts={form.accounts}
         options={options}
         refusals={form.refusals}
         t={t}
         onChange={form.setAccount}
-      />
+      >
+        {activity && (
+          <PoolFields
+            inputs={request?.sourceType === "activityCosting" ? request.inputs : null}
+            pools={form.pools}
+            options={options}
+            refusals={form.refusals}
+            language={preferences.language}
+            t={t}
+            onChange={form.setPool}
+          />
+        )}
+      </AccountFields>
       <Problems form={form} t={t} />
       <div className="ui-form-actions">
         <button
