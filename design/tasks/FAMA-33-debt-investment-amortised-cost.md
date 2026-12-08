@@ -1,6 +1,6 @@
 # FAMA-33 第十六批教学样例：债权投资摊余成本与实际利率法（FA-15，S50）
 
-- 来源：[FIN-SCOPE](FIN-SCOPE-financial-instruments.md) 第一片 FIN-1（D1054），本文设计 D1055。S49 ④ 的产出；排入 S50，具体派发顺序、并行线与首屏绝对上限由 S50 计划定（TL）。
+- 来源：[FIN-SCOPE](FIN-SCOPE-financial-instruments.md) 第一片 FIN-1（D1054），本文设计 D1055。S49 ④ 的产出；排入 S50，具体派发顺序与并行线由 S50 计划定（TL）；首屏绝对上限已由 TL 定为 154,600 B（D1056，见 [S49](S49.md) 决定表）。
 - 基线：main `ad5d03c`（#799 GL-COST-01 已合并）。“现状”表的计数（29 → 30）是该基线上的实测值。开工时在当时的 main 上重新 grep，与本表不符时以实际为准，并在 PR 正文写明。
 - 不加迁移；实现中发现需要迁移或索引，停下报 PO 与 TL（D685）。
 - 数据规则同 FAMA §1：样例全部自编，只记来源类型与教材章名。
@@ -258,7 +258,7 @@ git grep -n -F -e "thirty" -e "toHaveLength(30)" -e "1 + 30" -e "9 + 21" -e "FA-
 
 | 项 | 预算 |
 | --- | --- |
-| 首屏 | 单项 ≤ +150 B（按本 PR 实际 base）；绝对值不超过 S50 计划的上限（TL 定） |
+| 首屏 | 单项 ≤ +150 B（按本 PR 实际 base）；绝对值 ≤ 154,600 B（D1056）。开工时先在 main `ad5d03c6` 上重测基线（GL-COST-01 实测 154,418 B）；若不一致，以实测为准并在 PR 正文报告，上限不随之调整。共享 chunk 的变动按 D1036 ④ 举证 |
 | 受影响路由 | • 新路由 `src/financial-instruments/DebtInvestment.tsx` 合计 ≤ 20,480 B；<br>• 公司页 ≤ +128 B；<br>• 其余路由 ±0 |
 | 共用解读面板与 `_interpret-button.js` | 共用解读面板 ≤ +450 B（只追加文案，参照 D1052）；`_interpret-button.js` ±0 |
 
