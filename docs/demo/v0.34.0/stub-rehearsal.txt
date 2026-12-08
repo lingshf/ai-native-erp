@@ -2,12 +2,14 @@
   ok   runner exit 0 (got 0)
   ok   account receipt written
   ok   receipt line for demo.sqlite carries the expected size and SHA-256
-  ok   receipt counts exactly the account files (demo.sqlite and seed-ids.json)
+  ok   receipt lists the hidden file with its SHA-256
+  ok   receipt lists the file inside the hidden directory with its SHA-256
+  ok   receipt counts exactly the account files (demo.sqlite, seed-ids.json, hidden.txt, .hidden-dir\inner.txt)
   ok   seed writes reached the stub (20)
   ok   temporary account removed
 == B: port owner changes after the 12 seed-trade writes
   ok   runner exit non-zero (got 1)
-  ok   exit step is 'port owner mismatch before documents seed' and the listener seen in that same check is the holder pid 39224
+  ok   exit step is 'port owner mismatch before documents seed' and the listener seen in that same check is the holder pid 12160
   ok   the holder reported it was listening
   ok   0 write requests logged by the stub after the steal (got 0)
   ok   0 requests reached the holder (got 0)
@@ -24,12 +26,27 @@
   ok   runner exit non-zero (got 1)
   ok   failure line names the kept account
   ok   the temporary account was not deleted
-== C: AR invoice on an expense product is rejected (trade-inventory-lines.ts:18)
+== C: the stub validates the seeds' writes (TEMPLATE 11): positive and negative requests
+  ok   a tax code is accepted
+  ok   a partner is accepted
+  ok   an expense product is accepted
+  ok   a service product is accepted
+  ok   a stock product with the five accounts is accepted
+  ok   a valid order is accepted
+  ok   a valid quote is accepted
   ok   AR invoice on EXPENSE answers 400 (got 400)
+  ok   a stock product without shrinkage/overage accounts answers 400
+  ok   a quote line on an expense product answers 400
+  ok   a quote for an unknown partner answers 400
+  ok   a quote valid until before its date answers 400
+  ok   an order line with an unknown tax code answers 400
+  ok   an order without its id answers 400
+  ok   posting an invoice that was never previewed answers 400
+  ok   a write route the seeds do not use answers 404
   ok   the seeds use only allowed product roles (runner exit 0)
 == D: snapshot-loop wrapper keeps the exit code and the receipt
   ok   wrapper exit 0 (got 0)
-  ok   receipt records exit=0 and the row count: exit=0 rows=5 sha256=caea5da2c85f4c34f9a7ef94af382f8286882c3da5e7f911d382e41b6e654bae started=2026-12-08T05:44:00.0702803Z ended=2026-12-08T05:44:04.6258554Z
+  ok   receipt records exit=0 and the row count: exit=0 rows=5 sha256=aa75af923e228e34ef271e9f0cb27a005551030f0f0be8ea4c6d7ab417e6ed59 started=2026-12-08T05:51:14.9988807Z ended=2026-12-08T05:51:19.4836479Z
   ok   receipt SHA-256 matches the TSV
 == guarded files unchanged
   ok   the v0.34.0 scripts have the same SHA-256 before and after

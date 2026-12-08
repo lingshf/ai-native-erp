@@ -14,6 +14,7 @@ $scripts = $PSScriptRoot
 $repo = (Resolve-Path (Join-Path $scripts "../../../..")).Path
 $stub = Join-Path $scripts "stub-server.mjs"
 $failures = [Collections.Generic.List[string]]::new()
+if ((Test-Path $OutDir) -and @(Get-ChildItem $OutDir -Force).Count) { throw "-OutDir $OutDir is not empty; evidence of an earlier run must not mix into this one, use a new directory" }
 New-Item -ItemType Directory $OutDir -Force | Out-Null
 $OutDir = (Resolve-Path $OutDir).Path
 $isolatedTemp = Join-Path $OutDir "temp"; New-Item -ItemType Directory $isolatedTemp -Force | Out-Null
@@ -21,7 +22,11 @@ $isolatedTemp = Join-Path $OutDir "temp"; New-Item -ItemType Directory $isolated
 function Expect([bool]$Condition, [string]$What) {
   if ($Condition) { "  ok   $What" } else { "  FAIL $What"; $failures.Add($What) }
 }
-function Read-Log([string]$Path) { if (Test-Path $Path) { @([IO.File]::ReadAllLines($Path) | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json }) } else { @() } }
+# A missing request log is a failure, not an empty log: every case reaches the stub at least with its readiness probe.
+function Read-Log([string]$Path) {
+  if (-not (Test-Path $Path)) { throw "stub request log missing: $Path" }
+  @([IO.File]::ReadAllLines($Path) | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json })
+}
 
 # Runs the runner against the stub with an isolated TEMP; returns its exit code, text output and the stub's request log.
 function Invoke-Runner([string]$Name, [hashtable]$Env, [string[]]$ExtraArgs = @()) {
@@ -52,7 +57,10 @@ $stubAccountBytes = (New-Object Text.UTF8Encoding $false).GetBytes("stub account
 $stubAccountSha = [BitConverter]::ToString([Security.Cryptography.SHA256]::HashData($stubAccountBytes)).Replace("-", "").ToLowerInvariant()
 $receiptLines = if (Test-Path $a.Receipt) { @(Get-Content $a.Receipt) } else { @() }
 Expect ($receiptLines -contains "demo.sqlite`t$($stubAccountBytes.Length)`t$stubAccountSha") "receipt line for demo.sqlite carries the expected size and SHA-256"
-Expect ($receiptLines -contains "files=2") "receipt counts exactly the account files (demo.sqlite and seed-ids.json)"
+$sha = { param($text) [BitConverter]::ToString([Security.Cryptography.SHA256]::HashData((New-Object Text.UTF8Encoding $false).GetBytes($text))).Replace("-", "").ToLowerInvariant() }
+Expect ($receiptLines -contains "hidden.txt`t11`t$(& $sha 'hidden file')") "receipt lists the hidden file with its SHA-256"
+Expect ($receiptLines -contains ".hidden-dir\inner.txt`t12`t$(& $sha 'hidden inner')") "receipt lists the file inside the hidden directory with its SHA-256"
+Expect ($receiptLines -contains "files=4") "receipt counts exactly the account files (demo.sqlite, seed-ids.json, hidden.txt, .hidden-dir\inner.txt)"
 Expect (@($a.Requests | Where-Object write).Count -ge 12) "seed writes reached the stub ($(@($a.Requests | Where-Object write).Count))"
 Expect (@(Get-ChildItem $isolatedTemp -Directory -Filter "erp-demo-*").Count -eq 0) "temporary account removed"
 
@@ -91,17 +99,35 @@ $kept = @(Get-ChildItem $isolatedTemp -Directory -Filter "erp-demo-*")
 Expect ($kept.Count -eq 1) "the temporary account was not deleted"
 $kept | Remove-Item -Recurse -Force
 
-"== C: AR invoice on an expense product is rejected (trade-inventory-lines.ts:18)"
+"== C: the stub validates the seeds' writes (TEMPLATE 11): positive and negative requests"
 $c = Invoke-Runner "C-domain-rule" @{}
 $env:ERP_PORT = "$Port"; $env:STUB_LOG = Join-Path $OutDir "C-direct.jsonl"
 $direct = Start-Process node -ArgumentList $stub -PassThru -WindowStyle Hidden
 try {
   foreach ($attempt in 1..20) { try { Invoke-WebRequest "http://127.0.0.1:$Port/" -UseBasicParsing | Out-Null; break } catch { Start-Sleep 1 } }
   $post = { param($path, $body) try { (Invoke-WebRequest "http://127.0.0.1:$Port$path" -Method Post -ContentType "application/json" -Body ($body | ConvertTo-Json -Depth 8) -UseBasicParsing).StatusCode } catch { [int]$_.Exception.Response.StatusCode } }
-  & $post "/api/v1/trade/tradeProduct" @{ code = "EXPENSE"; data = @{ type = "expense"; expenseAccount = "5000"; revenueAccount = $null } } | Out-Null
-  $status = & $post "/api/v1/trade/invoices/preview" @{ side = "AR"; lines = @(@{ product = "EXPENSE" }) }
+  $with = { param($base, $changes) $copy = $base.Clone(); foreach ($key in $changes.Keys) { $copy[$key] = $changes[$key] }; $copy }
+  $master = { param($kind, $code, $data) & $post "/api/v1/trade/$kind" @{ code = $code; data = $data } }
+  $line = @{ lineId = "L1"; product = "EXPENSE"; taxCode = "VAT"; quantity = "1"; unitPrice = "10" }
+  $quote = @{ quoteId = "Q1"; party = "P1"; quoteDate = "2026-12-07"; validUntil = "2027-01-06"; lines = @(& $with $line @{ product = "SERVICE" }) }
+  $order = @{ orderId = "O1"; side = "AP"; party = "P1"; orderDate = "2026-12-07"; lines = @($line) }
+  Expect ((& $master "taxCode" "VAT" @{}) -eq 200) "a tax code is accepted"
+  Expect ((& $master "tradeParty" "P1" @{}) -eq 200) "a partner is accepted"
+  Expect ((& $master "tradeProduct" "EXPENSE" @{ type = "expense"; expenseAccount = "5000" }) -eq 200) "an expense product is accepted"
+  Expect ((& $master "tradeProduct" "SERVICE" @{ type = "service"; revenueAccount = "4000" }) -eq 200) "a service product is accepted"
+  Expect ((& $master "tradeProduct" "STOCK" @{ type = "stock"; revenueAccount = "4000"; inventoryAccount = "1310"; cogsAccount = "5000"; shrinkageAccount = "5000"; overageAccount = "4000" }) -eq 200) "a stock product with the five accounts is accepted"
+  Expect ((& $post "/api/v1/trade/orders" $order) -eq 200) "a valid order is accepted"
+  Expect ((& $post "/api/v1/trade/quotes" $quote) -eq 200) "a valid quote is accepted"
+  $status = & $post "/api/v1/trade/invoices/preview" @{ documentId = "D1"; side = "AR"; party = "P1"; accountingDate = "2026-12-07"; externalInvoice = "X"; lines = @($line) }
   Expect ($status -eq 400) "AR invoice on EXPENSE answers 400 (got $status)"
-} finally { Stop-Process -Id $direct.Id -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PORT, Env:STUB_LOG -ErrorAction SilentlyContinue }
+  Expect ((& $master "tradeProduct" "STOCK2" @{ type = "stock"; revenueAccount = "4000"; inventoryAccount = "1310"; cogsAccount = "5000" }) -eq 400) "a stock product without shrinkage/overage accounts answers 400"
+  Expect ((& $post "/api/v1/trade/quotes" (& $with $quote @{ lines = @($line) })) -eq 400) "a quote line on an expense product answers 400"
+  Expect ((& $post "/api/v1/trade/quotes" (& $with $quote @{ party = "NOBODY" })) -eq 400) "a quote for an unknown partner answers 400"
+  Expect ((& $post "/api/v1/trade/quotes" (& $with $quote @{ validUntil = "2026-12-01" })) -eq 400) "a quote valid until before its date answers 400"
+  Expect ((& $post "/api/v1/trade/orders" (& $with $order @{ lines = @(& $with $line @{ taxCode = "NOPE" }) })) -eq 400) "an order line with an unknown tax code answers 400"
+  Expect ((& $post "/api/v1/trade/orders" @{ side = "AP"; party = "P1"; orderDate = "2026-12-07"; lines = @($line) }) -eq 400) "an order without its id answers 400"
+  Expect ((& $post "/api/v1/trade/invoices" @{ command = @{ documentId = "D1" }; fingerprint = ("f" * 64); confirmation = "POST" }) -eq 400) "posting an invoice that was never previewed answers 400"
+  Expect ((& $post "/api/v1/trade/unknownThing" @{}) -eq 404) "a write route the seeds do not use answers 404"} finally { Stop-Process -Id $direct.Id -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PORT, Env:STUB_LOG -ErrorAction SilentlyContinue }
 Expect ($c.Code -eq 0) "the seeds use only allowed product roles (runner exit $($c.Code))"
 
 "== D: snapshot-loop wrapper keeps the exit code and the receipt"

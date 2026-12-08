@@ -18,7 +18,7 @@
 
 ## D1022
 
-- ① 替身演练 `stub-rehearsal.ps1 -Port <非 4173> -OutDir <目录>`：A 通过；A 另核对回执里 demo.sqlite 的字节数与 SHA-256 值及文件数；B 端口在 12 次 seed 写入后被 holder 进程取走（holder 确认已监听才放行响应），`Assert-Owner "before documents seed"` 必须拒绝，并在同一条消息里断言 `listeners=<holder 的 PID>`、拒绝后 0 次写入、holder 0 次请求（原始请求日志 `stub-requests.jsonl`）、回执仍写出；F 无人监听（替身退出）必须同样拒绝且报 `listeners=none`；E 回执无法写入时退出非零、账套保留；C 替身按产品规则（`trade-inventory-lines.ts:18`）拒绝销售发票用费用商品，返回 400；D 快照包装保留退出码与回执。窗口内的干跑不能代替它。
+- ① 替身演练 `stub-rehearsal.ps1 -Port <非 4173> -OutDir <目录>`：A 通过；A 另核对回执里 demo.sqlite、隐藏文件 `hidden.txt` 与隐藏目录内 `.hidden-dir\inner.txt` 的字节数与 SHA-256 值及 `files=4`；B 端口在 12 次 seed 写入后被 holder 进程取走（holder 确认已监听才放行响应），`Assert-Owner "before documents seed"` 必须拒绝，并在同一条消息里断言 `listeners=<holder 的 PID>`、拒绝后 0 次写入、holder 0 次请求（原始请求日志 `stub-requests.jsonl`）、回执仍写出；F 无人监听（替身退出）必须同样拒绝且报 `listeners=none`；E 回执无法写入时退出非零、账套保留；C 替身是有状态的（模板 11）：必填字段、伙伴/商品/税码须已建、商品类型与必填科目（`trade-master-product.ts`）、单据方向与商品角色（`trade-inventory-lines.ts:18`）、报价有效期、发票须先预览再确认，不符返回 400，seed 未用到的写路由返回 404；C 同时有正例与 8 个负例；D 快照包装保留退出码与回执。窗口内的干跑不能代替它。`-OutDir` 必须是空目录或新目录，否则演练拒绝运行（旧证据不得混入）；请求日志缺失即失败。本轮原始产物（每个 case 的 `stub-requests.jsonl`、`runner.log`、回执、B 的 `.holder`/`.ready`、`C-direct.jsonl`）存于 `../rehearsal-evidence/`，B 的同次拒绝行见其 `runner.log`。
 - ② 开窗前核对回执并把样本附在窗口申请里；窗口后 `run-through.md` 列实际产物（路径、SHA-256、行数），缺件按偏差报 TL。
 - ④ 本版改变的全库计数是样例目录 24 行。硬编码位置：`capture-v0.34.0.mjs` 的常量 `CATALOGUE_ROWS`（断言 ×2 与截图名 `01-catalogue-24-…` 都用它）和本 README；用户文档 `docs/user/teaching-samples.md` 已写 24 行。
 - ⑤ 每个解读场景都在拍前、拍后断言被解读对象在视口内可见（订单行表按订单号命名且有 2 行、凭证标题与分录表含 1310、存货对话框与流水行、报价区域与明细行、发票列表含四个发票号），并断言答案里的数字与该表一致（分录行数、收发笔数、报价行数与有效期、发票张数）；答案不得出现订单号、报价号或 PARTY。

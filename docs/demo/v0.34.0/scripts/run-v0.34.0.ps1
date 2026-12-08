@@ -23,7 +23,13 @@ try {
   "demo-account=$(Split-Path $demo -Leaf) (under TEMP)"
   $db = Join-Path $demo "demo.sqlite"
   $seedIds = Join-Path $demo "seed-ids.json"
-  if ($StubServer) { [IO.File]::WriteAllText($db, "stub account", (New-Object Text.UTF8Encoding $false)) }
+  if ($StubServer) {
+    [IO.File]::WriteAllText($db, "stub account", (New-Object Text.UTF8Encoding $false))
+    # Hidden items the receipt must not miss: the removal deletes them too (rehearsal case A).
+    $hiddenDir = New-Item -ItemType Directory (Join-Path $demo ".hidden-dir"); $hiddenDir.Attributes = "Hidden,Directory"
+    [IO.File]::WriteAllText((Join-Path $hiddenDir "inner.txt"), "hidden inner", (New-Object Text.UTF8Encoding $false))
+    $hiddenFile = Join-Path $demo "hidden.txt"; [IO.File]::WriteAllText($hiddenFile, "hidden file", (New-Object Text.UTF8Encoding $false)); (Get-Item $hiddenFile).Attributes = "Hidden"
+  }
   else {
     npm run storage:admin -- migrate --provider sqlite --file $db | Out-Null; if ($LASTEXITCODE) { throw "migrate" }
     node (Join-Path $PSScriptRoot "prepare.mjs") $db $day.Substring(0, 4); if ($LASTEXITCODE) { throw "prepare" }
