@@ -1046,3 +1046,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1014 | 表 | AI-16 订单解读的查询预算（TL 决定，用于 #747）：一次解读允许 2–3 次元数据点查，前提是：① 次数固定、… | [design/tasks/S46.md:90](tasks/S46.md) |
 | D1015 | 表 | AI-17 打包偏离（TL 批准，沿用 D1000 先例）：`src/trade-quotes/quote-ai-fil`… | [design/tasks/S47.md:41](tasks/S47.md) |
 | D1016 | 表 | AI-17 报价解读的查询预算（TL 批准，比照 D1014）：一次解读在报价与 AI 来源两次读取之外，另有公司点查，… | [design/tasks/S47.md:42](tasks/S47.md) |
+| D1017 | 表 | FAMA-27 MA-14 转移定价设计与 S47 首屏口径：新页面 `/management/transfer-pri`… | [design/tasks/FAMA-27-transfer-pricing.md:283](tasks/FAMA-27-transfer-pricing.md) |
