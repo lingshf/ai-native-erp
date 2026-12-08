@@ -70,6 +70,11 @@ const roleAccounts: readonly AccountInput[] = [
   },
 ];
 
+/** Adds the six role accounts and the INVENTORY control account to `company`. */
+export async function saveRoleAccounts(master: MasterDataService, company: string) {
+  for (const account of roleAccounts) await master.saveAccount(company, account, 0);
+}
+
 /** Migrates `filename` and opens companies A and B for 2026 with the role accounts. */
 export async function seedCostingTemplate(filename: string): Promise<void> {
   const storage = createSqliteStorage({ filename });
@@ -90,7 +95,7 @@ export async function seedCostingTemplate(filename: string): Promise<void> {
         year: 2026,
         closeMode: "annual",
       });
-      for (const account of roleAccounts) await master.saveAccount(code, account, 0);
+      await saveRoleAccounts(master, code);
     }
   } finally {
     await store.close();

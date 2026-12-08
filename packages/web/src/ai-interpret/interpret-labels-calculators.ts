@@ -15,6 +15,7 @@ import { jobCostingInterpretLabels } from "./interpret-labels-job-costing.ts";
 import { equityMethodInterpretLabels } from "./interpret-labels-equity-method.ts";
 import { consolidationEliminationInterpretLabels } from "./interpret-labels-consolidation-elimination.ts";
 import { leaseLiabilityInterpretLabels } from "./interpret-labels-lease-liability.ts";
+import { costingPostingInterpretLabels } from "./interpret-labels-costing-posting.ts";
 
 export const calculatorInterpretLabels = {
   zh: {
@@ -32,6 +33,7 @@ export const calculatorInterpretLabels = {
     equityMethod: equityMethodInterpretLabels.zh,
     consolidationElimination: consolidationEliminationInterpretLabels.zh,
     leaseLiability: leaseLiabilityInterpretLabels.zh,
+    costingPosting: costingPostingInterpretLabels.zh,
   },
   en: {
     specialOrder: specialOrderInterpretLabels.en,
@@ -48,5 +50,6 @@ export const calculatorInterpretLabels = {
     equityMethod: equityMethodInterpretLabels.en,
     consolidationElimination: consolidationEliminationInterpretLabels.en,
     leaseLiability: leaseLiabilityInterpretLabels.en,
+    costingPosting: costingPostingInterpretLabels.en,
   },
 } as const;

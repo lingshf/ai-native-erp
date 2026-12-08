@@ -23,6 +23,7 @@ import { jobCostingInputSchema } from "./job-costing-schema.ts";
 import { equityMethodInputSchema } from "./equity-method-schema.ts";
 import { consolidationEliminationInputSchema } from "./consolidation-elimination-schema.ts";
 import { leaseLiabilityInputSchema } from "./lease-liability-schema.ts";
+import { costingPostingRequestSchema } from "./costing-posting-schema.ts";
 
 const tradeInvoiceListScopeSchema = z
   .strictObject({
@@ -65,6 +66,7 @@ const tradeOrderListScopeSchema = z
 // FAMA-30 (D1042) swaps `equityMethod`.
 // FAMA-31 (D1046) swaps `consolidationElimination`.
 // FAMA-32 (D1047) swaps `leaseLiability`.
+// GL-COST-01 (D1051) swaps `costingPosting`.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -102,6 +104,7 @@ const strictScopes = [
     inputs: consolidationEliminationInputSchema,
   }),
   z.strictObject({ kind: z.literal("leaseLiability"), inputs: leaseLiabilityInputSchema }),
+  z.strictObject({ kind: z.literal("costingPosting"), inputs: costingPostingRequestSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

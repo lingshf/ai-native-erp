@@ -46,6 +46,13 @@ function chainText(language: DemoLanguage, { chainTotal }: JournalEntryContext) 
   return ` Its correction chain has ${chainTotal} link${chainTotal === 1 ? "" : "s"}.`;
 }
 
+/** GL-COST-01 (D1051): a JOBCOST journal is named as the cost posting's transfer. */
+function moduleText(language: DemoLanguage, { entry }: JournalEntryContext) {
+  if (entry.module !== "JOBCOST") return "";
+  if (language === "zh") return "这是成本过账生成的成本结转凭证。";
+  return " It is a cost transfer journal from a job costing posting.";
+}
+
 /** The one-sentence summary, the largest accounts, then what is left out. */
 function summaryText(language: DemoLanguage, context: JournalEntryContext) {
   const { entry, accounts, omittedAccounts } = context;
@@ -53,12 +60,14 @@ function summaryText(language: DemoLanguage, context: JournalEntryContext) {
   if (language === "zh")
     return [
       `这张凭证记录了 ${entry.date} 的 ${entry.lineCount} 行分录，借贷各 ${entry.debit}。`,
+      moduleText(language, context),
       `其中${clauses.join("，")}。`,
       omittedAccounts > 0 ? `另有 ${omittedAccounts} 个科目未列出。` : "",
       chainText(language, context),
     ].join("");
   return [
     `This journal records ${entry.lineCount} lines dated ${entry.date}, with debits and credits of ${entry.debit} each.`,
+    moduleText(language, context),
     ` It includes: ${clauses.join("; ")}.`,
     omittedAccounts > 0 ? ` Another ${omittedAccounts} accounts are not listed.` : "",
     chainText(language, context),
