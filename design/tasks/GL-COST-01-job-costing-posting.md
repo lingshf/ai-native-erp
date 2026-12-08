@@ -288,7 +288,7 @@ CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accoun
   - **丢响应重试**：首次过账提交后不读响应，然后关闭该期间、停用其中一个科目，再用同一请求（含旧指纹）重试，仍为 200 同一 runId 与 journalId，且没有新增凭证；
   - 不同请求（改一个金额或换一个科目）同键：409 `already_posted`；
   - **同输入不误报 stale**：同一请求预览两次，两次 `fingerprint` 相等；再用第二次的指纹确认，201，返回的 runId 与 journalId 等于按 §5 公式从 `commandKey` 派生的值；冲销同样做两次预览加一次确认；
-  - **派生 id 符合既有合同**：过账与冲销的 journalId 都匹配 `domain/journals.ts` 第 162 行的正则并通过 `z.uuidv4()`；用既有凭证详情接口 `GET .../journals/:id` 读出两张凭证，200，`module = "JOBCOST"`，`sourceRef` 分别为 `JOBCOST:<runId>:posting` 与 `:reversal`；报表明细的 `entryId` 链接可读；
+  - **派生 id 符合既有合同**：过账与冲销的 journalId 都匹配 `domain/journals.ts` 第 162 行的正则并通过 `z.uuidv4()`；用既有凭证详情接口 `GET /api/v1/journals/:id`（`infra/src/http/journals.ts` 第 98 行） 读出两张凭证，200，`module = "JOBCOST"`，`sourceRef` 分别为 `JOBCOST:<runId>:posting` 与 `:reversal`；报表明细的 `entryId` 链接可读；
   - 两家公司提交逐字节相同的请求，各自 201，runId、journalId 与回执键都不同；
   - 真正的 stale：无历史时，预览后修改某科目（版本变化）再确认，409 `stale`；
   - 冲销同请求重试：200 同一冲销凭证；在冲销后关闭冲销期间再重试，仍为 200；换记账日期再冲销：409 `already_reversed`；
