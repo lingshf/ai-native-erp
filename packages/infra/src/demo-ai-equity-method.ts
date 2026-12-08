@@ -24,12 +24,21 @@ function acquisitionSentence(language: DemoLanguage, figures: Figures) {
     : `The share of fair net assets, ${share}, equals the cost, so the initial carrying amount is ${initialCarrying} with nothing to adjust. `;
 }
 
+/** What the OCI share does to the carrying amount, by its sign. */
+function ociEffect(language: DemoLanguage, ociShare: string) {
+  const zh = language === "zh";
+  if (ociShare.startsWith("-")) return zh ? "调减" : "reduces it";
+  if (ociShare === "0.00") return zh ? "不改变" : "leaves it unchanged";
+  return zh ? "调增" : "adds to it";
+}
+
 /** OCI, then dividends, then the net income, to the ending carrying amount. */
 function carryingSentence(language: DemoLanguage, figures: Figures) {
   const { ociShare, dividendShare, recognizedIncome, endingCarrying } = figures;
+  const effect = ociEffect(language, ociShare);
   return language === "zh"
-    ? `其他综合收益份额 ${ociShare} 元计入长期股权投资；现金股利份额 ${dividendShare} 元冲减账面价值，而不是确认收益；确认投资收益 ${recognizedIncome} 元后，期末账面价值为 ${endingCarrying} 元。`
-    : `The OCI share of ${ociShare} adds to it; the dividend share of ${dividendShare} reduces the carrying amount rather than being income; with ${recognizedIncome} of investment income it ends at ${endingCarrying}. `;
+    ? `其他综合收益份额 ${ociShare} 元${effect}长期股权投资账面价值；现金股利份额 ${dividendShare} 元冲减账面价值，而不是确认收益；确认投资收益 ${recognizedIncome} 元后，期末账面价值为 ${endingCarrying} 元。`
+    : `The OCI share of ${ociShare} ${effect}; the dividend share of ${dividendShare} reduces the carrying amount rather than being income; with ${recognizedIncome} of investment income it ends at ${endingCarrying}. `;
 }
 
 /** The loss beyond a zero carrying amount, kept in a memorandum; empty when there is none. */

@@ -34,6 +34,16 @@ describe("demoEquityMethod", () => {
     expect(en.text).toContain("reduces the carrying amount rather than being income");
   });
 
+  it("says a negative OCI share reduces the carrying amount, a positive one adds (case 4)", () => {
+    const { zh, en } = answer(fa12Contrasts.halfCent.inputs);
+    expect(zh.text).toContain("其他综合收益份额 -0.01 元调减长期股权投资账面价值");
+    expect(en.text).toContain("The OCI share of -0.01 reduces it;");
+    expect(en.text).not.toContain("adds to it");
+    const sample = answer(fa12.inputs);
+    expect(sample.zh.text).toContain("其他综合收益份额 150000.00 元调增长期股权投资账面价值");
+    expect(sample.en.text).toContain("The OCI share of 150000.00 adds to it;");
+  });
+
   it("keeps goodwill inside the cost (case 1)", () => {
     const { zh, en } = answer(fa12Contrasts.implicit.inputs);
     expect(zh.text).toContain("差额 400000.00 元是商誉，含在投资成本中");

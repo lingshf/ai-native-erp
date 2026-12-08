@@ -107,6 +107,14 @@ describe("FA-12 precision and invariants", () => {
     const { cost, incomeAdjustment, oci } = result.components;
     expect(cents(cost) + cents(incomeAdjustment) + cents(oci)).toBe(ending);
     expect(cents(result.carryingBeforeIncome) + cents(result.recognizedIncome)).toBe(ending);
+    expect(
+      cents(result.initialCarrying) + cents(result.ociShare) - cents(result.dividendShare),
+    ).toBe(cents(result.carryingBeforeIncome));
+    expect(cents(result.bargainGain) + cents(result.recognizedIncome)).toBe(
+      cents(result.profitImpact),
+    );
+    expect(cents(result.costMethod.investmentIncome)).toBe(cents(result.dividendShare));
+    expect(cents(result.costMethod.carrying)).toBe(cents(inputs.cost));
     expect(ending >= 0n).toBe(true);
     expect(cents(result.recognizedIncome) - cents(result.unrecognizedLoss)).toBe(
       cents(result.incomeShare),
