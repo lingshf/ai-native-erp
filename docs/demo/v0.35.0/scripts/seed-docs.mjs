@@ -87,7 +87,7 @@ await product("SERVICE", { type: "service", revenueAccount: "4000", expenseAccou
 const [journalId] = await invoice("AP", "PARTY", "AP-STOCK34", stockProduct, "5", "10");
 await invoice("AR", "PARTY2", "AR-STOCK34", stockProduct, "3", "30");
 
-const orderId = "PO-demo35";
+const orderId = "PO-DEMO35";
 await send("POST", "/api/v1/trade/orders", {
   company: "DEFAULT",
   orderId,
@@ -102,7 +102,7 @@ await send("POST", "/api/v1/trade/orders", {
 console.log("saved order", orderId);
 
 const validUntil = new Date(Date.parse(`${day}T00:00:00Z`) + 30 * 86_400_000).toISOString().slice(0, 10);
-const quoteId = "QT-demo35";
+const quoteId = "QT-DEMO35";
 await send("POST", "/api/v1/trade/quotes", {
   company: "DEFAULT",
   quoteId,

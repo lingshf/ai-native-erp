@@ -52,7 +52,7 @@ try {
   # Two AP invoices (AP-DEMO, AP-DEMO2) and the master data; the payment prompt in the capture settles the invoices.
   node docs/demo/v0.4.0/scripts/seed-trade.mjs $apiBase $day; if ($LASTEXITCODE) { throw "seed failed" }
   Assert-Owner $Port $server "before documents seed"
-  # Stock item, stock invoices, order PO-demo35 and quote QT-demo35 for the AI-14..18 scenes; the ids go to seed-ids.json.
+  # Stock item, stock invoices, order PO-DEMO35 and quote QT-DEMO35 for the AI-14..18 scenes; the ids go to seed-ids.json.
   node (Join-Path $PSScriptRoot "seed-docs.mjs") $apiBase $day $seedIds; if ($LASTEXITCODE) { throw "documents seed failed" }
   Assert-Owner $Port $server "before capture"
   if ($SkipCapture) { "capture skipped (dry-run)" }
