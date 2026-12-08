@@ -107,7 +107,7 @@ export type AiInterpretScope =
   | { readonly kind: "jobCosting"; readonly inputs: unknown }
   | { readonly kind: "equityMethod"; readonly inputs: unknown }
   | { readonly kind: "consolidationElimination"; readonly inputs: unknown }
-  | { readonly kind: "leaseLiability"; readonly inputs: unknown };
+  | { readonly kind: "leaseLiability"; readonly inputs: unknown }
   | { readonly kind: "costingPosting"; readonly inputs: unknown };
 /** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
 export interface InterpretClock {
@@ -168,7 +168,7 @@ export type AiInterpretContext =
   | JobCostingContext
   | EquityMethodContext
   | ConsolidationEliminationContext
-  | LeaseLiabilityContext;
+  | LeaseLiabilityContext
   | CostingPostingContext
   | CostingPostingRefusedContext;
 
