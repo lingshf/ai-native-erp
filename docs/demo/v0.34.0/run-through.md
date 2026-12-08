@@ -14,7 +14,7 @@ TL 批准在端口 4494 开窗（非 4173；4173 只是门禁核对端口），�
 ## 3. 命令与结果（时序，-08:00；日志里是 UTC）
 **开窗前（TEMPLATE 第 17、25、26 条；均在窗口前完成，证据见 `logs/prewindow-*`）：**
 1. `fetch-deps`：app 树运行 `48010565150`、tool 树运行 `48010576765`（`demo-deps-windows.yml`，目标 bdf9578，各自手动触发），各自 exit 0；`lockSha256` `043a1759fd0b3ac2458b327dea30d0c4c67f860d909a41e7a22f07800824d7f8`，`archiveSha256`：app 树 `e17632120e5200a7b611ad967afb72f9ce1d079d465c676f814188a1a0c4a048`，tool 树 `c28fad001a2719596e318a93f0d6a3b0448b048f930862a695f22b447d6d70e2`；之后两树 `git status --porcelain` 为空；不在本机 `npm ci`。
-2. 模板 25：真实树 `run-v0.34.0.ps1 -SkipCapture -Port 4494 -Shots <证据目录>\shots`（命令行原文 `logs/prewindow-skipcapture-cmd.txt`）：exit 0，日志 `logs/prewindow-real-skipcapture.log`（含 `saved order PO-DEMO34`、`saved quote QT-DEMO34`、`demo-account removed (try 1)`、`port 4494 released`），SHA-256 `d2be8718b011fdee603c07d5bf2e2cf145d2d9ee7d94c18853fcafaa1a3fc6cc`。**该步骤不验证 DOM**。
+2. 模板 25：真实树 `run-v0.34.0.ps1 -SkipCapture -Port 4494 -Shots <证据目录>\shots`（命令行原文 `logs/prewindow-skipcapture-cmd.txt`）：当时终端报告 exit 0（**入库日志里没有退出码行，该退出码无日志支撑，仅为窗口前的操作记录，不作为证据**），日志 `logs/prewindow-real-skipcapture.log`（含 `saved order PO-DEMO34`、`saved quote QT-DEMO34`、`demo-account removed (try 1)`、`port 4494 released`），入库脱敏拷贝 SHA-256 `84ca8ea2d3de510c1c2c025f3d3abd4ea47d78ac8f94d7dda78b72c056b7ec0a`（741 B，见 `evidence-sha256.txt`）；原件（未脱敏）SHA-256 `d2be8718b011fdee603c07d5bf2e2cf145d2d9ee7d94c18853fcafaa1a3fc6cc`，仅留哈希，两者不同是因为路径脱敏（`<wt>`、`<temp>`、`<home>`），依据为 §6 的脱敏规则；原件与拷贝逐行对应未做独立比对（缺口）。**该步骤不验证 DOM**。
 3. 双端口快照（`gate-snapshot.ps1 -Once -Ports 4494,4173`）：4494 与 4173 均 `pid=none`、无 node，exit 0（`logs/prewindow-gate-snapshot-once.tsv`）。
 4. Node 自测 8 项（`screen.selftest.mjs` 5、`shoot-guard.selftest.mjs` 3）通过（`logs/prewindow-selftest.log`）；含 #772 的声明顺序守卫。替身演练沿用 #763 的证据：runner 文件自 #763 起未改，#768、#772 只改 capture、screen、自测与 README，而替身不启动浏览器，所以它们的浏览器行为只能靠窗口内干跑验证。
 5. D483（bdf9578）：合并基 `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`，257 文件、+15192/−713，两点与三点一致；与上次窗口 SHA `cdd25f4` 的差异只有 `docs/demo/v0.34.0/scripts` 三个文件（#772），没有产品输入差异。
@@ -51,6 +51,7 @@ TL 批准在端口 4494 开窗（非 4173；4173 只是门禁核对端口），�
 - **教训**：新增断言必须在浏览器里至少跑过一次才可信；Node 自测和替身只覆盖纯函数与编排。本次第三次窗口里全量干跑一次通过，说明 #768 对 22–25 的选择器推断与 21 的滚动判定在真实浏览器里成立；这不构成对 01–20 之外的场景的额外保证。
 - **订单金额口径**：解读写“含税合计 226.00 CNY”（200.00 加 13% 增值税），与 README 的“不含税合计 200.00”口径不同，不矛盾；以页面为准。
 - **窗口内快照覆盖（D507，每分钟）**：自建循环 `snapshot-loop.ps1` 覆盖 23:31:41–23:41:45，退出回执完整（见 §3）；slot-run 自带快照另有 6 次。逐行核对原件的 node 进程归属未做，只留哈希；`excluded.tsv` 里的条目是 cmd.exe 与 msedge.exe 等与本仓库无关的进程。D1019 的两个正式记录步骤（账套清单与哈希、快照 `.exit` 回执）本次都已落实，没有 v0.33.0 的缺件。
+- **§24 命令留存偏差**：窗口前没有在敲入前单独存档命令行，`window-commands-and-exit-codes.txt` 是事后整理（不是逐字原件），快照循环用 `Start-Process` 启动故无外层退出码；同时“同日志留存”也有差异：窗口内的构建、干跑日志是脱敏拷贝加哈希，原件不入库。获批原文是 TL 的窗口批准消息（SHA bdf9578、端口 4494、顺序构建→snapshot-loop→全量干跑→正式 slot-run），已引于该文件开头；**TL 对这些偏差的处置待 TL 在 #775 中确认，本文不替 TL 作结论**。`-SkipCapture` 退出码同样无日志支撑（见 §3 第 2 步）。
 - `-SkipCapture` 预演不验证 DOM；DOM 只靠窗口内的干跑与正式 capture 的判据。
 - **未入库产物的脱敏清单（D492）**：快照 TSV、`excluded.tsv`、`processes.tsv`、预检、build 日志、干跑 50 张截图，以及前两次失败窗口的原件，含其他进程命令行或本机路径，不入库，仅留哈希（列：运行 / 名称 / SHA-256 / 字节 / 行数），完整清单见 [`logs/discarded-receipts.txt`](logs/discarded-receipts.txt)。入库的 `logs/*.log` 是原件的脱敏拷贝；因 `.gitignore` 忽略 `*.log`，用 `git add -f` 入库。
 
