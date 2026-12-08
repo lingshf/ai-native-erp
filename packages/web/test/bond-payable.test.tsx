@@ -98,7 +98,6 @@ describe("bond-payable page: results (FAMA-37)", () => {
       language: "en",
     });
   });
-
 });
 
 describe("bond-payable page: contrasts and limits (FAMA-37)", () => {
