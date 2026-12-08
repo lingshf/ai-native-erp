@@ -5,7 +5,8 @@ type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Result = FairValueInvestmentContext["result"];
 
 const negative = (amount: string) => amount.startsWith("-");
-const isZero = (amount: string) => /^-?0\.00$/u.test(amount);
+/** A validated decimal worth zero in any accepted spelling: "0", "0.0", "-0", "0.00". */
+const isZero = (amount: string) => /^-?0(?:\.0{1,2})?$/u.test(amount);
 /** "a + b", or "a − |b|" when b is negative, so no sum reads "+ -". */
 const plus = (a: string, b: string) => (negative(b) ? `${a} − ${b.slice(1)}` : `${a} + ${b}`);
 
@@ -20,6 +21,10 @@ function costSentence(language: DemoLanguage, { fvtpl, fvoci }: Result) {
 /** Fair-value changes: profit or loss against OCI; a sale in the period of purchase has none. */
 function fairValueSentence(language: DemoLanguage, { fairValueRows, fvtpl, fvoci }: Result) {
   const zh = language === "zh";
+  if (fairValueRows === 0 && fvtpl.disposalGain === fvoci.disposalDifference)
+    return zh
+      ? `买入当期即卖出，没有期末公允价值；没有交易费用，两列成本相同，处置差额也相同：${fvtpl.disposalGain} 元，交易性金融资产计入投资收益，FVOCI 权益计入留存收益。`
+      : `Sold in the period of purchase, so no fair value is measured; with no transaction costs both columns have the same cost and the same disposal difference, ${fvtpl.disposalGain}: investment income at FVTPL, retained earnings at FVOCI. `;
   if (fairValueRows === 0)
     return zh
       ? `买入当期即卖出，没有期末公允价值；两列处置差额不同，因为成本不同：交易性金融资产 ${fvtpl.disposalGain} 元按买价算，FVOCI 权益 ${fvoci.disposalDifference} 元按含交易费用的成本算。`

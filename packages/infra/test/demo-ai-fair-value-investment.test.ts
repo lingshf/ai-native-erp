@@ -59,6 +59,22 @@ describe("demoFairValueInvestment", () => {
     expect(answer("zh")).not.toContain("银行存款行");
   });
 
+  it("sold at once with no transaction costs: the two disposal differences are the same", () => {
+    const inputs = { ...cases.soldAtOnce.inputs, transactionCosts: "0.00" };
+    const zh = answer("zh", inputs);
+    expect(zh).toContain("两列成本相同，处置差额也相同：10000.00 元");
+    expect(zh).not.toContain("处置差额不同");
+    const en = answer("en", inputs);
+    expect(en).toContain("the same disposal difference, 10000.00");
+    expect(en).not.toContain("differ because");
+  });
+
+  it.each(["0", "0.0", "-0", "-0.00"])("a price of %s has no bank line, like 0.00", (price) => {
+    const inputs = { ...fa17Limits.worthless.inputs, disposalPrice: price };
+    expect(answer("zh", inputs)).toContain(`出售价款为 ${price} 元，两列处置分录都没有银行存款行`);
+    expect(answer("en", inputs)).toContain("neither disposal entry has a bank line");
+  });
+
   it("a negative OCI transfer never reads “+ -”", () => {
     const zh = answer("zh", cases.falling.inputs);
     expect(zh).toContain("-37000.00 = -5000.00 − 32000.00");
