@@ -32,10 +32,10 @@ function WholeField({ field, state, t }: Props & { field: JobCostingWholeField }
   );
 }
 
-/** The budget that sets the rate, and the rate itself beside it once it can be calculated. */
+/** The budget that sets the rate, and the rate beside it as soon as those two fields are valid. */
 function RateBlock(props: Props) {
   const { state, t } = props;
-  const rate = state.result?.predeterminedRate;
+  const { rate } = state;
   return (
     <fieldset className="job-costing-whole">
       <legend>{t("jobCosting.block.rate")}</legend>

@@ -11,6 +11,7 @@ import { ma15Inputs } from "../src/management/use-job-costing.ts";
 import { prefer } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import {
+  addButton,
   at,
   cell,
   costSheets,
@@ -20,6 +21,7 @@ import {
   rows,
   table,
   type Text,
+  whole,
 } from "./job-costing-support.ts";
 
 beforeEach(() => at("?sample=MA-15"));
@@ -113,15 +115,37 @@ describe("job-costing page: the contrasts (FAMA-29)", () => {
       expect(explain(zh).disabled).toBe(false);
     },
   );
+});
 
-  it("works the exact rate, not the 4-place one shown: 5,066.67, not 5,066.66", async () => {
+describe("job-costing page: the rate beside the budget (FAMA-29)", () => {
+  const rateText = (rate: string) => zh["jobCosting.rate"].replace("{rate}", rate);
+
+  it("shows the rate from the two budget fields alone, before any job is entered", async () => {
+    at("");
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    expect(await screen.findByText(zh["jobCosting.rateWaiting"])).toBeTruthy();
+    const { budgetedOverhead, budgetedLabourHours } = ma15Contrasts.exactRate.inputs;
+    fireEvent.change(whole(zh, "budgetedOverhead"), { target: { value: budgetedOverhead } });
+    expect(screen.getByText(zh["jobCosting.rateWaiting"])).toBeTruthy();
+    fireEvent.change(whole(zh, "budgetedLabourHours"), { target: { value: budgetedLabourHours } });
+    expect(screen.getByText(rateText("33.3333"))).toBeTruthy();
+    expect(table(zh, "costTable")).toBeNull();
+    fireEvent.change(whole(zh, "budgetedLabourHours"), { target: { value: "0" } });
+    expect(screen.getByText(zh["jobCosting.rateWaiting"])).toBeTruthy();
+  });
+
+  it("keeps the rate when the actual overhead or a new blank job holds the results back", async () => {
     serve();
     prefer("zh", false, "red");
     render(<App />);
     await costSheets(zh);
-    fill(zh, ma15Contrasts.exactRate.inputs);
-    expect(screen.getByText(zh["jobCosting.rate"].replace("{rate}", "33.3333"))).toBeTruthy();
-    expect(rows(table(zh, "costTable"))[0]?.slice(6)).toEqual(["5,066.67", "5,166.67", "1,722.22"]);
+    fireEvent.change(whole(zh, "actualOverhead"), { target: { value: "abc" } });
+    fireEvent.click(addButton(zh));
+    expect(table(zh, "costTable")).toBeNull();
+    expect(screen.getByText(rateText("30.0000"))).toBeTruthy();
+    expect(explain(zh).disabled).toBe(true);
   });
 });
 

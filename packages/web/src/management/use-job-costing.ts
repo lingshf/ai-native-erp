@@ -9,6 +9,7 @@ import {
   type JobCostingRowField,
   type JobCostingWholeField,
   jobCostingFieldIssues,
+  jobCostingRate,
 } from "@erp/core/contracts/job-costing";
 
 const job = (
@@ -93,6 +94,8 @@ export function useJobCosting() {
     // The 1..5 count rule: removing every row is the only way to break it on this page.
     noRows: inputs.jobs.length === 0,
     issues: issuesBySpot(inputs),
+    // Shown beside the budget as soon as its two fields are valid, whatever the jobs hold.
+    rate: jobCostingRate(inputs),
     result: calculated.status === "invalid" ? undefined : calculated,
   };
 }

@@ -1,5 +1,10 @@
 import { fixed, roundedUnits } from "./exact-decimal.ts";
-import { jobCostingExact, type ExactJob, type OverheadEffect } from "./job-costing-calc.ts";
+import {
+  jobCostingExact,
+  type ExactJob,
+  type OverheadEffect,
+  type Ratio,
+} from "./job-costing-calc.ts";
 import type { JobCostingInputs, JobStatus } from "./job-costing.ts";
 
 // FAMA-29 (D1031): MA-15's shown layer, the result JSON of the page, the HTTP route and the
@@ -42,6 +47,8 @@ export interface JobCostingFigures {
 const money = (cents: bigint) => fixed(cents, 2);
 /** The shown rate only: four places, half away from zero; nothing calculates with it. */
 const RATE_PLACES = 4;
+export const shownRate = (rate: Ratio) =>
+  fixed(roundedUnits(rate.n * 10n ** BigInt(RATE_PLACES), rate.d), RATE_PLACES);
 
 function shownJob(job: ExactJob, index: number): JobFigures {
   return {
@@ -60,10 +67,7 @@ export function jobCostingFigures(inputs: JobCostingInputs): JobCostingFigures {
   const exact = jobCostingExact(inputs);
   const { rate, totals } = exact;
   return {
-    predeterminedRate: fixed(
-      roundedUnits(rate.n * 10n ** BigInt(RATE_PLACES), rate.d),
-      RATE_PLACES,
-    ),
+    predeterminedRate: shownRate(rate),
     jobs: exact.jobs.map(shownJob),
     totals: {
       directMaterials: money(totals.directMaterials),

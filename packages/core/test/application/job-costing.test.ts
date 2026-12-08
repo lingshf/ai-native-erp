@@ -6,6 +6,7 @@ import {
   calculateJobCosting,
   type JobCostingInputs,
   jobCostingExact,
+  jobCostingRate,
 } from "@erp/core/contracts/job-costing";
 import { ma15Contrasts, ma15JobCosting as ma15 } from "@erp/core/textbook";
 
@@ -61,6 +62,15 @@ describe("MA-15 precision and invariants", () => {
     expect(exact.jobs[0]?.appliedOverhead).toBe(506_667n);
     // (10,000 + 506,667) cents / 3 units
     expect(exact.jobs[0]?.unitCost).toEqual({ n: 516_667n, d: 3n });
+  });
+
+  it("shows the rate from the two budget fields alone, equal to the full result's", () => {
+    const { budgetedOverhead, budgetedLabourHours } = ma15Contrasts.exactRate.inputs;
+    const budget = { budgetedOverhead, budgetedLabourHours };
+    expect(jobCostingRate(budget)).toBe(ma15Contrasts.exactRate.expected.predeterminedRate);
+    expect(jobCostingRate({ ...ma15.inputs, actualOverhead: "x", jobs: [] })).toBe("30.0000");
+    expect(jobCostingRate({ ...budget, budgetedLabourHours: "0.00" })).toBeUndefined();
+    expect(jobCostingRate({ ...budget, budgetedOverhead: "" })).toBeUndefined();
   });
 
   it("case 5, exact layer: rate 1/8, each job 25/2 cents rounded to 13 before adding", () => {

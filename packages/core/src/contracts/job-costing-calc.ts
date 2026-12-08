@@ -62,7 +62,9 @@ export interface ExactJobCosting {
 }
 
 /** Cents over hundredths of an hour reduce to currency per hour. */
-function predeterminedRate(inputs: JobCostingInputs): Ratio {
+export function predeterminedRate(
+  inputs: Pick<JobCostingInputs, "budgetedOverhead" | "budgetedLabourHours">,
+): Ratio {
   return ratio(hundredths(inputs.budgetedOverhead), hundredths(inputs.budgetedLabourHours));
 }
 

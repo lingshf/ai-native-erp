@@ -1,5 +1,5 @@
-import { hundredths } from "./job-costing-calc.ts";
-import { jobCostingFigures, type JobCostingFigures } from "./job-costing-figures.ts";
+import { hundredths, predeterminedRate } from "./job-costing-calc.ts";
+import { jobCostingFigures, type JobCostingFigures, shownRate } from "./job-costing-figures.ts";
 
 // FAMA-29 (D1031): job order costing (MA-15). A subpath export of its own (D814) holding the field
 // rule and the pure calculation: the page calculates in the browser and the `jobCosting` interpret
@@ -118,6 +118,18 @@ export type JobCostingResult =
 export function calculateJobCosting(inputs: JobCostingInputs): JobCostingResult {
   const issues = jobCostingIssues(inputs);
   return issues.length ? { status: "invalid", issues } : jobCostingFigures(inputs);
+}
+
+/**
+ * The shown predetermined rate from the two budget fields alone, so the page can show it beside
+ * them before the jobs and the actual overhead are valid; undefined while either is invalid.
+ */
+export function jobCostingRate(
+  budget: Pick<JobCostingInputs, "budgetedOverhead" | "budgetedLabourHours">,
+): string | undefined {
+  const fields = ["budgetedOverhead", "budgetedLabourHours"] as const;
+  if (fields.some((field) => jobCostingFieldIssue(field, budget[field]))) return undefined;
+  return shownRate(predeterminedRate(budget));
 }
 
 export { hundredths, jobCostingExact } from "./job-costing-calc.ts";
