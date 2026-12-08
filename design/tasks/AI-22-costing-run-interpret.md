@@ -29,8 +29,14 @@ D1061（TL 裁定）：交付 ✦ 解读入口，不以普通说明文字代替�
 - 服务端调用 `costingRunDetail` 读取运行：
   - 未知运行 → 404；
   - `month` ≠ 运行的 `period` → 400（同 `fxRevaluation`）；
-  - 运行所在期间已关账照常可解读（只读）。
-- **为什么按 id 读，不复用 `costingPosting` 带输入重算**：已记录的运行以存储为准，期间关账后新建预览会被拒，但运行仍要能解读；前端不必重发输入；“已冲销”只有存储里才有。
+  - 运行所在期间已关账，照常可解读（只读）；
+  - 运行用到的科目在过账后被停用，照常可解读：`costingRun` 不调用 `evaluateCostingPosting`，不重新校验科目是否启用、角色是否合规，也不重新校验历史凭证；科目类别照常从科目主数据读取，停用不影响读取。
+- **为什么按 id 读，不复用 `costingPosting` 带输入重算**：
+  - 已记录的运行以存储为准；
+  - `costingPosting` 的 AI 路径会用 `evaluateCostingPosting` 重算并校验科目，运行用到的科目被停用后，它返回拒绝上下文（`refused`）。过账后停用科目是既有回归场景（`infra/test/http/costing-posting.test.ts` 的 GL-COST-01 AC5），历史运行仍要能解读；
+  - 前端不必重发输入；
+  - “已冲销”只有存储里才有。
+  - 注：`costingPosting` 的 AI 路径不检查记账期间，期间关账不是它失效的原因。
 
 ### 2. 上下文（只发这些键）
 
@@ -39,7 +45,13 @@ D1061（TL 裁定）：交付 ✦ 解读入口，不以普通说明文字代替�
   - 多一个键 `reversed: boolean`（`reversalJournalId !== null`）。
 - 金额取自 `costingRunDetail` 重算的 `figures`，键名、顺序与 `costingPosting` 相同；分批法的 `jobCount` 取存储输入的作业数；分步法的 `method` 取运行的方法；作业成本法发 `totalCost`、`allocatedShown`、`roundingAdjustment`。
 - `lines` 按存储的 `lineNo` 顺序，取过账凭证的行（不是冲销凭证的行），每行只发 `side`、`amount`、`category`（科目类别取自科目主数据，同 `costingPosting` 的 `contextLines`）。
-- 实现：把 `costingPosting` 的“figures → amounts”与行映射提为两个共用函数，两种范围调用同一份；**同一张运行的 `costingRun` 上下文去掉 `scope` 与 `reversed` 后，必须与用该运行的原输入请求 `costingPosting` 得到的上下文逐键相等**（AC2）。
+- 实现：把 `costingPosting` 的“figures → amounts”与行映射提为两个共用函数，两种范围调用同一份。
+- **值相等的适用条件**（AC2）：同一张运行的 `costingRun` 上下文去掉 `scope` 与 `reversed` 后，与用该运行的原输入请求 `costingPosting` 得到的上下文逐键相等。只在下面三条同时成立时要求相等：
+  - 两次请求的 `language` 与 `teaching` 相同；
+  - 公司及科目元数据（币种、小数位、科目类别）在两次请求之间未变；
+  - 原输入请求 `costingPosting` 仍得到有效上下文，即没有 `refused`。
+- 条件不成立时（例如科目已停用，`costingPosting` 返回 `refused`），不比较值，`costingRun` 照常按存储作答；不得为了追求相等而重新校验历史凭证或拒绝解读。
+- 键集（§2 第一条）与下面的“不发”清单无条件成立，不受上述条件限制。
 - **不发**：运行 id、凭证 id、冲销凭证 id、`sourceRef`（批号）、记账日期、记录时间、科目代码与名称、维度、公司，以及 `costingPosting` 已不发的全部内容。期间只发 `period`。
 - 面板披露（`interpret-labels-costing-run.ts`，懒加载）逐字段对应上述键，并写明“运行号、批号、凭证号与记账日期不发送”。
 
@@ -82,8 +94,8 @@ D1061（TL 裁定）：交付 ✦ 解读入口，不以普通说明文字代替�
 | 编号 | 验收 | 证据类型 | 平台 | 来源 |
 | --- | --- | --- | --- | --- |
 | 1 | 范围接受与拒绝：`costingRun` + 合规 `runId` 被接受；`runId` 不合规、多余键 → 400；未知运行 → 404；`month` ≠ 运行期间 → 400；四种拒绝的 `adapter.calls` 都为空 | HTTP 测试 | Linux CI | 新增 `ai-interpret-costing-run*.test.ts` |
-| 2 | 上下文：三种来源各一张运行，顶层键集严格等于对应 `costingPosting` 键集 + `reversed`；去掉 `scope` 与 `reversed` 后与用原输入请求 `costingPosting` 的上下文逐键相等；冲销后 `reversed` 为 true、`lines` 不变（仍是过账凭证的行）；上下文序列化文本不含运行 id、凭证 id、`sourceRef`、记账日期与任一科目代码 | HTTP 测试 | Linux CI | 同 1 |
-| 3 | 关账后可读：运行所在期间关账后解读仍 200，上下文与关账前相等 | HTTP 测试 | Linux CI | 同 1 |
+| 2 | 上下文：三种来源各一张运行，顶层键集严格等于对应 `costingPosting` 键集 + `reversed`（无条件）；在 §2“值相等的适用条件”成立时（同语言与教学设置、元数据未变、原输入请求 `costingPosting` 无 `refused`），去掉 `scope` 与 `reversed` 后与该上下文逐键相等；冲销后 `reversed` 为 true、`lines` 不变（仍是过账凭证的行）；上下文序列化文本不含运行 id、凭证 id、`sourceRef`、记账日期与任一科目代码 | HTTP 测试 | Linux CI | 同 1 |
+| 3 | 历史可读：<br>(a) 运行所在期间关账后，`costingRun` 解读仍 200，上下文与关账前相等；<br>(b) 反例：仿 `costing-posting.test.ts` 的 GL-COST-01 AC5，过账后停用运行用到的科目，再用原输入请求 `costingPosting`，得到 `refused` 上下文；同一时刻 `costingRun` 解读仍 200，上下文与停用前逐键相等，键集不变；<br>(c) 停用后两次请求都零写入 | HTTP 测试 | Linux CI | 同 1 |
 | 4 | 零写入：解读一次，全表哈希与 `total_changes()` 不变 | HTTP 测试 | Linux CI | 同 1 |
 | 5 | 页面：三种来源的运行详情标题行都有“解读这次结转”；点击后请求体为 `{ kind: "costingRun", runId }`，不含输入；已冲销运行仍显示；加载中与读取失败不显示；只用键盘可打开与关闭面板；中英、红绿主题；缺键测试 | 组件测试 | Linux CI | 新增 `web/test/costing-run-interpret.test.tsx` |
 | 6 | 披露：面板逐字段列出发送键，写明运行号、批号、凭证号与记账日期不发送；中英 | 组件测试 | Linux CI | 同 5 |
@@ -131,11 +143,11 @@ D1061（TL 裁定）：交付 ✦ 解读入口，不以普通说明文字代替�
 ## 设计自查
 
 - 一处覆盖三种成本法：是，按 `sourceType` 分派既有键集，不按方法各写一套。
-- 与 `costingPosting` 同一口径：AC2 逐键相等断言保证不漂移。
+- 与 `costingPosting` 同一口径：在 §2 的适用条件下，AC2 的逐键相等断言保证不漂移；条件外（如科目已停用），AC3 (b) 保证历史仍可读。
 - 隐私：比 `costingPosting` 只多一个布尔值，不多发标识符。
 
 ## 决定
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1067 | AI-22 成本结转运行详情 ✦ 设计：<br>① 新范围 `{ kind: "costingRun", runId }`，按 id 读已记录的运行；未知 404，`month` 与运行期间不符 400，关账后仍可读；<br>② 上下文键集与同一 `sourceType` 的 `costingPosting` 相同，只把 `scope` 改为 `costingRun` 并加 `reversed`；行取过账凭证的行；不发运行 / 凭证 id、批号与记账日期；两种范围共用金额与行映射函数，去掉两处差异后逐键相等；<br>③ 说明文本复用 `costingPostingInstructions` 并补已记录与已冲销两句；<br>④ 入口在运行详情标题行，懒加载，首屏 ±0；<br>⑤ 交付后下一版 Demo 场景 36 打开该 ✦ 并做徽标检查，撤销 `noBadge`（D1061） | 设计（PO 提议） | S51 D1061；GL-COST-01 D1051；AI-12 `fxRevaluation` 先例 |
+| D1067 | AI-22 成本结转运行详情 ✦ 设计：<br>① 新范围 `{ kind: "costingRun", runId }`，按 id 读已记录的运行；未知 404，`month` 与运行期间不符 400，关账后与停用科目后仍可读，不重新校验历史凭证；<br>② 上下文键集与同一 `sourceType` 的 `costingPosting` 相同，只把 `scope` 改为 `costingRun` 并加 `reversed`；行取过账凭证的行；不发运行 / 凭证 id、批号与记账日期；两种范围共用金额与行映射函数；同语言与教学设置、元数据未变且原输入的 `costingPosting` 无 `refused` 时，去掉两处差异后逐键相等；键集与不发清单无条件成立；<br>③ 说明文本复用 `costingPostingInstructions` 并补已记录与已冲销两句；<br>④ 入口在运行详情标题行，懒加载，首屏 ±0；<br>⑤ 交付后下一版 Demo 场景 36 打开该 ✦ 并做徽标检查，撤销 `noBadge`（D1061） | 设计（PO 提议） | S51 D1061；GL-COST-01 D1051；AI-12 `fxRevaluation` 先例 |

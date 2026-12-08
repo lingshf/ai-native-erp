@@ -15,7 +15,7 @@ zod 只经 `web/src/health.ts` → `core/contracts/shell.ts` 进入首屏，约 
 
 ## 现状（main `2d59c71`）
 
-- `ui/trade-report-labels.ts`（`tradeReportZh` / `tradeReportEn`，124 键）与 `ui/dimension-labels.ts`（`dimensionZh` / `dimensionEn`，94 键）由 `ui/labels.ts` 第 4、11 行导入，第 15、22、112、119 行展开。
+- `ui/trade-report-labels.ts`（`tradeReportZh` / `tradeReportEn`，62 键，中英共 124 条）与 `ui/dimension-labels.ts`（`dimensionZh` / `dimensionEn`，47 键，中英共 94 条）由 `ui/labels.ts` 第 4、11 行导入，第 15、22、112、119 行展开。
 - 入口以外的路由用到的键只有五个：
   - `trpt.title`、`dim.title`：`app/navigation.ts` 侧栏；
   - `trpt.saved`：`period-close/period-notices.tsx`（PeriodClose 路由）；
@@ -33,6 +33,31 @@ zod 只经 `web/src/health.ts` → `core/contracts/shell.ts` 进入首屏，约 
   - 路由新增：TradeReports +2,740 B，Dimensions +2,532 B；PeriodClose 静态闭包含贸易报表文案，路由新增约 +2,755 B。
   - 这些路由的合计（首屏 + 路由）分别为 −1,119 B、−1,327 B、−1,113 B。
   - 只用 `trpt.saved` / `trpt.kind` / `dim.save` 的 TradeAdjustments、TradeMaster 路由新增 ±0（入口保留这五个键后同样成立）。
+  - 迁移文案基数（D1065 ①，下节命令，本地 `2d59c71`）：贸易报表 59 键 2,622 B，维度 45 键 2,368 B。原型 Dimensions 路由新增比基数多 164 B（原型把整本词典连同五个保留键一起带进路由），所以余量取 256 B，不取 128 B。
+
+## 迁移文案基数的计算（D1065 ①）
+
+在合并基点的干净工作树根目录运行下面的脚本（不入库，原文与输出贴 PR）。脚本取两个入口词典中将移出的键（即除五个保留键外的全部键），中英合在一个对象里，输出 JSON 原始字节数和 gzip-9 字节数：
+
+```js
+// node measure-moved-text.mjs（Node ≥ 22.6，可直接导入 .ts）
+import { gzipSync } from "node:zlib";
+import { pathToFileURL } from "node:url";
+const keep = new Set(["trpt.title", "trpt.saved", "trpt.kind", "dim.title", "dim.save"]);
+const pick = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !keep.has(k)));
+for (const [file, zh, en] of [
+  ["trade-report-labels", "tradeReportZh", "tradeReportEn"],
+  ["dimension-labels", "dimensionZh", "dimensionEn"],
+]) {
+  const m = await import(pathToFileURL(`packages/web/src/ui/${file}.ts`).href);
+  const s = JSON.stringify({ zh: pick(m[zh]), en: pick(m[en]) });
+  console.log(file, Object.keys(pick(m[zh])).length, Buffer.byteLength(s), gzipSync(s, { level: 9 }).length);
+}
+```
+
+- 每个受影响路由的基数：静态闭包只含 `trade-report-text.ts` 的取贸易报表一行，只含 `dimension-text.ts` 的取维度一行。两者都含的路由，把两组键合进同一个 `{ zh, en }` 后再压缩一次，不把两行相加。
+- 去重：一个键在同一路由内只计一次，不论 Vite 把它放进自身 chunk、共享 chunk，还是两者都有。
+- 基数只看迁移内容，与 chunk 怎样拆、混装了哪些逻辑无关；验收比较的是 `bundle-measure` 的路由新增增幅与“基数 + 256 B”。
 
 ## 设计（D1066）
 
@@ -59,9 +84,9 @@ zod 只经 `web/src/health.ts` → `core/contracts/shell.ts` 进入首屏，约 
 | 编号 | 验收 | 证据类型 | 平台 | 来源 |
 | --- | --- | --- | --- | --- |
 | 1 | 首屏 ≤ base − 1,024 B（base 为 PR 合并基点上 Linux CI 实测）；PR 贴 `bundle-measure` 原始输出与入口 chunk 的 raw / gzip | bundle-measure | Linux CI | PR |
-| 2 | 预算按 D1065 ①：受影响路由的路由新增增幅 ≤ 移出模块在该路由闭包中的 gzip + 128 B，且路由合计（首屏 + 路由）≤ base − 512 B；其余路由新增 ±0；PR 列出受影响路由清单及其自身 chunk 与共享 chunk 的 raw / gzip 拆分 | bundle-measure | Linux CI | PR |
+| 2 | 预算按 D1065 ①：受影响路由的路由新增增幅 ≤ 该路由迁移文案基数（上节命令在合并基点的输出）+ 256 B，且路由合计（首屏 + 路由）≤ base − 512 B；其余路由新增 ±0；PR 列出受影响路由清单、各自基数、自身 chunk 与共享 chunk 的 raw / gzip 拆分 | bundle-measure + 脚本输出 | Linux CI（基数可本地） | PR |
 | 3 | 入口词典只剩五个键：`ui/trade-report-labels.ts` 中英各恰 `trpt.title`、`trpt.saved`、`trpt.kind`，`ui/dimension-labels.ts` 中英各恰 `dim.title`、`dim.save`；单元测试断言键集 | 单元测试 | Linux CI | 新增或既有 labels 测试 |
-| 4 | 文案不变：PR 附脚本输出，证明移动前后 `trpt.*` 与 `dim.*` 的中英“键 → 文案”映射逐条相等（218 键 × 2 种语言）；脚本不入库，命令原文贴 PR | 脚本输出 | 本地 | PR |
+| 4 | 文案不变：PR 附脚本输出，证明移动前后 `trpt.*` 与 `dim.*` 的中英“键 → 文案”映射逐条相等（109 键 × 2 种语言 = 218 条）；脚本不入库，命令原文贴 PR | 脚本输出 | 本地 | PR |
 | 5 | 类型：`npm run typecheck` 与 `node scripts/slot/preflight.mjs --root .` 通过；新文件无 `as` 断言绕过键类型；拼接键处有 `satisfies` 或等价的穷举约束 | typecheck | Linux CI | CI verify |
 | 6 | 行为不变：贸易报表、期间准入、维度页既有组件测试与慢测不改断言即全绿（只允许改 import 路径与文本函数的取法）；缺键测试覆盖两个新模块 | 测试输出 | Linux CI | 既有测试 |
 | 7 | 消费面：PR 贴命令输出，证明 `trpt.` / `dim.` 字面键在 `web/src` 中只出现在新模块、两个入口词典、`trade-report-fx-labels.ts` 与本表“现状”列出的消费文件里；`navigation.ts`、`period-notices.tsx`、`action-result-tab.tsx`、`trade-editor-actions.tsx` 无 diff | grep 输出 | 本地 | PR |
@@ -76,7 +101,7 @@ zod 只经 `web/src/health.ts` → `core/contracts/shell.ts` 进入首屏，约 
 | 项 | 预算 |
 | --- | --- |
 | 首屏 | ≤ base − 1,024 B（原型 −3,868 B，扣掉入口保留的五个键后预计约 −3.7 KB） |
-| 受影响路由（静态闭包含新模块：预计 TradeReports、TradePeriodAdmission、Dimensions、PeriodClose，以 CI 为准） | 按 D1065 ①：路由新增 ≤ 移出模块 gzip + 128 B，路由合计 ≤ base − 512 B |
+| 受影响路由（静态闭包含新模块：预计 TradeReports、TradePeriodAdmission、Dimensions、PeriodClose，以 CI 为准） | 按 D1065 ①：路由新增 ≤ 迁移文案基数 + 256 B，路由合计 ≤ base − 512 B |
 | 其余路由 | 路由新增 ±0 |
 
 - 本项是 D1065 ① 定义的“文案移出入口”，不是 D1063 / D1064 的纯函数或 UI 抽取，两者不叠加。
