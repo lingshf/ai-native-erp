@@ -19,16 +19,19 @@ export function storageAdminExecArgv(execArgv = process.execArgv) {
 export const startedWithStorageAdminHeap = (execArgv = process.execArgv) =>
   execArgv.at(-1) === STORAGE_ADMIN_HEAP_FLAG;
 
+/** `env` without NODE_OPTIONS under any spelling (Windows environment names ignore case). */
+export const withoutNodeOptions = (env) =>
+  Object.fromEntries(Object.entries(env).filter(([name]) => name.toUpperCase() !== "NODE_OPTIONS"));
+
 /**
  * Raw `heap_size_limit` that the fixed flag gives on this Node build: read from a plain Node
  * process with no other heap setting, because the value depends on the Node/V8 version.
  */
 export function expectedHeapSizeLimit() {
-  const { NODE_OPTIONS: _notInherited, ...env } = process.env;
   const node = spawnSync(
     process.execPath,
     [STORAGE_ADMIN_HEAP_FLAG, "-p", "require('node:v8').getHeapStatistics().heap_size_limit"],
-    { encoding: "utf8", env },
+    { encoding: "utf8", env: withoutNodeOptions(process.env) },
   );
   if (node.status !== 0) throw new Error(`cannot read the expected heap limit:\n${node.stderr}`);
   return Number(node.stdout);

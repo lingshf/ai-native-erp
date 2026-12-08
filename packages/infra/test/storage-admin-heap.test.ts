@@ -6,10 +6,11 @@ import { storageAdminWorker } from "../../../scripts/migration-rehearsal-probe.m
 import {
   expectedHeapSizeLimit,
   storageAdminExecArgv,
+  withoutNodeOptions,
 } from "../../../scripts/storage-admin-heap.mjs";
 
 const root = resolve(import.meta.dirname, "..", "..", "..");
-const { NODE_OPTIONS: _notInherited, ...cleanEnv } = process.env;
+const cleanEnv = withoutNodeOptions(process.env);
 
 test("by default storage-admin runs with the fixed limit and the Bench step child's flags (D1004)", () => {
   const worker = storageAdminWorker(root, { execArgv: [], env: cleanEnv });
@@ -24,17 +25,24 @@ test("by default storage-admin runs with the fixed limit and the Bench step chil
   assert.doesNotMatch(entry.stderr, /D1004/);
 });
 
-test("a heap setting in NODE_OPTIONS is left alone, and storage-admin warns and continues", () => {
-  const env = { ...cleanEnv, NODE_OPTIONS: "--max-old-space-size-percentage=1" };
-  const worker = storageAdminWorker(root, { execArgv: [], env });
-  assert.equal(worker.nodeOptions, env.NODE_OPTIONS);
-  assert.notEqual(worker.heapSizeLimit, expectedHeapSizeLimit());
-  const entry = spawnSync(process.execPath, ["scripts/storage-admin.mjs", "--help"], {
-    cwd: root,
-    encoding: "utf8",
-    env,
-  });
-  assert.equal(entry.status, 0, entry.stderr);
-  assert.match(entry.stderr, new RegExp(`heap_size_limit is ${worker.heapSizeLimit} B.*D1004`));
-  assert.match(entry.stdout, /storage-admin/);
-});
+// Windows environment names ignore case, so Node also reads a lower-case `node_options` there.
+const spellings =
+  process.platform === "win32" ? ["NODE_OPTIONS", "node_options"] : ["NODE_OPTIONS"];
+
+test.each(spellings)(
+  "a heap setting in %s is left alone, and storage-admin warns and continues",
+  (name) => {
+    const env = { ...cleanEnv, [name]: "--max-old-space-size-percentage=1" };
+    const worker = storageAdminWorker(root, { execArgv: [], env });
+    assert.equal(worker.nodeOptions, env[name]);
+    assert.notEqual(worker.heapSizeLimit, expectedHeapSizeLimit());
+    const entry = spawnSync(process.execPath, ["scripts/storage-admin.mjs", "--help"], {
+      cwd: root,
+      encoding: "utf8",
+      env,
+    });
+    assert.equal(entry.status, 0, entry.stderr);
+    assert.match(entry.stderr, new RegExp(`heap_size_limit is ${worker.heapSizeLimit} B.*D1004`));
+    assert.match(entry.stdout, /storage-admin/);
+  },
+);
