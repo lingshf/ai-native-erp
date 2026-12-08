@@ -1,151 +1,27 @@
+// Boundary data lives in check-boundaries-data.mjs; add contract subpaths only there.
 import { readdirSync, readFileSync, existsSync, lstatSync } from "node:fs";
 import { resolve, relative, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { builtinModules } from "node:module";
 import { parse } from "@babel/parser";
-
-const projects = {
-  domain: "packages/core/src/domain/",
-  application: "packages/core/src/application/",
-  contracts: "packages/core/src/contracts/",
-  textbook: "packages/core/src/textbook/",
-  infra: "packages/infra/src/",
-  web: "packages/web/src/",
-};
-const edges = {
-  core: [],
-  domain: ["domain"],
-  contracts: ["contracts"],
-  // FAMA (D841): teaching sample data is pure and server-only (the FAMA-02b generator lives
-  // in application); web cannot reach it.
-  textbook: ["textbook"],
-  application: ["application", "domain", "textbook"],
-  infra: ["infra", "application", "domain", "contracts", "textbook"],
-  web: ["web", "contracts"],
-};
-const external = {
-  core: [],
-  domain: [],
-  application: [],
-  contracts: ["zod"],
-  textbook: [],
-  infra: ["better-sqlite3", "fastify", "@fastify/static", "@github/copilot-sdk"],
-  web: [
-    "react",
-    "react-dom",
-    "react-router-dom",
-    "@tanstack/react-query",
-    "@tanstack/react-virtual",
-  ],
-};
-const browser = new Set([
-  "document",
-  "window",
-  "navigator",
-  "localStorage",
-  "sessionStorage",
-  "fetch",
-  "XMLHttpRequest",
-  "WebSocket",
-  "HTMLElement",
-  "Request",
-  "Response",
-  "process",
-]);
-const coreEntries = Object.assign(Object.create(null), {
-  "@erp/core/domain": "domain",
-  "@erp/core/application": "application",
-  "@erp/core/contracts": "contracts",
-  "@erp/core/application/storage": "application",
-  "@erp/core/application/inventory-counts": "application",
-  "@erp/core/application/fx-errors": "application",
-  "@erp/core/application/trade-inventory-repository": "application",
-  "@erp/core/contracts/master-data": "contracts",
-  "@erp/core/contracts/migration": "contracts",
-  "@erp/core/contracts/shell": "contracts",
-  "@erp/core/contracts/inventory-counts": "contracts",
-  "@erp/core/contracts/ai-assistant": "contracts",
-  "@erp/core/contracts/ai-intent": "contracts",
-  "@erp/core/contracts/ai-interpret": "contracts",
-  "@erp/core/contracts/ai-settlement-suggest": "contracts",
-  "@erp/core/contracts/ai-settlement-suggest-view": "contracts",
-  "@erp/core/contracts/demo-textbook": "contracts",
-  "@erp/core/contracts/business-events": "contracts",
-  "@erp/core/contracts/dimensions": "contracts",
-  "@erp/core/contracts/fx": "contracts",
-  "@erp/core/contracts/fx-revaluation": "contracts",
-  "@erp/core/contracts/inventory": "contracts",
-  "@erp/core/contracts/journals": "contracts",
-  "@erp/core/contracts/legacy": "contracts",
-  "@erp/core/contracts/management-accounting": "contracts",
-  "@erp/core/contracts/budgets": "contracts",
-  "@erp/core/contracts/management-segments": "contracts",
-  "@erp/core/contracts/variance": "contracts",
-  "@erp/core/contracts/insights": "contracts",
-  "@erp/core/contracts/period-close": "contracts",
-  "@erp/core/contracts/close-checklist": "contracts",
-  "@erp/core/contracts/reports": "contracts",
-  "@erp/core/contracts/tax-settlement": "contracts",
-  "@erp/core/contracts/trade-documents": "contracts",
-  "@erp/core/contracts/trade-master": "contracts",
-  "@erp/core/contracts/trade-quotes": "contracts",
-  "@erp/core/contracts/trade-reporting": "contracts",
-  "@erp/core/textbook": "textbook",
-  "@erp/core/contracts/flexible-budget": "contracts",
-  "@erp/core/contracts/ai-interpret-request": "contracts",
-  "@erp/core/contracts/capital-budgeting": "contracts",
-  "@erp/core/contracts/financial-ratios": "contracts",
-  "@erp/core/contracts/financial-ratios-context": "contracts",
-  "@erp/core/contracts/activity-costing": "contracts",
-  "@erp/core/contracts/bank-reconciliation": "contracts",
-  "@erp/core/contracts/process-costing": "contracts",
-  "@erp/core/contracts/bad-debt-allowance": "contracts",
-  "@erp/core/contracts/special-order": "contracts",
-  "@erp/core/contracts/inventory-costing": "contracts",
-  "@erp/core/contracts/make-or-buy": "contracts",
-  "@erp/core/contracts/inventory-write-down": "contracts",
-  "@erp/core/contracts/keep-or-drop": "contracts",
-  "@erp/core/contracts/product-mix": "contracts",
-  "@erp/core/contracts/profit-appropriation": "contracts",
-});
-// FAMA-12 (D903): MA-5's pure calculation lives in a contract so the browser can run it; the
-// application's interpret scope recomputes with the same code, and may import only these.
-// FAMA-13 (D904) adds MA-6's, and FAMA-16 (D935) FA-6's bank reconciliation, on the same terms.
-// FAMA-14 (D922) adds FA-5's ratios, which the `statements` scope recomputes.
-// FAMA-15 (D923) adds MA-7's activity costing, which the `activityCosting` scope recomputes.
-const applicationContracts = new Set([
-  "@erp/core/contracts/flexible-budget",
-  "@erp/core/contracts/capital-budgeting",
-  "@erp/core/contracts/financial-ratios",
-  "@erp/core/contracts/financial-ratios-context",
-  "@erp/core/contracts/activity-costing",
-  "@erp/core/contracts/bank-reconciliation",
-  "@erp/core/contracts/process-costing",
-  "@erp/core/contracts/bad-debt-allowance",
-  "@erp/core/contracts/special-order",
-  "@erp/core/contracts/inventory-costing",
-  "@erp/core/contracts/make-or-buy",
-  "@erp/core/contracts/inventory-write-down",
-  "@erp/core/contracts/keep-or-drop",
-  "@erp/core/contracts/product-mix",
-  "@erp/core/contracts/profit-appropriation",
-]);
-// REFAC-46b (D800): lazy routes must pull only the contract domains they use.
-const webForbidden = new Set(["@erp/core/contracts", "@erp/core/contracts/openapi"]);
-// AI-LAZY (D855): browsers keep a failed module fetch, so the journal AI panel's [Retry] imports its
-// failed chunk again under a fresh, validated URL. Only this file may, and only once.
-const computedImportFiles = new Set(["packages/web/src/journals/ai-panel-slot.tsx"]);
+import {
+  projects,
+  edges,
+  external,
+  browser,
+  coreEntries,
+  applicationContracts,
+  webForbidden,
+  computedImportFiles,
+} from "./check-boundaries-data.mjs";
 const builtins = new Set(builtinModules.map((name) => name.replace(/^node:/, "")));
 const projectOf = (file) =>
   Object.entries(projects).find(([, prefix]) => file.startsWith(prefix))?.[0] ??
   (file.startsWith("packages/core/src/") ? "core" : undefined);
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 
-export function checkImportBoundaries(file, text) {
-  const normalized = file.replaceAll("\\", "/"),
-    owner = projectOf(normalized);
-  if (!owner) return [];
-  const ast = parse(text, {
+function parseSource(file, text) {
+  return parse(text, {
     sourceType: "module",
     sourceFilename: file,
     createImportExpressions: true,
@@ -153,6 +29,32 @@ export function checkImportBoundaries(file, text) {
       ? ["typescript", "decorators-legacy", "jsx"]
       : ["typescript", "decorators-legacy"],
   });
+}
+
+function destinationOf(name, normalized) {
+  return name.startsWith(".")
+    ? projectOf(posix.normalize(posix.join(posix.dirname(normalized), name)))
+    : (coreEntries[name] ??
+        (/^@erp\/infra(?:\/|$)/.test(name)
+          ? "infra"
+          : /^@erp\/web(?:\/|$)/.test(name)
+            ? "web"
+            : undefined));
+}
+
+function childNodes(node) {
+  return Object.values(node).flatMap((value) => {
+    if (Array.isArray(value))
+      return value.filter((child) => child && typeof child.type === "string");
+    return value && typeof value === "object" && typeof value.type === "string" ? [value] : [];
+  });
+}
+
+export function checkImportBoundaries(file, text) {
+  const normalized = file.replaceAll("\\", "/"),
+    owner = projectOf(normalized);
+  if (!owner) return [];
+  const ast = parseSource(file, text);
   const violations = [];
   const report = (node, reason) =>
     violations.push({ file: normalized, line: node.loc.start.line, reason });
@@ -178,14 +80,7 @@ export function checkImportBoundaries(file, text) {
       normalized !== "packages/infra/src/workers/entry.ts"
     )
       report(node, "Native SQLite imports are restricted to storage and the worker entry.");
-    const destination = name.startsWith(".")
-      ? projectOf(posix.normalize(posix.join(posix.dirname(normalized), name)))
-      : (coreEntries[name] ??
-        (/^@erp\/infra(?:\/|$)/.test(name)
-          ? "infra"
-          : /^@erp\/web(?:\/|$)/.test(name)
-            ? "web"
-            : undefined));
+    const destination = destinationOf(name, normalized);
     if (owner === "application" && applicationContracts.has(name)) return;
     if (name.startsWith(".") || name.startsWith("@erp/")) {
       if (!destination || !edges[owner].includes(destination))
@@ -221,11 +116,7 @@ export function checkImportBoundaries(file, text) {
     if (owner === "domain" && node.type === "Identifier" && browser.has(node.name)) {
       report(node, `Pure domain cannot access ambient runtime ${node.name}.`);
     }
-    for (const value of Object.values(node)) {
-      if (Array.isArray(value)) {
-        for (const child of value) if (child && typeof child.type === "string") visit(child);
-      } else if (value && typeof value === "object" && typeof value.type === "string") visit(value);
-    }
+    for (const child of childNodes(node)) visit(child);
   };
   visit(ast);
   return violations;
