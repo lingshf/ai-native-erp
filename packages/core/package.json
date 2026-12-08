@@ -63,6 +63,8 @@
     "./contracts/lease-liability-schema": "./src/contracts/lease-liability-schema.ts",
     "./contracts/debt-investment": "./src/contracts/debt-investment.ts",
     "./contracts/debt-investment-schema": "./src/contracts/debt-investment-schema.ts",
+    "./contracts/fvoci-debt": "./src/contracts/fvoci-debt.ts",
+    "./contracts/fvoci-debt-schema": "./src/contracts/fvoci-debt-schema.ts",
     "./contracts/costing-posting": "./src/contracts/costing-posting.ts",
     "./contracts/costing-posting-schema": "./src/contracts/costing-posting-schema.ts",
     "./contracts/insights": "./src/contracts/insights.ts",

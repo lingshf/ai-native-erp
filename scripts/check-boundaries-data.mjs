@@ -117,6 +117,8 @@ export const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/lease-liability-schema": "contracts",
   "@erp/core/contracts/debt-investment": "contracts",
   "@erp/core/contracts/debt-investment-schema": "contracts",
+  "@erp/core/contracts/fvoci-debt": "contracts",
+  "@erp/core/contracts/fvoci-debt-schema": "contracts",
   "@erp/core/contracts/costing-posting": "contracts",
   "@erp/core/contracts/costing-posting-schema": "contracts",
 });
@@ -166,6 +168,9 @@ export const applicationContracts = new Set([
   // FAMA-33 (D1055): FA-15's debt investment, recomputed by the `debtInvestment` scope.
   "@erp/core/contracts/debt-investment",
   "@erp/core/contracts/debt-investment-schema",
+  // FAMA-34 (D1059): FA-16's FVOCI debt investment, recomputed by the `fvociDebt` scope.
+  "@erp/core/contracts/fvoci-debt",
+  "@erp/core/contracts/fvoci-debt-schema",
 ]);
 // REFAC-46b (D800): lazy routes must pull only the contract domains they use.
 export const webForbidden = new Set(["@erp/core/contracts", "@erp/core/contracts/openapi"]);

@@ -18,6 +18,7 @@ import { consolidationEliminationAnswerCases } from "./support/demo-answer-cases
 import { leaseLiabilityAnswerCases } from "./support/demo-answer-cases-lease-liability.ts";
 import { costingPostingAnswerCases } from "./support/demo-answer-cases-costing-posting.ts";
 import { debtInvestmentAnswerCases } from "./support/demo-answer-cases-debt-investment.ts";
+import { fvociDebtAnswerCases } from "./support/demo-answer-cases-fvoci-debt.ts";
 
 // The interpret service rejects an answer over `aiInterpretLimits.answer` characters as unusable
 // (ai-interpret.ts), so every scope's demo answer must fit in both languages, with and without the
@@ -40,6 +41,7 @@ const cases = [
   ...leaseLiabilityAnswerCases,
   ...costingPostingAnswerCases,
   ...debtInvestmentAnswerCases,
+  ...fvociDebtAnswerCases,
 ];
 
 describe("every demo interpret answer fits the interpret answer limit", () => {

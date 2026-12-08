@@ -1,0 +1,100 @@
+/* FAMA-34 (D1059): the FVOCI debt page. Shared looks live in components.css; this lays out the two
+ * input blocks (stacked below 600 px) and the result tables, each of which scrolls in its own
+ * .grid-wrap.scroll-hint and keeps its first column in view on narrow screens. */
+.fvoci-debt,
+.fvoci-debt-inputs,
+.fvoci-debt-results,
+.fvoci-debt-stack {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.fvoci-debt h3,
+.fvoci-debt h4,
+.fvoci-debt-stack p,
+.fvoci-debt-note p,
+.fvoci-debt-note ul {
+  margin: 0;
+}
+.fvoci-debt-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.fvoci-debt-block {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+.fvoci-debt-block > legend {
+  padding: 0 var(--space-1);
+  font-weight: 600;
+}
+.fvoci-debt-block > .fvoci-debt-note {
+  grid-column: 1 / -1;
+}
+.fvoci-debt-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.fvoci-debt-field input {
+  inline-size: 100%;
+  min-inline-size: 8rem;
+  text-align: end;
+}
+.fvoci-debt .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.fvoci-debt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.fvoci-debt-refused {
+  margin: 0;
+}
+.fvoci-debt-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.fvoci-debt-schedule > .fvoci-debt-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+/* AC7: at 390 px the table scrolls in its own frame with the period column held in view. */
+.fvoci-debt-schedule > .fvoci-debt-table {
+  min-inline-size: 52rem;
+}
+.fvoci-debt-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.fvoci-debt-summary > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--space-4);
+}
+.fvoci-debt-summary dd {
+  margin: 0;
+}
+@media (max-width: 599px) {
+  .fvoci-debt-block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fvoci-debt-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}
