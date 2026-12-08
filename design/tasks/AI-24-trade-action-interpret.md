@@ -137,7 +137,7 @@
 | 7 | 慢测：§7 两个用例在 Linux CI Full 中通过；PR 贴该慢测在最终 head 的分片耗时；新文件已加分片权重（`node scripts/ci.ts weights-check`） | 慢测 | Linux CI | 新增慢测 |
 | 8 | 打包：按下“预期 bundle 增长”实测，PR 贴最终 head 的 Linux CI 原始数据（逐路由 raw / gzip） | bundle-measure | Linux CI | PR |
 | 9 | 文档：`docs/user/ai.md` 新增一行并写合并时的范围总数（附 grep）；[AI 史诗](AI-NATIVE-epic.md) §4 加 AI-24 行；`docs/user/` 贸易调整一节写明预览可解读 | 文档评审 | — | PR |
-| 10 | 独立 QA（D989）：在合并候选 head 上复跑 4、7 与 R3，并在 Windows Chrome 手工走一遍调整 ✦；回执写 40 位 head、命令原文与产物链接 | QA 回执 | Linux CI + Windows Chrome | QA |
+| 10 | 独立 QA（D989）：在合并候选 head 上复跑 4、7 与 R3，并由独立 QA 本人在真实 Windows Chrome 中对该 head 手工逐步走一遍调整 ✦（[D1084](S54.md#决定)：不用开发者的自动化测试代替，也不要求人类用户走查）；回执写 40 位 head、浏览器版本、操作步骤、截图与观察结果、命令原文与产物链接 | QA 回执 | Linux CI + Windows Chrome | QA |
 
 ## 性能考虑
 
