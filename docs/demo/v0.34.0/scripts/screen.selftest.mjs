@@ -1,5 +1,6 @@
 // Self-test for screen.mjs; run: node --test docs/demo/v0.34.0/scripts/screen.selftest.mjs (not collected by Vitest).
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { REVEAL_MARGIN, placementProblem } from "./screen.mjs";
 
@@ -27,4 +28,14 @@ test("rejects a box cut off by its scroll container, or a container that could n
   assert.match(placementProblem("cell", box, viewport, { x: 10, y: 10, width: 100, height: 50 }), /cut off by its container/u);
   assert.match(placementProblem("cell", box, viewport, null), /cut off by its container/u);
   assert.equal(placementProblem("cell", box, viewport, { x: 0, y: 0, width: 200, height: 200 }), null);
+});
+
+test("capture script declares every top-level const/let/var before the scenes start (TDZ guard)", () => {
+  const lines = readFileSync(new URL("./capture-v0.34.0.mjs", import.meta.url), "utf8").split("\n");
+  const start = lines.findIndex((line) => line.startsWith("try {"));
+  assert.ok(start > 0, "top-level try { that runs the scenes not found");
+  const late = lines
+    .map((line, index) => ({ line, index }))
+    .filter(({ line, index }) => index > start && /^(const|let|var) /u.test(line));
+  assert.deepEqual(late.map(({ line, index }) => `${index + 1}: ${line.slice(0, 60)}`), []);
 });

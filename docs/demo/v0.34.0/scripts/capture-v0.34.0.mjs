@@ -129,6 +129,10 @@ const L = {
 const RATIO_LOADING = /正在读取|Reading the read-only|Loading|正在加载/u;
 const MONTH = "2026-01"; // FA-1's month; the run-through records the value read from the page
 const PAYMENT_PROMPT = { zh: "付款 50", en: "Pay 50" };
+// Declared here, before the scenes run: top-level const is not hoisted (v0.34.0 dry-run failed with a TDZ error on answerText).
+const answerText = (page) => page.locator(".ai-interpret article.ai-result .ai-interpret-answer").first().innerText();
+const WITHHELD = [seeded.orderId, seeded.quoteId, "PARTY"];
+const rowCount = (page, selector) => page.locator(selector).count();
 
 const log = [];
 await mkdir(out, { recursive: true });
@@ -739,8 +743,6 @@ async function ma13InvestmentCenter({ page, combo, tag }) {
 }
 
 // The ✦ scenes below share one shape (D1022 ⑤): open the saved document by its address, run the demo interpretation, then assert both the answer and the interpreted object on screen, before and after the shot.
-const answerText = (page) => page.locator(".ai-interpret article.ai-result .ai-interpret-answer").first().innerText();
-const WITHHELD = [seeded.orderId, seeded.quoteId, "PARTY"];
 
 /** Clicks the ✦ opener, runs the demo interpretation and waits for the answer. */
 async function askInterpretation(page, combo, opener) {
@@ -798,8 +800,6 @@ async function shootInterpretation(page, combo, name, { anchor, checkAnswer }) {
   log.push({ step: `${name} answer`, answer: await answerText(page) });
   await shoot(page, combo, name, { keepScroll: true, check });
 }
-
-const rowCount = (page, selector) => page.locator(selector).count();
 
 // AI-16: the saved order (two AP lines, never invoiced) opened by its address. v0.33.0 shot an empty "New order" form on the left; here the order's own line table, named with its number, must be on screen with its two lines. The uninvoiced quantities 10 and 4 come from seed-docs.mjs.
 async function orderInterpret({ page, combo, tag }) {
