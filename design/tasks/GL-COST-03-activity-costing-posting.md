@@ -17,7 +17,7 @@ GL-COST-02 的“不在范围”与 S50 的有序 Backlog 都把它列为下一�
 ## 现状（main `51f014c`）
 
 - **作业成本法计算**（MA-7）：
-  - 契约 `core/src/contracts/activity-costing.ts`：`ActivityCostingInputs = { products[], activities[] }`；产品 `{ name, units, unitDirectCost, laborHours }`，作业 `{ name, cost, driver, usage[] }`；产品、作业各 1..10 行（`ACTIVITY_COSTING_MAX_ROWS`），请求自身上限 20 行；名称 ≤ 40 字符；金额 < 10^12、两位小数；数量六位小数。`activityCostingIssues` 判定字段与整组问题（`duplicate_name`、`usage_mismatch`、`zero_driver_total` 等）。
+  - 契约 `core/src/contracts/activity-costing.ts`：`ActivityCostingInputs = { products[], activities[] }`；产品 `{ name, units, unitDirectCost, laborHours }`，作业 `{ name, cost, driver, usage[] }`；产品、作业各 1..10 行（`ACTIVITY_COSTING_MAX_ROWS`），请求自身上限 20 行；名称与动因在传输层原始至多 80 个 UTF-16 单元（`MAX_RAW_NAME`），去首尾空白后按码点计 1–40 个（`MAX_NAME`，由 `activityCostingFieldIssues` 判定），其余字符串传输层至多 40 个字符（`activityCostingInputSchema` 第 196–211 行）；金额 < 10^12、两位小数；数量六位小数。`activityCostingIssues` 判定字段与整组问题（`duplicate_name`、`usage_mismatch`、`zero_driver_total` 等）。
   - 计算 `activity-costing-calc.ts` 的 `activityCostingFigures`；公开结果 `calculateActivityCosting` 每个产品的 `abcOverhead` 由精确值**舍入一次**（远离零）。传统工时率在工时合计为 0 时为 `notApplicable`，与过账无关。
   - 教学样例 `core/src/textbook/ma7-activity-costing.ts` 的 `ma7ActivityCosting`：产品 A（1000 件、单位直接成本 70、4000 工时）、B（200 件、150、1000 工时）；作业 生产准备 30,000、质量检验 20,000、机器运行 50,000；ABC 制造费用 A 58,000.00、B 42,000.00。
 - **契约边界**：`@erp/core/contracts/activity-costing` 已在 `scripts/check-boundaries-data.mjs` 应用层白名单（第 133 行），不需加子路径。
@@ -92,7 +92,9 @@ GL-COST-02 的“不在范围”与 S50 的有序 Backlog 都把它列为下一�
 ### 5. 契约、幂等与冲销
 
 - 新常量 `activityCostingPostingRoles = ["workInProcess", "activityPool"]`；`costingSourceTypes` 扩为三项。`costingRoles`、`processCostingRoles` 与它们的 schema 不变。
-- **请求**：`discriminatedUnion` 加第三个 strict 分支 `{ sourceType: "activityCosting", sourceRef, accountingDate, inputs: { products: 产品[≤ 20], activities: 作业[≤ 20] }（每个字符串 ≤ 40 字符，usage ≤ 20 项）, accounts: { workInProcess, pools: string[≤ 20] } }`；确认分支加 `fingerprint`。分批法、分步法分支逐字段不变。
+- **请求**：`discriminatedUnion` 加第三个 strict 分支 `{ sourceType: "activityCosting", sourceRef, accountingDate, inputs: { products: 产品[≤ 20], activities: 作业[≤ 20] }（字段与原始长度同 MA-7 传输层，见下）, accounts: { workInProcess, pools: string[≤ 20] } }`；确认分支加 `fingerprint`。分批法、分步法分支逐字段不变。
+  - **传输层（strict schema，违反即 400）只管结构与原始长度**，与 `activityCostingInputSchema` 的形状逐字段相同：产品 `name`、作业 `name` 与 `driver` 原始至多 80 个 UTF-16 单元；`units`、`unitDirectCost`、`laborHours`、`cost` 与每个 `usage` 项至多 40 个字符；产品、作业、`usage` 各至多 20 项。MA-7 契约不改（AC12），这两个行形状写在 `costing-posting-schema.ts`；契约单测拿用例 10 的前三个输入（41 单元名称、20 个 emoji、80 单元动因）与 81 单元动因，分别用 `activityCostingInputSchema` 与过账请求 schema 解析：前三个两边都接受，81 单元两边都拒绝。
+  - **输入规则（§2 拒绝，路径前缀 `inputs.`）全部交给 `activityCostingIssues`**：去空白后为空、去空白后超过 40 码点、格式与范围、行数 1..10、重名、`usage_mismatch`、`zero_driver_total` 等。传输层不得用 40 截断名称，也不得先做去空白再判长度。
 - **响应（兼容 main 的严格客户端）**：
   - `activityPreviewLine` = main 的 `previewLine`，`role` 换为 `z.enum(activityCostingPostingRoles)`，并加 `activity`（成本库行为作业行号，从 1 起；在产品行为 `null`）。
   - `activityFigures` strict：`totalCost`、`products: [{ name, abcOverhead }]`、`allocatedShown`、`roundingAdjustment`。
@@ -124,8 +126,8 @@ GL-COST-02 的“不在范围”与 S50 的有序 Backlog 都把它列为下一�
 
 ### 8. 测试与端到端
 
-- **核心单测** `core/test/costing-posting-activity.test.ts`：§2 行规则、尾差值域、§3 科目校验（共用成本库通过、在产品与成本库相同被拒、项数不符、`overhead` 两类合格科目与一类不合格）、§5 规范化与命令键；用例 1–9 常量手算（D841）；随机 ≥ 2,000 组合法输入：借 = 贷、行金额 > 0、|尾差| ≤ 0.05。
-- **HTTP 测试** `infra/test/http/costing-posting-activity.test.ts`（冲销另拆 `-activity-reversal`）：预览 → 过账 → 重试同 runId；不同请求同键 `already_posted`；凭证 `module = "ABCCOST"`、`sourceRef` 正确且 `GET /api/v1/journals/:id` 可读；同批次号同期间三种来源各 201；两条既有来源的 `commandKey` 常量不变；作业成本法请求带 `method`、缺 `pools`、带分批法 `jobs`：400；冲销、重试、`already_reversed`、`journalChain` 恰一条边；手工更正 `ABCCOST` 凭证被拒；列表含三种来源并翻页。
+- **核心单测** `core/test/costing-posting-activity.test.ts`：§2 行规则、尾差值域、§3 科目校验（共用成本库通过、在产品与成本库相同被拒、项数不符、`overhead` 两类合格科目与一类不合格）、§5 规范化与命令键；用例 1–10 常量手算（D841）；随机 ≥ 2,000 组合法输入：借 = 贷、行金额 > 0、|尾差| ≤ 0.05。
+- **HTTP 测试** `infra/test/http/costing-posting-activity.test.ts`（冲销另拆 `-activity-reversal`）：预览 → 过账 → 重试同 runId；不同请求同键 `already_posted`；凭证 `module = "ABCCOST"`、`sourceRef` 正确且 `GET /api/v1/journals/:id` 可读；同批次号同期间三种来源各 201；两条既有来源的 `commandKey` 常量不变；作业成本法请求带 `method`、缺 `pools`、带分批法 `jobs`：400；用例 10 的四个长度边界经 HTTP 往返（41 单元名称预览与过账成功、81 单元动因 400、41 码点名称为输入问题）；冲销、重试、`already_reversed`、`journalChain` 恰一条边；手工更正 `ABCCOST` 凭证被拒；列表含三种来源并翻页。
 - **解读测试**：在 `ai-interpret-costing-posting.test.ts` 追加：三层键集全等、`invalid` 不调用模型、既有两种来源键集不变。
 - **场景测试** `infra/test/scenarios/ma7-activity-costing-posting.test.ts`：教学账套用 MA-7 原样输入、三个作业共用一个制造费用科目过账；快照 = 凭证 = 总账发生额，试算平衡；冲销后净额为 0。
 - **GUI 慢测** `infra/test/http/costing-posting-activity-gui.slow.test.ts`：只用键盘选作业成本法、填 MA-7、增删一行作业、选科目、预览、过账、打开详情、✦ 满足 PANEL-01；中英、红绿主题；≤ 60 s。既有两个 GUI 慢测不改即通过。
@@ -145,6 +147,11 @@ GL-COST-02 的“不在范围”与 S50 的有序 Backlog 都把它列为下一�
 7. **工时全为 0**：S 中两个产品工时都为 0。凭证与摘要同用例 1（传统工时率不适用与过账无关）。
 8. **动因合计为 0**：S 中生产准备用量 0、0：输入问题 `{ table: "activities", row: 1, field: "usage", code: "zero_driver_total" }`，路径前缀 `inputs.`，不判科目。
 9. **科目问题**：S；在产品 5101、成本库 5101、5102、5101：作业 1、3 的成本库各报 `account_duplicate`；成本库只给两项：`pool_count_mismatch`。
+10. **名称长度边界**（MA-7 合法、原始长度超过 40）：
+    - S 中作业 1 名称改为 40 个“准”字加一个尾部空格（原始 41 单元，去空白后 40 码点）：传输层接受，`activityCostingIssues` 无问题，凭证同用例 1；命令键与详情中的名称为去空白后的 40 字；
+    - 产品 A 名称改为 20 个“😀”（原始 40 单元、20 码点）：通过；
+    - 作业 1 动因改为 40 个“准”加 40 个空格（原始 80 单元）：通过；再加一个空格（原始 81 单元）：400，`adapter` 与写入都不发生；
+    - 作业 1 名称改为 41 个“准”（原始 41 单元、去空白后 41 码点）：传输层接受，输入问题 `{ table: "activities", row: 1, field: "name", code: … }`（码与 MA-7 计算器页对同一输入给出的相同），路径前缀 `inputs.`。
 
 ## 冲突域
 
@@ -156,12 +163,12 @@ GL-COST-02 的“不在范围”与 S50 的有序 Backlog 都把它列为下一�
 
 | AC | 内容 | 核验 |
 | --- | --- | --- |
-| AC1 | §2 行规则与用例 1–9 常量全部成立；随机输入借 = 贷、|尾差| ≤ 0.05 | 核心单测；`grep -n "100000.00\|-0.05\|nothing_to_post\|zero_driver_total" core/test/costing-posting-activity.test.ts` |
+| AC1 | §2 行规则与用例 1–10 常量全部成立；随机输入借 = 贷、|尾差| ≤ 0.05 | 核心单测；`grep -n "100000.00\|-0.05\|nothing_to_post\|zero_driver_total" core/test/costing-posting-activity.test.ts` |
 | AC2 | §3：共用成本库通过；在产品与成本库相同 `account_duplicate`；项数不符 `pool_count_mismatch`；`overhead` 两类合格、其他类别 `account_kind`；零成本作业的科目仍校验 | 核心单测与 HTTP 测试 |
 | AC3 | adapter `ABCCOST: []` 已登记；凭证 `module = "ABCCOST"`、`sourceRef` 正确；`JOBCOST`、`PROCCOST` 不变 | `grep -n "ABCCOST\|PROCCOST\|JOBCOST" core/src/application/posting-adapters.ts`；HTTP 测试 |
 | AC4 | 无迁移 | `git diff --stat origin/main -- packages/infra/migrations` 为空 |
 | AC5 | 幂等与冲销同 GL-COST-01 AC5 / AC6；两种既有来源的 `commandKey` 常量不变；同批次号同期间三种来源各过账一次 | HTTP 测试 |
-| AC6 | 请求 strict 判别；响应 schema 按 §5：main 上两种来源的全部样本原样解析且不得加键；作业成本法三种响应可解析 | 契约单测；HTTP 测试 |
+| AC6 | 请求 strict 判别；名称与动因传输层上限 80 个 UTF-16 单元、其余字符串 40，与 `activityCostingInputSchema` 同形（契约单测含用例 10：40 码点 + 尾部空格的名称被请求 schema 接受）；响应 schema 按 §5：main 上两种来源的全部样本原样解析且不得加键；作业成本法三种响应可解析 | 契约单测；HTTP 测试 |
 | AC7 | 场景：快照 = 凭证 = 总账发生额；冲销后净额 0 | `ma7-activity-costing-posting.test.ts` |
 | AC8 | ✦ 作业成本法三层键集与 §7 全等；既有两种来源键集不变；`invalid` 不调用模型；演示回答两态 × 中英 × 教学开关，长度表已追加 | 解读测试；`demo-ai-answer-limit.test.ts` |
 | AC9 | `journalEntry` 对 `ABCCOST` 凭证 `entry.module = "ABCCOST"`，键集不变 | 解读测试；`git diff origin/main -- packages/core/src/application/ai-interpret-scopes/journal-entry.ts` 为空 |
