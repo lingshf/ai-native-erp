@@ -1,0 +1,1 @@
+pwsh -NoProfile -File <wt>\demo34-tool\scripts\slot\slot-run.ps1 -OutDir <wt>\demo34-formal -StepsFile <wt>\demo34-tool\docs\demo\v0.34.0\scripts\steps-v0.34.0.ps1 -Ports 4494 -BaseRoot <wt>\demo34-tool

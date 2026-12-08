@@ -1,0 +1,16 @@
+✔ rejects the order line table that failed the v0.34.0 dry-run (y 995 in a 900 px viewport) (2.9283ms)
+✔ accepts the same table once its bottom sits REVEAL_MARGIN above the viewport bottom (0.3365ms)
+✔ rejects a box cut at any edge or without a box (0.3568ms)
+✔ rejects a box cut off by its scroll container, or a container that could not be measured (0.3391ms)
+✔ capture script declares every top-level const/let/var before the scenes start (TDZ guard) (2.8635ms)
+✔ records only after settle, check, capture and re-check all pass (2.2902ms)
+✔ ratio tables missing at the capture moment: fails and records nothing (2.3677ms)
+✔ a failing check before the shot stops before the capture (0.5176ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 196.3606

@@ -1,0 +1,730 @@
+{
+  "log": [
+    {
+      "step": "zh-red-1440 catalogue rows",
+      "rows": 24
+    },
+    {
+      "shot": "01-catalogue-24-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "02-flexible-budget-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "03-capital-budgeting-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "04-fa4-indirect-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "05-payment-candidate-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 fill",
+      "hash": "#/trade-settlements?company=DEFAULT"
+    },
+    {
+      "step": "zh-red-1440 teaching tips",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "shot": "06-teaching-off-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": false
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 focus on answer",
+      "focused": true
+    },
+    {
+      "shot": "07-focus-answer-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "08-fa5-ratios-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "09-ma7-activity-costing-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "10-fa6-bank-reconciliation-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "11-ma8-process-costing-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "12-fa7-bad-debt-allowance-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "13-ma9-special-order-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "14-fa8-inventory-costing-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "15-ma10-make-or-buy-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "16-ma11-keep-or-drop-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "17-ma12-product-mix-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "18-fa9-write-down-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 app bar",
+      "bar": {
+        "name": "✦ 问 AI",
+        "oneLine": true,
+        "hasSpan": true,
+        "hidden": false,
+        "spanRects": 1,
+        "spanInside": true,
+        "uncut": true,
+        "overflow": false
+      }
+    },
+    {
+      "step": "zh-red-1440 app bar",
+      "bar": {
+        "name": "✦ 问 AI",
+        "oneLine": true,
+        "hasSpan": true,
+        "hidden": false,
+        "spanRects": 1,
+        "spanInside": true,
+        "uncut": true,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "19-fa10-appropriation-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "20-ma13-investment-center-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "21-order-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这张订单的数字填进来，不是真实分析。这是一张采购订单，共 2 行，单价不含税，含税合计 226.00 CNY，尚未开票。第 1 行未开票 10；第 2 行未开票 4。\n\n会计原理：订单本身不过账，开票时才确认应收 / 应付与收入 / 存货；部分开票时只确认已开票的部分，其余仍是订单承诺；含税价包含增值税，不含税价加税额才是应收付金额。"
+    },
+    {
+      "shot": "21-order-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "22-journal-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这张凭证的数字填进来，不是真实分析。这张凭证记录了 2026-12-08 的 3 行分录，借贷各 56.50。其中贷记 2100 虚构 2100 56.50，借记 1310 虚构 1310 50.00。\n\n会计原理：资产、费用增加记借方，负债、权益、收入增加记贷方；备抵科目按其自身的正常方向记账。虚构 2100增加记贷方。虚构 1310增加记借方。"
+    },
+    {
+      "shot": "22-journal-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "23-inventory-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这项存货的数字填进来，不是真实分析。目前结存数量 2，金额 20.00 CNY，平均单位成本 10.00。共 2 笔收发：入库 1 笔，数量 5，金额 50.00；出库 1 笔，数量 −3，金额 −30.00。先进先出，现存成本层：2026-12-08 入账的一层剩 2 / 20.00。\n\n会计原理：先进先出（FIFO）——出库先耗用最早的成本层，结存由最近的成本层组成；平均单位成本 = 结存金额 ÷ 结存数量；销售退货按原出库成本重新入库，形成新的成本层。"
+    },
+    {
+      "shot": "23-inventory-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "24-quote-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这张报价的数字填进来，不是真实分析。这张报价含税合计 282.50 CNY（不含税 250.00，税额 32.50），有效期至 2027-01-07，还有 30 天。共 2 行：第 1 行 2 × 100，含税 226.00；第 2 行 1 × 50，含税 56.50。单价不含税。\n\n会计原理：报价不过账、不占库存，转成订单也不过账，开票时才确认应收与收入；含税价与不含税价——含税价 = 不含税价 + 税额，单价含税时税额从含税价中分出。"
+    },
+    {
+      "shot": "24-quote-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "25-invoice-list-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把当前列表的汇总数字填进来，不是真实分析。当前筛选下共 4 张发票，按方向与币种分别说明，不同币种不相加。应付 CNY 3 张，含税合计 282.50；未结余额 282.50，没有逾期。应收 CNY 1 张，含税合计 101.70；未结余额 101.70，没有逾期。\n\n会计原理：未结余额 = 发票金额减已收付与核销；逾期天数按营业日与到期日计算；账龄表按截止日回溯，本解读用当前未结余额。"
+    },
+    {
+      "shot": "25-invoice-list-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 catalogue rows",
+      "rows": 24
+    },
+    {
+      "shot": "01-catalogue-24-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "02-flexible-budget-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "03-capital-budgeting-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "04-fa4-indirect-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "05-payment-candidate-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 fill",
+      "hash": "#/trade-settlements?company=DEFAULT"
+    },
+    {
+      "step": "en-green-1440 teaching tips",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "shot": "06-teaching-off-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": false
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 focus on answer",
+      "focused": true
+    },
+    {
+      "shot": "07-focus-answer-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "08-fa5-ratios-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "09-ma7-activity-costing-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "10-fa6-bank-reconciliation-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "11-ma8-process-costing-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "12-fa7-bad-debt-allowance-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "13-ma9-special-order-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "14-fa8-inventory-costing-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "15-ma10-make-or-buy-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "16-ma11-keep-or-drop-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "17-ma12-product-mix-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "18-fa9-write-down-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 app bar",
+      "bar": {
+        "name": "✦ Ask AI",
+        "oneLine": true,
+        "hasSpan": true,
+        "hidden": false,
+        "spanRects": 1,
+        "spanInside": true,
+        "uncut": true,
+        "overflow": false
+      }
+    },
+    {
+      "step": "en-green-1440 app bar",
+      "bar": {
+        "name": "✦ Ask AI",
+        "oneLine": true,
+        "hasSpan": true,
+        "hidden": false,
+        "spanRects": 1,
+        "spanInside": true,
+        "uncut": true,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "19-fa10-appropriation-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "20-ma13-investment-center-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "21-order-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with this order's numbers filled in, not a real analysis. This is a purchase order of 2 lines, prices exclude tax, gross 226.00 CNY, not invoiced yet. Line 1 has 10 to invoice; line 2 has 4 to invoice.\n\nAccounting principles: an order itself posts nothing; receivables or payables and revenue or stock are recognised when it is invoiced; partial invoicing recognises only the invoiced part, the rest stays an order commitment; a tax-inclusive price already contains VAT, a net price plus tax is the amount due."
+    },
+    {
+      "shot": "21-order-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "22-journal-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with this journal's numbers filled in, not a real analysis. This journal records 3 lines dated 2026-12-08, with debits and credits of 56.50 each. It includes: credit 2100 虚构 2100 56.50; debit 1310 虚构 1310 50.00.\n\nAccounting principles: assets and expenses increase on the debit side; liabilities, equity and revenue increase on the credit side; a contra account follows its own normal side. 虚构 2100 increases on the credit side. 虚构 1310 increases on the debit side."
+    },
+    {
+      "shot": "22-journal-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "23-inventory-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with this item's numbers filled in, not a real analysis. Now the balance is 2 units worth 20.00 CNY, average cost 10.00. 2 movements: receipts 1, quantity 5, value 50.00; issues 1, quantity −3, value −30.00. FIFO layers now: 2 / 20.00 left from 2026-12-08.\n\nAccounting principles: first in, first out (FIFO) — issues use the oldest cost layer first, so the balance is made of the latest layers; average cost = balance value ÷ balance quantity; a sales return re-enters stock at its original issue cost as a new layer."
+    },
+    {
+      "shot": "23-inventory-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "24-quote-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with this quote's numbers filled in, not a real analysis. This quote totals 282.50 CNY gross (net 250.00, tax 32.50); it is valid until 2027-01-07, 30 days left. 2 lines: line 1 2 × 100, gross 226.00; line 2 1 × 50, gross 56.50. Unit prices exclude tax.\n\nAccounting principles: a quote posts nothing and reserves no stock, and converting it to an order posts nothing either; receivables and revenue are recognised only when invoiced. Tax-inclusive vs exclusive prices: gross = net + tax, and a tax-inclusive unit price has the tax carved out of it."
+    },
+    {
+      "shot": "24-quote-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "25-invoice-list-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with the current list's totals filled in, not a real analysis. 4 invoices under the current filter, by side and currency; currencies are never added together. AP CNY: 3 invoices, gross 282.50; open 282.50, nothing overdue. AR CNY: 1 invoice, gross 101.70; open 101.70, nothing overdue.\n\nAccounting principles: the open balance = the invoice amount less what has been paid, received or applied; days overdue count from the due date to the business day; the ageing report looks back to a cutoff date, while this interpretation uses the current open balance."
+    },
+    {
+      "shot": "25-invoice-list-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    }
+  ]
+}

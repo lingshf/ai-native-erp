@@ -1,0 +1,1 @@
+pwsh -NoProfile -File docs\demo\v0.34.0\scripts\run-v0.34.0.ps1 -SkipCapture -Port 4494 -Shots <wt>\demo34-evidence\shots
