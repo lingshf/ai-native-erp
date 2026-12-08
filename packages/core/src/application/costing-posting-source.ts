@@ -1,4 +1,5 @@
 import {
+  activityCostingPostingRoles,
   type CostingLineRole,
   type CostingSourceType,
   costingRoles,
@@ -13,14 +14,20 @@ import type { CostingJournalRole } from "./costing-posting-keys.ts";
 /** The account code chosen for each role of one source type. */
 export type CostingRoleAccounts = Readonly<Partial<Record<CostingLineRole, string>>>;
 
+export type CostingModule = "JOBCOST" | "PROCCOST" | "ABCCOST";
 interface CostingSource {
-  readonly module: "JOBCOST" | "PROCCOST";
+  readonly module: CostingModule;
   readonly memo: string;
   readonly roles: readonly CostingLineRole[];
 }
 const sources: Readonly<Record<CostingSourceType, CostingSource>> = {
   jobCosting: { module: "JOBCOST", memo: "分批法成本结转", roles: costingRoles },
   processCosting: { module: "PROCCOST", memo: "分步法成本结转", roles: processCostingRoles },
+  activityCosting: {
+    module: "ABCCOST",
+    memo: "作业成本法成本结转",
+    roles: activityCostingPostingRoles,
+  },
 };
 
 export const costingModule = (sourceType: CostingSourceType) => sources[sourceType].module;

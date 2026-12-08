@@ -13,4 +13,5 @@ export const postingAdapters: PostingAdapterRegistry = Object.freeze({
   // GL-COST-01 §4: cost postings touch no subledger, so no control account may appear.
   JOBCOST: Object.freeze([] as const),
   PROCCOST: Object.freeze([] as const),
+  ABCCOST: Object.freeze([] as const),
 });

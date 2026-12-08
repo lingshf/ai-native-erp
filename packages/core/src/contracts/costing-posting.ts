@@ -1,8 +1,17 @@
+import type { ActivityCostingIssue } from "./activity-costing.ts";
+import type {
+  ActivityCostingPostingPreview,
+  ActivityCostingPostingRequest,
+  ActivityCostingReversalPreview,
+  ActivityCostingRole,
+  ActivityCostingRunDetail,
+} from "./costing-posting-activity.ts";
 import type { JobCostingFigures, JobCostingInputs, JobCostingIssue } from "./job-costing.ts";
 import type { ProcessCostingInputs, ProcessCostingIssue } from "./process-costing.ts";
 
 // GL-COST-01 (D1049): cost postings — a costing run posted to the general ledger as one journal.
-// GL-COST-02 (D1057) adds process costing (MA-8) as a second source type with four roles.
+// GL-COST-02 (D1057) adds process costing (MA-8) as a second source type with four roles;
+// GL-COST-03 (D1060) adds activity costing (MA-7), whose types are costing-posting-activity.ts.
 // Types and fixed lists only, so the page bundles no schema; the wire schema is
 // costing-posting-schema.ts.
 
@@ -27,9 +36,8 @@ export const processCostingRoles = [
 export type ProcessCostingRole = (typeof processCostingRoles)[number];
 export type ProcessCostingAccounts = Readonly<Record<ProcessCostingRole, string>>;
 /** Any role a posted line carries, whichever source type posted it. */
-export type CostingLineRole = CostingRole | ProcessCostingRole;
-/** The run table also admits activity costing, which does not post yet. */
-export const costingSourceTypes = ["jobCosting", "processCosting"] as const;
+export type CostingLineRole = CostingRole | ProcessCostingRole | ActivityCostingRole;
+export const costingSourceTypes = ["jobCosting", "processCosting", "activityCosting"] as const;
 export type CostingSourceType = (typeof costingSourceTypes)[number];
 /** GL-COST-02 §1: the MA-8 method whose figures are posted; chosen, never defaulted. */
 export const processCostingMethods = ["weightedAverage", "fifo"] as const;
@@ -53,7 +61,10 @@ export interface ProcessCostingPostingRequest {
   readonly inputs: ProcessCostingInputs;
   readonly accounts: ProcessCostingAccounts;
 }
-export type CostingPostingRequest = JobCostingPostingRequest | ProcessCostingPostingRequest;
+export type CostingPostingRequest =
+  | JobCostingPostingRequest
+  | ProcessCostingPostingRequest
+  | ActivityCostingPostingRequest;
 export type CostingPostingConfirm = CostingPostingRequest & { readonly fingerprint: string };
 export interface CostingReversalRequest {
   readonly accountingDate: string;
@@ -73,12 +84,19 @@ export type CostingIssueCode =
   | "amount_too_large"
   | "currency_scale"
   | "plan_mismatch"
-  | "method_not_applicable";
+  | "method_not_applicable"
+  | "pool_count_mismatch";
 export type CostingPlanMismatch = "balance" | "journals" | "lines";
-/** One rejection; `path` names the form field: `inputs`, `method`, `accounts.<role>`, `lines`, `company` or `plan`. */
+/**
+ * One rejection; `path` names the form field: `inputs`, `method`, `accounts.<role>`,
+ * `accounts.pools(.<i>)`, `lines`, `company` or `plan`.
+ */
 export type CostingPostingIssue =
   | ({ readonly path: "inputs" } & JobCostingIssue)
   | ({ readonly path: "inputs" } & ProcessCostingIssue)
+  | ({ readonly path: "inputs" } & ActivityCostingIssue)
+  | { readonly path: "accounts.pools"; readonly code: "pool_count_mismatch" }
+  | { readonly path: `accounts.pools.${number}`; readonly code: CostingAccountCode }
   | {
       readonly path: "method";
       readonly code: "method_not_applicable";
@@ -144,6 +162,7 @@ export interface ProcessCostingPostingPreview {
 export type CostingPostingPreviewResult =
   | CostingPostingPreview
   | ProcessCostingPostingPreview
+  | ActivityCostingPostingPreview
   | CostingInvalid;
 export interface CostingPostingReceipt {
   readonly runId: string;
@@ -161,6 +180,7 @@ export type CostingReversalPreview =
       readonly lines: readonly ProcessPreviewLine[];
       readonly fingerprint: string;
     }
+  | ActivityCostingReversalPreview
   | {
       readonly status: "reversed";
       readonly existing: { readonly journalId: string; readonly sameCommand: boolean };
@@ -224,4 +244,8 @@ export interface ProcessCostingRunDetail extends CostingPostingRunSummary {
   readonly figures: ProcessPostingFigures;
   readonly lines: readonly CostingSnapshotLine<ProcessCostingRole>[];
 }
-export type CostingPostingRunDetail = JobCostingRunDetail | ProcessCostingRunDetail;
+export type CostingPostingRunDetail =
+  | JobCostingRunDetail
+  | ProcessCostingRunDetail
+  | ActivityCostingRunDetail;
+export * from "./costing-posting-activity.ts";

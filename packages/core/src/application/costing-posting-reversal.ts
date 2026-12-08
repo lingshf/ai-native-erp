@@ -1,5 +1,6 @@
 import { DomainError } from "@erp/core/domain";
 import type {
+  ActivityPreviewLine,
   CostingConfirmOutcome,
   CostingPreviewLine,
   CostingReversalConfirm,
@@ -12,6 +13,7 @@ import {
   costingReversalRequestSchema,
   costingRunIdSchema,
 } from "@erp/core/contracts/costing-posting-schema";
+import { activityOfLines } from "./costing-posting-activity.ts";
 import { checkedShape, idTaken } from "./costing-posting-command.ts";
 import { requiredCostingCompany } from "./costing-posting-evaluate.ts";
 import {
@@ -99,8 +101,19 @@ export async function previewReversal(
   const snapshot = await ctx.repo.costingPostingLines(company, runId);
   const roles = snapshot.map((line) => line.role);
   const lines = await previewLines(ctx.repo, company, preview, roles);
-  if (command.run.sourceType === "jobCosting")
+  const { run } = command;
+  if (run.sourceType === "jobCosting")
     return { status: "ok", lines: lines as CostingPreviewLine[], fingerprint };
+  if (run.sourceType === "activityCosting") {
+    const activities = activityOfLines(run.inputs);
+    const activityLines = lines.map(
+      (line, index): ActivityPreviewLine => ({
+        ...(line as ActivityPreviewLine),
+        activity: activities[index] ?? null,
+      }),
+    );
+    return { status: "ok", sourceType: "activityCosting", lines: activityLines, fingerprint };
+  }
   const sourceType = "processCosting";
   return { status: "ok", sourceType, lines: lines as ProcessPreviewLine[], fingerprint };
 }

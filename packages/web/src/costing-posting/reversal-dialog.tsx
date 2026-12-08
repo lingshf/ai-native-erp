@@ -10,7 +10,7 @@ import {
   refusalOfError,
 } from "./costing-api.ts";
 import type { CostingText } from "./costing-labels.ts";
-import { PostingLines, jobOrigin, processOrigin } from "./posting-lines.tsx";
+import { PostingLines, activityOrigin, jobOrigin, processOrigin } from "./posting-lines.tsx";
 
 type ReversalPreview = Awaited<ReturnType<typeof postReversalPreview>>;
 type Asked = { date: string; preview: ReversalPreview };
@@ -25,6 +25,15 @@ function ReversalLines({
 }: Shown & { run: RunDetail; preview: Extract<ReversalPreview, { status: "ok" }> }) {
   const { language, teaching } = preferences;
   const shown = { teaching, caption: t("costing.lines"), language, t };
+  if ("sourceType" in preview && preview.sourceType === "activityCosting")
+    return run.sourceType === "activityCosting" ? (
+      <PostingLines
+        lines={preview.lines}
+        origin={activityOrigin({ t })}
+        activities={run.inputs.activities.map(({ name }) => name)}
+        {...shown}
+      />
+    ) : null;
   if ("sourceType" in preview)
     return run.sourceType === "processCosting" ? (
       <PostingLines lines={preview.lines} origin={processOrigin({ t })} {...shown} />

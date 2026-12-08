@@ -11,6 +11,7 @@ import "../management/job-costing.css";
 import type { Preferences } from "../ui/index.ts";
 import type { RunDetail } from "./costing-api.ts";
 import type { CostingText } from "./costing-labels.ts";
+import { ActivityRun } from "./activity-run.tsx";
 import { PostingLines, jobOrigin, processOrigin } from "./posting-lines.tsx";
 import { ProcessSummary } from "./process-summary.tsx";
 
@@ -72,7 +73,7 @@ function ProcessInputs({
   );
 }
 
-/** §1 detail: the recorded inputs, accounts, summary and lines of either source type. */
+/** §1 detail: the recorded inputs, accounts, summary and lines of each source type. */
 export function RunBody({ run, names, t, preferences }: Props) {
   const { language, teaching } = preferences;
   const shown = { teaching, caption: t("costing.lines"), language, t };
@@ -88,6 +89,8 @@ export function RunBody({ run, names, t, preferences }: Props) {
         <PostingLines lines={named(run.lines)} origin={processOrigin({ t })} {...shown} />
       </>
     );
+  if (run.sourceType === "activityCosting")
+    return <ActivityRun run={run} lines={named(run.lines)} {...shown} />;
   return (
     <>
       <h3>{t("costing.inputs")}</h3>

@@ -1,4 +1,5 @@
 import type { CostingPostingContext } from "@erp/core/application";
+import { demoActivityCostingPosting } from "./demo-ai-activity-costing-posting.ts";
 import { demoProcessCostingPosting } from "./demo-ai-process-costing-posting.ts";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
@@ -38,6 +39,7 @@ function differenceSentence(language: DemoLanguage, amounts: Amounts) {
  */
 export function demoCostingPosting(context: CostingPostingContext): Script {
   if (context.sourceType === "processCosting") return demoProcessCostingPosting(context);
+  if (context.sourceType === "activityCosting") return demoActivityCostingPosting(context);
   const filled = (language: DemoLanguage) =>
     journalSentence(language, context) + differenceSentence(language, context.amounts);
   return {

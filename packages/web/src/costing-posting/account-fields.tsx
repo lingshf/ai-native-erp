@@ -15,9 +15,15 @@ export function useCompanyAccounts(company: string): readonly AccountDto[] {
   return pageItems(pages);
 }
 
-/** One role's account; its refusal (§3) sits beside it. */
-function AccountField({
+/**
+ * One role's account; its refusal (§3) sits beside it. GL-COST-03: a cost pool, one per activity,
+ * passes its own id and label, kept for screen readers only inside its activity's table row.
+ */
+export function AccountField({
   role,
+  id = `costing-account-${role}`,
+  label,
+  hideLabel = false,
   value,
   options,
   refusal,
@@ -25,17 +31,21 @@ function AccountField({
   onChange,
 }: {
   role: CostingLineRole;
+  id?: string;
+  label?: string;
+  hideLabel?: boolean;
   value: string;
   options: readonly AccountDto[];
   refusal: Refusal | undefined;
   t: CostingText;
   onChange: (code: string) => void;
 }) {
-  const id = `costing-account-${role}`;
   const errorId = `${id}-error`;
   return (
     <div className="ui-field">
-      <label htmlFor={id}>{t(`costing.role.${role}`)}</label>
+      <label htmlFor={id} className={hideLabel ? "visually-hidden" : undefined}>
+        {label ?? t(`costing.role.${role}`)}
+      </label>
       <select
         id={id}
         required

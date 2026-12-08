@@ -3,7 +3,7 @@
 export const costingEn = {
   "costing.title": "Cost postings",
   "costing.description":
-    "Posts a job order or process costing run to the general ledger as one journal. A posted run can be reversed; it is never edited.",
+    "Posts a job order, process or activity-based costing run to the general ledger as one journal. A posted run can be reversed; it is never edited.",
   "costing.teachingTitle": "Teaching note",
   "costing.teaching":
     "The calculator only says where the cost went. Posting records it: work in process, finished goods and cost of goods sold are debited; raw materials, direct labour and overhead are credited.",
@@ -115,6 +115,22 @@ export const costingEn = {
   "costing.summary.roundingAdjustment": "Rounding",
   "costing.rounding":
     "So that debits equal credits, ending work in process is posted as total cost less cost completed ({posted}), which differs from the calculator's {shown} by the rounding {amount}.",
+  "costing.sourceType.activityCosting": "Activity-based costing",
+  "costing.role.activityPool": "Activity cost pool",
+  "costing.poolOf": "Cost pool account · {activity}",
+  "costing.activityOrigin.workInProcess": "Work in process = all activity cost pools together",
+  "costing.activityOrigin.activityPool": "Closes this activity's cost pool",
+  "costing.activitySummary": "Summary (activity-based costing)",
+  "costing.activitySummary.totalCost": "Total activity cost",
+  "costing.activitySummary.product": "ABC overhead of {product}",
+  "costing.activitySummary.allocatedShown": "Allocations shown, summed",
+  "costing.activityLedger":
+    "The products' allocations are shown for teaching: the general ledger has no product dimension, so the journal records only the total.",
+  "costing.activityRounding":
+    "Each product's allocation is rounded to the cent, so the shown total {shown} differs from the posted total {posted} by the rounding {amount}; the rounding is not posted.",
+  "costing.error.pool_count_mismatch": "Choose one cost pool account for each activity.",
+  "costing.error.activityInputs":
+    "Some activity-based costing inputs need correcting; see each field.",
 } as const;
 
 export type CostingKey = keyof typeof costingEn;

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type {
+  ActivityCostingRole,
   CostingLineRole,
   CostingRole,
   ProcessCostingRole,
@@ -16,6 +17,8 @@ export interface ShownLine<Role extends CostingLineRole = CostingLineRole> {
   readonly name?: string | undefined;
   readonly debit: string;
   readonly credit: string;
+  /** GL-COST-03: the activity row (from 1) a cost pool line credits. */
+  readonly activity?: number | null;
 }
 type Shown = { language: Language; t: CostingText };
 type Difference = Pick<JobCostingFigures, "overheadDifference" | "differenceEffect">;
@@ -51,6 +54,12 @@ export const processOrigin =
   (role: ProcessCostingRole): ReactNode =>
     t(`costing.processOrigin.${role}`);
 
+/** GL-COST-03 §1: an activity costing line's origin. */
+export const activityOrigin =
+  ({ t }: Pick<Shown, "t">) =>
+  (role: ActivityCostingRole): ReactNode =>
+    t(`costing.activityOrigin.${role}`);
+
 /** The journal lines in §2's order: role, account (code and name), debit, credit; teaching adds each line's origin. */
 export function PostingLines<Role extends CostingLineRole>({
   lines,
@@ -59,13 +68,20 @@ export function PostingLines<Role extends CostingLineRole>({
   caption,
   language,
   t,
+  activities,
 }: Shown & {
   lines: readonly ShownLine<Role>[];
   origin: (role: Role) => ReactNode;
   teaching: boolean;
   caption: string;
+  /** GL-COST-03: activity names, so each cost pool line says which activity it closes. */
+  activities?: readonly string[];
 }) {
-  const roleKey = (role: CostingLineRole) => `costing.role.${role}` as const;
+  const roleText = ({ role, activity }: ShownLine<Role>) => {
+    const text = t(`costing.role.${role as CostingLineRole}`);
+    const name = activity ? activities?.[activity - 1] : undefined;
+    return name ? `${text} · ${name}` : text;
+  };
   const amount = (value: string) => (value === "0.00" ? "" : decimalText(value, language));
   return (
     <div className="grid-wrap">
@@ -85,9 +101,10 @@ export function PostingLines<Role extends CostingLineRole>({
           </tr>
         </thead>
         <tbody>
-          {lines.map((line) => (
-            <tr key={line.role}>
-              <th scope="row">{t(roleKey(line.role))}</th>
+          {lines.map((line, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a line is its position; cost pools repeat a role.
+            <tr key={index}>
+              <th scope="row">{roleText(line)}</th>
               <td>{line.name ? `${line.account} · ${line.name}` : line.account}</td>
               <td className="num">{amount(line.debit)}</td>
               <td className="num">{amount(line.credit)}</td>
