@@ -1,0 +1,53 @@
+2026-12-08T07:36:09.393Z runner start head=bdf95786b96cf5ede26dfe7d5bed653006f9e995 rules=R3 ports=4494 status=[]
+2026-12-08T07:36:09.669Z tooling head=bdf95786b96cf5ede26dfe7d5bed653006f9e995 dir=<wt>\demo34-tool\scripts\slot
+2026-12-08T07:36:10.162Z base head=bdf95786b96cf5ede26dfe7d5bed653006f9e995 status=[]
+2026-12-08T07:36:10.837Z call location ok root=<wt>\demo34-app tool=<wt>\demo34-tool steps-worktree=<wt>\demo34-tool
+2026-12-08T07:36:10.952Z steps from <wt>\demo34-tool\docs\demo\v0.34.0\scripts\steps-v0.34.0.ps1: demo-v0.34.0
+2026-12-08T07:36:11.055Z gate snapshot started pid=61020 file=<wt>\demo34-formal\gate-snapshot-20261208T073610971Z.tsv ports=4173,4494
+2026-12-08T07:36:16.890Z ports free phase=before-preflight ports=4494
+2026-12-08T07:36:21.109Z preflight head exit=0 log=<wt>\demo34-formal\preflight-head.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-08T07:36:24.706Z preflight base exit=0 log=<wt>\demo34-formal\preflight-base.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-08T07:36:24.719Z build start
+2026-12-08T07:36:28.684Z dist check web-dist: ok <wt>\demo34-app\packages\web\dist\index.html dist-index=2026-12-08T07:36:27.9976928Z head-commit=2026-12-08T07:23:18.0000000Z
+2026-12-08T07:36:29.324Z runner-tree n=2 phase=precheck-1
+2026-12-08T07:36:29.561Z precheck 1 counted=0 consecutive-zero=1
+2026-12-08T07:36:39.849Z runner-tree n=2 phase=precheck-2
+2026-12-08T07:36:40.005Z precheck 2 counted=0 consecutive-zero=2
+2026-12-08T07:36:50.278Z runner-tree n=2 phase=precheck-3
+2026-12-08T07:36:50.439Z precheck 3 counted=0 consecutive-zero=3
+2026-12-08T07:37:00.751Z runner-tree n=2 phase=precheck-4
+2026-12-08T07:37:00.904Z precheck 4 counted=0 consecutive-zero=4
+2026-12-08T07:37:11.172Z runner-tree n=2 phase=precheck-5
+2026-12-08T07:37:11.326Z precheck 5 counted=0 consecutive-zero=5
+2026-12-08T07:37:21.605Z runner-tree n=2 phase=precheck-6
+2026-12-08T07:37:21.777Z precheck 6 counted=0 consecutive-zero=6
+2026-12-08T07:37:22.641Z ports free phase=before-steps ports=4494
+2026-12-08T07:37:23.038Z step demo-v0.34.0 start: [<wt>/demo34-app] pwsh -NoProfile -File "<wt>\demo34-tool\docs\demo\v0.34.0\scripts\run-v0.34.0.ps1" -Shots "<wt>\demo34-formal\shots" -Port 4494
+2026-12-08T07:37:33.395Z runner-tree n=5 phase=run-demo-v0.34.0
+2026-12-08T07:37:43.976Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:37:54.460Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:38:04.910Z runner-tree n=18 phase=run-demo-v0.34.0
+2026-12-08T07:38:15.366Z runner-tree n=18 phase=run-demo-v0.34.0
+2026-12-08T07:38:25.820Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:38:36.270Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:38:46.695Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:38:57.095Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:39:07.565Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:39:17.975Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:39:28.412Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:39:38.820Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:39:49.288Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:39:59.733Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:40:10.148Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:40:20.538Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:40:30.978Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:40:41.389Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:40:51.768Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:41:02.191Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:41:12.614Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:41:23.040Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:41:33.442Z runner-tree n=14 phase=run-demo-v0.34.0
+2026-12-08T07:41:39.475Z runner-tree n=2 phase=after-demo-v0.34.0
+2026-12-08T07:41:39.630Z step demo-v0.34.0 exit=0 counted-after=0
+2026-12-08T07:41:39.790Z runner done head=bdf95786b96cf5ede26dfe7d5bed653006f9e995 status=[]
+2026-12-08T07:41:39.971Z gate snapshot exit=0 gate-snapshot done snapshots=6 rows=30 errors=0 timedOut=false exit=0

@@ -1,6 +1,6 @@
 # v0.34.0 Demo 计划
 
-> **状态：计划（未运行）。** 窗口、端口与窗口 SHA 待 TL 批准；开窗前核对三项（取包、双端口快照、`-SkipCapture`）与替身 / 模板 25 回执已有的部分见“开窗前证据”。实跑后另开 PR 补 `run-through.md`，并替换本状态行。发布候选见 [v0.34.0 发布说明](../../release/v0.34.0-release-notes.md)（候选 PR #765，RC 修订 D1030）。
+> **状态：已实跑（第三次窗口通过）。** 窗口 SHA `bdf95786b96cf5ede26dfe7d5bed653006f9e995`、端口 4494；全量浏览器干跑与正式 slot-run 均 exit 0，各 50 张。前两次窗口（`c7e0dfd`、`cdd25f4`）的干跑在场景 21 失败并按规则停手。实跑记录、命令、回执与偏差见 [run-through.md](run-through.md)，截图在 `shots/`，日志与哈希在 `logs/`、`evidence-sha256.txt`。下面是实跑前的计划，保留作对照。发布候选见 [v0.34.0 发布说明](../../release/v0.34.0-release-notes.md)（候选 PR #765，RC 修订 D1030）。
 
 ## 规则（沿用 v0.33.0，加上 D1019、D1022）
 

@@ -1,0 +1,4 @@
+snapshot	takenAt	kind	pid	ppid	depth	name	created	cpuSeconds	exe	cwd	cmdline	port	localAddress	note
+1	2026-12-07T23:30:46.6958797-08:00	none												no node process
+1	2026-12-07T23:30:46.6958797-08:00	listen	none									4494		
+1	2026-12-07T23:30:46.6958797-08:00	listen	none									4173		

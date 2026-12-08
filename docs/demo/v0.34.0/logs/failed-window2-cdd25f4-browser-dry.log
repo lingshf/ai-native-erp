@@ -1,0 +1,33 @@
+dry-run start 2026-12-07T23:15:43
+day=2026-12-08 start=2026-12-07 23:15:44 -08:00
+web-dist: ok <wt>\demo34-app\packages\web\dist\index.html dist-index=2026-12-08T07:15:28.9863265Z head-commit=2026-12-08T07:05:06.0000000Z
+demo-account=erp-demo-f51d4eb2-bfa6-40fc-be81-0f29edaf8347 (under TEMP)
+prepared <temp>\erp-demo-f51d4eb2-bfa6-40fc-be81-0f29edaf8347\demo.sqlite 2026
+ready port=4494 pid=12452 at=23:15:53
+ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+posted AP AP-STOCK34
+posted AR AR-STOCK34
+saved order PO-DEMO34
+saved quote QT-DEMO34
+file:///<wt>/demo34-app/docs/demo/v0.34.0/scripts/capture-v0.34.0.mjs:792
+    const answer = await answerText(page);
+                   ^
+
+ReferenceError: Cannot access 'answerText' before initialization
+    at check (file:///<wt>/demo34-app/docs/demo/v0.34.0/scripts/capture-v0.34.0.mjs:792:20)
+    at async shootInterpretation (file:///<wt>/demo34-app/docs/demo/v0.34.0/scripts/capture-v0.34.0.mjs:797:3)
+    at async orderInterpret (file:///<wt>/demo34-app/docs/demo/v0.34.0/scripts/capture-v0.34.0.mjs:810:3)
+    at async inPage (file:///<wt>/demo34-app/docs/demo/v0.34.0/scripts/capture-v0.34.0.mjs:184:7)
+    at async file:///<wt>/demo34-app/docs/demo/v0.34.0/scripts/capture-v0.34.0.mjs:159:5
+
+Node.js v26.13.0
+account receipt: 8 files -> <wt>\demo34-evidence\account-receipt.txt
+demo-account removed (try 1)
+port 4494 released
+Exception: <wt>\demo34-app\docs\demo\v0.34.0\scripts\run-v0.34.0.ps1:61
+Line |
+  61 |      if ($LASTEXITCODE) { throw "capture failed, exit $LASTEXITCODE" }
+     |                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | capture failed, exit 1

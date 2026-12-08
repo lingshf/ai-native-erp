@@ -1,0 +1,13 @@
+fetch-deps: worktree=<wt>\demo34-tool head=bdf95786b96cf5ede26dfe7d5bed653006f9e995
+fetch-deps: manifest ok: commit=bdf95786b96cf5ede26dfe7d5bed653006f9e995 lockSha256=043a1759fd0b3ac2458b327dea30d0c4c67f860d909a41e7a22f07800824d7f8 platform=win32 arch=x64 abi=147 archiveSha256=c28fad001a2719596e318a93f0d6a3b0448b048f930862a695f22b447d6d70e2
+fetch-deps: manifest run=48010576765 event=workflow_dispatch toolCommit=bdf95786b96cf5ede26dfe7d5bed653006f9e995 files=11342 bytes=173275665
+fetch-deps: excluded non-ASCII paths (D682): 1
+fetch-deps:   node_modules/@fastify/send/test/fixtures/snow ☃
+fetch-deps: members ok: 12605
+fetch-deps: moved node_modules and packages/web/dist into <wt>\demo34-tool
+fetch-deps: link node_modules/@erp/core -> <wt>\demo34-tool\packages\core
+fetch-deps: link node_modules/@erp/infra -> <wt>\demo34-tool\packages\infra
+fetch-deps: link node_modules/@erp/web -> <wt>\demo34-tool\packages\web
+fetch-deps: git status --porcelain empty, HEAD unchanged
+fetch-deps: better-sqlite3 loaded from <wt>\demo34-tool\node_modules\better-sqlite3\lib\index.js, in-memory sqlite 3.53.4
+fetch-deps: PASS exit=0
