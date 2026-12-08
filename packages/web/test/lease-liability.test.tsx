@@ -3,7 +3,12 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calculateLeaseLiability } from "@erp/core/contracts/lease-liability";
-import { fa14Contrasts, fa14LeaseLiability as fa14, fa14Widest } from "@erp/core/textbook";
+import {
+  fa14Contrasts,
+  fa14LeaseLiability as fa14,
+  fa14Widest,
+  type LeaseLiabilityContrast,
+} from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { leaseLiabilityEn as en } from "../src/lease/lease-liability-labels-en.ts";
@@ -33,7 +38,7 @@ afterEach(() => {
 });
 
 /** Every table and summary, cell by cell. */
-async function expectPage(t: Text, language: "zh" | "en", contrast: typeof fa14) {
+async function expectPage(t: Text, language: "zh" | "en", contrast: LeaseLiabilityContrast) {
   const page = expectedPage(t, language, contrast);
   expect(rows(await journalTable(t))).toEqual(page.journal);
   const schedule = table(t, "scheduleTable");
