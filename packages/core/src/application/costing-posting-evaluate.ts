@@ -44,6 +44,16 @@ const invalid = (issues: readonly CostingPostingIssue[]): CostingInvalid => ({
   issues,
 });
 
+/** MA-15's own field rules, pure: callers run it before anything normalizes or hashes the inputs. */
+export function costingInputsInvalid(
+  inputs: CostingPostingRequest["inputs"],
+): CostingInvalid | undefined {
+  const issues = jobCostingIssues(inputs);
+  return issues.length
+    ? invalid(issues.map((issue) => ({ path: "inputs" as const, ...issue })))
+    : undefined;
+}
+
 /** MA-15's field problems first (nothing else can be judged without figures), then every other one. */
 export async function evaluateCostingPosting(
   repo: MasterDataRepository,
@@ -51,9 +61,8 @@ export async function evaluateCostingPosting(
   request: Pick<CostingPostingRequest, "inputs" | "accounts">,
 ): Promise<CostingEvaluation | CostingInvalid> {
   const company = await requiredCostingCompany(repo, companyCode);
-  const inputIssues = jobCostingIssues(request.inputs);
-  if (inputIssues.length)
-    return invalid(inputIssues.map((issue) => ({ path: "inputs" as const, ...issue })));
+  const inputsInvalid = costingInputsInvalid(request.inputs);
+  if (inputsInvalid) return inputsInvalid;
   const exact = jobCostingExact(request.inputs);
   const planned = costingLines(exact);
   const codes = [...new Set(costingRoles.map((role) => request.accounts[role]))];

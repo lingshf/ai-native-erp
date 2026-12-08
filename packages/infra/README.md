@@ -67,6 +67,7 @@ the older snapshot the same way. Roll back in this order:
    standalone DELETE-mode file.
 4. With the previous release, run `verify`, then `restore <db> <snapshot>`, then
    start that release.
+
 If a process dies between exclusive file creation and persisting the application
 marker, the remaining zero-byte/unmarked file is intentionally refused even by
 `migrate()`. There is no automatic adoption/deletion or unsafe recovery; the

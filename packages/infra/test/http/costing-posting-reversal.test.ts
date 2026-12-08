@@ -170,4 +170,22 @@ describe("GL-COST-01 period, amount and currency rules (AC2)", () => {
       expect(JSON.stringify(shown)).toContain('{"path":"company","code":"currency_scale"}');
     });
   });
+
+  it("refuses an MA-15 field error before any key is derived, in preview and confirm", async () => {
+    const bad = costingRequest({ inputs: { ...request.inputs, actualOverhead: "abc" } });
+    const counts = await steps.counts();
+    await overApi(env, async (call) => {
+      const http = costingHttp(call, "A");
+      const shown = await http.preview(bad);
+      expect(shown).toEqual({
+        status: "invalid",
+        issues: [{ path: "inputs", field: "actualOverhead", code: "invalid_decimal" }],
+      });
+      expectFxError(await call("POST", http.url, { ...bad, fingerprint: "0".repeat(64) }), 400, {
+        reason: "invalid_decimal",
+        path: "inputs",
+      });
+    });
+    expect(await steps.counts()).toEqual(counts);
+  });
 });

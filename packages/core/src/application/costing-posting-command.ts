@@ -11,7 +11,11 @@ import {
   costingPostingConfirmSchema,
   costingPostingRequestSchema,
 } from "@erp/core/contracts/costing-posting-schema";
-import { type CostingEvaluation, evaluateCostingPosting } from "./costing-posting-evaluate.ts";
+import {
+  type CostingEvaluation,
+  costingInputsInvalid,
+  evaluateCostingPosting,
+} from "./costing-posting-evaluate.ts";
 import {
   costingCommandKey,
   costingIds,
@@ -97,6 +101,8 @@ export async function previewPosting(
   request: CostingPostingRequest,
 ): Promise<CostingPostingPreviewResult> {
   checkedShape(costingPostingRequestSchema, request);
+  const inputsInvalid = costingInputsInvalid(request.inputs);
+  if (inputsInvalid) return inputsInvalid;
   const command = postingCommand(ctx, company, request);
   const planned = await planPosting(ctx, company, command);
   if (!("preview" in planned)) return planned;
@@ -122,6 +128,9 @@ export async function confirmPosting(
 ): Promise<CostingConfirmOutcome> {
   checkedShape(costingPostingConfirmSchema, confirm);
   const { fingerprint, ...request } = confirm;
+  // A valid request alone has a command key; past that, committed facts come before mutable state.
+  const inputsInvalid = costingInputsInvalid(request.inputs);
+  if (inputsInvalid) return inputsInvalid;
   const command = postingCommand(ctx, company, request);
   const run = await committedRun(ctx, company, command);
   if (run) return committedOutcome(run, command.commandKey);
