@@ -1057,3 +1057,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1025 | 表 | FAMA-28 FA-11 所得税费用与递延所得税设计：新页面 `/deferred-tax`（“总账与结账”组、利润分… | [design/tasks/FAMA-28-deferred-income-tax.md:269](tasks/FAMA-28-deferred-income-tax.md) |
 | D1026 | 表 | AI-19 设计：范围 `{ kind: "tradeOrderList", party?, side?, from?,`… | [design/tasks/S48.md:72](tasks/S48.md) |
 | D1027 | 表 | S48 并行与首屏规则：不加迁移的项都可与 Demo 并行（D1022 ③），并行不取消 D480 的本机安静时段，窗口… | [design/tasks/S48.md:73](tasks/S48.md) |
+| D1028 | 表 | v0.34.0 Demo 不补 MA-14 截图场景：MA-14 转移定价（#761）无截图场景，下个 Demo 补，在… | [design/tasks/S47.md:48](tasks/S47.md) |
