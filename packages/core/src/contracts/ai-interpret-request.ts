@@ -56,6 +56,7 @@ const tradeOrderListScopeSchema = z
 // `limit`).
 // AI-19 (D1026) holds `tradeOrderList` to the order list's own filter rules.
 // FAMA-28 (D1025) swaps `deferredTax`.
+// AI-21 (D1038) holds `tradeInvoice` to a v4 UUID; the scope also takes it only in lower case.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -85,6 +86,7 @@ const strictScopes = [
   tradeInvoiceListScopeSchema,
   tradeOrderListScopeSchema,
   z.strictObject({ kind: z.literal("deferredTax"), inputs: deferredTaxInputSchema }),
+  z.strictObject({ kind: z.literal("tradeInvoice"), documentId: z.uuidv4() }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

@@ -8,6 +8,21 @@ export const ageingBuckets = [
   "overdue91Plus",
 ] as const;
 export type AgeingBucket = (typeof ageingBuckets)[number];
+const DAY_MS = 86_400_000;
+/**
+ * AI-21 (D1038): days past `dueDate` on business day `day` while the item is open (0 up to and on
+ * the due date); null for a settled or cancelled item. Same day count as the report projection's
+ * `julianday(day) − julianday(due_date)`.
+ */
+export function overdueDays(
+  dueDate: string,
+  day: string,
+  status: OpenItem["status"],
+): number | null {
+  if (status !== "open") return null;
+  const days = (Date.parse(`${day}T00:00:00Z`) - Date.parse(`${dueDate}T00:00:00Z`)) / DAY_MS;
+  return Math.max(0, days);
+}
 export interface TradeReportScope {
   readonly month?: string;
   readonly side?: TradeSide;

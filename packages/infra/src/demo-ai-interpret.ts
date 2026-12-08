@@ -26,6 +26,7 @@ import { demoProfitAppropriation } from "./demo-ai-profit-appropriation.ts";
 import { demoInvestmentCenter } from "./demo-ai-investment-center.ts";
 import { demoTransferPricing } from "./demo-ai-transfer-pricing.ts";
 import { demoDeferredTax } from "./demo-ai-deferred-tax.ts";
+import { demoTradeInvoice } from "./demo-ai-trade-invoice.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
 import { demoSegment } from "./demo-ai-segment.ts";
@@ -96,6 +97,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "investmentCenter") return demoInvestmentCenter(context);
   if (context.scope === "transferPricing") return demoTransferPricing(context);
   if (context.scope === "deferredTax") return demoDeferredTax(context);
+  if (context.scope === "tradeInvoice") return demoTradeInvoice(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (
     (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoInsight

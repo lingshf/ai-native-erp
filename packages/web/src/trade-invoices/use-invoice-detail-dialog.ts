@@ -19,7 +19,8 @@ export function useInvoiceDetailDialog(close: () => void) {
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     if (event.key === "Escape") {
       event.preventDefault();
-      close();
+      // AI-21: Esc inside the ✦ panel (interpret-panel.tsx) closes only the panel.
+      if (!(event.target as Element).closest(".ai-interpret")) close();
     }
     if (event.key !== "Tab") return;
     const nodes = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(focusable));

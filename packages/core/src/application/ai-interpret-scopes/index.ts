@@ -38,6 +38,7 @@ import type {
   TradeOrderListContext,
   TradeQuoteListContext,
   DeferredTaxContext,
+  TradeInvoiceContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -95,7 +96,8 @@ export type AiInterpretScope =
       readonly invoicing?: "none" | "partial" | "full" | undefined;
     }
   | { readonly kind: "tradeQuoteList" }
-  | { readonly kind: "deferredTax"; readonly inputs: unknown };
+  | { readonly kind: "deferredTax"; readonly inputs: unknown }
+  | { readonly kind: "tradeInvoice"; readonly documentId: string };
 /** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
 export interface InterpretClock {
   now(): string;
@@ -150,7 +152,8 @@ export type AiInterpretContext =
   | TradeInvoiceListContext
   | TradeOrderListContext
   | TradeQuoteListContext
-  | DeferredTaxContext;
+  | DeferredTaxContext
+  | TradeInvoiceContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

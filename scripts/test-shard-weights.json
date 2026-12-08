@@ -502,5 +502,12 @@
   "packages/infra/test/http/ai-interpret-trade-quote-list-limits.test.ts": 2729,
   "packages/infra/test/http/ai-interpret-trade-quote-list.test.ts": 2254,
   "packages/infra/test/http/trade-quote-list-interpret-gui.slow.test.ts": 8185,
-  "packages/web/test/trade-quote-list-interpret.test.tsx": 1915
+  "packages/web/test/trade-quote-list-interpret.test.tsx": 1915,
+  "packages/core/test/application/ai-interpret-trade-invoice.test.ts": 40,
+  "packages/infra/test/trade-invoice-overdue-days.test.ts": 600,
+  "packages/infra/test/demo-ai-trade-invoice.test.ts": 40,
+  "packages/infra/test/http/ai-interpret-trade-invoice.test.ts": 2500,
+  "packages/infra/test/http/ai-interpret-trade-invoice-privacy.test.ts": 1500,
+  "packages/infra/test/http/trade-invoice-interpret-gui.slow.test.ts": 20000,
+  "packages/web/test/trade-invoice-interpret.test.tsx": 2500
 }
