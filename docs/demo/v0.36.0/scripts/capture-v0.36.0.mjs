@@ -1000,7 +1000,7 @@ function ma15JobCosting(args) {
     const text = await section.innerText();
     must(/(少分配|Under-applied)/u.test(text) && /(?<![\d.,])2,000\.00(?![\d.,])/u.test(text), `${tag} MA-15 difference section does not show the under-applied 2,000.00: ${text}`);
   };
-  const answerFigure = /少分配 (?<![\d.,])2,?000(?:\.00)? ?元|(?<![\d.,])2,?000(?:\.00)? is under-applied/u;
+  const answerFigure = /少分配 ?(?<![\d.,])2,?000(?:\.00)? ?元|under-applied (?<![\d.,])2,?000(?:\.00)?(?!\d|[.,]\d) is debited/u;
   return calculatorInterpret(args, { id: "MA-15", table: L.ma15Results, figure: /182,500\.00/u, explain: L.explainMa15, name: "27-ma15-job-costing", answerFigure, also: difference });
 }
 // MA-14 (FAMA-27): the acceptable range 38.00 to 50.00 must also be on screen (the D1028 gap), and the answer quotes both bounds.
@@ -1151,7 +1151,7 @@ function journalSection(id, label, figure) {
 
 // FA-12 (FAMA-30, shipped in v0.35.0, Demo deferred by D1045): the investment carrying amount rolls forward to 4,110,000.00 and the answer quotes it unformatted.
 function fa12EquityMethod(args) {
-  return calculatorInterpret(args, { id: "FA-12", table: L.fa12Roll, figure: /4,110,000\.00/u, explain: L.explainFa12, name: "32-fa12-equity-method", answerFigure: /(?<![\d.,])4,?110,?000(?:\.00)?(?![\d.,])/u, also: journalSection("equity-method-journal", "FA-12", /4,110,000\.00|3,600,000\.00|600,000\.00/u) });
+  return calculatorInterpret(args, { id: "FA-12", table: L.fa12Roll, figure: /4,110,000\.00/u, explain: L.explainFa12, name: "32-fa12-equity-method", answerFigure: /(?<![\d.,])4,?110,?000(?:\.00)?(?!\d|[.,]\d)/u, also: journalSection("equity-method-journal", "FA-12", /4,110,000\.00|3,600,000\.00|600,000\.00/u) });
 }
 
 // FA-13 (FAMA-31): the worksheet moves the parent's cost method to the equity method; the consolidated net income 4,380,000.00 sits in the income section and the answer quotes it.
@@ -1161,13 +1161,14 @@ function fa13Consolidation(args) {
     await mustBeOnScreen(page, section, `${tag} FA-13 consolidated income section`);
     must(/4,380,000\.00/u.test(await section.innerText()), `${tag} FA-13 income section does not show the consolidated net income 4,380,000.00`);
     await journalSection("consolidation-journal", "FA-13", /\d,\d{3}(?:,\d{3})*\.\d\d/u)(page, _combo, tag);
+    must((await page.locator('section[aria-labelledby="consolidation-journal"] tbody').count()) === 6, `${tag} FA-13 journal preview does not show all six entries`);
   };
-  return calculatorInterpret(args, { id: "FA-13", table: L.fa13Methods, figure: /\d,\d{3}(?:,\d{3})*\.\d\d/u, explain: L.explainFa13, name: "33-fa13-consolidation", answerFigure: /(?<![\d.,])4,?380,?000(?:\.00)?(?![\d.,])/u, also: income });
+  return calculatorInterpret(args, { id: "FA-13", table: L.fa13Methods, figure: /\d,\d{3}(?:,\d{3})*\.\d\d/u, explain: L.explainFa13, name: "33-fa13-consolidation", answerFigure: /(?<![\d.,])4,?380,?000(?:\.00)?(?!\d|[.,]\d)/u, also: income });
 }
 
 // FA-14 (FAMA-32): the lease liability 432,947.67 opens the schedule; the answer quotes it unformatted.
 function fa14LeaseLiability(args) {
-  return calculatorInterpret(args, { id: "FA-14", table: L.fa14Schedule, figure: /432,947\.67/u, explain: L.explainFa14, name: "34-fa14-lease-liability", answerFigure: /(?<![\d.,])432,?947(?:\.67)?(?![\d.,])/u, also: journalSection("lease-liability-journal", "FA-14", /432,947\.67|442,947\.67/u) });
+  return calculatorInterpret(args, { id: "FA-14", table: L.fa14Schedule, figure: /432,947\.67/u, explain: L.explainFa14, name: "34-fa14-lease-liability", answerFigure: /(?<![\d.,])432,?947(?:\.67)?(?!\d|[.,]\d)/u, also: journalSection("lease-liability-journal", "FA-14", /432,947\.67|442,947\.67/u) });
 }
 
 /** Opens "New posting", fills in the MA-15 sample, a batch number of this run, the date and the six accounts, then previews. */
@@ -1199,7 +1200,7 @@ async function costingPreview({ page, combo, tag }) {
   await preview.getByRole("button", { name: new RegExp(L.interpret[combo.lang], "u") }).click();
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
-  const answerFigure = /少分配 (?<![\d.,])2,?000(?:\.00)? ?元|(?<![\d.,])2,?000(?:\.00)? is under-applied/u;
+  const answerFigure = /少分配 ?(?<![\d.,])2,?000(?:\.00)? ?元|under-applied (?<![\d.,])2,?000(?:\.00)?(?!\d|[.,]\d) is debited/u;
   const quoted = async () => {
     await shown();
     const now = await answerText(page);
@@ -1220,6 +1221,16 @@ async function costingPostReverse({ page, combo, tag }) {
   await page.getByText(L.costPosted[combo.lang], { exact: false }).first().waitFor();
   const journals = page.locator('section[aria-labelledby="costing-journals"]');
   must((await journals.locator("dd a").count()) === 1, `${tag} the posted run does not show exactly the posting journal`);
+  const runUrl = page.url();
+  const journalHref = await journals.locator("dd a").first().getAttribute("href");
+  await page.goto(`${base}/#/costing-postings?company=DEFAULT`);
+  const row = page.getByRole("row").filter({ hasText: costBatch(tag) });
+  await row.waitFor();
+  must(await row.getByText(L.costPosted[combo.lang], { exact: false }).count() >= 1, `${tag} the run list does not show ${costBatch(tag)} as posted`);
+  await page.goto(new URL(journalHref, runUrl).href);
+  await page.getByText(costBatch(tag), { exact: false }).first().waitFor();
+  await page.goto(runUrl);
+  await heading.waitFor();
   await page.getByRole("button", { name: L.costReverse[combo.lang], exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.waitFor();

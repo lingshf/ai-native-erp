@@ -58,6 +58,16 @@ test("a withheld identifier in the answer fails the run", () => {
   }
 });
 
+test("a consolidation journal preview with fewer than six entries fails scene 33", () => {
+  const { result, dir } = run({ ERP_FAKE_FIVEENTRIES: "1", ERP_CAPTURE_SCENES: "fa13Consolidation" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /FA-13 journal preview does not show all six entries/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("an answer carrying only the adjusted figure fails scene 27", () => {
   const { result, dir } = run({ ERP_FAKE_BADFIGURE: "1", ERP_CAPTURE_SCENES: "ma15JobCosting" });
   try {

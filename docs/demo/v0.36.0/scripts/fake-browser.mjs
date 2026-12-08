@@ -18,7 +18,11 @@ const ANSWER = [
   `共 ${COUNTS.lists} 张订单，按方向与币种 ${COUNTS.lists} orders under the current filter`,
   `共 ${COUNTS.lists} 张报价，按币种 (statuses are dated by it), ${COUNTS.lists} quotes by currency`,
   `这张采购发票价税合计 1,000.00 元，还欠 1,000.00；到期日 2026-02-14，尚未逾期。 This purchase invoice totals 1,000.00 gross with 1,000.00 still open; it is due on 2026-02-14 and not overdue yet.`,
-  "4110000.00 4380000.00 432947.67 19.54 252500.00 少分配 2000.00 元 2000.00 is under-applied, adjusted to 102000.00 38.00 50.00",
+  "期末账面价值 4110000.00 元。 The investment carrying amount ends at 4110000.00.",
+  "合并净利润 4380000.00 元，归属母公司 4080000.00 元。 Consolidated net income 4380000.00, of which the parent holds 4080000.00.",
+  "租赁负债 432947.67 元。 The lease liability is 432947.67.",
+  "少分配 2000.00 元一并借记销售成本，调整后 102000.00 元。 The cost of goods sold is 80000.00 and the under-applied 2000.00 is debited with it, adjusted to 102000.00.",
+  "19.54 252500.00 38.00 50.00",
 ].join(" ");
 // The numbers scenes 02-20 look for in the page text are taken from the capture script itself, so the fake page always carries them.
 const scriptNumbers = [...readFileSync(new URL("./capture-v0.36.0.mjs", import.meta.url), "utf8").matchAll(/-?\d+(?:,\d{3})*\\?\.\d+/gu)].map((match) => match[0].replace("\\", ""));
@@ -92,6 +96,7 @@ class Loc {
     if (/text\(\/正在加载/u.test(d)) return 0;
     if (/aside\.teaching-tip/u.test(d)) return this.page.teachingOff ? 0 : COUNTS.other;
     if (/xpath=ancestor::td/u.test(d)) return 1;
+    if (/consolidation-journal"\] tbody\)$/u.test(d)) return process.env.ERP_FAKE_FIVEENTRIES ? 5 : 6;
     if (/costing-journals[^>]*>css\(dd a\)/u.test(d)) return this.page.reversed ? 2 : 1;
     if (/role\(table,(凭证行|Journal lines)\)>css\(tbody tr\)/u.test(d)) return 3;
     if (/tinv-list-scroll\)>css\(tbody tr button\)/u.test(d)) return COUNTS.invoiceOpeners;
@@ -154,6 +159,9 @@ class Page extends Loc {
     this.size = size;
   }
   setDefaultTimeout() {}
+  url() {
+    return "http://127.0.0.1:4391/#/costing-postings/run-1?company=DEFAULT";
+  }
   async goto(url) {
     this.log.push(`goto ${url}`);
   }
