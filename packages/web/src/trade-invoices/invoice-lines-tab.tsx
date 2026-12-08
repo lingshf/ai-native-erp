@@ -1,6 +1,6 @@
 import { FastTab } from "../ui/components/index.tsx";
 import type { Draft, T } from "./invoice-model.ts";
-import { lineFields, MAX_INVOICE_LINES, type LineField } from "./invoice-entry-commands.ts";
+import { lineFields, MAX_INVOICE_LINES, type LineField } from "./invoice-draft-commands.ts";
 import { fieldId } from "./inventory-rejection.ts";
 
 const ADD_LINE_SHORTCUT = "Alt+Shift+N";

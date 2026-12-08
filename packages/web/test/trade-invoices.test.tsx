@@ -435,6 +435,39 @@ describe("trade invoices", () => {
     fireEvent.click(add);
     expect(screen.getByLabelText(`${t("tinv.product")} L2`)).toBeTruthy();
   });
+
+  it("numbers an added line past the ids still in use and keeps the draft when discard is cancelled", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockImplementation(async (path) => {
+        const url = String(path);
+        if (url.startsWith("/api/v1/companies"))
+          return response({ items: [company], nextCursor: null });
+        if (url.startsWith("/api/v1/trade/invoices?"))
+          return response({ items: [], nextCursor: null });
+        return response({}, 404);
+      }),
+    );
+    render(<App />);
+    const party = await screen.findByLabelText<HTMLInputElement>(t("tinv.party"));
+    const add = screen.getByRole("button", { name: t("tinv.addLine") });
+    fireEvent.click(add);
+    fireEvent.click(screen.getByRole("button", { name: `${t("tinv.removeLine")} L1` }));
+    fireEvent.click(add);
+    expect(screen.getByLabelText(`${t("tinv.product")} L3`)).toBeTruthy();
+    expect(screen.queryByLabelText(`${t("tinv.product")} L1`)).toBeNull();
+
+    fireEvent.change(party, { target: { value: "V1" } });
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    try {
+      fireEvent.click(screen.getByRole("button", { name: t("tinv.discard") }));
+      expect(confirm).toHaveBeenCalledWith(t("tinv.discardConfirm"));
+      expect(party.value).toBe("V1");
+      expect(screen.getByLabelText(`${t("tinv.product")} L3`)).toBeTruthy();
+    } finally {
+      confirm.mockRestore();
+    }
+  });
 });
 
 describe("trade invoices from an order (TINV-01)", () => {
