@@ -1,4 +1,4 @@
-// FAMA-12 (D903, D905): the MA-5 step of textbook-walkthrough-gui.slow.test.ts. The sample opens
+// FAMA-12 (D903, D905): the MA-5 step of textbook-walkthrough-ma-gui.slow.test.ts. The sample opens
 // from the companies page's list, prefilled from the deep link; both tables show the hand-calculated
 // figures and the ✦ answer quotes them. Nothing is calculated on the server and nothing is written.
 import assert from "node:assert/strict";

@@ -1,4 +1,4 @@
-// FAMA-15 (D923): the MA-7 step of textbook-walkthrough-gui.slow.test.ts. The sample opens from
+// FAMA-15 (D923): the MA-7 step of textbook-walkthrough-ma-gui.slow.test.ts. The sample opens from
 // the companies page's list, prefilled from the deep link; both result tables show the
 // hand-calculated figures and the ✦ answer quotes them. Nothing is written.
 import assert from "node:assert/strict";

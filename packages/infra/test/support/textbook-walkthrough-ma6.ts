@@ -1,4 +1,4 @@
-// FAMA-13 (D904): the MA-6 step of textbook-walkthrough-gui.slow.test.ts. The sample opens from
+// FAMA-13 (D904): the MA-6 step of textbook-walkthrough-ma-gui.slow.test.ts. The sample opens from
 // the companies page's list, prefilled from the deep link; the measures and the yearly table show
 // the hand-calculated figures and the ✦ answer quotes them. Nothing is written.
 import assert from "node:assert/strict";

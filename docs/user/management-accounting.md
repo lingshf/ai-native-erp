@@ -19,7 +19,7 @@ S39（FAMA-12）新增，同在“只读报表”组。**只在浏览器里计�
 - **制造费用差异表**：标准工时 = 实际产量 × 单位标准工时；固定费用率 = 固定预算 ÷（预算产量 × 单位标准工时）。变动制造费用耗费差异、效率差异，固定制造费用耗费（预算）差异、产量差异；四项之和即“合计（实际 − 已分配）”。产量差异只说明产能利用，不是多花钱。
 - **AI**：“✦ 让 AI 解读这些差异”（范围 `flexibleBudget`）只发 14 项输入；服务端用同一核心函数重算两张表交给 AI，请求里夹带结果字段返回 400。
 - 样例数字（MA-5）：营业利润实际 19,310.00、弹性 24,000.00、静态 31,200.00，弹性预算差异 −4,690.00、销量差异 −7,200.00，均不利；制造费用合计差异 2,920.00 不利（耗费 260、效率 160、固定耗费 500、产量 2,000）。
-- 来源：`core/src/contracts/flexible-budget.ts`；`core/src/textbook/ma5-flexible-budget.ts`；`infra/test/scenarios/textbook/ma5-flexible-budget.test.ts`；`infra/test/http/ai-interpret-ma-s39.test.ts`；`web/test/flexible-budget.test.tsx`；`textbook-walkthrough-gui.slow.test.ts`（“management accounting with the mouse: MA-1 to MA-8”）。
+- 来源：`core/src/contracts/flexible-budget.ts`；`core/src/textbook/ma5-flexible-budget.ts`；`infra/test/scenarios/textbook/ma5-flexible-budget.test.ts`；`infra/test/http/ai-interpret-ma-s39.test.ts`；`web/test/flexible-budget.test.tsx`；`textbook-walkthrough-ma-gui.slow.test.ts`（“management accounting with the mouse: MA-1 to MA-8”）。
 
 ## 资本预算 `#/management/capital-budgeting`
 
@@ -32,7 +32,7 @@ S39（FAMA-13）新增，同在“只读报表”组，紧跟弹性预算。**�
 - **内含报酬率**：现金流量（−投资、各年金额，忽略 0）恰变号一次时，在 −99%～1,000% 内求根，可为负数；不变号、多次变号或根在区间外时不显示数字，只写原因（“现金流量没有由负转正，内含报酬率不适用”等）。
 - **AI**：“✦ 让 AI 解读这项投资”（范围 `capitalBudget`）只发三项输入；服务端用同一核心函数重算后交给 AI。超过 30 年返回“范围过大”，不截断（D912）；请求里夹带结果字段返回 400。
 - 样例数字（MA-6）：投资 100,000，折现率 10%，第 1–4 年各 30,000、第 5 年 40,000；净现值 19,932.82，现值指数 1.1993，静态回收期 3.33 年，折现回收期 4.20 年，内含报酬率 17.23%；折现率 20% 时净现值 −6,262.86。
-- 来源：`core/src/contracts/capital-budgeting.ts`；`core/src/textbook/ma6-capital-budgeting.ts`；`core/test/application/capital-budgeting.test.ts`；`infra/test/scenarios/textbook/ma6-capital-budgeting.test.ts`；`infra/test/http/ai-interpret-ma-s39.test.ts`；`web/test/capital-budgeting.test.tsx`；`textbook-walkthrough-gui.slow.test.ts`。
+- 来源：`core/src/contracts/capital-budgeting.ts`；`core/src/textbook/ma6-capital-budgeting.ts`；`core/test/application/capital-budgeting.test.ts`；`infra/test/scenarios/textbook/ma6-capital-budgeting.test.ts`；`infra/test/http/ai-interpret-ma-s39.test.ts`；`web/test/capital-budgeting.test.tsx`；`textbook-walkthrough-ma-gui.slow.test.ts`。
 
 ## 作业成本法 `#/management/activity-costing`
 
@@ -45,7 +45,7 @@ S40（FAMA-15）新增，同在“只读报表”组，紧跟资本预算。**�
 - **窄屏**：390 px 宽度下各表在自己的框内横向滚动，首列（产品或作业名称）固定可见。
 - **AI**：“✦ 让 AI 解读这组对照”（范围 `activityCosting`）只发两张输入表；服务端用同一核心函数重算后交给 AI。产品或作业超过 10 行返回“范围过大”，不截断；某张表为空、重名、动因量合计为 0 或动因量个数与产品数不符时返回 `invalid`、不调用 AI；请求里夹带结果字段返回 400。演示模式下产品多于 2 种时只点名被传统法低估、高估最多的各一种（按精确差额判定，差额显示为 0.00 也算，持平的不点名；无极值时引用首行示例，即只点名第一行产品），其余写“其余 N 种见页面表格”，回答不超过 1,200 字（D933 ⑦ ⑧）。
 - 样例数字（MA-7）：制造费用 100,000，分配率 生产准备 1,000.00、质量检验 200.00、机器运行 10.00，传统法 20.00/工时；A（标准款）单位成本 作业成本法 128.00、传统法 150.00，差额 −22.00（传统法高估）；B（定制款）360.00、250.00，差额 +110.00（传统法低估）。
-- 来源：`core/src/contracts/activity-costing.ts`；`core/src/textbook/ma7-activity-costing.ts`；`core/test/application/activity-costing.test.ts`；`infra/test/scenarios/textbook/ma7-activity-costing.test.ts`；`infra/test/http/ai-interpret-ma-s40.test.ts`；`web/test/activity-costing.test.tsx`；`textbook-walkthrough-gui.slow.test.ts`（“management accounting with the mouse: MA-1 to MA-8”）。
+- 来源：`core/src/contracts/activity-costing.ts`；`core/src/textbook/ma7-activity-costing.ts`；`core/test/application/activity-costing.test.ts`；`infra/test/scenarios/textbook/ma7-activity-costing.test.ts`；`infra/test/http/ai-interpret-ma-s40.test.ts`；`web/test/activity-costing.test.tsx`；`textbook-walkthrough-ma-gui.slow.test.ts`（“management accounting with the mouse: MA-1 to MA-8”）。
 
 ## 分步法（约当产量） `#/management/process-costing`
 
@@ -58,7 +58,7 @@ S41（FAMA-17）新增，同在“只读报表”组，紧跟作业成本法。*
 - **窄屏**：390 px 宽度下对照表在自己的框内横向滚动，首列（项目）固定可见。
 - **AI**：“✦ 让 AI 解读这张对照表”（范围 `processCosting`）只发九项输入；服务端用同一核心函数重算后交给 AI。三条整组规则不合规时返回 `invalid`、不调用 AI；字段越界或多余字段（含请求里夹带结果字段）返回 400。
 - 样例数字（MA-8）：加权平均法约当产量 1,200 / 1,020，单位成本 25.00 / 24.00 / 49.00，完工产品 44,100.00，月末在产品 10,380.00；先进先出法 1,000 / 920，26.00 / 25.00 / 51.00，完工产品 43,680.00，月末在产品 10,800.00；完工产品平均单位成本 49.00 / 48.53；差额 +420.00 / −420.00。
-- 来源：`core/src/contracts/process-costing.ts`；`core/src/textbook/ma8-process-costing.ts`；`core/test/application/process-costing.test.ts`；`infra/test/scenarios/textbook/ma8-process-costing.test.ts`；`infra/test/http/ai-interpret-ma-s41.test.ts`；`web/test/process-costing.test.tsx`；`textbook-walkthrough-gui.slow.test.ts`（“management accounting with the mouse: MA-1 to MA-8”）。
+- 来源：`core/src/contracts/process-costing.ts`；`core/src/textbook/ma8-process-costing.ts`；`core/test/application/process-costing.test.ts`；`infra/test/scenarios/textbook/ma8-process-costing.test.ts`；`infra/test/http/ai-interpret-ma-s41.test.ts`；`web/test/process-costing.test.tsx`；`textbook-walkthrough-ma-gui.slow.test.ts`（“management accounting with the mouse: MA-1 to MA-8”）。
 
 ## 特殊订单决策 `#/management/special-order`
 

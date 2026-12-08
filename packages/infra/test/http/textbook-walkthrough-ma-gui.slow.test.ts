@@ -1,11 +1,10 @@
-// FAMA-10 (D891, D892): the textbook samples in real Chrome over a demo-AI server: FA by keyboard
-// (zh, red), MA by mouse (en, green), ✦ without principles when teaching is off; nothing is written
-// (D859). Saving, the list and deep-link prefills: textbook-gui and companies-textbook-gui tests.
-import { join } from "node:path";
+// FAMA-10 (D891, D892): the management accounting textbook samples in real Chrome over a demo-AI
+// server, by mouse (en, green), and ✦ without principles when teaching is off; nothing is written
+// (D859). The FA samples: textbook-walkthrough-fa-gui. Saving, the list and deep-link prefills:
+// textbook-gui and companies-textbook-gui tests.
 import assert from "node:assert/strict";
-import { afterAll, beforeAll, onTestFinished, test, vi } from "vitest";
+import { test } from "vitest";
 import type { Page } from "playwright";
-import { MasterDataService } from "@erp/core/application";
 import {
   ma1Cvp,
   ma1Figures,
@@ -21,99 +20,25 @@ import { cvpEn, cvpZh } from "../../../web/src/management/cvp-labels.ts";
 import { segmentsEn } from "../../../web/src/management/segments-labels.ts";
 import { varianceEn } from "../../../web/src/management/variance-labels.ts";
 import { companyEn, companyZh } from "../../../web/src/ui/company-labels.ts";
-import type { Language } from "../../../web/src/ui/index.ts";
-import {
-  button,
-  type Phase,
-  runCase,
-  type Theme,
-  visible,
-} from "../support/business-events-gui.ts";
-import { migrateFile } from "../support/textbook-http.ts";
+import { button, runCase, visible } from "../support/business-events-gui.ts";
 import {
   expectTheme,
   figure,
-  generateSamples,
-  guardWrites,
-  type Hosts,
   type WriteGuard,
   interpretByMouse,
   money,
   teachingOn,
 } from "../support/textbook-walkthrough.ts";
-import {
-  draftFa1,
-  fillFa2,
-  interpretFa3,
-  interpretFa4,
-} from "../support/textbook-walkthrough-keys.ts";
 import * as samples from "../support/textbook-walkthrough-samples.ts";
-import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
-import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
-import { createMasterDataStore } from "../../src/storage/master-data.ts";
+import { MONTH, walkthroughSuite } from "../support/textbook-walkthrough-suite.ts";
 
-const phase: Phase = (name, started) => guiPhase("walkthrough", name, started);
-const log = diagnostics("walkthrough");
-const harness = guiHarness(phase, log);
-const servers: Server[] = [];
-const MONTH = "2026-01";
-let filename = "";
-let address = "";
-let hosts: Hosts;
-
-const options = (name: string, language: Language, theme: Theme) =>
-  ({ launching: harness.launching, phase, log, name, language, theme }) as const;
-
-beforeAll(async () => {
-  const started = performance.now();
-  filename = join(harness.directory, "walkthrough.sqlite");
-  await migrateFile(filename);
-  const store = createMasterDataStore({ filename });
-  try {
-    await new MasterDataService(store).initialize(2026);
-  } finally {
-    await store.close();
-  }
-  vi.stubEnv("AI_PROVIDER", "demo");
-  address = await (await serveFile(harness.webRoot, servers, filename)).listen();
-  hosts = await generateSamples(options("walkthrough-generate", "zh", "red"), address, filename);
-  phase("database", started);
-}, 60_000);
-afterAll(async () => {
-  vi.unstubAllEnvs();
-  await closeAll(undefined, servers);
-});
-
-/** A write guard closed when the test ends. */
-function guard() {
-  const writes = guardWrites(filename);
-  onTestFinished(writes.close);
-  return writes;
-}
-
-test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6, FA-7, FA-8, FA-9, FA-10, FA-2 (zh, red)", async () => {
-  await runCase(options("walkthrough-fa", "zh", "red"), async (page, t) => {
-    const writes = guard();
-    await teachingOn(page, "zh", "red");
-    page.on("dialog", (dialog) => void dialog.accept());
-    const fa1 = hosts["FA-1"];
-    await draftFa1(page, t, writes, `${address}/#/journals?company=${fa1}`);
-    await expectTheme(page, "red");
-    await interpretFa3(page, writes, { address, host: hosts["FA-3"], month: MONTH });
-    await interpretFa4(page, writes, { address, host: fa1, month: MONTH });
-    await samples.walkFa5(page, writes, { address, host: hosts["FA-2"], month: MONTH });
-    await samples.walkFa6(page, writes, { address, host: hosts["FA-2"] });
-    await samples.walkFa7(page, writes, { address, host: hosts["FA-2"] });
-    await samples.walkFa8(page, writes, { address, host: hosts["FA-2"] });
-    await samples.walkFa9(page, writes, { address, host: hosts["FA-2"] });
-    await samples.walkFa10(page, writes, { address, host: hosts["FA-2"] });
-    await fillFa2(page, t, writes, hosts["FA-2"]);
-  });
-}, 90_000);
+const suite = walkthroughSuite("walkthrough-ma");
+/** The sample list, opened from the MA-4 company. */
+const companies = () => `${suite.address}/#/companies?company=${suite.hosts["MA-4"]}`;
 
 /** MA-1 from the list's deep link: ✦ quotes contribution, break-even, safety and leverage. */
 async function walkMa1(page: Page, writes: WriteGuard) {
-  await page.goto(`${address}/#/companies?company=${hosts["MA-4"]}`);
+  await page.goto(companies());
   await page.getByRole("link", { name: `${companyEn["co.open"]} MA-1`, exact: true }).click();
   const keys = ["unitContribution", "breakEvenVolume", "breakEvenSales", "operatingLeverage"];
   const quotes = keys.map((key) => money(figure(ma1Figures(ma1Cvp), key)));
@@ -124,7 +49,7 @@ async function walkMa1(page: Page, writes: WriteGuard) {
 
 /** MA-2: standard and actual cost on the page, the four variances in the ✦ answer. */
 async function walkMa2(page: Page, writes: WriteGuard) {
-  await page.goto(`${address}/#/companies?company=${hosts["MA-4"]}`);
+  await page.goto(companies());
   await page.getByRole("link", { name: `${companyEn["co.open"]} MA-2`, exact: true }).click();
   const figures = ma2Figures(ma2StandardCost);
   const [totals = ""] = varianceEn["variance.totals"]
@@ -140,7 +65,7 @@ async function walkMa2(page: Page, writes: WriteGuard) {
 
 /** MA-3 before allocation: ✦ quotes the cost to allocate, both departments and the total. */
 async function walkMa3(page: Page, writes: WriteGuard) {
-  await page.goto(`${address}/#/management/segments?company=${hosts["MA-3"]}`);
+  await page.goto(`${suite.address}/#/management/segments?company=${suite.hosts["MA-3"]}`);
   await page.getByLabel(segmentsEn["seg.month"], { exact: true }).selectOption(MONTH);
   await visible(page.getByRole("table", { name: new RegExp(` · ${MONTH}`, "u") }));
   const keys = ["allocatedCost", "salesProfitBefore", "designProfitBefore", "totalProfit"];
@@ -150,7 +75,7 @@ async function walkMa3(page: Page, writes: WriteGuard) {
 }
 
 const budgetUrl = (month: string) =>
-  `${address}/#/management/budget?company=${hosts["MA-4"]}&month=${month}`;
+  `${suite.address}/#/management/budget?company=${suite.hosts["MA-4"]}&month=${month}`;
 const budgetCell = (page: Page, code: string) =>
   page.getByRole("textbox", { name: new RegExp(`^${code} .* ${budgetEn["budget.budget"]}$`, "u") });
 const budgetRow = (page: Page, name: RegExp) => page.getByRole("table").getByRole("row", { name });
@@ -213,8 +138,8 @@ async function draftMa4(page: Page, writes: WriteGuard, januaryExpenses: Map<str
 }
 
 test("management accounting with the mouse: MA-1 to MA-13 (en, green)", async () => {
-  await runCase(options("walkthrough-ma", "en", "green"), async (page) => {
-    const writes = guard();
+  await runCase(suite.options("walkthrough-ma", "en", "green"), async (page) => {
+    const writes = suite.guard();
     await teachingOn(page, "en", "green");
     page.on("dialog", (dialog) => void dialog.accept());
     await walkMa1(page, writes);
@@ -222,7 +147,7 @@ test("management accounting with the mouse: MA-1 to MA-13 (en, green)", async ()
     await walkMa2(page, writes);
     await walkMa3(page, writes);
     await draftMa4(page, writes, await walkMa4(page, writes));
-    const list = `${address}/#/companies?company=${hosts["MA-4"]}`;
+    const list = companies();
     await samples.walkMa5(page, writes, list);
     await samples.walkMa6(page, writes, list);
     await samples.walkMa7(page, writes, list);
@@ -236,9 +161,9 @@ test("management accounting with the mouse: MA-1 to MA-13 (en, green)", async ()
 }, 90_000);
 
 test("teaching off: the MA-1 answer has no accounting principles (zh, red)", async () => {
-  await runCase(options("walkthrough-teaching-off", "zh", "red"), async (page) => {
-    const writes = guard();
-    await page.goto(`${address}/#/companies?company=${hosts["MA-4"]}`);
+  await runCase(suite.options("walkthrough-teaching-off", "zh", "red"), async (page) => {
+    const writes = suite.guard();
+    await page.goto(companies());
     await page.getByRole("link", { name: `${companyZh["co.open"]} MA-1`, exact: true }).click();
     const quotes = [money(figure(ma1Figures(ma1Cvp), "breakEvenSales"))];
     const opener = button(page, `✦ ${cvpZh["cvp.explain"]}`);

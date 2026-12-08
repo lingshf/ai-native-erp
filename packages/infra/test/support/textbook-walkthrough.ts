@@ -1,4 +1,4 @@
-// FAMA-10 (D891): shared steps of textbook-walkthrough-gui.slow.test.ts — generating the sample
+// FAMA-10 (D891): shared steps of textbook-walkthrough-{fa,ma}-gui.slow.test.ts — generating the sample
 // companies once, the zero-write guard, independent number formatting and the ✦ panel checks.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
