@@ -523,5 +523,13 @@
   "packages/infra/test/http/ai-interpret-ma-s48.test.ts": 4500,
   "packages/infra/test/scenarios/textbook/ma15-job-costing.test.ts": 3,
   "packages/web/test/job-costing-keys.test.tsx": 6000,
-  "packages/web/test/job-costing.test.tsx": 6000
+  "packages/web/test/job-costing.test.tsx": 6000,
+  "packages/core/test/application/consolidation-elimination-bounds.test.ts": 300,
+  "packages/core/test/application/consolidation-elimination-invariants.test.ts": 300,
+  "packages/core/test/application/consolidation-elimination.test.ts": 300,
+  "packages/infra/test/demo-ai-consolidation-elimination.test.ts": 50,
+  "packages/infra/test/http/ai-interpret-fa-s49b.test.ts": 4500,
+  "packages/infra/test/scenarios/textbook/fa13-consolidation-elimination.test.ts": 3,
+  "packages/web/test/consolidation-elimination-keys.test.tsx": 6000,
+  "packages/web/test/consolidation-elimination.test.tsx": 6000
 }

@@ -16,7 +16,7 @@ import { MONTH, walkthroughSuite } from "../support/textbook-walkthrough-suite.t
 
 const suite = walkthroughSuite("walkthrough-fa");
 
-test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6, FA-7, FA-8, FA-9, FA-10, FA-11, FA-12, FA-2 (zh, red)", async () => {
+test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6, FA-7, FA-8, FA-9, FA-10, FA-11, FA-12, FA-13, FA-2 (zh, red)", async () => {
   const { address, hosts } = suite;
   await runCase(suite.options("walkthrough-fa", "zh", "red"), async (page, t) => {
     const writes = suite.guard();
@@ -35,6 +35,7 @@ test("financial accounting with the keyboard only: FA-1, FA-3, FA-4, FA-5, FA-6,
     await samples.walkFa10(page, writes, { address, host: hosts["FA-2"] });
     await samples.walkFa11(page, writes, { address, host: hosts["FA-2"] });
     await samples.walkFa12(page, writes, { address, host: hosts["FA-2"] });
+    await samples.walkFa13(page, writes, { address, host: hosts["FA-2"] });
     await fillFa2(page, t, writes, hosts["FA-2"]);
   });
 }, 90_000);

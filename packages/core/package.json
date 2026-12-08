@@ -57,6 +57,8 @@
     "./contracts/job-costing-schema": "./src/contracts/job-costing-schema.ts",
     "./contracts/equity-method": "./src/contracts/equity-method.ts",
     "./contracts/equity-method-schema": "./src/contracts/equity-method-schema.ts",
+    "./contracts/consolidation-elimination": "./src/contracts/consolidation-elimination.ts",
+    "./contracts/consolidation-elimination-schema": "./src/contracts/consolidation-elimination-schema.ts",
     "./contracts/insights": "./src/contracts/insights.ts",
     "./contracts/period-close": "./src/contracts/period-close.ts",
     "./contracts/close-checklist": "./src/contracts/close-checklist.ts",

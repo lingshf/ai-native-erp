@@ -111,6 +111,9 @@ export const ProductMix = lazy(() => import("../management/ProductMix.tsx"));
 export const ProfitAppropriation = lazy(() => import("../equity/ProfitAppropriation.tsx"));
 export const DeferredTax = lazy(() => import("../income-tax/DeferredTax.tsx"));
 export const EquityMethod = lazy(() => import("../long-term-investment/EquityMethod.tsx"));
+export const ConsolidationElimination = lazy(
+  () => import("../consolidation/ConsolidationElimination.tsx"),
+);
 export const JobCosting = lazy(() => import("../management/JobCosting.tsx"));
 export const InvestmentCenter = lazy(() => import("../management/InvestmentCenter.tsx"));
 export const TransferPricing = lazy(() => import("../management/TransferPricing.tsx"));

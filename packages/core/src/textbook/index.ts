@@ -165,3 +165,8 @@ export { fa12EquityMethod } from "./fa12-equity-method.ts";
 export { fa12Contrasts, fa12OutOfRange, fa12Widest } from "./fa12-equity-method-contrasts.ts";
 export type * from "./equity-method-types.ts";
 export { fa12Figures } from "./figures-fa12.ts";
+export { fa13ConsolidationElimination } from "./fa13-consolidation-elimination.ts";
+export { fa13Contrasts } from "./fa13-consolidation-elimination-contrasts.ts";
+export { fa13Refusals, fa13Widest } from "./fa13-consolidation-elimination-limits.ts";
+export type * from "./consolidation-elimination-types.ts";
+export { fa13Figures } from "./figures-fa13.ts";

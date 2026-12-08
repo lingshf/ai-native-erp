@@ -51,6 +51,8 @@ export const textbookSampleSchema = z.strictObject({
     "/management/job-costing",
     // FAMA-30 (D1042): FA-12's page alone; FAMA-30 holds the FA shared surface until it merges.
     "/equity-method",
+    // FAMA-31 (D1046): FA-13's page alone; FAMA-31 holds the FA shared surface until it merges.
+    "/consolidation-elimination",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),
@@ -68,7 +70,8 @@ export const textbookHostSchema = z.strictObject({
 });
 export const textbookCatalogueSchema = z.strictObject({
   // FAMA-24 (D992): MA-11 filled the original 20; MA-12 and FA-10 make 22, MA-13 (D1007) 23, MA-14
-  // (D1017) 24, FA-11 (D1025) 25, MA-15 (D1031) 26, FA-12 (D1042) 27.
+  // (D1017) 24, FA-11 (D1025) 25, MA-15 (D1031) 26, FA-12 (D1042) 27,
+  // FA-13 (D1046) 28.
   samples: z.array(textbookSampleSchema).max(40),
   /** The 200 highest-numbered sandbox `TBnn` companies, highest first. */
   hosts: z.array(textbookHostSchema).max(200),

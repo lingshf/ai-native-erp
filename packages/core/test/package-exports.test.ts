@@ -60,6 +60,8 @@ const domainContracts = [
   "job-costing-schema",
   "equity-method",
   "equity-method-schema",
+  "consolidation-elimination",
+  "consolidation-elimination-schema",
   "insights",
   "period-close",
   "close-checklist",

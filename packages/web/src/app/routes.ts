@@ -48,6 +48,7 @@ export const pageRoutes: readonly PageRoute[] = [
   ["/profit-appropriation", Page.ProfitAppropriation],
   ["/deferred-tax", Page.DeferredTax],
   ["/equity-method", Page.EquityMethod],
+  ["/consolidation-elimination", Page.ConsolidationElimination],
   ["/management/investment-center", Page.InvestmentCenter],
   ["/management/transfer-pricing", Page.TransferPricing],
 ];
