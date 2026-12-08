@@ -183,7 +183,7 @@ export async function expectCostingJournal(
   company: string,
   journalId: string,
   sourceRef: string,
-  module: "JOBCOST" | "PROCCOST" = "JOBCOST",
+  module: "JOBCOST" | "PROCCOST" | "ABCCOST" = "JOBCOST",
 ) {
   expect(() => checkedJournalId(journalId)).not.toThrow();
   expect(z.uuidv4().safeParse(journalId).success).toBe(true);

@@ -1,57 +1,18 @@
 import { interpretInstruction } from "@erp/core/application";
-import { afterEach, expect, it } from "vitest";
-import { DemoAiAdapter } from "../../src/demo-ai.ts";
-import { aiHttpFixture } from "../support/ai-http.ts";
-import { type AiCall, copilotPort, recordingPort } from "../support/ai-intent.ts";
+import { expect, it } from "vitest";
+import type { AiCall } from "../support/ai-intent.ts";
 import { askInterpret } from "../support/ai-interpret.ts";
-import { expectNoWritesTo, trackSqliteConnections } from "../support/company-db-snapshot.ts";
+import { expectNoWritesTo } from "../support/company-db-snapshot.ts";
 import {
-  costingRequest,
-  processRequest,
-  saveRoleAccounts,
-} from "../support/costing-posting-ledger.ts";
+  costingAiBody as body,
+  costingAiLine as line,
+  useCostingAi,
+} from "../support/costing-posting-ai.ts";
+import { costingRequest, processRequest } from "../support/costing-posting-ledger.ts";
 
 // GL-COST-01 `costingPosting` (D1051) AC8: the server recomputes the preview and sends only the
 // whitelisted keys; an invalid preview is refused without the AI. MA-15's figures are hand constants.
-let fixture: Awaited<ReturnType<typeof aiHttpFixture>> | undefined;
-let tracking: { stop(): void } | undefined;
-afterEach(async () => {
-  await fixture?.close();
-  tracking?.stop();
-  fixture = tracking = undefined;
-});
-
-const modes = {
-  demo() {
-    return { ...recordingPort(new DemoAiAdapter()), provider: "demo" as const };
-  },
-  copilot() {
-    const copilot = copilotPort("Synthetic interpretation.");
-    const recorded = recordingPort(copilot.port);
-    return { ...recorded, provider: "copilot" as const, sent: copilot.payload };
-  },
-};
-async function start(mode: keyof typeof modes = "demo") {
-  tracking = trackSqliteConnections();
-  const adapter = modes[mode]();
-  fixture = await aiHttpFixture(adapter.port, adapter.provider);
-  await saveRoleAccounts(fixture.master, "AI");
-  return { target: fixture, adapter };
-}
-const body = (inputs: object = costingRequest(), question?: string) => ({
-  company: "AI",
-  month: "2026-11",
-  scope: { kind: "costingPosting", inputs },
-  teaching: true,
-  language: "zh",
-  ...(question ? { question } : {}),
-});
-
-const line = (side: "debit" | "credit", amount: string, category: string) => ({
-  side,
-  amount,
-  category,
-});
+const start = useCostingAi();
 const expected = (prompt: string): AiCall => ({
   mode: "interpret",
   prompt,

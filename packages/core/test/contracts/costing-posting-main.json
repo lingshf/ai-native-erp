@@ -1,0 +1,520 @@
+{
+  "jobPreview": {
+    "status": "ok",
+    "figures": {
+      "predeterminedRate": "30.0000",
+      "jobs": [
+        {
+          "job": "J1",
+          "status": "sold",
+          "units": "100",
+          "directMaterials": "40000.00",
+          "directLabour": "24000.00",
+          "appliedOverhead": "36000.00",
+          "totalCost": "100000.00",
+          "unitCost": "1000.00"
+        },
+        {
+          "job": "J2",
+          "status": "finished",
+          "units": "50",
+          "directMaterials": "18000.00",
+          "directLabour": "9000.00",
+          "appliedOverhead": "13500.00",
+          "totalCost": "40500.00",
+          "unitCost": "810.00"
+        },
+        {
+          "job": "J3",
+          "status": "inProcess",
+          "units": "80",
+          "directMaterials": "22000.00",
+          "directLabour": "8000.00",
+          "appliedOverhead": "12000.00",
+          "totalCost": "42000.00",
+          "unitCost": null
+        }
+      ],
+      "totals": {
+        "directMaterials": "80000.00",
+        "directLabour": "41000.00",
+        "appliedOverhead": "61500.00",
+        "totalCost": "182500.00"
+      },
+      "workInProcess": "42000.00",
+      "finishedGoods": "40500.00",
+      "costOfGoodsSold": "100000.00",
+      "actualOverhead": "63500.00",
+      "overheadDifference": "2000.00",
+      "differenceEffect": "under",
+      "adjustedCostOfGoodsSold": "102000.00"
+    },
+    "lines": [
+      {
+        "role": "workInProcess",
+        "account": "1410",
+        "name": "在产品 / Work in process",
+        "category": "ASSET",
+        "reportGroup": "inventory",
+        "debit": "42000.00",
+        "credit": "0.00",
+        "dimensions": {}
+      },
+      {
+        "role": "finishedGoods",
+        "account": "1420",
+        "name": "产成品 / Finished goods",
+        "category": "ASSET",
+        "reportGroup": "inventory",
+        "debit": "40500.00",
+        "credit": "0.00",
+        "dimensions": {}
+      },
+      {
+        "role": "costOfGoodsSold",
+        "account": "5401",
+        "name": "主营业务成本 / Cost of goods sold",
+        "category": "EXPENSE",
+        "reportGroup": "costOfSales",
+        "debit": "102000.00",
+        "credit": "0.00",
+        "dimensions": {}
+      },
+      {
+        "role": "rawMaterials",
+        "account": "1403",
+        "name": "原材料 / Raw materials",
+        "category": "ASSET",
+        "reportGroup": "inventory",
+        "debit": "0.00",
+        "credit": "80000.00",
+        "dimensions": {}
+      },
+      {
+        "role": "labour",
+        "account": "2211",
+        "name": "应付职工薪酬 / Wages payable",
+        "category": "LIABILITY",
+        "reportGroup": "payables",
+        "debit": "0.00",
+        "credit": "41000.00",
+        "dimensions": {}
+      },
+      {
+        "role": "overhead",
+        "account": "5101",
+        "name": "制造费用 / Manufacturing overhead",
+        "category": "EXPENSE",
+        "reportGroup": "costOfSales",
+        "debit": "0.00",
+        "credit": "63500.00",
+        "dimensions": {}
+      }
+    ],
+    "fingerprint": "866827374584e6dcbbaaf6ac84eaffb3fb4bf69d17f783d964635353dd3a4e57"
+  },
+  "invalidPreview": {
+    "status": "invalid",
+    "issues": [
+      {
+        "path": "inputs",
+        "field": "actualOverhead",
+        "code": "invalid_decimal"
+      }
+    ]
+  },
+  "jobReversalPreview": {
+    "status": "ok",
+    "lines": [
+      {
+        "role": "workInProcess",
+        "account": "1410",
+        "name": "在产品 / Work in process",
+        "category": "ASSET",
+        "reportGroup": "inventory",
+        "debit": "0.00",
+        "credit": "42000.00",
+        "dimensions": {}
+      },
+      {
+        "role": "finishedGoods",
+        "account": "1420",
+        "name": "产成品 / Finished goods",
+        "category": "ASSET",
+        "reportGroup": "inventory",
+        "debit": "0.00",
+        "credit": "40500.00",
+        "dimensions": {}
+      },
+      {
+        "role": "costOfGoodsSold",
+        "account": "5401",
+        "name": "主营业务成本 / Cost of goods sold",
+        "category": "EXPENSE",
+        "reportGroup": "costOfSales",
+        "debit": "0.00",
+        "credit": "102000.00",
+        "dimensions": {}
+      },
+      {
+        "role": "rawMaterials",
+        "account": "1403",
+        "name": "原材料 / Raw materials",
+        "category": "ASSET",
+        "reportGroup": "inventory",
+        "debit": "80000.00",
+        "credit": "0.00",
+        "dimensions": {}
+      },
+      {
+        "role": "labour",
+        "account": "2211",
+        "name": "应付职工薪酬 / Wages payable",
+        "category": "LIABILITY",
+        "reportGroup": "payables",
+        "debit": "41000.00",
+        "credit": "0.00",
+        "dimensions": {}
+      },
+      {
+        "role": "overhead",
+        "account": "5101",
+        "name": "制造费用 / Manufacturing overhead",
+        "category": "EXPENSE",
+        "reportGroup": "costOfSales",
+        "debit": "63500.00",
+        "credit": "0.00",
+        "dimensions": {}
+      }
+    ],
+    "fingerprint": "311ec3d1afec1579dbdd92b97d4ba5227d4362b7691cfe9780a5d1da059fda0b"
+  },
+  "reversedPreview": {
+    "status": "reversed",
+    "existing": {
+      "journalId": "f3d534fc-e993-42a2-a76c-076537a90466",
+      "sameCommand": true
+    }
+  },
+  "jobDetail": {
+    "runId": "75dc3c06-12ec-4722-a545-14fa1f37ad19",
+    "sourceType": "jobCosting",
+    "sourceRef": "JC-2026-11",
+    "period": "2026-11",
+    "accountingDate": "2026-11-30",
+    "postingJournalId": "41c05c79-5e5c-4222-9581-67ae23c22ae0",
+    "reversalJournalId": "f3d534fc-e993-42a2-a76c-076537a90466",
+    "recordedAt": "2026-12-08T18:07:51.380Z",
+    "inputs": {
+      "budgetedOverhead": "480000.00",
+      "budgetedLabourHours": "16000.00",
+      "actualOverhead": "63500.00",
+      "jobs": [
+        {
+          "status": "sold",
+          "units": "100",
+          "directMaterials": "40000.00",
+          "directLabour": "24000.00",
+          "labourHours": "1200.00"
+        },
+        {
+          "status": "finished",
+          "units": "50",
+          "directMaterials": "18000.00",
+          "directLabour": "9000.00",
+          "labourHours": "450.00"
+        },
+        {
+          "status": "inProcess",
+          "units": "80",
+          "directMaterials": "22000.00",
+          "directLabour": "8000.00",
+          "labourHours": "400.00"
+        }
+      ]
+    },
+    "accounts": {
+      "workInProcess": "1410",
+      "finishedGoods": "1420",
+      "costOfGoodsSold": "5401",
+      "rawMaterials": "1403",
+      "labour": "2211",
+      "overhead": "5101"
+    },
+    "figures": {
+      "predeterminedRate": "30.0000",
+      "jobs": [
+        {
+          "job": "J1",
+          "status": "sold",
+          "units": "100",
+          "directMaterials": "40000.00",
+          "directLabour": "24000.00",
+          "appliedOverhead": "36000.00",
+          "totalCost": "100000.00",
+          "unitCost": "1000.00"
+        },
+        {
+          "job": "J2",
+          "status": "finished",
+          "units": "50",
+          "directMaterials": "18000.00",
+          "directLabour": "9000.00",
+          "appliedOverhead": "13500.00",
+          "totalCost": "40500.00",
+          "unitCost": "810.00"
+        },
+        {
+          "job": "J3",
+          "status": "inProcess",
+          "units": "80",
+          "directMaterials": "22000.00",
+          "directLabour": "8000.00",
+          "appliedOverhead": "12000.00",
+          "totalCost": "42000.00",
+          "unitCost": null
+        }
+      ],
+      "totals": {
+        "directMaterials": "80000.00",
+        "directLabour": "41000.00",
+        "appliedOverhead": "61500.00",
+        "totalCost": "182500.00"
+      },
+      "workInProcess": "42000.00",
+      "finishedGoods": "40500.00",
+      "costOfGoodsSold": "100000.00",
+      "actualOverhead": "63500.00",
+      "overheadDifference": "2000.00",
+      "differenceEffect": "under",
+      "adjustedCostOfGoodsSold": "102000.00"
+    },
+    "lines": [
+      {
+        "lineNo": 1,
+        "role": "workInProcess",
+        "account": "1410",
+        "debit": "42000.00",
+        "credit": "0.00",
+        "dimensions": {}
+      },
+      {
+        "lineNo": 2,
+        "role": "finishedGoods",
+        "account": "1420",
+        "debit": "40500.00",
+        "credit": "0.00",
+        "dimensions": {}
+      },
+      {
+        "lineNo": 3,
+        "role": "costOfGoodsSold",
+        "account": "5401",
+        "debit": "102000.00",
+        "credit": "0.00",
+        "dimensions": {}
+      },
+      {
+        "lineNo": 4,
+        "role": "rawMaterials",
+        "account": "1403",
+        "debit": "0.00",
+        "credit": "80000.00",
+        "dimensions": {}
+      },
+      {
+        "lineNo": 5,
+        "role": "labour",
+        "account": "2211",
+        "debit": "0.00",
+        "credit": "41000.00",
+        "dimensions": {}
+      },
+      {
+        "lineNo": 6,
+        "role": "overhead",
+        "account": "5101",
+        "debit": "0.00",
+        "credit": "63500.00",
+        "dimensions": {}
+      }
+    ]
+  },
+  "processPreview": {
+    "status": "ok",
+    "sourceType": "processCosting",
+    "method": "fifo",
+    "figures": {
+      "openingWip": "5480.00",
+      "currentMaterials": "26000.00",
+      "currentConversion": "23000.00",
+      "totalCost": "54480.00",
+      "completed": "43680.00",
+      "endingWip": "10800.00",
+      "postedEndingWip": "10800.00",
+      "roundingAdjustment": "0.00"
+    },
+    "lines": [
+      {
+        "role": "finishedGoods",
+        "account": "1420",
+        "name": "产成品 / Finished goods",
+        "category": "ASSET",
+        "reportGroup": "inventory",
+        "debit": "43680.00",
+        "credit": "0.00",
+        "dimensions": {}
+      },
+      {
+        "role": "workInProcess",
+        "account": "1410",
+        "name": "在产品 / Work in process",
+        "category": "ASSET",
+        "reportGroup": "inventory",
+        "debit": "5320.00",
+        "credit": "0.00",
+        "dimensions": {}
+      },
+      {
+        "role": "rawMaterials",
+        "account": "1403",
+        "name": "原材料 / Raw materials",
+        "category": "ASSET",
+        "reportGroup": "inventory",
+        "debit": "0.00",
+        "credit": "26000.00",
+        "dimensions": {}
+      },
+      {
+        "role": "conversion",
+        "account": "5101",
+        "name": "制造费用 / Manufacturing overhead",
+        "category": "EXPENSE",
+        "reportGroup": "costOfSales",
+        "debit": "0.00",
+        "credit": "23000.00",
+        "dimensions": {}
+      }
+    ],
+    "fingerprint": "c652ab4f8a4da91227d31d9b2ded1a48be0b0ca2d810fc6a83d4afabb67be34c"
+  },
+  "processReversalPreview": {
+    "status": "ok",
+    "sourceType": "processCosting",
+    "lines": [
+      {
+        "role": "finishedGoods",
+        "account": "1420",
+        "name": "产成品 / Finished goods",
+        "category": "ASSET",
+        "reportGroup": "inventory",
+        "debit": "0.00",
+        "credit": "43680.00",
+        "dimensions": {}
+      },
+      {
+        "role": "workInProcess",
+        "account": "1410",
+        "name": "在产品 / Work in process",
+        "category": "ASSET",
+        "reportGroup": "inventory",
+        "debit": "0.00",
+        "credit": "5320.00",
+        "dimensions": {}
+      },
+      {
+        "role": "rawMaterials",
+        "account": "1403",
+        "name": "原材料 / Raw materials",
+        "category": "ASSET",
+        "reportGroup": "inventory",
+        "debit": "26000.00",
+        "credit": "0.00",
+        "dimensions": {}
+      },
+      {
+        "role": "conversion",
+        "account": "5101",
+        "name": "制造费用 / Manufacturing overhead",
+        "category": "EXPENSE",
+        "reportGroup": "costOfSales",
+        "debit": "23000.00",
+        "credit": "0.00",
+        "dimensions": {}
+      }
+    ],
+    "fingerprint": "9eda8ea13835f49bc483cee4e5119ff034b2383264b87b488de91f3545651467"
+  },
+  "processDetail": {
+    "runId": "441b8535-bc92-4c66-b767-b1653d5054c9",
+    "sourceType": "processCosting",
+    "sourceRef": "PC-2026-11",
+    "period": "2026-11",
+    "accountingDate": "2026-11-30",
+    "postingJournalId": "4796a9db-33e6-4b13-93a6-cb7ff8ebc103",
+    "reversalJournalId": null,
+    "recordedAt": "2026-12-08T18:07:51.471Z",
+    "method": "fifo",
+    "inputs": {
+      "openingUnits": "200",
+      "openingCompletion": "50",
+      "openingMaterials": "4000.00",
+      "openingConversion": "1480.00",
+      "unitsStarted": "1000",
+      "unitsCompleted": "900",
+      "endingCompletion": "40",
+      "currentMaterials": "26000.00",
+      "currentConversion": "23000.00"
+    },
+    "accounts": {
+      "finishedGoods": "1420",
+      "workInProcess": "1410",
+      "rawMaterials": "1403",
+      "conversion": "5101"
+    },
+    "figures": {
+      "openingWip": "5480.00",
+      "currentMaterials": "26000.00",
+      "currentConversion": "23000.00",
+      "totalCost": "54480.00",
+      "completed": "43680.00",
+      "endingWip": "10800.00",
+      "postedEndingWip": "10800.00",
+      "roundingAdjustment": "0.00"
+    },
+    "lines": [
+      {
+        "lineNo": 1,
+        "role": "finishedGoods",
+        "account": "1420",
+        "debit": "43680.00",
+        "credit": "0.00",
+        "dimensions": {}
+      },
+      {
+        "lineNo": 2,
+        "role": "workInProcess",
+        "account": "1410",
+        "debit": "5320.00",
+        "credit": "0.00",
+        "dimensions": {}
+      },
+      {
+        "lineNo": 3,
+        "role": "rawMaterials",
+        "account": "1403",
+        "debit": "0.00",
+        "credit": "26000.00",
+        "dimensions": {}
+      },
+      {
+        "lineNo": 4,
+        "role": "conversion",
+        "account": "5101",
+        "debit": "0.00",
+        "credit": "23000.00",
+        "dimensions": {}
+      }
+    ]
+  }
+}
