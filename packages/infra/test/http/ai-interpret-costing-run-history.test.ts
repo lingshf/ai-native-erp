@@ -33,9 +33,12 @@ function countRepoReads(
   return counts;
 }
 
+/** The context this request alone sent: it must be answered with exactly one new adapter call. */
 async function sentFor({ target, adapter }: Started, body: object) {
-  await askInterpret(target, body);
-  return adapter.calls.at(-1)?.context as Record<string, unknown>;
+  const before = adapter.calls.length;
+  expect((await askInterpret(target, body)).status).toBe("answer");
+  expect(adapter.calls).toHaveLength(before + 1);
+  return adapter.calls[before]?.context as Record<string, unknown>;
 }
 
 /** Interprets `request` as a preview, posts it, and returns the run id with both contexts. */

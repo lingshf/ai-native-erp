@@ -25,15 +25,32 @@ describe("demoCostingRun", () => {
     }
   });
 
-  it("says a recorded run is posted and a reversed run is reversed, right after the disclaimer", () => {
+  it("says a recorded run is posted, right after the disclaimer", () => {
     const recorded = demoInterpretAnswer({ ...recordedRun(job.ma15, false), teaching: false });
     expect(recorded).toMatch(/^演示解读：[^。]*。这次结转已入账/u);
     expect(recorded).not.toContain("已冲销");
-    const reversed = demoInterpretAnswer({ ...recordedRun(job.ma15, true), teaching: false });
-    expect(reversed).toMatch(/^演示解读：[^。]*。这次结转已冲销：/u);
-    expect(reversed).toContain("无需再次冲销");
-    const en = demoInterpretAnswer({ ...recordedRun(job.ma15, true), language: "en" });
-    expect(en).toMatch(/^Demo interpretation: [^.]*\. This posting has been reversed\. /u);
+  });
+
+  it("explains a reversal right after the disclaimer, in both languages, teaching on or off", () => {
+    const explained = {
+      zh: /^演示解读：[^。]*。这次结转已冲销：原凭证已被一张借贷相反的冲销凭证抵消，成本回到结转前的科目，无需再次冲销。/u,
+      en: /^Demo interpretation: [^.]*\. This posting has been reversed: an opposite journal offsets it, returning costs to their accounts; do not reverse again\. /u,
+    };
+    for (const preview of previews)
+      for (const language of ["zh", "en"] as const)
+        for (const teaching of [true, false]) {
+          const text = demoInterpretAnswer({ ...recordedRun(preview, true), language, teaching });
+          expect(text).toMatch(explained[language]);
+        }
+  });
+
+  it("drops only the principles' reversal clause on a reversed run, which its note says", () => {
+    for (const preview of previews) {
+      const zh = demoInterpretAnswer(recordedRun(preview, true));
+      expect(zh.endsWith("凭证借贷相等。")).toBe(true);
+      const en = demoInterpretAnswer({ ...recordedRun(preview, true), language: "en" });
+      expect(en.endsWith("The debits equal the credits.")).toBe(true);
+    }
   });
 
   it("adds the principles only in teaching mode", () => {
