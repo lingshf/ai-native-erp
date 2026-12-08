@@ -555,5 +555,11 @@
   "packages/infra/test/http/ai-interpret-costing-posting.test.ts": 3000,
   "packages/infra/test/demo-ai-costing-posting.test.ts": 200,
   "packages/web/test/costing-posting-lines.test.tsx": 300,
-  "packages/infra/test/http/costing-posting-gui.slow.test.ts": 9000
+  "packages/infra/test/http/costing-posting-gui.slow.test.ts": 9000,
+  "packages/core/test/costing-posting-process.test.ts": 1500,
+  "packages/infra/test/http/costing-posting-process.test.ts": 12000,
+  "packages/infra/test/http/costing-posting-process-reversal.test.ts": 8000,
+  "packages/infra/test/scenarios/ma8-process-costing-posting.test.ts": 2000,
+  "packages/web/test/costing-process-summary.test.tsx": 300,
+  "packages/infra/test/http/costing-posting-process-gui.slow.test.ts": 9000
 }

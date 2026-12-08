@@ -1,12 +1,17 @@
-import type { CostingRole } from "@erp/core/contracts/costing-posting";
+import type { ReactNode } from "react";
+import type {
+  CostingLineRole,
+  CostingRole,
+  ProcessCostingRole,
+} from "@erp/core/contracts/costing-posting";
 import type { JobCostingFigures } from "@erp/core/contracts/job-costing";
 import { decimalText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
 import type { CostingText } from "./costing-labels.ts";
 import "./costing-posting.css";
 
-export interface ShownLine {
-  readonly role: CostingRole;
+export interface ShownLine<Role extends CostingLineRole = CostingLineRole> {
+  readonly role: Role;
   readonly account: string;
   readonly name?: string | undefined;
   readonly debit: string;
@@ -25,20 +30,42 @@ function DifferenceNote({ figures, language, t }: Shown & { figures: Difference 
   );
 }
 
+/** A job costing line's origin; under cost of goods sold, how the overhead difference reaches it. */
+export const jobOrigin =
+  ({ figures, language, t }: Shown & { figures: Difference }) =>
+  (role: CostingRole): ReactNode => (
+    <>
+      {t(`costing.origin.${role}`)}
+      {role === "costOfGoodsSold" && (
+        <>
+          <br />
+          <DifferenceNote figures={figures} language={language} t={t} />
+        </>
+      )}
+    </>
+  );
+
+/** GL-COST-02 §1: a process costing line's origin; the rounding note sits in the summary instead. */
+export const processOrigin =
+  ({ t }: Pick<Shown, "t">) =>
+  (role: ProcessCostingRole): ReactNode =>
+    t(`costing.processOrigin.${role}`);
+
 /** The journal lines in §2's order: role, account (code and name), debit, credit; teaching adds each line's origin. */
-export function PostingLines({
+export function PostingLines<Role extends CostingLineRole>({
   lines,
-  figures,
+  origin,
   teaching,
   caption,
   language,
   t,
 }: Shown & {
-  lines: readonly ShownLine[];
-  figures: Difference;
+  lines: readonly ShownLine<Role>[];
+  origin: (role: Role) => ReactNode;
   teaching: boolean;
   caption: string;
 }) {
+  const roleKey = (role: CostingLineRole) => `costing.role.${role}` as const;
   const amount = (value: string) => (value === "0.00" ? "" : decimalText(value, language));
   return (
     <div className="grid-wrap">
@@ -60,21 +87,11 @@ export function PostingLines({
         <tbody>
           {lines.map((line) => (
             <tr key={line.role}>
-              <th scope="row">{t(`costing.role.${line.role}`)}</th>
+              <th scope="row">{t(roleKey(line.role))}</th>
               <td>{line.name ? `${line.account} · ${line.name}` : line.account}</td>
               <td className="num">{amount(line.debit)}</td>
               <td className="num">{amount(line.credit)}</td>
-              {teaching && (
-                <td>
-                  {t(`costing.origin.${line.role}`)}
-                  {line.role === "costOfGoodsSold" && (
-                    <>
-                      <br />
-                      <DifferenceNote figures={figures} language={language} t={t} />
-                    </>
-                  )}
-                </td>
-              )}
+              {teaching && <td>{origin(line.role)}</td>}
             </tr>
           ))}
         </tbody>

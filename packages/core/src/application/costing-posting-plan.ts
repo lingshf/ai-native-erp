@@ -2,14 +2,16 @@ import { type JournalDraft, type JournalLine, formatMinor } from "@erp/core/doma
 import type {
   CostingInvalid,
   CostingPlanMismatch,
+  CostingLineRole,
   CostingPreviewLine,
-  CostingRole,
 } from "@erp/core/contracts/costing-posting";
 import type { CostingAmountLine } from "./costing-posting-lines.ts";
+import type { CostingRoleAccounts } from "./costing-posting-source.ts";
 import type { JournalPreview, JournalService, JournalTools } from "./journals.ts";
 import type { CostingPostingScope } from "./costing-posting-repository.ts";
 
-// GL-COST-01 §2a, §5: the journal drafts, planned by the unchanged planner under module JOBCOST.
+// GL-COST-01 §2a, §5: the journal drafts, planned by the unchanged planner under the source type's
+// module (JOBCOST or PROCCOST, GL-COST-02 §4).
 // Every header field is derived from the command, so a preview and its confirm plan the same draft.
 
 export interface CostingPlanContext {
@@ -42,13 +44,19 @@ function costingDraft(
   };
 }
 
+function roleAccount(accounts: CostingRoleAccounts, role: CostingLineRole): string {
+  const code = accounts[role];
+  if (code === undefined) throw new Error(`costing posting without an account for ${role}`);
+  return code;
+}
+
 export function postingDraft(
   header: CostingDraftHeader,
   lines: readonly CostingAmountLine[],
-  accounts: Readonly<Record<CostingRole, string>>,
+  accounts: CostingRoleAccounts,
 ): JournalDraft {
   const inputLines = lines.map((line) => ({
-    account: accounts[line.role],
+    account: roleAccount(accounts, line.role),
     debit: side(line.debit),
     credit: side(line.credit),
     dimensions: {},
@@ -60,14 +68,18 @@ export function postingDraft(
 export const reversalDraft = (header: CostingDraftHeader, postingJournalId: string) =>
   costingDraft(header, postingJournalId, []);
 
-export const planDraft = (ctx: CostingPlanContext, company: string, draft: JournalDraft) =>
-  ctx.journals.adapter("JOBCOST").plan(ctx.repo, company, draft, []);
+export const planDraft = (
+  ctx: CostingPlanContext,
+  company: string,
+  draft: JournalDraft,
+  module: "JOBCOST" | "PROCCOST",
+) => ctx.journals.adapter(module).plan(ctx.repo, company, draft, []);
 
 /** §2a: the planner may add derived dimensions, but nothing else the §2 lines do not say. */
 export function planMismatch(
   preview: JournalPreview,
   lines: readonly CostingAmountLine[],
-  accounts: Readonly<Record<CostingRole, string>>,
+  accounts: CostingRoleAccounts,
 ): CostingPlanMismatch | undefined {
   const { journals } = preview.plan;
   if (journals.length !== 1) return "journals";
@@ -93,12 +105,12 @@ export const mismatchInvalid = (reason: CostingPlanMismatch): CostingInvalid => 
 
 /** The planned journal's lines with their account's name and kind; 
 oles has one role per line (§2a). */
-export async function previewLines(
+export async function previewLines<Role extends CostingLineRole>(
   repo: CostingPostingScope,
   company: string,
   preview: JournalPreview,
-  roles: readonly CostingRole[],
-): Promise<CostingPreviewLine[]> {
+  roles: readonly Role[],
+): Promise<CostingPreviewLine<Role>[]> {
   const planned = preview.plan.journals.flatMap((journal) => journal.lines);
   const codes = [...new Set(planned.map((line) => line.account))];
   const accounts = new Map(
@@ -107,7 +119,7 @@ export async function previewLines(
   return planned.map((line, index) => {
     const account = accounts.get(line.account);
     return {
-      role: roles[index] as CostingRole,
+      role: roles[index] as Role,
       account: line.account,
       name: account?.name ?? "",
       category: account?.category ?? "",

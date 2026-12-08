@@ -4,11 +4,14 @@ import {
   type CostingPostingRunDetail,
   type CostingPostingRunPage,
   type CostingPostingRunSummary,
+  type JobCostingRunDetail,
+  type ProcessCostingRunDetail,
 } from "@erp/core/contracts/costing-posting";
 import { costingRunIdSchema } from "@erp/core/contracts/costing-posting-schema";
 import { jobCostingFigures } from "@erp/core/contracts/job-costing";
 import { checkedShape } from "./costing-posting-command.ts";
 import { requiredCostingCompany } from "./costing-posting-evaluate.ts";
+import { processPosting } from "./costing-posting-process.ts";
 import type { CostingPostingStoredRun, CostingRunsAfter } from "./costing-posting-repository.ts";
 import type { CostingPostingScope } from "./costing-posting-repository.ts";
 
@@ -83,6 +86,18 @@ export async function costingRunDetail(
     credit: formatMinor(line.creditMinor, 2),
     dimensions: line.dimensions,
   }));
-  const { inputs, accounts } = run;
-  return { ...runSummary(run), inputs, accounts, figures: jobCostingFigures(inputs), lines };
+  const summary = runSummary(run);
+  if (run.sourceType === "jobCosting") {
+    const { inputs, accounts } = run;
+    const jobLines = lines as JobCostingRunDetail["lines"];
+    const figures = jobCostingFigures(inputs);
+    return { ...summary, sourceType: "jobCosting", inputs, accounts, figures, lines: jobLines };
+  }
+  const { method, inputs, accounts } = run;
+  const posting = processPosting(inputs, method);
+  if ("issue" in posting) throw new Error("process costing run whose method does not apply");
+  const processLines = lines as ProcessCostingRunDetail["lines"];
+  const sourceType = "processCosting";
+  const figures = posting.figures;
+  return { ...summary, sourceType, method, inputs, accounts, figures, lines: processLines };
 }

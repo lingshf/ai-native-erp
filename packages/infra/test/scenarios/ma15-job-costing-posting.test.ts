@@ -13,26 +13,10 @@ import {
 } from "../support/costing-posting-ledger.ts";
 import { overApi } from "../support/fx-worker-api.ts";
 import { useInventoryLedger } from "../support/inventory-ledger.ts";
+import { journalLines, netByAccount, trial } from "../support/costing-posting-scenario.ts";
 import { minor } from "../support/textbook-http.ts";
 
 const env = useInventoryLedger("erp-glcost01-scenario", seedCostingTemplate);
-type Line = { account: string; debit: number; credit: number; dimensions: object };
-type Call = Parameters<Parameters<typeof overApi>[1]>[0];
-
-const journalLines = async (call: Call, id: string): Promise<Line[]> =>
-  ((await call("GET", `/api/v1/journals/${id}?company=A`)).body as { entry: { lines: Line[] } })
-    .entry.lines;
-const trial = async (call: Call, month: string) =>
-  (await call("GET", `/api/v1/reports/trial?company=A&month=${month}&stage=unadjusted`)).body as {
-    trial: { debit: number; credit: number; rows: { code: string; normalBalance: number }[] };
-  };
-/** Debit minus credit per account. */
-function netByAccount(lines: readonly Line[]) {
-  const net = new Map<string, number>();
-  for (const line of lines)
-    net.set(line.account, (net.get(line.account) ?? 0) + line.debit - line.credit);
-  return Object.fromEntries(net);
-}
 
 describe("MA-15 job costing posted to the general ledger (AC3)", () => {
   it("matches the snapshot to the journal, balances the trial and nets to zero after reversal", async () => {

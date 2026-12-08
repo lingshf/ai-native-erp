@@ -17,9 +17,11 @@ import type {
   CostingPostingPreview,
   CostingPostingRequest,
   CostingReversalPreview,
+  ProcessCostingAccounts,
+  ProcessCostingPostingRequest,
 } from "@erp/core/contracts/costing-posting";
 import { type AccountInput, checkedJournalId } from "@erp/core/domain";
-import { ma15JobCosting } from "@erp/core/textbook";
+import { ma15JobCosting, ma8ProcessCosting } from "@erp/core/textbook";
 import { journalTools } from "../../src/storage/journals.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { createSqliteStorage } from "../../src/storage/index.ts";
@@ -111,6 +113,24 @@ export const costingRequest = (changes: Partial<CostingPostingRequest> = {}) => 
   accounts: costingAccounts,
   ...changes,
 });
+/** GL-COST-02: MA-8's inputs as batch PC-2026-11, FIFO, conversion cost credited to overhead. */
+export const processAccounts: ProcessCostingAccounts = {
+  finishedGoods: "1420",
+  workInProcess: "1410",
+  rawMaterials: "1403",
+  conversion: "5101",
+};
+export const processRequest = (
+  changes: Partial<ProcessCostingPostingRequest> = {},
+): ProcessCostingPostingRequest => ({
+  sourceType: "processCosting",
+  sourceRef: "PC-2026-11",
+  accountingDate: "2026-11-30",
+  method: "fifo",
+  inputs: ma8ProcessCosting.inputs,
+  accounts: processAccounts,
+  ...changes,
+});
 export const costingUrl = (company: string) => `/api/v1/companies/${company}/costing-postings`;
 
 /** The ids §5 derives for a request's posting in `company`, computed apart from the service. */
@@ -157,18 +177,19 @@ export function costingHttp(call: Call, company: string) {
   return { url, preview, post, previewReversal, reverse };
 }
 
-/** A derived journal id keeps the journal contract and reads back as a JOBCOST journal. */
-export async function expectJobcostJournal(
+/** A derived journal id keeps the journal contract and reads back as a `module` journal. */
+export async function expectCostingJournal(
   call: Call,
   company: string,
   journalId: string,
   sourceRef: string,
+  module: "JOBCOST" | "PROCCOST" = "JOBCOST",
 ) {
   expect(() => checkedJournalId(journalId)).not.toThrow();
   expect(z.uuidv4().safeParse(journalId).success).toBe(true);
   const detail = await call("GET", `/api/v1/journals/${journalId}?company=${company}`);
   expect(detail.status, JSON.stringify(detail.body)).toBe(200);
-  expect(detail.body).toMatchObject({ entry: { id: journalId, module: "JOBCOST", sourceRef } });
+  expect(detail.body).toMatchObject({ entry: { id: journalId, module, sourceRef } });
 }
 
 /** Ledger changes and row counts made in-process, between `overApi` sessions. */

@@ -4,8 +4,8 @@ import type {
   CostingInvalid,
   CostingPostingConfirm,
   CostingPostingPreviewResult,
+  CostingLineRole,
   CostingPostingRequest,
-  CostingRole,
 } from "@erp/core/contracts/costing-posting";
 import {
   costingPostingConfirmSchema,
@@ -22,7 +22,6 @@ import {
   costingPreviewFingerprint,
   costingRunId,
   costingSourceRef,
-  normalizedCostingInputs,
 } from "./costing-posting-keys.ts";
 import {
   type CostingPlanContext,
@@ -33,6 +32,8 @@ import {
   previewLines,
 } from "./costing-posting-plan.ts";
 import type { CostingPostingStoredRun } from "./costing-posting-repository.ts";
+import { postedRunRow, previewOutcome } from "./costing-posting-rows.ts";
+import { costingMemo, costingModule } from "./costing-posting-source.ts";
 import type { JournalPreview } from "./journals.ts";
 
 // GL-COST-01 §5: the posting preview and confirm. A confirm reads the committed run first, so a
@@ -47,7 +48,7 @@ export function checkedShape<T>(
   return value;
 }
 
-interface PostingCommand {
+export interface PostingCommand {
   readonly request: CostingPostingRequest;
   readonly commandKey: string;
   readonly runId: string;
@@ -81,14 +82,15 @@ async function planPosting(
   if (evaluation.status === "invalid") return evaluation;
   const { request, commandKey, runId } = command;
   const { journalId } = costingIds(ctx.tools.hash, company, commandKey, "posting");
+  const { sourceType } = request;
   const header = {
     id: journalId,
-    sourceRef: costingSourceRef(runId, "posting"),
+    sourceRef: costingSourceRef(sourceType, runId, "posting"),
     date: request.accountingDate,
-    memo: `分批法成本结转 ${request.sourceRef}`,
+    memo: costingMemo(sourceType, "posting", request.sourceRef),
   };
   const draft = postingDraft(header, evaluation.lines, request.accounts);
-  const preview = await planDraft(ctx, company, draft);
+  const preview = await planDraft(ctx, company, draft, costingModule(sourceType));
   const mismatch = planMismatch(preview, evaluation.lines, request.accounts);
   if (mismatch) return mismatchInvalid(mismatch);
   const fingerprint = costingPreviewFingerprint(ctx.tools.hash, commandKey, preview.fingerprint);
@@ -101,23 +103,20 @@ export async function previewPosting(
   request: CostingPostingRequest,
 ): Promise<CostingPostingPreviewResult> {
   checkedShape(costingPostingRequestSchema, request);
-  const inputsInvalid = costingInputsInvalid(request.inputs);
+  const inputsInvalid = costingInputsInvalid(request);
   if (inputsInvalid) return inputsInvalid;
   const command = postingCommand(ctx, company, request);
   const planned = await planPosting(ctx, company, command);
   if (!("preview" in planned)) return planned;
-  const roles = planned.evaluation.lines.map((line) => line.role);
+  const roles: readonly CostingLineRole[] = planned.evaluation.lines.map((line) => line.role);
   const lines = await previewLines(ctx.repo, company, planned.preview, roles);
   const run = await committedRun(ctx, company, command);
   const existing = run && { runId: run.runId, sameCommand: run.commandKey === command.commandKey };
-  const { figures } = planned.evaluation;
-  return {
-    status: "ok",
-    figures,
+  return previewOutcome(request, planned.evaluation, {
     lines,
     fingerprint: planned.fingerprint,
     ...(existing ? { existing } : {}),
-  };
+  });
 }
 
 /** Run inside the write transaction: committed facts, then plan, collision check and writes. */
@@ -129,7 +128,7 @@ export async function confirmPosting(
   checkedShape(costingPostingConfirmSchema, confirm);
   const { fingerprint, ...request } = confirm;
   // A valid request alone has a command key; past that, committed facts come before mutable state.
-  const inputsInvalid = costingInputsInvalid(request.inputs);
+  const inputsInvalid = costingInputsInvalid(request);
   if (inputsInvalid) return inputsInvalid;
   const command = postingCommand(ctx, company, request);
   const run = await committedRun(ctx, company, command);
@@ -154,17 +153,7 @@ export async function confirmPosting(
   if (await ctx.repo.costingPostingRun(company, command.runId)) return { status: "collision" };
   await ctx.journals.commit(ctx.repo, planned.preview, receiptKey);
   await ctx.repo.insertCostingPosting(company, {
-    run: {
-      runId: command.runId,
-      sourceType: request.sourceType,
-      sourceRef: request.sourceRef,
-      period: command.period,
-      accountingDate: request.accountingDate,
-      inputs: normalizedCostingInputs(request.inputs),
-      accounts: request.accounts,
-      commandKey: command.commandKey,
-      recordedAt: ctx.tools.now(),
-    },
+    run: postedRunRow(command, ctx.tools.now()),
     lines: snapshotRows(planned),
     journalId,
   });
@@ -196,7 +185,7 @@ function snapshotRows({ evaluation, preview }: PlannedPosting) {
   const planned = preview.plan.journals[0]?.lines ?? [];
   return planned.map((line, index) => ({
     lineNo: index + 1,
-    role: evaluation.lines[index]?.role as CostingRole,
+    role: evaluation.lines[index]?.role as CostingLineRole,
     account: line.account,
     debitMinor: line.debit,
     creditMinor: line.credit,

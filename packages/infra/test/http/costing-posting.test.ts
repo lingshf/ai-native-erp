@@ -12,7 +12,7 @@ import {
   costingLedgerSteps,
   costingRequest,
   derivedPosting,
-  expectJobcostJournal,
+  expectCostingJournal,
   seedCostingTemplate,
 } from "../support/costing-posting-ledger.ts";
 import { expectFxError, overApi } from "../support/fx-worker-api.ts";
@@ -68,7 +68,7 @@ describe("GL-COST-01 posting idempotency (AC5)", () => {
       const created = await call("POST", http.url, { ...request, fingerprint: two.fingerprint });
       expect(created.status, JSON.stringify(created.body)).toBe(201);
       expect(created.body).toEqual({ runId: derived.runId, journalId: derived.journalId });
-      await expectJobcostJournal(call, "A", derived.journalId, `JOBCOST:${derived.runId}:posting`);
+      await expectCostingJournal(call, "A", derived.journalId, `JOBCOST:${derived.runId}:posting`);
     });
   });
 

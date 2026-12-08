@@ -1,11 +1,13 @@
 import type { CostingPostingContext } from "@erp/core/application";
+import { demoProcessCostingPosting } from "./demo-ai-process-costing-posting.ts";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
-type Amounts = CostingPostingContext["amounts"];
+type JobContext = Extract<CostingPostingContext, { sourceType: "jobCosting" }>;
+type Amounts = JobContext["amounts"];
 
 /** The journal's totals and where the job costs go, quoting the context's strings. */
-function journalSentence(language: DemoLanguage, context: CostingPostingContext) {
+function journalSentence(language: DemoLanguage, context: JobContext) {
   const { period, jobCount, lines, amounts } = context;
   const debit = lines.filter((line) => line.side === "debit").length;
   if (language === "zh")
@@ -35,6 +37,7 @@ function differenceSentence(language: DemoLanguage, amounts: Amounts) {
  * figures and stating only what they show. An invalid preview is refused before this is reached.
  */
 export function demoCostingPosting(context: CostingPostingContext): Script {
+  if (context.sourceType === "processCosting") return demoProcessCostingPosting(context);
   const filled = (language: DemoLanguage) =>
     journalSentence(language, context) + differenceSentence(language, context.amounts);
   return {

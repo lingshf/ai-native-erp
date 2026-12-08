@@ -1,0 +1,57 @@
+import type {
+  CostingLineRole,
+  CostingPostingPreviewResult,
+  CostingPostingRequest,
+  CostingPreviewLine,
+  ProcessPreviewLine,
+} from "@erp/core/contracts/costing-posting";
+import type { PostingCommand } from "./costing-posting-command.ts";
+import type { CostingEvaluation } from "./costing-posting-evaluate.ts";
+import { normalizedCostingInputs, normalizedProcessInputs } from "./costing-posting-keys.ts";
+import type { CostingPostingRunRow } from "./costing-posting-repository.ts";
+
+// GL-COST-02 §5–§6: what each source type answers and stores. The job costing shapes stay
+// byte-for-byte those of GL-COST-01; the process ones name their source type and method.
+
+interface PreviewRest {
+  readonly lines: readonly CostingPreviewLine<CostingLineRole>[];
+  readonly fingerprint: string;
+  readonly existing?: { readonly runId: string; readonly sameCommand: boolean };
+}
+
+/** The ok preview; `lines` hold one role per evaluated line, so their roles match its source. */
+export function previewOutcome(
+  request: CostingPostingRequest,
+  evaluation: CostingEvaluation,
+  { lines, ...rest }: PreviewRest,
+): CostingPostingPreviewResult {
+  if (evaluation.sourceType === "jobCosting") {
+    const jobLines = lines as readonly CostingPreviewLine[];
+    return { status: "ok", figures: evaluation.figures, lines: jobLines, ...rest };
+  }
+  if (request.sourceType !== "processCosting") throw new Error("evaluation of another source");
+  return {
+    status: "ok",
+    sourceType: "processCosting",
+    method: request.method,
+    figures: evaluation.figures,
+    lines: lines as readonly ProcessPreviewLine[],
+    ...rest,
+  };
+}
+
+/** The run row a confirm writes: the normalized inputs the command key was taken over. */
+export function postedRunRow(command: PostingCommand, recordedAt: string): CostingPostingRunRow {
+  const { request, runId, period, commandKey } = command;
+  const { sourceRef, accountingDate } = request;
+  const base = { runId, sourceRef, period, accountingDate };
+  if (request.sourceType === "jobCosting") {
+    const inputs = normalizedCostingInputs(request.inputs);
+    const { accounts } = request;
+    return { ...base, sourceType: "jobCosting", inputs, accounts, commandKey, recordedAt };
+  }
+  const { method, accounts } = request;
+  const inputs = normalizedProcessInputs(request.inputs);
+  const sourceType = "processCosting";
+  return { ...base, sourceType, method, inputs, accounts, commandKey, recordedAt };
+}

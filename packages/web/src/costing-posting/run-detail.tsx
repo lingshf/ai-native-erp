@@ -1,17 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { costingRoles } from "@erp/core/contracts/costing-posting";
-import { jobCostingText } from "../management/job-costing-labels.ts";
-import { JobCostingResult } from "../management/job-costing-result.tsx";
-import "../management/job-costing.css";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { useCompanyAccounts } from "./account-fields.tsx";
 import { type RunDetail, costingKeys, fetchRun } from "./costing-api.ts";
 import type { CostingText } from "./costing-labels.ts";
-import { PostingLines } from "./posting-lines.tsx";
 import { ReversalDialog } from "./reversal-dialog.tsx";
+import { RunBody } from "./run-body.tsx";
 import { RunStatus, journalLink } from "./run-list.tsx";
 
 type Props = { company: string; t: CostingText; preferences: Preferences };
@@ -41,9 +37,8 @@ function Journals({ company, run, t }: Omit<Props, "preferences"> & { run: RunDe
   );
 }
 
-/** §1 detail: inputs, accounts, recorded lines and journals; [Reverse] while still posted. */
+/** §1 detail: journals, then inputs, accounts and recorded lines; [Reverse] while still posted. */
 function RunView({ company, run, t, preferences }: Props & { run: RunDetail }) {
-  const { language, teaching } = preferences;
   const client = useQueryClient();
   const names = new Map(useCompanyAccounts(company).map((account) => [account.code, account.name]));
   const [reversing, setReversing] = useState(false);
@@ -61,30 +56,7 @@ function RunView({ company, run, t, preferences }: Props & { run: RunDetail }) {
         {t("costing.column.accountingDate")}: {run.accountingDate} · <RunStatus run={run} t={t} />
       </p>
       <Journals company={company} run={run} t={t} />
-      <h3>{t("costing.inputs")}</h3>
-      <JobCostingResult
-        inputs={run.inputs}
-        result={run.figures}
-        language={language}
-        t={jobCostingText(language)}
-      />
-      <h3>{t("costing.accounts")}</h3>
-      <dl>
-        {costingRoles.map((role) => (
-          <div key={role}>
-            <dt>{t(`costing.role.${role}`)}</dt>
-            <dd>{run.accounts[role]}</dd>
-          </div>
-        ))}
-      </dl>
-      <PostingLines
-        lines={run.lines.map((line) => ({ ...line, name: names.get(line.account) }))}
-        figures={run.figures}
-        teaching={teaching}
-        caption={t("costing.lines")}
-        language={language}
-        t={t}
-      />
+      <RunBody run={run} names={names} t={t} preferences={preferences} />
       {run.reversalJournalId === null && (
         <button type="button" className="btn btn-secondary" onClick={() => setReversing(true)}>
           {t("costing.reverse")}

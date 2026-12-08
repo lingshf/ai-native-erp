@@ -65,6 +65,11 @@ describe("§5 keys", () => {
     expect(costingCommandKey(hash, { ...request, inputs: padded })).toBe(key);
     expect(costingCommandKey(hash, { ...request, sourceRef: "JC-2026-11-R1" })).not.toBe(key);
   });
+  it("keeps the GL-COST-01 job command key, computed on main before GL-COST-02", () => {
+    expect(costingCommandKey(hash, request)).toBe(
+      "efe69627d4b30269adb74eb5d0940f15e5fa72d13365421cb7ccdfff57998ffa",
+    );
+  });
   it("derives v4-shaped ids per company and journal role", () => {
     const key = costingCommandKey(hash, request);
     const a = costingIds(hash, "A", key, "posting");

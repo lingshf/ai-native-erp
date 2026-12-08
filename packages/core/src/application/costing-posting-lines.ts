@@ -1,4 +1,5 @@
 import {
+  type CostingLineRole,
   type CostingPostingIssue,
   type CostingRole,
   costingRoles,
@@ -7,8 +8,8 @@ import type { ExactJobCosting } from "@erp/core/contracts/job-costing";
 
 // GL-COST-01 §2: the one rule turning a job costing result into journal lines, in cents.
 
-export interface CostingAmountLine {
-  readonly role: CostingRole;
+export interface CostingAmountLine<Role extends CostingLineRole = CostingLineRole> {
+  readonly role: Role;
   readonly debit: bigint;
   readonly credit: bigint;
 }
@@ -16,7 +17,7 @@ export interface CostingAmountLine {
 const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
 
 /** All six lines in the fixed order; only cost of goods sold can turn to the credit side. */
-function allLines(exact: ExactJobCosting): readonly CostingAmountLine[] {
+function allLines(exact: ExactJobCosting): readonly CostingAmountLine<CostingRole>[] {
   const cogs = exact.adjustedCostOfGoodsSold;
   const amounts: Record<CostingRole, readonly [bigint, bigint]> = {
     workInProcess: [exact.workInProcess, 0n],
@@ -30,7 +31,7 @@ function allLines(exact: ExactJobCosting): readonly CostingAmountLine[] {
 }
 
 /** Roles whose line, or (for the debit lines) whose side's total, passes MAX_SAFE_INTEGER cents. */
-function oversizedRoles(lines: readonly CostingAmountLine[]): CostingRole[] {
+function oversizedRoles<Role extends CostingLineRole>(lines: readonly CostingAmountLine<Role>[]) {
   const debitTotal = lines.reduce((sum, line) => sum + line.debit, 0n);
   return lines
     .filter(
@@ -42,13 +43,19 @@ function oversizedRoles(lines: readonly CostingAmountLine[]): CostingRole[] {
     .map((line) => line.role);
 }
 
-/** The non-zero lines, or why there is nothing safe to post (checked before any planning). */
-export function costingLines(
-  exact: ExactJobCosting,
-): { readonly lines: readonly CostingAmountLine[] } | { readonly issue: CostingPostingIssue } {
-  const lines = allLines(exact);
+export type CostingLinesResult<Role extends CostingLineRole> =
+  | { readonly lines: readonly CostingAmountLine<Role>[] }
+  | { readonly issue: CostingPostingIssue };
+
+/** The non-zero lines, or why there is nothing safe to post; shared by every source type (§2). */
+export function postableLines<Role extends CostingLineRole>(
+  lines: readonly CostingAmountLine<Role>[],
+): CostingLinesResult<Role> {
   const roles = oversizedRoles(lines);
   if (roles.length) return { issue: { path: "lines", code: "amount_too_large", roles } };
   const posted = lines.filter((line) => line.debit > 0n || line.credit > 0n);
   return posted.length ? { lines: posted } : { issue: { path: "lines", code: "nothing_to_post" } };
 }
+
+/** The job costing lines, or why there is nothing safe to post (checked before any planning). */
+export const costingLines = (exact: ExactJobCosting) => postableLines(allLines(exact));

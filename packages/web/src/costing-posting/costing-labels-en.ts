@@ -3,7 +3,7 @@
 export const costingEn = {
   "costing.title": "Cost postings",
   "costing.description":
-    "Posts a job order costing run to the general ledger as one journal. A posted run can be reversed; it is never edited.",
+    "Posts a job order or process costing run to the general ledger as one journal. A posted run can be reversed; it is never edited.",
   "costing.teachingTitle": "Teaching note",
   "costing.teaching":
     "The calculator only says where the cost went. Posting records it: work in process, finished goods and cost of goods sold are debited; raw materials, direct labour and overhead are credited.",
@@ -89,6 +89,32 @@ export const costingEn = {
   "costing.reversal.confirm": "Confirm reversal",
   "costing.close": "Close",
   "costing.explain": "Explain",
+  "costing.sourceType.processCosting": "Process costing",
+  "costing.role.conversion": "Conversion cost",
+  "costing.processOrigin.finishedGoods":
+    "Finished goods = the chosen method's cost of units completed",
+  "costing.processOrigin.workInProcess":
+    "Work in process = (total cost − cost completed) − opening work in process",
+  "costing.processOrigin.rawMaterials": "Raw materials = materials added this period",
+  "costing.processOrigin.conversion":
+    "Conversion cost = conversion added this period (direct labour and overhead)",
+  "costing.method": "Method",
+  "costing.method.weightedAverage": "Weighted average",
+  "costing.method.fifo": "FIFO",
+  "costing.methodFirst": "Choose a method before the preview.",
+  "costing.method.openingNotCompleted":
+    "Not all opening work in process was completed, so FIFO does not apply.",
+  "costing.method.zeroEquivalentUnits": "Equivalent units are zero, so FIFO does not apply.",
+  "costing.error.method_not_applicable": "The chosen method does not apply to these inputs.",
+  "costing.error.processInputs": "Some process costing inputs need correcting; see each field.",
+  "costing.summary": "Summary ({method})",
+  "costing.summary.totalCost": "Total cost",
+  "costing.summary.openingWip": "Opening work in process",
+  "costing.summary.completed": "Cost of units completed",
+  "costing.summary.endingWip": "Ending work in process",
+  "costing.summary.roundingAdjustment": "Rounding",
+  "costing.rounding":
+    "So that debits equal credits, ending work in process is posted as total cost less cost completed ({posted}), which differs from the calculator's {shown} by the rounding {amount}.",
 } as const;
 
 export type CostingKey = keyof typeof costingEn;

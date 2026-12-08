@@ -1,4 +1,5 @@
 // GL-COST-01 §6: the cost posting rows of migration 036. All three tables are append-only.
+// GL-COST-02 §6: a process run stores `{ method, inputs }` in `inputs_json`; job runs are unchanged.
 import type {
   CostingPostingJournalRow,
   CostingPostingRepository,
@@ -7,7 +8,7 @@ import type {
   CostingRunsAfter,
   CostingSnapshotRow,
 } from "@erp/core/application";
-import type { CostingRole, CostingSourceType } from "@erp/core/contracts/costing-posting";
+import { type CostingLineRole, processCostingMethods } from "@erp/core/contracts/costing-posting";
 import { writer } from "./fx-amounts.ts";
 import type { Connection, Row } from "./types.ts";
 
@@ -20,15 +21,25 @@ const runSelect = `SELECT r.run_id,r.source_type,r.source_ref,r.period,r.account
         ORDER BY j.role='reversal') j) journals
   FROM costing_posting_runs r WHERE r.company_id=?`;
 
+/** The source-specific columns: a process run's method sits beside its inputs. */
+function sourceView(row: Row) {
+  const sourceType = String(row.source_type);
+  const stored = JSON.parse(String(row.inputs_json));
+  const accounts = JSON.parse(String(row.accounts_json));
+  if (sourceType === "jobCosting") return { sourceType, inputs: stored, accounts } as const;
+  const { method, inputs } = stored ?? {};
+  if (sourceType !== "processCosting" || !processCostingMethods.includes(method) || !inputs)
+    throw new Error(`malformed costing run ${String(row.run_id)}`);
+  return { sourceType, method, inputs, accounts } as const;
+}
+
 function runView(row: Row): CostingPostingStoredRun {
   return {
     runId: String(row.run_id),
-    sourceType: String(row.source_type) as CostingSourceType,
+    ...sourceView(row),
     sourceRef: String(row.source_ref),
     period: String(row.period),
     accountingDate: String(row.accounting_date),
-    inputs: JSON.parse(String(row.inputs_json)),
-    accounts: JSON.parse(String(row.accounts_json)),
     commandKey: String(row.command_key),
     recordedAt: String(row.recorded_at),
     journals: JSON.parse(String(row.journals)) as CostingPostingJournalRow[],
@@ -57,7 +68,7 @@ async function snapshot(db: Db, company: string, runId: string): Promise<Costing
   );
   return rows.map((row) => ({
     lineNo: Number(row.line_no),
-    role: String(row.role) as CostingRole,
+    role: String(row.role) as CostingLineRole,
     account: String(row.account),
     debitMinor: Number(row.debit_minor),
     creditMinor: Number(row.credit_minor),
@@ -99,7 +110,9 @@ async function insertCostingPosting(
       run.sourceRef,
       run.period,
       run.accountingDate,
-      JSON.stringify(run.inputs),
+      JSON.stringify(
+        run.sourceType === "jobCosting" ? run.inputs : { method: run.method, inputs: run.inputs },
+      ),
       JSON.stringify(run.accounts),
       run.commandKey,
       run.recordedAt,

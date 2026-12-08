@@ -5,6 +5,7 @@ import { demoJournalEntry } from "../src/demo-ai-journal-entry.ts";
 import {
   costingPostingContexts as cases,
   jobcostJournalContext as jobcost,
+  processCostingPostingContexts as process,
 } from "./support/demo-answer-cases-costing-posting.ts";
 
 // GL-COST-01 (D1051): the demo answer quotes the context's own figures in both languages and
@@ -43,6 +44,49 @@ describe("demoCostingPosting", () => {
   });
 });
 
+// GL-COST-02 (D1057 §7): the process costing demo answer names the method and branches on the work
+// in process line's three states; a rounding other than 0 adds one sentence that never assumes the
+// work in process line exists (case 8).
+describe("demoCostingPosting for process costing", () => {
+  it("says the work in process increase is debited (case 1), zh and en", () => {
+    const { zh, en } = demoCostingPosting(process.ma8);
+    for (const figure of ["2026-11", "54480.00", "44100.00", "10380.00", "5480.00"]) {
+      expect(zh.text).toContain(figure);
+      expect(en.text).toContain(figure);
+    }
+    expect(zh.text).toContain("采用加权平均法");
+    expect(zh.text).toContain("差额借记在产品");
+    expect(en.text).toContain("the weighted average method");
+    expect(en.text).toContain("the increase is debited");
+    expect(zh.text).not.toContain("尾差");
+    expect(en.text).not.toContain("rounding");
+  });
+
+  it("says the work in process decrease is credited (case 4)", () => {
+    const { zh, en } = demoCostingPosting(process.wipCredited);
+    expect(zh.text).toContain("采用先进先出法");
+    expect(zh.text).toContain("差额贷记在产品");
+    expect(en.text).toContain("the decrease is credited");
+  });
+
+  it("says there is no work in process line and explains the rounding (case 8)", () => {
+    const { zh, en } = demoCostingPosting(process.noWipLine);
+    expect(zh.text).toContain("凭证没有在产品行");
+    expect(zh.text).toContain("相差尾差 -0.01 元");
+    expect(en.text).toContain("no work in process line");
+    expect(en.text).toContain("a rounding of -0.01");
+    expect(zh.text).not.toMatch(/差额[借贷]记在产品/u);
+  });
+
+  it("adds the process costing principles only in teaching mode", () => {
+    expect(demoInterpretAnswer(process.ma8)).toContain("分步法按生产步骤归集成本");
+    expect(demoInterpretAnswer({ ...process.ma8, teaching: false })).not.toContain("会计原理");
+    expect(demoInterpretAnswer({ ...process.ma8, language: "en" })).toContain(
+      "process costing gathers costs",
+    );
+  });
+});
+
 describe("demoJournalEntry for a JOBCOST journal", () => {
   it("names the cost transfer only when the module is JOBCOST", () => {
     const other = { ...jobcost, entry: { ...jobcost.entry, module: null } };
@@ -50,5 +94,14 @@ describe("demoJournalEntry for a JOBCOST journal", () => {
     expect(demoJournalEntry(jobcost).en.text).toContain("cost transfer journal");
     expect(demoJournalEntry(other).zh.text).not.toContain("成本结转");
     expect(demoJournalEntry(other).en.text).not.toContain("cost transfer");
+  });
+});
+
+describe("demoJournalEntry for a PROCCOST journal", () => {
+  it("names the process costing transfer and leaves JOBCOST's sentence unchanged", () => {
+    const proccost = { ...jobcost, entry: { ...jobcost.entry, module: "PROCCOST" } };
+    expect(demoJournalEntry(proccost).zh.text).toContain("这是分步法成本过账生成的成本结转凭证。");
+    expect(demoJournalEntry(proccost).en.text).toContain("from a process costing posting");
+    expect(demoJournalEntry(jobcost).zh.text).not.toContain("分步法");
   });
 });

@@ -1,39 +1,53 @@
 import type {
   CostingAccounts,
-  CostingRole,
+  CostingLineRole,
   CostingSourceType,
+  ProcessCostingAccounts,
+  ProcessCostingMethod,
 } from "@erp/core/contracts/costing-posting";
 import type { JobCostingInputs } from "@erp/core/contracts/job-costing";
+import type { ProcessCostingInputs } from "@erp/core/contracts/process-costing";
 import type { DimensionMap } from "@erp/core/domain";
 import type { MasterDataRepository } from "./master-data.ts";
 
 // GL-COST-01 §6: the rows of migration 036, as the cost posting service reads and writes them.
+// GL-COST-02 §6: a process run keeps its method beside the inputs, in the same columns.
 
-export interface CostingPostingRunRow {
+interface RunRowBase {
   readonly runId: string;
-  readonly sourceType: CostingSourceType;
   readonly sourceRef: string;
   readonly period: string;
   readonly accountingDate: string;
-  /** The normalized MA-15 inputs the command key was taken over. */
-  readonly inputs: JobCostingInputs;
-  readonly accounts: CostingAccounts;
   readonly commandKey: string;
   readonly recordedAt: string;
 }
+export interface JobCostingRunRow extends RunRowBase {
+  readonly sourceType: "jobCosting";
+  /** The normalized MA-15 inputs the command key was taken over. */
+  readonly inputs: JobCostingInputs;
+  readonly accounts: CostingAccounts;
+}
+export interface ProcessCostingRunRow extends RunRowBase {
+  readonly sourceType: "processCosting";
+  readonly method: ProcessCostingMethod;
+  /** The normalized MA-8 inputs the command key was taken over. */
+  readonly inputs: ProcessCostingInputs;
+  readonly accounts: ProcessCostingAccounts;
+}
+export type CostingPostingRunRow = JobCostingRunRow | ProcessCostingRunRow;
 export interface CostingPostingJournalRow {
   readonly role: "posting" | "reversal";
   readonly journalId: string;
   readonly commandKey: string;
 }
-export interface CostingPostingStoredRun extends CostingPostingRunRow {
+export type CostingPostingStoredRun = CostingPostingRunRow & {
   /** The posting journal, then the reversal once there is one. */
   readonly journals: readonly CostingPostingJournalRow[];
-}
+};
 /** One line of the cost subledger snapshot, identical to the posted journal's line. */
 export interface CostingSnapshotRow {
   readonly lineNo: number;
-  readonly role: CostingRole;
+  readonly role: CostingLineRole;
   readonly account: string;
   readonly debitMinor: number;
   readonly creditMinor: number;

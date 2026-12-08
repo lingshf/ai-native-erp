@@ -6,7 +6,7 @@ import { type CostingKey, costingEn } from "./costing-labels-en.ts";
 export const costingZh = {
   "costing.title": "成本结转过账",
   "costing.description":
-    "把一次分批法计算过账到总账，生成一张凭证。已过账的运行只能冲销，不能修改。",
+    "把一次分批法或分步法计算过账到总账，生成一张凭证。已过账的运行只能冲销，不能修改。",
   "costing.teachingTitle": "教学说明",
   "costing.teaching":
     "计算器只说明成本去了哪里；过账把它记下来：借记在产品、产成品与销售成本，贷记原材料、直接人工与制造费用。",
@@ -86,6 +86,28 @@ export const costingZh = {
   "costing.reversal.confirm": "确认冲销",
   "costing.close": "关闭",
   "costing.explain": "解读",
+  "costing.sourceType.processCosting": "分步法",
+  "costing.role.conversion": "加工成本",
+  "costing.processOrigin.finishedGoods": "产成品 = 所选方法的完工产品成本",
+  "costing.processOrigin.workInProcess": "在产品 = (总成本 − 完工成本) − 期初在产品成本",
+  "costing.processOrigin.rawMaterials": "原材料 = 本期投入的材料成本",
+  "costing.processOrigin.conversion": "加工成本 = 本期投入的加工成本（直接人工与制造费用）",
+  "costing.method": "方法",
+  "costing.method.weightedAverage": "加权平均法",
+  "costing.method.fifo": "先进先出法",
+  "costing.methodFirst": "请先选择方法，再预览。",
+  "costing.method.openingNotCompleted": "期初在产品未全部完工，不能用先进先出法。",
+  "costing.method.zeroEquivalentUnits": "本期约当产量为 0，不能用先进先出法。",
+  "costing.error.method_not_applicable": "所选方法不适用于这组输入。",
+  "costing.error.processInputs": "分步法输入有误，请按字段旁的提示修改。",
+  "costing.summary": "结果摘要（{method}）",
+  "costing.summary.totalCost": "总成本",
+  "costing.summary.openingWip": "期初在产品成本",
+  "costing.summary.completed": "完工产品成本",
+  "costing.summary.endingWip": "期末在产品成本",
+  "costing.summary.roundingAdjustment": "尾差",
+  "costing.rounding":
+    "为使借贷相等，期末在产品按总成本减完工成本入账（{posted}），与计算器显示的 {shown} 相差尾差 {amount}。",
 } as const satisfies Record<CostingKey, string>;
 
 export type CostingText = PageText<CostingKey>;
