@@ -12,24 +12,7 @@ const negative = (amount: string) => amount.startsWith("-");
 const unsigned = (amount: string) => (negative(amount) ? amount.slice(1) : amount);
 /** A validated decimal worth zero in any accepted spelling. */
 const isZero = (amount: string) => /^-?0(?:\.0{1,2})?$/u.test(amount);
-/** A non-negative validated decimal in cents, so "100" and "100.00" compare equal. */
-const cents = (amount: string) => {
-  const [whole = "0", fraction = ""] = amount.split(".");
-  return `${BigInt(whole)}${fraction.padEnd(2, "0")}`;
-};
 const summarised = (figures: Figures) => figures.assessmentRows > DETAILED_ROWS;
-/**
- * Every period after the first reverses: all assessments stage 3 at one unchanged loss, so each
- * later period's interest shortfall goes to the allowance and is reversed again (D1070 case 8).
- */
-function reversalsRecur(figures: Figures, { assessments }: Inputs) {
-  const [first] = assessments;
-  if (!first || !negative(figures.totalImpairment)) return false;
-  const loss = cents(first.expectedLoss);
-  return assessments.every(
-    ({ stage, expectedLoss }) => stage === "3" && cents(expectedLoss) === loss,
-  );
-}
 
 /** No effective rate: FIN-1's reason, with no figure to quote (the result has none). */
 function refusalSentence(language: DemoLanguage, reason: string) {
@@ -85,17 +68,18 @@ function amortisedCostSentences(language: DemoLanguage, figures: Figures, inputs
 }
 
 /** The three totals, and a reminder when a later reversal follows from the interest assumption. */
-function totalSentence(language: DemoLanguage, figures: Figures, inputs: Inputs) {
+function totalSentence(language: DemoLanguage, figures: Figures) {
   const {
     totalInterestIncome: income,
     totalImpairment: loss,
     closingLossAllowance: allowance,
   } = figures;
   const zh = language === "zh";
-  const reassess = summarised(figures) && reversalsRecur(figures, inputs);
+  // Opening at 0, a negative total means the unwinding exceeded the closing allowance: some was reversed.
+  const reassess = summarised(figures) && negative(loss);
   if (zh)
-    return `合计：利息收入 ${income} 元，信用减值损失 ${loss} 元，期末损失准备 ${allowance} 元。${reassess ? "这里假设票面利息照常收到，转回逐期出现；实际收到利息时，应重新评估预期信用损失。" : ""}`;
-  return `Totals: interest income ${income}, credit impairment losses ${loss}, closing loss allowance ${allowance}.${reassess ? " Coupons are assumed received, so reversals recur each period; when interest is actually received, expected credit losses should be reassessed." : ""}`;
+    return `合计：利息收入 ${income} 元，信用减值损失 ${loss} 元，期末损失准备 ${allowance} 元。${reassess ? "合计为负，是因为假设票面利息照常收到：已发生信用减值后少确认的利息计入准备，其中一部分又作了转回。实际收到利息时，应重新评估预期信用损失。" : ""}`;
+  return `Totals: interest income ${income}, credit impairment losses ${loss}, closing loss allowance ${allowance}.${reassess ? " The total is negative because coupons are assumed received: interest not recognised once credit-impaired goes to the allowance, and part of it is reversed. When interest is actually received, expected credit losses should be reassessed." : ""}`;
 }
 
 const principles = {
@@ -116,7 +100,7 @@ export function demoExpectedCreditLoss({
       ? refusalSentence(language, result.reason)
       : (summarised(result) ? "" : stageSentence(language, result.excerpt)) +
         amortisedCostSentences(language, result, inputs) +
-        totalSentence(language, result, inputs);
+        totalSentence(language, result);
   return {
     zh: {
       text: `演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。${filled("zh")}`,

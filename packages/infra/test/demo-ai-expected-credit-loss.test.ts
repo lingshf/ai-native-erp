@@ -63,24 +63,33 @@ describe("demoExpectedCreditLoss", () => {
     expect(en).not.toContain("period 1");
   });
 
-  it("a long set with a single reversal neither claims recurring reversals nor asks to reassess", () => {
-    // Stage 3 at 100.00 after period 1, then stage 1 at 0: only period 2 reverses.
-    const inputs = {
-      faceValue: "100.00",
-      couponRatePercent: "5.00",
+  it("long sets claim no per-period reversal: the note follows from the negative total only", () => {
+    const bond = (faceValue: string, price: string, couponRatePercent: string) => ({
+      faceValue,
+      couponRatePercent,
       periods: "14",
-      price: "100.00",
+      price,
       transactionCosts: "0",
+    });
+    // Only period 2 reverses; and 0.01 at stage 3 throughout reverses only in periods 5 and 8.
+    const singleReversal = {
+      ...bond("100.00", "100.00", "5.00"),
       assessments: [
         { stage: "3", expectedLoss: "100.00" },
         ...Array.from({ length: 12 }, () => ({ stage: "1", expectedLoss: "0" })),
       ],
     };
-    const zh = answer("zh", inputs);
-    expect(zh).toMatch(/信用减值损失 -\d/u);
-    expect(zh).not.toContain("逐期");
-    expect(zh).not.toContain("重新评估");
-    expect(answer("en", inputs)).not.toContain("recur");
+    const roundedAway = {
+      ...bond("1.00", "0.80", "2.50"),
+      assessments: Array.from({ length: 13 }, () => ({ stage: "3", expectedLoss: "0.01" })),
+    };
+    for (const inputs of [singleReversal, roundedAway]) {
+      const zh = answer("zh", inputs);
+      expect(zh).toMatch(/信用减值损失 -\d/u);
+      expect(zh).toContain("其中一部分又作了转回");
+      expect(zh).not.toContain("逐期");
+      expect(answer("en", inputs)).not.toMatch(/recur|each period/u);
+    }
   });
 
   it("no effective rate: the reason alone, no amount", () => {
