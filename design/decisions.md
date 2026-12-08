@@ -1087,6 +1087,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1055 | 表 | FAMA-33 FA-15 债权投资摊余成本设计（FIN-1）：<br>• 新页面 `/debt-investment`… | [design/tasks/FAMA-33-debt-investment-amortised-cost.md:308](tasks/FAMA-33-debt-investment-amortised-cost.md)；[design/tasks/S49.md:91](tasks/S49.md) |
 | D1056 | 表 | S50 首屏绝对值上限定为 154,600 B。基线是 GL-COST-01（#799）实测的 154,418 B | [design/tasks/S49.md:92](tasks/S49.md) |
 | D1057 | 表 | S50 并行项与 GL-COST-02 设计（照 D1043 / D1049 追加分步法，不加迁移）：<br>⓪ S50… | [design/tasks/GL-COST-02-process-costing-posting.md:263](tasks/GL-COST-02-process-costing-posting.md) |
-| D1058 | 表 | S51 范围与首屏：<br>① 两项两线：甲 FAMA-34（FIN-2，FA-16，`/fvoci-debt`，✦ ``… | [design/tasks/S51.md:79](tasks/S51.md)；[design/tasks/S51.md:43](tasks/S51.md)；[design/tasks/S51.md:72](tasks/S51.md) |
+| D1058 | 表 | S51 范围与首屏：<br>① 两项两线：甲 FAMA-34（FIN-2，FA-16，`/fvoci-debt`，✦ ``… | [design/tasks/S51.md:80](tasks/S51.md)；[design/tasks/S51.md:43](tasks/S51.md)；[design/tasks/S51.md:73](tasks/S51.md) |
 | D1059 | 表 | FAMA-34 / FIN-2 设计：<br>① 新页面 `/fvoci-debt`、样例 FA-16、范围 `fvoc`… | [design/tasks/FAMA-34-fvoci-debt-investment.md:304](tasks/FAMA-34-fvoci-debt-investment.md) |
 | D1060 | 表 | GL-COST-03 作业成本法过账设计（照 D1049 / D1057 追加第三种来源，不加迁移）：<br>① 沿用 … | [design/tasks/GL-COST-03-activity-costing-posting.md:212](tasks/GL-COST-03-activity-costing-posting.md) |
+| D1061 | 表 | S52 候选（高优先级）：成本结转运行详情页补 ✦ 解读入口或可见的 AI 说明，按 `sourceType` 通用覆盖… | [design/tasks/S51.md:81](tasks/S51.md)；[design/tasks/S51.md:44](tasks/S51.md) |
