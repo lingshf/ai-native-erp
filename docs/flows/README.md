@@ -35,6 +35,7 @@
 | [investment-center-flow.md](investment-center-flow.md) | 投资中心业绩评价（MA-13）：总图、ROI 与剩余收益、决策与目标不一致、输入错误与 AI 范围（v0.33.0） |
 | [transfer-pricing-flow.md](transfer-pricing-flow.md) | 转移定价（MA-14）：总图、区间、三种口径与决定、输入错误与 AI 范围（S47） |
 | [order-interpret-flow.md](order-interpret-flow.md) | 订单的 ✦ AI 解读（AI-16）：总图、发送的白名单、开票数量、错误与键盘（v0.33.0） |
+| [quote-invoice-list-interpret-flow.md](quote-invoice-list-interpret-flow.md) | 报价详情与发票列表的 ✦ AI 解读（AI-17、AI-18）：总图、两个白名单、筛选与币种上限、错误（v0.34.0） |
 | [fx-flow.md](fx-flow.md) | 外币：总图与细节图（v0.25.0） |
 | [tax-settlement-flow.md](tax-settlement-flow.md) | 月度税结算（v0.25.0） |
 | [stocktake-flow.md](stocktake-flow.md) | 库存盘点与实物退货（v0.25.0） |
