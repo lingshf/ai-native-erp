@@ -1053,16 +1053,17 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1021 | 表 | AI-18 设计：范围 `{ kind: "tradeInvoiceList", party?, side?, from`… | [design/tasks/S47.md:46](tasks/S47.md)；[design/tasks/AI-19-trade-order-list-interpret.md:67](tasks/AI-19-trade-order-list-interpret.md) |
 | D1022 | 表 | S46 回顾转为常设规则，执行入口为 Demo 模板硬性要求 27 与发布流程：① **写入防护的拒绝分支在开窗前用隔离… | [design/tasks/S46.md:91](tasks/S46.md) |
 | D1023 | 表 | AI-18 打包偏离（TL 批准，沿用 D1015 措辞）：`src/trade-invoices/invoice-ai`… | [design/tasks/S47.md:47](tasks/S47.md) |
-| D1024 | 表 | S48 有序候选 Backlog（PO 起草，待 TL 确认）：⓪ FAMA-28 FA-11 所得税费用与递延所得税（… | [design/tasks/S48.md:72](tasks/S48.md) |
+| D1024 | 表 | S48 有序候选 Backlog（PO 起草，待 TL 确认）：⓪ FAMA-28 FA-11 所得税费用与递延所得税（… | [design/tasks/S48.md:73](tasks/S48.md) |
 | D1025 | 表 | FAMA-28 FA-11 所得税费用与递延所得税设计：新页面 `/deferred-tax`（“总账与结账”组、利润分… | [design/tasks/FAMA-28-deferred-income-tax.md:269](tasks/FAMA-28-deferred-income-tax.md) |
-| D1026 | 表 | AI-19 设计：范围 `{ kind: "tradeOrderList", party?, side?, from?,`… | [design/tasks/S48.md:73](tasks/S48.md) |
-| D1027 | 表 | S48 并行与首屏规则：不加迁移的项都可与 Demo 并行（D1022 ③），并行不取消 D480 的本机安静时段，窗口… | [design/tasks/S48.md:74](tasks/S48.md) |
+| D1026 | 表 | AI-19 设计：范围 `{ kind: "tradeOrderList", party?, side?, from?,`… | [design/tasks/S48.md:74](tasks/S48.md) |
+| D1027 | 表 | S48 并行与首屏规则：不加迁移的项都可与 Demo 并行（D1022 ③），并行不取消 D480 的本机安静时段，窗口… | [design/tasks/S48.md:75](tasks/S48.md) |
 | D1028 | 表 | v0.34.0 Demo 不补 MA-14 截图场景：MA-14 转移定价（#761）无截图场景，下个 Demo 补，在… | [design/tasks/S47.md:48](tasks/S47.md) |
 | D1029 | 无 | | |
 | D1030 | 表 | v0.34.0 纳入 AI-19 订单列表 ✦ 解读（#767，`e797ad8`），产品代码终点由 #762（`704`… | [design/tasks/S47.md:49](tasks/S47.md) |
 | D1031 | 表 | FAMA-29 MA-15 分批法设计：新页面 `/management/job-costing`（“管理会计”组、分步… | [design/tasks/FAMA-29-job-order-costing.md:240](tasks/FAMA-29-job-order-costing.md) |
 | D1032 | 表 | AI-20 报价列表 ✦ 解读设计：范围 `{ kind: "tradeQuoteList" }` 不带任何筛选或分页键… | [design/tasks/AI-20-trade-quote-list-interpret.md:222](tasks/AI-20-trade-quote-list-interpret.md) |
-| D1033 | 表 | AI-20 打包偏离（TL 预先批准，沿用 D1015 先例，有条件）：规则为仅限 `src/trade-quotes/`… | [design/tasks/S48.md:75](tasks/S48.md) |
+| D1033 | 表 | AI-20 打包偏离（TL 预先批准，沿用 D1015 先例，有条件）：规则为仅限 `src/trade-quotes/`… | [design/tasks/S48.md:76](tasks/S48.md) |
 | D1034 | 表 | v0.34.0 Demo 的 D508 证据偏差（#775，TL 裁定）：接受 | [design/tasks/S47.md:50](tasks/S47.md) |
 | D1035 | 表 | v0.32.0、v0.33.0、v0.34.0 的 tag 都是 lightweight（`gh api repos/l`… | [design/tasks/S47.md:51](tasks/S47.md) |
 | D1036 | 表 | S47 回顾转为常设规则（PO 起草，TL 已确认编号与 ①–④）：① **capture 改动开窗前须真实浏览器预演*… | [design/reviews/S47-retro.md:80](reviews/S47-retro.md) |
+| D1037 | 表 | AI-21 发票详情 ✦ 解读设计：范围 `{ kind: "tradeInvoice", documentId }`，… | [design/tasks/AI-21-trade-invoice-interpret.md:133](tasks/AI-21-trade-invoice-interpret.md) |
