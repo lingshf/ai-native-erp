@@ -53,8 +53,8 @@
 本版**包含不兼容变更**（0.x 阶段 minor 可以，SemVer §4）。
 
 - **`demo-textbook`**：路由枚举新增 `/deferred-tax` 与 `/management/job-costing`，目录由 24 行增至 26 行。按旧路由枚举严格解析响应的客户端会解析失败；假定固定 24 项的调用方（含契约测试）须更新。
-- **`ai-interpret`**：请求联合类型新增四个成员：`deferredTax`（`inputs`）、`jobCosting`（`inputs`）、`tradeQuoteList`（无参数）与 `tradeInvoice`（`documentId`）。既有合法请求与响应形状不变；新请求多余字段返回 400。
-- **包导出**：`@erp/core` 新增 4 个子路径（见上）。
+- **`ai-interpret`**：请求联合类型新增四个成员：`deferredTax`（`inputs`）、`jobCosting`（`inputs`）、`tradeQuoteList`（无参数）与 `tradeInvoice`（`documentId`）。既有合法请求与响应形状不变，旧请求不会失效；对请求联合做穷尽匹配的调用方须补上新成员；新请求多余字段返回 400。
+- **包导出**：`@erp/core` 新增 4 个子路径（见上）；新增导出本身不是破坏性变更。
 - **没有数据库迁移，没有依赖变化**，已有账套无需操作。
 
 ### 测量（取自各 PR 正文，发布准备时没有重新测量；不同 base 的数字不可相加）
