@@ -1,0 +1,121 @@
+// FAMA-32 (D1047 AC3): the lease-liability page by keyboard alone, and every field's bound N passing
+// and N+1 refused on the page, read out by role="alert" — the same rule the unit and HTTP tests
+// hold.
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fa14LeaseLiability as fa14 } from "@erp/core/textbook";
+import { App } from "../src/App.tsx";
+import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
+import { leaseLiabilityZh as zh } from "../src/lease/lease-liability-labels.ts";
+import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
+import { bodies, serve } from "./cvp-stub.ts";
+import {
+  at,
+  chooseByKeyboard,
+  explain,
+  field,
+  journalTable,
+  radio,
+  table,
+  tabToField,
+} from "./lease-liability-support.ts";
+
+beforeEach(() => at("?sample=FA-14"));
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  window.localStorage.clear();
+  window.history.replaceState(null, "", "/");
+});
+
+const rightOfUse = () =>
+  document.querySelector(".lease-liability-total dd")?.textContent ?? undefined;
+
+describe("lease liability by keyboard (FAMA-32)", () => {
+  it("Tabs through every field, chooses the timing with Space, and opens ✦ with Enter", async () => {
+    const fetcher = serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await journalTable(zh);
+    tabToField(zh, "periods");
+    type("1");
+    expect(rightOfUse()).toBe("105,238.10");
+    chooseByKeyboard(zh, "start");
+    expect(radio(zh, "start").checked).toBe(true);
+    expect(table(zh, "scheduleTable")).toBeNull();
+    expect(rightOfUse()).toBe("110,000.00");
+    tabToField(zh, "periods");
+    type(fa14.inputs.periods);
+    chooseByKeyboard(zh, "end");
+    expect(rightOfUse()).toBe("442,947.67");
+    tabTo(`✦ ${zh["leaseLiability.explain"]}`);
+    press("Enter");
+    expect(await screen.findByText(interpretLabels.zh.scopes.leaseLiability.summary)).toBeTruthy();
+    await screen.findByRole("button", { name: `✦ ${interpretLabels.zh.demoSend}` });
+    tabTo(`✦ ${interpretLabels.zh.demoSend}`);
+    press("Enter");
+    await vi.waitFor(() => expect(bodies(fetcher, "/api/v1/ai/interpret")).toHaveLength(1));
+    const [sent] = bodies(fetcher, "/api/v1/ai/interpret") as [{ scope: unknown }];
+    expect(sent.scope).toEqual({ kind: "leaseLiability", inputs: fa14.inputs });
+    const panel = () => screen.queryByRole("complementary", { name: interpretLabels.zh.title });
+    await vi.waitFor(() => expect(panel()).toBeTruthy());
+    fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" });
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(explain(zh));
+  });
+
+  it("refills the sample from its button after a field is cleared", async () => {
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await journalTable(zh);
+    tabToField(zh, "payment");
+    type("");
+    expect(table(zh, "journalTable")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(document.getElementById("lease-liability-blocked")?.textContent).toBe(
+      `${zh["leaseLiability.incomplete"]} ${zh["leaseLiability.explainBlocked"]}`,
+    );
+    tabTo(zh["leaseLiability.sample"]);
+    press("Enter");
+    expect(await journalTable(zh)).toBeTruthy();
+    expect(rightOfUse()).toBe("442,947.67");
+  });
+});
+
+const tooLarge = "不能超过 999,999,999.99。";
+
+/** [field, the bound N, N+1, the message N+1 gets]; every typed field, both ends where useful. */
+const bounds = [
+  ["payment", "999999999.99", "1000000000.00", tooLarge],
+  ["payment", "0.01", "0.00", "不能小于 0.01。"],
+  ["payment", "1.23", "1.234", zh["leaseLiability.issue.invalid_decimal"]],
+  ["periods", "1", "0", "不能小于 1。"],
+  ["periods", "60", "61", "不能超过 60。"],
+  ["periods", "12", "1.5", zh["leaseLiability.issue.invalid_integer"]],
+  ["ratePercent", "0", "-0.01", "不能小于 0.00。"],
+  ["ratePercent", "20.00", "20.01", "不能超过 20.00。"],
+  ["initialDirectCosts", "0", "-0.01", "不能小于 0.00。"],
+  ["initialDirectCosts", "999999999.99", "1000000000.00", tooLarge],
+] as const;
+
+describe("lease liability field bounds (FAMA-32)", () => {
+  it.each(bounds)("%s takes %s and refuses %s", async (key, n, over, message) => {
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await journalTable(zh);
+    const input = field(zh, key);
+    input.focus();
+    type(n);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(await journalTable(zh)).toBeTruthy();
+    type(over);
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toBe(message);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBe(alert.id);
+    expect(table(zh, "journalTable")).toBeNull();
+    expect(explain(zh).disabled).toBe(true);
+  });
+});
