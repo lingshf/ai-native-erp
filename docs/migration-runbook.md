@@ -170,7 +170,7 @@ npm run storage:admin -- migrate --provider sqlite --file <新文件>.sqlite
 npm run storage:admin -- verify --provider sqlite --file <新文件>.sqlite
 ```
 
-期望：`migrate` 输出 `{"status":"ok","action":"migrate","provider":"sqlite"}` 且退出码 0；父目录须已存在；当前最新 schema 为 035，已发布迁移与 checksum 不变。`verify` 对文件不存在、非本系统库或 schema 不是最新的库以 `SCHEMA_MISMATCH` 退出 1。然后把 `ERP_SQLITE_FILE` 设为该文件的绝对路径再启动服务。不要把原账、快照或 `.bak` 选作目标库。
+期望：`migrate` 输出 `{"status":"ok","action":"migrate","provider":"sqlite"}` 且退出码 0；父目录须已存在；当前最新 schema 为 036，已发布迁移与 checksum 不变。`verify` 对文件不存在、非本系统库或 schema 不是最新的库以 `SCHEMA_MISMATCH` 退出 1。然后把 `ERP_SQLITE_FILE` 设为该文件的绝对路径再启动服务。不要把原账、快照或 `.bak` 选作目标库。
 
 ## 命令与测试对照
 

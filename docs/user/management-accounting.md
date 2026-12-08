@@ -72,6 +72,7 @@ S48（FAMA-29，D1031）新增，在侧栏“管理会计”组紧跟分步法�
 - **窄屏**：390 px 宽度下订单成本单在自己的框内横向滚动，首列（订单）固定可见。
 - **AI**：“✦ 解读这组订单成本”（范围 `jobCosting`）只发输入；服务端用同一核心函数重算后交给 AI。字段越界、订单数不在 1–5 或多余字段（含请求里夹带结果字段）返回 400。
 - 样例数字（MA-15）：分配率 30.0000；订单成本 100,000.00 / 40,500.00 / 42,000.00，合计 182,500.00；在产品 42,000.00、产成品 40,500.00、销售成本 100,000.00；实际 63,500.00，少分配 2,000.00，调整后销售成本 102,000.00。
+- **过账到总账**（v0.36.0，GL-COST-01）：本页只计算。要把一次分批法结果过账成凭证，用侧栏“总账与结账” → “成本结转过账”（`#/costing-postings`），见[总账](ledger.md)；本页不变。
 - 来源：`core/src/contracts/job-costing.ts`；`core/src/textbook/ma15-job-costing.ts`；`core/test/application/job-costing.test.ts`；`infra/test/scenarios/textbook/ma15-job-costing.test.ts`；`infra/test/http/ai-interpret-ma-s48.test.ts`；`web/test/job-costing.test.tsx`；`textbook-walkthrough-ma-gui.slow.test.ts`。
 
 ## 特殊订单决策 `#/management/special-order`
