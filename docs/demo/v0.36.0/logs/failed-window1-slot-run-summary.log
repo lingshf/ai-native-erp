@@ -1,0 +1,52 @@
+2026-12-08T18:13:42.651Z runner start head=e352cc57c32d584593a9ee0b8281e0b52815fd5a rules=R3 ports=4391 status=[]
+2026-12-08T18:13:42.839Z tooling head=db0ba1ade2568c9893c3e795741a56e5ce559e3b dir=<tool>\scripts\slot
+2026-12-08T18:13:43.276Z base head=db0ba1ade2568c9893c3e795741a56e5ce559e3b status=[]
+2026-12-08T18:13:43.825Z call location ok root=<app> tool=<tool> steps-worktree=<tool>
+2026-12-08T18:13:43.926Z steps from <tool>\docs\demo\v0.36.0\scripts\steps-v0.36.0.ps1: demo-v0.36.0
+2026-12-08T18:13:44.029Z gate snapshot started pid=2956 file=<window-aborted>\slot\gate-snapshot-20261208T181343942Z.tsv ports=4173,4391
+2026-12-08T18:13:48.835Z ports free phase=before-preflight ports=4391
+2026-12-08T18:13:54.172Z preflight head exit=0 log=<window-aborted>\slot\preflight-head.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-08T18:14:00.939Z preflight base exit=0 log=<window-aborted>\slot\preflight-base.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-08T18:14:00.954Z build start
+2026-12-08T18:14:04.333Z dist check web-dist: ok <app>\packages\web\dist\index.html dist-index=2026-12-08T18:14:03.7473622Z head-commit=2026-12-08T15:32:47.0000000Z
+2026-12-08T18:14:04.877Z runner-tree n=2 phase=precheck-1
+2026-12-08T18:14:05.093Z precheck 1 counted=0 consecutive-zero=1
+2026-12-08T18:14:15.420Z runner-tree n=2 phase=precheck-2
+2026-12-08T18:14:15.599Z precheck 2 counted=0 consecutive-zero=2
+2026-12-08T18:14:31.770Z runner-tree n=2 phase=precheck-3
+2026-12-08T18:14:32.043Z precheck 3 counted=0 consecutive-zero=3
+2026-12-08T18:14:46.083Z runner-tree n=2 phase=precheck-4
+2026-12-08T18:14:46.270Z precheck 4 counted=0 consecutive-zero=4
+2026-12-08T18:15:00.954Z runner-tree n=2 phase=precheck-5
+2026-12-08T18:15:01.125Z precheck 5 counted=0 consecutive-zero=5
+2026-12-08T18:15:14.849Z runner-tree n=2 phase=precheck-6
+2026-12-08T18:15:15.039Z precheck 6 counted=0 consecutive-zero=6
+2026-12-08T18:15:15.827Z ports free phase=before-steps ports=4391
+2026-12-08T18:15:16.463Z step demo-v0.36.0 start: [<app>] pwsh -NoProfile -File "<tool>\docs\demo\v0.36.0\scripts\run-v0.36.0.ps1" -Shots "<window-aborted>\slot\shots" -Port 4391
+2026-12-08T18:15:26.919Z runner-tree n=5 phase=run-demo-v0.36.0
+2026-12-08T18:15:37.507Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:15:48.035Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:15:58.512Z runner-tree n=18 phase=run-demo-v0.36.0
+2026-12-08T18:16:08.965Z runner-tree n=18 phase=run-demo-v0.36.0
+2026-12-08T18:16:19.420Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:16:29.894Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:16:40.490Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:16:51.002Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:17:01.523Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:17:12.056Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:17:22.506Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:17:32.955Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:17:43.396Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:17:53.858Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:18:04.276Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:18:14.724Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:18:25.252Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:18:35.789Z runner-tree n=11 phase=run-demo-v0.36.0
+2026-12-08T18:18:46.477Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:18:57.136Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:19:07.689Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:19:18.110Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:19:28.696Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:19:39.343Z runner-tree n=14 phase=run-demo-v0.36.0
+2026-12-08T18:19:39.521Z ABORT: external counted process during demo-v0.36.0 (counted=3)
+2026-12-08T18:19:40.302Z gate snapshot exit=0 gate-snapshot done snapshots=6 rows=30 errors=0 timedOut=false exit=0

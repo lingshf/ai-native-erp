@@ -1,6 +1,6 @@
 # v0.36.0 Demo 计划
 
-> **状态：计划（发布候选阶段）。** Demo 未跑，脚本与截图尚未产生；脚本、场景与替身演练在 RC 合并后的“Demo 更新 PR”里提交，窗口按 D442 向 TL 申请。窗口 SHA 定为 `e352cc57c32d584593a9ee0b8281e0b52815fd5a`（TL 2026-12-08 指定）。发布候选见 [v0.36.0 发布说明](../../release/v0.36.0-release-notes.md)。
+> **状态：正式窗口已通过（`failed=none`，74 张），见 [run-through.md](run-through.md)。** 以下为原计划，实际场景数与补拍以 run-through 为准（28 的中英文各补拍一张 `-scrolled`）。窗口 SHA 定为 `e352cc57c32d584593a9ee0b8281e0b52815fd5a`（TL 2026-12-08 指定）。发布候选见 [v0.36.0 发布说明](../../release/v0.36.0-release-notes.md)。
 
 ## 规则（沿用 v0.35.0，D1036 与 D480 不变）
 
