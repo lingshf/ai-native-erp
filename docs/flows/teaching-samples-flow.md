@@ -189,3 +189,18 @@ flowchart TD
   F --> G
   G --> H[计算器预填 只计算 不读账]
 ```
+
+## 样例目录扩展到 23 行（FAMA-26，v0.33.0）
+
+新增一行 MA-13 是计算器样例（不占公司，一键生成仍是 3 家公司）：MA-13 → `#/management/investment-center`。
+
+```mermaid
+flowchart TD
+  A[公司页 样例目录 23 行] --> B[MA-13 打开]
+  B --> C[投资中心页 ?sample=MA-13]
+  C --> D[读取一次后从地址里去掉]
+  D --> E[计算器预填 只计算 不读账]
+  F[投资中心页 载入教学样例 MA-13] --> E
+```
+
+流程图见 [investment-center-flow](investment-center-flow.md)。

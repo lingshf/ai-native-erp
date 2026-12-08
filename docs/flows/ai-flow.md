@@ -222,3 +222,23 @@ flowchart TD
 
 另有四个计算器范围（`inventoryWriteDown`、`keepOrDrop`、`productMix`、`profitAppropriation`），做法同 v0.28.0 的计算器解读：服务端用同一核心函数重算，夹带 `result` 或多余字段返回 400，输入不合规时不调用 AI。流程图见各页流程图：[存货跌价准备](inventory-write-down-flow.md)、[亏损产品是否停产](keep-or-drop-flow.md)、[产品组合](product-mix-flow.md)、[利润分配](profit-appropriation-flow.md)。
 来源：`core/src/application/ai-interpret-scopes/journal-entry.ts`；`web/src/journals/journal-interpret-button.tsx`；PR #719、#732。
+
+## 解读按钮：投资中心与订单（FAMA-26、AI-16，v0.33.0）
+
+```mermaid
+flowchart TD
+  A[投资中心页 结果标题旁 让 AI 解读这次业绩评价] --> B[请求 investmentCenter 只带 inputs]
+  C[订单详情顶部 ✦ AI 解读这张订单] --> D[请求 tradeOrder 只带 orderId]
+  B --> E[服务端用同一核心函数重算]
+  D --> F[服务端读取订单与开票数量]
+  E --> G[交给 AI 现状 ROI 项目剩余收益 接受后 ROI]
+  F --> H[白名单 至多 10 行 不含订单号 伙伴 商品 税码 id]
+  I[输入有错] --> J[按钮禁用并说明原因]
+  K[未知 他公司订单] --> L[404]
+  G --> M[解读面板 只读 不开票 不写库]
+  H --> M
+  M --> N[Esc 只关面板 焦点回 ✦ 按钮]
+```
+
+流程图见各页：[投资中心](investment-center-flow.md)、[订单解读](order-interpret-flow.md)。
+来源：`web/src/trade-orders/order-interpret-button.tsx`；`web/src/management/InvestmentCenter.tsx`；PR #747、#749。
