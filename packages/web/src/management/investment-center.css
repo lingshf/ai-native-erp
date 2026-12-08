@@ -1,0 +1,97 @@
+/* FAMA-26 (D1007): the investment-centre page. Shared looks live in components.css; this lays out the
+ * two input groups (stacked below 600 px), the four-column table, which scrolls in its own
+ * .grid-wrap.scroll-hint and keeps the item column in view on narrow screens, and the decisions. */
+.investment,
+.investment-inputs,
+.investment-results,
+.investment-stack,
+.investment-decisions {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.investment-decisions {
+  gap: var(--space-2);
+}
+.investment h3,
+.investment h4,
+.investment-stack p,
+.investment-decisions p {
+  margin: 0;
+}
+.investment-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.investment-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.investment-block {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+.investment-block legend {
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+.investment-field {
+  display: grid;
+  gap: var(--space-1);
+}
+.investment-field input {
+  inline-size: 100%;
+  text-align: end;
+}
+.investment-hint {
+  font-size: var(--text-xs);
+}
+.investment .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.investment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.investment-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.investment-accept,
+.investment-reject {
+  font-weight: 600;
+}
+.investment-accept {
+  color: var(--color-success);
+}
+.investment-reject {
+  color: var(--color-danger);
+}
+.investment-conflict {
+  padding: var(--space-3);
+  border-inline-start: 3px solid var(--color-warning);
+  background: var(--color-surface);
+}
+@media (max-width: 599px) {
+  .investment-blocks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .investment-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

@@ -14,3 +14,4 @@ export { walkFa10 } from "./textbook-walkthrough-fa10.ts";
 export { walkMa10 } from "./textbook-walkthrough-ma10.ts";
 export { walkMa11 } from "./textbook-walkthrough-ma11.ts";
 export { walkMa12 } from "./textbook-walkthrough-ma12.ts";
+export { walkMa13 } from "./textbook-walkthrough-ma13.ts";

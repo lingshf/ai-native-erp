@@ -84,6 +84,7 @@ export const navigation: readonly NavGroup[] = [
       { to: "/management/make-or-buy", label: "shell.makeOrBuy" },
       { to: "/management/keep-or-drop", label: "shell.keepOrDrop" },
       { to: "/management/product-mix", label: "shell.productMix" },
+      { to: "/management/investment-center", label: "shell.investmentCenter" },
     ],
   },
 ];

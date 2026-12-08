@@ -6,6 +6,7 @@ import {
   calculateCapitalBudget,
   calculateCvp,
   calculateFlexibleBudget,
+  calculateInvestmentCenter,
   calculateInventoryCosting,
   calculateInventoryWriteDown,
   calculateKeepOrDrop,
@@ -51,6 +52,8 @@ import {
   ma11KeepOrDrop,
   ma12Contrasts,
   ma12ProductMix,
+  ma13Contrasts,
+  ma13InvestmentCenter,
 } from "@erp/core/textbook";
 import {
   activityCostingLongest,
@@ -121,6 +124,16 @@ function varianceCases(): AnswerCase[] {
   ];
 }
 
+/** Every field at a bound; the sign of the centre's income sets the conflict's direction. */
+const investmentCenterBounds = (projectIncome: string, sign = "") => ({
+  sales: "0.01",
+  operatingIncome: `${sign}1000000000000.00`,
+  averageAssets: "0.01",
+  requiredRate: "100.00",
+  projectInvestment: "0.01",
+  projectIncome,
+});
+
 export const calculatorAnswerCases: readonly AnswerCase[] = [
   ...calculatorCases("activityCosting", calculateActivityCosting, [
     ["MA-7", ma7ActivityCosting.inputs],
@@ -183,6 +196,14 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
   ...calculatorCases("profitAppropriation", calculateProfitAppropriation, [
     ["FA-10", fa10ProfitAppropriation.inputs],
     ...contrasts("FA-10", fa10Contrasts),
+  ]),
+  ...calculatorCases("investmentCenter", calculateInvestmentCenter, [
+    ["MA-13", ma13InvestmentCenter.inputs],
+    ...contrasts("MA-13", ma13Contrasts),
+    // The longest figures with a project in conflict each way: a centre of 0.01 assets turns
+    // 10^12 of income into a 17-digit percentage.
+    ["MA-13 at the input bounds, conflict", investmentCenterBounds("999999999999.99")],
+    ["MA-13 at the input bounds, reverse conflict", investmentCenterBounds("0.00", "-")],
   ]),
   ...calculatorCases("flexibleBudget", calculateFlexibleBudget, [
     ["MA-5", ma5FlexibleBudget.inputs],

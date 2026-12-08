@@ -138,3 +138,9 @@ export {
 } from "./fa10-profit-appropriation.ts";
 export { fa10Contrasts } from "./fa10-profit-appropriation-contrasts.ts";
 export { fa10Figures } from "./figures-fa10.ts";
+export { ma13Contrasts, ma13InvestmentCenter } from "./ma13-investment-center.ts";
+export type {
+  InvestmentCenterExpectation,
+  InvestmentCenterScenario,
+} from "./investment-center-types.ts";
+export { ma13Figures } from "./figures-ma13.ts";

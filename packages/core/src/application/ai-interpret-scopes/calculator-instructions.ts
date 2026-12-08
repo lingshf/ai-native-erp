@@ -1,4 +1,5 @@
 import { inventoryCostingInstructions } from "./inventory-costing.ts";
+import { investmentCenterInstructions } from "./investment-center.ts";
 import { makeOrBuyInstructions } from "./make-or-buy.ts";
 import { inventoryWriteDownInstructions } from "./inventory-write-down.ts";
 import { keepOrDropInstructions } from "./keep-or-drop.ts";
@@ -21,5 +22,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     keepOrDrop: joined(keepOrDropInstructions),
     productMix: joined(productMixInstructions),
     profitAppropriation: joined(profitAppropriationInstructions),
+    investmentCenter: joined(investmentCenterInstructions),
   };
 }

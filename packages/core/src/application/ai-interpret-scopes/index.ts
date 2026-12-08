@@ -30,6 +30,7 @@ import type {
   ProductMixContext,
   InventoryItemContext,
   ProfitAppropriationContext,
+  InvestmentCenterContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -62,6 +63,7 @@ export type AiInterpretScope =
   | { readonly kind: "keepOrDrop"; readonly inputs: unknown }
   | { readonly kind: "productMix"; readonly inputs: unknown }
   | { readonly kind: "profitAppropriation"; readonly inputs: unknown }
+  | { readonly kind: "investmentCenter"; readonly inputs: unknown }
   | {
       readonly kind: "inventoryItem";
       readonly product: string;
@@ -109,6 +111,7 @@ export type AiInterpretContext =
   | KeepOrDropContext
   | ProductMixContext
   | ProfitAppropriationContext
+  | InvestmentCenterContext
   | InventoryItemContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {

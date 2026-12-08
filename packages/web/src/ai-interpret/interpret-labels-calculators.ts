@@ -2,6 +2,7 @@
 // interpret-labels.ts takes them in with one line per language and stays within 250 lines. Later
 // calculator scopes append here.
 import { inventoryCostingInterpretLabels } from "./interpret-labels-inventory-costing.ts";
+import { investmentCenterInterpretLabels } from "./interpret-labels-investment-center.ts";
 import { makeOrBuyInterpretLabels } from "./interpret-labels-make-or-buy.ts";
 import { inventoryWriteDownInterpretLabels } from "./interpret-labels-inventory-write-down.ts";
 import { keepOrDropInterpretLabels } from "./interpret-labels-keep-or-drop.ts";
@@ -18,6 +19,7 @@ export const calculatorInterpretLabels = {
     keepOrDrop: keepOrDropInterpretLabels.zh,
     productMix: productMixInterpretLabels.zh,
     profitAppropriation: profitAppropriationInterpretLabels.zh,
+    investmentCenter: investmentCenterInterpretLabels.zh,
   },
   en: {
     specialOrder: specialOrderInterpretLabels.en,
@@ -27,5 +29,6 @@ export const calculatorInterpretLabels = {
     keepOrDrop: keepOrDropInterpretLabels.en,
     productMix: productMixInterpretLabels.en,
     profitAppropriation: profitAppropriationInterpretLabels.en,
+    investmentCenter: investmentCenterInterpretLabels.en,
   },
 } as const;
