@@ -9,9 +9,9 @@ import type { InvoiceDetailT } from "./invoice-detail-text.ts";
 import { InvoiceDetailFacts } from "./invoice-detail-facts.tsx";
 import { InvoiceDetailLines } from "./invoice-detail-lines.tsx";
 import { InvoiceDetailAmounts } from "./invoice-detail-amounts.tsx";
-import { InvoiceDetailHistory } from "./invoice-detail-history.tsx";
+import { InvoiceDetailActions, InvoiceDetailSettlements } from "./invoice-detail-history.tsx";
 
-/** The loaded invoice: teaching tip, header facts, lines, amounts, then its settlement history. */
+/** The loaded invoice: teaching tip, header facts, lines, amounts, settlements, then actions. */
 export function InvoiceDetailBody({
   value,
   company,
@@ -56,7 +56,8 @@ export function InvoiceDetailBody({
         language={language}
         t={t}
       />
-      <InvoiceDetailHistory value={value} money={money} t={t} />
+      <InvoiceDetailSettlements value={value} money={money} t={t} />
+      <InvoiceDetailActions value={value} money={money} t={t} />
     </div>
   );
 }

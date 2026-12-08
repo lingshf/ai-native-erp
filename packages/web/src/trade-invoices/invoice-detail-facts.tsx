@@ -6,8 +6,6 @@ import type { FxEntry } from "../trade-fx/fx-lazy.tsx";
 import { poMatchTone } from "../trade-invoice-status.ts";
 import type { InvoiceDetailKey, InvoiceDetailT } from "./invoice-detail-text.ts";
 
-type Invoice = TradeInvoiceDetailDto["document"];
-
 /** The header facts section: side, party, dates, currency, control account and PO match. */
 export function InvoiceDetailFacts({
   invoice,
@@ -15,35 +13,13 @@ export function InvoiceDetailFacts({
   language,
   t,
 }: {
-  invoice: Invoice;
+  invoice: TradeInvoiceDetailDto["document"];
   fxEntry: FxEntry | undefined;
   language: Language;
   t: InvoiceDetailT;
 }) {
-  const facts = headerFacts(invoice, fxEntry, language, t);
-  return (
-    <section aria-label={t("tinv.detail.header")}>
-      <h4>{t("tinv.detail.header")}</h4>
-      <dl className="tinv-facts">
-        {facts.map(([key, text]) => (
-          <div key={key}>
-            <dt>{t(key)}</dt>
-            <dd>{text}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-function headerFacts(
-  invoice: Invoice,
-  fxEntry: FxEntry | undefined,
-  language: Language,
-  t: InvoiceDetailT,
-): [InvoiceDetailKey, ReactNode][] {
   const { fx } = invoice;
-  return [
+  const facts: [InvoiceDetailKey, ReactNode][] = [
     ["tinv.side", t(`trade.${invoice.side}`)],
     ["tinv.party", invoice.party],
     ["tinv.externalInvoice", invoice.externalNo],
@@ -69,4 +45,17 @@ function headerFacts(
       : []),
     ["tinv.sourceOrder", invoice.orderId ?? t("tinv.noSourceOrder")],
   ];
+  return (
+    <section aria-label={t("tinv.detail.header")}>
+      <h4>{t("tinv.detail.header")}</h4>
+      <dl className="tinv-facts">
+        {facts.map(([key, text]) => (
+          <div key={key}>
+            <dt>{t(key)}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
 }
