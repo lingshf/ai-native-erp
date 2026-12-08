@@ -1,7 +1,6 @@
 import { MasterDataFailure } from "../master-data-client.ts";
-import type { LabelKey } from "../ui/index.ts";
 import { MessageBar } from "../ui/components/index.tsx";
-import type { T } from "./dimension-types.ts";
+import type { T, TextKey } from "./dimension-types.ts";
 
 const rules = [
   "shape",
@@ -17,7 +16,7 @@ const rules = [
 ] as const;
 export type Failure = {
   path: string;
-  key: Exclude<LabelKey, "shell.httpError">;
+  key: TextKey;
   conflict: boolean;
 };
 export function failure(error: unknown): Failure {

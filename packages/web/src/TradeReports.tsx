@@ -5,7 +5,7 @@ import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master
 import { masterRequest } from "./master-data-client.ts";
 import { CurrencyScaleFailure } from "./fx/currency-scale-failure.tsx";
 import { useTradeMoney } from "./trade-money.ts";
-import { label, type Preferences } from "./ui/index.ts";
+import type { Preferences } from "./ui/index.ts";
 import { tradeReportFxText } from "./ui/trade-report-fx-labels.ts";
 import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { CompanySelect } from "./trade-reports/company-select.tsx";
@@ -14,14 +14,13 @@ import { OpenItemsView } from "./trade-reports/open-items-view.tsx";
 import { ReconciliationView } from "./trade-reports/reconciliation-view.tsx";
 import { ReportFilters } from "./trade-reports/report-filters.tsx";
 import { ReportToolbar } from "./trade-reports/report-toolbar.tsx";
-import type { T } from "./trade-reports/types.ts";
+import { tradeReportText } from "./trade-reports/trade-report-text.ts";
 import { useCompanyReports } from "./trade-reports/use-company-reports.ts";
 import { activeCompany } from "./companies/company-switcher.tsx";
 import "./pages/trade-reports.css";
 export function TradeReports({ preferences }: { preferences: Preferences }) {
   const [params, setParams] = useSearchParams();
-  const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
-    label(preferences.language, key);
+  const t = tradeReportText(preferences.language);
   const companies = useInfiniteQuery({
     queryKey: ["companies"],
     initialPageParam: "",
@@ -93,7 +92,7 @@ function CompanyReports({
   changeCompany: (company: string) => void;
   loadCompanies: (() => void) | undefined;
 }) {
-  const t: T = (key) => label(preferences.language, key);
+  const t = tradeReportText(preferences.language);
   const tradeMoney = useTradeMoney(company, preferences.language);
   const { money } = tradeMoney;
   const state = useCompanyReports(company, t);

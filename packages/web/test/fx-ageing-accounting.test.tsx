@@ -5,6 +5,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { label, preferenceStorageKey } from "../src/ui/index.ts";
+import { tradeReportText } from "../src/trade-reports/trade-report-text.ts";
 import { tradeReportFxText } from "../src/ui/trade-report-fx-labels.ts";
 import { setUpInvoicePageTests } from "./support/trade-invoice-fixtures.ts";
 import { items, serveFx } from "./support/fx-interim-fixtures.ts";
@@ -53,7 +54,9 @@ describe("FX-13a ageing in the accounting currency", () => {
       // An EUR row's accounting balance is its gross: net, gross and the column read 43.21.
       expect(within(await rowOf("INV-EUR")).getAllByText("43.21").length).toBe(3);
       fireEvent.click(screen.getByRole("button", { name: "INV-USD" }));
-      const detail = await screen.findByRole("region", { name: label(language, "trpt.detail") });
+      const detail = await screen.findByRole("region", {
+        name: tradeReportText(language)("trpt.detail"),
+      });
       expect(within(detail).getByText(accounting).nextElementSibling?.textContent).toBe("1,135.74");
     },
   );
@@ -65,7 +68,9 @@ describe("FX-13a ageing in the accounting currency", () => {
     expect(document.body.textContent).not.toContain("会计币");
     expect(document.querySelector(".trpt-accounting")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "INV-EUR" }));
-    const detail = await screen.findByRole("region", { name: label("zh", "trpt.detail") });
+    const detail = await screen.findByRole("region", {
+      name: tradeReportText("zh")("trpt.detail"),
+    });
     expect(detail.textContent).not.toContain("会计币");
     expect(document.body.textContent).not.toContain("全部币种");
   });

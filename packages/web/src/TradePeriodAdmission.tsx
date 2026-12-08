@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { PeriodDto } from "@erp/core/contracts/master-data";
-import { label, type Preferences } from "./ui/index.ts";
+import type { Preferences } from "./ui/index.ts";
 import { admissionTeaching } from "./ui/trade-admission-teaching.ts";
 import { useInvoiceLeaveGuard } from "./trade-invoices/use-invoice-leave-guard.ts";
 import { FastTab, TeachingTip } from "./ui/components/index.tsx";
@@ -9,6 +9,7 @@ import { AdmissionBadges, AdmissionFields } from "./trade-period-admission/admis
 import { sameModules } from "./trade-period-admission/admission-modules.ts";
 import { loadPending, type Pending } from "./trade-period-admission/pending-storage.ts";
 import { saveAdmission } from "./trade-period-admission/save-admission.ts";
+import { tradeReportText } from "./trade-reports/trade-report-text.ts";
 
 export function TradePeriodAdmission({
   company,
@@ -26,8 +27,7 @@ export function TradePeriodAdmission({
   onSaved: () => void;
 }) {
   const key = `erp.tradePeriod.v1.${company}.${period.month}`;
-  const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
-    label(preferences.language, key);
+  const t = tradeReportText(preferences.language);
   const client = useQueryClient();
   const [loaded] = useState(() => loadPending(key, company, period.month));
   const [modules, setModules] = useState(loaded.pending?.modules ?? period.modules);

@@ -1,13 +1,12 @@
 import type { PeriodDto } from "@erp/core/contracts/master-data";
-import type { label, Preferences } from "../ui/index.ts";
+import type { Preferences } from "../ui/index.ts";
+import type { TradeReportText } from "../trade-reports/trade-report-text.ts";
 import { Badge, MessageBar } from "../ui/components/index.tsx";
 import { ADMISSION_MODULES, type AdmissionModules } from "./admission-modules.ts";
 import type { Pending } from "./pending-storage.ts";
 import type { AdmissionError } from "./save-admission.ts";
 
-export type AdmissionLabel = (
-  key: Exclude<Parameters<typeof label>[1], "shell.httpError">,
-) => string;
+export type AdmissionLabel = TradeReportText;
 
 export function AdmissionBadges({
   period,

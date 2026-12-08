@@ -1,3 +1,3 @@
-import type { LabelKey } from "../ui/index.ts";
-export type T = (key: Exclude<LabelKey, "shell.httpError">) => string;
+import type { TradeReportText } from "./trade-report-text.ts";
+export type T = TradeReportText;
 export type Money = (minor: number, currency?: string) => string;

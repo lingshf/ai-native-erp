@@ -1,11 +1,11 @@
 // Trade reports web-test fixtures: one fictional AP invoice, its detail and a reconciliation row.
 import { vi } from "vitest";
-import { label, type LabelKey } from "../../src/ui/index.ts";
+import { tradeReportText } from "../../src/trade-reports/trade-report-text.ts";
 
 export const id = "00000000-0000-4000-8000-000000000001";
 export const journalId = "00000000-0000-4000-8000-000000000002";
 export const fingerprint = "a".repeat(64);
-export const t = (key: Exclude<LabelKey, "shell.httpError">) => label("zh", key);
+export const t = tradeReportText("zh");
 export const reply = (value: unknown) => new Response(JSON.stringify(value));
 export const company = {
   code: "DEFAULT",

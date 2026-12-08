@@ -14,6 +14,7 @@ import {
 import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
 import { indirectLabels } from "../../../web/src/ledger-reports/cash-flow-indirect-labels.ts";
+import { tradeReportText } from "../../../web/src/trade-reports/trade-report-text.ts";
 import { companyZh } from "../../../web/src/ui/company-labels.ts";
 import { ledgerZh } from "../../../web/src/ui/ledger-labels.ts";
 import { bar, filledText, prompt, text as command } from "./ai-command-gui.ts";
@@ -180,14 +181,16 @@ async function openFebruary(page: Page, t: T, url: string) {
   await activate(page, button(page, t("close.confirm")));
   await activate(page, button(page, t("close.next")));
   await visible(page.getByText(`${FA2_MONTH} · ${t("close.status.open")}`));
+  // The admission form's text is route-local (REFAC-47); this walkthrough runs in Chinese.
+  const admission = tradeReportText("zh");
   for (const module of ["trpt.trade", "trpt.taxModule"] as const) {
-    await tabTo(page, page.getByLabel(t(module), { exact: true }));
+    await tabTo(page, page.getByLabel(admission(module), { exact: true }));
     await page.keyboard.press("Space");
   }
-  await tabTo(page, page.getByLabel(t("trpt.reason"), { exact: true }));
+  await tabTo(page, page.getByLabel(admission("trpt.reason"), { exact: true }));
   await page.keyboard.type("开始 2 月购销业务");
-  await activate(page, button(page, t("trpt.save")));
-  await visible(page.getByText(t("trpt.saved")));
+  await activate(page, button(page, admission("trpt.save")));
+  await visible(page.getByText(admission("trpt.saved")));
 }
 
 /**

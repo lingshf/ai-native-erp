@@ -2,7 +2,11 @@
 // closures every phase uses. Values one phase produces for a later one are returned, not stored here.
 import type { BrowserContext, Page } from "playwright";
 import { expect, type TestContext } from "vitest";
-import { label } from "../../../../../web/src/ui/index.ts";
+import type { RouteTextKey } from "../../../../../web/src/ui/route-text.ts";
+import {
+  type TradeReportTextKey,
+  tradeReportText,
+} from "../../../../../web/src/trade-reports/trade-report-text.ts";
 import { orderLabel, type TradeOrderKey } from "../../../../../web/src/ui/trade-order-labels.ts";
 import {
   detailLabel,
@@ -24,7 +28,7 @@ export type Language = "zh" | "en";
 export type Theme = "red" | "green";
 export type Part = 1 | 2;
 export type Phase = (name: string, started: number) => void;
-type LabelKey = Exclude<Parameters<typeof label>[1], "shell.httpError">;
+type LabelKey = RouteTextKey<TradeReportTextKey>;
 type Button = (key: LabelKey) => ReturnType<Page["getByRole"]>;
 
 export type ScenarioContext = {
@@ -114,7 +118,8 @@ type ContextOptions = Pick<
 /** Labels and generic closures; starts collecting page errors. */
 export function scenarioContext(options: ContextOptions): ScenarioContext {
   const { page, language } = options;
-  const t = (key: LabelKey) => label(language, key);
+  // The shared labels plus the trade report pages' route-local text (REFAC-47).
+  const t = tradeReportText(language);
   const button = (key: Parameters<typeof t>[0]) =>
     page.getByRole("button", { name: t(key), exact: true });
   const failures: string[] = [];
