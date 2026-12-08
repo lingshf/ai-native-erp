@@ -1,7 +1,12 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
-import { label } from "../src/ui/index.ts";
+import { dimensionText } from "../src/dimensions/dimension-text.ts";
+import type { Language } from "../src/ui/index.ts";
+
+// REFAC-47: the page's own text plus the shared labels, read as the page reads them.
+const label = (language: Language, key: Parameters<ReturnType<typeof dimensionText>>[0]) =>
+  dimensionText(language)(key);
 import type { DimensionDto } from "@erp/core/contracts";
 const company = {
   code: "DEFAULT",

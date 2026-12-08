@@ -2,8 +2,9 @@ import { Link } from "react-router-dom";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { TradeItemDetailDto } from "@erp/core/contracts/trade-reporting";
 import type { CompanyMoney } from "../trade-money.ts";
-import { label, type Preferences } from "../ui/index.ts";
+import type { Preferences } from "../ui/index.ts";
 import { tradeReportFxText } from "../ui/trade-report-fx-labels.ts";
+import { tradeReportText } from "./trade-report-text.ts";
 import { TradeInterpret } from "./trade-interpret.tsx";
 function ItemDetail({
   detail,
@@ -18,8 +19,7 @@ function ItemDetail({
   money: CompanyMoney;
   month: string;
 }) {
-  const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
-    label(preferences.language, key);
+  const t = tradeReportText(preferences.language);
   const row = detail.selected;
   const money = (n: number) => tradeMoney(n, row.currency);
   const journal = (id: string) => `/journals?${new URLSearchParams({ company: company.code, id })}`;
@@ -123,8 +123,7 @@ function ItemFacts({
   company: CompanyDto;
   money: CompanyMoney;
 }) {
-  const t = (key: Exclude<Parameters<typeof label>[1], "shell.httpError">) =>
-    label(preferences.language, key);
+  const t = tradeReportText(preferences.language);
   const row = detail.selected;
   const facts = [
     ["source", row.sourceReference],

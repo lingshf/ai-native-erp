@@ -1,11 +1,10 @@
 import type { DimensionDto } from "@erp/core/contracts/dimensions";
 import type { Dispatch, SetStateAction } from "react";
-import type { LabelKey } from "../ui/index.ts";
 import { arrays, type Draft, type DraftField, jsonFields } from "./dimension-draft.ts";
 import type { Failure } from "./dimension-failure.tsx";
-import type { Kind, T } from "./dimension-types.ts";
+import type { Kind, T, TextKey } from "./dimension-types.ts";
 
-const fieldLabel = (field: DraftField): Exclude<LabelKey, "shell.httpError"> => `dim.${field}`;
+const fieldLabel = (field: DraftField): TextKey => `dim.${field}`;
 
 export function DimensionField({
   field,

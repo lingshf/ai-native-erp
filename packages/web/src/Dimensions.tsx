@@ -2,11 +2,12 @@ import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
-import { label, type Preferences } from "./ui/index.ts";
+import type { Preferences } from "./ui/index.ts";
 import { masterRequest } from "./master-data-client.ts";
 import { PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { Notice } from "./dimensions/dimension-failure.tsx";
 import { DimensionPane } from "./dimensions/dimension-pane.tsx";
+import { dimensionText } from "./dimensions/dimension-text.ts";
 import type { Kind, T } from "./dimensions/dimension-types.ts";
 import { LoadMoreButton } from "./dimensions/load-more-button.tsx";
 import { pageItems } from "./dimensions/page-items.ts";
@@ -15,7 +16,7 @@ import "./pages/master.css";
 import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 const kinds = ["dimension", "value", "structure", "defaults", "derivation", "balance"] as const;
 export function Dimensions({ preferences }: { preferences: Preferences }) {
-  const t: T = (key) => label(preferences.language, key);
+  const t = dimensionText(preferences.language);
   // FAMA-02c (D842): the company lives in the address, so the app bar and links follow it.
   const [params, setParams] = useSearchParams();
   const setSelected = (code: string) => setParams({ company: code });
