@@ -1,0 +1,11 @@
+# 退出文件原件与入库版对应（D1034）
+# 原件由运行时的包装命令在命令结束时写出，非事后补写；时间取自原件文件系统 LastWriteTimeUtc，不是 Git 提交时间或入库文件 mtime。
+# 窗口时段：本地 23:31:31–23:41:45（-08:00）= 2026-12-08 07:31:31Z–07:41:45Z（快照循环回执 started=07:31:41Z ended=07:41:45Z）。
+# 原件（CRLF，3 B）的 SHA-256 为原始字节哈希；入库版规范为 LF（2 B），哈希不同、语义相同。快照回执本身是 LF，两者相同。
+# 入库名 | 原件名 | 原件 LastWriteTimeUtc | 是否在窗口 | 原件原始字节 SHA-256 | 入库版 SHA-256
+window-build.exit | build.exit | 2026-12-08 07:31:35.402Z | 窗口内 | 13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354 | 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+window-browser-dry.exit | browser-dry.exit | 2026-12-08 07:35:58.469Z | 窗口内 | 13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354 | 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+window-slot-run.exit | run-formal.exit | 2026-12-08 07:41:40.032Z | 窗口内 | 13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354 | 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+snapshot-loop.exit.txt | window-snapshots.tsv.exit | 2026-12-08 07:41:45.229Z | 窗口内 | 49ffdbd09066272421c145f350d2eef4a13ccfb5b75c14278cbcb8eb50a3291c | 49ffdbd09066272421c145f350d2eef4a13ccfb5b75c14278cbcb8eb50a3291c
+prewindow-real-skipcapture.exit | real-skipcapture.exit | 2026-12-08 07:30:44.716Z | 窗口前（预演） | 13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354 | 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+# 窗口内四份均落在 07:31:31Z–07:41:45Z 内；预演 -SkipCapture 的 .exit 在窗口前，属窗口前证据，不计入窗口内条件。

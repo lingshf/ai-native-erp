@@ -2,11 +2,13 @@
 e059577bbf3cc8d14af459ff4a2766374817ebd76d60a2787a57e03d1bcfe68c  958  docs/demo/v0.34.0/logs/account-receipt-formal.txt
 14e88c185920497a794a1393a5467884e2bbd47eda0e456a2e2d9ecfd8260fb4  20913  docs/demo/v0.34.0/logs/capture-log-dry.json
 4784c0acf64ae3373d1beacfde40d21ddd2aa7d3bdecea91626a3c3afd7aba8c  8896  docs/demo/v0.34.0/logs/discarded-receipts.txt
+0ad8981bc3cccfce3908f8ca7ec65b5e884d609303dd5f77208d157a5c1f3ca1  1908  docs/demo/v0.34.0/logs/exit-files-provenance.txt
 59d063d2f2977d12c7e8ceb9a2e6893b6a522a828014d29302a152d7a4f024f5  1730  docs/demo/v0.34.0/logs/failed-window2-cdd25f4-browser-dry.log
 292b7c8ae8dcd72832e2b23b35d1037620bf6af99a124f4a801c138641170242  159  docs/demo/v0.34.0/logs/failed-window2-cdd25f4-snapshot-loop.exit.txt
 fcc1e389ef9afd509469ee65cb6f522d6d2e88e1edb989a5b7fd4fadb34b78f0  1120  docs/demo/v0.34.0/logs/prewindow-fetch-deps-app.log
 671ce80aa5345420d0e9ebf415f5dd8c2e253a1ea9d69f11ed927ae371e3728c  1126  docs/demo/v0.34.0/logs/prewindow-fetch-deps-tool.log
 78b20c60ff54f430741bddf2bc98c24f9d9863ac1c1f40fd150070735cf85cef  294  docs/demo/v0.34.0/logs/prewindow-gate-snapshot-once.tsv
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  2  docs/demo/v0.34.0/logs/prewindow-real-skipcapture.exit
 84ca8ea2d3de510c1c2c025f3d3abd4ea47d78ac8f94d7dda78b72c056b7ec0a  741  docs/demo/v0.34.0/logs/prewindow-real-skipcapture.log
 c3aee6f3812a273951f583477d77455c0d3e247d6c55c7711daece01c1c1ebb4  824  docs/demo/v0.34.0/logs/prewindow-selftest.log
 415c4b92e68c97d9a395ffc1ffaf56d1791e76529aedf21cc991da08d73b31ab  122  docs/demo/v0.34.0/logs/prewindow-skipcapture-cmd.txt
