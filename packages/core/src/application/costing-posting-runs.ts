@@ -1,5 +1,6 @@
 import { DomainError, formatMinor } from "@erp/core/domain";
 import {
+  type ActivityCostingRunDetail,
   COSTING_PAGE_SIZE,
   type CostingPostingRunDetail,
   type CostingPostingRunPage,
@@ -9,6 +10,7 @@ import {
 } from "@erp/core/contracts/costing-posting";
 import { costingRunIdSchema } from "@erp/core/contracts/costing-posting-schema";
 import { jobCostingFigures } from "@erp/core/contracts/job-costing";
+import { activityOfLines, activityPosting } from "./costing-posting-activity.ts";
 import { checkedShape } from "./costing-posting-command.ts";
 import { requiredCostingCompany } from "./costing-posting-evaluate.ts";
 import { processPosting } from "./costing-posting-process.ts";
@@ -92,6 +94,17 @@ export async function costingRunDetail(
     const jobLines = lines as JobCostingRunDetail["lines"];
     const figures = jobCostingFigures(inputs);
     return { ...summary, sourceType: "jobCosting", inputs, accounts, figures, lines: jobLines };
+  }
+  if (run.sourceType === "activityCosting") {
+    const { inputs, accounts } = run;
+    const activities = activityOfLines(inputs);
+    const activityLines = lines.map((line, index) => ({
+      ...line,
+      activity: activities[index] ?? null,
+    })) as ActivityCostingRunDetail["lines"];
+    const { figures } = activityPosting(inputs, accounts);
+    const sourceType = "activityCosting";
+    return { ...summary, sourceType, inputs, accounts, figures, lines: activityLines };
   }
   const { method, inputs, accounts } = run;
   const posting = processPosting(inputs, method);

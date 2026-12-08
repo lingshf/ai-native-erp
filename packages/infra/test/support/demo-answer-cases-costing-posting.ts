@@ -9,6 +9,7 @@ import { ledgerAnswerCases } from "./demo-answer-cases-ledger.ts";
 // preview accepts. Every amount is a hand constant.
 type JobContext = Extract<CostingPostingContext, { sourceType: "jobCosting" }>;
 type ProcessContext = Extract<CostingPostingContext, { sourceType: "processCosting" }>;
+type ActivityContext = Extract<CostingPostingContext, { sourceType: "activityCosting" }>;
 const line = (side: "debit" | "credit", amount: string, category: string) => ({
   side,
   amount,
@@ -179,6 +180,39 @@ export const processCostingPostingContexts = {
   processWidest,
 } as const;
 
+// GL-COST-03 (D1060 §7, §9): the rounding sentence's two states — MA-7 sample S (case 1, three
+// pools, rounding 0.00) and case 6 (rounding -0.05) — and the widest activity context: eleven lines,
+// every amount at the bound and a rounding sentence.
+const ma7: ActivityContext = {
+  scope: "costingPosting",
+  teaching: true,
+  language: "zh",
+  currency: "CNY",
+  sourceType: "activityCosting",
+  period: "2026-11",
+  amounts: { totalCost: "100000.00", allocatedShown: "100000.00", roundingAdjustment: "0.00" },
+  lines: [
+    line("debit", "100000.00", "ASSET"),
+    line("credit", "30000.00", "EXPENSE"),
+    line("credit", "20000.00", "EXPENSE"),
+    line("credit", "50000.00", "EXPENSE"),
+  ],
+};
+const activityRounding: ActivityContext = {
+  ...ma7,
+  amounts: { totalCost: "0.05", allocatedShown: "0.10", roundingAdjustment: "-0.05" },
+  lines: [line("debit", "0.05", "ASSET"), line("credit", "0.05", "EXPENSE")],
+};
+const activityWidest: ActivityContext = {
+  ...ma7,
+  amounts: { totalCost: WIDE, allocatedShown: WIDE, roundingAdjustment: "-0.05" },
+  lines: Array.from({ length: 11 }, (_, index) =>
+    line(index === 0 ? "debit" : "credit", WIDE, "LIABILITY"),
+  ),
+};
+
+export const activityCostingPostingContexts = { ma7, activityRounding, activityWidest } as const;
+
 const widestJournal = ledgerAnswerCases.find(({ name }) => name === "journalEntry widest")
   ?.context as JournalEntryContext;
 export const jobcostJournalContext: JournalEntryContext = {
@@ -204,6 +238,17 @@ export const costingPostingAnswerCases: readonly AnswerCase[] = [
     context: {
       ...jobcostJournalContext,
       entry: { ...jobcostJournalContext.entry, module: "PROCCOST" },
+    },
+  },
+  ...Object.entries(activityCostingPostingContexts).map(([name, context]) => ({
+    name: `GL-COST-03 ${name}`,
+    context,
+  })),
+  {
+    name: "GL-COST-03 journalEntry widest ABCCOST",
+    context: {
+      ...jobcostJournalContext,
+      entry: { ...jobcostJournalContext.entry, module: "ABCCOST" },
     },
   },
 ];

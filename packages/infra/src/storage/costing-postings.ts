@@ -1,5 +1,6 @@
 // GL-COST-01 §6: the cost posting rows of migration 036. All three tables are append-only.
 // GL-COST-02 §6: a process run stores `{ method, inputs }` in `inputs_json`; job runs are unchanged.
+// GL-COST-03 §5: an activity run stores `{ inputs }`, and `{ workInProcess, pools }` as its accounts.
 import type {
   CostingPostingJournalRow,
   CostingPostingRepository,
@@ -8,6 +9,7 @@ import type {
   CostingRunsAfter,
   CostingSnapshotRow,
 } from "@erp/core/application";
+import type { ActivityCostingInputs } from "@erp/core/contracts/activity-costing";
 import { type CostingLineRole, processCostingMethods } from "@erp/core/contracts/costing-posting";
 import { writer } from "./fx-amounts.ts";
 import type { Connection, Row } from "./types.ts";
@@ -21,15 +23,35 @@ const runSelect = `SELECT r.run_id,r.source_type,r.source_ref,r.period,r.account
         ORDER BY j.role='reversal') j) journals
   FROM costing_posting_runs r WHERE r.company_id=?`;
 
+const malformed = (row: Row) => new Error(`malformed costing run ${String(row.run_id)}`);
+
+/** An activity run: its inputs, and one pool account per activity. */
+function activityView(row: Row, stored: { inputs?: ActivityCostingInputs }, accounts: unknown) {
+  const { inputs } = stored ?? {};
+  const { workInProcess, pools } = (accounts ?? {}) as { workInProcess?: unknown; pools?: unknown };
+  const activities: unknown = inputs?.activities;
+  if (
+    !inputs ||
+    typeof workInProcess !== "string" ||
+    !Array.isArray(pools) ||
+    !Array.isArray(activities) ||
+    pools.length !== activities.length
+  )
+    throw malformed(row);
+  const sourceType = "activityCosting";
+  return { sourceType, inputs, accounts: { workInProcess, pools: pools.map(String) } } as const;
+}
+
 /** The source-specific columns: a process run's method sits beside its inputs. */
 function sourceView(row: Row) {
   const sourceType = String(row.source_type);
   const stored = JSON.parse(String(row.inputs_json));
   const accounts = JSON.parse(String(row.accounts_json));
   if (sourceType === "jobCosting") return { sourceType, inputs: stored, accounts } as const;
+  if (sourceType === "activityCosting") return activityView(row, stored, accounts);
   const { method, inputs } = stored ?? {};
   if (sourceType !== "processCosting" || !processCostingMethods.includes(method) || !inputs)
-    throw new Error(`malformed costing run ${String(row.run_id)}`);
+    throw malformed(row);
   return { sourceType, method, inputs, accounts } as const;
 }
 
@@ -94,6 +116,12 @@ const insertJournal = writer<CostingPostingJournalRow & { runId: string }>(
   ["runId", "journalId", "role", "commandKey"],
 );
 
+function storedInputs(run: CostingPostingRows["run"]) {
+  if (run.sourceType === "jobCosting") return run.inputs;
+  if (run.sourceType === "activityCosting") return { inputs: run.inputs };
+  return { method: run.method, inputs: run.inputs };
+}
+
 async function insertCostingPosting(
   db: Db,
   company: string,
@@ -110,9 +138,7 @@ async function insertCostingPosting(
       run.sourceRef,
       run.period,
       run.accountingDate,
-      JSON.stringify(
-        run.sourceType === "jobCosting" ? run.inputs : { method: run.method, inputs: run.inputs },
-      ),
+      JSON.stringify(storedInputs(run)),
       JSON.stringify(run.accounts),
       run.commandKey,
       run.recordedAt,

@@ -89,9 +89,11 @@ async function planPosting(
     date: request.accountingDate,
     memo: costingMemo(sourceType, "posting", request.sourceRef),
   };
-  const draft = postingDraft(header, evaluation.lines, request.accounts);
+  // GL-COST-03 §2: every activity costing line names its own account.
+  const accounts = request.sourceType === "activityCosting" ? {} : request.accounts;
+  const draft = postingDraft(header, evaluation.lines, accounts);
   const preview = await planDraft(ctx, company, draft, costingModule(sourceType));
-  const mismatch = planMismatch(preview, evaluation.lines, request.accounts);
+  const mismatch = planMismatch(preview, evaluation.lines, accounts);
   if (mismatch) return mismatchInvalid(mismatch);
   const fingerprint = costingPreviewFingerprint(ctx.tools.hash, commandKey, preview.fingerprint);
   return { evaluation, preview, fingerprint };

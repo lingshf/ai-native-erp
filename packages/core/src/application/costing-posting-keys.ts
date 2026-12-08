@@ -1,5 +1,7 @@
 import { formatMinor } from "@erp/core/domain";
+import type { ActivityCostingInputs } from "@erp/core/contracts/activity-costing";
 import type {
+  ActivityCostingPostingRequest,
   CostingPostingRequest,
   CostingSourceType,
   ProcessCostingPostingRequest,
@@ -58,6 +60,27 @@ export function normalizedProcessInputs(inputs: ProcessCostingInputs): ProcessCo
 }
 
 /**
+ * GL-COST-03 §5: the MA-7 inputs with names and drivers trimmed, amounts at two places and
+ * quantities plain, in fixed key order; rows keep their order. Inputs must be valid.
+ */
+export function normalizedActivityInputs(inputs: ActivityCostingInputs): ActivityCostingInputs {
+  return {
+    products: inputs.products.map((product) => ({
+      name: product.name.trim(),
+      units: plainNumber(product.units),
+      unitDirectCost: twoPlaces(product.unitDirectCost),
+      laborHours: plainNumber(product.laborHours),
+    })),
+    activities: inputs.activities.map((activity) => ({
+      name: activity.name.trim(),
+      cost: twoPlaces(activity.cost),
+      driver: activity.driver.trim(),
+      usage: activity.usage.map(plainNumber),
+    })),
+  };
+}
+
+/**
  * A v4-shaped id named by a hash: its first 32 hex digits as 8-4-4-4-12, with the version digit
  * set to 4 and the variant digit folded into 8–b, so it passes `checkedJournalId` and `z.uuidv4()`.
  */
@@ -87,9 +110,23 @@ function processCommandKey(hash: Hash, request: ProcessCostingPostingRequest): s
   ]);
 }
 
+/** GL-COST-03 §5: the accounts are work in process, then each activity's pool in order. */
+function activityCommandKey(hash: Hash, request: ActivityCostingPostingRequest): string {
+  const { sourceType, sourceRef, accountingDate, inputs, accounts } = request;
+  return hash([
+    "costing-posting-command-v1",
+    sourceType,
+    sourceRef,
+    accountingDate,
+    normalizedActivityInputs(inputs),
+    [accounts.workInProcess, ...accounts.pools],
+  ]);
+}
+
 /** The posting command: the request itself, never any ledger state (§5). */
 export function costingCommandKey(hash: Hash, request: CostingPostingRequest): string {
   if (request.sourceType === "processCosting") return processCommandKey(hash, request);
+  if (request.sourceType === "activityCosting") return activityCommandKey(hash, request);
   const { sourceType, sourceRef, accountingDate, inputs, accounts } = request;
   return hash([
     "costing-posting-command-v1",

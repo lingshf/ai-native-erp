@@ -12,6 +12,8 @@ export interface CostingAmountLine<Role extends CostingLineRole = CostingLineRol
   readonly role: Role;
   readonly debit: bigint;
   readonly credit: bigint;
+  /** The line's own account when its role does not name one (GL-COST-03 activity pools). */
+  readonly account?: string;
 }
 
 const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
@@ -43,14 +45,16 @@ function oversizedRoles<Role extends CostingLineRole>(lines: readonly CostingAmo
     .map((line) => line.role);
 }
 
-export type CostingLinesResult<Role extends CostingLineRole> =
-  | { readonly lines: readonly CostingAmountLine<Role>[] }
-  | { readonly issue: CostingPostingIssue };
+export type CostingLinesResult<
+  Role extends CostingLineRole,
+  Line extends CostingAmountLine<Role> = CostingAmountLine<Role>,
+> = { readonly lines: readonly Line[] } | { readonly issue: CostingPostingIssue };
 
 /** The non-zero lines, or why there is nothing safe to post; shared by every source type (§2). */
-export function postableLines<Role extends CostingLineRole>(
-  lines: readonly CostingAmountLine<Role>[],
-): CostingLinesResult<Role> {
+export function postableLines<
+  Role extends CostingLineRole,
+  Line extends CostingAmountLine<Role> = CostingAmountLine<Role>,
+>(lines: readonly Line[]): CostingLinesResult<Role, Line> {
   const roles = oversizedRoles(lines);
   if (roles.length) return { issue: { path: "lines", code: "amount_too_large", roles } };
   const posted = lines.filter((line) => line.debit > 0n || line.credit > 0n);

@@ -1,4 +1,6 @@
+import type { ActivityCostingInputs } from "@erp/core/contracts/activity-costing";
 import type {
+  ActivityCostingAccounts,
   CostingAccounts,
   CostingLineRole,
   CostingSourceType,
@@ -12,6 +14,7 @@ import type { MasterDataRepository } from "./master-data.ts";
 
 // GL-COST-01 §6: the rows of migration 036, as the cost posting service reads and writes them.
 // GL-COST-02 §6: a process run keeps its method beside the inputs, in the same columns.
+// GL-COST-03 §5: an activity run keeps its inputs and its work in process and pool accounts.
 
 interface RunRowBase {
   readonly runId: string;
@@ -34,7 +37,13 @@ export interface ProcessCostingRunRow extends RunRowBase {
   readonly inputs: ProcessCostingInputs;
   readonly accounts: ProcessCostingAccounts;
 }
-export type CostingPostingRunRow = JobCostingRunRow | ProcessCostingRunRow;
+export interface ActivityCostingRunRow extends RunRowBase {
+  readonly sourceType: "activityCosting";
+  /** The normalized MA-7 inputs the command key was taken over. */
+  readonly inputs: ActivityCostingInputs;
+  readonly accounts: ActivityCostingAccounts;
+}
+export type CostingPostingRunRow = JobCostingRunRow | ProcessCostingRunRow | ActivityCostingRunRow;
 export interface CostingPostingJournalRow {
   readonly role: "posting" | "reversal";
   readonly journalId: string;

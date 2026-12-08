@@ -6,12 +6,13 @@ import type {
   CostingPreviewLine,
 } from "@erp/core/contracts/costing-posting";
 import type { CostingAmountLine } from "./costing-posting-lines.ts";
-import type { CostingRoleAccounts } from "./costing-posting-source.ts";
+import type { CostingModule, CostingRoleAccounts } from "./costing-posting-source.ts";
 import type { JournalPreview, JournalService, JournalTools } from "./journals.ts";
 import type { CostingPostingScope } from "./costing-posting-repository.ts";
 
 // GL-COST-01 §2a, §5: the journal drafts, planned by the unchanged planner under the source type's
-// module (JOBCOST or PROCCOST, GL-COST-02 §4).
+// module (JOBCOST, PROCCOST or ABCCOST, GL-COST-02 §4). A line names its account by its role, or
+// itself when many lines share a role (GL-COST-03 activity pools).
 // Every header field is derived from the command, so a preview and its confirm plan the same draft.
 
 export interface CostingPlanContext {
@@ -44,9 +45,9 @@ function costingDraft(
   };
 }
 
-function roleAccount(accounts: CostingRoleAccounts, role: CostingLineRole): string {
-  const code = accounts[role];
-  if (code === undefined) throw new Error(`costing posting without an account for ${role}`);
+function lineAccount(accounts: CostingRoleAccounts, line: CostingAmountLine): string {
+  const code = line.account ?? accounts[line.role];
+  if (code === undefined) throw new Error(`costing posting without an account for ${line.role}`);
   return code;
 }
 
@@ -56,7 +57,7 @@ export function postingDraft(
   accounts: CostingRoleAccounts,
 ): JournalDraft {
   const inputLines = lines.map((line) => ({
-    account: roleAccount(accounts, line.role),
+    account: lineAccount(accounts, line),
     debit: side(line.debit),
     credit: side(line.credit),
     dimensions: {},
@@ -72,7 +73,7 @@ export const planDraft = (
   ctx: CostingPlanContext,
   company: string,
   draft: JournalDraft,
-  module: "JOBCOST" | "PROCCOST",
+  module: CostingModule,
 ) => ctx.journals.adapter(module).plan(ctx.repo, company, draft, []);
 
 /** §2a: the planner may add derived dimensions, but nothing else the §2 lines do not say. */
@@ -90,7 +91,7 @@ export function planMismatch(
     return (
       wanted !== undefined &&
       line.role === "business" &&
-      line.account === accounts[wanted.role] &&
+      line.account === (wanted.account ?? accounts[wanted.role]) &&
       BigInt(line.debit) === wanted.debit &&
       BigInt(line.credit) === wanted.credit
     );

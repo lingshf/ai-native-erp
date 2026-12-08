@@ -42,6 +42,7 @@ const roleKinds: Readonly<Record<CostingLineRole, readonly RoleKind[]>> = {
   labour: [labour],
   overhead: [overhead],
   conversion: [labour, overhead],
+  activityPool: [overhead],
 };
 
 function kindMatches(account: Account, kind: RoleKind): boolean {

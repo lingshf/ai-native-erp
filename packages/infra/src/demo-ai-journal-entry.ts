@@ -53,6 +53,11 @@ function moduleText(language: DemoLanguage, { entry }: JournalEntryContext) {
     return language === "zh"
       ? "这是分步法成本过账生成的成本结转凭证。"
       : " It is a cost transfer journal from a process costing posting.";
+  // GL-COST-03 §7 (D1060): an ABCCOST journal is the activity costing transfer.
+  if (entry.module === "ABCCOST")
+    return language === "zh"
+      ? "这是作业成本法成本过账生成的成本结转凭证。"
+      : " It is a cost transfer journal from an activity-based costing posting.";
   if (entry.module !== "JOBCOST") return "";
   if (language === "zh") return "这是成本过账生成的成本结转凭证。";
   return " It is a cost transfer journal from a job costing posting.";

@@ -67,7 +67,29 @@ export interface ProcessCostingPostingContext {
   readonly amounts: ProcessPostingFigures;
   readonly lines: readonly ContextLine[];
 }
-export type CostingPostingContext = JobCostingPostingContext | ProcessCostingPostingContext;
+/**
+ * GL-COST-03 §7 (D1060): the activity costing context — no new metadata key; the amounts are the
+ * total, the products' shown allocations summed and the rounding between them. Never product,
+ * activity or driver names, quantities, rates, per-product allocations or accounts.
+ */
+export interface ActivityCostingPostingContext {
+  readonly scope: "costingPosting";
+  readonly teaching: boolean;
+  readonly language: "zh" | "en";
+  readonly currency: string;
+  readonly sourceType: "activityCosting";
+  readonly period: string;
+  readonly amounts: {
+    readonly totalCost: string;
+    readonly allocatedShown: string;
+    readonly roundingAdjustment: string;
+  };
+  readonly lines: readonly ContextLine[];
+}
+export type CostingPostingContext =
+  | JobCostingPostingContext
+  | ProcessCostingPostingContext
+  | ActivityCostingPostingContext;
 /** The preview's `invalid`, kept on the server: it is refused before anything is sent. */
 export interface CostingPostingRefusedContext {
   readonly scope: "costingPosting";
@@ -94,7 +116,7 @@ function contextLines(evaluation: CostingEvaluation, accounts: CostingRoleAccoun
     (line): ContextLine => ({
       side: line.debit > 0n ? "debit" : "credit",
       amount: money(line.debit > 0n ? line.debit : line.credit),
-      category: evaluation.accounts.get(accounts[line.role] ?? "")?.category ?? "",
+      category: evaluation.accounts.get(line.account ?? accounts[line.role] ?? "")?.category ?? "",
     }),
   );
 }
@@ -132,6 +154,13 @@ export async function readCostingPostingContext(
     currency: evaluation.company.currency,
   };
   const period = request.accountingDate.slice(0, 7);
+  if (evaluation.sourceType === "activityCosting") {
+    const { totalCost, allocatedShown, roundingAdjustment } = evaluation.figures;
+    const amounts = { totalCost, allocatedShown, roundingAdjustment };
+    const lines = contextLines(evaluation, {});
+    return { ...shared, sourceType: "activityCosting", period, amounts, lines };
+  }
+  if (request.sourceType === "activityCosting") throw new Error("evaluation of another source");
   const lines = contextLines(evaluation, request.accounts);
   if (evaluation.sourceType === "processCosting" && request.sourceType === "processCosting") {
     const { method } = request;
@@ -173,6 +202,11 @@ export const costingPostingInstructions = [
   "is carried at `amounts.postedEndingWip` (total cost less completed cost); when",
   "`amounts.roundingAdjustment` is not 0.00, quote it as the rounding difference from the",
   "calculator's `amounts.endingWip`, without assuming a work in process line exists.",
+  "When `sourceType` is activityCosting it moves activity-based overhead: work in process is",
+  "debited with `amounts.totalCost` and each activity's cost pool is credited with its cost, so",
+  "the journal balances; when `amounts.roundingAdjustment` is not 0.00, quote it as the difference",
+  "between the total and the products' shown allocations summed (`amounts.allocatedShown`), which",
+  "the journal does not post.",
 ].join(" ");
 
 /** GL-COST-01 (D1051): the registry entry; one row; an invalid preview is refused. */
