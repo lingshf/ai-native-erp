@@ -19,12 +19,24 @@ on:
         required: false
         default: false
         type: boolean
+      migration_only:
+        description: Run only the migration-rehearsal job (IMPORT-RSS-01, D1002)
+        required: false
+        default: false
+        type: boolean
+      rehearsal_repeat:
+        description: Independent migration-rehearsal jobs in this run; declare the count before dispatch
+        required: false
+        default: "1"
+        type: choice
+        options: ["1", "10", "12"]
 
 permissions:
   contents: read
 
 jobs:
   bench:
+    if: ${{ !inputs.migration_only }}
     runs-on: ubuntu-latest
     # Full serial, concurrent and saturated-queue capacity evidence is manual/nightly only.
     # The PR workflow and its <=10 minute limit are intentionally unchanged.
@@ -103,6 +115,7 @@ jobs:
           if-no-files-found: error
 
   trade-http:
+    if: ${{ !inputs.migration_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:
@@ -161,6 +174,7 @@ jobs:
           if-no-files-found: error
 
   inventory:
+    if: ${{ !inputs.migration_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
@@ -193,6 +207,7 @@ jobs:
           if-no-files-found: error
 
   tax:
+    if: ${{ !inputs.migration_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
@@ -228,6 +243,7 @@ jobs:
           if-no-files-found: error
 
   fx:
+    if: ${{ !inputs.migration_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     concurrency:
@@ -309,9 +325,15 @@ jobs:
   migration-rehearsal:
     runs-on: ubuntu-latest
     # M2-05a: fictional 1M GL lines + 100k opening items; hard budgets are in the script.
+    # IMPORT-RSS-01: rehearsal_repeat runs N independent jobs (own runner, own artifact);
+    # none cancels another, so every attempt of a declared set is kept.
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt: ${{ fromJSON('{"1":[1],"10":[1,2,3,4,5,6,7,8,9,10],"12":[1,2,3,4,5,6,7,8,9,10,11,12]}')[inputs.rehearsal_repeat || '1'] }}
     concurrency:
-      group: bench-migration-${{ inputs.ref || github.ref }}
+      group: bench-migration-${{ inputs.ref || github.ref }}-${{ matrix.attempt }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
@@ -331,10 +353,12 @@ jobs:
       - name: Migration chain benchmark (dry-run, import, confirm, backup + verify)
         if: steps.gate.outputs.run == 'true'
         run: node scripts/bench-migration-rehearsal.mjs
+        env:
+          ERP_REHEARSAL_ATTEMPT: ${{ matrix.attempt }}
       - uses: actions/upload-artifact@v7
         if: always() && steps.gate.outputs.run == 'true'
         with:
-          name: migration-rehearsal-${{ github.run_id }}-${{ github.run_attempt }}
+          name: migration-rehearsal-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.attempt }}
           path: artifacts/ci/migration-rehearsal.json
           retention-days: 14
           if-no-files-found: error

@@ -3,21 +3,23 @@
 // Snapshot timing stays in the Windows nightly `bench-legacy-snapshot.mjs` (≤ 60s).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
-import { legacyFixture, openingItemsFile } from "../packages/infra/test/support/legacy-fixture.mjs";
+import { MILLION_GL_LINES } from "../packages/infra/test/support/legacy-million-fixture.mjs";
+import { OPENING_ITEMS, prepareFixture } from "./migration-rehearsal-fixture.mjs";
+import { importStep } from "./migration-rehearsal-import.mjs";
 import {
-  MILLION_GL_LINES,
-  writeMillionLineSnapshot,
-} from "../packages/infra/test/support/legacy-million-fixture.mjs";
+  maxRssMiB,
+  processFacts,
+  revisionFacts,
+  storageAdminWorker,
+} from "./migration-rehearsal-probe.mjs";
+import { expectedHeapSizeLimit, storageAdminExecArgv } from "./storage-admin-heap.mjs";
 import { runStorageAdmin } from "./storage-admin-main.mjs";
 
-const OPENING_ITEMS = 100_000;
-// With trade advances every AP/AR control account needs a detail or empty declaration.
-const TRADE_CONTROL_ACCOUNTS = ["1300", "1400", "2100", "2300"];
 const DRY_RUN_BUDGET_SECONDS = 120;
 const IMPORT_BUDGET_SECONDS = 600;
 const CONFIRM_BUDGET_SECONDS = 120;
@@ -50,7 +52,7 @@ const steps = [
   {
     name: "import",
     hard: { seconds: IMPORT_BUDGET_SECONDS, peakRssMiB: PEAK_RSS_BUDGET_MIB },
-    run: importStep,
+    run: (work) => importStep(paths(work), decisionC),
   },
   { name: "confirm", hard: { seconds: CONFIRM_BUDGET_SECONDS }, run: confirmStep },
   { name: "backup-verify", hard: {}, run: backupVerifyStep },
@@ -88,68 +90,6 @@ async function dryRunStep(work) {
   return {};
 }
 
-/**
- * Opening-phase boundaries (M2-03b, D437 hooks), all record-only:
- * - openingValidationSeconds: the import's own validation of the opening-items file;
- * - openingWriteSeconds: writeOpening inside the final transaction;
- * - openingRecheckSeconds: the target-only opening re-check;
- * - finalCommitSeconds: reconciliation report, final commit and close;
- * - finalTransactionUntilReconcileSeconds: previous commit to reconcile (kept as a proxy).
- */
-async function importStep(work) {
-  const { LegacyImportSnapshot } = await import("../packages/infra/src/legacy/import-plan.ts");
-  const { executeLegacyImport } = await import("../packages/infra/src/storage/legacy-import.ts");
-  const { snapshot, target, openingItems } = paths(work);
-  const manifest = JSON.parse(readFileSync(join(snapshot, "manifest.json"), "utf8"));
-  const source = new LegacyImportSnapshot(snapshot, manifest);
-  const at = {};
-  const mark = (name) => () => {
-    at[name] = performance.now();
-  };
-  const seconds = (from, to) => (at[to] - at[from]) / 1000;
-  try {
-    const result = await executeLegacyImport(
-      source,
-      {
-        target,
-        choices: choicesFrom(decisionC),
-        openingItems: { bytes: readFileSync(openingItems) },
-      },
-      {
-        beforeOpeningValidation: mark("validationStart"),
-        afterOpeningValidation: mark("validationEnd"),
-        beforeBatchCommit: mark("lastBatchCommit"),
-        beforeOpeningWrite: mark("writeStart"),
-        beforeOpeningRecheck: mark("recheckStart"),
-        beforeReconcile: () => {
-          at.previousCommit = at.lastBatchCommit;
-          mark("reconcileStart")();
-        },
-      },
-    );
-    mark("imported")();
-    assert.equal(result.status, "imported");
-  } finally {
-    source.close();
-  }
-  return {
-    recorded: {
-      openingValidationSeconds: seconds("validationStart", "validationEnd"),
-      openingWriteSeconds: seconds("writeStart", "recheckStart"),
-      openingRecheckSeconds: seconds("recheckStart", "reconcileStart"),
-      finalCommitSeconds: seconds("reconcileStart", "imported"),
-      finalTransactionUntilReconcileSeconds: seconds("previousCommit", "reconcileStart"),
-    },
-  };
-}
-
-function choicesFrom(options) {
-  const choices = {};
-  for (let index = 0; index < options.length; index += 2)
-    choices[options[index].slice(2)] = options[index + 1];
-  return choices;
-}
-
 async function confirmStep(work) {
   const { snapshot, target, confirmation } = paths(work);
   const { DatabaseSync } = await import("node:sqlite");
@@ -185,88 +125,42 @@ async function backupVerifyStep(work) {
 
 async function runStep(name, work) {
   const step = steps.find((candidate) => candidate.name === name);
+  const host = processFacts();
   const start = performance.now();
-  const result = await step.run(work);
+  const { diagnostics = {}, ...result } = await step.run(work);
   const seconds = (performance.now() - start) / 1000;
-  const peakRssMiB = process.resourceUsage().maxRSS / 1024;
-  console.log(JSON.stringify({ seconds, peakRssMiB, ...result }));
-}
-
-const OPENING_JOURNAL = "FICT-BENCH-OPENING";
-
-/** One fictional F journal (Dr 1300 / Cr 4000) that the opening items explain cent by cent. */
-async function addOpeningJournal(enterprise, amountMinor) {
-  const { DatabaseSync } = await import("node:sqlite");
-  const db = new DatabaseSync(enterprise);
-  const date = "2026-01-15";
-  const lineData = (account, debit, credit) =>
+  const peakRssMiB = maxRssMiB();
+  console.log(
     JSON.stringify({
-      account,
-      debit,
-      credit,
-      transactionDebit: debit,
-      transactionCredit: credit,
-      accountingCurrency: "EUR",
-      currency: "EUR",
-      reportingCurrency: "EUR",
-      reportingDebit: debit,
-      reportingCredit: credit,
-      rateRefs: { accounting: null, reporting: null },
-      dimensions: {},
-      dimensionOrigins: {},
-      metadata: {},
-    });
-  try {
-    db.prepare("INSERT INTO source_events VALUES('F',?,'journal',?,'{}')").run(
-      OPENING_JOURNAL,
-      date,
-    );
-    const journal = db
-      .prepare(`INSERT INTO journals(company,reference,accounting_date,document_date,tax_date,kind,operation,memo,details)
-        VALUES('F',?,?,?,?,'normal','journal','Fictional bench opening','{}')`)
-      .run(OPENING_JOURNAL, date, date, date).lastInsertRowid;
-    const line = db.prepare(
-      "INSERT INTO lines(company,journal_id,line_no,account,debit,credit,data) VALUES('F',?,?,?,?,?,?)",
-    );
-    line.run(journal, 1, "1300", amountMinor, 0, lineData("1300", amountMinor, 0));
-    line.run(journal, 2, "4000", 0, amountMinor, lineData("4000", 0, amountMinor));
-  } finally {
-    db.close();
-  }
-}
-
-/** Fictional 1M GL lines plus 100k one-cent AR invoices that explain the F/1300 balance. */
-async function prepareFixture(work, cleanups) {
-  const fixture = legacyFixture(
-    { onTestFinished: (fn) => cleanups.push(fn) },
-    { tradeAdvances: true },
+      seconds,
+      peakRssMiB,
+      ...result,
+      diagnostics: { process: host, ...diagnostics },
+    }),
   );
-  await addOpeningJournal(fixture.enterprise, OPENING_ITEMS);
-  const { snapshot, openingItems } = paths(work);
-  mkdirSync(snapshot);
-  const { manifest } = writeMillionLineSnapshot(snapshot, {
-    executable: true,
-    enterpriseSource: fixture.enterprise,
-  });
-  writeFileSync(join(snapshot, "manifest.json"), JSON.stringify(manifest));
-  const items = Array.from({ length: OPENING_ITEMS }, () => 1);
-  const file = openingItemsFile({ accounts: TRADE_CONTROL_ACCOUNTS, items: { 1300: items } });
-  writeFileSync(openingItems, file.bytes);
 }
 
 function spawnStep(step, work) {
   const child = spawnSync(
     process.execPath,
-    [fileURLToPath(import.meta.url), "--step", step.name, work],
+    [...storageAdminExecArgv(), fileURLToPath(import.meta.url), "--step", step.name, work],
     { cwd: root, encoding: "utf8", timeout: STEP_TIMEOUT_MS, maxBuffer: STEP_OUTPUT_BYTES },
   );
   assert.ifError(child.error);
   assert.equal(child.status, 0, `${step.name} failed:\n${child.stderr}`);
-  const { recorded = {}, ...measured } = JSON.parse(child.stdout.trim().split("\n").pop());
+  const {
+    recorded = {},
+    diagnostics,
+    ...measured
+  } = JSON.parse(child.stdout.trim().split("\n").pop());
   console.error(
     `${step.name}: ${measured.seconds.toFixed(1)}s ${measured.peakRssMiB.toFixed(0)} MiB`,
   );
-  return { step: step.name, metrics: labelMetrics(step, { ...measured, ...recorded }) };
+  return {
+    step: step.name,
+    metrics: labelMetrics(step, { ...measured, ...recorded }),
+    diagnostics,
+  };
 }
 
 function labelMetrics(step, values) {
@@ -286,13 +180,23 @@ async function main() {
   const work = mkdtempSync(join(tmpdir(), "erp-migration-rehearsal-bench-"));
   const cleanups = [() => rmSync(work, { recursive: true, force: true })];
   try {
-    await prepareFixture(work, cleanups);
+    await prepareFixture(paths(work), cleanups);
     const results = steps.map((step) => spawnStep(step, work));
+    // D1004: the storage-admin entry runs with the fixed limit, and every measured step starts
+    // with the same Node flags and NODE_OPTIONS and gets the same heap limit as the entry.
+    const entryWorker = storageAdminWorker(root);
+    assert.equal(entryWorker.heapSizeLimit, expectedHeapSizeLimit());
+    for (const { step, diagnostics } of results) {
+      const { execArgv, nodeOptions, heapSizeLimit } = diagnostics.process;
+      assert.deepEqual({ execArgv, nodeOptions, heapSizeLimit }, entryWorker, step);
+    }
     const report = {
       fictional: true,
       glLines: MILLION_GL_LINES,
       openingItems: OPENING_ITEMS,
       environment: { node: process.version, platform: process.platform, arch: process.arch },
+      revision: revisionFacts(root),
+      launcher: { ...processFacts(), storageAdminWorker: entryWorker },
       steps: results,
     };
     mkdirSync(dirname(output), { recursive: true });

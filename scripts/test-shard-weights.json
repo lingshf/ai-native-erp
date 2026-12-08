@@ -311,6 +311,7 @@
   "packages/infra/test/scenarios/textbook/ma8-process-costing.test.ts": 1,
   "packages/infra/test/scenarios/textbook/ma9-special-order.test.ts": 3,
   "packages/infra/test/storage-admin-cli.test.ts": 8944,
+  "packages/infra/test/storage-admin-heap.test.ts": 600,
   "packages/infra/test/storage-backup.test.ts": 9134,
   "packages/infra/test/storage-schema-cache.test.ts": 162,
   "packages/infra/test/storage-sqlite.test.ts": 16342,
