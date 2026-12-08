@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
-import { markTargetWork } from "./migration-rehearsal-marks.mjs";
 import { memoryProbe } from "./migration-rehearsal-probe.mjs";
 
 /** `["--drafts", "skip", ...]` CLI options to the `choices` object the import takes. */
@@ -32,8 +31,6 @@ export async function importStep({ snapshot, target, openingItems }, options) {
   const manifest = JSON.parse(readFileSync(join(snapshot, "manifest.json"), "utf8"));
   const source = new LegacyImportSnapshot(snapshot, manifest);
   const at = {};
-  const reconciling = () => Boolean(at.reconcileStart) && !at.finalCommitStart;
-  const restoreMarks = markTargetWork(target, probe, reconciling);
   const mark = (name) => () => {
     at[name] = performance.now();
     probe.phase(name);
@@ -66,7 +63,6 @@ export async function importStep({ snapshot, target, openingItems }, options) {
     mark("imported")();
     assert.equal(result.status, "imported");
   } finally {
-    restoreMarks();
     source.close();
   }
   return {

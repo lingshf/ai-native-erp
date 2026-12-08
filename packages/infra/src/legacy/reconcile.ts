@@ -123,6 +123,8 @@ export async function reconcileLegacy(
   try {
     const insert = db.prepare("INSERT INTO reconciliation_expected VALUES(?,?,?,?,?)");
     const known = new Map<string, MigrationReport["knownDifferences"][number]>();
+    // The planner's default page size, as in staging (D1003): 5000-row pages outlived young-gen
+    // collections and raised the import's heap high-water mark near the 512 MiB budget.
     for (const event of legacyImportPlan(snapshot, {
       choices: JSON.parse(run.choices) as ImportChoices,
       includeTotals: false,
