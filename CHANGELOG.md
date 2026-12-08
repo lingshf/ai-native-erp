@@ -6,11 +6,11 @@
 
 ## [Unreleased]
 
-## [0.34.0] - 2026-12-07
+## [0.34.0] - 2026-12-08
 
-> **状态：候选，未发布。** 还没有 tag 或 GitHub Release。tag 目标按 Demo 计划预先写明的两种情形（D1022 ③）在 Demo 窗口后套用，见 [Demo 计划](docs/demo/v0.34.0/README.md)；打 tag 与发布须经协调者授权。
+> **状态：待发布（已通过 Demo 窗口，等待协调者授权 tag 与 GitHub Release）。** 还没有 tag 或 GitHub Release。tag 目标（D1022 ③，D21）：情形甲。窗口 SHA `bdf95786b96cf5ede26dfe7d5bed653006f9e995` 之后到 main `08e7eaef06b5a15644328e593df3e0a76cdcef2c` 的产品输入差异为空（`git diff --name-only bdf9578 08e7eae -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"` 无输出），v0.34.0 将打在本日期 PR 的 squash 提交上；合并后须重跑该差异，确认仍为空，再固定 40 位 tag SHA。若合并前又有产品输入合入则改用情形乙。Demo 窗口历经三次：前两次（`c7e0dfd`、`cdd25f4`）在场景 21 失败并按规则停手，第三次（`bdf9578`）全量干跑与正式 slot-run 均 exit 0，见 [实跑记录](docs/demo/v0.34.0/run-through.md)。
 >
-> **版本差异（D483，候选期）**：[v0.33.0..main](https://github.com/lingshf/ai-native-erp/compare/v0.33.0..main)（两点）与 [v0.33.0...main](https://github.com/lingshf/ai-native-erp/compare/v0.33.0...main)（三点）在 main `ea3d162` 上都是 255 files changed, 14674 insertions(+), 713 deletions(-)；合并基 `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（v0.33.0 的 tag 目标），所以两者相同。本 RC PR 与后续文档提交会增加文件数；**tag 之后用实际 tag 重算并让 CHANGELOG、release-notes、在线 Release 三处一致**。
+> **版本差异（D483）**：[v0.33.0..main](https://github.com/lingshf/ai-native-erp/compare/v0.33.0..main)（两点）与 [v0.33.0...main](https://github.com/lingshf/ai-native-erp/compare/v0.33.0...main)（三点）在 main `08e7eaef06b5a15644328e593df3e0a76cdcef2c` 上都是 334 个文件，+17154/−713；合并基 `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（v0.33.0 的 tag 目标），所以两者相同。该数含 Demo 实跑证据（截图与日志）与文档；本日期 PR 自身的改动还会让数字略增，**tag 之后用实际 tag 重算，并让 CHANGELOG、本文、在线 Release 三处一致**。
 >
 > **版本号**：minor（0.33.0 → 0.34.0）：Sprint S47 的三个用户可见功能加 S48 的 AI-19（MA-14 转移定价、AI-17 报价 ✦ 解读、AI-18 发票列表 ✦ 解读、AI-19 订单列表 ✦ 解读，D1030）。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.33.0 的 tag 目标 `d05e2d6`。
 >
