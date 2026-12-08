@@ -9,7 +9,7 @@
 1. **发布候选（RC）**：开一个发布 PR，只改文档与发布文件（CHANGELOG、`docs/user`、`docs/flows`、`docs/demo`、`docs/release`）。走评审与 CI。
 2. **Demo**：按 [Demo 模板](../demo/TEMPLATE.md)写脚本并实跑。
 3. **Sprint 评审**、**回顾**：存为 `docs/release/vX.Y.Z-sprint-review.md`、`vX.Y.Z-retrospective.md`。
-4. **tag 与 Release**：日期 PR 合并、main 的 Full 为绿之后，经协调者授权，在 tag 目标上打 annotated tag `vX.Y.Z`，再发布 GitHub Release（正文取 release notes，去掉“草稿”字样）。v0.33.0 及之前按 D21 打在发布 PR 的 squash 提交。**自 v0.34.0 起，tag 目标在 Demo 计划中预先二选一**（[D1022](../../design/tasks/S46.md#决定) ③）：甲，Demo 窗口 SHA 与日期 PR 合并后的 squash 提交之间产品输入无差异，按 D21 打在该 squash 提交，Release 正文的相对链接改写为 tag 链接；乙，有差异，打在窗口 SHA（D1020 先例）。这时证据与最终发布文档不在 tag 树里，Release 正文中的这些材料改用其实际合并提交的 40 位 SHA 固定链接（`blob/<SHA>/…`，v0.33.0 先例：`blob/939983e8c0a1d958b2d0bbc4b4aae66a37ab444e/docs/demo/v0.33.0/run-through.md`），只有 tag 树中确实存在的文件才改写为 tag 链接。开窗后只按事实套用，不再裁定。比较命令见检查清单“tag 目标按产品代码核对”；送审时与合并后各做什么，见日期 PR 清单。
+4. **tag 与 Release**：日期 PR 合并、main 的 Full 为绿之后，经协调者授权，在 tag 目标上打 annotated tag `vX.Y.Z`，再发布 GitHub Release（正文取 release notes，去掉“草稿”字样）。v0.33.0 及之前一般按 D21 打在发布 PR 的 squash 提交，例外按当时的决定执行，以各版本 release notes 为准：例如 v0.11.0 打在 `024b7fa`（D398），v0.33.0 打在窗口 SHA `d05e2d6`（D1020）。**自 v0.34.0 起，tag 目标在 Demo 计划中预先二选一**（[D1022](../../design/tasks/S46.md#决定) ③）：甲，Demo 窗口 SHA 与日期 PR 合并后的 squash 提交之间产品输入无差异，按 D21 打在该 squash 提交，Release 正文的相对链接改写为 tag 链接；乙，有差异，打在窗口 SHA（D1020 先例）。这时证据与最终发布文档不在 tag 树里，Release 正文中的这些材料改用其实际合并提交的 40 位 SHA 固定链接（`blob/<SHA>/…`，v0.33.0 先例：`blob/939983e8c0a1d958b2d0bbc4b4aae66a37ab444e/docs/demo/v0.33.0/run-through.md`），只有 tag 树中确实存在的文件才改写为 tag 链接。开窗后只按事实套用，不再裁定。比较命令见检查清单“tag 目标按产品代码核对”；送审时与合并后各做什么，见日期 PR 清单。
 5. 不自行合并、打 tag、开 auto-merge。文档与代码不一致时以代码和测试为准，报告差异，不改代码迁就文档。
 
 ## 断言需有来源
