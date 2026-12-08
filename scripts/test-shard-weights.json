@@ -509,5 +509,12 @@
   "packages/infra/test/http/ai-interpret-trade-invoice.test.ts": 2500,
   "packages/infra/test/http/ai-interpret-trade-invoice-privacy.test.ts": 1500,
   "packages/infra/test/http/trade-invoice-interpret-gui.slow.test.ts": 20000,
-  "packages/web/test/trade-invoice-interpret.test.tsx": 2500
+  "packages/web/test/trade-invoice-interpret.test.tsx": 2500,
+  "packages/core/test/application/job-costing-bounds.test.ts": 300,
+  "packages/core/test/application/job-costing.test.ts": 300,
+  "packages/infra/test/demo-ai-job-costing.test.ts": 50,
+  "packages/infra/test/http/ai-interpret-ma-s48.test.ts": 4500,
+  "packages/infra/test/scenarios/textbook/ma15-job-costing.test.ts": 3,
+  "packages/web/test/job-costing-keys.test.tsx": 6000,
+  "packages/web/test/job-costing.test.tsx": 6000
 }

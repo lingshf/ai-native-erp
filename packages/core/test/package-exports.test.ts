@@ -56,6 +56,8 @@ const domainContracts = [
   "transfer-pricing",
   "deferred-tax",
   "deferred-tax-schema",
+  "job-costing",
+  "job-costing-schema",
   "insights",
   "period-close",
   "close-checklist",

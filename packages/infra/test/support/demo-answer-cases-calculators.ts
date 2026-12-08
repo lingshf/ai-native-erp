@@ -10,6 +10,7 @@ import {
   calculateInvestmentCenter,
   calculateInventoryCosting,
   calculateInventoryWriteDown,
+  calculateJobCosting,
   calculateKeepOrDrop,
   calculateMakeOrBuy,
   calculateProcessCosting,
@@ -60,10 +61,13 @@ import {
   ma13InvestmentCenter,
   ma14Contrasts,
   ma14TransferPricing,
+  ma15Contrasts,
+  ma15JobCosting,
 } from "@erp/core/textbook";
 import {
   activityCostingLongest,
   deferredTaxBounds,
+  jobCostingBounds,
   productMixWidest,
   productMixWidestNoneRanked,
   productMixWidestNotOptimal,
@@ -234,6 +238,11 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
     ["FA-11", fa11DeferredTax.inputs],
     ...contrasts("FA-11", fa11Contrasts),
     ["FA-11 at the input bounds", deferredTaxBounds()],
+  ]),
+  ...calculatorCases("jobCosting", calculateJobCosting, [
+    ["MA-15", ma15JobCosting.inputs],
+    ...contrasts("MA-15", ma15Contrasts),
+    ["MA-15 at the input bounds", jobCostingBounds()],
   ]),
   ...calculatorCases("flexibleBudget", calculateFlexibleBudget, [
     ["MA-5", ma5FlexibleBudget.inputs],

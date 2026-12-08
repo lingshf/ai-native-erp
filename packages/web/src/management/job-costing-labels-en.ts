@@ -1,0 +1,110 @@
+// FAMA-29 (D1031): the job-costing page's English text, downloaded with its lazy chunk. The Chinese
+// text is job-costing-labels.ts; the entry adds only `shell.jobCosting`.
+export const jobCostingEn = {
+  "jobCosting.title": "Job order costing",
+  "jobCosting.description":
+    "Job order costing gathers cost by job (batch): direct materials and labour go on directly, overhead at the rate set at the start of the year; at the end, the difference between actual overhead and the amount applied (under- or over-applied) closes to cost of goods sold.",
+  "jobCosting.noJournal":
+    "Calculated in the browser only: it reads nothing from the company's books and creates no journal.",
+  "jobCosting.teachingTitle": "Teaching note",
+  "jobCosting.teaching":
+    "The rate is fixed before the year starts, so a job can be costed as soon as it is done; the actual overhead is only known at the end, hence the difference.",
+  "jobCosting.inputs": "Inputs",
+  "jobCosting.assumptionsTitle": "Assumptions:",
+  "jobCosting.assumption.rate": "One plant-wide predetermined rate, on direct labour hours.",
+  "jobCosting.assumption.opening": "No opening work in process or finished goods.",
+  "jobCosting.assumption.simple":
+    "The whole under- or over-applied difference closes to cost of goods sold (the simple method; proration is out of scope).",
+  "jobCosting.assumption.status":
+    "Each job is sold (cost of goods sold), finished and unsold (finished goods) or in process (work in process).",
+  "jobCosting.block.rate": "Predetermined rate",
+  "jobCosting.field.budgetedOverhead": "Budgeted overhead for the year",
+  "jobCosting.field.budgetedLabourHours": "Budgeted direct labour hours for the year",
+  "jobCosting.field.actualOverhead": "Actual overhead this period",
+  "jobCosting.rate": "Rate {rate} per labour hour",
+  "jobCosting.rateNote": "Calculated with the exact value; shown here to 4 decimal places.",
+  "jobCosting.rateWaiting":
+    "The rate shows once the budgeted overhead and budgeted direct labour hours for the year are filled in.",
+  "jobCosting.jobsTable": "Jobs",
+  "jobCosting.column.job": "Job",
+  "jobCosting.column.status": "Status",
+  "jobCosting.column.units": "Units",
+  "jobCosting.column.directMaterials": "Direct materials",
+  "jobCosting.column.directLabour": "Direct labour",
+  "jobCosting.column.labourHours": "Labour hours",
+  "jobCosting.column.appliedOverhead": "Applied overhead",
+  "jobCosting.column.totalCost": "Job cost",
+  "jobCosting.column.unitCost": "Unit cost",
+  "jobCosting.column.actions": "Actions",
+  "jobCosting.jobN": "Job J{row}",
+  "jobCosting.fieldOf": "{row}: {field}",
+  "jobCosting.addRow": "Add a job",
+  "jobCosting.remove": "Remove",
+  "jobCosting.removeRow": "Remove {row}",
+  "jobCosting.maxRows": "At most 5 jobs.",
+  "jobCosting.chooseStatus": "Choose a status",
+  "jobCosting.status.sold": "Sold",
+  "jobCosting.status.finished": "Finished, unsold",
+  "jobCosting.status.inProcess": "In process",
+  "jobCosting.sample": "Fill in teaching sample MA-15",
+  "jobCosting.issue.invalid_decimal": "Enter a number with at most 2 decimal places.",
+  "jobCosting.issue.invalid_integer": "Enter a whole number.",
+  "jobCosting.issue.too_large": "Must not exceed {limit}.",
+  "jobCosting.issue.too_small": "Must not be negative.",
+  "jobCosting.issue.too_small_hours": "At least 0.01.",
+  "jobCosting.issue.too_small_units": "At least 1.",
+  "jobCosting.issue.unknown_status": "Choose a status from the list.",
+  "jobCosting.issue.jobs_out_of_range": "Keep at least one job.",
+  "jobCosting.incomplete": "The results show once every input is filled in.",
+  "jobCosting.explain": "Explain these job costs",
+  "jobCosting.explainBlocked": "AI explains complete results only.",
+  "jobCosting.results": "Results",
+  "jobCosting.costTable": "Job cost sheets",
+  "jobCosting.totals": "Total",
+  "jobCosting.notApplicable": "—",
+  "jobCosting.inProcessUnit": "In process: no unit cost yet",
+  "jobCosting.exactNote":
+    "Applied overhead = hours × the rate, calculated with the exact rate and rounded to the cent job by job, not with the 4-place rate shown.",
+  "jobCosting.flowTable": "Where the cost goes",
+  "jobCosting.column.balance": "Balance",
+  "jobCosting.column.amount": "Amount",
+  "jobCosting.flow.workInProcess": "Work in process",
+  "jobCosting.flow.finishedGoods": "Finished goods",
+  "jobCosting.flow.costOfGoodsSold": "Cost of goods sold (before adjustment)",
+  "jobCosting.flowSum": "The three add up to the total job cost {total}.",
+  "jobCosting.differenceTitle": "Overhead difference",
+  "jobCosting.effect.under": "Under-applied",
+  "jobCosting.effect.over": "Over-applied",
+  "jobCosting.effect.zero": "No difference",
+  "jobCosting.difference.under":
+    "Actual {actual} − applied {applied} = under-applied {amount} → added to cost of goods sold → adjusted cost of goods sold {adjusted}",
+  "jobCosting.difference.over":
+    "Actual {actual} − applied {applied} = over-applied {amount} → deducted from cost of goods sold → adjusted cost of goods sold {adjusted}",
+  "jobCosting.difference.zero":
+    "Actual {actual} = applied {applied}: no difference → cost of goods sold unchanged at {adjusted}",
+  "jobCosting.compareTable": "Job order costing and process costing",
+  "jobCosting.compare.aspect": "Aspect",
+  "jobCosting.compare.jobOrder": "Job order costing",
+  "jobCosting.compare.process": "Process costing (MA-8)",
+  "jobCosting.compare.object": "Cost object",
+  "jobCosting.compare.object.jobOrder": "The job (batch)",
+  "jobCosting.compare.object.process": "The process step",
+  "jobCosting.compare.industry": "Typical industry",
+  "jobCosting.compare.industry.jobOrder": "Custom work and projects",
+  "jobCosting.compare.industry.process": "Mass, continuous production",
+  "jobCosting.compare.wip": "Work in process",
+  "jobCosting.compare.wip.jobOrder": "An unfinished job's whole cost stays in work in process",
+  "jobCosting.compare.wip.process":
+    "Split between finished and in-process output by equivalent units",
+  "jobCosting.principlesTitle": "Accounting principles",
+  "jobCosting.principlesRate":
+    "The predetermined rate uses the year's budgeted figures so jobs can be priced at once and seasonal swings in overhead are smoothed.",
+  "jobCosting.principlesSheet":
+    "Each job has a job cost sheet: direct materials and labour go on directly, overhead at hours × the rate.",
+  "jobCosting.principlesDifference":
+    "Actual overhead above the amount applied is under-applied, below it over-applied. The simple method closes the whole difference to cost of goods sold; proration spreads it over work in process, finished goods and cost of goods sold.",
+  "jobCosting.principlesCompare":
+    "Compared with MA-8 process costing, the cost object is the job instead of the process step, and an unfinished job stays in work in process in full instead of being split by equivalent units.",
+} as const;
+
+export type JobCostingKey = keyof typeof jobCostingEn;

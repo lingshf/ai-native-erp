@@ -81,6 +81,7 @@ export const navigation: readonly NavGroup[] = [
       { to: "/management/capital-budgeting", label: "shell.capitalBudgeting" },
       { to: "/management/activity-costing", label: "shell.activityCosting" },
       { to: "/management/process-costing", label: "shell.processCosting" },
+      { to: "/management/job-costing", label: "shell.jobCosting" },
       { to: "/management/special-order", label: "shell.specialOrder" },
       { to: "/management/make-or-buy", label: "shell.makeOrBuy" },
       { to: "/management/keep-or-drop", label: "shell.keepOrDrop" },

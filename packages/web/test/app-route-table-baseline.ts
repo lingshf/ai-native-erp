@@ -56,6 +56,14 @@ export const routes = [
     "ProcessCosting",
     "preferences",
   ],
+  // FAMA-29 (D1031): appended after 113f447.
+  [
+    "/management/job-costing",
+    "/management/job-costing",
+    "../src/management/JobCosting.tsx",
+    "default",
+    "preferences",
+  ],
   [
     "/management/special-order",
     "/management/special-order",
@@ -238,6 +246,8 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.management", "shell.capitalBudgeting", "/management/capital-budgeting", false],
   ["shell.nav.management", "shell.activityCosting", "/management/activity-costing", false],
   ["shell.nav.management", "shell.processCosting", "/management/process-costing", false],
+  // FAMA-29 (D1031): appended after 113f447.
+  ["shell.nav.management", "shell.jobCosting", "/management/job-costing", false],
   ["shell.nav.management", "shell.specialOrder", "/management/special-order", false],
   ["shell.nav.management", "shell.makeOrBuy", "/management/make-or-buy", false],
   ["shell.nav.management", "shell.keepOrDrop", "/management/keep-or-drop", false],

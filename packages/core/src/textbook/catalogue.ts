@@ -39,7 +39,9 @@ export type TextbookRoute =
   // FAMA-27 (D1017): MA-14 alone; FAMA-27 is the only editor in S47.
   | "/management/transfer-pricing"
   // FAMA-28 (D1025): FA-11 alone; FAMA-28 is the only editor in S48.
-  | "/deferred-tax";
+  | "/deferred-tax"
+  // FAMA-29 (D1031): MA-15 alone; FAMA-29 is the only editor after FAMA-28.
+  | "/management/job-costing";
 /** The three samples the generator posts, one company each (D880 table). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3";
 export interface TextbookStepSummary {
@@ -89,6 +91,7 @@ const order = [
   "MA-13",
   "MA-14",
   "FA-11",
+  "MA-15",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));
 
