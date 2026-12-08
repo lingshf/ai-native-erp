@@ -120,21 +120,30 @@ describe("job-costing page: the contrasts (FAMA-29)", () => {
 describe("job-costing page: the rate beside the budget (FAMA-29)", () => {
   const rateText = (rate: string) => zh["jobCosting.rate"].replace("{rate}", rate);
 
-  it("shows the rate from the two budget fields alone, before any job is entered", async () => {
-    at("");
-    serve();
-    prefer("zh", false, "red");
-    render(<App />);
-    expect(await screen.findByText(zh["jobCosting.rateWaiting"])).toBeTruthy();
-    const { budgetedOverhead, budgetedLabourHours } = ma15Contrasts.exactRate.inputs;
-    fireEvent.change(whole(zh, "budgetedOverhead"), { target: { value: budgetedOverhead } });
-    expect(screen.getByText(zh["jobCosting.rateWaiting"])).toBeTruthy();
-    fireEvent.change(whole(zh, "budgetedLabourHours"), { target: { value: budgetedLabourHours } });
-    expect(screen.getByText(rateText("33.3333"))).toBeTruthy();
-    expect(table(zh, "costTable")).toBeNull();
-    fireEvent.change(whole(zh, "budgetedLabourHours"), { target: { value: "0" } });
-    expect(screen.getByText(zh["jobCosting.rateWaiting"])).toBeTruthy();
-  });
+  // AC11 QA: on a blank page, 480000.00 and 16000.00 alone must show 30.0000.
+  it.each([
+    ["sample", ma15],
+    ["exactRate", ma15Contrasts.exactRate],
+  ])(
+    "shows the %s rate from the two budget fields alone, before any job is entered",
+    async (_, c) => {
+      at("");
+      serve();
+      prefer("zh", false, "red");
+      render(<App />);
+      expect(await screen.findByText(zh["jobCosting.rateWaiting"])).toBeTruthy();
+      const { budgetedOverhead, budgetedLabourHours } = c.inputs;
+      fireEvent.change(whole(zh, "budgetedOverhead"), { target: { value: budgetedOverhead } });
+      expect(screen.getByText(zh["jobCosting.rateWaiting"])).toBeTruthy();
+      fireEvent.change(whole(zh, "budgetedLabourHours"), {
+        target: { value: budgetedLabourHours },
+      });
+      expect(screen.getByText(rateText(c.expected.predeterminedRate))).toBeTruthy();
+      expect(table(zh, "costTable")).toBeNull();
+      fireEvent.change(whole(zh, "budgetedLabourHours"), { target: { value: "0" } });
+      expect(screen.getByText(zh["jobCosting.rateWaiting"])).toBeTruthy();
+    },
+  );
 
   it("keeps the rate when the actual overhead or a new blank job holds the results back", async () => {
     serve();
