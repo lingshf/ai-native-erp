@@ -1,8 +1,9 @@
+ef72173501510ae42c115766e45103330eca439a22c58cadd4030b79772508e3  16179  logs/discarded-receipts.txt
 744369a477374c6a88645bedd63b5d7952ad1e60b02c8fa90c679163b1a06ef3  105651  logs/failed-dry/FAILED-fa9WriteDown-zh-red-1440.png
 15ff71aedee0556a8f4e14d2007591ef790414e58c35b0d63fea682a1a83c8ce  1131  logs/failed-dry/run-dry-failed.err.log
 5991354f61dc2ab7693538a00ca39e480abf63b0a8e3529c8879c0faecd40a59  567  logs/failed-dry/run-dry-failed.out.log
 623b4a79ac07e0d95322d5abbe618d5524232d3279bec425a87d5af467f33f2d  3242  logs/failed-dry/slot-run-summary-dry-failed.log
-473bc71dfdd3b6ba8c0d0476eef3b5ee85d5892030a78da674d9897897aba383  1388  logs/gate-summary.txt
+2df7a8e1f35a37864a22ed236aa279aa1069aa99864cbe2768a9c42e990f12f1  1583  logs/gate-summary.txt
 7c9c28bd9751de44bde3b7e4cd782bdd4a4f1a440f2ad2de3d6dc38821647671  605  logs/run-formal.log
 d23b21ad3143025ba385498fdfdc84ae5fc5f1ed1271e1cbd27910a6883925f6  3955  logs/slot-run-summary.log
 38e6f773e88069134ea6ced98ff3b064e5516c1c096ef2fe64bc6e983f87db0b  689796  shots/01-catalogue-22-en-green-1440.png

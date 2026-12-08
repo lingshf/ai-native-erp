@@ -1,0 +1,39 @@
+2026-12-07T23:54:56.830Z runner start head=ef60ad37ba8acbbaaf82ca8a91496495b4189bf3 rules=R3 ports=4474 status=[]
+2026-12-07T23:54:57.008Z tooling head=ef60ad37ba8acbbaaf82ca8a91496495b4189bf3 dir=<wt>\demo32-tool\scripts\slot
+2026-12-07T23:54:57.541Z base head=ef60ad37ba8acbbaaf82ca8a91496495b4189bf3 status=[]
+2026-12-07T23:54:58.062Z call location ok root=<wt>\demo32-app tool=<wt>\demo32-tool steps-worktree=<wt>\demo32-tool
+2026-12-07T23:54:58.156Z steps from <wt>\demo32-tool\docs\demo\v0.32.0\scripts\steps-v0.32.0.ps1: demo-v0.32.0
+2026-12-07T23:54:58.251Z gate snapshot started pid=64824 file=<temp>\slot-demo32-dry\gate-snapshot-20261207T235458173Z.tsv ports=4173,4474
+2026-12-07T23:55:02.649Z ports free phase=before-preflight ports=4474
+2026-12-07T23:55:06.014Z preflight head exit=0 log=<temp>\slot-demo32-dry\preflight-head.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-07T23:55:09.197Z preflight base exit=0 log=<temp>\slot-demo32-dry\preflight-base.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-07T23:55:09.210Z build start
+2026-12-07T23:55:12.072Z dist check web-dist: ok <wt>\demo32-app\packages\web\dist\index.html dist-index=2026-12-07T23:55:11.5703957Z head-commit=2026-12-07T23:43:34.0000000Z
+2026-12-07T23:55:12.557Z runner-tree n=2 phase=precheck-1
+2026-12-07T23:55:12.755Z precheck 1 counted=0 consecutive-zero=1
+2026-12-07T23:55:22.997Z runner-tree n=2 phase=precheck-2
+2026-12-07T23:55:23.143Z precheck 2 counted=0 consecutive-zero=2
+2026-12-07T23:55:33.373Z runner-tree n=2 phase=precheck-3
+2026-12-07T23:55:33.516Z precheck 3 counted=0 consecutive-zero=3
+2026-12-07T23:55:43.739Z runner-tree n=2 phase=precheck-4
+2026-12-07T23:55:43.883Z precheck 4 counted=0 consecutive-zero=4
+2026-12-07T23:55:54.099Z runner-tree n=2 phase=precheck-5
+2026-12-07T23:55:54.253Z precheck 5 counted=0 consecutive-zero=5
+2026-12-07T23:56:04.479Z runner-tree n=2 phase=precheck-6
+2026-12-07T23:56:04.643Z precheck 6 counted=0 consecutive-zero=6
+2026-12-07T23:56:05.351Z ports free phase=before-steps ports=4474
+2026-12-07T23:56:05.833Z step demo-v0.32.0 PSModulePath=<redacted>
+2026-12-07T23:56:05.851Z step demo-v0.32.0 start: [<wt>/demo32-app] pwsh -NoProfile -File "<wt>\demo32-tool\docs\demo\v0.32.0\scripts\run-v0.32.0.ps1" -Shots "<temp>\slot-demo32-dry\shots" -Port 4474
+2026-12-07T23:56:16.132Z runner-tree n=5 phase=run-demo-v0.32.0
+2026-12-07T23:56:26.535Z runner-tree n=14 phase=run-demo-v0.32.0
+2026-12-07T23:56:36.891Z runner-tree n=14 phase=run-demo-v0.32.0
+2026-12-07T23:56:47.289Z runner-tree n=18 phase=run-demo-v0.32.0
+2026-12-07T23:56:57.663Z runner-tree n=14 phase=run-demo-v0.32.0
+2026-12-07T23:57:08.058Z runner-tree n=14 phase=run-demo-v0.32.0
+2026-12-07T23:57:18.446Z runner-tree n=14 phase=run-demo-v0.32.0
+2026-12-07T23:57:28.823Z runner-tree n=14 phase=run-demo-v0.32.0
+2026-12-07T23:57:39.173Z runner-tree n=14 phase=run-demo-v0.32.0
+2026-12-07T23:57:48.687Z runner-tree n=2 phase=after-demo-v0.32.0
+2026-12-07T23:57:48.829Z step demo-v0.32.0 exit=1 counted-after=0
+2026-12-07T23:57:48.845Z ABORT: demo-v0.32.0 exit 1
+2026-12-07T23:57:49.162Z gate snapshot exit=0 gate-snapshot done snapshots=3 rows=12 errors=0 timedOut=false exit=0

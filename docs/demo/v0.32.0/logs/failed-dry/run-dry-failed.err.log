@@ -1,0 +1,16 @@
+file:///<wt>/demo32-tool/docs/demo/v0.32.0/scripts/capture-v0.32.0.mjs:687
+  if (!condition) throw new Error(`assertion failed: ${message}`);
+                        ^
+
+Error: assertion failed: zh-red-1440 FA-9 numbers not on the page
+    at must (file:///<wt>/demo32-tool/docs/demo/v0.32.0/scripts/capture-v0.32.0.mjs:687:25)
+    at fa9WriteDown (file:///<wt>/demo32-tool/docs/demo/v0.32.0/scripts/capture-v0.32.0.mjs:568:3)
+    at async inPage (file:///<wt>/demo32-tool/docs/demo/v0.32.0/scripts/capture-v0.32.0.mjs:166:7)
+    at async file:///<wt>/demo32-tool/docs/demo/v0.32.0/scripts/capture-v0.32.0.mjs:144:5
+
+Node.js v26.13.0
+[31;1mException: [0m<wt>\demo32-tool\docs\demo\v0.32.0\scripts\run-v0.32.0.ps1:45[0m
+[31;1m[0m[36;1mLine |[0m
+[31;1m[0m[36;1m[36;1m  45 | [0m     if ($LASTEXITCODE) { [36;1mthrow "capture failed, exit $LASTEXITCODE"[0m }[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mcapture failed, exit 1[0m
