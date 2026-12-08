@@ -1,6 +1,6 @@
 // Demo v0.34.0 单据预置（虚构数据）：在 seed-trade.mjs 之后，通过真实 HTTP API 保存 AI-14..AI-18 场景要解读的单据，
 // 并把场景需要的标识写入 <seedIdsFile>（JSON），由 capture 读取。写入属于 runner，不在 capture 里。
-// 业务规则见 trade-inventory-lines.ts：采购行需费用/库存商品，销售行需服务/库存商品。
+// 业务规则见 trade-inventory-lines.ts：采购行需费用/库存商品，销售行需服务/库存商品；库存商品必须带 revenue/inventory/cogs/shrinkage/overage 五个科目（trade-master-product.ts requiredProductAccounts），其中 1310 是 prepare.mjs 建的 INVENTORY 控制科目。
 // 用法：node docs/demo/v0.34.0/scripts/seed-docs.mjs http://127.0.0.1:4474 2026-12-07 <seedIdsFile>
 import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
@@ -78,6 +78,8 @@ await product(stockProduct, {
   revenueAccount: "4000",
   inventoryAccount: STOCK_ACCOUNT,
   cogsAccount: "5000",
+  shrinkageAccount: "5000",
+  overageAccount: "4000",
 });
 await product("SERVICE", { type: "service", revenueAccount: "4000", expenseAccount: null });
 

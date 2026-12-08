@@ -12,7 +12,7 @@ param(
 $ErrorActionPreference = "Stop"
 if ($Port -eq 4173) { throw "port 4173 is the user's ledger; never use it" }
 . (Join-Path $PSScriptRoot "run-lib.ps1")
-$server = $null; $demo = $null
+$server = $null; $demo = $null; $receiptOk = $null
 $apiBase = "http://127.0.0.1:$Port"
 try {
   $day = [DateTime]::UtcNow.ToString("yyyy-MM-dd")
@@ -26,7 +26,7 @@ try {
   if ($StubServer) { [IO.File]::WriteAllText($db, "stub account", (New-Object Text.UTF8Encoding $false)) }
   else {
     npm run storage:admin -- migrate --provider sqlite --file $db | Out-Null; if ($LASTEXITCODE) { throw "migrate" }
-    node docs/demo/v0.4.0/scripts/prepare.mjs $db $day.Substring(0, 4); if ($LASTEXITCODE) { throw "prepare" }
+    node (Join-Path $PSScriptRoot "prepare.mjs") $db $day.Substring(0, 4); if ($LASTEXITCODE) { throw "prepare" }
   }
   $env:ERP_SQLITE_FILE = $db; $env:ERP_PORT = "$Port"; $env:ERP_HOST = "127.0.0.1"; $env:ERP_PROFILE = "local"
   $env:AI_PROVIDER = "demo"
@@ -59,12 +59,17 @@ try {
   if ($server -and -not $server.HasExited) { Stop-Process -Id $server.Id }
   Start-Sleep 2
   if ($demo -and (Split-Path $demo -Leaf) -like "erp-demo-*" -and (Test-Path $demo)) {
-    try { Write-AccountReceipt $demo $ReceiptFile } catch { "account receipt FAILED: $($_.Exception.Message)" }
-    # The sqlite handle may be released late; retry and record each outcome instead of failing silently.
-    foreach ($try in 1..5) {
-      try { Remove-Item -Recurse -Force $demo -ErrorAction Stop; "demo-account removed (try $try)"; break }
-      catch { "cleanup try $try failed: $($_.Exception.GetType().Name)"; Start-Sleep 2 }
+    # The receipt must be complete before the account is deleted; if it is not, keep the account for disposal and fail.
+    try { Write-AccountReceipt $demo $ReceiptFile; $receiptOk = $true }
+    catch { "account receipt FAILED, account kept at ${demo}: $($_.Exception.Message)"; $receiptOk = $false }
+    if ($receiptOk) {
+      # The sqlite handle may be released late; retry and record each outcome instead of failing silently.
+      foreach ($try in 1..5) {
+        try { Remove-Item -Recurse -Force $demo -ErrorAction Stop; "demo-account removed (try $try)"; break }
+        catch { "cleanup try $try failed: $($_.Exception.GetType().Name)"; Start-Sleep 2 }
+      }
     }
   }
   if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) { "port still listening" } else { "port $Port released" }
 }
+if ($receiptOk -eq $false) { exit 1 }

@@ -1,24 +1,35 @@
-# stub-rehearsal.ps1 output (S47 5, base 704535a; rehearsal only, not window evidence)
 == A: pass
   ok   runner exit 0 (got 0)
   ok   account receipt written
-  ok   receipt lists demo.sqlite with its SHA-256
+  ok   receipt line for demo.sqlite carries the expected size and SHA-256
+  ok   receipt counts exactly the account files (demo.sqlite and seed-ids.json)
   ok   seed writes reached the stub (20)
   ok   temporary account removed
 == B: port owner changes after the 12 seed-trade writes
   ok   runner exit non-zero (got 1)
-  ok   exit step is 'port owner mismatch before documents seed'
+  ok   exit step is 'port owner mismatch before documents seed' and the listener seen in that same check is the holder pid 39224
+  ok   the holder reported it was listening
   ok   0 write requests logged by the stub after the steal (got 0)
   ok   0 requests reached the holder (got 0)
   ok   seed-docs never started
   ok   account receipt still written on failure
   ok   port 4491 free after cleanup
+== F: nobody listens after the 12 seed-trade writes (fail closed, reported as listeners=none)
+  ok   runner exit non-zero (got 1)
+  ok   exit step names an empty port (listeners=none), not a takeover
+  ok   no holder process was involved
+  ok   seed-docs never started
+  ok   receipt written and account removed
+== E: the receipt cannot be written -> the account is kept and the runner fails
+  ok   runner exit non-zero (got 1)
+  ok   failure line names the kept account
+  ok   the temporary account was not deleted
 == C: AR invoice on an expense product is rejected (trade-inventory-lines.ts:18)
   ok   AR invoice on EXPENSE answers 400 (got 400)
   ok   the seeds use only allowed product roles (runner exit 0)
 == D: snapshot-loop wrapper keeps the exit code and the receipt
   ok   wrapper exit 0 (got 0)
-  ok   receipt records exit=0 and the row count: exit=0 rows=5 sha256=67b78d18d783b1727635958d1c7c7cc29820686a1d2186070705f05b6b34b1cc started=2026-12-08T05:34:29.3546672Z ended=2026-12-08T05:34:33.5758637Z
+  ok   receipt records exit=0 and the row count: exit=0 rows=5 sha256=caea5da2c85f4c34f9a7ef94af382f8286882c3da5e7f911d382e41b6e654bae started=2026-12-08T05:44:00.0702803Z ended=2026-12-08T05:44:04.6258554Z
   ok   receipt SHA-256 matches the TSV
 == guarded files unchanged
   ok   the v0.34.0 scripts have the same SHA-256 before and after

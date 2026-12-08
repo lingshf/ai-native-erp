@@ -24,7 +24,7 @@ function Expect([bool]$Condition, [string]$What) {
 function Read-Log([string]$Path) { if (Test-Path $Path) { @([IO.File]::ReadAllLines($Path) | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json }) } else { @() } }
 
 # Runs the runner against the stub with an isolated TEMP; returns its exit code, text output and the stub's request log.
-function Invoke-Runner([string]$Name, [hashtable]$Env) {
+function Invoke-Runner([string]$Name, [hashtable]$Env, [string[]]$ExtraArgs = @()) {
   $dir = Join-Path $OutDir $Name; New-Item -ItemType Directory $dir -Force | Out-Null
   $log = Join-Path $dir "stub-requests.jsonl"
   $saved = @{}
@@ -32,7 +32,7 @@ function Invoke-Runner([string]$Name, [hashtable]$Env) {
   foreach ($key in $Env.Keys) { $saved[$key] = [Environment]::GetEnvironmentVariable($key); [Environment]::SetEnvironmentVariable($key, $Env[$key]) }
   try {
     Push-Location $repo
-    $output = & pwsh -NoProfile -File (Join-Path $scripts "run-v0.34.0.ps1") -Shots (Join-Path $dir "shots") -Port $Port -SkipCapture -StubServer $stub 2>&1 | ForEach-Object { "$_" }
+    $output = & pwsh -NoProfile -File (Join-Path $scripts "run-v0.34.0.ps1") -Shots (Join-Path $dir "shots") -Port $Port -SkipCapture -StubServer $stub @ExtraArgs 2>&1 | ForEach-Object { "$_" }
     $code = $LASTEXITCODE
   } finally {
     Pop-Location
@@ -48,7 +48,11 @@ $guarded = Get-ChildItem $scripts -File | Sort-Object Name | ForEach-Object { "$
 $a = Invoke-Runner "A-pass" @{}
 Expect ($a.Code -eq 0) "runner exit 0 (got $($a.Code))"
 Expect (Test-Path $a.Receipt) "account receipt written"
-Expect ((Test-Path $a.Receipt) -and ((Get-Content $a.Receipt) -match "^demo\.sqlite`t")) "receipt lists demo.sqlite with its SHA-256"
+$stubAccountBytes = (New-Object Text.UTF8Encoding $false).GetBytes("stub account")
+$stubAccountSha = [BitConverter]::ToString([Security.Cryptography.SHA256]::HashData($stubAccountBytes)).Replace("-", "").ToLowerInvariant()
+$receiptLines = if (Test-Path $a.Receipt) { @(Get-Content $a.Receipt) } else { @() }
+Expect ($receiptLines -contains "demo.sqlite`t$($stubAccountBytes.Length)`t$stubAccountSha") "receipt line for demo.sqlite carries the expected size and SHA-256"
+Expect ($receiptLines -contains "files=2") "receipt counts exactly the account files (demo.sqlite and seed-ids.json)"
 Expect (@($a.Requests | Where-Object write).Count -ge 12) "seed writes reached the stub ($(@($a.Requests | Where-Object write).Count))"
 Expect (@(Get-ChildItem $isolatedTemp -Directory -Filter "erp-demo-*").Count -eq 0) "temporary account removed"
 
@@ -59,7 +63,9 @@ $stolenAt = ($requests | Where-Object { $_.write } | Select-Object -Index 11).n
 $afterSteal = @($requests | Where-Object { $_.n -gt $stolenAt -and $_.write -and -not $_.holder })
 $holderRequests = @($requests | Where-Object holder)
 Expect ($b.Code -ne 0) "runner exit non-zero (got $($b.Code))"
-Expect ([bool]($b.Output -match "port owner mismatch before documents seed")) "exit step is 'port owner mismatch before documents seed'"
+$holderPid = [int](Get-Content "$(Join-Path $b.Dir 'stub-requests.jsonl').holder")
+Expect ([bool]($b.Output -match "port owner mismatch before documents seed listeners=$holderPid\b")) "exit step is 'port owner mismatch before documents seed' and the listener seen in that same check is the holder pid $holderPid"
+Expect (Test-Path "$(Join-Path $b.Dir 'stub-requests.jsonl').ready") "the holder reported it was listening"
 Expect ($afterSteal.Count -eq 0) "0 write requests logged by the stub after the steal (got $($afterSteal.Count))"
 Expect ($holderRequests.Count -eq 0) "0 requests reached the holder (got $($holderRequests.Count))"
 Expect (-not ($b.Output -match "documents seed failed")) "seed-docs never started"
@@ -68,6 +74,22 @@ $holderFile = "$(Join-Path $b.Dir 'stub-requests.jsonl').holder"
 if (Test-Path $holderFile) { Stop-Process -Id ([int](Get-Content $holderFile)) -ErrorAction SilentlyContinue }
 Start-Sleep 1
 Expect (-not (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)) "port $Port free after cleanup"
+
+"== F: nobody listens after the 12 seed-trade writes (fail closed, reported as listeners=none)"
+$f = Invoke-Runner "F-no-listener" @{ STUB_EXIT_AFTER = "12" }
+Expect ($f.Code -ne 0) "runner exit non-zero (got $($f.Code))"
+Expect ([bool]($f.Output -match "port owner mismatch before documents seed listeners=none")) "exit step names an empty port (listeners=none), not a takeover"
+Expect (-not (Test-Path "$(Join-Path $f.Dir 'stub-requests.jsonl').holder")) "no holder process was involved"
+Expect (-not ($f.Output -match "documents seed failed")) "seed-docs never started"
+Expect ((Test-Path $f.Receipt) -and @(Get-ChildItem $isolatedTemp -Directory -Filter "erp-demo-*").Count -eq 0) "receipt written and account removed"
+
+"== E: the receipt cannot be written -> the account is kept and the runner fails"
+$e = Invoke-Runner "E-receipt-failure" @{} @("-ReceiptFile", (Join-Path $OutDir "no-such-dir\receipt.txt"))
+Expect ($e.Code -ne 0) "runner exit non-zero (got $($e.Code))"
+Expect ([bool]($e.Output -match "account receipt FAILED, account kept at")) "failure line names the kept account"
+$kept = @(Get-ChildItem $isolatedTemp -Directory -Filter "erp-demo-*")
+Expect ($kept.Count -eq 1) "the temporary account was not deleted"
+$kept | Remove-Item -Recurse -Force
 
 "== C: AR invoice on an expense product is rejected (trade-inventory-lines.ts:18)"
 $c = Invoke-Runner "C-domain-rule" @{}

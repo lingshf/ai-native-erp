@@ -750,12 +750,26 @@ async function askInterpretation(page, combo, opener) {
   await waitAnswer(page, combo);
 }
 
-/** Fails unless the locator is visible and fully inside the viewport (not hidden below the fold). */
-async function mustBeOnScreen(page, locator, what) {
-  await locator.first().waitFor({ state: "visible" });
-  const box = await locator.first().boundingBox();
-  const { height } = page.viewportSize();
-  must(box && box.y >= 0 && box.y + box.height <= height, `${what} is not inside the viewport: ${JSON.stringify(box)}`);
+/**
+ * Fails unless the first match is visible, fully inside the viewport (and inside `within`, a scroll container, when given) and
+ * not covered: the element at its centre point must be the element itself or one of its descendants.
+ */
+async function mustBeOnScreen(page, locator, what, within) {
+  const target = locator.first();
+  await target.waitFor({ state: "visible" });
+  const box = await target.boundingBox();
+  const { width, height } = page.viewportSize();
+  must(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `${what} is not inside the viewport: ${JSON.stringify(box)}`);
+  if (within) {
+    const frame = await within.boundingBox();
+    must(frame && box.x >= frame.x && box.y >= frame.y && box.x + box.width <= frame.x + frame.width && box.y + box.height <= frame.y + frame.height, `${what} is cut off by its container: ${JSON.stringify({ box, frame })}`);
+  }
+  const uncovered = await target.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const top = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    return top !== null && element.contains(top);
+  });
+  must(uncovered, `${what} is covered by another element`);
 }
 
 /** Asserts the object anchor and the answer checks, then shoots with the same assertions in the guard hooks. */
@@ -856,19 +870,22 @@ async function quoteInterpret({ page, combo, tag }) {
   });
 }
 
-// AI-18: the unfiltered invoice list. Every seeded invoice number must be a row on screen, and the answer's invoice count must equal the table's row count.
+// AI-18: the unfiltered invoice list. Each seeded invoice number must be a cell that is fully visible inside the list's own scroll area and not covered; the answer's invoice count must equal the number of invoice rows (virtual spacer rows have no opener button).
 async function invoiceListInterpret({ page, combo, tag }) {
   await page.goto(`${base}/#/trade-invoices?company=DEFAULT`);
-  const rows = page.locator("table.grid tbody tr");
-  await rows.first().waitFor();
+  const list = page.locator(".tinv-list-scroll");
+  const openers = list.locator("tbody tr button");
+  await openers.first().waitFor();
   await askInterpretation(page, combo, L.explainList);
   await shootInterpretation(page, combo, `25-invoice-list-interpret-${tag}`, {
     anchor: async () => {
-      await mustBeOnScreen(page, rows.last(), `${tag} invoice list rows`);
-      const shown = await rows.allInnerTexts();
-      for (const number of seeded.invoices)
-        must(shown.some((row) => row.includes(number)), `${tag} invoice ${number} is not a row of the list`);
-      must(shown.length === seeded.invoices.length, `${tag} invoice list has ${shown.length} rows, expected ${seeded.invoices.length}`);
+      await mustBeOnScreen(page, list, `${tag} invoice list area`);
+      must((await openers.count()) === seeded.invoices.length, `${tag} invoice list does not show exactly ${seeded.invoices.length} invoices`);
+      for (const number of seeded.invoices) {
+        const cell = openers.filter({ hasText: new RegExp(`^\\s*${number}\\s*$`, "u") }).locator("xpath=ancestor::td[1]");
+        must((await cell.count()) === 1, `${tag} invoice ${number} is not exactly one cell of the list`);
+        await mustBeOnScreen(page, cell, `${tag} invoice ${number} cell`, await list.elementHandle());
+      }
     },
     checkAnswer: (answer) => {
       const count = seeded.invoices.length;

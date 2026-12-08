@@ -1,14 +1,15 @@
 // Loopback stub of the ERP API for the runner rehearsal (D1022 ①; release docs, not product code). Env: ERP_PORT, STUB_LOG (JSON-lines
-// request log), STUB_STEAL_AFTER=<n> (after the n-th write the stub gives its port to a holder process, so the runner's owner check must fail).
+// request log), STUB_STEAL_AFTER=<n> (after the n-th write the stub gives its port to a holder process, so the runner's owner check must fail), STUB_EXIT_AFTER=<n> (the stub exits after the n-th write and nobody listens any more).
 // Rules copied from the product, so a seed that the real API would reject is rejected here too:
 //   trade-inventory-lines.ts:18  AP lines need an expense or stock product, AR lines a service or stock product -> 400 api.error.tradeDocument.product
 import { spawn } from "node:child_process";
-import { appendFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 
 const port = Number(process.env.ERP_PORT);
 const logFile = process.env.STUB_LOG;
 const stealAfter = Number(process.env.STUB_STEAL_AFTER ?? 0);
+const exitAfter = Number(process.env.STUB_EXIT_AFTER ?? 0);
 const holderMode = process.argv.includes("--holder");
 
 const log = (entry) => logFile && appendFileSync(logFile, `${JSON.stringify(entry)}\n`);
@@ -46,26 +47,32 @@ function handle(request, response) {
     if (write) writes += 1;
     log({ n: requests, method: request.method, path, write, code, holder: holderMode });
     response.writeHead(code, { "content-type": holderMode ? "text/plain" : "application/json" });
-    const steal = !holderMode && stealAfter && writes === stealAfter;
-    response.end(holderMode ? "holder" : JSON.stringify(payload), () => steal && giveAwayPort());
+    const send = () => response.end(holderMode ? "holder" : JSON.stringify(payload));
+    if (!holderMode && stealAfter && writes === stealAfter) handOverPort(send);
+    else send();
+    if (!holderMode && exitAfter && writes === exitAfter) response.on("finish", () => process.exit(0));
   });
 }
-
 const server = createServer(handle);
 
-/** Closes the stub's listener and lets a detached holder take the same port, as another process taking over the slot would. */
-function giveAwayPort() {
-  server.closeAllConnections();
-  server.close(() => {
-    const holder = spawn(process.execPath, [import.meta.filename, "--holder"], { detached: true, stdio: "ignore", env: process.env });
-    holder.unref();
-    if (logFile) writeFileSync(`${logFile}.holder`, `${holder.pid}\n`);
-  });
+/**
+ * Stops listening and lets a detached holder take the same port, as another process taking over the slot would. The response
+ * of the triggering write is held back until the holder is really listening (it drops `<log>.ready`), so the runner's next owner check sees the holder.
+ */
+function handOverPort(respond) {
+  server.close();
+  const holder = spawn(process.execPath, [import.meta.filename, "--holder"], { detached: true, stdio: "ignore", env: process.env });
+  holder.unref();
+  writeFileSync(`${logFile}.holder`, `${holder.pid}\n`);
+  const wait = setInterval(() => {
+    if (!existsSync(`${logFile}.ready`)) return;
+    clearInterval(wait);
+    respond();
+  }, 50);
 }
-
 function listen() {
   server.once("error", () => setTimeout(listen, 200));
-  server.listen(port, "127.0.0.1");
+  server.listen(port, "127.0.0.1", () => holderMode && writeFileSync(`${logFile}.ready`, "ready\n"));
 }
 listen();
 
