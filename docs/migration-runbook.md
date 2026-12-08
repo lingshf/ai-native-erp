@@ -153,13 +153,13 @@ Bench 作业运行 `node scripts/bench-migration-rehearsal.mjs`，结果写入�
 
 **导入峰值抖动（IMPORT-RSS-01，D1002–D1004）**：S45 期间导入峰值在 421–534 MiB 间波动，偶尔超过 512 MiB。观测事实：修法前 5 组诊断（各 10 次）中，各主机 Bench 启动器与导入子进程的 V8 `heap_size_limit` 都是 4,395,630,592 B（约 4 GiB），两边相同；峰值出现在最后事务的核对阶段，该阶段堆的采样高水位上升，RSS 不回落。抖动是否来自 V8 老生代的增长时机尚未验证（D1004 的假设）。两项修改：
 - 核对重放导入计划时改用默认的 1000 行一页（D1003），与暂存阶段相同。键集分页使结果与页大小无关。
-- `node scripts/storage-admin.mjs` 固定 V8 老生代上限 1024 MiB（D1004，常量与启动函数在 `scripts/storage-admin-heap.mjs`）。V8 在启动后不能再改堆上限，所以入口以同样的参数和命令重启自身一次。调用者的命令行参数或 `NODE_OPTIONS` 中能改变堆上限的设置（`--max-old-space-size`、`--max-old-space-size-percentage`、`--max-heap-size`）会被去掉，只留下固定值。工作进程正常退出时入口返回同一退出码；工作进程被信号终止时，入口在支持的系统上以同一信号结束自身，否则返回 1。
+- `node scripts/storage-admin.mjs` 固定 V8 老生代上限 1024 MiB（D1004，常量与启动函数在 `scripts/storage-admin-heap.mjs`）。V8 在启动后不能再改堆上限，所以入口以同样的参数和命令重启自身一次。固定参数追加在调用者的命令行参数之后；调用者的参数和 `NODE_OPTIONS` 原样保留、不改写。工作进程启动后读取实际的 `heap_size_limit`，若与固定参数应得的值不同（例如 `NODE_OPTIONS` 中设了 `--max-old-space-size-percentage`），向 stderr 打印一条警告，写明实际值、期望值和 D1004，然后按实际上限继续运行。工作进程正常退出时入口返回同一退出码；工作进程被信号终止时，入口在支持的系统上以同一信号结束自身，否则返回 1。
 
 1024 MiB 只限 V8 老生代，不是整个堆、RSS 或输入文件大小的上限。可参考的余量：在该上限下 Bench（100 万 GL 行 + 10 万期初，Linux CI）的 10 次验收（`beeeecb`，run 47957772248）中，导入进程 `heapTotal` 的采样峰值为 122–161 MiB。这是采样值，不是老生代容量的测量；更大账套需要多少堆没有测过，堆用量会随“已知差异”的来源编号与核对差异数增加。
 
 **导入因内存不足退出时**：进程以 V8 内存不足（`FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory`）退出，正在写的批次回滚，但此前已提交的批次仍留在目标库中，运行状态停在 `importing`。此时目标库不能确认或使用。按 §4 用同一快照、选项和明细文件重跑原命令可续跑；如果在固定上限下再次内存不足，停止导入，不要改大堆参数或删除目标库重试，保留目标库、命令和完整输出，上报技术负责人。
 
-Bench 的导入步骤使用同一启动函数，产物在 `launcher.storageAdminWorker` 和各步骤的 `diagnostics.process` 记录两边的 `execArgv`、`nodeOptions` 与 `heapSizeLimit` 原始值；Bench 断言二者相同，并断言入口的 `heapSizeLimit` 等于只带固定参数的 Node 进程的值。`import.diagnostics.memory` 另记录主机内存、核数、CPU 及各阶段的 RSS 与堆（record-only）。手动运行 Bench 工作流时，用 `migration_only` 与 `rehearsal_repeat` 输入可只跑本作业并重复多次。
+Bench 的导入步骤使用同一启动函数，产物在 `launcher.storageAdminWorker` 和各步骤的 `diagnostics.process` 记录两边的 `execArgv`、`nodeOptions` 与 `heapSizeLimit` 原始值；Bench 断言两边的 `execArgv` 与 `nodeOptions` 相同，并断言入口和每个步骤的 `heapSizeLimit` 都等于只带固定参数的 Node 进程的值，不一致即失败。`import.diagnostics.memory` 另记录主机内存、核数、CPU 及各阶段的 RSS 与堆（record-only）。手动运行 Bench 工作流时，用 `migration_only` 与 `rehearsal_repeat` 输入可只跑本作业并重复多次。
 
 ## 10. 新建或升级目标库（schema 迁移）
 

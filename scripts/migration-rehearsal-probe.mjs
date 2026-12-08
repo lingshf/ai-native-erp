@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { availableParallelism, cpus, totalmem } from "node:os";
 import { join } from "node:path";
 import { getHeapStatistics } from "node:v8";
-import { hasStorageAdminHeap, STORAGE_ADMIN_HEAP_FLAG } from "./storage-admin-heap.mjs";
+import { startedWithStorageAdminHeap } from "./storage-admin-heap.mjs";
 
 const MIB = 1024 ** 2;
 const PROC_STATUS = "/proc/self/status";
@@ -69,26 +69,12 @@ export function storageAdminWorker(root, { execArgv, env } = process) {
     .split("\n")
     .filter((line) => line.startsWith(HEAP_REPORT_PREFIX))
     .map((line) => JSON.parse(line.slice(HEAP_REPORT_PREFIX.length)))
-    .filter((report) =>
-      hasStorageAdminHeap({ execArgv: report.execArgv, env: { NODE_OPTIONS: report.nodeOptions } }),
-    );
+    .filter((report) => startedWithStorageAdminHeap(report.execArgv));
   assert.equal(workers.length, 1, entry.stderr);
   const worker = workers[0];
   const at = worker.execArgv.indexOf(HEAP_REPORT_MODULE) - 1;
   assert.deepEqual(worker.execArgv.slice(at, at + 2), preload);
   return { ...worker, execArgv: worker.execArgv.toSpliced(at, 2) };
-}
-
-/** Raw `heap_size_limit` of a plain Node process whose only heap setting is the fixed flag. */
-export function fixedHeapSizeLimit() {
-  const { NODE_OPTIONS: _ignored, ...env } = process.env;
-  const node = spawnSync(
-    process.execPath,
-    [STORAGE_ADMIN_HEAP_FLAG, "-p", "require('node:v8').getHeapStatistics().heap_size_limit"],
-    { encoding: "utf8", env },
-  );
-  assert.equal(node.status, 0, node.stderr);
-  return Number(node.stdout);
 }
 
 /** Which workflow ran and which checkout it measured (they differ when `inputs.ref` is set). */
