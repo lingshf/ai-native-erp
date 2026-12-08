@@ -103,6 +103,7 @@ export const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/product-mix": "contracts",
   "@erp/core/contracts/profit-appropriation": "contracts",
   "@erp/core/contracts/investment-center": "contracts",
+  "@erp/core/contracts/transfer-pricing": "contracts",
   "@erp/core/contracts/trade-order-remaining": "contracts",
 });
 // FAMA-12 (D903): MA-5's pure calculation lives in a contract so the browser can run it; the
@@ -127,6 +128,8 @@ export const applicationContracts = new Set([
   "@erp/core/contracts/product-mix",
   "@erp/core/contracts/profit-appropriation",
   "@erp/core/contracts/investment-center",
+  // FAMA-27 (D1017): MA-14's transfer pricing, recomputed by the `transferPricing` scope.
+  "@erp/core/contracts/transfer-pricing",
   // AI-16 (D1008): the order's still-to-invoice formula, recomputed by the `tradeOrder` scope.
   "@erp/core/contracts/trade-order-remaining",
 ]);

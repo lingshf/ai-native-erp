@@ -30,3 +30,4 @@ export type { ProductMixContext } from "./product-mix.ts";
 export type { ProfitAppropriationContext } from "./profit-appropriation.ts";
 export type { InvestmentCenterContext } from "./investment-center.ts";
 export type { TradeQuoteContext } from "./trade-quote.ts";
+export type { TransferPricingContext } from "./transfer-pricing.ts";

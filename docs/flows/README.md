@@ -33,6 +33,7 @@
 | [product-mix-flow.md](product-mix-flow.md) | 限制资源下的产品组合（MA-12）：总图、排序与分配、利润与对照、输入错误与 AI 范围（v0.32.0） |
 | [profit-appropriation-flow.md](profit-appropriation-flow.md) | 利润分配与留存收益（FA-10）：总图、提取基数与盈余公积、股利与期末余额、AI 范围（v0.32.0） |
 | [investment-center-flow.md](investment-center-flow.md) | 投资中心业绩评价（MA-13）：总图、ROI 与剩余收益、决策与目标不一致、输入错误与 AI 范围（v0.33.0） |
+| [transfer-pricing-flow.md](transfer-pricing-flow.md) | 转移定价（MA-14）：总图、区间、三种口径与决定、输入错误与 AI 范围（S47） |
 | [order-interpret-flow.md](order-interpret-flow.md) | 订单的 ✦ AI 解读（AI-16）：总图、发送的白名单、开票数量、错误与键盘（v0.33.0） |
 | [fx-flow.md](fx-flow.md) | 外币：总图与细节图（v0.25.0） |
 | [tax-settlement-flow.md](tax-settlement-flow.md) | 月度税结算（v0.25.0） |

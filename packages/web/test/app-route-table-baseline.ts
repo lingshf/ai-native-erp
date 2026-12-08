@@ -101,6 +101,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-27 (D1017): appended after 6368215.
+  [
+    "/management/transfer-pricing",
+    "/management/transfer-pricing",
+    "../src/management/TransferPricing.tsx",
+    "default",
+    "preferences",
+  ],
   [
     "/bank-reconciliation",
     "/bank-reconciliation",
@@ -233,4 +241,6 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.management", "shell.productMix", "/management/product-mix", false],
   // FAMA-26 (D1007): appended after 6368215.
   ["shell.nav.management", "shell.investmentCenter", "/management/investment-center", false],
+  // FAMA-27 (D1017): appended after 6368215.
+  ["shell.nav.management", "shell.transferPricing", "/management/transfer-pricing", false],
 ];

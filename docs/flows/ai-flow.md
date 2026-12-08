@@ -242,3 +242,19 @@ flowchart TD
 
 流程图见各页：[投资中心](investment-center-flow.md)、[订单解读](order-interpret-flow.md)。
 来源：`web/src/trade-orders/order-interpret-button.tsx`；`web/src/management/InvestmentCenter.tsx`；PR #747、#749。
+
+## 解读按钮：转移定价（FAMA-27，S47）
+
+```mermaid
+flowchart TD
+  A[转移定价页 结果标题旁 让 AI 解读这次转移定价] --> B[请求 transferPricing 只带 inputs]
+  B --> E[服务端用同一核心函数重算]
+  I[输入有错] --> J[按钮禁用并说明原因]
+  K[多余缺失字段 夹带 result] --> L[400]
+  E --> G[交给 AI 区间 三种口径 双方与公司整体变化]
+  G --> M[解读面板 只读 不写库]
+  M --> N[Esc 只关面板 焦点回 ✦ 按钮]
+```
+
+流程图见[转移定价](transfer-pricing-flow.md)。
+来源：`core/src/application/ai-interpret-scopes/transfer-pricing.ts`；`web/src/management/TransferPricing.tsx`；FAMA-27。

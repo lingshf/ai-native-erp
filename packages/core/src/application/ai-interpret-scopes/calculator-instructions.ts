@@ -6,6 +6,7 @@ import { keepOrDropInstructions } from "./keep-or-drop.ts";
 import { productMixInstructions } from "./product-mix.ts";
 import { profitAppropriationInstructions } from "./profit-appropriation.ts";
 import { specialOrderInstructions } from "./special-order.ts";
+import { transferPricingInstructions } from "./transfer-pricing.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
 // the shared rules so ai-interpret.ts takes them in with one line and stays within 250 lines. Later
@@ -23,5 +24,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     productMix: joined(productMixInstructions),
     profitAppropriation: joined(profitAppropriationInstructions),
     investmentCenter: joined(investmentCenterInstructions),
+    transferPricing: joined(transferPricingInstructions),
   };
 }

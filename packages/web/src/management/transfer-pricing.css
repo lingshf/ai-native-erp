@@ -1,0 +1,116 @@
+/* FAMA-27 (D1017): the transfer-pricing page. Shared looks live in components.css; this lays out the
+ * two input groups (stacked below 600 px), the range lines, the comparison table, which scrolls in
+ * its own .grid-wrap.scroll-hint and keeps the method column in view on narrow screens, and the
+ * conflict notes. */
+.transfer,
+.transfer-inputs,
+.transfer-results,
+.transfer-range,
+.transfer-stack {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.transfer-range {
+  gap: var(--space-2);
+}
+.transfer h3,
+.transfer h4,
+.transfer-stack p,
+.transfer-range p,
+.transfer-conflict {
+  margin: 0;
+}
+.transfer-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.transfer-blocks {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+.transfer-block {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+.transfer-block legend {
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+.transfer-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.transfer-field input {
+  inline-size: 100%;
+  text-align: end;
+}
+.transfer-hint {
+  font-size: var(--text-xs);
+}
+.transfer .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.transfer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.transfer-lines {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+.transfer-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.transfer-table td {
+  white-space: nowrap;
+}
+.transfer-yes,
+.transfer-no,
+.transfer-flag {
+  font-weight: 600;
+}
+.transfer-yes {
+  color: var(--color-success);
+}
+.transfer-no {
+  color: var(--color-danger);
+}
+.transfer-flag {
+  color: var(--color-warning);
+}
+.transfer-none,
+.transfer-conflict {
+  margin: 0;
+  padding: var(--space-3);
+  border-inline-start: 3px solid var(--color-warning);
+  background: var(--color-surface);
+}
+@media (max-width: 599px) {
+  .transfer-blocks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .transfer-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

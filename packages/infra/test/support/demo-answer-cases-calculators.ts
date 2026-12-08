@@ -15,6 +15,7 @@ import {
   calculateProductMix,
   calculateProfitAppropriation,
   calculateSpecialOrder,
+  calculateTransferPricing,
 } from "@erp/core/application";
 import {
   minorDecimal,
@@ -54,6 +55,8 @@ import {
   ma12ProductMix,
   ma13Contrasts,
   ma13InvestmentCenter,
+  ma14Contrasts,
+  ma14TransferPricing,
 } from "@erp/core/textbook";
 import {
   activityCostingLongest,
@@ -134,6 +137,16 @@ const investmentCenterBounds = (projectIncome: string, sign = "") => ({
   projectIncome,
 });
 
+/** Every field at a bound; a buyer price below the market price leaves both refusing in conflict. */
+const transferPricingBounds = (idleCapacity: string, buyerOutsidePrice: string) => ({
+  quantity: "1000000000",
+  idleCapacity,
+  marketPrice: "1000000000.00",
+  variableCost: "0.01",
+  fixedCostPerUnit: "1000000000.00",
+  markupRate: "1000.00",
+  buyerOutsidePrice,
+});
 export const calculatorAnswerCases: readonly AnswerCase[] = [
   ...calculatorCases("activityCosting", calculateActivityCosting, [
     ["MA-7", ma7ActivityCosting.inputs],
@@ -204,6 +217,14 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
     // 10^12 of income into a 17-digit percentage.
     ["MA-13 at the input bounds, conflict", investmentCenterBounds("999999999999.99")],
     ["MA-13 at the input bounds, reverse conflict", investmentCenterBounds("0.00", "-")],
+  ]),
+  ...calculatorCases("transferPricing", calculateTransferPricing, [
+    ["MA-14", ma14TransferPricing.inputs],
+    ...contrasts("MA-14", ma14Contrasts),
+    // 19-digit profit changes: market and cost-plus both refused while the company gains (as
+    // case 8); then no range at all, the lowest price far above the highest.
+    ["MA-14 at the input bounds, conflict", transferPricingBounds("1000000000", "999999999.99")],
+    ["MA-14 at the input bounds, no range", transferPricingBounds("0", "0.01")],
   ]),
   ...calculatorCases("flexibleBudget", calculateFlexibleBudget, [
     ["MA-5", ma5FlexibleBudget.inputs],

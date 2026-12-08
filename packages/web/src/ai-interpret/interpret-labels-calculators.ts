@@ -3,6 +3,7 @@
 // calculator scopes append here.
 import { inventoryCostingInterpretLabels } from "./interpret-labels-inventory-costing.ts";
 import { investmentCenterInterpretLabels } from "./interpret-labels-investment-center.ts";
+import { transferPricingInterpretLabels } from "./interpret-labels-transfer-pricing.ts";
 import { makeOrBuyInterpretLabels } from "./interpret-labels-make-or-buy.ts";
 import { inventoryWriteDownInterpretLabels } from "./interpret-labels-inventory-write-down.ts";
 import { keepOrDropInterpretLabels } from "./interpret-labels-keep-or-drop.ts";
@@ -20,6 +21,7 @@ export const calculatorInterpretLabels = {
     productMix: productMixInterpretLabels.zh,
     profitAppropriation: profitAppropriationInterpretLabels.zh,
     investmentCenter: investmentCenterInterpretLabels.zh,
+    transferPricing: transferPricingInterpretLabels.zh,
   },
   en: {
     specialOrder: specialOrderInterpretLabels.en,
@@ -30,5 +32,6 @@ export const calculatorInterpretLabels = {
     productMix: productMixInterpretLabels.en,
     profitAppropriation: profitAppropriationInterpretLabels.en,
     investmentCenter: investmentCenterInterpretLabels.en,
+    transferPricing: transferPricingInterpretLabels.en,
   },
 } as const;

@@ -43,6 +43,8 @@ export const textbookSampleSchema = z.strictObject({
     "/profit-appropriation",
     // FAMA-26 (D1007): MA-13's page alone; FAMA-26 is the only editor in S46.
     "/management/investment-center",
+    // FAMA-27 (D1017): MA-14's page alone; FAMA-27 is the only editor in S47.
+    "/management/transfer-pricing",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),
@@ -59,7 +61,8 @@ export const textbookHostSchema = z.strictObject({
   legacy: z.boolean(),
 });
 export const textbookCatalogueSchema = z.strictObject({
-  // FAMA-24 (D992): MA-11 filled the original 20; MA-12 and FA-10 make 22, MA-13 (D1007) 23.
+  // FAMA-24 (D992): MA-11 filled the original 20; MA-12 and FA-10 make 22, MA-13 (D1007) 23, MA-14
+  // (D1017) 24.
   samples: z.array(textbookSampleSchema).max(40),
   /** The 200 highest-numbered sandbox `TBnn` companies, highest first. */
   hosts: z.array(textbookHostSchema).max(200),

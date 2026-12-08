@@ -415,6 +415,7 @@ describe("UI-14 sidebar navigation groups", () => {
         "shell.keepOrDrop",
         "shell.productMix",
         "shell.investmentCenter",
+        "shell.transferPricing",
       ],
     ],
   ] as const;
@@ -459,6 +460,7 @@ describe("UI-14 sidebar navigation groups", () => {
     "shell.keepOrDrop",
     "shell.productMix",
     "shell.investmentCenter",
+    "shell.transferPricing",
   ] as const;
 
   it.each(["zh", "en"] as const)(

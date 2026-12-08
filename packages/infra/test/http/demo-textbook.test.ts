@@ -65,7 +65,7 @@ describe("/api/v1/demo/textbook", () => {
     // FAMA §2.1 order, kept as text so each new sample adds a word, not a line.
     const order =
       "FA-1 FA-2 FA-3 MA-1 MA-2 MA-3 MA-4 FA-4 MA-5 MA-6 FA-5 MA-7 FA-6 MA-8 FA-7 MA-9 FA-8";
-    const later = "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13";
+    const later = "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14";
     expect(samples.map((item: { id: string }) => item.id)).toEqual(`${order} ${later}`.split(" "));
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -77,7 +77,7 @@ describe("/api/v1/demo/textbook", () => {
       references: expect.any(Array),
     });
     expect(samples[0].references).toHaveLength(sample.references.length);
-    expect(samples.at(-14)).toMatchObject({
+    expect(samples.at(-15)).toMatchObject({
       id: "MA-6",
       kind: "calculator",
       route: "/management/capital-budgeting",
@@ -116,18 +116,19 @@ describe("/api/v1/demo/textbook", () => {
       ["MA-12", "/management/product-mix"],
       ["FA-10", "/profit-appropriation"],
       ["MA-13", "/management/investment-center"],
+      ["MA-14", "/management/transfer-pricing"],
     ];
     const first = -tail.length;
     for (const [index, [id, route]] of tail.entries())
       expect(samples.at(first + index)).toMatchObject({ id, kind: "calculator", route, steps: 0 });
   });
 
-  it("after generation, strictly parses all twenty-three samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
+  it("after generation, strictly parses all twenty-four samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
     const { call } = await startTextbookApiAt();
     const fa1 = (await call("POST", "/api/v1/demo/textbook", {})).companies[0].company.code;
     const catalogue = textbookCatalogueSchema.parse(await call("GET", "/api/v1/demo/textbook"));
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
-    expect(catalogue.samples).toHaveLength(23);
+    expect(catalogue.samples).toHaveLength(24);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
@@ -197,13 +198,14 @@ describe("/api/v1/demo/textbook", () => {
     expect(parse("/inventory-write-down?sample=FA-9")).toBe(false);
   });
 
-  it("accepts MA-12, FA-10 and MA-13's routes and still rejects any other (FAMA-24, FAMA-26)", () => {
+  it("accepts MA-12, FA-10, MA-13 and MA-14's routes and still rejects any other (FAMA-24, FAMA-26, FAMA-27)", () => {
     const listed = { id: "MA-12", title: "t", month: "2026-01", kind: "calculator", steps: 0 };
     const parse = (route: string) =>
       textbookSampleSchema.safeParse({ ...listed, route, references: [] }).success;
     expect(parse("/management/product-mix")).toBe(true);
     expect(parse("/profit-appropriation")).toBe(true);
     expect(parse("/management/investment-center")).toBe(true);
+    expect(parse("/management/transfer-pricing")).toBe(true);
     expect(parse("/management/product-mix?sample=MA-12")).toBe(false);
     expect(parse("/profit-distribution")).toBe(false);
   });
