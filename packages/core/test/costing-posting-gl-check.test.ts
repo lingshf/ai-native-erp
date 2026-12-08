@@ -106,3 +106,31 @@ describe("GL-COST-04 activity costing check (AC2)", () => {
     });
   });
 });
+
+describe("GL-COST-04 amounts beyond Number.MAX_SAFE_INTEGER minor units", () => {
+  const maxSafe = Number.MAX_SAFE_INTEGER;
+
+  it("adds 0.02 to a 90071992547409.91 balance without rounding", () => {
+    const lines = [line("1410", "0.02", "0.00"), line("1403", "0.00", "0.02")];
+    const wip = { openingWip: "90071992547409.91", postedEndingWip: "90071992547409.93" };
+    expect(processGlCheck([balance("1410", maxSafe, maxSafe)], lines, "1410", wip)).toEqual({
+      account: "1410",
+      opening: row("90071992547409.91", "90071992547409.91", "0.00"),
+      afterPosting: row("90071992547409.93", "90071992547409.93", "0.00"),
+    });
+  });
+
+  it("leaves -90071992547409.93 on a -90071992547409.91 pool that allocates 0.02", () => {
+    const lines = [line("1410", "0.02", "0.00"), line("5101", "0.00", "0.02")];
+    expect(activityGlCheck([balance("5101", 0, -maxSafe)], lines, ["5101"])).toEqual({
+      pools: [
+        {
+          account: "5101",
+          monthBalance: "-90071992547409.91",
+          allocated: "0.02",
+          remaining: "-90071992547409.93",
+        },
+      ],
+    });
+  });
+});

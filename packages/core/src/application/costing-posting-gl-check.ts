@@ -1,4 +1,4 @@
-import { formatMinor, type ReportRow } from "@erp/core/domain";
+import { minorDecimal, type ReportRow } from "@erp/core/domain";
 import type {
   ActivityGlCheck,
   ProcessGlCheck,
@@ -18,7 +18,7 @@ interface GlLine {
   readonly credit: string;
 }
 
-const signed = (minor: bigint) => formatMinor(Number(minor), 2);
+const signed = (minor: bigint) => minorDecimal(minor, 2);
 const netDebit = (lines: readonly GlLine[], account: string) =>
   lines
     .filter((line) => line.account === account)
