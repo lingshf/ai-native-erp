@@ -16,6 +16,10 @@ f818c2429861a342e85662038e12a0af8a8672a4e9a602bfa331820413b82f4b  4136  docs/dem
 7e4e4224a8782c440062c0028066d6e47f6f7834cf2a2445c5f32e443ab98986  203  docs/demo/v0.34.0/logs/slot-run-cmd.txt
 f818c2429861a342e85662038e12a0af8a8672a4e9a602bfa331820413b82f4b  4136  docs/demo/v0.34.0/logs/slot-run-summary.log
 49ffdbd09066272421c145f350d2eef4a13ccfb5b75c14278cbcb8eb50a3291c  159  docs/demo/v0.34.0/logs/snapshot-loop.exit.txt
+13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354  3  docs/demo/v0.34.0/logs/window-browser-dry.exit
+13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354  3  docs/demo/v0.34.0/logs/window-build.exit
+ffd6153ab7b130c2bc19cfa346618f20b2a3d7db2c6f851d4687dc027c8a3860  1998  docs/demo/v0.34.0/logs/window-commands-and-exit-codes.txt
+13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354  3  docs/demo/v0.34.0/logs/window-slot-run.exit
 4351d1665dd48b4fe86d4dbf6c446e2e47370dfe975a8298921c1ee4a3b2ad13  749477  docs/demo/v0.34.0/shots/01-catalogue-24-en-green-1440.png
 03da8b5d3818ab2ef43bc67e8d579da2ae59785ca76728fc847260c4a9b3a253  735559  docs/demo/v0.34.0/shots/01-catalogue-24-zh-red-1440.png
 82163c91422336583967770af0accc1f5f5eef8f948fb56e6d09fb54e0b3bd86  157717  docs/demo/v0.34.0/shots/02-flexible-budget-en-green-1440.png

@@ -1,0 +1,20 @@
+# v0.34.0 第三次窗口（bdf9578，端口 4494）获批命令与外层退出码（TEMPLATE §24）
+# 获批依据（TL 原话，窗口批准消息）：
+#   "批准开窗：SHA bdf95786b96cf5ede26dfe7d5bed653006f9e995，端口 4494，不碰 4173。D480 暂停通知已发给 QA 和三个开发。按你列的顺序执行：构建 → snapshot-loop → 全量干跑 → 正式 slot-run。任何一步失败即停，清理后报告；不得放宽断言。"
+# 命令行是窗口内实际敲入的原文（路径已脱敏为 <wt>）；外层退出码是命令结束后立即写入 .exit 文件的原始值（$LASTEXITCODE）。
+# 窗口开始记录：start=2026-12-07T23:31:31.3175438-08:00
+
+[1 build]   (cwd <wt>\demo34-app)   npm run build
+            outer exit code line: 0
+
+[2 loop]    (cwd <wt>\demo34-tool)  pwsh -NoProfile -File docs\demo\v0.34.0\scripts\snapshot-loop.ps1 -OutFile <wt>\demo34-evidence\window-snapshots.tsv -Ports 4173,4494 -StopFile <wt>\demo34-evidence\window.stop -IntervalSeconds 60
+            exit receipt: logs/snapshot-loop.exit.txt（循环自身写的 .exit 文件，原始一行：exit=0 rows=64 sha256=865d5a2e…8233f …）；以 Start-Process 后台启动，外层没有可读的 $LASTEXITCODE
+
+[3 dry-run] (cwd <wt>\demo34-app)   pwsh -NoProfile -File docs\demo\v0.34.0\scripts\run-v0.34.0.ps1 -Shots <wt>\demo34-evidence\dry-shots -Port 4494
+            outer exit code line: 0
+
+[4 formal]  (cwd <wt>\demo34-app, ERP_DEMO_PORT=4494)
+            pwsh -NoProfile -File <wt>\demo34-tool\scripts\slot\slot-run.ps1 -OutDir <wt>\demo34-formal -StepsFile <wt>\demo34-tool\docs\demo\v0.34.0\scripts\steps-v0.34.0.ps1 -Ports 4494 -BaseRoot <wt>\demo34-tool
+            outer exit code line: 0   （slot-run 内部：step demo-v0.34.0 exit=0；见 logs/slot-run-summary.log）
+
+# 偏差：1) 窗口前没有把上述命令行在敲入前单独存档，这里是事后按实际敲入的原文整理；2) 步骤 2 外层没有退出码，只有循环自写的回执。

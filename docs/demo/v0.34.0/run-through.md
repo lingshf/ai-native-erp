@@ -13,20 +13,20 @@ TL 批准在端口 4494 开窗（非 4173；4173 只是门禁核对端口），�
 
 ## 3. 命令与结果（时序，-08:00；日志里是 UTC）
 **开窗前（TEMPLATE 第 17、25、26 条；均在窗口前完成，证据见 `logs/prewindow-*`）：**
-1. `fetch-deps`：app 树运行 `48010565150`、tool 树运行 `48010576765`（`demo-deps-windows.yml`，目标 bdf9578，各自手动触发），各自 exit 0；`lockSha256` `043a1759fd0b3ac2458b327dea30d0c4c67f860d909a41e7a22f07800824d7f8`，`archiveSha256` `e17632120e5200a7b611ad967afb72f9ce1d079d465c676f814188a1a0c4a048`；之后两树 `git status --porcelain` 为空；不在本机 `npm ci`。
+1. `fetch-deps`：app 树运行 `48010565150`、tool 树运行 `48010576765`（`demo-deps-windows.yml`，目标 bdf9578，各自手动触发），各自 exit 0；`lockSha256` `043a1759fd0b3ac2458b327dea30d0c4c67f860d909a41e7a22f07800824d7f8`，`archiveSha256`：app 树 `e17632120e5200a7b611ad967afb72f9ce1d079d465c676f814188a1a0c4a048`，tool 树 `c28fad001a2719596e318a93f0d6a3b0448b048f930862a695f22b447d6d70e2`；之后两树 `git status --porcelain` 为空；不在本机 `npm ci`。
 2. 模板 25：真实树 `run-v0.34.0.ps1 -SkipCapture -Port 4494 -Shots <证据目录>\shots`（命令行原文 `logs/prewindow-skipcapture-cmd.txt`）：exit 0，日志 `logs/prewindow-real-skipcapture.log`（含 `saved order PO-DEMO34`、`saved quote QT-DEMO34`、`demo-account removed (try 1)`、`port 4494 released`），SHA-256 `d2be8718b011fdee603c07d5bf2e2cf145d2d9ee7d94c18853fcafaa1a3fc6cc`。**该步骤不验证 DOM**。
 3. 双端口快照（`gate-snapshot.ps1 -Once -Ports 4494,4173`）：4494 与 4173 均 `pid=none`、无 node，exit 0（`logs/prewindow-gate-snapshot-once.tsv`）。
 4. Node 自测 8 项（`screen.selftest.mjs` 5、`shoot-guard.selftest.mjs` 3）通过（`logs/prewindow-selftest.log`）；含 #772 的声明顺序守卫。替身演练沿用 #763 的证据：runner 文件自 #763 起未改，#768、#772 只改 capture、screen、自测与 README，而替身不启动浏览器，所以它们的浏览器行为只能靠窗口内干跑验证。
 5. D483（bdf9578）：合并基 `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`，257 文件、+15192/−713，两点与三点一致；与上次窗口 SHA `cdd25f4` 的差异只有 `docs/demo/v0.34.0/scripts` 三个文件（#772），没有产品输入差异。
 
-**窗口（23:31:31–23:41:45）：**
+**窗口（23:31:31–23:41:45）**；获批原话、四步命令行原文与外层退出码原始行见 `logs/window-commands-and-exit-codes.txt` 与 `logs/window-build.exit`、`window-browser-dry.exit`、`window-slot-run.exit`（均为 `0`）。命令行是窗口内敲入的原文，事后整理；快照循环以后台方式启动，外层没有退出码，只有它自写的回执（偏差，已在该文件末尾登记）：
 1. app 树 `npm run build`：exit 0（`logs/` 不含原件，哈希在 `discarded-receipts.txt`）。
-2. `snapshot-loop.ps1`（`-Ports 4173,4494 -IntervalSeconds 60`）与窗口同长，结束后回执 `logs/snapshot-loop.exit.txt`：`exit=0 rows=64 sha256=865d5a2ecab854da8414e940e523354005ae014baa772c3459aa4faf1248233f started=07:31:41Z ended=07:41:45Z`（D1019）。TSV 原件含其他进程命令行，不入库，仅留哈希。
+2. `snapshot-loop.ps1`（`-Ports 4173,4494 -IntervalSeconds 60`）与窗口同长，结束后回执 `logs/snapshot-loop.exit.txt`（SHA-256 `49ffdbd09066272421c145f350d2eef4a13ccfb5b75c14278cbcb8eb50a3291c`，159 字节，1 行）：`exit=0 rows=64 sha256=865d5a2ecab854da8414e940e523354005ae014baa772c3459aa4faf1248233f started=07:31:41Z ended=07:41:45Z`（D1019）。TSV 原件含其他进程命令行，不入库，仅留哈希。
 3. **全量浏览器干跑**（`run-v0.34.0.ps1 -Shots <证据>\dry-shots -Port 4494`，约 23:31:54–23:35）：exit 0，`capture done shots=50`，账套回执 8 个文件（`logs/account-receipt-dry.txt`）后 `demo-account removed (try 1)`、`port 4494 released`；日志 `logs/run-dry.log`、`logs/capture-log-dry.json`。**干跑不是证据**，50 张干跑截图只留哈希。
 4. **正式运行**（slot-run，UTC 07:36:09Z–07:41:39Z）：app 树内 `pwsh -NoProfile -File <tool>\scripts\slot\slot-run.ps1 -OutDir <outside repo> -StepsFile <tool>\docs\demo\v0.34.0\scripts\steps-v0.34.0.ps1 -Ports 4494 -BaseRoot <tool>`（`logs/slot-run-cmd.txt`），环境变量 `ERP_DEMO_PORT=4494`。
    - 摘要日志（`logs/slot-run-summary.log`，已去掉其他进程的 `excluded` 明细行与 PSModulePath；本机路径换成 `<wt>` / `<temp>` / `<home>`）：runner head = tooling head = base head = `bdf9578`；`call location ok`；静态预检 head / base 均 exit 0（new-keys=0 reduced-keys=0）；预检连续 6 次 counted=0；`step demo-v0.34.0 exit=0 counted-after=0`；`runner done … status=[]`。
    - **slot-run exit=0**；slot-run 自带快照 6 次，rows=30，errors=0，timedOut=false，exit=0。
-   - `logs/runner-formal.out.log`：`saved order PO-DEMO34`、`saved quote QT-DEMO34`、`capture done shots=50`、`capture exit 0`、账套回执 8 个文件（`logs/account-receipt-formal.txt`，含 `demo.sqlite` 及 `-wal` / `-shm` 的 SHA-256）、`demo-account removed (try 1)`、`port 4494 released`；`.err.log` 为 0 字节。
+   - `logs/runner-formal.out.log`：`saved order PO-DEMO34`、`saved quote QT-DEMO34`、`capture done shots=50`、`capture exit 0`、账套回执 8 个文件（`logs/account-receipt-formal.txt`，SHA-256 `e059577bbf3cc8d14af459ff4a2766374817ebd76d60a2787a57e03d1bcfe68c`，958 字节，10 行；含 `demo.sqlite` 及 `-wal` / `-shm` 的 SHA-256）、`demo-account removed (try 1)`、`port 4494 released`；`.err.log` 为 0 字节。
    - 结束后：4494 与 4173 均无监听；已通知 TL，窗口结束。
 
 ## 4. 场景（50 张 = 25 个场景 × 中文红 / 英文绿，1440 px）
