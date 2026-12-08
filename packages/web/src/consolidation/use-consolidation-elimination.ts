@@ -84,7 +84,8 @@ export function useConsolidationElimination() {
       setInputs((current) => ({ ...current, [field]: value.trim() })),
     loadSample: () => setInputs(fa13Inputs),
     issues: issuesByField(inputs),
-    acquisition: consolidationEliminationAcquisition(inputs),
+    // D1046: a refused set shows no figures at all, the initial measurement included.
+    acquisition: rules.length > 0 ? undefined : consolidationEliminationAcquisition(inputs),
     rules,
     result: calculated.status === "ok" ? calculated : undefined,
   };

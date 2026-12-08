@@ -120,6 +120,8 @@ describe("consolidation page: the contrasts (FAMA-31)", () => {
       prefer("zh", false, "red");
       render(<App />);
       await journalTable(zh);
+      const initialLabels = ["initial", "share", "goodwill", "nciAtAcquisition"] as const;
+      expect(document.getElementById("consolidation-initial")).not.toBeNull();
       fill(zh, fa13Refusals[name].inputs);
       const status = screen.getByRole("status");
       expect(status.textContent).toBe(
@@ -129,6 +131,10 @@ describe("consolidation page: the contrasts (FAMA-31)", () => {
       for (const key of ["methodsTable", "journalTable"] as const)
         expect(table(zh, key)).toBeNull();
       expect(screen.queryByText(zh["consolidation.consolidatedNetIncome"])).toBeNull();
+      // Review of #794: the initial measurement is a result too, hidden with the rest.
+      expect(document.getElementById("consolidation-initial")).toBeNull();
+      for (const key of initialLabels)
+        expect(screen.queryByText(zh[`consolidation.${key}`])).toBeNull();
       expect(explain(zh).disabled).toBe(true);
       expect(document.getElementById("consolidation-blocked")?.textContent).toBe(
         `${zh["consolidation.explainOutOfRange"]} ${zh["consolidation.explainBlocked"]}`,

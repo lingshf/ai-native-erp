@@ -1081,3 +1081,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1049 | 表 | GL-COST-01 设计（细化 D1043）：<br>① 新页面 `/costing-postings`，计算器页不改 | [design/tasks/GL-COST-01-job-costing-posting.md:424](tasks/GL-COST-01-job-costing-posting.md) |
 | D1050 | 表 | S49 ① GL-COST-01 首屏额度（PO 提议，TL 已批准）：单项 ≤ +150 B，首屏绝对值上限 154,… | [design/tasks/S49.md:86](tasks/S49.md) |
 | D1051 | 表 | GL-COST-01 ✦ `costingPosting` 白名单例外（TL 裁定）：D1043 ⑤ 白名单之外，允许加… | [design/tasks/S49.md:87](tasks/S49.md) |
+| D1052 | 表 | FAMA-31 共用解读面板 chunk 预算由 ≤ +400 B 放宽到 ≤ +450 B（本地实测 14,510 →… | [design/tasks/S49.md:88](tasks/S49.md) |

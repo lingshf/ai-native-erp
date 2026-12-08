@@ -67,7 +67,8 @@ export function demoConsolidationElimination({
   result,
 }: Pick<ConsolidationEliminationContext, "inputs" | "result">): Script {
   const figures = result.status === "ok" ? result : undefined;
-  const wholly = inputs.ownershipPercent === "100.00";
+  // By value: the schema accepts "100", "100.0" and "100.00" alike.
+  const wholly = Number(inputs.ownershipPercent) === 100;
   const filled = (shape: Shape) =>
     acquisitionSentence(shape) +
     adjustmentSentence(shape) +

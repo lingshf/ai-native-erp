@@ -45,13 +45,19 @@ describe("demoConsolidationElimination", () => {
     expect(en.text).toContain("borne in full by the parent");
   });
 
-  it("never names a non-controlling interest when wholly owned (case 1)", () => {
-    for (const text of both(fa13Contrasts.whollyOwned.inputs)) {
-      expect(text).not.toContain("少数股东");
-      expect(text).not.toMatch(/non-controlling/iu);
-    }
-    expect(answer(fa13Contrasts.whollyOwned.inputs).zh.text).toContain("全部归属于母公司");
-  });
+  // Review of #794: "100" and "100.0" are the same valid ownership as "100.00".
+  it.each(["100.00", "100.0", "100"])(
+    "never names a non-controlling interest when wholly owned (case 1), ownership %s",
+    (ownershipPercent) => {
+      const inputs = { ...fa13Contrasts.whollyOwned.inputs, ownershipPercent };
+      for (const text of both(inputs)) {
+        expect(text).not.toContain("少数股东");
+        expect(text).not.toMatch(/non-controlling/iu);
+      }
+      expect(answer(inputs).zh.text).toContain("全部归属于母公司");
+      expect(answer(inputs).en.text).toContain("all the parent's");
+    },
+  );
 
   it("says a loss swaps the first entry's sides (case 2)", () => {
     const { zh, en } = answer(fa13Contrasts.loss.inputs);
