@@ -14,7 +14,7 @@
 >
 > **范围**：自 v0.35.0 的 tag 目标 `1a46623e235cfdcf0add7722efd59c185356126b` 起，到窗口 SHA `e352cc57c32d584593a9ee0b8281e0b52815fd5a`（均为 main 的 first-parent 祖先）。7 个 first-parent 提交：产品 3 个（#794、#793、#799），文档与流程 4 个（#796–#798、#800）。产品输入差异（`git diff --shortstat <tag 目标> <窗口 SHA> -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`）147 files changed, +11363/−21；其中非 `packages` 的只有 `scripts/check-boundaries-data.mjs` 与 `scripts/test-shard-weights.json`。
 >
-> **迁移与依赖**：**新增迁移 036**（`packages/infra/migrations/sqlite/036-costing-postings.sql`，`git diff --name-status <tag 目标> <窗口 SHA> -- packages/infra/migrations` 只有这一行 `A`）：三张只增不改的表，不回填。启动不自动迁移，已有账套须先备份再显式 `migrate` 到 036，见[迁移手册](docs/migration-runbook.md)；`schema_migrations` 由 35 行变 36 行。**回滚不靠删表**，而是还原升级前的 035 快照（旧版 `restore` 拒绝 036 库并报 `SCHEMA_MISMATCH`），步骤见 `packages/infra/README.md`。**没有依赖变化**：`git diff --name-only <tag 目标> <窗口 SHA> -- package.json package-lock.json` 输出为空。
+> **迁移与依赖**：**新增迁移 036**（`packages/infra/migrations/sqlite/036-costing-postings.sql`，`git diff --name-status <tag 目标> <窗口 SHA> -- packages/infra/migrations` 只有这一行 `A`）：三张只增不改的表，不回填。启动不自动迁移，已有账套须先备份再显式 `migrate` 到 036，见[迁移手册第 10 节“升级后回滚”](docs/migration-runbook.md)；`schema_migrations` 由 35 行变 36 行。**回滚不靠删表**，而是还原升级前的 035 快照（旧版 `restore` 拒绝 036 库并报 `SCHEMA_MISMATCH`），按该小节的四步（停服务、移走 036 库与 WAL/SHM、复制 035 快照、旧版 verify/restore）操作，原文在 `packages/infra/README.md`。**没有依赖变化**：`git diff --name-only <tag 目标> <窗口 SHA> -- package.json package-lock.json` 输出为空。
 >
 > **版本差异（D483）**：窗口 SHA 与 tag 目标的数字在日期 PR 取自 tag 后的 `git diff --shortstat`。RC 时：`git diff --shortstat 1a46623e e352cc57` 为 247 files changed, +13113/−52（含文档与设计）。
 
