@@ -19,8 +19,8 @@ S45 评审的已知缺口：报价、订单、发票列表仍无 ✦（S45 D987 
 ## 设计（D1008）
 
 - **范围**：`{ kind: "tradeOrder", orderId }`，`orderId` 用 `companyCodeSchema`。服务端按公司读取；未知订单或他公司的订单 404（与读端点一致）；其他不合规输入 400。
-- **入口**：订单详情顶部、`OrderKpis` 之前的一行操作区，✦ 按钮右对齐（沿用共用解读按钮与面板，按钮懒加载，新文件 `web/src/trade-orders/order-interpret-button.tsx`，同 AI-15）；名称“✦ AI 解读这张订单” / “✦ Interpret this order”。面板“本次发送给 AI 的数据”一行列出下面白名单的类别。
-- **上下文**（服务端读取，一次订单读取、一次开票数量读取）：
+- **入口**：订单详情顶部、`OrderKpis` 之前的一行操作区，✦ 按钮右对齐（沿用共用解读按钮与面板，按钮懒加载，新文件 `web/src/trade-orders/order-interpret-button.tsx`，同 AI-15）；名称“✦ AI 解读这张订单” / “✦ Interpret this order”。面板“本次发送给 AI 的数据”一行逐项列出下面白名单的全部类别（文案见“可读性”）。
+- **上下文**（服务端读取；应用层两次仓储读取：订单、该订单的开票数量，见“性能考虑”）：上下文对象的键集合**严格等于**下表，`lines` 每个元素的键集合严格等于所列行键，不多不少：
 
   | 键 | 内容 |
   | --- | --- |
@@ -33,12 +33,12 @@ S45 评审的已知缺口：报价、订单、发票列表仍无 ✦（S45 D987 
   | `totals` | `{ net, tax, gross }`：各行合计（订单币种的金额字符串） |
   | `invoicing` | `none` / `partial` / `full`，与订单列表“开票状态”列同一规则（TINV-03） |
   | `lineCount` | 订单行总数 |
-  | `lines` | 按 `lineNo` 升序至多 10 行：`{ lineNo, quantity, unitPrice, discountPercent, net, tax, gross, invoicedQuantity, creditedQuantity, remaining }` |
+  | `lines` | 按 `lineNo` 升序至多 10 行：`{ lineNo, quantity, unitPrice, discountPercent, net, tax, gross, invoicedQuantity, creditedQuantity, remaining }`；`invoicedQuantity` 为扣除贷项后的已开票数量（TINV-09，与订单页同一读数），`creditedQuantity` 为被扣除的贷项数量 |
   | `omittedLines` | 超出 10 行而未列出的行数 |
 
   - `remaining` = `quantity − invoicedQuantity`，与订单页同一公式。**实现须把该公式提为 core 中一个共享纯函数**（如 `core/src/contracts/trade-documents.ts` 旁的子路径或既有 domain 工具），页面与范围共用；`use-order-invoicing.ts` 改为调用它，行为不变。若因边界规则无法共用，PR 写明理由并由评审确认，不另写第二份公式。
   - `invoicing` 由同一 TINV-03 规则得出（复用既有函数或已存状态），不另写规则。
-- **不发送**：`orderId`、往来单位 `party`（代码与名称）、产品代码与名称、`taxCode`、`lineId`、`commandHash`、`recordedAt`、发票号、发票 id 与发票外部单号。验收以含非默认税码、长名称往来单位、且所开发票带外部单号的夹具检查完整载荷不含这些值。
+- **不发送**：`orderId`、往来单位 `party`（代码与名称）、产品代码与名称、`taxCode`、`lineId`、`commandHash`、`recordedAt`、发票号、发票 id、发票外部单号、贷项单号与贷项 id。验收以独特标记逐项断言适配器所收完整载荷不含这些值，并严格核对上下文键（验收 4）。
 - **演示回答**（`infra/src/demo-ai-trade-order.ts`）：说明这是采购还是销售订单、含税合计、开票状态，按行指出尚未开票的数量；`creditedQuantity > 0` 时说明已开票后又开了贷项；`omittedLines > 0` 时说明另有 N 行见页面表格。教学模式开启时说明“订单本身不过账，开票时才确认应收 / 应付与收入 / 存货”“部分开票”与“含税价与不含税价”。中英各一。
 - **史诗**：实现 PR 在 [AI 史诗](AI-NATIVE-epic.md) §1 加订单详情行，§2.1 加 `tradeOrder` 白名单行，§4、§5 加 AI-16。
 
@@ -57,12 +57,12 @@ S45 评审的已知缺口：报价、订单、发票列表仍无 ✦（S45 D987 
 | 1 | 销售订单部分开票：测试内建两行销售订单（第 1 行 10、第 2 行 5），对第 1 行开票 4；上下文 `side` `sales`、`invoicing` `partial`、`lineCount` 2、`omittedLines` 0；`lines` 两行的 `invoicedQuantity` 4 / 0、`remaining` 6 / 5；`totals` 等于订单读端点各行 `net`、`tax`、`gross` 之和；每行金额与读端点逐值相等（测试写出常数） | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-trade-order.test.ts` |
 | 2 | 采购订单与状态：同一夹具的采购订单 `side` `purchase`；未开票 `none`、全部开票 `full`；对已开票行开贷项后 `creditedQuantity` > 0，`remaining` 与订单页对同一订单显示的未开票数量逐行相等，`invoicing` 与订单列表该订单的开票状态列相等 | HTTP 测试 | Linux CI | 同 1 |
 | 3 | 截断：12 行订单列出 `lineNo` 1–10、`omittedLines` 2、`lineCount` 12，`totals` 仍为 12 行合计 | HTTP 测试 | Linux CI | 同 1 |
-| 4 | 隐私：夹具含长名称往来单位、非默认税码，所开发票带外部单号；完整请求载荷（发给 AI 适配器的上下文序列化文本）不含 `orderId`、往来单位代码与名称、产品代码与名称、税码、`lineId`、`commandHash`、`recordedAt`、发票号与发票外部单号 | HTTP 测试 | Linux CI | 同 1 |
+| 4 | 隐私：① 严格键：适配器所收上下文的顶层键集合与 `lines` 每个元素的键集合分别**等于**设计白名单（深度比较，不是“包含”）；② 禁发值：夹具给每个可设定的禁发值用独特标记（订单号、往来单位代码与长名称、产品代码与名称、非默认税码、发票号、发票外部单号、贷项单号），不可设定的值（`lineId`、发票 id、贷项 id、`commandHash`、`recordedAt`）测试先从读端点或存储取回原值；断言适配器实际收到的完整载荷文本不含其中任何一个 | HTTP 测试 | Linux CI | 同 1 |
 | 5 | 错误：未知订单与他公司订单 404；`orderId` 不合规、多余字段 400 | HTTP 测试 | Linux CI | 同 1 |
 | 6 | 共享公式：`remaining` 只有一处实现，页面与范围都调用它；既有订单页测试不改断言、全部通过 | 单元测试 + 既有组件测试 | Linux CI | PR 列出调用点 |
 | 7 | 演示回答说明销售 / 采购、开票状态并引用未开票数量（中英各一）；有贷项时提到贷项；教学模式关闭时无“会计原理”；D990 长度表含 `tradeOrder` 的样例与最坏上下文（10 行且 `omittedLines` 90、数量与金额取契约上限、有贷项、含税）× 中英 × 教学开 / 关，≤ 1,200 字符 | 单元测试 | Linux CI | 新增；D990 长度表 |
 | 8 | 零写入：解读一次，全表哈希与 `total_changes()` 不变 | HTTP 测试 | Linux CI | 同 1 |
-| 9 | 界面：✦ 按钮在订单详情顶部操作区、`OrderKpis` 之前；查找结果与保存后的工作区两处都出现；只用键盘可打开与关闭面板，关闭后焦点回到按钮；中英、红绿；缺键测试；“本次发送给 AI 的数据”一行与白名单一致 | 组件测试 | Linux CI | 新增 `web/test/trade-order-interpret.test.tsx` |
+| 9 | 界面：✦ 按钮在订单详情顶部操作区、`OrderKpis` 之前；查找结果与保存后的工作区两处都出现；只用键盘可打开与关闭面板，关闭后焦点回到按钮；中英、红绿；缺键测试；“本次发送给 AI 的数据”一行对白名单每个类别各有一处断言（中英；见“可读性”），且含“不含订单号、往来单位、产品、税码与发票号”一句 | 组件测试 | Linux CI | 新增 `web/test/trade-order-interpret.test.tsx` |
 | 10 | E2E：新真实 Chrome 慢测，测试内建部分开票的销售订单，只用键盘在订单页查找并打开该订单与 ✦ 解读，面板引用未开票数量并满足 PANEL-01 统一判据；390 px 下订单详情与面板无横溢；用例 ≤ 90 s；文件 ≤ 250 行 | 慢测 | Linux CI | 新增 `trade-order-interpret-gui.slow.test.ts` |
 | 11 | 性能：100 行、每行 3 张发票与 1 张贷项的订单，上下文构造 Bench p95 ≤ 1,000 ms | Bench | Linux CI | Bench |
 | 12 | 打包：base `948a4c1` 首屏实测等于 153,549 B（否则停下报 TL）；按下表，单项按本 PR 实际 base → head；待合并结果首屏 ≤ 153,699 B | bundle-measure | Linux CI | PR |
@@ -70,7 +70,9 @@ S45 评审的已知缺口：报价、订单、发票列表仍无 ✦（S45 D987 
 
 ## 性能考虑
 
-两次读取（订单、开票数量），都按主键；不逐行再查。上下文大小有上限（≤ 10 行 + 合计），与订单行数和发票数无关。
+- **应用层**：两次仓储读取：按公司与订单号读订单（既有订单读取），再以该订单的行 id 调既有 `tradeOrderInvoiced`；不新增仓储方法，不逐行调用。
+- **底层 SQL**（main `948a4c1` 现状，不是新预算）：订单读取沿用既有语句；`tradeOrderInvoiced` 先以一条语句按公司、订单号与行 id 汇总已开票数量（`trade_document_lines_order`），再由 `subtractCredits` 以一条语句按订单批量取贷项（`INDEXED BY trade_credit_lines_source`）。语句条数与订单行数、发票数无关；每条都按公司与订单限域、走既有索引；不做全公司范围扫描、不逐行查询。
+- **门槛**：上下文构造 Bench p95 ≤ 1,000 ms（100 行、每行 3 张发票与 1 张贷项，验收 11）；不另设语句条数硬预算。上下文大小有上限（≤ 10 行 + 合计），与订单行数和发票数无关。
 
 ## 预期 bundle 增长
 
@@ -84,7 +86,7 @@ S45 评审的已知缺口：报价、订单、发票列表仍无 ✦（S45 D987 
 ## 可读性
 
 - 上下文读取、行摘要（含截断）、合计各为具名函数，每个 ≤ 80 行、嵌套 ≤ 3；新文件各 ≤ 250 行；PR 列出改动文件中最长的三个文件与三个函数（D940）。
-- 面板说明用学员能懂的词：“本次发送给 AI 的数据：订单类型、币种、日期、含税设置、合计、开票状态、前 10 行的数量与金额（不含订单号、往来单位与产品名称）”。
+- 面板说明用学员能懂的词，覆盖白名单每个类别：“本次发送给 AI 的数据：订单类型（采购 / 销售）、币种、订单日期、单价是否含税、舍入方式、是否由 AI 起草、不含税 / 税额 / 含税合计、开票状态、总行数；前 10 行的数量、单价、折扣、金额，以及已开票（扣除贷项后）、已贷项、未开票数量；未列出的行数。不含订单号、往来单位、产品、税码与发票号。”英文同构。
 - 演示回答先结论后细节：“这是一张销售订单，含税合计 …，已部分开票；第 1 行还有 6 件未开票，第 2 行 5 件未开票。”
 
 ## R3 与迁移
@@ -101,6 +103,6 @@ S45 评审的已知缺口：报价、订单、发票列表仍无 ✦（S45 D987 
 
 ## 设计自查
 
-- 只读，零写入；白名单与“不发送”清单逐项可测；未知与他公司 404。
+- 只读，零写入；上下文键严格等于白名单，“不发送”清单逐项以独特标记可测；面板披露覆盖每个类别；未知与他公司 404。
 - 上下文大小有上限，与数据量无关；Bench 有明确门槛。
 - 未开票数量与开票状态各只有一处规则，页面与 AI 看到的一致。
