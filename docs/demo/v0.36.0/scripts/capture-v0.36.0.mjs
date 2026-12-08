@@ -714,8 +714,8 @@ async function shoot(page, combo, name, opts = {}) {
   must(state.prefs.language === combo.lang, `${name}: language pref ${state.prefs.language}`);
   must(state.prefs.theme === combo.theme, `${name}: theme pref ${state.prefs.theme}`);
   must(state.prefs.teaching === teaching, `${name}: teaching pref ${state.prefs.teaching}`);
-  const badgeVisible = await badgeInViewport(page, combo);
-  must(badgeVisible, `${name}: demo-AI badge not inside the viewport`);
+  const badgeVisible = opts.noBadge ? false : await badgeInViewport(page, combo);
+  if (!opts.noBadge) must(badgeVisible, `${name}: demo-AI badge not inside the viewport`);
   const noLoading = async (when) =>
     must((await page.getByText(/正在加载|Loading/u).count()) === 0, `${name}: loading state ${when}`);
   await guardedShot({
@@ -725,8 +725,10 @@ async function shoot(page, combo, name, opts = {}) {
     },
     check: async (when) => {
       await noLoading(when);
-      const badgeNow = await badgeInViewport(page, combo);
-      must(badgeNow, `${name}: demo-AI badge not inside the viewport ${when}`);
+      if (!opts.noBadge) {
+        const badgeNow = await badgeInViewport(page, combo);
+        must(badgeNow, `${name}: demo-AI badge not inside the viewport ${when}`);
+      }
       await opts.check?.();
     },
     capture: () => page.screenshot({ path: join(out, `${name}.png`), fullPage: false }),
@@ -1141,9 +1143,15 @@ async function invoiceDetailInterpret({ page, combo, tag }) {
 }
 
 /** A journal preview section: its table on screen with at least two lines, carrying the given figure. */
-function journalSection(id, label, figure) {
+function journalSection(id, label, figure, { tall = false } = {}) {
   return async (page, _combo, tag) => {
     const section = page.locator(`section[aria-labelledby="${id}"]`);
+    if (tall) {
+      // Six entries are taller than the 900 px viewport: like the catalogue, this scene (its own browser context) sizes the viewport to the measured section.
+      const height = (await section.boundingBox()).height;
+      await page.setViewportSize({ width: WIDTH, height: Math.max(HEIGHT, Math.ceil(height) + 2 * REVEAL_MARGIN + 60) });
+      await revealTop(page, section);
+    } else await revealBottom(page, section);
     await mustBeOnScreen(page, section.locator("table"), `${tag} ${label} journal preview`);
     must((await section.locator("tbody tr").count()) >= 2, `${tag} ${label} journal preview has fewer than two lines`);
     must(figure.test(await section.innerText()), `${tag} ${label} journal preview does not carry ${figure}`);
@@ -1159,9 +1167,10 @@ function fa12EquityMethod(args) {
 function fa13Consolidation(args) {
   const income = async (page, _combo, tag) => {
     const section = page.locator('section[aria-labelledby="consolidation-income"]');
+    await revealTop(page, section);
     await mustBeOnScreen(page, section, `${tag} FA-13 consolidated income section`);
     must(/4,380,000\.00/u.test(await section.innerText()), `${tag} FA-13 income section does not show the consolidated net income 4,380,000.00`);
-    await journalSection("consolidation-journal", "FA-13", /\d,\d{3}(?:,\d{3})*\.\d\d/u)(page, _combo, tag);
+    await journalSection("consolidation-journal", "FA-13", /\d,\d{3}(?:,\d{3})*\.\d\d/u, { tall: true })(page, _combo, tag);
     must((await page.locator('section[aria-labelledby="consolidation-journal"] tbody').count()) === 6, `${tag} FA-13 journal preview does not show all six entries`);
   };
   return calculatorInterpret(args, { id: "FA-13", table: L.fa13Methods, figure: /\d,\d{3}(?:,\d{3})*\.\d\d/u, explain: L.explainFa13, name: "33-fa13-consolidation", answerFigure: /(?<![\d.,])4,?380,?000(?:\.00)?(?!\d|[.,]\d)/u, also: income });
@@ -1192,13 +1201,13 @@ async function costingPreview({ page, combo, tag }) {
   const preview = await fillAndPreview(page, combo, tag);
   const lines = preview.getByRole("table", { name: L.costLines[combo.lang], exact: true });
   const shown = async () => {
-    await revealTop(page, preview);
+    await revealBottom(page, lines);
     await mustBeOnScreen(page, lines, `${tag} cost posting preview lines`);
     must((await lines.locator("tbody tr").count()) >= 3, `${tag} cost posting preview has fewer than three lines`);
     must(/(?<![\d.,])2,000\.00(?![\d.,])/u.test(await lines.innerText()), `${tag} cost posting preview does not carry the under-applied 2,000.00`);
   };
   await shown();
-  await preview.getByRole("button", { name: new RegExp(L.interpret[combo.lang], "u") }).click();
+  await preview.getByRole("button", { name: combo.lang === "zh" ? /^✦ 解读$/u : /^✦ Explain$/u }).click();
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
   const answerFigure = /少分配 ?(?<![\d.,])2,?000(?:\.00)? ?元|under-applied (?<![\d.,])2,?000(?:\.00)?(?!\d|[.,]\d) is debited/u;
@@ -1251,8 +1260,9 @@ async function costingPostReverse({ page, combo, tag }) {
     await mustBeOnScreen(page, heading, `${tag} cost posting run heading`);
     must((await journals.locator("dd a").count()) === 2, `${tag} the reversed run does not show both journals`);
     await mustBeOnScreen(page, journals, `${tag} cost posting journals`);
-    await mustBeOnScreen(page, page.getByText(L.costReversed[combo.lang], { exact: false }), `${tag} cost posting status Reversed`);
+    await mustBeOnScreen(page, detail.getByText(L.costReversed[combo.lang], { exact: false }), `${tag} cost posting status Reversed`);
   };
   await final();
-  await shoot(page, combo, `36-costing-post-reverse-${tag}`, { keepScroll: true, check: final });
+  // The run detail has no AI surface (only the preview page carries ✦ Explain), so this shot alone is taken without the demo-AI badge; the other checks stay.
+  await shoot(page, combo, `36-costing-post-reverse-${tag}`, { keepScroll: true, noBadge: true, check: final });
 }
