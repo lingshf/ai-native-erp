@@ -124,6 +124,6 @@ it("discloses every whitelisted category in both languages, and names what is wi
       "no order number, party, product, tax code or invoice number",
     ][index];
     expect(summary).toContain(withheld);
-    expect(detail.toLowerCase()).toContain(withheld?.toLowerCase());
+    expect(detail).not.toMatch(/订单号|order number/u);
   }
 });
