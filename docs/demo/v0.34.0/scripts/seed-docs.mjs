@@ -1,0 +1,127 @@
+// Demo v0.34.0 单据预置（虚构数据）：在 seed-trade.mjs 之后，通过真实 HTTP API 保存 AI-14..AI-18 场景要解读的单据，
+// 并把场景需要的标识写入 <seedIdsFile>（JSON），由 capture 读取。写入属于 runner，不在 capture 里。
+// 业务规则见 trade-inventory-lines.ts：采购行需费用/库存商品，销售行需服务/库存商品。
+// 用法：node docs/demo/v0.34.0/scripts/seed-docs.mjs http://127.0.0.1:4474 2026-12-07 <seedIdsFile>
+import { randomUUID } from "node:crypto";
+import { writeFile } from "node:fs/promises";
+
+const [address, day, seedIdsFile] = process.argv.slice(2);
+if (!address || !day || !seedIdsFile) throw new Error("usage: seed-docs.mjs <address> <yyyy-mm-dd> <seedIdsFile>");
+const span = { from: `${day.slice(0, 4)}-01-01`, to: `${day.slice(0, 4)}-12-31` };
+const STOCK_ACCOUNT = "1310";
+
+async function send(method, path, body) {
+  const response = await fetch(new URL(path, address), {
+    method,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${JSON.stringify(result)}`);
+  return result;
+}
+
+const product = (code, data) =>
+  send("POST", "/api/v1/trade/tradeProduct", {
+    company: "DEFAULT",
+    code,
+    active: true,
+    expectedRevision: 0,
+    kind: "tradeProduct",
+    data: { name: `虚构 ${code}`, ...span, allowedTaxCodes: ["VAT"], defaultDimensions: {}, ...data },
+  });
+
+const line = (lineId, productCode, quantity, unitPrice) => ({
+  lineId,
+  product: productCode,
+  taxCode: "VAT",
+  quantity,
+  unitPrice,
+  discountPercent: "0",
+  taxableCharge: "0",
+});
+
+/** Previews, then posts an invoice; returns the posted journal ids. */
+async function invoice(side, party, externalInvoice, productCode, quantity, unitPrice) {
+  const command = {
+    company: "DEFAULT",
+    documentId: randomUUID(),
+    side,
+    party,
+    externalInvoice,
+    currency: "CNY",
+    accountingDate: day,
+    documentDate: day,
+    taxDate: day,
+    orderId: null,
+    priceIncludesTax: false,
+    rounding: "line",
+    headerDimensions: {},
+    matchingException: null,
+    lines: [{ ...line("L1", productCode, quantity, unitPrice), orderLineId: null, dimensions: {} }],
+  };
+  const preview = await send("POST", "/api/v1/trade/invoices/preview", command);
+  const receipt = await send("POST", "/api/v1/trade/invoices", {
+    command,
+    fingerprint: preview.fingerprint,
+    idempotencyKey: randomUUID(),
+    confirmation: "POST",
+  });
+  console.log("posted", side, externalInvoice);
+  return receipt.journalIds;
+}
+
+const stockProduct = "STOCK";
+await product(stockProduct, {
+  type: "stock",
+  expenseAccount: null,
+  revenueAccount: "4000",
+  inventoryAccount: STOCK_ACCOUNT,
+  cogsAccount: "5000",
+});
+await product("SERVICE", { type: "service", revenueAccount: "4000", expenseAccount: null });
+
+// Buy 5 and sell 3: the item then has a receipt, an issue and a remaining cost layer (the AI-15 scene).
+const [journalId] = await invoice("AP", "PARTY", "AP-STOCK34", stockProduct, "5", "10");
+await invoice("AR", "PARTY2", "AR-STOCK34", stockProduct, "3", "30");
+
+const orderId = "PO-DEMO34";
+await send("POST", "/api/v1/trade/orders", {
+  company: "DEFAULT",
+  orderId,
+  side: "AP",
+  party: "PARTY",
+  currency: "CNY",
+  orderDate: day,
+  priceIncludesTax: false,
+  rounding: "line",
+  lines: [line("OL1", "EXPENSE", "10", "10"), line("OL2", "EXPENSE", "4", "25")],
+});
+console.log("saved order", orderId);
+
+const validUntil = new Date(Date.parse(`${day}T00:00:00Z`) + 30 * 86_400_000).toISOString().slice(0, 10);
+const quoteId = "QT-DEMO34";
+await send("POST", "/api/v1/trade/quotes", {
+  company: "DEFAULT",
+  quoteId,
+  party: "PARTY2",
+  currency: "CNY",
+  quoteDate: day,
+  validUntil,
+  priceIncludesTax: false,
+  rounding: "line",
+  lines: [line("QL1", "SERVICE", "2", "100"), line("QL2", "SERVICE", "1", "50")],
+});
+console.log("saved quote", quoteId);
+
+const seeded = {
+  day,
+  journalId,
+  stockAccount: STOCK_ACCOUNT,
+  stockProduct,
+  orderId,
+  quoteId,
+  validUntil,
+  invoices: ["AP-DEMO", "AP-DEMO2", "AP-STOCK34", "AR-STOCK34"],
+};
+await writeFile(seedIdsFile, `${JSON.stringify(seeded, null, 2)}\n`);

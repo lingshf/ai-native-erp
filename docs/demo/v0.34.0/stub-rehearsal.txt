@@ -1,0 +1,26 @@
+# stub-rehearsal.ps1 output (S47 5, base 704535a; rehearsal only, not window evidence)
+== A: pass
+  ok   runner exit 0 (got 0)
+  ok   account receipt written
+  ok   receipt lists demo.sqlite with its SHA-256
+  ok   seed writes reached the stub (20)
+  ok   temporary account removed
+== B: port owner changes after the 12 seed-trade writes
+  ok   runner exit non-zero (got 1)
+  ok   exit step is 'port owner mismatch before documents seed'
+  ok   0 write requests logged by the stub after the steal (got 0)
+  ok   0 requests reached the holder (got 0)
+  ok   seed-docs never started
+  ok   account receipt still written on failure
+  ok   port 4491 free after cleanup
+== C: AR invoice on an expense product is rejected (trade-inventory-lines.ts:18)
+  ok   AR invoice on EXPENSE answers 400 (got 400)
+  ok   the seeds use only allowed product roles (runner exit 0)
+== D: snapshot-loop wrapper keeps the exit code and the receipt
+  ok   wrapper exit 0 (got 0)
+  ok   receipt records exit=0 and the row count: exit=0 rows=5 sha256=67b78d18d783b1727635958d1c7c7cc29820686a1d2186070705f05b6b34b1cc started=2026-12-08T05:34:29.3546672Z ended=2026-12-08T05:34:33.5758637Z
+  ok   receipt SHA-256 matches the TSV
+== guarded files unchanged
+  ok   the v0.34.0 scripts have the same SHA-256 before and after
+  ok   no erp-demo-* directory in the real TEMP
+REHEARSAL PASSED
