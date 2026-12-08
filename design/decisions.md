@@ -1052,3 +1052,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1020 | 表 | v0.33.0 tag 打在 `d05e2d6` | [design/tasks/S47.md:45](tasks/S47.md) |
 | D1021 | 表 | AI-18 设计：范围 `{ kind: "tradeInvoiceList", party?, side?, from`… | [design/tasks/S47.md:46](tasks/S47.md) |
 | D1022 | 表 | S46 回顾转为常设规则，执行入口为 Demo 模板硬性要求 27 与发布流程：① **写入防护的拒绝分支在开窗前用隔离… | [design/tasks/S46.md:91](tasks/S46.md) |
+| D1023 | 表 | AI-18 打包偏离（TL 批准，沿用 D1015 措辞）：`src/trade-invoices/invoice-ai`… | [design/tasks/S47.md:47](tasks/S47.md) |
