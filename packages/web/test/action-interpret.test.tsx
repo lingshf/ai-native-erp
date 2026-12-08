@@ -6,6 +6,7 @@ import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { tradeActionInterpretLabels } from "../src/ai-interpret/interpret-labels-trade-action.ts";
 import { fxProblemText } from "../src/trade-fx/fx-problem-text.tsx";
 import { label } from "../src/ui/index.ts";
+import { returnLabels } from "../src/ui/inventory-return-labels.ts";
 import { fxError } from "./support/fx-entry-fixtures.ts";
 import {
   answer,
@@ -76,6 +77,14 @@ describe.each(["zh", "en"] as const)("the adjustment preview's ✦ in %s", (lang
     await send(aside, language);
     await expectAlert(within(aside), tradeActionInterpretLabels[language].stale);
     expect(screen.getByRole("button", { name: opener[language] })).toBeTruthy();
+  });
+
+  it("states on the page that only the opt-in ✦ sends the disclosed allow-list to AI", async () => {
+    await previewAdvance({}, language);
+    const boundary = returnLabels[language].boundary;
+    expect(screen.getByText(boundary)).toBeTruthy();
+    expect(boundary).toContain(`“${opener[language]}”`);
+    expect(boundary).not.toMatch(/不会发送给 AI|No trade data is sent to AI/);
   });
 });
 
