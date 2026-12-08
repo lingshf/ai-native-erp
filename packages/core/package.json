@@ -65,6 +65,8 @@
     "./contracts/debt-investment-schema": "./src/contracts/debt-investment-schema.ts",
     "./contracts/fvoci-debt": "./src/contracts/fvoci-debt.ts",
     "./contracts/fvoci-debt-schema": "./src/contracts/fvoci-debt-schema.ts",
+    "./contracts/fair-value-investment": "./src/contracts/fair-value-investment.ts",
+    "./contracts/fair-value-investment-schema": "./src/contracts/fair-value-investment-schema.ts",
     "./contracts/costing-posting": "./src/contracts/costing-posting.ts",
     "./contracts/costing-posting-schema": "./src/contracts/costing-posting-schema.ts",
     "./contracts/insights": "./src/contracts/insights.ts",
