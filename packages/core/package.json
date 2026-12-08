@@ -56,6 +56,7 @@
     "./contracts/reports": "./src/contracts/reports.ts",
     "./contracts/tax-settlement": "./src/contracts/tax-settlement.ts",
     "./contracts/trade-documents": "./src/contracts/trade-documents.ts",
+    "./contracts/trade-order-remaining": "./src/contracts/trade-order-remaining.ts",
     "./contracts/trade-master": "./src/contracts/trade-master.ts",
     "./contracts/trade-quotes": "./src/contracts/trade-quotes.ts",
     "./contracts/trade-reporting": "./src/contracts/trade-reporting.ts",

@@ -1,6 +1,9 @@
 import { checkedCode, formatMicros, formatMinor, quantityMicros } from "@erp/core/domain";
 import type { TradeOrder, TradeOrderInvoicingStatus } from "@erp/core/domain";
-import { orderLineRemaining, tradeOrderInvoicingStatus } from "@erp/core/contracts/trade-documents";
+import {
+  orderLineRemaining,
+  tradeOrderInvoicingStatus,
+} from "@erp/core/contracts/trade-order-remaining";
 import type { MasterDataRepository } from "../master-data.ts";
 import { required } from "../trade-item-detail.ts";
 import type { AiInterpretRequest } from "./index.ts";

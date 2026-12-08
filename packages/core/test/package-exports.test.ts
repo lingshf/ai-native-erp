@@ -60,6 +60,7 @@ const domainContracts = [
   "tax-settlement",
   "trade-documents",
   "trade-master",
+  "trade-order-remaining",
   "trade-quotes",
   "trade-reporting",
 ];
