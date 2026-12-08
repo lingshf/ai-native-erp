@@ -1,86 +1,26 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { TradeSettlementCommandDto } from "@erp/core/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { InterpretButton } from "../src/ai-interpret/interpret-button.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { tradeSettlementInterpretLabels } from "../src/ai-interpret/interpret-labels-trade-settlement.ts";
 import type { InterpretTarget } from "../src/ai-interpret/use-interpret.ts";
+import { fxProblemText } from "../src/trade-fx/fx-problem-text.tsx";
 import { label, type LabelKey, type Language, preferenceStorageKey } from "../src/ui/index.ts";
-import { company, ids, items, preview } from "./support/settlement-ai.ts";
+import { fxError } from "./support/fx-entry-fixtures.ts";
+import { answer, failure, json, mockApi } from "./support/settlement-interpret-api.ts";
+import { preview } from "./support/settlement-ai.ts";
 
 // AI-23 AC4, AC5 (D1072 ③): after a preview the settlement result tab offers ✦ "explain this
 // settlement", which sends the previewed command and its fingerprint; a receipt, a running or a
-// failed preview offers none. The real 409 fingerprint / stale body (captured from
-// infra/test/http/ai-interpret-trade-settlement.test.ts) shows "preview again"; every other error
-// keeps AiErrorBar's words, also for other scopes.
+// failed preview offers none, while a stale rate previewed again keeps it beside the notice. The
+// real 409 fingerprint / stale body (captured from infra/test/http/ai-interpret-trade-settlement
+// .test.ts) shows "preview again"; every other error keeps AiErrorBar's words, also for other
+// scopes.
 const opener = { zh: "✦ 解读这笔核销", en: "✦ Explain this settlement" } as const;
-const answer = "演示解读：合成回答";
-const failure = (status: number, code: string, fieldErrors: object[], messageKey: string) =>
-  new Response(
-    JSON.stringify({
-      ...{ code, messageKey, params: {}, fieldErrors },
-      ...{ requestId: "00000000-0000-4000-8000-000000000099", retryable: false },
-    }),
-    { status, headers: { "content-type": "application/json" } },
-  );
 const staleField = { path: "fingerprint", messageKey: "api.error.tradeDocument.stale" };
 const revisionField = { ...staleField, path: "items.0.revision" };
 const staleBody = () => failure(409, "CONFLICT", [staleField], "api.error.conflict");
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
-
-type Api = {
-  /** The interpret reply; a demo answer by default. */
-  interpret?: () => Response;
-  /** The preview reply; undefined holds the preview, a function replaces the fake preview. */
-  preview?: ((command: TradeSettlementCommandDto) => Response) | "hold";
-};
-/** The settlement page's fake API; returns the preview and interpret bodies it received. */
-function mockApi(api: Api = {}) {
-  const sent = { previews: [] as TradeSettlementCommandDto[], interprets: [] as unknown[] };
-  vi.stubGlobal(
-    "fetch",
-    vi.fn<typeof fetch>().mockImplementation(async (path, init) => {
-      const url = String(path);
-      const body = init?.body ? JSON.parse(String(init.body)) : undefined;
-      if (url.startsWith("/api/v1/companies")) return json({ items: [company], nextCursor: null });
-      if (url.startsWith("/api/v1/trade/open-items")) return json({ items, nextCursor: null });
-      if (url === "/api/v1/ai/status") return json({ provider: "demo", modes: ["interpret"] });
-      if (url === "/api/v1/ai/interpret") {
-        sent.interprets.push(body);
-        return api.interpret?.() ?? json({ status: "answer", text: answer });
-      }
-      if (url === "/api/v1/trade/settlements/preview") {
-        sent.previews.push(body);
-        if (api.preview === "hold") return new Promise<Response>(() => {});
-        return api.preview?.(body) ?? json(preview(body));
-      }
-      if (url === "/api/v1/trade/settlements") return json(receipt(body), 201);
-      throw new Error(`Unexpected request ${url}`);
-    }),
-  );
-  return sent;
-}
-
-/** The confirm reply: the preview's amounts posted under the envelope's key. */
-function receipt({
-  command,
-  idempotencyKey,
-}: {
-  command: TradeSettlementCommandDto;
-  idempotencyKey: string;
-}) {
-  const { journal: _, ...amounts } = preview(command);
-  const sourceRef = `TRADE-PAY:${command.paymentId}`;
-  return {
-    ...amounts,
-    company: "DEFAULT",
-    paymentId: command.paymentId,
-    journalIds: [ids[0]],
-    ...{ idempotencyKey, sourceRef, postedAt: "2026-01-25T10:00:00.000Z" },
-  };
-}
 
 /** Opens the settlements in `language`, picks INV-1 of V1 and asks for its preview. */
 async function previewFirst(language: Language = "zh") {
@@ -203,15 +143,29 @@ it.each([0, 1])("shows no ✦ when a preview fails after %i successful", async (
   expect(screen.queryByRole("button", { name: opener.zh })).toBeNull();
 });
 
-it("shows no ✦ on the receipt once the settlement is posted", async () => {
-  mockApi();
-  const t = await previewFirst();
+/** Confirms the shown preview once its confirm button is enabled. */
+async function confirmShown(t: Awaited<ReturnType<typeof previewFirst>>) {
   await findOpener();
   const confirm = screen.getByRole("button", { name: t("tset.confirm") });
   await waitFor(() => expect(confirm.matches(":disabled")).toBe(false));
   fireEvent.click(confirm);
+}
+
+it("shows no ✦ on the receipt once the settlement is posted", async () => {
+  mockApi();
+  await confirmShown(await previewFirst());
   await screen.findByRole("status");
   expect(screen.queryByRole("button", { name: opener.zh })).toBeNull();
+});
+
+it("keeps ✦ and the rate notice when a stale rate is previewed again", async () => {
+  let confirms = 0;
+  const sent = mockApi({ confirm: () => (confirms++ === 0 ? fxError("FX_RATE_STALE") : null) });
+  await confirmShown(await previewFirst());
+  await waitFor(() => expect(sent.previews).toHaveLength(2));
+  await findOpener();
+  const notice = fxProblemText("zh", { reason: "FX_RATE_STALE", currency: "", date: "" });
+  expect(within(await screen.findByRole("alert")).getByText(notice)).toBeTruthy();
 });
 
 /** D1072 ②'s whitelist row by row, each with the words the disclosure must use. */

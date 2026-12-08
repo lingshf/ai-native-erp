@@ -20,6 +20,8 @@ export function useSettlementDraft(company: CompanyDto, onGuard: (guard: Guard) 
   const [uncertain, setUncertain] = useState(loaded.saved.pending !== null);
   const running = useRef(false);
   const [error, setError] = useState<SettlementError | null>(null);
+  // The last preview request failed; an earlier preview stays shown but is not the answer.
+  const [previewFailed, setPreviewFailed] = useState(false);
   const command = saved.command;
   const locked = busy || saved.pending !== null || storageFailed;
   const result = receipt ?? preview;
@@ -60,6 +62,8 @@ export function useSettlementDraft(company: CompanyDto, onGuard: (guard: Guard) 
     running,
     error,
     setError,
+    previewFailed,
+    setPreviewFailed,
     sequence,
     command,
     locked,
