@@ -190,9 +190,15 @@ it("shows no ✦ while the preview runs", async () => {
   expect(screen.queryByRole("button", { name: opener.zh })).toBeNull();
 });
 
-it("shows no ✦ when the preview fails", async () => {
-  mockApi({ preview: () => failure(500, "INTERNAL", [], "api.error.internal") });
-  await previewFirst();
+it.each([0, 1])("shows no ✦ when a preview fails after %i successful", async (successes) => {
+  const fail = () => failure(500, "INTERNAL", [], "api.error.internal");
+  let calls = 0;
+  mockApi({ preview: (command) => (calls++ < successes ? json(preview(command)) : fail()) });
+  const t = await previewFirst();
+  if (successes > 0) {
+    await findOpener();
+    fireEvent.click(screen.getByRole("button", { name: t("tinv.preview") }));
+  }
   expect(await screen.findByRole("alert")).toBeTruthy();
   expect(screen.queryByRole("button", { name: opener.zh })).toBeNull();
 });

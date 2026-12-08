@@ -221,7 +221,7 @@ function SettlementEntry({
           money={money}
           result={result}
           interpret={
-            result === draft.preview && !locked
+            result === draft.preview && !locked && !draft.error
               ? { command, fingerprint: result.fingerprint, teaching: preferences.teaching }
               : undefined
           }
