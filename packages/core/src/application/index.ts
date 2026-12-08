@@ -93,3 +93,4 @@ export * from "./investment-center.ts";
 export * from "./transfer-pricing.ts";
 export * from "./deferred-tax.ts";
 export * from "./job-costing.ts";
+export * from "./equity-method.ts";

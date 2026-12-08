@@ -20,6 +20,7 @@ import { tradeInvoiceListQuerySchema } from "./trade-documents.ts";
 import { tradeOrderListQuerySchema } from "./trade-documents.ts";
 import { deferredTaxInputSchema } from "./deferred-tax-schema.ts";
 import { jobCostingInputSchema } from "./job-costing-schema.ts";
+import { equityMethodInputSchema } from "./equity-method-schema.ts";
 
 const tradeInvoiceListScopeSchema = z
   .strictObject({
@@ -59,6 +60,7 @@ const tradeOrderListScopeSchema = z
 // FAMA-28 (D1025) swaps `deferredTax`.
 // AI-21 (D1038) holds `tradeInvoice` to a v4 UUID; the scope also takes it only in lower case.
 // FAMA-29 (D1031) swaps `jobCosting`.
+// FAMA-30 (D1042) swaps `equityMethod`.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -90,6 +92,7 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("deferredTax"), inputs: deferredTaxInputSchema }),
   z.strictObject({ kind: z.literal("tradeInvoice"), documentId: z.uuidv4() }),
   z.strictObject({ kind: z.literal("jobCosting"), inputs: jobCostingInputSchema }),
+  z.strictObject({ kind: z.literal("equityMethod"), inputs: equityMethodInputSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

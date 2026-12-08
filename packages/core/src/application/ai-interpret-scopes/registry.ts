@@ -55,6 +55,7 @@ import { tradeQuoteListScope } from "./trade-quote-list.ts";
 import { deferredTaxScope } from "./deferred-tax.ts";
 import { tradeInvoiceScope } from "./trade-invoice.ts";
 import { jobCostingScope } from "./job-costing.ts";
+import { equityMethodScope } from "./equity-method.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -188,4 +189,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   deferredTax: deferredTaxScope,
   tradeInvoice: tradeInvoiceScope,
   jobCosting: jobCostingScope,
+  equityMethod: equityMethodScope,
 };

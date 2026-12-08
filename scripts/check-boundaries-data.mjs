@@ -109,6 +109,8 @@ export const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/deferred-tax-schema": "contracts",
   "@erp/core/contracts/job-costing": "contracts",
   "@erp/core/contracts/job-costing-schema": "contracts",
+  "@erp/core/contracts/equity-method": "contracts",
+  "@erp/core/contracts/equity-method-schema": "contracts",
 });
 // FAMA-12 (D903): MA-5's pure calculation lives in a contract so the browser can run it; the
 // application's interpret scope recomputes with the same code, and may import only these.
@@ -142,6 +144,9 @@ export const applicationContracts = new Set([
   // FAMA-29 (D1031): MA-15's job order costing, recomputed by the `jobCosting` scope.
   "@erp/core/contracts/job-costing",
   "@erp/core/contracts/job-costing-schema",
+  // FAMA-30 (D1042): FA-12's equity method, recomputed by the quityMethod scope.
+  "@erp/core/contracts/equity-method",
+  "@erp/core/contracts/equity-method-schema",
 ]);
 // REFAC-46b (D800): lazy routes must pull only the contract domains they use.
 export const webForbidden = new Set(["@erp/core/contracts", "@erp/core/contracts/openapi"]);
