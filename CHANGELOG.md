@@ -8,15 +8,15 @@
 
 ## [0.35.0] - 待定（草稿）
 
-> **状态：草稿（发布候选）。** Demo 未跑，tag 与 Release 未授权，发布日期待日期 PR 填入。tag 要用 annotated tag（`git tag -a`），发 Release 前核对 `refs/tags/v0.35.0` 的 `.object.type` 为 `tag`（D1035、D1036 ③）。tag 目标按 D1022 ③ 在 [Demo 计划](docs/demo/v0.35.0/README.md)里预先二选一。
+> **状态：草稿（发布候选）。** Demo 未跑，tag 与 Release 未授权，发布日期待日期 PR 填入。tag 要用 annotated tag（`git tag -a`），发 Release 前核对 `refs/tags/v0.35.0` 的 `.object.type` 为 `tag`（D1035、D1036 ③）。tag 目标按 D1045 定为补列 FAMA-30 的文档 PR（#792）的 squash 提交，前提是与窗口 SHA 相比无产品输入差异（D1022 ③，[Demo 计划](docs/demo/v0.35.0/README.md)）。
 >
-> **版本号**：minor（0.34.0 → 0.35.0）：Sprint S48 的五个产品项：FAMA-28 所得税费用与递延所得税（FA-11）、FAMA-29 分批法（MA-15）、AI-20 报价列表 ✦ 解读、AI-21 发票详情 ✦ 解读，外加不改行为的发票详情拆分 SPLIT-INVD-01。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。
+> **版本号**：minor（0.34.0 → 0.35.0）：Sprint S48 的五个产品项：FAMA-28 所得税费用与递延所得税（FA-11）、FAMA-29 分批法（MA-15）、AI-20 报价列表 ✦ 解读、AI-21 发票详情 ✦ 解读，外加不改行为的发票详情拆分 SPLIT-INVD-01，以及 RC 之后并入的 S49 FAMA-30 长期股权投资权益法计算器（FA-12，D1045）。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。
 >
 > **范围**：自 v0.34.0 的 tag 目标 `917ef257f7bf758374fdcceb357bee6ec89eb6ae` 起，到 main `4dadfeed3b09777662507a573201a6dc41df5b4d`（#783 的 squash 提交，Full run 48035578217 绿，TL 通知）。`git log --first-parent --oneline v0.34.0..4dadfeed3b09777662507a573201a6dc41df5b4d` 共 10 个提交：产品 5 个（#774、#769、#781、#784、#783），文档与流程 5 个（#777、#778、#779、#780、#782，无用户可见变化）。
 >
 > **迁移与依赖**：**没有新增迁移**：`git diff --name-status v0.34.0 4dadfeed -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package.json` 与 `package-lock.json` 无改动；`packages/core/package.json` 增加 4 个 `exports` 子路径（`./contracts/deferred-tax`、`./contracts/deferred-tax-schema`、`./contracts/job-costing`、`./contracts/job-costing-schema`）。`.github/workflows/bench.yml` +3 行（只影响 CI；`git diff --stat v0.34.0 4dadfeed -- .github`）。
 >
-> **版本差异（D483，RC 时）**：`git diff --shortstat v0.34.0 4dadfeed3b09777662507a573201a6dc41df5b4d` 为 168 files changed, 11392 insertions(+), 502 deletions(-)；日期 PR 在 tag 目标上重算两点与三点对比后再写入 compare 链接。
+> **版本差异（D483，RC 时）**：`git diff --shortstat v0.34.0 4dadfeed3b09777662507a573201a6dc41df5b4d` 为 168 files changed, 11392 insertions(+), 502 deletions(-)；日期 PR 在 tag 目标上重算两点与三点对比后再写入 compare 链接。**范围终点随 D1045 延伸**：RC 之后 main 并入 FAMA-30（[#788](https://github.com/lingshf/ai-native-erp/pull/788)，`85c1529`），v0.35.0 包含它；上面的 168 files 是 RC 时（4dadfeed）的数字，不含 FAMA-30，日期 PR 重算。
 
 ### Added（用户可见）
 
@@ -26,8 +26,10 @@
 - **分批法页的 ✦ AI 解读**（#783）：新范围 `jobCosting`，只读，服务端重算；输入不完整时按钮禁用并说明原因。
 - **报价列表的 ✦ AI 解读**（AI-20，D1032，[#774](https://github.com/lingshf/ai-native-erp/pull/774)）：报价页报价列表 FastTab 内容区首行、表格之上新增“✦ AI 解读当前列表 / ✦ Interpret this list”，列表为空时也可用，**只读，只发聚合**。新范围 `tradeQuoteList`，请求无参数，解读公司全部报价：按币种的张数、AI 起草张数、行数、净额 / 税额 / 价税合计，以及有效 / 已过期 / 已转订单的张数与价税合计（状态按营业日判定，有效期最后一天仍有效）；**不含报价号、订单号、客户、日期、行明细与逐张金额**。币种（含本位币）超过 10 种时返回“范围过大”，不截断，不调用 AI。
 - **发票详情的 ✦ AI 解读**（AI-21，D1038、D1039，[#784](https://github.com/lingshf/ai-native-erp/pull/784)）：发票详情对话框标题行、关闭按钮之前新增“✦ AI 解读这张发票 / ✦ Interpret this invoice”，详情读取成功后才出现，**只读，不收付款、不调整发票**。新范围 `tradeInvoice`（`documentId`；未知、他公司与期初导入项返回 404）。AI 只拿到白名单（方向、币种、各日期、现金折扣、未结状态与逾期天数、三单匹配结果、合计与剩余、收付款汇总、五类调整的次数与只计本发票的金额、前 10 行），**不含发票号、往来单位、订单号、产品、科目、税码与任何 id**。面板里按 Esc 只关闭面板；屏宽 ≥ 1180 px 时详情让出面板宽度并排显示。
-- **教学样例目录 24 → 26 行**：新增 FA-11 与 MA-15，都是计算器样例，不占公司，一键生成仍是 3 家公司；“打开”预填计算器（`?sample=FA-11`、`?sample=MA-15`）。
-- **AI 解读范围总数 34 → 38**：新增 `deferredTax`、`jobCosting`（计算器范围）、`tradeQuoteList`、`tradeInvoice`（`grep -c 'kind: z.literal(' packages/core/src/contracts/ai-interpret.ts` 在 `4dadfeed` 上输出 38，RC 时核对）。
+- **长期股权投资（权益法）（FA-12，FAMA-30，D1042、D1044，[#788](https://github.com/lingshf/ai-native-erp/pull/788)）**：侧栏“总账与结账”组新增 `#/equity-method`，排在所得税费用与递延所得税之后。**只在浏览器里计算，不读公司账簿，不生成凭证。**输入初始投资成本、被投资单位可辨认净资产公允价值、持股比例（20.00–50.00）与被投资单位本年净利润、其他综合收益变动、宣告现金股利；结果给出初始计量（负商誉 / 商誉 / 无差额）、账面价值滚动、期末明细、本年损益影响、成本法对照和仅预览的分录；超额亏损以账面价值减至零为限、超出部分备查。样例 FA-12：应享份额 3,600,000.00，负商誉 600,000.00，期末账面价值 4,110,000.00，本年损益影响 1,200,000.00。说明见[总账](docs/user/ledger.md)。
+- **长期股权投资页的 ✦ AI 解读**（#788）：新范围 `equityMethod`，只读；服务端用同一函数重算后再发给 AI，现金股利使账面价值在确认净损益前低于零时返回 `invalid` 且不调用 AI；演示 AI 是脚本输出，不是模型。
+- **教学样例目录 24 → 27 行**：新增 FA-11、MA-15 与 FA-12，都是计算器样例，不占公司，一键生成仍是 3 家公司；“打开”预填计算器（`?sample=FA-11`、`?sample=MA-15`、`?sample=FA-12`）。
+- **AI 解读范围总数 34 → 39**：新增 `deferredTax`、`jobCosting`、`equityMethod`（计算器范围）、`tradeQuoteList`、`tradeInvoice`（`grep -c 'kind: z.literal(' packages/core/src/contracts/ai-interpret.ts` 在 `4dadfeed` 上输出 38（RC 时核对）；FAMA-30 合并后的 main 上输出 39，日期 PR 在 tag 目标上重算）。
 
 ### Changed
 
@@ -45,6 +47,7 @@
 - **截图场景缺口**：v0.34.0 遗留的 MA-14（D1028）与 AI-19 订单列表 ✦（D1030）无截图场景；本版新增的 FA-11、MA-15、AI-20、AI-21 也还没有。这些场景列为本版 Demo 更新项，最终覆盖以 Demo 记录为准。
 - **报价列表按全部报价统计**：AI-20 不随列表筛选变化（请求无参数）；见 #774。
 - **FA-11 的范围**：不含可抵扣亏损结转、合并报表、长期股权投资、租赁与金融工具（D1024 把它们留在“以后再做”）。
+- **FA-12 本版不演示**：FAMA-30 在 RC 之后合并（D1045），v0.35.0 的 Demo 脚本与截图不含 FA-12 场景，只把样例目录断言为 27 行；FA-12 的 Demo 留到 v0.36.0。FA-12 假设有重大影响或共同控制（持股 20 %–50 %，页面不判断）、取得时公允价值等于账面价值、无内部交易与减值、一个会计年度；不含增减资、处置与核算方法转换。
 - **MA-15 的简化**：单一工厂预定分配率，分配基础为直接人工工时；期初无在产品与产成品；多分配或少分配差额全部转入销售成本（按比例分摊不在范围，见[管理会计](docs/user/management-accounting.md)）。
 - **沿用**：R3-CHROME-CLOSE-01（D998）、Trade* “公司不在已加载页”提示、MA-3 样例测试偏慢、storage-admin 1 GiB 上限未测更大账套。
 
@@ -52,9 +55,9 @@
 
 本版**包含不兼容变更**（0.x 阶段 minor 可以，SemVer §4）。
 
-- **`demo-textbook`**：路由枚举新增 `/deferred-tax` 与 `/management/job-costing`，目录由 24 行增至 26 行。按旧路由枚举严格解析响应的客户端会解析失败；假定固定 24 项的调用方（含契约测试）须更新。
-- **`ai-interpret`**：请求联合类型新增四个成员：`deferredTax`（`inputs`）、`jobCosting`（`inputs`）、`tradeQuoteList`（无参数）与 `tradeInvoice`（`documentId`）。既有合法请求与响应形状不变，旧请求不会失效；对请求联合做穷尽匹配的调用方须补上新成员；新请求多余字段返回 400。
-- **包导出**：`@erp/core` 新增 4 个子路径（见上）；新增导出本身不是破坏性变更。
+- **`demo-textbook`**：路由枚举新增 `/deferred-tax`、`/management/job-costing` 与 `/equity-method`，目录由 24 行增至 27 行。按旧路由枚举严格解析响应的客户端会解析失败；假定固定 24 项的调用方（含契约测试）须更新。
+- **`ai-interpret`**：请求联合类型新增五个成员：`deferredTax`（`inputs`）、`jobCosting`（`inputs`）、`equityMethod`（`inputs`）、`tradeQuoteList`（无参数）与 `tradeInvoice`（`documentId`）。既有合法请求与响应形状不变，旧请求不会失效；对请求联合做穷尽匹配的调用方须补上新成员；新请求多余字段返回 400。
+- **包导出**：`@erp/core` 新增 6 个子路径（见上；FAMA-30 增加 `./contracts/equity-method` 与 `./contracts/equity-method-schema`）；新增导出本身不是破坏性变更。
 - **没有数据库迁移，没有依赖变化**，已有账套无需操作。
 
 ### 测量（取自各 PR 正文，发布准备时没有重新测量；不同 base 的数字不可相加）

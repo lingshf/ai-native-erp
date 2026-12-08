@@ -40,7 +40,7 @@ test("walks all 31 scenes in both languages and records every shot", () => {
     assert.equal(result.status, 0, result.stderr + result.stdout);
     const shots = JSON.parse(readFileSync(join(dir, "shots", "capture-log.json"), "utf8")).log.filter((entry) => entry.shot);
     assert.equal(shots.length, 62, "31 scenes x 2 languages");
-    for (const prefix of ["01-catalogue-26-", "26-fa11-", "27-ma15-", "28-ma14-", "29-order-list-", "30-quote-list-", "31-invoice-detail-"])
+    for (const prefix of ["01-catalogue-27-", "26-fa11-", "27-ma15-", "28-ma14-", "29-order-list-", "30-quote-list-", "31-invoice-detail-"])
       assert.equal(shots.filter((entry) => entry.shot.startsWith(prefix)).length, 2, prefix);
   } finally {
     rmSync(dir, { recursive: true, force: true });

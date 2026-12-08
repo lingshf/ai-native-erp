@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 
 const seeded = JSON.parse(readFileSync(process.env.ERP_CAPTURE_FAKE_SEED, "utf8"));
 const invoiceNo = seeded.invoices[0];
-const COUNTS = { catalogue: 26, invoiceOpeners: seeded.invoices.length, lists: 3, other: 2 };
+const COUNTS = { catalogue: 27, invoiceOpeners: seeded.invoices.length, lists: 3, other: 2 };
 
 // One answer that carries every phrase the scenes look for, in both languages, and none of the withheld identifiers.
 const ANSWER = [
