@@ -14,12 +14,13 @@ const SNAPSHOT_STUB = `param([string]$OutFile, [string]$Ports, [string]$StopFile
 $mode = $env:STUB_SNAP
 if ($mode -eq "early") { exit 3 }
 $header = "snapshot\`ttakenAt\`tkind\`tpid\`tppid\`tdepth\`tname\`tcreated\`tcpuSeconds\`texe\`tcwd\`tcmdline\`tport\`tlocalAddress\`tnote"
-if ($mode -eq "lockfirst") {
+if ($mode -eq "tsvdir") { New-Item -ItemType Directory -Path $OutFile | Out-Null }
+elseif ($mode -eq "lockfirst") {
   $fs = [IO.File]::Open($OutFile, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
   $b = [Text.Encoding]::UTF8.GetBytes("$header\`n"); $fs.Write($b, 0, $b.Length); Start-Sleep -Seconds 2; $fs.Dispose()
 }
 elseif ($mode -ne "nofirst") { [IO.File]::WriteAllText($OutFile, "$header\`n") }
-if ($mode -ne "nofirst" -and $mode -ne "headeronly") {
+if ($mode -ne "nofirst" -and $mode -ne "headeronly" -and $mode -ne "tsvdir") {
   $kind = if ($mode -eq "errorrow") { "error" } else { "listen" }
   $row = { param($port) "1\`tnow\`t$kind\`t1\`t\`t\`t\`t\`t\`t\`t\`t\`t$port\`t\`t" }
   [IO.File]::AppendAllText($OutFile, ((& $row 4999) + "\`n" + (& $row 4173) + "\`n"))
@@ -114,6 +115,19 @@ test("a first read that hits the exclusive header write is retried, not fatal", 
     assert.equal(result.status, 0, result.stderr + result.stdout + log);
     assert.match(log, /failed=none/u);
     assert.equal(existsSync(join(out, "browser-dry.log")), true);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a read error other than a sharing violation is not retried and is attributed to the snapshot", () => {
+  const { result, out, root, log } = enter("tsvdir");
+  try {
+    assert.notEqual(result.status, 0, result.stdout + log);
+    assert.match(log, /snapshot first-sample read failed: UnauthorizedAccessException/u);
+    assert.match(log, /failed=snapshot/u);
+    assert.equal(existsSync(join(out, "browser-dry.log")), false);
+    assert.match(readFileSync(join(out, "snapshot-start.exit"), "utf8"), /^exit=1 at=/u);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

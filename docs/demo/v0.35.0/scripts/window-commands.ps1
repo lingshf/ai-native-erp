@@ -43,8 +43,13 @@ function Save-Exit([string]$Step, [int]$Code, [string]$RawLog) {
 function Get-FirstSample([string]$Path, [int[]]$Ports) {
   $result = @{ Ok = $false; Error = $false }
   if (-not (Test-Path -LiteralPath $Path)) { return $result }
-  # gate-snapshot creates the TSV with an exclusive handle while it writes the header; a read in that instant is not a failure, the caller polls again until its deadline.
-  try { $stream = [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite) } catch [IO.IOException] { return $result }
+  # gate-snapshot creates the TSV with an exclusive handle while it writes the header; only that sharing/lock violation (Win32 32/33) is transient and the caller polls again until its deadline. Any other read error is rethrown.
+  try { $stream = [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite) } catch [IO.IOException] {
+    # PowerShell wraps .NET method errors in MethodInvocationException; the Win32 code is on the inner exception.
+    $inner = if ($_.Exception.InnerException) { $_.Exception.InnerException } else { $_.Exception }
+    if (($inner.HResult -band 0xFFFF) -in 32, 33) { return $result }
+    throw
+  }
   try { $text = (New-Object IO.StreamReader($stream, $utf8)).ReadToEnd() } finally { $stream.Dispose() }
   $rows = @($text -split "`n" | Select-Object -Skip 1 | Where-Object { $_.Trim() } | ForEach-Object { $c = $_ -split "`t"; [pscustomobject]@{ Snapshot = $c[0]; Kind = $c[2]; Port = $c[12] } })
   $result.Error = [bool]@($rows | Where-Object { $_.Kind -eq "error" }).Count
@@ -77,7 +82,13 @@ try {
   $tsv = Join-Path $OutDir "snapshot.tsv"
   $deadline = [DateTime]::UtcNow.AddSeconds($SnapshotStartSeconds)
   do {
-    $sample = Get-FirstSample $tsv @($Port, 4173)
+    try { $sample = Get-FirstSample $tsv @($Port, 4173) }
+    catch {
+      Save-Exit "snapshot-start" 1 "snapshot.tsv.log"
+      $e = if ($_.Exception.InnerException) { $_.Exception.InnerException } else { $_.Exception }
+      Write-Log "snapshot first-sample read failed: $($e.GetType().Name) 0x$($e.HResult.ToString('X8')) $($e.Message)" | Out-Null
+      $failed = "snapshot"; exit 1
+    }
     if ($sample.Ok -or $sample.Error -or $snapshot.HasExited) { break }
     Start-Sleep -Milliseconds 500
   } while ([DateTime]::UtcNow -lt $deadline)
