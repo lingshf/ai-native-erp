@@ -5,6 +5,7 @@ import type {
 } from "@erp/core/contracts/costing-posting";
 import type { JobCostingInputs } from "@erp/core/contracts/job-costing";
 import type { DimensionMap } from "@erp/core/domain";
+import type { MasterDataRepository } from "./master-data.ts";
 
 // GL-COST-01 §6: the rows of migration 036, as the cost posting service reads and writes them.
 
@@ -74,4 +75,14 @@ export interface CostingPostingRepository {
   ): Promise<void>;
   /** Whether any company already holds a receipt under this key (the key is unique store-wide). */
   costingReceiptKeyTaken(key: string): Promise<boolean>;
+}
+
+/**
+ * The repository a store transaction hands to cost posting work. Kept out of MasterDataRepository,
+ * like the INV-17 count port (D806), so the narrow cold-start subpaths never reach a contracts module.
+ */
+export type CostingPostingScope = MasterDataRepository & CostingPostingRepository;
+export interface CostingPostingStore {
+  read<T>(work: (repository: CostingPostingScope) => Promise<T>): Promise<T>;
+  write<T>(work: (repository: CostingPostingScope) => Promise<T>): Promise<T>;
 }

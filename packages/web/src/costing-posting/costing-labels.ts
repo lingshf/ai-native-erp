@@ -1,0 +1,96 @@
+import type { Language } from "../ui/labels.ts";
+import { type PageText, pageText } from "../management/page-text.ts";
+import { type CostingKey, costingEn } from "./costing-labels-en.ts";
+
+// GL-COST-01 (D1049): the cost postings page's Chinese text and its text function.
+export const costingZh = {
+  "costing.title": "成本结转过账",
+  "costing.description":
+    "把一次分批法计算过账到总账，生成一张凭证。已过账的运行只能冲销，不能修改。",
+  "costing.teachingTitle": "教学说明",
+  "costing.teaching":
+    "计算器只说明成本去了哪里；过账把它记下来：借记在产品、产成品与销售成本，贷记原材料、直接人工与制造费用。",
+  "costing.list": "过账记录",
+  "costing.none": "还没有成本结转过账。",
+  "costing.new": "新建过账",
+  "costing.loadMore": "加载更多",
+  "costing.back": "返回列表",
+  "costing.column.sourceType": "来源类型",
+  "costing.column.sourceRef": "批次号",
+  "costing.column.period": "期间",
+  "costing.column.accountingDate": "记账日期",
+  "costing.column.journal": "凭证号",
+  "costing.column.status": "状态",
+  "costing.sourceType.jobCosting": "分批法",
+  "costing.status.posted": "已过账",
+  "costing.status.reversed": "已冲销",
+  "costing.block.source": "来源",
+  "costing.block.accounts": "科目",
+  "costing.block.preview": "预览",
+  "costing.sourceRefHint": "1–40 个字符：大写字母、数字与 _ . : -",
+  "costing.role.workInProcess": "在产品",
+  "costing.role.finishedGoods": "产成品",
+  "costing.role.costOfGoodsSold": "销售成本",
+  "costing.role.rawMaterials": "原材料",
+  "costing.role.labour": "直接人工（应付职工薪酬或人工结转科目）",
+  "costing.role.overhead": "制造费用",
+  "costing.chooseAccount": "选择科目",
+  "costing.preview": "预览",
+  "costing.post": "过账",
+  "costing.previewFirst": "请先预览当前输入，再过账。",
+  "costing.lines": "凭证行",
+  "costing.line.role": "角色",
+  "costing.line.account": "科目",
+  "costing.line.debit": "借方",
+  "costing.line.credit": "贷方",
+  "costing.line.origin": "来由",
+  "costing.origin.workInProcess": "在产品 = 仍在生产的批次的成本合计",
+  "costing.origin.finishedGoods": "产成品 = 已完工未售批次的成本合计",
+  "costing.origin.costOfGoodsSold": "销售成本 = 已售批次的成本，加减制造费用差额",
+  "costing.origin.rawMaterials": "原材料 = 各批次领用的直接材料合计",
+  "costing.origin.labour": "直接人工 = 各批次的直接人工合计",
+  "costing.origin.overhead": "制造费用 = 本期实际发生的制造费用，全部结转",
+  "costing.difference.under":
+    "少分配 {amount}：实际制造费用高于已分配数，差额转入销售成本（借方）。",
+  "costing.difference.over": "多分配 {amount}：已分配数高于实际制造费用，差额冲减销售成本。",
+  "costing.difference.zero": "无差额：已分配数等于实际制造费用。",
+  "costing.existing.same": "该批次本期已按相同内容过账，过账将返回原凭证。",
+  "costing.existing.other": "该批次本期已过账且内容不同，请换一个批次号。",
+  "costing.error.account_missing": "本法人没有这个科目。",
+  "costing.error.account_inactive": "该科目已停用。",
+  "costing.error.account_manual": "该科目不允许手工记账。",
+  "costing.error.account_control": "这里不能用控制科目。",
+  "costing.error.account_kind": "该科目的类型不适合这一角色。",
+  "costing.error.account_duplicate": "同一科目不能担任两个角色。",
+  "costing.error.nothing_to_post": "金额全为 0，没有可过账的凭证行。",
+  "costing.error.amount_too_large": "金额超出可记账范围。",
+  "costing.error.currency_scale": "公司币种不是 2 位小数，不能过账。",
+  "costing.error.plan_mismatch":
+    "所选科目的维度规则会追加平衡行，本过账不支持。请换科目或调整维度规则。",
+  "costing.error.already_posted": "该批次本期已过账且内容不同，请换一个批次号。",
+  "costing.error.already_reversed": "该运行已冲销。",
+  "costing.error.stale": "预览后数据已变化，请重新预览后再过账。",
+  "costing.error.id_collision": "标识已被占用，未写入任何数据。",
+  "costing.error.inputs": "分批法输入有误，请按字段旁的提示修改。",
+  "costing.error.period": "该记账日期不在开放的期间内。",
+  "costing.error.format": "请检查批次号与日期。",
+  "costing.detail": "运行 {sourceRef} · {period}",
+  "costing.inputs": "输入",
+  "costing.accounts": "科目",
+  "costing.journals": "关联凭证",
+  "costing.journal.posting": "过账凭证",
+  "costing.journal.reversal": "冲销凭证",
+  "costing.reverse": "冲销",
+  "costing.reversal.title": "冲销批次 {sourceRef}",
+  "costing.reversal.date": "冲销记账日期",
+  "costing.reversal.confirm": "确认冲销",
+  "costing.close": "关闭",
+  "costing.explain": "解读",
+} as const satisfies Record<CostingKey, string>;
+
+export type CostingText = PageText<CostingKey>;
+export type { CostingKey };
+
+/** The page's text function: its own keys, else the shared label. */
+export const costingText = (language: Language): CostingText =>
+  pageText({ zh: costingZh, en: costingEn }, language);

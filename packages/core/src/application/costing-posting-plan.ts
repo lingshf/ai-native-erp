@@ -7,13 +7,13 @@ import type {
 } from "@erp/core/contracts/costing-posting";
 import type { CostingAmountLine } from "./costing-posting-lines.ts";
 import type { JournalPreview, JournalService, JournalTools } from "./journals.ts";
-import type { MasterDataRepository } from "./master-data.ts";
+import type { CostingPostingScope } from "./costing-posting-repository.ts";
 
 // GL-COST-01 §2a, §5: the journal drafts, planned by the unchanged planner under module JOBCOST.
 // Every header field is derived from the command, so a preview and its confirm plan the same draft.
 
 export interface CostingPlanContext {
-  readonly repo: MasterDataRepository;
+  readonly repo: CostingPostingScope;
   readonly journals: JournalService;
   readonly tools: JournalTools;
 }
@@ -91,9 +91,10 @@ export const mismatchInvalid = (reason: CostingPlanMismatch): CostingInvalid => 
   issues: [{ path: "plan", code: "plan_mismatch", reason }],
 });
 
-/** The planned journal's lines with their account's name and kind; oles has one role per line (§2a). */
+/** The planned journal's lines with their account's name and kind; 
+oles has one role per line (§2a). */
 export async function previewLines(
-  repo: MasterDataRepository,
+  repo: CostingPostingScope,
   company: string,
   preview: JournalPreview,
   roles: readonly CostingRole[],

@@ -23,6 +23,7 @@ import {
   aiOriginNames,
   budgetNames,
   companySandboxNames,
+  costingPostingNames,
 } from "../../src/storage/migrations.ts";
 import { legacyFixture } from "./legacy-fixture.mjs";
 import { copyLedgerRows } from "./trade-invoice-list-fixture.ts";
@@ -196,6 +197,7 @@ export const withLatestStorage = (names: readonly string[]): string[] =>
     ...budgetNames,
     ...aiOriginNames,
     ...ageingCacheNames,
+    ...costingPostingNames,
   ].sort();
 
 export const schemaVersion = (filename: string): number =>

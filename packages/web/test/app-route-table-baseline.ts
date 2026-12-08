@@ -143,6 +143,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // GL-COST-01 (D1049): appended after transfer-pricing.
+  [
+    "/costing-postings/*",
+    "/costing-postings",
+    "../src/CostingPostings.tsx",
+    "default",
+    "preferences",
+  ],
   [
     "/bank-reconciliation",
     "/bank-reconciliation",
@@ -267,6 +275,8 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.ledger", "shell.consolidationElimination", "/consolidation-elimination", false],
   // FAMA-32 (D1047): appended after consolidation-elimination.
   ["shell.nav.ledger", "shell.leaseLiability", "/lease-liability", false],
+  // GL-COST-01 (D1049): appended after lease-liability.
+  ["shell.nav.ledger", "shell.costingPostings", "/costing-postings", false],
   ["reports.group", "reports.trial", "/reports/trial", false],
   ["shell.nav.management", "shell.cvp", "/management/cvp", false],
   ["shell.nav.management", "shell.budget", "/management/budget", false],

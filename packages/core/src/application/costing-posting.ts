@@ -8,17 +8,17 @@ import type {
 } from "@erp/core/contracts/costing-posting";
 import { confirmPosting, previewPosting } from "./costing-posting-command.ts";
 import type { CostingPlanContext } from "./costing-posting-plan.ts";
+import type { CostingPostingScope, CostingPostingStore } from "./costing-posting-repository.ts";
 import { confirmReversal, previewReversal } from "./costing-posting-reversal.ts";
 import { costingRunDetail, costingRunsPage } from "./costing-posting-runs.ts";
 import type { JournalService, JournalTools } from "./journals.ts";
-import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 import type { ExecutionLane } from "./use-cases.ts";
 
 export class CostingPostingService {
-  private readonly store: MasterDataStore;
+  private readonly store: CostingPostingStore;
   private readonly journals: JournalService;
   private readonly tools: JournalTools;
-  constructor(store: MasterDataStore, journals: JournalService, tools: JournalTools) {
+  constructor(store: CostingPostingStore, journals: JournalService, tools: JournalTools) {
     this.store = store;
     this.journals = journals;
     this.tools = tools;
@@ -44,7 +44,7 @@ export class CostingPostingService {
     return this.store.write((repo) => confirmReversal(this.context(repo), company, runId, request));
   }
 
-  private context(repo: MasterDataRepository): CostingPlanContext {
+  private context(repo: CostingPostingScope): CostingPlanContext {
     return { repo, journals: this.journals, tools: this.tools };
   }
 }

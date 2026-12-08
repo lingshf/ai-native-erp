@@ -10,7 +10,7 @@ import { jobCostingFigures } from "@erp/core/contracts/job-costing";
 import { checkedShape } from "./costing-posting-command.ts";
 import { requiredCostingCompany } from "./costing-posting-evaluate.ts";
 import type { CostingPostingStoredRun, CostingRunsAfter } from "./costing-posting-repository.ts";
-import type { MasterDataRepository } from "./master-data.ts";
+import type { CostingPostingScope } from "./costing-posting-repository.ts";
 
 // GL-COST-01 §5: the run list, newest accounting date first, then run id descending. The cursor
 // names the last row shown, so runs on one day page through without gaps or repeats.
@@ -53,7 +53,7 @@ function runSummary(run: CostingPostingStoredRun): CostingPostingRunSummary {
 }
 
 export async function costingRunsPage(
-  repo: MasterDataRepository,
+  repo: CostingPostingScope,
   company: string,
   cursor: string | undefined,
 ): Promise<CostingPostingRunPage> {
@@ -67,7 +67,7 @@ export async function costingRunsPage(
 }
 
 export async function costingRunDetail(
-  repo: MasterDataRepository,
+  repo: CostingPostingScope,
   company: string,
   runId: string,
 ): Promise<CostingPostingRunDetail> {

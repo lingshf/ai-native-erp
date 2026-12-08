@@ -546,5 +546,7 @@
   "packages/infra/test/http/costing-posting.test.ts": 15000,
   "packages/infra/test/scenarios/ma15-job-costing-posting.test.ts": 2000,
   "packages/infra/test/http/ai-interpret-costing-posting.test.ts": 3000,
-  "packages/infra/test/demo-ai-costing-posting.test.ts": 200
+  "packages/infra/test/demo-ai-costing-posting.test.ts": 200,
+  "packages/web/test/costing-posting-lines.test.tsx": 300,
+  "packages/infra/test/http/costing-posting-gui.slow.test.ts": 9000
 }

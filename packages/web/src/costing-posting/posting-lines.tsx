@@ -1,0 +1,84 @@
+import type { CostingRole } from "@erp/core/contracts/costing-posting";
+import type { JobCostingFigures } from "@erp/core/contracts/job-costing";
+import { decimalText } from "../management/page-text.ts";
+import type { Language } from "../ui/labels.ts";
+import type { CostingText } from "./costing-labels.ts";
+import "./costing-posting.css";
+
+export interface ShownLine {
+  readonly role: CostingRole;
+  readonly account: string;
+  readonly name?: string | undefined;
+  readonly debit: string;
+  readonly credit: string;
+}
+type Shown = { language: Language; t: CostingText };
+type Difference = Pick<JobCostingFigures, "overheadDifference" | "differenceEffect">;
+
+/** Under line 3: how the under- or over-applied overhead reaches cost of goods sold (§1, AC11). */
+function DifferenceNote({ figures, language, t }: Shown & { figures: Difference }) {
+  const amount = decimalText(figures.overheadDifference.replace(/^-/u, ""), language);
+  return (
+    <small className="costing-difference">
+      {t(`costing.difference.${figures.differenceEffect}`, { amount })}
+    </small>
+  );
+}
+
+/** The journal lines in §2's order: role, account (code and name), debit, credit; teaching adds each line's origin. */
+export function PostingLines({
+  lines,
+  figures,
+  teaching,
+  caption,
+  language,
+  t,
+}: Shown & {
+  lines: readonly ShownLine[];
+  figures: Difference;
+  teaching: boolean;
+  caption: string;
+}) {
+  const amount = (value: string) => (value === "0.00" ? "" : decimalText(value, language));
+  return (
+    <div className="grid-wrap">
+      <table className="grid costing-lines">
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t("costing.line.role")}</th>
+            <th scope="col">{t("costing.line.account")}</th>
+            <th scope="col" className="num">
+              {t("costing.line.debit")}
+            </th>
+            <th scope="col" className="num">
+              {t("costing.line.credit")}
+            </th>
+            {teaching && <th scope="col">{t("costing.line.origin")}</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map((line) => (
+            <tr key={line.role}>
+              <th scope="row">{t(`costing.role.${line.role}`)}</th>
+              <td>{line.name ? `${line.account} · ${line.name}` : line.account}</td>
+              <td className="num">{amount(line.debit)}</td>
+              <td className="num">{amount(line.credit)}</td>
+              {teaching && (
+                <td>
+                  {t(`costing.origin.${line.role}`)}
+                  {line.role === "costOfGoodsSold" && (
+                    <>
+                      <br />
+                      <DifferenceNote figures={figures} language={language} t={t} />
+                    </>
+                  )}
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
