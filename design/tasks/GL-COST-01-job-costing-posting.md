@@ -153,10 +153,15 @@ S49 D1040 把分批法的账簿接入从“以后再做”中提出。分步法�
   - 规范化输入：金额去掉前导零与末尾零、补到两位小数；件数为整数文本；批次顺序保持；键按固定顺序。
 - **规划标识**（确定性派生，跨请求稳定）：`JournalService` 的规划指纹（`journals.ts` 第 231–246 行）原样哈希草稿表头，其中含 `draft.id` 与 `sourceRef`；第 330 行又把 `draft.id` 用作首张凭证的 id。若像 FX 那样每次请求用 `tools.id()` 生成新值，同一输入的预览与确认指纹必然不同，会误报 `stale`。本项规定：
   - 所有标识都由服务端从命令标识派生，不用 `tools.id()`，也不接受客户端回传：
-    - `runId = uuid8(hash("costing-run-id-v1", company, commandKey))`；
-    - 过账草稿 `draft.id = uuid8(hash("costing-journal-id-v1", company, commandKey, "posting"))`，`sourceRef = JOBCOST:<runId>:posting`；
-    - 冲销草稿 `draft.id = uuid8(hash("costing-journal-id-v1", company, reversalKey, "reversal"))`，`sourceRef = JOBCOST:<runId>:reversal`。
-  - `uuid8` 取哈希前 32 个十六进制字符，排成 8-4-4-4-12，置版本位 8 与 RFC 9562 变体位，与既有 UUID 形状的凭证 id 兼容。
+    - `runId = v4shape(hash("costing-run-id-v1", company, commandKey))`；
+    - 过账草稿 `draft.id = v4shape(hash("costing-journal-id-v1", company, commandKey, "posting"))`，`sourceRef = JOBCOST:<runId>:posting`；
+    - 冲销草稿 `draft.id = v4shape(hash("costing-journal-id-v1", company, reversalKey, "reversal"))`，`sourceRef = JOBCOST:<runId>:reversal`；
+    - `JournalService.commit` 的回执键 `key = v4shape(hash("costing-receipt-key-v1", company, commandKey 或 reversalKey, role))`。`receipts.idempotency_key` 全库唯一（004 迁移 `receipts_idempotency`），所以必须含公司与角色，不能直接用 64 位的 `commandKey`。
+  - `v4shape` 必须满足真实合同：凭证草稿校验 `checkedJournalDraft`（`domain/journals.ts` 第 162 行）只接受 `^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`；凭证 HTTP 合同 `contracts/journals.ts` 第 4 行、报表 `entryId` 等都用 `z.uuidv4()`。因此：
+    - 取哈希前 32 个小写十六进制字符，排成 8-4-4-4-12；
+    - 第 13 个字符置为 `4`；第 17 个字符取 `8 + (原值 mod 4)`，即落在 `8`、`9`、`a`、`b`；
+    - 结果是“形状为 v4、内容由名称派生”的 id，可通过上述正则与 `z.uuidv4()`。
+  - 单张凭证：`journals.ts` 第 330 行只有首张凭证用 `draft.id`，后续凭证用 `tools.id()`；本项由 §2a 保证恰为一张凭证，所以凭证 id 全部确定。
   - 草稿其余表头也固定：`revision = 0`；`memo` 按 §2；`headerDimensions` 为空；`date` 取请求的记账日期。
   - 这样同一请求在预览与确认时得到逐字节相同的草稿，规划指纹只随账簿状态（科目版本、期间、配置戳、目录、更正链）变化。
   - 不采用“预览生成、确认回传”：那会让客户端可伪造凭证 id。也不采用“改指纹排除易变字段”：那要改 `journals.ts`，越出“不改规划器”的边界。
@@ -283,6 +288,8 @@ CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accoun
   - **丢响应重试**：首次过账提交后不读响应，然后关闭该期间、停用其中一个科目，再用同一请求（含旧指纹）重试，仍为 200 同一 runId 与 journalId，且没有新增凭证；
   - 不同请求（改一个金额或换一个科目）同键：409 `already_posted`；
   - **同输入不误报 stale**：同一请求预览两次，两次 `fingerprint` 相等；再用第二次的指纹确认，201，返回的 runId 与 journalId 等于按 §5 公式从 `commandKey` 派生的值；冲销同样做两次预览加一次确认；
+  - **派生 id 符合既有合同**：过账与冲销的 journalId 都匹配 `domain/journals.ts` 第 162 行的正则并通过 `z.uuidv4()`；用既有凭证详情接口 `GET .../journals/:id` 读出两张凭证，200，`module = "JOBCOST"`，`sourceRef` 分别为 `JOBCOST:<runId>:posting` 与 `:reversal`；报表明细的 `entryId` 链接可读；
+  - 两家公司提交逐字节相同的请求，各自 201，runId、journalId 与回执键都不同；
   - 真正的 stale：无历史时，预览后修改某科目（版本变化）再确认，409 `stale`；
   - 冲销同请求重试：200 同一冲销凭证；在冲销后关闭冲销期间再重试，仍为 200；换记账日期再冲销：409 `already_reversed`；
   - 冲销后 `journalChain(过账凭证)` 恰有一条更正边，指向冲销凭证，直接断言仓储返回值；
@@ -358,7 +365,7 @@ CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accoun
 | AC2 | §3 科目校验：六类错误码各有用例，控制科目（含 1310 型）与 `manualAllowed = false` 被拒；§2a 平衡行返回 `plan_mismatch`，预览与确认都拒绝；规则派生维度写入快照且与凭证逐行相等 | 核心单测与 HTTP 测试；`grep -n "account_manual\|account_control\|account_kind\|account_duplicate\|plan_mismatch" core/test/costing-posting.test.ts infra/test/http/costing-posting.test.ts` |
 | AC3 | adapter `JOBCOST: []` 已登记，凭证 `module = "JOBCOST"`，`sourceRef` 形如 `JOBCOST:<runId>:posting` / `:reversal` | `grep -n "JOBCOST" core/src/application/posting-adapters.ts`；HTTP 测试断言 |
 | AC4 | 036 迁移 (a)–(e) 五项测试通过；036 文件头有回滚说明 | `infra/test/costing-posting-migration.test.ts`；`grep -n "restore" infra/migrations/sqlite/036-costing-postings.sql` |
-| AC5 | 幂等：先读已提交事实再核指纹。同请求重试（含丢响应后期间关闭、科目停用）返回同一 runId 且不新增凭证；不同请求返回 409 `already_posted`；同一输入两次预览指纹相等，且确认不误报 `stale`（runId 与凭证 id 由命令标识确定性派生，不用 `tools.id()`）；无历史时的陈旧指纹返回 409 `stale`；同日 51 条运行复合游标翻页不漏不重 | HTTP 测试 |
+| AC5 | 幂等：先读已提交事实再核指纹。同请求重试（含丢响应后期间关闭、科目停用）返回同一 runId 且不新增凭证；不同请求返回 409 `already_posted`；同一输入两次预览指纹相等，且确认不误报 `stale`（runId、凭证 id 与回执键由公司加命令标识确定性派生为 v4 形 id，不用 `tools.id()`；既有凭证详情接口可读出两张凭证；两家公司相同请求不冲突）；无历史时的陈旧指纹返回 409 `stale`；同日 51 条运行复合游标翻页不漏不重 | HTTP 测试 |
 | AC6 | 冲销经 `JournalService.commit` 写入，`journalChain(过账凭证)` 恰含一条指向冲销凭证的更正边；关联表追加 `reversal` 行，运行与原关联不变；同请求重试返回原冲销凭证，不同请求返回 409 `already_reversed` | HTTP 测试与场景测试 |
 | AC7 | 场景测试：运行行快照按科目 = 总账发生额；冲销后净额为 0 | `infra/test/scenarios/ma15-job-costing-posting.test.ts` |
 | AC8 | ✦ `costingPosting`：上下文顶层键、`amounts` 键与每行键分别与 §7 精确键集全等，不含科目代码 / 名称、`reportGroup`、维度、公司、批次号、运行与凭证 id、逐批明细；`invalid` 不调用模型；演示回答三态 × 中英 × 教学开关 | 解读范围单测对三层键集做全等断言（`toEqual` 键数组，不用 `toMatchObject`）；`grep -n "costingPosting" core/src/contracts/ai-interpret.ts` |
