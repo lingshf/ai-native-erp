@@ -1,7 +1,7 @@
 import { businessDay, minorDecimal } from "@erp/core/domain";
 import type { MasterDataRepository } from "../master-data.ts";
 import { required } from "../trade-item-detail.ts";
-import type { TradeQuoteListSummaryRow } from "../trade-quotes.ts";
+import type { TradeQuoteListSummaryRow } from "../trade-quote-list-summary.ts";
 import type { AiInterpretRequest, InterpretClock } from "./index.ts";
 import { currencyScales } from "./trade-invoice-list.ts";
 
