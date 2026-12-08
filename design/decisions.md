@@ -1069,3 +1069,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1037 | 表 | SPLIT-INVD-01（#781）打包例外（TL 批准，已在 #781 正文与评审中引用）：条件为最终候选 head… | [design/tasks/S48.md:77](tasks/S48.md) |
 | D1038 | 表 | AI-21 发票详情 ✦ 解读设计：范围 `{ kind: "tradeInvoice", documentId }`，… | [design/tasks/AI-21-trade-invoice-interpret.md:136](tasks/AI-21-trade-invoice-interpret.md) |
 | D1039 | 表 | AI-21（#784）偏离任务书四项，TL 裁定全部接受：① `use-invoice-detail-dialog.ts`… | [design/tasks/S48.md:78](tasks/S48.md) |
+| D1040 | 表 | S49 有序候选 Backlog（PO 起草，待 TL 确认）：⓪ FAMA-30 FA-12 长期股权投资（权益法计算… | [design/tasks/S49.md:78](tasks/S49.md) |
+| D1041 | 表 | S49 人员、并行与首屏：开发同时在岗最多 3 人，分甲（FA 共享面，⓪ → ② → ③）、乙（迁移，①）、丙（② 或… | [design/tasks/S49.md:79](tasks/S49.md) |
+| D1042 | 表 | FAMA-30 FA-12 长期股权投资（权益法）设计：新页面 `/equity-method`（“总账与结账”组、递延… | [design/tasks/FAMA-30-equity-method.md:247](tasks/FAMA-30-equity-method.md) |
+| D1043 | 表 | GL-COST-01 设计方向（任务书据此展开，细节在任务书另定）：① 只接分批法，输入沿用 MA-15 的字段规则与 … | [design/tasks/S49.md:80](tasks/S49.md) |
