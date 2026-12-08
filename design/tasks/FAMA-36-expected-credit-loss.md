@@ -260,8 +260,8 @@ git grep -n -F -e "thirty-three samples" -e "toHaveLength(33)" -e "1 + 33" -e "9
 
 | 项 | 预算 |
 | --- | --- |
-| 首屏 | 单项 ≤ +120 B；绝对上限 154,700 B，不调高（D1058 ③）；超出即停下报 TL |
-| 受影响路由 | 新路由 `src/financial-instruments/ExpectedCreditLoss.tsx` 合计 ≤ 20,480 B；公司页 ≤ +128 B。FIN-1 纯函数若因复用被抽成共享 chunk，`/debt-investment` 等旧路由按 D1063（每路由 ≤ +500 B，源码 diff 只改 import 路径），附 raw / gzip 拆分；其余路由 ±0 |
+| 首屏 | 单项 ≤ +120 B；按 TL 专项例外 D1075 放宽为 ≤ +130 B；绝对上限 154,700 B，不调高（D1058 ③）；超出即停下报 TL |
+| 受影响路由 | 新路由 `src/financial-instruments/ExpectedCreditLoss.tsx` 合计 ≤ 20,480 B，按 D1075 放宽为 ≤ 21,300 B；公司页 ≤ +128 B。FIN-1 纯函数若因复用被抽成共享 chunk，`/debt-investment` 等旧路由按 D1063（每路由 ≤ +500 B，源码 diff 只改 import 路径），附 raw / gzip 拆分；其余路由 ±0 |
 | 共用解读面板与 `_interpret-button.js` | 面板 ≤ +450 B（只追加文案，D1052）；`_interpret-button.js` ±0 |
 
 - 首屏只新增四样：懒加载注册、导航数据、路由表各一项，`ui/labels.ts` 中英各一条导航文案。FAMA-35 实测这四样合计 +108 B。
