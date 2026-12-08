@@ -9,7 +9,7 @@
 1. **发布候选（RC）**：开一个发布 PR，只改文档与发布文件（CHANGELOG、`docs/user`、`docs/flows`、`docs/demo`、`docs/release`）。走评审与 CI。
 2. **Demo**：按 [Demo 模板](../demo/TEMPLATE.md)写脚本并实跑。
 3. **Sprint 评审**、**回顾**：存为 `docs/release/vX.Y.Z-sprint-review.md`、`vX.Y.Z-retrospective.md`。
-4. **tag 与 Release**：发布 PR 合并、main 的 Full 为绿之后，经协调者授权，在**该 PR 的 squash 提交**上打 annotated tag `vX.Y.Z`（D21），再发布 GitHub Release（正文取 release notes，去掉“草稿”字样，相对链接改写为 tag 链接）。
+4. **tag 与 Release**：发布 PR 合并、main 的 Full 为绿之后，经协调者授权，在**该 PR 的 squash 提交**上打 annotated tag `vX.Y.Z`（D21），再发布 GitHub Release（正文取 release notes，去掉“草稿”字样，相对链接改写为 tag 链接）。**tag 目标在 Demo 计划中预先二选一**（[D1022](../../design/tasks/S46.md#决定) ③，自 v0.34.0 起）：甲，Demo 窗口 SHA 与拟发布提交之间的产品输入无差异，按 D21 打在最后一个文档 / 证据 PR 的 squash 提交；乙，有差异，打在窗口 SHA（D1020 先例）。开窗后只按事实套用，不再裁定；核对命令见检查清单“tag 目标按产品代码核对”。
 5. 不自行合并、打 tag、开 auto-merge。文档与代码不一致时以代码和测试为准，报告差异，不改代码迁就文档。
 
 ## 断言需有来源
@@ -127,7 +127,7 @@
 - [ ] **行为描述有出处**：发布说明与 Demo README 的“用户可见变化 / 兼容性”每一条行为描述，都附 `file:line` 或用例名；写不出出处的删掉或改成“未验证”。（S9 回顾行动项 6）
 - [ ] **范围词逐项枚举**：“全部”“各”“无”“不存在”“硬阻断”等范围词，逐项列出所覆盖的页面或情形，并逐项对照代码；有例外的单列。示例：#182 合并时，“待重试”按页面写的硬拦截只有结算、调整、期间准入三处，发票页的“待重试”不是硬拦截（询问确认后可离开）。（S9 回顾行动项 6）
 
-- [ ] **tag 目标按产品代码核对**（D335 / D398）：日期 PR 写明 tag 目标时，附 `git diff --stat <产品基线> <目标> -- packages` 的输出；为空才可以打在 Demo / 日期 PR 的 squash 提交上，否则选“基线之后、新产品提交之前”的最后一个提交（v0.11.0 的 `024b7fa`），并写明哪些提交因此不在 tag 内。统计固定比较两个具体 SHA，不用会变动的 `origin/main`。（v0.11.0 的 D398）
+- [ ] **tag 目标按产品代码核对**（D335 / D398）：日期 PR 写明 tag 目标时，附 `git diff --stat <产品基线> <目标> -- packages` 的输出；为空才可以打在 Demo / 日期 PR 的 squash 提交上，否则选“基线之后、新产品提交之前”的最后一个提交（v0.11.0 的 `024b7fa`），并写明哪些提交因此不在 tag 内。统计固定比较两个具体 SHA，不用会变动的 `origin/main`。（v0.11.0 的 D398）自 v0.34.0 起（D1022 ③）：Demo 计划须预先写明上面“顺序”第 4 步的甲 / 乙两种情形；比较对象改为 Demo 窗口 SHA 与拟发布提交，范围含包外产品输入：`git diff --stat <窗口 SHA> <拟发布提交> -- packages package.json package-lock.json tsconfig.json tsconfig.base.json`；日期 PR 正文写定最终候选 SHA（40 位）与该命令输出，tag 只打在该 SHA；main 之后前进时重跑核对，不改规则。
 - [ ] **正文与运行记录一致**（S11 回顾行动 6）：RC / Demo 每次请求评审前，对照 `run-through.md` 检查正文中“未运行 / 待 / TODO / 尚未做”等字样与每次运行的结论，PR 正文中的“已通过 / 已实跑”状态、日志文件名、SHA、行数、哈希、退出码逐条与已提交的日志核对；之后补做的运行，在同一次推送里更新正文和 `run-through.md`。新写的步骤块按 S10 行动 2 逐个 cmdlet 加 `-ErrorAction Stop`。正文改动用 `gh pr edit --body-file`，并写明核对时间。
 
 - [ ] **RC 的体积与耗时数字取自来源 PR 的表**（S15 回顾行动 6）：RC 里每个体积、耗时数字，逐个摘自来源 PR 正文或评论中的表行，原样引用，不改写、不换算、不把不同测量相加；同一处写明测量对象、方法与来源（链接到评论或文件行）。核对结果列入 PR 正文。
