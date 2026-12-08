@@ -929,7 +929,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D897 | 表 | PERF-AGE-2 按方向 A 实现（TL 确认，不加迁移）：① 合计、账龄与首页的聚合形状在读一次屏障（`once`… | [design/tasks/S38.md:63](tasks/S38.md) |
 | D898 | 表 | AI-12 打包一次性例外（TL 批准方案 A）：bundle-measure run 47394185770（base… | [design/tasks/S38.md:64](tasks/S38.md) |
 | D899 | 表 | FX-14 打包例外（TL 批准）：bundle-measure run 47397365678（base 797db5… | [design/tasks/S38.md:65](tasks/S38.md) |
-| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:66](tasks/S38.md)；[design/tasks/AI-NATIVE-epic.md:617](tasks/AI-NATIVE-epic.md)；[design/tasks/TEMPLATE.md:104](tasks/TEMPLATE.md) |
+| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:66](tasks/S38.md)；[design/tasks/AI-NATIVE-epic.md:617](tasks/AI-NATIVE-epic.md)；[design/tasks/FAMA-36-expected-credit-loss.md:209](tasks/FAMA-36-expected-credit-loss.md) 等 4 处 |
 | D901 | 表 | S39 目标、顺序与范围：① 教学样例缺口优先，从 FAMA §1 “以后再做”中选不需用户决定、不加迁移、能用现有数据… | [design/tasks/S39.md:94](tasks/S39.md) |
 | D902 | 表 | FAMA-11 间接法：① 不加迁移、不加“非现金”标记，由科目现有现金流量类别推出，规则唯一 | [design/tasks/S39.md:95](tasks/S39.md) |
 | D903 | 表 | FAMA-12 弹性预算与制造费用差异：① 浏览器内纯计算（BigInt），无计算端点、不生成凭证——与本量利不同（本量… | [design/tasks/S39.md:96](tasks/S39.md) |
@@ -1098,3 +1098,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1066 | 表 | REFAC-47 首屏瘦身设计：<br>① `trpt`、`dim` 两个词典除侧栏与其他路由用到的五个键外，移到路由本… | [design/tasks/REFAC-47-first-screen-label-split.md:130](tasks/REFAC-47-first-screen-label-split.md) |
 | D1067 | 表 | AI-22 成本结转运行详情 ✦ 设计：<br>① 新范围 `{ kind: "costingRun", runId }`… | [design/tasks/AI-22-costing-run-interpret.md:153](tasks/AI-22-costing-run-interpret.md) |
 | D1068 | 表 | FAMA-35 / FIN-3 设计：<br>① 新页面 `/fair-value-investment`、样例 FA-… | [design/tasks/FAMA-35-fair-value-investment.md:281](tasks/FAMA-35-fair-value-investment.md) |
+| D1069 | 表 | S53 范围、顺序与人员：<br>① 三项三线：甲 FAMA-36（FIN-4，FA-18，`/expected-cre`… | [design/tasks/S53.md:93](tasks/S53.md) |
+| D1070 | 表 | FAMA-36 / FIN-4 设计：<br>① 新页面 `/expected-credit-loss`、样例 FA-1… | [design/tasks/FAMA-36-expected-credit-loss.md:298](tasks/FAMA-36-expected-credit-loss.md) |
+| D1071 | 表 | FLAKE-19 设计：<br>① 菜单进入的地址不带 `month`，挂载请求不可能含 2026-01，故不以“挂载请… | [design/tasks/FLAKE-19-trade-report-open-items-wait.md:69](tasks/FLAKE-19-trade-report-open-items-wait.md) |
+| D1072 | 表 | AI-23 核销预览 ✦ 设计：<br>① 新范围 `{ kind: "tradeSettlement", comman`… | [design/tasks/AI-23-trade-settlement-interpret.md:152](tasks/AI-23-trade-settlement-interpret.md) |
+| D1073 | 表 | AI-23 共享解读按钮的包体例外（TL 裁定，D1036 ④ 例外）：<br>① AI-23 对共享 `_interp`… | [design/tasks/S53.md:94](tasks/S53.md) |
