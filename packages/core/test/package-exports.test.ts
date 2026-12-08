@@ -53,6 +53,7 @@ const domainContracts = [
   "product-mix",
   "profit-appropriation",
   "investment-center",
+  "transfer-pricing",
   "insights",
   "period-close",
   "close-checklist",

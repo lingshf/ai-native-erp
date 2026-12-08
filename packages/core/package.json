@@ -50,6 +50,7 @@
     "./contracts/product-mix": "./src/contracts/product-mix.ts",
     "./contracts/profit-appropriation": "./src/contracts/profit-appropriation.ts",
     "./contracts/investment-center": "./src/contracts/investment-center.ts",
+    "./contracts/transfer-pricing": "./src/contracts/transfer-pricing.ts",
     "./contracts/insights": "./src/contracts/insights.ts",
     "./contracts/period-close": "./src/contracts/period-close.ts",
     "./contracts/close-checklist": "./src/contracts/close-checklist.ts",

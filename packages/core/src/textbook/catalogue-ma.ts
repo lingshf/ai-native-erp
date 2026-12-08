@@ -6,6 +6,7 @@ import { ma10Figures } from "./figures-ma10.ts";
 import { ma11Figures } from "./figures-ma11.ts";
 import { ma12Figures } from "./figures-ma12.ts";
 import { ma13Figures } from "./figures-ma13.ts";
+import { ma14Figures } from "./figures-ma14.ts";
 import {
   ma1Figures,
   ma2Figures,
@@ -30,6 +31,7 @@ import { ma10MakeOrBuy as ma10 } from "./ma10-make-or-buy.ts";
 import { ma11KeepOrDrop as ma11 } from "./ma11-keep-or-drop.ts";
 import { ma12ProductMix as ma12 } from "./ma12-product-mix.ts";
 import { ma13InvestmentCenter as ma13 } from "./ma13-investment-center.ts";
+import { ma14TransferPricing as ma14 } from "./ma14-transfer-pricing.ts";
 
 /** The MA samples, in id order. */
 export const managementEntries: readonly TextbookCatalogueEntry[] = [
@@ -86,5 +88,11 @@ export const managementEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/management/investment-center",
     figures: ma13Figures(ma13),
+  },
+  {
+    ...about(ma14),
+    ...calculator,
+    route: "/management/transfer-pricing",
+    figures: ma14Figures(ma14),
   },
 ];

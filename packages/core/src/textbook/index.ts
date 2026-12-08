@@ -144,3 +144,12 @@ export type {
   InvestmentCenterScenario,
 } from "./investment-center-types.ts";
 export { ma13Figures } from "./figures-ma13.ts";
+export { ma14Contrasts, ma14TransferPricing } from "./ma14-transfer-pricing.ts";
+export type {
+  TransferMethodExpectation,
+  TransferPricingContrast,
+  TransferPricingExpectation,
+  TransferPricingSampleInputs,
+  TransferPricingScenario,
+} from "./transfer-pricing-types.ts";
+export { ma14Figures } from "./figures-ma14.ts";

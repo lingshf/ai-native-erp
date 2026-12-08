@@ -21,6 +21,7 @@ import { demoKeepOrDrop } from "./demo-ai-keep-or-drop.ts";
 import { demoProductMix } from "./demo-ai-product-mix.ts";
 import { demoProfitAppropriation } from "./demo-ai-profit-appropriation.ts";
 import { demoInvestmentCenter } from "./demo-ai-investment-center.ts";
+import { demoTransferPricing } from "./demo-ai-transfer-pricing.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
 import { demoSegment } from "./demo-ai-segment.ts";
@@ -86,6 +87,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "productMix") return demoProductMix(context);
   if (context.scope === "profitAppropriation") return demoProfitAppropriation(context);
   if (context.scope === "investmentCenter") return demoInvestmentCenter(context);
+  if (context.scope === "transferPricing") return demoTransferPricing(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (
     (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoInsight
