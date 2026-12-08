@@ -120,7 +120,7 @@ MA-13 讲了投资中心的考核口径会让经理拒绝对公司有利的项�
   | 4 | 加成率 10.00 % | 38.00 / 50.00 / 44.00 / +120,000.00 | 同样例 | 46.20：+82,000.00 / +38,000.00 / 是 | 同样例 | 否 |
   | 5 | 变动成本 55.00，剩余产能 0 | 55.00 / 50.00 / —（无区间）/ −50,000.00 | −50,000.00 / 0.00 / 否（卖方拒绝） | 83.75：+287,500.00 / −337,500.00 / 否 | `null` | 否 |
 
-  - 用例 2：最低价与最高价相等，区间只有一个点；三方利润都为 0，页面写“不变”，不写“增加”。成本加成不转移，但公司整体为 0，不算冲突。
+  - 用例 2：最低价与最高价相等，区间只有一个点；市价与协商价下卖方、买方与公司整体都为 0，页面写“不变”，不写“增加”。成本加成 52.50 下卖方 +25,000.00、买方 −25,000.00、公司整体 0.00，买方拒绝、不转移，但公司整体为 0，不算冲突。
   - 用例 3、5：无区间，公司整体为负；没有口径转移，不算冲突；协商价整项为 `null`，页面写“没有双方都能接受的价格”。用例 5 中 MP < VC，单位机会成本为 0（不是负数）。
   6. **精度（三分之一）**：数量 3，剩余产能 2，其余同样例。让出外销 1 件，单位机会成本精确 20/3，最低价精确 110/3，展示 36.67；协商价精确 130/3，展示 43.33；公司整体精确 40.00。协商价下卖方、买方各精确 20.00。若用展示的 43.33 × 3 = 129.99 算，会得到 19.99，单元测试断言精确值，页面不得用展示单价乘数量。成本加成 52.50：卖方 +47.50，买方 −7.50，不转移，冲突。
   7. **舍入掩盖差异，买方略减**：数量 1，剩余产能 1，市价 50.00，变动成本 30.00，固定成本 10.00，加成率 25.01 %，外购价 50.00。成本加成价精确 50.004，展示 50.00；买方利润精确 −0.004，展示 “0.00”（不带负号），`effect` 为 `"loss"`，**拒绝**；卖方精确 20.004，展示 20.00。公司整体 +20.00，成本加成不转移 → **冲突**。市价 50.00：卖方 +20.00，买方 0.00（`"zero"`，相等接受），转移。协商价 40.00：+10.00 / +10.00。
@@ -205,15 +205,15 @@ MA-13 讲了投资中心的考核口径会让经理拒绝对公司有利的项�
 
 | 编号 | 验收 | 证据类型 | 平台 | 来源 |
 | --- | --- | --- | --- | --- |
-| 1 | MA-14 手算常数（公开层 `calculateTransferPricing` 的 2 位字符串、`effect` 与决定）：样例三种口径每格与区间；对照用例 1–5 每个键（含用例 2 区间为一点、三方为 0 不冲突，用例 3、5 `negotiated` 为 `null`，用例 5 机会成本为 0）；精确层 `transferPricingExact`：每个用例、每种口径 sellerGain + buyerGain 与 companyGain 分数相等；“companyGain < 0 且转移”在全部用例与边界组合中不出现 | 单元测试 + 场景测试 | Linux CI | 新增 `core/test/application/transfer-pricing.test.ts`、`infra/test/scenarios/textbook/ma14-transfer-pricing.test.ts` |
+| 1 | MA-14 手算常数（公开层 `calculateTransferPricing` 的 2 位字符串、`effect` 与决定）：样例三种口径每格与区间；对照用例 1–5 每个键（含用例 2 区间为一点、市价与协商价三方为 0、成本加成卖 +25,000.00 / 买 −25,000.00 / 公司 0.00 且不冲突，用例 3、5 `negotiated` 为 `null`，用例 5 机会成本为 0）；精确层 `transferPricingExact`：每个用例、每种口径 sellerGain + buyerGain 与 companyGain 分数相等；“companyGain < 0 且转移”在全部用例与边界组合中不出现 | 单元测试 + 场景测试 | Linux CI | 新增 `core/test/application/transfer-pricing.test.ts`、`infra/test/scenarios/textbook/ma14-transfer-pricing.test.ts` |
 | 2 | 精度与边界（精确层断言分数，公开层断言 2 位字符串与 `effect`，分别写）：<br>• 用例 6：精确层最低价 110/3、协商价 130/3、协商价下卖方与买方各 20；公开层 36.67、43.33、20.00 / 20.00；<br>• 用例 7：精确层买方 −1/250；公开层 “0.00”（无负号）、`effect` 为 `"loss"`、拒绝、冲突；<br>• 用例 7b：精确层 +1/250；公开层 “0.00”、`effect` 为 `"gain"`、接受；<br>• 用例 8：精确层 15.015、−0.015、2.495 且恒等式成立；公开层 15.02、−0.02、2.50，两方公开值之和比公开的公司整体多 0.01；<br>• 全部字段取上限不溢出、不丢精度；<br>• 字段边界 N / N+1 三层 | 单元测试 | Linux CI | 同 1 |
-| 3 | 页面：<br>• 深链 `?sample=MA-14` 预填，显示区间（最低价、最高价、公司整体）与三种口径对照表（转移价、卖方、买方、决定）；<br>• 决定用文字加图标（接受 / 拒绝 / 转移 / 目标不一致），不只靠颜色；<br>• 样例与用例 3、6、7、7b、8 的每格等于 AC1、AC2 公开层的同一组手算值（组件测试逐格断言，不经 HTTP）；<br>• 措辞按“可读性”的判据：样例市价行买方写“不变”且不含“增加”；用例 7 成本加成行不出现 “50.00 > 50.00”，而写“按未舍入值高于”；用例 7b 写“按未舍入值略增”且不含“不变”；用例 2 三方写“不变”；用例 3 协商价行写“没有双方都能接受的价格”；<br>• 冲突说明只在 `goalConflict` 为真的口径下显示；<br>• 字段错误显示在字段旁，由 `role="alert"` 朗读；<br>• 只用键盘可完成全部输入；<br>• 中英、红绿；缺键测试 | 组件测试 | Linux CI | 新增 `web/test/transfer-pricing.test.tsx`（如超 250 行，按 MA-13 拆 `-ties`、`-keys`） |
+| 3 | 页面：<br>• 深链 `?sample=MA-14` 预填，显示区间（最低价、最高价、公司整体）与三种口径对照表（转移价、卖方、买方、决定）；<br>• 决定用文字加图标（接受 / 拒绝 / 转移 / 目标不一致），不只靠颜色；<br>• 样例与用例 3、6、7、7b、8 的每格等于 AC1、AC2 公开层的同一组手算值（组件测试逐格断言，不经 HTTP）；<br>• 措辞按“可读性”的判据：样例市价行买方写“不变”且不含“增加”；用例 7 成本加成行不出现 “50.00 > 50.00”，而写“按未舍入值高于”；用例 7b 写“按未舍入值略增”且不含“不变”；用例 2 市价与协商价行三方写“不变”，成本加成行卖方写“增加”、买方写“减少”、公司整体写“不变”且不显示冲突说明；用例 3 协商价行写“没有双方都能接受的价格”；<br>• 冲突说明只在 `goalConflict` 为真的口径下显示；<br>• 字段错误显示在字段旁，由 `role="alert"` 朗读；<br>• 只用键盘可完成全部输入；<br>• 中英、红绿；缺键测试 | 组件测试 | Linux CI | 新增 `web/test/transfer-pricing.test.tsx`（如超 250 行，按 MA-13 拆 `-ties`、`-keys`） |
 | 4 | 解读：服务端上下文 `result` 与样例 JSON 逐键、逐值相等；上下文顶层键集合严格等于 `scope`、`teaching`、`language`、`inputs`、`result`，`inputs` 严格为 7 个键；用例 3 时 `negotiated` 为 `null`；请求夹带 `result` 400；多余或缺少字段 400。本项只验证服务端序列化结果；页面每格由 AC3 组件测试按同一组手算值验证 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-ma-s47.test.ts` |
 | 5 | 演示回答引用“38.00”“50.00”“120000.00”“52.50”并说明买方拒绝与目标不一致（中英各一）；用例 2 说明公司整体不变；用例 3 说明无可接受价格；用例 7b 写“略增”、不写“不变”；教学模式关闭时无“会计原理”；D990 长度表含 `transferPricing` 的样例、全部对照用例与最坏上下文（全部字段取上下限、市价与成本加成都冲突的分支，如用例 8；协商价按定义不会冲突）× 中英 × 教学开 / 关，≤ 1,200 字符 | 单元测试 | Linux CI | 新增；D990 长度表 |
 | 6 | 零写入：解读一次，全表哈希与 `total_changes()` 不变 | HTTP 测试 | Linux CI | 同 4 |
 | 7 | 走查（E2E）：管理会计用例在 MA-13 之后从公司页清单用鼠标打开 MA-14，页面显示 38.00、52.50、120,000.00 与成本加成行“目标不一致”；✦ 解读引用“52.50”并满足 PANEL-01 统一判据；真实 Chrome 390 px：页面无横溢，对照表在自身框内横向滚动、首列固定；管理会计用例 ≤ 90 s；慢测文件与新支持文件各 ≤ 250 行 | 走查慢测 | Linux CI | 现有管理会计走查慢测 |
 | 8 | 教材契约：新路由被接受、枚举外路由被拒绝；`GET /api/v1/demo/textbook` 经严格 schema 解析通过，`samples` 共 24 项，最后一项为 MA-14 | 契约测试 + HTTP 测试 | Linux CI | 既有契约与目录测试追加 |
-| 9 | **写死的样例数**：<br>• 现状表每一处按“改为”更新；<br>• 反向：PR 正文贴出表下命令 A 在 head 上的输出，应为空；<br>• 正向：贴出命令 B 的输出，现状表的每个测试文件至少命中一行：目录总数 24（`demo-textbook`、`companies-textbook-gui.slow`、`ledger-ratio-analysis-page`）、末项 MA-14 的准确跳转 `#/management/transfer-pricing?…sample=MA-14`（`companies-textbook-gui.slow`、`ledger-ratio-analysis-page`）、标题 “MA-1 to MA-14”（走查慢测）；<br>• verify 不跑慢测，因此合并前在 head 上本地跑并贴结果：`companies-textbook-gui.slow`、`textbook-walkthrough-ma-gui.slow`、`ledger-ratio-analysis-page`、`demo-textbook`、`App.test` | 测试输出 | Linux CI + 本地 | PR |
+| 9 | **写死的样例数**：<br>• 现状表每一处按“改为”更新；<br>• 反向：PR 正文贴出表下命令 A 在 head 上的输出，应为空；<br>• 正向：贴出命令 B 的输出，现状表的每个测试文件至少命中一行：目录总数 24（`demo-textbook`、`companies-textbook-gui.slow`、`ledger-ratio-analysis-page`）、末项 MA-14 的准确跳转 `#/management/transfer-pricing?…sample=MA-14`（`companies-textbook-gui.slow`、`ledger-ratio-analysis-page`）、标题 “MA-1 to MA-14”（走查慢测）、侧栏序列中的 `shell.transferPricing`（`App.test`）；<br>• verify 不跑慢测，因此合并前在 head 上本地跑并贴结果：`companies-textbook-gui.slow`、`textbook-walkthrough-ma-gui.slow`、`ledger-ratio-analysis-page`、`demo-textbook`、`App.test` | 测试输出 | Linux CI + 本地 | PR |
 | 10 | 打包：<br>• 第一次 bundle-measure 实测 base 首屏，按“基线”条款处置；<br>• 单项按本 PR 实际 base → head，按下表；<br>• PR 正文列出首屏新增的全部源码行；<br>• 每个待合并 head（含每次 rebase）首屏绝对值 ≤ 153,832 B（D1017） | bundle-measure | Linux CI | PR |
 | 11 | 独立 QA（D989）：在合并候选 head 上复跑验收 3、7 与 R3；回执写明 40 位 head、命令或场景原文与原始产物链接 | QA 回执 | Linux CI + Windows Chrome | QA |
 
@@ -223,7 +223,7 @@ AC9 的命令（可直接复制；固定字符串，不用正则交替）：
 # A：旧计数应全部消失
 git grep -n -F -e "twenty-three" -e "toHaveLength(23)" -e "1 + 23" -e "MA-1 to MA-13" -e "9 + 14" -- packages
 # B：新计数、末项准确跳转与标题
-git grep -n -F -e "twenty-four" -e "toHaveLength(24)" -e "1 + 24" -e "MA-1 to MA-14" -e "transfer-pricing?" -- packages/infra/test packages/web/test
+git grep -n -F -e "twenty-four" -e "toHaveLength(24)" -e "1 + 24" -e "MA-1 to MA-14" -e "transfer-pricing?" -e "shell.transferPricing" -- packages/infra/test packages/web/test
 ```
 
 `docs/user` 不进命令 A：其中按版本保留的历史计数（现状表标“不改”的两行）是有意保留的。
