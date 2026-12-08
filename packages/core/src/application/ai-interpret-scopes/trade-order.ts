@@ -100,7 +100,8 @@ function lineSummary(
 /**
  * An unknown order, or one of another company, is the detail endpoint's NOT_FOUND. Two order
  * reads, as `GET …/orders/:orderId/invoicing`: the order, then `tradeOrderInvoiced` for its lines
- * (one aggregate and one credit statement); plus the company and AI-origin single-row lookups.
+ * (one aggregate and one credit statement). D1014: plus fixed single-row lookups, never per line —
+ * the company (amount scale), the currency only for a foreign order, and the AI origin (`aiFilled`).
  */
 export async function readTradeOrderContext(
   repo: MasterDataRepository,

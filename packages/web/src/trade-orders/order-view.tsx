@@ -32,7 +32,7 @@ export function OrderView({
   const invoiceLink = `/trade-invoices?${new URLSearchParams({ company: company.code, fromOrder: order.orderId })}`;
   return (
     <div className="tord-order">
-      <div className="tord-interpret">
+      <div className="toolbar-row">
         <Suspense fallback={null}>
           <OrderInterpretButton
             key={`${company.code}/${order.orderId}`}

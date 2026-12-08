@@ -87,6 +87,7 @@
   "packages/infra/test/application/ai-interpret-budget.test.ts": 2683,
   "packages/infra/test/application/ai-interpret-close.test.ts": 1440,
   "packages/infra/test/application/ai-interpret-cvp.test.ts": 1511,
+  "packages/infra/test/application/ai-interpret-trade-order-reads.test.ts": 700,
   "packages/infra/test/application/ai-interpret-insight.test.ts": 839,
   "packages/infra/test/application/ai-interpret-payload.test.ts": 1811,
   "packages/infra/test/application/ai-interpret-scenario.test.ts": 2218,
