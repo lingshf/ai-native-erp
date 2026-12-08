@@ -1,6 +1,6 @@
 # GL-COST-01 分批法成本结转过账（运行表、过账预览、过账与冲销 + ✦，S49）
 
-- Sprint：[S49](S49.md) 第 ① 项（D1040）。方向见 S49 D1043（TL 已确认），本文 D1049 细化；并行规则见 D1041，首屏额度见本文 D1050。
+- Sprint：[S49](S49.md) 第 ① 项（D1040）。方向见 S49 D1043（TL 已确认），本文 D1049 细化；并行规则见 D1041，首屏额度见 S49 D1050（TL 已批准）。
 - 基线：main `5d605c5`（FAMA-31 / FAMA-32 任务书 #789 已合并，FAMA-31 / 32 尚未实现）。
 - 派发条件：v0.35.0 Demo 窗口结束（D480），且本任务书合并。S49 唯一迁移项，**乙线独占迁移**；其他在岗项发现需要迁移即停下报 PO 与 TL（D1041）。
 - 迁移：**要**（036）。实现时 main 上最新迁移须仍为 `035-open-item-month-balances.sql`；若已有别的 036，停下报 TL。
@@ -329,7 +329,7 @@ CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accoun
 ## 预期 bundle 增长
 
 - 新页面懒加载，自身 chunk 不计首屏。首屏增量只来自侧栏一项、路由一项、懒加载入口与 i18n 键。
-- 额度按 D1050，**待 TL 批准**：
+- 额度按 S49 D1050（TL 已批准）：
   - 单项 ≤ +150 B，首屏绝对值上限 154,346 → **154,496 B**；
   - 第一次 bundle-measure 须在实际 base 上实测。实测值不等于推算、且差额不能由已合并的 D454 项解释时，停下报 TL。
 - 其他路由与共享块应为 ±0。只来自静态共享 chunk 的增量按 D1036 ④ 举证；共用解读面板按 S49 首屏节 +400 B 单项额度。
@@ -360,5 +360,6 @@ CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accoun
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1049 | GL-COST-01 设计（细化 D1043）：<br>① 新页面 `/costing-postings`，计算器页不改；<br>② 一张凭证六行（在产品、产成品、调整后销售成本、原材料、直接人工、实际制造费用）按固定顺序，零行不生成；差额并入销售成本行，负数转贷方；由 calc 层逐批舍入保证借贷恒等，无倒挤行；全零返回 `nothing_to_post`，超 `MAX_SAFE_INTEGER` 分返回 `amount_too_large`，币种 scale ≠ 2 返回 `currency_scale`；<br>③ 科目两两不同、启用、非控制、非备抵，并按角色校验类别、报表组、方向与用途；<br>④ 模块代码为 `JOBCOST`，不用 D1043 的 `jobCosting`，因 `module` 用公司代码字符集只允许大写；adapter 不设控制模块，不加子账期间模块；`sourceRef` 为 `JOBCOST:<runId>:posting` / `:reversal`；<br>⑤ 迁移 036 新增三表：运行表以“公司 + 来源类型 + 批次号 + 期间”为唯一键，行快照 `role` 由应用校验，凭证关联表含 posting / reversal；三表都不可变；<br>⑥ 幂等：同键同命令哈希返回原运行，不同哈希返回 409；冲销经 JOBCOST 更正链 `reverse`，生成借贷互换的冲销凭证，作为“红字凭证”的落地方式，不引入负金额行；冲销后同键不能再过账，须换批次号；<br>⑦ ✦ 新范围 `costingPosting`，上下文白名单与不发送清单见 §7；`journalEntry` ✦ 沿用；<br>⑧ 测试：核心单测、迁移五项、HTTP、场景（运行行快照 = 总账发生额）、全键盘 GUI 慢测 | 设计（PO） | S49 D1043；MA-15 D1031；外币重估 028；`journal-plan-corrections.ts`；`master-data.ts` 第 4 行；FR-C07 |
-| D1050 | GL-COST-01 首屏额度（PO 提议，**待 TL 批准**）：单项 ≤ +150 B，首屏上限 154,346 → 154,496 B；第一次 bundle-measure 须在实际 base 上实测，与推算不符且不能由 D454 项解释时停下报 TL | 流程（PO 提议） | S49 首屏节；D1041；D1048 |
+| D1049 | GL-COST-01 设计（细化 D1043）：<br>① 新页面 `/costing-postings`，计算器页不改；<br>② 一张凭证六行（在产品、产成品、调整后销售成本、原材料、直接人工、实际制造费用）按固定顺序，零行不生成；差额并入销售成本行，负数转贷方；由 calc 层逐批舍入保证借贷恒等，无倒挤行；全零返回 `nothing_to_post`，超 `MAX_SAFE_INTEGER` 分返回 `amount_too_large`，币种 scale ≠ 2 返回 `currency_scale`；<br>③ 科目两两不同、启用、非控制、非备抵，并按角色校验类别、报表组、方向与用途；<br>④ 模块代码为 `JOBCOST`，不用 D1043 的 `jobCosting`，因 `module` 用公司代码字符集只允许大写；adapter 不设控制模块，不加子账期间模块；`sourceRef` 为 `JOBCOST:<runId>:posting` / `:reversal`；<br>⑤ 迁移 036 新增三表：运行表以“公司 + 来源类型 + 批次号 + 期间”为唯一键，行快照 `role` 由应用校验，凭证关联表含 posting / reversal；三表都不可变；<br>⑥ 幂等：同键同命令哈希返回原运行，不同哈希返回 409；冲销经 JOBCOST 更正链 `reverse`，生成借贷互换的冲销凭证，作为“红字凭证”的落地方式，不引入负金额行；冲销后同键不能再过账，须换批次号；<br>⑦ ✦ 新范围 `costingPosting`，上下文白名单与不发送清单见 §7；`journalEntry` ✦ 沿用；<br>⑧ 测试：核心单测、迁移五项、HTTP、场景（运行行快照 = 总账发生额）、全键盘 GUI 慢测 | 设计（PO 提议；④ 模块代码与 ⑥ 冲销落地方式 TL 已确认） | S49 D1043；MA-15 D1031；外币重估 028；`journal-plan-corrections.ts`；`master-data.ts` 第 4 行；FR-C07 |
+
+D1050（首屏额度）见 [S49](S49.md) 决定表。
