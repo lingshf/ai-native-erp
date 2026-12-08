@@ -1,0 +1,88 @@
+/* FAMA-33 (D1055): the debt-investment page. Shared looks live in components.css; this lays out the
+ * input block (stacked below 600 px) and the result tables, each of which scrolls in its own
+ * .grid-wrap.scroll-hint and keeps its first column in view on narrow screens. */
+.debt-investment,
+.debt-investment-inputs,
+.debt-investment-results,
+.debt-investment-stack {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.debt-investment h3,
+.debt-investment h4,
+.debt-investment-stack p,
+.debt-investment-note p,
+.debt-investment-note ul {
+  margin: 0;
+}
+.debt-investment-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.debt-investment-block {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.debt-investment-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.debt-investment-field input {
+  inline-size: 100%;
+  min-inline-size: 8rem;
+  text-align: end;
+}
+.debt-investment .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.debt-investment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.debt-investment-refused {
+  margin: 0;
+}
+.debt-investment-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.debt-investment-schedule > .debt-investment-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+/* AC7: at 390 px the schedule scrolls in its own frame with the period column held in view. */
+.debt-investment-schedule > .debt-investment-table {
+  min-inline-size: 40rem;
+}
+.debt-investment-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.debt-investment-summary > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--space-4);
+}
+.debt-investment-summary dd {
+  margin: 0;
+}
+@media (max-width: 599px) {
+  .debt-investment-block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .debt-investment-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

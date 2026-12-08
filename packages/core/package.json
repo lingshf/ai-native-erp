@@ -61,6 +61,8 @@
     "./contracts/consolidation-elimination-schema": "./src/contracts/consolidation-elimination-schema.ts",
     "./contracts/lease-liability": "./src/contracts/lease-liability.ts",
     "./contracts/lease-liability-schema": "./src/contracts/lease-liability-schema.ts",
+    "./contracts/debt-investment": "./src/contracts/debt-investment.ts",
+    "./contracts/debt-investment-schema": "./src/contracts/debt-investment-schema.ts",
     "./contracts/costing-posting": "./src/contracts/costing-posting.ts",
     "./contracts/costing-posting-schema": "./src/contracts/costing-posting-schema.ts",
     "./contracts/insights": "./src/contracts/insights.ts",

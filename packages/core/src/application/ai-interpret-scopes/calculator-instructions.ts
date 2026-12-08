@@ -13,6 +13,7 @@ import { equityMethodInstructions } from "./equity-method.ts";
 import { consolidationEliminationInstructions } from "./consolidation-elimination.ts";
 import { leaseLiabilityInstructions } from "./lease-liability.ts";
 import { costingPostingInstructions } from "./costing-posting.ts";
+import { debtInvestmentInstructions } from "./debt-investment.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
 // the shared rules so ai-interpret.ts takes them in with one line and stays within 250 lines. Later
@@ -37,5 +38,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     consolidationElimination: joined(consolidationEliminationInstructions),
     leaseLiability: joined(leaseLiabilityInstructions),
     costingPosting: joined(costingPostingInstructions),
+    debtInvestment: joined(debtInvestmentInstructions),
   };
 }

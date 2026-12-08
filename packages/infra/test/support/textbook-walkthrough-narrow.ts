@@ -43,3 +43,22 @@ export async function expectNarrowSticky(page: Page, selector: string) {
     if (viewport) await page.setViewportSize(viewport);
   }
 }
+
+/** At 390 px the frame at `selector` scrolls sideways itself instead of widening the page. */
+export async function expectNarrowFramed(page: Page, selector: string, name: string) {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  try {
+    const overflow = await page
+      .locator(selector)
+      .evaluate((element) => getComputedStyle(element).overflowX);
+    assert.ok(
+      ["auto", "scroll"].includes(overflow),
+      `the ${name} scrolls in its frame: ${overflow}`,
+    );
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(width <= 390, `the page fits 390 px: ${width}`);
+  } finally {
+    if (viewport) await page.setViewportSize(viewport);
+  }
+}

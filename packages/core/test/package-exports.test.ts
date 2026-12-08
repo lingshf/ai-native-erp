@@ -64,6 +64,8 @@ const domainContracts = [
   "consolidation-elimination-schema",
   "lease-liability",
   "lease-liability-schema",
+  "debt-investment",
+  "debt-investment-schema",
   "costing-posting",
   "costing-posting-schema",
   "insights",
