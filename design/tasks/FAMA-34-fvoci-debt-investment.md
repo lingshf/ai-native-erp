@@ -1,6 +1,6 @@
 # FAMA-34 第十七批教学样例：其他债权投资（FVOCI 债务工具，FA-16，S51）
 
-- 来源：[FIN-SCOPE](FIN-SCOPE-financial-instruments.md) 第二片 FIN-2（D1054），本文设计 D1059（PO 提议，待评审）。排入 [S51](S51.md) 第 ① 项，甲线；首屏预算见 S51 D1058（待 TL 裁定）。
+- 来源：[FIN-SCOPE](FIN-SCOPE-financial-instruments.md) 第二片 FIN-2（D1054），本文设计 D1059（PO 提议，待评审）。排入 [S51](S51.md) 第 ① 项，甲线；首屏预算见 S51 D1058（TL 已裁定）。
 - 基线：main `51f014c`（FAMA-33 #803、GL-COST-02 #805 已合并）。“现状”表的计数（30 → 31、43 → 44）是该基线上的实测值。开工时在当时的 main 上重新 grep，与本表不符时以实际为准，并在 PR 正文写明。
 - 不加迁移；实现中发现需要迁移或索引，停下报 PO 与 TL（D685）。
 - 数据规则同 FAMA §1：样例全部自编，只记来源类型与教材章名。
@@ -261,7 +261,7 @@ git grep -n -F -e "thirty-one samples" -e "toHaveLength(31)" -e "1 + 31" -e "9 +
 
 | 项 | 预算 |
 | --- | --- |
-| 首屏 | 单项 ≤ +120 B（按本 PR 实际 base）；绝对上限按 S51 D1058（PO 申请 154,700 B，待 TL 裁定；裁定前以 154,600 B 为准，超出即停下报 TL）。开工时在当时的 main 上重测基线（GL-COST-02 合并后 154,520 B）。共享 chunk 变动按 D1036 ④ 举证 |
+| 首屏 | 单项 ≤ +120 B（按本 PR 实际 base）；绝对上限 154,700 B（S51 D1058 ②，TL 已裁定；超出即停下报 TL）。开工时在当时的 main 上重测基线（GL-COST-02 合并后 154,520 B）。共享 chunk 变动按 D1036 ④ 举证 |
 | 受影响路由 | 新路由 `src/financial-instruments/FvociDebt.tsx` 合计 ≤ 20,480 B；FIN-1 纯函数若被抽成与 `/debt-investment` 共享的 chunk，`DebtInvestment` 路由的变化按 D1036 ④ 举证，不复制代码；公司页 ≤ +128 B；其余路由 ±0 |
 | 共用解读面板与 `_interpret-button.js` | 面板 ≤ +450 B（只追加文案，D1052）；`_interpret-button.js` ±0 |
 
