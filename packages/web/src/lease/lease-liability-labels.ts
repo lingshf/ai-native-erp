@@ -74,11 +74,11 @@ export const leaseLiabilityZh = {
   "leaseLiability.principlesOnBalance":
     "租赁上表：承租人取得了在租赁期内使用资产的权利，同时承担了支付租金的义务，所以确认使用权资产与租赁负债。",
   "leaseLiability.principlesInterest":
-    "租赁负债按现值计量，之后用实际利率法摊销：每期利息 = 期初余额 × 每期利率，付款先冲利息，剩下的减少本金。",
+    "租赁负债按现值计量，之后用实际利率法摊销：未舍入时每期利息 = 期初余额 × 每期利率，付款先冲利息，剩下的减少本金。",
   "leaseLiability.principlesTiming":
     "期初付款时，第一笔付款在开始日就付清，不计入负债而直接计入使用权资产，所以负债更小、利息更少。",
   "leaseLiability.principlesAnchor":
-    "每期余额都按剩余付款的现值舍入到分，舍入误差不会逐期累积，因此最后一期不需要倒挤，利息也不会出现负数。",
+    "每期余额都按剩余付款的现值舍入到分，显示的利息由余额变动推出，与期初余额 × 利率舍入后的值至多差一分，所以利息总体下降、个别期可比上一期多一分；舍入误差不会逐期累积，因此最后一期不需要倒挤，利息也不会出现负数。",
   "leaseLiability.principlesScope": "短期 / 低价值豁免、使用权资产折旧与记账不在本页。",
 } as const satisfies Record<LeaseLiabilityKey, string>;
 

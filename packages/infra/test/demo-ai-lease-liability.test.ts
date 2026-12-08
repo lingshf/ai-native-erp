@@ -35,8 +35,8 @@ describe("demoLeaseLiability", () => {
     expect(zh.text).toMatch(/^演示解读/u);
     expect(zh.text).toContain("尚未支付的 5 期付款按每期利率折回开始日的现值");
     expect(zh.text).toContain("初始直接费用 10000.00 元，为 442947.67 元");
-    expect(zh.text).toContain("利息随之逐期减少");
-    expect(en.text).toContain("the opening balance and the interest fall period by period");
+    expect(zh.text).toContain("利息随之总体下降");
+    expect(en.text).toContain("as the balance shrinks interest broadly falls");
   });
 
   it("says paying in advance discounts one period fewer (case 1)", () => {
@@ -46,6 +46,20 @@ describe("demoLeaseLiability", () => {
     expect(zh.text).toContain("为 464595.05 元");
     expect(en.text).toContain("the present value has one period fewer");
     expect(en.text).toContain("total interest is 45404.95.");
+  });
+
+  it("never promises interest falls every period: case 6 rises from 0.00 to 0.01 (periods 48→49)", () => {
+    const { schedule } = cases.smallLong.expected;
+    expect([schedule[47]?.interest, schedule[48]?.interest]).toEqual(["0.00", "0.01"]);
+    const { zh, en } = answer(cases.smallLong.inputs);
+    expect(zh.text).toContain("个别期可差一分");
+    expect(zh.text).not.toContain("逐期");
+    expect(en.text).toContain("rounding may lift a period by 0.01");
+    expect(en.text).not.toMatch(/period by period/u);
+    for (const language of ["zh", "en"] as const) {
+      const principles = demoInterpretAnswer(context(true, language, cases.smallLong.inputs));
+      expect(principles).not.toMatch(/逐期减少|period by period/u);
+    }
   });
 
   it("explains a zero rate without any interest calculation (case 2)", () => {

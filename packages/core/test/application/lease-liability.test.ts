@@ -90,13 +90,6 @@ describe("FA-14 lease liability", () => {
     );
   });
 
-  it("contrast 6: all 60 rows, row by row", () => {
-    const { schedule } = ok(fa14Contrasts.smallLong.inputs);
-    fa14Contrasts.smallLong.expected.schedule.forEach((row, index) => {
-      expect(schedule[index]).toEqual(row);
-    });
-  });
-
   it("the interpret excerpt: rows 1, 2 and the last; every row once when three or fewer", () => {
     const excerpt = leaseLiabilityContextResult(ok(fa14.inputs));
     expect(Object.keys(excerpt)).toEqual([

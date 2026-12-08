@@ -28,7 +28,7 @@ function assetSentence(language: DemoLanguage, inputs: Inputs, figures: Figures)
     : `The right-of-use asset is the full cost of the right: the liability plus ${paid} paid at commencement and ${costs} of direct costs, ${rightOfUseAsset}. `;
 }
 
-/** Why interest falls each period; at a zero rate, only that the liability is the payments' sum. */
+/** Why interest broadly falls as the balance shrinks; at a zero rate, only that the liability is the payments' sum. */
 function interestSentence(language: DemoLanguage, inputs: Inputs, figures: Figures) {
   const zh = language === "zh";
   if (Number(inputs.ratePercent) === 0)
@@ -39,8 +39,8 @@ function interestSentence(language: DemoLanguage, inputs: Inputs, figures: Figur
   const last = figures.scheduleExcerpt.at(-1);
   if (!first || !last) return "";
   return zh
-    ? `第 1 期利息 ${first.interest} 元，之后每期付款都减少本金，期初余额变小，利息随之逐期减少，最后一期为 ${last.interest} 元；合计利息 ${figures.totalInterest} 元。`
-    : `Period 1 carries ${first.interest} of interest; each payment cuts the principal, so the opening balance and the interest fall period by period, to ${last.interest} in the last; total interest is ${figures.totalInterest}.`;
+    ? `第 1 期利息 ${first.interest} 元；付款先冲利息、余下的才减本金，负债余额变小，利息随之总体下降（舍入到分，个别期可差一分），最后一期为 ${last.interest} 元；合计利息 ${figures.totalInterest} 元。`
+    : `Period 1 carries ${first.interest} of interest; payments settle interest, then principal; as the balance shrinks interest broadly falls (rounding may lift a period by 0.01), to ${last.interest} in the last; total interest is ${figures.totalInterest}.`;
 }
 
 /** Case 4's single payment at commencement: nothing is left to discount. */
@@ -55,8 +55,8 @@ const outOfScope = {
   en: "Short-term and low-value exemptions and depreciation are not covered here.",
 };
 const principles = {
-  zh: `会计原理：租赁上表——承租人确认使用权资产与租赁负债。现值与实际利率法：负债按尚未支付付款额的现值计量，每期利息 = 期初余额 × 每期利率，付款先冲利息再减本金。每期余额按剩余付款的现值舍入、利息由余额变动推出，所以舍入误差不累积，最后一期不倒挤。${outOfScope.zh}`,
-  en: `Accounting principles: leases go on the balance sheet as a right-of-use asset and a lease liability. Present value and the effective interest method: the liability is the present value of the unpaid payments; interest is the opening balance times the period rate. Each balance is the rounded present value of the payments left and interest follows from the change, so rounding never builds up and the last period needs no plug. ${outOfScope.en}`,
+  zh: `会计原理：租赁上表——承租人确认使用权资产与租赁负债。现值与实际利率法：负债按尚未支付付款额的现值计量，未舍入时每期利息 = 期初余额 × 每期利率，付款先冲利息再减本金。每期余额按剩余付款的现值舍入、利息由余额变动推出，与该乘积至多差一分，舍入误差不累积，最后一期不倒挤。${outOfScope.zh}`,
+  en: `Accounting principles: leases go on the balance sheet as a right-of-use asset and a lease liability. Present value and the effective interest method: the liability is the present value of the unpaid payments; before rounding, interest is the opening balance times the period rate. Each balance is the rounded present value of the payments left and interest follows from the change, within a cent of that product, so rounding never builds up and the last period needs no plug. ${outOfScope.en}`,
 };
 /** Case 4's principles, with no schedule to speak of (D1047 AC5). */
 const nothingUnpaidPrinciples = {

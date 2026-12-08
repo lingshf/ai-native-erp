@@ -32,11 +32,25 @@ const rightOfUse = () =>
   document.querySelector(".lease-liability-total dd")?.textContent ?? undefined;
 
 describe("lease liability by keyboard (FAMA-32)", () => {
-  it("Tabs through every field, chooses the timing with Space, and opens ✦ with Enter", async () => {
+  it("fills all five inputs from blank by keyboard, chooses the timing with Space, and opens ✦ with Enter", async () => {
+    at("");
     const fetcher = serve();
     prefer("zh", false, "red");
     render(<App />);
-    await journalTable(zh);
+    await screen.findByLabelText(zh["leaseLiability.field.payment"]);
+    for (const key of ["payment", "periods", "ratePercent", "initialDirectCosts"] as const)
+      expect(field(zh, key).value).toBe("");
+    expect(radio(zh, "end").checked || radio(zh, "start").checked).toBe(false);
+    tabToField(zh, "payment");
+    type(fa14.inputs.payment);
+    tabToField(zh, "periods");
+    type(fa14.inputs.periods);
+    tabToField(zh, "ratePercent");
+    type(fa14.inputs.ratePercent);
+    chooseByKeyboard(zh, fa14.inputs.timing);
+    tabToField(zh, "initialDirectCosts");
+    type(fa14.inputs.initialDirectCosts);
+    expect(rightOfUse()).toBe("442,947.67");
     tabToField(zh, "periods");
     type("1");
     expect(rightOfUse()).toBe("105,238.10");

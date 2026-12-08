@@ -74,11 +74,11 @@ export const leaseLiabilityEn = {
   "leaseLiability.principlesOnBalance":
     "Leases go on the balance sheet: the lessee gains the right to use an asset for the lease term and owes the payments, so it recognises a right-of-use asset and a lease liability.",
   "leaseLiability.principlesInterest":
-    "The liability starts at present value and is then amortised with the effective interest method: each period's interest is the opening balance times the rate, and the payment settles the interest before reducing the principal.",
+    "The liability starts at present value and is then amortised with the effective interest method: before rounding, each period's interest is the opening balance times the rate, and the payment settles the interest before reducing the principal.",
   "leaseLiability.principlesTiming":
     "With payments at the start, the first payment is settled at commencement; it goes into the right-of-use asset rather than the liability, so the liability and the interest are both smaller.",
   "leaseLiability.principlesAnchor":
-    "Every balance is the rounded present value of the payments still to come, so rounding never accumulates: the last period needs no balancing figure and interest is never negative.",
+    "Every balance is the rounded present value of the payments still to come and the interest shown follows from the change, within a cent of the opening balance times the rate rounded, so interest broadly falls but a period may run a cent above the one before; rounding never accumulates: the last period needs no balancing figure and interest is never negative.",
   "leaseLiability.principlesScope":
     "Short-term and low-value exemptions, depreciation of the right-of-use asset and posting are not on this page.",
 } as const;
