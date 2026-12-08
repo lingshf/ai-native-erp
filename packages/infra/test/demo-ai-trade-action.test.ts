@@ -58,17 +58,20 @@ describe("demoTradeAction", () => {
   });
 
   it("quotes the rate and accounting amount, or the realized loss, of a foreign action", () => {
-    for (const [context, amount] of [
-      [foreignAdvance, "3,600.00"],
-      [foreignCredit, "813.60"],
-    ] as const) {
-      expect(demoInterpretAnswer({ ...context, ...off })).toContain(
-        `按当日汇率 7.20000000 折合本位币 ${amount} CNY。`,
-      );
-      expect(demoInterpretAnswer({ ...context, ...en })).toContain(
-        `At the day's rate of 7.20000000 this is ${amount} CNY in the accounting currency.`,
-      );
-    }
+    expect(demoInterpretAnswer({ ...foreignAdvance, ...off })).toContain(
+      "按记账日汇率 7.20000000 折合本位币 3,600.00 CNY。",
+    );
+    expect(demoInterpretAnswer({ ...foreignAdvance, ...en })).toContain(
+      "At the accounting date's rate of 7.20000000 this is 3,600.00 CNY in the accounting currency.",
+    );
+    const credit = demoInterpretAnswer({ ...foreignCredit, ...off });
+    expect(credit).toContain(
+      "按原发票入账汇率 7.10000000（预览采用的汇率）折合本位币 802.30 CNY。",
+    );
+    expect(credit).not.toContain("记账日汇率");
+    expect(demoInterpretAnswer({ ...foreignCredit, ...en })).toContain(
+      "At the original invoice's booked rate of 7.10000000, which the preview uses, this is 802.30 CNY in the accounting currency.",
+    );
     expect(demoInterpretAnswer({ ...foreignCredit, ...off })).not.toContain("退货成本");
     expect(demoInterpretAnswer({ ...foreignApply, ...off })).toContain(
       "已实现汇兑损失 12.00 CNY。",

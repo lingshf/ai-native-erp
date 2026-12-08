@@ -105,14 +105,25 @@ function kindText(language: DemoLanguage, context: TradeActionContext) {
   }
 }
 
-/** The day's rate and accounting amount, or the net realized difference by `realizedEffect`. */
-function fxText(language: DemoLanguage, fx: TradeActionContext["fx"]) {
+/**
+ * An advance's rate of its accounting date or a credit's original invoice rate, with the
+ * accounting amount; or the net realized difference by `realizedEffect`.
+ */
+function fxText(
+  language: DemoLanguage,
+  kind: TradeActionContext["kind"],
+  fx: TradeActionContext["fx"],
+) {
   if (!fx) return "";
   if ("rate" in fx) {
     const amount = `${demoAmount(fx.accountingGross)} ${fx.accountingCurrency}`;
+    if (kind === "credit")
+      return language === "zh"
+        ? `按原发票入账汇率 ${fx.rate}（预览采用的汇率）折合本位币 ${amount}。`
+        : ` At the original invoice's booked rate of ${fx.rate}, which the preview uses, this is ${amount} in the accounting currency.`;
     return language === "zh"
-      ? `按当日汇率 ${fx.rate} 折合本位币 ${amount}。`
-      : ` At the day's rate of ${fx.rate} this is ${amount} in the accounting currency.`;
+      ? `按记账日汇率 ${fx.rate} 折合本位币 ${amount}。`
+      : ` At the accounting date's rate of ${fx.rate} this is ${amount} in the accounting currency.`;
   }
   const amount = `${demoAmount(fx.realized)} ${fx.accountingCurrency}`;
   if (fx.realizedEffect === "none")
@@ -147,7 +158,7 @@ export function demoTradeAction(context: TradeActionContext): Script {
     [
       headline(language, context),
       kindText(language, context),
-      fxText(language, context.fx),
+      fxText(language, context.kind, context.fx),
       unlistedText(language, context),
     ].join("");
   return {

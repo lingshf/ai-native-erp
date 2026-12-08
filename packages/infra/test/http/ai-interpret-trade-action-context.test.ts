@@ -110,7 +110,7 @@ it("sends each CNY kind with exactly its own keys, row by row (AC2)", async () =
   });
 }, 120_000);
 
-it("sends a USD advance's and credit's conversion at the day's rate (AC2)", async () => {
+it("sends a USD advance's conversion at its date's rate and a credit's at the invoice's (AC2)", async () => {
   const started = await start();
   await started.enableUsd();
   const advance = started.advance("2026-03-05", "AP", "V1", "USD", 10_000);

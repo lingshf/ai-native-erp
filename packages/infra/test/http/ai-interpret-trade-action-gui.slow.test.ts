@@ -16,6 +16,7 @@ import { snapshotCompanyDb, watchCommits } from "../support/company-db-snapshot.
 import { invoice, line, seedTradeTemplate } from "../support/trade-ledger.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
+import { tabTo } from "../support/trade-gui/keyboard.ts";
 import { httpSend } from "../support/trade-gui/seed.ts";
 
 const phase: Phase = (name, started) => guiPhase("ai-interpret-trade-action", name, started);
@@ -74,17 +75,17 @@ async function withoutWrites(body: () => Promise<void>) {
   assert.deepEqual(state(), before, "previewing and interpreting write nothing");
 }
 
-/** Focuses ✦ `name`, opens it with Enter, sends the demo question with Enter and checks the answer. */
+/** Tabs to ✦ `name`, opens it with Enter, tabs to the demo question, sends it with Enter and checks the answer. */
 async function interpret(page: Page, name: string, kind: string, expected: string) {
   const opener = button(page, `✦ ${name}`);
-  await opener.focus();
-  await opener.press("Enter");
+  await tabTo(page, opener);
+  await page.keyboard.press("Enter");
   await visible(panel(page).getByText(aiStatusLabels.zh.demo, { exact: true }).first());
   const demo = button(panel(page), `✦ ${ai.demoSend}`);
-  await demo.focus();
+  await tabTo(page, demo);
   const [sent] = await Promise.all([
     page.waitForRequest((request) => request.url().endsWith("/api/v1/ai/interpret")),
-    demo.press("Enter"),
+    page.keyboard.press("Enter"),
   ]);
   assert.equal(sent.postDataJSON().scope.kind, kind);
   const answer = panel(page).getByRole("article");

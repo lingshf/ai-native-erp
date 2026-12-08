@@ -42,7 +42,7 @@ type CreditLine = {
   readonly returnCost?: string;
   readonly marginEffect?: string;
 };
-/** An advance's or a credit's conversion at the day's rate. */
+/** An advance's conversion at its accounting date's rate, or a credit's at the original invoice's rate. */
 type ConvertedFx = {
   readonly rate: string;
   readonly accountingCurrency: string;
@@ -210,7 +210,9 @@ export const tradeActionInstructions = [
   "say how the balances move. When `changeCount` is above the changes listed, or `creditLineCount`",
   "above the credit lines listed, say the rest are shown only on the page. When `fx` has `rate`,",
   "say the accounting-currency amount `fx.accountingGross` (in `fx.accountingCurrency`) comes from",
-  "that day's rate; when `fx` has `realized`, use `fx.realizedEffect` for an exchange gain or loss.",
+  "the rate of the advance's accounting date, or for a `credit` from the original invoice's booked",
+  "rate that the preview uses, not the day's rate; when `fx` has `realized`, use",
+  "`fx.realizedEffect` for an exchange gain or loss.",
   "Do not judge the reason and suggest no action; the reason, party, document numbers and accounts",
   "are not sent. Amounts are decimal strings in `currency`; `returnCost` and `marginEffect` are in",
   "the accounting currency.",

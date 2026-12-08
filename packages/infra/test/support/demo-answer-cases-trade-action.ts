@@ -83,7 +83,7 @@ export const foreignCredit: TradeActionContext = {
   ...credit,
   ...usd,
   creditLines: [{ quantity: "1", net: "100.00", tax: "13.00", deductibleTax: "13.00" }],
-  fx: { rate: "7.20000000", accountingCurrency: "CNY", accountingGross: "813.60" },
+  fx: { rate: "7.10000000", accountingCurrency: "CNY", accountingGross: "802.30" },
 };
 export const foreignApply: TradeActionContext = {
   ...apply,
