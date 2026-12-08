@@ -1,0 +1,602 @@
+{
+  "log": [
+    {
+      "step": "zh-red-1440 catalogue rows",
+      "rows": 23
+    },
+    {
+      "shot": "01-catalogue-23-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "02-flexible-budget-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "03-capital-budgeting-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "04-fa4-indirect-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "05-payment-candidate-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 fill",
+      "hash": "#/trade-settlements?company=DEFAULT"
+    },
+    {
+      "step": "zh-red-1440 teaching tips",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "shot": "06-teaching-off-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": false
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 focus on answer",
+      "focused": true
+    },
+    {
+      "shot": "07-focus-answer-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "08-fa5-ratios-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "09-ma7-activity-costing-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "10-fa6-bank-reconciliation-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "11-ma8-process-costing-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "12-fa7-bad-debt-allowance-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "13-ma9-special-order-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "14-fa8-inventory-costing-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "15-ma10-make-or-buy-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "16-ma11-keep-or-drop-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "17-ma12-product-mix-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "18-fa9-write-down-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 app bar",
+      "bar": {
+        "name": "✦ 问 AI",
+        "oneLine": true,
+        "hasSpan": true,
+        "hidden": false,
+        "spanRects": 1,
+        "spanInside": true,
+        "uncut": true,
+        "overflow": false
+      }
+    },
+    {
+      "step": "zh-red-1440 app bar",
+      "bar": {
+        "name": "✦ 问 AI",
+        "oneLine": true,
+        "hasSpan": true,
+        "hidden": false,
+        "spanRects": 1,
+        "spanInside": true,
+        "uncut": true,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "19-fa10-appropriation-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "20-ma13-investment-center-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 order answer",
+      "answer": "演示解读：这是演示模式的模板，只把这张订单的数字填进来，不是真实分析。这是一张采购订单，共 2 行，单价不含税，含税合计 226.00 CNY，尚未开票。第 1 行未开票 10；第 2 行未开票 4。\n\n会计原理：订单本身不过账，开票时才确认应收 / 应付与收入 / 存货；部分开票时只确认已开票的部分，其余仍是订单承诺；含税价包含增值税，不含税价加税额才是应收付金额。"
+    },
+    {
+      "shot": "21-order-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 catalogue rows",
+      "rows": 23
+    },
+    {
+      "shot": "01-catalogue-23-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "02-flexible-budget-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "03-capital-budgeting-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "04-fa4-indirect-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "05-payment-candidate-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 fill",
+      "hash": "#/trade-settlements?company=DEFAULT"
+    },
+    {
+      "step": "en-green-1440 teaching tips",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "shot": "06-teaching-off-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": false
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 focus on answer",
+      "focused": true
+    },
+    {
+      "shot": "07-focus-answer-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "08-fa5-ratios-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "09-ma7-activity-costing-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "10-fa6-bank-reconciliation-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "11-ma8-process-costing-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "12-fa7-bad-debt-allowance-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "13-ma9-special-order-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "14-fa8-inventory-costing-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "15-ma10-make-or-buy-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "16-ma11-keep-or-drop-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "17-ma12-product-mix-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "18-fa9-write-down-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 app bar",
+      "bar": {
+        "name": "✦ Ask AI",
+        "oneLine": true,
+        "hasSpan": true,
+        "hidden": false,
+        "spanRects": 1,
+        "spanInside": true,
+        "uncut": true,
+        "overflow": false
+      }
+    },
+    {
+      "step": "en-green-1440 app bar",
+      "bar": {
+        "name": "✦ Ask AI",
+        "oneLine": true,
+        "hasSpan": true,
+        "hidden": false,
+        "spanRects": 1,
+        "spanInside": true,
+        "uncut": true,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "19-fa10-appropriation-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "20-ma13-investment-center-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 order answer",
+      "answer": "Demo interpretation: a demo template with this order's numbers filled in, not a real analysis. This is a purchase order of 2 lines, prices exclude tax, gross 226.00 CNY, not invoiced yet. Line 1 has 10 to invoice; line 2 has 4 to invoice.\n\nAccounting principles: an order itself posts nothing; receivables or payables and revenue or stock are recognised when it is invoiced; partial invoicing recognises only the invoiced part, the rest stays an order commitment; a tax-inclusive price already contains VAT, a net price plus tax is the amount due."
+    },
+    {
+      "shot": "21-order-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    }
+  ]
+}

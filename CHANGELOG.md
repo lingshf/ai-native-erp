@@ -8,11 +8,11 @@
 
 ## [0.33.0] - 2026-12-07
 
-> **状态：发布候选（RC），尚未打 tag。** tag 与 GitHub Release 须等 TL 授权。打 tag 的目标由 TL 按 D21 在 Demo 证据 PR 合并后确定；RC 文档 PR 只改文档。日期是 RC 写成时 main 的日期，打 tag 时如有出入以 tag 为准。
+> **状态：发布候选（RC），尚未打 tag。** tag 与 GitHub Release 须等 TL 授权。**tag 目标是 Demo 窗口 SHA `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（D1020）**，不是证据 PR 的合并提交；#754（AI-17）不属于本版本，计入 v0.34.0。RC 文档 PR 只改文档。日期是 RC 写成时 main 的日期，打 tag 时如有出入以 tag 为准。
 >
 > **版本号**：minor（0.32.0 → 0.33.0）：Sprint S46 的两个用户可见功能（MA-13 投资中心业绩评价、订单 ✦ AI 解读）和一处命令行行为变化（storage-admin 固定堆上限）。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.32.0 的 tag 目标 `17e9df86a1e8c77a323c8c0d230118533d12edc5`。
 >
-> **产品代码范围终点**：[#747](https://github.com/lingshf/ai-native-erp/pull/747)（AI-16）的 squash 提交 `f4648d11082c708c807c015730a5dd69c75ad570`，main 上该提交的 push Full 为绿（run [47975582616](https://github.com/lingshf/ai-native-erp/actions/runs/47975582616)，12/12 job success）。S46 的三项（IMPORT-RSS-01 是 S46 第 0 项）均已合并。终点之后到打 tag 前，main 上只允许文档提交；用 `git log f4648d11082c708c807c015730a5dd69c75ad570..<tag 目标> -- packages` 核对，若有输出须在 Release 说明里列出例外。
+> **产品代码范围终点**：[#747](https://github.com/lingshf/ai-native-erp/pull/747)（AI-16）的 squash 提交 `f4648d11082c708c807c015730a5dd69c75ad570`，main 上该提交的 push Full 为绿（run [47975582616](https://github.com/lingshf/ai-native-erp/actions/runs/47975582616)，12/12 job success）。S46 的三项（IMPORT-RSS-01 是 S46 第 0 项）均已合并。终点到 tag 目标 `d05e2d6` 之间，`packages` 下只有 #753（WALK-SPLIT-01，只改测试）：`git log f4648d1..d05e2d6 -- packages` 仅此一条。
 >
 > **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status v0.32.0 f4648d1 -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package-lock.json` 无改动；`packages/core/package.json` 只增加 2 个 `exports` 子路径（`./contracts/investment-center`、`./contracts/trade-order-remaining`）。已 migrate 到 035 的账套无需操作。
 

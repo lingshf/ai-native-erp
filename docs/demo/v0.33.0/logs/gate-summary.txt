@@ -1,0 +1,30 @@
+# 窗口内每分钟快照（D507，TEMPLATE §23）：自建循环 gate-snapshot.ps1 -Ports 4474,4173 -StopFile，间隔 60 s
+# 原件 gate-snapshots.tsv 不入库（哈希见 discarded-receipts.txt）；下表为作者从原件转录：快照号 / takenAt / node 进程数 / 4474 监听 pid / 4173 监听 pid / node 的 cwd 与命令
+snapshot  takenAt                          nodes  4474    4173
+1         2026-12-07T19:37:40.6893126-08:00 0      none    none
+2         2026-12-07T19:38:40.8304489-08:00 0      none    none
+3         2026-12-07T19:39:41.0538621-08:00 2      38928   none
+          node pid=38928 ppid=46140 cmd=C:\Program Files\nodejs\node.exe packages/infra/src/main.ts
+          node pid=54016 ppid=46140 cmd=C:\Program Files\nodejs\node.exe <wt>\demo33-tool\docs\demo\v0.33.
+4         2026-12-07T19:40:41.1403680-08:00 2      38928   none
+          node pid=38928 ppid=46140 cmd=C:\Program Files\nodejs\node.exe packages/infra/src/main.ts
+          node pid=54016 ppid=46140 cmd=C:\Program Files\nodejs\node.exe <wt>\demo33-tool\docs\demo\v0.33.
+5         2026-12-07T19:41:41.3348602-08:00 2      38928   none
+          node pid=38928 ppid=46140 cmd=C:\Program Files\nodejs\node.exe packages/infra/src/main.ts
+          node pid=54016 ppid=46140 cmd=C:\Program Files\nodejs\node.exe <wt>\demo33-tool\docs\demo\v0.33.
+6         2026-12-07T19:42:41.4380407-08:00 0      none    none
+7         2026-12-07T19:43:41.6605055-08:00 0      none    none
+8         2026-12-07T19:44:41.7065192-08:00 2      50808   none
+          node pid=50808 ppid=32056 cmd=C:\Program Files\nodejs\node.exe packages/infra/src/main.ts
+          node pid=71416 ppid=32056 cmd=C:\Program Files\nodejs\node.exe <wt>\demo33-tool\docs\demo\v0.33.
+9         2026-12-07T19:45:41.8776993-08:00 2      50808   none
+          node pid=50808 ppid=32056 cmd=C:\Program Files\nodejs\node.exe packages/infra/src/main.ts
+          node pid=71416 ppid=32056 cmd=C:\Program Files\nodejs\node.exe <wt>\demo33-tool\docs\demo\v0.33.
+10        2026-12-07T19:46:42.0678973-08:00 2      50808   none
+          node pid=50808 ppid=32056 cmd=C:\Program Files\nodejs\node.exe packages/infra/src/main.ts
+          node pid=71416 ppid=32056 cmd=C:\Program Files\nodejs\node.exe <wt>\demo33-tool\docs\demo\v0.33.
+11        2026-12-07T19:47:42.1122697-08:00 0      none    none
+
+# slot-run 自带快照（原始 slot-summary.log 末行）
+slot-dry : gate snapshot exit=0 gate-snapshot done snapshots=5 rows=24 errors=0 timedOut=false exit=0
+slot-formal : gate snapshot exit=0 gate-snapshot done snapshots=5 rows=24 errors=0 timedOut=false exit=0
