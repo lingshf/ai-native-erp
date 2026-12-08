@@ -43,14 +43,11 @@ function destinationOf(name, normalized) {
 }
 
 function childNodes(node) {
-  const children = [];
-  for (const value of Object.values(node)) {
-    if (Array.isArray(value)) {
-      for (const child of value) if (child && typeof child.type === "string") children.push(child);
-    } else if (value && typeof value === "object" && typeof value.type === "string")
-      children.push(value);
-  }
-  return children;
+  return Object.values(node).flatMap((value) => {
+    if (Array.isArray(value))
+      return value.filter((child) => child && typeof child.type === "string");
+    return value && typeof value === "object" && typeof value.type === "string" ? [value] : [];
+  });
 }
 
 export function checkImportBoundaries(file, text) {
