@@ -34,8 +34,11 @@
   | 位置 | 现值 | 改为 |
   | --- | --- | --- |
   | `infra/test/http/demo-textbook.test.ts:128`（标题 “twenty-six”）、`:133` `toHaveLength(26)` | 26 | 27（“twenty-seven”） |
-  | `infra/test/http/companies-textbook-gui.slow.test.ts:139`（标题 “twenty-six … MA-15 from FAMA-11..29”）、`:152` `1 + 26`、`:159` 最后一行 MA-15 及其 href | 26 / MA-15 | 27（标题追加 FA-12，“FAMA-11..30”）/ 最后一行 FA-12，href `#/equity-method?sample=FA-12` |
-  | `web/test/ledger-ratio-analysis-page.test.tsx:38`（注释 “9 + 17 = 26 links”）、`changed` 映射、`:87` `toHaveLength(26)` | 26 | 27（注释 “9 + 18 = 27”，映射追加 `"FA-12": "#/equity-method?company=TB01&sample=FA-12"`；`unchanged` 的 9 不变） |
+  | `infra/test/http/demo-textbook.test.ts:68` 固定顺序字符串 `later`（`"MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15";`） | 末项 MA-15 | 末尾追加 ` FA-12`（`… FA-11 MA-15 FA-12";`）；`order` 不变 |
+  | `infra/test/http/demo-textbook.test.ts:80` `samples.at(-17)` 断言 MA-6 | 负索引 −17 | 改为按稳定 ID 取：`samples.find((listed: { id: string }) => listed.id === "MA-6")`，断言内容不变（追加 FA-12 后 −17 会指向 FA-5） |
+  | `infra/test/http/demo-textbook.test.ts:109–125` `tail` 数组（末项 `["MA-15", "/management/job-costing"]`，按 `-tail.length` 起的负索引逐项断言） | 15 项，末项 MA-15 | 末尾追加 `["FA-12", "/equity-method"]`，16 项；断言循环不改 |
+  | `infra/test/http/companies-textbook-gui.slow.test.ts:139`（标题 “twenty-six … MA-15 from FAMA-11..29”）、`:152` `1 + 26`、`:159` 最后一行 `"#/management/job-costing?sample=MA-15"` | 26 / MA-15 | 27（标题追加 FA-12，“FAMA-11..30”）/ 最后一行 FA-12，href 固定字符串 `"#/equity-method?sample=FA-12"` |
+  | `web/test/ledger-ratio-analysis-page.test.tsx:38`（注释 “9 + 17 = 26 links”）、`changed` 映射（`:57` 末项 `"MA-15": "#/management/job-costing?company=TB01&sample=MA-15"`）、`:87` `toHaveLength(26)` | 26 | 27（注释 “9 + 18 = 27”，映射末尾追加 `"FA-12": "#/equity-method?company=TB01&sample=FA-12",`；`unchanged` 的 9 不变） |
   | `infra/test/http/textbook-walkthrough-fa-gui.slow.test.ts:19` 标题 “… FA-10, FA-11, FA-2” | FA-11 | “… FA-10, FA-11, FA-12, FA-2” |
   | `web/test/App.test.tsx:399`、`:451` 侧栏序列（`shell.deferredTax` 之后） | — | 追加 `shell.equityMethod` |
   | `web/test/app-route-table-baseline.ts:105`（路由表 deferred-tax 一项）、`:239`（导航行） | — | 各在 deferred-tax 之后追加 `/equity-method` 一项 |
@@ -71,7 +74,7 @@
   | `investeeOci` | 被投资单位本年其他综合收益变动（减少为负） | 同上 |
   | `investeeDividends` | 被投资单位本年宣告分派的现金股利 | 0 ≤ x ≤ 999,999,999.99，最多 2 位小数 |
 
-  整组规则只有一条：确认净损益之前的账面价值（第 4 条的 `carryingBeforeIncome`）< 0 → `status: "invalid"`（`negative_before_income`），页面写“现金股利与其他综合收益份额已超过投资账面价值，不在本页范围”，不显示结果与分录。同 FA-10 / FA-11 的整组规则写法（D912）：每个字段合规而整组规则不满足时，解读返回 HTTP 200 与 `status: "invalid"`，不调用 AI；字段规则不合规才是 400。
+  整组规则只有一条：确认净损益之前的账面价值（第 4 条的 `carryingBeforeIncome`）< 0 → 计算器返回 `{ "status": "invalid", "issues": [{ "path": [], "code": "negative_before_income" }] }`（同 FA-11 `calculateDeferredTax` 的 `invalid` 形状），页面写“现金股利与其他综合收益份额已超过投资账面价值，不在本页范围”，不显示结果与分录。同 FA-10 / FA-11 的整组规则写法（D912）：每个字段合规而整组规则不满足时，解读返回 HTTP 200 与 `status: "invalid"`，不调用 AI；HTTP 响应体就是上面的协议形状（`path` 为空数组，因为是整组规则，不指向某个字段），没有其他键；字段规则不合规才是 400。
 - **计算**（纯函数 `calculateEquityMethod`，与 schema 同在新 `core/src/contracts/equity-method.ts`）：全部按**精确有理数**运算（BigInt，不用浮点）。记 p = 持股比例 / 100。每个“份额”各自**舍入到分**（半分远离零），后续加减都用舍入后的分值，不对合计重新按 p 计算。
   1. 应享有可辨认净资产公允价值份额 S = 公允价值 × p（舍入到分）。
   2. 初始投资成本与 S 比较：
@@ -108,6 +111,12 @@
      - 公开层 S 0.08（不是 0.07），负商誉 0.03，初始 0.08，其他综合收益份额 −0.01（远离零），现金股利份额 0.02，确认净损益之前 0.05，投资收益 0.01，期末 0.06（投资成本 0.08 + 损益调整 −0.01 + 其他综合收益 −0.01），本年损益影响 0.04；其他综合收益分录借贷对调（借 其他综合收益、贷 长期股权投资—其他综合收益 0.01）。
   5. **超出范围**：现金股利 20,000,000.00。现金股利份额 6,000,000.00，确认净损益之前 −2,250,000.00 → `invalid`（`negative_before_income`）。
   6. **恰好相等**：成本 3,600,000.00。`"none"`，负商誉与 `implicitGoodwill` 都为 0.00，期末 4,110,000.00，本年损益影响 600,000.00；分录四笔。
+- **五笔大额**：用作解读长度表的最长上下文，结果为 `ok`，五笔分录都出现，金额位数最多。成本 100,000,000.00，公允价值 999,999,999.99，持股 50.00 %，净利润 999,999,999.99，其他综合收益 999,999,999.99，现金股利 999,999,999.99。
+  - S = 499,999,999.995 → 500,000,000.00 > 成本 → `"bargain"`，负商誉 400,000,000.00，初始 500,000,000.00；
+  - 三项份额各 500,000,000.00（半分进位），确认净损益之前 500,000,000.00，确认的投资收益 500,000,000.00，未确认 0.00；
+  - 期末 1,000,000,000.00 = 投资成本 500,000,000.00 + 损益调整 0.00 + 其他综合收益 500,000,000.00；本年损益影响 900,000,000.00；成本法对照 100,000,000.00 / 500,000,000.00；
+  - 分录五笔：100,000,000.00；400,000,000.00；500,000,000.00；500,000,000.00；500,000,000.00。
+  - 全上限输入（AC2）只有四笔分录，不用作长度表的最长上下文。
 - **结果 JSON**（解读上下文 `result`；金额为 2 位小数字符串）。样例：
 
   ```json
@@ -134,7 +143,7 @@
   ```
 
   - `entries[].amount` 恒为正数，负数份额以借贷对调表示；科目键只有上面出现的八个，中英名称由页面给出。
-  - `invalid` 时为 `{ "status": "invalid", "reason": "negative_before_income", "carryingBeforeIncome": "-2250000.00" }`，没有其他键。
+  - `invalid` 时计算器与 HTTP 都为 `{ "status": "invalid", "issues": [{ "path": [], "code": "negative_before_income" }] }`，没有其他键（不含 `carryingBeforeIncome`、期末、明细或分录）；上面的结果 JSON 与下面 AC2 的不变式只适用于 `status: "ok"`。
   - 键名与顺序以此为准。
 - **演示回答**（`infra/src/demo-ai-equity-method.ts`）：
   - 样例：引用“3600000.00”“600000.00”“4110000.00”“1200000.00”，说明负商誉计入营业外收入、现金股利冲减账面价值而不是确认收益，并与成本法的 240000.00 对照。
@@ -179,15 +188,15 @@
 
 | 编号 | 验收 | 证据类型 | 平台 | 来源 |
 | --- | --- | --- | --- | --- |
-| 1 | FA-12 手算常数（公开层 `calculateEquityMethod`）：样例的 S、`goodwillEffect`、负商誉 / 商誉、初始账面价值、三项份额、确认净损益之前、确认与未确认、期末与明细三项、本年损益影响、成本法对照与五笔分录逐键等于“设计”；对照用例 1–4、6 每个键；用例 5 为 `invalid` 且只有所列三个键 | 单元测试 + 场景测试 | Linux CI | 新增 `core/test/application/equity-method.test.ts`、`infra/test/scenarios/textbook/fa12-equity-method.test.ts` |
-| 2 | 精度与不变式（精确层断言分数，公开层断言字符串，分别写）：<br>• 用例 4：精确层 S 3/40、三项份额 1/200、−1/200、3/200；公开层 S “0.08”、其他综合收益份额 “-0.01”、现金股利份额 “0.02”、期末 “0.06”、本年损益影响 “0.04”；<br>• 对全部用例与边界组合：明细三项之和 = 期末账面价值；期末 = 确认净损益之前 + 确认的投资收益；期末 ≥ 0；`incomeShare` = `recognizedIncome` − `unrecognizedLoss`；`unrecognizedLoss` > 0 时期末为 0；每笔分录金额 > 0；<br>• 全部金额取上限不溢出、不丢精度；<br>• 字段边界 N / N+1 三层 | 单元测试 | Linux CI | 同 1 |
+| 1 | FA-12 手算常数（公开层 `calculateEquityMethod`）：样例的 S、`goodwillEffect`、负商誉 / 商誉、初始账面价值、三项份额、确认净损益之前、确认与未确认、期末与明细三项、本年损益影响、成本法对照与五笔分录逐键等于“设计”；对照用例 1–4、6 每个键；用例 5 严格等于 `{ status: "invalid", issues: [{ path: [], code: "negative_before_income" }] }` | 单元测试 + 场景测试 | Linux CI | 新增 `core/test/application/equity-method.test.ts`、`infra/test/scenarios/textbook/fa12-equity-method.test.ts` |
+| 2 | 精度与不变式（精确层断言分数，公开层断言字符串，分别写）：<br>• 用例 4：精确层 S 3/40、三项份额 1/200、−1/200、3/200；公开层 S “0.08”、其他综合收益份额 “-0.01”、现金股利份额 “0.02”、期末 “0.06”、本年损益影响 “0.04”；<br>• 对全部 `status: "ok"` 的用例与边界组合（用例 5 及其他 `invalid` 结果不适用，只断言其协议形状）：明细三项之和 = 期末账面价值；期末 = 确认净损益之前 + 确认的投资收益；期末 ≥ 0；`incomeShare` = `recognizedIncome` − `unrecognizedLoss`；`unrecognizedLoss` > 0 时期末为 0；每笔分录金额 > 0；<br>• 全部金额取上限（成本、公允价值、净利润、其他综合收益、现金股利各取 999,999,999.99，持股 50.00）不溢出、不丢精度（此时 S 为 500,000,000.00 < 成本，只有四笔分录）；<br>• 字段边界 N / N+1 三层 | 单元测试 | Linux CI | 同 1 |
 | 3 | 页面：<br>• 深链 `?sample=FA-12` 预填，显示初始计量（S、与成本的比较、负商誉或商誉）、三项份额、账面价值滚动（初始 → 其他综合收益 → 现金股利 → 净损益 → 期末）与明细三项、本年损益影响、成本法对照与分录预览；<br>• 样例与用例 1、2、3、4、5 的每格等于 AC1、AC2 公开层的同一组手算值（组件测试逐格断言，不经 HTTP）；<br>• 负商誉 / 商誉 / 无差额、超额亏损用文字加图标，不只靠颜色；用例 3 显示“备查登记 990,000.00”；用例 5 显示“不在本页范围”且不显示结果与分录；<br>• 字段错误显示在该格并由 `role="alert"` 朗读；<br>• 只用键盘可完成全部输入；<br>• 中英、红绿；缺键测试 | 组件测试 | Linux CI | 新增 `web/test/equity-method.test.tsx`（如超 250 行，按 MA-15 拆 `-keys`） |
-| 4 | 解读：服务端上下文 `result` 与样例 JSON 逐键、逐值相等；上下文顶层键集合严格等于 `scope`、`teaching`、`language`、`inputs`、`result`；用例 5 为 HTTP 200 与 `invalid`（`negative_before_income`）且适配器未被调用；请求夹带 `result`、多余或缺少字段、任一字段越界均 400 且适配器未被调用 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-fa-s49.test.ts` |
-| 5 | 演示回答引用“3600000.00”“600000.00”“4110000.00”“1200000.00”（中英各一）；用例 1 说明商誉含在投资成本中；用例 3 引用“990000.00”并说明减记至零为限；用例 6 不出现“负商誉”“商誉”字样；教学模式关闭时无“会计原理”；D990 长度表含 `equityMethod` 的样例、用例 1、3、6 与最坏上下文（金额取上限、分录 5 笔）× 中英 × 教学开 / 关，≤ 1,200 字符 | 单元测试 | Linux CI | 新增；D990 长度表 |
+| 4 | 解读：服务端上下文 `result` 与样例 JSON 逐键、逐值相等；上下文顶层键集合严格等于 `scope`、`teaching`、`language`、`inputs`、`result`；用例 5 为 HTTP 200，响应体严格等于 `{ status: "invalid", issues: [{ path: [], code: "negative_before_income" }] }`，且 `adapter.calls` 为空（同 `ai-interpret-fa-s48.test.ts` 的 `tax_loss` 断言）；请求夹带 `result`、多余或缺少字段、任一字段越界均 400 且适配器未被调用 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-fa-s49.test.ts` |
+| 5 | 演示回答引用“3600000.00”“600000.00”“4110000.00”“1200000.00”（中英各一）；用例 1 说明商誉含在投资成本中；用例 3 引用“990000.00”并说明减记至零为限；用例 6 不出现“负商誉”“商誉”字样；教学模式关闭时无“会计原理”；D990 长度表含 `equityMethod` 的样例、用例 1、3、6 与最长上下文“五笔大额”（见下）× 中英 × 教学开 / 关，≤ 1,200 字符 | 单元测试 | Linux CI | 新增；D990 长度表 |
 | 6 | 零写入：解读一次，全表哈希与 `total_changes()` 不变 | HTTP 测试 | Linux CI | 同 4 |
 | 7 | 走查（E2E）：财务会计用例在 FA-11 之后只用键盘从公司页清单打开 FA-12，页面显示 3,600,000.00、4,110,000.00、1,200,000.00 与分录预览；✦ 解读引用“4110000.00”并满足 PANEL-01 统一判据；真实 Chrome 390 px：页面无横溢，账面价值滚动表在自身框内横向滚动、首列固定；财务会计用例 ≤ 90 s；慢测文件与新支持文件各 ≤ 250 行 | 走查慢测 | Linux CI | 现有财务会计走查慢测 |
 | 8 | 教材契约：新路由被接受、枚举外路由被拒绝；`GET /api/v1/demo/textbook` 经严格 schema 解析通过，`samples` 共 27 项，最后一项为 FA-12 | 契约测试 + HTTP 测试 | Linux CI | 既有契约与目录测试追加 |
-| 9 | **写死的样例数与侧栏序列**（D1022 ④）：<br>• 现状表每一处按“改为”更新；<br>• 反向：PR 正文贴出命令 A 在 head 上的输出，应为空；<br>• 正向：贴出命令 B 的输出，现状表的每个测试文件至少命中一行：目录总数 27（`demo-textbook`、`companies-textbook-gui.slow`、`ledger-ratio-analysis-page`）、末项 FA-12 的准确跳转 `#/equity-method?…sample=FA-12`（`companies-textbook-gui.slow`、`ledger-ratio-analysis-page`）、标题 “FA-10, FA-11, FA-12, FA-2”（走查慢测）、`shell.equityMethod`（`App.test`、`app-route-table-baseline`）；<br>• verify 不跑慢测，因此合并前在 head 上本地跑并贴结果：`companies-textbook-gui.slow`、`textbook-walkthrough-fa-gui.slow`、`ledger-ratio-analysis-page`、`demo-textbook`、`App.test` | 测试输出 | Linux CI + 本地 | PR |
+| 9 | **写死的样例数与侧栏序列**（D1022 ④）：<br>• 现状表每一处按“改为”更新；<br>• 反向：PR 正文贴出命令 A 在 head 上的输出，应为空；<br>• 正向：贴出命令 B 的输出，现状表的每个测试文件至少命中一行：目录总数 27（`demo-textbook`、`companies-textbook-gui.slow`、`ledger-ratio-analysis-page`）、末项 FA-12 的准确跳转——无 `company` 的 `"#/equity-method?sample=FA-12"`（`companies-textbook-gui.slow`）与带 `company` 的 `"#/equity-method?company=TB01&sample=FA-12"`（`ledger-ratio-analysis-page`）、`demo-textbook` 的固定顺序 `MA-15 FA-12";`、`tail` 末项 `["FA-12", "/equity-method"]` 与 MA-6 按 ID 取 `listed.id === "MA-6"`、标题 “FA-10, FA-11, FA-12, FA-2”（走查慢测）、`shell.equityMethod`（`App.test`、`app-route-table-baseline`）；<br>• verify 不跑慢测，因此合并前在 head 上本地跑并贴结果：`companies-textbook-gui.slow`、`textbook-walkthrough-fa-gui.slow`、`ledger-ratio-analysis-page`、`demo-textbook`、`App.test` | 测试输出 | Linux CI + 本地 | PR |
 | 10 | 打包：<br>• 第一次 bundle-measure 实测 base 首屏，按“基线”条款处置；<br>• 单项按本 PR 实际 base → head，按下表；<br>• PR 正文列出首屏新增的全部源码行；<br>• **每个**合并候选 head（含每次 rebase）首屏绝对值 ≤ 154,104 B（D1041） | bundle-measure | Linux CI | PR |
 | 11 | 独立 QA（D989）：在合并候选 head 上复跑验收 3、7 与 R3；回执写明 40 位 head、命令或场景原文与原始产物链接 | QA 回执 | Linux CI + Windows Chrome | QA |
 
@@ -195,9 +204,9 @@ AC9 的命令（在开工时的 base 上先跑一次确认现值，再在 head �
 
 ```sh
 # A：旧计数应全部消失
-git grep -n -F -e "twenty-six" -e "toHaveLength(26)" -e "1 + 26" -e "9 + 17" -e "FA-10, FA-11, FA-2" -e "FAMA-11..29" -- packages
+git grep -n -F -e "twenty-six" -e "toHaveLength(26)" -e "1 + 26" -e "9 + 17" -e "FA-10, FA-11, FA-2" -e "FAMA-11..29" -e 'FA-11 MA-15";' -e "samples.at(-17)" -- packages
 # B：新计数、末项准确跳转、标题与侧栏
-git grep -n -F -e "twenty-seven" -e "toHaveLength(27)" -e "1 + 27" -e "9 + 18" -e "FA-10, FA-11, FA-12, FA-2" -e "equity-method?" -e "shell.equityMethod" -- packages/infra/test packages/web/test
+git grep -n -F -e "twenty-seven" -e "toHaveLength(27)" -e "1 + 27" -e "9 + 18" -e "FA-10, FA-11, FA-12, FA-2" -e '"#/equity-method?sample=FA-12"' -e '"#/equity-method?company=TB01&sample=FA-12"' -e 'MA-15 FA-12";' -e '["FA-12", "/equity-method"]' -e 'listed.id === "MA-6"' -e "shell.equityMethod" -- packages/infra/test packages/web/test
 ```
 
 - 命令 A 若命中与样例数无关的既有行（例如其他测试恰好断言 26 个元素），PR 正文逐行说明为何保留，并由评审确认；不得为让命令 A 为空而改动无关断言。
@@ -244,4 +253,4 @@ git grep -n -F -e "twenty-seven" -e "toHaveLength(27)" -e "1 + 27" -e "9 + 18" -
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1042 | FAMA-30 FA-12 长期股权投资（权益法）设计：新页面 `/equity-method`（“总账与结账”组、递延所得税之后）与 ✦ 范围 `equityMethod`（服务端重算，上下文顶层严格为 `scope`/`teaching`/`language`/`inputs`/`result`，不发公司、科目与台账）；输入成本、可辨认净资产公允价值、持股 20 %–50 %、被投资单位净利润、其他综合收益变动与现金股利；取得时公允价值等于账面价值、无内部交易、无减值；各份额按持股比例逐项舍入到分（半分远离零），后续用分值相加；成本 < 份额时负商誉计入营业外收入并调增投资成本，成本 > 份额时商誉含在成本中不调整；按“其他综合收益 → 现金股利 → 净损益”确认，净亏损以账面价值减记至零为限，超出部分备查登记；确认净损益之前账面价值 < 0 为整组规则 `invalid`（HTTP 200，不调用 AI）；明细投资成本 / 损益调整 / 其他综合收益三项之和恒等于期末账面价值；附成本法对照与最多五笔分录预览（负数借贷对调，零额不出现）；样例与对照用例 1–6 为手算常数；目录追加在最后（FA-12 在 MA-15 之后），全仓写死的样例数 26 → 27 逐处列出，合并前本地跑慢测；本项到合并前独占 FA 共享面；首屏单项 ≤ +150 B、绝对值 ≤ 154,104 B；需要独立 QA | 设计 | 本文；S49 D1040、D1041；FAMA-28 D1025、FAMA-29 D1031 先例 |
+| D1042 | FAMA-30 FA-12 长期股权投资（权益法）设计：新页面 `/equity-method`（“总账与结账”组、递延所得税之后）与 ✦ 范围 `equityMethod`（服务端重算，上下文顶层严格为 `scope`/`teaching`/`language`/`inputs`/`result`，不发公司、科目与台账）；输入成本、可辨认净资产公允价值、持股 20 %–50 %、被投资单位净利润、其他综合收益变动与现金股利；取得时公允价值等于账面价值、无内部交易、无减值；各份额按持股比例逐项舍入到分（半分远离零），后续用分值相加；成本 < 份额时负商誉计入营业外收入并调增投资成本，成本 > 份额时商誉含在成本中不调整；按“其他综合收益 → 现金股利 → 净损益”确认，净亏损以账面价值减记至零为限，超出部分备查登记；确认净损益之前账面价值 < 0 为整组规则 `invalid`，计算器与 HTTP 都为 `{ status: "invalid", issues: [{ path: [], code: "negative_before_income" }] }`（HTTP 200，不调用 AI），结果不变式只对 `ok` 检查；D990 最长上下文用“五笔大额”用例；明细投资成本 / 损益调整 / 其他综合收益三项之和恒等于期末账面价值；附成本法对照与最多五笔分录预览（负数借贷对调，零额不出现）；样例与对照用例 1–6 为手算常数；目录追加在最后（FA-12 在 MA-15 之后），全仓写死的样例数 26 → 27 逐处列出，合并前本地跑慢测；本项到合并前独占 FA 共享面；首屏单项 ≤ +150 B、绝对值 ≤ 154,104 B；需要独立 QA | 设计 | 本文；S49 D1040、D1041；FAMA-28 D1025、FAMA-29 D1031 先例 |
