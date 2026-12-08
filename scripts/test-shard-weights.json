@@ -29,6 +29,8 @@
   "packages/core/test/application/equity-method-bounds.test.ts": 300,
   "packages/core/test/application/deferred-tax.test.ts": 300,
   "packages/core/test/application/equity-method.test.ts": 300,
+  "packages/core/test/application/lease-liability-bounds.test.ts": 300,
+  "packages/core/test/application/lease-liability.test.ts": 300,
   "packages/core/test/application/profit-appropriation.test.ts": 300,
   "packages/core/test/application/process-costing-bounds.test.ts": 15,
   "packages/core/test/application/process-costing.test.ts": 8,
