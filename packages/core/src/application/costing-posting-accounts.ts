@@ -42,10 +42,8 @@ const roleKinds: Readonly<Record<CostingRole, RoleKind>> = {
 };
 
 function kindMatches(account: Account, kind: RoleKind): boolean {
-  const groups = kind.categories[account.category];
+  if (!kind.categories[account.category]?.includes(account.reportGroup)) return false;
   return (
-    groups !== undefined &&
-    groups.includes(account.reportGroup) &&
     account.normalSide === kind.normalSide &&
     kind.purposes.includes(account.purpose) &&
     account.contraOf === null
