@@ -6,17 +6,19 @@
 
 ## [Unreleased]
 
-## [0.35.0] - 待定（草稿）
+## [0.35.0] - 2026-12-08
 
-> **状态：草稿（发布候选）。** *（以下“Demo 未跑”、日期待填为 RC 时的历史状态；窗口已于 2026-12-08 通过，见 [run-through](docs/demo/v0.35.0/run-through.md)，由日期 PR 更新。）* Demo 未跑，tag 与 Release 未授权，发布日期待日期 PR 填入。tag 要用 annotated tag（`git tag -a`），发 Release 前核对 `refs/tags/v0.35.0` 的 `.object.type` 为 `tag`（D1035、D1036 ③）。tag 目标按 D1045 经 TL 2026-12-08 修订，定为正式窗口 SHA `1a46623e235cfdcf0add7722efd59c185356126b`（#795 的 squash；相对 `85c1529` 无产品输入差异，FAMA-31 之后的 main 不是 tag 目标，选定目标不等于授权）（D1022 ③，[Demo 计划](docs/demo/v0.35.0/README.md)）。
+> **状态：待发布（日期 PR）。** tag 与 Release 尚未授权，发布日期 2026-12-08 为计划日期，tag 之日若不同则在发布状态 PR 更正。Demo 已跑：窗口 SHA `1a46623e235cfdcf0add7722efd59c185356126b`（#795 的 squash），全量干跑与正式 slot-run 均 exit 0、62 张截图，见 [实跑记录](docs/demo/v0.35.0/run-through.md)；窗口之前有两组失败的尝试（`ec83e91`、`ba5d676`），均在窗口外的 D480 预演拦下。
+>
+> **tag 目标**：按 D1045 经 TL 2026-12-08 修订，定为窗口 SHA `1a46623e235cfdcf0add7722efd59c185356126b`，使 tag 与实际演示的脚本一致（D1022 ③ 情形乙，[Demo 计划](docs/demo/v0.35.0/README.md)）。依据：`git diff --name-only 85c1529 1a46623e235cfdcf0add7722efd59c185356126b -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"` 输出为空（`85c1529` 是 FAMA-30 的 squash，v0.35.0 的产品终点）；对 #792 的 squash `ba5d6767` 的同一命令输出也为空。FAMA-31（[#794](https://github.com/lingshf/ai-native-erp/pull/794)，`0ae0a6f`）在窗口之后合入 main，**不属于 v0.35.0**，最新 main 不是 tag 目标。annotated tag（`git tag -a`），发 Release 前核对 `refs/tags/v0.35.0` 的 `.object.type` 为 `tag`（D1035、D1036 ③）；选定目标不等于 tag 与 Release 的授权。
 >
 > **版本号**：minor（0.34.0 → 0.35.0）：Sprint S48 的五个产品项：FAMA-28 所得税费用与递延所得税（FA-11）、FAMA-29 分批法（MA-15）、AI-20 报价列表 ✦ 解读、AI-21 发票详情 ✦ 解读，外加不改行为的发票详情拆分 SPLIT-INVD-01，以及 RC 之后并入的 S49 FAMA-30 长期股权投资权益法计算器（FA-12，D1045）。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。
 >
-> **范围**：自 v0.34.0 的 tag 目标 `917ef257f7bf758374fdcceb357bee6ec89eb6ae` 起，到 main `4dadfeed3b09777662507a573201a6dc41df5b4d`（#783 的 squash 提交，Full run 48035578217 绿，TL 通知）。`git log --first-parent --oneline v0.34.0..4dadfeed3b09777662507a573201a6dc41df5b4d` 共 10 个提交：产品 5 个（#774、#769、#781、#784、#783），文档与流程 5 个（#777、#778、#779、#780、#782，无用户可见变化）。
+> **范围**：自 v0.34.0 的 tag 目标 `917ef257f7bf758374fdcceb357bee6ec89eb6ae` 起，到 tag 目标 `1a46623e235cfdcf0add7722efd59c185356126b`；产品终点是 FAMA-30（#788）的 squash `85c1529`。`git log --first-parent --oneline v0.34.0..1a46623e235cfdcf0add7722efd59c185356126b` 共 19 个提交：产品 6 个（#774、#769、#781、#784、#783、#788），文档、流程与 Demo 脚本 13 个（#777、#778、#779、#780、#782、#785、#786、#787、#789、#790、#791、#792、#795，无用户可见变化）。
 >
-> **迁移与依赖**：**没有新增迁移**：`git diff --name-status v0.34.0 4dadfeed -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package.json` 与 `package-lock.json` 无改动；`packages/core/package.json` 增加 4 个 `exports` 子路径（`./contracts/deferred-tax`、`./contracts/deferred-tax-schema`、`./contracts/job-costing`、`./contracts/job-costing-schema`）。`.github/workflows/bench.yml` +3 行（只影响 CI；`git diff --stat v0.34.0 4dadfeed -- .github`）。
+> **迁移与依赖**：**没有新增迁移**：`git diff --name-status v0.34.0 1a46623e -- packages/infra/migrations` 输出为空。**没有依赖变化**：`git diff --stat v0.34.0 1a46623e -- package.json package-lock.json` 输出为空；`packages/core/package.json` 增加 6 个 `exports` 子路径（`./contracts/deferred-tax`、`./contracts/deferred-tax-schema`、`./contracts/job-costing`、`./contracts/job-costing-schema`、`./contracts/equity-method`、`./contracts/equity-method-schema`）。`.github/workflows/bench.yml` +3 行（只影响 CI；`git diff --stat v0.34.0 1a46623e -- .github`）。其余非 `packages` 的产品输入差异：`scripts/check-boundaries-data.mjs`、`scripts/test-shard-weights.json`。
 >
-> **版本差异（D483，RC 时）**：`git diff --shortstat v0.34.0 4dadfeed3b09777662507a573201a6dc41df5b4d` 为 168 files changed, 11392 insertions(+), 502 deletions(-)；日期 PR 在 tag 目标上重算两点与三点对比后再写入 compare 链接。**范围终点随 D1045 延伸**：RC 之后 main 并入 FAMA-30（[#788](https://github.com/lingshf/ai-native-erp/pull/788)，`85c1529`），v0.35.0 包含它；上面的 168 files 是 RC 时（4dadfeed）的数字，不含 FAMA-30，日期 PR 重算。
+> **版本差异（D483）**：[v0.34.0..v0.35.0](https://github.com/lingshf/ai-native-erp/compare/v0.34.0..v0.35.0)（两点，tag 到 tag 的完整版本差异）229 files changed, 18330 insertions(+), 508 deletions(-)；[v0.34.0...v0.35.0](https://github.com/lingshf/ai-native-erp/compare/v0.34.0...v0.35.0)（三点，合并基对比）同为 229 files、+18330/−508，合并基 `917ef257f7bf758374fdcceb357bee6ec89eb6ae`（v0.34.0 的 tag 目标），所以两者相同。数字取自 `git diff --shortstat v0.34.0 1a46623e235cfdcf0add7722efd59c185356126b`（tag 目标；三点同样），tag 创建前两条链接不可达，tag 后再核对。
 
 ### Added（用户可见）
 
@@ -29,7 +31,7 @@
 - **长期股权投资（权益法）（FA-12，FAMA-30，D1042、D1044，[#788](https://github.com/lingshf/ai-native-erp/pull/788)）**：侧栏“总账与结账”组新增 `#/equity-method`，排在所得税费用与递延所得税之后。**只在浏览器里计算，不读公司账簿，不生成凭证。**输入初始投资成本、被投资单位可辨认净资产公允价值、持股比例（20.00–50.00）与被投资单位本年净利润、其他综合收益变动、宣告现金股利；结果给出初始计量（负商誉 / 商誉 / 无差额）、账面价值滚动、期末明细、本年损益影响、成本法对照和仅预览的分录；超额亏损以账面价值减至零为限、超出部分备查。样例 FA-12：应享份额 3,600,000.00，负商誉 600,000.00，期末账面价值 4,110,000.00，本年损益影响 1,200,000.00。说明见[总账](docs/user/ledger.md)。
 - **长期股权投资页的 ✦ AI 解读**（#788）：新范围 `equityMethod`，只读；服务端用同一函数重算后再发给 AI，现金股利使账面价值在确认净损益前低于零时返回 `invalid` 且不调用 AI；演示 AI 是脚本输出，不是模型。
 - **教学样例目录 24 → 27 行**：新增 FA-11、MA-15 与 FA-12，都是计算器样例，不占公司，一键生成仍是 3 家公司；“打开”预填计算器（`?sample=FA-11`、`?sample=MA-15`、`?sample=FA-12`）。
-- **AI 解读范围总数 34 → 39**：新增 `deferredTax`、`jobCosting`、`equityMethod`（计算器范围）、`tradeQuoteList`、`tradeInvoice`（`grep -c 'kind: z.literal(' packages/core/src/contracts/ai-interpret.ts` 在 `4dadfeed` 上输出 38（RC 时核对）；FAMA-30 合并后的 main 上输出 39，日期 PR 在 tag 目标上重算）。
+- **AI 解读范围总数 34 → 39**：新增 `deferredTax`、`jobCosting`、`equityMethod`（计算器范围）、`tradeQuoteList`、`tradeInvoice`（`grep -c 'kind: z.literal(' packages/core/src/contracts/ai-interpret.ts` 在 `1a46623e` 上输出 39，与 `4dadfeed` 的 38 相差的 1 个是 FAMA-30 的 `equityMethod`）。
 
 ### Changed
 
@@ -43,8 +45,8 @@
 
 ### 已知限制
 
-- **Demo 未跑**：本版 Demo 的计划与脚本在后续 PR，窗口按 D480 与 TL 批准执行；记录见 `docs/demo/v0.35.0/`（RC 时尚无）。
-- **截图场景缺口**：v0.34.0 遗留的 MA-14（D1028）与 AI-19 订单列表 ✦（D1030）无截图场景；本版新增的 FA-11、MA-15、AI-20、AI-21 也还没有。这些场景列为本版 Demo 更新项，最终覆盖以 Demo 记录为准。
+- **Demo**：窗口通过（`1a46623e`，31 个场景，62 张截图），记录见 [run-through](docs/demo/v0.35.0/run-through.md)。FA-12 本版不演示（见下）。其中英文 MA-14 比较表宽于视口，按产品设计在自己的滚动框内横向滚动，最右的买方列在截图里被裁掉，run-through §4 已披露。
+- **截图场景缺口**：v0.34.0 遗留的 MA-14（D1028）与 AI-19 订单列表 ✦（D1030）、本版新增的 FA-11、MA-15、AI-20、AI-21 的场景已在本版 Demo 补齐（场景 26–31）；FA-12 场景仍无，留到 v0.36.0。
 - **报价列表按全部报价统计**：AI-20 不随列表筛选变化（请求无参数）；见 #774。
 - **FA-11 的范围**：不含可抵扣亏损结转、合并报表、长期股权投资、租赁与金融工具（D1024 把它们留在“以后再做”）。
 - **FA-12 本版不演示**：FAMA-30 在 RC 之后合并（D1045），v0.35.0 的 Demo 脚本与截图不含 FA-12 场景，只把样例目录断言为 27 行；FA-12 的 Demo 留到 v0.36.0。FA-12 假设有重大影响或共同控制（持股 20 %–50 %，页面不判断）、取得时公允价值等于账面价值、无内部交易与减值、一个会计年度；不含增减资、处置与核算方法转换。
@@ -1581,7 +1583,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.34.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.35.0...HEAD
+[0.35.0]: https://github.com/lingshf/ai-native-erp/compare/v0.34.0...v0.35.0
 [0.35.0]: https://github.com/lingshf/ai-native-erp/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/lingshf/ai-native-erp/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/lingshf/ai-native-erp/compare/v0.32.0...v0.33.0
