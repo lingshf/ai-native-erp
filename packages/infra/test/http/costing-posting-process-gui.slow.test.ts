@@ -2,7 +2,8 @@
 // real ledger with the demo AI. From the sidebar: new → process costing, MA-8's sample, FIFO and four
 // accounts → preview; ✦ opens and closes; post → the journal from the detail → its ✦; back to the
 // run → reversal preview → confirm → "reversed" → the run's ✦ with the Demo AI badge (AI-22 AC8).
-// zh/red with teaching on, en/green with it off.
+// zh/red with teaching on, en/green with it off. GL-COST-04 (D1083): the preview's general ledger
+// check keeps whole words at 390 px.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
@@ -15,6 +16,7 @@ import { label, type Language } from "../../../web/src/ui/index.ts";
 import { expectClear, expectNoOverflow } from "../support/ai-interpret-layout.ts";
 import { button, type Phase, runCase, type Theme } from "../support/business-events-gui.ts";
 import { processAccounts, seedCostingTemplate } from "../support/costing-posting-ledger.ts";
+import { expectGlCheckReadable } from "../support/costing-gl-check-gui.ts";
 import { interpretRun, reversedQuote } from "../support/costing-run-gui.ts";
 import {
   demoSend,
@@ -122,6 +124,7 @@ async function fillAndPreview(page: Page, flow: Case) {
   expect(await summary.locator("caption").textContent()).toBe(
     t("costing.summary", { method: t("costing.method.fifo") }),
   );
+  await expectGlCheckReadable(page, `process ${flow.language}`);
   await interpret(page, button(page, `✦ ${t("costing.explain")}`), flow, {
     scope: "costingPosting",
     quotes: ["43680.00", "10800.00"],

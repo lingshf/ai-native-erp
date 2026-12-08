@@ -3,7 +3,8 @@
 // MA-7's sample, Tab from each activity's quantities to its own pool, one activity row added and removed
 // with its pool, work in process and three pools → preview; ✦ opens and closes;
 // post → the ABCCOST journal from the detail → its ✦; back to the run → reversal → "reversed" → the run's ✦ (AI-22).
-// zh/red with teaching on, en/green with it off.
+// zh/red with teaching on, en/green with it off. GL-COST-04 (D1083): the preview's general ledger
+// check keeps whole words at 390 px.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
@@ -14,6 +15,7 @@ import type { Language } from "../../../web/src/ui/index.ts";
 import { expectClear } from "../support/ai-interpret-layout.ts";
 import { button, type Phase, runCase, type Theme } from "../support/business-events-gui.ts";
 import { activityAccounts } from "../support/costing-posting-activity.ts";
+import { expectGlCheckReadable } from "../support/costing-gl-check-gui.ts";
 import { interpretByKeys, openCostingPostings, pickRadio } from "../support/costing-posting-gui.ts";
 import { seedCostingTemplate } from "../support/costing-posting-ledger.ts";
 import { interpretRun, reversedQuote } from "../support/costing-run-gui.ts";
@@ -99,6 +101,7 @@ async function fillAndPreview(page: Page, flow: Case) {
   const summary = page.locator("section.costing-preview table.costing-summary");
   expect(await summary.locator("caption").textContent()).toBe(t("costing.activitySummary"));
   expect(await page.locator(".costing-rounding").count()).toBe(flow.teaching ? 1 : 0);
+  await expectGlCheckReadable(page, `activity ${flow.language}`);
   await interpretByKeys(page, button(page, `✦ ${t("costing.explain")}`), flow, {
     scope: "costingPosting",
     quotes: ["100000.00"],
