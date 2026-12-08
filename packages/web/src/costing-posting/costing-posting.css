@@ -1,0 +1,6 @@
+/* GL-COST-01: the journal lines fit beside the open AI panel at 1440 px. Role headings and
+ * account names wrap (overriding .grid th/td nowrap) so the one-line amounts set column widths. */
+.costing-lines th,
+.costing-lines td:not(.num) {
+  white-space: normal;
+}

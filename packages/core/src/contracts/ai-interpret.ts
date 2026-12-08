@@ -140,6 +140,8 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   }),
   // FAMA-32 (D1047): five strings; the server swaps in contracts/lease-liability-schema.ts.
   z.strictObject({ kind: z.literal("leaseLiability"), inputs: z.record(z.string(), z.string()) }),
+  // GL-COST-01 (D1051): the preview body; the server swaps in contracts/costing-posting-schema.ts.
+  z.strictObject({ kind: z.literal("costingPosting"), inputs: z.record(z.string(), z.unknown()) }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

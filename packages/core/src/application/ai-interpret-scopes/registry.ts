@@ -58,6 +58,7 @@ import { jobCostingScope } from "./job-costing.ts";
 import { equityMethodScope } from "./equity-method.ts";
 import { consolidationEliminationScope } from "./consolidation-elimination.ts";
 import { leaseLiabilityScope } from "./lease-liability.ts";
+import { costingPostingScope } from "./costing-posting.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -194,4 +195,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   equityMethod: equityMethodScope,
   consolidationElimination: consolidationEliminationScope,
   leaseLiability: leaseLiabilityScope,
+  costingPosting: costingPostingScope,
 };

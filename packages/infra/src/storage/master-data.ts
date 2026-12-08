@@ -1,4 +1,8 @@
-import type { MasterDataRepository } from "@erp/core/application";
+import type {
+  CostingPostingRepository,
+  CostingPostingStore,
+  MasterDataRepository,
+} from "@erp/core/application";
 import { DomainError } from "@erp/core/domain";
 import { StorageError } from "@erp/core/application/storage";
 import type {
@@ -31,6 +35,7 @@ import { fxRatesRepository } from "./fx-rates.ts";
 import { fxTradeAmountsRepository } from "./fx-trade-amounts.ts";
 import { fxSettlementRepository } from "./fx-settlement-amounts.ts";
 import { fxRevaluationRepository } from "./fx-revaluation.ts";
+import { costingPostingRepository } from "./costing-postings.ts";
 import { companyRepository } from "./master-data-companies.ts";
 import { accountRepository } from "./master-data-accounts.ts";
 import { periodRepository } from "./master-data-periods.ts";
@@ -40,7 +45,7 @@ import type { Connection, SqliteStorageConfig } from "./types.ts";
 
 export function masterDataRepository(
   db: Connection,
-): MasterDataRepository & InventoryCountRepository {
+): MasterDataRepository & InventoryCountRepository & CostingPostingRepository {
   // Spread order defines Object.keys order: the ten composed repositories first, then
   // the master-data groups in their original order (companies, accounts, periods, history).
   return {
@@ -56,6 +61,7 @@ export function masterDataRepository(
     ...fxTradeAmountsRepository(db),
     ...fxSettlementRepository(db),
     ...fxRevaluationRepository(db),
+    ...costingPostingRepository(db),
     ...dimensionRepository(db),
     ...journalRepository(db),
     ...aiOriginRepository(db),
@@ -75,14 +81,16 @@ export function masterDataRepository(
 }
 export function createMasterDataStore(
   config: SqliteStorageConfig,
-): InventoryCountStore & { close(): Promise<void> } {
+): InventoryCountStore & CostingPostingStore & { close(): Promise<void> } {
   const backend = sqliteBackend(config);
   const queue = new Queue();
   const inflight = new Set<Promise<unknown>>();
   let closed = false;
   function run<T>(
     write: boolean,
-    work: (repo: MasterDataRepository & InventoryCountRepository) => Promise<T>,
+    work: (
+      repo: MasterDataRepository & InventoryCountRepository & CostingPostingRepository,
+    ) => Promise<T>,
   ): Promise<T> {
     if (closed) return Promise.reject(new StorageError("CLOSED"));
     async function transaction(): Promise<T> {

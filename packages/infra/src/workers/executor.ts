@@ -412,6 +412,14 @@ export class SqliteExecutor implements ApplicationExecutor {
         runs: bind("fxRevaluation", "runs"),
         lines: bind("fxRevaluation", "lines"),
       },
+      costingPosting: {
+        preview: bind("costingPosting", "preview"),
+        confirm: bind("costingPosting", "confirm"),
+        runs: bind("costingPosting", "runs"),
+        run: bind("costingPosting", "run"),
+        previewReversal: bind("costingPosting", "previewReversal"),
+        confirmReversal: bind("costingPosting", "confirmReversal"),
+      },
     };
   }
   /** Lifecycle fault injection without a production route or command. */

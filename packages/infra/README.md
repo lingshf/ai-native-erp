@@ -53,6 +53,21 @@ unchanged. If rollback copying, replacement or verification fails, the maintenan
 lock stays in place and the error identifies the verified `.bak` for manual
 recovery. Do not remove that lock or restart until the original data has been
 restored and verified.
+
+Rolling back a schema upgrade (for example 036 back to 035) uses the snapshot
+taken with `backup` before the upgrade, but `restore` alone cannot do it. The
+previous release's `restore` validates the database it replaces, refuses the
+upgraded file and reports `SCHEMA_MISMATCH`. The new release's `restore` refuses
+the older snapshot the same way. Roll back in this order:
+
+1. Stop the service process.
+2. Move the upgraded database and its `-wal` / `-shm` files out of the
+   directory, keeping them.
+3. Copy the pre-upgrade snapshot to the database path. It is already a verified
+   standalone DELETE-mode file.
+4. With the previous release, run `verify`, then `restore <db> <snapshot>`, then
+   start that release.
+
 If a process dies between exclusive file creation and persisting the application
 marker, the remaining zero-byte/unmarked file is intentionally refused even by
 `migrate()`. There is no automatic adoption/deletion or unsafe recovery; the

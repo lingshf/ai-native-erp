@@ -168,7 +168,7 @@ S49 D1040 把分批法的账簿接入从“以后再做”中提出。分步法�
   - 草稿其余表头也固定：`revision = 0`；`memo` 按 §2；`headerDimensions` 为空；`date` 取请求的记账日期。
   - 这样同一请求在预览与确认时得到逐字节相同的草稿，规划指纹只随账簿状态（科目版本、期间、配置戳、目录、更正链）变化。
   - 不采用“预览生成、确认回传”：那会让客户端可伪造凭证 id。也不采用“改指纹排除易变字段”：那要改 `journals.ts`，越出“不改规划器”的边界。
-  - 唯一性：命令标识不同则 id 不同；同一命令被唯一键与“先读已提交事实”拦截，不会二次写入，所以派生 id 不会撞已存在的凭证。若写入时仍违反以下任一唯一约束：凭证主键 `journal_entries(company_id,id)`、回执唯一索引 `receipts_idempotency` 与 `receipts_journal_company`、运行表主键，则写事务整体回滚，返回 500 `id_collision`，不重试。
+  - 唯一性：派生 id 取 SHA-256 前 122 位，命令标识不同时 id 相同的概率可忽略，但不是数学上的保证；同一命令被唯一键与“先读已提交事实”拦截，不会二次写入。万一撞上已存在的行，由下述检查兜底，不靠哈希本身。若写入前检查发现或写入时违反以下任一唯一约束：凭证主键 `journal_entries(company_id,id)`、回执唯一索引 `receipts_idempotency` 与 `receipts_journal_company`、运行表主键，则写事务整体回滚，返回 500 `id_collision`，不重试。
 - **预览指纹**（易变，用于防陈旧）：`fingerprint = hash("costing-posting-preview-v1", commandKey 或 reversalKey, 规划结果指纹)`。规划结果指纹取 `journals.ts` 第 231 行的指纹，它覆盖科目版本、期间、配置戳与凭证规划。只在**没有历史记录**时使用。
 
 - **预览**：`POST /api/v1/companies/:company/costing-postings/preview`。

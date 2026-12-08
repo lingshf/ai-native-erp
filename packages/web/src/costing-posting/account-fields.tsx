@@ -1,0 +1,98 @@
+import { useEffect } from "react";
+import {
+  type CostingAccounts,
+  type CostingRole,
+  costingRoles,
+} from "@erp/core/contracts/costing-posting";
+import { type AccountDto, accountsPageSchema } from "@erp/core/contracts/master-data";
+import { pageItems, usePages } from "../management/use-pages.ts";
+import type { Refusal } from "./costing-api.ts";
+import type { CostingText } from "./costing-labels.ts";
+
+/** Every account of the company, all pages read; the service, not the list, decides what fits (§3). */
+export function useCompanyAccounts(company: string): readonly AccountDto[] {
+  const pages = usePages("/api/v1/accounts", company, accountsPageSchema);
+  const { hasNextPage, isFetching, isError, fetchNextPage } = pages;
+  useEffect(() => {
+    if (hasNextPage && !isFetching && !isError) void fetchNextPage();
+  }, [hasNextPage, isFetching, isError, fetchNextPage]);
+  return pageItems(pages);
+}
+
+/** One role's account; its refusal (§3) sits beside it. */
+function AccountField({
+  role,
+  value,
+  options,
+  refusal,
+  t,
+  onChange,
+}: {
+  role: CostingRole;
+  value: string;
+  options: readonly AccountDto[];
+  refusal: Refusal | undefined;
+  t: CostingText;
+  onChange: (code: string) => void;
+}) {
+  const id = `costing-account-${role}`;
+  const errorId = `${id}-error`;
+  return (
+    <div className="ui-field">
+      <label htmlFor={id}>{t(`costing.role.${role}`)}</label>
+      <select
+        id={id}
+        required
+        value={value}
+        aria-invalid={refusal !== undefined}
+        aria-describedby={refusal ? errorId : undefined}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="">{t("costing.chooseAccount")}</option>
+        {options.map((account) => (
+          <option key={account.code} value={account.code}>
+            {account.code} · {account.name}
+          </option>
+        ))}
+      </select>
+      {refusal && (
+        <p id={errorId} className="ui-error-text">
+          {t(refusal.key)}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** §1 block 3: the six role accounts, active accounts offered in code order. */
+export function AccountFields({
+  accounts,
+  options,
+  refusals,
+  t,
+  onChange,
+}: {
+  accounts: CostingAccounts;
+  options: readonly AccountDto[];
+  refusals: readonly Refusal[];
+  t: CostingText;
+  onChange: (role: CostingRole, code: string) => void;
+}) {
+  const active = options.filter((account) => account.active);
+  return (
+    <fieldset className="costing-accounts">
+      <legend>{t("costing.block.accounts")}</legend>
+      {costingRoles.map((role) => (
+        <AccountField
+          key={role}
+          role={role}
+          value={accounts[role]}
+          options={active}
+          refusal={refusals.find((refusal) => refusal.path === `accounts.${role}`)}
+          t={t}
+          onChange={(code) => onChange(role, code)}
+        />
+      ))}
+    </fieldset>
+  );
+}

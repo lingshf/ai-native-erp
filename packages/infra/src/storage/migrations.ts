@@ -122,6 +122,7 @@ const filenames = [
   "033-budgets.sql",
   "034-ai-document-origins.sql",
   "035-open-item-month-balances.sql",
+  "036-costing-postings.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -158,6 +159,21 @@ export const ageingCacheNames: readonly string[] = [
   ...["opening", "settlement", "action"].map(
     (event) => `trigger:open_item_month_balances_${event}`,
   ),
+];
+export const costingPostingMigrationVersion = filenames.indexOf("036-costing-postings.sql") + 1;
+const costingPostingTables = [
+  "costing_posting_runs",
+  "costing_posting_lines",
+  "costing_posting_journals",
+];
+/** Schema objects migration 036 adds (GL-COST-01, D1049 ⑤). */
+export const costingPostingNames: readonly string[] = [
+  ...costingPostingTables.map((name) => `table:${name}`),
+  "index:costing_posting_runs_date",
+  ...costingPostingTables.flatMap((name) => [
+    `trigger:${name}_no_update`,
+    `trigger:${name}_no_delete`,
+  ]),
 ];
 const fxRevaluationVersions = {
   revaluation: fxRevaluationMigrationVersion,
@@ -568,6 +584,7 @@ export async function inspectSchema(
       ...(latest >= budgetMigrationVersion ? budgetNames : []),
       ...(latest >= aiOriginMigrationVersion ? aiOriginNames : []),
       ...(latest >= ageingCacheMigrationVersion ? ageingCacheNames : []),
+      ...(latest >= costingPostingMigrationVersion ? costingPostingNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");

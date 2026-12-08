@@ -118,6 +118,7 @@ export const LeaseLiability = lazy(() => import("../lease/LeaseLiability.tsx"));
 export const JobCosting = lazy(() => import("../management/JobCosting.tsx"));
 export const InvestmentCenter = lazy(() => import("../management/InvestmentCenter.tsx"));
 export const TransferPricing = lazy(() => import("../management/TransferPricing.tsx"));
+export const CostingPostings = lazy(() => import("../CostingPostings.tsx"));
 
 // The sandbox banner and the app-bar company switch share one chunk and one preload entry.
 const appBar = () => import("../companies/sandbox-banner.tsx");
