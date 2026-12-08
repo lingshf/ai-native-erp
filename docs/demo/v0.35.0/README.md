@@ -48,7 +48,7 @@
 5. **真实浏览器预演（D1036 ①，d 门 2）**的证据，以及**单一入口 `window-commands.ps1` 的 SHA-256（D1036 ②）**；capture 自测（门 1）已随 Demo 更新 PR 合并。
 6. 缺任一项不开窗；窗口内 `npm ci` 或 `-SkipCapture` 属流程偏差，须另登记。
 
-## tag 目标（D1022 ③；D1045 已选：补文档 PR 的 squash）
+## tag 目标（D1022 ③；D1045 原选补文档 PR 的 squash，TL 2026-12-08 修订为窗口 SHA `1a46623e`）
 
 ```powershell
 git diff --name-only <窗口 SHA> <比较提交> -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"
