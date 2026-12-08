@@ -1043,3 +1043,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1011 | 表 | S47 有序候选 Backlog（PO 起草，待 TL 确认）：⓪ AI-17 报价详情 ✦（可马上派发，与 S46 并… | [design/tasks/S47.md:38](tasks/S47.md) |
 | D1012 | 表 | AI-17 设计：范围 `{ kind: "tradeQuote", quoteId }`，未知与他公司 404 | [design/tasks/S47.md:39](tasks/S47.md) |
 | D1013 | 表 | AI-17 与 S46 在途项并行规则：专属文件与 AI-16、FAMA-26 不相交，共同文件只追加，AI-17 的少… | [design/tasks/S47.md:40](tasks/S47.md) |
+| D1014 | 表 | AI-16 订单解读的查询预算（TL 决定，用于 #747）：一次解读允许 2–3 次元数据点查，前提是：① 次数固定、… | [design/tasks/S46.md:90](tasks/S46.md) |
