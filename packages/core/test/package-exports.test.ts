@@ -70,6 +70,8 @@ const domainContracts = [
   "fvoci-debt-schema",
   "fair-value-investment",
   "fair-value-investment-schema",
+  "expected-credit-loss",
+  "expected-credit-loss-schema",
   "costing-posting",
   "costing-posting-schema",
   "insights",

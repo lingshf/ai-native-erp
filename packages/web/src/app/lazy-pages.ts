@@ -120,6 +120,9 @@ export const FvociDebt = lazy(() => import("../financial-instruments/FvociDebt.t
 export const FairValueInvestment = lazy(
   () => import("../financial-instruments/FairValueInvestment.tsx"),
 );
+export const ExpectedCreditLoss = lazy(
+  () => import("../financial-instruments/ExpectedCreditLoss.tsx"),
+);
 export const JobCosting = lazy(() => import("../management/JobCosting.tsx"));
 export const InvestmentCenter = lazy(() => import("../management/InvestmentCenter.tsx"));
 export const TransferPricing = lazy(() => import("../management/TransferPricing.tsx"));
