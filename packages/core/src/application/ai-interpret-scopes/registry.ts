@@ -1,5 +1,10 @@
 import type { MasterDataRepository } from "../master-data.ts";
-import type { AiInterpretContext, AiInterpretRequest, AiInterpretScope } from "./index.ts";
+import type {
+  AiInterpretContext,
+  AiInterpretRequest,
+  AiInterpretScope,
+  InterpretClock,
+} from "./index.ts";
 import { CAPITAL_BUDGET_MAX_YEARS } from "../management-accounting/capital-budgeting.ts";
 import { acceptsCvp, readCvpContext } from "./cvp.ts";
 import { acceptsInsight, readInsightContext } from "./insight.ts";
@@ -42,13 +47,19 @@ import { keepOrDropScope } from "./keep-or-drop.ts";
 import { productMixScope } from "./product-mix.ts";
 import { profitAppropriationScope } from "./profit-appropriation.ts";
 import { investmentCenterScope } from "./investment-center.ts";
+import { tradeQuoteScope } from "./trade-quote.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
 export interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
   accepts(input: AiInterpretRequest): boolean;
-  read(repo: MasterDataRepository, input: AiInterpretRequest): Promise<AiInterpretContext>;
+  /** AI-17 (D1012): `clock` is the service's; only scopes that need the business day read it. */
+  read(
+    repo: MasterDataRepository,
+    input: AiInterpretRequest,
+    clock?: InterpretClock,
+  ): Promise<AiInterpretContext>;
   /** The rows counted against the §2.1 row limit. */
   rows(context: AiInterpretContext): number;
   readonly maxRows: number;
@@ -162,4 +173,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   inventoryItem: inventoryItemScope,
   investmentCenter: investmentCenterScope,
   tradeOrder: tradeOrderScope,
+  tradeQuote: tradeQuoteScope,
 };

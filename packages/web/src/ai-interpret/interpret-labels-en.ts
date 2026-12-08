@@ -3,6 +3,7 @@ import { calculatorInterpretLabels } from "./interpret-labels-calculators.ts";
 import { journalEntryInterpretLabels } from "./interpret-labels-journal-entry.ts";
 import { inventoryItemInterpretLabels } from "./interpret-labels-inventory-item.ts";
 import { tradeOrderInterpretLabels } from "./interpret-labels-trade-order.ts";
+import { tradeQuoteInterpretLabels } from "./interpret-labels-trade-quote.ts";
 
 export const interpretLabelsEn = {
   title: "✦ AI interpretation",
@@ -131,5 +132,6 @@ export const interpretLabelsEn = {
     journalEntry: journalEntryInterpretLabels.en,
     inventoryItem: inventoryItemInterpretLabels.en,
     tradeOrder: tradeOrderInterpretLabels.en,
+    tradeQuote: tradeQuoteInterpretLabels.en,
   },
 } as const;

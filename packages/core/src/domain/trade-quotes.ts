@@ -122,6 +122,21 @@ export function quoteStatus(
   return day > quote.validUntil ? "expired" : "open";
 }
 
+const DAY_MS = 86_400_000;
+
+/**
+ * AI-17 (D1012): whole days from `day` to valid-until for an open quote (0 when it expires today);
+ * null once expired or converted. `status` must be `quoteStatus` of the same quote and day.
+ */
+export function daysToExpiry(
+  validUntil: string,
+  day: string,
+  status: TradeQuoteStatus,
+): number | null {
+  if (status !== "open") return null;
+  return (Date.parse(`${validUntil}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / DAY_MS;
+}
+
 /** D654: an expired quote is never converted, whatever order date the request names. */
 export function checkedConvertible(quote: Pick<TradeQuote, "orderId" | "validUntil">, day: string) {
   if (quoteStatus(quote, day) === "expired") tradeDocumentError("quoteId", "expired", true);

@@ -19,6 +19,7 @@ import {
   TradeMasterService,
   TradeQuoteService,
   type AiPort,
+  type InterpretClock,
 } from "@erp/core/application";
 import { InventoryCountService } from "@erp/core/application/inventory-counts";
 import { FxRevaluationService, TaxSettlementService } from "@erp/core/application";
@@ -30,8 +31,16 @@ import { createApi } from "../../src/http/index.ts";
 
 export const aiInput = { company: "AI", month: "2026-01", prompt: "Synthetic cash revenue" };
 
-/** A migrated ledger with company AI (CNY, scale 2) behind a real local API using `port` for every AI mode. */
-export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo") {
+/**
+ * A migrated ledger with company AI (CNY, scale 2) behind a real local API using `port` for every AI
+ * mode. AI-17 (D1012): `clock` dates both the interpretation and the quote service (status and
+ * business day) so a test can fix or count it.
+ */
+export async function aiHttpFixture(
+  port: AiPort,
+  aiProvider?: "copilot" | "demo",
+  clock?: InterpretClock,
+) {
   const directory = await mkdtemp(join(tmpdir(), "erp-ai-fixture-"));
   const filename = join(directory, "ledger.sqlite");
   const storage = createSqliteStorage({ filename });
@@ -51,7 +60,8 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
     year: 2026,
     closeMode: "annual",
   });
-  const context = new AiContextService(store);
+  const tools = clock ? { ...journalTools, now: () => clock.now() } : journalTools;
+  const context = new AiContextService(store, clock);
   const journals = new JournalService(store, journalTools);
   const assistant = new AiAssistantService(
     { context: context.context.bind(context), preview: journals.preview.bind(journals) },
@@ -61,7 +71,7 @@ export async function aiHttpFixture(port: AiPort, aiProvider?: "copilot" | "demo
   );
   const tradeDocs = new TradeDocumentService(store, journals, journalTools);
   const fx = new FxService(store);
-  const tradeQuotes = new TradeQuoteService(store, tradeDocs, journalTools);
+  const tradeQuotes = new TradeQuoteService(store, tradeDocs, tools);
   const inventoryCounts = new InventoryCountService(store, journals, journalTools);
   const aiIntent = new AiIntentService(
     {

@@ -12,6 +12,7 @@ import { QuoteView } from "./quote-view.tsx";
 type QuoteWorkspaceProps = {
   company: CompanyDto;
   language: Preferences["language"];
+  teaching: boolean;
   t: QT;
   /** The quote named in the address, shown read-only; null when none is open. */
   openQuote: string | null;
@@ -20,7 +21,7 @@ type QuoteWorkspaceProps = {
 };
 
 export function QuoteWorkspace(props: QuoteWorkspaceProps) {
-  const { company, language, t, openQuote, onOpen, onGuard } = props;
+  const { company, language, teaching, t, openQuote, onOpen, onGuard } = props;
   const tradeMoney = useTradeMoney(company, language);
   const { money } = tradeMoney;
   return (
@@ -45,6 +46,7 @@ export function QuoteWorkspace(props: QuoteWorkspaceProps) {
             company={company}
             quoteId={openQuote}
             language={language}
+            teaching={teaching}
             money={money}
             t={t}
             onClose={() => onOpen(null)}
