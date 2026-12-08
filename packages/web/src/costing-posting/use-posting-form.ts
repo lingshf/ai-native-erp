@@ -157,6 +157,8 @@ export function usePostingForm(company: string) {
       ),
     /** An activity row removed takes its cost pool account with it. */
     removePool: (index: number) => setPools((before) => before.filter((_v, at) => at !== index)),
+    /** MA-7's sample replaces every activity, so no earlier activity's account carries over. */
+    clearPools: () => setPools([]),
     preview: current?.status === "ok" ? current : null,
     refusals: refusalsOf(current, failure, sourceType),
     failure: failure && !refusalOfError(failure) ? failure : null,

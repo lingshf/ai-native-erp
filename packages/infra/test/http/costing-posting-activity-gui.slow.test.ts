@@ -1,8 +1,10 @@
 // GL-COST-03 (D1060 AC10, AC11): an activity costing posting by keyboard alone in real Chrome over a
-// real ledger with the demo AI. From the sidebar: new → activity costing, MA-7's sample, one activity
-// row added and removed with its pool, work in process and three pools → preview; ✦ opens and closes;
+// real ledger with the demo AI. From the sidebar: new → activity costing, a pool chosen then cleared by
+// MA-7's sample, Tab from each activity's quantities to its own pool, one activity row added and removed
+// with its pool, work in process and three pools → preview; ✦ opens and closes;
 // post → the ABCCOST journal from the detail → its ✦; back to the run → reversal → "reversed".
 // zh/red with teaching on, en/green with it off.
+import assert from "node:assert/strict";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import type { Page } from "playwright";
@@ -17,7 +19,8 @@ import { seedCostingTemplate } from "../support/costing-posting-ledger.ts";
 import { expectTheme, teachingOn } from "../support/textbook-walkthrough.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
-import { activate, choose, type } from "../support/trade-gui/keyboard.ts";
+import { activate, choose, tabTo, type } from "../support/trade-gui/keyboard.ts";
+import { isFocused } from "../support/textbook-walkthrough-keys.ts";
 
 const phase: Phase = (name, started) => guiPhase("costing-posting-activity", name, started);
 const log = diagnostics("costing-posting-activity");
@@ -48,7 +51,19 @@ afterAll(async () => {
 
 const pool = (page: Page, row: number) => page.locator(`#costing-account-pool-${row}`);
 
-/** §1: activity costing, MA-7's sample, a fourth activity added and removed, then the accounts. */
+/** Readability (D1060): each activity's last quantity → Tab → its own cost pool account. */
+async function expectPoolBesideActivity(page: Page, rows: number, products: number) {
+  for (let row = 1; row <= rows; row++) {
+    await tabTo(page, page.locator(`#activity-costing-activity-${row}-usage-${products}`));
+    await page.keyboard.press("Tab");
+    assert.ok(await isFocused(pool(page, row)), `pool ${row} follows activity ${row}'s quantities`);
+  }
+}
+
+/**
+ * §1: activity costing; a pool chosen for the blank activity is cleared by MA-7's sample, which
+ * replaces every activity; a fourth activity added and removed; then the accounts.
+ */
 async function fillAndPreview(page: Page, flow: Case) {
   const t = costingText(flow.language);
   const named = activityCostingText(flow.language);
@@ -56,7 +71,11 @@ async function fillAndPreview(page: Page, flow: Case) {
   await activate(page, page.getByRole("link", { name: t("costing.new"), exact: true }));
   await pickRadio(page, "costing-sourceType", "activityCosting");
   await type(page, page.locator("#costing-sourceRef"), SOURCE_REF);
+  await choose(page, pool(page, 1), activityAccounts.pools[0]);
   await activate(page, button(page, named("activityCosting.sample")));
+  await expect.poll(() => pool(page, 3).count()).toBe(1);
+  for (const row of [1, 2, 3]) expect(await pool(page, row).inputValue()).toBe("");
+  await expectPoolBesideActivity(page, 3, 2);
   await activate(page, button(page, named("activityCosting.addActivity")));
   await expect.poll(() => pool(page, 4).count()).toBe(1);
   const fourth = named("activityCosting.activityN", { row: 4 });

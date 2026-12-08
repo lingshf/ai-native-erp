@@ -11,8 +11,9 @@ import {
   costingRoles,
   processCostingRoles,
 } from "@erp/core/contracts/costing-posting";
+import type { AccountDto } from "@erp/core/contracts/master-data";
 import { AccountFields, useCompanyAccounts } from "./account-fields.tsx";
-import { ActivityInputsBlock, PoolFields } from "./activity-blocks.tsx";
+import { ActivityInputsBlock } from "./activity-blocks.tsx";
 import { ActivitySummary } from "./activity-summary.tsx";
 import type { PreviewOk, Refusal } from "./costing-api.ts";
 import type { CostingText } from "./costing-labels.ts";
@@ -118,7 +119,12 @@ function InputsBlock({
   form,
   t,
   language,
-}: Pick<Shown, "t"> & { form: PostingForm; language: Preferences["language"] }) {
+  options,
+}: Pick<Shown, "t"> & {
+  form: PostingForm;
+  language: Preferences["language"];
+  options: readonly AccountDto[];
+}) {
   if (form.sourceType === "processCosting")
     return (
       <>
@@ -130,8 +136,16 @@ function InputsBlock({
     return (
       <ActivityInputsBlock
         language={language}
+        choice={{
+          pools: form.pools,
+          options,
+          refusals: form.refusals,
+          costing: t,
+          onPool: form.setPool,
+        }}
         onInputs={form.setSource}
         onRemoveActivity={form.removePool}
+        onClearPools={form.clearPools}
       />
     );
   return <JobInputsBlock language={language} onInputs={form.setSource} />;
@@ -170,7 +184,7 @@ export function PostingFormPage({ company, t, preferences }: Shown & { company: 
   return (
     <section className="costing-form" aria-label={t("costing.new")}>
       <SourceBlock form={form} t={t} />
-      <InputsBlock form={form} t={t} language={preferences.language} />
+      <InputsBlock form={form} t={t} language={preferences.language} options={options} />
       <AccountFields
         roles={roles}
         accounts={form.accounts}
@@ -178,19 +192,7 @@ export function PostingFormPage({ company, t, preferences }: Shown & { company: 
         refusals={form.refusals}
         t={t}
         onChange={form.setAccount}
-      >
-        {activity && (
-          <PoolFields
-            inputs={request?.sourceType === "activityCosting" ? request.inputs : null}
-            pools={form.pools}
-            options={options}
-            refusals={form.refusals}
-            language={preferences.language}
-            t={t}
-            onChange={form.setPool}
-          />
-        )}
-      </AccountFields>
+      />
       <Problems form={form} t={t} />
       <div className="ui-form-actions">
         <button

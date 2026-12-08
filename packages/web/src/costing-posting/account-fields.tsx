@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from "react";
+import { useEffect } from "react";
 import type { CostingLineRole } from "@erp/core/contracts/costing-posting";
 import { type AccountDto, accountsPageSchema } from "@erp/core/contracts/master-data";
 import { pageItems, usePages } from "../management/use-pages.ts";
@@ -17,12 +17,13 @@ export function useCompanyAccounts(company: string): readonly AccountDto[] {
 
 /**
  * One role's account; its refusal (§3) sits beside it. GL-COST-03: a cost pool, one per activity,
- * passes its own id and label.
+ * passes its own id and label, kept for screen readers only inside its activity's table row.
  */
 export function AccountField({
   role,
   id = `costing-account-${role}`,
   label,
+  hideLabel = false,
   value,
   options,
   refusal,
@@ -32,6 +33,7 @@ export function AccountField({
   role: CostingLineRole;
   id?: string;
   label?: string;
+  hideLabel?: boolean;
   value: string;
   options: readonly AccountDto[];
   refusal: Refusal | undefined;
@@ -41,7 +43,9 @@ export function AccountField({
   const errorId = `${id}-error`;
   return (
     <div className="ui-field">
-      <label htmlFor={id}>{label ?? t(`costing.role.${role}`)}</label>
+      <label htmlFor={id} className={hideLabel ? "visually-hidden" : undefined}>
+        {label ?? t(`costing.role.${role}`)}
+      </label>
       <select
         id={id}
         required
@@ -74,7 +78,6 @@ export function AccountFields<Role extends CostingLineRole>({
   refusals,
   t,
   onChange,
-  children,
 }: {
   roles: readonly Role[];
   accounts: Readonly<Partial<Record<Role, string>>>;
@@ -82,7 +85,6 @@ export function AccountFields<Role extends CostingLineRole>({
   refusals: readonly Refusal[];
   t: CostingText;
   onChange: (role: Role, code: string) => void;
-  children?: ReactNode;
 }) {
   const active = options.filter((account) => account.active);
   return (
@@ -99,7 +101,6 @@ export function AccountFields<Role extends CostingLineRole>({
           onChange={(code) => onChange(role, code)}
         />
       ))}
-      {children}
     </fieldset>
   );
 }
