@@ -44,18 +44,42 @@ export async function expectNarrowSticky(page: Page, selector: string) {
   }
 }
 
-/** At 390 px the frame at `selector` scrolls sideways itself instead of widening the page. */
-export async function expectNarrowFramed(page: Page, selector: string, name: string) {
+/** The frame is wider inside than out, and scrolling it to the far right moves it. */
+async function expectScrolls(frame: Locator, name: string) {
+  const moved = await frame.evaluate((element) => {
+    const before = element.scrollLeft;
+    element.scrollLeft = element.scrollWidth;
+    const after = element.scrollLeft;
+    element.scrollLeft = before;
+    return { scroll: element.scrollWidth, client: element.clientWidth, before, after };
+  });
+  assert.ok(
+    moved.scroll > moved.client,
+    `the ${name} has room to scroll: ${JSON.stringify(moved)}`,
+  );
+  assert.ok(moved.after > moved.before, `the ${name} scrolls sideways: ${JSON.stringify(moved)}`);
+}
+
+/**
+ * At 390 px the frame at `selector` scrolls sideways itself instead of widening the page; with
+ * `scrolls`, it must also actually overflow its frame and move when scrolled (FAMA-33 AC7).
+ */
+export async function expectNarrowFramed(
+  page: Page,
+  selector: string,
+  name: string,
+  { scrolls = false }: { scrolls?: boolean } = {},
+) {
   const viewport = page.viewportSize();
   await page.setViewportSize({ width: 390, height: 844 });
   try {
-    const overflow = await page
-      .locator(selector)
-      .evaluate((element) => getComputedStyle(element).overflowX);
+    const frame = page.locator(selector);
+    const overflow = await frame.evaluate((element) => getComputedStyle(element).overflowX);
     assert.ok(
       ["auto", "scroll"].includes(overflow),
       `the ${name} scrolls in its frame: ${overflow}`,
     );
+    if (scrolls) await expectScrolls(frame, name);
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(width <= 390, `the page fits 390 px: ${width}`);
   } finally {

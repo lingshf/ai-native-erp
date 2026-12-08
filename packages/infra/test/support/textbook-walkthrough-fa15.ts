@@ -3,7 +3,8 @@
 // amount 1,000,000.00, the effective rate 9.9953 %, the total interest income 545,000.00 and the
 // five-row schedule, and ✦ quotes the initial amount without covering any table's numbers
 // (PANEL-01). At 390 px the page does not overflow, the schedule scrolls inside its own frame with
-// the period column held in view, and the journal stays inside its own frame. Nothing is written.
+// the period column held in view, and the journal is wider than its own frame and scrolls inside
+// it. Nothing is written.
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
 import { fa15DebtInvestment as fa15 } from "@erp/core/textbook";
@@ -58,5 +59,5 @@ export async function walkFa15(
     },
   );
   await expectNarrowSticky(page, schedule);
-  await expectNarrowFramed(page, journal, "journal");
+  await expectNarrowFramed(page, journal, "journal", { scrolls: true });
 }
