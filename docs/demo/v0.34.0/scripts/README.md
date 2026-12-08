@@ -1,6 +1,6 @@
 # v0.34.0 Demo 脚本（基于 v0.33.0 的脚本，S47 ⑤）
 
-这些脚本是发布文档，不是产品或 CI 代码。本 PR 里的脚本做过语法检查、`shoot-guard.selftest.mjs`（3 项通过）和下面的**替身演练**；另有真实树 `-SkipCapture` 运行（证据 `../real-skipcapture.txt` 与回执，**开窗前**、非拍图）：真实 API 接受了 seed-docs 的全部商品、发票、订单、报价。`-SkipCapture` 与替身都不启动浏览器、不验证 DOM，capture 只能由窗口内浏览器干跑验证；两份证据分开，互不替代。正式运行只能在 D442 时段内经 slot-run（入口 `steps-v0.34.0.ps1`）。
+这些脚本是发布文档，不是产品或 CI 代码。本 PR 里的脚本做过语法检查、`shoot-guard.selftest.mjs`（3 项通过）、`screen.selftest.mjs`（4 项通过）和下面的**替身演练**；另有真实树 `-SkipCapture` 运行（证据 `../real-skipcapture.txt` 与回执，**开窗前**、非拍图）：真实 API 接受了 seed-docs 的全部商品、发票、订单、报价。`-SkipCapture` 与替身都不启动浏览器、不验证 DOM，capture 只能由窗口内浏览器干跑验证；两份证据分开，互不替代。正式运行只能在 D442 时段内经 slot-run（入口 `steps-v0.34.0.ps1`）。
 
 ## 文件
 
@@ -9,6 +9,7 @@
 - `seed-docs.mjs`：经真实 HTTP API 保存场景要解读的单据，并写出 `seed-ids.json`：库存商品 STOCK（五个必填科目：收入 4000、存货 1310、销货成本 5000、盘亏 5000、盘盈 4000）与服务商品 SERVICE、采购发票 AP-STOCK34（过账凭证 = AI-14 的凭证）、销售发票 AR-STOCK34、订单 PO-DEMO34、报价 QT-DEMO34（有效期 = 当天 + 30 天）。
 - `snapshot-loop.ps1`：包装 `scripts/slot/gate-snapshot.ps1`，工具退出后写 `<OutFile>.exit` 回执（退出码、行数、TSV 的 SHA-256、起止时间）。
 - `stub-server.mjs`、`stub-rehearsal.ps1`：替身与演练（见下）。
+- `screen.mjs`、`screen.selftest.mjs`：「元素是否整个在视口内（且在其滚动容器内）」的纯几何判定，`mustBeOnScreen` 用它；自测 4 项含 v0.34.0 首次干跑失败的真实数值（订单行表 y=995、视口高 900）的拒绝分支。`node --test docs/demo/v0.34.0/scripts/screen.selftest.mjs`。
 - `capture-v0.34.0.mjs`：25 个场景 × 中文红 / 英文绿，1440 px，共 50 张。01 目录改为 24 行（MA-14 已并入；行数是脚本顶部的常量 `CATALOGUE_ROWS`）；21 订单（修正）、22 凭证（AI-14）、23 存货（AI-15）、24 报价（AI-17）、25 发票列表（AI-18）。
 
 ## D1019：两个正式记录步骤
@@ -21,6 +22,20 @@
 - ① 替身演练 `stub-rehearsal.ps1 -Port <非 4173> -OutDir <目录>`：A 通过；A 另核对回执里 demo.sqlite、隐藏文件 `hidden.txt` 与隐藏目录内 `.hidden-dir\inner.txt` 的字节数与 SHA-256 值及 `files=4`；B 端口在 12 次 seed 写入后被 holder 进程取走（holder 确认已监听才放行响应），`Assert-Owner "before documents seed"` 必须拒绝，并在同一条消息里断言 `listeners=<holder 的 PID>`、拒绝后 0 次写入、holder 0 次请求（原始请求日志 `stub-requests.jsonl`）、回执仍写出；F 无人监听（替身退出）必须同样拒绝且报 `listeners=none`；E 回执无法写入时退出非零、账套保留；C 替身是有状态的（模板 11）：必填字段、伙伴/商品/税码须已建、商品类型与必填科目（`trade-master-product.ts`）、单据方向与商品角色（`trade-inventory-lines.ts:18`）、报价有效期、发票须先预览再确认，不符返回 400，seed 未用到的写路由返回 404；C 同时有正例与 8 个负例；D 快照包装保留退出码与回执。窗口内的干跑不能代替它。`-OutDir` 必须是空目录或新目录，否则演练拒绝运行（旧证据不得混入）；请求日志缺失即失败。本轮原始产物（每个 case 的 `stub-requests.jsonl`、`runner.log`、回执、B 的 `.holder`/`.ready`、`C-direct.jsonl`）存于 `../rehearsal-evidence/`，B 的同次拒绝行见其 `runner.log`。
 - ② 开窗前核对回执并把样本附在窗口申请里；窗口后 `run-through.md` 列实际产物（路径、SHA-256、行数），缺件按偏差报 TL。
 - ④ 本版改变的全库计数是样例目录 24 行。硬编码位置：`capture-v0.34.0.mjs` 的常量 `CATALOGUE_ROWS`（断言 ×2 与截图名 `01-catalogue-24-…` 都用它）和本 README；用户文档 `docs/user/teaching-samples.md` 已写 24 行。
-- ⑤ 每个解读场景都在拍前、拍后断言被解读对象在视口内可见（订单行表按订单号命名且有 2 行、凭证标题与分录表含 1310、存货对话框与流水行、报价区域与明细行、发票列表含四个发票号），并断言答案里的数字与该表一致（分录行数、收发笔数、报价行数与有效期、发票张数）；答案不得出现订单号、报价号或 PARTY。
+- ⑤ 每个解读场景都在拍前、拍后断言被解读对象在视口内可见（订单行表按订单号命名、未开票列（第 7 列）表头与两条业务行（不含汇总行）的未开票格 10、4 在滚动容器内可见、凭证标题与分录表含 1310、存货对话框与流水行、报价区域与明细行、发票列表含四个发票号），并断言答案里的数字与该表一致（分录行数、收发笔数、报价行数与有效期、发票张数）；答案不得出现订单号、报价号或 PARTY。
 
 **未经干跑核实的点**：凭证分录表的选择器 `.jv-detail .jv-rows`（由源码推断）；存货流水表 `aria-labelledby='inv-movements-title'`；发票列表容器 `.tinv-list-scroll` 内的行按钮；报价区域名含报价号；各场景 demo 答案的措辞（如“共 N 行分录”“共 N 笔收发”“有效期至”“共 N 张发票”）与行数一致；（seed-docs 已由真实树 `-SkipCapture` 验证被接受。）这些任何一项不符，窗口内干跑会失败，不要放宽断言去迁就。
+
+## 场景 21–25 的视口排查（v0.34.0 首次干跑后）
+
+首次干跑（窗口 SHA c7e0dfd）在场景 21 失败：订单行表在 y=995，落在 900 高视口之外。修法是拍前用 `revealBottom` 把被解读对象滚到视口内（底边距视口底 `REVEAL_MARGIN`=120 px，让上方的标题与金额一起入镜；✦ 面板是 `position: fixed`，始终在屏），断言不变（D11），并按 D1022 ⑤ 新增“答案元素在视口内”的断言；`shoot` 对这些场景用 `keepScroll`，不再回滚到顶部。
+
+| 场景 | 被解读对象与断言 | 首屏落在视口外的风险 | 处理 |
+|---|---|---|---|
+| 21 订单 | 订单行表（按订单号命名；断言第 7 列表头与两条业务行的未开票格 10 / 4 在容器内可见，汇总行不计行数；整段表头最窄 1040 px，抽屉打开后放不下，故不整表判定） | 已发生：订单页顶部是列表与筛选，行表在 y=995 | `revealBottom(行表)` |
+| 22 凭证 | `.jv-detail` 标题 + `.jv-rows` | 有：凭证详情在列表与表单之下，位置未知 | `revealBottom(.jv-detail)`，标题与分录表仍各自断言 |
+| 23 存货 | 对话框标题 + 流水行 | 有：流水表在商品信息之下，对话框内部可能要滚动 | `revealBottom(流水行)` |
+| 24 报价 | 报价区域 + 明细行 | 有：区域在列表与表单之下，区域整体须入视口 | `revealBottom(区域)` |
+| 25 发票列表 | 列表容器内四个发票号的单元格 | 较低：列表在页首筛选之下，仅四行；仍统一处理 | `revealBottom(列表)` |
+
+边界：如果被滚动的元素加上其标题高于视口，`mustBeOnScreen` 会如实失败，不会放宽。这些位置判断来自源码与 21 的失败截图，不是浏览器运行；仍由窗口内的浏览器干跑首次验证（脚本没有场景子集开关，干跑跑全量）。
