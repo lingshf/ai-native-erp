@@ -988,15 +988,16 @@ async function ma14TransferPricing({ page, combo, tag }) {
   await openSample(page, combo, "MA-14");
   const compared = page.getByRole("table", { name: L.ma14Results[combo.lang], exact: true });
   const range = page.locator("section.transfer-range");
-  // The comparison table scrolls inside its own .grid-wrap.scroll-hint (the product design); in English it is wider than the window, so the wrap is what must lie on screen, with the table starting inside it.
+  // The comparison table scrolls inside its own .grid-wrap.scroll-hint (the product design); in English it is wider than the window, so the wrap is what must lie on screen, with its method column and first value column readable inside it.
   const wrap = compared.locator("xpath=ancestor::div[contains(concat(\" \", normalize-space(@class), \" \"), \" grid-wrap \")][1]");
   await compared.waitFor();
   const shown = async () => {
     await revealBottom(page, compared);
     await mustBeOnScreen(page, wrap, `${tag} MA-14 comparison table (scroll wrap)`);
-    const tableBox = await compared.boundingBox();
-    const wrapBox = await wrap.boundingBox();
-    must(tableBox !== null && wrapBox !== null && tableBox.x >= wrapBox.x && tableBox.y >= wrapBox.y && tableBox.y + tableBox.height <= wrapBox.y + wrapBox.height + 1, `${tag} MA-14 comparison table does not start inside its scroll wrap: ${JSON.stringify({ tableBox, wrapBox })}`);
+    // A box that merely starts inside the wrap could be clipped to a sliver: the method heading and the first value column header must be fully readable inside the wrap (the wider columns scroll, as in scene 21).
+    await mustBeOnScreen(page, compared.locator("thead th").nth(0), `${tag} MA-14 method column header`, wrap);
+    await mustBeOnScreen(page, compared.locator("thead th").nth(1), `${tag} MA-14 first value column header`, wrap);
+    await mustBeOnScreen(page, compared.locator("tbody tr").first().locator("th").first(), `${tag} MA-14 first method name`, wrap);
     await mustBeOnScreen(page, range, `${tag} MA-14 range`);
     const text = await range.innerText();
     must(text.includes("38.00") && text.includes("50.00"), `${tag} MA-14 range does not show 38.00 and 50.00`);

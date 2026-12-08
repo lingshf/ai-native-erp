@@ -74,6 +74,7 @@ class Loc {
   }
   async boundingBox() {
     if (process.env.ERP_FAKE_NODIFF && /job-costing-difference/u.test(this.desc)) return null;
+    if (process.env.ERP_FAKE_MA14CLIP && /css\(thead th\)>nth\(1\)/u.test(this.desc) && /ma14|MA-14|transfer|comparison|比较|对比/iu.test(this.desc)) return { x: 1439, y: 120, width: 200, height: 30 };
     return { x: 300, y: 120, width: 1000, height: 400 };
   }
   async isVisible() {
