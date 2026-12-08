@@ -166,7 +166,7 @@
   }
   ```
 
-  - `invalid` 时：`{ "status": "invalid", "reason": "rate_below_zero", "initialAmount": "120000.01", "undiscountedCashFlows": "120000.00" }`，没有其他键。
+  - `invalid` 时两种 `reason` 的键集相同，恰为 `status`、`reason`、`initialAmount`、`undiscountedCashFlows` 四个，没有其他键。用例 6：`{ "status": "invalid", "reason": "rate_below_zero", "initialAmount": "120000.01", "undiscountedCashFlows": "120000.00" }`；用例 7：`{ "status": "invalid", "reason": "rate_above_limit", "initialAmount": "1.00", "undiscountedCashFlows": "120000.00" }`。
   - 页面显示完整摊销表。
   - 科目键只有 `debtInvestmentCost`、`debtInvestmentAdjustment`、`interestReceivable`、`investmentIncome`、`bank` 五个；结果没有尾差键，也不发 k 或精确分数。
   - 键名与顺序以此为准。
@@ -188,7 +188,9 @@
   - 期数：1 与 0，60 与 61，以及 1.5；
   - 交易费用：0 与 −0.01，上限与上限加 0.01；
   - 小数位：2 位与 3 位。
-- 整组：用例 4 与用例 6（相差 0.01）分别为 `ok` 与 `rate_below_zero`。
+- 整组：
+  - 下界：用例 4 与用例 6（相差 0.01）分别为 `ok` 与 `rate_below_zero`。
+  - 上界：面值 100.00，票面 0.00，1 期，交易费用 0。价款 50.00 为 `ok`：k = 10^18，实际利率 100.0000 %；一行，期初 50.00，利息收入 50.00，摊销 50.00，期末 100.00；分录两笔，无 `firstCoupon`：借 成本 100.00 / 贷 利息调整 50.00、银行存款 50.00；借 利息调整 50.00 / 贷 投资收益 50.00。价款 49.99 为 `rate_above_limit`，JSON 为 `{ "status": "invalid", "reason": "rate_above_limit", "initialAmount": "49.99", "undiscountedCashFlows": "100.00" }`。
 - **全上限**：用作 D990 的最长上下文，三笔分录都出现，初始分录三行。输入为面值 999,999,999.99，票面 20.00，60 期，价款 999,999,999.99，交易费用 999,999,999.99。手算常数：
   - C = 1,999,999,999.98，利息调整 999,999,999.99（溢价），票面利息 200,000,000.00；
   - k = 99,834,017,860,375,982，实际利率 9.9834 %；
@@ -220,16 +222,16 @@
 
 | 编号 | 验收 | 证据类型 | 平台 | 来源 |
 | --- | --- | --- | --- | --- |
-| 1 | FA-15 手算常数（公开层）：样例的每个键、完整摊销表每格与三笔分录每行都等于“设计”；对照用例 1–8 的每个键、每行与分录都等于“设计”（用例 8 逐行断言 60 行） | 单元测试 + 场景测试 | Linux CI | 新增 `core/test/application/debt-investment.test.ts`、`infra/test/scenarios/textbook/fa15-debt-investment.test.ts` |
-| 2 | 精度与不变式（精确层断言分子 k 与分数，公开层断言字符串，两者分开写）：<br>• 样例、用例 1、3、5 与全上限的 k 等于“设计”，且 PV(k / 10^18) ≥ C > PV((k + 1) / 10^18)；<br>• 对全部 `ok` 用例、边界组合与全上限：`interestAdjustment` = C − 面值；每笔分录借贷相等，每行金额 > 0；第 i 行期末 = round(剩余现金流按 r̂ 的精确现值)；最后一行期末 = 面值；每行期末 = 期初 + 利息收入 − 票面利息；下一行期初 = 上一行期末；每行利息收入 ≥ 0，且 \|利息收入 − round(期初 × r̂)\| ≤ 0.01；k = 0 时每行利息收入 = 0.00；`totalInterestIncome` = 利息收入之和 = c × n + 面值 − C；<br>• 固定种子的随机输入（小额与大额各半，并含偏向高利率的低价输入）同样满足上面各条；<br>• `invalid`：用例 6、7 的 JSON 逐键相等，且没有摊销表与分录；<br>• 字段边界三层各测 N 与 N+1 | 单元测试 | Linux CI | 同 1 |
-| 3 | 页面：<br>• 深链 `?sample=FA-15` 预填，显示初始入账金额、利息调整、实际利率（9.9953 %）、完整摊销表、合计利息收入与三笔分录；<br>• 样例与用例 1–8 每格等于 AC1 的手算值（组件测试逐格断言）；用例 6、7 在结果区显示对应的 `invalid` 说明，且无摊销表；<br>• 字段错误显示在该字段，并由 `role="alert"` 朗读；<br>• 只用键盘可完成全部输入；中英、红绿主题；缺键测试 | 组件测试 | Linux CI | 新增 `web/test/debt-investment.test.tsx`（超 250 行时拆 `-keys`） |
-| 4 | 解读：<br>• 服务端上下文的 `result` 与样例 JSON 逐键、逐值相等（含摘录只有三行、`scheduleRows` 5）；用例 5 摘录只有一行；用例 6 的 `result` 等于 `invalid` JSON；<br>• 顶层键集合严格等于 `scope`、`teaching`、`language`、`inputs`、`result`；<br>• 请求夹带 `result`、多余或缺少字段、任一字段越界均返回 400，且 `adapter.calls` 为空 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-fa-s50*.test.ts` |
+| 1 | FA-15 手算常数（公开层）：<br>• 单元测试：样例的每个键、完整摊销表每格与三笔分录每行都等于“设计”；对照用例 1–8 与上下界两组的每个键、每行与分录都等于“设计”（用例 8 逐行断言 60 行）。逐格金额只在这一层断言；<br>• 场景测试：样例经 HTTP 往返后的初始入账金额、实际利率、合计利息收入、行数与三笔分录的步骤名等于“设计”，不重复逐格断言 | 单元测试 + 场景测试 | Linux CI | 新增 `core/test/application/debt-investment.test.ts`、`infra/test/scenarios/textbook/fa15-debt-investment.test.ts` |
+| 2 | 精度与不变式（精确层断言分子 k 与分数，公开层断言字符串，两者分开写）：<br>• 样例、用例 1、3、5 与全上限的 k 等于“设计”，且 PV(k / 10^18) ≥ C > PV((k + 1) / 10^18)；上界组 k = 10^18 且 PV(1) = C（k 已到上限，不再比较 k + 1）；<br>• 对全部 `ok` 用例、边界组合与全上限：`interestAdjustment` = C − 面值；每笔分录借贷相等，每行金额 > 0；第 i 行期末 = round(剩余现金流按 r̂ 的精确现值)；最后一行期末 = 面值；每行期末 = 期初 + 利息收入 − 票面利息；下一行期初 = 上一行期末；每行利息收入 ≥ 0，且 \|利息收入 − round(期初 × r̂)\| ≤ 0.01；k = 0 时每行利息收入 = 0.00；`totalInterestIncome` = 利息收入之和 = c × n + 面值 − C；<br>• 固定种子的随机输入（小额与大额各半，并含偏向高利率的低价输入）同样满足上面各条；<br>• `invalid`：用例 6、7 与上界组价款 49.99 的 JSON 逐键相等（键集恰为四个），且没有摊销表与分录；上下界两组相邻输入的结果分别为 `ok` 与 `invalid`；<br>• 字段边界三层各测 N 与 N+1 | 单元测试 | Linux CI | 同 1 |
+| 3 | 页面：<br>• 深链 `?sample=FA-15` 预填，显示初始入账金额、利息调整、实际利率（9.9953 %）、完整摊销表、合计利息收入与三笔分录；<br>• 组件测试只断言代表值，不逐格复算：样例显示 1,000,000.00、9.9953 %、545,000.00，第 1 行与最后一行期末，5 行；用例 1 的行数，用例 3 没有收息分录，用例 8 为 60 行；逐格金额由 AC1 单元测试负责；<br>• 用例 6、7 在结果区显示对应的 `invalid` 说明，且无摊销表与分录；<br>• 字段错误显示在该字段，并由 `role="alert"` 朗读；<br>• 只用键盘可完成全部输入；中英、红绿主题；缺键测试 | 组件测试 | Linux CI | 新增 `web/test/debt-investment.test.tsx`（超 250 行时拆 `-keys`） |
+| 4 | 解读：<br>• 服务端上下文的 `result` 与样例 JSON 逐键、逐值相等（含摘录只有三行、`scheduleRows` 5）；用例 5 摘录只有一行；用例 6、7 的 `result` 分别等于对应的 `invalid` JSON（键集恰为四个）；<br>• 顶层键集合严格等于 `scope`、`teaching`、`language`、`inputs`、`result`；<br>• 请求夹带 `result`、多余或缺少字段、任一字段越界均返回 400，且 `adapter.calls` 为空 | HTTP 测试（`aiHttpFixture`） | Linux CI | 新增 `ai-interpret-fa-s50*.test.ts` |
 | 5 | 演示回答：<br>• 引用“1000000.00”“9.9953”“545000.00”（中英各一）；教学模式关闭时，用例 3 不出现“收息”（en “coupon received”），用例 6 不出现“摊销”（en “amortis”）；<br>• 教学模式关闭时没有“会计原理”；<br>• D990 长度表含 `debtInvestment` 的样例、用例 1、3、6 与全上限 × 中英 × 教学开 / 关，每条 ≤ 1,200 字符 | 单元测试 | Linux CI | 新增；D990 长度表 |
 | 6 | 零写入：解读一次，全表哈希与 `total_changes()` 不变 | HTTP 测试 | Linux CI | 同 4 |
 | 7 | 走查（E2E）：<br>• 财务会计用例在 FA-14 之后只用键盘从公司页清单打开 FA-15，页面显示 1,000,000.00、9.9953 %、545,000.00 与 5 行摊销表；<br>• ✦ 解读引用“1000000.00”，并满足 PANEL-01 统一判据；<br>• 真实 Chrome 390 px：页面无横溢，摊销表与分录表在自身框内横向滚动；<br>• 财务会计用例 ≤ 90 s；慢测文件与新支持文件各 ≤ 250 行 | 走查慢测 | Linux CI | 现有财务会计走查慢测 |
 | 8 | 教材契约：新路由被接受、枚举外路由被拒绝；`GET /api/v1/demo/textbook` 经严格 schema 解析通过，`samples` 共 30 项，最后一项为 FA-15 | 契约测试 + HTTP 测试 | Linux CI | 既有契约与目录测试追加 |
 | 9 | **写死的样例数与侧栏序列**（D1022 ④）：<br>• 现状表每一处都按“改为”更新；开工时先在 base 上跑命令 B 的旧值版本（即命令 A）确认现值；<br>• PR 正文贴出命令 A（应为空）与命令 B（每个测试文件至少命中一行）在 head 上的输出；<br>• 合并前在 head 上本地跑以下测试并贴结果：`companies-textbook-gui.slow`、`textbook-walkthrough-fa-gui.slow`、`ledger-ratio-analysis-page`、`demo-textbook`、`App.test` | 测试输出 | Linux CI + 本地 | PR |
-| 10 | 打包：<br>• 第一次 bundle-measure 在实际 base 上实测首屏；<br>• 单项按本 PR 的实际 base → head 计算，符合下表；<br>• PR 正文列出首屏新增的全部源码行；<br>• **每个**合并候选 head 的首屏绝对值不超过 S50 计划的上限 | bundle-measure | Linux CI | PR |
+| 10 | 打包：<br>• 第一次 bundle-measure 在实际 base 上实测首屏；<br>• 单项按本 PR 的实际 base → head 计算，符合下表；<br>• PR 正文列出首屏新增的全部源码行；<br>• **每个**合并候选 head 的首屏绝对值不超过 154,600 B（D1056） | bundle-measure | Linux CI | PR |
 | 11 | 独立 QA（D989）：在合并候选 head 上复跑验收 3、7 与 R3；回执写明 40 位 head、命令或场景原文与原始产物链接 | QA 回执 | Linux CI + Windows Chrome | QA |
 
 AC9 的命令（main `ad5d03c` 上的实测值；开工时据实修正，并在 PR 正文写明修正处）：

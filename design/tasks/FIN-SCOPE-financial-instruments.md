@@ -56,7 +56,7 @@
 
 | 片 | ✦ 入口 | 上下文 `result`（白名单） | 演示回答要点 | 场景测试 |
 | --- | --- | --- | --- | --- |
-| FIN-1 | “✦ 解读这项债权投资” | 见 [FAMA-33](FAMA-33-debt-investment-amortised-cost.md)：`status`、初始入账金额、利息调整、每期票面利息、实际利率（4 位小数）、合计利息收入、摊销表摘录与行数、三笔分录；`invalid` 时只有 `status` 与 `reason` | 初始入账金额为什么含交易费用；实际利率为什么不等于票面利率；利息调整怎样逐期摊完 | `fa15-debt-investment.test.ts` |
+| FIN-1 | “✦ 解读这项债权投资” | 见 [FAMA-33](FAMA-33-debt-investment-amortised-cost.md)：`status`、初始入账金额、利息调整、每期票面利息、实际利率（4 位小数）、合计利息收入、摊销表摘录与行数、三笔分录；`invalid` 时两种 `reason` 都恰为 `status`、`reason`、初始入账金额 `initialAmount`、未折现现金流合计 `undiscountedCashFlows` 四个键 | 初始入账金额为什么含交易费用；实际利率为什么不等于票面利率；利息调整怎样逐期摊完 | `fa15-debt-investment.test.ts` |
 | FIN-2 | “✦ 解读这项其他债权投资” | 在 FIN-1 的结果上加：各期末公允价值摘录、公允价值变动与累计其他综合收益摘录、处置时的转出额 | 利息收入与 FIN-1 相同；公允价值变动不进损益；处置时累计其他综合收益转入投资收益 | `fa16-fvoci-debt.test.ts` |
 | FIN-3 | “✦ 解读这两种处理” | 两列（FVTPL、FVOCI 权益）各自的初始入账金额、各期公允价值变动与去向、现金股利、处置损益或转入留存收益的金额、两种处理的累计损益差 | 交易费用与公允价值变动去向不同；FVOCI 权益不转损益 | `fa17-fair-value-investment.test.ts` |
 | FIN-4 | “✦ 解读这项减值” | 各期阶段、预期信用损失、损失准备余额与本期计提 / 转回、计息基础与利息收入摘录 | 三阶段的差别；阶段 3 为什么按摊余成本计息；准备转回 | `fa18-expected-credit-loss.test.ts` |
