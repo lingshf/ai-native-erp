@@ -46,6 +46,7 @@ export function OrderWorkspace(props: OrderWorkspaceProps) {
   const currency = draft.currency || company.currency;
   useCurrencyReads(company, [currency]);
   const amount = (value: number) => money(value, currency);
+  const view = { company, language, teaching: preferences.teaching, money, t };
 
   return (
     <>
@@ -101,14 +102,7 @@ export function OrderWorkspace(props: OrderWorkspaceProps) {
       </form>
       {saved && (
         <FastTab id="tord-saved" title={t("tord.savedTitle")} summary={saved.orderId}>
-          <OrderView
-            order={saved}
-            company={company}
-            language={language}
-            teaching={preferences.teaching}
-            money={money}
-            t={t}
-          />
+          <OrderView order={saved} {...view} />
         </FastTab>
       )}
       <OrderList
@@ -121,11 +115,7 @@ export function OrderWorkspace(props: OrderWorkspaceProps) {
         onOpen={(orderId) => commands.open(orderId, true)}
       />
       <OrderLookup
-        company={company}
-        language={language}
-        teaching={preferences.teaching}
-        money={money}
-        t={t}
+        {...view}
         request={entry.opened}
         onLookup={(orderId) => commands.open(orderId, false)}
         onBack={onBack}
