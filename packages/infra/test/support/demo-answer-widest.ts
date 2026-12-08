@@ -137,3 +137,21 @@ export const deferredTaxBounds = () => {
     items: items.map(row),
   };
 };
+
+/** Five jobs in process, every amount at its limit over 0.01 budgeted hours: 20-digit figures. */
+export const jobCostingBounds = () => {
+  const max = "999999999.99";
+  const job = {
+    status: "inProcess",
+    units: "1000000000",
+    directMaterials: max,
+    directLabour: max,
+    labourHours: max,
+  };
+  return {
+    budgetedOverhead: max,
+    budgetedLabourHours: "0.01",
+    actualOverhead: "0.00",
+    jobs: Array.from({ length: 5 }, () => job),
+  };
+};

@@ -129,6 +129,8 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("deferredTax"), inputs: rowsAndStrings }),
   // AI-21 (D1038): light; contracts/ai-interpret-request.ts holds the document id rule.
   z.strictObject({ kind: z.literal("tradeInvoice"), documentId: z.string().max(36) }),
+  // FAMA-29 (D1031): jobs and three strings; the server swaps in contracts/job-costing-schema.ts.
+  z.strictObject({ kind: z.literal("jobCosting"), inputs: rowsAndStrings }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,
