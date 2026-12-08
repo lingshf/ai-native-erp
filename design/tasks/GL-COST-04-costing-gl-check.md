@@ -71,7 +71,7 @@ const activityGlCheck = z.strictObject({
 
 - 预览带 `existing` 时，无论 `existing.sameCommand` 为 `true` 还是 `false`，都**不返回** `glCheck`：
   - `sameCommand: true`：总账已含本命令的凭证，再加 N 会重复计算；
-  - `sameCommand: false`：这是冲突运行（分步法 `{ runId, sameCommand }`、作业成本法 `{ journalId, sameCommand }`），不是可用的过账预览；总账含的是另一次运行的凭证，不一定是**本**命令的，核对无从对照。
+  - `sameCommand: false`：这是冲突运行（分步法与作业成本法的 `existing` 都是 `{ runId, sameCommand }`，见 `costing-posting-schema-parts.ts` 第 37 行；`{ journalId, sameCommand }` 只属冲销预览，本任务不涉及），不是可用的过账预览；总账含的是另一次运行的凭证，不一定是**本**命令的，核对无从对照。
 - 不返回时 `reportBalances` 也不调用（见 AC5）。
 - `glCheck` **不进指纹**、不进确认请求、不存入运行记录；运行详情页不变。
 - 分批法分支与 `invalid` 不变；冲销预览不变。

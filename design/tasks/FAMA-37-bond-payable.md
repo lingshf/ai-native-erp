@@ -241,7 +241,7 @@ FA-15..18 都是持有方。发行方最常考也最易错的是可转换公司�
 
 | 编号 | 验收 | 证据类型 | 平台 | 来源 |
 | --- | --- | --- | --- | --- |
-| 1 | FA-19 手算常数：单元测试断言样例 `result` 每个键、五行表每格（含第 3..5 行核对）与四笔分录每行，以及对照用例 1–12 的每个给出值与分录行（用例 12 断言分录恰为 `issue` 与 `conversion` 两笔）。场景测试只断言样例经 HTTP 往返后的 `liabilityComponent`、`equityComponent`、`carryingAtConversion`、`capitalReserve` | 单元 + 场景 | Linux CI | 新增 `core/test/application/bond-payable.test.ts`、`infra/test/scenarios/textbook/fa19-bond-payable.test.ts` |
+| 1 | FA-19 手算常数：单元测试断言样例正式输出：`result` 每个键、逐期表**恰两行**（c = 2）每格与四笔分录每行；第 3..5 行不在正式输出中，只用 FIN-1 `remainingValues` / `debtSchedule` 直接计算作参考核对（断言第 5 行期末等于面值），以及对照用例 1–12 的每个给出值与分录行（用例 12 断言分录恰为 `issue` 与 `conversion` 两笔）。场景测试只断言样例经 HTTP 往返后的 `liabilityComponent`、`equityComponent`、`carryingAtConversion`、`capitalReserve` | 单元 + 场景 | Linux CI | 新增 `core/test/application/bond-payable.test.ts`、`infra/test/scenarios/textbook/fa19-bond-payable.test.ts` |
 | 2 | 不变式（§计算）对全部用例、全上限与固定种子随机输入（≥ 2,000 组，含 n = 1、c = 1、c = n、零息、票面 = 市场、票面 > 市场、两种拒绝）都成立；逐期表与 `debtSchedule` 同输入逐行相等；字段边界各测 N 与 N+1 | 单元测试 | Linux CI | 同 1 |
 | 3 | 页面：深链预填；结果按“拆分 → 摊销 → 转股”三块排列；显示 87,011.57、12,988.43、4,350.58、91,830.26、94,818.69；利息调整借贷方向用文字“借方 / 贷方”标出，不只靠颜色；用例 4 显示“贷方 4,329.48”；两种拒绝各有说明，`equity_not_positive` 按 E = 0 与 E < 0 显示不同说明（见 §计算），由 `role="alert"` 朗读；用例 12 显示“没有利息分录”且不渲染空分录；“状态转换”表每行一个组件测试；只用键盘可完成；中英、红绿主题；缺键测试 | 组件测试 | Linux CI | 新增 `web/test/bond-payable.test.tsx` |
 | 4 | 解读：对 `adapter.calls[0]` 实际收到的上下文按 §结果 JSON“实际发给 adapter 的上下文”逐层断言键集：顶层五键、`inputs` 七键且值为原文、`result` 15 键、摘录行六键、转股分录行三键；`result` 与样例 JSON 逐键逐值相等；用例 7 摘录 1 行、全上限摘录 3 行且 `scheduleRows` 60；用例 5、6、10 的 `result` 恰为五键；面板披露文案与上述键一致（组件测试）；夹带 `result`、多余键、跨字段问题 → 400，且 `adapter.calls` 为空 | HTTP 测试 | Linux CI | 新增 `ai-interpret-fa-s54*.test.ts` |
