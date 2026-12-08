@@ -1,9 +1,9 @@
 import {
   calculateDeferredTax,
-  deferredTaxInputSchema,
   type DeferredTaxInputs,
   type DeferredTaxResult,
 } from "@erp/core/contracts/deferred-tax";
+import { deferredTaxInputSchema } from "@erp/core/contracts/deferred-tax-schema";
 import type { AiInterpretContext, AiInterpretRequest } from "./index.ts";
 
 /**

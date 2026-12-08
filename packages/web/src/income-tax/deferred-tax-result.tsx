@@ -1,10 +1,11 @@
-import type {
-  DeferredTaxFigures,
-  DeferredTaxInputs,
-  DeferredTaxLoss,
+import {
+  type DeferredTaxFigures,
+  type DeferredTaxInputs,
+  type DeferredTaxLoss,
+  hundredths,
 } from "@erp/core/contracts/deferred-tax";
 import { decimalText } from "../management/page-text.ts";
-import { cents, DifferencesTable, type Shown, signedText } from "./deferred-tax-differences.tsx";
+import { DifferencesTable, type Shown, signedText } from "./deferred-tax-differences.tsx";
 import { JournalPreview } from "./deferred-tax-journal.tsx";
 
 type Result = DeferredTaxFigures | DeferredTaxLoss;
@@ -57,7 +58,7 @@ function TaxableTable({
 }: Shown & { inputs: DeferredTaxInputs; result: Result }) {
   const { language, t } = shown;
   const reversed = result.items.reduce(
-    (sum, row) => sum + cents(row.openingDifference) - cents(row.closingDifference),
+    (sum, row) => sum + hundredths(row.openingDifference) - hundredths(row.closingDifference),
     0n,
   );
   const amount = (value: string) => decimalText(value, language);
@@ -85,7 +86,7 @@ function ExpenseTable({ result, ...shown }: Shown & { result: DeferredTaxFigures
     t("deferredTax.balances", {
       opening: amount(opening),
       closing: amount(closing),
-      movement: signedText(cents(movement), language),
+      movement: signedText(hundredths(movement), language),
     });
   const lines: Lines = [
     ["currentTax", amount(result.currentTax)],

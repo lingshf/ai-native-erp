@@ -13,7 +13,8 @@ import type { DeferredTaxInputs } from "./deferred-tax.ts";
 
 const MILLIONTHS_PER_CENT = 10_000n;
 const cents = (millionths: bigint) => roundedUnits(millionths, MILLIONTHS_PER_CENT);
-const money = (value: bigint) => fixed(value, 2);
+/** Cents as a two-place amount, the inverse of `hundredths`: -1234n → "-12.34". */
+export const money = (value: bigint) => fixed(value, 2);
 /** Millionths with the zeros past the second place dropped: 252500.00, −0.0025. */
 const exact = (millionths: bigint) => fixed(millionths, 6).replace(/(\.\d{2}\d*?)0+$/u, "$1");
 

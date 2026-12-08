@@ -7,8 +7,8 @@ import {
   type DeferredTaxField,
   deferredTaxFieldIssue,
   type DeferredTaxInputs,
-  deferredTaxInputSchema,
 } from "@erp/core/contracts/deferred-tax";
+import { deferredTaxInputSchema } from "@erp/core/contracts/deferred-tax-schema";
 import { fa11DeferredTax as fa11 } from "@erp/core/textbook";
 
 const MAX = "999999999.99";

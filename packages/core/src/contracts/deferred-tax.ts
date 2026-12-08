@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { hundredths } from "./deferred-tax-exact.ts";
 import {
   deferredTaxFigures,
@@ -120,32 +119,6 @@ export function deferredTaxIssues(inputs: DeferredTaxInputs): DeferredTaxIssue[]
   return issues.length ? issues : deferredTaxDuplicateIssues(inputs);
 }
 
-const text = z.string().max(40);
-const row = z.strictObject({
-  item: text,
-  openingCarrying: text,
-  openingTaxBase: text,
-  closingCarrying: text,
-  closingTaxBase: text,
-});
-/** Exactly these fields, 1–5 rows, each by the rule above. A `result` sent along fails as unknown. */
-export const deferredTaxInputSchema = z
-  .strictObject({
-    taxRate: text,
-    accountingProfit: text,
-    nonDeductibleExpenses: text,
-    exemptIncome: text,
-    items: z.array(row).min(1).max(DEFERRED_TAX_MAX_ROWS),
-  })
-  .superRefine((inputs, context) => {
-    for (const { row: at, field = "", code } of deferredTaxFieldIssues(inputs))
-      context.addIssue({
-        code: "custom",
-        path: at === undefined ? [field] : ["items", at - 1, field],
-        message: code,
-      });
-  });
-
 export type DeferredTaxResult =
   | DeferredTaxFigures
   | DeferredTaxLoss
@@ -157,13 +130,13 @@ export function calculateDeferredTax(inputs: DeferredTaxInputs): DeferredTaxResu
   return issues.length ? { status: "invalid", issues } : deferredTaxFigures(inputs);
 }
 
-export { deferredTaxExact, deferredTaxItemKind } from "./deferred-tax-exact.ts";
+export { deferredTaxExact, deferredTaxItemKind, hundredths } from "./deferred-tax-exact.ts";
 export type {
   DeferredTaxItemKind,
   ExactDeferredTax,
   ExactDeferredTaxRow,
 } from "./deferred-tax-exact.ts";
-export { deferredTaxAccounts, deferredTaxJournal } from "./deferred-tax-figures.ts";
+export { deferredTaxAccounts, deferredTaxJournal, money } from "./deferred-tax-figures.ts";
 export type {
   DeferredTaxAccount,
   DeferredTaxBalanceRow,

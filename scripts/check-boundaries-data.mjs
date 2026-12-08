@@ -106,6 +106,7 @@ export const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/transfer-pricing": "contracts",
   "@erp/core/contracts/trade-order-remaining": "contracts",
   "@erp/core/contracts/deferred-tax": "contracts",
+  "@erp/core/contracts/deferred-tax-schema": "contracts",
 });
 // FAMA-12 (D903): MA-5's pure calculation lives in a contract so the browser can run it; the
 // application's interpret scope recomputes with the same code, and may import only these.
@@ -135,6 +136,7 @@ export const applicationContracts = new Set([
   "@erp/core/contracts/trade-order-remaining",
   // FAMA-28 (D1025): FA-11's deferred tax, recomputed by the `deferredTax` scope.
   "@erp/core/contracts/deferred-tax",
+  "@erp/core/contracts/deferred-tax-schema",
 ]);
 // REFAC-46b (D800): lazy routes must pull only the contract domains they use.
 export const webForbidden = new Set(["@erp/core/contracts", "@erp/core/contracts/openapi"]);

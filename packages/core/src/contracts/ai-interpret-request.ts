@@ -18,7 +18,7 @@ import { investmentCenterInputSchema } from "./investment-center.ts";
 import { transferPricingInputSchema } from "./transfer-pricing.ts";
 import { tradeInvoiceListQuerySchema } from "./trade-documents.ts";
 import { tradeOrderListQuerySchema } from "./trade-documents.ts";
-import { deferredTaxInputSchema } from "./deferred-tax.ts";
+import { deferredTaxInputSchema } from "./deferred-tax-schema.ts";
 
 const tradeInvoiceListScopeSchema = z
   .strictObject({

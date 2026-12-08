@@ -1,8 +1,10 @@
-import type {
-  DeferredTaxBalanceRow,
-  DeferredTaxDifferenceRow,
-  DeferredTaxInputs,
-  DeferredTaxItem,
+import {
+  type DeferredTaxBalanceRow,
+  type DeferredTaxDifferenceRow,
+  type DeferredTaxInputs,
+  type DeferredTaxItem,
+  hundredths,
+  money,
 } from "@erp/core/contracts/deferred-tax";
 import { decimalText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
@@ -10,19 +12,13 @@ import type { DeferredTaxText } from "./deferred-tax-labels.ts";
 
 export type Shown = { language: Language; t: DeferredTaxText };
 
-/** A result amount, always two places, in cents; and back. */
-export const cents = (value: string) => BigInt(value.replace(".", ""));
-export function centsAmount(units: bigint): string {
-  const digits = (units < 0n ? -units : units).toString().padStart(3, "0");
-  return `${units < 0n ? "-" : ""}${digits.slice(0, -2)}.${digits.slice(-2)}`;
-}
-/** A movement with its sign written out, "+" included. */
+/** A movement in cents with its sign written out, "+" included. */
 export const signedText = (units: bigint, language: Language) =>
-  `${units > 0n ? "+" : ""}${decimalText(centsAmount(units), language)}`;
+  `${units > 0n ? "+" : ""}${decimalText(money(units), language)}`;
 
 /** A difference with its type in words and an icon, never colour alone. */
 function Difference({ value, language, t }: Shown & { value: string }) {
-  const units = cents(value);
+  const units = hundredths(value);
   const kind = units > 0n ? "taxable" : units < 0n ? "deductible" : "none";
   const icon = { taxable: "▲", deductible: "▼", none: "–" }[kind];
   return (
@@ -39,9 +35,9 @@ function Difference({ value, language, t }: Shown & { value: string }) {
 /** The closing balance: a deferred tax asset or liability, or nothing. */
 function balanceText({ closingAsset, closingLiability }: DeferredTaxBalanceRow, shown: Shown) {
   const { language, t } = shown;
-  if (cents(closingAsset) !== 0n)
+  if (hundredths(closingAsset) !== 0n)
     return t("deferredTax.dta", { amount: decimalText(closingAsset, language) });
-  if (cents(closingLiability) !== 0n)
+  if (hundredths(closingLiability) !== 0n)
     return t("deferredTax.dtl", { amount: decimalText(closingLiability, language) });
   return decimalText("0.00", language);
 }
@@ -49,8 +45,8 @@ function balanceText({ closingAsset, closingLiability }: DeferredTaxBalanceRow, 
 /** The year's change in each balance, one per line; a sign flip moves both. */
 function movementText(row: DeferredTaxBalanceRow, shown: Shown) {
   const { language, t } = shown;
-  const asset = cents(row.closingAsset) - cents(row.openingAsset);
-  const liability = cents(row.closingLiability) - cents(row.openingLiability);
+  const asset = hundredths(row.closingAsset) - hundredths(row.openingAsset);
+  const liability = hundredths(row.closingLiability) - hundredths(row.openingLiability);
   const parts = [
     ...(asset === 0n ? [] : [t("deferredTax.dta", { amount: signedText(asset, language) })]),
     ...(liability === 0n
