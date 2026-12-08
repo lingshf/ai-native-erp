@@ -72,6 +72,8 @@ const domainContracts = [
   "fair-value-investment-schema",
   "expected-credit-loss",
   "expected-credit-loss-schema",
+  "bond-payable",
+  "bond-payable-schema",
   "costing-posting",
   "costing-posting-schema",
   "insights",

@@ -109,3 +109,4 @@ export * from "./debt-investment.ts";
 export * from "./fvoci-debt.ts";
 export * from "./fair-value-investment.ts";
 export * from "./expected-credit-loss.ts";
+export * from "./bond-payable.ts";
