@@ -78,6 +78,16 @@ test("a run detail without the batch number fails scene 36", () => {
   }
 });
 
+test("a posted journal without the source module JOBCOST fails scene 36", () => {
+  const { result, dir } = run({ ERP_FAKE_NOMODULE: "1", ERP_CAPTURE_SCENES: "costingPostReverse" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /the posted journal does not show the source module JOBCOST/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("an answer carrying only the adjusted figure fails scene 27", () => {
   const { result, dir } = run({ ERP_FAKE_BADFIGURE: "1", ERP_CAPTURE_SCENES: "ma15JobCosting" });
   try {

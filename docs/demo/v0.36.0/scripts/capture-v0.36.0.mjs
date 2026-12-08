@@ -1231,11 +1231,13 @@ async function costingPostReverse({ page, combo, tag }) {
   must(await row.getByRole("cell", { name: L.costModule[combo.lang], exact: true }).count() === 1, `${tag} the run list row of ${costBatch(tag)} does not carry the module ${L.costModule[combo.lang]}`);
   await page.goto(new URL(journalHref, runUrl).href);
   await page.getByText(costBatch(tag), { exact: false }).first().waitFor();
+  const body = await page.locator("div.body").innerText();
+  must(/(?:来源模块|Source module): JOBCOST/u.test(body), `${tag} the posted journal does not show the source module JOBCOST: ${body}`);
+  must(body.includes(costBatch(tag)), `${tag} the posted journal memo does not carry the batch number ${costBatch(tag)}`);
   await page.goto(runUrl);
   await heading.waitFor();
   const detail = page.locator('section[aria-labelledby="costing-run"]');
   must((await detail.innerText()).includes(costBatch(tag)), `${tag} the run detail does not carry the batch number ${costBatch(tag)}`);
-  must(await detail.getByText(L.costModule[combo.lang], { exact: false }).count() >= 1, `${tag} the run detail does not carry the module ${L.costModule[combo.lang]}`);
   await page.getByRole("button", { name: L.costReverse[combo.lang], exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.waitFor();

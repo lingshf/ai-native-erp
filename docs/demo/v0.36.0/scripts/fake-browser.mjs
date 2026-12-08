@@ -113,7 +113,8 @@ class Loc {
     if (/ai-interpret-answer/u.test(d) && process.env.ERP_FAKE_BADFIGURE) return "少分配 102000.00 元 102000.00 is under-applied";
     if (/ai-interpret-answer/u.test(d) && /costing-postings/u.test(this.page.lastGoto ?? "")) return process.env.ERP_FAKE_LEAK ? `${COSTING_ANSWER} ${seeded.orderId}` : COSTING_ANSWER;
     if (/ai-interpret-answer/u.test(d)) return process.env.ERP_FAKE_LEAK ? `${ANSWER} ${seeded.orderId}` : ANSWER;
-    if (/costing-run/u.test(d)) return process.env.ERP_FAKE_NOBATCH ? "分批法 Job order costing" : `${this.page.batch} 分批法 Job order costing`;
+    if (/costing-run/u.test(d)) return process.env.ERP_FAKE_NOBATCH ? "Posted" : `${this.page.batch} Posted`;
+    if (/css\(div\.body\)$/u.test(d)) return process.env.ERP_FAKE_NOMODULE ? `分批法成本结转 ${this.page.batch}` : `分批法成本结转 ${this.page.batch} 来源模块: JOBCOST Source module: JOBCOST`;
     const cell = /nth\((\d)\)>css\(td\)>nth\(6\)$/u.exec(d);
     if (cell) return cell[1] === "0" ? "10" : "4";
     if (/未结项|Open item/u.test(d)) return process.env.ERP_FAKE_STATUSWRONG ? (d.includes("未结项") ? "✓\n已结清" : "✓\nSettled") : d.includes("未结项") ? "!\n未结" : "!\nOpen";
