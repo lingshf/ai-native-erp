@@ -1094,3 +1094,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1062 | 表 | FAMA-34 #809 的 `/debt-investment` 懒加载路由 chunk 净增 +238 B，接受：增… | [design/tasks/S51.md:82](tasks/S51.md) |
 | D1063 | 表 | 懒加载路由共享 chunk 通则（补充 D1036 ④）：增量来自把未改动的纯函数抽成共享 chunk 时，每个路由最多… | [design/tasks/S51.md:83](tasks/S51.md) |
 | D1064 | 表 | 单次例外，只适用于 GL-COST-03 #810：接受 ActivityCosting 路由净 +448 B | [design/tasks/S51.md:84](tasks/S51.md) |
+| D1065 | 表 | S52 范围、顺序与首屏规则：<br>① **文案移出入口的预算口径**（新增，只适用于把入口词典的键移到路由本地、文案… | [design/tasks/S52.md:92](tasks/S52.md) |
+| D1066 | 表 | REFAC-47 首屏瘦身设计：<br>① `trpt`、`dim` 两个词典除侧栏与其他路由用到的五个键外，移到路由本… | [design/tasks/REFAC-47-first-screen-label-split.md:105](tasks/REFAC-47-first-screen-label-split.md) |
+| D1067 | 表 | AI-22 成本结转运行详情 ✦ 设计：<br>① 新范围 `{ kind: "costingRun", runId }`… | [design/tasks/AI-22-costing-run-interpret.md:141](tasks/AI-22-costing-run-interpret.md) |
+| D1068 | 表 | FAMA-35 / FIN-3 设计：<br>① 新页面 `/fair-value-investment`、样例 FA-… | [design/tasks/FAMA-35-fair-value-investment.md:277](tasks/FAMA-35-fair-value-investment.md) |
