@@ -1104,3 +1104,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1072 | 表 | AI-23 核销预览 ✦ 设计：<br>① 新范围 `{ kind: "tradeSettlement", comman`… | [design/tasks/AI-23-trade-settlement-interpret.md:153](tasks/AI-23-trade-settlement-interpret.md) |
 | D1073 | 表 | AI-23 共享解读按钮的包体例外（TL 裁定，D1036 ④ 例外）：<br>① AI-23 对共享 `_interp`… | [design/tasks/S53.md:94](tasks/S53.md) |
 | D1074 | 表 | AI-23 AC7 的包体增量归属（TL 裁定）：<br>① 某路由自身 chunk ±0，且其闭包增量全部来自一个已有… | [design/tasks/S53.md:95](tasks/S53.md) |
+| D1075 | 表 | FAMA-36（#823）包体专项例外（TL 裁定）：<br>① 首屏单项增量上限由 +120 B 放宽到 +130 B… | [design/tasks/S53.md:96](tasks/S53.md) |
