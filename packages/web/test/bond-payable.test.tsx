@@ -108,6 +108,25 @@ describe("bond-payable page: contrasts and limits (FAMA-37)", () => {
     expect(measure("interestAdjustmentAtConversion")).toBe("贷方 2,723.25");
   });
 
+  it.each([
+    ["zh", zh, "显示的利息费用 = 舍入后的期末 − 期初 + 票面利息"],
+    ["en", en, "the shown expense = rounded closing − opening + coupon"],
+  ] as const)(
+    "shows case 8's period 1 as 0.08 → 0.09, expense 0.01, and why (%s)",
+    async (language, labels, rule) => {
+      await open(language);
+      fill(labels, fa19Limits.cents.inputs);
+      expect(rows(table(labels, "scheduleTable"))[0]?.slice(1)).toEqual([
+        "0.08",
+        "0.01",
+        "0.00",
+        "0.01",
+        "0.09",
+      ]);
+      expect(screen.getByText(rule, { exact: false })).toBeTruthy();
+    },
+  );
+
   it("puts a note, not empty entries, where period 1's would be (case 12)", async () => {
     await open();
     fill(zh, fa19Smallest.inputs);

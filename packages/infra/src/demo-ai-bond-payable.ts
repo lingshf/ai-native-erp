@@ -61,8 +61,8 @@ function interestSentence(language: DemoLanguage, figures: Figures) {
       ? "第 1 期利息费用与票面利息都为 0，所以没有利息分录。"
       : "In period 1 both the interest expense and the coupon are 0, so there is no interest entry. ";
   return zh
-    ? `利息费用按期初摊余成本 × 市场利率，不是票面利率：第 1 期利息费用 ${expense} 元，票面利息 ${coupon} 元，差额 ${unsigned(amortisation)} 元摊销利息调整。`
-    : `Interest is opening amortised cost times the market rate, not the coupon rate: period 1 expense ${expense}, coupon ${coupon}; the ${unsigned(amortisation)} difference amortises the adjustment. `;
+    ? `利息费用按期初摊余成本 × 市场利率，不是票面利率：第 1 期利息费用 ${expense} 元，票面利息 ${coupon} 元，差额 ${unsigned(amortisation)} 元摊销利息调整。摊余成本舍入到分，利息费用 = 舍入后的期末 − 期初 + 票面利息，不用显示的期初直接乘市场利率。`
+    : `Expense = rounded closing − opening + coupon at the market rate, not the coupon rate, and not the shown opening × rate: period 1 expense ${expense}, coupon ${coupon}; the ${unsigned(amortisation)} difference amortises the adjustment. `;
 }
 
 /** The conversion: the remaining adjustment's side, share capital and the capital reserve. */

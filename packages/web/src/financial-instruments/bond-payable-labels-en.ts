@@ -62,7 +62,7 @@ export const bondPayableEn = {
   "bondPayable.column.amortisation": "Adjustment amortised",
   "bondPayable.column.closing": "Closing amortised cost",
   "bondPayable.scheduleNote":
-    "Interest expense = opening amortised cost × market rate, not the coupon rate.",
+    "Interest expense = opening amortised cost × market rate, not the coupon rate. Each amortised cost is the remaining cash flows' present value rounded to the cent, so the shown expense = rounded closing − opening + coupon, not the shown opening multiplied directly.",
   "bondPayable.refusal.noEquity":
     "No equity component: this is an ordinary bond without the conversion right, treated as the mirror of FA-15.",
   "bondPayable.refusal.splitFails":
@@ -95,7 +95,7 @@ export const bondPayableEn = {
   "bondPayable.principlesSplit":
     "Split: the issuer measures the liability component first, at the market rate of a similar bond without the conversion right; what the proceeds leave is equity.",
   "bondPayable.principlesEffective":
-    "Effective interest: each period's expense is the opening amortised cost × the market rate, not the coupon; the difference amortises the interest adjustment.",
+    "Effective interest: the expense is the exact opening amortised cost × the market rate, not the coupon; in whole cents the table's expense = closing − opening + coupon, and its difference from the coupon amortises the interest adjustment.",
   "bondPayable.principlesConversion":
     "Conversion: the right is exercised, so the equity component is carried out with the liability; share capital takes the par value, the capital reserve the rest.",
   "bondPayable.principlesMirror":

@@ -1,4 +1,5 @@
 import type { AiInterpretContext } from "@erp/core/application";
+import { interpretInstruction } from "@erp/core/application";
 import {
   fa19BondPayable as fa19,
   fa19Contrasts as cases,
@@ -90,6 +91,22 @@ describe("demoBondPayable", () => {
           expect(answer(language, inputs, teaching)).not.toMatch(UNIVERSAL);
     expect(answer("zh", fa19Limits.cents.inputs)).toContain("至转股的利息费用合计 0.92 元");
     expect(answer("zh", fa19Limits.widest.inputs)).toContain("权益成分 999982252.98 元");
+  });
+
+  it("case 8: period 1's 0.01 is rounded closing − opening + coupon, not 0.08 × 20 %", () => {
+    const { inputs } = fa19Limits.cents;
+    const zh = answer("zh", inputs);
+    expect(zh).toContain("第 1 期利息费用 0.01 元");
+    expect(zh).toContain("利息费用 = 舍入后的期末 − 期初 + 票面利息，不用显示的期初直接乘市场利率");
+    const en = answer("en", inputs);
+    expect(en).toContain("period 1 expense 0.01");
+    expect(en).toContain(
+      "Expense = rounded closing − opening + coupon at the market rate, not the coupon rate, and not the shown opening × rate",
+    );
+    for (const text of [zh, en]) expect(text).not.toContain("0.016");
+    expect(interpretInstruction(false, "bondPayable")).toContain(
+      "rounded `closing` minus `opening` plus `coupon`; never derive it as the shown `opening` times the rate",
+    );
   });
 
   it("adds the principles only in teaching mode; the FA-15 mirror not for a failed split", () => {

@@ -62,7 +62,8 @@ export const bondPayableZh = {
   "bondPayable.column.coupon": "票面利息",
   "bondPayable.column.amortisation": "利息调整摊销",
   "bondPayable.column.closing": "期末摊余成本",
-  "bondPayable.scheduleNote": "利息费用按期初摊余成本 × 市场利率，不是票面利率。",
+  "bondPayable.scheduleNote":
+    "利息费用按期初摊余成本 × 市场利率，不是票面利率。表中摊余成本是剩余现金流的现值舍入到分，所以显示的利息费用 = 舍入后的期末 − 期初 + 票面利息，不用显示的期初摊余成本直接相乘。",
   "bondPayable.refusal.noEquity":
     "没有权益成分：这相当于不附转换权的普通债券，按 FA-15 的镜像处理。",
   "bondPayable.refusal.splitFails":
@@ -94,7 +95,7 @@ export const bondPayableZh = {
   "bondPayable.principlesSplit":
     "拆分：发行方先按不附转换权的类似债券的市场利率计量负债成分，发行价款扣除负债成分后的余额才是权益成分。",
   "bondPayable.principlesEffective":
-    "实际利率法：每期利息费用 = 期初摊余成本 × 市场利率，不是票面利息；差额摊销利息调整。",
+    "实际利率法：利息费用按精确的期初摊余成本 × 市场利率，不是票面利息；舍入到分后，表中利息费用 = 期末 − 期初 + 票面利息，与票面利息的差额摊销利息调整。",
   "bondPayable.principlesConversion":
     "转股：转换权已行使，权益成分随负债成分一起结转；股本按面值，其余计入资本公积—股本溢价。",
   "bondPayable.principlesMirror":
