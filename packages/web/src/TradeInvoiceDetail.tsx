@@ -8,6 +8,7 @@ import { useInvoiceDetail } from "./trade-invoices/use-invoice-detail.ts";
 import { InvoiceDetailBody } from "./trade-invoices/invoice-detail-body.tsx";
 
 const AiDrafted = lazy(() => import("./ai-drafted.tsx"));
+const InvoiceInterpretButton = lazy(() => import("./trade-invoices/invoice-interpret-button.tsx"));
 
 // TINV-06: read-only modal whose dialog behavior lives in useInvoiceDetailDialog, so the invoice
 // page does not import Journals.tsx or journals.css. It never touches the address, history or
@@ -39,6 +40,17 @@ export function TradeInvoiceDetail({
         {detail.data?.aiFilled && (
           <Suspense fallback={null}>
             <AiDrafted language={preferences.language} />
+          </Suspense>
+        )}
+        {detail.isSuccess && (
+          <Suspense fallback={null}>
+            <InvoiceInterpretButton
+              company={company.code}
+              documentId={documentId}
+              accountingDate={detail.data.document.accountingDate}
+              teaching={preferences.teaching}
+              language={preferences.language}
+            />
           </Suspense>
         )}
         <button type="button" className="btn btn-secondary" onClick={close}>

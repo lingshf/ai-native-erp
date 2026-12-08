@@ -7,6 +7,7 @@ import { tradeQuoteInterpretLabels } from "./interpret-labels-trade-quote.ts";
 import { tradeInvoiceListInterpretLabels } from "./interpret-labels-trade-invoice-list.ts";
 import { tradeOrderListInterpretLabels } from "./interpret-labels-trade-order-list.ts";
 import { tradeQuoteListInterpretLabels } from "./interpret-labels-trade-quote-list.ts";
+import { tradeInvoiceInterpretLabels } from "./interpret-labels-trade-invoice.ts";
 
 export const interpretLabelsEn = {
   title: "✦ AI interpretation",
@@ -139,5 +140,6 @@ export const interpretLabelsEn = {
     tradeInvoiceList: tradeInvoiceListInterpretLabels.en,
     tradeOrderList: tradeOrderListInterpretLabels.en,
     tradeQuoteList: tradeQuoteListInterpretLabels.en,
+    tradeInvoice: tradeInvoiceInterpretLabels.en,
   },
 } as const;

@@ -58,6 +58,7 @@ import { readTradeItemDetail, required } from "./trade-item-detail.ts";
 import { prepareTradeAction } from "./trade-adjustments.ts";
 import { fxActionRows } from "./trade-action-fx.ts";
 import { withRealizedEffect } from "./trade-fx-effects.ts";
+import { readInvoiceDetail } from "./trade-invoice-detail.ts";
 import { invoiceAccountRoleInputs } from "./trade-invoice-account-roles.ts";
 import { calculateInvoice, type InvoiceResolvedLine } from "./trade-invoice-calculation.ts";
 import { writeTradeInventory } from "./trade-inventory-return-write.ts";
@@ -1195,29 +1196,7 @@ export class TradeDocumentService {
     checkedCode(company);
     if (typeof documentId !== "string" || !/^[0-9a-f-]{36}$/u.test(documentId))
       tradeDocumentError("documentId", "shape");
-    return this.store.read(async (repo) => {
-      const record = required(await repo.tradeDocument(company, documentId));
-      const { snapshot, ...document } = record;
-      const fx = snapshot.receipt.fx;
-      return {
-        aiFilled: await repo.aiOrigin(company, "tradeInvoice", documentId),
-        actions: await withRealizedEffect.actions(
-          repo,
-          company,
-          await repo.tradeItemActions(company, documentId),
-        ),
-        document: { ...document, ...(fx && { fx }) },
-        calculation: snapshot.calculation,
-        matches: snapshot.matches,
-        receipt: snapshot.receipt,
-        openItem: required(await repo.openItem(company, documentId)),
-        settlements: await withRealizedEffect.settlements(
-          repo,
-          company,
-          await repo.itemSettlements(company, documentId),
-        ),
-      };
-    });
+    return this.store.read((repo) => readInvoiceDetail(repo, company, documentId));
   }
   async order(company: string, orderId: string): Promise<AiLabelled<TradeOrder>> {
     checkedCode(company);

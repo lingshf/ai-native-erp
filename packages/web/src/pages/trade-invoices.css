@@ -235,6 +235,13 @@
   color: var(--color-text);
   box-shadow: var(--shadow-3);
 }
+/* AI-21（D1038）：同 AI-15 的库存详情，自 1,180 px 起 ✦ 面板打开时对话框让出面板宽度；更窄时面板覆盖对话框。 */
+@media (min-width: 1180px) {
+  .trade-invoices .tinv-detail:has(.ai-interpret) {
+    width: min(94vw - var(--ai-interpret-w), 1100px);
+    margin-right: var(--ai-interpret-w);
+  }
+}
 .trade-invoices .tinv-detail-head {
   display: flex;
   flex-wrap: wrap;

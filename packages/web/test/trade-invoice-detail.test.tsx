@@ -309,14 +309,16 @@ describe("TINV-06 invoice detail dialog", () => {
     // The lines' scroll region is a Tab stop inside the dialog (keyboard sideways scroll at 390).
     const region = within(dialog).getByRole("region", { name: t("tinv.lines") });
     expect(region.tabIndex).toBe(0);
-    expect(focusables).toEqual([close, region]);
+    // AI-21: ✦ comes first, right before Close.
+    const interpret = await within(dialog).findByRole("button", { name: "✦ AI 解读这张发票" });
+    expect(focusables).toEqual([interpret, close, region]);
     const last = focusables.at(-1) as HTMLElement;
     expect(last).toBe(region);
     fireEvent.keyDown(dialog, { key: "Tab" });
-    expect(document.activeElement).toBe(close);
+    expect(document.activeElement).toBe(interpret);
     last.focus();
     fireEvent.keyDown(dialog, { key: "Tab" });
-    expect(document.activeElement).toBe(close);
+    expect(document.activeElement).toBe(interpret);
     fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(last);
     fireEvent.keyDown(dialog, { key: "Escape" });
@@ -481,7 +483,12 @@ describe("TINV-08 status badges", () => {
       const close = within(dialog).getByRole("button", {
         name: detailLabel(language, "tinv.detail.close"),
       });
+      // AI-21 adds ✦ before Close; the other Tab stops are unchanged.
+      const interpret = await within(dialog).findByRole("button", {
+        name: `✦ ${language === "zh" ? "AI 解读这张发票" : "Interpret this invoice"}`,
+      });
       expect(tabStops(dialog)).toEqual([
+        interpret,
         close,
         within(dialog).getByRole("region", { name: tl("tinv.lines") }),
       ]);

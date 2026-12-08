@@ -34,7 +34,8 @@ const sample: TradeCycleScenario = {
   product: { code: markers.product, name: markers.productName, unitCost: "10" },
 };
 
-const modes = {
+/** The recording demo adapter or a copilot port whose wire payload is kept. */
+export const modes = {
   demo() {
     const recorded = recordingPort(new DemoAiAdapter());
     return { ...recorded, provider: "demo" as const, sent: () => recorded.calls.at(-1) };
