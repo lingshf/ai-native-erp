@@ -134,7 +134,32 @@ export interface TradeInvoiceListQuery extends PageQuery {
   readonly from?: string;
   readonly to?: string;
 }
-function checkedListFilters(query: TradeOrderListQuery | TradeInvoiceListQuery): void {
+/** AI-18 (D1021): the invoice list's applied filters without paging. */
+export type TradeInvoiceListFilter = Omit<TradeInvoiceListQuery, keyof PageQuery>;
+/**
+ * AI-18 (D1021): one side × currency group of the invoice list under a filter, in minor units.
+ * `remainingMinor` is the open items' current remaining gross; the five buckets split it exactly.
+ * Amounts are exact bigints end to end (a sum may pass 2^53); only counts are numbers.
+ */
+export interface TradeInvoiceListSummaryRow {
+  readonly side: TradeSide;
+  readonly currency: string;
+  readonly invoiceCount: number;
+  readonly aiFilledCount: number;
+  readonly grossMinor: bigint;
+  readonly openCount: number;
+  readonly settledCount: number;
+  readonly cancelledCount: number;
+  readonly cancelledGrossMinor: bigint;
+  readonly remainingMinor: bigint;
+  readonly notDueMinor: bigint;
+  readonly overdue1_30Minor: bigint;
+  readonly overdue31_60Minor: bigint;
+  readonly overdue61_90Minor: bigint;
+  readonly overdue91PlusMinor: bigint;
+}
+/** AI-18 (D1021) reuses this for `tradeInvoiceList`: the same party, side and day rules. */
+export function checkedListFilters(query: TradeInvoiceListFilter): void {
   if (query.party !== undefined) checkedCode(query.party);
   if (query.side !== undefined && query.side !== "AP" && query.side !== "AR")
     tradeDocumentError("side", "shape");
@@ -216,6 +241,15 @@ export interface TradeDocumentRepository {
     company: string,
     query: TradeInvoiceListQuery,
   ): Promise<Page<TradeDocumentSummary>>;
+  /**
+   * AI-18 (D1021): one SQL statement grouping the list's invoices under `filter` by side and
+   * currency, overdue days counted from `day`.
+   */
+  tradeInvoiceListSummary(
+    company: string,
+    filter: TradeInvoiceListFilter,
+    day: string,
+  ): Promise<readonly TradeInvoiceListSummaryRow[]>;
   openItem(company: string, itemId: string): Promise<OpenItem | null>;
   /**
    * FX-14 (D895): the immutable kind and side of these items in one query; only for filling the

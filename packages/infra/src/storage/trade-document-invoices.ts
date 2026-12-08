@@ -1,4 +1,8 @@
-import type { TradeDocumentRepository, TradeInvoiceListQuery } from "@erp/core/application";
+import type {
+  TradeDocumentRepository,
+  TradeInvoiceListFilter,
+  TradeInvoiceListQuery,
+} from "@erp/core/application";
 import type {
   DimensionMap,
   TradeDocumentRecord,
@@ -15,37 +19,52 @@ import { documentLineRow, int, json, optional, str } from "./trade-document-rows
 import { aiFilled, aiFilledColumn } from "./ai-origins.ts";
 import type { Connection } from "./types.ts";
 
-const invoiceAiFilled = aiFilledColumn(
+export const invoiceAiFilled = aiFilledColumn(
   "tradeInvoice",
   "trade_documents.company_id",
   "trade_documents.document_id",
 );
-// TINV-05: one statement per invoice-list page, newest sequence first. The text is assembled only
-// from fixed fragments chosen by which filters are present; every value is bound. With a party the
-// statement SEARCHes trade_documents_party (company_id, party_id, sequence), already in sequence
-// order; otherwise it keeps trade_documents_company. Side and accounting date are filtered row by
-// row on that range. With no filter the text is exactly the pre-TINV-05 statement.
-export function tradeDocumentPageStatement(
+type Statement = { readonly sql: string; readonly values: readonly (string | number)[] };
+/**
+ * AI-18 (D1021): the list's FROM … WHERE, shared by the page and the AI-18 summary so both count
+ * the same invoices. Fixed fragments by which filters are present; every value is bound. With a
+ * party it SEARCHes trade_documents_party (company_id, party_id, sequence), already in sequence
+ * order; otherwise trade_documents_company. `sequenceBelow` is
+ * the page's keyset and keeps its pre-AI-18 place right after the party.
+ */
+export function invoiceListRange(
   company: string,
-  query: TradeInvoiceListQuery,
-): { readonly sql: string; readonly values: readonly (string | number)[] } {
-  let sql = `SELECT sequence,document_id,side,party_id,external_no,accounting_date,document_date,due_date,po_match,gross_minor,currency,journal_id,order_id,${invoiceAiFilled} FROM trade_documents INDEXED BY ${query.party === undefined ? "trade_documents_company" : "trade_documents_party"} WHERE company_id=?`;
+  filter: TradeInvoiceListFilter,
+  sequenceBelow?: number,
+): Statement {
+  const index = filter.party === undefined ? "trade_documents_company" : "trade_documents_party";
+  let sql = `FROM trade_documents INDEXED BY ${index} WHERE company_id=?`;
   const values: (string | number)[] = [company];
   const add = (fragment: string, value: string | number | undefined) => {
     if (value === undefined) return;
     sql += fragment;
     values.push(value);
   };
-  add(" AND party_id=?", query.party);
-  add(
-    " AND sequence<?",
-    query.cursor === undefined ? Number.MAX_SAFE_INTEGER : Number(query.cursor),
-  );
-  add(" AND side=?", query.side);
-  add(" AND accounting_date>=?", query.from);
-  add(" AND accounting_date<=?", query.to);
-  values.push(query.limit + 1);
-  return { sql: `${sql} ORDER BY sequence DESC LIMIT ?`, values };
+  add(" AND party_id=?", filter.party);
+  add(" AND sequence<?", sequenceBelow);
+  add(" AND side=?", filter.side);
+  add(" AND accounting_date>=?", filter.from);
+  add(" AND accounting_date<=?", filter.to);
+  return { sql, values };
+}
+// TINV-05: one statement per invoice-list page, newest sequence first. Side and accounting date
+// are filtered row by row on the chosen index range. With no filter the text is exactly the
+// pre-TINV-05 statement.
+export function tradeDocumentPageStatement(
+  company: string,
+  query: TradeInvoiceListQuery,
+): Statement {
+  const cursor = query.cursor === undefined ? Number.MAX_SAFE_INTEGER : Number(query.cursor);
+  const range = invoiceListRange(company, query, cursor);
+  return {
+    sql: `SELECT sequence,document_id,side,party_id,external_no,accounting_date,document_date,due_date,po_match,gross_minor,currency,journal_id,order_id,${invoiceAiFilled} ${range.sql} ORDER BY sequence DESC LIMIT ?`,
+    values: [...range.values, query.limit + 1],
+  };
 }
 async function document(
   db: Pick<Connection, "query">,

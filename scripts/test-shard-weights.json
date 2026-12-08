@@ -477,5 +477,11 @@
   "packages/infra/test/scenarios/textbook/ma14-transfer-pricing.test.ts": 3,
   "packages/web/test/transfer-pricing-keys.test.tsx": 6000,
   "packages/web/test/transfer-pricing-ties.test.tsx": 4000,
-  "packages/web/test/transfer-pricing.test.tsx": 6000
+  "packages/web/test/transfer-pricing.test.tsx": 6000,
+  "packages/infra/test/demo-ai-trade-invoice-list.test.ts": 8,
+  "packages/infra/test/application/ai-interpret-trade-invoice-list-reads.test.ts": 4404,
+  "packages/infra/test/http/ai-interpret-trade-invoice-list.test.ts": 2254,
+  "packages/infra/test/http/ai-interpret-trade-invoice-list-limits.test.ts": 2729,
+  "packages/infra/test/http/trade-invoice-list-interpret-gui.slow.test.ts": 8185,
+  "packages/web/test/trade-invoice-list-interpret.test.tsx": 1915
 }
