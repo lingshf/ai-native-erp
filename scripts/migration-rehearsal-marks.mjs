@@ -3,6 +3,7 @@
 import Database from "better-sqlite3";
 
 const LABEL_CHARS = 60;
+const RUN_MARK_EVERY = 100_000;
 const label = (sql) => sql.replace(/\s+/g, " ").trim().slice(0, LABEL_CHARS);
 
 /** Statement methods share one prototype; read it from a throwaway in-memory statement. */
@@ -47,6 +48,13 @@ export function markTargetWork(target, probe, active) {
       return result;
     };
   const statement = statementPrototype();
+  let runs = 0;
+  const countRuns = (original) =>
+    function (...args) {
+      if (active() && isWriter(this.database) && ++runs % RUN_MARK_EVERY === 0)
+        probe.phase(`run ${runs}`);
+      return original.apply(this, args);
+    };
   const restores = [
     patch(Database.prototype, "close", (original) => around(original, isWriter, "targetClose")),
     patch(Database.prototype, "exec", (original) =>
@@ -54,6 +62,7 @@ export function markTargetWork(target, probe, active) {
     ),
     patch(statement, "all", query("all")),
     patch(statement, "get", query("get")),
+    patch(statement, "run", countRuns),
   ];
   return () => {
     for (const restore of restores.reverse()) restore();

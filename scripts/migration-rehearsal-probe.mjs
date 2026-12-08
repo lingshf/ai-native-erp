@@ -1,10 +1,12 @@
 // IMPORT-RSS-01 (D1002): record-only diagnostics for `bench-migration-rehearsal.mjs`.
 // Nothing here is gated; the hard budgets and the peak RSS metric stay in the Bench script.
 import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { availableParallelism, cpus, totalmem } from "node:os";
 import { getHeapStatistics } from "node:v8";
 
 const MIB = 1024 ** 2;
+const PROC_STATUS = "/proc/self/status";
 const SAMPLE_INTERVAL_MS = 50;
 const MEMORY_FIELDS = ["rss", "heapTotal", "heapUsed", "external", "arrayBuffers"];
 
@@ -12,6 +14,20 @@ export const maxRssMiB = () => process.resourceUsage().maxRSS / 1024;
 
 const inMiB = (usage) =>
   Object.fromEntries(MEMORY_FIELDS.map((field) => [`${field}MiB`, usage[field] / MIB]));
+
+const RSS_KINDS = ["RssAnon", "RssFile", "RssShmem"];
+
+/** Linux split of the current RSS into anonymous (malloc/V8), file-mapped and shared pages. */
+function rssKinds() {
+  if (!existsSync(PROC_STATUS)) return {};
+  const status = readFileSync(PROC_STATUS, "utf8");
+  return Object.fromEntries(
+    RSS_KINDS.map((kind) => [
+      `${kind}MiB`,
+      Number(new RegExp(`^${kind}:\\s+(\\d+) kB`, "m").exec(status)?.[1] ?? Number.NaN) / 1024,
+    ]),
+  );
+}
 
 /** Host and V8 facts that can change heap sizing or GC timing (H1); heap limit is raw bytes. */
 export function processFacts() {
@@ -57,7 +73,7 @@ export function memoryProbe() {
   return {
     sample,
     phase(label) {
-      phases.push({ label, maxRssMiB: maxRssMiB(), ...inMiB(sample()) });
+      phases.push({ label, maxRssMiB: maxRssMiB(), ...inMiB(sample()), ...rssKinds() });
     },
     stop() {
       clearInterval(timer);

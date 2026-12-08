@@ -57,13 +57,8 @@ export async function importStep({ snapshot, target, openingItems }, options) {
         },
         beforeOpeningWrite: mark("writeStart"),
         beforeOpeningRecheck: mark("recheckStart"),
-        beforeReconcile: (db) => {
+        beforeReconcile: () => {
           at.previousCommit = at.lastBatchCommit;
-          const experiment = Number(process.env.ERP_REHEARSAL_ATTEMPT ?? 0) % 2 === 0;
-          probe.phase(
-            `pragmas temp=${db.pragma("temp.cache_size", { simple: true })} main=${db.pragma("main.cache_size", { simple: true })} store=${db.pragma("temp_store", { simple: true })} spill=${db.pragma("cache_spill", { simple: true })} experiment=${experiment}`,
-          );
-          if (experiment) db.pragma("temp.cache_size=-2048");
           mark("reconcileStart")();
         },
       },
