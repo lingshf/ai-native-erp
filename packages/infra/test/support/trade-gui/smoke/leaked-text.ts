@@ -1,5 +1,5 @@
 import type { Page } from "playwright";
-import { resources } from "../../../../../web/src/ui/index.ts";
+import { smokeResources } from "./smoke-resources.ts";
 
 export type LeakedTextInput = {
   // Labels only the other language uses.
@@ -52,11 +52,11 @@ export function collectLeakedText(page: Page, { foreign, language, data }: Leake
     {
       foreign,
       english: language === "en",
-      own: [...Object.values(resources[language]), ...data],
+      own: [...Object.values(smokeResources[language]), ...data],
       // Latin words the zh dictionary or user data itself uses; all-caps words are codes.
       latin: [
         ...new Set(
-          [...Object.values(resources[language]), ...data]
+          [...Object.values(smokeResources[language]), ...data]
             .join(" ")
             .match(/[A-Za-z]{3,}/gu) ?? [],
         ),
