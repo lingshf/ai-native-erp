@@ -57,7 +57,30 @@ describe("demoExpectedCreditLoss", () => {
     expect(zh).toContain("合计：利息收入 200000000.00 元，信用减值损失 -10600000000.01 元");
     expect(zh).toContain("实际收到利息时，应重新评估预期信用损失");
     expect(zh).not.toContain("200000000.00 −");
-    expect(answer("en", fa18Limits.widest.inputs)).toContain("should be reassessed");
+    expect(zh).not.toContain("第 1 期末");
+    const en = answer("en", fa18Limits.widest.inputs);
+    expect(en).toContain("should be reassessed");
+    expect(en).not.toContain("period 1");
+  });
+
+  it("a long set with a single reversal neither claims recurring reversals nor asks to reassess", () => {
+    // Stage 3 at 100.00 after period 1, then stage 1 at 0: only period 2 reverses.
+    const inputs = {
+      faceValue: "100.00",
+      couponRatePercent: "5.00",
+      periods: "14",
+      price: "100.00",
+      transactionCosts: "0",
+      assessments: [
+        { stage: "3", expectedLoss: "100.00" },
+        ...Array.from({ length: 12 }, () => ({ stage: "1", expectedLoss: "0" })),
+      ],
+    };
+    const zh = answer("zh", inputs);
+    expect(zh).toMatch(/信用减值损失 -\d/u);
+    expect(zh).not.toContain("逐期");
+    expect(zh).not.toContain("重新评估");
+    expect(answer("en", inputs)).not.toContain("recur");
   });
 
   it("no effective rate: the reason alone, no amount", () => {
