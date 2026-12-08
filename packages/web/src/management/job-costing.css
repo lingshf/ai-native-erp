@@ -68,6 +68,11 @@
 .job-costing-table th {
   vertical-align: top;
 }
+/* The visually hidden texts in the last columns are absolutely placed; positioning the frame keeps
+ * them inside its scroll area, so they cannot widen the page at 390 px. */
+.job-costing .grid-wrap {
+  position: relative;
+}
 .job-costing-figures > .job-costing-note,
 .job-costing-flow > .job-costing-note {
   padding: var(--space-2) var(--space-3) var(--space-3);
