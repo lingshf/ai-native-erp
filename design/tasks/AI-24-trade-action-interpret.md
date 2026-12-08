@@ -64,8 +64,13 @@
 
 ### 4. 入口与过期提示
 
-- **位置**：`action-result-tab.tsx` 的 KPI `dl` 之后、预付外币摘要之前。文案“✦ 解读这项调整”（en “✦ Explain this adjustment”）。只在 `preview` 非空时显示。
-- **组件**：新增懒加载 `trade-adjustments/action-interpret-button.tsx`，结构同 `settlement-interpret-button.tsx`，按钮文案在组件文件内。需要 `command` 与 `fingerprint` 时，可改 `TradeAdjustments.tsx` 与 `use-action-entry.ts` 把预览所用命令传给结果页签。
+- **位置**：`action-result-tab.tsx` 的 KPI `dl` 之后、预付外币摘要之前。文案“✦ 解读这项调整”（en “✦ Explain this adjustment”）。
+- **显示条件（不以 `preview` 非空为准）**：`997123a` 的 `action-commands.ts` 中，`failAction` 只在 HTTP 4xx 时清除 `preview`；网络错误或 5xx 时，此前成功的 `preview` 仍保留在页面上。所以 ✦ 依据单独的“最近一次预览结果”：
+  - 每次预览请求发出时记下本次实际发送的 `buildCommand(entry)`；只有当该请求是最新一次（`sequence.current === version`）且成功时，才保存 `{ command, fingerprint }` 成对的 `previewTarget`（`fingerprint` 取自本次响应）。
+  - 任何预览请求失败（4xx、5xx、网络错误）、改动作种类或任一命令字段、确认成功，都把 `previewTarget` 清为空。
+  - ✦ 只在 `previewTarget` 非空时显示；点击发送的 `command` 与 `fingerprint` 都取自 `previewTarget`，不在点击时重新 `buildCommand`。
+  - 保留的旧预览、页面错误条与确认流程的显示**不变**；本项只改 ✦ 是否出现与发送什么。
+- **组件**：新增懒加载 `trade-adjustments/action-interpret-button.tsx`，结构同 `settlement-interpret-button.tsx`，按钮文案在组件文件内。`previewTarget` 在 `action-commands.ts` 的 `requestPreview` / `failAction` 内维护（小改，只增不改既有分支行为），经 `use-action-entry.ts` 与 `TradeAdjustments.tsx` 传给结果页签。
 - **不改** `interpret-button.tsx`（共享按钮 ±0；D1073 只适用于 AI-23，本项不适用）。
 - **过期提示**：把 `interpret-panel.tsx` 的 `staleSettlement` 改为对 `tradeSettlement` **与** `tradeAction` 两个范围都成立（判断条件其余不变；可改名为 `staleTradePreview`）。文案仍由 `"stale" in scope` 取自各自的懒加载披露文件，`tradeAction` 的为“数据已变化，请重新预览”。其他范围、其他错误仍走 `AiErrorBar`。
 
@@ -75,12 +80,15 @@
 | --- | --- | --- | --- | --- |
 | 无预览 | 预览成功 | 预览 | 显示 | — |
 | 预览 | 改动作种类或任一命令字段 | 草稿（预览清除） | 隐藏 | 清除 |
-| 预览 | 重新预览失败 | 错误 | 隐藏 | 清除 |
+| 预览 | 重新预览返回 4xx | 错误（既有逻辑清除预览） | 隐藏 | 清除 |
+| 预览 | 重新预览遇网络错误或 5xx | 错误（既有逻辑**保留**旧预览显示） | 隐藏 | 清除 |
 | 预览 | 确认成功 | 回执 | 隐藏 | 清除 |
-| 预览 | 确认返回 409 `stale`，页面既有逻辑自动重新预览成功 | 新预览 | 显示 | 清除（新指纹） |
+| 预览 | 确认返回普通 409 指纹过期（`fingerprint` / `stale`） | 错误（既有逻辑清除预览，**不**自动重新预览） | 隐藏 | 清除 |
+| 预览 | 确认返回 409 `FX_RATE_STALE`，既有逻辑带提示自动重新预览并成功 | 新预览（汇率提示保留） | 显示（新的命令 / 指纹对） | 清除 |
+| 预览 | 同上，但自动重新预览失败 | 错误 | 隐藏 | 清除 |
 | 预览（已打开解读） | 解读返回 409 `stale` | 预览 | 显示 | 显示过期提示 |
 
-- 每行一个组件测试（AC4）。若某行的“既有逻辑”在 `997123a` 上不是如此（例如确认 409 后不自动重新预览），以实际行为为准写测试，并在 PR 正文说明，不为本项改确认流程。
+- 每行一个组件测试（AC4）。各行“既有逻辑”列为 `997123a` 上 `action-commands.ts` 的实际行为；本项不改确认流程与保留预览的显示。
 
 ### 6. 演示回答（`infra/src/demo-ai-trade-action.ts`）
 
@@ -108,7 +116,7 @@
 ## 冲突域
 
 - **共用解读面板（有边界的修改）**：`web/src/ai-interpret/interpret-panel.tsx`，只做 §4 过期判断扩到 `tradeAction`；S54 内本项是唯一修改者。
-- **专属文件**：`ai-interpret-scopes/trade-action.ts`（新）、`web/src/trade-adjustments/action-result-tab.tsx`、`action-interpret-button.tsx`（新）、`TradeAdjustments.tsx` 与 `use-action-entry.ts`（只为传命令与指纹）、`web/src/ai-interpret/interpret-labels-trade-action.ts`（新）、`infra/src/demo-ai-trade-action.ts`（新）、新慢测，以及对应测试。
+- **专属文件**：`ai-interpret-scopes/trade-action.ts`（新）、`web/src/trade-adjustments/action-result-tab.tsx`、`action-interpret-button.tsx`（新）、`TradeAdjustments.tsx` 与 `use-action-entry.ts`（只为传命令与指纹）、`trade-adjustments/action-commands.ts`（只增 `previewTarget` 的记录与清除，§4；既有分支行为不变）、`web/src/ai-interpret/interpret-labels-trade-action.ts`（新）、`infra/src/demo-ai-trade-action.ts`（新）、新慢测，以及对应测试。
 - **与甲线 FAMA-37 同碰（只追加）**：`contracts/ai-interpret.ts` 范围并集、`ai-interpret-request.ts`、范围注册表与 `index.ts`、`ai-interpret-instructions.ts`、`demo-ai-interpret.ts` 分派、D990 长度表、`docs/user/ai.md` 范围总数、`scripts/test-shard-weights.json`。后合并者 rebase 后只解决追加行冲突，并把范围总数再加一；有冲突解决的 rebase 不走 D1010 ③ 简化复审（D1027 / D1041）。
 - **与乙线 GL-COST-04 不相交**（只同碰分片权重文件）。
 - **不碰**：迁移；调整预览与过账逻辑、凭证规划器；`interpret-button.tsx`；`ui/labels.ts` 与 `ui/*-labels.ts`；`ai-panel/ai-status-bars.tsx`；核销页的 ✦ 实现（只在慢测中使用）；FA 共享面。
@@ -120,7 +128,7 @@
 | 1 | 范围接受与拒绝：五种动作的合规 `command` + 当前指纹各被接受；多余键或缺键、指纹格式错、公司或月份不符 → 400；预览本身报错 → 与预览接口相同的状态码和错误码；数据变化后用旧指纹 → 409 `fingerprint` / `stale`；全部拒绝的 `adapter.calls` 为空 | HTTP 测试 | Linux CI | 新增 `infra/test/http/ai-interpret-trade-action.test.ts` |
 | 2 | 上下文：五种动作各一份本位币预览，外加外币预付、外币贷项、外币冲抵（付款侧某项 `realizedAccMinor` 为正而 `realizedEffect` 为 `loss`，上下文为 `loss`）。每份的顶层键集**逐份**严格等于 §2 对该动作的规定（贷项才有 `creditLines`；外币才有 `fx`，且形状随动作）；每个金额**逐行**等于同一 `command` 的 `previewAction` 对应字段，不用合计代替逐行。11 项变化时只发前 10 项且 `changeCount` 为 11，被截掉的项也计入 `realized`。序列化文本不含 `reason` 原文、伙伴代码、任一 id、单据号、指纹与任一科目代码 | HTTP 测试 | Linux CI | 同 1 |
 | 3 | 零写入：解读一次（含被拒绝的一次），全表哈希与 `total_changes()` 不变；每次解读只调用一次 `previewAction` | HTTP 测试 | Linux CI | 同 1 |
-| 4 | 页面：§5 状态转换表每行一个组件测试；点击后请求体为 `{ kind: "tradeAction", command, fingerprint }` 且与预览所用命令相同；回执时不显示；`tradeAction` 与 `tradeSettlement` 遇实际 409 `stale` 响应体都显示各自的过期提示，别的 409 与其他范围显示不变；只用键盘可打开与关闭面板；中英、红绿主题；缺键测试；390 px 无横溢 | 组件测试 | Linux CI | 新增 `web/test/action-interpret.test.tsx`；`settlement-interpret` 既有测试保持通过 |
+| 4 | 页面：§5 状态转换表每行一个组件测试，其中必须有“成功后再预览返回 4xx”与“成功后再预览遇网络错误 / 500”两例（后者断言旧预览仍显示而 ✦ 不出现），以及普通指纹 409（无自动重新预览、✦ 隐藏）与 `FX_RATE_STALE`（自动重新预览成功、提示保留、✦ 出现）两例；点击后请求体为 `{ kind: "tradeAction", command, fingerprint }`，且等于该次成功预览实际发送的命令与其响应指纹（在预览成功后、点击前改动字段的用例中，✦ 已隐藏）；回执时不显示；`tradeAction` 与 `tradeSettlement` 遇实际 409 `stale` 响应体都显示各自的过期提示，别的 409 与其他范围显示不变；只用键盘可打开与关闭面板；中英、红绿主题；缺键测试；390 px 无横溢 | 组件测试 | Linux CI | 新增 `web/test/action-interpret.test.tsx`；`settlement-interpret` 既有测试保持通过 |
 | 5 | 披露：面板逐字段列出发送键，写明伙伴、单据号、原因说明与科目不发送；中英 | 组件测试 | Linux CI | 同 4 |
 | 6 | 演示回答：§6 各组引用所列金额（中英）；教学关时无“会计原理”；D990 长度表按 §6 追加，每条 ≤ 1,200 字符 | 单元测试 | Linux CI | 新增 `infra/test/demo-ai-trade-action.test.ts`；D990 长度表 |
 | 7 | 慢测：§7 两个用例在 Linux CI Full 中通过；PR 贴该慢测在最终 head 的分片耗时；新文件已加分片权重（`node scripts/ci.ts weights-check`） | 慢测 | Linux CI | 新增慢测 |
@@ -173,4 +181,4 @@
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1079 | AI-24 设计：<br>① 新范围 `{ kind: "tradeAction", command, fingerprint }`，服务端用同一命令调用只读的 `previewAction` 重算；公司或月份不符 400，预览报错沿用预览接口的错误，指纹不符 409 `fingerprint` / `stale`，拒绝时不调用 AI；只解读预览；<br>② 上下文只发动作种类、方向、币种、记账日期、金额、至多 10 项未结余额变化，贷项加至多 10 行金额（含退货成本与毛利影响），外币时预付 / 贷项发汇率与本位币金额、冲抵 / 取消 / 反向按 D1072 ⑤ 发已实现汇兑损益净额与方向；金额与预览逐字段相等；不发原因说明、任何 id、伙伴、单据号、凭证计划、科目、维度与指纹；<br>③ 入口在调整结果页签 KPI 之后，懒加载，首屏 ±0，路由 ≤ +512 B，面板 ≤ +482 B，共享按钮与其静态引入路由 ±0（D1073 不适用），新懒加载 chunk ≤ 400 B；过期判断扩到 `tradeAction`，文案在懒加载披露文件；<br>④ 新增独立慢测 `ai-interpret-trade-action-gui.slow.test.ts`，真实 Chrome 覆盖核销 ✦ 与调整 ✦，只导入不修改 `support/trade-gui/**` 与既有贸易慢测；<br>⑤ 页面状态转换表每行一个组件测试 | 设计（PO 提议） | S53 评审：AI ✦ 覆盖缺口与 D1072 ④ 慢测遗留；AI-23 先例；S54 D1076 |
+| D1079 | AI-24 设计：<br>① 新范围 `{ kind: "tradeAction", command, fingerprint }`，服务端用同一命令调用只读的 `previewAction` 重算；公司或月份不符 400，预览报错沿用预览接口的错误，指纹不符 409 `fingerprint` / `stale`，拒绝时不调用 AI；只解读预览；<br>② 上下文只发动作种类、方向、币种、记账日期、金额、至多 10 项未结余额变化，贷项加至多 10 行金额（含退货成本与毛利影响），外币时预付 / 贷项发汇率与本位币金额、冲抵 / 取消 / 反向按 D1072 ⑤ 发已实现汇兑损益净额与方向；金额与预览逐字段相等；不发原因说明、任何 id、伙伴、单据号、凭证计划、科目、维度与指纹；<br>③ 入口在调整结果页签 KPI 之后，懒加载，首屏 ±0，路由 ≤ +512 B，面板 ≤ +482 B，共享按钮与其静态引入路由 ±0（D1073 不适用），新懒加载 chunk ≤ 400 B；过期判断扩到 `tradeAction`，文案在懒加载披露文件；<br>④ 新增独立慢测 `ai-interpret-trade-action-gui.slow.test.ts`，真实 Chrome 覆盖核销 ✦ 与调整 ✦，只导入不修改 `support/trade-gui/**` 与既有贸易慢测；<br>⑤ ✦ 不以 `preview` 非空为准，而以最近一次成功预览实际发送的命令与响应指纹成对的 `previewTarget` 为准；任一预览失败（含网络 / 5xx，既有逻辑保留旧预览显示）、改字段、确认成功都清除；普通指纹 409 不自动重新预览，`FX_RATE_STALE` 自动重新预览成功后对新的一对显示；`action-commands.ts` 允许只增此记录；页面状态转换表每行一个组件测试 | 设计（PO 提议） | S53 评审：AI ✦ 覆盖缺口与 D1072 ④ 慢测遗留；AI-23 先例；S54 D1076 |
