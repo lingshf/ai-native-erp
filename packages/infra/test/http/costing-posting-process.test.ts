@@ -134,6 +134,7 @@ describe("GL-COST-02 posting (AC4, AC6)", () => {
       first = { runId: receiptOf(created.body).runId, fingerprint };
       const again = await call("POST", http.url, { ...request, fingerprint });
       expect(again.status).toBe(200);
+      expect(again.body).toEqual(created.body);
       expectFxError(await http.post({ ...request, method: "weightedAverage" }), 409, {
         reason: "already_posted",
         runId: first.runId,

@@ -14,6 +14,7 @@ import {
   costingRequest,
   derivedReversal,
   expectCostingJournal,
+  processRequest,
   seedCostingTemplate,
 } from "../support/costing-posting-ledger.ts";
 import { expectFxError, overApi } from "../support/fx-worker-api.ts";
@@ -91,12 +92,16 @@ describe("GL-COST-01 reversal (AC4)", () => {
   });
 });
 
-describe("GL-COST-01 run list paging (AC6)", () => {
-  it("pages 51 runs of one date into 50 and 1 without repeats or gaps", async () => {
+describe("GL-COST-01 / GL-COST-02 run list paging (AC6, D1057 AC5)", () => {
+  it("pages 51 job and process runs of one date into 50 and 1 without repeats or gaps", async () => {
     const posted = new Set<string>();
     for (let index = 0; index < 51; index += 1) {
-      const sourceRef = `JC-2026-11-${String(index).padStart(2, "0")}`;
-      posted.add(receiptOf(await steps.postInProcess("A", costingRequest({ sourceRef }))).runId);
+      const suffix = String(index).padStart(2, "0");
+      const sent =
+        index % 2 === 0
+          ? costingRequest({ sourceRef: `JC-2026-11-${suffix}` })
+          : processRequest({ sourceRef: `PC-2026-11-${suffix}` });
+      posted.add(receiptOf(await steps.postInProcess("A", sent)).runId);
     }
     await overApi(env, async (call) => {
       const { url } = costingHttp(call, "A");
@@ -109,6 +114,8 @@ describe("GL-COST-01 run list paging (AC6)", () => {
       const seen = [...first.items, ...second.items].map((item) => item.runId);
       expect(seen).toHaveLength(51);
       expect(new Set(seen)).toEqual(posted);
+      const sources = [...first.items, ...second.items].map((item) => item.sourceType);
+      expect(sources.filter((each) => each === "processCosting")).toHaveLength(25);
     });
   });
 });
