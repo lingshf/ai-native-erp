@@ -39,6 +39,9 @@
 | [deferred-tax-flow.md](deferred-tax-flow.md) | 所得税费用与递延所得税（FA-11）：总图、应纳税所得额与结果、输入错误与 AI 范围（v0.35.0） |
 | [job-costing-flow.md](job-costing-flow.md) | 分批法（MA-15）：总图、订单状态与成本去向、差额（v0.35.0） |
 | [quote-list-invoice-detail-interpret-flow.md](quote-list-invoice-detail-interpret-flow.md) | 报价列表与发票详情的 ✦ AI 解读（AI-20、AI-21）：总图、报价列表、发票详情与 Esc（v0.35.0） |
+| [costing-postings-flow.md](costing-postings-flow.md) | 成本结转过账（GL-COST-01）：总图、凭证行与差额、拒绝原因、重复与冲销（v0.36.0） |
+| [consolidation-elimination-flow.md](consolidation-elimination-flow.md) | 合并抵销（FA-13）：总图、样例数字、不出结果的情形（v0.36.0） |
+| [lease-liability-flow.md](lease-liability-flow.md) | 租赁负债（FA-14）：总图、样例数字、付款时点与边界（v0.36.0） |
 | [fx-flow.md](fx-flow.md) | 外币：总图与细节图（v0.25.0） |
 | [tax-settlement-flow.md](tax-settlement-flow.md) | 月度税结算（v0.25.0） |
 | [stocktake-flow.md](stocktake-flow.md) | 库存盘点与实物退货（v0.25.0） |
