@@ -2,7 +2,7 @@ import type { TradeInvoiceCommandDto } from "@erp/core/contracts/trade-documents
 import type { Language } from "../ui/index.ts";
 import { AiFillBars, useAiHandoff } from "../ai-fill.tsx";
 import { blankDraft, type Draft } from "./invoice-model.ts";
-import type { InvoiceEntryContext } from "./invoice-entry-commands.ts";
+import type { InvoiceEntryContext } from "./invoice-entry-context.ts";
 
 /** AI-03 (D853): the form draft of an AI invoice candidate, currency included (FX-08b rows). */
 export function draftFromCommand(command: TradeInvoiceCommandDto): Draft {
