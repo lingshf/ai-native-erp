@@ -1243,6 +1243,8 @@ describe("trade invoice list filters (TINV-05)", () => {
     render(<App />);
     const form = await search();
     const card = form.closest(".tinv-list") as HTMLElement;
+    // AI-18 (D1021): the lazy ✦ button sits in the card header, before the filters.
+    await screen.findByRole("button", { name: "✦ AI 解读当前列表" });
     const focusable = [
       ...card.querySelectorAll<HTMLElement>("input, select, button, a[href], [tabindex]"),
     ];
@@ -1252,6 +1254,7 @@ describe("trade invoice list filters (TINV-05)", () => {
         (element) => element.id || element.getAttribute("aria-label") || element.textContent,
       ),
     ).toEqual([
+      "✦ AI 解读当前列表",
       "tinv-filter-party",
       "tinv-filter-side",
       "tinv-filter-from",

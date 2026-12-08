@@ -106,6 +106,14 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("tradeQuote"), quoteId: z.string().max(60) }),
   // FAMA-27 (D1017): seven strings; the server swaps in contracts/transfer-pricing.ts.
   z.strictObject({ kind: z.literal("transferPricing"), inputs: z.record(z.string(), z.string()) }),
+  // AI-18 (D1021): light; contracts/ai-interpret-request.ts holds the list's filter rules.
+  z.strictObject({
+    kind: z.literal("tradeInvoiceList"),
+    party: z.string().max(60).optional(),
+    side: z.enum(["AP", "AR"]).optional(),
+    from: z.string().max(10).optional(),
+    to: z.string().max(10).optional(),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

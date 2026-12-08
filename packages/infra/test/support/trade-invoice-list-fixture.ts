@@ -18,12 +18,18 @@ export interface InvoiceListRow {
   readonly party: string;
   readonly accountingDate: string;
   readonly orderId?: string;
+  /** AI-18: defaults to CNY, the DEFAULT company's currency. */
+  readonly currency?: string;
+  /** AI-18: gross minor units; defaults to fixtureGross(sequence). */
+  readonly gross?: number;
 }
 export const fixtureJournalId = "00000000-0000-4000-8000-00000000a001";
 export const fixtureDocumentId = (sequence: number) =>
   `00000000-0000-4000-8000-${String(sequence).padStart(12, "0")}`;
 export const fixtureExternalNo = (sequence: number) => `EXT-${String(sequence).padStart(6, "0")}`;
 export const fixtureGross = (sequence: number) => 1_000 + ((sequence * 37) % 9_000);
+export const rowGross = (row: { sequence: number; gross?: number }) =>
+  row.gross ?? fixtureGross(row.sequence);
 
 const hex = (seed: number) => `${seed.toString(16).padStart(8, "0")}ab`.repeat(7).slice(0, 64);
 
@@ -42,51 +48,66 @@ export async function seedInvoiceList(
   }
   const store = createMasterDataStore({ filename });
   try {
-    const master = new MasterDataService(store);
-    await master.initialize(2026);
-    const { builtin: _, revision: __, ...cash } = await master.account("DEFAULT", "1000");
-    await master.saveAccount("DEFAULT", { ...cash, code: "1100", name: "Bank" }, 0);
-    const journals = new JournalService(store, journalTools);
-    const draft = await journals.save("DEFAULT", {
-      id: fixtureJournalId,
-      revision: 0,
-      sourceRef: "TINV05-FIXTURE",
-      date: "2026-01-15",
-      memo: "Fixture journal for invoice-list rows",
-      kind: "normal",
-      operation: "journal",
-      originalId: null,
-      headerDimensions: {},
-      lines: [
-        {
-          account: "1100",
-          debit: "1.00",
-          credit: "",
-          dimensions: {},
-          suspense: null,
-        },
-        {
-          account: "3000",
-          debit: "",
-          credit: "1.00",
-          dimensions: {},
-          suspense: null,
-        },
-      ],
-    });
-    const preview = await journals.preview("DEFAULT", draft);
-    const receipt = await journals.confirm({
-      company: "DEFAULT",
-      draftId: draft.id,
-      revision: draft.revision,
-      fingerprint: preview.fingerprint,
-      idempotencyKey: "00000000-0000-4000-8000-00000000b001",
-      confirmation: "POST",
-    });
-    assert.deepEqual(receipt.journalIds, [fixtureJournalId]);
+    await new MasterDataService(store).initialize(2026);
+    await postFixtureJournal(store);
   } finally {
     await store.close();
   }
+  return insertInvoiceRows(filename, parties, invoices, orders);
+}
+
+/** Adds the bank account 1100 and posts the fixture journal in the initialized company DEFAULT. */
+export async function postFixtureJournal(store: ReturnType<typeof createMasterDataStore>) {
+  const master = new MasterDataService(store);
+  const { builtin: _, revision: __, ...cash } = await master.account("DEFAULT", "1000");
+  await master.saveAccount("DEFAULT", { ...cash, code: "1100", name: "Bank" }, 0);
+  const journals = new JournalService(store, journalTools);
+  const draft = await journals.save("DEFAULT", {
+    id: fixtureJournalId,
+    revision: 0,
+    sourceRef: "TINV05-FIXTURE",
+    date: "2026-01-15",
+    memo: "Fixture journal for invoice-list rows",
+    kind: "normal",
+    operation: "journal",
+    originalId: null,
+    headerDimensions: {},
+    lines: [
+      {
+        account: "1100",
+        debit: "1.00",
+        credit: "",
+        dimensions: {},
+        suspense: null,
+      },
+      {
+        account: "3000",
+        debit: "",
+        credit: "1.00",
+        dimensions: {},
+        suspense: null,
+      },
+    ],
+  });
+  const preview = await journals.preview("DEFAULT", draft);
+  const receipt = await journals.confirm({
+    company: "DEFAULT",
+    draftId: draft.id,
+    revision: draft.revision,
+    fingerprint: preview.fingerprint,
+    idempotencyKey: "00000000-0000-4000-8000-00000000b001",
+    confirmation: "POST",
+  });
+  assert.deepEqual(receipt.journalIds, [fixtureJournalId]);
+}
+
+/** Writes the invoice rows (with their parties and orders) after postFixtureJournal; returns the count. */
+export function insertInvoiceRows(
+  filename: string,
+  parties: readonly string[],
+  invoices: Iterable<InvoiceListRow>,
+  orders: readonly string[] = [],
+): number {
   const db = new Database(filename);
   let count = 0;
   try {
@@ -108,7 +129,7 @@ export async function seedInvoiceList(
     );
     const document = db.prepare(
       `INSERT INTO trade_documents(sequence,company_id,document_id,kind,side,party_id,external_no,external_no_normalized,currency,accounting_date,document_date,tax_date,due_date,order_id,po_match,exception_reason,net_minor,tax_minor,gross_minor,journal_id,receipt_key,fingerprint,command_hash,snapshot,posted_at)
-       VALUES(?,?,?,'invoice',?,?,?,?,'CNY',?,?,?,?,?,?,NULL,?,0,?,?,?,?,?,'{}','2026-01-15T08:00:00.000Z')`,
+       VALUES(?,?,?,'invoice',?,?,?,?,?,?,?,?,?,?,?,NULL,?,0,?,?,?,?,?,'{}','2026-01-15T08:00:00.000Z')`,
     );
     db.transaction(() => {
       for (const [code, name, category, group, side, purpose, module, manual] of [
@@ -122,7 +143,7 @@ export async function seedInvoiceList(
       for (const code of parties) party.run("DEFAULT", code, `Fictional ${code}`);
       for (const orderId of orders) order.run("DEFAULT", orderId, parties[0], hex(orderId.length));
       for (const row of invoices) {
-        const gross = fixtureGross(row.sequence);
+        const gross = rowGross(row);
         const day = row.accountingDate;
         document.run(
           row.sequence,
@@ -132,6 +153,7 @@ export async function seedInvoiceList(
           row.party,
           fixtureExternalNo(row.sequence),
           fixtureExternalNo(row.sequence),
+          row.currency ?? "CNY",
           day,
           day,
           day,

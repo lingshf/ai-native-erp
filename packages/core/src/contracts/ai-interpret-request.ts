@@ -16,6 +16,17 @@ import { companyCodeSchema } from "./master-data.ts";
 import { profitAppropriationInputSchema } from "./profit-appropriation.ts";
 import { investmentCenterInputSchema } from "./investment-center.ts";
 import { transferPricingInputSchema } from "./transfer-pricing.ts";
+import { tradeInvoiceListQuerySchema } from "./trade-documents.ts";
+
+const tradeInvoiceListScopeSchema = z
+  .strictObject({
+    kind: z.literal("tradeInvoiceList"),
+    party: tradeInvoiceListQuerySchema.shape.party,
+    side: tradeInvoiceListQuerySchema.shape.side,
+    from: tradeInvoiceListQuerySchema.shape.from,
+    to: tradeInvoiceListQuerySchema.shape.to,
+  })
+  .refine((scope) => !scope.from || !scope.to || scope.from <= scope.to, { path: ["to"] });
 
 // FAMA-12 (D911): the request the interpret route parses and OpenAPI publishes. The browser loads
 // `ai-interpret.ts` for the result schema, so the flexible budget input rule stays out of it (it
@@ -28,7 +39,9 @@ import { transferPricingInputSchema } from "./transfer-pricing.ts";
 // FAMA-23 (D980) `keepOrDrop`, FAMA-24 (D993) `productMix`, FAMA-25 (D994)
 // `profitAppropriation`; AI-15 (D995) holds `inventoryItem` to a product code and a day;
 // FAMA-26 (D1007) swaps `investmentCenter`; AI-16 (D1008) holds `tradeOrder` to an order code;
-// AI-17 (D1012) holds `tradeQuote` to a quote code; FAMA-27 (D1017) swaps `transferPricing`.
+// AI-17 (D1012) holds `tradeQuote` to a quote code; FAMA-27 (D1017) swaps `transferPricing`;
+// AI-18 (D1021) holds `tradeInvoiceList` to the invoice list's own filter rules (no `cursor` or
+// `limit`).
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -55,6 +68,7 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("tradeOrder"), orderId: companyCodeSchema }),
   z.strictObject({ kind: z.literal("tradeQuote"), quoteId: companyCodeSchema }),
   z.strictObject({ kind: z.literal("transferPricing"), inputs: transferPricingInputSchema }),
+  tradeInvoiceListScopeSchema,
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

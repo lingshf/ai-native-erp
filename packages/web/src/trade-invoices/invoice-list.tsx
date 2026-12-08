@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Preferences } from "../ui/index.ts";
 import { TradeInvoiceDetail } from "../TradeInvoiceDetail.tsx";
@@ -14,6 +15,8 @@ import {
   useInvoicePages,
   useInvoiceRows,
 } from "./use-invoice-list.ts";
+
+const InvoiceListInterpretButton = lazy(() => import("./invoice-list-interpret-button.tsx"));
 
 type InvoiceListProps = {
   company: CompanyDto;
@@ -37,6 +40,14 @@ export function InvoiceList({ company, preferences, t, params, write }: InvoiceL
     <div className="card tinv-list">
       <header>
         <h3>{t("tinv.list")}</h3>
+        <Suspense fallback={null}>
+          <InvoiceListInterpretButton
+            company={company.code}
+            filter={filters.applied}
+            teaching={preferences.teaching}
+            language={preferences.language}
+          />
+        </Suspense>
       </header>
       {filters.broken && (
         <InvoiceLinkWarning language={preferences.language} t={t} onClear={filters.clear} />
