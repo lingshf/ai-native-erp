@@ -1063,3 +1063,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1031 | 表 | FAMA-29 MA-15 分批法设计：新页面 `/management/job-costing`（“管理会计”组、分步… | [design/tasks/FAMA-29-job-order-costing.md:240](tasks/FAMA-29-job-order-costing.md) |
 | D1032 | 表 | AI-20 报价列表 ✦ 解读设计：范围 `{ kind: "tradeQuoteList" }` 不带任何筛选或分页键… | [design/tasks/AI-20-trade-quote-list-interpret.md:222](tasks/AI-20-trade-quote-list-interpret.md) |
 | D1033 | 表 | AI-20 打包偏离（TL 预先批准，沿用 D1015 先例，有条件）：规则为仅限 `src/trade-quotes/`… | [design/tasks/S48.md:75](tasks/S48.md) |
+| D1034 | 表 | v0.34.0 Demo 的 D508 证据偏差（#775，TL 裁定）：接受 | [design/tasks/S47.md:50](tasks/S47.md) |
+| D1035 | 表 | v0.32.0、v0.33.0、v0.34.0 的 tag 都是 lightweight（`gh api repos/l`… | [design/tasks/S47.md:51](tasks/S47.md) |
