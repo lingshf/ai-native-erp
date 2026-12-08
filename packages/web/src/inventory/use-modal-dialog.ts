@@ -4,7 +4,7 @@ const focusable =
   "button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),a[href],[tabindex='0']";
 
 /**
- * A modal <dialog> as in TradeInvoiceDetail.tsx: showModal and focus on mount, Esc closes,
+ * A modal <dialog> (first written for TradeInvoiceDetail.tsx): showModal and focus on mount, Esc closes,
  * Tab cycles inside. Returns the props to spread on the dialog.
  */
 export function useModalDialog(close: () => void) {
