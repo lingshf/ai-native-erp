@@ -156,7 +156,10 @@ S49 D1040 把分批法的账簿接入从“以后再做”中提出。分步法�
     - `runId = v4shape(hash("costing-run-id-v1", company, commandKey))`；
     - 过账草稿 `draft.id = v4shape(hash("costing-journal-id-v1", company, commandKey, "posting"))`，`sourceRef = JOBCOST:<runId>:posting`；
     - 冲销草稿 `draft.id = v4shape(hash("costing-journal-id-v1", company, reversalKey, "reversal"))`，`sourceRef = JOBCOST:<runId>:reversal`；
-    - `JournalService.commit` 的回执键 `key = v4shape(hash("costing-receipt-key-v1", company, commandKey 或 reversalKey, role))`。`receipts.idempotency_key` 全库唯一（004 迁移 `receipts_idempotency`），所以必须含公司与角色，不能直接用 64 位的 `commandKey`。
+    - `JournalService.commit` 的回执键分两个：
+      - `postingReceiptKey = v4shape(hash("costing-receipt-key-v1", company, commandKey, "posting"))`；
+      - `reversalReceiptKey = v4shape(hash("costing-receipt-key-v1", company, reversalKey, "reversal"))`。
+    - 本项的任何写入都不得把裸 `commandKey` 或 `reversalKey` 当回执键。`receipts.idempotency_key` 全库唯一（004 迁移 `receipts_idempotency`），所以必须含公司与角色，不能直接用 64 位的 `commandKey`。
   - `v4shape` 必须满足真实合同：凭证草稿校验 `checkedJournalDraft`（`domain/journals.ts` 第 162 行）只接受 `^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`；凭证 HTTP 合同 `contracts/journals.ts` 第 4 行、报表 `entryId` 等都用 `z.uuidv4()`。因此：
     - 取哈希前 32 个小写十六进制字符，排成 8-4-4-4-12；
     - 第 13 个字符置为 `4`；第 17 个字符取 `8 + (原值 mod 4)`，即落在 `8`、`9`、`a`、`b`；
@@ -165,7 +168,7 @@ S49 D1040 把分批法的账簿接入从“以后再做”中提出。分步法�
   - 草稿其余表头也固定：`revision = 0`；`memo` 按 §2；`headerDimensions` 为空；`date` 取请求的记账日期。
   - 这样同一请求在预览与确认时得到逐字节相同的草稿，规划指纹只随账簿状态（科目版本、期间、配置戳、目录、更正链）变化。
   - 不采用“预览生成、确认回传”：那会让客户端可伪造凭证 id。也不采用“改指纹排除易变字段”：那要改 `journals.ts`，越出“不改规划器”的边界。
-  - 唯一性：命令标识不同则 id 不同；同一命令被唯一键与“先读已提交事实”拦截，不会二次写入，所以派生 id 不会撞已存在的凭证。若仍出现主键冲突，写事务回滚，并返回 500 `id_collision`，不重试。
+  - 唯一性：命令标识不同则 id 不同；同一命令被唯一键与“先读已提交事实”拦截，不会二次写入，所以派生 id 不会撞已存在的凭证。若写入时仍违反以下任一唯一约束：凭证主键 `journal_entries(company_id,id)`、回执唯一索引 `receipts_idempotency` 与 `receipts_journal_company`、运行表主键，则写事务整体回滚，返回 500 `id_collision`，不重试。
 - **预览指纹**（易变，用于防陈旧）：`fingerprint = hash("costing-posting-preview-v1", commandKey 或 reversalKey, 规划结果指纹)`。规划结果指纹取 `journals.ts` 第 231 行的指纹，它覆盖科目版本、期间、配置戳与凭证规划。只在**没有历史记录**时使用。
 
 - **预览**：`POST /api/v1/companies/:company/costing-postings/preview`。
@@ -179,14 +182,14 @@ S49 D1040 把分批法的账簿接入从“以后再做”中提出。分步法�
      - 存在且 `command_key` 相同：返回原运行与过账凭证，200。不再核对指纹，也不重新规划；即使期间已关、科目已停用也照样返回。
      - 存在但 `command_key` 不同：返回 409 `already_posted`，带已存在的 runId。
   3. 不存在时，重新规划并计算指纹，与请求的 `fingerprint` 不等则返回 409 `stale`。
-  4. 用 `JournalService.commit(repo, plan, key)` 写入凭证、回执与审计（同 `fx-revaluation.ts` 第 158 行），`key` 取 `commandKey`。然后写运行行、行快照与 `posting` 关联行，返回 201 `{ runId, journalId }`。
+  4. 用 `JournalService.commit(repo, plan, key)` 写入凭证、回执与审计（同 `fx-revaluation.ts` 第 158 行），`key` 取 `postingReceiptKey`。然后写运行行、行快照与 `posting` 关联行，返回 201 `{ runId, journalId }`。
 - **冲销**：`POST .../costing-postings/:runId/reversal/preview` 与 `POST .../costing-postings/:runId/reversal`。
   - 请求体 `{ accountingDate }`，确认时加 `fingerprint`。确认在一个写事务内按以下顺序处理：
     1. 计算 `reversalKey`，读该运行的 `reversal` 关联行：
        - 存在且 `command_key` 相同：返回原冲销凭证，200。不再规划，因为更正链已拒绝对有更正边的原凭证再次规划。
        - 存在但 `command_key` 不同：返回 409 `already_reversed`。
     2. 不存在时，经 `adapter("JOBCOST").plan` 以 `operation: "reverse"`、`originalId = 过账凭证` 规划，核对指纹，不等时返回 409 `stale`。
-    3. 用 `JournalService.commit` 写入。它经 `writeEntries` 调用 `insertJournalCorrection`（`journals.ts` 第 350–351 行），持久化更正边。然后插入 `reversal` 关联行；运行行与原关联不动。
+    3. 用 `JournalService.commit(repo, plan, reversalReceiptKey)` 写入。它经 `writeEntries` 调用 `insertJournalCorrection`（`journals.ts` 第 350–351 行），持久化更正边。然后插入 `reversal` 关联行；运行行与原关联不动。
   - 冲销预览：运行已冲销时返回 `existing: { journalId, sameCommand }`，不再规划。
 - **“红字凭证”的落地方式**：本条属 D1049，细化 D1043 ④ 与 TL 补充。
   - 本系统凭证金额非负，冲销沿用既有更正链 `reverse`，生成借贷互换的冲销凭证（`role: "reversal"`），不引入负金额行。
@@ -289,7 +292,8 @@ CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accoun
   - 不同请求（改一个金额或换一个科目）同键：409 `already_posted`；
   - **同输入不误报 stale**：同一请求预览两次，两次 `fingerprint` 相等；再用第二次的指纹确认，201，返回的 runId 与 journalId 等于按 §5 公式从 `commandKey` 派生的值；冲销同样做两次预览加一次确认；
   - **派生 id 符合既有合同**：过账与冲销的 journalId 都匹配 `domain/journals.ts` 第 162 行的正则并通过 `z.uuidv4()`；用既有凭证详情接口 `GET /api/v1/journals/:id`（`infra/src/http/journals.ts` 第 98 行） 读出两张凭证，200，`module = "JOBCOST"`，`sourceRef` 分别为 `JOBCOST:<runId>:posting` 与 `:reversal`；报表明细的 `entryId` 链接可读；
-  - 两家公司提交逐字节相同的请求，各自 201，runId、journalId 与回执键都不同；
+  - 两家公司提交逐字节相同的请求，各自 201，runId、journalId 与回执键都不同；在同一真实迁移库中两家的回执都写入成功，过账与冲销各覆盖一次；
+  - `id_collision`：预先插入一条 `idempotency_key` 等于派生回执键的回执，再确认，返回 500 `id_collision`，运行表、关联表与凭证表都没有新增行；
   - 真正的 stale：无历史时，预览后修改某科目（版本变化）再确认，409 `stale`；
   - 冲销同请求重试：200 同一冲销凭证；在冲销后关闭冲销期间再重试，仍为 200；换记账日期再冲销：409 `already_reversed`；
   - 冲销后 `journalChain(过账凭证)` 恰有一条更正边，指向冲销凭证，直接断言仓储返回值；
@@ -417,6 +421,6 @@ CREATE INDEX costing_posting_runs_date ON costing_posting_runs(company_id,accoun
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1049 | GL-COST-01 设计（细化 D1043）：<br>① 新页面 `/costing-postings`，计算器页不改；<br>② 一张凭证六行（在产品、产成品、调整后销售成本、原材料、直接人工、实际制造费用）按固定顺序，零行不生成；差额并入销售成本行，负数转贷方；由 calc 层逐批舍入保证借贷恒等，无倒挤行；全零返回 `nothing_to_post`，超 `MAX_SAFE_INTEGER` 分返回 `amount_too_large`，币种 scale ≠ 2 返回 `currency_scale`；<br>③ 科目两两不同、启用、`manualAllowed`、非控制、非备抵；规划器派生的维度接受并写入快照，平衡行或多张凭证返回 `plan_mismatch`，不改规划器；列表按 `accounting_date DESC, run_id DESC` 复合游标；并按角色校验类别、报表组、方向与用途；<br>④ 模块代码为 `JOBCOST`，不用 D1043 的 `jobCosting`，因 `module` 用公司代码字符集只允许大写；adapter 不设控制模块，不加子账期间模块；`sourceRef` 为 `JOBCOST:<runId>:posting` / `:reversal`；<br>⑤ 迁移 036 新增三表：运行表以“公司 + 来源类型 + 批次号 + 期间”为唯一键，行快照 `role` 由应用校验，凭证关联表含 posting / reversal；三表都不可变；<br>⑥ 幂等：稳定命令标识（正向 `commandKey`、冲销 `reversalKey`，不含账簿状态）与易变预览指纹分开；确认先在写事务内读已提交事实，同命令返回原结果，不同命令返回 409，无历史时才重算并核指纹（`stale`）；runId、草稿 id 与 `sourceRef` 都从命令标识确定性派生，使同输入跨请求指纹稳定；写入走 `JournalService.commit`，冲销持久化更正边；冲销经 JOBCOST 更正链 `reverse`，生成借贷互换的冲销凭证，作为“红字凭证”的落地方式，不引入负金额行；冲销后同键不能再过账，须换批次号；<br>⑦ ✦ 新范围 `costingPosting`，精确键集与不发送清单见 §7（期间、来源类型、批次数按 D1051 列入，行内只发方向、金额与五类科目类别）；`journalEntry` ✦ 沿用且不加字段；<br>⑧ 测试：核心单测、迁移五项、HTTP、场景（运行行快照 = 总账发生额）、全键盘 GUI 慢测 | 设计（PO 提议；④ 模块代码与 ⑥ 冲销落地方式 TL 已确认） | S49 D1043；MA-15 D1031；外币重估 028；`journal-plan-corrections.ts`；`master-data.ts` 第 4 行；FR-C07 |
+| D1049 | GL-COST-01 设计（细化 D1043）：<br>① 新页面 `/costing-postings`，计算器页不改；<br>② 一张凭证六行（在产品、产成品、调整后销售成本、原材料、直接人工、实际制造费用）按固定顺序，零行不生成；差额并入销售成本行，负数转贷方；由 calc 层逐批舍入保证借贷恒等，无倒挤行；全零返回 `nothing_to_post`，超 `MAX_SAFE_INTEGER` 分返回 `amount_too_large`，币种 scale ≠ 2 返回 `currency_scale`；<br>③ 科目两两不同、启用、`manualAllowed`、非控制、非备抵；规划器派生的维度接受并写入快照，平衡行或多张凭证返回 `plan_mismatch`，不改规划器；列表按 `accounting_date DESC, run_id DESC` 复合游标；并按角色校验类别、报表组、方向与用途；<br>④ 模块代码为 `JOBCOST`，不用 D1043 的 `jobCosting`，因 `module` 用公司代码字符集只允许大写；adapter 不设控制模块，不加子账期间模块；`sourceRef` 为 `JOBCOST:<runId>:posting` / `:reversal`；<br>⑤ 迁移 036 新增三表：运行表以“公司 + 来源类型 + 批次号 + 期间”为唯一键，行快照 `role` 由应用校验，凭证关联表含 posting / reversal；三表都不可变；<br>⑥ 幂等：稳定命令标识（正向 `commandKey`、冲销 `reversalKey`，不含账簿状态）与易变预览指纹分开；确认先在写事务内读已提交事实，同命令返回原结果，不同命令返回 409，无历史时才重算并核指纹（`stale`）；runId、草稿 id 与 `sourceRef` 都从命令标识确定性派生，使同输入跨请求指纹稳定；写入走 `JournalService.commit`，回执键为按公司与角色派生的 `postingReceiptKey` / `reversalReceiptKey`，不用裸命令标识；违反凭证、回执或运行唯一约束时回滚并返回 `id_collision`；冲销持久化更正边；冲销经 JOBCOST 更正链 `reverse`，生成借贷互换的冲销凭证，作为“红字凭证”的落地方式，不引入负金额行；冲销后同键不能再过账，须换批次号；<br>⑦ ✦ 新范围 `costingPosting`，精确键集与不发送清单见 §7（期间、来源类型、批次数按 D1051 列入，行内只发方向、金额与五类科目类别）；`journalEntry` ✦ 沿用且不加字段；<br>⑧ 测试：核心单测、迁移五项、HTTP、场景（运行行快照 = 总账发生额）、全键盘 GUI 慢测 | 设计（PO 提议；④ 模块代码与 ⑥ 冲销落地方式 TL 已确认） | S49 D1043；MA-15 D1031；外币重估 028；`journal-plan-corrections.ts`；`master-data.ts` 第 4 行；FR-C07 |
 
 D1050（首屏额度）、D1051（✦ 白名单例外）见 [S49](S49.md) 决定表。
