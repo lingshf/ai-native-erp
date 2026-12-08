@@ -95,7 +95,7 @@ D1061（TL 裁定）：交付 ✦ 解读入口，不以普通说明文字代替�
 | --- | --- | --- | --- | --- |
 | 1 | 范围接受与拒绝：`costingRun` + 合规 `runId` 被接受；`runId` 不合规、多余键 → 400；未知运行 → 404；`month` ≠ 运行期间 → 400；四种拒绝的 `adapter.calls` 都为空 | HTTP 测试 | Linux CI | 新增 `ai-interpret-costing-run*.test.ts` |
 | 2 | 上下文：三种来源各一张运行，顶层键集严格等于对应 `costingPosting` 键集 + `reversed`（无条件）；在 §2“值相等的适用条件”成立时（同语言与教学设置、元数据未变、原输入请求 `costingPosting` 无 `refused`），去掉 `scope` 与 `reversed` 后与该上下文逐键相等；冲销后 `reversed` 为 true、`lines` 不变（仍是过账凭证的行）；上下文序列化文本不含运行 id、凭证 id、`sourceRef`、记账日期与任一科目代码 | HTTP 测试 | Linux CI | 同 1 |
-| 3 | 历史可读：<br>(a) 运行所在期间关账后，`costingRun` 解读仍 200，上下文与关账前相等；<br>(b) 反例：仿 `costing-posting.test.ts` 的 GL-COST-01 AC5，过账后停用运行用到的科目，再用原输入请求 `costingPosting`，得到 `refused` 上下文；同一时刻 `costingRun` 解读仍 200，上下文与停用前逐键相等，键集不变；<br>(c) 停用后两次请求都零写入 | HTTP 测试 | Linux CI | 同 1 |
+| 3 | 历史可读：<br>(a) 运行所在期间关账后，`costingRun` 解读仍 200，上下文与关账前相等；<br>(b) 反例：仿 `costing-posting.test.ts` 的 GL-COST-01 AC5，过账后停用运行用到的科目，再用原输入请求 `costingPosting` 解读：HTTP 200，响应体为 `{ status: "invalid", issues: [...] }` 且 `issues` 含 `account_inactive`，该调用不增加 `adapter.calls`（HTTP 契约不改）；同一时刻 `costingRun` 解读仍 200，测试捕获的 `adapter` 上下文与停用前捕获的逐键相等，键集不变；<br>(c) 停用后两次请求都零写入 | HTTP 测试 | Linux CI | 同 1 |
 | 4 | 零写入：解读一次，全表哈希与 `total_changes()` 不变 | HTTP 测试 | Linux CI | 同 1 |
 | 5 | 页面：三种来源的运行详情标题行都有“解读这次结转”；点击后请求体为 `{ kind: "costingRun", runId }`，不含输入；已冲销运行仍显示；加载中与读取失败不显示；只用键盘可打开与关闭面板；中英、红绿主题；缺键测试 | 组件测试 | Linux CI | 新增 `web/test/costing-run-interpret.test.tsx` |
 | 6 | 披露：面板逐字段列出发送键，写明运行号、批号、凭证号与记账日期不发送；中英 | 组件测试 | Linux CI | 同 5 |
