@@ -1,4 +1,3 @@
-import { hundredths } from "./deferred-tax-exact.ts";
 import { roundedUnits } from "./exact-decimal.ts";
 import type { EquityMethodInputs } from "./equity-method.ts";
 
@@ -9,6 +8,17 @@ import type { EquityMethodInputs } from "./equity-method.ts";
 
 const MILLIONTHS_PER_CENT = 10_000n;
 const cents = (millionths: bigint) => roundedUnits(millionths, MILLIONTHS_PER_CENT);
+
+/**
+ * A well-formed amount or percentage of at most two places as whole hundredths, keeping its sign.
+ * Kept local like MA-15's (D1044): importing FA-11's copy splits a shared chunk out of DeferredTax.
+ */
+export function hundredths(value: string): bigint {
+  const negative = value.startsWith("-");
+  const [integer = "0", fraction = ""] = (negative ? value.slice(1) : value).split(".");
+  const size = BigInt(integer + fraction.padEnd(2, "0"));
+  return negative ? -size : size;
+}
 
 export type GoodwillEffect = "bargain" | "implicit" | "none";
 

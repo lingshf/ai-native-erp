@@ -1,5 +1,4 @@
-import { hundredths } from "./deferred-tax-exact.ts";
-import { acquisitionMeasurement, equityMethodExact } from "./equity-method-calc.ts";
+import { acquisitionMeasurement, equityMethodExact, hundredths } from "./equity-method-calc.ts";
 import { equityMethodShown, money, type EquityMethodFigures } from "./equity-method-figures.ts";
 import type { GoodwillEffect } from "./equity-method-calc.ts";
 
@@ -124,8 +123,12 @@ export function equityMethodAcquisition(
   };
 }
 
-export { hundredths } from "./deferred-tax-exact.ts";
-export { acquisitionMeasurement, equityMethodExact, equityShares } from "./equity-method-calc.ts";
+export {
+  acquisitionMeasurement,
+  equityMethodExact,
+  equityShares,
+  hundredths,
+} from "./equity-method-calc.ts";
 export type {
   EquityInitialMeasurement,
   ExactEquityMethod,
