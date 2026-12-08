@@ -4,6 +4,7 @@ import type {
   AiInterpretRequest,
   AiInterpretScope,
   InterpretClock,
+  InterpretReaders,
 } from "./index.ts";
 import { CAPITAL_BUDGET_MAX_YEARS } from "../management-accounting/capital-budgeting.ts";
 import { acceptsCvp, readCvpContext } from "./cvp.ts";
@@ -63,17 +64,22 @@ import { debtInvestmentScope } from "./debt-investment.ts";
 import { fvociDebtScope } from "./fvoci-debt.ts";
 import { fairValueInvestmentScope } from "./fair-value-investment.ts";
 import { costingRunScope } from "./costing-run.ts";
+import { tradeSettlementScope } from "./trade-settlement.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
 export interface ScopeEntry {
   /** The scope's own fields are valid for this request (checked before any read). */
   accepts(input: AiInterpretRequest): boolean;
-  /** AI-17 (D1012): `clock` is the service's; only scopes that need the business day read it. */
+  /**
+   * AI-17 (D1012): `clock` is the service's; only scopes that need the business day read it.
+   * AI-23 (D1072): likewise `readers`, for scopes that run an application read on `repo`.
+   */
   read(
     repo: CostingPostingScope,
     input: AiInterpretRequest,
     clock?: InterpretClock,
+    readers?: InterpretReaders,
   ): Promise<AiInterpretContext>;
   /** The rows counted against the §2.1 row limit. */
   rows(context: AiInterpretContext): number;
@@ -204,4 +210,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   fvociDebt: fvociDebtScope,
   fairValueInvestment: fairValueInvestmentScope,
   costingRun: costingRunScope,
+  tradeSettlement: tradeSettlementScope,
 };

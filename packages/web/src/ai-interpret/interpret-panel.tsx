@@ -3,6 +3,8 @@ import type { AiInterpretResultDto } from "@erp/core/contracts/ai-interpret";
 import { label, type Language } from "../ui/index.ts";
 import { aiGuideUrl, aiStatusLabels } from "../ai-panel/ai-status-labels.ts";
 import { AiErrorBar, AiStatusBar } from "../ai-panel/ai-status-bars.tsx";
+import { MasterDataFailure } from "../master-data-client.ts";
+import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { T } from "../ai-panel/ai-text.ts";
 import { interpretLabels, type InterpretText } from "./interpret-labels.ts";
 import { type InterpretState, type InterpretTarget, useInterpret } from "./use-interpret.ts";
@@ -67,7 +69,14 @@ export default function InterpretPanel({ target, teaching, language, close }: Pr
         focus={focus}
       />
       {state.pending && <AiStatusBar>{t("ai.pending")}</AiStatusBar>}
-      {state.error !== undefined && <AiErrorBar t={t} error={state.error} />}
+      {state.error !== undefined &&
+        (staleSettlement(target, state.error) && "stale" in scope ? (
+          <MessageBar tone="danger" role="alert">
+            {scope.stale}
+          </MessageBar>
+        ) : (
+          <AiErrorBar t={t} error={state.error} />
+        ))}
       {state.result ? (
         <InterpretResult
           result={state.result}
@@ -79,6 +88,19 @@ export default function InterpretPanel({ target, teaching, language, close }: Pr
         !state.pending && state.error === undefined && !state.off && <p>{text.empty}</p>
       )}
     </aside>
+  );
+}
+
+/** AI-23 (D1072 ③): a settlement preview that changed after it was shown; other errors keep AiErrorBar. */
+function staleSettlement(target: InterpretTarget, error: unknown): boolean {
+  return (
+    target.scope.kind === "tradeSettlement" &&
+    error instanceof MasterDataFailure &&
+    error.status === 409 &&
+    (error.detail?.fieldErrors ?? []).some(
+      (field) =>
+        field.path === "fingerprint" && field.messageKey === "api.error.tradeDocument.stale",
+    )
   );
 }
 

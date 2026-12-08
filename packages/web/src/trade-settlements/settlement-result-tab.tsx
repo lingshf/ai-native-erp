@@ -1,4 +1,6 @@
+import { lazy, Suspense } from "react";
 import type {
+  TradeSettlementCommandDto,
   TradeSettlementPreviewDto,
   TradeSettlementReceiptDto,
 } from "@erp/core/contracts/trade-documents";
@@ -9,16 +11,20 @@ import type { Money, T } from "./settlement-model.ts";
 import { SettlementFxSummary } from "../trade-fx/fx-lazy.tsx";
 import { SettlementKpis, SettlementTableHead } from "./settlement-table-parts.tsx";
 
+const SettlementInterpretButton = lazy(() => import("./settlement-interpret-button.tsx"));
+
 type SettlementResultTabProps = {
   t: T;
   company: CompanyDto;
   language: Language;
   money: Money;
   result: TradeSettlementPreviewDto | TradeSettlementReceiptDto;
+  /** AI-23 (D1072 ③): only for a settled preview of this command, so a receipt has no ✦. */
+  interpret?: { command: TradeSettlementCommandDto; fingerprint: string; teaching: boolean };
 };
 
 export function SettlementResultTab(props: SettlementResultTabProps) {
-  const { t, company, language, money, result } = props;
+  const { t, company, language, money, result, interpret } = props;
   return (
     <FastTab id="tset-result" title={t("tset.result")}>
       <section className="tset-result" aria-label={t("tset.result")}>
@@ -31,6 +37,11 @@ export function SettlementResultTab(props: SettlementResultTabProps) {
             ["tset.discountAmount", result.discount],
           ]}
         />
+        {interpret && (
+          <Suspense fallback={null}>
+            <SettlementInterpretButton {...interpret} language={language} />
+          </Suspense>
+        )}
         {result.fx && <SettlementFxSummary fx={result.fx} company={company} language={language} />}
         <div className="grid-wrap">
           <table className="grid">

@@ -22,6 +22,7 @@ import {
   readInterpretContext,
   type AiInterpretContext,
   type InterpretClock,
+  type InterpretReaders,
   type AiInterpretRequest,
 } from "./ai-interpret-scopes/index.ts";
 import { readBudgetDraftContext, type AiBudgetDraftRequest } from "./ai-budget-draft.ts";
@@ -74,10 +75,19 @@ const systemClock: InterpretClock = { now: () => new Date().toISOString() };
 export class AiContextService {
   private readonly store: CostingPostingStore;
   private readonly clock: InterpretClock;
-  /** AI-17 (D1012): `clock` dates the interpretations that need the business day. */
-  constructor(store: CostingPostingStore, clock: InterpretClock = systemClock) {
+  private readonly readers: InterpretReaders;
+  /**
+   * AI-17 (D1012): `clock` dates the interpretations that need the business day.
+   * AI-23 (D1072): `readers` are the application reads a scope runs on the same read.
+   */
+  constructor(
+    store: CostingPostingStore,
+    clock: InterpretClock = systemClock,
+    readers: InterpretReaders = {},
+  ) {
     this.store = store;
     this.clock = clock;
+    this.readers = readers;
   }
   draft(input: AiRequest): Promise<AiContext> {
     return this.context("draft", input);
@@ -99,7 +109,7 @@ export class AiContextService {
   }
   /** AI-04 (D852): the registered scope's read-only context. */
   interpret(input: AiInterpretRequest): Promise<AiInterpretContext> {
-    return this.store.read((repo) => readInterpretContext(repo, input, this.clock));
+    return this.store.read((repo) => readInterpretContext(repo, input, this.clock, this.readers));
   }
   /** FAMA-08 (D861): the budgetable accounts' previous-month nets and saved budgets. */
   budgetDraft(input: AiBudgetDraftRequest) {

@@ -1,6 +1,7 @@
 import { DomainError, checkedCode, checkedTeachingMonth, type TrialStage } from "@erp/core/domain";
 import type { CostingPostingScope } from "../costing-posting-repository.ts";
 import { interpretScopes, type ScopeEntry } from "./registry.ts";
+import type { SettlementPreviewReader } from "./trade-settlement.ts";
 import type {
   CvpContext,
   InsightContext,
@@ -49,6 +50,7 @@ import type {
   FvociDebtContext,
   FairValueInvestmentContext,
   CostingRunContext,
+  TradeSettlementContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -116,10 +118,19 @@ export type AiInterpretScope =
   | { readonly kind: "debtInvestment"; readonly inputs: unknown }
   | { readonly kind: "fvociDebt"; readonly inputs: unknown }
   | { readonly kind: "fairValueInvestment"; readonly inputs: unknown }
-  | { readonly kind: "costingRun"; readonly runId: string };
+  | { readonly kind: "costingRun"; readonly runId: string }
+  | {
+      readonly kind: "tradeSettlement";
+      readonly command: Readonly<Record<string, unknown>>;
+      readonly fingerprint: string;
+    };
 /** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
 export interface InterpretClock {
   now(): string;
+}
+/** AI-23 (D1072): the application reads a scope runs besides the repository; each one optional. */
+export interface InterpretReaders {
+  readonly settlement?: SettlementPreviewReader;
 }
 /** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
 interface CapitalBudgetScopeInputs {
@@ -182,7 +193,8 @@ export type AiInterpretContext =
   | DebtInvestmentContext
   | FvociDebtContext
   | FairValueInvestmentContext
-  | CostingRunContext;
+  | CostingRunContext
+  | TradeSettlementContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);
@@ -205,6 +217,7 @@ export function readInterpretContext(
   repo: CostingPostingScope,
   input: AiInterpretRequest,
   clock?: InterpretClock,
+  readers?: InterpretReaders,
 ) {
-  return checkedInterpretRequest(input).read(repo, input, clock);
+  return checkedInterpretRequest(input).read(repo, input, clock, readers);
 }

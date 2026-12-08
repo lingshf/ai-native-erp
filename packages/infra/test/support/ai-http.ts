@@ -65,15 +65,15 @@ export async function aiHttpFixture(
     closeMode: "annual",
   });
   const tools = clock ? { ...journalTools, now: () => clock.now() } : journalTools;
-  const context = new AiContextService(store, clock);
   const journals = new JournalService(store, journalTools);
+  const tradeDocs = new TradeDocumentService(store, journals, journalTools);
+  const context = new AiContextService(store, clock, { settlement: tradeDocs });
   const assistant = new AiAssistantService(
     { context: context.context.bind(context), preview: journals.preview.bind(journals) },
     port,
     journalTools,
     3000,
   );
-  const tradeDocs = new TradeDocumentService(store, journals, journalTools);
   const fx = new FxService(store);
   const tradeQuotes = new TradeQuoteService(store, tradeDocs, tools);
   const inventoryCounts = new InventoryCountService(store, journals, journalTools);

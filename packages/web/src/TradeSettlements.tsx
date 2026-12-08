@@ -220,6 +220,11 @@ function SettlementEntry({
           language={preferences.language}
           money={money}
           result={result}
+          interpret={
+            result === draft.preview && !locked
+              ? { command, fingerprint: result.fingerprint, teaching: preferences.teaching }
+              : undefined
+          }
         />
       )}
     </div>
