@@ -6,6 +6,75 @@
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-07
+
+> **状态：候选，未发布。** 还没有 tag 或 GitHub Release。tag 目标按 Demo 计划预先写明的两种情形（D1022 ③）在 Demo 窗口后套用，见 [Demo 计划](docs/demo/v0.34.0/README.md)；打 tag 与发布须经协调者授权。
+>
+> **版本差异（D483，候选期）**：[v0.33.0..main](https://github.com/lingshf/ai-native-erp/compare/v0.33.0..main)（两点）与 [v0.33.0...main](https://github.com/lingshf/ai-native-erp/compare/v0.33.0...main)（三点）在 main `d52ac28` 上都是 226 files changed, 12022 insertions(+), 565 deletions(-)；合并基 `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（v0.33.0 的 tag 目标），所以两者相同。本 RC PR 与后续文档提交会增加文件数；**tag 之后用实际 tag 重算并让 CHANGELOG、release-notes、在线 Release 三处一致**。
+>
+> **版本号**：minor（0.33.0 → 0.34.0）：Sprint S47 的三个用户可见功能（MA-14 转移定价、AI-17 报价 ✦ 解读、AI-18 发票列表 ✦ 解读）。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.33.0 的 tag 目标 `d05e2d6`。
+>
+> **产品代码范围终点**：[#762](https://github.com/lingshf/ai-native-erp/pull/762)（AI-18）的 squash 提交 `704535a404111d789307e9e708e161b3839c2298`。其后的 #763（Demo 脚本）、#764（S48 计划）和本 RC 只改文档与 Demo 脚本。
+>
+> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status v0.33.0 d52ac28 -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package.json` 与 `package-lock.json` 无改动；`packages/core/package.json` 只增加 1 个 `exports` 子路径（`./contracts/transfer-pricing`）。
+
+### Added（用户可见）
+
+- **转移定价（MA-14）**（FAMA-27，D1017，[#761](https://github.com/lingshf/ai-native-erp/pull/761)）：侧栏“管理会计”组新增 `#/management/transfer-pricing`（排在投资中心业绩评价之后，该组现有 14 个链接）。**只在浏览器里计算，不读账，不生成凭证。**卖方最低价 = 单位变动成本 + 机会成本（剩余产能不足时需让出外销的产量），买方最高价 = 外购价；页面给出协商区间、其对公司整体利润的影响，市价 / 成本加成 / 协商三种口径对买方、卖方、公司的影响，以及“目标不一致”提示。样例 MA-14：最低价 38.00、最高价 50.00，公司整体利润 +120,000.00；成本加成价 52.50 时卖方 +145,000.00、买方 −25,000.00；协商价 44.00 时买卖双方各 +60,000.00。
+- **转移定价的 ✦ AI 解读**（#761）：新范围 `transferPricing`（七项计算器输入），只读；服务端用同一核心函数重算，多余字段返回 400。演示 AI 是脚本输出，不是模型。
+- **销售报价详情的 ✦ AI 解读**（AI-17，D1012、D1015、D1016，[#754](https://github.com/lingshf/ai-native-erp/pull/754)）：报价详情标题行新增“✦ AI 解读这张报价 / ✦ Interpret this quote”，**只读，不转订单、不改报价**。新范围 `tradeQuote`（`quoteId`）：说明报价状态（有效 / 已过期 / 已转订单）、有效期与剩余天数、行数与合计、是否 AI 起草；已过期的报价说明不能再转订单；教学模式打开时再讲会计原理。AI 只拿到白名单（币种、日期、状态、合计、前 10 行的数量 / 单价 / 折扣 / 金额），**不发送报价号、客户、产品、税码或订单号**；未知或他公司报价返回 404。
+- **发票列表的 ✦ AI 解读**（AI-18，D1021、D1023，[#762](https://github.com/lingshf/ai-native-erp/pull/762)）：发票列表卡片头新增“✦ AI 解读当前列表 / ✦ Interpret this list”，**只读，只发聚合**。新范围 `tradeInvoiceList`：只针对地址栏中已应用的筛选（方向、记账日期区间、往来单位；未点“应用”的输入不计入）；AI 拿到按方向 × 币种的张数、AI 起草张数、含税合计、未结 / 已结清 / 已冲销张数与冲销金额、未结余额及未到期与逾期 1–30、31–60、61–90、91+ 天分布，**不含单据号与往来单位**。币种（含本位币）超过 10 种时拒绝并提示收窄筛选；演示 AI 逐币种说明、不跨币种相加。金额全程整数分，不经过浮点数。
+- **教学样例目录 23 → 24 行**：新增 MA-14，计算器样例，不占公司，一键生成仍是 3 家公司；“打开”预填计算器（`?sample=MA-14`）。
+- **AI 解读范围总数 30 → 33**：新增 `transferPricing`（计算器范围）、`tradeQuote` 与 `tradeInvoiceList`（对象 / 列表范围）。
+
+### Changed
+
+- **SPLIT-INV-01**（[#755](https://github.com/lingshf/ai-native-erp/pull/755)）：`invoice-entry-commands.ts` 由 278 行拆成 32 行入口加四个模块（`invoice-entry-context`、`invoice-draft-commands`、`invoice-order-fill`、`invoice-post-commands`）。仅内部，无用户可见变化，首屏 ±0；顺带补了一个用例（删掉 L1 再加行得 L3；取消“放弃草稿”后草稿不变）。
+- **`trade-invoice-open-items-fixture.ts`**（#762，D1021 偏差披露）：测试夹具里的未结项构造从 `trade-invoice-list-fixture.ts` 拆出，行为不变。
+- **bench 工作流**（#754）：`.github/workflows/bench.yml` 新增报价解读 bench 步骤（只影响 CI）。
+
+### Fixed
+
+- 本版没有单独的缺陷修复条目。
+
+### 已知限制
+
+- **✦ 解读覆盖**：订单列表、报价列表和发票详情仍没有 ✦ 解读（S48 候选）。
+- **MA-14 没有 Demo 截图场景**：Demo 脚本的 25 个场景只覆盖 MA-13，目录行数断言为 24；MA-14 的页面截图缺口见 Demo 计划，待 TL 裁定。
+- **Demo 脚本选择器**：库存明细、报价区域名与演示回答措辞的选择器在窗口内干跑前未经浏览器验证（见 Demo 计划）。
+- **演示 AI 措辞**：MA-14 零变化时演示回答写“持平”，页面写“不变”。
+- **测试分片权重**：本版新增的测试文件权重是估计值，不是实测。
+- **沿用**：R3-CHROME-CLOSE-01（D998）、Trade* “公司不在已加载页”提示、MA-3 样例测试偏慢、storage-admin 1 GiB 上限未测更大账套。
+
+### 破坏性变化 / 升级影响（面向调用方）
+
+本版**包含不兼容变更**（0.x 阶段 minor 可以，SemVer §4）。
+
+- **`demo-textbook`**（#761）：路由枚举新增 `/management/transfer-pricing`，目录由 23 行增至 24 行。按旧路由枚举严格解析响应的客户端会解析失败；假定固定 23 项的调用方（含契约测试）须更新。
+- **`ai-interpret`**：请求联合类型新增三个成员：`transferPricing`（`inputs`）、`tradeQuote`（`quoteId`）与 `tradeInvoiceList`（可选 `party`、`side`、`from`、`to`）。既有合法请求与响应形状不变；新请求多余字段返回 400。
+- **包导出**：`@erp/core` 新增 1 个子路径 `./contracts/transfer-pricing`。
+- **没有数据库迁移，没有依赖变化**，已有账套无需操作。
+
+### 测量（取自各 PR 正文，发布准备时没有重新测量；不同 base 的数字不可相加）
+
+masked gzip-9；“预算”是 PR 正文所写限额，不是本版新承诺。
+
+| 项 | 数字 | 预算 | 来源 PR |
+| --- | --- | --- | --- |
+| 首屏 | ±0（153,672） | ±0 | #754（AI-17），解读面板 +224 B |
+| 首屏 | +122 B（153,672 → 153,794），路由 chunk +18,692 B | ≤ +150 B；S47 上限 153,832 B | #761（MA-14） |
+| 首屏 | ±0（153,794） | ±0；累计 ≤ 153,832 B | #762（AI-18），解读面板 +398 B（≤ +400），新 ✦ 按钮 chunk +953 B（≤ +1000） |
+| 报价解读 bench | p95 6.3 ms | ≤ 1,000 ms（实际门槛见 PR） | #754 |
+| 发票列表解读 bench（10,000 张） | p95 4.4–44.9 ms（独占运行） | ≤ 1,000 ms | #762 |
+
+累计：首屏自 v0.33.0 的 153,672 B 到 153,794 B 共 +122 B，在 S47 上限之内。main 终点没有重新测量。
+
+### Docs / Design
+
+- S47、S48 任务书、AI-17 / AI-18 / FAMA-27 / FAMA-28 / AI-19 任务书、决策 D1011–D1027（[S47](design/tasks/S47.md)、[S48](design/tasks/S48.md)）。
+- 新增界面流程图：[transfer-pricing-flow](docs/flows/transfer-pricing-flow.md)、[quote-invoice-list-interpret-flow](docs/flows/quote-invoice-list-interpret-flow.md)；[ai-flow](docs/flows/ai-flow.md) 等已同步。
+- 发布说明：[v0.34.0-release-notes](docs/release/v0.34.0-release-notes.md)。Demo 脚本、截图方案与 v0.33.0 Demo 证据见 `docs/demo/v0.34.0/`、`docs/demo/v0.33.0/`；本版 Demo 证据在实跑后另开 PR。
+
 ## [0.33.0] - 2026-12-07
 
 > **状态：已发布。** tag `v0.33.0` → `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（D1020），[GitHub Release](https://github.com/lingshf/ai-native-erp/releases/tag/v0.33.0)；#754（AI-17）不属于本版本，计入 v0.34.0。
@@ -1444,7 +1513,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.33.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.34.0...HEAD
+[0.34.0]: https://github.com/lingshf/ai-native-erp/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/lingshf/ai-native-erp/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/lingshf/ai-native-erp/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/lingshf/ai-native-erp/compare/v0.30.0...v0.31.0
