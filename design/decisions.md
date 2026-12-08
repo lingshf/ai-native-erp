@@ -1017,7 +1017,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D985 | 无 | | |
 | D986 | 表 | LEGACY-LOAD-01 修复路线：(A) 同步子进程——产品侧把旧账 CLI、storage-admin back… | [design/tasks/S44.md:98](tasks/S44.md) |
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
-| D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:257](tasks/S45.md) |
+| D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
 | D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/S45.md:97](tasks/S45.md) |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
@@ -1031,6 +1031,12 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D999 | 表 | AI-LEN-01 列表截断（偏离冲突域“只改字符串”，TL 批准）：budget 行、segment 列、reconc… | [design/tasks/S45.md:199](tasks/S45.md) |
 | D1000 | 表 | AI-15 打包偏离（TL 批准，沿用 D983 先例）：盘点两个路由 `src/inventory/counts/co`… | [design/tasks/S45.md:200](tasks/S45.md) |
 | D1001 | 表 | UI-16 路由预算放宽（TL 批准）：保留公司选择框完整标题（D996 验收不变）会改动共享懒块，故本项各路由与块 m… | [design/tasks/S45.md:201](tasks/S45.md) |
-| D1002 | 表 | IMPORT-RSS-01 列为 S46 第 0 项（P1）：迁移演练导入峰值 RSS 在 421–524 MiB 间波… | [design/tasks/S45.md:202](tasks/S45.md) |
+| D1002 | 表 | IMPORT-RSS-01 列为 S46 第 0 项（P1）：迁移演练导入峰值 RSS 在 421–524 MiB 间波… | [design/tasks/S45.md:202](tasks/S45.md)；[design/tasks/S45.md:255](tasks/S45.md) |
 | D1003 | 表 | IMPORT-RSS-01 选修法 A：核对阶段重放导入计划时不再指定 `batchSize: 5000`，改用计划默认… | [design/tasks/S45.md:203](tasks/S45.md) |
-| D1004 | 表 | IMPORT-RSS-01 下一步实验（TL 决定，PO 无异议 | [design/tasks/S45.md:204](tasks/S45.md) |
+| D1004 | 表 | IMPORT-RSS-01 下一步实验（TL 决定，PO 无异议 | [design/tasks/S45.md:204](tasks/S45.md)；[design/tasks/S45.md:255](tasks/S45.md) |
+| D1005 | 表 | S46 有序 Backlog（PO 起草，待 TL 确认）：⓪ CHECK-BOUND-01（`check-bounda`… | [design/tasks/S46.md:84](tasks/S46.md) |
+| D1006 | 表 | S46 并行与派发：同时最多 3 个开发，三项同时开工 | [design/tasks/S46.md:85](tasks/S46.md) |
+| D1007 | 表 | MA-13 投资中心业绩评价：计算器 `/management/investment-center`，输入销售收入、营业… | [design/tasks/S46.md:86](tasks/S46.md) |
+| D1008 | 表 | AI-16 订单解读：新范围 `{kind: "tradeOrder", orderId}`，`orderId` 用 ``… | [design/tasks/S46.md:87](tasks/S46.md) |
+| D1009 | 表 | CHECK-BOUND-01：`scripts/check-boundaries.mjs`（277 行）纯拆分为数据模块… | [design/tasks/S46.md:88](tasks/S46.md) |
+| D1010 | 表 | S45 回顾转为常设规则：① **决定号由 TL 统一分配**：PO 与开发登记决定前先向 TL 领号，PR 里只用领到… | [design/tasks/S46.md:89](tasks/S46.md) |
