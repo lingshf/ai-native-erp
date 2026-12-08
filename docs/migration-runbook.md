@@ -151,11 +151,15 @@ Bench 作业运行 `node scripts/bench-migration-rehearsal.mjs`，结果写入�
 
 **已知缺口 KG：已于 M2-05b 关闭（D434）**。M2-05a 时导入峰值 RSS 在 10 万条期初时为 566–721 MiB，超出 512 MiB，原因是期初计划（10 万个未结项）在整个导入期间常驻内存。M2-05b 把校验通过的期初项暂存在临时计划库中，在仍为单一写事务的期初阶段内每批读出 1000 项写入目标库。Bench 实测导入峰值 RSS 为 427 MiB（100 万 GL 行 + 10 万期初，Linux CI）。导入峰值 RSS 已恢复为 `hard` 判定，脚本的 `KNOWN_GAPS` 现为空。
 
-**导入峰值抖动（IMPORT-RSS-01，D1003、D1004）**：S45 期间同一代码的导入峰值在 421–534 MiB 间波动，偶尔超过 512 MiB。诊断结果：各主机的 V8 堆上限相同（约 4 GiB）；峰值出现在最后事务的核对阶段，此时 RSS 停在 V8 堆的高水位上。V8 在大堆上限下允许老生代增长到存活对象的 4 倍才做一次完整回收，增长时机受 GC 与分配速度影响，所以同一代码两次运行的峰值可以相差 100 MiB 以上。两项修改：
+**导入峰值抖动（IMPORT-RSS-01，D1002–D1004）**：S45 期间导入峰值在 421–534 MiB 间波动，偶尔超过 512 MiB。观测事实：修法前 5 组诊断（各 10 次）中，各主机 Bench 启动器与导入子进程的 V8 `heap_size_limit` 都是 4,395,630,592 B（约 4 GiB），两边相同；峰值出现在最后事务的核对阶段，该阶段堆的采样高水位上升，RSS 不回落。抖动是否来自 V8 老生代的增长时机尚未验证（D1004 的假设）。两项修改：
 - 核对重放导入计划时改用默认的 1000 行一页（D1003），与暂存阶段相同。键集分页使结果与页大小无关。
-- `node scripts/storage-admin.mjs` 固定 V8 老生代上限 1024 MiB（D1004，常量在 `scripts/storage-admin-heap.mjs`）。V8 在启动后不能再改堆上限，所以入口在未带该参数时以同样的参数和命令重启自身一次，退出码不变；调用者自带的 `--max-old-space-size` 会被替换。
+- `node scripts/storage-admin.mjs` 固定 V8 老生代上限 1024 MiB（D1004，常量与启动函数在 `scripts/storage-admin-heap.mjs`）。V8 在启动后不能再改堆上限，所以入口以同样的参数和命令重启自身一次。调用者的命令行参数或 `NODE_OPTIONS` 中能改变堆上限的设置（`--max-old-space-size`、`--max-old-space-size-percentage`、`--max-heap-size`）会被去掉，只留下固定值。工作进程正常退出时入口返回同一退出码；工作进程被信号终止时，入口在支持的系统上以同一信号结束自身，否则返回 1。
 
-在 1024 MiB 上限下，V8 的增长倍数为 1.3–2 倍。100 万 GL 行加 10 万期初时，导入的堆峰值约 300 MiB，余量约 3 倍。账套更大时堆用量主要随“已知差异”的来源编号与核对差异数增长；若超过上限，进程以 V8 内存不足退出，最后事务不提交。Bench 的导入步骤使用同一参数，产物在 `launcher.storageAdminWorker` 和各步骤的 `diagnostics.process` 记录两边的启动参数与 `heapSizeLimit` 原始值，并断言二者相同。`import.diagnostics.memory` 另记录主机内存、核数、CPU 及各阶段的 RSS 与堆（record-only）。手动运行 Bench 工作流时，用 `migration_only` 与 `rehearsal_repeat` 输入可只跑本作业并重复多次。
+1024 MiB 只限 V8 老生代，不是整个堆、RSS 或输入文件大小的上限。可参考的余量：在该上限下 Bench（100 万 GL 行 + 10 万期初，Linux CI）的 10 次验收（`beeeecb`，run 47957772248）中，导入进程 `heapTotal` 的采样峰值为 122–161 MiB。这是采样值，不是老生代容量的测量；更大账套需要多少堆没有测过，堆用量会随“已知差异”的来源编号与核对差异数增加。
+
+**导入因内存不足退出时**：进程以 V8 内存不足（`FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory`）退出，正在写的批次回滚，但此前已提交的批次仍留在目标库中，运行状态停在 `importing`。此时目标库不能确认或使用。按 §4 用同一快照、选项和明细文件重跑原命令可续跑；如果在固定上限下再次内存不足，停止导入，不要改大堆参数或删除目标库重试，保留目标库、命令和完整输出，上报技术负责人。
+
+Bench 的导入步骤使用同一启动函数，产物在 `launcher.storageAdminWorker` 和各步骤的 `diagnostics.process` 记录两边的 `execArgv`、`nodeOptions` 与 `heapSizeLimit` 原始值；Bench 断言二者相同，并断言入口的 `heapSizeLimit` 等于只带固定参数的 Node 进程的值。`import.diagnostics.memory` 另记录主机内存、核数、CPU 及各阶段的 RSS 与堆（record-only）。手动运行 Bench 工作流时，用 `migration_only` 与 `rehearsal_repeat` 输入可只跑本作业并重复多次。
 
 ## 10. 新建或升级目标库（schema 迁移）
 

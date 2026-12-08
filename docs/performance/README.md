@@ -23,7 +23,7 @@
 | 完整 Bench（含 journals、business-events、reports 场景） | `npm run bench`（运行 `packages/infra/bench/sqlite.ts`；不会自动复用上一条的输出）。reports 场景：设置 `ERP_BENCH_FIXTURE`（CI 的 bench.yml 使用）时，解析 `<fixture>.json`，只复制数据库文件，不复制 JSON；未设置时在运行内自行生成数据 | 同上；CI 为 [bench.yml](../../.github/workflows/bench.yml) |
 | 贸易 100 万 GL + 1000 伙伴 + 10 万未结项（M1-07、M1-R3） | `node packages\infra\bench\trade-http.ts` | [贸易基准](trade-e2e-bench.md)，原始数据 [trade-bench.json](trade-bench.json) |
 | 旧账导入后的对账（M2-04） | `node packages\infra\bench\reconciliation.ts OUTPUT.json` | [对账基准](legacy-reconciliation-bench.md) |
-| 迁移演练（dry-run、导入、核对） | `node scripts/bench-migration-rehearsal.mjs` | [迁移手册 §9](../migration-runbook.md)；工件 `artifacts/ci/migration-rehearsal.json`（`import.diagnostics.memory` 为 record-only 内存与主机字段，D1003；入口与子进程的堆上限原始值，D1004） |
+| 迁移演练（dry-run、导入、核对） | `node scripts/bench-migration-rehearsal.mjs` | [迁移手册 §9](../migration-runbook.md)；工件 `artifacts/ci/migration-rehearsal.json`（`import.diagnostics.memory` 为 record-only 内存与主机字段，D1003；入口与各步骤子进程的启动参数、NODE_OPTIONS 与堆上限原始值，D1004） |
 | 旧账快照耗时 | `node scripts/bench-legacy-snapshot.mjs` | [迁移手册 §9](../migration-runbook.md) |
 | 旧账导入基准 | `node packages/infra/test/support/legacy-import-bench.mjs [--execute]`（独立运行，迁移演练不调用） | 验收线见 §1；无独立记录页 |
 | 预付/取消确认采样（非门槛） | `node packages\infra\bench\trade-adjustments.ts` | 口径见[根 README](../../README.md)“预付、贷项、专用取消与反向”一节；无独立结果页 |

@@ -12,12 +12,13 @@ import { MILLION_GL_LINES } from "../packages/infra/test/support/legacy-million-
 import { OPENING_ITEMS, prepareFixture } from "./migration-rehearsal-fixture.mjs";
 import { importStep } from "./migration-rehearsal-import.mjs";
 import {
+  fixedHeapSizeLimit,
   maxRssMiB,
   processFacts,
   revisionFacts,
   storageAdminWorker,
 } from "./migration-rehearsal-probe.mjs";
-import { storageAdminExecArgv } from "./storage-admin-heap.mjs";
+import { storageAdminLaunch } from "./storage-admin-heap.mjs";
 import { runStorageAdmin } from "./storage-admin-main.mjs";
 
 const DRY_RUN_BUDGET_SECONDS = 120;
@@ -141,10 +142,11 @@ async function runStep(name, work) {
 }
 
 function spawnStep(step, work) {
+  const { execArgv, env } = storageAdminLaunch();
   const child = spawnSync(
     process.execPath,
-    [...storageAdminExecArgv(), fileURLToPath(import.meta.url), "--step", step.name, work],
-    { cwd: root, encoding: "utf8", timeout: STEP_TIMEOUT_MS, maxBuffer: STEP_OUTPUT_BYTES },
+    [...execArgv, fileURLToPath(import.meta.url), "--step", step.name, work],
+    { cwd: root, env, encoding: "utf8", timeout: STEP_TIMEOUT_MS, maxBuffer: STEP_OUTPUT_BYTES },
   );
   assert.ifError(child.error);
   assert.equal(child.status, 0, `${step.name} failed:\n${child.stderr}`);
@@ -182,11 +184,13 @@ async function main() {
   try {
     await prepareFixture(paths(work), cleanups);
     const results = steps.map((step) => spawnStep(step, work));
-    // D1004: every measured step starts with the storage-admin entry's Node flags and heap limit.
+    // D1004: the storage-admin entry gets the fixed limit, and every measured step starts with
+    // the same Node flags, NODE_OPTIONS and heap limit as the entry.
     const entryWorker = storageAdminWorker(root);
+    assert.equal(entryWorker.heapSizeLimit, fixedHeapSizeLimit());
     for (const { step, diagnostics } of results) {
-      assert.deepEqual(diagnostics.process.execArgv, entryWorker.execArgv, step);
-      assert.equal(diagnostics.process.heapSizeLimit, entryWorker.heapSizeLimit, step);
+      const { execArgv, nodeOptions, heapSizeLimit } = diagnostics.process;
+      assert.deepEqual({ execArgv, nodeOptions, heapSizeLimit }, entryWorker, step);
     }
     const report = {
       fictional: true,
