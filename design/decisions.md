@@ -1067,4 +1067,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1035 | 表 | v0.32.0、v0.33.0、v0.34.0 的 tag 都是 lightweight（`gh api repos/l`… | [design/tasks/S47.md:51](tasks/S47.md) |
 | D1036 | 表 | S47 回顾转为常设规则（PO 起草，TL 已确认编号与 ①–④）：① **capture 改动开窗前须真实浏览器预演*… | [design/reviews/S47-retro.md:80](reviews/S47-retro.md) |
 | D1037 | 表 | SPLIT-INVD-01（#781）打包例外（TL 批准，已在 #781 正文与评审中引用）：条件为最终候选 head… | [design/tasks/S48.md:77](tasks/S48.md) |
-| D1038 | 表 | AI-21 发票详情 ✦ 解读设计：范围 `{ kind: "tradeInvoice", documentId }`，… | [design/tasks/AI-21-trade-invoice-interpret.md:133](tasks/AI-21-trade-invoice-interpret.md) |
+| D1038 | 表 | AI-21 发票详情 ✦ 解读设计：范围 `{ kind: "tradeInvoice", documentId }`，… | [design/tasks/AI-21-trade-invoice-interpret.md:136](tasks/AI-21-trade-invoice-interpret.md) |
