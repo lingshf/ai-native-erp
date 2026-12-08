@@ -50,6 +50,7 @@ import { investmentCenterScope } from "./investment-center.ts";
 import { tradeQuoteScope } from "./trade-quote.ts";
 import { transferPricingScope } from "./transfer-pricing.ts";
 import { tradeInvoiceListScope } from "./trade-invoice-list.ts";
+import { tradeOrderListScope } from "./trade-order-list.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -178,4 +179,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   tradeQuote: tradeQuoteScope,
   transferPricing: transferPricingScope,
   tradeInvoiceList: tradeInvoiceListScope,
+  tradeOrderList: tradeOrderListScope,
 };

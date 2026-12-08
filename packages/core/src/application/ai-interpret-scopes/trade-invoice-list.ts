@@ -97,7 +97,7 @@ function formattedGroup(row: TradeInvoiceListSummaryRow, scale: number): TradeIn
 }
 
 /** Each distinct foreign currency once (AP and AR share it); the accounting one is never read. */
-async function currencyScales(
+export async function currencyScales(
   repo: MasterDataRepository,
   company: { readonly code: string; readonly currency: string; readonly scale: number },
   currencies: ReadonlySet<string>,

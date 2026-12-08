@@ -17,6 +17,7 @@ import { profitAppropriationInputSchema } from "./profit-appropriation.ts";
 import { investmentCenterInputSchema } from "./investment-center.ts";
 import { transferPricingInputSchema } from "./transfer-pricing.ts";
 import { tradeInvoiceListQuerySchema } from "./trade-documents.ts";
+import { tradeOrderListQuerySchema } from "./trade-documents.ts";
 
 const tradeInvoiceListScopeSchema = z
   .strictObject({
@@ -25,6 +26,16 @@ const tradeInvoiceListScopeSchema = z
     side: tradeInvoiceListQuerySchema.shape.side,
     from: tradeInvoiceListQuerySchema.shape.from,
     to: tradeInvoiceListQuerySchema.shape.to,
+  })
+  .refine((scope) => !scope.from || !scope.to || scope.from <= scope.to, { path: ["to"] });
+const tradeOrderListScopeSchema = z
+  .strictObject({
+    kind: z.literal("tradeOrderList"),
+    party: tradeOrderListQuerySchema.shape.party,
+    side: tradeOrderListQuerySchema.shape.side,
+    from: tradeOrderListQuerySchema.shape.from,
+    to: tradeOrderListQuerySchema.shape.to,
+    invoicing: tradeOrderListQuerySchema.shape.invoicing,
   })
   .refine((scope) => !scope.from || !scope.to || scope.from <= scope.to, { path: ["to"] });
 
@@ -42,6 +53,7 @@ const tradeInvoiceListScopeSchema = z
 // AI-17 (D1012) holds `tradeQuote` to a quote code; FAMA-27 (D1017) swaps `transferPricing`;
 // AI-18 (D1021) holds `tradeInvoiceList` to the invoice list's own filter rules (no `cursor` or
 // `limit`).
+// AI-19 (D1026) holds `tradeOrderList` to the order list's own filter rules.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -69,6 +81,7 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("tradeQuote"), quoteId: companyCodeSchema }),
   z.strictObject({ kind: z.literal("transferPricing"), inputs: transferPricingInputSchema }),
   tradeInvoiceListScopeSchema,
+  tradeOrderListScopeSchema,
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),
