@@ -10,13 +10,13 @@
 
 > **状态：候选，未发布。** 还没有 tag 或 GitHub Release。tag 目标按 Demo 计划预先写明的两种情形（D1022 ③）在 Demo 窗口后套用，见 [Demo 计划](docs/demo/v0.34.0/README.md)；打 tag 与发布须经协调者授权。
 >
-> **版本差异（D483，候选期）**：[v0.33.0..main](https://github.com/lingshf/ai-native-erp/compare/v0.33.0..main)（两点）与 [v0.33.0...main](https://github.com/lingshf/ai-native-erp/compare/v0.33.0...main)（三点）在 main `d52ac28` 上都是 226 files changed, 12022 insertions(+), 565 deletions(-)；合并基 `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（v0.33.0 的 tag 目标），所以两者相同。本 RC PR 与后续文档提交会增加文件数；**tag 之后用实际 tag 重算并让 CHANGELOG、release-notes、在线 Release 三处一致**。
+> **版本差异（D483，候选期）**：[v0.33.0..main](https://github.com/lingshf/ai-native-erp/compare/v0.33.0..main)（两点）与 [v0.33.0...main](https://github.com/lingshf/ai-native-erp/compare/v0.33.0...main)（三点）在 main `ea3d162` 上都是 255 files changed, 14674 insertions(+), 713 deletions(-)；合并基 `d05e2d6ddce826f5b407fdc08fcba5dc9de9722f`（v0.33.0 的 tag 目标），所以两者相同。本 RC PR 与后续文档提交会增加文件数；**tag 之后用实际 tag 重算并让 CHANGELOG、release-notes、在线 Release 三处一致**。
 >
-> **版本号**：minor（0.33.0 → 0.34.0）：Sprint S47 的三个用户可见功能（MA-14 转移定价、AI-17 报价 ✦ 解读、AI-18 发票列表 ✦ 解读）。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.33.0 的 tag 目标 `d05e2d6`。
+> **版本号**：minor（0.33.0 → 0.34.0）：Sprint S47 的三个用户可见功能加 S48 的 AI-19（MA-14 转移定价、AI-17 报价 ✦ 解读、AI-18 发票列表 ✦ 解读、AI-19 订单列表 ✦ 解读，D1030）。**含面向调用方的不兼容变更**（`demo-textbook` 路由枚举、`ai-interpret` 请求联合类型各增加成员，见“破坏性变化 / 升级影响”；0.x 阶段 minor 可含不兼容变更）。范围起点是 v0.33.0 的 tag 目标 `d05e2d6`。
 >
-> **产品代码范围终点**：[#762](https://github.com/lingshf/ai-native-erp/pull/762)（AI-18）的 squash 提交 `704535a404111d789307e9e708e161b3839c2298`。其后的 #763（Demo 脚本）、#764（S48 计划）和本 RC 只改文档与 Demo 脚本。
+> **产品代码范围终点**：[#767](https://github.com/lingshf/ai-native-erp/pull/767)（AI-19）的 squash 提交 `e797ad81a96215c5953e5834881e564417cbc525`（D1030：原终点是 #762 的 `704535a404111d789307e9e708e161b3839c2298`，AI-19 在 RC 之后合并，经 TL 裁定纳入本版，并冻结 main 上的产品合并直到 tag）。其后的 #768（Demo 脚本）和本 RC 修订只改文档与 Demo 脚本。
 >
-> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status v0.33.0 d52ac28 -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package.json` 与 `package-lock.json` 无改动；`packages/core/package.json` 只增加 1 个 `exports` 子路径（`./contracts/transfer-pricing`）。
+> **迁移与依赖**：**没有新增迁移**，仍是 023–035：`git diff --name-status v0.33.0 ea3d162 -- packages/infra/migrations` 输出为空。**没有依赖变化**：`package.json` 与 `package-lock.json` 无改动；`packages/core/package.json` 只增加 1 个 `exports` 子路径（`./contracts/transfer-pricing`）。
 
 ### Added（用户可见）
 
@@ -25,7 +25,8 @@
 - **销售报价详情的 ✦ AI 解读**（AI-17，D1012、D1015、D1016，[#754](https://github.com/lingshf/ai-native-erp/pull/754)）：报价详情标题行新增“✦ AI 解读这张报价 / ✦ Interpret this quote”，**只读，不转订单、不改报价**。新范围 `tradeQuote`（`quoteId`）：说明报价状态（有效 / 已过期 / 已转订单）、有效期与剩余天数、行数与合计、是否 AI 起草；已过期的报价说明不能再转订单；教学模式打开时再讲会计原理。AI 只拿到白名单（币种、日期、状态、合计、前 10 行的数量 / 单价 / 折扣 / 金额），**不发送报价号、客户、产品、税码或订单号**；未知或他公司报价返回 404。
 - **发票列表的 ✦ AI 解读**（AI-18，D1021、D1023，[#762](https://github.com/lingshf/ai-native-erp/pull/762)）：发票列表卡片头新增“✦ AI 解读当前列表 / ✦ Interpret this list”，**只读，只发聚合**。新范围 `tradeInvoiceList`：只针对地址栏中已应用的筛选（方向、记账日期区间、往来单位；未点“应用”的输入不计入）；AI 拿到按方向 × 币种的张数、AI 起草张数、含税合计、未结 / 已结清 / 已冲销张数与冲销金额、未结余额及未到期与逾期 1–30、31–60、61–90、91+ 天分布，**不含单据号与往来单位**。币种（含本位币）超过 10 种时拒绝并提示收窄筛选；演示 AI 逐币种说明、不跨币种相加。金额全程整数分，不经过浮点数。
 - **教学样例目录 23 → 24 行**：新增 MA-14，计算器样例，不占公司，一键生成仍是 3 家公司；“打开”预填计算器（`?sample=MA-14`）。
-- **AI 解读范围总数 30 → 33**：新增 `transferPricing`（计算器范围）、`tradeQuote` 与 `tradeInvoiceList`（对象 / 列表范围）。
+- **订单列表的 ✦ AI 解读**（AI-19，D1026，[#767](https://github.com/lingshf/ai-native-erp/pull/767)）：订单页订单列表 FastTab 内容区首行（筛选栏之上）新增“✦ AI 解读当前列表 / ✦ Interpret this list”，**只读，只发聚合**。新范围 `tradeOrderList`：只针对地址栏中已应用的筛选（方向、订单日期区间、往来单位、开票状态；未点“应用”的输入不计入）；AI 拿到按方向 × 币种的张数、AI 起草张数、行数、净额 / 税额 / 价税合计，以及未开票 / 部分开票 / 全部开票的张数与价税合计，**不含订单号、往来单位、行明细与逐张金额**；组内只有一张时合计就是该张订单的金额，面板写明。币种（含本位币）超过 10 种时拒绝（“范围过大”），不截断。教学模式打开时附带说明；390 px 下以覆盖层展示。**没有迁移。**
+- **AI 解读范围总数 30 → 34**：新增 `transferPricing`（计算器范围）、`tradeQuote`、`tradeInvoiceList` 与 `tradeOrderList`（对象 / 列表范围）。
 
 ### Changed
 
@@ -39,8 +40,9 @@
 
 ### 已知限制
 
-- **✦ 解读覆盖**：订单列表、报价列表和发票详情仍没有 ✦ 解读（S48 候选）。
+- **✦ 解读覆盖**：报价列表和发票详情仍没有 ✦ 解读（S48 候选）。
 - **MA-14 转移定价（#761）无截图场景，下个 Demo 补**（D1028）：Demo 脚本的 25 个场景只覆盖 MA-13，目录行数断言为 24；补场景列为 S48 的 Demo 更新项。
+- **AI-19 订单列表 ✦ 无截图场景**（D1030，比照 D1028）：Demo 的 25 个场景里没有订单列表的 ✦ 解读；补场景列为 S48 的 Demo 更新项。场景 21 的订单页会出现这个新按钮，但不解读它。
 - **Demo 脚本选择器**：库存明细、报价区域名与演示回答措辞的选择器在窗口内干跑前未经浏览器验证（见 Demo 计划）。
 - **演示 AI 措辞**：MA-14 零变化时演示回答写“持平”，页面写“不变”。
 - **测试分片权重**：本版新增的测试文件权重是估计值，不是实测。
@@ -51,7 +53,7 @@
 本版**包含不兼容变更**（0.x 阶段 minor 可以，SemVer §4）。
 
 - **`demo-textbook`**（#761）：路由枚举新增 `/management/transfer-pricing`，目录由 23 行增至 24 行。按旧路由枚举严格解析响应的客户端会解析失败；假定固定 23 项的调用方（含契约测试）须更新。
-- **`ai-interpret`**：请求联合类型新增三个成员：`transferPricing`（`inputs`）、`tradeQuote`（`quoteId`）与 `tradeInvoiceList`（可选 `party`、`side`、`from`、`to`）。既有合法请求与响应形状不变；新请求多余字段返回 400。
+- **`ai-interpret`**：请求联合类型新增四个成员：`transferPricing`（`inputs`）、`tradeQuote`（`quoteId`）、`tradeInvoiceList`（可选 `party`、`side`、`from`、`to`）与 `tradeOrderList`（可选 `party`、`side`、`from`、`to`、`invoicing`）。既有合法请求与响应形状不变；新请求多余字段返回 400。
 - **包导出**：`@erp/core` 新增 1 个子路径 `./contracts/transfer-pricing`。
 - **没有数据库迁移，没有依赖变化**，已有账套无需操作。
 
@@ -64,16 +66,18 @@ masked gzip-9；“预算”是 PR 正文所写限额，不是本版新承诺。
 | 首屏 | ±0（153,672） | ±0 | #754（AI-17），解读面板 +224 B |
 | 首屏 | +122 B（153,672 → 153,794），路由合计 +18,692 B（其中 JS chunk +8,194 B，CSS +599 B） | ≤ +150 B；S47 上限 153,832 B | #761（MA-14） |
 | 首屏 | ±0（153,794） | ±0；累计 ≤ 153,832 B | #762（AI-18），解读面板 +398 B（≤ +400），新 ✦ 按钮 chunk +953 B（≤ +1000） |
+| 首屏 | ±0（153,794） | D454 视同 ±0；绝对值 ≤ 153,954 B | #767（AI-19）：bundle-measure run [48001684785](https://github.com/lingshf/ai-native-erp/actions/runs/48001684785)，base `c7e0dfd` → head `f687fbf`；`TradeOrders` 路由 +52 B（≤ +512），新 `order-list-interpret-button` chunk +382 B（≤ +400，路由 +965 B，≤ +1,000），共用解读面板 +230 B（≤ +400） |
 | 报价解读 bench | p95 6.3 ms | ≤ 1,000 ms（实际门槛见 PR） | #754 |
+| 订单列表解读 bench（最大无筛选场景） | p95 78.4 ms；其余场景 4.2–40.5 ms（查询计划见 PR 正文） | 见 PR 正文 | #767 |
 | 发票列表解读 bench（10,000 张） | p95 4.6–45.9 ms（独占复跑，测量于最终受审提交 `53aad9c`，非合并终点重测） | ≤ 1,000 ms | #762 |
 
-累计：首屏自 v0.33.0 的 153,672 B 到 153,794 B 共 +122 B，在 S47 上限之内。main 终点没有重新测量。
+累计：首屏自 v0.33.0 的 153,672 B 到 153,794 B 共 +122 B（AI-19 ±0），在 S47 上限之内。AI-19 的首屏数字由其 CI 在 `c7e0dfd` base 上实测；main 终点没有重新测量。
 
 ### Docs / Design
 
-- S47、S48 任务书、AI-17 / AI-18 / FAMA-27 / FAMA-28 / AI-19 任务书、决策 D1011–D1027（[S47](design/tasks/S47.md)、[S48](design/tasks/S48.md)）。
+- S47、S48 任务书、AI-17 / AI-18 / FAMA-27 / FAMA-28 / AI-19 任务书、决策 D1011–D1028、D1030（[S47](design/tasks/S47.md)、[S48](design/tasks/S48.md)）。
 - 新增界面流程图：[transfer-pricing-flow](docs/flows/transfer-pricing-flow.md)、[quote-invoice-list-interpret-flow](docs/flows/quote-invoice-list-interpret-flow.md)；[ai-flow](docs/flows/ai-flow.md) 等已同步。
-- 发布说明：[v0.34.0-release-notes](docs/release/v0.34.0-release-notes.md)。Demo 脚本、截图方案与 v0.33.0 Demo 证据见 `docs/demo/v0.34.0/`、`docs/demo/v0.33.0/`；本版 Demo 证据在实跑后另开 PR。
+- 发布说明：[v0.34.0-release-notes](docs/release/v0.34.0-release-notes.md)。Demo 脚本、截图方案与 v0.33.0 Demo 证据见 `docs/demo/v0.34.0/`、`docs/demo/v0.33.0/`；本版 Demo 证据在实跑后另开 PR。首次窗口（SHA `c7e0dfd`）的浏览器干跑在场景 21 失败，修复见 #768，需新窗口重跑；该次干跑不是正式证据。
 
 ## [0.33.0] - 2026-12-07
 
