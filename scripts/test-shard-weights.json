@@ -598,5 +598,12 @@
   "packages/infra/test/demo-ai-trade-settlement.test.ts": 200,
   "packages/infra/test/http/ai-interpret-trade-settlement.test.ts": 2600,
   "packages/infra/test/http/ai-interpret-trade-settlement-context.test.ts": 3200,
-  "packages/web/test/settlement-interpret.test.tsx": 2900
+  "packages/web/test/settlement-interpret.test.tsx": 2900,
+  "packages/core/test/application/bond-payable-bounds.test.ts": 300,
+  "packages/core/test/application/bond-payable.test.ts": 800,
+  "packages/infra/test/demo-ai-bond-payable.test.ts": 50,
+  "packages/web/test/bond-payable-keys.test.tsx": 8000,
+  "packages/web/test/bond-payable.test.tsx": 8000,
+  "packages/infra/test/http/ai-interpret-fa-s54-bond-payable.test.ts": 6000,
+  "packages/infra/test/scenarios/textbook/fa19-bond-payable.test.ts": 3
 }

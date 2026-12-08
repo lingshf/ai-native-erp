@@ -1,0 +1,101 @@
+/* FAMA-37 (D1077): the convertible bond page. Shared looks live in components.css; this lays out the
+ * three input fieldsets (stacked below 600 px) and the result tables, each of which scrolls in its own
+ * .grid-wrap.scroll-hint and keeps its first column in view on narrow screens. */
+.bond-payable,
+.bond-payable-inputs,
+.bond-payable-results,
+.bond-payable-stack {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.bond-payable h3,
+.bond-payable h4,
+.bond-payable-stack p,
+.bond-payable-note p,
+.bond-payable-note ul {
+  margin: 0;
+}
+.bond-payable-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.bond-payable-block {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.bond-payable-block > legend,
+.bond-payable-block > .bond-payable-note {
+  grid-column: 1 / -1;
+  padding: 0;
+  font-weight: 600;
+}
+.bond-payable-block > .bond-payable-note {
+  font-weight: 400;
+}
+.bond-payable-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.bond-payable-field input {
+  inline-size: 100%;
+  min-inline-size: 8rem;
+  text-align: end;
+}
+.bond-payable .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.bond-payable-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.bond-payable-refused {
+  margin: 0;
+}
+.bond-payable-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.bond-payable-schedule > .bond-payable-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+/* AC7: at 390 px the schedule scrolls in its own frame with the period column held in view. */
+.bond-payable-schedule > .bond-payable-table {
+  min-inline-size: 40rem;
+}
+.bond-payable-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.bond-payable-summary > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--space-4);
+}
+.bond-payable-summary dd {
+  margin: 0;
+}
+@media (max-width: 599px) {
+  .bond-payable-block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bond-payable-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

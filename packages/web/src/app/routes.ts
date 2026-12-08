@@ -54,6 +54,7 @@ export const pageRoutes: readonly PageRoute[] = [
   ["/fvoci-debt", Page.FvociDebt],
   ["/fair-value-investment", Page.FairValueInvestment],
   ["/expected-credit-loss", Page.ExpectedCreditLoss],
+  ["/bond-payable", Page.BondPayable],
   ["/management/investment-center", Page.InvestmentCenter],
   ["/management/transfer-pricing", Page.TransferPricing],
   ["/costing-postings/*", Page.CostingPostings],
