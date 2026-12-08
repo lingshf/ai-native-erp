@@ -14,6 +14,7 @@ export function OrderLookupResult({
   sectionRef,
   company,
   language,
+  teaching,
   money,
   t,
 }: {
@@ -21,6 +22,7 @@ export function OrderLookupResult({
   sectionRef: RefObject<HTMLElement | null>;
   company: CompanyDto;
   language: Preferences["language"];
+  teaching: boolean;
   money: CompanyMoney;
   t: T;
 }) {
@@ -39,7 +41,14 @@ export function OrderLookupResult({
           </Suspense>
         )}
       </h4>
-      <OrderView order={result} company={company} language={language} money={money} t={t} />
+      <OrderView
+        order={result}
+        company={company}
+        language={language}
+        teaching={teaching}
+        money={money}
+        t={t}
+      />
     </section>
   );
 }

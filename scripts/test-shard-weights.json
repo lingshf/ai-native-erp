@@ -87,6 +87,7 @@
   "packages/infra/test/application/ai-interpret-budget.test.ts": 2683,
   "packages/infra/test/application/ai-interpret-close.test.ts": 1440,
   "packages/infra/test/application/ai-interpret-cvp.test.ts": 1511,
+  "packages/infra/test/application/ai-interpret-trade-order-reads.test.ts": 700,
   "packages/infra/test/application/ai-interpret-insight.test.ts": 839,
   "packages/infra/test/application/ai-interpret-payload.test.ts": 1811,
   "packages/infra/test/application/ai-interpret-scenario.test.ts": 2218,
@@ -458,5 +459,9 @@
   "packages/infra/test/scenarios/textbook/ma13-investment-center.test.ts": 3,
   "packages/web/test/investment-center-keys.test.tsx": 6000,
   "packages/web/test/investment-center-ties.test.tsx": 4000,
-  "packages/web/test/investment-center.test.tsx": 6000
+  "packages/web/test/investment-center.test.tsx": 6000,
+  "packages/infra/test/demo-ai-trade-order.test.ts": 40,
+  "packages/infra/test/http/ai-interpret-trade-order.test.ts": 4000,
+  "packages/infra/test/http/trade-order-interpret-gui.slow.test.ts": 15000,
+  "packages/web/test/trade-order-interpret.test.tsx": 2500
 }

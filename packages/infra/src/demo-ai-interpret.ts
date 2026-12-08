@@ -15,6 +15,7 @@ import { demoMakeOrBuy } from "./demo-ai-make-or-buy.ts";
 import { demoInventoryWriteDown } from "./demo-ai-inventory-write-down.ts";
 import { demoJournalEntry } from "./demo-ai-journal-entry.ts";
 import { demoInventoryItem } from "./demo-ai-inventory-item.ts";
+import { demoTradeOrder } from "./demo-ai-trade-order.ts";
 import { demoKeepOrDrop } from "./demo-ai-keep-or-drop.ts";
 import { demoProductMix } from "./demo-ai-product-mix.ts";
 import { demoProfitAppropriation } from "./demo-ai-profit-appropriation.ts";
@@ -78,6 +79,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "inventoryWriteDown") return demoInventoryWriteDown(context);
   if (context.scope === "journalEntry") return demoJournalEntry(context);
   if (context.scope === "inventoryItem") return demoInventoryItem(context);
+  if (context.scope === "tradeOrder") return demoTradeOrder(context);
   if (context.scope === "keepOrDrop") return demoKeepOrDrop(context);
   if (context.scope === "productMix") return demoProductMix(context);
   if (context.scope === "profitAppropriation") return demoProfitAppropriation(context);

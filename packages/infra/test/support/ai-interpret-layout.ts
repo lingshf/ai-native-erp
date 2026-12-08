@@ -12,13 +12,21 @@ const right = (target: Locator) =>
   target.evaluate((element) => element.getBoundingClientRect().right);
 export const mainRight = (page: Page) => right(page.locator("main"));
 
-/** The criterion: each `.num` cell in `scope` ends at or before the panel and inside the viewport. */
-export async function expectClear(scope: Locator, panel: Locator, name: string) {
+/**
+ * The criterion: each number cell (`.num` unless the page marks them otherwise) in `scope` ends at
+ * or before the panel and inside the viewport.
+ */
+export async function expectClear(scope: Locator, panel: Locator, name: string, cells = ".num") {
   const edge = await left(panel);
-  const { rights, viewport } = await scope.evaluate((element) => ({
-    rights: [...element.querySelectorAll(".num")].map((cell) => cell.getBoundingClientRect().right),
-    viewport: window.innerWidth,
-  }));
+  const { rights, viewport } = await scope.evaluate(
+    (element, selector) => ({
+      rights: [...element.querySelectorAll(selector)].map(
+        (cell) => cell.getBoundingClientRect().right,
+      ),
+      viewport: window.innerWidth,
+    }),
+    cells,
+  );
   assert.ok(rights.length > 0, `${name}: has number cells`);
   const worst = Math.max(...rights);
   assert.ok(worst <= edge, `${name}: a number cell ends at ${worst}, the panel starts at ${edge}`);
@@ -29,14 +37,18 @@ export async function expectClear(scope: Locator, panel: Locator, name: string) 
  * MA-8's comparison: its frame ends at the panel; if the frame scrolls sideways, it is scrolled to
  * the far right first, then the method and difference columns meet the criterion.
  */
-export async function expectFrameClear(frame: Locator, panel: Locator) {
+export async function expectFrameClear(
+  frame: Locator,
+  panel: Locator,
+  { name = "MA-8 comparison", cells = ".num" } = {},
+) {
   const edge = await left(panel);
   const frameRight = await right(frame);
   assert.ok(frameRight <= edge, `the frame ends at ${frameRight}, the panel starts at ${edge}`);
   await frame.evaluate((element) => {
     if (element.scrollWidth > element.clientWidth) element.scrollLeft = element.scrollWidth;
   });
-  await expectClear(frame, panel, "MA-8 comparison");
+  await expectClear(frame, panel, name, cells);
 }
 
 /** Neither the page nor `main` scrolls sideways. */

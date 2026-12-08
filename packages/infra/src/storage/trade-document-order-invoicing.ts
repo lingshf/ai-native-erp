@@ -1,6 +1,7 @@
 import { StorageError } from "@erp/core/application/storage";
 import type { TradeOrderSummary } from "@erp/core/domain";
 import { quantityMicros } from "@erp/core/domain";
+import { tradeOrderInvoicingStatus } from "@erp/core/contracts/trade-documents";
 import { str } from "./trade-document-rows.ts";
 import type { Connection } from "./types.ts";
 
@@ -57,13 +58,8 @@ export function tradeOrderPageInvoicedSql(orders: number): string {
   const ids = placeholders(orders);
   return `SELECT ol.order_id,ol.line_id,ol.quantity,COALESCE(i.micros,'0') AS micros FROM trade_order_lines ol LEFT JOIN (SELECT l.order_id,l.order_line_id,CAST(SUM(l.quantity_micros) AS TEXT) AS micros ${invoicedOrderLines} AND l.order_id IN(${ids}) GROUP BY l.order_id,l.order_line_id) i ON i.order_id=ol.order_id AND i.order_line_id=ol.line_id WHERE ol.company_id=? AND ol.order_id IN(${ids})`;
 }
-/** TINV-03: none = nothing invoiced on any line; full = every line invoiced up to its ordered quantity. */
-export function tradeOrderInvoicingStatus(
-  lines: readonly { readonly ordered: bigint; readonly invoiced: bigint }[],
-): TradeOrderSummary["invoicing"] {
-  if (lines.every((line) => line.invoiced === 0n)) return "none";
-  return lines.every((line) => line.invoiced >= line.ordered) ? "full" : "partial";
-}
+// TINV-03: the status rule lives in contracts beside the AI-16 remaining formula (D1008).
+export { tradeOrderInvoicingStatus };
 /**
  * TINV-03 / TORD-06: invoicing status of each given order recomputed from its invoice lines, in one
  * tradeOrderPageInvoicedSql statement, net of credit notes (TINV-09, one more statement). Used to

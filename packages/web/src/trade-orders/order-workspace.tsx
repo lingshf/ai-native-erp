@@ -4,11 +4,8 @@ import type { Preferences } from "../ui/index.ts";
 import { useCurrencyReads, useTradeMoney } from "../trade-money.ts";
 import { CurrencyScaleFailure } from "../fx/currency-scale-failure.tsx";
 import type { OrderFilter } from "../trade-order-link.ts";
-import { FastTab } from "../ui/components/index.tsx";
 import type { T, Guard } from "./order-model.ts";
-import { OrderList } from "./order-list.tsx";
-import { OrderLookup } from "./order-lookup.tsx";
-import { OrderView } from "./order-view.tsx";
+import { OrderBrowse } from "./order-browse.tsx";
 import { useOrderEntryState } from "./use-order-entry.ts";
 import { bindOrderCommands } from "./order-entry-commands.ts";
 import { fieldErrors } from "./order-entry-fields.tsx";
@@ -46,6 +43,7 @@ export function OrderWorkspace(props: OrderWorkspaceProps) {
   const currency = draft.currency || company.currency;
   useCurrencyReads(company, [currency]);
   const amount = (value: number) => money(value, currency);
+  const view = { company, language, teaching: preferences.teaching, money, t };
 
   return (
     <>
@@ -99,27 +97,13 @@ export function OrderWorkspace(props: OrderWorkspaceProps) {
         />
         <OrderOptionLists options={options} />
       </form>
-      {saved && (
-        <FastTab id="tord-saved" title={t("tord.savedTitle")} summary={saved.orderId}>
-          <OrderView order={saved} company={company} language={language} money={money} t={t} />
-        </FastTab>
-      )}
-      <OrderList
-        company={company}
-        language={language}
-        money={money}
-        t={t}
+      <OrderBrowse
+        {...view}
+        saved={saved}
+        opened={entry.opened}
         params={params}
         onFilter={onFilter}
-        onOpen={(orderId) => commands.open(orderId, true)}
-      />
-      <OrderLookup
-        company={company}
-        language={language}
-        money={money}
-        t={t}
-        request={entry.opened}
-        onLookup={(orderId) => commands.open(orderId, false)}
+        onOpen={commands.open}
         onBack={onBack}
       />
     </>

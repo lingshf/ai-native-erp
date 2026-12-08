@@ -31,6 +31,7 @@ import type {
   InventoryItemContext,
   ProfitAppropriationContext,
   InvestmentCenterContext,
+  TradeOrderContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -68,7 +69,8 @@ export type AiInterpretScope =
       readonly kind: "inventoryItem";
       readonly product: string;
       readonly asOf?: string | undefined;
-    };
+    }
+  | { readonly kind: "tradeOrder"; readonly orderId: string };
 /** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
 interface CapitalBudgetScopeInputs {
   readonly initialInvestment: string;
@@ -112,7 +114,8 @@ export type AiInterpretContext =
   | ProductMixContext
   | ProfitAppropriationContext
   | InvestmentCenterContext
-  | InventoryItemContext;
+  | InventoryItemContext
+  | TradeOrderContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

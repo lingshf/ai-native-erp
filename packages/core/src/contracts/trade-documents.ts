@@ -3,6 +3,12 @@ import { accountCodeSchema, companyCodeSchema } from "./master-data.ts";
 import { dimensionMapSchema } from "./dimensions.ts";
 import { journalPlanSchema } from "./journals.ts";
 
+export {
+  orderLineRemaining,
+  orderLineRemainingMicros,
+  tradeOrderInvoicingStatus,
+} from "./trade-order-remaining.ts";
+
 const id = z.uuidv4();
 const fingerprint = z.string().regex(/^[0-9a-f]{64}$/u);
 const day = z.iso.date();
