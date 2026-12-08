@@ -810,8 +810,16 @@ async function orderInterpret({ page, combo, tag }) {
   await shootInterpretation(page, combo, `21-order-interpret-${tag}`, {
     anchor: async () => {
       const table = page.getByRole("table", { name: new RegExp(seeded.orderId, "u") });
-      await mustBeOnScreen(page, table, `${tag} order line table`);
-      must((await table.locator("tbody tr").count()) === 2, `${tag} order line table does not show the two lines`);
+      const scroller = page.locator(".grid-wrap").filter({ has: table });
+      await mustBeOnScreen(page, table.locator("thead"), `${tag} order line table header`, scroller);
+      // tbody also holds the total row: judge the two business lines and their uninvoiced cells (7th column), not the table's centre.
+      const lineRows = table.locator("tbody tr:not(.tord-total)");
+      must((await lineRows.count()) === 2, `${tag} order line table does not show the two lines`);
+      for (const [index, quantity] of [[0, "10"], [1, "4"]]) {
+        const cell = lineRows.nth(index).locator("td").nth(6);
+        await mustBeOnScreen(page, cell, `${tag} order line ${index + 1} uninvoiced cell`, scroller);
+        must(new RegExp(`^${quantity}(?:\\.0+)?$`, "u").test((await cell.innerText()).trim()), `${tag} order line ${index + 1} uninvoiced cell is not ${quantity}`);
+      }
     },
     checkAnswer: (answer) => {
       must(answer.includes(L.orderNotInvoiced[combo.lang]), `${tag} order answer lacks the invoicing status`);
