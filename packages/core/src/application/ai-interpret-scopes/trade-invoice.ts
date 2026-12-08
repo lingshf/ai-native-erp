@@ -222,7 +222,7 @@ export const tradeInvoiceInstructions = [
   "student, in plain text only. Lead with the gross total in `totals` and what is left in",
   "`remaining`. Then the `status` of its open item: `open` with `overdueDays` above 0 means it fell",
   "due on `dueDate` and is that many days overdue on `businessDay`; `open` with 0 means it is not",
-  "overdue yet; `settled` means it is fully paid; `cancelled` means it was cancelled and has no",
+  "overdue yet; `settled` means it is fully settled; `cancelled` means it was cancelled and has no",
   "balance. Explain why the remainder differs from the total using `settlements` (count, cash",
   "paid and cash discount) and `actions` (count and amount of each adjustment for this invoice",
   "only). A credit creates its own credit item and reduces this invoice only once applied. Then",
