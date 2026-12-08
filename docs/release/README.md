@@ -9,7 +9,7 @@
 1. **发布候选（RC）**：开一个发布 PR，只改文档与发布文件（CHANGELOG、`docs/user`、`docs/flows`、`docs/demo`、`docs/release`）。走评审与 CI。
 2. **Demo**：按 [Demo 模板](../demo/TEMPLATE.md)写脚本并实跑。
 3. **Sprint 评审**、**回顾**：存为 `docs/release/vX.Y.Z-sprint-review.md`、`vX.Y.Z-retrospective.md`。
-4. **tag 与 Release**：发布 PR 合并、main 的 Full 为绿之后，经协调者授权，在**该 PR 的 squash 提交**上打 annotated tag `vX.Y.Z`（D21），再发布 GitHub Release（正文取 release notes，去掉“草稿”字样，相对链接改写为 tag 链接）。
+4. **tag 与 Release**：日期 PR 合并、main 的 Full 为绿之后，经协调者授权，在 tag 目标上打 annotated tag `vX.Y.Z`，再发布 GitHub Release（正文取 release notes，去掉“草稿”字样）。v0.33.0 及之前一般按 D21 打在发布 PR 的 squash 提交，例外按当时的决定执行，以各版本 release notes 为准：例如 v0.11.0 打在 `024b7fa`（D398），v0.33.0 打在窗口 SHA `d05e2d6`（D1020）。**自 v0.34.0 起，tag 目标在 Demo 计划中预先二选一**（[D1022](../../design/tasks/S46.md#决定) ③）：甲，Demo 窗口 SHA 与日期 PR 合并后的 squash 提交之间产品输入无差异，按 D21 打在该 squash 提交，Release 正文的相对链接改写为 tag 链接；乙，有差异，打在窗口 SHA（D1020 先例）。这时证据与最终发布文档不在 tag 树里，Release 正文中的这些材料改用其实际合并提交的 40 位 SHA 固定链接（`blob/<SHA>/…`，v0.33.0 先例：`blob/939983e8c0a1d958b2d0bbc4b4aae66a37ab444e/docs/demo/v0.33.0/run-through.md`），只有 tag 树中确实存在的文件才改写为 tag 链接。开窗后只按事实套用，不再裁定。比较命令见检查清单“tag 目标按产品代码核对”；送审时与合并后各做什么，见日期 PR 清单。
 5. 不自行合并、打 tag、开 auto-merge。文档与代码不一致时以代码和测试为准，报告差异，不改代码迁就文档。
 
 ## 断言需有来源
@@ -127,7 +127,7 @@
 - [ ] **行为描述有出处**：发布说明与 Demo README 的“用户可见变化 / 兼容性”每一条行为描述，都附 `file:line` 或用例名；写不出出处的删掉或改成“未验证”。（S9 回顾行动项 6）
 - [ ] **范围词逐项枚举**：“全部”“各”“无”“不存在”“硬阻断”等范围词，逐项列出所覆盖的页面或情形，并逐项对照代码；有例外的单列。示例：#182 合并时，“待重试”按页面写的硬拦截只有结算、调整、期间准入三处，发票页的“待重试”不是硬拦截（询问确认后可离开）。（S9 回顾行动项 6）
 
-- [ ] **tag 目标按产品代码核对**（D335 / D398）：日期 PR 写明 tag 目标时，附 `git diff --stat <产品基线> <目标> -- packages` 的输出；为空才可以打在 Demo / 日期 PR 的 squash 提交上，否则选“基线之后、新产品提交之前”的最后一个提交（v0.11.0 的 `024b7fa`），并写明哪些提交因此不在 tag 内。统计固定比较两个具体 SHA，不用会变动的 `origin/main`。（v0.11.0 的 D398）
+- [ ] **tag 目标按产品代码核对**（D335 / D398）：日期 PR 写明 tag 目标时，附 `git diff --stat <产品基线> <目标> -- packages` 的输出；为空才可以打在 Demo / 日期 PR 的 squash 提交上，否则选“基线之后、新产品提交之前”的最后一个提交（v0.11.0 的 `024b7fa`），并写明哪些提交因此不在 tag 内。统计固定比较两个具体 SHA，不用会变动的 `origin/main`。（v0.11.0 的 D398）自 v0.34.0 起（D1022 ③）：Demo 计划须预先写明上面“顺序”第 4 步的甲 / 乙两种情形。比较改为完整树差异，只排除已核实的纯文档 / 证据路径：`git diff --name-only <窗口 SHA> <比较提交> -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`。输出为空即甲；其余任何路径都按乙，包括根目录的 `.npmrc`、`package*.json`、`tsconfig*.json`、`vitest.config.ts`，以及 `scripts/`、`.github/`，和 `design/` 下的非 Markdown 文件（如 `design/ui/tokens.css`）。排除依据（S46 评审时核实）：`packages/` 与根配置不读取 `docs/`、`CHANGELOG.md` 或 `design/` 下的 Markdown，应用只以 URL 链到 main 上的文档；读取它们的只有文档校验脚本（如 `scripts/gen-decisions-index.mjs`）。新增排除路径前，须先核实它不被安装、构建、产品测试读取，并由协调者登记 Dxxx。比较提交分两次取：送审时取日期 PR head，合并后取实际 squash 提交，见日期 PR 清单。两次都固定比较两个具体 SHA，不用 `origin/main`。
 - [ ] **正文与运行记录一致**（S11 回顾行动 6）：RC / Demo 每次请求评审前，对照 `run-through.md` 检查正文中“未运行 / 待 / TODO / 尚未做”等字样与每次运行的结论，PR 正文中的“已通过 / 已实跑”状态、日志文件名、SHA、行数、哈希、退出码逐条与已提交的日志核对；之后补做的运行，在同一次推送里更新正文和 `run-through.md`。新写的步骤块按 S10 行动 2 逐个 cmdlet 加 `-ErrorAction Stop`。正文改动用 `gh pr edit --body-file`，并写明核对时间。
 
 - [ ] **RC 的体积与耗时数字取自来源 PR 的表**（S15 回顾行动 6）：RC 里每个体积、耗时数字，逐个摘自来源 PR 正文或评论中的表行，原样引用，不改写、不换算、不把不同测量相加；同一处写明测量对象、方法与来源（链接到评论或文件行）。核对结果列入 PR 正文。
@@ -135,7 +135,7 @@
 
 ## 日期 PR 清单（tag 之前的最后一个发布 PR）
 
-日期 PR 单独开，只改文档（v0.6.0 回顾行动项 5；历史版本的发布物不回补）。清单分两段：**送审前**逐项勾选后再送评审；**合并后**的两项在 PR 合并之后才能完成，不是送审条件。
+日期 PR 单独开，只改文档（v0.6.0 回顾行动项 5；历史版本的发布物不回补）。清单分两段：**送审前**逐项勾选后再送评审；**合并后**的三项在 PR 合并之后才能完成，不是送审条件。
 
 送审前：
 
@@ -144,8 +144,10 @@
 - [ ] compare 链接已填入（上一版本 tag 到本版本 tag，即 `vX.Y.(Z-1)...vX.Y.Z` 或实际上一版本），`[Unreleased]` 改为 `本版本...HEAD`；tag 创建前 compare 链接不可达，在 PR 中写明，tag 后再核对。
 - [ ] 去掉“草稿”等草稿标记（CHANGELOG 与 release notes 两处），并写明产品基线 SHA 与 tag 目标的关系（之后只有文档提交时，写出依据）。
 - [ ] 链接到本版本的 Demo 记录（Demo PR 或 `docs/demo/vX.Y.Z/` 的 `run-through.md`），链接能打开。
+- [ ] **tag 目标的策略与候选来源**（D1022 ③，v0.34.0 起）：写明 Demo 计划预定的甲 / 乙情形、窗口 SHA（40 位），以及用本 PR head 作比较提交时完整树差异命令的原文与输出。据此写候选来源：甲写“本 PR 合并后的 squash 提交”，送审时还没有这个 SHA，不填占位 SHA；乙写窗口 SHA（40 位）。乙时还要写明 Release 正文里哪些材料不在 tag 树中、将改用哪个合并提交的固定链接（已合并的证据 PR 直接写出 40 位 SHA）。
 
 合并后（由协调者合并；未获授权不打 tag、不发 Release）：
 
+- [ ] **解析并固定 tag SHA**（D1022 ③）：取实际 squash 提交（40 位），以它为比较提交重跑完整树差异。结果与送审时一致，按原情形取 tag SHA：甲为该 squash 提交，乙为窗口 SHA。如果送审后又有产品输入合入，按事实改用乙，不另行裁定。最终 40 位 tag SHA 与命令输出写进 tag 授权请求和 Release 正文。
 - [ ] 该 squash 提交上 main 的 Full 全绿。
-- [ ] 全绿后，按协调者授权在该提交上打 annotated tag、发 Release（见上“顺序”第 4 步）；发布后核对 compare 链接与 Release 正文中的链接能打开。
+- [ ] 全绿后，按协调者授权在上一项固定的 tag SHA 上打 annotated tag、发 Release（见上“顺序”第 4 步）；发布后核对 compare 链接与 Release 正文中的链接能打开。
