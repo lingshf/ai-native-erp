@@ -11,7 +11,13 @@ import { fileURLToPath } from "node:url";
 import { MILLION_GL_LINES } from "../packages/infra/test/support/legacy-million-fixture.mjs";
 import { OPENING_ITEMS, prepareFixture } from "./migration-rehearsal-fixture.mjs";
 import { importStep } from "./migration-rehearsal-import.mjs";
-import { maxRssMiB, processFacts, revisionFacts } from "./migration-rehearsal-probe.mjs";
+import {
+  maxRssMiB,
+  processFacts,
+  revisionFacts,
+  storageAdminWorker,
+} from "./migration-rehearsal-probe.mjs";
+import { storageAdminExecArgv } from "./storage-admin-heap.mjs";
 import { runStorageAdmin } from "./storage-admin-main.mjs";
 
 const DRY_RUN_BUDGET_SECONDS = 120;
@@ -137,7 +143,7 @@ async function runStep(name, work) {
 function spawnStep(step, work) {
   const child = spawnSync(
     process.execPath,
-    [fileURLToPath(import.meta.url), "--step", step.name, work],
+    [...storageAdminExecArgv(), fileURLToPath(import.meta.url), "--step", step.name, work],
     { cwd: root, encoding: "utf8", timeout: STEP_TIMEOUT_MS, maxBuffer: STEP_OUTPUT_BYTES },
   );
   assert.ifError(child.error);
@@ -176,13 +182,19 @@ async function main() {
   try {
     await prepareFixture(paths(work), cleanups);
     const results = steps.map((step) => spawnStep(step, work));
+    // D1004: every measured step starts with the storage-admin entry's Node flags and heap limit.
+    const entryWorker = storageAdminWorker(root);
+    for (const { step, diagnostics } of results) {
+      assert.deepEqual(diagnostics.process.execArgv, entryWorker.execArgv, step);
+      assert.equal(diagnostics.process.heapSizeLimit, entryWorker.heapSizeLimit, step);
+    }
     const report = {
       fictional: true,
       glLines: MILLION_GL_LINES,
       openingItems: OPENING_ITEMS,
       environment: { node: process.version, platform: process.platform, arch: process.arch },
       revision: revisionFacts(root),
-      launcher: processFacts(),
+      launcher: { ...processFacts(), storageAdminWorker: entryWorker },
       steps: results,
     };
     mkdirSync(dirname(output), { recursive: true });

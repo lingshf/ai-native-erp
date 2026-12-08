@@ -151,7 +151,11 @@ Bench 作业运行 `node scripts/bench-migration-rehearsal.mjs`，结果写入�
 
 **已知缺口 KG：已于 M2-05b 关闭（D434）**。M2-05a 时导入峰值 RSS 在 10 万条期初时为 566–721 MiB，超出 512 MiB，原因是期初计划（10 万个未结项）在整个导入期间常驻内存。M2-05b 把校验通过的期初项暂存在临时计划库中，在仍为单一写事务的期初阶段内每批读出 1000 项写入目标库。Bench 实测导入峰值 RSS 为 427 MiB（100 万 GL 行 + 10 万期初，Linux CI）。导入峰值 RSS 已恢复为 `hard` 判定，脚本的 `KNOWN_GAPS` 现为空。
 
-**导入峰值抖动（IMPORT-RSS-01，D1003）**：S45 期间同一代码的导入峰值在 421–534 MiB 间波动，偶尔超过 512 MiB。诊断结果：V8 堆上限在各主机上相同（不是 H1）；峰值出现在最后事务的核对阶段。核对时按导入计划重放约 100 万条记录，原先每页 5000 行，大页结果熬过新生代回收后晋升老生代，使堆的高水位（RSS 不回落）比平时高 80–140 MiB。现改用计划默认的 1000 行一页，与暂存阶段相同；键集分页使结果与页大小无关。Bench 产物的 `import.diagnostics.memory` 记录主机内存、核数、CPU、各进程 `heap_size_limit`，以及各阶段的 RSS 与堆（record-only）。手动运行 Bench 工作流时，`migration_only` 与 `rehearsal_repeat` 输入可只跑本作业并重复多次。
+**导入峰值抖动（IMPORT-RSS-01，D1003、D1004）**：S45 期间同一代码的导入峰值在 421–534 MiB 间波动，偶尔超过 512 MiB。诊断结果：各主机的 V8 堆上限相同（约 4 GiB）；峰值出现在最后事务的核对阶段，此时 RSS 停在 V8 堆的高水位上。V8 在大堆上限下允许老生代增长到存活对象的 4 倍才做一次完整回收，增长时机受 GC 与分配速度影响，所以同一代码两次运行的峰值可以相差 100 MiB 以上。两项修改：
+- 核对重放导入计划时改用默认的 1000 行一页（D1003），与暂存阶段相同。键集分页使结果与页大小无关。
+- `node scripts/storage-admin.mjs` 固定 V8 老生代上限 1024 MiB（D1004，常量在 `scripts/storage-admin-heap.mjs`）。V8 在启动后不能再改堆上限，所以入口在未带该参数时以同样的参数和命令重启自身一次，退出码不变；调用者自带的 `--max-old-space-size` 会被替换。
+
+在 1024 MiB 上限下，V8 的增长倍数为 1.3–2 倍。100 万 GL 行加 10 万期初时，导入的堆峰值约 300 MiB，余量约 3 倍。账套更大时堆用量主要随“已知差异”的来源编号与核对差异数增长；若超过上限，进程以 V8 内存不足退出，最后事务不提交。Bench 的导入步骤使用同一参数，产物在 `launcher.storageAdminWorker` 和各步骤的 `diagnostics.process` 记录两边的启动参数与 `heapSizeLimit` 原始值，并断言二者相同。`import.diagnostics.memory` 另记录主机内存、核数、CPU 及各阶段的 RSS 与堆（record-only）。手动运行 Bench 工作流时，用 `migration_only` 与 `rehearsal_repeat` 输入可只跑本作业并重复多次。
 
 ## 10. 新建或升级目标库（schema 迁移）
 

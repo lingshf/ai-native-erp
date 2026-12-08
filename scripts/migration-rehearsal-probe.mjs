@@ -1,14 +1,24 @@
 // IMPORT-RSS-01 (D1002): record-only diagnostics for `bench-migration-rehearsal.mjs`.
 // Nothing here is gated; the hard budgets and the peak RSS metric stay in the Bench script.
-import { execFileSync } from "node:child_process";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { availableParallelism, cpus, totalmem } from "node:os";
+import { join } from "node:path";
 import { getHeapStatistics } from "node:v8";
+import { hasStorageAdminHeap } from "./storage-admin-heap.mjs";
 
 const MIB = 1024 ** 2;
 const PROC_STATUS = "/proc/self/status";
 const SAMPLE_INTERVAL_MS = 50;
 const MEMORY_FIELDS = ["rss", "heapTotal", "heapUsed", "external", "arrayBuffers"];
+const HEAP_REPORT_PREFIX = "heap-report ";
+// Preloaded into every process `storage-admin.mjs` starts; each reports its own limit on exit.
+const HEAP_REPORT_MODULE = `data:text/javascript,${encodeURIComponent(
+  `import{getHeapStatistics}from"node:v8";process.on("exit",()=>process.stderr.write(` +
+    `${JSON.stringify(HEAP_REPORT_PREFIX)}+JSON.stringify({execArgv:process.execArgv,` +
+    `heapSizeLimit:getHeapStatistics().heap_size_limit})+"\\n"));`,
+)}`;
 
 export const maxRssMiB = () => process.resourceUsage().maxRSS / 1024;
 
@@ -39,6 +49,30 @@ export function processFacts() {
     execArgv: process.execArgv,
     nodeOptions: process.env.NODE_OPTIONS ?? null,
   };
+}
+
+/**
+ * Node flags and raw `heap_size_limit` of the process in which `node scripts/storage-admin.mjs`
+ * runs its command (D1004): the entry re-launches itself, so this is its worker, not the
+ * launcher. The entry starts with this process's flags; the report preload is left out.
+ */
+export function storageAdminWorker(root) {
+  const preload = ["--import", HEAP_REPORT_MODULE];
+  const entry = spawnSync(
+    process.execPath,
+    [...process.execArgv, ...preload, join(root, "scripts", "storage-admin.mjs"), "--help"],
+    { cwd: root, encoding: "utf8" },
+  );
+  const workers = entry.stderr
+    .split("\n")
+    .filter((line) => line.startsWith(HEAP_REPORT_PREFIX))
+    .map((line) => JSON.parse(line.slice(HEAP_REPORT_PREFIX.length)))
+    .filter((report) => hasStorageAdminHeap(report.execArgv));
+  assert.equal(workers.length, 1, entry.stderr);
+  const { execArgv, heapSizeLimit } = workers[0];
+  const at = execArgv.indexOf(HEAP_REPORT_MODULE) - 1;
+  assert.deepEqual(execArgv.slice(at, at + 2), preload);
+  return { execArgv: execArgv.toSpliced(at, 2), heapSizeLimit };
 }
 
 /** Which workflow ran and which checkout it measured (they differ when `inputs.ref` is set). */
