@@ -1113,3 +1113,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1081 | 表 | GL-COST-04 AC8 打包预算专项例外（只适用本任务，不作通则）：<br>① `CostingPostings`… | [design/tasks/S54.md:103](tasks/S54.md) |
 | D1082 | 表 | 更正 D1079 与 AI-24 §3 说明文本中的外币汇率措辞：<br>① 预付 / 预收的本位币金额按记账日的汇率折… | [design/tasks/S54.md:104](tasks/S54.md) |
 | D1083 | 表 | GL-COST-04 专项（不作通则）：为修复 390 px 英文“项目”列单词被逐字母断行，`CostingPosti`… | [design/tasks/S54.md:105](tasks/S54.md) |
+| D1084 | 表 | 任务书中“手工走一遍”类证据（例如 AI-24 AC10）的含义：<br>① 由独立 QA 本人在真实 Windows … | [design/tasks/S54.md:106](tasks/S54.md) |
