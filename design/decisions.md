@@ -1109,3 +1109,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1077 | 表 | FAMA-37 / FIN-5 设计：<br>① 新页面 `/bond-payable`、样例 FA-19、范围 `bo`… | [design/tasks/FAMA-37-bond-payable.md:311](tasks/FAMA-37-bond-payable.md) |
 | D1078 | 表 | GL-COST-04 设计：<br>① 分步法与作业成本法的过账预览增加可选 `glCheck`，在同一次只读预览内调用… | [design/tasks/GL-COST-04-costing-gl-check.md:159](tasks/GL-COST-04-costing-gl-check.md) |
 | D1079 | 表 | AI-24 设计：<br>① 新范围 `{ kind: "tradeAction", command, fingerpr`… | [design/tasks/AI-24-trade-action-interpret.md:187](tasks/AI-24-trade-action-interpret.md) |
+| D1080 | 表 | AI-24 AC2 外币用例修正：<br>① 外币冲抵的差额由 `nettingShares`（`domain/fx-s`… | [design/tasks/S54.md:102](tasks/S54.md) |
