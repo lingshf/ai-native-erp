@@ -1,0 +1,131 @@
+/* FAMA-31 (D1046): the consolidation worksheet page. Shared looks live in components.css; this lays
+ * out the three field groups (stacked below 600 px) and the result tables, each of which scrolls in
+ * its own .grid-wrap.scroll-hint and keeps its first column in view on narrow screens. */
+.consolidation,
+.consolidation-inputs,
+.consolidation-results,
+.consolidation-stack {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.consolidation h3,
+.consolidation h4,
+.consolidation-stack p,
+.consolidation-note p,
+.consolidation-note ul,
+.consolidation-flag p,
+.consolidation-flag ul {
+  margin: 0;
+}
+.consolidation-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.consolidation-block {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+.consolidation-block legend {
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+.consolidation-initial {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-2);
+}
+.consolidation-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.consolidation-field input {
+  inline-size: 100%;
+  min-inline-size: 8rem;
+  text-align: end;
+}
+.consolidation .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.consolidation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.consolidation-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.consolidation-table td,
+.consolidation-table th {
+  vertical-align: top;
+}
+.consolidation-entry > th {
+  font-weight: 600;
+}
+.consolidation-entry .consolidation-note {
+  display: block;
+  font-weight: 400;
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+.consolidation .grid-wrap > .consolidation-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+/* AC7: at 390 px each table scrolls in its own frame with the item column held in view. */
+.consolidation .grid-wrap > .consolidation-table {
+  min-inline-size: 30rem;
+}
+.consolidation-flag {
+  display: block;
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+.consolidation-results > .consolidation-flag {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: inherit;
+}
+.consolidation-total {
+  font-weight: 600;
+}
+.consolidation-summary {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+.consolidation-summary > div {
+  display: contents;
+}
+.consolidation-summary dd {
+  margin: 0;
+}
+.consolidation-summary dd.num {
+  text-align: start;
+}
+@media (max-width: 599px) {
+  .consolidation-block,
+  .consolidation-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .consolidation-table tr:not(.consolidation-entry) > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

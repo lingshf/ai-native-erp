@@ -43,7 +43,9 @@ export type TextbookRoute =
   // FAMA-29 (D1031): MA-15 alone; FAMA-29 is the only editor after FAMA-28.
   | "/management/job-costing"
   // FAMA-30 (D1042): FA-12 alone; FAMA-30 holds the FA shared surface until it merges.
-  | "/equity-method";
+  | "/equity-method"
+  // FAMA-31 (D1046): FA-13 alone; FAMA-31 holds the FA shared surface until it merges.
+  | "/consolidation-elimination";
 /** The three samples the generator posts, one company each (D880 table). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3";
 export interface TextbookStepSummary {
@@ -95,6 +97,7 @@ const order = [
   "FA-11",
   "MA-15",
   "FA-12",
+  "FA-13",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));
 
