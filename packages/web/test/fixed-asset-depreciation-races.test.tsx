@@ -65,7 +65,7 @@ async function arriveDropped(release: () => void) {
   expect(panel()?.querySelector("article") ?? null).toBeNull();
 }
 
-describe("units of production: a request left behind is dropped (FAMA-40, D1099)", () => {
+describe("a method switch drops the request left behind (FAMA-40, D1099)", () => {
   it("back to straight line while the units request is out: cancelled, the notice stays", async () => {
     const { fetcher, release } = await unitsHeld();
     choose("straightLine");
@@ -78,36 +78,6 @@ describe("units of production: a request left behind is dropped (FAMA-40, D1099)
     await resend(fetcher, response({ status: "answer", text: "直线法解读" }), 2);
     expect(await screen.findByText("直线法解读")).toBeTruthy();
     await vi.waitFor(() => expect(changed()).toBeNull());
-  });
-
-  it("a units field edited while out: the panel starts afresh, the old answer never shows", async () => {
-    const { fetcher, release } = await unitsHeld();
-    fireEvent.change(field(zh, "periodUnits"), { target: { value: "50" } });
-    expect(panel()).toBeNull();
-    expect(lastSignal(fetcher).aborted).toBe(true);
-    fireEvent.click(explain(zh));
-    await arriveDropped(release);
-    expect(panel()).toBeTruthy();
-    expect(changed()).toBeNull();
-  });
-
-  it("collapsed and reopened while out: aborted, the old answer never shows", async () => {
-    const { fetcher, release } = await unitsHeld();
-    fireEvent.click(screen.getByRole("button", { name: interpretLabels.zh.collapse }));
-    expect(panel()).toBeNull();
-    expect(lastSignal(fetcher).aborted).toBe(true);
-    fireEvent.click(explain(zh));
-    await arriveDropped(release);
-    expect(panel()).toBeTruthy();
-  });
-
-  it("send clicked twice while out: one request, then its one answer", async () => {
-    const { fetcher, release } = await unitsHeld();
-    fireEvent.click(screen.getByRole("button", { name: sendName }));
-    expect(sent(fetcher)).toBe(1);
-    release();
-    expect(await screen.findByText(oldText)).toBeTruthy();
-    expect(sent(fetcher)).toBe(1);
   });
 
   it("back again to units of production while the straight line re-send is out: dropped, marked", async () => {
@@ -144,5 +114,37 @@ describe("units of production: a request left behind is dropped (FAMA-40, D1099)
     fireEvent.click(explain(zh));
     await arriveDropped(release);
     expect(changed()).toBeNull();
+  });
+});
+
+describe("an edit, a collapse or a second click leave no stale answer (FAMA-40)", () => {
+  it("a units field edited while out: the panel starts afresh, the old answer never shows", async () => {
+    const { fetcher, release } = await unitsHeld();
+    fireEvent.change(field(zh, "periodUnits"), { target: { value: "50" } });
+    expect(panel()).toBeNull();
+    expect(lastSignal(fetcher).aborted).toBe(true);
+    fireEvent.click(explain(zh));
+    await arriveDropped(release);
+    expect(panel()).toBeTruthy();
+    expect(changed()).toBeNull();
+  });
+
+  it("collapsed and reopened while out: aborted, the old answer never shows", async () => {
+    const { fetcher, release } = await unitsHeld();
+    fireEvent.click(screen.getByRole("button", { name: interpretLabels.zh.collapse }));
+    expect(panel()).toBeNull();
+    expect(lastSignal(fetcher).aborted).toBe(true);
+    fireEvent.click(explain(zh));
+    await arriveDropped(release);
+    expect(panel()).toBeTruthy();
+  });
+
+  it("send clicked twice while out: one request, then its one answer", async () => {
+    const { fetcher, release } = await unitsHeld();
+    fireEvent.click(screen.getByRole("button", { name: sendName }));
+    expect(sent(fetcher)).toBe(1);
+    release();
+    expect(await screen.findByText(oldText)).toBeTruthy();
+    expect(sent(fetcher)).toBe(1);
   });
 });
