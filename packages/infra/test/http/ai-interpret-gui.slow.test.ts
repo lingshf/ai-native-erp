@@ -2,15 +2,27 @@
 // setup guide, question and send disabled, Esc returns focus to the button. Demo: badge, the data
 // disclosure, and the fixed scripted answer sent for the page's company, month and stage. Pinned:
 // a watermarked report never offers AI, since AI reads current balances (D852 ①).
+// AI-25 (D1088): the ledger's ✦ sends its pinned snapshot, keeps every word whole at 390 px, and
+// after a rename answers 409 until "refresh" pins the newer account revision (R3 screenshots).
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
 import type { Page } from "playwright";
 import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
+import { ledgerInterpretWords } from "../../../web/src/ledger-reports/ledger-interpret.ts";
+import { label, type Language } from "../../../web/src/ui/index.ts";
 import { button, type Phase, runCase, visible } from "../support/business-events-gui.ts";
 import { seedIntentFile } from "../support/ai-intent-file.ts";
 import { step } from "../support/ai-interpret.ts";
+import { expectNoOverflow } from "../support/ai-interpret-layout.ts";
+import {
+  expectWordsWhole,
+  LEDGER,
+  renameLedgerAccount,
+  seedLedgerAccount,
+  shoot,
+} from "../support/ledger-interpret-gui.ts";
 import { httpCall, postStep, trialReport } from "../support/textbook-http.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
@@ -24,6 +36,8 @@ const text = interpretLabels.zh,
 const REPORT = "/#/ledger-reports?company=DEFAULT&month=2026-01&stage=adjusted";
 let off = "";
 let demo = "";
+/** The ledger account's own revision, for its rename; the snapshot's `accountRevision` is the page's. */
+let ledgerRevision = 0;
 
 async function serve(name: string) {
   const filename = join(harness.directory, `${name}.sqlite`);
@@ -36,6 +50,7 @@ beforeAll(async () => {
   off = await serve("off");
   vi.stubEnv("AI_PROVIDER", "demo");
   demo = await serve("demo");
+  ledgerRevision = await seedLedgerAccount(httpCall(demo));
   phase("database", started);
 }, 60_000);
 afterAll(async () => {
@@ -112,5 +127,79 @@ test("pinned: no AI on a watermarked report, even after a later posting; refresh
     await button(page, "刷新为最新账簿").click();
     await visible(button(page, "✦ AI 解读"));
     assert.equal(new URL(page.url()).hash.includes("watermark"), false);
+  });
+}, 60_000);
+
+// ---- AI-25 (D1088): the ledger's ✦ ----
+
+const ledgerOpener = (page: Page, language: Language) =>
+  button(page, `✦ ${ledgerInterpretWords[language]}`);
+
+/** Sends from the open ledger panel; returns the request body and the panel. */
+async function sendLedger(page: Page, language: Language) {
+  const aside = page.getByRole("complementary", {
+    name: interpretLabels[language].title,
+    exact: true,
+  });
+  const [sent] = await Promise.all([
+    page.waitForRequest((request) => request.url().endsWith("/api/v1/ai/interpret")),
+    button(aside, `✦ ${interpretLabels[language].demoSend}`).click(),
+  ]);
+  return { body: sent.postDataJSON(), aside };
+}
+
+const ledgerCases = [
+  { language: "zh", theme: "red" },
+  { language: "en", theme: "green" },
+] as const;
+
+test.each(ledgerCases)(
+  "ledger ($language, $theme): ✦ sends the pinned snapshot and shows the answer",
+  async ({ language, theme }) => {
+    const name = `ledger-${language}-${theme}`;
+    await runCase({ ...zhRed(name), language, theme }, async (page) => {
+      await page.goto(`${demo}${LEDGER}`);
+      await ledgerOpener(page, language).click();
+      await shoot(page, `${name}-opener`);
+      const { body, aside } = await sendLedger(page, language);
+      const hash = new URLSearchParams(new URL(page.url()).hash.split("?")[1]);
+      assert.equal(body.scope.kind, "ledgerAccount");
+      assert.equal(String(body.scope.watermark), hash.get("watermark"));
+      assert.equal(String(body.scope.accountRevision), hash.get("accountRevision"));
+      await visible(aside.getByRole("article"));
+      await shoot(page, `${name}-answer`);
+    });
+  },
+  60_000,
+);
+
+test("ledger at 390 px: no word or amount of the answer or the filters splits; no overflow", async () => {
+  await runCase(zhRed("ledger-390"), async (page) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${demo}${LEDGER}`);
+    await ledgerOpener(page, "zh").click();
+    const { aside } = await sendLedger(page, "zh");
+    await visible(aside.getByRole("article"));
+    await expectWordsWhole(aside.getByRole("article"), "answer at 390 px");
+    await expectWordsWhole(page.locator(".filter-bar"), "filters at 390 px");
+    await expectNoOverflow(page, "ledger at 390 px");
+    await shoot(page, "390");
+  });
+}, 60_000);
+
+test("ledger rename: the send fails with the error bar; refresh pins the newer revision", async () => {
+  await runCase(zhRed("ledger-409"), async (page) => {
+    await page.goto(`${demo}${LEDGER}`);
+    await ledgerOpener(page, "zh").click();
+    ledgerRevision = await renameLedgerAccount(httpCall(demo), ledgerRevision);
+    const first = await sendLedger(page, "zh");
+    await visible(first.aside.getByText(label("zh", "ai.error")));
+    await shoot(page, "409");
+    await button(page, label("zh", "ledger.refresh")).click();
+    await ledgerOpener(page, "zh").click();
+    const second = await sendLedger(page, "zh");
+    await visible(second.aside.getByRole("article"));
+    assert.equal(second.body.scope.watermark, first.body.scope.watermark);
+    assert.ok(second.body.scope.accountRevision > first.body.scope.accountRevision);
   });
 }, 60_000);

@@ -177,6 +177,16 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("fixedAssetDepreciation"),
     inputs: z.record(z.string(), z.unknown()),
   }),
+  // AI-25 (D1088): one account's ledger snapshot; contracts/ai-interpret-request.ts holds the rules.
+  z.strictObject({
+    kind: z.literal("ledgerAccount"),
+    account: z.string().max(4),
+    stage: z.enum(["unadjusted", "adjusted", "postClosing"]),
+    dimension: z.string().max(32).optional(),
+    value: z.string().max(40).optional(),
+    watermark: z.number(),
+    accountRevision: z.number(),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

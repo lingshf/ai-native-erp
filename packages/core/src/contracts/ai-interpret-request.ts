@@ -32,6 +32,8 @@ import { expectedCreditLossInputSchema } from "./expected-credit-loss-schema.ts"
 import { bondPayableInputSchema } from "./bond-payable-schema.ts";
 import { tradeActionCommandSchema, tradeActionConfirmSchema } from "./trade-documents.ts";
 import { fixedAssetDepreciationInputSchema } from "./fixed-asset-depreciation-schema.ts";
+import { accountCodeSchema } from "./master-data.ts";
+import { dimensionCodeSchema, dimensionValueCodeSchema } from "./dimensions.ts";
 
 const tradeInvoiceListScopeSchema = z
   .strictObject({
@@ -52,6 +54,20 @@ const tradeOrderListScopeSchema = z
     invoicing: tradeOrderListQuerySchema.shape.invoicing,
   })
   .refine((scope) => !scope.from || !scope.to || scope.from <= scope.to, { path: ["to"] });
+const snapshotNumber = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+const ledgerAccountScopeSchema = z
+  .strictObject({
+    kind: z.literal("ledgerAccount"),
+    account: accountCodeSchema,
+    stage: z.enum(["unadjusted", "adjusted", "postClosing"]),
+    dimension: dimensionCodeSchema.optional(),
+    value: z.union([dimensionValueCodeSchema, z.literal("~")]).optional(),
+    watermark: snapshotNumber,
+    accountRevision: snapshotNumber,
+  })
+  .refine((scope) => (scope.dimension === undefined) === (scope.value === undefined), {
+    path: ["value"],
+  });
 
 // FAMA-12 (D911): the request the interpret route parses and OpenAPI publishes. The browser loads
 // `ai-interpret.ts` for the result schema, so the flexible budget input rule stays out of it (it
@@ -84,6 +100,8 @@ const tradeOrderListScopeSchema = z
 // FAMA-37 (D1077) swaps `bondPayable`.
 // AI-24 (D1079) holds `tradeAction` to the adjustment preview's own command and fingerprint.
 // FAMA-38 (D1086) swaps `fixedAssetDepreciation`.
+// AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
+// ("~" is unassigned) and both snapshot numbers, which are required.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -148,6 +166,7 @@ const strictScopes = [
     kind: z.literal("fixedAssetDepreciation"),
     inputs: fixedAssetDepreciationInputSchema,
   }),
+  ledgerAccountScopeSchema,
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

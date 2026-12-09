@@ -4,6 +4,7 @@ import type { Preferences } from "../ui/index.ts";
 import { FinancialReport } from "./financial-report.tsx";
 import { ledgerFilters } from "./ledger-query.ts";
 import { LedgerGrid } from "./ledger-grid.tsx";
+import type { RenderedLedger } from "./ledger-interpret.ts";
 import { LedgerSnapshot } from "./ledger-snapshot.tsx";
 import { RatioPostClosing } from "./ratio-analysis.tsx";
 import type { T, View } from "./types.ts";
@@ -21,6 +22,7 @@ export function ReportContent({
   conflict,
   setConflict,
   onAdjusted,
+  onLedgerRendered,
   t,
 }: {
   ledger: boolean;
@@ -35,6 +37,7 @@ export function ReportContent({
   conflict: MasterDataFailure | null;
   setConflict: (error: MasterDataFailure | null) => void;
   onAdjusted: () => void;
+  onLedgerRendered: (rendered: RenderedLedger | null) => void;
   t: T;
 }) {
   return ledger ? (
@@ -48,6 +51,7 @@ export function ReportContent({
         preferences={preferences}
         conflict={conflict}
         setConflict={setConflict}
+        onRendered={onLedgerRendered}
         t={t}
       />
     ) : (

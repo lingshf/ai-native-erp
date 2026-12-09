@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { periodsPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
@@ -10,6 +10,13 @@ import { isValidReportParams, reportSearch } from "./report-params.ts";
 import { ReportContent } from "./report-content.tsx";
 import { ledgerT } from "./types.ts";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
+import type { InterpretTarget } from "../ai-interpret/use-interpret.ts";
+import {
+  ledgerInterpretTarget,
+  ledgerInterpretWords,
+  type LedgerUrl,
+  type RenderedLedger,
+} from "./ledger-interpret.ts";
 
 /** AI-04 (D852): the report's stage, already validated by `isValidReportParams`. */
 const statementsScope = (stage: string) => ({
@@ -44,6 +51,55 @@ function useLedgerPeriods(company: CompanyDto, params: URLSearchParams) {
   return { periods, months, month };
 }
 
+/** The ledger interprets the snapshot on screen (D1088); the statements interpret the live report. */
+function reportTarget(
+  ledger: boolean,
+  rendered: RenderedLedger | null,
+  valid: boolean,
+  url: LedgerUrl,
+): InterpretTarget | null {
+  if (ledger) return ledgerInterpretTarget(valid ? rendered : null, url);
+  // D852 ①: a pinned (watermarked) report may show older figures than the current balances AI
+  // reads, so interpretation is offered only on the live report.
+  if (!valid || !url.month || url.params.has("watermark")) return null;
+  return { company: url.company, month: url.month, scope: statementsScope(url.stage) };
+}
+
+/** Back to the live report: drop the conflict, the cached pages and the pinned snapshot. */
+function useLiveRefresh(company: CompanyDto, setConflict: (error: null) => void) {
+  const [params, setParams] = useSearchParams(),
+    client = useQueryClient();
+  return () => {
+    setConflict(null);
+    void client.resetQueries({ queryKey: ["ledger-live", company.code] });
+    void client.invalidateQueries({ queryKey: ["ledger-periods", company.code] });
+    const next = new URLSearchParams(params);
+    next.delete("watermark");
+    next.delete("accountRevision");
+    setParams(next);
+  };
+}
+
+function ReportInterpret({
+  target,
+  ledger,
+  preferences,
+}: {
+  target: InterpretTarget;
+  ledger: boolean;
+  preferences: Preferences;
+}) {
+  return (
+    <InterpretButton
+      key={JSON.stringify(target)}
+      target={target}
+      teaching={preferences.teaching}
+      language={preferences.language}
+      label={ledger ? ledgerInterpretWords[preferences.language] : undefined}
+    />
+  );
+}
+
 export function CompanyReports({
   company,
   preferences,
@@ -57,7 +113,8 @@ export function CompanyReports({
 }) {
   const [params, setParams] = useSearchParams(),
     location = useLocation(),
-    client = useQueryClient();
+    refresh = useLiveRefresh(company, setConflict);
+  const [rendered, setRendered] = useState<RenderedLedger | null>(null);
   const t = ledgerT(preferences.language);
   const { periods, months, month } = useLedgerPeriods(company, params);
   const view = params.get("view") ?? "trial",
@@ -73,18 +130,8 @@ export function CompanyReports({
       ...fields,
     });
   const ledger = location.pathname === "/ledger";
-  // D852 ①: a pinned (watermarked) report may show older figures than the current balances AI
-  // reads, so interpretation is offered only on the live report.
-  const interpretable = !ledger && valid && !params.has("watermark");
-  const refresh = () => {
-    setConflict(null);
-    void client.resetQueries({ queryKey: ["ledger-live", company.code] });
-    void client.invalidateQueries({ queryKey: ["ledger-periods", company.code] });
-    const next = new URLSearchParams(params);
-    next.delete("watermark");
-    next.delete("accountRevision");
-    setParams(next);
-  };
+  const url = { company: company.code, month: month ?? "", account, stage, params };
+  const target = reportTarget(ledger, rendered, valid, url);
   return (
     <>
       <ReportFilterBar
@@ -99,15 +146,7 @@ export function CompanyReports({
         change={change}
         onRefresh={refresh}
         aiAction={
-          interpretable &&
-          month && (
-            <InterpretButton
-              key={`${month}:${stage}`}
-              target={{ company: company.code, month, scope: statementsScope(stage) }}
-              teaching={preferences.teaching}
-              language={preferences.language}
-            />
-          )
+          target && <ReportInterpret target={target} ledger={ledger} preferences={preferences} />
         }
         t={t}
       />
@@ -131,6 +170,7 @@ export function CompanyReports({
           conflict={conflict}
           setConflict={setConflict}
           onAdjusted={() => change({ stage: "adjusted" })}
+          onLedgerRendered={setRendered}
           t={t}
         />
       )}

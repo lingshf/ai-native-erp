@@ -118,6 +118,7 @@
 | AI-22 | 解读扩展：成本运行详情（`costingRun`），三种来源通用，只读（D1067） | 无 | GL-COST-01～03（已合并） | 改成本运行详情标题行；`costingPosting` 的上下文拆为共用部件，两个范围同一白名单，`costingRun` 另加 `reversed`；只共用解读注册、范围枚举、契约、演示分派、长度表、文案、分片权重与文档（只追加） |
 | AI-23 | 解读扩展：付款 / 收款核销预览（`tradeSettlement`），只读，服务端带指纹重算预览（D1072、D1073，[任务书](AI-23-trade-settlement-interpret.md)） | 无 | AI-08（已合并） | 改核销结果页签（懒加载 ✦）与共用解读面板的过期提示；与 FAMA-36 只共用解读注册、范围枚举、契约、演示分派、长度表、文案、分片权重与文档（只追加） |
 | AI-24 | 解读扩展：预付 / 贷项 / 冲抵 / 取消 / 反向的调整预览（`tradeAction`），只读，服务端带指纹重算预览；核销与调整 ✦ 的真实浏览器慢测（D1079、D1080，[任务书](AI-24-trade-action-interpret.md)） | 无 | AI-23（已合并） | 改调整结果页签（懒加载 ✦）与共用解读面板的过期提示；`action-commands.ts` 只加预览目标记录；与 FAMA-37 只共用解读注册、范围枚举、契约、演示分派、长度表、文案、分片权重与文档（只追加） |
+| AI-25 | 解读扩展：明细账（`ledgerAccount`），只读，按页面快照（水位 + 科目配置版本）在一次读取内重读，只送前 3 行（D1088，[任务书](AI-25-ledger-interpret.md)） | 无 | AI-04（已合并） | 改明细账页（✦ 只绑定成功渲染的快照，披露懒加载）；core 加只读的 `readLedger`，复用 `ledgerPage`，明细账 DTO 不变；与 FAMA-38 只共用解读注册、范围枚举、契约、演示分派、长度表、文案、分片权重与文档（只追加） |
 
 **合并顺序（共用文件）**：AI-01 → AI-02 → AI-04，依次 rebase 在前一个之上。三者共用 `infra/src/main.ts`、`ai-composition.ts`、`copilot-ai-session.ts`、`demo-ai.ts` 与 `demo-ai-scripts.ts`（脚本表）、`ui/ai-labels.ts`；AI-02 与 AI-04 另共用注册文件 `infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`。三者可以并行开发，但合并严格按此顺序；FAMA-01 在 AI-01 之后合并。
 
