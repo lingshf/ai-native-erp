@@ -9,20 +9,8 @@ import { InvalidReportAlert, ReportFilterBar } from "./report-filter-bar.tsx";
 import { isValidReportParams, reportSearch } from "./report-params.ts";
 import { ReportContent } from "./report-content.tsx";
 import { ledgerT } from "./types.ts";
-import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
-import type { InterpretTarget } from "../ai-interpret/use-interpret.ts";
-import {
-  ledgerInterpretTarget,
-  ledgerInterpretWords,
-  type LedgerUrl,
-  type RenderedLedger,
-} from "./ledger-interpret.ts";
-
-/** AI-04 (D852): the report's stage, already validated by `isValidReportParams`. */
-const statementsScope = (stage: string) => ({
-  kind: "statements" as const,
-  stage: stage as "unadjusted" | "adjusted" | "postClosing",
-});
+import type { RenderedLedger } from "./ledger-interpret.ts";
+import { ReportAiAction } from "./report-ai-action.tsx";
 
 function useLedgerPeriods(company: CompanyDto, params: URLSearchParams) {
   const periods = useInfiniteQuery({
@@ -51,20 +39,6 @@ function useLedgerPeriods(company: CompanyDto, params: URLSearchParams) {
   return { periods, months, month };
 }
 
-/** The ledger interprets the snapshot on screen (D1088); the statements interpret the live report. */
-function reportTarget(
-  ledger: boolean,
-  rendered: RenderedLedger | null,
-  valid: boolean,
-  url: LedgerUrl,
-): InterpretTarget | null {
-  if (ledger) return ledgerInterpretTarget(valid ? rendered : null, url);
-  // D852 ①: a pinned (watermarked) report may show older figures than the current balances AI
-  // reads, so interpretation is offered only on the live report.
-  if (!valid || !url.month || url.params.has("watermark")) return null;
-  return { company: url.company, month: url.month, scope: statementsScope(url.stage) };
-}
-
 /** Back to the live report: drop the conflict, the cached pages and the pinned snapshot. */
 function useLiveRefresh(company: CompanyDto, setConflict: (error: null) => void) {
   const [params, setParams] = useSearchParams(),
@@ -78,26 +52,6 @@ function useLiveRefresh(company: CompanyDto, setConflict: (error: null) => void)
     next.delete("accountRevision");
     setParams(next);
   };
-}
-
-function ReportInterpret({
-  target,
-  ledger,
-  preferences,
-}: {
-  target: InterpretTarget;
-  ledger: boolean;
-  preferences: Preferences;
-}) {
-  return (
-    <InterpretButton
-      key={JSON.stringify(target)}
-      target={target}
-      teaching={preferences.teaching}
-      language={preferences.language}
-      label={ledger ? ledgerInterpretWords[preferences.language] : undefined}
-    />
-  );
 }
 
 export function CompanyReports({
@@ -122,16 +76,10 @@ export function CompanyReports({
     account = params.get("account") ?? "1000";
   const valid = isValidReportParams({ params, months, month, view, stage, account });
   const search = reportSearch(company, month, stage, params);
+  const selected = { company: company.code, month: month ?? "" };
   const change = (fields: Record<string, string>) =>
-    setParams({
-      ...Object.fromEntries(params),
-      company: company.code,
-      month: month ?? "",
-      ...fields,
-    });
+    setParams({ ...Object.fromEntries(params), ...selected, ...fields });
   const ledger = location.pathname === "/ledger";
-  const url = { company: company.code, month: month ?? "", account, stage, params };
-  const target = reportTarget(ledger, rendered, valid, url);
   return (
     <>
       <ReportFilterBar
@@ -146,7 +94,12 @@ export function CompanyReports({
         change={change}
         onRefresh={refresh}
         aiAction={
-          target && <ReportInterpret target={target} ledger={ledger} preferences={preferences} />
+          <ReportAiAction
+            ledger={ledger}
+            rendered={rendered}
+            url={valid ? { ...selected, account, stage, params } : null}
+            preferences={preferences}
+          />
         }
         t={t}
       />
