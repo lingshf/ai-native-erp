@@ -6,6 +6,76 @@
 
 ## [Unreleased]
 
+## [0.37.0] - 待定（发布日期在日期 PR 填写）
+
+> **状态：发布候选（RC），尚未打 tag、尚未发布。** Demo 未跑；窗口 SHA 暂定为 main 的 `7cf6eef3512858a9143eb24a92d04ee894139636`（#836 的 squash，TL 2026-12-08 指定范围到此），待 TL 确认并在 Demo 窗口申请中固定。tag 目标按惯例取窗口 SHA（D1022 ③），待窗口通过、日期 PR 合并并经 TL 授权后确定；此后 main 上的产品提交不属于本版。
+>
+> **版本号**：minor（0.36.0 → 0.37.0）：Sprint S50–S55 的产品项：六个金融工具 / 折旧教学计算器（FA-15..FA-20，FAMA-33..38）、成本结转过账扩到分步法与作业成本法（GL-COST-02、GL-COST-03）、成本过账预览的总账核对（GL-COST-04、GL-COST-05）、成本运行、付款核销、贸易调整与明细账四处新的 ✦ AI 解读（AI-22..AI-25）。
+>
+> **范围**：自 v0.36.0 的 tag 目标 `e352cc57c32d584593a9ee0b8281e0b52815fd5a` 起，到 `7cf6eef3512858a9143eb24a92d04ee894139636`（均为 main 的 first-parent 祖先）。`git log --first-parent --oneline e352cc57c32d584593a9ee0b8281e0b52815fd5a..7cf6eef3512858a9143eb24a92d04ee894139636` 共 38 个提交：产品 17 个（#803、#805、#809、#810、#815–#817、#820、#821、#823、#827、#828、#830、#833、#835–#837；其中 #815 是首屏文案拆分、#820 只改测试支撑，没有用户可见变化），文档、流程与 Demo 脚本 21 个。产品输入差异（`git diff --shortstat e352cc57c32d584593a9ee0b8281e0b52815fd5a 7cf6eef3512858a9143eb24a92d04ee894139636 -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`）414 files changed, +34103/−1013；其中非 `packages` 的只有 `scripts/check-boundaries-data.mjs` 与 `scripts/test-shard-weights.json`。
+>
+> **迁移与依赖**：**没有数据库迁移**（`git diff --name-status e352cc57c32d584593a9ee0b8281e0b52815fd5a 7cf6eef3512858a9143eb24a92d04ee894139636 -- packages/infra/migrations` 输出为空；`schema_migrations` 仍为 36 行，最新是 036），升级无须 `migrate`，回滚不涉及 schema。**没有依赖变化**：根与各包的 `package-lock.json`、依赖清单无差异，`packages/core/package.json` 只增加 12 个 `exports` 子路径（见下）。
+>
+> **版本差异（D483）**：RC 时 `git diff --shortstat e352cc57c32d584593a9ee0b8281e0b52815fd5a 7cf6eef3512858a9143eb24a92d04ee894139636` 为 570 files changed, +42819/−1038（含文档与设计）；日期 PR 取自 tag 后的实际差异。
+
+### Added（用户可见）
+
+侧栏“总账与结账”组在“租赁负债”之后、“成本结转过账”之前依次新增：债权投资（摊余成本）、其他债权投资（FVOCI）、交易性金融资产与 FVOCI 权益、债权投资减值（三阶段）、可转换公司债券（发行方）、固定资产折旧方法。六个页面都只在浏览器里计算，不读账簿，不生成凭证，都带 ✦ 解读入口（服务端用同一核心函数重算后再发给 AI；演示 AI 是脚本输出，不是模型）。
+
+- **债权投资（摊余成本）（FA-15，FAMA-33，D1054–D1056，[#803](https://github.com/lingshf/ai-native-erp/pull/803)）**：`#/debt-investment`。输入面值、每期票面利率、期数、支付价款、交易费用；得到初始入账金额、利息调整、实际利率（每期，精确求解，显示 4 位小数）、完整摊余成本摊销表（最后一期不倒挤，到期摊余成本等于面值）、合计利息收入与三笔分录预览。入账金额高于未折现现金流合计或实际利率超过每期 100% 时不出摊销表，页面说明原因，✦ 仍可解读。样例 FA-15：1,000,000.00、9.9953 %、545,000.00，摊销表 5 行。✦ 范围 `debtInvestment`。
+- **其他债权投资（FVOCI）（FA-16，FAMA-34，D1058、D1059，[#809](https://github.com/lingshf/ai-native-erp/pull/809)）**：`#/fvoci-debt`。债券五项输入加“公允价值与处置”（处置期 d、第 1..d−1 期末公允价值、出售价款）；改 d 只在末尾增删行。逐期八列表（摊余成本、公允价值、本期变动、累计其他综合收益），处置时转出累计 OCI，总收益 = 价款 − 摊余成本。✦ 范围 `fvociDebt`。
+- **交易性金融资产与 FVOCI 权益（FA-17，FAMA-35，D1068，[#816](https://github.com/lingshf/ai-native-erp/pull/816)）**：`#/fair-value-investment`。同一笔股票投资，交易性金融资产（FVTPL）与指定为 FVOCI 的权益工具两列并排：各七个金额、两列损益之差、逐期表（期末公允价值至多 59 期）与两列分录预览；390 px 下两列上下排列。样例 FA-17：交易性金融资产损益 70,000.00，FVOCI 权益损益 12,000.00，计入留存收益 58,000.00（处置差额 45,000.00 + 其他综合收益转入 13,000.00）。✦ 范围 `fairValueInvestment`。
+- **债权投资减值（三阶段）（FA-18，FAMA-36，D1070，[#823](https://github.com/lingshf/ai-native-erp/pull/823)）**：`#/expected-credit-loss`。输入债券条款与各期末阶段评估（阶段 1/2/3、预期信用损失）；得到逐期利息收入、损失准备变动、摊余成本与分录，阶段 3 行显示“按摊余成本”计息。样例 FA-18：4 期，第 4 期阶段 3 按摊余成本计息 93,511.09，合计 230,000.00。长评估集（> 12 项）的演示解读只引用合计。✦ 范围 `expectedCreditLoss`。
+- **可转换公司债券（发行方）（FA-19，FAMA-37，D1077，[#827](https://github.com/lingshf/ai-native-erp/pull/827)）**：`#/bond-payable`。债券、拆分依据（市场利率）、转股三块输入；按 拆分 → 摊销 → 转股 排列：负债成分、权益成分、初始利息调整；逐期表只到转股期，利息费用按“舍入后的期末 − 期初 + 票面利息”（整数分口径）；发行、第 1 期计息、第 1 期付息、转股四笔分录预览；权益成分为 0 / 为负、股本过大时给出拒绝说明。✦ 范围 `bondPayable`（只发送七项输入）。
+- **固定资产折旧方法（FA-20，FAMA-38，D1086，[#835](https://github.com/lingshf/ai-native-erp/pull/835)）**：`#/fixed-asset-depreciation`。输入原值、预计净残值、使用年限（1–50）与方法（直线法 / 双倍余额递减法 / 年数总和法）；得到应计折旧额、三种方法逐年对照表（合计列都等于应计折旧额）、所选方法明细表（“改为平均摊销”“已至净残值”用文字标出）与首年分录预览；净残值不小于原值时给出字段错误。✦ 范围 `fixedAssetDepreciation`（只发送四项输入）。
+- **成本结转过账扩到分步法与作业成本法（GL-COST-02，D1057，[#805](https://github.com/lingshf/ai-native-erp/pull/805)；GL-COST-03，D1058、D1060，[#810](https://github.com/lingshf/ai-native-erp/pull/810)）**：`#/costing-postings` 新建页新增“来源类型”：分批法（JOBCOST，v0.36.0）、**分步法**（PROCCOST，MA-8，方法可选加权平均 / 先进先出，四个科目角色，预览 1–4 行）、**作业成本法**（ABCCOST，MA-7，每个作业行自带成本库科目，总账只记合计：一笔借在产品、每个成本库一笔贷）。两者都能一键载入教学样例、在教学模式下写明来由与尾差说明；过账、幂等、期间关闭后重试、冲销与手工更正拒绝的规则同分批法；运行列表三种来源混合分页。分批法的响应保持不变。
+- **成本过账预览的“与总账核对”（GL-COST-04，D1076–D1079、D1081–D1083，[#830](https://github.com/lingshf/ai-native-erp/pull/830)、[#833](https://github.com/lingshf/ai-native-erp/pull/833)；GL-COST-05，D1087，[#837](https://github.com/lingshf/ai-native-erp/pull/837)）**：预览里汇总与分录之间新增只读核对表，读本期调整后的科目余额。分步法核对在产品（期初、过账后两行）；作业成本法逐成本库科目显示过账前余额、本次分配、过账后余额；分批法（#837）有“在产品核对”与“转出科目核对”（原材料、直接人工、制造费用）两张。方向用文字“借 / 贷”，差额非 0 时给出原因句；**只做提示，不阻止过账，不进指纹、确认、运行记录与 ✦ 解读**；改输入、预览无效、已过账或带 `existing` 时不显示。表是带名称、可键盘聚焦的滚动区域，390 px 下不横向滚动。
+- **成本运行详情的 ✦ 解读（AI-22，D1061、D1067，[#817](https://github.com/lingshf/ai-native-erp/pull/817)）**：`#/costing-postings/<运行号>` 标题旁新增“✦ 解读这次结转”，范围 `costingRun`，三种来源与已冲销的运行都有；白名单同 `costingPosting` 另加“是否已冲销”，不发运行号、凭证号、科目、维度、公司与记账日期（会发送期间月份，D1067 / 代码核对；#817 正文写“不发日期”，以代码为准）。之后结账或停用科目不影响：运行解读仍按已过账的内容回答。补上了 v0.36.0 Demo 场景 36 因运行详情缺 AI 入口而豁免的缺口（D1061）。
+- **付款与收款页的 ✦ 解读（AI-23，D1072、D1073，[#821](https://github.com/lingshf/ai-native-erp/pull/821)）**：`#/trade-settlements` 点[预览]后，结果页签 KPI 之后出现“✦ 解读这笔核销”，范围 `tradeSettlement`，可问折扣、现金、部分核销余额与外币已实现汇兑损益；只在预览结果上出现；预览之后数据变了返回 409，面板显示“数据已变化，请重新预览”。不发送伙伴、付款与未结项编号、单据号与科目。
+- **预付、贷项与纠错页的 ✦ 解读（AI-24，D1079、D1080，[#828](https://github.com/lingshf/ai-native-erp/pull/828)）**：`#/trade-adjustments` 点[预览]后出现“✦ 解读这项调整”，范围 `tradeAction`，预付、贷项、冲抵、专用取消、反向五种动作都有；预览后又改字段时按钮消失、面板关闭；数据变了同样返回 409。页首边界改为：预览与确认不调用 AI，只有在面板内提交解读请求时才按披露的白名单发送（D1084 走查修正，原文绝对声称不发送）。
+- **明细账的 ✦ 解读（AI-25，D1088，[#836](https://github.com/lingshf/ai-native-erp/pull/836)）**：`#/ledger` 期间栏“刷新为最新账簿”旁出现“✦ 解读这个科目的明细”，范围 `ledgerAccount`，**只绑定屏幕上成功显示的快照**（公司、月份、科目、阶段、维度、水位与科目版次与地址栏一致才出现；加载中、读取失败、“数据已变化”期间都没有）。打开面板不发送；提交时才发送科目代码 / 名称 / 类别、月份、阶段、币种、期初 / 借贷合计 / 期末 / 行数与前 3 行；不发送来源单据、摘要、分录号、维度与值、公司名。科目在此期间被修改则返回 409、不调 AI，点“刷新为最新账簿”后再解读。
+- **教学样例目录 29 → 35 行**：新增 FA-15..FA-20，都是计算器样例，不占公司，一键生成仍是 3 家公司；“打开”预填计算器（`?sample=FA-15` 等）；财务会计走查在 FA-14 之后加入这六项。
+- **AI 解读范围总数 42 → 52**：新增 `debtInvestment`、`fvociDebt`、`costingRun`、`fairValueInvestment`、`tradeSettlement`、`expectedCreditLoss`、`bondPayable`、`tradeAction`、`fixedAssetDepreciation`、`ledgerAccount`（`git show 7cf6eef3512858a9143eb24a92d04ee894139636:packages/core/src/contracts/ai-interpret.ts` 中 `kind: z.literal(` 共 52 处；`e352cc57` 上为 42 处）。`costingPosting` 的上下文新增非金额元数据 `method`（分步法的加权平均 / 先进先出），不含数量、完工率、约当产量与单位成本；解读面板的数据披露已同步（D1057 ⑥）。
+
+### Changed
+
+- **首屏文案拆分（REFAC-47，D1065 ①、D1066，[#815](https://github.com/lingshf/ai-native-erp/pull/815)）**：贸易报表与维度两个词典移到路由本地文本，首屏只留 5 个键；中英文文案逐键一致（218/218 对）。用户看不到变化；首屏少下载约 3.7 KB，贸易报表、期末结账与维度几个懒加载路由各多约 2.6–2.8 KB。
+- **成本过账请求按 `sourceType` 判别**（#805、#810）：分批法分支与 v0.36.0 相同，既有请求与响应样本原样解析；新增 `processCosting`、`activityCosting` 分支，预览 ok 响应可带可选 `glCheck`（#830、#837）。
+- **首屏入口 JS 预算**：D1056 把 S50 的绝对上限定为 154,600 B，D1058 / D1063 / D1075 等按项裁定 S51–S53 的增量（见“测量”）。
+- **迁移手册**不变（最新 schema 仍为 036）。
+
+### Fixed
+
+- **成本运行详情在 390 px 下横向溢出到 846 px**（分批法，#817 走查发现）：表格末列绝对定位的隐藏文字跑出滚动框；在 `costing-posting.css` 补上与计算器页相同的修正。
+- **成本过账“总账核对”在 Linux Chrome 的 390 px 下横向滚动**（#833，D1083）：核对表单元格左右内边距由 12 px 收窄为 8 px，文字仍只在词与词之间换行，不截断。
+- **贸易报表月份输入的偶发超时（FLAKE-19，D1071，[#820](https://github.com/lingshf/ai-native-erp/pull/820)）**：仅改测试支撑（月份改为确定性前向键入并验证），没有用户可见变化。
+
+### 已知限制
+
+- **Demo**：RC 阶段未跑；记录将在 `docs/demo/v0.37.0/run-through.md`，由证据 PR 补入。
+- **成本过账的“总账核对”只是提示**：不阻止过账、不改变指纹与运行记录；只读本期调整后的科目余额。
+- **FA-15..FA-20 都是单页计算器**：不读账簿、不生成凭证，没有账套级数据；多法人与多资产合并不在范围。
+- **✦ 解读都是只读的脚本演示**：演示 AI 的回答是脚本输出，不是模型；解读可能因数据变化返回 409，需重新预览或刷新。
+- **#821 没有在正文里记录首屏测量值**；见“测量”。
+- **沿用**：R3-CHROME-CLOSE-01（D998）、Trade* “公司不在已加载页”提示、MA-3 样例测试偏慢、storage-admin 1 GiB 上限未测更大账套。
+
+### 破坏性变化 / 升级影响（面向调用方与运维）
+
+本版**没有需要运维动作的变更**：无迁移、无依赖变化；0.x 阶段 minor 可含不兼容变更，下列影响仅面向调用方。
+
+- **`demo-textbook`**：路由枚举新增 `/debt-investment`、`/fvoci-debt`、`/fair-value-investment`、`/expected-credit-loss`、`/bond-payable`、`/fixed-asset-depreciation`，目录由 29 行增至 35 行；按旧枚举严格解析或假定固定 29 项的调用方须更新。
+- **`ai-interpret`**：请求联合类型新增 10 个成员（见上），既有请求不会失效；对请求联合做穷尽匹配的调用方须补上新成员。
+- **`costing-postings` HTTP 资源**：请求按 `sourceType` 判别（`jobCosting` / `processCosting` / `activityCosting`），预览 ok 响应可带可选 `glCheck`；新增凭证来源模块值 `PROCCOST`、`ABCCOST`；确认请求带 `glCheck` 返回 400。
+- **包导出**：`@erp/core` 新增 12 个 `exports` 子路径：`./contracts/debt-investment`、`./contracts/debt-investment-schema`、`./contracts/fvoci-debt`、`./contracts/fvoci-debt-schema`、`./contracts/fair-value-investment`、`./contracts/fair-value-investment-schema`、`./contracts/expected-credit-loss`、`./contracts/expected-credit-loss-schema`、`./contracts/bond-payable`、`./contracts/bond-payable-schema`、`./contracts/fixed-asset-depreciation`、`./contracts/fixed-asset-depreciation-schema`。
+
+### 测量（取自各 PR 正文，RC 没有重新测量；不同 base 的数字不可相加）
+
+- **测量对象**：首屏入口 JS，masked gzip-9；方法：CI `Bundle measure`（`bundle-measure`）对比各 PR 的 base 与 head。
+- 到 REFAC-47 之前：v0.36.0 的 154,418 B → #803 +88 B → #805 +14 B → #809 +77 B → #810 +20 B（到 154,617 B）。
+- #815（REFAC-47）：154,617 → 150,864 B（−3,753 B）。
+- 之后：#816 +108 B（到 150,972 B）→ #823 +124 B（151,096 B）→ #827 +106 B（151,202 B）→ #828、#830 各 ±0 → #835 +111 B（到 151,313 B）→ #836、#837 各 ±0（各自 base 上的实测；#817 在 150,972 B 上 ±0）。#821 的正文没有首屏测量值。
+- 链上最后的 151,313 B 是各 PR 数字串联的结果，**没有在 `7cf6eef3` 上重新测量**；D483 要求的版本差异测量如需则在日期 PR 前补一次。
+
 ## [0.36.0] - 2026-12-08
 
 > **状态：已发布。** annotated tag `v0.36.0`（tag 对象 `4f60af88b2d63142cbbfd79f06f6a43f92184e47`）→ `e352cc57c32d584593a9ee0b8281e0b52815fd5a`（D1022 ③ 情形乙；`gh api repos/lingshf/ai-native-erp/git/refs/tags/v0.36.0 --jq .object` 输出 `{"sha":"4f60af88b2d63142cbbfd79f06f6a43f92184e47","type":"tag"}`，`gh api repos/lingshf/ai-native-erp/git/tags/4f60af88b2d63142cbbfd79f06f6a43f92184e47 --jq .object.sha` 输出 `e352cc57c32d584593a9ee0b8281e0b52815fd5a`），[GitHub Release](https://github.com/lingshf/ai-native-erp/releases/tag/v0.36.0)，发布日期 2026-12-08。Demo 已跑：窗口 SHA `e352cc57c32d584593a9ee0b8281e0b52815fd5a`，第二次窗口 `failed=none`、74 张，见 [实跑记录](docs/demo/v0.36.0/run-through.md)（证据 PR [#818](https://github.com/lingshf/ai-native-erp/pull/818)，合并提交 `e59fe7e133f27c3f1c40c1d12a11ad3b08800365`，不在 tag 树内）。**披露：场景 36 的两张截图没有 ✦ 面板（一次性豁免，D1061 缺口 #808）。** 窗口之后合入 main 的 FAMA-33（#803）、GL-COST-02（#805）与 S51 以后的内容**不属于 v0.36.0**。
