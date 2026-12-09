@@ -1416,7 +1416,7 @@ async function askPreview(page, combo, preview) {
 }
 
 /** Shared by 43-45: the GL check regions and lines on screen, the answer quoting the figures and carrying no account code, one shot. */
-async function costingGlShot({ page, combo, tag }, { preview, regions, lines, answerFigure, name, label, minLines = 4 }) {
+async function costingGlShot({ page, combo, tag }, { preview, regions, lines, answerFigure, lineFigures, name, label, minLines = 4 }) {
   // Scroll once to the last region (earlier ones sit above it), then assert everything in that one viewport; nothing below scrolls again.
   const arrange = async () => {
     await revealBottom(page, regions[regions.length - 1]);
@@ -1428,6 +1428,9 @@ async function costingGlShot({ page, combo, tag }, { preview, regions, lines, an
       must((await region.locator("tbody tr").count()) >= 1, `${tag} ${label} GL check table has no rows`);
     }
     must((await lines.locator("tbody tr").count()) >= minLines, `${tag} ${label} preview lines are missing`);
+    await mustBeOnScreen(page, lines, `${tag} ${label} preview lines`);
+    const lineText = await lines.innerText();
+    for (const figure of lineFigures) must(lineText.includes(figure), `${tag} ${label} preview lines do not carry ${figure}`);
     if (withAnswer) await mustBeOnScreen(page, page.locator(".ai-interpret article.ai-result .ai-interpret-answer"), `${tag} ${label} interpretation answer`);
   };
   await arrange();
@@ -1452,7 +1455,7 @@ async function processCostingPreview({ page, combo, tag }) {
   const summary = preview.locator("table.costing-summary");
   const caption = await summary.locator("caption").innerText();
   must(caption.includes(combo.lang === "zh" ? "先进先出法" : "FIFO"), `${tag} process costing summary is not FIFO: ${caption}`);
-  await costingGlShot({ page, combo, tag }, { preview, regions: [glRegion(page, combo, L.glProcess)], lines, answerFigure: [plain("43680.00"), plain("10800.00")], name: "43-costing-process-gl-check", label: "GL-COST-02" });
+  await costingGlShot({ page, combo, tag }, { preview, regions: [glRegion(page, combo, L.glProcess)], lines, answerFigure: [plain("43680.00"), plain("10800.00")], lineFigures: ["43,680.00", "10,800.00"], name: "43-costing-process-gl-check", label: "GL-COST-02" });
 }
 
 // Scene 44 (GL-COST-03): activity costing, MA-7 sample, three cost pools; the cost pool account check table, the answer quotes 100,000.00. After the shot the run is posted and its journal must carry the source module ABCCOST.
@@ -1461,7 +1464,7 @@ async function activityCostingPostJournal({ page, combo, tag }) {
   const lines = preview.getByRole("table", { name: L.costLines[combo.lang], exact: true });
   const caption = await preview.locator("table.costing-summary caption").innerText();
   must(caption.includes(combo.lang === "zh" ? "作业成本法" : "activity-based costing"), `${tag} activity costing summary caption is wrong: ${caption}`);
-  await costingGlShot({ page, combo, tag }, { preview, regions: [glRegion(page, combo, L.glActivity)], lines, answerFigure: [plain("100000.00")], name: "44-costing-activity-gl-check", label: "GL-COST-03" });
+  await costingGlShot({ page, combo, tag }, { preview, regions: [glRegion(page, combo, L.glActivity)], lines, answerFigure: [plain("100000.00")], lineFigures: ["100,000.00"], name: "44-costing-activity-gl-check", label: "GL-COST-03" });
   await page.getByRole("button", { name: L.costPost[combo.lang], exact: true }).click();
   await page.waitForURL(/#\/costing-postings\/[0-9a-f-]{36}/u);
   const journals = page.locator('section[aria-labelledby="costing-journals"]');
@@ -1480,7 +1483,7 @@ async function jobCostingGlCheck({ page, combo, tag }) {
   const answerFigure = /少分配 ?(?<![\d.,])2,?000(?:\.00)? ?元|under-applied (?<![\d.,])2,?000(?:\.00)?(?!\d|[.,]\d) is debited/u;
   const regions = [glRegion(page, combo, L.glProcess), glRegion(page, combo, L.glTransfers)];
   must((await regions[1].locator("tbody tr").count()) === 3, `${tag} the transferred account check does not show 3 rows`);
-  await costingGlShot({ page, combo, tag }, { preview, regions, lines, answerFigure, name: "45-costing-job-gl-check", label: "MA-15 GL-COST-05", minLines: 3 });
+  await costingGlShot({ page, combo, tag }, { preview, regions, lines, answerFigure, lineFigures: ["2,000.00"], name: "45-costing-job-gl-check", label: "MA-15 GL-COST-05", minLines: 3 });
 }
 
 // ---- v0.37.0 scenes 46-48 (AI-23/24/25): the ✦ on the settlement preview, the adjustment preview and an account's ledger.

@@ -184,7 +184,28 @@ test("a first GL check table scrolled out of the final viewport fails scene 45",
   const { result, dir } = run({ ERP_FAKE_FIRSTGLOFF: "1", ERP_CAPTURE_SCENES: "jobCostingGlCheck" });
   try {
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /GL-COST-05 GL check|MA-15 GL-COST-05 GL check/u);
+    assert.match(result.stderr, /MA-15 GL-COST-05 GL check is (not|outside)|MA-15 GL-COST-05 GL check/u);
+    assert.doesNotMatch(result.stderr, /answer does not quote/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("preview lines scrolled out of the final viewport after the answer fail scene 45", () => {
+  const { result, dir } = run({ ERP_FAKE_LINESOFF: "1", ERP_CAPTURE_SCENES: "jobCostingGlCheck" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-15 GL-COST-05 preview lines/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a preview without the expected line figure fails scene 43", () => {
+  const { result, dir } = run({ ERP_FAKE_NOLINEFIGURE: "1", ERP_CAPTURE_SCENES: "processCostingPreview" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /preview lines do not carry 43,680\.00/u);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

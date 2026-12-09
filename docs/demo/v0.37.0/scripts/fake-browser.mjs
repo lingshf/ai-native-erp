@@ -28,7 +28,7 @@ const ANSWER = [
 ].join(" ");
 // The numbers scenes 02-20 look for in the page text are taken from the capture script itself, so the fake page always carries them.
 const scriptNumbers = [...readFileSync(new URL("./capture-v0.37.0.mjs", import.meta.url), "utf8").matchAll(/-?\d+(?:,\d{3})*\\?\.\d+/gu)].map((match) => match[0].replace("\\", ""));
-const FIGURES = `${scriptNumbers.map((n) => `${n} ${n}% \u2212${n}`).join(" ")} 19.54 % 59,000.00 252,500.00 182,500.00 少分配 Under-applied 2,000.00 38.00 50.00 ${seeded.stockAccount} 1,130.00 226.00`;
+const FIGURES = `${scriptNumbers.map((n) => `${n} ${n}% \u2212${n}`).join(" ")} 19.54 % 59,000.00 43,680.00 10,800.00 100,000.00 252,500.00 182,500.00 少分配 Under-applied 2,000.00 38.00 50.00 ${seeded.stockAccount} 1,130.00 226.00`;
 
 class Loc {
   constructor(page, desc) {
@@ -67,6 +67,7 @@ class Loc {
     this.page.log.push(`click ${this.desc}`);
     if (/role\(button,[^)]*(解读这张发票|Interpret this invoice)/u.test(this.desc)) this.page.panelOpen = true;
     if (/role\(button,(确认冲销|Confirm reversal)/u.test(this.desc)) this.page.reversed = true;
+    if (/role\(button,(生成演示解读|Run demo interpretation)/u.test(this.desc)) this.page.answered = true;
   }
   async scrollIntoViewIfNeeded() {}
   async fill(value) {
@@ -83,7 +84,8 @@ class Loc {
   }
   async boundingBox() {
     if (process.env.ERP_FAKE_NODIFF && /job-costing-difference/u.test(this.desc)) return null;
-    if (process.env.ERP_FAKE_FIRSTGLOFF && /(与总账核对：在产品|General ledger check: work in process)/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
+    if (process.env.ERP_FAKE_LINESOFF && this.page.answered && /凭证行|Journal lines/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
+    if (process.env.ERP_FAKE_FIRSTGLOFF && this.page.answered && /(与总账核对：在产品|General ledger check: work in process)/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
     if (process.env.ERP_FAKE_MA14LASTCLIP && /css\(thead th\)>last/u.test(this.desc)) return { x: 1439, y: 120, width: 200, height: 30 };
     if (process.env.ERP_FAKE_MA14CLIP && /css\(thead th\)>nth\(1\)/u.test(this.desc) && /ma14|MA-14|transfer|comparison|比较|对比/iu.test(this.desc)) return { x: 1439, y: 120, width: 200, height: 30 };
     return { x: 300, y: 120, width: 1000, height: 400 };
@@ -119,6 +121,7 @@ class Loc {
   }
   async innerText() {
     const d = this.desc;
+    if (process.env.ERP_FAKE_NOLINEFIGURE && /role\(table,(凭证行|Journal lines)/u.test(d)) return "no figures";
     if (/ai-interpret-answer/u.test(d) && process.env.ERP_FAKE_BADFIGURE) return "少分配 102000.00 元 102000.00 is under-applied";
     if (/ai-interpret-answer/u.test(d) && /#\/ledger/u.test(this.page.lastGoto ?? "")) return process.env.ERP_FAKE_LEDGERALL ? LEDGER_ANSWER.replace(/前 3 行/u, "前 5 行").replace(/first 3 rows/u, "first 5 rows") : LEDGER_ANSWER;
     if (/ai-interpret-answer/u.test(d) && /trade-(settlements|adjustments)/u.test(this.page.lastGoto ?? "")) return "演示解读：应收 1,130.00 元。 Demo reading: 1,130.00 receivable.";
