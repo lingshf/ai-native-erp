@@ -1417,25 +1417,32 @@ async function askPreview(page, combo, preview) {
 
 /** Shared by 43-45: the GL check regions and lines on screen, the answer quoting the figures and carrying no account code, one shot. */
 async function costingGlShot({ page, combo, tag }, { preview, regions, lines, answerFigure, name, label, minLines = 4 }) {
-  const shown = async () => {
+  // Scroll once to the last region (earlier ones sit above it), then assert everything in that one viewport; nothing below scrolls again.
+  const arrange = async () => {
+    await revealBottom(page, regions[regions.length - 1]);
+    await page.waitForTimeout(200);
+  };
+  const shown = async (withAnswer) => {
     for (const region of regions) {
-      await revealBottom(page, region);
       await mustBeOnScreen(page, region, `${tag} ${label} GL check`);
       must((await region.locator("tbody tr").count()) >= 1, `${tag} ${label} GL check table has no rows`);
     }
     must((await lines.locator("tbody tr").count()) >= minLines, `${tag} ${label} preview lines are missing`);
+    if (withAnswer) await mustBeOnScreen(page, page.locator(".ai-interpret article.ai-result .ai-interpret-answer"), `${tag} ${label} interpretation answer`);
   };
-  await shown();
+  await arrange();
+  await shown(false);
   await askPreview(page, combo, preview);
+  await arrange();
   const quoted = async () => {
-    await shown();
+    await shown(true);
     const now = await answerText(page);
     for (const pattern of [answerFigure].flat()) must(pattern.test(now), `${tag} ${label} answer does not quote the figure: ${now} (${pattern})`);
     for (const code of [...Object.values(COST_ACCOUNTS), ...Object.values(PROCESS_ACCOUNTS)]) must(!now.includes(code), `${tag} ${label} answer carries the account code ${code}`);
   };
   await quoted();
   log.push({ step: `${tag} ${label} answer`, answer: await answerText(page) });
-  await shoot(page, combo, `${name}-${tag}`, { check: quoted });
+  await shoot(page, combo, `${name}-${tag}`, { keepScroll: true, check: quoted });
 }
 
 // Scene 43 (GL-COST-02): process costing, FIFO, MA-8 sample; the GL check table for work in process; the answer quotes 43,680.00 and 10,800.00 unformatted.

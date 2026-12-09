@@ -1,6 +1,6 @@
 // D1036 ① gate 1: runs capture-v0.37.0.mjs against fake-browser.mjs (no browser, no server, no account), cwd = repo root.
 //   node --test docs/demo/v0.37.0/scripts/capture.selftest.mjs   (not collected by Vitest)
-// It walks all 48 scenes in both languages (96 shots, plus the A4 scrolled shot of scene 28 in English), with no scene filter.
+// It walks all 48 scenes in both languages (96 base shots; the fake records 98 because it overflows scene 28 in both languages and so takes one scrolled shot each; the real count is for gate 2), with no scene filter.
 // The fake answers from the locator chain, so this does not verify a selector against the real page (gate 2 does).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -175,6 +175,16 @@ test("a job costing preview with fewer than three transferred-account rows fails
   try {
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /the transferred account check does not show 3 rows/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a first GL check table scrolled out of the final viewport fails scene 45", () => {
+  const { result, dir } = run({ ERP_FAKE_FIRSTGLOFF: "1", ERP_CAPTURE_SCENES: "jobCostingGlCheck" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /GL-COST-05 GL check|MA-15 GL-COST-05 GL check/u);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
