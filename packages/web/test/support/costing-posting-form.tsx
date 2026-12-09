@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { expect } from "vitest";
 import { App } from "../../src/App.tsx";
 import { costingText } from "../../src/costing-posting/costing-labels.ts";
 import { type Language, preferenceStorageKey } from "../../src/ui/index.ts";
@@ -38,8 +39,11 @@ export async function openForm(source: Source, previews: unknown[], options: Opt
   fireEvent.click(await screen.findByRole("radio", { name: t(`costing.sourceType.${source}`) }));
   if (source === "processCosting")
     fireEvent.click(screen.getByRole("radio", { name: t("costing.method.fifo") }));
+  // [Preview] stays disabled until the inputs block reports its inputs; a click before that is lost.
   const ask = async () => {
-    fireEvent.click(screen.getByRole("button", { name: t("costing.preview") }));
+    const preview = screen.getByRole("button", { name: t("costing.preview") });
+    await waitFor(() => expect((preview as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(preview);
     await screen.findByRole("heading", { name: t("costing.block.preview") });
   };
   return { t, ask, post: () => screen.getByRole("button", { name: t("costing.post") }) };
