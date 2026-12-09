@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 // Same import order as JobCosting: the preload lists match, which keeps the first screen within
 // its budget.
@@ -8,6 +9,7 @@ import { CompanyPage } from "./company-page.tsx";
 import { VariableCostingInputsCard } from "./variable-costing-inputs.tsx";
 import { type VariableCostingText, variableCostingText } from "./variable-costing-labels.ts";
 import { VariableCostingResult } from "./variable-costing-result.tsx";
+import { isDisabledOpener, useOpenerFollowsBusy } from "./use-opener-follows-busy.ts";
 import { useVariableCosting, type VariableCostingState } from "./use-variable-costing.ts";
 import "./variable-costing.css";
 
@@ -55,23 +57,8 @@ type ExplainProps = {
  * Pressing it records the inputs so the page can say when the results have moved on (D1090).
  */
 function ExplainButton({ company, state, preferences, t }: ExplainProps) {
-  const { language, teaching } = preferences;
   if (state.result)
-    return (
-      <span className="variable-costing-explain" onClickCapture={state.markExplained}>
-        <InterpretButton
-          key={`${company} ${state.key}`}
-          target={{
-            company,
-            month: thisMonth(),
-            scope: { kind: "variableCosting", inputs: { ...state.inputs } },
-          }}
-          teaching={teaching}
-          language={language}
-          label={t("variableCosting.explain")}
-        />
-      </span>
-    );
+    return <ReadyExplain company={company} state={state} preferences={preferences} t={t} />;
   return (
     <>
       <button
@@ -87,6 +74,35 @@ function ExplainButton({ company, state, preferences, t }: ExplainProps) {
         {t("variableCosting.explainBlocked")}
       </span>
     </>
+  );
+}
+
+/** The enabled ✦; disabled while the panel's answer is pending (task state table: 解读中). */
+function ReadyExplain({ company, state, preferences, t }: ExplainProps) {
+  const { language, teaching } = preferences;
+  const wrapper = useRef<HTMLSpanElement>(null);
+  useOpenerFollowsBusy(wrapper);
+  return (
+    <span
+      ref={wrapper}
+      className="variable-costing-explain"
+      onClickCapture={(event) => {
+        if (isDisabledOpener(event.target)) event.stopPropagation();
+        else state.markExplained();
+      }}
+    >
+      <InterpretButton
+        key={`${company} ${state.key}`}
+        target={{
+          company,
+          month: thisMonth(),
+          scope: { kind: "variableCosting", inputs: { ...state.inputs } },
+        }}
+        teaching={teaching}
+        language={language}
+        label={t("variableCosting.explain")}
+      />
+    </span>
   );
 }
 

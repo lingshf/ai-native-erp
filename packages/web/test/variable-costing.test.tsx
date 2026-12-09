@@ -107,8 +107,9 @@ describe("variable costing page: results (FAMA-39)", () => {
     const page = screen.getByText(en["variableCosting.privacy"]).textContent ?? "";
     fireEvent.click(explain(en));
     const { summary: told, detail } = interpretLabels.en.scopes.variableCosting;
-    expect(await screen.findByText(told)).toBeTruthy();
-    expect(screen.getByText(detail)).toBeTruthy();
+    const send = await screen.findByRole("button", { name: `✦ ${interpretLabels.en.demoSend}` });
+    expect(screen.getByText(told)).toBeTruthy();
+    expect(screen.getByText(`${detail} ${interpretLabels.en.demoScope}`)).toBeTruthy();
     for (const shared of [
       "the nine inputs you typed",
       "No company name, ledger balances, journals, register data or sample id",
@@ -116,9 +117,7 @@ describe("variable costing page: results (FAMA-39)", () => {
       expect(page).toContain(shared);
       expect(`${told} ${detail}`).toContain(shared);
     }
-    fireEvent.click(
-      await screen.findByRole("button", { name: `✦ ${interpretLabels.en.demoSend}` }),
-    );
+    fireEvent.click(send);
     await vi.waitFor(() => expect(bodies(fetcher, "/api/v1/ai/interpret")).toHaveLength(1));
     const [sent] = bodies(fetcher, "/api/v1/ai/interpret") as [{ month: string }];
     expect(sent).toEqual({
@@ -182,19 +181,28 @@ describe("variable costing page: state transitions (FAMA-39)", () => {
     );
   });
 
-  it("interpreting: the send button is disabled while the answer is pending", async () => {
+  it("interpreting: the page's ✦ and the send button are disabled until the answer arrives", async () => {
     const fetcher = await open();
-    const answered = fetcher.getMockImplementation();
+    const answered = fetcher.getMockImplementation() as typeof fetch;
+    let answer: (response: Response) => void = () => undefined;
     fetcher.mockImplementation((path, init) =>
       String(path) === "/api/v1/ai/interpret"
-        ? new Promise<Response>(() => undefined)
-        : (answered as typeof fetch)(path, init),
+        ? new Promise<Response>((resolve) => {
+            answer = (response) => resolve(response);
+          })
+        : answered(path, init),
     );
     fireEvent.click(explain(zh));
     const send = await sendButton();
     fireEvent.click(send);
     await vi.waitFor(() => expect(panel()?.getAttribute("aria-busy")).toBe("true"));
     expect(send.disabled).toBe(true);
+    await vi.waitFor(() => expect(explain(zh).disabled).toBe(true));
+    fireEvent.click(explain(zh));
+    expect(panel()).not.toBeNull();
+    answer(await answered("/api/v1/ai/interpret", { method: "POST", body: "{}" }));
+    await vi.waitFor(() => expect(panel()?.getAttribute("aria-busy")).toBeNull());
+    await vi.waitFor(() => expect(explain(zh).disabled).toBe(false));
   });
 
   it("input changed after ✦: the old answer is cleared and the page asks to explain again", async () => {
