@@ -1126,3 +1126,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1094 | 无 | | |
 | D1095 | 表 | 补充 D1090 ⑤：字段规则复用优先于复制 | [design/tasks/FAMA-39-variable-costing.md:151](tasks/FAMA-39-variable-costing.md) |
 | D1096 | 表 | AI-26 预算修订（补充 D1092 ⑤）：会计事件路由放宽到 ≤ +1,160 B，chunk、面板、首屏与其余预算… | [design/tasks/AI-26-business-event-interpret.md:114](tasks/AI-26-business-event-interpret.md) |
+| D1097 | 无 | | |
+| D1098 | 表 | 补充 D1094：第二轮评审要求成功重发后清除“结果已更新”、失败保留（页面侧，靠共用面板已有的提交冒泡与 FOCUS-… | [design/tasks/FAMA-40-units-of-production.md:118](tasks/FAMA-40-units-of-production.md) |
