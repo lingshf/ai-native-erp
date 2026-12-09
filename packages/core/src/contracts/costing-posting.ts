@@ -13,8 +13,7 @@ import type { ProcessCostingInputs, ProcessCostingIssue } from "./process-costin
 // GL-COST-01 (D1049): cost postings — a costing run posted to the general ledger as one journal.
 // GL-COST-02 (D1057) adds process costing (MA-8) as a second source type with four roles;
 // GL-COST-03 (D1060) adds activity costing (MA-7), whose types are costing-posting-activity.ts.
-// Types and fixed lists only, so the page bundles no schema; the wire schema is
-// costing-posting-schema.ts.
+// Types and fixed lists only, so the page bundles no schema (see costing-posting-schema.ts).
 
 /** §2: the six journal line roles, in the journal's fixed order. */
 export const costingRoles = [
@@ -133,9 +132,8 @@ export interface CostingPostingPreview {
   readonly figures: JobCostingFigures;
   readonly lines: readonly CostingPreviewLine[];
   readonly fingerprint: string;
-  /** The run already recorded for this company, source type, batch number and period. */
+  /** The run already recorded for this batch and period; GL-COST-05 `glCheck` only without it. */
   readonly existing?: { readonly runId: string; readonly sameCommand: boolean };
-  /** GL-COST-05 (D1087): only on a preview without `existing`. */
   readonly glCheck?: JobGlCheck;
 }
 /** GL-COST-02 §5: the process costing summary, display strings; the rounding is signed. */
