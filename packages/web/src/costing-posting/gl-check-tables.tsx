@@ -81,19 +81,15 @@ function CheckTable({
   );
 }
 
-/** The notes under the work in process table; job costing (GL-COST-05 §2) words them its own way. */
-export type WipReasonKeys = { opening: CostingKey; otherEntries: CostingKey };
-const processReasons: WipReasonKeys = {
-  opening: "costing.glCheck.openingReason",
-  otherEntries: "costing.glCheck.otherEntries",
-};
-
-/** Work in process: the ledger against the costing figures, at the opening and after posting. */
+/**
+ * Work in process: the ledger against the costing figures, at the opening and after posting.
+ * Job costing (GL-COST-05 §2, `job`) words the two notes its own way.
+ */
 export function ProcessGlCheckTable({
   check,
-  reasonKeys = processReasons,
+  job = false,
   ...shown
-}: GlCheckShown & { check: ProcessGlCheck; reasonKeys?: WipReasonKeys }) {
+}: GlCheckShown & { check: ProcessGlCheck; job?: boolean }) {
   const { t } = shown;
   const signed = (value: string) => signedText(value, shown);
   const difference = (value: string) =>
@@ -104,8 +100,10 @@ export function ProcessGlCheckTable({
   };
   const { opening, afterPosting } = check;
   const reasons = [
-    !isZero(opening.difference) && t(reasonKeys.opening),
-    afterPosting.difference !== opening.difference && t(reasonKeys.otherEntries),
+    !isZero(opening.difference) &&
+      t(job ? "costing.glCheck.jobOpeningReason" : "costing.glCheck.openingReason"),
+    afterPosting.difference !== opening.difference &&
+      t(job ? "costing.glCheck.jobOtherEntries" : "costing.glCheck.otherEntries"),
   ].filter((reason): reason is string => Boolean(reason));
   const heads = ["item", "ledger", "costing", "difference"] as const;
   return (
@@ -121,13 +119,13 @@ export function ProcessGlCheckTable({
 
 /** The caption, third column and notes of an account table; job costing (GL-COST-05) has its own. */
 export type AccountTableWords = {
-  caption: CostingKey;
-  allocated: CostingKey;
+  caption: "activity" | "transfers";
+  allocated: "allocated" | "transferred";
   reasons: (accounts: readonly ActivityGlCheckPool[]) => CostingKey[];
 };
 const poolWords: AccountTableWords = {
-  caption: "costing.glCheck.activity",
-  allocated: "costing.glCheck.allocated",
+  caption: "activity",
+  allocated: "allocated",
   reasons: (pools) =>
     pools.some((pool) => !isZero(pool.remaining)) ? ["costing.glCheck.poolReason"] : [],
 };
@@ -148,16 +146,11 @@ export function ActivityGlCheckTable({
     signedText(pool.allocated, shown, true),
     remaining(pool.remaining),
   ]);
-  const heads: CostingKey[] = [
-    "costing.glCheck.account",
-    "costing.glCheck.monthBalance",
-    words.allocated,
-    "costing.glCheck.remaining",
-  ];
+  const heads = ["account", "monthBalance", words.allocated, "remaining"] as const;
   return (
     <CheckTable
-      caption={t(words.caption)}
-      heads={heads.map((head) => t(head))}
+      caption={t(`costing.glCheck.${words.caption}`)}
+      heads={heads.map((head) => t(`costing.glCheck.${head}`))}
       rows={rows}
       reasons={words.reasons(check.pools).map((key) => t(key))}
       {...shown}
