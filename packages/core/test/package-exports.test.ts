@@ -76,6 +76,8 @@ const domainContracts = [
   "bond-payable-schema",
   "fixed-asset-depreciation",
   "fixed-asset-depreciation-schema",
+  "variable-costing",
+  "variable-costing-schema",
   "costing-posting",
   "costing-posting-schema",
   "insights",

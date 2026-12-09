@@ -69,6 +69,7 @@ import { expectedCreditLossScope } from "./expected-credit-loss.ts";
 import { bondPayableScope } from "./bond-payable.ts";
 import { tradeActionScope } from "./trade-action.ts";
 import { fixedAssetDepreciationScope } from "./fixed-asset-depreciation.ts";
+import { variableCostingScope } from "./variable-costing.ts";
 import { ledgerAccountScope } from "./ledger-account.ts";
 import { businessEventScope } from "./business-event.ts";
 
@@ -221,6 +222,7 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   bondPayable: bondPayableScope,
   tradeAction: tradeActionScope,
   fixedAssetDepreciation: fixedAssetDepreciationScope,
+  variableCosting: variableCostingScope,
   ledgerAccount: ledgerAccountScope,
   businessEvent: businessEventScope,
 };

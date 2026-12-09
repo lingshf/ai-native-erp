@@ -24,6 +24,7 @@ import { tradeSettlementInterpretLabels } from "./interpret-labels-trade-settlem
 import { expectedCreditLossInterpretLabels } from "./interpret-labels-expected-credit-loss.ts";
 import { bondPayableInterpretLabels } from "./interpret-labels-bond-payable.ts";
 import { fixedAssetDepreciationInterpretLabels } from "./interpret-labels-fixed-asset-depreciation.ts";
+import { variableCostingInterpretLabels } from "./interpret-labels-variable-costing.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -53,6 +54,7 @@ export const calculatorInterpretLabels = {
     expectedCreditLoss: expectedCreditLossInterpretLabels.zh,
     bondPayable: bondPayableInterpretLabels.zh,
     fixedAssetDepreciation: fixedAssetDepreciationInterpretLabels.zh,
+    variableCosting: variableCostingInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -81,6 +83,7 @@ export const calculatorInterpretLabels = {
     expectedCreditLoss: expectedCreditLossInterpretLabels.en,
     bondPayable: bondPayableInterpretLabels.en,
     fixedAssetDepreciation: fixedAssetDepreciationInterpretLabels.en,
+    variableCosting: variableCostingInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

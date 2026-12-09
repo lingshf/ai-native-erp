@@ -111,3 +111,4 @@ export * from "./fair-value-investment.ts";
 export * from "./expected-credit-loss.ts";
 export * from "./bond-payable.ts";
 export * from "./fixed-asset-depreciation.ts";
+export * from "./variable-costing.ts";

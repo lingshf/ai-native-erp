@@ -32,6 +32,7 @@ import { expectedCreditLossInputSchema } from "./expected-credit-loss-schema.ts"
 import { bondPayableInputSchema } from "./bond-payable-schema.ts";
 import { tradeActionCommandSchema, tradeActionConfirmSchema } from "./trade-documents.ts";
 import { fixedAssetDepreciationInputSchema } from "./fixed-asset-depreciation-schema.ts";
+import { variableCostingInputSchema } from "./variable-costing-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import { dimensionCodeSchema, dimensionValueCodeSchema } from "./dimensions.ts";
 
@@ -100,6 +101,7 @@ const ledgerAccountScopeSchema = z
 // FAMA-37 (D1077) swaps `bondPayable`.
 // AI-24 (D1079) holds `tradeAction` to the adjustment preview's own command and fingerprint.
 // FAMA-38 (D1086) swaps `fixedAssetDepreciation`.
+// FAMA-39 (D1090) swaps `variableCosting`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 const strictScopes = [
@@ -166,6 +168,7 @@ const strictScopes = [
     kind: z.literal("fixedAssetDepreciation"),
     inputs: fixedAssetDepreciationInputSchema,
   }),
+  z.strictObject({ kind: z.literal("variableCosting"), inputs: variableCostingInputSchema }),
   ledgerAccountScopeSchema,
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(

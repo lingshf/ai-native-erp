@@ -40,6 +40,7 @@ import { demoTradeSettlement } from "./demo-ai-trade-settlement.ts";
 import { demoExpectedCreditLoss } from "./demo-ai-expected-credit-loss.ts";
 import { demoBondPayable } from "./demo-ai-bond-payable.ts";
 import { demoFixedAssetDepreciation } from "./demo-ai-fixed-asset-depreciation.ts";
+import { demoVariableCosting } from "./demo-ai-variable-costing.ts";
 import { demoTradeAction } from "./demo-ai-trade-action.ts";
 import { demoLedgerAccount } from "./demo-ai-ledger-account.ts";
 import { demoBusinessEvent } from "./demo-ai-business-event.ts";
@@ -128,6 +129,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "expectedCreditLoss") return demoExpectedCreditLoss(context);
   if (context.scope === "bondPayable") return demoBondPayable(context);
   if (context.scope === "fixedAssetDepreciation") return demoFixedAssetDepreciation(context);
+  if (context.scope === "variableCosting") return demoVariableCosting(context);
   if (context.scope === "tradeAction") return demoTradeAction(context);
   if (context.scope === "ledgerAccount") return demoLedgerAccount(context);
   if (context.scope === "businessEvent") return demoBusinessEvent(context);

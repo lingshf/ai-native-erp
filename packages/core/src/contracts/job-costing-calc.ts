@@ -1,5 +1,6 @@
 import { roundedUnits } from "./exact-decimal.ts";
 import type { JobCostingInputs, JobCostingJobInputs, JobStatus } from "./job-costing.ts";
+import { hundredths } from "./job-costing-field-rule.ts";
 
 // FAMA-29 (D1031): MA-15's exact layer. Amounts are whole cents and hours whole hundredths of an
 // hour, all BigInt. The predetermined rate stays an exact fraction; each job's applied overhead is
@@ -15,14 +16,6 @@ const gcd = (a: bigint, b: bigint): bigint => (b === 0n ? a : gcd(b, a % b));
 function ratio(n: bigint, d: bigint): Ratio {
   const common = gcd(n < 0n ? -n : n, d);
   return { n: n / common, d: d / common };
-}
-
-/** A well-formed amount of at most two places as whole hundredths, keeping its sign. */
-export function hundredths(value: string): bigint {
-  const negative = value.startsWith("-");
-  const [integer = "0", fraction = ""] = (negative ? value.slice(1) : value).split(".");
-  const size = BigInt(integer + fraction.padEnd(2, "0"));
-  return negative ? -size : size;
 }
 
 export type OverheadEffect = "under" | "over" | "zero";
