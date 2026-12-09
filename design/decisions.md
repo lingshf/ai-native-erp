@@ -1113,8 +1113,12 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1081 | 表 | GL-COST-04 AC8 打包预算专项例外（只适用本任务，不作通则）：<br>① `CostingPostings`… | [design/tasks/S54.md:103](tasks/S54.md) |
 | D1082 | 表 | 更正 D1079 与 AI-24 §3 说明文本中的外币汇率措辞：<br>① 预付 / 预收的本位币金额按记账日的汇率折… | [design/tasks/S54.md:104](tasks/S54.md) |
 | D1083 | 表 | GL-COST-04 专项（不作通则）：为修复 390 px 英文“项目”列单词被逐字母断行，`CostingPosti`… | [design/tasks/S54.md:105](tasks/S54.md) |
-| D1084 | 表 | 任务书中“手工走一遍”类证据（例如 AI-24 AC10）的含义：<br>① 由独立 QA 本人在真实 Windows … | [design/tasks/S54.md:106](tasks/S54.md)；[design/tasks/S55.md:88](tasks/S55.md) |
-| D1085 | 表 | S55 范围、顺序与人员：<br>① 三项三线：甲 FAMA-38（FA-20 固定资产折旧方法计算器，`/fixed-`… | [design/tasks/S55.md:105](tasks/S55.md) |
+| D1084 | 表 | 任务书中“手工走一遍”类证据（例如 AI-24 AC10）的含义：<br>① 由独立 QA 本人在真实 Windows … | [design/tasks/S54.md:106](tasks/S54.md)；[design/tasks/S55.md:88](tasks/S55.md)；[design/tasks/S56.md:97](tasks/S56.md) |
+| D1085 | 表 | S55 范围、顺序与人员：<br>① 三项三线：甲 FAMA-38（FA-20 固定资产折旧方法计算器，`/fixed-`… | [design/tasks/S55.md:105](tasks/S55.md)；[design/tasks/S55.md:141](tasks/S55.md) |
 | D1086 | 表 | FAMA-38 / FA-20 设计：<br>① 新页面 `/fixed-asset-depreciation`、样例 … | [design/tasks/FAMA-38-fixed-asset-depreciation.md:237](tasks/FAMA-38-fixed-asset-depreciation.md) |
 | D1087 | 表 | GL-COST-05 设计：<br>⓪ 前置：`9107bd5` main Full 的 390 px 横向溢出由 TL… | [design/tasks/GL-COST-05-job-costing-gl-check.md:155](tasks/GL-COST-05-job-costing-gl-check.md) |
 | D1088 | 表 | AI-25 设计：<br>① 新解读范围 `ledgerAccount`，请求必带 `watermark` 与 `acc`… | [design/tasks/AI-25-ledger-interpret.md:128](tasks/AI-25-ledger-interpret.md) |
+| D1089 | 表 | S56 范围、顺序与人员：<br>① 三项三线：甲 FAMA-39（MA-16 变动成本法与完全成本法，`/manage`… | [design/tasks/S56.md:118](tasks/S56.md) |
+| D1090 | 表 | FAMA-39 / MA-16 设计：<br>① 新页面 `/management/variable-costing`、… | [design/tasks/FAMA-39-variable-costing.md:150](tasks/FAMA-39-variable-costing.md) |
+| D1091 | 表 | FAMA-40 设计：<br>① FA-20 页 `method` 加 `unitsOfProduction`，不加样例… | [design/tasks/FAMA-40-units-of-production.md:116](tasks/FAMA-40-units-of-production.md) |
+| D1092 | 表 | AI-26 设计：<br>① 新范围 `businessEvent`，请求只带 `eventId` | [design/tasks/AI-26-business-event-interpret.md:113](tasks/AI-26-business-event-interpret.md) |
