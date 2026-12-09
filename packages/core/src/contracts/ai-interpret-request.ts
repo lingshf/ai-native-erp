@@ -31,6 +31,7 @@ import { fairValueInvestmentInputSchema } from "./fair-value-investment-schema.t
 import { expectedCreditLossInputSchema } from "./expected-credit-loss-schema.ts";
 import { bondPayableInputSchema } from "./bond-payable-schema.ts";
 import { tradeActionCommandSchema, tradeActionConfirmSchema } from "./trade-documents.ts";
+import { fixedAssetDepreciationInputSchema } from "./fixed-asset-depreciation-schema.ts";
 
 const tradeInvoiceListScopeSchema = z
   .strictObject({
@@ -82,6 +83,7 @@ const tradeOrderListScopeSchema = z
 // FAMA-36 (D1070) swaps `expectedCreditLoss`.
 // FAMA-37 (D1077) swaps `bondPayable`.
 // AI-24 (D1079) holds `tradeAction` to the adjustment preview's own command and fingerprint.
+// FAMA-38 (D1086) swaps `fixedAssetDepreciation`.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -141,6 +143,10 @@ const strictScopes = [
     kind: z.literal("tradeAction"),
     command: tradeActionCommandSchema,
     fingerprint: tradeActionConfirmSchema.shape.fingerprint,
+  }),
+  z.strictObject({
+    kind: z.literal("fixedAssetDepreciation"),
+    inputs: fixedAssetDepreciationInputSchema,
   }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(

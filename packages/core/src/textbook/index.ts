@@ -205,3 +205,15 @@ export {
   fa19Smallest,
 } from "./fa19-bond-payable-limits.ts";
 export { fa19Figures } from "./figures-fa19.ts";
+export type * from "./fixed-asset-depreciation-types.ts";
+export {
+  fa20FixedAssetDepreciation,
+  fa20Inputs,
+  fa20With,
+} from "./fa20-fixed-asset-depreciation.ts";
+export {
+  fa20Contrasts,
+  fa20ResidualAtCost,
+  fa20Widest,
+} from "./fa20-fixed-asset-depreciation-contrasts.ts";
+export { fa20Figures } from "./figures-fa20.ts";

@@ -172,6 +172,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     command: z.record(z.string(), z.unknown()),
     fingerprint: z.string().max(64),
   }),
+  // FAMA-38 (D1086): four strings; the server swaps in its own schema.
+  z.strictObject({
+    kind: z.literal("fixedAssetDepreciation"),
+    inputs: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,
