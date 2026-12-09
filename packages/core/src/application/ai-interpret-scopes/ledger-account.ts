@@ -111,6 +111,8 @@ export const ledgerAccountInstructions = [
   "Interpret one account's ledger for the month in `context`, in plain text only.",
   "Say the opening and closing balances first, then the debit and credit totals and `total`, the",
   "number of rows. Amounts are decimal strings in `context.currency`.",
+  "Each balance is signed as opening + debits - credits whatever the account's category, so a",
+  "negative balance is a credit balance: never flip the sign or the formula by category.",
   "`excerpt` is only the first rows of the month (at most 3): never infer a pattern for the whole",
   "month from it, and never say every, all or only about the rows. When `excerpt` is empty, say",
   "there are no rows and describe none. When `filtered` is true the figures cover one dimension",

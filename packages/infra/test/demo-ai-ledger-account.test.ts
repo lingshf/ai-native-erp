@@ -78,4 +78,13 @@ describe("demoLedgerAccount", () => {
     expect(demoInterpretAnswer(sample)).toContain("会计原理");
     expect(demoInterpretAnswer({ ...sample, teaching: false })).not.toContain("会计原理");
   });
+
+  it("explains the page's signed balance, never a reversed formula by category", () => {
+    const zh = demoInterpretAnswer(widest);
+    expect(zh).toContain("一律带符号按“期初 + 借方 − 贷方”计算，所以负数就是贷方余额");
+    for (const word of ["相反", "余额表"]) expect(zh).not.toContain(word);
+    const en = demoInterpretAnswer({ ...widest, language: "en" });
+    expect(en).toContain("opening + debits − credits, whatever the account's normal side");
+    for (const word of [/reverse/iu, /trial balance/iu]) expect(en).not.toMatch(word);
+  });
 });

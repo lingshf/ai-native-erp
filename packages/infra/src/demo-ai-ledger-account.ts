@@ -71,12 +71,12 @@ export function demoLedgerAccount(context: LedgerAccountContext): Script {
     zh: {
       text: zhText(context),
       principles:
-        "会计原理：明细账按日期逐笔记录一个科目的借贷发生额；期初余额加借方、减贷方（贷方余额科目相反）得到期末余额，它应与科目余额表上这个科目的期末余额一致。",
+        "会计原理：明细账按日期逐笔记录一个科目的借贷发生额。本页的余额不分科目方向，一律带符号按“期初 + 借方 − 贷方”计算，所以负数就是贷方余额（收入、负债、权益类科目通常为负）。",
     },
     en: {
       text: enText(context),
       principles:
-        "Accounting principles: a ledger account lists one account's debits and credits by date; the opening balance plus the month's debits less its credits (the reverse for a credit-balance account) gives the closing balance, which should agree with the trial balance.",
+        "Accounting principles: a ledger account lists one account's debits and credits by date. This page signs each balance the same way, opening + debits − credits, whatever the account's normal side, so a negative balance is a credit balance (usual for revenue, liability and equity accounts).",
     },
   };
 }
