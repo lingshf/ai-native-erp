@@ -6,9 +6,9 @@
 
 ## [Unreleased]
 
-## [0.36.0] - 待定（发布日期在日期 PR 填写）
+## [0.36.0] - 2026-12-08
 
-> **状态：发布候选（RC），尚未打 tag、尚未发布。** Demo 未跑，窗口 SHA 定为 `e352cc57c32d584593a9ee0b8281e0b52815fd5a`（TL 2026-12-08 指定）；tag 目标按惯例取窗口 SHA（D1022 ③），待窗口通过、日期 PR 合并并经 TL 授权后确定。
+> **状态：已发布。** annotated tag `v0.36.0`（tag 对象 `4f60af88b2d63142cbbfd79f06f6a43f92184e47`）→ `e352cc57c32d584593a9ee0b8281e0b52815fd5a`（D1022 ③ 情形乙；`gh api repos/lingshf/ai-native-erp/git/refs/tags/v0.36.0 --jq .object` 输出 `{"sha":"4f60af88b2d63142cbbfd79f06f6a43f92184e47","type":"tag"}`，`gh api repos/lingshf/ai-native-erp/git/tags/4f60af88b2d63142cbbfd79f06f6a43f92184e47 --jq .object.sha` 输出 `e352cc57c32d584593a9ee0b8281e0b52815fd5a`），[GitHub Release](https://github.com/lingshf/ai-native-erp/releases/tag/v0.36.0)，发布日期 2026-12-08。Demo 已跑：窗口 SHA `e352cc57c32d584593a9ee0b8281e0b52815fd5a`，第二次窗口 `failed=none`、74 张，见 [实跑记录](docs/demo/v0.36.0/run-through.md)（证据 PR [#818](https://github.com/lingshf/ai-native-erp/pull/818)，合并提交 `e59fe7e133f27c3f1c40c1d12a11ad3b08800365`，不在 tag 树内）。**披露：场景 36 的两张截图没有 ✦ 面板（一次性豁免，D1061 缺口 #808）。** 窗口之后合入 main 的 FAMA-33（#803）、GL-COST-02（#805）与 S51 以后的内容**不属于 v0.36.0**。
 >
 > **版本号**：minor（0.35.0 → 0.36.0）：Sprint S49 的三个产品项：FAMA-31 合并抵销（FA-13）、FAMA-32 租赁负债（FA-14）、GL-COST-01 成本结转过账。FAMA-30（FA-12）已在 v0.35.0 发布，本版只补它的 Demo（D1045）。**FAMA-33（FA-15）不在本版**，它属于 S50（D1054）。
 >
@@ -38,7 +38,7 @@
 
 ### 已知限制
 
-- **Demo**：RC 阶段未跑；窗口结果记录在 `docs/demo/v0.36.0/run-through.md`，由证据 PR 补入。FA-12（v0.35.0 未演示，D1045）在本版 Demo 补演示。
+- **Demo**：正式窗口 `failed=none`、74 张（第一次窗口因外部进程计数中止，不作证据）；记录见 `docs/demo/v0.36.0/run-through.md`。FA-12（v0.35.0 未演示，D1045）在本版 Demo 补演示。场景 36 的两张截图一次性豁免 ✦ 面板（D1061 缺口）。
 - **成本结转过账只覆盖分批法**：来源类型目前只有 `jobCosting`；六个科目须互不相同且不能是控制科目或备抵科目；所选科目的维度规则若会追加平衡行，预览与过账都拒绝。
 - **FA-13、FA-14 都是单页计算器**：不读多法人账簿，不生成凭证；多法人合并不在范围。
 - **FAMA-33（FA-15 债权投资，摊余成本）不在本版**（D1054，S50）。
