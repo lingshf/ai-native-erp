@@ -1116,5 +1116,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1084 | 表 | 任务书中“手工走一遍”类证据（例如 AI-24 AC10）的含义：<br>① 由独立 QA 本人在真实 Windows … | [design/tasks/S54.md:106](tasks/S54.md)；[design/tasks/S55.md:88](tasks/S55.md) |
 | D1085 | 表 | S55 范围、顺序与人员：<br>① 三项三线：甲 FAMA-38（FA-20 固定资产折旧方法计算器，`/fixed-`… | [design/tasks/S55.md:105](tasks/S55.md) |
 | D1086 | 表 | FAMA-38 / FA-20 设计：<br>① 新页面 `/fixed-asset-depreciation`、样例 … | [design/tasks/FAMA-38-fixed-asset-depreciation.md:235](tasks/FAMA-38-fixed-asset-depreciation.md) |
-| D1087 | 表 | GL-COST-05 设计：<br>⓪ 前置：乙线先以小 PR FIX-GLCHECK-390 修复 `9107bd5`… | [design/tasks/GL-COST-05-job-costing-gl-check.md:154](tasks/GL-COST-05-job-costing-gl-check.md) |
-| D1088 | 表 | AI-25 设计：<br>① 新解读范围 `ledgerAccount`，请求必带 `watermark` 与 `acc`… | [design/tasks/AI-25-ledger-interpret.md:119](tasks/AI-25-ledger-interpret.md) |
+| D1087 | 表 | GL-COST-05 设计：<br>⓪ 前置：`9107bd5` main Full 的 390 px 横向溢出由 TL… | [design/tasks/GL-COST-05-job-costing-gl-check.md:155](tasks/GL-COST-05-job-costing-gl-check.md) |
+| D1088 | 表 | AI-25 设计：<br>① 新解读范围 `ledgerAccount`，请求必带 `watermark` 与 `acc`… | [design/tasks/AI-25-ledger-interpret.md:128](tasks/AI-25-ledger-interpret.md) |

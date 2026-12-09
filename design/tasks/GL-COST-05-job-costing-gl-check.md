@@ -24,12 +24,11 @@ GL-COST-04（D1078）让分步法与作业成本法的过账预览显示总账�
 
 ## 设计（D1087）
 
-### 0. 前置：修复 main Full 的 390 px 横向滚动
+### 0. 前置：等 #833 修复 main Full 的 390 px 横向滚动
 
-- **现象**：main `9107bd5` 的 Full（[48195439041](https://github.com/lingshf/ai-native-erp/actions/runs/48195439041)）browser shard 6 失败：`infra/test/http/costing-posting-activity-gui.slow.test.ts` 与 `costing-posting-process-gui.slow.test.ts` 的 “company B, en/green, teaching false” 用例，`expectGlCheckReadable`（`infra/test/support/costing-gl-check-gui.ts` 第 38 行）报核对表在 390 px 横向滚动；逐字母断行断言未报。
-- **做法**：乙线先开一个只修此问题的小 PR（编号 FIX-GLCHECK-390），合并后再开 GL-COST-05 的 PR。不放宽断言（不改 `expectGlCheckReadable`）；不删可见文字；优先用已有共享类。打包：首屏与其余路由 ±0；`CostingPostings` 路由与 chunk、`CostingPostings.css` 各 ≤ +64 B（独立于后面 GL-COST-05 的预算）。
-- **验收**：在该 PR 最终 head 上手动触发 Full（OPS-02 / D869：`gh workflow run full.yml -f ref=<head SHA>`），全绿；合并后 main 的 push Full 全绿。PR 贴两次运行链接与失败前后两条用例的 `scrolling` 数据。
-- 若 TL 在 S55 开始前已另派人修复，本节以该修复为准，乙线直接从 §1 开始。
+- **现象**：main `9107bd5` 的 Full（[48195439041](https://github.com/lingshf/ai-native-erp/actions/runs/48195439041)）browser shard 6 失败：`costing-posting-activity-gui.slow.test.ts` 与 `costing-posting-process-gui.slow.test.ts` 的 “company B, en/green, teaching false” 用例，`expectGlCheckReadable`（`infra/test/support/costing-gl-check-gui.ts` 第 38 行）报核对表在 390 px 横向溢出（activity 373/356 px，process 367/356 px）；逐字母断行断言通过。
+- **修复**：TL 已派 [#833](https://github.com/lingshf/ai-native-erp/pull/833)（按 D1083）。其在 head `159a1f2` 上的手动 Full [48197424878](https://github.com/lingshf/ai-native-erp/actions/runs/48197424878) 成功。本任务不另开修复 PR、不另设修复预算。
+- **前置条件**：GL-COST-05 的 PR 在 #833 合并且合并后 main 的 push Full 全绿之后开；分支基于该 main。
 
 ### 1. 核对内容
 
@@ -43,21 +42,20 @@ glCheck: {
 ```
 
 - `workInProcess` = `processGlCheck(rows, lines, accounts.workInProcess, { openingWip: "0.00", postedEndingWip: figures.workInProcess })`。分批法没有期初在产品的输入，所以成本计算一侧的期初恒为 0（教学样例 MA-15 的口径）；总账若有期初在产品，差额就显示出来。
-- `transfers` = `activityGlCheck(rows, lines, [accounts.rawMaterials, accounts.labour, accounts.overhead])`：按此顺序去重；表头“本次转出”对应 `allocated`。
+- `transfers` = `activityGlCheck(rows, lines, [accounts.rawMaterials, accounts.labour, accounts.overhead])`：恒为 3 行，顺序为原材料、直接人工、制造费用；表头“本次转出”对应 `allocated`。分批法的科目校验（`roleChecked` → `costingAccountIssues`）要求人工为贷方正常的负债类科目、制造费用为借方正常的资产或费用类科目，且三个科目代码不得重复（重复给 `account_duplicate`），所以有效预览里三者互不相同。
 - 余额读取：沿用一次 `reportBalances(company, period, "adjusted")`；`costing-posting-command.ts` 的条件改为 `const checked = !existing;`，不新增读取。
-- **带 `existing` 的预览**（同一命令已过账）：不带 `glCheck`，也不读余额（读取次数为 0，同 GL-COST-04）。
+- **带 `existing` 的预览**：不带 `glCheck`，也不读余额（读取次数为 0，同 GL-COST-04）。`existing.sameCommand` 为真（同一命令已过账）与为假（同期已有不同命令的过账，冲突）两种都如此。
 - `glCheck` 不进指纹、确认、运行记录与运行详情，也不进 AI 上下文（`costingPosting` 白名单不变）；不阻止过账。
 - 本项修订 GL-COST-01“分批法形状逐字节不变”的约定：**只**对预览 ok 分支多一个可选键；确认、运行记录与运行详情的形状不变。契约的分批法 ok 分支加 `glCheck: jobGlCheckSchema.optional()`。
 
 ### 2. 页面
 
 - `PreviewBody` 的分批法分支在 `JobCostingResult` 与 `PostingLines` 之间渲染核对表，只在预览是最新的（`fresh`）时显示，同 GL-COST-04。
-- 复用 `gl-check-tables.tsx` 的两张表与列顺序：在产品表（行：期初 / 过账后；列：总账 / 成本计算 / 差额），转出表（列：科目 / 本月余额 / 本次转出 / 过账后余额）。
-- 同一科目被多个角色共用时一行，行头列出全部角色名（例如“直接人工、制造费用”）。
+- 复用 `gl-check-tables.tsx` 的两张表与列顺序：在产品表（行：期初 / 过账后；列：总账 / 成本计算 / 差额），转出表（列：科目 / 本月余额 / 本次转出 / 过账后余额；恒为原材料、直接人工、制造费用三行）。
 - **差额说明**（不为 0 时以文字显示，不只靠颜色）：
   - 在产品期初差额 ≠ 0：“总账有期初在产品，分批计算没有：可能是上月未完工的批次，或其他来源的分录。”
   - 过账后差额 ≠ 期初差额：“本月该科目还有其他分录，净额不为 0。”
-  - 制造费用行过账后余额 ≠ 0：“录入的实际制造费用与总账归集的不同，或该科目被共用。”
+  - 制造费用行过账后余额 ≠ 0：“录入的实际制造费用与总账归集的不同，或该科目本月还有其他分录。”
   - 原材料行过账后余额 < 0：“本次领用超过总账余额。”
   - 直接人工行：不加说明。
 - 差额为 0 时在产品行显示“一致”；转出行过账后余额为 0 显示“过账后余额为 0”。
@@ -82,8 +80,9 @@ glCheck: {
 | 3 制造费用不符 | 同 1，制造费用借 1,200 | 同 1 | 同 1 | 制造费用 1,200 / 1,150 / 50；变体 1,100 → 1,100 / 1,150 / −50 |
 | 4 领用超额 | 同 1，原材料借 4,000 | 同 1 | 同 1 | 原材料 4,000 / 4,100 / −100，显示“超过总账余额” |
 | 5 本月其他分录 | 同 1，本月另有贷 在产品 300 | 0 / 0 / 0 | 800 / 1,100 / −300 | 同 1；显示“本月该科目还有其他分录” |
-| 6 共用科目 | 人工与制造费用共用一个科目，借 3,250 | 同 1 | 同 1 | 原材料同 1；共用科目一行 3,250 / 3,250 / 0，行头两个角色名 |
-| 7 已过账 | 同 1，同一命令已过账 | — | — | 不带 `glCheck`；余额读取次数为 0 |
+| 6 科目重复（拒绝） | 人工与制造费用填同一科目代码 | — | — | 预览返回 `{ status: "invalid", issues }`，含 `accounts.overhead` 的 `account_duplicate`（`costingAccountIssues`），无 `glCheck`；余额读取次数为 0；页面无核对表 |
+| 7 已过账 | 同 1，同一命令已过账（`existing.sameCommand` 为真） | — | — | 不带 `glCheck`；余额读取次数为 0 |
+| 7b 冲突 | 同 1，同期已有不同命令的过账（`existing.sameCommand` 为假） | — | — | 不带 `glCheck`；余额读取次数为 0 |
 
 ### 4. 状态转换
 
@@ -92,7 +91,9 @@ glCheck: {
 | 无预览 | 预览成功（无 `existing`） | 预览 | 显示 |
 | 预览 | 改任一输入 | 预览已过期 | 隐藏（同 GL-COST-04） |
 | 预览已过期 | 再次预览成功 | 预览 | 显示新的核对 |
-| 无预览 | 预览成功（有 `existing`） | 已过账提示 | 不显示 |
+| 无预览 | 预览成功，`existing.sameCommand` 为真 | 已过账提示 | 不显示，不读余额 |
+| 无预览 | 预览成功，`existing.sameCommand` 为假 | 冲突提示（既有逻辑） | 不显示，不读余额 |
+| 无预览 | 预览返回 `invalid`（如 `account_duplicate`） | 既有问题提示 | 不显示，不读余额 |
 | 预览 | 预览失败（4xx / 网络 / 5xx） | 既有逻辑 | 隐藏 |
 | 预览 | 确认成功 | 回执 | 不显示 |
 
@@ -105,12 +106,12 @@ glCheck: {
 
 | 编号 | 验收 | 证据类型 | 平台 | 来源 |
 | --- | --- | --- | --- | --- |
-| 1 | 用例 1–6 的每个数逐格断言（`workInProcess` 两行各三值；`transfers` 每行三值与顺序）；用例 6 只有两行转出 | 单元测试 | Linux CI | `core/test/application/costing-posting*.test.ts` |
-| 2 | 读取次数：无 `existing` 的分批法预览恰一次 `reportBalances(…, "adjusted")`；用例 7 为 0 次；分步法与作业成本法读取次数不变 | 单元测试 | Linux CI | 同 1 |
+| 1 | 用例 1–5 的每个数逐格断言（`workInProcess` 两行各三值；`transfers` 恰 3 行、顺序原材料 / 人工 / 制造费用、每行三值）；用例 6 为 `invalid` 且 issues 含 `accounts.overhead` 的 `account_duplicate`，无 `glCheck` | 单元测试 | Linux CI | `core/test/application/costing-posting*.test.ts` |
+| 2 | 读取次数：无 `existing` 的分批法预览恰一次 `reportBalances(…, "adjusted")`；用例 6、7、7b 为 0 次；分步法与作业成本法读取次数不变 | 单元测试 | Linux CI | 同 1 |
 | 3 | 契约：预览 ok 分支 `glCheck` 可选且严格；确认、运行记录、运行详情的 zod 模式与输出不变（既有快照或逐键断言不改）；指纹与不带 `glCheck` 时相同 | 单元 + HTTP | Linux CI | 同 1；`infra/test/http/costing-posting*.test.ts` |
 | 4 | AI：`costingPosting` 上下文白名单断言不改仍通过；序列化上下文不含 `glCheck` 的任何键 | HTTP 测试 | Linux CI | 既有 |
 | 5 | 端到端：场景测试用样例过账前预览，再过账，过账后明细账在产品科目余额等于预览的 `afterPosting.ledger`，三个转出科目余额等于各自 `remaining` | 场景测试 | Linux CI | `infra/test/scenarios/**` |
-| 6 | 页面：§4 状态转换表每行一个组件测试；用例 2、3、4、5 的差额说明文字各出现一次且仅在差额不为 0 时出现；共用科目行头列出两个角色名；只用键盘可达；中英、红绿主题；缺键测试 | 组件测试 | Linux CI | `web/test/costing-posting*.test.tsx` |
+| 6 | 页面：§4 状态转换表每行一个组件测试；用例 2、3、4、5 的差额说明文字各出现一次且仅在差额不为 0 时出现；转出表恰 3 行；只用键盘可达；中英、红绿主题；缺键测试 | 组件测试 | Linux CI | `web/test/costing-posting*.test.tsx` |
 | 6b | 390 px 可读性：分批法真实 Chrome 慢测（新文件或追加到既有成本过账 GUI 慢测）中英两种语言都调用 `expectGlCheckReadable`：核对表无横向滚动，且单元格内的词不被拆行 | 真实浏览器慢测 | Linux Full | `infra/test/http/costing-posting*-gui.slow.test.ts` |
 | 6c | 合并前在最终 PR head 上手动触发 Full（OPS-02 / D869）全绿，PR 贴运行链接 | CI 运行 | Linux Full | PR |
 | 7 | 打包：按下“预期 bundle 增长”；PR 贴最终 head 的 Linux CI 原始数据 | bundle-measure | Linux CI | PR |
@@ -151,4 +152,4 @@ glCheck: {
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1087 | GL-COST-05 设计：<br>⓪ 前置：乙线先以小 PR FIX-GLCHECK-390 修复 `9107bd5` main Full 的 390 px 横向滚动（不放宽断言、不删文字，路由 / chunk / CSS 各 ≤ +64 B，合并前 PR head 手动 Full 全绿）；<br>① 分批法预览（无 `existing`）加可选 `glCheck = { workInProcess, transfers }`：在产品复用 `processGlCheck`，成本计算期初恒为 0、过账后为未完工批次成本；转出复用 `activityGlCheck`，科目顺序为原材料、人工、制造费用并去重；<br>② 沿用一次 `reportBalances(…, "adjusted")`，带 `existing` 时不读；<br>③ `glCheck` 不进指纹、确认、运行记录与 AI 上下文，不阻止过账；只对预览 ok 分支修订 GL-COST-01 的“分批法形状不变”；<br>④ 页面复用 GL-COST-04 两张表，差额以文字说明原因；<br>⑤ 首屏 ±0，`CostingPostings` 路由与 chunk 各 ≤ +512 B，CSS ±0；D1081 / D1083 不延用 | 设计（PO 提议） | S55 D1085；D1076 ⑤；D1078 |
+| D1087 | GL-COST-05 设计：<br>⓪ 前置：`9107bd5` main Full 的 390 px 横向溢出由 TL 已派的 #833（D1083）修复；本 PR 在 #833 合并且 main push Full 全绿后开，不另设修复 PR 与预算；<br>① 分批法预览（无 `existing`）加可选 `glCheck = { workInProcess, transfers }`：在产品复用 `processGlCheck`，成本计算期初恒为 0、过账后为未完工批次成本；转出复用 `activityGlCheck`，恒为原材料、人工、制造费用 3 行（科目校验保证互不相同，重复为 `account_duplicate`）；<br>② 沿用一次 `reportBalances(…, "adjusted")`；带 `existing`（`sameCommand` 真或假）或科目校验失败时不读；<br>③ `glCheck` 不进指纹、确认、运行记录与 AI 上下文，不阻止过账；只对预览 ok 分支修订 GL-COST-01 的“分批法形状不变”；<br>④ 页面复用 GL-COST-04 两张表，差额以文字说明原因；<br>⑤ 首屏 ±0，`CostingPostings` 路由与 chunk 各 ≤ +512 B，CSS ±0；D1081 / D1083 不延用 | 设计（PO 提议） | S55 D1085；D1076 ⑤；D1078 |
