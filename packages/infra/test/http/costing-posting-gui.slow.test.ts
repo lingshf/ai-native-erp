@@ -15,6 +15,7 @@ import { label, type Language } from "../../../web/src/ui/index.ts";
 import { expectClear, expectFrameClear, expectNoOverflow } from "../support/ai-interpret-layout.ts";
 import { button, type Phase, runCase, type Theme } from "../support/business-events-gui.ts";
 import { costingAccounts, seedCostingTemplate } from "../support/costing-posting-ledger.ts";
+import { expectGlCheckReadable } from "../support/costing-gl-check-gui.ts";
 import { interpretRun, reversedQuote } from "../support/costing-run-gui.ts";
 import {
   demoSend,
@@ -109,6 +110,10 @@ async function fillAndPreview(page: Page, flow: Case) {
   expect(await lines.locator(".costing-difference").count()).toBe(notes);
   const origin = t("costing.line.origin");
   expect(await lines.getByRole("columnheader", { name: origin }).count()).toBe(notes);
+  // GL-COST-05 (D1087) AC6b: both check tables, three transfer rows, readable at 390 px.
+  const transfers = page.getByRole("table", { name: t("costing.glCheck.transfers"), exact: true });
+  expect(await transfers.locator("tbody tr").count()).toBe(3);
+  await expectGlCheckReadable(page, `job ${flow.language}`);
   await interpret(page, button(page, `✦ ${t("costing.explain")}`), flow, {
     scope: "costingPosting",
     quotes: ["2000.00", "102000.00"],

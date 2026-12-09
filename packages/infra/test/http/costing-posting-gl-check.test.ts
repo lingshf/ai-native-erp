@@ -135,7 +135,8 @@ describe("GL-COST-04 what the check leaves alone (AC3)", () => {
     expect(
       [process, activity, job].map((shown) => "fingerprint" in shown && shown.fingerprint),
     ).toEqual([BASELINE.process, BASELINE.activity, BASELINE.job]);
-    expect(Object.keys(job)).toEqual(["status", "figures", "lines", "fingerprint"]);
+    // GL-COST-05 (D1087): the job costing preview now carries the optional check too.
+    expect(Object.keys(job)).toEqual(["status", "figures", "lines", "fingerprint", "glCheck"]);
     await overApi(env, async (call) => {
       const http = costingHttp(call, "A");
       const glCheck = "glCheck" in process ? process.glCheck : undefined;

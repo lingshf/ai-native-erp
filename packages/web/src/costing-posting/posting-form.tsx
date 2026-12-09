@@ -18,6 +18,7 @@ import { ActivitySummary } from "./activity-summary.tsx";
 import type { PreviewOk, Refusal } from "./costing-api.ts";
 import type { CostingText } from "./costing-labels.ts";
 import { ActivityGlCheckTable, ProcessGlCheckTable } from "./gl-check-tables.tsx";
+import { JobGlCheckTables } from "./job-gl-check-tables.tsx";
 import { PostingLines, activityOrigin, jobOrigin, processOrigin } from "./posting-lines.tsx";
 import { ProcessSummary } from "./process-summary.tsx";
 import { type PostingForm, usePostingForm } from "./use-posting-form.ts";
@@ -76,6 +77,7 @@ function PreviewBody({
         language={language}
         t={jobCostingText(language)}
       />
+      {fresh && preview.glCheck && <JobGlCheckTables check={preview.glCheck} {...checked} />}
       <PostingLines
         lines={preview.lines}
         origin={jobOrigin({ figures: preview.figures, language, t })}

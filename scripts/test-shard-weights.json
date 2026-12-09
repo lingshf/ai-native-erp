@@ -614,5 +614,9 @@
   "packages/infra/test/http/ai-interpret-trade-action.test.ts": 3200,
   "packages/infra/test/http/ai-interpret-trade-action-context.test.ts": 11000,
   "packages/web/test/action-interpret.test.tsx": 5300,
-  "packages/infra/test/http/ai-interpret-trade-action-gui.slow.test.ts": 17600
+  "packages/infra/test/http/ai-interpret-trade-action-gui.slow.test.ts": 17600,
+  "packages/core/test/costing-posting-job-gl-check.test.ts": 100,
+  "packages/infra/test/application/costing-posting-job-gl-check-reads.test.ts": 2500,
+  "packages/infra/test/http/costing-posting-job-gl-check.test.ts": 15000,
+  "packages/web/test/costing-posting-job-gl-check.test.tsx": 5000
 }

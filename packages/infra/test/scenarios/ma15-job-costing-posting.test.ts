@@ -11,6 +11,8 @@ import {
   costingRequest,
   seedCostingTemplate,
 } from "../support/costing-posting-ledger.ts";
+import { postManualJournal } from "../support/costing-gl-check.ts";
+import { glCost05Request, seedGlCost05Month } from "../support/costing-job-gl-check.ts";
 import { overApi } from "../support/fx-worker-api.ts";
 import { useInventoryLedger } from "../support/inventory-ledger.ts";
 import { journalLines, netByAccount, trial } from "../support/costing-posting-scenario.ts";
@@ -68,6 +70,40 @@ describe("MA-15 job costing posted to the general ledger (AC3)", () => {
       const after = await detail();
       expect(after.lines).toEqual(before.lines);
       expect(after.reversalJournalId).toBe((reversed.body as CostingPostingReceipt).journalId);
+    });
+  });
+});
+
+// GL-COST-05 (D1087) AC5: §3's sample with last month's work in process and overhead that differs;
+// after posting, the ledger holds what the preview's check said it would.
+describe("MA-15 general ledger check after posting (GL-COST-05 AC5)", () => {
+  it("leaves work in process and each transfer account at the amounts the preview showed", async () => {
+    await seedGlCost05Month(env, "A", "lastMonthWip");
+    await postManualJournal(env, "A", "2026-11-06", {
+      debit: "5101",
+      credit: "1420",
+      amount: "50.00",
+    });
+    await overApi(env, async (call) => {
+      const http = costingHttp(call, "A");
+      const shown = await http.preview(glCost05Request());
+      const check = "glCheck" in shown ? shown.glCheck : undefined;
+      expect(check?.workInProcess.afterPosting.ledger).toBe("1500.00");
+      expect(check?.transfers.map((row) => row.remaining)).toEqual(["900.00", "0.00", "50.00"]);
+      expect((await http.post(glCost05Request())).status).toBe(201);
+      const november = await trial(call, "2026-11", "adjusted");
+      const balance = (code: string) =>
+        november.trial.rows.find((row) => row.code === code)?.normalBalance;
+      expect(balance(costingAccounts.workInProcess)).toBe(
+        minor(check?.workInProcess.afterPosting.ledger ?? "", 2),
+      );
+      // remaining is signed debit positive; the labour account is a liability, credit normal.
+      const creditNormal = new Set<string>([costingAccounts.labour]);
+      expect(check?.transfers.map((row) => balance(row.account))).toEqual(
+        check?.transfers.map((row) =>
+          creditNormal.has(row.account) ? 0 - minor(row.remaining, 2) : minor(row.remaining, 2),
+        ),
+      );
     });
   });
 });

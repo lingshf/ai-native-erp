@@ -156,6 +156,15 @@ export const costingEn = {
     "Other journals this month have a net movement on this account that is not 0.",
   "costing.glCheck.poolReason":
     "A cost pool keeps a balance after posting: the costs may be over- or under-allocated, or the account is shared with other uses.",
+  "costing.glCheck.transfers": "Transferred account check",
+  "costing.glCheck.transferred": "This transfer",
+  "costing.glCheck.jobOpeningReason":
+    "The general ledger has opening work in process that job costing does not: it may be last month's unfinished jobs, or entries from another source.",
+  "costing.glCheck.jobOtherEntries":
+    "This account has other entries this month, and their net is not 0.",
+  "costing.glCheck.overheadReason":
+    "The actual overhead entered differs from what the general ledger collected, or the account has other entries this month.",
+  "costing.glCheck.overdrawn": "This posting issues more than the general ledger balance.",
 } as const;
 
 export type CostingKey = keyof typeof costingEn;

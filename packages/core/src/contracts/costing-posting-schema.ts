@@ -16,6 +16,7 @@ import {
   day,
   existing,
   fingerprint,
+  jobGlCheck,
   keyed,
   previewLineOf,
   processGlCheck,
@@ -135,7 +136,14 @@ const processSource = z.literal("processCosting");
 
 /** Several `ok` branches, so a plain union: only the job costing one lacks `sourceType`. */
 export const costingPreviewResultSchema = z.union([
-  z.strictObject({ status: ok, figures, lines: z.array(previewLine), fingerprint, existing }),
+  z.strictObject({
+    status: ok,
+    figures,
+    lines: z.array(previewLine),
+    fingerprint,
+    existing,
+    glCheck: jobGlCheck,
+  }),
   z.strictObject({
     status: ok,
     sourceType: processSource,

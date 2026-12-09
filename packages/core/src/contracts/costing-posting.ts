@@ -6,7 +6,7 @@ import type {
   ActivityCostingRole,
   ActivityCostingRunDetail,
 } from "./costing-posting-activity.ts";
-import type { ProcessGlCheck } from "./costing-posting-gl-check.ts";
+import type { JobGlCheck, ProcessGlCheck } from "./costing-posting-gl-check.ts";
 import type { JobCostingFigures, JobCostingInputs, JobCostingIssue } from "./job-costing.ts";
 import type { ProcessCostingInputs, ProcessCostingIssue } from "./process-costing.ts";
 
@@ -135,6 +135,8 @@ export interface CostingPostingPreview {
   readonly fingerprint: string;
   /** The run already recorded for this company, source type, batch number and period. */
   readonly existing?: { readonly runId: string; readonly sameCommand: boolean };
+  /** GL-COST-05 (D1087): only on a preview without `existing`. */
+  readonly glCheck?: JobGlCheck;
 }
 /** GL-COST-02 §5: the process costing summary, display strings; the rounding is signed. */
 export interface ProcessPostingFigures {

@@ -146,6 +146,14 @@ export const costingZh = {
   "costing.glCheck.otherEntries": "本月该科目其他凭证的净发生额不为 0。",
   "costing.glCheck.poolReason":
     "成本库过账后仍有余额：可能是多分配或少分配，或该科目与其他用途共用。",
+  "costing.glCheck.transfers": "转出科目核对",
+  "costing.glCheck.transferred": "本次转出",
+  "costing.glCheck.jobOpeningReason":
+    "总账有期初在产品，分批计算没有：可能是上月未完工的批次，或其他来源的分录。",
+  "costing.glCheck.jobOtherEntries": "本月该科目还有其他分录，净额不为 0。",
+  "costing.glCheck.overheadReason":
+    "录入的实际制造费用与总账归集的不同，或该科目本月还有其他分录。",
+  "costing.glCheck.overdrawn": "本次领用超过总账余额。",
 } as const satisfies Record<CostingKey, string>;
 
 export type CostingText = PageText<CostingKey>;

@@ -1,12 +1,15 @@
 import { minorDecimal, type ReportRow } from "@erp/core/domain";
 import type {
   ActivityGlCheck,
+  CostingAccounts,
+  JobGlCheck,
   ProcessGlCheck,
   ProcessPostingFigures,
 } from "@erp/core/contracts/costing-posting";
 import { hundredths } from "@erp/core/contracts/job-costing";
 
 // GL-COST-04 §1 (D1078): the general ledger check of a process or activity costing preview,
+// and GL-COST-05 §1 (D1087) of a job costing one,
 // from the period's `adjusted` balances and the preview lines. Balances are signed minor units,
 // debit positive; an account without a balance row counts as zero. Totals are per account, never
 // per dimension.
@@ -65,5 +68,28 @@ export function activityGlCheck(
         remaining: signed(closing - allocated),
       };
     }),
+  };
+}
+
+type JobCheckAccounts = Pick<
+  CostingAccounts,
+  "workInProcess" | "rawMaterials" | "labour" | "overhead"
+>;
+
+/**
+ * Job costing has no opening work in process input, so its costing side opens at 0 and ends at the
+ * unfinished jobs' cost. The account check keeps the three transfers distinct (`account_duplicate`).
+ */
+export function jobGlCheck(
+  rows: readonly GlBalanceRow[],
+  lines: readonly GlLine[],
+  accounts: JobCheckAccounts,
+  unfinishedJobsCost: string,
+): JobGlCheck {
+  const wipFigures = { openingWip: "0.00", postedEndingWip: unfinishedJobsCost };
+  const transfers = [accounts.rawMaterials, accounts.labour, accounts.overhead];
+  return {
+    workInProcess: processGlCheck(rows, lines, accounts.workInProcess, wipFigures),
+    transfers: activityGlCheck(rows, lines, transfers).pools,
   };
 }

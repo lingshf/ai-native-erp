@@ -1,22 +1,22 @@
 import type { ActivityGlCheck, ProcessGlCheck } from "@erp/core/contracts/costing-posting";
 import { decimalText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
-import type { CostingText } from "./costing-labels.ts";
+import type { CostingKey, CostingText } from "./costing-labels.ts";
 
 // GL-COST-04 §3, §5 (D1078): the general ledger check under a process or activity costing
 // summary. A signed amount shows as "Dr" / "Cr" text, never by colour alone; the check only
 // explains and never changes whether the preview can be posted.
 
-type Shown = { teaching: boolean; language: Language; t: CostingText };
-const isZero = (value: string) => /^-?0\.00$/u.test(value);
+export type GlCheckShown = { teaching: boolean; language: Language; t: CostingText };
+export const isZero = (value: string) => /^-?0\.00$/u.test(value);
 
 /**
  * "Dr 12,000.00", "Cr 300.00" or "0.00". Amounts are debit positive, except `allocated`, which
  * §1 defines as the pool's credits less its debits (`creditPositive`).
  */
-function signedText(
+export function signedText(
   value: string,
-  { language, t }: Omit<Shown, "teaching">,
+  { language, t }: Omit<GlCheckShown, "teaching">,
   creditPositive = false,
 ) {
   if (isZero(value)) return decimalText("0.00", language);
@@ -26,14 +26,14 @@ function signedText(
   return t(credit ? "costing.glCheck.credit" : "costing.glCheck.debit", { amount });
 }
 
-function CheckTable({
+export function CheckTable({
   caption,
   heads,
   rows,
   reasons,
   teaching,
   t,
-}: Pick<Shown, "teaching" | "t"> & {
+}: Pick<GlCheckShown, "teaching" | "t"> & {
   caption: string;
   heads: readonly string[];
   rows: readonly (readonly string[])[];
@@ -77,8 +77,19 @@ function CheckTable({
   );
 }
 
+/** The notes under the work in process table; job costing (GL-COST-05 §2) words them its own way. */
+export type WipReasonKeys = { opening: CostingKey; otherEntries: CostingKey };
+const processReasons: WipReasonKeys = {
+  opening: "costing.glCheck.openingReason",
+  otherEntries: "costing.glCheck.otherEntries",
+};
+
 /** Work in process: the ledger against the costing figures, at the opening and after posting. */
-export function ProcessGlCheckTable({ check, ...shown }: Shown & { check: ProcessGlCheck }) {
+export function ProcessGlCheckTable({
+  check,
+  reasonKeys = processReasons,
+  ...shown
+}: GlCheckShown & { check: ProcessGlCheck; reasonKeys?: WipReasonKeys }) {
   const { t } = shown;
   const signed = (value: string) => signedText(value, shown);
   const difference = (value: string) =>
@@ -89,8 +100,8 @@ export function ProcessGlCheckTable({ check, ...shown }: Shown & { check: Proces
   };
   const { opening, afterPosting } = check;
   const reasons = [
-    !isZero(opening.difference) && t("costing.glCheck.openingReason"),
-    afterPosting.difference !== opening.difference && t("costing.glCheck.otherEntries"),
+    !isZero(opening.difference) && t(reasonKeys.opening),
+    afterPosting.difference !== opening.difference && t(reasonKeys.otherEntries),
   ].filter((reason): reason is string => Boolean(reason));
   const heads = ["item", "ledger", "costing", "difference"] as const;
   return (
@@ -105,7 +116,10 @@ export function ProcessGlCheckTable({ check, ...shown }: Shown & { check: Proces
 }
 
 /** Each distinct cost pool account: its balance before posting, this allocation and the rest. */
-export function ActivityGlCheckTable({ check, ...shown }: Shown & { check: ActivityGlCheck }) {
+export function ActivityGlCheckTable({
+  check,
+  ...shown
+}: GlCheckShown & { check: ActivityGlCheck }) {
   const { t } = shown;
   const signed = (value: string) => signedText(value, shown);
   const remaining = (value: string) =>
