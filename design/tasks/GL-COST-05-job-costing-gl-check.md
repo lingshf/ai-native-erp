@@ -24,11 +24,11 @@ GL-COST-04（D1078）让分步法与作业成本法的过账预览显示总账�
 
 ## 设计（D1087）
 
-### 0. 前置：等 #833 修复 main Full 的 390 px 横向滚动
+### 0. 前置：#833 修复 main Full 的 390 px 横向滚动（已满足）
 
 - **现象**：main `9107bd5` 的 Full（[48195439041](https://github.com/lingshf/ai-native-erp/actions/runs/48195439041)）browser shard 6 失败：`costing-posting-activity-gui.slow.test.ts` 与 `costing-posting-process-gui.slow.test.ts` 的 “company B, en/green, teaching false” 用例，`expectGlCheckReadable`（`infra/test/support/costing-gl-check-gui.ts` 第 38 行）报核对表在 390 px 横向溢出（activity 373/356 px，process 367/356 px）；逐字母断行断言通过。
 - **修复**：TL 已派 [#833](https://github.com/lingshf/ai-native-erp/pull/833)（按 D1083）。其在 head `159a1f2` 上的手动 Full [48197424878](https://github.com/lingshf/ai-native-erp/actions/runs/48197424878) 成功。本任务不另开修复 PR、不另设修复预算。
-- **前置条件**：GL-COST-05 的 PR 在 #833 合并且合并后 main 的 push Full 全绿之后开；分支基于该 main。
+- **前置条件（已满足）**：#833 已合并为 `da9b55d6fff3e5b4c5247798a79425d63cf9f491`，main push Full [48199397611](https://github.com/lingshf/ai-native-erp/actions/runs/48199397611) 全绿。GL-COST-05 的分支基于该提交或更新的 main。
 
 ### 1. 核对内容
 
@@ -152,4 +152,4 @@ glCheck: {
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1087 | GL-COST-05 设计：<br>⓪ 前置：`9107bd5` main Full 的 390 px 横向溢出由 TL 已派的 #833（D1083）修复；本 PR 在 #833 合并且 main push Full 全绿后开，不另设修复 PR 与预算；<br>① 分批法预览（无 `existing`）加可选 `glCheck = { workInProcess, transfers }`：在产品复用 `processGlCheck`，成本计算期初恒为 0、过账后为未完工批次成本；转出复用 `activityGlCheck`，恒为原材料、人工、制造费用 3 行（科目校验保证互不相同，重复为 `account_duplicate`）；<br>② 沿用一次 `reportBalances(…, "adjusted")`；带 `existing`（`sameCommand` 真或假）或科目校验失败时不读；<br>③ `glCheck` 不进指纹、确认、运行记录与 AI 上下文，不阻止过账；只对预览 ok 分支修订 GL-COST-01 的“分批法形状不变”；<br>④ 页面复用 GL-COST-04 两张表，差额以文字说明原因；<br>⑤ 首屏 ±0，`CostingPostings` 路由与 chunk 各 ≤ +512 B，CSS ±0；D1081 / D1083 不延用 | 设计（PO 提议） | S55 D1085；D1076 ⑤；D1078 |
+| D1087 | GL-COST-05 设计：<br>⓪ 前置：`9107bd5` main Full 的 390 px 横向溢出由 TL 派的 #833（D1083）修复，已合并为 `da9b55d6` 且 main push Full 全绿；本 PR 基于该 main，不另设修复 PR 与预算；<br>① 分批法预览（无 `existing`）加可选 `glCheck = { workInProcess, transfers }`：在产品复用 `processGlCheck`，成本计算期初恒为 0、过账后为未完工批次成本；转出复用 `activityGlCheck`，恒为原材料、人工、制造费用 3 行（科目校验保证互不相同，重复为 `account_duplicate`）；<br>② 沿用一次 `reportBalances(…, "adjusted")`；带 `existing`（`sameCommand` 真或假）或科目校验失败时不读；<br>③ `glCheck` 不进指纹、确认、运行记录与 AI 上下文，不阻止过账；只对预览 ok 分支修订 GL-COST-01 的“分批法形状不变”；<br>④ 页面复用 GL-COST-04 两张表，差额以文字说明原因；<br>⑤ 首屏 ±0，`CostingPostings` 路由与 chunk 各 ≤ +512 B，CSS ±0；D1081 / D1083 不延用 | 设计（PO 提议） | S55 D1085；D1076 ⑤；D1078 |
