@@ -3,13 +3,16 @@
 // of the §4 state table, [Post] unaffected, keyboard reachable, both languages and both themes.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { App } from "../src/App.tsx";
 import { costingEn } from "../src/costing-posting/costing-labels-en.ts";
 import { costingText, costingZh } from "../src/costing-posting/costing-labels.ts";
-import { type Language, preferenceStorageKey } from "../src/ui/index.ts";
-import { companiesOf, json, stubFetch } from "./support/ai-origin.ts";
+import {
+  type Source as FormSource,
+  openForm,
+  runId,
+  table,
+} from "./support/costing-posting-form.tsx";
 import {
   activityCheck,
   activityPreview,
@@ -18,12 +21,8 @@ import {
   processDiffers,
   processPreview,
 } from "./support/costing-gl-check-previews.ts";
-import { company } from "./trade-orders-fixtures.ts";
 
-const base = `/api/v1/companies/${company.code}/costing-postings`;
-const runId = "441b8535-bc92-4c66-b767-b1653d5054c9";
-type Source = "processCosting" | "activityCosting";
-type Options = { language?: Language; teaching?: boolean; theme?: "red" | "green" };
+type Source = Exclude<FormSource, "jobCosting">;
 
 afterEach(() => {
   cleanup();
@@ -31,37 +30,10 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-/** Opens a new posting; `previews` answer the preview calls in turn, the confirm returns `runId`. */
-async function openForm(source: Source, previews: unknown[], options: Options = {}) {
-  const { language = "zh", teaching = false, theme = "red" } = options;
-  window.localStorage.setItem(preferenceStorageKey, JSON.stringify({ language, theme, teaching }));
-  window.history.replaceState(null, "", "/#/costing-postings/new");
-  const replies = [...previews];
-  stubFetch((url) => {
-    const path = url.split("?")[0];
-    if (path === "/api/v1/ai/status") return json({ provider: "demo", modes: ["interpret"] });
-    if (path === `${base}/preview`) return json(replies.shift());
-    if (path === base) return json({ runId, journalId: "J-1" });
-    if (path === `${base}/${runId}`) return new Promise<Response>(() => {});
-    if (path?.endsWith("/accounts")) return json({ items: [], nextCursor: null });
-    return undefined;
-  }, companiesOf(company));
-  render(<App />);
-  const t = costingText(language);
-  fireEvent.click(await screen.findByRole("radio", { name: t(`costing.sourceType.${source}`) }));
-  if (source === "processCosting")
-    fireEvent.click(screen.getByRole("radio", { name: t("costing.method.fifo") }));
-  const ask = async () => {
-    fireEvent.click(screen.getByRole("button", { name: t("costing.preview") }));
-    await screen.findByRole("heading", { name: t("costing.block.preview") });
-  };
-  return { t, ask, post: () => screen.getByRole("button", { name: t("costing.post") }) };
-}
 const captionOf = (source: Source, t: ReturnType<typeof costingText>) =>
   source === "processCosting"
     ? t("costing.glCheck.process", { account: "1410" })
     : t("costing.glCheck.activity");
-const table = (name: string) => screen.queryByRole("table", { name });
 
 describe("process costing check (§3)", () => {
   it("shows Dr / Cr text, both reasons and Agrees only on the zero row, in Chinese", async () => {
@@ -176,7 +148,8 @@ describe("the §4 state table", () => {
 
 it("has every check text in both languages (missing-key test)", () => {
   const keys = Object.keys(costingEn).filter((key) => key.startsWith("costing.glCheck."));
-  expect(keys).toHaveLength(20);
+  // GL-COST-04's 20 keys and GL-COST-05's 6 (D1087).
+  expect(keys).toHaveLength(26);
   for (const key of keys) {
     expect(costingZh[key as keyof typeof costingZh].trim()).not.toBe("");
     expect(costingEn[key as keyof typeof costingEn].trim()).not.toBe("");

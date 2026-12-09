@@ -621,5 +621,9 @@
   "packages/web/test/fixed-asset-depreciation-keys.test.tsx": 8000,
   "packages/web/test/fixed-asset-depreciation.test.tsx": 8000,
   "packages/infra/test/http/ai-interpret-fa-s55-fixed-asset-depreciation.test.ts": 6000,
-  "packages/infra/test/scenarios/textbook/fa20-fixed-asset-depreciation.test.ts": 3
+  "packages/infra/test/scenarios/textbook/fa20-fixed-asset-depreciation.test.ts": 3,
+  "packages/core/test/costing-posting-job-gl-check.test.ts": 100,
+  "packages/infra/test/application/costing-posting-job-gl-check-reads.test.ts": 2500,
+  "packages/infra/test/http/costing-posting-job-gl-check.test.ts": 15000,
+  "packages/web/test/costing-posting-job-gl-check.test.tsx": 5000
 }

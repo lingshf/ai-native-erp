@@ -13,8 +13,9 @@ import { expectNoWritesTo, trackSqliteConnections } from "../support/company-db-
 import { useInventoryLedger } from "../support/inventory-ledger.ts";
 
 // GL-COST-04 AC5: a checkable preview reads the period's balances exactly once, inside its one
-// read; a preview with a run, an invalid one, job costing and a reversal preview never read them;
-// none of them writes.
+// read; a preview with a run, an invalid one and a reversal preview never read them; none of them
+// writes. GL-COST-05 (D1087) made job costing checkable: its reads are in
+// costing-posting-job-gl-check-reads.test.ts.
 const env = useInventoryLedger("erp-glcost04-reads", seedCostingTemplate);
 const steps = costingLedgerSteps(env);
 let tracking: { stop(): void } | undefined;
@@ -34,7 +35,7 @@ describe("GL-COST-04 balance reads (AC5)", () => {
     }
   });
 
-  it("never reads them with a run either way, when invalid, for job costing or a reversal", async () => {
+  it("never reads them with a run either way, when invalid, or for a reversal", async () => {
     const posted = [processRequest(), activityRequest(), costingRequest()];
     const runs: string[] = [];
     for (const request of posted) {
@@ -58,7 +59,6 @@ describe("GL-COST-04 balance reads (AC5)", () => {
     const outcomes = [
       ...existing.map((request, at) => [request, { existing: { sameCommand: at < 3 } }] as const),
       ...invalid.map((request) => [request, { status: "invalid" }] as const),
-      [costingRequest({ sourceRef: "JC-2026-12" }), { status: "ok" }] as const,
     ];
     for (const [request, outcome] of outcomes) {
       reset();

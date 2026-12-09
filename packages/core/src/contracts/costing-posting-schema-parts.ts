@@ -38,9 +38,12 @@ export const existing = z.strictObject({ runId, sameCommand: z.boolean() }).opti
 // GL-COST-04 §2 (D1078): the optional general ledger check; amounts signed, debit positive.
 const signed = shown;
 const checkRow = z.strictObject({ ledger: signed, costing: signed, difference: signed });
-export const processGlCheck = z
-  .strictObject({ account: accountCode, opening: checkRow, afterPosting: checkRow })
-  .optional();
+const wipCheck = z.strictObject({
+  account: accountCode,
+  opening: checkRow,
+  afterPosting: checkRow,
+});
+export const processGlCheck = wipCheck.optional();
 const glCheckPool = z.strictObject({
   account: accountCode,
   monthBalance: signed,
@@ -48,6 +51,10 @@ const glCheckPool = z.strictObject({
   remaining: signed,
 });
 export const activityGlCheck = z.strictObject({ pools: z.array(glCheckPool).max(20) }).optional();
+// GL-COST-05 §1 (D1087): job costing reuses both shapes; raw materials, labour and overhead.
+export const jobGlCheck = z
+  .strictObject({ workInProcess: wipCheck, transfers: z.array(glCheckPool).max(3) })
+  .optional();
 export const runSummary = z.strictObject({
   runId,
   sourceType: z.enum(costingSourceTypes),

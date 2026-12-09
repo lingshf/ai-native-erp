@@ -8,7 +8,12 @@ import type {
 } from "@erp/core/contracts/costing-posting";
 import type { PostingCommand } from "./costing-posting-command.ts";
 import type { CostingEvaluation } from "./costing-posting-evaluate.ts";
-import { activityGlCheck, type GlBalanceRow, processGlCheck } from "./costing-posting-gl-check.ts";
+import {
+  activityGlCheck,
+  type GlBalanceRow,
+  jobGlCheck,
+  processGlCheck,
+} from "./costing-posting-gl-check.ts";
 import {
   normalizedActivityInputs,
   normalizedCostingInputs,
@@ -17,7 +22,8 @@ import {
 import type { CostingPostingRunRow } from "./costing-posting-repository.ts";
 
 // GL-COST-02 §5–§6: what each source type answers and stores. The job costing shapes stay
-// byte-for-byte those of GL-COST-01; the process ones name their source type and method.
+// byte-for-byte those of GL-COST-01, except the optional preview `glCheck` (GL-COST-05, D1087);
+// the process ones name their source type and method.
 // GL-COST-03 §5: an activity line also names its activity, as the evaluated line does.
 
 interface PreviewRest {
@@ -35,8 +41,12 @@ export function previewOutcome(
   { lines, balances, ...rest }: PreviewRest,
 ): CostingPostingPreviewResult {
   if (evaluation.sourceType === "jobCosting") {
+    if (request.sourceType !== "jobCosting") throw new Error("evaluation of another source");
     const jobLines = lines as readonly CostingPreviewLine[];
-    return { status: "ok", figures: evaluation.figures, lines: jobLines, ...rest };
+    const { figures } = evaluation;
+    const glCheck =
+      balances && jobGlCheck(balances, jobLines, request.accounts, figures.workInProcess);
+    return { status: "ok", figures, lines: jobLines, ...rest, ...(glCheck ? { glCheck } : {}) };
   }
   if (evaluation.sourceType === "activityCosting") {
     const activityLines: ActivityPreviewLine[] = lines.map((line, index) => ({

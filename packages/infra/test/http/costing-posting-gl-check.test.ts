@@ -9,7 +9,7 @@ import {
   processRequest,
   seedCostingTemplate,
 } from "../support/costing-posting-ledger.ts";
-import { overApi } from "../support/fx-worker-api.ts";
+import { type Call, overApi } from "../support/fx-worker-api.ts";
 import { useInventoryLedger } from "../support/inventory-ledger.ts";
 
 // GL-COST-04 AC1–AC3: the general ledger check of process and activity costing previews over
@@ -45,13 +45,23 @@ const DETAIL_KEYS = {
   jobCosting: [...RUN_KEYS, "inputs", "accounts", "figures", "lines"],
 };
 
-async function preview(request: Parameters<ReturnType<typeof costingHttp>["preview"]>[0]) {
-  let shown: CostingPostingPreviewResult | undefined;
-  await overApi(env, async (call) => {
-    shown = await costingHttp(call, "A").preview(request);
-  });
+type Request = Parameters<ReturnType<typeof costingHttp>["preview"]>[0];
+type Shown = CostingPostingPreviewResult & { glCheck?: unknown };
+
+/** One preview over an API that is already running. */
+async function previewWith(call: Call, request: Request) {
+  const shown = await costingHttp(call, "A").preview(request);
   expect(costingPreviewResultSchema.safeParse(shown).success).toBe(true);
-  return shown as CostingPostingPreviewResult & { glCheck?: unknown };
+  return shown as Shown;
+}
+
+/** One preview over its own API, so manual journals can be posted between previews. */
+async function preview(request: Request) {
+  let shown: Shown | undefined;
+  await overApi(env, async (call) => {
+    shown = await previewWith(call, request);
+  });
+  return shown as Shown;
 }
 
 describe("GL-COST-04 process costing check (AC1)", () => {
@@ -128,15 +138,18 @@ describe("GL-COST-04 activity costing check (AC2)", () => {
 });
 
 describe("GL-COST-04 what the check leaves alone (AC3)", () => {
+  // One API for the whole case: each start opens a worker executor (about 1 s), and eight starts
+  // pushed this case past the 15 s test timeout on CI.
   it("keeps the fingerprints, and omits the check once a run exists either way", async () => {
-    const process = await preview(processRequest());
-    const activity = await preview(activityRequest());
-    const job = await preview(costingRequest());
-    expect(
-      [process, activity, job].map((shown) => "fingerprint" in shown && shown.fingerprint),
-    ).toEqual([BASELINE.process, BASELINE.activity, BASELINE.job]);
-    expect(Object.keys(job)).toEqual(["status", "figures", "lines", "fingerprint"]);
     await overApi(env, async (call) => {
+      const process = await previewWith(call, processRequest());
+      const activity = await previewWith(call, activityRequest());
+      const job = await previewWith(call, costingRequest());
+      expect(
+        [process, activity, job].map((shown) => "fingerprint" in shown && shown.fingerprint),
+      ).toEqual([BASELINE.process, BASELINE.activity, BASELINE.job]);
+      // GL-COST-05 (D1087): the job costing preview now carries the optional check too.
+      expect(Object.keys(job)).toEqual(["status", "figures", "lines", "fingerprint", "glCheck"]);
       const http = costingHttp(call, "A");
       const glCheck = "glCheck" in process ? process.glCheck : undefined;
       const sent = { ...processRequest(), fingerprint: BASELINE.process, glCheck };
@@ -150,19 +163,19 @@ describe("GL-COST-04 what the check leaves alone (AC3)", () => {
         const reversal = await http.previewReversal(runId, "2026-12-01");
         expect(Object.keys(reversal)).not.toContain("glCheck");
       }
+      const again = [
+        processRequest(),
+        processRequest({ method: "weightedAverage" }),
+        activityRequest(),
+        activityRequest({ accounts: { workInProcess: "1410", pools: ["5101", "5401", "5101"] } }),
+      ];
+      for (const request of again) {
+        const shown = await previewWith(call, request);
+        expect(shown).toMatchObject({
+          existing: { sameCommand: request === again[0] || request === again[2] },
+        });
+        expect(shown).not.toHaveProperty("glCheck");
+      }
     });
-    const again = [
-      processRequest(),
-      processRequest({ method: "weightedAverage" }),
-      activityRequest(),
-      activityRequest({ accounts: { workInProcess: "1410", pools: ["5101", "5401", "5101"] } }),
-    ];
-    for (const request of again) {
-      const shown = await preview(request);
-      expect(shown).toMatchObject({
-        existing: { sameCommand: request === again[0] || request === again[2] },
-      });
-      expect(shown).not.toHaveProperty("glCheck");
-    }
   });
 });
