@@ -70,9 +70,14 @@ function mark(row: DepreciationRow, { switchYear, cappedYear }: FixedAssetDeprec
   return undefined;
 }
 
-/** The selected method's schedule with its rule below it. */
-export function DetailTable({ result, language, t }: Figures) {
-  const method = t(`depreciation.method.${result.method}`);
+/** The selected yearly method's schedule with its rule below it. */
+export function DetailTable({
+  result,
+  selected,
+  language,
+  t,
+}: Figures & { selected: DepreciationMethod }) {
+  const method = t(`depreciation.method.${selected}`);
   return (
     <section className="depreciation-stack" aria-labelledby="depreciation-detail">
       <h4 id="depreciation-detail">{t("depreciation.section.detail", { method })}</h4>
@@ -90,7 +95,7 @@ export function DetailTable({ result, language, t }: Figures) {
             </tr>
           </thead>
           <tbody>
-            {result.schedules[result.method].map((row) => {
+            {result.schedules[selected].map((row) => {
               const marked = mark(row, result);
               return (
                 <tr key={row.year}>
@@ -108,24 +113,41 @@ export function DetailTable({ result, language, t }: Figures) {
             })}
           </tbody>
         </table>
-        <p className="depreciation-note">{t(`depreciation.rule.${result.method}`)}</p>
+        <p className="depreciation-note">{t(`depreciation.rule.${selected}`)}</p>
       </div>
     </section>
   );
 }
 
-/** Year 1's entry, previewed only; with year 1 at 0 a sentence instead of an empty table. */
-export function FirstYearEntry({ result, language, t }: Figures) {
+const entryText = {
+  yearly: {
+    section: "depreciation.section.entry",
+    none: "depreciation.noEntry",
+    table: "depreciation.entryTable",
+  },
+  units: {
+    section: "depreciation.section.periodEntry",
+    none: "depreciation.noPeriodEntry",
+    table: "depreciation.periodEntryTable",
+  },
+} as const;
+
+/**
+ * Year 1's entry (FAMA-40: the period's with units of production), previewed only; at 0 a
+ * sentence instead of an empty table.
+ */
+export function EntrySection({ result, language, t }: Figures) {
   const { entry } = result;
+  const text = entryText[result.method === "unitsOfProduction" ? "units" : "yearly"];
   return (
     <section className="depreciation-stack" aria-labelledby="depreciation-entry">
-      <h4 id="depreciation-entry">{t("depreciation.section.entry")}</h4>
+      <h4 id="depreciation-entry">{t(text.section)}</h4>
       {entry === null ? (
-        <p className="card depreciation-empty">{t("depreciation.noEntry")}</p>
+        <p className="card depreciation-empty">{t(text.none)}</p>
       ) : (
         <div className="card grid-wrap scroll-hint">
           <table className="grid depreciation-table">
-            <caption>{t("depreciation.entryTable")}</caption>
+            <caption>{t(text.table)}</caption>
             <thead>
               <tr>
                 <th scope="col">{t("depreciation.column.account")}</th>

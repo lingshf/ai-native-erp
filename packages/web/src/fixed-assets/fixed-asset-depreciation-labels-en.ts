@@ -69,6 +69,28 @@ export const fixedAssetDepreciationEn = {
   "depreciation.account.accumulatedDepreciation": "Accumulated depreciation",
   "depreciation.noEntry": "Year 1 depreciation is 0, so there is no entry.",
   "depreciation.previewOnly": "Preview only; nothing is posted.",
+  // FAMA-40 (D1091): units of production.
+  "depreciation.method.unitsOfProduction": "Units of production",
+  "depreciation.block.units": "Units (whole numbers)",
+  "depreciation.field.totalUnits": "Total units expected",
+  "depreciation.field.priorUnits": "Units in prior periods",
+  "depreciation.field.periodUnits": "Units this period",
+  "depreciation.issue.required": "Required.",
+  "depreciation.issue.aboveTotal": "Cannot exceed the total units.",
+  "depreciation.issue.aboveRemaining": "Cannot exceed the total less prior units.",
+  "depreciation.measure.period": "This period (units of production)",
+  "depreciation.section.units": "Units of production (this period)",
+  "depreciation.units.unitRateShown": "Rate per unit (shown only, not used)",
+  "depreciation.units.priorAccumulated": "Accumulated to the prior period",
+  "depreciation.units.periodDepreciation": "This period's depreciation",
+  "depreciation.units.accumulated": "Accumulated to this period",
+  "depreciation.units.carryingAmount": "Closing carrying amount",
+  "depreciation.units.remainingDepreciable": "Still to depreciate",
+  "depreciation.rule.unitsOfProduction":
+    "Running totals to the prior and to this period are each D × units reached / total units, rounded to the cent; this period is their difference, so periods with the same units may differ by 0.01.",
+  "depreciation.section.periodEntry": "This period's entry",
+  "depreciation.periodEntryTable": "This period's entry (not posted)",
+  "depreciation.noPeriodEntry": "This period's depreciation is 0, so there is no entry.",
 } as const;
 
 export type DepreciationKey = keyof typeof fixedAssetDepreciationEn;

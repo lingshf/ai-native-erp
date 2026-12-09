@@ -134,6 +134,45 @@ it("fixedAssetDepreciation rejects a sent result, a cross-field issue, extra or 
   expect(adapter.calls).toEqual([]);
 });
 
+// FAMA-40 (D1091) AC 4: units of production adds its three inputs and `unitsOfProduction` last,
+// with no excerpt; units sent with another method (core: `not_applicable`, case 6) are a 400.
+const byUnits = {
+  ...fa20.inputs,
+  cost: "300000.00",
+  residualValue: "15000.00",
+  method: "unitsOfProduction",
+  totalUnits: "500000",
+  priorUnits: "0",
+  periodUnits: "4000",
+};
+it("fixedAssetDepreciation by units sends the three units and the period's six figures", async () => {
+  const { target, adapter } = await start();
+  expect((await target.send("interpret", body(byUnits))).status).toBe(200);
+  const context = adapter.calls[0]?.context;
+  expect(context && "inputs" in context ? context.inputs : null).toStrictEqual(byUnits);
+  const result = shownResult(adapter.calls[0]);
+  expect(keys(result).slice(-2)).toEqual(["entry", "unitsOfProduction"]);
+  expect(result).toMatchObject({ method: "unitsOfProduction", scheduleExcerpt: [] });
+  expect(result && "unitsOfProduction" in result ? result.unitsOfProduction : null).toEqual({
+    unitRateShown: "0.5700",
+    priorAccumulated: "0.00",
+    periodDepreciation: "2280.00",
+    accumulated: "2280.00",
+    carryingAmount: "297720.00",
+    remainingDepreciable: "282720.00",
+  });
+});
+
+it("fixedAssetDepreciation refuses units with another method and missing units (400)", async () => {
+  const { target, adapter } = await start();
+  const yearly = await target.send("interpret", body({ ...byUnits, method: "straightLine" }));
+  expect(yearly.status).toBe(400);
+  const { periodUnits: _period, ...short } = byUnits;
+  const missing = await target.send("interpret", body(short));
+  expect(missing.status).toBe(400);
+  expect(adapter.calls).toEqual([]);
+});
+
 const MAX = "999999999.99";
 it.each([
   [
@@ -152,7 +191,7 @@ it.each([
   ["years 1 and 0", { usefulLifeYears: "1" }, { usefulLifeYears: "0" }],
   ["years 50 and 51", { usefulLifeYears: "50" }, { usefulLifeYears: "51" }],
   ["whole years", { usefulLifeYears: "5" }, { usefulLifeYears: "5.5" }],
-  ["method", { method: "sumOfYears" }, { method: "unitsOfProduction" }],
+  ["method", { method: "sumOfYears" }, { method: "unitsOfOutput" }],
 ])("fixedAssetDepreciation %s: N is accepted, N+1 is a 400 (D900)", async (_name, at, past) => {
   const { target, adapter } = await start();
   expect((await target.send("interpret", withField(at))).status).toBe(200);

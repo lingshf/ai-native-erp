@@ -61,7 +61,7 @@ const depreciationBounds: readonly (readonly [
     "usefulLifeYears",
     "invalid_integer",
   ],
-  ["method", { method: "sumOfYears" }, { method: "unitsOfProduction" }, "method", "invalid_method"],
+  ["method", { method: "sumOfYears" }, { method: "unitsOfOutput" }, "method", "invalid_method"],
   ["empty cost", { cost: "1.00", residualValue: "0.00" }, { cost: "" }, "cost", "invalid_decimal"],
 ];
 

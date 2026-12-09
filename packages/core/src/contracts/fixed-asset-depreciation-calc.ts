@@ -8,6 +8,9 @@ import { roundedUnits } from "./exact-decimal.ts";
 
 export const depreciationMethods = ["straightLine", "doubleDeclining", "sumOfYears"] as const;
 export type DepreciationMethod = (typeof depreciationMethods)[number];
+/** FAMA-40 (D1091): the page's choices, the three yearly schedules and units of production. */
+export const depreciationMethodChoices = [...depreciationMethods, "unitsOfProduction"] as const;
+export type DepreciationMethodChoice = (typeof depreciationMethodChoices)[number];
 
 /** One year of a schedule, in cents. */
 export interface ExactDepreciationRow {

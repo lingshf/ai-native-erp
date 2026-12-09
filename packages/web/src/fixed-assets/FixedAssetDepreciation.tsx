@@ -11,6 +11,7 @@ import {
   fixedAssetDepreciationText,
 } from "./fixed-asset-depreciation-labels.ts";
 import { FixedAssetDepreciationResult } from "./fixed-asset-depreciation-result.tsx";
+import { ComparisonTable } from "./fixed-asset-depreciation-tables.tsx";
 import {
   type FixedAssetDepreciationState,
   useFixedAssetDepreciation,
@@ -87,14 +88,17 @@ function ExplainButton({
         ✦ {t("depreciation.explain")}
       </button>
       <span id="depreciation-blocked" className="depreciation-note">
-        {t(state.issues.size > 0 ? "depreciation.fixFields" : "depreciation.incomplete")}{" "}
+        {t(state.hasProblems ? "depreciation.fixFields" : "depreciation.incomplete")}{" "}
         {t("depreciation.explainBlocked")}
       </span>
     </>
   );
 }
 
-/** D933 ② precedent: no Calculate button — the result follows the inputs. */
+/**
+ * D933 ② precedent: no Calculate button — the result follows the inputs. FAMA-40: while units of
+ * production waits for its units, the yearly comparison alone.
+ */
 function Workspace({ company, preferences }: { company: string; preferences: Preferences }) {
   const { language, teaching } = preferences;
   const t = fixedAssetDepreciationText(language);
@@ -107,13 +111,17 @@ function Workspace({ company, preferences }: { company: string; preferences: Pre
           <h3 id="depreciation-results">{t("depreciation.results")}</h3>
           <ExplainButton company={company} state={state} preferences={preferences} t={t} />
         </div>
-        {state.result && (
+        {state.result ? (
           <FixedAssetDepreciationResult
             result={state.result}
             language={language}
             teaching={teaching}
             t={t}
           />
+        ) : (
+          state.comparison && (
+            <ComparisonTable result={state.comparison} language={language} t={t} />
+          )
         )}
       </section>
     </>

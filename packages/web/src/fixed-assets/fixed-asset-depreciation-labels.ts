@@ -72,6 +72,28 @@ export const fixedAssetDepreciationZh = {
   "depreciation.account.accumulatedDepreciation": "累计折旧",
   "depreciation.noEntry": "第 1 年折旧为 0，没有分录。",
   "depreciation.previewOnly": "仅预览，不记账。",
+  // FAMA-40 (D1091): units of production.
+  "depreciation.method.unitsOfProduction": "工作量法",
+  "depreciation.block.units": "工作量（整数）",
+  "depreciation.field.totalUnits": "预计总工作量",
+  "depreciation.field.priorUnits": "以前各期累计工作量",
+  "depreciation.field.periodUnits": "本期工作量",
+  "depreciation.issue.required": "请填写。",
+  "depreciation.issue.aboveTotal": "不能超过预计总工作量。",
+  "depreciation.issue.aboveRemaining": "不能超过预计总工作量减以前各期累计工作量。",
+  "depreciation.measure.period": "本期折旧（工作量法）",
+  "depreciation.section.units": "工作量法（本期）",
+  "depreciation.units.unitRateShown": "单位工作量折旧额（仅显示，不参与计算）",
+  "depreciation.units.priorAccumulated": "截至上期累计折旧",
+  "depreciation.units.periodDepreciation": "本期折旧",
+  "depreciation.units.accumulated": "截至本期累计折旧",
+  "depreciation.units.carryingAmount": "期末账面净值",
+  "depreciation.units.remainingDepreciable": "剩余可折旧额",
+  "depreciation.rule.unitsOfProduction":
+    "截至上期与截至本期的累计折旧各按 D × 累计工作量 / 预计总工作量取整到分，本期折旧是两者之差；工作量相同的两期可能差 0.01。",
+  "depreciation.section.periodEntry": "本期分录",
+  "depreciation.periodEntryTable": "本期分录（不记账）",
+  "depreciation.noPeriodEntry": "本期折旧为 0，没有分录。",
 } as const satisfies Record<DepreciationKey, string>;
 
 export type DepreciationText = PageText<DepreciationKey>;
