@@ -132,6 +132,30 @@ export const costingEn = {
   "costing.error.pool_count_mismatch": "Choose one cost pool account for each activity.",
   "costing.error.activityInputs":
     "Some activity-based costing inputs need correcting; see each field.",
+  "costing.glCheck.process": "General ledger check: work in process {account}",
+  "costing.glCheck.activity": "Cost pool account check",
+  "costing.glCheck.teaching":
+    "Costing uses only the figures you entered; the general ledger records the journals actually posted. A difference of 0 only says the two nets are equal: it does not prove the opening balance came from the right place, nor that no other journal hit the account this month. When a difference is not 0, check each reason below.",
+  "costing.glCheck.item": "Item",
+  "costing.glCheck.ledger": "General ledger",
+  "costing.glCheck.costing": "Costing",
+  "costing.glCheck.difference": "Difference",
+  "costing.glCheck.opening": "Opening work in process",
+  "costing.glCheck.afterPosting": "Work in process after posting",
+  "costing.glCheck.account": "Account",
+  "costing.glCheck.monthBalance": "Balance before posting",
+  "costing.glCheck.allocated": "Allocated by this posting",
+  "costing.glCheck.remaining": "Balance after posting",
+  "costing.glCheck.debit": "Dr {amount}",
+  "costing.glCheck.credit": "Cr {amount}",
+  "costing.glCheck.agrees": "Agrees",
+  "costing.glCheck.netsToZero": "Nets to zero after posting",
+  "costing.glCheck.openingReason":
+    "Opening work in process differs from the general ledger: the opening may have been entered wrongly, last period may not have been posted, or the account has other sources.",
+  "costing.glCheck.otherEntries":
+    "Other journals this month have a net movement on this account that is not 0.",
+  "costing.glCheck.poolReason":
+    "A cost pool keeps a balance after posting: the costs may be over- or under-allocated, or the account is shared with other uses.",
 } as const;
 
 export type CostingKey = keyof typeof costingEn;

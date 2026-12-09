@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { activityRequest } from "../support/costing-posting-activity.ts";
 import { costingHttp, seedCostingTemplate } from "../support/costing-posting-ledger.ts";
 import { journalLines, netByAccount, trial } from "../support/costing-posting-scenario.ts";
+import { postManualJournal } from "../support/costing-gl-check.ts";
 import { overApi } from "../support/fx-worker-api.ts";
 import { useInventoryLedger } from "../support/inventory-ledger.ts";
 import { minor } from "../support/textbook-http.ts";
@@ -60,6 +61,35 @@ describe("MA-7 activity costing posted to the general ledger (AC7)", () => {
       const after = await detail();
       expect(after.lines).toEqual(before.lines);
       expect(after.reversalJournalId).toBe((reversed.body as CostingPostingReceipt).journalId);
+    });
+  });
+});
+
+describe("MA-7 cost pools after posting (GL-COST-04 AC4)", () => {
+  it("leaves each pool account at the remaining amount the preview showed", async () => {
+    const pools = ["5101", "5401", "5101"];
+    const request = activityRequest({ accounts: { workInProcess: "1410", pools } });
+    await postManualJournal(env, "A", "2026-11-10", {
+      debit: "5101",
+      credit: "2211",
+      amount: "80000.00",
+    });
+    await postManualJournal(env, "A", "2026-11-10", {
+      debit: "5401",
+      credit: "2211",
+      amount: "20200.00",
+    });
+    await overApi(env, async (call) => {
+      const http = costingHttp(call, "A");
+      const shown = await http.preview(request);
+      const check = "glCheck" in shown ? shown.glCheck : undefined;
+      expect(check?.pools.map((pool) => pool.remaining)).toEqual(["0.00", "200.00"]);
+      expect((await http.post(request)).status).toBe(201);
+      const november = await trial(call, "2026-11", "adjusted");
+      const balances = check?.pools.map(
+        (pool) => november.trial.rows.find((row) => row.code === pool.account)?.normalBalance,
+      );
+      expect(balances).toEqual(check?.pools.map((pool) => minor(pool.remaining, 2)));
     });
   });
 });

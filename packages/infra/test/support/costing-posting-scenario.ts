@@ -11,8 +11,8 @@ export const journalLines = async (call: Call, id: string): Promise<ScenarioLine
     }
   ).entry.lines;
 
-export const trial = async (call: Call, month: string) =>
-  (await call("GET", `/api/v1/reports/trial?company=A&month=${month}&stage=unadjusted`)).body as {
+export const trial = async (call: Call, month: string, stage = "unadjusted") =>
+  (await call("GET", `/api/v1/reports/trial?company=A&month=${month}&stage=${stage}`)).body as {
     trial: { debit: number; credit: number; rows: { code: string; normalBalance: number }[] };
   };
 

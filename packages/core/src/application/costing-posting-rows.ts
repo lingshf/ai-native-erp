@@ -8,6 +8,7 @@ import type {
 } from "@erp/core/contracts/costing-posting";
 import type { PostingCommand } from "./costing-posting-command.ts";
 import type { CostingEvaluation } from "./costing-posting-evaluate.ts";
+import { activityGlCheck, type GlBalanceRow, processGlCheck } from "./costing-posting-gl-check.ts";
 import {
   normalizedActivityInputs,
   normalizedCostingInputs,
@@ -23,13 +24,15 @@ interface PreviewRest {
   readonly lines: readonly CostingPreviewLine<CostingLineRole>[];
   readonly fingerprint: string;
   readonly existing?: { readonly runId: string; readonly sameCommand: boolean };
+  /** GL-COST-04: the period's balances, only when the preview is checked against the ledger. */
+  readonly balances?: readonly GlBalanceRow[];
 }
 
 /** The ok preview; `lines` hold one role per evaluated line, so their roles match its source. */
 export function previewOutcome(
   request: CostingPostingRequest,
   evaluation: CostingEvaluation,
-  { lines, ...rest }: PreviewRest,
+  { lines, balances, ...rest }: PreviewRest,
 ): CostingPostingPreviewResult {
   if (evaluation.sourceType === "jobCosting") {
     const jobLines = lines as readonly CostingPreviewLine[];
@@ -41,16 +44,23 @@ export function previewOutcome(
       activity: evaluation.lines[index]?.activity ?? null,
     }));
     const { figures } = evaluation;
-    return { status: "ok", sourceType: "activityCosting", figures, lines: activityLines, ...rest };
+    const pools = request.sourceType === "activityCosting" ? request.accounts.pools : [];
+    const glCheck = balances && activityGlCheck(balances, activityLines, pools);
+    const activity = { status: "ok", sourceType: "activityCosting", figures } as const;
+    return { ...activity, lines: activityLines, ...rest, ...(glCheck ? { glCheck } : {}) };
   }
   if (request.sourceType !== "processCosting") throw new Error("evaluation of another source");
+  const { figures } = evaluation;
+  const account = request.accounts.workInProcess;
+  const glCheck = balances && processGlCheck(balances, lines, account, figures);
   return {
     status: "ok",
     sourceType: "processCosting",
     method: request.method,
-    figures: evaluation.figures,
+    figures,
     lines: lines as readonly ProcessPreviewLine[],
     ...rest,
+    ...(glCheck ? { glCheck } : {}),
   };
 }
 

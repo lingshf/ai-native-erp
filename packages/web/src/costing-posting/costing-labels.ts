@@ -123,6 +123,29 @@ export const costingZh = {
     "各产品分配额分别舍入到分，显示合计 {shown} 与入账合计 {posted} 相差尾差 {amount}；尾差不入账。",
   "costing.error.pool_count_mismatch": "每个作业须选一个成本库科目。",
   "costing.error.activityInputs": "作业成本法输入有误，请按字段旁的提示修改。",
+  "costing.glCheck.process": "与总账核对：在产品 {account}",
+  "costing.glCheck.activity": "成本库科目核对",
+  "costing.glCheck.teaching":
+    "成本计算只用你填的数；总账记录实际过账的凭证。差额为 0 只说明两边的净额相等，不能证明期初来源正确，也不能证明本月没有其他凭证；差额不为 0 时请按下面的原因逐项核对。",
+  "costing.glCheck.item": "项目",
+  "costing.glCheck.ledger": "总账",
+  "costing.glCheck.costing": "成本计算",
+  "costing.glCheck.difference": "差额",
+  "costing.glCheck.opening": "期初在产品",
+  "costing.glCheck.afterPosting": "过账后在产品",
+  "costing.glCheck.account": "科目",
+  "costing.glCheck.monthBalance": "过账前余额",
+  "costing.glCheck.allocated": "本次分配",
+  "costing.glCheck.remaining": "过账后余额",
+  "costing.glCheck.debit": "借 {amount}",
+  "costing.glCheck.credit": "贷 {amount}",
+  "costing.glCheck.agrees": "一致",
+  "costing.glCheck.netsToZero": "过账后余额为 0",
+  "costing.glCheck.openingReason":
+    "期初在产品与总账不一致：可能是期初录入有误、上期没有过账，或该科目还有其他来源。",
+  "costing.glCheck.otherEntries": "本月该科目其他凭证的净发生额不为 0。",
+  "costing.glCheck.poolReason":
+    "成本库过账后仍有余额：可能是多分配或少分配，或该科目与其他用途共用。",
 } as const satisfies Record<CostingKey, string>;
 
 export type CostingText = PageText<CostingKey>;

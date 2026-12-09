@@ -4,6 +4,9 @@ import type {
   CostingPreviewLine,
   CostingSnapshotLine,
 } from "./costing-posting.ts";
+import type { ActivityGlCheck } from "./costing-posting-gl-check.ts";
+
+export * from "./costing-posting-gl-check.ts";
 
 // GL-COST-03 (D1060): activity-based costing (MA-7) posted as one journal: the work in process
 // debit, then one activity cost pool credit per activity with a cost. Types and the role list
@@ -46,6 +49,7 @@ export interface ActivityCostingPostingPreview {
   readonly lines: readonly ActivityPreviewLine[];
   readonly fingerprint: string;
   readonly existing?: { readonly runId: string; readonly sameCommand: boolean };
+  readonly glCheck?: ActivityGlCheck;
 }
 export interface ActivityCostingReversalPreview {
   readonly status: "ok";

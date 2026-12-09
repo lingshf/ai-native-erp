@@ -3,6 +3,7 @@ import { COSTING_SOURCE_REF } from "./costing-posting.ts";
 import { activityCostingPostingRoles } from "./costing-posting-activity.ts";
 import {
   accountCode,
+  activityGlCheck,
   day,
   existing,
   fingerprint,
@@ -63,6 +64,7 @@ export const activityPreview = z.strictObject({
   lines: z.array(activityPreviewLine),
   fingerprint,
   existing,
+  glCheck: activityGlCheck,
 });
 export const activityReversalPreview = z.strictObject({
   status: ok,

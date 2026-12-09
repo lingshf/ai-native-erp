@@ -17,6 +17,7 @@ import { ActivityInputsBlock } from "./activity-blocks.tsx";
 import { ActivitySummary } from "./activity-summary.tsx";
 import type { PreviewOk, Refusal } from "./costing-api.ts";
 import type { CostingText } from "./costing-labels.ts";
+import { ActivityGlCheckTable, ProcessGlCheckTable } from "./gl-check-tables.tsx";
 import { PostingLines, activityOrigin, jobOrigin, processOrigin } from "./posting-lines.tsx";
 import { ProcessSummary } from "./process-summary.tsx";
 import { type PostingForm, usePostingForm } from "./use-posting-form.ts";
@@ -41,11 +42,15 @@ function PreviewBody({
   preferences,
 }: Shown & { request: Request; preview: PreviewOk }) {
   const { language, teaching } = preferences;
-  const shown = { teaching, caption: t("costing.lines"), language, t };
+  const checked = { teaching, language, t };
+  // §4: a preview with `existing` never shows the check, even if one arrived.
+  const fresh = !preview.existing;
+  const shown = { ...checked, caption: t("costing.lines") };
   if ("sourceType" in preview && preview.sourceType === "activityCosting")
     return (
       <>
         <ActivitySummary figures={preview.figures} {...shown} />
+        {fresh && preview.glCheck && <ActivityGlCheckTable check={preview.glCheck} {...checked} />}
         <PostingLines
           lines={preview.lines}
           origin={activityOrigin({ t })}
@@ -58,6 +63,7 @@ function PreviewBody({
     return (
       <>
         <ProcessSummary method={preview.method} figures={preview.figures} {...shown} />
+        {fresh && preview.glCheck && <ProcessGlCheckTable check={preview.glCheck} {...checked} />}
         <PostingLines lines={preview.lines} origin={processOrigin({ t })} {...shown} />
       </>
     );

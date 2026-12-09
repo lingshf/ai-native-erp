@@ -9,3 +9,9 @@
 .costing-run .grid-wrap {
   position: relative;
 }
+/* GL-COST-04 (D1083): at 390 px the general ledger check wraps between words only; main's
+ * inherited overflow-wrap: anywhere would otherwise split its row names into letters. */
+.costing-gl-check .grid :is(th, td) {
+  white-space: normal;
+  overflow-wrap: normal;
+}
