@@ -82,3 +82,53 @@ describe("demoFixedAssetDepreciation", () => {
     expect(answer("en")).not.toContain("Accounting principles");
   });
 });
+
+// FAMA-40 (D1091) AC 5: by units, the demo says the total units are used up only when the inputs
+// add up to it, never multiplies the shown rate, and names the period's entry.
+const byUnits = (
+  cost: string,
+  residualValue: string,
+  [totalUnits, priorUnits, periodUnits]: readonly [string, string, string],
+): Inputs => ({
+  cost,
+  residualValue,
+  usefulLifeYears: "5",
+  method: "unitsOfProduction",
+  totalUnits,
+  priorUnits,
+  periodUnits,
+});
+const textbook = (period: string) => byUnits("300000.00", "15000.00", ["500000", "0", period]);
+const rounding = byUnits("100000.00", "0.00", ["30000", "10000", "10000"]);
+const usedUp = byUnits("10000.00", "1000.00", ["1000", "900", "100"]);
+const USED_UP = /已用尽|used up/u;
+
+describe("demoFixedAssetDepreciation by units of production", () => {
+  it("case 1 quotes the period's figures and entry, and nothing is used up", () => {
+    const zh = answer("zh", textbook("4000"));
+    for (const figure of ["2280.00", "0.5700", "282720.00"]) expect(zh).toContain(figure);
+    expect(zh).toContain("借 管理费用 2280.00 元，贷 累计折旧 2280.00 元");
+    for (const text of everyAnswer(textbook("4000"))) expect(text).not.toMatch(USED_UP);
+  });
+
+  it("case 3 says the total units are used up only because prior plus period equals total", () => {
+    expect(answer("zh", usedUp)).toContain("预计总工作量已用尽，累计折旧等于应计折旧额");
+    expect(answer("en", usedUp)).toMatch(USED_UP);
+  });
+
+  it("case 2 rounds running totals and never multiplies the shown rate", () => {
+    for (const text of everyAnswer(rounding)) {
+      expect(text).toContain("33333.34");
+      expect(text).not.toMatch(
+        /单位额 × 本期工作量|工作量相同[^。]*折旧(?:也)?相[同等]|3\.3333 ×|× 10000/u,
+      );
+    }
+    expect(answer("zh", rounding)).toContain("按累计工作量比例取整再相减");
+    expect(answer("zh", rounding, true)).toContain("工作量相同的两期，折旧可能相差 0.01 元");
+  });
+
+  it("case 4: the period is 0, so the period has no entry", () => {
+    expect(answer("zh", textbook("0"))).toContain("本期折旧为 0，所以本期不做分录");
+    for (const text of everyAnswer(textbook("0"))) expect(text).not.toMatch(UNIVERSAL);
+  });
+});

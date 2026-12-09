@@ -207,5 +207,16 @@ describe("depreciation page: labels (FAMA-38)", () => {
     expect(detail).toContain("不发送完整逐年表");
     expect(`${told}${detail}`).not.toMatch(/不发送?原值|不发送?(预计)?净残值|不发送?(使用)?年限/u);
     expect(interpretLabels.en.scopes.fixedAssetDepreciation.detail).toBeTruthy();
+    // FAMA-40 (D1091): units of production sends its three units and the period's figures.
+    expect(told).toContain("工作量法另加三项工作量");
+    for (const sent of [
+      "预计总工作量",
+      "以前各期累计工作量",
+      "本期工作量",
+      "单位工作量折旧额",
+      "本期分录",
+    ])
+      expect(detail).toContain(sent);
+    expect(interpretLabels.en.scopes.fixedAssetDepreciation.summary).toContain("three units");
   });
 });

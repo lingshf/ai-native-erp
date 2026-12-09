@@ -5,26 +5,40 @@ import {
   debtInvestmentLimits,
 } from "./debt-investment.ts";
 import { hundredths } from "./effective-interest.ts";
-import { type DepreciationMethod, depreciationMethods } from "./fixed-asset-depreciation-calc.ts";
 import {
+  type DepreciationMethod,
+  type DepreciationMethodChoice,
+  depreciationMethodChoices,
+} from "./fixed-asset-depreciation-calc.ts";
+import {
+  type DepreciationSelection,
   type FixedAssetDepreciationFigures,
   fixedAssetDepreciationShown,
 } from "./fixed-asset-depreciation-figures.ts";
+import {
+  type UnitsField,
+  type UnitsFieldCode,
+  type UnitsInputs,
+  unitsBasisOf,
+  unitsFieldIssue,
+  unitsFields,
+} from "./fixed-asset-depreciation-units.ts";
 
 // FAMA-38 (D1086): fixed asset depreciation methods (FA-20). A subpath export of its own (D814)
 // holding the field rules and the pure calculation: the page calculates in the browser and the
 // `fixedAssetDepreciation` interpret scope recomputes on the server with the same code. FIN-1's
 // field rules are called, never copied. The wire schema is fixed-asset-depreciation-schema.ts,
-// the exact layer -calc.ts and the shown layer -figures.ts.
+// the exact layer -calc.ts and the shown layer -figures.ts. FAMA-40 (D1091): units of production
+// adds three fields, sent and checked with that method only; their rules are in -units.ts.
 
-export interface FixedAssetDepreciationInputs {
+export interface FixedAssetDepreciationInputs extends UnitsInputs {
   /** The asset's original cost, 0.01–999,999,999.99. */
   readonly cost: string;
   /** The expected residual value, 0.00 up to (not including) the cost. */
   readonly residualValue: string;
   /** A whole number of years, 1–50. */
   readonly usefulLifeYears: string;
-  /** `straightLine`, `doubleDeclining` or `sumOfYears`. */
+  /** `straightLine`, `doubleDeclining`, `sumOfYears` or `unitsOfProduction`. */
   readonly method: string;
 }
 export const fixedAssetDepreciationFields = [
@@ -32,9 +46,10 @@ export const fixedAssetDepreciationFields = [
   "residualValue",
   "usefulLifeYears",
   "method",
+  ...unitsFields,
 ] as const;
 export type FixedAssetDepreciationField = (typeof fixedAssetDepreciationFields)[number];
-type AmountField = Exclude<FixedAssetDepreciationField, "method">;
+type AmountField = Exclude<FixedAssetDepreciationField, "method" | UnitsField>;
 
 /** The FIN-1 field whose rule each amount or count takes; the useful life then narrows it to 50. */
 const finOneRule: Record<AmountField, DebtInvestmentField> = {
@@ -50,21 +65,24 @@ export function fixedAssetDepreciationLimits(field: AmountField) {
   return field === "usefulLifeYears" ? { ...limits, max: String(MAX_YEARS) } : limits;
 }
 
-export type FixedAssetDepreciationFieldCode = DebtInvestmentFieldCode | "invalid_method";
+export type FixedAssetDepreciationFieldCode =
+  | DebtInvestmentFieldCode
+  | UnitsFieldCode
+  | "invalid_method";
 export interface FixedAssetDepreciationIssue {
   readonly path: readonly [FixedAssetDepreciationField];
   readonly code: FixedAssetDepreciationFieldCode;
 }
 
-export const isDepreciationMethod = (value: unknown): value is DepreciationMethod =>
-  depreciationMethods.some((method) => method === value);
+export const isDepreciationMethodChoice = (value: unknown): value is DepreciationMethodChoice =>
+  depreciationMethodChoices.some((method) => method === value);
 
-/** One field's own problem by FIN-1's rule; a method outside the three is `invalid_method`. */
+/** One field's own problem by FIN-1's rule; a method outside the four is `invalid_method`. */
 function ownIssue(
-  field: FixedAssetDepreciationField,
+  field: Exclude<FixedAssetDepreciationField, UnitsField>,
   value: string,
 ): FixedAssetDepreciationFieldCode | undefined {
-  if (field === "method") return isDepreciationMethod(value) ? undefined : "invalid_method";
+  if (field === "method") return isDepreciationMethodChoice(value) ? undefined : "invalid_method";
   const code = debtInvestmentFieldIssue(finOneRule[field], value);
   if (code || field !== "usefulLifeYears") return code;
   return Number(value) > MAX_YEARS ? "too_large" : undefined;
@@ -77,12 +95,18 @@ function residualReachesCost(inputs: FixedAssetDepreciationInputs): boolean {
   return hundredths(inputs.residualValue) >= hundredths(inputs.cost);
 }
 
-/** Every field's problem, in the order of the form. */
+export const isUnitsField = (field: FixedAssetDepreciationField): field is UnitsField =>
+  field.endsWith("Units");
+
+/** Every field's problem, in the order of the form; the units fields by -units.ts. */
 export function fixedAssetDepreciationFieldIssues(
   inputs: FixedAssetDepreciationInputs,
 ): FixedAssetDepreciationIssue[] {
+  const byUnits = inputs.method === "unitsOfProduction";
   return fixedAssetDepreciationFields.flatMap((field): FixedAssetDepreciationIssue[] => {
-    const code = ownIssue(field, inputs[field]);
+    const code = isUnitsField(field)
+      ? unitsFieldIssue(field, inputs, byUnits)
+      : ownIssue(field, inputs[field]);
     if (code) return [{ path: [field], code }];
     const late = field === "residualValue" && residualReachesCost(inputs);
     return late ? [{ path: [field], code: "too_large" }] : [];
@@ -98,7 +122,14 @@ export type FixedAssetDepreciationResult =
   | FixedAssetDepreciationFigures
   | FixedAssetDepreciationFieldProblems;
 
-/** FA-20's three schedules side by side and the selected method's first-year entry. */
+/** The method as checked, with the units it needs. */
+function selectionOf(inputs: FixedAssetDepreciationInputs): DepreciationSelection {
+  return inputs.method === "unitsOfProduction"
+    ? { method: inputs.method, units: unitsBasisOf(inputs) }
+    : { method: inputs.method as DepreciationMethod };
+}
+
+/** FA-20's three schedules side by side and the selected method's entry (year 1 or the period). */
 export function calculateFixedAssetDepreciation(
   inputs: FixedAssetDepreciationInputs,
 ): FixedAssetDepreciationResult {
@@ -109,12 +140,14 @@ export function calculateFixedAssetDepreciation(
     residual: hundredths(inputs.residualValue),
     years: Number(inputs.usefulLifeYears),
   };
-  return fixedAssetDepreciationShown(basis, inputs.method as DepreciationMethod);
+  return fixedAssetDepreciationShown(basis, selectionOf(inputs));
 }
 
 export {
   type DepreciationBasis,
   type DepreciationMethod,
+  type DepreciationMethodChoice,
+  depreciationMethodChoices,
   depreciationMethods,
   doubleDecliningSchedule,
   type ExactDepreciationRow,
@@ -128,8 +161,18 @@ export {
   fixedAssetDepreciationAccounts,
   fixedAssetDepreciationContextResult,
 } from "./fixed-asset-depreciation-figures.ts";
+export {
+  type ExactUnitsPeriod,
+  type UnitsBasis,
+  type UnitsField,
+  type UnitsOfProductionFigures,
+  unitsFields,
+  unitsLimits,
+  unitsOfProductionPeriod,
+} from "./fixed-asset-depreciation-units.ts";
 export type {
   DepreciationByMethod,
+  DepreciationSelection,
   DepreciationEntryLine,
   DepreciationRow,
   FixedAssetDepreciationAccount,

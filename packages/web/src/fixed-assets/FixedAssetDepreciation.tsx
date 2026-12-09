@@ -11,6 +11,7 @@ import {
   fixedAssetDepreciationText,
 } from "./fixed-asset-depreciation-labels.ts";
 import { FixedAssetDepreciationResult } from "./fixed-asset-depreciation-result.tsx";
+import { ComparisonTable } from "./fixed-asset-depreciation-tables.tsx";
 import {
   type FixedAssetDepreciationState,
   useFixedAssetDepreciation,
@@ -49,7 +50,11 @@ export default function FixedAssetDepreciation({ preferences }: { preferences: P
 
 const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
-/** The read-only ✦ beside the results heading; disabled, saying why, until the inputs are valid. */
+/**
+ * The read-only ✦ beside the results heading; disabled, saying why, until the inputs are valid.
+ * FAMA-40 (D1091, D1094): back from units of production the panel stays (keyed by `explained`),
+ * marked as changed beside it (AI-26 precedent) until a re-send is answered.
+ */
 function ExplainButton({
   company,
   state,
@@ -65,7 +70,7 @@ function ExplainButton({
   if (state.result)
     return (
       <InterpretButton
-        key={`${company} ${JSON.stringify(state.inputs)}`}
+        key={`${company} ${JSON.stringify(state.explained)}`}
         target={{
           company,
           month: thisMonth(),
@@ -87,14 +92,17 @@ function ExplainButton({
         ✦ {t("depreciation.explain")}
       </button>
       <span id="depreciation-blocked" className="depreciation-note">
-        {t(state.issues.size > 0 ? "depreciation.fixFields" : "depreciation.incomplete")}{" "}
+        {t(state.hasProblems ? "depreciation.fixFields" : "depreciation.incomplete")}{" "}
         {t("depreciation.explainBlocked")}
       </span>
     </>
   );
 }
 
-/** D933 ② precedent: no Calculate button — the result follows the inputs. */
+/**
+ * D933 ② precedent: no Calculate button — the result follows the inputs. FAMA-40: while units of
+ * production waits for its units, the yearly comparison alone.
+ */
 function Workspace({ company, preferences }: { company: string; preferences: Preferences }) {
   const { language, teaching } = preferences;
   const t = fixedAssetDepreciationText(language);
@@ -102,18 +110,31 @@ function Workspace({ company, preferences }: { company: string; preferences: Pre
   return (
     <>
       <FixedAssetDepreciationInputsCard state={state} language={language} t={t} />
-      <section className="depreciation-results" aria-labelledby="depreciation-results">
+      <section
+        ref={state.results}
+        className="depreciation-results"
+        aria-labelledby="depreciation-results"
+      >
         <div className="depreciation-head">
           <h3 id="depreciation-results">{t("depreciation.results")}</h3>
           <ExplainButton company={company} state={state} preferences={preferences} t={t} />
+          {state.changed && (
+            <MessageBar tone="warning" role="status">
+              {t("depreciation.resultChanged")}
+            </MessageBar>
+          )}
         </div>
-        {state.result && (
+        {state.result ? (
           <FixedAssetDepreciationResult
             result={state.result}
             language={language}
             teaching={teaching}
             t={t}
           />
+        ) : (
+          state.comparison && (
+            <ComparisonTable result={state.comparison} language={language} t={t} />
+          )
         )}
       </section>
     </>

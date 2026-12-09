@@ -3,6 +3,7 @@ import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Result = FixedAssetDepreciationContext["result"];
+type Shown = Pick<FixedAssetDepreciationContext, "inputs" | "result">;
 
 const cents = (amount: string) => BigInt(amount.replace(".", ""));
 
@@ -12,6 +13,25 @@ function totalSentence(language: DemoLanguage, result: Result) {
   return language === "zh"
     ? `应计折旧额 ${D} 元（原值减预计净残值）。第 1 年折旧：直线法 ${first.straightLine} 元，双倍余额递减法 ${first.doubleDeclining} 元，年数总和法 ${first.sumOfYears} 元。`
     : `Depreciable amount ${D} (cost less residual value). Year 1: straight line ${first.straightLine}, double declining ${first.doubleDeclining}, sum of the years' digits ${first.sumOfYears}. `;
+}
+
+/**
+ * FAMA-40 (D1091): units of production's one algorithm, running totals rounded then subtracted; the
+ * rate is quoted as shown only. "Used up" is said only when prior + period units reach the total.
+ */
+function unitsSentence(language: DemoLanguage, { inputs, result }: Shown) {
+  const shown = result.unitsOfProduction;
+  if (!shown) return "";
+  const { unitRateShown: rate, periodDepreciation: period, accumulated, carryingAmount } = shown;
+  const usedUp =
+    BigInt(inputs.priorUnits ?? "0") + BigInt(inputs.periodUnits ?? "0") ===
+    BigInt(inputs.totalUnits ?? "0");
+  if (language === "zh")
+    return `选中工作量法：按累计工作量比例取整再相减——截至上期与截至本期的累计折旧各按“应计折旧额 × 累计工作量 / 预计总工作量”取整到分，本期折旧 ${period} 元是两者之差；单位工作量折旧额 ${rate} 元仅显示，不参与计算。截至本期累计折旧 ${accumulated} 元，期末账面净值 ${carryingAmount} 元，剩余可折旧额 ${shown.remainingDepreciable} 元。${usedUp ? "预计总工作量已用尽，累计折旧等于应计折旧额。" : ""}`;
+  const done = usedUp
+    ? "The total units are used up, so accumulated depreciation equals the depreciable amount. "
+    : "";
+  return `Units of production is selected: running totals to the prior and to this period, each the depreciable amount × units reached / total units rounded to the cent, are subtracted, giving ${period} this period; the rate per unit ${rate} is shown only, not used. Accumulated ${accumulated}, carrying amount ${carryingAmount}, still to depreciate ${shown.remainingDepreciable}. ${done}`;
 }
 
 /** The selected method's own algorithm, worded as the page words it (S55 rule 1). */
@@ -40,6 +60,7 @@ function methodSentence(language: DemoLanguage, result: Result) {
 /** Equal years only when `equalYears` says so; otherwise the excerpt's last year, and its jump. */
 function yearsSentence(language: DemoLanguage, result: Result) {
   const zh = language === "zh";
+  if (result.method === "unitsOfProduction") return "";
   const first = result.firstYear[result.method];
   if (result.equalYears)
     return zh
@@ -56,17 +77,29 @@ function yearsSentence(language: DemoLanguage, result: Result) {
   return `Year ${last.year}, the last, is ${last.depreciation}${jump}. `;
 }
 
-/** Year 1's entry, or why there is none. */
+/** The entry of year 1 (of the period with units of production), or why there is none. */
 function entrySentence(language: DemoLanguage, result: Result) {
   const amount = result.entry?.[0]?.amount;
-  if (language === "zh")
+  const byUnits = result.method === "unitsOfProduction";
+  if (language === "zh") {
+    const when = byUnits ? "本期" : "第 1 年";
     return amount
-      ? `第 1 年分录：借 管理费用 ${amount} 元，贷 累计折旧 ${amount} 元。`
-      : "第 1 年折旧为 0，所以没有首年分录。";
-  return amount
-    ? `Year 1 entry: debit administrative expenses ${amount}, credit accumulated depreciation ${amount}.`
-    : "Year 1 depreciation is 0, so there is no first-year entry.";
+      ? `${when}分录：借 管理费用 ${amount} 元，贷 累计折旧 ${amount} 元。`
+      : `${when}折旧为 0，所以${byUnits ? "本期不做分录" : "没有首年分录"}。`;
+  }
+  if (!amount)
+    return byUnits
+      ? "This period's depreciation is 0, so there is no entry this period."
+      : "Year 1 depreciation is 0, so there is no first-year entry.";
+  const when = byUnits ? "This period's" : "Year 1";
+  return `${when} entry: debit administrative expenses ${amount}, credit accumulated depreciation ${amount}.`;
 }
+
+/** FAMA-40 (D1091): units of production's own principle replaces the yearly methods' one. */
+const unitsPrinciples = {
+  zh: "会计原理：工作量法按实际工作量分摊原值减预计净残值；累计折旧按累计工作量比例取整到分再相减，所以工作量相同的两期，折旧可能相差 0.01 元。本页只计算，不记账。",
+  en: "Accounting principles: units of production spreads cost less residual value by the units used; running totals are rounded to the cent and subtracted, so periods with the same units may differ by 0.01. Nothing is posted.",
+};
 
 const principles = {
   zh: "会计原理：三种方法的折旧总额都等于原值减预计净残值，只是各年分法不同。直线法按累计取整；年数总和法权数逐年递减，显示金额受按分取整影响，不一定逐年递减；双倍余额递减法前几年不扣净残值，可能取到上限后为 0，剩余至多两年平分剩余额；若转换时仍有待摊余额，末两年可能较转换前跳升。本页只计算，不记账。",
@@ -77,22 +110,21 @@ const principles = {
  * FAMA-38 (D1086): the demo interpretation of fixed asset depreciation, quoting only the context's
  * own figures; rows beyond the excerpt are never described.
  */
-export function demoFixedAssetDepreciation({
-  result,
-}: Pick<FixedAssetDepreciationContext, "result">): Script {
+export function demoFixedAssetDepreciation({ inputs, result }: Shown): Script {
+  const byUnits = result.method === "unitsOfProduction";
   const filled = (language: DemoLanguage) =>
     totalSentence(language, result) +
-    methodSentence(language, result) +
+    (byUnits ? unitsSentence(language, { inputs, result }) : methodSentence(language, result)) +
     yearsSentence(language, result) +
     entrySentence(language, result);
   return {
     zh: {
       text: `演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。${filled("zh")}`,
-      principles: principles.zh,
+      principles: (byUnits ? unitsPrinciples : principles).zh,
     },
     en: {
       text: `Demo interpretation: a demo template with these numbers filled in, not a real analysis. ${filled("en")}`,
-      principles: principles.en,
+      principles: (byUnits ? unitsPrinciples : principles).en,
     },
   };
 }

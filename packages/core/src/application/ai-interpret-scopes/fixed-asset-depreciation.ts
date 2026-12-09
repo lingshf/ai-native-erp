@@ -11,8 +11,11 @@ import type { AiInterpretRequest } from "./index.ts";
  * FAMA-38 `fixedAssetDepreciation` (D1086): the only keys sent for this scope. The request's four
  * inputs as they passed the strict schema and the result the server recomputes from them with the
  * page's own function: every method's first year, the selected method's rows 1, 2 and n, its
- * switch and capped years, whether its years are equal, and the first-year entry. No company name
- * or code, balance, voucher, ledger, sample id or full schedule.
+ * switch and capped years, whether its years are equal, and the first-year entry. FAMA-40 (D1091):
+ * with units of production the three units inputs too, no excerpt, and `unitsOfProduction` (the
+ * shown rate, the accumulated amounts before and after the period, the period's depreciation, the
+ * carrying amount and what remains), the entry being the period's. No company name or code,
+ * balance, voucher, ledger, sample id or full schedule.
  */
 export interface FixedAssetDepreciationContext {
   readonly scope: "fixedAssetDepreciation";
@@ -71,6 +74,13 @@ export const fixedAssetDepreciationInstructions = [
   "last of `scheduleRows` for `method`. Say the years are equal only when `equalYears` is true,",
   "otherwise make no claim about every year. `entry` debits administrative expenses and credits",
   "accumulated depreciation for year 1; when it is null say year 1 is 0 so there is no entry.",
+  "When `method` is unitsOfProduction, `scheduleExcerpt` is empty and the yearly methods are only",
+  "compared: describe `unitsOfProduction`, whose running totals to the prior and to this period",
+  "are each round(depreciable amount × units reached / total units) to the cent, the period being",
+  "their difference; `unitRateShown` is shown only, never multiplied by the period's units, and",
+  "periods with the same units may differ by 0.01. Say the total units are used up only when",
+  "`inputs.priorUnits` plus `inputs.periodUnits` equals `inputs.totalUnits`. `entry` is then the",
+  "period's; when it is null say the period is 0 so there is no entry.",
   "Never multiply or subtract shown values. Do not discuss impairment, disposal, monthly charges",
   "or posting. Amounts are decimal strings.",
 ].join(" ");
