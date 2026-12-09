@@ -93,7 +93,8 @@ async function expectUnits(page: Page, t: Text, entered: Case, name: string) {
 
 /**
  * By mouse at 1280 px, where the panel sits beside the page: answer units of production, click
- * straight line, then re-send until the notice goes.
+ * straight line, then re-send; the answer is held while focus moves to the cost field, unedited,
+ * and its arrival alone clears the notice, focus left where it is (round 3, D1098).
  */
 async function backToYearly(page: Page) {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -105,9 +106,20 @@ async function backToYearly(page: Page) {
   await page.locator("label", { has: straightLine }).click();
   const notice = page.getByRole("status").filter({ hasText: zh["depreciation.resultChanged"] });
   await visible(notice);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/v1/ai/interpret", async (route) => {
+    await held;
+    await route.continue();
+  });
   await demoSend(panel, "zh").click();
+  const cost = page.getByLabel(zh["depreciation.field.cost"], { exact: true });
+  await cost.focus();
+  await visible(notice);
+  release();
   await notice.waitFor({ state: "detached", timeout: 10_000 });
   await visible(panel.getByRole("article"));
+  assert.equal(await cost.evaluate((node) => node === document.activeElement), true, "focus kept");
 }
 
 test("zh/red 390: case 2 by keyboard, words whole and no overflow", async () => {

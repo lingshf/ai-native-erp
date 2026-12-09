@@ -1,5 +1,4 @@
-// FAMA-40 (D1091): units of production on the depreciation page, one test per row of the state
-// table — yearly method, units of production unfilled, valid, a field issue, and back to yearly.
+// FAMA-40 (D1091): units of production on the depreciation page, its state table row by row.
 import { fa20FixedAssetDepreciation as fa20 } from "@erp/core/textbook";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -62,6 +61,8 @@ function enter(
 const rounding = { cost: "100000.00", residualValue: "0.00" };
 const usedUp = { cost: "10000.00", residualValue: "1000.00" };
 
+type Fetcher = ReturnType<typeof serve>;
+const sendName = `✦ ${interpretLabels.zh.demoSend}`;
 async function open() {
   const fetcher = serve();
   prefer("zh", false, "red");
@@ -71,11 +72,9 @@ async function open() {
 }
 
 /** Sends again from the open panel, focus first as a click does in a browser; returns the scope. */
-async function resend(fetcher: ReturnType<typeof serve>, reply: Response, count: number) {
+async function resend(fetcher: Fetcher, reply: Response | Promise<Response>, count: number) {
   fetcher.mockImplementationOnce(async () => reply);
-  const send = screen.getByRole("button", {
-    name: `✦ ${interpretLabels.zh.demoSend}`,
-  }) as HTMLButtonElement;
+  const send = screen.getByRole("button", { name: sendName }) as HTMLButtonElement;
   await vi.waitFor(() => expect(send.disabled).toBe(false));
   send.focus();
   fireEvent.click(send);
@@ -84,11 +83,21 @@ async function resend(fetcher: ReturnType<typeof serve>, reply: Response, count:
 }
 
 /** Opens ✦, sends the demo question and returns the scope the page sent. */
-async function sentScope(fetcher: ReturnType<typeof serve>, count = 1) {
+async function sentScope(fetcher: Fetcher, count = 1) {
   fireEvent.click(explain(zh));
-  fireEvent.click(await screen.findByRole("button", { name: `✦ ${interpretLabels.zh.demoSend}` }));
+  fireEvent.click(await screen.findByRole("button", { name: sendName }));
   await vi.waitFor(() => expect(bodies(fetcher, "/api/v1/ai/interpret")).toHaveLength(count));
   return (bodies(fetcher, "/api/v1/ai/interpret").at(-1) as { scope: unknown }).scope;
+}
+
+/** Units of production answered, then straight line chosen: the old answer and the notice. */
+async function backFromAnswered() {
+  const fetcher = await open();
+  enter(usedUp, ["1000", "900", "100"]);
+  await sentScope(fetcher);
+  const oldAnswer = await screen.findByText("演示解读：MA-1");
+  choose("straightLine");
+  return { fetcher, oldAnswer };
 }
 
 describe("units of production state table: hidden, unfilled and valid (FAMA-40)", () => {
@@ -205,11 +214,7 @@ describe("units of production state table: issues and switching back (FAMA-40)",
   });
 
   it("the notice stays on the old answer and on a failed re-send", async () => {
-    const fetcher = await open();
-    enter(usedUp, ["1000", "900", "100"]);
-    await sentScope(fetcher);
-    const oldAnswer = await screen.findByText("演示解读：MA-1");
-    choose("straightLine");
+    const { fetcher, oldAnswer } = await backFromAnswered();
     (oldAnswer.closest("article") as HTMLElement).focus();
     expect(changed()).toBeTruthy();
     await resend(fetcher, response({}, 500), 2);
@@ -217,6 +222,18 @@ describe("units of production state table: issues and switching back (FAMA-40)",
     expect(changed()).toBeTruthy();
     await resend(fetcher, response({ status: "answer", text: "直线法解读" }), 3);
     await vi.waitFor(() => expect(changed()).toBeNull());
+  });
+
+  it("a re-send's answer clears the notice wherever focus is: moved to a field, not edited", async () => {
+    const { fetcher } = await backFromAnswered();
+    let reply = (_: Response) => {};
+    await resend(fetcher, new Promise<Response>((resolve) => (reply = resolve)), 2);
+    const cost = field(zh, "cost");
+    cost.focus();
+    reply(response({ status: "answer", text: "直线法解读" }));
+    expect(await screen.findByText("直线法解读")).toBeTruthy();
+    await vi.waitFor(() => expect(changed()).toBeNull());
+    expect(document.activeElement).toBe(cost);
   });
 
   it("between yearly methods or from unfilled units: no notice, the old answer dropped", async () => {

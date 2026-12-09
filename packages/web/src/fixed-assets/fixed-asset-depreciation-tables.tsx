@@ -125,19 +125,21 @@ export function DetailTable({
  */
 export function EntrySection({ result, language, t }: Figures) {
   const { entry } = result;
-  const kind = result.method === "unitsOfProduction" ? "periodEntry" : "entry";
+  const period = result.method === "unitsOfProduction";
   return (
     <section className="depreciation-stack" aria-labelledby="depreciation-entry">
-      <h4 id="depreciation-entry">{t(`depreciation.section.${kind}`)}</h4>
+      <h4 id="depreciation-entry">
+        {t(period ? "depreciation.section.periodEntry" : "depreciation.section.entry")}
+      </h4>
       {entry === null ? (
         <p className="card depreciation-empty">
-          {t(kind === "entry" ? "depreciation.noEntry" : "depreciation.noPeriodEntry")}
+          {t(period ? "depreciation.noPeriodEntry" : "depreciation.noEntry")}
         </p>
       ) : (
         <div className="card grid-wrap scroll-hint">
           <table className="grid depreciation-table">
             <caption>
-              {t(kind === "entry" ? "depreciation.entryTable" : "depreciation.section.periodEntry")}
+              {t(period ? "depreciation.section.periodEntry" : "depreciation.entryTable")}
             </caption>
             <thead>
               <tr>

@@ -83,16 +83,18 @@ export function useFixedAssetDepreciation() {
     params.delete("sample");
     setParams(params, { replace: true });
   }, [params, setParams]);
-  // `kept`: the units of production inputs ✦ still stands for; `changed`: 1 shown, 2 once re-sent.
-  const [left, setLeft] = useState<{ kept?: FixedAssetDepreciationInputs; changed?: number }>({});
+  // The units of production inputs ✦ still stands for, and whether no new answer has come since.
+  const [kept, setKept] = useState<FixedAssetDepreciationInputs>();
+  const [changed, setChanged] = useState(false);
   const inputs = inputsOf(form);
   const calculated = calculateFixedAssetDepreciation(inputs);
   const result = calculated.status === "fieldIssues" ? undefined : calculated;
   const issues = issuesByField(inputs);
   function setField(field: FixedAssetDepreciationField, value: string) {
-    const back =
-      field === "method" && value !== "unitsOfProduction" && result?.method === "unitsOfProduction";
-    setLeft(back ? { kept: inputs, changed: 1 } : {});
+    // A method chosen while units of production is shown leaves it: a checked radio sends no change.
+    const back = field === "method" && result?.method === "unitsOfProduction";
+    setKept(back ? inputs : undefined);
+    setChanged(back);
     setForm((current) => ({ ...current, [field]: value.trim() }));
   }
   return {
@@ -100,7 +102,8 @@ export function useFixedAssetDepreciation() {
     inputs,
     setField,
     loadSample: () => {
-      setLeft({});
+      setKept(undefined);
+      setChanged(false);
       setForm({ ...fa20Inputs, ...noUnits });
     },
     issues,
@@ -109,12 +112,22 @@ export function useFixedAssetDepreciation() {
     result,
     comparison: comparisonOf(form, issues),
     /** What ✦ last stood for: the units of production inputs just left, or the current ones. */
-    explained: left.kept ?? inputs,
-    /** Whether the result changed under ✦: 1 shown, 2 sent again; 0 or undefined otherwise. */
-    changed: left.changed,
-    /** Moves the notice `from` one step `to` another: 1 → 2 on a re-send, 2 → 0 on its answer. */
-    step: (from: number, to: number) =>
-      setLeft((current) => (current.changed === from ? { ...current, changed: to } : current)),
+    explained: kept ?? inputs,
+    /** Whether the result changed under ✦ and no new answer has come yet. */
+    changed,
+    /**
+     * The results' ref. The shared panel (not changed, D1094) is `aria-busy` while a request is out
+     * and drops its old answer, its only `article`, when one starts; so an answer there when it
+     * stops being busy is a new one, wherever focus is: the notice goes, the panel stays. A failure
+     * leaves no answer, so the notice stays.
+     */
+    results: (node: HTMLElement) => {
+      const observer = new MutationObserver(
+        () => node.querySelector("article") && setChanged(false),
+      );
+      observer.observe(node, { subtree: true, attributeFilter: ["aria-busy"] });
+      return () => observer.disconnect();
+    },
   };
 }
 
