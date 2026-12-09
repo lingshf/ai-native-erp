@@ -1,5 +1,6 @@
 import {
   fixedAssetDepreciationLimits,
+  isUnitsField,
   type UnitsField,
   unitsLimits,
 } from "@erp/core/contracts/fixed-asset-depreciation";
@@ -20,10 +21,9 @@ type Props = {
   onChange: (value: string) => void;
 };
 
-const isUnits = (field: InputField): field is UnitsField => field.endsWith("Units");
-const whole = (field: InputField) => field === "usefulLifeYears" || isUnits(field);
+const whole = (field: InputField) => field === "usefulLifeYears" || isUnitsField(field);
 const limitsOf = (field: InputField) =>
-  isUnits(field) ? unitsLimits(field) : fixedAssetDepreciationLimits(field);
+  isUnitsField(field) ? unitsLimits(field) : fixedAssetDepreciationLimits(field);
 
 /**
  * Core reports a residual value at or above the cost (D1086 case 6), prior units above the total

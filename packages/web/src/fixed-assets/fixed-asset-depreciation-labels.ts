@@ -86,7 +86,7 @@ export const fixedAssetDepreciationZh = {
   "depreciation.units.carryingAmount": "期末账面净值",
   "depreciation.units.remainingDepreciable": "剩余可折旧额",
   "depreciation.rule.unitsOfProduction":
-    "截至上期与截至本期的累计折旧各按 D × 累计工作量 / 预计总工作量取整到分，本期折旧是两者之差；工作量相同的两期可能差 0.01。",
+    "上期末与本期末累计折旧各按 D × 累计工作量 / 预计总工作量取整到分，本期折旧为其差；工作量相同的两期可能差 0.01。",
   "depreciation.section.periodEntry": "本期分录",
   "depreciation.noPeriodEntry": "本期折旧为 0，没有分录。",
   "depreciation.resultChanged": "结果已更新，请重新解读",

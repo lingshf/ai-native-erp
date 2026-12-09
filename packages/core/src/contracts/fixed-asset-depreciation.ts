@@ -95,7 +95,7 @@ function residualReachesCost(inputs: FixedAssetDepreciationInputs): boolean {
   return hundredths(inputs.residualValue) >= hundredths(inputs.cost);
 }
 
-const isUnitsField = (field: FixedAssetDepreciationField): field is UnitsField =>
+export const isUnitsField = (field: FixedAssetDepreciationField): field is UnitsField =>
   field.endsWith("Units");
 
 /** Every field's problem, in the order of the form; the units fields by -units.ts. */

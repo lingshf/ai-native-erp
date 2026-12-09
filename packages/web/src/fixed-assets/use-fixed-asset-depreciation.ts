@@ -69,7 +69,7 @@ function comparisonOf(form: Form, issues: Issues) {
  * as they are typed, with the same core function the `fixedAssetDepreciation` interpret scope runs on the server.
  * `result` is undefined while a field is empty or wrong. Switching from a valid units of production
  * back to a yearly method keeps ✦ on the answered inputs and marks the result changed (state table,
- * "切回按年方法"); any other edit starts ✦ afresh.
+ * "切回按年方法") until a new answer arrives; any other edit starts ✦ afresh.
  */
 export function useFixedAssetDepreciation() {
   const [params, setParams] = useSearchParams();
@@ -83,7 +83,8 @@ export function useFixedAssetDepreciation() {
     params.delete("sample");
     setParams(params, { replace: true });
   }, [params, setParams]);
-  const [answered, setAnswered] = useState<FixedAssetDepreciationInputs>();
+  // `kept`: the units of production inputs ✦ still stands for; `changed`: 1 shown, 2 once re-sent.
+  const [left, setLeft] = useState<{ kept?: FixedAssetDepreciationInputs; changed?: number }>({});
   const inputs = inputsOf(form);
   const calculated = calculateFixedAssetDepreciation(inputs);
   const result = calculated.status === "fieldIssues" ? undefined : calculated;
@@ -91,7 +92,7 @@ export function useFixedAssetDepreciation() {
   function setField(field: FixedAssetDepreciationField, value: string) {
     const back =
       field === "method" && value !== "unitsOfProduction" && result?.method === "unitsOfProduction";
-    setAnswered(back ? inputs : undefined);
+    setLeft(back ? { kept: inputs, changed: 1 } : {});
     setForm((current) => ({ ...current, [field]: value.trim() }));
   }
   return {
@@ -99,7 +100,7 @@ export function useFixedAssetDepreciation() {
     inputs,
     setField,
     loadSample: () => {
-      setAnswered(undefined);
+      setLeft({});
       setForm({ ...fa20Inputs, ...noUnits });
     },
     issues,
@@ -108,8 +109,12 @@ export function useFixedAssetDepreciation() {
     result,
     comparison: comparisonOf(form, issues),
     /** What ✦ last stood for: the units of production inputs just left, or the current ones. */
-    explained: answered ?? inputs,
-    resultChanged: answered !== undefined,
+    explained: left.kept ?? inputs,
+    /** Whether the result changed under ✦: 1 shown, 2 sent again; 0 or undefined otherwise. */
+    changed: left.changed,
+    /** Moves the notice `from` one step `to` another: 1 → 2 on a re-send, 2 → 0 on its answer. */
+    step: (from: number, to: number) =>
+      setLeft((current) => (current.changed === from ? { ...current, changed: to } : current)),
   };
 }
 

@@ -52,7 +52,8 @@ const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /**
  * The read-only ✦ beside the results heading; disabled, saying why, until the inputs are valid.
- * FAMA-40 (D1091): back from units of production the panel stays, marked as changed (AI-26 precedent).
+ * FAMA-40 (D1091, D1094): back from units of production the panel stays, marked as changed (AI-26
+ * precedent) until a re-send is answered; see `.depreciation-head` below.
  */
 function ExplainButton({
   company,
@@ -80,7 +81,7 @@ function ExplainButton({
           language={language}
           label={t("depreciation.explain")}
         />
-        {state.resultChanged && (
+        {!!state.changed && (
           <MessageBar tone="warning" role="status">
             {t("depreciation.resultChanged")}
           </MessageBar>
@@ -117,7 +118,13 @@ function Workspace({ company, preferences }: { company: string; preferences: Pre
     <>
       <FixedAssetDepreciationInputsCard state={state} language={language} t={t} />
       <section className="depreciation-results" aria-labelledby="depreciation-results">
-        <div className="depreciation-head">
+        {/* The shared panel is not changed (D1094): its form submit bubbles here, and on an answer
+            it focuses the `.ai-result` article (FOCUS-03), on a failure the question. */}
+        <div
+          className="depreciation-head"
+          onSubmit={() => state.step(1, 2)}
+          onFocus={(event) => event.target.matches(".ai-result") && state.step(2, 0)}
+        >
           <h3 id="depreciation-results">{t("depreciation.results")}</h3>
           <ExplainButton company={company} state={state} preferences={preferences} t={t} />
         </div>

@@ -8,6 +8,7 @@ import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { fixedAssetDepreciationZh as zh } from "../src/fixed-assets/fixed-asset-depreciation-labels.ts";
 import { prefer } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
+import { response } from "./trade-orders-fixtures.ts";
 import {
   at,
   comparisonTable,
@@ -67,6 +68,19 @@ async function open() {
   render(<App />);
   await comparisonTable(zh);
   return fetcher;
+}
+
+/** Sends again from the open panel, focus first as a click does in a browser; returns the scope. */
+async function resend(fetcher: ReturnType<typeof serve>, reply: Response, count: number) {
+  fetcher.mockImplementationOnce(async () => reply);
+  const send = screen.getByRole("button", {
+    name: `✦ ${interpretLabels.zh.demoSend}`,
+  }) as HTMLButtonElement;
+  await vi.waitFor(() => expect(send.disabled).toBe(false));
+  send.focus();
+  fireEvent.click(send);
+  await vi.waitFor(() => expect(bodies(fetcher, "/api/v1/ai/interpret")).toHaveLength(count));
+  return (bodies(fetcher, "/api/v1/ai/interpret").at(-1) as { scope: unknown }).scope;
 }
 
 /** Opens ✦, sends the demo question and returns the scope the page sent. */
@@ -179,17 +193,30 @@ describe("units of production state table: issues and switching back (FAMA-40)",
     expect(table(zh, "detailTable", "straightLine")).toBeTruthy();
     expect(entryHeading("depreciation.section.entry")).toBeTruthy();
     expect(explain(zh).disabled).toBe(false);
-    const send = screen.getByRole("button", { name: `✦ ${interpretLabels.zh.demoSend}` });
-    await vi.waitFor(() => expect((send as HTMLButtonElement).disabled).toBe(false));
-    fireEvent.click(send);
-    await vi.waitFor(() => expect(bodies(fetcher, "/api/v1/ai/interpret")).toHaveLength(2));
-    expect((bodies(fetcher, "/api/v1/ai/interpret").at(-1) as { scope: unknown }).scope).toEqual({
+    expect(await resend(fetcher, response({ status: "answer", text: "直线法解读" }), 2)).toEqual({
       kind: "fixedAssetDepreciation",
       inputs: { ...fa20.inputs, ...usedUp, method: "straightLine" },
     });
-    fireEvent.change(field(zh, "cost"), { target: { value: "20000.00" } });
+    expect(await screen.findByText("直线法解读")).toBeTruthy();
     expect(changed()).toBeNull();
+    expect(panel()).toBeTruthy();
+    fireEvent.change(field(zh, "cost"), { target: { value: "20000.00" } });
     expect(panel()).toBeNull();
+  });
+
+  it("the notice stays on the old answer and on a failed re-send", async () => {
+    const fetcher = await open();
+    enter(usedUp, ["1000", "900", "100"]);
+    await sentScope(fetcher);
+    const oldAnswer = await screen.findByText("演示解读：MA-1");
+    choose("straightLine");
+    (oldAnswer.closest("article") as HTMLElement).focus();
+    expect(changed()).toBeTruthy();
+    await resend(fetcher, response({}, 500), 2);
+    await vi.waitFor(() => expect(screen.getByRole("alert")).toBeTruthy());
+    expect(changed()).toBeTruthy();
+    await resend(fetcher, response({ status: "answer", text: "直线法解读" }), 3);
+    await vi.waitFor(() => expect(changed()).toBeNull());
   });
 
   it("between yearly methods or from unfilled units: no notice, the old answer dropped", async () => {

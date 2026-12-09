@@ -1,10 +1,11 @@
 // FAMA-40 (D1091 AC5): units of production on the FA-20 depreciation page in real Chrome at 390 px,
 // by keyboard only — zh/red with case 2 (the rounding case) and en/green with case 1 (the
 // textbook case). The yearly comparison, the period block and the period's entry are shown, ✦ is
-// enabled, no word or amount breaks across lines and nothing scrolls the page sideways.
+// enabled, no word or amount breaks across lines and nothing scrolls the page sideways. In zh, after
+// an answer, back to straight line keeps the panel marked as changed until a re-send is answered (D1094).
 import { join } from "node:path";
 import assert from "node:assert/strict";
-import { afterAll, beforeAll, test } from "vitest";
+import { afterAll, beforeAll, test, vi } from "vitest";
 import type { Page } from "playwright";
 import { fa1ServiceCycle as sample } from "@erp/core/textbook";
 import { fixedAssetDepreciationZh as zh } from "../../../web/src/fixed-assets/fixed-asset-depreciation-labels.ts";
@@ -12,6 +13,7 @@ import { fixedAssetDepreciationEn as en } from "../../../web/src/fixed-assets/fi
 import { expectNoOverflow } from "../support/ai-interpret-layout.ts";
 import { type Phase, runCase, visible } from "../support/business-events-gui.ts";
 import { expectWordsWhole } from "../support/ledger-interpret-gui.ts";
+import { demoSend, interpretPanel } from "../support/textbook-walkthrough.ts";
 import { createSampleCompany, httpCall, migrateFile } from "../support/textbook-http.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
@@ -27,11 +29,13 @@ beforeAll(async () => {
   const started = performance.now();
   const filename = join(harness.directory, "fixed-asset-units.sqlite");
   await migrateFile(filename);
+  vi.stubEnv("AI_PROVIDER", "demo");
   address = await (await serveFile(harness.webRoot, servers, filename)).listen();
   await createSampleCompany(httpCall(address), COMPANY, sample);
   phase("database", started);
 }, 60_000);
 afterAll(async () => {
+  vi.unstubAllEnvs();
   await closeAll(undefined, servers);
 });
 
@@ -87,6 +91,25 @@ async function expectUnits(page: Page, t: Text, entered: Case, name: string) {
   await expectNoOverflow(page, name);
 }
 
+/**
+ * By mouse at 1280 px, where the panel sits beside the page: answer units of production, click
+ * straight line, then re-send until the notice goes.
+ */
+async function backToYearly(page: Page) {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const panel = interpretPanel(page, "zh");
+  await page.getByRole("button", { name: `✦ ${zh["depreciation.explain"]}` }).click();
+  await demoSend(panel, "zh").click();
+  await visible(panel.getByRole("article"));
+  const straightLine = page.getByRole("radio", { name: zh["depreciation.method.straightLine"] });
+  await page.locator("label", { has: straightLine }).click();
+  const notice = page.getByRole("status").filter({ hasText: zh["depreciation.resultChanged"] });
+  await visible(notice);
+  await demoSend(panel, "zh").click();
+  await notice.waitFor({ state: "detached", timeout: 10_000 });
+  await visible(panel.getByRole("article"));
+}
+
 test("zh/red 390: case 2 by keyboard, words whole and no overflow", async () => {
   await runCase(
     { launching: harness.launching, phase, log, name: "units-zh", language: "zh", theme: "red" },
@@ -102,7 +125,7 @@ test("zh/red 390: case 2 by keyboard, words whole and no overflow", async () => 
           rate: "3.3333",
         },
         "FA-20 units zh",
-      ),
+      ).then(() => backToYearly(page)),
   );
 }, 60_000);
 
