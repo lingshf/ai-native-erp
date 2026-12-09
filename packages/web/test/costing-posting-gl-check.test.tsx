@@ -190,7 +190,7 @@ it("at 390 px wraps the check only between words (costing-posting.css)", async (
     "utf8",
   );
   expect(css).toMatch(
-    /\.costing-gl-check \.grid :is\(th, td\) \{\s*white-space: normal;\s*overflow-wrap: normal;/u,
+    /\.costing-gl-check \.grid :is\(th, td\) \{\s*padding-inline: var\(--space-2\);\s*white-space: normal;\s*overflow-wrap: normal;/u,
   );
   const { t, ask } = await openForm("processCosting", [
     processPreview({ glCheck: processDiffers }),
