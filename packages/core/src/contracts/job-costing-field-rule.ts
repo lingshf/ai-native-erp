@@ -1,8 +1,14 @@
-import { hundredths } from "./job-costing-calc.ts";
-
 // FAMA-29 (D1031): MA-15's field rule, in a module of its own so that a calculator that calls it
 // (MA-16's variable costing, FAMA-39) does not also load the job costing calculation (D814).
 // job-costing.ts re-exports every name here.
+
+/** A well-formed amount of at most two places as whole hundredths, keeping its sign. */
+export function hundredths(value: string): bigint {
+  const negative = value.startsWith("-");
+  const [integer = "0", fraction = ""] = (negative ? value.slice(1) : value).split(".");
+  const size = BigInt(integer + fraction.padEnd(2, "0"));
+  return negative ? -size : size;
+}
 
 export const jobStatuses = ["sold", "finished", "inProcess"] as const;
 export type JobStatus = (typeof jobStatuses)[number];

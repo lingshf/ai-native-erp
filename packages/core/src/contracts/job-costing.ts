@@ -85,8 +85,9 @@ export function jobCostingRate(
   return shownRate(predeterminedRate(budget));
 }
 
-export { hundredths, jobCostingExact } from "./job-costing-calc.ts";
+export { jobCostingExact } from "./job-costing-calc.ts";
 export {
+  hundredths,
   jobCostingFieldIssue,
   jobCostingLimit,
   jobCostingRowFields,
