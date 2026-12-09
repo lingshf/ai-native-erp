@@ -113,11 +113,14 @@ class Loc {
     if (/(fair-value-investment|bond-payable)-schedule/u.test(d)) return 2;
     if (/depreciation-detail/u.test(d)) return 6;
     if (/(转出科目核对|Transferred account check)[^>]*>css\(tbody tr\)/u.test(d)) return process.env.ERP_FAKE_TWOTRANSFERS ? 2 : 3;
-    if (/ledger-detail>css\(tbody tr\)|css\(\.ledger-detail tbody tr\)/u.test(d)) return 5;
+    if (/ledger-detail>css\(tbody tr\)|css\(\.ledger-detail tbody tr\.journal-row\)/u.test(d)) return 5;
     if (/tinv-list-scroll\)>css\(tbody tr button\)/u.test(d)) return COUNTS.invoiceOpeners;
     if (/role\(table,(订单列表|Orders)\)|role\(table,(报价列表|Quotes)\)/u.test(d)) return COUNTS.lists;
     if (process.env.ERP_FAKE_NODIFF && /job-costing-difference/u.test(d)) return 0;
     return COUNTS.other;
+  }
+  async allInnerTexts() {
+    return [await this.innerText()];
   }
   async innerText() {
     const d = this.desc;
@@ -198,6 +201,7 @@ class Page extends Loc {
     const source = String(fn);
     if (source.includes("localStorage")) return { width: this.size.width, prefs: { ...this.prefs, ...(this.teachingOff ? { teaching: false } : {}) } };
     if (source.includes("scrollTo")) return undefined;
+    if (source.includes("scrollY")) return 0;
     if (source.includes("location.hash")) return "#/settlement";
     if (source.includes("scrollBy")) return undefined;
     if (source.includes("elementFromPoint") || source.includes("34.94")) return true;

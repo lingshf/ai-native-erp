@@ -1225,11 +1225,12 @@ function plain(value) {
   return new RegExp(`(?<![\\d.,])${grouped}${tail}(?!\\d|[.,]\\d)`, "u");
 }
 /** A check for `also`: each figure sits in the text of the first element matching `selector`; the layout of that element is logged, not asserted. */
-function regionFigures(selector, what, figures) {
+function regionFigures(selector, what, figures, { every = false } = {}) {
   return async (page, _combo, tag) => {
     const region = page.locator(selector).first();
     await region.waitFor();
-    const text = await region.innerText();
+    // `every`: the page carries several matching summaries; the figures may sit in any of them.
+    const text = every ? (await page.locator(selector).allInnerTexts()).join(" ") : await region.innerText();
     for (const figure of figures) must(figure.test(text), `${tag} ${what} does not carry ${figure}: ${text}`);
   };
 }
@@ -1248,14 +1249,14 @@ function rowsOf(selector, what, count) {
 
 // FA-15 (FAMA-33): 1,000,000.00 bought at 1,000,000.00, effective rate 9.9953 %, interest total 545,000.00 over 5 periods; the answer quotes them unformatted.
 function fa15DebtInvestment(args) {
-  const summary = regionFigures(".debt-investment-summary", "FA-15 summary", [money("1,000,000.00"), /9\.9953\s*%/u, money("545,000.00")]);
+  const summary = regionFigures(".debt-investment-summary", "FA-15 summary", [money("1,000,000.00"), /9\.9953\s*%/u, money("545,000.00")], { every: true });
   return calculatorInterpret(args, { id: "FA-15", table: L.fa15Schedule, figure: GENERIC_AMOUNT, explain: L.explainFa15, name: "37-fa15-debt-investment", answerFigure: [plain("1000000.00"), /9\.9953/u, plain("545000.00")], anchor: (page) => page.locator(".debt-investment-summary").first(), also: allOf(summary, rowsOf(".debt-investment-schedule", "FA-15 schedule", 5), journalSection("debt-investment-journal", "FA-15", GENERIC_AMOUNT)) });
 }
 
 // FA-16 (FAMA-34): the carrying amount 312,548.91 and the OCI balance 14,451.09 at disposal.
 function fa16FvociDebt(args) {
-  const summary = regionFigures(".fvoci-debt-summary", "FA-16 summary", [money("312,548.91"), money("14,451.09")]);
-  return calculatorInterpret(args, { id: "FA-16", figure: GENERIC_AMOUNT, explain: L.explainFa16, name: "38-fa16-fvoci-debt", answerFigure: [plain("312548.91"), plain("14451.09")], anchor: (page) => page.locator(".fvoci-debt-summary").first(), also: allOf(summary, rowsOf(".fvoci-debt-schedule", "FA-16 schedule", 3), journalSection("fvoci-debt-journal", "FA-16", GENERIC_AMOUNT)) });
+  const summary = regionFigures(".fvoci-debt-summary", "FA-16 summary", [money("312,548.91"), money("14,451.09")], { every: true });
+  return calculatorInterpret(args, { id: "FA-16", figure: GENERIC_AMOUNT, explain: L.explainFa16, name: "38-fa16-fvoci-debt", answerFigure: [plain("312548.91"), plain("14451.09")], anchor: (page) => page.locator(".fvoci-debt-summary").first(), also: allOf(summary, rowsOf(".fvoci-debt-schedule", "FA-16 schedule", 3), journalSection("fvoci-debt-journal", "FA-16", GENERIC_AMOUNT, { tall: true })) });
 }
 
 // FA-17 (FAMA-35): FVTPL profit 70,000.00 and the dividends of the FVOCI instrument 12,000.00, retained earnings 58,000.00 at its disposal.
@@ -1419,7 +1420,23 @@ async function askPreview(page, combo, preview) {
 async function costingGlShot({ page, combo, tag }, { preview, regions, lines, answerFigure, lineFigures, regionFigures = [], name, label, minLines = 4 }) {
   // Scroll once to the last region (earlier ones sit above it), then assert everything in that one viewport; nothing below scrolls again.
   const arrange = async () => {
-    await revealBottom(page, regions[regions.length - 1]);
+    // The lines sit below the regions: size the viewport to the page span of regions + lines as the tall journal previews do, then reveal its top.
+    const targets = [...regions, lines];
+    // Resizing re-lays the page out (the heights change with the width of the columns), so measure and resize twice.
+    for (let pass = 0; pass < 2; pass++) {
+      const boxes = [];
+      for (const target of targets) {
+        await target.scrollIntoViewIfNeeded();
+        const box = await target.boundingBox();
+        const scrollY = await page.evaluate(() => window.scrollY);
+        boxes.push({ y: box.y + scrollY, height: box.height });
+      }
+      const top = Math.min(...boxes.map((box) => box.y));
+      const bottom = Math.max(...boxes.map((box) => box.y + box.height));
+      await page.setViewportSize({ width: WIDTH, height: Math.max(HEIGHT, Math.ceil(bottom - top) + 2 * REVEAL_MARGIN + 60) });
+      await revealTop(page, targets[boxes.findIndex((box) => box.y === top)]);
+      await page.waitForTimeout(300);
+    }
     await page.waitForTimeout(200);
   };
   const shown = async (withAnswer) => {
@@ -1545,7 +1562,8 @@ async function adjustmentInterpret({ page, combo, tag }) {
 // Scene 48 (AI-25): the unadjusted ledger of revenue account 4000 (at least four lines, seed-docs.mjs); the excerpt in the answer is only the first three rows and says so. ledger-interpret.ts, demo-ai-ledger-account.ts.
 async function ledgerInterpret({ page, combo, tag }) {
   await page.goto(`${base}/#/ledger?company=DEFAULT&month=${seeded.day.slice(0, 7)}&stage=unadjusted&account=${seeded.ledgerAccount}`);
-  const rows = page.locator(".ledger-detail tbody tr");
+  // The table is virtual: its tbody also holds two spacer rows, so only the data rows (.journal-row) count.
+  const rows = page.locator(".ledger-detail tbody tr.journal-row");
   await rows.first().waitFor();
   must((await rows.count()) >= 4, `${tag} the ledger of ${seeded.ledgerAccount} shows fewer than four rows`);
   await askInterpretation(page, combo, L.explainLedger);
