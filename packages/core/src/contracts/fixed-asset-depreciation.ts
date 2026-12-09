@@ -96,7 +96,7 @@ function residualReachesCost(inputs: FixedAssetDepreciationInputs): boolean {
 }
 
 const isUnitsField = (field: FixedAssetDepreciationField): field is UnitsField =>
-  unitsFields.some((each) => each === field);
+  field.endsWith("Units");
 
 /** Every field's problem, in the order of the form; the units fields by -units.ts. */
 export function fixedAssetDepreciationFieldIssues(

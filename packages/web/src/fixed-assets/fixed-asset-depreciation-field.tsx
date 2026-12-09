@@ -20,28 +20,23 @@ type Props = {
   onChange: (value: string) => void;
 };
 
-const amount = (field: InputField): field is AmountField =>
-  field === "cost" || field === "residualValue" || field === "usefulLifeYears";
-const whole = (field: InputField) => field !== "cost" && field !== "residualValue";
+const isUnits = (field: InputField): field is UnitsField => field.endsWith("Units");
+const whole = (field: InputField) => field === "usefulLifeYears" || isUnits(field);
 const limitsOf = (field: InputField) =>
-  amount(field) ? fixedAssetDepreciationLimits(field) : unitsLimits(field);
-
-/** A `too_large` within the field's own bound is the cross-field rule, named by its own message. */
-const crossFieldKey: Partial<Record<InputField, DepreciationKey>> = {
-  residualValue: "depreciation.issue.belowCost",
-  priorUnits: "depreciation.issue.aboveTotal",
-  periodUnits: "depreciation.issue.aboveRemaining",
-};
+  isUnits(field) ? unitsLimits(field) : fixedAssetDepreciationLimits(field);
 
 /**
  * Core reports a residual value at or above the cost (D1086 case 6), prior units above the total
- * and the period's above what is left (D1091 case 5) as `too_large`; within the field's own bound
- * that is the cross-field rule, so the message names it.
+ * and the period's above what is left (D1091 case 5) as `too_large`. Within the field's own bound
+ * that is the cross-field rule, so the message names it; only these three fields have one, any
+ * other field's `too_large` is beyond its own bound.
  */
 function issueKey(field: InputField, value: string, code: PageFieldCode): DepreciationKey {
-  const cross = crossFieldKey[field];
   const withinOwn = code === "too_large" && Number(value) <= Number(limitsOf(field).max);
-  return cross && withinOwn ? cross : `depreciation.issue.${code}`;
+  if (!withinOwn) return `depreciation.issue.${code}`;
+  return field === "residualValue"
+    ? "depreciation.issue.belowCost"
+    : "depreciation.issue.aboveTotal";
 }
 
 /** One labelled text input and its problem right below it, read out by `role="alert"`. */

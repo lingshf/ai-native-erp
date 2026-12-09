@@ -42,15 +42,14 @@ function wholeOf(inputs: UnitsInputs, field: UnitsField): bigint | undefined {
 }
 
 /**
- * The cross-field ceiling: prior units up to the total, the period's up to what the total leaves
- * after the prior units. Undefined while a field it depends on is itself wrong.
+ * The cross-field rule: prior units above the total, or the period's above what the total leaves
+ * after valid prior units. False while a field it depends on is itself wrong.
  */
-function ceilingOf(inputs: UnitsInputs, field: UnitsField): bigint | undefined {
-  const total = wholeOf(inputs, "totalUnits");
-  if (field === "totalUnits" || total === undefined) return undefined;
-  if (field === "priorUnits") return total;
-  const prior = wholeOf(inputs, "priorUnits");
-  return prior === undefined || prior > total ? undefined : total - prior;
+function beyondTotal(inputs: UnitsInputs, field: UnitsField): boolean {
+  const [total, prior, period] = unitsFields.map((each) => wholeOf(inputs, each));
+  if (field === "totalUnits" || total === undefined || prior === undefined) return false;
+  if (field === "priorUnits") return prior > total;
+  return prior <= total && period !== undefined && prior + period > total;
 }
 
 /**
@@ -64,9 +63,7 @@ export function unitsFieldIssue(
 ): UnitsFieldCode | undefined {
   if (!applies) return inputs[field] === undefined ? undefined : "not_applicable";
   const own = ownUnitsIssue(field, inputs[field]);
-  if (own) return own;
-  const ceiling = ceilingOf(inputs, field);
-  return ceiling !== undefined && BigInt(inputs[field] ?? "0") > ceiling ? "too_large" : undefined;
+  return own ?? (beyondTotal(inputs, field) ? "too_large" : undefined);
 }
 
 /** Valid units of production in whole units. */

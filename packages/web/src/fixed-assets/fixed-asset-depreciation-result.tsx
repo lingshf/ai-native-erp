@@ -10,27 +10,25 @@ import { UnitsOfProductionBlock } from "./fixed-asset-depreciation-units.tsx";
 
 type Figures = Shown & { result: FixedAssetDepreciationFigures; teaching: boolean };
 
-/** The selected method's headline: year 1 (FAMA-40: the period's with units of production). */
-function selectedRow({ result, language, t }: Shown & { result: FixedAssetDepreciationFigures }) {
-  const { method, unitsOfProduction: units } = result;
-  if (method === "unitsOfProduction")
-    return [
-      t("depreciation.measure.period"),
-      decimalText(units?.periodDepreciation ?? "", language),
-    ];
+/** The selected yearly method's year 1; units of production's period is in its own block. */
+function firstYearRows({ result, language, t }: Shown & { result: FixedAssetDepreciationFigures }) {
+  const { method } = result;
+  if (method === "unitsOfProduction") return [];
   const name = t(`depreciation.method.${method}`);
   return [
-    t("depreciation.measure.firstYear", { method: name }),
-    decimalText(result.firstYear[method], language),
+    [
+      t("depreciation.measure.firstYear", { method: name }),
+      decimalText(result.firstYear[method], language),
+    ],
   ];
 }
 
-/** The headline amounts: D, the selected method's and, for double declining, the switch. */
+/** The headline amounts: D, the selected yearly method's year 1 and, for double declining, the switch. */
 function Summary(shown: Shown & { result: FixedAssetDepreciationFigures }) {
   const { result, language, t } = shown;
   const rows = [
     [t("depreciation.measure.depreciableAmount"), decimalText(result.depreciableAmount, language)],
-    selectedRow(shown),
+    ...firstYearRows(shown),
     ...(result.switchYear === null
       ? []
       : [

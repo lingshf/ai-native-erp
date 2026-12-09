@@ -33,7 +33,8 @@ const unitsField = (key: (typeof units)[number]) =>
   screen.queryByLabelText(zh[`depreciation.field.${key}`]);
 const issue = (key: string) => document.getElementById(`depreciation-${key}-issue`)?.textContent;
 const blocked = () => document.getElementById("depreciation-blocked")?.textContent;
-const unitsBlock = () => screen.queryByRole("heading", { name: zh["depreciation.section.units"] });
+const unitsBlock = () =>
+  screen.queryByRole("heading", { name: zh["depreciation.method.unitsOfProduction"] });
 const entryHeading = (key: "depreciation.section.entry" | "depreciation.section.periodEntry") =>
   screen.queryByRole("heading", { name: zh[key] });
 
@@ -110,7 +111,7 @@ describe("units of production state table: hidden, unfilled and valid (FAMA-40)"
   it("units of production, valid: the period block and entry, sent with the three units", async () => {
     const fetcher = await open();
     enter(rounding, ["30000", "10000", "10000"]);
-    expect(summary(zh["depreciation.measure.period"])).toBe("33,333.34");
+    expect(summary(zh["depreciation.units.periodDepreciation"])).toBe("33,333.34");
     expect(summary(zh["depreciation.units.unitRateShown"])).toBe("3.3333");
     expect(summary(zh["depreciation.units.priorAccumulated"])).toBe("33,333.33");
     expect(summary(zh["depreciation.units.accumulated"])).toBe("66,666.67");
@@ -118,7 +119,9 @@ describe("units of production state table: hidden, unfilled and valid (FAMA-40)"
     expect(screen.getByText(zh["depreciation.rule.unitsOfProduction"])).toBeTruthy();
     expect(table(zh, "comparisonTable")).toBeTruthy();
     expect(screen.queryByRole("table", { name: /逐年明细/u })).toBeNull();
-    expect(screen.getByRole("table", { name: zh["depreciation.periodEntryTable"] })).toBeTruthy();
+    expect(
+      screen.getByRole("table", { name: zh["depreciation.section.periodEntry"] }),
+    ).toBeTruthy();
     expect(await sentScope(fetcher)).toEqual({
       kind: "fixedAssetDepreciation",
       inputs: {
@@ -137,7 +140,9 @@ describe("units of production state table: hidden, unfilled and valid (FAMA-40)"
     enter({ cost: "300000.00", residualValue: "15000.00" }, ["500000", "0", "0"]);
     expect(entryHeading("depreciation.section.periodEntry")).toBeTruthy();
     expect(screen.getByText(zh["depreciation.noPeriodEntry"])).toBeTruthy();
-    expect(screen.queryByRole("table", { name: zh["depreciation.periodEntryTable"] })).toBeNull();
+    expect(
+      screen.queryByRole("table", { name: zh["depreciation.section.periodEntry"] }),
+    ).toBeNull();
   });
 });
 
@@ -145,7 +150,7 @@ describe("units of production state table: issues and switching back (FAMA-40)",
   it("a field issue (case 5 and prior above total): named beside it, results hidden", async () => {
     await open();
     enter(usedUp, ["1000", "900", "101"]);
-    expect(issue("periodUnits")).toBe(zh["depreciation.issue.aboveRemaining"]);
+    expect(issue("periodUnits")).toBe(zh["depreciation.issue.aboveTotal"]);
     expect(table(zh, "comparisonTable")).toBeNull();
     expect(explain(zh).disabled).toBe(true);
     expect(blocked()).toBe(`${zh["depreciation.fixFields"]} ${zh["depreciation.explainBlocked"]}`);

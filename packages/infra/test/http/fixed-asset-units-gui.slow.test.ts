@@ -78,7 +78,9 @@ async function expectUnits(page: Page, t: Text, entered: Case, name: string) {
   assert.ok(text.includes(entered.period), `${name}: the period ${entered.period}`);
   assert.ok(text.includes(entered.rate), `${name}: the rate ${entered.rate}`);
   await visible(page.getByRole("table", { name: t["depreciation.comparisonTable"], exact: true }));
-  await visible(page.getByRole("table", { name: t["depreciation.periodEntryTable"], exact: true }));
+  await visible(
+    page.getByRole("table", { name: t["depreciation.section.periodEntry"], exact: true }),
+  );
   const explain = page.getByRole("button", { name: `✦ ${t["depreciation.explain"]}` });
   assert.equal(await explain.isEnabled(), true, `${name}: ✦ enabled`);
   await expectWordsWhole(page.locator(".depreciation-table, .depreciation-summary"), name);

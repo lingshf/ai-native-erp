@@ -76,7 +76,11 @@ export function FixedAssetDepreciationInputsCard({ state, language, t }: Props) 
         ))}
       </fieldset>
       {state.form.method === "unitsOfProduction" && (
-        <Fields legend={t("depreciation.block.units")} fields={unitsFields} {...shown} />
+        <Fields
+          legend={t("depreciation.method.unitsOfProduction")}
+          fields={unitsFields}
+          {...shown}
+        />
       )}
       <div className="ui-form-actions">
         <button type="button" className="btn btn-secondary" onClick={state.loadSample}>

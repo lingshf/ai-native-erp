@@ -119,35 +119,26 @@ export function DetailTable({
   );
 }
 
-const entryText = {
-  yearly: {
-    section: "depreciation.section.entry",
-    none: "depreciation.noEntry",
-    table: "depreciation.entryTable",
-  },
-  units: {
-    section: "depreciation.section.periodEntry",
-    none: "depreciation.noPeriodEntry",
-    table: "depreciation.periodEntryTable",
-  },
-} as const;
-
 /**
  * Year 1's entry (FAMA-40: the period's with units of production), previewed only; at 0 a
  * sentence instead of an empty table.
  */
 export function EntrySection({ result, language, t }: Figures) {
   const { entry } = result;
-  const text = entryText[result.method === "unitsOfProduction" ? "units" : "yearly"];
+  const kind = result.method === "unitsOfProduction" ? "periodEntry" : "entry";
   return (
     <section className="depreciation-stack" aria-labelledby="depreciation-entry">
-      <h4 id="depreciation-entry">{t(text.section)}</h4>
+      <h4 id="depreciation-entry">{t(`depreciation.section.${kind}`)}</h4>
       {entry === null ? (
-        <p className="card depreciation-empty">{t(text.none)}</p>
+        <p className="card depreciation-empty">
+          {t(kind === "entry" ? "depreciation.noEntry" : "depreciation.noPeriodEntry")}
+        </p>
       ) : (
         <div className="card grid-wrap scroll-hint">
           <table className="grid depreciation-table">
-            <caption>{t(text.table)}</caption>
+            <caption>
+              {t(kind === "entry" ? "depreciation.entryTable" : "depreciation.section.periodEntry")}
+            </caption>
             <thead>
               <tr>
                 <th scope="col">{t("depreciation.column.account")}</th>

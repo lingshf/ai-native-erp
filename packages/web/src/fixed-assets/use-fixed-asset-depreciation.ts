@@ -6,7 +6,6 @@ import {
   type FixedAssetDepreciationFieldCode,
   type FixedAssetDepreciationInputs,
   fixedAssetDepreciationFieldIssues,
-  unitsFields,
 } from "@erp/core/contracts/fixed-asset-depreciation";
 
 /** Teaching sample FA-20 (FAMA-38), the same numbers as `@erp/core/textbook` `fa20Inputs`. */
@@ -34,15 +33,11 @@ const noUnits = { totalUnits: "", priorUnits: "", periodUnits: "" };
  * FAMA-40 (D1091): what is calculated and sent. The units only with units of production, and an
  * empty one left out so core says `required`.
  */
-function inputsOf({ totalUnits, priorUnits, periodUnits, ...yearly }: Form) {
-  if (yearly.method !== "unitsOfProduction") return yearly;
-  const units = { totalUnits, priorUnits, periodUnits };
-  return {
-    ...yearly,
-    ...Object.fromEntries(
-      unitsFields.flatMap((field) => (units[field] ? [[field, units[field]]] : [])),
-    ),
-  } as FixedAssetDepreciationInputs;
+function inputsOf(form: Form): FixedAssetDepreciationInputs {
+  const byUnits = form.method === "unitsOfProduction";
+  return Object.fromEntries(
+    Object.entries(form).filter(([field, value]) => !(field in noUnits) || (byUnits && value)),
+  ) as Partial<Form> as FixedAssetDepreciationInputs;
 }
 
 /**
@@ -63,21 +58,15 @@ const onlyRequired = (issues: Issues) => [...issues.values()].every((code) => co
  * The yearly methods side by side while units of production waits for its units: the comparison
  * stays in view (state table, "工作量法、未填").
  */
-function comparisonOf(inputs: FixedAssetDepreciationInputs, issues: Issues) {
-  if (inputs.method !== "unitsOfProduction" || !onlyRequired(issues)) return undefined;
-  const { cost, residualValue, usefulLifeYears } = inputs;
-  const yearly = calculateFixedAssetDepreciation({
-    cost,
-    residualValue,
-    usefulLifeYears,
-    method: "straightLine",
-  });
+function comparisonOf(form: Form, issues: Issues) {
+  if (form.method !== "unitsOfProduction" || !onlyRequired(issues)) return undefined;
+  const yearly = calculateFixedAssetDepreciation(inputsOf({ ...form, method: "straightLine" }));
   return yearly.status === "fieldIssues" ? undefined : yearly;
 }
 
 /**
- * FAMA-38 (D1086): three amounts and a method (FAMA-40: and the units) calculated in the browser as they are typed, with
- * the same core function the `fixedAssetDepreciation` interpret scope runs on the server.
+ * FAMA-38 (D1086): three amounts and a method (FAMA-40: and the units) calculated in the browser
+ * as they are typed, with the same core function the `fixedAssetDepreciation` interpret scope runs on the server.
  * `result` is undefined while a field is empty or wrong.
  */
 export function useFixedAssetDepreciation() {
@@ -105,7 +94,7 @@ export function useFixedAssetDepreciation() {
     /** Some field is wrong, not merely a units field still empty. */
     hasProblems: !onlyRequired(issues),
     result: calculated.status === "fieldIssues" ? undefined : calculated,
-    comparison: comparisonOf(inputs, issues),
+    comparison: comparisonOf(form, issues),
   };
 }
 
