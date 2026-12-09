@@ -201,6 +201,16 @@ test("preview lines scrolled out of the final viewport after the answer fail sce
   }
 });
 
+test("a GL check region without the ending WIP balance fails scene 43", () => {
+  const { result, dir } = run({ ERP_FAKE_NOGLFIGURE: "1", ERP_CAPTURE_SCENES: "processCostingPreview" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /GL check does not carry 10,800\.00/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("a preview without the expected line figure fails scene 43", () => {
   const { result, dir } = run({ ERP_FAKE_NOLINEFIGURE: "1", ERP_CAPTURE_SCENES: "processCostingPreview" });
   try {

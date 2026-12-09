@@ -28,7 +28,7 @@ const ANSWER = [
 ].join(" ");
 // The numbers scenes 02-20 look for in the page text are taken from the capture script itself, so the fake page always carries them.
 const scriptNumbers = [...readFileSync(new URL("./capture-v0.37.0.mjs", import.meta.url), "utf8").matchAll(/-?\d+(?:,\d{3})*\\?\.\d+/gu)].map((match) => match[0].replace("\\", ""));
-const FIGURES = `${scriptNumbers.map((n) => `${n} ${n}% \u2212${n}`).join(" ")} 19.54 % 59,000.00 43,680.00 10,800.00 100,000.00 252,500.00 182,500.00 少分配 Under-applied 2,000.00 38.00 50.00 ${seeded.stockAccount} 1,130.00 226.00`;
+const FIGURES = `${scriptNumbers.map((n) => `${n} ${n}% \u2212${n}`).join(" ")} 19.54 % 59,000.00 43,680.00 5,320.00 26,000.00 23,000.00 10,800.00 100,000.00 30,000.00 20,000.00 50,000.00 42,000.00 40,500.00 102,000.00 252,500.00 182,500.00 少分配 Under-applied 2,000.00 38.00 50.00 ${seeded.stockAccount} 1,130.00 226.00`;
 
 class Loc {
   constructor(page, desc) {
@@ -122,6 +122,8 @@ class Loc {
   async innerText() {
     const d = this.desc;
     if (process.env.ERP_FAKE_NOLINEFIGURE && /role\(table,(凭证行|Journal lines)/u.test(d)) return "no figures";
+    if (/role\(table,(凭证行|Journal lines)/u.test(d)) return FIGURES.replace("10,800.00 ", "");
+    if (process.env.ERP_FAKE_NOGLFIGURE && /role\(region,\D{0,6}(与总账核对|General ledger check)/u.test(d)) return "no figures";
     if (/ai-interpret-answer/u.test(d) && process.env.ERP_FAKE_BADFIGURE) return "少分配 102000.00 元 102000.00 is under-applied";
     if (/ai-interpret-answer/u.test(d) && /#\/ledger/u.test(this.page.lastGoto ?? "")) return process.env.ERP_FAKE_LEDGERALL ? LEDGER_ANSWER.replace(/前 3 行/u, "前 5 行").replace(/first 3 rows/u, "first 5 rows") : LEDGER_ANSWER;
     if (/ai-interpret-answer/u.test(d) && /trade-(settlements|adjustments)/u.test(this.page.lastGoto ?? "")) return "演示解读：应收 1,130.00 元。 Demo reading: 1,130.00 receivable.";
