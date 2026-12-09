@@ -929,7 +929,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D897 | 表 | PERF-AGE-2 按方向 A 实现（TL 确认，不加迁移）：① 合计、账龄与首页的聚合形状在读一次屏障（`once`… | [design/tasks/S38.md:63](tasks/S38.md) |
 | D898 | 表 | AI-12 打包一次性例外（TL 批准方案 A）：bundle-measure run 47394185770（base… | [design/tasks/S38.md:64](tasks/S38.md) |
 | D899 | 表 | FX-14 打包例外（TL 批准）：bundle-measure run 47397365678（base 797db5… | [design/tasks/S38.md:65](tasks/S38.md) |
-| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:66](tasks/S38.md)；[design/tasks/AI-NATIVE-epic.md:619](tasks/AI-NATIVE-epic.md)；[design/tasks/FAMA-36-expected-credit-loss.md:209](tasks/FAMA-36-expected-credit-loss.md) 等 5 处 |
+| D900 | 表 | PROC-11 模板条款：① “入口参数与异常”加“工具输入边界”，命令行工具与脚本按 S35 回顾行动 2 逐个参数列… | [design/tasks/S38.md:66](tasks/S38.md)；[design/tasks/AI-NATIVE-epic.md:619](tasks/AI-NATIVE-epic.md)；[design/tasks/FAMA-36-expected-credit-loss.md:209](tasks/FAMA-36-expected-credit-loss.md) 等 6 处 |
 | D901 | 表 | S39 目标、顺序与范围：① 教学样例缺口优先，从 FAMA §1 “以后再做”中选不需用户决定、不加迁移、能用现有数据… | [design/tasks/S39.md:94](tasks/S39.md) |
 | D902 | 表 | FAMA-11 间接法：① 不加迁移、不加“非现金”标记，由科目现有现金流量类别推出，规则唯一 | [design/tasks/S39.md:95](tasks/S39.md) |
 | D903 | 表 | FAMA-12 弹性预算与制造费用差异：① 浏览器内纯计算（BigInt），无计算端点、不生成凭证——与本量利不同（本量… | [design/tasks/S39.md:96](tasks/S39.md) |
@@ -1113,4 +1113,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1081 | 表 | GL-COST-04 AC8 打包预算专项例外（只适用本任务，不作通则）：<br>① `CostingPostings`… | [design/tasks/S54.md:103](tasks/S54.md) |
 | D1082 | 表 | 更正 D1079 与 AI-24 §3 说明文本中的外币汇率措辞：<br>① 预付 / 预收的本位币金额按记账日的汇率折… | [design/tasks/S54.md:104](tasks/S54.md) |
 | D1083 | 表 | GL-COST-04 专项（不作通则）：为修复 390 px 英文“项目”列单词被逐字母断行，`CostingPosti`… | [design/tasks/S54.md:105](tasks/S54.md) |
-| D1084 | 表 | 任务书中“手工走一遍”类证据（例如 AI-24 AC10）的含义：<br>① 由独立 QA 本人在真实 Windows … | [design/tasks/S54.md:106](tasks/S54.md) |
+| D1084 | 表 | 任务书中“手工走一遍”类证据（例如 AI-24 AC10）的含义：<br>① 由独立 QA 本人在真实 Windows … | [design/tasks/S54.md:106](tasks/S54.md)；[design/tasks/S55.md:88](tasks/S55.md) |
+| D1085 | 表 | S55 范围、顺序与人员：<br>① 三项三线：甲 FAMA-38（FA-20 固定资产折旧方法计算器，`/fixed-`… | [design/tasks/S55.md:105](tasks/S55.md) |
+| D1086 | 表 | FAMA-38 / FA-20 设计：<br>① 新页面 `/fixed-asset-depreciation`、样例 … | [design/tasks/FAMA-38-fixed-asset-depreciation.md:235](tasks/FAMA-38-fixed-asset-depreciation.md) |
+| D1087 | 表 | GL-COST-05 设计：<br>⓪ 前置：乙线先以小 PR FIX-GLCHECK-390 修复 `9107bd5`… | [design/tasks/GL-COST-05-job-costing-gl-check.md:154](tasks/GL-COST-05-job-costing-gl-check.md) |
+| D1088 | 表 | AI-25 设计：<br>① 新解读范围 `ledgerAccount`，请求必带 `watermark` 与 `acc`… | [design/tasks/AI-25-ledger-interpret.md:119](tasks/AI-25-ledger-interpret.md) |
