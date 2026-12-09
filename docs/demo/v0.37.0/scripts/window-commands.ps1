@@ -41,13 +41,13 @@ function Save-Exit([string]$Step, [int]$Code, [string]$RawLog) {
 }
 # The TSV header is written before the first sample, so a non-empty file is not a sample: need data rows of snapshot 1 listening on every port, and no error row.
 function Get-FirstSample([string]$Path, [int[]]$Ports) {
-  $result = @{ Ok = $false; Error = $false }
+  $result = @{ Ok = $false; Error = $false; Locked = $false }
   if (-not (Test-Path -LiteralPath $Path)) { return $result }
   # gate-snapshot creates the TSV with an exclusive handle while it writes the header; only that sharing/lock violation (Win32 32/33) is transient and the caller polls again until its deadline. Any other read error is rethrown.
   try { $stream = [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite) } catch [IO.IOException] {
     # PowerShell wraps .NET method errors in MethodInvocationException; the Win32 code is on the inner exception.
     $inner = if ($_.Exception.InnerException) { $_.Exception.InnerException } else { $_.Exception }
-    if (($inner.HResult -band 0xFFFF) -in 32, 33) { return $result }
+    if (($inner.HResult -band 0xFFFF) -in 32, 33) { $result.Locked = $true; return $result }
     throw
   }
   try { $text = (New-Object IO.StreamReader($stream, $utf8)).ReadToEnd() } finally { $stream.Dispose() }
@@ -80,6 +80,7 @@ try {
   $snapshot = Start-Process pwsh -PassThru -WindowStyle Hidden -ArgumentList @("-NoProfile", "-File", (Join-Path $scripts "snapshot-loop.ps1"), "-OutFile", (Join-Path $OutDir "snapshot.tsv"), "-Ports", "$Port,4173", "-StopFile", $stop, "-IntervalSeconds", "$SnapshotSeconds")
   Write-Log "snapshot loop pid=$($snapshot.Id) started=$([DateTimeOffset]::Now.ToString('o'))" | Out-Null
   $tsv = Join-Path $OutDir "snapshot.tsv"
+  $lockLogged = $false
   $deadline = [DateTime]::UtcNow.AddSeconds($SnapshotStartSeconds)
   do {
     try { $sample = Get-FirstSample $tsv @($Port, 4173) }
@@ -89,6 +90,7 @@ try {
       Write-Log "snapshot first-sample read failed: $($e.GetType().Name) 0x$($e.HResult.ToString('X8')) $($e.Message)" | Out-Null
       $failed = "snapshot"; exit 1
     }
+    if ($sample.Locked -and -not $lockLogged) { $lockLogged = $true; Write-Log "snapshot.tsv is locked by the header write; polling again" | Out-Null }
     if ($sample.Ok -or $sample.Error -or $snapshot.HasExited) { break }
     Start-Sleep -Milliseconds 500
   } while ([DateTime]::UtcNow -lt $deadline)
