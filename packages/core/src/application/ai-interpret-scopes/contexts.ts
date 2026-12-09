@@ -52,3 +52,4 @@ export type { TradeSettlementContext } from "./trade-settlement.ts";
 export type { ExpectedCreditLossContext } from "./expected-credit-loss.ts";
 export type { BondPayableContext } from "./bond-payable.ts";
 export type { TradeActionContext } from "./trade-action.ts";
+export type { FixedAssetDepreciationContext } from "./fixed-asset-depreciation.ts";

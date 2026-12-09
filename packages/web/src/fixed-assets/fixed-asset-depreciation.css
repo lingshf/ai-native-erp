@@ -1,0 +1,125 @@
+/* FAMA-38 (D1086): the depreciation methods page. Shared looks live in components.css; this lays out
+ * the asset fieldset and the method radios (stacked below 600 px) and the result tables, each of
+ * which scrolls in its own .grid-wrap.scroll-hint and keeps its year column in view on narrow screens. */
+.depreciation,
+.depreciation-inputs,
+.depreciation-results,
+.depreciation-stack {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.depreciation h3,
+.depreciation h4,
+.depreciation-stack p,
+.depreciation-note p,
+.depreciation-note ul {
+  margin: 0;
+}
+.depreciation-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.depreciation-block {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.depreciation-block > legend {
+  grid-column: 1 / -1;
+  padding: 0;
+  font-weight: 600;
+}
+.depreciation-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+.depreciation-methods > legend {
+  inline-size: 100%;
+  margin-block-end: var(--space-2);
+}
+.depreciation-method {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.depreciation-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.depreciation-field input {
+  inline-size: 100%;
+  min-inline-size: 8rem;
+  text-align: end;
+}
+.depreciation .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.depreciation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.depreciation-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.depreciation-table tfoot th,
+.depreciation-table tfoot td {
+  font-weight: 600;
+  border-block-start: 2px solid var(--color-border);
+}
+.depreciation-frame > .depreciation-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+.depreciation-mark {
+  display: block;
+  font-weight: 400;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.depreciation-detail {
+  min-inline-size: 36rem;
+}
+.depreciation-empty {
+  margin: 0;
+}
+.depreciation-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.depreciation-summary > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--space-4);
+}
+.depreciation-summary dd {
+  margin: 0;
+}
+@media (max-width: 599px) {
+  .depreciation-block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .depreciation-table {
+    min-inline-size: 28rem;
+  }
+  .depreciation-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}
