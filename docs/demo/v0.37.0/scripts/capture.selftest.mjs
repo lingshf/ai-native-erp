@@ -1,0 +1,232 @@
+// D1036 ① gate 1: runs capture-v0.37.0.mjs against fake-browser.mjs (no browser, no server, no account), cwd = repo root.
+//   node --test docs/demo/v0.37.0/scripts/capture.selftest.mjs   (not collected by Vitest)
+// It walks all 48 scenes in both languages (96 base shots; the fake records 98 because it overflows scene 28 in both languages and so takes one scrolled shot each; the real count is for gate 2), with no scene filter.
+// The fake answers from the locator chain, so this does not verify a selector against the real page (gate 2 does).
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { test } from "node:test";
+
+const here = import.meta.dirname;
+const capture = join(here, "capture-v0.37.0.mjs");
+const seeded = {
+  day: "2026-01-15",
+  journalId: "J-fake",
+  orderId: "PO-fake",
+  quoteId: "QT-fake",
+  stockProduct: "STOCK",
+  stockAccount: "1310",
+  validUntil: "2026-02-14",
+  invoices: ["AP-DEMO", "AP-DEMO2", "AP-STOCK34", "AR-STOCK34", "AR-ADJ37", "AR-LEDGER37A", "AR-LEDGER37B"],
+  settlementParty: "PARTY2",
+  settlementInvoice: "AR-STOCK34",
+  adjustmentSource: "00000000-0000-4000-8000-000000000001",
+  ledgerAccount: "4000",
+};
+
+function run(extra = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "capture-selftest-"));
+  const seedFile = join(dir, "seed-ids.json");
+  writeFileSync(seedFile, JSON.stringify(seeded));
+  const result = spawnSync(process.execPath, [capture, "http://127.0.0.1:1", join(dir, "shots"), seedFile], {
+    cwd: resolve(here, "../../../.."),
+    encoding: "utf8",
+    env: { ...process.env, ERP_CAPTURE_FAKE_BROWSER: join(here, "fake-browser.mjs"), ERP_CAPTURE_FAKE_SEED: seedFile, ...extra },
+  });
+  return { result, dir };
+}
+
+test("walks all 48 scenes in both languages and records every shot", () => {
+  const { result, dir } = run();
+  try {
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    const shots = JSON.parse(readFileSync(join(dir, "shots", "capture-log.json"), "utf8")).log.filter((entry) => entry.shot);
+    assert.equal(shots.length, 98, "48 scenes x 2 languages + 2 scrolled shots (the fake overflows in both)");
+    for (const prefix of ["01-catalogue-35-", "26-fa11-", "27-ma15-", "28-ma14-", "29-order-list-", "30-quote-list-", "31-invoice-detail-", "32-fa12-", "33-fa13-", "34-fa14-", "35-costing-preview-", "36-costing-post-reverse-", "37-fa15-", "38-fa16-", "39-fa17-", "40-fa18-", "41-fa19-", "42-fa20-", "43-costing-process-", "44-costing-activity-", "45-costing-job-", "46-settlement-", "47-adjustment-", "48-ledger-"])
+      assert.equal(shots.filter((entry) => entry.shot.startsWith(prefix)).length, prefix === "28-ma14-" ? 4 : 2, prefix);
+    assert.equal(shots.filter((entry) => entry.shot.includes("-scrolled")).length, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a withheld identifier in the answer fails the run", () => {
+  const { result, dir } = run({ ERP_FAKE_LEAK: "1" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /withheld identifier PO-fake/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a consolidation journal preview with fewer than six entries fails scene 33", () => {
+  const { result, dir } = run({ ERP_FAKE_FIVEENTRIES: "1", ERP_CAPTURE_SCENES: "fa13Consolidation" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /FA-13 journal preview does not show all six entries/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a run detail without the batch number fails scene 36", () => {
+  const { result, dir } = run({ ERP_FAKE_NOBATCH: "1", ERP_CAPTURE_SCENES: "costingPostReverse" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /the run detail does not carry the batch number/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a posted journal without the source module JOBCOST fails scene 36", () => {
+  const { result, dir } = run({ ERP_FAKE_NOMODULE: "1", ERP_CAPTURE_SCENES: "costingPostReverse" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /the posted journal does not show the source module JOBCOST/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an answer carrying only the adjusted figure fails scene 27", () => {
+  const { result, dir } = run({ ERP_FAKE_BADFIGURE: "1", ERP_CAPTURE_SCENES: "ma15JobCosting" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-15 answer does not quote the key figure: 少分配 102000\.00 元/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a wrong invoice status alone fails scene 31 (lines and side are right)", () => {
+  const { result, dir } = run({ ERP_FAKE_STATUSWRONG: "1", ERP_CAPTURE_SCENES: "invoiceDetailInterpret" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /invoice detail shows status settled but the answer states open/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a clipped MA-14 value column fails scene 28", () => {
+  const { result, dir } = run({ ERP_FAKE_MA14CLIP: "1", ERP_CAPTURE_SCENES: "ma14TransferPricing" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-14 first value column header/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a clipped last MA-14 column fails the scrolled shot of scene 28", () => {
+  const { result, dir } = run({ ERP_FAKE_MA14LASTCLIP: "1", ERP_CAPTURE_SCENES: "ma14TransferPricing" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-14 last column header \(scrolled\)/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a table that does not overflow takes no scrolled shot", () => {
+  const { result, dir } = run({ ERP_FAKE_NOWRAPOVERFLOW: "1", ERP_CAPTURE_SCENES: "ma14TransferPricing" });
+  try {
+    assert.equal(result.status, 0, result.stderr);
+    const shots = JSON.parse(readFileSync(join(dir, "shots", "capture-log.json"), "utf8")).log.filter((entry) => entry.shot);
+    assert.equal(shots.length, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a missing difference section fails scene 27", () => {
+  const { result, dir } = run({ ERP_FAKE_NODIFF: "1" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-15 overhead difference/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an unknown scene name is rejected", () => {
+  const { result, dir } = run({ ERP_CAPTURE_SCENES: "noSuchScene" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /unknown scene noSuchScene/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the scene functions 26-48 are registered in the loop", () => {
+  const source = readFileSync(capture, "utf8");
+  for (const name of ["fa11DeferredTax", "ma15JobCosting", "ma14TransferPricing", "orderListInterpret", "quoteListInterpret", "invoiceDetailInterpret", "fa12EquityMethod", "fa13Consolidation", "fa14LeaseLiability", "costingPreview", "costingPostReverse", "fa15DebtInvestment", "fa16FvociDebt", "fa17FairValueInvestment", "fa18ExpectedCreditLoss", "fa19BondPayable", "fa20Depreciation", "processCostingPreview", "activityCostingPostJournal", "jobCostingGlCheck", "settlementInterpret", "adjustmentInterpret", "ledgerInterpret"])
+    assert.match(source, new RegExp(`const scenes = \\[[^\\]]*\\b${name}\\b`, "u"), name);
+  assert.equal(readdirSync(here).includes("fake-browser.mjs"), true);
+});
+
+test("a job costing preview with fewer than three transferred-account rows fails scene 45", () => {
+  const { result, dir } = run({ ERP_FAKE_TWOTRANSFERS: "1", ERP_CAPTURE_SCENES: "jobCostingGlCheck" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /the transferred account check does not show 3 rows/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a first GL check table scrolled out of the final viewport fails scene 45", () => {
+  const { result, dir } = run({ ERP_FAKE_FIRSTGLOFF: "1", ERP_CAPTURE_SCENES: "jobCostingGlCheck" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-15 GL-COST-05 GL check is (not|outside)|MA-15 GL-COST-05 GL check/u);
+    assert.doesNotMatch(result.stderr, /answer does not quote/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("preview lines scrolled out of the final viewport after the answer fail scene 45", () => {
+  const { result, dir } = run({ ERP_FAKE_LINESOFF: "1", ERP_CAPTURE_SCENES: "jobCostingGlCheck" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-15 GL-COST-05 preview lines/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a GL check region without the ending WIP balance fails scene 43", () => {
+  const { result, dir } = run({ ERP_FAKE_NOGLFIGURE: "1", ERP_CAPTURE_SCENES: "processCostingPreview" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /GL check does not carry 10,800\.00/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a preview without the expected line figure fails scene 43", () => {
+  const { result, dir } = run({ ERP_FAKE_NOLINEFIGURE: "1", ERP_CAPTURE_SCENES: "processCostingPreview" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /preview lines do not carry 43,680\.00/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a ledger answer whose excerpt is not the first three rows fails scene 48", () => {
+  const { result, dir } = run({ ERP_FAKE_LEDGERALL: "1", ERP_CAPTURE_SCENES: "ledgerInterpret" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /excerpt is not the first 3 rows/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
