@@ -67,6 +67,8 @@ export const textbookSampleSchema = z.strictObject({
     "/bond-payable",
     // FAMA-38 (D1086): FA-20's page alone; appended after FA-19.
     "/fixed-asset-depreciation",
+    // FAMA-39 (D1090): MA-16's page alone; appended after FA-20.
+    "/management/variable-costing",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),

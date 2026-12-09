@@ -1,0 +1,121 @@
+import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
+// Same import order as JobCosting: the preload lists match, which keeps the first screen within
+// its budget.
+import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
+import { MessageBar } from "../ui/components/message-bar.tsx";
+import type { Preferences } from "../ui/index.ts";
+import { CompanyPage } from "./company-page.tsx";
+import { VariableCostingInputsCard } from "./variable-costing-inputs.tsx";
+import { type VariableCostingText, variableCostingText } from "./variable-costing-labels.ts";
+import { VariableCostingResult } from "./variable-costing-result.tsx";
+import { useVariableCosting, type VariableCostingState } from "./use-variable-costing.ts";
+import "./variable-costing.css";
+
+/**
+ * FAMA-39 (D1090): MA-16's variable and absorption costing income statements side by side and
+ * where their difference comes from. A teaching calculator: calculated in the browser as the
+ * inputs are typed; nothing is read from or written to the books.
+ */
+export default function VariableCosting({ preferences }: { preferences: Preferences }) {
+  const { language, teaching } = preferences;
+  const t = variableCostingText(language);
+  return (
+    <CompanyPage
+      language={language}
+      t={t}
+      render={(selector, company) => (
+        <section className="page variable-costing">
+          <PageHeader
+            title={t("variableCosting.title")}
+            description={t("variableCosting.description")}
+            context={selector}
+          />
+          <MessageBar tone="info">{t("variableCosting.noJournal")}</MessageBar>
+          <TeachingTip teaching={teaching} title={t("variableCosting.teachingTitle")}>
+            {t("variableCosting.teachingSummary")}
+          </TeachingTip>
+          <Workspace company={company} preferences={preferences} />
+        </section>
+      )}
+    />
+  );
+}
+
+const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
+
+type ExplainProps = {
+  company: string;
+  state: VariableCostingState;
+  preferences: Preferences;
+  t: VariableCostingText;
+};
+
+/**
+ * The read-only ✦ beside the results heading; disabled, saying why, until the inputs are valid.
+ * Pressing it records the inputs so the page can say when the results have moved on (D1090).
+ */
+function ExplainButton({ company, state, preferences, t }: ExplainProps) {
+  const { language, teaching } = preferences;
+  if (state.result)
+    return (
+      <span className="variable-costing-explain" onClickCapture={state.markExplained}>
+        <InterpretButton
+          key={`${company} ${state.key}`}
+          target={{
+            company,
+            month: thisMonth(),
+            scope: { kind: "variableCosting", inputs: { ...state.inputs } },
+          }}
+          teaching={teaching}
+          language={language}
+          label={t("variableCosting.explain")}
+        />
+      </span>
+    );
+  return (
+    <>
+      <button
+        type="button"
+        className="btn btn-secondary"
+        disabled
+        aria-describedby="variable-costing-blocked"
+      >
+        ✦ {t("variableCosting.explain")}
+      </button>
+      <span id="variable-costing-blocked" className="variable-costing-note">
+        {t(state.issues.size > 0 ? "variableCosting.fixFields" : "variableCosting.incomplete")}{" "}
+        {t("variableCosting.explainBlocked")}
+      </span>
+    </>
+  );
+}
+
+/** D933 ② precedent: no Calculate button — the result follows the inputs. */
+function Workspace({ company, preferences }: { company: string; preferences: Preferences }) {
+  const { language, teaching } = preferences;
+  const t = variableCostingText(language);
+  const state = useVariableCosting();
+  return (
+    <>
+      <VariableCostingInputsCard state={state} language={language} t={t} />
+      <section className="variable-costing-results" aria-labelledby="variable-costing-results">
+        <div className="variable-costing-head">
+          <h3 id="variable-costing-results">{t("variableCosting.results")}</h3>
+          <ExplainButton company={company} state={state} preferences={preferences} t={t} />
+        </div>
+        <p className="variable-costing-note">{t("variableCosting.privacy")}</p>
+        <div role="status" className="variable-costing-stale">
+          {state.stale ? t("variableCosting.stale") : ""}
+        </div>
+        {state.result && (
+          <VariableCostingResult
+            result={state.result}
+            language={language}
+            teaching={teaching}
+            t={t}
+          />
+        )}
+      </section>
+    </>
+  );
+}

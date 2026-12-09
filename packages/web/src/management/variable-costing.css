@@ -1,0 +1,103 @@
+/* FAMA-39 (D1090): the variable and absorption costing page. Shared looks live in components.css;
+ * this lays out the two input fieldsets and the two income statements side by side (stacked below
+ * 600 px). Each table scrolls in its own .grid-wrap.scroll-hint. */
+.variable-costing,
+.variable-costing-inputs,
+.variable-costing-results,
+.variable-costing-stack {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.variable-costing h3,
+.variable-costing h4,
+.variable-costing-stack p,
+.variable-costing-note p,
+.variable-costing-note ul {
+  margin: 0;
+}
+.variable-costing-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.variable-costing-block {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.variable-costing-block > legend {
+  grid-column: 1 / -1;
+  padding: 0;
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.variable-costing-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.variable-costing-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+.variable-costing .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.variable-costing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.variable-costing-stale:empty {
+  display: none;
+}
+.variable-costing-stale {
+  font-weight: 600;
+}
+.variable-costing-statements {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.variable-costing-table caption {
+  text-align: start;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.variable-costing-subtotal th,
+.variable-costing-subtotal td {
+  font-weight: 600;
+}
+.variable-costing-frame > .variable-costing-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+.variable-costing-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.variable-costing-summary > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--space-4);
+}
+.variable-costing-summary dd,
+.variable-costing-direction {
+  margin: 0;
+}
+@media (max-width: 599px) {
+  .variable-costing-block,
+  .variable-costing-statements {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -58,5 +58,6 @@ export const pageRoutes: readonly PageRoute[] = [
   ["/fixed-asset-depreciation", Page.FixedAssetDepreciation],
   ["/management/investment-center", Page.InvestmentCenter],
   ["/management/transfer-pricing", Page.TransferPricing],
+  ["/management/variable-costing", Page.VariableCosting],
   ["/costing-postings/*", Page.CostingPostings],
 ];

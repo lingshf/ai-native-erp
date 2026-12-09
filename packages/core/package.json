@@ -73,6 +73,8 @@
     "./contracts/bond-payable-schema": "./src/contracts/bond-payable-schema.ts",
     "./contracts/fixed-asset-depreciation": "./src/contracts/fixed-asset-depreciation.ts",
     "./contracts/fixed-asset-depreciation-schema": "./src/contracts/fixed-asset-depreciation-schema.ts",
+    "./contracts/variable-costing": "./src/contracts/variable-costing.ts",
+    "./contracts/variable-costing-schema": "./src/contracts/variable-costing-schema.ts",
     "./contracts/costing-posting": "./src/contracts/costing-posting.ts",
     "./contracts/costing-posting-schema": "./src/contracts/costing-posting-schema.ts",
     "./contracts/insights": "./src/contracts/insights.ts",

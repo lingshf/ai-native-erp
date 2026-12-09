@@ -217,3 +217,7 @@ export {
   fa20Widest,
 } from "./fa20-fixed-asset-depreciation-contrasts.ts";
 export { fa20Figures } from "./figures-fa20.ts";
+export type * from "./variable-costing-types.ts";
+export { ma16VariableCosting, ma16With } from "./ma16-variable-costing.ts";
+export { ma16Contrasts, ma16Refusals } from "./ma16-variable-costing-contrasts.ts";
+export { ma16Figures } from "./figures-ma16.ts";
