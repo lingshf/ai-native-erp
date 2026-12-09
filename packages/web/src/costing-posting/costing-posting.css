@@ -10,8 +10,10 @@
   position: relative;
 }
 /* GL-COST-04 (D1083): at 390 px the general ledger check wraps between words only; main's
- * inherited overflow-wrap: anywhere would otherwise split its row names into letters. */
+ * inherited overflow-wrap: anywhere would otherwise split its row names into letters. Its four
+ * columns' longest words fit 390 px in Linux Chrome's wider fallback font only with 8 px padding. */
 .costing-gl-check .grid :is(th, td) {
+  padding-inline: var(--space-2);
   white-space: normal;
   overflow-wrap: normal;
 }
