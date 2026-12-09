@@ -646,5 +646,6 @@
   "packages/web/test/business-events-interpret.test.tsx": 6000,
   "packages/core/test/application/fixed-asset-depreciation-units.test.ts": 400,
   "packages/web/test/fixed-asset-depreciation-units.test.tsx": 8000,
+  "packages/web/test/fixed-asset-depreciation-races.test.tsx": 6000,
   "packages/infra/test/http/fixed-asset-units-gui.slow.test.ts": 8000
 }

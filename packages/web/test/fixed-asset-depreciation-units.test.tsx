@@ -1,21 +1,21 @@
 // FAMA-40 (D1091): units of production on the depreciation page, its state table row by row.
 import { fa20FixedAssetDepreciation as fa20 } from "@erp/core/textbook";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { App } from "../src/App.tsx";
-import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { fixedAssetDepreciationZh as zh } from "../src/fixed-assets/fixed-asset-depreciation-labels.ts";
-import { prefer } from "./bank-reconciliation-support.ts";
-import { bodies, serve } from "./cvp-stub.ts";
 import { response } from "./trade-orders-fixtures.ts";
+import { at, explain, field, summary, table } from "./fixed-asset-depreciation-support.ts";
 import {
-  at,
-  comparisonTable,
-  explain,
-  field,
-  summary,
-  table,
-} from "./fixed-asset-depreciation-support.ts";
+  backFromAnswered,
+  changed,
+  choose,
+  enter,
+  open,
+  panel,
+  resend,
+  sentScope,
+  usedUp,
+} from "./fixed-asset-depreciation-units-support.tsx";
 
 beforeEach(() => at("?sample=FA-20"));
 afterEach(() => {
@@ -25,80 +25,16 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
-type Method = "straightLine" | "doubleDeclining" | "sumOfYears" | "unitsOfProduction";
 const units = ["totalUnits", "priorUnits", "periodUnits"] as const;
-const choose = (method: Method) =>
-  fireEvent.click(screen.getByRole("radio", { name: zh[`depreciation.method.${method}`] }));
 const unitsField = (key: (typeof units)[number]) =>
   screen.queryByLabelText(zh[`depreciation.field.${key}`]);
 const issue = (key: string) => document.getElementById(`depreciation-${key}-issue`)?.textContent;
 const blocked = () => document.getElementById("depreciation-blocked")?.textContent;
 const unitsBlock = () =>
   screen.queryByRole("heading", { name: zh["depreciation.method.unitsOfProduction"] });
-const panel = () => screen.queryByRole("complementary", { name: interpretLabels.zh.title });
-const changed = () =>
-  screen
-    .queryAllByRole("status")
-    .find((node) => node.textContent?.endsWith(zh["depreciation.resultChanged"])) ?? null;
 const entryHeading = (key: "depreciation.section.entry" | "depreciation.section.periodEntry") =>
   screen.queryByRole("heading", { name: zh[key] });
-
-/** Fills the amounts, picks units of production and fills the three units by change events. */
-function enter(
-  amounts: { cost: string; residualValue: string },
-  [total, prior, period]: readonly [string, string, string],
-) {
-  for (const [key, value] of Object.entries(amounts))
-    fireEvent.change(field(zh, key as "cost"), { target: { value } });
-  choose("unitsOfProduction");
-  for (const [key, value] of [
-    ["totalUnits", total],
-    ["priorUnits", prior],
-    ["periodUnits", period],
-  ] as const)
-    fireEvent.change(field(zh, key), { target: { value } });
-}
 const rounding = { cost: "100000.00", residualValue: "0.00" };
-const usedUp = { cost: "10000.00", residualValue: "1000.00" };
-
-type Fetcher = ReturnType<typeof serve>;
-const sendName = `✦ ${interpretLabels.zh.demoSend}`;
-async function open() {
-  const fetcher = serve();
-  prefer("zh", false, "red");
-  render(<App />);
-  await comparisonTable(zh);
-  return fetcher;
-}
-
-/** Sends again from the open panel, focus first as a click does in a browser; returns the scope. */
-async function resend(fetcher: Fetcher, reply: Response | Promise<Response>, count: number) {
-  fetcher.mockImplementationOnce(async () => reply);
-  const send = screen.getByRole("button", { name: sendName }) as HTMLButtonElement;
-  await vi.waitFor(() => expect(send.disabled).toBe(false));
-  send.focus();
-  fireEvent.click(send);
-  await vi.waitFor(() => expect(bodies(fetcher, "/api/v1/ai/interpret")).toHaveLength(count));
-  return (bodies(fetcher, "/api/v1/ai/interpret").at(-1) as { scope: unknown }).scope;
-}
-
-/** Opens ✦, sends the demo question and returns the scope the page sent. */
-async function sentScope(fetcher: Fetcher, count = 1) {
-  fireEvent.click(explain(zh));
-  fireEvent.click(await screen.findByRole("button", { name: sendName }));
-  await vi.waitFor(() => expect(bodies(fetcher, "/api/v1/ai/interpret")).toHaveLength(count));
-  return (bodies(fetcher, "/api/v1/ai/interpret").at(-1) as { scope: unknown }).scope;
-}
-
-/** Units of production answered, then straight line chosen: the old answer and the notice. */
-async function backFromAnswered() {
-  const fetcher = await open();
-  enter(usedUp, ["1000", "900", "100"]);
-  await sentScope(fetcher);
-  const oldAnswer = await screen.findByText("演示解读：MA-1");
-  choose("straightLine");
-  return { fetcher, oldAnswer };
-}
 
 describe("units of production state table: hidden, unfilled and valid (FAMA-40)", () => {
   it("yearly method: the units are hidden, kept on the page and never sent", async () => {

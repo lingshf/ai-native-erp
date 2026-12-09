@@ -86,6 +86,8 @@ export function useFixedAssetDepreciation() {
   // The units of production inputs ✦ still stands for, and whether no new answer has come since.
   const [kept, setKept] = useState<FixedAssetDepreciationInputs>();
   const [changed, setChanged] = useState(false);
+  // The results section, always mounted.
+  const [section] = useState<{ current?: HTMLElement }>({});
   const inputs = inputsOf(form);
   const calculated = calculateFixedAssetDepreciation(inputs);
   const result = calculated.status === "fieldIssues" ? undefined : calculated;
@@ -93,8 +95,17 @@ export function useFixedAssetDepreciation() {
   function setField(field: FixedAssetDepreciationField, value: string) {
     // A method chosen while units of production is shown leaves it: a checked radio sends no change.
     const back = field === "method" && result?.method === "unitsOfProduction";
+    // Leaving the inputs ✦ stands for, or back again to the units ones it kept, whose panel may hold
+    // a yearly answer by now: the result changed under ✦.
+    const leaving = back || kept?.method === value;
+    // D1099: a request still out was for the inputs just left; cancel it (the panel's own cancel,
+    // D1094) so its late answer can neither show nor clear the notice.
+    if (leaving)
+      (section.current as HTMLElement)
+        .querySelector<HTMLElement>("[aria-busy] .btn-secondary")
+        ?.click();
     setKept(back ? inputs : undefined);
-    setChanged(back);
+    setChanged(leaving);
     setForm((current) => ({ ...current, [field]: value.trim() }));
   }
   return {
@@ -122,6 +133,7 @@ export function useFixedAssetDepreciation() {
      * leaves no answer, so the notice stays.
      */
     results: (node: HTMLElement) => {
+      section.current = node;
       const observer = new MutationObserver(
         () => node.querySelector("article") && setChanged(false),
       );

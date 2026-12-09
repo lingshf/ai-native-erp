@@ -122,6 +122,39 @@ async function backToYearly(page: Page) {
   assert.equal(await cost.evaluate((node) => node === document.activeElement), true, "focus kept");
 }
 
+/**
+ * Round 4 (D1099): the units of production request is held, straight line clicked, then the old
+ * answer let through: it was cancelled, so it neither shows nor clears the notice; a re-send does.
+ */
+async function staleDropped(page: Page) {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const panel = interpretPanel(page, "en");
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let through: Promise<unknown> = Promise.resolve();
+  await page.route("**/api/v1/ai/interpret", (route) => {
+    through = held.then(() => route.continue()).catch(() => {});
+    return through;
+  });
+  await page.getByRole("button", { name: `✦ ${en["depreciation.explain"]}` }).click();
+  await demoSend(panel, "en").click();
+  await panel.and(page.locator("[aria-busy=true]")).waitFor();
+  const straightLine = page.getByRole("radio", { name: en["depreciation.method.straightLine"] });
+  await page.locator("label", { has: straightLine }).click();
+  const notice = page.getByRole("status").filter({ hasText: en["depreciation.resultChanged"] });
+  await visible(notice);
+  assert.equal(await panel.getAttribute("aria-busy"), null, "the old request cancelled");
+  release();
+  await through;
+  await page.waitForTimeout(500);
+  assert.equal(await panel.getByRole("article").count(), 0, "the old answer dropped");
+  await visible(notice);
+  await page.unroute("**/api/v1/ai/interpret");
+  await demoSend(panel, "en").click();
+  await visible(panel.getByRole("article"));
+  await notice.waitFor({ state: "detached", timeout: 10_000 });
+}
+
 test("zh/red 390: case 2 by keyboard, words whole and no overflow", async () => {
   await runCase(
     { launching: harness.launching, phase, log, name: "units-zh", language: "zh", theme: "red" },
@@ -141,7 +174,7 @@ test("zh/red 390: case 2 by keyboard, words whole and no overflow", async () => 
   );
 }, 60_000);
 
-test("en/green 390: case 1 by keyboard, words whole and no overflow", async () => {
+test("en/green 390: case 1 by keyboard, words whole, no overflow, a stale answer dropped", async () => {
   await runCase(
     { launching: harness.launching, phase, log, name: "units-en", language: "en", theme: "green" },
     (page) =>
@@ -156,6 +189,6 @@ test("en/green 390: case 1 by keyboard, words whole and no overflow", async () =
           rate: "0.5700",
         },
         "FA-20 units en",
-      ),
+      ).then(() => staleDropped(page)),
   );
 }, 60_000);
