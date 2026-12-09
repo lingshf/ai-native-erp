@@ -58,7 +58,7 @@
 git diff --name-only <窗口 SHA> <比较提交> -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"
 ```
 
-- 默认取窗口 SHA 为 tag 目标；窗口 SHA 之后的产品提交（S56 及以后）不属于 v0.37.0，须在差异输出里列明，tag 树外材料用 40 位 SHA 固定链接。
+- 默认取窗口 SHA 为 tag 目标。两案：**无产品差异**（`git diff --name-only <窗口 SHA> <日期 PR 的 squash> -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"` 输出为空）时，tag 目标取日期 PR 合并后的 squash 提交；**有产品差异**时，tag 打在窗口 SHA（情形乙），tag 树外材料用实际合并提交的 40 位 SHA 固定链接。窗口 SHA 之后的产品提交（S56 及以后）不属于 v0.37.0，须在差异输出里列明。
 - D483：tag 之后重算统计，CHANGELOG、发布说明、在线 Release 三处一致。**选定目标不等于打 tag 或发 Release 的授权。**
 
 ## D1022 ④ 全仓计数的硬编码位置（目录 35 行、范围总数 52）
