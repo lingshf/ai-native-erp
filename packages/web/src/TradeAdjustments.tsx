@@ -125,6 +125,7 @@ function ActionEntry({
   const change = (patch: Partial<Draft>) => changeDraft(entry, patch);
   const view = { t, r, money, draft, rows: entry.rows, change };
   const result = receipt ?? preview;
+  const target = entry.previewTarget;
   const shown = [...entry.rows, ...(result?.changes.map((change) => change.after) ?? [])];
   useCurrencyReads(company, [draft.currency, ...shown.map((item) => item.currency)]);
   const irreversible = draft.kind === "cancel" || draft.kind === "reverse";
@@ -181,6 +182,11 @@ function ActionEntry({
           result={result}
           preview={preview}
           previewLines={previewLines}
+          interpret={
+            target && !receipt && preview?.fingerprint === target.fingerprint
+              ? { ...target, teaching: preferences.teaching }
+              : undefined
+          }
         />
       )}
     </div>

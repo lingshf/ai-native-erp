@@ -2,6 +2,7 @@ import { DomainError, checkedCode, checkedTeachingMonth, type TrialStage } from 
 import type { CostingPostingScope } from "../costing-posting-repository.ts";
 import { interpretScopes, type ScopeEntry } from "./registry.ts";
 import type { SettlementPreviewReader } from "./trade-settlement.ts";
+import type { ActionPreviewReader } from "./trade-action.ts";
 import type {
   CvpContext,
   InsightContext,
@@ -53,6 +54,7 @@ import type {
   TradeSettlementContext,
   ExpectedCreditLossContext,
   BondPayableContext,
+  TradeActionContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -127,7 +129,12 @@ export type AiInterpretScope =
       readonly fingerprint: string;
     }
   | { readonly kind: "expectedCreditLoss"; readonly inputs: unknown }
-  | { readonly kind: "bondPayable"; readonly inputs: unknown };
+  | { readonly kind: "bondPayable"; readonly inputs: unknown }
+  | {
+      readonly kind: "tradeAction";
+      readonly command: Readonly<Record<string, unknown>>;
+      readonly fingerprint: string;
+    };
 /** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
 export interface InterpretClock {
   now(): string;
@@ -135,6 +142,7 @@ export interface InterpretClock {
 /** AI-23 (D1072): the application reads a scope runs besides the repository; each one optional. */
 export interface InterpretReaders {
   readonly settlement?: SettlementPreviewReader;
+  readonly action?: ActionPreviewReader;
 }
 /** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
 interface CapitalBudgetScopeInputs {
@@ -200,7 +208,8 @@ export type AiInterpretContext =
   | CostingRunContext
   | TradeSettlementContext
   | ExpectedCreditLossContext
-  | BondPayableContext;
+  | BondPayableContext
+  | TradeActionContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

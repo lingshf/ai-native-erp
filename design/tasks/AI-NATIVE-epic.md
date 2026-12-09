@@ -117,6 +117,7 @@
 | AI-21 | 解读扩展：发票详情（`tradeInvoice`），只读（D1038） | 无 | SPLIT-INVD-01（已合并，详情已拆分）；AI-17（已合并，复用解读时钟） | 改发票详情顶部标题行；`TradeDocumentService.detail` 的读取体提为 `readInvoiceDetail`，读端点与范围共用；与 FAMA-29 只共用解读注册、范围枚举、契约、演示分派、长度表、文案、分片权重与文档（只追加） |
 | AI-22 | 解读扩展：成本运行详情（`costingRun`），三种来源通用，只读（D1067） | 无 | GL-COST-01～03（已合并） | 改成本运行详情标题行；`costingPosting` 的上下文拆为共用部件，两个范围同一白名单，`costingRun` 另加 `reversed`；只共用解读注册、范围枚举、契约、演示分派、长度表、文案、分片权重与文档（只追加） |
 | AI-23 | 解读扩展：付款 / 收款核销预览（`tradeSettlement`），只读，服务端带指纹重算预览（D1072、D1073，[任务书](AI-23-trade-settlement-interpret.md)） | 无 | AI-08（已合并） | 改核销结果页签（懒加载 ✦）与共用解读面板的过期提示；与 FAMA-36 只共用解读注册、范围枚举、契约、演示分派、长度表、文案、分片权重与文档（只追加） |
+| AI-24 | 解读扩展：预付 / 贷项 / 冲抵 / 取消 / 反向的调整预览（`tradeAction`），只读，服务端带指纹重算预览；核销与调整 ✦ 的真实浏览器慢测（D1079、D1080，[任务书](AI-24-trade-action-interpret.md)） | 无 | AI-23（已合并） | 改调整结果页签（懒加载 ✦）与共用解读面板的过期提示；`action-commands.ts` 只加预览目标记录；与 FAMA-37 只共用解读注册、范围枚举、契约、演示分派、长度表、文案、分片权重与文档（只追加） |
 
 **合并顺序（共用文件）**：AI-01 → AI-02 → AI-04，依次 rebase 在前一个之上。三者共用 `infra/src/main.ts`、`ai-composition.ts`、`copilot-ai-session.ts`、`demo-ai.ts` 与 `demo-ai-scripts.ts`（脚本表）、`ui/ai-labels.ts`；AI-02 与 AI-04 另共用注册文件 `infra/src/http/index.ts`、`infra/src/use-cases.ts`、`infra/src/workers/entry.ts`。三者可以并行开发，但合并严格按此顺序；FAMA-01 在 AI-01 之后合并。
 

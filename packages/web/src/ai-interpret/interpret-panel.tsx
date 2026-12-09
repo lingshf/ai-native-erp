@@ -70,7 +70,7 @@ export default function InterpretPanel({ target, teaching, language, close }: Pr
       />
       {state.pending && <AiStatusBar>{t("ai.pending")}</AiStatusBar>}
       {state.error !== undefined &&
-        (staleSettlement(target, state.error) && "stale" in scope ? (
+        (staleTradePreview(target, state.error) && "stale" in scope ? (
           <MessageBar tone="danger" role="alert">
             {scope.stale}
           </MessageBar>
@@ -91,10 +91,10 @@ export default function InterpretPanel({ target, teaching, language, close }: Pr
   );
 }
 
-/** AI-23 (D1072 ③): a settlement preview that changed after it was shown; other errors keep AiErrorBar. */
-function staleSettlement(target: InterpretTarget, error: unknown): boolean {
+/** AI-23/24 (D1072 ③, D1079 ③): a trade preview that changed after it was shown; others keep AiErrorBar. */
+function staleTradePreview(target: InterpretTarget, error: unknown): boolean {
   return (
-    target.scope.kind === "tradeSettlement" &&
+    (target.scope.kind === "tradeSettlement" || target.scope.kind === "tradeAction") &&
     error instanceof MasterDataFailure &&
     error.status === 409 &&
     (error.detail?.fieldErrors ?? []).some(

@@ -406,9 +406,12 @@ export class TradeDocumentService {
   }
   async previewAction(command: TradeActionCommand): Promise<TradeActionPreview> {
     checkedTradeAction(command);
-    return this.store.read(
-      async (repo) => (await prepareTradeAction(repo, this.journals, this.tools, command)).preview,
-    );
+    return this.store.read((repo) => this.previewActionOn(repo, command));
+  }
+  /** AI-24 (D1079): the same read-only preview on a caller's open read (the interpretation's). */
+  async previewActionOn(repo: Repo, command: TradeActionCommand): Promise<TradeActionPreview> {
+    checkedTradeAction(command);
+    return (await prepareTradeAction(repo, this.journals, this.tools, command)).preview;
   }
   async confirmAction(input: TradeActionConfirm): Promise<TradeActionReceipt> {
     if (

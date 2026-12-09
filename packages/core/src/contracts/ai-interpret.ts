@@ -166,6 +166,12 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   }),
   // FAMA-37 (D1077): seven strings; the server swaps in its own schema.
   z.strictObject({ kind: z.literal("bondPayable"), inputs: z.record(z.string(), z.unknown()) }),
+  // AI-24 (D1079): an adjustment preview; contracts/ai-interpret-request.ts holds the command rule.
+  z.strictObject({
+    kind: z.literal("tradeAction"),
+    command: z.record(z.string(), z.unknown()),
+    fingerprint: z.string().max(64),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,
