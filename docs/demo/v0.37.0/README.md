@@ -1,6 +1,6 @@
 # v0.37.0 Demo 计划
 
-> **状态：计划（RC 阶段）。Demo 未跑。** 窗口 SHA 暂定为 main 的 `7cf6eef3512858a9143eb24a92d04ee894139636`，待 TL 在窗口申请中确认；脚本在 RC 合并之后的 Demo 更新 PR 里提交（沿用 `docs/demo/v0.36.0/scripts`，改名为 v0.37.0）。实际场景数以 Demo 更新 PR 与 run-through 为准。发布候选见 [v0.37.0 发布说明](../../release/v0.37.0-release-notes.md)。
+> **状态：脚本已提交（Demo 更新 PR），真实浏览器预演未跑（门 2 待做）。** 窗口 SHA 暂定为 main 的 `7cf6eef3512858a9143eb24a92d04ee894139636`，待 TL 在窗口申请中确认；脚本在本 Demo 更新 PR 的 `docs/demo/v0.37.0/scripts`（由 v0.36.0 脚本改名扩展，48 个场景、96 张加 28 英文补拍）。实际场景数以 Demo 更新 PR 与 run-through 为准。发布候选见 [v0.37.0 发布说明](../../release/v0.37.0-release-notes.md)。
 
 ## 规则（沿用 v0.36.0，D1036、D480、D1022 不变）
 
