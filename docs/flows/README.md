@@ -39,7 +39,14 @@
 | [deferred-tax-flow.md](deferred-tax-flow.md) | 所得税费用与递延所得税（FA-11）：总图、应纳税所得额与结果、输入错误与 AI 范围（v0.35.0） |
 | [job-costing-flow.md](job-costing-flow.md) | 分批法（MA-15）：总图、订单状态与成本去向、差额（v0.35.0） |
 | [quote-list-invoice-detail-interpret-flow.md](quote-list-invoice-detail-interpret-flow.md) | 报价列表与发票详情的 ✦ AI 解读（AI-20、AI-21）：总图、报价列表、发票详情与 Esc（v0.35.0） |
-| [costing-postings-flow.md](costing-postings-flow.md) | 成本结转过账（GL-COST-01）：总图、凭证行与差额、拒绝原因、重复与冲销（v0.36.0） |
+| [costing-postings-flow.md](costing-postings-flow.md) | 成本结转过账（GL-COST-01）：总图、凭证行与差额、拒绝原因、重复与冲销（v0.36.0）；分步法与作业成本法来源、总账核对（GL-COST-04/05）、运行详情 ✦（AI-22）（v0.37.0） |
+| [debt-investment-flow.md](debt-investment-flow.md) | 债权投资（摊余成本，FA-15）：总图与细节（v0.37.0） |
+| [fvoci-debt-flow.md](fvoci-debt-flow.md) | 其他债权投资（FVOCI，FA-16）：总图与细节（v0.37.0） |
+| [fair-value-investment-flow.md](fair-value-investment-flow.md) | 交易性金融资产与 FVOCI 权益（FA-17）：总图与细节（v0.37.0） |
+| [expected-credit-loss-flow.md](expected-credit-loss-flow.md) | 债权投资减值三阶段（FA-18）：总图与细节（v0.37.0） |
+| [bond-payable-flow.md](bond-payable-flow.md) | 可转换公司债券（发行方，FA-19）：总图与细节（v0.37.0） |
+| [fixed-asset-depreciation-flow.md](fixed-asset-depreciation-flow.md) | 固定资产折旧方法（FA-20）：总图与细节（v0.37.0） |
+| [trade-interpret-s52-s55-flow.md](trade-interpret-s52-s55-flow.md) | 付款核销、贸易调整与明细账的 ✦ AI 解读（AI-23、AI-24、AI-25）：总图与三个白名单（v0.37.0） |
 | [consolidation-elimination-flow.md](consolidation-elimination-flow.md) | 合并抵销（FA-13）：总图、样例数字、不出结果的情形（v0.36.0） |
 | [lease-liability-flow.md](lease-liability-flow.md) | 租赁负债（FA-14）：总图、样例数字、付款时点与边界（v0.36.0） |
 | [fx-flow.md](fx-flow.md) | 外币：总图与细节图（v0.25.0） |
