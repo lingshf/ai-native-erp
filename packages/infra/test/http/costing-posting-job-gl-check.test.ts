@@ -7,7 +7,7 @@ import {
   seedGlCost05Month,
 } from "../support/costing-job-gl-check.ts";
 import { costingHttp, seedCostingTemplate } from "../support/costing-posting-ledger.ts";
-import { overApi } from "../support/fx-worker-api.ts";
+import { type Call, overApi } from "../support/fx-worker-api.ts";
 import { useInventoryLedger } from "../support/inventory-ledger.ts";
 
 // GL-COST-05 (D1087) AC1, AC3: the job costing preview's general ledger check over HTTP for §3's
@@ -15,13 +15,22 @@ import { useInventoryLedger } from "../support/inventory-ledger.ts";
 // 1,150.00), and what the check leaves alone: the fingerprint and the confirm body.
 const env = useInventoryLedger("erp-glcost05-http", seedCostingTemplate);
 
-async function preview(request = glCost05Request()) {
-  let shown: CostingPostingPreviewResult | undefined;
-  await overApi(env, async (call) => {
-    shown = await costingHttp(call, "A").preview(request);
-  });
+type Shown = CostingPostingPreviewResult & { glCheck?: JobGlCheck; fingerprint?: string };
+
+/** One preview over an API that is already running. */
+async function previewWith(call: Call, request = glCost05Request()) {
+  const shown = await costingHttp(call, "A").preview(request);
   expect(costingPreviewResultSchema.safeParse(shown).success).toBe(true);
-  return shown as CostingPostingPreviewResult & { glCheck?: JobGlCheck; fingerprint?: string };
+  return shown as Shown;
+}
+
+/** One preview over its own API, so the month can be seeded between previews. */
+async function preview(request = glCost05Request()) {
+  let shown: Shown | undefined;
+  await overApi(env, async (call) => {
+    shown = await previewWith(call, request);
+  });
+  return shown as Shown;
 }
 const row = (ledger: string, costing: string, difference: string) => ({
   ledger,
@@ -103,11 +112,12 @@ describe("GL-COST-05 what the check leaves alone (AC3)", () => {
   it("keeps the fingerprint whatever the ledger holds, and refuses a confirm carrying the check", async () => {
     const before = await preview();
     await seedGlCost05Month(env, "A", "lastMonthWip");
-    const after = await preview();
-    expect(after.glCheck?.workInProcess.opening.difference).toBe("400.00");
-    expect(after.fingerprint).toBe(before.fingerprint);
-    expect(Object.keys(after)).toEqual(["status", "figures", "lines", "fingerprint", "glCheck"]);
+    // The second preview shares the posting's API: each start opens a worker executor (about 1 s).
     await overApi(env, async (call) => {
+      const after = await previewWith(call);
+      expect(after.glCheck?.workInProcess.opening.difference).toBe("400.00");
+      expect(after.fingerprint).toBe(before.fingerprint);
+      expect(Object.keys(after)).toEqual(["status", "figures", "lines", "fingerprint", "glCheck"]);
       const http = costingHttp(call, "A");
       const sent = { ...glCost05Request(), fingerprint: after.fingerprint, glCheck: after.glCheck };
       expect((await call("POST", http.url, sent)).status).toBe(400);
