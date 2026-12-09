@@ -50,3 +50,4 @@ export type { FairValueInvestmentContext } from "./fair-value-investment.ts";
 export type { CostingRunContext } from "./costing-run.ts";
 export type { TradeSettlementContext } from "./trade-settlement.ts";
 export type { ExpectedCreditLossContext } from "./expected-credit-loss.ts";
+export type { BondPayableContext } from "./bond-payable.ts";

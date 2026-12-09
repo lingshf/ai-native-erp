@@ -58,7 +58,7 @@
   - 这是一份尚未过账的调整预览，金额以预览为准；
   - 按 `kind` 说明动作的含义：预付 / 预收是先付 / 先收、尚未对应发票的款项，产生一个新的未结项；贷项冲减原发票的未结余额，退货时 `returnCost` 是退回存货的成本、`marginEffect` 是对毛利的影响；冲抵把预付或贷项与发票相互抵减，两边余额同时减少；取消把未结项关闭；反向撤销一笔核销，未结项余额恢复；
   - 用 `beforeRemaining` → `afterRemaining` 说明余额如何变化；
-  - 外币：预付与贷项说明本位币金额来自当日汇率；冲抵、取消、反向按 `realizedEffect` 说明收益或损失；
+  - 外币：预付说明本位币金额按记账日的汇率折算；外币贷项说明沿用原发票入账时的汇率（即预览所用汇率，不另查当日汇率）（[D1082](S54.md#决定) 更正）；冲抵、取消、反向按 `realizedEffect` 说明收益或损失；
   - 不评价原因、不建议操作。
 - 在范围注册表中追加一条（只追加）。
 
@@ -129,7 +129,7 @@
 | 编号 | 验收 | 证据类型 | 平台 | 来源 |
 | --- | --- | --- | --- | --- |
 | 1 | 范围接受与拒绝：五种动作的合规 `command` + 当前指纹各被接受；多余键或缺键、指纹格式错、公司或月份不符 → 400；预览本身报错 → 与预览接口相同的状态码和错误码；数据变化后用旧指纹 → 409 `fingerprint` / `stale`；全部拒绝的 `adapter.calls` 为空 | HTTP 测试 | Linux CI | 新增 `infra/test/http/ai-interpret-trade-action.test.ts` |
-| 2 | 上下文：五种动作各一份本位币预览，外加外币预付、外币贷项、外币冲抵（付款侧某项 `realizedAccMinor` 为正而 `realizedEffect` 为 `loss`，上下文为 `loss`）。每份的顶层键集**逐份**严格等于 §2 对该动作的规定（贷项才有 `creditLines`；外币才有 `fx`，且形状随动作）；每个金额**逐行**等于同一 `command` 的 `previewAction` 对应字段，不用合计代替逐行。11 项变化时只发前 10 项且 `changeCount` 为 11，被截掉的项也计入 `realized`。序列化文本不含 `reason` 原文、伙伴代码、任一 id、单据号、指纹与任一科目代码 | HTTP 测试 | Linux CI | 同 1 |
+| 2 | 上下文：五种动作各一份本位币预览，外加外币预付、外币贷项、外币冲抵（差额为负、`realizedEffect` 为 `loss`，上下文为 `loss`；冲抵差额的正额恒为收益，见 [D1080](S54.md#决定)），以及 AP 外币核销的冲回（如汇率 7.30 入账、7.20 付款实现 −10.00 收益，冲回得 +10.00、`realizedEffect` 为 `loss`，上下文为 `loss`，覆盖“正额 + 损失”，D1080 ③）。每份的顶层键集**逐份**严格等于 §2 对该动作的规定（贷项才有 `creditLines`；外币才有 `fx`，且形状随动作）；每个金额**逐行**等于同一 `command` 的 `previewAction` 对应字段，不用合计代替逐行。11 项变化时只发前 10 项且 `changeCount` 为 11，被截掉的项也计入 `realized`。序列化文本不含 `reason` 原文、伙伴代码、任一 id、单据号、指纹与任一科目代码 | HTTP 测试 | Linux CI | 同 1 |
 | 3 | 零写入：解读一次（含被拒绝的一次），全表哈希与 `total_changes()` 不变；每次解读只调用一次 `previewAction` | HTTP 测试 | Linux CI | 同 1 |
 | 4 | 页面：§5 状态转换表每行一个组件测试，其中必须有“成功后再预览返回 4xx”与“成功后再预览遇网络错误 / 500”两例（后者断言旧预览仍显示而 ✦ 不出现），以及普通指纹 409（无自动重新预览、✦ 隐藏）与 `FX_RATE_STALE`（自动重新预览成功、提示保留、✦ 出现）两例；点击后请求体为 `{ kind: "tradeAction", command, fingerprint }`，且等于该次成功预览实际发送的命令与其响应指纹（在预览成功后、点击前改动字段的用例中，✦ 已隐藏）；回执时不显示；`tradeAction` 与 `tradeSettlement` 遇实际 409 `stale` 响应体都显示各自的过期提示，别的 409 与其他范围显示不变；只用键盘可打开与关闭面板；中英、红绿主题；缺键测试；390 px 无横溢 | 组件测试 | Linux CI | 新增 `web/test/action-interpret.test.tsx`；`settlement-interpret` 既有测试保持通过 |
 | 5 | 披露：面板逐字段列出发送键，写明伙伴、单据号、原因说明与科目不发送；中英 | 组件测试 | Linux CI | 同 4 |
@@ -137,7 +137,7 @@
 | 7 | 慢测：§7 两个用例在 Linux CI Full 中通过；PR 贴该慢测在最终 head 的分片耗时；新文件已加分片权重（`node scripts/ci.ts weights-check`） | 慢测 | Linux CI | 新增慢测 |
 | 8 | 打包：按下“预期 bundle 增长”实测，PR 贴最终 head 的 Linux CI 原始数据（逐路由 raw / gzip） | bundle-measure | Linux CI | PR |
 | 9 | 文档：`docs/user/ai.md` 新增一行并写合并时的范围总数（附 grep）；[AI 史诗](AI-NATIVE-epic.md) §4 加 AI-24 行；`docs/user/` 贸易调整一节写明预览可解读 | 文档评审 | — | PR |
-| 10 | 独立 QA（D989）：在合并候选 head 上复跑 4、7 与 R3，并在 Windows Chrome 手工走一遍调整 ✦；回执写 40 位 head、命令原文与产物链接 | QA 回执 | Linux CI + Windows Chrome | QA |
+| 10 | 独立 QA（D989）：在合并候选 head 上复跑 4、7 与 R3，并由独立 QA 本人在真实 Windows Chrome 中对该 head 手工逐步走一遍调整 ✦（[D1084](S54.md#决定)：不用开发者的自动化测试代替，也不要求人类用户走查）；回执写 40 位 head、浏览器版本、操作步骤、截图与观察结果、命令原文与产物链接 | QA 回执 | Linux CI + Windows Chrome | QA |
 
 ## 性能考虑
 

@@ -195,3 +195,13 @@ export { fa18ExpectedCreditLoss } from "./fa18-expected-credit-loss.ts";
 export { fa18Contrasts } from "./fa18-expected-credit-loss-contrasts.ts";
 export { fa18Limits } from "./fa18-expected-credit-loss-limits.ts";
 export { fa18Figures } from "./figures-fa18.ts";
+export type * from "./bond-payable-types.ts";
+export { fa19BondPayable, fa19Inputs } from "./fa19-bond-payable.ts";
+export { fa19Contrasts } from "./fa19-bond-payable-contrasts.ts";
+export {
+  fa19LateConversion,
+  fa19Limits,
+  fa19Refusals,
+  fa19Smallest,
+} from "./fa19-bond-payable-limits.ts";
+export { fa19Figures } from "./figures-fa19.ts";

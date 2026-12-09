@@ -69,6 +69,8 @@
     "./contracts/fair-value-investment-schema": "./src/contracts/fair-value-investment-schema.ts",
     "./contracts/expected-credit-loss": "./src/contracts/expected-credit-loss.ts",
     "./contracts/expected-credit-loss-schema": "./src/contracts/expected-credit-loss-schema.ts",
+    "./contracts/bond-payable": "./src/contracts/bond-payable.ts",
+    "./contracts/bond-payable-schema": "./src/contracts/bond-payable-schema.ts",
     "./contracts/costing-posting": "./src/contracts/costing-posting.ts",
     "./contracts/costing-posting-schema": "./src/contracts/costing-posting-schema.ts",
     "./contracts/insights": "./src/contracts/insights.ts",
