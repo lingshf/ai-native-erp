@@ -69,6 +69,7 @@ import { expectedCreditLossScope } from "./expected-credit-loss.ts";
 import { bondPayableScope } from "./bond-payable.ts";
 import { tradeActionScope } from "./trade-action.ts";
 import { fixedAssetDepreciationScope } from "./fixed-asset-depreciation.ts";
+import { ledgerAccountScope } from "./ledger-account.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -219,4 +220,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   bondPayable: bondPayableScope,
   tradeAction: tradeActionScope,
   fixedAssetDepreciation: fixedAssetDepreciationScope,
+  ledgerAccount: ledgerAccountScope,
 };

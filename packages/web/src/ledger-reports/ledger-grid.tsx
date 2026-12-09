@@ -11,6 +11,7 @@ import { ErrorBox, SnapshotUnavailable } from "./error-box.tsx";
 import { LedgerDetailTable, LedgerLoadMore, LedgerTotals } from "./ledger-detail.tsx";
 import { LedgerFilterForm } from "./ledger-filter-form.tsx";
 import { ledgerFilters, ledgerKey, useLedgerConflict } from "./ledger-query.ts";
+import { type RenderedLedger, useRenderedLedger } from "./ledger-interpret.ts";
 import type { T } from "./types.ts";
 
 function useLedgerPages(filters: URLSearchParams, conflict: MasterDataFailure | null) {
@@ -48,6 +49,7 @@ type LedgerGridProps = {
   preferences: Preferences;
   conflict: MasterDataFailure | null;
   setConflict: (error: MasterDataFailure | null) => void;
+  onRendered: (rendered: RenderedLedger | null) => void;
   t: T;
 };
 
@@ -111,6 +113,22 @@ function loadMoreOnScroll(query: LedgerPages, conflict: MasterDataFailure | null
   };
 }
 
+/** The filter form's draft: clearing the dimension also clears its value (BUG-01). */
+function useFilterDraft(account: string, params: URLSearchParams) {
+  const [code, setCode] = useState(account),
+    [dimension, setDimension] = useState(params.get("dimension") ?? ""),
+    [value, setValue] = useState(params.get("value") ?? "");
+  const changeDimension = (next: string) => {
+    setDimension(next);
+    if (!next) setValue("");
+  };
+  return {
+    account: { value: code, onChange: setCode },
+    dimension: { value: dimension, onChange: changeDimension },
+    value: { value, onChange: setValue },
+  };
+}
+
 export function LedgerGrid({
   company,
   month,
@@ -119,12 +137,11 @@ export function LedgerGrid({
   preferences,
   conflict,
   setConflict,
+  onRendered,
   t,
 }: LedgerGridProps) {
   const [, setParams] = useSearchParams();
-  const [code, setCode] = useState(account),
-    [dimension, setDimension] = useState(params.get("dimension") ?? ""),
-    [value, setValue] = useState(params.get("value") ?? "");
+  const draft = useFilterDraft(account, params);
   const filters = ledgerFilters(company.code, month, account, params);
   const query = useLedgerPages(filters, conflict);
   useLedgerConflict(query.error, setConflict);
@@ -132,33 +149,23 @@ export function LedgerGrid({
   const rows = data?.pages.flatMap((page) => page.items) ?? [],
     first = data?.pages[0],
     fmt = (n: number) => formatMinor(n, preferences.language, company.scale);
+  useRenderedLedger(first, filters, onRendered);
   const submit = submitFilters({
     company,
     month,
     account,
     params,
     conflict,
-    code,
-    dimension,
-    value,
+    code: draft.account.value,
+    dimension: draft.dimension.value,
+    value: draft.value.value,
     query,
     setParams,
   });
   const onScroll = loadMoreOnScroll(query, conflict);
-  const changeDimension = (next: string) => {
-    setDimension(next);
-    if (!next) setValue("");
-  };
   return (
     <div className="ledger-stack">
-      <LedgerFilterForm
-        account={{ value: code, onChange: setCode }}
-        dimension={{ value: dimension, onChange: changeDimension }}
-        value={{ value, onChange: setValue }}
-        locked={conflict !== null}
-        onSubmit={submit}
-        t={t}
-      />
+      <LedgerFilterForm {...draft} locked={conflict !== null} onSubmit={submit} t={t} />
       <MessageBar tone="info">{t("ledger.snapshot")}</MessageBar>
       {!conflict && (query.isPending || query.isRefetching) && (
         <p className="ledger-meta" role="status">

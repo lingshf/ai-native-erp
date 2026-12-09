@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { periodsPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
@@ -9,13 +9,8 @@ import { InvalidReportAlert, ReportFilterBar } from "./report-filter-bar.tsx";
 import { isValidReportParams, reportSearch } from "./report-params.ts";
 import { ReportContent } from "./report-content.tsx";
 import { ledgerT } from "./types.ts";
-import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
-
-/** AI-04 (D852): the report's stage, already validated by `isValidReportParams`. */
-const statementsScope = (stage: string) => ({
-  kind: "statements" as const,
-  stage: stage as "unadjusted" | "adjusted" | "postClosing",
-});
+import type { RenderedLedger } from "./ledger-interpret.ts";
+import { ReportAiAction } from "./report-ai-action.tsx";
 
 function useLedgerPeriods(company: CompanyDto, params: URLSearchParams) {
   const periods = useInfiniteQuery({
@@ -44,6 +39,21 @@ function useLedgerPeriods(company: CompanyDto, params: URLSearchParams) {
   return { periods, months, month };
 }
 
+/** Back to the live report: drop the conflict, the cached pages and the pinned snapshot. */
+function useLiveRefresh(company: CompanyDto, setConflict: (error: null) => void) {
+  const [params, setParams] = useSearchParams(),
+    client = useQueryClient();
+  return () => {
+    setConflict(null);
+    void client.resetQueries({ queryKey: ["ledger-live", company.code] });
+    void client.invalidateQueries({ queryKey: ["ledger-periods", company.code] });
+    const next = new URLSearchParams(params);
+    next.delete("watermark");
+    next.delete("accountRevision");
+    setParams(next);
+  };
+}
+
 export function CompanyReports({
   company,
   preferences,
@@ -57,7 +67,8 @@ export function CompanyReports({
 }) {
   const [params, setParams] = useSearchParams(),
     location = useLocation(),
-    client = useQueryClient();
+    refresh = useLiveRefresh(company, setConflict);
+  const [rendered, setRendered] = useState<RenderedLedger | null>(null);
   const t = ledgerT(preferences.language);
   const { periods, months, month } = useLedgerPeriods(company, params);
   const view = params.get("view") ?? "trial",
@@ -65,26 +76,10 @@ export function CompanyReports({
     account = params.get("account") ?? "1000";
   const valid = isValidReportParams({ params, months, month, view, stage, account });
   const search = reportSearch(company, month, stage, params);
+  const selected = { company: company.code, month: month ?? "" };
   const change = (fields: Record<string, string>) =>
-    setParams({
-      ...Object.fromEntries(params),
-      company: company.code,
-      month: month ?? "",
-      ...fields,
-    });
+    setParams({ ...Object.fromEntries(params), ...selected, ...fields });
   const ledger = location.pathname === "/ledger";
-  // D852 ①: a pinned (watermarked) report may show older figures than the current balances AI
-  // reads, so interpretation is offered only on the live report.
-  const interpretable = !ledger && valid && !params.has("watermark");
-  const refresh = () => {
-    setConflict(null);
-    void client.resetQueries({ queryKey: ["ledger-live", company.code] });
-    void client.invalidateQueries({ queryKey: ["ledger-periods", company.code] });
-    const next = new URLSearchParams(params);
-    next.delete("watermark");
-    next.delete("accountRevision");
-    setParams(next);
-  };
   return (
     <>
       <ReportFilterBar
@@ -99,15 +94,12 @@ export function CompanyReports({
         change={change}
         onRefresh={refresh}
         aiAction={
-          interpretable &&
-          month && (
-            <InterpretButton
-              key={`${month}:${stage}`}
-              target={{ company: company.code, month, scope: statementsScope(stage) }}
-              teaching={preferences.teaching}
-              language={preferences.language}
-            />
-          )
+          <ReportAiAction
+            ledger={ledger}
+            rendered={rendered}
+            url={valid ? { ...selected, account, stage, params } : null}
+            preferences={preferences}
+          />
         }
         t={t}
       />
@@ -131,6 +123,7 @@ export function CompanyReports({
           conflict={conflict}
           setConflict={setConflict}
           onAdjusted={() => change({ stage: "adjusted" })}
+          onLedgerRendered={setRendered}
           t={t}
         />
       )}

@@ -16,8 +16,9 @@ import {
   type LedgerPage,
   type ReportSnapshot,
   type Company,
+  type Account,
 } from "@erp/core/domain";
-import type { MasterDataStore } from "./master-data.ts";
+import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 
 export interface ReportRepository {
   reportSnapshot(company: string): Promise<ReportSnapshot>;
@@ -148,34 +149,48 @@ export class ReportService {
     });
   }
   ledger(company: string, account: string, month: string, query: LedgerQuery) {
-    checkedScope(company, month, query.stage ?? "adjusted");
-    checkedAccountCode(account);
-    checkedPage(query);
-    if ((query.dimension === undefined) !== (query.value === undefined))
-      throw new DomainError("INVALID_INPUT");
-    if (query.dimension !== undefined) {
-      checkedCode(query.dimension);
-      if (query.value !== null && query.value !== undefined) checkedCode(query.value);
-    }
+    checkedLedgerQuery(company, account, month, query);
     return this.store.read(async (repo) => {
-      const owner = await repo.company(company);
-      if (!owner || !(await repo.period(company, month)) || !(await repo.account(company, account)))
-        throw new DomainError("NOT_FOUND");
-      if (
-        query.dimension &&
-        (!(await repo.dimension(company, "dimension", query.dimension)) ||
-          (query.value !== null &&
-            !(await repo.dimension(company, "value", query.value ?? "", query.dimension))))
-      )
-        throw new DomainError("NOT_FOUND");
-      return {
-        company,
-        account,
-        month,
-        currency: owner.currency,
-        scale: owner.scale,
-        ...(await repo.ledgerPage(company, account, month, query)),
-      };
+      const { owner, page } = await readLedger(repo, company, account, month, query);
+      return { company, account, month, currency: owner.currency, scale: owner.scale, ...page };
     });
   }
+}
+/**
+ * AI-25 (D1088 ①): the ledger read inside the caller's transaction — checks the company, period,
+ * account and dimension, then reads the page. The ledger route and the `ledgerAccount`
+ * interpretation share it, so both see the same snapshot rules and the account row is read once.
+ */
+export async function readLedger(
+  repo: MasterDataRepository,
+  company: string,
+  account: string,
+  month: string,
+  query: LedgerQuery,
+): Promise<{ owner: Company; accountRow: Account; page: LedgerPage }> {
+  checkedLedgerQuery(company, account, month, query);
+  const owner = await repo.company(company);
+  const accountRow =
+    owner && (await repo.period(company, month)) ? await repo.account(company, account) : null;
+  if (!owner || !accountRow || !(await dimensionFound(repo, company, query)))
+    throw new DomainError("NOT_FOUND");
+  return { owner, accountRow, page: await repo.ledgerPage(company, account, month, query) };
+}
+function checkedLedgerQuery(company: string, account: string, month: string, query: LedgerQuery) {
+  checkedScope(company, month, query.stage ?? "adjusted");
+  checkedAccountCode(account);
+  checkedPage(query);
+  if ((query.dimension === undefined) !== (query.value === undefined))
+    throw new DomainError("INVALID_INPUT");
+  if (query.dimension !== undefined) {
+    checkedCode(query.dimension);
+    if (query.value !== null && query.value !== undefined) checkedCode(query.value);
+  }
+}
+/** No filter, or the dimension exists and so does its value (null is "unassigned"). */
+async function dimensionFound(repo: MasterDataRepository, company: string, query: LedgerQuery) {
+  const { dimension, value } = query;
+  if (!dimension) return true;
+  if (!(await repo.dimension(company, "dimension", dimension))) return false;
+  return value === null || !!(await repo.dimension(company, "value", value ?? "", dimension));
 }
