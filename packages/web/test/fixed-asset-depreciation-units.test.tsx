@@ -35,6 +35,11 @@ const issue = (key: string) => document.getElementById(`depreciation-${key}-issu
 const blocked = () => document.getElementById("depreciation-blocked")?.textContent;
 const unitsBlock = () =>
   screen.queryByRole("heading", { name: zh["depreciation.method.unitsOfProduction"] });
+const panel = () => screen.queryByRole("complementary", { name: interpretLabels.zh.title });
+const changed = () =>
+  screen
+    .queryAllByRole("status")
+    .find((node) => node.textContent?.endsWith(zh["depreciation.resultChanged"])) ?? null;
 const entryHeading = (key: "depreciation.section.entry" | "depreciation.section.periodEntry") =>
   screen.queryByRole("heading", { name: zh[key] });
 
@@ -160,22 +165,42 @@ describe("units of production state table: issues and switching back (FAMA-40)",
     expect(issue("totalUnits")).toBe("不能超过 999999999。");
   });
 
-  it("back to a yearly method: the yearly view, ✦ enabled and the old answer dropped", async () => {
+  it("back to a yearly method: the yearly view, the panel kept and marked as changed", async () => {
     const fetcher = await open();
     enter(usedUp, ["1000", "900", "100"]);
     await sentScope(fetcher);
-    const panel = () => screen.queryByRole("complementary", { name: interpretLabels.zh.title });
     await vi.waitFor(() => expect(panel()).toBeTruthy());
+    expect(changed()).toBeNull();
     choose("straightLine");
-    expect(panel()).toBeNull();
+    expect(panel()).toBeTruthy();
+    expect(changed()?.querySelector(".text")?.textContent).toBe("结果已更新，请重新解读");
     for (const key of units) expect(unitsField(key)).toBeNull();
     expect(unitsBlock()).toBeNull();
     expect(table(zh, "detailTable", "straightLine")).toBeTruthy();
     expect(entryHeading("depreciation.section.entry")).toBeTruthy();
     expect(explain(zh).disabled).toBe(false);
-    expect(await sentScope(fetcher, 2)).toEqual({
+    const send = screen.getByRole("button", { name: `✦ ${interpretLabels.zh.demoSend}` });
+    await vi.waitFor(() => expect((send as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(send);
+    await vi.waitFor(() => expect(bodies(fetcher, "/api/v1/ai/interpret")).toHaveLength(2));
+    expect((bodies(fetcher, "/api/v1/ai/interpret").at(-1) as { scope: unknown }).scope).toEqual({
       kind: "fixedAssetDepreciation",
       inputs: { ...fa20.inputs, ...usedUp, method: "straightLine" },
     });
+    fireEvent.change(field(zh, "cost"), { target: { value: "20000.00" } });
+    expect(changed()).toBeNull();
+    expect(panel()).toBeNull();
+  });
+
+  it("between yearly methods or from unfilled units: no notice, the old answer dropped", async () => {
+    const fetcher = await open();
+    await sentScope(fetcher);
+    await vi.waitFor(() => expect(panel()).toBeTruthy());
+    choose("sumOfYears");
+    expect(panel()).toBeNull();
+    expect(changed()).toBeNull();
+    choose("unitsOfProduction");
+    choose("straightLine");
+    expect(changed()).toBeNull();
   });
 });

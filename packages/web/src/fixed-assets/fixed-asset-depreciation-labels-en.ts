@@ -86,6 +86,7 @@ export const fixedAssetDepreciationEn = {
     "Each running total is D × units to date / total units, rounded to the cent; this period is the difference, so equal units may differ by 0.01.",
   "depreciation.section.periodEntry": "This period's entry",
   "depreciation.noPeriodEntry": "This period's depreciation is 0, so there is no entry.",
+  "depreciation.resultChanged": "Result changed; interpret again",
 } as const;
 
 export type DepreciationKey = keyof typeof fixedAssetDepreciationEn;

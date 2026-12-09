@@ -67,7 +67,9 @@ function comparisonOf(form: Form, issues: Issues) {
 /**
  * FAMA-38 (D1086): three amounts and a method (FAMA-40: and the units) calculated in the browser
  * as they are typed, with the same core function the `fixedAssetDepreciation` interpret scope runs on the server.
- * `result` is undefined while a field is empty or wrong.
+ * `result` is undefined while a field is empty or wrong. Switching from a valid units of production
+ * back to a yearly method keeps ✦ on the answered inputs and marks the result changed (state table,
+ * "切回按年方法"); any other edit starts ✦ afresh.
  */
 export function useFixedAssetDepreciation() {
   const [params, setParams] = useSearchParams();
@@ -81,20 +83,33 @@ export function useFixedAssetDepreciation() {
     params.delete("sample");
     setParams(params, { replace: true });
   }, [params, setParams]);
+  const [answered, setAnswered] = useState<FixedAssetDepreciationInputs>();
   const inputs = inputsOf(form);
   const calculated = calculateFixedAssetDepreciation(inputs);
+  const result = calculated.status === "fieldIssues" ? undefined : calculated;
   const issues = issuesByField(inputs);
+  function setField(field: FixedAssetDepreciationField, value: string) {
+    const back =
+      field === "method" && value !== "unitsOfProduction" && result?.method === "unitsOfProduction";
+    setAnswered(back ? inputs : undefined);
+    setForm((current) => ({ ...current, [field]: value.trim() }));
+  }
   return {
     form,
     inputs,
-    setField: (field: FixedAssetDepreciationField, value: string) =>
-      setForm((current) => ({ ...current, [field]: value.trim() })),
-    loadSample: () => setForm({ ...fa20Inputs, ...noUnits }),
+    setField,
+    loadSample: () => {
+      setAnswered(undefined);
+      setForm({ ...fa20Inputs, ...noUnits });
+    },
     issues,
     /** Some field is wrong, not merely a units field still empty. */
     hasProblems: !onlyRequired(issues),
-    result: calculated.status === "fieldIssues" ? undefined : calculated,
+    result,
     comparison: comparisonOf(form, issues),
+    /** What ✦ last stood for: the units of production inputs just left, or the current ones. */
+    explained: answered ?? inputs,
+    resultChanged: answered !== undefined,
   };
 }
 

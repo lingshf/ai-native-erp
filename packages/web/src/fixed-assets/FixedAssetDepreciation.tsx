@@ -50,7 +50,10 @@ export default function FixedAssetDepreciation({ preferences }: { preferences: P
 
 const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
-/** The read-only ✦ beside the results heading; disabled, saying why, until the inputs are valid. */
+/**
+ * The read-only ✦ beside the results heading; disabled, saying why, until the inputs are valid.
+ * FAMA-40 (D1091): back from units of production the panel stays, marked as changed (AI-26 precedent).
+ */
 function ExplainButton({
   company,
   state,
@@ -65,17 +68,24 @@ function ExplainButton({
   const { language, teaching } = preferences;
   if (state.result)
     return (
-      <InterpretButton
-        key={`${company} ${JSON.stringify(state.inputs)}`}
-        target={{
-          company,
-          month: thisMonth(),
-          scope: { kind: "fixedAssetDepreciation", inputs: { ...state.inputs } },
-        }}
-        teaching={teaching}
-        language={language}
-        label={t("depreciation.explain")}
-      />
+      <>
+        <InterpretButton
+          key={`${company} ${JSON.stringify(state.explained)}`}
+          target={{
+            company,
+            month: thisMonth(),
+            scope: { kind: "fixedAssetDepreciation", inputs: { ...state.inputs } },
+          }}
+          teaching={teaching}
+          language={language}
+          label={t("depreciation.explain")}
+        />
+        {state.resultChanged && (
+          <MessageBar tone="warning" role="status">
+            {t("depreciation.resultChanged")}
+          </MessageBar>
+        )}
+      </>
     );
   return (
     <>

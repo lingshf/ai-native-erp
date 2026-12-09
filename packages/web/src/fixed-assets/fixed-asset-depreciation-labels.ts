@@ -89,6 +89,7 @@ export const fixedAssetDepreciationZh = {
     "截至上期与截至本期的累计折旧各按 D × 累计工作量 / 预计总工作量取整到分，本期折旧是两者之差；工作量相同的两期可能差 0.01。",
   "depreciation.section.periodEntry": "本期分录",
   "depreciation.noPeriodEntry": "本期折旧为 0，没有分录。",
+  "depreciation.resultChanged": "结果已更新，请重新解读",
 } as const satisfies Record<DepreciationKey, string>;
 
 export type DepreciationText = PageText<DepreciationKey>;
