@@ -79,12 +79,17 @@ describe.each(["zh", "en"] as const)("the adjustment preview's ✦ in %s", (lang
     expect(screen.getByRole("button", { name: opener[language] })).toBeTruthy();
   });
 
-  it("states on the page that only the opt-in ✦ sends the disclosed allow-list to AI", async () => {
+  it("states on the page that ✦ only opens the disclosure and only a submitted request sends the allow-list", async () => {
     await previewAdvance({}, language);
     const boundary = returnLabels[language].boundary;
     expect(screen.getByText(boundary)).toBeTruthy();
     expect(boundary).toContain(`“${opener[language]}”`);
     expect(boundary).not.toMatch(/不会发送给 AI|No trade data is sent to AI/);
+    expect(boundary).toContain(
+      language === "zh"
+        ? "只有在面板内提交解读请求时"
+        : "only when you submit a request in that panel",
+    );
   });
 });
 

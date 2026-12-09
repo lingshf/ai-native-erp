@@ -18,7 +18,7 @@ export type ReturnText = Readonly<Record<ReturnKey, string>>;
 export const returnLabels: Readonly<Record<Language, ReturnText>> = {
   zh: {
     boundary:
-      "仅账面记账，不执行银行支付。预收不确认收入或预收税。预付/贷项须显式应用；取消前逐项撤销有效依赖，不自动级联。金额输入整数最小币种单位。预览与确认不调用 AI；仅在你主动点击“✦ 解读这项调整”时，才按面板披露的白名单字段发送。",
+      "仅账面记账，不执行银行支付。预收不确认收入或预收税。预付/贷项须显式应用；取消前逐项撤销有效依赖，不自动级联。金额输入整数最小币种单位。预览与确认不调用 AI；点“✦ 解读这项调整”只打开面板，可先查看披露；只有在面板内提交解读请求时，才按披露的白名单字段发送。",
     creditHint:
       "选择原发票并填写原行 ID，仅输入可贷数量；服务器按原价格、税、科目与维度分配，不采用现行价格或税率；库存商品行按实物退货。",
     teaching:
@@ -33,7 +33,7 @@ export const returnLabels: Readonly<Record<Language, ReturnText>> = {
   },
   en: {
     boundary:
-      "Book entries only, not bank execution. Customer advances do not recognize revenue or advance tax. Apply credits/advances explicitly; undo dependencies individually before cancellation. Amounts are integer minor units. Previewing and confirming do not call AI; only when you choose “✦ Explain this adjustment” are the allow-listed fields disclosed in that panel sent.",
+      "Book entries only, not bank execution. Customer advances do not recognize revenue or advance tax. Apply credits/advances explicitly; undo dependencies individually before cancellation. Amounts are integer minor units. Previewing and confirming do not call AI; “✦ Explain this adjustment” only opens a panel where you can review the disclosure first. The disclosed allow-listed fields are sent only when you submit a request in that panel.",
     creditHint:
       "Select the original invoice and its line IDs. Enter only quantities: the server allocates original prices, tax, accounts and dimensions, not current prices or tax rates. Stock product lines are returned as goods.",
     teaching:
