@@ -53,6 +53,25 @@ async function showAnswer() {
   await vi.waitFor(() => expect(panel()?.textContent).toContain("演示解读：MA-1"));
 }
 
+/** Opens the page and sends ✦ with the answer held back; resolves once the panel is busy. */
+async function sendHeld() {
+  const fetcher = await open();
+  const answered = fetcher.getMockImplementation() as typeof fetch;
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  fetcher.mockImplementation((path, init) =>
+    String(path) === "/api/v1/ai/interpret"
+      ? held.then(() => answered(path, init))
+      : answered(path, init),
+  );
+  fireEvent.click(explain(zh));
+  fireEvent.click(await sendButton());
+  await vi.waitFor(() => expect(explain(zh).getAttribute("aria-disabled")).toBe("true"));
+  return async () => release();
+}
+
 describe("variable costing page: results (FAMA-39)", () => {
   it("keeps the page's MA-16 sample equal to the textbook's", () => {
     expect(ma16Inputs).toEqual(ma16.inputs);
@@ -182,27 +201,23 @@ describe("variable costing page: state transitions (FAMA-39)", () => {
   });
 
   it("interpreting: the page's ✦ and the send button are disabled until the answer arrives", async () => {
-    const fetcher = await open();
-    const answered = fetcher.getMockImplementation() as typeof fetch;
-    let answer: (response: Response) => void = () => undefined;
-    fetcher.mockImplementation((path, init) =>
-      String(path) === "/api/v1/ai/interpret"
-        ? new Promise<Response>((resolve) => {
-            answer = (response) => resolve(response);
-          })
-        : answered(path, init),
-    );
-    fireEvent.click(explain(zh));
+    const answer = await sendHeld();
     const send = await sendButton();
-    fireEvent.click(send);
-    await vi.waitFor(() => expect(panel()?.getAttribute("aria-busy")).toBe("true"));
     expect(send.disabled).toBe(true);
-    await vi.waitFor(() => expect(explain(zh).disabled).toBe(true));
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(explain(zh));
     expect(panel()).not.toBeNull();
-    answer(await answered("/api/v1/ai/interpret", { method: "POST", body: "{}" }));
+    await answer();
     await vi.waitFor(() => expect(panel()?.getAttribute("aria-busy")).toBeNull());
-    await vi.waitFor(() => expect(explain(zh).disabled).toBe(false));
+    await vi.waitFor(() => expect(explain(zh).getAttribute("aria-disabled")).toBeNull());
+  });
+
+  it("interpreting, then Escape: the panel closes and focus returns to the enabled ✦", async () => {
+    await sendHeld();
+    fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" });
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(explain(zh));
+    await vi.waitFor(() => expect(explain(zh).getAttribute("aria-disabled")).toBeNull());
   });
 
   it("input changed after ✦: the old answer is cleared and the page asks to explain again", async () => {
