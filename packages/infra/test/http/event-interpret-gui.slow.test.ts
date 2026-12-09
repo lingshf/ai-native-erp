@@ -1,6 +1,7 @@
 // AI-26 AC5/AC6 (D1092): the events page's "✦ 解读这笔事件" in real Chrome at 390 px over a
 // demo-AI server, by keyboard only. A posted cash receipt and a 1.25-hour statistics event are
-// seeded over HTTP; for each the student Tabs to the list row's "view", then to ✦, sends from the
+// seeded over HTTP; for each the student Tabs to the list row's "view", reads the privacy line beside
+// ✦ (word for word the panel disclosure's opening), then Tabs to ✦, sends from the
 // panel and reads the demo answer. The answer names what the stored preview decided (rule
 // revision 1, account 1000, Dr/Cr 1000.00; quantity 1.250000 and no ledger entry), no word or
 // amount of it or of the detail header wraps, the page does not overflow, Esc returns the focus to
@@ -116,7 +117,9 @@ async function interpretEvent(page: Page, { language, teaching, event }: Walk) {
   try {
     const { sourceRef, quotes } = events[event];
     const detail = await openEvent(page, language, sourceRef);
-    const opener = button(detail, `✦ ${eventInterpretWords[language].open}`);
+    const words = eventInterpretWords[language];
+    const opener = button(detail, `✦ ${words.open}`);
+    await detail.getByText(words.privacy, { exact: true }).waitFor();
     await guard.unchanged(`interpreting ${sourceRef}`, async () => {
       await tabTo(page, opener);
       const [sent] = await Promise.all([
@@ -129,6 +132,8 @@ async function interpretEvent(page: Page, { language, teaching, event }: Walk) {
       ]);
       assert.deepEqual(sent.postDataJSON().scope, { kind: "businessEvent", eventId: ids[event] });
       const panel = interpretPanel(page, language);
+      const disclosure = await panel.locator("details > summary").textContent();
+      assert.ok(disclosure?.startsWith(words.privacy), "the page line opens the panel disclosure");
       await expectAnswer(panel, language, quotes, teaching);
       await expectOverlay(page, panel, WIDTH);
       await expectNoOverflow(page, `${sourceRef} at ${WIDTH} px`);

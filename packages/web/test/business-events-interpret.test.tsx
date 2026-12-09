@@ -6,7 +6,7 @@ import { label, type Language } from "../src/ui/index.ts";
 import { answer, ids, openEvents } from "./support/business-event-interpret-api.tsx";
 
 // AI-26 AC5 (D1092 §5): ✦ on the events detail follows the state table, one test per row, and the
-// panel's privacy text discloses exactly the §3 whitelist.
+// panel's privacy text discloses exactly the §3 whitelist and opens with the page's privacy line.
 afterEach(() => {
   window.history.replaceState(null, "", "/");
   window.localStorage.clear();
@@ -43,11 +43,15 @@ describe.each(["zh", "en"] as const)("events ✦ in %s", (language) => {
     const { sent } = openEvents(language);
     await view("STAT-1", language);
     const button = await screen.findByRole("button", { name: opener(language) });
+    const privacy = eventInterpretWords[language].privacy;
+    expect(screen.getByText(privacy)).toBeTruthy();
     expect(button.tabIndex).toBe(0);
     button.focus();
     fireEvent.click(button);
     const aside = await screen.findByRole("complementary", { name: text.title });
-    expect(within(aside).getByText(text.scopes.businessEvent.summary)).toBeTruthy();
+    const summary = within(aside).getByText(text.scopes.businessEvent.summary);
+    expect(summary.textContent?.startsWith(privacy)).toBe(true);
+    expect(screen.getByText(privacy)).toBeTruthy();
     expect(sent).toEqual([]);
     fireEvent.click(await within(aside).findByRole("button", { name: `✦ ${text.demoSend}` }));
     await within(aside).findByText(answer);
@@ -92,7 +96,8 @@ const dialogStub = {
   showModal: HTMLDialogElement.prototype.showModal,
   close: HTMLDialogElement.prototype.close,
 };
-it("disables ✦ while the withdraw dialog edits, then marks the answer outdated when the status changes", async () => {
+/** Withdraws the queued event through its dialog and checks ✦ is disabled meanwhile. */
+async function withdrawQueued() {
   Object.assign(HTMLDialogElement.prototype, {
     showModal(this: HTMLDialogElement) {
       this.open = true;
@@ -104,11 +109,6 @@ it("disables ✦ while the withdraw dialog edits, then marks the answer outdated
   onTestFinished(() => {
     Object.assign(HTMLDialogElement.prototype, dialogStub);
   });
-  const { sent } = openEvents("zh", true);
-  await view("QUEUED-1");
-  await interpret();
-  const changed = eventInterpretWords.zh.changed;
-  expect(screen.queryByText(changed)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: label("zh", "business.withdraw") }));
   const dialog = await screen.findByRole("dialog", { name: label("zh", "business.withdraw") });
   const button = document.querySelector<HTMLButtonElement>(".event-interpret button");
@@ -120,12 +120,34 @@ it("disables ✦ while the withdraw dialog edits, then marks the answer outdated
   );
   expect(await screen.findByText(changed)).toBeTruthy();
   expect(button?.matches(":disabled")).toBe(false);
-  const text = interpretLabels.zh;
-  const aside = screen.getByRole("complementary", { name: text.title });
+}
+const changed = eventInterpretWords.zh.changed;
+
+it("disables ✦ while the withdraw dialog edits, marks the answer outdated, and clears that after a re-send", async () => {
+  const { sent } = openEvents("zh", true);
+  await view("QUEUED-1");
+  const aside = await interpret();
+  expect(screen.queryByText(changed)).toBeNull();
+  await withdrawQueued();
   expect(within(aside).getByText(answer)).toBeTruthy();
-  fireEvent.click(within(aside).getByRole("button", { name: `✦ ${text.demoSend}` }));
+  fireEvent.click(within(aside).getByRole("button", { name: `✦ ${interpretLabels.zh.demoSend}` }));
   await waitFor(() => expect(sent).toHaveLength(2));
   expect(sent[1]).toEqual(sent[0]);
+  await within(aside).findByText(answer);
+  expect(screen.queryByText(changed)).toBeNull();
+});
+
+it("clears the outdated mark when the panel is closed and reopened", async () => {
+  openEvents("zh", true);
+  await view("QUEUED-1");
+  await interpret();
+  await withdrawQueued();
+  const opened = screen.getByRole("button", { name: opener("zh") });
+  fireEvent.click(opened);
+  expect(screen.queryByText(changed)).toBeNull();
+  fireEvent.click(opened);
+  expect(await screen.findByRole("complementary", { name: interpretLabels.zh.title })).toBeTruthy();
+  expect(screen.queryByText(changed)).toBeNull();
 });
 
 /** AI-26's whitelist (task book §3), each with the words the disclosure must use. */

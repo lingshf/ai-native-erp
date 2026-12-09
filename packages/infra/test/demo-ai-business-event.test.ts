@@ -99,4 +99,17 @@ describe("demoBusinessEvent", () => {
     expect(zh).not.toContain("会计原理");
     expect(demoInterpretAnswer(posted)).toContain("会计原理：");
   });
+
+  it("teaching states the unique-winner condition, not an unconditional most-specific rule", () => {
+    const zh = demoInterpretAnswer(posted);
+    const en = demoInterpretAnswer({ ...posted, language: "en" });
+    expect(zh).toContain("只有恰好一条在服务、往来两个方向都不低于其他各条");
+    expect(zh).toContain("若一条服务更具体、另一条往来更具体，或最具体的不止一条，预览报规则冲突");
+    expect(en).toContain(
+      "only if it alone is at least as specific as every rival on both service and party",
+    );
+    expect(en).toContain("else preview reports a conflict");
+    expect(zh).not.toContain("取最具体的一条");
+    expect(en).not.toContain("the most specific wins");
+  });
 });

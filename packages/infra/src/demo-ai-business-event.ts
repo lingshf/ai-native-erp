@@ -156,12 +156,12 @@ export function demoBusinessEvent(context: BusinessEventContext): Script {
     zh: {
       text: zhText(context),
       principles:
-        "会计原理：过账规则把业务事件映射到科目；多条规则同时命中时取最具体的一条（精确优先于按组，按组优先于通用），让特殊情况覆盖一般设置。计划分录只是预览，过账后才进入总账。",
+        "会计原理：过账规则把业务事件映射到科目；多条规则同时命中时，只有恰好一条在服务、往来两个方向都不低于其他各条（精确高于按组，按组高于通用），它才胜出，让特殊情况覆盖一般设置。若一条服务更具体、另一条往来更具体，或最具体的不止一条，预览报规则冲突，不会任选一条。计划分录只是预览，过账后才进入总账。",
     },
     en: {
       text: enText(context),
       principles:
-        "Accounting principles: posting rules map an event to accounts; when several match, the most specific wins (exact, then group, then general). Planned entries are a preview until posted.",
+        "Accounting principles: a rule wins only if it alone is at least as specific as every rival on both service and party, else preview reports a conflict; planned entries are a preview till posted.",
     },
   };
 }
