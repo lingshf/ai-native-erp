@@ -72,6 +72,7 @@ export const navigation: readonly NavGroup[] = [
       { to: "/fair-value-investment", label: "shell.fairValueInvestment" },
       { to: "/expected-credit-loss", label: "shell.expectedCreditLoss" },
       { to: "/bond-payable", label: "shell.bondPayable" },
+      { to: "/fixed-asset-depreciation", label: "shell.fixedAssetDepreciation" },
       { to: "/costing-postings", label: "shell.costingPostings" },
     ],
   },

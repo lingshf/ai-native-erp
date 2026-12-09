@@ -125,6 +125,8 @@ export const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/expected-credit-loss-schema": "contracts",
   "@erp/core/contracts/bond-payable": "contracts",
   "@erp/core/contracts/bond-payable-schema": "contracts",
+  "@erp/core/contracts/fixed-asset-depreciation": "contracts",
+  "@erp/core/contracts/fixed-asset-depreciation-schema": "contracts",
   "@erp/core/contracts/costing-posting": "contracts",
   "@erp/core/contracts/costing-posting-schema": "contracts",
 });
@@ -185,6 +187,9 @@ export const applicationContracts = new Set([
   // FAMA-37 (D1077): FA-19's convertible bond (issuer), recomputed by `bondPayable`.
   "@erp/core/contracts/bond-payable",
   "@erp/core/contracts/bond-payable-schema",
+  // FAMA-38 (D1086): FA-20's depreciation methods, recomputed by `fixedAssetDepreciation`.
+  "@erp/core/contracts/fixed-asset-depreciation",
+  "@erp/core/contracts/fixed-asset-depreciation-schema",
   "@erp/core/contracts/expected-credit-loss-schema",
 ]);
 // REFAC-46b (D800): lazy routes must pull only the contract domains they use.

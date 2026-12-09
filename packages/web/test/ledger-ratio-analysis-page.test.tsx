@@ -37,7 +37,8 @@ const unchanged = {
  * MA-10, FA-9, MA-11, MA-12, FA-10, MA-13 (FAMA-26, D1007), MA-14 (FAMA-27, D1017), FA-11
  * (FAMA-28, D1025), MA-15 (FAMA-29, D1031), FA-12 (FAMA-30, D1042), FA-13 (FAMA-31, D1046),
  * FA-14 (FAMA-32, D1047), FA-15 (FAMA-33, D1055), FA-16 (FAMA-34, D1059), FA-17 (FAMA-35, D1068)
- * FA-18 (FAMA-36, D1070) and FA-19 (FAMA-37, D1077) are new: 9 + 25 = 34 links.
+ * FA-18 (FAMA-36, D1070), FA-19 (FAMA-37, D1077) and FA-20 (FAMA-38, D1086) are new: 9 + 26 = 35
+ * links.
  */
 const changed = {
   "FA-3": "#/ledger-reports?company=TB01&view=cash-flow&month=2026-01",
@@ -65,6 +66,7 @@ const changed = {
   "FA-17": "#/fair-value-investment?company=TB01&sample=FA-17",
   "FA-18": "#/expected-credit-loss?company=TB01&sample=FA-18",
   "FA-19": "#/bond-payable?company=TB01&sample=FA-19",
+  "FA-20": "#/fixed-asset-depreciation?company=TB01&sample=FA-20",
 };
 
 it("links FA-3..FA-5 to their view and month, FA-6 to its calculator, and leaves 9 links unchanged", async () => {
@@ -94,7 +96,7 @@ it("links FA-3..FA-5 to their view and month, FA-6 to its calculator, and leaves
   }
   expect(
     within(list).getAllByRole("link", { name: new RegExp(`^${companyZh["co.open"]} `, "u") }),
-  ).toHaveLength(34);
+  ).toHaveLength(35);
 });
 
 const company = {
