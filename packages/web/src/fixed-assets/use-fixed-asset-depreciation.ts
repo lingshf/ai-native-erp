@@ -52,6 +52,12 @@ function issuesByField(inputs: FixedAssetDepreciationInputs): Issues {
   );
 }
 
+/** The calculation, undefined while a field is empty or wrong. */
+function resultOf(inputs: FixedAssetDepreciationInputs) {
+  const calculated = calculateFixedAssetDepreciation(inputs);
+  return calculated.status === "fieldIssues" ? undefined : calculated;
+}
+
 const onlyRequired = (issues: Issues) => [...issues.values()].every((code) => code === "required");
 
 /**
@@ -60,8 +66,7 @@ const onlyRequired = (issues: Issues) => [...issues.values()].every((code) => co
  */
 function comparisonOf(form: Form, issues: Issues) {
   if (form.method !== "unitsOfProduction" || !onlyRequired(issues)) return undefined;
-  const yearly = calculateFixedAssetDepreciation(inputsOf({ ...form, method: "straightLine" }));
-  return yearly.status === "fieldIssues" ? undefined : yearly;
+  return resultOf(inputsOf({ ...form, method: "straightLine" }));
 }
 
 /**
@@ -86,11 +91,11 @@ export function useFixedAssetDepreciation() {
   // The units of production inputs ✦ still stands for, and whether no new answer has come since.
   const [kept, setKept] = useState<FixedAssetDepreciationInputs>();
   const [changed, setChanged] = useState(false);
-  // The results section, always mounted.
-  const [section] = useState<{ current?: HTMLElement }>({});
+  // The results section, always mounted: set by this render's `results` ref, which React calls on
+  // every commit as it is a new function each render.
+  let section: HTMLElement | undefined;
   const inputs = inputsOf(form);
-  const calculated = calculateFixedAssetDepreciation(inputs);
-  const result = calculated.status === "fieldIssues" ? undefined : calculated;
+  const result = resultOf(inputs);
   const issues = issuesByField(inputs);
   function setField(field: FixedAssetDepreciationField, value: string) {
     // A method chosen while units of production is shown leaves it: a checked radio sends no change.
@@ -101,9 +106,7 @@ export function useFixedAssetDepreciation() {
     // D1099: a request still out was for the inputs just left; cancel it (the panel's own cancel,
     // D1094) so its late answer can neither show nor clear the notice.
     if (leaving)
-      (section.current as HTMLElement)
-        .querySelector<HTMLElement>("[aria-busy] .btn-secondary")
-        ?.click();
+      (section as HTMLElement).querySelector<HTMLElement>("[aria-busy] .btn-secondary")?.click();
     setKept(back ? inputs : undefined);
     setChanged(leaving);
     setForm((current) => ({ ...current, [field]: value.trim() }));
@@ -133,7 +136,7 @@ export function useFixedAssetDepreciation() {
      * leaves no answer, so the notice stays.
      */
     results: (node: HTMLElement) => {
-      section.current = node;
+      section = node;
       const observer = new MutationObserver(
         () => node.querySelector("article") && setChanged(false),
       );
