@@ -1124,5 +1124,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1092 | 表 | AI-26 设计：<br>① 新范围 `businessEvent`，请求只带 `eventId` | [design/tasks/AI-26-business-event-interpret.md:113](tasks/AI-26-business-event-interpret.md) |
 | D1093 | 提及 | | [design/tasks/S56.md](tasks/S56.md) |
 | D1094 | 无 | | |
-| D1095 | 无 | | |
+| D1095 | 表 | 补充 D1090 ⑤：字段规则复用优先于复制 | [design/tasks/FAMA-39-variable-costing.md:151](tasks/FAMA-39-variable-costing.md) |
 | D1096 | 表 | AI-26 预算修订（补充 D1092 ⑤）：会计事件路由放宽到 ≤ +1,160 B，chunk、面板、首屏与其余预算… | [design/tasks/AI-26-business-event-interpret.md:114](tasks/AI-26-business-event-interpret.md) |
