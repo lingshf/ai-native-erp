@@ -110,14 +110,15 @@ function Workspace({ company, preferences }: { company: string; preferences: Pre
   return (
     <>
       <FixedAssetDepreciationInputsCard state={state} language={language} t={t} />
-      <section className="depreciation-results" aria-labelledby="depreciation-results">
-        {/* The shared panel is not changed (D1094): its form submit bubbles here, and on an answer
-            it focuses the `.ai-result` article (FOCUS-03), on a failure the question. */}
-        <div
-          className="depreciation-head"
-          onSubmit={() => state.step(1, 2)}
-          onFocus={(event) => event.target.matches(".ai-result") && state.step(2, 0)}
-        >
+      {/* The shared panel is not changed (D1094): its form submit bubbles here, and on an answer
+          it focuses the `.ai-result` article (FOCUS-03), on a failure the question. */}
+      <section
+        className="depreciation-results"
+        aria-labelledby="depreciation-results"
+        onSubmit={() => state.step(1, 2)}
+        onFocus={(event) => event.target.matches(".ai-result") && state.step(2, 0)}
+      >
+        <div className="depreciation-head">
           <h3 id="depreciation-results">{t("depreciation.results")}</h3>
           <ExplainButton company={company} state={state} preferences={preferences} t={t} />
           {!!state.changed && (
