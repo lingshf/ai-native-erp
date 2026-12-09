@@ -12,12 +12,14 @@ import { useCompanyEvents } from "./use-company-events.ts";
 export function CompanyEvents({
   company,
   language,
+  teaching,
   lock,
   initialId,
   initialQueue,
 }: {
   company: CompanyDto;
   language: Language;
+  teaching: boolean;
   lock: (value: boolean) => void;
   initialId: string | null;
   initialQueue: boolean;
@@ -40,7 +42,9 @@ export function CompanyEvents({
       )}
       {view === "events" && <EventsView state={state} t={t} language={language} />}
       {view === "queue" && <QueueView state={state} t={t} />}
-      {detail && <EventDetail detail={detail} state={state} t={t} language={language} />}
+      {detail && (
+        <EventDetail detail={detail} state={state} t={t} language={language} teaching={teaching} />
+      )}
       {review && <ReviewDialog review={review} state={state} t={t} language={language} />}
       {withdraw && <WithdrawDialog withdraw={withdraw} state={state} t={t} />}
       <PageControls page={dimensions} t={t} />

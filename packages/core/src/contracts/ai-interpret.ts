@@ -187,6 +187,8 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     watermark: z.number(),
     accountRevision: z.number(),
   }),
+  // AI-26 (D1092): one stored business event; the scope checks the id is a UUID v4.
+  z.strictObject({ kind: z.literal("businessEvent"), eventId: z.string().max(36) }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,
