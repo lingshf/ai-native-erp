@@ -17,7 +17,7 @@ $header = "snapshot\`ttakenAt\`tkind\`tpid\`tppid\`tdepth\`tname\`tcreated\`tcpu
 if ($mode -eq "tsvdir") { New-Item -ItemType Directory -Path $OutFile | Out-Null }
 elseif ($mode -eq "lockfirst") {
   $fs = [IO.File]::Open($OutFile, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
-  $b = [Text.Encoding]::UTF8.GetBytes("$header\`n"); $fs.Write($b, 0, $b.Length); Start-Sleep -Seconds 2; $fs.Dispose()
+  $b = [Text.Encoding]::UTF8.GetBytes("$header\`n"); $fs.Write($b, 0, $b.Length); Start-Sleep -Seconds 3; $fs.Dispose()
 }
 elseif ($mode -ne "nofirst") { [IO.File]::WriteAllText($OutFile, "$header\`n") }
 if ($mode -ne "nofirst" -and $mode -ne "headeronly" -and $mode -ne "tsvdir") {
@@ -54,7 +54,7 @@ function enter(mode) {
   const { root, app, tool, out } = setup();
   const result = spawnSync(
     "pwsh",
-    ["-NoProfile", "-File", join(tool, "docs", "demo", "v0.37.0", "scripts", "window-commands.ps1"), "-AppRoot", app, "-ToolRoot", tool, "-OutDir", out, "-Port", "4999", "-SnapshotSeconds", "1", "-SnapshotStartSeconds", "3"],
+    ["-NoProfile", "-File", join(tool, "docs", "demo", "v0.37.0", "scripts", "window-commands.ps1"), "-AppRoot", app, "-ToolRoot", tool, "-OutDir", out, "-Port", "4999", "-SnapshotSeconds", "1", "-SnapshotStartSeconds", mode === "lockfirst" ? "30" : "3"],
     { encoding: "utf8", env: { ...process.env, STUB_SNAP: mode } },
   );
   return { result, out, root, log: existsSync(join(out, "window.log")) ? readFileSync(join(out, "window.log"), "utf8") : "" };
@@ -113,6 +113,7 @@ test("a first read that hits the exclusive header write is retried, not fatal", 
   const { result, out, root, log } = enter("lockfirst");
   try {
     assert.equal(result.status, 0, result.stderr + result.stdout + log);
+    assert.match(log, /snapshot\.tsv is locked by the header write; polling again/u);
     assert.match(log, /failed=none/u);
     assert.equal(existsSync(join(out, "browser-dry.log")), true);
   } finally {
