@@ -16,7 +16,7 @@ export const fixedAssetDepreciationZh = {
   "depreciation.teachingFormulas":
     "记应计折旧额 D = 原值 − 预计净残值，年限 n。直线法：第 k 年累计 = D × k / n，按累计取整。年数总和法：分母 n(n+1)/2 不变，分子是尚可使用年数，累计按分取整。双倍余额递减法：前几年 = 期初账面净值 × 2 / n，不扣净残值，最多计提到净残值为止；最后至多两年平分“期初账面净值 − 净残值”。",
   "depreciation.teachingSummary":
-    "总额不变，只是各年分法不同；年数总和法权数逐年递减但显示金额受舍入影响；双倍余额递减法剩余至多两年平分剩余额，年限长时末年会跳升。",
+    "总额不变，只是各年分法不同；年数总和法权数逐年递减但显示金额受舍入影响；双倍余额递减法剩余至多两年平分剩余额；若转换时仍有待摊余额，末两年可能较转换前跳升。",
   "depreciation.principlesTitle": "会计原理",
   "depreciation.inputs": "输入",
   "depreciation.assumptionsTitle": "假设：",

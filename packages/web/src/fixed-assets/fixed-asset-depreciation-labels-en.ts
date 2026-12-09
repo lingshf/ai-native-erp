@@ -11,7 +11,7 @@ export const fixedAssetDepreciationEn = {
   "depreciation.teachingFormulas":
     'Let D = cost − residual value and n the life in years. Straight line: the running total for year k is D × k / n, rounded. Sum of the years\' digits: the denominator n(n+1)/2 stays fixed, the numerator is the years remaining, running totals rounded to the cent. Double declining: early years charge the opening carrying amount × 2 / n without deducting the residual value, never below it; the final at most two years share "opening carrying amount − residual value" evenly.',
   "depreciation.teachingSummary":
-    "The total stays the same; only the split by year differs. The sum-of-the-years'-digits weights fall, but shown amounts reflect rounding. Double declining splits the rest over at most two final years, so with a long life the last year jumps.",
+    "The total stays the same; only the split by year differs. The sum-of-the-years'-digits weights fall, but shown amounts reflect rounding. Double declining splits the rest over at most two final years; if some remains to depreciate at the switch, those years can jump above the years before.",
   "depreciation.principlesTitle": "Accounting principles",
   "depreciation.inputs": "Inputs",
   "depreciation.assumptionsTitle": "Assumptions:",

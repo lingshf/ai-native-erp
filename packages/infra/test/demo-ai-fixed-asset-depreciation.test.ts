@@ -73,8 +73,11 @@ describe("demoFixedAssetDepreciation", () => {
     const zh = answer("zh", fa20.inputs, true);
     expect(zh).toContain("三种方法的折旧总额都等于原值减预计净残值，只是各年分法不同");
     expect(zh).toContain("显示金额受按分取整影响，不一定逐年递减");
-    expect(zh).toContain("年限长时末年会跳升");
-    expect(answer("en", fa20.inputs, true)).toContain("Accounting principles");
+    expect(zh).toContain("末两年可能较转换前跳升");
+    expect(zh).not.toContain("会跳升");
+    const en = answer("en", fa20.inputs, true);
+    expect(en).toContain("Accounting principles");
+    expect(en).toContain("if some remains at the switch, those years can jump");
     expect(answer("zh")).not.toContain("会计原理");
     expect(answer("en")).not.toContain("Accounting principles");
   });

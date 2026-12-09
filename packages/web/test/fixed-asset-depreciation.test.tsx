@@ -77,6 +77,9 @@ describe("depreciation page: results (FAMA-38)", () => {
     ]);
     for (const key of ["description", "noJournal", "teachingSummary", "teachingFormulas"] as const)
       expect(screen.getByText(zh[`depreciation.${key}`])).toBeTruthy();
+    for (const labels of [zh, en])
+      for (const key of ["teachingSummary", "teachingFormulas"] as const)
+        expect(labels[`depreciation.${key}`]).not.toMatch(/会跳升|\bjumps\b/u);
     expect(screen.getByText(/不扣净残值/u, { selector: ".depreciation-frame > p" })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/发送/u);
     expect(window.location.hash).toBe("#/fixed-asset-depreciation");

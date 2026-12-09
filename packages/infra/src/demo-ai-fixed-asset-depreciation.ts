@@ -69,8 +69,8 @@ function entrySentence(language: DemoLanguage, result: Result) {
 }
 
 const principles = {
-  zh: "会计原理：三种方法的折旧总额都等于原值减预计净残值，只是各年分法不同。直线法按累计取整；年数总和法权数逐年递减，显示金额受按分取整影响，不一定逐年递减；双倍余额递减法前几年不扣净残值，可能取到上限后为 0，剩余至多两年平分剩余额，年限长时末年会跳升。本页只计算，不记账。",
-  en: "Accounting principles: all three methods depreciate cost less residual value; only the split by year differs. Straight line rounds the running total; the sum of the years' digits weighs the remaining years, but rounded shown amounts need not fall; double declining ignores the residual value at first, may reach it and then charge 0, and splits the rest over at most two final years, so with a long life the last year can jump. Nothing is posted.",
+  zh: "会计原理：三种方法的折旧总额都等于原值减预计净残值，只是各年分法不同。直线法按累计取整；年数总和法权数逐年递减，显示金额受按分取整影响，不一定逐年递减；双倍余额递减法前几年不扣净残值，可能取到上限后为 0，剩余至多两年平分剩余额；若转换时仍有待摊余额，末两年可能较转换前跳升。本页只计算，不记账。",
+  en: "Accounting principles: all three methods depreciate cost less residual value; only the split by year differs. Straight line rounds the running total; the sum of the years' digits weighs the remaining years, but rounded shown amounts need not fall; double declining ignores the residual value at first, may reach it and then charge 0, and splits the rest over at most two final years; if some remains at the switch, those years can jump. Nothing is posted.",
 };
 
 /**
