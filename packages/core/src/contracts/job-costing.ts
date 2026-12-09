@@ -1,12 +1,18 @@
-import { hundredths, predeterminedRate } from "./job-costing-calc.ts";
+import { predeterminedRate } from "./job-costing-calc.ts";
+import {
+  type JobCostingField,
+  type JobCostingFieldCode,
+  jobCostingFieldIssue,
+  jobCostingRowFields,
+  jobCostingWholeFields,
+} from "./job-costing-field-rule.ts";
 import { jobCostingFigures, type JobCostingFigures, shownRate } from "./job-costing-figures.ts";
 
 // FAMA-29 (D1031): job order costing (MA-15). A subpath export of its own (D814) holding the field
 // rule and the pure calculation: the page calculates in the browser and the `jobCosting` interpret
-// scope recomputes on the server with the same code. The wire schema is job-costing-schema.ts.
+// scope recomputes on the server with the same code. The wire schema is job-costing-schema.ts and
+// the one-field rule job-costing-field-rule.ts.
 
-export const jobStatuses = ["sold", "finished", "inProcess"] as const;
-export type JobStatus = (typeof jobStatuses)[number];
 export const JOB_COSTING_MAX_ROWS = 5;
 
 export interface JobCostingJobInputs {
@@ -26,39 +32,6 @@ export interface JobCostingInputs {
   /** 1–5 jobs, named J1..J5 by position. */
   readonly jobs: readonly JobCostingJobInputs[];
 }
-export const jobCostingWholeFields = [
-  "budgetedOverhead",
-  "budgetedLabourHours",
-  "actualOverhead",
-] as const;
-export const jobCostingRowFields = [
-  "status",
-  "units",
-  "directMaterials",
-  "directLabour",
-  "labourHours",
-] as const;
-export type JobCostingWholeField = (typeof jobCostingWholeFields)[number];
-export type JobCostingRowField = (typeof jobCostingRowFields)[number];
-export type JobCostingField = JobCostingWholeField | JobCostingRowField;
-
-/** Every decimal's bounds in hundredths: 0 (0.01 for the budgeted hours) to 999,999,999.99. */
-const AMOUNT_MAX = 99_999_999_999n;
-const UNITS_MAX = 1_000_000_000n;
-/** Any sign, so a negative reads as too small; the integer part is capped to keep checks exact. */
-const DECIMAL = /^-?(?:0|[1-9]\d{0,11})(?:\.\d{1,2})?$/u;
-const INTEGER = /^-?(?:0|[1-9]\d{0,11})$/u;
-
-/** The upper limit as text, for the page's "too large" message. */
-export const jobCostingLimit = (field: JobCostingField) =>
-  field === "units" ? "1,000,000,000" : "999,999,999.99";
-
-export type JobCostingFieldCode =
-  | "invalid_decimal"
-  | "invalid_integer"
-  | "too_large"
-  | "too_small"
-  | "unknown_status";
 export type JobCostingIssueCode = JobCostingFieldCode | "jobs_out_of_range";
 export interface JobCostingIssue {
   /** The job's row, from 1; absent for the three whole-set fields and the row count. */
@@ -66,26 +39,6 @@ export interface JobCostingIssue {
   /** Absent for `jobs_out_of_range`. */
   readonly field?: JobCostingField;
   readonly code: JobCostingIssueCode;
-}
-
-function rangeIssue(size: bigint, min: bigint, max: bigint): JobCostingFieldCode | undefined {
-  if (size < min) return "too_small";
-  return size > max ? "too_large" : undefined;
-}
-
-/** The problem with one field's text, or undefined when it is well-formed and in range (D900). */
-export function jobCostingFieldIssue(
-  field: JobCostingField,
-  value: unknown,
-): JobCostingFieldCode | undefined {
-  if (field === "status")
-    return jobStatuses.some((status) => status === value) ? undefined : "unknown_status";
-  if (field === "units") {
-    if (typeof value !== "string" || !INTEGER.test(value)) return "invalid_integer";
-    return rangeIssue(BigInt(value), 1n, UNITS_MAX);
-  }
-  if (typeof value !== "string" || !DECIMAL.test(value)) return "invalid_decimal";
-  return rangeIssue(hundredths(value), field === "budgetedLabourHours" ? 1n : 0n, AMOUNT_MAX);
 }
 
 /** Every field's problem, in the order of the form: the whole-set fields, then each job. */
@@ -133,6 +86,20 @@ export function jobCostingRate(
 }
 
 export { hundredths, jobCostingExact } from "./job-costing-calc.ts";
+export {
+  jobCostingFieldIssue,
+  jobCostingLimit,
+  jobCostingRowFields,
+  jobCostingWholeFields,
+  jobStatuses,
+} from "./job-costing-field-rule.ts";
+export type {
+  JobCostingField,
+  JobCostingFieldCode,
+  JobCostingRowField,
+  JobCostingWholeField,
+  JobStatus,
+} from "./job-costing-field-rule.ts";
 export type { ExactJob, ExactJobCosting, OverheadEffect, Ratio } from "./job-costing-calc.ts";
 export { jobCostingFigures } from "./job-costing-figures.ts";
 export type { JobCostingFigures, JobFigures, JobTotals } from "./job-costing-figures.ts";

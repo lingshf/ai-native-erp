@@ -1,4 +1,5 @@
-import { hundredths, type JobCostingFieldCode, jobCostingFieldIssue } from "./job-costing.ts";
+import { hundredths } from "./job-costing-calc.ts";
+import { type JobCostingFieldCode, jobCostingFieldIssue } from "./job-costing-field-rule.ts";
 import type { VariableCostingBasis } from "./variable-costing-calc.ts";
 import { type VariableCostingFigures, variableCostingShown } from "./variable-costing-figures.ts";
 
