@@ -28,6 +28,7 @@ import {
 import { businessDraft, cashServiceCancelPlan, cashServicePlan } from "./business-event-cash.ts";
 import { clearingMatchPreview, statisticsPreview } from "./business-event-ledger.ts";
 import { required, waitFor, type RepositorySteps } from "./business-event-plan.ts";
+import { readBusinessResult } from "./business-event-result.ts";
 import { JournalService, type JournalTools, type JournalConfirm } from "./journals.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 export type BusinessSummary = Pick<
@@ -305,26 +306,10 @@ export class BusinessEventService {
       return this.compute(repo, company, event);
     });
   }
-  private async result(
-    repo: MasterDataRepository,
-    company: string,
-    id: string,
-  ): Promise<BusinessResult> {
-    const record = required(await repo.businessEvent(company, id));
-    const queue = await repo.queueItem(company, id);
-    const status =
-      queue?.status ??
-      (record.event.operation === "cash_service" && (await repo.businessCancelled(company, id))
-        ? "cancelled"
-        : record.receipt.journalIds.length
-          ? "posted"
-          : "recorded");
-    return { ...record, status, journalIds: queue?.journalIds ?? record.receipt.journalIds, queue };
-  }
   detail(company: string, id: string) {
     checkedCode(company);
     checkedJournalId(id);
-    return this.store.read((repo) => this.result(repo, company, id));
+    return this.store.read((repo) => readBusinessResult(repo, company, id));
   }
   list(company: string, query: PageQuery) {
     checkedCode(company);
@@ -358,7 +343,7 @@ export class BusinessEventService {
           this.tools.hash([record.event]) !== this.tools.hash([input.event])
         )
           businessError("idempotencyKey", "source", true);
-        return this.result(repo, input.company, record.event.id);
+        return readBusinessResult(repo, input.company, record.event.id);
       }
       await this.fresh(repo, input.company, input.event);
       const preview = await this.compute(repo, input.company, input.event);
@@ -378,7 +363,7 @@ export class BusinessEventService {
       for (const id of receipt.journalIds)
         await repo.linkBusinessJournal(input.company, input.event.id, id);
       await repo.insertBusinessEffects(input.company, input.event.id, preview);
-      return this.result(repo, input.company, input.event.id);
+      return readBusinessResult(repo, input.company, input.event.id);
     });
   }
   enqueue(input: Omit<JournalConfirm, "confirmation"> & { readonly confirmation: "QUEUE" }) {
@@ -400,7 +385,7 @@ export class BusinessEventService {
           !(await repo.queueItem(input.company, id))
         )
           businessError("idempotencyKey", "source", true);
-        return this.result(repo, input.company, id);
+        return readBusinessResult(repo, input.company, id);
       }
       const event = required(await repo.journalDraft(input.company, input.draftId));
       checkedJournalDraft(event);
@@ -449,7 +434,7 @@ export class BusinessEventService {
       );
       await repo.insertJournalAudit(receipt);
       await repo.deleteJournalDraft(input.company, event.id, event.revision);
-      return this.result(repo, input.company, event.id);
+      return readBusinessResult(repo, input.company, event.id);
     });
   }
   queue(company: string, status: TransferQueueItem["status"], query: PageQuery) {
@@ -486,7 +471,7 @@ export class BusinessEventService {
         const item = required(await repo.queueItem(company, id));
         if (item.status === "transferred") {
           if (item.fingerprint !== fingerprint) businessError("fingerprint", "source", true);
-          return this.result(repo, company, id);
+          return readBusinessResult(repo, company, id);
         }
         if (!["pending", "failed"].includes(item.status)) businessError("status", "queue", true);
         const record = required(await repo.businessEvent(company, id));
@@ -514,7 +499,7 @@ export class BusinessEventService {
           { journalIds: ids, fingerprint },
           this.tools.now(),
         );
-        return this.result(repo, company, id);
+        return readBusinessResult(repo, company, id);
       });
     } catch (error) {
       await this.store.write(async (repo) => {
@@ -550,7 +535,7 @@ export class BusinessEventService {
     return this.store.write(async (repo) => {
       const item = required(await repo.queueItem(company, id));
       if (item.status === "withdrawn" && item.reason === reason.trim())
-        return this.result(repo, company, id);
+        return readBusinessResult(repo, company, id);
       if (!["pending", "failed"].includes(item.status)) businessError("status", "queue", true);
       await repo.saveQueue(
         company,
@@ -570,7 +555,7 @@ export class BusinessEventService {
         { reason: reason.trim() },
         this.tools.now(),
       );
-      return this.result(repo, company, id);
+      return readBusinessResult(repo, company, id);
     });
   }
   openItems(company: string, account: string, date: string, query: PageQuery) {

@@ -55,6 +55,7 @@ export function BusinessEvents({ preferences }: { preferences: Preferences }) {
           key={company.code}
           company={company}
           language={preferences.language}
+          teaching={preferences.teaching}
           lock={setLocked}
           initialId={params.get("company") === company.code ? params.get("id") : null}
           initialQueue={params.get("view") === "queue"}

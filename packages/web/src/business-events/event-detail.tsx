@@ -6,6 +6,7 @@ import { LinePlan } from "../journals/dialogs.tsx";
 import { MessageBar } from "../ui/components/index.tsx";
 import { BusinessPlan } from "./business-plan.tsx";
 import { fresh, openJournal, openOriginal } from "./event-commands.ts";
+import { EventInterpret } from "./event-interpret.tsx";
 import type { T } from "./types.ts";
 import type { CompanyEventsState } from "./use-company-events.ts";
 type DetailProps = {
@@ -13,8 +14,9 @@ type DetailProps = {
   state: CompanyEventsState;
   t: T;
   language: Language;
+  teaching: boolean;
 };
-export function EventDetail({ detail, state, t, language }: DetailProps) {
+export function EventDetail({ detail, state, t, language, teaching }: DetailProps) {
   const { company, entry, editing, busy } = state;
   return (
     <section className="card jv-detail">
@@ -22,6 +24,14 @@ export function EventDetail({ detail, state, t, language }: DetailProps) {
         <h3>
           {detail.event.sourceRef} · {t(`business.${detail.status}`)}
         </h3>
+        <EventInterpret
+          key={detail.event.id}
+          company={company.code}
+          detail={detail}
+          teaching={teaching}
+          language={language}
+          disabled={editing || busy}
+        />
       </header>
       <div className="body">
         <MessageBar tone="info" role="status">
@@ -65,7 +75,7 @@ export function EventDetail({ detail, state, t, language }: DetailProps) {
     </section>
   );
 }
-function DetailActions({ detail, state, t }: Omit<DetailProps, "language">) {
+function DetailActions({ detail, state, t }: Omit<DetailProps, "language" | "teaching">) {
   const { editing, busy } = state;
   return (
     <div className="ui-form-actions">

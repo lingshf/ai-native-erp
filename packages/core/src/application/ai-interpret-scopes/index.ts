@@ -58,6 +58,7 @@ import type {
   FixedAssetDepreciationContext,
   LedgerAccountContext,
   LedgerAccountScope,
+  BusinessEventContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -139,7 +140,8 @@ export type AiInterpretScope =
       readonly fingerprint: string;
     }
   | { readonly kind: "fixedAssetDepreciation"; readonly inputs: unknown }
-  | LedgerAccountScope;
+  | LedgerAccountScope
+  | { readonly kind: "businessEvent"; readonly eventId: string };
 /** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
 export interface InterpretClock {
   now(): string;
@@ -216,7 +218,8 @@ export type AiInterpretContext =
   | BondPayableContext
   | TradeActionContext
   | FixedAssetDepreciationContext
-  | LedgerAccountContext;
+  | LedgerAccountContext
+  | BusinessEventContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

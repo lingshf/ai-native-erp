@@ -11,6 +11,7 @@ import { tradeInvoiceInstructions } from "./ai-interpret-scopes/trade-invoice.ts
 import { tradeSettlementInstructions } from "./ai-interpret-scopes/trade-settlement.ts";
 import { tradeActionInstructions } from "./ai-interpret-scopes/trade-action.ts";
 import { ledgerAccountInstructions } from "./ai-interpret-scopes/ledger-account.ts";
+import { businessEventInstructions } from "./ai-interpret-scopes/business-event.ts";
 
 // SPLIT-S44 (D977): each scope's fixed instruction, moved out of ai-interpret.ts.
 
@@ -200,6 +201,7 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
   tradeSettlement: [tradeSettlementInstructions, ...replyRules].join(" "),
   tradeAction: [tradeActionInstructions, ...replyRules].join(" "),
   ledgerAccount: [ledgerAccountInstructions, ...replyRules].join(" "),
+  businessEvent: [businessEventInstructions, ...replyRules].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +
