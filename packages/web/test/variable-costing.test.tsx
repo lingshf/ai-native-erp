@@ -18,7 +18,9 @@ import {
   direction,
   explain,
   fill,
+  panel,
   rows,
+  sendButton,
   staleNotice,
   summary,
   table,
@@ -32,12 +34,6 @@ afterEach(() => {
   window.localStorage.clear();
   window.history.replaceState(null, "", "/");
 });
-
-const panel = () => screen.queryByRole("complementary", { name: interpretLabels.zh.title });
-const sendButton = () =>
-  screen.findByRole("button", {
-    name: `✦ ${interpretLabels.zh.demoSend}`,
-  }) as Promise<HTMLButtonElement>;
 
 async function open(language: "zh" | "en" = "zh", teaching = false, theme = "red") {
   const fetcher = serve();

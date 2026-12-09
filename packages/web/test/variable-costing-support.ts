@@ -4,6 +4,7 @@ import type { VariableCostingField } from "@erp/core/contracts/variable-costing"
 import { fireEvent, screen, within } from "@testing-library/react";
 import type { variableCostingEn } from "../src/management/variable-costing-labels-en.ts";
 import type { variableCostingZh } from "../src/management/variable-costing-labels.ts";
+import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { tab } from "./bank-reconciliation-support.ts";
 
 export type Text = typeof variableCostingZh | typeof variableCostingEn;
@@ -51,3 +52,9 @@ export function fill(t: Text, inputs: Partial<Record<VariableCostingField, strin
   for (const [key, value] of Object.entries(inputs))
     fireEvent.change(field(t, key as VariableCostingField), { target: { value } });
 }
+
+export const panel = () => screen.queryByRole("complementary", { name: interpretLabels.zh.title });
+export const sendButton = () =>
+  screen.findByRole("button", {
+    name: `✦ ${interpretLabels.zh.demoSend}`,
+  }) as Promise<HTMLButtonElement>;

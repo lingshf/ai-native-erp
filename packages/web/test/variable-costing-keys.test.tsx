@@ -15,6 +15,7 @@ import {
   explain,
   field,
   fill,
+  panel,
   summary,
   table,
   tabToField,
@@ -57,7 +58,6 @@ describe("variable costing by keyboard (FAMA-39)", () => {
     await vi.waitFor(() => expect(bodies(fetcher, "/api/v1/ai/interpret")).toHaveLength(1));
     const [sent] = bodies(fetcher, "/api/v1/ai/interpret") as [{ scope: unknown }];
     expect(sent.scope).toEqual({ kind: "variableCosting", inputs: ma16.inputs });
-    const panel = () => screen.queryByRole("complementary", { name: interpretLabels.zh.title });
     fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" });
     expect(panel()).toBeNull();
     expect(document.activeElement).toBe(explain(zh));
