@@ -7,7 +7,13 @@ import type { ObligationRow, RevenueRecognitionState } from "./use-revenue-recog
 type Shown = { state: RevenueRecognitionState; language: Language; t: RevenueText };
 
 /** The name (page only), stand-alone price, method, the point flag and the over-time progress. */
-function ObligationFields({ row, index, state, language, t }: Shown & { row: ObligationRow; index: number }) {
+function ObligationFields({
+  row,
+  index,
+  state,
+  language,
+  t,
+}: Shown & { row: ObligationRow; index: number }) {
   const id = `revenue-${index}`;
   const n = index + 1;
   const code = (field: string) => state.issues.get(`obligations.${index}.${field}`);
@@ -106,7 +112,14 @@ export function RevenueRecognitionInputsCard({ state, language, t }: Shown) {
       <section className="revenue-obligations" aria-labelledby="revenue-obligations">
         <h4 id="revenue-obligations">{t("revenue.obligations")}</h4>
         {state.form.obligations.map((row, index) => (
-          <ObligationFields key={row.id} row={row} index={index} state={state} language={language} t={t} />
+          <ObligationFields
+            key={row.id}
+            row={row}
+            index={index}
+            state={state}
+            language={language}
+            t={t}
+          />
         ))}
       </section>
       <div className="revenue-amounts">{amount("received", "nonNegative")}</div>

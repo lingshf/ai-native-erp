@@ -50,8 +50,7 @@ export const revenueRecognitionZh = {
   "revenue.step3.title": "3. 确定交易价格",
   "revenue.step3": "交易价格 {price}，各项单独售价合计 {sspTotal}。",
   "revenue.discount": "单独售价合计比交易价格多 {amount}，这笔折扣按单独售价比例分摊到各项。",
-  "revenue.premium":
-    "交易价格高于单独售价合计 {amount}（溢价），同样按单独售价比例分摊到各项。",
+  "revenue.premium": "交易价格高于单独售价合计 {amount}（溢价），同样按单独售价比例分摊到各项。",
   "revenue.step4.title": "4. 分摊交易价格",
   "revenue.step4":
     "每项分到 交易价格 × 单独售价 ÷ 单独售价合计，先取整到分，剩下的几分按余数从大到小各加 1 分，余数相同按输入顺序；合计恰好等于交易价格。",
@@ -71,8 +70,7 @@ export const revenueRecognitionZh = {
   "revenue.shareNote": "比例列只显示，不参与计算。",
   "revenue.gap.title": "已收对价与已确认收入的差额",
   "revenue.gap.formula": "已收对价 {received} − 累计确认收入 {recognised} = {gap}",
-  "revenue.assumption":
-    "假设截至期末没有已到期但未收的对价，即客户的无条件付款义务都已付清。",
+  "revenue.assumption": "假设截至期末没有已到期但未收的对价，即客户的无条件付款义务都已付清。",
   "revenue.gap.receivedExceeds": "在上述假设下，差额 {amount} 是合同负债：已收对价超过已确认收入。",
   "revenue.gap.recognisedExceeds":
     "在上述假设下，收入超过已收对价，差额 {amount} 为合同资产或应收账款，取决于收款权是否只随时间流逝而成为无条件。",

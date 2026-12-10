@@ -6,7 +6,12 @@ import type { Language } from "../ui/labels.ts";
 import { decimalText } from "../management/page-text.ts";
 import type { RevenueText } from "./revenue-recognition-labels.ts";
 
-type Shown = { result: RevenueRecognitionFigures; names: readonly string[]; language: Language; t: RevenueText };
+type Shown = {
+  result: RevenueRecognitionFigures;
+  names: readonly string[];
+  language: Language;
+  t: RevenueText;
+};
 
 const cents = (amount: string) => BigInt(amount.replace(".", ""));
 
@@ -25,7 +30,19 @@ function DiscountSentence({ result, language, t }: Omit<Shown, "names">) {
 }
 
 /** One allocation row: name or number, price, share, allocation, method, progress, recognised. */
-function AllocationRow({ row, name, total, language, t }: { row: RevenueObligationFigures; name: string; total: string; language: Language; t: RevenueText }) {
+function AllocationRow({
+  row,
+  name,
+  total,
+  language,
+  t,
+}: {
+  row: RevenueObligationFigures;
+  name: string;
+  total: string;
+  language: Language;
+  t: RevenueText;
+}) {
   const amount = (value: string) => decimalText(value, language);
   const progress =
     row.method === "over"
@@ -65,7 +82,14 @@ function AllocationTable({ result, names, language, t }: Shown) {
         </thead>
         <tbody>
           {result.obligations.map((row, index) => (
-            <AllocationRow key={row.index} row={row} name={names[index] ?? ""} total={result.sspTotal} language={language} t={t} />
+            <AllocationRow
+              key={row.index}
+              row={row}
+              name={names[index] ?? ""}
+              total={result.sspTotal}
+              language={language}
+              t={t}
+            />
           ))}
         </tbody>
         <tfoot>

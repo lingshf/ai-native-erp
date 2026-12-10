@@ -2,7 +2,8 @@
 // field. The page's privacy text repeats `summary` and the last sentence of `detail` word for word.
 export const revenueRecognitionInterpretLabels = {
   zh: {
-    summary: "发送给 AI：发送你填的交易价格、各项履约义务的单独售价、履约方式与进度、已收对价和本页计算结果",
+    summary:
+      "发送给 AI：发送你填的交易价格、各项履约义务的单独售价、履约方式与进度、已收对价和本页计算结果",
     detail:
       "你的追问、教学模式与界面语言；你填的输入原文（交易价格、至多五项履约义务的单独售价、履约方式、是否已履约或累计进度、已收对价）；服务端用同一函数重算的结果：单独售价合计、折扣或溢价、各项的分摊额与累计确认收入、累计确认收入合计、已收对价与已确认收入的差额及其方向，以及“没有已到期未收的对价”这一假设。不发履约义务名称、公司名称、科目余额、凭证、台账数据与样例编号。",
   },
