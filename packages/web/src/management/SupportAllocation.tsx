@@ -103,6 +103,13 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.input);
   const blocked = blockedReason(state, panel, opened, t);
+  // Esc and the panel's own collapse close it without a click on ✦, so onToggle never hears of
+  // it; the loaded panel's closing report does. Before the module loads it reports nothing, so a
+  // click still counts at once (row h).
+  const reportPanel = (next: PanelState) => {
+    setPanel(next);
+    if (!next.open) setOpened(false);
+  };
   return (
     <>
       <SupportAllocationInputsCard state={state} language={language} t={t} />
@@ -120,7 +127,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
             language={language}
             label={t("support.explain")}
             ariaLabel={t("support.explain")}
-            onPanel={setPanel}
+            onPanel={reportPanel}
             onToggle={setOpened}
             blocked={blocked}
           />

@@ -16,6 +16,7 @@ import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
 import { indirectLabels } from "../../../web/src/ledger-reports/cash-flow-indirect-labels.ts";
 import { tradeReportText } from "../../../web/src/trade-reports/trade-report-text.ts";
 import { companyZh } from "../../../web/src/ui/company-labels.ts";
+import type { Language } from "../../../web/src/ui/index.ts";
 import { ledgerZh } from "../../../web/src/ui/ledger-labels.ts";
 import { bar, filledText, prompt, text as command } from "./ai-command-gui.ts";
 import { button, type T, visible } from "./business-events-gui.ts";
@@ -87,7 +88,7 @@ export async function draftFa1(page: Page, t: T, guard: WriteGuard, url: string)
 
 /**
  * ✦ `name` (AI 解读 by default) by keyboard: the answer quotes `quotes`, `whileOpen` checks the
- * page with the panel still open, Esc returns focus.
+ * page with the panel still open, Esc returns focus. The panel speaks `language` (zh by default).
  */
 export async function interpretStatements(
   page: Page,
@@ -96,16 +97,17 @@ export async function interpretStatements(
   quotes: string[],
   name = "✦ AI 解读",
   whileOpen?: (panel: Locator) => Promise<void>,
+  language: Language = "zh",
 ) {
   const opener = button(page, name);
   await guard.unchanged(`${sample} interpretation`, async () => {
     await activate(page, opener);
-    const panel = interpretPanel(page, "zh");
-    await activate(page, demoSend(panel, "zh"));
-    await expectAnswer(panel, "zh", quotes, true);
+    const panel = interpretPanel(page, language);
+    await activate(page, demoSend(panel, language));
+    await expectAnswer(panel, language, quotes, true);
     await whileOpen?.(panel);
     // Sending disables the button, so focus first moves back into the panel; Esc is the close.
-    await tabTo(page, button(panel, interpretLabels.zh.collapse));
+    await tabTo(page, button(panel, interpretLabels[language].collapse));
     await page.keyboard.press("Escape");
     await panel.waitFor({ state: "detached" });
   });

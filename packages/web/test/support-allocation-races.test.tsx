@@ -110,6 +110,12 @@ describe("FAMA-42 ✦ async events", () => {
     expect(sentBodies(fetcher).at(-1)?.scope).toMatchObject({
       input: { services: [{ toProduction: ["40", "30"] }, {}] },
     });
+    fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" });
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(explain());
+    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(explain());
+    expect(panel()).toBeNull();
   });
 
   it("b: a cancelled answer arriving late is ignored; the resend's answer is taken", async () => {

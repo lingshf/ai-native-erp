@@ -1,24 +1,21 @@
 // FAMA-42 (D1120 AC6, AC7) MA-17, the support department cost allocation step of the
-// management-accounting walk (en, green, mouse): "Open MA-17" in the companies list fills the
-// sample, the comparison shows P1's three amounts 55,277.78 / 53,111.11 / 53,877.55, and ✦ quotes
-// them without covering the comparison (PANEL-01). At 390 px, in English and in Chinese, the page
-// does not overflow and no amount or header word is broken across lines (S58 rule 3). Nothing is
-// written.
+// management-accounting walk (en, green), by keyboard alone: "Open MA-17" in the companies list
+// opens by Tab and Enter and fills the sample, Tab reaches every input and move-up, the comparison
+// shows P1's three amounts 55,277.78 / 53,111.11 / 53,877.55, and ✦ opened by Enter quotes them
+// without covering the comparison (PANEL-01); Esc returns focus to ✦. At 390 px, in English and
+// in Chinese, the page does not overflow and no amount or header word is broken across lines
+// (S58 rule 3). Nothing is written.
 import assert from "node:assert/strict";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { ma17SupportAllocation } from "@erp/core/textbook";
 import { supportAllocationEn as en } from "../../../web/src/management/support-allocation-labels-en.ts";
 import { supportAllocationZh as zh } from "../../../web/src/management/support-allocation-labels.ts";
 import { companyEn } from "../../../web/src/ui/company-labels.ts";
 import { expectClear, expectNoOverflow } from "./ai-interpret-layout.ts";
-import { button, visible } from "./business-events-gui.ts";
+import { visible } from "./business-events-gui.ts";
+import { activate, interpretStatements, tabTo } from "./textbook-walkthrough-keys.ts";
 import { brokenWords } from "./textbook-walkthrough-layout.ts";
-import {
-  interpretByMouse,
-  interpretPanel,
-  money,
-  type WriteGuard,
-} from "./textbook-walkthrough.ts";
+import { money, type WriteGuard } from "./textbook-walkthrough.ts";
 
 const { direct, stepDown, reciprocal } = ma17SupportAllocation.expected;
 const p1 = [direct[0], stepDown.totals[0], reciprocal.totals[0]].map((value) => value ?? "");
@@ -54,17 +51,42 @@ async function speak(page: Page, language: "zh" | "en") {
   await visible(page.getByRole("heading", { name: title, exact: true }));
 }
 
-/** Opens MA-17 from the sample list at `list`, checks P1, ✦, then 390 px in en and zh. */
+/**
+ * Tab alone reaches every enabled control in the inputs card, in page order: MA-17's twelve
+ * inputs (two support rows of name, cost and three shares; two production names) and its one
+ * move-up among them.
+ */
+async function tabThroughInputs(page: Page) {
+  const controls = page.locator(".support-inputs :is(input, button):not([disabled])");
+  const moveUp = en["support.moveUpLabel"].replace("{code}", "");
+  const reached = { inputs: 0, moves: 0 };
+  for (const control of await controls.all()) {
+    await tabTo(page, control);
+    if ((await control.evaluate((element) => element.tagName)) === "INPUT") reached.inputs++;
+    if ((await control.getAttribute("aria-label"))?.startsWith(moveUp)) reached.moves++;
+  }
+  assert.deepEqual(reached, { inputs: 12, moves: 1 }, "MA-17: Tab reaches every input and move-up");
+}
+
+/** With the panel open: it covers no part of the comparison and nothing overflows. */
+const keepsComparisonClear = (page: Page) => async (panel: Locator) => {
+  await expectClear(comparison(page, en), panel, "MA-17 comparison");
+  await expectNoOverflow(page, "MA-17");
+};
+
+/**
+ * Opens MA-17 from the sample list at `list` by Tab and Enter, Tabs through every input and
+ * move-up, checks P1, then ✦ by keyboard (Esc returns focus), then 390 px in en and zh.
+ */
 export async function walkMa17(page: Page, writes: WriteGuard, list: string) {
   await page.goto(list);
-  await page.getByRole("link", { name: `${companyEn["co.open"]} MA-17`, exact: true }).click();
+  const link = page.getByRole("link", { name: `${companyEn["co.open"]} MA-17`, exact: true });
+  await activate(page, link);
   await page.waitForURL((url) => url.hash.startsWith("#/management/support-allocation"));
   await expectFigures(page);
-  const opener = button(page, en["support.explain"]);
-  await interpretByMouse(page, writes, opener, { language: "en", quotes: p1, teaching: true });
-  await expectClear(comparison(page, en), interpretPanel(page, "en"), "MA-17 comparison");
-  await expectNoOverflow(page, "MA-17");
-  await page.keyboard.press("Escape");
+  await tabThroughInputs(page);
+  const clear = keepsComparisonClear(page);
+  await interpretStatements(page, writes, "MA-17", p1, en["support.explain"], clear, "en");
   await expectNarrow(page, "en");
   await speak(page, "zh");
   try {
