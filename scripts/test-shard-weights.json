@@ -666,5 +666,13 @@
   "packages/infra/test/http/ai-interpret-fa-s57-revenue-recognition.test.ts": 6000,
   "packages/infra/test/scenarios/textbook/fa21-revenue-recognition.test.ts": 3,
   "packages/web/test/revenue-recognition.test.tsx": 8000,
-  "packages/web/test/revenue-recognition-races.test.tsx": 6000
+  "packages/web/test/revenue-recognition-races.test.tsx": 6000,
+  "packages/web/test/ai-interpret-abort-key.test.tsx": 600,
+  "packages/web/test/business-events-interpret-races.test.tsx": 6000,
+  "packages/web/test/business-events-interpret-refresh.test.tsx": 4000,
+  "packages/web/test/business-events-interpret-loading.test.tsx": 2000,
+  "packages/web/test/variable-costing-interpret-races.test.tsx": 6000,
+  "packages/web/test/variable-costing-interpret-loading.test.tsx": 1500,
+  "packages/web/test/fixed-asset-depreciation-interpret-flow.test.tsx": 5000,
+  "packages/web/test/fixed-asset-depreciation-interpret-loading.test.tsx": 1500
 }

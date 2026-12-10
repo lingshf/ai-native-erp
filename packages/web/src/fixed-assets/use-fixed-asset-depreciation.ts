@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import type { PanelState } from "../ai-interpret/use-interpret.ts";
 import {
   calculateFixedAssetDepreciation,
   type FixedAssetDepreciationField,
@@ -91,9 +92,9 @@ export function useFixedAssetDepreciation() {
   // The units of production inputs ✦ still stands for, and whether no new answer has come since.
   const [kept, setKept] = useState<FixedAssetDepreciationInputs>();
   const [changed, setChanged] = useState(false);
-  // The results section, always mounted: set by this render's `results` ref, which React calls on
-  // every commit as it is a new function each render.
-  let section: HTMLElement | undefined;
+  // D1124: bumped on leaving the inputs ✦ stands for, so the panel cancels a request still out.
+  const [abortKey, setAbortKey] = useState(0);
+  const wasPending = useRef(false);
   const inputs = inputsOf(form);
   const result = resultOf(inputs);
   const issues = issuesByField(inputs);
@@ -105,8 +106,7 @@ export function useFixedAssetDepreciation() {
     const leaving = back || kept?.method === value;
     // D1099: a request still out was for the inputs just left; cancel it (the panel's own cancel,
     // D1094) so its late answer can neither show nor clear the notice.
-    if (leaving)
-      (section as HTMLElement).querySelector<HTMLElement>("[aria-busy] .btn-secondary")?.click();
+    if (leaving) setAbortKey((key) => key + 1);
     setKept(back ? inputs : undefined);
     setChanged(leaving);
     setForm((current) => ({ ...current, [field]: value.trim() }));
@@ -129,19 +129,16 @@ export function useFixedAssetDepreciation() {
     explained: kept ?? inputs,
     /** Whether the result changed under ✦ and no new answer has come yet. */
     changed,
+    /** D1124: passed to ✦; a new value cancels the panel's request still out. */
+    abortKey,
     /**
-     * The results' ref. The shared panel (not changed, D1094) is `aria-busy` while a request is out
-     * and drops its old answer, its only `article`, when one starts; so an answer there when it
-     * stops being busy is a new one, wherever focus is: the notice goes, the panel stays. A failure
-     * leaves no answer, so the notice stays.
+     * ✦'s panel reports (D1106). A request that ends with an answer brings a new one, wherever
+     * focus is: the notice goes, the panel stays. A failure or cancel leaves no answer, so the
+     * notice stays.
      */
-    results: (node: HTMLElement) => {
-      section = node;
-      const observer = new MutationObserver(
-        () => node.querySelector("article") && setChanged(false),
-      );
-      observer.observe(node, { subtree: true, attributeFilter: ["aria-busy"] });
-      return () => observer.disconnect();
+    onPanel: (panel: PanelState) => {
+      if (wasPending.current && !panel.pending && panel.answered) setChanged(false);
+      wasPending.current = panel.pending;
     },
   };
 }

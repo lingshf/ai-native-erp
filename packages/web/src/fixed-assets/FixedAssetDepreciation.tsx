@@ -79,6 +79,8 @@ function ExplainButton({
         teaching={teaching}
         language={language}
         label={t("depreciation.explain")}
+        onPanel={state.onPanel}
+        abortKey={state.abortKey}
       />
     );
   return (
@@ -110,11 +112,7 @@ function Workspace({ company, preferences }: { company: string; preferences: Pre
   return (
     <>
       <FixedAssetDepreciationInputsCard state={state} language={language} t={t} />
-      <section
-        ref={state.results}
-        className="depreciation-results"
-        aria-labelledby="depreciation-results"
-      >
+      <section className="depreciation-results" aria-labelledby="depreciation-results">
         <div className="depreciation-head">
           <h3 id="depreciation-results">{t("depreciation.results")}</h3>
           <ExplainButton company={company} state={state} preferences={preferences} t={t} />

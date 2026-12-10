@@ -1,8 +1,9 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { vi } from "vitest";
 import type { BusinessEventDto, BusinessResultDto } from "@erp/core/contracts/business-events";
 import { App } from "../../src/App.tsx";
-import { type Language, preferenceStorageKey } from "../../src/ui/index.ts";
+import { eventInterpretWords } from "../../src/business-events/event-interpret.tsx";
+import { label, type Language, preferenceStorageKey } from "../../src/ui/index.ts";
 import { companiesOf, json, stubFetch } from "./ai-origin.ts";
 
 // AI-26 (D1092): the events page's fake API for business-events-interpret.test.tsx — a recorded
@@ -115,11 +116,31 @@ const summary = ({ event, status }: BusinessResultDto) => ({
 });
 
 export type EventsApi = {
-  /** The interpret reply; a demo answer by default. */
-  interpret?: () => Response;
+  /** The interpret reply; a demo answer by default. A promise holds it back. */
+  interpret?: () => Response | Promise<Response>;
   /** A journal read; never answers by default, so the page stays busy. */
   journal?: () => Response | undefined;
+  /** The queued journal's status on each read, unless withdrawn here; pending by default. */
+  queuedStatus?: () => "pending" | "withdrawn";
+  /** Lists the company OTHER after DEFAULT. */
+  otherCompany?: boolean;
 };
+
+export const opener = (language: Language) => `✦ ${eventInterpretWords[language].open}`;
+
+/** Clicks the list row's "view" for the event with `sourceRef`. */
+export async function view(sourceRef: string, language: Language = "zh") {
+  const row = (await screen.findByText(sourceRef)).closest("tr") as HTMLElement;
+  fireEvent.click(within(row).getByRole("button", { name: label(language, "journal.view") }));
+  await screen.findByRole("heading", { name: new RegExp(`^${sourceRef} · `) });
+}
+
+/** The queued journal's detail as read now. */
+function queuedRead(withdrawn: boolean, api: EventsApi) {
+  if (withdrawn) return queued("withdrawn", "R");
+  const status = api.queuedStatus?.() ?? "pending";
+  return status === "withdrawn" ? queued("withdrawn", "R") : queued("pending");
+}
 
 /** Opens `/events` (or its queue) with the given preferences; returns the interpret bodies sent. */
 export function openEvents(language: Language = "zh", queue = false, api: EventsApi = {}) {
@@ -160,15 +181,15 @@ export function openEvents(language: Language = "zh", queue = false, api: Events
       withdrawn = true;
       return json(queued("withdrawn", JSON.parse(String(init?.body)).reason));
     }
-    if (path === `/api/v1/events/${ids.queued}`)
-      return json(withdrawn ? queued("withdrawn", "R") : queued("pending"));
+    if (path === `/api/v1/events/${ids.queued}`) return json(queuedRead(withdrawn, api));
     const detail = Object.entries(details).find(([id]) => path === `/api/v1/events/${id}`);
     if (detail) return json(detail[1]());
     if (path.startsWith("/api/v1/journals/"))
       return api.journal?.() ?? new Promise<Response>(() => {});
     return undefined;
   };
-  const fetchMock = stubFetch(handler, companiesOf(company));
+  const companies = api.otherCompany ? [company, { ...company, code: "OTHER" }] : [company];
+  const fetchMock = stubFetch(handler, companiesOf(...companies));
   render(<App />);
   return { sent, fetchMock };
 }
