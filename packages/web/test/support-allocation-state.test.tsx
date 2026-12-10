@@ -73,7 +73,8 @@ describe("FAMA-42 ✦ state table", () => {
       },
     });
     const sent = JSON.stringify(body);
-    for (const name of ["机修", "供电", "一车间", "二车间", "MA-17", '"status"']) expect(sent).not.toContain(name);
+    for (const name of ["机修", "供电", "一车间", "二车间", "MA-17", '"status"'])
+      expect(sent).not.toContain(name);
   });
 
   it("a different valid input keeps the notice; the same input in other digits clears it", async () => {

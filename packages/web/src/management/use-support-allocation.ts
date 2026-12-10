@@ -26,7 +26,10 @@ export interface SupportForm {
   readonly production: readonly ProductionRow[];
 }
 export type ShareKind = "toServices" | "toProduction";
-export type SampleNames = { readonly services: readonly string[]; readonly production: readonly string[] };
+export type SampleNames = {
+  readonly services: readonly string[];
+  readonly production: readonly string[];
+};
 
 /** Teaching sample MA-17 (FAMA-42), the same numbers as `@erp/core/textbook` `ma17Inputs`. */
 const ma17Rows = [

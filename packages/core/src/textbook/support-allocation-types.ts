@@ -29,7 +29,10 @@ export interface SupportAllocationExpectation {
     readonly ignoredBp: readonly number[];
     readonly totals: readonly string[];
   };
-  readonly reciprocal: { readonly totalCosts: readonly string[]; readonly totals: readonly string[] };
+  readonly reciprocal: {
+    readonly totalCosts: readonly string[];
+    readonly totals: readonly string[];
+  };
   readonly costTotal: string;
   readonly mutualServices: boolean;
   readonly same: {

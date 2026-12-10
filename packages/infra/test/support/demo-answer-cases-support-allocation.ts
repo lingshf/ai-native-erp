@@ -23,15 +23,13 @@ export function supportAllocationResult(input: SupportAllocationInput) {
   return result;
 }
 
-export const supportAllocationAnswerCases: readonly AnswerCase[] = samples.map(
-  ([name, input]) => ({
-    name,
-    context: {
-      scope: "supportAllocation",
-      teaching: true,
-      language: "zh",
-      input,
-      result: supportAllocationResult(input),
-    } satisfies AiInterpretContext,
-  }),
-);
+export const supportAllocationAnswerCases: readonly AnswerCase[] = samples.map(([name, input]) => ({
+  name,
+  context: {
+    scope: "supportAllocation",
+    teaching: true,
+    language: "zh",
+    input,
+    result: supportAllocationResult(input),
+  } satisfies AiInterpretContext,
+}));

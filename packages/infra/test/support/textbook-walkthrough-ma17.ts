@@ -28,6 +28,7 @@ const comparison = (page: Page, t: typeof en | typeof zh) =>
 /** P1's row in the comparison: one amount per method, in column order. */
 async function expectFigures(page: Page) {
   const row = comparison(page, en).getByRole("row", { name: /^P1 /u });
+  await visible(row);
   const cells = await row.getByRole("cell").allTextContents();
   assert.deepEqual(cells, p1.map(money), "MA-17 P1: direct, step-down, reciprocal");
 }

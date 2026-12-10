@@ -52,8 +52,7 @@ export const supportAllocationEn = {
   "support.stepDown":
     "In the order {order}, each department's pool is its cost plus what earlier steps gave it, split by its shares to the departments after it and to the production departments.",
   "support.stepDown.pool": "{code} pool {pool}",
-  "support.stepDown.ignored":
-    "{code}'s {share} % to departments already allocated is left out.",
+  "support.stepDown.ignored": "{code}'s {share} % to departments already allocated is left out.",
   "support.reciprocal.title": "Reciprocal method (algebraic)",
   "support.reciprocal":
     "Solves Tᵢ = cᵢ + Σ Tⱼ × sⱼᵢ exactly, then splits the total cost among the production departments, rounding once.",

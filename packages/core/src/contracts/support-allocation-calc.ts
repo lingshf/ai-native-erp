@@ -60,10 +60,13 @@ function reciprocalTotals(basis: SupportAllocationBasis, productionCount: number
   );
   const totalCosts = solution.numerators.map((n) => roundedUnits(n, solution.denominator));
   const weights = zeros(productionCount).map((_, k) =>
-    sum(basis.services.map((row, i) => (solution.numerators[i] ?? 0n) * (row.toProduction[k] ?? 0n))),
+    sum(
+      basis.services.map((row, i) => (solution.numerators[i] ?? 0n) * (row.toProduction[k] ?? 0n)),
+    ),
   );
   const costTotal = sum(costs);
-  const totals = costTotal === 0n ? weights.map(() => 0n) : allocateByLargestRemainder(costTotal, weights);
+  const totals =
+    costTotal === 0n ? weights.map(() => 0n) : allocateByLargestRemainder(costTotal, weights);
   return { totalCosts, totals };
 }
 
@@ -85,7 +88,10 @@ export interface SupportAllocationFigures {
     readonly ignoredBp: readonly number[];
     readonly totals: readonly string[];
   };
-  readonly reciprocal: { readonly totalCosts: readonly string[]; readonly totals: readonly string[] };
+  readonly reciprocal: {
+    readonly totalCosts: readonly string[];
+    readonly totals: readonly string[];
+  };
   readonly costTotal: string;
   /** Some support department serves another. */
   readonly mutualServices: boolean;

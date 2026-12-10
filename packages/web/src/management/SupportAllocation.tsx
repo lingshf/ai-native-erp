@@ -62,7 +62,12 @@ const closed: PanelState = { open: false, pending: false, answered: null, error:
  * follows each click before the panel has loaded), so an open one can still be collapsed; a
  * pending answer blocks it either way (S57 rule 12).
  */
-function blockedReason(state: SupportAllocationState, panel: PanelState, opened: boolean, t: SupportText) {
+function blockedReason(
+  state: SupportAllocationState,
+  panel: PanelState,
+  opened: boolean,
+  t: SupportText,
+) {
   if (panel.pending) return t("support.pending");
   if (state.result || opened) return undefined;
   return t(state.issues.size > 0 ? "support.fixFields" : "support.incomplete");

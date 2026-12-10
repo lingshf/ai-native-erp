@@ -100,8 +100,7 @@ describe("demoSupportAllocation", () => {
   });
 
   it("never ranks the methods, speaks of the order's effect or of an even split", () => {
-    for (const input of everyInput)
-      for (const claim of [BEST, ORDER, EVEN]) neverIn(input, claim);
+    for (const input of everyInput) for (const claim of [BEST, ORDER, EVEN]) neverIn(input, claim);
   });
 
   it("principles only when teaching", () => {

@@ -24,11 +24,15 @@ function StepDown({ result, serviceNames, language, t }: StepsProps) {
       <p>{t("support.stepDown", { order: names.join(" → ") })}</p>
       <ul className="support-figures">
         {result.stepDown.pools.map((pool, i) => (
-          <li key={`S${i + 1}`}>{t("support.stepDown.pool", { code: names[i] ?? "", pool: amount(pool) })}</li>
+          // biome-ignore lint/suspicious/noArrayIndexKey: a department is its position in the inputs.
+          <li key={`S${i + 1}`}>
+            {t("support.stepDown.pool", { code: names[i] ?? "", pool: amount(pool) })}
+          </li>
         ))}
       </ul>
       {result.stepDown.ignoredBp.map((bp, i) =>
         bp > 0 ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a department is its position in the inputs.
           <p key={`S${i + 1}`}>
             {t("support.stepDown.ignored", {
               code: names[i] ?? "",
@@ -51,6 +55,7 @@ function Reciprocal({ result, serviceNames, language, t }: StepsProps) {
         {result.reciprocal.totalCosts.map((cost, i) => {
           const code = departmentLabel(`S${i + 1}`, serviceNames[i] ?? "");
           return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a department is its position in the inputs.
             <li key={`S${i + 1}`}>
               {t("support.reciprocal.totalCost", { code, amount: decimalText(cost, language) })}
             </li>

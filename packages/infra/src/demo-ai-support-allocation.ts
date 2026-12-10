@@ -6,6 +6,8 @@ type Result = SupportAllocationContext["result"];
 
 /** Two-decimal amounts compared exactly, as cents. */
 const cents = (amount: string) => BigInt(amount.replace(".", ""));
+/** Bigint sort order; Math.min and Math.max take numbers only. */
+const ascending = (a: bigint, b: bigint) => (a < b ? -1 : a > b ? 1 : 0);
 const percent = (bp: number) => (bp / 100).toFixed(2);
 const support = (index: number) => `S${index + 1}`;
 const production = (index: number) => `P${index + 1}`;
@@ -14,7 +16,9 @@ const production = (index: number) => `P${index + 1}`;
 function totalsSentence(language: DemoLanguage, result: Result) {
   const zh = language === "zh";
   const list = (totals: readonly string[]) =>
-    totals.map((t, k) => (zh ? `${production(k)} ${t} 元` : `${production(k)} ${t}`)).join(zh ? "，" : ", ");
+    totals
+      .map((t, k) => (zh ? `${production(k)} ${t} 元` : `${production(k)} ${t}`))
+      .join(zh ? "，" : ", ");
   return zh
     ? `直接分配法：${list(result.direct)}；顺序分配法：${list(result.stepDown.totals)}；交互分配法：${list(result.reciprocal.totals)}。每种方法分给基本生产部门的合计都等于辅助生产费用合计 ${result.costTotal} 元。`
     : `Direct: ${list(result.direct)}. Step-down: ${list(result.stepDown.totals)}. Reciprocal: ${list(result.reciprocal.totals)}. Each method gives production the support costs' total, ${result.costTotal}. `;
@@ -50,7 +54,7 @@ function ignoredSentence(language: DemoLanguage, result: Result) {
         ? ""
         : zh
           ? `顺序分配法中 ${support(i)} 向已分配部门提供的 ${percent(bp)}% 被忽略。`
-          : `In the step-down method, ${support(i)}'s ${percent(bp)}% to departments already allocated is ignored. `,
+          : `Step-down ignores ${support(i)}'s ${percent(bp)}% to departments already allocated. `,
     )
     .join("");
   return direct + stepDown;
@@ -76,11 +80,10 @@ function spreadSentence(language: DemoLanguage, result: Result) {
     const three = [amount, result.stepDown.totals[k], result.reciprocal.totals[k]].map((t) =>
       cents(t ?? amount),
     );
-    const max = three.reduce((a, b) => (b > a ? b : a));
-    const min = three.reduce((a, b) => (b < a ? b : a));
+    const [min = 0n, , max = 0n] = three.sort(ascending);
     return max - min;
   });
-  const widest = spreads.reduce((a, b) => (b > a ? b : a), 0n);
+  const widest = [...spreads].sort(ascending).at(-1) ?? 0n;
   if (widest <= 0n) return "";
   const names = spreads.flatMap((spread, k) => (spread === widest ? [production(k)] : []));
   const gap = `${widest / 100n}.${String(widest % 100n).padStart(2, "0")}`;
@@ -91,7 +94,7 @@ function spreadSentence(language: DemoLanguage, result: Result) {
 
 const principles = {
   zh: "会计原理：辅助生产费用要分到基本生产部门。直接分配法只按各辅助部门向基本生产部门的比例分配；顺序分配法按输入的顺序逐个分配，每个部门的待分配额是本身费用加上前面部门分来的金额，它向已分配部门提供的服务不再计入；交互分配法把辅助部门之间的相互服务全部解出来，交互后总成本只供显示，不相加。每次分配都用最大余额法，各方法分给基本生产部门的合计都等于辅助生产费用合计。本页只计算，不记账。",
-  en: "Accounting principles: support costs go to production departments. Direct splits each support cost over production only; step-down goes in the input order, each pool being its cost plus what earlier departments gave it, and leaves out its services to departments already allocated; reciprocal solves every service between support departments, its total costs shown but not added. Every split uses the largest remainder, so each method gives production the support costs' total. Nothing is posted.",
+  en: "Accounting principles: direct uses production shares only; step-down follows the input order, each pool its cost plus what earlier departments gave it, leaving out services to those already allocated; reciprocal solves all mutual services, its total costs shown, not added. Largest-remainder splits keep each method's total equal to the support costs. Nothing is posted.",
 };
 
 /**

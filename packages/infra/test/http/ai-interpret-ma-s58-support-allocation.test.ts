@@ -65,7 +65,10 @@ const supports = (count: number) =>
 const productions = (count: number) => {
   const toProduction = Array.from({ length: count }, (_, k) => (k === 0 ? "100" : "0"));
   return body({
-    services: [ma17Service("1.00", ["", "0"], toProduction), ma17Service("1.00", ["0", ""], toProduction)],
+    services: [
+      ma17Service("1.00", ["", "0"], toProduction),
+      ma17Service("1.00", ["0", ""], toProduction),
+    ],
     productionCount: count,
   });
 };
@@ -144,7 +147,10 @@ it("supportAllocation rejects a sent result, a name, field issues, a wrong shape
     body({ ...ma17.inputs, names: ma17.names }),
     powerCost(""),
     withPower({ toProduction: ["40", "49.99"] }),
-    body({ ...ma17.inputs, services: [{ ...maintenance, toServices: ["", "100"], toProduction: ["0", "0"] }, power] }),
+    body({
+      ...ma17.inputs,
+      services: [{ ...maintenance, toServices: ["", "100"], toProduction: ["0", "0"] }, power],
+    }),
     withPower({ toServices: ["10", "0"] }),
     withPower({ toServices: ["10"] }),
     withPower({ toProduction: ["40", "50", "10"] }),

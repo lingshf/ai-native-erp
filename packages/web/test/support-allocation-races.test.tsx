@@ -39,7 +39,8 @@ afterEach(() => {
 });
 
 const busy = () => panel()?.getAttribute("aria-busy") === "true";
-const p1Step = () => document.querySelector(".support-table tbody tr td:nth-of-type(2)")?.textContent;
+const p1Step = () =>
+  document.querySelector(".support-table tbody tr td:nth-of-type(2)")?.textContent;
 const demo: Reply = async () => response({ status: "answer", text: "演示解读" });
 
 /** MA-17 answered once by the default demo answer, then power moved up: the answer is stale. */

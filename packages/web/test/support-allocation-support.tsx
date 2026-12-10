@@ -75,7 +75,12 @@ export async function settle(release: () => void) {
 }
 
 /** Renders the app on the page; `query` such as `?sample=MA-17`; `Root` after a module reset. */
-export async function open(query = "", replies: Reply[] = [], t: Text = zh, Root: AppComponent = App) {
+export async function open(
+  query = "",
+  replies: Reply[] = [],
+  t: Text = zh,
+  Root: AppComponent = App,
+) {
   window.history.replaceState(null, "", `/#/management/support-allocation${query}`);
   const fetcher = serve(replies);
   prefer(t === zh ? "zh" : "en", false, "red");
@@ -85,7 +90,8 @@ export async function open(query = "", replies: Reply[] = [], t: Text = zh, Root
 }
 
 /** Support department `s` (0-based): its cost, or its share to support `S{j+1}` or production `P{j+1}`. */
-export const cost = (s: number) => document.getElementById(`support-s${s}-cost`) as HTMLInputElement;
+export const cost = (s: number) =>
+  document.getElementById(`support-s${s}-cost`) as HTMLInputElement;
 export const share = (s: number, kind: "toServices" | "toProduction", j: number) =>
   document.getElementById(`support-s${s}-${kind}-${j}`) as HTMLInputElement;
 export const type = (element: HTMLElement, value: string) =>
@@ -129,7 +135,9 @@ export const switchCompany = (code: string) =>
   });
 /** Moves the support department labelled `label` (e.g. "S2 供电") up one place: a valid change. */
 export const moveUp = (label: string) =>
-  fireEvent.click(screen.getByRole("button", { name: zh["support.moveUpLabel"].replace("{code}", label) }));
+  fireEvent.click(
+    screen.getByRole("button", { name: zh["support.moveUpLabel"].replace("{code}", label) }),
+  );
 /** S1's share to P1 from 50 to 40: its row adds up to 90 %, a field issue. */
 export const breakRow = () => type(share(0, "toProduction", 0), "40");
 export const mendRow = () => type(share(0, "toProduction", 0), "50");

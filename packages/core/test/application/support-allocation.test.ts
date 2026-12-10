@@ -69,8 +69,11 @@ describe("MA-17 field rules", () => {
   });
 
   it("the wire schema takes no name and no other key, checks the shape, and carries the codes", () => {
-    const fails = (input: unknown) => supportAllocationInputSchema.safeParse(input).success === false;
-    expect(fails({ ...ma17.inputs, services: [{ ...maintenance, name: "机修" }, power] })).toBe(true);
+    const fails = (input: unknown) =>
+      supportAllocationInputSchema.safeParse(input).success === false;
+    expect(fails({ ...ma17.inputs, services: [{ ...maintenance, name: "机修" }, power] })).toBe(
+      true,
+    );
     expect(fails({ ...ma17.inputs, note: "x" })).toBe(true);
     expect(fails({ ...ma17.inputs, productionCount: 3 })).toBe(true);
     expect(fails(withPower("40000.00", ["10", "0"], ["40", "50"]))).toBe(true);
@@ -90,7 +93,8 @@ function generator(seed: number) {
   };
 }
 
-const decimal = (hundredths: bigint) => `${hundredths / 100n}.${String(hundredths % 100n).padStart(2, "0")}`;
+const decimal = (hundredths: bigint) =>
+  `${hundredths / 100n}.${String(hundredths % 100n).padStart(2, "0")}`;
 const cents = (amount: string) => BigInt(amount.replace(".", ""));
 const sum = (amounts: readonly string[]) => amounts.reduce((a, v) => a + cents(v), 0n);
 

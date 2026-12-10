@@ -41,6 +41,7 @@ function ComparisonTable({ result, productionNames, language, t }: Omit<Shown, "
         </thead>
         <tbody>
           {productionNames.map((name, k) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a department is its position in the inputs.
             <tr key={`P${k + 1}`}>
               <th scope="row">{departmentLabel(`P${k + 1}`, name)}</th>
               {methods.map((method) => (

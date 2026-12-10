@@ -33,7 +33,9 @@ export function solveReciprocal(
   const right = costs.map((cost) => cost * 10_000n);
   const denominator = determinant(matrix);
   const numerators = costs.map((_, column) =>
-    determinant(matrix.map((row, i) => row.map((entry, j) => (j === column ? right[i] ?? 0n : entry)))),
+    determinant(
+      matrix.map((row, i) => row.map((entry, j) => (j === column ? (right[i] ?? 0n) : entry))),
+    ),
   );
   return { numerators, denominator };
 }

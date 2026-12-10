@@ -10,7 +10,9 @@ function shareCells(state: SupportAllocationState, row: ServiceRow, index: numbe
   const { services, production } = state.form;
   return [
     ...services.flatMap((other, j) =>
-      j === index ? [] : [{ kind: "toServices" as ShareKind, j, to: departmentLabel(`S${j + 1}`, other.name) }],
+      j === index
+        ? []
+        : [{ kind: "toServices" as ShareKind, j, to: departmentLabel(`S${j + 1}`, other.name) }],
     ),
     ...production.map((dept, k) => ({
       kind: "toProduction" as ShareKind,
@@ -21,7 +23,13 @@ function shareCells(state: SupportAllocationState, row: ServiceRow, index: numbe
 }
 
 /** One support department: name (page only), cost, its shares, the row's problem and its buttons. */
-function ServiceFields({ row, index, state, language, t }: Shown & { row: ServiceRow; index: number }) {
+function ServiceFields({
+  row,
+  index,
+  state,
+  language,
+  t,
+}: Shown & { row: ServiceRow; index: number }) {
   const id = `support-s${index}`;
   const code = `S${index + 1}`;
   const from = departmentLabel(code, row.name);
