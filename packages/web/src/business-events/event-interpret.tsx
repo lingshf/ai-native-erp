@@ -19,16 +19,16 @@ export const eventInterpretWords = {
 } as const;
 /** A bare fieldset: it only carries `disabled` to the button inside. */
 const bare = { border: 0, margin: 0, padding: 0, minInlineSize: 0 } as const;
-const closed: PanelState = { open: false, pending: false, answered: null, error: null };
 
 /**
  * D1122 ②: whether a panel report is one of the moments that used to restart the answer's status
  * by a click or Esc inside the fieldset: Send (pending begins), Cancel (pending ends with neither
  * answer nor error), and Collapse or Esc in the panel (it closes). ✦ itself restarts by `onToggle`.
+ * Before the first report nothing is pending.
  */
-function restarts(last: PanelState, next: PanelState) {
+function restarts(last: PanelState | undefined, next: PanelState) {
   if (!next.open) return true;
-  if (!last.pending) return next.pending;
+  if (!last?.pending) return next.pending;
   return !next.pending && next.answered === null && next.error === null;
 }
 
@@ -59,7 +59,7 @@ export function EventInterpret({
   useLayoutEffect(() => {
     shownStatus.current = detail.status;
   }, [detail.status]);
-  const lastReport = useRef(closed);
+  const lastReport = useRef<PanelState>(undefined);
   const restart = () => setAnsweredStatus(shownStatus.current);
   const words = eventInterpretWords[language];
   const { id, date } = detail.event;
