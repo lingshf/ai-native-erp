@@ -48,6 +48,8 @@ const [equipment, installation] = fa21.inputs.obligations;
 const withFirst = (change: object) =>
   withField({ obligations: [{ ...equipment, ...change }, ...fa21.inputs.obligations.slice(1)] });
 const rows = (count: number) => withField({ obligations: Array(count).fill(installation) });
+/** A page result as the context carries it: without the UI's `status` discriminant. */
+const outbound = ({ status: _ok, ...figures }: typeof fa21.expected) => figures;
 
 const expected = (prompt: string): AiCall => ({
   mode: "interpret",
@@ -58,7 +60,7 @@ const expected = (prompt: string): AiCall => ({
     teaching: true,
     language: "zh",
     input: fa21.inputs,
-    result: fa21.expected,
+    result: outbound(fa21.expected),
   },
 });
 const shownResult = (call: AiCall | undefined) => {
@@ -84,10 +86,9 @@ for (const mode of ["demo", "copilot"] as const)
     expect(keys(context)).toEqual(["scope", "teaching", "language", "input", "result"]);
     const serialized = JSON.stringify(context);
     for (const name of [...fa21.names.zh, ...fa21.names.en]) expect(serialized).not.toContain(name);
-    const result = shownResult(adapter.calls[0]) as typeof fa21.expected;
-    expect(JSON.stringify(result)).toBe(JSON.stringify(fa21.expected));
+    const result = shownResult(adapter.calls[0]);
+    expect(JSON.stringify(result)).toBe(JSON.stringify(outbound(fa21.expected)));
     expect(keys(result)).toEqual([
-      "status",
       "transactionPrice",
       "sspTotal",
       "discount",
@@ -104,7 +105,7 @@ it("revenueRecognition recomputes case 7 on the server: 0.01 recognised at 50%",
   const { target, adapter } = await start();
   await askInterpret(target, body(fa21Contrasts.halfIsAll.inputs));
   expect(JSON.stringify(shownResult(adapter.calls[0]))).toBe(
-    JSON.stringify(fa21Contrasts.halfIsAll.expected),
+    JSON.stringify(outbound(fa21Contrasts.halfIsAll.expected)),
   );
 });
 

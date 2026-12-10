@@ -17,8 +17,13 @@ export interface RevenueRecognitionContext {
   readonly language: "zh" | "en";
   readonly input: RevenueRecognitionInput;
   /** The allocation, the revenue recognised, the gap to what was received and its side. */
-  readonly result: RevenueRecognitionFigures;
+  readonly result: RevenueRecognitionContextResult;
 }
+
+/** The page's figures without its `status` discriminant, which is UI state, not a figure. */
+export type RevenueRecognitionContextResult = Omit<RevenueRecognitionFigures, "status">;
+
+const contextResult = ({ status: _ok, ...figures }: RevenueRecognitionFigures) => figures;
 
 /** The input when every field passes, or undefined. */
 function revenueRecognitionInputOf({ scope }: AiInterpretRequest) {
@@ -46,7 +51,7 @@ export async function readRevenueRecognitionContext(
     teaching: request.teaching,
     language: request.language,
     input,
-    result: calculated,
+    result: contextResult(calculated),
   };
 }
 

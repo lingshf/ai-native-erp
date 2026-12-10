@@ -53,7 +53,7 @@ export type RevenueObligationFigures = {
   | { readonly method: "over"; readonly progressBp: number }
 ) & { readonly allocated: string; readonly recognised: string };
 
-/** Exactly these keys, in this order, on the page and in the context (D1103 ⑤). */
+/** Exactly these keys, in this order, on the page; the AI context drops `status` (D1103 ⑤). */
 export interface RevenueRecognitionFigures {
   readonly status: "ok";
   readonly transactionPrice: string;
