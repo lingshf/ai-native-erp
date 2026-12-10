@@ -1156,3 +1156,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1124 | 表 | 共用按钮加可选属性 `abortKey`：<br>① 值变化（首次挂载不算）时面板在同一次提交内执行与“取消”按钮相同的… | [design/tasks/AI-30-onpanel-migration.md:143](tasks/AI-30-onpanel-migration.md)；[design/tasks/AI-30-onpanel-migration.md:75](tasks/AI-30-onpanel-migration.md) |
 | D1125 | 表 | AI-29 一次性预算放宽（依据 D1123 拆出的共用 chunk，构建名随 Rollup 取模块名，评审时为 `_p`… | [design/tasks/AI-29-dimension-interpret.md:167](tasks/AI-29-dimension-interpret.md) |
 | D1126 | 表 | 补充 D1120 ⑥：分摊复用优先于复制 | [design/tasks/FAMA-42-support-allocation.md:161](tasks/FAMA-42-support-allocation.md) |
+| D1127 | 表 | S59 范围、顺序与人员：<br>① 三项三线：甲 FAMA-43（FA-22 无形资产与研发支出，`/intangib`… | [design/tasks/S59.md:152](tasks/S59.md) |
+| D1128 | 表 | S58 回顾的改进写成规则 17–21，自 S59 起对所有开发任务书生效，写入 DoD：<br>⑰ 开发 PR 不写决… | [design/tasks/S59.md:153](tasks/S59.md) |
+| D1129 | 表 | FAMA-43 / FA-22 设计：<br>① 新页面 `/intangible-assets`、样例 FA-22（M… | [design/tasks/FAMA-43-intangible-assets.md:162](tasks/FAMA-43-intangible-assets.md) |
+| D1130 | 表 | FAMA-44 / MA-18 设计：<br>① 新页面 `/management/joint-products`、样例… | [design/tasks/FAMA-44-joint-products.md:152](tasks/FAMA-44-joint-products.md) |
+| D1131 | 表 | PROC-12 设计：<br>① 新增共用 `scripts/demo/assert-cleanup.ps1`：只删临时… | [design/tasks/PROC-12-demo-runner-fail-closed.md:119](tasks/PROC-12-demo-runner-fail-closed.md) |
