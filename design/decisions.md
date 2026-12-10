@@ -1134,15 +1134,15 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1102 | 表 | S56 回顾的改进写成规则 9–12，自 S57 起对所有开发任务书生效：<br>⑨ 预算按组成预估（功能、中英文字、披… | [design/tasks/S57.md:127](tasks/S57.md) |
 | D1103 | 表 | FAMA-41 / FA-21 设计：<br>① 新页面（建议 `/revenue-recognition`）、样例 F… | [design/tasks/FAMA-41-revenue-recognition.md:162](tasks/FAMA-41-revenue-recognition.md) |
 | D1104 | 表 | AI-27 设计：<br>① 新范围 `chartAccount`，请求 `{code, revision}`，✦ 在科… | [design/tasks/AI-27-account-interpret.md:136](tasks/AI-27-account-interpret.md) |
-| D1105 | 表 | AI-28 设计：<br>① 新范围 `fxRate`，请求 `{type, currency, validFrom, `… | [design/tasks/AI-28-fx-rate-interpret.md:134](tasks/AI-28-fx-rate-interpret.md) |
+| D1105 | 表 | AI-28 设计：<br>① 新范围 `fxRate`，请求 `{type, currency, validFrom, `… | [design/tasks/AI-28-fx-rate-interpret.md:136](tasks/AI-28-fx-rate-interpret.md) |
 | D1106 | 表 | AI-27a：共用解读的面板状态回调 | [design/tasks/S57.md:128](tasks/S57.md) |
-| D1107 | 提及 | | [docs/demo/v0.37.0/run-through.md](../docs/demo/v0.37.0/run-through.md) |
-| D1108 | 提及 | | [docs/demo/v0.37.0/run-through.md](../docs/demo/v0.37.0/run-through.md) |
-| D1109 | 表 | AI-27a（#850）体积放行：静态引用 `_interpret-button.js` 的路由，每个的增量须恰等于该共… | [design/tasks/S57.md:129](tasks/S57.md) |
-| D1110 | 表 | AI-27a（#850）在 `InterpretButton` 再追加两个可选属性（丙线提出，供 AI-27、AI-28… | [design/tasks/S57.md:130](tasks/S57.md) |
-| D1111 | 提及 | | [docs/demo/v0.37.0/run-through.md](../docs/demo/v0.37.0/run-through.md) |
-| D1112 | 表 | AI-27a（#850）面板体积补放宽（规则 9 唯一一次）：评审要求的 `invalid` 回复按失败处理（D1106… | [design/tasks/S57.md:131](tasks/S57.md) |
-| D1113 | 表 | 页面首次静态引用 ✦ 时的体积计入（AI-28 提出，同样适用 AI-27 科目页）：<br>① 路由上限 = 该页 c… | [design/tasks/S57.md:132](tasks/S57.md) |
-| D1114 | 无 | | |
-| D1115 | 表 | `InterpretButton` 追加可选属性 `onToggle?: (open: boolean) => void`… | [design/tasks/S57.md:133](tasks/S57.md) |
-| D1116 | 表 | AI-28 成功路径读取预算更正为固定 5 次：公司（本币小数位）、币种（外币小数位）、该行、当日最高版本、上一生效日 | [design/tasks/S57.md:134](tasks/S57.md) |
+| D1107 | 表 | 批准 v0.37.0 首次正式 Demo 窗口：用 `window-commands.ps1` 一体入口（app `7c`… | [design/tasks/S57.md:129](tasks/S57.md) |
+| D1108 | 表 | v0.37.0 Demo 窗口脚本：snapshot 起始步期限由 30 s 改为 90 s（依据窗口 1 冷启动时在该… | [design/tasks/S57.md:130](tasks/S57.md) |
+| D1109 | 表 | AI-27a（#850）体积放行：静态引用 `_interpret-button.js` 的路由，每个的增量须恰等于该共… | [design/tasks/S57.md:131](tasks/S57.md) |
+| D1110 | 表 | AI-27a（#850）在 `InterpretButton` 再追加两个可选属性（丙线提出，供 AI-27、AI-28… | [design/tasks/S57.md:132](tasks/S57.md) |
+| D1111 | 表 | D1108 合并后批准重开 v0.37.0 Demo 窗口：工具树 demo37-tool2 = main `2b89b`… | [design/tasks/S57.md:133](tasks/S57.md) |
+| D1112 | 表 | AI-27a（#850）面板体积补放宽（规则 9 唯一一次）：评审要求的 `invalid` 回复按失败处理（D1106… | [design/tasks/S57.md:134](tasks/S57.md) |
+| D1113 | 表 | 页面首次静态引用 ✦ 时的体积计入（AI-28 提出，同样适用 AI-27 科目页）：<br>① 路由上限 = 该页 c… | [design/tasks/S57.md:135](tasks/S57.md) |
+| D1114 | 表 | v0.37.0 Demo 窗口期静默：从 TL 通知开始到通知解除，本机不得启动任何 node / npm / npx … | [design/tasks/S57.md:136](tasks/S57.md) |
+| D1115 | 表 | `InterpretButton` 追加可选属性 `onToggle?: (open: boolean) => void`… | [design/tasks/S57.md:137](tasks/S57.md) |
+| D1116 | 表 | AI-28 成功路径读取预算更正为固定 5 次：公司（本币小数位）、币种（外币小数位）、该行、当日最高版本、上一生效日 | [design/tasks/S57.md:138](tasks/S57.md) |
