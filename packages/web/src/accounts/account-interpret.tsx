@@ -27,12 +27,27 @@ export const accountInterpretWords = {
 /** AI-27 (D1104 ⑤): the one open row panel and its last D1106 report; null when none is open. */
 export type RowPanel = { readonly code: string; readonly state: PanelState } | null;
 
-/** The page's single panel slot: a row's report opens it, and only that row's close clears it. */
-export function useRowPanel() {
-  const [panel, setPanel] = useState<RowPanel>(null);
+type Claim = { readonly company: string; readonly code: string; readonly state: PanelState };
+export type RowSlot = ReturnType<typeof useRowPanel>;
+
+/**
+ * The page's single panel slot. A row claims it from the click that opens it (D1115 `onToggle`),
+ * before the panel has loaded; the panel's reports (D1106) then keep it current, and only that
+ * row's close clears it. A button that unmounts before its panel loads reports nothing, so a claim
+ * also ends when its company or row leaves the list.
+ */
+export function useRowPanel(company: string, rows: readonly AccountDto[]) {
+  const [claim, setClaim] = useState<Claim | null>(null);
+  const held = claim?.company === company && rows.some((row) => row.code === claim.code);
+  if (claim && !held) setClaim(null);
+  const panel: RowPanel = held ? { code: claim.code, state: claim.state } : null;
   const report = (code: string) => (state: PanelState) =>
-    setPanel((current) => (state.open ? { code, state } : current?.code === code ? null : current));
-  return { panel, report };
+    setClaim((current) =>
+      state.open ? { company, code, state } : current?.code === code ? null : current,
+    );
+  const toggle = (code: string) => (open: boolean) =>
+    report(code)({ open, pending: false, answered: null, error: null });
+  return { panel, report, toggle };
 }
 
 /**
@@ -45,15 +60,13 @@ export function AccountInterpret({
   account,
   teaching,
   language,
-  panel,
-  report,
+  slot: { panel, report, toggle },
 }: {
   company: CompanyDto;
   account: AccountDto;
   teaching: boolean;
   language: Language;
-  panel: RowPanel;
-  report: (code: string) => (state: PanelState) => void;
+  slot: RowSlot;
 }) {
   const words = accountInterpretWords[language];
   const { code, revision } = account;
@@ -78,6 +91,7 @@ export function AccountInterpret({
       ariaLabel={words.name(code)}
       blocked={blocked}
       onPanel={report(code)}
+      onToggle={toggle(code)}
     />
   );
 }

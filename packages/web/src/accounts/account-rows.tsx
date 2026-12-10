@@ -54,7 +54,8 @@ export function AccountRows({
   edit: (account: AccountDto) => void;
 }) {
   const scroll = useRef<HTMLElement>(null);
-  const { panel, report } = useRowPanel();
+  const slot = useRowPanel(company.code, rows);
+  const { panel } = slot;
   const virtual = rows.length > 100;
   const virtualizer = useVirtualizer({
     count: virtual ? rows.length : 0,
@@ -125,8 +126,7 @@ export function AccountRows({
                     account={account}
                     teaching={teaching}
                     language={language}
-                    panel={panel}
-                    report={report}
+                    slot={slot}
                   />
                 </td>
               </tr>
