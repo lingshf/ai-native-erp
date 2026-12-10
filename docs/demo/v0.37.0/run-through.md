@@ -40,7 +40,21 @@ D1107（窗口 1）、D1108（修复 #849）、D1111（重开，窗口 2）、D1
 
 slot-run 摘要：`demo-v0.37.0 exit=0 counted-after=0`，`runner done head=7cf6eef3 status=[]`；起止 head 均为 `7cf6eef3512858a9143eb24a92d04ee894139636`。runner 输出：`capture done shots=98`、`capture exit 0`、账套回执 8 个文件、账套已删除、端口 4391 已释放。窗口后无 node 进程，4391/4173 无监听。
 
-D1022② 回执：`logs/account-receipt-formal.txt`（正式）、`logs/account-receipt-dry.txt`（dry）、`logs/prewindow-rehearsal-account-receipt.txt`（窗口前预演）。
+D1022② 回执（脱敏副本，行数含 `account=` 首行与 `files=` 尾行共 10 行）：
+
+| 回执 | 路径 | 账套 | SHA-256 | 行数 |
+|---|---|---|---|---|
+| 正式 | `logs/account-receipt-formal.txt`（原 `slot\account-receipt.txt`） | `erp-demo-fdfd246d-78db-42e9-87e5-545c0adb7850`，`files=8` | `4c204f420fcd1156069f053ac8b7fbbd77a55edb6f043ca5b1e163dc3cf4d7f2` | 10 |
+| 浏览器干跑 | `logs/account-receipt-dry.txt`（原 `dry\account-receipt.txt`） | `erp-demo-933b90f5-d68d-4739-8aaf-62210c26183f` | `6016e2715df35cd26912499dc7a3c8c6e22c0e56d1dfec7fbf3a05db617a7b22` | 10 |
+| 窗口前预演 | `logs/prewindow-rehearsal-account-receipt.txt` | rehearsal14 | 见 `evidence-sha256.txt` | — |
+
+窗口 4 实际入口命令（SHA-256 `33532f4c…4376d`，起于 19:19:21 PST）：
+
+```
+pwsh -NoProfile -File <tool>\docs\demo\v0.37.0\scripts\window-commands.ps1 -AppRoot <app> -ToolRoot <tool> -OutDir <evidence>\window4 -Port 4391
+```
+
+其中 `<app>` 为 `demo37-app`（`7cf6eef3`），`<tool>` 为 `demo37-tool2`（`2b89bf13`），`<evidence>` 为窗口外证据目录；`window.log` 首行记录同样参数。入口内部依次执行 build、快照循环、浏览器干跑、`slot-run.ps1 -StepsFile steps-v0.37.0.ps1 -Ports 4391 -BaseRoot <tool>`；其中 4173 未被连接。
 
 ## 5. 场景
 
