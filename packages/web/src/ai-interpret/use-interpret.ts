@@ -13,7 +13,8 @@ type Settings = Pick<AiInterpretRequestDto, "teaching" | "language">;
 
 /**
  * AI-27a (D1106): what a page may observe of its panel. `answered` is the target captured when the
- * adopted answer was sent; `error` is the last send's failure class.
+ * adopted answer was sent; `error` is the last send's failure class. An `invalid` reply (the server
+ * refused the request, e.g. too large) is "other" and never sets `answered`.
  */
 export type PanelState = {
   open: boolean;
@@ -42,11 +43,13 @@ export function useInterpret(target: InterpretTarget, settings: Settings, onPane
     return () => active.current?.abort();
   }, []);
   const failed =
-    error === undefined
-      ? null
-      : error instanceof MasterDataFailure && error.status === 409
+    error !== undefined
+      ? error instanceof MasterDataFailure && error.status === 409
         ? "conflict"
-        : "other";
+        : "other"
+      : result?.status === "invalid"
+        ? "other"
+        : null;
   // Layout effects: the page hears of a state in the same commit that shows it.
   useLayoutEffect(() => {
     report.current?.({ open: true, pending, answered, error: failed });
@@ -75,7 +78,7 @@ export function useInterpret(target: InterpretTarget, settings: Settings, onPane
       });
       if (active.current === controller) {
         setResult(value);
-        setAnswered(target);
+        if (value.status === "answer") setAnswered(target);
       }
     } catch (failure) {
       if (active.current === controller) setError(failure);

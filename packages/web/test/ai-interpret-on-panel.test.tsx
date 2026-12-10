@@ -120,6 +120,19 @@ it.each([
   expect(panel.last()).toEqual({ open: true, pending: false, answered: null, error });
 });
 
+it("reports an invalid reply as other and never as answered, even after a target change", async () => {
+  const reply = serveHeld();
+  const panel = renderButton();
+  await openReady();
+  send();
+  await findCancel();
+  panel.retarget(targetFor("unadjusted"));
+  reply(0, json({ status: "invalid", issues: [{ path: [], code: "scope_too_large" }] }));
+  expect((await screen.findByRole("alert")).textContent).toContain(text.invalid);
+  expect(screen.queryByRole("article", { name: text.answer })).toBeNull();
+  expect(panel.last()).toEqual({ open: true, pending: false, answered: null, error: "other" });
+});
+
 it("clears the answer and error when a new send starts", async () => {
   const reply = serveHeld();
   const panel = renderButton();
