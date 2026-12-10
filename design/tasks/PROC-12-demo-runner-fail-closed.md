@@ -44,7 +44,15 @@ assert-cleanup.ps1 -Port <int> [-Demo <path> -ReceiptFile <path>] [-Retries 5] [
    - 文件存在；
    - 首行以 `account=<-Demo 的叶名> ` 开头；
    - 末行为 `files=<N>`；
-   - 首末两行之间恰好有 N 行，且每行都是三个以制表符分隔的字段。
+   - 首末两行之间恰好有 N 行，且每行都是三个以制表符分隔的字段（相对路径、字节数、SHA-256）。
+   - **收据在删除树之外**：`GetFullPath(-ReceiptFile)` 不得等于 `D`，也不得以 `D + 分隔符` 开头（OrdinalIgnoreCase）。runner 把收据写在截图旁（`run-lib.ps1:18`）。收据在树内时 exit 7（`receipt inside account`）。
+   - **清单与账套逐一对应**（只读核对，在第 2、3 项通过后、删除前完成，避免枚举顺着重解析点走出账套）：
+     - 用与 `Write-AccountReceipt` 相同的方式枚举 `D`：`Get-ChildItem -LiteralPath D -Recurse -File -Force`，相对路径取法同 `run-lib.ps1:25`。
+     - 实际文件的相对路径集合与收据列出的集合必须完全相等（OrdinalIgnoreCase，不多不少）。
+     - 每个文件的字节数与 SHA-256 都与收据一致。
+     - 任一项不符，或枚举、哈希出错时，exit 7（`receipt does not match account <首个差异>`）。
+     - 账套已不存在（第 4 项）时跳过这一步。
+   - 仅靠同名叶和行数不算确认。
    - 不满足时 exit 7，结果行为 `cleanup FAILED: receipt not confirmed <原因>`。
    - 收据失败或缺失都不授权删除。“收据步骤没有执行”和“收据步骤失败”同样处理。
 2. **规范路径**：
@@ -130,7 +138,7 @@ if ($cleanupExit) { exit $cleanupExit }
 | K3a–d | 无 `-Demo`；自测进程用 `TcpListener` 分别监听 `127.0.0.1`、`0.0.0.0`、`::1`、`::`（IPv6 不可用的机器上 c、d 判 FAIL 并写明原因，不跳过） | 四例都 exit 4，结果行含端口 |
 | K4 | K2 与 K3a 同时 | exit 5 |
 | K5 | `-SimulateProbeFailure`，端口空闲 | exit 6，绝不为 0；另测同时带 K1 的账套：账套照常删除，仍 exit 6 |
-| K6a–d | 收据：a 文件不存在；b 空文件；c 首行叶名与 `-Demo` 不同；d `files=` 与行数不符 | 四例都 exit 7，账套与文件原样保留 |
+| K6a–h | 收据：a 文件不存在；b 空文件；c 首行叶名与 `-Demo` 不同；d `files=` 与行数不符；e 收据文件位于 `D` 内；f 账套多一个收据未列出的文件；g 收据列出的文件在账套中不存在；h 某文件字节数相同但 SHA-256 不同 | 八例都 exit 7，账套与文件原样保留 |
 | K7 | 叶名不匹配：`keep-me-<guid>`、`erp-demo-x`（非 GUID）、`erp-demo-[x]<guid>` | 都 exit 2（`refused`），原样保留；`erp-demo-[x]<guid>` 旁边的 `erp-demo-x<guid>` 也原样保留 |
 | K8 | 位置不对：`TEMP\sub\erp-demo-<guid>`（不是直接子目录）；TEMP 之外的 `erp-demo-<guid>`；`TEMP\erp-demo-<guid>\..\..\<外部目录名>` | 都 exit 2，原样保留 |
 | K9 | `D` 本身是 junction（名为 `erp-demo-<guid>`，指向 TEMP 外含文件的目录） | exit 2；junction、目标目录与其中的文件都原样保留 |
@@ -167,7 +175,7 @@ junction 用 `New-Item -ItemType Junction` 创建（两个宿主都可用，不�
 | 3 | helper 头部注释列出全部退出码与首行前缀，与上表一致；`pwsh` 与 `powershell.exe` 语法检查通过 | PR 正文 + 自测 |
 | 4 | 模板第 29 条与“收尾”示例按上文写入；示例中没有只输出“仍有监听”而不改退出码的分支 | diff |
 | 5 | 三个脚本 README 各有“本版实际计数”小节，每个数字有 `path:line` 出处；历史段落原文未改；`git diff --stat` 只含本任务书列出的文件 | diff |
-| 6 | 独立 QA 在 Demo 窗口外、Windows 本机实跑自测（两个宿主），并手动复现两个负例：<br>① 用自测外的 PowerShell 在 `[::]` 上占住一个端口后调用助手，退出码 4；<br>② 用没有收据的 `erp-demo-<guid>` 调用助手，退出码 7，目录仍在 | QA 回执 |
+| 6 | 独立 QA 在 Demo 窗口外、Windows 本机实跑自测（两个宿主），并手动复现两个负例：<br>① 用自测外的 PowerShell 在 `[::]` 上占住一个端口后调用助手，退出码 4；<br>② 对一个 `erp-demo-<guid>` 调用助手，同时传 `-Demo` 与指向不存在文件（位于 TEMP 中账套目录之外）的 `-ReceiptFile`，退出码 7，目录仍在。只传 `-Demo` 应为 2（参数错误），不算本负例 | QA 回执 |
 | 7 | 首屏与全部 chunk ±0（不改 `packages/**`）；exact-head Full 全绿（规则 6） | Full run 链接 |
 | 8 | [S59 DoD](S59.md#dod三份任务书共用逐条勾选后才能请求合并) 逐条勾选；规则 13、14、19–21 不适用（无产品代码、无 AI），PR 写明 | PR 正文 |
 
@@ -183,4 +191,4 @@ junction 用 `New-Item -ItemType Junction` 创建（两个宿主都可用，不�
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1131 | PROC-12 设计：<br>① 新增共用 `scripts/demo/assert-cleanup.ps1`，删除要有正向授权：<br>• 收据文件正向确认（首行叶名、`files=N` 与行数一致），否则 exit 7；<br>• 规范路径的父目录恰为 TEMP，叶名为 `erp-demo-<GUID>`；<br>• 自身与树内都没有重解析点，否则 exit 2。<br>未授权时什么都不删。删除后断言目录不存在。端口用 `GetActiveTcpListeners()` 覆盖所有本机地址；探测出错时 exit 6，不当作已释放。退出码 0 / 2 / 3 / 4 / 5 / 6 / 7；不结束任何进程；<br>② runner 只在 `$receiptOk -eq $true` 时传 `-Demo`，并把非 0 作为退出码。优先级：`try` 异常 > 账套存在但收据未确认（1）> 清场失败（2–7）；<br>③ 新增 `selftest-cleanup.ps1`（K1–K12，两个宿主，含地址覆盖、探测失败、收据、路径越界与 junction 负例），手动运行，不进 CI；<br>④ 模板加第 29 条（自 v0.39.0 起；替身验证须含删不掉、端口占用与收据失败三个负例；开窗申请附自测输出），并改“收尾”示例；<br>⑤ v0.36.0–v0.38.0 脚本 README 加“本版实际计数”小节，历史原文不改，已发布脚本不改；以后每版 README 写本版计数 | 流程 / 工具（PO 提议） | 本文；v0.38.0 QA；TL 的 S59 规划要求；#871 评审；模板第 4、9–13、27 条 |
+| D1131 | PROC-12 设计：<br>① 新增共用 `scripts/demo/assert-cleanup.ps1`，删除要有正向授权：<br>• 收据文件正向确认：首行叶名、`files=N` 与行数一致；收据位于删除树之外；清单与账套逐一对应（路径集合相等，字节数与 SHA-256 一致）。否则 exit 7；<br>• 规范路径的父目录恰为 TEMP，叶名为 `erp-demo-<GUID>`；<br>• 自身与树内都没有重解析点，否则 exit 2。<br>未授权时什么都不删。删除后断言目录不存在。端口用 `GetActiveTcpListeners()` 覆盖所有本机地址；探测出错时 exit 6，不当作已释放。退出码 0 / 2 / 3 / 4 / 5 / 6 / 7；不结束任何进程；<br>② runner 只在 `$receiptOk -eq $true` 时传 `-Demo`，并把非 0 作为退出码。优先级：`try` 异常 > 账套存在但收据未确认（1）> 清场失败（2–7）；<br>③ 新增 `selftest-cleanup.ps1`（K1–K12，两个宿主，含地址覆盖、探测失败、收据、路径越界与 junction 负例），手动运行，不进 CI；<br>④ 模板加第 29 条（自 v0.39.0 起；替身验证须含删不掉、端口占用与收据失败三个负例；开窗申请附自测输出），并改“收尾”示例；<br>⑤ v0.36.0–v0.38.0 脚本 README 加“本版实际计数”小节，历史原文不改，已发布脚本不改；以后每版 README 写本版计数 | 流程 / 工具（PO 提议） | 本文；v0.38.0 QA；TL 的 S59 规划要求；#871 评审；模板第 4、9–13、27 条 |

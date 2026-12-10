@@ -1160,4 +1160,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1128 | 表 | S58 回顾的改进写成规则 17–21，自 S59 起对所有开发任务书生效，写入 DoD：<br>⑰ 开发 PR 不写决… | [design/tasks/S59.md:153](tasks/S59.md) |
 | D1129 | 表 | FAMA-43 / FA-22 设计：<br>① 新页面 `/intangible-assets`、样例 FA-22（M… | [design/tasks/FAMA-43-intangible-assets.md:178](tasks/FAMA-43-intangible-assets.md) |
 | D1130 | 表 | FAMA-44 / MA-18 设计：<br>① 新页面 `/management/joint-products`、样例… | [design/tasks/FAMA-44-joint-products.md:172](tasks/FAMA-44-joint-products.md) |
-| D1131 | 表 | PROC-12 设计：<br>① 新增共用 `scripts/demo/assert-cleanup.ps1`，删除要有… | [design/tasks/PROC-12-demo-runner-fail-closed.md:186](tasks/PROC-12-demo-runner-fail-closed.md) |
+| D1131 | 表 | PROC-12 设计：<br>① 新增共用 `scripts/demo/assert-cleanup.ps1`，删除要有… | [design/tasks/PROC-12-demo-runner-fail-closed.md:194](tasks/PROC-12-demo-runner-fail-closed.md) |
