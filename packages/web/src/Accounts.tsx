@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { useVirtualizer } from "@tanstack/react-virtual";
+import { useAccountWindow } from "./accounts/account-window.ts";
 import {
   accountsPageSchema,
   companiesPageSchema,
@@ -11,9 +11,11 @@ import {
 } from "@erp/core/contracts/master-data";
 import type { Language, Preferences } from "./ui/index.ts";
 import { masterRequest } from "./master-data-client.ts";
-import { Badge, PageHeader, TeachingTip } from "./ui/components/index.tsx";
+import { PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import "./pages/accounts.css";
 import { AccountEditor } from "./accounts/account-editor.tsx";
+import { AccountRows } from "./accounts/account-rows.tsx";
+import { useRowPanel } from "./accounts/account-interpret.tsx";
 import { accountT, failure, type T } from "./accounts/account-messages.ts";
 import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 
@@ -95,7 +97,12 @@ export function Accounts({ preferences }: { preferences: Preferences }) {
         {t("master.teaching")}
       </TeachingTip>
       {company && (
-        <CompanyAccounts key={company.code} company={company} language={preferences.language} />
+        <CompanyAccounts
+          key={company.code}
+          company={company}
+          teaching={preferences.teaching}
+          language={preferences.language}
+        />
       )}
     </section>
   );
@@ -127,25 +134,58 @@ function AccountActions({
     </div>
   );
 }
-function CompanyAccounts({ company, language }: { company: CompanyDto; language: Language }) {
-  const t = accountT(language);
-  const client = useQueryClient();
-  const [editing, setEditing] = useState<AccountCommand | null>(null);
-  const queryKey = ["accounts", company.code];
-  const refresh = () => void client.resetQueries({ queryKey, exact: true });
+/** The editor's command for an existing account: its fields and revision, no list-only flags. */
+const editCommand = (company: string, account: AccountDto): AccountCommand => ({
+  company,
+  code: account.code,
+  name: account.name,
+  category: account.category,
+  reportGroup: account.reportGroup,
+  normalSide: account.normalSide,
+  purpose: account.purpose,
+  controlModule: account.controlModule,
+  contraOf: account.contraOf,
+  manualAllowed: account.manualAllowed,
+  active: account.active,
+  revision: account.revision,
+  ...(account.cashFlowClass ? { cashFlowClass: account.cashFlowClass } : {}),
+});
+
+/** The company's chart, 100 accounts a page; `rows` is every loaded page in order. */
+function useAccountPages(company: string) {
+  const queryKey = ["accounts", company];
   const accounts = useInfiniteQuery({
     queryKey,
     refetchOnMount: true,
     initialPageParam: "",
     queryFn: ({ pageParam, signal }) =>
       masterRequest(
-        `/api/v1/accounts?company=${encodeURIComponent(company.code)}&limit=100${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ""}`,
+        `/api/v1/accounts?company=${encodeURIComponent(company)}&limit=100${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ""}`,
         accountsPageSchema,
         { signal },
       ),
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const rows = accounts.data?.pages.flatMap((page) => page.items) ?? [];
+  return { queryKey, accounts, rows };
+}
+
+function CompanyAccounts({
+  company,
+  teaching,
+  language,
+}: {
+  company: CompanyDto;
+  teaching: boolean;
+  language: Language;
+}) {
+  const t = accountT(language);
+  const client = useQueryClient();
+  const [editing, setEditing] = useState<AccountCommand | null>(null);
+  const { queryKey, accounts, rows } = useAccountPages(company.code);
+  const slot = useRowPanel(company.code, rows);
+  const view = useAccountWindow(rows, slot.panel?.code);
+  const refresh = () => void client.resetQueries({ queryKey, exact: true });
   return (
     <>
       <AccountActions
@@ -171,24 +211,12 @@ function CompanyAccounts({ company, language }: { company: CompanyDto; language:
         <AccountRows
           rows={rows}
           company={company}
+          teaching={teaching}
+          language={language}
           t={t}
-          edit={(account) =>
-            setEditing({
-              company: company.code,
-              code: account.code,
-              name: account.name,
-              category: account.category,
-              reportGroup: account.reportGroup,
-              normalSide: account.normalSide,
-              purpose: account.purpose,
-              controlModule: account.controlModule,
-              contraOf: account.contraOf,
-              manualAllowed: account.manualAllowed,
-              active: account.active,
-              revision: account.revision,
-              ...(account.cashFlowClass ? { cashFlowClass: account.cashFlowClass } : {}),
-            })
-          }
+          edit={(account) => setEditing(editCommand(company.code, account))}
+          slot={slot}
+          view={view}
         />
       )}
       {accounts.hasNextPage && (
@@ -214,112 +242,5 @@ function CompanyAccounts({ company, language }: { company: CompanyDto; language:
         />
       )}
     </>
-  );
-}
-function AccountRows({
-  rows,
-  company,
-  t,
-  edit,
-}: {
-  rows: readonly AccountDto[];
-  company: CompanyDto;
-  t: T;
-  edit: (account: AccountDto) => void;
-}) {
-  const scroll = useRef<HTMLElement>(null);
-  const virtual = rows.length > 100;
-  const virtualizer = useVirtualizer({
-    count: virtual ? rows.length : 0,
-    getScrollElement: () => scroll.current,
-    estimateSize: () => 44,
-    overscan: 5,
-  });
-  const measured = virtualizer.getVirtualItems();
-  const visible = virtual
-    ? measured.map((item) => ({ account: rows[item.index], index: item.index }))
-    : rows.map((account, index) => ({ account, index }));
-  const before = virtual ? (measured[0]?.start ?? 0) : 0;
-  const after = virtual ? virtualizer.getTotalSize() - (measured.at(-1)?.end ?? 0) : 0;
-  return (
-    <div className="card">
-      <section
-        ref={scroll}
-        className="grid-wrap acct-scroll"
-        aria-label={t("master.title")}
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: Named virtual scroll regions must stay keyboard-focusable.
-        tabIndex={0}
-      >
-        <table className="grid" aria-label={t("master.title")} aria-rowcount={rows.length + 1}>
-          <thead>
-            <tr>
-              {(
-                [
-                  "master.code",
-                  "master.name",
-                  "master.category",
-                  "master.active",
-                  "master.edit",
-                ] as const
-              ).map((key) => (
-                <th key={key} scope="col">
-                  {t(key)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {before > 0 && (
-              // biome-ignore lint/a11y/noAriaHiddenOnFocusable: Empty native spacer rows contain no focus targets.
-              <tr aria-hidden="true">
-                <td colSpan={5} style={{ height: before, padding: 0 }} />
-              </tr>
-            )}
-            {visible.map(({ account, index }) => (
-              <tr key={account.code} aria-rowindex={index + 2} style={{ height: 44 }}>
-                <td>{account.code}</td>
-                <td>
-                  {account.name}
-                  {account.builtin && (
-                    <small className="acct-builtin"> · {t("master.builtin")}</small>
-                  )}
-                </td>
-                <td>{t(`master.category.${account.category}`)}</td>
-                <td>
-                  {account.active ? (
-                    <Badge tone="success">{t("master.active")}</Badge>
-                  ) : (
-                    <span className="badge">{t("master.inactive")}</span>
-                  )}
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    className="btn btn-subtle btn-sm"
-                    disabled={account.builtin && company.closeMode === "monthly-teaching"}
-                    title={
-                      account.builtin && company.closeMode === "monthly-teaching"
-                        ? t("master.readonly")
-                        : undefined
-                    }
-                    onClick={() => edit(account)}
-                    aria-label={`${t("master.edit")} ${account.code}`}
-                  >
-                    {t("master.edit")}
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {after > 0 && (
-              // biome-ignore lint/a11y/noAriaHiddenOnFocusable: Empty native spacer rows contain no focus targets.
-              <tr aria-hidden="true">
-                <td colSpan={5} style={{ height: after, padding: 0 }} />
-              </tr>
-            )}
-          </tbody>
-        </table>
-        {rows.length === 0 && <p className="empty-state">{t("master.empty")}</p>}
-      </section>
-    </div>
   );
 }
