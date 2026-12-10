@@ -1113,7 +1113,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1081 | 表 | GL-COST-04 AC8 打包预算专项例外（只适用本任务，不作通则）：<br>① `CostingPostings`… | [design/tasks/S54.md:103](tasks/S54.md) |
 | D1082 | 表 | 更正 D1079 与 AI-24 §3 说明文本中的外币汇率措辞：<br>① 预付 / 预收的本位币金额按记账日的汇率折… | [design/tasks/S54.md:104](tasks/S54.md) |
 | D1083 | 表 | GL-COST-04 专项（不作通则）：为修复 390 px 英文“项目”列单词被逐字母断行，`CostingPosti`… | [design/tasks/S54.md:105](tasks/S54.md) |
-| D1084 | 表 | 任务书中“手工走一遍”类证据（例如 AI-24 AC10）的含义：<br>① 由独立 QA 本人在真实 Windows … | [design/tasks/S54.md:106](tasks/S54.md)；[design/tasks/S55.md:88](tasks/S55.md)；[design/tasks/S56.md:97](tasks/S56.md) |
+| D1084 | 表 | 任务书中“手工走一遍”类证据（例如 AI-24 AC10）的含义：<br>① 由独立 QA 本人在真实 Windows … | [design/tasks/S54.md:106](tasks/S54.md)；[design/tasks/S55.md:88](tasks/S55.md)；[design/tasks/S56.md:97](tasks/S56.md) 等 4 处 |
 | D1085 | 表 | S55 范围、顺序与人员：<br>① 三项三线：甲 FAMA-38（FA-20 固定资产折旧方法计算器，`/fixed-`… | [design/tasks/S55.md:105](tasks/S55.md)；[design/tasks/S55.md:141](tasks/S55.md) |
 | D1086 | 表 | FAMA-38 / FA-20 设计：<br>① 新页面 `/fixed-asset-depreciation`、样例 … | [design/tasks/FAMA-38-fixed-asset-depreciation.md:237](tasks/FAMA-38-fixed-asset-depreciation.md) |
 | D1087 | 表 | GL-COST-05 设计：<br>⓪ 前置：`9107bd5` main Full 的 390 px 横向溢出由 TL… | [design/tasks/GL-COST-05-job-costing-gl-check.md:155](tasks/GL-COST-05-job-costing-gl-check.md) |
@@ -1122,10 +1122,17 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1090 | 表 | FAMA-39 / MA-16 设计：<br>① 新页面 `/management/variable-costing`、… | [design/tasks/FAMA-39-variable-costing.md:150](tasks/FAMA-39-variable-costing.md) |
 | D1091 | 表 | FAMA-40 设计：<br>① FA-20 页 `method` 加 `unitsOfProduction`，不加样例… | [design/tasks/FAMA-40-units-of-production.md:116](tasks/FAMA-40-units-of-production.md) |
 | D1092 | 表 | AI-26 设计：<br>① 新范围 `businessEvent`，请求只带 `eventId` | [design/tasks/AI-26-business-event-interpret.md:113](tasks/AI-26-business-event-interpret.md) |
-| D1093 | 提及 | | [design/tasks/S56.md](tasks/S56.md) |
+| D1093 | 表 | `window-commands.selftest.mjs` 的独占表头用例在 main 与 v0.36.0 上都失败（… | [design/tasks/S56.md:185](tasks/S56.md) |
 | D1094 | 表 | 补充 D1091：评审发现面板披露未列工作量法另发的字段、切回按年未标“结果已更新” | [design/tasks/FAMA-40-units-of-production.md:117](tasks/FAMA-40-units-of-production.md) |
 | D1095 | 表 | 补充 D1090 ⑤：字段规则复用优先于复制 | [design/tasks/FAMA-39-variable-costing.md:151](tasks/FAMA-39-variable-costing.md) |
 | D1096 | 表 | AI-26 预算修订（补充 D1092 ⑤）：会计事件路由放宽到 ≤ +1,160 B，chunk、面板、首屏与其余预算… | [design/tasks/AI-26-business-event-interpret.md:114](tasks/AI-26-business-event-interpret.md) |
-| D1097 | 无 | | |
+| D1097 | 表 | v0.37.0 RC（#839）的 PROC-05 项 1（空目录 / 删光）与项 3（账套收据不可读）：相对 v0.3… | [design/tasks/S56.md:186](tasks/S56.md) |
 | D1098 | 表 | 补充 D1094：第二轮评审要求成功重发后清除“结果已更新”、失败保留（页面侧，不改共用面板 | [design/tasks/FAMA-40-units-of-production.md:118](tasks/FAMA-40-units-of-production.md) |
 | D1099 | 表 | 补充 D1098：第四轮评审要求只有当前方法与输入下的最新请求能写入结果、清除提示 | [design/tasks/FAMA-40-units-of-production.md:119](tasks/FAMA-40-units-of-production.md) |
+| D1100 | 表 | v0.37.0 的 Demo 用 `7cf6eef3`（S55 全部合并后），tag 打在 `737306ed`（RC … | [design/tasks/S56.md:187](tasks/S56.md) |
+| D1101 | 表 | S57 范围、顺序与人员：<br>① 三项三线：甲 FAMA-41（FA-21 收入五步法，`/revenue-reco`… | [design/tasks/S57.md:126](tasks/S57.md) |
+| D1102 | 表 | S56 回顾的改进写成规则 9–12，自 S57 起对所有开发任务书生效：<br>⑨ 预算按组成预估（功能、中英文字、披… | [design/tasks/S57.md:127](tasks/S57.md) |
+| D1103 | 表 | FAMA-41 / FA-21 设计：<br>① 新页面（建议 `/revenue-recognition`）、样例 F… | [design/tasks/FAMA-41-revenue-recognition.md:162](tasks/FAMA-41-revenue-recognition.md) |
+| D1104 | 表 | AI-27 设计：<br>① 新范围 `chartAccount`，请求 `{code, revision}`，✦ 在科… | [design/tasks/AI-27-account-interpret.md:136](tasks/AI-27-account-interpret.md) |
+| D1105 | 表 | AI-28 设计：<br>① 新范围 `fxRate`，请求 `{type, currency, validFrom, `… | [design/tasks/AI-28-fx-rate-interpret.md:134](tasks/AI-28-fx-rate-interpret.md) |
+| D1106 | 表 | AI-27a：共用解读的面板状态回调 | [design/tasks/S57.md:128](tasks/S57.md) |
