@@ -1,15 +1,10 @@
-import { Fragment, useRef } from "react";
-import { useVirtualizer, type Range, type VirtualItem } from "@tanstack/react-virtual";
+import { Fragment } from "react";
 import type { AccountDto, CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import { Badge } from "../ui/components/index.tsx";
 import type { T } from "./account-messages.ts";
-import {
-  AccountInterpret,
-  AccountInterpretNote,
-  type RowSlot,
-  useRowPanel,
-} from "./account-interpret.tsx";
+import { AccountInterpret, AccountInterpretNote, type RowSlot } from "./account-interpret.tsx";
+import type { AccountWindow } from "./account-window.ts";
 
 const columns = [
   "master.code",
@@ -18,29 +13,6 @@ const columns = [
   "master.active",
   "master.edit",
 ] as const;
-
-/**
- * Virtual rows keep the open ✦ row mounted, so scrolling never closes its panel (D1104 ⑤). The
- * overscanned window is spelled out here: importing the library's default extractor would grow the
- * shared `_esm.js` chunk for every route.
- */
-function keepRow(index: number) {
-  return ({ startIndex, endIndex, overscan, count }: Range) => {
-    const first = Math.max(startIndex - overscan, 0);
-    const last = Math.min(endIndex + overscan, count - 1);
-    const shown = Array.from({ length: Math.max(last - first + 1, 0) }, (_, at) => first + at);
-    return index < 0 || shown.includes(index) ? shown : [...shown, index].sort((a, b) => a - b);
-  };
-}
-
-/** Rendered rows, each with the unrendered height above it, so a pinned row keeps the scroll geometry. */
-function windowRows(rows: readonly AccountDto[], items: readonly VirtualItem[]) {
-  return items.map((item, at) => ({
-    account: rows[item.index],
-    index: item.index,
-    gap: item.start - (items[at - 1]?.end ?? 0),
-  }));
-}
 
 function Spacer({ height }: { height: number }) {
   if (height <= 0) return null;
@@ -105,6 +77,7 @@ function AccountRow({
   );
 }
 
+/** The chart table: `view` is the page's row window, `slot` its single open ✦ panel. */
 export function AccountRows({
   rows,
   company,
@@ -112,6 +85,8 @@ export function AccountRows({
   language,
   t,
   edit,
+  slot,
+  view,
 }: {
   rows: readonly AccountDto[];
   company: CompanyDto;
@@ -119,23 +94,11 @@ export function AccountRows({
   language: Language;
   t: T;
   edit: (account: AccountDto) => void;
+  slot: RowSlot;
+  view: AccountWindow;
 }) {
-  const scroll = useRef<HTMLElement>(null);
-  const slot = useRowPanel(company.code, rows);
   const { panel } = slot;
-  const virtual = rows.length > 100;
-  const virtualizer = useVirtualizer({
-    count: virtual ? rows.length : 0,
-    getScrollElement: () => scroll.current,
-    estimateSize: () => 44,
-    overscan: 5,
-    rangeExtractor: keepRow(rows.findIndex((row) => row.code === panel?.code)),
-  });
-  const measured = virtualizer.getVirtualItems();
-  const visible = virtual
-    ? windowRows(rows, measured)
-    : rows.map((account, index) => ({ account, index, gap: 0 }));
-  const after = virtual ? virtualizer.getTotalSize() - (measured.at(-1)?.end ?? 0) : 0;
+  const { scroll, visible, after } = view;
   return (
     <div className="card">
       <AccountInterpretNote panel={panel} rows={rows} language={language} />
