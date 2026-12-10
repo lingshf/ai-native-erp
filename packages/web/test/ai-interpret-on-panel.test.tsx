@@ -192,3 +192,35 @@ it("leaves focus outside the panel when the user moved it there while waiting", 
   expect(document.activeElement).toBe(outside);
   expect(panel.last()?.answered).toEqual(first);
 });
+
+// D1110: a row's ✦ named by `ariaLabel` and held shut by `blocked`.
+it("swallows clicks while blocked and opens once unblocked", async () => {
+  serveHeld();
+  const seen: PanelState[] = [];
+  const button = (blocked?: string) => (
+    <InterpretButton
+      target={first}
+      teaching={false}
+      language="en"
+      ariaLabel="AI interpret account 1001"
+      blocked={blocked}
+      onPanel={(state) => seen.push(state)}
+    />
+  );
+  const view = render(button("Collapse the open interpretation first"));
+  const opener = screen.getByRole("button", { name: "AI interpret account 1001" });
+  expect(opener.getAttribute("aria-disabled")).toBe("true");
+  expect(opener.getAttribute("title")).toBe("Collapse the open interpretation first");
+  fireEvent.click(opener);
+  expect(opener.getAttribute("aria-expanded")).toBe("false");
+  expect(screen.queryByRole("complementary")).toBeNull();
+  expect(seen).toEqual([]);
+  expect(fetch).not.toHaveBeenCalled();
+  view.rerender(button());
+  expect(opener.hasAttribute("aria-disabled")).toBe(false);
+  expect(opener.hasAttribute("title")).toBe(false);
+  fireEvent.click(opener);
+  await screen.findAllByText(aiStatusLabels.en.demo);
+  expect(opener.getAttribute("aria-expanded")).toBe("true");
+  expect(seen.at(-1)).toEqual({ open: true, pending: false, answered: null, error: null });
+});

@@ -10,6 +10,8 @@ const words = { zh: "AI 解读", en: "AI interpret" } as const;
  * wording load on first click; the page keys this button by its target so a new target starts fresh.
  * `label` replaces the default words, e.g. FAMA-02b's "让 AI 讲解这个例子"; the ✦ mark stays.
  * `onPanel` (D1106) reports the panel's open, pending, answered and error state to the page.
+ * `ariaLabel` names a row's ✦; a non-empty `blocked` (D1110) is the reason it cannot open now: the
+ * button stays focusable with `aria-disabled` and that title, and clicks do nothing.
  */
 export function InterpretButton({
   target,
@@ -17,12 +19,16 @@ export function InterpretButton({
   language,
   label,
   onPanel,
+  ariaLabel,
+  blocked,
 }: {
   target: InterpretTarget;
   teaching: boolean;
   language: Language;
   label?: string;
   onPanel?: OnPanel;
+  ariaLabel?: string;
+  blocked?: string;
 }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -33,7 +39,10 @@ export function InterpretButton({
         type="button"
         className="btn btn-secondary ai-interpret-open"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        aria-label={ariaLabel}
+        aria-disabled={blocked ? true : undefined}
+        title={blocked || undefined}
+        onClick={() => blocked || setOpen(!open)}
       >
         ✦ {label ?? words[language]}
       </button>
