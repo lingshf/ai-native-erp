@@ -20,6 +20,7 @@ elseif ($mode -eq "lockfirst") {
   $b = [Text.Encoding]::UTF8.GetBytes("$header\`n"); $fs.Write($b, 0, $b.Length); Start-Sleep -Seconds 3; $fs.Dispose()
 }
 elseif ($mode -ne "nofirst") { [IO.File]::WriteAllText($OutFile, "$header\`n") }
+if ($mode -eq "late" -or $mode -eq "toolate") { Start-Sleep -Seconds 5 }
 if ($mode -ne "nofirst" -and $mode -ne "headeronly" -and $mode -ne "tsvdir") {
   $kind = if ($mode -eq "errorrow") { "error" } else { "listen" }
   $row = { param($port) "1\`tnow\`t$kind\`t1\`t\`t\`t\`t\`t\`t\`t\`t\`t$port\`t\`t" }
@@ -54,7 +55,7 @@ function enter(mode) {
   const { root, app, tool, out } = setup();
   const result = spawnSync(
     "pwsh",
-    ["-NoProfile", "-File", join(tool, "docs", "demo", "v0.37.0", "scripts", "window-commands.ps1"), "-AppRoot", app, "-ToolRoot", tool, "-OutDir", out, "-Port", "4999", "-SnapshotSeconds", "1", "-SnapshotStartSeconds", mode === "lockfirst" ? "30" : "3"],
+    ["-NoProfile", "-File", join(tool, "docs", "demo", "v0.37.0", "scripts", "window-commands.ps1"), "-AppRoot", app, "-ToolRoot", tool, "-OutDir", out, "-Port", "4999", "-SnapshotSeconds", "1", "-SnapshotStartSeconds", mode === "lockfirst" ? "30" : mode === "late" ? "20" : "3"],
     { encoding: "utf8", env: { ...process.env, STUB_SNAP: mode } },
   );
   return { result, out, root, log: existsSync(join(out, "window.log")) ? readFileSync(join(out, "window.log"), "utf8") : "" };
@@ -80,6 +81,7 @@ for (const [mode, expected] of [
   ["nofirst", /snapshot did not start: exited=False firstSample=False/u],
   ["headeronly", /snapshot did not start: exited=False firstSample=False/u],
   ["errorrow", /snapshot did not start: exited=False firstSample=False errorRow=True/u],
+  ["toolate", /snapshot did not start: exited=False firstSample=False/u],
   ["bad", /snapshot failed: exit=1/u],
   ["norecept", /snapshot failed: exit=0 receipt=\[\]/u],
 ]) {
@@ -104,6 +106,16 @@ test("a snapshot loop that ends during the dry run stops the window before the f
     assert.match(log, /snapshot loop ended before the formal run: exit=2/u);
     assert.match(log, /failed=snapshot/u);
     assert.equal(existsSync(join(out, "slot-run.log")), false, "the formal run must not start");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a first sample appended after a slow collection but before the deadline passes", () => {
+  const { result, root, log } = enter("late");
+  try {
+    assert.equal(result.status, 0, result.stderr + result.stdout + log);
+    assert.match(log, /failed=none/u);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

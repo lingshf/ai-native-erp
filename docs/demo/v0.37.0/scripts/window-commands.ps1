@@ -15,7 +15,8 @@ param(
   [Parameter(Mandatory)][string]$OutDir,
   [Parameter(Mandatory)][int]$Port,
   [int]$SnapshotSeconds = 60,
-  [int]$SnapshotStartSeconds = 30
+  # Window 1 (2026-12-09) cold start: header written 27 s after launch, first sample appended ~43 s after launch (takenAt precedes the slow CIM collection, so it is not the write time).
+  [int]$SnapshotStartSeconds = 90
 )
 $ErrorActionPreference = "Stop"
 if ($Port -eq 4173) { throw "port 4173 is the user's ledger; never use it" }
