@@ -430,6 +430,7 @@ describe("UI-14 sidebar navigation groups", () => {
         "shell.investmentCenter",
         "shell.transferPricing",
         "shell.variableCosting",
+        "shell.supportAllocation",
       ],
     ],
   ] as const;
@@ -489,6 +490,7 @@ describe("UI-14 sidebar navigation groups", () => {
     "shell.investmentCenter",
     "shell.transferPricing",
     "shell.variableCosting",
+    "shell.supportAllocation",
   ] as const;
 
   it.each(["zh", "en"] as const)(

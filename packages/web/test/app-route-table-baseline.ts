@@ -207,6 +207,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-42 (D1120): appended after variable-costing.
+  [
+    "/management/support-allocation",
+    "/management/support-allocation",
+    "../src/management/SupportAllocation.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -372,4 +380,6 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.management", "shell.transferPricing", "/management/transfer-pricing", false],
   // FAMA-39 (D1090): appended after transfer-pricing.
   ["shell.nav.management", "shell.variableCosting", "/management/variable-costing", false],
+  // FAMA-42 (D1120): appended after variable-costing.
+  ["shell.nav.management", "shell.supportAllocation", "/management/support-allocation", false],
 ];
