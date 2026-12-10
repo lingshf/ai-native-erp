@@ -37,11 +37,13 @@ export const conflict = () =>
     409,
   );
 
-/** Gives the virtual list a viewport in jsdom. */
+/** Gives the virtual list a viewport in jsdom (virtual-core reads the scroll element's offsets). */
 function viewport() {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
     new DOMRect(0, 0, 1000, 480),
   );
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(1000);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(480);
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -86,13 +88,15 @@ export function openAccounts(rows: AccountDto[], language: Language = "zh") {
 /** The page's words for `language`, and finders for rows, ✦ and the panel. */
 export function accountsUi(language: Language = "zh") {
   const text = interpretLabels[language];
-  const name = (code: string) => (language === "zh" ? `解读科目 ${code}` : `Explain account ${code}`);
+  const name = (code: string) =>
+    language === "zh" ? `解读科目 ${code}` : `Explain account ${code}`;
   const panel = () => screen.getByRole("complementary", { name: text.title });
   return {
     text,
     star: (code: string) => screen.getByRole("button", { name: name(code) }),
     findStar: (code: string) => screen.findByRole("button", { name: name(code) }),
     panel,
+    findPanel: () => screen.findByRole("complementary", { name: text.title }),
     panels: () => screen.queryAllByRole("complementary", { name: text.title }),
     findSend: async () =>
       within(await screen.findByRole("complementary", { name: text.title })).findByRole("button", {

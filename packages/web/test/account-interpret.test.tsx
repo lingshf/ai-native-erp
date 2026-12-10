@@ -59,7 +59,7 @@ describe.each(["zh", "en"] as const)("rendered list in %s", (language: Language)
     expect(screen.getByText(privacy)).toBeTruthy();
     star.focus();
     fireEvent.click(star);
-    const summary = within(page.panel()).getByText(page.text.scopes.chartAccount.summary);
+    const summary = within(await page.findPanel()).getByText(page.text.scopes.chartAccount.summary);
     expect(summary.textContent?.startsWith(privacy)).toBe(true);
     expect(held).toEqual([]);
     fireEvent.click(await page.findSend());

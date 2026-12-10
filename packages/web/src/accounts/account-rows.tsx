@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { defaultRangeExtractor, useVirtualizer, type Range } from "@tanstack/react-virtual";
+import { useVirtualizer, type Range } from "@tanstack/react-virtual";
 import type { AccountDto, CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import { Badge } from "../ui/components/index.tsx";
@@ -14,10 +14,16 @@ const columns = [
   "master.edit",
 ] as const;
 
-/** Virtual rows keep the open ✦ row mounted, so scrolling never closes its panel (D1104 ⑤). */
+/**
+ * Virtual rows keep the open ✦ row mounted, so scrolling never closes its panel (D1104 ⑤). The
+ * overscanned window is spelled out here: importing the library's default extractor would grow the
+ * shared `_esm.js` chunk for every route.
+ */
 function keepRow(index: number) {
-  return (range: Range) => {
-    const shown = defaultRangeExtractor(range);
+  return ({ startIndex, endIndex, overscan, count }: Range) => {
+    const first = Math.max(startIndex - overscan, 0);
+    const last = Math.min(endIndex + overscan, count - 1);
+    const shown = Array.from({ length: Math.max(last - first + 1, 0) }, (_, at) => first + at);
     return index < 0 || shown.includes(index) ? shown : [...shown, index].sort((a, b) => a - b);
   };
 }

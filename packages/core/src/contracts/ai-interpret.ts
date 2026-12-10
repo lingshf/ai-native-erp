@@ -206,7 +206,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     correctedByShown: z.number().nullable(),
   }),
   // AI-27 (D1104): one account row as the page shows it; ai-interpret-request.ts holds the rules.
-  z.strictObject({ kind: z.literal("chartAccount"), code: z.string().max(4), revision: z.number() }),
+  z.strictObject({
+    kind: z.literal("chartAccount"),
+    code: z.string().max(4),
+    revision: z.number(),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,
