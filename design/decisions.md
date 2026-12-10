@@ -1130,8 +1130,9 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1098 | 表 | 补充 D1094：第二轮评审要求成功重发后清除“结果已更新”、失败保留（页面侧，不改共用面板 | [design/tasks/FAMA-40-units-of-production.md:118](tasks/FAMA-40-units-of-production.md) |
 | D1099 | 表 | 补充 D1098：第四轮评审要求只有当前方法与输入下的最新请求能写入结果、清除提示 | [design/tasks/FAMA-40-units-of-production.md:119](tasks/FAMA-40-units-of-production.md) |
 | D1100 | 表 | v0.37.0 的 Demo 用 `7cf6eef3`（S55 全部合并后），tag 打在 `737306ed`（RC … | [design/tasks/S56.md:187](tasks/S56.md) |
-| D1101 | 表 | S57 范围、顺序与人员：<br>① 三项三线：甲 FAMA-41（FA-21 收入五步法，`/revenue-reco`… | [design/tasks/S57.md:117](tasks/S57.md) |
-| D1102 | 表 | S56 回顾的改进写成规则 9–12，自 S57 起对所有开发任务书生效：<br>⑨ 预算按组成预估（功能、中英文字、披… | [design/tasks/S57.md:118](tasks/S57.md) |
-| D1103 | 表 | FAMA-41 / FA-21 设计：<br>① 新页面（建议 `/revenue-recognition`）、样例 F… | [design/tasks/FAMA-41-revenue-recognition.md:153](tasks/FAMA-41-revenue-recognition.md) |
-| D1104 | 表 | AI-27 设计：<br>① 新范围 `chartAccount`，请求 `{code, revision}`，✦ 在科… | [design/tasks/AI-27-account-interpret.md:129](tasks/AI-27-account-interpret.md) |
-| D1105 | 表 | AI-28 设计：<br>① 新范围 `fxRate`，请求 `{type, currency, validFrom, `… | [design/tasks/AI-28-fx-rate-interpret.md:126](tasks/AI-28-fx-rate-interpret.md) |
+| D1101 | 表 | S57 范围、顺序与人员：<br>① 三项三线：甲 FAMA-41（FA-21 收入五步法，`/revenue-reco`… | [design/tasks/S57.md:126](tasks/S57.md) |
+| D1102 | 表 | S56 回顾的改进写成规则 9–12，自 S57 起对所有开发任务书生效：<br>⑨ 预算按组成预估（功能、中英文字、披… | [design/tasks/S57.md:127](tasks/S57.md) |
+| D1103 | 表 | FAMA-41 / FA-21 设计：<br>① 新页面（建议 `/revenue-recognition`）、样例 F… | [design/tasks/FAMA-41-revenue-recognition.md:162](tasks/FAMA-41-revenue-recognition.md) |
+| D1104 | 表 | AI-27 设计：<br>① 新范围 `chartAccount`，请求 `{code, revision}`，✦ 在科… | [design/tasks/AI-27-account-interpret.md:136](tasks/AI-27-account-interpret.md) |
+| D1105 | 表 | AI-28 设计：<br>① 新范围 `fxRate`，请求 `{type, currency, validFrom, `… | [design/tasks/AI-28-fx-rate-interpret.md:133](tasks/AI-28-fx-rate-interpret.md) |
+| D1106 | 表 | AI-27a：共用解读的面板状态回调 | [design/tasks/S57.md:128](tasks/S57.md) |
