@@ -1,0 +1,1490 @@
+{
+  "log": [
+    {
+      "step": "zh-red-1440 catalogue rows",
+      "rows": 35
+    },
+    {
+      "shot": "01-catalogue-35-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "02-flexible-budget-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "03-capital-budgeting-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "04-fa4-indirect-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "05-payment-candidate-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 fill",
+      "hash": "#/trade-settlements?company=DEFAULT"
+    },
+    {
+      "step": "zh-red-1440 teaching tips",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "shot": "06-teaching-off-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": false
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 focus on answer",
+      "focused": true
+    },
+    {
+      "shot": "07-focus-answer-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "08-fa5-ratios-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "09-ma7-activity-costing-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "10-fa6-bank-reconciliation-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "11-ma8-process-costing-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "12-fa7-bad-debt-allowance-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "13-ma9-special-order-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "14-fa8-inventory-costing-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "15-ma10-make-or-buy-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "16-ma11-keep-or-drop-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "17-ma12-product-mix-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "18-fa9-write-down-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 app bar",
+      "bar": {
+        "name": "✦ 问 AI",
+        "oneLine": true,
+        "hasSpan": true,
+        "hidden": false,
+        "spanRects": 1,
+        "spanInside": true,
+        "uncut": true,
+        "overflow": false
+      }
+    },
+    {
+      "step": "zh-red-1440 app bar",
+      "bar": {
+        "name": "✦ 问 AI",
+        "oneLine": true,
+        "hasSpan": true,
+        "hidden": false,
+        "spanRects": 1,
+        "spanInside": true,
+        "uncut": true,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "19-fa10-appropriation-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "20-ma13-investment-center-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "21-order-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这张订单的数字填进来，不是真实分析。这是一张采购订单，共 2 行，单价不含税，含税合计 226.00 CNY，尚未开票。第 1 行未开票 10；第 2 行未开票 4。\n\n会计原理：订单本身不过账，开票时才确认应收 / 应付与收入 / 存货；部分开票时只确认已开票的部分，其余仍是订单承诺；含税价包含增值税，不含税价加税额才是应收付金额。"
+    },
+    {
+      "shot": "21-order-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "22-journal-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这张凭证的数字填进来，不是真实分析。这张凭证记录了 2026-12-10 的 3 行分录，借贷各 56.50。其中贷记 2100 虚构 2100 56.50，借记 1310 虚构 1310 50.00。\n\n会计原理：资产、费用增加记借方，负债、权益、收入增加记贷方；备抵科目按其自身的正常方向记账。虚构 2100增加记贷方。虚构 1310增加记借方。"
+    },
+    {
+      "shot": "22-journal-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "23-inventory-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这项存货的数字填进来，不是真实分析。目前结存数量 2，金额 20.00 CNY，平均单位成本 10.00。共 2 笔收发：入库 1 笔，数量 5，金额 50.00；出库 1 笔，数量 −3，金额 −30.00。先进先出，现存成本层：2026-12-10 入账的一层剩 2 / 20.00。\n\n会计原理：先进先出（FIFO）——出库先耗用最早的成本层，结存由最近的成本层组成；平均单位成本 = 结存金额 ÷ 结存数量；销售退货按原出库成本重新入库，形成新的成本层。"
+    },
+    {
+      "shot": "23-inventory-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "24-quote-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这张报价的数字填进来，不是真实分析。这张报价含税合计 282.50 CNY（不含税 250.00，税额 32.50），有效期至 2027-01-09，还有 30 天。共 2 行：第 1 行 2 × 100，含税 226.00；第 2 行 1 × 50，含税 56.50。单价不含税。\n\n会计原理：报价不过账、不占库存，转成订单也不过账，开票时才确认应收与收入；含税价与不含税价——含税价 = 不含税价 + 税额，单价含税时税额从含税价中分出。"
+    },
+    {
+      "shot": "24-quote-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "25-invoice-list-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把当前列表的汇总数字填进来，不是真实分析。当前筛选下共 7 张发票，按方向与币种分别说明，不同币种不相加。应付 CNY 3 张，含税合计 282.50；未结余额 282.50，没有逾期。应收 CNY 4 张，含税合计 3,491.70；未结余额 3,491.70，没有逾期。\n\n会计原理：未结余额 = 发票金额减已收付与核销；逾期天数按营业日与到期日计算；账龄表按截止日回溯，本解读用当前未结余额。"
+    },
+    {
+      "shot": "25-invoice-list-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 FA-11 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。应纳税所得额为 1020000.00 元，当期应交所得税 255000.00 元；递延所得税 -2500.00 元，所得税费用 252500.00 元，净利润 747500.00 元。所得税费用小于应交所得税：递延所得税资产本期变动 27500.00 元，大于递延所得税负债本期变动 25000.00 元，本期可抵扣差异增加多于应纳税差异增加。按税率计算的理论值 252500.00 元等于所得税费用：暂时性差异只影响当期与递延的划分，不影响合计。\n\n会计原理：资产负债表债务法比较资产、负债的账面价值与计税基础。资产账面大于计税基础、负债账面小于计税基础是应纳税暂时性差异，确认递延所得税负债；反之是可抵扣暂时性差异，确认递延所得税资产。不可扣除费用、免税收入是永久性差异，只影响当期所得税，永久性差异不产生递延所得税。所得税费用 = 当期所得税 + 递延所得税；扣除后的净利润是 FA-10 利润分配的起点。"
+    },
+    {
+      "shot": "26-fa11-deferred-tax-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 MA-15 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。预定分配率为每工时 30.0000 元，各订单已分配制造费用合计 61500.00 元，调整前销售成本 100000.00 元。在产订单 J3 的成本 42000.00 元留在在产品，不进入本期销售成本。实际制造费用 63500.00 元高于按预定率分配的数，少分配 2000.00 元，全部转入销售成本，调整后销售成本 102000.00 元。\n\n会计原理：预定分配率用年初的预计制造费用除以预计工时，产品完工就能及时定价，也平滑了季节波动。分批法为每张订单设一张分批成本单，直接材料、直接人工直接计入，制造费用按工时 × 预定分配率分配。期末实际数高于已分配数为少分配，低于为多分配；简化法把差额全部转入销售成本，按比例分摊法则在在产品、产成品与销售成本之间分配。与 MA-8 分步法对照：分批法的成本对象是订单，在产订单的成本全额留在在产品；分步法的成本对象是生产步骤，按约当产量在完工与在产品之间分配。"
+    },
+    {
+      "shot": "27-ma15-job-costing-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 MA-14 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。卖方可接受的最低价 38.00 元（单位变动成本加单位机会成本 8.00 元），买方可接受的最高价 50.00 元（外购价）；内部转移使公司整体利润增加 120000.00 元。市价 50.00 元：卖方利润增加 120000.00 元，买方利润持平；双方接受，转移。成本加成价 52.50 元：卖方利润增加 145000.00 元，买方利润减少 25000.00 元；买方拒绝，不转移：目标不一致。协商价 44.00 元：卖方利润增加 60000.00 元，买方利润增加 60000.00 元；双方接受，转移。转移价只在两个部门之间分配利润，不改变公司整体。\n\n会计原理：转移价在利润中心之间分配利润。卖方可接受的最低价 = 单位变动成本 + 单位机会成本（让出外销的边际贡献）；买方可接受的最高价 = 外购价。价格在两者之间时双方都接受，公司整体利润与转移价无关；按全部成本加成定价可能高于外购价，使买方拒绝对公司有利的转移，形成目标不一致。"
+    },
+    {
+      "shot": "28-ma14-transfer-pricing-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "28-ma14-transfer-pricing-zh-red-1440-scrolled.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "29-order-list-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把当前列表的汇总数字填进来，不是真实分析。当前筛选下共 1 张订单，按方向与币种分别说明，不同币种不相加。采购 CNY 1 张，价税合计 226.00；其中未开票 1 张 226.00，部分开票 0 张 0.00，全部开票 0 张 0.00，仍有未开完票的金额。\n\n会计原理：订单不记账，开票后才形成应收应付；开票状态按订单行已开票数量（已扣贷项）判定；未开票金额是尚未确认的收入或成本。"
+    },
+    {
+      "shot": "29-order-list-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "30-quote-list-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把报价列表的汇总数字填进来，不是真实分析。截至营业日 2026-12-10（状态按这一天判定），共 1 张报价，按币种分别说明，不同币种不相加。CNY 1 张，价税合计 282.50；其中有效 1 张 282.50，已过期 0 张 0.00，已转订单 0 张 0.00；还可能成交的是有效报价的 282.50。\n\n会计原理：报价不记账，转成订单后也不记账，开票后才形成应收；有效期最后一天仍有效，过期后不能再转订单；转换率 = 已转订单张数 / 报价张数，是销售漏斗的一环。"
+    },
+    {
+      "shot": "30-quote-list-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "31-invoice-detail-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这张发票的数字填进来，不是真实分析。这张采购发票价税合计 113.00 CNY，还欠 113.00；到期日 2027-01-09，尚未逾期。共 1 行：第 1 行 10 × 10，含税 113.00。\n\n会计原理：发票过账确认应收 / 应付，收付款与核销只冲减未结项，不再确认收入或费用；贷项生成独立的贷项未结项，核销后才冲减原发票余额。"
+    },
+    {
+      "shot": "31-invoice-detail-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 FA-12 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。应享有被投资单位可辨认净资产公允价值份额 3600000.00 元，高于投资成本，差额 600000.00 元是负商誉，计入营业外收入，并调增投资成本至 3600000.00 元。其他综合收益份额 150000.00 元调增长期股权投资账面价值；现金股利份额 240000.00 元冲减账面价值，而不是确认收益；确认投资收益 600000.00 元后，期末账面价值为 4110000.00 元。本年损益影响 1200000.00 元；若按成本法，账面价值仍为 3000000.00 元，投资收益为 240000.00 元。\n\n会计原理：持股 20 %–50 % 通常对被投资单位有重大影响，用权益法核算：投资随被投资单位净资产的变动而调整。成本法只在宣告股利时确认收益，用于对子公司（控制）的投资。权益法下利润已按份额确认，现金股利只是把已确认的份额收回，所以冲减账面价值。超额亏损以账面价值减记至零为限，超出部分备查登记，以后盈利先弥补。FA-13 合并报表会在工作底稿上把成本法调整为权益法。"
+    },
+    {
+      "shot": "32-fa12-equity-method-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 FA-13 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。购买日母公司应享有子公司净资产份额 8000000.00 元，商誉 1000000.00 元，少数股东权益 2000000.00 元。母公司个别报表用成本法，只确认股利收入 400000.00 元；底稿先调为权益法，投资才能与子公司权益对上：确认投资收益 1200000.00 元，冲回股利 400000.00 元，投资调整后为 9800000.00 元。再用投资 9800000.00 元抵销子公司期末权益 11000000.00 元，期末少数股东权益 2200000.00 元，少数股东损益 300000.00 元；投资收益与子公司利润分配互相抵销。内部销售整笔抵销，因为对集团只是商品换了地方；子公司期末存货中的未实现利润 120000.00 元是顺流交易，全部由母公司承担。合并净利润 4380000.00 元，其中归属于母公司 4080000.00 元。\n\n会计原理：母公司控制子公司，就要把它纳入合并范围。个别报表用成本法，底稿上调为权益法（与 FA-12 相同），再与子公司权益抵销。少数股东权益是子公司净资产中不属于母公司的部分，少数股东损益是其净利润中的相应部分，都由总额减母公司份额得到。集团内部购销对集团不产生收入。顺流交易的未实现利润在存货售出前不能确认。多法人账簿上的合并不在本页。"
+    },
+    {
+      "shot": "33-fa13-consolidation-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 FA-14 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。租赁负债是尚未支付的 5 期付款按每期利率折回开始日的现值，即 432947.67 元。使用权资产是取得使用权的全部成本：负债加上开始日已付 0.00 元和初始直接费用 10000.00 元，为 442947.67 元。第 1 期利息 21647.38 元；付款先冲利息、余下的才减本金，负债余额变小，利息随之总体下降（舍入到分，个别期可差一分），最后一期为 4761.90 元；合计利息 67052.33 元。\n\n会计原理：租赁上表——承租人确认使用权资产与租赁负债。现值与实际利率法：负债按尚未支付付款额的现值计量，未舍入时每期利息 = 期初余额 × 每期利率，付款先冲利息再减本金。每期余额按剩余付款的现值舍入、利息由余额变动推出，与该乘积至多差一分，舍入误差不累积，最后一期不倒挤。短期 / 低价值豁免与折旧不在本页。"
+    },
+    {
+      "shot": "34-fa14-lease-liability-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 cost posting answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。这张成本结转凭证属于 2026-12 期间，汇总 3 张订单，共 6 行，其中借方 3 行。直接材料 80000.00 元、直接人工 41000.00 元与已分配制造费用 61500.00 元按订单状态结转：在产品 42000.00 元，产成品 40500.00 元，调整前销售成本 100000.00 元。实际制造费用 63500.00 元高于已分配数，少分配 2000.00 元一并借记销售成本，调整后销售成本 102000.00 元。\n\n会计原理：分批法的成本先在成本子账里按订单归集，期末用一张凭证结转到总账：借记在产品、产成品与销售成本，贷记原材料、应付职工薪酬与制造费用。制造费用按预定分配率分配到订单，实际数与已分配数的差额用简化法全部转入销售成本。凭证借贷相等；冲销时生成一张方向相反的凭证，原凭证不改。"
+    },
+    {
+      "shot": "35-costing-preview-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 cost posting run answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。这次结转已冲销：原凭证已被一张借贷相反的冲销凭证抵消，成本回到结转前的科目，无需再次冲销。这张成本结转凭证属于 2026-12 期间，汇总 3 张订单，共 6 行，其中借方 3 行。直接材料 80000.00 元、直接人工 41000.00 元与已分配制造费用 61500.00 元按订单状态结转：在产品 42000.00 元，产成品 40500.00 元，调整前销售成本 100000.00 元。实际制造费用 63500.00 元高于已分配数，少分配 2000.00 元一并借记销售成本，调整后销售成本 102000.00 元。\n\n会计原理：分批法的成本先在成本子账里按订单归集，期末用一张凭证结转到总账：借记在产品、产成品与销售成本，贷记原材料、应付职工薪酬与制造费用。制造费用按预定分配率分配到订单，实际数与已分配数的差额用简化法全部转入销售成本。凭证借贷相等。"
+    },
+    {
+      "shot": "36-costing-post-reverse-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 FA-15 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。初始入账金额是价款 995000.00 元加交易费用 5000.00 元，为 1000000.00 元——交易费用计入投资成本。与面值 1250000.00 元之差 -250000.00 元记入利息调整（折价）。折价购入，实际利率 9.9953 % 高于票面利率 4.72 %：每期利息收入高于票面利息，差额逐期摊销利息调整。第 1 期利息收入 99953.19 元，第 5 期 118949.35 元；到期摊余成本为 1250000.00 元，等于面值；合计利息收入 545000.00 元。\n\n会计原理：摊余成本——以摊余成本计量的债权投资按初始入账金额确认，此后每期加上利息收入、减去收到的票面利息。实际利率法：实际利率是使未来现金流现值等于初始入账金额的折现率；折价时利息调整借方摊销，溢价时贷方摊销。教材常把实际利率取整（如 10%），最后一期要倒挤尾差；本页按精确实际利率计算，每期余额取剩余现金流按该利率的现值舍入到分，所以不累积误差、最后一期不倒挤。分类判断、减值、公允价值计量与记账不在本页。"
+    },
+    {
+      "shot": "37-fa15-debt-investment-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 FA-16 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。利息收入与以摊余成本计量的债权投资相同：按实际利率 9.9953 % 乘期初摊余成本，第 1 至 3 期合计 312548.91 元。每期末累计其他综合收益 = 公允价值 − 摊余成本，本期变动计入其他综合收益而非损益；处置日先按价款 1150000.00 元重估，变动 450.86 元，累计 14451.09 元。再把累计的 14451.09 元从其他综合收益转入投资收益；总收益 14451.09 元 = 价款 1150000.00 元 − 摊余成本 1135548.91 元。\n\n会计原理：其他债权投资与债权投资只差公允价值一层——摊余成本与利息收入照实际利率法计算，公允价值与摊余成本之差记在其他综合收益。累计法：先算公允价值 − 摊余成本得到累计额，本期变动是累计额之差；出售时先按价款重估，再把累计额转入投资收益。减值与权益工具（FIN-3、FIN-4）不在本页，本页也不记账。"
+    },
+    {
+      "shot": "38-fa16-fvoci-debt-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 FA-17 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。交易费用 2000.00 元：交易性金融资产冲减投资收益，FVOCI 权益计入成本，初始金额 502000.00 元。公允价值变动：交易性金融资产累计 15000.00 元计入当期损益，FVOCI 权益累计 13000.00 元计入其他综合收益。现金股利 12000.00 元两列都计入投资收益。交易性金融资产处置收益 45000.00 元计入投资收益，损益合计 70000.00 元；FVOCI 权益损益合计 12000.00 元，只有股利；两列损益相差 58000.00 元。这个差额就是 FVOCI 计入留存收益的净额：58000.00 = 45000.00 + 13000.00，即处置差额 45000.00 元加其他综合收益转入 13000.00 元，永远不进损益。\n\n会计原理：FVOCI 权益是初始确认时不可撤销的指定；权益工具不计提减值；与 FIN-2 债务工具相反：债务工具的累计额转入投资收益，权益工具的累计额转入留存收益。留存收益不拆盈余公积与未分配利润（教学简化），本页不记账。"
+    },
+    {
+      "shot": "39-fa17-fair-value-investment-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 FA-18 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。阶段 1 计提 12 个月的预期信用损失，阶段 2、3 计提整个存续期的预期信用损失。第 1 期末为阶段 1，预期信用损失 8000.00 元。第 3 期末判定为阶段 3，第 4 期才按摊余成本 935548.91 元计息，利息收入 93511.09 元。少确认的 19990.65 元计入损失准备，所以本期只计提 10009.35 元，准备 200000.00 + 19990.65 + 10009.35 = 230000.00 元。合计：利息收入 406060.00 元，信用减值损失 210009.35 元，期末损失准备 230000.00 元。\n\n会计原理：给定相同的损失准备变动，计息基础的切换只改变利息收入与信用减值损失的划分，不改变当期损益；阶段变化改变计量期间时，准备变动和损益会随之变化。E₀ = 0 是样例简化，初始确认时就应确认 12 个月的预期信用损失。购入或源生的已发生信用减值的资产不在本页，本页也不记账。"
+    },
+    {
+      "shot": "40-fa18-expected-credit-loss-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 FA-19 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。负债成分 87011.57 元：票面利息与面值按市场利率 5.0000% 折现，市场利率取不附转换权的类似债券。发行价款 100000.00 元减负债成分，得到权益成分 12988.43 元，记入其他权益工具。初始利息调整 12988.43 元在借方。利息费用按期初摊余成本 × 市场利率，不是票面利率：第 1 期利息费用 4350.58 元，票面利息 2000.00 元，差额 2350.58 元摊销利息调整。摊余成本舍入到分，利息费用 = 舍入后的期末 − 期初 + 票面利息，不用显示的期初直接乘市场利率。第 2 期末转股，摊余成本 91830.26 元：结转面值，转股时贷记剩余利息调整 8169.74 元，权益成分 12988.43 元一并结转；贷记股本 10000.00 元，其余 94818.69 元计入资本公积—股本溢价。至转股的利息费用合计 8818.69 元。\n\n会计原理：不附转换权的普通应付债券就是权益成分为 0 的情形，与 FA-15 互为镜像。发行方先确认负债成分，余额才是权益成分。利息费用按实际利率而不是票面利率确认。转股后转换权已行使，权益成分随负债成分一起结转为股本和资本公积。本页不考虑发行费用，也不记账。"
+    },
+    {
+      "shot": "41-fa19-bond-payable-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 FA-20 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。应计折旧额 96000.00 元（原值减预计净残值）。第 1 年折旧：直线法 19200.00 元，双倍余额递减法 40000.00 元，年数总和法 32000.00 元。选中双倍余额递减法：前几年按期初账面净值 × 2 / 年限计提，不扣净残值。从第 4 年起，剩余至多两年平均摊销期初账面净值减净残值。第 5 年（末年）折旧 8800.00 元。第 1 年分录：借 管理费用 40000.00 元，贷 累计折旧 40000.00 元。\n\n会计原理：三种方法的折旧总额都等于原值减预计净残值，只是各年分法不同。直线法按累计取整；年数总和法权数逐年递减，显示金额受按分取整影响，不一定逐年递减；双倍余额递减法前几年不扣净残值，可能取到上限后为 0，剩余至多两年平分剩余额；若转换时仍有待摊余额，末两年可能较转换前跳升。本页只计算，不记账。"
+    },
+    {
+      "shot": "42-fa20-depreciation-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 GL-COST-02 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。这张分步法成本结转凭证属于 2026-12 期间，采用先进先出法，共 4 行。本期材料 26000.00 元、加工成本 23000.00 元与期初在产品 5480.00 元合计 54480.00 元，完工产品成本 43680.00 元借记产成品，本期材料与加工成本分别贷记。期末在产品按 10800.00 元入账，高于期初 5480.00 元，差额借记在产品。\n\n会计原理：分步法按生产步骤归集成本，期末按约当产量把总成本分给完工产品与期末在产品，再用一张凭证结转到总账：借记产成品，贷记原材料与加工成本，在产品按期末与期初之差借记或贷记。凭证借贷相等；冲销时生成一张方向相反的凭证，原凭证不改。"
+    },
+    {
+      "shot": "43-costing-process-gl-check-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 GL-COST-03 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。这张作业成本法成本结转凭证属于 2026-12 期间，共 4 行：借记在产品 100000.00 元，3 个作业成本库按各自的成本分别贷记，借贷相等。各产品显示的分配额合计 100000.00 元，与入账合计相等。\n\n会计原理：作业成本法先把制造费用归集到各作业成本库，再按成本动因分配给产品。期末用一张凭证把各成本库的成本结转到在产品：借记在产品，贷记各作业成本库。总账没有产品维度，产品分配额只在摘要中列示。凭证借贷相等；冲销时生成一张方向相反的凭证，原凭证不改。"
+    },
+    {
+      "shot": "44-costing-activity-gl-check-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "zh-red-1440 MA-15 GL-COST-05 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。这张成本结转凭证属于 2026-12 期间，汇总 3 张订单，共 6 行，其中借方 3 行。直接材料 80000.00 元、直接人工 41000.00 元与已分配制造费用 61500.00 元按订单状态结转：在产品 42000.00 元，产成品 40500.00 元，调整前销售成本 100000.00 元。实际制造费用 63500.00 元高于已分配数，少分配 2000.00 元一并借记销售成本，调整后销售成本 102000.00 元。\n\n会计原理：分批法的成本先在成本子账里按订单归集，期末用一张凭证结转到总账：借记在产品、产成品与销售成本，贷记原材料、应付职工薪酬与制造费用。制造费用按预定分配率分配到订单，实际数与已分配数的差额用简化法全部转入销售成本。凭证借贷相等；冲销时生成一张方向相反的凭证，原凭证不改。"
+    },
+    {
+      "shot": "45-costing-job-gl-check-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "46-settlement-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这份核销预览的数字填进来，不是真实分析。这笔收款核销 101.70 CNY，实收现金 101.70。\n\n会计原理：现金折扣是提早付款换来的优惠，它减少实付 / 实收的现金，冲减的未结项仍按价税合计结清；外币未结项按原记账汇率入账，核销时按核销汇率结清，两者之差在核销时实现为汇兑损益。"
+    },
+    {
+      "shot": "46-settlement-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "47-adjustment-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这项调整预览的数字填进来，不是真实分析。这项贷项调整的金额为 226.00 CNY。第 1 行不含税 200.00、税额 26.00；贷项新开，余额 226.00。\n\n会计原理：未结项记录尚待收付的金额；预付 / 预收先挂为未结项，贷项另开一个贷项未结项、冲抵后才减少原发票，冲抵与核销让两边同时减少，取消与反向把余额恢复或关闭。外币项目按入账汇率折算，结清时按当日汇率之差实现汇兑损益。"
+    },
+    {
+      "shot": "47-adjustment-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "48-ledger-interpret-zh-red-1440 answer",
+      "answer": "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。科目 4000 服务收入 / Service revenue，2026年12月（调整前），金额单位 CNY：期初余额 0.00，期末余额 -3090.00。本月借方合计 0.00，贷方合计 3090.00，共 4 行。摘录：12月10日 借方 0.00，贷方 1000.00，余额 -1000.00；12月10日 借方 0.00，贷方 1000.00，余额 -2000.00；12月10日 借方 0.00，贷方 90.00，余额 -2090.00。摘录只是前 3 行，不能据此推断本月其余各行。\n\n会计原理：明细账按日期逐笔记录一个科目的借贷发生额。本页的余额不分科目方向，一律带符号按“期初 + 借方 − 贷方”计算，所以负数就是贷方余额（收入、负债、权益类科目通常为负）。"
+    },
+    {
+      "shot": "48-ledger-interpret-zh-red-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "zh",
+          "theme": "red",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 catalogue rows",
+      "rows": 35
+    },
+    {
+      "shot": "01-catalogue-35-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "02-flexible-budget-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "03-capital-budgeting-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "04-fa4-indirect-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "05-payment-candidate-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 fill",
+      "hash": "#/trade-settlements?company=DEFAULT"
+    },
+    {
+      "step": "en-green-1440 teaching tips",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "shot": "06-teaching-off-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": false
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 focus on answer",
+      "focused": true
+    },
+    {
+      "shot": "07-focus-answer-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "08-fa5-ratios-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "09-ma7-activity-costing-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "10-fa6-bank-reconciliation-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "11-ma8-process-costing-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "12-fa7-bad-debt-allowance-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "13-ma9-special-order-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "14-fa8-inventory-costing-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "15-ma10-make-or-buy-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "16-ma11-keep-or-drop-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "17-ma12-product-mix-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "18-fa9-write-down-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 app bar",
+      "bar": {
+        "name": "✦ Ask AI",
+        "oneLine": true,
+        "hasSpan": true,
+        "hidden": false,
+        "spanRects": 1,
+        "spanInside": true,
+        "uncut": true,
+        "overflow": false
+      }
+    },
+    {
+      "step": "en-green-1440 app bar",
+      "bar": {
+        "name": "✦ Ask AI",
+        "oneLine": true,
+        "hasSpan": true,
+        "hidden": false,
+        "spanRects": 1,
+        "spanInside": true,
+        "uncut": true,
+        "overflow": false
+      }
+    },
+    {
+      "shot": "19-fa10-appropriation-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "20-ma13-investment-center-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "21-order-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with this order's numbers filled in, not a real analysis. This is a purchase order of 2 lines, prices exclude tax, gross 226.00 CNY, not invoiced yet. Line 1 has 10 to invoice; line 2 has 4 to invoice.\n\nAccounting principles: an order itself posts nothing; receivables or payables and revenue or stock are recognised when it is invoiced; partial invoicing recognises only the invoiced part, the rest stays an order commitment; a tax-inclusive price already contains VAT, a net price plus tax is the amount due."
+    },
+    {
+      "shot": "21-order-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "22-journal-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with this journal's numbers filled in, not a real analysis. This journal records 3 lines dated 2026-12-10, with debits and credits of 56.50 each. It includes: credit 2100 虚构 2100 56.50; debit 1310 虚构 1310 50.00.\n\nAccounting principles: assets and expenses increase on the debit side; liabilities, equity and revenue increase on the credit side; a contra account follows its own normal side. 虚构 2100 increases on the credit side. 虚构 1310 increases on the debit side."
+    },
+    {
+      "shot": "22-journal-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "23-inventory-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with this item's numbers filled in, not a real analysis. Now the balance is 2 units worth 20.00 CNY, average cost 10.00. 2 movements: receipts 1, quantity 5, value 50.00; issues 1, quantity −3, value −30.00. FIFO layers now: 2 / 20.00 left from 2026-12-10.\n\nAccounting principles: first in, first out (FIFO) — issues use the oldest cost layer first, so the balance is made of the latest layers; average cost = balance value ÷ balance quantity; a sales return re-enters stock at its original issue cost as a new layer."
+    },
+    {
+      "shot": "23-inventory-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "24-quote-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with this quote's numbers filled in, not a real analysis. This quote totals 282.50 CNY gross (net 250.00, tax 32.50); it is valid until 2027-01-09, 30 days left. 2 lines: line 1 2 × 100, gross 226.00; line 2 1 × 50, gross 56.50. Unit prices exclude tax.\n\nAccounting principles: a quote posts nothing and reserves no stock, and converting it to an order posts nothing either; receivables and revenue are recognised only when invoiced. Tax-inclusive vs exclusive prices: gross = net + tax, and a tax-inclusive unit price has the tax carved out of it."
+    },
+    {
+      "shot": "24-quote-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "25-invoice-list-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with the current list's totals filled in, not a real analysis. 7 invoices under the current filter, by side and currency; currencies are never added together. AP CNY: 3 invoices, gross 282.50; open 282.50, nothing overdue. AR CNY: 4 invoices, gross 3,491.70; open 3,491.70, nothing overdue.\n\nAccounting principles: the open balance = the invoice amount less what has been paid, received or applied; days overdue count from the due date to the business day; the ageing report looks back to a cutoff date, while this interpretation uses the current open balance."
+    },
+    {
+      "shot": "25-invoice-list-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 FA-11 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. The taxable income is 1020000.00 and the current tax payable 255000.00; the deferred tax is -2500.00, so the income tax expense is 252500.00 and the net profit 747500.00. The expense is less than the tax payable: the deferred tax asset moved by 27500.00, more than the deferred tax liability's 25000.00, as deductible differences grew more than taxable ones. The expense equals the theoretical 252500.00 at the tax rate: temporary differences only split the total between current and deferred.\n\nAccounting principles: the balance-sheet liability method compares carrying amounts with tax bases. An asset carried above, or a liability below, its tax base is a taxable temporary difference and gives a deferred tax liability; the reverse is a deductible temporary difference and gives a deferred tax asset. Non-deductible expenses and exempt income are permanent differences: they change only the current tax, never the deferred tax. Income tax expense = current tax + deferred tax; the net profit after it is where FA-10's profit appropriation starts."
+    },
+    {
+      "shot": "26-fa11-deferred-tax-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 MA-15 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. The predetermined rate is 30.0000 per hour; the jobs absorbed 61500.00 of overhead and cost of goods sold before adjustment is 100000.00. In-process J3 keep 42000.00 in WIP, outside this period's cost of goods sold. Actual overhead of 63500.00 is above the amount applied: 2000.00 is under-applied and closes to cost of goods sold, adjusted to 102000.00.\n\nAccounting principles: the predetermined rate is budgeted overhead over budgeted hours, set at the start of the year so jobs can be priced at once and seasonal swings are smoothed. Each job has a job cost sheet: direct materials and labour go on directly, overhead at hours × the rate. Actual overhead above the amount applied is under-applied, below it over-applied; the simple method closes the difference to cost of goods sold, proration spreads it over WIP, finished goods and COGS. Versus MA-8 process costing: here the cost object is the job and an unfinished job stays in WIP in full; there it is the process step, split by equivalent units."
+    },
+    {
+      "shot": "27-ma15-job-costing-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 MA-14 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. Lowest price 38.00 (variable cost plus 8.00 opportunity cost), highest 50.00 (the buyer's outside price); the company's profit from the transfer is up 120000.00. Market 50.00: seller up 120000.00, buyer flat; both accept. Cost-plus 52.50: seller up 145000.00, buyer down 25000.00; the buyer refuses: goal incongruence. Negotiated 44.00: seller up 60000.00, buyer up 60000.00; both accept. A transfer price only divides the profit between the divisions; it does not change the company's.\n\nAccounting principles: a transfer price divides profit between profit centres. The seller's lowest price is variable cost plus the outside contribution given up; the buyer's highest is its outside price. Between them both accept and the company's profit does not depend on the price; a full-cost-plus price above the outside price can make the buyer refuse a transfer good for the company."
+    },
+    {
+      "shot": "28-ma14-transfer-pricing-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "shot": "28-ma14-transfer-pricing-en-green-1440-scrolled.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "29-order-list-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with the current list's totals filled in, not a real analysis. 1 order under the current filter, by side and currency; currencies are never added together. AP CNY: 1 order, gross 226.00; not invoiced 1 (226.00), partly invoiced 0 (0.00), fully invoiced 0 (0.00); some is still to invoice.\n\nAccounting principles: orders are not posted, receivables and payables arise only when invoiced; the invoicing status follows each order line's invoiced quantity, net of credits; the not-invoiced amount is revenue or cost not yet recognised."
+    },
+    {
+      "shot": "29-order-list-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "30-quote-list-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with the quote list's totals filled in, not a real analysis. As of business day 2026-12-10 (statuses are dated by it), 1 quote by currency; currencies are never added together. CNY: 1 quote, gross 282.50; open 1 (282.50), expired 0 (0.00), converted to orders 0 (0.00); the open 282.50 may still close.\n\nAccounting principles: a quote is not posted, nor is the order it becomes; a receivable arises only when invoiced. A quote is still open on its last valid day and can no longer be converted once expired. The conversion rate = quotes converted / all quotes, one step of the sales funnel."
+    },
+    {
+      "shot": "30-quote-list-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "31-invoice-detail-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with this invoice's numbers filled in, not a real analysis. This purchase invoice totals 113.00 CNY gross with 113.00 still open; it is due on 2027-01-09 and not overdue yet. 1 lines: line 1 10 × 10, gross 113.00.\n\nAccounting principles: posting the invoice recognises the receivable or payable; payments and applications only reduce the open item and recognise no further revenue or expense. A credit creates its own credit open item and reduces the original invoice's balance only once applied."
+    },
+    {
+      "shot": "31-invoice-detail-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 FA-12 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. The share of fair net assets, 3600000.00, is above the cost: the 600000.00 bargain gain in non-operating income raises the cost to 3600000.00. The OCI share of 150000.00 adds to it; the dividend share of 240000.00 reduces the carrying amount rather than being income; with 600000.00 of investment income it ends at 4110000.00. The profit impact is 1200000.00; the cost method would keep 3000000.00 with 240000.00 of income.\n\nAccounting principles: a 20 %–50 % holding usually gives significant influence, so the equity method follows the investee's net assets. The cost method, for subsidiaries (control), books income only on dividends. Under the equity method the profit share is already income, so a dividend returns part of it and reduces the carrying amount. Excess losses stay in a memorandum and offset later profits first. FA-13's consolidation adjusts the cost method to the equity method."
+    },
+    {
+      "shot": "32-fa12-equity-method-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 FA-13 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. Share of net assets 8000000.00, goodwill 1000000.00, opening non-controlling interest (NCI) 2000000.00. The parent's books use the cost method (400000.00 dividend income); the worksheet first moves to the equity method: 1200000.00 investment income, less the 400000.00 dividend, gives 9800000.00. Eliminating it against ending equity of 11000000.00 leaves NCI 2200000.00 and NCI income 300000.00; investment income offsets the distributions. The intra-group sale is eliminated in full; the 120000.00 unrealized profit in inventory is downstream, borne in full by the parent. Consolidated net income 4380000.00, 4080000.00 attributable to the parent.\n\nAccounting principles: control means consolidation. The worksheet turns the cost method into the equity method (as in FA-12), then eliminates it against the subsidiary's equity. NCI is total less the parent's share. Intra-group sales earn the group nothing. Downstream unrealized profit waits until the goods are sold. Multi-entity consolidation is not on this page."
+    },
+    {
+      "shot": "33-fa13-consolidation-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 FA-14 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. The lease liability is the 5 unpaid payments discounted to commencement at the period rate: 432947.67. The right-of-use asset is the full cost of the right: the liability plus 0.00 paid at commencement and 10000.00 of direct costs, 442947.67. Period 1 carries 21647.38 of interest; payments settle interest, then principal; as the balance shrinks interest broadly falls (rounding may lift a period by 0.01), to 4761.90 in the last; total interest is 67052.33.\n\nAccounting principles: leases go on the balance sheet as a right-of-use asset and a lease liability. Present value and the effective interest method: the liability is the present value of the unpaid payments; before rounding, interest is the opening balance times the period rate. Each balance is the rounded present value of the payments left and interest follows from the change, within a cent of that product, so rounding never builds up and the last period needs no plug. Short-term and low-value exemptions and depreciation are not covered here."
+    },
+    {
+      "shot": "34-fa14-lease-liability-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 cost posting answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. This cost transfer journal for 2026-12 sums 3 jobs in 6 lines, 3 of them debits. Direct materials of 80000.00, direct labour of 41000.00 and applied overhead of 61500.00 go by job status: 42000.00 to work in process, 40500.00 to finished goods and 100000.00 to cost of goods sold before adjustment. Actual overhead of 63500.00 is above the amount applied: the under-applied 2000.00 is debited to cost of goods sold as well, adjusted to 102000.00.\n\nAccounting principles: job order costing gathers costs by job in the cost subledger, and one journal at period end carries them to the general ledger: debit work in process, finished goods and cost of goods sold; credit raw materials, wages payable and overhead. Overhead reaches the jobs at the predetermined rate, and the simple method closes the whole difference between actual and applied overhead to cost of goods sold. The debits equal the credits; a reversal posts a journal on the opposite sides and leaves the original unchanged."
+    },
+    {
+      "shot": "35-costing-preview-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 cost posting run answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. This posting has been reversed: an opposite journal offsets it, returning costs to their accounts; do not reverse again. This cost transfer journal for 2026-12 sums 3 jobs in 6 lines, 3 of them debits. Direct materials of 80000.00, direct labour of 41000.00 and applied overhead of 61500.00 go by job status: 42000.00 to work in process, 40500.00 to finished goods and 100000.00 to cost of goods sold before adjustment. Actual overhead of 63500.00 is above the amount applied: the under-applied 2000.00 is debited to cost of goods sold as well, adjusted to 102000.00.\n\nAccounting principles: job order costing gathers costs by job in the cost subledger, and one journal at period end carries them to the general ledger: debit work in process, finished goods and cost of goods sold; credit raw materials, wages payable and overhead. Overhead reaches the jobs at the predetermined rate, and the simple method closes the whole difference between actual and applied overhead to cost of goods sold. The debits equal the credits."
+    },
+    {
+      "shot": "36-costing-post-reverse-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 FA-15 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. Initial amount: price 995000.00 plus costs 5000.00 = 1000000.00; transaction costs are part of the investment's cost. Less face value 1250000.00, -250000.00 is the interest adjustment (a discount). Bought at a discount, the effective rate 9.9953 % is above the coupon rate 4.72 %: income exceeds the coupon and the excess amortises the adjustment. Interest income: period 1 99953.19, period 5 118949.35; amortised cost ends at face value 1250000.00; total 545000.00.\n\nAccounting principles: amortised cost starts at the initial amount; each period adds interest income and deducts the coupon received. Effective interest method: the rate discounts future cash flows to exactly the initial amount; a discount is amortised by debiting the adjustment, a premium by crediting it. Textbooks round the rate (say 10 %) and plug the last period; here the rate is exact and each balance is the present value of what remains, rounded to the cent: no plug. Classification, impairment, fair value measurement and posting are not covered here."
+    },
+    {
+      "shot": "37-fa15-debt-investment-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 FA-16 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. Interest income is the same as at amortised cost: 9.9953 % of opening amortised cost, 312548.91 over periods 1 to 3. Each period end, accumulated OCI is fair value minus amortised cost and the change goes to OCI, not profit; at disposal the bond is first revalued to the price 1150000.00, a change of 450.86, accumulated 14451.09. Then the accumulated 14451.09 moves from OCI to investment income; the total gain 14451.09 is the price 1150000.00 less amortised cost 1135548.91.\n\nAccounting principles: FVOCI debt differs from amortised cost by one layer of fair value: interest follows the effective interest method; fair value less amortised cost sits in OCI. Accumulated method: first take fair value minus amortised cost; each change is the difference; on sale, revalue to the price, then reclassify the total to investment income. Impairment and equity instruments (FIN-3, FIN-4) are not on this page, and nothing is posted."
+    },
+    {
+      "shot": "38-fa16-fvoci-debt-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 FA-17 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. Transaction costs of 2000.00: FVTPL expenses them in investment income; FVOCI equity adds them to cost, 502000.00. Fair value changed: FVTPL books 15000.00 in profit or loss, FVOCI equity 13000.00 in OCI. Dividends of 12000.00 are investment income in both columns. FVTPL's disposal gain 45000.00 is investment income, profit or loss 70000.00 in total; FVOCI equity's profit or loss is 12000.00, dividends only; the difference is 58000.00. That difference is FVOCI's net in retained earnings: 58000.00 = 45000.00 + 13000.00, the disposal difference 45000.00 plus OCI transferred 13000.00, never profit or loss.\n\nAccounting principles: FVOCI equity is an irrevocable designation at initial recognition; equity instruments are not impaired; unlike FIN-2's debt instruments, whose accumulated amount is reclassified to investment income, an equity instrument's goes to retained earnings. Retained earnings are not split into reserves (a teaching simplification), and nothing is posted."
+    },
+    {
+      "shot": "39-fa17-fair-value-investment-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 FA-18 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. Stage 1 provides for 12-month expected credit losses, stages 2 and 3 for lifetime losses. At the end of period 1 the stage is 1 and expected losses are 8000.00. Stage 3 was assessed at the end of period 3, so period 4 earns interest on amortised cost 935548.91: 93511.09. The 19990.65 not recognised goes to the allowance, so this period charges only 10009.35: 200000.00 + 19990.65 + 10009.35 = 230000.00. Totals: interest income 406060.00, credit impairment losses 210009.35, closing loss allowance 230000.00.\n\nAccounting principles: for the same allowance change, switching the interest basis only moves amounts between interest income and impairment losses, not profit or loss; a stage change that alters the measurement period changes both. E₀ = 0 simplifies the sample: 12-month losses are due at initial recognition. Purchased or originated credit-impaired assets are not on this page; nothing is posted."
+    },
+    {
+      "shot": "40-fa18-expected-credit-loss-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 FA-19 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. Liability component 87011.57: coupons and face discounted at the market rate 5.0000% of a similar bond without the conversion right. Proceeds 100000.00 less it give the equity component 12988.43. The adjustment 12988.43 is a debit. Expense = rounded closing − opening + coupon at the market rate, not the coupon rate, and not the shown opening × rate: period 1 expense 4350.58, coupon 2000.00; the 2350.58 difference amortises the adjustment. Converted at the end of period 2 at carrying amount 91830.26: the face is derecognised, the remaining interest adjustment 8169.74 is credited, the equity 12988.43 goes too; share capital 10000.00, the rest 94818.69 to capital reserve. Interest to conversion: 8818.69.\n\nAccounting principles: the liability component comes first; the rest is equity. Interest expense is at the effective rate, not the coupon rate. On conversion the right is exercised, so the equity goes with the liability into share capital and capital reserve. No issue costs; nothing is posted. An ordinary bond payable is the zero-equity case, the mirror of FA-15."
+    },
+    {
+      "shot": "41-fa19-bond-payable-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 FA-20 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. Depreciable amount 96000.00 (cost less residual value). Year 1: straight line 19200.00, double declining 40000.00, sum of the years' digits 32000.00. Double declining is selected: early years charge the opening carrying amount × 2 / life without deducting the residual value. From year 4 the remaining at most two years share the opening amount less the residual value evenly. Year 5, the last, is 8800.00. Year 1 entry: debit administrative expenses 40000.00, credit accumulated depreciation 40000.00.\n\nAccounting principles: all three methods depreciate cost less residual value; only the split by year differs. Straight line rounds the running total; the sum of the years' digits weighs the remaining years, but rounded shown amounts need not fall; double declining ignores the residual value at first, may reach it and then charge 0, and splits the rest over at most two final years; if some remains at the switch, those years can jump. Nothing is posted."
+    },
+    {
+      "shot": "42-fa20-depreciation-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 GL-COST-02 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. This process costing journal for 2026-12 uses the FIFO method in 4 lines. Materials 26000.00, conversion 23000.00 and opening work in process 5480.00 total 54480.00; the completed 43680.00 is debited to finished goods and the period's costs are credited. Work in process is carried at 10800.00, above the opening 5480.00, so the increase is debited to it.\n\nAccounting principles: process costing gathers costs by production step, splits the total between completed units and ending work in process by equivalent units, and one journal at period end carries them to the general ledger: debit finished goods; credit raw materials and conversion cost; debit or credit work in process with its change. The debits equal the credits; a reversal posts a journal on the opposite sides and leaves the original unchanged."
+    },
+    {
+      "shot": "43-costing-process-gl-check-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 GL-COST-03 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. This activity-based costing journal for 2026-12 has 4 lines: work in process is debited with 100000.00 and each of 3 activity cost pools are credited with its own cost, so debits equal credits. The products' shown allocations sum to 100000.00, equal to the amount posted.\n\nAccounting principles: activity-based costing gathers overhead in activity cost pools and assigns it to products by cost driver. One journal at period end carries the pools' costs to work in process: debit work in process; credit each activity cost pool. The general ledger has no product dimension, so the products' allocations appear only in the summary. The debits equal the credits; a reversal posts a journal on the opposite sides and leaves the original unchanged."
+    },
+    {
+      "shot": "44-costing-activity-gl-check-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "en-green-1440 MA-15 GL-COST-05 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. This cost transfer journal for 2026-12 sums 3 jobs in 6 lines, 3 of them debits. Direct materials of 80000.00, direct labour of 41000.00 and applied overhead of 61500.00 go by job status: 42000.00 to work in process, 40500.00 to finished goods and 100000.00 to cost of goods sold before adjustment. Actual overhead of 63500.00 is above the amount applied: the under-applied 2000.00 is debited to cost of goods sold as well, adjusted to 102000.00.\n\nAccounting principles: job order costing gathers costs by job in the cost subledger, and one journal at period end carries them to the general ledger: debit work in process, finished goods and cost of goods sold; credit raw materials, wages payable and overhead. Overhead reaches the jobs at the predetermined rate, and the simple method closes the whole difference between actual and applied overhead to cost of goods sold. The debits equal the credits; a reversal posts a journal on the opposite sides and leaves the original unchanged."
+    },
+    {
+      "shot": "45-costing-job-gl-check-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "46-settlement-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with this settlement preview's numbers filled in, not a real analysis. This receipt settles 101.70 CNY for 101.70 in cash.\n\nAccounting principles: a cash discount is the reward for paying early; it lowers the cash paid or received while the open item is still settled at its gross amount. A foreign-currency open item is booked at its original rate and settled at the settlement rate, so the gap is realized as an exchange gain or loss when it is settled."
+    },
+    {
+      "shot": "46-settlement-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "47-adjustment-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with this adjustment preview's numbers filled in, not a real analysis. This credit adjusts 226.00 CNY. Line 1 is 200.00 net plus 26.00 tax; the credit opens with 226.00.\n\nAccounting principles: an open item records an amount still to be paid or received. An advance waits as an open item, a credit opens its own item that lowers the original invoice once applied, applying offsets two items at once, and a cancel or reversal closes or restores a balance. A foreign-currency item is booked at its rate and realizes an exchange gain or loss on the gap to the day's rate when it is settled."
+    },
+    {
+      "shot": "47-adjustment-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    },
+    {
+      "step": "48-ledger-interpret-en-green-1440 answer",
+      "answer": "Demo interpretation: a demo template with these numbers filled in, not a real analysis. Account 4000 服务收入 / Service revenue, Dec 2026 (unadjusted), in CNY: opening balance 0.00, closing balance -3090.00. Debits total 0.00 and credits 3090.00 over 4 rows. Excerpt: Dec 10 Dr 0.00, Cr 1000.00, balance -1000.00; Dec 10 Dr 0.00, Cr 1000.00, balance -2000.00; Dec 10 Dr 0.00, Cr 90.00, balance -2090.00. The excerpt is just the first 3 rows; it says nothing about the other rows of the month.\n\nAccounting principles: a ledger account lists one account's debits and credits by date. This page signs each balance the same way, opening + debits − credits, whatever the account's normal side, so a negative balance is a credit balance (usual for revenue, liability and equity accounts)."
+    },
+    {
+      "shot": "48-ledger-interpret-en-green-1440.png",
+      "state": {
+        "width": 1440,
+        "prefs": {
+          "language": "en",
+          "theme": "green",
+          "teaching": true
+        }
+      },
+      "badgeVisible": true
+    }
+  ]
+}
