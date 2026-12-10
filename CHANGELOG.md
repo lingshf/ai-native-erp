@@ -6,17 +6,17 @@
 
 ## [Unreleased]
 
-## [0.38.0] - 待定
+## [0.38.0] - 2026-12-10
 
-> **状态：发布候选（RC），未打 tag、未发布。** 日期、tag 对象与 Demo 结论在日期 PR 与发布后补上。
+> **状态：日期已定，等待 tag 授权；未打 tag、未发布。** tag 目标按 D1022 ③ 情形乙定为窗口 SHA `85f65251fadde880b97b8ef900d86a44da908bb9`（#866 的 squash 提交，正式 Demo 窗口的 app 树）。依据：`git diff --name-only 85f65251fadde880b97b8ef900d86a44da908bb9 ddff1e6cfa7c87cdaaa465cc631ce442a7d308f7 -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"` 输出 57 个产品文件（`--shortstat`：57 files changed, +3524/−350），不为空，因此不能打在日期 PR 的 squash 上。这些差异来自窗口之后合并的 AI-29（[#865](https://github.com/lingshf/ai-native-erp/pull/865)，`25c95a56`）与 AI-30（[#862](https://github.com/lingshf/ai-native-erp/pull/862)，`ade9abfd`），**二者不属于 v0.38.0**。`85f65251` 与 `21ea692d`（本版最后一个产品提交）之间的同一命令输出为空，迁移与依赖清单（`packages/infra/migrations`、`package.json`、`package-lock.json`）相对 v0.37.0 无变化。Demo 已跑：窗口 SHA `85f65251`，`failed=none`、112 张，见 [实跑记录](docs/demo/v0.38.0/run-through.md)（证据 PR [#867](https://github.com/lingshf/ai-native-erp/pull/867)，合并提交 `ddff1e6cfa7c87cdaaa465cc631ce442a7d308f7`，不在 tag 树内）。tag 对象与发布日期在发布后的 PR 补上。
 >
 > **版本号**：minor（0.37.0 → 0.38.0）：Sprint S56–S57 的产品项：两个新计算器（MA-16 变动成本法与完全成本法、FA-21 收入确认五步法）、FA-20 折旧页加入工作量法，以及会计事件、汇率、科目三处新的 ✦ AI 解读（AI-26、AI-28、AI-27）。
 >
-> **范围**：自 v0.37.0 的 tag 目标 `737306ed10d2db35c38a975eecec1a3a6300edac` 起，到 `21ea692db5ea9a08ef36bd5c51c42e05c5280b71`（均为 main 的 first-parent 祖先）。`git log --first-parent --oneline 737306ed10d2db35c38a975eecec1a3a6300edac..21ea692db5ea9a08ef36bd5c51c42e05c5280b71` 共 17 个提交：产品 7 个（#842–#844、#850–#853；其中 #850 只加共用面板回调，没有用户可见变化），文档、Demo 脚本与流程 10 个（#840、#841、#845–#847、#849、#854–#857；#849 只改 Demo 窗口脚本的默认等待）。
+> **范围**：自 v0.37.0 的 tag 目标 `737306ed10d2db35c38a975eecec1a3a6300edac` 起，到 tag 目标 `85f65251fadde880b97b8ef900d86a44da908bb9`（均为 main 的 first-parent 祖先；产品终点是 AI-27 的 `21ea692d`）。`git log --first-parent --oneline 737306ed10d2db35c38a975eecec1a3a6300edac..85f65251fadde880b97b8ef900d86a44da908bb9` 共 23 个提交：产品 7 个（#842–#844、#850–#853；其中 #850 只加共用面板回调，没有用户可见变化），文档、Demo 脚本与流程 16 个（#840、#841、#845–#847、#849、#854–#861、#863、#866；#849 只改 Demo 窗口脚本的默认等待）。
 >
-> **迁移与依赖**：**没有数据库迁移**（`git diff --name-only 737306ed10d2db35c38a975eecec1a3a6300edac 21ea692db5ea9a08ef36bd5c51c42e05c5280b71 -- packages/infra/migrations` 输出为空）。**没有依赖变化**：`packages/core/package.json` 只增加 4 个 `exports` 子路径（见“破坏性变化”）。
+> **迁移与依赖**：**没有数据库迁移**（`git diff --name-only 737306ed10d2db35c38a975eecec1a3a6300edac 85f65251fadde880b97b8ef900d86a44da908bb9 -- packages/infra/migrations` 输出为空）。**没有依赖变化**：`packages/core/package.json` 只增加 4 个 `exports` 子路径（见“破坏性变化”）。
 >
-> **版本差异（D483）**：`git diff --shortstat 737306ed10d2db35c38a975eecec1a3a6300edac 21ea692db5ea9a08ef36bd5c51c42e05c5280b71 -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`：产品与脚本文件 181 files changed, +12855/−395（含测试与 Demo 脚本）；`21ea692d` 之后到 RC 基线 `276acc8cf046a56526113ebff1ee4698c7e4e3ad` 只有文档提交，上述排除命令对它们的输出为空；tag 目标由日期 PR 后按 D1022③ 判定。
+> **版本差异（D483）**：`git diff --shortstat 737306ed10d2db35c38a975eecec1a3a6300edac 85f65251fadde880b97b8ef900d86a44da908bb9 -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`：产品与脚本文件 181 files changed, +12855/−395（含测试与 Demo 脚本）；`21ea692d` 之后到窗口 SHA `85f65251` 只有文档与 Demo 脚本提交，上述排除命令的输出为空（已核对）。
 
 ### Added（用户可见）
 
