@@ -57,3 +57,4 @@ export type { VariableCostingContext } from "./variable-costing.ts";
 export type { RevenueRecognitionContext } from "./revenue-recognition.ts";
 export type { LedgerAccountContext, LedgerAccountScope } from "./ledger-account.ts";
 export type { BusinessEventContext } from "./business-event.ts";
+export type { FxRateContext, FxRateScope } from "./fx-rate.ts";

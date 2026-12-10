@@ -12,6 +12,7 @@ const words = { zh: "AI 解读", en: "AI interpret" } as const;
  * `onPanel` (D1106) reports the panel's open, pending, answered and error state to the page.
  * `ariaLabel` names a row's ✦; a non-empty `blocked` (D1110) is the reason it cannot open now: the
  * button stays focusable with `aria-disabled` and that title, and clicks do nothing.
+ * `onToggle` (D1115) hears each click's new open state at once, before the panel has loaded.
  */
 export function InterpretButton({
   target,
@@ -21,6 +22,7 @@ export function InterpretButton({
   onPanel,
   ariaLabel,
   blocked,
+  onToggle,
 }: {
   target: InterpretTarget;
   teaching: boolean;
@@ -29,6 +31,7 @@ export function InterpretButton({
   onPanel?: OnPanel;
   ariaLabel?: string;
   blocked?: string;
+  onToggle?: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -42,7 +45,11 @@ export function InterpretButton({
         aria-label={ariaLabel}
         aria-disabled={blocked ? true : undefined}
         title={blocked || undefined}
-        onClick={() => blocked || setOpen(!open)}
+        onClick={() => {
+          if (blocked) return;
+          setOpen(!open);
+          onToggle?.(!open);
+        }}
       >
         ✦ {label ?? words[language]}
       </button>

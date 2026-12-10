@@ -196,6 +196,15 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   }),
   // AI-26 (D1092): one stored business event; the scope checks the id is a UUID v4.
   z.strictObject({ kind: z.literal("businessEvent"), eventId: z.string().max(36) }),
+  // AI-28 (D1105): one rate version row; contracts/ai-interpret-request.ts holds the rules.
+  z.strictObject({
+    kind: z.literal("fxRate"),
+    type: z.enum(["spot", "closing"]),
+    currency: z.string().max(3),
+    validFrom: z.string().max(10),
+    version: z.number(),
+    correctedByShown: z.number().nullable(),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,
