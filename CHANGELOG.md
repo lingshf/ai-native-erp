@@ -6,9 +6,9 @@
 
 ## [Unreleased]
 
-## [0.37.0] - 待定（发布日期在日期 PR 填写）
+## [0.37.0] - 2026-12-09
 
-> **状态：发布候选（RC），尚未打 tag、尚未发布。** Demo 未跑；窗口 SHA 暂定为 main 的 `7cf6eef3512858a9143eb24a92d04ee894139636`（#836 的 squash，TL 2026-12-08 指定范围到此），待 TL 确认并在 Demo 窗口申请中固定。tag 目标按 D1022 ③ 两案确定，待窗口通过、日期 PR 合并并经 TL 授权后选定：窗口 SHA 与日期 PR 的 squash 之间无产品差异（`git diff --name-only` 排除 docs、CHANGELOG、design md 后为空）则取日期 PR 的 squash 提交；有产品差异则取窗口 SHA（情形乙）。此后 main 上的产品提交不属于本版。
+> **状态：已发布（2026-12-09）。** annotated tag `v0.37.0`（tag 对象 `ff1d3a87f0c98975ff87c7da2845b39bc2a2d1df`）→ `737306ed10d2db35c38a975eecec1a3a6300edac`（RC 提交，D1100）。该提交相对窗口 SHA `7cf6eef3512858a9143eb24a92d04ee894139636` 只有 docs/CHANGELOG 变化（`git diff --stat 7cf6eef3 737306ed`：13 files changed, +823/−15；排除 docs、CHANGELOG、design md 后产品文件为空）。此后 main 上的提交不属于本版。Demo 窗口通过（`failed=none`、98 张），见 [实跑记录](docs/demo/v0.37.0/run-through.md)。
 >
 > **版本号**：minor（0.36.0 → 0.37.0）：Sprint S50–S55 的产品项：六个金融工具 / 折旧教学计算器（FA-15..FA-20，FAMA-33..38）、成本结转过账扩到分步法与作业成本法（GL-COST-02、GL-COST-03）、成本过账预览的总账核对（GL-COST-04、GL-COST-05）、成本运行、付款核销、贸易调整与明细账四处新的 ✦ AI 解读（AI-22..AI-25）。
 >
@@ -52,7 +52,7 @@
 
 ### 已知限制
 
-- **Demo**：RC 阶段未跑；记录将在 `docs/demo/v0.37.0/run-through.md`，由证据 PR 补入。
+- **Demo**：正式窗口 4 通过（`failed=none`，98 张），记录见 `docs/demo/v0.37.0/run-through.md`（证据 PR #855）。
 - **成本过账的“总账核对”只是提示**：不阻止过账、不改变指纹与运行记录；只读本期调整后的科目余额。
 - **FA-15..FA-20 都是单页计算器**：不读账簿、不生成凭证，没有账套级数据；多法人与多资产合并不在范围。
 - **✦ 解读都是只读的**：演示 AI 的回答是脚本输出，不是模型。AI-23 / AI-24 在预览所依据的数据变了时返回 409，需重新预览；AI-25 按页面快照重读，之后新记分录不触发 409（科目被修改或水位超过当前最新时才返回 409），AI-22 读已记载的运行，之后关账或停用科目不影响。
@@ -1707,7 +1707,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.36.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.37.0...HEAD
+[0.37.0]: https://github.com/lingshf/ai-native-erp/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/lingshf/ai-native-erp/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/lingshf/ai-native-erp/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/lingshf/ai-native-erp/compare/v0.33.0...v0.34.0
