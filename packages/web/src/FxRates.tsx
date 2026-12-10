@@ -52,7 +52,7 @@ export function FxRates({ preferences }: { preferences: Preferences }) {
       </TeachingTip>
       {pages.isPending && <p role="status">{t("master.loading")}</p>}
       {pages.isError && <Failure t={t} onRetry={() => void pages.refetch()} />}
-      {company && <FxWorkspace key={company.code} company={company} t={t} />}
+      {company && <FxWorkspace key={company.code} company={company} t={t} settings={preferences} />}
     </section>
   );
 }

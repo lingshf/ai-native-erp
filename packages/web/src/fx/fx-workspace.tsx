@@ -9,6 +9,7 @@ import { filterAddress, malformed, type RateFilter, readFilter } from "./fx-addr
 import { forgetCompany, rememberCurrency } from "./fx-api.ts";
 import { useLive } from "./fx-parts.tsx";
 import { CurrencySection } from "./currency-section.tsx";
+import type { InterpretSettings } from "./rate-interpret.tsx";
 import { RateSection } from "./rate-section.tsx";
 import { type Check, defaultOf, useAddressCheck, useCurrencies } from "./use-currencies.ts";
 
@@ -25,7 +26,15 @@ function optionsOf(rows: readonly FxCurrencyDto[], accounting: string, selected:
 }
 
 /** One company's register and rates; keyed by company, so a switch starts afresh (§11). */
-export function FxWorkspace({ company, t }: { company: CompanyDto; t: FxText }) {
+export function FxWorkspace({
+  company,
+  t,
+  settings,
+}: {
+  company: CompanyDto;
+  t: FxText;
+  settings: InterpretSettings;
+}) {
   const [params, setParams] = useSearchParams();
   const client = useQueryClient();
   const { code, currency: accounting } = company;
@@ -106,6 +115,7 @@ export function FxWorkspace({ company, t }: { company: CompanyDto; t: FxText }) 
           currencies={currencies}
           onFilter={choose}
           onSaved={(row) => setNotice(t("fx.saved", { date: row.validFrom, n: row.version }))}
+          settings={settings}
         />
       </section>
     </>

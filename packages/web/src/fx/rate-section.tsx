@@ -1,7 +1,9 @@
 import type { FxRateDto } from "@erp/core/contracts/fx";
 import type { FxText } from "../ui/fx-labels.ts";
 import type { RateFilter } from "./fx-address.ts";
+import { ratePagesKey } from "./fx-api.ts";
 import { Failure } from "./fx-parts.tsx";
+import type { InterpretSettings } from "./rate-interpret.tsx";
 import { RateEntry } from "./rate-entry.tsx";
 import { RateFilterBar } from "./rate-filter.tsx";
 import { RateVersions } from "./rate-versions.tsx";
@@ -15,10 +17,11 @@ type SelectedProps = {
   company: string;
   filter: RateFilter & { currency: string };
   onSaved: (row: FxRateDto) => void;
+  settings: InterpretSettings;
 };
 
 /** Entry and versions of the chosen currency; nothing is requested before one is chosen. */
-function SelectedRates({ t, company, filter, onSaved }: SelectedProps) {
+function SelectedRates({ t, company, filter, onSaved, settings }: SelectedProps) {
   const rates = useRates(company, filter);
   const type = t(`fx.rateType.${filter.type}`);
   return (
@@ -38,6 +41,9 @@ function SelectedRates({ t, company, filter, onSaved }: SelectedProps) {
         t={t}
         rates={rates}
         empty={t("fx.noRates", { currency: filter.currency, type })}
+        company={company}
+        list={ratePagesKey(company, filter).join("|")}
+        settings={settings}
       />
     </>
   );
@@ -85,6 +91,7 @@ export function RateSection({ t, check, retryCheck, selected, ...props }: Sectio
           company={props.company}
           filter={{ ...filter, currency: selected }}
           onSaved={props.onSaved}
+          settings={props.settings}
         />
       )}
     </>
