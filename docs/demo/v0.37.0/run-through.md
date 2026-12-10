@@ -36,7 +36,7 @@ D1107（窗口 1）、D1108（修复 #849）、D1111（重开，窗口 2）、D1
 | browser-dry | 0 | 19:27:51 | `4bab9f1b7eadd3b935982581741f90e6f569777320b73cdbbbdc543057e30f6d` |
 | slot-run | 0 | 19:37:00 | `292999376b6dc575fc8c922ab1b9feea74db475f86c5cb351d1e3184775aeaf2` |
 | snapshot-outer | 0 | — | `cffba3bbbf12a14851818c159dfc8b2e67b0b3177f067978912aebcacc0b4db2` |
-| snapshot loop | 0（rows=103） | 03:19:25Z–03:37:01Z | 输出 TSV `17b0e582980e1034e568d1be0e23d551d44cabe8c0493440027bd39583249444`；`.exit` `56fb2c71dc9aa40fe24ed61b6f6e43621dffc8e0f75802d46f013a9125c2d156` |
+| snapshot loop | 0（rows=103） | 03:19:25Z–03:37:01Z | 输出 TSV（共 103 行，未入库，见 §7）SHA-256 `17b0e582980e1034e568d1be0e23d551d44cabe8c0493440027bd39583249444`；回执 `logs/snapshot-loop.exit.txt`（原 `snapshot.tsv.exit`，1 行，160 字节）SHA-256 `56fb2c71dc9aa40fe24ed61b6f6e43621dffc8e0f75802d46f013a9125c2d156` |
 
 slot-run 摘要：`demo-v0.37.0 exit=0 counted-after=0`，`runner done head=7cf6eef3 status=[]`；起止 head 均为 `7cf6eef3512858a9143eb24a92d04ee894139636`。runner 输出：`capture done shots=98`、`capture exit 0`、账套回执 8 个文件、账套已删除、端口 4391 已释放。窗口后无 node 进程，4391/4173 无监听。
 
