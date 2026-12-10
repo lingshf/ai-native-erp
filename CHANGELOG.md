@@ -6,9 +6,20 @@
 
 ## [Unreleased]
 
+以下三项在 v0.38.0 的窗口之后合并，不属于 v0.38.0。
+
+### Added（用户可见）
+
+- **辅助生产费用分配（MA-17，FAMA-42，D1120，[#864](https://github.com/lingshf/ai-native-erp/pull/864)）**：新页面 `#/management/support-allocation`（“管理会计”组），直接分配法、顺序分配法、交互分配法三种结果并排；新教材样例 MA-17（样例总数 37 → 38）；✦ 范围 `supportAllocation`。
+- **维度页每行 ✦ 解读（AI-29，[#865](https://github.com/lingshf/ai-native-erp/pull/865)）**：维度、维度值、科目结构、平衡规则四个页签的每一行多一个 ✦ 解读按钮。
+
+### Changed
+
+- **业务事件、变动成本、折旧三页 ✦ 改用 `onPanel` / `onToggle`（AI-30，[#862](https://github.com/lingshf/ai-native-erp/pull/862)）**：无用户可见变化。
+
 ## [0.38.0] - 2026-12-10
 
-> **状态：日期已定，等待 tag 授权；未打 tag、未发布。** tag 目标按 D1022 ③ 情形乙定为窗口 SHA `85f65251fadde880b97b8ef900d86a44da908bb9`（#866 的 squash 提交，正式 Demo 窗口的 app 树）。依据：`git diff --name-only 85f65251fadde880b97b8ef900d86a44da908bb9 ddff1e6cfa7c87cdaaa465cc631ce442a7d308f7 -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"` 输出 57 个产品文件（`--shortstat`：57 files changed, +3524/−350），不为空，因此不能打在日期 PR 的 squash 上。这些差异来自窗口之后合并的 AI-29（[#865](https://github.com/lingshf/ai-native-erp/pull/865)，`25c95a56`）与 AI-30（[#862](https://github.com/lingshf/ai-native-erp/pull/862)，`ade9abfd`），**二者不属于 v0.38.0**。`85f65251` 与 `21ea692d`（本版最后一个产品提交）之间的同一命令输出为空，相对 v0.37.0，`packages/infra/migrations`、根与各包的依赖声明和锁文件（`package-lock.json`）不变；`packages/core/package.json` 只新增 4 个 `exports` 子路径（见“破坏性变化”）。Demo 已跑：窗口 SHA `85f65251`，`failed=none`、112 张，见 [实跑记录](docs/demo/v0.38.0/run-through.md)（证据 PR [#867](https://github.com/lingshf/ai-native-erp/pull/867)，合并提交 `ddff1e6cfa7c87cdaaa465cc631ce442a7d308f7`，不在 tag 树内）。tag 对象与发布日期在发布后的 PR 补上。
+> **状态：已发布（2026-12-10）。** annotated tag `v0.38.0`（tag 对象 `505e4237639044feae9b49a0b4fd148d60baea14`）→ `85f65251fadde880b97b8ef900d86a44da908bb9`（D1022 ③ 情形乙），[GitHub Release](https://github.com/lingshf/ai-native-erp/releases/tag/v0.38.0)。校验（D1036 ③）：`gh api repos/lingshf/ai-native-erp/git/refs/tags/v0.38.0 --jq .object` 输出 `{"sha":"505e4237639044feae9b49a0b4fd148d60baea14","type":"tag"}`，`git/tags/505e4237639044feae9b49a0b4fd148d60baea14 --jq .object.sha` 输出 `85f65251fadde880b97b8ef900d86a44da908bb9`。tag 目标按 D1022 ③ 情形乙定为窗口 SHA `85f65251fadde880b97b8ef900d86a44da908bb9`（#866 的 squash 提交，正式 Demo 窗口的 app 树）。依据：`git diff --name-only 85f65251fadde880b97b8ef900d86a44da908bb9 be450120529b278d320b87862bf87fdd753dada5 -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"` 输出 111 个产品文件（`--shortstat`：111 files changed, +6965/−368），不为空，因此不能打在日期 PR 的 squash `be450120` 上。这些差异来自窗口之后合并的 AI-29（[#865](https://github.com/lingshf/ai-native-erp/pull/865)）、AI-30（[#862](https://github.com/lingshf/ai-native-erp/pull/862)）与 FAMA-42 / MA-17（[#864](https://github.com/lingshf/ai-native-erp/pull/864)），**均不属于 v0.38.0**，见 Unreleased。`85f65251` 与 `21ea692d`（本版最后一个产品提交）之间的同一命令输出为空，相对 v0.37.0，`packages/infra/migrations`、根与各包的依赖声明和锁文件（`package-lock.json`）不变；`packages/core/package.json` 只新增 4 个 `exports` 子路径（见“破坏性变化”）。Demo 已跑：窗口 SHA `85f65251`，`failed=none`、112 张，见 [实跑记录](docs/demo/v0.38.0/run-through.md)（证据 PR [#867](https://github.com/lingshf/ai-native-erp/pull/867)，合并提交 `ddff1e6cfa7c87cdaaa465cc631ce442a7d308f7`，不在 tag 树内）。
 >
 > **版本号**：minor（0.37.0 → 0.38.0）：Sprint S56–S57 的产品项：两个新计算器（MA-16 变动成本法与完全成本法、FA-21 收入确认五步法）、FA-20 折旧页加入工作量法，以及会计事件、汇率、科目三处新的 ✦ AI 解读（AI-26、AI-28、AI-27）。
 >
@@ -1756,7 +1767,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.37.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.38.0...HEAD
+[0.38.0]: https://github.com/lingshf/ai-native-erp/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/lingshf/ai-native-erp/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/lingshf/ai-native-erp/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/lingshf/ai-native-erp/compare/v0.34.0...v0.35.0

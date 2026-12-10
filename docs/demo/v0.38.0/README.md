@@ -1,6 +1,6 @@
 # v0.38.0 Demo 计划（正式窗口已通过）
 
-> **状态：正式 Demo 窗口已通过（`failed=none`，app 树 `85f65251`，端口 4391，112 张）。** 证据见 [run-through.md](run-through.md)、[shots/](shots/)、[logs/](logs/)、[evidence-sha256.txt](evidence-sha256.txt)。日期 PR 已按 D1022③ 做完整树比较：非空（情形乙），tag 目标为窗口 SHA `85f65251`，tag 与 Release 待 TL 授权。以下为门 2 预演记录：预演（rehearsal3，端口 4391，app 树与 tool 树均为 main `30771b3a`，取包 run 48570113976，开跑前 `gate-snapshot` counted=0）实拍 112 张、capture exit 0、账套已清理。预演暴露两处脚本与真实页面不符，均已修复且未放宽断言：①`L` 表里新增的 `view`（“查看”）覆盖了旧 `view`（“报表”），场景 04 找不到下拉，改名 `eventView`；②场景 49 以整段结果区为锚点，高 1116 px 超出视口，改锚 `.variable-costing-summary`。capture 文件 blob `1edfe67ca5b5a17e8cbd3b8683e2d02deb3c1965`（与预演所用工具树副本一致）。预演前的 rehearsal1、2 分别在场景 04、49 失败（原因即上述两处）。正式窗口已按 D480 获批并完成，见 run-through.md。
+> **状态：正式 Demo 窗口已通过（`failed=none`，app 树 `85f65251`，端口 4391，112 张）。** 证据见 [run-through.md](run-through.md)、[shots/](shots/)、[logs/](logs/)、[evidence-sha256.txt](evidence-sha256.txt)。日期 PR 已按 D1022③ 做完整树比较：非空（情形乙），tag 目标为窗口 SHA `85f65251`，tag `v0.38.0` 已打在该窗口 SHA，Release 已发布（2026-12-10）。以下为门 2 预演记录：预演（rehearsal3，端口 4391，app 树与 tool 树均为 main `30771b3a`，取包 run 48570113976，开跑前 `gate-snapshot` counted=0）实拍 112 张、capture exit 0、账套已清理。预演暴露两处脚本与真实页面不符，均已修复且未放宽断言：①`L` 表里新增的 `view`（“查看”）覆盖了旧 `view`（“报表”），场景 04 找不到下拉，改名 `eventView`；②场景 49 以整段结果区为锚点，高 1116 px 超出视口，改锚 `.variable-costing-summary`。capture 文件 blob `1edfe67ca5b5a17e8cbd3b8683e2d02deb3c1965`（与预演所用工具树副本一致）。预演前的 rehearsal1、2 分别在场景 04、49 失败（原因即上述两处）。正式窗口已按 D480 获批并完成，见 run-through.md。
 
 ## 规则
 
