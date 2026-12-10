@@ -159,13 +159,16 @@ export function checkedAccount(input: AccountInput): AccountInput {
     ...(cashFlowClass == null ? {} : { cashFlowClass }),
   };
 }
+/** A category's default normal side: ASSET and EXPENSE are DEBIT, the rest CREDIT. */
+export function defaultNormalSide(category: AccountCategory): AccountInput["normalSide"] {
+  return ["ASSET", "EXPENSE"].includes(category) ? "DEBIT" : "CREDIT";
+}
 export function assertAccountRelationships(
   input: AccountInput,
   parent: Account | null,
   children: readonly Account[],
 ): void {
-  const normal = (category: AccountCategory) =>
-    ["ASSET", "EXPENSE"].includes(category) ? "DEBIT" : "CREDIT";
+  const normal = defaultNormalSide;
   if (
     input.contraOf !== null &&
     (!parent ||

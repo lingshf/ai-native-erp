@@ -13,6 +13,7 @@ import { tradeActionInstructions } from "./ai-interpret-scopes/trade-action.ts";
 import { ledgerAccountInstructions } from "./ai-interpret-scopes/ledger-account.ts";
 import { businessEventInstructions } from "./ai-interpret-scopes/business-event.ts";
 import { fxRateInstructions } from "./ai-interpret-scopes/fx-rate.ts";
+import { chartAccountInstructions } from "./ai-interpret-scopes/chart-account.ts";
 
 // SPLIT-S44 (D977): each scope's fixed instruction, moved out of ai-interpret.ts.
 
@@ -204,6 +205,7 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
   ledgerAccount: [ledgerAccountInstructions, ...replyRules].join(" "),
   businessEvent: [businessEventInstructions, ...replyRules].join(" "),
   fxRate: [fxRateInstructions, ...replyRules].join(" "),
+  chartAccount: [chartAccountInstructions, ...replyRules].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +

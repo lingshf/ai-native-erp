@@ -120,6 +120,7 @@ const fxRateScopeSchema = z
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
+// AI-27 (D1104) holds `chartAccount` to an account code and the row's positive revision.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -188,6 +189,11 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("revenueRecognition"), input: revenueRecognitionInputSchema }),
   ledgerAccountScopeSchema,
   fxRateScopeSchema,
+  z.strictObject({
+    kind: z.literal("chartAccount"),
+    code: accountCodeSchema,
+    revision: snapshotNumber.min(1),
+  }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),
