@@ -71,6 +71,8 @@ export const textbookSampleSchema = z.strictObject({
     "/management/variable-costing",
     // FAMA-41 (D1103): FA-21's page alone; appended after MA-16.
     "/revenue-recognition",
+    // FAMA-42 (D1120): MA-17's page alone; appended after FA-21.
+    "/management/support-allocation",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),

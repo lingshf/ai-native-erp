@@ -34,6 +34,7 @@ import { tradeActionCommandSchema, tradeActionConfirmSchema } from "./trade-docu
 import { fixedAssetDepreciationInputSchema } from "./fixed-asset-depreciation-schema.ts";
 import { variableCostingInputSchema } from "./variable-costing-schema.ts";
 import { revenueRecognitionInputSchema } from "./revenue-recognition-schema.ts";
+import { supportAllocationInputSchema } from "./support-allocation-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import {
   dimensionCodeSchema,
@@ -139,6 +140,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-38 (D1086) swaps `fixedAssetDepreciation`.
 // FAMA-39 (D1090) swaps `variableCosting`.
 // FAMA-41 (D1103) swaps `revenueRecognition`.
+// FAMA-42 (D1120) swaps `supportAllocation`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -211,6 +213,7 @@ const strictScopes = [
   }),
   z.strictObject({ kind: z.literal("variableCosting"), inputs: variableCostingInputSchema }),
   z.strictObject({ kind: z.literal("revenueRecognition"), input: revenueRecognitionInputSchema }),
+  z.strictObject({ kind: z.literal("supportAllocation"), input: supportAllocationInputSchema }),
   ledgerAccountScopeSchema,
   fxRateScopeSchema,
   z.strictObject({

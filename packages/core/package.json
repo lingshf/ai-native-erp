@@ -77,6 +77,8 @@
     "./contracts/variable-costing-schema": "./src/contracts/variable-costing-schema.ts",
     "./contracts/revenue-recognition": "./src/contracts/revenue-recognition.ts",
     "./contracts/revenue-recognition-schema": "./src/contracts/revenue-recognition-schema.ts",
+    "./contracts/support-allocation": "./src/contracts/support-allocation.ts",
+    "./contracts/support-allocation-schema": "./src/contracts/support-allocation-schema.ts",
     "./contracts/costing-posting": "./src/contracts/costing-posting.ts",
     "./contracts/costing-posting-schema": "./src/contracts/costing-posting-schema.ts",
     "./contracts/insights": "./src/contracts/insights.ts",

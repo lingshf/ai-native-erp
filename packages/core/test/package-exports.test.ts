@@ -80,6 +80,8 @@ const domainContracts = [
   "variable-costing-schema",
   "revenue-recognition",
   "revenue-recognition-schema",
+  "support-allocation",
+  "support-allocation-schema",
   "costing-posting",
   "costing-posting-schema",
   "insights",

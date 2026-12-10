@@ -93,6 +93,7 @@ export type AiInterpretScope =
   | { readonly kind: "fixedAssetDepreciation"; readonly inputs: unknown }
   | { readonly kind: "variableCosting"; readonly inputs: unknown }
   | { readonly kind: "revenueRecognition"; readonly input: unknown }
+  | { readonly kind: "supportAllocation"; readonly input: unknown }
   | LedgerAccountScope
   | { readonly kind: "businessEvent"; readonly eventId: string }
   | FxRateScope

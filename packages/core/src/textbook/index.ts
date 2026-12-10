@@ -225,3 +225,12 @@ export type * from "./revenue-recognition-types.ts";
 export { fa21RevenueRecognition, fa21With } from "./fa21-revenue-recognition.ts";
 export { fa21Contrasts } from "./fa21-revenue-recognition-contrasts.ts";
 export { fa21Figures } from "./figures-fa21.ts";
+export type * from "./support-allocation-types.ts";
+export {
+  echo as ma17Echo,
+  ma17Inputs,
+  ma17SupportAllocation,
+  service as ma17Service,
+} from "./ma17-support-allocation.ts";
+export { ma17Contrasts, ma17FieldErrors } from "./ma17-support-allocation-contrasts.ts";
+export { ma17Figures } from "./figures-ma17.ts";
