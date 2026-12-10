@@ -14,14 +14,18 @@ export const panel = () => screen.queryByRole("complementary", { name: text.titl
 export const toggle = () => screen.getByRole<HTMLButtonElement>("button", { name: opener("zh") });
 const inPanel = (name: string) => within(panel() as HTMLElement).getByRole("button", { name });
 
-/** QUEUED-1 open in the queue view, its status `pending` until `refresh`, interpret replies held. */
-export async function openQueued(otherCompany = false) {
+/**
+ * QUEUED-1 open in the queue view, its status `pending` until `refresh`, interpret replies held;
+ * `onCommit` hears each commit of the page.
+ */
+export async function openQueued(otherCompany = false, onCommit?: () => void) {
   const held = heldReplies();
   let status: "pending" | "withdrawn" = "pending";
   const { fetchMock } = openEvents("zh", true, {
     interpret: held.reply,
     queuedStatus: () => status,
     otherCompany,
+    onCommit,
   });
   await view("QUEUED-1");
   return {

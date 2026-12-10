@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { Profiler } from "react";
 import { vi } from "vitest";
 import type { BusinessEventDto, BusinessResultDto } from "@erp/core/contracts/business-events";
 import { App } from "../../src/App.tsx";
@@ -124,6 +125,8 @@ export type EventsApi = {
   queuedStatus?: () => "pending" | "withdrawn";
   /** Lists the company OTHER after DEFAULT. */
   otherCompany?: boolean;
+  /** Called at each commit of the page, through a React Profiler. */
+  onCommit?: () => void;
 };
 
 export const opener = (language: Language) => `✦ ${eventInterpretWords[language].open}`;
@@ -190,6 +193,10 @@ export function openEvents(language: Language = "zh", queue = false, api: Events
   };
   const companies = api.otherCompany ? [company, { ...company, code: "OTHER" }] : [company];
   const fetchMock = stubFetch(handler, companiesOf(...companies));
-  render(<App />);
+  render(
+    <Profiler id="events" onRender={() => api.onCommit?.()}>
+      <App />
+    </Profiler>,
+  );
   return { sent, fetchMock };
 }
