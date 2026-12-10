@@ -117,13 +117,7 @@ describe("account editing", () => {
         : (focused.getAttribute("aria-label") ?? focused.textContent);
     });
     // AI-27: each row's ✦ follows its Edit button.
-    expect(visited).toEqual([
-      "region",
-      "编辑 1500",
-      "解读科目 1500",
-      "编辑 2200",
-      "解读科目 2200",
-    ]);
+    expect(visited).toEqual(["region", "编辑 1500", "解读科目 1500", "编辑 2200", "解读科目 2200"]);
   });
   it("requires an explicit control module and creates/deactivates without losing drafts on preference changes", async () => {
     const fetcher = install();

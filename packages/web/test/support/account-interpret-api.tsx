@@ -86,8 +86,7 @@ export function openAccounts(rows: AccountDto[], language: Language = "zh") {
 /** The page's words for `language`, and finders for rows, ✦ and the panel. */
 export function accountsUi(language: Language = "zh") {
   const text = interpretLabels[language];
-  const name = (code: string) =>
-    language === "zh" ? `解读科目 ${code}` : `Explain account ${code}`;
+  const name = (code: string) => (language === "zh" ? `解读科目 ${code}` : `Explain account ${code}`);
   const panel = () => screen.getByRole("complementary", { name: text.title });
   return {
     text,
