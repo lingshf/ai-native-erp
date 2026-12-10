@@ -36,6 +36,11 @@ const ROW_OPENER = /role\(button,(✦ (?:解读|Explain) \S+ v\d|(?:解读科目
 const scriptNumbers = [...readFileSync(new URL("./capture-v0.38.0.mjs", import.meta.url), "utf8").matchAll(/-?\d+(?:,\d{3})*\\?\.\d+/gu)].map((match) => match[0].replace("\\", ""));
 const FIGURES = `${scriptNumbers.map((n) => `${n} ${n}% \u2212${n}`).join(" ")} 19.54 % 59,000.00 43,680.00 5,320.00 26,000.00 23,000.00 10,800.00 100,000.00 30,000.00 20,000.00 50,000.00 42,000.00 40,500.00 102,000.00 252,500.00 182,500.00 少分配 Under-applied 2,000.00 38.00 50.00 ${seeded.stockAccount} 1,130.00 226.00`;
 
+const TABLES_BY_PAGE = [
+  [/#\/management\/activity-costing/u, ["作业分配率", "Activity rates", "两种方法的单位成本", "Unit cost by method"]],
+  [/#\/fx-rates/u, ["汇率", "Rates"]],
+];
+
 class Loc {
   constructor(page, desc) {
     this.page = page;
@@ -48,6 +53,9 @@ class Loc {
     return this.next(`css(${selector})`);
   }
   getByRole(role, options = {}) {
+    // Page-level tables are named by the page's own labels; a label of another page's table must fail like the real page would.
+    const known = role === "table" && typeof options.name === "string" ? TABLES_BY_PAGE.find(([address]) => address.test(this.page.lastGoto ?? "")) : undefined;
+    if (known && !known[1].includes(options.name)) throw new Error(`fake browser: no table named ${options.name} on ${this.page.lastGoto}`);
     return this.next(`role(${role},${options.name ?? ""})`);
   }
   getByLabel(label) {
@@ -143,7 +151,7 @@ class Loc {
     if (/role\(table,(凭证行|Journal lines)/u.test(d)) return FIGURES.replace("10,800.00 ", "");
     if (process.env.ERP_FAKE_NOGLFIGURE && /role\(region,\D{0,6}(与总账核对|General ledger check)/u.test(d)) return "no figures";
     if (/ai-interpret-answer/u.test(d) && process.env.ERP_FAKE_BADFIGURE) return "少分配 102000.00 元 102000.00 is under-applied";
-    if (/ai-interpret-answer/u.test(d) && /#\/events/u.test(this.page.lastGoto ?? "")) return EVENT_ANSWER;
+    if (/ai-interpret-answer/u.test(d) && /#\/events/u.test(this.page.lastGoto ?? "")) return process.env.ERP_FAKE_EVENTREF ? `${EVENT_ANSWER} ${seeded.eventRef}` : EVENT_ANSWER;
     if (/ai-interpret-answer/u.test(d) && /#\/fx-rates/u.test(this.page.lastGoto ?? "")) return RATE_ANSWER;
     if (/ai-interpret-answer/u.test(d) && /#\/accounts/u.test(this.page.lastGoto ?? "")) return ACCOUNT_ANSWER;
     if (process.env.ERP_FAKE_NODIFFERENCE && /variable-costing/u.test(d)) return "56,000.00 80,000.00";

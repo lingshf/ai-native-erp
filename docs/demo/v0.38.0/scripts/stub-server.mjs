@@ -2,8 +2,10 @@
 // request log), STUB_STEAL_AFTER=<n> (after the n-th write the stub gives its port to a holder process, so the runner's owner check must fail), STUB_EXIT_AFTER=<n> (the stub exits after the n-th write and nobody listens any more).
 // Rules copied from the product, so a seed that the real API would reject is rejected here too:
 //   trade-inventory-lines.ts:18  AP lines need an expense or stock product, AR lines a service or stock product -> 400 api.error.tradeDocument.product\n//   trade-master-product.ts requiredProductAccounts; required fields; party / product / tax code must exist; an invoice needs a preview and confirmation POST;\n//   any write route the seeds do not use answers 404, so an unknown request cannot pass silently.
+//   v0.38.0: services, posting rules, cash events (preview, then confirm with the same fingerprint), currencies and fx rates (block above `route`).
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, writeFileSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 
 const port = Number(process.env.ERP_PORT);
@@ -52,7 +54,103 @@ function checkDocument(body, side, fields) {
   return checkLines(side, body.lines);
 }
 
+// v0.38.0 seeds (contracts: core/contracts/business-events.ts, fx.ts; routes: infra/http/business-event-*.ts, fx.ts). A contract failure is
+// api.error.business.shape (path "form") / api.error.fx.format (path = first bad field); a missing posting rule is 400 api.error.business.missing;
+// an unknown service is 404; an unregistered currency is 400 api.error.fx.currencyUnknown. Created masters answer 200, currencies and rates 201.
+const CODE = /^[A-Z0-9][A-Z0-9_.:-]{0,59}$/u;
+const DAY = /^\d{4}-\d{2}-\d{2}$/u;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
+const SCOPES = ["exact", "group", "all"];
+const isText = (value, max) => typeof value === "string" && value.length >= 1 && value.length <= max;
+const shape = () => reject("form", "api.error.business.shape");
+const strict = (body, keys) => body !== null && typeof body === "object" && !Array.isArray(body) && Object.keys(body).every((key) => keys.includes(key)) && keys.every((key) => key in body);
+const events = { services: new Map(), rules: [], previews: new Map(), confirmed: new Set(), currencies: new Map(), rates: new Map() };
+const fingerprintOf = (event) => createHash("sha256").update(JSON.stringify(event)).digest("hex");
+
+function saveService(body) {
+  const value = body.value;
+  const keys = ["code", "name", "group", "active", "revision", "dimensions"];
+  if (!strict(body, ["company", "value"]) || !CODE.test(body.company) || !strict(value, keys)) return shape();
+  if (!CODE.test(value.code) || !isText(value.name, 80) || !CODE.test(value.group) || typeof value.active !== "boolean" || !Number.isInteger(value.revision) || value.revision < 0 || typeof value.dimensions !== "object" || value.dimensions === null) return shape();
+  events.services.set(value.code, value);
+  return [200, value];
+}
+
+function saveRule(body) {
+  const value = body.value;
+  const keys = ["code", "active", "revision", "direction", "meaning", "objectScope", "objectCode", "partyScope", "partyCode", "account", "dimensions", "from", "to"];
+  if (!strict(body, ["company", "value"]) || !CODE.test(body.company) || !strict(value, keys)) return shape();
+  const valid = CODE.test(value.code) && typeof value.active === "boolean" && Number.isInteger(value.revision) && value.revision >= 0 && ["receive", "pay"].includes(value.direction) && ["cash", "offset"].includes(value.meaning) && SCOPES.includes(value.objectScope) && SCOPES.includes(value.partyScope) && isText(value.objectCode, 60) && isText(value.partyCode, 60) && /^[1-9]\d{3}$/u.test(value.account) && DAY.test(value.from) && DAY.test(value.to) && typeof value.dimensions === "object" && value.dimensions !== null;
+  if (!valid) return shape();
+  events.rules = [...events.rules.filter((rule) => rule.code !== value.code), value];
+  return [200, value];
+}
+
+/** The cash service event: valid shape, a known service, and one active matching rule per meaning on the event day (else 400 missing). */
+function checkEvent(body) {
+  const keys = ["id", "sourceRef", "date", "memo", "operation", "direction", "service", "party", "currency", "amount", "dimensions"];
+  const event = body.event;
+  if (!CODE.test(body.company ?? "") || !strict(event, keys) || event.operation !== "cash_service") return shape();
+  const valid = UUID.test(event.id) && /^[ -~]{1,100}$/u.test(event.sourceRef) && DAY.test(event.date) && isText(event.memo, 200) && ["receive", "pay"].includes(event.direction) && CODE.test(event.service) && (event.party === null || CODE.test(event.party)) && /^[A-Z]{3}$/u.test(event.currency) && isText(event.amount, 40) && typeof event.dimensions === "object" && event.dimensions !== null;
+  if (!valid) return shape();
+  if (event.currency !== "CNY") return shape();
+  if (!events.services.has(event.service)) return [404, { error: "stub: unknown service" }];
+  for (const meaning of ["cash", "offset"]) {
+    const rule = events.rules.find((candidate) => candidate.active && candidate.direction === event.direction && candidate.meaning === meaning && event.date >= candidate.from && event.date <= candidate.to);
+    if (!rule) return reject(`rules.${meaning}`, "api.error.business.missing");
+  }
+  return null;
+}
+
+function previewEvent(body) {
+  const error = checkEvent(body);
+  if (error) return error;
+  const fingerprint = fingerprintOf(body.event);
+  events.previews.set(body.event.id, fingerprint);
+  return [200, { fingerprint, plan: { journals: [] }, statistics: null, clearing: [], matches: [] }];
+}
+
+function confirmEvent(body) {
+  const { fingerprint, idempotencyKey, confirmation, ...request } = body;
+  if (confirmation !== "POST" || !UUID.test(idempotencyKey ?? "") || !/^[a-f0-9]{64}$/u.test(fingerprint ?? "")) return shape();
+  const error = checkEvent(request);
+  if (error) return error;
+  if (events.previews.get(request.event.id) !== fingerprint) return [409, { fieldErrors: [{ path: "fingerprint", messageKey: "api.error.business.stale" }] }];
+  events.confirmed.add(request.event.id);
+  return [200, { status: "posted", event: request.event, journalIds: [randomUUID()] }];
+}
+
+const fxFormat = (path) => reject(path, "api.error.fx.format");
+
+function registerCurrency(body) {
+  if (!strict(body, ["code", "scale"])) return fxFormat("form");
+  if (!/^[A-Z]{3}$/u.test(body.code)) return fxFormat("code");
+  if (!Number.isInteger(body.scale) || body.scale < 0 || body.scale > 4) return fxFormat("scale");
+  events.currencies.set(body.code, body.scale);
+  return [201, { code: body.code, scale: body.scale, active: true, recordedAt: "stub" }];
+}
+
+function addRate(body) {
+  const keys = ["type", "currency", "validFrom", "rate", "factor", "note"];
+  if (body === null || typeof body !== "object" || Object.keys(body).some((key) => !keys.includes(key))) return fxFormat("form");
+  const field = [["type", ["spot", "closing"].includes(body.type)], ["currency", /^[A-Z]{3}$/u.test(body.currency ?? "")], ["validFrom", DAY.test(body.validFrom ?? "")], ["rate", isText(body.rate, 40)], ["factor", [1, 10, 100, 1000, 10000].includes(body.factor)]].find(([, ok]) => !ok);
+  if (field) return fxFormat(field[0]);
+  if (!/^\d+(?:\.\d{1,8})?$/u.test(body.rate) || !(Number(body.rate) > 0)) return fxFormat("rate");
+  if (!events.currencies.has(body.currency)) return reject("currency", "api.error.fx.currencyUnknown");
+  const key = `${body.type}|${body.currency}|${body.validFrom}`;
+  const version = (events.rates.get(key) ?? 0) + 1;
+  events.rates.set(key, version);
+  const [whole, decimals = ""] = body.rate.split(".");
+  return [201, { type: body.type, currency: body.currency, validFrom: body.validFrom, version, rate: `${whole}.${decimals.padEnd(8, "0")}`, factor: body.factor, note: body.note ?? "", recordedAt: "stub" }];
+}
+
 function route(method, path, body) {
+  if (method === "POST" && path === "/api/v1/services") return saveService(body);
+  if (method === "POST" && path === "/api/v1/posting-rules") return saveRule(body);
+  if (method === "POST" && path === "/api/v1/events/preview") return previewEvent(body);
+  if (method === "POST" && path === "/api/v1/events/confirm") return confirmEvent(body);
+  const fx = method === "POST" ? /^\/api\/v1\/companies\/[A-Z0-9][A-Z0-9_.:-]{0,59}\/(currencies|fx-rates)$/u.exec(path) : null;
+  if (fx) return fx[1] === "currencies" ? registerCurrency(body) : addRate(body);
   if (method === "GET" && path === "/") return [200, {}];
   if (method === "GET" && path === "/api/v1/ai/status") return [200, { provider: "demo", modes: ["interpret"] }];
   if (method === "PUT" && path === "/api/v1/periods") return [200, {}];

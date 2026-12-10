@@ -104,7 +104,7 @@ const L = {
   explain6Bank: { zh: "让 AI 解读这张调节表", en: "Ask AI to interpret this reconciliation" },
   ma8Results: { zh: "两种方法对照", en: "Comparison of the two methods" },
   explain8: { zh: "让 AI 解读这张对照表", en: "Ask AI to interpret this comparison" },
-  ratesTable: { zh: "作业分配率", en: "Activity rates" },
+  activityRatesTable: { zh: "作业分配率", en: "Activity rates" },
   unitCostTable: { zh: "两种方法的单位成本", en: "Unit cost by method" },
   fa7Results: { zh: "坏账准备与本期调整", en: "Allowance and this period's adjustment" },
   explain7Bad: { zh: "让 AI 解读坏账准备", en: "Ask AI to interpret this allowance" },
@@ -195,7 +195,7 @@ const L = {
   eventsTable: { zh: "业务事件", en: "Business events" },
   view: { zh: "查看", en: "View" },
   privacy: { zh: "打开面板不发送；提交时发送给 AI", en: "Opening the panel sends nothing; Send shares with AI" },
-  ratesTable: { zh: "汇率", en: "Rates" },
+  fxRatesTable: { zh: "汇率", en: "Rates" },
   accountsTable: { zh: "科目表", en: "Chart of accounts" },
   edit: { zh: "编辑", en: "Edit" },
 };
@@ -520,7 +520,7 @@ async function ma7ActivityCosting({ page, combo, tag }) {
   const sample = page.getByRole("button", { name: L.sample7[combo.lang] });
   await sample.waitFor();
   await sample.click();
-  await page.getByRole("table", { name: L.ratesTable[combo.lang] }).waitFor();
+  await page.getByRole("table", { name: L.activityRatesTable[combo.lang] }).waitFor();
   await page.getByRole("table", { name: L.unitCostTable[combo.lang] }).waitFor();
   const text = await page.locator("main").innerText();
   must(/128\.00/u.test(text) && /360\.00/u.test(text), `${tag} MA-7 numbers not on the page`);
@@ -866,13 +866,13 @@ async function revealTop(page, locator) {
 }
 
 /** Asserts the object anchor, the answer on screen and the answer checks, then shoots (keeping the revealed scroll position) with the same assertions in the guard hooks. */
-async function shootInterpretation(page, combo, name, { anchor, checkAnswer }) {
+async function shootInterpretation(page, combo, name, { anchor, checkAnswer, withheld = [] }) {
   const check = async () => {
     await anchor();
     await mustBeOnScreen(page, page.locator(".ai-interpret article.ai-result .ai-interpret-answer"), `${name} interpretation answer`);
     const answer = await answerText(page);
     await checkAnswer(answer);
-    for (const identifier of WITHHELD)
+    for (const identifier of [...WITHHELD, ...withheld])
       must(!answer.includes(identifier), `${name}: the answer carries the withheld identifier ${identifier}`);
   };
   await check();
@@ -1688,6 +1688,7 @@ async function eventInterpret({ page, combo, tag }) {
   await sendInterpretation(page, combo);
   await revealTop(page, detail);
   await shootInterpretation(page, combo, `52-event-interpret-${tag}`, {
+    withheld: [ref],
     anchor: async () => {
       await mustBeOnScreen(page, detail.locator("header").first(), `${tag} event detail header`);
       await mustBeOnScreen(page, opener, `${tag} event ✦ opener`);
@@ -1700,7 +1701,7 @@ async function eventInterpret({ page, combo, tag }) {
 // Scene 53 (AI-28): the JPY spot rate of one day has two versions (seed-docs.mjs: 5.00 then 5.10 per 100). v1's ✦ is opened; v2's ✦ must then be blocked and v1's not. The answer quotes 100 JPY and both rates.
 async function fxRateInterpret({ page, combo, tag }) {
   await page.goto(`${base}/#/fx-rates?company=DEFAULT&type=spot&currency=${seeded.fxCurrency}`);
-  const table = page.getByRole("table", { name: L.ratesTable[combo.lang], exact: true });
+  const table = page.getByRole("table", { name: L.fxRatesTable[combo.lang], exact: true });
   await table.waitFor();
   const name = (version) => `✦ ${combo.lang === "zh" ? "解读" : "Explain"} ${seeded.fxFrom} v${version}`;
   const v1 = table.getByRole("button", { name: name(1), exact: true });

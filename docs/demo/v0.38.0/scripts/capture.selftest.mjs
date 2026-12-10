@@ -257,3 +257,27 @@ negative("a missing privacy line above the rate table fails scene 53", { ERP_FAK
 negative("a ✦ enabled on another account row fails scene 54", { ERP_FAKE_WRONGROW: "1" }, "accountInterpret", /account 1200 ✦ \(another row\): aria-disabled is null, expected true/u);
 negative("an enabled edit button on the built-in account fails scene 54", { ERP_FAKE_EDITENABLED: "1" }, "accountInterpret", /has its edit button enabled in the teaching company/u);
 negative("a missing privacy line above the chart fails scene 54", { ERP_FAKE_NOPRIVACY: "1" }, "accountInterpret", /the privacy line is absent/u);
+negative("the event reference in the scene 52 answer fails as a withheld identifier", { ERP_FAKE_EVENTREF: "1" }, "eventInterpret", /the answer carries the withheld identifier AI26-DEMO/u);
+
+test("MA-7 waiting on the fx rates label (the old key override) is rejected", () => {
+  const patched = join(here, `capture-v0.38.0.override-${process.pid}.mjs`);
+  const source = readFileSync(capture, "utf8");
+  const wrong = source.replace("L.activityRatesTable[combo.lang] }).waitFor()", "L.fxRatesTable[combo.lang] }).waitFor()");
+  assert.notEqual(wrong, source);
+  writeFileSync(patched, wrong);
+  const dir = mkdtempSync(join(tmpdir(), "capture-selftest-"));
+  try {
+    const seedFile = join(dir, "seed-ids.json");
+    writeFileSync(seedFile, JSON.stringify(seeded));
+    const result = spawnSync(process.execPath, [patched, "http://127.0.0.1:1", join(dir, "shots"), seedFile], {
+      cwd: resolve(here, "../../../.."),
+      encoding: "utf8",
+      env: { ...process.env, ERP_CAPTURE_FAKE_BROWSER: join(here, "fake-browser.mjs"), ERP_CAPTURE_FAKE_SEED: seedFile, ERP_CAPTURE_SCENES: "ma7ActivityCosting" },
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /no table named (Rates|汇率)/u);
+  } finally {
+    rmSync(patched, { force: true });
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

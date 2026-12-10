@@ -24,7 +24,14 @@
 
 ## tag 目标（D1022③）
 
-v0.38.0 tag 打在 RC 合并的 squash 提交 `b7e81ce71f27494fb381aa2c5933f1376aba5bb4`。若窗口所用工具树与之不同，则其后只允许仅含 docs 的提交；校验命令 `git diff --stat <app-baseline> <tag-target> -- packages` 输出必须为空（`<app-baseline>` = 窗口使用的 app 树 SHA，窗口时记录；产品代码最后一次变更在 `21ea692d`）。
+```powershell
+git diff --name-only <窗口 SHA> <比较提交> -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"
+```
+
+- **窗口候选**：app 树与窗口候选固定为 RC 合并提交 `b7e81ce71f27494fb381aa2c5933f1376aba5bb4`（产品代码最后一次变更在 `21ea692d`）；本 PR 之后 `b7e81ce..<本 PR head>` 只改 `docs/demo/v0.38.0/`，按上面的完整产品输入口径差异为空（见 PR 正文输出）。工具树以窗口申请时的入口 SHA-256 为准。
+- **tag 目标按 D1022③ 两案确定，不预先固定**：**甲（无产品差异）**：`git diff --name-only <窗口 SHA> <日期 PR 的 squash>` 用上面的完整命令输出为空时，tag 目标取日期 PR 合并后的 squash 提交；**乙（有产品差异）**：tag 打在窗口 SHA，tag 树外材料用实际合并提交的 40 位 SHA 固定链接。窗口 SHA 之后的产品提交（S58 及以后）不属于 v0.38.0，须在差异输出里列明。
+- TL 在转达中说“tag 目标就定 `b7e81ce7`”；这里把它记为**窗口候选与首选的 tag 目标**，不当作免于完整树比较的特批：日期 PR 时仍运行上面的完整命令（含 `.npmrc`、根锁文件、`scripts/` 等不在 `packages/` 下的产品输入）并把输出写进 PR 正文。若 TL 另有独立决议要求固定打在 RC，须引用该决议编号，且仍做完整树比较。
+- 选定目标不等于打 tag 或发 Release 的授权。
 
 ## QA 走查与窗口静默
 

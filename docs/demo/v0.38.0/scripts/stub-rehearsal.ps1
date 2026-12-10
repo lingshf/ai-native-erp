@@ -126,9 +126,38 @@ try {
   Expect ((& $post "/api/v1/trade/quotes" (& $with $quote @{ validUntil = "2026-12-01" })) -eq 400) "a quote valid until before its date answers 400"
   Expect ((& $post "/api/v1/trade/orders" (& $with $order @{ lines = @(& $with $line @{ taxCode = "NOPE" }) })) -eq 400) "an order line with an unknown tax code answers 400"
   Expect ((& $post "/api/v1/trade/orders" (& $with $order @{ orderId = "PO-demo35" })) -eq 400) "an order id with lowercase letters answers 400 (the real API takes company-code ids; the first v0.36.0 window attempt failed on PO-demo35)"
-Expect ((& $post "/api/v1/trade/orders" @{ side = "AP"; party = "P1"; orderDate = "2026-12-07"; lines = @($line) }) -eq 400) "an order without its id answers 400"
+  Expect ((& $post "/api/v1/trade/orders" @{ side = "AP"; party = "P1"; orderDate = "2026-12-07"; lines = @($line) }) -eq 400) "an order without its id answers 400"
   Expect ((& $post "/api/v1/trade/invoices" @{ command = @{ documentId = "D1" }; fingerprint = ("f" * 64); confirmation = "POST" }) -eq 400) "posting an invoice that was never previewed answers 400"
-  Expect ((& $post "/api/v1/trade/unknownThing" @{}) -eq 404) "a write route the seeds do not use answers 404"} finally { Stop-Process -Id $direct.Id -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PORT, Env:STUB_LOG -ErrorAction SilentlyContinue }
+  # v0.38.0 seeds: services, posting rules, events, currencies, rates (contracts in core/contracts/business-events.ts and fx.ts).
+  $rest = { param($path, $body) Invoke-RestMethod "http://127.0.0.1:$Port$path" -Method Post -ContentType "application/json" -Body ($body | ConvertTo-Json -Depth 8) }
+  $service = @{ code = "SVC-DEMO"; name = "demo"; group = "G"; active = $true; revision = 0; dimensions = @{} }
+  $rule = { param($code, $meaning, $account) @{ company = "DEFAULT"; value = @{ code = $code; revision = 0; active = $true; direction = "receive"; meaning = $meaning; objectScope = "all"; objectCode = "*"; partyScope = "all"; partyCode = "*"; account = $account; dimensions = @{}; from = "2026-01-01"; to = "2026-12-31" } } }
+  $event = @{ id = "7b0f3f0e-6a1f-4d2a-9d3e-0c1a2b3c4d5e"; date = "2026-01-15"; sourceRef = "AI26-DEMO"; memo = "demo"; operation = "cash_service"; direction = "receive"; service = "SVC-DEMO"; party = $null; currency = "CNY"; amount = "1000.00"; dimensions = @{} }
+  Expect ((& $post "/api/v1/services" @{ company = "DEFAULT"; value = (& $with $service @{ name = "" }) }) -eq 400) "a service without a name answers 400"
+  Expect ((& $post "/api/v1/services" @{ company = "DEFAULT"; value = $service }) -eq 200) "a service is accepted"
+  Expect ((& $post "/api/v1/events/preview" @{ company = "DEFAULT"; event = $event }) -eq 400) "an event before any posting rule answers 400 (rules.cash missing)"
+  Expect ((& $post "/api/v1/posting-rules" (& $rule "R-CASH" "cash" "100")) -eq 400) "a posting rule with a 3-digit account answers 400"
+  Expect ((& $post "/api/v1/posting-rules" (& $rule "R-CASH" "cash" "1000")) -eq 200) "the cash posting rule is accepted"
+  Expect ((& $post "/api/v1/events/preview" @{ company = "DEFAULT"; event = $event }) -eq 400) "an event with only the cash rule still answers 400 (rules.offset missing)"
+  Expect ((& $post "/api/v1/posting-rules" (& $rule "R-OFFSET" "offset" "4000")) -eq 200) "the offset posting rule is accepted"
+  Expect ((& $post "/api/v1/events/preview" @{ company = "DEFAULT"; event = (& $with $event @{ service = "NOSVC" }) }) -eq 404) "an event on an unknown service answers 404"
+  Expect ((& $post "/api/v1/events/preview" @{ company = "DEFAULT"; event = (& $with $event @{ amount = "" }) }) -eq 400) "an event without an amount answers 400"
+  $previewed = & $rest "/api/v1/events/preview" @{ company = "DEFAULT"; event = $event }
+  Expect ($previewed.fingerprint -match "^[a-f0-9]{64}$") "an event with both rules is previewed with a fingerprint"
+  $key = "11111111-2222-4333-8444-555555555555"
+  Expect ((& $post "/api/v1/events/confirm" @{ company = "DEFAULT"; event = $event; fingerprint = ("a" * 64); idempotencyKey = $key; confirmation = "POST" }) -eq 409) "confirming with another fingerprint answers 409"
+  Expect ((& $post "/api/v1/events/confirm" @{ company = "DEFAULT"; event = $event; fingerprint = $previewed.fingerprint; idempotencyKey = $key; confirmation = "NO" }) -eq 400) "confirming without the POST word answers 400"
+  Expect ((& $post "/api/v1/events/confirm" @{ company = "DEFAULT"; event = $event; fingerprint = $previewed.fingerprint; idempotencyKey = $key; confirmation = "POST" }) -eq 200) "the previewed event is confirmed"
+  $rate = @{ type = "spot"; currency = "JPY"; validFrom = "2026-03-10"; rate = "5.00"; factor = 100; note = "" }
+  Expect ((& $post "/api/v1/companies/DEFAULT/fx-rates" $rate) -eq 400) "a rate for an unregistered currency answers 400 (currencyUnknown)"
+  Expect ((& $post "/api/v1/companies/DEFAULT/currencies" @{ code = "JPY"; scale = 9 }) -eq 400) "a currency with scale 9 answers 400"
+  Expect ((& $post "/api/v1/companies/DEFAULT/currencies" @{ code = "JPY"; scale = 0 }) -eq 201) "a currency is registered (201)"
+  Expect ((& $post "/api/v1/companies/DEFAULT/fx-rates" (& $with $rate @{ factor = 7 })) -eq 400) "a rate with factor 7 answers 400"
+  Expect ((& $post "/api/v1/companies/DEFAULT/fx-rates" $rate) -eq 201) "the first rate version is accepted (201)"
+  $second = & $rest "/api/v1/companies/DEFAULT/fx-rates" (& $with $rate @{ rate = "5.10" })
+  Expect ($second.version -eq 2 -and $second.rate -eq "5.10000000") "the correction of the same day becomes version 2 with 8 decimals"
+  Expect ((& $post "/api/v1/trade/unknownThing" @{}) -eq 404) "a write route the seeds do not use answers 404"
+} finally { Stop-Process -Id $direct.Id -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PORT, Env:STUB_LOG -ErrorAction SilentlyContinue }
 Expect ($c.Code -eq 0) "the seeds use only allowed product roles (runner exit $($c.Code))"
 
 "== D: snapshot-loop wrapper keeps the exit code and the receipt"
