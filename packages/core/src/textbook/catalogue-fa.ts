@@ -22,6 +22,7 @@ import { fa17FairValueInvestment as fa17 } from "./fa17-fair-value-investment.ts
 import { fa18ExpectedCreditLoss as fa18 } from "./fa18-expected-credit-loss.ts";
 import { fa19BondPayable as fa19 } from "./fa19-bond-payable.ts";
 import { fa20FixedAssetDepreciation as fa20 } from "./fa20-fixed-asset-depreciation.ts";
+import { fa21RevenueRecognition as fa21 } from "./fa21-revenue-recognition.ts";
 import { fa9Figures } from "./figures-fa9.ts";
 import { fa10Figures } from "./figures-fa10.ts";
 import { fa11Figures } from "./figures-fa11.ts";
@@ -34,6 +35,7 @@ import { fa17Figures } from "./figures-fa17.ts";
 import { fa18Figures } from "./figures-fa18.ts";
 import { fa19Figures } from "./figures-fa19.ts";
 import { fa20Figures } from "./figures-fa20.ts";
+import { fa21Figures } from "./figures-fa21.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -163,5 +165,11 @@ export const financialEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/fixed-asset-depreciation",
     figures: fa20Figures(fa20),
+  },
+  {
+    ...about(fa21),
+    ...calculator,
+    route: "/revenue-recognition",
+    figures: fa21Figures(fa21),
   },
 ];

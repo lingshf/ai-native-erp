@@ -78,6 +78,8 @@ const domainContracts = [
   "fixed-asset-depreciation-schema",
   "variable-costing",
   "variable-costing-schema",
+  "revenue-recognition",
+  "revenue-recognition-schema",
   "costing-posting",
   "costing-posting-schema",
   "insights",

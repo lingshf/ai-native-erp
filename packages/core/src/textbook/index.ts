@@ -221,3 +221,7 @@ export type * from "./variable-costing-types.ts";
 export { ma16VariableCosting, ma16With } from "./ma16-variable-costing.ts";
 export { ma16Contrasts, ma16Refusals } from "./ma16-variable-costing-contrasts.ts";
 export { ma16Figures } from "./figures-ma16.ts";
+export type * from "./revenue-recognition-types.ts";
+export { fa21RevenueRecognition, fa21With } from "./fa21-revenue-recognition.ts";
+export { fa21Contrasts } from "./fa21-revenue-recognition-contrasts.ts";
+export { fa21Figures } from "./figures-fa21.ts";

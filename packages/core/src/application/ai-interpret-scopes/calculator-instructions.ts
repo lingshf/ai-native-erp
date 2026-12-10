@@ -21,6 +21,7 @@ import { expectedCreditLossInstructions } from "./expected-credit-loss.ts";
 import { bondPayableInstructions } from "./bond-payable.ts";
 import { fixedAssetDepreciationInstructions } from "./fixed-asset-depreciation.ts";
 import { variableCostingInstructions } from "./variable-costing.ts";
+import { revenueRecognitionInstructions } from "./revenue-recognition.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
 // the shared rules so ai-interpret.ts takes them in with one line and stays within 250 lines. Later
@@ -53,5 +54,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     bondPayable: joined(bondPayableInstructions),
     fixedAssetDepreciation: joined(fixedAssetDepreciationInstructions),
     variableCosting: joined(variableCostingInstructions),
+    revenueRecognition: joined(revenueRecognitionInstructions),
   };
 }

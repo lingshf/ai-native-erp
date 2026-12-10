@@ -27,6 +27,7 @@ import { expectedCreditLossAnswerCases } from "./support/demo-answer-cases-expec
 import { bondPayableAnswerCases } from "./support/demo-answer-cases-bond-payable.ts";
 import { fixedAssetDepreciationAnswerCases } from "./support/demo-answer-cases-fixed-asset-depreciation.ts";
 import { variableCostingAnswerCases } from "./support/demo-answer-cases-variable-costing.ts";
+import { revenueRecognitionAnswerCases } from "./support/demo-answer-cases-revenue-recognition.ts";
 import { ledgerAccountAnswerCases } from "./support/demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./support/demo-answer-cases-business-event.ts";
 
@@ -60,6 +61,7 @@ const cases = [
   ...tradeActionAnswerCases,
   ...fixedAssetDepreciationAnswerCases,
   ...variableCostingAnswerCases,
+  ...revenueRecognitionAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
 ];

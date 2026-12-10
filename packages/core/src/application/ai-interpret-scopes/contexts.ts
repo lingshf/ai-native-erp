@@ -54,5 +54,6 @@ export type { BondPayableContext } from "./bond-payable.ts";
 export type { TradeActionContext } from "./trade-action.ts";
 export type { FixedAssetDepreciationContext } from "./fixed-asset-depreciation.ts";
 export type { VariableCostingContext } from "./variable-costing.ts";
+export type { RevenueRecognitionContext } from "./revenue-recognition.ts";
 export type { LedgerAccountContext, LedgerAccountScope } from "./ledger-account.ts";
 export type { BusinessEventContext } from "./business-event.ts";
