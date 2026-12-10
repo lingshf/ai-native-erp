@@ -1149,6 +1149,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1117 | 表 | **已作废：#851 最终严格保序，本放行未使用**（#851 在 03e7075 严格只插入 24，入口 mapDep… | [design/tasks/S57.md:139](tasks/S57.md) |
 | D1118 | 表 | S58 范围、顺序与人员：<br>① 三项三线：甲 FAMA-42（MA-17 辅助生产费用分配，`/managemen`… | [design/tasks/S58.md:121](tasks/S58.md) |
 | D1119 | 表 | S57 回顾的改进写成规则 13–16，自 S58 起对所有开发任务书生效，写入 DoD：<br>⑬ 异步事件表新增第 … | [design/tasks/S58.md:122](tasks/S58.md) |
-| D1120 | 表 | FAMA-42 / MA-17 设计：<br>① 新页面 `/management/support-allocation`… | [design/tasks/FAMA-42-support-allocation.md:158](tasks/FAMA-42-support-allocation.md) |
-| D1121 | 表 | AI-29 设计：<br>① 新范围 `dimensionConfig`，请求 `{configKind, code, `… | [design/tasks/AI-29-dimension-interpret.md:144](tasks/AI-29-dimension-interpret.md) |
-| D1122 | 表 | AI-30 设计：<br>① 业务事件、变动成本、折旧三页改用 `onPanel` / `onToggle`，“已更新”… | [design/tasks/AI-30-onpanel-migration.md:89](tasks/AI-30-onpanel-migration.md) |
+| D1120 | 表 | FAMA-42 / MA-17 设计：<br>① 新页面 `/management/support-allocation`… | [design/tasks/FAMA-42-support-allocation.md:160](tasks/FAMA-42-support-allocation.md) |
+| D1121 | 表 | AI-29 设计：<br>① 新范围 `dimensionConfig`，请求 `{configKind, code, `… | [design/tasks/AI-29-dimension-interpret.md:165](tasks/AI-29-dimension-interpret.md) |
+| D1122 | 表 | AI-30 设计：<br>① 行为等价 = 现有测试与断言一个不改 | [design/tasks/AI-30-onpanel-migration.md:126](tasks/AI-30-onpanel-migration.md) |
+| D1123 | 表 | AI-29 复用 AI-27 行面板（TL 决定）：<br>① `useRowPanel`、`keepRow`、`win`… | [design/tasks/AI-29-dimension-interpret.md:166](tasks/AI-29-dimension-interpret.md) |
+| D1124 | 表 | 共用按钮加可选属性 `abortKey`：<br>① 值变化（首次挂载不算）时面板在同一次提交内执行与“取消”按钮相同的… | [design/tasks/AI-30-onpanel-migration.md:127](tasks/AI-30-onpanel-migration.md) |
