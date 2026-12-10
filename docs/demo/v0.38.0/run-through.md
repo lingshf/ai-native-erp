@@ -7,7 +7,8 @@
 | 角色 | SHA |
 |---|---|
 | 窗口 app 树 | `85f65251fadde880b97b8ef900d86a44da908bb9`（#866，门 2 预演合并提交） |
-| 工具树 | `25c95a56`（#865 合并后的 main；与 app 树差异见下） |
+| 工具树（现场 `<tool>` HEAD） | `85f65251fadde880b97b8ef900d86a44da908bb9`（与 app 树相同，见 `logs/prewindow-fetch-tool.log`、`logs/slot-run-summary.log`） |
+| 取包 workflow | run 48580887838，manifest `commit=85f65251…`、`toolCommit=25c95a56ef3280cb357df18096d1a18b272c11fa`（触发 workflow 的 main 提交，非现场树 HEAD） |
 | `window-commands.ps1` | SHA-256 `6AC661C9AFF15FFD828B31ADF730396F76DE761AE2F33C643B7758AB8D4E9F9F` |
 | capture 脚本 | git blob `1edfe67ca5b5a17e8cbd3b8683e2d02deb3c1965` |
 | tag 目标 | **未决定**。由日期 PR 按 D1022③ 比较，TL 授权后才打 tag |
@@ -21,7 +22,7 @@ TL 批准门 2 预演与正式窗口（时段 A、B），端口 4391；4173 未�
 ## 3. 开窗前
 
 - 门 2 预演（PR #866）：rehearsal1 在场景 04 失败（`L` 表重复键 `view`，新“查看”覆盖“报表”，改名 `eventView`）；rehearsal2 在场景 49 失败（结果区锚点高 1116 px 超出视口，改锚 `.variable-costing-summary`）；rehearsal3 通过（112 张，exit 0）。假浏览器无法发现这两类问题，只有真实 Chrome 能。日志 `logs/gate2-rehearsal3.log`、`logs/gate2-rehearsal3-account-receipt.txt`。
-- 时段 A：新建 `demo38b-app`、`demo38b-tool` 两棵树（分离 HEAD），取包 run 48580887838（目标 `85f65251`，工具 `25c95a56`）；`fetch-deps` 两树均 exit 0 且 `git status` 为空；两端口 gate snapshot counted=0；`-SkipCapture` 预演 exit 0。日志 `logs/prewindow-*`。
+- 时段 A：新建 `demo38b-app`、`demo38b-tool` 两棵树，均分离在 `85f65251`；取包 run 48580887838（manifest `commit=85f65251`，`toolCommit=25c95a56` 仅为触发 workflow 的 main 提交）；`fetch-deps` 两树均 exit 0 且 `git status` 为空；两端口 gate snapshot counted=0；`-SkipCapture` 预演 exit 0。日志 `logs/prewindow-*`。
 - 事故：中断的 `git worktree remove` 在 `demo38b-tool` 留下陈旧 `index.lock`。确认无 git 进程占用后删除锁并 `git reset --hard`，树恢复干净；未影响窗口产物。
 
 ## 4. 窗口命令与结果
@@ -40,7 +41,7 @@ TL 批准门 2 预演与正式窗口（时段 A、B），端口 4391；4173 未�
 pwsh -NoProfile -File <tool>\docs\demo\v0.38.0\scripts\window-commands.ps1 -AppRoot <app> -ToolRoot <tool> -OutDir <evidence>\window -Port 4391
 ```
 
-`<app>` 为 `demo38b-app`（`85f65251`），`<tool>` 为 `demo38b-tool`（`25c95a56`），`<evidence>` 为窗口外证据目录。
+`<app>` 为 `demo38b-app`（`85f65251`），`<tool>` 为 `demo38b-tool`（同为 `85f65251`），`<evidence>` 为窗口外证据目录。
 
 slot-run 摘要：`demo-v0.38.0 exit=0 counted-after=0`，`runner done head=85f65251… status=[]`；gate snapshot 13 次，errors=0。
 
