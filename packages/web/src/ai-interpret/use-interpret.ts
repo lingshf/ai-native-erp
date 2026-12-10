@@ -32,22 +32,21 @@ export function useInterpret(target: InterpretTarget, settings: Settings, onPane
   const [status, setStatus] = useState<AiStatusDto | "failed">();
   const [question, setQuestion] = useState("");
   const [result, setResult] = useState<AiInterpretResultDto | null>(null);
-  const [answered, setAnswered] = useState<InterpretTarget | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>();
   const active = useRef<AbortController | null>(null);
+  const sent = useRef(target);
   const report = useRef(onPanel);
   report.current = onPanel;
   useEffect(() => {
     masterRequest("/api/v1/ai/status", aiStatusSchema).then(setStatus, () => setStatus("failed"));
     return () => active.current?.abort();
   }, []);
+  const answered = result?.status === "answer" ? sent.current : null;
   const failed =
-    error !== undefined
-      ? error instanceof MasterDataFailure && error.status === 409
-        ? "conflict"
-        : "other"
-      : result?.status === "invalid"
+    error instanceof MasterDataFailure && error.status === 409
+      ? "conflict"
+      : error !== undefined || result?.status === "invalid"
         ? "other"
         : null;
   // Layout effects: the page hears of a state in the same commit that shows it.
@@ -67,7 +66,7 @@ export function useInterpret(target: InterpretTarget, settings: Settings, onPane
     setPending(true);
     setError(undefined);
     setResult(null);
-    setAnswered(null);
+    sent.current = target;
     try {
       const asked = question.trim();
       const body = { ...target, ...settings, ...(asked ? { question: asked } : {}) };
@@ -76,10 +75,7 @@ export function useInterpret(target: InterpretTarget, settings: Settings, onPane
         body,
         signal: controller.signal,
       });
-      if (active.current === controller) {
-        setResult(value);
-        if (value.status === "answer") setAnswered(target);
-      }
+      if (active.current === controller) setResult(value);
     } catch (failure) {
       if (active.current === controller) setError(failure);
     } finally {
