@@ -21,6 +21,7 @@ export function RateInterpretCell({ ai, settings, row }: Props & { row: FxRateDt
         ariaLabel={words.name(row.validFrom, row.version)}
         blocked={ai.blockedOf(row, words)}
         onPanel={ai.onPanel(row)}
+        onToggle={ai.onToggle(row)}
       />
     </td>
   );

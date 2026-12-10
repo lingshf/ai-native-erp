@@ -237,3 +237,27 @@ it("swallows clicks while blocked and opens once unblocked", async () => {
   expect(opener.getAttribute("aria-expanded")).toBe("true");
   expect(seen.at(-1)).toEqual({ open: true, pending: false, answered: null, error: null });
 });
+
+// D1115: `onToggle` hears each click at once, before the panel loads, and never while blocked.
+it("reports each click's open state at once and nothing while blocked", () => {
+  serveHeld();
+  const toggles: boolean[] = [];
+  const button = (blocked?: string) => (
+    <InterpretButton
+      target={first}
+      teaching={false}
+      language="en"
+      blocked={blocked}
+      onToggle={(open) => toggles.push(open)}
+    />
+  );
+  const view = render(button("Collapse the open interpretation first"));
+  const opener = screen.getByRole("button", { name: /AI interpret/ });
+  fireEvent.click(opener);
+  expect(toggles).toEqual([]);
+  view.rerender(button());
+  fireEvent.click(opener);
+  expect(toggles).toEqual([true]);
+  fireEvent.click(opener);
+  expect(toggles).toEqual([true, false]);
+});

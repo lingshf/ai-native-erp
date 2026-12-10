@@ -398,6 +398,7 @@
   "packages/web/test/fx-entry-settlement.test.tsx": 784,
   "packages/web/test/fx-order-intake.test.tsx": 1247,
   "packages/web/test/fx-rates-interpret-conflict.test.tsx": 3200,
+  "packages/web/test/fx-rates-interpret-loading.test.tsx": 1500,
   "packages/web/test/fx-rates-interpret.test.tsx": 4300,
   "packages/web/test/fx-rates-view.test.tsx": 1783,
   "packages/web/test/fx-rates.test.tsx": 1740,

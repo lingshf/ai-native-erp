@@ -1,5 +1,6 @@
-// AI-28 (D1105 §2, §3) AC2, AC3: the row is one keyed read whatever its day holds; `trend` compares
-// per-unit rates exactly; `example` is `convertToAccounting`'s amount, rounded half away from zero.
+// AI-28 (D1105 §2, §3, D1116) AC2, AC3: five keyed reads, the row one of them, whatever its day
+// holds; `trend` compares per-unit rates exactly; `example` is `convertToAccounting`'s amount,
+// rounded half away from zero.
 import { afterEach, describe, expect, it } from "vitest";
 import { convertToAccounting } from "../../src/domain/index.ts";
 import type { MasterDataRepository } from "../../src/application/index.ts";
@@ -28,23 +29,25 @@ async function usdFixture() {
   return fixture;
 }
 
-/** Reads the context through a repository that records every `fxRates` filter. */
+/** Reads the context through a repository that records every call and every `fxRates` filter. */
 async function countedRead(target: Fixture, scope: object) {
   const filters: unknown[] = [];
+  const calls: string[] = [];
   const context = await target.store.read((repo) => {
     const counted = new Proxy(repo, {
       get(object, key, receiver) {
         const value = Reflect.get(object, key, receiver);
-        if (key !== "fxRates") return typeof value === "function" ? value.bind(object) : value;
-        return (company: string, filter: unknown) => {
-          filters.push(filter);
-          return object.fxRates(company, filter as never);
+        if (typeof value !== "function") return value;
+        return (...args: unknown[]) => {
+          calls.push(String(key));
+          if (key === "fxRates") filters.push(args[1]);
+          return value.apply(object, args);
         };
       },
     }) as MasterDataRepository;
     return readFxRateContext(counted, fxRateBody(scope) as never);
   });
-  return { context, filters };
+  return { context, filters, calls };
 }
 
 const rate = (rateE8: bigint, factor: bigint) => ({
@@ -68,7 +71,7 @@ describe("readFxRateContext", () => {
     );
     for (const version of [1, 75]) {
       const scope = { currency: "USD", version, correctedByShown: 150 };
-      const { context, filters } = await countedRead(target, scope);
+      const { context, filters, calls } = await countedRead(target, scope);
       expect(context.row).toEqual({
         validFrom: "2026-03-10",
         version,
@@ -84,6 +87,14 @@ describe("readFxRateContext", () => {
           cursor: `2026-03-10.${version - 1}`,
           limit: 1,
         },
+      ]);
+      // D1116: five reads in all, whatever the day holds.
+      expect(calls.sort()).toEqual([
+        "company",
+        "currency",
+        "effectiveFxRate",
+        "effectiveFxRate",
+        "fxRates",
       ]);
     }
   }, 60_000);
