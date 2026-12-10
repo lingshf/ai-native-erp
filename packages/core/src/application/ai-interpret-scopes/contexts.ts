@@ -56,3 +56,4 @@ export type { FixedAssetDepreciationContext } from "./fixed-asset-depreciation.t
 export type { VariableCostingContext } from "./variable-costing.ts";
 export type { LedgerAccountContext, LedgerAccountScope } from "./ledger-account.ts";
 export type { BusinessEventContext } from "./business-event.ts";
+export type { FxRateContext, FxRateScope } from "./fx-rate.ts";

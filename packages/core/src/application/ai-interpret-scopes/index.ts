@@ -60,6 +60,8 @@ import type {
   LedgerAccountContext,
   LedgerAccountScope,
   BusinessEventContext,
+  FxRateContext,
+  FxRateScope,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -143,7 +145,8 @@ export type AiInterpretScope =
   | { readonly kind: "fixedAssetDepreciation"; readonly inputs: unknown }
   | { readonly kind: "variableCosting"; readonly inputs: unknown }
   | LedgerAccountScope
-  | { readonly kind: "businessEvent"; readonly eventId: string };
+  | { readonly kind: "businessEvent"; readonly eventId: string }
+  | FxRateScope;
 /** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
 export interface InterpretClock {
   now(): string;
@@ -222,7 +225,8 @@ export type AiInterpretContext =
   | FixedAssetDepreciationContext
   | VariableCostingContext
   | LedgerAccountContext
-  | BusinessEventContext;
+  | BusinessEventContext
+  | FxRateContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

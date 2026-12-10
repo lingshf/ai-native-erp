@@ -72,6 +72,7 @@ import { fixedAssetDepreciationScope } from "./fixed-asset-depreciation.ts";
 import { variableCostingScope } from "./variable-costing.ts";
 import { ledgerAccountScope } from "./ledger-account.ts";
 import { businessEventScope } from "./business-event.ts";
+import { fxRateScope } from "./fx-rate.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -225,4 +226,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   variableCosting: variableCostingScope,
   ledgerAccount: ledgerAccountScope,
   businessEvent: businessEventScope,
+  fxRate: fxRateScope,
 };

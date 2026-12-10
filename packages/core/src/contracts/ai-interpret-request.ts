@@ -35,6 +35,7 @@ import { fixedAssetDepreciationInputSchema } from "./fixed-asset-depreciation-sc
 import { variableCostingInputSchema } from "./variable-costing-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import { dimensionCodeSchema, dimensionValueCodeSchema } from "./dimensions.ts";
+import { fxRateSchema } from "./fx.ts";
 
 const tradeInvoiceListScopeSchema = z
   .strictObject({
@@ -68,6 +69,18 @@ const ledgerAccountScopeSchema = z
   })
   .refine((scope) => (scope.dimension === undefined) === (scope.value === undefined), {
     path: ["value"],
+  });
+const fxRateScopeSchema = z
+  .strictObject({
+    kind: z.literal("fxRate"),
+    type: fxRateSchema.shape.type,
+    currency: fxRateSchema.shape.currency,
+    validFrom: fxRateSchema.shape.validFrom,
+    version: fxRateSchema.shape.version,
+    correctedByShown: fxRateSchema.shape.version.nullable(),
+  })
+  .refine((scope) => scope.correctedByShown === null || scope.correctedByShown > scope.version, {
+    path: ["correctedByShown"],
   });
 
 // FAMA-12 (D911): the request the interpret route parses and OpenAPI publishes. The browser loads
@@ -104,6 +117,7 @@ const ledgerAccountScopeSchema = z
 // FAMA-39 (D1090) swaps `variableCosting`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
+// AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -170,6 +184,7 @@ const strictScopes = [
   }),
   z.strictObject({ kind: z.literal("variableCosting"), inputs: variableCostingInputSchema }),
   ledgerAccountScopeSchema,
+  fxRateScopeSchema,
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),
