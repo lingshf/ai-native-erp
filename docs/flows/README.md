@@ -45,7 +45,10 @@
 | [fair-value-investment-flow.md](fair-value-investment-flow.md) | 交易性金融资产与 FVOCI 权益（FA-17）：总图与细节（v0.37.0） |
 | [expected-credit-loss-flow.md](expected-credit-loss-flow.md) | 债权投资减值三阶段（FA-18）：总图与细节（v0.37.0） |
 | [bond-payable-flow.md](bond-payable-flow.md) | 可转换公司债券（发行方，FA-19）：总图与细节（v0.37.0） |
-| [fixed-asset-depreciation-flow.md](fixed-asset-depreciation-flow.md) | 固定资产折旧方法（FA-20）：总图与细节（v0.37.0） |
+| [fixed-asset-depreciation-flow.md](fixed-asset-depreciation-flow.md) | 固定资产折旧方法（FA-20）：总图与细节（v0.37.0）；工作量法（v0.38.0） |
+| [variable-costing-flow.md](variable-costing-flow.md) | 变动成本法与完全成本法（MA-16）：总图、样例数字、无结果情形与 AI 范围（v0.38.0） |
+| [revenue-recognition-flow.md](revenue-recognition-flow.md) | 收入确认五步法（FA-21）：总图、样例数字、差额称呼与 AI 范围（v0.38.0） |
+| [s56-s57-interpret-flow.md](s56-s57-interpret-flow.md) | 会计事件、汇率逐行、科目逐行的 ✦ AI 解读（AI-26、AI-28、AI-27）（v0.38.0） |
 | [trade-interpret-s52-s55-flow.md](trade-interpret-s52-s55-flow.md) | 付款核销、贸易调整与明细账的 ✦ AI 解读（AI-23、AI-24、AI-25）：总图与三个白名单（v0.37.0） |
 | [consolidation-elimination-flow.md](consolidation-elimination-flow.md) | 合并抵销（FA-13）：总图、样例数字、不出结果的情形（v0.36.0） |
 | [lease-liability-flow.md](lease-liability-flow.md) | 租赁负债（FA-14）：总图、样例数字、付款时点与边界（v0.36.0） |
