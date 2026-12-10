@@ -109,8 +109,10 @@ function AllocationTable({ result, names, language, t }: Shown) {
   );
 }
 
+type Unnamed = Omit<Shown, "names">;
+
 /** The five steps in order, a sentence each; steps 4 and 5 share the allocation table. */
-function Steps({ result, names, language, t }: Shown) {
+function Steps({ result, language, t }: Unnamed) {
   const amount = (value: string) => decimalText(value, language);
   const price = amount(result.transactionPrice);
   return (
@@ -141,7 +143,7 @@ function Steps({ result, names, language, t }: Shown) {
 }
 
 /** Received less recognised, its reading under assumption S, and S itself, always beside it. */
-function Gap({ result, language, t }: Omit<Shown, "names">) {
+function Gap({ result, language, t }: Unnamed) {
   const amount = (value: string) => decimalText(value, language);
   const params = { amount: amount(result.gap.replace(/^-/u, "")) };
   return (
@@ -163,11 +165,12 @@ function Gap({ result, language, t }: Omit<Shown, "names">) {
 
 /** FAMA-41 (D1103): the five steps, the allocation table and the gap. */
 export function RevenueRecognitionResult(props: Shown) {
+  const unnamed: Unnamed = { result: props.result, language: props.language, t: props.t };
   return (
     <div className="revenue-results-body">
-      <Steps {...props} />
+      <Steps {...unnamed} />
       <AllocationTable {...props} />
-      <Gap result={props.result} language={props.language} t={props.t} />
+      <Gap {...unnamed} />
     </div>
   );
 }

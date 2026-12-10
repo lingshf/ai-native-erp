@@ -16,8 +16,18 @@ const issuesOf = (input: RevenueRecognitionInput) => {
   const result = calculateRevenueRecognition(input);
   return result.status === "fieldIssues" ? result.issues : [];
 };
-const point: RevenueObligationInput = { ssp: "1.00", method: "point", satisfied: true, progress: "" };
-const over: RevenueObligationInput = { ssp: "1.00", method: "over", satisfied: false, progress: "50" };
+const point: RevenueObligationInput = {
+  ssp: "1.00",
+  method: "point",
+  satisfied: true,
+  progress: "",
+};
+const over: RevenueObligationInput = {
+  ssp: "1.00",
+  method: "over",
+  satisfied: false,
+  progress: "50",
+};
 
 describe("FA-21 revenue recognition", () => {
   it("matches every hand-calculated figure, keys in order", () => {
