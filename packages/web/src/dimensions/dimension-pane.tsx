@@ -1,8 +1,9 @@
 import type { DimensionDto } from "@erp/core/contracts/dimensions";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
-import { useQueryClient } from "@tanstack/react-query";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import { useRef, useState } from "react";
+import { type InfiniteData, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { usePinnedRowPanel } from "../ai-interpret/use-row-panel.ts";
+import type { Language } from "../ui/index.ts";
 import { DimensionActions } from "./dimension-actions.tsx";
 import { DimensionEditor } from "./dimension-editor.tsx";
 import { Notice } from "./dimension-failure.tsx";
@@ -16,33 +17,33 @@ export function DimensionPane({
   company,
   kind,
   dimension,
+  teaching,
+  language,
   t,
 }: {
   company: CompanyDto;
   kind: Kind;
   dimension: string;
+  teaching: boolean;
+  language: Language;
   t: T;
 }) {
   const [editing, setEditing] = useState<DimensionDto | null | undefined>();
   const client = useQueryClient();
   const queryKey = ["dimensions", company.code, kind, dimension];
-  const refresh = () => void client.resetQueries({ queryKey, exact: true });
+  // TLIST-04 re-reads page one only; AI-29 (D1121 ⑤) keeps it on screen meanwhile, so an open ✦
+  // panel whose row is still listed stays and is not resent.
+  const refresh = () => {
+    client.setQueryData<InfiniteData<unknown>>(
+      queryKey,
+      (data) => data && { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) },
+    );
+    void client.refetchQueries({ queryKey, exact: true });
+  };
   const page = useDimensionPage(company.code, kind, dimension);
   const rows = pageItems(page.data);
-  const scroll = useRef<HTMLElement>(null);
-  const virtual = rows.length > 100;
-  const virtualizer = useVirtualizer({
-    count: virtual ? rows.length : 0,
-    getScrollElement: () => scroll.current,
-    estimateSize: () => 44,
-    overscan: 5,
-  });
-  const measured = virtualizer.getVirtualItems();
-  const visible = virtual
-    ? measured.map((item) => ({ row: rows[item.index], index: item.index }))
-    : rows.map((row, index) => ({ row, index }));
-  const before = virtual ? (measured[0]?.start ?? 0) : 0,
-    after = virtual ? virtualizer.getTotalSize() - (measured.at(-1)?.end ?? 0) : 0;
+  // AI-29 (D1121 ⑤, D1123): one ✦ panel per pane; its row stays rendered while scrolled away.
+  const { slot, view } = usePinnedRowPanel(company.code, rows);
   return (
     <>
       <DimensionActions
@@ -56,13 +57,11 @@ export function DimensionPane({
       <DimensionTable
         kind={kind}
         rows={rows}
-        visible={visible}
-        before={before}
-        after={after}
-        scroll={scroll}
+        view={view}
         empty={Boolean(page.data) && rows.length === 0}
         onEdit={setEditing}
         t={t}
+        interpret={{ company, teaching, language, slot }}
       />
       <LoadMoreButton pages={page} className="btn btn-secondary ui-master-more" t={t} />
       {editing !== undefined && (

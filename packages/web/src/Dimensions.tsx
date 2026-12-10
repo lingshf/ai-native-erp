@@ -62,11 +62,21 @@ export function Dimensions({ preferences }: { preferences: Preferences }) {
       {companies.isError && (
         <Notice error={companies.error} t={t} retry={() => void companies.refetch()} />
       )}
-      {company && <CompanyDimensions key={company.code} company={company} t={t} />}
+      {company && (
+        <CompanyDimensions key={company.code} company={company} preferences={preferences} t={t} />
+      )}
     </section>
   );
 }
-function CompanyDimensions({ company, t }: { company: CompanyDto; t: T }) {
+function CompanyDimensions({
+  company,
+  preferences: { teaching, language },
+  t,
+}: {
+  company: CompanyDto;
+  preferences: Preferences;
+  t: T;
+}) {
   const [kind, setKind] = useState<Kind>("dimension"),
     [dimension, setDimension] = useState("");
   const definitions = useDimensionPage(company.code, "dimension", "", kind === "value");
@@ -121,6 +131,8 @@ function CompanyDimensions({ company, t }: { company: CompanyDto; t: T }) {
           company={company}
           kind={kind}
           dimension={kind === "value" ? dimension : ""}
+          teaching={teaching}
+          language={language}
           t={t}
         />
       )}

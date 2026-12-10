@@ -1154,3 +1154,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1122 | 表 | AI-30 设计：<br>① 行为等价 = 现有测试与断言一个不改 | [design/tasks/AI-30-onpanel-migration.md:142](tasks/AI-30-onpanel-migration.md)；[design/tasks/AI-30-onpanel-migration.md:30](tasks/AI-30-onpanel-migration.md)；[design/tasks/AI-30-onpanel-migration.md:75](tasks/AI-30-onpanel-migration.md) |
 | D1123 | 表 | AI-29 复用 AI-27 行面板（TL 决定）：<br>① `useRowPanel`、`keepRow`、`win`… | [design/tasks/AI-29-dimension-interpret.md:166](tasks/AI-29-dimension-interpret.md) |
 | D1124 | 表 | 共用按钮加可选属性 `abortKey`：<br>① 值变化（首次挂载不算）时面板在同一次提交内执行与“取消”按钮相同的… | [design/tasks/AI-30-onpanel-migration.md:143](tasks/AI-30-onpanel-migration.md)；[design/tasks/AI-30-onpanel-migration.md:75](tasks/AI-30-onpanel-migration.md) |
+| D1125 | 表 | AI-29 一次性预算放宽（依据 D1123 拆出的共用 chunk，构建名随 Rollup 取模块名，评审时为 `_p`… | [design/tasks/AI-29-dimension-interpret.md:167](tasks/AI-29-dimension-interpret.md) |

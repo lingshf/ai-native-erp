@@ -31,6 +31,7 @@ import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
 import { fxRateInterpretLabels } from "./interpret-labels-fx-rate.ts";
 import { chartAccountInterpretLabels } from "./interpret-labels-chart-account.ts";
+import { dimensionConfigInterpretLabels } from "./interpret-labels-dimension-config.ts";
 
 export const calculatorInterpretLabels = {
   zh: {
@@ -64,6 +65,7 @@ export const calculatorInterpretLabels = {
     businessEvent: businessEventInterpretLabels.zh,
     fxRate: fxRateInterpretLabels.zh,
     chartAccount: chartAccountInterpretLabels.zh,
+    dimensionConfig: dimensionConfigInterpretLabels.zh,
   },
   en: {
     specialOrder: specialOrderInterpretLabels.en,
@@ -96,5 +98,6 @@ export const calculatorInterpretLabels = {
     businessEvent: businessEventInterpretLabels.en,
     fxRate: fxRateInterpretLabels.en,
     chartAccount: chartAccountInterpretLabels.en,
+    dimensionConfig: dimensionConfigInterpretLabels.en,
   },
 } as const;

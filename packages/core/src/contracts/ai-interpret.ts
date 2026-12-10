@@ -211,6 +211,14 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     code: z.string().max(4),
     revision: z.number(),
   }),
+  // AI-29 (D1121): one dimension configuration row; ai-interpret-request.ts holds the rules.
+  z.strictObject({
+    kind: z.literal("dimensionConfig"),
+    configKind: z.enum(["dimension", "value", "defaults", "derivation", "structure", "balance"]),
+    code: z.string().max(40),
+    dimension: z.string().max(32).optional(),
+    revision: z.number(),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

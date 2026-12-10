@@ -3,8 +3,10 @@ import type { AccountDto, CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import { Badge } from "../ui/components/index.tsx";
 import type { T } from "./account-messages.ts";
-import { AccountInterpret, AccountInterpretNote, type RowSlot } from "./account-interpret.tsx";
-import type { AccountWindow } from "./account-window.ts";
+import type { RowSlot } from "../ai-interpret/use-row-panel.ts";
+import type { PinnedWindow } from "../ui/pinned-window.ts";
+import { SpacerRow } from "../ui/spacer-row.tsx";
+import { AccountInterpret, AccountInterpretNote } from "./account-interpret.tsx";
 
 const columns = [
   "master.code",
@@ -13,16 +15,6 @@ const columns = [
   "master.active",
   "master.edit",
 ] as const;
-
-function Spacer({ height }: { height: number }) {
-  if (height <= 0) return null;
-  return (
-    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: Empty native spacer rows contain no focus targets.
-    <tr aria-hidden="true">
-      <td colSpan={5} style={{ height, padding: 0 }} />
-    </tr>
-  );
-}
 
 /** One account row; a built-in account's Edit is read-only in a teaching company, its ✦ is not. */
 function AccountRow({
@@ -95,7 +87,7 @@ export function AccountRows({
   t: T;
   edit: (account: AccountDto) => void;
   slot: RowSlot;
-  view: AccountWindow;
+  view: PinnedWindow<AccountDto>;
 }) {
   const { panel } = slot;
   const { scroll, visible, after } = view;
@@ -124,13 +116,13 @@ export function AccountRows({
             </tr>
           </thead>
           <tbody>
-            {visible.map(({ account, index, gap }) => (
+            {visible.map(({ row: account, index, gap }) => (
               <Fragment key={account.code}>
-                <Spacer height={gap} />
+                <SpacerRow height={gap} columns={columns.length} />
                 <AccountRow {...{ account, index, company, teaching, language, t, edit, slot }} />
               </Fragment>
             ))}
-            <Spacer height={after} />
+            <SpacerRow height={after} columns={columns.length} />
           </tbody>
         </table>
         {rows.length === 0 && <p className="empty-state">{t("master.empty")}</p>}

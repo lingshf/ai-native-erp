@@ -38,7 +38,7 @@ export const conflict = () =>
   );
 
 /** Gives the virtual list a viewport in jsdom (virtual-core reads the scroll element's offsets). */
-function viewport() {
+export function viewport() {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
     new DOMRect(0, 0, 1000, 480),
   );

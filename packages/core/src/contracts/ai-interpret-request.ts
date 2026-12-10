@@ -35,7 +35,12 @@ import { fixedAssetDepreciationInputSchema } from "./fixed-asset-depreciation-sc
 import { variableCostingInputSchema } from "./variable-costing-schema.ts";
 import { revenueRecognitionInputSchema } from "./revenue-recognition-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
-import { dimensionCodeSchema, dimensionValueCodeSchema } from "./dimensions.ts";
+import {
+  dimensionCodeSchema,
+  dimensionConfigSchema,
+  dimensionQuerySchema,
+  dimensionValueCodeSchema,
+} from "./dimensions.ts";
 import { fxRateSchema } from "./fx.ts";
 
 const tradeInvoiceListScopeSchema = z
@@ -83,6 +88,23 @@ const fxRateScopeSchema = z
   .refine((scope) => scope.correctedByShown === null || scope.correctedByShown > scope.version, {
     path: ["correctedByShown"],
   });
+const dimensionCodeRules = new Map(
+  dimensionConfigSchema.options.map((option) => [option.shape.kind.value, option.shape.code]),
+);
+const dimensionConfigScopeSchema = z
+  .strictObject({
+    kind: z.literal("dimensionConfig"),
+    configKind: dimensionQuerySchema.shape.kind.unwrap(),
+    code: z.string(),
+    dimension: dimensionCodeSchema.optional(),
+    revision: snapshotNumber.min(1),
+  })
+  .refine((scope) => dimensionCodeRules.get(scope.configKind)?.safeParse(scope.code).success, {
+    path: ["code"],
+  })
+  .refine((scope) => (scope.configKind === "value") === (scope.dimension !== undefined), {
+    path: ["dimension"],
+  });
 
 // FAMA-12 (D911): the request the interpret route parses and OpenAPI publishes. The browser loads
 // `ai-interpret.ts` for the result schema, so the flexible budget input rule stays out of it (it
@@ -121,6 +143,8 @@ const fxRateScopeSchema = z
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
 // AI-27 (D1104) holds `chartAccount` to an account code and the row's positive revision.
+// AI-29 (D1121) holds `dimensionConfig` to its configuration kind's own code rule, a parent
+// dimension exactly when the kind is `value`, and the row's positive revision.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -194,6 +218,7 @@ const strictScopes = [
     code: accountCodeSchema,
     revision: snapshotNumber.min(1),
   }),
+  dimensionConfigScopeSchema,
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

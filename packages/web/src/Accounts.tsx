@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { useAccountWindow } from "./accounts/account-window.ts";
 import {
   accountsPageSchema,
   companiesPageSchema,
@@ -15,7 +14,7 @@ import { PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import "./pages/accounts.css";
 import { AccountEditor } from "./accounts/account-editor.tsx";
 import { AccountRows } from "./accounts/account-rows.tsx";
-import { useRowPanel } from "./accounts/account-interpret.tsx";
+import { usePinnedRowPanel } from "./ai-interpret/use-row-panel.ts";
 import { accountT, failure, type T } from "./accounts/account-messages.ts";
 import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 
@@ -183,8 +182,7 @@ function CompanyAccounts({
   const client = useQueryClient();
   const [editing, setEditing] = useState<AccountCommand | null>(null);
   const { queryKey, accounts, rows } = useAccountPages(company.code);
-  const slot = useRowPanel(company.code, rows);
-  const view = useAccountWindow(rows, slot.panel?.code);
+  const { slot, view } = usePinnedRowPanel(company.code, rows);
   const refresh = () => void client.resetQueries({ queryKey, exact: true });
   return (
     <>

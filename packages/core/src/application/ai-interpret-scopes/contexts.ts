@@ -59,3 +59,4 @@ export type { LedgerAccountContext, LedgerAccountScope } from "./ledger-account.
 export type { BusinessEventContext } from "./business-event.ts";
 export type { FxRateContext, FxRateScope } from "./fx-rate.ts";
 export type { ChartAccountContext, ChartAccountScope } from "./chart-account.ts";
+export type { DimensionConfigContext, DimensionConfigScope } from "./dimension-config.ts";
