@@ -1140,3 +1140,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1108 | 无 | | |
 | D1109 | 表 | AI-27a（#850）体积放行：静态引用 `_interpret-button.js` 的路由，每个的增量须恰等于该共… | [design/tasks/S57.md:129](tasks/S57.md) |
 | D1110 | 表 | AI-27a（#850）在 `InterpretButton` 再追加两个可选属性（丙线提出，供 AI-27、AI-28… | [design/tasks/S57.md:130](tasks/S57.md) |
+| D1111 | 无 | | |
+| D1112 | 表 | AI-27a（#850）面板体积补放宽（规则 9 唯一一次）：评审要求的 `invalid` 回复按失败处理（D1106… | [design/tasks/S57.md:131](tasks/S57.md) |
