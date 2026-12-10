@@ -59,6 +59,7 @@ import type {
   FixedAssetDepreciationContext,
   VariableCostingContext,
   RevenueRecognitionContext,
+  SupportAllocationContext,
   LedgerAccountContext,
   BusinessEventContext,
   FxRateContext,
@@ -140,6 +141,7 @@ export type AiInterpretContext =
   | FixedAssetDepreciationContext
   | VariableCostingContext
   | RevenueRecognitionContext
+  | SupportAllocationContext
   | LedgerAccountContext
   | BusinessEventContext
   | FxRateContext

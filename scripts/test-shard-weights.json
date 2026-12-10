@@ -681,5 +681,13 @@
   "packages/web/test/variable-costing-interpret-races.test.tsx": 6000,
   "packages/web/test/variable-costing-interpret-loading.test.tsx": 1500,
   "packages/web/test/fixed-asset-depreciation-interpret-flow.test.tsx": 5000,
-  "packages/web/test/fixed-asset-depreciation-interpret-loading.test.tsx": 1500
+  "packages/web/test/fixed-asset-depreciation-interpret-loading.test.tsx": 1500,
+  "packages/core/test/application/support-allocation.test.ts": 800,
+  "packages/infra/test/demo-ai-support-allocation.test.ts": 50,
+  "packages/infra/test/http/ai-interpret-ma-s58-support-allocation.test.ts": 6000,
+  "packages/infra/test/scenarios/textbook/ma17-support-allocation.test.ts": 3,
+  "packages/web/test/support-allocation.test.tsx": 6000,
+  "packages/web/test/support-allocation-state.test.tsx": 5000,
+  "packages/web/test/support-allocation-races.test.tsx": 7000,
+  "packages/web/test/support-allocation-loading.test.tsx": 4000
 }

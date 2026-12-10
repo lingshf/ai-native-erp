@@ -184,6 +184,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("revenueRecognition"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-42 (D1120): MA-17's departments; the server swaps in its own schema.
+  z.strictObject({
+    kind: z.literal("supportAllocation"),
+    input: z.record(z.string(), z.unknown()),
+  }),
   // AI-25 (D1088): one account's ledger snapshot; contracts/ai-interpret-request.ts holds the rules.
   z.strictObject({
     kind: z.literal("ledgerAccount"),

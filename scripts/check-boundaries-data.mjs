@@ -131,6 +131,8 @@ export const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/variable-costing-schema": "contracts",
   "@erp/core/contracts/revenue-recognition": "contracts",
   "@erp/core/contracts/revenue-recognition-schema": "contracts",
+  "@erp/core/contracts/support-allocation": "contracts",
+  "@erp/core/contracts/support-allocation-schema": "contracts",
   "@erp/core/contracts/costing-posting": "contracts",
   "@erp/core/contracts/costing-posting-schema": "contracts",
 });
@@ -199,6 +201,9 @@ export const applicationContracts = new Set([
   "@erp/core/contracts/variable-costing-schema",
   "@erp/core/contracts/revenue-recognition",
   "@erp/core/contracts/revenue-recognition-schema",
+  // FAMA-42 (D1120): MA-17's three support allocation methods, recomputed by `supportAllocation`.
+  "@erp/core/contracts/support-allocation",
+  "@erp/core/contracts/support-allocation-schema",
   "@erp/core/contracts/expected-credit-loss-schema",
 ]);
 // REFAC-46b (D800): lazy routes must pull only the contract domains they use.
