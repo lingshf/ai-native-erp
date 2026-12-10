@@ -207,12 +207,7 @@ function QuestionForm({
           ✦ {sendLabel}
         </button>
         {state.pending && (
-          <button
-            ref={focus.cancel}
-            type="button"
-            className="btn btn-secondary"
-            onClick={cancel}
-          >
+          <button ref={focus.cancel} type="button" className="btn btn-secondary" onClick={cancel}>
             {text.cancel}
           </button>
         )}

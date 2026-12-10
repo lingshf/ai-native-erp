@@ -44,7 +44,8 @@ function renderHeld(abortKey?: number) {
   return {
     held,
     last: () => seen.at(-1),
-    signal: () => fetcher.mock.calls.find(([path]) => String(path).includes("interpret"))?.[1]?.signal,
+    signal: () =>
+      fetcher.mock.calls.find(([path]) => String(path).includes("interpret"))?.[1]?.signal,
     rekey: (key?: number) => view.rerender(button(key)),
   };
 }

@@ -103,19 +103,22 @@ describe("depreciation ✦ on panel reports (AI-30, D1122 §5)", () => {
     expect(held.sent()).toBe(1);
   });
 
-  it("g: another company chosen while out: no panel or answer there, aborted, the notice kept", async () => {
+  // The app bar's switch remounts the whole page (D842, `onSwitch`), so the notice goes with it,
+  // as on main b7e81ce.
+  it("g: another company chosen while out: no panel, answer or notice there, aborted", async () => {
     const { fetcher, held } = await open();
     fireEvent.click(explain(zh));
     await send(held, 1);
     choose("straightLine");
+    expect(changed()).toBeTruthy();
     await send(held, 2);
     switchCompany("OTHER");
     await vi.waitFor(() => expect(lastInterpretSignal(fetcher).aborted).toBe(true));
     expect(panel()).toBeNull();
-    expect(changed()).toBeTruthy();
+    expect(changed()).toBeNull();
     await held.arrive(1, answerReply("旧解读"));
     expect(screen.queryByText("旧解读")).toBeNull();
     expect(panel()).toBeNull();
-    expect(changed()).toBeTruthy();
+    expect(changed()).toBeNull();
   });
 });

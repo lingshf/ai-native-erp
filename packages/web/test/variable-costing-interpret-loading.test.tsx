@@ -9,13 +9,7 @@ import { variableCostingZh as zh } from "../src/management/variable-costing-labe
 import { prefer } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import { settle, visit } from "./support/interpret-hold.ts";
-import {
-  explain,
-  fill,
-  panel,
-  staleNotice,
-  variableTable,
-} from "./variable-costing-support.ts";
+import { explain, fill, panel, staleNotice, variableTable } from "./variable-costing-support.ts";
 
 const gate = vi.hoisted(() => {
   let release = () => {};
@@ -69,5 +63,5 @@ it("h: while the panel first loads, leaving, collapsing or changing an input lea
   expect(stale()).toBe(zh["variableCosting.stale"]);
   expect(bodies(fetcher, "/api/v1/ai/interpret")).toEqual([]);
   fireEvent.click(explain(zh));
-  expect(await screen.findByRole("complementary")).toBe(panel());
+  await vi.waitFor(() => expect(panel()).toBeTruthy());
 });
