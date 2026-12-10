@@ -654,6 +654,8 @@
   "packages/web/test/business-events-interpret.test.tsx": 6000,
   "packages/infra/test/demo-ai-chart-account.test.ts": 200,
   "packages/infra/test/http/ai-interpret-chart-account.test.ts": 4000,
+  "packages/infra/test/http/account-interpret-gui.slow.test.ts": 20000,
+  "packages/web/test/account-interpret.test.tsx": 6000,
   "packages/core/test/application/fixed-asset-depreciation-units.test.ts": 400,
   "packages/web/test/fixed-asset-depreciation-units.test.tsx": 8000,
   "packages/web/test/fixed-asset-depreciation-races.test.tsx": 6000,
