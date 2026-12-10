@@ -75,6 +75,8 @@
     "./contracts/fixed-asset-depreciation-schema": "./src/contracts/fixed-asset-depreciation-schema.ts",
     "./contracts/variable-costing": "./src/contracts/variable-costing.ts",
     "./contracts/variable-costing-schema": "./src/contracts/variable-costing-schema.ts",
+    "./contracts/revenue-recognition": "./src/contracts/revenue-recognition.ts",
+    "./contracts/revenue-recognition-schema": "./src/contracts/revenue-recognition-schema.ts",
     "./contracts/costing-posting": "./src/contracts/costing-posting.ts",
     "./contracts/costing-posting-schema": "./src/contracts/costing-posting-schema.ts",
     "./contracts/insights": "./src/contracts/insights.ts",

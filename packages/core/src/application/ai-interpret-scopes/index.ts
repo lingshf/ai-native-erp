@@ -57,6 +57,7 @@ import type {
   TradeActionContext,
   FixedAssetDepreciationContext,
   VariableCostingContext,
+  RevenueRecognitionContext,
   LedgerAccountContext,
   LedgerAccountScope,
   BusinessEventContext,
@@ -142,6 +143,7 @@ export type AiInterpretScope =
     }
   | { readonly kind: "fixedAssetDepreciation"; readonly inputs: unknown }
   | { readonly kind: "variableCosting"; readonly inputs: unknown }
+  | { readonly kind: "revenueRecognition"; readonly input: unknown }
   | LedgerAccountScope
   | { readonly kind: "businessEvent"; readonly eventId: string };
 /** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
@@ -221,6 +223,7 @@ export type AiInterpretContext =
   | TradeActionContext
   | FixedAssetDepreciationContext
   | VariableCostingContext
+  | RevenueRecognitionContext
   | LedgerAccountContext
   | BusinessEventContext;
 

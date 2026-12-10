@@ -1,0 +1,101 @@
+/* FAMA-41 (D1103): the revenue recognition page. Shared looks live in components.css; this lays
+ * out the amounts, one fieldset per obligation, the five steps and the allocation table (which
+ * scrolls in its own .grid-wrap.scroll-hint). Fields stack below 600 px. */
+.revenue,
+.revenue-inputs,
+.revenue-results,
+.revenue-results-body,
+.revenue-obligations,
+.revenue-gap {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.revenue h3,
+.revenue h4,
+.revenue-steps p,
+.revenue-gap p,
+.revenue-note {
+  margin: 0;
+}
+.revenue-note {
+  color: var(--color-text-muted);
+}
+.revenue-amounts,
+.revenue-row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+.revenue-row > legend {
+  grid-column: 1 / -1;
+  padding: 0;
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.revenue-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.revenue-field input:not([type="checkbox"]),
+.revenue-field select {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.revenue-field input[inputmode="decimal"] {
+  text-align: end;
+}
+.revenue-remove {
+  justify-self: start;
+}
+.revenue .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.revenue-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.revenue-stale:empty {
+  display: none;
+}
+.revenue-stale {
+  font-weight: 600;
+}
+.revenue-steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.revenue-steps li {
+  display: grid;
+  gap: var(--space-1);
+}
+.revenue-total th,
+.revenue-total td {
+  font-weight: 600;
+}
+.revenue-table-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+.revenue-assumption {
+  font-weight: 600;
+}
+@media (max-width: 599px) {
+  .revenue-amounts,
+  .revenue-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

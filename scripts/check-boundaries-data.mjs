@@ -129,6 +129,8 @@ export const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/fixed-asset-depreciation-schema": "contracts",
   "@erp/core/contracts/variable-costing": "contracts",
   "@erp/core/contracts/variable-costing-schema": "contracts",
+  "@erp/core/contracts/revenue-recognition": "contracts",
+  "@erp/core/contracts/revenue-recognition-schema": "contracts",
   "@erp/core/contracts/costing-posting": "contracts",
   "@erp/core/contracts/costing-posting-schema": "contracts",
 });
@@ -195,6 +197,8 @@ export const applicationContracts = new Set([
   // FAMA-39 (D1090): MA-16's variable vs absorption costing, recomputed by `variableCosting`.
   "@erp/core/contracts/variable-costing",
   "@erp/core/contracts/variable-costing-schema",
+  "@erp/core/contracts/revenue-recognition",
+  "@erp/core/contracts/revenue-recognition-schema",
   "@erp/core/contracts/expected-credit-loss-schema",
 ]);
 // REFAC-46b (D800): lazy routes must pull only the contract domains they use.
