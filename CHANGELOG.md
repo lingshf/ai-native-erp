@@ -15,7 +15,7 @@
 
 ### Changed
 
-- **业务事件、变动成本、折旧三页 ✦ 改用 `onPanel` / `onToggle`（AI-30，[#862](https://github.com/lingshf/ai-native-erp/pull/862)）**：无用户可见变化。
+- **业务事件、变动成本、折旧三页 ✦ 改用 `onPanel` / `onToggle`（AI-30，[#862](https://github.com/lingshf/ai-native-erp/pull/862)）**：行为与文案不变；唯一可见差异是变动成本法（MA-16）页在请求进行中时，✦ 按钮的悬停提示（`title`）显示“解读两法利润差额”，按钮的可访问名称不变。
 
 ## [0.38.0] - 2026-12-10
 
