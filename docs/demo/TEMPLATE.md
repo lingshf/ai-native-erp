@@ -33,6 +33,7 @@
 26. **开窗前核对**（v0.29.0，D950；自下一个 Sprint 的 Demo 起强制）：申请开窗前必须**全部完成**下面三项，并留存原始证据（路径、SHA-256、行数，D492），附进开窗申请；缺一项不批准窗口，窗口开启后不得补做。(a) **取 CI 包**（要求 17 / 22，D681）：应用与 tooling 两处用 `fetch-deps.ps1` 取 CI 构建的依赖包，输出存成文件并记录退出码 0，之后 `git status --porcelain` 为空；不用本机 `npm ci`。(b) **开窗前双端口快照**（要求 23，D507）：`gate-snapshot.ps1 -Once`，批准端口与 4173 各有一行 `pid=none`，保存 TSV。(c) **`-SkipCapture` 预演**（要求 25，D509）：对本版本实跑，日志含端口释放行。任一项在窗口开启后才做、用了本机 `npm ci`，或没有留存原始文件，都要在 `run-through.md` 偏差一节如实列出，并由协调者以 Dxxx 逐项处置，不能默认通过。先例：v0.29.0 三项都发生了偏差，协调者以 D950 一次性接受（依据：窗口内零计数预检、counted-after=0、22 张截图已独立核验），不是常规做法。
 27. **写入防护、清理收据与解读截图**（S46 回顾，[D1022](../../design/tasks/S46.md#决定) ①②⑤，自 v0.34.0 起）：(a) runner 或 seed 中拦截写请求的防护（如 `Assert-Owner` 归属不符不发订单 POST）在**开窗前**的隔离替身（要求 10、11）中实际触发拒绝分支，记录在哪一步退出、退出码，并以替身请求日志证明被拦截的写请求恰为 0 次；退出码与 runner 日志不能单独证明。窗口内 capture 干跑（要求 17、18(b)）不能代替这项替身，只用于 capture 脚本自身不发写请求的断言，且须在正式运行之前通过。runner 相对上一版有新增步骤或新增防护时，不得引用先例豁免要求 9–12；只改版本名与场景数据时，豁免仍须协调者逐次以 Dxxx 登记。(b) **开窗前**评审核对 runner 已实现：删除临时账套前写出账套清单与 SHA-256 的收据；自建快照循环（要求 23）独立留存退出码与退出回执；开窗申请附预演中这两份产物的样本，缺任一项不批准窗口。**关窗后** `run-through.md` 列出本次实际的两份产物（路径、SHA-256、行数），缺件逐项列为偏差交协调者处置，不默认接受。(c) 解读类场景的截图断言除答案文字外，还须断言画面上可见被解读对象的标识或明细（v0.33.0 场景 21 只绑答案文字，截图左侧是空白新订单表单）。
 28. **宽表场景“滚动后补拍”**（S48 回顾改进项 A4，v0.36.0 起）：宽表在 `.grid-wrap` 内横向滚动是产品既定行为，不固定、不放宽视口宽度。Demo 计划的场景清单给宽表场景加“（宽表）”标记（v0.36.0 只有 MA-14 英文）。常规截图不变；之后只把该场景 `.grid-wrap` 的 `scrollLeft` 设为最大值（不滚页面），补拍一张，文件名加 `-scrolled` 后缀，并断言最后一列表头完整位于 `.grid-wrap` 可视区内；不溢出（如中文）就不补拍。带标记且已补拍的场景不再作为偏差披露；未标记的场景若出现截断，仍按偏差披露。
+29. **清场 fail-closed**（S58 评审，[D1131](../../design/tasks/PROC-12-demo-runner-fail-closed.md#决定)，自 v0.39.0 起）：runner 的 `finally` 必须调用 `scripts/demo/assert-cleanup.ps1`，并按[收尾](#收尾)一节的优先级（`try` 内异常 > 收据失败 1 > 清场失败 2–5）把非 0 结果作为进程退出码；不得只记日志。退出码与结果行以脚本头部注释为准：0 `cleanup ok`；2 参数错误或路径不允许删除（什么都没删）；3 账套删不掉；4 端口仍有监听（附 PID）；5 两者同时。脚本只删临时目录下叶名 `erp-demo-*` 的账套，不结束任何进程。开窗前的替身验证（要求 9–12）须含两个负例并留存退出码：替身演练中保持一个文件句柄使账套删不掉 → runner 非 0；占住批准端口不释放 → runner 非 0。开窗申请附 `pwsh -NoProfile -File scripts\demo\selftest-cleanup.ps1` 在本 RC 工具树上的输出（`n/m passed`、exit 0）。每版 `scripts/README.md` 写“本版实际计数”小节（场景数、基础截图、`-scrolled` 补拍、实拍总数、目录行数，各附出处），不从上一版复制计数（与要求 20 (a) 的 RC 数字自查衔接）。
 
 ## 启动与检查
 
@@ -167,18 +168,36 @@ runner 与 capture 的 stdout / stderr 先完整写入文件，再看输出；�
 
 ## 收尾
 
-只停本轮启动的进程（`$server`），只删本轮生成的目录。变量为空（本轮没有创建）就什么都不做，处理完立刻清空，避免下一轮误用：
+只停本轮启动的进程（`$server`），只删本轮生成的目录。变量为空（本轮没有创建）就什么都不做，处理完立刻清空，避免下一轮误用。删除账套与端口检查交给共用脚本 `scripts/demo/assert-cleanup.ps1`（要求 29）：账套删不掉或端口仍有监听时它以 3 / 4 / 5 退出，这里据此 `throw`，不能只看一行输出。脚本不结束任何进程；端口仍被占用时先确认归属，不要强停。
 
 ```powershell
 . {
   if ($server -and -not $server.HasExited) { Stop-Process -Id $server.Id -ErrorAction Stop }
-  if ($demo -and (Split-Path $demo -Leaf) -like "erp-demo-*") { Remove-Item -Recurse -Force $demo -ErrorAction Stop }
   if ($port) {
-    if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) { "端口 $port 仍有监听（可能不属于本轮，先确认归属，不要强停）" } else { "端口 $port 已释放" }
-  } else { "本轮没有创建任何对象，无需收尾" }
+    $demoArg = if ($demo) { @{ Demo = $demo } } else { @{} }
+    & scripts\demo\assert-cleanup.ps1 -Port $port @demoArg
+    $cleanupExit = $LASTEXITCODE
+  } else { "本轮没有创建任何对象，无需收尾"; $cleanupExit = 0 }
   $server = $null; $demo = $null; $db = $null; $port = $null
+  if ($cleanupExit) { throw "cleanup exit $cleanupExit（见上一行 cleanup FAILED: …）" }
 }
 ```
+
+runner 的 `finally` 用同一个脚本（v0.39.0 起，要求 29）。收据成功才删账套；收据失败时只断言端口，账套留给处置。清场失败不得被后续步骤覆盖为 0：
+
+```powershell
+$cleanupExit = 0
+try { ... } finally {
+  if ($server -and -not $server.HasExited) { Stop-Process -Id $server.Id }
+  $demoArg = if ($receiptOk -ne $false) { @{ Demo = $demo } } else { @{} }
+  & "$ToolRoot\scripts\demo\assert-cleanup.ps1" -Port $Port @demoArg
+  $cleanupExit = $LASTEXITCODE
+}
+if ($receiptOk -eq $false) { exit 1 }
+if ($cleanupExit) { exit $cleanupExit }
+```
+
+退出码优先级：`try` 内异常（照常传播，进程非 0）> 收据失败 1 > 清场失败 2–5。
 
 ## 替身验证（先于申请时段）
 
