@@ -193,7 +193,7 @@ const L = {
   resultChanged: { zh: "结果已更新，请重新解读", en: "Result changed; interpret again" },
   eventOpen: { zh: "解读这笔事件", en: "Explain this event" },
   eventsTable: { zh: "业务事件", en: "Business events" },
-  view: { zh: "查看", en: "View" },
+  eventView: { zh: "查看", en: "View" },
   privacy: { zh: "打开面板不发送；提交时发送给 AI", en: "Opening the panel sends nothing; Send shares with AI" },
   fxRatesTable: { zh: "汇率", en: "Rates" },
   accountsTable: { zh: "科目表", en: "Chart of accounts" },
@@ -1603,7 +1603,7 @@ function ma16VariableCosting(args) {
     for (const id of ["variable-costing-variable", "variable-costing-absorption"]) await mustBeOnScreen(page, page.locator(`table#${id}`), `${tag} MA-16 statement ${id}`);
     await regionFigures(".variable-costing-summary", "MA-16 summary", [money("56,000.00"), money("80,000.00"), money("24,000.00")])(page, _combo, tag);
   };
-  return calculatorInterpret(args, { id: "MA-16", figure: money("24,000.00"), explain: L.explainMa16, name: "49-ma16-variable-costing", answerFigure: [plain("56000.00"), plain("80000.00"), plain("24000.00")], anchor: (page) => page.locator('section[aria-labelledby="variable-costing-results"]'), also: statements });
+  return calculatorInterpret(args, { id: "MA-16", figure: money("24,000.00"), explain: L.explainMa16, name: "49-ma16-variable-costing", answerFigure: [plain("56000.00"), plain("80000.00"), plain("24000.00")], anchor: (page) => page.locator(".variable-costing-summary"), also: statements });
 }
 
 // Scene 50 (FA-20 units of production, FAMA-40): the sample asset (depreciable amount 96,000.00) on units of production with 100,000 / 20,000 / 10,000 units gives 9,600.00 for the period and the shown-only unit amount 0.9600. After interpreting, switching back to straight line must raise the "result changed" hint beside the unchanged answer (second shot, 50b).
@@ -1678,7 +1678,7 @@ async function eventInterpret({ page, combo, tag }) {
   await page.goto(`${base}/#/events?company=DEFAULT`);
   const ref = seeded.eventRef;
   const row = page.getByRole("table", { name: L.eventsTable[combo.lang], exact: true }).getByRole("row").filter({ has: page.getByRole("cell", { name: ref, exact: true }) });
-  await row.getByRole("button", { name: L.view[combo.lang], exact: true }).click();
+  await row.getByRole("button", { name: L.eventView[combo.lang], exact: true }).click();
   const detail = page.locator("section.jv-detail").filter({ has: page.getByRole("heading", { name: new RegExp(`^${ref} · `, "u") }) });
   const opener = detail.getByRole("button", { name: `✦ ${L.eventOpen[combo.lang]}`, exact: true });
   const privacy = detail.getByText(L.privacy[combo.lang], { exact: true });
