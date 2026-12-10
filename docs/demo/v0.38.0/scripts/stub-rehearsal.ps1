@@ -1,0 +1,151 @@
+# Isolated rehearsal of the v0.38.0 runner against the stub server (D1022 ①; TEMPLATE 9-12). Run before the window, outside it:
+#   pwsh -NoProfile -File docs/demo/v0.38.0/scripts/stub-rehearsal.ps1 -Port 4491 -OutDir <dir>
+# Cases: A pass; B the port owner changes after the seed (the Assert-Owner rejection branch must fire for real);
+# C the stub's domain rule rejects an AR invoice on an expense product; D the snapshot-loop wrapper keeps exit code and receipt.
+# TEMP/TMP are redirected into -OutDir, so the runner's temporary account never touches the real TEMP. No product or real data is read.
+param(
+  [Parameter(Mandatory)][int]$Port,
+  [Parameter(Mandatory)][string]$OutDir
+)
+$ErrorActionPreference = "Stop"
+if ($Port -eq 4173) { throw "port 4173 is the user's ledger; never use it" }
+. (Join-Path $PSScriptRoot "run-lib.ps1")
+$scripts = $PSScriptRoot
+$repo = (Resolve-Path (Join-Path $scripts "../../../..")).Path
+$stub = Join-Path $scripts "stub-server.mjs"
+$failures = [Collections.Generic.List[string]]::new()
+if ((Test-Path $OutDir) -and @(Get-ChildItem $OutDir -Force).Count) { throw "-OutDir $OutDir is not empty; evidence of an earlier run must not mix into this one, use a new directory" }
+New-Item -ItemType Directory $OutDir -Force | Out-Null
+$OutDir = (Resolve-Path $OutDir).Path
+$isolatedTemp = Join-Path $OutDir "temp"; New-Item -ItemType Directory $isolatedTemp -Force | Out-Null
+
+function Expect([bool]$Condition, [string]$What) {
+  if ($Condition) { "  ok   $What" } else { "  FAIL $What"; $failures.Add($What) }
+}
+# A missing request log is a failure, not an empty log: every case reaches the stub at least with its readiness probe.
+function Read-Log([string]$Path) {
+  if (-not (Test-Path $Path)) { throw "stub request log missing: $Path" }
+  @([IO.File]::ReadAllLines($Path) | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json })
+}
+
+# Runs the runner against the stub with an isolated TEMP; returns its exit code, text output and the stub's request log.
+function Invoke-Runner([string]$Name, [hashtable]$Env, [string[]]$ExtraArgs = @()) {
+  $dir = Join-Path $OutDir $Name; New-Item -ItemType Directory $dir -Force | Out-Null
+  $log = Join-Path $dir "stub-requests.jsonl"
+  $saved = @{}
+  $Env += @{ TEMP = $isolatedTemp; TMP = $isolatedTemp; STUB_LOG = $log }
+  foreach ($key in $Env.Keys) { $saved[$key] = [Environment]::GetEnvironmentVariable($key); [Environment]::SetEnvironmentVariable($key, $Env[$key]) }
+  try {
+    Push-Location $repo
+    $output = & pwsh -NoProfile -File (Join-Path $scripts "run-v0.38.0.ps1") -Shots (Join-Path $dir "shots") -Port $Port -SkipCapture -StubServer $stub @ExtraArgs 2>&1 | ForEach-Object { "$_" }
+    $code = $LASTEXITCODE
+  } finally {
+    Pop-Location
+    foreach ($key in $saved.Keys) { [Environment]::SetEnvironmentVariable($key, $saved[$key]) }
+  }
+  [IO.File]::WriteAllText((Join-Path $dir "runner.log"), ($output -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
+  @{ Code = $code; Output = $output; Requests = Read-Log $log; Dir = $dir; Receipt = (Join-Path $dir "account-receipt.txt") }
+}
+
+$guarded = Get-ChildItem $scripts -File | Sort-Object Name | ForEach-Object { "$($_.Name) $(Get-FileSha256 $_.FullName)" }
+
+"== A: pass"
+$a = Invoke-Runner "A-pass" @{}
+Expect ($a.Code -eq 0) "runner exit 0 (got $($a.Code))"
+Expect (Test-Path $a.Receipt) "account receipt written"
+$stubAccountBytes = (New-Object Text.UTF8Encoding $false).GetBytes("stub account")
+$stubAccountSha = [BitConverter]::ToString([Security.Cryptography.SHA256]::HashData($stubAccountBytes)).Replace("-", "").ToLowerInvariant()
+$receiptLines = if (Test-Path $a.Receipt) { @(Get-Content $a.Receipt) } else { @() }
+Expect ($receiptLines -contains "demo.sqlite`t$($stubAccountBytes.Length)`t$stubAccountSha") "receipt line for demo.sqlite carries the expected size and SHA-256"
+$sha = { param($text) [BitConverter]::ToString([Security.Cryptography.SHA256]::HashData((New-Object Text.UTF8Encoding $false).GetBytes($text))).Replace("-", "").ToLowerInvariant() }
+Expect ($receiptLines -contains "hidden.txt`t11`t$(& $sha 'hidden file')") "receipt lists the hidden file with its SHA-256"
+Expect ($receiptLines -contains ".hidden-dir\inner.txt`t12`t$(& $sha 'hidden inner')") "receipt lists the file inside the hidden directory with its SHA-256"
+Expect ($receiptLines -contains "files=4") "receipt counts exactly the account files (demo.sqlite, seed-ids.json, hidden.txt, .hidden-dir\inner.txt)"
+Expect (@($a.Requests | Where-Object write).Count -ge 12) "seed writes reached the stub ($(@($a.Requests | Where-Object write).Count))"
+Expect (@(Get-ChildItem $isolatedTemp -Directory -Filter "erp-demo-*").Count -eq 0) "temporary account removed"
+
+"== B: port owner changes after the 12 seed-trade writes"
+$b = Invoke-Runner "B-owner-steal" @{ STUB_STEAL_AFTER = "12" }
+$requests = $b.Requests
+$stolenAt = ($requests | Where-Object { $_.write } | Select-Object -Index 11).n
+$afterSteal = @($requests | Where-Object { $_.n -gt $stolenAt -and $_.write -and -not $_.holder })
+$holderRequests = @($requests | Where-Object holder)
+Expect ($b.Code -ne 0) "runner exit non-zero (got $($b.Code))"
+$holderPid = [int](Get-Content "$(Join-Path $b.Dir 'stub-requests.jsonl').holder")
+Expect ([bool]($b.Output -match "port owner mismatch before documents seed listeners=$holderPid\b")) "exit step is 'port owner mismatch before documents seed' and the listener seen in that same check is the holder pid $holderPid"
+Expect (Test-Path "$(Join-Path $b.Dir 'stub-requests.jsonl').ready") "the holder reported it was listening"
+Expect ($afterSteal.Count -eq 0) "0 write requests logged by the stub after the steal (got $($afterSteal.Count))"
+Expect ($holderRequests.Count -eq 0) "0 requests reached the holder (got $($holderRequests.Count))"
+Expect (-not ($b.Output -match "documents seed failed")) "seed-docs never started"
+Expect (Test-Path $b.Receipt) "account receipt still written on failure"
+$holderFile = "$(Join-Path $b.Dir 'stub-requests.jsonl').holder"
+if (Test-Path $holderFile) { Stop-Process -Id ([int](Get-Content $holderFile)) -ErrorAction SilentlyContinue }
+Start-Sleep 1
+Expect (-not (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)) "port $Port free after cleanup"
+
+"== F: nobody listens after the 12 seed-trade writes (fail closed, reported as listeners=none)"
+$f = Invoke-Runner "F-no-listener" @{ STUB_EXIT_AFTER = "12" }
+Expect ($f.Code -ne 0) "runner exit non-zero (got $($f.Code))"
+Expect ([bool]($f.Output -match "port owner mismatch before documents seed listeners=none")) "exit step names an empty port (listeners=none), not a takeover"
+Expect (-not (Test-Path "$(Join-Path $f.Dir 'stub-requests.jsonl').holder")) "no holder process was involved"
+Expect (-not ($f.Output -match "documents seed failed")) "seed-docs never started"
+Expect ((Test-Path $f.Receipt) -and @(Get-ChildItem $isolatedTemp -Directory -Filter "erp-demo-*").Count -eq 0) "receipt written and account removed"
+
+"== E: the receipt cannot be written -> the account is kept and the runner fails"
+$e = Invoke-Runner "E-receipt-failure" @{} @("-ReceiptFile", (Join-Path $OutDir "no-such-dir\receipt.txt"))
+Expect ($e.Code -ne 0) "runner exit non-zero (got $($e.Code))"
+Expect ([bool]($e.Output -match "account receipt FAILED, account kept at")) "failure line names the kept account"
+$kept = @(Get-ChildItem $isolatedTemp -Directory -Filter "erp-demo-*")
+Expect ($kept.Count -eq 1) "the temporary account was not deleted"
+$kept | Remove-Item -Recurse -Force
+
+"== C: the stub validates the seeds' writes (TEMPLATE 11): positive and negative requests"
+$c = Invoke-Runner "C-domain-rule" @{}
+$env:ERP_PORT = "$Port"; $env:STUB_LOG = Join-Path $OutDir "C-direct.jsonl"
+$direct = Start-Process node -ArgumentList $stub -PassThru -WindowStyle Hidden
+try {
+  foreach ($attempt in 1..20) { try { Invoke-WebRequest "http://127.0.0.1:$Port/" -UseBasicParsing | Out-Null; break } catch { Start-Sleep 1 } }
+  $post = { param($path, $body) try { (Invoke-WebRequest "http://127.0.0.1:$Port$path" -Method Post -ContentType "application/json" -Body ($body | ConvertTo-Json -Depth 8) -UseBasicParsing).StatusCode } catch { [int]$_.Exception.Response.StatusCode } }
+  $with = { param($base, $changes) $copy = $base.Clone(); foreach ($key in $changes.Keys) { $copy[$key] = $changes[$key] }; $copy }
+  $master = { param($kind, $code, $data) & $post "/api/v1/trade/$kind" @{ code = $code; data = $data } }
+  $line = @{ lineId = "L1"; product = "EXPENSE"; taxCode = "VAT"; quantity = "1"; unitPrice = "10" }
+  $quote = @{ quoteId = "Q1"; party = "P1"; quoteDate = "2026-12-07"; validUntil = "2027-01-06"; lines = @(& $with $line @{ product = "SERVICE" }) }
+  $order = @{ orderId = "O1"; side = "AP"; party = "P1"; orderDate = "2026-12-07"; lines = @($line) }
+  Expect ((& $master "taxCode" "VAT" @{}) -eq 200) "a tax code is accepted"
+  Expect ((& $master "tradeParty" "P1" @{}) -eq 200) "a partner is accepted"
+  Expect ((& $master "tradeProduct" "EXPENSE" @{ type = "expense"; expenseAccount = "5000" }) -eq 200) "an expense product is accepted"
+  Expect ((& $master "tradeProduct" "SERVICE" @{ type = "service"; revenueAccount = "4000" }) -eq 200) "a service product is accepted"
+  Expect ((& $master "tradeProduct" "STOCK" @{ type = "stock"; revenueAccount = "4000"; inventoryAccount = "1310"; cogsAccount = "5000"; shrinkageAccount = "5000"; overageAccount = "4000" }) -eq 200) "a stock product with the five accounts is accepted"
+  Expect ((& $post "/api/v1/trade/orders" $order) -eq 200) "a valid order is accepted"
+  Expect ((& $post "/api/v1/trade/quotes" $quote) -eq 200) "a valid quote is accepted"
+  $status = & $post "/api/v1/trade/invoices/preview" @{ documentId = "D1"; side = "AR"; party = "P1"; accountingDate = "2026-12-07"; externalInvoice = "X"; lines = @($line) }
+  Expect ($status -eq 400) "AR invoice on EXPENSE answers 400 (got $status)"
+  Expect ((& $master "tradeProduct" "STOCK2" @{ type = "stock"; revenueAccount = "4000"; inventoryAccount = "1310"; cogsAccount = "5000" }) -eq 400) "a stock product without shrinkage/overage accounts answers 400"
+  Expect ((& $post "/api/v1/trade/quotes" (& $with $quote @{ lines = @($line) })) -eq 400) "a quote line on an expense product answers 400"
+  Expect ((& $post "/api/v1/trade/quotes" (& $with $quote @{ party = "NOBODY" })) -eq 400) "a quote for an unknown partner answers 400"
+  Expect ((& $post "/api/v1/trade/quotes" (& $with $quote @{ validUntil = "2026-12-01" })) -eq 400) "a quote valid until before its date answers 400"
+  Expect ((& $post "/api/v1/trade/orders" (& $with $order @{ lines = @(& $with $line @{ taxCode = "NOPE" }) })) -eq 400) "an order line with an unknown tax code answers 400"
+  Expect ((& $post "/api/v1/trade/orders" (& $with $order @{ orderId = "PO-demo35" })) -eq 400) "an order id with lowercase letters answers 400 (the real API takes company-code ids; the first v0.36.0 window attempt failed on PO-demo35)"
+Expect ((& $post "/api/v1/trade/orders" @{ side = "AP"; party = "P1"; orderDate = "2026-12-07"; lines = @($line) }) -eq 400) "an order without its id answers 400"
+  Expect ((& $post "/api/v1/trade/invoices" @{ command = @{ documentId = "D1" }; fingerprint = ("f" * 64); confirmation = "POST" }) -eq 400) "posting an invoice that was never previewed answers 400"
+  Expect ((& $post "/api/v1/trade/unknownThing" @{}) -eq 404) "a write route the seeds do not use answers 404"} finally { Stop-Process -Id $direct.Id -ErrorAction SilentlyContinue; Remove-Item Env:ERP_PORT, Env:STUB_LOG -ErrorAction SilentlyContinue }
+Expect ($c.Code -eq 0) "the seeds use only allowed product roles (runner exit $($c.Code))"
+
+"== D: snapshot-loop wrapper keeps the exit code and the receipt"
+$snap = Join-Path $OutDir "D-snapshots.tsv"; $stop = Join-Path $OutDir "D-stop"
+Remove-Item $snap, "$snap.exit", $stop -ErrorAction SilentlyContinue
+$loop = Start-Process pwsh -ArgumentList "-NoProfile", "-File", (Join-Path $scripts "snapshot-loop.ps1"), "-OutFile", $snap, "-Ports", "$Port", "-StopFile", $stop, "-IntervalSeconds", "1" -PassThru -WindowStyle Hidden
+Start-Sleep 4; New-Item $stop -ItemType File | Out-Null
+$loop.WaitForExit(30000) | Out-Null
+$receipt = if (Test-Path "$snap.exit") { Get-Content "$snap.exit" } else { "" }
+Expect ($loop.ExitCode -eq 0) "wrapper exit 0 (got $($loop.ExitCode))"
+Expect ($receipt -match "^exit=0 rows=\d+") "receipt records exit=0 and the row count: $receipt"
+Expect ((Test-Path $snap) -and $receipt -match (Get-FileSha256 $snap)) "receipt SHA-256 matches the TSV"
+
+"== guarded files unchanged"
+$guardedAfter = Get-ChildItem $scripts -File | Sort-Object Name | ForEach-Object { "$($_.Name) $(Get-FileSha256 $_.FullName)" }
+Expect (($guarded -join "`n") -eq ($guardedAfter -join "`n")) "the v0.38.0 scripts have the same SHA-256 before and after"
+Expect (@(Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter "erp-demo-*" -ErrorAction SilentlyContinue | Where-Object { $_.CreationTime -gt (Get-Date).AddMinutes(-30) }).Count -eq 0) "no erp-demo-* directory in the real TEMP"
+
+if ($failures.Count) { "REHEARSAL FAILED: $($failures.Count) check(s)"; exit 1 }
+"REHEARSAL PASSED"

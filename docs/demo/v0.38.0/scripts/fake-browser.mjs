@@ -1,0 +1,263 @@
+// A fake Playwright `chromium` for capture.selftest.mjs (D1036 ① gate 1, release docs, not product code).
+// It answers from the shape of the locator chain, never from a DOM: it proves the scene flow, the helper calls and the
+// assertions' wiring (counts, quoted figures, withheld identifiers), not that a selector matches the real page. That is
+// the real-browser rehearsal's job (gate 2). Anything it does not know throws, so a new call in a scene fails loudly.
+import { EventEmitter } from "node:events";
+import { readFileSync } from "node:fs";
+
+const seeded = JSON.parse(readFileSync(process.env.ERP_CAPTURE_FAKE_SEED, "utf8"));
+const invoiceNo = seeded.invoices[0];
+const COUNTS = { catalogue: 37, invoiceOpeners: seeded.invoices.length, lists: 3, other: 2 };
+
+// One answer that carries every phrase the scenes look for, in both languages, and none of the withheld identifiers.
+const COSTING_ANSWER = "实际制造费用 63500.00 元高于已分配数，少分配 2000.00 元一并借记销售成本，调整后销售成本 102000.00 元；完工 43680.00，在产品 10800.00，作业成本 100000.00；这次结转已冲销。 Actual overhead of 63500.00 is above the amount applied: the under-applied 2000.00 is debited to cost of goods sold as well, adjusted to 102000.00; completed 43680.00, work in process 10800.00, activity cost 100000.00; the posting has been reversed.";
+const LEDGER_ANSWER = "本月借方合计 0.00，贷方合计 1.00，共 5 行。摘录只是前 3 行，不能据此推断本月其余各行。 Debits total 0.00 and credits 1.00 over 5 rows. The excerpt is just the first 3 rows; it says nothing about the other rows.";
+const ANSWER = [
+  "第 1 行未开票 10 第 2 行未开票 4 尚未开票 Line 1 has 10 line 2 has 4 not invoiced yet",
+  `${COUNTS.other} 行分录 records ${COUNTS.other} lines 共 ${COUNTS.other} 笔收发 ${COUNTS.other} movements`,
+  `共 ${COUNTS.other} 行 ${COUNTS.other} lines 共 ${COUNTS.other} 行： ${COUNTS.other} lines: 有效期至 ${seeded.validUntil} valid until ${seeded.validUntil}`,
+  `共 ${COUNTS.invoiceOpeners} 张发票 ${COUNTS.invoiceOpeners} invoices under the current filter`,
+  `共 ${COUNTS.lists} 张订单，按方向与币种 ${COUNTS.lists} orders under the current filter`,
+  `共 ${COUNTS.lists} 张报价，按币种 (statuses are dated by it), ${COUNTS.lists} quotes by currency`,
+  `这张采购发票价税合计 1,000.00 元，还欠 1,000.00；到期日 2026-02-14，尚未逾期。 This purchase invoice totals 1,000.00 gross with 1,000.00 still open; it is due on 2026-02-14 and not overdue yet.`,
+  "期末账面价值 4110000.00 元。 The investment carrying amount ends at 4110000.00.",
+  "合并净利润 4380000.00 元，归属母公司 4080000.00 元。 Consolidated net income 4380000.00, of which the parent holds 4080000.00.",
+  "租赁负债 432947.67 元。 The lease liability is 432947.67.",
+  "实际制造费用 63500.00 元高于按预定率分配的数，少分配 2000.00 元，全部转入销售成本，调整后销售成本 102000.00 元。 Actual overhead of 63500.00 is above the amount applied: 2000.00 is under-applied and closes to cost of goods sold, adjusted to 102000.00.",
+  "56000.00 80000.00 24000.00 9600.00 0.9600 66666.67 8333.33 25000.00 12916.66 19.54 252500.00 38.00 50.00 1000000.00 9.9953 545000.00 312548.91 14451.09 70000.00 12000.00 58000.00 230000.00 19990.65 10009.35 87011.57 12988.43 91830.26 94818.69 96000.00 19200.00 40000.00 32000.00",
+].join(" ");
+// v0.38.0 scenes 52-54: the answer of each page, by the address the scene went to.
+const EVENT_ANSWER = "演示解读：收付款事件，收款 1000.00 CNY。 Demo interpretation: a cash service event, a receipt of 1000.00 CNY.";
+const RATE_ANSWER = "生效的 v1：100 JPY 折合 5.00000000 CNY；该行已被 v2 更正：100 JPY 折合 5.10000000 CNY。 Version 1: 100 JPY are worth 5.00000000 CNY; version 2 corrected this row: 100 JPY for 5.10000000 CNY.";
+const ACCOUNT_ANSWER = "科目 1000 属于资产类，正常余额在借方。 Account 1000 is an asset account with a normal debit balance.";
+// The row ✦ a scene opened: another row's ✦ is then blocked (aria-disabled), unless ERP_FAKE_WRONGROW models the bug.
+const ROW_OPENER = /role\(button,(✦ (?:解读|Explain) \S+ v\d|(?:解读科目|Explain account) \d+)\)/u;
+// The numbers scenes 02-20 look for in the page text are taken from the capture script itself, so the fake page always carries them.
+const scriptNumbers = [...readFileSync(new URL("./capture-v0.38.0.mjs", import.meta.url), "utf8").matchAll(/-?\d+(?:,\d{3})*\\?\.\d+/gu)].map((match) => match[0].replace("\\", ""));
+const FIGURES = `${scriptNumbers.map((n) => `${n} ${n}% \u2212${n}`).join(" ")} 19.54 % 59,000.00 43,680.00 5,320.00 26,000.00 23,000.00 10,800.00 100,000.00 30,000.00 20,000.00 50,000.00 42,000.00 40,500.00 102,000.00 252,500.00 182,500.00 少分配 Under-applied 2,000.00 38.00 50.00 ${seeded.stockAccount} 1,130.00 226.00`;
+
+class Loc {
+  constructor(page, desc) {
+    this.page = page;
+    this.desc = desc;
+  }
+  next(part) {
+    return new Loc(this.page, `${this.desc}>${part}`);
+  }
+  locator(selector) {
+    return this.next(`css(${selector})`);
+  }
+  getByRole(role, options = {}) {
+    return this.next(`role(${role},${options.name ?? ""})`);
+  }
+  getByLabel(label) {
+    return this.next(`label(${label})`);
+  }
+  getByText(text) {
+    return this.next(`text(${text})`);
+  }
+  filter(options = {}) {
+    return this.next(`filter(${options.hasText ?? ""}${options.has ? "has" : ""})`);
+  }
+  first() {
+    return this.next("first");
+  }
+  last() {
+    return this.next("last");
+  }
+  nth(index) {
+    return this.next(`nth(${index})`);
+  }
+  async waitFor() {}
+  async click() {
+    this.page.log.push(`click ${this.desc}`);
+    if (/role\(button,[^)]*(解读这张发票|Interpret this invoice)/u.test(this.desc)) this.page.panelOpen = true;
+    if (/role\(button,(确认冲销|Confirm reversal)/u.test(this.desc)) this.page.reversed = true;
+    if (/role\(button,(生成演示解读|Run demo interpretation)/u.test(this.desc)) this.page.answered = true;
+    const row = ROW_OPENER.exec(this.desc);
+    if (row) this.page.openedRow = row[1];
+  }
+  async scrollIntoViewIfNeeded() {}
+  async fill(value) {
+    if (/costing-sourceRef/u.test(this.desc)) this.page.batch = value;
+  }
+  async focus() {}
+  async selectOption() {}
+  async check() {}
+  async uncheck() {
+    this.page.teachingOff = true;
+  }
+  async elementHandle() {
+    return this;
+  }
+  async boundingBox() {
+    if (process.env.ERP_FAKE_NODIFF && /job-costing-difference/u.test(this.desc)) return null;
+    if (process.env.ERP_FAKE_LINESOFF && this.page.answered && /凭证行|Journal lines/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
+    if (process.env.ERP_FAKE_FIRSTGLOFF && this.page.answered && /(与总账核对：在产品|General ledger check: work in process)/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
+    if (process.env.ERP_FAKE_MA14LASTCLIP && /css\(thead th\)>last/u.test(this.desc)) return { x: 1439, y: 120, width: 200, height: 30 };
+    if (process.env.ERP_FAKE_MA14CLIP && /css\(thead th\)>nth\(1\)/u.test(this.desc) && /ma14|MA-14|transfer|comparison|比较|对比/iu.test(this.desc)) return { x: 1439, y: 120, width: 200, height: 30 };
+    return { x: 300, y: 120, width: 1000, height: 400 };
+  }
+  async isVisible() {
+    if (process.env.ERP_FAKE_NODIFF && /job-costing-difference/u.test(this.desc)) return false;
+    return true;
+  }
+  async isDisabled() {
+    return /role\(button,(编辑|Edit) \d+\)/u.test(this.desc) && !process.env.ERP_FAKE_EDITENABLED;
+  }
+  async getAttribute(name) {
+    if (name === "aria-disabled") {
+      const row = ROW_OPENER.exec(this.desc);
+      return row && this.page.openedRow && row[1] !== this.page.openedRow && !process.env.ERP_FAKE_WRONGROW ? "true" : null;
+    }
+    return name === "href" ? "#/x?company=DEFAULT" : null;
+  }
+  async count() {
+    const d = this.desc;
+    if (/(Textbook samples|教材样例)\)?>css\(tbody tr\)/u.test(d)) return COUNTS.catalogue;
+    if (/text\(\/正在加载/u.test(d)) return 0;
+    if (/aside\.teaching-tip/u.test(d)) return this.page.teachingOff ? 0 : COUNTS.other;
+    if (/xpath=ancestor::td/u.test(d)) return 1;
+    if (/role\(cell,/u.test(d)) return 1;
+    if (/consolidation-journal"\] tbody\)$/u.test(d)) return process.env.ERP_FAKE_FIVEENTRIES ? 5 : 6;
+    if (/costing-journals[^>]*>css\(dd a\)/u.test(d)) return this.page.reversed ? 2 : 1;
+    if (/role\(table,(凭证行|Journal lines)\)>css\(tbody tr\)/u.test(d)) return 4;
+    if (/debt-investment-schedule/u.test(d)) return 5;
+    if (/fvoci-debt-schedule/u.test(d)) return 3;
+    if (/expected-credit-loss-schedule/u.test(d)) return 4;
+    if (/(fair-value-investment|bond-payable)-schedule/u.test(d)) return 2;
+    if (/depreciation-detail/u.test(d)) return 6;
+    if (/(转出科目核对|Transferred account check)[^>]*>css\(tbody tr\)/u.test(d)) return process.env.ERP_FAKE_TWOTRANSFERS ? 2 : 3;
+    if (/ledger-detail>css\(tbody tr\)|css\(\.ledger-detail tbody tr\.journal-row\)/u.test(d)) return 5;
+    if (/tinv-list-scroll\)>css\(tbody tr button\)/u.test(d)) return COUNTS.invoiceOpeners;
+    if (/role\(table,(订单列表|Orders)\)|role\(table,(报价列表|Quotes)\)/u.test(d)) return COUNTS.lists;
+    if (process.env.ERP_FAKE_NODIFF && /job-costing-difference/u.test(d)) return 0;
+    return COUNTS.other;
+  }
+  async allInnerTexts() {
+    return [await this.innerText()];
+  }
+  async innerText() {
+    const d = this.desc;
+    if (process.env.ERP_FAKE_NOLINEFIGURE && /role\(table,(凭证行|Journal lines)/u.test(d)) return "no figures";
+    if (/role\(table,(凭证行|Journal lines)/u.test(d)) return FIGURES.replace("10,800.00 ", "");
+    if (process.env.ERP_FAKE_NOGLFIGURE && /role\(region,\D{0,6}(与总账核对|General ledger check)/u.test(d)) return "no figures";
+    if (/ai-interpret-answer/u.test(d) && process.env.ERP_FAKE_BADFIGURE) return "少分配 102000.00 元 102000.00 is under-applied";
+    if (/ai-interpret-answer/u.test(d) && /#\/events/u.test(this.page.lastGoto ?? "")) return EVENT_ANSWER;
+    if (/ai-interpret-answer/u.test(d) && /#\/fx-rates/u.test(this.page.lastGoto ?? "")) return RATE_ANSWER;
+    if (/ai-interpret-answer/u.test(d) && /#\/accounts/u.test(this.page.lastGoto ?? "")) return ACCOUNT_ANSWER;
+    if (process.env.ERP_FAKE_NODIFFERENCE && /variable-costing/u.test(d)) return "56,000.00 80,000.00";
+    if (process.env.ERP_FAKE_WRONGGAP && /revenue-gap/u.test(d)) return "已收对价 90,000.00 − 累计确认收入 77,083.34 = 12,000.00";
+    if (/ai-interpret-answer/u.test(d) && /#\/ledger/u.test(this.page.lastGoto ?? "")) return process.env.ERP_FAKE_LEDGERALL ? LEDGER_ANSWER.replace(/前 3 行/u, "前 5 行").replace(/first 3 rows/u, "first 5 rows") : LEDGER_ANSWER;
+    if (/ai-interpret-answer/u.test(d) && /trade-(settlements|adjustments)/u.test(this.page.lastGoto ?? "")) return "演示解读：应收 1,130.00 元。 Demo reading: 1,130.00 receivable.";
+    if (/ai-interpret-answer/u.test(d) && /costing-postings/u.test(this.page.lastGoto ?? "")) return process.env.ERP_FAKE_LEAK ? `${COSTING_ANSWER} ${seeded.orderId}` : COSTING_ANSWER;
+    if (/ai-interpret-answer/u.test(d)) return process.env.ERP_FAKE_LEAK ? `${ANSWER} ${seeded.orderId}` : ANSWER;
+    if (/costing-run/u.test(d)) return process.env.ERP_FAKE_NOBATCH ? "Posted" : `${this.page.batch} Posted`;
+    if (/caption\)$/u.test(d)) return "结果摘要（先进先出法） Summary (FIFO) 结果摘要（作业成本法） Summary (activity-based costing)";
+    if (/css\(div\.body\)$/u.test(d)) return process.env.ERP_FAKE_NOMODULE ? `分批法成本结转 ${this.page.batch}` : `分批法成本结转 ${this.page.batch} 来源模块: JOBCOST Source module: JOBCOST 来源模块: ABCCOST Source module: ABCCOST`;
+    const cell = /nth\((\d)\)>css\(td\)>nth\(6\)$/u.exec(d);
+    if (cell) return cell[1] === "0" ? "10" : "4";
+    if (/未结项|Open item/u.test(d)) return process.env.ERP_FAKE_STATUSWRONG ? (d.includes("未结项") ? "✓\n已结清" : "✓\nSettled") : d.includes("未结项") ? "!\n未结" : "!\nOpen";
+    if (/css\(h3\)(>first)?$/u.test(d)) return `Sales invoice · ${invoiceNo}`;
+    return FIGURES;
+  }
+  async evaluate(fn) {
+    const source = String(fn);
+    if (source.includes("elementFromPoint")) return true;
+    if (source.includes("scrollIntoView")) return undefined;
+    if (source.includes("activeElement")) return true;
+    if (source.includes("clipPath")) return { name: "✦ 问 AI Ask AI", oneLine: true, hasSpan: true, hidden: false, spanRects: 1, spanInside: true, uncut: true, overflow: false };
+    if (source.includes("element.scrollWidth > element.clientWidth")) return !process.env.ERP_FAKE_NOWRAPOVERFLOW;
+    if (source.includes("element.scrollLeft =")) return undefined;
+    throw new Error(`fake browser: unsupported locator.evaluate ${source.slice(0, 60)}`);
+  }
+  async evaluateAll() {
+    return true;
+  }
+}
+
+class Page extends Loc {
+  constructor(combo) {
+    super(null, "page");
+    this.page = this;
+    this.combo = combo;
+    this.log = [];
+    this.size = { width: 1440, height: 900 };
+    this.keyboard = {
+      press: async (key) => {
+        if (key === "Escape") this.panelOpen = false;
+      },
+    };
+    this.events = new EventEmitter();
+  }
+  on(...args) {
+    return this.events.on(...args);
+  }
+  off(...args) {
+    return this.events.off(...args);
+  }
+  listenerCount(name) {
+    return this.events.listenerCount(name);
+  }
+  viewportSize() {
+    return this.size;
+  }
+  async setViewportSize(size) {
+    this.size = size;
+  }
+  setDefaultTimeout() {}
+  url() {
+    return "http://127.0.0.1:4391/#/costing-postings/run-1?company=DEFAULT";
+  }
+  async goto(url) {
+    this.log.push(`goto ${url}`);
+    this.lastGoto = url;
+  }
+  async waitForTimeout() {}
+  async waitForURL() {}
+  async waitForFunction() {}
+  async screenshot() {}
+  async evaluate(fn) {
+    const source = String(fn);
+    if (source.includes("localStorage")) return { width: this.size.width, prefs: { ...this.prefs, ...(this.teachingOff ? { teaching: false } : {}) } };
+    if (source.includes("scrollTo")) return undefined;
+    if (source.includes("scrollY")) return 0;
+    if (source.includes("location.hash")) return "#/settlement";
+    if (source.includes("scrollBy")) return undefined;
+    if (source.includes("elementFromPoint") || source.includes("34.94")) return true;
+    throw new Error(`fake browser: unsupported page.evaluate ${source.slice(0, 60)}`);
+  }
+}
+
+// After Esc the ✦ panel is gone but the dialog stays: the Esc scene waits for the answer to detach.
+const originalWaitFor = Loc.prototype.waitFor;
+Loc.prototype.waitFor = async function waitFor(options = {}) {
+  if (process.env.ERP_FAKE_NOSTALE && /depreciation-head\)>text\(/u.test(this.desc)) throw new Error("fake browser: the result-changed hint is absent");
+  if (process.env.ERP_FAKE_NOPRIVACY && /text\((打开面板不发送|Opening the panel)|fx-interpret-privacy/u.test(this.desc)) throw new Error("fake browser: the privacy line is absent");
+  if (options.state === "detached" && this.page.panelOpen) throw new Error("fake browser: the panel is still open after Esc");
+  return originalWaitFor.call(this, options);
+};
+
+export const chromium = {
+  async launch() {
+    return {
+      async newContext() {
+        let prefs = {};
+        let page;
+        return {
+          async addInitScript(_script, value) {
+            prefs = JSON.parse(value);
+            if (page) page.prefs = prefs;
+          },
+          async newPage() {
+            page = new Page();
+            page.prefs = prefs;
+            return page;
+          },
+          async close() {},
+        };
+      },
+      async close() {},
+    };
+  },
+};
