@@ -7,7 +7,12 @@ import { MasterDataFailure } from "../master-data-client.ts";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { T } from "../ai-panel/ai-text.ts";
 import { interpretLabels, type InterpretText } from "./interpret-labels.ts";
-import { type InterpretState, type InterpretTarget, useInterpret } from "./use-interpret.ts";
+import {
+  type InterpretState,
+  type InterpretTarget,
+  type OnPanel,
+  useInterpret,
+} from "./use-interpret.ts";
 import "./ai-interpret.css";
 
 type Props = {
@@ -15,6 +20,7 @@ type Props = {
   teaching: boolean;
   language: Language;
   close: () => void;
+  onPanel?: OnPanel;
 };
 
 /**
@@ -22,11 +28,11 @@ type Props = {
  * page names the target and the panel adds the question, teaching flag and language. Esc or
  * "Collapse" closes it and the page returns focus to its button.
  */
-export default function InterpretPanel({ target, teaching, language, close }: Props) {
+export default function InterpretPanel({ target, teaching, language, close, onPanel }: Props) {
   const t: T = (key) => label(language, key);
   const text = interpretLabels[language],
     status = aiStatusLabels[language];
-  const state = useInterpret(target, { teaching, language });
+  const state = useInterpret(target, { teaching, language }, onPanel);
   const focus = useSendFocus(state);
   const scope = text.scopes[target.scope.kind];
   useEffect(() => {
