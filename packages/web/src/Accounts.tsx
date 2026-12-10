@@ -5,6 +5,7 @@ import {
   accountsPageSchema,
   companiesPageSchema,
   type AccountCommand,
+  type AccountDto,
   type CompanyDto,
 } from "@erp/core/contracts/master-data";
 import type { Language, Preferences } from "./ui/index.ts";
@@ -131,6 +132,42 @@ function AccountActions({
     </div>
   );
 }
+/** The editor's command for an existing account: its fields and revision, no list-only flags. */
+const editCommand = (company: string, account: AccountDto): AccountCommand => ({
+  company,
+  code: account.code,
+  name: account.name,
+  category: account.category,
+  reportGroup: account.reportGroup,
+  normalSide: account.normalSide,
+  purpose: account.purpose,
+  controlModule: account.controlModule,
+  contraOf: account.contraOf,
+  manualAllowed: account.manualAllowed,
+  active: account.active,
+  revision: account.revision,
+  ...(account.cashFlowClass ? { cashFlowClass: account.cashFlowClass } : {}),
+});
+
+/** The company's chart, 100 accounts a page; `rows` is every loaded page in order. */
+function useAccountPages(company: string) {
+  const queryKey = ["accounts", company];
+  const accounts = useInfiniteQuery({
+    queryKey,
+    refetchOnMount: true,
+    initialPageParam: "",
+    queryFn: ({ pageParam, signal }) =>
+      masterRequest(
+        `/api/v1/accounts?company=${encodeURIComponent(company)}&limit=100${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ""}`,
+        accountsPageSchema,
+        { signal },
+      ),
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+  });
+  const rows = accounts.data?.pages.flatMap((page) => page.items) ?? [];
+  return { queryKey, accounts, rows };
+}
+
 function CompanyAccounts({
   company,
   teaching,
@@ -143,21 +180,8 @@ function CompanyAccounts({
   const t = accountT(language);
   const client = useQueryClient();
   const [editing, setEditing] = useState<AccountCommand | null>(null);
-  const queryKey = ["accounts", company.code];
+  const { queryKey, accounts, rows } = useAccountPages(company.code);
   const refresh = () => void client.resetQueries({ queryKey, exact: true });
-  const accounts = useInfiniteQuery({
-    queryKey,
-    refetchOnMount: true,
-    initialPageParam: "",
-    queryFn: ({ pageParam, signal }) =>
-      masterRequest(
-        `/api/v1/accounts?company=${encodeURIComponent(company.code)}&limit=100${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ""}`,
-        accountsPageSchema,
-        { signal },
-      ),
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-  });
-  const rows = accounts.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <>
       <AccountActions
@@ -186,23 +210,7 @@ function CompanyAccounts({
           teaching={teaching}
           language={language}
           t={t}
-          edit={(account) =>
-            setEditing({
-              company: company.code,
-              code: account.code,
-              name: account.name,
-              category: account.category,
-              reportGroup: account.reportGroup,
-              normalSide: account.normalSide,
-              purpose: account.purpose,
-              controlModule: account.controlModule,
-              contraOf: account.contraOf,
-              manualAllowed: account.manualAllowed,
-              active: account.active,
-              revision: account.revision,
-              ...(account.cashFlowClass ? { cashFlowClass: account.cashFlowClass } : {}),
-            })
-          }
+          edit={(account) => setEditing(editCommand(company.code, account))}
         />
       )}
       {accounts.hasNextPage && (

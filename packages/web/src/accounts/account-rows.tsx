@@ -4,7 +4,12 @@ import type { AccountDto, CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import { Badge } from "../ui/components/index.tsx";
 import type { T } from "./account-messages.ts";
-import { AccountInterpret, AccountInterpretNote, useRowPanel } from "./account-interpret.tsx";
+import {
+  AccountInterpret,
+  AccountInterpretNote,
+  type RowSlot,
+  useRowPanel,
+} from "./account-interpret.tsx";
 
 const columns = [
   "master.code",
@@ -34,6 +39,59 @@ function Spacer({ height }: { height: number }) {
     // biome-ignore lint/a11y/noAriaHiddenOnFocusable: Empty native spacer rows contain no focus targets.
     <tr aria-hidden="true">
       <td colSpan={5} style={{ height, padding: 0 }} />
+    </tr>
+  );
+}
+
+/** One account row; a built-in account's Edit is read-only in a teaching company, its ✦ is not. */
+function AccountRow({
+  account,
+  index,
+  company,
+  teaching,
+  language,
+  t,
+  edit,
+  slot,
+}: {
+  account: AccountDto;
+  index: number;
+  company: CompanyDto;
+  teaching: boolean;
+  language: Language;
+  t: T;
+  edit: (account: AccountDto) => void;
+  slot: RowSlot;
+}) {
+  const locked = account.builtin && company.closeMode === "monthly-teaching";
+  return (
+    <tr aria-rowindex={index + 2} style={{ height: 44 }}>
+      <td>{account.code}</td>
+      <td>
+        {account.name}
+        {account.builtin && <small className="acct-builtin"> · {t("master.builtin")}</small>}
+      </td>
+      <td>{t(`master.category.${account.category}`)}</td>
+      <td>
+        {account.active ? (
+          <Badge tone="success">{t("master.active")}</Badge>
+        ) : (
+          <span className="badge">{t("master.inactive")}</span>
+        )}
+      </td>
+      <td className="acct-row-actions">
+        <button
+          type="button"
+          className="btn btn-subtle btn-sm"
+          disabled={locked}
+          title={locked ? t("master.readonly") : undefined}
+          onClick={() => edit(account)}
+          aria-label={`${t("master.edit")} ${account.code}`}
+        >
+          {t("master.edit")}
+        </button>
+        <AccountInterpret {...{ company, account, teaching, language, slot }} />
+      </td>
     </tr>
   );
 }
@@ -70,7 +128,6 @@ export function AccountRows({
     : rows.map((account, index) => ({ account, index }));
   const before = virtual ? (measured[0]?.start ?? 0) : 0;
   const after = virtual ? virtualizer.getTotalSize() - (measured.at(-1)?.end ?? 0) : 0;
-  const readonly = company.closeMode === "monthly-teaching";
   return (
     <div className="card">
       <AccountInterpretNote panel={panel} rows={rows} language={language} />
@@ -94,42 +151,10 @@ export function AccountRows({
           <tbody>
             <Spacer height={before} />
             {visible.map(({ account, index }) => (
-              <tr key={account.code} aria-rowindex={index + 2} style={{ height: 44 }}>
-                <td>{account.code}</td>
-                <td>
-                  {account.name}
-                  {account.builtin && (
-                    <small className="acct-builtin"> · {t("master.builtin")}</small>
-                  )}
-                </td>
-                <td>{t(`master.category.${account.category}`)}</td>
-                <td>
-                  {account.active ? (
-                    <Badge tone="success">{t("master.active")}</Badge>
-                  ) : (
-                    <span className="badge">{t("master.inactive")}</span>
-                  )}
-                </td>
-                <td className="acct-row-actions">
-                  <button
-                    type="button"
-                    className="btn btn-subtle btn-sm"
-                    disabled={account.builtin && readonly}
-                    title={account.builtin && readonly ? t("master.readonly") : undefined}
-                    onClick={() => edit(account)}
-                    aria-label={`${t("master.edit")} ${account.code}`}
-                  >
-                    {t("master.edit")}
-                  </button>
-                  <AccountInterpret
-                    company={company}
-                    account={account}
-                    teaching={teaching}
-                    language={language}
-                    slot={slot}
-                  />
-                </td>
-              </tr>
+              <AccountRow
+                key={account.code}
+                {...{ account, index, company, teaching, language, t, edit, slot }}
+              />
             ))}
             <Spacer height={after} />
           </tbody>
