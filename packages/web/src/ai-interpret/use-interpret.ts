@@ -1,31 +1,60 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { aiStatusSchema, type AiStatusDto } from "@erp/core/contracts/ai-assistant";
 import {
   aiInterpretResultSchema,
   type AiInterpretRequestDto,
   type AiInterpretResultDto,
 } from "@erp/core/contracts/ai-interpret";
-import { masterRequest } from "../master-data-client.ts";
+import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
 
 /** What a page asks to interpret; the panel adds the question, teaching flag and language. */
 export type InterpretTarget = Pick<AiInterpretRequestDto, "company" | "month" | "scope">;
 type Settings = Pick<AiInterpretRequestDto, "teaching" | "language">;
 
 /**
+ * AI-27a (D1106): what a page may observe of its panel. `answered` is the target captured when the
+ * adopted answer was sent; `error` is the last send's failure class.
+ */
+export type PanelState = {
+  open: boolean;
+  pending: boolean;
+  answered: InterpretTarget | null;
+  error: "conflict" | "other" | null;
+};
+export type OnPanel = (state: PanelState) => void;
+
+/**
  * AI-04 (D852): the interpret panel state. The status is read once per opening; until it answers,
  * or without an `interpret` mode, nothing can be sent. A page remounts the panel for a new target.
  */
-export function useInterpret(target: InterpretTarget, settings: Settings) {
+export function useInterpret(target: InterpretTarget, settings: Settings, onPanel?: OnPanel) {
   const [status, setStatus] = useState<AiStatusDto | "failed">();
   const [question, setQuestion] = useState("");
   const [result, setResult] = useState<AiInterpretResultDto | null>(null);
+  const [answered, setAnswered] = useState<InterpretTarget | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>();
   const active = useRef<AbortController | null>(null);
+  const report = useRef(onPanel);
+  report.current = onPanel;
   useEffect(() => {
     masterRequest("/api/v1/ai/status", aiStatusSchema).then(setStatus, () => setStatus("failed"));
     return () => active.current?.abort();
   }, []);
+  const failed =
+    error === undefined
+      ? null
+      : error instanceof MasterDataFailure && error.status === 409
+        ? "conflict"
+        : "other";
+  // Layout effects: the page hears of a state in the same commit that shows it.
+  useLayoutEffect(() => {
+    report.current?.({ open: true, pending, answered, error: failed });
+  }, [pending, answered, failed]);
+  useLayoutEffect(
+    () => () => report.current?.({ open: false, pending: false, answered: null, error: null }),
+    [],
+  );
   const ready = typeof status === "object" && status.modes.includes("interpret");
   const fits = question.trim().length <= 500;
   async function send() {
@@ -35,6 +64,7 @@ export function useInterpret(target: InterpretTarget, settings: Settings) {
     setPending(true);
     setError(undefined);
     setResult(null);
+    setAnswered(null);
     try {
       const asked = question.trim();
       const body = { ...target, ...settings, ...(asked ? { question: asked } : {}) };
@@ -43,7 +73,10 @@ export function useInterpret(target: InterpretTarget, settings: Settings) {
         body,
         signal: controller.signal,
       });
-      if (active.current === controller) setResult(value);
+      if (active.current === controller) {
+        setResult(value);
+        setAnswered(target);
+      }
     } catch (failure) {
       if (active.current === controller) setError(failure);
     } finally {

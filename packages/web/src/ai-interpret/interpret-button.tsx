@@ -1,6 +1,6 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import type { Language } from "../ui/index.ts";
-import type { InterpretTarget } from "./use-interpret.ts";
+import type { InterpretTarget, OnPanel } from "./use-interpret.ts";
 
 const InterpretPanel = lazy(() => import("./interpret-panel.tsx"));
 const words = { zh: "AI 解读", en: "AI interpret" } as const;
@@ -9,17 +9,20 @@ const words = { zh: "AI 解读", en: "AI interpret" } as const;
  * AI-04 (D836, D852): the "✦ AI interpretation" entry a page puts in its toolbar. The panel and its
  * wording load on first click; the page keys this button by its target so a new target starts fresh.
  * `label` replaces the default words, e.g. FAMA-02b's "让 AI 讲解这个例子"; the ✦ mark stays.
+ * `onPanel` (D1106) reports the panel's open, pending, answered and error state to the page.
  */
 export function InterpretButton({
   target,
   teaching,
   language,
   label,
+  onPanel,
 }: {
   target: InterpretTarget;
   teaching: boolean;
   language: Language;
   label?: string;
+  onPanel?: OnPanel;
 }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -44,6 +47,7 @@ export function InterpretButton({
               setOpen(false);
               button.current?.focus();
             }}
+            onPanel={onPanel}
           />
         </Suspense>
       )}

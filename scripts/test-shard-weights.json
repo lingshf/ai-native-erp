@@ -361,6 +361,7 @@
   "packages/web/test/ai-intent-settlement-card.test.tsx": 169,
   "packages/web/test/ai-intent-trade-card.test.tsx": 36,
   "packages/web/test/ai-interpret-panel.test.tsx": 606,
+  "packages/web/test/ai-interpret-on-panel.test.tsx": 600,
   "packages/web/test/ai-invoice-fill.test.tsx": 596,
   "packages/web/test/ai-origin-state-invoice.test.tsx": 894,
   "packages/web/test/ai-origin-state-trade.test.tsx": 2743,
