@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useState } from "react";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 // Same import order as JobCosting: the preload lists match, which keeps the first screen within
 // its budget.
@@ -9,7 +9,6 @@ import { CompanyPage } from "./company-page.tsx";
 import { VariableCostingInputsCard } from "./variable-costing-inputs.tsx";
 import { type VariableCostingText, variableCostingText } from "./variable-costing-labels.ts";
 import { VariableCostingResult } from "./variable-costing-result.tsx";
-import { isDisabledOpener, useOpenerFollowsBusy } from "./use-opener-follows-busy.ts";
 import { useVariableCosting, type VariableCostingState } from "./use-variable-costing.ts";
 import "./variable-costing.css";
 
@@ -77,20 +76,17 @@ function ExplainButton({ company, state, preferences, t }: ExplainProps) {
   );
 }
 
-/** The enabled ✦; disabled while the panel's answer is pending (task state table: 解读中). */
+/**
+ * The enabled ✦; blocked while the panel's answer is pending (task state table: 解读中), so it
+ * cannot close the panel mid-request. `blocked` keeps it focusable, as Esc in the panel returns
+ * focus to it; its title repeats the button's own words (D1122 ③, V2). A remount for new inputs
+ * reports the panel closed, which lifts the block.
+ */
 function ReadyExplain({ company, state, preferences, t }: ExplainProps) {
   const { language, teaching } = preferences;
-  const wrapper = useRef<HTMLSpanElement>(null);
-  useOpenerFollowsBusy(wrapper);
+  const [pending, setPending] = useState(false);
   return (
-    <span
-      ref={wrapper}
-      className="variable-costing-explain"
-      onClickCapture={(event) => {
-        if (isDisabledOpener(event.target)) event.stopPropagation();
-        else state.markExplained();
-      }}
-    >
+    <span className="variable-costing-explain">
       <InterpretButton
         key={`${company} ${state.key}`}
         target={{
@@ -101,6 +97,9 @@ function ReadyExplain({ company, state, preferences, t }: ExplainProps) {
         teaching={teaching}
         language={language}
         label={t("variableCosting.explain")}
+        onToggle={state.markExplained}
+        onPanel={(panel) => setPending(panel.pending)}
+        blocked={pending ? t("variableCosting.explain") : undefined}
       />
     </span>
   );

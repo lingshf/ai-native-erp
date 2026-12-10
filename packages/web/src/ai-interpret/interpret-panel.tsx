@@ -13,6 +13,7 @@ import {
   type OnPanel,
   useInterpret,
 } from "./use-interpret.ts";
+import { useAbortKey } from "./use-abort-key.ts";
 import "./ai-interpret.css";
 
 type Props = {
@@ -21,6 +22,7 @@ type Props = {
   language: Language;
   close: () => void;
   onPanel?: OnPanel;
+  abortKey?: number;
 };
 
 /**
@@ -28,13 +30,20 @@ type Props = {
  * page names the target and the panel adds the question, teaching flag and language. Esc or
  * "Collapse" closes it and the page returns focus to its button.
  */
-export default function InterpretPanel({ target, teaching, language, close, onPanel }: Props) {
+export default function InterpretPanel(props: Props) {
+  const { target, teaching, language, close, onPanel } = props;
   const t: T = (key) => label(language, key);
   const text = interpretLabels[language],
     status = aiStatusLabels[language];
   const state = useInterpret(target, { teaching, language }, onPanel);
   const focus = useSendFocus(state);
   const scope = text.scopes[target.scope.kind];
+  // The Cancel button's action, also taken when `abortKey` changes (D1124).
+  const cancel = () => {
+    focus.claim();
+    state.cancel();
+  };
+  useAbortKey(props.abortKey, cancel);
   useEffect(() => {
     focus.panel.current?.focus();
   }, [focus.panel]);
@@ -73,6 +82,7 @@ export default function InterpretPanel({ target, teaching, language, close, onPa
         text={text}
         sendLabel={state.demo ? text.demoSend : text.send}
         focus={focus}
+        cancel={cancel}
       />
       {state.pending && <AiStatusBar>{t("ai.pending")}</AiStatusBar>}
       {state.error !== undefined &&
@@ -160,11 +170,13 @@ function QuestionForm({
   text,
   sendLabel,
   focus,
+  cancel,
 }: {
   state: InterpretState;
   text: InterpretText;
   sendLabel: string;
   focus: SendFocus;
+  cancel: () => void;
 }) {
   return (
     <form
@@ -195,15 +207,7 @@ function QuestionForm({
           ✦ {sendLabel}
         </button>
         {state.pending && (
-          <button
-            ref={focus.cancel}
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => {
-              focus.claim();
-              state.cancel();
-            }}
-          >
+          <button ref={focus.cancel} type="button" className="btn btn-secondary" onClick={cancel}>
             {text.cancel}
           </button>
         )}

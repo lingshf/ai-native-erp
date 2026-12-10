@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { BusinessResultDto } from "@erp/core/contracts/business-events";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
+import type { PanelState } from "../ai-interpret/use-interpret.ts";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { Language } from "../ui/index.ts";
 
@@ -18,6 +19,18 @@ export const eventInterpretWords = {
 } as const;
 /** A bare fieldset: it only carries `disabled` to the button inside. */
 const bare = { border: 0, margin: 0, padding: 0, minInlineSize: 0 } as const;
+
+/**
+ * D1122 ②: whether a panel report is one of the moments that used to restart the answer's status
+ * by a click or Esc inside the fieldset: Send (pending begins), Cancel (pending ends with neither
+ * answer nor error), and Collapse or Esc in the panel (it closes). ✦ itself restarts by `onToggle`.
+ * Before the first report nothing is pending.
+ */
+function restarts(last: PanelState | undefined, next: PanelState) {
+  if (!next.open) return true;
+  if (!last?.pending) return next.pending;
+  return !next.pending && next.answered === null && next.error === null;
+}
 
 /**
  * AI-26 (D1092 §5): the detail's ✦ for the event on screen. The page keys this by event id, so
@@ -40,7 +53,14 @@ export function EventInterpret({
   disabled: boolean;
 }) {
   const [answeredStatus, setAnsweredStatus] = useState(detail.status);
-  const restart = () => setAnsweredStatus(detail.status);
+  // The status the user last saw. Updated after the button's and panel's own layout effects, so a
+  // panel report in a commit that also refreshes the status still reads the one clicked on.
+  const shownStatus = useRef(detail.status);
+  useLayoutEffect(() => {
+    shownStatus.current = detail.status;
+  }, [detail.status]);
+  const lastReport = useRef<PanelState>(undefined);
+  const restart = () => setAnsweredStatus(shownStatus.current);
   const words = eventInterpretWords[language];
   const { id, date } = detail.event;
   return (
@@ -48,10 +68,6 @@ export function EventInterpret({
       className="event-interpret"
       style={bare}
       disabled={disabled}
-      onSubmit={restart}
-      onClick={(event) => {
-        if (event.target instanceof Element && event.target.closest("button")) restart();
-      }}
       onKeyDown={(event) => {
         if (event.key === "Escape") restart();
       }}
@@ -61,6 +77,11 @@ export function EventInterpret({
         teaching={teaching}
         language={language}
         label={words.open}
+        onToggle={restart}
+        onPanel={(report) => {
+          if (restarts(lastReport.current, report)) restart();
+          lastReport.current = report;
+        }}
       />
       <small className="event-interpret-privacy">{words.privacy}</small>
       {detail.status !== answeredStatus && (

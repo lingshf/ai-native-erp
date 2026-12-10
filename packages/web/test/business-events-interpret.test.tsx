@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { eventInterpretWords } from "../src/business-events/event-interpret.tsx";
 import { label, type Language } from "../src/ui/index.ts";
-import { answer, ids, openEvents } from "./support/business-event-interpret-api.tsx";
+import { answer, ids, opener, openEvents, view } from "./support/business-event-interpret-api.tsx";
 
 // AI-26 AC5 (D1092 §5): ✦ on the events detail follows the state table, one test per row, and the
 // panel's privacy text discloses exactly the §3 whitelist and opens with the page's privacy line.
@@ -11,15 +11,7 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
   window.localStorage.clear();
 });
-const opener = (language: Language) => `✦ ${eventInterpretWords[language].open}`;
 const scope = (eventId: string) => ({ kind: "businessEvent", eventId });
-
-/** Clicks the list row's "view" for the event with `sourceRef`. */
-async function view(sourceRef: string, language: Language = "zh") {
-  const row = (await screen.findByText(sourceRef)).closest("tr") as HTMLElement;
-  fireEvent.click(within(row).getByRole("button", { name: label(language, "journal.view") }));
-  await screen.findByRole("heading", { name: new RegExp(`^${sourceRef} · `) });
-}
 
 /** Opens the panel from ✦, sends, waits for the answer and returns the panel. */
 async function interpret(language: Language = "zh") {
