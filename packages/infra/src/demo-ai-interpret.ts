@@ -47,6 +47,7 @@ import { demoLedgerAccount } from "./demo-ai-ledger-account.ts";
 import { demoBusinessEvent } from "./demo-ai-business-event.ts";
 import { demoFxRate } from "./demo-ai-fx-rate.ts";
 import { demoChartAccount } from "./demo-ai-chart-account.ts";
+import { demoDimensionConfig } from "./demo-ai-dimension-config.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
 import { demoSegment } from "./demo-ai-segment.ts";
@@ -139,6 +140,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "businessEvent") return demoBusinessEvent(context);
   if (context.scope === "fxRate") return demoFxRate(context);
   if (context.scope === "chartAccount") return demoChartAccount(context);
+  if (context.scope === "dimensionConfig") return demoDimensionConfig(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (
     (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoInsight

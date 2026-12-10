@@ -1,11 +1,37 @@
 import type { DimensionDto } from "@erp/core/contracts/dimensions";
-import type { RefObject } from "react";
+import type { CompanyDto } from "@erp/core/contracts/master-data";
+import { Fragment } from "react";
+import type { RowSlot } from "../ai-interpret/use-row-panel.ts";
+import type { Language } from "../ui/index.ts";
+import type { PinnedWindow } from "../ui/pinned-window.ts";
+import { SpacerRow } from "../ui/spacer-row.tsx";
+import { DimensionInterpret, DimensionInterpretNote } from "./dimension-interpret.tsx";
 import type { Kind, T } from "./dimension-types.ts";
 
-export type VisibleRow = { row: DimensionDto; index: number };
 type EditRow = (row: DimensionDto) => void;
+/** What a row's ✦ needs: the company, the page's preferences and the list's one panel slot. */
+export type InterpretRow = {
+  company: CompanyDto;
+  teaching: boolean;
+  language: Language;
+  slot: RowSlot;
+};
 
-function DimensionRow({ row, index, onEdit, t }: VisibleRow & { onEdit: EditRow; t: T }) {
+const columns = ["dim.identifier", "dim.name", "master.active", "dim.edit"] as const;
+
+function DimensionRow({
+  row,
+  index,
+  onEdit,
+  t,
+  interpret,
+}: {
+  row: DimensionDto;
+  index: number;
+  onEdit: EditRow;
+  t: T;
+  interpret: InterpretRow;
+}) {
   return (
     <tr aria-rowindex={index + 2} style={{ height: 44 }}>
       <td>{row.code}</td>
@@ -20,7 +46,7 @@ function DimensionRow({ row, index, onEdit, t }: VisibleRow & { onEdit: EditRow;
           />
         </label>
       </td>
-      <td>
+      <td style={{ whiteSpace: "nowrap" }}>
         <button
           type="button"
           className="btn btn-subtle btn-sm"
@@ -28,35 +54,39 @@ function DimensionRow({ row, index, onEdit, t }: VisibleRow & { onEdit: EditRow;
           onClick={() => onEdit(row)}
         >
           {t("dim.edit")}
-        </button>
+        </button>{" "}
+        <DimensionInterpret row={row} {...interpret} />
       </td>
     </tr>
   );
 }
 
+/** One kind's configuration rows: `view` is the pane's row window, `interpret.slot` its ✦ panel. */
 export function DimensionTable({
   kind,
   rows,
-  visible,
-  before,
-  after,
-  scroll,
+  view,
   empty,
   onEdit,
   t,
+  interpret,
 }: {
   kind: Kind;
-  rows: DimensionDto[];
-  visible: VisibleRow[];
-  before: number;
-  after: number;
-  scroll: RefObject<HTMLElement | null>;
+  rows: readonly DimensionDto[];
+  view: PinnedWindow<DimensionDto>;
   empty: boolean;
   onEdit: EditRow;
   t: T;
+  interpret: InterpretRow;
 }) {
+  const { scroll, visible, after } = view;
   return (
     <div className="card">
+      <DimensionInterpretNote
+        panel={interpret.slot.panel}
+        rows={rows}
+        language={interpret.language}
+      />
       <section
         className="grid-wrap ui-master-scroll"
         ref={scroll}
@@ -67,29 +97,21 @@ export function DimensionTable({
         <table className="grid" aria-label={t(`dim.${kind}`)} aria-rowcount={rows.length + 1}>
           <thead>
             <tr>
-              {(["dim.identifier", "dim.name", "master.active", "dim.edit"] as const).map((key) => (
-                <th key={key} scope="col">
+              {columns.map((key) => (
+                <th key={key} scope="col" style={key === "dim.edit" ? { width: 176 } : undefined}>
                   {t(key)}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {before > 0 && (
-              // biome-ignore lint/a11y/noAriaHiddenOnFocusable: Empty spacer row has no focusable content.
-              <tr aria-hidden="true">
-                <td colSpan={4} style={{ height: before, padding: 0 }} />
-              </tr>
-            )}
-            {visible.map(({ row, index }) => (
-              <DimensionRow key={row.code} row={row} index={index} onEdit={onEdit} t={t} />
+            {visible.map(({ row, index, gap }) => (
+              <Fragment key={row.code}>
+                <SpacerRow height={gap} columns={columns.length} />
+                <DimensionRow {...{ row, index, onEdit, t, interpret }} />
+              </Fragment>
             ))}
-            {after > 0 && (
-              // biome-ignore lint/a11y/noAriaHiddenOnFocusable: Empty spacer row has no focusable content.
-              <tr aria-hidden="true">
-                <td colSpan={4} style={{ height: after, padding: 0 }} />
-              </tr>
-            )}
+            <SpacerRow height={after} columns={columns.length} />
           </tbody>
         </table>
         {empty && <p className="empty-state">{t("dim.empty")}</p>}

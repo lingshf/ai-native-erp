@@ -1,6 +1,7 @@
-import { DomainError, checkedCode, checkedTeachingMonth, type TrialStage } from "@erp/core/domain";
+import { DomainError, checkedCode, checkedTeachingMonth } from "@erp/core/domain";
 import type { CostingPostingScope } from "../costing-posting-repository.ts";
 import { interpretScopes, type ScopeEntry } from "./registry.ts";
+import type { AiInterpretScope } from "./request-scope.ts";
 import type { SettlementPreviewReader } from "./trade-settlement.ts";
 import type { ActionPreviewReader } from "./trade-action.ts";
 import type {
@@ -59,99 +60,14 @@ import type {
   VariableCostingContext,
   RevenueRecognitionContext,
   LedgerAccountContext,
-  LedgerAccountScope,
   BusinessEventContext,
   FxRateContext,
-  FxRateScope,
   ChartAccountContext,
-  ChartAccountScope,
+  DimensionConfigContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
-/** AI-04 (D836): one member per scope kind; later slices (AI-05/06, FAMA) add one file each. */
-export type AiInterpretScope =
-  | { readonly kind: "statements"; readonly stage: TrialStage }
-  | { readonly kind: "scenario"; readonly sample: string }
-  | { readonly kind: "cvp"; readonly inputs: Readonly<Record<string, string>> }
-  | { readonly kind: "insight"; readonly category: string; readonly currency?: string | undefined }
-  | { readonly kind: "budget" }
-  | { readonly kind: "segment"; readonly dimension: string }
-  | { readonly kind: "variance"; readonly inputs: Readonly<Record<string, string>> }
-  | { readonly kind: "ageing"; readonly side?: "AP" | "AR" | undefined }
-  | { readonly kind: "reconciliation" }
-  | { readonly kind: "tradeItem"; readonly itemId: string }
-  | { readonly kind: "close" }
-  | { readonly kind: "taxStatement" }
-  | { readonly kind: "fxRevaluation"; readonly runId: string }
-  | { readonly kind: "flexibleBudget"; readonly inputs: Readonly<Record<string, string>> }
-  | { readonly kind: "capitalBudget"; readonly inputs: CapitalBudgetScopeInputs }
-  | { readonly kind: "activityCosting"; readonly inputs: unknown }
-  | { readonly kind: "bankReconciliation"; readonly inputs: unknown }
-  | { readonly kind: "processCosting"; readonly inputs: unknown }
-  | { readonly kind: "badDebtAllowance"; readonly inputs: unknown }
-  | { readonly kind: "specialOrder"; readonly inputs: unknown }
-  | { readonly kind: "inventoryCosting"; readonly inputs: unknown }
-  | { readonly kind: "makeOrBuy"; readonly inputs: unknown }
-  | { readonly kind: "inventoryWriteDown"; readonly inputs: unknown }
-  | { readonly kind: "journalEntry"; readonly journalId: string }
-  | { readonly kind: "keepOrDrop"; readonly inputs: unknown }
-  | { readonly kind: "productMix"; readonly inputs: unknown }
-  | { readonly kind: "profitAppropriation"; readonly inputs: unknown }
-  | { readonly kind: "investmentCenter"; readonly inputs: unknown }
-  | {
-      readonly kind: "inventoryItem";
-      readonly product: string;
-      readonly asOf?: string | undefined;
-    }
-  | { readonly kind: "tradeOrder"; readonly orderId: string }
-  | { readonly kind: "tradeQuote"; readonly quoteId: string }
-  | { readonly kind: "transferPricing"; readonly inputs: unknown }
-  | {
-      readonly kind: "tradeInvoiceList";
-      readonly party?: string | undefined;
-      readonly side?: "AP" | "AR" | undefined;
-      readonly from?: string | undefined;
-      readonly to?: string | undefined;
-    }
-  | {
-      readonly kind: "tradeOrderList";
-      readonly party?: string | undefined;
-      readonly side?: "AP" | "AR" | undefined;
-      readonly from?: string | undefined;
-      readonly to?: string | undefined;
-      readonly invoicing?: "none" | "partial" | "full" | undefined;
-    }
-  | { readonly kind: "tradeQuoteList" }
-  | { readonly kind: "deferredTax"; readonly inputs: unknown }
-  | { readonly kind: "tradeInvoice"; readonly documentId: string }
-  | { readonly kind: "jobCosting"; readonly inputs: unknown }
-  | { readonly kind: "equityMethod"; readonly inputs: unknown }
-  | { readonly kind: "consolidationElimination"; readonly inputs: unknown }
-  | { readonly kind: "leaseLiability"; readonly inputs: unknown }
-  | { readonly kind: "costingPosting"; readonly inputs: unknown }
-  | { readonly kind: "debtInvestment"; readonly inputs: unknown }
-  | { readonly kind: "fvociDebt"; readonly inputs: unknown }
-  | { readonly kind: "fairValueInvestment"; readonly inputs: unknown }
-  | { readonly kind: "costingRun"; readonly runId: string }
-  | {
-      readonly kind: "tradeSettlement";
-      readonly command: Readonly<Record<string, unknown>>;
-      readonly fingerprint: string;
-    }
-  | { readonly kind: "expectedCreditLoss"; readonly inputs: unknown }
-  | { readonly kind: "bondPayable"; readonly inputs: unknown }
-  | {
-      readonly kind: "tradeAction";
-      readonly command: Readonly<Record<string, unknown>>;
-      readonly fingerprint: string;
-    }
-  | { readonly kind: "fixedAssetDepreciation"; readonly inputs: unknown }
-  | { readonly kind: "variableCosting"; readonly inputs: unknown }
-  | { readonly kind: "revenueRecognition"; readonly input: unknown }
-  | LedgerAccountScope
-  | { readonly kind: "businessEvent"; readonly eventId: string }
-  | FxRateScope
-  | ChartAccountScope;
+export type { AiInterpretScope } from "./request-scope.ts";
 /** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
 export interface InterpretClock {
   now(): string;
@@ -160,12 +76,6 @@ export interface InterpretClock {
 export interface InterpretReaders {
   readonly settlement?: SettlementPreviewReader;
   readonly action?: ActionPreviewReader;
-}
-/** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
-interface CapitalBudgetScopeInputs {
-  readonly initialInvestment: string;
-  readonly discountRate: string;
-  readonly cashFlows: readonly string[];
 }
 export interface AiInterpretRequest {
   readonly company: string;
@@ -233,7 +143,8 @@ export type AiInterpretContext =
   | LedgerAccountContext
   | BusinessEventContext
   | FxRateContext
-  | ChartAccountContext;
+  | ChartAccountContext
+  | DimensionConfigContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);
