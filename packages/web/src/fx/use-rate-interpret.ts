@@ -10,7 +10,6 @@ type Open = { id: string; list: string; row: FxRateDto; state: PanelState };
 type Missing = { list: string; validFrom: string; version: number };
 
 const rowId = (row: Pick<FxRateDto, "validFrom" | "version">) => `${row.validFrom}.${row.version}`;
-const loading: PanelState = { open: true, pending: false, answered: null, error: null };
 
 /**
  * AI-28 (D1105 §5, §6): the rate table's interpret state. A row owns the one panel from the click
@@ -42,16 +41,15 @@ export function useRateInterpret(company: string, list: string, rates: Rates) {
       correctedByShown: correctedBy(row, rates.highest),
     },
   });
-  /** Opening: `state` is the panel's report, or `loading` when the click claims the row. */
-  const report = (row: FxRateDto, state: PanelState) => {
+  const onPanel = (row: FxRateDto) => (state: PanelState) => {
     const id = rowId(row);
     if (state.open && open?.id !== id) setMissing(null);
     if (state.open) setOpen({ id, list, row, state });
     else setOpen((current) => (current?.id === id ? null : current));
   };
+  // A click reports the state a panel that has not loaded yet would.
   const onToggle = (row: FxRateDto) => (opened: boolean) =>
-    report(row, opened ? loading : { ...loading, open: false });
-  const onPanel = (row: FxRateDto) => (state: PanelState) => report(row, state);
+    onPanel(row)({ open: opened, pending: false, answered: null, error: null });
   /** Why the row's ✦ is unavailable, or undefined when it may be pressed. */
   const blockedOf = (row: FxRateDto, words: { busy: string; pending: string }) => {
     if (!open) return undefined;
