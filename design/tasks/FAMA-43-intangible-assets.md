@@ -84,8 +84,10 @@
 | “形成无形资产 X，从第 1 年 m 月开始摊销” | Dc > 0 | 用例 3 不出现 |
 | “无形资产当月开始摊销，不同于固定资产的次月开始折旧” | Dc > 0 | 用例 3 不出现 |
 | “第 y 年年末发生减值 X” | 减值损失 > 0 | 用例 4、5 与未勾减值时不出现 |
-| “减值后每年摊销降为 X” | 减值损失 > 0 且 RA > 0 | 用例 4、5、6 不出现（用例 6 只说“剩余年份不再摊销”） |
-| “可收回金额高于账面价值，不调整” | 勾减值且 RA ≥ CA | 用例 1、6、7 不出现 |
+| “减值后从第 y + 1 年起，按可收回金额 RA 在剩余 k 个月重新摊销；第 y + 1 年摊销 X” | 减值损失 > 0 且 RA > 0；X = `years[y].amortisation`（第 y + 1 年），k = 第 y + 1 年起的月数合计 | 用例 4、5、6 不出现（用例 6 只说“剩余年份不再摊销”） |
+| “减值后每年摊销都是 X”（或任何把一个金额说成剩余各年统一金额的句子） | 不允许：剩余各年金额可能因不足一年或舍入而不同。样例为第 4–9 年各 110,344.83、第 10 年 110,344.82、第 11 年 27,586.20；用例 7 为第 2–9 年各 108,108.11、第 10 年 108,108.10、第 11 年 27,027.02 | 样例、用例 7：中英回答都说出第 y + 1 年的确切金额，并且不含“每年 / 各年 / each year / every year / per year”与该金额组成的句子 |
+| “可收回金额高于账面价值，不调整” | 勾减值且 RA **>** CA（严格大于） | 用例 1、5、6、7 不出现 |
+| “可收回金额等于账面价值，不减值” | 勾减值且 RA = CA | 用例 1、4、6、7 不出现；用例 5 出现，且不出现“高于” |
 | “研究阶段支出可以资本化”“不满足条件的开发支出计入无形资产” | 不允许 | 用例 1 |
 | “减值以后可以转回”“无形资产增值” | 不允许 | 用例 4 |
 | “从下个月开始摊销” | 不允许 | 用例 1、2 |
@@ -95,8 +97,21 @@
 ### 结果 JSON 与 ✦ `intangibleAsset`
 
 - 新范围 `intangibleAsset`，请求 `{ kind, input }`，服务端用同一纯函数重算，不信任客户端结果。
+- **出站 `input`（线上形状）与页面状态分开定义**：照 FAMA-42 的写法，把线上 schema 放在单独的 `core/src/contracts/intangible-asset-schema.ts`（`support-allocation-schema.ts:8–10` 先例：页面不打包它），用 `z.strictObject`。键集合**恰好**是 `research`、`developmentExpensed`、`developmentCapitalised`（金额十进制文本，≤ 20 字符）、`lifeYears`、`startMonth`（整数）、`impairment`（`null`，或 `strictObject { year: 整数, recoverable: 金额文本 }`）。**没有名称字段**；减值未勾选时为 `null`，页面上已填但未勾选的 y、RA 不发送。名称、勾选框之外的界面状态（展开、焦点、样例来源、字段错误）都不进入线上形状。schema 内再跑页面同一套字段规则，任何字段错误、多键、少键或附带 `result` / 名称 → 400，不调用模型。
+- AI 上下文 = `{ scope, teaching, language, input, result }`，其中 `input` 是通过严格 schema 的请求 `input`，`result` 是服务端重算结果去掉页面判别字段 `status`（`support-allocation.ts:14–26` 先例）。
 - `result` 白名单：`expensed`（`research`、`development`、`total`）、`capitalised`、`lifeYears`、`startMonth`、`years[]`（`seq`、`months`、`amortisation`、`impairment`、`carryingEnd`）、`impairment`（`year`、`recoverable`、`carryingBefore`、`loss`，未勾选时为 `null`）、`firstYearExpense`。金额为十进制文本。
-- **不发**：项目名称、页面判别字段（如 `status`）、公司以外的任何标识。页面隐私文字与面板披露逐字一致（规则 2）；测试断言出站 `result` 的键逐个等于白名单。
+- **不发**：项目名称、页面判别字段（如 `status`）、公司以外的任何标识。页面隐私文字与面板披露逐字一致（规则 2）。
+- **隐私断言覆盖整个出站上下文，不只 `result`**（照 `infra/test/http/ai-interpret-ma-s58-support-allocation.test.ts:23–28、109–115、139–147`）：HTTP 测试分别用演示适配器与 Copilot 适配器的记录端口，断言：
+  - 上下文顶层键恰好为上述五个；
+  - `input` 的键逐个等于线上 schema；
+  - `result` 的键逐个等于白名单；
+  - 整个上下文的序列化串，以及 Copilot 适配器实际发出的 payload，都不含中英样例项目名称和 `"status"`；
+  - 请求附带名称、`result` 或多余键时返回 400，模型调用次数为 0。
+- **D990 长度护栏**：在 `infra/test/demo-ai-answer-limit.test.ts` 的用例中登记本范围（该文件第 89–91 行要求覆盖每个范围）：
+  - 样例；
+  - 最宽上下文：用例 9（51 行、各金额位数最多），另加一例 y = 1 且 m = 12，使减值与重新摊销两段论断同时出现；
+  - 中英两种语言 × 教学开 / 关。
+  - 每个演示回答都不超过 `aiInterpretLimits.answer`，并且在上限内仍保留论断清单要求的全部区分：先判定是否形成资产、是否减值，并按年份写出金额。不得为了不超长而删掉条件。
 - `calculator-instructions.ts` 只加本条目：说明“当月起摊销、直线法、残值为零、减值不转回”；有条件的论断只引用 `capitalised`、`impairment` 与逐项数字（规则 19）。
 
 ### 入口与提示的状态转换（规则 5）
@@ -124,7 +139,7 @@
 
 - **专属**：新页面 `web/src/intangible/`（`IntangibleAssets.tsx` 与 `intangible-assets*`）；新纯计算模块与契约（`core/src/contracts/intangible-asset-calc.ts` 等）；`ai-interpret-scopes/intangible-asset.ts`；演示回答与披露文件；样例文件 `fa22-intangible-asset.ts`、`fa22-intangible-asset-contrasts.ts`、`figures-fa22.ts`、`intangible-asset-types.ts`；走查辅助 `infra/test/support/textbook-walkthrough-fa22.ts`。
 - **教材共享面（先合并）**：样例 FA-22（排在 MA-17 之后）、`catalogue.ts` 顺序与注释、教材契约路由枚举、`web/src/app/` 路由与导航、`ui/labels.ts`、FA 走查慢测、全仓写死的样例数 38 → 39（含 `docs/user/teaching-samples.md` 的样例数行与样例表）。
-- **共用（只追加）**：解读注册文件、`calculator-instructions.ts`、`scripts/test-shard-weights.json`、`docs/user/ai.md`（规则 21，范围总数 60）。
+- **共用（只追加）**：解读注册文件、`calculator-instructions.ts`、`infra/test/demo-ai-answer-limit.test.ts`（D990 用例登记；本范围的用例放在新文件 `infra/test/support/demo-answer-cases-intangible-asset.ts`）、`scripts/test-shard-weights.json`、`docs/user/ai.md`（规则 21，范围总数 60）。
 - **不改**：FA-20 与 `web/src/fixed-assets/` 的任何文件；`revenue-recognition-calc.ts`；`web/src/ai-interpret/` 共用代码；仓储、SQL、迁移。
 
 ## 验收标准
@@ -133,7 +148,8 @@
 | --- | --- | --- |
 | 1 | 对照用例 1–9 的各年月数、摊销、减值、年末账面价值与第 1 年计入损益逐分相等；对随机输入 Σ 摊销 + 减值 = Dc、月数合计 = 12n、最后一年年末为 0（性质测试，含用例 9 量级） | 纯函数单测 |
 | 2 | 字段规则：用例 10 的四个错误码与 `required`、`too_large` 各一例；勾选减值前 y 与 RA 不参与校验 | 契约单测 + 组件测试 |
-| 3 | 服务端重算：伪造的客户端结果不进入上下文；出站 `result` 逐键等于白名单，序列化串中不出现项目名称与页面判别字段 | 服务端单测 |
+| 3 | 服务端重算：伪造的客户端结果不进入上下文。演示与 Copilot 两个适配器的出站上下文都要满足：顶层五键；`input` 等于线上 schema 的键集合；`result` 等于白名单；序列化串与 Copilot payload 不含中英项目名称和 `"status"`。附带名称、`result` 或多余键时返回 400，模型调用次数为 0 | HTTP 测试 |
+| 3′ | D990：`demo-ai-answer-limit.test.ts` 登记样例与两例最宽上下文，中英 × 教学开关全部不超过上限，且论断区分齐全 | 长度测试 |
 | 4 | 论断清单逐条由数据判定；每个反例输入下（中英）不出现对应句子 | 演示测试 |
 | 5 | 状态表与 S59 共用异步事件表 a、a′、b–i（h 含 ①a、①b）每行一个组件测试；页面隐私文字与面板披露一致 | 组件测试 |
 | 6 | 样例 FA-22 登记到教材目录（MA-17 之后），FA 走查慢测打开 FA-22 并核对第 1 年计入损益 590,000.00 与减值 70,000.00；全仓样例数为 39 | 慢测 + 教材契约测试 |
@@ -159,4 +175,4 @@
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1129 | FAMA-43 / FA-22 设计：<br>① 新页面 `/intangible-assets`、样例 FA-22（MA-17 之后）、范围 `intangibleAsset`，只计算；<br>② 输入研究阶段支出、开发阶段不满足 / 满足资本化条件的支出、使用寿命 1–50 年、达到预定用途的月份 1–12，可选第 y 年年末减值测试（y ∈ 1–n、可收回金额）；<br>③ 研究阶段与不满足条件的开发支出计入当期损益；资本化支出**当月起**直线法摊销、残值为零，各年按月数用最大余额法分摊（复用 `allocateByLargestRemainder`，D1126）；减值后剩余月份按可收回金额重新分摊，**不转回**；<br>④ 结果 JSON 白名单见正文，不发项目名称与页面判别字段；服务端重算；<br>⑤ 带论断清单（先判定是否形成资产、是否减值，规则 19；不允许“研究阶段可资本化”“转回”“下月开始摊销”）、状态表与 S59 共用异步事件表 a–i；<br>⑥ 预算首屏 ≤ +130 B、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B，`_revenue-recognition-calc` 与其余 ±0 | 设计（PO 提议） | 本文；S59 D1127、D1128；D1118 ⑤；D1095；D1106；D1110；D1115；D1126 |
+| D1129 | FAMA-43 / FA-22 设计：<br>① 新页面 `/intangible-assets`、样例 FA-22（MA-17 之后）、范围 `intangibleAsset`，只计算；<br>② 输入研究阶段支出、开发阶段不满足 / 满足资本化条件的支出、使用寿命 1–50 年、达到预定用途的月份 1–12，可选第 y 年年末减值测试（y ∈ 1–n、可收回金额）；<br>③ 研究阶段与不满足条件的开发支出计入当期损益；资本化支出**当月起**直线法摊销、残值为零，各年按月数用最大余额法分摊（复用 `allocateByLargestRemainder`，D1126）；减值后剩余月份按可收回金额重新分摊，**不转回**；<br>④ 线上 `input` 用单独的严格 schema（无名称字段，减值未勾选为 `null`），与页面状态分开；上下文为 `{ scope, teaching, language, input, result }`，结果 JSON 白名单见正文；服务端重算；隐私断言覆盖整个出站上下文与 Copilot payload；本范围纳入 D990 长度护栏；<br>⑤ 带论断清单（先判定是否形成资产、是否减值，规则 19；不允许“研究阶段可资本化”“转回”“下月开始摊销”）、状态表与 S59 共用异步事件表 a–i；<br>⑥ 预算首屏 ≤ +130 B、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B，`_revenue-recognition-calc` 与其余 ±0 | 设计（PO 提议） | 本文；S59 D1127、D1128；D1118 ⑤；D1095；D1106；D1110；D1115；D1126 |

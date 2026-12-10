@@ -61,7 +61,7 @@
 | 5 | 联合成本 0.02；三个产品 q 各 1、s 各 1.00，都不加工 | 0.01 / 0.01 / 0.00 | 同左 | 同左 | — | 舍入：合计恒等于 0.02；“平均分配”的反例 |
 | 6 | 甲 f 24,000、v 24 | 同 1 | 同 1 | 80,000.00 / 40,000.00（与售价法相同） | 甲 0.00 无差别 | 增量为 0；可变现净值等于分离点售价 |
 | 7 | 联合成本 999,999,999.99；J1、J2 q 各 99,999,999、s 各 999,999.99；J3 q 1、s 0.01 | 499,999,997.50 / 499,999,997.49 / 5.00 | 500,000,000.00 / 499,999,999.99 / 0.00 | 同售价法 | — | 大数：每个 SV 为 99,999,998,000,000.01，超过 2⁵³ 分，必须 BigInt |
-| 8 | 联合成本 90,000；J1 q 5,000、s 10、f 10,000、v 14；J2 q 3,000、s 20；J3 q 2,000、s 5、f 4,000、v 8 | 45,000.00 / 27,000.00 / 18,000.00 | 37,500.00 / 45,000.00 / 7,500.00 | 40,909.09 / 40,909.09 / 8,181.82 | J1 +10,000.00 加工；J3 +2,000.00 加工 | 三个产品；各方法下“分得最多”的产品不同 |
+| 8 | 联合成本 90,000；J1 q 5,000、s 10、f 10,000、v 14；J2 q 3,000、s 20；J3 q 2,000、s 5、f 4,000、v 8 | 45,000.00 / 27,000.00 / 18,000.00 | 37,500.00 / 45,000.00 / 7,500.00 | 40,909.09 / 40,909.09 / 8,181.82 | J1 +10,000.00 加工；J3 +2,000.00 加工 | 三个产品。分得最多的产品：实物数量法 J1，分离点售价法 J2，可变现净值法 **J1 与 J2 并列**（NRV 均为 60,000，各 40,909.09，余 1 分给 J3）。“分得最多”的反例 |
 | 9 | 甲只填 f；另一例甲 f 168,000、v 28；另一例乙 q 0 | — | — | — | — | 字段错误：`further_incomplete`；`nrv_not_positive`；`out_of_range`；结果区不显示旧结果 |
 
 ### 论断清单（规则 7、19）
@@ -76,6 +76,7 @@
 | “Jᵢ 加工与否无差别” | 填了加工数据且 Δᵢ = 0 | 用例 1、2 不出现 |
 | “联合成本与加工决策无关” | 至少一个产品填了加工数据 | 用例 4、5、7 不出现 |
 | “合计等于联合成本” | 恒成立，可说 | — |
+| “某方法下 Jᵢ 分得最多” | 该方法下 Jᵢ 的金额**严格大于**其他每个产品 | 用例 8 的可变现净值法（J1、J2 并列）只能说“J1 与 J2 并列最多”；用例 5 不出现 |
 | “分配方法会改变加工决策”“某方法最合理 / 最准确” | 不允许 | 用例 1、3 |
 | “某产品分得成本高于售价所以应停产”“副产品” | 不允许 | 用例 8 |
 | “平均分配” | 不允许 | 用例 5 |
@@ -85,8 +86,26 @@
 ### 结果 JSON 与 ✦ `jointProducts`
 
 - 新范围 `jointProducts`，请求 `{ kind, input }`，服务端用同一纯函数重算，不信任客户端结果。
+- **出站 `input`（线上形状）与页面状态分开定义**：照 FAMA-42 的写法，把线上 schema 放在单独的 `core/src/contracts/joint-products-schema.ts`（`support-allocation-schema.ts:8–10` 先例），用 `z.strictObject`。键集合**恰好**是：
+  - `jointCost`：金额十进制文本，≤ 20 字符；
+  - `products[]`：2–3 项，每项 `strictObject { quantity, splitPrice, further }`；`further` 为 `null`，或 `strictObject { cost, finalPrice }`。
+  - **没有名称字段**。页面上只填了一半的加工数据不会成为合法请求，因为 schema 内跑同一套字段规则，会报 `further_incomplete`。
+  - 添加 / 删除按钮状态、焦点、样例来源等界面状态都不进入线上形状。
+  - 任何字段错误、多键、少键，或附带 `result` / 名称，都返回 400，不调用模型。
+- AI 上下文 = `{ scope, teaching, language, input, result }`，其中 `input` 是通过严格 schema 的请求 `input`，`result` 是服务端重算结果去掉页面判别字段 `status`（`support-allocation.ts:14–26` 先例）。
 - `result` 白名单：`jointCost`、`products[]`（`seq`、`quantity`、`splitPrice`、`salesValue`、`further`（`cost`、`finalPrice`，未填为 `null`）、`nrv`）、`physical[]`、`salesValue[]`、`netRealisable[]`、`same`（`physicalSales`、`salesNrv`、`physicalNrv`）、`decisions[]`（`seq`、`increment`、`choice`：`process` / `sell` / `indifferent`，只含填了加工数据的产品）。金额为十进制文本。
-- **不发**：产品名称、页面判别字段（如 `status`）、公司以外的任何标识。页面隐私文字与面板披露逐字一致（规则 2）；测试断言出站 `result` 的键逐个等于白名单。
+- **不发**：产品名称、页面判别字段（如 `status`）、公司以外的任何标识。页面隐私文字与面板披露逐字一致（规则 2）。
+- **隐私断言覆盖整个出站上下文，不只 `result`**（照 `infra/test/http/ai-interpret-ma-s58-support-allocation.test.ts:23–28、109–115、139–147`）：HTTP 测试分别用演示适配器与 Copilot 适配器的记录端口，断言：
+  - 上下文顶层键恰好为上述五个；
+  - `input` 的键逐个等于线上 schema；
+  - `result` 的键逐个等于白名单；
+  - 整个上下文的序列化串，以及 Copilot 适配器实际发出的 payload，都不含中英样例产品名称和 `"status"`；
+  - 请求附带名称、`result` 或多余键时返回 400，模型调用次数为 0。
+- **D990 长度护栏**：在 `infra/test/demo-ai-answer-limit.test.ts` 的用例中登记本范围（该文件第 89–91 行要求覆盖每个范围），用例如下，中英两种语言 × 教学开 / 关都要跑：
+  - 样例；
+  - 最宽上下文：用例 7（各金额位数最多）；
+  - 另加一例：三个产品都填加工数据，增量分别为正、负、零，使三种决策句同时出现。
+  - 每个演示回答都不超过 `aiInterpretLimits.answer`，并且在上限内仍保留论断清单要求的全部区分：逐个产品的决策条件，以及“并列最多”。不得为了不超长而删掉条件。
 - `calculator-instructions.ts` 只加本条目：说明三种方法与增量分析；比较类论断只引用 `same` 与逐项数字；决策论断只引用 `decisions`（规则 19）；不评价哪种方法“最合理”。
 
 ### 入口与提示的状态转换（规则 5）
@@ -114,7 +133,7 @@
 
 - **专属**：新页面 `web/src/management/JointProducts.tsx` 与 `joint-products*`；新纯计算模块与契约（`core/src/contracts/joint-products-calc.ts` 等）；`ai-interpret-scopes/joint-products.ts`；演示回答与披露文件；样例文件 `ma18-joint-products.ts`、`ma18-joint-products-contrasts.ts`、`figures-ma18.ts`、`joint-products-types.ts`；走查辅助 `infra/test/support/textbook-walkthrough-ma18.ts`。
 - **教材共享面（后合并）**：样例 MA-18（排在 FA-22 之后）、`catalogue.ts` 顺序与注释、教材契约路由枚举、`web/src/app/` 路由与导航、`ui/labels.ts`、MA 走查慢测、全仓写死的样例数 39 → 40（含 `docs/user/teaching-samples.md` 的样例数行与样例表；保留 FAMA-43 写入的“FAMA-43 时是 39 行”）。
-- **共用（只追加）**：解读注册文件、`calculator-instructions.ts`、`scripts/test-shard-weights.json`、`docs/user/ai.md`（规则 21，范围总数 61，保留 FAMA-43 行中的 60）。
+- **共用（只追加）**：解读注册文件、`calculator-instructions.ts`、`infra/test/demo-ai-answer-limit.test.ts`（D990 用例登记；本范围的用例放在新文件 `infra/test/support/demo-answer-cases-joint-products.ts`）、`scripts/test-shard-weights.json`、`docs/user/ai.md`（规则 21，范围总数 61，保留 FAMA-43 行中的 60）。
 - **不改**：`web/src/management/` 中已有的页面与 hook（`SupportAllocation.tsx`、`VariableCosting.tsx` 等）；`revenue-recognition-calc.ts`；`web/src/ai-interpret/` 共用代码；FAMA-43 的专属文件；仓储、SQL、迁移。
 
 ## 验收标准
@@ -123,7 +142,8 @@
 | --- | --- | --- |
 | 1 | 对照用例 1–8 的三种分配、NRV 与增量逐分相等；对随机输入三种方法 Σ = C、C 翻倍时 `decisions` 不变（性质测试，含用例 7 量级） | 纯函数单测 |
 | 2 | 字段规则：用例 9 的三个错误码与 `required`、`too_large` 各一例；产品数边界的按钮禁用 | 契约单测 + 组件测试 |
-| 3 | 服务端重算：伪造的客户端结果不进入上下文；出站 `result` 逐键等于白名单，序列化串中不出现产品名称与页面判别字段 | 服务端单测 |
+| 3 | 服务端重算：伪造的客户端结果不进入上下文。演示与 Copilot 两个适配器的出站上下文都要满足：顶层五键；`input` 等于线上 schema 的键集合；`result` 等于白名单；序列化串与 Copilot payload 不含中英产品名称和 `"status"`。附带名称、`result` 或多余键时返回 400，模型调用次数为 0 | HTTP 测试 |
+| 3′ | D990：`demo-ai-answer-limit.test.ts` 登记样例、用例 7 与“三种决策”例，中英 × 教学开关全部不超过上限，且论断区分齐全 | 长度测试 |
 | 4 | 论断清单逐条由数据判定；每个反例输入下（中英）不出现对应句子 | 演示测试 |
 | 5 | 状态表与 S59 共用异步事件表 a、a′、b–i（h 含 ①a、①b）每行一个组件测试；页面隐私文字与面板披露一致 | 组件测试 |
 | 6 | 样例 MA-18 登记到教材目录（FA-22 之后），MA 走查慢测打开 MA-18 并核对甲在三种方法下的 72,000.00 / 80,000.00 / 83,636.36 与增量 +18,000.00；全仓样例数为 40，等于教材契约上限 | 慢测 + 教材契约测试 |
@@ -149,4 +169,4 @@
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1130 | FAMA-44 / MA-18 设计：<br>① 新页面 `/management/joint-products`、样例 MA-18（FA-22 之后）、范围 `jointProducts`，只计算；合并后样例为 40，等于教材契约上限；<br>② 输入联合成本与 2–3 个联产品（分离点产量、分离点单价，可选的加工成本与加工后单价，两项同填或同空，可变现净值须 > 0）；<br>③ 三种方法同页并排：实物数量法、分离点售价法、可变现净值法（按输入的加工计划），都用最大余额法分摊（复用 `allocateByLargestRemainder`，D1126），合计恒等于联合成本；<br>④ 对填了加工数据的产品给出增量利润与“进一步加工 / 分离点出售 / 无差别”，决策与联合成本和分配结果无关；<br>⑤ 结果 JSON 白名单见正文，不发产品名称与页面判别字段；服务端重算；<br>⑥ 带论断清单（先判定是否填了加工数据与增量正负，规则 19；不评价“最合理”、不说分配影响决策、不涉及副产品）、状态表与 S59 共用异步事件表 a–i；<br>⑦ 预算首屏 ≤ +130 B、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B，`_revenue-recognition-calc` 与其余 ±0；在 FAMA-43 合并后 rebase 再合并 | 设计（PO 提议） | 本文；S59 D1127、D1128；D1095；D1106；D1110；D1115；D1126；D946 |
+| D1130 | FAMA-44 / MA-18 设计：<br>① 新页面 `/management/joint-products`、样例 MA-18（FA-22 之后）、范围 `jointProducts`，只计算；合并后样例为 40，等于教材契约上限；<br>② 输入联合成本与 2–3 个联产品（分离点产量、分离点单价，可选的加工成本与加工后单价，两项同填或同空，可变现净值须 > 0）；<br>③ 三种方法同页并排：实物数量法、分离点售价法、可变现净值法（按输入的加工计划），都用最大余额法分摊（复用 `allocateByLargestRemainder`，D1126），合计恒等于联合成本；<br>④ 对填了加工数据的产品给出增量利润与“进一步加工 / 分离点出售 / 无差别”，决策与联合成本和分配结果无关；<br>⑤ 线上 `input` 用单独的严格 schema（无名称字段），与页面状态分开；上下文为 `{ scope, teaching, language, input, result }`，结果 JSON 白名单见正文；服务端重算；隐私断言覆盖整个出站上下文与 Copilot payload；本范围纳入 D990 长度护栏；<br>⑥ 带论断清单（先判定是否填了加工数据与增量正负，规则 19；不评价“最合理”、不说分配影响决策、不涉及副产品）、状态表与 S59 共用异步事件表 a–i；<br>⑦ 预算首屏 ≤ +130 B、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B，`_revenue-recognition-calc` 与其余 ±0；在 FAMA-43 合并后 rebase 再合并 | 设计（PO 提议） | 本文；S59 D1127、D1128；D1095；D1106；D1110；D1115；D1126；D946 |
