@@ -1,0 +1,22 @@
+day=2026-12-10 start=2026-12-10 07:47:29 -08:00
+web-dist: ok <app>\packages\web\dist\index.html dist-index=2026-12-10T15:46:13.9277410Z head-commit=2026-12-10T15:22:28.0000000Z
+demo-account=erp-demo-b9c096a3-95a2-4a99-88bd-6315c30dd3a7 (under TEMP)
+prepared <temp>\erp-demo-b9c096a3-95a2-4a99-88bd-6315c30dd3a7\demo.sqlite 2026
+ready port=4391 pid=49608 at=07:48:07
+ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+posted AP AP-STOCK34
+posted AR AR-STOCK34
+posted AR AR-ADJ37
+posted AR AR-LEDGER37A
+posted AR AR-LEDGER37B
+saved order PO-DEMO35
+saved quote QT-DEMO35
+confirmed event AI26-DEMO
+saved JPY rates 2026-03-10
+capture done shots=112
+capture exit 0
+account receipt: 8 files -> <window>\slot\account-receipt.txt
+demo-account removed (try 1)
+port 4391 released
