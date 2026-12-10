@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
+import { AccountRows } from "./accounts/account-rows.tsx";
 import {
   accountsPageSchema,
   companiesPageSchema,
@@ -13,7 +14,6 @@ import { masterRequest } from "./master-data-client.ts";
 import { PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import "./pages/accounts.css";
 import { AccountEditor } from "./accounts/account-editor.tsx";
-import { AccountRows } from "./accounts/account-rows.tsx";
 import { accountT, failure, type T } from "./accounts/account-messages.ts";
 import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 

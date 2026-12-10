@@ -116,7 +116,9 @@ export function AccountInterpretNote({
     answered?.kind === "chartAccount" && current && answered.revision !== current.revision;
   return (
     <>
-      <small className="acct-interpret-privacy">{words.privacy}</small>
+      <small className="acct-builtin" style={{ display: "block", padding: "8px 12px" }}>
+        {words.privacy}
+      </small>
       {outdated && (
         <MessageBar tone="warning" role="status">
           {words.changed}

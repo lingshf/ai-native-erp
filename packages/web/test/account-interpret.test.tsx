@@ -219,4 +219,12 @@ it("keeps the open row mounted when it scrolls out of a virtual list", async () 
   expect(screen.queryByText("6001")).toBeNull();
   expect(ui.star("6000")).toBeTruthy();
   expect(ui.panels()).toHaveLength(1);
+  const body = region.querySelector("tbody") as HTMLTableSectionElement;
+  const heights = [...body.rows].map((row) =>
+    parseFloat(row.style.height || row.cells[0].style.height),
+  );
+  expect(heights.reduce((sum, height) => sum + height, 0)).toBe(150 * 44);
+  const pinned = [...body.rows].findIndex((row) => row.cells[0].textContent === "6000");
+  const first = Number(body.rows[pinned + 2].getAttribute("aria-rowindex")) - 2;
+  expect(heights[pinned + 1]).toBe((first - 1) * 44);
 });

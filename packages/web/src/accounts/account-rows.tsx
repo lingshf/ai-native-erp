@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import { useVirtualizer, type Range } from "@tanstack/react-virtual";
+import { Fragment, useRef } from "react";
+import { useVirtualizer, type Range, type VirtualItem } from "@tanstack/react-virtual";
 import type { AccountDto, CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../ui/index.ts";
 import { Badge } from "../ui/components/index.tsx";
@@ -31,6 +31,15 @@ function keepRow(index: number) {
     const shown = Array.from({ length: Math.max(last - first + 1, 0) }, (_, at) => first + at);
     return index < 0 || shown.includes(index) ? shown : [...shown, index].sort((a, b) => a - b);
   };
+}
+
+/** Rendered rows, each with the unrendered height above it, so a pinned row keeps the scroll geometry. */
+function windowRows(rows: readonly AccountDto[], items: readonly VirtualItem[]) {
+  return items.map((item, at) => ({
+    account: rows[item.index],
+    index: item.index,
+    gap: item.start - (items[at - 1]?.end ?? 0),
+  }));
 }
 
 function Spacer({ height }: { height: number }) {
@@ -79,7 +88,7 @@ function AccountRow({
           <span className="badge">{t("master.inactive")}</span>
         )}
       </td>
-      <td className="acct-row-actions">
+      <td style={{ whiteSpace: "nowrap" }}>
         <button
           type="button"
           className="btn btn-subtle btn-sm"
@@ -89,7 +98,7 @@ function AccountRow({
           aria-label={`${t("master.edit")} ${account.code}`}
         >
           {t("master.edit")}
-        </button>
+        </button>{" "}
         <AccountInterpret {...{ company, account, teaching, language, slot }} />
       </td>
     </tr>
@@ -124,9 +133,8 @@ export function AccountRows({
   });
   const measured = virtualizer.getVirtualItems();
   const visible = virtual
-    ? measured.map((item) => ({ account: rows[item.index], index: item.index }))
-    : rows.map((account, index) => ({ account, index }));
-  const before = virtual ? (measured[0]?.start ?? 0) : 0;
+    ? windowRows(rows, measured)
+    : rows.map((account, index) => ({ account, index, gap: 0 }));
   const after = virtual ? virtualizer.getTotalSize() - (measured.at(-1)?.end ?? 0) : 0;
   return (
     <div className="card">
@@ -142,19 +150,22 @@ export function AccountRows({
           <thead>
             <tr>
               {columns.map((key) => (
-                <th key={key} scope="col">
+                <th
+                  key={key}
+                  scope="col"
+                  style={key === "master.edit" ? { width: 176 } : undefined}
+                >
                   {t(key)}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            <Spacer height={before} />
-            {visible.map(({ account, index }) => (
-              <AccountRow
-                key={account.code}
-                {...{ account, index, company, teaching, language, t, edit, slot }}
-              />
+            {visible.map(({ account, index, gap }) => (
+              <Fragment key={account.code}>
+                <Spacer height={gap} />
+                <AccountRow {...{ account, index, company, teaching, language, t, edit, slot }} />
+              </Fragment>
             ))}
             <Spacer height={after} />
           </tbody>

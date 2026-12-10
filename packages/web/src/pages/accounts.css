@@ -53,21 +53,3 @@
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-6);
 }
-/* AI-27：编辑与行内 ✦ 同格不换行；✦ 用小号按钮保持行高 44。 */
-.accounts .acct-scroll th:last-child {
-  width: 176px;
-}
-.accounts .acct-row-actions {
-  white-space: nowrap;
-}
-.accounts .acct-row-actions .ai-interpret-open {
-  min-height: 32px;
-  padding-block: 0;
-  margin-left: var(--space-2);
-}
-.accounts .acct-interpret-privacy {
-  display: block;
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-}
