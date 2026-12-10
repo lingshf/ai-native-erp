@@ -1,7 +1,8 @@
 # Isolated rehearsal of the v0.38.0 runner against the stub server (D1022 ①; TEMPLATE 9-12). Run before the window, outside it:
 #   pwsh -NoProfile -File docs/demo/v0.38.0/scripts/stub-rehearsal.ps1 -Port 4491 -OutDir <dir>
 # Cases: A pass; B the port owner changes after the seed (the Assert-Owner rejection branch must fire for real);
-# C the stub's domain rule rejects an AR invoice on an expense product; D the snapshot-loop wrapper keeps exit code and receipt.
+# C the stub validates the seeds' writes: its domain rules reject an AR invoice on an expense product, and an event confirm must carry the
+#   fingerprint recomputed over the previewed inputs (changed amount/memo/date/company with the old fingerprint -> 409, nothing posted); D the snapshot-loop wrapper keeps exit code and receipt.
 # TEMP/TMP are redirected into -OutDir, so the runner's temporary account never touches the real TEMP. No product or real data is read.
 param(
   [Parameter(Mandatory)][int]$Port,
@@ -147,7 +148,15 @@ try {
   $key = "11111111-2222-4333-8444-555555555555"
   Expect ((& $post "/api/v1/events/confirm" @{ company = "DEFAULT"; event = $event; fingerprint = ("a" * 64); idempotencyKey = $key; confirmation = "POST" }) -eq 409) "confirming with another fingerprint answers 409"
   Expect ((& $post "/api/v1/events/confirm" @{ company = "DEFAULT"; event = $event; fingerprint = $previewed.fingerprint; idempotencyKey = $key; confirmation = "NO" }) -eq 400) "confirming without the POST word answers 400"
-  Expect ((& $post "/api/v1/events/confirm" @{ company = "DEFAULT"; event = $event; fingerprint = $previewed.fingerprint; idempotencyKey = $key; confirmation = "POST" }) -eq 200) "the previewed event is confirmed"
+  $confirm = { param($changes) & $post "/api/v1/events/confirm" (& $with @{ company = "DEFAULT"; event = $event; fingerprint = $previewed.fingerprint; idempotencyKey = $key; confirmation = "POST" } $changes) }
+  $posted = { @(Get-Content $env:STUB_LOG | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { $_.path -eq "/api/v1/events/confirm" -and $_.code -eq 200 }).Count }
+  Expect ((& $confirm @{ event = (& $with $event @{ amount = "2000.00" }) }) -eq 409) "confirming a changed amount with the old fingerprint answers 409"
+  Expect ((& $confirm @{ event = (& $with $event @{ memo = "changed" }) }) -eq 409) "confirming a changed memo with the old fingerprint answers 409"
+  Expect ((& $confirm @{ event = (& $with $event @{ date = "2026-01-16" }) }) -eq 409) "confirming a changed date with the old fingerprint answers 409"
+  Expect ((& $confirm @{ company = "OTHER" }) -eq 409) "confirming under another company with the old fingerprint answers 409"
+  Expect ((& $posted) -eq 0) "none of the rejected confirmations posted (no 200 on /events/confirm in the request log)"
+  Expect ((& $confirm @{}) -eq 200) "the previewed event is confirmed"
+  Expect ((& $posted) -eq 1) "exactly one confirmation posted"
   $rate = @{ type = "spot"; currency = "JPY"; validFrom = "2026-03-10"; rate = "5.00"; factor = 100; note = "" }
   Expect ((& $post "/api/v1/companies/DEFAULT/fx-rates" $rate) -eq 400) "a rate for an unregistered currency answers 400 (currencyUnknown)"
   Expect ((& $post "/api/v1/companies/DEFAULT/currencies" @{ code = "JPY"; scale = 9 }) -eq 400) "a currency with scale 9 answers 400"

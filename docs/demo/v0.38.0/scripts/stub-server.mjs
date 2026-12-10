@@ -65,7 +65,11 @@ const isText = (value, max) => typeof value === "string" && value.length >= 1 &&
 const shape = () => reject("form", "api.error.business.shape");
 const strict = (body, keys) => body !== null && typeof body === "object" && !Array.isArray(body) && Object.keys(body).every((key) => keys.includes(key)) && keys.every((key) => key in body);
 const events = { services: new Map(), rules: [], previews: new Map(), confirmed: new Set(), currencies: new Map(), rates: new Map() };
-const fingerprintOf = (event) => createHash("sha256").update(JSON.stringify(event)).digest("hex");
+/** Like the real business-plan hash: company + the whole event + the matched rules and service, recomputed at confirm. */
+function fingerprintOf(company, event) {
+  const matched = ["cash", "offset"].map((meaning) => events.rules.find((rule) => rule.active && rule.direction === event.direction && rule.meaning === meaning && event.date >= rule.from && event.date <= rule.to));
+  return createHash("sha256").update(JSON.stringify(["business-plan-v1", company, event, events.services.get(event.service), matched])).digest("hex");
+}
 
 function saveService(body) {
   const value = body.value;
@@ -105,8 +109,7 @@ function checkEvent(body) {
 function previewEvent(body) {
   const error = checkEvent(body);
   if (error) return error;
-  const fingerprint = fingerprintOf(body.event);
-  events.previews.set(body.event.id, fingerprint);
+  const fingerprint = fingerprintOf(body.company, body.event);
   return [200, { fingerprint, plan: { journals: [] }, statistics: null, clearing: [], matches: [] }];
 }
 
@@ -115,7 +118,7 @@ function confirmEvent(body) {
   if (confirmation !== "POST" || !UUID.test(idempotencyKey ?? "") || !/^[a-f0-9]{64}$/u.test(fingerprint ?? "")) return shape();
   const error = checkEvent(request);
   if (error) return error;
-  if (events.previews.get(request.event.id) !== fingerprint) return [409, { fieldErrors: [{ path: "fingerprint", messageKey: "api.error.business.stale" }] }];
+  if (fingerprintOf(request.company, request.event) !== fingerprint) return [409, { fieldErrors: [{ path: "fingerprint", messageKey: "api.error.business.stale" }] }];
   events.confirmed.add(request.event.id);
   return [200, { status: "posted", event: request.event, journalIds: [randomUUID()] }];
 }
