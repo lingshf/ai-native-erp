@@ -65,10 +65,11 @@ const isText = (value, max) => typeof value === "string" && value.length >= 1 &&
 const shape = () => reject("form", "api.error.business.shape");
 const strict = (body, keys) => body !== null && typeof body === "object" && !Array.isArray(body) && Object.keys(body).every((key) => keys.includes(key)) && keys.every((key) => key in body);
 const events = { services: new Map(), rules: [], previews: new Map(), confirmed: new Set(), currencies: new Map(), rates: new Map() };
+const stable = (value) => JSON.stringify(value, (_key, item) => (item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : item));
 /** Like the real business-plan hash: company + the whole event + the matched rules and service, recomputed at confirm. */
 function fingerprintOf(company, event) {
   const matched = ["cash", "offset"].map((meaning) => events.rules.find((rule) => rule.active && rule.direction === event.direction && rule.meaning === meaning && event.date >= rule.from && event.date <= rule.to));
-  return createHash("sha256").update(JSON.stringify(["business-plan-v1", company, event, events.services.get(event.service), matched])).digest("hex");
+  return createHash("sha256").update(stable(["business-plan-v1", company, event, events.services.get(event.service), matched])).digest("hex");
 }
 
 function saveService(body) {

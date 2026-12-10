@@ -155,7 +155,9 @@ try {
   Expect ((& $confirm @{ event = (& $with $event @{ date = "2026-01-16" }) }) -eq 409) "confirming a changed date with the old fingerprint answers 409"
   Expect ((& $confirm @{ company = "OTHER" }) -eq 409) "confirming under another company with the old fingerprint answers 409"
   Expect ((& $posted) -eq 0) "none of the rejected confirmations posted (no 200 on /events/confirm in the request log)"
-  Expect ((& $confirm @{}) -eq 200) "the previewed event is confirmed"
+  $reordered = [ordered]@{}
+  foreach ($name in ($event.Keys | Sort-Object -Descending)) { $reordered[$name] = $event[$name] }
+  Expect ((& $confirm @{ event = $reordered }) -eq 200) "the previewed event is confirmed with its fields in another order (equal object, same fingerprint)"
   Expect ((& $posted) -eq 1) "exactly one confirmation posted"
   $rate = @{ type = "spot"; currency = "JPY"; validFrom = "2026-03-10"; rate = "5.00"; factor = 100; note = "" }
   Expect ((& $post "/api/v1/companies/DEFAULT/fx-rates" $rate) -eq 400) "a rate for an unregistered currency answers 400 (currencyUnknown)"
