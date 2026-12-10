@@ -1134,5 +1134,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1102 | 表 | S56 回顾的改进写成规则 9–12，自 S57 起对所有开发任务书生效：<br>⑨ 预算按组成预估（功能、中英文字、披… | [design/tasks/S57.md:127](tasks/S57.md) |
 | D1103 | 表 | FAMA-41 / FA-21 设计：<br>① 新页面（建议 `/revenue-recognition`）、样例 F… | [design/tasks/FAMA-41-revenue-recognition.md:162](tasks/FAMA-41-revenue-recognition.md) |
 | D1104 | 表 | AI-27 设计：<br>① 新范围 `chartAccount`，请求 `{code, revision}`，✦ 在科… | [design/tasks/AI-27-account-interpret.md:136](tasks/AI-27-account-interpret.md) |
-| D1105 | 表 | AI-28 设计：<br>① 新范围 `fxRate`，请求 `{type, currency, validFrom, `… | [design/tasks/AI-28-fx-rate-interpret.md:133](tasks/AI-28-fx-rate-interpret.md) |
+| D1105 | 表 | AI-28 设计：<br>① 新范围 `fxRate`，请求 `{type, currency, validFrom, `… | [design/tasks/AI-28-fx-rate-interpret.md:134](tasks/AI-28-fx-rate-interpret.md) |
 | D1106 | 表 | AI-27a：共用解读的面板状态回调 | [design/tasks/S57.md:128](tasks/S57.md) |
