@@ -6,6 +6,55 @@
 
 ## [Unreleased]
 
+## [0.38.0] - 待定
+
+> **状态：发布候选（RC），未打 tag、未发布。** 日期、tag 对象与 Demo 结论在日期 PR 与发布后补上。
+>
+> **版本号**：minor（0.37.0 → 0.38.0）：Sprint S56–S57 的产品项：两个新计算器（MA-16 变动成本法与完全成本法、FA-21 收入确认五步法）、FA-20 折旧页加入工作量法，以及会计事件、汇率、科目三处新的 ✦ AI 解读（AI-26、AI-28、AI-27）。
+>
+> **范围**：自 v0.37.0 的 tag 目标 `737306ed10d2db35c38a975eecec1a3a6300edac` 起，到 `21ea692db5ea9a08ef36bd5c51c42e05c5280b71`（均为 main 的 first-parent 祖先）。`git log --first-parent --oneline 737306ed10d2db35c38a975eecec1a3a6300edac..21ea692db5ea9a08ef36bd5c51c42e05c5280b71` 共 17 个提交：产品 7 个（#842–#844、#850–#853；其中 #850 只加共用面板回调，没有用户可见变化），文档、Demo 脚本与流程 10 个（#840、#841、#845–#847、#849、#854–#857；#849 只改 Demo 窗口脚本的默认等待）。
+>
+> **迁移与依赖**：**没有数据库迁移**（`git diff --name-only 737306ed10d2db35c38a975eecec1a3a6300edac 21ea692db5ea9a08ef36bd5c51c42e05c5280b71 -- packages/infra/migrations` 输出为空）。**没有依赖变化**：`packages/core/package.json` 只增加 4 个 `exports` 子路径（见“破坏性变化”）。
+>
+> **版本差异（D483）**：`git diff --shortstat 737306ed10d2db35c38a975eecec1a3a6300edac 21ea692db5ea9a08ef36bd5c51c42e05c5280b71 -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`：产品与脚本文件 181 files changed, +12855/−395（含测试与 Demo 脚本）；`21ea692d` 之后到 RC 基线 `276acc8cf046a56526113ebff1ee4698c7e4e3ad` 只有文档提交，上述排除命令对它们的输出为空；tag 目标由日期 PR 后按 D1022③ 判定。
+
+### Added（用户可见）
+
+- **变动成本法与完全成本法（MA-16，FAMA-39，D1090，[#844](https://github.com/lingshf/ai-native-erp/pull/844)）**：`#/management/variable-costing`，“管理会计”组，在转移定价之后。九项输入，两张利润表并排与“差额从哪里来”（期末与期初存货中的固定制造费用）；只在浏览器计算，不读账、不生成凭证。样例 MA-16：变动成本法营业利润 56,000.00，完全成本法 80,000.00，差额 24,000.00。✦ 范围 `variableCosting`。
+- **收入确认五步法（FA-21，FAMA-41，D1103，[#852](https://github.com/lingshf/ai-native-erp/pull/852)）**：`#/revenue-recognition`，“总账与结账”组，在固定资产折旧方法之后。1–5 项履约义务，交易价格按单独售价最大余额法分到分，累计确认收入与已收对价之差，在“没有已到期未收对价”的假设下，已收大于确认收入的差额称合同负债，收入大于已收的差额为合同资产或应收账款（取决于收款权是否只随时间流逝而成为无条件），差额为 0 时只说两者相等；已到期未收的对价不在本页范围。样例 FA-21：累计确认收入 77,083.34，差额 12,916.66。✦ 范围 `revenueRecognition`。
+- **固定资产折旧页加入工作量法（FAMA-40，D1091，[#842](https://github.com/lingshf/ai-native-erp/pull/842)）**：`#/fixed-asset-depreciation` 的方法单选新增第四项“工作量法”；选中时多出预计总工作量、以前各期累计、本期工作量三个整数字段；本期折旧按累计取整（累计折旧之差），单位工作量折旧额只显示 4 位小数；首年分录改为本期分录；解读后只有从有效的工作量法切回按年方法，或再切回保留的那组工作量输入时，已有的解读才提示“结果已更新，请重新解读”；按年方法之间互切等其他编辑会重置解读，不出提示。不加样例、不加迁移。
+- **会计事件的 ✦ 解读（AI-26，D1092，[#843](https://github.com/lingshf/ai-native-erp/pull/843)）**：`#/events` 事件详情标题旁“✦ 解读这笔事件”，范围 `businessEvent`，只读，读事件保存的规则匹配预览；打开面板不发送，提交时才发送；详情状态变了提示“结果已更新，请重新解读”。
+- **汇率版本表的逐行 ✦ 解读（AI-28，D1105、D1115、D1116，[#853](https://github.com/lingshf/ai-native-erp/pull/853)）**：`#/fx-rates` 版本表新增末列“AI 解读”，每行“✦ 解读”，范围 `fxRate`；同一时刻只开一个面板；列表已过时（409）时提示“汇率列表已过时”与“刷新列表”。
+- **科目表的逐行 ✦ 解读（AI-27，D1104，[#851](https://github.com/lingshf/ai-native-erp/pull/851)）**：`#/accounts` 每行“编辑”旁“✦ 解读”，范围 `chartAccount`；教学公司的内置科目“编辑”禁用但 ✦ 仍可用；解读后科目被保存则提示“科目已更新，请重新解读”。
+- **教学样例目录 35 → 37 行**：新增 MA-16、FA-21，都是计算器样例，不占公司，一键生成仍是 3 家公司。
+- **AI 解读范围总数 52 → 57**：新增 `businessEvent`、`variableCosting`、`revenueRecognition`、`fxRate`、`chartAccount`（`git show 21ea692db5ea9a08ef36bd5c51c42e05c5280b71:packages/core/src/contracts/ai-interpret.ts` 中 `kind: z.literal(` 共 57 处；FAMA-40 不增加范围，只扩大 `fixedAssetDepreciation` 的上下文）。
+
+### Changed
+
+- **共用 ✦ 面板新增可选回调 `onPanel`、`blocked`、`ariaLabel`（AI-27a，D1106、D1110，[#850](https://github.com/lingshf/ai-native-erp/pull/850)）**：既有页面行为不变，用户看不到变化。
+- **字段规则移到 `contracts/job-costing-field-rule.ts`（#844）**：分批法 `job-costing.ts` 重新导出，对外 API 不变。
+- **`Accounts.tsx` 拆分（#851）**：拆成虚拟窗口、表格与解读三个模块，行为不变。
+
+### 已知限制
+
+- **Demo**：本版 Demo 窗口尚未开；结论在证据 PR 后补上。
+- **MA-16、FA-21 与工作量法都是单页计算器**：不读账簿、不生成凭证；FA-21 不处理已到期未收的对价。
+- **✦ 解读都是只读的**：演示 AI 是脚本输出，不是模型；AI-28 / AI-27 在页面所依据的行已变时返回 409，需刷新后再解读。
+- **沿用**：R3-CHROME-CLOSE-01（D998）、Trade* “公司不在已加载页”提示、MA-3 样例测试偏慢、storage-admin 1 GiB 上限未测更大账套。
+
+### 破坏性变化 / 升级影响（面向调用方与运维）
+
+本版**没有需要运维动作的变更**：无迁移、无依赖变化。
+
+- **`demo-textbook`**：路由枚举新增 `/management/variable-costing`、`/revenue-recognition`，目录由 35 行增至 37 行；假定固定 35 项的调用方须更新。
+- **`ai-interpret`**：请求联合类型新增 5 个成员；对联合做穷尽匹配的调用方须补上。
+- **`fixed-asset-depreciation` 请求**：`method` 新增 `unitsOfProduction`，并带 `totalUnits`、`priorUnits`、`periodUnits` 三键；其他方法下带这三键返回 400（`not_applicable`）。
+- **包导出**：`@erp/core` 新增 `./contracts/variable-costing`、`./contracts/variable-costing-schema`、`./contracts/revenue-recognition`、`./contracts/revenue-recognition-schema`。
+
+### 测量（取自各 PR 正文，RC 没有重新测量）
+
+- 首屏入口 JS（masked gzip-9）：#850 正文记 151,404 → 151,404 B（±0）；其余 PR 的数值与 Linux 原始数据见各自正文（#842：bundle-measure run 48255755733）。**没有在 `21ea692d` 上重新测量**；D483 要求的版本差异测量如需则在日期 PR 前补一次。
+
 ## [0.37.0] - 2026-12-09
 
 > **状态：已发布（2026-12-09）。** annotated tag `v0.37.0`（tag 对象 `ff1d3a87f0c98975ff87c7da2845b39bc2a2d1df`）→ `737306ed10d2db35c38a975eecec1a3a6300edac`（RC 提交，D1100）。该提交相对窗口 SHA `7cf6eef3512858a9143eb24a92d04ee894139636` 只有 docs/CHANGELOG 变化（`git diff --stat 7cf6eef3 737306ed`：13 files changed, +823/−15；排除 docs、CHANGELOG、design md 后产品文件为空）。此后 main 上的提交不属于本版。Demo 窗口通过（`failed=none`、98 张），见 [实跑记录](docs/demo/v0.37.0/run-through.md)。
