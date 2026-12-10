@@ -1,0 +1,20 @@
+day=2026-12-10 start=2026-12-09 19:29:03 -08:00
+web-dist: ok <app>\packages\web\dist\index.html dist-index=2026-12-10T03:28:08.4792284Z head-commit=2026-12-09T02:44:04.0000000Z
+demo-account=erp-demo-fdfd246d-78db-42e9-87e5-545c0adb7850 (under TEMP)
+prepared <temp>\erp-demo-fdfd246d-78db-42e9-87e5-545c0adb7850\demo.sqlite 2026
+ready port=4391 pid=20984 at=19:29:12
+ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+posted AP AP-STOCK34
+posted AR AR-STOCK34
+posted AR AR-ADJ37
+posted AR AR-LEDGER37A
+posted AR AR-LEDGER37B
+saved order PO-DEMO35
+saved quote QT-DEMO35
+capture done shots=98
+capture exit 0
+account receipt: 8 files -> <window>\slot\account-receipt.txt
+demo-account removed (try 1)
+port 4391 released

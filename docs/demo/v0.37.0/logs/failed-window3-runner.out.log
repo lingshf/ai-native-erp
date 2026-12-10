@@ -1,0 +1,15 @@
+day=2026-12-10 start=2026-12-09 19:11:25 -08:00
+web-dist: ok <app>\packages\web\dist\index.html dist-index=2026-12-10T03:10:30.0220768Z head-commit=2026-12-09T02:44:04.0000000Z
+demo-account=erp-demo-c2cc415a-4dc5-4300-8eda-856f7121f0c5 (under TEMP)
+prepared <temp>\erp-demo-c2cc415a-4dc5-4300-8eda-856f7121f0c5\demo.sqlite 2026
+ready port=4391 pid=32936 at=19:11:38
+ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+posted AP AP-STOCK34
+posted AR AR-STOCK34
+posted AR AR-ADJ37
+posted AR AR-LEDGER37A
+posted AR AR-LEDGER37B
+saved order PO-DEMO35
+saved quote QT-DEMO35

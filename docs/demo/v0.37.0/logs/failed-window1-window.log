@@ -1,0 +1,8 @@
+window start=2026-12-09T18:06:25.1048833-08:00 zone=Pacific Standard Time port=4391 app=<app> tool=<tool>
+entry-sha256=bf66d78b57f4e148986c88716ed5add3ffc317e1c98ec158a056ec2c2a55478e
+step=build exit=0 at=2026-12-09T18:07:23.1543140-08:00
+snapshot loop pid=15104 started=2026-12-09T18:07:23.2509726-08:00
+step=snapshot-start exit=124 at=2026-12-09T18:07:53.7550630-08:00
+snapshot did not start: exited=False firstSample=False errorRow=False
+step=snapshot-outer exit=0 at=2026-12-09T18:08:06.5855652-08:00
+window end=2026-12-09T18:08:06.6234394-08:00 failed=snapshot

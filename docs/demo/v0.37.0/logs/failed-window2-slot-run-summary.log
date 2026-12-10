@@ -1,0 +1,179 @@
+2026-12-10T02:38:43.991Z runner start head=7cf6eef3512858a9143eb24a92d04ee894139636 rules=R3 ports=4391 status=[]
+2026-12-10T02:38:44.077Z tooling head=2b89bf133516d26670d2b65968111224d618959a dir=<tool>\scripts\slot
+2026-12-10T02:38:44.675Z base head=2b89bf133516d26670d2b65968111224d618959a status=[]
+2026-12-10T02:38:44.916Z call location ok root=<app> tool=<tool> steps-worktree=<tool>
+2026-12-10T02:38:45.039Z steps from <tool>\docs\demo\v0.37.0\scripts\steps-v0.37.0.ps1: demo-v0.37.0
+2026-12-10T02:38:45.140Z gate snapshot started pid=31772 file=<window>\slot\gate-snapshot-20261210T023845058Z.tsv ports=4173,4391
+2026-12-10T02:38:51.348Z ports free phase=before-preflight ports=4391
+2026-12-10T02:38:57.096Z preflight head exit=0 log=<window>\slot\preflight-head.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-10T02:39:01.579Z preflight base exit=0 log=<window>\slot\preflight-base.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-10T02:39:01.593Z build start
+2026-12-10T02:39:05.282Z dist check web-dist: ok <app>\packages\web\dist\index.html dist-index=2026-12-10T02:39:04.8946870Z head-commit=2026-12-09T02:44:04.0000000Z
+2026-12-10T02:39:05.811Z runner-tree n=2 phase=precheck-1
+2026-12-10T02:39:06.031Z precheck 1 counted=0 consecutive-zero=1
+2026-12-10T02:39:16.338Z runner-tree n=2 phase=precheck-2
+2026-12-10T02:39:16.501Z precheck 2 counted=5 consecutive-zero=0
+2026-12-10T02:39:26.725Z runner-tree n=2 phase=precheck-3
+2026-12-10T02:39:26.890Z precheck 3 counted=1 consecutive-zero=0
+2026-12-10T02:39:37.661Z runner-tree n=2 phase=precheck-4
+2026-12-10T02:39:38.211Z precheck 4 counted=10 consecutive-zero=0
+2026-12-10T02:39:48.482Z runner-tree n=2 phase=precheck-5
+2026-12-10T02:39:48.666Z precheck 5 counted=1 consecutive-zero=0
+2026-12-10T02:39:59.028Z runner-tree n=2 phase=precheck-6
+2026-12-10T02:39:59.244Z precheck 6 counted=11 consecutive-zero=0
+2026-12-10T02:40:09.466Z runner-tree n=2 phase=precheck-7
+2026-12-10T02:40:09.642Z precheck 7 counted=6 consecutive-zero=0
+2026-12-10T02:40:20.089Z runner-tree n=2 phase=precheck-8
+2026-12-10T02:40:20.418Z precheck 8 counted=5 consecutive-zero=0
+2026-12-10T02:40:30.722Z runner-tree n=2 phase=precheck-9
+2026-12-10T02:40:30.914Z precheck 9 counted=5 consecutive-zero=0
+2026-12-10T02:40:41.140Z runner-tree n=2 phase=precheck-10
+2026-12-10T02:40:41.288Z precheck 10 counted=1 consecutive-zero=0
+2026-12-10T02:40:51.491Z runner-tree n=2 phase=precheck-11
+2026-12-10T02:40:51.657Z precheck 11 counted=1 consecutive-zero=0
+2026-12-10T02:41:01.923Z runner-tree n=2 phase=precheck-12
+2026-12-10T02:41:02.077Z precheck 12 counted=6 consecutive-zero=0
+2026-12-10T02:41:12.308Z runner-tree n=2 phase=precheck-13
+2026-12-10T02:41:12.483Z precheck 13 counted=10 consecutive-zero=0
+2026-12-10T02:41:22.795Z runner-tree n=2 phase=precheck-14
+2026-12-10T02:41:22.981Z precheck 14 counted=11 consecutive-zero=0
+2026-12-10T02:41:33.326Z runner-tree n=2 phase=precheck-15
+2026-12-10T02:41:33.489Z precheck 15 counted=16 consecutive-zero=0
+2026-12-10T02:41:43.766Z runner-tree n=2 phase=precheck-16
+2026-12-10T02:41:43.973Z precheck 16 counted=12 consecutive-zero=0
+2026-12-10T02:41:54.293Z runner-tree n=2 phase=precheck-17
+2026-12-10T02:41:54.475Z precheck 17 counted=12 consecutive-zero=0
+2026-12-10T02:42:04.801Z runner-tree n=2 phase=precheck-18
+2026-12-10T02:42:04.978Z precheck 18 counted=12 consecutive-zero=0
+2026-12-10T02:42:15.252Z runner-tree n=2 phase=precheck-19
+2026-12-10T02:42:15.459Z precheck 19 counted=5 consecutive-zero=0
+2026-12-10T02:42:25.799Z runner-tree n=2 phase=precheck-20
+2026-12-10T02:42:25.971Z precheck 20 counted=10 consecutive-zero=0
+2026-12-10T02:42:36.284Z runner-tree n=2 phase=precheck-21
+2026-12-10T02:42:36.489Z precheck 21 counted=10 consecutive-zero=0
+2026-12-10T02:42:46.705Z runner-tree n=2 phase=precheck-22
+2026-12-10T02:42:46.893Z precheck 22 counted=3 consecutive-zero=0
+2026-12-10T02:42:57.153Z runner-tree n=2 phase=precheck-23
+2026-12-10T02:42:57.334Z precheck 23 counted=9 consecutive-zero=0
+2026-12-10T02:43:07.665Z runner-tree n=2 phase=precheck-24
+2026-12-10T02:43:07.893Z precheck 24 counted=17 consecutive-zero=0
+2026-12-10T02:43:18.218Z runner-tree n=2 phase=precheck-25
+2026-12-10T02:43:18.451Z precheck 25 counted=11 consecutive-zero=0
+2026-12-10T02:43:28.651Z runner-tree n=2 phase=precheck-26
+2026-12-10T02:43:28.795Z precheck 26 counted=0 consecutive-zero=1
+2026-12-10T02:43:39.004Z runner-tree n=2 phase=precheck-27
+2026-12-10T02:43:39.193Z precheck 27 counted=4 consecutive-zero=0
+2026-12-10T02:43:49.376Z runner-tree n=2 phase=precheck-28
+2026-12-10T02:43:49.519Z precheck 28 counted=0 consecutive-zero=1
+2026-12-10T02:43:59.700Z runner-tree n=2 phase=precheck-29
+2026-12-10T02:43:59.860Z precheck 29 counted=0 consecutive-zero=2
+2026-12-10T02:44:10.118Z runner-tree n=2 phase=precheck-30
+2026-12-10T02:44:10.282Z precheck 30 counted=0 consecutive-zero=3
+2026-12-10T02:44:20.514Z runner-tree n=2 phase=precheck-31
+2026-12-10T02:44:20.682Z precheck 31 counted=0 consecutive-zero=4
+2026-12-10T02:44:30.890Z runner-tree n=2 phase=precheck-32
+2026-12-10T02:44:31.037Z precheck 32 counted=0 consecutive-zero=5
+2026-12-10T02:44:41.275Z runner-tree n=2 phase=precheck-33
+2026-12-10T02:44:41.703Z precheck 33 counted=4 consecutive-zero=0
+2026-12-10T02:44:51.926Z runner-tree n=2 phase=precheck-34
+2026-12-10T02:44:52.085Z precheck 34 counted=1 consecutive-zero=0
+2026-12-10T02:45:02.357Z runner-tree n=2 phase=precheck-35
+2026-12-10T02:45:02.521Z precheck 35 counted=1 consecutive-zero=0
+2026-12-10T02:45:12.910Z runner-tree n=2 phase=precheck-36
+2026-12-10T02:45:13.258Z precheck 36 counted=1 consecutive-zero=0
+2026-12-10T02:45:23.449Z runner-tree n=2 phase=precheck-37
+2026-12-10T02:45:23.600Z precheck 37 counted=0 consecutive-zero=1
+2026-12-10T02:45:33.790Z runner-tree n=2 phase=precheck-38
+2026-12-10T02:45:33.938Z precheck 38 counted=0 consecutive-zero=2
+2026-12-10T02:45:44.157Z runner-tree n=2 phase=precheck-39
+2026-12-10T02:45:44.365Z precheck 39 counted=0 consecutive-zero=3
+2026-12-10T02:45:54.788Z runner-tree n=2 phase=precheck-40
+2026-12-10T02:45:55.118Z precheck 40 counted=23 consecutive-zero=0
+2026-12-10T02:46:05.532Z runner-tree n=2 phase=precheck-41
+2026-12-10T02:46:05.821Z precheck 41 counted=20 consecutive-zero=0
+2026-12-10T02:46:16.274Z runner-tree n=2 phase=precheck-42
+2026-12-10T02:46:16.596Z precheck 42 counted=20 consecutive-zero=0
+2026-12-10T02:46:27.009Z runner-tree n=2 phase=precheck-43
+2026-12-10T02:46:27.327Z precheck 43 counted=20 consecutive-zero=0
+2026-12-10T02:46:37.528Z runner-tree n=2 phase=precheck-44
+2026-12-10T02:46:37.661Z precheck 44 counted=0 consecutive-zero=1
+2026-12-10T02:46:47.870Z runner-tree n=2 phase=precheck-45
+2026-12-10T02:46:48.036Z precheck 45 counted=1 consecutive-zero=0
+2026-12-10T02:46:58.576Z runner-tree n=2 phase=precheck-46
+2026-12-10T02:46:59.008Z precheck 46 counted=36 consecutive-zero=0
+2026-12-10T02:47:10.161Z runner-tree n=2 phase=precheck-47
+2026-12-10T02:47:12.291Z precheck 47 counted=70 consecutive-zero=0
+2026-12-10T02:47:23.588Z runner-tree n=2 phase=precheck-48
+2026-12-10T02:47:24.043Z precheck 48 counted=83 consecutive-zero=0
+2026-12-10T02:47:34.840Z runner-tree n=2 phase=precheck-49
+2026-12-10T02:47:35.346Z precheck 49 counted=95 consecutive-zero=0
+2026-12-10T02:47:46.199Z runner-tree n=2 phase=precheck-50
+2026-12-10T02:47:47.146Z precheck 50 counted=90 consecutive-zero=0
+2026-12-10T02:47:57.828Z runner-tree n=2 phase=precheck-51
+2026-12-10T02:47:59.318Z precheck 51 counted=74 consecutive-zero=0
+2026-12-10T02:48:10.217Z runner-tree n=2 phase=precheck-52
+2026-12-10T02:48:12.224Z precheck 52 counted=91 consecutive-zero=0
+2026-12-10T02:48:23.306Z runner-tree n=2 phase=precheck-53
+2026-12-10T02:48:25.199Z precheck 53 counted=109 consecutive-zero=0
+2026-12-10T02:48:36.004Z runner-tree n=2 phase=precheck-54
+2026-12-10T02:48:37.272Z precheck 54 counted=107 consecutive-zero=0
+2026-12-10T02:48:48.116Z runner-tree n=2 phase=precheck-55
+2026-12-10T02:48:49.870Z precheck 55 counted=118 consecutive-zero=0
+2026-12-10T02:49:00.638Z runner-tree n=2 phase=precheck-56
+2026-12-10T02:49:02.967Z precheck 56 counted=100 consecutive-zero=0
+2026-12-10T02:49:13.785Z runner-tree n=2 phase=precheck-57
+2026-12-10T02:49:15.157Z precheck 57 counted=100 consecutive-zero=0
+2026-12-10T02:49:25.940Z runner-tree n=2 phase=precheck-58
+2026-12-10T02:49:28.086Z precheck 58 counted=97 consecutive-zero=0
+2026-12-10T02:49:38.771Z runner-tree n=2 phase=precheck-59
+2026-12-10T02:49:39.753Z precheck 59 counted=90 consecutive-zero=0
+2026-12-10T02:49:50.975Z runner-tree n=2 phase=precheck-60
+2026-12-10T02:49:51.883Z precheck 60 counted=71 consecutive-zero=0
+2026-12-10T02:50:02.406Z runner-tree n=2 phase=precheck-61
+2026-12-10T02:50:03.617Z precheck 61 counted=24 consecutive-zero=0
+2026-12-10T02:50:14.316Z runner-tree n=2 phase=precheck-62
+2026-12-10T02:50:15.036Z precheck 62 counted=24 consecutive-zero=0
+2026-12-10T02:50:25.743Z runner-tree n=2 phase=precheck-63
+2026-12-10T02:50:26.330Z precheck 63 counted=30 consecutive-zero=0
+2026-12-10T02:50:37.052Z runner-tree n=2 phase=precheck-64
+2026-12-10T02:50:37.393Z precheck 64 counted=25 consecutive-zero=0
+2026-12-10T02:50:48.129Z runner-tree n=2 phase=precheck-65
+2026-12-10T02:50:48.626Z precheck 65 counted=27 consecutive-zero=0
+2026-12-10T02:50:59.225Z runner-tree n=2 phase=precheck-66
+2026-12-10T02:50:59.632Z precheck 66 counted=29 consecutive-zero=0
+2026-12-10T02:51:10.132Z runner-tree n=2 phase=precheck-67
+2026-12-10T02:51:10.486Z precheck 67 counted=28 consecutive-zero=0
+2026-12-10T02:51:20.868Z runner-tree n=2 phase=precheck-68
+2026-12-10T02:51:21.181Z precheck 68 counted=23 consecutive-zero=0
+2026-12-10T02:51:31.649Z runner-tree n=2 phase=precheck-69
+2026-12-10T02:51:31.919Z precheck 69 counted=24 consecutive-zero=0
+2026-12-10T02:51:42.429Z runner-tree n=2 phase=precheck-70
+2026-12-10T02:51:42.745Z precheck 70 counted=22 consecutive-zero=0
+2026-12-10T02:51:53.610Z runner-tree n=2 phase=precheck-71
+2026-12-10T02:51:53.875Z precheck 71 counted=25 consecutive-zero=0
+2026-12-10T02:52:04.864Z runner-tree n=2 phase=precheck-72
+2026-12-10T02:52:05.148Z precheck 72 counted=21 consecutive-zero=0
+2026-12-10T02:52:16.081Z runner-tree n=2 phase=precheck-73
+2026-12-10T02:52:16.417Z precheck 73 counted=21 consecutive-zero=0
+2026-12-10T02:52:26.911Z runner-tree n=2 phase=precheck-74
+2026-12-10T02:52:27.281Z precheck 74 counted=20 consecutive-zero=0
+2026-12-10T02:52:37.977Z runner-tree n=2 phase=precheck-75
+2026-12-10T02:52:38.225Z precheck 75 counted=21 consecutive-zero=0
+2026-12-10T02:52:49.242Z runner-tree n=2 phase=precheck-76
+2026-12-10T02:52:49.577Z precheck 76 counted=21 consecutive-zero=0
+2026-12-10T02:53:00.521Z runner-tree n=2 phase=precheck-77
+2026-12-10T02:53:00.798Z precheck 77 counted=21 consecutive-zero=0
+2026-12-10T02:53:11.235Z runner-tree n=2 phase=precheck-78
+2026-12-10T02:53:11.579Z precheck 78 counted=20 consecutive-zero=0
+2026-12-10T02:53:22.005Z runner-tree n=2 phase=precheck-79
+2026-12-10T02:53:22.254Z precheck 79 counted=21 consecutive-zero=0
+2026-12-10T02:53:32.649Z runner-tree n=2 phase=precheck-80
+2026-12-10T02:53:32.885Z precheck 80 counted=20 consecutive-zero=0
+2026-12-10T02:53:43.298Z runner-tree n=2 phase=precheck-81
+2026-12-10T02:53:43.614Z precheck 81 counted=20 consecutive-zero=0
+2026-12-10T02:53:54.071Z runner-tree n=2 phase=precheck-82
+2026-12-10T02:53:54.320Z precheck 82 counted=20 consecutive-zero=0
+2026-12-10T02:54:04.807Z runner-tree n=2 phase=precheck-83
+2026-12-10T02:54:05.065Z precheck 83 counted=20 consecutive-zero=0
+2026-12-10T02:54:15.112Z precheck timeout after 15 min
+2026-12-10T02:54:15.398Z gate snapshot exit=0 gate-snapshot done snapshots=16 rows=564 errors=0 timedOut=false exit=0
