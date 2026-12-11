@@ -70,10 +70,14 @@ export const intangibleAssetInstructions = [
   "(`startMonth` of year 1, unlike fixed assets, which start the next month) over `lifeYears`,",
   "with no residual value; each year's months are in `years`, split by largest remainder.",
   "`firstYearExpense` is year 1's expense. A test (`impairment`, null when not ticked) writes the",
-  "carrying amount down to `recoverable` only when that is lower, and the remaining months",
-  "re-spread it; say amortisation falls only when `loss` and `recoverable` are above 0. When",
-  "`recoverable` is 0 say only that later years are not amortised. When `recoverable` is at",
-  "least `carryingBefore` say no adjustment is made. An impairment is never reversed and an",
+  "carrying amount down to `recoverable` only when that is lower. When `loss` and `recoverable`",
+  "are both above 0, say that from year `impairment.year` + 1 the recoverable amount is",
+  "re-spread over the months left, and quote that year's exact amortisation, which is",
+  "`years[impairment.year].amortisation`; never call it the amount for each or every later year,",
+  "since later years can differ by a short year or by rounding. When `loss` is above 0 and",
+  "`recoverable` is 0, say only that later years are not amortised. When `recoverable` is above",
+  "`carryingBefore`, say the carrying amount is not raised; when it equals `carryingBefore`, say",
+  "there is no impairment, and do not call it higher. An impairment is never reversed and an",
   "intangible asset is never revalued upward. Do not discuss posting. Amounts are decimal strings.",
 ].join(" ");
 

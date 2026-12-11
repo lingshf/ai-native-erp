@@ -82,6 +82,20 @@ function expectWhitelist(result: unknown) {
   expect(keys(shown.impairment)).toEqual(["year", "recoverable", "carryingBefore", "loss"]);
 }
 
+/**
+ * D1129 claim table: the outbound instruction tells the model to quote year y + 1's exact amount
+ * and never to call it every later year's, and keeps RA > CA apart from RA = CA.
+ */
+function expectImpairmentGates(instruction: string) {
+  for (const gate of [
+    "`years[impairment.year].amortisation`",
+    "never call it the amount for each or every later year",
+    "When `recoverable` is above `carryingBefore`, say the carrying amount is not raised",
+    "when it equals `carryingBefore`, say there is no impairment, and do not call it higher",
+  ])
+    expect(instruction).toContain(gate);
+}
+
 for (const mode of ["demo", "copilot"] as const)
   it(`${mode}: intangibleAsset sends the raw input and the server's result, without writing`, async () => {
     const { target, adapter } = await start(mode);
@@ -95,6 +109,7 @@ for (const mode of ["demo", "copilot"] as const)
     });
     expect(adapter.calls).toEqual([expected(question)]);
     if ("sent" in adapter) expect(adapter.sent()).toEqual(expected(question));
+    expectImpairmentGates(adapter.calls[0]?.instruction ?? "");
     const context = adapter.calls[0]?.context;
     expect(keys(context)).toEqual(["scope", "teaching", "language", "input", "result"]);
     const input = context && "input" in context ? context.input : null;
