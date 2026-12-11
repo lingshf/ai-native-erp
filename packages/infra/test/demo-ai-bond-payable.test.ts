@@ -49,6 +49,25 @@ describe("demoBondPayable", () => {
     );
   });
 
+  // FA-19-FIX (D1148): at the market coupon there never was an adjustment, so saying it was
+  // amortised would be false; the zero balance is stated neutrally in both languages.
+  it("coupon at market: no adjustment remains at conversion, without claiming it was amortised", () => {
+    const { inputs } = cases.couponAtMarket;
+    for (const teaching of [false, true]) {
+      const zh = answer("zh", inputs, teaching);
+      expect(zh).toContain("转股时无剩余利息调整");
+      expect(zh).not.toMatch(/摊完/u);
+      const en = answer("en", inputs, teaching);
+      expect(en).toContain("no interest adjustment remains at conversion");
+      expect(en).not.toMatch(/fully amorti[sz]ed/u);
+    }
+  });
+
+  it("main sample: the remaining 8169.74 is still credited at conversion", () => {
+    expect(answer("zh")).toContain("转股时贷记剩余利息调整 8169.74 元");
+    expect(answer("en")).toContain("the remaining interest adjustment 8169.74 is credited");
+  });
+
   it("case 5: no equity component, an ordinary bond mirroring FA-15", () => {
     const { inputs } = fa19Refusals.noEquity;
     expect(answer("zh", inputs)).toContain(
