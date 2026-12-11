@@ -97,7 +97,7 @@ const incomeEliminationParts: Record<
 };
 
 /**
- * AUDIT-05 (D1152, FA13-5, FA13-6): the adjustment to the equity method and the walk through the
+ * AUDIT-05 (D1152, FA13-5, FA13-6): the adjustment to the equity method and the order of the
  * `entries`, naming only the entries and lines `consolidationEliminationAnswerClaims` finds.
  */
 export function consolidationEliminationClaimsInstruction(

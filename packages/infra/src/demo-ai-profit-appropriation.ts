@@ -23,7 +23,7 @@ function baseClause(language: DemoLanguage, figures: Figures) {
 
 /**
  * The two reserves, in order only when both are drawn (AUDIT-05, D1152, FA10-2): a reserve that
- * is 0.00 is said not to be drawn, never "drawn first".
+ * is 0.00 is said not to be drawn, and no order is named.
  */
 function reservesClause(language: DemoLanguage, figures: Figures) {
   const { statutoryReserve: statutory, discretionaryReserve: discretionary } = figures;
