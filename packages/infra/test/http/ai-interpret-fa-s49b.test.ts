@@ -46,10 +46,11 @@ const withField = (change: object) => body({ ...fa13.inputs, ...change });
 
 /**
  * The claims the sample allows (AUDIT-05, D1152): an income share and a dividend, and all four
- * entries with both lines of the income elimination.
+ * entries with both lines of the income elimination. Below 100 % the net income split follows the
+ * walk (AUDIT-11, D1160, FA13-7).
  */
 const sampleClaims =
-  "Claims allowed for this result: Explain why the parent's cost-method investment is first adjusted to the equity method on the worksheet: `incomeShare` against `costMethodIncome` and `dividendShare`, giving `adjustedInvestment`. Then walk through the `entries` in order: the investment against the subsidiary's equity (`subsidiaryEndingEquity`, `nciEnding`); the investment income against the distributions (`nciIncome`); the intra-group sale eliminated in full; the `unrealizedProfit` left in inventory, which the parent bears in full on a downstream sale. Say nothing of any other entry.";
+  "Claims allowed for this result: Explain why the parent's cost-method investment is first adjusted to the equity method on the worksheet: `incomeShare` against `costMethodIncome` and `dividendShare`, giving `adjustedInvestment`. Then walk through the `entries` in order: the investment against the subsidiary's equity (`subsidiaryEndingEquity`, `nciEnding`); the investment income against the distributions (`nciIncome`); the intra-group sale eliminated in full; the `unrealizedProfit` left in inventory, which the parent bears in full on a downstream sale. Quote `consolidatedNetIncome` and its split into `attributableToParent` and `nciIncome`; 少数股东的数由总额减母公司份额得到 (each non-controlling figure is the total less the parent's share). Say nothing of any other entry.";
 
 /** §2.1 `consolidationElimination` row: the inputs and FA-13's hand-calculated result, nothing else. */
 const expected = (prompt: string): AiCall => ({

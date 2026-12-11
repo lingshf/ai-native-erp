@@ -15,6 +15,9 @@ const samples: readonly (readonly [string, FairValueInvestmentInputs])[] = [
   ["FA-17 soldAtOnce", fa17Contrasts.soldAtOnce.inputs],
   ["FA-17 worthless", fa17Limits.worthless.inputs],
   ["FA-17 widest", fa17Limits.widest.inputs],
+  // AUDIT-11 (D1160, FA17-1): the no-transaction-costs sentence on the widest context.
+  ["FA-17 widest, no transaction costs", { ...fa17Limits.widest.inputs, transactionCosts: "0.00" }],
+  ["FA-17 noCostsNoDividends", fa17Contrasts.noCostsNoDividends.inputs],
 ];
 
 /** The context's result, recomputed as the scope does; every sample is well-formed. */

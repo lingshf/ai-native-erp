@@ -76,13 +76,19 @@ export const equityMethodInstructions = [
   "conclusion the figures do not show. Amounts are decimal strings.",
 ].join(" ");
 
-/** The loss claim this result allows, from `equityMethodClaims(...).lossUnrecognized` alone. */
-export const equityMethodClaimsInstruction = (claims: EquityMethodClaims): string =>
-  `Claims allowed for this result: ${
-    claims.lossUnrecognized
-      ? "The loss beyond a zero carrying amount, `unrecognizedLoss`, is not recognised; quote it as a memorandum amount."
-      : "No loss is left unrecognised; do not mention a memorandum amount."
-  }`;
+/**
+ * The claims this result allows: the loss from `equityMethodClaims(...).lossUnrecognized`, then,
+ * with no dividend share (`hasDividendShare`, D1160), that no dividend reduces the carrying amount.
+ */
+export const equityMethodClaimsInstruction = (claims: EquityMethodClaims): string => {
+  const loss = claims.lossUnrecognized
+    ? "The loss beyond a zero carrying amount, `unrecognizedLoss`, is not recognised; quote it as a memorandum amount."
+    : "No loss is left unrecognised; do not mention a memorandum amount.";
+  const dividend = claims.hasDividendShare
+    ? ""
+    : " The `dividendShare` is 0.00: say no dividend reduces the carrying amount this period and name no dividend entry.";
+  return `Claims allowed for this result: ${loss}${dividend}`;
+};
 
 /** FAMA-30 (D1042): the registry entry; one row; the whole-set rule is refused. */
 export const equityMethodScope = {

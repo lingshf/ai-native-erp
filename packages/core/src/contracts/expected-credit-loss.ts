@@ -148,6 +148,15 @@ export function expectedCreditLossAnswerClaims(row: {
   return { impairment: impairment > 0n ? "charge" : "reversal" };
 }
 
+/**
+ * AUDIT-11 (D1160, FA18-4): whether a row's expected loss equals the one before it, compared in
+ * exact cents so "300000" and "300000.00" agree. True → ✦ "预期信用损失不变也有转回 X 元" /
+ * "Expected losses are unchanged, yet X is reversed".
+ */
+export function expectedLossUnchanged(opening: string, expectedLoss: string): boolean {
+  return hundredths(opening) === hundredths(expectedLoss);
+}
+
 export type {
   ExpectedCreditLossAccount,
   ExpectedCreditLossAssessment,

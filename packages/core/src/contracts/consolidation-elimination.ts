@@ -250,6 +250,18 @@ export function consolidationEliminationAnswerClaims({
   };
 }
 
+/**
+ * AUDIT-11 (D1160, FA13-7): the parent holds the whole subsidiary, so there is no non-controlling
+ * interest. Read from `ownershipPercent` in hundredths ("100", "100.0" and "100.00" alike), never
+ * from `nciEnding` or `nciIncome`, which can round to 0.00 below 100 %. True → the instruction
+ * names no non-controlling figure and the ✦ answer says all the income is the parent's.
+ */
+export function consolidationWhollyOwned(
+  inputs: Pick<ConsolidationEliminationInputs, "ownershipPercent">,
+): boolean {
+  return hundredths(inputs.ownershipPercent) === 10_000n;
+}
+
 export {
   consolidationAcquisition,
   consolidationEliminationExact,

@@ -11,9 +11,17 @@ const isZero = (amount: string) => /^-?0(?:\.0{1,2})?$/u.test(amount);
 /** "a + b", or "a − |b|" when b is negative, so no sum reads "+ -". */
 const plus = (a: string, b: string) => (negative(b) ? `${a} − ${b.slice(1)}` : `${a} + ${b}`);
 
-/** Transaction costs: an expense in FVTPL, part of cost in FVOCI equity. */
-function costSentence(language: DemoLanguage, { fvtpl, fvoci }: Result) {
+/**
+ * Transaction costs: an expense in FVTPL, part of cost in FVOCI equity. With none
+ * (`fairValueInvestmentAnswerClaims`, FA17-1) both columns start at the same amount.
+ */
+function costSentence(language: DemoLanguage, result: Result) {
+  const { fvtpl, fvoci } = result;
   const costs = fvtpl.transactionCostExpense;
+  if (!fairValueInvestmentAnswerClaims(result).transactionCostsIncurred)
+    return language === "zh"
+      ? `本例没有交易费用，交易性金融资产不确认费用，两列初始金额相同，都是 ${fvoci.initialAmount} 元。`
+      : `There are no transaction costs, so FVTPL expenses nothing and both columns start at ${fvoci.initialAmount}. `;
   if (language === "zh")
     return `交易费用 ${costs} 元：交易性金融资产冲减投资收益，FVOCI 权益计入成本，初始金额 ${fvoci.initialAmount} 元。`;
   return `Transaction costs of ${costs}: FVTPL expenses them in investment income; FVOCI equity adds them to cost, ${fvoci.initialAmount}. `;

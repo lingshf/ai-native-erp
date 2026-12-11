@@ -17,6 +17,7 @@ import {
   fa16Refusals,
   fa16Widest,
 } from "@erp/core/textbook";
+import { fvociDebtInstructions } from "../../src/application/ai-interpret-scopes/fvoci-debt.ts";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
 const ok = (inputs: FvociDebtInputs): FvociDebtFigures => {
@@ -197,5 +198,28 @@ describe("FA-16 invariants", () => {
       expectInvariants(inputs, result);
       checked += 1;
     }
+  });
+});
+
+// AUDIT-11 (D1160, FA16-2): a zero OCI balance at disposal has no reclassification entry to name.
+describe("FA-16 disposal instruction (AUDIT-11)", () => {
+  const ZERO_OCI =
+    "When `ociReclassified` is 0.00, say: At disposal, the accumulated OCI balance is zero, so there is no reclassification entry; otherwise `ociReclassified` moves to investment income, and a negative amount reverses that entry.";
+
+  it("tells Copilot what to say when nothing is reclassified, and nothing unconditional", () => {
+    expect(fvociDebtInstructions).toContain(
+      "From `disposal`, quote `carryingAmount` as the price and `totalGain` as price minus `amortisedCost`, independent of earlier fair values.",
+    );
+    expect(fvociDebtInstructions).toContain(ZERO_OCI);
+    expect(fvociDebtInstructions).not.toContain("`ociReclassified` moved to investment income");
+  });
+
+  it("covers both branches: 0.00 at maturity or at amortised cost, otherwise either sign", () => {
+    const reclassified = (inputs: FvociDebtInputs) => ok(inputs).disposal.ociReclassified;
+    expect(reclassified(fa16Contrasts.heldToMaturity.inputs)).toBe("0.00");
+    expect(reclassified(fa16Contrasts.atAmortisedCost.inputs)).toBe("0.00");
+    expect(reclassified(fa16.inputs)).not.toBe("0.00");
+    const soldBelow = { ...fa16Contrasts.soldAfterOne.inputs, disposalPrice: "1040000.00" };
+    expect(reclassified(soldBelow)).toBe("-953.19");
   });
 });

@@ -84,4 +84,25 @@ describe("demoEquityMethod", () => {
     const { zh } = answer(fa12OutOfRange.inputs);
     expect(zh.text).toBe("演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。");
   });
+
+  // AUDIT-11 (D1160, FA12-3): with no dividend share, nothing is said to be reduced by one.
+  it("says no dividend reduces the carrying amount when the share is 0.00, declared or not", () => {
+    const noDividend = { ...fa12.inputs, investeeDividends: "0.00" };
+    const tinyDividend = { ...fa12.inputs, investeeDividends: "0.01" };
+    for (const inputs of [noDividend, tinyDividend]) {
+      const { zh, en } = answer(inputs);
+      expect(zh.text).toContain("本期没有现金股利份额，账面价值不因股利冲减；");
+      expect(zh.text).not.toContain("现金股利份额 0.00 元");
+      expect(zh.text).not.toContain("未宣告");
+      expect(en.text).toContain(
+        "there is no dividend share this period, so no dividend reduces the carrying amount;",
+      );
+      expect(en.text).not.toContain("rather than being income");
+      expect(en.text).not.toContain("declared");
+    }
+    const sample = answer(fa12.inputs);
+    expect(sample.zh.text).toContain("现金股利份额 240000.00 元冲减账面价值，而不是确认收益；");
+    expect(sample.zh.text).not.toContain("本期没有现金股利份额");
+    expect(sample.en.text).not.toContain("there is no dividend share");
+  });
 });

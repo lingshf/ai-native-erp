@@ -33,13 +33,27 @@ function ociEffect(language: DemoLanguage, ociShare: string) {
   return zh ? "调增" : "adds to it";
 }
 
+/** What the dividend share does to the carrying amount; with none (D1160) it says so. */
+function dividendClause(language: DemoLanguage, figures: Figures) {
+  const { dividendShare } = figures;
+  const zh = language === "zh";
+  if (!equityMethodClaims(figures).hasDividendShare)
+    return zh
+      ? "本期没有现金股利份额，账面价值不因股利冲减；"
+      : "there is no dividend share this period, so no dividend reduces the carrying amount; ";
+  return zh
+    ? `现金股利份额 ${dividendShare} 元冲减账面价值，而不是确认收益；`
+    : `the dividend share of ${dividendShare} reduces the carrying amount rather than being income; `;
+}
+
 /** OCI, then dividends, then the net income, to the ending carrying amount. */
 function carryingSentence(language: DemoLanguage, figures: Figures) {
-  const { ociShare, dividendShare, recognizedIncome, endingCarrying } = figures;
+  const { ociShare, recognizedIncome, endingCarrying } = figures;
   const effect = ociEffect(language, ociShare);
+  const dividend = dividendClause(language, figures);
   return language === "zh"
-    ? `其他综合收益份额 ${ociShare} 元${effect}长期股权投资账面价值；现金股利份额 ${dividendShare} 元冲减账面价值，而不是确认收益；确认投资收益 ${recognizedIncome} 元后，期末账面价值为 ${endingCarrying} 元。`
-    : `The OCI share of ${ociShare} ${effect}; the dividend share of ${dividendShare} reduces the carrying amount rather than being income; with ${recognizedIncome} of investment income it ends at ${endingCarrying}. `;
+    ? `其他综合收益份额 ${ociShare} 元${effect}长期股权投资账面价值；${dividend}确认投资收益 ${recognizedIncome} 元后，期末账面价值为 ${endingCarrying} 元。`
+    : `The OCI share of ${ociShare} ${effect}; ${dividend}with ${recognizedIncome} of investment income it ends at ${endingCarrying}. `;
 }
 
 /** The loss beyond a zero carrying amount, kept in a memorandum; empty when there is none. */
