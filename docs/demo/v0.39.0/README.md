@@ -14,6 +14,8 @@
 2. **账套已清除**：runner 传了 `-Demo` 与 `-ReceiptFile`，助手输出 `cleanup ok`、退出码 0；并独立列出该确切 `erp-demo-<GUID>` 路径此刻不存在（`Test-Path` 为 False）。
 3. **端口已释放**：助手结果行与退出码（0，非 4 或 5）；窗后再列出批准端口无监听。
 
+**证据落点**：runner 把三项写入输出的 `cleanup evidence:` 行和与收据同目录的 `cleanup-evidence.txt`（收据路径/行数/SHA-256、账套路径 `exists=`、端口 `listening=`）；`window-commands.ps1` 窗后独立复查（所有收据的行数与 SHA-256、收据所指账套目录不存在、端口无监听），写 `OutDir\cleanup-evidence.txt` 并记入 `evidence-index.txt`。预演（干跑）与正式 runner 的成功路径都会留下这些证据；任一项不符则 `failed=cleanup` 且退出非零，桩测覆盖这些失败分支。
+
 如保留 runner 自己的日志标记，只能在以上三项检查通过之后才输出。窗前须用桩环境验证三个负例：以 `FileAccess.Read` + `FileShare.Read` 持有一个账套文件句柄（收据与哈希核对仍通过，到达删除失败，应得 3，而不是收据或哈希失败的 7）；端口被占应非零；回执写失败 runner 应得 1，账套保留。并在 RC 工具树上附 `selftest-cleanup.ps1` 输出。
 
 ## 场景（在 v0.38.0 的 54 个场景之外新增，双语各 1 张，1440 px，红 / 绿）

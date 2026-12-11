@@ -74,6 +74,21 @@ try {
   if ($receiptOk -eq $true) { $cleanupArgs.Demo = $demo; $cleanupArgs.ReceiptFile = $ReceiptFile }
   & scripts/demo/assert-cleanup.ps1 @cleanupArgs
   $cleanupExit = $LASTEXITCODE
+  # The three pieces of evidence the plan requires, recorded here and re-checked by window-commands.ps1: the external receipt (lines, SHA-256), the exact account path (exists=False), the port (listening=False). `cleanup ok` alone proves none of them.
+  $evidence = [Collections.Generic.List[string]]::new()
+  $evidence.Add("helper exit=$cleanupExit")
+  if (Test-Path -LiteralPath $ReceiptFile) { $evidence.Add("receipt path=$ReceiptFile lines=$(@([IO.File]::ReadAllLines($ReceiptFile)).Count) sha256=$(Get-FileSha256 $ReceiptFile)") } else { $evidence.Add("receipt missing path=$ReceiptFile") }
+  if ($demo) {
+    $exists = Test-Path -LiteralPath $demo
+    $evidence.Add("account path=$demo exists=$exists")
+    if ($exists -and $receiptOk -eq $true -and -not $cleanupExit) { $cleanupExit = 8 }
+  }
+  $listening = [bool](Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
+  $evidence.Add("port=$Port listening=$listening")
+  if ($listening -and -not $cleanupExit) { $cleanupExit = 8 }
+  $evidence | ForEach-Object { "cleanup evidence: $_" }
+  $evidenceDir = Split-Path $ReceiptFile -Parent
+  if (Test-Path -LiteralPath $evidenceDir) { [IO.File]::WriteAllLines((Join-Path $evidenceDir "cleanup-evidence.txt"), [string[]]$evidence, (New-Object Text.UTF8Encoding $false)) }
 }
 if ($demo -and $receiptOk -ne $true -and (Test-Path -LiteralPath $demo)) { "account kept without a confirmed receipt: $demo"; exit 1 }
 if ($cleanupExit) { exit $cleanupExit }

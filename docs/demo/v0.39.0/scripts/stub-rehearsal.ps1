@@ -64,10 +64,14 @@ Expect ($receiptLines -contains ".hidden-dir\inner.txt`t12`t$(& $sha 'hidden inn
 Expect ($receiptLines -contains "files=4") "receipt counts exactly the account files (demo.sqlite, seed-ids.json, hidden.txt, .hidden-dir\inner.txt)"
 Expect (@($a.Requests | Where-Object write).Count -ge 12) "seed writes reached the stub ($(@($a.Requests | Where-Object write).Count))"
 Expect (@(Get-ChildItem $isolatedTemp -Directory -Filter "erp-demo-*").Count -eq 0) "temporary account removed"
-Expect ($a.Output[-1] -eq "cleanup ok") "the helper's last line is 'cleanup ok' (got '$($a.Output[-1])')"
+Expect ($a.Output -contains "cleanup ok") "the helper printed 'cleanup ok'"
+Expect ([bool]($a.Output -match "^cleanup evidence: receipt path=.* lines=6 sha256=$(Get-FileSha256 $a.Receipt)$")) "evidence 1: the runner recorded the receipt with 6 lines (header, 4 files, count) and its SHA-256"
+Expect ([bool]($a.Output -match "^cleanup evidence: account path=.*erp-demo-.* exists=False$")) "evidence 2: the exact account path no longer exists"
+Expect ([bool]($a.Output -match "^cleanup evidence: port=$Port listening=False$")) "evidence 3: the port is free after the run"
+Expect ((Get-Content (Join-Path $a.Dir "cleanup-evidence.txt")) -contains "port=$Port listening=False") "cleanup-evidence.txt was left next to the receipt"
 Expect (-not ($a.Output -match "demo-account removed")) "no legacy 'demo-account removed' marker: the proof is the helper's result and exit code"
 
-"== B: port owner changes after the 12 seed-trade writes"
+"== B: port owner changes after the 12 seed-trade writes (the runner's non-zero exit comes from the Assert-Owner exception; the helper line shows only that the helper sees the held port, and exit-code propagation is proven by case G)"
 $b = Invoke-Runner "B-owner-steal" @{ STUB_STEAL_AFTER = "12"; STUB_HOLDER_STAYS = "1" }
 $requests = $b.Requests
 $stolenAt = ($requests | Where-Object { $_.write } | Select-Object -Index 11).n
@@ -100,7 +104,7 @@ $e = Invoke-Runner "E-receipt-failure" @{} @("-ReceiptFile", (Join-Path $OutDir 
 Expect ($e.Code -ne 0) "runner exit non-zero (got $($e.Code))"
 Expect ([bool]($e.Output -match "account receipt FAILED, account kept at")) "failure line names the kept account"
 Expect ($e.Code -eq 1) "negative 3: a receipt write failure gives runner exit 1 (got $($e.Code))"
-Expect ($e.Output[-1] -like "account kept without a confirmed receipt:*" -and $e.Output[-2] -eq "cleanup ok") "the helper was not given -Demo (it only proved the port free) and the runner names the kept account"
+Expect (@($e.Output -like "account kept without a confirmed receipt:*").Count -eq 1 -and $e.Output -contains "cleanup ok" -and [bool]($e.Output -match "^cleanup evidence: receipt missing ")) "the helper was not given -Demo (it only proved the port free) and the runner names the kept account"
 $kept = @(Get-ChildItem $isolatedTemp -Directory -Filter "erp-demo-*")
 Expect ($kept.Count -eq 1) "the temporary account was not deleted"
 $kept | Remove-Item -Recurse -Force
@@ -127,6 +131,7 @@ Expect $gHeld "the handle was really held on demo.sqlite during the run"
 Expect ($g.Code -eq 3) "runner exit 3 from the helper (got $($g.Code))"
 Expect ([bool]($g.Output -match "^cleanup FAILED: account kept ")) "the helper's result line says the account was kept"
 Expect (Test-Path $g.Receipt) "the receipt was confirmed (the read-share handle does not block hashing)"
+Expect ([bool]($g.Output -match "^cleanup evidence: account path=.* exists=True$")) "evidence 2 records the kept account as exists=True"
 Get-ChildItem $isolatedTemp -Directory -Filter "erp-demo-*" | Remove-Item -Recurse -Force
 Remove-Item (Join-Path $isolatedTemp "G-held") -ErrorAction SilentlyContinue
 

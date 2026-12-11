@@ -3,7 +3,7 @@
 // It proves the exit evidence (each step's code in its own raw log and a timed .exit) and that a snapshot loop which exits
 // early, never samples, exits non-zero or leaves no receipt fails the window instead of reporting failed=none.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -34,6 +34,14 @@ $code = if ($mode -eq "bad") { 1 } else { 0 }
 exit $code
 `;
 
+// The stub runners write an account receipt next to their shots, as the real runner does; STUB_CLEAN=keep leaves the account directory behind, norecept writes no receipt.
+const RECEIPT_STUB = `$dir = Split-Path $Shots -Parent; New-Item -ItemType Directory -Force $dir | Out-Null
+if ($env:STUB_CLEAN -ne 'norecept') {
+  $leaf = "erp-demo-" + [guid]::NewGuid()
+  if ($env:STUB_CLEAN -eq 'keep') { New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) $leaf) | Out-Null }
+  [IO.File]::WriteAllText((Join-Path $dir "account-receipt.txt"), "account=$leaf recordedAt=x\`nfiles=0\`n")
+}`;
+
 function setup() {
   const root = mkdtempSync(join(tmpdir(), "window-selftest-"));
   const app = join(root, "app");
@@ -45,18 +53,19 @@ function setup() {
   writeFileSync(join(app, "package.json"), JSON.stringify({ name: "stub", version: "0.0.0", scripts: { build: "node -e 0" } }));
   for (const name of ["window-commands.ps1", "run-lib.ps1"]) cpSync(join(here, name), join(scripts, name));
   writeFileSync(join(scripts, "snapshot-loop.ps1"), SNAPSHOT_STUB.replaceAll("\\`", "`"));
-  writeFileSync(join(scripts, "run-v0.39.0.ps1"), "param([string]$Shots, [int]$Port)\nif ($env:STUB_SNAP -eq 'dieslate') { Start-Sleep -Seconds 6 }\nexit 0\n");
+  writeFileSync(join(scripts, "run-v0.39.0.ps1"), `param([string]$Shots, [int]$Port)\nif ($env:STUB_SNAP -eq 'dieslate') { Start-Sleep -Seconds 6 }\n${RECEIPT_STUB}\nexit 0\n`);
   writeFileSync(join(scripts, "steps-v0.39.0.ps1"), "\n");
-  writeFileSync(join(tool, "scripts", "slot", "slot-run.ps1"), "param([string]$OutDir, [string]$StepsFile, [string]$Ports, [string]$BaseRoot)\nexit 0\n");
+  writeFileSync(join(tool, "scripts", "slot", "slot-run.ps1"), `param([string]$OutDir, [string]$StepsFile, [string]$Ports, [string]$BaseRoot)\n$Shots = Join-Path (Join-Path $OutDir "slot") "shots"\n${RECEIPT_STUB.replace("$env:STUB_CLEAN -eq 'keep'", "$env:STUB_CLEAN -eq 'keep' -or $env:STUB_CLEAN -eq 'keepslot'")}\nexit 0\n`);
   return { root, app, tool, out: join(root, "out") };
 }
 
-function enter(mode) {
+function enter(mode, clean = "") {
   const { root, app, tool, out } = setup();
+  mkdirSync(join(root, "temp"));
   const result = spawnSync(
     "pwsh",
     ["-NoProfile", "-File", join(tool, "docs", "demo", "v0.39.0", "scripts", "window-commands.ps1"), "-AppRoot", app, "-ToolRoot", tool, "-OutDir", out, "-Port", "4999", "-SnapshotSeconds", "1", "-SnapshotStartSeconds", mode === "lockfirst" ? "30" : mode === "late" ? "20" : "3"],
-    { encoding: "utf8", env: { ...process.env, STUB_SNAP: mode } },
+    { encoding: "utf8", env: { ...process.env, STUB_SNAP: mode, STUB_CLEAN: clean, TEMP: join(root, "temp"), TMP: join(root, "temp") } },
   );
   return { result, out, root, log: existsSync(join(out, "window.log")) ? readFileSync(join(out, "window.log"), "utf8") : "" };
 }
@@ -143,5 +152,58 @@ test("a read error other than a sharing violation is not retried and is attribut
     assert.match(readFileSync(join(out, "snapshot-start.exit"), "utf8"), /^exit=1 at=/u);
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("the window re-checks both receipts, the exact accounts and the port, and indexes the evidence", () => {
+  const { result, out, root, log } = enter("ok");
+  try {
+    assert.equal(result.status, 0, result.stderr + result.stdout + log);
+    const evidence = readFileSync(join(out, "cleanup-evidence.txt"), "utf8");
+    assert.equal((evidence.match(/^receipt path=.* lines=2 sha256=[0-9a-f]{64}$/gmu) ?? []).length, 2);
+    assert.equal((evidence.match(/^account path=.*erp-demo-.* exists=False$/gmu) ?? []).length, 2);
+    assert.match(evidence, /^port=4999 listening=False$/mu);
+    assert.match(readFileSync(join(out, "evidence-index.txt"), "utf8"), /cleanup-evidence\.txt\tmtime=.*\tsha256=[0-9a-f]{64}/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("an account directory that still exists fails the window even though the runner exited 0", () => {
+  const { result, out, root, log } = enter("ok", "keep");
+  try {
+    assert.notEqual(result.status, 0, result.stdout + log);
+    assert.match(readFileSync(join(out, "cleanup-evidence.txt"), "utf8"), /exists=True/u);
+    assert.match(log, /failed=cleanup/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a run without its receipts fails the window", () => {
+  const { result, out, root, log } = enter("ok", "norecept");
+  try {
+    assert.notEqual(result.status, 0, result.stdout + log);
+    assert.match(readFileSync(join(out, "cleanup-evidence.txt"), "utf8"), /receipts found=0 expected>=2/u);
+    assert.match(log, /failed=cleanup/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a listener left on the approved port fails the window", async () => {
+  const holder = spawn(process.execPath, ["-e", "require('node:http').createServer().listen(4999,()=>console.log('ready'))"], { stdio: ["ignore", "pipe", "ignore"] });
+  try {
+    await new Promise((resolve) => holder.stdout.once("data", resolve));
+    const { result, out, root, log } = enter("ok");
+    try {
+      assert.notEqual(result.status, 0, result.stdout + log);
+      assert.match(readFileSync(join(out, "cleanup-evidence.txt"), "utf8"), /^port=4999 listening=True$/mu);
+      assert.match(log, /failed=cleanup/u);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  } finally {
+    holder.kill();
   }
 });

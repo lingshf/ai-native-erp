@@ -58,8 +58,31 @@ function Get-FirstSample([string]$Path, [int[]]$Ports) {
   $result.Ok = -not $result.Error -and @($Ports | Where-Object { $port = "$_"; -not @($first | Where-Object { $_.Port -eq $port }).Count }).Count -eq 0
   $result
 }
+# Independent re-check after the runs (not the runner's own words): every account receipt under OutDir (dry run and slot step) is hashed and counted, the account it names must not exist under TEMP, and the approved port must have no listener.
+function Test-Cleanup([int]$Port, [int]$Expected) {
+  $lines = [Collections.Generic.List[string]]::new()
+  $ok = $true
+  $receipts = @(Get-ChildItem -LiteralPath $OutDir -Recurse -Filter "account-receipt.txt" -File -ErrorAction SilentlyContinue | Sort-Object FullName)
+  foreach ($receipt in $receipts) {
+    $content = @([IO.File]::ReadAllLines($receipt.FullName))
+    $leaf = if ($content.Count -and $content[0] -match "^account=(erp-demo-[0-9a-fA-F-]{36}) ") { $Matches[1] } else { $null }
+    $lines.Add("receipt path=$($receipt.FullName) lines=$($content.Count) sha256=$(Get-FileSha256 $receipt.FullName)")
+    if (-not $leaf) { $lines.Add("account unreadable from receipt $($receipt.Name)"); $ok = $false; continue }
+    $account = Join-Path ([IO.Path]::GetTempPath()) $leaf
+    $exists = Test-Path -LiteralPath $account
+    $lines.Add("account path=$account exists=$exists")
+    if ($exists) { $ok = $false }
+  }
+  if ($receipts.Count -lt $Expected) { $lines.Add("receipts found=$($receipts.Count) expected>=$Expected"); $ok = $false }
+  $listening = @([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | Where-Object { $_.Port -eq $Port }).Count -gt 0
+  $lines.Add("port=$Port listening=$listening")
+  if ($listening) { $ok = $false }
+  [IO.File]::WriteAllLines((Join-Path $OutDir "cleanup-evidence.txt"), [string[]]$lines, $utf8)
+  $lines | ForEach-Object { Write-Log "cleanup evidence: $_" | Out-Null }
+  $ok
+}
 function Write-EvidenceIndex {
-  $files = @(Get-ChildItem -LiteralPath $OutDir -Filter "*.exit" -File | Sort-Object Name)
+  $files = @(Get-ChildItem -LiteralPath $OutDir -Filter "*.exit" -File | Sort-Object Name) + @(Get-ChildItem -LiteralPath $OutDir -Filter "cleanup-evidence.txt" -File)
   $rows = foreach ($file in $files) {
     $local = [DateTimeOffset]::new($file.LastWriteTime)
     "{0}`tmtime={1}`tmtimeUtc={2}`tbytes={3}`tsha256={4}" -f $file.Name, $local.ToString("o"), $file.LastWriteTimeUtc.ToString("o"), $file.Length, (Get-FileSha256 $file.FullName)
@@ -72,6 +95,7 @@ Write-Log "entry-sha256=$(Get-FileSha256 $PSCommandPath)" | Out-Null
 $stop = Join-Path $OutDir "snapshot.stop"
 $snapshot = $null
 $failed = $null
+$runnersFinished = 0
 try {
   # 1. rebuild dist in the app tree, then start the snapshot loop
   Push-Location $AppRoot
@@ -107,7 +131,7 @@ try {
   $env:ERP_DEMO_PORT = "$Port"
   Push-Location $AppRoot
   try { & pwsh -NoProfile -File (Join-Path $scripts "run-v0.39.0.ps1") -Shots (Join-Path $OutDir "dry/shots") -Port $Port *>> (Join-Path $OutDir "browser-dry.log"); $code = $LASTEXITCODE } finally { Pop-Location }
-  Save-Exit "browser-dry" $code "browser-dry.log"
+  Save-Exit "browser-dry" $code "browser-dry.log"; $runnersFinished++
   if ($code) { $failed = "browser-dry"; exit 1 }
   $snapshot.Refresh()
   if ($snapshot.HasExited) {
@@ -121,7 +145,7 @@ try {
     & pwsh -NoProfile -File (Join-Path $ToolRoot "scripts/slot/slot-run.ps1") -OutDir (Join-Path $OutDir "slot") -StepsFile (Join-Path $scripts "steps-v0.39.0.ps1") -Ports $Port -BaseRoot $ToolRoot *>> (Join-Path $OutDir "slot-run.log")
     $code = $LASTEXITCODE
   } finally { Pop-Location }
-  Save-Exit "slot-run" $code "slot-run.log"
+  Save-Exit "slot-run" $code "slot-run.log"; $runnersFinished++
   if ($code) { $failed = "slot-run" }
 } finally {
   if ($snapshot) {
@@ -140,6 +164,7 @@ try {
       if ($snapshot.ExitCode -ne 0 -or $text -notmatch "^exit=0 rows=([1-9]\d*) ") { Write-Log "snapshot failed: exit=$($snapshot.ExitCode) receipt=[$($text.Trim())]" | Out-Null; $failed = "snapshot" }
     }
   }
+  if ((Test-Cleanup $Port $runnersFinished) -eq $false -and -not $failed) { $failed = "cleanup" }
   Write-EvidenceIndex
   Write-Log "window end=$([DateTimeOffset]::Now.ToString('o')) failed=$(if ($failed) { $failed } else { 'none' })" | Out-Null
 }
