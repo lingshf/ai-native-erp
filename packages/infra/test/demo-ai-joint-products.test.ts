@@ -130,6 +130,21 @@ describe("demoJointProducts", () => {
       for (const claim of [BEST, CHANGES_DECISION, DROP, BY_PRODUCT, EVEN]) neverIn(input, claim);
   });
 
+  // AUDIT-09 (D1155) MA18-4: the irrelevance sentence holds for a joint cost of 0.00 too.
+  it.each([
+    ["a joint cost above 0 (sample)", ma18.inputs],
+    ["a joint cost of 0.00 (zeroWithFurther)", { ...ma18.inputs, jointCost: "0.00" }],
+  ] as const)("says processing does not change the joint cost on %s", (_, input) => {
+    const zh = answer("zh", input);
+    const en = answer("en", input);
+    expect(zh).toContain("加工与否都不改变联合成本，所以联合成本与加工决策无关。");
+    expect(zh).not.toContain("在分离点之前已经发生");
+    expect(en).toContain(
+      "Processing or not does not change the joint cost, so it is irrelevant to the processing decision.",
+    );
+    expect(en).not.toContain("incurred before split-off whatever");
+  });
+
   it("adds the principles only when teaching", () => {
     expect(answer("zh", ma18.inputs, true)).toContain("会计原理");
     expect(answer("zh", ma18.inputs, false)).not.toContain("会计原理");

@@ -211,6 +211,27 @@ export function cashBudgetClaims(result: CashBudgetContextResult): CashBudgetCla
   };
 }
 
+/** Whether the loans carry interest at all; read with `repaidIn` and `owedAtYearEnd`. */
+export interface CashBudgetAnswerClaims {
+  readonly interest: "charged" | "none";
+}
+
+/**
+ * AUDIT-09 (D1155): what ✦ and the Copilot instruction may say about interest; the page does not
+ * read it. `interest` is decided from the input rate being exactly 0 ("0" and "0.00" alike), never
+ * from the rounded interest: a non-zero rate whose interest rounds to 0.00 stays `charged`.
+ * - `charged` + `repaidIn` → ✦ "还本 X 元、付息 Y 元"; Copilot "Repays principal with its interest".
+ * - `none` + `repaidIn` → ✦ "利率为 0，不计利息"; Copilot "the interest rate is 0, so no interest is paid".
+ * - `charged` + `owedAtYearEnd` → ✦ "应计利息尚未支付" and the accrued principle; Copilot "its
+ *   accrued interest is not yet paid".
+ * - `none` + `owedAtYearEnd` → ✦ "利率为 0，不计利息"; Copilot "no interest accrues on it".
+ */
+export function cashBudgetAnswerClaims({
+  interestRate,
+}: Pick<CashBudgetInput, "interestRate">): CashBudgetAnswerClaims {
+  return { interest: hundredths(interestRate) === 0n ? "none" : "charged" };
+}
+
 export {
   type CashBudgetBasis,
   type CashBudgetDisplay,

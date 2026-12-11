@@ -90,6 +90,27 @@ describe("FAMA-44 joint products page", () => {
     ]);
   });
 
+  // AUDIT-09 (D1155) MA18-4: the note holds for a joint cost of 0.00 too, so it never says the
+  // joint cost was incurred.
+  it.each([
+    ["zh", zh, "加工与否都不改变联合成本，所以它与加工决策无关。", /已发生/u],
+    [
+      "en",
+      en,
+      "Processing or not does not change the joint cost, so it is irrelevant",
+      /incurred/u,
+    ],
+  ] as const)(
+    "in %s, a joint cost of 0.00 with a decision gets the neutral note",
+    async (_, t, note, incurred) => {
+      await open("?sample=MA-18", [], t as Text);
+      type(jointCost(), "0");
+      expect(t["joint.irrelevant"]).toContain(note);
+      expect(shownText()).toContain(t["joint.irrelevant"]);
+      expect(shownText()).not.toMatch(incurred);
+    },
+  );
+
   it("with no processing data there is no decision table", async () => {
     await open("?sample=MA-18");
     type(field(0, "furtherCost"), "");

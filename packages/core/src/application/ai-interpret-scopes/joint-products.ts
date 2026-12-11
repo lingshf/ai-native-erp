@@ -71,7 +71,7 @@ export async function readJointProductsContext(
  */
 export const jointProductsInstructions = [
   "Interpret MA-18's joint cost allocation in `context.result` for a management accountant, in",
-  "plain text only. Products are J1… in input order. `jointCost` was incurred before the",
+  "plain text only. Products are J1… in input order. `jointCost` is the cost up to the",
   "split-off point. `physical` splits it by `quantity`, `salesValue` by each product's",
   "`salesValue` (quantity times split-off price) and `netRealisable` by `nrv` (quantity times",
   "the price after processing less the further cost, or the sales value when `further` is",
@@ -83,7 +83,7 @@ export const jointProductsInstructions = [
   "`decisions` only: `process` means processing further earns `increment` more, `sell` means",
   "selling at split-off is better by the increment's size, `indifferent` means no difference.",
   "Say the joint cost is irrelevant to the processing decision only when `decisions` is not",
-  "empty, because it is incurred either way. Never say an allocation method changes a",
+  "empty, because processing or not does not change it. Never say an allocation method changes a",
   "decision, that a method is the most reasonable or accurate, that a product should be dropped",
   "because its allocated cost is above its sales, or that costs are split evenly; do not",
   "discuss by-products or posting. Amounts are decimal strings.",

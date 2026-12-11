@@ -93,8 +93,8 @@ function filled(language: DemoLanguage, result: Result) {
   ];
   const closing =
     language === "zh"
-      ? "转移价只在两个部门之间分配利润，不改变公司整体。"
-      : "A transfer price only divides the profit between the divisions; it does not change the company's.";
+      ? "转移价不改变转移本身给公司带来的收益，只决定两个部门各自的利润变化，以及各部门是否接受转移。"
+      : "The transfer price does not change what the transfer itself brings the company; it only sets each division's profit change and whether each division accepts.";
   return rangeSentence(language, result, claims.company) + methods.join("") + closing;
 }
 

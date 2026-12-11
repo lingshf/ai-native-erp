@@ -57,7 +57,7 @@ export const jointProductsZh = {
   "joint.choice.indifferent": "无差别",
   "joint.noDecision": "没有产品填了进一步加工数据，不作加工决策。",
   "joint.irrelevant":
-    "增量利润 = 可变现净值 − 分离点售价。联合成本不论加工与否都已发生，与加工决策无关。",
+    "增量利润 = 可变现净值 − 分离点售价。加工与否都不改变联合成本，所以它与加工决策无关。",
   "joint.methods": "三种方法怎样分配",
   "joint.method.physical": "实物数量法：按各产品的分离点产量分配。",
   "joint.method.salesValue": "分离点售价法：按产量 × 分离点单价分配。",

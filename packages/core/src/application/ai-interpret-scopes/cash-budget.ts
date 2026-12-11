@@ -1,6 +1,8 @@
 import {
+  type CashBudgetAnswerClaims,
   type CashBudgetClaims,
   type CashBudgetContextResult,
+  cashBudgetAnswerClaims,
   cashBudgetClaims,
 } from "../cash-budget.ts";
 import {
@@ -74,10 +76,10 @@ export const cashBudgetInstructions = [
   "first, each part in `repayments` with its own `interest` counted from the quarter it was",
   "borrowed to the quarter it is repaid, both included; `ending` is the cash after financing.",
   "Answer in this order: which quarter falls below `input.minimumCash` before financing and how",
-  "much it borrows, then when principal and interest are repaid, then `endingCash` and each",
+  "much it borrows, then when loans are repaid, then `endingCash` and each",
   "loan in `outstanding`. Say only the claims listed at the end of this instruction about",
   "borrowing, repaying and loans owed at year end. A loan is first repaid in a later quarter",
-  "than the one that borrows it; interest accrued on a loan still owed stays out of cash until",
+  "than the one that borrows it; any interest accrued on a loan still owed stays out of cash until",
   "it is paid; credit sales bring in only `input.collectRate` of themselves in the quarter of",
   "sale; ending cash is a cash balance, not a profit figure. Do not discuss monthly budgets,",
   "long-term loans, compound interest or posting. Amounts are decimal strings.",
@@ -85,19 +87,37 @@ export const cashBudgetInstructions = [
 
 const quarterList = (quarters: readonly number[]) => quarters.join(", ");
 
-/** The claims this result allows, each from one field of `cashBudgetClaims` and nothing else. */
-export function cashBudgetClaimsInstruction(claims: CashBudgetClaims): string {
+/** The repayment claim: with its interest only when the rate is not 0 (AUDIT-09, D1155). */
+function repaidClaim(quarters: readonly number[], { interest }: CashBudgetAnswerClaims) {
+  return interest === "charged"
+    ? `Repays principal with its interest in quarters ${quarterList(quarters)}.`
+    : `Repays principal in quarters ${quarterList(quarters)}; the interest rate is 0, so no interest is paid.`;
+}
+
+/** The year-end claim: accrued interest only when the rate is not 0 (AUDIT-09, D1155). */
+function owedClaim({ interest }: CashBudgetAnswerClaims) {
+  return interest === "charged"
+    ? "Some principal is still owed at year end; its accrued interest is not yet paid and is not taken from cash."
+    : "Some principal is still owed at year end; the interest rate is 0, so no interest accrues on it.";
+}
+
+/**
+ * The claims this result allows, each from one field of `cashBudgetClaims` or
+ * `cashBudgetAnswerClaims` and nothing else.
+ */
+export function cashBudgetClaimsInstruction(
+  claims: CashBudgetClaims,
+  answerClaims: CashBudgetAnswerClaims,
+): string {
   const allowed = [
     claims.borrowedIn.length > 0 &&
       `Borrows in quarters ${quarterList(claims.borrowedIn)}, each below the minimum before financing.`,
-    claims.repaidIn.length > 0 &&
-      `Repays principal with its interest in quarters ${quarterList(claims.repaidIn)}.`,
+    claims.repaidIn.length > 0 && repaidClaim(claims.repaidIn, answerClaims),
     claims.acrossLoans.length > 0 &&
       `Repays from more than one loan, earliest first, in quarters ${quarterList(claims.acrossLoans)}.`,
     claims.noBorrowing && "Nothing needs to be borrowed this year.",
     claims.allRepaid && "Every loan is repaid by year end.",
-    claims.owedAtYearEnd &&
-      "Some principal is still owed at year end; its accrued interest is not yet paid and is not taken from cash.",
+    claims.owedAtYearEnd && owedClaim(answerClaims),
   ].filter((claim): claim is string => typeof claim === "string");
   return `Claims allowed for this result: ${allowed.join(" ")}`;
 }
@@ -111,6 +131,9 @@ export const cashBudgetScope = {
   refusal: () => undefined,
   claims: (context: AiInterpretContext) =>
     context.scope === "cashBudget"
-      ? cashBudgetClaimsInstruction(cashBudgetClaims(context.result))
+      ? cashBudgetClaimsInstruction(
+          cashBudgetClaims(context.result),
+          cashBudgetAnswerClaims(context.input),
+        )
       : "",
 };
