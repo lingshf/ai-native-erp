@@ -1183,3 +1183,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1151 | 表 | AUDIT-04 清单后续的 Backlog 顺序（S63 候选 Backlog）：<br>① 按清单第六节拆为 8 项… | [design/tasks/S62.md:192](tasks/S62.md) |
 | D1152 | 表 | AUDIT-05（AUDIT-04 P1-甲）设计：<br>① 修 FA7-1、FA8-2、FA9-1、FA10-2、F… | [design/tasks/AUDIT-05-premise-absent-fa-a.md:118](tasks/AUDIT-05-premise-absent-fa-a.md) |
 | D1153 | 表 | 补充 D1149 ⑥：新路由 `src/borrowing-costs/BorrowingCosts.tsx` 的预算放… | [design/tasks/FAMA-50-borrowing-costs.md:262](tasks/FAMA-50-borrowing-costs.md) |
+| D1154 | 表 | AUDIT-06（AUDIT-04 P1-乙）设计：<br>① 修 FA14-3、FA14-6、FA15-2、FA15-… | [design/tasks/AUDIT-06-premise-absent-fa-b.md:121](tasks/AUDIT-06-premise-absent-fa-b.md) |
+| D1155 | 表 | AUDIT-09（AUDIT-04 P1-戊）设计：<br>① 修 MA14-5、MA15-2、MA15-3、MA16-… | [design/tasks/AUDIT-09-premise-absent-ma-b.md:117](tasks/AUDIT-09-premise-absent-ma-b.md) |
