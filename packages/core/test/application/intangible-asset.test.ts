@@ -163,6 +163,7 @@ describe("FA-22 identity", () => {
 
 describe("FA-22 claims (AUDIT-03, D1145)", () => {
   const claimsOf = (input: IntangibleAssetInput) => intangibleAssetClaims(figuresOf(input));
+  const untested: IntangibleAssetInput = { ...fa22.inputs, impairment: null };
 
   it("forms an asset only when something is capitalised", () => {
     expect(claimsOf(fa22.inputs).assetRecognised).toBe(true);
@@ -176,13 +177,27 @@ describe("FA-22 claims (AUDIT-03, D1145)", () => {
     expect(claimsOf(fa22Contrasts.nothingCapitalised.inputs).impaired).toBe(false);
   });
 
-  it("says in the instruction whether an asset is formed and whether it is impaired", () => {
-    expect(intangibleAssetClaimsInstruction(claimsOf(fa22.inputs))).toContain(
+  it("is tested only when the test is ticked", () => {
+    expect(claimsOf(fa22.inputs).tested).toBe(true);
+    expect(claimsOf(untested).tested).toBe(false);
+  });
+
+  it("says in the instruction whether an asset is formed and how the test came out", () => {
+    const instructionFor = (input: IntangibleAssetInput) =>
+      intangibleAssetClaimsInstruction(claimsOf(input));
+    expect(instructionFor(fa22.inputs)).toContain(
       "An intangible asset of `capitalised` is formed. It is impaired by `impairment.loss`.",
     );
-    const nothing = claimsOf(fa22Contrasts.nothingCapitalised.inputs);
-    expect(intangibleAssetClaimsInstruction(nothing)).toContain(
-      "No intangible asset is formed. It is not impaired.",
+    expect(instructionFor(fa22Contrasts.recoverableEqual.inputs)).toContain(
+      "The impairment test finds no impairment.",
     );
+    // Untested, with or without an asset: no impairment conclusion either way.
+    expect(instructionFor(untested)).toContain(
+      "An intangible asset of `capitalised` is formed. No impairment test is made: make no claim about impairment.",
+    );
+    const nothing = instructionFor(fa22Contrasts.nothingCapitalised.inputs);
+    expect(nothing).toContain("No intangible asset is formed. No impairment test is made");
+    for (const input of [untested, fa22Contrasts.nothingCapitalised.inputs])
+      expect(instructionFor(input)).not.toContain("not impaired");
   });
 });

@@ -88,7 +88,8 @@ const issueSide: Record<BondPayableSide, string> = {
 const conversionSide: Record<BondPayableSide, string> = {
   debit: "At conversion the remaining `interestAdjustmentAtConversion` is credited out.",
   credit: "At conversion the remaining `interestAdjustmentAtConversion` is debited out.",
-  none: "By conversion the interest adjustment is fully amortised.",
+  // 0 at conversion: either there never was one or it is amortised; say only what remains.
+  none: "At conversion no interest adjustment remains.",
 };
 const refusedEquity = {
   zero: "There is no equity component: say it is like an ordinary bond without the conversion right.",

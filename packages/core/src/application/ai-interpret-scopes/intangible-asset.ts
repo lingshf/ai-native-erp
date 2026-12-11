@@ -84,13 +84,20 @@ export const intangibleAssetInstructions = [
   "intangible asset is never revalued upward. Do not discuss posting. Amounts are decimal strings.",
 ].join(" ");
 
+const impairmentClaim = ({ tested, impaired }: IntangibleAssetClaims) => {
+  if (!tested) return "No impairment test is made: make no claim about impairment.";
+  return impaired
+    ? "It is impaired by `impairment.loss`."
+    : "The impairment test finds no impairment.";
+};
+
 /** The asset and impairment claims this result allows, from `intangibleAssetClaims` alone. */
 export const intangibleAssetClaimsInstruction = (claims: IntangibleAssetClaims): string =>
   `Claims allowed for this result: ${
     claims.assetRecognised
       ? "An intangible asset of `capitalised` is formed."
       : "No intangible asset is formed."
-  } ${claims.impaired ? "It is impaired by `impairment.loss`." : "It is not impaired."}`;
+  } ${impairmentClaim(claims)}`;
 
 /** FAMA-43 (D1129): the registry entry; one row; there is no refusal, only field problems. */
 export const intangibleAssetScope = {

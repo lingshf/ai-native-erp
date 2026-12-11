@@ -217,8 +217,14 @@ describe("FA-19 claims (AUDIT-03, D1145)", () => {
       "is a credit: the liability is above the face. At conversion the remaining `interestAdjustmentAtConversion` is debited out.",
     );
     expect(instructionFor(fa19Contrasts.couponAtMarket.inputs)).toContain(
-      "There is no initial interest adjustment: the liability equals the face. By conversion the interest adjustment is fully amortised.",
+      "There is no initial interest adjustment: the liability equals the face. At conversion no interest adjustment remains.",
     );
+    // Amortised to 0 by conversion: the same neutral sentence, after a debit at issue.
+    expect(instructionFor(fa19Contrasts.atMaturity.inputs)).toContain(
+      "The initial `interestAdjustment` is a debit. At conversion no interest adjustment remains.",
+    );
+    for (const inputs of [fa19Contrasts.couponAtMarket.inputs, fa19Contrasts.atMaturity.inputs])
+      expect(instructionFor(inputs)).not.toContain("amortised");
   });
 
   it("calls only a zero equity component an ordinary bond, and adds nothing for share capital", () => {
