@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { hundredths, productMixFigures, type ProductMixFigures } from "./product-mix-plan.ts";
+import {
+  hundredths,
+  productMixFigures,
+  type ProductMixFigures,
+  type ProductMixProductShown,
+} from "./product-mix-plan.ts";
 
 // FAMA-24 (D993): the product mix under one constrained resource (MA-12). A subpath export of its
 // own (D814) holding the input rules and the pure calculation: the page calculates in the browser
@@ -171,24 +176,26 @@ export interface ProductMixClaims {
   readonly notPositiveMargins: "none" | "zeroOnly" | "negativeOnly" | "both";
 }
 
-/** The difference and unit contributions are whole numbers of cents, so their shown figures are exact. */
+/**
+ * The difference and unit contributions are whole numbers of cents, so their shown figures are exact.
+ * A unit contribution below zero always has `negativeMargin`, so only the zero case checks it.
+ */
 export function productMixClaims(result: ProductMixFigures): ProductMixClaims {
+  const unitCents = (product: ProductMixProductShown) => hundredths(product.unitContribution);
+  const zero = result.products.some(
+    (product) => product.negativeMargin && unitCents(product) === 0n,
+  );
+  const negative = result.products.some((product) => unitCents(product) < 0n);
   return {
     rankingNotOptimal: hundredths(result.byUnitContribution.difference) < 0n,
-    notPositiveMargins: notPositiveMargins(result),
+    notPositiveMargins: zero
+      ? negative
+        ? "both"
+        : "zeroOnly"
+      : negative
+        ? "negativeOnly"
+        : "none",
   };
-}
-
-function notPositiveMargins({
-  products,
-}: ProductMixFigures): ProductMixClaims["notPositiveMargins"] {
-  const margins = products
-    .filter((product) => product.negativeMargin)
-    .map((product) => hundredths(product.unitContribution));
-  const zero = margins.some((margin) => margin === 0n);
-  const negative = margins.some((margin) => margin < 0n);
-  if (zero) return negative ? "both" : "zeroOnly";
-  return negative ? "negativeOnly" : "none";
 }
 
 export type {
