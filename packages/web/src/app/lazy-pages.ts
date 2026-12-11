@@ -138,6 +138,7 @@ export const EarningsPerShare = lazy(() => import("../earnings/EarningsPerShare.
 export const JointProducts = lazy(() => import("../management/JointProducts.tsx"));
 export const CashBudget = lazy(() => import("../management/CashBudget.tsx"));
 export const Provisions = lazy(() => import("../provisions/Provisions.tsx"));
+export const BorrowingCosts = lazy(() => import("../borrowing-costs/BorrowingCosts.tsx"));
 export const EconomicOrderQuantity = lazy(() => import("../management/EconomicOrderQuantity.tsx"));
 export const CostingPostings = lazy(() => import("../CostingPostings.tsx"));
 
