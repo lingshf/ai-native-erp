@@ -1,7 +1,7 @@
-import {
-  type TransferPricingFigures,
-  type TransferPricingInputs,
-  transferPricingClaims,
+import type {
+  TransferPricingClaims,
+  TransferPricingFigures,
+  TransferPricingInputs,
 } from "@erp/core/contracts/transfer-pricing";
 import type { Language } from "../ui/labels.ts";
 import type { TransferPricingText } from "./transfer-pricing-labels.ts";
@@ -11,6 +11,8 @@ import { changeCell, money, twoPlaces } from "./transfer-pricing-wording.ts";
 export type Shown = {
   inputs: TransferPricingInputs;
   result: TransferPricingFigures;
+  /** The result's claims, decided once by the page (D1144). */
+  claims: TransferPricingClaims;
   language: Language;
   t: TransferPricingText;
 };
@@ -35,7 +37,7 @@ function NoRange({ result, language, t }: Shown) {
  * highest, the company's change — or, without a range, why no price suits both.
  */
 export function TransferPricingRange(shown: Shown) {
-  const { inputs, result, language, t } = shown;
+  const { inputs, result, claims, language, t } = shown;
   const { range } = result;
   const basis = {
     variable: twoPlaces(inputs.variableCost, language),
@@ -55,12 +57,7 @@ export function TransferPricingRange(shown: Shown) {
         </li>
         <li>
           {t("transfer.company", {
-            change: changeCell(
-              t,
-              language,
-              range.companyGain,
-              transferPricingClaims(result).company,
-            ),
+            change: changeCell(t, language, range.companyGain, claims.company),
           })}
         </li>
       </ul>

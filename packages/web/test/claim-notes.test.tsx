@@ -63,7 +63,6 @@ const eps: Page<EarningsPerShareInput, keyof typeof earningsPerShareEn> = {
   copy: { zh: earningsPerShareZh, en: earningsPerShareEn },
   show: (input, language) => (
     <EarningsPerShareResult
-      input={input}
       result={figuresOf(calculateEarningsPerShare(input))}
       language={language}
       t={earningsPerShareText(language)}

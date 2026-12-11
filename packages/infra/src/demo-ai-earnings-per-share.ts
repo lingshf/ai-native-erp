@@ -83,8 +83,8 @@ const principles = {
  * FAMA-46 (D1135 ⑤): the demo interpretation of FA-23. Every conditional sentence comes from
  * `earningsPerShareClaims` (S60 rule 23); nothing is decided from the figures here.
  */
-export function demoEarningsPerShare({ input }: Pick<EarningsPerShareContext, "input">): Script {
-  const claims = earningsPerShareClaims(input);
+export function demoEarningsPerShare({ result }: Pick<EarningsPerShareContext, "result">): Script {
+  const claims = earningsPerShareClaims(result);
   const filled = (language: DemoLanguage) =>
     basicSentence(language, claims) +
     optionsSentence(language, claims) +

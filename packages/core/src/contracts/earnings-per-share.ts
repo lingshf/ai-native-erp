@@ -1,9 +1,8 @@
 import { hundredths, jobCostingFieldIssue } from "./job-costing-field-rule.ts";
 import {
-  below,
+  type DilutionStepFigures,
   type EarningsPerShareBasis,
   type EarningsPerShareFigures,
-  earningsPerShareExact,
   earningsPerShareShown,
   type PotentialShareId,
 } from "./earnings-per-share-calc.ts";
@@ -238,28 +237,32 @@ export interface EarningsPerShareClaims {
   readonly lossAntidilutive: boolean;
 }
 
-/** The claims for an input without field issues. */
-export function earningsPerShareClaims(input: EarningsPerShareInput): EarningsPerShareClaims {
-  const basis = earningsPerShareBasis(input);
-  const exact = earningsPerShareExact(basis);
-  const shown = earningsPerShareShown(basis);
-  const ids = (keep: (step: (typeof exact.steps)[number]) => boolean) =>
-    exact.steps.filter(keep).map(({ id }) => id);
-  const included = shown.steps.flatMap(({ id, included, epsAfter }) =>
+/**
+ * The claims for a calculated result: the page's figures, or the server context's `result`.
+ * Nothing is calculated again and no rounded figure is compared: `ranked`, `included` and `loss`
+ * were each decided on the exact layer. Each kept item strictly lowers EPS, so diluted EPS is
+ * below basic exactly when an item was kept.
+ */
+export function earningsPerShareClaims(
+  result: Omit<EarningsPerShareFigures, "status">,
+): EarningsPerShareClaims {
+  const { steps } = result;
+  const ids = (keep: (step: DilutionStepFigures) => boolean) =>
+    steps.filter(keep).map(({ id }) => id);
+  const included = steps.flatMap(({ id, included, epsAfter }) =>
     included && epsAfter ? [{ id, epsAfter }] : [],
   );
-  const anyRanked = exact.steps.some(({ ranked }) => ranked);
   return {
-    basic: shown.basic,
-    weightedShares: shown.weightedShares,
-    diluted: shown.diluted,
+    basic: result.basic,
+    weightedShares: result.weightedShares,
+    diluted: result.diluted,
     entering: ids(({ id, ranked }) => ranked && id.startsWith("O")),
     outOfMoney: ids(({ ranked }) => !ranked),
     included,
     antidilutive: ids(({ ranked, included }) => ranked && !included),
-    dilutedBelowBasic: below(exact.diluted, exact.basic),
+    dilutedBelowBasic: included.length > 0,
     noneDilutive: included.length === 0,
-    lossAntidilutive: exact.available.n < 0n && anyRanked,
+    lossAntidilutive: result.loss && steps.some(({ ranked }) => ranked),
   };
 }
 

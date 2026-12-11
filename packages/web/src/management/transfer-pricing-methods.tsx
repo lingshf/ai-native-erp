@@ -3,7 +3,6 @@ import {
   type TransferMethodFigures,
   type TransferPricingMethod,
   type TransferSideTones,
-  transferPricingClaims,
   transferPricingMethods,
 } from "@erp/core/contracts/transfer-pricing";
 import type { TransferPricingKey, TransferPricingText } from "./transfer-pricing-labels.ts";
@@ -78,10 +77,10 @@ function Outcome({ method, t }: { method: TransferMethodFigures; t: TransferPric
 }
 
 function MethodRow({ name, ...props }: Props & { name: TransferPricingMethod }) {
-  const { result, comparisons, language, t } = props;
+  const { result, claims, comparisons, language, t } = props;
   const method = result[name];
   const versus = comparisons[name];
-  const tones = transferPricingClaims(result)[name];
+  const tones = claims[name];
   const heading = <th scope="row">{t(`transfer.method.${name}`)}</th>;
   if (!method || !versus || !tones)
     return (
@@ -162,8 +161,7 @@ function ConflictNote({ name, method, tones, company, result, language, t }: Sho
 
 /** FAMA-27 (D1017): the three prices side by side, then a note under each one in conflict. */
 export function TransferPricingMethods(props: Props) {
-  const { result } = props;
-  const claims = transferPricingClaims(result);
+  const { result, claims } = props;
   return (
     <>
       <MethodsTable {...props} />

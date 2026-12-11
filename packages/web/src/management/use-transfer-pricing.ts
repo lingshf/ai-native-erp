@@ -7,6 +7,7 @@ import {
   type TransferPricingFieldCode,
   type TransferPricingInputs,
   type TransferPricingMethod,
+  transferPricingClaims,
 } from "@erp/core/contracts/transfer-pricing";
 
 /** Teaching sample MA-14 (FAMA-27), the same numbers as `@erp/core/textbook` `ma14TransferPricing.inputs`. */
@@ -78,6 +79,8 @@ export function useTransferPricing() {
     issues,
     result: valid ? calculated : undefined,
     comparisons: valid ? comparisonsOf(inputs) : {},
+    /** Decided once per input for the range and every row and note (D1144). */
+    claims: valid ? transferPricingClaims(calculated) : undefined,
   };
 }
 

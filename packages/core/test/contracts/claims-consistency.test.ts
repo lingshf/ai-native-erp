@@ -10,9 +10,12 @@ import {
   cashBudgetClaims,
 } from "@erp/core/contracts/cash-budget";
 import {
+  below,
   calculateEarningsPerShare,
   type EarningsPerShareInput,
+  earningsPerShareBasis,
   earningsPerShareClaims,
+  earningsPerShareExact,
 } from "@erp/core/contracts/earnings-per-share";
 import { calculateProductMix, productMixClaims } from "@erp/core/contracts/product-mix";
 import { calculateSpecialOrder, specialOrderClaims } from "@erp/core/contracts/special-order";
@@ -60,10 +63,14 @@ describe("FA-23: the page's old dilution checks against earningsPerShareClaims",
     largest: fa23Largest,
   });
   it.each(rows)("%s", (_, input) => {
-    const { steps, loss } = figuresOf(calculateEarningsPerShare(input));
-    const claims = earningsPerShareClaims(input);
+    const figures = figuresOf(calculateEarningsPerShare(input));
+    const { steps, loss } = figures;
+    const claims = earningsPerShareClaims(figures);
     expect(claims.lossAntidilutive).toBe(loss && steps.some((step) => step.ranked));
     expect(claims.noneDilutive).toBe(!steps.some((step) => step.included));
+    // ✦ compared the exact diluted and basic EPS; the claims no longer run the dilution again.
+    const exact = earningsPerShareExact(earningsPerShareBasis(input));
+    expect(claims.dilutedBelowBasic).toBe(below(exact.diluted, exact.basic));
   });
 });
 

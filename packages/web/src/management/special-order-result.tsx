@@ -16,9 +16,14 @@ const incrementalRows = [
 const decisionIcons = { accept: "✓", reject: "✗", indifferent: "=" } as const;
 
 /** One sentence on capacity above the table; a displacement is said in words. */
-function CapacityNote({ result, language, t }: Shown) {
+function CapacityNote({
+  result,
+  language,
+  t,
+  withinCapacity,
+}: Shown & { withinCapacity: boolean }) {
   const spare = decimalText(result.spareCapacity, language);
-  return specialOrderClaims(result).withinCapacity ? (
+  return withinCapacity ? (
     <p className="special-order-note">{t("specialOrder.spare", { spare })}</p>
   ) : (
     <p className="special-order-displaced" role="note">
@@ -129,11 +134,12 @@ function ProfitTable({ result, language, t }: Shown) {
  */
 export function SpecialOrderResult({ teaching, ...shown }: Shown & { teaching: boolean }) {
   const { t } = shown;
+  const { withinCapacity, negativeOpportunity } = specialOrderClaims(shown.result);
   return (
     <>
-      <CapacityNote {...shown} />
+      <CapacityNote {...shown} withinCapacity={withinCapacity} />
       <IncrementalTable {...shown} />
-      {specialOrderClaims(shown.result).negativeOpportunity && (
+      {negativeOpportunity && (
         <p className="special-order-note">{t("specialOrder.negativeOpportunity")}</p>
       )}
       <Decision {...shown} />
