@@ -706,6 +706,7 @@
   "packages/infra/test/http/ai-interpret-ma-s59-joint-products.test.ts": 6000,
   "packages/infra/test/http/ai-interpret-ma-s60-cash-budget.test.ts": 7000,
   "packages/infra/test/scenarios/textbook/ma18-joint-products.test.ts": 3,
+  "packages/infra/test/scenarios/textbook/ma19-cash-budget.test.ts": 3,
   "packages/web/test/joint-products.test.tsx": 6000,
   "packages/web/test/joint-products-state.test.tsx": 5000,
   "packages/web/test/joint-products-races.test.tsx": 7000,
