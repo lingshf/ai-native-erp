@@ -78,14 +78,14 @@ function conversionSentence(language: DemoLanguage, figures: Figures) {
   const balance = bondPayableClaims(figures).interestAdjustmentAtConversion;
   if (language === "zh") {
     const left = {
-      none: "利息调整已摊完",
+      none: "转股时无剩余利息调整",
       credit: `转股时借记剩余利息调整 ${unsigned(rem)} 元`,
       debit: `转股时贷记剩余利息调整 ${rem} 元`,
     }[balance];
     return `第 ${c} 期末转股，摊余成本 ${Bc} 元：结转面值，${left}，权益成分 ${E} 元一并结转；贷记股本 ${S} 元，其余 ${reserve} 元计入资本公积—股本溢价。至转股的利息费用合计 ${total} 元。`;
   }
   const left = {
-    none: "the adjustment is fully amortised",
+    none: "no interest adjustment remains at conversion",
     credit: `the remaining interest adjustment ${unsigned(rem)} is debited`,
     debit: `the remaining interest adjustment ${rem} is credited`,
   }[balance];
