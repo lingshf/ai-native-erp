@@ -50,13 +50,22 @@ function reservesSentence(language: DemoLanguage, figures: Figures) {
   return baseClause(language, figures) + separator + reservesClause(language, figures);
 }
 
-/** Only when a limit, not a rate, set a reserve. */
-function limitSentences(language: DemoLanguage, figures: Figures) {
-  const capped = figures.statutoryCapped
-    ? language === "zh"
+/** The statutory reserve against its cap: capped by it, or exactly filling it (AUDIT-10, D1159). */
+function capSentence(language: DemoLanguage, figures: Figures) {
+  if (figures.statutoryCapped)
+    return language === "zh"
       ? `法定盈余公积已达累计上限，本年只能再提取 ${figures.statutoryRoom} 元。`
-      : `The statutory reserve has reached its cap: only ${figures.statutoryRoom} could be drawn this year. `
-    : "";
+      : `The statutory reserve has reached its cap: only ${figures.statutoryRoom} could be drawn this year. `;
+  if (profitAppropriationClaims(figures).statutoryReachesCap)
+    return language === "zh"
+      ? "法定盈余公积本年提取后恰好达到累计上限；只要余额仍达到上限，以后年度可不再提取。"
+      : "This year's statutory reserve exactly reaches its cap; while it remains at the cap, none need be drawn in later years. ";
+  return "";
+}
+
+/** Only when a limit, not a rate, set a reserve, or the reserve exactly fills its cap. */
+function limitSentences(language: DemoLanguage, figures: Figures) {
+  const capped = capSentence(language, figures);
   const limited = figures.discretionaryLimited
     ? language === "zh"
       ? "任意盈余公积只能在法定提取后的余额内提取。"

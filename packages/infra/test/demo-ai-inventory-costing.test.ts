@@ -4,6 +4,7 @@ import { fa8Contrasts, fa8InventoryCosting as fa8, fa8OverIssue } from "@erp/cor
 import { describe, expect, it } from "vitest";
 import { demoInventoryCosting } from "../src/demo-ai-inventory-costing.ts";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
+import { constantPrice, noIssue } from "./support/audit-10-counterexamples.ts";
 
 // FAMA-20 (D958) AC 5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof fa8.inputs) =>
@@ -113,29 +114,39 @@ describe("demoInventoryCosting, equal costs (AUDIT-05)", () => {
   const equalZh = "三种方法的发出成本相等，本组结果没有高低顺序。";
   const equalEn =
     "All three methods give the same cost of goods sold, so this result shows no order.";
-  const noIssue = {
-    ...fa8.inputs,
-    movements: fa8.inputs.movements.filter(({ kind }) => kind === "purchase"),
-  };
-  const steadyPrice = {
-    ...fa8.inputs,
-    movements: fa8.inputs.movements.map((movement) =>
-      movement.kind === "purchase" ? { ...movement, unitCost: "50.00" } : movement,
-    ),
-  };
 
   it("says the three costs are equal, without the order caveat, when nothing is ranked", () => {
-    for (const [name, inputs] of Object.entries({ noIssue, steadyPrice })) {
-      const { zh, en } = answer(inputs);
-      expect(zh.text, name).toContain(equalZh);
-      expect(en.text, name).toContain(equalEn);
-      expect(zh.text, name).not.toContain("这个顺序只由本组结果得出");
-    }
+    const { zh, en } = answer(constantPrice);
+    expect(zh.text).toContain(equalZh);
+    expect(en.text).toContain(equalEn);
+    expect(zh.text).not.toContain("这个顺序只由本组结果得出");
   });
 
   it("keeps the order and its caveat when the methods are ranked", () => {
     const { zh, en } = answer(fa8.inputs);
     expect(zh.text).not.toContain(equalZh);
     expect(en.text).not.toContain(equalEn);
+  });
+});
+
+// AUDIT-10 (D1159, FA8-1): with nothing issued the costs are equal because all three are 0.00.
+describe("demoInventoryCosting, nothing issued (AUDIT-10)", () => {
+  const noneZh = "本月没有发出，三种方法的发出成本都是 0.00 元，没有高低可比。";
+  const noneEn =
+    "Nothing is issued this month, so all three methods give a cost of goods sold of 0.00 and there is no order to compare.";
+
+  it("says nothing is issued instead of only that the costs are equal", () => {
+    const { zh, en } = answer(noIssue);
+    expect(zh.text).toContain(noneZh);
+    expect(en.text).toContain(noneEn);
+    expect(zh.text).not.toContain("三种方法的发出成本相等");
+  });
+
+  it("keeps the other sentences when units are issued", () => {
+    for (const inputs of [constantPrice, fa8.inputs]) {
+      const { zh, en } = answer(inputs);
+      expect(zh.text).not.toContain(noneZh);
+      expect(en.text).not.toContain(noneEn);
+    }
   });
 });

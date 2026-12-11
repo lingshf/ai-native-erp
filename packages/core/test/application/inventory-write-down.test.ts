@@ -14,6 +14,10 @@ import {
   fa9InventoryWriteDown as fa9,
   fa9JournalPreview,
 } from "@erp/core/textbook";
+import {
+  noImpairment,
+  zeroCostNegativeNrv,
+} from "../../../infra/test/support/audit-10-counterexamples.ts";
 
 const item = (cost: string, existingAllowance = "0.00", sellingPrice = "0.00") => ({
   label: "样品",
@@ -163,5 +167,24 @@ describe("FA-9 answer claims (AUDIT-05)", () => {
 
   it("is greater when a net realizable value is negative: 5200.00 against 5000.00", () => {
     expect(compare([withNrv("5000.00", "0.00", "200.00")])).toBe("greater");
+  });
+});
+
+// AUDIT-10 (D1159, FA9-2): no allowance required and none held, in cents.
+describe("FA-9 noWriteDown (AUDIT-10)", () => {
+  const noWriteDown = (inputs: { readonly items: readonly InventoryWriteDownItem[] }) => {
+    const result = calculateInventoryWriteDown(inputs);
+    if (result.status !== "value") throw new Error(JSON.stringify(result));
+    return inventoryWriteDownAnswerClaims(result).noWriteDown;
+  };
+
+  it("is true when nothing is required or held, even for a negative net realizable value", () => {
+    expect(noWriteDown(noImpairment)).toBe(true);
+    expect(noWriteDown(zeroCostNegativeNrv)).toBe(true);
+  });
+
+  it("is false when an allowance is required or held", () => {
+    expect(noWriteDown(fa9Contrasts.noAdjustment.inputs)).toBe(false);
+    expect(noWriteDown(fa9.inputs)).toBe(false);
   });
 });

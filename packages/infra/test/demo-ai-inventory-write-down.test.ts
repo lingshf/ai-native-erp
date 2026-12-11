@@ -4,6 +4,7 @@ import { fa9Contrasts, fa9InventoryWriteDown as fa9 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoInventoryWriteDown } from "../src/demo-ai-inventory-write-down.ts";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
+import { noImpairment, zeroCostNegativeNrv } from "./support/audit-10-counterexamples.ts";
 
 // FAMA-22 (D979) AC 5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof fa9.inputs) =>
@@ -92,5 +93,31 @@ describe("demoInventoryWriteDown, totals against items (AUDIT-05)", () => {
     expect(zh.text).toContain("按总额比较差额 5200.00 元，大于逐项应有准备 5000.00 元");
     expect(en.text).toContain("the totals show 5200.00, more than the 5000.00 the items require");
     expect(zh.text).not.toContain("只有");
+  });
+});
+
+// AUDIT-10 (D1159, FA9-2): no allowance required or held is not "the two are equal".
+describe("demoInventoryWriteDown, no write-down (AUDIT-10)", () => {
+  const noneZh = "没有应计提的存货跌价准备，也没有已有准备，本期无需调整。";
+  const noneEn =
+    "No inventory write-down allowance is required and none is held, so nothing is adjusted.";
+  const equalZh = "应有准备与已有准备相等，本期无需调整。";
+
+  it("says no allowance is required or held, without comparing value with cost", () => {
+    for (const [name, inputs] of Object.entries({ noImpairment, zeroCostNegativeNrv })) {
+      const { zh, en } = answer(inputs);
+      expect(zh.text, name).toContain(noneZh);
+      expect(en.text, name).toContain(noneEn);
+      expect(zh.text, name).not.toContain(equalZh);
+    }
+    for (const said of ["可变现净值", "不低于成本", "net realizable value"])
+      expect(`${noneZh}${noneEn}`).not.toContain(said);
+  });
+
+  it("keeps the equal sentence when the allowance held is exactly enough", () => {
+    const { zh, en } = answer(fa9Contrasts.noAdjustment.inputs);
+    expect(zh.text).toContain(equalZh);
+    expect(zh.text).not.toContain(noneZh);
+    expect(en.text).not.toContain(noneEn);
   });
 });

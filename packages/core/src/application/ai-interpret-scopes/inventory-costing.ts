@@ -80,13 +80,21 @@ export const inventoryCostingInstructions = [
 const rankedAs = (claims: InventoryCostingClaims, rank: InventoryCostingRank) =>
   inventoryCostingMethods.filter((method) => claims.pageRanks[method] === rank).join(", ");
 
-/** The order this result allows, from `inventoryCostingClaims(...).pageRanks` and nothing else. */
+/**
+ * The order this result allows, from `inventoryCostingClaims(...).pageRanks` and nothing else;
+ * AUDIT-10 (D1159, FA8-1): with `noneIssued` the costs are equal because all three are 0.00.
+ */
 export function inventoryCostingClaimsInstruction(claims: InventoryCostingClaims): string {
+  return `Claims allowed for this result: ${orderClaim(claims)}`;
+}
+
+function orderClaim(claims: InventoryCostingClaims): string {
+  if (claims.noneIssued)
+    return "No units are issued this month, so the three costs of goods sold are all 0.00; call none of them the lowest or the highest.";
   const lowest = rankedAs(claims, "lowest");
-  const order = lowest
+  return lowest
     ? `The lowest cost of goods sold is ${lowest}; the highest is ${rankedAs(claims, "highest")}.`
     : "The three costs of goods sold are equal; call none of them the lowest or the highest.";
-  return `Claims allowed for this result: ${order}`;
 }
 
 /**

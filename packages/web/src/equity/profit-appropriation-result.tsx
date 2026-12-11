@@ -37,6 +37,7 @@ function stepFlags(
         result.statutoryCapped,
         () => t("appropriation.flag.capped", { room: decimalText(result.statutoryRoom, language) }),
       ],
+      [claims.statutoryReachesCap, () => t("appropriation.flag.reachesCap")],
     ],
     discretionaryReserve: [[result.discretionaryLimited, () => t("appropriation.flag.limited")]],
     distributable: [],

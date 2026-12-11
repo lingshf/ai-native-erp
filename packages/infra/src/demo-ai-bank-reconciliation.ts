@@ -4,8 +4,21 @@ import type { DemoLanguage } from "./demo-ai-scripts.ts";
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Figures = Extract<BankReconciliationContext["result"], { status: "value" }>;
 
+/**
+ * AUDIT-10 (D1159, FA6-1): reconciling items must be positive, so four totals of exactly "0.00"
+ * mean there are none. Read only by the balanced branch below: the book and the bank already
+ * agree, so nothing is adjusted, rather than "adjust to X: balanced".
+ */
+const noReconcilingItems = ({ book, bank }: Figures) =>
+  [book.add, book.less, bank.add, bank.less].every((total) => total === "0.00");
+
 /** The adjusted balances and the verdict, quoted as the context's own strings ("62000.00"). */
-function figuresSentence(language: DemoLanguage, { book, bank, verdict, difference }: Figures) {
+function figuresSentence(language: DemoLanguage, figures: Figures) {
+  const { book, bank, verdict, difference } = figures;
+  if (verdict === "balanced" && noReconcilingItems(figures))
+    return language === "zh"
+      ? `本期没有未达账项，企业日记账与银行对账单余额都是 ${book.adjusted} 元，本就一致，无需调节。`
+      : `There are no reconciling items this period: the book and the bank both show ${book.adjusted} yuan, so they already agree and nothing needs adjusting. `;
   if (language === "zh")
     return verdict === "balanced"
       ? `企业日记账与银行对账单调节后都是 ${book.adjusted} 元，已平衡。`

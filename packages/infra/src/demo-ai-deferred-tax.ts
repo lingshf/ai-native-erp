@@ -13,19 +13,31 @@ function figuresSentence(language: DemoLanguage, figures: Figures) {
 }
 
 /**
- * Why the expense differs from the tax payable. The zero branch is the same text for any input:
- * a zero net can hide equal movements of both sides, so it never says nothing moved (D1025). The
- * benefit branch names no cause beyond the two movements: a liability that reverses can alone give
- * a benefit (AUDIT-05, D1152, FA11-2).
+ * A zero net deferred tax, from the two totals' movements, which are equal (AUDIT-10, D1159,
+ * FA11-3): both 0.00, or the same amount that offsets. Each movement is a total, and items on one
+ * side can offset, so neither sentence says that no item moved (D1025).
+ */
+function zeroEffectSentence(language: DemoLanguage, figures: Figures) {
+  const asset = figures.deferredTaxAsset.movement;
+  const zh = language === "zh";
+  if (asset === "0.00" && figures.deferredTaxLiability.movement === "0.00")
+    return zh
+      ? "递延所得税资产和负债的期初、期末合计分别相等，递延所得税为零，所得税费用等于当期所得税。"
+      : "The deferred tax asset and liability totals are each the same at the start and the end of the period, so the deferred tax is zero and the income tax expense equals the current tax. ";
+  return zh
+    ? `递延所得税资产与负债本期变动相等（都是 ${asset} 元），相互抵消，递延所得税净额为零，所得税费用等于当期所得税；两者仍分别确认。`
+    : `The deferred tax asset and liability moved by the same amount (${asset} each), so they offset, the net deferred tax is zero and the income tax expense equals the current tax; each is still recognised. `;
+}
+
+/**
+ * Why the expense differs from the tax payable. The benefit branch names no cause beyond the two
+ * movements: a liability that reverses can alone give a benefit (AUDIT-05, D1152, FA11-2).
  */
 function effectSentence(language: DemoLanguage, figures: Figures) {
   const asset = figures.deferredTaxAsset.movement;
   const liability = figures.deferredTaxLiability.movement;
   const zh = language === "zh";
-  if (figures.deferredEffect === "zero")
-    return zh
-      ? "递延所得税净额为零，所得税费用等于当期所得税。"
-      : "The net deferred tax is zero, so the income tax expense equals the current tax. ";
+  if (figures.deferredEffect === "zero") return zeroEffectSentence(language, figures);
   if (figures.deferredEffect === "benefit")
     return zh
       ? `所得税费用小于应交所得税：递延所得税资产本期变动 ${asset} 元，大于递延所得税负债本期变动 ${liability} 元，递延所得税资产增加或负债转回使费用小于应交。`

@@ -134,18 +134,35 @@ export function calculateProfitAppropriation(
  *   "先弥补以前年度亏损" / "first makes good" clause, and the instruction to say it first;
  * - `unrecoveredLoss` (`availableToInvestors` below 0) → `appropriation.flag.unrecovered` and the
  *   ✦ "尚有未弥补的亏损" / "a loss not yet made good" sentence.
+ * AUDIT-10 (D1159, FA10-3):
+ * - `statutoryReachesCap` (not capped, and a statutory reserve above 0 equal to the room) →
+ *   `appropriation.flag.reachesCap`, the ✦ "恰好达到累计上限" / "exactly reaches its cap"
+ *   sentence and the instruction's matching claim; later years only while the balance stays there.
  */
 export interface ProfitAppropriationClaims {
   readonly lossRecovered: boolean;
   readonly unrecoveredLoss: boolean;
+  readonly statutoryReachesCap: boolean;
 }
 
 export function profitAppropriationClaims(
-  result: Pick<ProfitAppropriationFigures, "lossRecovered" | "availableToInvestors">,
+  result: Pick<
+    ProfitAppropriationFigures,
+    | "lossRecovered"
+    | "availableToInvestors"
+    | "statutoryCapped"
+    | "statutoryReserve"
+    | "statutoryRoom"
+  >,
 ): ProfitAppropriationClaims {
+  const statutoryReserve = hundredths(result.statutoryReserve);
   return {
     lossRecovered: hundredths(result.lossRecovered) !== 0n,
     unrecoveredLoss: hundredths(result.availableToInvestors) < 0n,
+    statutoryReachesCap:
+      !result.statutoryCapped &&
+      statutoryReserve > 0n &&
+      statutoryReserve === hundredths(result.statutoryRoom),
   };
 }
 

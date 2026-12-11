@@ -10,6 +10,7 @@ import {
 } from "@erp/core/contracts/inventory-costing";
 import { inventoryCostingClaimsInstruction } from "../../src/application/ai-interpret-scopes/inventory-costing.ts";
 import { fa8Contrasts, fa8InventoryCosting as fa8, fa8OverIssue } from "@erp/core/textbook";
+import { constantPrice, noIssue } from "../../../infra/test/support/audit-10-counterexamples.ts";
 
 type Ratio = { readonly n: bigint; readonly d: bigint };
 /** Equal as numbers, whatever the fractions' terms. */
@@ -167,10 +168,12 @@ describe("FA-8 claims (AUDIT-03, D1145)", () => {
     expect(claimsOf(calculateInventoryCosting(fa8.inputs))).toEqual({
       pageRanks: { fifo: "lowest", weightedAverage: "highest" },
       fifoPosition: "uniqueLowest",
+      noneIssued: false,
     });
     expect(claimsOf(calculateInventoryCosting(fa8Contrasts.fallingPrices.inputs))).toEqual({
       pageRanks: { fifo: "highest", weightedAverage: "lowest" },
       fifoPosition: "uniqueHighest",
+      noneIssued: false,
     });
   });
 
@@ -184,12 +187,13 @@ describe("FA-8 claims (AUDIT-03, D1145)", () => {
     expect(claimsOf(result)).toEqual({
       pageRanks: { fifo: "lowest", weightedAverage: "lowest", movingAverage: "highest" },
       fifoPosition: "neither",
+      noneIssued: false,
     });
   });
 
   it("marks nothing when the three costs are equal", () => {
     const equal = claimsOf(withMovements([purchase("10"), issue("4")]));
-    expect(equal).toEqual({ pageRanks: {}, fifoPosition: "neither" });
+    expect(equal).toEqual({ pageRanks: {}, fifoPosition: "neither", noneIssued: false });
   });
 
   it("lists the page's lowest and highest in the instruction, or that they are equal", () => {
@@ -199,6 +203,38 @@ describe("FA-8 claims (AUDIT-03, D1145)", () => {
     const equal = claimsOf(withMovements([purchase("10"), issue("4")]));
     expect(inventoryCostingClaimsInstruction(equal)).toContain(
       "call none of them the lowest or the highest",
+    );
+  });
+});
+
+// AUDIT-10 (D1159, FA8-1): `noneIssued` from the integer string `issuedQuantity`, and the claim
+// it gives the instruction.
+describe("FA-8 noneIssued (AUDIT-10)", () => {
+  const claimsOf = (inputs: Parameters<typeof calculateInventoryCosting>[0]) => {
+    const result = calculateInventoryCosting(inputs);
+    if (result.status === "invalid") throw new Error("the inputs are valid");
+    return inventoryCostingClaims(result);
+  };
+  const noneIssuedClaim =
+    "No units are issued this month, so the three costs of goods sold are all 0.00; call none of them the lowest or the highest.";
+  const equalClaim =
+    "The three costs of goods sold are equal; call none of them the lowest or the highest.";
+
+  it("is true only when no unit is issued", () => {
+    expect(claimsOf(noIssue)).toEqual({ pageRanks: {}, fifoPosition: "neither", noneIssued: true });
+    expect(claimsOf(constantPrice).noneIssued).toBe(false);
+  });
+
+  it("says why the costs are equal when nothing is issued, and nothing more otherwise", () => {
+    expect(inventoryCostingClaimsInstruction(claimsOf(noIssue))).toBe(
+      `Claims allowed for this result: ${noneIssuedClaim}`,
+    );
+    expect(inventoryCostingClaimsInstruction(claimsOf(constantPrice))).toBe(
+      `Claims allowed for this result: ${equalClaim}`,
+    );
+    const ranked = inventoryCostingClaimsInstruction(claimsOf(fa8.inputs));
+    expect(ranked).toBe(
+      "Claims allowed for this result: The lowest cost of goods sold is fifo; the highest is weightedAverage.",
     );
   });
 });
