@@ -61,6 +61,7 @@ export const flexibleBudgetEn = {
   "flexibleBudget.verdict.favourable": "Favourable",
   "flexibleBudget.verdict.unfavourable": "Unfavourable",
   "flexibleBudget.verdict.even": "Even",
+  "flexibleBudget.roundingNote": " (judged before rounding)",
   "flexibleBudget.explain": "Ask AI to interpret these variances",
 };
 
@@ -121,6 +122,7 @@ export const flexibleBudgetZh = {
   "flexibleBudget.verdict.favourable": "有利",
   "flexibleBudget.verdict.unfavourable": "不利",
   "flexibleBudget.verdict.even": "持平",
+  "flexibleBudget.roundingNote": "（按未舍入差异判定）",
   "flexibleBudget.explain": "让 AI 解读这些差异",
 } as const satisfies Record<keyof typeof flexibleBudgetEn, string>;
 

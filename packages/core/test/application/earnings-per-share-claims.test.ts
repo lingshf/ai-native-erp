@@ -88,7 +88,10 @@ describe("FA-23 claim gate", () => {
 const epsOutcomeInputs = {
   // Interest 8,000,000.00 untaxed over 2,000,000 shares is 4.00 each; after O1 (0.98290…),
   // 19.5M ÷ 13.7M = 1.42335… rises.
-  rises: { ...fa23.inputs, convertibles: [{ interest: "8000000.00", taxRate: "0", shares: "2000000" }] },
+  rises: {
+    ...fa23.inputs,
+    convertibles: [{ interest: "8000000.00", taxRate: "0", shares: "2000000" }],
+  },
   // 1.1M ÷ 1.1M = 1.00, exactly basic.
   unchanged: cases.equalIsNotDecrease.inputs,
   // Profit 0.00: O1 adds 50,000 shares for nothing; 0 ÷ 1.05M = 0, exactly basic.

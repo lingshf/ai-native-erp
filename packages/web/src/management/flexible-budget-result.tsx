@@ -13,6 +13,7 @@ function VarianceCell({ variance, language, t }: { variance: FlexibleBudgetVaria
   return (
     <td className={`num flexible-budget-${variance.verdict}`}>
       {decimalText(variance.amount, language)} {t(`flexibleBudget.verdict.${variance.verdict}`)}
+      {variance.roundingNote && t("flexibleBudget.roundingNote")}
     </td>
   );
 }

@@ -3,11 +3,17 @@ import type { DemoLanguage } from "./demo-ai-scripts.ts";
 import { demoAmount } from "./demo-ai-variance.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
-type Verdict = FlexibleBudgetFigures["overhead"]["total"]["verdict"];
+type Variance = FlexibleBudgetFigures["overhead"]["total"];
+type Verdict = Variance["verdict"];
 
 const verdicts: Record<DemoLanguage, Record<Verdict, string>> = {
   zh: { favourable: "有利", unfavourable: "不利", even: "持平" },
   en: { favourable: "favourable", unfavourable: "unfavourable", even: "even" },
+};
+/** D1157: up to seven verdicts may carry the note, so each gets a mark and the note is said once. */
+const roundingFootnote: Record<DemoLanguage, string> = {
+  zh: "（*按未舍入差异判定）",
+  en: " (*judged before rounding)",
 };
 const overheadNames: Record<DemoLanguage, Record<string, string>> = {
   zh: {
@@ -26,8 +32,8 @@ const overheadNames: Record<DemoLanguage, Record<string, string>> = {
 
 function figuresSentence(language: DemoLanguage, { rows, overhead }: FlexibleBudgetFigures) {
   const profit = rows.find(({ key }) => key === "operatingProfit");
-  const said = ({ amount, verdict }: { amount: string; verdict: Verdict }) => {
-    const word = verdicts[language][verdict];
+  const said = ({ amount, verdict, roundingNote }: Variance) => {
+    const word = `${verdicts[language][verdict]}${roundingNote ? "*" : ""}`;
     return language === "zh"
       ? `${demoAmount(amount)}（${word}）`
       : `${demoAmount(amount)} (${word})`;
@@ -35,9 +41,18 @@ function figuresSentence(language: DemoLanguage, { rows, overhead }: FlexibleBud
   const parts = overhead.variances.map(
     (variance) => `${overheadNames[language][variance.kind]} ${said(variance)}`,
   );
+  const shown = [
+    profit?.flexibleVariance,
+    profit?.volumeVariance,
+    overhead.total,
+    ...overhead.variances,
+  ];
+  const footnote = shown.some((variance) => variance?.roundingNote)
+    ? roundingFootnote[language]
+    : "";
   if (language === "zh")
-    return `${profit ? `营业利润的弹性预算差异 ${said(profit.flexibleVariance)}，销量差异 ${said(profit.volumeVariance)}；` : ""}制造费用总差异 ${said(overhead.total)}，其中${parts.join("，")}。`;
-  return `${profit ? `Operating profit: flexible budget variance ${said(profit.flexibleVariance)}, sales volume variance ${said(profit.volumeVariance)}. ` : ""}Total overhead variance ${said(overhead.total)}: ${parts.join(", ")}. `;
+    return `${profit ? `营业利润的弹性预算差异 ${said(profit.flexibleVariance)}，销量差异 ${said(profit.volumeVariance)}；` : ""}制造费用总差异 ${said(overhead.total)}，其中${parts.join("，")}${footnote}。`;
+  return `${profit ? `Operating profit: flexible budget variance ${said(profit.flexibleVariance)}, sales volume variance ${said(profit.volumeVariance)}. ` : ""}Total overhead variance ${said(overhead.total)}: ${parts.join(", ")}${footnote}. `;
 }
 
 /**

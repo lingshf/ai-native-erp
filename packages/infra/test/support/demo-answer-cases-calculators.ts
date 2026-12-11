@@ -7,6 +7,7 @@ import {
   calculateCvp,
   calculateDeferredTax,
   calculateFlexibleBudget,
+  type FlexibleBudgetInputs,
   calculateInvestmentCenter,
   calculateInventoryCosting,
   calculateInventoryWriteDown,
@@ -107,6 +108,34 @@ export function calculatorCases(
   });
 }
 
+/** D1157: an upper bound — MA-5 widened, with every rounding note appended to its verdicts. */
+function flexibleBudgetEveryNote(): AnswerCase {
+  const accepts = (inputs: unknown) =>
+    calculateFlexibleBudget(inputs as FlexibleBudgetInputs).status !== "invalid";
+  const inputs = widest(ma5FlexibleBudget.inputs, accepts) as FlexibleBudgetInputs;
+  const result = calculateFlexibleBudget(inputs);
+  if (result.status !== "result") throw new Error("MA-5 widened must calculate");
+  const noted = <T extends object>(variance: T) => ({ ...variance, roundingNote: true });
+  const { rows, overhead } = result;
+  const everyNote = {
+    ...result,
+    rows: rows.map((row) => ({
+      ...row,
+      flexibleVariance: noted(row.flexibleVariance),
+      volumeVariance: noted(row.volumeVariance),
+    })),
+    overhead: {
+      ...overhead,
+      total: noted(overhead.total),
+      variances: overhead.variances.map(noted),
+    },
+  };
+  return {
+    name: "MA-5 widest, every note",
+    context: context("flexibleBudget", inputs, everyNote),
+  };
+}
+
 /** The variance context as `readVarianceContext` builds it, at the largest company scale (4). */
 function varianceContext(inputs: StandardCostInputs): AiInterpretContext {
   const scale = 4;
@@ -135,10 +164,8 @@ function varianceCases(): AnswerCase[] {
   };
   const inputs = ma2StandardCost.inputs;
   const wide = varianceContext(widest(inputs, accepts));
-  const notedVariances = (wide.variances as readonly object[]).map((item) => ({
-    ...item,
-    roundingNote: true,
-  }));
+  if (!("variances" in wide)) throw new Error("the variance context lists its variances");
+  const notedVariances = wide.variances.map((item) => ({ ...item, roundingNote: true }));
   return [
     { name: "MA-2", context: varianceContext(inputs) },
     { name: "MA-2 rounding", context: varianceContext(ma2Rounding.inputs) },
@@ -260,6 +287,7 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
   ...calculatorCases("flexibleBudget", calculateFlexibleBudget, [
     ["MA-5", ma5FlexibleBudget.inputs],
   ]),
+  flexibleBudgetEveryNote(),
   ...calculatorCases("capitalBudget", calculateCapitalBudget, [
     ["MA-6", ma6CapitalBudgeting.inputs],
   ]),

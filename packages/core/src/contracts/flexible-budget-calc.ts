@@ -2,7 +2,8 @@ import type { FlexibleBudgetInputs } from "./flexible-budget.ts";
 
 // FAMA-12 (D903): MA-5's two tables, computed exactly. Inputs become BigInt millionths; each base
 // cell is one product rounded once, half away from zero, to cents. Totals, contribution, profit
-// and every variance are then sums of cents, so each identity of the tables holds exactly.
+// and every variance are then sums of cents, so each identity of the tables holds exactly. The
+// same cells are also made unrounded, and every verdict is judged on those (AUDIT-07, D1157).
 export const flexibleBudgetRowKeys = [
   "revenue",
   "materials",
@@ -23,7 +24,10 @@ export type OverheadVarianceKind = (typeof overheadVarianceKinds)[number];
 export type FlexibleBudgetVerdict = "favourable" | "unfavourable" | "even";
 export interface FlexibleBudgetVariance {
   readonly amount: string;
+  /** Judged on the unrounded difference (D1157). */
   readonly verdict: FlexibleBudgetVerdict;
+  /** True when the sign of `amount` differs from the verdict's (rounding moved it). */
+  readonly roundingNote: boolean;
 }
 export interface FlexibleBudgetRow {
   readonly key: FlexibleBudgetRowKey;
@@ -75,8 +79,26 @@ function roundedCents(numerator: bigint, denominator: bigint): bigint {
   return negative ? -units : units;
 }
 
-/** An entered amount (two places at most) as whole cents. */
-const cents = (amount: bigint) => amount / CENT_DIVISOR;
+/**
+ * How one product or entered amount becomes a cell. `shown` rounds each to cents (the tables);
+ * `exact` keeps it unrounded in a common unit fine enough for every divisor, so a verdict and the
+ * sign of a variance are decided on the true difference (AUDIT-07 MA5-1, D1157).
+ */
+interface Scale {
+  /** `numerator / denominator` cents. */
+  readonly product: (numerator: bigint, denominator: bigint) => bigint;
+  /** An entered amount in millionths (two places at most). */
+  readonly amount: (micros: bigint) => bigint;
+}
+const shown: Scale = { product: roundedCents, amount: (micros) => micros / CENT_DIVISOR };
+/** Every divisor used below divides `MICRO² × CENT_DIVISOR × budgetHours`. */
+function exactScale(budgetHours: bigint): Scale {
+  const unit = MICRO * MICRO * CENT_DIVISOR * budgetHours;
+  return {
+    product: (numerator, denominator) => (numerator * unit) / denominator,
+    amount: (micros) => micros * MICRO * MICRO * budgetHours,
+  };
+}
 
 function money(total: bigint): string {
   const sign = total < 0n ? "-" : "";
@@ -84,11 +106,21 @@ function money(total: bigint): string {
   return `${sign}${size / 100n}.${String(size % 100n).padStart(2, "0")}`;
 }
 
-/** Revenue, contribution and profit are better when larger; costs are better when smaller. */
-function variance(amount: bigint, betterWhenLarger: boolean): FlexibleBudgetVariance {
-  if (amount === 0n) return { amount: money(0n), verdict: "even" };
-  const favourable = amount > 0n === betterWhenLarger;
-  return { amount: money(amount), verdict: favourable ? "favourable" : "unfavourable" };
+const sign = (value: bigint) => (value > 0n ? 1 : value < 0n ? -1 : 0);
+
+/**
+ * Revenue, contribution and profit are better when larger; costs are better when smaller. The
+ * verdict follows `exact`; `roundingNote` marks a shown amount whose sign disagrees with it.
+ */
+function variance(
+  amount: bigint,
+  exact: bigint,
+  betterWhenLarger: boolean,
+): FlexibleBudgetVariance {
+  const roundingNote = sign(amount) !== sign(exact);
+  if (exact === 0n) return { amount: money(amount), verdict: "even", roundingNote };
+  const verdict = exact > 0n === betterWhenLarger ? "favourable" : "unfavourable";
+  return { amount: money(amount), verdict, roundingNote };
 }
 
 interface Cells {
@@ -102,15 +134,19 @@ const incomeRows: ReadonlySet<FlexibleBudgetRowKey> = new Set([
   "operatingProfit",
 ]);
 
-function row(key: FlexibleBudgetRowKey, cells: Cells): FlexibleBudgetRow {
+function row(key: FlexibleBudgetRowKey, cells: Cells, exact: Cells): FlexibleBudgetRow {
   const larger = incomeRows.has(key);
   return {
     key,
     actual: money(cells.actual),
     flexible: money(cells.flexible),
     static: money(cells.static),
-    flexibleVariance: variance(cells.actual - cells.flexible, larger),
-    volumeVariance: variance(cells.flexible - cells.static, larger),
+    flexibleVariance: variance(
+      cells.actual - cells.flexible,
+      exact.actual - exact.flexible,
+      larger,
+    ),
+    volumeVariance: variance(cells.flexible - cells.static, exact.flexible - exact.static, larger),
   };
 }
 
@@ -121,27 +157,28 @@ const combine = (a: Cells, b: Cells, sign: 1n | -1n): Cells => ({
 });
 
 type Micros = Readonly<Record<keyof FlexibleBudgetInputs, bigint>>;
+type BudgetCells = Readonly<Record<FlexibleBudgetRowKey, Cells>>;
 
-/** Table 1: actual, flexible and static budgets with the flexible and volume variances. */
-function budgetCells(m: Micros) {
+/** Table 1: actual, flexible and static budgets, each cell made by `scale`. */
+function budgetCells(m: Micros, { product, amount }: Scale): BudgetCells {
   const perUnit = (actual: bigint, standard: bigint): Cells => ({
     actual,
-    flexible: roundedCents(m.actualUnits * standard, MICRO * CENT_DIVISOR),
-    static: roundedCents(m.budgetUnits * standard, MICRO * CENT_DIVISOR),
+    flexible: product(m.actualUnits * standard, MICRO * CENT_DIVISOR),
+    static: product(m.budgetUnits * standard, MICRO * CENT_DIVISOR),
   });
   const hourly = m.standardHoursPerUnit * m.variableOverheadRate;
-  const actualRevenue = roundedCents(m.actualUnits * m.actualPrice, MICRO * CENT_DIVISOR);
+  const actualRevenue = product(m.actualUnits * m.actualPrice, MICRO * CENT_DIVISOR);
   const revenue = perUnit(actualRevenue, m.standardPrice);
-  const materials = perUnit(cents(m.actualMaterial), m.standardMaterialPerUnit);
-  const labor = perUnit(cents(m.actualLabor), m.standardLaborPerUnit);
+  const materials = perUnit(amount(m.actualMaterial), m.standardMaterialPerUnit);
+  const labor = perUnit(amount(m.actualLabor), m.standardLaborPerUnit);
   const variableOverhead: Cells = {
-    actual: cents(m.actualVariableOverhead),
-    flexible: roundedCents(m.actualUnits * hourly, MICRO * MICRO * CENT_DIVISOR),
-    static: roundedCents(m.budgetUnits * hourly, MICRO * MICRO * CENT_DIVISOR),
+    actual: amount(m.actualVariableOverhead),
+    flexible: product(m.actualUnits * hourly, MICRO * MICRO * CENT_DIVISOR),
+    static: product(m.budgetUnits * hourly, MICRO * MICRO * CENT_DIVISOR),
   };
-  const fixed = cents(m.fixedOverheadBudget);
+  const fixed = amount(m.fixedOverheadBudget);
   const fixedOverhead: Cells = {
-    actual: cents(m.actualFixedOverhead),
+    actual: amount(m.actualFixedOverhead),
     flexible: fixed,
     static: fixed,
   };
@@ -152,39 +189,70 @@ function budgetCells(m: Micros) {
   return { ...cells, contribution, fixedOverhead, operatingProfit };
 }
 
-/** Table 2: the four overhead variances from standard hours allowed (SH) and budget hours (BH). */
-function overheadFigures(m: Micros, appliedVariable: bigint): FlexibleBudgetOverhead {
-  const standardHours = m.actualUnits * m.standardHoursPerUnit;
-  const budgetHours = m.budgetUnits * m.standardHoursPerUnit;
-  const actualVariable = cents(m.actualVariableOverhead);
-  const actualFixed = cents(m.actualFixedOverhead);
-  const fixedBudget = cents(m.fixedOverheadBudget);
+const standardHoursOf = (m: Micros) => m.actualUnits * m.standardHoursPerUnit;
+const budgetHoursOf = (m: Micros) => m.budgetUnits * m.standardHoursPerUnit;
+
+interface OverheadAmounts {
+  readonly appliedFixed: bigint;
+  readonly applied: bigint;
+  readonly actual: bigint;
+  readonly variances: Readonly<Record<OverheadVarianceKind, bigint>>;
+}
+
+/**
+ * Table 2 from standard hours allowed (SH) and budget hours (BH), made by `scale`. Spending is the
+ * rest after efficiency, so with `exact` it is AVOH − AH × VOR.
+ */
+function overheadAmounts(
+  m: Micros,
+  { product, amount }: Scale,
+  appliedVariable: bigint,
+): OverheadAmounts {
+  const standardHours = standardHoursOf(m);
+  const actualVariable = amount(m.actualVariableOverhead);
+  const actualFixed = amount(m.actualFixedOverhead);
+  const fixedBudget = amount(m.fixedOverheadBudget);
   const hourGap = m.actualHours * MICRO - standardHours;
-  const efficiency = roundedCents(hourGap * m.variableOverheadRate, MICRO * MICRO * CENT_DIVISOR);
-  const appliedFixed = roundedCents(
+  const efficiency = product(hourGap * m.variableOverheadRate, MICRO * MICRO * CENT_DIVISOR);
+  const appliedFixed = product(
     standardHours * m.fixedOverheadBudget,
-    budgetHours * CENT_DIVISOR,
+    budgetHoursOf(m) * CENT_DIVISOR,
   );
-  const amounts: Record<OverheadVarianceKind, bigint> = {
-    variableSpending: actualVariable - appliedVariable - efficiency,
-    variableEfficiency: efficiency,
-    fixedSpending: actualFixed - fixedBudget,
-    fixedVolume: fixedBudget - appliedFixed,
-  };
-  const applied = appliedVariable + appliedFixed;
-  const actual = actualVariable + actualFixed;
   return {
-    standardHours: money(roundedCents(standardHours, MICRO * CENT_DIVISOR)),
-    budgetHours: money(roundedCents(budgetHours, MICRO * CENT_DIVISOR)),
+    appliedFixed,
+    applied: appliedVariable + appliedFixed,
+    actual: actualVariable + actualFixed,
+    variances: {
+      variableSpending: actualVariable - appliedVariable - efficiency,
+      variableEfficiency: efficiency,
+      fixedSpending: actualFixed - fixedBudget,
+      fixedVolume: fixedBudget - appliedFixed,
+    },
+  };
+}
+
+/** Table 2 as shown, each variance judged on its `exact` counterpart. */
+function overheadFigures(
+  m: Micros,
+  appliedVariable: bigint,
+  shownAmounts: OverheadAmounts,
+  exact: OverheadAmounts,
+): FlexibleBudgetOverhead {
+  const { appliedFixed, applied, actual } = shownAmounts;
+  const judged = (kind: OverheadVarianceKind) =>
+    variance(shownAmounts.variances[kind], exact.variances[kind], false);
+  return {
+    standardHours: money(roundedCents(standardHoursOf(m), MICRO * CENT_DIVISOR)),
+    budgetHours: money(roundedCents(budgetHoursOf(m), MICRO * CENT_DIVISOR)),
     fixedRate: money(
-      roundedCents(m.fixedOverheadBudget * MICRO * MICRO, budgetHours * CENT_DIVISOR),
+      roundedCents(m.fixedOverheadBudget * MICRO * MICRO, budgetHoursOf(m) * CENT_DIVISOR),
     ),
     appliedVariable: money(appliedVariable),
     appliedFixed: money(appliedFixed),
     applied: money(applied),
     actual: money(actual),
-    total: variance(actual - applied, false),
-    variances: overheadVarianceKinds.map((kind) => ({ kind, ...variance(amounts[kind], false) })),
+    total: variance(actual - applied, exact.actual - exact.applied, false),
+    variances: overheadVarianceKinds.map((kind) => ({ kind, ...judged(kind) })),
   };
 }
 
@@ -193,10 +261,18 @@ export function flexibleBudgetFigures(inputs: FlexibleBudgetInputs): FlexibleBud
   const m = Object.fromEntries(
     Object.entries(inputs).map(([key, value]) => [key, micros(value)]),
   ) as unknown as Micros;
-  const cells = budgetCells(m);
+  const unrounded = exactScale(budgetHoursOf(m));
+  const cells = budgetCells(m, shown);
+  const exact = budgetCells(m, unrounded);
+  const appliedVariable = cells.variableOverhead.flexible;
   return {
     status: "result",
-    rows: flexibleBudgetRowKeys.map((key) => row(key, cells[key])),
-    overhead: overheadFigures(m, cells.variableOverhead.flexible),
+    rows: flexibleBudgetRowKeys.map((key) => row(key, cells[key], exact[key])),
+    overhead: overheadFigures(
+      m,
+      appliedVariable,
+      overheadAmounts(m, shown, appliedVariable),
+      overheadAmounts(m, unrounded, exact.variableOverhead.flexible),
+    ),
   };
 }

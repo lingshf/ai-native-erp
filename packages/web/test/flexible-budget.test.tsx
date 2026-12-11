@@ -102,6 +102,34 @@ describe("flexible budget page (FAMA-12)", () => {
     expect(sent.month).toMatch(/^\d{4}-\d{2}$/u);
   });
 
+  const halfCent: readonly [FlexibleBudgetInputKey, string][] = [
+    ["budgetUnits", "1"],
+    ["actualUnits", "1"],
+    ["standardHoursPerUnit", "1"],
+    ["variableOverheadRate", "0.005"],
+    ["actualHours", "2"],
+    ["actualVariableOverhead", "0.01"],
+  ];
+  it.each([
+    ["zh", zh, "变动制造费用耗费差异−0.01 持平（按未舍入差异判定）"],
+    ["en", en, "Variable overhead spending−0.01 Even (judged before rounding)"],
+  ] as const)(
+    "%s: says a verdict was judged before rounding (D1157)",
+    async (language, t, text) => {
+      serve();
+      prefer(language, false);
+      render(<App />);
+      await budgetTable(t);
+      for (const [key, value] of halfCent) fireEvent.change(field(t, key), { target: { value } });
+      const overhead = screen.getByRole("table", { name: t["flexibleBudget.overheadTable"] });
+      const name = t["flexibleBudget.kind.variableSpending"];
+      expect(rowText(overhead, name)).toBe(text);
+      expect(rowText(overhead, t["flexibleBudget.kind.variableEfficiency"])).not.toContain(
+        t["flexibleBudget.roundingNote"],
+      );
+    },
+  );
+
   const boundaries: readonly [FlexibleBudgetInputKey, string, string, string][] = [
     ["actualMaterial", "30450.25", "30450.255", zh["flexibleBudget.issue.amount"]],
     ["actualHours", "520.123456", "520.1234567", zh["flexibleBudget.issue.quantity"]],
