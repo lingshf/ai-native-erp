@@ -1,4 +1,5 @@
 import type { ExpectedCreditLossContext } from "@erp/core/application";
+import { expectedCreditLossAnswerClaims } from "@erp/core/contracts/expected-credit-loss";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -47,10 +48,18 @@ function basisSentence(language: DemoLanguage, row: Row, firstOnCost: boolean) {
     : `The stage returns to ${stage} at the end of period ${period}, yet period ${period} still earns interest on amortised cost ${basis}: ${income}; the gross amount applies again only from the next period. `;
 }
 
-/** The unwinding and this period's charge or reversal take the allowance to the expected loss. */
+/**
+ * The unwinding and this period's charge or reversal take the allowance to the expected loss; with
+ * no impairment (`expectedCreditLossAnswerClaims`, FA18-3) the unwinding alone covers the increase.
+ */
 function allowanceSentence(language: DemoLanguage, row: Row, opening: string) {
   const { allowanceUnwinding: unwinding, impairment, expectedLoss } = row;
-  const reversal = negative(impairment);
+  const claim = expectedCreditLossAnswerClaims(row).impairment;
+  if (claim === "none")
+    return language === "zh"
+      ? `少确认的 ${unwinding} 元计入损失准备，正好补足预期信用损失的增加，本期不计提也不转回，准备 ${opening} + ${unwinding} = ${expectedLoss} 元。`
+      : `The ${unwinding} not recognised goes to the allowance and exactly covers the increase, so this period neither charges nor reverses: ${opening} + ${unwinding} = ${expectedLoss}. `;
+  const reversal = claim === "reversal";
   const sum = `${opening} + ${unwinding} ${reversal ? "−" : "+"} ${unsigned(impairment)} = ${expectedLoss}`;
   const kept = expectedLoss === opening;
   if (language === "zh")

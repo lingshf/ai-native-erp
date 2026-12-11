@@ -1,4 +1,5 @@
 import type { DebtInvestmentContext } from "@erp/core/application";
+import { debtInvestmentAnswerClaims, hundredths } from "@erp/core/contracts/debt-investment";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -7,34 +8,54 @@ type Figures = Extract<Result, { status: "ok" }>;
 type Refusal = Extract<Result, { status: "invalid" }>;
 type Inputs = DebtInvestmentContext["inputs"];
 
-/** Why the initial amount includes the transaction costs, and premium or discount. */
+/**
+ * Why the initial amount includes the transaction costs, and premium or discount. At par the next
+ * sentence (FA15-2) says there is no adjustment, so this one does not repeat it.
+ */
 function amountSentence(language: DemoLanguage, inputs: Inputs, figures: Figures) {
   const { initialAmount, interestAdjustment } = figures;
   const zh = language === "zh";
   const kind = interestAdjustment.startsWith("-") ? "discount" : "premium";
   const atPar = Number(interestAdjustment) === 0;
   if (zh)
-    return `初始入账金额是价款 ${inputs.price} 元加交易费用 ${inputs.transactionCosts} 元，为 ${initialAmount} 元——交易费用计入投资成本。${atPar ? "入账金额等于面值，没有利息调整。" : `与面值 ${inputs.faceValue} 元之差 ${interestAdjustment} 元记入利息调整（${kind === "discount" ? "折价" : "溢价"}）。`}`;
-  return `Initial amount: price ${inputs.price} plus costs ${inputs.transactionCosts} = ${initialAmount}; transaction costs are part of the investment's cost. ${atPar ? "It equals face value: no interest adjustment. " : `Less face value ${inputs.faceValue}, ${interestAdjustment} is the interest adjustment (a ${kind}). `}`;
+    return `初始入账金额是价款 ${inputs.price} 元加交易费用 ${inputs.transactionCosts} 元，为 ${initialAmount} 元——交易费用计入投资成本。${atPar ? "" : `与面值 ${inputs.faceValue} 元之差 ${interestAdjustment} 元记入利息调整（${kind === "discount" ? "折价" : "溢价"}）。`}`;
+  return `Initial amount: price ${inputs.price} plus costs ${inputs.transactionCosts} = ${initialAmount}; transaction costs are part of the investment's cost. ${atPar ? "" : `Less face value ${inputs.faceValue}, ${interestAdjustment} is the interest adjustment (a ${kind}). `}`;
 }
 
-/** Why the effective rate sits above, below or at the coupon rate. */
+/**
+ * Where the initial amount sits against face value (FA15-2), by the sign of `interestAdjustment`.
+ * The effective and coupon rates are quoted but never compared: coupons round to the cent first.
+ */
 function rateSentence(language: DemoLanguage, inputs: Inputs, figures: Figures) {
   const { effectiveRatePercent: rate, interestAdjustment } = figures;
   const coupon = inputs.couponRatePercent;
+  const adjustment = hundredths(interestAdjustment);
+  if (language === "zh") {
+    const howRate = `实际利率 ${rate} % 由入账金额与各期现金流（票面利息舍入到分）求得，票面利率为 ${coupon} %`;
+    if (adjustment === 0n) return `入账金额等于面值，没有利息调整。${howRate}。`;
+    const side = adjustment < 0n ? "低于面值（折价）" : "高于面值（溢价）";
+    return `入账金额${side}。${howRate}；各期利息收入与票面利息之差合计正好摊完利息调整。`;
+  }
+  const howRate = `The effective rate ${rate} % comes from the initial amount and cash flows, coupons rounded to the cent; coupon rate ${coupon} %.`;
+  if (adjustment === 0n)
+    return `The initial amount equals face value: there is no adjustment. ${howRate} `;
+  // The amount sentence already names the discount or premium against face value.
+  return `${howRate} Income less coupon amortises it in full. `;
+}
+
+/** Why no coupon entry exists, by `debtInvestmentAnswerClaims` (FA15-3); empty when a coupon is paid. */
+function noCouponClause(language: DemoLanguage, inputs: Inputs, figures: Figures) {
+  const { coupon } = debtInvestmentAnswerClaims(inputs, figures);
   const zh = language === "zh";
-  const sign = Math.sign(Number(interestAdjustment));
-  if (sign < 0)
+  if (coupon === "zeroRate")
     return zh
-      ? `折价购入，实际利率 ${rate} % 高于票面利率 ${coupon} %：每期利息收入高于票面利息，差额逐期摊销利息调整。`
-      : `Bought at a discount, the effective rate ${rate} % is above the coupon rate ${coupon} %: income exceeds the coupon and the excess amortises the adjustment. `;
-  if (sign > 0)
+      ? "零息债券每期没有票面利息，利息收入全部计入摊余成本，所以没有收取利息的分录。"
+      : " With no coupon, income adds to amortised cost: there is no cash-collection entry.";
+  if (coupon === "roundsToZero")
     return zh
-      ? `溢价购入，实际利率 ${rate} % 低于票面利率 ${coupon} %：每期利息收入低于票面利息，差额逐期冲减利息调整。`
-      : `Bought at a premium, the effective rate ${rate} % is below the coupon rate ${coupon} %: each period's interest income falls short of the coupon, reducing the adjustment. `;
-  return zh
-    ? `按面值购入，实际利率 ${rate} % 等于票面利率，利息收入就是票面利息。`
-    : `Bought at par, the effective rate ${rate} % equals the coupon rate. `;
+      ? `票面利率 ${inputs.couponRatePercent} % 不为 0，但每期票面利息舍入到分为 0.00，所以没有收取利息的分录。`
+      : ` The coupon rate ${inputs.couponRatePercent} % is not 0, but each coupon rounds to 0.00, so there is no cash-collection entry.`;
+  return "";
 }
 
 /** The schedule's first and last rows, the total, and that it ends at the face value. */
@@ -42,10 +63,10 @@ function scheduleSentence(language: DemoLanguage, inputs: Inputs, figures: Figur
   const [first] = figures.scheduleExcerpt;
   const last = figures.scheduleExcerpt.at(-1);
   if (!first || !last) return "";
-  const noCoupon = Number(figures.couponCash) === 0;
+  const clause = noCouponClause(language, inputs, figures);
   if (language === "zh")
-    return `第 1 期利息收入 ${first.interestIncome} 元，第 ${last.period} 期 ${last.interestIncome} 元；到期摊余成本为 ${last.closing} 元，等于面值；合计利息收入 ${figures.totalInterestIncome} 元。${noCoupon ? "零息债券每期没有票面利息，利息收入全部计入摊余成本，所以没有收取利息的分录。" : ""}`;
-  return `Interest income: period 1 ${first.interestIncome}, period ${last.period} ${last.interestIncome}; amortised cost ends at face value ${last.closing}; total ${figures.totalInterestIncome}.${noCoupon ? " With no coupon, income adds to amortised cost: there is no cash-collection entry." : ""}`;
+    return `第 1 期利息收入 ${first.interestIncome} 元，第 ${last.period} 期 ${last.interestIncome} 元；到期摊余成本为 ${last.closing} 元，等于面值；合计利息收入 ${figures.totalInterestIncome} 元。${clause}`;
+  return `Interest income: period 1 ${first.interestIncome}, period ${last.period} ${last.interestIncome}; amortised cost ends at face value ${last.closing}; total ${figures.totalInterestIncome}.${clause}`;
 }
 
 /** Cases 6 and 7: why no effective rate exists; no schedule figure is quoted. */

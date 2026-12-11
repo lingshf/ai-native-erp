@@ -68,6 +68,25 @@ describe("demoBondPayable", () => {
     expect(answer("en")).toContain("the remaining interest adjustment 8169.74 is credited");
   });
 
+  // AUDIT-06 (D1154) FA19-3: period 1 amortises an adjustment only when there is one at issue.
+  it("coupon at market: period 1 has no adjustment to amortise", () => {
+    const { inputs } = cases.couponAtMarket;
+    const zh = answer("zh", inputs);
+    expect(zh).toMatch(/票面利息 \S+ 元；没有利息调整，不需摊销。/u);
+    expect(zh).not.toContain("摊销利息调整");
+    const en = answer("en", inputs);
+    expect(en).toMatch(/coupon \S+; there is no interest adjustment to amortise\./u);
+    expect(en).not.toContain("amortises the adjustment");
+  });
+
+  it.each([
+    ["sample (debit)", fa19.inputs],
+    ["premium (credit)", cases.premium.inputs],
+  ] as const)("%s: period 1's difference still amortises the adjustment", (_, inputs) => {
+    expect(answer("zh", inputs)).toMatch(/，差额 \S+ 元摊销利息调整。/u);
+    expect(answer("en", inputs)).toMatch(/the \S+ difference amortises the adjustment/u);
+  });
+
   it("case 5: no equity component, an ordinary bond mirroring FA-15", () => {
     const { inputs } = fa19Refusals.noEquity;
     expect(answer("zh", inputs)).toContain(

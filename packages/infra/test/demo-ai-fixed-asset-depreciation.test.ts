@@ -46,6 +46,41 @@ describe("demoFixedAssetDepreciation", () => {
     expect(answer("en", cases.capped.inputs)).toContain("Year 3 reaches the cap");
   });
 
+  // AUDIT-06 (D1154) FA20-3: after the cap nothing is left for the last two years to share.
+  it("capped: no remaining years share anything after the cap", () => {
+    expect(answer("zh", cases.capped.inputs)).not.toContain("剩余至多两年平均摊销");
+    expect(answer("en", cases.capped.inputs)).not.toContain("the remaining at most two years");
+  });
+
+  // FA20-1: with a life of 1 or 2 years no year is charged at 2 / life.
+  it.each([
+    ["oneYear", cases.oneYear.inputs],
+    ["twoYears", cases.twoYears.inputs],
+  ] as const)("%s: double declining charges no year at 2 / life", (_, inputs) => {
+    const zh = answer("zh", inputs);
+    expect(zh).toContain(
+      "选中双倍余额递减法：年限不超过 2 年，没有按期初账面净值 × 2 / 年限计提的年份，各年平均摊销原值减净残值。",
+    );
+    expect(zh).not.toContain("从第 1 年起");
+    const en = answer("en", inputs);
+    expect(en).toContain(
+      "Double declining is selected: with a life of 2 years or less no year is charged at 2 / life; the years share the cost less the residual value evenly.",
+    );
+    expect(en).not.toContain("From year 1");
+  });
+
+  // FA20-2: one year is not compared with anything; two equal years still are.
+  it("oneYear: one year is stated, not called equal to the others", () => {
+    const zh = answer("zh", cases.oneYear.inputs);
+    expect(zh).toContain("只有 1 年，折旧 4500.00 元。");
+    expect(zh).not.toContain("每年折旧相等");
+    const en = answer("en", cases.oneYear.inputs);
+    expect(en).toContain("There is one year, at 4500.00.");
+    expect(en).not.toContain("All 1 years");
+    expect(answer("zh", cases.twoYears.inputs)).toContain("2 年中每年折旧相等，均为 4500.00 元");
+    expect(answer("en", cases.twoYears.inputs)).toContain("All 2 years are equal at 4500.00.");
+  });
+
   it("cases 1, 7 and 8b claim nothing for every year", () => {
     for (const inputs of [cases.rounding.inputs, fa20Widest.inputs, cases.twoCents.inputs])
       for (const text of everyAnswer(inputs)) expect(text).not.toMatch(UNIVERSAL);

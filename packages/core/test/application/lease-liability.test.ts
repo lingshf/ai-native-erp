@@ -7,11 +7,22 @@ import {
   calculateLeaseLiability,
   type LeaseLiabilityFigures,
   type LeaseLiabilityInputs,
+  leaseLiabilityAnswerClaims,
   leaseLiabilityContextResult,
   leaseLiabilityExact,
   leaseUnpaidPeriods,
 } from "@erp/core/contracts/lease-liability";
 import { fa14Contrasts, fa14LeaseLiability as fa14, fa14Widest } from "@erp/core/textbook";
+import { leaseLiabilityInstructions } from "../../src/application/ai-interpret-scopes/lease-liability.ts";
+
+/** Two periods of 0.01 at 1.00 %, in arrears: both rows' interest rounds to 0.00. */
+const fa14FlatInterest: LeaseLiabilityInputs = {
+  payment: "0.01",
+  periods: "2",
+  ratePercent: "1.00",
+  timing: "end",
+  initialDirectCosts: "0.00",
+};
 
 /** Two-place decimal text as whole cents. */
 const cents = (text: string) => BigInt(text.replace(".", ""));
@@ -115,6 +126,25 @@ describe("FA-14 lease liability", () => {
     expect(leaseUnpaidPeriods({ periods: "5", timing: "start" })).toBe(4);
     expect(leaseUnpaidPeriods({ periods: "5", timing: "" })).toBeUndefined();
     expect(leaseUnpaidPeriods({ periods: "0", timing: "end" })).toBeUndefined();
+  });
+});
+
+describe("FA-14 answer claims (AUDIT-06, D1154)", () => {
+  const trendOf = (inputs: LeaseLiabilityInputs) =>
+    leaseLiabilityAnswerClaims(leaseLiabilityContextResult(ok(inputs))).interestTrend;
+
+  it("says interest falls only when the last row's interest is below the first's", () => {
+    expect(trendOf(fa14.inputs)).toBe("falls");
+    expect(trendOf(fa14Contrasts.onePeriodInArrears.inputs)).toBe("singleRow");
+    // Both rows' interest is 0.00 (AUDIT-04 inventory FA14-3).
+    expect(trendOf(fa14FlatInterest)).toBe("notFalling");
+  });
+
+  it("tells Copilot the excerpt has a single row when `scheduleRows` is 1", () => {
+    expect(leaseLiabilityInstructions).toContain(
+      "Otherwise walk through `scheduleExcerpt`: it holds row 1, row 2 and the last row of `scheduleRows`, without repeats, so it has a single row when `scheduleRows` is 1.",
+    );
+    expect(leaseLiabilityInstructions).not.toContain("rows 1, 2 and the last");
   });
 });
 

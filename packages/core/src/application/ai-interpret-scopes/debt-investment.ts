@@ -10,7 +10,7 @@ import type { AiInterpretRequest } from "./index.ts";
 /**
  * FAMA-33 `debtInvestment` (D1055): the only keys sent for this scope. The request's inputs as they
  * passed the strict schema and the result the server recomputes from them with the page's own
- * function: its schedule cut to rows 1, 2 and the last, or the whole-set refusal of four keys. No
+ * function: its schedule cut to row 1, row 2 and the last row, or the whole-set refusal of four keys. No
  * company name or code, account balance, voucher, ledger, sample id or the exact rate's numerator.
  */
 export interface DebtInvestmentContext {
@@ -63,7 +63,8 @@ export const debtInvestmentInstructions = [
   "a period) and quote no schedule figures. Otherwise quote `initialAmount` as price plus",
   "transaction costs, `interestAdjustment` as that amount minus the face value (negative is a",
   "discount, positive a premium), and `effectiveRatePercent` as the exact rate shown to four",
-  "places. Walk through `scheduleExcerpt` (rows 1, 2 and the last of `scheduleRows`): each closing",
+  "places. Walk through `scheduleExcerpt`: it holds row 1, row 2 and the last row of",
+  "`scheduleRows`, without repeats, so it has a single row when `scheduleRows` is 1. Each closing",
   "balance is the present value of the remaining cash flows rounded to the cent, interest income is",
   "closing minus opening plus coupon, so the last closing equals the face value with no balancing",
   "figure. Quote `totalInterestIncome` and the `entries` in order; when `couponCash` is 0.00 there",

@@ -10,7 +10,7 @@ import type { AiInterpretRequest } from "./index.ts";
 /**
  * FAMA-32 `leaseLiability` (D1047): the only keys sent for this scope. The request's inputs as
  * they passed the strict schema and the result the server recomputes from them with the page's own
- * function, its schedule cut to rows 1, 2 and the last; no company name or code, account balance,
+ * function, its schedule cut to row 1, row 2 and the last row; no company name or code, account balance,
  * voucher, ledger or sample id. A result sent by the page fails the schema.
  */
 export interface LeaseLiabilityContext {
@@ -59,7 +59,8 @@ export const leaseLiabilityInstructions = [
   "only. Quote `leaseLiability` as the present value of the payments not yet paid at the period",
   "rate, and `rightOfUseAsset` as that liability plus `paidAtCommencement` and the initial direct",
   "costs. When `scheduleRows` is 0 no payment is left unpaid: say so and do not discuss interest.",
-  "Otherwise walk through `scheduleExcerpt` (rows 1, 2 and the last of `scheduleRows`): each",
+  "Otherwise walk through `scheduleExcerpt`: it holds row 1, row 2 and the last row of",
+  "`scheduleRows`, without repeats, so it has a single row when `scheduleRows` is 1. Each",
   "closing balance is the present value of the remaining payments rounded to the cent, and each",
   "interest is closing minus opening plus payment, so the last row needs no balancing figure.",
   "Quote `totalInterest` and the `entries` in order. Never multiply or subtract shown values. Do",

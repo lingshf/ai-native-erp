@@ -6,6 +6,7 @@ import {
   calculateDebtInvestment,
   type DebtInvestmentFigures,
   type DebtInvestmentInputs,
+  debtInvestmentAnswerClaims,
   debtInvestmentContextResult,
   debtInvestmentExact,
   presentValue,
@@ -17,6 +18,7 @@ import {
   fa15Refusals,
   fa15Widest,
 } from "@erp/core/textbook";
+import { debtInvestmentInstructions } from "../../src/application/ai-interpret-scopes/debt-investment.ts";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
 const ok = (inputs: DebtInvestmentInputs): DebtInvestmentFigures => {
@@ -150,6 +152,26 @@ describe("FA-15 debt investment", () => {
     expect(one).toMatchObject({ scheduleExcerpt: fa15Contrasts.onePeriod.expected.schedule });
     const three = debtInvestmentContextResult(ok({ ...fa15.inputs, periods: "3" }));
     expect(three).toMatchObject({ scheduleExcerpt: [{ period: 1 }, { period: 2 }, { period: 3 }] });
+  });
+});
+
+describe("FA-15 answer claims (AUDIT-06, D1154)", () => {
+  const couponOf = (inputs: DebtInvestmentInputs) =>
+    debtInvestmentAnswerClaims(inputs, ok(inputs)).coupon;
+
+  it("calls a bond zero-coupon only when its rate is exactly 0, not when its coupon rounds to 0.00", () => {
+    expect(couponOf(fa15.inputs)).toBe("paid");
+    expect(couponOf(fa15Contrasts.zeroCoupon.inputs)).toBe("zeroRate");
+    expect(couponOf(fa15Contrasts.smallLong.inputs)).toBe("roundsToZero");
+  });
+
+  it("tells Copilot the excerpt has a single row when `scheduleRows` is 1", () => {
+    const one = debtInvestmentContextResult(ok({ ...fa15.inputs, periods: "1" }));
+    expect(one.status === "ok" && one.scheduleExcerpt).toHaveLength(1);
+    expect(debtInvestmentInstructions).toContain(
+      "Walk through `scheduleExcerpt`: it holds row 1, row 2 and the last row of `scheduleRows`, without repeats, so it has a single row when `scheduleRows` is 1.",
+    );
+    expect(debtInvestmentInstructions).not.toContain("rows 1, 2 and the last");
   });
 });
 

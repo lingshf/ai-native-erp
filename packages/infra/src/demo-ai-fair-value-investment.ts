@@ -1,4 +1,5 @@
 import type { FairValueInvestmentContext } from "@erp/core/application";
+import { fairValueInvestmentAnswerClaims } from "@erp/core/contracts/fair-value-investment";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -35,11 +36,20 @@ function fairValueSentence(language: DemoLanguage, { fairValueRows, fvtpl, fvoci
   return `Fair value ${fell ? "fell" : "changed"}: FVTPL books ${fvtpl.fairValueChangeTotal} in profit or loss, FVOCI equity ${fvoci.ociTotal} in OCI. `;
 }
 
-/** Dividends, the disposal and each column's profit or loss. */
-function totalSentence(language: DemoLanguage, { fvtpl, fvoci, profitOrLossDifference }: Result) {
+/**
+ * Dividends, the disposal and each column's profit or loss. With no dividends
+ * (`fairValueInvestmentAnswerClaims`, FA17-4) FVOCI's profit or loss has nothing in it.
+ */
+function totalSentence(language: DemoLanguage, result: Result) {
+  const { fvtpl, fvoci, profitOrLossDifference } = result;
+  const none = fairValueInvestmentAnswerClaims(result).dividends === "none";
   if (language === "zh")
-    return `现金股利 ${fvtpl.dividendIncome} 元两列都计入投资收益。交易性金融资产处置收益 ${fvtpl.disposalGain} 元计入投资收益，损益合计 ${fvtpl.profitOrLoss} 元；FVOCI 权益损益合计 ${fvoci.profitOrLoss} 元，只有股利；两列损益相差 ${profitOrLossDifference} 元。`;
-  return `Dividends of ${fvtpl.dividendIncome} are investment income in both columns. FVTPL's disposal gain ${fvtpl.disposalGain} is investment income, profit or loss ${fvtpl.profitOrLoss} in total; FVOCI equity's profit or loss is ${fvoci.profitOrLoss}, dividends only; the difference is ${profitOrLossDifference}. `;
+    return none
+      ? `本期没有现金股利。交易性金融资产处置收益 ${fvtpl.disposalGain} 元计入投资收益，损益合计 ${fvtpl.profitOrLoss} 元；FVOCI 权益没有计入损益的项目，损益合计 ${fvoci.profitOrLoss} 元；两列损益相差 ${profitOrLossDifference} 元。`
+      : `现金股利 ${fvtpl.dividendIncome} 元两列都计入投资收益。交易性金融资产处置收益 ${fvtpl.disposalGain} 元计入投资收益，损益合计 ${fvtpl.profitOrLoss} 元；FVOCI 权益损益合计 ${fvoci.profitOrLoss} 元，只有股利；两列损益相差 ${profitOrLossDifference} 元。`;
+  return none
+    ? `There are no cash dividends. FVTPL's disposal gain ${fvtpl.disposalGain} is investment income, profit or loss ${fvtpl.profitOrLoss} in total; FVOCI equity has nothing in profit or loss (${fvoci.profitOrLoss}); the difference is ${profitOrLossDifference}. `
+    : `Dividends of ${fvtpl.dividendIncome} are investment income in both columns. FVTPL's disposal gain ${fvtpl.disposalGain} is investment income, profit or loss ${fvtpl.profitOrLoss} in total; FVOCI equity's profit or loss is ${fvoci.profitOrLoss}, dividends only; the difference is ${profitOrLossDifference}. `;
 }
 
 /** The difference is FVOCI's retained-earnings net, split from its own two fields (D1068). */

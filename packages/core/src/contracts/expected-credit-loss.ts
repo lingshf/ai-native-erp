@@ -128,6 +128,26 @@ export {
   expectedCreditLossContextResult,
   expectedCreditLossSteps,
 } from "./expected-credit-loss-figures.ts";
+
+export interface ExpectedCreditLossAnswerClaims {
+  readonly impairment: "charge" | "reversal" | "none";
+}
+
+/**
+ * AUDIT-06 (D1154, FA18-3): what one row's `impairment` lets the ✦ answer call it. Exact cents only.
+ * - above 0 → `charge`: ✦ "本期只计提 X 元" / "this period charges only X";
+ * - below 0 → `reversal`: ✦ "本期只转回 X 元" / "this period reverses only X";
+ * - 0.00 → `none`: ✦ "本期不计提也不转回" / "this period neither charges nor reverses".
+ * The Copilot instruction names all three in one sentence, so it reads none of these.
+ */
+export function expectedCreditLossAnswerClaims(row: {
+  readonly impairment: string;
+}): ExpectedCreditLossAnswerClaims {
+  const impairment = hundredths(row.impairment);
+  if (impairment === 0n) return { impairment: "none" };
+  return { impairment: impairment > 0n ? "charge" : "reversal" };
+}
+
 export type {
   ExpectedCreditLossAccount,
   ExpectedCreditLossAssessment,

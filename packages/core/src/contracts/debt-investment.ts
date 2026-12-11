@@ -111,6 +111,27 @@ export function debtInvestmentInitialAmount(
   return money(hundredths(inputs.price) + hundredths(inputs.transactionCosts));
 }
 
+export type DebtCouponClaim = "paid" | "zeroRate" | "roundsToZero";
+export interface DebtInvestmentAnswerClaims {
+  readonly coupon: DebtCouponClaim;
+}
+
+/**
+ * AUDIT-06 (D1154, FA15-3): why the ✦ answer may or may not mention a coupon entry. Exact cents only.
+ * - `couponCash` above 0.00 → `paid`: ✦ adds no clause;
+ * - `couponRatePercent` exactly 0 → `zeroRate`: ✦ "零息债券……" / "With no coupon, …";
+ * - otherwise (a rate above 0 whose coupon rounds to 0.00) → `roundsToZero`: ✦ "票面利率 C % 不为
+ *   0，但每期票面利息舍入到分为 0.00" / "The coupon rate C % is not 0, but each coupon rounds to 0.00".
+ * The Copilot instruction states no coupon case, so it reads none of these.
+ */
+export function debtInvestmentAnswerClaims(
+  inputs: Pick<DebtInvestmentInputs, "couponRatePercent">,
+  result: Pick<DebtInvestmentFigures, "couponCash">,
+): DebtInvestmentAnswerClaims {
+  if (hundredths(result.couponCash) > 0n) return { coupon: "paid" };
+  return { coupon: hundredths(inputs.couponRatePercent) === 0n ? "zeroRate" : "roundsToZero" };
+}
+
 export { debtInvestmentExact, debtSchedule } from "./debt-investment-calc.ts";
 export type {
   ExactDebtInvestment,

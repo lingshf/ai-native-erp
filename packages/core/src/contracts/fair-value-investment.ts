@@ -129,6 +129,24 @@ export function calculateFairValueInvestment(
   });
 }
 
+export interface FairValueInvestmentAnswerClaims {
+  readonly dividends: "received" | "none";
+}
+
+/**
+ * AUDIT-06 (D1154, FA17-4): whether the ✦ answer may speak of dividends. Exact cents only.
+ * - `fvtpl.dividendIncome` not 0 → `received`: ✦ "现金股利 X 元两列都计入投资收益……只有股利" /
+ *   "Dividends of X are investment income in both columns … dividends only";
+ * - 0 → `none`: ✦ "本期没有现金股利……FVOCI 权益没有计入损益的项目" / "There are no cash dividends …
+ *   FVOCI equity has nothing in profit or loss".
+ * The Copilot instruction carries both cases in one sentence, so it reads none of these.
+ */
+export function fairValueInvestmentAnswerClaims(result: {
+  readonly fvtpl: Pick<FairValueInvestmentFigures["fvtpl"], "dividendIncome">;
+}): FairValueInvestmentAnswerClaims {
+  return { dividends: cents(result.fvtpl.dividendIncome) === 0n ? "none" : "received" };
+}
+
 export { fairValueInvestmentContextResult, money } from "./fair-value-investment-figures.ts";
 export {
   fairValueInvestmentSteps,
