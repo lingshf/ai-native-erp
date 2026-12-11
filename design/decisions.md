@@ -1175,8 +1175,10 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1143 | 表 | AUDIT-01 设计：<br>① 盘点现有 35 个计算器样例页结果区中依赖结果数据的条件文案，PR 正文第一节给出可… | [design/tasks/AUDIT-01-page-claim-copy.md:79](tasks/AUDIT-01-page-claim-copy.md) |
 | D1144 | 表 | AUDIT-02（AUDIT-01 后续 1）设计：<br>① 处理清单中 FA-23、MA-19、MA-9、MA-12… | [design/tasks/AUDIT-02-claims-to-contracts.md:106](tasks/AUDIT-02-claims-to-contracts.md) |
 | D1145 | 表 | AUDIT-03（AUDIT-01 后续 2）设计，以及清单顺带发现的裁定：<br>① 处理清单中 FA-8、FA-9、… | [design/tasks/AUDIT-03-claims-unify-fa.md:140](tasks/AUDIT-03-claims-unify-fa.md) |
-| D1146 | 表 | S62 范围、顺序、人员与发布候选：<br>① 三项三线：甲 FAMA-50（FA-25 借款费用资本化，`/borro`… | [design/tasks/S62.md:170](tasks/S62.md) |
-| D1147 | 表 | S61 回顾的改进写成规则 29–31，自 S62 起对所有开发任务书生效，写入 DoD，并补 `design/task`… | [design/tasks/S62.md:171](tasks/S62.md) |
-| D1148 | 表 | FA-19-FIX 设计：`packages/infra/src/demo-ai-bond-payable.ts:81`… | [design/tasks/S62.md:172](tasks/S62.md) |
+| D1146 | 表 | S62 范围、顺序、人员与发布候选：<br>① 三项三线：甲 FAMA-50（FA-25 借款费用资本化，`/borro`… | [design/tasks/S62.md:189](tasks/S62.md) |
+| D1147 | 表 | S61 回顾的改进写成规则 29–31，自 S62 起对所有开发任务书生效，写入 DoD，并补 `design/task`… | [design/tasks/S62.md:190](tasks/S62.md) |
+| D1148 | 表 | FA-19-FIX 设计：`packages/infra/src/demo-ai-bond-payable.ts:81`… | [design/tasks/S62.md:191](tasks/S62.md) |
 | D1149 | 表 | FAMA-50 / FA-25 设计：<br>① 新页面 `/borrowing-costs`、样例 FA-25（MA-… | [design/tasks/FAMA-50-borrowing-costs.md:261](tasks/FAMA-50-borrowing-costs.md) |
 | D1150 | 表 | AUDIT-04 设计：<br>① 只交清单：盘点全部计算器样例（`c9970e3` 37 个）的 ✦ 范围在 Copi… | [design/tasks/AUDIT-04-premise-absent-claims.md:115](tasks/AUDIT-04-premise-absent-claims.md) |
+| D1151 | 表 | AUDIT-04 清单后续的 Backlog 顺序（S63 候选 Backlog）：<br>① 按清单第六节拆为 8 项… | [design/tasks/S62.md:192](tasks/S62.md) |
+| D1152 | 表 | AUDIT-05（AUDIT-04 P1-甲）设计：<br>① 修 FA7-1、FA8-2、FA9-1、FA10-2、F… | [design/tasks/AUDIT-05-premise-absent-fa-a.md:118](tasks/AUDIT-05-premise-absent-fa-a.md) |
