@@ -70,11 +70,11 @@ const roundedNote =
  * rate, in place of the fixed instruction's "earns more than" request.
  */
 export function capitalBudgetClaimsInstruction(
-  claims: CapitalBudgetClaims,
+  npvClaims: CapitalBudgetClaims,
   irrApplicable: boolean,
 ): string {
   const sign = irrApplicable
-    ? comparedWithReturn[claims.npvAtRate]
-    : `${atRate} ${valueAtRate[claims.npvAtRate]} at that rate, and compare it with no rate of return.`;
-  return claims.shownNpvRounded ? `${sign} ${roundedNote}` : sign;
+    ? comparedWithReturn[npvClaims.npvAtRate]
+    : `${atRate} ${valueAtRate[npvClaims.npvAtRate]} at that rate, and compare it with no rate of return.`;
+  return npvClaims.shownNpvRounded ? `${sign} ${roundedNote}` : sign;
 }
