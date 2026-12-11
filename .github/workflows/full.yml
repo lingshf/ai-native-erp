@@ -58,8 +58,8 @@ jobs:
             "$GITHUB_EVENT_NAME" "$REQUESTED_REF" "$sha" >> "$GITHUB_STEP_SUMMARY"
       # Hosted runner disks are hydrated lazily; a cold Chrome install made single launches
       # take 8-16s. Reading the files into the page cache overlaps with setup-node and npm ci.
+      # Both lanes need it: the unit lane also launches Chrome (r3-dialogs.test.ts, D1137).
       - name: Prewarm Chrome disk cache in background
-        if: matrix.lane == 'browser'
         continue-on-error: true
         run: nohup timeout 60 bash scripts/ci-prewarm-chrome.sh /tmp/chrome-prewarm.txt >/tmp/chrome-prewarm.log 2>&1 &
       - uses: actions/setup-node@v7
@@ -85,7 +85,7 @@ jobs:
       # status marker, even when killed) or a 20s wait limit is logged as a warning and the
       # tests run unchanged, with the complete Duration still reported.
       - name: Wait for Chrome disk prewarm (best effort, at most 20s)
-        if: steps.gate.outputs.run == 'true' && matrix.lane == 'browser'
+        if: steps.gate.outputs.run == 'true'
         continue-on-error: true
         run: |
           start=$(date +%s%N)
