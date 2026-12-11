@@ -1019,7 +1019,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
-| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/FAMA-43-intangible-assets.md:110](tasks/FAMA-43-intangible-assets.md) 等 8 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/FAMA-43-intangible-assets.md:110](tasks/FAMA-43-intangible-assets.md) 等 10 处 |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:192](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:193](tasks/S45.md) |
@@ -1168,3 +1168,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1136 | 表 | FAMA-47 / MA-19 设计：<br>① 新页面 `/management/cash-budget`、样例 MA… | [design/tasks/FAMA-47-cash-budget.md:177](tasks/FAMA-47-cash-budget.md) |
 | D1137 | 表 | FLAKY-01 裁定“修”（修法 ①）：<br>① 根因：托管 runner 的磁盘是懒加载的，冷 Chrome 首次… | [design/tasks/S60.md:162](tasks/S60.md) |
 | D1138 | 表 | FAMA-45（#879）规则 18 处理确认，并补任务书模板自查第 28 条：<br>① 确认 #879 的四处处理：… | [design/tasks/S60.md:163](tasks/S60.md) |
+| D1139 | 表 | S61 范围、顺序与人员：<br>① 三项三线：甲 FAMA-48（FA-24 预计负债，`/provisions`，✦… | [design/tasks/S61.md:133](tasks/S61.md) |
+| D1140 | 表 | S60 回顾的改进写成规则 26–28，自 S61 起对所有开发任务书生效，写入 DoD，并补 `design/task`… | [design/tasks/S61.md:134](tasks/S61.md) |
+| D1141 | 表 | FAMA-48 / FA-24 设计：<br>① 新页面 `/provisions`、样例 FA-24（MA-19 之后… | [design/tasks/FAMA-48-provisions.md:203](tasks/FAMA-48-provisions.md) |
+| D1142 | 表 | FAMA-49 / MA-20 设计：<br>① 新页面 `/management/economic-order-qua`… | [design/tasks/FAMA-49-economic-order-quantity.md:199](tasks/FAMA-49-economic-order-quantity.md) |
+| D1143 | 表 | AUDIT-01 设计：<br>① 盘点现有 35 个计算器样例页结果区中依赖结果数据的条件文案，PR 正文第一节给出可… | [design/tasks/AUDIT-01-page-claim-copy.md:79](tasks/AUDIT-01-page-claim-copy.md) |
