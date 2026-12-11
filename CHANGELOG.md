@@ -8,9 +8,9 @@
 
 （暂无。v0.39.0 候选之后合并的条目写在这里。）
 
-## [0.39.0] - 待定
+## [0.39.0] - 2026-12-11
 
-> **状态：候选（未发布）。** 尚无 tag、无 GitHub Release；Demo 窗口尚未跑。tag 目标按 D1022 ③ 在日期 PR 时依据实际差异确定。
+> **状态：待发布（日期 PR）。** 尚无 tag、无 GitHub Release，发布前由 TL 授权。tag 目标按 D1022 ③ 定为窗口 SHA `107c7b8a5a03363c26ebc8a2fa8159974a7a1f9e`（情形乙，正式 Demo 窗口 3 的 app 树）。依据：`git diff --name-only 107c7b8a5a03363c26ebc8a2fa8159974a7a1f9e 8af2dc9985cb58acda38c74f53f86671c7ac1196 -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"` 输出 160 个产品文件（`--shortstat`：160 files changed, +12136/−141），不为空，因此不能打在日期 PR 的 squash 提交上。这些差异来自窗口开启前已合并的 FAMA-45/46/47/48、S60/S61 等，**均不属于 v0.39.0**。Demo 已跑：窗口 SHA `107c7b8a`，`failed=none`、124 张，见 [实跑记录](docs/demo/v0.39.0/run-through.md)（证据 PR [#894](https://github.com/lingshf/ai-native-erp/pull/894)，合并提交 `8af2dc9985cb58acda38c74f53f86671c7ac1196`，不在 tag 树内）。对比链接（tag 创建前不可达）：[v0.38.0..v0.39.0](https://github.com/lingshf/ai-native-erp/compare/v0.38.0..v0.39.0)（338 个文件）、[v0.38.0...v0.39.0](https://github.com/lingshf/ai-native-erp/compare/v0.38.0...v0.39.0)（338 个文件）。
 >
 > **版本号**：minor（0.38.0 → 0.39.0）：Sprint S58–S59 的产品项：辅助生产费用分配（MA-17）、无形资产与研发支出（FA-22）、联产品成本分配（MA-18）三个计算器，维度配置每行 ✦ 解读（AI-29），以及 Demo 清场 fail-closed 脚本（PROC-12，仅流程）。
 >
