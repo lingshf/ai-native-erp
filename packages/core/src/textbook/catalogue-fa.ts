@@ -26,6 +26,7 @@ import { fa21RevenueRecognition as fa21 } from "./fa21-revenue-recognition.ts";
 import { fa22IntangibleAsset as fa22 } from "./fa22-intangible-asset.ts";
 import { fa23EarningsPerShare as fa23 } from "./fa23-earnings-per-share.ts";
 import { fa24Provisions as fa24 } from "./fa24-provisions.ts";
+import { fa25BorrowingCosts as fa25 } from "./fa25-borrowing-costs.ts";
 import { fa9Figures } from "./figures-fa9.ts";
 import { fa10Figures } from "./figures-fa10.ts";
 import { fa11Figures } from "./figures-fa11.ts";
@@ -42,6 +43,7 @@ import { fa21Figures } from "./figures-fa21.ts";
 import { fa22Figures } from "./figures-fa22.ts";
 import { fa23Figures } from "./figures-fa23.ts";
 import { fa24Figures } from "./figures-fa24.ts";
+import { fa25Figures } from "./figures-fa25.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -191,4 +193,5 @@ export const financialEntries: readonly TextbookCatalogueEntry[] = [
     figures: fa23Figures(fa23),
   },
   { ...about(fa24), ...calculator, route: "/provisions", figures: fa24Figures(fa24) },
+  { ...about(fa25), ...calculator, route: "/borrowing-costs", figures: fa25Figures(fa25) },
 ];

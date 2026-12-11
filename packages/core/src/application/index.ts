@@ -120,3 +120,4 @@ export * from "./earnings-per-share.ts";
 export * from "./cash-budget.ts";
 export * from "./provisions.ts";
 export * from "./economic-order-quantity.ts";
+export * from "./borrowing-costs.ts";
