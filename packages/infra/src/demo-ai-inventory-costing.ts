@@ -29,10 +29,15 @@ function costsSentence(language: DemoLanguage, figures: Figures) {
  * also depends on the opening stock's cost and when each issue happens, so no price trend is
  * inferred from it (review of #694). AUDIT-05 (D1152, FA8-2): when `pageRanks` marks no method the
  * three costs are equal (no issue this month included), so there is no order to qualify.
+ * AUDIT-10 (D1159, FA8-1): with `noneIssued` the answer says they are equal because all are 0.00.
  */
 function rankSentence(language: DemoLanguage, figures: Figures) {
   const { fifo } = figures;
-  const { fifoPosition, pageRanks } = inventoryCostingClaims(figures);
+  const { fifoPosition, pageRanks, noneIssued } = inventoryCostingClaims(figures);
+  if (noneIssued)
+    return language === "zh"
+      ? "本月没有发出，三种方法的发出成本都是 0.00 元，没有高低可比。"
+      : "Nothing is issued this month, so all three methods give a cost of goods sold of 0.00 and there is no order to compare. ";
   if (Object.keys(pageRanks).length === 0)
     return language === "zh"
       ? "三种方法的发出成本相等，本组结果没有高低顺序。"

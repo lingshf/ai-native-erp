@@ -4,6 +4,7 @@ import { fa11Contrasts, fa11DeferredTax as fa11 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoDeferredTax } from "../src/demo-ai-deferred-tax.ts";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
+import { offsetZero, sameSideOffset } from "./support/audit-10-counterexamples.ts";
 
 // FAMA-28 (D1025): the demo answer quotes the context's own figures in both languages.
 type Inputs = Parameters<typeof calculateDeferredTax>[0];
@@ -16,6 +17,10 @@ const context = (teaching: boolean, language: "zh" | "en" = "zh"): AiInterpretCo
   result: calculateDeferredTax(fa11.inputs),
 });
 const ZERO_ZH = "递延所得税净额为零，所得税费用等于当期所得税";
+const TOTALS_EQUAL_ZH =
+  "递延所得税资产和负债的期初、期末合计分别相等，递延所得税为零，所得税费用等于当期所得税。";
+const TOTALS_EQUAL_EN =
+  "The deferred tax asset and liability totals are each the same at the start and the end of the period, so the deferred tax is zero and the income tax expense equals the current tax.";
 const closing = (item: string, closingCarrying: string, closingTaxBase: string) => ({
   item,
   openingCarrying: "0.00",
@@ -48,14 +53,14 @@ describe("demoDeferredTax", () => {
     expect(en.text).toContain("equals the theoretical 252500.00");
   });
 
-  it("says only that the net is zero when nothing moved (case 1)", () => {
+  it("says the totals are unchanged, not that nothing moved, when both are 0.00 (case 1)", () => {
     const { zh, en } = answer(fa11Contrasts.noDifferences.inputs);
-    expect(zh.text).toContain(ZERO_ZH);
+    expect(zh.text).toContain(TOTALS_EQUAL_ZH);
     expect(zh.text).not.toContain("没有暂时性差异变动");
-    expect(en.text).toContain("The net deferred tax is zero");
+    expect(en.text).toContain(TOTALS_EQUAL_EN);
   });
 
-  it("gives the same zero text when the asset and liability move by the same 25.00", () => {
+  it("says the asset and liability offset when both move by the same 25.00", () => {
     const result = calculateDeferredTax(equalMovements);
     expect(result).toMatchObject({
       deferredTaxAsset: { movement: "25.00" },
@@ -64,6 +69,7 @@ describe("demoDeferredTax", () => {
     });
     const { zh } = answer(equalMovements);
     expect(zh.text).toContain(ZERO_ZH);
+    expect(zh.text).toContain("本期变动相等（都是 25.00 元），相互抵消");
     expect(zh.text).not.toContain("没有暂时性差异变动");
   });
 
@@ -127,5 +133,39 @@ describe("demoDeferredTax, benefit without a cause (AUDIT-05)", () => {
     );
     expect(zh.text).not.toContain("可抵扣差异增加多于");
     expect(en.text).not.toContain("deductible differences grew");
+  });
+});
+
+// AUDIT-10 (D1159, FA11-3): a zero net deferred tax, told apart by the two totals' movements.
+describe("demoDeferredTax, zero net deferred tax (AUDIT-10)", () => {
+  const offsetZh =
+    "递延所得税资产与负债本期变动相等（都是 5000.00 元），相互抵消，递延所得税净额为零，所得税费用等于当期所得税；两者仍分别确认。";
+  const offsetEn =
+    "The deferred tax asset and liability moved by the same amount (5000.00 each), so they offset, the net deferred tax is zero and the income tax expense equals the current tax; each is still recognised.";
+
+  it("speaks only of the totals when items on one side offset", () => {
+    const result = calculateDeferredTax(sameSideOffset);
+    expect(result).toMatchObject({
+      deferredTaxAsset: { movement: "0.00" },
+      deferredTaxLiability: { movement: "0.00" },
+    });
+    const { zh, en } = answer(sameSideOffset);
+    expect(zh.text).toContain(TOTALS_EQUAL_ZH);
+    expect(en.text).toContain(TOTALS_EQUAL_EN);
+    for (const said of ["没有变动", "没有暂时性差异变动"]) expect(zh.text).not.toContain(said);
+    expect(TOTALS_EQUAL_EN).not.toContain("moved");
+  });
+
+  it("quotes the equal movement that offsets: 5000.00 each", () => {
+    const { zh, en } = answer(offsetZero);
+    expect(zh.text).toContain(offsetZh);
+    expect(en.text).toContain(offsetEn);
+    expect(zh.text).not.toContain(TOTALS_EQUAL_ZH);
+  });
+
+  it("keeps the sample's benefit sentence", () => {
+    const { zh, en } = answer(fa11.inputs);
+    for (const sentence of [TOTALS_EQUAL_ZH, offsetZh]) expect(zh.text).not.toContain(sentence);
+    for (const sentence of [TOTALS_EQUAL_EN, offsetEn]) expect(en.text).not.toContain(sentence);
   });
 });

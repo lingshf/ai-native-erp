@@ -36,6 +36,7 @@ function comparisonSentence(language: DemoLanguage, figures: Figures) {
 /**
  * This period's net provision or reversal from the totals; none only when no item is adjusted,
  * since a zero net total can hide a provision and a reversal that each need an entry (D1145 ②).
+ * With no item adjusted, no allowance required or held is said apart from one exactly held (D1159).
  */
 function adjustmentSentence(language: DemoLanguage, figures: Figures) {
   const { direction, amount } = figures.totals.adjustment;
@@ -45,6 +46,10 @@ function adjustmentSentence(language: DemoLanguage, figures: Figures) {
     return language === "zh"
       ? "各项的计提与转回相互抵消，合计净额为 0，但仍需逐项作分录。"
       : "Item provisions and reversals offset, so the net total is 0, but each item still needs its entry. ";
+  if (noItemAdjusted && inventoryWriteDownAnswerClaims(figures).noWriteDown)
+    return language === "zh"
+      ? "没有应计提的存货跌价准备，也没有已有准备，本期无需调整。"
+      : "No inventory write-down allowance is required and none is held, so nothing is adjusted. ";
   if (noItemAdjusted)
     return language === "zh"
       ? "应有准备与已有准备相等，本期无需调整。"

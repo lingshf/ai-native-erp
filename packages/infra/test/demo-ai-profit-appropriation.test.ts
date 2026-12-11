@@ -4,6 +4,7 @@ import { fa10Contrasts, fa10ProfitAppropriation as fa10 } from "@erp/core/textbo
 import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 import { demoProfitAppropriation } from "../src/demo-ai-profit-appropriation.ts";
+import { capExact } from "./support/audit-10-counterexamples.ts";
 
 // FAMA-25 (D994): the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof fa10.inputs) =>
@@ -110,5 +111,29 @@ describe("demoProfitAppropriation, reserves and dividends (AUDIT-05)", () => {
       "no cash dividend is declared, so ending retained earnings equal the profit available, 110500.00",
     );
     expect(answer(fa10.inputs).zh.text).not.toContain("未宣告现金股利");
+  });
+});
+
+// AUDIT-10 (D1159, FA10-3): a reserve exactly filling the cap, said only while it stays there.
+describe("demoProfitAppropriation, cap exactly reached (AUDIT-10)", () => {
+  const reachesZh =
+    "法定盈余公积本年提取后恰好达到累计上限；只要余额仍达到上限，以后年度可不再提取。";
+  const reachesEn =
+    "This year's statutory reserve exactly reaches its cap; while it remains at the cap, none need be drawn in later years.";
+
+  it("says the cap is exactly reached in both languages", () => {
+    const { zh, en } = answer(capExact);
+    expect(zh.text).toContain(reachesZh);
+    expect(en.text).toContain(reachesEn);
+    expect(zh.text).not.toContain("已达累计上限，本年只能再提取");
+  });
+
+  it("keeps the capped sentence and says nothing new for the sample", () => {
+    const capped = answer(fa10Contrasts.capped.inputs);
+    expect(capped.zh.text).toContain("已达累计上限，本年只能再提取");
+    for (const { zh, en } of [capped, answer(fa10.inputs)]) {
+      expect(zh.text).not.toContain(reachesZh);
+      expect(en.text).not.toContain(reachesEn);
+    }
   });
 });

@@ -204,16 +204,20 @@ export type InventoryCostingRank = "lowest" | "highest";
  *   highest, or neither.
  * Neither field follows from the other: when first in, first out ties the weighted average for
  * the lowest, the page marks both lowest while the ✦ answer says neither.
+ * AUDIT-10 (D1159, FA8-1): `noneIssued` (`issuedQuantity` is exactly the integer string "0") →
+ * the claims instruction and the ✦ answer say the three costs are equal because all are 0.00;
+ * the page does not read it.
  */
 export interface InventoryCostingClaims {
   readonly pageRanks: Partial<Record<InventoryCostingMethod, InventoryCostingRank>>;
   readonly fifoPosition: "uniqueLowest" | "uniqueHighest" | "neither";
+  readonly noneIssued: boolean;
 }
 
 const cents = (amount: string) => BigInt(amount.replace(".", ""));
 
 export function inventoryCostingClaims(
-  result: Pick<InventoryCostingFigures, InventoryCostingMethod>,
+  result: Pick<InventoryCostingFigures, InventoryCostingMethod | "issuedQuantity">,
 ): InventoryCostingClaims {
   const costs = inventoryCostingMethods.map((method) => cents(result[method].costOfGoodsSold));
   const fifo = cents(result.fifo.costOfGoodsSold);
@@ -231,7 +235,7 @@ export function inventoryCostingClaims(
     : others.every((cost) => fifo > cost)
       ? "uniqueHighest"
       : "neither";
-  return { pageRanks, fifoPosition };
+  return { pageRanks, fifoPosition, noneIssued: result.issuedQuantity === "0" };
 }
 
 export type {

@@ -63,18 +63,34 @@ import {
 import {
   activityCostingLongest,
   deferredTaxBounds,
+  deferredTaxOffsetBounds,
   jobCostingBounds,
   productMixWidest,
   productMixWidestNoneRanked,
   productMixWidestNotOptimal,
   widest,
 } from "./demo-answer-widest.ts";
+import { demoInterpretAnswer } from "../../src/demo-ai-interpret.ts";
+import {
+  capAlreadyFull,
+  capExact,
+  constantPrice,
+  noImpairment,
+  noIssue,
+  noItemsBalanced,
+  offsetZero,
+  sameSideOffset,
+  singleBucket,
+  zeroCostNegativeNrv,
+} from "./audit-10-counterexamples.ts";
 
 // AI-LEN-01 (D990): the calculator scopes' cases for the demo answer length guard. Each textbook
 // sample and contrast as it is, then — when its calculator accepts it — the same sample with
-// every field widened to the longest value the calculator still accepts (`widest`).
+// every field widened to the longest value the calculator still accepts (`widest`). A sample may
+// name a phrase of its zh answer (AUDIT-10, D1159): its widest variant must keep it, so the
+// sentence of that branch is measured at its widest too.
 export type AnswerCase = { readonly name: string; readonly context: AiInterpretContext };
-export type Sample = readonly [name: string, inputs: unknown];
+export type Sample = readonly [name: string, inputs: unknown, keeps?: string];
 type Calculate = (inputs: never) => { readonly status?: string };
 export type Claim = (inputs: never) => unknown;
 
@@ -97,12 +113,15 @@ export function calculatorCases(
   const run = calculate as (inputs: unknown) => { readonly status?: string };
   const claimOf = (inputs: unknown) =>
     JSON.stringify((claim as ((inputs: unknown) => unknown) | undefined)?.(inputs));
-  return samples.flatMap(([name, inputs]) => {
-    const own = { name, context: context(scope, inputs, run(inputs)) };
+  return samples.flatMap(([name, inputs, keeps]) => {
     const sameClaim = claimOf(inputs);
-    const accepts = (wider: unknown) =>
-      run(wider).status !== "invalid" && claimOf(wider) === sameClaim;
-    if (run(inputs).status === "invalid") return [own];
+    const accepts = (candidate: unknown) => {
+      const result = run(candidate);
+      if (result.status === "invalid" || claimOf(candidate) !== sameClaim) return false;
+      return !keeps || demoInterpretAnswer(context(scope, candidate, result)).includes(keeps);
+    };
+    const own = { name, context: context(scope, inputs, run(inputs)) };
+    if (!accepts(inputs)) return [own];
     const wide = widest(inputs, accepts);
     return [own, { name: `${name} widest`, context: context(scope, wide, run(wide)) }];
   });
@@ -204,6 +223,7 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
   ...calculatorCases("bankReconciliation", calculateBankReconciliation, [
     ["FA-6", fa6BankReconciliation.inputs],
     ["FA-6 unbalanced", fa6Unbalanced.inputs],
+    ["FA-6 no items, balanced", noItemsBalanced, "本期没有未达账项"],
   ]),
   ...calculatorCases("processCosting", calculateProcessCosting, [
     ["MA-8", ma8ProcessCosting.inputs],
@@ -213,6 +233,8 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
   ...calculatorCases("badDebtAllowance", calculateBadDebtAllowance, [
     ["FA-7", fa7BadDebtAllowance.inputs],
     ...contrasts("FA-7", fa7Contrasts),
+    ["FA-7 no receivables", fa7Contrasts.noReceivables.inputs, "没有应收款项"],
+    ["FA-7 single bucket", singleBucket, "本例只有一个账龄档"],
   ]),
   ...calculatorCases("specialOrder", calculateSpecialOrder, [
     ["MA-9", ma9SpecialOrder.inputs],
@@ -231,6 +253,8 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
       },
     ],
     ["FA-8 over issue", fa8OverIssue],
+    ["FA-8 no issue", noIssue, "本月没有发出"],
+    ["FA-8 constant price", constantPrice, "三种方法的发出成本相等"],
   ]),
   ...calculatorCases("makeOrBuy", calculateMakeOrBuy, [
     ["MA-10", ma10MakeOrBuy.inputs],
@@ -253,10 +277,14 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
     ["FA-9", fa9InventoryWriteDown.inputs],
     ...contrasts("FA-9", fa9Contrasts),
     ["FA-9 allowance above cost", fa9AllowanceAboveCost.inputs],
+    ["FA-9 no impairment", noImpairment, "没有应计提的存货跌价准备"],
+    ["FA-9 zero cost, negative value", zeroCostNegativeNrv, "没有应计提的存货跌价准备"],
   ]),
   ...calculatorCases("profitAppropriation", calculateProfitAppropriation, [
     ["FA-10", fa10ProfitAppropriation.inputs],
     ...contrasts("FA-10", fa10Contrasts),
+    ["FA-10 cap exactly reached", capExact, "恰好达到累计上限"],
+    ["FA-10 cap already full", capAlreadyFull],
   ]),
   ...calculatorCases("investmentCenter", calculateInvestmentCenter, [
     ["MA-13", ma13InvestmentCenter.inputs],
@@ -278,6 +306,9 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
     ["FA-11", fa11DeferredTax.inputs],
     ...contrasts("FA-11", fa11Contrasts),
     ["FA-11 at the input bounds", deferredTaxBounds()],
+    ["FA-11 same-side offset", sameSideOffset, "期初、期末合计分别相等"],
+    ["FA-11 offset to zero", offsetZero, "本期变动相等"],
+    ["FA-11 at the input bounds, offset to zero", deferredTaxOffsetBounds(), "本期变动相等"],
   ]),
   ...calculatorCases("jobCosting", calculateJobCosting, [
     ["MA-15", ma15JobCosting.inputs],

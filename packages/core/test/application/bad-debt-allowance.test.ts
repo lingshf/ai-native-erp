@@ -116,4 +116,13 @@ describe("FA-7 outbound instruction (AUDIT-05)", () => {
     expect(text).not.toContain("different figures");
     expect(text).not.toContain("A `reversal` is shown as a positive amount");
   });
+
+  // AUDIT-10 (D1159, FA7-4): the ageing remark applies only when there are rates to compare.
+  it("points out rates that do not rise with age only for two or more buckets", () => {
+    const text = interpretInstruction(false, "badDebtAllowance");
+    expect(text).toContain(
+      "When there are two or more ageing buckets, rates that do not rise with age are valid but worth pointing out.",
+    );
+    expect(text).not.toContain("Rates that do");
+  });
 });

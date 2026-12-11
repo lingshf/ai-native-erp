@@ -74,6 +74,7 @@ export const profitAppropriationZh = {
   "appropriation.flag.capped": "已达上限：本年只能再提取 {room}",
   "appropriation.flag.limited": "受法定提取后余额限制",
   "appropriation.flag.unrecovered": "尚有未弥补的亏损，不是超额提取",
+  "appropriation.flag.reachesCap": "本年提取后恰好达到累计上限；余额仍达上限时，以后可不再提取",
   "appropriation.entries": "分录预览",
   "appropriation.entriesTable": "会计分录（不记账）",
   "appropriation.column.entry": "分录",

@@ -80,7 +80,10 @@ export const profitAppropriationInstructions = [
   "no statutory reserve. Draw no conclusion the figures do not show. Amounts are decimal strings.",
 ].join(" ");
 
-/** The loss claims this result allows, each from one field of `profitAppropriationClaims`. */
+/**
+ * The loss claims and the cap exactly reached (AUDIT-10) this result allows, each from one field
+ * of `profitAppropriationClaims`.
+ */
 export function profitAppropriationClaimsInstruction(claims: ProfitAppropriationClaims): string {
   const recovered = claims.lossRecovered
     ? "First say that `lossRecovered` makes good a loss brought forward and the rest of the net profit is the `appropriationBase`."
@@ -88,7 +91,10 @@ export function profitAppropriationClaimsInstruction(claims: ProfitAppropriation
   const unrecovered = claims.unrecoveredLoss
     ? " The negative `availableToInvestors` is a loss not yet made good, never an excess appropriation."
     : "";
-  return `Claims allowed for this result: ${recovered}${unrecovered}`;
+  const reachesCap = claims.statutoryReachesCap
+    ? " The `statutoryReserve` exactly fills the `statutoryRoom`: the statutory reserve reaches its cap this year, and need not be drawn in later years while it remains at the cap."
+    : "";
+  return `Claims allowed for this result: ${recovered}${unrecovered}${reachesCap}`;
 }
 
 /**

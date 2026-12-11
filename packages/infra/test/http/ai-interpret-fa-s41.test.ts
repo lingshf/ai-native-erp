@@ -107,7 +107,9 @@ it("bankReconciliation answers an unbalanced statement, quoting the difference",
     result: { verdict: "unbalanced", difference: "8300.00" },
   });
   const level = await askInterpret(target, body({ ...bare, bankBalance: "52000.00" }));
-  expect(level.status === "answer" && level.text).toContain("已平衡");
+  // AUDIT-10 (D1159, FA6-1): no reconciling item, so the two already agree; nothing is adjusted.
+  expect(level.status === "answer" && level.text).toContain("本期没有未达账项");
+  expect(level.status === "answer" && level.text).toContain("本就一致，无需调节");
   expect(adapter.calls.at(-1)?.context).toMatchObject({
     result: { verdict: "balanced", difference: "0.00" },
   });

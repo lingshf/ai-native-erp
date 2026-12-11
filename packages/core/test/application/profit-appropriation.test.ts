@@ -12,6 +12,7 @@ import {
   profitAppropriationReservesInstruction,
 } from "../../src/application/ai-interpret-scopes/profit-appropriation.ts";
 import { fa10Contrasts, fa10ProfitAppropriation as fa10 } from "@erp/core/textbook";
+import { capAlreadyFull, capExact } from "../../../infra/test/support/audit-10-counterexamples.ts";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
 const figuresOf = (inputs: ProfitAppropriationInputs) => {
@@ -196,5 +197,47 @@ describe("FA-10 answer claims (AUDIT-05)", () => {
   it("has a dividend declared only when it is not 0", () => {
     expect(claimsOf(fa10.inputs).dividendsDeclared).toBe("declared");
     expect(claimsOf({ ...fa10.inputs, dividends: "0.00" }).dividendsDeclared).toBe("none");
+  });
+});
+
+// AUDIT-10 (D1159, FA10-3): the statutory reserve exactly filling the room left under the cap.
+describe("FA-10 statutoryReachesCap (AUDIT-10)", () => {
+  const reachesCap = (inputs: ProfitAppropriationInputs) =>
+    profitAppropriationClaims(figuresOf(inputs)).statutoryReachesCap;
+  const claim = "the statutory reserve reaches its cap this year";
+
+  it("is true when the reserve drawn is exactly the room: 13000.00", () => {
+    const figures = figuresOf(capExact);
+    expect([figures.statutoryReserve, figures.statutoryRoom, figures.statutoryCapped]).toEqual([
+      "13000.00",
+      "13000.00",
+      false,
+    ]);
+    expect(reachesCap(capExact)).toBe(true);
+  });
+
+  it("is false when capped, when room is left and when room and reserve are both 0", () => {
+    expect(reachesCap(fa10Contrasts.capped.inputs)).toBe(false);
+    expect(reachesCap(fa10.inputs)).toBe(false);
+    const full = figuresOf(capAlreadyFull);
+    expect([full.statutoryReserve, full.statutoryRoom, full.statutoryCapped]).toEqual([
+      "0.00",
+      "0.00",
+      false,
+    ]);
+    expect(reachesCap(capAlreadyFull)).toBe(false);
+  });
+
+  it("adds the claim, with later years only while at the cap, only when true", () => {
+    const text = profitAppropriationClaimsInstruction(
+      profitAppropriationClaims(figuresOf(capExact)),
+    );
+    expect(text).toContain(
+      " The `statutoryReserve` exactly fills the `statutoryRoom`: the statutory reserve reaches its cap this year, and need not be drawn in later years while it remains at the cap.",
+    );
+    for (const inputs of [fa10.inputs, fa10Contrasts.capped.inputs, capAlreadyFull])
+      expect(
+        profitAppropriationClaimsInstruction(profitAppropriationClaims(figuresOf(inputs))),
+      ).not.toContain(claim);
   });
 });

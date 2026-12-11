@@ -152,6 +152,37 @@ export const deferredTaxBounds = () => {
   };
 };
 
+/**
+ * AUDIT-10 (D1159, FA11-3): the longest offset-to-zero answer found. A deductible and a taxable
+ * difference each reverse from the limit, so both totals move by the same 10-digit amount; a
+ * 33.33% rate adds the rounding sentence.
+ */
+export const deferredTaxOffsetBounds = () => {
+  const max = "999999999.99";
+  return {
+    taxRate: "33.33",
+    accountingProfit: "123456789.12",
+    nonDeductibleExpenses: max,
+    exemptIncome: "0.00",
+    items: [
+      {
+        item: "receivable",
+        openingCarrying: "0.00",
+        openingTaxBase: max,
+        closingCarrying: "0.00",
+        closingTaxBase: "0.00",
+      },
+      {
+        item: "fixedAsset",
+        openingCarrying: max,
+        openingTaxBase: "0.00",
+        closingCarrying: "0.00",
+        closingTaxBase: "0.00",
+      },
+    ],
+  };
+};
+
 /** Five jobs in process, every amount at its limit over 0.01 budgeted hours: 20-digit figures. */
 export const jobCostingBounds = () => {
   const max = "999999999.99";

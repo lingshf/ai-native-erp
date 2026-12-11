@@ -4,6 +4,7 @@ import { fa7BadDebtAllowance as fa7, fa7Contrasts } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoBadDebtAllowance } from "../src/demo-ai-bad-debt-allowance.ts";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
+import { singleBucket } from "./support/audit-10-counterexamples.ts";
 
 // FAMA-18 (D944) AC: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof fa7.inputs) =>
@@ -77,5 +78,46 @@ describe("demoBadDebtAllowance, required balance and adjustment (AUDIT-05)", () 
     expect(answer(cases.reversalEqualToRequired).zh.text).toContain("坏账准备应有余额 100.00 元");
     expect(answer(cases.reversalEqualToRequired).zh.text).toContain("本期转回 100.00 元");
     expect(answer(cases.reversalEqualToRequired).en.text).toContain("100.00 is reversed");
+  });
+});
+
+// AUDIT-10 (D1159): FA7-2 says why no receivables need no adjustment; FA7-4 marks a single
+// ageing bucket as having no rates to compare. Only the changed sentence is asserted.
+describe("demoBadDebtAllowance, no receivables and a single bucket (AUDIT-10)", () => {
+  const noReceivablesZh = "没有应收款项，应有余额与调整前余额都是 0.00 元，本期无需调整。";
+  const noReceivablesEn =
+    "There are no receivables, so the required balance and the balance before adjustment are both 0.00 and nothing is adjusted.";
+  const singleZh =
+    "本例只有一个账龄档，没有不同账龄的比率可比较；一般而言，账龄越长，估计损失率通常越高。";
+  const singleEn =
+    "This example has a single ageing bucket, so there are no rates to compare across ages; in general, older receivables usually carry a higher expected loss rate.";
+
+  it("says there are no receivables when none is adjusted for that reason", () => {
+    const { zh, en } = answer(fa7Contrasts.noReceivables.inputs);
+    expect(zh.text).toContain(noReceivablesZh);
+    expect(en.text).toContain(noReceivablesEn);
+    expect(zh.text).not.toContain("应有余额与调整前余额相等");
+  });
+
+  it("keeps the equal-balances sentence when there are receivables", () => {
+    const { zh, en } = answer(fa7Contrasts.none.inputs);
+    expect(zh.text).toContain("应有余额与调整前余额相等，本期无需调整。");
+    expect(en.text).toContain("The required balance equals the balance before adjustment");
+    expect(zh.text).not.toContain(noReceivablesZh);
+  });
+
+  it("says a single bucket has no rates to compare", () => {
+    const { zh, en } = answer(singleBucket);
+    expect(zh.text).toContain(singleZh);
+    expect(en.text).toContain(singleEn);
+  });
+
+  it("keeps the plain ageing rule for several buckets and an invalid result", () => {
+    for (const inputs of [fa7.inputs, { ...fa7.inputs, buckets: [] }]) {
+      const { zh, en } = answer(inputs);
+      expect(zh.text).toMatch(/。账龄越长，估计损失率通常越高。$/u);
+      expect(en.text).toMatch(/Older receivables usually carry a higher expected loss rate\.$/u);
+      expect(zh.text).not.toContain("本例只有一个账龄档");
+    }
   });
 });

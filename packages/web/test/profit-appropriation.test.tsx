@@ -125,6 +125,35 @@ describe("profit-appropriation page: the contrasts (FAMA-25)", () => {
   });
 });
 
+// AUDIT-10 (D1159, FA10-3): the statutory step notes a reserve that exactly fills the cap, and
+// nothing new for the sample (room left) or the capped contrast. `capExact` is the sample with an
+// opening statutory balance of 187000.00 (see infra/test/support/audit-10-counterexamples.ts).
+describe("profit-appropriation page: the cap exactly reached (AUDIT-10)", () => {
+  const statutoryCell = async (t: typeof zh | typeof en) => rows(await steps(t))[2]?.[1] ?? "";
+
+  it.each([
+    ["zh", zh],
+    ["en", en],
+  ] as const)("notes the cap exactly reached in %s", async (language, t) => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    expect(await statutoryCell(t)).not.toContain(t["appropriation.flag.reachesCap"]);
+    fill(t, { statutoryReserveBalance: "187000.00" });
+    expect(await statutoryCell(t)).toContain(`⚑ ${t["appropriation.flag.reachesCap"]}`);
+  });
+
+  it("does not note it when the cap limits the reserve", async () => {
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await steps(zh);
+    fill(zh, fa10Contrasts.capped.inputs);
+    expect(await statutoryCell(zh)).toContain(zh["appropriation.flag.capped"].split("：")[0]);
+    expect(await statutoryCell(zh)).not.toContain(zh["appropriation.flag.reachesCap"]);
+  });
+});
+
 describe("profit-appropriation page: inputs and errors (FAMA-25)", () => {
   it.each([
     ["netProfit", "1.234", "请输入最多 2 位小数的数字。"],

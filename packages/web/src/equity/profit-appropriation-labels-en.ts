@@ -70,6 +70,8 @@ export const profitAppropriationEn = {
   "appropriation.flag.capped": "Cap reached: only {room} could be drawn",
   "appropriation.flag.limited": "Limited to what the statutory reserve left of the base",
   "appropriation.flag.unrecovered": "A loss not yet made good, not an excess appropriation",
+  "appropriation.flag.reachesCap":
+    "This year's reserve exactly reaches the cap; while it stays there, no more need be drawn",
   "appropriation.entries": "Journal preview",
   "appropriation.entriesTable": "Entries (not posted)",
   "appropriation.column.entry": "Entry",

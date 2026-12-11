@@ -171,9 +171,14 @@ export function inventoryWriteDownClaims({
  * - `greater` (a negative net realizable value) → ✦ "大于逐项应有准备 R 元" / "more than the R
  *   the items require", no "only".
  * The outbound instruction makes no such comparison.
+ * AUDIT-10 (D1159, FA9-2): `noWriteDown` (the total required and existing allowances are both 0
+ * in cents) → inside the ✦ `noItemAdjusted` branch, "没有应计提的存货跌价准备，也没有已有准备" /
+ * "No inventory write-down allowance is required and none is held"; it says nothing of net
+ * realizable value against cost, since a zero-cost item needs no allowance whatever its value.
  */
 export interface InventoryWriteDownAnswerClaims {
   readonly aggregateVsItemised: "less" | "equal" | "greater";
+  readonly noWriteDown: boolean;
 }
 
 export function inventoryWriteDownAnswerClaims({
@@ -187,7 +192,8 @@ export function inventoryWriteDownAnswerClaims({
   const required = cents(totals.requiredAllowance);
   const aggregateVsItemised =
     shortfall < required ? "less" : shortfall === required ? "equal" : "greater";
-  return { aggregateVsItemised };
+  const noWriteDown = required === 0n && cents(totals.existingAllowance) === 0n;
+  return { aggregateVsItemised, noWriteDown };
 }
 
 export { inventoryWriteDownJournal } from "./inventory-write-down-shown.ts";
