@@ -84,7 +84,8 @@ function usePerCompany<T>(company: string, initial: T) {
 type WorkspaceProps = { company: string; preferences: Preferences; t: EpsText };
 
 /**
- * No Calculate button — the result follows the inputs. One ✦ keyed by the company beside "Earnings per share": a changed input keeps the panel and marks its answer stale; another company
+ * No Calculate button — the result follows the inputs. One ✦ keyed by the company beside
+ * "Results": a changed input keeps the panel and marks its answer stale; another company
  * starts with no panel. Esc and the panel's own collapse reach the page through `onPanel` only,
  * so `opened` follows its closing report (S59 rule 20, row i).
  */

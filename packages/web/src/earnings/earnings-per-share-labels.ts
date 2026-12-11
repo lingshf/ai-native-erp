@@ -45,7 +45,7 @@ export const earningsPerShareZh = {
   "eps.issue.signedShares": "须为非零整数，绝对值不超过 {max}。",
   "eps.issue.taxRate": "须在 0 到 100 之间，最多 2 位小数。",
   "eps.issue.shares_not_positive": "按月份累计到 {code} 后，在外流通股数不大于 0。",
-  "eps.results": "每股收益",
+  "eps.results": "计算结果",
   "eps.explain": "解读每股收益",
   "eps.incomplete": "填完全部输入即显示结果。",
   "eps.fixFields": "先修正输入",

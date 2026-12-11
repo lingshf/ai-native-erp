@@ -73,6 +73,7 @@ const changed = {
   "MA-17": "#/management/support-allocation?company=TB01&sample=MA-17",
   "FA-22": "#/intangible-assets?company=TB01&sample=FA-22",
   "MA-18": "#/management/joint-products?company=TB01&sample=MA-18",
+  "FA-23": "#/earnings-per-share?company=TB01&sample=FA-23",
 };
 
 it("links FA-3..FA-5 to their view and month, FA-6 to its calculator, and leaves 9 links unchanged", async () => {

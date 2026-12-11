@@ -43,7 +43,7 @@ export const earningsPerShareEn = {
   "eps.issue.taxRate": "Must be between 0 and 100, with at most 2 decimal places.",
   "eps.issue.shares_not_positive":
     "After {code}, in month order, the shares outstanding are 0 or fewer.",
-  "eps.results": "Earnings per share",
+  "eps.results": "Results",
   "eps.explain": "Interpret earnings per share",
   "eps.incomplete": "Fill in every input to see the result.",
   "eps.fixFields": "Fix the inputs first",
