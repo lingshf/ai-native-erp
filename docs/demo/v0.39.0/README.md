@@ -1,4 +1,4 @@
-# v0.39.0 Demo 计划（候选，窗口尚未跑）
+# v0.39.0 Demo 计划（窗口 3 已通过，见 run-through.md）
 
 > **状态：正式 Demo 窗口 3 已通过（`failed=none`，app 树 `107c7b8a`，工具树 `6a8b5ffb`，端口 4392，124 张）。** 证据见 [run-through.md](run-through.md)、[shots/](shots/)、[logs/](logs/)、[evidence-sha256.txt](evidence-sha256.txt)。tag 目标按 D1022③ 定为情形乙：窗口 SHA `107c7b8a`（比较输出 160 个产品文件，见 CHANGELOG）；tag 与 Release 另有 TL 授权。以下为窗口前的计划与门 2 预演记录。
 
