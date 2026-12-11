@@ -1,0 +1,99 @@
+# v0.39.0 Demo 脚本（基于 v0.38.0 的脚本）
+
+**v0.39.0 相对 v0.38.0 的变化**：capture 新增场景 55 MA-17 辅助部门分配（P1 三种方法 55,277.78 / 53,111.11 / 53,877.55；上移 S2 后逐级分配变为 56,000.00 并出现“输入已更改”提示，另拍 `55b-ma17-reordered-stale-<tag>`）、56 AI-29 维度定义页 ✦（“解读 DEPT”；打开 DEPT 后 COST 的 ✦ 须被“先收起当前解读”拦住）、57 FA-22 无形资产（第 1 年摊销 590,000.00、减值 70,000.00、第 4 年摊销 110,344.83；资本化支出改为 0.00 并勾选减值测试须显示“没有形成无形资产，不能做减值测试。”，另拍 `57b-fa22-no-asset-impairment-<tag>`）、58 MA-18 联产品（甲产品 72,000.00 / 80,000.00 / 83,636.36，进一步加工增量 18,000.00），目录行数 40。`seed-docs.mjs` 经 HTTP 增建两个维度定义 DEPT、COST，`seed-ids.json` 增 `dimensions`。`stub-server.mjs` 增 POST `/api/v1/dimensions`（契约字段与类型严格校验，否则 400）。
+
+**PROC-12（D1131，模板要求 29）**：`run-v0.39.0.ps1` 的 `finally` 先写外部收据，再调用 `scripts/demo/assert-cleanup.ps1`；只有 `$receiptOk -eq $true` 才传 `-Demo` 与 `-ReceiptFile`；助手的非 0 退出码作为 runner 退出码，优先级为 try 内异常 > 账套存在但收据未确认（1）> 清场失败（2–7）。旧的 `demo-account removed` 标记已删除：清场证据是助手的最后一行（`cleanup ok` 或 `cleanup FAILED: …`）、退出码与随后的 `Test-Path`。`stub-rehearsal.ps1` 含三个负例：G 文件句柄（`FileAccess.Read` + `FileShare.Read`）使账套删不掉 → 助手 exit 3、runner 退出 3；B 端口被另一进程持续占用（`STUB_HOLDER_STAYS=1`，该占用者不随替身退出）→ `cleanup FAILED: port <n> listening pids=…`、runner 非 0；E 收据写不了 → runner exit 1、账套保留、助手未收到 `-Demo`。
+
+**未经真实浏览器验证**：55–58 的选择器与文案取自 `packages/web/src`，假浏览器只证明流程接线，需门 2 真实 Chrome 确认，已知不确定处：FA-22 结果区里 590,000.00 的位置（`.intangible-results-body`）、MA-18 决策表里“18,000.00”的格式（`table[aria-labelledby="joint-decisions"]`）、“上移 S2”按钮的可访问名称（`上移 {code}`）。
+
+**v0.38.0 相对 v0.37.0 的变化**：capture 的场景由 48 个增至 54 个（基础截图 55 × 2 = 110 张，因场景 50 另拍 `50b-fa20-units-stale-<tag>`；门 1 假浏览器共记录 112 张，含 28 的 2 张 `-scrolled`；门 2 实拍张数以预演为准），目录行数 37（`CATALOGUE_ROWS`，截图名 `01-catalogue-37-…`）。新增 49 MA-16 变动成本法（两张利润表，差额 24,000.00；答案含 56000.00 / 80000.00 / 24000.00）、50 FA-20 工作量法（本期折旧 9,600.00、单位额 0.9600 仅显示；解读后切回直线法须出现“结果已更新，请重新解读” / “Result changed; interpret again”，旧答案仍在）、51 FA-21 收入确认（分摊 66,666.67 / 8,333.33 / 25,000.00，差额 12,916.66；答案含 12916.66）、52 会计事件详情 ✦（AI-26，标题旁按钮与隐私行）、53 汇率版本表 ✦（AI-28，仅被点行可用，其余 `aria-disabled`）、54 科目表 ✦（AI-27，内置科目 1000“编辑”禁用而 ✦ 可用）。`seed-docs.mjs` 经真实 HTTP 另建服务 SVC-DEMO、两条收款过账规则、一笔 1000.00 收款事件（来源 AI26-DEMO）与 JPY 两个版本的即期汇率（5.00 被 5.10 更正，每 100）；`seed-ids.json` 增 `eventRef`、`fxCurrency`、`fxFrom`、`builtinAccount`（1000）、`otherAccount`（1200）。自测 `capture.selftest.mjs` 共 28 项（含 49–54 的负例：缺差额、切回后无提示、差额错误、缺隐私行、他行 ✦ 可用、内置科目“编辑”可用）。
+
+**审查修正**：① 标签键拆分：`ratesTable` 曾重复定义（后者覆盖前者），现为 `activityRatesTable`（作业分配率 / Activity rates，MA-7）与 `fxRatesTable`（汇率 / Rates，场景 53）；假浏览器按页面地址校验表名（activity-costing 页只认作业分配率与单位成本表，fx-rates 页只认汇率表），自测新增负例：MA-7 等待汇率表标签（旧覆盖的行为）必须失败。② 场景 52 的禁出标识符除全局 `WITHHELD` 外加入本场景的 `seeded.eventRef`（AI26-DEMO），自测负例向假答案注入该引用须被拒。③ `stub-server.mjs` 新增有状态路由：POST `/api/v1/services`、`/api/v1/posting-rules`（契约字段缺失/科目非 4 位 → 400 `api.error.business.shape`）、`/api/v1/events/preview` 与 `/confirm`（服务未建 → 404；规则缺 cash/offset → 400 `api.error.business.missing`；确认指纹与预览不符 → 409（指纹按公司 + 整个事件 + 命中的规则与服务重算，改金额/备忘/日期/公司后沿用旧指纹一律 409 `api.error.business.stale`，与真实 API 的 `compute` 重算一致，且不入账）；确认词不是 POST → 400）、`/api/v1/companies/<公司>/currencies` 与 `/fx-rates`（201；币种未登记 → 400 `api.error.fx.currencyUnknown`；字段非法 → 400 `api.error.fx.format`；同日同币再录入版本号递增）；其余写路由仍 404。`stub-rehearsal.ps1` 的 C 增加这些正例与 13 个负例。
+
+**未经真实浏览器验证**：49–54 的选择器与文案全部取自源码（`VariableCosting.tsx`、固定资产 / 收入页、`business-events`、`fx`、`accounts` 与各 HTTP GUI 测试），需门 2 真实 Chrome 逐项确认：`section[aria-labelledby=variable-costing-results]`、`table#variable-costing-variable/-absorption`；`input[name=depreciation-method]`、`#depreciation-totalUnits/-priorUnits/-periodUnits`、`.depreciation-head` 内的提示；`table.revenue-table` 第 4 列与 `section.revenue-gap`；事件详情 `section.jv-detail` 的标题与 `small.event-interpret-privacy`；汇率表（名称“汇率 / Rates”）行按钮 `✦ 解读 <生效日> v<n>` 与 `small.fx-interpret-privacy`；科目表（“科目表 / Chart of accounts”）行按钮 `解读科目 <代码>` 与 `编辑 <代码>`。风险：右侧 ✦ 面板（约 420 px，fixed）可能盖住汇率表 / 科目表最右的 ✦ 列，因此 53/54 对 ✦ 状态按属性断言、几何只断言行与代码单元格，门 2 可能需要滚动。FA-21 的提示措辞（“输入已更改，请重新解读”）与 FA-20 不同，场景不断言它。
+
+
+**v0.37.0 相对 v0.36.0 的变化**：capture 的场景由 36 个增至 48 个（48 × 2 = 96 张基础截图；门 1 假浏览器共记录 98 张，含 28 双语各 1 张 `-scrolled` 补拍，门 2 真实预演实拍 98 张），目录行数 35（`CATALOGUE_ROWS`，FA-15..FA-20 并入）。**36 现在有真实的 ✦**（AI-22：运行详情「解读这次结转 / Explain this posting」，答案须含“已冲销 / has been reversed”且不含批次号与科目代码），`noBadge` 豁免已删除，所有 shot 都必须带演示 AI 徽标。新增 37 FA-15 债权投资、38 FA-16 FVOCI 债权、39 FA-17 公允价值投资、40 FA-18 预期信用损失、41 FA-19 可转换债券、42 FA-20 折旧、43 加权平均/先进先出成本结转过账预览（“GL 核对”表，GL-COST-02/04）、44 作业成本过账（来源模块 ABCCOST，GL-COST-03）、45 分批法预览的两张 GL 核对表（GL-COST-05）、46/47/48 核销、调整、科目明细的 ✦（AI-23/24/25；48 的摘录只含前 3 行）。`seed-docs.mjs` 另过账 AR-ADJ37、AR-LEDGER37A/B（PARTY2，10×100），`seed-ids.json` 增 `settlementParty`、`settlementInvoice`、`adjustmentSource`、`ledgerAccount`。43/44 经 UI 写入临时账套，三个成本池/科目都用 prepare.mjs 已建的 5300。自测：`capture.selftest.mjs` 19 项（98 张含 2 张补拍，含 43–48 的负例）。**选择器来自源码，已在门 2 真实 Chrome 预演中逐项确认（四处与真实页面不符已修，见 #846）。** 下文凡写 36 个场景、72 张、29 行、`noBadge` 处，均为 v0.36.0 的历史记录，以本段为准。
+
+**v0.36.0 相对 v0.35.0 的变化（S49）**：capture 的场景由 31 个增至 36 个（72 张，外加 A4 补拍），目录行数 29（`CATALOGUE_ROWS`）；新增 32 FA-12 权益法、33 FA-13 合并抵销、34 FA-14 租赁负债、35 GL-COST-01 成本结转预览 ✦、36 过账并冲销；28 英文宽表按回顾 A4 在 `.grid-wrap` 内滚到最右后补拍 `28-ma14-transfer-pricing-<tag>-scrolled.png`（中文不溢出则不补拍；只滚表格容器，视口与断言不变，末列表头须完整在容器内）。`prepare.mjs` 额外建 6 个可过账科目（1510 / 1520 / 1530 / 5200 / 2400 / 5300，非控制科目），35–36 用它们；场景 36 经 UI 写入临时账套（批次号 `JOBCOST-<ZH-RED|EN-GREEN>`），不碰其他账套。35 的答案不得含这六个科目代码。下文各节若仍写 31 个场景、62 张、27 行，均指 v0.35.0 的历史记录，以本段为准。选择器来自源码，门 2 真实浏览器预演逐项确认。自测 `capture.selftest.mjs` 现为 13 项（含 A4 补拍的末列裁切负例、“不溢出则不补拍”、33 的六组分录负例、36 的批次号负例与凭证页缺来源模块的负例）。假浏览器的答案按各场景真实的中英文句型给出：27 为 `2000.00 is under-applied and closes to cost of goods sold`，35（路由在 costing-postings 时）为 `the under-applied 2000.00 is debited`，互不借用；36 核对过账记录列表行（来源类型“分批法/Job order costing”与批次号）、运行详情的批次号（详情不渲染模块）、过账凭证页的“来源模块: JOBCOST”（Source module: JOBCOST）与含批次号的摘要。
+
+**门 2 真实浏览器预演发现的不符（Demo 修正 PR 已修）**：33 的合并分录（六组）高于 900 px 视口，该场景像目录一样把视口调到实测高度；32/33 的分录预览与合并净利润区先滚入屏内再断言；35 的解读按钮真实文案是「解读 / Explain」（不是「AI 解读」），并滚到分录表可见；36 冲销后状态只在运行详情区内核对。36 的运行详情页没有 AI 界面（✦ 解读只在预览页），这一张 shot 以 `noBadge` 跳过“演示 AI 徽标在视口内”检查，其余检查（宽度、语言、主题、教学开关、无加载态）不变。
+
+（以下为 v0.35.0 文档，数字按上段更新。）
+
+这些脚本是发布文档，不是产品或 CI 代码。本 PR 的验证：语法检查；`shoot-guard.selftest.mjs`、`screen.selftest.mjs`（含顶层声明顺序守卫）；**capture 自测 `capture.selftest.mjs`（D1036 ① 门 1，31 个场景全量、两种语言共 62 张，另有负例）**；**窗口入口桩测 `window-commands.selftest.mjs`（10 项，无浏览器；含首读撞上独占写表头的重试，只重试 Win32 32/33，其余读错误归因快照并停窗）**；以及下面的替身演练（开窗前另跑，证据随窗口申请）。自测的假 page 只按定位链的形状作答，证明场景流程、助手调用与断言接线（行数、引用数字、不得出现的标识符），**不证明选择器能匹配真实页面**；那是窗口前真实浏览器预演（门 2，D480）的事。`-SkipCapture` 与替身也都不启动浏览器。正式运行只能在 D442 时段内，且只通过单一入口 `window-commands.ps1`。
+
+## 本版实际计数
+
+按脚本实际计算（不从上一版复制）；下文的历史段落未改。
+
+| 项目 | v0.39.0 实际 | 出处 |
+| --- | --- | --- |
+| 场景数 | 58 | `docs/demo/v0.39.0/README.md:29`；`capture-v0.39.0.mjs` 的 `scenes` 数组（`capture.selftest.mjs` 断言 58） |
+| 基础截图 | 122（61 × 2；61 = 58 个场景 + 第二张 50b、55b、57b） | `capture-v0.39.0.mjs:1659`、`:1791`、`:1838`（三处第二张）；`capture.selftest.mjs` 的前缀表 |
+| `-scrolled` 补拍 | 2（场景 28 中英各 1） | `capture.selftest.mjs`（124 − 122） |
+| 实拍总数 | 门 1 假浏览器 124；门 2 真实 Chrome 张数以预演日志为准 | `node --test docs/demo/v0.39.0/scripts/capture.selftest.mjs`（32 项全过，124 张） |
+| 目录行数 | 40 | `capture-v0.39.0.mjs:38`（`CATALOGUE_ROWS`）；`docs/demo/v0.39.0/README.md:23` |
+
+下文提到的“31 个场景 / 62 张”是 v0.35.0 的计数，随脚本说明沿用，未逐版更新。
+
+## 文件
+
+- `run-v0.39.0.ps1`：新建临时账套（`%TEMP%\erp-demo-*`），启动演示 AI 应用，依次播种（`seed-trade.mjs`、`seed-docs.mjs`），每步前 `Assert-Owner`，启动 capture，清理。端口必须是时段批准的值，拒绝 4173。`-StubServer <路径>` 只替换真实树步骤（web dist、迁移、prepare 和应用本身），供替身演练用。
+- `run-lib.ps1`：`Assert-Owner`（不符时报 `port owner mismatch <步骤> listeners=<PID 列表或 none>`，能区分被他人接管与无人监听）、`Write-AccountReceipt`（SHA-256 用 .NET；枚举、哈希、写入任一出错即抛异常，并回读核对行数）。`prepare.mjs`：沿用 v0.23.0，额外建存货控制科目 1310（库存商品必需）。
+- `seed-docs.mjs`：经真实 HTTP API 保存场景要解读的单据，并写出 `seed-ids.json`：库存商品 STOCK（五个必填科目：收入 4000、存货 1310、销货成本 5000、盘亏 5000、盘盈 4000）与服务商品 SERVICE、采购发票 AP-STOCK34（过账凭证 = AI-14 的凭证）、销售发票 AR-STOCK34、订单 PO-DEMO35、报价 QT-DEMO35（有效期 = 当天 + 30 天）。
+- `snapshot-loop.ps1`：包装 `scripts/slot/gate-snapshot.ps1`，工具退出后写 `<OutFile>.exit` 回执（退出码、行数、TSV 的 SHA-256、起止时间）。
+- `stub-server.mjs`、`stub-rehearsal.ps1`：替身与演练（见下）。
+- `screen.mjs`、`screen.selftest.mjs`：「元素是否整个在视口内（且在其滚动容器内）」的纯几何判定，`mustBeOnScreen` 用它；自测含 v0.36.0 首次干跑失败的真实数值（订单行表 y=995、视口高 900）的拒绝分支。`node --test docs/demo/v0.39.0/scripts/screen.selftest.mjs`。
+- `capture-v0.39.0.mjs`：31 个场景 × 中文红 / 英文绿，1440 px，共 62 张。01 目录改为 27 行（FA-11、MA-15、FA-12 并入；FA-12 随 FAMA-30 在 RC 之后合并，本版不演示它，场景留到 v0.36.0；行数是脚本顶部的常量 `CATALOGUE_ROWS`）；21–25 同 v0.34.0；**新增 26 FA-11 递延所得税、27 MA-15 分批法、28 MA-14 转移定价（可接受区间 38.00–50.00 同屏，补 D1028 缺口）、29 订单列表 ✦（AI-19，补 D1030 缺口）、30 报价列表 ✦（AI-20）、31 发票详情 ✦（AI-21，截图后按 Esc 只关 ✦ 面板、对话框仍在）**。场景函数在 `scenes` 数组里按序注册（函数声明，无 TDZ 风险；自测首次运行就抓到了一处 `const` 写法并已改掉）。环境变量 `ERP_CAPTURE_FAKE_BROWSER` / `ERP_CAPTURE_SCENES` 只供自测使用，正式运行不设。
+- `window-commands.ps1`（D1036 ②）：窗口的**唯一入口**，以其 SHA-256 申请批准。参数 `-AppRoot -ToolRoot -OutDir -Port`（拒绝 4173、两树相同、OutDir 在工作树内或非空）。顺序：app 树 `npm run build` → 后台 `snapshot-loop.ps1`（端口与 4173）→ 浏览器干跑（复验，失败即停）→ `slot-run.ps1`（`steps-v0.39.0.ps1`）→ 停止快照循环。每步在同一进程内即时把退出值追加到**该步自己的原始日志**（`build.log`、`browser-dry.log`、`slot-run.log`、`snapshot.tsv.log`）和 `window.log`，另写 `<步骤>.exit`（`exit=<n> at=<带时区偏移的时间>`）；快照循环须在浏览器阶段前有存活进程和**首个实际样本**（TSV 表头不算：snapshot 1 的数据行须覆盖应用端口与 4173 两个端口且无 error 行），干跑后进入正式 slot 前再查一次仍存活；提前退出、无首个样本、非零退出、180 s 超时、回执缺失或无效都算窗口失败（`failed=snapshot`，退出非零）；最后写 `evidence-index.txt`：每个 `.exit` 的 mtime（含时区偏移）、UTC mtime、字节数和**原始字节**的 SHA-256。任一步非零即停，不重试。
+- `capture.selftest.mjs`、`fake-browser.mjs`（门 1）：`node --test docs/demo/v0.39.0/scripts/capture.selftest.mjs`。无场景过滤，走全部 31 个场景、两种语言共 62 张（假 page 对 02–20 的页面求值作了建模）；负例：答案含不得出现的标识符、答案只含调整后数字 102000.00（只注入场景 27，断言 MA-15 的具体错误）、发票状态单独不符（场景 31，行数与方向正确）、缺少差额区（27）、未知场景名，均须失败。26/27/31 另有同屏断言（分录预览、差额区、发票行数、方向词与**状态**（对话框未结项徽标映射到答案状态句）与答案一致、借贷方词）。窗口入口另有 `window-commands.selftest.mjs`（`node --test`，桩树放 %TEMP%，不起浏览器、不开端口），覆盖成功路径的退出证据与四种快照失败。
+
+## D1019：两个正式记录步骤
+
+1. **清理前的账套清单**：runner 在 `finally` 里、删除账套前，把账套下每个文件的相对路径、字节数、SHA-256 写入 `<Shots 的上一级>\account-receipt.txt`（失败时也写；`-ReceiptFile` 可改位置）。**回执写不完整就不删账套**：保留账套、输出 `account kept at <路径>` 并以非零退出，由人处置。
+2. **快照循环的退出码与回执**：开窗时用 `snapshot-loop.ps1` 起每分钟快照，不要直接起 `gate-snapshot.ps1`。窗口后 `run-through` 列出 `.exit` 回执的路径、SHA-256、行数。
+
+## D1022
+
+- ① 替身演练 `stub-rehearsal.ps1 -Port <非 4173> -OutDir <目录>`：A 通过；A 另核对回执里 demo.sqlite、隐藏文件 `hidden.txt` 与隐藏目录内 `.hidden-dir\inner.txt` 的字节数与 SHA-256 值及 `files=4`；B 端口在 12 次 seed 写入后被 holder 进程取走（holder 确认已监听才放行响应），`Assert-Owner "before documents seed"` 必须拒绝，并在同一条消息里断言 `listeners=<holder 的 PID>`、拒绝后 0 次写入、holder 0 次请求（原始请求日志 `stub-requests.jsonl`）、回执仍写出；F 无人监听（替身退出）必须同样拒绝且报 `listeners=none`；E 回执无法写入时退出非零、账套保留；C 替身是有状态的（模板 11）：必填字段、伙伴/商品/税码须已建、商品类型与必填科目（`trade-master-product.ts`）、单据方向与商品角色（`trade-inventory-lines.ts:18`）、报价有效期、发票须先预览再确认，不符返回 400，seed 未用到的写路由返回 404；C 同时有正例与 8 个负例（事件确认另有 4 个指纹绑定负例：改金额/备忘/日期/公司沿用旧指纹须 409，请求日志中 `/events/confirm` 无 200）；D 快照包装保留退出码与回执。窗口内的干跑不能代替它。`-OutDir` 必须是空目录或新目录，否则演练拒绝运行（旧证据不得混入）；请求日志缺失即失败。本轮原始产物（每个 case 的 `stub-requests.jsonl`、`runner.log`、回执、B 的 `.holder`/`.ready`、`C-direct.jsonl`）存于 `../rehearsal-evidence/`，B 的同次拒绝行见其 `runner.log`。
+- ② 开窗前核对回执并把样本附在窗口申请里；窗口后 `run-through.md` 列实际产物（路径、SHA-256、行数），缺件按偏差报 TL。
+- ④ 本版改变的全库计数是样例目录 27 行（FA-11、MA-15、FA-12 并入）。硬编码位置：`capture-v0.39.0.mjs` 的常量 `CATALOGUE_ROWS`（断言 ×2 与截图名 `01-catalogue-27-…` 都用它）和本 README；用户文档 `docs/user/teaching-samples.md` 须在日期 PR 前核对为 27 行（以仓库现状为准）。
+- ⑤ 每个解读场景都在拍前、拍后断言被解读对象在视口内可见（订单行表按订单号命名、未开票列（第 7 列）表头与两条业务行（不含汇总行）的未开票格 10、4 在滚动容器内可见、凭证标题与分录表含 1310、存货对话框与流水行、报价区域与明细行、发票列表含四个发票号），并断言答案里的数字与该表一致（分录行数、收发笔数、报价行数与有效期、发票张数）；答案不得出现订单号、报价号或 PARTY。
+
+**未经干跑核实的点**：凭证分录表的选择器 `.jv-detail .jv-rows`（由源码推断）；存货流水表 `aria-labelledby='inv-movements-title'`；发票列表容器 `.tinv-list-scroll` 内的行按钮；报价区域名含报价号；各场景 demo 答案的措辞（如“共 N 行分录”“共 N 笔收发”“有效期至”“共 N 张发票”）与行数一致；（seed-docs 已由真实树 `-SkipCapture` 验证被接受。）这些任何一项不符，窗口内干跑会失败，不要放宽断言去迁就。
+
+## 场景 21–25 的视口排查（v0.34.0 首次干跑后，沿用）
+
+v0.34.0 首次干跑（窗口 SHA c7e0dfd）在场景 21 失败：订单行表在 y=995，落在 900 高视口之外。修法是拍前用 `revealBottom` 把被解读对象滚到视口内（底边距视口底 `REVEAL_MARGIN`=120 px，让上方的标题与金额一起入镜；✦ 面板是 `position: fixed`，始终在屏），断言不变（D11），并按 D1022 ⑤ 新增“答案元素在视口内”的断言；`shoot` 对这些场景用 `keepScroll`，不再回滚到顶部。
+
+| 场景 | 被解读对象与断言 | 首屏落在视口外的风险 | 处理 |
+|---|---|---|---|
+| 21 订单 | 订单行表（按订单号命名；断言第 7 列表头与两条业务行的未开票格 10 / 4 在容器内可见，汇总行不计行数；整段表头最窄 1040 px，抽屉打开后放不下，故不整表判定） | 已发生：订单页顶部是列表与筛选，行表在 y=995 | `revealBottom(行表)` |
+| 22 凭证 | `.jv-detail` 标题 + `.jv-rows` | 有：凭证详情在列表与表单之下，位置未知 | `revealBottom(.jv-detail)`，标题与分录表仍各自断言 |
+| 23 存货 | 对话框标题 + 流水行 | 有：流水表在商品信息之下，对话框内部可能要滚动 | `revealBottom(流水行)` |
+| 24 报价 | 报价区域 + 明细行 | 有：区域在列表与表单之下，区域整体须入视口 | `revealBottom(区域)` |
+| 25 发票列表 | 列表容器内四个发票号的单元格 | 较低：列表在页首筛选之下，仅四行；仍统一处理 | `revealBottom(列表)` |
+
+边界：如果被滚动的元素加上其标题高于视口，`mustBeOnScreen` 会如实失败，不会放宽。这些位置判断来自源码与 21 的失败截图，不是浏览器运行；仍由窗口内的浏览器干跑首次验证（脚本没有场景子集开关，干跑跑全量）。
+
+## v0.34.0 第二次窗口干跑（cdd25f4）：TDZ 缺陷
+
+干跑在场景 21 失败：`ReferenceError: Cannot access 'answerText' before initialization`。原因是 #768 新增的顶层 `const answerText`、`WITHHELD`、`rowCount` 写在场景循环（顶层 `try {`）之后，而场景在文件顶部就开始执行；顶层 `const` 不提升。修法：三者移到 `PAYMENT_PROMPT` 之后、场景开始之前。防护：`screen.selftest.mjs` 的顺序守卫要求 `try {` 之后不得再出现顶层 `const`/`let`/`var`（旧脚本恰好报这三处）。Biome 的 `correctness/noInvalidUseBeforeDeclaration` 经试验**抓不到**（使用点在函数体内，规则不报），所以没有采用。
+**仍无浏览器覆盖的路径**：Node 自测和替身都不启动浏览器，选择器、锚点、`revealBottom` 实际滚动、31 个场景函数体（capture 自测的假 page 覆盖目录与 21–31 的流程与断言接线，但不覆盖选择器；场景 21 在抛错点之后的部分也从未执行过）都只经窗口内全量干跑验证；本守卫只覆盖声明顺序，不覆盖函数体内的其他运行时错误。
+
+## 场景 26–31 未经真实浏览器核实的点（门 2 预演要逐项确认）
+
+- 26：解读按钮名、结果表标题“当期所得税、递延所得税与所得税费用”，答案引用未格式化的 252500.00。
+- 27：表名“分批成本单”，其中含合计 182,500.00（由样例推断，未核实），答案引用 2000.00。
+- 28：`section.transfer-range` 内同屏含 38.00 与 50.00。
+- 29/30：列表 aria-label“订单列表”/“报价列表”，按钮“AI 解读当前列表”，答案“共 N 张订单/报价”，行数与表一致。
+- 31：从发票列表打开 AP-DEMO，对话框 aria-label 含发票号，按钮“AI 解读这张发票”，答案“共 N 行：”，不得含发票号；Esc 只关 ✦ 面板。
+- 任何一项不符，预演会失败：按失败修脚本并重跑自测与预演，不放宽断言。
+
+**真实浏览器预演发现的问题（均只改滚动与定位，视口断言未放宽；修后 `-Port 4391` 全量预演 exit 0、62 张）**：
+
+- 26/27：结果表顶部被滚到视口上方（y=-23）。新增 `revealTop`，先把结果表顶部放到视口顶部下 `REVEAL_MARGIN` 处再断言。
+- 28（英文）：对比表比 1440 视口宽，设计上在自己的 `.grid-wrap.scroll-hint` 内横向滚动。改为断言滚动容器完整在视口内，且容器内方法列表头、首个数值列表头和首个方法名完整可读（与场景 21 同法，不要求整张宽表进视口；自测含裁切负例）；范围区仍断言含 38.00 与 50.00。
+- 31：对话框内另有 ✦ 面板的 h3，标题改取首个 h3；真实状态徽章文本为“符号 + 词”（如 `! 未结`），取最后一个词比较。
+- 替身页同步为真实结构，断言未削弱。
