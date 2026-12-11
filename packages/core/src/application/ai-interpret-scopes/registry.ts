@@ -78,6 +78,7 @@ import { earningsPerShareScope } from "./earnings-per-share.ts";
 import { cashBudgetScope } from "./cash-budget.ts";
 import { provisionsScope } from "./provisions.ts";
 import { economicOrderQuantityScope } from "./economic-order-quantity.ts";
+import { borrowingCostsScope } from "./borrowing-costs.ts";
 import { ledgerAccountScope } from "./ledger-account.ts";
 import { businessEventScope } from "./business-event.ts";
 import { fxRateScope } from "./fx-rate.ts";
@@ -247,6 +248,7 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   cashBudget: cashBudgetScope,
   provisions: provisionsScope,
   economicOrderQuantity: economicOrderQuantityScope,
+  borrowingCosts: borrowingCostsScope,
   ledgerAccount: ledgerAccountScope,
   businessEvent: businessEventScope,
   fxRate: fxRateScope,

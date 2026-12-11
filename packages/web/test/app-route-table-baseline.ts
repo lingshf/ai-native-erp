@@ -257,6 +257,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-50 (D1149): appended after economic-order-quantity.
+  [
+    "/borrowing-costs",
+    "/borrowing-costs",
+    "../src/borrowing-costs/BorrowingCosts.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -404,6 +412,8 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.ledger", "shell.earningsPerShare", "/earnings-per-share", false],
   // FAMA-48 (D1141): appended after earnings-per-share.
   ["shell.nav.ledger", "shell.provisions", "/provisions", false],
+  // FAMA-50 (D1149): appended after provisions.
+  ["shell.nav.ledger", "shell.borrowingCosts", "/borrowing-costs", false],
   // GL-COST-01 (D1049): appended after lease-liability.
   ["shell.nav.ledger", "shell.costingPostings", "/costing-postings", false],
   ["reports.group", "reports.trial", "/reports/trial", false],

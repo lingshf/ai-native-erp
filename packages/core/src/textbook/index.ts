@@ -284,3 +284,8 @@ export {
 } from "./ma20-economic-order-quantity.ts";
 export { ma20Contrasts } from "./ma20-economic-order-quantity-contrasts.ts";
 export { ma20Figures } from "./figures-ma20.ts";
+export type * from "./borrowing-costs-types.ts";
+export { fa25BorrowingCosts, fa25Claims, fa25General, fa25Inputs } from "./fa25-borrowing-costs.ts";
+export { fa25Contrasts } from "./fa25-borrowing-costs-contrasts.ts";
+export { fa25FieldErrors } from "./fa25-borrowing-costs-field-errors.ts";
+export { fa25Figures } from "./figures-fa25.ts";

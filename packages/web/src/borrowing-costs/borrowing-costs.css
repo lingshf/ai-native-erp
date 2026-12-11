@@ -1,0 +1,86 @@
+/* FAMA-50 (D1149): the borrowing costs page. Shared looks live in components.css; this lays out
+ * the input groups, the two row tables (each scrolls in its own .grid-wrap.scroll-hint), the
+ * fields and the four small result tables. Fields stack below 600 px. */
+.bc,
+.bc-inputs,
+.bc-group,
+.bc-results,
+.bc-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.bc h3,
+.bc h4,
+.bc-note {
+  margin: 0;
+}
+.bc-note {
+  color: var(--color-text-muted);
+}
+.bc-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.bc-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+.bc-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.bc-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* An amount up to 999,999,999.99 stays on one line in its cell (rule 28). */
+.bc-rows .bc-field input {
+  min-inline-size: 10rem;
+}
+.bc-rows th,
+.bc-table th,
+.bc-table td {
+  white-space: nowrap;
+}
+.bc .ui-error-text {
+  display: block;
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.bc-actions,
+.bc-head,
+.bc-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* Suspended months and the interest cap (D1149: the accent colour). */
+.bc .bc-emphasis {
+  color: var(--color-primary);
+}
+.bc .bc-emphasis,
+.bc-stale {
+  font-weight: 600;
+}
+.bc-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.bc-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+@media (max-width: 599px) {
+  .bc-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
