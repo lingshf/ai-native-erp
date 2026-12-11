@@ -77,6 +77,8 @@ const L = {
   badge: { zh: "演示 AI", en: "Demo AI" },
   send: { zh: "生成演示", en: "Run demo" },
   generate: { zh: "一键生成教学样例公司", en: "Generate a teaching-sample company" },
+  loadMore: { zh: "加载更多", en: "Load more" },
+  notLoaded: { zh: /不在已加载的页中/u, en: /is not on the loaded pages/u },
   catalogue: { zh: "教材样例", en: "Textbook samples" },
   open: { zh: "打开", en: "Open" },
   sample5: { zh: "载入教学样例 MA-5", en: "Load teaching sample MA-5" },
@@ -285,6 +287,12 @@ async function generate(page, combo) {
   await table.locator("tbody tr").first().waitFor();
   // The catalogue renders before the generated company exists; its links point at DEFAULT until the success status (listing MA-4) appears.
   await page.getByRole("status").filter({ hasText: /MA-4/u }).first().waitFor();
+  // Gate 2 (v0.39.0): after many generations the new company falls beyond the first company pages and the catalogue says so ("... is not on the loaded pages") and shows no open links; the notice's own [Load more] (the last one on the page) reads the next pages.
+  for (let pages = 0; pages < 10 && (await page.getByText(L.notLoaded[combo.lang]).count()); pages++) {
+    await page.getByRole("button", { name: L.loadMore[combo.lang], exact: true }).last().click();
+    await page.waitForTimeout(500);
+  }
+  must(!(await page.getByText(L.notLoaded[combo.lang]).count()), `${combo.lang} the generated company is still not on the loaded pages after 10 pages`);
   return table;
 }
 
@@ -1821,11 +1829,13 @@ async function dimensionInterpret({ page, combo, tag }) {
 async function fa22IntangibleAssets(args) {
   const { page, combo, tag } = args;
   const body = page.locator(".intangible-results-body");
+  // The whole results body is 992 px tall (real Chrome), more than the viewport: the shot anchors on the schedule table (year 4 and the impairment); 590,000.00 is asserted in the body text.
+  const schedule = page.locator('table[aria-labelledby="intangible-schedule"]');
   const figures = async () => {
     const text = await body.innerText();
     for (const figure of ["590,000.00", "70,000.00", "110,344.83"]) must(money(figure).test(text), `${tag} FA-22 results do not carry ${figure}: ${text}`);
   };
-  await calculatorInterpret(args, { id: "FA-22", figure: money("110,344.83"), explain: L.explainFa22, name: "57-fa22-intangible-assets", answerFigure: [plain("590000.00"), plain("70000.00"), plain("110344.83")], anchor: () => body, also: async () => figures() });
+  await calculatorInterpret(args, { id: "FA-22", figure: money("110,344.83"), explain: L.explainFa22, name: "57-fa22-intangible-assets", answerFigure: [plain("590000.00"), plain("70000.00"), plain("110344.83")], anchor: () => schedule, also: async () => figures() });
   await page.getByLabel(L.capitalisedField[combo.lang], { exact: true }).fill("0.00");
   const tick = page.getByRole("checkbox", { name: L.testedTick[combo.lang] });
   if (!(await tick.isChecked())) await tick.check();
