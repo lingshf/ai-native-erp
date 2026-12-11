@@ -1019,7 +1019,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
-| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/FAMA-43-intangible-assets.md:110](tasks/FAMA-43-intangible-assets.md) 等 11 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 12 处 |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:192](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:193](tasks/S45.md) |
@@ -1180,7 +1180,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1148 | 表 | FA-19-FIX 设计：`packages/infra/src/demo-ai-bond-payable.ts:81`… | [design/tasks/S62.md:191](tasks/S62.md) |
 | D1149 | 表 | FAMA-50 / FA-25 设计：<br>① 新页面 `/borrowing-costs`、样例 FA-25（MA-… | [design/tasks/FAMA-50-borrowing-costs.md:261](tasks/FAMA-50-borrowing-costs.md) |
 | D1150 | 表 | AUDIT-04 设计：<br>① 只交清单：盘点全部计算器样例（`c9970e3` 37 个）的 ✦ 范围在 Copi… | [design/tasks/AUDIT-04-premise-absent-claims.md:115](tasks/AUDIT-04-premise-absent-claims.md) |
-| D1151 | 表 | AUDIT-04 清单后续的 Backlog 顺序（S63 候选 Backlog）：<br>① 按清单第六节拆为 8 项… | [design/tasks/S62.md:192](tasks/S62.md)；[design/tasks/AUDIT-11-premise-absent-fa-p2b.md:6](tasks/AUDIT-11-premise-absent-fa-p2b.md) |
+| D1151 | 表 | AUDIT-04 清单后续的 Backlog 顺序（S63 候选 Backlog）：<br>① 按清单第六节拆为 8 项… | [design/tasks/S62.md:192](tasks/S62.md)；[design/tasks/AUDIT-11-premise-absent-fa-p2b.md:6](tasks/AUDIT-11-premise-absent-fa-p2b.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:6](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) |
 | D1152 | 表 | AUDIT-05（AUDIT-04 P1-甲）设计：<br>① 修 FA7-1、FA8-2、FA9-1、FA10-2、F… | [design/tasks/AUDIT-05-premise-absent-fa-a.md:118](tasks/AUDIT-05-premise-absent-fa-a.md) |
 | D1153 | 表 | 补充 D1149 ⑥：新路由 `src/borrowing-costs/BorrowingCosts.tsx` 的预算放… | [design/tasks/FAMA-50-borrowing-costs.md:262](tasks/FAMA-50-borrowing-costs.md) |
 | D1154 | 表 | AUDIT-06（AUDIT-04 P1-乙）设计：<br>① 修 FA14-3、FA14-6、FA15-2、FA15-… | [design/tasks/AUDIT-06-premise-absent-fa-b.md:121](tasks/AUDIT-06-premise-absent-fa-b.md) |
@@ -1190,3 +1190,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1158 | 表 | AUDIT-08（AUDIT-04 P1-丁）设计：<br>① 修 MA8-1、MA8-2、MA8-3、MA9-3、MA… | [design/tasks/AUDIT-08-premise-absent-ma-a.md:153](tasks/AUDIT-08-premise-absent-ma-a.md) |
 | D1159 | 表 | AUDIT-10（AUDIT-04 P2-甲）设计：<br>① 修 FA6-1、FA7-2、FA7-4、FA8-1、FA… | [design/tasks/AUDIT-10-premise-absent-fa-p2.md:133](tasks/AUDIT-10-premise-absent-fa-p2.md) |
 | D1160 | 表 | AUDIT-11（P2-乙，7 行）的修正口径：<br>① 只在被点名的状态下加分支，原句保留 | [design/tasks/AUDIT-11-premise-absent-fa-p2b.md:139](tasks/AUDIT-11-premise-absent-fa-p2b.md) |
+| D1161 | 表 | AUDIT-12（P2-丙，7 行加 1 个观察项）的修正口径：<br>① 只在被点名的状态下加分支，原句保留 | [design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:143](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) |
