@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../../ui/index.ts";
 import type { InventoryText } from "../../ui/inventory-labels.ts";
@@ -30,7 +30,9 @@ function useDraftState(company: string, initial: Draft) {
   const [draft, setDraft] = useState(initial);
   const [page, setPage] = useState(0);
   const [focus, setFocus] = useState<string | null>(null);
-  useEffect(() => saveDraft(company, draft), [company, draft]);
+  // Saved at commit, not after paint: an AI hand-off arriving once the draft shows must find it
+  // saved, or it would replace the draft without asking (#911).
+  useLayoutEffect(() => saveDraft(company, draft), [company, draft]);
   useEffect(() => {
     if (focus) document.getElementById(focus)?.focus();
     setFocus(null);
