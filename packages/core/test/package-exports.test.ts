@@ -90,6 +90,8 @@ const domainContracts = [
   "earnings-per-share-schema",
   "cash-budget",
   "cash-budget-schema",
+  "provisions",
+  "provisions-schema",
   "costing-posting",
   "costing-posting-schema",
   "insights",

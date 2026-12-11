@@ -87,6 +87,8 @@
     "./contracts/earnings-per-share-schema": "./src/contracts/earnings-per-share-schema.ts",
     "./contracts/cash-budget": "./src/contracts/cash-budget.ts",
     "./contracts/cash-budget-schema": "./src/contracts/cash-budget-schema.ts",
+    "./contracts/provisions": "./src/contracts/provisions.ts",
+    "./contracts/provisions-schema": "./src/contracts/provisions-schema.ts",
     "./contracts/costing-posting": "./src/contracts/costing-posting.ts",
     "./contracts/costing-posting-schema": "./src/contracts/costing-posting-schema.ts",
     "./contracts/insights": "./src/contracts/insights.ts",

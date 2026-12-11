@@ -76,6 +76,7 @@ export const navigation: readonly NavGroup[] = [
       { to: "/revenue-recognition", label: "shell.revenueRecognition" },
       { to: "/intangible-assets", label: "shell.intangibleAssets" },
       { to: "/earnings-per-share", label: "shell.earningsPerShare" },
+      { to: "/provisions", label: "shell.provisions" },
       { to: "/costing-postings", label: "shell.costingPostings" },
     ],
   },
