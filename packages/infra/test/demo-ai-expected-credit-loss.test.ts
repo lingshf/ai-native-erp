@@ -20,6 +20,14 @@ const answer = (language: "zh" | "en", inputs: Inputs = fa18.inputs, teaching = 
     result: expectedCreditLossResult(inputs),
   } satisfies AiInterpretContext);
 const SAMPLE_FIGURES = ["8000.00", "935548.91", "93511.09", "19990.65", "10009.35", "230000.00"];
+/** Case 4 with the second expected loss raised by the unwinding: impairment 0.00 (AUDIT-04 FA18-3). */
+const impairmentExactlyZero: Inputs = {
+  ...cases.twoStageThree.inputs,
+  assessments: [
+    { stage: "3", expectedLoss: "300000.00" },
+    { stage: "3", expectedLoss: "329985.95" },
+  ],
+};
 
 describe("demoExpectedCreditLoss", () => {
   it("quotes the six sample amounts and the allowance from 200000.00 to 230000.00", () => {
@@ -48,6 +56,20 @@ describe("demoExpectedCreditLoss", () => {
     );
     expect(answer("en", cases.twoStageThree.inputs)).toContain("yet 29985.95 is reversed");
     expect(answer("zh")).not.toContain("预期信用损失不变");
+  });
+
+  // AUDIT-06 (D1154) FA18-3: an impairment of 0.00 is neither a charge nor a reversal.
+  it("impairmentExactlyZero: the unwinding alone covers the increase", () => {
+    const zh = answer("zh", impairmentExactlyZero);
+    expect(zh).toContain(
+      "少确认的 29985.95 元计入损失准备，正好补足预期信用损失的增加，本期不计提也不转回，准备 300000.00 + 29985.95 = 329985.95 元。",
+    );
+    expect(zh).not.toContain("只计提");
+    const en = answer("en", impairmentExactlyZero);
+    expect(en).toContain(
+      "The 29985.95 not recognised goes to the allowance and exactly covers the increase, so this period neither charges nor reverses: 300000.00 + 29985.95 = 329985.95.",
+    );
+    expect(en).not.toContain("charges only");
   });
 
   it("case 3 and the widest set quote no amortised-cost row; the widest adds the reassessment", () => {

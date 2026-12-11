@@ -39,6 +39,34 @@ describe("demoLeaseLiability", () => {
     expect(en.text).toContain("as the balance shrinks interest broadly falls");
   });
 
+  // AUDIT-06 (D1154) FA14-3: no fall is claimed for one period or when interest does not fall.
+  it.each([
+    [
+      "one period",
+      cases.onePeriodInArrears.inputs,
+      "只有 1 期，利息 4761.90 元；合计利息 4761.90 元。",
+      "There is one period, with interest 4761.90; total interest is 4761.90.",
+    ],
+    [
+      "interest 0.00 in both rows",
+      {
+        payment: "0.01",
+        periods: "2",
+        ratePercent: "1.00",
+        timing: "end",
+        initialDirectCosts: "0.00",
+      },
+      "第 1 期利息 0.00 元，最后一期 0.00 元；合计利息 0.00 元。",
+      "Period 1 carries 0.00 of interest and the last period 0.00; total interest is 0.00.",
+    ],
+  ] as const)("%s: quotes the interest without a trend", (_, inputs, zhSaid, enSaid) => {
+    const { zh, en } = answer(inputs);
+    expect(zh.text).toContain(zhSaid);
+    expect(zh.text).not.toMatch(/下降|随之/u);
+    expect(en.text).toContain(enSaid);
+    expect(en.text).not.toContain("falls");
+  });
+
   it("says paying in advance discounts one period fewer (case 1)", () => {
     const { zh, en } = answer(cases.inAdvance.inputs);
     expect(zh.text).toContain("现值少折一期：只把尚未支付的 4 期付款折现，租赁负债为 354595.05 元");

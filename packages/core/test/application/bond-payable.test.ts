@@ -17,7 +17,10 @@ import {
   fa19Refusals,
   fa19Smallest,
 } from "@erp/core/textbook";
-import { bondPayableClaimsInstruction } from "../../src/application/ai-interpret-scopes/bond-payable.ts";
+import {
+  bondPayableClaimsInstruction,
+  bondPayableInstructions,
+} from "../../src/application/ai-interpret-scopes/bond-payable.ts";
 import { expectInvariants, finOneSchedule, ok } from "./bond-payable-support.ts";
 
 describe("FA-19 convertible bond (issuer)", () => {
@@ -210,21 +213,26 @@ describe("FA-19 claims (AUDIT-03, D1145)", () => {
   });
 
   it("states each side in the instruction, carried out on the other side at conversion", () => {
+    const amortises =
+      "Each period's difference between the interest expense and the coupon amortises it.";
     expect(instructionFor(fa19.inputs)).toContain(
-      "The initial `interestAdjustment` is a debit. At conversion the remaining `interestAdjustmentAtConversion` is credited out.",
+      `The initial \`interestAdjustment\` is a debit. ${amortises} At conversion the remaining \`interestAdjustmentAtConversion\` is credited out.`,
     );
     expect(instructionFor(fa19Contrasts.premium.inputs)).toContain(
-      "is a credit: the liability is above the face. At conversion the remaining `interestAdjustmentAtConversion` is debited out.",
+      `is a credit: the liability is above the face. ${amortises} At conversion the remaining \`interestAdjustmentAtConversion\` is debited out.`,
     );
     expect(instructionFor(fa19Contrasts.couponAtMarket.inputs)).toContain(
-      "There is no initial interest adjustment: the liability equals the face. At conversion no interest adjustment remains.",
+      "There is no initial interest adjustment: the liability equals the face. There is nothing to amortise. At conversion no interest adjustment remains.",
     );
     // Amortised to 0 by conversion: the same neutral sentence, after a debit at issue.
     expect(instructionFor(fa19Contrasts.atMaturity.inputs)).toContain(
-      "The initial `interestAdjustment` is a debit. At conversion no interest adjustment remains.",
+      `The initial \`interestAdjustment\` is a debit. ${amortises} At conversion no interest adjustment remains.`,
     );
     for (const inputs of [fa19Contrasts.couponAtMarket.inputs, fa19Contrasts.atMaturity.inputs])
       expect(instructionFor(inputs)).not.toContain("amortised");
+    // AUDIT-06 (D1154) FA19-3: the fixed text no longer amortises an adjustment that may not exist.
+    expect(bondPayableInstructions).not.toContain("the difference amortises");
+    expect(bondPayableInstructions).toContain("not the coupon; name its side only as listed");
   });
 
   it("calls only a zero equity component an ordinary bond, and adds nothing for share capital", () => {

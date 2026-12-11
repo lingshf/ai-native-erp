@@ -22,6 +22,26 @@ const answer = (language: "zh" | "en", inputs: Inputs = fa17.inputs, teaching = 
 const SAMPLE_FIGURES = ["2000.00", "70000.00", "12000.00", "58000.00", "45000.00", "13000.00"];
 
 describe("demoFairValueInvestment", () => {
+  // AUDIT-06 (D1154) FA17-4: no dividends, so FVOCI's profit or loss is not "dividends only".
+  it.each([
+    ["noCostsNoDividends", cases.noCostsNoDividends.inputs],
+    ["soldAtOnce", cases.soldAtOnce.inputs],
+  ] as const)(
+    "%s: says there are no dividends and FVOCI has nothing in profit or loss",
+    (_, inputs) => {
+      const { fvtpl, profitOrLossDifference: d } = fairValueInvestmentResult(inputs);
+      const zh = answer("zh", inputs);
+      expect(zh).toContain(
+        `本期没有现金股利。交易性金融资产处置收益 ${fvtpl.disposalGain} 元计入投资收益，损益合计 ${fvtpl.profitOrLoss} 元；FVOCI 权益没有计入损益的项目，损益合计 0.00 元；两列损益相差 ${d} 元。`,
+      );
+      expect(zh).not.toMatch(/两列都计入投资收益|只有股利/u);
+      const en = answer("en", inputs);
+      expect(en).toContain(
+        `There are no cash dividends. FVTPL's disposal gain ${fvtpl.disposalGain} is investment income, profit or loss ${fvtpl.profitOrLoss} in total; FVOCI equity has nothing in profit or loss (0.00); the difference is ${d}.`,
+      );
+      expect(en).not.toContain("dividends only");
+    },
+  );
   it("quotes 2000.00, 70000.00, 12000.00, 58000.00, 45000.00 and 13000.00 in both languages", () => {
     for (const text of [answer("zh"), answer("en")]) {
       for (const figure of SAMPLE_FIGURES) expect(text).toContain(figure);

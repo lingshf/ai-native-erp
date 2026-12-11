@@ -7,10 +7,12 @@ import {
   calculateExpectedCreditLoss,
   type ExpectedCreditLossFigures,
   type ExpectedCreditLossInputs,
+  expectedCreditLossAnswerClaims,
   expectedCreditLossContextResult,
   expectedCreditLossSteps,
 } from "@erp/core/contracts/expected-credit-loss";
 import { fa18Contrasts, fa18ExpectedCreditLoss as fa18, fa18Limits } from "@erp/core/textbook";
+import { expectedCreditLossInstructions } from "../../src/application/ai-interpret-scopes/expected-credit-loss.ts";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
 const decimal = (value: bigint) => {
@@ -149,6 +151,31 @@ describe("FA-18 three-stage impairment", () => {
     expect(sample.excerpt[2]).toMatchObject({ stage: 3, interestBasisAmount: "935548.91" });
     const one = expectedCreditLossContextResult(ok(fa18Contrasts.oneStageThree.inputs));
     expect(one).toMatchObject({ assessmentRows: 1, excerpt: [{ period: 1 }] });
+  });
+});
+
+describe("FA-18 answer claims (AUDIT-06, D1154)", () => {
+  const claimsOf = (inputs: ExpectedCreditLossInputs) =>
+    ok(inputs).rows.map((row) => expectedCreditLossAnswerClaims(row).impairment);
+
+  it("calls each row's impairment a charge, a reversal or neither", () => {
+    expect(claimsOf(fa18.inputs).at(-1)).toBe("charge");
+    expect(claimsOf(fa18Contrasts.backToStageTwo.inputs).at(-1)).toBe("reversal");
+    expect(claimsOf(fa18Contrasts.twoStageThree.inputs)).toEqual(["charge", "reversal"]);
+    const exactlyZero = {
+      ...fa18Contrasts.twoStageThree.inputs,
+      assessments: [
+        { stage: "3", expectedLoss: "300000.00" },
+        { stage: "3", expectedLoss: "329985.95" },
+      ],
+    };
+    expect(claimsOf(exactlyZero)).toEqual(["charge", "none"]);
+  });
+
+  it("tells Copilot that an impairment of 0.00 is neither a charge nor a reversal", () => {
+    expect(expectedCreditLossInstructions).toContain(
+      "a positive `impairment` is a charge, a negative one a reversal, and 0.00 is neither.",
+    );
   });
 });
 

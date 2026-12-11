@@ -45,16 +45,23 @@ function methodSentence(language: DemoLanguage, result: Result) {
     return zh
       ? "选中年数总和法：分母 n(n+1)/2 不变，分子为尚可使用年数，按累计取整，显示金额可能受舍入影响。"
       : "Sum of the years' digits is selected: the remaining years over n(n+1)/2, running totals rounded, so shown amounts may reflect rounding. ";
+  // AUDIT-06 (D1154) FA20-1: with a life of 2 years or less no year is charged at 2 / life.
+  if (result.switchYear === 1)
+    return zh
+      ? "选中双倍余额递减法：年限不超过 2 年，没有按期初账面净值 × 2 / 年限计提的年份，各年平均摊销原值减净残值。"
+      : "Double declining is selected: with a life of 2 years or less no year is charged at 2 / life; the years share the cost less the residual value evenly. ";
+  const opening = zh
+    ? "选中双倍余额递减法：前几年按期初账面净值 × 2 / 年限计提，不扣净残值。"
+    : "Double declining is selected: early years charge the opening carrying amount × 2 / life without deducting the residual value. ";
+  // FA20-3: once the cap is reached nothing is left for the last years to share.
   const capped = result.cappedYear;
-  const cap =
-    capped === null
-      ? ""
-      : zh
-        ? `第 ${capped} 年取到上限（账面净值降到净残值），之后折旧为 0。`
-        : `Year ${capped} reaches the cap (the carrying amount is down to the residual value), and later years are 0. `;
+  if (capped !== null)
+    return zh
+      ? `${opening}第 ${capped} 年取到上限（账面净值降到净残值），之后折旧为 0。`
+      : `${opening}Year ${capped} reaches the cap (the carrying amount is down to the residual value), and later years are 0. `;
   return zh
-    ? `选中双倍余额递减法：前几年按期初账面净值 × 2 / 年限计提，不扣净残值。${cap}从第 ${result.switchYear} 年起，剩余至多两年平均摊销期初账面净值减净残值。`
-    : `Double declining is selected: early years charge the opening carrying amount × 2 / life without deducting the residual value. ${cap}From year ${result.switchYear} the remaining at most two years share the opening amount less the residual value evenly. `;
+    ? `${opening}从第 ${result.switchYear} 年起，剩余至多两年平均摊销期初账面净值减净残值。`
+    : `${opening}From year ${result.switchYear} the remaining at most two years share the opening amount less the residual value evenly. `;
 }
 
 /** Equal years only when `equalYears` says so; otherwise the excerpt's last year, and its jump. */
@@ -62,6 +69,9 @@ function yearsSentence(language: DemoLanguage, result: Result) {
   const zh = language === "zh";
   if (result.method === "unitsOfProduction") return "";
   const first = result.firstYear[result.method];
+  // FA20-2: a single year is not compared with anything.
+  if (result.equalYears && result.scheduleRows === 1)
+    return zh ? `只有 1 年，折旧 ${first} 元。` : `There is one year, at ${first}. `;
   if (result.equalYears)
     return zh
       ? `${result.scheduleRows} 年中每年折旧相等，均为 ${first} 元。`

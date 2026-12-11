@@ -6,11 +6,13 @@ import {
   calculateFairValueInvestment,
   type FairValueInvestmentFigures,
   type FairValueInvestmentInputs,
+  fairValueInvestmentAnswerClaims,
   fairValueInvestmentContextResult,
   fairValueInvestmentSteps,
   type InvestmentEntry,
 } from "@erp/core/contracts/fair-value-investment";
 import { fa17Contrasts, fa17FairValueInvestment as fa17, fa17Limits } from "@erp/core/textbook";
+import { fairValueInvestmentInstructions } from "../../src/application/ai-interpret-scopes/fair-value-investment.ts";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
 const ok = (inputs: FairValueInvestmentInputs): FairValueInvestmentFigures => {
@@ -92,6 +94,23 @@ describe("FA-17 equity investment at FVTPL and FVOCI", () => {
     const widest = fairValueInvestmentContextResult(ok(fa17Limits.widest.inputs));
     const rows = fa17Limits.widest.expected.schedule;
     expect(widest).toMatchObject({ fairValueRows: 59, excerpt: [rows[0], rows[1], rows[58]] });
+  });
+});
+
+describe("FA-17 answer claims (AUDIT-06, D1154)", () => {
+  it("says dividends were received only when `dividendIncome` is not 0.00", () => {
+    const claimOf = (inputs: FairValueInvestmentInputs) =>
+      fairValueInvestmentAnswerClaims(ok(inputs)).dividends;
+    expect(claimOf(fa17.inputs)).toBe("received");
+    expect(claimOf(fa17Contrasts.noCostsNoDividends.inputs)).toBe("none");
+    expect(claimOf(fa17Contrasts.soldAtOnce.inputs)).toBe("none");
+  });
+
+  it("tells Copilot to say there are none when `dividendIncome` is 0.00", () => {
+    expect(fairValueInvestmentInstructions).toContain(
+      "Any dividends (`dividendIncome`) are investment income in both columns; when it is 0.00 say there are none and that FVOCI's `profitOrLoss` has nothing in it.",
+    );
+    expect(fairValueInvestmentInstructions).not.toContain("Dividends are investment income");
   });
 });
 

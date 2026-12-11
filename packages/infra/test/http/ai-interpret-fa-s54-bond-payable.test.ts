@@ -78,9 +78,12 @@ function contextResult(expected: BondPayableExpectation) {
   };
 }
 
-/** The claims the sample allows (D1145): a debit adjustment, credited out at conversion. */
+/**
+ * The claims the sample allows (D1145): a debit adjustment, amortised by each period's difference
+ * (AUDIT-06, D1154 FA19-3), credited out at conversion.
+ */
 const sampleClaims =
-  "Claims allowed for this result: The initial `interestAdjustment` is a debit. At conversion the remaining `interestAdjustmentAtConversion` is credited out.";
+  "Claims allowed for this result: The initial `interestAdjustment` is a debit. Each period's difference between the interest expense and the coupon amortises it. At conversion the remaining `interestAdjustmentAtConversion` is credited out.";
 
 const expected = (prompt: string): AiCall => ({
   mode: "interpret",

@@ -16,6 +16,7 @@ import {
   fa20Widest,
 } from "@erp/core/textbook";
 import { charges, expectInvariants, ok } from "./fixed-asset-depreciation-support.ts";
+import { fixedAssetDepreciationInstructions } from "../../src/application/ai-interpret-scopes/fixed-asset-depreciation.ts";
 
 describe("FA-20 depreciation methods", () => {
   it("matches every cell of the three hand-calculated schedules", () => {
@@ -121,5 +122,38 @@ describe("FA-20 invariants", () => {
       if (residual === 0) seen.noResidual += 1;
     }
     expect(Object.values(seen).every((count) => count > 0)).toBe(true);
+  });
+});
+
+// AUDIT-06 (D1154) FA20-1/2/3 and the shared excerpt sentence: the outbound text names each field's
+// way out, and the context it describes holds those values for the counterexamples.
+describe("FA-20 outbound premises (AUDIT-06)", () => {
+  const context = (inputs: FixedAssetDepreciationInputs) =>
+    fixedAssetDepreciationContextResult(ok(inputs));
+
+  it("one year: switch year 1, a single excerpt row, equal but nothing to compare", () => {
+    const one = context(fa20Contrasts.oneYear.inputs);
+    expect([one.switchYear, one.scheduleRows, one.equalYears]).toEqual([1, 1, true]);
+    expect(one.scheduleExcerpt).toHaveLength(1);
+    expect(context(fa20Contrasts.twoYears.inputs).switchYear).toBe(1);
+    expect(context(fa20Contrasts.capped.inputs).cappedYear).toBe(3);
+  });
+
+  it("the instruction states each way out", () => {
+    const text = fixedAssetDepreciationInstructions;
+    expect(text).toContain(
+      "When `switchYear` is 1 no year is charged at 2 / n and every year shares the cost less the residual value evenly; otherwise double declining charges",
+    );
+    expect(text).toContain(
+      "when `cappedYear` is null, from `switchYear` the remaining at most two years share the opening amount less the residual value evenly",
+    );
+    expect(text).toContain("when it is a year, nothing is left to share after it");
+    expect(text).toContain(
+      "it holds row 1, row 2 and the last row of `scheduleRows` for `method`, without repeats, so it has a single row when `scheduleRows` is 1",
+    );
+    expect(text).toContain(
+      "Say the years are equal only when `equalYears` is true and `scheduleRows` is above 1; with one year make no comparison",
+    );
+    expect(text).not.toContain("rows 1, 2 and the last");
   });
 });

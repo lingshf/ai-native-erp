@@ -1,5 +1,6 @@
 import { hundredths, leaseLiabilityExact } from "./lease-liability-calc.ts";
 import {
+  type LeaseLiabilityContextResult,
   leaseLiabilityShown,
   type LeaseLiabilityFigures,
   money,
@@ -110,6 +111,30 @@ export function leaseUnpaidPeriods(
   if (leaseLiabilityFieldIssue("periods", inputs.periods)) return undefined;
   if (leaseLiabilityFieldIssue("timing", inputs.timing)) return undefined;
   return Number(inputs.periods) - (inputs.timing === "start" ? 1 : 0);
+}
+
+export type LeaseInterestTrend = "singleRow" | "falls" | "notFalling";
+export interface LeaseLiabilityAnswerClaims {
+  readonly interestTrend: LeaseInterestTrend;
+}
+
+/**
+ * AUDIT-06 (D1154, FA14-3): whether the ✦ answer may say interest falls. It compares only the
+ * `interest` the excerpt already carries on its first and last rows, in cents; nothing is recomputed.
+ * - `scheduleRows` 1 → `singleRow`: ✦ "只有 1 期" / "There is one period", no fall;
+ * - last row's interest below the first's → `falls`: ✦ "利息随之总体下降" / "interest broadly falls";
+ * - otherwise → `notFalling`: ✦ quotes the first and last interest without a trend.
+ * The Copilot instruction states no trend, so it reads none of these.
+ * Only called when some payment is unpaid (`scheduleRows` ≥ 1).
+ */
+export function leaseLiabilityAnswerClaims(
+  result: Pick<LeaseLiabilityContextResult, "scheduleRows" | "scheduleExcerpt">,
+): LeaseLiabilityAnswerClaims {
+  const first = result.scheduleExcerpt[0];
+  const last = result.scheduleExcerpt.at(-1);
+  if (result.scheduleRows <= 1 || !first || !last) return { interestTrend: "singleRow" };
+  const falls = hundredths(last.interest) < hundredths(first.interest);
+  return { interestTrend: falls ? "falls" : "notFalling" };
 }
 
 export {

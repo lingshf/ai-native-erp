@@ -68,9 +68,8 @@ export const bondPayableInstructions = [
   "component. Otherwise explain that",
   "`liabilityComponent` discounts the coupons and face at `marketRatePercent`, the rate of a similar",
   "bond without the conversion right, and the proceeds less it are `equityComponent`; interest",
-  "expense is the exact opening amortised cost times the market rate, not the coupon, and the",
-  "difference amortises `interestAdjustment`; name its side only as listed at the end of this",
-  "instruction. Each amortised cost is rounded",
+  "expense is the exact opening amortised cost times the market rate, not the coupon; name its",
+  "side only as listed at the end of this instruction. Each amortised cost is rounded",
   "to the cent, so a row's `interestExpense` is its rounded `closing` minus `opening` plus `coupon`;",
   "never derive it as the shown `opening` times the rate. Quote only rows in `scheduleExcerpt`; it",
   "holds rows 1, 2 and `conversionPeriod` of `scheduleRows`, so make no claim about every period.",
@@ -80,10 +79,13 @@ export const bondPayableInstructions = [
   "are decimal strings.",
 ].join(" ");
 
+/** The issue side; only a side that exists is amortised (AUDIT-06, FA19-3). */
 const issueSide: Record<BondPayableSide, string> = {
-  debit: "The initial `interestAdjustment` is a debit.",
-  credit: "The initial `interestAdjustment` is a credit: the liability is above the face.",
-  none: "There is no initial interest adjustment: the liability equals the face.",
+  debit:
+    "The initial `interestAdjustment` is a debit. Each period's difference between the interest expense and the coupon amortises it.",
+  credit:
+    "The initial `interestAdjustment` is a credit: the liability is above the face. Each period's difference between the interest expense and the coupon amortises it.",
+  none: "There is no initial interest adjustment: the liability equals the face. There is nothing to amortise.",
 };
 const conversionSide: Record<BondPayableSide, string> = {
   debit: "At conversion the remaining `interestAdjustmentAtConversion` is credited out.",

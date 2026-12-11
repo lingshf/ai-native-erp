@@ -52,7 +52,10 @@ function splitSentence(language: DemoLanguage, figures: Figures, inputs: Inputs)
   return `Liability component ${L}: coupons and face discounted at the market rate ${rate}% of a similar bond without the conversion right. Proceeds ${inputs.proceeds} less it give the equity component ${E}. ${side}`;
 }
 
-/** Period 1 of the excerpt: the expense at the market rate, the coupon and the amortisation. */
+/**
+ * Period 1 of the excerpt: the expense at the market rate, the coupon and the amortisation; with no
+ * initial adjustment (`bondPayableClaims`, FA19-3) nothing is amortised.
+ */
 function interestSentence(language: DemoLanguage, figures: Figures) {
   const first = figures.scheduleExcerpt[0];
   if (!first) return "";
@@ -62,9 +65,17 @@ function interestSentence(language: DemoLanguage, figures: Figures) {
     return zh
       ? "第 1 期利息费用与票面利息都为 0，所以没有利息分录。"
       : "In period 1 both the interest expense and the coupon are 0, so there is no interest entry. ";
-  return zh
-    ? `利息费用按期初摊余成本 × 市场利率，不是票面利率：第 1 期利息费用 ${expense} 元，票面利息 ${coupon} 元，差额 ${unsigned(amortisation)} 元摊销利息调整。摊余成本舍入到分，利息费用 = 舍入后的期末 − 期初 + 票面利息，不用显示的期初直接乘市场利率。`
-    : `Expense = rounded closing − opening + coupon at the market rate, not the coupon rate, and not the shown opening × rate: period 1 expense ${expense}, coupon ${coupon}; the ${unsigned(amortisation)} difference amortises the adjustment. `;
+  const none = bondPayableClaims(figures).interestAdjustment === "none";
+  if (zh) {
+    const amortised = none
+      ? "；没有利息调整，不需摊销。"
+      : `，差额 ${unsigned(amortisation)} 元摊销利息调整。`;
+    return `利息费用按期初摊余成本 × 市场利率，不是票面利率：第 1 期利息费用 ${expense} 元，票面利息 ${coupon} 元${amortised}摊余成本舍入到分，利息费用 = 舍入后的期末 − 期初 + 票面利息，不用显示的期初直接乘市场利率。`;
+  }
+  const amortised = none
+    ? "there is no interest adjustment to amortise"
+    : `the ${unsigned(amortisation)} difference amortises the adjustment`;
+  return `Expense = rounded closing − opening + coupon at the market rate, not the coupon rate, and not the shown opening × rate: period 1 expense ${expense}, coupon ${coupon}; ${amortised}. `;
 }
 
 /**

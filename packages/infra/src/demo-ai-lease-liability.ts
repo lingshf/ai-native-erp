@@ -1,4 +1,5 @@
 import type { LeaseLiabilityContext } from "@erp/core/application";
+import { leaseLiabilityAnswerClaims } from "@erp/core/contracts/lease-liability";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -28,7 +29,11 @@ function assetSentence(language: DemoLanguage, inputs: Inputs, figures: Figures)
     : `The right-of-use asset is the full cost of the right: the liability plus ${paid} paid at commencement and ${costs} of direct costs, ${rightOfUseAsset}. `;
 }
 
-/** Why interest broadly falls as the balance shrinks; at a zero rate, only that the liability is the payments' sum. */
+/**
+ * How interest moves, by `leaseLiabilityAnswerClaims` (FA14-3): one period has no trend; a fall is
+ * said only when the last row's interest is below the first's. At a zero rate, only that the
+ * liability is the payments' sum.
+ */
 function interestSentence(language: DemoLanguage, inputs: Inputs, figures: Figures) {
   const zh = language === "zh";
   if (Number(inputs.ratePercent) === 0)
@@ -38,9 +43,19 @@ function interestSentence(language: DemoLanguage, inputs: Inputs, figures: Figur
   const [first] = figures.scheduleExcerpt;
   const last = figures.scheduleExcerpt.at(-1);
   if (!first || !last) return "";
+  const total = figures.totalInterest;
+  const trend = leaseLiabilityAnswerClaims(figures).interestTrend;
+  if (trend === "singleRow")
+    return zh
+      ? `只有 1 期，利息 ${first.interest} 元；合计利息 ${total} 元。`
+      : `There is one period, with interest ${first.interest}; total interest is ${total}.`;
+  if (trend === "notFalling")
+    return zh
+      ? `第 1 期利息 ${first.interest} 元，最后一期 ${last.interest} 元；合计利息 ${total} 元。`
+      : `Period 1 carries ${first.interest} of interest and the last period ${last.interest}; total interest is ${total}.`;
   return zh
-    ? `第 1 期利息 ${first.interest} 元；付款先冲利息、余下的才减本金，负债余额变小，利息随之总体下降（舍入到分，个别期可差一分），最后一期为 ${last.interest} 元；合计利息 ${figures.totalInterest} 元。`
-    : `Period 1 carries ${first.interest} of interest; payments settle interest, then principal; as the balance shrinks interest broadly falls (rounding may lift a period by 0.01), to ${last.interest} in the last; total interest is ${figures.totalInterest}.`;
+    ? `第 1 期利息 ${first.interest} 元；付款先冲利息、余下的才减本金，负债余额变小，利息随之总体下降（舍入到分，个别期可差一分），最后一期为 ${last.interest} 元；合计利息 ${total} 元。`
+    : `Period 1 carries ${first.interest} of interest; payments settle interest, then principal; as the balance shrinks interest broadly falls (rounding may lift a period by 0.01), to ${last.interest} in the last; total interest is ${total}.`;
 }
 
 /** Case 4's single payment at commencement: nothing is left to discount. */
