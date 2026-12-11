@@ -4,7 +4,6 @@ import {
   cashBudgetShown,
   type Quarterly,
 } from "./cash-budget-calc.ts";
-import { fixedUnits } from "./exact-decimal.ts";
 import { hundredths, jobCostingFieldIssue } from "./job-costing-field-rule.ts";
 
 // FAMA-47 (D1136): MA-19's quarterly cash budget and short-term financing. A subpath export of
@@ -200,11 +199,11 @@ export interface CashBudgetClaims {
 export function cashBudgetClaims(result: CashBudgetContextResult): CashBudgetClaims {
   const quartersWhere = (test: (q: CashBudgetContextResult["quarters"][number]) => boolean) =>
     result.quarters.filter(test).map(({ quarter }) => quarter);
-  const borrowedIn = quartersWhere((q) => fixedUnits(q.borrowed) !== 0n);
+  const borrowedIn = quartersWhere((q) => hundredths(q.borrowed) !== 0n);
   const owedAtYearEnd = result.outstanding.length > 0;
   return {
     borrowedIn,
-    repaidIn: quartersWhere((q) => fixedUnits(q.repaid) !== 0n),
+    repaidIn: quartersWhere((q) => hundredths(q.repaid) !== 0n),
     acrossLoans: quartersWhere((q) => q.repayments.length >= 2),
     noBorrowing: borrowedIn.length === 0,
     allRepaid: borrowedIn.length > 0 && !owedAtYearEnd,

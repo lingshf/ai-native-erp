@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { fixedUnits } from "./exact-decimal.ts";
 import {
+  hundredths,
   type ProfitEffect,
   type TransferMethodFigures,
   transferPricingFigures,
@@ -149,7 +149,7 @@ export interface TransferPricingClaims {
 /** Every shown change is rounded to whole cents, so its zero test is exact. */
 function toneOf(change: string, effect: ProfitEffect): ProfitTone {
   if (effect === "zero") return "zero";
-  if (fixedUnits(change) === 0n) return effect === "gain" ? "slightGain" : "slightLoss";
+  if (hundredths(change) === 0n) return effect === "gain" ? "slightGain" : "slightLoss";
   return effect;
 }
 

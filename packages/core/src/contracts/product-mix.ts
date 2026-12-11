@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { fixedUnits } from "./exact-decimal.ts";
-import { productMixFigures, type ProductMixFigures } from "./product-mix-plan.ts";
+import { hundredths, productMixFigures, type ProductMixFigures } from "./product-mix-plan.ts";
 
 // FAMA-24 (D993): the product mix under one constrained resource (MA-12). A subpath export of its
 // own (D814) holding the input rules and the pure calculation: the page calculates in the browser
@@ -168,7 +167,7 @@ export interface ProductMixClaims {
 
 /** The difference is a whole number of cents, so its shown figure is exact. */
 export function productMixClaims(result: ProductMixFigures): ProductMixClaims {
-  return { rankingNotOptimal: fixedUnits(result.byUnitContribution.difference) < 0n };
+  return { rankingNotOptimal: hundredths(result.byUnitContribution.difference) < 0n };
 }
 
 export type {

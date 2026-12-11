@@ -12,8 +12,11 @@ export interface Ratio {
 }
 const ratio = (n: bigint, d: bigint): Ratio => ({ n, d });
 
-/** A well-formed unsigned amount of at most two places as whole hundredths; integers too. */
-function hundredths(value: string): bigint {
+/**
+ * A well-formed amount of at most two places as whole hundredths; integers too. A shown figure's
+ * sign carries through ("-12.30" is -1230n).
+ */
+export function hundredths(value: string): bigint {
   const [integer = "0", fraction = ""] = value.split(".");
   return BigInt(integer + fraction.padEnd(2, "0"));
 }

@@ -11,8 +11,8 @@ export interface Ratio {
   readonly d: bigint;
 }
 
-/** A well-formed amount as a whole number of cents. */
-function cents(value: string): bigint {
+/** A well-formed amount, an input or a shown figure ("-12.30"), as a whole number of cents. */
+export function cents(value: string): bigint {
   const [integer = "0", fraction = ""] = value.split(".");
   return BigInt(integer + fraction.padEnd(2, "0"));
 }

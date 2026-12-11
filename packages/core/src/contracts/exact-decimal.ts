@@ -18,8 +18,3 @@ export function fixed(units: bigint, places: number): string {
   const fraction = String(size % scale).padStart(places, "0");
   return `${sign}${size / scale}${places ? `.${fraction}` : ""}`;
 }
-
-/** A string `fixed` wrote, back to its whole units: "-12.30" is -1230n. Never through Number. */
-export function fixedUnits(text: string): bigint {
-  return BigInt(text.replace(".", ""));
-}

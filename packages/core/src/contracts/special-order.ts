@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { fixedUnits } from "./exact-decimal.ts";
-import { specialOrderFigures, type SpecialOrderFigures } from "./special-order-shown.ts";
+import { cents, specialOrderFigures, type SpecialOrderFigures } from "./special-order-shown.ts";
 
 // FAMA-19 (D945): the special order decision of MA-9 by incremental analysis. A subpath export of
 // its own (D814) holding the one input rule and the pure calculation: the page calculates in the
@@ -138,6 +137,6 @@ export interface SpecialOrderClaims {
 export function specialOrderClaims(result: SpecialOrderFigures): SpecialOrderClaims {
   return {
     withinCapacity: BigInt(result.displacedUnits) === 0n,
-    negativeOpportunity: fixedUnits(result.incremental.opportunityCost) < 0n,
+    negativeOpportunity: cents(result.incremental.opportunityCost) < 0n,
   };
 }
