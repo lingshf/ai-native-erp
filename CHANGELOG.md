@@ -6,16 +6,55 @@
 
 ## [Unreleased]
 
-以下三项在 v0.38.0 的窗口之后合并，不属于 v0.38.0。
+（暂无。v0.39.0 候选之后合并的条目写在这里。）
+
+## [0.39.0] - 待定
+
+> **状态：候选（未发布）。** 尚无 tag、无 GitHub Release；Demo 窗口尚未跑。tag 目标按 D1022 ③ 在日期 PR 时依据实际差异确定。
+>
+> **版本号**：minor（0.38.0 → 0.39.0）：Sprint S58–S59 的产品项：辅助生产费用分配（MA-17）、无形资产与研发支出（FA-22）、联产品成本分配（MA-18）三个计算器，维度配置每行 ✦ 解读（AI-29），以及 Demo 清场 fail-closed 脚本（PROC-12，仅流程）。
+>
+> **范围**：自 v0.38.0 的 tag 目标 `85f65251fadde880b97b8ef900d86a44da908bb9` 起，到候选基线 `181f40cecb75a2d255e46f0a0e0a2fef66853a15`（均为 main 的 first-parent 祖先）。`git log --first-parent --oneline 85f65251fadde880b97b8ef900d86a44da908bb9..181f40cecb75a2d255e46f0a0e0a2fef66853a15` 共 11 个提交：产品 6 个——#865（AI-29）、#862（AI-30）、#864（MA-17）、#874（FA-22）、#873（MA-18），以及 #872（PROC-12，只改 `scripts/demo`，无用户可见变化）；文档与发布 5 个——#867、#868、#869、#870、#871。
+>
+> **迁移与依赖**：**没有数据库迁移**（`git diff --name-only 85f65251fadde880b97b8ef900d86a44da908bb9 181f40cecb75a2d255e46f0a0e0a2fef66853a15 -- packages/infra/migrations` 输出为空）。依赖声明和锁文件不变；`packages/core/package.json` 只新增 6 个 `exports` 子路径（见“破坏性变化”）。
+>
+> **版本差异（D483）**：`git diff --shortstat 85f65251fadde880b97b8ef900d86a44da908bb9 181f40cecb75a2d255e46f0a0e0a2fef66853a15 -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`：175 files changed, +13904/−369（含测试与脚本）；其中不在 `packages/` 下的只有 `scripts/check-boundaries-data.mjs`、`scripts/demo/assert-cleanup.ps1`、`scripts/demo/selftest-cleanup.ps1`、`scripts/test-shard-weights.json`。含文档与设计的总差异为 331 files changed, +17206/−390。
 
 ### Added（用户可见）
 
-- **辅助生产费用分配（MA-17，FAMA-42，D1120，[#864](https://github.com/lingshf/ai-native-erp/pull/864)）**：新页面 `#/management/support-allocation`（“管理会计”组），直接分配法、顺序分配法、交互分配法三种结果并排；新教材样例 MA-17（样例总数 37 → 38）；✦ 范围 `supportAllocation`。
-- **维度页每行 ✦ 解读（AI-29，[#865](https://github.com/lingshf/ai-native-erp/pull/865)）**：维度、维度值、科目结构、平衡规则四个页签的每一行多一个 ✦ 解读按钮。
+- **辅助生产费用分配（MA-17，FAMA-42，D1120，[#864](https://github.com/lingshf/ai-native-erp/pull/864)）**：新页面 `#/management/support-allocation`（“管理会计”组，在变动成本法与完全成本法之后），直接分配法、顺序分配法、交互分配法三种结果并排；样例 MA-17 的一车间分别为 55,277.78 / 53,111.11 / 53,877.55，合计都是 100,000.00；✦ 范围 `supportAllocation`。
+- **无形资产与研发支出（FA-22，FAMA-43，D1129，[#874](https://github.com/lingshf/ai-native-erp/pull/874)）**：新页面 `#/intangible-assets`（“总账与结账”组，在收入确认五步法之后），研究支出费用化、开发支出按条件资本化、当月起直线摊销、可选年末减值（不转回）；样例第 1 年计入损益 590,000.00、减值 70,000.00、第 4 年摊销 110,344.83；✦ 范围 `intangibleAsset`。只计算，不读账簿，不生成凭证。
+- **联产品成本分配（MA-18，FAMA-44，D1130，[#873](https://github.com/lingshf/ai-native-erp/pull/873)）**：新页面 `#/management/joint-products`（“管理会计”组，在辅助生产费用分配之后），实物数量法、分离点售价法、可变现净值法并排，另有“分离点出售还是进一步加工”的增量决策；样例甲产品 72,000.00 / 80,000.00 / 83,636.36，进一步加工增量 +18,000.00；✦ 范围 `jointProducts`。
+- **维度页每行 ✦ 解读（AI-29，[#865](https://github.com/lingshf/ai-native-erp/pull/865)）**：`#/dimensions` 的维度、维度值、科目结构、默认值、派生规则、平衡规则六类配置，每行“编辑”旁多一个“✦ 解读”；只读，打开面板不发送，提交时才发送；✦ 范围 `dimensionConfig`。（Unreleased 旧稿写作四个页签，与代码 `configKind` 的六个取值不符，此处以代码为准。）
+- **教学样例目录 37 → 40 行**（新增 MA-17、FA-22、MA-18，都是不占公司的计算器样例）；**AI 解读范围 57 → 61**（`grep -c 'kind: z.literal(' packages/core/src/contracts/ai-interpret.ts`，在 `181f40ce` 上为 61）。
 
 ### Changed
 
 - **业务事件、变动成本、折旧三页 ✦ 改用 `onPanel` / `onToggle`（AI-30，[#862](https://github.com/lingshf/ai-native-erp/pull/862)）**：行为与文案不变；唯一可见差异是变动成本法（MA-16）页在请求进行中时，✦ 按钮的悬停提示（`title`）显示“解读两法利润差额”，按钮的可访问名称不变。
+
+### 流程（无用户可见变化）
+
+- **Demo 清场 fail-closed（PROC-12，D1131，[#872](https://github.com/lingshf/ai-native-erp/pull/872)）**：新增 `scripts/demo/assert-cleanup.ps1` 与 `selftest-cleanup.ps1`；清场失败（账套删不掉、端口仍在监听、回执无法确认）以非零退出码返回，不再让 runner 退出 0。堵住 v0.38.0 窗口前发现的清场取证缺口。`docs/demo/TEMPLATE.md` 新增第 29 条。
+
+### 已知限制
+
+- 三个新计算器都是单页计算器，不读账簿、不生成凭证；演示 AI 的回答是脚本输出，不是模型。
+- FA-22 只处理使用寿命有限的无形资产（1–50 年），残值为零，只做一次年末减值测试，减值不转回。
+- MA-17 只支持 2–3 个辅助生产部门与 2–3 个基本生产部门；MA-18 只支持 2–3 个联产品。
+- Demo 窗口尚未跑：候选阶段没有截图证据，以实跑记录为准。
+
+### 破坏性变化 / 升级影响
+
+0.x 阶段 minor 版本可含不兼容变更。**无迁移、无依赖变化。**
+
+- **`demo-textbook`**：路由枚举新增 `/management/support-allocation`、`/intangible-assets`、`/management/joint-products`，目录由 37 行增至 40 行（教材契约上限）；假定固定 37 项的调用方须更新。
+- **`ai-interpret`**：请求联合类型新增 4 个成员（`supportAllocation`、`intangibleAsset`、`jointProducts`、`dimensionConfig`）；对联合做穷尽匹配的调用方须补上。
+- **包导出**：`@erp/core` 新增 `./contracts/support-allocation`、`./contracts/support-allocation-schema`、`./contracts/intangible-asset`、`./contracts/intangible-asset-schema`、`./contracts/joint-products`、`./contracts/joint-products-schema`。
+
+### 候选记录
+
+- first-parent 11 个提交与 PR 的对应：`181f40ce` #873、`30e5eb7` #874、`0d6e505` #872、`8f51cb3` #871、`68dd4c3` #870、`be45012` #869、`64f68ad` #864、`82cdf43` #868、`ddff1e6` #867、`ade9abf` #862、`25c95a5` #865（SHA 为缩写，完整值见 `git log --first-parent`）。
+- 没有重新测量首屏体积；数值见各 PR 正文，版本差异测量如需则在日期 PR 前补一次。
 
 ## [0.38.0] - 2026-12-10
 
@@ -1767,7 +1806,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.38.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.39.0...HEAD
+[0.39.0]: https://github.com/lingshf/ai-native-erp/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/lingshf/ai-native-erp/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/lingshf/ai-native-erp/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/lingshf/ai-native-erp/compare/v0.35.0...v0.36.0
