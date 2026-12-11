@@ -42,6 +42,8 @@ const TABLES_BY_PAGE = [
   [/#\/fx-rates/u, ["汇率", "Rates"]],
 ];
 
+const timeoutError = (message) => Object.assign(new Error(message), { name: "TimeoutError" });
+
 class Loc {
   constructor(page, desc) {
     this.page = page;
@@ -87,8 +89,9 @@ class Loc {
     return true;
   }
   async click() {
-    if (this.page.moreGone && /role\(button,(加载更多|Load more)/u.test(this.desc)) throw new Error("fake: the Load more button is gone");
-    if (/role\(link,(打开|Open) \S+\)$/u.test(this.desc) && this.page.blockedNow()) throw new Error("fake: the link is gone (catalogue unlisted or loading)");
+    if (process.env.ERP_FAKE_CLICK_BROKEN && /role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) throw new Error("fake: Target page, context or browser has been closed");
+    if (this.page.moreGone && /role\(button,(加载更多|Load more)/u.test(this.desc)) throw timeoutError("fake: the Load more button is gone");
+    if (/role\(link,(打开|Open) \S+\)$/u.test(this.desc) && this.page.blockedNow()) throw timeoutError("fake: the link is gone (catalogue unlisted or loading)");
     this.page.log.push(`click ${this.desc}`);
     if (/role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) this.page.startLoad();
     if (/role\(button,[^)]*(解读这张发票|Interpret this invoice)/u.test(this.desc)) this.page.panelOpen = true;

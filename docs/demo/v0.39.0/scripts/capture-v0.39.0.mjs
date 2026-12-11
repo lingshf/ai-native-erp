@@ -278,10 +278,18 @@ async function inPage(combo, tag, scene) {
   }
 }
 
+/** Only a Playwright timeout (the element came and went while the catalogue reloaded) is "not ready yet"; any other error (closed page, bad selector, detached context) is thrown as it is. */
+function recoverable(fallback) {
+  return (error) => {
+    if (error?.name === "TimeoutError") return fallback;
+    throw error;
+  };
+}
+
 /** Click the notice's own "Load more" (never another Load more on the page). The notice may vanish between the check and the click, so both steps use short timeouts and a failure just means "look again". */
 async function loadNextPage(page, combo) {
   const more = page.getByRole("status").filter({ hasText: L.notLoaded[combo.lang] }).getByRole("button", { name: L.loadMore[combo.lang], exact: true });
-  if (await more.isEnabled({ timeout: 500 }).catch(() => false)) await more.click({ timeout: 1000 }).catch(() => {});
+  if (await more.isEnabled({ timeout: 500 }).catch(recoverable(false))) await more.click({ timeout: 1000 }).catch(recoverable());
 }
 
 async function generate(page, combo) {
@@ -301,7 +309,7 @@ async function generate(page, combo) {
     must(Date.now() < deadline, `${combo.lang} the generated company is still not on the loaded pages`);
     if (await page.getByText(L.notLoaded[combo.lang]).count()) {
       await loadNextPage(page, combo);
-    } else if ((await openLinks.count()) && /[?&]company=/u.test((await openLinks.first().getAttribute("href", { timeout: 500 }).catch(() => null)) ?? "")) {
+    } else if ((await openLinks.count()) && /[?&]company=/u.test((await openLinks.first().getAttribute("href", { timeout: 500 }).catch(recoverable(null))) ?? "")) {
       break;
     }
     await page.waitForTimeout(100);
@@ -320,9 +328,9 @@ async function openSample(page, combo, id) {
     must(Date.now() < deadline, `${id} open link never got company= in its href (the catalogue stayed unlisted or loading)`);
     if (await page.getByText(L.notLoaded[combo.lang]).count()) {
       await loadNextPage(page, combo);
-    } else if ((await link.count()) && /[?&]company=/u.test((await link.getAttribute("href", { timeout: 500 }).catch(() => null)) ?? "")) {
+    } else if ((await link.count()) && /[?&]company=/u.test((await link.getAttribute("href", { timeout: 500 }).catch(recoverable(null))) ?? "")) {
       // The click is inside the loop with a short timeout: a relapse between the href read and the click (link gone) is "not ready" again, not a 30 s auto-wait.
-      if (await link.click({ timeout: 1000 }).then(() => true, () => false)) return;
+      if (await link.click({ timeout: 1000 }).then(() => true, recoverable(false))) return;
     }
     await page.waitForTimeout(100);
   }

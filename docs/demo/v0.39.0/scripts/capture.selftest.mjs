@@ -194,6 +194,17 @@ test("the notice's Load more vanishing between isEnabled and click (company alre
   }
 });
 
+test("an unrecoverable click error on Load more is reported as it is, not as a catalogue timeout", () => {
+  const { result, dir } = run({ ERP_FAKE_CLICK_BROKEN: "1", ERP_FAKE_PAGES: "1:300", ERP_CAPTURE_SCENES: "fa22IntangibleAssets" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Target page, context or browser has been closed/u);
+    assert.doesNotMatch(result.stderr, /still not on the loaded pages/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("a catalogue that never lists the generated company fails", () => {
   const { result, dir } = run({ ERP_FAKE_PAGES: "99:50", ERP_CAPTURE_CATALOGUE_WAIT_MS: "4000", ERP_CAPTURE_SCENES: "fa21RevenueRecognition" });
   try {
