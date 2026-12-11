@@ -81,12 +81,17 @@ export const sampleQuarter = (
     repayments,
   );
 
-/** Year totals of the rows only the page shows, with the sample's sales and purchase terms. */
+/**
+ * The opening balances and year totals only the page shows, with the sample's sales and purchase
+ * terms and its opening receivables and payables.
+ */
 export const sampleDisplay = (
   otherExpenses: string,
   capitalSpending: string,
   accruedInterest: string,
+  openingCash = "50000.00",
 ) => ({
+  opening: { receivables: "120000.00", payables: "90000.00", cash: openingCash },
   purchases: ["200000.00", "300000.00", "250000.00", "350000.00"] as const,
   totals: {
     sales: "2200000.00",

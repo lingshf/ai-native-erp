@@ -1,0 +1,105 @@
+/* FAMA-47 (D1136): the cash budget page. Shared looks live in components.css; this lays out the
+ * four input groups (a quarterly field is one fieldset with four boxes), the quarterly and
+ * year-end tables (each scrolls in its own .grid-wrap.scroll-hint) and the notes. Quarter boxes
+ * go two by two below 600 px. */
+.cash,
+.cash-inputs,
+.cash-group,
+.cash-results,
+.cash-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.cash h3,
+.cash h4,
+.cash-note {
+  margin: 0;
+}
+.cash-note {
+  color: var(--color-text-muted);
+}
+.cash-group {
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.cash-group > h4,
+.cash-quarters {
+  grid-column: 1 / -1;
+}
+.cash-quarters {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+.cash-quarters > legend {
+  padding: 0;
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.cash-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.cash-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+.cash .ui-error-text {
+  display: block;
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.cash-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.cash-stale:empty {
+  display: none;
+}
+.cash-stale {
+  font-weight: 600;
+}
+.cash-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+.cash-table th,
+.cash-table td {
+  white-space: nowrap;
+}
+.cash-total th,
+.cash-total td {
+  font-weight: 600;
+}
+.cash-negative {
+  color: var(--color-danger);
+}
+.cash-table-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+.cash-figures {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+@media (max-width: 599px) {
+  .cash-quarters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

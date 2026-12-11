@@ -157,7 +157,7 @@ export const ma19Contrasts: Record<
       ...sampleFlowsToYearEnd,
       outstanding: [owed(2, "90000.00", "2700.00")],
       endingCash: "48600.00",
-      display: sampleDisplay("700000.00", "300000.00", "2700.00"),
+      display: sampleDisplay("700000.00", "300000.00", "2700.00", ZERO),
     },
   },
   // 6. Quarter 1 ends exactly at the minimum with nothing owed: neither borrow nor repay.

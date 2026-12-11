@@ -46,6 +46,7 @@ export const ma19Limits: Record<"splitCents" | "largest", CashBudgetContrast> = 
       outstanding: [],
       endingCash: "0.01",
       display: {
+        opening: { receivables: ZERO, payables: ZERO, cash: ZERO },
         purchases: ["0.02", ZERO, ZERO, ZERO],
         totals: {
           sales: "0.03",
@@ -107,6 +108,7 @@ export const ma19Limits: Record<"splitCents" | "largest", CashBudgetContrast> = 
       ],
       endingCash: MAX,
       display: {
+        opening: { receivables: ZERO, payables: MAX, cash: ZERO },
         purchases: maxQuarters,
         totals: {
           sales: "3999999999.96",

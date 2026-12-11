@@ -57,6 +57,11 @@ export interface CashOutstanding {
 }
 /** Figures only the page shows: the other rows' year totals and the identities' sums. */
 export interface CashBudgetDisplay {
+  readonly opening: {
+    readonly receivables: string;
+    readonly payables: string;
+    readonly cash: string;
+  };
   readonly purchases: Quarterly<string>;
   readonly totals: {
     readonly sales: string;
@@ -197,6 +202,11 @@ export function cashBudgetShown(basis: CashBudgetBasis): CashBudgetFigures {
     })),
     endingCash: money(endingCash),
     display: {
+      opening: {
+        receivables: money(basis.openingReceivables),
+        payables: money(basis.openingPayables),
+        cash: money(basis.openingCash),
+      },
       purchases: flows.map((flow) => money(flow.purchases)) as unknown as Quarterly<string>,
       totals: {
         sales: money(sum(basis.sales)),

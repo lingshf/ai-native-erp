@@ -60,6 +60,11 @@ export interface CashBudgetExpectation {
   readonly outstanding: readonly CashOutstandingExpectation[];
   readonly endingCash: string;
   readonly display: {
+    readonly opening: {
+      readonly receivables: string;
+      readonly payables: string;
+      readonly cash: string;
+    };
     readonly purchases: QuarterlySample;
     readonly totals: {
       readonly sales: string;
