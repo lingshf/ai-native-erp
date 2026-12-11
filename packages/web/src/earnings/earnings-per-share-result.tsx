@@ -1,0 +1,111 @@
+import type {
+  DilutionStepFigures,
+  EarningsPerShareFigures,
+} from "@erp/core/contracts/earnings-per-share";
+import { decimalText } from "../management/page-text.ts";
+import type { Language } from "../ui/labels.ts";
+import type { EpsText } from "./earnings-per-share-labels.ts";
+
+type Shown = { result: EarningsPerShareFigures; language: Language; t: EpsText };
+
+const figures = ["available", "weightedShares", "basic", "diluted"] as const;
+const stepColumns = [
+  "incrementalEarnings",
+  "incrementalShares",
+  "incrementalEps",
+  "epsAfter",
+] as const;
+const rules = ["weighted", "basic", "option", "convertible", "order", "exact"] as const;
+
+/** Profit available, weighted shares, basic and diluted earnings per share. */
+function FiguresTable({ result, language, t }: Shown) {
+  return (
+    <table className="grid eps-table" aria-labelledby="eps-results">
+      <tbody>
+        {figures.map((figure) => (
+          <tr key={figure}>
+            <th scope="row">{t(`eps.figure.${figure}`)}</th>
+            <td className="num">{decimalText(result[figure], language)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** A step's outcome: an option at or below its exercise price is never tried. */
+function conclusion(step: DilutionStepFigures, t: EpsText) {
+  if (!step.ranked) return t("eps.conclusion.unranked");
+  return t(step.included ? "eps.conclusion.included" : "eps.conclusion.excluded");
+}
+
+/** The potential shares in the order they are tried, with each trial's figures. */
+function DilutionTable({ result, language, t }: Shown) {
+  const shown = (value: string | null) => (value === null ? "—" : decimalText(value, language));
+  return (
+    <table className="grid eps-table" aria-labelledby="eps-process">
+      <thead>
+        <tr>
+          <th scope="col">{t("eps.column.item")}</th>
+          {stepColumns.map((column) => (
+            <th key={column} scope="col" className="num">
+              {t(`eps.column.${column}`)}
+            </th>
+          ))}
+          <th scope="col">{t("eps.column.conclusion")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {result.steps.map((step) => (
+          <tr key={step.id}>
+            <th scope="row">{step.id}</th>
+            {stepColumns.map((column) => (
+              <td key={column} className="num">
+                {shown(step[column])}
+              </td>
+            ))}
+            <td>{conclusion(step, t)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** Why diluted equals basic, when it does. */
+function DilutionNote({ result, t }: Omit<Shown, "language">) {
+  const { steps, loss } = result;
+  if (steps.length === 0) return <p className="eps-note">{t("eps.noPotential")}</p>;
+  if (loss && steps.some((step) => step.ranked))
+    return <p className="eps-note">{t("eps.lossNote")}</p>;
+  if (!steps.some((step) => step.included))
+    return <p className="eps-note">{t("eps.noneDilutive")}</p>;
+  return null;
+}
+
+/** FAMA-46 (D1135): the figures, the dilution trials in order, then how each is worked out. */
+export function EarningsPerShareResult(props: Shown) {
+  const { result, t } = props;
+  return (
+    <div className="eps-results-body">
+      <div className="card grid-wrap scroll-hint">
+        <FiguresTable {...props} />
+      </div>
+      <h4 id="eps-process">{t("eps.process")}</h4>
+      {result.steps.length > 0 && (
+        <div className="card grid-wrap scroll-hint">
+          <DilutionTable {...props} />
+        </div>
+      )}
+      <DilutionNote result={result} t={t} />
+      <section className="eps-rules" aria-labelledby="eps-rules">
+        <h4 id="eps-rules">{t("eps.rules")}</h4>
+        <ul>
+          {rules.map((rule) => (
+            <li key={rule}>{t(`eps.rule.${rule}`)}</li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
