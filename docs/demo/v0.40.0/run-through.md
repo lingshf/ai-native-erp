@@ -19,7 +19,7 @@ TL 批准开窗（端口 5731，app 树 `f1b15930…`，工具树 `5c08c8d5`）�
 
 ## 3. 开窗前
 
-- 门 2 真 Chrome 预演（端口 5731，app 树 `f1b15930…`）：预演 1、2 因脚本缺陷失败（场景 65 的“会计原理”段误匹配 repayment；MA-20 英文“reorder point is 80.”被后断言拒绝），修在 #925；预演 3 退出码 0，`capture done shots=140`（`logs/gate2-rehearsal3.log`，收据 `logs/gate2-rehearsal3-account-receipt.txt`，清场 `logs/gate2-rehearsal3-cleanup-evidence.txt`）。替身演练在工具树 `5c08c8d5`、端口 5732：REHEARSAL PASSED（`logs/stub-rehearsal-console.log`）。
+- 门 2 真 Chrome 预演（端口 5731，app 树 `f1b15930…`）：预演 1、2 因脚本缺陷失败（场景 65 的“会计原理”段误匹配 repayment；MA-20 英文“reorder point is 80.”被后断言拒绝），修在 #925；预演 3 的采集进程退出码 0（日志里的 `capture exit 0`，**不是 runner 顶层 exit 回执**），`capture done shots=140`（`logs/gate2-rehearsal3.log`，收据 `logs/gate2-rehearsal3-account-receipt.txt`，清场 `logs/gate2-rehearsal3-cleanup-evidence.txt`）。替身演练在工具树 `5c08c8d5`、端口 5732：REHEARSAL PASSED（`logs/stub-rehearsal-console.log`）。
 - **已知缺口（TL 已处置为不补）**：预演 3 与替身演练的原件里没有运行时绑定记录（启动命令、app/tool SHA、脚本哈希同时记录）和顶层 exit 回执；我只在运行后记了 `exit=0` 和同一工作区的脚本哈希。blob 一致（#925 head 与 squash 的 capture blob 相同）不等于运行时已绑定。窗口里这些绑定已当场记录（`logs/window-bindings.txt`）。
 - **已知缺口**：窗口前 `gate-snapshot -Once` 没有独立的 `exit=0` 回执文件（模板第 23 条）。证据只有 TSV 本身（`logs/window-pre-snapshot.tsv`）和命令行当时的 `gate-snapshot done snapshots=1 rows=3 errors=0 timedOut=false exit=0` 输出，后者未落盘。
 - 窗口前新建 `demo40w-app` 在 `f1b15930` 与 `demo40w-tool` 在 `5c08c8d5`，各跑一次 `fetch-deps`，均 exit 0 且 `git status` 为空。
@@ -63,5 +63,5 @@ slot-run 摘要（`logs/slot-run-summary.log`）：`demo-v0.40.0 exit=0 counted-
 
 - 独立产物 QA（5ec013bf）：**PASS**（正式窗口采集、场景 59–65 与清场）。脚本 SHA 与工具树匹配，四步 exit=0；两轮各 140 张 PNG（CRC 通过），每轮 16 张覆盖 59–65/59b，双语答案一致；人工抽看 62、64、65；两账套清场已核实；窗口内快照 TSV 含表头 143 行、25 次采样，哈希匹配，5731 监听 PID 对应两轮 runner，4173 无监听。
 - 本次 Demo 的 ✦ 输出均为脚本化演示数据，不代表真实模型输出。
-- 未入库（含本机进程信息或体积大，仅留在仓库外 `C:\GithubCopilot\demo40-evidence\window\out\`）：`snapshot.tsv`（143 行，SHA-256 见上）、`slot\excluded.tsv`、`slot\processes.tsv`、`slot\gate-snapshot-*.tsv`、`slot\slot-summary.log` 原件、`slot\build.log`、`dry\` 与 `slot\` 下的其余日志。除上列哈希外未逐个记哈希。
-- `evidence-sha256.txt` 的哈希按入库（LF）字节计算；`logs/` 下 8 个文本副本（`*-cleanup-evidence.txt`、`runner-formal-*-rev.txt`、`window-bindings.txt`、`window-evidence-index.txt`）原为 CRLF，入库时被 git 规范为 LF，故其哈希与 `logs/window-evidence-index.txt` 里的原件哈希不同；回执与 `.exit` 为字节原件。
+- 未入库（含本机进程信息或体积大，仅留在仓库外的本地证据目录 `<evidence>\window\out\`）：`snapshot.tsv`（143 行，SHA-256 见上）、`slot\excluded.tsv`、`slot\processes.tsv`、`slot\gate-snapshot-*.tsv`、`slot\slot-summary.log` 原件、`slot\build.log`、`dry\` 与 `slot\` 下的其余日志。除上列哈希外未逐个记哈希。
+- `evidence-sha256.txt` 的哈希按 Git blob 的实际字节计算。`logs/` 下 8 个文本副本（`*-cleanup-evidence.txt`、`runner-formal-*-rev.txt`、`window-bindings.txt`、`window-evidence-index.txt`）原为 CRLF，入库时被 git 规范为 LF，故其哈希与 `logs/window-evidence-index.txt` 里的原件哈希不同；另有 7 个 `.log` 副本保持 CRLF；回执与 `.exit` 为字节原件。
