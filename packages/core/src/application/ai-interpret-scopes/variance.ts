@@ -1,13 +1,10 @@
 import {
   DomainError,
-  minorDecimal,
+  type ShownVariance,
+  shownVariances,
   standardCostInputKeys,
   standardCostVariances,
-  varianceKinds,
-  varianceVerdict,
   type StandardCostInputs,
-  type VarianceKind,
-  type VarianceVerdict,
 } from "@erp/core/domain";
 import type { MasterDataRepository } from "../master-data.ts";
 import type { AiInterpretRequest } from "./index.ts";
@@ -34,11 +31,8 @@ export interface VarianceContext {
     readonly actualHours: string;
     readonly actualRate: string;
   };
-  readonly variances: readonly {
-    readonly kind: VarianceKind;
-    readonly amount: string;
-    readonly verdict: VarianceVerdict;
-  }[];
+  /** Each verdict judged on the unrounded variance, with its `roundingNote` (D1157). */
+  readonly variances: readonly ShownVariance[];
 }
 
 const DECIMAL = /^(?:0|[1-9]\d{0,39})(?:\.\d{1,39})?$/u;
@@ -87,10 +81,6 @@ export async function readVarianceContext(
       actualHours: inputs.actualHours,
       actualRate: inputs.actualRate,
     },
-    variances: varianceKinds.map((kind) => ({
-      kind,
-      amount: minorDecimal(variances[kind], company.scale),
-      verdict: varianceVerdict(variances[kind]),
-    })),
+    variances: shownVariances(inputs, variances, company.scale),
   };
 }

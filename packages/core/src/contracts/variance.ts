@@ -56,7 +56,9 @@ export const varianceResultSchema = z.strictObject({
   scale: z.number().int().min(0).max(4),
   standard: costs,
   actual: costs,
-  variances: z.array(z.strictObject({ kind, amount: decimal, verdict })).length(4),
+  variances: z
+    .array(z.strictObject({ kind, amount: decimal, verdict, roundingNote: z.boolean() }))
+    .length(4),
   lines: z
     .array(z.strictObject({ role, debit: decimal, credit: decimal }))
     .min(1)

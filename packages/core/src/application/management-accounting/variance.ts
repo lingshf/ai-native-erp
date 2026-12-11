@@ -6,15 +6,14 @@ import {
   checkedCode,
   checkedVarianceAccounts,
   minorDecimal,
+  type ShownVariance,
+  shownVariances,
   standardCostVariances,
-  varianceKinds,
   varianceLines,
-  varianceVerdict,
   type JournalDraft,
   type StandardCostInputs,
   type VarianceLine,
   type VarianceRole,
-  type VarianceVerdict,
 } from "@erp/core/domain";
 import type { JournalService, JournalTools } from "../journals.ts";
 import type { MasterDataRepository, MasterDataStore } from "../master-data.ts";
@@ -33,11 +32,8 @@ export interface VarianceResult {
   readonly scale: number;
   readonly standard: Costs;
   readonly actual: Costs;
-  readonly variances: readonly {
-    readonly kind: (typeof varianceKinds)[number];
-    readonly amount: string;
-    readonly verdict: VarianceVerdict;
-  }[];
+  /** Each verdict judged on the unrounded variance (`standardCostVerdicts`, D1157). */
+  readonly variances: readonly ShownVariance[];
   readonly lines: readonly { readonly role: VarianceRole; debit: string; credit: string }[];
   /** Present when the accounts were given and the journal preview accepted the entry. */
   readonly candidate: JournalDraft | null;
@@ -113,11 +109,7 @@ export class VarianceService {
       scale,
       standard: costs(result.standard),
       actual: costs(result.actual),
-      variances: varianceKinds.map((kind) => ({
-        kind,
-        amount: amount(result.variances[kind]),
-        verdict: varianceVerdict(result.variances[kind]),
-      })),
+      variances: shownVariances(request.inputs, result.variances, scale),
       lines: lines.map((line) => ({
         role: line.role,
         debit: amount(line.debit),

@@ -112,25 +112,31 @@ function element(
   };
 }
 
+/** The units and both cost elements' card and actual (usage, price), checked, in ten-thousandths. */
+function checkedElements(inputs: StandardCostInputs) {
+  const units = checkedUnits(inputs.units);
+  const value = (key: Exclude<keyof StandardCostInputs, "units">) => checkedInput(key, inputs[key]);
+  return {
+    units,
+    materials: {
+      card: { usage: value("standardQuantity"), price: value("standardPrice") },
+      actual: { usage: value("actualQuantity"), price: value("actualPrice") },
+    },
+    labour: {
+      card: { usage: value("standardHours"), price: value("standardRate") },
+      actual: { usage: value("actualHours"), price: value("actualRate") },
+    },
+  };
+}
+
 /** D863: the four standard cost variances; positive is unfavourable, negative favourable. */
 export function standardCostVariances(
   inputs: StandardCostInputs,
   scale: number,
 ): StandardCostVariances {
-  const units = checkedUnits(inputs.units);
-  const value = (key: Exclude<keyof StandardCostInputs, "units">) => checkedInput(key, inputs[key]);
-  const materials = element(
-    units,
-    { usage: value("standardQuantity"), price: value("standardPrice") },
-    { usage: value("actualQuantity"), price: value("actualPrice") },
-    scale,
-  );
-  const labour = element(
-    units,
-    { usage: value("standardHours"), price: value("standardRate") },
-    { usage: value("actualHours"), price: value("actualRate") },
-    scale,
-  );
+  const { units, materials: m, labour: l } = checkedElements(inputs);
+  const materials = element(units, m.card, m.actual, scale);
+  const labour = element(units, l.card, l.actual, scale);
   return {
     standard: { materials: materials.standard, labour: labour.standard },
     actual: { materials: materials.actual, labour: labour.actual },
@@ -165,9 +171,62 @@ export function varianceLines({ standard, actual, variances }: StandardCostVaria
   return kept;
 }
 
-export function varianceVerdict(amount: bigint): VarianceVerdict {
-  if (amount === 0n) return "even";
-  return amount > 0n ? "unfavourable" : "favourable";
+/** A variance's direction and whether its shown amount's sign disagrees with it. */
+export interface VarianceJudgement {
+  readonly verdict: VarianceVerdict;
+  readonly roundingNote: boolean;
+}
+
+const sign = (value: bigint) => (value > 0n ? 1 : value < 0n ? -1 : 0);
+const verdictOf = (difference: bigint): VarianceVerdict =>
+  difference === 0n ? "even" : difference > 0n ? "unfavourable" : "favourable";
+
+/**
+ * AUDIT-07 (D1157) MA2-1: the one place MA-2's verdicts are decided, on the exact, unrounded
+ * textbook differences, never on the rounded amounts (which stay in the entry unchanged). Every
+ * input is > 0, so each variance's sign is that of its bracket: price (AP − SP), rate (AR − SR),
+ * quantity (AQ − units × SQ), efficiency (AH − units × SH). Positive is unfavourable.
+ *
+ * - `verdict` → the page's verdict cell, the demo's verdict word and the context's `verdict`.
+ * - `roundingNote`: true when the sign (−, 0, +) of the shown amount in `shown` differs from the
+ *   verdict → page key `variance.roundingNote`, demo "，按未舍入差异判定" / ", judged before
+ *   rounding", and the instruction's "the shown amount is affected by rounding".
+ */
+export function standardCostVerdicts(
+  inputs: StandardCostInputs,
+  shown: StandardCostVariances["variances"],
+): Readonly<Record<VarianceKind, VarianceJudgement>> {
+  const { units, materials: m, labour: l } = checkedElements(inputs);
+  const judged = (kind: VarianceKind, difference: bigint): VarianceJudgement => ({
+    verdict: verdictOf(difference),
+    roundingNote: sign(difference) !== sign(shown[kind]),
+  });
+  return {
+    materialsPrice: judged("materialsPrice", m.actual.price - m.card.price),
+    materialsQuantity: judged("materialsQuantity", m.actual.usage - units * m.card.usage),
+    labourRate: judged("labourRate", l.actual.price - l.card.price),
+    labourEfficiency: judged("labourEfficiency", l.actual.usage - units * l.card.usage),
+  };
+}
+
+/** One variance as the page, the context and the demo show it: the rounded amount and its judgement. */
+export interface ShownVariance extends VarianceJudgement {
+  readonly kind: VarianceKind;
+  readonly amount: string;
+}
+
+/** The four variances in `varianceKinds` order, each amount at `scale`, judged by `standardCostVerdicts`. */
+export function shownVariances(
+  inputs: StandardCostInputs,
+  variances: StandardCostVariances["variances"],
+  scale: number,
+): ShownVariance[] {
+  const judgements = standardCostVerdicts(inputs, variances);
+  return varianceKinds.map((kind) => ({
+    kind,
+    amount: minorDecimal(variances[kind], scale),
+    ...judgements[kind],
+  }));
 }
 
 /** The seven accounts must be pairwise distinct; the later duplicate is named. */

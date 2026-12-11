@@ -3,7 +3,8 @@
 import { vi } from "vitest";
 import type { AccountDto } from "@erp/core/contracts";
 import type { VarianceRequestDto } from "@erp/core/contracts/variance";
-import { ma2StandardCost as sample } from "@erp/core/textbook";
+import { shownVariances, standardCostVariances } from "@erp/core/domain";
+import { ma2StandardCost, type StandardCostCase } from "@erp/core/textbook";
 import { expense } from "./cvp-stub.ts";
 import { company, response } from "./trade-orders-fixtures.ts";
 
@@ -37,7 +38,7 @@ const draftOf = ({ date, accounts: chosen }: VarianceRequestDto) => ({
   operation: "journal",
   originalId: null,
   headerDimensions: {},
-  lines: sample.expected.lines.map(({ role, debit, credit }) => ({
+  lines: ma2StandardCost.expected.lines.map(({ role, debit, credit }) => ({
     account: chosen?.[role as keyof NonNullable<typeof chosen>] ?? "",
     debit,
     credit,
@@ -73,10 +74,15 @@ function accountsPage(url: URL, filler: number) {
 }
 
 /**
- * Serves MA-2; `entry` answers a request that carries accounts (default: the candidate), and
- * accounts are paged by `limit` behind `filler` other accounts.
+ * Serves `served` (default MA-2) with the server's own verdicts at two places; `entry` answers a
+ * request that carries accounts (default: the candidate), and accounts are paged by `limit` behind
+ * `filler` other accounts.
  */
-export function serveVariance(entry?: () => Response, filler = 0) {
+export function serveVariance(
+  entry?: () => Response,
+  filler = 0,
+  served: StandardCostCase = ma2StandardCost,
+) {
   const fetcher = vi.fn<typeof fetch>(async (path, init) => {
     const url = new URL(String(path), "http://localhost");
     if (url.pathname === "/api/v1/companies")
@@ -85,15 +91,12 @@ export function serveVariance(entry?: () => Response, filler = 0) {
     if (url.pathname === "/api/v1/ma/variance") {
       const request = JSON.parse(String(init?.body)) as VarianceRequestDto;
       if (request.accounts && entry) return entry();
-      const { standard, actual, variances, lines } = sample.expected;
+      const { standard, actual, lines } = served.expected;
+      const { variances } = standardCostVariances(served.inputs, 2);
       return response({
         ...{ company: request.company, date: request.date, currency: "CNY", scale: 2 },
         ...{ standard, actual, lines },
-        variances: Object.entries(variances).map(([kind, amount]) => ({
-          kind,
-          amount,
-          verdict: amount.startsWith("-") ? "favourable" : "unfavourable",
-        })),
+        variances: shownVariances(served.inputs, variances, 2),
         candidate: request.accounts ? draftOf(request) : null,
       });
     }

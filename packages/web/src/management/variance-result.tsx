@@ -26,11 +26,14 @@ export function VarianceResultTable({
           </tr>
         </thead>
         <tbody>
-          {result.variances.map(({ kind, amount, verdict }) => (
+          {result.variances.map(({ kind, amount, verdict, roundingNote }) => (
             <tr key={kind}>
               <th scope="row">{t(`variance.${kind}`)}</th>
               <td className="num">{signedDecimal(amount, language)}</td>
-              <td className={`variance-${verdict}`}>{t(`variance.verdict.${verdict}`)}</td>
+              <td className={`variance-${verdict}`}>
+                {t(`variance.verdict.${verdict}`)}
+                {roundingNote && t("variance.roundingNote")}
+              </td>
             </tr>
           ))}
         </tbody>

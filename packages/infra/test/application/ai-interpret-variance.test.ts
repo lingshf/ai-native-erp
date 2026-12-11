@@ -1,5 +1,5 @@
 import { interpretInstruction } from "@erp/core/application";
-import { ma2StandardCost as sample } from "@erp/core/textbook";
+import { ma2Rounding, ma2StandardCost as sample } from "@erp/core/textbook";
 import { afterEach, expect, it } from "vitest";
 import { DemoAiAdapter } from "../../src/demo-ai.ts";
 import { aiHttpFixture } from "../support/ai-http.ts";
@@ -56,10 +56,15 @@ const expected = (prompt: string, teaching = true, language = "zh"): AiCall => (
     card: { standardQuantity: "2", standardPrice: "15", standardHours: "0.5", standardRate: "40" },
     actual: { actualQuantity: "2100", actualPrice: "14.5", actualHours: "520", actualRate: "41" },
     variances: [
-      { kind: "materialsPrice", amount: "-1050.00", verdict: "favourable" },
-      { kind: "materialsQuantity", amount: "1500.00", verdict: "unfavourable" },
-      { kind: "labourRate", amount: "520.00", verdict: "unfavourable" },
-      { kind: "labourEfficiency", amount: "800.00", verdict: "unfavourable" },
+      { kind: "materialsPrice", amount: "-1050.00", verdict: "favourable", roundingNote: false },
+      {
+        kind: "materialsQuantity",
+        amount: "1500.00",
+        verdict: "unfavourable",
+        roundingNote: false,
+      },
+      { kind: "labourRate", amount: "520.00", verdict: "unfavourable", roundingNote: false },
+      { kind: "labourEfficiency", amount: "800.00", verdict: "unfavourable", roundingNote: false },
     ],
   },
 });
@@ -106,6 +111,37 @@ it("demo: fills the four variances into the zh and en template; principles only 
   expect(en).toContain("fixed demo text");
   expect(en).toContain("Management accounting principles");
   expect(await answer("en", false)).not.toContain("principles");
+});
+
+it("demo: judges on the unrounded variance and notes a shown amount rounding hides (D1157)", async () => {
+  const { target } = await start("demo");
+  const answer = async (language: string) => {
+    const scope = { kind: "variance", inputs: ma2Rounding.inputs };
+    const result = await askInterpret(target, body({ language, scope }));
+    if (result.status !== "answer") throw new Error(`expected an answer, got ${result.status}`);
+    return result.text;
+  };
+  const zh = await answer("zh");
+  expect(zh).toContain("材料价格差异 −0.01（持平，按未舍入差异判定）");
+  expect(zh).toContain("材料数量差异 0.01（不利）");
+  expect(zh).toContain("实际高于标准是不利差异，低于标准是有利差异，按未舍入的差异判定。");
+  expect(zh).not.toContain("正数是不利差异");
+  const en = await answer("en");
+  expect(en).toContain("materials price variance −0.01 (even, judged before rounding)");
+  expect(en).toContain(
+    "Actual above standard is unfavourable and below standard favourable, judged on the unrounded variance.",
+  );
+});
+
+it("tells the model to trace causes only for uneven variances and to mention rounding (D1157)", () => {
+  const instruction = interpretInstruction(true, "variance");
+  expect(instruction).toContain("only when it is not even, give its likely causes");
+  expect(instruction).toContain("When `verdict` is even, say there is no variance to trace.");
+  expect(instruction).toContain("`verdict` is judged on the unrounded variance");
+  expect(instruction).toContain(
+    "when `roundingNote` is true, say the shown amount is affected by rounding",
+  );
+  expect(instruction).not.toContain("a positive variance is unfavourable");
 });
 
 it("rejects extra, missing, non-numeric and out-of-range inputs without calling AI", async () => {

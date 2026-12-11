@@ -38,6 +38,7 @@ export const varianceEn = {
   "variance.verdict.favourable": "Favourable",
   "variance.verdict.unfavourable": "Unfavourable",
   "variance.verdict.even": "Even",
+  "variance.roundingNote": " (judged before rounding)",
   "variance.accounts": "Accounts for the entry",
   "variance.accountsHint":
     "Only active accounts that allow manual entries are listed. The entry is checked like any journal preview and filled into Journals unsaved; you review and post it there.",
@@ -106,6 +107,7 @@ export const varianceZh = {
   "variance.verdict.favourable": "有利",
   "variance.verdict.unfavourable": "不利",
   "variance.verdict.even": "持平",
+  "variance.roundingNote": "（按未舍入差异判定）",
   "variance.accounts": "分录科目",
   "variance.accountsHint":
     "只列启用、可手工记账的科目。分录按凭证预览的同一套规则检查后填入凭证页，不保存；在凭证页核对后再过账。",

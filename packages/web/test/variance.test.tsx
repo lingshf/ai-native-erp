@@ -1,7 +1,7 @@
 // FAMA-07 (D863): the standard cost variance page over a stubbed API; every request is recorded.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ma2StandardCost as sample } from "@erp/core/textbook";
+import { ma2Rounding, ma2StandardCost as sample } from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { ma2Inputs } from "../src/management/variance-inputs.tsx";
@@ -78,6 +78,27 @@ describe("standard cost variance page (FAMA-07)", () => {
       { company: "DEFAULT", date: "2026-01-31", inputs: sample.inputs },
     ]);
   });
+
+  it.each([
+    ["zh", zh, ["材料价格差异−0.01持平（按未舍入差异判定）", "材料数量差异0.01不利"]],
+    [
+      "en",
+      varianceEn,
+      [
+        "Materials price variance−0.01Even (judged before rounding)",
+        "Materials quantity variance0.01Unfavourable",
+      ],
+    ],
+  ] as const)(
+    "%s: says a verdict was judged before rounding only where the sign differs (D1157)",
+    async (language, t, expected) => {
+      serveVariance(undefined, 0, ma2Rounding);
+      prefer(language, true);
+      render(<App />);
+      const rows = within(await loadMa2(t)).getAllByRole("row");
+      expect(rows.slice(1, 3).map((row) => row.textContent)).toEqual(expected);
+    },
+  );
 
   it("reads accounts only on focus, offers active manual ones, fills Journals unsaved", async () => {
     const fetcher = serveVariance();

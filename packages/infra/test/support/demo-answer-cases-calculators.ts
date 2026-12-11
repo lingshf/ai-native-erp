@@ -19,13 +19,7 @@ import {
   calculateSpecialOrder,
   calculateTransferPricing,
 } from "@erp/core/application";
-import {
-  minorDecimal,
-  type StandardCostInputs,
-  standardCostVariances,
-  varianceKinds,
-  varianceVerdict,
-} from "@erp/core/domain";
+import { shownVariances, type StandardCostInputs, standardCostVariances } from "@erp/core/domain";
 import {
   fa6BankReconciliation,
   fa6Unbalanced,
@@ -42,6 +36,7 @@ import {
   fa11Contrasts,
   fa11DeferredTax,
   ma1Cvp,
+  ma2Rounding,
   ma2StandardCost,
   ma5FlexibleBudget,
   ma6CapitalBudgeting,
@@ -125,11 +120,7 @@ function varianceContext(inputs: StandardCostInputs): AiInterpretContext {
     units,
     card: { standardQuantity, standardPrice, standardHours, standardRate },
     actual: { actualQuantity, actualPrice, actualHours, actualRate },
-    variances: varianceKinds.map((kind) => ({
-      kind,
-      amount: minorDecimal(variances[kind], scale),
-      verdict: varianceVerdict(variances[kind]),
-    })),
+    variances: shownVariances(inputs, variances, scale),
   };
 }
 
@@ -143,9 +134,17 @@ function varianceCases(): AnswerCase[] {
     }
   };
   const inputs = ma2StandardCost.inputs;
+  const wide = varianceContext(widest(inputs, accepts));
+  const notedVariances = (wide.variances as readonly object[]).map((item) => ({
+    ...item,
+    roundingNote: true,
+  }));
   return [
     { name: "MA-2", context: varianceContext(inputs) },
-    { name: "MA-2 widest", context: varianceContext(widest(inputs, accepts)) },
+    { name: "MA-2 rounding", context: varianceContext(ma2Rounding.inputs) },
+    { name: "MA-2 widest", context: wide },
+    // D1157: an upper bound — the widest amounts with every rounding note appended.
+    { name: "MA-2 widest, every note", context: { ...wide, variances: notedVariances } },
   ];
 }
 
