@@ -44,6 +44,7 @@ import { demoVariableCosting } from "./demo-ai-variable-costing.ts";
 import { demoRevenueRecognition } from "./demo-ai-revenue-recognition.ts";
 import { demoSupportAllocation } from "./demo-ai-support-allocation.ts";
 import { demoIntangibleAsset } from "./demo-ai-intangible-asset.ts";
+import { demoJointProducts } from "./demo-ai-joint-products.ts";
 import { demoTradeAction } from "./demo-ai-trade-action.ts";
 import { demoLedgerAccount } from "./demo-ai-ledger-account.ts";
 import { demoBusinessEvent } from "./demo-ai-business-event.ts";
@@ -139,6 +140,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "revenueRecognition") return demoRevenueRecognition(context);
   if (context.scope === "supportAllocation") return demoSupportAllocation(context);
   if (context.scope === "intangibleAsset") return demoIntangibleAsset(context);
+  if (context.scope === "jointProducts") return demoJointProducts(context);
   if (context.scope === "tradeAction") return demoTradeAction(context);
   if (context.scope === "ledgerAccount") return demoLedgerAccount(context);
   if (context.scope === "businessEvent") return demoBusinessEvent(context);

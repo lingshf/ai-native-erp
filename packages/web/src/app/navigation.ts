@@ -102,6 +102,7 @@ export const navigation: readonly NavGroup[] = [
       { to: "/management/transfer-pricing", label: "shell.transferPricing" },
       { to: "/management/variable-costing", label: "shell.variableCosting" },
       { to: "/management/support-allocation", label: "shell.supportAllocation" },
+      { to: "/management/joint-products", label: "shell.jointProducts" },
     ],
   },
 ];

@@ -1,0 +1,107 @@
+/* FAMA-44 (D1130): the joint products page. Shared looks live in components.css; this lays out
+ * one fieldset per product, the comparison and decision tables (each scrolls in its own
+ * .grid-wrap.scroll-hint) and the method notes. Fields stack below 600 px. */
+.joint,
+.joint-inputs,
+.joint-results,
+.joint-results-body,
+.joint-products {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.joint h3,
+.joint h4,
+.joint-note {
+  margin: 0;
+}
+.joint-note {
+  color: var(--color-text-muted);
+}
+.joint-row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+.joint-row > legend {
+  grid-column: 1 / -1;
+  padding: 0;
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.joint-row-issue,
+.joint-row-actions {
+  grid-column: 1 / -1;
+}
+.joint-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.joint-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.joint-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.joint-field input[inputmode] {
+  text-align: end;
+}
+.joint .ui-error-text {
+  display: block;
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.joint-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.joint-stale:empty {
+  display: none;
+}
+.joint-stale {
+  font-weight: 600;
+}
+/* The ✦ label (fixed by D1130) is longer than 390 px in English: let it wrap within the page. */
+.joint-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+.joint-table th,
+.joint-table td {
+  white-space: nowrap;
+}
+.joint-total th,
+.joint-total td,
+.joint-group th {
+  font-weight: 600;
+}
+.joint-table-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+.joint-figures {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+@media (max-width: 599px) {
+  .joint-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

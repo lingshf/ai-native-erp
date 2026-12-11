@@ -242,3 +242,13 @@ export {
   fa22Largest,
 } from "./fa22-intangible-asset-contrasts.ts";
 export { fa22Figures } from "./figures-fa22.ts";
+export type * from "./joint-products-types.ts";
+export {
+  decision as ma18Decision,
+  echo as ma18Echo,
+  ma18Inputs,
+  ma18JointProducts,
+  product as ma18Product,
+} from "./ma18-joint-products.ts";
+export { ma18Contrasts, ma18FieldErrors } from "./ma18-joint-products-contrasts.ts";
+export { ma18Figures } from "./figures-ma18.ts";
