@@ -106,7 +106,7 @@ it("flexibleBudget demo says which verdicts were judged before rounding (D1157)"
   expect(zhAnswer).toContain("变动制造费用效率差异 0.01（不利）");
   expect(zhAnswer).toContain("（*按未舍入差异判定）。");
   const enAnswer = await answer("en");
-  expect(enAnswer).toContain("variable overhead spending variance \u22120.01 (even*)");
+  expect(enAnswer).toContain("variable spending \u22120.01 (even*)");
   expect(enAnswer).toContain(" (*judged before rounding). ");
   expect(await answerFor(ma5.inputs, "en")).not.toContain("judged before rounding");
 });

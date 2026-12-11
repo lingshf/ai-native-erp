@@ -29,10 +29,10 @@ const overheadNames: Record<DemoLanguage, Record<string, string>> = {
     fixedVolume: "固定制造费用产量差异",
   },
   en: {
-    variableSpending: "variable overhead spending variance",
-    variableEfficiency: "variable overhead efficiency variance",
-    fixedSpending: "fixed overhead spending variance",
-    fixedVolume: "fixed overhead volume variance",
+    variableSpending: "variable spending",
+    variableEfficiency: "variable efficiency",
+    fixedSpending: "fixed spending",
+    fixedVolume: "fixed volume",
   },
 };
 
@@ -127,7 +127,7 @@ export function demoFlexibleBudget({
         "管理会计原理：弹性预算——成本按性态分为变动与固定两部分，用实际业务量重算预算，才能把销量变化的影响与成本控制的好坏分开评价。",
     },
     en: {
-      text: `Demo interpretation: this is a demo template with only these numbers filled in, not a real analysis. ${filled("en")}A flexible budget restates the budget at the actual volume: actual less flexible is the control variance (prices, usage and spending), flexible less static is the effect of selling a different volume.${volume("en")}`,
+      text: `Demo interpretation: this is a demo template with only these numbers filled in, not a real analysis. ${filled("en")}Actual less flexible is the control variance; flexible less static is the effect of volume.${volume("en")}`,
       principles:
         "Management accounting principles: flexible budgeting — costs split by behaviour into variable and fixed parts; restating the budget at the actual volume separates the effect of volume from how well costs were controlled.",
     },

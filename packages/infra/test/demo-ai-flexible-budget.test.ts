@@ -13,6 +13,7 @@ import {
   volumeGeneral,
   volumeSentence,
 } from "../src/demo-ai-flexible-budget.ts";
+import { calculatorAnswerCases } from "./support/demo-answer-cases-calculators.ts";
 
 const sample = ma5FlexibleBudget.inputs as FlexibleBudgetInputs;
 const answer = (overrides: Partial<FlexibleBudgetInputs> = {}) => {
@@ -122,5 +123,24 @@ describe("demoFlexibleBudget's volume sentence", () => {
   it("gives only the general sentence for an invalid result", () => {
     const { en } = answer({ standardHoursPerUnit: "0" });
     expect(en.endsWith(volumeGeneral.en)).toBe(true);
+  });
+});
+
+// AI-LEN-02 (D1162) shortens the English answer only: the Chinese answers for the sample and its
+// claim-preserving widening stay as they were on main f521e6f.
+describe("demoFlexibleBudget's Chinese answer", () => {
+  const zhBefore: Readonly<Record<string, string>> = {
+    "MA-5":
+      "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。营业利润的弹性预算差异 −4,690.00（不利），销量差异 −7,200.00（不利）；制造费用总差异 2,920.00（不利），其中变动制造费用耗费差异 260.00（不利），变动制造费用效率差异 160.00（不利），固定制造费用耗费差异 500.00（不利），固定制造费用产量差异 2,000.00（不利）。弹性预算按实际产量重排预算，实际减弹性预算是经营控制的差异（价格、耗用与费用水平），弹性预算减静态预算是销量变化带来的差异；固定制造费用产量差异只说明产能利用不足或超额，不是多花了钱。",
+    "MA-5 widest":
+      "演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。营业利润的弹性预算差异 1,000,000,000,001,999,987,999,996,979,980,000,021.03（有利），销量差异 9,000,000,000,008,999,982.00（有利）；制造费用总差异 −999,999,999,999,999,987,999,999,000,000,000,021.01（有利），其中变动制造费用耗费差异 −999,999,999,998,999,998,000,000.01（有利），变动制造费用效率差异 −999,999,999,998,999,988,000,000,000,002,000,021.00（有利），固定制造费用耗费差异 0.00（持平），固定制造费用产量差异 0.00（不利*）（*按未舍入差异判定）。弹性预算按实际产量重排预算，实际减弹性预算是经营控制的差异（价格、耗用与费用水平），弹性预算减静态预算是销量变化带来的差异；固定制造费用产量差异只说明产能利用不足或超额，不是多花了钱。",
+  };
+
+  it.each(Object.entries(zhBefore))("is unchanged for %s", (name, before) => {
+    const found = calculatorAnswerCases.find((answerCase) => answerCase.name === name);
+    if (!found) throw new Error(`missing answer case ${name}`);
+    const { inputs } = found.context as { inputs: FlexibleBudgetInputs };
+    const script = demoFlexibleBudget({ inputs, result: calculateFlexibleBudget(inputs) });
+    expect(script.zh.text).toBe(before);
   });
 });

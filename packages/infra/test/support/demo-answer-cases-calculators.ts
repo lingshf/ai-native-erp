@@ -71,6 +71,7 @@ import {
   productMixWidestNotOptimal,
   widest,
 } from "./demo-answer-widest.ts";
+import { structuralBound } from "./flexible-budget-bound.ts";
 import { demoInterpretAnswer } from "../../src/demo-ai-interpret.ts";
 import {
   capAlreadyFull,
@@ -159,6 +160,19 @@ function withEveryNote(name: string, inputs: FlexibleBudgetInputs): AnswerCase {
 }
 
 const ma5 = ma5FlexibleBudget.inputs as FlexibleBudgetInputs;
+
+/**
+ * AI-LEN-02 (D1162): the sample with every quoted amount at its widest (`structuralBound`); its
+ * inputs keep both reasons null, so the answer ends in the longest closing sentence.
+ */
+function flexibleBudgetStructuralBound(): AnswerCase {
+  const result = calculateFlexibleBudget(ma5);
+  if (result.status !== "result") throw new Error("MA-5 must calculate");
+  return {
+    name: "MA-5 structural bound",
+    context: context("flexibleBudget", ma5, structuralBound(result)),
+  };
+}
 const noFixedBudget = { fixedOverheadBudget: "0", actualFixedOverhead: "0" };
 const noVariableRate = { variableOverheadRate: "0", actualVariableOverhead: "0" };
 const unitsAsBudgeted = { actualUnits: "1200" };
@@ -382,9 +396,13 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
     ...contrasts("MA-15", ma15Contrasts),
     ["MA-15 at the input bounds", jobCostingBounds()],
   ]),
-  ...calculatorCases("flexibleBudget", calculateFlexibleBudget, [
-    ["MA-5", ma5FlexibleBudget.inputs],
-  ]),
+  ...calculatorCases(
+    "flexibleBudget",
+    calculateFlexibleBudget,
+    [["MA-5", ma5FlexibleBudget.inputs]],
+    flexibleBudgetClaims,
+  ),
+  flexibleBudgetStructuralBound(),
   flexibleBudgetEveryNote(),
   ...flexibleBudgetReasonCases(),
   ...calculatorCases("capitalBudget", calculateCapitalBudget, [
