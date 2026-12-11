@@ -160,10 +160,13 @@ const {
 } = ma6.expected;
 
 /** §2.1 `capitalBudget` row: the three inputs and MA-6's hand-calculated measures and years. */
+// AUDIT-12 (D1161) MA6-1: the sample's NPV is positive at its rate and its IRR has a value.
+const capitalSampleClaims =
+  "At `context.inputs.discountRate` percent the net present value is positive: say the project earns more than that rate.";
 const capitalExpected = (prompt: string): AiCall => ({
   mode: "interpret",
   prompt,
-  instruction: interpretInstruction(true, "capitalBudget"),
+  instruction: `${interpretInstruction(true, "capitalBudget")} ${capitalSampleClaims}`,
   context: {
     scope: "capitalBudget",
     teaching: true,
