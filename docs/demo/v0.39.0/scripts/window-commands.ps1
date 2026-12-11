@@ -58,22 +58,31 @@ function Get-FirstSample([string]$Path, [int[]]$Ports) {
   $result.Ok = -not $result.Error -and @($Ports | Where-Object { $port = "$_"; -not @($first | Where-Object { $_.Port -eq $port }).Count }).Count -eq 0
   $result
 }
-# Independent re-check after the runs (not the runner's own words): every account receipt under OutDir (dry run and slot step) is hashed and counted, the account it names must not exist under TEMP, and the approved port must have no listener.
-function Test-Cleanup([int]$Port, [int]$Expected) {
+# Independent re-check after the runs (not the runner's own words): the receipt of each phase that ran (fixed paths dry\account-receipt.txt and slot\account-receipt.txt) must be complete and match the runner's own cleanup-evidence.txt beside it, the account it names must not exist under TEMP, and the approved port must have no listener.
+function Test-Cleanup([int]$Port, [string[]]$Phases) {
   $lines = [Collections.Generic.List[string]]::new()
   $ok = $true
-  $receipts = @(Get-ChildItem -LiteralPath $OutDir -Recurse -Filter "account-receipt.txt" -File -ErrorAction SilentlyContinue | Sort-Object FullName)
-  foreach ($receipt in $receipts) {
-    $content = @([IO.File]::ReadAllLines($receipt.FullName))
+  foreach ($phase in $Phases) {
+    $dir = Join-Path $OutDir $phase
+    $receipt = Join-Path $dir "account-receipt.txt"
+    $own = Join-Path $dir "cleanup-evidence.txt"
+    if (-not (Test-Path -LiteralPath $receipt -PathType Leaf)) { $lines.Add("$phase receipt missing path=$receipt"); $ok = $false; continue }
+    $content = @([IO.File]::ReadAllLines($receipt))
+    $sha = Get-FileSha256 $receipt
+    $lines.Add("$phase receipt path=$receipt lines=$($content.Count) sha256=$sha")
     $leaf = if ($content.Count -and $content[0] -match "^account=(erp-demo-[0-9a-fA-F-]{36}) ") { $Matches[1] } else { $null }
-    $lines.Add("receipt path=$($receipt.FullName) lines=$($content.Count) sha256=$(Get-FileSha256 $receipt.FullName)")
-    if (-not $leaf) { $lines.Add("account unreadable from receipt $($receipt.Name)"); $ok = $false; continue }
+    $complete = $leaf -and $content.Count -ge 2 -and $content[-1] -match "^files=(\d+)$" -and ([int]$Matches[1] -eq $content.Count - 2)
+    if (-not $complete) { $lines.Add("$phase receipt incomplete (needs account= first line, one line per file, files=N last line matching the count)"); $ok = $false; continue }
     $account = Join-Path ([IO.Path]::GetTempPath()) $leaf
     $exists = Test-Path -LiteralPath $account
-    $lines.Add("account path=$account exists=$exists")
+    $lines.Add("$phase account path=$account exists=$exists")
     if ($exists) { $ok = $false }
+    # The runner's own evidence file must name this very receipt (lines, SHA-256) and the same account path, with helper exit 0.
+    $runnerEvidence = if (Test-Path -LiteralPath $own -PathType Leaf) { @([IO.File]::ReadAllLines($own)) } else { @() }
+    $bound = ($runnerEvidence -contains "helper exit=0") -and ($runnerEvidence -contains "receipt path=$receipt lines=$($content.Count) sha256=$sha") -and ($runnerEvidence -contains "account path=$account exists=False")
+    $lines.Add("$phase runner evidence bound=$bound path=$own")
+    if (-not $bound) { $ok = $false }
   }
-  if ($receipts.Count -lt $Expected) { $lines.Add("receipts found=$($receipts.Count) expected>=$Expected"); $ok = $false }
   $listening = @([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | Where-Object { $_.Port -eq $Port }).Count -gt 0
   $lines.Add("port=$Port listening=$listening")
   if ($listening) { $ok = $false }
@@ -95,7 +104,7 @@ Write-Log "entry-sha256=$(Get-FileSha256 $PSCommandPath)" | Out-Null
 $stop = Join-Path $OutDir "snapshot.stop"
 $snapshot = $null
 $failed = $null
-$runnersFinished = 0
+$phasesRun = [Collections.Generic.List[string]]::new()
 try {
   # 1. rebuild dist in the app tree, then start the snapshot loop
   Push-Location $AppRoot
@@ -131,7 +140,7 @@ try {
   $env:ERP_DEMO_PORT = "$Port"
   Push-Location $AppRoot
   try { & pwsh -NoProfile -File (Join-Path $scripts "run-v0.39.0.ps1") -Shots (Join-Path $OutDir "dry/shots") -Port $Port *>> (Join-Path $OutDir "browser-dry.log"); $code = $LASTEXITCODE } finally { Pop-Location }
-  Save-Exit "browser-dry" $code "browser-dry.log"; $runnersFinished++
+  Save-Exit "browser-dry" $code "browser-dry.log"; $phasesRun.Add("dry")
   if ($code) { $failed = "browser-dry"; exit 1 }
   $snapshot.Refresh()
   if ($snapshot.HasExited) {
@@ -145,7 +154,7 @@ try {
     & pwsh -NoProfile -File (Join-Path $ToolRoot "scripts/slot/slot-run.ps1") -OutDir (Join-Path $OutDir "slot") -StepsFile (Join-Path $scripts "steps-v0.39.0.ps1") -Ports $Port -BaseRoot $ToolRoot *>> (Join-Path $OutDir "slot-run.log")
     $code = $LASTEXITCODE
   } finally { Pop-Location }
-  Save-Exit "slot-run" $code "slot-run.log"; $runnersFinished++
+  Save-Exit "slot-run" $code "slot-run.log"; $phasesRun.Add("slot")
   if ($code) { $failed = "slot-run" }
 } finally {
   if ($snapshot) {
@@ -164,7 +173,7 @@ try {
       if ($snapshot.ExitCode -ne 0 -or $text -notmatch "^exit=0 rows=([1-9]\d*) ") { Write-Log "snapshot failed: exit=$($snapshot.ExitCode) receipt=[$($text.Trim())]" | Out-Null; $failed = "snapshot" }
     }
   }
-  if ((Test-Cleanup $Port $runnersFinished) -eq $false -and -not $failed) { $failed = "cleanup" }
+  if ((Test-Cleanup $Port @($phasesRun)) -eq $false -and -not $failed) { $failed = "cleanup" }
   Write-EvidenceIndex
   Write-Log "window end=$([DateTimeOffset]::Now.ToString('o')) failed=$(if ($failed) { $failed } else { 'none' })" | Out-Null
 }

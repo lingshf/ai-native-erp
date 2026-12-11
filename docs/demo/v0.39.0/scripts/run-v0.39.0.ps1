@@ -92,3 +92,4 @@ try {
 }
 if ($demo -and $receiptOk -ne $true -and (Test-Path -LiteralPath $demo)) { "account kept without a confirmed receipt: $demo"; exit 1 }
 if ($cleanupExit) { exit $cleanupExit }
+if (-not (Test-Path -LiteralPath $ReceiptFile)) { "no account receipt was written: $ReceiptFile"; exit 9 }

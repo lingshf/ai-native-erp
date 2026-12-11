@@ -34,14 +34,22 @@ $code = if ($mode -eq "bad") { 1 } else { 0 }
 exit $code
 `;
 
-// The stub runners write an account receipt next to their shots, as the real runner does; STUB_CLEAN=keep leaves the account directory behind, norecept writes no receipt.
+// The stub runners write a complete account receipt and the runner's own cleanup-evidence.txt beside it, as the real runner does.
+// STUB_CLEAN names the fault (keep: account directory left behind; norecept: no receipt; thin: first line only; unbound: no runner evidence file) and STUB_PHASE the phase (dry or slot) it applies to; empty means both.
 const RECEIPT_STUB = `$dir = Split-Path $Shots -Parent; New-Item -ItemType Directory -Force $dir | Out-Null
-if ($env:STUB_CLEAN -ne 'norecept') {
+$fault = if (-not $env:STUB_PHASE -or $env:STUB_PHASE -eq $Phase) { $env:STUB_CLEAN } else { "" }
+if ($fault -ne 'norecept') {
   $leaf = "erp-demo-" + [guid]::NewGuid()
-  if ($env:STUB_CLEAN -eq 'keep') { New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) $leaf) | Out-Null }
-  [IO.File]::WriteAllText((Join-Path $dir "account-receipt.txt"), "account=$leaf recordedAt=x\`nfiles=0\`n")
+  if ($fault -eq 'keep') { New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) $leaf) | Out-Null }
+  $receipt = Join-Path $dir "account-receipt.txt"
+  $body = if ($fault -eq 'thin') { "account=$leaf recordedAt=x\`n" } else { "account=$leaf recordedAt=x\`ndemo.sqlite\`t5\`tabc\`nfiles=1\`n" }
+  [IO.File]::WriteAllText($receipt, $body)
+  if ($fault -ne 'unbound') {
+    $sha = (Get-FileHash $receipt -Algorithm SHA256).Hash.ToLowerInvariant()
+    $n = @([IO.File]::ReadAllLines($receipt)).Count
+    [IO.File]::WriteAllLines((Join-Path $dir "cleanup-evidence.txt"), [string[]]@("helper exit=0", "receipt path=$receipt lines=$n sha256=$sha", "account path=$(Join-Path ([IO.Path]::GetTempPath()) $leaf) exists=$(Test-Path (Join-Path ([IO.Path]::GetTempPath()) $leaf))", "port=0 listening=False"))
+  }
 }`;
-
 function setup() {
   const root = mkdtempSync(join(tmpdir(), "window-selftest-"));
   const app = join(root, "app");
@@ -53,19 +61,19 @@ function setup() {
   writeFileSync(join(app, "package.json"), JSON.stringify({ name: "stub", version: "0.0.0", scripts: { build: "node -e 0" } }));
   for (const name of ["window-commands.ps1", "run-lib.ps1"]) cpSync(join(here, name), join(scripts, name));
   writeFileSync(join(scripts, "snapshot-loop.ps1"), SNAPSHOT_STUB.replaceAll("\\`", "`"));
-  writeFileSync(join(scripts, "run-v0.39.0.ps1"), `param([string]$Shots, [int]$Port)\nif ($env:STUB_SNAP -eq 'dieslate') { Start-Sleep -Seconds 6 }\n${RECEIPT_STUB}\nexit 0\n`);
+  writeFileSync(join(scripts, "run-v0.39.0.ps1"), `param([string]$Shots, [int]$Port)\n$Phase = "dry"\nif ($env:STUB_SNAP -eq 'dieslate') { Start-Sleep -Seconds 6 }\n${RECEIPT_STUB}\nexit 0\n`);
   writeFileSync(join(scripts, "steps-v0.39.0.ps1"), "\n");
-  writeFileSync(join(tool, "scripts", "slot", "slot-run.ps1"), `param([string]$OutDir, [string]$StepsFile, [string]$Ports, [string]$BaseRoot)\n$Shots = Join-Path (Join-Path $OutDir "slot") "shots"\n${RECEIPT_STUB.replace("$env:STUB_CLEAN -eq 'keep'", "$env:STUB_CLEAN -eq 'keep' -or $env:STUB_CLEAN -eq 'keepslot'")}\nexit 0\n`);
+  writeFileSync(join(tool, "scripts", "slot", "slot-run.ps1"), `param([string]$OutDir, [string]$StepsFile, [string]$Ports, [string]$BaseRoot)\n$Phase = "slot"; $Shots = Join-Path $OutDir "shots"\n${RECEIPT_STUB}\nexit 0\n`);
   return { root, app, tool, out: join(root, "out") };
 }
 
-function enter(mode, clean = "") {
+function enter(mode, clean = "", phase = "") {
   const { root, app, tool, out } = setup();
   mkdirSync(join(root, "temp"));
   const result = spawnSync(
     "pwsh",
     ["-NoProfile", "-File", join(tool, "docs", "demo", "v0.39.0", "scripts", "window-commands.ps1"), "-AppRoot", app, "-ToolRoot", tool, "-OutDir", out, "-Port", "4999", "-SnapshotSeconds", "1", "-SnapshotStartSeconds", mode === "lockfirst" ? "30" : mode === "late" ? "20" : "3"],
-    { encoding: "utf8", env: { ...process.env, STUB_SNAP: mode, STUB_CLEAN: clean, TEMP: join(root, "temp"), TMP: join(root, "temp") } },
+    { encoding: "utf8", env: { ...process.env, STUB_SNAP: mode, STUB_CLEAN: clean, STUB_PHASE: phase, TEMP: join(root, "temp"), TMP: join(root, "temp") } },
   );
   return { result, out, root, log: existsSync(join(out, "window.log")) ? readFileSync(join(out, "window.log"), "utf8") : "" };
 }
@@ -160,8 +168,9 @@ test("the window re-checks both receipts, the exact accounts and the port, and i
   try {
     assert.equal(result.status, 0, result.stderr + result.stdout + log);
     const evidence = readFileSync(join(out, "cleanup-evidence.txt"), "utf8");
-    assert.equal((evidence.match(/^receipt path=.* lines=2 sha256=[0-9a-f]{64}$/gmu) ?? []).length, 2);
-    assert.equal((evidence.match(/^account path=.*erp-demo-.* exists=False$/gmu) ?? []).length, 2);
+    assert.equal((evidence.match(/^(dry|slot) receipt path=.* lines=3 sha256=[0-9a-f]{64}$/gmu) ?? []).length, 2);
+    assert.equal((evidence.match(/^(dry|slot) account path=.*erp-demo-.* exists=False$/gmu) ?? []).length, 2);
+    assert.equal((evidence.match(/^(dry|slot) runner evidence bound=True /gmu) ?? []).length, 2);
     assert.match(evidence, /^port=4999 listening=False$/mu);
     assert.match(readFileSync(join(out, "evidence-index.txt"), "utf8"), /cleanup-evidence\.txt\tmtime=.*\tsha256=[0-9a-f]{64}/u);
   } finally {
@@ -184,7 +193,8 @@ test("a run without its receipts fails the window", () => {
   const { result, out, root, log } = enter("ok", "norecept");
   try {
     assert.notEqual(result.status, 0, result.stdout + log);
-    assert.match(readFileSync(join(out, "cleanup-evidence.txt"), "utf8"), /receipts found=0 expected>=2/u);
+    assert.match(readFileSync(join(out, "cleanup-evidence.txt"), "utf8"), /^dry receipt missing /mu);
+    assert.match(readFileSync(join(out, "cleanup-evidence.txt"), "utf8"), /^slot receipt missing /mu);
     assert.match(log, /failed=cleanup/u);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -207,3 +217,20 @@ test("a listener left on the approved port fails the window", async () => {
     holder.kill();
   }
 });
+for (const [name, clean, phase, expected] of [
+  ["only the slot receipt is missing", "norecept", "slot", /^slot receipt missing /mu],
+  ["only the dry receipt is missing", "norecept", "dry", /^dry receipt missing /mu],
+  ["a receipt with only its first line", "thin", "", /^dry receipt incomplete /mu],
+  ["a slot receipt whose runner evidence file is missing", "unbound", "slot", /^slot runner evidence bound=False /mu],
+]) {
+  test(`${name} fails the window`, () => {
+    const { result, out, root, log } = enter("ok", clean, phase);
+    try {
+      assert.notEqual(result.status, 0, result.stdout + log);
+      assert.match(readFileSync(join(out, "cleanup-evidence.txt"), "utf8"), expected);
+      assert.match(log, /failed=cleanup/u);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
