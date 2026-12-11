@@ -1175,6 +1175,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1143 | 表 | AUDIT-01 设计：<br>① 盘点现有 35 个计算器样例页结果区中依赖结果数据的条件文案，PR 正文第一节给出可… | [design/tasks/AUDIT-01-page-claim-copy.md:79](tasks/AUDIT-01-page-claim-copy.md) |
 | D1144 | 表 | AUDIT-02（AUDIT-01 后续 1）设计：<br>① 处理清单中 FA-23、MA-19、MA-9、MA-12… | [design/tasks/AUDIT-02-claims-to-contracts.md:106](tasks/AUDIT-02-claims-to-contracts.md) |
 | D1145 | 表 | AUDIT-03（AUDIT-01 后续 2）设计，以及清单顺带发现的裁定：<br>① 处理清单中 FA-8、FA-9、… | [design/tasks/AUDIT-03-claims-unify-fa.md:140](tasks/AUDIT-03-claims-unify-fa.md) |
-| D1146 | 表 | S62 范围、顺序、人员与发布候选：<br>① 三项三线：甲 FAMA-50（FA-25 借款费用资本化，`/borro`… | [design/tasks/S62.md:149](tasks/S62.md) |
-| D1147 | 表 | S61 回顾的改进写成规则 29–31，自 S62 起对所有开发任务书生效，写入 DoD，并补 `design/task`… | [design/tasks/S62.md:150](tasks/S62.md) |
-| D1148 | 表 | FA-19-FIX 设计：`packages/infra/src/demo-ai-bond-payable.ts:81`… | [design/tasks/S62.md:151](tasks/S62.md) |
+| D1146 | 表 | S62 范围、顺序、人员与发布候选：<br>① 三项三线：甲 FAMA-50（FA-25 借款费用资本化，`/borro`… | [design/tasks/S62.md:170](tasks/S62.md) |
+| D1147 | 表 | S61 回顾的改进写成规则 29–31，自 S62 起对所有开发任务书生效，写入 DoD，并补 `design/task`… | [design/tasks/S62.md:171](tasks/S62.md) |
+| D1148 | 表 | FA-19-FIX 设计：`packages/infra/src/demo-ai-bond-payable.ts:81`… | [design/tasks/S62.md:172](tasks/S62.md) |
