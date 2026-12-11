@@ -1,6 +1,6 @@
 # v0.39.0 Demo 计划（候选，窗口尚未跑）
 
-> **状态：计划（RC 阶段）。** Demo 脚本、门 1 假浏览器、门 2 预演与正式窗口都还没做；本 PR 只固定场景与规则。窗口须由 TL 按 D480 批准，并给出不同于 4173 与 4391 的端口。
+> **状态：脚本已就绪（Demo 脚本 PR），窗口尚未跑。** `scripts/` 已含场景 55–58、PROC-12 的 `finally` 与替身三负例；门 1 假浏览器自测已过，门 2 真实 Chrome 预演与正式窗口还没做，实拍张数以预演为准。窗口须由 TL 按 D480 批准，并给出不同于 4173 与 4391 的端口。
 
 ## 规则
 
@@ -13,6 +13,8 @@
 1. **外部收据**：收据文件在账套目录之外，已落盘（路径、行数、SHA-256 写入证据）。
 2. **账套已清除**：runner 传了 `-Demo` 与 `-ReceiptFile`，助手输出 `cleanup ok`、退出码 0；并独立列出该确切 `erp-demo-<GUID>` 路径此刻不存在（`Test-Path` 为 False）。
 3. **端口已释放**：助手结果行与退出码（0，非 4 或 5）；窗后再列出批准端口无监听。
+
+**证据落点**：runner 把三项写入输出的 `cleanup evidence:` 行和与收据同目录的 `cleanup-evidence.txt`（收据路径/行数/SHA-256、账套路径 `exists=`、端口 `listening=`）；`window-commands.ps1` 窗后按阶段固定路径（`dry\`、`slot\`）独立复查（每阶段收据完整、与 runner 自己的 `cleanup-evidence.txt` 行数及 SHA-256 一致、收据所指账套目录不存在、端口无监听），写 `OutDir\cleanup-evidence.txt` 并记入 `evidence-index.txt`。预演（干跑）与正式 runner 的成功路径都会留下这些证据；任一项不符则 `failed=cleanup` 且退出非零，桩测覆盖这些失败分支。
 
 如保留 runner 自己的日志标记，只能在以上三项检查通过之后才输出。窗前须用桩环境验证三个负例：以 `FileAccess.Read` + `FileShare.Read` 持有一个账套文件句柄（收据与哈希核对仍通过，到达删除失败，应得 3，而不是收据或哈希失败的 7）；端口被占应非零；回执写失败 runner 应得 1，账套保留。并在 RC 工具树上附 `selftest-cleanup.ps1` 输出。
 
