@@ -68,6 +68,7 @@ export const cashBudgetZh = {
   "cash.outstanding": "第 {n} 季借款未还本金",
   "cash.accrued": "其中应计未付利息（只显示，不计入现金）",
   "cash.noOutstanding": "年末借款已全部还清。",
+  "cash.noLoan": "年末无未还借款。",
   "cash.identities": "三条恒等式",
   "cash.identity.receivables":
     "期末应收 {closing} = 期初应收 {opening} + 全年销售 {sales} − 全年收现 {collections}",

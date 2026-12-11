@@ -66,6 +66,7 @@ export const cashBudgetEn = {
   "cash.outstanding": "Principal owed on the Q{n} loan",
   "cash.accrued": "Accrued interest not yet paid (shown only, not in cash)",
   "cash.noOutstanding": "Every loan is repaid by year end.",
+  "cash.noLoan": "No loan is owed at year end.",
   "cash.identities": "Three identities",
   "cash.identity.receivables":
     "Closing receivables {closing} = opening {opening} + sales {sales} − collections {collections}",

@@ -15,7 +15,7 @@ import { ma19CashBudget, ma19Limits } from "@erp/core/textbook";
 import { cashBudgetEn as en } from "../../../web/src/management/cash-budget-labels-en.ts";
 import { cashBudgetZh as zh } from "../../../web/src/management/cash-budget-labels.ts";
 import { companyEn } from "../../../web/src/ui/company-labels.ts";
-import { expectClear, expectNoOverflow, expectTableContained } from "./ai-interpret-layout.ts";
+import { expectFrameClear, expectNoOverflow, expectTableContained } from "./ai-interpret-layout.ts";
 import { visible } from "./business-events-gui.ts";
 import { activate, interpretStatements, tabTo } from "./textbook-walkthrough-keys.ts";
 import { brokenWords } from "./textbook-walkthrough-layout.ts";
@@ -82,7 +82,7 @@ async function leaveDefaultTwice(page: Page, order: string[]) {
   const zeros = Array.from({ length: 5 }, () => money("0"));
   const states = [
     ["case 4", "600000", () => visible(owed)],
-    ["case 3", "0", () => expectRow(page, en["cash.row.borrowed"], zeros)],
+    ["case 3", "0", () => expectNoLoan(page, zeros)],
   ] as const;
   for (const [name, value, expectShown] of states) {
     await typeQ2Capital(page, value);
@@ -92,6 +92,12 @@ async function leaveDefaultTwice(page: Page, order: string[]) {
     await activate(page, button(page, en["cash.sample"]));
     await expectFigures(page);
   }
+}
+
+/** Case 3: rule 24's "no borrowing" state has neither a loan nor a repayment in any quarter. */
+async function expectNoLoan(page: Page, zeros: string[]) {
+  await expectRow(page, en["cash.row.borrowed"], zeros);
+  await expectRow(page, en["cash.row.repaid"], zeros);
 }
 
 /** Case 9's inputs typed into the form (its largest amounts), for the narrow check. */
@@ -128,9 +134,13 @@ async function speak(page: Page, language: "zh" | "en") {
   await visible(page.getByRole("heading", { name: title, exact: true }));
 }
 
-/** With the panel open: it covers no part of the budget and nothing overflows. */
+/**
+ * With the panel open: the budget's frame ends at the panel and, scrolled to its far right, no
+ * amount is under it (the table may scroll inside its frame when the panel takes the width).
+ */
 const keepsBudgetClear = (page: Page) => async (panel: Locator) => {
-  await expectClear(budget(page), panel, "MA-19 budget");
+  const frame = page.locator(".grid-wrap").filter({ has: budget(page) });
+  await expectFrameClear(frame, panel, { name: "MA-19 budget" });
   await expectNoOverflow(page, "MA-19");
 };
 

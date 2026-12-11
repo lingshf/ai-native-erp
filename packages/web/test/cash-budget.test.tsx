@@ -110,6 +110,8 @@ describe("FAMA-47 cash budget page", () => {
       "415,000.00",
     ]);
     expect(screen.getByText(zh["cash.noRepayment"])).toBeTruthy();
+    expect(screen.getByText(zh["cash.noLoan"])).toBeTruthy();
+    expect(screen.queryByText(zh["cash.noOutstanding"])).toBeNull();
   });
 
   it("case 4: a loan still owed shows its principal and accrued interest at year end", async () => {
@@ -119,6 +121,7 @@ describe("FAMA-47 cash budget page", () => {
     expect(yearEnd()).toContain(`${zh["cash.outstanding"].replace("{n}", "2")}240,000.00`);
     expect(yearEnd()).toContain(`${zh["cash.accrued"]}7,200.00`);
     expect(screen.queryByText(zh["cash.noOutstanding"])).toBeNull();
+    expect(screen.queryByText(zh["cash.noLoan"])).toBeNull();
   });
 
   it("case 10: each field names its own problem and no stale result stays", async () => {
