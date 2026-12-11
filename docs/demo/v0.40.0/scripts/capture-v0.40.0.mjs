@@ -1065,9 +1065,17 @@ async function invoiceListInterpret({ page, combo, tag }) {
 
 // The calculator scenes 26-28 share one shape: open the sample from the catalogue link, assert the result table on screen with its key figure, run the demo interpretation and assert the answer quotes the same figure (before and after the shot, in the guard hooks).
 // v0.37.0: `anchor` (page, combo) => Locator replaces the result table when the key figures sit in a summary region, and `answerFigure` may be a list: every pattern must match.
-async function calculatorInterpret({ page, combo, tag }, { id, table, figure, explain, name, answerFigure, also, anchor }) {
+/** Records how a scene reached its page and the location.hash read afterwards, and asserts the route (TEMPLATE rule: arrival action plus actual hash). */
+async function recordArrival(page, tag, id, action, route) {
+  const hash = await page.evaluate(() => location.hash);
+  log.push({ step: `${tag} ${id} arrival`, action, hash });
+  must(route.test(hash), `${tag} ${id} arrived at ${hash}, expected ${route}`);
+}
+
+async function calculatorInterpret({ page, combo, tag }, { id, table, figure, explain, name, answerFigure, also, anchor, route }) {
   await generate(page, combo);
   await openSample(page, combo, id);
+  if (route) await recordArrival(page, tag, id, `catalogue link "${L.open[combo.lang]} ${id}" clicked`, route);
   const results = anchor ? anchor(page, combo) : page.getByRole("table", { name: table[combo.lang], exact: true });
   await results.waitFor();
   const shown = async () => {
@@ -1914,7 +1922,7 @@ async function fa23EarningsPerShare(args) {
   const { page, combo, tag } = args;
   const tables = page.locator(".eps-table");
   const figures = regionFigures(".eps-table", "FA-23 result tables", [money("11,500,000.00"), money("1.00"), money("0.88")], { every: true });
-  await calculatorInterpret(args, { id: "FA-23", figure: money("11,500,000.00"), explain: L.explainFa23, name: "59-fa23-earnings-per-share", answerFigure: [plain("11500000.00"), /(?<![\d.,])1\.00(?!\d|[.,]\d)/u, plain("0.88")], anchor: () => tables.first(), also: figures });
+  await calculatorInterpret(args, { id: "FA-23", figure: money("11,500,000.00"), explain: L.explainFa23, name: "59-fa23-earnings-per-share", route: /^#\/earnings-per-share(\?|$)/u, answerFigure: [plain("11500000.00"), /(?<![\d.,])1\.00(?!\d|[.,]\d)/u, plain("0.88")], anchor: () => tables.first(), also: figures });
   await page.locator("#eps-profit").fill("12200000.00");
   const hint = page.getByText(L.staleInput[combo.lang], { exact: true });
   await hint.waitFor();
@@ -1930,13 +1938,13 @@ async function fa23EarningsPerShare(args) {
 // Scene 60 (MA-19, FAMA-47): Q2 borrows 150,000.00, the year's interest is 3,400.00 and year-end cash is 111,600.00; the answer quotes the borrowing and the year-end cash (the interest total is a page figure only).
 function ma19CashBudget(args) {
   const figures = regionFigures(".cash-table", "MA-19 quarterly tables", [money("150,000.00"), money("3,400.00"), money("111,600.00")], { every: true });
-  return calculatorInterpret(args, { id: "MA-19", figure: money("111,600.00"), explain: L.explainMa19, name: "60-ma19-cash-budget", answerFigure: [plain("150000.00"), plain("111600.00")], anchor: (page) => page.locator(".cash-table").first(), also: figures });
+  return calculatorInterpret(args, { id: "MA-19", figure: money("111,600.00"), explain: L.explainMa19, name: "60-ma19-cash-budget", route: /^#\/management\/cash-budget(\?|$)/u, answerFigure: [plain("150000.00"), plain("111600.00")], anchor: (page) => page.locator(".cash-table").first(), also: figures });
 }
 
 // Scene 61 (FA-24, FAMA-51): best estimate 105,000.00, carrying amount 100,000.00, first year's interest 5,000.00 and reimbursement asset 30,000.00. The results body is taller than the viewport: the shot anchors on the first table and the other figures are asserted in the body text.
 function fa24Provisions(args) {
   const figures = regionFigures(".prov-results-body", "FA-24 results", ["105,000.00", "100,000.00", "5,000.00", "30,000.00"].map(money));
-  return calculatorInterpret(args, { id: "FA-24", figure: money("105,000.00"), explain: L.explainFa24, name: "61-fa24-provisions", answerFigure: ["105000.00", "100000.00", "5000.00", "30000.00"].map(plain), anchor: (page) => page.locator(".prov-table").first(), also: figures });
+  return calculatorInterpret(args, { id: "FA-24", figure: money("105,000.00"), explain: L.explainFa24, name: "61-fa24-provisions", route: /^#\/provisions(\?|$)/u, answerFigure: ["105000.00", "100000.00", "5000.00", "30000.00"].map(plain), anchor: (page) => page.locator(".prov-table").first(), also: figures });
 }
 
 // Scene 62 (MA-20, FAMA-49): Q 600 with total 2,520.00, the custom lot 400 (preloaded by the sample) at 2,720.00, 200.00 more, and reorder point 80.
@@ -1944,18 +1952,20 @@ function ma20EconomicOrderQuantity(args) {
   const costs = regionFigures(".eoq-costs-table", "MA-20 cost table", [money("2,520.00"), money("2,720.00"), money("200.00")]);
   const reorder = regionFigures(".eoq-table", "MA-20 tables", [new RegExp(`(?:${L.reorderPoint.zh}|${L.reorderPoint.en.replace(/[()]/gu, "\\$&")})\\s+80(?![\\d.,])`, "u")], { every: true });
   const answerFigure = [/经济订货量 600 件|Order 600 units at a time/u, plain("2520.00"), plain("2720.00"), plain("200.00"), /再订货点 80 件|reorder point is 80(?![\d.,])/u];
-  return calculatorInterpret(args, { id: "MA-20", figure: money("2,520.00"), explain: L.explainMa20, name: "62-ma20-economic-order-quantity", answerFigure, anchor: (page) => page.locator(".eoq-costs-table").first(), also: allOf(costs, reorder) });
+  return calculatorInterpret(args, { id: "MA-20", figure: money("2,520.00"), explain: L.explainMa20, name: "62-ma20-economic-order-quantity", route: /^#\/management\/economic-order-quantity(\?|$)/u, answerFigure, anchor: (page) => page.locator(".eoq-costs-table").first(), also: allOf(costs, reorder) });
 }
 
 // Scene 63 (FA-25, FAMA-50): 8 capitalised months, specific 76,250.00, general 48,166.67, total capitalised 124,416.67 and expensed 331,833.33. The shot anchors on the totals table; the rest is asserted in the results body.
 function fa25BorrowingCosts(args) {
   const figures = regionFigures(".bc-results-body", "FA-25 results", [...["76,250.00", "48,166.67", "124,416.67", "331,833.33"].map(money), /(?<![\d.,])8 (?:个月|months)/u]);
-  return calculatorInterpret(args, { id: "FA-25", figure: money("124,416.67"), explain: L.explainFa25, name: "63-fa25-borrowing-costs", answerFigure: ["76250.00", "48166.67", "124416.67", "331833.33"].map(plain), anchor: (page) => page.locator('table[aria-labelledby="bc-totals-table"]'), also: figures });
+  return calculatorInterpret(args, { id: "FA-25", figure: money("124,416.67"), explain: L.explainFa25, name: "63-fa25-borrowing-costs", route: /^#\/borrowing-costs(\?|$)/u, answerFigure: ["76250.00", "48166.67", "124416.67", "331833.33"].map(plain), anchor: (page) => page.locator('table[aria-labelledby="bc-totals-table"]'), also: figures });
 }
 
 // Scene 64 (AUDIT-03 spot check 1, FA-9 netOffset): item 甲 (cost 100,000.00, selling price 90,000.00, no allowance) provides 10,000.00 and item 乙 (cost and price 100,000.00, allowance 10,000.00) reverses 10,000.00, so the totals need no adjustment while each item has an entry. The page must not say "no entry" and the answer must give the offset sentence, not "nothing is adjusted".
 async function fa9NetOffset({ page, combo, tag }) {
   await page.goto(`${base}/#/inventory-write-down?company=DEFAULT`);
+  // Deep link: this scene does not prove the user's navigation path to the page, only the page and answer once there.
+  await recordArrival(page, tag, "FA-9", "deep link (page.goto of the target URL; not a navigation-path evidence)", /^#\/inventory-write-down(\?|$)/u);
   const rows = [
     { label: "甲", cost: "100000.00", sellingPrice: "90000.00", costToComplete: "0.00", sellingCosts: "0.00", existingAllowance: "0.00" },
     { label: "乙", cost: "100000.00", sellingPrice: "100000.00", costToComplete: "0.00", sellingCosts: "0.00", existingAllowance: "10000.00" },
@@ -1994,7 +2004,9 @@ async function fa9NetOffset({ page, combo, tag }) {
 
 // Scene 65 (AUDIT-03 spot check 2, MA-19 without borrowing): Q2 capital spending 0.00 leaves cash above the minimum all year (year-end cash 415,000.00). The page says nothing is repaid and no loan is owed, never "every loan is repaid"; the answer says nothing needs to be borrowed and carries no borrowing, repayment or all-repaid sentence.
 async function ma19NoBorrowing({ page, combo, tag }) {
-  await page.goto(`${base}/#/management/cash-budget?company=DEFAULT&sample=MA-19`);
+  await generate(page, combo);
+  await openSample(page, combo, "MA-19");
+  await recordArrival(page, tag, "MA-19", `catalogue link "${L.open[combo.lang]} MA-19" clicked`, /^#\/management\/cash-budget(\?|$)/u);
   const table = page.locator(".cash-table").first();
   await table.waitFor();
   await page.locator("#cash-capitalSpending-1").fill("0.00");

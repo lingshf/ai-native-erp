@@ -29,7 +29,9 @@
 
 ## 本版验证与用法
 
-这些脚本是发布文档，不是产品或 CI 代码。本 PR 的验证：语法检查；`shoot-guard.selftest.mjs`、`screen.selftest.mjs`（含顶层声明顺序守卫）；**capture 自测 `capture.selftest.mjs`（D1036 ① 门 1，65 个场景全量，140 张，另有负例）**；**窗口入口桩测 `window-commands.selftest.mjs`（16 项，无浏览器；含清场三证据的负例：收据缺失、账套仍在、端口被占；含首读撞上独占写表头的重试，只重试 Win32 32/33，其余读错误归因快照并停窗）**；以及下面的替身演练（开窗前另跑，证据随窗口申请）。自测的假 page 只按定位链的形状作答，证明场景流程、助手调用与断言接线（行数、引用数字、不得出现的标识符），**不证明选择器能匹配真实页面**；那是窗口前真实浏览器预演（门 2，D480）的事。`-SkipCapture` 与替身也都不启动浏览器。正式运行只能在 D442 时段内，且只通过单一入口 `window-commands.ps1`。
+这些脚本是发布文档，不是产品或 CI 代码。本 PR 的验证：语法检查；`shoot-guard.selftest.mjs`、`screen.selftest.mjs`（含顶层声明顺序守卫）；**capture 自测 `capture.selftest.mjs`（D1036 ① 门 1，65 个场景全量，140 张，另有负例）**；**窗口入口桩测 `window-commands.selftest.mjs`（20 项，无浏览器；含清场三证据的负例：收据缺失、账套仍在、端口被占；含首读撞上独占写表头的重试，只重试 Win32 32/33，其余读错误归因快照并停窗）**；以及下面的替身演练（**本版尚未运行**，开窗前另跑，证据随窗口申请）。自测的假 page 只按定位链的形状作答，证明场景流程、助手调用与断言接线（行数、引用数字、不得出现的标识符），**不证明选择器能匹配真实页面**；那是窗口前真实浏览器预演（门 2，D480）的事。`-SkipCapture` 与替身也都不启动浏览器。正式运行只能在 D442 时段内，且只通过单一入口 `window-commands.ps1`。
+
+**59–65 的到达方式**：59–63、65 由目录“打开 <编号>”链接进入（`generate` + `openSample`），日志 `<tag> <编号> arrival` 记录到达操作和实际 `location.hash` 并断言路由；64（FA-9）直接 `page.goto` 目标 URL，日志标为“深链接”，**不能作为用户导航路径的证据**，只证明到达后的页面与答案。假浏览器的 hash 是替身值，真实 hash 由门 2 确认。
 
 ## 本版实际计数
 
@@ -64,7 +66,7 @@
 
 ## D1022
 
-- ① 替身演练 `stub-rehearsal.ps1 -Port <非 4173> -OutDir <目录>`：A 通过；A 另核对回执里 demo.sqlite、隐藏文件 `hidden.txt` 与隐藏目录内 `.hidden-dir\inner.txt` 的字节数与 SHA-256 值及 `files=4`；B 端口在 12 次 seed 写入后被 holder 进程取走（holder 确认已监听才放行响应），`Assert-Owner "before documents seed"` 必须拒绝，并在同一条消息里断言 `listeners=<holder 的 PID>`、拒绝后 0 次写入、holder 0 次请求（原始请求日志 `stub-requests.jsonl`）、回执仍写出；F 无人监听（替身退出）必须同样拒绝且报 `listeners=none`；E 回执无法写入时退出非零、账套保留；C 替身是有状态的（模板 11）：必填字段、伙伴/商品/税码须已建、商品类型与必填科目（`trade-master-product.ts`）、单据方向与商品角色（`trade-inventory-lines.ts:18`）、报价有效期、发票须先预览再确认，不符返回 400，seed 未用到的写路由返回 404；C 同时有正例与 8 个负例（事件确认另有 4 个指纹绑定负例：改金额/备忘/日期/公司沿用旧指纹须 409，请求日志中 `/events/confirm` 无 200）；D 快照包装保留退出码与回执。窗口内的干跑不能代替它。`-OutDir` 必须是空目录或新目录，否则演练拒绝运行（旧证据不得混入）；请求日志缺失即失败。本轮原始产物（每个 case 的 `stub-requests.jsonl`、`runner.log`、回执、B 的 `.holder`/`.ready`、`C-direct.jsonl`）存于 `../rehearsal-evidence/`，B 的同次拒绝行见其 `runner.log`。
+- ① 替身演练 `stub-rehearsal.ps1 -Port <非 4173> -OutDir <目录>`：A 通过；A 另核对回执里 demo.sqlite、隐藏文件 `hidden.txt` 与隐藏目录内 `.hidden-dir\inner.txt` 的字节数与 SHA-256 值及 `files=4`；B 端口在 12 次 seed 写入后被 holder 进程取走（holder 确认已监听才放行响应），`Assert-Owner "before documents seed"` 必须拒绝，并在同一条消息里断言 `listeners=<holder 的 PID>`、拒绝后 0 次写入、holder 0 次请求（原始请求日志 `stub-requests.jsonl`）、回执仍写出；F 无人监听（替身退出）必须同样拒绝且报 `listeners=none`；E 回执无法写入时退出非零、账套保留；C 替身是有状态的（模板 11）：必填字段、伙伴/商品/税码须已建、商品类型与必填科目（`trade-master-product.ts`）、单据方向与商品角色（`trade-inventory-lines.ts:18`）、报价有效期、发票须先预览再确认，不符返回 400，seed 未用到的写路由返回 404；C 同时有正例与 8 个负例（事件确认另有 4 个指纹绑定负例：改金额/备忘/日期/公司沿用旧指纹须 409，请求日志中 `/events/confirm` 无 200）；D 快照包装保留退出码与回执。窗口内的干跑不能代替它。`-OutDir` 必须是空目录或新目录，否则演练拒绝运行（旧证据不得混入）；请求日志缺失即失败。**本版（v0.40.0）尚未重跑替身演练，本修订不附其原始产物**；上一版（v0.39.0）的原始产物只是历史证据，不能当作本版结果，是否重跑由门 2 前决定（本版未改 `stub-rehearsal.ps1`）。
 - ② 开窗前核对回执并把样本附在窗口申请里；窗口后 `run-through.md` 列实际产物（路径、SHA-256、行数），缺件按偏差报 TL。
 - ④ 本版改变的全库计数是样例目录 45 行（见“本版实际计数”）。硬编码位置：`capture-v0.40.0.mjs` 的常量 `CATALOGUE_ROWS`（断言 ×2 与截图名 `01-catalogue-45-…` 都用它）和本 README；用户文档 `docs/user/teaching-samples.md` 须在日期 PR 前按仓库现状核对（应与 45 行一致，不一致按偏差报 TL）。
 - ⑤ 每个解读场景都在拍前、拍后断言被解读对象在视口内可见（订单行表按订单号命名、未开票列（第 7 列）表头与两条业务行（不含汇总行）的未开票格 10、4 在滚动容器内可见、凭证标题与分录表含 1310、存货对话框与流水行、报价区域与明细行、发票列表含四个发票号），并断言答案里的数字与该表一致（分录行数、收发笔数、报价行数与有效期、发票张数）；答案不得出现订单号、报价号或 PARTY。
@@ -88,7 +90,7 @@ v0.34.0 首次干跑（窗口 SHA c7e0dfd）在场景 21 失败：订单行表�
 ## v0.34.0 第二次窗口干跑（cdd25f4）：TDZ 缺陷
 
 干跑在场景 21 失败：`ReferenceError: Cannot access 'answerText' before initialization`。原因是 #768 新增的顶层 `const answerText`、`WITHHELD`、`rowCount` 写在场景循环（顶层 `try {`）之后，而场景在文件顶部就开始执行；顶层 `const` 不提升。修法：三者移到 `PAYMENT_PROMPT` 之后、场景开始之前。防护：`screen.selftest.mjs` 的顺序守卫要求 `try {` 之后不得再出现顶层 `const`/`let`/`var`（旧脚本恰好报这三处）。Biome 的 `correctness/noInvalidUseBeforeDeclaration` 经试验**抓不到**（使用点在函数体内，规则不报），所以没有采用。
-**仍无浏览器覆盖的路径**：Node 自测和替身都不启动浏览器，选择器、锚点、`revealBottom` 实际滚动、各场景函数体都只经窗口内全量干跑验证（假 page 不覆盖选择器）；本守卫只覆盖声明顺序，不覆盖函数体内的其他运行时错误。
+**仍无浏览器覆盖的路径**：Node 自测和替身都不启动浏览器，选择器、锚点、`revealBottom` 实际滚动、各场景函数体都尚无浏览器验证：本版须先经门 2 真实 Chrome 预演（窗口前）；此前的“窗口内全量干跑”只是历史做法（假 page 不覆盖选择器）；本守卫只覆盖声明顺序，不覆盖函数体内的其他运行时错误。
 
 ## 场景 26–31 未经真实浏览器核实的点（门 2 预演要逐项确认）
 

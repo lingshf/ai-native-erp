@@ -58,6 +58,7 @@ const TABLES_BY_PAGE = [
 
 const timeoutError = (message) => Object.assign(new Error(message), { name: "TimeoutError" });
 
+const SAMPLE_ROUTES = { "FA-23": "#/earnings-per-share?company=X", "MA-19": "#/management/cash-budget?company=X", "FA-24": "#/provisions?company=X", "MA-20": "#/management/economic-order-quantity?company=X", "FA-25": "#/borrowing-costs?company=X" };
 class Loc {
   constructor(page, desc) {
     this.page = page;
@@ -113,9 +114,12 @@ class Loc {
     if (/role\(button,(生成演示解读|Run demo interpretation)/u.test(this.desc)) this.page.answered = true;
     const row = ROW_OPENER.exec(this.desc);
     if (row) this.page.openedRow = row[1];
+    const link = /role\(link,(?:打开|Open) (FA-23|MA-19|FA-24|MA-20|FA-25)\)$/u.exec(this.desc);
+    if (link) this.page.hash = SAMPLE_ROUTES[link[1]];
   }
   async scrollIntoViewIfNeeded() {}
   async fill(value) {
+    if (/cash-capitalSpending-1/u.test(this.desc)) this.page.lastGoto = "#/management/cash-budget?company=DEFAULT";
     if (/costing-sourceRef/u.test(this.desc)) this.page.batch = value;
   }
   async focus() {}
@@ -298,6 +302,7 @@ class Page extends Loc {
   async goto(url) {
     this.log.push(`goto ${url}`);
     this.lastGoto = url;
+    this.hash = url.slice(url.indexOf("#"));
   }
   async waitForTimeout() {}
   async waitForURL() {}
@@ -308,7 +313,7 @@ class Page extends Loc {
     if (source.includes("localStorage")) return { width: this.size.width, prefs: { ...this.prefs, ...(this.teachingOff ? { teaching: false } : {}) } };
     if (source.includes("scrollTo")) return undefined;
     if (source.includes("scrollY")) return 0;
-    if (source.includes("location.hash")) return "#/settlement";
+    if (source.includes("location.hash")) return this.hash ?? "#/settlement";
     if (source.includes("scrollBy")) return undefined;
     if (source.includes("elementFromPoint") || source.includes("34.94")) return true;
     throw new Error(`fake browser: unsupported page.evaluate ${source.slice(0, 60)}`);
