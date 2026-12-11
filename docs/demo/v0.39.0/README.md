@@ -6,7 +6,15 @@
 
 沿用 [v0.38.0 Demo 计划](../v0.38.0/README.md) 与 [TEMPLATE.md](../TEMPLATE.md) 的全部规则（D1036 ①②③、D480、D1022；临时账套在 `%TEMP%`；AI 全程可见；不碰真实旧账与 `.bak`；绝不使用 4173）。窗口前 app 树与 tool 树各跑两次 `scripts/demo/fetch-deps.ps1`，开跑前 `gate-snapshot -Once`，并做 `-SkipCapture` 真服务预演。
 
-**清场按模板第 29 条（PROC-12，D1131）**：runner 的 `finally` 调用 `scripts/demo/assert-cleanup.ps1`；仅当回执确认（`$receiptOk -eq $true`）时才传 `-Demo` 与 `-ReceiptFile`。退出码 0 才算清场完成：2 参数错误或拒绝，3 账套删不掉，4 端口仍在监听，5 = 3 与 4，6 探测出错，7 回执无法确认。窗前须用桩环境验证三个负例（文件句柄占着账套应得 3、端口被占应非零、回执写失败 runner 应得 1），并在 RC 工具树上附 `selftest-cleanup.ps1` 输出。每个窗口既看退出码，也核对日志里的 `demo-account removed` 与端口释放。
+**清场按模板第 29 条（PROC-12，D1131）**：runner 的 `finally` 调用 `scripts/demo/assert-cleanup.ps1`；仅当 `$receiptOk -eq $true` 时才传 `-Demo` 与 `-ReceiptFile`。助手只输出 `cleanup ok` 或 `cleanup FAILED: …`，**不输出** `demo-account removed`，本计划不沿用该旧标记。退出码：0 ok，2 参数错误或拒绝，3 账套删不掉，4 端口仍在监听，5 = 3 与 4，6 探测出错，7 收据未确认。注意 `cleanup ok` 在未传 `-Demo` 时只证明端口空闲，**不能单独证明账套已清除**。
+
+预演与正式窗口都要留存三项证据：
+
+1. **外部收据**：收据文件在账套目录之外，已落盘（路径、行数、SHA-256 写入证据）。
+2. **账套已清除**：runner 传了 `-Demo` 与 `-ReceiptFile`，助手输出 `cleanup ok`、退出码 0；并独立列出该确切 `erp-demo-<GUID>` 路径此刻不存在（`Test-Path` 为 False）。
+3. **端口已释放**：助手结果行与退出码（0，非 4 或 5）；窗后再列出批准端口无监听。
+
+如保留 runner 自己的日志标记，只能在以上三项检查通过之后才输出。窗前须用桩环境验证三个负例：以 `FileAccess.Read` + `FileShare.Read` 持有一个账套文件句柄（收据与哈希核对仍通过，到达删除失败，应得 3，而不是收据或哈希失败的 7）；端口被占应非零；回执写失败 runner 应得 1，账套保留。并在 RC 工具树上附 `selftest-cleanup.ps1` 输出。
 
 ## 场景（在 v0.38.0 的 54 个场景之外新增，双语各 1 张，1440 px，红 / 绿）
 

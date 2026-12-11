@@ -14,7 +14,7 @@
 >
 > **版本号**：minor（0.38.0 → 0.39.0）：Sprint S58–S59 的产品项：辅助生产费用分配（MA-17）、无形资产与研发支出（FA-22）、联产品成本分配（MA-18）三个计算器，维度配置每行 ✦ 解读（AI-29），以及 Demo 清场 fail-closed 脚本（PROC-12，仅流程）。
 >
-> **范围**：自 v0.38.0 的 tag 目标 `85f65251fadde880b97b8ef900d86a44da908bb9` 起，到候选基线 `181f40cecb75a2d255e46f0a0e0a2fef66853a15`（均为 main 的 first-parent 祖先）。`git log --first-parent --oneline 85f65251fadde880b97b8ef900d86a44da908bb9..181f40cecb75a2d255e46f0a0e0a2fef66853a15` 共 11 个提交：产品 6 个——#865（AI-29）、#862（AI-30）、#864（MA-17）、#874（FA-22）、#873（MA-18），以及 #872（PROC-12，只改 `scripts/demo`，无用户可见变化）；文档与发布 5 个——#867、#868、#869、#870、#871。
+> **范围**：自 v0.38.0 的 tag 目标 `85f65251fadde880b97b8ef900d86a44da908bb9` 起，到候选基线 `181f40cecb75a2d255e46f0a0e0a2fef66853a15`（均为 main 的 first-parent 祖先）。`git log --first-parent --oneline 85f65251fadde880b97b8ef900d86a44da908bb9..181f40cecb75a2d255e46f0a0e0a2fef66853a15` 共 11 个提交：产品 6 个——#865（AI-29）、#862（AI-30）、#864（MA-17）、#874（FA-22）、#873（MA-18），以及 #872（PROC-12，只改 Demo 脚本与文档，无用户可见变化）；文档与发布 5 个——#867、#868、#869、#870、#871。
 >
 > **迁移与依赖**：**没有数据库迁移**（`git diff --name-only 85f65251fadde880b97b8ef900d86a44da908bb9 181f40cecb75a2d255e46f0a0e0a2fef66853a15 -- packages/infra/migrations` 输出为空）。依赖声明和锁文件不变；`packages/core/package.json` 只新增 6 个 `exports` 子路径（见“破坏性变化”）。
 >
@@ -34,7 +34,7 @@
 
 ### 流程（无用户可见变化）
 
-- **Demo 清场 fail-closed（PROC-12，D1131，[#872](https://github.com/lingshf/ai-native-erp/pull/872)）**：新增 `scripts/demo/assert-cleanup.ps1` 与 `selftest-cleanup.ps1`；清场失败（账套删不掉、端口仍在监听、回执无法确认）以非零退出码返回，不再让 runner 退出 0。堵住 v0.38.0 窗口前发现的清场取证缺口。`docs/demo/TEMPLATE.md` 新增第 29 条。
+- **Demo 清场 fail-closed（PROC-12，D1131，[#872](https://github.com/lingshf/ai-native-erp/pull/872)）**：新增 `scripts/demo/assert-cleanup.ps1` 与 `selftest-cleanup.ps1`，同时改了 Demo 模板（`docs/demo/TEMPLATE.md` 第 29 条）与历史版本 `scripts/README.md` 的计数说明；只涉及 Demo 脚本与文档，无用户可见变化。清场失败（账套删不掉、端口仍在监听、回执无法确认）以非零退出码返回，不再让 runner 退出 0。堵住 v0.38.0 窗口前发现的清场取证缺口。`docs/demo/TEMPLATE.md` 新增第 29 条。
 
 ### 已知限制
 
