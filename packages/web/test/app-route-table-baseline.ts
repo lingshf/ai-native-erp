@@ -199,6 +199,8 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-48 (D1141): appended after earnings-per-share.
+  ["/provisions", "/provisions", "../src/provisions/Provisions.tsx", "default", "preferences"],
   // FAMA-26 (D1007): appended after 6368215.
   [
     "/management/investment-center",
@@ -392,6 +394,8 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.ledger", "shell.intangibleAssets", "/intangible-assets", false],
   // FAMA-46 (D1135): appended after intangible-assets.
   ["shell.nav.ledger", "shell.earningsPerShare", "/earnings-per-share", false],
+  // FAMA-48 (D1141): appended after earnings-per-share.
+  ["shell.nav.ledger", "shell.provisions", "/provisions", false],
   // GL-COST-01 (D1049): appended after lease-liability.
   ["shell.nav.ledger", "shell.costingPostings", "/costing-postings", false],
   ["reports.group", "reports.trial", "/reports/trial", false],

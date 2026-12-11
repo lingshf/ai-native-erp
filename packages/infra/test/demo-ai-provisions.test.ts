@@ -1,0 +1,106 @@
+import type { AiInterpretContext, ProvisionInput } from "@erp/core/application";
+import { fa24Contrasts as cases, fa24Inputs } from "@erp/core/textbook";
+import { describe, expect, it } from "vitest";
+import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
+import { provisionsResult } from "./support/demo-answer-cases-provisions.ts";
+
+// FAMA-48 (D1141 ⑤) AC 4: the demo answer says each sentence of the claim list only when
+// `provisionsClaims` says it holds, in both languages, with and without the principles, and
+// never says a forbidden claim (S60 rule 23).
+const answer = (language: "zh" | "en", input: ProvisionInput, teaching = false) =>
+  demoInterpretAnswer({
+    scope: "provisions",
+    teaching,
+    language,
+    input,
+    result: provisionsResult(input),
+  } satisfies AiInterpretContext);
+const everyAnswer = (input: ProvisionInput) =>
+  (["zh", "en"] as const).flatMap((language) =>
+    [true, false].map((teaching) => answer(language, input, teaching)),
+  );
+const neverIn = (input: ProvisionInput, ...claims: RegExp[]) => {
+  for (const text of everyAnswer(input))
+    for (const claim of claims) expect(text).not.toMatch(claim);
+};
+const alwaysIn = (input: ProvisionInput, ...claims: RegExp[]) => {
+  for (const text of everyAnswer(input)) for (const claim of claims) expect(text).toMatch(claim);
+};
+
+const RECOGNISE = /确认预计负债。|so a provision is recognised/u;
+const DISCLOSE = /作为或有负债披露|it is disclosed as a contingent liability/u;
+const NONE = /既不确认也不披露|neither recognised nor disclosed/u;
+const MOST_LIKELY = /\d 元取最可能结果|\d is the most likely outcome/u;
+const EXPECTED = /\d 元是各结果的期望值|\d is the expected value/u;
+const MIDPOINT = /\d 元是区间中点|\d is the midpoint/u;
+const DISCOUNTED = /按现值计量|Measured at present value/u;
+const INTEREST = /第一年利息|first year's interest is/u;
+const ASSET = /单独确认资产 \d|recognised separately/u;
+const CAPPED = /补偿资产以预计负债的账面金额为上限|capped at the provision's carrying amount/u;
+const forbidden = [
+  /或有负债[^。]*(确认|计入|列入)|contingent liabilit[^.]*(recognised|balance sheet)/u,
+  /(?<!不)从预计负债中扣减|冲减预计负债|(?<!not )deducted from the provision/u,
+  /结果[^。]*概率[^。]*决定|outcome probabilities decide/u,
+];
+
+describe("demoProvisions", () => {
+  it("case 1 (sample): recognised at its expected value, discounted, with a separate asset", () => {
+    const zh = answer("zh", fa24Inputs);
+    expect(zh).toMatch(/^演示解读/u);
+    expect(zh).toContain("流出可能性 90% 高于 50%");
+    expect(zh).toContain("最佳估计数 105000.00 元是各结果的期望值");
+    expect(zh).toContain("账面金额 100000.00 元低于最佳估计数，第一年利息 5000.00 元");
+    expect(answer("en", fa24Inputs)).toContain("an asset of 30000.00 is recognised separately");
+    alwaysIn(fa24Inputs, RECOGNISE, EXPECTED, DISCOUNTED, INTEREST, ASSET);
+    neverIn(fa24Inputs, DISCLOSE, NONE, CAPPED, /20%/u);
+  });
+
+  it("answers in order: tier, estimate, discounting, reimbursement", () => {
+    for (const text of everyAnswer(fa24Inputs)) {
+      const at = [RECOGNISE, EXPECTED, DISCOUNTED, ASSET].map((claim) => text.search(claim));
+      expect(at).toEqual([...at].sort((a, b) => a - b));
+    }
+  });
+
+  it.each(["disclosedAtFifty", "disclosedAboveFive"] as const)(
+    "%s: disclosed, never recognised or measured",
+    (key) => {
+      alwaysIn(cases[key].inputs, DISCLOSE);
+      neverIn(cases[key].inputs, RECOGNISE, NONE, DISCOUNTED, INTEREST, ASSET, CAPPED);
+    },
+  );
+
+  it("noneAtFive: neither recognised nor disclosed", () => {
+    alwaysIn(cases.noneAtFive.inputs, NONE);
+    neverIn(cases.noneAtFive.inputs, RECOGNISE, DISCLOSE, DISCOUNTED, INTEREST, ASSET);
+  });
+
+  it.each([
+    ["single", MOST_LIKELY],
+    ["population", EXPECTED],
+    ["midpoint", MIDPOINT],
+  ] as const)("%s: only its own basis", (key, basis) => {
+    alwaysIn(cases[key].inputs, basis);
+    neverIn(cases[key].inputs, ...[MOST_LIKELY, EXPECTED, MIDPOINT].filter((b) => b !== basis));
+  });
+
+  it.each(["zeroRate", "zeroYears"] as const)("%s: no present value and no interest", (key) => {
+    neverIn(cases[key].inputs, DISCOUNTED, INTEREST);
+  });
+
+  it("notCertainAtNinetyFive: no reimbursement asset; capped: the asset is capped", () => {
+    neverIn(cases.notCertainAtNinetyFive.inputs, ASSET, CAPPED);
+    alwaysIn(cases.capped.inputs, ASSET, CAPPED);
+  });
+
+  it("never makes a forbidden claim", () => {
+    const inputs = [fa24Inputs, ...Object.values(cases).map(({ inputs }) => inputs)];
+    for (const input of inputs.filter((input) => input !== cases.tie.inputs))
+      neverIn(input, ...forbidden);
+  });
+
+  it("adds the principles only when teaching", () => {
+    expect(answer("zh", fa24Inputs, true)).toContain("会计原理");
+    expect(answer("zh", fa24Inputs, false)).not.toContain("会计原理");
+  });
+});

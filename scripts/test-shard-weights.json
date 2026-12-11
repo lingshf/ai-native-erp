@@ -723,5 +723,15 @@
   "packages/web/test/cash-budget.test.tsx": 6000,
   "packages/web/test/cash-budget-state.test.tsx": 5000,
   "packages/web/test/cash-budget-races.test.tsx": 7000,
-  "packages/web/test/cash-budget-loading.test.tsx": 4000
+  "packages/web/test/cash-budget-loading.test.tsx": 4000,
+  "packages/core/test/application/provisions.test.ts": 300,
+  "packages/core/test/application/provisions-claims.test.ts": 300,
+  "packages/core/test/application/provisions-properties.test.ts": 600,
+  "packages/infra/test/demo-ai-provisions.test.ts": 50,
+  "packages/infra/test/http/ai-interpret-fa-s61-provisions.test.ts": 6000,
+  "packages/infra/test/scenarios/textbook/fa24-provisions.test.ts": 3,
+  "packages/web/test/provisions.test.tsx": 6000,
+  "packages/web/test/provisions-state.test.tsx": 5000,
+  "packages/web/test/provisions-races.test.tsx": 7000,
+  "packages/web/test/provisions-loading.test.tsx": 4000
 }
