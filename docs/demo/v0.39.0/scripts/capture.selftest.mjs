@@ -258,6 +258,7 @@ negative("a missing privacy line above the rate table fails scene 53", { ERP_FAK
 negative("a ✦ enabled on another account row fails scene 54", { ERP_FAKE_WRONGROW: "1" }, "accountInterpret", /account 1200 ✦ \(another row\): aria-disabled is null, expected true/u);
 negative("an enabled edit button on the built-in account fails scene 54", { ERP_FAKE_EDITENABLED: "1" }, "accountInterpret", /has its edit button enabled in the teaching company/u);
 negative("a ✦ enabled on another dimension row fails scene 56", { ERP_FAKE_WRONGROW: "1" }, "dimensionInterpret", /COST ✦ \(another row\): aria-disabled is null, expected true/u);
+negative("a blocked dimension ✦ without its title reason fails scene 56", { ERP_FAKE_NOTITLE: "1" }, "dimensionInterpret", /COST ✦ title is not the "collapse the open interpretation first" reason: null/u);
 negative("a missing inputs-changed hint after reordering fails scene 55", { ERP_FAKE_NOSTALE: "1" }, "ma17SupportAllocation", /result-changed hint is absent/u);
 negative("a missing privacy line above the chart fails scene 54", { ERP_FAKE_NOPRIVACY: "1" }, "accountInterpret", /the privacy line is absent/u);
 negative("the event reference in the scene 52 answer fails as a withheld identifier", { ERP_FAKE_EVENTREF: "1" }, "eventInterpret", /the answer carries the withheld identifier AI26-DEMO/u);

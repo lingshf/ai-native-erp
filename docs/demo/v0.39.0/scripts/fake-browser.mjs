@@ -122,6 +122,11 @@ class Loc {
       const row = ROW_OPENER.exec(this.desc);
       return row && this.page.openedRow && row[1] !== this.page.openedRow && !process.env.ERP_FAKE_WRONGROW ? "true" : null;
     }
+    if (name === "title") {
+      const row = ROW_OPENER.exec(this.desc);
+      if (!(row && this.page.openedRow && row[1] !== this.page.openedRow && !process.env.ERP_FAKE_WRONGROW)) return null;
+      return process.env.ERP_FAKE_NOTITLE ? null : /✦ Explain|\(Explain /u.test(this.desc) || /Explain/u.test(row[1]) ? "Collapse the open interpretation first" : "先收起当前解读";
+    }
     return name === "href" ? "#/x?company=DEFAULT" : null;
   }
   async count() {

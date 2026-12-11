@@ -1810,7 +1810,8 @@ async function dimensionInterpret({ page, combo, tag }) {
       await mustBeOnScreen(page, opener(second), `${tag} ${second} ✦ (another row)`);
       await mustBlocked(opener(first), false, `${tag} ${first} ✦ (the open row)`);
       await mustBlocked(opener(second), true, `${tag} ${second} ✦ (another row)`);
-      await mustBeOnScreen(page, page.getByText(L.collapseFirst[combo.lang], { exact: true }).first(), `${tag} the "collapse the open interpretation first" reason`);
+      const reason = await opener(second).getAttribute("title");
+      must(reason === L.collapseFirst[combo.lang], `${tag} ${second} ✦ title is not the "collapse the open interpretation first" reason: ${reason}`);
     },
     checkAnswer: (answer) => must(answer.includes(first), `${tag} dimension answer does not name ${first}: ${answer}`),
   });
