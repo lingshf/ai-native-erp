@@ -3,6 +3,7 @@ import { aiInterpretResultSchema, aiInterpretScopeSchema } from "@erp/core/contr
 import { textbookCatalogue } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
+import { audit08AnswerCases } from "./support/demo-answer-cases-audit-08.ts";
 import { calculatorAnswerCases } from "./support/demo-answer-cases-calculators.ts";
 import { inventoryAnswerCases } from "./support/demo-answer-cases-inventory.ts";
 import { ledgerAnswerCases } from "./support/demo-answer-cases-ledger.ts";
@@ -49,6 +50,7 @@ import { dimensionConfigAnswerCases } from "./support/demo-answer-cases-dimensio
 // samples and the widest context its reader can build.
 const cases = [
   ...calculatorAnswerCases,
+  ...audit08AnswerCases,
   ...ledgerAnswerCases,
   ...tradeAnswerCases,
   ...inventoryAnswerCases,
