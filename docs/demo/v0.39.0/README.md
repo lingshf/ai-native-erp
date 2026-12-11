@@ -1,6 +1,6 @@
 # v0.39.0 Demo 计划（候选，窗口尚未跑）
 
-> **状态：脚本已就绪（Demo 脚本 PR），窗口尚未跑。** `scripts/` 已含场景 55–58、PROC-12 的 `finally` 与替身三负例；门 1 假浏览器自测已过，门 2 真实 Chrome 预演已做（见文末「门 2 预演」），正式窗口还没做。窗口须由 TL 按 D480 批准，并给出不同于 4173 与 4391 的端口。
+> **状态：正式 Demo 窗口 3 已通过（`failed=none`，app 树 `107c7b8a`，工具树 `6a8b5ffb`，端口 4392，124 张）。** 证据见 [run-through.md](run-through.md)、[shots/](shots/)、[logs/](logs/)、[evidence-sha256.txt](evidence-sha256.txt)。tag 目标由日期 PR 按 D1022③ 比较后提出（窗口之后已有产品提交，预期乙：窗口 SHA `107c7b8a`）；tag 与 Release 另有 TL 授权。以下为窗口前的计划与门 2 预演记录。
 
 ## 规则
 
