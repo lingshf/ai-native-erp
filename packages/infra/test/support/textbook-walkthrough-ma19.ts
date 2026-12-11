@@ -28,7 +28,9 @@ const explain = (page: Page) => button(page, en["cash.explain"]);
 
 /** The row of `table` whose row header reads exactly `name`. */
 const rowOf = (table: Locator, name: string) =>
-  table.getByRole("row").filter({ has: table.getByRole("rowheader", { name, exact: true }) });
+  table
+    .getByRole("row")
+    .filter({ has: table.page().getByRole("rowheader", { name, exact: true }) });
 
 /**
  * Waits until the budget row headed `name` reads `cells` (four quarters, then the year): the page
