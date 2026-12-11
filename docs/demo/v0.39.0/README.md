@@ -6,7 +6,7 @@
 
 沿用 [v0.38.0 Demo 计划](../v0.38.0/README.md) 与 [TEMPLATE.md](../TEMPLATE.md) 的全部规则（D1036 ①②③、D480、D1022；临时账套在 `%TEMP%`；AI 全程可见；不碰真实旧账与 `.bak`；绝不使用 4173）。窗口前 app 树与 tool 树各跑两次 `scripts/demo/fetch-deps.ps1`，开跑前 `gate-snapshot -Once`，并做 `-SkipCapture` 真服务预演。
 
-**版本固定**：app 树固定为 `107c7b8a5a03363c26ebc8a2fa8159974a7a1f9e`（v0.39.0 RC），tool 树固定为 `fd0071b3`（或最终修订）；runner 从 app 树的 cwd 调用 helper，两树 helper 字节相同，但 tool 树相对 RC 另含 FAMA-45 与 FLAKY-01，两树不可互换。
+**版本固定**：app 树固定为 `107c7b8a5a03363c26ebc8a2fa8159974a7a1f9e`（v0.39.0 RC），tool 树（ToolRoot）必须是含场景 56 title 修复的最终修订，**完整 40 位 SHA 在批准与留证中锁定**（待 #882 合并后填入）；**禁止**使用 `fd0071b3` 作为 ToolRoot，其场景 56 仍用 getByText 会失败；runner 从 app 树的 cwd 调用 helper，两树 helper 字节相同，但 tool 树相对 RC 另含 FAMA-45 与 FLAKY-01，两树不可互换。
 
 **清场按模板第 29 条（PROC-12，D1131）**：runner 的 `finally` 调用 `scripts/demo/assert-cleanup.ps1`；仅当 `$receiptOk -eq $true` 时才传 `-Demo` 与 `-ReceiptFile`。助手只输出 `cleanup ok` 或 `cleanup FAILED: …`，**不输出** `demo-account removed`，本计划不沿用该旧标记。退出码：0 ok，2 参数错误或拒绝，3 账套删不掉，4 端口仍在监听，5 = 3 与 4，6 探测出错，7 收据未确认。注意 `cleanup ok` 在未传 `-Demo` 时只证明端口空闲，**不能单独证明账套已清除**。
 
