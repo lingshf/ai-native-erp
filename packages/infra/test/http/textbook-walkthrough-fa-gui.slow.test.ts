@@ -2,7 +2,7 @@
 // server, by keyboard only (zh, red); nothing is written (D859). The MA samples and teaching off:
 // textbook-walkthrough-ma-gui. Saving, the list and deep-link prefills: textbook-gui and
 // companies-textbook-gui tests.
-// FAMA-45 (D1134): split in two cases at FA-11 / FA-12, each well inside its deadline. A new FA
+// FAMA-45 (D1134): split in two cases at FA-13 / FA-14, each well inside its deadline. A new FA
 // sample goes at the end of the second case, before FA-2; split again once a case passes 60 s.
 import type { Page } from "playwright";
 import { test } from "vitest";
@@ -35,7 +35,7 @@ function walkthroughCase(name: string, sampleList: string, walk: Walk) {
 
 walkthroughCase(
   "walkthrough-fa-1",
-  "FA-1, FA-3, FA-4, FA-5, FA-6, FA-7, FA-8, FA-9, FA-10, FA-11",
+  "FA-1, FA-3, FA-4, FA-5, FA-6, FA-7, FA-8, FA-9, FA-10, FA-11, FA-12, FA-13",
   async (page, t, writes) => {
     const { address, hosts } = suite;
     const fa1 = hosts["FA-1"];
@@ -51,19 +51,19 @@ walkthroughCase(
     await samples.walkFa9(page, writes, onFa2Host);
     await samples.walkFa10(page, writes, onFa2Host);
     await samples.walkFa11(page, writes, onFa2Host);
+    await samples.walkFa12(page, writes, onFa2Host);
+    await samples.walkFa13(page, writes, onFa2Host);
   },
 );
 
 walkthroughCase(
   "walkthrough-fa-2",
-  "FA-12, FA-13, FA-14, FA-15, FA-16, FA-17, FA-18, FA-19, FA-20, FA-21, FA-22, FA-2",
+  "FA-14, FA-15, FA-16, FA-17, FA-18, FA-19, FA-20, FA-21, FA-22, FA-2",
   async (page, t, writes) => {
     const { address, hosts } = suite;
     const onFa2Host = { address, host: hosts["FA-2"] };
-    await samples.walkFa12(page, writes, onFa2Host);
-    await expectTheme(page, "red");
-    await samples.walkFa13(page, writes, onFa2Host);
     await samples.walkFa14(page, writes, onFa2Host);
+    await expectTheme(page, "red");
     await samples.walkFa15(page, writes, onFa2Host);
     await samples.walkFa16(page, writes, onFa2Host);
     await samples.walkFa17(page, writes, onFa2Host);
