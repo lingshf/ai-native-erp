@@ -185,6 +185,15 @@ test("a catalogue that falls back between the sample href read and its click is 
   }
 });
 
+test("the notice's Load more vanishing between isEnabled and click (company already listed) is not fatal", () => {
+  const { result, dir } = run({ ERP_FAKE_MORE_VANISHES: "1", ERP_FAKE_PAGES: "1:300", ERP_CAPTURE_SCENES: "fa22IntangibleAssets" });
+  try {
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("a catalogue that never lists the generated company fails", () => {
   const { result, dir } = run({ ERP_FAKE_PAGES: "99:50", ERP_CAPTURE_CATALOGUE_WAIT_MS: "4000", ERP_CAPTURE_SCENES: "fa21RevenueRecognition" });
   try {

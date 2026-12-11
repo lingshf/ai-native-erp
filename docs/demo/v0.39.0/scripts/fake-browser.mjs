@@ -79,9 +79,15 @@ class Loc {
   }
   async waitFor() {}
   async isEnabled() {
+    // ERP_FAKE_MORE_VANISHES: the notice's Load more is enabled when asked, then the page lists the company and the notice (with its button) is gone before the click.
+    if (process.env.ERP_FAKE_MORE_VANISHES && /role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) {
+      this.page.pagesLeft = 0;
+      this.page.moreGone = true;
+    }
     return true;
   }
   async click() {
+    if (this.page.moreGone && /role\(button,(加载更多|Load more)/u.test(this.desc)) throw new Error("fake: the Load more button is gone");
     if (/role\(link,(打开|Open) \S+\)$/u.test(this.desc) && this.page.blockedNow()) throw new Error("fake: the link is gone (catalogue unlisted or loading)");
     this.page.log.push(`click ${this.desc}`);
     if (/role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) this.page.startLoad();

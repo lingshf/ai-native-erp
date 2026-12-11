@@ -278,6 +278,12 @@ async function inPage(combo, tag, scene) {
   }
 }
 
+/** Click the notice's own "Load more" (never another Load more on the page). The notice may vanish between the check and the click, so both steps use short timeouts and a failure just means "look again". */
+async function loadNextPage(page, combo) {
+  const more = page.getByRole("status").filter({ hasText: L.notLoaded[combo.lang] }).getByRole("button", { name: L.loadMore[combo.lang], exact: true });
+  if (await more.isEnabled({ timeout: 500 }).catch(() => false)) await more.click({ timeout: 1000 }).catch(() => {});
+}
+
 async function generate(page, combo) {
   await page.goto(`${base}/#/companies`);
   const button = page.getByRole("button", { name: L.generate[combo.lang] });
@@ -294,8 +300,7 @@ async function generate(page, combo) {
   while (true) {
     must(Date.now() < deadline, `${combo.lang} the generated company is still not on the loaded pages`);
     if (await page.getByText(L.notLoaded[combo.lang]).count()) {
-      const more = page.getByRole("button", { name: L.loadMore[combo.lang], exact: true }).last();
-      if (await more.isEnabled().catch(() => false)) await more.click();
+      await loadNextPage(page, combo);
     } else if ((await openLinks.count()) && /[?&]company=/u.test((await openLinks.first().getAttribute("href", { timeout: 500 }).catch(() => null)) ?? "")) {
       break;
     }
@@ -314,8 +319,7 @@ async function openSample(page, combo, id) {
   while (true) {
     must(Date.now() < deadline, `${id} open link never got company= in its href (the catalogue stayed unlisted or loading)`);
     if (await page.getByText(L.notLoaded[combo.lang]).count()) {
-      const more = page.getByRole("button", { name: L.loadMore[combo.lang], exact: true }).last();
-      if (await more.isEnabled().catch(() => false)) await more.click();
+      await loadNextPage(page, combo);
     } else if ((await link.count()) && /[?&]company=/u.test((await link.getAttribute("href", { timeout: 500 }).catch(() => null)) ?? "")) {
       // The click is inside the loop with a short timeout: a relapse between the href read and the click (link gone) is "not ready" again, not a 30 s auto-wait.
       if (await link.click({ timeout: 1000 }).then(() => true, () => false)) return;
