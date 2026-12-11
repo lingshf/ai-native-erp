@@ -49,17 +49,17 @@ describe("demoBondPayable", () => {
     );
   });
 
-  // FA-19-FIX (D1148): at the market coupon there was never an adjustment, so "fully amortised"
-  // would be false; the zero balance is stated neutrally in both languages and teaching modes.
+  // FA-19-FIX (D1148): at the market coupon there never was an adjustment, so saying it was
+  // amortised would be false; the zero balance is stated neutrally in both languages.
   it("coupon at market: no adjustment remains at conversion, without claiming it was amortised", () => {
     const { inputs } = cases.couponAtMarket;
     for (const teaching of [false, true]) {
       const zh = answer("zh", inputs, teaching);
       expect(zh).toContain("转股时无剩余利息调整");
-      expect(zh).not.toContain("已摊完");
+      expect(zh).not.toMatch(/摊完/u);
       const en = answer("en", inputs, teaching);
       expect(en).toContain("no interest adjustment remains at conversion");
-      expect(en).not.toContain("fully amortised");
+      expect(en).not.toMatch(/fully amorti[sz]ed/u);
     }
   });
 
