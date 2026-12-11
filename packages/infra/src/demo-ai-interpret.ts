@@ -48,6 +48,7 @@ import { demoJointProducts } from "./demo-ai-joint-products.ts";
 import { demoEarningsPerShare } from "./demo-ai-earnings-per-share.ts";
 import { demoCashBudget } from "./demo-ai-cash-budget.ts";
 import { demoProvisions } from "./demo-ai-provisions.ts";
+import { demoEconomicOrderQuantity } from "./demo-ai-economic-order-quantity.ts";
 import { demoTradeAction } from "./demo-ai-trade-action.ts";
 import { demoLedgerAccount } from "./demo-ai-ledger-account.ts";
 import { demoBusinessEvent } from "./demo-ai-business-event.ts";
@@ -147,6 +148,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "earningsPerShare") return demoEarningsPerShare(context);
   if (context.scope === "cashBudget") return demoCashBudget(context);
   if (context.scope === "provisions") return demoProvisions(context);
+  if (context.scope === "economicOrderQuantity") return demoEconomicOrderQuantity(context);
   if (context.scope === "tradeAction") return demoTradeAction(context);
   if (context.scope === "ledgerAccount") return demoLedgerAccount(context);
   if (context.scope === "businessEvent") return demoBusinessEvent(context);

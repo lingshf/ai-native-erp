@@ -75,7 +75,9 @@ export type TextbookRoute =
   // FAMA-47 (D1136): MA-19 alone; appended after FA-23.
   | "/management/cash-budget"
   // FAMA-48 (D1141): FA-24 alone; appended after MA-19.
-  | "/provisions";
+  | "/provisions"
+  // FAMA-49 (D1142): MA-20 alone; appended after FA-24.
+  | "/management/economic-order-quantity";
 /** The three samples the generator posts, one company each (D880 table). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3";
 export interface TextbookStepSummary {
@@ -143,6 +145,7 @@ const order = [
   "FA-23",
   "MA-19",
   "FA-24",
+  "MA-20",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));
 

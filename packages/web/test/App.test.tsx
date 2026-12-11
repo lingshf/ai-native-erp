@@ -436,6 +436,7 @@ describe("UI-14 sidebar navigation groups", () => {
         "shell.supportAllocation",
         "shell.jointProducts",
         "shell.cashBudget",
+        "shell.economicOrderQuantity",
       ],
     ],
   ] as const;
@@ -501,6 +502,7 @@ describe("UI-14 sidebar navigation groups", () => {
     "shell.supportAllocation",
     "shell.jointProducts",
     "shell.cashBudget",
+    "shell.economicOrderQuantity",
   ] as const;
 
   it.each(["zh", "en"] as const)(

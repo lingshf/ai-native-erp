@@ -274,3 +274,13 @@ export type * from "./provisions-types.ts";
 export { fa24Inputs, fa24Outcomes, fa24Provisions } from "./fa24-provisions.ts";
 export { fa24Contrasts, fa24FieldErrors } from "./fa24-provisions-contrasts.ts";
 export { fa24Figures } from "./figures-fa24.ts";
+export type * from "./economic-order-quantity-types.ts";
+export {
+  ma20EconomicOrderQuantity,
+  ma20FieldErrors,
+  ma20Inputs,
+  ma20LeadTooLong,
+  withMa20,
+} from "./ma20-economic-order-quantity.ts";
+export { ma20Contrasts } from "./ma20-economic-order-quantity-contrasts.ts";
+export { ma20Figures } from "./figures-ma20.ts";

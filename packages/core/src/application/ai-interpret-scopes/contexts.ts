@@ -61,6 +61,7 @@ export type { JointProductsContext } from "./joint-products.ts";
 export type { EarningsPerShareContext } from "./earnings-per-share.ts";
 export type { CashBudgetContext } from "./cash-budget.ts";
 export type { ProvisionsContext } from "./provisions.ts";
+export type { EconomicOrderQuantityContext } from "./economic-order-quantity.ts";
 export type { LedgerAccountContext, LedgerAccountScope } from "./ledger-account.ts";
 export type { BusinessEventContext } from "./business-event.ts";
 export type { FxRateContext, FxRateScope } from "./fx-rate.ts";

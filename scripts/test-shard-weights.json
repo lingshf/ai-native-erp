@@ -735,5 +735,14 @@
   "packages/web/test/provisions.test.tsx": 6000,
   "packages/web/test/provisions-state.test.tsx": 5000,
   "packages/web/test/provisions-races.test.tsx": 7000,
-  "packages/web/test/provisions-loading.test.tsx": 4000
+  "packages/web/test/provisions-loading.test.tsx": 4000,
+  "packages/core/test/application/economic-order-quantity.test.ts": 300,
+  "packages/core/test/application/economic-order-quantity-properties.test.ts": 600,
+  "packages/infra/test/demo-ai-economic-order-quantity.test.ts": 50,
+  "packages/infra/test/http/ai-interpret-ma-s61-economic-order-quantity.test.ts": 7000,
+  "packages/infra/test/scenarios/textbook/ma20-economic-order-quantity.test.ts": 3,
+  "packages/web/test/economic-order-quantity.test.tsx": 6000,
+  "packages/web/test/economic-order-quantity-state.test.tsx": 5000,
+  "packages/web/test/economic-order-quantity-races.test.tsx": 7000,
+  "packages/web/test/economic-order-quantity-loading.test.tsx": 4000
 }
