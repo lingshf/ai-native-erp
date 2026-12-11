@@ -100,11 +100,15 @@ function cheaper(basis: EconomicOrderQuantityBasis, a: bigint, b: bigint): boole
   return cost(a) * b < cost(b) * a;
 }
 
-/** Q and the facts about how it was chosen. */
+/**
+ * Q and the facts about how it was chosen. One square root, of Q*² scaled by 10⁶: its thousandths
+ * give Q* to two places and, divided by 1,000, ⌊Q*⌋ (⌊⌊1000√x⌋ / 1000⌋ = ⌊√x⌋).
+ */
 function chooseQuantity(basis: EconomicOrderQuantityBasis) {
   const twiceOrdering = 2n * basis.demand * basis.orderCost;
   const { holdingCost } = basis;
-  const lower = integerSquareRoot(twiceOrdering / holdingCost);
+  const thousandths = integerSquareRoot((twiceOrdering * 1_000_000n) / holdingCost);
+  const lower = thousandths / 1000n;
   const belowOne = twiceOrdering < holdingCost;
   const starFractional = !belowOne && lower * lower * holdingCost !== twiceOrdering;
   const upper = lower + 1n;
@@ -112,7 +116,7 @@ function chooseQuantity(basis: EconomicOrderQuantityBasis) {
   return {
     quantity,
     candidates: starFractional ? [lower, upper] : [quantity],
-    star: fixed((integerSquareRoot((twiceOrdering * 1_000_000n) / holdingCost) + 5n) / 10n, 2),
+    star: fixed((thousandths + 5n) / 10n, 2),
     belowOne,
     starFractional,
     candidateTie: starFractional && twiceOrdering === lower * upper * holdingCost,

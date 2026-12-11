@@ -179,6 +179,7 @@ it.each<[string, EconomicOrderQuantityInput, readonly ClaimLine[], readonly Clai
   ],
   ["case 6, a tie", ma20Contrasts.tie.inputs, ["tie"], ["balanced", "safety"]],
   ["case 9, cents split", ma20Contrasts.splitCents.inputs, ["same"], ["balanced", "more"]],
+  ["case 10, Qu the other of a tie", ma20Contrasts.tieOther.inputs, ["tie", "same"], ["more"]],
   ["case 11, order more", ma20Contrasts.orderMore.inputs, ["more"], ["same"]],
 ])(
   "economicOrderQuantity %s: the Copilot instruction lists only the allowed claims",
@@ -189,6 +190,8 @@ it.each<[string, EconomicOrderQuantityInput, readonly ClaimLine[], readonly Clai
     for (const line of said) expect(claims).toContain(claimLines[line]);
     for (const line of unsaid) expect(claims).not.toContain(claimLines[line]);
     expect(claims).not.toMatch(NEVER);
+    // Case 10's two sizes cost exactly the same, so "same to the cent" may not deny exactness.
+    expect(claims).not.toContain("not exactly");
   },
 );
 

@@ -6,6 +6,7 @@ import {
   type EconomicOrderQuantityFieldCode,
   type EconomicOrderQuantityInput,
   economicOrderQuantityBasis,
+  economicOrderQuantityFieldIssues,
 } from "@erp/core/contracts/economic-order-quantity";
 import { economicOrderQuantityClaims } from "@erp/core/contracts/economic-order-quantity-claims";
 
@@ -46,8 +47,9 @@ const bigintAsText = (_key: string, value: unknown) =>
  * custom quantity as none, so "200" and "200.00" are one key. Input with field issues keys as typed.
  */
 export function businessKey(company: string, input: EconomicOrderQuantityInput): string {
-  const { facts } = calculateEconomicOrderQuantity(input);
-  return `${company} ${JSON.stringify(facts ? economicOrderQuantityBasis(input) : input, bigintAsText)}`;
+  const wellFormed = economicOrderQuantityFieldIssues(input).length === 0;
+  const keyed = wellFormed ? economicOrderQuantityBasis(input) : input;
+  return `${company} ${JSON.stringify(keyed, bigintAsText)}`;
 }
 
 /** The result, its claims, and each filled field's problem by field. */

@@ -91,8 +91,7 @@ export function economicOrderQuantityClaimsInstruction(
     claims.leadDemandRoundedUp &&
       "The lead-time demand is not a whole number, so the reorder point rounds it up.",
     claims.customCostsMore && `The custom quantity costs ${result.custom?.extra} more a year.`,
-    claims.customSameToTheCent &&
-      "The custom quantity costs the same a year to the cent, though not exactly.",
+    claims.customSameToTheCent && "The custom quantity costs the same a year to the cent.",
   ].filter((claim): claim is string => typeof claim === "string");
   return `Claims allowed for this result: ${allowed.join(" ")}`;
 }
