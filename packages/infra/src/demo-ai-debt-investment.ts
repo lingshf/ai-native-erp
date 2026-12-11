@@ -19,7 +19,7 @@ function amountSentence(language: DemoLanguage, inputs: Inputs, figures: Figures
   const atPar = Number(interestAdjustment) === 0;
   if (zh)
     return `初始入账金额是价款 ${inputs.price} 元加交易费用 ${inputs.transactionCosts} 元，为 ${initialAmount} 元——交易费用计入投资成本。${atPar ? "" : `与面值 ${inputs.faceValue} 元之差 ${interestAdjustment} 元记入利息调整（${kind === "discount" ? "折价" : "溢价"}）。`}`;
-  return `Initial amount: price ${inputs.price} plus costs ${inputs.transactionCosts} = ${initialAmount}; transaction costs are part of the investment's cost. ${atPar ? "" : `Less face value ${inputs.faceValue}, ${interestAdjustment} is the interest adjustment (a ${kind}). `}`;
+  return `Initial amount: price ${inputs.price} plus transaction costs ${inputs.transactionCosts} = ${initialAmount}, all part of the investment's cost. ${atPar ? "" : `Less face value ${inputs.faceValue}, ${interestAdjustment} is the interest adjustment (a ${kind}). `}`;
 }
 
 /**
@@ -36,7 +36,10 @@ function rateSentence(language: DemoLanguage, inputs: Inputs, figures: Figures) 
     const side = adjustment < 0n ? "低于面值（折价）" : "高于面值（溢价）";
     return `入账金额${side}。${howRate}；各期利息收入与票面利息之差合计正好摊完利息调整。`;
   }
-  const howRate = `The effective rate ${rate} % comes from the initial amount and cash flows, coupons rounded to the cent; coupon rate ${coupon} %.`;
+  const zeroRate = debtInvestmentAnswerClaims(inputs, figures).coupon === "zeroRate";
+  // D990: with no coupon the clause after the schedule says so; English omits "coupon rate 0.00 %".
+  const couponRate = zeroRate ? "" : `; coupon rate ${coupon} %`;
+  const howRate = `The effective rate ${rate} % fits the initial amount to the cent-rounded cash flows${couponRate}.`;
   if (adjustment === 0n)
     return `The initial amount equals face value: there is no adjustment. ${howRate} `;
   // The amount sentence already names the discount or premium against face value.
@@ -90,7 +93,7 @@ const outOfScope = {
 };
 const principles = {
   zh: `会计原理：摊余成本——以摊余成本计量的债权投资按初始入账金额确认，此后每期加上利息收入、减去收到的票面利息。实际利率法：实际利率是使未来现金流现值等于初始入账金额的折现率；折价时利息调整借方摊销，溢价时贷方摊销。教材常把实际利率取整（如 10%），最后一期要倒挤尾差；本页按精确实际利率计算，每期余额取剩余现金流按该利率的现值舍入到分，所以不累积误差、最后一期不倒挤。${outOfScope.zh}`,
-  en: `Accounting principles: amortised cost starts at the initial amount; each period adds interest income and deducts the coupon received. Effective interest method: the rate discounts future cash flows to exactly the initial amount; a discount is amortised by debiting the adjustment, a premium by crediting it. Textbooks round the rate (say 10 %) and plug the last period; here the rate is exact and each balance is the present value of what remains, rounded to the cent: no plug. ${outOfScope.en}`,
+  en: `Accounting principles: amortised cost starts at the initial amount; each period adds interest income and deducts the coupon received. Effective interest method: the rate discounts future cash flows to exactly the initial amount; a discount is amortised by debiting the adjustment, a premium by crediting it. Textbooks round the rate and plug the last period; here each balance is the exact present value of what remains, rounded to the cent: no plug. ${outOfScope.en}`,
 };
 /** Cases 6 and 7's principles: the rate's definition only, with no schedule to speak of. */
 const refusalPrinciples = {

@@ -41,9 +41,11 @@ describe("demoDebtInvestment", () => {
       "入账金额低于面值（折价）。实际利率 9.9953 % 由入账金额与各期现金流（票面利息舍入到分）求得，票面利率为 4.72 %；各期利息收入与票面利息之差合计正好摊完利息调整。",
     );
     expect(zh.text).toContain("到期摊余成本为 1250000.00 元，等于面值");
-    expect(en.text).toContain("transaction costs are part of the investment's cost");
     expect(en.text).toContain(
-      "-250000.00 is the interest adjustment (a discount). The effective rate 9.9953 % comes from the initial amount and cash flows, coupons rounded to the cent; coupon rate 4.72 %. Income less coupon amortises it in full.",
+      "plus transaction costs 5000.00 = 1000000.00, all part of the investment's cost",
+    );
+    expect(en.text).toContain(
+      "-250000.00 is the interest adjustment (a discount). The effective rate 9.9953 % fits the initial amount to the cent-rounded cash flows; coupon rate 4.72 %. Income less coupon amortises it in full.",
     );
   });
 
@@ -95,6 +97,9 @@ describe("demoDebtInvestment", () => {
     const en = demoInterpretAnswer(context(false, "en", cases.zeroCoupon.inputs));
     expect(en).toContain("there is no cash-collection entry");
     expect(en).not.toMatch(/coupon received/iu);
+    // D990: the no-coupon clause replaces "coupon rate 0.00 %" in the English rate sentence.
+    expect(en).toMatch(/fits the initial amount to the cent-rounded cash flows\. Income less/u);
+    expect(en).not.toContain("coupon rate 0.00 %");
   });
 
   // AUDIT-06 (D1154) FA15-3: a positive rate whose coupon rounds to 0.00 is not a zero-coupon bond.
