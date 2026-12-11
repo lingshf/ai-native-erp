@@ -304,13 +304,21 @@ async function generate(page, combo) {
   return table;
 }
 
-/** Click a catalogue "open" link only once its href carries company= (the link renders before the host company loads and would land on DEFAULT). */
+/**
+ * Click a catalogue "open" link only once its href carries company= (the link renders before the host company loads and would land on DEFAULT).
+ * Gate 2 (v0.39.0, window 2): after generate() was ready the company list refetched and the catalogue fell back to "not on the loaded pages" with no links, so the sample link is awaited with the same loop as generate(): while the notice shows, load the next page; click only on the positive signal (this sample's link present with company= in its href).
+ */
 async function openSample(page, combo, id) {
   const link = page.getByRole("link", { name: `${L.open[combo.lang]} ${id}`, exact: true });
-  await link.waitFor();
-  const deadline = Date.now() + WAIT_MS;
-  while (!/[?&]company=/u.test((await link.getAttribute("href")) ?? "")) {
-    must(Date.now() < deadline, `${id} open link never got company= in its href`);
+  const deadline = Date.now() + Number(process.env.ERP_CAPTURE_CATALOGUE_WAIT_MS ?? WAIT_MS * 2);
+  while (true) {
+    must(Date.now() < deadline, `${id} open link never got company= in its href (the catalogue stayed unlisted or loading)`);
+    if (await page.getByText(L.notLoaded[combo.lang]).count()) {
+      const more = page.getByRole("button", { name: L.loadMore[combo.lang], exact: true }).last();
+      if (await more.isEnabled().catch(() => false)) await more.click();
+    } else if ((await link.count()) && /[?&]company=/u.test((await link.getAttribute("href", { timeout: 500 }).catch(() => null)) ?? "")) {
+      break;
+    }
     await page.waitForTimeout(100);
   }
   await link.click();

@@ -168,6 +168,14 @@ test("a catalogue that needs two pages with 1.8 s loads (no links while loading)
   }
 });
 
+test("a catalogue that falls back to unlisted after it was ready (window 2: FA-22 link gone) is paged again before the sample link is clicked", () => {
+  const { result, dir } = run({ ERP_FAKE_RELAPSE: "1", ERP_FAKE_PAGES: "0:300", ERP_CAPTURE_SCENES: "fa22IntangibleAssets" });
+  try {
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 test("a catalogue that never lists the generated company fails", () => {
   const { result, dir } = run({ ERP_FAKE_PAGES: "99:50", ERP_CAPTURE_CATALOGUE_WAIT_MS: "4000", ERP_CAPTURE_SCENES: "fa21RevenueRecognition" });
   try {
