@@ -1,0 +1,91 @@
+/* FAMA-48 (D1141): the provisions page. Shared looks live in components.css; this lays out the
+ * basis, the outcome rows table (it scrolls in its own .grid-wrap.scroll-hint), the fields, the
+ * tier line and the three small result tables. Fields stack below 600 px. */
+.prov,
+.prov-inputs,
+.prov-group,
+.prov-results,
+.prov-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.prov h3,
+.prov h4,
+.prov-note,
+.prov-tier {
+  margin: 0;
+}
+.prov-note {
+  color: var(--color-text-muted);
+}
+.prov-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+.prov-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.prov-field input,
+.prov-field select {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.prov-field input[inputmode] {
+  text-align: end;
+}
+/* An amount up to 999,999,999.99 stays on one line in its cell (rule 28). */
+.prov-outcomes .prov-field input {
+  min-inline-size: 10rem;
+}
+.prov-outcomes th,
+.prov-table th,
+.prov-table td {
+  white-space: nowrap;
+}
+.prov .ui-error-text {
+  display: block;
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.prov .prov-tie {
+  font-size: inherit;
+  font-weight: 600;
+}
+.prov-actions,
+.prov-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.prov-tier {
+  font-weight: 600;
+}
+.prov-tier-recognise {
+  color: var(--color-primary);
+}
+.prov-stale:empty {
+  display: none;
+}
+.prov-stale {
+  font-weight: 600;
+}
+/* The ✦ label (fixed by D1141) may be longer than 390 px allows: let it wrap within the page. */
+.prov-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+@media (max-width: 599px) {
+  .prov-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

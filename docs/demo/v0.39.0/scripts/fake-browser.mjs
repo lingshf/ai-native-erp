@@ -42,6 +42,8 @@ const TABLES_BY_PAGE = [
   [/#\/fx-rates/u, ["汇率", "Rates"]],
 ];
 
+const timeoutError = (message) => Object.assign(new Error(message), { name: "TimeoutError" });
+
 class Loc {
   constructor(page, desc) {
     this.page = page;
@@ -79,9 +81,17 @@ class Loc {
   }
   async waitFor() {}
   async isEnabled() {
+    // ERP_FAKE_MORE_VANISHES: the notice's Load more is enabled when asked, then the page lists the company and the notice (with its button) is gone before the click.
+    if (process.env.ERP_FAKE_MORE_VANISHES && /role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) {
+      this.page.pagesLeft = 0;
+      this.page.moreGone = true;
+    }
     return true;
   }
   async click() {
+    if (process.env.ERP_FAKE_CLICK_BROKEN && /role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) throw new Error("fake: Target page, context or browser has been closed");
+    if (this.page.moreGone && /role\(button,(加载更多|Load more)/u.test(this.desc)) throw timeoutError("fake: the Load more button is gone");
+    if (/role\(link,(打开|Open) \S+\)$/u.test(this.desc) && this.page.blockedNow()) throw timeoutError("fake: the link is gone (catalogue unlisted or loading)");
     this.page.log.push(`click ${this.desc}`);
     if (/role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) this.page.startLoad();
     if (/role\(button,[^)]*(解读这张发票|Interpret this invoice)/u.test(this.desc)) this.page.panelOpen = true;
@@ -131,13 +141,30 @@ class Loc {
       if (!(row && this.page.openedRow && row[1] !== this.page.openedRow && !process.env.ERP_FAKE_WRONGROW)) return null;
       return process.env.ERP_FAKE_NOTITLE ? null : /✦ Explain|\(Explain /u.test(this.desc) || /Explain/u.test(row[1]) ? "Collapse the open interpretation first" : "先收起当前解读";
     }
-    return name === "href" ? "#/x?company=DEFAULT" : null;
+    if (name === "href") {
+      if (/role\(link,(打开|Open)/u.test(this.desc)) {
+        if (this.page.blockedNow()) return null;
+        // ERP_FAKE_RELAPSE: right after the first ready read of the generic "Open" link the company list refetch drops the new company again (one more page to load).
+        if (process.env.ERP_FAKE_RELAPSE && !this.page.relapsed && /link,(打开|Open)\)/u.test(this.desc)) {
+          this.page.relapsed = true;
+          this.page.pagesLeft = 1;
+        }
+      }
+      // ERP_FAKE_RELAPSE_SAMPLE: the catalogue falls back right after the sample link's own href was read (before its click).
+      if (process.env.ERP_FAKE_RELAPSE_SAMPLE && !this.page.relapsedSample && /link,(打开|Open) \S+\)/u.test(this.desc)) {
+        this.page.relapsedSample = true;
+        this.page.pagesLeft = 1;
+      }
+      return "#/x?company=DEFAULT";
+    }
+    return null;
   }
   async count() {
     const d = this.desc;
     if (/(Textbook samples|教材样例)\)?>css\(tbody tr\)/u.test(d)) return COUNTS.catalogue;
     if (/text\(\/正在加载/u.test(d)) return 0;
-    if (/>role\(link,(打开|Open)\)$/u.test(d) && (this.page.pagesLeft > 0 || Date.now() < this.page.loadingUntil)) return 0;
+    if (/>role\(link,(打开|Open)( \S+)?\)$/u.test(d) && this.page.blockedNow()) return 0;
+    if (/>role\(link,(打开|Open) \S+\)$/u.test(d)) return 1;
     if (/text\(\/(不在已加载的页中|is not on the loaded pages)/u.test(d)) return this.page.unlistedNow() ? 1 : 0;
     if (/aside\.teaching-tip/u.test(d)) return this.page.teachingOff ? 0 : COUNTS.other;
     if (/xpath=ancestor::td/u.test(d)) return 1;
@@ -218,6 +245,9 @@ class Page extends Loc {
     this.pagesLeft = pages;
     this.loadMs = ms;
     this.loadingUntil = 0;
+  }
+  blockedNow() {
+    return this.pagesLeft > 0 || Date.now() < this.loadingUntil;
   }
   unlistedNow() {
     return this.pagesLeft > 0 && Date.now() >= this.loadingUntil;

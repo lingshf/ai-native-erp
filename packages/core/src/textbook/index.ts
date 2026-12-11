@@ -270,3 +270,7 @@ export { ma19CashBudget, ma19Inputs, withMa19 } from "./ma19-cash-budget.ts";
 export { ma19Contrasts } from "./ma19-cash-budget-contrasts.ts";
 export { ma19FieldErrors, ma19Limits } from "./ma19-cash-budget-limits.ts";
 export { ma19Figures } from "./figures-ma19.ts";
+export type * from "./provisions-types.ts";
+export { fa24Inputs, fa24Outcomes, fa24Provisions } from "./fa24-provisions.ts";
+export { fa24Contrasts, fa24FieldErrors } from "./fa24-provisions-contrasts.ts";
+export { fa24Figures } from "./figures-fa24.ts";
