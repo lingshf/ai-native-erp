@@ -139,6 +139,8 @@ export const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/joint-products-schema": "contracts",
   "@erp/core/contracts/earnings-per-share": "contracts",
   "@erp/core/contracts/earnings-per-share-schema": "contracts",
+  "@erp/core/contracts/cash-budget": "contracts",
+  "@erp/core/contracts/cash-budget-schema": "contracts",
   "@erp/core/contracts/costing-posting": "contracts",
   "@erp/core/contracts/costing-posting-schema": "contracts",
 });
@@ -219,6 +221,9 @@ export const applicationContracts = new Set([
   // FAMA-46 (D1135): FA-23's basic and diluted EPS, recomputed by `earningsPerShare`.
   "@erp/core/contracts/earnings-per-share",
   "@erp/core/contracts/earnings-per-share-schema",
+  // FAMA-47 (D1136): MA-19's quarterly cash budget, recomputed by `cashBudget`.
+  "@erp/core/contracts/cash-budget",
+  "@erp/core/contracts/cash-budget-schema",
   "@erp/core/contracts/expected-credit-loss-schema",
 ]);
 // REFAC-46b (D800): lazy routes must pull only the contract domains they use.

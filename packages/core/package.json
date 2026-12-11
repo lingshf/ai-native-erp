@@ -85,6 +85,8 @@
     "./contracts/joint-products-schema": "./src/contracts/joint-products-schema.ts",
     "./contracts/earnings-per-share": "./src/contracts/earnings-per-share.ts",
     "./contracts/earnings-per-share-schema": "./src/contracts/earnings-per-share-schema.ts",
+    "./contracts/cash-budget": "./src/contracts/cash-budget.ts",
+    "./contracts/cash-budget-schema": "./src/contracts/cash-budget-schema.ts",
     "./contracts/costing-posting": "./src/contracts/costing-posting.ts",
     "./contracts/costing-posting-schema": "./src/contracts/costing-posting-schema.ts",
     "./contracts/insights": "./src/contracts/insights.ts",
