@@ -77,9 +77,26 @@ function decisionsSentence(language: DemoLanguage, { decisions }: Result) {
 }
 
 const principles = {
-  zh: "会计原理：联合成本在分离点之前发生，要分配到各联产品。实物数量法按分离点产量分配；分离点售价法按产量乘分离点单价分配；可变现净值法按产量乘加工后单价减加工成本分配，未加工的产品按分离点售价。每种方法都用最大余额法，合计都等于联合成本。是否进一步加工只看增量收入减增量成本，与联合成本和分配方法无关。本页只计算，不记账。",
-  en: "Accounting principles: the joint cost, incurred before split-off, is split by quantity, by sales value at split-off, or by net realisable value (final sales less further cost); largest-remainder splits keep each total equal to the joint cost. Processing further depends only on the increment, never on the joint cost or its split. Nothing is posted.",
+  zh: {
+    methods:
+      "会计原理：联合成本在分离点之前发生，要分配到各联产品。实物数量法按分离点产量分配；分离点售价法按产量乘分离点单价分配；可变现净值法按产量乘加工后单价减加工成本分配，未加工的产品按分离点售价。每种方法都用最大余额法，合计都等于联合成本。",
+    decision: "是否进一步加工只看增量收入减增量成本，与联合成本和分配方法无关。",
+    posting: "本页只计算，不记账。",
+  },
+  en: {
+    methods:
+      "Accounting principles: the joint cost, incurred before split-off, is split by quantity, by sales value at split-off, or by net realisable value (final sales less further cost); largest-remainder splits keep each total equal to the joint cost. ",
+    decision:
+      "Processing further depends only on the increment, never on the joint cost or its split. ",
+    posting: "Nothing is posted.",
+  },
 };
+
+/** The principles; the decision rule only when there is a decision (D1130 ⑥, as in the text). */
+function principlesFor(language: DemoLanguage, { decisions }: Result) {
+  const { methods, decision, posting } = principles[language];
+  return methods + (decisions.length === 0 ? "" : decision) + posting;
+}
 
 /**
  * FAMA-44 (D1130 ⑥): the demo interpretation of MA-18, quoting only the context's own figures;
@@ -94,11 +111,11 @@ export function demoJointProducts({ result }: Pick<JointProductsContext, "result
   return {
     zh: {
       text: `演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。${filled("zh")}`,
-      principles: principles.zh,
+      principles: principlesFor("zh", result),
     },
     en: {
       text: `Demo interpretation: a demo template with these numbers filled in, not a real analysis. ${filled("en")}`,
-      principles: principles.en,
+      principles: principlesFor("en", result),
     },
   };
 }

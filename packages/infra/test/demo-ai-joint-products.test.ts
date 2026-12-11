@@ -38,7 +38,8 @@ const PROCESS = (j: string) =>
   new RegExp(`${j} 进一步加工可多得|Processing ${j} further earns`, "u");
 const SELL = /应在分离点出售|should be sold at split-off/u;
 const INDIFFERENT = /无差别|makes no difference/u;
-const IRRELEVANT = /与加工决策无关|irrelevant to the processing decision/u;
+// Any wording of "the joint cost does not affect the processing decision", text or principles.
+const IRRELEVANT = /无关|irrelevant|never on the joint cost/iu;
 const BEST = /最合理|最准确|最精确|most reasonable|most accurate|most precise/iu;
 const CHANGES_DECISION = /(改变|影响)(了)?(加工)?决策|changes? (the|a) (processing )?decision/iu;
 const DROP = /停产|drop(ped)?\b|discontinue/iu;

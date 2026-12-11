@@ -1,6 +1,7 @@
 // FAMA-44 (D1130 AC6, AC7) MA-18, the joint product costing step of the management-accounting
 // walk (en, green), by keyboard alone: "Open MA-18" in the companies list opens by Tab and Enter
-// and fills the sample, Tab reaches every input and button, the comparison shows J1's three
+// and fills the sample, Tab reaches every input and button, "Add joint product" adds J3 whose
+// enabled Remove Tab reaches and Enter removes, restoring the sample; the comparison shows J1's three
 // amounts 72,000.00 / 80,000.00 / 83,636.36 and the decision table its increment +18,000.00, and
 // ✦ opened by Enter quotes them without covering the comparison (PANEL-01); Esc returns focus to
 // ✦. At 390 px, in English and in Chinese, the page does not overflow and no amount or header word
@@ -55,11 +56,13 @@ async function speak(page: Page, language: "zh" | "en") {
 }
 
 /**
- * Tab alone reaches every enabled control in the inputs card, in page order: MA-18's eleven
- * inputs (the joint cost; two products of name, quantity, price, further cost and final price)
- * and its two enabled buttons, "Add joint product" and "Load MA-18" (removing is disabled at two).
+ * Tab alone reaches every enabled control in the inputs card, in page order: the joint cost, each
+ * product's name, quantity, price, further cost and final price, and the enabled buttons. With
+ * MA-18's two products that is 11 inputs, "Add joint product" and "Load MA-18" (removing is
+ * disabled at two); with a third product, 16 inputs, three Removes and "Load MA-18" (adding is
+ * disabled at three).
  */
-async function tabThroughInputs(page: Page) {
+async function tabThroughInputs(page: Page, expected: { inputs: number; buttons: number }) {
   const controls = page.locator(".joint-inputs :is(input, button):not([disabled])");
   const reached = { inputs: 0, buttons: 0 };
   for (const control of await controls.all()) {
@@ -67,7 +70,24 @@ async function tabThroughInputs(page: Page) {
     const tag = await control.evaluate((element) => element.tagName);
     reached[tag === "INPUT" ? "inputs" : "buttons"]++;
   }
-  assert.deepEqual(reached, { inputs: 11, buttons: 2 }, "MA-18: Tab reaches every control");
+  assert.deepEqual(reached, expected, "MA-18: Tab reaches every control");
+}
+
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+
+/**
+ * By keyboard: "Add joint product" adds J3 and enables every Remove; Tab reaches them all; Enter
+ * on "Remove J3" brings back MA-18's two products, its figures and its controls.
+ */
+async function addAndRemoveJ3(page: Page) {
+  await activate(page, button(page, en["joint.add"]));
+  const removeJ3 = button(page, en["joint.remove"].replace("{code}", "J3"));
+  await visible(removeJ3);
+  await tabThroughInputs(page, { inputs: 16, buttons: 4 });
+  await activate(page, removeJ3);
+  await removeJ3.waitFor({ state: "detached" });
+  await expectFigures(page);
+  await tabThroughInputs(page, { inputs: 11, buttons: 2 });
 }
 
 /** With the panel open: it covers no part of the comparison and nothing overflows. */
@@ -77,8 +97,8 @@ const keepsComparisonClear = (page: Page) => async (panel: Locator) => {
 };
 
 /**
- * Opens MA-18 from the sample list at `list` by Tab and Enter, Tabs through every control, checks
- * J1, then ✦ by keyboard (Esc returns focus), then 390 px in en and zh.
+ * Opens MA-18 from the sample list at `list` by Tab and Enter, Tabs through every control, adds
+ * and removes J3, checks J1, then ✦ by keyboard (Esc returns focus), then 390 px in en and zh.
  */
 export async function walkMa18(page: Page, writes: WriteGuard, list: string) {
   await page.goto(list);
@@ -86,7 +106,8 @@ export async function walkMa18(page: Page, writes: WriteGuard, list: string) {
   await activate(page, link);
   await page.waitForURL((url) => url.hash.startsWith("#/management/joint-products"));
   await expectFigures(page);
-  await tabThroughInputs(page);
+  await tabThroughInputs(page, { inputs: 11, buttons: 2 });
+  await addAndRemoveJ3(page);
   const quotes = [...j1, j1Increment];
   const clear = keepsComparisonClear(page);
   await interpretStatements(page, writes, "MA-18", quotes, en["joint.explain"], clear, "en");
