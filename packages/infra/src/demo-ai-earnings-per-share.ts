@@ -56,6 +56,18 @@ function trialsSentence(language: DemoLanguage, { included, noEffect, antidiluti
   return kept + same + dropped;
 }
 
+/** Why diluted EPS equals basic: no potential shares at all (D1160), or none of them dilutive. */
+function equalSentence(language: DemoLanguage, claims: Claims) {
+  const { diluted, noPotentialOrdinaryShares } = claims;
+  if (language === "zh")
+    return noPotentialOrdinaryShares
+      ? `没有期权或可转换债券，稀释每股收益等于基本每股收益 ${diluted} 元。`
+      : `没有稀释性项目，稀释每股收益等于基本每股收益 ${diluted} 元。`;
+  return noPotentialOrdinaryShares
+    ? `There are no options or convertible bonds, so diluted EPS equals basic EPS, ${diluted}.`
+    : `No item is dilutive, so diluted EPS equals basic EPS, ${diluted}.`;
+}
+
 /** Diluted EPS, compared with basic only as the gate decided. */
 function dilutedSentence(language: DemoLanguage, claims: Claims) {
   const zh = language === "zh";
@@ -65,13 +77,7 @@ function dilutedSentence(language: DemoLanguage, claims: Claims) {
       ? "亏损时潜在普通股会减少每股亏损，所以都有反稀释性。"
       : "With a loss, potential ordinary shares reduce the loss per share, so they are antidilutive. "
     : "";
-  if (claims.noneDilutive)
-    return (
-      loss +
-      (zh
-        ? `没有稀释性项目，稀释每股收益等于基本每股收益 ${diluted} 元。`
-        : `No item is dilutive, so diluted EPS equals basic EPS, ${diluted}.`)
-    );
+  if (claims.noneDilutive) return loss + equalSentence(language, claims);
   const lower = claims.dilutedBelowBasic
     ? zh
       ? `，低于基本每股收益 ${basic} 元`

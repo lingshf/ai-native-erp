@@ -130,6 +130,12 @@ function note<Inputs, Key extends string>(
 const notes = [
   note(eps, "eps.lossNote", fa23Contrasts.loss.inputs, fa23.inputs),
   note(eps, "eps.noneDilutive", fa23Contrasts.equalIsNotDecrease.inputs, fa23.inputs),
+  note(
+    eps,
+    "eps.noPotential",
+    fa23Contrasts.noPotentialShares.inputs,
+    fa23Contrasts.equalIsNotDecrease.inputs,
+  ),
   note(cash, "cash.noOutstanding", ma19.inputs, ma19Contrasts.owedAtYearEnd.inputs),
   note(cash, "cash.noLoan", ma19Contrasts.noBorrowing.inputs, ma19.inputs),
   note(specialOrder, "specialOrder.spare", ma9Contrasts.noDisplacement.inputs, ma9.inputs),

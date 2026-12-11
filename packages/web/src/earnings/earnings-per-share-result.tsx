@@ -92,11 +92,12 @@ function DilutionTable({ result, language, t }: Shown) {
 
 /**
  * Why diluted equals basic, when it does. Whether to say so is `earningsPerShareClaims`'s, as for
- * ✦ (D1144); only "no potential shares" is the page's own (AUDIT-01 C′).
+ * ✦ (D1144), "no potential shares" included (AUDIT-11, D1160).
  */
 function DilutionNote({ result, t }: Omit<Shown, "language">) {
-  if (result.steps.length === 0) return <p className="eps-note">{t("eps.noPotential")}</p>;
-  const { lossAntidilutive, noneDilutive } = earningsPerShareClaims(result);
+  const { noPotentialOrdinaryShares, lossAntidilutive, noneDilutive } =
+    earningsPerShareClaims(result);
+  if (noPotentialOrdinaryShares) return <p className="eps-note">{t("eps.noPotential")}</p>;
   if (lossAntidilutive) return <p className="eps-note">{t("eps.lossNote")}</p>;
   if (noneDilutive) return <p className="eps-note">{t("eps.noneDilutive")}</p>;
   return null;

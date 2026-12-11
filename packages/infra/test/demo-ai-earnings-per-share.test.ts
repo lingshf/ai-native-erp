@@ -10,6 +10,8 @@ import {
   bondRaisesEps,
   earningsPerShareResult,
   fourTried,
+  lossNoPotential,
+  optionAtPriceOnly,
   zeroEarningsOption,
   zeroEarningsWidest,
 } from "./support/demo-answer-cases-earnings-per-share.ts";
@@ -47,6 +49,7 @@ const NO_EFFECT = /每股收益不变|leaves EPS unchanged/u;
 const LOSS = /亏损时|With a loss/u;
 const BELOW = /低于基本每股收益|below basic EPS/u;
 const NONE = /没有稀释性项目|No item is dilutive/u;
+const NO_POTENTIAL = /没有期权或可转换债券|no options or convertible bonds/u;
 const ALWAYS_DILUTIVE = /总是有稀释|一定有稀释|always dilut/iu;
 const ABOVE_BASIC = /高于基本每股收益|(above|exceeds?) basic EPS/iu;
 const ISSUE_ORDER = /按发行顺序|按发行先后|order of issue|issue order/iu;
@@ -82,13 +85,30 @@ describe("demoEarningsPerShare", () => {
     neverIn(cases.loss.inputs, INCLUDED("O1"), DILUTIVE("O1"), BELOW, OUT_OF_MONEY);
   });
 
-  it.each(["noPotentialShares", "equalIsNotDecrease"] as const)(
-    "%s: nothing dilutive, never below basic",
-    (key) => {
-      alwaysIn(cases[key].inputs, NONE);
-      neverIn(cases[key].inputs, BELOW, LOSS);
-    },
-  );
+  it("equalIsNotDecrease: nothing dilutive, never below basic", () => {
+    alwaysIn(cases.equalIsNotDecrease.inputs, NONE);
+    neverIn(cases.equalIsNotDecrease.inputs, BELOW, LOSS, NO_POTENTIAL);
+  });
+
+  // AUDIT-11 (D1160) FA23-2: with no option or bond at all, say so instead of "no item is dilutive".
+  it.each([
+    ["noPotentialShares", cases.noPotentialShares.inputs, "1.00"],
+    ["lossNoPotential", lossNoPotential, "-0.10"],
+  ] as const)("%s: no options or convertible bonds, diluted equals basic", (_, input, eps) => {
+    expect(answer("zh", input)).toContain(
+      `没有期权或可转换债券，稀释每股收益等于基本每股收益 ${eps} 元。`,
+    );
+    expect(answer("en", input)).toContain(
+      `There are no options or convertible bonds, so diluted EPS equals basic EPS, ${eps}.`,
+    );
+    neverIn(input, NONE, BELOW, LOSS);
+  });
+
+  it("optionAtPriceOnly: an option is there but not dilutive, so the original sentence stays", () => {
+    alwaysIn(optionAtPriceOnly, NONE, OUT_OF_MONEY);
+    neverIn(optionAtPriceOnly, NO_POTENTIAL);
+    neverIn(fa23.inputs, NO_POTENTIAL);
+  });
 
   it("four items tried, two excluded, within the answer limit", () => {
     alwaysIn(fourTried, INCLUDED("O1"), INCLUDED("O2"), ANTIDILUTIVE, BELOW);
