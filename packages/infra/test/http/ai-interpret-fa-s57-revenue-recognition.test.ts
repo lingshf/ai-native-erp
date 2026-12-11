@@ -48,13 +48,17 @@ const [equipment, installation] = fa21.inputs.obligations;
 const withFirst = (change: object) =>
   withField({ obligations: [{ ...equipment, ...change }, ...fa21.inputs.obligations.slice(1)] });
 const rows = (count: number) => withField({ obligations: Array(count).fill(installation) });
+/** The claims the sample allows (D1145): a discount. */
+const sampleClaims =
+  "Claims allowed for this result: The stand-alone total exceeds the price by `discount`: say this discount is shared in proportion to the stand-alone prices.";
+
 /** A page result as the context carries it: without the UI's `status` discriminant. */
 const outbound = ({ status: _ok, ...figures }: typeof fa21.expected) => figures;
 
 const expected = (prompt: string): AiCall => ({
   mode: "interpret",
   prompt,
-  instruction: interpretInstruction(true, "revenueRecognition"),
+  instruction: `${interpretInstruction(true, "revenueRecognition")} ${sampleClaims}`,
   context: {
     scope: "revenueRecognition",
     teaching: true,

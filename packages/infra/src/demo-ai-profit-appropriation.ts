@@ -1,15 +1,27 @@
 import type { ProfitAppropriationContext } from "@erp/core/application";
+import { profitAppropriationClaims } from "@erp/core/contracts/profit-appropriation";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Figures = Extract<ProfitAppropriationContext["result"], { status: "value" }>;
 
-/** The loss made good first, then the base and the two reserves in order ("130000.00"). */
+/**
+ * The loss made good first, only when one is (D1145 ③), then the base and the two reserves in
+ * order ("130000.00").
+ */
 function reservesSentence(language: DemoLanguage, figures: Figures) {
   const { lossRecovered, appropriationBase, statutoryReserve, discretionaryReserve } = figures;
-  return language === "zh"
-    ? `本年净利润先弥补以前年度亏损 ${lossRecovered} 元，余下的提取基数为 ${appropriationBase} 元；先提取法定盈余公积 ${statutoryReserve} 元，再提取任意盈余公积 ${discretionaryReserve} 元。`
-    : `The net profit first makes good ${lossRecovered} of losses brought forward, leaving an appropriation base of ${appropriationBase}; the statutory surplus reserve of ${statutoryReserve} is drawn first, then the discretionary surplus reserve of ${discretionaryReserve}. `;
+  const recovered = profitAppropriationClaims(figures).lossRecovered;
+  if (language === "zh") {
+    const base = recovered
+      ? `本年净利润先弥补以前年度亏损 ${lossRecovered} 元，余下的提取基数为 ${appropriationBase} 元`
+      : `提取基数为 ${appropriationBase} 元`;
+    return `${base}；先提取法定盈余公积 ${statutoryReserve} 元，再提取任意盈余公积 ${discretionaryReserve} 元。`;
+  }
+  const base = recovered
+    ? `The net profit first makes good ${lossRecovered} of losses brought forward, leaving an appropriation base of ${appropriationBase}`
+    : `The appropriation base is ${appropriationBase}`;
+  return `${base}; the statutory surplus reserve of ${statutoryReserve} is drawn first, then the discretionary surplus reserve of ${discretionaryReserve}. `;
 }
 
 /** Only when a limit, not a rate, set a reserve. */
@@ -30,7 +42,7 @@ function limitSentences(language: DemoLanguage, figures: Figures) {
 /** What the investors may receive and what is left; a negative amount is an unrecovered loss. */
 function investorsSentence(language: DemoLanguage, figures: Figures) {
   const { availableToInvestors, dividends, endingRetained } = figures;
-  if (availableToInvestors.startsWith("-"))
+  if (profitAppropriationClaims(figures).unrecoveredLoss)
     return language === "zh"
       ? `可供投资者分配的利润为 ${availableToInvestors} 元：这是尚有未弥补的亏损，不是超额提取公积；期末未分配利润为 ${endingRetained} 元。`
       : `The profit available to investors is ${availableToInvestors}: a loss not yet made good, not an excess appropriation; ending retained earnings are ${endingRetained}.`;

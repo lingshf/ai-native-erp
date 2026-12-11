@@ -78,10 +78,14 @@ function contextResult(expected: BondPayableExpectation) {
   };
 }
 
+/** The claims the sample allows (D1145): a debit adjustment, credited out at conversion. */
+const sampleClaims =
+  "Claims allowed for this result: The initial `interestAdjustment` is a debit. At conversion the remaining `interestAdjustmentAtConversion` is credited out.";
+
 const expected = (prompt: string): AiCall => ({
   mode: "interpret",
   prompt,
-  instruction: interpretInstruction(true, "bondPayable"),
+  instruction: `${interpretInstruction(true, "bondPayable")} ${sampleClaims}`,
   context: {
     scope: "bondPayable",
     teaching: true,

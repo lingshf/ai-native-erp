@@ -46,11 +46,15 @@ const body = (inputs: object = fa10.inputs, overrides: object = {}, scope: objec
 const withField = (change: object, base: object = fa10Contrasts.lossForward.inputs) =>
   body({ ...base, ...change });
 
+/** The claims the sample allows (D1145): a loss brought forward is made good. */
+const sampleClaims =
+  "Claims allowed for this result: First say that `lossRecovered` makes good a loss brought forward and the rest of the net profit is the `appropriationBase`.";
+
 /** §2.1 `profitAppropriation` row: the inputs and FA-10's hand-calculated result, nothing else. */
 const expected = (prompt: string): AiCall => ({
   mode: "interpret",
   prompt,
-  instruction: interpretInstruction(true, "profitAppropriation"),
+  instruction: `${interpretInstruction(true, "profitAppropriation")} ${sampleClaims}`,
   context: {
     scope: "profitAppropriation",
     teaching: true,

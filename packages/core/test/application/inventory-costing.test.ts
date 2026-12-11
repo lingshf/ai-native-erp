@@ -4,9 +4,11 @@ import { describe, expect, it } from "vitest";
 import {
   calculateInventoryCosting,
   type InventoryCostingInputs,
+  inventoryCostingClaims,
   inventoryCostingExact,
   type InventoryMovement,
 } from "@erp/core/contracts/inventory-costing";
+import { inventoryCostingClaimsInstruction } from "../../src/application/ai-interpret-scopes/inventory-costing.ts";
 import { fa8Contrasts, fa8InventoryCosting as fa8, fa8OverIssue } from "@erp/core/textbook";
 
 type Ratio = { readonly n: bigint; readonly d: bigint };
@@ -145,5 +147,58 @@ describe("FA-8 movement counts and edges", () => {
         { row: 2, field: "unitCost", code: "invalid_decimal" },
       ],
     });
+  });
+});
+
+describe("FA-8 claims (AUDIT-03, D1145)", () => {
+  const claimsOf = (result: ReturnType<typeof calculateInventoryCosting>) => {
+    if (result.status === "invalid") throw new Error("the inputs are valid");
+    return inventoryCostingClaims(result);
+  };
+  /** 10 at 10.00, buy 10 at 20.00, issue 5, buy 10 at 10.00, issue 10. */
+  const partialTie = calculateInventoryCosting({
+    ...fa8.inputs,
+    openingQuantity: "10",
+    openingUnitCost: "10.00",
+    movements: [purchase("10", "20.00"), issue("5"), purchase("10", "10.00"), issue("10")],
+  });
+
+  it("ranks first in, first out as the only lowest or the only highest", () => {
+    expect(claimsOf(calculateInventoryCosting(fa8.inputs))).toEqual({
+      pageRanks: { fifo: "lowest", weightedAverage: "highest" },
+      fifoPosition: "uniqueLowest",
+    });
+    expect(claimsOf(calculateInventoryCosting(fa8Contrasts.fallingPrices.inputs))).toEqual({
+      pageRanks: { fifo: "highest", weightedAverage: "lowest" },
+      fifoPosition: "uniqueHighest",
+    });
+  });
+
+  it("marks both tied methods lowest while first in, first out is neither", () => {
+    // Costs of goods sold: FIFO 200.00 = weighted average 200.00 < moving average 205.00.
+    const result = partialTie;
+    if (result.status === "invalid") throw new Error("the inputs are valid");
+    expect(result.fifo.costOfGoodsSold).toBe("200.00");
+    expect(result.weightedAverage.costOfGoodsSold).toBe("200.00");
+    expect(result.movingAverage.costOfGoodsSold).toBe("205.00");
+    expect(claimsOf(result)).toEqual({
+      pageRanks: { fifo: "lowest", weightedAverage: "lowest", movingAverage: "highest" },
+      fifoPosition: "neither",
+    });
+  });
+
+  it("marks nothing when the three costs are equal", () => {
+    const equal = claimsOf(withMovements([purchase("10"), issue("4")]));
+    expect(equal).toEqual({ pageRanks: {}, fifoPosition: "neither" });
+  });
+
+  it("lists the page's lowest and highest in the instruction, or that they are equal", () => {
+    const tied = inventoryCostingClaimsInstruction(claimsOf(partialTie));
+    expect(tied).toContain("The lowest cost of goods sold is fifo, weightedAverage;");
+    expect(tied).toContain("the highest is movingAverage.");
+    const equal = claimsOf(withMovements([purchase("10"), issue("4")]));
+    expect(inventoryCostingClaimsInstruction(equal)).toContain(
+      "call none of them the lowest or the highest",
+    );
   });
 });

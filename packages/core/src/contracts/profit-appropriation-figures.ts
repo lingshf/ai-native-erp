@@ -6,7 +6,7 @@ import { fixed } from "./exact-decimal.ts";
 // the next step's input, so the two reserves together never exceed the appropriation base.
 
 /** A well-formed amount or percentage of at most two places as a whole number of hundredths. */
-function hundredths(value: string): bigint {
+export function hundredths(value: string): bigint {
   const negative = value.startsWith("-");
   const [integer = "0", fraction = ""] = (negative ? value.slice(1) : value).split(".");
   const size = BigInt(integer + fraction.padEnd(2, "0"));

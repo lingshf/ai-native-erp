@@ -1,11 +1,13 @@
 import {
   type BondPayableContextResult,
   type BondPayableInputs,
+  type BondPayableSide,
+  bondPayableClaims,
   bondPayableContextResult,
   calculateBondPayable,
 } from "@erp/core/contracts/bond-payable";
 import { bondPayableInputSchema } from "@erp/core/contracts/bond-payable-schema";
-import type { AiInterpretRequest } from "./index.ts";
+import type { AiInterpretContext, AiInterpretRequest } from "./index.ts";
 
 /**
  * FAMA-37 `bondPayable` (D1077): the only keys sent for this scope. The request's seven inputs as
@@ -53,21 +55,22 @@ export async function readBondPayableContext(
 }
 
 /**
- * What the model is told about this scope; ai-interpret.ts adds the shared rules. It states only
- * what the calculation shows (D1077): no issue costs, partial conversion, redemption or posting.
+ * What the model is told about this scope whatever the numbers; ai-interpret.ts adds the shared
+ * rules, and `bondPayableClaimsInstruction` the equity sign and the adjustments' sides (D1145). It
+ * states only what the calculation shows (D1077): no issue costs, partial conversion, redemption
+ * or posting.
  */
 export const bondPayableInstructions = [
   "Interpret a convertible bond from the issuer's side in `context.result` for a financial",
   "accountant, in plain text only. When `status` is `invalid` and `reason` is",
-  "`equity_not_positive`: if `equityComponent` is 0.00 say there is no equity component, like an",
-  "ordinary bond without the conversion right; if it is negative say the proceeds are below",
-  "`liabilityComponent`, the split fails, and ask to check the market rate, coupon rate, periods",
-  "and proceeds, without calling it an ordinary bond. For `share_capital_exceeds` say the share",
-  "capital exceeds the carrying amount plus the equity component. Otherwise explain that",
+  "`equity_not_positive`, say why only as listed at the end of this instruction. For",
+  "`share_capital_exceeds` say the share capital exceeds the carrying amount plus the equity",
+  "component. Otherwise explain that",
   "`liabilityComponent` discounts the coupons and face at `marketRatePercent`, the rate of a similar",
   "bond without the conversion right, and the proceeds less it are `equityComponent`; interest",
   "expense is the exact opening amortised cost times the market rate, not the coupon, and the",
-  "difference amortises `interestAdjustment` (positive is a debit). Each amortised cost is rounded",
+  "difference amortises `interestAdjustment`; name its side only as listed at the end of this",
+  "instruction. Each amortised cost is rounded",
   "to the cent, so a row's `interestExpense` is its rounded `closing` minus `opening` plus `coupon`;",
   "never derive it as the shown `opening` times the rate. Quote only rows in `scheduleExcerpt`; it",
   "holds rows 1, 2 and `conversionPeriod` of `scheduleRows`, so make no claim about every period.",
@@ -77,6 +80,41 @@ export const bondPayableInstructions = [
   "are decimal strings.",
 ].join(" ");
 
+const issueSide: Record<BondPayableSide, string> = {
+  debit: "The initial `interestAdjustment` is a debit.",
+  credit: "The initial `interestAdjustment` is a credit: the liability is above the face.",
+  none: "There is no initial interest adjustment: the liability equals the face.",
+};
+const conversionSide: Record<BondPayableSide, string> = {
+  debit: "At conversion the remaining `interestAdjustmentAtConversion` is credited out.",
+  credit: "At conversion the remaining `interestAdjustmentAtConversion` is debited out.",
+  // 0 at conversion: either there never was one or it is amortised; say only what remains.
+  none: "At conversion no interest adjustment remains.",
+};
+const refusedEquity = {
+  zero: "There is no equity component: say it is like an ordinary bond without the conversion right.",
+  negative:
+    "Say the proceeds are below `liabilityComponent`, the split fails, and ask to check the market rate, coupon rate, periods and proceeds, without calling it an ordinary bond.",
+} as const;
+
+/** The claims a result allows, from `bondPayableClaims` alone; none for too much share capital. */
+function allowedClaims(result: BondPayableContextResult): string {
+  if (result.status === "ok") {
+    const claims = bondPayableClaims(result);
+    return `${issueSide[claims.interestAdjustment]} ${conversionSide[claims.interestAdjustmentAtConversion]}`;
+  }
+  const { equity } = bondPayableClaims(result);
+  return result.reason === "equity_not_positive" && equity !== "positive"
+    ? refusedEquity[equity]
+    : "";
+}
+
+/** The equity and side claims this result allows, or nothing to add. */
+export function bondPayableClaimsInstruction(result: BondPayableContextResult): string {
+  const allowed = allowedClaims(result);
+  return allowed && `Claims allowed for this result: ${allowed}`;
+}
+
 /** FAMA-37 (D1077): the registry entry; one row; a whole-set refusal is interpreted, not refused. */
 export const bondPayableScope = {
   accepts: acceptsBondPayable,
@@ -84,4 +122,6 @@ export const bondPayableScope = {
   rows: () => 1,
   maxRows: 1,
   refusal: () => undefined,
+  claims: (context: AiInterpretContext) =>
+    context.scope === "bondPayable" ? bondPayableClaimsInstruction(context.result) : "",
 };

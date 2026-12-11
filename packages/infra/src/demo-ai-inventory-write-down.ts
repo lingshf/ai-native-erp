@@ -1,4 +1,5 @@
 import type { InventoryWriteDownContext } from "@erp/core/application";
+import { inventoryWriteDownClaims } from "@erp/core/contracts/inventory-write-down";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -12,11 +13,19 @@ function comparisonSentence(language: DemoLanguage, { totals, aggregateShortfall
     : `Total cost is ${cost} and total net realizable value ${netRealizableValue}, so the totals show a shortfall of only ${aggregateShortfall}; item by item, the allowance should be ${requiredAllowance}. `;
 }
 
-/** This period's net provision, reversal or none, from the totals. */
-function adjustmentSentence(language: DemoLanguage, { totals }: Figures) {
-  const { direction, amount } = totals.adjustment;
-  const existing = totals.existingAllowance;
-  if (direction === "none")
+/**
+ * This period's net provision or reversal from the totals; none only when no item is adjusted,
+ * since a zero net total can hide a provision and a reversal that each need an entry (D1145 ②).
+ */
+function adjustmentSentence(language: DemoLanguage, figures: Figures) {
+  const { direction, amount } = figures.totals.adjustment;
+  const existing = figures.totals.existingAllowance;
+  const { noItemAdjusted, netOffset } = inventoryWriteDownClaims(figures);
+  if (netOffset)
+    return language === "zh"
+      ? "各项的计提与转回相互抵消，合计净额为 0，但仍需逐项作分录。"
+      : "Item provisions and reversals offset, so the net total is 0, but each item still needs its entry. ";
+  if (noItemAdjusted)
     return language === "zh"
       ? "应有准备与已有准备相等，本期无需调整。"
       : "The required allowance equals the existing one, so nothing is adjusted. ";

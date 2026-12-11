@@ -48,11 +48,15 @@ const withRows = (count: number) =>
   body({ ...fa8.inputs, movements: Array.from({ length: count }, () => firstPurchase) });
 const tooLarge = { status: "invalid", issues: [{ path: [], code: "scope_too_large" }] };
 
+/** The claims the sample allows (D1145): FIFO lowest, weighted average highest. */
+const sampleClaims =
+  "Claims allowed for this result: The lowest cost of goods sold is fifo; the highest is weightedAverage.";
+
 /** §2.1 `inventoryCosting` row: the inputs and FA-8's hand-calculated result, nothing else. */
 const expected = (prompt: string): AiCall => ({
   mode: "interpret",
   prompt,
-  instruction: interpretInstruction(true, "inventoryCosting"),
+  instruction: `${interpretInstruction(true, "inventoryCosting")} ${sampleClaims}`,
   context: {
     scope: "inventoryCosting",
     teaching: true,

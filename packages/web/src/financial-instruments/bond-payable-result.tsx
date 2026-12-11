@@ -1,7 +1,9 @@
-import type {
-  BondPayableFigures,
-  BondPayableRefusal,
-  BondPayableRow,
+import {
+  type BondPayableFigures,
+  type BondPayableRefusal,
+  type BondPayableRow,
+  type BondPayableSide,
+  bondPayableClaims,
 } from "@erp/core/contracts/bond-payable";
 import { decimalText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
@@ -16,13 +18,11 @@ type MeasureKey =
     : never;
 type Measure = readonly [key: MeasureKey, value: string];
 
-const isZero = (amount: string) => /^-?0\.00$/u.test(amount);
 /** A signed interest adjustment as text: its side in words, never by colour alone (D1077 AC3). */
-function sided(amount: string, { language, t }: Shown) {
-  if (isZero(amount)) return decimalText("0.00", language);
-  const credit = amount.startsWith("-");
-  const shown = decimalText(credit ? amount.slice(1) : amount, language);
-  return t(credit ? "bondPayable.side.credit" : "bondPayable.side.debit", { amount: shown });
+function sided(amount: string, side: BondPayableSide, { language, t }: Shown) {
+  if (side === "none") return decimalText("0.00", language);
+  const shown = decimalText(amount.replace(/^-/u, ""), language);
+  return t(`bondPayable.side.${side}`, { amount: shown });
 }
 
 /** One block of the results: a heading over label and amount pairs. */
@@ -92,10 +92,10 @@ function Schedule({ result, language, t }: Figures) {
 }
 
 /** Which refusal: E = 0 (an ordinary bond), E < 0 (the split fails) or too much share capital. */
-const refusalKey = ({ reason, equityComponent }: BondPayableRefusal) =>
-  reason === "share_capital_exceeds"
+const refusalKey = (result: BondPayableRefusal) =>
+  result.reason === "share_capital_exceeds"
     ? "shareCapitalExceeds"
-    : isZero(equityComponent)
+    : bondPayableClaims(result).equity === "zero"
       ? "noEquity"
       : "splitFails";
 
@@ -121,17 +121,21 @@ const principles = ["Split", "Effective", "Conversion", "Mirror"] as const;
 export function BondPayableResult({ result, teaching, ...shown }: Figures & { teaching: boolean }) {
   const { t, language } = shown;
   const amount = (value: string) => decimalText(value, language);
+  const claims = bondPayableClaims(result);
   const split: readonly Measure[] = [
     ["liabilityComponent", amount(result.liabilityComponent)],
     ["equityComponent", amount(result.equityComponent)],
-    ["interestAdjustment", sided(result.interestAdjustment, shown)],
+    ["interestAdjustment", sided(result.interestAdjustment, claims.interestAdjustment, shown)],
     ["couponCash", amount(result.couponCash)],
     ["marketRatePercent", `${result.marketRatePercent} %`],
   ];
   const conversion: readonly Measure[] = [
     ["totalInterestExpense", amount(result.totalInterestExpense)],
     ["carryingAtConversion", amount(result.carryingAtConversion)],
-    ["interestAdjustmentAtConversion", sided(result.interestAdjustmentAtConversion, shown)],
+    [
+      "interestAdjustmentAtConversion",
+      sided(result.interestAdjustmentAtConversion, claims.interestAdjustmentAtConversion, shown),
+    ],
     ["shareCapital", amount(result.shareCapital)],
     ["capitalReserve", amount(result.capitalReserve)],
   ];

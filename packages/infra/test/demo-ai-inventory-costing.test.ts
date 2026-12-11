@@ -48,6 +48,24 @@ describe("demoInventoryCosting", () => {
     for (const trend of ["are falling", "are rising"]) expect(en.text).not.toContain(trend);
   });
 
+  it("names no rank when first in, first out ties another method's cost (AUDIT-03)", () => {
+    // 10 at 10.00, buy 10 at 20.00, issue 5, buy 10 at 10.00, issue 10: FIFO = weighted 200.00.
+    const { zh, en } = answer({
+      ...fa8.inputs,
+      openingQuantity: "10",
+      openingUnitCost: "10.00",
+      movements: [
+        { label: "1", kind: "purchase", quantity: "10", unitCost: "20.00" },
+        { label: "2", kind: "issue", quantity: "5", unitCost: "" },
+        { label: "3", kind: "purchase", quantity: "10", unitCost: "10.00" },
+        { label: "4", kind: "issue", quantity: "10", unitCost: "" },
+      ],
+    });
+    expect(zh.text).toContain("既不是唯一最低也不是唯一最高");
+    expect(zh.text).not.toMatch(/发出成本最低|元最高/u);
+    expect(en.text).toContain("neither the only lowest nor the only highest");
+  });
+
   // Review of #694: the shown average unit cost 0.01 (exact 0.005) times 1,000,000,000 units is
   // 10,000,000.00 against a cost of 5,000,000.00, far more than a few cents.
   it("says a shown unit cost times a quantity can differ by an amount that grows with it", () => {

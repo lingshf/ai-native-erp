@@ -129,6 +129,33 @@ export function calculateIntangibleAsset(input: IntangibleAssetInput): Intangibl
   return intangibleAssetShown(intangibleAssetBasis(input));
 }
 
+export interface IntangibleAssetClaims {
+  readonly assetRecognised: boolean;
+  readonly tested: boolean;
+  readonly impaired: boolean;
+}
+
+/**
+ * AUDIT-03 (D1145): whether FA-22 may say an asset is formed and that it is impaired, in cents.
+ * The page, the ✦ answer and the scope's claims instruction all read them:
+ * - `assetRecognised` (`capitalised` is not 0) → `intangible.asset` or `intangible.noAsset` and
+ *   the schedule, the ✦ asset sentence and year 1's amortisation clause;
+ * - `tested` (the test is ticked) → the impairment section and the ✦ impairment sentence at all;
+ *   untested, nothing is said about impairment;
+ * - `impaired` (a test with a `loss` that is not 0) → `intangible.loss` or `intangible.noLoss`,
+ *   and the ✦ impairment sentence.
+ */
+export function intangibleAssetClaims(
+  result: Pick<IntangibleAssetFigures, "capitalised" | "impairment">,
+): IntangibleAssetClaims {
+  const { capitalised, impairment } = result;
+  return {
+    assetRecognised: hundredths(capitalised) !== 0n,
+    tested: impairment !== null,
+    impaired: impairment !== null && hundredths(impairment.loss) !== 0n,
+  };
+}
+
 export {
   type IntangibleAssetBasis,
   type IntangibleAssetFigures,

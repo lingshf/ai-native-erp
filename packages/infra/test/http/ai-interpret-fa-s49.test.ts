@@ -44,11 +44,15 @@ const body = (inputs: object = fa12.inputs, overrides: object = {}, scope: objec
 });
 const withField = (change: object) => body({ ...fa12.inputs, ...change });
 
+/** The claims the sample allows (D1145): no loss left unrecognised. */
+const sampleClaims =
+  "Claims allowed for this result: No loss is left unrecognised; do not mention a memorandum amount.";
+
 /** §2.1 `equityMethod` row: the inputs and FA-12's hand-calculated result, nothing else. */
 const expected = (prompt: string): AiCall => ({
   mode: "interpret",
   prompt,
-  instruction: interpretInstruction(true, "equityMethod"),
+  instruction: `${interpretInstruction(true, "equityMethod")} ${sampleClaims}`,
   context: {
     scope: "equityMethod",
     teaching: true,

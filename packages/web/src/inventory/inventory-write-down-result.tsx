@@ -2,6 +2,7 @@ import {
   type InventoryWriteDownAdjustment,
   type InventoryWriteDownFigures,
   type InventoryWriteDownItemShown,
+  inventoryWriteDownClaims,
   inventoryWriteDownJournal,
 } from "@erp/core/contracts/inventory-write-down";
 import { decimalText } from "../management/page-text.ts";
@@ -141,7 +142,7 @@ function JournalPreview({ result, language, t }: Shown) {
       aria-labelledby="write-down-journal"
     >
       <h4 id="write-down-journal">{t("writeDown.journal")}</h4>
-      {lines.length === 0 && <p>{t("writeDown.journalNone")}</p>}
+      {inventoryWriteDownClaims(result).noItemAdjusted && <p>{t("writeDown.journalNone")}</p>}
       {lines.map((line, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: the lines follow the items' order.
         <dl key={index} aria-label={line.label}>

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  hundredths,
   profitAppropriationCents,
   profitAppropriationFigures,
   type ProfitAppropriationFigures,
@@ -124,6 +125,28 @@ export function calculateProfitAppropriation(
 ): ProfitAppropriationResult {
   const issues = profitAppropriationIssues(inputs);
   return issues.length ? { status: "invalid", issues } : profitAppropriationFigures(inputs);
+}
+
+/**
+ * AUDIT-03 (D1145 ③): what FA-10 may say about losses, in cents. The page, the ✦ answer and the
+ * scope's claims instruction all read it:
+ * - `lossRecovered` (the amount made good is not 0) → `appropriation.flag.lossRecovered`, the ✦
+ *   "先弥补以前年度亏损" / "first makes good" clause, and the instruction to say it first;
+ * - `unrecoveredLoss` (`availableToInvestors` below 0) → `appropriation.flag.unrecovered` and the
+ *   ✦ "尚有未弥补的亏损" / "a loss not yet made good" sentence.
+ */
+export interface ProfitAppropriationClaims {
+  readonly lossRecovered: boolean;
+  readonly unrecoveredLoss: boolean;
+}
+
+export function profitAppropriationClaims(
+  result: Pick<ProfitAppropriationFigures, "lossRecovered" | "availableToInvestors">,
+): ProfitAppropriationClaims {
+  return {
+    lossRecovered: hundredths(result.lossRecovered) !== 0n,
+    unrecoveredLoss: hundredths(result.availableToInvestors) < 0n,
+  };
 }
 
 export { profitAppropriationEntryAccounts } from "./profit-appropriation-figures.ts";

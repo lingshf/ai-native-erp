@@ -113,6 +113,56 @@ export function calculateBondPayable(inputs: BondPayableInputs): BondPayableResu
   return exact.status === "ok" ? bondPayableShown(exact) : bondPayableRefused(exact);
 }
 
+/** Which side an interest adjustment's balance is on: positive is a debit (a discount). */
+export type BondPayableSide = "debit" | "credit" | "none";
+export type BondPayableEquity = "positive" | "zero" | "negative";
+/** A refused set's claim: the sign of the equity component alone. */
+export interface BondPayableRefusalClaims {
+  readonly status: "invalid";
+  readonly equity: BondPayableEquity;
+}
+export interface BondPayableSplitClaims {
+  readonly status: "ok";
+  readonly equity: BondPayableEquity;
+  readonly interestAdjustment: BondPayableSide;
+  readonly interestAdjustmentAtConversion: BondPayableSide;
+}
+export type BondPayableClaims = BondPayableSplitClaims | BondPayableRefusalClaims;
+type Split = Pick<
+  BondPayableFigures,
+  "status" | "equityComponent" | "interestAdjustment" | "interestAdjustmentAtConversion"
+>;
+type Refused = Pick<BondPayableRefusal, "status" | "equityComponent">;
+
+const sign = (amount: string) => {
+  const cents = hundredths(amount);
+  return cents > 0n ? 1 : cents < 0n ? -1 : 0;
+};
+const sides = { 1: "debit", 0: "none", [-1]: "credit" } as const;
+const equities = { 1: "positive", 0: "zero", [-1]: "negative" } as const;
+
+/**
+ * AUDIT-03 (D1145): the sides and the sign FA-19 may speak of, in cents. The page, the ✦ answer
+ * and the scope's claims instruction all read them:
+ * - `interestAdjustment` / `interestAdjustmentAtConversion` → `bondPayable.side.debit` / `.credit`
+ *   or a bare 0.00, and the ✦ split and conversion sentences (at conversion the balance is carried
+ *   out on the other side);
+ * - `equity` → `bondPayable.refusal.noEquity` (`zero`) or `.splitFails`, the ✦ refusal sentence and
+ *   the FA-15 mirror principle.
+ */
+export function bondPayableClaims(result: Split): BondPayableSplitClaims;
+export function bondPayableClaims(result: Refused): BondPayableRefusalClaims;
+export function bondPayableClaims(result: Split | Refused): BondPayableClaims {
+  const equity = equities[sign(result.equityComponent)];
+  if (result.status === "invalid") return { status: "invalid", equity };
+  return {
+    status: "ok",
+    equity,
+    interestAdjustment: sides[sign(result.interestAdjustment)],
+    interestAdjustmentAtConversion: sides[sign(result.interestAdjustmentAtConversion)],
+  };
+}
+
 export {
   type BondPayableRefusalReason,
   bondPayableExact,

@@ -22,6 +22,16 @@ describe("demoInventoryWriteDown", () => {
     expect(zh.text).toContain("本期转回 5000.00 元");
     expect(en.text).toContain("5000.00 is a reversal");
     expect(answer(fa9Contrasts.noAdjustment.inputs).zh.text).toContain("本期无需调整");
+    expect(answer(fa9Contrasts.noAdjustment.inputs).en.text).toContain("nothing is adjusted");
+  });
+
+  it("calls a zero net total an offset, not nothing adjusted, when items still move (AUDIT-03)", () => {
+    const { zh, en } = answer(fa9Contrasts.netOffset.inputs);
+    expect(zh.text).not.toContain("本期无需调整");
+    expect(en.text).not.toContain("nothing is adjusted");
+    expect(zh.text).toContain("各项的计提与转回相互抵消，合计净额为 0，但仍需逐项作分录。");
+    expect(en.text).toContain("each item still needs its entry");
+    expect(answer(fa9.inputs).zh.text).not.toContain("相互抵消");
   });
 
   it("adds the accounting principles only in teaching mode", () => {

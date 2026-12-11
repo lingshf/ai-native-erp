@@ -1,4 +1,5 @@
 import type { InventoryCostingContext } from "@erp/core/application";
+import { inventoryCostingClaims } from "@erp/core/contracts/inventory-costing";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -23,26 +24,23 @@ function costsSentence(language: DemoLanguage, figures: Figures) {
     : `Cost available ${available.cost}; cost of goods sold: ${names.fifo} ${fifo.costOfGoodsSold}, ${names.weightedAverage} ${weightedAverage.costOfGoodsSold}, ${names.movingAverage} ${movingAverage.costOfGoodsSold}. Each method only splits that cost between cost of goods sold and ending inventory (unrounded). `;
 }
 
-/** A shown amount ("39350.00") in whole cents, so large amounts compare exactly. */
-const cents = (amount: string) => BigInt(amount.replace(".", ""));
-
 /**
  * Where first in, first out ranks among the three methods, read from the result alone. The rank
  * also depends on the opening stock's cost and when each issue happens, so no price trend is
  * inferred from it (review of #694).
  */
-function rankSentence(language: DemoLanguage, { fifo, weightedAverage, movingAverage }: Figures) {
-  const fifoCost = cents(fifo.costOfGoodsSold);
-  const others = [weightedAverage, movingAverage].map((m) => cents(m.costOfGoodsSold));
+function rankSentence(language: DemoLanguage, figures: Figures) {
+  const { fifo } = figures;
+  const { fifoPosition } = inventoryCostingClaims(figures);
   const caveat =
     language === "zh"
       ? "这个顺序只由本组结果得出，不能据此判断采购单价在涨还是在跌：它还取决于期初存货的单价和每次发出的时点。"
       : "The order comes from this result, not a price trend: opening unit cost and issue timing also matter. ";
-  if (others.every((cost) => fifoCost < cost))
+  if (fifoPosition === "uniqueLowest")
     return language === "zh"
       ? `本组结果中先进先出的发出成本最低，期末存货 ${fifo.endingInventory} 元与毛利 ${fifo.grossProfit} 元最高。${caveat}`
       : `Here first in, first out has the lowest cost of goods sold and the highest ending inventory (${fifo.endingInventory}) and gross profit (${fifo.grossProfit}). ${caveat}`;
-  if (others.every((cost) => fifoCost > cost))
+  if (fifoPosition === "uniqueHighest")
     return language === "zh"
       ? `本组结果中先进先出的发出成本 ${fifo.costOfGoodsSold} 元最高、毛利 ${fifo.grossProfit} 元最低，与先进先出最低时的顺序反转。${caveat}`
       : `Here first in, first out has the highest cost of goods sold (${fifo.costOfGoodsSold}) and the lowest gross profit (${fifo.grossProfit}): the order reverses. ${caveat}`;

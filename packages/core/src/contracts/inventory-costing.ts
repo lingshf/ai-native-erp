@@ -191,6 +191,49 @@ export function calculateInventoryCosting(inputs: InventoryCostingInputs): Inven
   return issues.length ? { status: "invalid", issues } : inventoryCostingFigures(inputs);
 }
 
+export const inventoryCostingMethods = ["fifo", "weightedAverage", "movingAverage"] as const;
+export type InventoryCostingMethod = (typeof inventoryCostingMethods)[number];
+export type InventoryCostingRank = "lowest" | "highest";
+
+/**
+ * AUDIT-03 (D1145): what FA-8 may say about the order of the three costs of goods sold, compared
+ * exactly in cents. The page and the ✦ answer both read it:
+ * - `pageRanks` → `costing.lowest` / `costing.highest` beside each method; ties are all marked,
+ *   nothing is marked when the three are equal;
+ * - `fifoPosition` → the ✦ `rankSentence`: first in, first out is the only lowest, the only
+ *   highest, or neither.
+ * Neither field follows from the other: when first in, first out ties the weighted average for
+ * the lowest, the page marks both lowest while the ✦ answer says neither.
+ */
+export interface InventoryCostingClaims {
+  readonly pageRanks: Partial<Record<InventoryCostingMethod, InventoryCostingRank>>;
+  readonly fifoPosition: "uniqueLowest" | "uniqueHighest" | "neither";
+}
+
+const cents = (amount: string) => BigInt(amount.replace(".", ""));
+
+export function inventoryCostingClaims(
+  result: Pick<InventoryCostingFigures, InventoryCostingMethod>,
+): InventoryCostingClaims {
+  const costs = inventoryCostingMethods.map((method) => cents(result[method].costOfGoodsSold));
+  const fifo = cents(result.fifo.costOfGoodsSold);
+  const others = costs.slice(1);
+  // Bigints have no Math.min; the sign of the difference orders them.
+  const [low, , high] = [...costs].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const pageRanks: Partial<Record<InventoryCostingMethod, InventoryCostingRank>> = {};
+  if (low !== high)
+    for (const [at, method] of inventoryCostingMethods.entries()) {
+      if (costs[at] === low) pageRanks[method] = "lowest";
+      if (costs[at] === high) pageRanks[method] = "highest";
+    }
+  const fifoPosition = others.every((cost) => fifo < cost)
+    ? "uniqueLowest"
+    : others.every((cost) => fifo > cost)
+      ? "uniqueHighest"
+      : "neither";
+  return { pageRanks, fifoPosition };
+}
+
 export type {
   InventoryCostingFigures,
   InventoryFifoIssue,

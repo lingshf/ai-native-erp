@@ -1,5 +1,7 @@
 import {
   calculateProfitAppropriation,
+  type ProfitAppropriationClaims,
+  profitAppropriationClaims,
   profitAppropriationInputSchema,
   type ProfitAppropriationInputs,
   type ProfitAppropriationResult,
@@ -58,21 +60,33 @@ export function profitAppropriationRefusal(context: AiInterpretContext) {
 }
 
 /**
- * What the model is told about this scope; ai-interpret.ts adds the shared rules. It states only
- * what the calculation shows (D994): no tax, legal or dividend advice beyond these figures.
+ * What the model is told about this scope whatever the numbers; ai-interpret.ts adds the shared
+ * rules, and `profitAppropriationClaimsInstruction` the losses this result shows (D1145 ③). It
+ * states only what the calculation shows (D994): no tax, legal or dividend advice beyond these
+ * figures.
  */
 export const profitAppropriationInstructions = [
   "Interpret the profit appropriation in `context.result` for a financial accountant, in plain",
-  "text only. Follow the order: the `lossRecovered` makes good a loss brought forward, the rest of",
-  "the net profit is the `appropriationBase`; the `statutoryReserve` is drawn first, then the",
-  "`discretionaryReserve`; quote both, the `availableToInvestors`, the `dividends` and the",
-  "`endingRetained`. If `statutoryCapped` is true, say the statutory reserve has reached its cap",
-  "(`statutoryRoom`). If `discretionaryLimited` is true, say the discretionary reserve is limited",
-  "to what the statutory reserve left of the base. A negative `availableToInvestors` is a loss not",
-  "yet made good, never an excess appropriation. The rates are the user's inputs; the 10% and 50%",
-  "of Chinese company law are only a default reference and US GAAP has no statutory reserve.",
-  "Draw no conclusion the figures do not show. Amounts are decimal strings.",
+  "text only. Follow the order: the `appropriationBase`; the `statutoryReserve` is drawn first,",
+  "then the `discretionaryReserve`; quote both, the `availableToInvestors`, the `dividends` and",
+  "the `endingRetained`. If `statutoryCapped` is true, say the statutory reserve has reached its",
+  "cap (`statutoryRoom`). If `discretionaryLimited` is true, say the discretionary reserve is",
+  "limited to what the statutory reserve left of the base. Say only the claims listed at the end",
+  "of this instruction about losses made good or not yet made good. The rates are the user's",
+  "inputs; the 10% and 50% of Chinese company law are only a default reference and US GAAP has",
+  "no statutory reserve. Draw no conclusion the figures do not show. Amounts are decimal strings.",
 ].join(" ");
+
+/** The loss claims this result allows, each from one field of `profitAppropriationClaims`. */
+export function profitAppropriationClaimsInstruction(claims: ProfitAppropriationClaims): string {
+  const recovered = claims.lossRecovered
+    ? "First say that `lossRecovered` makes good a loss brought forward and the rest of the net profit is the `appropriationBase`."
+    : "No loss brought forward is made good this year: do not say one is; start from the `appropriationBase`.";
+  const unrecovered = claims.unrecoveredLoss
+    ? " The negative `availableToInvestors` is a loss not yet made good, never an excess appropriation."
+    : "";
+  return `Claims allowed for this result: ${recovered}${unrecovered}`;
+}
 
 /** FAMA-25 (D994): the registry entry; eight fixed fields, no rows; dividends too high refused. */
 export const profitAppropriationScope = {
@@ -81,4 +95,8 @@ export const profitAppropriationScope = {
   rows: () => 1,
   maxRows: 1,
   refusal: profitAppropriationRefusal,
+  claims: (context: AiInterpretContext) =>
+    context.scope === "profitAppropriation" && context.result.status === "value"
+      ? profitAppropriationClaimsInstruction(profitAppropriationClaims(context.result))
+      : "",
 };

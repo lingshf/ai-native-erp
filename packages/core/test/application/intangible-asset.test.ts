@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateIntangibleAsset,
   type IntangibleAssetInput,
+  intangibleAssetClaims,
 } from "@erp/core/contracts/intangible-asset";
 import { intangibleAssetInputSchema } from "@erp/core/contracts/intangible-asset-schema";
 import {
@@ -14,6 +15,7 @@ import {
   fa22IntangibleAsset as fa22,
   fa22Largest,
 } from "@erp/core/textbook";
+import { intangibleAssetClaimsInstruction } from "../../src/application/ai-interpret-scopes/intangible-asset.ts";
 
 const issuesOf = (input: IntangibleAssetInput) => {
   const result = calculateIntangibleAsset(input);
@@ -156,5 +158,46 @@ describe("FA-22 identity", () => {
       expect(years.reduce((a, y) => a + y.months, 0)).toBe(12 * lifeYears);
       expect(years.at(-1)?.carryingEnd).toBe("0.00");
     }
+  });
+});
+
+describe("FA-22 claims (AUDIT-03, D1145)", () => {
+  const claimsOf = (input: IntangibleAssetInput) => intangibleAssetClaims(figuresOf(input));
+  const untested: IntangibleAssetInput = { ...fa22.inputs, impairment: null };
+
+  it("forms an asset only when something is capitalised", () => {
+    expect(claimsOf(fa22.inputs).assetRecognised).toBe(true);
+    expect(claimsOf(fa22Contrasts.nothingCapitalised.inputs).assetRecognised).toBe(false);
+  });
+
+  it("is impaired only when a test finds a loss that is not 0", () => {
+    expect(claimsOf(fa22.inputs).impaired).toBe(true);
+    // A recoverable amount equal to the carrying amount tests with a loss of 0.
+    expect(claimsOf(fa22Contrasts.recoverableEqual.inputs).impaired).toBe(false);
+    expect(claimsOf(fa22Contrasts.nothingCapitalised.inputs).impaired).toBe(false);
+  });
+
+  it("is tested only when the test is ticked", () => {
+    expect(claimsOf(fa22.inputs).tested).toBe(true);
+    expect(claimsOf(untested).tested).toBe(false);
+  });
+
+  it("says in the instruction whether an asset is formed and how the test came out", () => {
+    const instructionFor = (input: IntangibleAssetInput) =>
+      intangibleAssetClaimsInstruction(claimsOf(input));
+    expect(instructionFor(fa22.inputs)).toContain(
+      "An intangible asset of `capitalised` is formed. It is impaired by `impairment.loss`.",
+    );
+    expect(instructionFor(fa22Contrasts.recoverableEqual.inputs)).toContain(
+      "The impairment test finds no impairment.",
+    );
+    // Untested, with or without an asset: no impairment conclusion either way.
+    expect(instructionFor(untested)).toContain(
+      "An intangible asset of `capitalised` is formed. No impairment test is made: make no claim about impairment.",
+    );
+    const nothing = instructionFor(fa22Contrasts.nothingCapitalised.inputs);
+    expect(nothing).toContain("No intangible asset is formed. No impairment test is made");
+    for (const input of [untested, fa22Contrasts.nothingCapitalised.inputs])
+      expect(instructionFor(input)).not.toContain("not impaired");
   });
 });

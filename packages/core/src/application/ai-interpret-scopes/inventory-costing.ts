@@ -1,8 +1,12 @@
 import {
   calculateInventoryCosting,
   INVENTORY_COSTING_MAX_MOVEMENTS,
+  type InventoryCostingClaims,
+  type InventoryCostingRank,
+  inventoryCostingClaims,
   inventoryCostingInputSchema,
   type InventoryCostingInputs,
+  inventoryCostingMethods,
   type InventoryCostingResult,
 } from "@erp/core/contracts/inventory-costing";
 import type { AiInterpretContext, AiInterpretRequest } from "./index.ts";
@@ -57,18 +61,33 @@ export function inventoryCostingRefusal(context: AiInterpretContext) {
   }));
 }
 
-/** What the model is told about this scope; ai-interpret.ts adds the shared rules. */
+/**
+ * What the model is told about this scope whatever the numbers; ai-interpret.ts adds the shared
+ * rules, and `inventoryCostingClaimsInstruction` the order this result shows (AUDIT-03).
+ */
 export const inventoryCostingInstructions = [
   "Interpret the inventory costing comparison in `context.result` for an accountant, in plain",
   "text only. Quote the `available` cost and, for `fifo`, `weightedAverage` and `movingAverage`,",
-  "the `costOfGoodsSold`, `endingInventory` and `grossProfit`. Say which method gives the lowest",
-  "and the highest cost of goods sold as the result shows. Do not infer from that order whether",
-  "purchase prices rose or fell: it also depends on the opening stock's unit cost and when each",
-  "issue happens. Each unit cost and amount is rounded once from its exact value, so a shown",
-  "unit cost times a quantity can differ from the shown cost by an amount that varies with the",
-  "quantity; separately, cost of goods sold plus ending inventory can miss the available cost",
-  "by 0.01. Amounts are decimal strings.",
+  "the `costOfGoodsSold`, `endingInventory` and `grossProfit`. Call a method's cost of goods sold",
+  "the lowest or the highest only as listed at the end of this instruction. Do not infer from",
+  "that order whether purchase prices rose or fell: it also depends on the opening stock's unit",
+  "cost and when each issue happens. Each unit cost and amount is rounded once from its exact",
+  "value, so a shown unit cost times a quantity can differ from the shown cost by an amount that",
+  "varies with the quantity; separately, cost of goods sold plus ending inventory can miss the",
+  "available cost by 0.01. Amounts are decimal strings.",
 ].join(" ");
+
+const rankedAs = (claims: InventoryCostingClaims, rank: InventoryCostingRank) =>
+  inventoryCostingMethods.filter((method) => claims.pageRanks[method] === rank).join(", ");
+
+/** The order this result allows, from `inventoryCostingClaims(...).pageRanks` and nothing else. */
+export function inventoryCostingClaimsInstruction(claims: InventoryCostingClaims): string {
+  const lowest = rankedAs(claims, "lowest");
+  const order = lowest
+    ? `The lowest cost of goods sold is ${lowest}; the highest is ${rankedAs(claims, "highest")}.`
+    : "The three costs of goods sold are equal; call none of them the lowest or the highest.";
+  return `Claims allowed for this result: ${order}`;
+}
 
 /**
  * FAMA-20 (D958): the registry entry. 21 to 40 movements are `scope_too_large`, checked before the
@@ -81,4 +100,8 @@ export const inventoryCostingScope = {
     context.scope === "inventoryCosting" ? context.inputs.movements.length : 0,
   maxRows: INVENTORY_COSTING_MAX_MOVEMENTS,
   refusal: inventoryCostingRefusal,
+  claims: (context: AiInterpretContext) =>
+    context.scope === "inventoryCosting" && context.result.status !== "invalid"
+      ? inventoryCostingClaimsInstruction(inventoryCostingClaims(context.result))
+      : "",
 };

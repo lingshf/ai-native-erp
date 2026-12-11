@@ -1,4 +1,5 @@
 import type { EquityMethodContext } from "@erp/core/application";
+import { equityMethodClaims } from "@erp/core/contracts/equity-method";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -42,8 +43,9 @@ function carryingSentence(language: DemoLanguage, figures: Figures) {
 }
 
 /** The loss beyond a zero carrying amount, kept in a memorandum; empty when there is none. */
-function excessLossSentence(language: DemoLanguage, { unrecognizedLoss }: Figures) {
-  if (unrecognizedLoss === "0.00") return "";
+function excessLossSentence(language: DemoLanguage, figures: Figures) {
+  if (!equityMethodClaims(figures).lossUnrecognized) return "";
+  const { unrecognizedLoss } = figures;
   return language === "zh"
     ? `亏损以账面价值减记至零为限，超出的 ${unrecognizedLoss} 元不入账，只备查登记。`
     : `The loss is recognised only down to zero; the remaining ${unrecognizedLoss} is memorandum only. `;

@@ -138,6 +138,30 @@ export function calculateInventoryWriteDown(
   return issues.length ? { status: "invalid", issues } : inventoryWriteDownFigures(inputs);
 }
 
+/**
+ * AUDIT-03 (D1145 ②): whether FA-9 may say nothing is adjusted this period, read from the
+ * adjustments' directions. Allowances are provided and reversed item by item, so a zero net
+ * total is not "no adjustment". The page and the ✦ answer both read it:
+ * - `noItemAdjusted` → `writeDown.journalNone`, and the ✦ "本期无需调整" / "nothing is adjusted";
+ * - `netOffset` (the totals are not adjusted but some item is) → the ✦ sentence that provisions
+ *   and reversals offset and each item still needs its entry; the page lists the entries.
+ */
+export interface InventoryWriteDownClaims {
+  readonly noItemAdjusted: boolean;
+  readonly netOffset: boolean;
+}
+
+export function inventoryWriteDownClaims({
+  items,
+  totals,
+}: Pick<InventoryWriteDownFigures, "items" | "totals">): InventoryWriteDownClaims {
+  const noItemAdjusted = items.every((item) => item.adjustment.direction === "none");
+  return {
+    noItemAdjusted,
+    netOffset: !noItemAdjusted && totals.adjustment.direction === "none",
+  };
+}
+
 export { inventoryWriteDownJournal } from "./inventory-write-down-shown.ts";
 export type {
   InventoryWriteDownAdjustment,

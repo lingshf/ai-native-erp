@@ -1,36 +1,20 @@
-import type {
-  InventoryCostingFigures,
-  InventoryMovingIssue,
+import {
+  type InventoryCostingFigures,
+  type InventoryMovingIssue,
+  inventoryCostingClaims,
+  inventoryCostingMethods as methods,
+  type InventoryCostingMethod as Method,
 } from "@erp/core/contracts/inventory-costing";
 import { decimalText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
 import type { InventoryCostingText } from "./inventory-costing-labels.ts";
 
 type Shown = { result: InventoryCostingFigures; language: Language; t: InventoryCostingText };
-const methods = ["fifo", "weightedAverage", "movingAverage"] as const;
-type Method = (typeof methods)[number];
-
-/** A fixed two-decimal amount in cents, compared exactly rather than through Number. */
-const cents = (amount: string) => BigInt(amount.replace(".", ""));
-
-/** "lowest" and "highest" cost of goods sold, in words so it never rests on colour alone. */
-function costRanks(result: InventoryCostingFigures): Partial<Record<Method, "lowest" | "highest">> {
-  const costs = methods.map((method) => cents(result[method].costOfGoodsSold));
-  // Bigints have no Math.min; the sign of the difference orders them.
-  const [low, , high] = [...costs].sort((a, b) => Number(a - b));
-  const ranks: Partial<Record<Method, "lowest" | "highest">> = {};
-  if (low === high) return ranks;
-  for (const [at, method] of methods.entries()) {
-    if (costs[at] === low) ranks[method] = "lowest";
-    if (costs[at] === high) ranks[method] = "highest";
-  }
-  return ranks;
-}
 
 /** Rows are the methods, columns the unit cost and the three figures; the footer is the total. */
 function Comparison({ result, language, t }: Shown) {
   const amount = (value: string) => decimalText(value, language);
-  const ranks = costRanks(result);
+  const ranks = inventoryCostingClaims(result).pageRanks;
   const unitCost: Record<Method, string> = {
     fifo: t("costing.byLayer"),
     weightedAverage: amount(result.weightedAverage.unitCost),
