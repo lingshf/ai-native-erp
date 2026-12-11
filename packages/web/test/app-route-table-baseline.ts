@@ -434,6 +434,7 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.management", "shell.jointProducts", "/management/joint-products", false],
   // FAMA-47 (D1136): appended after joint-products.
   ["shell.nav.management", "shell.cashBudget", "/management/cash-budget", false],
+  // FAMA-49 (D1142): appended after cash-budget.
   [
     "shell.nav.management",
     "shell.economicOrderQuantity",

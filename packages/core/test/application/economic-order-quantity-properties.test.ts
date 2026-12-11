@@ -9,17 +9,8 @@ import {
   type EconomicOrderQuantityInput,
 } from "@erp/core/application";
 import { describe, expect, it } from "vitest";
+import { seededGenerator, twoPlaces } from "../support/seeded-generator.ts";
 
-/** A seeded linear congruential generator: the same cases on every run. */
-function generator(seed: number) {
-  let state = BigInt(seed);
-  return (bound: bigint) => {
-    state = (state * 6364136223846793005n + 1442695040888963407n) % 2n ** 64n;
-    return (state >> 11n) % bound;
-  };
-}
-
-const decimal = (cents: bigint) => `${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`;
 const cents = (amount: string) => {
   const [whole = "0", fraction = ""] = amount.split(".");
   return BigInt(whole + fraction.padEnd(2, "0"));
@@ -28,7 +19,7 @@ const cents = (amount: string) => {
 /** Sizes spread over every order of magnitude, so some cases fall below one unit and some tie. */
 function randomInput(next: (bound: bigint) => bigint): EconomicOrderQuantityInput {
   const count = (min: bigint) => min + next(10n ** (next(9n) + 1n) - min);
-  const cost = () => decimal(1n + next(10n ** (next(11n) + 1n) - 1n));
+  const cost = () => twoPlaces(1n + next(10n ** (next(11n) + 1n) - 1n));
   const workingDays = 1n + next(366n);
   const custom = next(3n) === 0n ? {} : { customQuantity: String(count(1n)) };
   return {
@@ -78,7 +69,7 @@ function checkCase(input: EconomicOrderQuantityInput) {
 
 describe("MA-20 cheapest quantity, rounding and reorder point", () => {
   it("hold over 500 random inputs", () => {
-    const next = generator(49);
+    const next = seededGenerator(49);
     const inputs = Array.from({ length: 500 }, () => randomInput(next));
     const results = inputs.map(checkCase);
     // Enough cases compare neighbours and carry a custom quantity for the rules to be tested.
