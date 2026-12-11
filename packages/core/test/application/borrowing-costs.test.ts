@@ -3,9 +3,11 @@
 // claim value against its counterexample, decided from unrounded facts. Properties over random
 // input are in borrowing-costs-properties.test.ts.
 import {
+  AiInterpretService,
   type BorrowingCostsInput,
   borrowingCostsInputSchema,
   calculateBorrowingCosts,
+  readInterpretContext,
 } from "@erp/core/application";
 import {
   fa25BorrowingCosts as fa25,
@@ -13,7 +15,21 @@ import {
   fa25FieldErrors as fieldErrors,
   fa25Inputs,
 } from "@erp/core/textbook";
-import { describe, expect, it } from "vitest";
+import { borrowingCostsScope } from "../../src/application/ai-interpret-scopes/borrowing-costs.ts";
+import { describe, expect, it, vi } from "vitest";
+
+// Counts every calculation: the claims are decided once inside each `calculateBorrowingCosts`.
+const claimsCalls = vi.hoisted(() => ({ count: 0 }));
+vi.mock("../../src/contracts/borrowing-costs-claims.ts", async (original) => {
+  const actual = await original<typeof import("../../src/contracts/borrowing-costs-claims.ts")>();
+  return {
+    ...actual,
+    borrowingCostsClaims: (...args: Parameters<typeof actual.borrowingCostsClaims>) => {
+      claimsCalls.count += 1;
+      return actual.borrowingCostsClaims(...args);
+    },
+  };
+});
 
 const issuesOf = (input: BorrowingCostsInput) => {
   const result = calculateBorrowingCosts(input);
@@ -150,5 +166,32 @@ describe("FA-25 claims (S62 rules 23, 27 and 31)", () => {
   it("12′: income on idle funds that rounds to 0.00 is still positive", () => {
     expect(contrasts.smallestIdle.expected.idleIncome).toBe("0.00");
     expect(claimsOf("smallestIdle").idle).toBe("positive");
+  });
+});
+
+describe("FA-25 interpret calculates once (D1149)", () => {
+  const request = {
+    company: "AI",
+    month: "2026-01",
+    scope: { kind: "borrowingCosts", input: fa25.inputs },
+    teaching: false,
+    language: "zh",
+  } as const;
+
+  it("accepts only validates, with no calculation, and still rejects field issues", () => {
+    claimsCalls.count = 0;
+    expect(borrowingCostsScope.accepts(request as never)).toBe(true);
+    const invalid = { ...request, scope: { ...request.scope, input: fieldErrors.idleRate } };
+    expect(borrowingCostsScope.accepts(invalid as never)).toBe(false);
+    expect(claimsCalls.count).toBe(0);
+  });
+
+  it("a valid request is calculated exactly once on its way to the model", async () => {
+    const port = { complete: async () => "answer" };
+    const reads = { context: () => readInterpretContext(undefined as never, request as never) };
+    claimsCalls.count = 0;
+    const answer = await new AiInterpretService(reads, port as never).interpret(request as never);
+    expect(answer).toEqual({ status: "answer", text: "answer" });
+    expect(claimsCalls.count).toBe(1);
   });
 });

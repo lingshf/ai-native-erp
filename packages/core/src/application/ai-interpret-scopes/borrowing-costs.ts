@@ -3,6 +3,7 @@ import {
   type BorrowingCostsInput,
   borrowingCostsClaimText,
   borrowingCostsContextResult,
+  borrowingCostsFieldIssues,
   borrowingCostsInputSchema,
   calculateBorrowingCosts,
 } from "../borrowing-costs.ts";
@@ -21,33 +22,34 @@ export interface BorrowingCostsContext {
   readonly result: BorrowingCostsContextResult;
 }
 
-/** The input and its figures when the shape and every field pass, or undefined. */
-function borrowingCostsOf({ scope }: AiInterpretRequest) {
+/** The input when the shape passes the strict schema, or undefined; nothing is calculated. */
+function borrowingCostsInputOf({ scope }: AiInterpretRequest) {
   if (scope.kind !== "borrowingCosts") return undefined;
   const parsed = borrowingCostsInputSchema.safeParse(scope.input);
-  if (!parsed.success) return undefined;
-  const calculated = calculateBorrowingCosts(parsed.data);
-  return calculated.status === "calculated" ? { input: parsed.data, calculated } : undefined;
+  return parsed.success ? parsed.data : undefined;
 }
 
-/** Exactly the inputs, 0–3 general rows and 1–5 expenditures, every field valid. */
+/** Exactly the inputs, 0–3 general rows and 1–5 expenditures, every field valid; only validates. */
 export function acceptsBorrowingCosts(request: AiInterpretRequest): boolean {
-  return borrowingCostsOf(request) !== undefined;
+  const input = borrowingCostsInputOf(request);
+  return input !== undefined && borrowingCostsFieldIssues(input).length === 0;
 }
 
-/** Nothing is read: the context is the request's own numbers and their calculation. */
+/** Nothing is read: the context is the request's own numbers, calculated here once (D1149). */
 export async function readBorrowingCostsContext(
   _repo: unknown,
   request: AiInterpretRequest,
 ): Promise<BorrowingCostsContext> {
-  const found = borrowingCostsOf(request);
-  if (!found) throw new TypeError("borrowingCosts scope expected");
+  const input = borrowingCostsInputOf(request);
+  const calculated = input ? calculateBorrowingCosts(input) : undefined;
+  if (!input || calculated?.status !== "calculated")
+    throw new TypeError("borrowingCosts scope expected");
   return {
     scope: "borrowingCosts",
     teaching: request.teaching,
     language: request.language,
-    input: found.input,
-    result: borrowingCostsContextResult(found.calculated),
+    input,
+    result: borrowingCostsContextResult(calculated),
   };
 }
 

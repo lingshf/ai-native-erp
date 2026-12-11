@@ -12,6 +12,7 @@ export {
   type BorrowingCostsResult,
   borrowingCostsClaimText,
   borrowingCostsClaimValues,
+  borrowingCostsFieldIssues,
   calculateBorrowingCosts,
 } from "@erp/core/contracts/borrowing-costs";
 export { borrowingCostsInputSchema } from "@erp/core/contracts/borrowing-costs-schema";
