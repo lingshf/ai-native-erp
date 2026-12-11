@@ -150,10 +150,10 @@ test("FAMA-09: every catalogue sample is listed (calculator samples from FAMA-11
       assert.notEqual(generated.hash, before.hash);
       assert.notEqual(generated.commits, before.commits);
       assert.equal(await samples(page).getByRole("row").count(), 1 + textbookCatalogue.length);
-      const last = samples(page).getByRole("row").last();
-      await visible(last.getByRole("rowheader", { name: /^MA-18 ·/u }));
+      const ma18 = sampleRow(page, "MA-18");
+      await visible(ma18);
       const href =
-        (await last.getByRole("link", { name: "打开 MA-18" }).getAttribute("href")) ?? "";
+        (await ma18.getByRole("link", { name: "打开 MA-18" }).getAttribute("href")) ?? "";
       assert.equal(
         href.replace(/^(#\/[^?]+\?)company=TB\d{2}&/u, "$1"),
         "#/management/joint-products?sample=MA-18",
