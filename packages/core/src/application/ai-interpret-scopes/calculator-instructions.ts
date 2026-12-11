@@ -25,6 +25,7 @@ import { revenueRecognitionInstructions } from "./revenue-recognition.ts";
 import { supportAllocationInstructions } from "./support-allocation.ts";
 import { intangibleAssetInstructions } from "./intangible-asset.ts";
 import { jointProductsInstructions } from "./joint-products.ts";
+import { earningsPerShareInstructions } from "./earnings-per-share.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
 // the shared rules so ai-interpret.ts takes them in with one line and stays within 250 lines. Later
@@ -61,5 +62,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     supportAllocation: joined(supportAllocationInstructions),
     intangibleAsset: joined(intangibleAssetInstructions),
     jointProducts: joined(jointProductsInstructions),
+    earningsPerShare: joined(earningsPerShareInstructions),
   };
 }

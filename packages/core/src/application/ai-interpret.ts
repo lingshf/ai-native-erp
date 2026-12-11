@@ -36,10 +36,12 @@ export class AiInterpretService {
     const scope = checkedInterpretRequest(input);
     if (signal?.aborted) throw new AiFailure("cancelled");
     const context = await this.reads.context(input);
+    const fixed = interpretInstruction(input.teaching, input.scope.kind);
+    const claims = scope.claims?.(context);
     const payload = {
       mode: "interpret" as const,
       prompt: input.question?.trim() ?? "",
-      instruction: interpretInstruction(input.teaching, input.scope.kind),
+      instruction: claims ? `${fixed} ${claims}` : fixed,
       context,
     };
     if (
