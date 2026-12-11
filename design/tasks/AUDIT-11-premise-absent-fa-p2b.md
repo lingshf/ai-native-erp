@@ -3,7 +3,10 @@
 - 来源：[AUDIT-04 清单](AUDIT-04-inventory.md)（#901）第六节拆分建议 P2-乙，共 7 行：FA12-3、FA13-2、FA13-7、FA16-2、FA17-1、FA18-4、FA23-2。设计决定 D1160（PO 提议，TL 批准申领）。Backlog 位置见 [S62 · S63 候选 Backlog](S62.md#s63-候选-backlogaudit-04-拆分d1151)（D1151）。
 - 基线：main `eaf5b4d`（AUDIT-05 #905、AUDIT-06 #907 已合并；AUDIT-10 任务书 #910 已合并）。前缀 `web/`、`core/`、`infra/` 分别指 `packages/web/src/`、`packages/core/src/`、`packages/infra/src/`。开工时若行号已变，以新 main 上的位置为准，并在 PR 正文写明（规则 18）。
 - 规则：S60 规则 23（论断只在一处判定）、规则 27；S61 规则 29–31（D1147）。分类口径沿用 D1150：P2 指一句话在每个状态下都为真，但至少一个状态下没有讲出该状态的教学区别（清单 `AUDIT-04-inventory.md:30`）。
-- **开工顺序（D1151 ②）**：FA-13 在 AUDIT-05 之后、FA-17/FA-18 在 AUDIT-06 之后，均已满足。**FA-23 在 AUDIT-07 实现合并之后**：AUDIT-07 的 FA23-1（D1157）改同一批 EPS 文件（claims 增 `noEffect`、钩子与演示的反稀释句、页面结论键）。截至基线，AUDIT-07 实现 PR 尚未开。可选做法二选一，由 TL 定：① 整个任务等 AUDIT-07 合并后开工；② 先做 FA-12/13/16/17/18 六行合并，FA23-2 留作同一任务书下的第二个 PR，在 AUDIT-07 合并后开工。两种做法下验收标准都按行适用，不重分范围。
+- **开工顺序（D1151 ②）**：FA-13 在 AUDIT-05 之后、FA-17/FA-18 在 AUDIT-06 之后，均已满足。**FA-23 在 AUDIT-07 实现合并之后**：AUDIT-07 的 FA23-1（D1157）改同一批 EPS 文件（claims 增 `noEffect`、钩子与演示的反稀释句、页面结论键）。截至基线，AUDIT-07 实现 PR 尚未开。TL 已定为**分两个 PR**，同属本任务书与 D1160：
+  - **PR1**：FA12-3、FA13-2（只记证据）、FA13-7、FA16-2、FA17-1、FA18-4 六行。开发名额空出即可开工。不得改动第四节 EPS 四个文件和 `EarningsPerShare` 路由。
+  - **PR2**：只做 FA23-2。须等 AUDIT-07 实现合并进 main，并从合并后的 main 拉分支后才能开工；行号以那时的 main 为准。不得改动 PR1 的文件。
+  - 验收标准按行适用：每个 PR 只对其包含的行和路由举证（AC 中的 S1–S5 同理，只计本 PR 涉及的条目）。PR2 的基线取 PR1 与 AUDIT-07 都合并后的 main。
 - 与 AUDIT-08（D1158）、AUDIT-09（D1155）、AUDIT-10（D1159）没有共用的业务文件。AUDIT-05（D1152）、AUDIT-06（D1154）已在 FA-13、FA-17、FA-18 的同一批文件中改过句子，本任务在其结果上增改，不回退任何既有分支。
 
 ## 来由
@@ -89,7 +92,7 @@ PR 正文按编号逐行回应：原样贴出带 revision 与 pathspec 的完整
   - `core/application/ai-interpret-scopes/{equity-method,consolidation-elimination,fvoci-debt,fair-value-investment,earnings-per-share}.ts`；
   - `infra/demo-ai-{equity-method,consolidation-elimination,fair-value-investment,expected-credit-loss,earnings-per-share}.ts`；
   - `web/src/earnings/earnings-per-share-result.tsx`（只改 `DilutionNote` 的判定来源与注释）；对应测试。
-- **顺序依赖**：EPS 四个文件与 AUDIT-07 专属域重叠，FA23-2 只能在 AUDIT-07 实现合并后开工（见文首）。
+- **顺序依赖**：EPS 四个文件与 AUDIT-07 专属域重叠，FA23-2 只能在 AUDIT-07 实现合并后开工，单独成 PR2（见文首）。
 - **共用**：`scripts/test-shard-weights.json`（只追加）。
 - **不改**：
   - FA-12、FA-13、FA-16、FA-17、FA-18 的页面；FA-23 页面的标签文件与可见文案；各页“会计原理”面板与 `principles` 段；
@@ -133,4 +136,4 @@ PR 正文按编号逐行回应：原样贴出带 revision 与 pathspec 的完整
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1160 | AUDIT-11（P2-乙，7 行）的修正口径：<br>① 只在被点名的状态下加分支，原句保留；新判定 `hasDividendShare`、`consolidationWhollyOwned`、`transactionCostsIncurred`、`expectedLossUnchanged`、`noPotentialOrdinaryShares` 按分或整数精确判定，位置与名称固定，不新增子路径、钩子或 schema 字段；<br>② FA12-3 以投资方的股利**份额**判定，不说被投资单位未宣告；FA13-7 以持股比例判定全资，不以少数股东金额为 0 判定，非全资的两句原文移入钩子；FA16-2、FA17-1 出站固定句改为条件句；FA18-4 的“不变”按分比较，不比较拼写；FA23-2 以“没有任何潜在普通股”替代“无稀释项”，页面改读 claims、文案不变；<br>③ FA13-2 已由 D1152 闭合，只记录证据，不改代码；<br>④ FA-23 在 AUDIT-07 实现合并后开工，可拆为第二个 PR；<br>⑤ 只有 `EquityMethod`、`EarningsPerShare` 两个路由各 ≤ +64 B，其余 ±0 | 设计 | [AUDIT-04 清单](AUDIT-04-inventory.md) P2-乙；D1150、D1151、D1152、D1154、D1157；S60 规则 23；S61 规则 29–31 |
+| D1160 | AUDIT-11（P2-乙，7 行）的修正口径：<br>① 只在被点名的状态下加分支，原句保留；新判定 `hasDividendShare`、`consolidationWhollyOwned`、`transactionCostsIncurred`、`expectedLossUnchanged`、`noPotentialOrdinaryShares` 按分或整数精确判定，位置与名称固定，不新增子路径、钩子或 schema 字段；<br>② FA12-3 以投资方的股利**份额**判定，不说被投资单位未宣告；FA13-7 以持股比例判定全资，不以少数股东金额为 0 判定，非全资的两句原文移入钩子；FA16-2、FA17-1 出站固定句改为条件句；FA18-4 的“不变”按分比较，不比较拼写；FA23-2 以“没有任何潜在普通股”替代“无稀释项”，页面改读 claims、文案不变；<br>③ FA13-2 已由 D1152 闭合，只记录证据，不改代码；<br>④ 分两个 PR：PR1 为 FA-12/13/16/17/18 六行，立即可开工；PR2 只做 FA23-2，在 AUDIT-07 实现合并后开工（TL 定）；<br>⑤ 只有 `EquityMethod`、`EarningsPerShare` 两个路由各 ≤ +64 B，其余 ±0 | 设计 | [AUDIT-04 清单](AUDIT-04-inventory.md) P2-乙；D1150、D1151、D1152、D1154、D1157；S60 规则 23；S61 规则 29–31 |
