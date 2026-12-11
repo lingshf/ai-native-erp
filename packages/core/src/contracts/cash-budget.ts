@@ -168,6 +168,49 @@ export function calculateCashBudget(input: CashBudgetInput): CashBudgetResult {
   return cashBudgetShown(cashBudgetBasis(input));
 }
 
+/** The whitelist (D1136 ④): no `status` (UI state) and no `display` (page-only rows). */
+export type CashBudgetContextResult = Pick<
+  CashBudgetFigures,
+  "quarters" | "totals" | "closingReceivables" | "closingPayables" | "outstanding" | "endingCash"
+>;
+
+/**
+ * What may be said about one result; each entry is decided from its numbers alone. AUDIT-02
+ * (D1144): the page reads the same fields as ✦, so neither decides a claim again.
+ * - `allRepaid` → page `cash.noOutstanding`; ✦ "every loan is repaid by year end".
+ * - `noBorrowing` → page `cash.noLoan`; ✦ "nothing needs to be borrowed".
+ */
+export interface CashBudgetClaims {
+  /** Quarters that borrowed, earliest first. */
+  readonly borrowedIn: readonly number[];
+  /** Quarters that repaid any principal. */
+  readonly repaidIn: readonly number[];
+  /** Quarters whose repayment took from two loans or more, earliest loan first. */
+  readonly acrossLoans: readonly number[];
+  /** Nothing was borrowed all year. */
+  readonly noBorrowing: boolean;
+  /** Something was borrowed and nothing is owed at year end. */
+  readonly allRepaid: boolean;
+  /** Some loan is still owed at year end; its interest accrues and is not paid. */
+  readonly owedAtYearEnd: boolean;
+}
+
+/** S60 rule 23: the cash budget's only claim gate. */
+export function cashBudgetClaims(result: CashBudgetContextResult): CashBudgetClaims {
+  const quartersWhere = (test: (q: CashBudgetContextResult["quarters"][number]) => boolean) =>
+    result.quarters.filter(test).map(({ quarter }) => quarter);
+  const borrowedIn = quartersWhere((q) => hundredths(q.borrowed) !== 0n);
+  const owedAtYearEnd = result.outstanding.length > 0;
+  return {
+    borrowedIn,
+    repaidIn: quartersWhere((q) => hundredths(q.repaid) !== 0n),
+    acrossLoans: quartersWhere((q) => q.repayments.length >= 2),
+    noBorrowing: borrowedIn.length === 0,
+    allRepaid: borrowedIn.length > 0 && !owedAtYearEnd,
+    owedAtYearEnd,
+  };
+}
+
 export {
   type CashBudgetBasis,
   type CashBudgetDisplay,

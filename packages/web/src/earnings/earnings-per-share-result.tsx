@@ -1,6 +1,7 @@
-import type {
-  DilutionStepFigures,
-  EarningsPerShareFigures,
+import {
+  type DilutionStepFigures,
+  type EarningsPerShareFigures,
+  earningsPerShareClaims,
 } from "@erp/core/contracts/earnings-per-share";
 import { decimalText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
@@ -88,14 +89,15 @@ function DilutionTable({ result, language, t }: Shown) {
   );
 }
 
-/** Why diluted equals basic, when it does. */
+/**
+ * Why diluted equals basic, when it does. Whether to say so is `earningsPerShareClaims`'s, as for
+ * ✦ (D1144); only "no potential shares" is the page's own (AUDIT-01 C′).
+ */
 function DilutionNote({ result, t }: Omit<Shown, "language">) {
-  const { steps, loss } = result;
-  if (steps.length === 0) return <p className="eps-note">{t("eps.noPotential")}</p>;
-  if (loss && steps.some((step) => step.ranked))
-    return <p className="eps-note">{t("eps.lossNote")}</p>;
-  if (!steps.some((step) => step.included))
-    return <p className="eps-note">{t("eps.noneDilutive")}</p>;
+  if (result.steps.length === 0) return <p className="eps-note">{t("eps.noPotential")}</p>;
+  const { lossAntidilutive, noneDilutive } = earningsPerShareClaims(result);
+  if (lossAntidilutive) return <p className="eps-note">{t("eps.lossNote")}</p>;
+  if (noneDilutive) return <p className="eps-note">{t("eps.noneDilutive")}</p>;
   return null;
 }
 

@@ -1,4 +1,8 @@
-import type { CashBudgetFigures, CashBudgetQuarter } from "@erp/core/contracts/cash-budget";
+import {
+  type CashBudgetFigures,
+  type CashBudgetQuarter,
+  cashBudgetClaims,
+} from "@erp/core/contracts/cash-budget";
 import type { Language } from "../ui/labels.ts";
 import type { CashText } from "./cash-budget-labels.ts";
 import { decimalText } from "./page-text.ts";
@@ -23,10 +27,6 @@ function rowsOf(result: CashBudgetFigures) {
 }
 
 const negative = (value: string) => value.startsWith("-");
-
-/** Nothing owed at year end: "all repaid" only when something was borrowed (D1136's claim gate). */
-const settledNote = (result: CashBudgetFigures) =>
-  Number(result.totals.borrowed) > 0 ? "cash.noOutstanding" : "cash.noLoan";
 
 /** Quarters across, the year last; a negative balance before financing shows red. */
 function QuarterTable({ result, language, t }: Shown) {
@@ -94,6 +94,14 @@ function Repayments({ result, language, t }: Shown) {
   );
 }
 
+/** Nothing owed at year end, decided by `cashBudgetClaims` as for ✦ (D1136's claim gate, D1144). */
+function SettledNote({ result, t }: Omit<Shown, "language">) {
+  const { allRepaid, noBorrowing } = cashBudgetClaims(result);
+  if (allRepaid) return <p className="cash-note">{t("cash.noOutstanding")}</p>;
+  if (noBorrowing) return <p className="cash-note">{t("cash.noLoan")}</p>;
+  return null;
+}
+
 /** Closing balances and each loan still owed; its accrued interest is shown, never paid from cash. */
 function YearEnd({ result, language, t }: Shown) {
   const amount = (value: string) => decimalText(value, language);
@@ -119,7 +127,7 @@ function YearEnd({ result, language, t }: Shown) {
           </tbody>
         </table>
       </div>
-      {result.outstanding.length === 0 && <p className="cash-note">{t(settledNote(result))}</p>}
+      <SettledNote result={result} t={t} />
     </>
   );
 }

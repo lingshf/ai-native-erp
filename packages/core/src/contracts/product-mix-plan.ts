@@ -4,8 +4,11 @@ import type { ProductMixInputs, ProductMixProduct } from "./product-mix.ts";
 // FAMA-24 (D993): MA-12's greedy plan. Money is in cents and hours in hundredths, both whole
 // numbers, so every comparison and sum is exact; only the shown contribution per hour rounds.
 
-/** A well-formed non-negative amount of at most two places as a whole number of hundredths. */
-function hundredths(value: string): bigint {
+/**
+ * A well-formed amount of at most two places as a whole number of hundredths: an input, or a
+ * shown figure, whose sign carries through ("-12.30" is -1230n).
+ */
+export function hundredths(value: string): bigint {
   const [integer = "0", fraction = ""] = value.split(".");
   return BigInt(integer + fraction.padEnd(2, "0"));
 }

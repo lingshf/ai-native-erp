@@ -1,8 +1,10 @@
 import { hundredths, jobCostingFieldIssue } from "./job-costing-field-rule.ts";
 import {
+  type DilutionStepFigures,
   type EarningsPerShareBasis,
   type EarningsPerShareFigures,
   earningsPerShareShown,
+  type PotentialShareId,
 } from "./earnings-per-share-calc.ts";
 
 // FAMA-46 (D1135): FA-23's basic and diluted earnings per share. A subpath export of its own
@@ -209,6 +211,59 @@ export function calculateEarningsPerShare(input: EarningsPerShareInput): Earning
   const issues = earningsPerShareFieldIssues(input);
   if (issues.length) return { status: "fieldIssues", issues };
   return earningsPerShareShown(earningsPerShareBasis(input));
+}
+
+/**
+ * Every claim the interpretation may make, each from the exact figures (D1135 ⑤). AUDIT-02
+ * (D1144): the page reads the same fields as ✦, so neither decides a claim again.
+ * - `lossAntidilutive` → page `eps.lossNote`; ✦ "a loss makes every item antidilutive".
+ * - `noneDilutive` → page `eps.noneDilutive`; ✦ "no item is dilutive".
+ */
+export interface EarningsPerShareClaims {
+  readonly basic: string;
+  readonly weightedShares: string;
+  readonly diluted: string;
+  /** Options whose average price is above the exercise price: they enter the trials. */
+  readonly entering: readonly PotentialShareId[];
+  /** Options whose average price is not above the exercise price: left out of the calculation. */
+  readonly outOfMoney: readonly PotentialShareId[];
+  /** Items kept because EPS strictly fell, with the EPS after each; only these are dilutive. */
+  readonly included: readonly { readonly id: PotentialShareId; readonly epsAfter: string }[];
+  /** Items tried and left out because EPS did not fall. */
+  readonly antidilutive: readonly PotentialShareId[];
+  readonly dilutedBelowBasic: boolean;
+  readonly noneDilutive: boolean;
+  /** A loss with at least one item tried: every item that lessens the loss per share is out. */
+  readonly lossAntidilutive: boolean;
+}
+
+/**
+ * The claims for a calculated result: the page's figures, or the server context's `result`.
+ * Nothing is calculated again and no rounded figure is compared: `ranked`, `included` and `loss`
+ * were each decided on the exact layer. Each kept item strictly lowers EPS, so diluted EPS is
+ * below basic exactly when an item was kept.
+ */
+export function earningsPerShareClaims(
+  result: Omit<EarningsPerShareFigures, "status">,
+): EarningsPerShareClaims {
+  const { steps } = result;
+  const ids = (keep: (step: DilutionStepFigures) => boolean) =>
+    steps.filter(keep).map(({ id }) => id);
+  const included = steps.flatMap(({ id, included, epsAfter }) =>
+    included && epsAfter ? [{ id, epsAfter }] : [],
+  );
+  return {
+    basic: result.basic,
+    weightedShares: result.weightedShares,
+    diluted: result.diluted,
+    entering: ids(({ id, ranked }) => ranked && id.startsWith("O")),
+    outOfMoney: ids(({ ranked }) => !ranked),
+    included,
+    antidilutive: ids(({ ranked, included }) => ranked && !included),
+    dilutedBelowBasic: included.length > 0,
+    noneDilutive: included.length === 0,
+    lossAntidilutive: result.loss && steps.some(({ ranked }) => ranked),
+  };
 }
 
 export {

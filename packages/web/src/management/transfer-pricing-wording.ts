@@ -1,11 +1,12 @@
-import type { ProfitEffect } from "@erp/core/contracts/transfer-pricing";
+import type { ProfitTone } from "@erp/core/contracts/transfer-pricing";
 import type { Language } from "../ui/labels.ts";
 import { decimalText } from "./page-text.ts";
 import type { TransferPricingText } from "./transfer-pricing-labels.ts";
 
-// FAMA-27 (D1017) "可读性": every word follows the exact figures. A change is worded by its
-// `effect`, never by its shown sign; a comparison whose two sides round to the same figure names
-// the unrounded relation and shows no symbol, so no false inequality such as "50.00 > 50.00".
+// FAMA-27 (D1017) "可读性": every word follows the exact figures. A change is worded by its tone
+// from `transferPricingClaims` (D1144), never by its shown sign; a comparison whose two sides
+// round to the same figure names the unrounded relation and shows no symbol, so no false
+// inequality such as "50.00 > 50.00".
 
 /** A shown decimal ("120000.00", "-0.02") grouped for the language. */
 export const money = (value: string, language: Language) => decimalText(value, language);
@@ -24,22 +25,14 @@ function signed(value: string, language: Language) {
   return `${plus}${money(value, language)}`;
 }
 
-type Tone = "gain" | "loss" | "zero" | "slightGain" | "slightLoss";
-/** The wording a change takes: a change shown as 0.00 that is not zero is "slight". */
-function toneOf(value: string, effect: ProfitEffect): Tone {
-  if (effect === "zero") return "zero";
-  if (isZero(value)) return effect === "gain" ? "slightGain" : "slightLoss";
-  return effect;
-}
-
 /** A table cell: the shown change and its word ("+120,000.00, up"; "0.00, slightly up"). */
 export function changeCell(
   t: TransferPricingText,
   language: Language,
   value: string,
-  effect: ProfitEffect,
+  tone: ProfitTone,
 ) {
-  return t(`transfer.change.${toneOf(value, effect)}`, { value: signed(value, language) });
+  return t(`transfer.change.${tone}`, { value: signed(value, language) });
 }
 
 /** A change inside a sentence ("增加 120,000.00", "按未舍入值略减"), without a sign. */
@@ -47,10 +40,10 @@ export function changeWord(
   t: TransferPricingText,
   language: Language,
   value: string,
-  effect: ProfitEffect,
+  tone: ProfitTone,
 ) {
   const size = value.startsWith("-") ? value.slice(1) : value;
-  return t(`transfer.word.${toneOf(value, effect)}`, { value: money(size, language) });
+  return t(`transfer.word.${tone}`, { value: money(size, language) });
 }
 
 export type Bound = "minimum" | "maximum";

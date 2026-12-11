@@ -724,6 +724,8 @@
   "packages/web/test/cash-budget-state.test.tsx": 5000,
   "packages/web/test/cash-budget-races.test.tsx": 7000,
   "packages/web/test/cash-budget-loading.test.tsx": 4000,
+  "packages/core/test/contracts/claims-consistency.test.ts": 300,
+  "packages/web/test/claim-notes.test.tsx": 3000,
   "packages/core/test/application/provisions.test.ts": 300,
   "packages/core/test/application/provisions-claims.test.ts": 300,
   "packages/core/test/application/provisions-properties.test.ts": 600,

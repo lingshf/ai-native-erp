@@ -212,3 +212,20 @@ it("7 in English: the unrounded wording, no symbol", async () => {
     "unrounded, above the highest price 50.00, ✗ refuses",
   ]);
 });
+
+// AUDIT-02 (D1144): the slight tone comes from transferPricingClaims; a sample with no hidden
+// change shows none of its wording, in either language.
+it.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("no slight wording without a hidden change (%s)", async (language, t) => {
+  serve();
+  prefer(language, false, "red");
+  render(<App />);
+  const text =
+    rows(await figures(t))
+      .flat()
+      .join(" ") + conflicts().join(" ");
+  expect(text).not.toContain(t["transfer.word.slightGain"]);
+  expect(text).not.toContain(t["transfer.word.slightLoss"]);
+});

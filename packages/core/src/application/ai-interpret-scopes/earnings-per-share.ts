@@ -123,6 +123,6 @@ export const earningsPerShareScope = {
   refusal: () => undefined,
   claims: (context: AiInterpretContext) =>
     isEarningsPerShare(context)
-      ? earningsPerShareClaimsInstruction(earningsPerShareClaims(context.input))
+      ? earningsPerShareClaimsInstruction(earningsPerShareClaims(context.result))
       : "",
 };

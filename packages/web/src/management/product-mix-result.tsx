@@ -1,4 +1,8 @@
-import type { ProductMixFigures, ProductMixProductShown } from "@erp/core/contracts/product-mix";
+import {
+  type ProductMixFigures,
+  type ProductMixProductShown,
+  productMixClaims,
+} from "@erp/core/contracts/product-mix";
 import type { Language } from "../ui/labels.ts";
 import type { ProductMixKey, ProductMixText } from "./product-mix-labels.ts";
 import { decimalText } from "./page-text.ts";
@@ -183,7 +187,7 @@ function Contrast({ result, language, t }: Shown) {
         {t("productMix.difference")}{" "}
         <strong className="num">{signed(contrast.difference, language)}</strong>
       </p>
-      {contrast.difference.startsWith("-") && (
+      {productMixClaims(result).rankingNotOptimal && (
         <p className="product-mix-warning" role="note">
           <span aria-hidden="true">⚠ </span>
           {t("productMix.notOptimal")}

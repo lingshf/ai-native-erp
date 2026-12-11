@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { specialOrderFigures, type SpecialOrderFigures } from "./special-order-shown.ts";
+import { cents, specialOrderFigures, type SpecialOrderFigures } from "./special-order-shown.ts";
 
 // FAMA-19 (D945): the special order decision of MA-9 by incremental analysis. A subpath export of
 // its own (D814) holding the one input rule and the pure calculation: the page calculates in the
@@ -117,3 +117,26 @@ export function calculateSpecialOrder(inputs: SpecialOrderInputs): SpecialOrderR
 
 export type { SpecialOrderDecision, SpecialOrderFigures } from "./special-order-shown.ts";
 export { specialOrderExact, type Ratio, type SpecialOrderExact } from "./special-order-shown.ts";
+
+/**
+ * AUDIT-02 (D1144): the one place MA-9's conditional claims are decided; the page and ✦ both read
+ * these fields and never compare the figures themselves.
+ * - `withinCapacity` → page `specialOrder.spare` (else `.displaced`); ✦ demo "no opportunity cost"
+ *   (else the displaced sentence).
+ * - `negativeOpportunity` → page `specialOrder.negativeOpportunity`; ✦ scope claim "the displaced
+ *   regular sales were themselves loss-making".
+ */
+export interface SpecialOrderClaims {
+  /** No regular sales are displaced. */
+  readonly withinCapacity: boolean;
+  /** The opportunity cost is below zero: the displaced sales lost money. */
+  readonly negativeOpportunity: boolean;
+}
+
+/** Units are whole and amounts are whole cents, so the shown figures are exact here. */
+export function specialOrderClaims(result: SpecialOrderFigures): SpecialOrderClaims {
+  return {
+    withinCapacity: BigInt(result.displacedUnits) === 0n,
+    negativeOpportunity: cents(result.incremental.opportunityCost) < 0n,
+  };
+}

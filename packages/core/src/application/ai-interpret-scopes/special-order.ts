@@ -1,5 +1,7 @@
 import {
   calculateSpecialOrder,
+  type SpecialOrderClaims,
+  specialOrderClaims,
   specialOrderInputSchema,
   type SpecialOrderInputs,
   type SpecialOrderResult,
@@ -60,10 +62,16 @@ export const specialOrderInstructions = [
   "`opportunityCost` (the contribution margin lost on `displacedUnits` of regular sales beyond",
   "`spareCapacity`) and the `minimumPrice` (rounded to two places, so it is approximate and not",
   "the threshold: against the exact break-even price, a price below it makes a loss, a price",
-  "equal to it breaks even and a price above it makes a profit). A negative opportunity cost",
-  "means the displaced regular sales were themselves loss-making. The fixed cost is the same in",
+  "equal to it breaks even and a price above it makes a profit). The fixed cost is the same in",
   "both profit columns, so it is irrelevant to the decision. Amounts are decimal strings.",
 ].join(" ");
+
+/** AUDIT-02 (D1144): the claim this result allows, from `specialOrderClaims` and nothing else. */
+export function specialOrderClaimsInstruction(claims: SpecialOrderClaims): string {
+  return claims.negativeOpportunity
+    ? "Claim for this result: the opportunity cost is negative, which means the displaced regular sales were themselves loss-making."
+    : "";
+}
 
 /** FAMA-19 (D945): the registry entry; eight fixed fields, no rows, whole-set problems refused. */
 export const specialOrderScope = {
@@ -72,4 +80,8 @@ export const specialOrderScope = {
   rows: () => 1,
   maxRows: 1,
   refusal: specialOrderRefusal,
+  claims: (context: AiInterpretContext) =>
+    context.scope === "specialOrder" && context.result.status === "value"
+      ? specialOrderClaimsInstruction(specialOrderClaims(context.result))
+      : "",
 };

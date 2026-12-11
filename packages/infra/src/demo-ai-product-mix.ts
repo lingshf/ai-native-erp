@@ -1,4 +1,5 @@
 import type { ProductMixContext } from "@erp/core/application";
+import { productMixClaims } from "@erp/core/contracts/product-mix";
 import { demoFitted } from "./demo-ai-list.ts";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
@@ -61,9 +62,9 @@ function extraHourSentence(language: DemoLanguage, figures: Figures) {
 }
 
 /** The contrast ranked by unit contribution and the signed difference ("5000.00", "-2.00"). */
-function contrastSentence(language: DemoLanguage, { byUnitContribution }: Figures) {
-  const { profit, difference } = byUnitContribution;
-  const negative = difference.startsWith("-");
+function contrastSentence(language: DemoLanguage, figures: Figures) {
+  const { profit, difference } = figures.byUnitContribution;
+  const negative = productMixClaims(figures).rankingNotOptimal;
   if (language === "zh")
     return `按单位边际贡献排序的对照利润为 ${profit} 元，差额 ${difference} 元。${negative ? "整数产量下按资源排序不一定最优，剩余产能放不下下一件时，对照方案可能更好。" : ""}`;
   return `Ranked by unit contribution, profit is ${profit}; the difference is ${difference}.${negative ? " With whole units the ranking is not always optimal." : ""}`;

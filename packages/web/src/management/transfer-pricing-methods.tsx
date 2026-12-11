@@ -1,8 +1,10 @@
-import type {
-  TransferMethodFigures,
-  TransferPricingMethod,
+import {
+  type ProfitTone,
+  type TransferMethodFigures,
+  type TransferPricingMethod,
+  type TransferSideTones,
+  transferPricingMethods,
 } from "@erp/core/contracts/transfer-pricing";
-import { transferPricingMethods } from "@erp/core/contracts/transfer-pricing";
 import type { TransferPricingKey, TransferPricingText } from "./transfer-pricing-labels.ts";
 import type { Shown } from "./transfer-pricing-range.tsx";
 import {
@@ -75,11 +77,12 @@ function Outcome({ method, t }: { method: TransferMethodFigures; t: TransferPric
 }
 
 function MethodRow({ name, ...props }: Props & { name: TransferPricingMethod }) {
-  const { result, comparisons, language, t } = props;
+  const { result, claims, comparisons, language, t } = props;
   const method = result[name];
   const versus = comparisons[name];
+  const tones = claims[name];
   const heading = <th scope="row">{t(`transfer.method.${name}`)}</th>;
-  if (!method || !versus)
+  if (!method || !versus || !tones)
     return (
       <tr>
         {heading}
@@ -90,8 +93,8 @@ function MethodRow({ name, ...props }: Props & { name: TransferPricingMethod }) 
     <tr>
       {heading}
       <td className="num">{money(method.price, language)}</td>
-      <td className="num">{changeCell(t, language, method.sellerGain, method.sellerEffect)}</td>
-      <td className="num">{changeCell(t, language, method.buyerGain, method.buyerEffect)}</td>
+      <td className="num">{changeCell(t, language, method.sellerGain, tones.seller)}</td>
+      <td className="num">{changeCell(t, language, method.buyerGain, tones.buyer)}</td>
       <SideCell {...props} side="seller" method={method} versus={versus} />
       <SideCell {...props} side="buyer" method={method} versus={versus} />
       <Outcome method={method} t={t} />
@@ -128,20 +131,17 @@ function MethodsTable(props: Props) {
   );
 }
 
+type Conflict = {
+  name: TransferPricingMethod;
+  method: TransferMethodFigures;
+  tones: TransferSideTones;
+  company: ProfitTone;
+};
+
 /** A conflict: the company would gain, but the side that refuses would lose at this price. */
-function ConflictNote({
-  name,
-  method,
-  result,
-  language,
-  t,
-}: Shown & { name: TransferPricingMethod; method: TransferMethodFigures }) {
+function ConflictNote({ name, method, tones, company, result, language, t }: Shown & Conflict) {
   const side: Side = method.sellerAccepts ? "buyer" : "seller";
-  const [gain, effect] =
-    side === "seller"
-      ? [method.sellerGain, method.sellerEffect]
-      : [method.buyerGain, method.buyerEffect];
-  const { companyGain, companyEffect } = result.range;
+  const gain = side === "seller" ? method.sellerGain : method.buyerGain;
   return (
     <p className="transfer-conflict">
       <strong>
@@ -149,11 +149,11 @@ function ConflictNote({
         {t("transfer.conflict")}
       </strong>
       {t("transfer.conflictText", {
-        company: changeWord(t, language, companyGain, companyEffect),
+        company: changeWord(t, language, result.range.companyGain, company),
         method: t(`transfer.method.${name}`),
         price: money(method.price, language),
         side: t(`transfer.side.${side}`),
-        change: changeWord(t, language, gain, effect),
+        change: changeWord(t, language, gain, tones[side]),
       })}
     </p>
   );
@@ -161,14 +161,22 @@ function ConflictNote({
 
 /** FAMA-27 (D1017): the three prices side by side, then a note under each one in conflict. */
 export function TransferPricingMethods(props: Props) {
-  const { result } = props;
+  const { result, claims } = props;
   return (
     <>
       <MethodsTable {...props} />
       {transferPricingMethods.map((name) => {
         const method = result[name];
-        return method?.goalConflict ? (
-          <ConflictNote key={name} name={name} method={method} {...props} />
+        const tones = claims[name];
+        return method?.goalConflict && tones ? (
+          <ConflictNote
+            key={name}
+            name={name}
+            method={method}
+            tones={tones}
+            company={claims.company}
+            {...props}
+          />
         ) : null;
       })}
     </>

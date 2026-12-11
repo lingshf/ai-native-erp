@@ -11,6 +11,7 @@ import {
   type Ratio,
   type TransferPricingField,
   type TransferPricingInputs,
+  transferPricingClaims,
 } from "@erp/core/contracts/transfer-pricing";
 import { ma14Contrasts, ma14TransferPricing as ma14 } from "@erp/core/textbook";
 
@@ -179,5 +180,35 @@ describe("MA-14 field rules (D900)", () => {
     expect(transferPricingInputSchema.safeParse(sent).success).toBe(false);
     const extra = { ...ma14.inputs, note: "x" };
     expect(transferPricingInputSchema.safeParse(extra).success).toBe(false);
+  });
+});
+
+describe("MA-14 claims (AUDIT-02, D1144)", () => {
+  const claimsOf = (inputs: TransferPricingInputs) => {
+    const result = calculateTransferPricing(inputs);
+    if (result.status === "invalid") throw new Error("the inputs are valid");
+    return transferPricingClaims(result);
+  };
+
+  it("words each change by its exact effect (the sample)", () => {
+    const gains = { seller: "gain", buyer: "gain" };
+    expect(claimsOf(ma14.inputs)).toEqual({
+      company: "gain",
+      market: { seller: "gain", buyer: "zero" },
+      costPlus: { seller: "gain", buyer: "loss" },
+      negotiated: gains,
+    });
+  });
+
+  it("calls a change shown as 0.00 that is not zero slight, either way", () => {
+    expect(claimsOf(ma14Contrasts.hiddenLoss.inputs).costPlus.buyer).toBe("slightLoss");
+    expect(claimsOf(ma14Contrasts.hiddenGain.inputs).costPlus.buyer).toBe("slightGain");
+  });
+
+  it("tones the company zero without idle capacity, and a loss with no negotiated tones without a range", () => {
+    expect(claimsOf(ma14Contrasts.noIdle.inputs).company).toBe("zero");
+    const noRange = claimsOf(ma14Contrasts.noRange.inputs);
+    expect(noRange.company).toBe("loss");
+    expect(noRange.negotiated).toBeNull();
   });
 });

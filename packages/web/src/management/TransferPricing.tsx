@@ -107,7 +107,7 @@ function Workspace({ company, preferences }: { company: string; preferences: Pre
   const { language, teaching } = preferences;
   const t = transferPricingText(language);
   const state = useTransferPricing();
-  const { inputs, result, comparisons } = state;
+  const { inputs, result, comparisons, claims } = state;
   return (
     <>
       <TransferPricingInputs state={state} t={t} language={language} />
@@ -116,12 +116,19 @@ function Workspace({ company, preferences }: { company: string; preferences: Pre
           <h3 id="transfer-results">{t("transfer.results")}</h3>
           <ExplainButton company={company} state={state} preferences={preferences} t={t} />
         </div>
-        {result && (
+        {result && claims && (
           <>
-            <TransferPricingRange inputs={inputs} result={result} language={language} t={t} />
+            <TransferPricingRange
+              inputs={inputs}
+              result={result}
+              claims={claims}
+              language={language}
+              t={t}
+            />
             <TransferPricingMethods
               inputs={inputs}
               result={result}
+              claims={claims}
               comparisons={comparisons}
               language={language}
               t={t}
