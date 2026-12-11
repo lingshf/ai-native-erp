@@ -114,3 +114,4 @@ export * from "./fixed-asset-depreciation.ts";
 export * from "./variable-costing.ts";
 export * from "./revenue-recognition.ts";
 export * from "./support-allocation.ts";
+export * from "./intangible-asset.ts";

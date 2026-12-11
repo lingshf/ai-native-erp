@@ -27,6 +27,7 @@ import { fixedAssetDepreciationInterpretLabels } from "./interpret-labels-fixed-
 import { variableCostingInterpretLabels } from "./interpret-labels-variable-costing.ts";
 import { revenueRecognitionInterpretLabels } from "./interpret-labels-revenue-recognition.ts";
 import { supportAllocationInterpretLabels } from "./interpret-labels-support-allocation.ts";
+import { intangibleAssetInterpretLabels } from "./interpret-labels-intangible-asset.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -62,6 +63,7 @@ export const calculatorInterpretLabels = {
     variableCosting: variableCostingInterpretLabels.zh,
     revenueRecognition: revenueRecognitionInterpretLabels.zh,
     supportAllocation: supportAllocationInterpretLabels.zh,
+    intangibleAsset: intangibleAssetInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -96,6 +98,7 @@ export const calculatorInterpretLabels = {
     variableCosting: variableCostingInterpretLabels.en,
     revenueRecognition: revenueRecognitionInterpretLabels.en,
     supportAllocation: supportAllocationInterpretLabels.en,
+    intangibleAsset: intangibleAssetInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

@@ -234,3 +234,11 @@ export {
 } from "./ma17-support-allocation.ts";
 export { ma17Contrasts, ma17FieldErrors } from "./ma17-support-allocation-contrasts.ts";
 export { ma17Figures } from "./figures-ma17.ts";
+export type * from "./intangible-asset-types.ts";
+export { fa22Inputs, fa22IntangibleAsset } from "./fa22-intangible-asset.ts";
+export {
+  fa22Contrasts,
+  fa22FieldErrors,
+  fa22Largest,
+} from "./fa22-intangible-asset-contrasts.ts";
+export { fa22Figures } from "./figures-fa22.ts";
