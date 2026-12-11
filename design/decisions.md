@@ -1166,3 +1166,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1134 | 表 | FAMA-45 教材样例容量：<br>① 教材目录响应契约的样例上限 40 → 60，注释写明它是响应体大小的防护、到 … | [design/tasks/FAMA-45-textbook-capacity.md:63](tasks/FAMA-45-textbook-capacity.md) |
 | D1135 | 表 | FAMA-46 / FA-23 设计：<br>① 新页面 `/earnings-per-share`、样例 FA-23（… | [design/tasks/FAMA-46-earnings-per-share.md:170](tasks/FAMA-46-earnings-per-share.md) |
 | D1136 | 表 | FAMA-47 / MA-19 设计：<br>① 新页面 `/management/cash-budget`、样例 MA… | [design/tasks/FAMA-47-cash-budget.md:177](tasks/FAMA-47-cash-budget.md) |
+| D1137 | 表 | FAMA-45（#879）规则 18 处理确认，并补任务书模板自查第 28 条：<br>① 确认 #879 的四处处理：… | [design/tasks/S60.md:162](tasks/S60.md) |
