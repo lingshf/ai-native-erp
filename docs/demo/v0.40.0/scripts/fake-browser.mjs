@@ -37,8 +37,9 @@ const OFFSET_ANSWER = "演示解读：合计成本 200000.00 元，合计可变�
 const OLD_NOTHING = "本期无需调整。 so nothing is adjusted. ";
 const WRITE_DOWN_PAGE = "甲 100,000.00 90,000.00 10,000.00 0.00 ▲ 计提 10,000.00 90,000.00 ▲ Provision 10,000.00 乙 100,000.00 100,000.00 0.00 10,000.00 ▼ 转回 10,000.00 100,000.00 ▼ Reversal 10,000.00 分录预览 Journal preview";
 const WRITE_DOWN_TOTALS = "合计 · 本期调整 — 无需调整 Totals · This period's adjustment — No adjustment";
-const NO_BORROW_ANSWER = "演示解读：全年无需借款。年末现金 415000.00 元。 Demo interpretation: Nothing needs to be borrowed this year. Year-end cash is 415000.00. ";
+const NO_BORROW_ANSWER = "演示解读：全年无需借款。年末现金 415000.00 元。 Demo interpretation: Nothing needs to be borrowed this year. Year-end cash is 415000.00. \n\n会计原理：低于最低余额时，季初按借款单位的最小整数倍借款；高于时，季末先还最早的借款。\n\nAccounting principles: above the minimum, the earliest loans are repaid at the end. ";
 const NO_BORROW_PAGE = "借款（季初） 0.00 期末现金 70,000.00 190,000.00 305,000.00 415,000.00 全年没有还款。 年末无未还借款。 Nothing is repaid this year. No loan is owed at year end.";
+const withClaim = (text) => NO_BORROW_ANSWER.replace("\n\n", ` ${text}\n\n`);
 const BORROW_SENTENCE = "第 2 季（-110000.00 元）季初借入 150000.00 元 Q2 (-110000.00) borrows 150000.00 at the start ";
 // v0.39.0 scenes 52-54 and v0.40.0 scenes 64-65: the answer of each page, by the address the scene went to.
 const EVENT_ANSWER = "演示解读：收付款事件，收款 1000.00 CNY。 Demo interpretation: a cash service event, a receipt of 1000.00 CNY.";
@@ -217,7 +218,7 @@ class Loc {
     if (/ai-interpret-answer/u.test(d) && /#\/accounts/u.test(this.page.lastGoto ?? "")) return ACCOUNT_ANSWER;
     if (/ai-interpret-answer/u.test(d) && /#\/dimensions/u.test(this.page.lastGoto ?? "")) return DIMENSION_ANSWER;
     if (/ai-interpret-answer/u.test(d) && /#\/inventory-write-down/u.test(this.page.lastGoto ?? "")) return process.env.ERP_FAKE_OLDNOTHING ? OFFSET_ANSWER + OLD_NOTHING : OFFSET_ANSWER;
-    if (/ai-interpret-answer/u.test(d) && /#\/management\/cash-budget/u.test(this.page.lastGoto ?? "")) return process.env.ERP_FAKE_BORROWANSWER ? NO_BORROW_ANSWER + BORROW_SENTENCE : process.env.ERP_FAKE_ALLREPAID ? `${NO_BORROW_ANSWER}借款已全部还清。 Every loan is repaid by year end.` : NO_BORROW_ANSWER;
+    if (/ai-interpret-answer/u.test(d) && /#\/management\/cash-budget/u.test(this.page.lastGoto ?? "")) return process.env.ERP_FAKE_BORROWANSWER ? withClaim(BORROW_SENTENCE) : process.env.ERP_FAKE_ALLREPAID ? withClaim("借款已全部还清。 Every loan is repaid by year end.") : NO_BORROW_ANSWER;
     if (/css\(main\)$/u.test(d) && /#\/inventory-write-down/u.test(this.page.lastGoto ?? "")) return process.env.ERP_FAKE_JOURNALNONE ? `${WRITE_DOWN_PAGE} 本期无需调整，没有分录。 Nothing changes, so there is no entry.` : WRITE_DOWN_PAGE;
     if (/write-down-totals/u.test(d)) return WRITE_DOWN_TOTALS;
     if (/css\(main\)$/u.test(d) && /#\/management\/cash-budget/u.test(this.page.lastGoto ?? "")) return process.env.ERP_FAKE_ALLREPAIDPAGE ? `${NO_BORROW_PAGE} 年末借款已全部还清。 Every loan is repaid by year end.` : NO_BORROW_PAGE;
