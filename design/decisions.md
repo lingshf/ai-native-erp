@@ -1174,4 +1174,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1142 | 表 | FAMA-49 / MA-20 设计：<br>① 新页面 `/management/economic-order-qua`… | [design/tasks/FAMA-49-economic-order-quantity.md:199](tasks/FAMA-49-economic-order-quantity.md) |
 | D1143 | 表 | AUDIT-01 设计：<br>① 盘点现有 35 个计算器样例页结果区中依赖结果数据的条件文案，PR 正文第一节给出可… | [design/tasks/AUDIT-01-page-claim-copy.md:79](tasks/AUDIT-01-page-claim-copy.md) |
 | D1144 | 表 | AUDIT-02（AUDIT-01 后续 1）设计：<br>① 处理清单中 FA-23、MA-19、MA-9、MA-12… | [design/tasks/AUDIT-02-claims-to-contracts.md:106](tasks/AUDIT-02-claims-to-contracts.md) |
-| D1145 | 表 | AUDIT-03（AUDIT-01 后续 2）设计，以及清单顺带发现的裁定：<br>① 处理清单中 FA-8、FA-9、… | [design/tasks/AUDIT-03-claims-unify-fa.md:131](tasks/AUDIT-03-claims-unify-fa.md) |
+| D1145 | 表 | AUDIT-03（AUDIT-01 后续 2）设计，以及清单顺带发现的裁定：<br>① 处理清单中 FA-8、FA-9、… | [design/tasks/AUDIT-03-claims-unify-fa.md:140](tasks/AUDIT-03-claims-unify-fa.md) |
