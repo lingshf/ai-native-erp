@@ -1,0 +1,5 @@
+preflight root=<tool>
+preflight tsconfig=<tool>\scripts\slot\tsconfig.preflight.json baseline=<tool>\scripts\slot\preflight-baseline.json
+tsc errors=0
+tdz files=286 findings=0
+preflight result exit=0 new-keys=0 reduced-keys=0

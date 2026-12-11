@@ -1,0 +1,95 @@
+== A: pass
+  ok   runner exit 0 (got 0)
+  ok   account receipt written
+  ok   receipt line for demo.sqlite carries the expected size and SHA-256
+  ok   receipt lists the hidden file with its SHA-256
+  ok   receipt lists the file inside the hidden directory with its SHA-256
+  ok   receipt counts exactly the account files (demo.sqlite, seed-ids.json, hidden.txt, .hidden-dir\inner.txt)
+  ok   seed writes reached the stub (36)
+  ok   temporary account removed
+  ok   the helper printed 'cleanup ok'
+  ok   evidence 1: the runner recorded the receipt with 6 lines (header, 4 files, count) and its SHA-256
+  ok   evidence 2: the exact account path no longer exists
+  ok   evidence 3: the port is free after the run
+  ok   cleanup-evidence.txt was left next to the receipt
+  ok   no legacy 'demo-account removed' marker: the proof is the helper's result and exit code
+== B: port owner changes after the 12 seed-trade writes (the runner's non-zero exit comes from the Assert-Owner exception; the helper line shows only that the helper sees the held port, and exit-code propagation is proven by case G)
+  ok   runner exit non-zero (got 1)
+  ok   exit step is 'port owner mismatch before documents seed' and the listener seen in that same check is the holder pid 13724
+  ok   the holder reported it was listening
+  ok   0 write requests logged by the stub after the steal (got 0)
+  ok   0 requests reached the holder (got 0)
+  ok   seed-docs never started
+  ok   account receipt still written on failure
+  ok   negative 2: the helper reports the held port (a port held open after the run) and the runner is non-zero
+  ok   port 5732 free after cleanup
+== F: nobody listens after the 12 seed-trade writes (fail closed, reported as listeners=none)
+  ok   runner exit non-zero (got 1)
+  ok   exit step names an empty port (listeners=none), not a takeover
+  ok   no holder process was involved
+  ok   seed-docs never started
+  ok   receipt written and account removed
+== E: the receipt cannot be written -> the account is kept and the runner fails
+  ok   runner exit non-zero (got 1)
+  ok   failure line names the kept account
+  ok   negative 3: a receipt write failure gives runner exit 1 (got 1)
+  ok   the helper was not given -Demo (it only proved the port free) and the runner names the kept account
+  ok   the temporary account was not deleted
+== G: a file handle (FileAccess.Read + FileShare.Read) keeps the account -> helper exit 3, runner non-zero (negative 1)
+  ok   the handle was really held on demo.sqlite during the run
+  ok   runner exit 3 from the helper (got 3)
+  ok   the helper's result line says the account was kept
+  ok   the receipt was confirmed (the read-share handle does not block hashing)
+  ok   evidence 2 records the kept account as exists=True
+== C: the stub validates the seeds' writes (TEMPLATE 11): positive and negative requests
+  ok   a tax code is accepted
+  ok   a partner is accepted
+  ok   an expense product is accepted
+  ok   a service product is accepted
+  ok   a stock product with the five accounts is accepted
+  ok   a valid order is accepted
+  ok   a valid quote is accepted
+  ok   AR invoice on EXPENSE answers 400 (got 400)
+  ok   a stock product without shrinkage/overage accounts answers 400
+  ok   a quote line on an expense product answers 400
+  ok   a quote for an unknown partner answers 400
+  ok   a quote valid until before its date answers 400
+  ok   an order line with an unknown tax code answers 400
+  ok   an order id with lowercase letters answers 400 (the real API takes company-code ids; the first v0.36.0 window attempt failed on PO-demo35)
+  ok   an order without its id answers 400
+  ok   posting an invoice that was never previewed answers 400
+  ok   a service without a name answers 400
+  ok   a service is accepted
+  ok   an event before any posting rule answers 400 (rules.cash missing)
+  ok   a posting rule with a 3-digit account answers 400
+  ok   the cash posting rule is accepted
+  ok   an event with only the cash rule still answers 400 (rules.offset missing)
+  ok   the offset posting rule is accepted
+  ok   an event on an unknown service answers 404
+  ok   an event without an amount answers 400
+  ok   an event with both rules is previewed with a fingerprint
+  ok   confirming with another fingerprint answers 409
+  ok   confirming without the POST word answers 400
+  ok   confirming a changed amount with the old fingerprint answers 409
+  ok   confirming a changed memo with the old fingerprint answers 409
+  ok   confirming a changed date with the old fingerprint answers 409
+  ok   confirming under another company with the old fingerprint answers 409
+  ok   none of the rejected confirmations posted (no 200 on /events/confirm in the request log)
+  ok   the previewed event is confirmed with its fields in another order (equal object, same fingerprint)
+  ok   exactly one confirmation posted
+  ok   a rate for an unregistered currency answers 400 (currencyUnknown)
+  ok   a currency with scale 9 answers 400
+  ok   a currency is registered (201)
+  ok   a rate with factor 7 answers 400
+  ok   the first rate version is accepted (201)
+  ok   the correction of the same day becomes version 2 with 8 decimals
+  ok   a write route the seeds do not use answers 404
+  ok   the seeds use only allowed product roles (runner exit 0)
+== D: snapshot-loop wrapper keeps the exit code and the receipt
+  ok   wrapper exit 0 (got 0)
+  ok   receipt records exit=0 and the row count: exit=0 rows=5 sha256=b702dabe72d09812a7c06a011a9dc3a4712c5597281fb4dbbf7dbfce7f11712f started=2026-12-11T20:14:51.6489273Z ended=2026-12-11T20:14:56.7096607Z
+  ok   receipt SHA-256 matches the TSV
+== guarded files unchanged
+  ok   the v0.40.0 scripts have the same SHA-256 before and after
+  ok   no erp-demo-* directory in the real TEMP
+REHEARSAL PASSED

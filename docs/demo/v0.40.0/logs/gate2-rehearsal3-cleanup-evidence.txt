@@ -1,0 +1,4 @@
+helper exit=0
+receipt path=<user>\AppData\Local\Temp\demo40r-out3\account-receipt.txt lines=10 sha256=85ab03648e863c0b61d9cfe25422cfe0ce4b0d4e528192257f7a716124808b59
+account path=<user>\AppData\Local\Temp\erp-demo-bd405e40-44c2-43ee-80f5-dec34b0b42d6 exists=False
+port=5731 listening=False
