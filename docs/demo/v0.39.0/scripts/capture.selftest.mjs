@@ -168,6 +168,43 @@ test("a catalogue that needs two pages with 1.8 s loads (no links while loading)
   }
 });
 
+test("a catalogue that falls back to unlisted after it was ready (window 2: FA-22 link gone) is paged again before the sample link is clicked", () => {
+  const { result, dir } = run({ ERP_FAKE_RELAPSE: "1", ERP_FAKE_PAGES: "0:300", ERP_CAPTURE_SCENES: "fa22IntangibleAssets" });
+  try {
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test("a catalogue that falls back between the sample href read and its click is paged again (the click is retried, not auto-waited)", () => {
+  const { result, dir } = run({ ERP_FAKE_RELAPSE_SAMPLE: "1", ERP_FAKE_PAGES: "0:300", ERP_CAPTURE_SCENES: "fa22IntangibleAssets" });
+  try {
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the notice's Load more vanishing between isEnabled and click (company already listed) is not fatal", () => {
+  const { result, dir } = run({ ERP_FAKE_MORE_VANISHES: "1", ERP_FAKE_PAGES: "1:300", ERP_CAPTURE_SCENES: "fa22IntangibleAssets" });
+  try {
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an unrecoverable click error on Load more is reported as it is, not as a catalogue timeout", () => {
+  const { result, dir } = run({ ERP_FAKE_CLICK_BROKEN: "1", ERP_FAKE_PAGES: "1:300", ERP_CAPTURE_SCENES: "fa22IntangibleAssets" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Target page, context or browser has been closed/u);
+    assert.doesNotMatch(result.stderr, /still not on the loaded pages/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("a catalogue that never lists the generated company fails", () => {
   const { result, dir } = run({ ERP_FAKE_PAGES: "99:50", ERP_CAPTURE_CATALOGUE_WAIT_MS: "4000", ERP_CAPTURE_SCENES: "fa21RevenueRecognition" });
   try {

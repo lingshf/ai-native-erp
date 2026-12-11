@@ -278,6 +278,20 @@ async function inPage(combo, tag, scene) {
   }
 }
 
+/** Only a Playwright timeout (the element came and went while the catalogue reloaded) is "not ready yet"; any other error (closed page, bad selector, detached context) is thrown as it is. */
+function recoverable(fallback) {
+  return (error) => {
+    if (error?.name === "TimeoutError") return fallback;
+    throw error;
+  };
+}
+
+/** Click the notice's own "Load more" (never another Load more on the page). The notice may vanish between the check and the click, so both steps use short timeouts and a failure just means "look again". */
+async function loadNextPage(page, combo) {
+  const more = page.getByRole("status").filter({ hasText: L.notLoaded[combo.lang] }).getByRole("button", { name: L.loadMore[combo.lang], exact: true });
+  if (await more.isEnabled({ timeout: 500 }).catch(recoverable(false))) await more.click({ timeout: 1000 }).catch(recoverable());
+}
+
 async function generate(page, combo) {
   await page.goto(`${base}/#/companies`);
   const button = page.getByRole("button", { name: L.generate[combo.lang] });
@@ -294,9 +308,8 @@ async function generate(page, combo) {
   while (true) {
     must(Date.now() < deadline, `${combo.lang} the generated company is still not on the loaded pages`);
     if (await page.getByText(L.notLoaded[combo.lang]).count()) {
-      const more = page.getByRole("button", { name: L.loadMore[combo.lang], exact: true }).last();
-      if (await more.isEnabled().catch(() => false)) await more.click();
-    } else if ((await openLinks.count()) && /[?&]company=/u.test((await openLinks.first().getAttribute("href", { timeout: 500 }).catch(() => null)) ?? "")) {
+      await loadNextPage(page, combo);
+    } else if ((await openLinks.count()) && /[?&]company=/u.test((await openLinks.first().getAttribute("href", { timeout: 500 }).catch(recoverable(null))) ?? "")) {
       break;
     }
     await page.waitForTimeout(100);
@@ -304,16 +317,23 @@ async function generate(page, combo) {
   return table;
 }
 
-/** Click a catalogue "open" link only once its href carries company= (the link renders before the host company loads and would land on DEFAULT). */
+/**
+ * Click a catalogue "open" link only once its href carries company= (the link renders before the host company loads and would land on DEFAULT).
+ * Gate 2 (v0.39.0, window 2): after generate() was ready the company list refetched and the catalogue fell back to "not on the loaded pages" with no links, so the sample link is awaited with the same loop as generate(): while the notice shows, load the next page; click only on the positive signal (this sample's link present with company= in its href).
+ */
 async function openSample(page, combo, id) {
   const link = page.getByRole("link", { name: `${L.open[combo.lang]} ${id}`, exact: true });
-  await link.waitFor();
-  const deadline = Date.now() + WAIT_MS;
-  while (!/[?&]company=/u.test((await link.getAttribute("href")) ?? "")) {
-    must(Date.now() < deadline, `${id} open link never got company= in its href`);
+  const deadline = Date.now() + Number(process.env.ERP_CAPTURE_CATALOGUE_WAIT_MS ?? WAIT_MS * 2);
+  while (true) {
+    must(Date.now() < deadline, `${id} open link never got company= in its href (the catalogue stayed unlisted or loading)`);
+    if (await page.getByText(L.notLoaded[combo.lang]).count()) {
+      await loadNextPage(page, combo);
+    } else if ((await link.count()) && /[?&]company=/u.test((await link.getAttribute("href", { timeout: 500 }).catch(recoverable(null))) ?? "")) {
+      // The click is inside the loop with a short timeout: a relapse between the href read and the click (link gone) is "not ready" again, not a 30 s auto-wait.
+      if (await link.click({ timeout: 1000 }).then(() => true, recoverable(false))) return;
+    }
     await page.waitForTimeout(100);
   }
-  await link.click();
 }
 
 async function catalogue({ page, combo, tag }) {
