@@ -218,6 +218,8 @@ export function calculateEarningsPerShare(input: EarningsPerShareInput): Earning
  * (D1144): the page reads the same fields as ✦, so neither decides a claim again.
  * - `lossAntidilutive` → page `eps.lossNote`; ✦ "a loss makes every item antidilutive".
  * - `noneDilutive` → page `eps.noneDilutive`; ✦ "no item is dilutive".
+ * - `noEffect` → page `eps.conclusion.noEffect` (from each step's `unchanged`); ✦ "leaves EPS
+ *   unchanged". `antidilutive` → page `eps.conclusion.excluded`; ✦ "EPS rises" (D1157).
  */
 export interface EarningsPerShareClaims {
   readonly basic: string;
@@ -229,8 +231,10 @@ export interface EarningsPerShareClaims {
   readonly outOfMoney: readonly PotentialShareId[];
   /** Items kept because EPS strictly fell, with the EPS after each; only these are dilutive. */
   readonly included: readonly { readonly id: PotentialShareId; readonly epsAfter: string }[];
-  /** Items tried and left out because EPS did not fall. */
+  /** Items tried and left out because EPS rose. */
   readonly antidilutive: readonly PotentialShareId[];
+  /** Items tried and left out because EPS stayed exactly the same: not antidilutive (IAS 33.5). */
+  readonly noEffect: readonly PotentialShareId[];
   readonly dilutedBelowBasic: boolean;
   readonly noneDilutive: boolean;
   /** A loss with at least one item tried: every item that lessens the loss per share is out. */
@@ -239,9 +243,9 @@ export interface EarningsPerShareClaims {
 
 /**
  * The claims for a calculated result: the page's figures, or the server context's `result`.
- * Nothing is calculated again and no rounded figure is compared: `ranked`, `included` and `loss`
- * were each decided on the exact layer. Each kept item strictly lowers EPS, so diluted EPS is
- * below basic exactly when an item was kept.
+ * Nothing is calculated again and no rounded figure is compared: `ranked`, `included`,
+ * `unchanged` and `loss` were each decided on the exact layer. Each kept item strictly lowers EPS,
+ * so diluted EPS is below basic exactly when an item was kept.
  */
 export function earningsPerShareClaims(
   result: Omit<EarningsPerShareFigures, "status">,
@@ -259,7 +263,8 @@ export function earningsPerShareClaims(
     entering: ids(({ id, ranked }) => ranked && id.startsWith("O")),
     outOfMoney: ids(({ ranked }) => !ranked),
     included,
-    antidilutive: ids(({ ranked, included }) => ranked && !included),
+    antidilutive: ids(({ ranked, included, unchanged }) => ranked && !included && !unchanged),
+    noEffect: ids(({ ranked, unchanged }) => ranked && unchanged),
     dilutedBelowBasic: included.length > 0,
     noneDilutive: included.length === 0,
     lossAntidilutive: result.loss && steps.some(({ ranked }) => ranked),

@@ -1,9 +1,11 @@
 import {
+  type CvpFactor,
   calculateCvp,
   cvpInputIssues,
   cvpInputKeys,
   type CvpInputs,
   type CvpResult,
+  cvpMostSensitive,
 } from "../management-accounting/cvp.ts";
 import type { AiInterpretRequest } from "./index.ts";
 
@@ -18,6 +20,8 @@ export interface CvpContext {
   readonly language: "zh" | "en";
   readonly inputs: CvpInputs;
   readonly result: CvpResult;
+  /** AUDIT-07 (D1157): `cvpMostSensitive`, for the AI only; empty when invalid or profit ≤ 0. */
+  readonly mostSensitive: readonly CvpFactor[];
 }
 
 /** The five well-formed decimal strings, or undefined for any other shape (the contract is light). */
@@ -52,5 +56,6 @@ export async function readCvpContext(
     language: input.language,
     inputs,
     result: calculateCvp(inputs),
+    mostSensitive: cvpMostSensitive(inputs),
   };
 }

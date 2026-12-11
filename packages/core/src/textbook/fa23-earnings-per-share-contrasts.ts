@@ -114,7 +114,8 @@ export const fa23Contrasts: Record<
     inputs: { ...fa23Inputs, options: [], convertibles: [] },
     expected: { ...fa23Basic, steps: [], diluted: "1.00", loss: false },
   },
-  // 7. C1 adds 100,000 for 100,000 shares: 1.1M ÷ 1.1M = 1.00 exactly, not a decrease.
+  // 7. C1 adds 100,000 for 100,000 shares: 1.1M ÷ 1.1M = 1.00 exactly, not a decrease and not a
+  // rise: unchanged (D1157).
   equalIsNotDecrease: {
     inputs: {
       ...millionShares("1000000.00"),
@@ -122,7 +123,7 @@ export const fa23Contrasts: Record<
     },
     expected: {
       ...millionBasic("1000000.00", "1.00"),
-      steps: [step("C1", true, "100000.00", "100000.00", "1.00", "1.00", false)],
+      steps: [step("C1", true, "100000.00", "100000.00", "1.00", "1.00", false, true)],
       diluted: "1.00",
       loss: false,
     },

@@ -33,6 +33,7 @@ describe("FA-23 claim gate", () => {
         { id: "C1", epsAfter: "0.88" },
       ],
       antidilutive: [],
+      noEffect: [],
       dilutedBelowBasic: true,
       noneDilutive: false,
       lossAntidilutive: false,
@@ -83,6 +84,54 @@ describe("FA-23 claim gate", () => {
   });
 });
 
+/** AUDIT-07 (D1157): a rise, no change and a fall are three outcomes; only a rise is antidilutive. */
+const epsOutcomeInputs = {
+  // Interest 8,000,000.00 untaxed over 2,000,000 shares is 4.00 each; after O1 (0.98290…),
+  // 19.5M ÷ 13.7M = 1.42335… rises.
+  rises: { ...fa23.inputs, convertibles: [{ interest: "8000000.00", taxRate: "0", shares: "2000000" }] },
+  // 1.1M ÷ 1.1M = 1.00, exactly basic.
+  unchanged: cases.equalIsNotDecrease.inputs,
+  // Profit 0.00: O1 adds 50,000 shares for nothing; 0 ÷ 1.05M = 0, exactly basic.
+  zeroEarningsOption: {
+    profit: "0.00",
+    preferredDividends: "0.00",
+    openingShares: "1000000",
+    changes: [],
+    options: [{ count: "100000", exercisePrice: "5.00", averagePrice: "10.00" }],
+    convertibles: [],
+  },
+} satisfies Record<string, EarningsPerShareInput>;
+
+describe("FA-23 trial outcomes (D1157)", () => {
+  it("a rise is antidilutive, with no effect listed", () => {
+    const claims = claimsFor(epsOutcomeInputs.rises);
+    expect(claims.antidilutive).toEqual(["C1"]);
+    expect(claims.noEffect).toEqual([]);
+  });
+
+  it.each(["unchanged", "zeroEarningsOption"] as const)(
+    "%s: EPS stays exactly equal, so the item has no effect and is not antidilutive",
+    (key) => {
+      const claims = claimsFor(epsOutcomeInputs[key]);
+      expect(claims.noEffect).toEqual([key === "unchanged" ? "C1" : "O1"]);
+      expect(claims.antidilutive).toEqual([]);
+      expect(claims.included).toEqual([]);
+    },
+  );
+
+  it("a fall is included, neither antidilutive nor without effect", () => {
+    const claims = claimsFor(fa23.inputs);
+    expect(claims.included.map(({ id }) => id)).toEqual(["O1", "C1"]);
+    expect([claims.antidilutive, claims.noEffect]).toEqual([[], []]);
+  });
+
+  it("with a loss every tried item raises EPS, so none is without effect", () => {
+    const claims = claimsFor(cases.loss.inputs);
+    expect(claims.noEffect).toEqual([]);
+    expect(claims.antidilutive).toEqual(["O1", "C1"]);
+  });
+});
+
 describe("the registry's claims hook", () => {
   /** The instruction the service sends to the Copilot port for this input. */
   const instructionFor = async (input: unknown) => {
@@ -119,5 +168,23 @@ describe("the registry's claims hook", () => {
     const loss = await instructionFor(cases.loss.inputs);
     expect(loss).not.toMatch(/Including O1|O1 is dilutive/);
     expect(loss).toContain("O1 is antidilutive");
+  });
+
+  it("says a rise is antidilutive and an equal EPS has no effect (D1157)", async () => {
+    const rises = await instructionFor(epsOutcomeInputs.rises);
+    expect(rises).toContain("C1 is antidilutive (EPS rises when it is added) and is excluded.");
+    expect(rises).not.toContain("leaves EPS unchanged");
+    for (const [key, id] of [
+      ["unchanged", "C1"],
+      ["zeroEarningsOption", "O1"],
+    ] as const) {
+      const same = await instructionFor(epsOutcomeInputs[key]);
+      expect(same).toContain(
+        `Adding ${id} leaves EPS unchanged; ${id} is not dilutive and is excluded.`,
+      );
+      expect(same).not.toContain("antidilutive (EPS");
+    }
+    const falls = await instructionFor(fa23.inputs);
+    expect(falls).not.toMatch(/antidilutive \(EPS|leaves EPS unchanged/);
   });
 });

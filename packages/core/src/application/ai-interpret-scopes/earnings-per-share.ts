@@ -98,7 +98,10 @@ export function earningsPerShareClaimsInstruction(claims: EarningsPerShareClaims
       ({ id, epsAfter }) => `Including ${id} lowers EPS to ${epsAfter}; ${id} is dilutive.`,
     ),
     ...claims.antidilutive.map(
-      (id) => `${id} is antidilutive (EPS does not fall when it is added) and is excluded.`,
+      (id) => `${id} is antidilutive (EPS rises when it is added) and is excluded.`,
+    ),
+    ...claims.noEffect.map(
+      (id) => `Adding ${id} leaves EPS unchanged; ${id} is not dilutive and is excluded.`,
     ),
   ];
   if (claims.dilutedBelowBasic)

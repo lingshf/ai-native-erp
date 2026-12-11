@@ -2,7 +2,7 @@ import type { AiInterpretContext, ProvisionInput } from "@erp/core/application";
 import { fa24Contrasts as cases, fa24Inputs } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
-import { provisionsResult } from "./support/demo-answer-cases-provisions.ts";
+import { degenerateRange, provisionsResult } from "./support/demo-answer-cases-provisions.ts";
 
 // FAMA-48 (D1141 ⑤) AC 4: the demo answer says each sentence of the claim list only when
 // `provisionsClaims` says it holds, in both languages, with and without the principles, and
@@ -37,6 +37,7 @@ const DISCOUNTED = /按现值计量|Measured at present value/u;
 const INTEREST = /第一年利息|first year's interest is/u;
 const ASSET = /单独确认资产 \d|recognised separately/u;
 const CAPPED = /补偿资产以预计负债的账面金额为上限|capped at the provision's carrying amount/u;
+const CERTAIN = /区间上下限相等|ends of the range are equal/u;
 const forbidden = [
   /或有负债[^。]*(确认|计入|列入)|contingent liabilit[^.]*(recognised|balance sheet)/u,
   /(?<!不)从预计负债中扣减|冲减预计负债|(?<!not )deducted from the provision/u,
@@ -82,6 +83,19 @@ describe("demoProvisions", () => {
   ] as const)("%s: only its own basis", (key, basis) => {
     alwaysIn(cases[key].inputs, basis);
     neverIn(cases[key].inputs, ...[MOST_LIKELY, EXPECTED, MIDPOINT].filter((b) => b !== basis));
+  });
+
+  // AUDIT-07 (D1157) FA24-6: equal ends make the amount certain, never "each point as likely".
+  it("a degenerate range says the amount is certain, never the midpoint sentence", () => {
+    expect(answer("zh", degenerateRange)).toContain(
+      "区间上下限相等，金额确定为 100000.00 元，即最佳估计数。",
+    );
+    expect(answer("en", degenerateRange)).toContain(
+      "The low and high ends of the range are equal, so the amount is certain: the best estimate is 100000.00.",
+    );
+    neverIn(degenerateRange, MIDPOINT, /可能性相同|as likely as any other/u);
+    neverIn(cases.midpoint.inputs, CERTAIN);
+    neverIn(fa24Inputs, CERTAIN);
   });
 
   it.each(["zeroRate", "zeroYears"] as const)("%s: no present value and no interest", (key) => {

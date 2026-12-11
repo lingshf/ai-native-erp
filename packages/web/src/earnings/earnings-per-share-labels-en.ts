@@ -62,7 +62,8 @@ export const earningsPerShareEn = {
   "eps.column.epsAfter": "EPS after",
   "eps.column.conclusion": "Outcome",
   "eps.conclusion.included": "Dilutive, included",
-  "eps.conclusion.excluded": "Antidilutive, excluded",
+  "eps.conclusion.excluded": "Antidilutive (EPS rises), excluded",
+  "eps.conclusion.noEffect": "EPS unchanged, excluded",
   "eps.conclusion.unranked": "Average price not above exercise price; left out",
   "eps.processNote":
     "Items are added in ascending order of incremental EPS; only those that lower EPS are included.",

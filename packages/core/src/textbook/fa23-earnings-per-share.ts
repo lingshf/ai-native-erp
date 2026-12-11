@@ -11,7 +11,7 @@ import type {
   EpsStepExpectation,
 } from "./earnings-per-share-types.ts";
 
-/** One expected trial step, keys in the result's order. */
+/** One expected trial step, keys in the result's order; `unchanged` only where EPS stays equal. */
 export const step = (
   id: EpsStepExpectation["id"],
   ranked: boolean,
@@ -20,6 +20,7 @@ export const step = (
   incrementalEps: string | null,
   epsAfter: string | null,
   included: boolean,
+  unchanged = false,
 ): EpsStepExpectation => ({
   id,
   ranked,
@@ -28,6 +29,7 @@ export const step = (
   incrementalEps,
   epsAfter,
   included,
+  unchanged,
 });
 
 /** O1 and C1 as typed; the contrasts change one field of them. */

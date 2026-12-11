@@ -33,6 +33,7 @@ export interface EpsStepExpectation {
   readonly incrementalEps: string | null;
   readonly epsAfter: string | null;
   readonly included: boolean;
+  readonly unchanged: boolean;
 }
 /** Exactly the keys of the result (D1135 ④); `steps` in trial order, unranked options last. */
 export interface EarningsPerShareExpectation {
