@@ -78,8 +78,12 @@ class Loc {
     return this.next(`nth(${index})`);
   }
   async waitFor() {}
+  async isEnabled() {
+    return true;
+  }
   async click() {
     this.page.log.push(`click ${this.desc}`);
+    if (/role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) this.page.startLoad();
     if (/role\(button,[^)]*(解读这张发票|Interpret this invoice)/u.test(this.desc)) this.page.panelOpen = true;
     if (/role\(button,(确认冲销|Confirm reversal)/u.test(this.desc)) this.page.reversed = true;
     if (/role\(button,(生成演示解读|Run demo interpretation)/u.test(this.desc)) this.page.answered = true;
@@ -133,7 +137,7 @@ class Loc {
     const d = this.desc;
     if (/(Textbook samples|教材样例)\)?>css\(tbody tr\)/u.test(d)) return COUNTS.catalogue;
     if (/text\(\/正在加载/u.test(d)) return 0;
-    if (/text\(\/(不在已加载的页中|is not on the loaded pages)/u.test(d)) return 0;
+    if (/text\(\/(不在已加载的页中|is not on the loaded pages)/u.test(d)) return this.page.unlistedNow() ? 1 : 0;
     if (/aside\.teaching-tip/u.test(d)) return this.page.teachingOff ? 0 : COUNTS.other;
     if (/xpath=ancestor::td/u.test(d)) return 1;
     if (/role\(cell,/u.test(d)) return 1;
@@ -208,6 +212,18 @@ class Page extends Loc {
       },
     };
     this.events = new EventEmitter();
+    // ERP_FAKE_PAGES="<pages>:<ms>": the generated company needs that many Load more clicks, each load takes <ms> with no notice, then the notice returns if pages remain.
+    const [pages, ms] = (process.env.ERP_FAKE_PAGES ?? "0:0").split(":").map(Number);
+    this.pagesLeft = pages;
+    this.loadMs = ms;
+    this.loadingUntil = 0;
+  }
+  unlistedNow() {
+    return this.pagesLeft > 0 && Date.now() >= this.loadingUntil;
+  }
+  startLoad() {
+    this.pagesLeft -= 1;
+    this.loadingUntil = Date.now() + this.loadMs;
   }
   on(...args) {
     return this.events.on(...args);

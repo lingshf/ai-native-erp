@@ -159,6 +159,24 @@ test("a missing difference section fails scene 27", () => {
   }
 });
 
+test("a catalogue that needs two slow pages is waited for, not abandoned at the first quiet moment", () => {
+  const { result, dir } = run({ ERP_FAKE_PAGES: "2:750", ERP_CAPTURE_SCENES: "fa21RevenueRecognition" });
+  try {
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a catalogue that never lists the generated company fails", () => {
+  const { result, dir } = run({ ERP_FAKE_PAGES: "99:50", ERP_CAPTURE_CATALOGUE_WAIT_MS: "4000", ERP_CAPTURE_SCENES: "fa21RevenueRecognition" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /the generated company is still not on the loaded pages/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 test("an unknown scene name is rejected", () => {
   const { result, dir } = run({ ERP_CAPTURE_SCENES: "noSuchScene" });
   try {
