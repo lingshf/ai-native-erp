@@ -82,6 +82,7 @@ class Loc {
     return true;
   }
   async click() {
+    if (/role\(link,(打开|Open) \S+\)$/u.test(this.desc) && this.page.blockedNow()) throw new Error("fake: the link is gone (catalogue unlisted or loading)");
     this.page.log.push(`click ${this.desc}`);
     if (/role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) this.page.startLoad();
     if (/role\(button,[^)]*(解读这张发票|Interpret this invoice)/u.test(this.desc)) this.page.panelOpen = true;
@@ -139,6 +140,11 @@ class Loc {
           this.page.relapsed = true;
           this.page.pagesLeft = 1;
         }
+      }
+      // ERP_FAKE_RELAPSE_SAMPLE: the catalogue falls back right after the sample link's own href was read (before its click).
+      if (process.env.ERP_FAKE_RELAPSE_SAMPLE && !this.page.relapsedSample && /link,(打开|Open) \S+\)/u.test(this.desc)) {
+        this.page.relapsedSample = true;
+        this.page.pagesLeft = 1;
       }
       return "#/x?company=DEFAULT";
     }

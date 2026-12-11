@@ -176,6 +176,15 @@ test("a catalogue that falls back to unlisted after it was ready (window 2: FA-2
     rmSync(dir, { recursive: true, force: true });
   }
 });
+test("a catalogue that falls back between the sample href read and its click is paged again (the click is retried, not auto-waited)", () => {
+  const { result, dir } = run({ ERP_FAKE_RELAPSE_SAMPLE: "1", ERP_FAKE_PAGES: "0:300", ERP_CAPTURE_SCENES: "fa22IntangibleAssets" });
+  try {
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("a catalogue that never lists the generated company fails", () => {
   const { result, dir } = run({ ERP_FAKE_PAGES: "99:50", ERP_CAPTURE_CATALOGUE_WAIT_MS: "4000", ERP_CAPTURE_SCENES: "fa21RevenueRecognition" });
   try {

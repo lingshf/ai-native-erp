@@ -317,11 +317,11 @@ async function openSample(page, combo, id) {
       const more = page.getByRole("button", { name: L.loadMore[combo.lang], exact: true }).last();
       if (await more.isEnabled().catch(() => false)) await more.click();
     } else if ((await link.count()) && /[?&]company=/u.test((await link.getAttribute("href", { timeout: 500 }).catch(() => null)) ?? "")) {
-      break;
+      // The click is inside the loop with a short timeout: a relapse between the href read and the click (link gone) is "not ready" again, not a 30 s auto-wait.
+      if (await link.click({ timeout: 1000 }).then(() => true, () => false)) return;
     }
     await page.waitForTimeout(100);
   }
-  await link.click();
 }
 
 async function catalogue({ page, combo, tag }) {
