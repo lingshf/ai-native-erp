@@ -9,7 +9,8 @@ import {
   checkedVarianceAccounts,
   varianceKinds,
   varianceLines,
-  varianceVerdict,
+  shownVariances,
+  standardCostVerdicts,
 } from "../../src/domain/index.ts";
 import { ma2Rounding, ma2StandardCost, type StandardCostCase } from "../../src/textbook/index.ts";
 
@@ -53,13 +54,59 @@ const expectedOf = ({ expected }: StandardCostCase) => {
   return rest;
 };
 
+/** `[verdict, roundingNote]` per variance in `varianceKinds` order, at two places. */
+function judged(inputs: StandardCostInputs) {
+  const judgements = standardCostVerdicts(inputs, standardCostVariances(inputs, 2).variances);
+  return varianceKinds.map((kind) => [judgements[kind].verdict, judgements[kind].roundingNote]);
+}
+
+describe("standard cost verdicts on the unrounded variance (AUDIT-07 MA2-1, D1157)", () => {
+  it("calls the rounding example's −0.01 price variance even, with a rounding note", () => {
+    expect(judged(ma2Rounding.inputs)).toEqual([
+      ["even", true],
+      ["unfavourable", false],
+      ["even", false],
+      ["even", false],
+    ]);
+  });
+
+  it("calls a labour rate 0.0004 above standard unfavourable although it shows 0.00", () => {
+    const inputs = { ...ma2Rounding.inputs, actualRate: "1.0004" };
+    expect(standardCostVariances(inputs, 2).variances.labourRate).toBe(0n);
+    expect(judged(inputs)[2]).toEqual(["unfavourable", true]);
+  });
+
+  it("judges a price only 0.001 above standard unfavourable, noting the 0.00 shown", () => {
+    const inputs = {
+      ...ma2Rounding.inputs,
+      standardPrice: "1",
+      actualQuantity: "1",
+      actualPrice: "1.001",
+    };
+    expect(standardCostVariances(inputs, 2).variances.materialsPrice).toBe(0n);
+    expect(judged(inputs)[0]).toEqual(["unfavourable", true]);
+  });
+
+  it("gives each shown variance its kind, amount, verdict and note", () => {
+    const { variances } = standardCostVariances(ma2Rounding.inputs, 2);
+    expect(shownVariances(ma2Rounding.inputs, variances, 2)[0]).toEqual({
+      kind: "materialsPrice",
+      amount: "-0.01",
+      verdict: "even",
+      roundingNote: true,
+    });
+  });
+});
+
 describe("standard cost variances (FAMA-07, D863)", () => {
   it("matches MA-2's hand-calculated variances and entry", () => {
     expect(calculated(ma2StandardCost.inputs)).toEqual(expectedOf(ma2StandardCost));
-    const verdicts = Object.values(standardCostVariances(ma2StandardCost.inputs, 2).variances).map(
-      varianceVerdict,
-    );
-    expect(verdicts).toEqual(["favourable", "unfavourable", "unfavourable", "unfavourable"]);
+    expect(judged(ma2StandardCost.inputs)).toEqual([
+      ["favourable", false],
+      ["unfavourable", false],
+      ["unfavourable", false],
+      ["unfavourable", false],
+    ]);
   });
 
   it("matches the rounding example: labour lines left out, 1.02 on each side", () => {
@@ -102,15 +149,21 @@ describe("standard cost variances (FAMA-07, D863)", () => {
   });
 
   it("calls a zero variance even and leaves its line out", () => {
-    const inputs = { ...ma2StandardCost.inputs, actualQuantity: "2000", actualPrice: "15" };
-    const result = calculated({ ...inputs, actualHours: "500", actualRate: "40" });
+    const base = { ...ma2StandardCost.inputs, actualQuantity: "2000", actualPrice: "15" };
+    const inputs = { ...base, actualHours: "500", actualRate: "40" };
+    const result = calculated(inputs);
     expect(result.variances).toEqual({
       materialsPrice: "0.00",
       materialsQuantity: "0.00",
       labourRate: "0.00",
       labourEfficiency: "0.00",
     });
-    expect(varianceVerdict(0n)).toBe("even");
+    expect(judged(inputs)).toEqual([
+      ["even", false],
+      ["even", false],
+      ["even", false],
+      ["even", false],
+    ]);
     expect(result.lines).toEqual([
       { role: "productionCost", debit: "50000.00", credit: "0.00" },
       { role: "materials", debit: "0.00", credit: "30000.00" },

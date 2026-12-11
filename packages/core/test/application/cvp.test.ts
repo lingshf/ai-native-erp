@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { calculateCvp, decimalRatio, type CvpInputs } from "@erp/core/application";
+import {
+  calculateCvp,
+  type CvpInputs,
+  cvpMostSensitive,
+  decimalRatio,
+  interpretInstruction,
+} from "@erp/core/application";
 import { ma1Cvp } from "@erp/core/textbook";
 
 // FAMA-03 (MA-1, FAMA §4): exact cost-volume-profit figures.
@@ -68,5 +74,71 @@ describe("decimalRatio", () => {
     expect(decimalRatio(1n, 201n)).toBe("0.00");
     expect(decimalRatio(-1n, 201n)).toBe("0.00");
     expect(decimalRatio(5n, -2n)).toBe("-2.50");
+  });
+});
+
+// AUDIT-07 (D1157) MA1-1: the factors that move profit most, by the exact profit change.
+describe("cvpMostSensitive", () => {
+  it("names the single largest factor: the sample's price", () => {
+    expect(cvpMostSensitive(ma1)).toEqual(["price"]);
+  });
+
+  it("names every factor of a tie, in sensitivity order", () => {
+    const tie = {
+      price: "10",
+      unitVariableCost: "0",
+      fixedCost: "100",
+      targetProfit: "0",
+      actualVolume: "50",
+    };
+    expect(cvpMostSensitive(tie)).toEqual(["price", "actualVolume"]);
+  });
+
+  it.each([
+    ["break-even", { ...ma1, actualVolume: "500" }],
+    ["a loss", { ...ma1, actualVolume: "400" }],
+    ["zero volume", { ...ma1, actualVolume: "0" }],
+    [
+      "an invalid result",
+      {
+        price: "10",
+        unitVariableCost: "10",
+        fixedCost: "100",
+        targetProfit: "0",
+        actualVolume: "50",
+      },
+    ],
+  ] as const)("is empty at %s", (_, input) => {
+    expect(cvpMostSensitive(input)).toEqual([]);
+  });
+
+  it("ranks by the exact change, not the coefficient rounded to the same 1.25", () => {
+    // Profit 399.99995: price moves it by 500, volume by 499.99995; both coefficients read 1.25.
+    const near = {
+      price: "10",
+      unitVariableCost: "0.000001",
+      fixedCost: "100",
+      targetProfit: "0",
+      actualVolume: "50",
+    };
+    const result = calculateCvp(near);
+    if (result.status !== "result") throw new Error("expected a result");
+    const coefficient = (factor: string) =>
+      result.sensitivity.find((row) => row.factor === factor)?.coefficient;
+    expect([coefficient("price"), coefficient("actualVolume")]).toEqual(["1.25", "1.25"]);
+    expect(cvpMostSensitive(near)).toEqual(["price"]);
+  });
+});
+
+describe("the cvp instruction (AUDIT-07 MA1-1, MA1-2)", () => {
+  const instruction = interpretInstruction(true, "cvp");
+  it("explains leverage and the ranking only when they exist, and nothing but issues when invalid", () => {
+    for (const sentence of [
+      "When `context.result.status` is result, explain the break-even point and the margin of safety; when `operatingLeverage` is not null, explain operating leverage; when it is null, say it does not exist because profit is not above 0, and do not explain it.",
+      "When `context.mostSensitive` is not empty, say those factors move profit most (name every one listed, as a tie when there are several); when it is empty, say there is no sensitivity ranking because profit is not above 0.",
+      "When `context.result.status` is invalid, explain only the issues (contribution_not_positive means price does not exceed unit variable cost, so there is no break-even point) and give no break-even point, margin of safety, operating leverage or sensitivity ranking; do not guess.",
+    ])
+      expect(instruction).toContain(sentence);
+    expect(instruction).not.toContain("which factor in");
   });
 });

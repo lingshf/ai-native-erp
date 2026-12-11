@@ -14,6 +14,14 @@ import {
 } from "../../src/application/index.ts";
 import { fa24Contrasts as cases, fa24Provisions as fa24 } from "../../src/textbook/index.ts";
 
+/** The task book's degenerate range: low = high = 100,000.00. */
+const degenerate: ProvisionInput = {
+  ...cases.midpoint.inputs,
+  mode: "range",
+  low: "100000.00",
+  high: "100000.00",
+};
+
 /** The claims for a valid input that calculates. */
 function claimsOf(input: ProvisionInput) {
   const result = calculateProvision(input);
@@ -27,6 +35,7 @@ describe("FA-24 claim gate", () => {
       classification: "recognise",
       likelihood: "90",
       basis: "expectedValue",
+      degenerateRange: false,
       bestEstimate: "105000.00",
       discounted: { carrying: "100000.00", firstYearInterest: "5000.00" },
       undiscounted: false,
@@ -54,6 +63,13 @@ describe("FA-24 claim gate", () => {
     expect(claimsOf(cases.single.inputs).basis).toBe("mostLikely");
     expect(claimsOf(cases.population.inputs).basis).toBe("expectedValue");
     expect(claimsOf(cases.midpoint.inputs).basis).toBe("midpoint");
+  });
+
+  // AUDIT-07 (D1157) FA24-6: only a range with exactly equal ends is degenerate.
+  it("a range is degenerate only when its ends are equal", () => {
+    expect(claimsOf(degenerate)).toMatchObject({ basis: "midpoint", degenerateRange: true });
+    expect(claimsOf(cases.midpoint.inputs).degenerateRange).toBe(false);
+    expect(claimsOf(fa24.inputs).degenerateRange).toBe(false);
   });
 
   it("case 9: a rate of 0 leaves C = E, so no present value claim; 9′ is not discounted", () => {
@@ -124,5 +140,22 @@ describe("the registry's claims hook", () => {
     const notDiscounted = await instructionFor(cases.zeroYears.inputs);
     expect(notDiscounted).not.toContain("first year's interest is");
     expect(notDiscounted).toContain("no interest to recognise");
+  });
+
+  it("FA24-2: E is computed for every tier; C, interest and A are not applicable outside it", () => {
+    expect(interpretInstruction(true, "provisions")).toContain(
+      "`bestEstimate` is the best estimate E, computed for every tier; `carrying` (the carrying amount C), `firstYearInterest` (the first year's unwinding) and `reimbursementAsset` (the separate asset A) are 0 and not applicable outside the recognised tier.",
+    );
+  });
+
+  it("FA24-6: a degenerate range says the amount is certain; the midpoint keeps its sentence", async () => {
+    const certain =
+      "The low and high ends of the range are equal, so the amount is certain: the best estimate is 100000.00.";
+    const degenerateInstruction = await instructionFor(degenerate);
+    expect(degenerateInstruction).toContain(certain);
+    expect(degenerateInstruction).not.toContain("as likely as any other");
+    const midpoint = await instructionFor(cases.midpoint.inputs);
+    expect(midpoint).toContain("is the midpoint of the range, each point in which is as likely");
+    expect(midpoint).not.toContain("ends of the range are equal");
   });
 });

@@ -7,8 +7,11 @@ import { fa23Contrasts as cases, fa23EarningsPerShare as fa23 } from "@erp/core/
 import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 import {
+  bondRaisesEps,
   earningsPerShareResult,
   fourTried,
+  zeroEarningsOption,
+  zeroEarningsWidest,
 } from "./support/demo-answer-cases-earnings-per-share.ts";
 
 // FAMA-46 (D1135 ⑤) AC 4: the demo answer quotes the claim gate's figures in both languages and
@@ -40,6 +43,7 @@ const DILUTIVE = (id: string) => new RegExp(`${id} 有稀释性|${id} is dilutiv
 const ENTERS = (id: string) => new RegExp(`${id}[^。.]*(进入试加|enters? the trials)`, "u");
 const OUT_OF_MONEY = /不参与计算|left out of the calculation/u;
 const ANTIDILUTIVE = /反稀释|antidilutive/u;
+const NO_EFFECT = /每股收益不变|leaves EPS unchanged/u;
 const LOSS = /亏损时|With a loss/u;
 const BELOW = /低于基本每股收益|below basic EPS/u;
 const NONE = /没有稀释性项目|No item is dilutive/u;
@@ -100,5 +104,38 @@ describe("demoEarningsPerShare", () => {
   it("adds the principles only when teaching", () => {
     expect(answer("zh", fa23.inputs, true)).toContain("会计原理");
     expect(answer("zh", fa23.inputs, false)).not.toContain("会计原理");
+  });
+
+  // AUDIT-07 (D1157, rule 31): a rise is antidilutive; an exactly equal EPS has no effect.
+  it("a rise: C1 is antidilutive because EPS rises", () => {
+    expect(answer("zh", bondRaisesEps)).toContain("加入 C1 后每股收益上升，有反稀释性，剔除。");
+    expect(answer("en", bondRaisesEps)).toContain(
+      "C1 is antidilutive (EPS rises when added) and excluded.",
+    );
+    neverIn(bondRaisesEps, NO_EFFECT);
+  });
+
+  it.each([
+    ["equalIsNotDecrease", cases.equalIsNotDecrease.inputs, "C1"],
+    ["zeroEarningsOption", zeroEarningsOption, "O1"],
+  ] as const)("%s: EPS unchanged, %s is not dilutive and never antidilutive", (_, input, id) => {
+    expect(answer("zh", input)).toContain(`加入 ${id} 后每股收益不变，无稀释性，不纳入。`);
+    expect(answer("en", input)).toContain(
+      `Adding ${id} leaves EPS unchanged; ${id} is not dilutive and is excluded.`,
+    );
+    neverIn(input, ANTIDILUTIVE);
+  });
+
+  it("a fall: the sample has neither sentence", () => {
+    neverIn(fa23.inputs, NO_EFFECT, /每股收益上升|EPS rises/u);
+  });
+
+  it("several items with no effect are listed together", () => {
+    expect(answer("zh", zeroEarningsWidest)).toContain(
+      "分别加入 O1、O2、C1 后每股收益不变，无稀释性，不纳入。加入 C2 后每股收益上升",
+    );
+    expect(answer("en", zeroEarningsWidest)).toContain(
+      "Adding O1 and O2 and C1 each leaves EPS unchanged; O1 and O2 and C1 are not dilutive and are excluded. C2 is antidilutive",
+    );
   });
 });

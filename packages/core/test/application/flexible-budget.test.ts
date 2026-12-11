@@ -22,6 +22,54 @@ describe("calculateFlexibleBudget", () => {
     expect(result()).toEqual({ status: "result", ...ma5.expected });
   });
 
+  describe("judges every variance on the unrounded difference (AUDIT-07 MA5-1, D1157)", () => {
+    const halfCent = {
+      budgetUnits: "1",
+      actualUnits: "1",
+      standardHoursPerUnit: "1",
+      variableOverheadRate: "0.005",
+      actualHours: "2",
+      actualVariableOverhead: "0.01",
+    };
+    const overheadOf = (kind: string, value = result(halfCent)) =>
+      value.overhead.variances.find((item) => item.kind === kind);
+
+    it("calls a −0.01 spending variance even when AVOH = AH × VOR, with a rounding note", () => {
+      expect(overheadOf("variableSpending")).toEqual({
+        kind: "variableSpending",
+        amount: "-0.01",
+        verdict: "even",
+        roundingNote: true,
+      });
+      expect(overheadOf("variableEfficiency")).toMatchObject({
+        amount: "0.01",
+        verdict: "unfavourable",
+        roundingNote: false,
+      });
+    });
+
+    it("calls an overhead 0.005 above the flexible budget unfavourable although it shows 0.00", () => {
+      const row = result(halfCent).rows.find((item) => item.key === "variableOverhead");
+      expect(row?.flexibleVariance).toEqual({
+        amount: "0.00",
+        verdict: "unfavourable",
+        roundingNote: true,
+      });
+      expect(row?.volumeVariance).toEqual({ amount: "0.00", verdict: "even", roundingNote: false });
+    });
+
+    it("calls zero fixed overhead variances even, with no note", () => {
+      const value = result({ fixedOverheadBudget: "0", actualFixedOverhead: "0" });
+      for (const kind of ["fixedSpending", "fixedVolume"])
+        expect(overheadOf(kind, value)).toEqual({
+          kind,
+          amount: "0.00",
+          verdict: "even",
+          roundingNote: false,
+        });
+    });
+  });
+
   it("splits a fixed overhead budget at the cent: 10,000 over 3 budget hours, 1 standard hour", () => {
     const { overhead } = result({
       budgetUnits: "3",

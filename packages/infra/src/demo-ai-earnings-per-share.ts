@@ -32,8 +32,8 @@ function optionsSentence(language: DemoLanguage, { entering, outOfMoney }: Claim
   return enter + out;
 }
 
-/** Each included item with the EPS after it, then the antidilutive ones. */
-function trialsSentence(language: DemoLanguage, { included, antidilutive }: Claims) {
+/** Each included item with the EPS after it, then those with no effect, then the antidilutive. */
+function trialsSentence(language: DemoLanguage, { included, noEffect, antidilutive }: Claims) {
   const zh = language === "zh";
   const kept = included
     .map(({ id, epsAfter }) =>
@@ -42,12 +42,18 @@ function trialsSentence(language: DemoLanguage, { included, antidilutive }: Clai
         : `Including ${id} lowers EPS to ${epsAfter}; ${id} is dilutive. `,
     )
     .join("");
+  const each = (ids: readonly string[]) => (ids.length > 1 ? "分别加入" : "加入");
+  const same = noEffect.length
+    ? zh
+      ? `${each(noEffect)} ${list(language, noEffect)} 后每股收益不变，无稀释性，不纳入。`
+      : `Adding ${list(language, noEffect)}${noEffect.length > 1 ? " each" : ""} leaves EPS unchanged; ${list(language, noEffect)} ${be(noEffect)} not dilutive and ${be(noEffect)} excluded. `
+    : "";
   const dropped = antidilutive.length
     ? zh
-      ? `${antidilutive.length > 1 ? "分别加入" : "加入"} ${list(language, antidilutive)} 后每股收益不下降，有反稀释性，剔除。`
-      : `${list(language, antidilutive)} ${be(antidilutive)} antidilutive (EPS does not fall when added) and excluded. `
+      ? `${each(antidilutive)} ${list(language, antidilutive)} 后每股收益上升，有反稀释性，剔除。`
+      : `${list(language, antidilutive)} ${be(antidilutive)} antidilutive (EPS rises when added) and excluded. `
     : "";
-  return kept + dropped;
+  return kept + same + dropped;
 }
 
 /** Diluted EPS, compared with basic only as the gate decided. */

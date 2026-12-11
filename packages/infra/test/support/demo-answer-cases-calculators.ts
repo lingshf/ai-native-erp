@@ -7,6 +7,7 @@ import {
   calculateCvp,
   calculateDeferredTax,
   calculateFlexibleBudget,
+  type FlexibleBudgetInputs,
   calculateInvestmentCenter,
   calculateInventoryCosting,
   calculateInventoryWriteDown,
@@ -19,13 +20,7 @@ import {
   calculateSpecialOrder,
   calculateTransferPricing,
 } from "@erp/core/application";
-import {
-  minorDecimal,
-  type StandardCostInputs,
-  standardCostVariances,
-  varianceKinds,
-  varianceVerdict,
-} from "@erp/core/domain";
+import { shownVariances, type StandardCostInputs, standardCostVariances } from "@erp/core/domain";
 import {
   fa6BankReconciliation,
   fa6Unbalanced,
@@ -42,6 +37,7 @@ import {
   fa11Contrasts,
   fa11DeferredTax,
   ma1Cvp,
+  ma2Rounding,
   ma2StandardCost,
   ma5FlexibleBudget,
   ma6CapitalBudgeting,
@@ -112,6 +108,34 @@ export function calculatorCases(
   });
 }
 
+/** D1157: an upper bound — MA-5 widened, with every rounding note appended to its verdicts. */
+function flexibleBudgetEveryNote(): AnswerCase {
+  const accepts = (inputs: unknown) =>
+    calculateFlexibleBudget(inputs as FlexibleBudgetInputs).status !== "invalid";
+  const inputs = widest(ma5FlexibleBudget.inputs, accepts) as FlexibleBudgetInputs;
+  const result = calculateFlexibleBudget(inputs);
+  if (result.status !== "result") throw new Error("MA-5 widened must calculate");
+  const noted = <T extends object>(variance: T) => ({ ...variance, roundingNote: true });
+  const { rows, overhead } = result;
+  const everyNote = {
+    ...result,
+    rows: rows.map((row) => ({
+      ...row,
+      flexibleVariance: noted(row.flexibleVariance),
+      volumeVariance: noted(row.volumeVariance),
+    })),
+    overhead: {
+      ...overhead,
+      total: noted(overhead.total),
+      variances: overhead.variances.map(noted),
+    },
+  };
+  return {
+    name: "MA-5 widest, every note",
+    context: context("flexibleBudget", inputs, everyNote),
+  };
+}
+
 /** The variance context as `readVarianceContext` builds it, at the largest company scale (4). */
 function varianceContext(inputs: StandardCostInputs): AiInterpretContext {
   const scale = 4;
@@ -125,11 +149,7 @@ function varianceContext(inputs: StandardCostInputs): AiInterpretContext {
     units,
     card: { standardQuantity, standardPrice, standardHours, standardRate },
     actual: { actualQuantity, actualPrice, actualHours, actualRate },
-    variances: varianceKinds.map((kind) => ({
-      kind,
-      amount: minorDecimal(variances[kind], scale),
-      verdict: varianceVerdict(variances[kind]),
-    })),
+    variances: shownVariances(inputs, variances, scale),
   };
 }
 
@@ -143,9 +163,15 @@ function varianceCases(): AnswerCase[] {
     }
   };
   const inputs = ma2StandardCost.inputs;
+  const wide = varianceContext(widest(inputs, accepts));
+  if (!("variances" in wide)) throw new Error("the variance context lists its variances");
+  const notedVariances = wide.variances.map((item) => ({ ...item, roundingNote: true }));
   return [
     { name: "MA-2", context: varianceContext(inputs) },
-    { name: "MA-2 widest", context: varianceContext(widest(inputs, accepts)) },
+    { name: "MA-2 rounding", context: varianceContext(ma2Rounding.inputs) },
+    { name: "MA-2 widest", context: wide },
+    // D1157: an upper bound — the widest amounts with every rounding note appended.
+    { name: "MA-2 widest, every note", context: { ...wide, variances: notedVariances } },
   ];
 }
 
@@ -261,6 +287,7 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
   ...calculatorCases("flexibleBudget", calculateFlexibleBudget, [
     ["MA-5", ma5FlexibleBudget.inputs],
   ]),
+  flexibleBudgetEveryNote(),
   ...calculatorCases("capitalBudget", calculateCapitalBudget, [
     ["MA-6", ma6CapitalBudgeting.inputs],
   ]),

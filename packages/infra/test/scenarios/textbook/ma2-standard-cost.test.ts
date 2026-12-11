@@ -37,10 +37,15 @@ it("MA-2: the variance entry matches the textbook, writes nothing and posts", as
       lines: expected.lines,
     });
     expect(result.variances).toEqual([
-      { kind: "materialsPrice", amount: "-1050.00", verdict: "favourable" },
-      { kind: "materialsQuantity", amount: "1500.00", verdict: "unfavourable" },
-      { kind: "labourRate", amount: "520.00", verdict: "unfavourable" },
-      { kind: "labourEfficiency", amount: "800.00", verdict: "unfavourable" },
+      { kind: "materialsPrice", amount: "-1050.00", verdict: "favourable", roundingNote: false },
+      {
+        kind: "materialsQuantity",
+        amount: "1500.00",
+        verdict: "unfavourable",
+        roundingNote: false,
+      },
+      { kind: "labourRate", amount: "520.00", verdict: "unfavourable", roundingNote: false },
+      { kind: "labourEfficiency", amount: "800.00", verdict: "unfavourable", roundingNote: false },
     ]);
     const { candidate } = result;
     expect(candidate).toMatchObject({

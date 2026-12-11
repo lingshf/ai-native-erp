@@ -6,6 +6,7 @@ import {
   type ActivityCostingFigures,
   type ActivityCostingInputs,
 } from "@erp/core/contracts/activity-costing";
+import { interpretInstruction } from "@erp/core/application";
 import { ma7ActivityCosting as ma7, ma7RoundingFixture } from "@erp/core/textbook";
 
 // FAMA-15 (MA-7, D923): activity-based costing against the labour-hour rate, exactly.
@@ -183,5 +184,32 @@ describe("calculateActivityCosting", () => {
       undercosted: undefined,
       overcosted: undefined,
     });
+  });
+});
+
+// AUDIT-07 (D1157) MA7-2: activities explain a gap only for a product with one; the three states
+// of the existing `verdict` the fixed sentence now covers.
+describe("the activityCosting instruction (AUDIT-07 MA7-2)", () => {
+  const verdicts = (value: ActivityCostingInputs) =>
+    figures(value).products.map(({ traditional }) =>
+      traditional.status === "value" ? traditional.verdict : traditional.status,
+    );
+  const proportional = {
+    ...inputs,
+    activities: inputs.activities.map((activity) => ({ ...activity, usage: ["40", "10"] })),
+  };
+
+  it("the sample has a gap; proportional drivers are all even; no labour hours not applicable", () => {
+    expect(verdicts(inputs)).toEqual(["overcosted", "undercosted"]);
+    expect(verdicts(proportional)).toEqual(["even", "even"]);
+    expect(verdicts(withHours(["0", "0"]))).toEqual(["notApplicable", "notApplicable"]);
+  });
+
+  it("explains the activities only for a product with a gap", () => {
+    const instruction = interpretInstruction(true, "activityCosting");
+    expect(instruction).toContain(
+      "Only for a product whose `verdict` is undercosted or overcosted, explain which activities drive the gap; for an even product say both methods agree. When no product is undercosted or overcosted, say there is no gap to explain.",
+    );
+    expect(instruction).not.toContain("Explain which activities drive the gap.");
   });
 });

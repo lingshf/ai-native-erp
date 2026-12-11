@@ -34,10 +34,11 @@ function FiguresTable({ result, language, t }: Shown) {
   );
 }
 
-/** A step's outcome: an option at or below its exercise price is never tried. */
+/** A step's outcome: an option at or below its exercise price is never tried (D1157 for no effect). */
 function conclusion(step: DilutionStepFigures, t: EpsText) {
   if (!step.ranked) return t("eps.conclusion.unranked");
-  return t(step.included ? "eps.conclusion.included" : "eps.conclusion.excluded");
+  if (step.included) return t("eps.conclusion.included");
+  return t(step.unchanged ? "eps.conclusion.noEffect" : "eps.conclusion.excluded");
 }
 
 /**

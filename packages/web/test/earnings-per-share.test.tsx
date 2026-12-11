@@ -192,4 +192,19 @@ describe("FAMA-46 earnings per share page", () => {
     expect(figure(en["eps.figure.diluted"])).toBe("0.88");
     expect(stepCells("C1").at(-1)).toBe(en["eps.conclusion.included"]);
   });
+
+  // AUDIT-07 (D1157): without O1, C1 at 1.00 a share leaves EPS at exactly 1.00: no effect, not
+  // antidilutive; the sample never says so.
+  it.each([
+    ["zh", zh],
+    ["en", en],
+  ] as const)("in %s a trial that leaves EPS unchanged has no effect", async (_, t) => {
+    await open("?sample=FA-23", [], t as Text);
+    expect(shown()).not.toContain(t["eps.conclusion.noEffect"]);
+    fireEvent.click(button(t === zh ? "删除 O1" : "Remove O1"));
+    type(field("convertibles", 0, "interest"), "2000000");
+    type(field("convertibles", 0, "taxRate"), "0");
+    expect(stepCells("C1").slice(-2)).toEqual(["1.00", t["eps.conclusion.noEffect"]]);
+    expect(shown()).not.toContain(t["eps.conclusion.excluded"]);
+  });
 });

@@ -8,7 +8,8 @@ import type { AnswerCase } from "./demo-answer-cases-calculators.ts";
 
 // FAMA-46 (D1135, D990): the `earningsPerShare` scope's cases for the demo answer length guard:
 // the sample, every contrast, case 10 (the widest context) and `fourTried`, where all four items
-// enter the trials and two are excluded.
+// enter the trials and two are excluded. AUDIT-07 (D1157) adds a rise, an exact no-change and the
+// widest mix of both.
 
 const option = { count: "100000", exercisePrice: "5.00", averagePrice: "10.00" };
 /** O1, O2 included (1.00 → 0.95 → 0.91); C1 (1.00 each) and C2 (2.00 each) both excluded. */
@@ -24,6 +25,36 @@ export const fourTried: EarningsPerShareInput = {
   ],
 };
 
+/** AUDIT-07 (D1157): C1 at 4.00 a share raises EPS after O1 (0.98 → 1.42): antidilutive. */
+export const bondRaisesEps: EarningsPerShareInput = {
+  ...fa23EarningsPerShare.inputs,
+  convertibles: [{ interest: "8000000.00", taxRate: "0", shares: "2000000" }],
+};
+/** Profit 0.00: O1 adds shares for nothing and EPS stays 0.00 exactly: no effect. */
+export const zeroEarningsOption: EarningsPerShareInput = {
+  profit: "0.00",
+  preferredDividends: "0.00",
+  openingShares: "1000000",
+  changes: [],
+  options: [option],
+  convertibles: [],
+};
+/** Profit 0.00 at the share limits: O1, O2 and C1 (no interest) leave EPS at 0, C2 raises it. */
+export const zeroEarningsWidest: EarningsPerShareInput = {
+  profit: "0.00",
+  preferredDividends: "0.00",
+  openingShares: "9999999999",
+  changes: [],
+  options: [
+    { count: "9999999999", exercisePrice: "0.01", averagePrice: "999999999.99" },
+    { count: "9999999999", exercisePrice: "0.01", averagePrice: "999999999.99" },
+  ],
+  convertibles: [
+    { interest: "0.00", taxRate: "0", shares: "9999999999" },
+    { interest: "999999999.99", taxRate: "0", shares: "1" },
+  ],
+};
+
 const samples: readonly (readonly [string, EarningsPerShareInput])[] = [
   ["FA-23", fa23EarningsPerShare.inputs],
   ...Object.entries(fa23Contrasts).map(
@@ -31,6 +62,9 @@ const samples: readonly (readonly [string, EarningsPerShareInput])[] = [
   ),
   ["FA-23 largest", fa23Largest.inputs],
   ["FA-23 fourTried", fourTried],
+  ["FA-23 bondRaisesEps", bondRaisesEps],
+  ["FA-23 zeroEarningsOption", zeroEarningsOption],
+  ["FA-23 zeroEarningsWidest", zeroEarningsWidest],
 ];
 
 /** The context's result, recomputed as the scope does: no `status`. */

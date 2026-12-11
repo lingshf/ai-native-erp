@@ -88,6 +88,39 @@ it("flexibleBudget answers in English without the teaching section", async () =>
   expect(result.status === "answer" && result.text).not.toContain("principles");
 });
 
+it("flexibleBudget demo says which verdicts were judged before rounding (D1157)", async () => {
+  const { target } = await start("demo");
+  const inputs = {
+    ...ma5.inputs,
+    ...{ budgetUnits: "1", actualUnits: "1", standardHoursPerUnit: "1" },
+    ...{ variableOverheadRate: "0.005", actualHours: "2", actualVariableOverhead: "0.01" },
+  };
+  const answerFor = async (sent: object, language: string) => {
+    const result = await askInterpret(target, flexibleBody({ inputs: sent }, { language }));
+    if (result.status !== "answer") throw new Error(`expected an answer, got ${result.status}`);
+    return result.text;
+  };
+  const answer = (language: string) => answerFor(inputs, language);
+  const zhAnswer = await answer("zh");
+  expect(zhAnswer).toContain("变动制造费用耗费差异 \u22120.01（持平*）");
+  expect(zhAnswer).toContain("变动制造费用效率差异 0.01（不利）");
+  expect(zhAnswer).toContain("（*按未舍入差异判定）。");
+  const enAnswer = await answer("en");
+  expect(enAnswer).toContain("variable overhead spending variance \u22120.01 (even*)");
+  expect(enAnswer).toContain(" (*judged before rounding). ");
+  expect(await answerFor(ma5.inputs, "en")).not.toContain("judged before rounding");
+});
+
+it("flexibleBudget tells the model verdicts are judged unrounded and to mention rounding", () => {
+  const instruction = interpretInstruction(true, "flexibleBudget");
+  expect(instruction).toContain("which is judged on the unrounded variance");
+  expect(instruction).toContain(
+    "when its `roundingNote` is true, say the shown amount is affected by rounding",
+  );
+  expect(instruction).toContain("for costs, actual above budget is unfavourable");
+  expect(instruction).not.toContain("a positive variance is unfavourable");
+});
+
 it("flexibleBudget rejects a sent result and out-of-rule inputs without calling AI", async () => {
   const { target, adapter } = await start("demo");
   const { actualFixedOverhead: _, ...thirteen } = ma5.inputs;

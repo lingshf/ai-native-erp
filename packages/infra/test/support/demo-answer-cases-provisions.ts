@@ -18,11 +18,32 @@ export function provisionsResult(input: ProvisionInput) {
   return provisionContextResult(calculated);
 }
 
+/** AUDIT-07 (D1157) FA24-6: the range with equal ends, the task book's input. */
+export const degenerateRange: ProvisionInput = {
+  ...fa24Contrasts.midpoint.inputs,
+  mode: "range",
+  low: "100000.00",
+  high: "100000.00",
+};
+/** The degenerate range at the limits: recognised, discounted, the reimbursement capped. */
+const degenerateRangeWidest: ProvisionInput = {
+  mode: "range",
+  low: "999999999.99",
+  high: "999999999.99",
+  likelihood: "100",
+  years: "30",
+  rate: "0.01",
+  reimbursement: "999999999.99",
+  reimbursementCertainty: "100",
+};
+
 const samples: readonly (readonly [string, ProvisionInput])[] = [
   ["FA-24", fa24Inputs],
   ...Object.entries(fa24Contrasts).flatMap(([name, { inputs, expected }]) =>
     expected.status === "calculated" ? [[`FA-24 ${name}`, inputs] as const] : [],
   ),
+  ["FA-24 degenerateRange", degenerateRange],
+  ["FA-24 degenerateRangeWidest", degenerateRangeWidest],
 ];
 
 export const provisionsAnswerCases: readonly AnswerCase[] = samples.map(([name, input]) => ({

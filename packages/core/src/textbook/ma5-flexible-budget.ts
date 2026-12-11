@@ -7,6 +7,8 @@ type Verdict = "favourable" | "unfavourable" | "even";
 interface Variance {
   readonly amount: string;
   readonly verdict: Verdict;
+  /** No amount here is rounded across zero, so no verdict carries the note (D1157). */
+  readonly roundingNote: false;
 }
 export interface FlexibleBudgetScenario {
   readonly id: string;
@@ -38,9 +40,9 @@ export interface FlexibleBudgetScenario {
   };
 }
 
-const U = (amount: string): Variance => ({ amount, verdict: "unfavourable" });
-const F = (amount: string): Variance => ({ amount, verdict: "favourable" });
-const even: Variance = { amount: "0.00", verdict: "even" };
+const U = (amount: string): Variance => ({ amount, verdict: "unfavourable", roundingNote: false });
+const F = (amount: string): Variance => ({ amount, verdict: "favourable", roundingNote: false });
+const even: Variance = { amount: "0.00", verdict: "even", roundingNote: false };
 
 function row(
   key: string,

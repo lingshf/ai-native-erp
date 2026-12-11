@@ -78,6 +78,47 @@ export function cvpInputIssues(input: Partial<Record<keyof CvpInputs, unknown>>)
     .map((key) => ({ path: [key], code: "invalid_decimal" }));
 }
 
+/** The well-formed inputs as micros, in `cvpInputKeys` order: p, v, f, t, q. */
+const inputMicros = (input: CvpInputs) =>
+  cvpInputKeys.map((key) => micros(input[key])) as [bigint, bigint, bigint, bigint, bigint];
+
+const absolute = (value: bigint) => (value < 0n ? -value : value);
+
+/**
+ * The exact contribution and profit at the actual volume, and each factor's profit change for a
+ * +10% change ×10, all in micros²; the order of `deltas` is the order of `sensitivity`.
+ */
+function profitChanges(p: bigint, v: bigint, f: bigint, q: bigint) {
+  const contribution = q * (p - v);
+  const profit = contribution - f * SCALE;
+  const deltas: Record<CvpFactor, bigint> = {
+    price: q * p,
+    unitVariableCost: -q * v,
+    fixedCost: -f * SCALE,
+    actualVolume: contribution,
+  };
+  return { contribution, profit, deltas };
+}
+
+/**
+ * AUDIT-07 (D1157) MA1-1: the factors whose +10% change moves profit most, by the exact profit
+ * change (never the rounded `coefficient`), every one of a tie in `sensitivity` order. Empty
+ * when the result is invalid or profit is not above 0, where there is no ranking.
+ */
+export function cvpMostSensitive(input: CvpInputs): readonly CvpFactor[] {
+  if (cvpInputIssues(input).length) return [];
+  const [p, v, f, , q] = inputMicros(input);
+  if (p <= v) return [];
+  const { profit, deltas } = profitChanges(p, v, f, q);
+  if (profit <= 0n) return [];
+  const factors = Object.keys(deltas) as CvpFactor[];
+  const largest = factors.reduce((max, factor) => {
+    const size = absolute(deltas[factor]);
+    return size > max ? size : max;
+  }, 0n);
+  return factors.filter((factor) => absolute(deltas[factor]) === largest);
+}
+
 /**
  * MA-1 (FAMA §4): unit contribution, contribution ratio, break-even, target volume, profit at the
  * actual volume, margin of safety, operating leverage and each factor's +10% sensitivity. A
@@ -86,13 +127,7 @@ export function cvpInputIssues(input: Partial<Record<keyof CvpInputs, unknown>>)
 export function calculateCvp(input: CvpInputs): CvpResult {
   const malformed = cvpInputIssues(input);
   if (malformed.length) return { status: "invalid", issues: malformed };
-  const [p, v, f, t, q] = cvpInputKeys.map((key) => micros(input[key])) as [
-    bigint,
-    bigint,
-    bigint,
-    bigint,
-    bigint,
-  ];
+  const [p, v, f, t, q] = inputMicros(input);
   const c = p - v;
   if (c <= 0n)
     return {
@@ -100,15 +135,8 @@ export function calculateCvp(input: CvpInputs): CvpResult {
       issues: [{ path: ["unitVariableCost"], code: "contribution_not_positive" }],
     };
   const s2 = SCALE * SCALE;
-  const contribution = q * c;
-  const profit = contribution - f * SCALE;
+  const { contribution, profit, deltas } = profitChanges(p, v, f, q);
   const positive = profit > 0n;
-  const deltas: Record<CvpFactor, bigint> = {
-    price: q * p,
-    unitVariableCost: -q * v,
-    fixedCost: -f * SCALE,
-    actualVolume: contribution,
-  };
   return {
     status: "result",
     unitContribution: decimalRatio(c, SCALE),

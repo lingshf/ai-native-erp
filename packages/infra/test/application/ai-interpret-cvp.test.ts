@@ -7,7 +7,8 @@ import { copilotPort, recordingPort, type AiCall } from "../support/ai-intent.ts
 import { askInterpret } from "../support/ai-interpret.ts";
 import { expectNoWritesTo, trackSqliteConnections } from "../support/company-db-snapshot.ts";
 
-// FAMA-03 (AI epic §2.1 FAMA-03 row, D857): only the five inputs and their result leave.
+// FAMA-03 (AI epic §2.1 FAMA-03 row, D857): only the five inputs, their result and (AUDIT-07,
+// D1157) the factors that move profit most leave.
 let fixture: Awaited<ReturnType<typeof aiHttpFixture>> | undefined;
 let tracking: { stop(): void } | undefined;
 afterEach(async () => {
@@ -59,11 +60,12 @@ const expected = (prompt: string, teaching = true, language = "zh"): AiCall => (
       actualVolume: "800",
     },
     result: { status: "result", ...sample.expected },
+    mostSensitive: ["price"],
   },
 });
 
 for (const mode of ["demo", "copilot"] as const)
-  it(`${mode}: sends exactly the five inputs and their result, without writing`, async () => {
+  it(`${mode}: sends exactly the five inputs, their result and the most sensitive factors, without writing`, async () => {
     const { target, adapter } = await start(mode);
     await expectNoWritesTo(target.filename, async () => {
       const result = await askInterpret(target, body({ question: " 哪个因素影响最大？ " }));
@@ -92,6 +94,7 @@ it("interprets a result without a break-even point, in English without the teach
       status: "invalid",
       issues: [{ path: ["unitVariableCost"], code: "contribution_not_positive" }],
     },
+    mostSensitive: [],
   });
 });
 

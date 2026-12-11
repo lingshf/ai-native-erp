@@ -46,6 +46,11 @@ const basisClaim = {
     `The best estimate ${e} is the midpoint of the range, each point in which is as likely as any other.`,
 } as const satisfies Record<ProvisionClaims["basis"], (e: string) => string>;
 
+const basisSentence = (claims: ProvisionClaims) =>
+  claims.degenerateRange
+    ? `The low and high ends of the range are equal, so the amount is certain: the best estimate is ${claims.bestEstimate}.`
+    : basisClaim[claims.basis](claims.bestEstimate);
+
 /**
  * The claims this result allows as English sentences, in the answer's order, each from one field
  * of `provisionsClaims` and nothing else; the demo's English answer says the same sentences.
@@ -53,7 +58,7 @@ const basisClaim = {
 export function provisionsClaimSentences(claims: ProvisionClaims): string[] {
   return [
     tierClaim[claims.classification](claims.likelihood),
-    basisClaim[claims.basis](claims.bestEstimate),
+    basisSentence(claims),
     claims.discounted &&
       `Measured at present value, the carrying amount ${claims.discounted.carrying} is below the best estimate; the first year's interest is ${claims.discounted.firstYearInterest}.`,
     claims.undiscounted && "It is not discounted, so there is no interest to recognise.",

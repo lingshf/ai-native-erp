@@ -19,6 +19,11 @@ export interface ProvisionClaims {
   /** The likelihood as a percentage without trailing zeros, e.g. "90" or "50.01". */
   readonly likelihood: string;
   readonly basis: ProvisionBasis;
+  /**
+   * Range mode with low and high exactly equal (D1157): the amount is certain, so the midpoint
+   * sentence, which says each point in the range is as likely as any other, is not said.
+   */
+  readonly degenerateRange: boolean;
   readonly bestEstimate: string;
   /** Recognised and C < E: measured at present value, with the first year's interest. */
   readonly discounted: { readonly carrying: string; readonly firstYearInterest: string } | null;
@@ -47,6 +52,7 @@ export function provisionsClaims(
     classification: figures.classification,
     likelihood: percentText(input.likelihood),
     basis: figures.basis,
+    degenerateRange: input.mode === "range" && hundredths(input.low) === hundredths(input.high),
     bestEstimate: figures.bestEstimate,
     discounted: discounted
       ? { carrying: figures.carrying, firstYearInterest: figures.firstYearInterest }

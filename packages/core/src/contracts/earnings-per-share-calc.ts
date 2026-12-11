@@ -50,6 +50,8 @@ export interface DilutionStepExact extends PotentialShares {
   readonly eps: Fraction | null;
   readonly epsAfter: Fraction | null;
   readonly included: boolean;
+  /** Tried, and the trial's EPS equals the EPS before it exactly: neither dilutive nor antidilutive. */
+  readonly unchanged: boolean;
 }
 export interface EarningsPerShareExact {
   readonly available: Fraction;
@@ -88,7 +90,13 @@ function bondShares({ convertibles }: EarningsPerShareBasis): PotentialShares[] 
   }));
 }
 
-/** Ranked items by incremental EPS, ties in input order; each kept only if EPS strictly falls. */
+/**
+ * Ranked items by incremental EPS, ties in input order; each kept only if EPS strictly falls.
+ * AUDIT-07 (D1157): one exact comparison sorts each trial into falls (`included`), stays equal
+ * (`unchanged`) or rises (neither); nothing rounded is compared. `unchanged` → claims `noEffect`
+ * → ✦ "leaves EPS unchanged", page `eps.conclusion.noEffect`; a rise → claims `antidilutive` →
+ * ✦ "EPS rises", page `eps.conclusion.excluded`.
+ */
 function dilute(available: Fraction, weighted: Fraction, items: readonly PotentialShares[]) {
   const withEps = items.map((item) => ({
     ...item,
@@ -102,13 +110,13 @@ function dilute(available: Fraction, weighted: Fraction, items: readonly Potenti
     const earnings = plus(current.earnings, item.earnings);
     const shares = plus(current.shares, item.shares);
     const epsAfter = over(earnings, shares);
-    const included = below(epsAfter, current.eps);
-    if (included) current = { earnings, shares, eps: epsAfter };
-    return { ...item, epsAfter, included };
+    const order = compare(epsAfter, current.eps);
+    if (order < 0) current = { earnings, shares, eps: epsAfter };
+    return { ...item, epsAfter, included: order < 0, unchanged: order === 0 };
   });
   const unranked = withEps
     .filter((item) => !item.ranked)
-    .map((item) => ({ ...item, epsAfter: null, included: false }));
+    .map((item) => ({ ...item, epsAfter: null, included: false, unchanged: false }));
   return { steps: [...trials, ...unranked], diluted: current.eps };
 }
 
@@ -134,6 +142,7 @@ export interface DilutionStepFigures {
   readonly incrementalEps: string | null;
   readonly epsAfter: string | null;
   readonly included: boolean;
+  readonly unchanged: boolean;
 }
 /** Exactly the keys of the result (D1135 ④); `steps` in trial order, unranked options last. */
 export interface EarningsPerShareFigures {
@@ -154,6 +163,7 @@ const stepShown = (step: DilutionStepExact): DilutionStepFigures => ({
   incrementalEps: moneyOrNull(step.eps),
   epsAfter: moneyOrNull(step.epsAfter),
   included: step.included,
+  unchanged: step.unchanged,
 });
 
 /** The result as shown: the exact figures rounded only now. */
