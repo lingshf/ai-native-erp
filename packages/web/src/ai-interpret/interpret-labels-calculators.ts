@@ -30,6 +30,7 @@ import { supportAllocationInterpretLabels } from "./interpret-labels-support-all
 import { intangibleAssetInterpretLabels } from "./interpret-labels-intangible-asset.ts";
 import { jointProductsInterpretLabels } from "./interpret-labels-joint-products.ts";
 import { earningsPerShareInterpretLabels } from "./interpret-labels-earnings-per-share.ts";
+import { cashBudgetInterpretLabels } from "./interpret-labels-cash-budget.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -68,6 +69,7 @@ export const calculatorInterpretLabels = {
     intangibleAsset: intangibleAssetInterpretLabels.zh,
     jointProducts: jointProductsInterpretLabels.zh,
     earningsPerShare: earningsPerShareInterpretLabels.zh,
+    cashBudget: cashBudgetInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -105,6 +107,7 @@ export const calculatorInterpretLabels = {
     intangibleAsset: intangibleAssetInterpretLabels.en,
     jointProducts: jointProductsInterpretLabels.en,
     earningsPerShare: earningsPerShareInterpretLabels.en,
+    cashBudget: cashBudgetInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

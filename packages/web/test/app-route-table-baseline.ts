@@ -239,6 +239,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-47 (D1136): appended after joint-products.
+  [
+    "/management/cash-budget",
+    "/management/cash-budget",
+    "../src/management/CashBudget.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -412,4 +420,6 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.management", "shell.supportAllocation", "/management/support-allocation", false],
   // FAMA-44 (D1130): appended after support-allocation.
   ["shell.nav.management", "shell.jointProducts", "/management/joint-products", false],
+  // FAMA-47 (D1136): appended after joint-products.
+  ["shell.nav.management", "shell.cashBudget", "/management/cash-budget", false],
 ];

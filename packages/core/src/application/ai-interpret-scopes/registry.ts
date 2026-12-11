@@ -75,6 +75,7 @@ import { supportAllocationScope } from "./support-allocation.ts";
 import { intangibleAssetScope } from "./intangible-asset.ts";
 import { jointProductsScope } from "./joint-products.ts";
 import { earningsPerShareScope } from "./earnings-per-share.ts";
+import { cashBudgetScope } from "./cash-budget.ts";
 import { ledgerAccountScope } from "./ledger-account.ts";
 import { businessEventScope } from "./business-event.ts";
 import { fxRateScope } from "./fx-rate.ts";
@@ -241,6 +242,7 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   intangibleAsset: intangibleAssetScope,
   jointProducts: jointProductsScope,
   earningsPerShare: earningsPerShareScope,
+  cashBudget: cashBudgetScope,
   ledgerAccount: ledgerAccountScope,
   businessEvent: businessEventScope,
   fxRate: fxRateScope,
