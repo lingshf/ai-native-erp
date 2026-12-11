@@ -106,7 +106,10 @@ export function earningsPerShareClaimsInstruction(claims: EarningsPerShareClaims
   ];
   if (claims.dilutedBelowBasic)
     sentences.push(`Diluted EPS ${claims.diluted} is below basic EPS ${claims.basic}.`);
-  if (claims.noneDilutive) sentences.push("No item is dilutive, so diluted EPS equals basic EPS.");
+  if (claims.noPotentialOrdinaryShares)
+    sentences.push("There are no options or convertible bonds, so diluted EPS equals basic EPS.");
+  else if (claims.noneDilutive)
+    sentences.push("No item is dilutive, so diluted EPS equals basic EPS.");
   if (claims.lossAntidilutive)
     sentences.push(
       "With a loss, potential ordinary shares reduce the loss per share, so they are antidilutive.",

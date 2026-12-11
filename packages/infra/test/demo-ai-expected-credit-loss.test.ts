@@ -73,14 +73,14 @@ describe("demoExpectedCreditLoss", () => {
   });
 
   it("no unchanged sentence when the expected loss moves or there is no allowance to unwind", () => {
-    const zeroRate: Inputs = {
+    const noLosses: Inputs = {
       ...cases.twoStageThree.inputs,
       assessments: [
         { stage: "3", expectedLoss: "0.00" },
         { stage: "3", expectedLoss: "0.00" },
       ],
     } as Inputs;
-    for (const inputs of [fa18.inputs, zeroRate]) {
+    for (const inputs of [fa18.inputs, noLosses]) {
       expect(answer("zh", inputs)).not.toContain("预期信用损失不变");
       expect(answer("en", inputs)).not.toContain("Expected losses are unchanged");
     }

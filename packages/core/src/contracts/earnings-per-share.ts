@@ -217,6 +217,8 @@ export function calculateEarningsPerShare(input: EarningsPerShareInput): Earning
  * Every claim the interpretation may make, each from the exact figures (D1135 ⑤). AUDIT-02
  * (D1144): the page reads the same fields as ✦, so neither decides a claim again.
  * - `lossAntidilutive` → page `eps.lossNote`; ✦ "a loss makes every item antidilutive".
+ * - `noPotentialOrdinaryShares` → page `eps.noPotential`; ✦ "there are no options or convertible
+ *   bonds" (AUDIT-11, D1160), said instead of "no item is dilutive".
  * - `noneDilutive` → page `eps.noneDilutive`; ✦ "no item is dilutive".
  * - `noEffect` → page `eps.conclusion.noEffect` (from each step's `unchanged`); ✦ "leaves EPS
  *   unchanged". `antidilutive` → page `eps.conclusion.excluded`; ✦ "EPS rises" (D1157).
@@ -236,6 +238,11 @@ export interface EarningsPerShareClaims {
   /** Items tried and left out because EPS stayed exactly the same: not antidilutive (IAS 33.5). */
   readonly noEffect: readonly PotentialShareId[];
   readonly dilutedBelowBasic: boolean;
+  /**
+   * No option or convertible bond at all, counted exactly from `steps` (an option at or below the
+   * exercise price is still a step, with `ranked` false). Then `noneDilutive` is true as well.
+   */
+  readonly noPotentialOrdinaryShares: boolean;
   readonly noneDilutive: boolean;
   /** A loss with at least one item tried: every item that lessens the loss per share is out. */
   readonly lossAntidilutive: boolean;
@@ -266,6 +273,7 @@ export function earningsPerShareClaims(
     antidilutive: ids(({ ranked, included, unchanged }) => ranked && !included && !unchanged),
     noEffect: ids(({ ranked, unchanged }) => ranked && unchanged),
     dilutedBelowBasic: included.length > 0,
+    noPotentialOrdinaryShares: steps.length === 0,
     noneDilutive: included.length === 0,
     lossAntidilutive: result.loss && steps.some(({ ranked }) => ranked),
   };

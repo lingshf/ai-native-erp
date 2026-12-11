@@ -13,6 +13,17 @@ import {
 import { earningsPerShareScope } from "../../src/application/ai-interpret-scopes/earnings-per-share.ts";
 import { fa23Contrasts as cases, fa23EarningsPerShare as fa23 } from "../../src/textbook/index.ts";
 
+/** AUDIT-11 (D1160): a loss with no options or bonds; O1 alone at its exercise price. */
+const lossNoPotential: EarningsPerShareInput = {
+  ...cases.noPotentialShares.inputs,
+  profit: "-1150000.00",
+  preferredDividends: "0.00",
+};
+const optionAtPriceOnly: EarningsPerShareInput = {
+  ...cases.optionAtPrice.inputs,
+  convertibles: [],
+};
+
 /** The claims of the result the page and the scope calculate from `input`. */
 function claimsFor(input: EarningsPerShareInput) {
   const calculated = calculateEarningsPerShare(input);
@@ -35,6 +46,7 @@ describe("FA-23 claim gate", () => {
       antidilutive: [],
       noEffect: [],
       dilutedBelowBasic: true,
+      noPotentialOrdinaryShares: false,
       noneDilutive: false,
       lossAntidilutive: false,
     });
@@ -76,6 +88,24 @@ describe("FA-23 claim gate", () => {
       expect(claims.lossAntidilutive).toBe(false);
     },
   );
+
+  // AUDIT-11 (D1160) FA23-2: "no potential shares" is decided here from the exact steps.
+  it.each([
+    ["noPotentialShares", cases.noPotentialShares.inputs, true],
+    ["lossNoPotential", lossNoPotential, true],
+    ["equalIsNotDecrease", cases.equalIsNotDecrease.inputs, false],
+    ["optionAtPriceOnly", optionAtPriceOnly, false],
+    ["sample", fa23.inputs, false],
+  ] as const)("%s: noPotentialOrdinaryShares is %s", (_, input, none) => {
+    const claims = claimsFor(input);
+    expect(claims.noPotentialOrdinaryShares).toBe(none);
+    if (none) expect([claims.noneDilutive, claims.lossAntidilutive]).toEqual([true, false]);
+  });
+
+  it("optionAtPriceOnly: O1 is there but out of the money, so none is dilutive", () => {
+    const claims = claimsFor(optionAtPriceOnly);
+    expect([claims.outOfMoney, claims.noneDilutive]).toEqual([["O1"], true]);
+  });
 
   it("case 12: equal when shown, but the exact diluted EPS is below basic", () => {
     const claims = claimsFor(cases.afterTaxInterestExact.inputs);
@@ -189,5 +219,24 @@ describe("the registry's claims hook", () => {
     }
     const falls = await instructionFor(fa23.inputs);
     expect(falls).not.toMatch(/antidilutive \(EPS|leaves EPS unchanged/);
+  });
+
+  it("says there are no options or bonds only when there are none (D1160)", async () => {
+    const NO_POTENTIAL =
+      "There are no options or convertible bonds, so diluted EPS equals basic EPS.";
+    const NONE = "No item is dilutive, so diluted EPS equals basic EPS.";
+    for (const input of [cases.noPotentialShares.inputs, lossNoPotential]) {
+      const instruction = await instructionFor(input);
+      expect(instruction).toContain(NO_POTENTIAL);
+      expect(instruction).not.toContain(NONE);
+    }
+    for (const input of [cases.equalIsNotDecrease.inputs, optionAtPriceOnly]) {
+      const instruction = await instructionFor(input);
+      expect(instruction).toContain(NONE);
+      expect(instruction).not.toContain(NO_POTENTIAL);
+    }
+    const sample = await instructionFor(fa23.inputs);
+    expect(sample).not.toContain(NO_POTENTIAL);
+    expect(sample).not.toContain(NONE);
   });
 });

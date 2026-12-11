@@ -55,6 +55,29 @@ export const zeroEarningsWidest: EarningsPerShareInput = {
   ],
 };
 
+/** AUDIT-11 (D1160) FA23-2: a loss with no options or bonds; nothing is tried. */
+export const lossNoPotential: EarningsPerShareInput = {
+  ...fa23Contrasts.noPotentialShares.inputs,
+  profit: "-1150000.00",
+  preferredDividends: "0.00",
+};
+/** AUDIT-11 (D1160): only O1, at its exercise price: one potential share, none dilutive. */
+export const optionAtPriceOnly: EarningsPerShareInput = {
+  ...fa23Contrasts.optionAtPrice.inputs,
+  convertibles: [],
+};
+/** AUDIT-11 (D1160): the largest figures with no options or bonds, gain and loss. */
+const largestNoPotential: EarningsPerShareInput = {
+  ...fa23Largest.inputs,
+  options: [],
+  convertibles: [],
+};
+const largestLossNoPotential: EarningsPerShareInput = {
+  ...largestNoPotential,
+  profit: `-${largestNoPotential.profit}`,
+  preferredDividends: "0.00",
+};
+
 const samples: readonly (readonly [string, EarningsPerShareInput])[] = [
   ["FA-23", fa23EarningsPerShare.inputs],
   ...Object.entries(fa23Contrasts).map(
@@ -65,6 +88,10 @@ const samples: readonly (readonly [string, EarningsPerShareInput])[] = [
   ["FA-23 bondRaisesEps", bondRaisesEps],
   ["FA-23 zeroEarningsOption", zeroEarningsOption],
   ["FA-23 zeroEarningsWidest", zeroEarningsWidest],
+  ["FA-23 lossNoPotential", lossNoPotential],
+  ["FA-23 optionAtPriceOnly", optionAtPriceOnly],
+  ["FA-23 largest, no potential shares", largestNoPotential],
+  ["FA-23 largest loss, no potential shares", largestLossNoPotential],
 ];
 
 /** The context's result, recomputed as the scope does: no `status`. */
