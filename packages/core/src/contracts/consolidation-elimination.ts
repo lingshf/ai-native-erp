@@ -186,6 +186,9 @@ export function consolidationEliminationAcquisition(
  * - `incomeElimination` from that entry's lines (income side: `investmentIncome` or `nciIncome`;
  *   distribution side: `distributions`): `incomeAndDistributions` → ✦ "互相抵销"; `incomeOnly` →
  *   ✦ "没有利润分配可抵销"; `distributionsOnly` → ✦ "本年没有投资收益"; `none` → no clause;
+ * - `incomeAccount`, `incomeLoss` from that entry's income line (#905 review): the ✦ answer names
+ *   投资收益 only when the entry has an `investmentIncome` line, else 少数股东损益, and on a loss
+ *   says "子公司亏损" instead of calling either line income;
  * - `investmentElimination`, `intraSales`, `unrealizedProfit`: whether that entry exists; the
  *   instruction walks through only the entries that do.
  */
@@ -196,6 +199,10 @@ export interface ConsolidationEliminationAnswerClaims {
     | "incomeOnly"
     | "distributionsOnly"
     | "none";
+  /** The income line the entry names: `investmentIncome` when it has one, else `nciIncome`. */
+  readonly incomeAccount: "investmentIncome" | "nciIncome" | "none";
+  /** A loss when the income lines are credits (both shares share the year's sign). */
+  readonly incomeLoss: boolean;
   readonly investmentElimination: boolean;
   readonly intraSales: boolean;
   readonly unrealizedProfit: boolean;
@@ -216,6 +223,9 @@ export function consolidationEliminationAnswerClaims({
   const incomeLines = entries.find(({ step }) => step === "incomeElimination")?.lines ?? [];
   const hasLine = (...accounts: ConsolidationAccount[]) =>
     incomeLines.some(({ account }) => accounts.includes(account));
+  const incomeLine =
+    incomeLines.find(({ account }) => account === "investmentIncome") ??
+    incomeLines.find(({ account }) => account === "nciIncome");
   return {
     costToEquity: presence(has("equityAdjustment"), has("dividendAdjustment"), [
       "both",
@@ -228,6 +238,12 @@ export function consolidationEliminationAnswerClaims({
       hasLine("distributions"),
       ["incomeAndDistributions", "incomeOnly", "distributionsOnly", "none"],
     ),
+    incomeAccount: incomeLine
+      ? incomeLine.account === "investmentIncome"
+        ? "investmentIncome"
+        : "nciIncome"
+      : "none",
+    incomeLoss: incomeLine?.side === "credit",
     investmentElimination: has("investmentElimination"),
     intraSales: has("intraSales"),
     unrealizedProfit: has("unrealizedProfit"),

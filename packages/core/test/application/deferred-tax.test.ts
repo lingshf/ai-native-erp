@@ -171,6 +171,8 @@ describe("FA-11 claims instruction (AUDIT-05)", () => {
       "is more than the `currentTax`: explain why",
     );
     expect(instructionOf(dtlReversalOnly)).toContain("is less than the `currentTax`: explain why");
+    // D1156: the FA-11 sample itself is a benefit.
+    expect(instructionOf(fa11.inputs)).toContain("is less than the `currentTax`: explain why");
   });
 
   it("asks for no difference when the net deferred tax is zero", () => {

@@ -34,7 +34,7 @@ function incomeShareClause({ figures: f, zh }: Shape) {
       ? `子公司亏损，第 1 笔借贷对调，借投资收益、贷长期股权投资 ${magnitude} 元`
       : `确认投资收益 ${magnitude} 元`;
   return loss
-    ? `a loss swaps entry 1's sides (Dr investment income ${magnitude})`
+    ? `a loss swaps entry 1 (Dr investment income ${magnitude})`
     : `${magnitude} investment income`;
 }
 
@@ -44,9 +44,11 @@ function incomeShareClause({ figures: f, zh }: Shape) {
  */
 function adjustmentSentence(shape: Shape) {
   const { figures: f, claims, zh } = shape;
+  const dividendIncome =
+    f.costMethodIncome === "0.00" ? "" : ` (${f.costMethodIncome} dividend income)`;
   const cost = zh
     ? `母公司个别报表用成本法，只确认股利收入 ${f.costMethodIncome} 元；`
-    : `The parent's books use the cost method (${f.costMethodIncome} dividend income); `;
+    : `The parent's books use the cost method${dividendIncome}; `;
   const moves = zh
     ? "底稿先调为权益法，投资才能与子公司权益对上："
     : "the worksheet first moves to the equity method: ";
@@ -65,7 +67,7 @@ function adjustmentSentence(shape: Shape) {
     case "dividendOnly":
       return zh
         ? `${cost}底稿先调为权益法：应享收益份额为 0，不确认投资收益，冲回股利 ${f.dividendShare} 元，${adjusted}`
-        : `${cost}${moves}the income share is 0, so no investment income is recognised; reversing the ${f.dividendShare} dividend ${adjusted}`;
+        : `${cost}the equity method recognises no investment income on a 0 income share; reversing the ${f.dividendShare} dividend ${adjusted}`;
     case "none":
       return zh
         ? `${cost}成本法与权益法下投资相同，底稿无需调整分录。`
@@ -73,26 +75,43 @@ function adjustmentSentence(shape: Shape) {
   }
 }
 
-/** The investment income against the distributions, by the lines the entry has (FA13-3). */
-function incomeEliminationClause({ figures: f, claims, zh }: Shape) {
-  const loss = f.incomeShare.startsWith("-");
+/** The income line the entry has: 投资收益 only when there is an `investmentIncome` line. */
+function incomeName({ claims, zh }: Shape) {
+  const [zhName, enName] =
+    claims.incomeAccount === "investmentIncome"
+      ? ["投资收益", "investment income"]
+      : ["少数股东损益", "NCI income"];
+  return zh ? zhName : enName;
+}
+
+/**
+ * The income against the distributions, by the lines the entry has (FA13-3; #905 review): the
+ * income named by its line, and a loss called a loss, whichever share it falls to.
+ */
+function incomeEliminationClause(shape: Shape) {
+  const { figures: f, claims, zh } = shape;
+  const income = incomeName(shape);
   const distributions =
     f.entries
       .find(({ step }) => step === "incomeElimination")
       ?.lines.find(({ account }) => account === "distributions")?.amount ?? "0.00";
   switch (claims.incomeElimination) {
     case "incomeAndDistributions":
+      if (claims.incomeLoss)
+        return zh
+          ? "；子公司亏损与利润分配一并冲减未分配利润。"
+          : "; the loss and distributions reduce retained earnings. ";
       return zh
-        ? "；投资收益与子公司利润分配互相抵销。"
-        : "; investment income offsets the distributions. ";
+        ? `；${income}与子公司利润分配互相抵销。`
+        : `; ${income} offsets the distributions. `;
     case "incomeOnly":
-      if (zh)
-        return loss
-          ? "；投资损失冲减子公司未分配利润，本年没有利润分配可抵销。"
-          : "；投资收益转入子公司未分配利润，本年没有利润分配可抵销。";
-      return loss
-        ? "; the loss reduces retained earnings, with no distributions to offset. "
-        : "; investment income goes to retained earnings; there are no distributions to offset. ";
+      if (claims.incomeLoss)
+        return zh
+          ? "；子公司亏损冲减未分配利润，本年没有利润分配可抵销。"
+          : "; the loss reduces retained earnings; no distributions to offset. ";
+      return zh
+        ? `；${income}转入子公司未分配利润，本年没有利润分配可抵销。`
+        : `; ${income} goes to retained earnings; there are no distributions to offset. `;
     case "distributionsOnly":
       return zh
         ? `；本年没有投资收益，子公司利润分配 ${distributions} 元冲减未分配利润。`
@@ -131,7 +150,7 @@ function principles({ figures: f, wholly, zh }: Shape) {
   const unrealized = f.unrealizedProfit !== "0.00";
   if (zh)
     return `会计原理：母公司控制子公司，就要把它纳入合并范围。个别报表用成本法；与权益法有差异时，底稿上调为权益法（与 FA-12 相同），再与子公司权益抵销。${wholly ? "" : "少数股东权益是子公司净资产中不属于母公司的部分，少数股东损益是其净利润中的相应部分，都由总额减母公司份额得到。"}${intra ? "集团内部购销对集团不产生收入。" : ""}${unrealized ? "顺流交易的未实现利润在存货售出前不能确认。" : ""}多法人账簿上的合并不在本页。`;
-  return `Accounting principles: control means consolidation. Where the cost and equity methods differ, the worksheet moves to the equity method (as in FA-12) and eliminates it against the subsidiary's equity.${wholly ? "" : " NCI is total less the parent's share."}${intra ? " Intra-group sales earn the group nothing." : ""}${unrealized ? " Downstream unrealized profit waits until the goods are sold." : ""} Multi-entity consolidation is not on this page.`;
+  return `Accounting principles: control means consolidation. Where the cost and equity methods differ, the worksheet moves to the equity method (FA-12) and eliminates it against the subsidiary's equity.${wholly ? "" : " NCI is total less the parent's share."}${intra ? " Intra-group sales earn the group nothing." : ""}${unrealized ? " Downstream unrealized profit waits until the goods are sold." : ""} Multi-entity consolidation is not on this page.`;
 }
 
 /**

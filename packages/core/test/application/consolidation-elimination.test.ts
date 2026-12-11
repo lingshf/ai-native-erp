@@ -196,4 +196,46 @@ describe("FA-13 answer claims (AUDIT-05)", () => {
       "the distributions taken out of retained earnings",
     );
   });
+
+  // #905 review: the income line, not the parent's share, decides how the entry is described.
+  it("reads the income line's account and direction", () => {
+    const nciLoss = {
+      ...incomeOnly,
+      subsidiaryOpeningEquity: "10000000.03",
+      subsidiaryNetIncome: "-0.01",
+      intraSales: "0.00",
+      intraCost: "0.00",
+      unsoldPercent: "0.00",
+    };
+    expect(claimsOf(fa13.inputs)).toMatchObject({
+      incomeAccount: "investmentIncome",
+      incomeLoss: false,
+    });
+    expect(claimsOf(nciLoss)).toMatchObject({
+      incomeElimination: "incomeOnly",
+      incomeAccount: "nciIncome",
+      incomeLoss: true,
+    });
+    expect(claimsOf(fa13Contrasts.loss.inputs).incomeLoss).toBe(true);
+    expect(claimsOf(dividendOnly).incomeAccount).toBe("none");
+    const instruction = consolidationEliminationClaimsInstruction(claimsOf(nciLoss));
+    expect(instruction).toContain(
+      "the loss taken out of retained earnings, with no distributions to offset (do not call the loss income)",
+    );
+    expect(instruction).not.toContain("investment income");
+    expect(
+      consolidationEliminationClaimsInstruction(
+        claimsOf({ ...fa13Contrasts.loss.inputs, subsidiaryDividends: "100000.00" }),
+      ),
+    ).toContain("the loss and the distributions, both taken out of retained earnings");
+    expect(
+      consolidationEliminationClaimsInstruction(
+        claimsOf({
+          ...nciLoss,
+          subsidiaryOpeningEquity: "10000000.02",
+          subsidiaryNetIncome: "0.01",
+        }),
+      ),
+    ).toContain("the `nciIncome` (there is no investment income) carried to retained earnings");
+  });
 });

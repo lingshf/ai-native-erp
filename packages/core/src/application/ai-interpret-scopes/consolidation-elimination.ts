@@ -85,16 +85,37 @@ const equityMethodSentences: Record<ConsolidationEliminationAnswerClaims["costTo
     none: "The investment is the same under the cost and the equity method: say the worksheet needs no adjusting entry, and explain no adjustment to the equity method.",
   };
 
-const incomeEliminationParts: Record<
-  ConsolidationEliminationAnswerClaims["incomeElimination"],
-  string | undefined
-> = {
-  incomeAndDistributions: "the investment income against the distributions (`nciIncome`)",
-  incomeOnly:
-    "the investment income or loss (`nciIncome`) carried to retained earnings, with no distributions to offset",
-  distributionsOnly: "the distributions taken out of retained earnings, with no investment income",
-  none: undefined,
-};
+/**
+ * The income elimination as its lines have it (#905 review): a loss is never called income, and
+ * only an entry with an `investmentIncome` line is said to have investment income.
+ */
+function incomeEliminationPart({
+  incomeElimination,
+  incomeAccount,
+  incomeLoss,
+}: ConsolidationEliminationAnswerClaims): string | undefined {
+  const income =
+    incomeAccount === "investmentIncome"
+      ? "the investment income"
+      : "the `nciIncome` (there is no investment income)";
+  const loss = "(do not call the loss income)";
+  switch (incomeElimination) {
+    case "incomeAndDistributions":
+      if (incomeLoss)
+        return `the loss and the distributions, both taken out of retained earnings ${loss}`;
+      return incomeAccount === "investmentIncome"
+        ? "the investment income against the distributions (`nciIncome`)"
+        : `${income} against the distributions`;
+    case "incomeOnly":
+      if (incomeLoss)
+        return `the loss taken out of retained earnings, with no distributions to offset ${loss}`;
+      return `${income} carried to retained earnings, with no distributions to offset`;
+    case "distributionsOnly":
+      return "the distributions taken out of retained earnings, with no investment income";
+    case "none":
+      return undefined;
+  }
+}
 
 /**
  * AUDIT-05 (D1152, FA13-5, FA13-6): the adjustment to the equity method and the order of the
@@ -106,7 +127,7 @@ export function consolidationEliminationClaimsInstruction(
   const parts = [
     claims.investmentElimination &&
       "the investment against the subsidiary's equity (`subsidiaryEndingEquity`, `nciEnding`)",
-    incomeEliminationParts[claims.incomeElimination],
+    incomeEliminationPart(claims),
     claims.intraSales && "the intra-group sale eliminated in full",
     claims.unrealizedProfit &&
       "the `unrealizedProfit` left in inventory, which the parent bears in full on a downstream sale",
