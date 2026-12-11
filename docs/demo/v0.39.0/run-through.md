@@ -48,7 +48,7 @@ slot-run 摘要（`logs/slot-run-summary.log`）：`demo-v0.39.0 exit=0 counted-
 | 正式 | `logs/account-receipt-formal.txt` | `erp-demo-55ea6ab8-3136-4c8c-b565-2d14bfd623fd` | `0b2635551ffd008308b84112412907e28011af27382a464136cae7da3836d3e7` |
 | 浏览器干跑 | `logs/account-receipt-dry.txt` | `erp-demo-3ff7c4a3-a81f-416e-8f9b-5925210279ab` | `b60dbe15bef7730f07683a05ee1d0f50f3524b3c58ee348c537fa47be9c80ba5` |
 
-原 `slot-summary.log` 含 39 条 `excluded` 判定：SR-X1=2、SR-X2=31、SR-X3=4、SR-X5=1、SR-X6=1。归档副本删去 38 条系统 / 外部（X1/X2/X3/X5）明细行（含本机进程命令行），**保留 SR-X6 的脱敏转录**（`logs/slot-run-summary.log` 第 13 行）：pid 45112、`cmd.exe`、父进程 44312，实际 reason 为 `SR-X6 unknown: no repository evidence in process or 3 ancestor(s)`，目录 `C:\Windows\`，命令是 Azure CLI `az login`（本机 az.cmd 路径已去除）。该进程是 SR-X6 未知类，不是本仓库进程；它被判定排除、未计入 counted（`counted=0`、`counted-after=0`），窗口通过。原 summary 全文（SHA-256 `ad80ec4918f0f6b5016ea4d0ad7d6ac81874d5175d563cd80596cda464e8e76c`，39256 字节）留在仓库外。区别：这是**已脱敏**，不是不可读——原命令行可读，仅出于隐私不入库。`excluded` 其余明细是否进库的例外：不入库，理由同 v0.38.0 归档。
+原 `slot-summary.log` 含 39 条 `excluded` 判定：SR-X1=2、SR-X2=31、SR-X3=4、SR-X5=1、SR-X6=1。归档副本删去 38 条系统 / 外部（X1/X2/X3/X5）明细行（含本机进程命令行），**保留 SR-X6 的脱敏转录**（`logs/slot-run-summary.log` 第 13 行）：pid 45112、`cmd.exe`、父进程 44312，实际 reason 为 `SR-X6 unknown: no repository evidence in process or 3 ancestor(s)`，目录 `C:\Windows\`，命令是 Azure CLI `az login`（本机 az.cmd 路径已去除）。SR-X6 的判定是“归属未知”：该进程及检查的 3 层祖先均未找到本仓库证据；因此不计数（`counted=0`、`counted-after=0`），窗口通过。原 summary 全文（SHA-256 `ad80ec4918f0f6b5016ea4d0ad7d6ac81874d5175d563cd80596cda464e8e76c`，39256 字节）留在仓库外。区别：这是**已脱敏**，不是不可读——原命令行可读，仅出于隐私不入库。`excluded` 其余明细是否进库的例外：不入库，理由同 v0.38.0 归档。
 
 ## 5. 清场的独立核对
 
@@ -62,7 +62,7 @@ slot-run 摘要（`logs/slot-run-summary.log`）：`demo-v0.39.0 exit=0 counted-
 
 - 独立产物 QA（5ec013bf）：PASS。抽看 55 中文、56 双语、57 双语（含窗口 2 曾失败的英文 TB187）、58 英文，结果与演示解读可见；两个外部收据 10 行且哈希匹配，临时账套均已消失，4392 无监听。QA 只读复核，未重启服务或重跑窗口。
 - 本次 Demo 的 ✦ 输出均为脚本化演示数据，不代表真实模型输出。
-- 未入库（含本机进程信息或体积大，仅记 SHA-256 与字节数；日志中的本机路径已替换为 `<app>`、`<tool>`、`<evidence>`、`<user>`，`excluded` 明细行已删除）：
+- 未入库（含本机进程信息或体积大，仅记 SHA-256 与字节数；日志中的本机路径已替换为 `<app>`、`<tool>`、`<evidence>`、`<user>`，`excluded` 明细行已删除，只保留 1 条 SR-X6 脱敏转录（见 §4））：
 
 | 文件（窗口） | 说明 |
 |---|---|
