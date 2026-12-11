@@ -70,7 +70,7 @@
 | # | 输入（未写的同样例） | 关键结果 | 用途 |
 | --- | --- | --- | --- |
 | 1 | 样例 | Q 600；订货 = 储存 = 1,200；合计 2,520；ROP 80；Qu 400 多花 200 | 主例 |
-| 2 | K 250，H 2 | lo 948，精确比较取 Q 949；订货 948.37，储存 949.00；安全库存 60；合计 1,957.37 | Q* 非整数，取相邻整数中较优者（不是简单四舍五入） |
+| 2 | D 1,101，K 0.10，H 2 | Q* ≈ 10.49，四舍五入为 10，但精确比较 tc(10) = 21.01 > tc(11) ≈ 21.0091，取 Q 11；订货 10.01，储存 11.00；安全库存 60；合计 81.01；交货期需求 15.29 → ROP 46 | Q* 非整数，取相邻整数中较优者；**能区分**直接四舍五入 Q*（会得 10） |
 | 3 | D 1，K 0.01，H 999，L 0，SS 0 | Q 1；订货 0.01，储存 499.50，合计 499.51；ROP 0 | Q* < 1 取 1 |
 | 4 | L 0，SS 0 | 合计 2,400；ROP 0 | 无交货期与安全库存 |
 | 5 | D 1,000，K 200，H 4，W 365，L 7，SS 0 | Q 316；订货 632.91，储存 632.00，合计 1,264.91；交货期需求 19.18 → ROP 20 | 再订货点向上取整 |
@@ -87,20 +87,34 @@
 
 ### 论断清单（规则 7、19、23、27）
 
-| 论断 | 成立条件（由结果数据判定） | 页面文案 | 反例（测试输入，中英各一） |
+| 论断 | 成立条件（由内部事实判定，见下） | 页面文案 | 反例（测试输入，中英各一） |
 | --- | --- | --- | --- |
-| “在经济订货量处，订货成本恰好等于储存成本” | 2DK = Q²H（精确） | 年成本表下说明 | 用例 2、5、6、9 不出现 |
-| “Q* 不是整数，比较相邻两个整数批量的总成本后取 Q” | Q*² 不是完全平方（且 Q* ≥ 1） | 经济订货量表下说明 | 用例 1、3 不出现 |
-| “两个相邻批量总成本相等，取较小的 Q” | tc(lo) = tc(lo + 1) | 同上 | 用例 1、2 不出现 |
-| “按公式不足 1 件，按 1 件订货” | Q*² < 1 | 同上 | 用例 1 不出现 |
-| “安全库存每年增加储存成本 X，但不改变经济订货量” | SS > 0 | 年成本表下说明 | 用例 4、6 不出现 |
-| “交货期需求不是整数，再订货点向上取整” | D × L 不能被 W 整除 | 再订货点一行 | 用例 1 不出现 |
-| “自定批量 Qu 每年多花 X” | 有 Qu 且多花 > 0 | 自定批量一栏下说明 | 用例 7、9、10 不出现 |
-| “自定批量与经济订货量的年成本相同（到分）” | 有 Qu、Qu ≠ Q 且多花 = 0 | 同上 | 用例 1、7 不出现 |
+| “在经济订货量处，订货成本恰好等于储存成本” | `facts.costsBalanced` | 年成本表下说明 | 用例 2、5、6、9 不出现 |
+| “Q* 不是整数，比较相邻两个整数批量的总成本后取 Q” | `facts.starFractional` | 经济订货量表下说明 | 用例 1、3 不出现 |
+| “两个相邻批量总成本相等，取较小的 Q” | `facts.candidateTie` | 同上 | 用例 1、2 不出现 |
+| “按公式不足 1 件，按 1 件订货” | `facts.belowOne` | 同上 | 用例 1 不出现 |
+| “安全库存每年增加储存成本 X，但不改变经济订货量” | `facts.hasSafetyStock` | 年成本表下说明 | 用例 4、6 不出现 |
+| “交货期需求不是整数，再订货点向上取整” | `facts.leadDemandRoundedUp` | 再订货点一行 | 用例 1 不出现 |
+| “自定批量 Qu 每年多花 X” | `facts.customComparison = more` | 自定批量一栏下说明 | 用例 7、9、10 不出现 |
+| “自定批量与经济订货量的年成本相同（到分）” | `facts.customComparison = same` | 同上 | 用例 1、7 不出现 |
 | “安全库存会改变经济订货量”“批量越大越省”“自定批量比经济订货量更省”“订货成本总是等于储存成本” | 不允许 | — | 用例 1、2、11 |
 
 - **单一判定**：判定函数放在 contracts 层（建议 `core/src/contracts/economic-order-quantity-claims.ts`，导出 `economicOrderQuantityClaims(result)`），页面只能导入 `@erp/core/contracts/*`。演示回答主文、教学原则段、Copilot 范围提示与页面文案都从这一处取（规则 23、27）。新子路径须同时登记 `core/package.json` 导出、`scripts/check-boundaries-data.mjs` 的 `applicationContracts` 与 `core/test/package-exports.test.ts`。
-- **判定只用精确值**：“相等”“多花”的判定按精确有理数或已舍入合计（见上表），不得用分项的显示值比较（用例 9 的订货、储存显示相等但精确不等）。
+- **内部事实契约**：出站 `result` 只有舍入后的数字文本，无法精确判定上表各条，因此纯计算函数同时返回结果与内部事实：`calculateEconomicOrderQuantity(input) → { result, facts }`。`facts` 的类型 `EconomicOrderQuantityFacts` 与 `result` 同在 `core/src/contracts/economic-order-quantity.ts`，字段与精确定义如下（D、Qu、SS、L、W 为整数，K、H 为整数分，全部 BigInt 交叉相乘，不经过浮点或显示文本）：
+
+  | 字段 | 类型 | 精确定义 |
+  | --- | --- | --- |
+  | `belowOne` | boolean | 2DK < H（即 Q*² < 1） |
+  | `starFractional` | boolean | 非 `belowOne`，且 2DK / H 不是完全平方有理数（lo² × H ≠ 2DK） |
+  | `candidateTie` | boolean | `starFractional`，且 tc(lo) = tc(lo + 1)，化简后即 2DK = lo × (lo + 1) × H（用例 6：22,000 = 10 × 11 × 200） |
+  | `costsBalanced` | boolean | 2DK = Q² × H |
+  | `hasSafetyStock` | boolean | SS > 0 |
+  | `leadDemandRoundedUp` | boolean | D × L mod W ≠ 0 |
+  | `customComparison` | `"none"` / `"same"` / `"more"` / `"equal"` | 无 Qu → `none`；Qu = Q → `equal`；Qu ≠ Q 且舍入后合计之差 = 0 → `same`；> 0 → `more`（不会 < 0，见计算节） |
+
+- **判定只用事实**：`economicOrderQuantityClaims(facts)` 只读 `facts`，不读 `result` 的数字文本，也不读页面状态；页面、演示回答与 Copilot 范围提示都调用它。服务端从校验后的 `input` 重新调用纯函数得到 `facts`，不接收客户端事实。
+- **`facts` 不出站**：AI 上下文的 `result` 仍只用下节白名单，**不增加**任何事实字段；隐私测试断言序列化上下文与 Copilot payload 不含 `facts` 及上表任一键名。
+- 不得用分项的显示值比较（用例 9 的订货、储存显示相等但精确不等）。纯函数单测对上表每个字段至少各有一真一假的用例（用例 1、2、3、5、6、7、9 已覆盖；`customComparison = none` 另加清空 Qu 的一例），并有性质测试：随机输入下 `customComparison ≠ "none"` 时舍入后多花 ≥ 0。
 - **反例测试**：断言完整的教学模式回答（中英）、记录下来的 Copilot 外发指令中都不出现对应论断；页面文案列的反例由组件测试断言页面不显示该句。
 - 回答顺序：经济订货量与为什么取这个整数 → 订货、储存、安全库存成本与合计 → 再订货点 → （有 Qu 时）多花多少。
 
@@ -152,7 +166,7 @@
 | # | 标准 | 证据 |
 | --- | --- | --- |
 | 1 | 用例 1–11 各项逐分相等；随机输入下（含用例 8 量级）：Q 使精确 tc 最小且并列取较小、多花 ≥ 0、合计与分项之和至多差 0.01、ROP = ⌈DL/W⌉ + SS | 纯函数单测 + 性质测试 |
-| 2 | Q* 非整数取相邻较优（用例 2）、Q* < 1（用例 3）、并列（用例 6、10）、合计舍入规则（用例 9、9b） | 纯函数单测 |
+| 2 | Q* 非整数取相邻较优且结果不同于直接四舍五入 Q*（用例 2：Q 11，不是 10）、Q* < 1（用例 3）、并列（用例 6、10）、合计舍入规则（用例 9、9b） | 纯函数单测 |
 | 3 | 字段规则：用例 12、12′ 的错误码与 `invalid`、`too_large` 各一例 | 契约单测 + 组件测试 |
 | 4 | 服务端重算与隐私：两个适配器的出站上下文满足上节；附带 `result` 或多余键 → 400、模型调用 0 次 | HTTP 测试 |
 | 4′ | D990：本范围登记样例与用例 8，中英 × 教学开关都不超过上限，论断区分齐全 | 长度测试 |
@@ -182,4 +196,4 @@
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1142 | FAMA-49 / MA-20 设计：<br>① 新页面 `/management/economic-order-quantity`、样例 MA-20（FA-24 之后）、范围 `economicOrderQuantity`，只计算；<br>② 输入 D、K、H、W、L、SS 与可选 Qu，没有名称字段与增删行；<br>③ Q 取 ⌊Q*⌋ 与 ⌊Q*⌋ + 1 中精确总成本较小者，并列取较小，Q* < 1 取 1；订货、储存成本各自舍入只作分项；合计 = round(精确 DK/Q + QH/2) + SS × H，保证自定批量多花 ≥ 0，页面注明分项与合计可能差 0.01；ROP = ⌈DL/W⌉ + SS；<br>④ 线上 `input` 用单独的严格 schema，与页面状态分开；上下文 `{ scope, teaching, language, input, result }`，`result` 白名单见正文；服务端重算；隐私断言覆盖整个出站上下文与 Copilot payload；纳入 D990；<br>⑤ 论断与页面文案只在 contracts 层 `economicOrderQuantityClaims` 一处判定，判定只用精确值或已舍入合计（规则 23、27）；S59 共用异步事件表 a–i；清空、填写 Qu 两项操作各有提交的键盘测试（规则 24、26）；布局断言用 `expectFrameClear`（规则 28）；<br>⑥ 预算首屏 ≤ +130 B、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B，其余 ±0 | 设计（PO 提议） | 本文；S61 D1139、D1140；D1136；D1106；D1110；D1115；D990 |
+| D1142 | FAMA-49 / MA-20 设计：<br>① 新页面 `/management/economic-order-quantity`、样例 MA-20（FA-24 之后）、范围 `economicOrderQuantity`，只计算；<br>② 输入 D、K、H、W、L、SS 与可选 Qu，没有名称字段与增删行；<br>③ Q 取 ⌊Q*⌋ 与 ⌊Q*⌋ + 1 中精确总成本较小者，并列取较小，Q* < 1 取 1；订货、储存成本各自舍入只作分项；合计 = round(精确 DK/Q + QH/2) + SS × H，保证自定批量多花 ≥ 0，页面注明分项与合计可能差 0.01；ROP = ⌈DL/W⌉ + SS；<br>④ 线上 `input` 用单独的严格 schema，与页面状态分开；上下文 `{ scope, teaching, language, input, result }`，`result` 白名单见正文；服务端重算；隐私断言覆盖整个出站上下文与 Copilot payload；纳入 D990；<br>⑤ 论断与页面文案只在 contracts 层 `economicOrderQuantityClaims(facts)` 一处判定；纯函数另返回内部事实 `EconomicOrderQuantityFacts`（`belowOne`、`starFractional`、`candidateTie`、`costsBalanced`、`hasSafetyStock`、`leadDemandRoundedUp`、`customComparison`），按整数与整数分精确计算，服务端由 `input` 重算，不出站、不进入 `result` 白名单（规则 23、27）；S59 共用异步事件表 a–i；清空、填写 Qu 两项操作各有提交的键盘测试（规则 24、26）；布局断言用 `expectFrameClear`（规则 28）；<br>⑥ 预算首屏 ≤ +130 B、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B，其余 ±0 | 设计（PO 提议） | 本文；S61 D1139、D1140；D1136；D1106；D1110；D1115；D990 |
