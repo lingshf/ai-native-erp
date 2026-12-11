@@ -1,8 +1,11 @@
 import { hundredths, jobCostingFieldIssue } from "./job-costing-field-rule.ts";
 import {
+  below,
   type EarningsPerShareBasis,
   type EarningsPerShareFigures,
+  earningsPerShareExact,
   earningsPerShareShown,
+  type PotentialShareId,
 } from "./earnings-per-share-calc.ts";
 
 // FAMA-46 (D1135): FA-23's basic and diluted earnings per share. A subpath export of its own
@@ -209,6 +212,55 @@ export function calculateEarningsPerShare(input: EarningsPerShareInput): Earning
   const issues = earningsPerShareFieldIssues(input);
   if (issues.length) return { status: "fieldIssues", issues };
   return earningsPerShareShown(earningsPerShareBasis(input));
+}
+
+/**
+ * Every claim the interpretation may make, each from the exact figures (D1135 ⑤). AUDIT-02
+ * (D1144): the page reads the same fields as ✦, so neither decides a claim again.
+ * - `lossAntidilutive` → page `eps.lossNote`; ✦ "a loss makes every item antidilutive".
+ * - `noneDilutive` → page `eps.noneDilutive`; ✦ "no item is dilutive".
+ */
+export interface EarningsPerShareClaims {
+  readonly basic: string;
+  readonly weightedShares: string;
+  readonly diluted: string;
+  /** Options whose average price is above the exercise price: they enter the trials. */
+  readonly entering: readonly PotentialShareId[];
+  /** Options whose average price is not above the exercise price: left out of the calculation. */
+  readonly outOfMoney: readonly PotentialShareId[];
+  /** Items kept because EPS strictly fell, with the EPS after each; only these are dilutive. */
+  readonly included: readonly { readonly id: PotentialShareId; readonly epsAfter: string }[];
+  /** Items tried and left out because EPS did not fall. */
+  readonly antidilutive: readonly PotentialShareId[];
+  readonly dilutedBelowBasic: boolean;
+  readonly noneDilutive: boolean;
+  /** A loss with at least one item tried: every item that lessens the loss per share is out. */
+  readonly lossAntidilutive: boolean;
+}
+
+/** The claims for an input without field issues. */
+export function earningsPerShareClaims(input: EarningsPerShareInput): EarningsPerShareClaims {
+  const basis = earningsPerShareBasis(input);
+  const exact = earningsPerShareExact(basis);
+  const shown = earningsPerShareShown(basis);
+  const ids = (keep: (step: (typeof exact.steps)[number]) => boolean) =>
+    exact.steps.filter(keep).map(({ id }) => id);
+  const included = shown.steps.flatMap(({ id, included, epsAfter }) =>
+    included && epsAfter ? [{ id, epsAfter }] : [],
+  );
+  const anyRanked = exact.steps.some(({ ranked }) => ranked);
+  return {
+    basic: shown.basic,
+    weightedShares: shown.weightedShares,
+    diluted: shown.diluted,
+    entering: ids(({ id, ranked }) => ranked && id.startsWith("O")),
+    outOfMoney: ids(({ ranked }) => !ranked),
+    included,
+    antidilutive: ids(({ ranked, included }) => ranked && !included),
+    dilutedBelowBasic: below(exact.diluted, exact.basic),
+    noneDilutive: included.length === 0,
+    lossAntidilutive: exact.available.n < 0n && anyRanked,
+  };
 }
 
 export {

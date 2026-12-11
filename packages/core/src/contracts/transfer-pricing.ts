@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { transferPricingFigures, type TransferPricingFigures } from "./transfer-pricing-figures.ts";
+import { fixedUnits } from "./exact-decimal.ts";
+import {
+  type ProfitEffect,
+  type TransferMethodFigures,
+  transferPricingFigures,
+  type TransferPricingFigures,
+} from "./transfer-pricing-figures.ts";
 
 // FAMA-27 (D1017): a transfer between two profit centres priced at market, at full cost plus a
 // markup, or at the middle of the negotiable range (MA-14). A subpath export of its own (D814)
@@ -117,6 +123,48 @@ export type TransferPricingResult =
 export function calculateTransferPricing(inputs: TransferPricingInputs): TransferPricingResult {
   const issues = transferPricingIssues(inputs);
   return issues.length ? { status: "invalid", issues } : transferPricingFigures(inputs);
+}
+
+/** How a profit change is worded: one shown as 0.00 that is not zero is "slight" (D1017). */
+export type ProfitTone = "gain" | "loss" | "zero" | "slightGain" | "slightLoss";
+export interface TransferSideTones {
+  readonly seller: ProfitTone;
+  readonly buyer: ProfitTone;
+}
+/**
+ * AUDIT-02 (D1144): the one place MA-14 decides how each profit change is worded; the page and ✦
+ * both read these tones and never look at a change's shown sign or zero themselves.
+ * - `slightGain` / `slightLoss` → page `transfer.change.slight*` and `transfer.word.slight*`;
+ *   ✦ demo "slightly up / down before rounding".
+ */
+export interface TransferPricingClaims {
+  /** The company's change from the transfer. */
+  readonly company: ProfitTone;
+  readonly market: TransferSideTones;
+  readonly costPlus: TransferSideTones;
+  /** Null when there is no negotiated price. */
+  readonly negotiated: TransferSideTones | null;
+}
+
+/** Every shown change is rounded to whole cents, so its zero test is exact. */
+function toneOf(change: string, effect: ProfitEffect): ProfitTone {
+  if (effect === "zero") return "zero";
+  if (fixedUnits(change) === 0n) return effect === "gain" ? "slightGain" : "slightLoss";
+  return effect;
+}
+
+const sideTones = (method: TransferMethodFigures): TransferSideTones => ({
+  seller: toneOf(method.sellerGain, method.sellerEffect),
+  buyer: toneOf(method.buyerGain, method.buyerEffect),
+});
+
+export function transferPricingClaims(result: TransferPricingFigures): TransferPricingClaims {
+  return {
+    company: toneOf(result.range.companyGain, result.range.companyEffect),
+    market: sideTones(result.market),
+    costPlus: sideTones(result.costPlus),
+    negotiated: result.negotiated && sideTones(result.negotiated),
+  };
 }
 
 export {

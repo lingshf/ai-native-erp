@@ -92,4 +92,15 @@ describe("demoProductMix", () => {
     expect(zh.text).toMatch(/^演示解读/u);
     expect(zh.text).not.toContain("22000.00");
   });
+
+  // AUDIT-02 (D1144): the contrast sentence follows `productMixClaims(...).rankingNotOptimal`.
+  it.each([
+    ["ranking by the unit earns more", ma12Contrasts.rankingNotOptimal.inputs, true],
+    ["ranking by the hour earns more", ma12.inputs, false],
+    ["both rankings earn the same", ma12Contrasts.approximationNotIncrement.inputs, false],
+  ] as const)("says the ranking is not always optimal only when %s", (_, inputs, said) => {
+    const { zh, en } = answer(inputs);
+    expect(zh.text.includes("整数产量下按资源排序不一定最优")).toBe(said);
+    expect(en.text.includes("the ranking is not always optimal")).toBe(said);
+  });
 });

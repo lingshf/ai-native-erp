@@ -128,7 +128,14 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
         <div role="status" className="eps-stale">
           {stale ? t("eps.stale") : ""}
         </div>
-        {state.result && <EarningsPerShareResult result={state.result} language={language} t={t} />}
+        {state.result && (
+          <EarningsPerShareResult
+            input={state.input}
+            result={state.result}
+            language={language}
+            t={t}
+          />
+        )}
       </section>
     </>
   );

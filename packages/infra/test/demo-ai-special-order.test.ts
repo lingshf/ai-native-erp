@@ -83,4 +83,16 @@ describe("demoSpecialOrder", () => {
       );
     },
   );
+
+  // AUDIT-02 (D1144): the capacity sentence follows `specialOrderClaims(...).withinCapacity`.
+  it.each([
+    ["the order fits the spare capacity", ma9Contrasts.noDisplacement.inputs, true],
+    ["the order displaces regular sales", ma9.inputs, false],
+  ] as const)("says no opportunity cost only when %s", (_, inputs, within) => {
+    const { zh, en } = answer(inputs);
+    expect(zh.text.includes("不挤占正常销售，没有机会成本")).toBe(within);
+    expect(en.text.includes("there is no opportunity cost")).toBe(within);
+    expect(zh.text.includes("挤占正常销售 600 件")).toBe(!within);
+    expect(en.text.includes("displaces 600 regular units")).toBe(!within);
+  });
 });

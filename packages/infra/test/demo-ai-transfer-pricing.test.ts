@@ -78,4 +78,14 @@ describe("demoTransferPricing", () => {
     expect(demoInterpretAnswer(context(false))).not.toContain("会计原理");
     expect(demoInterpretAnswer(context(false, "en"))).not.toContain("principles");
   });
+
+  // AUDIT-02 (D1144): "slightly" follows the tones of `transferPricingClaims`.
+  it.each([
+    ["a change shown as 0.00 is not zero", ma14Contrasts.hiddenLoss.inputs, true],
+    ["every change shows its own sign", ma14.inputs, false],
+  ] as const)("says slightly only when %s", (_, inputs, slight) => {
+    const { zh, en } = answer(inputs);
+    expect(zh.text.includes("按未舍入值略")).toBe(slight);
+    expect(en.text.includes("before rounding")).toBe(slight);
+  });
 });

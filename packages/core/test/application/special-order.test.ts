@@ -1,7 +1,14 @@
 // FAMA-19 (D945) AC 1: MA-9's hand-calculated figures (shown layer), the two layers of the minimum
 // price, the profit comparison (exact layer) and the three contrast cases.
 import { describe, expect, it } from "vitest";
-import { calculateSpecialOrder, specialOrderExact } from "@erp/core/contracts/special-order";
+import { interpretInstruction } from "@erp/core/application";
+import {
+  calculateSpecialOrder,
+  type SpecialOrderInputs,
+  specialOrderClaims,
+  specialOrderExact,
+} from "@erp/core/contracts/special-order";
+import { specialOrderScope } from "../../src/application/ai-interpret-scopes/special-order.ts";
 import { ma9Contrasts, ma9MinimumPriceLayers, ma9SpecialOrder as ma9 } from "@erp/core/textbook";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
@@ -98,5 +105,46 @@ describe("MA-9 capacity bounds", () => {
         withOrder: "-2000000000000.00",
       },
     });
+  });
+});
+
+describe("MA-9 claims (AUDIT-02, D1144)", () => {
+  const claimsOf = (inputs: SpecialOrderInputs) => {
+    const result = calculateSpecialOrder(inputs);
+    if (result.status !== "value") throw new Error("the inputs are valid");
+    return specialOrderClaims(result);
+  };
+
+  it("is within capacity only when no regular units are displaced", () => {
+    expect(claimsOf(ma9Contrasts.noDisplacement.inputs).withinCapacity).toBe(true);
+    expect(claimsOf(ma9.inputs).withinCapacity).toBe(false);
+  });
+
+  it("has a negative opportunity cost only when the displaced sales lost money", () => {
+    expect(claimsOf(ma9Contrasts.negativeMargin.inputs).negativeOpportunity).toBe(true);
+    expect(claimsOf(ma9.inputs).negativeOpportunity).toBe(false);
+    // An opportunity cost of exactly zero is not negative.
+    expect(claimsOf(ma9Contrasts.noDisplacement.inputs).negativeOpportunity).toBe(false);
+  });
+});
+
+describe("MA-9 Copilot claim (AUDIT-02, D1144)", () => {
+  const sentence = "the displaced regular sales were themselves loss-making";
+  const claimFor = (inputs: SpecialOrderInputs) =>
+    specialOrderScope.claims({
+      scope: "specialOrder",
+      teaching: false,
+      language: "en",
+      inputs,
+      result: calculateSpecialOrder(inputs),
+    });
+
+  it("adds the loss-making sentence only when the opportunity cost is negative", () => {
+    expect(claimFor(ma9Contrasts.negativeMargin.inputs)).toContain(sentence);
+    expect(claimFor(ma9.inputs)).toBe("");
+  });
+
+  it("no longer says it in the fixed instruction", () => {
+    expect(interpretInstruction(true, "specialOrder")).not.toContain(sentence);
   });
 });

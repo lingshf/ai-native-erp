@@ -1,25 +1,27 @@
 import type { TransferPricingContext } from "@erp/core/application";
+import {
+  type ProfitTone,
+  type TransferSideTones,
+  transferPricingClaims,
+} from "@erp/core/contracts/transfer-pricing";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Result = TransferPricingContext["result"];
 type Method = NonNullable<Result["negotiated"]>;
-type Effect = Method["sellerEffect"];
 
 /**
- * A profit change worded by its exact effect, never by the shown sign: a change shown as 0.00
- * that is not zero is "slightly" up or down before rounding (D1017). A division's zero change is
+ * A profit change worded by its tone from `transferPricingClaims` (D1144), never by the shown
+ * sign: a change shown as 0.00 that is not zero is "slightly" up or down before rounding (D1017). A division's zero change is
  * "flat"; "unchanged" is kept for the company total, so case 7b's answer never says it.
  */
-function change(language: DemoLanguage, value: string, effect: Effect, company = false) {
+function change(language: DemoLanguage, value: string, tone: ProfitTone, company = false) {
   const zh = language === "zh";
-  if (effect === "zero" && company) return zh ? "不变" : "unchanged";
-  if (effect === "zero") return zh ? "持平" : "flat";
-  const up = effect === "gain";
-  if (value === "0.00") {
-    if (zh) return up ? "按未舍入值略增" : "按未舍入值略减";
-    return up ? "slightly up before rounding" : "slightly down before rounding";
-  }
+  if (tone === "zero" && company) return zh ? "不变" : "unchanged";
+  if (tone === "zero") return zh ? "持平" : "flat";
+  if (tone === "slightGain") return zh ? "按未舍入值略增" : "slightly up before rounding";
+  if (tone === "slightLoss") return zh ? "按未舍入值略减" : "slightly down before rounding";
+  const up = tone === "gain";
   const size = up ? value : value.slice(1);
   if (zh) return `${up ? "增加" : "减少"} ${size} 元`;
   return `${up ? "up" : "down"} ${size}`;
@@ -49,9 +51,14 @@ const names = {
 } as const;
 
 /** One price ("52.50"): each division's change and the decision. */
-function methodSentence(language: DemoLanguage, name: keyof typeof names.zh, method: Method) {
-  const seller = change(language, method.sellerGain, method.sellerEffect);
-  const buyer = change(language, method.buyerGain, method.buyerEffect);
+function methodSentence(
+  language: DemoLanguage,
+  name: keyof typeof names.zh,
+  method: Method,
+  tones: TransferSideTones,
+) {
+  const seller = change(language, method.sellerGain, tones.seller);
+  const buyer = change(language, method.buyerGain, tones.buyer);
   const label = names[language][name];
   return language === "zh"
     ? `${label} ${method.price} 元：卖方利润${seller}，买方利润${buyer}；${decision(language, method)}`
@@ -59,7 +66,7 @@ function methodSentence(language: DemoLanguage, name: keyof typeof names.zh, met
 }
 
 /** The range ("38.00" to "50.00") and the company's gain ("120000.00"), or that there is none. */
-function rangeSentence(language: DemoLanguage, { range }: Result) {
+function rangeSentence(language: DemoLanguage, { range }: Result, companyTone: ProfitTone) {
   const { minimumPrice: min, maximumPrice: max, opportunityCostPerUnit: cost } = range;
   const zh = language === "zh";
   if (!range.exists) {
@@ -69,23 +76,26 @@ function rangeSentence(language: DemoLanguage, { range }: Result) {
       ? `最低价 ${min} 元${rounded ? "按未舍入值高于" : "高于"}最高价 ${max} 元，没有双方都能接受的价格，不转移对公司有利。`
       : `The lowest price ${min} is above the highest ${max}${rounded ? " before rounding" : ""}: no price suits both divisions, and not transferring is better for the company. `;
   }
-  const company = change(language, range.companyGain, range.companyEffect, true);
+  const company = change(language, range.companyGain, companyTone, true);
   return zh
     ? `卖方可接受的最低价 ${min} 元（单位变动成本加单位机会成本 ${cost} 元），买方可接受的最高价 ${max} 元（外购价）；内部转移使公司整体利润${company}。`
     : `Lowest price ${min} (variable cost plus ${cost} opportunity cost), highest ${max} (the buyer's outside price); the company's profit from the transfer is ${company}. `;
 }
 
 function filled(language: DemoLanguage, result: Result) {
+  const claims = transferPricingClaims(result);
   const methods = [
-    methodSentence(language, "market", result.market),
-    methodSentence(language, "costPlus", result.costPlus),
-    result.negotiated ? methodSentence(language, "negotiated", result.negotiated) : "",
+    methodSentence(language, "market", result.market, claims.market),
+    methodSentence(language, "costPlus", result.costPlus, claims.costPlus),
+    result.negotiated && claims.negotiated
+      ? methodSentence(language, "negotiated", result.negotiated, claims.negotiated)
+      : "",
   ];
   const closing =
     language === "zh"
       ? "转移价只在两个部门之间分配利润，不改变公司整体。"
       : "A transfer price only divides the profit between the divisions; it does not change the company's.";
-  return rangeSentence(language, result) + methods.join("") + closing;
+  return rangeSentence(language, result, claims.company) + methods.join("") + closing;
 }
 
 /**

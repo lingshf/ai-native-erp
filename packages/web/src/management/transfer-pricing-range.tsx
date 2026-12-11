@@ -1,6 +1,7 @@
-import type {
-  TransferPricingFigures,
-  TransferPricingInputs,
+import {
+  type TransferPricingFigures,
+  type TransferPricingInputs,
+  transferPricingClaims,
 } from "@erp/core/contracts/transfer-pricing";
 import type { Language } from "../ui/labels.ts";
 import type { TransferPricingText } from "./transfer-pricing-labels.ts";
@@ -54,7 +55,12 @@ export function TransferPricingRange(shown: Shown) {
         </li>
         <li>
           {t("transfer.company", {
-            change: changeCell(t, language, range.companyGain, range.companyEffect),
+            change: changeCell(
+              t,
+              language,
+              range.companyGain,
+              transferPricingClaims(result).company,
+            ),
           })}
         </li>
       </ul>

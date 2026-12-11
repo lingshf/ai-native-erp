@@ -1,4 +1,4 @@
-import type { SpecialOrderFigures } from "@erp/core/contracts/special-order";
+import { type SpecialOrderFigures, specialOrderClaims } from "@erp/core/contracts/special-order";
 import type { Language } from "../ui/labels.ts";
 import { decimalText } from "./page-text.ts";
 import type { SpecialOrderText } from "./special-order-labels.ts";
@@ -18,7 +18,7 @@ const decisionIcons = { accept: "✓", reject: "✗", indifferent: "=" } as cons
 /** One sentence on capacity above the table; a displacement is said in words. */
 function CapacityNote({ result, language, t }: Shown) {
   const spare = decimalText(result.spareCapacity, language);
-  return result.displacedUnits === "0" ? (
+  return specialOrderClaims(result).withinCapacity ? (
     <p className="special-order-note">{t("specialOrder.spare", { spare })}</p>
   ) : (
     <p className="special-order-displaced" role="note">
@@ -133,7 +133,7 @@ export function SpecialOrderResult({ teaching, ...shown }: Shown & { teaching: b
     <>
       <CapacityNote {...shown} />
       <IncrementalTable {...shown} />
-      {shown.result.incremental.opportunityCost.startsWith("-") && (
+      {specialOrderClaims(shown.result).negativeOpportunity && (
         <p className="special-order-note">{t("specialOrder.negativeOpportunity")}</p>
       )}
       <Decision {...shown} />

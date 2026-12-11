@@ -1,4 +1,5 @@
 import type { SpecialOrderContext } from "@erp/core/application";
+import { specialOrderClaims } from "@erp/core/contracts/special-order";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -37,7 +38,7 @@ function decisionSentence(
 /** The opportunity cost when regular sales are displaced; nothing when the order fits. */
 function displacedSentence(language: DemoLanguage, figures: Figures) {
   const { displacedUnits, spareCapacity, incremental } = figures;
-  if (displacedUnits === "0")
+  if (specialOrderClaims(figures).withinCapacity)
     return language === "zh"
       ? `订单在剩余产能 ${spareCapacity} 件之内，不挤占正常销售，没有机会成本。`
       : `The order fits within the spare capacity of ${spareCapacity} units, so no regular sales are lost and there is no opportunity cost. `;

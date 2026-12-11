@@ -1,12 +1,16 @@
-import type {
-  DilutionStepFigures,
-  EarningsPerShareFigures,
+import {
+  type DilutionStepFigures,
+  type EarningsPerShareFigures,
+  type EarningsPerShareInput,
+  earningsPerShareClaims,
 } from "@erp/core/contracts/earnings-per-share";
 import { decimalText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
 import type { EpsText } from "./earnings-per-share-labels.ts";
 
 type Shown = { result: EarningsPerShareFigures; language: Language; t: EpsText };
+/** `input` is the one `result` was calculated from: the claims are decided from it exactly. */
+type Props = Shown & { input: EarningsPerShareInput };
 
 const figures = ["available", "weightedShares", "basic"] as const;
 const stepColumns = [
@@ -88,20 +92,21 @@ function DilutionTable({ result, language, t }: Shown) {
   );
 }
 
-/** Why diluted equals basic, when it does. */
-function DilutionNote({ result, t }: Omit<Shown, "language">) {
-  const { steps, loss } = result;
-  if (steps.length === 0) return <p className="eps-note">{t("eps.noPotential")}</p>;
-  if (loss && steps.some((step) => step.ranked))
-    return <p className="eps-note">{t("eps.lossNote")}</p>;
-  if (!steps.some((step) => step.included))
-    return <p className="eps-note">{t("eps.noneDilutive")}</p>;
+/**
+ * Why diluted equals basic, when it does. Whether to say so is `earningsPerShareClaims`'s, as for
+ * ✦ (D1144); only "no potential shares" is the page's own (AUDIT-01 C′).
+ */
+function DilutionNote({ input, result, t }: Omit<Props, "language">) {
+  if (result.steps.length === 0) return <p className="eps-note">{t("eps.noPotential")}</p>;
+  const { lossAntidilutive, noneDilutive } = earningsPerShareClaims(input);
+  if (lossAntidilutive) return <p className="eps-note">{t("eps.lossNote")}</p>;
+  if (noneDilutive) return <p className="eps-note">{t("eps.noneDilutive")}</p>;
   return null;
 }
 
 /** FAMA-46 (D1135): basic EPS, the dilution trials in order ending with diluted EPS, then the rules. */
-export function EarningsPerShareResult(props: Shown) {
-  const { result, t } = props;
+export function EarningsPerShareResult(props: Props) {
+  const { input, result, t } = props;
   return (
     <div className="eps-results-body">
       <div className="card grid-wrap scroll-hint">
@@ -112,7 +117,7 @@ export function EarningsPerShareResult(props: Shown) {
         <DilutionTable {...props} />
       </div>
       <p className="eps-note">{t("eps.processNote")}</p>
-      <DilutionNote result={result} t={t} />
+      <DilutionNote input={input} result={result} t={t} />
       <section className="eps-rules" aria-labelledby="eps-rules">
         <h4 id="eps-rules">{t("eps.rules")}</h4>
         <ul>

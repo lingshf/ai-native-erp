@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fixedUnits } from "./exact-decimal.ts";
 import { productMixFigures, type ProductMixFigures } from "./product-mix-plan.ts";
 
 // FAMA-24 (D993): the product mix under one constrained resource (MA-12). A subpath export of its
@@ -153,6 +154,21 @@ export type ProductMixResult =
 export function calculateProductMix(inputs: ProductMixInputs): ProductMixResult {
   const issues = productMixIssues(inputs);
   return issues.length ? { status: "invalid", issues } : productMixFigures(inputs);
+}
+
+/**
+ * AUDIT-02 (D1144): the one place MA-12's contrast claim is decided; the page and ✦ both read it.
+ * - `rankingNotOptimal` → page `productMix.notOptimal`; ✦ demo "with whole units the ranking is
+ *   not always optimal".
+ */
+export interface ProductMixClaims {
+  /** The plan by unit contribution earns more than the plan by contribution per hour. */
+  readonly rankingNotOptimal: boolean;
+}
+
+/** The difference is a whole number of cents, so its shown figure is exact. */
+export function productMixClaims(result: ProductMixFigures): ProductMixClaims {
+  return { rankingNotOptimal: fixedUnits(result.byUnitContribution.difference) < 0n };
 }
 
 export type {
