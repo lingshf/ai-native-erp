@@ -1,7 +1,7 @@
 // FAMA-46 (D1135): the earnings per share page — FA-23's deep link with its figures and dilution
 // trials, what the page discloses, the field rules and the list bounds. The ✦ state table is in
 // the -state file, the async events in -races and the panel's first load in -loading.
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { earningsPerShareEn as en } from "../src/earnings/earnings-per-share-labels-en.ts";
@@ -25,14 +25,12 @@ afterEach(() => {
 });
 
 const dilutionTable = () => document.querySelectorAll<HTMLElement>(".eps-table")[1];
-/** The cells of the dilution row for potential share `id`, e.g. `O1`. */
+/** The cells of the dilution row for potential share `id`, e.g. `O1`: its order, then figures. */
 const stepCells = (id: string) => {
-  const row = within(dilutionTable() as HTMLElement).getByRole("row", {
-    name: new RegExp(`^${id}`, "u"),
-  });
-  return within(row)
-    .getAllByRole("cell")
-    .map((cell) => cell.textContent);
+  const row = [...dilutionTable().querySelectorAll("tbody tr")].find(
+    (candidate) => candidate.querySelector("th")?.textContent === id,
+  );
+  return [...(row?.querySelectorAll("td") ?? [])].map((cell) => cell.textContent);
 };
 const issueOf = (element: HTMLElement) =>
   document.getElementById(element.getAttribute("aria-describedby") ?? "")?.textContent;
@@ -48,6 +46,7 @@ describe("FAMA-46 earnings per share page", () => {
     expect(figure(zh["eps.figure.basic"])).toBe("1.00");
     expect(diluted()).toBe("0.88");
     expect(stepCells("O1")).toEqual([
+      "1",
       "0.00",
       "200,000.00",
       "0.00",
@@ -55,12 +54,14 @@ describe("FAMA-46 earnings per share page", () => {
       zh["eps.conclusion.included"],
     ]);
     expect(stepCells("C1")).toEqual([
+      "2",
       "600,000.00",
       "2,000,000.00",
       "0.30",
       "0.88",
       zh["eps.conclusion.included"],
     ]);
+    expect(shown()).toContain(zh["eps.processNote"]);
     await vi.waitFor(() => expect(window.location.hash).toBe("#/earnings-per-share"));
   });
 
@@ -84,7 +85,7 @@ describe("FAMA-46 earnings per share page", () => {
     await open("?sample=FA-23");
     lowerAverage();
     expect(stepCells("C1").slice(-2)).toEqual(["0.90", zh["eps.conclusion.included"]]);
-    expect(stepCells("O1")).toEqual(["0.00", "0.00", "—", "—", zh["eps.conclusion.unranked"]]);
+    expect(stepCells("O1")).toEqual(["2", "0.00", "0.00", "—", "—", zh["eps.conclusion.unranked"]]);
     expect(diluted()).toBe("0.90");
   });
 
@@ -105,7 +106,7 @@ describe("FAMA-46 earnings per share page", () => {
     expect(diluted()).toBe("0.98");
     fireEvent.click(button("删除 O1"));
     fireEvent.click(button("删除 C1"));
-    expect(dilutionTable()).toBeUndefined();
+    expect(dilutionTable().querySelectorAll("tbody tr")).toHaveLength(0);
     expect(diluted()).toBe("1.00");
     expect(shown()).toContain(zh["eps.noPotential"]);
   });
@@ -179,11 +180,7 @@ describe("FAMA-46 earnings per share page", () => {
       expect(add.disabled).toBe(false);
       fireEvent.click(button(`删除 ${code}1`));
       expect(field(list, 0, list === "options" ? "count" : "shares")).toBeNull();
-      expect(
-        within(dilutionTable() as HTMLElement).queryByRole("row", {
-          name: new RegExp(`^${code}`, "u"),
-        }),
-      ).toBeNull();
+      expect(stepCells(`${code}1`)).toEqual([]);
       fireEvent.click(add);
       expect(field(list, 0, list === "options" ? "count" : "shares")).toBeTruthy();
     },

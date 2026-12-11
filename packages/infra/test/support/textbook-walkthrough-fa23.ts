@@ -22,18 +22,19 @@ const quotes = [expected.basic, expected.steps[0]?.epsAfter ?? "", expected.dilu
 const table = (page: Page, name: string) => page.getByRole("table", { name, exact: true });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
-/** Basic and diluted EPS in the figures table, and the trials in order O1, C1. */
+/** Basic EPS in the figures table; the trials in order O1, C1, then diluted EPS as their last row. */
 async function expectFigures(page: Page, t: Text) {
-  const figures = table(page, t["eps.results"]);
-  for (const [label, value] of [
-    [t["eps.figure.basic"], expected.basic],
-    [t["eps.figure.diluted"], expected.diluted],
+  const trialsTable = table(page, t["eps.process"]);
+  for (const [inTable, label, value] of [
+    [table(page, t["eps.results"]), t["eps.figure.basic"], expected.basic],
+    [trialsTable, t["eps.figure.diluted"], expected.diluted],
   ] as const) {
-    const row = figures.getByRole("row", { name: label });
+    const row = inTable.getByRole("row", { name: label });
     await visible(row);
-    assert.equal(await row.getByRole("cell").textContent(), money(value), `FA-23 ${label}`);
+    const shown = await row.getByRole("cell").first().textContent();
+    assert.equal(shown, money(value), `FA-23 ${label}`);
   }
-  const trials = await table(page, t["eps.process"]).locator("tbody th").allTextContents();
+  const trials = await trialsTable.locator("tbody th").allTextContents();
   assert.deepEqual(trials, ["O1", "C1"], "FA-23: O1 is tried before C1");
 }
 

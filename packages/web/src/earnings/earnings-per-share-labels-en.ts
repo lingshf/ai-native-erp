@@ -54,6 +54,7 @@ export const earningsPerShareEn = {
   "eps.figure.basic": "Basic EPS",
   "eps.figure.diluted": "Diluted EPS",
   "eps.process": "Dilution trials",
+  "eps.column.order": "No.",
   "eps.column.item": "Item",
   "eps.column.incrementalEarnings": "Incremental earnings",
   "eps.column.incrementalShares": "Incremental shares",
@@ -63,6 +64,8 @@ export const earningsPerShareEn = {
   "eps.conclusion.included": "Dilutive, included",
   "eps.conclusion.excluded": "Antidilutive, excluded",
   "eps.conclusion.unranked": "Average price not above exercise price; left out",
+  "eps.processNote":
+    "Items are added in ascending order of incremental EPS; only those that lower EPS are included.",
   "eps.noPotential": "There are no options or convertible bonds.",
   "eps.noneDilutive": "No item is dilutive: diluted EPS equals basic EPS.",
   "eps.lossNote":

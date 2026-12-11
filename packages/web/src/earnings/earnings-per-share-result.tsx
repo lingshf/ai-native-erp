@@ -8,7 +8,7 @@ import type { EpsText } from "./earnings-per-share-labels.ts";
 
 type Shown = { result: EarningsPerShareFigures; language: Language; t: EpsText };
 
-const figures = ["available", "weightedShares", "basic", "diluted"] as const;
+const figures = ["available", "weightedShares", "basic"] as const;
 const stepColumns = [
   "incrementalEarnings",
   "incrementalShares",
@@ -17,7 +17,7 @@ const stepColumns = [
 ] as const;
 const rules = ["weighted", "basic", "option", "convertible", "order", "exact"] as const;
 
-/** Profit available, weighted shares, basic and diluted earnings per share. */
+/** Profit available to ordinary shareholders, weighted average shares and basic EPS. */
 function FiguresTable({ result, language, t }: Shown) {
   return (
     <table className="grid eps-table" aria-labelledby="eps-results">
@@ -39,13 +39,19 @@ function conclusion(step: DilutionStepFigures, t: EpsText) {
   return t(step.included ? "eps.conclusion.included" : "eps.conclusion.excluded");
 }
 
-/** The potential shares in the order they are tried, with each trial's figures. */
+/**
+ * The potential shares in the order they are tried, with each trial's figures; the last row is
+ * diluted EPS, under the "EPS after" column.
+ */
 function DilutionTable({ result, language, t }: Shown) {
   const shown = (value: string | null) => (value === null ? "—" : decimalText(value, language));
   return (
     <table className="grid eps-table" aria-labelledby="eps-process">
       <thead>
         <tr>
+          <th scope="col" className="num">
+            {t("eps.column.order")}
+          </th>
           <th scope="col">{t("eps.column.item")}</th>
           {stepColumns.map((column) => (
             <th key={column} scope="col" className="num">
@@ -56,8 +62,9 @@ function DilutionTable({ result, language, t }: Shown) {
         </tr>
       </thead>
       <tbody>
-        {result.steps.map((step) => (
+        {result.steps.map((step, index) => (
           <tr key={step.id}>
+            <td className="num">{index + 1}</td>
             <th scope="row">{step.id}</th>
             {stepColumns.map((column) => (
               <td key={column} className="num">
@@ -68,6 +75,15 @@ function DilutionTable({ result, language, t }: Shown) {
           </tr>
         ))}
       </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" colSpan={5}>
+            {t("eps.figure.diluted")}
+          </th>
+          <td className="num">{decimalText(result.diluted, language)}</td>
+          <td />
+        </tr>
+      </tfoot>
     </table>
   );
 }
@@ -83,7 +99,7 @@ function DilutionNote({ result, t }: Omit<Shown, "language">) {
   return null;
 }
 
-/** FAMA-46 (D1135): the figures, the dilution trials in order, then how each is worked out. */
+/** FAMA-46 (D1135): basic EPS, the dilution trials in order ending with diluted EPS, then the rules. */
 export function EarningsPerShareResult(props: Shown) {
   const { result, t } = props;
   return (
@@ -92,11 +108,10 @@ export function EarningsPerShareResult(props: Shown) {
         <FiguresTable {...props} />
       </div>
       <h4 id="eps-process">{t("eps.process")}</h4>
-      {result.steps.length > 0 && (
-        <div className="card grid-wrap scroll-hint">
-          <DilutionTable {...props} />
-        </div>
-      )}
+      <div className="card grid-wrap scroll-hint">
+        <DilutionTable {...props} />
+      </div>
+      <p className="eps-note">{t("eps.processNote")}</p>
       <DilutionNote result={result} t={t} />
       <section className="eps-rules" aria-labelledby="eps-rules">
         <h4 id="eps-rules">{t("eps.rules")}</h4>

@@ -62,9 +62,9 @@ export async function openAndSend(fetcher: Fetcher) {
 }
 export const stale = () => document.querySelector(".eps-stale")?.textContent ?? "";
 export const figuresTable = () => document.querySelector(".eps-table");
-/** The shown figure in the row named `label`, e.g. `zh["eps.figure.diluted"]`. */
+/** The shown figure in the row named `label`, e.g. `zh["eps.figure.diluted"]` (the trials' last row). */
 export const figure = (label: string) =>
-  [...document.querySelectorAll(".eps-table tbody tr")]
+  [...document.querySelectorAll(".eps-table tr")]
     .find((row) => row.querySelector("th")?.textContent === label)
     ?.querySelector("td")?.textContent;
 export const diluted = () => figure(zh["eps.figure.diluted"]);
