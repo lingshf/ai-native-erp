@@ -1,5 +1,5 @@
 import type { ProductMixContext } from "@erp/core/application";
-import { productMixClaims } from "@erp/core/contracts/product-mix";
+import { type ProductMixClaims, productMixClaims } from "@erp/core/contracts/product-mix";
 import { demoFitted } from "./demo-ai-list.ts";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
@@ -8,6 +8,8 @@ type Figures = Extract<ProductMixContext["result"], { status: "value" }>;
 /** The answer limit less the rest of the longest answer, principles included (D990). */
 const planRoom: Record<DemoLanguage, number> = { zh: 420, en: 100 };
 const notProducedRoom: Record<DemoLanguage, number> = { zh: 300, en: 75 };
+/** The same room when the zero-margin note follows the list (AUDIT-12, D1161). */
+const notProducedRoomWithNote: Record<DemoLanguage, number> = { zh: 300, en: 40 };
 const listSeparator: Record<DemoLanguage, string> = { zh: "、", en: ", " };
 
 const noneRanked = ({ products }: Figures) => products.every((product) => product.rank === null);
@@ -44,14 +46,42 @@ function planSentence(language: DemoLanguage, figures: Figures) {
     : `${ranking}; contribution ${contribution}, profit ${profit}, idle ${idleHours} hours. `;
 }
 
-/** The products whose contribution is not positive, named after the statement (D993). */
-function notProducedSentence(language: DemoLanguage, { products }: Figures) {
-  const labels = products.filter((product) => product.negativeMargin).map(({ label }) => label);
+/** AUDIT-12 (D1161) MA12-2: after the not-produced sentence, what a zero unit contribution means. */
+const zeroMarginSentence: Record<
+  DemoLanguage,
+  Record<ProductMixClaims["notPositiveMargins"], string>
+> = {
+  zh: {
+    none: "",
+    negativeOnly: "",
+    zeroOnly: "这些产品的单位边际贡献恰为 0，生产与否都不改变利润。",
+    both: "其中单位边际贡献恰为 0 的产品生产与否都不改变利润，为负的产品每生产一件都减少利润。",
+  },
+  en: {
+    none: "",
+    negativeOnly: "",
+    zeroOnly:
+      "Their unit contribution is exactly zero, so producing them would not change profit. ",
+    both: "Those with a unit contribution of exactly zero would not change profit; each unit of the others would reduce it. ",
+  },
+};
+
+/**
+ * The products whose contribution is not positive, named after the statement (D993), then what a
+ * zero contribution means; with that note the list has less room, so the widest answer still fits
+ * (D990).
+ */
+function notProducedSentence(language: DemoLanguage, figures: Figures) {
+  const labels = figures.products
+    .filter((product) => product.negativeMargin)
+    .map(({ label }) => label);
   if (labels.length === 0) return "";
-  const named = demoFitted(labels, notProducedRoom[language], listSeparator[language], language);
+  const note = zeroMarginSentence[language][productMixClaims(figures).notPositiveMargins];
+  const room = (note ? notProducedRoomWithNote : notProducedRoom)[language];
+  const named = demoFitted(labels, room, listSeparator[language], language);
   return language === "zh"
-    ? `单位边际贡献不为正、不生产的产品：${named}。`
-    : `Not produced, as the unit contribution is not positive: ${named}. `;
+    ? `单位边际贡献不为正、不生产的产品：${named}。${note}`
+    : `Not produced, as the unit contribution is not positive: ${named}. ${note}`;
 }
 
 /** The approximate next hour and what one more hour actually adds. */

@@ -1,5 +1,6 @@
 import {
   calculateCapitalBudget,
+  type CapitalBudgetClaims,
   capitalBudgetInputSchema,
   type CapitalBudgetInputs,
   type CapitalBudgetResult,
@@ -46,4 +47,34 @@ export async function readCapitalBudgetContext(
     inputs,
     result: calculateCapitalBudget(inputs),
   };
+}
+
+const atRate = "At `context.inputs.discountRate` percent the net present value is";
+/** With an internal rate of return, the NPV's sign says how the project's return compares. */
+const comparedWithReturn: Record<CapitalBudgetClaims["npvAtRate"], string> = {
+  positive: `${atRate} positive: say the project earns more than that rate.`,
+  zero: `${atRate} exactly zero: say the project earns exactly that rate, adding and losing no value; do not say it earns more or less.`,
+  negative: `${atRate} negative: say the project earns less than that rate.`,
+};
+/** Without one, only whether value is added at the rate; `irr.reason` is the fixed text's. */
+const valueAtRate: Record<CapitalBudgetClaims["npvAtRate"], string> = {
+  positive: "positive: say the project adds value",
+  zero: "exactly zero: say the project neither adds nor loses value",
+  negative: "negative: say the project loses value",
+};
+const roundedNote =
+  "The shown `npv` is rounded to the cent; the sign above is from the unrounded value.";
+
+/**
+ * AUDIT-12 (D1161) MA6-1: the claims hook's sentence for the exact NPV sign at the discount
+ * rate, in place of the fixed instruction's "earns more than" request.
+ */
+export function capitalBudgetClaimsInstruction(
+  npvClaims: CapitalBudgetClaims,
+  irrApplicable: boolean,
+): string {
+  const sign = irrApplicable
+    ? comparedWithReturn[npvClaims.npvAtRate]
+    : `${atRate} ${valueAtRate[npvClaims.npvAtRate]} at that rate, and compare it with no rate of return.`;
+  return npvClaims.shownNpvRounded ? `${sign} ${roundedNote}` : sign;
 }

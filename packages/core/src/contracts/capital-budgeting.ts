@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { capitalBudgetFigures, type CapitalBudgetFigures } from "./capital-budgeting-calc.ts";
+import {
+  capitalBudgetFigures,
+  type CapitalBudgetFigures,
+  npvExact,
+} from "./capital-budgeting-calc.ts";
 
 // FAMA-13 (D904): capital budgeting (MA-6). A subpath export of its own (D814) holding the one
 // input rule and the pure calculation: the page calculates in the browser and the `capitalBudget`
@@ -123,3 +127,30 @@ export type {
   CapitalBudgetYear,
 } from "./capital-budgeting-calc.ts";
 export { npvExact } from "./capital-budgeting-calc.ts";
+
+/**
+ * The sign of the exact net present value at the discount rate, and whether the shown `npv`
+ * rounds to 0.00 though that sign is not zero.
+ */
+export interface CapitalBudgetClaims {
+  readonly npvAtRate: "positive" | "zero" | "negative";
+  readonly shownNpvRounded: boolean;
+}
+
+const signOf = (value: bigint): CapitalBudgetClaims["npvAtRate"] => {
+  if (value > 0n) return "positive";
+  return value < 0n ? "negative" : "zero";
+};
+
+/**
+ * AUDIT-12 (D1161) MA6-1: whether the project earns more, exactly or less than the discount
+ * rate is the sign of the unrounded NPV, never of the shown amount. Only for a valid result.
+ */
+export function capitalBudgetClaims(
+  inputs: CapitalBudgetInputs,
+  result: CapitalBudgetFigures,
+): CapitalBudgetClaims {
+  const npvAtRate = signOf(npvExact(inputs, inputs.discountRate).numerator);
+  const shownZero = BigInt(result.npv.replace(".", "")) === 0n;
+  return { npvAtRate, shownNpvRounded: shownZero && npvAtRate !== "zero" };
+}

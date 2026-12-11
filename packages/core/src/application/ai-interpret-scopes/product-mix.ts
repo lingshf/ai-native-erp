@@ -64,8 +64,10 @@ export function productMixRefusal(context: AiInterpretContext) {
 export const productMixInstructions = [
   "Interpret the product mix under one limited resource in `context.result` for a management",
   "accountant, in plain text only. Products with a positive margin are ranked by",
-  "`contributionPerHour` (contribution per hour of the resource), not by `unitContribution`; a",
-  "product with `negativeMargin` is not produced. When `totals.nextContributionPerHour` is null",
+  "`contributionPerHour` (contribution per hour of the resource), not by `unitContribution`;",
+  "`negativeMargin` is true when `unitContribution` is not positive, zero included, and such a",
+  "product is not produced: when its `unitContribution` is 0.00 say producing it would not change",
+  "profit, and call a margin negative only when it is below zero. When `totals.nextContributionPerHour` is null",
   "and some product is ranked, every product with a positive margin has its demand met, so the",
   "resource does not constrain the plan and the ranking changes no quantity; say so, and do not",
   "call the resource a constraint. Quote `totals.contribution`, `totals.profit`,",

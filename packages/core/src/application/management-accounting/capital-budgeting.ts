@@ -2,6 +2,8 @@
 export {
   CAPITAL_BUDGET_MAX_YEARS,
   calculateCapitalBudget,
+  capitalBudgetClaims,
+  type CapitalBudgetClaims,
   capitalBudgetInputSchema,
   type CapitalBudgetInputs,
   type CapitalBudgetResult,

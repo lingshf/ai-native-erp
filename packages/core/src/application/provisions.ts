@@ -46,10 +46,17 @@ const basisClaim = {
     `The best estimate ${e} is the midpoint of the range, each point in which is as likely as any other.`,
 } as const satisfies Record<ProvisionClaims["basis"], (e: string) => string>;
 
-const basisSentence = (claims: ProvisionClaims) =>
-  claims.degenerateRange
+/**
+ * The best estimate's basis. AUDIT-12 FA24-3 (D1161): when the outflow is remote nothing is
+ * measured (IAS 37.86, CAS 13 article 14), so E is said to be shown for reference only.
+ */
+const basisSentence = (claims: ProvisionClaims) => {
+  if (claims.classification === "none")
+    return `As the outflow is remote, no best estimate needs to be measured; the ${claims.bestEstimate} computed here is shown for reference only.`;
+  return claims.degenerateRange
     ? `The low and high ends of the range are equal, so the amount is certain: the best estimate is ${claims.bestEstimate}.`
     : basisClaim[claims.basis](claims.bestEstimate);
+};
 
 /**
  * The claims this result allows as English sentences, in the answer's order, each from one field
@@ -61,6 +68,8 @@ export function provisionsClaimSentences(claims: ProvisionClaims): string[] {
     basisSentence(claims),
     claims.discounted &&
       `Measured at present value, the carrying amount ${claims.discounted.carrying} is below the best estimate; the first year's interest is ${claims.discounted.firstYearInterest}.`,
+    claims.discountNoEffect &&
+      `Measured at present value, but discounting does not change the amount at cent precision: the carrying amount is ${claims.discountNoEffect.carrying}, the same as the best estimate; the first year's interest is ${claims.discountNoEffect.firstYearInterest}.`,
     claims.undiscounted && "It is not discounted, so there is no interest to recognise.",
     claims.reimbursementAsset &&
       `The reimbursement is virtually certain: an asset of ${claims.reimbursementAsset} is recognised separately and not deducted from the provision.`,

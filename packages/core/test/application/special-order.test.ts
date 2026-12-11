@@ -10,6 +10,12 @@ import {
 } from "@erp/core/contracts/special-order";
 import { specialOrderScope } from "../../src/application/ai-interpret-scopes/special-order.ts";
 import { ma9Contrasts, ma9MinimumPriceLayers, ma9SpecialOrder as ma9 } from "@erp/core/textbook";
+import {
+  specialOrderPriceBelow,
+  specialOrderPriceBelowAccepted,
+  specialOrderPriceEqual,
+  specialOrderPriceEqualFits,
+} from "../support/audit-12-inputs.ts";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
 /** AUDIT-08: the regular sales displaced beyond capacity earn exactly no margin. */
@@ -135,6 +141,40 @@ describe("MA-9 claims (AUDIT-02, D1144)", () => {
     expect(claimsOf(ma9.inputs).zeroOpportunity).toBe(false);
     expect(claimsOf(ma9Contrasts.negativeMargin.inputs).zeroOpportunity).toBe(false);
     expect(claimsOf(ma9Contrasts.noDisplacement.inputs).zeroOpportunity).toBe(false);
+  });
+});
+
+describe("MA-9 price against variable cost (AUDIT-12 MA9-6, D1161)", () => {
+  const priceOf = (inputs: SpecialOrderInputs) => {
+    const result = calculateSpecialOrder(inputs);
+    if (result.status !== "value") throw new Error("the inputs are valid");
+    return { decision: result.decision, price: specialOrderClaims(result).priceVsVariableCost };
+  };
+
+  it("is above on the sample", () => {
+    expect(priceOf(ma9.inputs).price).toBe("above");
+  });
+
+  it("is equal at a price of the unit variable cost, whatever the decision", () => {
+    expect(priceOf(specialOrderPriceEqual)).toEqual({
+      decision: "reject",
+      price: "equal",
+    });
+    expect(priceOf(specialOrderPriceEqualFits)).toEqual({
+      decision: "indifferent",
+      price: "equal",
+    });
+  });
+
+  it("is below under the unit variable cost, even when accepting pays", () => {
+    expect(priceOf(specialOrderPriceBelow)).toEqual({
+      decision: "reject",
+      price: "below",
+    });
+    expect(priceOf(specialOrderPriceBelowAccepted)).toEqual({
+      decision: "accept",
+      price: "below",
+    });
   });
 });
 

@@ -4,10 +4,13 @@ import {
   CAPITAL_BUDGET_MAX_YEARS,
   type CapitalBudgetInputs,
   calculateCapitalBudget,
+  capitalBudgetClaims,
   capitalBudgetInputSchema,
+  interpretInstruction,
 } from "@erp/core/application";
 import { npvExact } from "@erp/core/contracts/capital-budgeting";
 import { ma6CapitalBudgeting as ma6 } from "@erp/core/textbook";
+import { interpretScopes } from "../../src/application/ai-interpret-scopes/registry.ts";
 import { openApiDocument } from "../../src/contracts/openapi/index.ts";
 
 // FAMA-13 (MA-6, D904): payback, NPV, PI and IRR on exact rationals, rounded once for display.
@@ -233,5 +236,83 @@ describe("performance (recorded, acceptance 7)", () => {
     }
     times.sort((a, b) => a - b);
     console.info(`FAMA-13 IRR p95 over 100 runs: ${times[94]?.toFixed(2)} ms (budget 50 ms)`);
+  });
+});
+
+describe("capitalBudgetClaims and its Copilot hook (AUDIT-12 MA6-1, D1161)", () => {
+  const unitCase = { initialInvestment: "100", discountRate: "10", cashFlows: ["110"] };
+  const outOfRange = { ...unitCase, cashFlows: ["1200"] };
+  const multipleSignChanges = { ...unitCase, cashFlows: ["330", "-242"] };
+  const noSignChange = { ...unitCase, cashFlows: ["0", "-10"] };
+  const shown = (inputs: CapitalBudgetInputs) => {
+    const value = calculateCapitalBudget(inputs);
+    if (value.status !== "result") throw new Error(JSON.stringify(value.issues));
+    return value;
+  };
+  const claimsOf = (inputs: CapitalBudgetInputs) => capitalBudgetClaims(inputs, shown(inputs));
+  const hookFor = (inputs: CapitalBudgetInputs) =>
+    interpretScopes.capitalBudget.claims?.({
+      scope: "capitalBudget",
+      teaching: false,
+      language: "en",
+      inputs,
+      result: calculateCapitalBudget(inputs),
+    }) ?? "";
+  const atRate = "At `context.inputs.discountRate` percent the net present value is";
+  const rounded = "The shown `npv` is rounded to the cent";
+
+  it("reads the sign of the unrounded NPV, and when the shown 0.00 hides it", () => {
+    expect(claimsOf(sample)).toEqual({ npvAtRate: "positive", shownNpvRounded: false });
+    expect(claimsOf(unitCase)).toEqual({ npvAtRate: "zero", shownNpvRounded: false });
+    expect(shown({ ...unitCase, discountRate: "10.004" }).npv).toBe("0.00");
+    expect(claimsOf({ ...unitCase, discountRate: "10.004" })).toEqual({
+      npvAtRate: "negative",
+      shownNpvRounded: true,
+    });
+    expect(claimsOf({ ...unitCase, discountRate: "9.996" })).toEqual({
+      npvAtRate: "positive",
+      shownNpvRounded: true,
+    });
+  });
+
+  it("compares the return with the rate when the IRR applies", () => {
+    expect(hookFor(sample)).toBe(`${atRate} positive: say the project earns more than that rate.`);
+    expect(hookFor(unitCase)).toBe(
+      `${atRate} exactly zero: say the project earns exactly that rate, adding and losing no value; do not say it earns more or less.`,
+    );
+    expect(hookFor({ ...unitCase, discountRate: "10.004" })).toBe(
+      `${atRate} negative: say the project earns less than that rate. ${rounded}; the sign above is from the unrounded value.`,
+    );
+    expect(hookFor({ ...unitCase, discountRate: "9.996" })).toContain(rounded);
+  });
+
+  it.each([
+    ["outOfRange", outOfRange, "positive", "positive: say the project adds value"],
+    [
+      "multipleSignChanges",
+      multipleSignChanges,
+      "zero",
+      "exactly zero: say the project neither adds nor loses value",
+    ],
+    ["noSignChange", noSignChange, "negative", "negative: say the project loses value"],
+  ] as const)(
+    "%s: says only whether value is added at the rate, comparing no rate of return",
+    (reason, inputs, sign, said) => {
+      const result = shown(inputs);
+      expect(result.irr).toEqual({ status: "notApplicable", reason });
+      expect(claimsOf(inputs).npvAtRate).toBe(sign);
+      const hook = hookFor(inputs);
+      expect(hook).toBe(`${atRate} ${said} at that rate, and compare it with no rate of return.`);
+      expect(hook).not.toContain("earns");
+      expect(hook).not.toContain("no single rate");
+    },
+  );
+
+  it("adds nothing for an invalid result", () => {
+    expect(hookFor({ ...unitCase, cashFlows: [] })).toBe("");
+  });
+
+  it("no longer asks the fixed instruction whether the project earns more than the rate", () => {
+    expect(interpretInstruction(true, "capitalBudget")).not.toContain("earns more than");
   });
 });

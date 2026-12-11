@@ -130,6 +130,52 @@ describe("flexible budget page (FAMA-12)", () => {
     },
   );
 
+  // AUDIT-12 (D1161) MA5-2: why a variance is exactly zero, below the overhead basis.
+  const noteKeys = [
+    "noFixedOverhead",
+    "volumeAsBudgeted",
+    "noVariableRate",
+    "hoursAsStandard",
+  ] as const;
+  const noteCases: readonly [(typeof noteKeys)[number][], [FlexibleBudgetInputKey, string][]][] = [
+    [["noFixedOverhead"], [["fixedOverheadBudget", "0"]]],
+    [
+      ["volumeAsBudgeted", "hoursAsStandard"],
+      [
+        ["actualUnits", "1200"],
+        ["actualHours", "600"],
+      ],
+    ],
+    [
+      ["noVariableRate"],
+      [
+        ["variableOverheadRate", "0"],
+        ["actualVariableOverhead", "0"],
+      ],
+    ],
+  ];
+  it.each([
+    ["zh", zh],
+    ["en", en],
+  ] as const)(
+    "%s: notes each zero-variance reason, and none on the sample",
+    async (language, t) => {
+      serve();
+      prefer(language, false);
+      render(<App />);
+      await budgetTable(t);
+      const noteShown = (key: (typeof noteKeys)[number]) =>
+        screen.queryByText(t[`flexibleBudget.note.${key}`]) !== null;
+      expect(noteKeys.filter(noteShown)).toEqual([]);
+      expect(document.querySelector(".flexible-budget-notes")).toBeNull();
+      for (const [expected, changes] of noteCases) {
+        fireEvent.click(screen.getByRole("button", { name: t["flexibleBudget.sample"] }));
+        for (const [key, value] of changes) fireEvent.change(field(t, key), { target: { value } });
+        expect(noteKeys.filter(noteShown)).toEqual(expected);
+      }
+    },
+  );
+
   const boundaries: readonly [FlexibleBudgetInputKey, string, string, string][] = [
     ["actualMaterial", "30450.25", "30450.255", zh["flexibleBudget.issue.amount"]],
     ["actualHours", "520.123456", "520.1234567", zh["flexibleBudget.issue.quantity"]],

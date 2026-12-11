@@ -137,6 +137,16 @@ export interface SpecialOrderClaims {
   readonly negativeOpportunity: boolean;
   /** Sales are displaced, but they earned no contribution margin: the opportunity cost is 0. */
   readonly zeroOpportunity: boolean;
+  /**
+   * AUDIT-12 (D1161) MA9-6: the order's revenue against its variable cost (the order price
+   * against the unit variable cost) → ✦ demo closing sentence; `below` never says reject.
+   */
+  readonly priceVsVariableCost: "above" | "equal" | "below";
+}
+
+function comparison(left: bigint, right: bigint): SpecialOrderClaims["priceVsVariableCost"] {
+  if (left > right) return "above";
+  return left === right ? "equal" : "below";
 }
 
 /** Units are whole and amounts are whole cents, so the shown figures are exact here. */
@@ -147,5 +157,9 @@ export function specialOrderClaims(result: SpecialOrderFigures): SpecialOrderCla
     withinCapacity,
     negativeOpportunity: opportunity < 0n,
     zeroOpportunity: !withinCapacity && opportunity === 0n,
+    priceVsVariableCost: comparison(
+      cents(result.incremental.revenue),
+      cents(result.incremental.variableCost),
+    ),
   };
 }

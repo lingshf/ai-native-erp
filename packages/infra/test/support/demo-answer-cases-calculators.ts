@@ -7,6 +7,7 @@ import {
   calculateCvp,
   calculateDeferredTax,
   calculateFlexibleBudget,
+  flexibleBudgetClaims,
   type FlexibleBudgetInputs,
   calculateInvestmentCenter,
   calculateInventoryCosting,
@@ -132,8 +133,13 @@ function flexibleBudgetEveryNote(): AnswerCase {
   const accepts = (inputs: unknown) =>
     calculateFlexibleBudget(inputs as FlexibleBudgetInputs).status !== "invalid";
   const inputs = widest(ma5FlexibleBudget.inputs, accepts) as FlexibleBudgetInputs;
+  return withEveryNote("MA-5 widest, every note", inputs);
+}
+
+/** MA-5 calculated from `inputs`, with every rounding note appended to its verdicts. */
+function withEveryNote(name: string, inputs: FlexibleBudgetInputs): AnswerCase {
   const result = calculateFlexibleBudget(inputs);
-  if (result.status !== "result") throw new Error("MA-5 widened must calculate");
+  if (result.status !== "result") throw new Error(`${name} must calculate`);
   const noted = <T extends object>(variance: T) => ({ ...variance, roundingNote: true });
   const { rows, overhead } = result;
   const everyNote = {
@@ -149,10 +155,71 @@ function flexibleBudgetEveryNote(): AnswerCase {
       variances: overhead.variances.map(noted),
     },
   };
-  return {
-    name: "MA-5 widest, every note",
-    context: context("flexibleBudget", inputs, everyNote),
-  };
+  return { name, context: context("flexibleBudget", inputs, everyNote) };
+}
+
+const ma5 = ma5FlexibleBudget.inputs as FlexibleBudgetInputs;
+const noFixedBudget = { fixedOverheadBudget: "0", actualFixedOverhead: "0" };
+const noVariableRate = { variableOverheadRate: "0", actualVariableOverhead: "0" };
+const unitsAsBudgeted = { actualUnits: "1200" };
+
+/** AUDIT-12 (D1161) MA5-2: one MA-5 variant for each of the eight combinations with a reason. */
+const flexibleBudgetReasons: Sample[] = [
+  ["MA-5 noFixedOverhead", { ...ma5, ...noFixedBudget }],
+  ["MA-5 noFixedOverhead + noVariableRate", { ...ma5, ...noFixedBudget, ...noVariableRate }],
+  ["MA-5 noFixedOverhead + hoursAsStandard", { ...ma5, ...noFixedBudget, actualHours: "500" }],
+  ["MA-5 volumeAsBudgeted", { ...ma5, ...unitsAsBudgeted }],
+  ["MA-5 volumeAsBudgeted + noVariableRate", { ...ma5, ...unitsAsBudgeted, ...noVariableRate }],
+  ["MA-5 volumeAsBudgeted + hoursAsStandard", { ...ma5, ...unitsAsBudgeted, actualHours: "600" }],
+  ["MA-5 noVariableRate", { ...ma5, ...noVariableRate }],
+  ["MA-5 hoursAsStandard", { ...ma5, actualHours: "500" }],
+];
+
+/** AUDIT-12 (D1161): the reviewer's asymmetric wide input (null / hoursAsStandard), as it is. */
+const flexibleBudgetAsymmetricWide: FlexibleBudgetInputs = {
+  budgetUnits: "1",
+  actualUnits: "1000000000000",
+  standardPrice: "800000000.00",
+  actualPrice: "999999999999.99",
+  standardMaterialPerUnit: "999999999999.99",
+  standardLaborPerUnit: "0.00",
+  standardHoursPerUnit: "1",
+  variableOverheadRate: "1000000000000",
+  fixedOverheadBudget: "999999999999.99",
+  actualMaterial: "1000000000000",
+  actualLabor: "800000000.00",
+  actualHours: "1000000000000",
+  actualVariableOverhead: "0.00",
+  actualFixedOverhead: "0.00",
+};
+
+/**
+ * AUDIT-12 (D1161) MA5-2: each reason widened with its claims kept, then the same widened input
+ * with every rounding note; the asymmetric wide input is measured unwidened, with and without.
+ */
+function flexibleBudgetReasonCases(): AnswerCase[] {
+  const reasonCases = calculatorCases(
+    "flexibleBudget",
+    calculateFlexibleBudget,
+    flexibleBudgetReasons,
+    flexibleBudgetClaims,
+  );
+  const widened = reasonCases.filter((answer) => answer.name.endsWith(" widest"));
+  const asymmetric = flexibleBudgetAsymmetricWide;
+  return [
+    ...reasonCases,
+    ...widened.map((answer) =>
+      withEveryNote(
+        `${answer.name}, every note`,
+        (answer.context as { inputs: FlexibleBudgetInputs }).inputs,
+      ),
+    ),
+    {
+      name: "MA-5 asymmetric wide",
+      context: context("flexibleBudget", asymmetric, calculateFlexibleBudget(asymmetric)),
+    },
+    withEveryNote("MA-5 asymmetric wide, every note", asymmetric),
+  ];
 }
 
 /** The variance context as `readVarianceContext` builds it, at the largest company scale (4). */
@@ -319,6 +386,7 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
     ["MA-5", ma5FlexibleBudget.inputs],
   ]),
   flexibleBudgetEveryNote(),
+  ...flexibleBudgetReasonCases(),
   ...calculatorCases("capitalBudget", calculateCapitalBudget, [
     ["MA-6", ma6CapitalBudgeting.inputs],
   ]),

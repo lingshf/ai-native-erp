@@ -1,4 +1,8 @@
-import type { AiInterpretContext, ProvisionInput } from "@erp/core/application";
+import {
+  type AiInterpretContext,
+  aiInterpretLimits,
+  type ProvisionInput,
+} from "@erp/core/application";
 import { fa24Contrasts as cases, fa24Inputs } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
@@ -38,6 +42,16 @@ const INTEREST = /第一年利息|first year's interest is/u;
 const ASSET = /单独确认资产 \d|recognised separately/u;
 const CAPPED = /补偿资产以预计负债的账面金额为上限|capped at the provision's carrying amount/u;
 const CERTAIN = /区间上下限相等|ends of the range are equal/u;
+const NO_EFFECT = /折现后金额按分舍入仍等于|does not change the amount at cent precision/u;
+const REMOTE = /无需计量最佳估计数|no best estimate needs to be measured/u;
+/** AUDIT-12 (D1161) FA24-4: C = E = 0.50 at 1% for a year, yet 0.01 of interest. */
+const halfAtOnePercent: ProvisionInput = {
+  ...fa24Inputs,
+  mode: "single",
+  outcomes: [{ amount: "0.50", probability: "100" }],
+  years: "1",
+  rate: "1",
+};
 const forbidden = [
   /或有负债[^。]*(确认|计入|列入)|contingent liabilit[^.]*(recognised|balance sheet)/u,
   /(?<!不)从预计负债中扣减|冲减预计负债|(?<!not )deducted from the provision/u,
@@ -98,8 +112,65 @@ describe("demoProvisions", () => {
     neverIn(fa24Inputs, CERTAIN);
   });
 
-  it.each(["zeroRate", "zeroYears"] as const)("%s: no present value and no interest", (key) => {
-    neverIn(cases[key].inputs, DISCOUNTED, INTEREST);
+  it("zeroYears: no present value and no interest", () => {
+    neverIn(cases.zeroYears.inputs, DISCOUNTED, INTEREST);
+  });
+
+  // AUDIT-12 (D1161) FA24-4: C = E at cent precision with n > 0 is still measured at present
+  // value; the interest is not what decides it (the 0.50 case has 0.01).
+  it.each([
+    ["zeroRate", cases.zeroRate.inputs, "105000.00", "0.00"],
+    ["smallestMidpoint", cases.smallestMidpoint.inputs, "0.02", "0.00"],
+    ["0.50 at 1%", halfAtOnePercent, "0.50", "0.01"],
+  ] as const)("%s: discounting has no effect at cent precision", (_name, input, c, i) => {
+    expect(answer("zh", input)).toContain(
+      `按现值计量，但折现后金额按分舍入仍等于最佳估计数：账面金额 ${c} 元，第一年利息 ${i} 元。`,
+    );
+    expect(answer("en", input)).toContain(
+      `Measured at present value, but discounting does not change the amount at cent precision: the carrying amount is ${c}, the same as the best estimate; the first year's interest is ${i}.`,
+    );
+    neverIn(
+      input,
+      /低于最佳估计数|is below the best estimate|没有利息需要确认|no interest to recognise/u,
+    );
+  });
+
+  it.each([
+    ["sample", fa24Inputs],
+    ["zeroYears", cases.zeroYears.inputs],
+    ["noneAtFive", cases.noneAtFive.inputs],
+  ] as const)("%s: never says discounting has no effect", (_name, input) => {
+    neverIn(input, NO_EFFECT);
+  });
+
+  // AUDIT-12 (D1161) FA24-3: a remote outflow measures nothing; E is for reference only.
+  it.each([
+    ["noneAtFive", cases.noneAtFive.inputs],
+    ["likelihood 0", { ...fa24Inputs, likelihood: "0" }],
+  ] as const)("%s: no best estimate is measured", (_name, input) => {
+    expect(answer("zh", input)).toContain(
+      "流出属于极小可能，无需计量最佳估计数；按页面口径算出的 105000.00 元仅供参考。",
+    );
+    expect(answer("en", input)).toContain(
+      "As the outflow is remote, no best estimate needs to be measured; the 105000.00 computed here is shown for reference only.",
+    );
+    neverIn(input, EXPECTED);
+  });
+
+  it.each([
+    ["sample", fa24Inputs],
+    ["disclosedAtFifty", cases.disclosedAtFifty.inputs],
+  ] as const)("%s: keeps the expected value sentence", (_name, input) => {
+    alwaysIn(input, EXPECTED);
+    neverIn(input, REMOTE);
+  });
+
+  it("the widest discountNoEffect answer fits D990's limit", () => {
+    const widest = { ...cases.largest.inputs, rate: "0" };
+    for (const text of everyAnswer(widest)) {
+      expect(text).toMatch(NO_EFFECT);
+      expect(text.length).toBeLessThanOrEqual(aiInterpretLimits.answer);
+    }
   });
 
   it("notCertainAtNinetyFive: no reimbursement asset; capped: the asset is capped", () => {

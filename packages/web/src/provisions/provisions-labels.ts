@@ -64,6 +64,7 @@ export const provisionsZh = {
   "prov.basis.mostLikely": "最可能结果（简化处理，未按 IAS 37 ¶40 调整）",
   "prov.basis.expectedValue": "期望值",
   "prov.basis.midpoint": "区间中点（区间内各点可能性相同）",
+  "prov.basis.degenerate": "区间上下限相等（金额确定）",
   "prov.figure.bestEstimate": "最佳估计数",
   "prov.figure.disclosed": "披露的财务影响估计",
   "prov.figure.none": "最佳估计数（不确认、不披露）",
@@ -77,6 +78,8 @@ export const provisionsZh = {
   "prov.note.discounted":
     "按现值计量，账面金额 {carrying} 低于最佳估计数，首年确认利息 {interest}。",
   "prov.note.undiscounted": "当期支付，不折现，因此没有利息需要确认。",
+  "prov.note.discountNoEffect":
+    "按现值计量，但折现后金额按分舍入仍等于最佳估计数：账面金额 {carrying}，首年利息 {interest}。",
   "prov.note.asset": "补偿基本确定，单独确认资产 {asset}，不冲减预计负债。",
   "prov.note.capped": "补偿资产以预计负债账面金额为限。",
 } as const satisfies Record<ProvisionsKey, string>;

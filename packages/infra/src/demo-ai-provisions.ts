@@ -22,10 +22,14 @@ const zhBasis = {
   midpoint: (e: string) => `最佳估计数 ${e} 元是区间中点，区间内各点可能性相同。`,
 } as const satisfies Record<ProvisionClaims["basis"], (e: string) => string>;
 
-const zhBasisSentence = (claims: ProvisionClaims) =>
-  claims.degenerateRange
+/** The Chinese counterpart of the English basis sentence, remote outflows included (FA24-3). */
+const zhBasisSentence = (claims: ProvisionClaims) => {
+  if (claims.classification === "none")
+    return `流出属于极小可能，无需计量最佳估计数；按页面口径算出的 ${claims.bestEstimate} 元仅供参考。`;
+  return claims.degenerateRange
     ? `区间上下限相等，金额确定为 ${claims.bestEstimate} 元，即最佳估计数。`
     : zhBasis[claims.basis](claims.bestEstimate);
+};
 
 /** The Chinese counterpart of `provisionsClaimSentences`, one sentence per claim field. */
 function zhClaimSentences(claims: ProvisionClaims): string {
@@ -34,6 +38,8 @@ function zhClaimSentences(claims: ProvisionClaims): string {
     zhBasisSentence(claims),
     claims.discounted &&
       `按现值计量，账面金额 ${claims.discounted.carrying} 元低于最佳估计数，第一年利息 ${claims.discounted.firstYearInterest} 元。`,
+    claims.discountNoEffect &&
+      `按现值计量，但折现后金额按分舍入仍等于最佳估计数：账面金额 ${claims.discountNoEffect.carrying} 元，第一年利息 ${claims.discountNoEffect.firstYearInterest} 元。`,
     claims.undiscounted && "不折现，没有利息需要确认。",
     claims.reimbursementAsset &&
       `补偿基本确定能收到，单独确认资产 ${claims.reimbursementAsset} 元，不从预计负债中扣减。`,

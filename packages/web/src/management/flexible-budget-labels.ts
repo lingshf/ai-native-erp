@@ -62,6 +62,14 @@ export const flexibleBudgetEn = {
   "flexibleBudget.verdict.unfavourable": "Unfavourable",
   "flexibleBudget.verdict.even": "Even",
   "flexibleBudget.roundingNote": " (judged before rounding)",
+  "flexibleBudget.note.noFixedOverhead":
+    "With no fixed overhead budget, the volume variance is zero and says nothing about capacity use.",
+  "flexibleBudget.note.volumeAsBudgeted":
+    "Actual units equal budgeted units, so the fixed overhead volume variance is zero.",
+  "flexibleBudget.note.noVariableRate":
+    "The variable overhead rate is zero, so the efficiency variance is zero whatever the hours.",
+  "flexibleBudget.note.hoursAsStandard":
+    "Actual hours equal standard hours for actual output, so the efficiency variance is zero.",
   "flexibleBudget.explain": "Ask AI to interpret these variances",
 };
 
@@ -123,6 +131,10 @@ export const flexibleBudgetZh = {
   "flexibleBudget.verdict.unfavourable": "不利",
   "flexibleBudget.verdict.even": "持平",
   "flexibleBudget.roundingNote": "（按未舍入差异判定）",
+  "flexibleBudget.note.noFixedOverhead": "本例没有固定制造费用预算，产量差异为 0，与产能利用无关。",
+  "flexibleBudget.note.volumeAsBudgeted": "实际产量等于预算产量，固定制造费用产量差异为 0。",
+  "flexibleBudget.note.noVariableRate": "变动制造费用分配率为 0，无论工时多少效率差异都为 0。",
+  "flexibleBudget.note.hoursAsStandard": "实际工时等于实际产量的标准工时，效率差异为 0。",
   "flexibleBudget.explain": "让 AI 解读这些差异",
 } as const satisfies Record<keyof typeof flexibleBudgetEn, string>;
 

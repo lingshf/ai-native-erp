@@ -5,6 +5,10 @@ import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 import { demoProductMix } from "../src/demo-ai-product-mix.ts";
 import { productMixExactCapacity } from "../../core/test/support/audit-08-inputs.ts";
+import {
+  productMixZeroAndNegative,
+  productMixZeroOnly,
+} from "../../core/test/support/audit-12-inputs.ts";
 
 // FAMA-24 (D993) AC 5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof ma12.inputs) =>
@@ -123,5 +127,32 @@ describe("demoProductMix with every demand met (AUDIT-08)", () => {
     const { zh, en } = answer(ma12.inputs);
     expect(zh.text).toContain("从高到低排序生产");
     expect(en.text).not.toContain(limitsNothing.en);
+  });
+});
+
+// AUDIT-12 (D1161) MA12-2: after the not-produced sentence, a zero unit contribution is explained.
+describe("demoProductMix with a zero unit contribution (AUDIT-12)", () => {
+  it("says producing them changes no profit when every such product earns exactly zero", () => {
+    const { zh, en } = answer(productMixZeroOnly);
+    expect(zh.text).toContain("D 小夜灯。这些产品的单位边际贡献恰为 0，生产与否都不改变利润。");
+    expect(en.text).toContain(
+      "D 小夜灯. Their unit contribution is exactly zero, so producing them would not change profit.",
+    );
+  });
+
+  it("separates zero from negative when both are present", () => {
+    const { zh, en } = answer(productMixZeroAndNegative);
+    expect(zh.text).toContain(
+      "其中单位边际贡献恰为 0 的产品生产与否都不改变利润，为负的产品每生产一件都减少利润。",
+    );
+    expect(en.text).toContain(
+      "Those with a unit contribution of exactly zero would not change profit; each unit of the others would reduce it.",
+    );
+  });
+
+  it("adds nothing when such products are all below zero", () => {
+    const { zh, en } = answer(ma12Contrasts.negativeMargin.inputs);
+    expect(zh.text).not.toMatch(/恰为 0/u);
+    expect(en.text).not.toContain("exactly zero");
   });
 });

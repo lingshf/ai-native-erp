@@ -61,7 +61,7 @@ function FlexibleBudgetWorkspace({
       />
       {result ? (
         <>
-          <FlexibleBudgetTables result={result} language={language} t={t} />
+          <FlexibleBudgetTables inputs={inputs} result={result} language={language} t={t} />
           <div className="flexible-budget-ai">
             <InterpretButton
               key={`${company} ${JSON.stringify(inputs)}`}

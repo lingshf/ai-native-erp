@@ -33,6 +33,8 @@ const issueOf = (element: HTMLElement) =>
 const button = (name: string) => screen.getByRole("button", { name }) as HTMLButtonElement;
 const shown = () => document.querySelector(".prov")?.textContent ?? "";
 const amounts = () => [0, 1, 2, 3, 4].map((k) => outcome(k, "amount")?.value).filter(Boolean);
+/** The note's text before its first figure, to show it is absent. */
+const noEffectStem = (t: Text) => t["prov.note.discountNoEffect"].split("{")[0] ?? "";
 
 describe("FAMA-48 provisions page", () => {
   it("opens FA-24 from ?sample=FA-24: recognised, E 105,000.00, C 100,000.00, A 30,000.00", async () => {
@@ -82,6 +84,46 @@ describe("FAMA-48 provisions page", () => {
     expect(carrying()).toBe("105,000.00");
     expect(figure(zh["prov.figure.firstYearInterest"])).toBe(zh["prov.undiscounted"]);
     expect(screen.getByText(zh["prov.note.undiscounted"])).toBeTruthy();
+    expect(shown()).not.toContain("折现后金额按分舍入仍等于");
+  });
+
+  // AUDIT-12 (D1161) FA24-4: C = E at cent precision with n > 0 gets its own note.
+  it.each([
+    ["zh", zh],
+    ["en", en],
+  ] as const)("C = E with n > 0 notes that discounting has no effect (%s)", async (_l, t) => {
+    await open("?sample=FA-24", [], t as Text);
+    expect(shown()).not.toContain(noEffectStem(t));
+    type(input("rate"), "0");
+    const zeroRate = t["prov.note.discountNoEffect"]
+      .replace("{carrying}", "105,000.00")
+      .replace("{interest}", "0.00");
+    expect(screen.getByText(zeroRate)).toBeTruthy();
+    fireEvent.click(button(t["prov.remove"].replace("{n}", "3")));
+    fireEvent.click(button(t["prov.remove"].replace("{n}", "2")));
+    type(outcome(0, "amount"), "0.50");
+    type(outcome(0, "probability"), "100");
+    type(input("years"), "1");
+    type(input("rate"), "1");
+    const half = t["prov.note.discountNoEffect"]
+      .replace("{carrying}", "0.50")
+      .replace("{interest}", "0.01");
+    expect(screen.getByText(half)).toBeTruthy();
+  });
+
+  // AUDIT-12 (D1161) observation: equal range ends show the amount is certain, in either spelling.
+  it.each([
+    ["zh", zh, "100000.00"],
+    ["en", en, "100000"],
+  ] as const)("equal range ends show the degenerate basis (%s, %s)", async (_l, t, low) => {
+    await open("?sample=FA-24", [], t as Text);
+    fireEvent.change(input("mode"), { target: { value: "range" } });
+    type(input("low"), low);
+    type(input("high"), "100000.00");
+    expect(figure(t["prov.basis"])).toBe(t["prov.basis.degenerate"]);
+    type(input("low"), "300000.01");
+    type(input("high"), "500000.00");
+    expect(figure(t["prov.basis"])).toBe(t["prov.basis.midpoint"]);
   });
 
   it("a tie of the most likely outcome shows only its error, in red, and blocks ✦", async () => {

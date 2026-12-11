@@ -5,6 +5,11 @@ import { describe, expect, it } from "vitest";
 import { demoSpecialOrder } from "../src/demo-ai-special-order.ts";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 import { specialOrderZeroOpportunity } from "../../core/test/support/audit-08-inputs.ts";
+import {
+  specialOrderPriceBelow,
+  specialOrderPriceBelowAccepted,
+  specialOrderPriceEqual,
+} from "../../core/test/support/audit-12-inputs.ts";
 
 // FAMA-19 (D945) AC 5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof ma9.inputs) =>
@@ -33,6 +38,41 @@ describe("demoSpecialOrder", () => {
     const { zh, en } = answer(ma9Contrasts.indifferent.inputs);
     expect(zh.text).toContain("接受与否利润相同");
     expect(en.text).toContain("gives the same profit");
+  });
+
+  // AUDIT-12 (D1161) MA9-6: the closing sentence follows the order price against variable cost.
+  it("keeps the closing sentence when the price is above the unit variable cost", () => {
+    const { zh, en } = answer(ma9.inputs);
+    expect(zh.text.endsWith("订单单价高于单位变动成本并不足以说明应当接受。")).toBe(true);
+    expect(en.text.endsWith("does not mean the order should be accepted.")).toBe(true);
+  });
+
+  it("says each unit adds no contribution when the price equals the unit variable cost", () => {
+    const { zh, en } = answer(specialOrderPriceEqual);
+    expect(
+      zh.text.endsWith("每件订单的边际贡献为 0，增量利润只取决于专属固定成本与机会成本。"),
+    ).toBe(true);
+    expect(
+      en.text.endsWith(
+        "Price equals unit variable cost: zero contribution; only specific fixed and opportunity costs matter.",
+      ),
+    ).toBe(true);
+    expect(zh.text).not.toContain("订单单价高于单位变动成本");
+  });
+
+  it("says each unit loses contribution below the unit variable cost, never to reject", () => {
+    for (const inputs of [specialOrderPriceBelow, specialOrderPriceBelowAccepted]) {
+      const { zh, en } = answer(inputs);
+      const zhClosing =
+        "订单单价低于单位变动成本，每件订单都减少边际贡献；只有被挤占的正常销售本身亏损（机会成本为负）时，接受才可能有利。";
+      expect(zh.text.endsWith(zhClosing)).toBe(true);
+      expect(
+        en.text.endsWith(
+          "Price below unit variable cost loses contribution; it can pay only at a negative opportunity cost.",
+        ),
+      ).toBe(true);
+    }
+    expect(answer(specialOrderPriceBelowAccepted).zh.text).not.toContain("应拒绝");
   });
 
   it("adds the accounting principles only in teaching mode", () => {

@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { flexibleBudgetFigures, type FlexibleBudgetFigures } from "./flexible-budget-calc.ts";
+import {
+  flexibleBudgetFigures,
+  type FlexibleBudgetFigures,
+  micros,
+} from "./flexible-budget-calc.ts";
+
+const MICRO = 1_000_000n;
 
 // FAMA-12 (D903): flexible budget and overhead variances (MA-5). A subpath export of its own
 // (D814) holding the one input rule and the pure calculation: the page calculates in the browser
@@ -99,6 +105,45 @@ export type FlexibleBudgetResult =
 export function calculateFlexibleBudget(inputs: FlexibleBudgetInputs): FlexibleBudgetResult {
   const issues = flexibleBudgetIssues(inputs);
   return issues.length ? { status: "invalid", issues } : flexibleBudgetFigures(inputs);
+}
+
+/**
+ * Why the fixed overhead volume variance and the variable overhead efficiency variance are
+ * exactly zero, or null when they need not be: no fixed overhead budget or no variable rate (the
+ * variance does not exist) comes before a volume or hours equal to plan (it really is even).
+ */
+export interface FlexibleBudgetClaims {
+  readonly fixedVolumeReason: "noFixedOverhead" | "volumeAsBudgeted" | null;
+  readonly variableEfficiencyReason: "noVariableRate" | "hoursAsStandard" | null;
+}
+
+/**
+ * AUDIT-12 (D1161) MA5-2: the one place these reasons are decided, compared exactly in
+ * millionths. The page's note, the demo answer's volume sentence and the Copilot scope's claims
+ * hook all read it. `volumeAsBudgeted` says nothing about actual hours or capacity use.
+ * Only for valid inputs.
+ */
+export function flexibleBudgetClaims(inputs: FlexibleBudgetInputs): FlexibleBudgetClaims {
+  return {
+    fixedVolumeReason: fixedVolumeReason(inputs),
+    variableEfficiencyReason: variableEfficiencyReason(inputs),
+  };
+}
+
+function fixedVolumeReason(
+  inputs: FlexibleBudgetInputs,
+): FlexibleBudgetClaims["fixedVolumeReason"] {
+  if (micros(inputs.fixedOverheadBudget) === 0n) return "noFixedOverhead";
+  return micros(inputs.actualUnits) === micros(inputs.budgetUnits) ? "volumeAsBudgeted" : null;
+}
+
+/** Actual hours against actual units × standard hours per unit, both in millionths squared. */
+function variableEfficiencyReason(
+  inputs: FlexibleBudgetInputs,
+): FlexibleBudgetClaims["variableEfficiencyReason"] {
+  if (micros(inputs.variableOverheadRate) === 0n) return "noVariableRate";
+  const standardHours = micros(inputs.actualUnits) * micros(inputs.standardHoursPerUnit);
+  return micros(inputs.actualHours) * MICRO === standardHours ? "hoursAsStandard" : null;
 }
 
 export type {

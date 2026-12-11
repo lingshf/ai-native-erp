@@ -60,7 +60,7 @@ function discountRows({ claims, figures, language, t }: Shown): Row[] {
 /** Notes said only when `provisionsClaims` allows them (D1141 ⑤), each under its own table. */
 function noteTexts({ claims, language, t }: Omit<Shown, "figures">) {
   const shown = (value: string) => decimalText(value, language);
-  const { discounted, reimbursementAsset } = claims;
+  const { discounted, discountNoEffect, reimbursementAsset } = claims;
   const said = (notes: readonly (string | false | null)[]) =>
     notes.filter((note): note is string => typeof note === "string");
   return {
@@ -69,6 +69,11 @@ function noteTexts({ claims, language, t }: Omit<Shown, "figures">) {
         t("prov.note.discounted", {
           carrying: shown(discounted.carrying),
           interest: shown(discounted.firstYearInterest),
+        }),
+      discountNoEffect &&
+        t("prov.note.discountNoEffect", {
+          carrying: shown(discountNoEffect.carrying),
+          interest: shown(discountNoEffect.firstYearInterest),
         }),
       claims.undiscounted && t("prov.note.undiscounted"),
     ]),
@@ -121,6 +126,9 @@ export function ProvisionsResult({ input, result, language, t }: ResultProps) {
   const asset = recognised
     ? decimalText(result.reimbursementAsset, language)
     : t("prov.notApplicable");
+  const basisLabel = shown.claims.degenerateRange
+    ? t("prov.basis.degenerate")
+    : t(`prov.basis.${result.basis}`);
   return (
     <div className="prov-results-body">
       <TierLine {...shown} />
@@ -129,7 +137,7 @@ export function ProvisionsResult({ input, result, language, t }: ResultProps) {
         id="prov-estimate-table"
         t={t}
         rows={[
-          ["prov.basis", t(`prov.basis.${result.basis}`)],
+          ["prov.basis", basisLabel],
           [estimateLabel[result.classification], decimalText(result.bestEstimate, language)],
         ]}
       />

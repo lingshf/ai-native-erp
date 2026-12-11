@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { hundredths, productMixFigures, type ProductMixFigures } from "./product-mix-plan.ts";
+import {
+  hundredths,
+  productMixFigures,
+  type ProductMixFigures,
+  type ProductMixProductShown,
+} from "./product-mix-plan.ts";
 
 // FAMA-24 (D993): the product mix under one constrained resource (MA-12). A subpath export of its
 // own (D814) holding the input rules and the pure calculation: the page calculates in the browser
@@ -163,11 +168,34 @@ export function calculateProductMix(inputs: ProductMixInputs): ProductMixResult 
 export interface ProductMixClaims {
   /** The plan by unit contribution earns more than the plan by contribution per hour. */
   readonly rankingNotOptimal: boolean;
+  /**
+   * AUDIT-12 (D1161) MA12-2: among the products with `negativeMargin` (a unit contribution not
+   * positive), whether it is exactly zero, below zero or both → ✦ demo `zeroOnly` "producing them
+   * would not change profit", `both` "zero changes nothing, below zero reduces profit".
+   */
+  readonly notPositiveMargins: "none" | "zeroOnly" | "negativeOnly" | "both";
 }
 
-/** The difference is a whole number of cents, so its shown figure is exact. */
+/**
+ * The difference and unit contributions are whole numbers of cents, so their shown figures are exact.
+ * A unit contribution below zero always has `negativeMargin`, so only the zero case checks it.
+ */
 export function productMixClaims(result: ProductMixFigures): ProductMixClaims {
-  return { rankingNotOptimal: hundredths(result.byUnitContribution.difference) < 0n };
+  const unitCents = (product: ProductMixProductShown) => hundredths(product.unitContribution);
+  const zero = result.products.some(
+    (product) => product.negativeMargin && unitCents(product) === 0n,
+  );
+  const negative = result.products.some((product) => unitCents(product) < 0n);
+  return {
+    rankingNotOptimal: hundredths(result.byUnitContribution.difference) < 0n,
+    notPositiveMargins: zero
+      ? negative
+        ? "both"
+        : "zeroOnly"
+      : negative
+        ? "negativeOnly"
+        : "none",
+  };
 }
 
 export type {

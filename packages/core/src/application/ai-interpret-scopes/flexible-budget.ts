@@ -1,5 +1,6 @@
 import {
   calculateFlexibleBudget,
+  type FlexibleBudgetClaims,
   flexibleBudgetInputSchema,
   type FlexibleBudgetInputs,
   type FlexibleBudgetResult,
@@ -48,4 +49,31 @@ export async function readFlexibleBudgetContext(
     inputs,
     result: calculateFlexibleBudget(inputs),
   };
+}
+const sentences = {
+  noFixedOverhead:
+    "With no fixed overhead budget, the volume variance is zero and says nothing about capacity use. Do not describe the fixed overhead volume variance as capacity used below or above plan.",
+  volumeAsBudgeted:
+    "Actual units equal budgeted units, so the fixed overhead volume variance is zero. Do not say actual hours or capacity were as planned.",
+  noVariableRate:
+    "The variable overhead rate is zero, so the efficiency variance is zero whatever the hours.",
+  hoursAsStandard:
+    "Actual hours equal standard hours for actual output, so the efficiency variance is zero.",
+} as const satisfies Record<
+  NonNullable<
+    FlexibleBudgetClaims["fixedVolumeReason"] | FlexibleBudgetClaims["variableEfficiencyReason"]
+  >,
+  string
+>;
+
+/**
+ * AUDIT-12 (D1161) MA5-2: the claims hook's sentences, one per reason `flexibleBudgetClaims`
+ * gives; with neither reason nothing is added, so the instruction is unchanged.
+ */
+export function flexibleBudgetClaimsInstruction(claims: FlexibleBudgetClaims): string {
+  const reasons = [claims.fixedVolumeReason, claims.variableEfficiencyReason];
+  return reasons
+    .filter((reason) => reason !== null)
+    .map((reason) => sentences[reason])
+    .join(" ");
 }
