@@ -51,11 +51,15 @@ const rows = (count: number) =>
     .slice(0, count)
     .map((item) => ({ ...firstRow, item }));
 
+/** The claims the sample allows (AUDIT-05, D1152): a deferred tax benefit. */
+const sampleClaims =
+  "Claims allowed for this result: The `incomeTaxExpense` is less than the `currentTax`: explain why by the movements of `deferredTaxAsset` and `deferredTaxLiability`.";
+
 /** §2.1 `deferredTax` row: the inputs and FA-11's hand-calculated result, nothing else. */
 const expected = (prompt: string): AiCall => ({
   mode: "interpret",
   prompt,
-  instruction: interpretInstruction(true, "deferredTax"),
+  instruction: `${interpretInstruction(true, "deferredTax")} ${sampleClaims}`,
   context: {
     scope: "deferredTax",
     teaching: true,

@@ -46,9 +46,12 @@ const body = (inputs: object = fa10.inputs, overrides: object = {}, scope: objec
 const withField = (change: object, base: object = fa10Contrasts.lossForward.inputs) =>
   body({ ...base, ...change });
 
-/** The claims the sample allows (D1145): a loss brought forward is made good. */
+/**
+ * The claims the sample allows: a loss brought forward is made good (D1145), and both reserves
+ * are drawn, so their order is named (AUDIT-05, D1152).
+ */
 const sampleClaims =
-  "Claims allowed for this result: First say that `lossRecovered` makes good a loss brought forward and the rest of the net profit is the `appropriationBase`.";
+  "Claims allowed for this result: First say that `lossRecovered` makes good a loss brought forward and the rest of the net profit is the `appropriationBase`. The `statutoryReserve` is drawn first, then the `discretionaryReserve`: quote both in that order.";
 
 /** §2.1 `profitAppropriation` row: the inputs and FA-10's hand-calculated result, nothing else. */
 const expected = (prompt: string): AiCall => ({
