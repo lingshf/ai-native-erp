@@ -4,6 +4,7 @@ import {
   ma19Contrasts,
   ma19FieldErrors,
   ma19Limits,
+  withMa19,
 } from "@erp/core/textbook";
 import { afterEach, expect, it } from "vitest";
 import { DemoAiAdapter } from "../../src/demo-ai.ts";
@@ -134,6 +135,11 @@ const claimLines = {
   noBorrowing: "Nothing needs to be borrowed this year.",
   allRepaid: "Every loan is repaid by year end.",
   owed: "Some principal is still owed at year end",
+  // AUDIT-09 (D1155): the interest wording of the repayment and year-end lines.
+  repaysNoInterest:
+    "Repays principal in quarters 3, 4; the interest rate is 0, so no interest is paid.",
+  owedAccrued: "its accrued interest is not yet paid and is not taken from cash.",
+  owedNoInterest: "the interest rate is 0, so no interest accrues on it.",
 };
 type ClaimLine = keyof typeof claimLines;
 it.each<[string, CashBudgetInput, readonly ClaimLine[], readonly ClaimLine[]]>([
@@ -162,6 +168,25 @@ it.each<[string, CashBudgetInput, readonly ClaimLine[], readonly ClaimLine[]]>([
     ["noBorrowing"],
   ],
   ["case 6, at the minimum", ma19Contrasts.atMinimumNoDebt.inputs, [], ["borrows", "repays"]],
+  ["AUDIT-09 MA19-2 charged, the sample", ma19.inputs, ["repays"], ["repaysNoInterest"]],
+  [
+    "AUDIT-09 MA19-2 none, rate 0",
+    withMa19({ interestRate: "0" }),
+    ["repaysNoInterest"],
+    ["repays"],
+  ],
+  [
+    "AUDIT-09 MA19-5 charged, owed at year end",
+    ma19Contrasts.owedAtYearEnd.inputs,
+    ["owed", "owedAccrued"],
+    ["owedNoInterest"],
+  ],
+  [
+    "AUDIT-09 MA19-5 none, owed at year end at rate 0",
+    { ...ma19Contrasts.owedAtYearEnd.inputs, interestRate: "0" },
+    ["owed", "owedNoInterest"],
+    ["owedAccrued"],
+  ],
 ])(
   "cashBudget %s: the Copilot instruction lists only the allowed claims",
   async (_name, input, said, unsaid) => {

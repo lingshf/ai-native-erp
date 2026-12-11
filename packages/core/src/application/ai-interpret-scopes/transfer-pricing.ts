@@ -60,9 +60,10 @@ export const transferPricingInstructions = [
   "`market`, `costPlus` and `negotiated` (null when no price suits both), say who accepts, from",
   "`sellerAccepts` and `buyerAccepts`; word each profit change by its `sellerEffect` or",
   "`buyerEffect` (gain, zero or loss), never by the shown sign. If `goalConflict` is true, say a",
-  "transfer good for the company does not happen at that price. The price only divides the",
-  "company's gain between the two divisions. Rounded figures need not add up to the cent; never",
-  "subtract shown figures. Draw no conclusion the figures do not show. Amounts are decimal strings.",
+  "transfer good for the company does not happen at that price. The price does not change",
+  "`range.companyGain`; it only sets each division's profit change and whether each accepts.",
+  "Rounded figures need not add up to the cent; never subtract shown figures. Draw no conclusion",
+  "the figures do not show. Amounts are decimal strings.",
 ].join(" ");
 
 /** FAMA-27 (D1017): the registry entry; seven fixed fields, no rows, nothing refused. */

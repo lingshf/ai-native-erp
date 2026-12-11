@@ -29,9 +29,24 @@ describe("demoTransferPricing", () => {
     expect(zh.text).toContain(
       "成本加成价 52.50 元：卖方利润增加 145000.00 元，买方利润减少 25000.00 元；买方拒绝，不转移：目标不一致。",
     );
-    expect(zh.text).toContain("转移价只在两个部门之间分配利润，不改变公司整体");
     expect(en.text).toContain("the buyer refuses: goal incongruence");
-    expect(en.text).toContain("only divides the profit");
+  });
+
+  // AUDIT-09 (D1155) MA14-5: the closing holds with a gain, with none, and with no transfer.
+  const NEUTRAL_ZH =
+    "转移价不改变转移本身给公司带来的收益，只决定两个部门各自的利润变化，以及各部门是否接受转移。";
+  const NEUTRAL_EN =
+    "The transfer price does not change what the transfer itself brings the company; it only sets each division's profit change and whether each division accepts.";
+  it.each([
+    ["a gain with goal incongruence (sample)", ma14.inputs],
+    ["a gain of 0 (noIdle)", ma14Contrasts.noIdle.inputs],
+    ["no price suits both (noRange)", ma14Contrasts.noRange.inputs],
+  ] as const)("closes with the neutral sentence on %s", (_, inputs) => {
+    const { zh, en } = answer(inputs);
+    expect(zh.text).toContain(NEUTRAL_ZH);
+    expect(zh.text).not.toContain("只在两个部门之间分配利润");
+    expect(en.text).toContain(NEUTRAL_EN);
+    expect(en.text).not.toContain("only divides the profit");
   });
 
   it("marks goal incongruence only on the methods that carry it", () => {

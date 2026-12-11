@@ -756,5 +756,6 @@
   "packages/web/test/economic-order-quantity.test.tsx": 6000,
   "packages/web/test/economic-order-quantity-state.test.tsx": 5000,
   "packages/web/test/economic-order-quantity-races.test.tsx": 7000,
-  "packages/web/test/economic-order-quantity-loading.test.tsx": 4000
+  "packages/web/test/economic-order-quantity-loading.test.tsx": 4000,
+  "packages/core/test/application/ai-interpret-ma-premise.test.ts": 400
 }

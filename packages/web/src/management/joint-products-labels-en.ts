@@ -57,7 +57,7 @@ export const jointProductsEn = {
   "joint.choice.indifferent": "No difference",
   "joint.noDecision": "No product has further processing data, so there is no decision.",
   "joint.irrelevant":
-    "Increment = net realisable value − sales value at split-off. The joint cost is incurred whatever is decided, so it is irrelevant to the decision.",
+    "Increment = net realisable value − sales value at split-off. Processing or not does not change the joint cost, so it is irrelevant to the decision.",
   "joint.methods": "How each method splits the joint cost",
   "joint.method.physical": "Physical units: by each product's quantity at split-off.",
   "joint.method.salesValue": "Sales value at split-off: by quantity × unit price at split-off.",

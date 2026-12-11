@@ -3,7 +3,12 @@ import {
   aiInterpretLimits,
   type CashBudgetInput,
 } from "@erp/core/application";
-import { ma19Contrasts as cases, ma19Limits, ma19CashBudget as ma19 } from "@erp/core/textbook";
+import {
+  ma19Contrasts as cases,
+  ma19Limits,
+  ma19CashBudget as ma19,
+  withMa19,
+} from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 import {
@@ -89,6 +94,55 @@ describe("demoCashBudget", () => {
     expect(en).toContain(`Year-end cash is ${endingCash}`);
     for (const text of everyAnswer(ma19Limits.largest.inputs))
       expect(text.length).toBeLessThanOrEqual(aiInterpretLimits.answer);
+  });
+
+  // AUDIT-09 (D1155) MA19-2 and MA19-5: interest is said only when the rate is not 0; each
+  // case asserts only the sentence that changed.
+  const rate0 = withMa19({ interestRate: "0" });
+  const owedAtRate0 = { ...cases.owedAtYearEnd.inputs, interestRate: "0" };
+  const ACCRUED = /未还借款的应计利息|Accrued interest on a loan/u;
+  /** The repayment sentence alone: from "repaid at quarter end" to year-end cash. */
+  const repaidPart = (text: string) =>
+    text.slice(text.search(/季末先还|Repaid at/u), text.search(/年末现金|Year-end cash/u));
+
+  it("MA19-2 none: rate 0 repays principal only, with no interest paid", () => {
+    const zh = repaidPart(answer("zh", rate0));
+    const en = repaidPart(answer("en", rate0));
+    expect(zh).toBe(
+      "季末先还最早的借款，利率为 0，不计利息：第 3 季还本 110000.00 元；第 4 季还本 40000.00 元。",
+    );
+    expect(zh).not.toContain("付息");
+    expect(en).toBe(
+      "Repaid at quarter end, earliest loans first; the rate is 0, so no interest: Q3 110000.00 principal; Q4 40000.00 principal. ",
+    );
+    expect(en).not.toContain("interest counted");
+  });
+
+  it("MA19-2 charged: the sample keeps principal and interest", () => {
+    expect(repaidPart(answer("zh", ma19.inputs))).toContain("利息从借入季算到还款季、首尾都计");
+    expect(repaidPart(answer("en", ma19.inputs))).toContain(
+      "interest counted from the quarter borrowed",
+    );
+  });
+
+  it("MA19-5 none: principal owed at rate 0 accrues no interest, nor its principle", () => {
+    const zh = answer("zh", owedAtRate0, true);
+    const en = answer("en", owedAtRate0, true);
+    expect(zh).toContain("年末仍有未还本金，利率为 0，不计利息：第 2 季借款");
+    expect(zh).not.toMatch(/应计利息尚未支付|（利息 /u);
+    expect(en).toContain("Still owed at year end; the rate is 0, so no interest accrues: Q2 loan");
+    expect(en).not.toMatch(/accrued interest not yet paid|\(interest /u);
+    for (const text of [zh, en]) expect(text).not.toMatch(ACCRUED);
+  });
+
+  it("MA19-5 charged: principal owed at a non-zero rate keeps its accrued interest and principle", () => {
+    const zh = answer("zh", cases.owedAtYearEnd.inputs, true);
+    const en = answer("en", cases.owedAtYearEnd.inputs, true);
+    expect(zh).toContain("年末仍有未还本金，应计利息尚未支付、未计入现金");
+    expect(en).toContain(
+      "Still owed at year end, its accrued interest not yet paid and not in cash",
+    );
+    for (const text of [zh, en]) expect(text).toMatch(ACCRUED);
   });
 
   it("adds the principles only when teaching", () => {

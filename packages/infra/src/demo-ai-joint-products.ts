@@ -72,8 +72,8 @@ function decisionsSentence(language: DemoLanguage, { decisions }: Result) {
   if (decisions.length === 0) return "";
   const each = decisions.map((d) => decisionSentence(language, d)).join("");
   return language === "zh"
-    ? `${each}联合成本在分离点之前已经发生，加工与否都不改变它，所以联合成本与加工决策无关。`
-    : `${each}The joint cost is incurred before split-off whatever is decided, so it is irrelevant to the processing decision.`;
+    ? `${each}加工与否都不改变联合成本，所以联合成本与加工决策无关。`
+    : `${each}Processing or not does not change the joint cost, so it is irrelevant to the processing decision.`;
 }
 
 const principles = {

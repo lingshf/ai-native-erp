@@ -3,13 +3,16 @@
 // it to the contract so the page reads it too; the Copilot instruction
 // (ai-interpret-scopes/cash-budget.ts) and the demo answer (infra demo-ai-cash-budget.ts) still
 // import it here and never read the figures directly to choose what they may say.
+// AUDIT-09 (D1155): `cashBudgetAnswerClaims` decides only what those two say about interest.
 export {
+  type CashBudgetAnswerClaims,
   type CashBudgetClaims,
   type CashBudgetContextResult,
   type CashBudgetFigures,
   type CashBudgetInput,
   type CashBudgetResult,
   calculateCashBudget,
+  cashBudgetAnswerClaims,
   cashBudgetClaims,
 } from "@erp/core/contracts/cash-budget";
 export { cashBudgetInputSchema } from "@erp/core/contracts/cash-budget-schema";

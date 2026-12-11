@@ -1,6 +1,8 @@
 import {
+  type CashBudgetAnswerClaims,
   type CashBudgetClaims,
   type CashBudgetContext,
+  cashBudgetAnswerClaims,
   cashBudgetClaims,
 } from "@erp/core/application";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
@@ -32,27 +34,76 @@ function borrowedSentence(
     : `Below the minimum of ${minimum} before financing: ${each.join("; ")}. `;
 }
 
-/** The quarters that repay: principal and interest, and the loans when there are several. */
-function repaidSentence(language: DemoLanguage, context: Context, claims: CashBudgetClaims) {
-  if (claims.repaidIn.length === 0) return "";
+/** One quarter's repayment: principal, its interest only when charged, the loans when several. */
+function repaymentOf(
+  language: DemoLanguage,
+  context: Context,
+  claims: CashBudgetClaims,
+  { interest: rate }: CashBudgetAnswerClaims,
+  n: number,
+) {
   const zh = language === "zh";
-  const each = claims.repaidIn.map((n) => {
-    const { repaid, interest, repayments } = quarterOf(context, n);
-    const loans = repayments
-      .map(({ borrowedIn }) => (zh ? borrowedIn : `Q${borrowedIn}`))
-      .join(zh ? "、" : ", ");
-    const across = claims.acrossLoans.includes(n);
+  const { repaid, interest, repayments } = quarterOf(context, n);
+  const loans = repayments
+    .map(({ borrowedIn }) => (zh ? borrowedIn : `Q${borrowedIn}`))
+    .join(zh ? "、" : ", ");
+  const across = claims.acrossLoans.includes(n);
+  const charged = rate === "charged";
+  if (zh)
+    return `第 ${n} 季还本 ${repaid} 元${charged ? `、付息 ${interest} 元` : ""}${across ? `（来自第 ${loans} 季的多笔借款）` : ""}`;
+  return `Q${n} ${repaid} principal${charged ? ` + ${interest} interest` : ""}${across ? ` (from more than one loan: ${loans})` : ""}`;
+}
+
+/** The quarters that repay; interest is counted only when the rate is not 0 (AUDIT-09, D1155). */
+function repaidSentence(
+  language: DemoLanguage,
+  context: Context,
+  claims: CashBudgetClaims,
+  answerClaims: CashBudgetAnswerClaims,
+) {
+  if (claims.repaidIn.length === 0) return "";
+  const each = claims.repaidIn
+    .map((n) => repaymentOf(language, context, claims, answerClaims, n))
+    .join(language === "zh" ? "；" : "; ");
+  if (answerClaims.interest === "none")
+    return language === "zh"
+      ? `季末先还最早的借款，利率为 0，不计利息：${each}。`
+      : `Repaid at quarter end, earliest loans first; the rate is 0, so no interest: ${each}. `;
+  return language === "zh"
+    ? `季末先还最早的借款，利息从借入季算到还款季、首尾都计：${each}。`
+    : `Repaid at quarter end, earliest loans first, interest counted from the quarter borrowed to the quarter repaid, both included: ${each}. `;
+}
+
+/** The loans still owed at year end; their accrued interest only when the rate is not 0. */
+function owedSentence(
+  language: DemoLanguage,
+  { result }: Context,
+  { interest }: CashBudgetAnswerClaims,
+) {
+  const zh = language === "zh";
+  const charged = interest === "charged";
+  const owed = result.outstanding.map(({ borrowedIn, principal, accruedInterest }) => {
     if (zh)
-      return `第 ${n} 季还本 ${repaid} 元、付息 ${interest} 元${across ? `（来自第 ${loans} 季的多笔借款）` : ""}`;
-    return `Q${n} ${repaid} principal + ${interest} interest${across ? ` (from more than one loan: ${loans})` : ""}`;
+      return `第 ${borrowedIn} 季借款 ${principal} 元${charged ? `（利息 ${accruedInterest} 元）` : ""}`;
+    return `Q${borrowedIn} loan ${principal}${charged ? ` (interest ${accruedInterest})` : ""}`;
   });
+  if (!charged)
+    return zh
+      ? `年末仍有未还本金，利率为 0，不计利息：${owed.join("；")}。`
+      : `Still owed at year end; the rate is 0, so no interest accrues: ${owed.join("; ")}. `;
   return zh
-    ? `季末先还最早的借款，利息从借入季算到还款季、首尾都计：${each.join("；")}。`
-    : `Repaid at quarter end, earliest loans first, interest counted from the quarter borrowed to the quarter repaid, both included: ${each.join("; ")}. `;
+    ? `年末仍有未还本金，应计利息尚未支付、未计入现金：${owed.join("；")}。`
+    : `Still owed at year end, its accrued interest not yet paid and not in cash: ${owed.join("; ")}. `;
 }
 
 /** Year-end cash, then whether the loans are repaid or still owed, from the gate only. */
-function yearEndSentence(language: DemoLanguage, { result }: Context, claims: CashBudgetClaims) {
+function yearEndSentence(
+  language: DemoLanguage,
+  context: Context,
+  claims: CashBudgetClaims,
+  answerClaims: CashBudgetAnswerClaims,
+) {
+  const { result } = context;
   const zh = language === "zh";
   const none = claims.noBorrowing
     ? zh
@@ -68,18 +119,7 @@ function yearEndSentence(language: DemoLanguage, { result }: Context, claims: Ca
       : "Every loan is repaid by year end. "
     : "";
   if (!claims.owedAtYearEnd) return none + cash + repaid;
-  const owed = result.outstanding.map(({ borrowedIn, principal, accruedInterest }) =>
-    zh
-      ? `第 ${borrowedIn} 季借款 ${principal} 元（利息 ${accruedInterest} 元）`
-      : `Q${borrowedIn} loan ${principal} (interest ${accruedInterest})`,
-  );
-  return (
-    none +
-    cash +
-    (zh
-      ? `年末仍有未还本金，应计利息尚未支付、未计入现金：${owed.join("；")}。`
-      : `Still owed at year end, its accrued interest not yet paid and not in cash: ${owed.join("; ")}. `)
-  );
+  return none + cash + owedSentence(language, context, answerClaims);
 }
 
 const principles = {
@@ -99,18 +139,21 @@ const principles = {
 
 /**
  * FAMA-47 (D1136 ⑤): the demo interpretation of MA-19, quoting only the context's own figures and
- * saying each claim only when `cashBudgetClaims` allows it (S60 rule 23), in the S60 order:
- * borrowing, then repayment, then year end.
+ * saying each claim only when `cashBudgetClaims` allows it (S60 rule 23), and interest only when
+ * `cashBudgetAnswerClaims` says it is charged (AUDIT-09, D1155), in the S60 order: borrowing, then
+ * repayment, then year end.
  */
 export function demoCashBudget(context: Context): Script {
   const claims = cashBudgetClaims(context.result);
+  const answerClaims = cashBudgetAnswerClaims(context.input);
   const filled = (language: DemoLanguage) =>
     borrowedSentence(language, context, claims) +
-    repaidSentence(language, context, claims) +
-    yearEndSentence(language, context, claims);
+    repaidSentence(language, context, claims, answerClaims) +
+    yearEndSentence(language, context, claims, answerClaims);
+  const accruedSaid = claims.owedAtYearEnd && answerClaims.interest === "charged";
   const principlesFor = (language: DemoLanguage) => {
     const { budget, accrued, posting } = principles[language];
-    return budget + (claims.owedAtYearEnd ? accrued : "") + posting;
+    return budget + (accruedSaid ? accrued : "") + posting;
   };
   return {
     zh: {

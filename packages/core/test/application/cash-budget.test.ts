@@ -5,6 +5,7 @@ import {
   type CashBudgetContextResult,
   type CashBudgetInput,
   calculateCashBudget,
+  cashBudgetAnswerClaims,
   cashBudgetClaims,
 } from "@erp/core/application";
 import { cashBudgetInputSchema } from "@erp/core/contracts/cash-budget-schema";
@@ -129,5 +130,32 @@ describe("MA-19 claim gate (S60 rule 23)", () => {
       repaidIn: [],
       owedAtYearEnd: true,
     });
+  });
+});
+
+describe("MA-19 interest claim (AUDIT-09, D1155)", () => {
+  it("a rate of exactly 0, written either way, charges no interest", () => {
+    for (const interestRate of ["0", "0.00"])
+      expect(cashBudgetAnswerClaims({ interestRate })).toEqual({ interest: "none" });
+  });
+
+  it("the sample's rate charges interest", () => {
+    expect(cashBudgetAnswerClaims(ma19.inputs)).toEqual({ interest: "charged" });
+  });
+
+  it("a non-zero rate stays charged even when a repayment's interest rounds to 0.00", () => {
+    // A 10.00 loan in Q2 (capital spending cut so Q2 falls 10.00 short) at 0.01% per quarter:
+    // repaid in Q3 with 10.00 × 0.0001 × 2 = 0.002 of interest, shown 0.00.
+    const input = withMa19({
+      capitalSpending: ["0", "150010.00", "0", "0"],
+      borrowUnit: "0.01",
+      interestRate: "0.01",
+    });
+    const result = calculateCashBudget(input);
+    if (result.status !== "ok") throw new Error("expected figures");
+    expect(result.quarters[2]?.repayments).toEqual([
+      { borrowedIn: 2, principal: "10.00", interest: "0.00" },
+    ]);
+    expect(cashBudgetAnswerClaims(input)).toEqual({ interest: "charged" });
   });
 });
