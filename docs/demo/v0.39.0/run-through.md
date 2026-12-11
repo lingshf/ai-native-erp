@@ -10,7 +10,7 @@
 | 工具树（现场 `<tool>` HEAD） | `6a8b5ffb1774296117fd6583d10b34b53c759ec5`（#889，门 2 闪烁修复合并提交） |
 | 取包 workflow | 工具树 run 48742647909；app 树沿用 run 48730327726（`demo-deps-windows.yml`） |
 | `window-commands.ps1` | SHA-256 `66d14b16a89eda0c719dd7f105b778da485d943203533f09815fc28d1bbbe86a`（与 `logs/window.log` 一致） |
-| tag 目标 | **窗口 SHA = app 树 `107c7b8a`**。窗口之后 main 又合入产品提交（FAMA-46/47/48 等），D1022③ 比较非空，按乙取窗口 SHA；日期 PR 写出命令与输出，TL 授权后才打 tag |
+| tag 目标 | **窗口 SHA = app 树 `107c7b8a`**。开窗时 main 已越过被固定的 app 树 `107c7b8a`（FAMA-46/47/48 等产品提交在窗口开始 00:26 PST 之前已合入，不在被演示的 app 树内），D1022③ 完整树差异预期非空，按乙取窗口 SHA；日期 PR 写出命令与输出，TL 授权后才打 tag |
 
 ## 2. 授权与端口
 
@@ -31,7 +31,7 @@ TL 批准门 2 预演 6 与正式窗口 3（端口 4392；工具树 `6a8b5ffb`�
 | browser-dry | 0 | 00:37:03 | `6246f2063f6a391c1f88f9be59a8d4bfbb21259d1b2284cda73f4aa662f16d19` |
 | slot-run | 0 | 00:48:43 | `bdd3c5374a051f20db1b147f7bef4e6c014ec4f726d792ba3325b295d68df7d9` |
 | snapshot-outer | 0 | 00:48:44 | `6ff224606f4b1ee09fc74c2a2f292e85616e29f38e5c5fca033828c57287654c` |
-| snapshot loop | 0（rows=141） | 08:26:30Z–08:48:44Z | 回执 `logs/snapshot-loop.exit.txt`；窗口原件 `snapshot.tsv.exit` SHA-256 `7b82a1a519517bad36424e313a63267595b27cb331f621f2e4fbde1a7c25868d` |
+| snapshot loop | 0 | 08:26:30Z–08:48:44Z | 单行退出回执 `logs/snapshot-loop.exit.txt`（原件 `snapshot.tsv.exit`，160 字节，SHA-256 `7b82a1a519517bad36424e313a63267595b27cb331f621f2e4fbde1a7c25868d`），回执里记录采样 TSV `snapshot.tsv` 共 141 行、SHA-256 `e85b8a5dd856a0dbdabe57d5020750eb8d238d088d05bd3a9fb872d0c9038eaf`；回执是一行，141 行采样本身未入库（§7） |
 
 窗口 00:26:24–00:48:44 PST，一次通过，`failed=none`。入口命令：
 
@@ -39,7 +39,7 @@ TL 批准门 2 预演 6 与正式窗口 3（端口 4392；工具树 `6a8b5ffb`�
 pwsh -NoProfile -File <tool>\docs\demo\v0.39.0\scripts\window-commands.ps1 -AppRoot <app> -ToolRoot <tool> -OutDir <evidence>\window -Port 4392
 ```
 
-slot-run 摘要：`demo-v0.39.0 exit=0 counted-after=0`，`runner done head=107c7b8a… status=[]`；gate snapshot 12 次，errors=0；slot 阶段预检 6 次 counted=0。
+slot-run 摘要（`logs/slot-run-summary.log`）：`demo-v0.39.0 exit=0 counted-after=0`，`runner done head=107c7b8a… status=[]`；gate snapshot 12 次，errors=0；slot 阶段预检 6 次 counted=0。
 
 回执（各 10 行，原件字节，未脱敏——不含路径）：
 
@@ -47,6 +47,8 @@ slot-run 摘要：`demo-v0.39.0 exit=0 counted-after=0`，`runner done head=107c
 |---|---|---|---|
 | 正式 | `logs/account-receipt-formal.txt` | `erp-demo-55ea6ab8-3136-4c8c-b565-2d14bfd623fd` | `0b2635551ffd008308b84112412907e28011af27382a464136cae7da3836d3e7` |
 | 浏览器干跑 | `logs/account-receipt-dry.txt` | `erp-demo-3ff7c4a3-a81f-416e-8f9b-5925210279ab` | `b60dbe15bef7730f07683a05ee1d0f50f3524b3c58ee348c537fa47be9c80ba5` |
+
+原 `slot-summary.log` 含 39 条 `excluded` 判定：SR-X1=2、SR-X2=31、SR-X3=4、SR-X5=1、SR-X6=1。归档副本删去 38 条系统 / 外部（X1/X2/X3/X5）明细行（含本机进程命令行），**保留 SR-X6 的脱敏转录**（`logs/slot-run-summary.log` 第 13 行）：pid 45112、`cmd.exe`、父进程 44312，实际 reason 为 `SR-X6 unknown: no repository evidence in process or 3 ancestor(s)`，目录 `C:\Windows\`，命令是 Azure CLI `az login`（本机 az.cmd 路径已去除）。该进程是 SR-X6 未知类，不是本仓库进程；它被判定排除、未计入 counted（`counted=0`、`counted-after=0`），窗口通过。原 summary 全文（SHA-256 `ad80ec4918f0f6b5016ea4d0ad7d6ac81874d5175d563cd80596cda464e8e76c`，39256 字节）留在仓库外。区别：这是**已脱敏**，不是不可读——原命令行可读，仅出于隐私不入库。`excluded` 其余明细是否进库的例外：不入库，理由同 v0.38.0 归档。
 
 ## 5. 清场的独立核对
 
@@ -64,5 +66,5 @@ slot-run 摘要：`demo-v0.39.0 exit=0 counted-after=0`，`runner done head=107c
 
 | 文件（窗口） | 说明 |
 |---|---|
-| `snapshot.tsv` | 快照循环输出，40470 字节 |
-| `slot\excluded.tsv`、`slot\processes.tsv`、`slot\gate-snapshot-20261211T083716250Z.tsv`、`slot\build.log` 等 | 含本机进程信息，保留在仓库外 `C:\GithubCopilot\demo39w-window3\` |
+| `snapshot.tsv` | 快照循环输出，141 行，40470 字节，SHA-256 `e85b8a5dd856a0dbdabe57d5020750eb8d238d088d05bd3a9fb872d0c9038eaf` |
+| `slot\excluded.tsv`、`slot\processes.tsv`、`slot\gate-snapshot-20261211T083716250Z.tsv`、`slot\build.log` 等 | 含本机进程信息，保留在仓库外 `C:\GithubCopilot\demo39w-window3\`；除上表与 §4 已列的哈希外，这些文件（含 `slot-summary.log` 原件、`dry\` 与 `slot\` 下的 `.log`、`.tsv`、`gate-snapshot-*`）未逐个记哈希，范围仅限窗口 OutDir，需要时可由 TL 要求补算 |

@@ -10,6 +10,7 @@
 2026-12-11T08:37:29.487Z build start
 2026-12-11T08:37:34.154Z dist check web-dist: ok <app>\packages\web\dist\index.html dist-index=2026-12-11T08:37:33.7494230Z head-commit=2026-12-11T03:40:34.0000000Z
 2026-12-11T08:37:34.785Z runner-tree n=2 phase=precheck-1
+2026-12-11T08:37:35.306Z excluded pid=45112 rule=SR-X6 name=cmd.exe reason=[SR-X6 unknown: no repository evidence in process or 3 ancestor(s); ancestors-walked=3 name=cmd.exe pid=45112 ppid=44312 created=2026-12-11T02:02:17.6954600Z exe=C:\WINDOWS\system32\cmd.exe cwd=C:\Windows\ cmdline=[REDACTED: cmd.exe /c <Azure CLI az.cmd> login --only-show-errors -o none; local path to az.cmd removed]] (redacted transcription of source line 45; the only SR-X6 record; the original line stays in the local slot-summary.log)
 2026-12-11T08:37:35.412Z precheck 1 counted=0 consecutive-zero=1
 2026-12-11T08:37:45.767Z runner-tree n=2 phase=precheck-2
 2026-12-11T08:37:46.326Z precheck 2 counted=0 consecutive-zero=2
