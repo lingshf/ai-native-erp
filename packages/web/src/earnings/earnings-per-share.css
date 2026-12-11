@@ -1,0 +1,110 @@
+/* FAMA-46 (D1135): the earnings per share page. Shared looks live in components.css; this lays out
+ * the head fields, one fieldset per row of each list, the figures and dilution tables (each scrolls
+ * in its own .grid-wrap.scroll-hint) and the rules. Fields stack below 600 px. */
+.eps,
+.eps-inputs,
+.eps-results,
+.eps-results-body,
+.eps-group {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.eps h3,
+.eps h4,
+.eps-note {
+  margin: 0;
+}
+.eps-note {
+  color: var(--color-text-muted);
+}
+.eps-head-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+.eps-row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+.eps-row > legend {
+  grid-column: 1 / -1;
+  padding: 0;
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.eps-row-issue,
+.eps-row-actions {
+  grid-column: 1 / -1;
+}
+.eps-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.eps-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.eps-field input,
+.eps-field select {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.eps-field input[inputmode] {
+  text-align: end;
+}
+.eps .ui-error-text {
+  display: block;
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.eps-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.eps-stale:empty {
+  display: none;
+}
+.eps-stale {
+  font-weight: 600;
+}
+/* The ✦ label (fixed by D1135) is longer than 390 px in English: let it wrap within the page. */
+.eps-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+.eps-table th,
+.eps-table td {
+  white-space: nowrap;
+}
+.eps-rules {
+  display: grid;
+  gap: var(--space-2);
+}
+.eps-rules ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+@media (max-width: 599px) {
+  .eps-head-fields,
+  .eps-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

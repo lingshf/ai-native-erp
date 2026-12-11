@@ -86,6 +86,8 @@ const domainContracts = [
   "intangible-asset-schema",
   "joint-products",
   "joint-products-schema",
+  "earnings-per-share",
+  "earnings-per-share-schema",
   "costing-posting",
   "costing-posting-schema",
   "insights",

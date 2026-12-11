@@ -31,6 +31,7 @@ import { revenueRecognitionAnswerCases } from "./support/demo-answer-cases-reven
 import { supportAllocationAnswerCases } from "./support/demo-answer-cases-support-allocation.ts";
 import { intangibleAssetAnswerCases } from "./support/demo-answer-cases-intangible-asset.ts";
 import { jointProductsAnswerCases } from "./support/demo-answer-cases-joint-products.ts";
+import { earningsPerShareAnswerCases } from "./support/demo-answer-cases-earnings-per-share.ts";
 import { ledgerAccountAnswerCases } from "./support/demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./support/demo-answer-cases-business-event.ts";
 import { fxRateAnswerCases } from "./support/demo-answer-cases-fx-rate.ts";
@@ -71,6 +72,7 @@ const cases = [
   ...supportAllocationAnswerCases,
   ...intangibleAssetAnswerCases,
   ...jointProductsAnswerCases,
+  ...earningsPerShareAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,

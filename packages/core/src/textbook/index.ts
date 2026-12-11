@@ -252,3 +252,16 @@ export {
 } from "./ma18-joint-products.ts";
 export { ma18Contrasts, ma18FieldErrors } from "./ma18-joint-products-contrasts.ts";
 export { ma18Figures } from "./figures-ma18.ts";
+export type * from "./earnings-per-share-types.ts";
+export {
+  fa23Bond,
+  fa23EarningsPerShare,
+  fa23Inputs,
+  fa23Option,
+} from "./fa23-earnings-per-share.ts";
+export {
+  fa23Contrasts,
+  fa23FieldErrors,
+  fa23Largest,
+} from "./fa23-earnings-per-share-contrasts.ts";
+export { fa23Figures } from "./figures-fa23.ts";

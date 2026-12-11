@@ -74,6 +74,7 @@ import { revenueRecognitionScope } from "./revenue-recognition.ts";
 import { supportAllocationScope } from "./support-allocation.ts";
 import { intangibleAssetScope } from "./intangible-asset.ts";
 import { jointProductsScope } from "./joint-products.ts";
+import { earningsPerShareScope } from "./earnings-per-share.ts";
 import { ledgerAccountScope } from "./ledger-account.ts";
 import { businessEventScope } from "./business-event.ts";
 import { fxRateScope } from "./fx-rate.ts";
@@ -100,6 +101,11 @@ export interface ScopeEntry {
   readonly maxRows: number;
   /** Problems found after the read that make the scope `invalid` without asking the model. */
   refusal?(context: AiInterpretContext): { path: string[]; code: string }[] | undefined;
+  /**
+   * FAMA-46 (D1135 ⑤, S60 rule 23): the claims this result supports, decided in one place and
+   * sent after the fixed instruction, so the model is told only what the data allows.
+   */
+  claims?(context: AiInterpretContext): string;
 }
 const stages: readonly unknown[] = ["unadjusted", "adjusted", "postClosing"];
 /** The registry of read-only context builders, keyed by `scope.kind`. */
@@ -234,6 +240,7 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   supportAllocation: supportAllocationScope,
   intangibleAsset: intangibleAssetScope,
   jointProducts: jointProductsScope,
+  earningsPerShare: earningsPerShareScope,
   ledgerAccount: ledgerAccountScope,
   businessEvent: businessEventScope,
   fxRate: fxRateScope,
