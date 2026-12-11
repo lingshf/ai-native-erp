@@ -26,7 +26,7 @@ function Get-FreePort {
 # Per-run fixture: helper arguments, expectations, and what to release and delete afterwards.
 function New-Fixture {
   $port = Get-FreePort
-  @{ Port = $port; Args = @('-Port', "$port"); Expect = @(); Reject = @(); Keep = @(); Links = @(); Gone = @()
+  @{ Port = $port; Args = @('-Port', "$port"); Expect = @(); Reject = @(); Keep = @(); Same = @{}; Links = @(); Gone = @()
      Cleanup = [Collections.Generic.List[string]]::new(); Handles = @(); SetupError = '' }
 }
 
@@ -39,6 +39,11 @@ function New-AccountDir([hashtable]$Fixture, [string]$Dir) {
 }
 function Add-KeepTree([hashtable]$Fixture, [string]$Dir) {
   $Fixture.Keep += @($Dir, (Join-Path $Dir 'demo.sqlite'), (Join-Path $Dir 'notes.txt'))
+}
+# Expects $File to stay with exactly its current bytes.
+function Add-KeepFile([hashtable]$Fixture, [string]$File) {
+  $Fixture.Keep += $File
+  $Fixture.Same[$File] = (Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash
 }
 function New-DemoAccount([hashtable]$Fixture) { New-AccountDir $Fixture (Join-Path $TempDir (New-Name 'erp-demo-')) }
 function New-OutsideDir([hashtable]$Fixture) { New-AccountDir $Fixture (Join-Path $OutsideTemp (New-Name 'selftest-cleanup-')) }
@@ -59,7 +64,7 @@ function New-Receipt([hashtable]$Fixture, [string]$Demo, [string]$Kind = 'valid'
   if (Test-Path -LiteralPath $Demo) {
     foreach ($file in @(Get-ChildItem -LiteralPath $Demo -Recurse -File -Force)) {
       $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-      $lines += "$($file.FullName.Substring($Demo.Length + 1))`t$($file.Length)`t$hash"
+      $lines += "$($file.FullName.Substring($Demo.Length).TrimStart('\'))`t$($file.Length)`t$hash"
     }
   }
   if ($Kind -eq 'ghost') { $lines += "ghost.txt`t5`t$('0' * 64)" }
@@ -72,9 +77,14 @@ function New-Receipt([hashtable]$Fixture, [string]$Demo, [string]$Kind = 'valid'
   $receipt
 }
 
-# Changes the account after a valid receipt was written: extra = adds an unlisted file; hash = same size, other bytes.
-function Edit-AccountAfterReceipt([string]$Demo, [string]$Kind) {
-  if ($Kind -eq 'extra') { [IO.File]::WriteAllText((Join-Path $Demo 'extra.txt'), 'unlisted') }
+# Changes the account after a valid receipt was written: extra = adds an unlisted file (expected to stay); hash = same
+# size, other bytes.
+function Edit-AccountAfterReceipt([hashtable]$Fixture, [string]$Demo, [string]$Kind) {
+  if ($Kind -eq 'extra') {
+    $extra = Join-Path $Demo 'extra.txt'
+    [IO.File]::WriteAllText($extra, 'unlisted')
+    Add-KeepFile $Fixture $extra
+  }
   if ($Kind -eq 'hash') { [IO.File]::WriteAllText((Join-Path $Demo 'demo.sqlite'), 'FIXTURE demo.sqlite') }
 }
 function Set-Demo([hashtable]$Fixture, [string]$Demo, [string]$Receipt) { $Fixture.Args += @('-Demo', $Demo, '-ReceiptFile', $Receipt) }
@@ -96,7 +106,8 @@ function Get-ListeningText([hashtable]$Fixture) { "port $($Fixture.Port) listeni
 
 # Scenario table: Build receives the fixture and the scenario's Arg; see the PROC-12 task file for K1-K12.
 $Scenarios = @(
-  @{ Id = 'K1'; Exit = 0; Build = { param($f) $d = New-DemoAccount $f; Use-ValidDemo $f $d; $f.Gone += $d; $f.Expect += 'cleanup ok' } }
+  @{ Id = 'K1'; Exit = 0; Build = { param($f) $d = New-DemoAccount $f; $r = New-Receipt $f $d; Set-Demo $f $d $r
+       Add-KeepFile $f $r; $f.Gone += $d; $f.Expect += 'cleanup ok' } }
   @{ Id = 'K2'; Exit = 3; Build = { param($f) $d = New-DemoAccount $f; Use-ValidDemo $f $d; Lock-FirstFile $f $d
        $f.Keep += $d; $f.Expect += @('cleanup try 1 failed:', "cleanup FAILED: account kept $d") } }
   foreach ($a in @('a', '127.0.0.1'), @('b', '0.0.0.0'), @('c', '::1'), @('d', '::')) {
@@ -111,7 +122,7 @@ $Scenarios = @(
   foreach ($a in @('a', 'missing'), @('b', 'empty'), @('c', 'leaf'), @('d', 'count'), @('e', 'inside'), @('f', 'extra'),
                  @('g', 'ghost'), @('h', 'hash')) {
     @{ Id = "K6$($a[0])"; Exit = 7; Arg = $a[1]; Build = { param($f, $kind) $d = New-DemoAccount $f
-         Set-Demo $f $d (New-Receipt $f $d $kind); Edit-AccountAfterReceipt $d $kind
+         Set-Demo $f $d (New-Receipt $f $d $kind); Edit-AccountAfterReceipt $f $d $kind
          Add-KeepTree $f $d; $f.Expect += 'cleanup FAILED: receipt not confirmed' } }
   }
   foreach ($a in @('a', 'keep-me-'), @('b', 'erp-demo-x'), @('c', 'erp-demo-[x]')) {
@@ -128,6 +139,10 @@ $Scenarios = @(
   @{ Id = 'K8c'; Exit = 2; Build = { param($f) $o = New-OutsideDir $f
        $d = Join-Path $TempDir ((New-Name 'erp-demo-') + '\..\..\' + (Split-Path $o -Leaf))
        Set-Demo $f $d (New-Receipt $f $o); Add-KeepTree $f $o; $f.Expect += "cleanup FAILED: refused $o" } }
+  # An ordinary file with a demo name and a receipt listing it (relative path '') must not count as an account.
+  @{ Id = 'K8d'; Exit = 2; Build = { param($f) $d = Join-Path $TempDir (New-Name 'erp-demo-')
+       [IO.File]::WriteAllText($d, 'not an account'); $f.Cleanup.Add($d); Use-ValidDemo $f $d; Add-KeepFile $f $d
+       $f.Expect += "cleanup FAILED: refused $d (not a directory)" } }
   @{ Id = 'K9'; Exit = 2; Build = { param($f) $o = New-OutsideDir $f; $d = Join-Path $TempDir (New-Name 'erp-demo-')
        New-Junction $f $d $o; Use-ValidDemo $f $d; Add-KeepTree $f $o; $f.Expect += "cleanup FAILED: refused $d (reparse point" } }
   @{ Id = 'K10'; Exit = 2; Build = { param($f) $d = New-DemoAccount $f; $o = New-OutsideDir $f; New-Junction $f "$d\link" $o
@@ -166,6 +181,10 @@ function Invoke-Helper([string]$ChildHost, [string[]]$HelperArgs) {
 function Get-PathFailures([hashtable]$Fixture) {
   foreach ($path in $Fixture.Keep) { if (-not (Test-Path -LiteralPath $path)) { "deleted: $path" } }
   foreach ($path in $Fixture.Gone) { if (Test-Path -LiteralPath $path) { "still exists: $path" } }
+  foreach ($path in $Fixture.Same.Keys) {
+    $now = Get-FileHash -LiteralPath $path -Algorithm SHA256 -ErrorAction SilentlyContinue
+    if ($now -and $now.Hash -ne $Fixture.Same[$path]) { "changed: $path" }
+  }
   foreach ($link in $Fixture.Links) {
     $item = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
     if (-not $item -or -not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { "junction gone: $link" }

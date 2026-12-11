@@ -7,7 +7,8 @@
 #     tab-separated fields in between; format of Write-AccountReceipt in docs/demo/v0.38.0/scripts/run-lib.ps1),
 #     lies outside the account, and lists exactly the account's files with matching sizes and SHA-256 (read-only check
 #     after the path checks below have passed);
-#   - the normalized -Demo path's parent is exactly the temp dir and its leaf is erp-demo-<guid>;
+#   - the normalized -Demo path's parent is exactly the temp dir, its leaf is erp-demo-<guid>, and it is a directory
+#     when it exists (an existing file is refused; an absent path is accepted and only proven gone);
 #   - neither the path nor anything below it is a reparse point (junction or symlink).
 # The port is probed on every local address with IPGlobalProperties.GetActiveTcpListeners(); PIDs are only reported.
 # Retry lines start with "cleanup try"; the last line is the result. With several failures the exit code is the
@@ -89,6 +90,8 @@ function Get-DeleteRefusal([string]$Target) {
     return "(parent is not the temp dir $tempDir)"
   }
   if ([IO.Path]::GetFileName($Target) -notmatch $DemoLeafRegex) { return '(leaf is not erp-demo-<guid>)' }
+  $attributes = Get-PathAttributes $Target
+  if ($null -ne $attributes -and -not ($attributes -band [IO.FileAttributes]::Directory)) { return '(not a directory)' }
   $reparse = Find-ReparsePoint $Target
   if ($reparse) { return "(reparse point $reparse)" }
   ''
