@@ -1187,3 +1187,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1155 | 表 | AUDIT-09（AUDIT-04 P1-戊）设计：<br>① 修 MA14-5、MA15-2、MA15-3、MA16-… | [design/tasks/AUDIT-09-premise-absent-ma-b.md:117](tasks/AUDIT-09-premise-absent-ma-b.md) |
 | D1156 | 表 | AUDIT-05 任务书勘误（补充 D1152 ⑤⑥）：FA-11 主样例的 `deferredEffect` 实为 ``… | [design/tasks/AUDIT-05-premise-absent-fa-a.md:119](tasks/AUDIT-05-premise-absent-fa-a.md) |
 | D1157 | 表 | AUDIT-07（AUDIT-04 P1-丙）设计：<br>① 修 FA23-1、FA24-2、FA24-6、MA1-1… | [design/tasks/AUDIT-07-premise-absent-fa-ma.md:159](tasks/AUDIT-07-premise-absent-fa-ma.md) |
+| D1158 | 表 | AUDIT-08（AUDIT-04 P1-丁）设计：<br>① 修 MA8-1、MA8-2、MA8-3、MA9-3、MA… | [design/tasks/AUDIT-08-premise-absent-ma-a.md:153](tasks/AUDIT-08-premise-absent-ma-a.md) |
