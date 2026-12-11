@@ -7,6 +7,11 @@ import {
   type DeferredTaxInputs,
   deferredTaxExact,
 } from "@erp/core/contracts/deferred-tax";
+import type { AiInterpretContext } from "@erp/core/application";
+import {
+  deferredTaxClaimsInstruction,
+  deferredTaxScope,
+} from "../../src/application/ai-interpret-scopes/deferred-tax.ts";
 import { fa11Contrasts, fa11DeferredTax as fa11 } from "@erp/core/textbook";
 
 const MAX = "999999999.99";
@@ -135,5 +140,55 @@ describe("FA-11 precision and invariants", () => {
         { account: "deferredTaxLiability", debit: "0.00", credit: "500000000.00" },
       ],
     });
+  });
+});
+
+// AUDIT-05 (D1152, FA11-1): a difference between expense and tax payable is explained only when
+// there is one.
+describe("FA-11 claims instruction (AUDIT-05)", () => {
+  const instructionOf = (inputs: DeferredTaxInputs) => {
+    const result = calculateDeferredTax(inputs);
+    if (result.status !== "ok") throw new Error(JSON.stringify(result));
+    return deferredTaxClaimsInstruction(result.deferredEffect);
+  };
+  const dtlReversalOnly: DeferredTaxInputs = {
+    ...fa11.inputs,
+    items: [
+      {
+        ...row("fixedAsset", "100000.00", "100000.00"),
+        openingCarrying: "120000.00",
+        openingTaxBase: "100000.00",
+      },
+    ],
+  };
+  const offsetZero: DeferredTaxInputs = {
+    ...fa11.inputs,
+    items: [row("receivable", "0.00", "20000.00"), row("fixedAsset", "20000.00", "0.00")],
+  };
+
+  it("explains an expense above or below the tax payable by the two movements", () => {
+    expect(instructionOf(fa11Contrasts.signFlip.inputs)).toContain(
+      "is more than the `currentTax`: explain why",
+    );
+    expect(instructionOf(dtlReversalOnly)).toContain("is less than the `currentTax`: explain why");
+  });
+
+  it("asks for no difference when the net deferred tax is zero", () => {
+    for (const inputs of [fa11Contrasts.noDifferences.inputs, offsetZero]) {
+      const text = instructionOf(inputs);
+      expect(text).toContain("equals the `currentTax`, and do not explain a difference");
+      expect(text).not.toContain("explain why");
+    }
+  });
+
+  it("adds nothing for an invalid result", () => {
+    const context = {
+      scope: "deferredTax",
+      teaching: false,
+      language: "zh",
+      inputs: fa11.inputs,
+      result: { status: "invalid", errors: [] },
+    } as unknown as AiInterpretContext;
+    expect(deferredTaxScope.claims(context)).toBe("");
   });
 });

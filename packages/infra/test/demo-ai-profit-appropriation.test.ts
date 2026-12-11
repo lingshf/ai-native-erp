@@ -74,3 +74,41 @@ describe("demoProfitAppropriation", () => {
     expect(zh.text).not.toContain("-50000.00");
   });
 });
+
+// AUDIT-05 (D1152, FA10-2, FA10-4): an order of reserves only when both are drawn; the dividend
+// only when one is declared.
+describe("demoProfitAppropriation, reserves and dividends (AUDIT-05)", () => {
+  it("names the order only when both reserves are drawn", () => {
+    const sample = answer(fa10.inputs);
+    expect(sample.zh.text).toContain(
+      "先提取法定盈余公积 13000.00 元，再提取任意盈余公积 6500.00 元",
+    );
+    const statutoryOnly = answer({ ...fa10.inputs, discretionaryRate: "0" });
+    expect(statutoryOnly.zh.text).toContain("提取法定盈余公积 13000.00 元，未提取任意盈余公积");
+    expect(statutoryOnly.en.text).toContain("and no discretionary surplus reserve");
+    const discretionaryOnly = answer({ ...fa10.inputs, statutoryReserveBalance: "200000.00" });
+    expect(discretionaryOnly.zh.text).toContain("未提取法定盈余公积，提取任意盈余公积 6500.00 元");
+    expect(discretionaryOnly.en.text).toContain("no statutory surplus reserve is drawn");
+    for (const inputs of [
+      fa10Contrasts.lossYear.inputs,
+      { ...fa10.inputs, statutoryRate: "0", discretionaryRate: "0" },
+    ]) {
+      const { zh, en } = answer(inputs);
+      expect(zh.text).toContain("本年未提取盈余公积");
+      expect(en.text).toContain("no surplus reserve is drawn this year");
+      expect(zh.text).not.toContain("先提取");
+      expect(en.text).not.toContain("drawn first");
+    }
+  });
+
+  it("names no dividend when none is declared", () => {
+    const { zh, en } = answer({ ...fa10.inputs, dividends: "0.00" });
+    expect(zh.text).toContain(
+      "本年未宣告现金股利，期末未分配利润等于可供投资者分配的利润 110500.00 元",
+    );
+    expect(en.text).toContain(
+      "no cash dividend is declared, so ending retained earnings equal the profit available, 110500.00",
+    );
+    expect(answer(fa10.inputs).zh.text).not.toContain("未宣告现金股利");
+  });
+});

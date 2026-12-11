@@ -1,7 +1,9 @@
 import {
+  type ConsolidationEliminationAnswerClaims,
   type ConsolidationEliminationInputs,
   type ConsolidationEliminationResult,
   calculateConsolidationElimination,
+  consolidationEliminationAnswerClaims,
 } from "@erp/core/contracts/consolidation-elimination";
 import { consolidationEliminationInputSchema } from "@erp/core/contracts/consolidation-elimination-schema";
 import type { AiInterpretContext, AiInterpretRequest } from "./index.ts";
@@ -58,23 +60,61 @@ export function consolidationEliminationRefusal(context: AiInterpretContext) {
 }
 
 /**
- * What the model is told about this scope; ai-interpret.ts adds the shared rules. It states only
+ * What the model is told about this scope; ai-interpret.ts adds the shared rules, and
+ * `consolidationEliminationClaimsInstruction` the adjustment and entries this result has. It states only
  * what the calculation shows (D1046): no judgement on control or the scope of consolidation.
  */
 export const consolidationEliminationInstructions = [
   "Interpret the consolidation worksheet in `context.result` for a financial accountant, in plain",
-  "text only. Quote `shareOfNetAssets` against the cost and the `goodwill`. Explain why the",
-  "parent's cost-method investment is first adjusted to the equity method on the worksheet:",
-  "`incomeShare` against `costMethodIncome` and `dividendShare`, giving `adjustedInvestment`.",
-  "Then walk through the `entries` in order: the investment against the subsidiary's equity",
-  "(`subsidiaryEndingEquity`, `nciEnding`), the investment income against the distributions",
-  "(`nciIncome`), the intra-group sale eliminated in full and the `unrealizedProfit` left in",
-  "inventory, which the parent bears in full on a downstream sale. Quote `consolidatedNetIncome`",
+  "text only. Quote `shareOfNetAssets` against the cost and the `goodwill`. Then explain the",
+  "adjustment to the equity method and the `entries` only as the claims at the end of this",
+  "instruction allow. Quote `consolidatedNetIncome`",
   "and its split into `attributableToParent` and `nciIncome`. Each parent share is rounded to",
   "the cent on the accumulated balance; 少数股东的数由总额减母公司份额得到 (each",
   "non-controlling figure is the total less the parent's share), so never multiply or subtract",
   "shown values. Draw no conclusion the figures do not show. Amounts are decimal strings.",
 ].join(" ");
+
+const equityMethodSentences: Record<ConsolidationEliminationAnswerClaims["costToEquity"], string> =
+  {
+    both: "Explain why the parent's cost-method investment is first adjusted to the equity method on the worksheet: `incomeShare` against `costMethodIncome` and `dividendShare`, giving `adjustedInvestment`.",
+    incomeOnly:
+      "Explain why the parent's cost-method investment is first adjusted to the equity method on the worksheet: the `incomeShare` gives `adjustedInvestment`; no dividend was declared, so none is reversed.",
+    dividendOnly:
+      "Explain why the parent's cost-method investment is first adjusted to the equity method on the worksheet: the income share is zero, so no investment income is recognised; reversing the `dividendShare` gives `adjustedInvestment`.",
+    none: "The investment is the same under the cost and the equity method: say the worksheet needs no adjusting entry, and explain no adjustment to the equity method.",
+  };
+
+const incomeEliminationParts: Record<
+  ConsolidationEliminationAnswerClaims["incomeElimination"],
+  string | undefined
+> = {
+  incomeAndDistributions: "the investment income against the distributions (`nciIncome`)",
+  incomeOnly:
+    "the investment income or loss (`nciIncome`) carried to retained earnings, with no distributions to offset",
+  distributionsOnly: "the distributions taken out of retained earnings, with no investment income",
+  none: undefined,
+};
+
+/**
+ * AUDIT-05 (D1152, FA13-5, FA13-6): the adjustment to the equity method and the walk through the
+ * `entries`, naming only the entries and lines `consolidationEliminationAnswerClaims` finds.
+ */
+export function consolidationEliminationClaimsInstruction(
+  claims: ConsolidationEliminationAnswerClaims,
+): string {
+  const parts = [
+    claims.investmentElimination &&
+      "the investment against the subsidiary's equity (`subsidiaryEndingEquity`, `nciEnding`)",
+    incomeEliminationParts[claims.incomeElimination],
+    claims.intraSales && "the intra-group sale eliminated in full",
+    claims.unrealizedProfit &&
+      "the `unrealizedProfit` left in inventory, which the parent bears in full on a downstream sale",
+  ].filter((part): part is string => typeof part === "string");
+  const walk =
+    parts.length > 0 ? `Then walk through the \`entries\` in order: ${parts.join("; ")}. ` : "";
+  return `Claims allowed for this result: ${equityMethodSentences[claims.costToEquity]} ${walk}Say nothing of any other entry.`;
+}
 
 /** FAMA-31 (D1046): the registry entry; one row; the whole-set rules are refused. */
 export const consolidationEliminationScope = {
@@ -83,4 +123,10 @@ export const consolidationEliminationScope = {
   rows: () => 1,
   maxRows: 1,
   refusal: consolidationEliminationRefusal,
+  claims: (context: AiInterpretContext) =>
+    context.scope === "consolidationElimination" && context.result.status === "ok"
+      ? consolidationEliminationClaimsInstruction(
+          consolidationEliminationAnswerClaims(context.result),
+        )
+      : "",
 };

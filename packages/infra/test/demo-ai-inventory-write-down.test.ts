@@ -54,3 +54,43 @@ describe("demoInventoryWriteDown", () => {
     expect(zh.text).not.toContain("7836.45");
   });
 });
+
+// AUDIT-05 (D1152, FA9-1): "only" just when the totals show less than the items require.
+describe("demoInventoryWriteDown, totals against items (AUDIT-05)", () => {
+  const item = (cost: string, sellingPrice: string, sellingCosts = "0.00") => ({
+    label: "样品",
+    cost,
+    sellingPrice,
+    costToComplete: "0.00",
+    sellingCosts,
+    existingAllowance: "0.00",
+  });
+
+  it("says only for less (the sample)", () => {
+    const { zh, en } = answer(fa9.inputs);
+    expect(zh.text).toContain("按总额比较差额只有");
+    expect(en.text).toContain("a shortfall of only");
+  });
+
+  it("says the same shortfall for equal, without only", () => {
+    const cases = {
+      single: { items: [item("1000.00", "800.00")] },
+      allWrittenDown: { items: [item("1000.00", "800.00"), item("500.00", "450.00")] },
+      noShortfall: { items: [item("1000.00", "1200.00")] },
+    };
+    for (const [name, inputs] of Object.entries(cases)) {
+      const { zh, en } = answer(inputs);
+      expect(zh.text, name).toContain("与逐项比较的应有准备相同");
+      expect(en.text, name).toContain("as the items");
+      expect(zh.text, name).not.toContain("只有");
+      expect(en.text, name).not.toContain("only");
+    }
+  });
+
+  it("says more than the items require for greater, without only", () => {
+    const { zh, en } = answer({ items: [item("5000.00", "0.00", "200.00")] });
+    expect(zh.text).toContain("按总额比较差额 5200.00 元，大于逐项应有准备 5000.00 元");
+    expect(en.text).toContain("the totals show 5200.00, more than the 5000.00 the items require");
+    expect(zh.text).not.toContain("只有");
+  });
+});

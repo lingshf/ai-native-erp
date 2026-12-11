@@ -107,3 +107,35 @@ describe("demoInventoryCosting", () => {
     expect(zh.text).not.toContain("52000.00");
   });
 });
+
+// AUDIT-05 (D1152, FA8-2): with all three costs equal there is no order to qualify.
+describe("demoInventoryCosting, equal costs (AUDIT-05)", () => {
+  const equalZh = "三种方法的发出成本相等，本组结果没有高低顺序。";
+  const equalEn =
+    "All three methods give the same cost of goods sold, so this result shows no order.";
+  const noIssue = {
+    ...fa8.inputs,
+    movements: fa8.inputs.movements.filter(({ kind }) => kind === "purchase"),
+  };
+  const steadyPrice = {
+    ...fa8.inputs,
+    movements: fa8.inputs.movements.map((movement) =>
+      movement.kind === "purchase" ? { ...movement, unitCost: "50.00" } : movement,
+    ),
+  };
+
+  it("says the three costs are equal, without the order caveat, when nothing is ranked", () => {
+    for (const [name, inputs] of Object.entries({ noIssue, steadyPrice })) {
+      const { zh, en } = answer(inputs);
+      expect(zh.text, name).toContain(equalZh);
+      expect(en.text, name).toContain(equalEn);
+      expect(zh.text, name).not.toContain("这个顺序只由本组结果得出");
+    }
+  });
+
+  it("keeps the order and its caveat when the methods are ranked", () => {
+    const { zh, en } = answer(fa8.inputs);
+    expect(zh.text).not.toContain(equalZh);
+    expect(en.text).not.toContain(equalEn);
+  });
+});

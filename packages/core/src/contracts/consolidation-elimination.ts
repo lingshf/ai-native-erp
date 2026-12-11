@@ -4,7 +4,9 @@ import {
   hundredths,
 } from "./consolidation-elimination-calc.ts";
 import {
+  type ConsolidationAccount,
   type ConsolidationEliminationFigures,
+  type ConsolidationStep,
   consolidationShown,
   money,
 } from "./consolidation-elimination-figures.ts";
@@ -170,6 +172,65 @@ export function consolidationEliminationAcquisition(
     shareOfNetAssets: money(measured.shareOfNetAssets),
     goodwill: money(measured.goodwill),
     nciAtAcquisition: money(measured.nciAtAcquisition),
+  };
+}
+
+/**
+ * AUDIT-05 (D1152, FA13-3, FA13-5, FA13-6): which adjusting and eliminating entries this result
+ * has, read only from `entries` (zero lines and all-zero entries are already left out). Only the ✦
+ * answer and the scope's claims instruction read it; the page lists the entries themselves:
+ * - `costToEquity` from `equityAdjustment` (income share) and `dividendAdjustment` (dividend
+ *   reversed): `both` → ✦ "底稿先调为权益法……冲回股利"; `incomeOnly` → ✦ "本年未宣告股利，无需冲回";
+ *   `dividendOnly` → ✦ "不确认投资收益，冲回股利"; `none` → ✦ "底稿无需调整分录", and the
+ *   instruction explains no adjustment;
+ * - `incomeElimination` from that entry's lines (income side: `investmentIncome` or `nciIncome`;
+ *   distribution side: `distributions`): `incomeAndDistributions` → ✦ "互相抵销"; `incomeOnly` →
+ *   ✦ "没有利润分配可抵销"; `distributionsOnly` → ✦ "本年没有投资收益"; `none` → no clause;
+ * - `investmentElimination`, `intraSales`, `unrealizedProfit`: whether that entry exists; the
+ *   instruction walks through only the entries that do.
+ */
+export interface ConsolidationEliminationAnswerClaims {
+  readonly costToEquity: "both" | "incomeOnly" | "dividendOnly" | "none";
+  readonly incomeElimination:
+    | "incomeAndDistributions"
+    | "incomeOnly"
+    | "distributionsOnly"
+    | "none";
+  readonly investmentElimination: boolean;
+  readonly intraSales: boolean;
+  readonly unrealizedProfit: boolean;
+}
+
+/** Which of two parts are present, named in the order both, first only, second only, neither. */
+function presence<T>(first: boolean, second: boolean, names: readonly [T, T, T, T]): T {
+  const [both, firstOnly, secondOnly, neither] = names;
+  if (first && second) return both;
+  if (first) return firstOnly;
+  return second ? secondOnly : neither;
+}
+
+export function consolidationEliminationAnswerClaims({
+  entries,
+}: Pick<ConsolidationEliminationFigures, "entries">): ConsolidationEliminationAnswerClaims {
+  const has = (step: ConsolidationStep) => entries.some((entry) => entry.step === step);
+  const incomeLines = entries.find(({ step }) => step === "incomeElimination")?.lines ?? [];
+  const hasLine = (...accounts: ConsolidationAccount[]) =>
+    incomeLines.some(({ account }) => accounts.includes(account));
+  return {
+    costToEquity: presence(has("equityAdjustment"), has("dividendAdjustment"), [
+      "both",
+      "incomeOnly",
+      "dividendOnly",
+      "none",
+    ]),
+    incomeElimination: presence(
+      hasLine("investmentIncome", "nciIncome"),
+      hasLine("distributions"),
+      ["incomeAndDistributions", "incomeOnly", "distributionsOnly", "none"],
+    ),
+    investmentElimination: has("investmentElimination"),
+    intraSales: has("intraSales"),
+    unrealizedProfit: has("unrealizedProfit"),
   };
 }
 

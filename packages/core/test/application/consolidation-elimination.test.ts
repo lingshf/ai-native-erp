@@ -5,8 +5,10 @@ import { describe, expect, it } from "vitest";
 import {
   calculateConsolidationElimination,
   consolidationEliminationAcquisition,
+  consolidationEliminationAnswerClaims,
   consolidationEliminationExact,
 } from "@erp/core/contracts/consolidation-elimination";
+import { consolidationEliminationClaimsInstruction } from "../../src/application/ai-interpret-scopes/consolidation-elimination.ts";
 import {
   fa13ConsolidationElimination as fa13,
   fa13Contrasts,
@@ -110,5 +112,88 @@ describe("FA-13 precision", () => {
     const exact = consolidationEliminationExact(fa13Contrasts.zeroEnding.inputs);
     expect(exact.subsidiaryEndingEquity).toBe(0n);
     expect(exact.nciEnding).toBe(0n);
+  });
+});
+
+// AUDIT-05 (D1152, FA13-3, FA13-5, FA13-6): the adjusting and eliminating entries the result has.
+describe("FA-13 answer claims (AUDIT-05)", () => {
+  type Inputs = typeof fa13.inputs;
+  const claimsOf = (inputs: Inputs) => {
+    const result = calculateConsolidationElimination(inputs);
+    if (result.status !== "ok") throw new Error(JSON.stringify(result));
+    return consolidationEliminationAnswerClaims(result);
+  };
+  const incomeOnly = { ...fa13.inputs, subsidiaryDividends: "0.00" };
+  const dividendOnly = { ...fa13.inputs, subsidiaryNetIncome: "0.00" };
+  const nothing = { ...fa13.inputs, subsidiaryNetIncome: "0.00", subsidiaryDividends: "0.00" };
+
+  it("reads the adjustment to the equity method from the two adjusting entries", () => {
+    expect(claimsOf(fa13.inputs).costToEquity).toBe("both");
+    expect(claimsOf({ ...fa13.inputs, subsidiaryDividends: "1500000.00" }).costToEquity).toBe(
+      "both",
+    );
+    expect(claimsOf(fa13Contrasts.loss.inputs).costToEquity).toBe("incomeOnly");
+    expect(
+      claimsOf({ ...fa13Contrasts.loss.inputs, subsidiaryDividends: "100000.00" }).costToEquity,
+    ).toBe("both");
+    expect(claimsOf(incomeOnly).costToEquity).toBe("incomeOnly");
+    expect(claimsOf(dividendOnly).costToEquity).toBe("dividendOnly");
+    expect(claimsOf(nothing).costToEquity).toBe("none");
+  });
+
+  it("reads the income elimination from its lines", () => {
+    expect(claimsOf(fa13.inputs).incomeElimination).toBe("incomeAndDistributions");
+    expect(claimsOf(incomeOnly).incomeElimination).toBe("incomeOnly");
+    expect(claimsOf(dividendOnly).incomeElimination).toBe("distributionsOnly");
+    expect(claimsOf(nothing).incomeElimination).toBe("none");
+  });
+
+  it("finds the intra-group sale and the unrealized profit only when they exist", () => {
+    expect(claimsOf(fa13.inputs)).toMatchObject({
+      investmentElimination: true,
+      intraSales: true,
+      unrealizedProfit: true,
+    });
+    expect(claimsOf(fa13Contrasts.noIntraGroup.inputs)).toMatchObject({
+      intraSales: false,
+      unrealizedProfit: false,
+    });
+    expect(claimsOf({ ...fa13.inputs, unsoldPercent: "0.00" })).toMatchObject({
+      intraSales: true,
+      unrealizedProfit: false,
+    });
+  });
+
+  it("asks only for the adjustment and the entries the result has", () => {
+    const sample = consolidationEliminationClaimsInstruction(claimsOf(fa13.inputs));
+    expect(sample).toContain("first adjusted to the equity method");
+    expect(sample).toContain("the investment income against the distributions");
+    expect(sample).toContain("the intra-group sale eliminated in full");
+    expect(sample).toContain("`unrealizedProfit`");
+    const none = consolidationEliminationClaimsInstruction(
+      claimsOf({
+        ...fa13Contrasts.noIntraGroup.inputs,
+        subsidiaryNetIncome: "0.00",
+        subsidiaryDividends: "0.00",
+      }),
+    );
+    expect(none).toContain("needs no adjusting entry");
+    expect(none).not.toContain("first adjusted");
+    expect(none).not.toContain("distributions");
+    expect(none).not.toContain("intra-group sale");
+    expect(none).not.toContain("unrealizedProfit");
+    expect(none).toContain("Say nothing of any other entry.");
+    expect(consolidationEliminationClaimsInstruction(claimsOf(incomeOnly))).toContain(
+      "no dividend was declared, so none is reversed",
+    );
+    expect(consolidationEliminationClaimsInstruction(claimsOf(incomeOnly))).toContain(
+      "with no distributions to offset",
+    );
+    expect(consolidationEliminationClaimsInstruction(claimsOf(dividendOnly))).toContain(
+      "no investment income is recognised",
+    );
+    expect(consolidationEliminationClaimsInstruction(claimsOf(dividendOnly))).toContain(
+      "the distributions taken out of retained earnings",
+    );
   });
 });

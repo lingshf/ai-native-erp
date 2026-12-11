@@ -6,6 +6,7 @@ import {
   badDebtAllowanceExact,
   calculateBadDebtAllowance,
 } from "@erp/core/contracts/bad-debt-allowance";
+import { interpretInstruction } from "../../src/application/ai-interpret.ts";
 import { fa7Contrasts, fa7BadDebtAllowance as fa7, fa7ShownLossSum } from "@erp/core/textbook";
 
 type Ratio = { readonly n: bigint; readonly d: bigint };
@@ -102,5 +103,17 @@ describe("FA-7 bucket counts and edges", () => {
         { field: "existingAllowance", code: "invalid_decimal" },
       ],
     });
+  });
+});
+
+// AUDIT-05 (D1152, FA7-1): the outbound text compares no amounts and reads the direction as given.
+describe("FA-7 outbound instruction (AUDIT-05)", () => {
+  it("names the required balance as the balance to hold and reads the adjustment as given", () => {
+    const text = interpretInstruction(false, "badDebtAllowance");
+    expect(text).toContain("`requiredAllowance` is the balance to hold");
+    expect(text).toContain("take the direction only from `direction`");
+    expect(text).toContain("do not say whether it equals `requiredAllowance`");
+    expect(text).not.toContain("different figures");
+    expect(text).not.toContain("A `reversal` is shown as a positive amount");
   });
 });

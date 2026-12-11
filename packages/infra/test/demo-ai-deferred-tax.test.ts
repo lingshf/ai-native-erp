@@ -42,7 +42,7 @@ describe("demoDeferredTax", () => {
     }
     expect(zh.text).toMatch(/^演示解读/u);
     expect(zh.text).toContain("所得税费用小于应交所得税");
-    expect(zh.text).toContain("本期可抵扣差异增加多于应纳税差异增加");
+    expect(zh.text).toContain("递延所得税资产增加或负债转回使费用小于应交");
     expect(zh.text).toContain("按税率计算的理论值 252500.00 元等于所得税费用");
     expect(en.text).toContain("The expense is less than the tax payable");
     expect(en.text).toContain("equals the theoretical 252500.00");
@@ -97,5 +97,35 @@ describe("demoDeferredTax", () => {
     const { zh } = answer(fa11Contrasts.taxLoss.inputs);
     expect(zh.text).toMatch(/^演示解读/u);
     expect(zh.text).not.toContain("-40000.00");
+  });
+});
+
+// AUDIT-05 (D1152, FA11-2): a benefit names no cause beyond the two movements.
+describe("demoDeferredTax, benefit without a cause (AUDIT-05)", () => {
+  const dtlReversalOnly: Inputs = {
+    taxRate: "25.00",
+    accountingProfit: "1000000.00",
+    nonDeductibleExpenses: "0.00",
+    exemptIncome: "0.00",
+    items: [
+      {
+        item: "fixedAsset",
+        openingCarrying: "120000.00",
+        openingTaxBase: "100000.00",
+        closingCarrying: "100000.00",
+        closingTaxBase: "100000.00",
+      },
+    ],
+  };
+
+  it("says the same neutral cause when only a liability reverses", () => {
+    expect(calculateDeferredTax(dtlReversalOnly)).toMatchObject({ deferredEffect: "benefit" });
+    const { zh, en } = answer(dtlReversalOnly);
+    expect(zh.text).toContain("递延所得税资产增加或负债转回使费用小于应交");
+    expect(en.text).toContain(
+      "as an asset that grows or a liability that reverses reduces the expense",
+    );
+    expect(zh.text).not.toContain("可抵扣差异增加多于");
+    expect(en.text).not.toContain("deductible differences grew");
   });
 });

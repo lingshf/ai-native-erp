@@ -1,5 +1,6 @@
 import {
   calculateDeferredTax,
+  type DeferredTaxEffect,
   type DeferredTaxInputs,
   type DeferredTaxResult,
 } from "@erp/core/contracts/deferred-tax";
@@ -61,7 +62,8 @@ export function deferredTaxRefusal(context: AiInterpretContext) {
 }
 
 /**
- * What the model is told about this scope; ai-interpret.ts adds the shared rules. It states only
+ * What the model is told about this scope; ai-interpret.ts adds the shared rules, and
+ * `deferredTaxClaimsInstruction` how this result's expense relates to the tax payable. It states only
  * what the calculation shows (D1025): no tax advice beyond these figures.
  */
 export const deferredTaxInstructions = [
@@ -70,13 +72,28 @@ export const deferredTaxInstructions = [
   "`openingDifference` and `closingDifference` is a signed temporary difference: above zero",
   "taxable (a deferred tax liability), below zero deductible (a deferred tax asset). Quote the",
   "`taxableIncome`, the `currentTax`, the `deferredTax` with its `deferredEffect`, and the",
-  "`incomeTaxExpense`; explain why the expense differs from the tax payable by the movements of",
-  "`deferredTaxAsset` and `deferredTaxLiability`. Permanent differences (non-deductible expenses,",
+  "`incomeTaxExpense`; relate the expense to the tax payable only as the claims at the end of",
+  "this instruction allow. Permanent differences (non-deductible expenses,",
   "exempt income) change only the current tax. Each balance and the current tax are rounded to",
   "the cent on their own, so never multiply or subtract shown values; quote",
   "`reconciliation.roundingDifference` against `reconciliation.theoreticalExpense` when it is not",
   "zero. Draw no conclusion the figures do not show. Amounts are decimal strings.",
 ].join(" ");
+
+/**
+ * AUDIT-05 (D1152, FA11-1): how the expense relates to the tax payable, from the result's own
+ * `deferredEffect`. A difference is explained only when there is one: `expense` → the expense is
+ * more than the tax payable, `benefit` → less, `zero` → equal, with no difference to explain.
+ */
+export function deferredTaxClaimsInstruction(deferredEffect: DeferredTaxEffect): string {
+  const movements = "by the movements of `deferredTaxAsset` and `deferredTaxLiability`";
+  const claims = {
+    expense: `The \`incomeTaxExpense\` is more than the \`currentTax\`: explain why ${movements}.`,
+    benefit: `The \`incomeTaxExpense\` is less than the \`currentTax\`: explain why ${movements}.`,
+    zero: "The net deferred tax is zero: say the `incomeTaxExpense` equals the `currentTax`, and do not explain a difference between them.",
+  };
+  return `Claims allowed for this result: ${claims[deferredEffect]}`;
+}
 
 /** FAMA-28 (D1025): the registry entry; 1–5 rows held by the schema; repeats and tax loss refused. */
 export const deferredTaxScope = {
@@ -85,4 +102,8 @@ export const deferredTaxScope = {
   rows: () => 1,
   maxRows: 1,
   refusal: deferredTaxRefusal,
+  claims: (context: AiInterpretContext) =>
+    context.scope === "deferredTax" && context.result.status === "ok"
+      ? deferredTaxClaimsInstruction(context.result.deferredEffect)
+      : "",
 };

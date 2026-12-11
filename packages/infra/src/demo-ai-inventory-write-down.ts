@@ -1,16 +1,36 @@
 import type { InventoryWriteDownContext } from "@erp/core/application";
-import { inventoryWriteDownClaims } from "@erp/core/contracts/inventory-write-down";
+import {
+  inventoryWriteDownAnswerClaims,
+  inventoryWriteDownClaims,
+} from "@erp/core/contracts/inventory-write-down";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Figures = Extract<InventoryWriteDownContext["result"], { status: "value" }>;
 
-/** The aggregate comparison beside the item-by-item one, quoting the context's own strings. */
-function comparisonSentence(language: DemoLanguage, { totals, aggregateShortfall }: Figures) {
-  const { cost, netRealizableValue, requiredAllowance } = totals;
-  return language === "zh"
-    ? `合计成本 ${cost} 元，合计可变现净值 ${netRealizableValue} 元，按总额比较差额只有 ${aggregateShortfall} 元；逐项比较，应有准备 ${requiredAllowance} 元。`
-    : `Total cost is ${cost} and total net realizable value ${netRealizableValue}, so the totals show a shortfall of only ${aggregateShortfall}; item by item, the allowance should be ${requiredAllowance}. `;
+/**
+ * The aggregate comparison beside the item-by-item one, quoting the context's own strings.
+ * AUDIT-05 (D1152, FA9-1): "only" just when the totals show less than the items require.
+ */
+function comparisonSentence(language: DemoLanguage, figures: Figures) {
+  const { cost, netRealizableValue, requiredAllowance } = figures.totals;
+  const shortfall = figures.aggregateShortfall;
+  const { aggregateVsItemised } = inventoryWriteDownAnswerClaims(figures);
+  const zh = language === "zh";
+  const totals = zh
+    ? `合计成本 ${cost} 元，合计可变现净值 ${netRealizableValue} 元，`
+    : `Total cost is ${cost} and total net realizable value ${netRealizableValue}, so `;
+  if (aggregateVsItemised === "equal")
+    return zh
+      ? `${totals}按总额比较差额 ${shortfall} 元，与逐项比较的应有准备相同。`
+      : `${totals}the totals show the same shortfall, ${shortfall}, as the items. `;
+  if (aggregateVsItemised === "greater")
+    return zh
+      ? `${totals}按总额比较差额 ${shortfall} 元，大于逐项应有准备 ${requiredAllowance} 元。`
+      : `${totals}the totals show ${shortfall}, more than the ${requiredAllowance} the items require. `;
+  return zh
+    ? `${totals}按总额比较差额只有 ${shortfall} 元；逐项比较，应有准备 ${requiredAllowance} 元。`
+    : `${totals}the totals show a shortfall of only ${shortfall}; item by item, the allowance should be ${requiredAllowance}. `;
 }
 
 /**

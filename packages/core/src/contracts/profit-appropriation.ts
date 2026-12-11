@@ -149,6 +149,45 @@ export function profitAppropriationClaims(
   };
 }
 
+/**
+ * AUDIT-05 (D1152, FA10-2 and FA10-4): which reserves are drawn and whether a dividend is
+ * declared, in cents. Only the ✦ answer and the scope's claims instruction read it, so it is kept
+ * apart from `profitAppropriationClaims`, which the page reads:
+ * - `reservesDrawn` `both` → ✦ "先提取法定……再提取任意……" / "drawn first, then …" and the
+ *   instruction to quote both in that order; `statutoryOnly` → ✦ "未提取任意盈余公积";
+ *   `discretionaryOnly` → ✦ "未提取法定盈余公积"; `none` → ✦ "本年未提取盈余公积" and the
+ *   instruction to name no order;
+ * - `dividendsDeclared` `declared` → ✦ "宣告现金股利 D 元后"; `none` → ✦ "本年未宣告现金股利".
+ */
+export interface ProfitAppropriationAnswerClaims {
+  readonly reservesDrawn: "both" | "statutoryOnly" | "discretionaryOnly" | "none";
+  readonly dividendsDeclared: "declared" | "none";
+}
+
+export function profitAppropriationAnswerClaims(
+  result: Pick<
+    ProfitAppropriationFigures,
+    "statutoryReserve" | "discretionaryReserve" | "dividends"
+  >,
+): ProfitAppropriationAnswerClaims {
+  return {
+    reservesDrawn: reservesDrawnOf(
+      hundredths(result.statutoryReserve) !== 0n,
+      hundredths(result.discretionaryReserve) !== 0n,
+    ),
+    dividendsDeclared: hundredths(result.dividends) !== 0n ? "declared" : "none",
+  };
+}
+
+function reservesDrawnOf(
+  statutory: boolean,
+  discretionary: boolean,
+): ProfitAppropriationAnswerClaims["reservesDrawn"] {
+  if (statutory && discretionary) return "both";
+  if (statutory) return "statutoryOnly";
+  return discretionary ? "discretionaryOnly" : "none";
+}
+
 export { profitAppropriationEntryAccounts } from "./profit-appropriation-figures.ts";
 export type {
   ProfitAppropriationAccount,

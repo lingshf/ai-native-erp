@@ -1,11 +1,19 @@
 import type { ConsolidationEliminationContext } from "@erp/core/application";
+import {
+  type ConsolidationEliminationAnswerClaims,
+  consolidationEliminationAnswerClaims,
+} from "@erp/core/contracts/consolidation-elimination";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Figures = Extract<ConsolidationEliminationContext["result"], { status: "ok" }>;
-/** What the sentences need beyond the figures: whether there is a non-controlling interest at all. */
+/**
+ * What the sentences need beyond the figures: which entries exist and whether there is a
+ * non-controlling interest at all.
+ */
 interface Shape {
   readonly figures: Figures;
+  readonly claims: ConsolidationEliminationAnswerClaims;
   readonly wholly: boolean;
   readonly zh: boolean;
 }
@@ -17,20 +25,89 @@ function acquisitionSentence({ figures: f, wholly, zh }: Shape) {
   return `Share of net assets ${f.shareOfNetAssets}, goodwill ${f.goodwill}${wholly ? "" : `, opening non-controlling interest (NCI) ${f.nciAtAcquisition}`}. `;
 }
 
-/** Cost method to equity method; a loss swaps the first entry's sides. */
-function adjustmentSentence({ figures: f, zh }: Shape) {
+/** Cost method to equity method: the income share recognised, a loss swaps the first entry's sides. */
+function incomeShareClause({ figures: f, zh }: Shape) {
   const loss = f.incomeShare.startsWith("-");
   const magnitude = loss ? f.incomeShare.slice(1) : f.incomeShare;
   if (zh)
-    return `母公司个别报表用成本法，只确认股利收入 ${f.costMethodIncome} 元；底稿先调为权益法，投资才能与子公司权益对上：${loss ? `子公司亏损，第 1 笔借贷对调，借投资收益、贷长期股权投资 ${magnitude} 元` : `确认投资收益 ${magnitude} 元`}，冲回股利 ${f.dividendShare} 元，投资调整后为 ${f.adjustedInvestment} 元。`;
-  return `The parent's books use the cost method (${f.costMethodIncome} dividend income); the worksheet first moves to the equity method: ${loss ? `a loss swaps entry 1's sides (Dr investment income ${magnitude})` : `${magnitude} investment income`}, less the ${f.dividendShare} dividend, gives ${f.adjustedInvestment}. `;
+    return loss
+      ? `子公司亏损，第 1 笔借贷对调，借投资收益、贷长期股权投资 ${magnitude} 元`
+      : `确认投资收益 ${magnitude} 元`;
+  return loss
+    ? `a loss swaps entry 1's sides (Dr investment income ${magnitude})`
+    : `${magnitude} investment income`;
 }
 
-/** The investment against the equity, and the investment income against the distributions. */
-function eliminationSentence({ figures: f, wholly, zh }: Shape) {
+/**
+ * Cost method to equity method, by the adjusting entries that exist (AUDIT-05, D1152, FA13-6):
+ * a dividend is reversed only when one was declared, and with neither entry nothing is adjusted.
+ */
+function adjustmentSentence(shape: Shape) {
+  const { figures: f, claims, zh } = shape;
+  const cost = zh
+    ? `母公司个别报表用成本法，只确认股利收入 ${f.costMethodIncome} 元；`
+    : `The parent's books use the cost method (${f.costMethodIncome} dividend income); `;
+  const moves = zh
+    ? "底稿先调为权益法，投资才能与子公司权益对上："
+    : "the worksheet first moves to the equity method: ";
+  const adjusted = zh
+    ? `投资调整后为 ${f.adjustedInvestment} 元。`
+    : `gives ${f.adjustedInvestment}. `;
+  switch (claims.costToEquity) {
+    case "both":
+      return zh
+        ? `${cost}${moves}${incomeShareClause(shape)}，冲回股利 ${f.dividendShare} 元，${adjusted}`
+        : `${cost}${moves}${incomeShareClause(shape)}, less the ${f.dividendShare} dividend, ${adjusted}`;
+    case "incomeOnly":
+      return zh
+        ? `${cost}${moves}${incomeShareClause(shape)}；本年未宣告股利，无需冲回，${adjusted}`
+        : `${cost}${moves}${incomeShareClause(shape)} ${adjusted.trimEnd()} No dividend was declared, so none is reversed. `;
+    case "dividendOnly":
+      return zh
+        ? `${cost}底稿先调为权益法：应享收益份额为 0，不确认投资收益，冲回股利 ${f.dividendShare} 元，${adjusted}`
+        : `${cost}${moves}the income share is 0, so no investment income is recognised; reversing the ${f.dividendShare} dividend ${adjusted}`;
+    case "none":
+      return zh
+        ? `${cost}成本法与权益法下投资相同，底稿无需调整分录。`
+        : `${cost}the investment is the same under both methods, so the worksheet needs no adjusting entry. `;
+  }
+}
+
+/** The investment income against the distributions, by the lines the entry has (FA13-3). */
+function incomeEliminationClause({ figures: f, claims, zh }: Shape) {
+  const loss = f.incomeShare.startsWith("-");
+  const distributions =
+    f.entries
+      .find(({ step }) => step === "incomeElimination")
+      ?.lines.find(({ account }) => account === "distributions")?.amount ?? "0.00";
+  switch (claims.incomeElimination) {
+    case "incomeAndDistributions":
+      return zh
+        ? "；投资收益与子公司利润分配互相抵销。"
+        : "; investment income offsets the distributions. ";
+    case "incomeOnly":
+      if (zh)
+        return loss
+          ? "；投资损失冲减子公司未分配利润，本年没有利润分配可抵销。"
+          : "；投资收益转入子公司未分配利润，本年没有利润分配可抵销。";
+      return loss
+        ? "; the loss reduces retained earnings, with no distributions to offset. "
+        : "; investment income goes to retained earnings; there are no distributions to offset. ";
+    case "distributionsOnly":
+      return zh
+        ? `；本年没有投资收益，子公司利润分配 ${distributions} 元冲减未分配利润。`
+        : `; with no investment income, the distributions of ${distributions} come out of retained earnings. `;
+    case "none":
+      return zh ? "。" : ". ";
+  }
+}
+
+/** The investment against the equity, then the income elimination as it applies. */
+function eliminationSentence(shape: Shape) {
+  const { figures: f, wholly, zh } = shape;
   if (zh)
-    return `再用投资 ${f.adjustedInvestment} 元抵销子公司期末权益 ${f.subsidiaryEndingEquity} 元${wholly ? "" : `，期末少数股东权益 ${f.nciEnding} 元，少数股东损益 ${f.nciIncome} 元`}；投资收益与子公司利润分配互相抵销。`;
-  return `Eliminating it against ending equity of ${f.subsidiaryEndingEquity}${wholly ? "" : ` leaves NCI ${f.nciEnding} and NCI income ${f.nciIncome}`}; investment income offsets the distributions. `;
+    return `再用投资 ${f.adjustedInvestment} 元抵销子公司期末权益 ${f.subsidiaryEndingEquity} 元${wholly ? "" : `，期末少数股东权益 ${f.nciEnding} 元，少数股东损益 ${f.nciIncome} 元`}${incomeEliminationClause(shape)}`;
+  return `Eliminating it against ending equity of ${f.subsidiaryEndingEquity}${wholly ? "" : ` leaves NCI ${f.nciEnding} and NCI income ${f.nciIncome}`}${incomeEliminationClause(shape)}`;
 }
 
 /** Only when there was an intra-group sale; the unrealized profit only when some is left. */
@@ -48,13 +125,13 @@ function incomeSentence({ figures: f, wholly, zh }: Shape) {
   return `Consolidated net income ${f.consolidatedNetIncome}${wholly ? ", all the parent's" : `, ${f.attributableToParent} attributable to the parent`}.`;
 }
 
-/** Control and the equity method always; the non-controlling and intra-group parts as they apply. */
+/** Control and the equity method where it differs; the non-controlling and intra-group parts as they apply. */
 function principles({ figures: f, wholly, zh }: Shape) {
   const intra = f.entries.some(({ step }) => step === "intraSales");
   const unrealized = f.unrealizedProfit !== "0.00";
   if (zh)
-    return `会计原理：母公司控制子公司，就要把它纳入合并范围。个别报表用成本法，底稿上调为权益法（与 FA-12 相同），再与子公司权益抵销。${wholly ? "" : "少数股东权益是子公司净资产中不属于母公司的部分，少数股东损益是其净利润中的相应部分，都由总额减母公司份额得到。"}${intra ? "集团内部购销对集团不产生收入。" : ""}${unrealized ? "顺流交易的未实现利润在存货售出前不能确认。" : ""}多法人账簿上的合并不在本页。`;
-  return `Accounting principles: control means consolidation. The worksheet turns the cost method into the equity method (as in FA-12), then eliminates it against the subsidiary's equity.${wholly ? "" : " NCI is total less the parent's share."}${intra ? " Intra-group sales earn the group nothing." : ""}${unrealized ? " Downstream unrealized profit waits until the goods are sold." : ""} Multi-entity consolidation is not on this page.`;
+    return `会计原理：母公司控制子公司，就要把它纳入合并范围。个别报表用成本法；与权益法有差异时，底稿上调为权益法（与 FA-12 相同），再与子公司权益抵销。${wholly ? "" : "少数股东权益是子公司净资产中不属于母公司的部分，少数股东损益是其净利润中的相应部分，都由总额减母公司份额得到。"}${intra ? "集团内部购销对集团不产生收入。" : ""}${unrealized ? "顺流交易的未实现利润在存货售出前不能确认。" : ""}多法人账簿上的合并不在本页。`;
+  return `Accounting principles: control means consolidation. Where the cost and equity methods differ, the worksheet moves to the equity method (as in FA-12) and eliminates it against the subsidiary's equity.${wholly ? "" : " NCI is total less the parent's share."}${intra ? " Intra-group sales earn the group nothing." : ""}${unrealized ? " Downstream unrealized profit waits until the goods are sold." : ""} Multi-entity consolidation is not on this page.`;
 }
 
 /**
@@ -75,8 +152,9 @@ export function demoConsolidationElimination({
     eliminationSentence(shape) +
     intraGroupSentence(shape) +
     incomeSentence(shape);
-  const zhShape = figures && { figures, wholly, zh: true };
-  const enShape = figures && { figures, wholly, zh: false };
+  const claims = figures && consolidationEliminationAnswerClaims(figures);
+  const zhShape = figures && claims && { figures, claims, wholly, zh: true };
+  const enShape = figures && claims && { figures, claims, wholly, zh: false };
   return {
     zh: {
       text: `演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。${zhShape ? filled(zhShape) : ""}`,

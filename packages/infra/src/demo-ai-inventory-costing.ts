@@ -27,11 +27,16 @@ function costsSentence(language: DemoLanguage, figures: Figures) {
 /**
  * Where first in, first out ranks among the three methods, read from the result alone. The rank
  * also depends on the opening stock's cost and when each issue happens, so no price trend is
- * inferred from it (review of #694).
+ * inferred from it (review of #694). AUDIT-05 (D1152, FA8-2): when `pageRanks` marks no method the
+ * three costs are equal (no issue this month included), so there is no order to qualify.
  */
 function rankSentence(language: DemoLanguage, figures: Figures) {
   const { fifo } = figures;
-  const { fifoPosition } = inventoryCostingClaims(figures);
+  const { fifoPosition, pageRanks } = inventoryCostingClaims(figures);
+  if (Object.keys(pageRanks).length === 0)
+    return language === "zh"
+      ? "三种方法的发出成本相等，本组结果没有高低顺序。"
+      : "All three methods give the same cost of goods sold, so this result shows no order. ";
   const caveat =
     language === "zh"
       ? "这个顺序只由本组结果得出，不能据此判断采购单价在涨还是在跌：它还取决于期初存货的单价和每次发出的时点。"
