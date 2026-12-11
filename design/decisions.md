@@ -1178,5 +1178,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1146 | 表 | S62 范围、顺序、人员与发布候选：<br>① 三项三线：甲 FAMA-50（FA-25 借款费用资本化，`/borro`… | [design/tasks/S62.md:170](tasks/S62.md) |
 | D1147 | 表 | S61 回顾的改进写成规则 29–31，自 S62 起对所有开发任务书生效，写入 DoD，并补 `design/task`… | [design/tasks/S62.md:171](tasks/S62.md) |
 | D1148 | 表 | FA-19-FIX 设计：`packages/infra/src/demo-ai-bond-payable.ts:81`… | [design/tasks/S62.md:172](tasks/S62.md) |
-| D1149 | 表 | FAMA-50 / FA-25 设计：<br>① 新页面 `/borrowing-costs`、样例 FA-25（MA-… | [design/tasks/FAMA-50-borrowing-costs.md:235](tasks/FAMA-50-borrowing-costs.md) |
-| D1150 | 表 | AUDIT-04 设计：<br>① 只交清单：盘点全部计算器样例（`c9970e3` 37 个）的 ✦ 范围在 Copi… | [design/tasks/AUDIT-04-premise-absent-claims.md:107](tasks/AUDIT-04-premise-absent-claims.md) |
+| D1149 | 表 | FAMA-50 / FA-25 设计：<br>① 新页面 `/borrowing-costs`、样例 FA-25（MA-… | [design/tasks/FAMA-50-borrowing-costs.md:256](tasks/FAMA-50-borrowing-costs.md) |
+| D1150 | 表 | AUDIT-04 设计：<br>① 只交清单：盘点全部计算器样例（`c9970e3` 37 个）的 ✦ 范围在 Copi… | [design/tasks/AUDIT-04-premise-absent-claims.md:115](tasks/AUDIT-04-premise-absent-claims.md) |
