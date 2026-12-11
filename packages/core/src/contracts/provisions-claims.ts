@@ -13,6 +13,12 @@ import {
 // principles paragraph, and the Copilot scope's extra instruction all read `provisionsClaims`;
 // none of them decides a claim from the figures again. A claim not listed here is never made.
 
+/** The carrying amount C and the first year's interest, as the figures show them. */
+interface DiscountedAmounts {
+  readonly carrying: string;
+  readonly firstYearInterest: string;
+}
+
 /** What may be said about one result; every field is decided from its numbers alone. */
 export interface ProvisionClaims {
   readonly classification: ProvisionClassification;
@@ -26,7 +32,13 @@ export interface ProvisionClaims {
   readonly degenerateRange: boolean;
   readonly bestEstimate: string;
   /** Recognised and C < E: measured at present value, with the first year's interest. */
-  readonly discounted: { readonly carrying: string; readonly firstYearInterest: string } | null;
+  readonly discounted: DiscountedAmounts | null;
+  /**
+   * AUDIT-12 FA24-4 (D1161): recognised, n > 0 and C = E at cent precision (compared exactly):
+   * measured at present value, but discounting does not change the amount. The answer and the
+   * page's discounting note say so; `discounted` and `undiscounted` are then both off.
+   */
+  readonly discountNoEffect: DiscountedAmounts | null;
   /** Recognised with n = 0: not discounted, so there is no interest to recognise. */
   readonly undiscounted: boolean;
   /** Recognised and A > 0: a separate asset, not deducted from the provision. */
@@ -47,16 +59,18 @@ export function provisionsClaims(
   const carrying = hundredths(figures.carrying);
   const asset = hundredths(figures.reimbursementAsset);
   const certain = hundredths(input.reimbursementCertainty) > VIRTUALLY_CERTAIN;
-  const discounted = recognised && carrying < hundredths(figures.bestEstimate);
+  const estimate = hundredths(figures.bestEstimate);
+  const discounted = recognised && carrying < estimate;
+  const noEffect = recognised && BigInt(input.years) > 0n && carrying === estimate;
+  const amounts = { carrying: figures.carrying, firstYearInterest: figures.firstYearInterest };
   return {
     classification: figures.classification,
     likelihood: percentText(input.likelihood),
     basis: figures.basis,
     degenerateRange: input.mode === "range" && hundredths(input.low) === hundredths(input.high),
     bestEstimate: figures.bestEstimate,
-    discounted: discounted
-      ? { carrying: figures.carrying, firstYearInterest: figures.firstYearInterest }
-      : null,
+    discounted: discounted ? amounts : null,
+    discountNoEffect: noEffect ? amounts : null,
     undiscounted: recognised && Number(input.years) === 0,
     reimbursementAsset: recognised && asset > 0n ? figures.reimbursementAsset : null,
     reimbursementCapped: recognised && certain && hundredths(input.reimbursement) > carrying,

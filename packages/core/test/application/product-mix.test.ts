@@ -7,6 +7,8 @@ import {
   productMixClaims,
 } from "@erp/core/contracts/product-mix";
 import { ma12Contrasts, ma12ProductMix as ma12 } from "@erp/core/textbook";
+import { interpretInstruction } from "@erp/core/application";
+import { productMixZeroAndNegative, productMixZeroOnly } from "../support/audit-12-inputs.ts";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
 const cases = [["sample", ma12], ...Object.entries(ma12Contrasts)] as const;
@@ -86,5 +88,39 @@ describe("MA-12 claims (AUDIT-02, D1144)", () => {
     expect(notOptimal(ma12.inputs)).toBe(false);
     // Both rankings earning the same is not "not optimal".
     expect(notOptimal(ma12Contrasts.approximationNotIncrement.inputs)).toBe(false);
+  });
+});
+
+// AUDIT-12 (D1161) MA12-2: `negativeMargin` covers a zero unit contribution as well.
+describe("MA-12 not-positive margins (AUDIT-12)", () => {
+  const marginsOf = (inputs: ProductMixInputs) => {
+    const result = calculateProductMix(inputs);
+    if (result.status !== "value") throw new Error("the inputs are valid");
+    return productMixClaims(result).notPositiveMargins;
+  };
+  it("is none when every product has a positive margin", () => {
+    expect(marginsOf(ma12.inputs)).toBe("none");
+  });
+
+  it("is zeroOnly when the only such product earns exactly zero", () => {
+    expect(marginsOf(productMixZeroOnly)).toBe("zeroOnly");
+  });
+
+  it("is negativeOnly when such products are all below zero", () => {
+    expect(marginsOf(ma12Contrasts.negativeMargin.inputs)).toBe("negativeOnly");
+    expect(marginsOf(ma12Contrasts.allMetWithNegative.inputs)).toBe("negativeOnly");
+  });
+
+  it("is both with one product at zero and one below", () => {
+    expect(marginsOf(productMixZeroAndNegative)).toBe("both");
+  });
+
+  it("tells the model a zero unit contribution changes no profit and is not negative", () => {
+    expect(interpretInstruction(true, "productMix")).toContain(
+      "`negativeMargin` is true when `unitContribution` is not positive, zero included, and such a product is not produced: when its `unitContribution` is 0.00 say producing it would not change profit, and call a margin negative only when it is below zero.",
+    );
+    expect(interpretInstruction(true, "productMix")).not.toContain(
+      "with `negativeMargin` is not produced",
+    );
   });
 });

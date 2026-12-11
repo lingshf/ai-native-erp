@@ -5,6 +5,11 @@ import { describe, expect, it } from "vitest";
 import { demoMakeOrBuy } from "../src/demo-ai-make-or-buy.ts";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 import { makeOrBuyGaps } from "../../core/test/support/audit-08-inputs.ts";
+import {
+  makeOrBuyNoIncome,
+  makeOrBuySavingAboveIncome,
+  makeOrBuySavingEqualsIncome,
+} from "../../core/test/support/audit-12-inputs.ts";
 
 // FAMA-21 (D959) AC 5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof ma10.inputs) =>
@@ -47,6 +52,27 @@ describe("demoMakeOrBuy", () => {
     const { zh } = answer({ ...ma10.inputs, purchasePrice: "70.00" });
     expect(zh.text).toContain("应外购");
     expect(zh.text).not.toContain("外购省下的成本来自");
+  });
+
+  // AUDIT-12 (D1161) MA10-3: an income exactly equal to the saving gets its own sentence.
+  it("says the saving equals the income when they are the same", () => {
+    const { zh, en } = answer(makeOrBuySavingEqualsIncome);
+    expect(zh.text).toContain(
+      "外购省下的成本恰好等于外购后闲置产能的收益（如出租）30000.00 元：扣除这笔收益后，自制与外购成本相同。",
+    );
+    expect(en.text).toContain(
+      "The saving equals exactly the income of 30000.00 the idle capacity earns (such as rent) once the part is bought: without it, making and buying would cost the same. ",
+    );
+    expect(zh.text).not.toContain("外购省下的成本来自");
+  });
+
+  it("gives no source when the income is below the saving or absent", () => {
+    for (const inputs of [makeOrBuySavingAboveIncome, makeOrBuyNoIncome]) {
+      const { zh, en } = answer(inputs);
+      expect(zh.text).toContain("应外购");
+      expect(zh.text).not.toContain("外购省下的成本");
+      expect(en.text).not.toContain("The saving");
+    }
   });
 
   it("explains the irrelevant 156000.00 and the full unit cost 91.32 only in teaching mode", () => {

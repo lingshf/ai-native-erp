@@ -20,8 +20,18 @@ import { acceptsTradeItem, readTradeItemContext } from "./trade-item.ts";
 import { readCloseContext } from "./close.ts";
 import { readTaxStatementContext, TAX_STATEMENT_MAX_ACCOUNTS } from "./tax-statement.ts";
 import { acceptsFxRevaluation, readFxRevaluationContext } from "./fx-revaluation.ts";
-import { acceptsFlexibleBudget, readFlexibleBudgetContext } from "./flexible-budget.ts";
-import { acceptsCapitalBudget, readCapitalBudgetContext } from "./capital-budget.ts";
+import {
+  acceptsFlexibleBudget,
+  flexibleBudgetClaimsInstruction,
+  readFlexibleBudgetContext,
+} from "./flexible-budget.ts";
+import { flexibleBudgetClaims } from "../management-accounting/flexible-budget.ts";
+import {
+  acceptsCapitalBudget,
+  capitalBudgetClaimsInstruction,
+  readCapitalBudgetContext,
+} from "./capital-budget.ts";
+import { capitalBudgetClaims } from "../management-accounting/capital-budgeting.ts";
 import {
   acceptsActivityCosting,
   activityCostingRefusal,
@@ -182,6 +192,11 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     read: readFlexibleBudgetContext,
     rows: () => 1,
     maxRows: 1,
+    // AUDIT-12 (D1161) MA5-2: why a variance is exactly zero, decided by the page's own rule.
+    claims: (context) =>
+      context.scope === "flexibleBudget" && context.result.status === "result"
+        ? flexibleBudgetClaimsInstruction(flexibleBudgetClaims(context.inputs))
+        : "",
   },
   // FAMA-13 (D904 ④): one row per year; 31 years is `invalid`, never cut (cutting moves the NPV).
   capitalBudget: {
@@ -189,6 +204,14 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
     read: readCapitalBudgetContext,
     rows: (context) => (context.scope === "capitalBudget" ? context.inputs.cashFlows.length : 0),
     maxRows: CAPITAL_BUDGET_MAX_YEARS,
+    // AUDIT-12 (D1161) MA6-1: the exact NPV sign at the rate, not the fixed instruction's guess.
+    claims: (context) =>
+      context.scope === "capitalBudget" && context.result.status === "result"
+        ? capitalBudgetClaimsInstruction(
+            capitalBudgetClaims(context.inputs, context.result),
+            context.result.irr.status === "value",
+          )
+        : "",
   },
   // FAMA-15 (D923): 11–20 rows are `scope_too_large`; whole-table problems are refused (D933 ③).
   activityCosting: {

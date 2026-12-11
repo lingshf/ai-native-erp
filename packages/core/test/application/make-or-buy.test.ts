@@ -9,6 +9,11 @@ import {
 } from "@erp/core/contracts/make-or-buy";
 import { ma10Contrasts, ma10MakeOrBuy as ma10, ma10MaximumPriceLayers } from "@erp/core/textbook";
 import { makeOrBuyGaps } from "../support/audit-08-inputs.ts";
+import {
+  makeOrBuyNoIncome,
+  makeOrBuySavingAboveIncome,
+  makeOrBuySavingEqualsIncome,
+} from "../support/audit-12-inputs.ts";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
 
@@ -111,5 +116,40 @@ describe("MA-10 claims (AUDIT-08, D1158 ④)", () => {
     if (result.status !== "value") throw new Error("the inputs are valid");
     expect([result.fullCost.unitCost, result.maximumPurchasePrice]).toEqual(["77.14", "77.14"]);
     expect([result.difference, result.decision]).toEqual(["40.00", "make"]);
+  });
+});
+
+describe("MA-10 buy saving source (AUDIT-12 MA10-3, D1161)", () => {
+  const sourceOf = (inputs: MakeOrBuyInputs) => {
+    const result = calculateMakeOrBuy(inputs);
+    if (result.status !== "value") throw new Error("the inputs are valid");
+    return { decision: result.decision, source: makeOrBuyClaims(result).buySavingSource };
+  };
+
+  it("exceeds on the sample, where the idle capacity's income outweighs the saving", () => {
+    expect(sourceOf(ma10.inputs)).toEqual({ decision: "buy", source: "exceeds" });
+  });
+
+  it("equals when the income is exactly the saving", () => {
+    expect(sourceOf(makeOrBuySavingEqualsIncome)).toEqual({
+      decision: "buy",
+      source: "equals",
+    });
+  });
+
+  it("is null when the income is below the saving or there is no income", () => {
+    expect(sourceOf(makeOrBuySavingAboveIncome)).toEqual({
+      decision: "buy",
+      source: null,
+    });
+    expect(sourceOf(makeOrBuyNoIncome)).toEqual({
+      decision: "buy",
+      source: null,
+    });
+  });
+
+  it("is null unless the decision is buy", () => {
+    expect(sourceOf(ma10Contrasts.noRental.inputs).source).toBeNull();
+    expect(sourceOf(ma10Contrasts.indifferent.inputs).source).toBeNull();
   });
 });

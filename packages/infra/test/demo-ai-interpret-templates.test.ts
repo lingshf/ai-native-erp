@@ -192,7 +192,9 @@ describe("demoFlexibleBudget", () => {
   const inputs = ma5FlexibleBudget.inputs as Parameters<typeof calculateFlexibleBudget>[0];
 
   it.each(languages)("quotes the profit split and the four overhead variances (%s)", (language) => {
-    const { text } = demoFlexibleBudget({ result: calculateFlexibleBudget(inputs) })[language];
+    const { text } = demoFlexibleBudget({ inputs, result: calculateFlexibleBudget(inputs) })[
+      language
+    ];
     expect(text).toMatch(disclaimer[language]);
     for (const figure of ["\u22124,690.00", "\u22127,200.00", "2,920.00", "260.00", "160.00"])
       expect(text).toContain(figure);
@@ -203,7 +205,7 @@ describe("demoFlexibleBudget", () => {
 
   it.each(languages)("keeps only the general text for an invalid result (%s)", (language) => {
     const result = calculateFlexibleBudget({ ...inputs, budgetUnits: "0" });
-    const { text } = demoFlexibleBudget({ result })[language];
+    const { text } = demoFlexibleBudget({ inputs, result })[language];
     expect(text).toMatch(disclaimer[language]);
     expect(text).not.toMatch(/营业利润的弹性预算差异|Operating profit:/u);
   });

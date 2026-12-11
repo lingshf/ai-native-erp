@@ -66,6 +66,7 @@ export const provisionsEn = {
     "The most likely outcome (a simplification, not adjusted under IAS 37 ¶40)",
   "prov.basis.expectedValue": "The expected value",
   "prov.basis.midpoint": "The range's midpoint (every point in it equally likely)",
+  "prov.basis.degenerate": "Range ends equal (the amount is certain)",
   "prov.figure.bestEstimate": "Best estimate",
   "prov.figure.disclosed": "Estimated financial effect disclosed",
   "prov.figure.none": "Best estimate (not recognised, not disclosed)",
@@ -79,6 +80,8 @@ export const provisionsEn = {
   "prov.note.discounted":
     "Measured at present value: the carrying amount {carrying} is below the best estimate, and {interest} of interest is recognised in the first year.",
   "prov.note.undiscounted": "Paid now: not discounted, so there is no interest to recognise.",
+  "prov.note.discountNoEffect":
+    "Measured at present value, but discounting does not change the amount at cent precision: the carrying amount is {carrying}, the same as the best estimate; the first year's interest is {interest}.",
   "prov.note.asset":
     "The reimbursement is virtually certain: recognised as a separate asset of {asset}, not deducted from the provision.",
   "prov.note.capped": "The reimbursement asset is capped at the provision's carrying amount.",

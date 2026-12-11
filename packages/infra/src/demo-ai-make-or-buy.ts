@@ -5,26 +5,31 @@ import type { DemoLanguage } from "./demo-ai-scripts.ts";
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Figures = Extract<MakeOrBuyContext["result"], { status: "value" }>;
 
-/** A shown amount ("-20500.00") in cents, to compare two of the context's own figures. */
-const cents = (amount: string) => BigInt(amount.replace(".", ""));
-
-/** True when the opportunity cost alone outweighs the buy saving: without it, making is cheaper. */
-function savingFromOpportunity({ difference, make }: Figures): boolean {
-  return cents(make.opportunityCost) > -cents(difference);
+/**
+ * Where the buy saving comes from (`makeOrBuyClaims`, AUDIT-12 D1161 MA10-3): the idle capacity's
+ * income `opportunity`, when it covers the whole saving.
+ */
+function savingSourceSentence(language: DemoLanguage, figures: Figures) {
+  const opportunity = figures.make.opportunityCost;
+  const source = makeOrBuyClaims(figures).buySavingSource;
+  if (source === "exceeds")
+    return language === "zh"
+      ? `外购省下的成本来自外购后闲置产能的收益（如出租）${opportunity} 元：自制相关成本把它作为机会成本计入，扣除这笔收益后自制并不更贵。`
+      : `The saving comes from the income of ${opportunity} the idle capacity earns (such as rent) once the part is bought: it is counted as an opportunity cost of making, and without it making would not cost more. `;
+  if (source === "equals")
+    return language === "zh"
+      ? `外购省下的成本恰好等于外购后闲置产能的收益（如出租）${opportunity} 元：扣除这笔收益后，自制与外购成本相同。`
+      : `The saving equals exactly the income of ${opportunity} the idle capacity earns (such as rent) once the part is bought: without it, making and buying would cost the same. `;
+  return "";
 }
 
 /** The buy case: the saving and, when it holds, that it comes from the idle capacity's income. */
 function buySentence(language: DemoLanguage, figures: Figures) {
-  const { difference, make } = figures;
-  const zhSource = savingFromOpportunity(figures)
-    ? `外购省下的成本来自外购后闲置产能的收益（如出租）${make.opportunityCost} 元：自制相关成本把它作为机会成本计入，扣除这笔收益后自制并不更贵。`
-    : "";
-  const enSource = savingFromOpportunity(figures)
-    ? `The saving comes from the income of ${make.opportunityCost} the idle capacity earns (such as rent) once the part is bought: it is counted as an opportunity cost of making, and without it making would not cost more. `
-    : "";
+  const { difference } = figures;
+  const source = savingSourceSentence(language, figures);
   return language === "zh"
-    ? `差额（外购 − 自制）为 ${difference} 元，外购的相关成本更低，应外购。${zhSource}`
-    : `The difference (buy less make) is ${difference}, so buying costs less: buy the part. ${enSource}`;
+    ? `差额（外购 − 自制）为 ${difference} 元，外购的相关成本更低，应外购。${source}`
+    : `The difference (buy less make) is ${difference}, so buying costs less: buy the part. ${source}`;
 }
 
 /** The decision and why, quoted as the context's own strings ("-20500.00", "30000.00"). */

@@ -133,9 +133,28 @@ export function makeOrBuyFigures(inputs: MakeOrBuyInputs): MakeOrBuyFigures {
 export type MakeOrBuyFullCostGap = "allocated" | "opportunityOnly" | "none";
 export interface MakeOrBuyClaims {
   readonly fullCostGap: MakeOrBuyFullCostGap;
+  /**
+   * AUDIT-12 (D1161) MA10-3: when buying wins and the idle capacity earns an income, that income
+   * against the buy saving (−`difference`): `exceeds` → ✦ demo "the saving comes from the idle
+   * capacity's income"; `equals` → "without it, making and buying would cost the same"; null
+   * (smaller, or no such income, or not buy) → no sentence on where the saving comes from.
+   */
+  readonly buySavingSource: "exceeds" | "equals" | null;
 }
 
 export function makeOrBuyClaims(result: MakeOrBuyFigures): MakeOrBuyClaims {
-  if (centsOf(result.fullCost.allocatedFixedCost) > 0n) return { fullCostGap: "allocated" };
-  return { fullCostGap: centsOf(result.make.opportunityCost) > 0n ? "opportunityOnly" : "none" };
+  return { fullCostGap: fullCostGap(result), buySavingSource: buySavingSource(result) };
+}
+
+function fullCostGap(result: MakeOrBuyFigures): MakeOrBuyFullCostGap {
+  if (centsOf(result.fullCost.allocatedFixedCost) > 0n) return "allocated";
+  return centsOf(result.make.opportunityCost) > 0n ? "opportunityOnly" : "none";
+}
+
+function buySavingSource(result: MakeOrBuyFigures): MakeOrBuyClaims["buySavingSource"] {
+  const opportunity = centsOf(result.make.opportunityCost);
+  if (result.decision !== "buy" || opportunity <= 0n) return null;
+  const saving = -centsOf(result.difference);
+  if (opportunity > saving) return "exceeds";
+  return opportunity === saving ? "equals" : null;
 }

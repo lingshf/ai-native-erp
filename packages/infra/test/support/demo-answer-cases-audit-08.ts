@@ -15,7 +15,7 @@ import {
 import { type KeepOrDropFigures, keepOrDropClaims } from "@erp/core/contracts/keep-or-drop";
 import { type MakeOrBuyFigures, makeOrBuyClaims } from "@erp/core/contracts/make-or-buy";
 import { processCostingClaims } from "@erp/core/contracts/process-costing";
-import type { ProductMixFigures } from "@erp/core/contracts/product-mix";
+import { type ProductMixFigures, productMixClaims } from "@erp/core/contracts/product-mix";
 import { type SpecialOrderFigures, specialOrderClaims } from "@erp/core/contracts/special-order";
 import {
   ma8NoUnitsCompleted,
@@ -40,12 +40,25 @@ import {
   specialOrderZeroOpportunity,
 } from "../../../core/test/support/audit-08-inputs.ts";
 import {
+  makeOrBuySavingEqualsIncome,
+  productMixZeroAndNegative,
+  productMixZeroOnly,
+  specialOrderPriceBelow,
+  specialOrderPriceBelowAccepted,
+  specialOrderPriceEqual,
+} from "../../../core/test/support/audit-12-inputs.ts";
+import {
   type AnswerCase,
   calculatorCases,
   investmentCenterBounds,
   type Sample,
 } from "./demo-answer-cases-calculators.ts";
-import { productMixWidestAllMet } from "./demo-answer-widest.ts";
+import {
+  productMixWidest,
+  productMixWidestAllMet,
+  productMixWidestNotOptimal,
+  withZeroMarginLast,
+} from "./demo-answer-widest.ts";
 
 /** A claim of valid inputs only: an invalid input has none, so widening never reaches one. */
 const ofValid =
@@ -70,6 +83,11 @@ const productMixClaim = ofValid(calculateProductMix, (inputs) => {
 const investmentCenterClaim = ofValid(calculateInvestmentCenter, (inputs) => {
   const result = calculateInvestmentCenter(inputs) as InvestmentCenterFigures;
   return [result.decision?.goalConflict, investmentCenterClaims(inputs).projectBreaksEven];
+});
+
+const productMixMarginClaim = ofValid(calculateProductMix, (inputs) => {
+  const result = calculateProductMix(inputs) as ProductMixFigures;
+  return productMixClaims(result).notPositiveMargins;
 });
 
 /** MA-13 at its bounds with a project that earns exactly the required 100.00% on 0.01. */
@@ -97,13 +115,25 @@ export const audit08AnswerCases: readonly AnswerCase[] = [
       ["MA-9 claims", ma9SpecialOrder.inputs],
       ["MA-9 claims, zero opportunity cost", specialOrderZeroOpportunity],
       ["MA-9 claims, negative margin", ma9Contrasts.negativeMargin.inputs],
+      ["MA-9 claims, price equals variable cost", specialOrderPriceEqual],
+      [
+        "MA-9 claims, price equals variable cost, negative margin",
+        { ...ma9Contrasts.negativeMargin.inputs, orderPrice: "180.00" },
+      ],
+      ["MA-9 claims, price below variable cost", specialOrderPriceBelow],
+      ["MA-9 claims, price below variable cost, accepted", specialOrderPriceBelowAccepted],
     ],
     specialOrderClaim,
   ),
   ...calculatorCases(
     "makeOrBuy",
     calculateMakeOrBuy,
-    Object.entries(makeOrBuyGaps).map(([gap, inputs]): Sample => [`MA-10 claims, ${gap}`, inputs]),
+    [
+      ...Object.entries(makeOrBuyGaps).map(
+        ([gap, inputs]): Sample => [`MA-10 claims, ${gap}`, inputs],
+      ),
+      ["MA-10 claims, saving equals income", makeOrBuySavingEqualsIncome],
+    ],
     makeOrBuyClaim,
   ),
   ...calculatorCases(
@@ -125,6 +155,17 @@ export const audit08AnswerCases: readonly AnswerCase[] = [
       ["MA-12 at the input bounds, all demand met", productMixWidestAllMet()],
     ],
     productMixClaim,
+  ),
+  ...calculatorCases(
+    "productMix",
+    calculateProductMix,
+    [
+      ["MA-12 claims, zero margin only", productMixZeroOnly],
+      ["MA-12 claims, zero and negative margins", productMixZeroAndNegative],
+      ["MA-12 at the input bounds, a zero margin", withZeroMarginLast(productMixWidest())],
+      ["MA-12 not optimal, a zero margin", withZeroMarginLast(productMixWidestNotOptimal())],
+    ],
+    productMixMarginClaim,
   ),
   ...calculatorCases(
     "investmentCenter",

@@ -65,7 +65,7 @@ const MICRO = 1_000_000n;
 const CENT_DIVISOR = 10_000n;
 
 /** A well-formed decimal string (at most six places) as an integer count of millionths. */
-function micros(text: string): bigint {
+export function micros(text: string): bigint {
   const [whole = "0", fraction = ""] = text.split(".");
   return BigInt(whole) * MICRO + BigInt(fraction.padEnd(6, "0"));
 }

@@ -1,6 +1,9 @@
-import type {
-  FlexibleBudgetFigures,
-  FlexibleBudgetVariance,
+import {
+  type FlexibleBudgetClaims,
+  type FlexibleBudgetFigures,
+  type FlexibleBudgetInputs,
+  type FlexibleBudgetVariance,
+  flexibleBudgetClaims,
 } from "@erp/core/contracts/flexible-budget";
 import type { Language } from "../ui/labels.ts";
 import type { FlexibleBudgetText } from "./flexible-budget-labels.ts";
@@ -51,7 +54,30 @@ function BudgetTable({ rows, language, t }: Pick<FlexibleBudgetFigures, "rows"> 
   );
 }
 
-function OverheadTable({ overhead, language, t }: Pick<FlexibleBudgetFigures, "overhead"> & Shown) {
+/**
+ * AUDIT-12 (D1161) MA5-2: why a variance is exactly zero, one line per reason; nothing when the
+ * variances need no explanation.
+ */
+function ZeroVarianceNotes({ claims, t }: { claims: FlexibleBudgetClaims } & Pick<Shown, "t">) {
+  const reasons = [claims.fixedVolumeReason, claims.variableEfficiencyReason].filter(
+    (reason) => reason !== null,
+  );
+  if (!reasons.length) return null;
+  return (
+    <ul className="flexible-budget-notes">
+      {reasons.map((reason) => (
+        <li key={reason}>{t(`flexibleBudget.note.${reason}`)}</li>
+      ))}
+    </ul>
+  );
+}
+
+function OverheadTable({
+  overhead,
+  claims,
+  language,
+  t,
+}: Pick<FlexibleBudgetFigures, "overhead"> & { claims: FlexibleBudgetClaims } & Shown) {
   const amount = (value: string) => decimalText(value, language);
   return (
     <div className="card grid-wrap scroll-hint">
@@ -89,20 +115,27 @@ function OverheadTable({ overhead, language, t }: Pick<FlexibleBudgetFigures, "o
           actual: amount(overhead.actual),
         })}
       </p>
+      <ZeroVarianceNotes claims={claims} t={t} />
     </div>
   );
 }
 
 /** FAMA-12 (D903): the flexible budget comparison and the overhead variances. */
 export function FlexibleBudgetTables({
+  inputs,
   result,
   language,
   t,
-}: { result: FlexibleBudgetFigures } & Shown) {
+}: { inputs: FlexibleBudgetInputs; result: FlexibleBudgetFigures } & Shown) {
   return (
     <div className="flexible-budget-results">
       <BudgetTable rows={result.rows} language={language} t={t} />
-      <OverheadTable overhead={result.overhead} language={language} t={t} />
+      <OverheadTable
+        overhead={result.overhead}
+        claims={flexibleBudgetClaims(inputs)}
+        language={language}
+        t={t}
+      />
     </div>
   );
 }

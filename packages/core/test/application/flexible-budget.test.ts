@@ -6,6 +6,8 @@ import {
   type FlexibleBudgetInputs,
 } from "@erp/core/application";
 import { ma2StandardCost, ma5FlexibleBudget as ma5 } from "@erp/core/textbook";
+import { flexibleBudgetClaims } from "@erp/core/contracts/flexible-budget";
+import { interpretScopes } from "../../src/application/ai-interpret-scopes/registry.ts";
 import { openApiDocument } from "../../src/contracts/openapi/index.ts";
 
 // FAMA-12 (MA-5, D903): the flexible budget and overhead variances, exactly.
@@ -190,3 +192,96 @@ function seededRandom(seed: number): (limit: number) => number {
     return Math.floor((state / 2_147_483_647) * limit);
   };
 }
+
+describe("flexibleBudgetClaims (AUDIT-12 MA5-2, D1161)", () => {
+  const claimsOf = (overrides: Partial<FlexibleBudgetInputs> = {}) =>
+    flexibleBudgetClaims({ ...inputs, ...overrides });
+  const fixedOf = (overrides: Partial<FlexibleBudgetInputs>) =>
+    claimsOf(overrides).fixedVolumeReason;
+  const variableOf = (overrides: Partial<FlexibleBudgetInputs>) =>
+    claimsOf(overrides).variableEfficiencyReason;
+
+  it("gives neither reason on the sample, where both variances are unfavourable", () => {
+    expect(claimsOf()).toEqual({ fixedVolumeReason: null, variableEfficiencyReason: null });
+  });
+
+  it("names no fixed overhead budget first, even when units also equal budget", () => {
+    expect(fixedOf({ fixedOverheadBudget: "0", actualFixedOverhead: "0" })).toBe("noFixedOverhead");
+    expect(fixedOf({ fixedOverheadBudget: "0" })).toBe("noFixedOverhead");
+    expect(fixedOf({ fixedOverheadBudget: "0", actualUnits: "1200" })).toBe("noFixedOverhead");
+  });
+
+  it("names units equal to budget, whose volume variance is exactly even", () => {
+    expect(fixedOf({ actualUnits: "1200" })).toBe("volumeAsBudgeted");
+    const volume = result({ actualUnits: "1200" }).overhead.variances.find(
+      (variance) => variance.kind === "fixedVolume",
+    );
+    expect(volume?.verdict).toBe("even");
+  });
+
+  it("names a zero variable rate first, even when hours also equal standard", () => {
+    const zeroRate = { variableOverheadRate: "0", actualVariableOverhead: "0" };
+    expect(variableOf(zeroRate)).toBe("noVariableRate");
+    expect(variableOf({ ...zeroRate, actualHours: "500" })).toBe("noVariableRate");
+  });
+
+  it("names hours equal to standard exactly, never a millionth apart", () => {
+    expect(variableOf({ actualHours: "500" })).toBe("hoursAsStandard");
+    expect(variableOf({ actualHours: "500.000001" })).toBeNull();
+  });
+
+  it("gives both reasons together when both hold", () => {
+    expect(claimsOf({ actualUnits: "1200", actualHours: "600" })).toEqual({
+      fixedVolumeReason: "volumeAsBudgeted",
+      variableEfficiencyReason: "hoursAsStandard",
+    });
+    expect(
+      claimsOf({ fixedOverheadBudget: "0", actualFixedOverhead: "0", actualHours: "500" }),
+    ).toEqual({
+      fixedVolumeReason: "noFixedOverhead",
+      variableEfficiencyReason: "hoursAsStandard",
+    });
+  });
+});
+
+describe("the flexibleBudget claims hook (AUDIT-12 MA5-2, D1161)", () => {
+  const hookFor = (overrides: Partial<FlexibleBudgetInputs> = {}) => {
+    const request = { ...inputs, ...overrides };
+    return interpretScopes.flexibleBudget.claims?.({
+      scope: "flexibleBudget",
+      teaching: false,
+      language: "en",
+      inputs: request,
+      result: calculateFlexibleBudget(request),
+    });
+  };
+
+  it("adds nothing on the sample, so its instruction is unchanged", () => {
+    expect(hookFor()).toBe("");
+  });
+
+  it("says only the budget is absent, and forbids the capacity reading", () => {
+    expect(hookFor({ fixedOverheadBudget: "0" })).toBe(
+      "With no fixed overhead budget, the volume variance is zero and says nothing about capacity use. Do not describe the fixed overhead volume variance as capacity used below or above plan.",
+    );
+  });
+
+  it("says units equal budget without claiming hours or capacity were as planned", () => {
+    expect(hookFor({ actualUnits: "1200" })).toBe(
+      "Actual units equal budgeted units, so the fixed overhead volume variance is zero. Do not say actual hours or capacity were as planned.",
+    );
+  });
+
+  it("says each variable reason, after the fixed one when both hold", () => {
+    expect(hookFor({ variableOverheadRate: "0", actualVariableOverhead: "0" })).toBe(
+      "The variable overhead rate is zero, so the efficiency variance is zero whatever the hours.",
+    );
+    expect(hookFor({ actualUnits: "1200", actualHours: "600" })).toBe(
+      "Actual units equal budgeted units, so the fixed overhead volume variance is zero. Do not say actual hours or capacity were as planned. Actual hours equal standard hours for actual output, so the efficiency variance is zero.",
+    );
+  });
+
+  it("adds nothing for an invalid result", () => {
+    expect(hookFor({ standardHoursPerUnit: "0" })).toBe("");
+  });
+});

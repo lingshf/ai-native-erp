@@ -163,11 +163,32 @@ export function calculateProductMix(inputs: ProductMixInputs): ProductMixResult 
 export interface ProductMixClaims {
   /** The plan by unit contribution earns more than the plan by contribution per hour. */
   readonly rankingNotOptimal: boolean;
+  /**
+   * AUDIT-12 (D1161) MA12-2: among the products with `negativeMargin` (a unit contribution not
+   * positive), whether it is exactly zero, below zero or both → ✦ demo `zeroOnly` "producing them
+   * would not change profit", `both` "zero changes nothing, below zero reduces profit".
+   */
+  readonly notPositiveMargins: "none" | "zeroOnly" | "negativeOnly" | "both";
 }
 
-/** The difference is a whole number of cents, so its shown figure is exact. */
+/** The difference and unit contributions are whole numbers of cents, so their shown figures are exact. */
 export function productMixClaims(result: ProductMixFigures): ProductMixClaims {
-  return { rankingNotOptimal: hundredths(result.byUnitContribution.difference) < 0n };
+  return {
+    rankingNotOptimal: hundredths(result.byUnitContribution.difference) < 0n,
+    notPositiveMargins: notPositiveMargins(result),
+  };
+}
+
+function notPositiveMargins({
+  products,
+}: ProductMixFigures): ProductMixClaims["notPositiveMargins"] {
+  const margins = products
+    .filter((product) => product.negativeMargin)
+    .map((product) => hundredths(product.unitContribution));
+  const zero = margins.some((margin) => margin === 0n);
+  const negative = margins.some((margin) => margin < 0n);
+  if (zero) return negative ? "both" : "zeroOnly";
+  return negative ? "negativeOnly" : "none";
 }
 
 export type {

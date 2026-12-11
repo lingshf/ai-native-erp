@@ -78,6 +78,17 @@ export const productMixWidestNoneRanked = () => ({
   fixedCosts: "1000000000000.00",
 });
 
+/**
+ * AUDIT-12 (D1161) MA12-2: `inputs` whose last product sells at its variable cost, so the
+ * products not produced include one with a unit contribution of exactly zero.
+ */
+export const withZeroMarginLast = (inputs: ReturnType<typeof productMixWidest>) => ({
+  ...inputs,
+  products: inputs.products.map((product, at, all) =>
+    at === all.length - 1 ? { ...product, unitPrice: product.unitVariableCost } : product,
+  ),
+});
+
 const NUMBER = /^-?\d+(?:\.\d+)?$/u;
 /** Every all-nines decimal up to 13 integer and 6 fraction digits, longest first. */
 const nines = Array.from({ length: 13 }, (_d, d) =>

@@ -22,6 +22,15 @@ const degenerate: ProvisionInput = {
   high: "100000.00",
 };
 
+/** AUDIT-12 (D1161) FA24-4: C = E = 0.50 at 1% for a year, yet 0.01 of interest. */
+const halfAtOnePercent: ProvisionInput = {
+  ...fa24.inputs,
+  mode: "single",
+  outcomes: [{ amount: "0.50", probability: "100" }],
+  years: "1",
+  rate: "1",
+};
+
 /** The claims for a valid input that calculates. */
 function claimsOf(input: ProvisionInput) {
   const result = calculateProvision(input);
@@ -38,6 +47,7 @@ describe("FA-24 claim gate", () => {
       degenerateRange: false,
       bestEstimate: "105000.00",
       discounted: { carrying: "100000.00", firstYearInterest: "5000.00" },
+      discountNoEffect: null,
       undiscounted: false,
       reimbursementAsset: "30000.00",
       reimbursementCapped: false,
@@ -81,6 +91,31 @@ describe("FA-24 claim gate", () => {
       discounted: null,
       undiscounted: true,
     });
+  });
+
+  // AUDIT-12 (D1161) FA24-4: C = E at cent precision with n > 0, whatever the interest.
+  it.each([
+    ["zeroRate", cases.zeroRate.inputs, { carrying: "105000.00", firstYearInterest: "0.00" }],
+    [
+      "smallestMidpoint",
+      cases.smallestMidpoint.inputs,
+      { carrying: "0.02", firstYearInterest: "0.00" },
+    ],
+    ["0.50 at 1%", halfAtOnePercent, { carrying: "0.50", firstYearInterest: "0.01" }],
+  ] as const)("%s: discounting has no effect at cent precision", (_name, input, amounts) => {
+    expect(claimsOf(input)).toMatchObject({
+      discountNoEffect: amounts,
+      discounted: null,
+      undiscounted: false,
+    });
+  });
+
+  it.each([
+    ["sample (discounted)", fa24.inputs],
+    ["zeroYears (undiscounted)", cases.zeroYears.inputs],
+    ["noneAtFive (not recognised)", cases.noneAtFive.inputs],
+  ] as const)("%s: no discountNoEffect", (_name, input) => {
+    expect(claimsOf(input).discountNoEffect).toBeNull();
   });
 
   it("case 6: not virtually certain, no asset; case 7: the asset is capped at C", () => {
@@ -157,5 +192,28 @@ describe("the registry's claims hook", () => {
     const midpoint = await instructionFor(cases.midpoint.inputs);
     expect(midpoint).toContain("is the midpoint of the range, each point in which is as likely");
     expect(midpoint).not.toContain("ends of the range are equal");
+  });
+
+  // AUDIT-12 (D1161) FA24-3 and FA24-4: the hook says each new branch; the sample keeps its own.
+  it("FA24-3: a remote outflow measures no best estimate; disclosed and recognised keep E", async () => {
+    const remote = await instructionFor(cases.noneAtFive.inputs);
+    expect(remote).toContain(
+      "As the outflow is remote, no best estimate needs to be measured; the 105000.00 computed here is shown for reference only.",
+    );
+    expect(remote).not.toContain("is the expected value of the outcomes");
+    for (const input of [cases.disclosedAtFifty.inputs, fa24.inputs]) {
+      const kept = await instructionFor(input);
+      expect(kept).toContain("The best estimate 105000.00 is the expected value of the outcomes.");
+      expect(kept).not.toContain("no best estimate needs to be measured");
+    }
+  });
+
+  it("FA24-4: C = E says discounting has no effect; the sample and n = 0 never do", async () => {
+    const noEffect = (c: string, i: string) =>
+      `Measured at present value, but discounting does not change the amount at cent precision: the carrying amount is ${c}, the same as the best estimate; the first year's interest is ${i}.`;
+    expect(await instructionFor(cases.zeroRate.inputs)).toContain(noEffect("105000.00", "0.00"));
+    expect(await instructionFor(halfAtOnePercent)).toContain(noEffect("0.50", "0.01"));
+    for (const input of [fa24.inputs, cases.zeroYears.inputs, cases.noneAtFive.inputs])
+      expect(await instructionFor(input)).not.toContain("does not change the amount");
   });
 });
