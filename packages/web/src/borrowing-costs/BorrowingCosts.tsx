@@ -100,7 +100,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <BorrowingCostsInputsCard state={state} language={language} t={t} />
       <section className="bc-results" aria-labelledby="bc-results">
         <div className="bc-head">
-          <h3 id="bc-results">{t("bc.results")}</h3>
+          <h3 id="bc-results">{t("bc.title")}</h3>
           <InterpretButton
             key={company}
             target={{

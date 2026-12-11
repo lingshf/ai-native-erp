@@ -17,8 +17,8 @@ type ListWords = Record<"heading" | "row" | "add" | "remove", BorrowingCostsKey>
 const lists = {
   general: {
     columns: [
-      { field: "principal", kind: "positive", header: "bc.field.principal" },
-      { field: "rate", kind: "percent", header: "bc.field.rate" },
+      { field: "principal", kind: "positive", header: "bc.principal" },
+      { field: "rate", kind: "percent", header: "bc.rate" },
     ],
     heading: "bc.general",
     row: "bc.generalRow",
@@ -54,17 +54,6 @@ function useFocusAfter(list: RowList) {
   return (index: number | undefined) => {
     pending.current = index === undefined ? addId(list) : fieldId(`${list}.${index}.${first}`);
   };
-}
-
-/** Where the row a key names sits once the row at `removed` is gone. */
-function indexAfterRemoval(
-  rows: RowEditorView["rows"],
-  rowId: number | undefined,
-  removed: number,
-) {
-  const index = rows.findIndex((row) => row.id === rowId);
-  if (index < 0) return undefined;
-  return index > removed ? index - 1 : index;
 }
 
 // A row's fields are named by its list's columns; the editor's own type checks the names.
@@ -126,10 +115,6 @@ export function RowTable(shown: Shown & { list: RowList }) {
   const focusAfter = useFocusAfter(list);
   const editor: RowEditorView = state[list];
   const words = lists[list];
-  const remove = (index: number) => {
-    const next = editor.remove(index);
-    focusAfter(indexAfterRemoval(editor.rows, next, index));
-  };
   return (
     <section className="bc-group" aria-labelledby={`bc-${list}`}>
       <h4 id={`bc-${list}`}>{t(words.heading)}</h4>
@@ -158,7 +143,7 @@ export function RowTable(shown: Shown & { list: RowList }) {
                   {...shown}
                   editor={editor}
                   index={index}
-                  onRemove={() => remove(index)}
+                  onRemove={() => focusAfter(editor.remove(index))}
                 />
               ))}
             </tbody>
@@ -171,7 +156,7 @@ export function RowTable(shown: Shown & { list: RowList }) {
           type="button"
           className="btn btn-secondary"
           disabled={!editor.canAdd}
-          onClick={() => focusAfter(editor.add() === undefined ? undefined : editor.rows.length)}
+          onClick={() => focusAfter(editor.add())}
         >
           {t(words.add)}
         </button>

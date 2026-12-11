@@ -2,12 +2,20 @@ import {
   type BorrowingCostsFigures,
   borrowingCostsClaimText,
 } from "@erp/core/contracts/borrowing-costs";
+import { Fragment } from "react";
 import { decimalText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
 import type { BorrowingCostsKey, BorrowingCostsText } from "./borrowing-costs-labels.ts";
 
 type Shown = { result: BorrowingCostsFigures; language: Language; t: BorrowingCostsText };
 type Row = readonly [label: BorrowingCostsKey, value: string, emphasis?: boolean];
+/** A result table: its name (heading `bc.<name>`), rows, claim notes and accented notes. */
+type Table = readonly [
+  name: "period" | "specific" | "general" | "totals",
+  rows: readonly Row[],
+  notes: readonly string[],
+  emphasis?: boolean,
+];
 type Amount = Exclude<
   {
     [Key in keyof BorrowingCostsFigures]: BorrowingCostsFigures[Key] extends string ? Key : never;
@@ -114,19 +122,21 @@ export function BorrowingCostsResult(shown: Shown) {
     ],
     true,
   );
+  const tables: readonly Table[] = [
+    ["period", periodRows(shown), notes.period],
+    ["specific", specific, notes.specific],
+    ["general", generalRows(shown), notes.general, result.claims.general === "capped"],
+    ["totals", totals, []],
+  ];
   return (
     <div className="bc-results-body">
-      <h4 id="bc-period-table">{t("bc.period")}</h4>
-      <FigureTable id="bc-period-table" t={t} rows={periodRows(shown)} />
-      <Notes notes={notes.period} />
-      <h4 id="bc-specific-table">{t("bc.specific")}</h4>
-      <FigureTable id="bc-specific-table" t={t} rows={specific} />
-      <Notes notes={notes.specific} />
-      <h4 id="bc-general-table">{t("bc.general")}</h4>
-      <FigureTable id="bc-general-table" t={t} rows={generalRows(shown)} />
-      <Notes notes={notes.general} emphasis={result.claims.general === "capped"} />
-      <h4 id="bc-totals-table">{t("bc.totals")}</h4>
-      <FigureTable id="bc-totals-table" t={t} rows={totals} />
+      {tables.map(([name, rows, tableNotes, emphasis]) => (
+        <Fragment key={name}>
+          <h4 id={`bc-${name}-table`}>{t(`bc.${name}`)}</h4>
+          <FigureTable id={`bc-${name}-table`} t={t} rows={rows} />
+          <Notes notes={tableNotes} emphasis={emphasis} />
+        </Fragment>
+      ))}
     </div>
   );
 }

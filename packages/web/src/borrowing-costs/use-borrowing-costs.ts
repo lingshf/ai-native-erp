@@ -22,9 +22,10 @@ type RowField<List extends RowList> = Exclude<keyof RowOf<List>, "id">;
 
 /**
  * One row list's editor: its rows, whether a row can be added or removed, and the changes.
- * Adding returns the new row's key and removing returns the key of the row that takes the focus
- * (the one before, or the next when the first is removed); undefined when no row is left, so the
- * focus goes to the add button (S60 rule 24, D1149 operations 1–4).
+ * Adding and removing return the position of the row that takes the focus afterwards — the new
+ * row, or the one before the removed row (the new first row when the first is removed) —
+ * and undefined when nothing changed or no row is left, so the focus goes to the add button
+ * (S60 rule 24, D1149 operations 1–4).
  */
 function rowEditor<List extends RowList>(
   list: List,
@@ -48,12 +49,12 @@ function rowEditor<List extends RowList>(
       if (rows.length >= max) return undefined;
       const row = { ...blankRows[list], id: nextId() } as RowOf<List>;
       update((all) => [...all, row]);
-      return row.id;
+      return rows.length;
     },
     remove: (index: number) => {
       if (rows.length <= min) return undefined;
       update((all) => all.filter((_, i) => i !== index));
-      return rows[index === 0 ? 1 : index - 1]?.id;
+      return rows.length > 1 ? Math.max(index - 1, 0) : undefined;
     },
   };
 }
@@ -68,10 +69,12 @@ export function useBorrowingCosts() {
   const [params, setParams] = useSearchParams();
   const lastId = useRef(0);
   const nextId = () => lastId.current++;
+  const withIds = <Row extends object>(rows: readonly Row[]) =>
+    rows.map((row) => ({ ...row, id: nextId() }));
   const keyed = (form: UnkeyedForm): BorrowingCostsForm => ({
     ...form,
-    general: form.general.map((row) => ({ ...row, id: nextId() })),
-    expenditures: form.expenditures.map((row) => ({ ...row, id: nextId() })),
+    general: withIds(form.general),
+    expenditures: withIds(form.expenditures),
   });
   // FAMA-09 (D880), FLAKE-15 (D951): the deep link `?sample=FA-25` is the first state.
   const [form, setForm] = useState(() =>
@@ -106,6 +109,7 @@ export interface RowEditorView {
   readonly canAdd: boolean;
   readonly canRemove: boolean;
   set(rowId: number, field: string, value: string): void;
+  /** The position the focus moves to; undefined for the add button. */
   add(): number | undefined;
   remove(index: number): number | undefined;
 }

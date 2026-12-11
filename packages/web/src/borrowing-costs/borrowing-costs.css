@@ -65,13 +65,13 @@
 /* Suspended months and the interest cap (D1149: the accent colour). */
 .bc .bc-emphasis {
   color: var(--color-primary);
+}
+.bc .bc-emphasis,
+.bc-stale {
   font-weight: 600;
 }
 .bc-stale:empty {
   display: none;
-}
-.bc-stale {
-  font-weight: 600;
 }
 /* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
 .bc-head .ai-interpret-open {

@@ -128,7 +128,7 @@ describe("FAMA-50 borrowing costs page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=FA-25", [], en);
-    expect(screen.getByRole("heading", { name: en["bc.results"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["bc.title"], level: 3 })).toBeTruthy();
     expect(figure(en["bc.figure.totalCapitalised"])).toBe("124,416.67");
     expect(figure(en["bc.figure.generalCapitalised"])).toBe("48,166.67");
   });
