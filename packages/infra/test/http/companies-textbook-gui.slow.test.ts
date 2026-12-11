@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
 import type { Locator, Page } from "playwright";
 import { MasterDataService } from "@erp/core/application";
-import { ma1Cvp, ma2StandardCost } from "@erp/core/textbook";
+import { ma1Cvp, ma2StandardCost, textbookCatalogue } from "@erp/core/textbook";
 import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
 import { cvpZh } from "../../../web/src/management/cvp-labels.ts";
@@ -149,7 +149,7 @@ test("FAMA-09: forty samples (FA-4, MA-5, MA-6, FA-5, MA-7, FA-6, MA-8, FA-7, MA
       const generated = state();
       assert.notEqual(generated.hash, before.hash);
       assert.notEqual(generated.commits, before.commits);
-      assert.equal(await samples(page).getByRole("row").count(), 1 + 40);
+      assert.equal(await samples(page).getByRole("row").count(), 1 + textbookCatalogue.length);
       const last = samples(page).getByRole("row").last();
       await visible(last.getByRole("rowheader", { name: /^MA-18 ·/u }));
       const href =

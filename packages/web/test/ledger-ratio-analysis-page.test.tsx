@@ -39,7 +39,7 @@ const unchanged = {
  * FA-14 (FAMA-32, D1047), FA-15 (FAMA-33, D1055), FA-16 (FAMA-34, D1059), FA-17 (FAMA-35, D1068)
  * FA-18 (FAMA-36, D1070), FA-19 (FAMA-37, D1077), FA-20 (FAMA-38, D1086), MA-16 (FAMA-39, D1090),
  * FA-21 (FAMA-41, D1103), MA-17 (FAMA-42, D1120), FA-22 (FAMA-43, D1129) and MA-18 (FAMA-44, D1130)
- * are new: 9 + 31 = 40 links.
+ * are new: 9 links stay unchanged and every other catalogue sample gets a new one.
  */
 const changed = {
   "FA-3": "#/ledger-reports?company=TB01&view=cash-flow&month=2026-01",
@@ -102,7 +102,7 @@ it("links FA-3..FA-5 to their view and month, FA-6 to its calculator, and leaves
   }
   expect(
     within(list).getAllByRole("link", { name: new RegExp(`^${companyZh["co.open"]} `, "u") }),
-  ).toHaveLength(40);
+  ).toHaveLength(textbookCatalogue.length);
 });
 
 const company = {

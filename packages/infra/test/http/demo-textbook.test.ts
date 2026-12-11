@@ -140,16 +140,37 @@ describe("/api/v1/demo/textbook", () => {
       expect(samples.at(first + index)).toMatchObject({ id, kind: "calculator", route, steps: 0 });
   });
 
-  it("after generation, strictly parses all forty samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
+  it("after generation, strictly parses every sample in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
     const { call } = await startTextbookApiAt();
     const fa1 = (await call("POST", "/api/v1/demo/textbook", {})).companies[0].company.code;
     const catalogue = textbookCatalogueSchema.parse(await call("GET", "/api/v1/demo/textbook"));
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
+    // When adding a sample, change only this count and the sample-count line in
+    // docs/user/teaching-samples.md (FAMA-45, D1134).
     expect(catalogue.samples).toHaveLength(40);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
   }, 30_000);
+
+  it("accepts a catalogue of up to 60 samples and refuses 61 (FAMA-45, D1134)", () => {
+    const sampleNumbered = (number: number) => ({
+      id: `FA-${number}`,
+      title: "t",
+      month: "2026-01",
+      kind: "calculator",
+      route: "/intangible-assets",
+      steps: 0,
+      references: [],
+    });
+    const parsesWith = (count: number) =>
+      textbookCatalogueSchema.safeParse({
+        samples: Array.from({ length: count }, (_, index) => sampleNumbered(index + 1)),
+        hosts: [],
+      }).success;
+    expect(parsesWith(60)).toBe(true);
+    expect(parsesWith(61)).toBe(false);
+  });
 
   it("accepts the MA-5 and MA-6 routes and still rejects any other (FAMA-12, D905 ⑥)", () => {
     const listed = { id: "MA-5", title: "t", month: "2026-01", kind: "calculator", steps: 0 };
