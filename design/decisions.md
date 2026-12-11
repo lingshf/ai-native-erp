@@ -1181,4 +1181,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1149 | 表 | FAMA-50 / FA-25 设计：<br>① 新页面 `/borrowing-costs`、样例 FA-25（MA-… | [design/tasks/FAMA-50-borrowing-costs.md:261](tasks/FAMA-50-borrowing-costs.md) |
 | D1150 | 表 | AUDIT-04 设计：<br>① 只交清单：盘点全部计算器样例（`c9970e3` 37 个）的 ✦ 范围在 Copi… | [design/tasks/AUDIT-04-premise-absent-claims.md:115](tasks/AUDIT-04-premise-absent-claims.md) |
 | D1151 | 表 | AUDIT-04 清单后续的 Backlog 顺序（S63 候选 Backlog）：<br>① 按清单第六节拆为 8 项… | [design/tasks/S62.md:192](tasks/S62.md) |
-| D1152 | 表 | AUDIT-05（AUDIT-04 P1-甲）设计：<br>① 修 FA7-1、FA8-2、FA9-1、FA10-2、F… | [design/tasks/AUDIT-05-premise-absent-fa-a.md:117](tasks/AUDIT-05-premise-absent-fa-a.md) |
+| D1152 | 表 | AUDIT-05（AUDIT-04 P1-甲）设计：<br>① 修 FA7-1、FA8-2、FA9-1、FA10-2、F… | [design/tasks/AUDIT-05-premise-absent-fa-a.md:118](tasks/AUDIT-05-premise-absent-fa-a.md) |
