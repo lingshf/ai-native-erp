@@ -148,8 +148,10 @@ const damaged = {
   sellingCosts: "400.00",
   existingAllowance: "0.00",
 };
+/** What the netOffset contrast's two items share; they differ in selling price and allowance. */
+const offsetItem = { cost: "100000.00", costToComplete: "0.00", sellingCosts: "0.00" };
 
-/** The four contrasts of the task book, each changing one thing (shown layer). */
+/** The task book's four contrasts, each changing one thing, and D1145's netOffset (shown layer). */
 export const fa9Contrasts = {
   // Calendars sell for 40,000.00: 40,000 − 1,836.45 = 38,163.55 ≥ 36,000, so the 2,000 reverses.
   fullReversal: {
@@ -223,6 +225,51 @@ export const fa9Contrasts = {
         carryingAmount: "28163.55",
       },
       aggregateShortfall: "7836.45",
+    },
+  },
+  // D1145 ②: 甲 needs a 10,000 provision and 乙 reverses its 10,000, so the totals need nothing
+  // while each item still has its entry.
+  netOffset: {
+    inputs: {
+      items: [
+        { label: "甲", ...offsetItem, sellingPrice: "90000.00", existingAllowance: "0.00" },
+        { label: "乙", ...offsetItem, sellingPrice: "100000.00", existingAllowance: "10000.00" },
+      ],
+    },
+    expected: {
+      status: "value",
+      items: [
+        {
+          label: "甲",
+          cost: "100000.00",
+          netRealizableValue: "90000.00",
+          requiredAllowance: "10000.00",
+          existingAllowance: "0.00",
+          adjustment: { direction: "provision", amount: "10000.00" },
+          carryingAmount: "90000.00",
+          nrvBelowZero: false,
+        },
+        {
+          label: "乙",
+          cost: "100000.00",
+          netRealizableValue: "100000.00",
+          requiredAllowance: "0.00",
+          existingAllowance: "10000.00",
+          adjustment: { direction: "reversal", amount: "10000.00" },
+          carryingAmount: "100000.00",
+          nrvBelowZero: false,
+        },
+      ],
+      totals: {
+        cost: "200000.00",
+        netRealizableValue: "190000.00",
+        requiredAllowance: "10000.00",
+        existingAllowance: "10000.00",
+        adjustment: none,
+        carryingAmount: "190000.00",
+      },
+      // 200,000.00 − 190,000.00
+      aggregateShortfall: "10000.00",
     },
   },
 } as const satisfies Record<string, Contrast>;

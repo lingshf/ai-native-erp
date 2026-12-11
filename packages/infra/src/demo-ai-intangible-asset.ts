@@ -1,4 +1,5 @@
 import type { IntangibleAssetContext } from "@erp/core/application";
+import { intangibleAssetClaims } from "@erp/core/contracts/intangible-asset";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -11,7 +12,7 @@ const cents = (amount: string) => BigInt(amount.replace(".", ""));
 /** Whether an asset is formed: only when something is capitalised (claims 2 and 3). */
 function assetSentence(language: DemoLanguage, result: Result) {
   const zh = language === "zh";
-  if (cents(result.capitalised) === 0n)
+  if (!intangibleAssetClaims(result).assetRecognised)
     return zh ? "没有形成无形资产。" : "No intangible asset is formed. ";
   const { capitalised: c, startMonth: m, lifeYears: n } = result;
   return zh
@@ -52,7 +53,7 @@ function noLossSentence(language: DemoLanguage, test: Impairment) {
 function impairmentSentence(language: DemoLanguage, result: Result) {
   const test = result.impairment;
   if (!test) return "";
-  if (cents(test.loss) === 0n) return noLossSentence(language, test);
+  if (!intangibleAssetClaims(result).impaired) return noLossSentence(language, test);
   const { year, recoverable, carryingBefore, loss } = test;
   const lossText =
     language === "zh"
@@ -69,12 +70,11 @@ function expenseSentence(language: DemoLanguage, result: Result) {
     ? `研究阶段支出 ${research} 元与开发阶段不符合条件的支出 ${development} 元全部计入当期损益，合计 ${total} 元。`
     : `Research spending ${research} and development spending that does not qualify, ${development}, are all expensed: ${total}. `;
   const first = result.years[0]?.amortisation ?? "0.00";
-  const included =
-    cents(result.capitalised) === 0n
-      ? ""
-      : zh
-        ? `（含第 1 年摊销 ${first} 元）`
-        : ` (with year 1's amortisation ${first})`;
+  const included = !intangibleAssetClaims(result).assetRecognised
+    ? ""
+    : zh
+      ? `（含第 1 年摊销 ${first} 元）`
+      : ` (with year 1's amortisation ${first})`;
   return zh
     ? `${expensed}第 1 年计入损益合计 ${result.firstYearExpense} 元${included}。`
     : `${expensed}Year 1's expense is ${result.firstYearExpense}${included}.`;

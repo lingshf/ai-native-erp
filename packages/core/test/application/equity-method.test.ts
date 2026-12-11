@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateEquityMethod,
   equityMethodAcquisition,
+  equityMethodClaims,
   equityMethodExact,
   type EquityMethodInputs,
 } from "@erp/core/contracts/equity-method";
@@ -14,6 +15,7 @@ import {
   fa12OutOfRange,
   fa12Widest,
 } from "@erp/core/textbook";
+import { equityMethodClaimsInstruction } from "../../src/application/ai-interpret-scopes/equity-method.ts";
 
 const MAX = "999999999.99";
 /** Two-place decimal text as whole cents. */
@@ -144,5 +146,25 @@ describe("FA-12 precision and invariants", () => {
       "dividends",
       "netIncome",
     ]);
+  });
+});
+
+describe("FA-12 claims (AUDIT-03, D1145)", () => {
+  const claimsOf = (inputs: EquityMethodInputs) => {
+    const result = calculateEquityMethod(inputs);
+    if (result.status !== "ok") throw new Error(`${result.status} result`);
+    return equityMethodClaims(result);
+  };
+
+  it("leaves a loss unrecognised only when the unrecognised loss is not 0", () => {
+    expect(claimsOf(fa12Contrasts.excessLoss.inputs).lossUnrecognized).toBe(true);
+    expect(claimsOf(fa12.inputs).lossUnrecognized).toBe(false);
+  });
+
+  it("asks to quote the memorandum amount only when a loss is left unrecognised", () => {
+    const excess = equityMethodClaimsInstruction(claimsOf(fa12Contrasts.excessLoss.inputs));
+    expect(excess).toContain("quote it as a memorandum amount");
+    const none = equityMethodClaimsInstruction(claimsOf(fa12.inputs));
+    expect(none).toContain("do not mention a memorandum amount");
   });
 });

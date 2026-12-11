@@ -1,4 +1,5 @@
 import type { RevenueRecognitionContext } from "@erp/core/application";
+import { revenueRecognitionClaims } from "@erp/core/contracts/revenue-recognition";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -27,9 +28,10 @@ function allocationSentence(language: DemoLanguage, result: Result) {
     ? `交易价格 ${result.transactionPrice} 元按单独售价（合计 ${result.sspTotal} 元）的比例分摊：${shares}。`
     : `Price ${result.transactionPrice} allocated by stand-alone prices (total ${result.sspTotal}): ${shares}. `;
   const gap = magnitude(result.discount);
-  if (isPositive(result.discount))
+  const { pricing } = revenueRecognitionClaims(result);
+  if (pricing === "discount")
     return `${lead}${zh ? `单独售价合计高出 ${gap} 元，这一折扣按单独售价比例分摊到各项。` : `The ${gap} discount is shared pro rata. `}`;
-  if (result.discount.startsWith("-"))
+  if (pricing === "premium")
     return `${lead}${zh ? `交易价格高于单独售价合计 ${gap} 元，同样按单独售价比例分摊。` : `The price exceeds their total by ${gap}, shared pro rata. `}`;
   return lead;
 }

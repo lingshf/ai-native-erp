@@ -8,9 +8,11 @@ import {
   calculateRevenueRecognition,
   type RevenueObligationInput,
   type RevenueRecognitionInput,
+  revenueRecognitionClaims,
 } from "@erp/core/contracts/revenue-recognition";
 import { revenueRecognitionInputSchema } from "@erp/core/contracts/revenue-recognition-schema";
 import { fa21Contrasts, fa21RevenueRecognition as fa21, fa21With } from "@erp/core/textbook";
+import { revenueRecognitionClaimsInstruction } from "../../src/application/ai-interpret-scopes/revenue-recognition.ts";
 
 const issuesOf = (input: RevenueRecognitionInput) => {
   const result = calculateRevenueRecognition(input);
@@ -150,5 +152,29 @@ describe("largest remainder allocation", () => {
   it("equal remainders give the cent to the earlier obligation", () => {
     expect(allocateByLargestRemainder(2n, [1n, 1n, 1n])).toEqual([1n, 1n, 0n]);
     expect(allocateByLargestRemainder(1n, [3n, 1n, 1n])).toEqual([1n, 0n, 0n]);
+  });
+});
+
+describe("FA-21 claims (AUDIT-03, D1145)", () => {
+  const pricingOf = (input: RevenueRecognitionInput) => {
+    const result = calculateRevenueRecognition(input);
+    if (result.status === "fieldIssues") throw new Error(JSON.stringify(result.issues));
+    return revenueRecognitionClaims(result).pricing;
+  };
+
+  it("is a discount, a premium or neither by the sign of the stand-alone total's excess", () => {
+    expect(pricingOf(fa21.inputs)).toBe("discount");
+    expect(pricingOf(fa21Contrasts.premium.inputs)).toBe("premium");
+    expect(pricingOf(fa21Contrasts.noDiscount.inputs)).toBe("none");
+  });
+
+  it("allows in the instruction only the claim the sign gives", () => {
+    const instruction = (input: RevenueRecognitionInput) =>
+      revenueRecognitionClaimsInstruction({ pricing: pricingOf(input) });
+    expect(instruction(fa21.inputs)).toContain("say this discount is shared");
+    expect(instruction(fa21Contrasts.premium.inputs)).toContain("the excess is shared");
+    expect(instruction(fa21Contrasts.noDiscount.inputs)).toContain(
+      "mention neither a discount nor an excess",
+    );
   });
 });

@@ -123,6 +123,22 @@ export function equityMethodAcquisition(
   };
 }
 
+/**
+ * AUDIT-03 (D1145): whether FA-12 may speak of a loss beyond a zero carrying amount, in cents.
+ * The page, the ✦ answer and the scope's claims instruction all read it:
+ * - `lossUnrecognized` (`unrecognizedLoss` is not 0) → `equityMethod.memorandum` and
+ *   `equityMethod.excessLoss`, the ✦ `excessLossSentence`, and the instruction to quote it.
+ */
+export interface EquityMethodClaims {
+  readonly lossUnrecognized: boolean;
+}
+
+export function equityMethodClaims(
+  result: Pick<EquityMethodFigures, "unrecognizedLoss">,
+): EquityMethodClaims {
+  return { lossUnrecognized: hundredths(result.unrecognizedLoss) !== 0n };
+}
+
 export {
   acquisitionMeasurement,
   equityMethodExact,

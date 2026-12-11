@@ -1,6 +1,7 @@
-import type {
-  RevenueObligationFigures,
-  RevenueRecognitionFigures,
+import {
+  type RevenueObligationFigures,
+  type RevenueRecognitionFigures,
+  revenueRecognitionClaims,
 } from "@erp/core/contracts/revenue-recognition";
 import type { Language } from "../ui/labels.ts";
 import { decimalText } from "../management/page-text.ts";
@@ -23,10 +24,10 @@ export function sharePercent(ssp: string, total: string): string {
 
 /** The discount or premium sentence; none when the price equals the stand-alone total. */
 function DiscountSentence({ result, language, t }: Omit<Shown, "names">) {
-  if (result.discount === "0.00") return null;
-  const premium = result.discount.startsWith("-");
+  const { pricing } = revenueRecognitionClaims(result);
+  if (pricing === "none") return null;
   const amount = decimalText(result.discount.replace(/^-/u, ""), language);
-  return <p>{t(premium ? "revenue.premium" : "revenue.discount", { amount })}</p>;
+  return <p>{t(`revenue.${pricing}`, { amount })}</p>;
 }
 
 /** One allocation row: name or number, price, share, allocation, method, progress, recognised. */

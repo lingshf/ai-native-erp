@@ -1,6 +1,7 @@
 import {
   type EquityMethodAcquisition,
   type EquityMethodFigures,
+  equityMethodClaims,
   hundredths,
   money,
 } from "@erp/core/contracts/equity-method";
@@ -54,7 +55,7 @@ function RollForward({ result, language, t }: Shown & { result: EquityMethodFigu
     ["dividends", money(-hundredths(result.dividendShare)), result.carryingBeforeIncome],
     ["netIncome", result.recognizedIncome, result.endingCarrying],
   ];
-  const excess = result.unrecognizedLoss !== "0.00";
+  const excess = equityMethodClaims(result).lossUnrecognized;
   return (
     <div className="card grid-wrap scroll-hint equity-method-roll">
       <table className="grid equity-method-table">

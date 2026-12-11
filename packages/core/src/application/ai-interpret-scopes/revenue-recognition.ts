@@ -1,10 +1,12 @@
 import {
   calculateRevenueRecognition,
   type RevenueRecognitionFigures,
+  type RevenueRecognitionClaims,
   type RevenueRecognitionInput,
+  revenueRecognitionClaims,
 } from "@erp/core/contracts/revenue-recognition";
 import { revenueRecognitionInputSchema } from "@erp/core/contracts/revenue-recognition-schema";
-import type { AiInterpretRequest } from "./index.ts";
+import type { AiInterpretContext, AiInterpretRequest } from "./index.ts";
 
 /**
  * FAMA-41 `revenueRecognition` (D1103): the only keys sent for this scope. The request's input as
@@ -57,7 +59,8 @@ export async function readRevenueRecognitionContext(
 
 /**
  * What the model is told about this scope; ai-interpret.ts adds the shared rules. Every claim is
- * tied to a field (S57 rule 7): the discount and the premium to the sign of `discount`, an
+ * tied to a field (S57 rule 7): the discount and the premium to `revenueRecognitionClaims`, listed
+ * by `revenueRecognitionClaimsInstruction` (D1145), an
  * obligation fully recognised to its own two amounts, the contract balance to `gapSide` and
  * always together with `assumption`.
  */
@@ -67,9 +70,8 @@ export const revenueRecognitionInstructions = [
   "proportion to their stand-alone selling prices (`ssp`) by largest remainder, so the",
   "`allocated` amounts sum to it. A `point` obligation recognises all of `allocated` when",
   "`satisfied` and nothing otherwise; an `over` obligation recognises `allocated` × `progressBp`",
-  "/ 10000, rounded once. Say a discount is shared in proportion to the stand-alone prices only",
-  "when `discount` is above 0, and that the transaction price exceeds their total only when it",
-  "is below 0. Say an obligation's revenue is fully recognised only when its `recognised` equals",
+  "/ 10000, rounded once. Speak of a discount or of the price exceeding the stand-alone total",
+  "only as listed at the end of this instruction. Say an obligation's revenue is fully recognised only when its `recognised` equals",
   "its `allocated` and is above 0. Quote progress as progress; never restate it as the share of",
   "revenue recognised. Never say the price is allocated evenly. `gap` is only `received` less",
   "`recognisedTotal`. Only under `assumption` (no consideration due but unpaid at the period end)",
@@ -81,6 +83,18 @@ export const revenueRecognitionInstructions = [
   "consideration and do not discuss posting. Amounts are decimal strings.",
 ].join(" ");
 
+const pricingClaims = {
+  discount:
+    "The stand-alone total exceeds the price by `discount`: say this discount is shared in proportion to the stand-alone prices.",
+  premium:
+    "The transaction price exceeds the stand-alone total: say the excess is shared in proportion to the stand-alone prices.",
+  none: "The price equals the stand-alone total: mention neither a discount nor an excess.",
+} as const;
+
+/** The pricing claim this result allows, from `revenueRecognitionClaims(...).pricing` alone. */
+export const revenueRecognitionClaimsInstruction = (claims: RevenueRecognitionClaims): string =>
+  `Claims allowed for this result: ${pricingClaims[claims.pricing]}`;
+
 /** FAMA-41 (D1103): the registry entry; one row; there is no refusal, only field problems. */
 export const revenueRecognitionScope = {
   accepts: acceptsRevenueRecognition,
@@ -88,4 +102,8 @@ export const revenueRecognitionScope = {
   rows: () => 1,
   maxRows: 1,
   refusal: () => undefined,
+  claims: (context: AiInterpretContext) =>
+    context.scope === "revenueRecognition"
+      ? revenueRecognitionClaimsInstruction(revenueRecognitionClaims(context.result))
+      : "",
 };

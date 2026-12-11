@@ -32,6 +32,17 @@ describe("demoProfitAppropriation", () => {
     expect(en.text).toContain("first makes good 20000.00");
   });
 
+  it("says a loss is made good first only when one is (AUDIT-03)", () => {
+    const noRecovery = ["profitForward", "lossYear", "overRates", "roundingPerStep"] as const;
+    for (const name of noRecovery) {
+      const { zh, en } = answer(fa10Contrasts[name].inputs);
+      expect(zh.text, name).not.toContain("先弥补以前年度亏损");
+      expect(en.text, name).not.toContain("first makes good");
+      expect(zh.text, name).toContain("提取基数为");
+      expect(en.text, name).toContain("The appropriation base is");
+    }
+  });
+
   it("names the cap and quotes 5000.00 when the statutory reserve is capped", () => {
     const { zh, en } = answer(fa10Contrasts.capped.inputs);
     expect(zh.text).toContain("已达累计上限，本年只能再提取 5000.00 元");

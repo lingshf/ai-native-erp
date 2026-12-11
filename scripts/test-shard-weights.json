@@ -380,6 +380,7 @@
   "packages/web/test/business-events.test.tsx": 1865,
   "packages/web/test/capital-budgeting.test.tsx": 2351,
   "packages/web/test/cash-flow-report.test.tsx": 277,
+  "packages/web/test/claims-copy.test.tsx": 1500,
   "packages/web/test/close-checklist.test.tsx": 3464,
   "packages/web/test/companies.test.tsx": 1151,
   "packages/web/test/company-empty-param.test.tsx": 7139,

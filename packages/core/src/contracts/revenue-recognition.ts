@@ -121,6 +121,25 @@ export function calculateRevenueRecognition(
   return revenueRecognitionShown(revenueRecognitionBasis(input));
 }
 
+/** Whether the stand-alone total exceeds the price (a discount), falls short (a premium) or equals it. */
+export type RevenuePricing = "discount" | "premium" | "none";
+export interface RevenueRecognitionClaims {
+  readonly pricing: RevenuePricing;
+}
+
+/**
+ * AUDIT-03 (D1145): the pricing claim FA-21 may make, from the sign of `discount` in cents. The
+ * page, the ✦ answer and the scope's claims instruction all read it:
+ * - `pricing` → `revenue.discount` / `revenue.premium` (nothing for `none`), the ✦ allocation
+ *   sentence's discount or premium clause, and the instruction on which of the two to say.
+ */
+export function revenueRecognitionClaims(
+  result: Pick<RevenueRecognitionFigures, "discount">,
+): RevenueRecognitionClaims {
+  const discount = hundredths(result.discount);
+  return { pricing: discount > 0n ? "discount" : discount < 0n ? "premium" : "none" };
+}
+
 export {
   allocateByLargestRemainder,
   type RevenueGapSide,

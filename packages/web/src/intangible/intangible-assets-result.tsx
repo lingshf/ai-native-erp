@@ -1,7 +1,8 @@
-import type {
-  IntangibleAssetFigures,
-  IntangibleImpairmentFigures,
-  IntangibleYearFigures,
+import {
+  type IntangibleAssetFigures,
+  type IntangibleImpairmentFigures,
+  type IntangibleYearFigures,
+  intangibleAssetClaims,
 } from "@erp/core/contracts/intangible-asset";
 import type { Language } from "../ui/labels.ts";
 import { decimalText } from "../management/page-text.ts";
@@ -46,9 +47,10 @@ function SpendingTable({ result, language, t }: Shown) {
 /** The test's outcome: a loss and what follows it, or no loss and no write-up. */
 function ImpairmentSentence({
   test,
+  impaired,
   language,
   t,
-}: Omit<Shown, "result"> & { test: IntangibleImpairmentFigures }) {
+}: Omit<Shown, "result"> & { test: IntangibleImpairmentFigures; impaired: boolean }) {
   const amount = (value: string) => decimalText(value, language);
   const params = {
     year: test.year,
@@ -57,7 +59,7 @@ function ImpairmentSentence({
     recoverable: amount(test.recoverable),
     loss: amount(test.loss),
   };
-  if (isZero(test.loss)) return <p>{t("intangible.noLoss", params)}</p>;
+  if (!impaired) return <p>{t("intangible.noLoss", params)}</p>;
   const after = isZero(test.recoverable) ? "intangible.writtenOff" : "intangible.reamortise";
   return (
     <p>
@@ -132,7 +134,7 @@ function ScheduleTable({ result, language, t }: Shown) {
 /** FAMA-43 (D1129): where the spending goes, then the asset's amortisation and impairment. */
 export function IntangibleAssetsResult(props: Shown) {
   const { result, language, t } = props;
-  const formed = !isZero(result.capitalised);
+  const { assetRecognised: formed, impaired } = intangibleAssetClaims(result);
   return (
     <div className="intangible-results-body">
       <SpendingTable {...props} />
@@ -148,7 +150,12 @@ export function IntangibleAssetsResult(props: Shown) {
         <p>{t("intangible.noAsset")}</p>
       )}
       {result.impairment && (
-        <ImpairmentSentence test={result.impairment} language={language} t={t} />
+        <ImpairmentSentence
+          test={result.impairment}
+          impaired={impaired}
+          language={language}
+          t={t}
+        />
       )}
       {formed && <ScheduleTable {...props} />}
     </div>

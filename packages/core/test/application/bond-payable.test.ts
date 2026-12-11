@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
   type BondPayableInputs,
+  bondPayableClaims,
   bondPayableContextResult,
   calculateBondPayable,
 } from "@erp/core/contracts/bond-payable";
@@ -16,6 +17,7 @@ import {
   fa19Refusals,
   fa19Smallest,
 } from "@erp/core/textbook";
+import { bondPayableClaimsInstruction } from "../../src/application/ai-interpret-scopes/bond-payable.ts";
 import { expectInvariants, finOneSchedule, ok } from "./bond-payable-support.ts";
 
 describe("FA-19 convertible bond (issuer)", () => {
@@ -178,5 +180,53 @@ describe("FA-19 invariants", () => {
       checked += 1;
     }
     expect([...reasons].sort()).toEqual(["equity_not_positive", "share_capital_exceeds"]);
+  });
+});
+
+describe("FA-19 claims (AUDIT-03, D1145)", () => {
+  const refused = (inputs: BondPayableInputs) => {
+    const result = calculateBondPayable(inputs);
+    if (result.status !== "invalid") throw new Error(JSON.stringify(result));
+    return result;
+  };
+  const instructionFor = (inputs: BondPayableInputs) =>
+    bondPayableClaimsInstruction(bondPayableContextResult(ok(inputs)));
+
+  it("puts each interest adjustment on the side of its sign, or on none at 0", () => {
+    const sides = (inputs: BondPayableInputs) => {
+      const { interestAdjustment, interestAdjustmentAtConversion } = bondPayableClaims(ok(inputs));
+      return [interestAdjustment, interestAdjustmentAtConversion];
+    };
+    expect(sides(fa19.inputs)).toEqual(["debit", "debit"]);
+    expect(sides(fa19Contrasts.premium.inputs)).toEqual(["credit", "credit"]);
+    expect(sides(fa19Contrasts.couponAtMarket.inputs)).toEqual(["none", "none"]);
+    expect(sides(fa19Contrasts.atMaturity.inputs)).toEqual(["debit", "none"]);
+  });
+
+  it("reads the equity component's sign on a split and on a refusal", () => {
+    expect(bondPayableClaims(ok(fa19.inputs)).equity).toBe("positive");
+    expect(bondPayableClaims(refused(fa19Refusals.noEquity.inputs)).equity).toBe("zero");
+    expect(bondPayableClaims(refused(fa19Refusals.splitFails.inputs)).equity).toBe("negative");
+  });
+
+  it("states each side in the instruction, carried out on the other side at conversion", () => {
+    expect(instructionFor(fa19.inputs)).toContain(
+      "The initial `interestAdjustment` is a debit. At conversion the remaining `interestAdjustmentAtConversion` is credited out.",
+    );
+    expect(instructionFor(fa19Contrasts.premium.inputs)).toContain(
+      "is a credit: the liability is above the face. At conversion the remaining `interestAdjustmentAtConversion` is debited out.",
+    );
+    expect(instructionFor(fa19Contrasts.couponAtMarket.inputs)).toContain(
+      "There is no initial interest adjustment: the liability equals the face. By conversion the interest adjustment is fully amortised.",
+    );
+  });
+
+  it("calls only a zero equity component an ordinary bond, and adds nothing for share capital", () => {
+    const refusal = (inputs: BondPayableInputs) => bondPayableClaimsInstruction(refused(inputs));
+    expect(refusal(fa19Refusals.noEquity.inputs)).toContain("like an ordinary bond");
+    const splitFails = refusal(fa19Refusals.splitFails.inputs);
+    expect(splitFails).toContain("the split fails");
+    expect(splitFails).toContain("without calling it an ordinary bond");
+    expect(refusal(fa19Refusals.shareCapitalExceeds.inputs)).toBe("");
   });
 });

@@ -1,5 +1,7 @@
 import {
   calculateEquityMethod,
+  type EquityMethodClaims,
+  equityMethodClaims,
   type EquityMethodInputs,
   type EquityMethodResult,
 } from "@erp/core/contracts/equity-method";
@@ -55,8 +57,10 @@ export function equityMethodRefusal(context: AiInterpretContext) {
 }
 
 /**
- * What the model is told about this scope; ai-interpret.ts adds the shared rules. It states only
- * what the calculation shows (D1042): no advice on significant influence beyond these figures.
+ * What the model is told about this scope whatever the numbers; ai-interpret.ts adds the shared
+ * rules, and `equityMethodClaimsInstruction` whether a loss is left unrecognised (D1145). It
+ * states only what the calculation shows (D1042): no advice on significant influence beyond
+ * these figures.
  */
 export const equityMethodInstructions = [
   "Interpret the long-term equity investment under the equity method in `context.result` for a",
@@ -65,12 +69,20 @@ export const equityMethodInstructions = [
   "an `implicitGoodwill` stays inside the cost and is not adjusted. Explain the carrying amount",
   "from `initialCarrying` through `ociShare`, `dividendShare` (a dividend reduces the carrying",
   "amount, it is not income) and `recognizedIncome` to `endingCarrying`, and its three",
-  "`components`. A loss is recognised only down to zero; quote `unrecognizedLoss` as a",
-  "memorandum amount when it is not zero. Quote `profitImpact` and contrast it with",
+  "`components`. A loss is recognised only down to zero; speak of an unrecognised loss only as",
+  "listed at the end of this instruction. Quote `profitImpact` and contrast it with",
   "`costMethod`. Each share is rounded to the cent by the ownership on its own, and the ending",
   "carrying amount adds the rounded cents, so never multiply or subtract shown values. Draw no",
   "conclusion the figures do not show. Amounts are decimal strings.",
 ].join(" ");
+
+/** The loss claim this result allows, from `equityMethodClaims(...).lossUnrecognized` alone. */
+export const equityMethodClaimsInstruction = (claims: EquityMethodClaims): string =>
+  `Claims allowed for this result: ${
+    claims.lossUnrecognized
+      ? "The loss beyond a zero carrying amount, `unrecognizedLoss`, is not recognised; quote it as a memorandum amount."
+      : "No loss is left unrecognised; do not mention a memorandum amount."
+  }`;
 
 /** FAMA-30 (D1042): the registry entry; one row; the whole-set rule is refused. */
 export const equityMethodScope = {
@@ -79,4 +91,8 @@ export const equityMethodScope = {
   rows: () => 1,
   maxRows: 1,
   refusal: equityMethodRefusal,
+  claims: (context: AiInterpretContext) =>
+    context.scope === "equityMethod" && context.result.status === "ok"
+      ? equityMethodClaimsInstruction(equityMethodClaims(context.result))
+      : "",
 };

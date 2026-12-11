@@ -43,13 +43,17 @@ const body = (input: object = fa22.inputs, scope: object = {}) => ({
 });
 const withInput = (change: object) => body({ ...fa22.inputs, ...change });
 const test = (year: string, recoverable = "800000.00") => ({ year, recoverable });
+/** The claims the sample allows (D1145): an asset formed and impaired. */
+const sampleClaims =
+  "Claims allowed for this result: An intangible asset of `capitalised` is formed. It is impaired by `impairment.loss`.";
+
 /** A page result as the context carries it: without the UI's `status` discriminant. */
 const outbound = ({ status: _ok, ...figures }: typeof fa22.expected) => figures;
 
 const expected = (prompt: string): AiCall => ({
   mode: "interpret",
   prompt,
-  instruction: interpretInstruction(true, "intangibleAsset"),
+  instruction: `${interpretInstruction(true, "intangibleAsset")} ${sampleClaims}`,
   context: {
     scope: "intangibleAsset",
     teaching: true,

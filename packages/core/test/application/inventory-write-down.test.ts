@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateInventoryWriteDown,
   type InventoryWriteDownItem,
+  inventoryWriteDownClaims,
   inventoryWriteDownJournal,
 } from "@erp/core/contracts/inventory-write-down";
 import {
@@ -111,5 +112,28 @@ describe("FA-9 item counts and edges", () => {
         { row: 2, field: "existingAllowance", code: "invalid_decimal" },
       ],
     });
+  });
+});
+
+describe("FA-9 claims (AUDIT-03, D1145 ②)", () => {
+  const claimsOf = (inputs: { readonly items: readonly InventoryWriteDownItem[] }) => {
+    const result = calculateInventoryWriteDown(inputs);
+    if (result.status === "invalid") throw new Error("the inputs are valid");
+    return inventoryWriteDownClaims(result);
+  };
+
+  it("says nothing is adjusted only when no item is", () => {
+    expect(claimsOf(fa9Contrasts.noAdjustment.inputs).noItemAdjusted).toBe(true);
+    expect(claimsOf(fa9.inputs).noItemAdjusted).toBe(false);
+  });
+
+  it("calls a zero net total an offset when an item is still adjusted", () => {
+    // 甲 provides 10,000.00 and 乙 reverses 10,000.00: the totals are not adjusted.
+    expect(claimsOf(fa9Contrasts.netOffset.inputs)).toEqual({
+      noItemAdjusted: false,
+      netOffset: true,
+    });
+    expect(claimsOf(fa9Contrasts.noAdjustment.inputs).netOffset).toBe(false);
+    expect(claimsOf(fa9.inputs).netOffset).toBe(false);
   });
 });

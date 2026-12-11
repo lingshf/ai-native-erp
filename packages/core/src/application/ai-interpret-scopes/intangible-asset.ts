@@ -1,10 +1,12 @@
 import {
   calculateIntangibleAsset,
+  type IntangibleAssetClaims,
   type IntangibleAssetFigures,
   type IntangibleAssetInput,
+  intangibleAssetClaims,
 } from "@erp/core/contracts/intangible-asset";
 import { intangibleAssetInputSchema } from "@erp/core/contracts/intangible-asset-schema";
-import type { AiInterpretRequest } from "./index.ts";
+import type { AiInterpretContext, AiInterpretRequest } from "./index.ts";
 
 /**
  * FAMA-43 `intangibleAsset` (D1129 ④): the only keys sent for this scope. The request's input
@@ -57,13 +59,14 @@ export async function readIntangibleAssetContext(
 
 /**
  * What the model is told about this scope; ai-interpret.ts adds the shared rules. Every claim is
- * tied to a field (S59 rule 19, D1129 ⑤): an asset to `capitalised`, an impairment to
- * `impairment.loss`, a lower amortisation to that loss and `recoverable`.
+ * tied to a field (S59 rule 19, D1129 ⑤): an asset and an impairment to `intangibleAssetClaims`,
+ * listed by `intangibleAssetClaimsInstruction` (D1145), a lower amortisation to the loss and
+ * `recoverable`.
  */
 export const intangibleAssetInstructions = [
   "Interpret FA-22's research and development spending and intangible asset in `context.result`",
   "for a financial accountant, in plain text only. First say whether an intangible asset is",
-  "formed (`capitalised` above 0) and whether it is impaired (`impairment.loss` above 0); speak",
+  "formed and whether it is impaired, only as listed at the end of this instruction; speak",
   "of their effects only when they hold. Research spending and development spending that does",
   "not meet the conditions are expensed (`expensed`); research spending is never capitalised.",
   "The capitalised amount is amortised straight-line from the month it is ready for use",
@@ -81,6 +84,14 @@ export const intangibleAssetInstructions = [
   "intangible asset is never revalued upward. Do not discuss posting. Amounts are decimal strings.",
 ].join(" ");
 
+/** The asset and impairment claims this result allows, from `intangibleAssetClaims` alone. */
+export const intangibleAssetClaimsInstruction = (claims: IntangibleAssetClaims): string =>
+  `Claims allowed for this result: ${
+    claims.assetRecognised
+      ? "An intangible asset of `capitalised` is formed."
+      : "No intangible asset is formed."
+  } ${claims.impaired ? "It is impaired by `impairment.loss`." : "It is not impaired."}`;
+
 /** FAMA-43 (D1129): the registry entry; one row; there is no refusal, only field problems. */
 export const intangibleAssetScope = {
   accepts: acceptsIntangibleAsset,
@@ -88,4 +99,8 @@ export const intangibleAssetScope = {
   rows: () => 1,
   maxRows: 1,
   refusal: () => undefined,
+  claims: (context: AiInterpretContext) =>
+    context.scope === "intangibleAsset"
+      ? intangibleAssetClaimsInstruction(intangibleAssetClaims(context.result))
+      : "",
 };

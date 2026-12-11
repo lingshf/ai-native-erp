@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import {
   calculateProfitAppropriation,
   type ProfitAppropriationInputs,
+  profitAppropriationClaims,
 } from "@erp/core/contracts/profit-appropriation";
+import { profitAppropriationClaimsInstruction } from "../../src/application/ai-interpret-scopes/profit-appropriation.ts";
 import { fa10Contrasts, fa10ProfitAppropriation as fa10 } from "@erp/core/textbook";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
@@ -125,5 +127,35 @@ describe("FA-10 properties over seeded inputs", () => {
       expect(both.statutoryReserve).toBe(alone.statutoryReserve);
       expect(cents(both.statutoryReserve)).toBeLessThanOrEqual(cents(both.statutoryRoom));
     }
+  });
+});
+
+describe("FA-10 claims (AUDIT-03, D1145 ③)", () => {
+  const claimsOf = (inputs: ProfitAppropriationInputs) =>
+    profitAppropriationClaims(figuresOf(inputs));
+
+  it("has recovered a loss only when the amount made good is not 0", () => {
+    expect(claimsOf(fa10.inputs).lossRecovered).toBe(true);
+    expect(claimsOf(fa10Contrasts.profitForward.inputs).lossRecovered).toBe(false);
+  });
+
+  it("has a loss not yet made good only when the amount for investors is negative", () => {
+    expect(claimsOf(fa10Contrasts.lossForward.inputs).unrecoveredLoss).toBe(true);
+    expect(claimsOf(fa10.inputs).unrecoveredLoss).toBe(false);
+  });
+
+  it("asks to say the loss made good first only when one is", () => {
+    const recovered = profitAppropriationClaimsInstruction(claimsOf(fa10.inputs));
+    expect(recovered).toContain("First say that `lossRecovered` makes good a loss brought forward");
+    const none = profitAppropriationClaimsInstruction(claimsOf(fa10Contrasts.profitForward.inputs));
+    expect(none).toContain("do not say one is; start from the `appropriationBase`");
+    expect(none).not.toContain("makes good a loss brought forward");
+  });
+
+  it("names the negative amount for investors a loss not yet made good only when it is", () => {
+    const phrase = "a loss not yet made good";
+    const lossForward = claimsOf(fa10Contrasts.lossForward.inputs);
+    expect(profitAppropriationClaimsInstruction(lossForward)).toContain(phrase);
+    expect(profitAppropriationClaimsInstruction(claimsOf(fa10.inputs))).not.toContain(phrase);
   });
 });

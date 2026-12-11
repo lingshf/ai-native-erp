@@ -1,6 +1,8 @@
-import type {
-  ProfitAppropriationEntry,
-  ProfitAppropriationFigures,
+import {
+  type ProfitAppropriationClaims,
+  type ProfitAppropriationEntry,
+  type ProfitAppropriationFigures,
+  profitAppropriationClaims,
 } from "@erp/core/contracts/profit-appropriation";
 import { decimalText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
@@ -22,9 +24,13 @@ const steps = [
 type Step = (typeof steps)[number];
 
 /** The notes a step carries; each is an icon and words, never colour alone. */
-function stepFlags({ result, language, t }: Shown, step: Step): string[] {
+function stepFlags(
+  { result, language, t }: Shown,
+  claims: ProfitAppropriationClaims,
+  step: Step,
+): string[] {
   const flags: Record<Step, [boolean, () => string][]> = {
-    lossRecovered: [[result.lossRecovered !== "0.00", () => t("appropriation.flag.lossRecovered")]],
+    lossRecovered: [[claims.lossRecovered, () => t("appropriation.flag.lossRecovered")]],
     appropriationBase: [],
     statutoryReserve: [
       [
@@ -34,9 +40,7 @@ function stepFlags({ result, language, t }: Shown, step: Step): string[] {
     ],
     discretionaryReserve: [[result.discretionaryLimited, () => t("appropriation.flag.limited")]],
     distributable: [],
-    availableToInvestors: [
-      [result.availableToInvestors.startsWith("-"), () => t("appropriation.flag.unrecovered")],
-    ],
+    availableToInvestors: [[claims.unrecoveredLoss, () => t("appropriation.flag.unrecovered")]],
     dividends: [],
     endingRetained: [],
   };
@@ -46,6 +50,7 @@ function stepFlags({ result, language, t }: Shown, step: Step): string[] {
 /** The steps table: item and basis, then the amount with any note below it. */
 function StepsTable(shown: Shown) {
   const { result, language, t } = shown;
+  const claims = profitAppropriationClaims(result);
   return (
     <div className="card grid-wrap scroll-hint appropriation-steps">
       <table className="grid appropriation-table">
@@ -69,7 +74,7 @@ function StepsTable(shown: Shown) {
               </th>
               <td className="num">
                 <span>{decimalText(result[step], language)}</span>
-                {stepFlags(shown, step).map((flag) => (
+                {stepFlags(shown, claims, step).map((flag) => (
                   <span key={flag} className="appropriation-flag">
                     <span aria-hidden="true">⚑ </span>
                     {flag}
