@@ -56,10 +56,13 @@ export const makeOrBuyInstructions = [
   "text only. State the `decision` and quote the `difference` (buy cost less the relevant cost of",
   "making), the relevant cost of making with its parts (`variableCost`, `avoidableFixedCost`,",
   "`opportunityCost`, the income the idle capacity earns only when the part is bought) and the",
-  "`maximumPurchasePrice` (rounded to two places, so approximate). `fullCost.allocatedFixedCost`",
-  "is incurred either way and is irrelevant; `fullCost.unitCost` includes it, so never compare it",
-  "with the purchase price. Draw no conclusion the figures do not show, such as quality, supply",
-  "or strategy. Amounts are decimal strings.",
+  "`maximumPurchasePrice` (rounded to two places, so approximate). `fullCost.unitCost` includes",
+  "`fullCost.allocatedFixedCost`, which is incurred either way and is irrelevant, and leaves out",
+  "`make.opportunityCost`. The purchase price is an exact input, but `fullCost.unitCost` and",
+  "`maximumPurchasePrice` are computed and rounded for display: decide only from `difference`,",
+  "the exact total, and never by comparing unit amounts, even when two shown unit amounts are",
+  "equal. Draw no conclusion the figures do not show, such as quality, supply or strategy.",
+  "Amounts are decimal strings.",
 ].join(" ");
 
 /** FAMA-21 (D959): the registry entry; eight fixed fields, no rows, nothing to refuse. */

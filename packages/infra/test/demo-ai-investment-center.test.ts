@@ -4,6 +4,10 @@ import { ma13Contrasts, ma13InvestmentCenter as ma13 } from "@erp/core/textbook"
 import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 import { demoInvestmentCenter } from "../src/demo-ai-investment-center.ts";
+import {
+  investmentCenterBreaksEven,
+  investmentCenterRoundsToZero,
+} from "../../core/test/support/audit-08-inputs.ts";
 
 // FAMA-26 (D1007) AC 5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof ma13.inputs) =>
@@ -63,5 +67,27 @@ describe("demoInvestmentCenter", () => {
     const { zh } = answer(ma13Contrasts.projectIncomplete.inputs);
     expect(zh.text).toMatch(/^演示解读/u);
     expect(zh.text).not.toContain("20.00");
+  });
+});
+
+// AUDIT-08 (D1158 ⑥): the forward conflict by the project's exact residual income, only that sentence.
+describe("demoInvestmentCenter forward conflict (AUDIT-08)", () => {
+  const incongruence = { zh: "这就是目标不一致", en: "turn it down: goal incongruence" };
+
+  it("says rejecting a project that breaks even exactly is no goal incongruence", () => {
+    const { zh, en } = answer(investmentCenterBreaksEven);
+    expect(zh.text).toContain("剩余收益为 0，接受它不改变剩余收益");
+    expect(zh.text).toContain("不是目标不一致");
+    expect(en.text).toContain("so it is not goal incongruence");
+    expect(zh.text).not.toContain(incongruence.zh);
+    expect(en.text).not.toContain(incongruence.en);
+  });
+
+  it("keeps goal incongruence for a real gain, even one that shows 0.00", () => {
+    for (const inputs of [ma13.inputs, investmentCenterRoundsToZero]) {
+      const { zh, en } = answer(inputs);
+      expect(zh.text).toContain(incongruence.zh);
+      expect(en.text).toContain(incongruence.en);
+    }
   });
 });

@@ -4,6 +4,7 @@ import { ma12Contrasts, ma12ProductMix as ma12 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 import { demoProductMix } from "../src/demo-ai-product-mix.ts";
+import { productMixExactCapacity } from "../../core/test/support/audit-08-inputs.ts";
 
 // FAMA-24 (D993) AC 5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof ma12.inputs) =>
@@ -102,5 +103,25 @@ describe("demoProductMix", () => {
     const { zh, en } = answer(inputs);
     expect(zh.text.includes("整数产量下按资源排序不一定最优")).toBe(said);
     expect(en.text.includes("the ranking is not always optimal")).toBe(said);
+  });
+});
+
+// AUDIT-08 (D1158 ⑤): with every demand met the resource limits nothing, only that sentence.
+describe("demoProductMix with every demand met (AUDIT-08)", () => {
+  const limitsNothing = { zh: "产能没有限制产量，排序不改变产量", en: "capacity limits nothing" };
+
+  it("says the ranking changes no quantity, idle hours or none", () => {
+    for (const inputs of [ma12Contrasts.allDemandMet.inputs, productMixExactCapacity]) {
+      const { zh, en } = answer(inputs);
+      expect(zh.text).toContain(limitsNothing.zh);
+      expect(en.text).toContain(limitsNothing.en);
+      expect(zh.text).not.toContain("从高到低排序生产");
+    }
+  });
+
+  it("keeps ranking from high to low while the resource limits the plan", () => {
+    const { zh, en } = answer(ma12.inputs);
+    expect(zh.text).toContain("从高到低排序生产");
+    expect(en.text).not.toContain(limitsNothing.en);
   });
 });

@@ -167,3 +167,26 @@ export function calculateKeepOrDrop(inputs: KeepOrDropInputs): KeepOrDropResult 
   const issues = keepOrDropIssues(inputs);
   return issues.length ? { status: "invalid", issues } : keepOrDropFigures(inputs);
 }
+
+/**
+ * AUDIT-08 (D1158 ④): the one place MA-11's conditional claims are decided. Amounts are whole
+ * cents, so the shown figures are exact here.
+ * - `operatingLoss` → ✦ demo keep branch "a book loss does not by itself mean the product should
+ *   be dropped" (else that sentence is left out).
+ * - `hasAllocatedCost` → ✦ demo "the allocated cost is still incurred after dropping" (else "the
+ *   operating profit equals the segment margin"); the outbound text states both cases by
+ *   `allocatedFixedCost` and does not read this.
+ */
+export interface KeepOrDropClaims {
+  /** The product's operating profit at full cost is below zero. */
+  readonly operatingLoss: boolean;
+  /** Some common fixed cost is allocated to the product. */
+  readonly hasAllocatedCost: boolean;
+}
+
+export function keepOrDropClaims({ product }: KeepOrDropFigures): KeepOrDropClaims {
+  return {
+    operatingLoss: centsOf(product.operatingProfit) < 0n,
+    hasAllocatedCost: centsOf(product.allocatedFixedCost) > 0n,
+  };
+}

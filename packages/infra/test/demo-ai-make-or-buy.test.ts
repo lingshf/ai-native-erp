@@ -4,6 +4,7 @@ import { ma10Contrasts, ma10MakeOrBuy as ma10 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoMakeOrBuy } from "../src/demo-ai-make-or-buy.ts";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
+import { makeOrBuyGaps } from "../../core/test/support/audit-08-inputs.ts";
 
 // FAMA-21 (D959) AC 5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof ma10.inputs) =>
@@ -65,5 +66,27 @@ describe("demoMakeOrBuy", () => {
     const { zh } = answer({ ...ma10.inputs, requiredUnits: "0" });
     expect(zh.text).toMatch(/^演示解读/u);
     expect(zh.text).not.toContain("79.86");
+  });
+});
+
+// AUDIT-08 (D1158 ④): the teaching principle by what the full unit cost adds, only that sentence.
+describe("demoMakeOrBuy full cost (AUDIT-08)", () => {
+  it("keeps the allocated-cost sentence while a cost is allocated", () => {
+    const { zh, en } = answer(makeOrBuyGaps.allocated);
+    expect(zh.principles).toContain("包含它，不能直接与外购单价比较");
+    expect(en.principles).toContain("the full unit cost of 79.86 includes it");
+  });
+
+  it("names the opportunity cost the unit cost leaves out when nothing is allocated", () => {
+    const { zh, en } = answer(makeOrBuyGaps.opportunityOnly);
+    expect(zh.principles).toContain("完全单位成本 77.14 元不含闲置产能的机会成本 30000.00 元");
+    expect(en.principles).toContain("leaves out the idle capacity's opportunity cost of 30000.00");
+  });
+
+  it("decides by the total difference of 40.00 when the unit amounts both show 77.14", () => {
+    const { zh, en } = answer(makeOrBuyGaps.none);
+    expect(zh.principles).toContain("决定仍按总额差额 40.00 元，不用单价比较");
+    expect(en.principles).toContain("follows the total difference of 40.00");
+    for (const { principles } of [zh, en]) expect(principles).not.toMatch(/包含它|includes it/u);
   });
 });

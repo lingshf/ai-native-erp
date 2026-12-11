@@ -12,7 +12,10 @@ const listSeparator: Record<DemoLanguage, string> = { zh: "、", en: ", " };
 
 const noneRanked = ({ products }: Figures) => products.every((product) => product.rank === null);
 
-/** The plan in rank order, or that no product has a positive unit contribution. */
+/**
+ * The plan in rank order, or that no product has a positive unit contribution. With every ranked
+ * product's demand met (`nextContributionPerHour` null), the resource limits nothing (D1158 ⑤).
+ */
 function rankingClause(language: DemoLanguage, figures: Figures) {
   if (noneRanked(figures))
     return language === "zh"
@@ -23,6 +26,10 @@ function rankingClause(language: DemoLanguage, figures: Figures) {
     .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
     .map(({ label, quantity }) => `${label} ${quantity}`);
   const plan = demoFitted(ranked, planRoom[language], listSeparator[language], language);
+  if (figures.totals.nextContributionPerHour === null)
+    return language === "zh"
+      ? `正边际贡献的产品都按需求全部生产，产能没有限制产量，排序不改变产量：${plan}`
+      : `Every product with a positive contribution is made to its full demand, so capacity limits nothing and the ranking changes no quantity: ${plan}`;
   return language === "zh"
     ? `按单位约束资源边际贡献（而非单位边际贡献）从高到低排序生产：${plan}`
     : `Ranked by contribution per hour, not by unit contribution: ${plan}`;

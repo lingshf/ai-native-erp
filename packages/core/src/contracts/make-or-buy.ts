@@ -84,5 +84,11 @@ export function calculateMakeOrBuy(inputs: MakeOrBuyInputs): MakeOrBuyResult {
   return issues.length ? { status: "invalid", issues } : makeOrBuyFigures(inputs);
 }
 
-export type { MakeOrBuyDecision, MakeOrBuyFigures } from "./make-or-buy-shown.ts";
+export type {
+  MakeOrBuyClaims,
+  MakeOrBuyDecision,
+  MakeOrBuyFigures,
+  MakeOrBuyFullCostGap,
+} from "./make-or-buy-shown.ts";
+export { makeOrBuyClaims } from "./make-or-buy-shown.ts";
 export { makeOrBuyExact, type MakeOrBuyExact } from "./make-or-buy-shown.ts";

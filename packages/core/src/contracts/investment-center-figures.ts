@@ -165,3 +165,20 @@ export function investmentCenterFigures(inputs: InvestmentCenterInputs): Investm
     decision: decide(exact),
   };
 }
+
+/**
+ * AUDIT-08 (D1158 ⑥): the one place MA-13's break-even claim is decided, on the exact layer —
+ * never on the shown `residualIncome`, which rounds a fraction of a cent to 0.00.
+ * - `projectBreaksEven` (a project whose exact residual income is 0) → page title
+ *   `center.measuresDisagree` (else `center.conflict`) and sentence `conflictEven` (else
+ *   `conflictGain`); ✦ demo forward conflict "not goal incongruence" (else "goal incongruence").
+ * The outbound text does not read it. The inputs must already have passed `investmentCenterIssues`.
+ */
+export interface InvestmentCenterClaims {
+  readonly projectBreaksEven: boolean;
+}
+
+export function investmentCenterClaims(inputs: InvestmentCenterInputs): InvestmentCenterClaims {
+  const { project } = exactInvestmentCenter(inputs);
+  return { projectBreaksEven: project !== null && project.residualIncome.n === 0n };
+}

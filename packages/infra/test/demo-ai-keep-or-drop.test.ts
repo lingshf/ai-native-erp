@@ -4,6 +4,10 @@ import { ma11Contrasts, ma11KeepOrDrop as ma11 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoKeepOrDrop } from "../src/demo-ai-keep-or-drop.ts";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
+import {
+  keepOrDropBreakEven,
+  keepOrDropNoAllocation,
+} from "../../core/test/support/audit-08-inputs.ts";
 
 // FAMA-23 (D980) AC 5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof ma11.inputs) =>
@@ -57,5 +61,29 @@ describe("demoKeepOrDrop", () => {
     const { zh } = answer({ ...ma11.inputs, revenue: "-1" });
     expect(zh.text).toMatch(/^演示解读/u);
     expect(zh.text).not.toContain("50562.50");
+  });
+});
+
+// AUDIT-08 (D1158 ④): the book-loss and allocated-cost sentences, only those sentences.
+describe("demoKeepOrDrop claims (AUDIT-08)", () => {
+  const bookLoss = /账面亏损不等于应停产|A book loss/u;
+
+  it("says a book loss is no reason to drop only when the operating profit is below 0", () => {
+    expect(answer(ma11.inputs).zh.text).toMatch(bookLoss);
+    expect(answer(ma11.inputs).en.text).toMatch(bookLoss);
+    for (const inputs of [keepOrDropNoAllocation, keepOrDropBreakEven])
+      for (const { text } of Object.values(answer(inputs))) expect(text).not.toMatch(bookLoss);
+  });
+
+  it("says the operating profit is the segment margin when nothing is allocated", () => {
+    const { zh, en } = answer(keepOrDropNoAllocation);
+    expect(zh.principles).toContain("营业利润等于专属利润 50562.50 元");
+    expect(en.principles).toContain("the operating profit equals the segment margin of 50562.50");
+    for (const { principles } of [zh, en])
+      expect(principles).not.toMatch(/停产后仍发生|moves to the other products/u);
+  });
+
+  it("keeps the allocated-cost sentence while a cost is allocated", () => {
+    expect(answer(ma11.inputs).zh.principles).toContain("停产后仍发生");
   });
 });

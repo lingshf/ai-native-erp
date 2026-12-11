@@ -68,6 +68,7 @@ export const investmentCenterEn = {
   "center.byResidualIncomeBasisTied":
     " (project residual income rounds to {income}; unrounded, it is slightly below 0)",
   "center.conflict": "Goal incongruence",
+  "center.measuresDisagree": "The measures disagree",
   "center.conflictTied": " Returns that round to the same figure are compared unrounded.",
   "center.conflictGain":
     "The two measures give opposite decisions: the project's return of {project} is above the company's required {required}, so it is good for the company; but it is below this centre's current {now}, so a manager judged by ROI would reject it.",

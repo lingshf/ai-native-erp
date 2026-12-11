@@ -78,8 +78,9 @@ import {
 // sample and contrast as it is, then — when its calculator accepts it — the same sample with
 // every field widened to the longest value the calculator still accepts (`widest`).
 export type AnswerCase = { readonly name: string; readonly context: AiInterpretContext };
-type Sample = readonly [name: string, inputs: unknown];
+export type Sample = readonly [name: string, inputs: unknown];
 type Calculate = (inputs: never) => { readonly status?: string };
+export type Claim = (inputs: never) => unknown;
 
 const contrasts = (id: string, table: Record<string, { readonly inputs: unknown }>): Sample[] =>
   Object.entries(table).map(([name, { inputs }]) => [`${id} ${name}`, inputs]);
@@ -87,12 +88,25 @@ const contrasts = (id: string, table: Record<string, { readonly inputs: unknown 
 const context = (scope: string, inputs: unknown, result: unknown) =>
   ({ scope, teaching: true, language: "zh", inputs, result }) as AiInterpretContext;
 
-function calculatorCases(scope: string, calculate: Calculate, samples: Sample[]): AnswerCase[] {
+/**
+ * With `claim` (AUDIT-08, D1158), the widened sample must keep the sample's claim value, so the
+ * sentence that value selects is measured at its widest rather than lost to another branch.
+ */
+export function calculatorCases(
+  scope: string,
+  calculate: Calculate,
+  samples: Sample[],
+  claim?: Claim,
+): AnswerCase[] {
   const run = calculate as (inputs: unknown) => { readonly status?: string };
-  const accepts = (inputs: unknown) => run(inputs).status !== "invalid";
+  const claimOf = (inputs: unknown) =>
+    JSON.stringify((claim as ((inputs: unknown) => unknown) | undefined)?.(inputs));
   return samples.flatMap(([name, inputs]) => {
     const own = { name, context: context(scope, inputs, run(inputs)) };
-    if (!accepts(inputs)) return [own];
+    const sameClaim = claimOf(inputs);
+    const accepts = (wider: unknown) =>
+      run(wider).status !== "invalid" && claimOf(wider) === sameClaim;
+    if (run(inputs).status === "invalid") return [own];
     const wide = widest(inputs, accepts);
     return [own, { name: `${name} widest`, context: context(scope, wide, run(wide)) }];
   });
@@ -136,7 +150,7 @@ function varianceCases(): AnswerCase[] {
 }
 
 /** Every field at a bound; the sign of the centre's income sets the conflict's direction. */
-const investmentCenterBounds = (projectIncome: string, sign = "") => ({
+export const investmentCenterBounds = (projectIncome: string, sign = "") => ({
   sales: "0.01",
   operatingIncome: `${sign}1000000000000.00`,
   averageAssets: "0.01",

@@ -107,7 +107,7 @@ function Workspace({ company, preferences }: { company: string; preferences: Pre
           <InvestmentCenterResult
             inputs={state.inputs}
             result={state.result}
-            projectGains={state.projectGains}
+            projectBreaksEven={state.projectBreaksEven}
             language={language}
             teaching={teaching}
             t={t}

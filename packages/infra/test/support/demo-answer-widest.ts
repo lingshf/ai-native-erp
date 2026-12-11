@@ -55,6 +55,20 @@ export const productMixWidestNotOptimal = () => ({
   capacity: "3.00",
   fixedCosts: "1000000000000.00",
 });
+/**
+ * AUDIT-08 (D1158 ⑤): six ranked products whose whole demand the capacity covers (210000 of
+ * 1000000 hours), so the ranking changes no quantity, and two not produced.
+ */
+export const productMixWidestAllMet = () => ({
+  products: [
+    ...["0.01", "0.02", "0.03", "0.04", "0.05", "0.06"].map((hours, at) =>
+      mixProduct(at, ["1000000000.00", "0.01", hours, "1000000"]),
+    ),
+    ...mixLosers(6, 2),
+  ],
+  capacity: "1000000.00",
+  fixedCosts: "1000000000000.00",
+});
 /** Eight products whose price equals their variable cost: nothing is ranked or produced. */
 export const productMixWidestNoneRanked = () => ({
   products: Array.from({ length: 8 }, (_item, at) =>

@@ -128,11 +128,14 @@ export function calculateProcessCosting(inputs: ProcessCostingInputs): ProcessCo
 }
 
 export type {
+  ProcessCostingAllocation,
   ProcessCostingAverageUnitCost,
+  ProcessCostingClaims,
   ProcessCostingDifference,
   ProcessCostingFifo,
   ProcessCostingFigures,
   ProcessCostingWeightedAverage,
 } from "./process-costing-shown.ts";
+export { processCostingClaims } from "./process-costing-shown.ts";
 export { processCostingExact, type ProcessCostingExact } from "./process-costing-calc.ts";
 export type { Ratio } from "./process-costing-ratio.ts";

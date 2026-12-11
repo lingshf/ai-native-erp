@@ -62,11 +62,14 @@ export function productMixRefusal(context: AiInterpretContext) {
  * what the calculation shows (D993): no reasons, risks or advice beyond these figures.
  */
 export const productMixInstructions = [
-  "Interpret the product mix under one constrained resource in `context.result` for a management",
-  "accountant, in plain text only. Products are ranked by `contributionPerHour` (contribution per",
-  "hour of the constrained resource), not by `unitContribution`; a product with `negativeMargin`",
-  "is not produced. Quote `totals.contribution`, `totals.profit`, `totals.idleHours` and the",
-  "products' `quantity`. `totals.nextContributionPerHour` is only a continuous approximation (null",
+  "Interpret the product mix under one limited resource in `context.result` for a management",
+  "accountant, in plain text only. Products with a positive margin are ranked by",
+  "`contributionPerHour` (contribution per hour of the resource), not by `unitContribution`; a",
+  "product with `negativeMargin` is not produced. When `totals.nextContributionPerHour` is null",
+  "and some product is ranked, every product with a positive margin has its demand met, so the",
+  "resource does not constrain the plan and the ranking changes no quantity; say so, and do not",
+  "call the resource a constraint. Quote `totals.contribution`, `totals.profit`,",
+  "`totals.idleHours` and the products' `quantity`. `totals.nextContributionPerHour` is only a continuous approximation (null",
   "when every product with a positive margin has its demand met); quote `extraHourContribution`",
   "as what one more hour actually adds. Compare with `byUnitContribution`: its `difference` is",
   "this plan's profit less the contrast's and may be negative, because with whole units the",

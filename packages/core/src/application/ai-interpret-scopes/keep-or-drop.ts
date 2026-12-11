@@ -55,9 +55,10 @@ export const keepOrDropInstructions = [
   "Interpret the keep-or-drop decision in `context.result` for a management accountant, in plain",
   "text only. State the `decision` and quote the `change` (the company's profit change on dropping:",
   "`alternativeIncome` less the product's `segmentMargin`), the `segmentMargin` (contribution",
-  "margin less the avoidable fixed cost) and the product's `operatingProfit`. The",
-  "`allocatedFixedCost` is still incurred after dropping and moves to the other products, so a",
-  "negative `operatingProfit` alone does not mean the product should be dropped. Compare",
+  "margin less the avoidable fixed cost) and the product's `operatingProfit`. When",
+  "`allocatedFixedCost` is above 0, it is still incurred after dropping and moves to the other",
+  "products, so a negative `operatingProfit` alone does not mean the product should be dropped;",
+  "when it is 0, `operatingProfit` equals `segmentMargin`. Compare",
   "`companyProfit.keep` with `companyProfit.drop`. Draw no conclusion the figures do not show, such",
   "as effects on the other products' sales. Amounts are decimal strings.",
 ].join(" ");

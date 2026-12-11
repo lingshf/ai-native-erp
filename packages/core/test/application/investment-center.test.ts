@@ -4,12 +4,17 @@ import { describe, expect, it } from "vitest";
 import {
   calculateInvestmentCenter,
   exactInvestmentCenter,
+  investmentCenterClaims,
   investmentCenterFieldIssue,
   investmentCenterInputSchema,
   type InvestmentCenterField,
   type Ratio,
 } from "@erp/core/contracts/investment-center";
 import { ma13Contrasts, ma13InvestmentCenter as ma13 } from "@erp/core/textbook";
+import {
+  investmentCenterBreaksEven,
+  investmentCenterRoundsToZero,
+} from "../support/audit-08-inputs.ts";
 
 const equal = (a: Ratio, b: Ratio) => a.n * b.d === b.n * a.d;
 const product = (a: Ratio, b: Ratio): Ratio => ({ n: a.n * b.n, d: a.d * b.d });
@@ -173,5 +178,26 @@ describe("MA-13 field rules (D900)", () => {
     expect(investmentCenterInputSchema.safeParse({ ...ma13.inputs, note: "x" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("MA-13 claims (AUDIT-08, D1158 ⑥)", () => {
+  const breaksEven = (inputs: typeof ma13.inputs) =>
+    investmentCenterClaims(inputs).projectBreaksEven;
+
+  it("breaks even only when the project's exact residual income is 0", () => {
+    expect(breaksEven(investmentCenterBreaksEven)).toBe(true);
+    expect(breaksEven(ma13.inputs)).toBe(false);
+  });
+
+  it("does not break even without a project", () => {
+    expect(breaksEven({ ...ma13.inputs, projectInvestment: "", projectIncome: "" })).toBe(false);
+  });
+
+  it("reads the exact residual income, not the 0.00 shown for +0.0015", () => {
+    const result = calculateInvestmentCenter(investmentCenterRoundsToZero);
+    if ("status" in result) throw new Error("the inputs are valid");
+    expect(result.project?.residualIncome).toBe("0.00");
+    expect(breaksEven(investmentCenterRoundsToZero)).toBe(false);
   });
 });

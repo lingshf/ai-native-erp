@@ -1,4 +1,5 @@
 import type { KeepOrDropContext } from "@erp/core/application";
+import { keepOrDropClaims } from "@erp/core/contracts/keep-or-drop";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -12,13 +13,22 @@ function productSentence(language: DemoLanguage, { product }: Figures) {
     : `The product's operating profit at full cost is ${operatingProfit}; dropping it gives up a segment margin of ${segmentMargin}. `;
 }
 
+/** Keeping a product with a book loss: the loss alone is no reason to drop it (D1158 ④). */
+const bookLossSentence = {
+  zh: "账面亏损不等于应停产。",
+  en: " A book loss does not by itself mean the product should be dropped.",
+} as const;
+
 /** The decision and the change on dropping, quoted as the context's own strings. */
-function decisionSentence(language: DemoLanguage, { decision, change, companyProfit }: Figures) {
+function decisionSentence(language: DemoLanguage, figures: Figures) {
+  const { decision, change, companyProfit } = figures;
   const { keep, drop } = companyProfit;
-  if (decision === "keep")
+  if (decision === "keep") {
+    const bookLoss = keepOrDropClaims(figures).operatingLoss ? bookLossSentence[language] : "";
     return language === "zh"
-      ? `停产影响为 ${change} 元：停产后公司利润从 ${keep} 元降到 ${drop} 元，应继续生产。账面亏损不等于应停产。`
-      : `The change on dropping is ${change}: company profit would fall from ${keep} to ${drop}, so keep the line. A book loss does not by itself mean the product should be dropped.`;
+      ? `停产影响为 ${change} 元：停产后公司利润从 ${keep} 元降到 ${drop} 元，应继续生产。${bookLoss}`
+      : `The change on dropping is ${change}: company profit would fall from ${keep} to ${drop}, so keep the line.${bookLoss}`;
+  }
   if (decision === "drop")
     return language === "zh"
       ? `停产影响为 +${change} 元：停产后公司利润从 ${keep} 元升到 ${drop} 元，应停产。`
@@ -28,8 +38,16 @@ function decisionSentence(language: DemoLanguage, { decision, change, companyPro
     : `The change on dropping is ${change}: company profit is ${keep} either way, so the two are indifferent.`;
 }
 
-/** Teaching mode only: the allocated cost is still incurred after dropping. */
-function allocatedPrinciple(language: DemoLanguage, { product }: Figures) {
+/**
+ * Teaching mode only: the allocated cost is still incurred after dropping; with none allocated,
+ * the operating profit is the segment margin (D1158 ④).
+ */
+function allocatedPrinciple(language: DemoLanguage, figures: Figures) {
+  const { product } = figures;
+  if (!keepOrDropClaims(figures).hasAllocatedCost)
+    return language === "zh"
+      ? `本例没有分摊的共同固定成本，营业利润等于专属利润 ${product.segmentMargin} 元。`
+      : ` Here there is no allocated common fixed cost, so the operating profit equals the segment margin of ${product.segmentMargin}.`;
   return language === "zh"
     ? `本例分摊的共同固定成本 ${product.allocatedFixedCost} 元停产后仍发生，转由其余产品承担。`
     : ` Here the allocated common fixed cost of ${product.allocatedFixedCost} is still incurred after dropping and moves to the other products.`;
