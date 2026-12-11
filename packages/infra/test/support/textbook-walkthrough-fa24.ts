@@ -2,11 +2,12 @@
 // by keyboard alone: "打开 FA-24" in the companies list fills the sample; the tier line is in the
 // accent colour and the figures show C 100,000.00 and A 30,000.00; Tab reaches every control. The
 // three state changes (rules 24, 26): Add to five rows disables Add with the focus on the new
-// amount, Remove moves the focus to the row before, and switching to the range basis swaps the
-// rows for the range and back restores them; ✦ opened by Enter quotes the figures with the tables
-// clear of the panel (rule 28), and Esc returns focus to ✦. At 390 px with case 11, in Chinese
-// (red) and in English (green), nothing overflows and no amount or header word is broken across
-// lines (S59 rule 3). Nothing is written.
+// amount, Remove moves the focus to the row before (the next for row 1) down to one row whose
+// Remove is disabled (then "载入 FA-24" restores the sample), and switching to the range basis
+// swaps the rows for the range and back restores them; ✦ opened by Enter quotes the figures with
+// the tables clear of the panel (rule 28), and Esc returns focus to ✦. At 390 px with case 11, in
+// Chinese (red) and in English (green), nothing overflows and no amount or header word is broken
+// across lines (S59 rule 3). Nothing is written.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
 import { fa24Contrasts, fa24Outcomes, fa24Provisions } from "@erp/core/textbook";
@@ -95,16 +96,40 @@ async function addToFive(page: Page) {
   await tabThroughInputs(page, MAX_ROWS);
 }
 
+/** Remove row `n` of `rows` by keyboard; the focus lands on the amount of row `focusedRow`. */
+async function removeRowByKeys(page: Page, n: number, rows: number, focusedRow: number) {
+  await activate(page, removeButton(page, n));
+  await removeButton(page, rows).waitFor({ state: "detached" });
+  const focused = await isFocused(amounts(page).nth(focusedRow - 1));
+  assert.ok(focused, `FA-24: removing row ${n} of ${rows} focuses row ${focusedRow}`);
+}
+
 /** State change 2: Remove rows 5 and 4; the focus moves to the row before; Add is enabled again. */
 async function removeToThree(page: Page) {
-  for (let rows = MAX_ROWS; rows > SAMPLE_ROWS; rows--) {
-    const remove = removeButton(page, rows);
-    await activate(page, remove);
-    await remove.waitFor({ state: "detached" });
-    assert.ok(await isFocused(amounts(page).nth(rows - 2)), `FA-24: row ${rows - 1} focused`);
-  }
+  for (let rows = MAX_ROWS; rows > SAMPLE_ROWS; rows--)
+    await removeRowByKeys(page, rows, rows, rows - 1);
   assert.ok(await button(page, zh["prov.add"]).isEnabled(), "FA-24: Add enabled below five");
   await expectExplain(page, true, "back to the sample's rows");
+}
+
+/**
+ * State change 2, continued: Remove row 3 (focus to row 2), then row 1 (focus to the next row,
+ * now row 1); the last row's Remove is disabled and ✦ waits for the probabilities to add to 100.
+ * "载入 FA-24" then restores the sample for the rest of the walk.
+ */
+async function removeToOneAndReload(page: Page) {
+  await removeRowByKeys(page, SAMPLE_ROWS, SAMPLE_ROWS, SAMPLE_ROWS - 1);
+  await removeRowByKeys(page, 1, 2, 1);
+  const left = await amounts(page).evaluateAll((inputs) =>
+    inputs.map((input) => (input as HTMLInputElement).value),
+  );
+  assert.deepEqual(left, [fa24Outcomes[1].amount], "FA-24: the sample's row 2 is left");
+  assert.equal(await removeButton(page, 1).isDisabled(), true, "FA-24: the last Remove disabled");
+  await expectExplain(page, false, "one row, probabilities short of 100");
+  await tabThroughInputs(page, 1);
+  await activate(page, button(page, zh["prov.sample"]));
+  await expectFigures(page, zh);
+  await expectExplain(page, true, "the sample reloaded");
 }
 
 /**
@@ -195,6 +220,7 @@ export async function walkFa24(
   await tabThroughInputs(page);
   await addToFive(page);
   await removeToThree(page);
+  await removeToOneAndReload(page);
   await switchToRangeAndBack(page);
   const quotes = [expected.bestEstimate, expected.carrying, expected.reimbursementAsset];
   await interpretStatements(
