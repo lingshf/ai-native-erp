@@ -63,8 +63,8 @@ export function consolidationEliminationRefusal(context: AiInterpretContext) {
 /**
  * What the model is told about this scope; ai-interpret.ts adds the shared rules, and
  * `consolidationEliminationClaimsInstruction` the adjustment, entries and net income split this
- * result has. It states only
- * what the calculation shows (D1046): no judgement on control or the scope of consolidation.
+ * result has. It states only what the calculation shows (D1046): no judgement on control or the
+ * scope of consolidation.
  */
 export const consolidationEliminationInstructions = [
   "Interpret the consolidation worksheet in `context.result` for a financial accountant, in plain",
