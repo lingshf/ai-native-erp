@@ -93,10 +93,9 @@ export const textbookHostSchema = z.strictObject({
   legacy: z.boolean(),
 });
 export const textbookCatalogueSchema = z.strictObject({
-  // FAMA-24 (D992): MA-11 filled the original 20; MA-12 and FA-10 make 22, MA-13 (D1007) 23, MA-14
-  // (D1017) 24, FA-11 (D1025) 25, MA-15 (D1031) 26, FA-12 (D1042) 27,
-  // FA-13 (D1046) 28.
-  samples: z.array(textbookSampleSchema).max(40),
+  // FAMA-45 (D1134): the cap guards the response size; it is not a product rule. At 60 samples,
+  // re-assess whether the textbook page should group samples by FA / MA and chapter.
+  samples: z.array(textbookSampleSchema).max(60),
   /** The 200 highest-numbered sandbox `TBnn` companies, highest first. */
   hosts: z.array(textbookHostSchema).max(200),
 });

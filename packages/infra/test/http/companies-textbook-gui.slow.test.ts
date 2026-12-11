@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
 import type { Locator, Page } from "playwright";
 import { MasterDataService } from "@erp/core/application";
-import { ma1Cvp, ma2StandardCost } from "@erp/core/textbook";
+import { ma1Cvp, ma2StandardCost, textbookCatalogue } from "@erp/core/textbook";
 import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
 import { cvpZh } from "../../../web/src/management/cvp-labels.ts";
@@ -136,7 +136,7 @@ test("generate TB01–TB03, then AI explains FA-1 with the scenario scope in dem
   });
 }, 60_000);
 
-test("FAMA-09: forty samples (FA-4, MA-5, MA-6, FA-5, MA-7, FA-6, MA-8, FA-7, MA-9, FA-8, MA-10, FA-9, MA-11, MA-12, FA-10, MA-13, MA-14, FA-11, MA-15, FA-12, FA-13, FA-14, FA-15, FA-16, FA-17, FA-18, FA-19, FA-20, MA-16, FA-21, MA-17, FA-22, MA-18 from FAMA-11..44); FA-2 explained, MA-1 and MA-2 open prefilled; no writes", async () => {
+test("FAMA-09: every catalogue sample is listed (calculator samples from FAMA-11 onward); FA-2 explained, MA-1 and MA-2 open prefilled; no writes", async () => {
   await runCase(zhRed("companies-textbook-all"), async (page) => {
     const commits = watchCommits(filename);
     try {
@@ -149,11 +149,11 @@ test("FAMA-09: forty samples (FA-4, MA-5, MA-6, FA-5, MA-7, FA-6, MA-8, FA-7, MA
       const generated = state();
       assert.notEqual(generated.hash, before.hash);
       assert.notEqual(generated.commits, before.commits);
-      assert.equal(await samples(page).getByRole("row").count(), 1 + 40);
-      const last = samples(page).getByRole("row").last();
-      await visible(last.getByRole("rowheader", { name: /^MA-18 ·/u }));
+      assert.equal(await samples(page).getByRole("row").count(), 1 + textbookCatalogue.length);
+      const ma18 = sampleRow(page, "MA-18");
+      await visible(ma18);
       const href =
-        (await last.getByRole("link", { name: "打开 MA-18" }).getAttribute("href")) ?? "";
+        (await ma18.getByRole("link", { name: "打开 MA-18" }).getAttribute("href")) ?? "";
       assert.equal(
         href.replace(/^(#\/[^?]+\?)company=TB\d{2}&/u, "$1"),
         "#/management/joint-products?sample=MA-18",
