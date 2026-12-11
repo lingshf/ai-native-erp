@@ -137,6 +137,7 @@ class Loc {
     const d = this.desc;
     if (/(Textbook samples|教材样例)\)?>css\(tbody tr\)/u.test(d)) return COUNTS.catalogue;
     if (/text\(\/正在加载/u.test(d)) return 0;
+    if (/>role\(link,(打开|Open)\)$/u.test(d) && (this.page.pagesLeft > 0 || Date.now() < this.page.loadingUntil)) return 0;
     if (/text\(\/(不在已加载的页中|is not on the loaded pages)/u.test(d)) return this.page.unlistedNow() ? 1 : 0;
     if (/aside\.teaching-tip/u.test(d)) return this.page.teachingOff ? 0 : COUNTS.other;
     if (/xpath=ancestor::td/u.test(d)) return 1;

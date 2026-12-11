@@ -69,7 +69,6 @@ const MA12_PROFIT = "section.product-mix-profit .product-mix-total dd.num";
 const FA10_ENDING = ".appropriation-steps tbody tr:last-child td.num:last-of-type";
 const HEIGHT = 900;
 const WAIT_MS = 30_000;
-const CATALOGUE_STABLE_MS = 1500;
 const COMBOS = [
   { lang: "zh", theme: "red" },
   { lang: "en", theme: "green" },
@@ -289,18 +288,16 @@ async function generate(page, combo) {
   // The catalogue renders before the generated company exists; its links point at DEFAULT until the success status (listing MA-4) appears.
   await page.getByRole("status").filter({ hasText: /MA-4/u }).first().waitFor();
   // Gate 2 (v0.39.0): after many generations the new company falls beyond the first company pages and the catalogue says so ("... is not on the loaded pages") and shows no open links; the notice's own [Load more] (the last one on the page) reads the next pages.
-  // A click moves the catalogue from "unlisted" through its own loading state to either usable links or the next "unlisted", so the notice being absent is only trusted once it stays absent for CATALOGUE_STABLE_MS; reappearing restarts the clock and the next page is requested.
+  // A click moves the catalogue from "unlisted" through its own loading state (no links) to either usable links or the next "unlisted". Ready is only the positive signal: no notice and an open link whose href carries company=. Loading and unlisted keep waiting; unlisted requests the next page.
   const deadline = Date.now() + Number(process.env.ERP_CAPTURE_CATALOGUE_WAIT_MS ?? WAIT_MS * 2);
-  let absentSince = null;
+  const openLinks = table.getByRole("link", { name: L.open[combo.lang] });
   while (true) {
     must(Date.now() < deadline, `${combo.lang} the generated company is still not on the loaded pages`);
     if (await page.getByText(L.notLoaded[combo.lang]).count()) {
-      absentSince = null;
       const more = page.getByRole("button", { name: L.loadMore[combo.lang], exact: true }).last();
       if (await more.isEnabled().catch(() => false)) await more.click();
-    } else {
-      absentSince ??= Date.now();
-      if (Date.now() - absentSince >= CATALOGUE_STABLE_MS) break;
+    } else if ((await openLinks.count()) && /[?&]company=/u.test((await openLinks.first().getAttribute("href")) ?? "")) {
+      break;
     }
     await page.waitForTimeout(100);
   }

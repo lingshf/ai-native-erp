@@ -159,8 +159,8 @@ test("a missing difference section fails scene 27", () => {
   }
 });
 
-test("a catalogue that needs two slow pages is waited for, not abandoned at the first quiet moment", () => {
-  const { result, dir } = run({ ERP_FAKE_PAGES: "2:750", ERP_CAPTURE_SCENES: "fa21RevenueRecognition" });
+test("a catalogue that needs two pages with 1.8 s loads (no links while loading) is waited for, not abandoned at the first quiet moment", () => {
+  const { result, dir } = run({ ERP_FAKE_PAGES: "2:1800", ERP_CAPTURE_SCENES: "fa21RevenueRecognition" });
   try {
     assert.equal(result.status, 0, result.stderr);
   } finally {
