@@ -24,6 +24,7 @@ import { fa19BondPayable as fa19 } from "./fa19-bond-payable.ts";
 import { fa20FixedAssetDepreciation as fa20 } from "./fa20-fixed-asset-depreciation.ts";
 import { fa21RevenueRecognition as fa21 } from "./fa21-revenue-recognition.ts";
 import { fa22IntangibleAsset as fa22 } from "./fa22-intangible-asset.ts";
+import { fa23EarningsPerShare as fa23 } from "./fa23-earnings-per-share.ts";
 import { fa9Figures } from "./figures-fa9.ts";
 import { fa10Figures } from "./figures-fa10.ts";
 import { fa11Figures } from "./figures-fa11.ts";
@@ -38,6 +39,7 @@ import { fa19Figures } from "./figures-fa19.ts";
 import { fa20Figures } from "./figures-fa20.ts";
 import { fa21Figures } from "./figures-fa21.ts";
 import { fa22Figures } from "./figures-fa22.ts";
+import { fa23Figures } from "./figures-fa23.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -179,5 +181,11 @@ export const financialEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/intangible-assets",
     figures: fa22Figures(fa22),
+  },
+  {
+    ...about(fa23),
+    ...calculator,
+    route: "/earnings-per-share",
+    figures: fa23Figures(fa23),
   },
 ];
