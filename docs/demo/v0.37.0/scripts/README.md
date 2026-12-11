@@ -10,6 +10,20 @@
 
 这些脚本是发布文档，不是产品或 CI 代码。本 PR 的验证：语法检查；`shoot-guard.selftest.mjs`、`screen.selftest.mjs`（含顶层声明顺序守卫）；**capture 自测 `capture.selftest.mjs`（D1036 ① 门 1，31 个场景全量、两种语言共 62 张，另有负例）**；**窗口入口桩测 `window-commands.selftest.mjs`（10 项，无浏览器；含首读撞上独占写表头的重试，只重试 Win32 32/33，其余读错误归因快照并停窗）**；以及下面的替身演练（开窗前另跑，证据随窗口申请）。自测的假 page 只按定位链的形状作答，证明场景流程、助手调用与断言接线（行数、引用数字、不得出现的标识符），**不证明选择器能匹配真实页面**；那是窗口前真实浏览器预演（门 2，D480）的事。`-SkipCapture` 与替身也都不启动浏览器。正式运行只能在 D442 时段内，且只通过单一入口 `window-commands.ps1`。
 
+## 本版实际计数
+
+PROC-12（D1131）补记；下文的历史段落未改。
+
+| 项目 | v0.37.0 实际 | 出处 |
+| --- | --- | --- |
+| 场景数 | 48 | `docs/demo/v0.37.0/run-through.md:61` |
+| 基础截图 | 96（48 × 中文红 / 英文绿） | `docs/demo/v0.37.0/run-through.md:61` |
+| `-scrolled` 补拍 | 2（场景 28 中英各 1） | `docs/demo/v0.37.0/run-through.md:61` |
+| 实拍总数 | 98 | `docs/demo/v0.37.0/README.md:3`、`docs/demo/v0.37.0/run-through.md:61` |
+| 目录行数 | 35 | `docs/demo/v0.37.0/run-through.md:61`、`docs/demo/v0.37.0/README.md:38` |
+
+下文提到的“31 个场景 / 62 张”是 v0.35.0 的计数，随脚本说明沿用，未逐版更新。
+
 ## 文件
 
 - `run-v0.37.0.ps1`：新建临时账套（`%TEMP%\erp-demo-*`），启动演示 AI 应用，依次播种（`seed-trade.mjs`、`seed-docs.mjs`），每步前 `Assert-Owner`，启动 capture，清理。端口必须是时段批准的值，拒绝 4173。`-StubServer <路径>` 只替换真实树步骤（web dist、迁移、prepare 和应用本身），供替身演练用。
