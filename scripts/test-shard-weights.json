@@ -705,5 +705,10 @@
   "packages/web/test/joint-products.test.tsx": 6000,
   "packages/web/test/joint-products-state.test.tsx": 5000,
   "packages/web/test/joint-products-races.test.tsx": 7000,
-  "packages/web/test/joint-products-loading.test.tsx": 4000
+  "packages/web/test/joint-products-loading.test.tsx": 4000,
+  "packages/core/test/application/earnings-per-share.test.ts": 800,
+  "packages/core/test/application/earnings-per-share-claims.test.ts": 300,
+  "packages/infra/test/demo-ai-earnings-per-share.test.ts": 50,
+  "packages/infra/test/http/ai-interpret-fa-s60-earnings-per-share.test.ts": 6000,
+  "packages/infra/test/scenarios/textbook/fa23-earnings-per-share.test.ts": 3
 }

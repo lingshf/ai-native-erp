@@ -1,0 +1,104 @@
+import {
+  type AiInterpretContext,
+  aiInterpretLimits,
+  type EarningsPerShareInput,
+} from "@erp/core/application";
+import { fa23Contrasts as cases, fa23EarningsPerShare as fa23 } from "@erp/core/textbook";
+import { describe, expect, it } from "vitest";
+import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
+import {
+  earningsPerShareResult,
+  fourTried,
+} from "./support/demo-answer-cases-earnings-per-share.ts";
+
+// FAMA-46 (D1135 ⑤) AC 4: the demo answer quotes the claim gate's figures in both languages and
+// says each sentence of the claim list only when `earningsPerShareClaims` says it holds; every
+// counterexample is checked in both languages, with and without the principles (S60 rule 23).
+const answer = (language: "zh" | "en", input: EarningsPerShareInput, teaching = false) =>
+  demoInterpretAnswer({
+    scope: "earningsPerShare",
+    teaching,
+    language,
+    input,
+    result: earningsPerShareResult(input),
+  } satisfies AiInterpretContext);
+const everyAnswer = (input: EarningsPerShareInput) =>
+  (["zh", "en"] as const).flatMap((language) =>
+    [true, false].map((teaching) => answer(language, input, teaching)),
+  );
+const neverIn = (input: EarningsPerShareInput, ...claims: RegExp[]) => {
+  for (const text of everyAnswer(input))
+    for (const claim of claims) expect(text).not.toMatch(claim);
+};
+const alwaysIn = (input: EarningsPerShareInput, ...claims: RegExp[]) => {
+  for (const text of everyAnswer(input)) for (const claim of claims) expect(text).toMatch(claim);
+};
+
+const INCLUDED = (id: string) =>
+  new RegExp(`加入 ${id} 后每股收益降到|Including ${id} lowers`, "u");
+const DILUTIVE = (id: string) => new RegExp(`${id} 有稀释性|${id} is dilutive`, "u");
+const ENTERS = (id: string) => new RegExp(`${id}[^。.]*(进入试加|enters? the trials)`, "u");
+const OUT_OF_MONEY = /不参与计算|left out of the calculation/u;
+const ANTIDILUTIVE = /反稀释|antidilutive/u;
+const LOSS = /亏损时|With a loss/u;
+const BELOW = /低于基本每股收益|below basic EPS/u;
+const NONE = /没有稀释性项目|No item is dilutive/u;
+const ALWAYS_DILUTIVE = /总是有稀释|一定有稀释|always dilut/iu;
+const ABOVE_BASIC = /高于基本每股收益|(above|exceeds?) basic EPS/iu;
+const ISSUE_ORDER = /按发行顺序|按发行先后|order of issue|issue order/iu;
+const everyInput = [fa23.inputs, ...Object.values(cases).map(({ inputs }) => inputs), fourTried];
+
+describe("demoEarningsPerShare", () => {
+  it("case 1 (sample): O1 and C1 included, diluted 0.88 below basic 1.00", () => {
+    const zh = answer("zh", fa23.inputs);
+    expect(zh).toMatch(/^演示解读/u);
+    expect(zh).toContain("加权平均股数 11500000.00，基本每股收益 1.00 元");
+    expect(zh).toContain("加入 O1 后每股收益降到 0.98 元");
+    expect(zh).toContain("稀释每股收益 0.88 元，低于基本每股收益 1.00 元");
+    expect(answer("en", fa23.inputs)).toContain("Including C1 lowers EPS to 0.88");
+    alwaysIn(fa23.inputs, INCLUDED("O1"), INCLUDED("C1"), ENTERS("O1"), BELOW);
+    neverIn(fa23.inputs, ANTIDILUTIVE, LOSS, OUT_OF_MONEY, NONE);
+  });
+
+  it("case 2: C1 is antidilutive and never said to be included", () => {
+    alwaysIn(cases.bondAntidilutive.inputs, ANTIDILUTIVE, INCLUDED("O1"));
+    neverIn(cases.bondAntidilutive.inputs, INCLUDED("C1"), DILUTIVE("C1"), NONE);
+  });
+
+  it.each(["optionBelowPrice", "optionAtPrice"] as const)(
+    "%s: O1 is left out, never entering or included",
+    (key) => {
+      alwaysIn(cases[key].inputs, OUT_OF_MONEY);
+      neverIn(cases[key].inputs, ENTERS("O1"), INCLUDED("O1"), DILUTIVE("O1"), NONE);
+    },
+  );
+
+  it("case 5: with a loss O1 enters but is antidilutive, never dilutive", () => {
+    alwaysIn(cases.loss.inputs, ENTERS("O1"), ANTIDILUTIVE, LOSS, NONE);
+    neverIn(cases.loss.inputs, INCLUDED("O1"), DILUTIVE("O1"), BELOW, OUT_OF_MONEY);
+  });
+
+  it.each(["noPotentialShares", "equalIsNotDecrease"] as const)(
+    "%s: nothing dilutive, never below basic",
+    (key) => {
+      alwaysIn(cases[key].inputs, NONE);
+      neverIn(cases[key].inputs, BELOW, LOSS);
+    },
+  );
+
+  it("four items tried, two excluded, within the answer limit", () => {
+    alwaysIn(fourTried, INCLUDED("O1"), INCLUDED("O2"), ANTIDILUTIVE, BELOW);
+    neverIn(fourTried, INCLUDED("C1"), INCLUDED("C2"));
+    for (const text of everyAnswer(fourTried))
+      expect(text.length).toBeLessThanOrEqual(aiInterpretLimits.answer);
+  });
+
+  it("never says options or bonds always dilute, diluted above basic, or issue order", () => {
+    for (const input of everyInput) neverIn(input, ALWAYS_DILUTIVE, ABOVE_BASIC, ISSUE_ORDER);
+  });
+
+  it("adds the principles only when teaching", () => {
+    expect(answer("zh", fa23.inputs, true)).toContain("会计原理");
+    expect(answer("zh", fa23.inputs, false)).not.toContain("会计原理");
+  });
+});
