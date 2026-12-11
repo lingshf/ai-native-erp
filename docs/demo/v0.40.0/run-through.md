@@ -64,3 +64,4 @@ slot-run 摘要（`logs/slot-run-summary.log`）：`demo-v0.40.0 exit=0 counted-
 - 独立产物 QA（5ec013bf）：**PASS**（正式窗口采集、场景 59–65 与清场）。脚本 SHA 与工具树匹配，四步 exit=0；两轮各 140 张 PNG（CRC 通过），每轮 16 张覆盖 59–65/59b，双语答案一致；人工抽看 62、64、65；两账套清场已核实；窗口内快照 TSV 含表头 143 行、25 次采样，哈希匹配，5731 监听 PID 对应两轮 runner，4173 无监听。
 - 本次 Demo 的 ✦ 输出均为脚本化演示数据，不代表真实模型输出。
 - 未入库（含本机进程信息或体积大，仅留在仓库外 `C:\GithubCopilot\demo40-evidence\window\out\`）：`snapshot.tsv`（143 行，SHA-256 见上）、`slot\excluded.tsv`、`slot\processes.tsv`、`slot\gate-snapshot-*.tsv`、`slot\slot-summary.log` 原件、`slot\build.log`、`dry\` 与 `slot\` 下的其余日志。除上列哈希外未逐个记哈希。
+- `evidence-sha256.txt` 的哈希按入库（LF）字节计算；`logs/` 下 8 个文本副本（`*-cleanup-evidence.txt`、`runner-formal-*-rev.txt`、`window-bindings.txt`、`window-evidence-index.txt`）原为 CRLF，入库时被 git 规范为 LF，故其哈希与 `logs/window-evidence-index.txt` 里的原件哈希不同；回执与 `.exit` 为字节原件。
