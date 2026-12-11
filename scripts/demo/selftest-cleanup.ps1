@@ -1,9 +1,10 @@
-# Self-test for scripts/demo/assert-cleanup.ps1 (PROC-12 acceptance K1-K9, D1131).
-# Points TEMP/TMP at a private dir (the helper's "temp dir" for this run), builds each scenario's fixture there,
-# and runs -Helper in pwsh and powershell.exe child processes. Both hosts must give the expected exit code, result
-# line and leftover files within $MaxCaseSeconds. One line per scenario and host, then a summary line.
-# Exit 0 when every line passes, else 1. A missing -Helper makes every scenario FAIL (never skipped).
-# Locks and listeners are held by this process, so K3/K4 expect this process's PID in the helper's report.
+# Self-test for scripts/demo/assert-cleanup.ps1 (PROC-12 acceptance K1-K12, D1131). Run by hand on Windows; not in CI.
+# Each scenario builds its fixture in the real temp dir (the helper only deletes direct children of it) and, for
+# "outside temp" cases, in the temp dir's parent. -Helper then runs in pwsh and powershell.exe child processes with
+# -Retries 1 -WaitSeconds 1. A run passes when exit code, result line, expected text and the paths that must stay
+# (dirs, files, junctions) or be gone all match, within $MaxCaseSeconds. One line per scenario and host, then
+# "selftest-cleanup: n/m passed, helper=<path>". Exit 0 when every line passes, else 1; a missing -Helper fails all.
+# File locks and listeners are held by this process, so port cases expect this process's PID in the report.
 param([string]$Helper = (Join-Path $PSScriptRoot 'assert-cleanup.ps1'))
 
 $MaxCaseSeconds = 15
@@ -11,90 +12,146 @@ $ExitAllPassed = 0
 $ExitSomeFailed = 1
 $ChildHosts = @('pwsh', 'powershell.exe')
 $FastArgs = @('-Retries', '1', '-WaitSeconds', '1')
-$Refused = 'cleanup FAILED: refused'
-$BadArgs = 'cleanup FAILED: bad arguments'
+$TempDir = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
+$OutsideTemp = Split-Path $TempDir -Parent
+$ReceiptDir = Join-Path $TempDir ('selftest-cleanup-' + [guid]::NewGuid().ToString('N'))
 
-# Demo: none | temp (erp-demo-* in temp) | absent (erp-demo-* never created) | keepname (keep-me-* in temp)
-#       | outside (erp-demo-* outside temp) | wildcard (erp-demo-[x]* in temp, next to erp-demo-x*)
-# Port: free | held (listened on by this process) | missing | out-of-range
-# After: gone (account dir no longer exists) | exists (dir still there) | intact (dir and every file still there)
-$Scenarios = @(
-  @{ Id = 'K1'; Demo = 'temp'; Lock = $false; Port = 'free'; Exit = 0; After = 'gone'; Expect = @('cleanup ok') }
-  @{ Id = 'K2'; Demo = 'temp'; Lock = $true; Port = 'free'; Exit = 3; After = 'exists'
-     Expect = @('cleanup try 1 failed:', 'cleanup FAILED: account kept {demo}') }
-  @{ Id = 'K3'; Demo = 'none'; Lock = $false; Port = 'held'; Exit = 4; After = 'gone'
-     Expect = @('cleanup FAILED: port {port} listening pids={pid}') }
-  @{ Id = 'K4'; Demo = 'temp'; Lock = $true; Port = 'held'; Exit = 5; After = 'exists'
-     Expect = @('cleanup FAILED: account kept {demo}; port {port} listening pids={pid}') }
-  @{ Id = 'K5'; Demo = 'keepname'; Lock = $false; Port = 'free'; Exit = 2; After = 'intact'; Expect = @("$Refused {demo}") }
-  @{ Id = 'K6'; Demo = 'outside'; Lock = $false; Port = 'free'; Exit = 2; After = 'intact'; Expect = @("$Refused {demo}") }
-  @{ Id = 'K7'; Demo = 'absent'; Lock = $false; Port = 'free'; Exit = 0; After = 'gone'; Expect = @('cleanup ok') }
-  @{ Id = 'K8'; Demo = 'wildcard'; Lock = $false; Port = 'free'; Exit = 0; After = 'gone'; Expect = @('cleanup ok') }
-  @{ Id = 'K9a'; Demo = 'none'; Lock = $false; Port = 'missing'; Exit = 2; After = 'gone'; Expect = @($BadArgs) }
-  @{ Id = 'K9b'; Demo = 'none'; Lock = $false; Port = 'out-of-range'; Exit = 2; After = 'gone'; Expect = @($BadArgs) }
-)
-
+function New-Name([string]$Prefix) { $Prefix + [guid]::NewGuid().ToString() }
 function Get-FreePort {
   $probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
   $probe.Start()
   try { $probe.LocalEndpoint.Port } finally { $probe.Stop() }
 }
 
-# Creates $Dir with two files (plain .NET calls, so '[' and ']' in the name are taken literally); returns the files.
-function New-AccountDir([string]$Dir) {
+# Per-run fixture: helper arguments, expectations, and what to release and delete afterwards.
+function New-Fixture {
+  $port = Get-FreePort
+  @{ Port = $port; Args = @('-Port', "$port"); Expect = @(); Reject = @(); Keep = @(); Links = @(); Gone = @()
+     Cleanup = [Collections.Generic.List[string]]::new(); Handles = @(); SetupError = '' }
+}
+
+# Creates $Dir with two files (plain .NET calls, so '[' and ']' are literal); expects them to stay unless told otherwise.
+function New-AccountDir([hashtable]$Fixture, [string]$Dir) {
   [void][IO.Directory]::CreateDirectory($Dir)
-  $files = @((Join-Path $Dir 'demo.sqlite'), (Join-Path $Dir 'receipt.txt'))
-  foreach ($file in $files) { [IO.File]::WriteAllText($file, 'fixture') }
-  $files
+  $Fixture.Cleanup.Add($Dir)
+  foreach ($name in 'demo.sqlite', 'notes.txt') { [IO.File]::WriteAllText((Join-Path $Dir $name), "fixture $name") }
+  $Dir
+}
+function Add-KeepTree([hashtable]$Fixture, [string]$Dir) {
+  $Fixture.Keep += @($Dir, (Join-Path $Dir 'demo.sqlite'), (Join-Path $Dir 'notes.txt'))
+}
+function New-DemoAccount([hashtable]$Fixture) { New-AccountDir $Fixture (Join-Path $TempDir (New-Name 'erp-demo-')) }
+function New-OutsideDir([hashtable]$Fixture) { New-AccountDir $Fixture (Join-Path $OutsideTemp (New-Name 'selftest-cleanup-')) }
+function New-Junction([hashtable]$Fixture, [string]$Link, [string]$Target) {
+  [void](New-Item -ItemType Junction -Path $Link -Value $Target)
+  $Fixture.Cleanup.Add($Link)
+  $Fixture.Links += $Link
 }
 
-function Get-DemoPath([string]$Kind, [string]$Work, [string]$Tag) {
-  switch ($Kind) {
-    'none' { return $null }
-    'keepname' { return Join-Path $Work "tmp\keep-me-$Tag" }
-    'outside' { return Join-Path $Work "outside\erp-demo-$Tag" }
-    'wildcard' { return Join-Path $Work "tmp\erp-demo-[x]$Tag" }
-    default { return Join-Path $Work "tmp\erp-demo-$Tag" }
+# Writes a receipt for $Demo in the run-lib.ps1 Write-AccountReceipt format. $Kind breaks the receipt itself
+# (missing, empty, leaf, count, inside = written in $Demo, ghost = lists a file the account does not have).
+function New-Receipt([hashtable]$Fixture, [string]$Demo, [string]$Kind = 'valid') {
+  $receipt = Join-Path $ReceiptDir (New-Name 'receipt-')
+  if ($Kind -eq 'missing') { return $receipt }
+  $leaf = Split-Path $Demo -Leaf
+  if ($Kind -eq 'leaf') { $leaf = New-Name 'erp-demo-' }
+  $lines = @("account=$leaf recordedAt=$([DateTime]::UtcNow.ToString('o'))")
+  if (Test-Path -LiteralPath $Demo) {
+    foreach ($file in @(Get-ChildItem -LiteralPath $Demo -Recurse -File -Force)) {
+      $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+      $lines += "$($file.FullName.Substring($Demo.Length + 1))`t$($file.Length)`t$hash"
+    }
   }
+  if ($Kind -eq 'ghost') { $lines += "ghost.txt`t5`t$('0' * 64)" }
+  if ($Kind -eq 'inside') { $receipt = Join-Path $Demo 'receipt.txt' }
+  $count = $lines.Count - 1
+  if ($Kind -eq 'count') { $count++ }
+  $text = ($lines + "files=$count") -join "`n"
+  if ($Kind -eq 'empty') { $text = '' } else { $text += "`n" }
+  [IO.File]::WriteAllText($receipt, $text)
+  $receipt
 }
 
-# Builds one scenario's fixture: account dir (+ wildcard sibling), optional file lock and port listener.
-function New-CaseFixture([hashtable]$Scenario, [string]$Work) {
-  $tag = [guid]::NewGuid().ToString('N')
-  $fixture = @{ Demo = Get-DemoPath $Scenario.Demo $Work $tag; Files = @(); Sibling = $null; Lock = $null; Listener = $null }
-  if ($fixture.Demo -and $Scenario.Demo -ne 'absent') { $fixture.Files = @(New-AccountDir $fixture.Demo) }
-  if ($Scenario.Demo -eq 'wildcard') {
-    $fixture.Sibling = Join-Path $Work "tmp\erp-demo-x$tag"
-    $fixture.Files += @(New-AccountDir $fixture.Sibling)
-  }
-  if ($Scenario.Lock) {
-    $fixture.Lock = [IO.File]::Open($fixture.Files[0], 'Open', 'ReadWrite', 'None')
-  }
-  $fixture.Port = Get-FreePort
-  if ($Scenario.Port -eq 'held') {
-    $fixture.Listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $fixture.Port)
-    $fixture.Listener.Start()
-  }
-  $fixture
+# Changes the account after a valid receipt was written: extra = adds an unlisted file; hash = same size, other bytes.
+function Edit-AccountAfterReceipt([string]$Demo, [string]$Kind) {
+  if ($Kind -eq 'extra') { [IO.File]::WriteAllText((Join-Path $Demo 'extra.txt'), 'unlisted') }
+  if ($Kind -eq 'hash') { [IO.File]::WriteAllText((Join-Path $Demo 'demo.sqlite'), 'FIXTURE demo.sqlite') }
 }
+function Set-Demo([hashtable]$Fixture, [string]$Demo, [string]$Receipt) { $Fixture.Args += @('-Demo', $Demo, '-ReceiptFile', $Receipt) }
+function Use-ValidDemo([hashtable]$Fixture, [string]$Demo) { Set-Demo $Fixture $Demo (New-Receipt $Fixture $Demo) }
 
-function Close-CaseFixture([hashtable]$Fixture) {
-  if ($Fixture.Lock) { $Fixture.Lock.Dispose() }
-  if ($Fixture.Listener) { $Fixture.Listener.Stop() }
-  foreach ($dir in @($Fixture.Demo, $Fixture.Sibling)) {
-    if ($dir -and (Test-Path -LiteralPath $dir)) { Remove-Item -LiteralPath $dir -Recurse -Force }
-  }
+# Read access shared for reading: hashing still works, deletion is denied (a FileShare.None lock would fail the receipt check first).
+function Lock-FirstFile([hashtable]$Fixture, [string]$Dir) {
+  $Fixture.Handles += [IO.File]::Open((Join-Path $Dir 'demo.sqlite'), 'Open', 'Read', 'Read')
+  $Fixture.Reject += 'receipt'
 }
+function Start-Listener([hashtable]$Fixture, [string]$Address) {
+  try {
+    $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Parse($Address), $Fixture.Port)
+    $listener.Start()
+    $Fixture.Handles += $listener
+  } catch { $Fixture.SetupError = "cannot listen on [$Address]: $($_.Exception.Message)" }
+}
+function Get-ListeningText([hashtable]$Fixture) { "port $($Fixture.Port) listening pids=$PID" }
 
-function Get-HelperArgs([hashtable]$Scenario, [hashtable]$Fixture) {
-  $helperArgs = @()
-  switch ($Scenario.Port) {
-    'missing' { }
-    'out-of-range' { $helperArgs += @('-Port', '70000') }
-    default { $helperArgs += @('-Port', "$($Fixture.Port)") }
+# Scenario table: Build receives the fixture and the scenario's Arg; see the PROC-12 task file for K1-K12.
+$Scenarios = @(
+  @{ Id = 'K1'; Exit = 0; Build = { param($f) $d = New-DemoAccount $f; Use-ValidDemo $f $d; $f.Gone += $d; $f.Expect += 'cleanup ok' } }
+  @{ Id = 'K2'; Exit = 3; Build = { param($f) $d = New-DemoAccount $f; Use-ValidDemo $f $d; Lock-FirstFile $f $d
+       $f.Keep += $d; $f.Expect += @('cleanup try 1 failed:', "cleanup FAILED: account kept $d") } }
+  foreach ($a in @('a', '127.0.0.1'), @('b', '0.0.0.0'), @('c', '::1'), @('d', '::')) {
+    @{ Id = "K3$($a[0])"; Exit = 4; Arg = $a[1]; Build = { param($f, $address) Start-Listener $f $address
+         $f.Expect += "cleanup FAILED: $(Get-ListeningText $f)" } }
   }
-  if ($Fixture.Demo) { $helperArgs += @('-Demo', $Fixture.Demo) }
-  $helperArgs + $FastArgs
+  @{ Id = 'K4'; Exit = 5; Build = { param($f) $d = New-DemoAccount $f; Use-ValidDemo $f $d; Lock-FirstFile $f $d
+       Start-Listener $f '127.0.0.1'; $f.Keep += $d; $f.Expect += "cleanup FAILED: account kept $d; $(Get-ListeningText $f)" } }
+  @{ Id = 'K5a'; Exit = 6; Build = { param($f) $f.Args += '-SimulateProbeFailure'; $f.Expect += 'cleanup FAILED: port probe error' } }
+  @{ Id = 'K5b'; Exit = 6; Build = { param($f) $d = New-DemoAccount $f; Use-ValidDemo $f $d; $f.Args += '-SimulateProbeFailure'
+       $f.Gone += $d; $f.Expect += 'cleanup FAILED: port probe error' } }
+  foreach ($a in @('a', 'missing'), @('b', 'empty'), @('c', 'leaf'), @('d', 'count'), @('e', 'inside'), @('f', 'extra'),
+                 @('g', 'ghost'), @('h', 'hash')) {
+    @{ Id = "K6$($a[0])"; Exit = 7; Arg = $a[1]; Build = { param($f, $kind) $d = New-DemoAccount $f
+         Set-Demo $f $d (New-Receipt $f $d $kind); Edit-AccountAfterReceipt $d $kind
+         Add-KeepTree $f $d; $f.Expect += 'cleanup FAILED: receipt not confirmed' } }
+  }
+  foreach ($a in @('a', 'keep-me-'), @('b', 'erp-demo-x'), @('c', 'erp-demo-[x]')) {
+    @{ Id = "K7$($a[0])"; Exit = 2; Arg = $a[1]; Build = { param($f, $prefix)
+         $name = if ($prefix -eq 'erp-demo-x') { $prefix } else { New-Name $prefix }
+         $d = New-AccountDir $f (Join-Path $TempDir $name); Use-ValidDemo $f $d; Add-KeepTree $f $d
+         if ($prefix -eq 'erp-demo-[x]') { Add-KeepTree $f (New-AccountDir $f (Join-Path $TempDir $name.Replace('[x]', 'x'))) }
+         $f.Expect += "cleanup FAILED: refused $d" } }
+  }
+  @{ Id = 'K8a'; Exit = 2; Build = { param($f) $d = New-AccountDir $f (Join-Path $ReceiptDir (New-Name 'erp-demo-'))
+       Use-ValidDemo $f $d; Add-KeepTree $f $d; $f.Expect += "cleanup FAILED: refused $d" } }
+  @{ Id = 'K8b'; Exit = 2; Build = { param($f) $o = New-OutsideDir $f; $d = New-AccountDir $f (Join-Path $o (New-Name 'erp-demo-'))
+       Use-ValidDemo $f $d; Add-KeepTree $f $d; $f.Expect += "cleanup FAILED: refused $d" } }
+  @{ Id = 'K8c'; Exit = 2; Build = { param($f) $o = New-OutsideDir $f
+       $d = Join-Path $TempDir ((New-Name 'erp-demo-') + '\..\..\' + (Split-Path $o -Leaf))
+       Set-Demo $f $d (New-Receipt $f $o); Add-KeepTree $f $o; $f.Expect += "cleanup FAILED: refused $o" } }
+  @{ Id = 'K9'; Exit = 2; Build = { param($f) $o = New-OutsideDir $f; $d = Join-Path $TempDir (New-Name 'erp-demo-')
+       New-Junction $f $d $o; Use-ValidDemo $f $d; Add-KeepTree $f $o; $f.Expect += "cleanup FAILED: refused $d (reparse point" } }
+  @{ Id = 'K10'; Exit = 2; Build = { param($f) $d = New-DemoAccount $f; $o = New-OutsideDir $f; New-Junction $f "$d\link" $o
+       Use-ValidDemo $f $d; Add-KeepTree $f $d; Add-KeepTree $f $o; $f.Expect += "cleanup FAILED: refused $d (reparse point" } }
+  @{ Id = 'K11'; Exit = 0; Build = { param($f) $d = Join-Path $TempDir (New-Name 'erp-demo-'); Use-ValidDemo $f $d; $f.Expect += 'cleanup ok' } }
+  foreach ($a in @('a', ''), @('b', 'port0'), @('c', 'port65536'), @('d', 'demo'), @('e', 'receipt')) {
+    @{ Id = "K12$($a[0])"; Exit = 2; Arg = $a[1]; Build = { param($f, $variant) $d = New-DemoAccount $f; Add-KeepTree $f $d
+         $receipt = New-Receipt $f $d; $f.Expect += 'cleanup FAILED: bad arguments'
+         $f.Args = switch ($variant) {
+           'port0' { @('-Port', '0') }  'port65536' { @('-Port', '65536') }
+           'demo' { $f.Args + @('-Demo', $d) }  'receipt' { $f.Args + @('-ReceiptFile', $receipt) }  default { @() } } } }
+  }
+)
+
+# Releases handles, then deletes created paths newest first; junctions are removed as links, never followed.
+function Close-Fixture([hashtable]$Fixture) {
+  foreach ($handle in $Fixture.Handles) { if ($handle -is [Net.Sockets.TcpListener]) { $handle.Stop() } else { $handle.Dispose() } }
+  for ($i = $Fixture.Cleanup.Count - 1; $i -ge 0; $i--) {
+    $path = $Fixture.Cleanup[$i]
+    $item = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+    if (-not $item) { continue }
+    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { [IO.Directory]::Delete($path, $false) }
+    else { Remove-Item -LiteralPath $path -Recurse -Force }
+  }
 }
 
 function Invoke-Helper([string]$ChildHost, [string[]]$HelperArgs) {
@@ -102,67 +159,53 @@ function Invoke-Helper([string]$ChildHost, [string[]]$HelperArgs) {
   $output = try { & $ChildHost -NoProfile -ExecutionPolicy Bypass -File $Helper @HelperArgs 2>&1 | Out-String } catch { "$_" }
   $code = $LASTEXITCODE
   $watch.Stop()
-  @{ Code = $code; Output = $output; Seconds = $watch.Elapsed.TotalSeconds }
+  @{ Code = $code; Output = "$output"; Seconds = $watch.Elapsed.TotalSeconds }
 }
 
-# Returns the reasons the leftover files do not match $Scenario.After (empty when they match).
-function Get-LeftoverFailures([hashtable]$Scenario, [hashtable]$Fixture) {
-  $reasons = @()
-  $demoExists = $Fixture.Demo -and (Test-Path -LiteralPath $Fixture.Demo)
-  if ($Scenario.After -eq 'gone' -and $demoExists) { $reasons += "account dir still exists: $($Fixture.Demo)" }
-  if ($Scenario.After -ne 'gone' -and -not $demoExists) { $reasons += "account dir was deleted: $($Fixture.Demo)" }
-  $mustStay = @()
-  if ($Scenario.After -eq 'intact') { $mustStay += $Fixture.Files }
-  if ($Fixture.Sibling) { $mustStay += @($Fixture.Files | Where-Object { $_.StartsWith($Fixture.Sibling) }) }
-  foreach ($file in $mustStay) {
-    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { $reasons += "file was deleted: $file" }
+# Returns the reasons the paths after the run do not match the fixture's expectations (empty when they match).
+function Get-PathFailures([hashtable]$Fixture) {
+  foreach ($path in $Fixture.Keep) { if (-not (Test-Path -LiteralPath $path)) { "deleted: $path" } }
+  foreach ($path in $Fixture.Gone) { if (Test-Path -LiteralPath $path) { "still exists: $path" } }
+  foreach ($link in $Fixture.Links) {
+    $item = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
+    if (-not $item -or -not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { "junction gone: $link" }
   }
-  $reasons
 }
 
 # Returns the failure reasons of one run (empty when it passes).
-function Get-CaseFailures([hashtable]$Scenario, [hashtable]$Fixture, [hashtable]$Run) {
-  $reasons = @()
-  if (-not (Test-Path -LiteralPath $Helper -PathType Leaf)) { $reasons += "helper not found: $Helper" }
-  if ($Run.Code -ne $Scenario.Exit) { $reasons += "expected exit $($Scenario.Exit)" }
-  if ($Run.Seconds -gt $MaxCaseSeconds) { $reasons += "slower than $MaxCaseSeconds s" }
+function Get-RunFailures([hashtable]$Scenario, [hashtable]$Fixture, [hashtable]$Run) {
+  if ($Fixture.SetupError) { $Fixture.SetupError }
+  if (-not (Test-Path -LiteralPath $Helper -PathType Leaf)) { "helper not found: $Helper" }
+  if ($Run.Code -ne $Scenario.Exit) { "expected exit $($Scenario.Exit)" }
+  if ($Run.Seconds -gt $MaxCaseSeconds) { "slower than $MaxCaseSeconds s" }
   $lastLine = @($Run.Output.Trim() -split "`r?`n")[-1]
-  if ($lastLine -notmatch '^cleanup (ok|FAILED: )') { $reasons += "last line is not a result line: '$lastLine'" }
-  foreach ($text in $Scenario.Expect) {
-    $needle = $text.Replace('{demo}', "$($Fixture.Demo)").Replace('{port}', "$($Fixture.Port)").Replace('{pid}', "$PID")
-    if (-not $Run.Output.Contains($needle)) { $reasons += "output lacks '$needle'" }
-  }
-  $reasons + @(Get-LeftoverFailures $Scenario $Fixture)
+  if ($lastLine -notmatch '^cleanup (ok$|FAILED: )') { "last line is not a result line: '$lastLine'" }
+  foreach ($text in $Fixture.Expect) { if (-not $Run.Output.Contains($text)) { "output lacks '$text'" } }
+  foreach ($text in $Fixture.Reject) { if ($Run.Output.Contains($text)) { "output has '$text'" } }
+  Get-PathFailures $Fixture
 }
 
-function Invoke-Case([hashtable]$Scenario, [string]$Work) {
+function Invoke-Scenario([hashtable]$Scenario) {
   foreach ($childHost in $ChildHosts) {
-    $fixture = New-CaseFixture $Scenario $Work
+    $fixture = New-Fixture
     try {
-      $run = Invoke-Helper $childHost (Get-HelperArgs $Scenario $fixture)
-      $reasons = @(Get-CaseFailures $Scenario $fixture $run)
-    } finally { Close-CaseFixture $fixture }
-    $verdict = 'PASS'; if ($reasons.Count) { $verdict = 'FAIL' }
+      & $Scenario.Build $fixture $Scenario.Arg
+      $run = Invoke-Helper $childHost ($fixture.Args + $FastArgs)
+      $reasons = @(Get-RunFailures $Scenario $fixture $run)
+    } finally { Close-Fixture $fixture }
+    $verdict = if ($reasons.Count) { 'FAIL' } else { 'PASS' }
     $line = '{0} {1} {2} exit={3} {4:0.00}s' -f $verdict, $Scenario.Id, $childHost, $run.Code, $run.Seconds
-    if ($reasons.Count) { $line += ' (' + ($reasons -join '; ') + ')' }
+    if ($reasons.Count) { $line += ' (' + ($reasons -join '; ') + ")`n  last output line: " + @($run.Output.Trim() -split "`r?`n")[-1] }
     Write-Output $line
-    if ($reasons.Count) { Write-Output ('  last output line: ' + @($run.Output.Trim() -split "`r?`n")[-1]) }
   }
 }
 
-$work = Join-Path ([IO.Path]::GetTempPath()) ('selftest-cleanup-' + [guid]::NewGuid().ToString('N'))
-$savedTemp = $env:TEMP; $savedTmp = $env:TMP
-try {
-  foreach ($sub in 'tmp', 'outside') { New-Item -ItemType Directory -Path (Join-Path $work $sub) | Out-Null }
-  $env:TEMP = Join-Path $work 'tmp'; $env:TMP = $env:TEMP
-  $lines = @(foreach ($scenario in $Scenarios) { Invoke-Case $scenario $work })
-} finally {
-  $env:TEMP = $savedTemp; $env:TMP = $savedTmp
-  if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
-}
+[void][IO.Directory]::CreateDirectory($ReceiptDir)
+try { $lines = @(foreach ($scenario in $Scenarios) { Invoke-Scenario $scenario }) }
+finally { Remove-Item -LiteralPath $ReceiptDir -Recurse -Force -ErrorAction SilentlyContinue }
 $lines
 $results = @($lines | Where-Object { $_ -match '^(PASS|FAIL) ' })
 $passed = @($results | Where-Object { $_ -like 'PASS *' }).Count
-Write-Output ("selftest-cleanup: {0}/{1} passed, helper={2}" -f $passed, $results.Count, $Helper)
+Write-Output ('selftest-cleanup: {0}/{1} passed, helper={2}' -f $passed, $results.Count, $Helper)
 if ($results.Count -eq $Scenarios.Count * $ChildHosts.Count -and $passed -eq $results.Count) { exit $ExitAllPassed }
 exit $ExitSomeFailed
