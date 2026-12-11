@@ -60,14 +60,15 @@ function bases({ result, inputs, language, t }: Shown, byRoi: boolean, byRi: boo
 
 /** The two decision lines, and when they disagree, the sentence for the conflict's direction. */
 export function Decisions(shown: Shown) {
-  const { result, projectGains, t } = shown;
+  const { result, projectBreaksEven, t } = shown;
   const { decision, project, after } = result;
   if (!decision || !project || !after)
     return <p className="investment-note">{t("center.noProject")}</p>;
   const byRoi = decision.byRoi === "accept";
   const byRi = decision.byResidualIncome === "accept";
   const basis = bases(shown, byRoi, byRi);
-  const sentence = byRoi ? "conflictReverse" : projectGains ? "conflictGain" : "conflictEven";
+  // In the forward conflict the exact residual income is ≥ 0, so "not breaking even" is "gains".
+  const sentence = byRoi ? "conflictReverse" : projectBreaksEven ? "conflictEven" : "conflictGain";
   const { project: p, required, now } = basis.conflict;
   // Which of the sentence's comparisons are strict: "just meets" and "not below" hold at a tie.
   const tied =
@@ -86,7 +87,7 @@ export function Decisions(shown: Shown) {
         <p className="investment-conflict">
           <strong>
             <span aria-hidden="true">⚠ </span>
-            {t("center.conflict")}
+            {t(projectBreaksEven ? "center.measuresDisagree" : "center.conflict")}
           </strong>{" "}
           {t(`center.${sentence}`, basis.conflict)}
           {tied && t("center.conflictTied")}

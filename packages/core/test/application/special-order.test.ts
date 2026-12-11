@@ -12,6 +12,8 @@ import { specialOrderScope } from "../../src/application/ai-interpret-scopes/spe
 import { ma9Contrasts, ma9MinimumPriceLayers, ma9SpecialOrder as ma9 } from "@erp/core/textbook";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
+/** AUDIT-08: the regular sales displaced beyond capacity earn exactly no margin. */
+const zeroMargin: SpecialOrderInputs = { ...ma9.inputs, regularPrice: "180.00" };
 
 describe("MA-9 special order", () => {
   it("matches every hand-calculated figure, keys in order (shown layer)", () => {
@@ -126,6 +128,14 @@ describe("MA-9 claims (AUDIT-02, D1144)", () => {
     // An opportunity cost of exactly zero is not negative.
     expect(claimsOf(ma9Contrasts.noDisplacement.inputs).negativeOpportunity).toBe(false);
   });
+
+  // AUDIT-08 (D1158 ④): displaced sales that earn no margin cost nothing to give up.
+  it("has a zero opportunity cost only beyond capacity with an opportunity cost of exactly 0", () => {
+    expect(claimsOf(zeroMargin).zeroOpportunity).toBe(true);
+    expect(claimsOf(ma9.inputs).zeroOpportunity).toBe(false);
+    expect(claimsOf(ma9Contrasts.negativeMargin.inputs).zeroOpportunity).toBe(false);
+    expect(claimsOf(ma9Contrasts.noDisplacement.inputs).zeroOpportunity).toBe(false);
+  });
 });
 
 describe("MA-9 Copilot claim (AUDIT-02, D1144)", () => {
@@ -142,6 +152,10 @@ describe("MA-9 Copilot claim (AUDIT-02, D1144)", () => {
   it("adds the loss-making sentence only when the opportunity cost is negative", () => {
     expect(claimFor(ma9Contrasts.negativeMargin.inputs)).toContain(sentence);
     expect(claimFor(ma9.inputs)).toBe("");
+  });
+
+  it("keeps the claim unchanged when the opportunity cost is 0 (AUDIT-08, D1158)", () => {
+    expect(claimFor(zeroMargin)).toBe("");
   });
 
   it("no longer says it in the fixed instruction", () => {

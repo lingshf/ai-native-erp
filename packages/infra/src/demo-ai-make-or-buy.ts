@@ -1,4 +1,5 @@
 import type { MakeOrBuyContext } from "@erp/core/application";
+import { makeOrBuyClaims } from "@erp/core/contracts/make-or-buy";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -46,11 +47,24 @@ function maximumPriceSentence(language: DemoLanguage, { maximumPurchasePrice }: 
     : `The highest acceptable purchase price is about ${maximumPurchasePrice} (rounded). `;
 }
 
-/** Teaching mode only: the allocated cost occurs either way and the full unit cost misleads. */
-function fullCostPrinciple(language: DemoLanguage, { fullCost }: Figures) {
+/**
+ * Teaching mode only: what the full unit cost is made of, by `makeOrBuyClaims` alone (D1158 ④).
+ * Whatever it is made of, the shown unit amounts are rounded and never decide the case.
+ */
+function fullCostPrinciple(language: DemoLanguage, figures: Figures) {
+  const { allocatedFixedCost: allocated, unitCost } = figures.fullCost;
+  const gap = makeOrBuyClaims(figures).fullCostGap;
+  if (gap === "allocated")
+    return language === "zh"
+      ? `本例分摊的共同固定成本 ${allocated} 元两种方案都会发生；完全单位成本 ${unitCost} 元包含它，不能直接与外购单价比较。`
+      : ` Here the allocated common fixed cost of ${allocated} occurs either way; the full unit cost of ${unitCost} includes it, so it cannot be compared directly with the purchase price.`;
+  if (gap === "opportunityOnly")
+    return language === "zh"
+      ? `本例没有分摊的共同固定成本；完全单位成本 ${unitCost} 元不含闲置产能的机会成本 ${figures.make.opportunityCost} 元，也不能直接与外购单价比较。`
+      : ` Here there is no allocated common fixed cost; the full unit cost of ${unitCost} leaves out the idle capacity's opportunity cost of ${figures.make.opportunityCost}, so it cannot be compared directly with the purchase price either.`;
   return language === "zh"
-    ? `本例分摊的共同固定成本 ${fullCost.allocatedFixedCost} 元两种方案都会发生；完全单位成本 ${fullCost.unitCost} 元包含它，不能直接与外购单价比较。`
-    : ` Here the allocated common fixed cost of ${fullCost.allocatedFixedCost} occurs either way; the full unit cost of ${fullCost.unitCost} includes it, so it cannot be compared directly with the purchase price.`;
+    ? `本例没有分摊的共同固定成本，闲置产能也没有其他收益，完全成本与自制的相关成本由相同的成本项目构成；但完全单位成本 ${unitCost} 元是舍入后的展示值，决定仍按总额差额 ${figures.difference} 元，不用单价比较。`
+    : ` Here there is no allocated common fixed cost and the idle capacity earns nothing else, so the full cost is made of the same costs as the relevant cost of making; but the full unit cost of ${unitCost} is rounded for display, so the decision still follows the total difference of ${figures.difference}, not a comparison of unit prices.`;
 }
 
 /**

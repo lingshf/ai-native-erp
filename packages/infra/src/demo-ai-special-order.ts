@@ -35,16 +35,29 @@ function decisionSentence(
     : `The incremental profit is ${profit}, so reject the order; ${threshold}. `;
 }
 
-/** The opportunity cost when regular sales are displaced; nothing when the order fits. */
+/**
+ * The opportunity cost when regular sales are displaced, by its sign (D1158 ④, from
+ * `specialOrderClaims` alone); no opportunity cost when the order fits.
+ */
 function displacedSentence(language: DemoLanguage, figures: Figures) {
-  const { displacedUnits, spareCapacity, incremental } = figures;
-  if (specialOrderClaims(figures).withinCapacity)
+  const { displacedUnits: displaced, spareCapacity: spare, incremental } = figures;
+  const cost = incremental.opportunityCost;
+  const { withinCapacity, zeroOpportunity, negativeOpportunity } = specialOrderClaims(figures);
+  if (withinCapacity)
     return language === "zh"
-      ? `订单在剩余产能 ${spareCapacity} 件之内，不挤占正常销售，没有机会成本。`
-      : `The order fits within the spare capacity of ${spareCapacity} units, so no regular sales are lost and there is no opportunity cost. `;
+      ? `订单在剩余产能 ${spare} 件之内，不挤占正常销售，没有机会成本。`
+      : `The order fits within the spare capacity of ${spare} units, so no regular sales are lost and there is no opportunity cost. `;
+  if (zeroOpportunity)
+    return language === "zh"
+      ? `订单超出剩余产能 ${spare} 件，挤占正常销售 ${displaced} 件，但这些正常销售的边际贡献为 0，机会成本 ${cost} 元，不影响决定。`
+      : `The order goes beyond the spare capacity of ${spare} units and displaces ${displaced} regular units, but they earn no contribution margin: the opportunity cost is ${cost} and does not affect the decision. `;
+  if (negativeOpportunity)
+    return language === "zh"
+      ? `订单超出剩余产能 ${spare} 件，挤占正常销售 ${displaced} 件；这些正常销售本身亏损，机会成本 ${cost} 元为负，挤占它们反而减少损失。`
+      : `The order goes beyond the spare capacity of ${spare} units and displaces ${displaced} regular units, which were themselves loss-making: the opportunity cost of ${cost} is negative, so displacing them reduces the loss. `;
   return language === "zh"
-    ? `订单超出剩余产能 ${spareCapacity} 件，挤占正常销售 ${displacedUnits} 件，失去的边际贡献即机会成本 ${incremental.opportunityCost} 元，是决定的关键。`
-    : `The order goes beyond the spare capacity of ${spareCapacity} units and displaces ${displacedUnits} regular units; the contribution margin lost, an opportunity cost of ${incremental.opportunityCost}, decides the case. `;
+    ? `订单超出剩余产能 ${spare} 件，挤占正常销售 ${displaced} 件，失去的边际贡献即机会成本 ${cost} 元，是决定的关键。`
+    : `The order goes beyond the spare capacity of ${spare} units and displaces ${displaced} regular units; the contribution margin lost, an opportunity cost of ${cost}, decides the case. `;
 }
 
 /** Fixed cost is the same in both columns, so it does not affect the decision. */

@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import {
   calculateProcessCosting,
+  processCostingClaims,
   processCostingExact,
   type ProcessCostingExact,
   type ProcessCostingInputs,
@@ -14,6 +15,12 @@ import {
   ma8ProcessCosting as ma8,
   ma8RoundingFixture as rounding,
 } from "@erp/core/textbook";
+import {
+  processCostingElementsCancel,
+  processCostingExactTie,
+  processCostingNoOpening,
+  processCostingRoundedTie,
+} from "../support/audit-08-inputs.ts";
 
 const plus = (...values: Ratio[]): Ratio =>
   values.reduce((a, b) => ({ n: a.n * b.d + b.n * a.d, d: a.d * b.d }), { n: 0n, d: 1n });
@@ -177,5 +184,33 @@ describe("MA-8 edges", () => {
       },
       fifo: { completed: { total: "2000000000000.00" }, endingWip: { total: "2000000000000.00" } },
     });
+  });
+});
+
+describe("MA-8 claims (AUDIT-08, D1158 ③)", () => {
+  const shown = (inputs: ProcessCostingInputs) => {
+    const result = calculateProcessCosting(inputs);
+    if (result.status !== "value" || result.fifo.status !== "value")
+      throw new Error("FIFO applies");
+    return { average: result.weightedAverage.completed.total, fifo: result.fifo.completed.total };
+  };
+
+  it("has opening work in process only when units were open", () => {
+    expect(processCostingClaims(ma8.inputs).openingWip).toBe(true);
+    expect(processCostingClaims(processCostingNoOpening).openingWip).toBe(false);
+  });
+
+  it("allocates differently, alike, or not at all under FIFO", () => {
+    expect(processCostingClaims(ma8.inputs).allocation).toBe("different");
+    expect(processCostingClaims(processCostingNoOpening).allocation).toBe("same");
+    expect(processCostingClaims(processCostingExactTie).allocation).toBe("same");
+    expect(processCostingClaims(processCostingElementsCancel).allocation).toBe("same");
+    expect(processCostingClaims(none.inputs).allocation).toBe("same");
+    expect(processCostingClaims(notCompleted.inputs).allocation).toBe("fifoNotApplicable");
+  });
+
+  it("reads the exact allocation, not the totals rounded to the same 16000.01", () => {
+    expect(shown(processCostingRoundedTie)).toEqual({ average: "16000.01", fifo: "16000.01" });
+    expect(processCostingClaims(processCostingRoundedTie).allocation).toBe("different");
   });
 });

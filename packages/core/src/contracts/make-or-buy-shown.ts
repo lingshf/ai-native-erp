@@ -119,3 +119,23 @@ export function makeOrBuyFigures(inputs: MakeOrBuyInputs): MakeOrBuyFigures {
     },
   };
 }
+
+/**
+ * AUDIT-08 (D1158 ④, MA10-2): which costs the full cost is made of, against the relevant cost of
+ * making. Amounts are whole cents, so the shown figures are exact here. It judges what the costs
+ * are made of, never their size: the decision always follows the exact total `difference`.
+ * - `allocated` → ✦ demo "the full unit cost includes the allocated cost";
+ * - `opportunityOnly` → ✦ demo "no allocated cost; the full unit cost leaves out the opportunity
+ *   cost";
+ * - `none` → ✦ demo "made of the same costs, but the decision still follows the total difference".
+ * The outbound text is one rule for every value and does not read this.
+ */
+export type MakeOrBuyFullCostGap = "allocated" | "opportunityOnly" | "none";
+export interface MakeOrBuyClaims {
+  readonly fullCostGap: MakeOrBuyFullCostGap;
+}
+
+export function makeOrBuyClaims(result: MakeOrBuyFigures): MakeOrBuyClaims {
+  if (centsOf(result.fullCost.allocatedFixedCost) > 0n) return { fullCostGap: "allocated" };
+  return { fullCostGap: centsOf(result.make.opportunityCost) > 0n ? "opportunityOnly" : "none" };
+}

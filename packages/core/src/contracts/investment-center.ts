@@ -136,9 +136,10 @@ export function calculateInvestmentCenter(inputs: InvestmentCenterInputs): Inves
   return issues.length ? { status: "invalid", issues } : investmentCenterFigures(inputs);
 }
 
-export { exactInvestmentCenter } from "./investment-center-figures.ts";
+export { exactInvestmentCenter, investmentCenterClaims } from "./investment-center-figures.ts";
 export type {
   ExactInvestmentCenter,
+  InvestmentCenterClaims,
   InvestmentCenterDecision,
   InvestmentCenterFigures,
   Ratio,

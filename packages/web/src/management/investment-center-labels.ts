@@ -67,6 +67,7 @@ export const investmentCenterZh = {
   "center.byResidualIncomeBasis": "（项目剩余收益 {income} {sign} 0）",
   "center.byResidualIncomeBasisTied": "（项目剩余收益舍入后为 {income}；按未舍入值，它略低于 0）",
   "center.conflict": "目标不一致",
+  "center.measuresDisagree": "两种指标结论不同",
   "center.conflictTied": "其中舍入后相同的报酬率按未舍入值比较。",
   "center.conflictGain":
     "两种指标给出相反的决定：项目报酬率 {project} 高于公司要求 {required}，对公司有利；但低于本中心现在的 {now}，按投资报酬率考核的经理会拒绝。",

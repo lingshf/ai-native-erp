@@ -10,7 +10,7 @@ import { decimalText } from "./page-text.ts";
 export type Shown = {
   inputs: InvestmentCenterInputs;
   result: InvestmentCenterFigures;
-  projectGains: boolean;
+  projectBreaksEven: boolean;
   language: Language;
   t: InvestmentCenterText;
 };

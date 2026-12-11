@@ -4,6 +4,7 @@ import { ma9Contrasts, ma9SpecialOrder as ma9 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoSpecialOrder } from "../src/demo-ai-special-order.ts";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
+import { specialOrderZeroOpportunity } from "../../core/test/support/audit-08-inputs.ts";
 
 // FAMA-19 (D945) AC 5: the demo answer quotes the context's own figures in both languages.
 const answer = (inputs: typeof ma9.inputs) =>
@@ -94,5 +95,30 @@ describe("demoSpecialOrder", () => {
     expect(en.text.includes("there is no opportunity cost")).toBe(within);
     expect(zh.text.includes("挤占正常销售 600 件")).toBe(!within);
     expect(en.text.includes("displaces 600 regular units")).toBe(!within);
+  });
+});
+
+// AUDIT-08 (D1158 ④): the opportunity cost by its sign, only the changed sentence.
+describe("demoSpecialOrder opportunity cost (AUDIT-08)", () => {
+  it("keeps 'decides the case' for a positive opportunity cost", () => {
+    const { zh, en } = answer(ma9.inputs);
+    expect(zh.text).toContain("是决定的关键");
+    expect(en.text).toContain("decides the case");
+  });
+
+  it("says an opportunity cost of 0.00 does not affect the decision", () => {
+    const { zh, en } = answer(specialOrderZeroOpportunity);
+    expect(zh.text).toContain("边际贡献为 0，机会成本 0.00 元，不影响决定");
+    expect(en.text).toContain("the opportunity cost is 0.00 and does not affect the decision");
+    for (const text of [zh.text, en.text])
+      expect(text).not.toMatch(/是决定的关键|decides the case/u);
+  });
+
+  it("says displacing loss-making sales reduces the loss", () => {
+    const { zh, en } = answer(ma9Contrasts.negativeMargin.inputs);
+    expect(zh.text).toContain("这些正常销售本身亏损，机会成本 -6000.00 元为负");
+    expect(en.text).toContain("the opportunity cost of -6000.00 is negative");
+    for (const text of [zh.text, en.text])
+      expect(text).not.toMatch(/是决定的关键|decides the case/u);
   });
 });

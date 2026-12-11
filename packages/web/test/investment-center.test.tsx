@@ -12,6 +12,10 @@ import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { investmentCenterEn as en } from "../src/management/investment-center-labels-en.ts";
 import { investmentCenterZh as zh } from "../src/management/investment-center-labels.ts";
 import { ma13Inputs } from "../src/management/use-investment-center.ts";
+import {
+  investmentCenterBreaksEven,
+  investmentCenterRoundsToZero,
+} from "../../core/test/support/audit-08-inputs.ts";
 import { prefer } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import {
@@ -50,10 +54,11 @@ function expectConflict(
     .replace("{project}", `${project?.roi} %`)
     .replace("{required}", "15.00 %")
     .replace("{now}", `${current.roi} %`);
-  expect([...shown].map((line) => line.textContent)).toEqual([
-    `⚠ ${zh["center.conflict"]} ${sentence}`,
-  ]);
+  const title = key === "conflictEven" ? "center.measuresDisagree" : "center.conflict";
+  expect([...shown].map((line) => line.textContent)).toEqual([`⚠ ${zh[title]} ${sentence}`]);
 }
+/** The conflict line's text, title first. */
+const conflictLine = () => document.querySelector(".investment-conflict")?.textContent ?? "";
 
 describe("investment-centre page: results (FAMA-26)", () => {
   it("keeps the page's MA-13 sample equal to the textbook's", () => {
@@ -167,6 +172,38 @@ describe("investment-centre page: the contrasts (FAMA-26)", () => {
     expect(table.find((row) => row[0] === "营业利润")?.[1]).toBe("100.00");
     expect(table.find((row) => row[0] === "要求的报酬")?.[1]).toBe("50.00");
     expect(table.find((row) => row[0] === "剩余收益")?.[1]).toBe("50.01");
+  });
+});
+
+describe("investment-centre page: the conflict title (AUDIT-08, D1158 ⑥)", () => {
+  it.each([
+    ["zh", zh],
+    ["en", en],
+  ] as const)(
+    "titles a project that only breaks even as a disagreement, in %s",
+    async (language, t) => {
+      serve();
+      prefer(language, false, "red");
+      render(<App />);
+      await figures(t);
+      fill(t, investmentCenterBreaksEven);
+      await figures(t);
+      const even = t["center.conflictEven"].split("{")[0] ?? "";
+      expect(conflictLine().startsWith(`⚠ ${t["center.measuresDisagree"]} ${even}`)).toBe(true);
+      expect(conflictLine()).not.toContain(t["center.conflict"]);
+    },
+  );
+
+  it("keeps the conflict title when the project gains, even by an RI shown as 0.00", async () => {
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await figures(zh);
+    fill(zh, investmentCenterRoundsToZero);
+    const table = rows(await figures(zh));
+    expect(table.find((row) => row[0] === "剩余收益")?.[2]).toBe("0.00");
+    expect(conflictLine()).toMatch(new RegExp(`^⚠ ${zh["center.conflict"]} `, "u"));
+    expect(conflictLine()).not.toContain(zh["center.measuresDisagree"]);
   });
 });
 

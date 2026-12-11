@@ -7,6 +7,7 @@ import {
 } from "./process-costing-calc.ts";
 import {
   add,
+  compare,
   decimal,
   div,
   isZero,
@@ -114,6 +115,40 @@ function difference(exact: ProcessCostingExact): ProcessCostingDifference {
     status: "value",
     completed: money(sub(average.completed, first.completed)),
     endingWip: money(sub(endingTotal(average), endingTotal(first))),
+  };
+}
+
+/**
+ * AUDIT-08 (D1158 ③): what the ✦ demo answer may say about the two methods, judged on the exact
+ * layer — never on shown text, never through Number, never by comparing rounded amounts.
+ * - `openingWip` → true: the opening work's cost makes FIFO's figure differ in kind ("口径不同");
+ *   false: both methods share out only this month's costs, so they are the same.
+ * - `allocation` → `fifoNotApplicable`: only the weighted average shares out the cost;
+ *   `same`: both methods split the cost the same way between completed and ending work;
+ *   `different`: they split it differently.
+ * The outbound text says none of these. The inputs must already have passed
+ * `processCostingIssues`.
+ */
+export type ProcessCostingAllocation = "fifoNotApplicable" | "same" | "different";
+export interface ProcessCostingClaims {
+  readonly openingWip: boolean;
+  readonly allocation: ProcessCostingAllocation;
+}
+
+function allocation({
+  weightedAverage: average,
+  fifo: first,
+}: ProcessCostingExact): ProcessCostingAllocation {
+  if ("status" in first) return "fifoNotApplicable";
+  const sameCompleted = compare(average.completed, first.completed) === 0;
+  const sameEnding = compare(endingTotal(average), endingTotal(first)) === 0;
+  return sameCompleted && sameEnding ? "same" : "different";
+}
+
+export function processCostingClaims(inputs: ProcessCostingInputs): ProcessCostingClaims {
+  return {
+    openingWip: !isZero(decimal(inputs.openingUnits)),
+    allocation: allocation(processCostingExact(inputs)),
   };
 }
 

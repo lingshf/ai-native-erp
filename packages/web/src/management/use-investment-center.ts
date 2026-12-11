@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   calculateInvestmentCenter,
-  exactInvestmentCenter,
+  investmentCenterClaims,
   type InvestmentCenterField,
   type InvestmentCenterInputs,
   type InvestmentCenterIssue,
@@ -59,9 +59,9 @@ export function useInvestmentCenter() {
   }, [params, setParams]);
   const calculated = calculateInvestmentCenter(inputs);
   const valid = calculated.status !== "invalid";
-  // The forward conflict's wording turns on the project's exact residual income, never the shown one.
-  const projectGains =
-    valid && (exactInvestmentCenter(inputs).project?.residualIncome.n ?? 0n) > 0n;
+  // The conflict's title and wording turn on the project's exact residual income being 0, never
+  // the shown one (D1158 ⑥): `investmentCenterClaims` decides it, the page only reads it.
+  const projectBreaksEven = valid && investmentCenterClaims(inputs).projectBreaksEven;
   return {
     inputs,
     setField: (field: InvestmentCenterField, value: string) =>
@@ -69,7 +69,7 @@ export function useInvestmentCenter() {
     loadSample: () => setInputs(ma13Inputs),
     issues: fieldIssues(inputs, valid ? [] : calculated.issues),
     result: valid ? calculated : undefined,
-    projectGains,
+    projectBreaksEven,
   };
 }
 

@@ -1,8 +1,14 @@
 // FAMA-23 (D980) AC 1–2: MA-11's hand-calculated figures (shown layer), the three contrast cases,
 // the identity drop − keep = change, and the bounds of the calculation.
 import { describe, expect, it } from "vitest";
-import { calculateKeepOrDrop, keepOrDropExact } from "@erp/core/contracts/keep-or-drop";
+import {
+  calculateKeepOrDrop,
+  type KeepOrDropInputs,
+  keepOrDropClaims,
+  keepOrDropExact,
+} from "@erp/core/contracts/keep-or-drop";
 import { ma11Contrasts, ma11KeepOrDrop as ma11 } from "@erp/core/textbook";
+import { keepOrDropBreakEven, keepOrDropNoAllocation } from "../support/audit-08-inputs.ts";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
 const cases = [["sample", ma11], ...Object.entries(ma11Contrasts)] as const;
@@ -151,5 +157,24 @@ describe("MA-11 calculation bounds", () => {
       decision: "drop",
       companyProfit: { keep: "-4000000000000.00", drop: "-1999999999999.99" },
     });
+  });
+});
+
+describe("MA-11 claims (AUDIT-08, D1158 ④)", () => {
+  const claimsOf = (inputs: KeepOrDropInputs) => {
+    const result = calculateKeepOrDrop(inputs);
+    if (result.status !== "value") throw new Error("the inputs are valid");
+    return keepOrDropClaims(result);
+  };
+
+  it("has an operating loss only below 0 (-24437.50), not at 50562.50 or 0.00", () => {
+    expect(claimsOf(ma11.inputs).operatingLoss).toBe(true);
+    expect(claimsOf(keepOrDropNoAllocation).operatingLoss).toBe(false);
+    expect(claimsOf(keepOrDropBreakEven).operatingLoss).toBe(false);
+  });
+
+  it("has an allocated cost only above 0", () => {
+    expect(claimsOf(ma11.inputs).hasAllocatedCost).toBe(true);
+    expect(claimsOf(keepOrDropNoAllocation).hasAllocatedCost).toBe(false);
   });
 });

@@ -124,19 +124,28 @@ export { specialOrderExact, type Ratio, type SpecialOrderExact } from "./special
  * - `withinCapacity` → page `specialOrder.spare` (else `.displaced`); ✦ demo "no opportunity cost"
  *   (else the displaced sentence).
  * - `negativeOpportunity` → page `specialOrder.negativeOpportunity`; ✦ scope claim "the displaced
- *   regular sales were themselves loss-making".
+ *   regular sales were themselves loss-making"; ✦ demo "displacing them reduces the loss".
+ * - `zeroOpportunity` (AUDIT-08, D1158 ④) → ✦ demo "the opportunity cost is 0.00 and does not
+ *   affect the decision"; the scope claim does not read it, so the outbound text is unchanged.
+ * Only when sales are displaced does the opportunity cost split three ways: above 0 (✦ demo "decides
+ * the case"), `zeroOpportunity` or `negativeOpportunity`.
  */
 export interface SpecialOrderClaims {
   /** No regular sales are displaced. */
   readonly withinCapacity: boolean;
   /** The opportunity cost is below zero: the displaced sales lost money. */
   readonly negativeOpportunity: boolean;
+  /** Sales are displaced, but they earned no contribution margin: the opportunity cost is 0. */
+  readonly zeroOpportunity: boolean;
 }
 
 /** Units are whole and amounts are whole cents, so the shown figures are exact here. */
 export function specialOrderClaims(result: SpecialOrderFigures): SpecialOrderClaims {
+  const withinCapacity = BigInt(result.displacedUnits) === 0n;
+  const opportunity = cents(result.incremental.opportunityCost);
   return {
-    withinCapacity: BigInt(result.displacedUnits) === 0n,
-    negativeOpportunity: cents(result.incremental.opportunityCost) < 0n,
+    withinCapacity,
+    negativeOpportunity: opportunity < 0n,
+    zeroOpportunity: !withinCapacity && opportunity === 0n,
   };
 }

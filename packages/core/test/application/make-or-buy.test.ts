@@ -1,8 +1,14 @@
 // FAMA-21 (D959) AC 1–2: MA-10's hand-calculated figures (shown layer), the two layers of the
 // maximum price, the two contrast cases and the bounds of the calculation.
 import { describe, expect, it } from "vitest";
-import { calculateMakeOrBuy, makeOrBuyExact } from "@erp/core/contracts/make-or-buy";
+import {
+  calculateMakeOrBuy,
+  type MakeOrBuyInputs,
+  makeOrBuyClaims,
+  makeOrBuyExact,
+} from "@erp/core/contracts/make-or-buy";
 import { ma10Contrasts, ma10MakeOrBuy as ma10, ma10MaximumPriceLayers } from "@erp/core/textbook";
+import { makeOrBuyGaps } from "../support/audit-08-inputs.ts";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
 
@@ -83,5 +89,27 @@ describe("MA-10 calculation bounds", () => {
         unitCost: "3000000002000.00",
       },
     });
+  });
+});
+
+describe("MA-10 claims (AUDIT-08, D1158 ④)", () => {
+  const gapOf = (inputs: MakeOrBuyInputs) => {
+    const result = calculateMakeOrBuy(inputs);
+    if (result.status !== "value") throw new Error("the inputs are valid");
+    return makeOrBuyClaims(result).fullCostGap;
+  };
+
+  it("names what the full unit cost adds to the purchase comparison", () => {
+    expect(gapOf(ma10.inputs)).toBe("allocated");
+    expect(gapOf(makeOrBuyGaps.allocated)).toBe("allocated");
+    expect(gapOf(makeOrBuyGaps.opportunityOnly)).toBe("opportunityOnly");
+    expect(gapOf(makeOrBuyGaps.none)).toBe("none");
+  });
+
+  it("decides to make from the exact difference while both unit amounts show 77.14", () => {
+    const result = calculateMakeOrBuy(makeOrBuyGaps.none);
+    if (result.status !== "value") throw new Error("the inputs are valid");
+    expect([result.fullCost.unitCost, result.maximumPurchasePrice]).toEqual(["77.14", "77.14"]);
+    expect([result.difference, result.decision]).toEqual(["40.00", "make"]);
   });
 });
