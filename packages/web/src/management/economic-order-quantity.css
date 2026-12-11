@@ -1,0 +1,85 @@
+/* FAMA-49 (D1142): the economic order quantity page. Shared looks live in components.css; this
+ * lays out the three input groups, the figure and annual cost tables (each scrolls in its own
+ * .grid-wrap.scroll-hint, numbers never wrap) and the notes. A custom size costing more shows
+ * in the warning colour. */
+.eoq,
+.eoq-inputs,
+.eoq-group,
+.eoq-results,
+.eoq-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.eoq h3,
+.eoq h4,
+.eoq-note,
+.eoq-notes {
+  margin: 0;
+}
+.eoq-note {
+  color: var(--color-text-muted);
+}
+.eoq-notes {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-4);
+}
+.eoq-group {
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.eoq-group > h4 {
+  grid-column: 1 / -1;
+}
+.eoq-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.eoq-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+.eoq .ui-error-text {
+  display: block;
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.eoq-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.eoq-stale:empty {
+  display: none;
+}
+.eoq-stale {
+  font-weight: 600;
+}
+.eoq-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+.eoq-table th,
+.eoq-table td {
+  white-space: nowrap;
+}
+.eoq-total th,
+.eoq-total td {
+  font-weight: 600;
+}
+.eoq-extra {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+.eoq-table-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}

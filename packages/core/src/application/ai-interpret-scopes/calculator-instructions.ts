@@ -28,6 +28,7 @@ import { jointProductsInstructions } from "./joint-products.ts";
 import { earningsPerShareInstructions } from "./earnings-per-share.ts";
 import { cashBudgetInstructions } from "./cash-budget.ts";
 import { provisionsInstructions } from "./provisions.ts";
+import { economicOrderQuantityInstructions } from "./economic-order-quantity.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
 // the shared rules so ai-interpret.ts takes them in with one line and stays within 250 lines. Later
@@ -67,5 +68,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     earningsPerShare: joined(earningsPerShareInstructions),
     cashBudget: joined(cashBudgetInstructions),
     provisions: joined(provisionsInstructions),
+    economicOrderQuantity: joined(economicOrderQuantityInstructions),
   };
 }

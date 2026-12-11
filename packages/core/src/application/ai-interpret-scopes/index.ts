@@ -65,6 +65,7 @@ import type {
   EarningsPerShareContext,
   CashBudgetContext,
   ProvisionsContext,
+  EconomicOrderQuantityContext,
   LedgerAccountContext,
   BusinessEventContext,
   FxRateContext,
@@ -152,6 +153,7 @@ export type AiInterpretContext =
   | EarningsPerShareContext
   | CashBudgetContext
   | ProvisionsContext
+  | EconomicOrderQuantityContext
   | LedgerAccountContext
   | BusinessEventContext
   | FxRateContext

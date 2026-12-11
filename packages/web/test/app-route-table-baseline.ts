@@ -249,6 +249,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-49 (D1142): appended after cash-budget.
+  [
+    "/management/economic-order-quantity",
+    "/management/economic-order-quantity",
+    "../src/management/EconomicOrderQuantity.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -426,4 +434,10 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.management", "shell.jointProducts", "/management/joint-products", false],
   // FAMA-47 (D1136): appended after joint-products.
   ["shell.nav.management", "shell.cashBudget", "/management/cash-budget", false],
+  [
+    "shell.nav.management",
+    "shell.economicOrderQuantity",
+    "/management/economic-order-quantity",
+    false,
+  ],
 ];

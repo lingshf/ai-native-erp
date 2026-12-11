@@ -40,6 +40,7 @@ import { jointProductsInputSchema } from "./joint-products-schema.ts";
 import { earningsPerShareInputSchema } from "./earnings-per-share-schema.ts";
 import { cashBudgetInputSchema } from "./cash-budget-schema.ts";
 import { provisionInputSchema } from "./provisions-schema.ts";
+import { economicOrderQuantityInputSchema } from "./economic-order-quantity-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import {
   dimensionCodeSchema,
@@ -151,6 +152,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-46 (D1135) swaps `earningsPerShare`.
 // FAMA-47 (D1136) swaps `cashBudget`.
 // FAMA-48 (D1141) swaps `provisions`.
+// FAMA-49 (D1142) swaps `economicOrderQuantity`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -229,6 +231,10 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("earningsPerShare"), input: earningsPerShareInputSchema }),
   z.strictObject({ kind: z.literal("cashBudget"), input: cashBudgetInputSchema }),
   z.strictObject({ kind: z.literal("provisions"), input: provisionInputSchema }),
+  z.strictObject({
+    kind: z.literal("economicOrderQuantity"),
+    input: economicOrderQuantityInputSchema,
+  }),
   ledgerAccountScopeSchema,
   fxRateScopeSchema,
   z.strictObject({

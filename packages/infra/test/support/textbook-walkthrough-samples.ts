@@ -35,3 +35,4 @@ export { walkFa23 } from "./textbook-walkthrough-fa23.ts";
 export { walkFa24 } from "./textbook-walkthrough-fa24.ts";
 export { walkMa18 } from "./textbook-walkthrough-ma18.ts";
 export { walkMa19 } from "./textbook-walkthrough-ma19.ts";
+export { walkMa20 } from "./textbook-walkthrough-ma20.ts";
