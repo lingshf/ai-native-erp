@@ -52,6 +52,11 @@
 | [support-allocation-flow.md](support-allocation-flow.md) | 辅助生产费用分配（MA-17）：总图、样例数字、输入规则与 AI 范围（v0.39.0） |
 | [intangible-assets-flow.md](intangible-assets-flow.md) | 无形资产与研发支出（FA-22）：总图、支出去向、减值与 AI 范围（v0.39.0） |
 | [joint-products-flow.md](joint-products-flow.md) | 联产品成本分配（MA-18）：总图、样例数字、加工决策与 AI 范围（v0.39.0） |
+| [earnings-per-share-flow.md](earnings-per-share-flow.md) | 每股收益（FA-23）：总图、样例数字与稀释判定（v0.40.0） |
+| [cash-budget-flow.md](cash-budget-flow.md) | 季度现金预算（MA-19）：总图、借还规则、年末状态与样例数字（v0.40.0） |
+| [provisions-flow.md](provisions-flow.md) | 预计负债与或有负债（FA-24）：总图、档位与计量、样例数字（v0.40.0） |
+| [economic-order-quantity-flow.md](economic-order-quantity-flow.md) | 经济订货量与再订货点（MA-20）：总图、选取订货量、样例与自定批量（v0.40.0） |
+| [borrowing-costs-flow.md](borrowing-costs-flow.md) | 借款费用资本化（FA-25）：总图、中断与资本化月数、样例数字（v0.40.0） |
 | [dimension-interpret-flow.md](dimension-interpret-flow.md) | 维度配置每行 ✦ 解读（AI-29）：总图、服务端拒绝与面板行为（v0.39.0） |
 | [trade-interpret-s52-s55-flow.md](trade-interpret-s52-s55-flow.md) | 付款核销、贸易调整与明细账的 ✦ AI 解读（AI-23、AI-24、AI-25）：总图与三个白名单（v0.37.0） |
 | [consolidation-elimination-flow.md](consolidation-elimination-flow.md) | 合并抵销（FA-13）：总图、样例数字、不出结果的情形（v0.36.0） |

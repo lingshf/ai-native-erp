@@ -6,7 +6,65 @@
 
 ## [Unreleased]
 
-（暂无。v0.39.0 候选之后合并的条目写在这里。）
+（暂无。v0.40.0 候选基线 `f1b1593067b923442311cfaca4779d751fe15928` 之后合并的条目写在这里；是否并入 v0.40.0 按 D1146 ⑤ 逐项在发布说明里写明。）
+
+## [0.40.0] - 待定（发布日期在日期 PR 填写）
+
+> **状态：候选（未发布）。** 尚未打 tag、未发布 Release；tag 目标由日期 PR 按 D1022 ③ 比较后确定。Demo 窗口尚未开。
+>
+> **版本号**：minor（0.39.0 → 0.40.0，D1146）：Sprint S60–S62 的产品项：每股收益（FA-23）、季度现金预算（MA-19）、预计负债与或有负债（FA-24）、经济订货量与再订货点（MA-20）、借款费用资本化（FA-25）五个计算器，教学样例上限与目录扩充，以及 AUDIT 系列对 ✦ 论断与页面措辞的统一。
+>
+> **范围**：自 v0.39.0 的 tag 目标 `107c7b8a5a03363c26ebc8a2fa8159974a7a1f9e` 起，到候选基线 `f1b1593067b923442311cfaca4779d751fe15928`（AI-LEN-02 #921，均为 main 的 first-parent 祖先）。`git log --first-parent --oneline 107c7b8a5a03363c26ebc8a2fa8159974a7a1f9e..f1b1593067b923442311cfaca4779d751fe15928` 共 44 个提交。含 D1146 ⑤ 要求的 AUDIT-03（`c9970e3fac3fa95f2b710cc1b7c3157636fb8a4a`）与 FA-19-FIX（#899）；S62 的 FAMA-50（FA-25）、AUDIT-04～12、AI-LEN-02 在冻结前合并，也全部在范围内（见发布说明逐项表）。
+>
+> **迁移与依赖**：**没有数据库迁移**（`git diff --name-only 107c7b8a5a03363c26ebc8a2fa8159974a7a1f9e f1b1593067b923442311cfaca4779d751fe15928 -- packages/infra/migrations` 输出为空）。依赖声明和锁文件不变；`packages/core/package.json` 只新增 12 个 `exports` 子路径（见“破坏性变化”）。
+>
+> **版本差异（D483）**：`git diff --shortstat 107c7b8a5a03363c26ebc8a2fa8159974a7a1f9e f1b1593067b923442311cfaca4779d751fe15928 -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`：414 files changed, +28273/−788（含测试与脚本）；含文档与设计的总差异为 611 files changed, +38839/−805。
+
+### Added（用户可见）
+
+- **每股收益（FA-23，FAMA-46，D1135，[#883](https://github.com/lingshf/ai-native-erp/pull/883)）**：新页面 `#/earnings-per-share`（“总账与结账”组，在无形资产与研发支出之后），基本每股收益与稀释每股收益（期权、可转换债券按增量每股收益从小到大试加，严格下降才纳入）；样例 FA-23：加权平均股数 11,500,000，基本 1.00，稀释 0.88；✦ 范围 `earningsPerShare`。只计算，不读账簿，不生成凭证。
+- **季度现金预算（MA-19，FAMA-47，D1136，[#885](https://github.com/lingshf/ai-native-erp/pull/885)）**：新页面 `#/management/cash-budget`（“管理会计”组，在联产品成本分配之后），四季收现、付现、借款、还本、付息与年末余额；样例 MA-19：第 2 季借入 150,000.00，全年付息 3,400.00，年末现金 111,600.00；✦ 范围 `cashBudget`。
+- **预计负债与或有负债（FA-24，FAMA-48，D1141，[#890](https://github.com/lingshf/ai-native-erp/pull/890)）**：新页面 `#/provisions`（“总账与结账”组，在每股收益之后），确认／披露／不披露三档、最佳估计数、折现与补偿资产；样例 FA-24：期望值 105,000.00，账面金额 100,000.00，首年利息 5,000.00，补偿资产 30,000.00；✦ 范围 `provisions`。
+- **经济订货量与再订货点（MA-20，FAMA-49，D1142，[#892](https://github.com/lingshf/ai-native-erp/pull/892)）**：新页面 `#/management/economic-order-quantity`（“管理会计”组，在现金预算之后），订货量、订货与储存成本、安全库存与再订货点，可对比自定批量；样例 MA-20：Q 600，订货与储存成本各 1,200.00，合计 2,520.00，再订货点 80，自定批量 400 合计 2,720.00（多 200.00）；✦ 范围 `economicOrderQuantity`。
+- **借款费用资本化（FA-25，FAMA-50，D1149／D1153，[#903](https://github.com/lingshf/ai-native-erp/pull/903)）**：新页面 `#/borrowing-costs`（“总账与结账”组，在预计负债之后），专门借款与一般借款资本化、闲置资金收益、非正常中断暂停；样例 FA-25：资本化 8 个月，专门借款资本化 76,250.00，一般借款 48,166.67，合计资本化 124,416.67；✦ 范围 `borrowingCosts`。
+- **教学样例目录 40 → 45 行**（新增 FA-23、MA-19、FA-24、MA-20、FA-25）；**教材契约上限 40 → 60**（FAMA-45，[#879](https://github.com/lingshf/ai-native-erp/pull/879)，无用户可见变化）；**AI 解读范围 61 → 66**（`grep -c 'kind: z.literal(' packages/core/src/contracts/ai-interpret.ts`，在 `f1b1593067b923442311cfaca4779d751fe15928` 上为 66）。
+
+### Changed（✦ 论断与页面措辞；页面表格与数字不变，除非另注）
+
+AUDIT 系列让 ✦ 的论断只在其条件成立时才出现，并把论断统一放进契约；对用户的效果是：条件不成立时页面与 ✦ 回答不再带那句话。
+
+- **AUDIT-02（[#891](https://github.com/lingshf/ai-native-erp/pull/891)）**：论断移入契约，页面文案不变；MA-9 的 Copilot 外发说明只在 `negativeOpportunity` 成立时附加那句话。
+- **AUDIT-03（[#897](https://github.com/lingshf/ai-native-erp/pull/897)）**：七个 FA 页统一。FA-9 在 `netOffset` 情形的 ✦ 不再说“不调整任何东西”；FA-10 回收额为 0 时不再写“复原 0.00”；FA-8、10、12、19、21、22 增加外发论断。
+- **FA-19-FIX（[#899](https://github.com/lingshf/ai-native-erp/pull/899)）**：可转换债券转股时无剩余利息调整，措辞为“转股时无剩余利息调整”（英文 *no interest adjustment remains at conversion*）。
+- **AUDIT-05～12（[#905](https://github.com/lingshf/ai-native-erp/pull/905)、[#906](https://github.com/lingshf/ai-native-erp/pull/906)、[#907](https://github.com/lingshf/ai-native-erp/pull/907)、[#913](https://github.com/lingshf/ai-native-erp/pull/913)、[#914](https://github.com/lingshf/ai-native-erp/pull/914)、[#915](https://github.com/lingshf/ai-native-erp/pull/915)、[#916](https://github.com/lingshf/ai-native-erp/pull/916)、[#917](https://github.com/lingshf/ai-native-erp/pull/917)、[#920](https://github.com/lingshf/ai-native-erp/pull/920)）**：逐页清点“前提不存在”论断。覆盖 FA-6～FA-20、FA-23、FA-24 与 MA-1、2、5～16、18、19；其中 MA-13 剩余收益恰为 0 时页面标题随之改变，FA-23 增加“每股收益不变，不纳入”结论，FA-24 与 MA-5 增加页面说明。
+- **AI-LEN-02（[#921](https://github.com/lingshf/ai-native-erp/pull/921)）**：MA-5 英文 ✦ 回答缩短到 1200 字符以内。
+
+### 流程（无用户可见变化）
+
+- **CI 稳定性（FLAKY-01，[#880](https://github.com/lingshf/ai-native-erp/pull/880)）**：只改 `.github/workflows`。
+- **AUDIT-01（[#887](https://github.com/lingshf/ai-native-erp/pull/887)）、AUDIT-04（[#901](https://github.com/lingshf/ai-native-erp/pull/901)）**：论断清点文档，无产品代码。
+- 其余提交为设计、任务书、Demo 脚本与 v0.39.0 发布文档。
+
+### 已知限制
+
+- 五个新页面都是单页计算器，不读账簿、不生成凭证；演示 AI 的回答是脚本输出，不是模型。
+- FA-23 假定期权与可转换债券全年在外流通，不含送股与拆股的追溯调整、持续经营净利润的控制数、或有可发行股份。
+- FA-24 把现时义务与可靠计量当作已知条件，不含亏损合同、重组、或有资产与税务影响。
+- FA-25 只算一个会计年度、按月计，资本化开始的三个条件由使用者判断，页面不判断。
+- Demo 尚未运行；Demo 脚本与窗口另行授权，数字以实跑记录为准。
+
+### 破坏性变化 / 升级影响
+
+0.x 阶段 minor 版本可含不兼容变更。**无迁移、无依赖变化。**
+
+- **`demo-textbook`**：路由枚举新增五条路由，目录由 40 行增至 45 行，契约上限由 40 提到 60；假定固定 40 项的调用方须更新。
+- **`ai-interpret`**：请求联合类型新增 5 个成员（`earningsPerShare`、`cashBudget`、`provisions`、`economicOrderQuantity`、`borrowingCosts`）；对联合做穷尽匹配的调用方须补上。
+- **包导出**：`@erp/core` 新增 `./contracts/earnings-per-share`、`./contracts/earnings-per-share-schema`、`./contracts/cash-budget`、`./contracts/cash-budget-schema`、`./contracts/provisions`、`./contracts/provisions-schema`、`./contracts/economic-order-quantity`、`./contracts/economic-order-quantity-claims`、`./contracts/economic-order-quantity-schema`、`./contracts/borrowing-costs`、`./contracts/borrowing-costs-claims`、`./contracts/borrowing-costs-schema`。
+
+### 候选记录
+
+- 首屏体积（来自各 PR 正文）：绝对上限 154,700 B 不变；FA-23 +88 B、MA-19 +58 B、FA-24 +63 B。没有为候选重新测量。
+- 实际 tag 目标、日期、Demo 窗口 SHA 在日期 PR 与证据 PR 中补写。
 
 ## [0.39.0] - 2026-12-11
 
@@ -1806,7 +1864,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.39.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.40.0...HEAD
+[0.40.0]: https://github.com/lingshf/ai-native-erp/compare/v0.39.0...v0.40.0
 [0.39.0]: https://github.com/lingshf/ai-native-erp/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/lingshf/ai-native-erp/compare/v0.37.0...v0.38.0
 [0.37.0]: https://github.com/lingshf/ai-native-erp/compare/v0.36.0...v0.37.0
