@@ -71,7 +71,7 @@
 - 范围说明同样受限：从 `profitAppropriationInstructions` 的静态文字（`ai-interpret-scopes/profit-appropriation.ts:66`）删去“the `lossRecovered` makes good a loss brought forward”，改由 `claims?(context)` 钩子（`registry.ts:109`）按 `lossRecovered` 生成：
   - 为真时，要求先说弥补额弥补了以前年度亏损；
   - 为假时，要求不说本年弥补了亏损，直接从 `appropriationBase` 说起。
-  
+
   生成的说明在两种输入下各测一次。
 - 反例：现有对照用例 `profitForward`（`core/src/textbook/fa10-profit-appropriation-contrasts.ts:81`，期初未分配利润 30,000，弥补额 0.00）。
   - 断言只针对“本年已弥补亏损”这一句：中文回答不含“先弥补以前年度亏损”，英文不含“first makes good”。
