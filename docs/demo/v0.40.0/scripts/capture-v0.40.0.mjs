@@ -1951,7 +1951,7 @@ function fa24Provisions(args) {
 function ma20EconomicOrderQuantity(args) {
   const costs = regionFigures(".eoq-costs-table", "MA-20 cost table", [money("2,520.00"), money("2,720.00"), money("200.00")]);
   const reorder = regionFigures(".eoq-table", "MA-20 tables", [new RegExp(`(?:${L.reorderPoint.zh}|${L.reorderPoint.en.replace(/[()]/gu, "\\$&")})\\s+80(?![\\d.,])`, "u")], { every: true });
-  const answerFigure = [/经济订货量 600 件|Order 600 units at a time/u, plain("2520.00"), plain("2720.00"), plain("200.00"), /再订货点 80 件|reorder point is 80(?![\d.,])/u];
+  const answerFigure = [/经济订货量 600 件|Order 600 units at a time/u, plain("2520.00"), plain("2720.00"), plain("200.00"), /再订货点 80 件|reorder point is 80(?!\d|[.,]\d)/u];
   return calculatorInterpret(args, { id: "MA-20", figure: money("2,520.00"), explain: L.explainMa20, name: "62-ma20-economic-order-quantity", route: /^#\/management\/economic-order-quantity(\?|$)/u, answerFigure, anchor: (page) => page.locator(".eoq-costs-table").first(), also: allOf(costs, reorder) });
 }
 
@@ -2030,8 +2030,10 @@ async function ma19NoBorrowing({ page, combo, tag }) {
     const now = await answerText(page);
     must(combo.lang === "zh" ? now.includes("全年无需借款。") : now.includes("Nothing needs to be borrowed this year."), `${tag} MA-19 answer does not say nothing needs to be borrowed: ${now}`);
     must(plain("415000.00").test(now), `${tag} MA-19 answer does not quote the year-end cash 415000.00: ${now}`);
-    must(!borrowing.test(now), `${tag} MA-19 answer talks of borrowing: ${now}`);
-    must(!repayment.test(now), `${tag} MA-19 answer talks of repayment or all loans repaid: ${now}`);
+    // The fixed "principles" paragraph names borrowing and repayment in general; only the claim part is checked.
+    const claim = now.replace(/(?:会计原理|Accounting principles?)[:：][^\n]*/gu, "");
+    must(!borrowing.test(claim), `${tag} MA-19 answer talks of borrowing: ${now}`);
+    must(!repayment.test(claim), `${tag} MA-19 answer talks of repayment or all loans repaid: ${now}`);
   };
   await quoted();
   log.push({ step: `${tag} MA-19 no-borrowing answer`, answer: await answerText(page) });
