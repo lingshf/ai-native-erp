@@ -59,6 +59,18 @@ describe("demoConsolidationElimination", () => {
     },
   );
 
+  // AUDIT-11 (D1160, FA13-7): the demo reads `consolidationWhollyOwned`, its sentences unchanged.
+  it("answers every spelling of 100 % alike and keeps the split at 99.99 %", () => {
+    const wholly = fa13Contrasts.whollyOwned.inputs;
+    const spelled = (ownershipPercent: string) => answer({ ...wholly, ownershipPercent });
+    expect(spelled("100")).toEqual(spelled("100.00"));
+    expect(spelled("100.0")).toEqual(spelled("100.00"));
+    const below = spelled("99.99");
+    expect(below.zh.text).toContain("其中归属于母公司");
+    expect(below.zh.principles).toContain("少数股东权益");
+    expect(below.en.text).toContain("attributable to the parent");
+  });
+
   it("says a loss swaps the first entry's sides (case 2)", () => {
     const { zh, en } = answer(fa13Contrasts.loss.inputs);
     expect(zh.text).toContain(

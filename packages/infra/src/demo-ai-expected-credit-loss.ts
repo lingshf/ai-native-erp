@@ -1,5 +1,8 @@
 import type { ExpectedCreditLossContext } from "@erp/core/application";
-import { expectedCreditLossAnswerClaims } from "@erp/core/contracts/expected-credit-loss";
+import {
+  expectedCreditLossAnswerClaims,
+  expectedLossUnchanged,
+} from "@erp/core/contracts/expected-credit-loss";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -61,7 +64,7 @@ function allowanceSentence(language: DemoLanguage, row: Row, opening: string) {
       : `The ${unwinding} not recognised goes to the allowance and exactly covers the increase, so this period neither charges nor reverses: ${opening} + ${unwinding} = ${expectedLoss}. `;
   const reversal = claim === "reversal";
   const sum = `${opening} + ${unwinding} ${reversal ? "−" : "+"} ${unsigned(impairment)} = ${expectedLoss}`;
-  const kept = expectedLoss === opening;
+  const kept = expectedLossUnchanged(opening, expectedLoss);
   if (language === "zh")
     return `少确认的 ${unwinding} 元计入损失准备，所以本期只${reversal ? "转回" : "计提"} ${unsigned(impairment)} 元，准备 ${sum} 元。${kept ? `预期信用损失不变也有转回 ${unsigned(impairment)} 元，它抵消计入准备的差额。` : ""}`;
   return `The ${unwinding} not recognised goes to the allowance, so this period ${reversal ? "reverses" : "charges"} only ${unsigned(impairment)}: ${sum}. ${kept ? `Expected losses are unchanged, yet ${unsigned(impairment)} is reversed to offset the amount added to the allowance. ` : ""}`;

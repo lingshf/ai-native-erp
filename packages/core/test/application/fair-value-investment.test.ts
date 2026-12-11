@@ -112,6 +112,22 @@ describe("FA-17 answer claims (AUDIT-06, D1154)", () => {
     );
     expect(fairValueInvestmentInstructions).not.toContain("Dividends are investment income");
   });
+
+  // AUDIT-11 (D1160, FA17-1): no transaction costs, so neither column has one.
+  it("says transaction costs were incurred only when `transactionCostExpense` is not 0.00", () => {
+    const claimOf = (inputs: FairValueInvestmentInputs) =>
+      fairValueInvestmentAnswerClaims(ok(inputs)).transactionCostsIncurred;
+    expect(claimOf(fa17.inputs)).toBe(true);
+    expect(claimOf(fa17Contrasts.noCostsNoDividends.inputs)).toBe(false);
+    expect(claimOf({ ...fa17Contrasts.soldAtOnce.inputs, transactionCosts: "0.00" })).toBe(false);
+    expect(claimOf({ ...fa17.inputs, transactionCosts: "0.01" })).toBe(true);
+  });
+
+  it("tells Copilot to say there are none when `transactionCostExpense` is 0.00", () => {
+    expect(fairValueInvestmentInstructions).toContain(
+      "transaction costs (`transactionCostExpense`) reduce investment income (when it is 0.00 say there are none and both columns start at the same amount), each fair-value change",
+    );
+  });
 });
 
 describe("FA-17 invariants", () => {

@@ -66,9 +66,11 @@ export const fvociDebtInstructions = [
   "minus `closing` amortised cost and `fairValueChange` is this period's accumulated amount minus",
   "the last one's, booked in other comprehensive income, not profit. The last row is the disposal",
   "period, revalued to the sale price before derecognition. From `disposal`, quote",
-  "`carryingAmount` as the price, `ociReclassified` moved to investment income and `totalGain` as",
-  "price minus `amortisedCost`, independent of earlier fair values; a negative amount reverses the",
-  "entry. Quote the `entries` in order. Never multiply or subtract shown values. Do not value the",
+  "`carryingAmount` as the price and `totalGain` as price minus `amortisedCost`, independent of",
+  "earlier fair values. When `ociReclassified` is 0.00, say: At disposal, the accumulated OCI",
+  "balance is zero, so there is no reclassification entry; otherwise `ociReclassified` moves to",
+  "investment income, and a negative amount reverses that entry. Quote the `entries` in order.",
+  "Never multiply or subtract shown values. Do not value the",
   "bond or judge impairment, equity instruments or posting. Amounts are decimal strings.",
 ].join(" ");
 

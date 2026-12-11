@@ -128,15 +128,22 @@ export function equityMethodAcquisition(
  * The page, the ✦ answer and the scope's claims instruction all read it:
  * - `lossUnrecognized` (`unrecognizedLoss` is not 0) → `equityMethod.memorandum` and
  *   `equityMethod.excessLoss`, the ✦ `excessLossSentence`, and the instruction to quote it.
+ * - `hasDividendShare` (AUDIT-11, D1160, FA12-3: the investor's `dividendShare` is not 0, so a
+ *   declared dividend that rounds to 0.00 counts as none) → when false, the ✦ `carryingSentence`
+ *   says no dividend reduces the carrying amount, and the instruction names no dividend entry.
  */
 export interface EquityMethodClaims {
   readonly lossUnrecognized: boolean;
+  readonly hasDividendShare: boolean;
 }
 
 export function equityMethodClaims(
-  result: Pick<EquityMethodFigures, "unrecognizedLoss">,
+  result: Pick<EquityMethodFigures, "unrecognizedLoss" | "dividendShare">,
 ): EquityMethodClaims {
-  return { lossUnrecognized: hundredths(result.unrecognizedLoss) !== 0n };
+  return {
+    lossUnrecognized: hundredths(result.unrecognizedLoss) !== 0n,
+    hasDividendShare: hundredths(result.dividendShare) !== 0n,
+  };
 }
 
 export {

@@ -60,7 +60,8 @@ export async function readFairValueInvestmentContext(
 export const fairValueInvestmentInstructions = [
   "Interpret one equity investment classified two ways in `context.result` for a financial",
   "accountant, in plain text only. `fvtpl` is at fair value through profit or loss: transaction",
-  "costs (`transactionCostExpense`) reduce investment income, each fair-value change is booked in",
+  "costs (`transactionCostExpense`) reduce investment income (when it is 0.00 say there are none",
+  "and both columns start at the same amount), each fair-value change is booked in",
   "profit or loss and `disposalGain` is investment income. `fvoci` is an equity instrument",
   "designated at fair value through other comprehensive income: transaction costs are part of",
   "`initialAmount`, changes go to other comprehensive income and on sale both `disposalDifference`",

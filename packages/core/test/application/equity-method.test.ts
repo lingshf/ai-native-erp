@@ -168,3 +168,33 @@ describe("FA-12 claims (AUDIT-03, D1145)", () => {
     expect(none).toContain("do not mention a memorandum amount");
   });
 });
+
+describe("FA-12 dividend share claim (AUDIT-11, D1160, FA12-3)", () => {
+  const claimsOf = (inputs: EquityMethodInputs) => {
+    const result = calculateEquityMethod(inputs);
+    if (result.status !== "ok") throw new Error(`${result.status} result`);
+    return { result, claims: equityMethodClaims(result) };
+  };
+  const noDividend = { ...fa12.inputs, investeeDividends: "0.00" };
+  // 30.00 % of 0.01 is 0.003, which rounds to a 0.00 share although a dividend was declared.
+  const tinyDividend = { ...fa12.inputs, investeeDividends: "0.01" };
+  const NO_DIVIDEND = "The `dividendShare` is 0.00: say no dividend reduces the carrying amount";
+
+  it("has a dividend share only when the investor's share is not 0.00", () => {
+    expect(claimsOf(fa12.inputs).claims.hasDividendShare).toBe(true);
+    expect(claimsOf(noDividend).claims.hasDividendShare).toBe(false);
+    const tiny = claimsOf(tinyDividend);
+    expect(fa12.inputs.ownershipPercent).toBe("30.00");
+    expect(tiny.result.dividendShare).toBe("0.00");
+    expect(tiny.claims.hasDividendShare).toBe(false);
+  });
+
+  it("tells the model to name no dividend entry only without a dividend share", () => {
+    for (const inputs of [noDividend, tinyDividend]) {
+      const instruction = equityMethodClaimsInstruction(claimsOf(inputs).claims);
+      expect(instruction).toContain(`${NO_DIVIDEND} this period and name no dividend entry.`);
+      expect(instruction).not.toContain("declared");
+    }
+    expect(equityMethodClaimsInstruction(claimsOf(fa12.inputs).claims)).not.toContain(NO_DIVIDEND);
+  });
+});

@@ -14,6 +14,16 @@ const samples: readonly (readonly [string, ExpectedCreditLossInputs])[] = [
   ["FA-18 backToStageTwo", fa18Contrasts.backToStageTwo.inputs],
   ["FA-18 oneStageThree", fa18Contrasts.oneStageThree.inputs],
   ["FA-18 twoStageThree", fa18Contrasts.twoStageThree.inputs],
+  // AUDIT-11 (D1160, FA18-4): the unchanged sentence with the opening spelled without cents.
+  [
+    "FA-18 twoStageThree, opening 300000",
+    {
+      ...fa18Contrasts.twoStageThree.inputs,
+      assessments: fa18Contrasts.twoStageThree.inputs.assessments.map((item, index) =>
+        index === 0 ? { ...item, expectedLoss: "300000" } : item,
+      ),
+    },
+  ],
   ["FA-18 widest", fa18Limits.widest.inputs],
 ];
 

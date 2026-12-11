@@ -22,6 +22,40 @@ const answer = (language: "zh" | "en", inputs: Inputs = fa17.inputs, teaching = 
 const SAMPLE_FIGURES = ["2000.00", "70000.00", "12000.00", "58000.00", "45000.00", "13000.00"];
 
 describe("demoFairValueInvestment", () => {
+  // AUDIT-11 (D1160) FA17-1: no transaction costs, so neither column expenses or capitalises any.
+  it.each([
+    ["noCostsNoDividends", cases.noCostsNoDividends.inputs],
+    ["soldAtOnce, no costs", { ...cases.soldAtOnce.inputs, transactionCosts: "0.00" }],
+  ] as const)(
+    "%s: says there are no transaction costs and both columns start alike",
+    (_, inputs) => {
+      const { fvtpl, fvoci } = fairValueInvestmentResult(inputs);
+      expect(fvtpl.initialAmount).toBe(fvoci.initialAmount);
+      const zh = answer("zh", inputs);
+      expect(zh).toContain(
+        `本例没有交易费用，交易性金融资产不确认费用，两列初始金额相同，都是 ${fvoci.initialAmount} 元。`,
+      );
+      expect(zh).not.toMatch(/交易费用 \S+ 元：|冲减投资收益|计入成本/u);
+      const en = answer("en", inputs);
+      expect(en).toContain(
+        `There are no transaction costs, so FVTPL expenses nothing and both columns start at ${fvoci.initialAmount}.`,
+      );
+      expect(en).not.toMatch(/Transaction costs of|adds them to cost/u);
+    },
+  );
+
+  it("soldAtOnce with no costs: the cost sentence agrees with the same-cost disposal", () => {
+    const zh = answer("zh", { ...cases.soldAtOnce.inputs, transactionCosts: "0.00" });
+    expect(zh).toContain("没有交易费用，两列成本相同，处置差额也相同");
+    expect(zh).not.toContain("因为成本不同");
+  });
+
+  it("sample: keeps the transaction-cost sentence", () => {
+    expect(answer("zh")).toContain("交易费用 2000.00 元：交易性金融资产冲减投资收益");
+    expect(answer("en")).toContain("Transaction costs of 2000.00: FVTPL expenses them");
+    expect(answer("zh")).not.toContain("没有交易费用");
+  });
+
   // AUDIT-06 (D1154) FA17-4: no dividends, so FVOCI's profit or loss is not "dividends only".
   it.each([
     ["noCostsNoDividends", cases.noCostsNoDividends.inputs],

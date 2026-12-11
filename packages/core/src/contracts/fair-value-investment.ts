@@ -131,6 +131,7 @@ export function calculateFairValueInvestment(
 
 export interface FairValueInvestmentAnswerClaims {
   readonly dividends: "received" | "none";
+  readonly transactionCostsIncurred: boolean;
 }
 
 /**
@@ -139,12 +140,22 @@ export interface FairValueInvestmentAnswerClaims {
  *   "Dividends of X are investment income in both columns … dividends only";
  * - 0 → `none`: ✦ "本期没有现金股利……FVOCI 权益没有计入损益的项目" / "There are no cash dividends …
  *   FVOCI equity has nothing in profit or loss".
- * The Copilot instruction carries both cases in one sentence, so it reads none of these.
+ * AUDIT-11 (D1160, FA17-1): whether there are transaction costs. Exact cents only.
+ * - `fvtpl.transactionCostExpense` not 0 → true: ✦ "交易费用 X 元：交易性金融资产冲减投资收益……";
+ * - 0 → false: ✦ "本例没有交易费用……两列初始金额相同" / "There are no transaction costs … both
+ *   columns start at X".
+ * The Copilot instruction carries both cases of each in one sentence, so it reads none of these.
  */
 export function fairValueInvestmentAnswerClaims(result: {
-  readonly fvtpl: Pick<FairValueInvestmentFigures["fvtpl"], "dividendIncome">;
+  readonly fvtpl: Pick<
+    FairValueInvestmentFigures["fvtpl"],
+    "dividendIncome" | "transactionCostExpense"
+  >;
 }): FairValueInvestmentAnswerClaims {
-  return { dividends: cents(result.fvtpl.dividendIncome) === 0n ? "none" : "received" };
+  return {
+    dividends: cents(result.fvtpl.dividendIncome) === 0n ? "none" : "received",
+    transactionCostsIncurred: cents(result.fvtpl.transactionCostExpense) !== 0n,
+  };
 }
 
 export { fairValueInvestmentContextResult, money } from "./fair-value-investment-figures.ts";

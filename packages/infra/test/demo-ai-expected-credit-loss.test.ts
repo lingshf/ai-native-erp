@@ -58,6 +58,34 @@ describe("demoExpectedCreditLoss", () => {
     expect(answer("zh")).not.toContain("预期信用损失不变");
   });
 
+  // AUDIT-11 (D1160) FA18-4: "unchanged" compares exact cents, whatever the spelling.
+  it("case 4 with the opening spelled 300000: still unchanged, still reverses 29985.95", () => {
+    const [first, second] = cases.twoStageThree.inputs.assessments;
+    const spelled: Inputs = {
+      ...cases.twoStageThree.inputs,
+      assessments: [{ ...first, expectedLoss: "300000" }, second],
+    } as Inputs;
+    expect(expectedCreditLossResult(spelled).excerpt[1]?.expectedLoss).toBe("300000.00");
+    expect(answer("zh", spelled)).toContain("预期信用损失不变也有转回 29985.95 元");
+    expect(answer("en", spelled)).toContain(
+      "Expected losses are unchanged, yet 29985.95 is reversed",
+    );
+  });
+
+  it("no unchanged sentence when the expected loss moves or there is no allowance to unwind", () => {
+    const zeroRate: Inputs = {
+      ...cases.twoStageThree.inputs,
+      assessments: [
+        { stage: "3", expectedLoss: "0.00" },
+        { stage: "3", expectedLoss: "0.00" },
+      ],
+    } as Inputs;
+    for (const inputs of [fa18.inputs, zeroRate]) {
+      expect(answer("zh", inputs)).not.toContain("预期信用损失不变");
+      expect(answer("en", inputs)).not.toContain("Expected losses are unchanged");
+    }
+  });
+
   // AUDIT-06 (D1154) FA18-3: an impairment of 0.00 is neither a charge nor a reversal.
   it("impairmentExactlyZero: the unwinding alone covers the increase", () => {
     const zh = answer("zh", impairmentExactlyZero);

@@ -2,6 +2,7 @@ import type { ConsolidationEliminationContext } from "@erp/core/application";
 import {
   type ConsolidationEliminationAnswerClaims,
   consolidationEliminationAnswerClaims,
+  consolidationWhollyOwned,
 } from "@erp/core/contracts/consolidation-elimination";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
@@ -163,8 +164,7 @@ export function demoConsolidationElimination({
   result,
 }: Pick<ConsolidationEliminationContext, "inputs" | "result">): Script {
   const figures = result.status === "ok" ? result : undefined;
-  // By value: the schema accepts "100", "100.0" and "100.00" alike.
-  const wholly = Number(inputs.ownershipPercent) === 100;
+  const wholly = consolidationWhollyOwned(inputs);
   const filled = (shape: Shape) =>
     acquisitionSentence(shape) +
     adjustmentSentence(shape) +
