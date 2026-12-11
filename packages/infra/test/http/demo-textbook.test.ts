@@ -66,7 +66,7 @@ describe("/api/v1/demo/textbook", () => {
     const order =
       "FA-1 FA-2 FA-3 MA-1 MA-2 MA-3 MA-4 FA-4 MA-5 MA-6 FA-5 MA-7 FA-6 MA-8 FA-7 MA-9 FA-8";
     const later =
-      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17";
+      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22";
     expect(samples.map((item: { id: string }) => item.id)).toEqual(`${order} ${later}`.split(" "));
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -132,18 +132,19 @@ describe("/api/v1/demo/textbook", () => {
       ["MA-16", "/management/variable-costing"],
       ["FA-21", "/revenue-recognition"],
       ["MA-17", "/management/support-allocation"],
+      ["FA-22", "/intangible-assets"],
     ];
     const first = -tail.length;
     for (const [index, [id, route]] of tail.entries())
       expect(samples.at(first + index)).toMatchObject({ id, kind: "calculator", route, steps: 0 });
   });
 
-  it("after generation, strictly parses all thirty-eight samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
+  it("after generation, strictly parses all thirty-nine samples in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
     const { call } = await startTextbookApiAt();
     const fa1 = (await call("POST", "/api/v1/demo/textbook", {})).companies[0].company.code;
     const catalogue = textbookCatalogueSchema.parse(await call("GET", "/api/v1/demo/textbook"));
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
-    expect(catalogue.samples).toHaveLength(38);
+    expect(catalogue.samples).toHaveLength(39);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
@@ -236,6 +237,7 @@ describe("/api/v1/demo/textbook", () => {
     ["MA-16", "/management/variable-costing", "/variable", "FAMA-39"],
     ["FA-21", "/revenue-recognition", "/revenue", "FAMA-41"],
     ["MA-17", "/management/support-allocation", "/support", "FAMA-42"],
+    ["FA-22", "/intangible-assets", "/intangible", "FAMA-43"],
   ])("accepts %s's route %s and still rejects any other (%s)", (id, route, other) => {
     const listed = { id, title: "t", month: "2026-01", kind: "calculator", steps: 0 };
     const parse = (route: string) =>

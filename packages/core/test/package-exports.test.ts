@@ -82,6 +82,8 @@ const domainContracts = [
   "revenue-recognition-schema",
   "support-allocation",
   "support-allocation-schema",
+  "intangible-asset",
+  "intangible-asset-schema",
   "costing-posting",
   "costing-posting-schema",
   "insights",

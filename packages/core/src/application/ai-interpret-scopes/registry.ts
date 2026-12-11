@@ -72,6 +72,7 @@ import { fixedAssetDepreciationScope } from "./fixed-asset-depreciation.ts";
 import { variableCostingScope } from "./variable-costing.ts";
 import { revenueRecognitionScope } from "./revenue-recognition.ts";
 import { supportAllocationScope } from "./support-allocation.ts";
+import { intangibleAssetScope } from "./intangible-asset.ts";
 import { ledgerAccountScope } from "./ledger-account.ts";
 import { businessEventScope } from "./business-event.ts";
 import { fxRateScope } from "./fx-rate.ts";
@@ -230,6 +231,7 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   variableCosting: variableCostingScope,
   revenueRecognition: revenueRecognitionScope,
   supportAllocation: supportAllocationScope,
+  intangibleAsset: intangibleAssetScope,
   ledgerAccount: ledgerAccountScope,
   businessEvent: businessEventScope,
   fxRate: fxRateScope,

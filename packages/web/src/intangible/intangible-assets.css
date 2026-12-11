@@ -1,0 +1,86 @@
+/* FAMA-43 (D1129): the intangible assets page. Shared looks live in components.css; this lays out
+ * the fields, the optional test and the two tables (each scrolls in its own .grid-wrap.scroll-hint).
+ * Fields stack below 600 px; table cells never wrap, so a word or an amount stays on one line. */
+.intangible,
+.intangible-inputs,
+.intangible-results,
+.intangible-results-body {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+.intangible h3,
+.intangible-results-body p,
+.intangible-note {
+  margin: 0;
+}
+.intangible-note {
+  color: var(--color-text-muted);
+}
+.intangible-row {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+.intangible-row > legend {
+  grid-column: 1 / -1;
+  padding: 0;
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.intangible-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.intangible-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.intangible-field input[inputmode] {
+  text-align: end;
+}
+.intangible .ui-error-text {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+.intangible-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.intangible-stale:empty {
+  display: none;
+}
+.intangible-stale {
+  font-weight: 600;
+}
+.intangible-table caption {
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+  font-weight: 600;
+}
+.intangible-table th,
+.intangible-table td {
+  white-space: nowrap;
+}
+.intangible-total th,
+.intangible-total td {
+  font-weight: 600;
+}
+.intangible-table-note {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--text-xs);
+}
+@media (max-width: 599px) {
+  .intangible-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
