@@ -116,7 +116,7 @@
 
 ### 论断清单与“前提不存在”的取值（规则 7、19、23、27、31）
 
-判定函数 `borrowingCostsClaims(result)` 返回下列枚举，每个取值有一条反例输入；**不并入 `false`**。**所有判定都用未舍入的事实**：输入都是整数分，k、累计支出、闲置资金与超额支出都是精确整数分；A 与 Ig\* 用 BigInt 有理数交叉相乘比较。**不得用展示值（舍入到分）比较**，展示值相同不等于精确相等（用例 2e′、2e″、12′）。取值按表中顺序取第一个成立的。
+判定函数 `borrowingCostsClaims(exact)` 返回下列枚举（入参与流向见下文“枚举的唯一计算点与流向”），每个取值有一条反例输入；**不并入 `false`**。**所有判定都用未舍入的事实**：输入都是整数分，k、累计支出、闲置资金与超额支出都是精确整数分；A 与 Ig\* 用 BigInt 有理数交叉相乘比较。**不得用展示值（舍入到分）比较**，展示值相同不等于精确相等（用例 2e′、2e″、12′）。取值按表中顺序取第一个成立的。
 
 | 论断 | 取值（按优先顺序） | 由未舍入事实判定 | 页面文案 | 正例 / 反例 |
 | --- | --- | --- | --- | --- |
@@ -147,7 +147,12 @@
 | 一般 `atCap` | “按资本化率计算的金额恰好等于一般借款利息，利息全部资本化” | “以利息为限” |
 | 一般 `capped` | “按资本化率计算的金额超过一般借款利息，以实际利息为限” | “恰好等于”（即使展示值相同） |
 - **不允许的论断**：“暂停月份的利息也资本化”“正常中断超过 3 个月要暂停”“闲置收益冲减一般借款”“资本化率按年末余额计算”“一般借款资本化可以超过实际利息”“专门借款资本化包含资本化期间以外的利息”。用例 1、2′、5、6 的完整回答都不出现。
-- **单一判定**：`borrowingCostsClaims` 放在 contracts 层新子路径 `core/src/contracts/borrowing-costs-claims.ts`，因为页面只能导入 `@erp/core/contracts/*`。演示回答主文、教学原则段、Copilot 范围提示（`claims?`，`registry.ts:111`）与页面文案都从这一处取（规则 23、27）。新子路径同时登记 `core/package.json` 导出（`:92–94` 之后）、`scripts/check-boundaries-data.mjs` 的 `:146–148` 与 `applicationContracts`（`:236–238`）以及 `core/test/package-exports.test.ts`（`:95–97` 之后）。
+- **单一判定**：`borrowingCostsClaims` 放在 contracts 层新子路径 `core/src/contracts/borrowing-costs-claims.ts`，因为页面只能导入 `@erp/core/contracts/*`。演示回答主文、教学原则段、Copilot 范围提示（`claims?`，`registry.ts:111`）与页面文案都从这一处取（规则 23、27）。
+- **枚举的唯一计算点与流向**：展示值不足以判定（2e、2e′、2e″ 的展示值完全相同，本金也不在 `result` 中），所以判定必须在计算内部、用精确事实完成：
+  - 计算函数（`borrowing-costs-calc.ts`）内部持有精确事实 `BorrowingCostsExact`（k、各月累计支出、闲置资金与超额支出的整数分合计、A 与 Ig\* 的有理数分子分母、Ps、rs、i 是否为 0、是否有一般借款行）。它在返回前**调用一次** `borrowingCostsClaims(exact)`，把枚举放进结果的 `claims` 字段。`BorrowingCostsExact` 不导出到结果，不外发 BigInt，也不进入任何上下文。
+  - `claims` = `{ suspension, period, specific, idle, specificAllocation, general }`，依次对应上表“中断与暂停”“本年有无资本化月份”“专门借款”“闲置收益”“专门借款利息的归属”“一般借款”六行，值都是该行的枚举字符串，不含数值。
+  - **三个消费者都只读 `result.claims`，不再调用 `borrowingCostsClaims`，也不重算**：页面由结果所有者那一次计算得到 `result.claims` 并向下传；服务端按请求的 `input` 用同一计算函数重算一次（本来就要重算，见下节），AI 上下文的 `result` 是该结果的投影，含 `claims`；演示回答与 Copilot `claims?(context)` 都读 `context.result.claims`。
+  - 全仓 `borrowingCostsClaims(` 的调用点只有计算函数一处（及其单测），PR 正文附检索输出（规则 30）。新子路径同时登记 `core/package.json` 导出（`:92–94` 之后）、`scripts/check-boundaries-data.mjs` 的 `:146–148` 与 `applicationContracts`（`:236–238`）以及 `core/test/package-exports.test.ts`（`:95–97` 之后）。
 - **反例测试**：每个取值的反例输入下，断言完整的教学模式回答（中英）、记录下来的 Copilot 外发指令与页面文案三端都只出现该取值的说法（规则 31）。
 - 回答顺序：资本化期间与暂停 → 专门借款（利息、闲置收益、资本化与费用化）→ 一般借款（资本化率、加权平均数、资本化与上限）→ 合计。
 
@@ -160,8 +165,8 @@
   - `general`：0–3 个 `{ principal, rate }`；`expenditures`：1–5 个 `{ month, amount }`。
   - 金额与比例都是十进制文本（≤ 20 字符），月份是整数文本，`abnormal` 为布尔。schema 内再跑页面同一套字段规则；任何字段错误、多键、少键、行数越界或附带 `result` → 400，不调用模型。
 - AI 上下文 = `{ scope, teaching, language, input, result }`；`result` 去掉页面判别字段 `status`。
-- `result` 白名单：`capitalisedMonths`、`suspension`（枚举）、`specificInterest`、`specificCapitalised`、`specificExpensed`、`idleIncome`、`generalInterest`、`capitalisationRate`（4 位小数百分数文本，无一般借款时为 `null`）、`weightedExcess`、`generalCapitalised`、`generalExpensed`、`totalCapitalised`、`totalExpensed`。
-- **隐私断言覆盖整个出站上下文**（照 `infra/test/http/ai-interpret-fa-s60-earnings-per-share.test.ts`）：两个适配器的记录端口，顶层五键、`input` 键集合（有 / 无中断、0 行与 3 行一般借款各一次）、`result` 白名单、序列化串与 Copilot payload 不含 `"status"`；附带 `result` 或多余键返回 400，模型调用 0 次。
+- `result` 白名单：`capitalisedMonths`、`claims`（上节六个枚举键，含 `suspension`；不另设顶层 `suspension`）、`specificInterest`、`specificCapitalised`、`specificExpensed`、`idleIncome`、`generalInterest`、`capitalisationRate`（4 位小数百分数文本，无一般借款时为 `null`）、`weightedExcess`、`generalCapitalised`、`generalExpensed`、`totalCapitalised`、`totalExpensed`。
+- **隐私断言覆盖整个出站上下文**（照 `infra/test/http/ai-interpret-fa-s60-earnings-per-share.test.ts`）：两个适配器的记录端口，顶层五键、`input` 键集合（有 / 无中断、0 行与 3 行一般借款各一次）、`result` 白名单（`claims` 恰为六键且值都属于各自枚举集合）、序列化串与 Copilot payload 不含 `"status"`，也不含 `exact` 或任何未舍入的中间值；用例 2e、2e′、2e″ 的出站 `result` 只在 `claims.general` 上不同；附带 `result` 或多余键返回 400，模型调用 0 次。
 - **D990 长度护栏**：在 `infra/test/demo-ai-answer-limit.test.ts`（`:37` 的导入与 `:81` 的用例表之后追加，`:101` “covers every interpret scope”）登记样例与最宽上下文用例 11；中英 × 教学开 / 关都不超过 `aiInterpretLimits.answer`，且保留论断清单的全部区分。
 - `calculator-instructions.ts` 只追加本条目（`:31` 导入、`:71` 映射之后）；注册在 `registry.ts:80`、`:249` 之后；演示分派在 `infra/src/demo-ai-interpret.ts:151` 之后；`docs/user/ai.md` 在 `:70` 之后加一行，范围总数 66（规则 21）。
 
@@ -198,7 +203,7 @@ PR 正文按编号逐行回应，原样贴出带 revision 与 pathspec 的完整
 
 ### 调用点（规则 30）
 
-PR 正文附 `git grep -n -e "borrowingCosts(" -e "borrowingCostsClaims(" <head> -- packages/web/src` 的命令与输出，说明每次结果渲染只算一次：页面结果所有者调用一次计算函数，把结果传给结果区；判定函数在结果所有者处对该结果调用一次，再往下传。业务键只做字段校验，不调用计算器。
+PR 正文附 `git grep -n -e "borrowingCosts(" -e "borrowingCostsClaims(" <head> -- packages/web/src` 的命令与输出，说明每次结果渲染只算一次：页面结果所有者调用一次计算函数，把结果（含 `claims`）传给结果区；`packages/web/src` 中 `borrowingCostsClaims(` 应为 0 处，判定只在计算函数内调用一次。业务键只做字段校验，不调用计算器。
 
 ## 冲突域
 
@@ -224,7 +229,7 @@ PR 正文附 `git grep -n -e "borrowingCosts(" -e "borrowingCostsClaims(" <head>
 | 1 | 用例 1–12（含 2′、2e、2e′、2e″、5′、9′、12′、12″）各项逐分相等；随机输入下（含用例 11 量级）：专门资本化 ≥ 0、一般资本化 ≤ 一般借款利息、资本化合计 + 费用化合计 + Y = Is + Ig（逐分相等；主例 124,416.67 + 331,833.33 + 3,750.00 = 120,000.00 + 340,000.00）、k = 0 时资本化合计为 0、W 与资本化率按精确值只舍入一次 | 纯函数单测 + 性质测试 |
 | 2 | 边界：中断 3 / 4 个月、正常 / 非正常；i × 12 = rs 通过、超过为 `idle_rate`；一般借款 `belowCap` / `atCap` / `capped` 按精确值判定（2e / 2e′ / 2e″ 展示值相同、取值各不同）；闲置 `positive` 在 Y 显示 0.00 时仍为 `positive`（12′） | 纯函数单测 |
 | 3 | 字段规则：用例 13–13‴ 的错误码与 `invalid`、`too_large` 各一例；结果区不显示旧结果 | 契约单测 + 组件测试 |
-| 4 | 服务端重算与隐私：两个适配器的出站上下文满足上节；附带 `result`、多余键或行数越界 → 400、模型调用 0 次 | HTTP 测试 |
+| 4 | 服务端重算与隐私：两个适配器的出站上下文满足上节（含 `claims` 六键白名单、无精确中间值、2e / 2e′ / 2e″ 只差 `claims.general`）；附带 `result`、多余键或行数越界 → 400、模型调用 0 次 | HTTP 测试 |
 | 4′ | D990：本范围登记样例与用例 11，中英 × 教学开关都不超过上限，论断区分齐全 | 长度测试 |
 | 5 | 论断清单每个取值只在 `borrowingCostsClaims` 一处判定（规则 23、27）；每个取值的反例输入下，完整教学模式回答（中英）、Copilot 外发指令与页面文案都只出现该取值的说法（规则 31） | 演示测试 + 适配器测试 + 组件测试 |
 | 6 | 异步事件表 a、a′、b、b2、c–i 每行一个组件测试；页面隐私文字与面板披露一致 | 组件测试 |
@@ -253,4 +258,4 @@ PR 正文附 `git grep -n -e "borrowingCosts(" -e "borrowingCostsClaims(" <head>
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1149 | FAMA-50 / FA-25 设计：<br>① 新页面 `/borrowing-costs`、样例 FA-25（MA-20 之后）、范围 `borrowingCosts`，只计算；一个会计年度、按月、支出月初支付，专门借款与一般借款全年占用，资本化开始条件由学员判断，均作教学假定固定说明；<br>② 资本化期间 s–e；中断须在期间内，非正常且连续超过 3 个月才暂停；专门借款资本化 = 期间利息 − 期间内闲置收益，Ps > 0 时 i × 12 ≤ rs（`idle_rate`）；一般借款资本化 = round(min(A, Ig\*))，A 为超额支出月加权平均数 × 加权平均利率，Ig\* 为未舍入的一般借款利息合计；分项只舍入一次，合计为展示值之和；<br>③ 论断由 contracts 层 `borrowingCostsClaims` 一处判定，暂停、闲置收益、专门借款、一般借款各列全部取值（含 `notApplicable`、`noCapitalisedMonths`、`noInterest`、`noYield`、`noIdleFunds`、`atCap`），不并入 `false`；全部用未舍入事实判定，展示值相同不算精确相等（用例 2e′、2e″、12′）；三端措辞按正文表，三端反例断言（规则 31）；<br>④ 线上 `input` 用严格 schema，与页面状态分开；上下文 `{ scope, teaching, language, input, result }`，`result` 白名单见正文；服务端重算；隐私断言覆盖整个出站上下文与 Copilot payload；纳入 D990；<br>⑤ S59 共用异步事件表 a–i；支出行与一般借款行增删四项操作各有提交的键盘测试（规则 24、26）；布局断言用 `expectFrameClear`（规则 28）；检索表 B1–B7（规则 29）与调用点清单（规则 30）；<br>⑥ 预算首屏 ≤ +130 B、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B，其余 ±0；超出按规则 17 报 TL | 设计（PO 提议） | 本文；S62 D1146、D1147；CAS 17 第四–十一条；IAS 23 ¶8、¶12–14、¶17–22；CPA《会计》借款费用；D1134；D1106；D1115；D990 |
+| D1149 | FAMA-50 / FA-25 设计：<br>① 新页面 `/borrowing-costs`、样例 FA-25（MA-20 之后）、范围 `borrowingCosts`，只计算；一个会计年度、按月、支出月初支付，专门借款与一般借款全年占用，资本化开始条件由学员判断，均作教学假定固定说明；<br>② 资本化期间 s–e；中断须在期间内，非正常且连续超过 3 个月才暂停；专门借款资本化 = 期间利息 − 期间内闲置收益，Ps > 0 时 i × 12 ≤ rs（`idle_rate`）；一般借款资本化 = round(min(A, Ig\*))，A 为超额支出月加权平均数 × 加权平均利率，Ig\* 为未舍入的一般借款利息合计；分项只舍入一次，合计为展示值之和；<br>③ 论断由 contracts 层 `borrowingCostsClaims(exact)` 一处判定：计算函数内部用精确事实调用一次，枚举以 `result.claims`（六个枚举键，无数值）随结果流向页面、服务端重算后的 AI 上下文、演示回答与 Copilot `claims?`，消费者不再调用判定或重算；暂停、闲置收益、专门借款、一般借款各列全部取值（含 `notApplicable`、`noCapitalisedMonths`、`noInterest`、`noYield`、`noIdleFunds`、`atCap`），不并入 `false`；全部用未舍入事实判定，展示值相同不算精确相等（用例 2e′、2e″、12′）；三端措辞按正文表，三端反例断言（规则 31）；<br>④ 线上 `input` 用严格 schema，与页面状态分开；上下文 `{ scope, teaching, language, input, result }`，`result` 白名单见正文；服务端重算；隐私断言覆盖整个出站上下文与 Copilot payload；纳入 D990；<br>⑤ S59 共用异步事件表 a–i；支出行与一般借款行增删四项操作各有提交的键盘测试（规则 24、26）；布局断言用 `expectFrameClear`（规则 28）；检索表 B1–B7（规则 29）与调用点清单（规则 30）；<br>⑥ 预算首屏 ≤ +130 B、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B，其余 ±0；超出按规则 17 报 TL | 设计（PO 提议） | 本文；S62 D1146、D1147；CAS 17 第四–十一条；IAS 23 ¶8、¶12–14、¶17–22；CPA《会计》借款费用；D1134；D1106；D1115；D990 |
