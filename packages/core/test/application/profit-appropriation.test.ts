@@ -4,9 +4,13 @@ import { describe, expect, it } from "vitest";
 import {
   calculateProfitAppropriation,
   type ProfitAppropriationInputs,
+  profitAppropriationAnswerClaims,
   profitAppropriationClaims,
 } from "@erp/core/contracts/profit-appropriation";
-import { profitAppropriationClaimsInstruction } from "../../src/application/ai-interpret-scopes/profit-appropriation.ts";
+import {
+  profitAppropriationClaimsInstruction,
+  profitAppropriationReservesInstruction,
+} from "../../src/application/ai-interpret-scopes/profit-appropriation.ts";
 import { fa10Contrasts, fa10ProfitAppropriation as fa10 } from "@erp/core/textbook";
 
 const cents = (text: string) => BigInt(text.replace(".", ""));
@@ -157,5 +161,40 @@ describe("FA-10 claims (AUDIT-03, D1145 ③)", () => {
     const lossForward = claimsOf(fa10Contrasts.lossForward.inputs);
     expect(profitAppropriationClaimsInstruction(lossForward)).toContain(phrase);
     expect(profitAppropriationClaimsInstruction(claimsOf(fa10.inputs))).not.toContain(phrase);
+  });
+});
+
+// AUDIT-05 (D1152, FA10-2, FA10-4): the reserves drawn and whether a dividend is declared.
+describe("FA-10 answer claims (AUDIT-05)", () => {
+  const claimsOf = (inputs: ProfitAppropriationInputs) =>
+    profitAppropriationAnswerClaims(figuresOf(inputs));
+  const reserves = {
+    both: fa10.inputs,
+    statutoryOnly: { ...fa10.inputs, discretionaryRate: "0" },
+    discretionaryOnly: { ...fa10.inputs, statutoryReserveBalance: "200000.00" },
+    none: fa10Contrasts.lossYear.inputs,
+  } as const;
+
+  it("names each reserve drawn, from its cents", () => {
+    for (const [expected, inputs] of Object.entries(reserves))
+      expect(claimsOf(inputs).reservesDrawn, expected).toBe(expected);
+    expect(
+      claimsOf({ ...fa10.inputs, statutoryRate: "0", discretionaryRate: "0" }).reservesDrawn,
+    ).toBe("none");
+  });
+
+  it("asks for an order of reserves only when both are drawn", () => {
+    for (const [name, inputs] of Object.entries(reserves)) {
+      const text = profitAppropriationReservesInstruction(claimsOf(inputs));
+      expect(text.includes("drawn first"), name).toBe(name === "both");
+    }
+    expect(profitAppropriationReservesInstruction({ reservesDrawn: "none" })).toContain(
+      "do not describe an order of drawing reserves",
+    );
+  });
+
+  it("has a dividend declared only when it is not 0", () => {
+    expect(claimsOf(fa10.inputs).dividendsDeclared).toBe("declared");
+    expect(claimsOf({ ...fa10.inputs, dividends: "0.00" }).dividendsDeclared).toBe("none");
   });
 });

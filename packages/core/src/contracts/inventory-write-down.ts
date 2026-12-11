@@ -162,6 +162,34 @@ export function inventoryWriteDownClaims({
   };
 }
 
+/**
+ * AUDIT-05 (D1152, FA9-1): how the aggregate shortfall S compares with the item-by-item required
+ * allowance R, in cents. Only the ✦ answer reads it, so it is kept apart from
+ * `inventoryWriteDownClaims`, which the page reads:
+ * - `aggregateVsItemised` `less` → ✦ "按总额比较差额只有 S 元" / "a shortfall of only S";
+ * - `equal` → ✦ "与逐项比较的应有准备相同" / "the same shortfall, S, as the items", no "only";
+ * - `greater` (a negative net realizable value) → ✦ "大于逐项应有准备 R 元" / "more than the R
+ *   the items require", no "only".
+ * The outbound instruction makes no such comparison.
+ */
+export interface InventoryWriteDownAnswerClaims {
+  readonly aggregateVsItemised: "less" | "equal" | "greater";
+}
+
+export function inventoryWriteDownAnswerClaims({
+  aggregateShortfall,
+  totals,
+}: Pick<
+  InventoryWriteDownFigures,
+  "aggregateShortfall" | "totals"
+>): InventoryWriteDownAnswerClaims {
+  const shortfall = cents(aggregateShortfall);
+  const required = cents(totals.requiredAllowance);
+  const aggregateVsItemised =
+    shortfall < required ? "less" : shortfall === required ? "equal" : "greater";
+  return { aggregateVsItemised };
+}
+
 export { inventoryWriteDownJournal } from "./inventory-write-down-shown.ts";
 export type {
   InventoryWriteDownAdjustment,

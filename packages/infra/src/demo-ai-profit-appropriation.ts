@@ -1,27 +1,53 @@
 import type { ProfitAppropriationContext } from "@erp/core/application";
-import { profitAppropriationClaims } from "@erp/core/contracts/profit-appropriation";
+import {
+  profitAppropriationAnswerClaims,
+  profitAppropriationClaims,
+} from "@erp/core/contracts/profit-appropriation";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
 type Figures = Extract<ProfitAppropriationContext["result"], { status: "value" }>;
 
-/**
- * The loss made good first, only when one is (D1145 ③), then the base and the two reserves in
- * order ("130000.00").
- */
-function reservesSentence(language: DemoLanguage, figures: Figures) {
-  const { lossRecovered, appropriationBase, statutoryReserve, discretionaryReserve } = figures;
+/** The loss made good first, only when one is (D1145 ③), then the base ("130000.00"). */
+function baseClause(language: DemoLanguage, figures: Figures) {
+  const { lossRecovered, appropriationBase } = figures;
   const recovered = profitAppropriationClaims(figures).lossRecovered;
-  if (language === "zh") {
-    const base = recovered
+  if (language === "zh")
+    return recovered
       ? `本年净利润先弥补以前年度亏损 ${lossRecovered} 元，余下的提取基数为 ${appropriationBase} 元`
       : `提取基数为 ${appropriationBase} 元`;
-    return `${base}；先提取法定盈余公积 ${statutoryReserve} 元，再提取任意盈余公积 ${discretionaryReserve} 元。`;
-  }
-  const base = recovered
+  return recovered
     ? `The net profit first makes good ${lossRecovered} of losses brought forward, leaving an appropriation base of ${appropriationBase}`
     : `The appropriation base is ${appropriationBase}`;
-  return `${base}; the statutory surplus reserve of ${statutoryReserve} is drawn first, then the discretionary surplus reserve of ${discretionaryReserve}. `;
+}
+
+/**
+ * The two reserves, in order only when both are drawn (AUDIT-05, D1152, FA10-2): a reserve that
+ * is 0.00 is said not to be drawn, and no order is named.
+ */
+function reservesClause(language: DemoLanguage, figures: Figures) {
+  const { statutoryReserve: statutory, discretionaryReserve: discretionary } = figures;
+  const { reservesDrawn } = profitAppropriationAnswerClaims(figures);
+  const clauses = {
+    zh: {
+      both: `先提取法定盈余公积 ${statutory} 元，再提取任意盈余公积 ${discretionary} 元。`,
+      statutoryOnly: `提取法定盈余公积 ${statutory} 元，未提取任意盈余公积。`,
+      discretionaryOnly: `未提取法定盈余公积，提取任意盈余公积 ${discretionary} 元。`,
+      none: "本年未提取盈余公积。",
+    },
+    en: {
+      both: `the statutory surplus reserve of ${statutory} is drawn first, then the discretionary surplus reserve of ${discretionary}. `,
+      statutoryOnly: `the statutory surplus reserve of ${statutory} is drawn, and no discretionary surplus reserve. `,
+      discretionaryOnly: `no statutory surplus reserve is drawn; the discretionary surplus reserve is ${discretionary}. `,
+      none: "no surplus reserve is drawn this year. ",
+    },
+  };
+  return clauses[language][reservesDrawn];
+}
+
+function reservesSentence(language: DemoLanguage, figures: Figures) {
+  const separator = language === "zh" ? "；" : "; ";
+  return baseClause(language, figures) + separator + reservesClause(language, figures);
 }
 
 /** Only when a limit, not a rate, set a reserve. */
@@ -39,13 +65,20 @@ function limitSentences(language: DemoLanguage, figures: Figures) {
   return capped + limited;
 }
 
-/** What the investors may receive and what is left; a negative amount is an unrecovered loss. */
+/**
+ * What the investors may receive and what is left; a negative amount is an unrecovered loss. The
+ * dividend is named only when one is declared (AUDIT-05, D1152, FA10-4).
+ */
 function investorsSentence(language: DemoLanguage, figures: Figures) {
   const { availableToInvestors, dividends, endingRetained } = figures;
   if (profitAppropriationClaims(figures).unrecoveredLoss)
     return language === "zh"
       ? `可供投资者分配的利润为 ${availableToInvestors} 元：这是尚有未弥补的亏损，不是超额提取公积；期末未分配利润为 ${endingRetained} 元。`
       : `The profit available to investors is ${availableToInvestors}: a loss not yet made good, not an excess appropriation; ending retained earnings are ${endingRetained}.`;
+  if (profitAppropriationAnswerClaims(figures).dividendsDeclared === "none")
+    return language === "zh"
+      ? `可供投资者分配的利润为 ${availableToInvestors} 元；本年未宣告现金股利，期末未分配利润等于可供投资者分配的利润 ${endingRetained} 元。`
+      : `The profit available to investors is ${availableToInvestors}; no cash dividend is declared, so ending retained earnings equal the profit available, ${endingRetained}.`;
   return language === "zh"
     ? `可供投资者分配的利润为 ${availableToInvestors} 元，宣告现金股利 ${dividends} 元后，期末未分配利润为 ${endingRetained} 元。`
     : `The profit available to investors is ${availableToInvestors}; after a cash dividend of ${dividends}, ending retained earnings are ${endingRetained}.`;

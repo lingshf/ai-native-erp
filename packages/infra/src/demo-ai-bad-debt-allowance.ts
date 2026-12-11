@@ -20,12 +20,16 @@ function adjustmentSentence(language: DemoLanguage, { adjustment, existingAllowa
     : `With ${existingAllowance} before adjustment, ${amount} is provided this period. `;
 }
 
-/** The required allowance, the adjustment and the net receivables. */
+/**
+ * The required allowance, the adjustment and the net receivables. AUDIT-05 (D1152, FA7-1): the
+ * adjustment's amount is unsigned and may round to 0.00, so the two figures are never compared;
+ * the required balance is only named as the balance this period's adjustment reaches.
+ */
 function figuresSentence(language: DemoLanguage, figures: Figures) {
   const { requiredAllowance, netReceivables } = figures;
   return language === "zh"
-    ? `坏账准备应有余额 ${requiredAllowance} 元，与本期计提不是同一个数：${adjustmentSentence(language, figures)}应收款项账面价值 ${netReceivables} 元。`
-    : `The allowance should stand at ${requiredAllowance}; that is not this period's charge. ${adjustmentSentence(language, figures)}Net receivables are ${netReceivables}. `;
+    ? `坏账准备应有余额 ${requiredAllowance} 元，是期末应保留的余额；本期把调整前余额调整到这个余额：${adjustmentSentence(language, figures)}应收款项账面价值 ${netReceivables} 元。`
+    : `The allowance should stand at ${requiredAllowance}, the balance to hold at the end; this period brings the balance before adjustment to it: ${adjustmentSentence(language, figures)}Net receivables are ${netReceivables}. `;
 }
 
 /**

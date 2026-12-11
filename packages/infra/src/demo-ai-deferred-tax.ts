@@ -14,7 +14,9 @@ function figuresSentence(language: DemoLanguage, figures: Figures) {
 
 /**
  * Why the expense differs from the tax payable. The zero branch is the same text for any input:
- * a zero net can hide equal movements of both sides, so it never says nothing moved (D1025).
+ * a zero net can hide equal movements of both sides, so it never says nothing moved (D1025). The
+ * benefit branch names no cause beyond the two movements: a liability that reverses can alone give
+ * a benefit (AUDIT-05, D1152, FA11-2).
  */
 function effectSentence(language: DemoLanguage, figures: Figures) {
   const asset = figures.deferredTaxAsset.movement;
@@ -26,8 +28,8 @@ function effectSentence(language: DemoLanguage, figures: Figures) {
       : "The net deferred tax is zero, so the income tax expense equals the current tax. ";
   if (figures.deferredEffect === "benefit")
     return zh
-      ? `所得税费用小于应交所得税：递延所得税资产本期变动 ${asset} 元，大于递延所得税负债本期变动 ${liability} 元，本期可抵扣差异增加多于应纳税差异增加。`
-      : `The expense is less than the tax payable: the deferred tax asset moved by ${asset}, more than the deferred tax liability's ${liability}, as deductible differences grew more than taxable ones. `;
+      ? `所得税费用小于应交所得税：递延所得税资产本期变动 ${asset} 元，大于递延所得税负债本期变动 ${liability} 元，递延所得税资产增加或负债转回使费用小于应交。`
+      : `The expense is less than the tax payable: the deferred tax asset moved by ${asset}, more than the deferred tax liability's ${liability}, as an asset that grows or a liability that reverses reduces the expense. `;
   return zh
     ? `所得税费用大于应交所得税：递延所得税负债本期变动 ${liability} 元，大于递延所得税资产本期变动 ${asset} 元，递延所得税负债增加或资产转回使费用大于应交。`
     : `The expense is more than the tax payable: the deferred tax liability moved by ${liability}, more than the deferred tax asset's ${asset}, as a liability that grows or an asset that reverses adds to the expense. `;

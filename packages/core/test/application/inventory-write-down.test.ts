@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateInventoryWriteDown,
   type InventoryWriteDownItem,
+  inventoryWriteDownAnswerClaims,
   inventoryWriteDownClaims,
   inventoryWriteDownJournal,
 } from "@erp/core/contracts/inventory-write-down";
@@ -135,5 +136,32 @@ describe("FA-9 claims (AUDIT-03, D1145 ②)", () => {
     });
     expect(claimsOf(fa9Contrasts.noAdjustment.inputs).netOffset).toBe(false);
     expect(claimsOf(fa9.inputs).netOffset).toBe(false);
+  });
+});
+
+// AUDIT-05 (D1152, FA9-1): the totals' shortfall against the items' required allowance, in cents.
+describe("FA-9 answer claims (AUDIT-05)", () => {
+  const compare = (items: readonly InventoryWriteDownItem[]) => {
+    const result = calculateInventoryWriteDown({ items });
+    if (result.status !== "value") throw new Error(JSON.stringify(result));
+    return inventoryWriteDownAnswerClaims(result).aggregateVsItemised;
+  };
+  const withNrv = (cost: string, sellingPrice: string, sellingCosts = "0.00") => ({
+    ...item(cost, "0.00", sellingPrice),
+    sellingCosts,
+  });
+
+  it("is less when other items' headroom absorbs a write-down (the sample)", () => {
+    expect(compare(fa9.inputs.items)).toBe("less");
+  });
+
+  it("is equal for one item, for every item written down and for no shortfall", () => {
+    expect(compare([withNrv("1000.00", "800.00")])).toBe("equal");
+    expect(compare([withNrv("1000.00", "800.00"), withNrv("500.00", "450.00")])).toBe("equal");
+    expect(compare([withNrv("1000.00", "1200.00")])).toBe("equal");
+  });
+
+  it("is greater when a net realizable value is negative: 5200.00 against 5000.00", () => {
+    expect(compare([withNrv("5000.00", "0.00", "200.00")])).toBe("greater");
   });
 });
