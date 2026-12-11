@@ -288,7 +288,7 @@ async function generate(page, combo) {
   // The catalogue renders before the generated company exists; its links point at DEFAULT until the success status (listing MA-4) appears.
   await page.getByRole("status").filter({ hasText: /MA-4/u }).first().waitFor();
   // Gate 2 (v0.39.0): after many generations the new company falls beyond the first company pages and the catalogue says so ("... is not on the loaded pages") and shows no open links; the notice's own [Load more] (the last one on the page) reads the next pages.
-  // A click moves the catalogue from "unlisted" through its own loading state (no links) to either usable links or the next "unlisted". Ready is only the positive signal: no notice and an open link whose href carries company=. Loading and unlisted keep waiting; unlisted requests the next page.
+  // A click moves the catalogue from "unlisted" through its own loading state (no links) to either usable links or the next "unlisted". Ready is only the positive signal: no notice and an open link whose href carries company=. Loading and unlisted keep waiting (a link that vanishes between the count and the href read is just "not ready", so the read is short and never auto-waits for 30 s); unlisted requests the next page.
   const deadline = Date.now() + Number(process.env.ERP_CAPTURE_CATALOGUE_WAIT_MS ?? WAIT_MS * 2);
   const openLinks = table.getByRole("link", { name: L.open[combo.lang] });
   while (true) {
@@ -296,7 +296,7 @@ async function generate(page, combo) {
     if (await page.getByText(L.notLoaded[combo.lang]).count()) {
       const more = page.getByRole("button", { name: L.loadMore[combo.lang], exact: true }).last();
       if (await more.isEnabled().catch(() => false)) await more.click();
-    } else if ((await openLinks.count()) && /[?&]company=/u.test((await openLinks.first().getAttribute("href")) ?? "")) {
+    } else if ((await openLinks.count()) && /[?&]company=/u.test((await openLinks.first().getAttribute("href", { timeout: 500 }).catch(() => null)) ?? "")) {
       break;
     }
     await page.waitForTimeout(100);
