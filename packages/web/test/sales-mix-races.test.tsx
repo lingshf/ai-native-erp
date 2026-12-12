@@ -8,6 +8,7 @@ import { salesMixZh as zh } from "../src/sales-mix/sales-mix-labels.ts";
 import { response } from "./trade-orders-fixtures.ts";
 import {
   answer,
+  answeredAfter,
   badPrice,
   breakEvenRevenue,
   cancel,
@@ -56,14 +57,9 @@ async function staleAnswer(replies: Reply[]) {
   return fetcher;
 }
 
-/** MA-22 sent with answer A held, `change` made while pending, then A released. */
+/** As `answeredAfter` with an invalid `change`: the answer is stale and the result hidden. */
 async function invalidWhilePending(change: () => void, replies: Reply[] = []) {
-  const a = held("回答 A");
-  const fetcher = await open("?sample=MA-22", [a.reply, ...replies]);
-  await openAndSend(fetcher);
-  change();
-  await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
+  const fetcher = await answeredAfter(change, replies);
   expect(stale()).toBe(zh["sm.stale"]);
   expect(breakEvenRevenue()).toBeUndefined();
   return fetcher;
@@ -112,13 +108,8 @@ describe("FAMA-53 ✦ async events", () => {
     ["147000.00", "0147000.00", zh["sm.stale"]],
     ["0", "-0.00", ""],
   ])("a′: fixed costs %s → %s while pending, same value: notice %j", async (from, to, notice) => {
-    const a = held("回答 A");
-    const fetcher = await open("?sample=MA-22", [a.reply]);
-    type(field("fixedCosts"), from);
-    await openAndSend(fetcher);
-    type(field("fixedCosts"), to);
-    await settle(a.release);
-    expect(await screen.findByText("回答 A")).toBeTruthy();
+    const fixedCosts = (value: string) => () => type(field("fixedCosts"), value);
+    await answeredAfter(fixedCosts(to), [], fixedCosts(from));
     expect([stale(), breakEvenRevenue() === undefined]).toEqual([notice, notice !== ""]);
   });
 

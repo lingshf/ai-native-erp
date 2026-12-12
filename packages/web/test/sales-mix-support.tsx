@@ -10,7 +10,15 @@ import { App } from "../src/App.tsx";
 import type { salesMixEn } from "../src/sales-mix/sales-mix-labels-en.ts";
 import { salesMixZh as zh } from "../src/sales-mix/sales-mix-labels.ts";
 import { prefer } from "./bank-reconciliation-support.ts";
-import { type Fetcher, type Reply, send, serve, type } from "./support-allocation-support.tsx";
+import {
+  type Fetcher,
+  held,
+  type Reply,
+  send,
+  serve,
+  settle,
+  type,
+} from "./support-allocation-support.tsx";
 
 export { press } from "./bank-reconciliation-support.ts";
 export {
@@ -71,6 +79,17 @@ export const usable = () => explain().getAttribute("aria-disabled") === null;
 export async function openAndSend(fetcher: Fetcher) {
   fireEvent.click(explain());
   await send(fetcher);
+}
+/** MA-22 (after `before`) sent with answer A held, `change` made while pending, then A released. */
+export async function answeredAfter(change: () => void, replies: Reply[] = [], before = () => {}) {
+  const a = held("回答 A");
+  const fetcher = await open("?sample=MA-22", [a.reply, ...replies]);
+  before();
+  await openAndSend(fetcher);
+  change();
+  await settle(a.release);
+  expect(await screen.findByText("回答 A")).toBeTruthy();
+  return fetcher;
 }
 export const stale = () => document.querySelector(".sm-stale")?.textContent ?? "";
 
