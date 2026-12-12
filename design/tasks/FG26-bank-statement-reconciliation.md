@@ -54,41 +54,45 @@ ISO 20022 camt.053、BAI2、MT940 教学适配器放到以后的 FG26-D（OQ-07 
   | --- | --- | --- |
   | `date` | `YYYY-MM-DD`，在对账单 `[startDate, endDate]` 内 | `line_date`、`line_date_range` |
   | `amount` | `-?(0\|[1-9]\d*)(\.\d{1,2})?`，非零，绝对值 ≤ 9,007,199,254,740,991 分；正数为存入，负数为支出；不接受千分位、货币符号、括号负数 | `line_amount` |
-  | `reference` | ≤ 100 字符，可空 | `line_reference` |
+  | `reference` | ≤ 100 字符，可空；不含控制字符 | `line_reference` |
   | `description` | ≤ 200 字符，可空；不含控制字符 | `line_description` |
   | `bank_ref` | 1–60 个可打印 ASCII，首字符非空格；文件内唯一 | `line_bank_ref`、`line_bank_ref_repeat` |
 
-  列数不为 5 返回 `line_columns`（未加引号的千分位金额落在这里）。
-- 文件：1–2,000 行（不含表头），原始字节 ≤ 400,000；超出分别返回 `line_count`、`too_large`，整份拒绝，不部分导入。
-- 请求体以 JSON 文本字段 `csv` 发送。最坏情形每个字节在 JSON 中转义为 2 字节（`"`），400,000 × 2 = 800,000 < 1 MiB 默认上限（现状 8），不改 `bodyLimit`；控制字符已在校验中拒绝。
+  列数不为 5 返回 `line_columns`（未加引号的千分位金额落在这里）。字段内不得含换行（控制字符），所以一行就是一条记录。
+- 文件：1–2,000 行（不含表头），原始字节 ≤ 400,000。原始字节 = JSON 解析后 `csv` 字符串的 UTF-8 长度（含 BOM 与 CR，规范化之前）。两个门槛**独立判定**：只超行数返回 `line_count`，只超字节返回 `too_large`，都超时两个都返回；整份拒绝，不部分导入。例：2,000 行短文件 50,043 字节接受；2,001 行短文件只 `line_count`；2,000 行宽文件 580,043 字节只 `too_large`（`fg26-verify.py`）。
+- **金额总量**（`amount_total`）：期初、期末、存入合计、支出合计的绝对值都须 ≤ 9,007,199,254,740,991 分（下称 MAX）；用 BigInt 精确计算后判定，不用浮点。例：2,000 行交替 ±MAX 时存入、支出合计各 90,071,992,547,409,910.00，返回 `amount_total`。
+- 请求体以 JSON 文本字段 `csv` 发送，页面用 `JSON.stringify`（非 ASCII 原样发送）。各列都拒绝控制字符，所以转义只发生在换行、`"`、`\`，每字节最多变 2 字节：400,000 字节最坏约 800,011 字节 < 1 MiB 默认上限（现状 8），不改 `bodyLimit`。其他客户端若发来超过 1 MiB 的原始请求，由 Fastify 在解析前返回 413，页面按 `too_large` 显示。
 - 页面用 `<input type="file" accept=".csv,text/csv">` 读取为文本，不新增依赖；也可粘贴文本。
-- 表单字段：银行账户、对账单号（1–40 个可打印 ASCII，同账户唯一）、开始日、结束日（开始 ≤ 结束）、期初余额、期末余额。
+- 表单字段：银行账户、对账单号（1–40 个可打印 ASCII，同账户**永久**唯一，含已作废的）、开始日、结束日（开始 ≤ 结束）、期初余额、期末余额。
 
 ### §4 导入校验（预览与确认都跑同一函数）
 
 按以下顺序收集错误，全部返回，前端按字段与行号展示：
 
-1. 字段与每行（§3）。
+1. 字段与每行（§3），以及 `amount_total`。
 2. `balance_mismatch`：期初 + Σ行金额 ≠ 期末。
 3. 连续性：
    - 第一张：`opening_mismatch` 若期初 ≠ 总账该科目在开始日之前的余额；
    - 之后各张：`opening_mismatch` 若期初 ≠ 上一张（未作废、按开始日最近）的期末；`statement_gap` 若开始日 ≠ 上一张结束日 + 1 天；`statement_overlap` 若开始日 ≤ 上一张结束日。
-4. 重复：`duplicate_file`（同账户未作废对账单中有相同规范文本 SHA-256）；`duplicate_bank_ref`（某行 `bank_ref` 已存在于同账户未作废对账单）；`duplicate_number`。
+4. 重复：`duplicate_file`（同账户未作废对账单中有相同规范文本 SHA-256）；`duplicate_bank_ref`（某行 `bank_ref` 已存在于同账户未作废对账单）；`duplicate_number`（同账户任何对账单，**含已作废的**，已用该单号）。
 5. 确认时另核预览指纹，不同返回 409 `stale`；同 `commandKey` 重试返回原对账单（幂等，同 D1049 ⑥ 做法：先读已提交事实再核指纹）；同 `commandKey` 不同请求返回 409 `command_reused`。
 
-作废：只能作废该账户最近一张，且它没有有效匹配与调整（否则 `void_blocked`）；作废写事件，不删行；作废后可重新导入同一文件。
+作废：只能作废该账户最近一张、状态为未完成、且没有有效匹配与有效调整的对账单（已完成返回 `statement_completed`，须先按 §7 重新打开；其余返回 `void_blocked`）。作废写事件，不删行，终态不可恢复。
+
+作废后重导（纠错）：同一文件可以重导，但必须用**新单号**（如 `2026-03-R1`），因为单号永久占用（迁移中的唯一约束不分状态）；`bank_ref` 仍保留银行原始流水号，可追溯。业务影响：系统单号可能与银行打印单号不同，页面在明细头显示“替代已作废的 `<原单号>`”（导入时可选填被替代的单号，只作显示）。原 `commandKey` 重试仍返回原（已作废）对账单；重导必须用新 `commandKey`。
 
 ### §5 匹配（FG26-B）
 
-- **候选**：同一银行账户科目上、日期 ≥ `reconcile_from` 的凭证行；有符号金额 = 借 − 贷；已有有效匹配的行与 FG26-C 调整生成的行不再是候选。
+- **候选**：同一银行账户科目上、日期 ≥ `reconcile_from` 的凭证行；有符号金额 = 借 − 贷。以下不是候选：已有有效匹配的行；`module = 'BANK'` 的凭证行（调整、更正及其冲销）；已被冲销、替换或重分类的原凭证（在 `journal_corrections.original_id` 中）及其更正输出中 `role='reversal'` 的凭证行。它们照常按日期计入 §7 的 `B_end`、`T_out`。
 - **参考号规范化**：NFKC → 大写 → 删除空白与 `- _ / . : #`。`inv - 0311` 与 `ＩＮＶ＃０３１１` 都规范为 `INV0311`。空串不参与参考号匹配。
 - **自动匹配**（按钮触发，只对本对账单未匹配的行；确定性，与行序无关）：
   1. 参考号轮：边 = 金额相等、日期差 ≤ 3 天、规范化 `reference` 等于凭证规范化 `sourceRef` 或 `memo`；两端都唯一的边成立，规则 `reference`。
   2. 金额日期轮：在剩余行上，边 = 金额相等、日期差 ≤ 3 天；两端都唯一的边成立，规则 `amountDate`。
-  3. 其余为未匹配；有 ≥ 2 个候选的标“有歧义”，由用户选择。
-- **人工匹配**（规则 `manual`）：金额必须相等；日期差不限，但界面显示“相差 N 天”，N > 3 时加文字提醒（不是颜色）。理由：支票等常在 3 天以上才到银行，只按 3 天会让对账永远完不成。OQ-07 的“≤ 3 天”用于自动匹配（D1177 ④）。
+  3. 其余为未匹配，按 3 天内候选再分三类：**有歧义**（≥ 2 个候选）；**争用**（恰 1 个候选，但该凭证行也是本对账单另一未匹配行的候选，即凭证端度数 ≥ 2）；**无候选**。三类都由用户处理，页面用文字区分。例：两条 03-15、-100.00 的对账单行与唯一一条 03-15、-100.00 凭证行，自动匹配都不配，两行都标“争用”；人工把其中一行配上后，另一行变为“无候选”。
+- **人工匹配**（规则 `manual`）：金额必须完全相等。日期差 ≤ 3 天直接接受；> 3 天须请求带 `confirmCrossPeriod: true`（界面勾选“确认跨期”），否则 `cross_period_unconfirmed`。匹配记录保存日期差 `day_gap`、`cross_period_confirmed` 与 `actor`（单用户，固定 `LOCAL`，同现有审计列 `002-master-data.sql:52`）。界面始终显示“相差 N 天”，N > 3 时显示勾选框与文字提醒（不是颜色）。理由：支票、在途款常在 3 天以上才到银行，只按 3 天会让对账永远完不成。这是 OQ-07“日期差最多 3 天”的例外，TL 已批准（D1177 ④；`requirements.md` OQ-07 已加注）。边界用例：差 3 天不勾选接受；差 4 天不勾选 `cross_period_unconfirmed`；差 4 天勾选接受并记录。
 - 一对一：一条对账单行最多一个有效匹配，一条凭证行最多一个有效匹配（迁移触发器保证，§7）。
-- 取消匹配写 `bank_match_events(unmatched)`，对账单完成前都可取消；完成后拒绝 `statement_completed`。
+- **有效匹配**：没有 `unmatched` 事件，且所引用的凭证（原凭证、调整或更正凭证）都未出现在 `journal_corrections.original_id` 中。原凭证事后被其所属模块冲销、替换或重分类时，匹配自动**失效**，该行按未匹配处理（不写事件，实时判定）。
+- 取消匹配写 `bank_match_events(unmatched)`，对账单未完成时可取消；已完成时拒绝 `statement_completed`。
 - 匹配本身不生成凭证、不改总账（TC-126“不暗中记账”）。
 
 ### §6 调整与更正（FG26-C）
@@ -96,14 +100,14 @@ ISO 20022 camt.053、BAI2、MT940 教学适配器放到以后的 FG26-D（OQ-07 
 - 适用：没有对应凭证的银行发起项（手续费、利息、其他）。
 - 方向：行金额为正 → 借银行科目 / 贷对方科目；为负 → 借对方科目 / 贷银行科目。金额 = |行金额|。凭证日期 = 行日期，期间须开放（否则 `period_closed`）。
 - 对方科目：启用、`manual_allowed=1`、非控制、不是银行科目本身；类别按种类：`fee` 须 `EXPENSE`；`interest` 行为正须 `REVENUE`、为负须 `EXPENSE`；`other` 不限类别。违反返回 `counter_*` 错误码（`counter_inactive`、`counter_manual`、`counter_control`、`counter_self`、`counter_kind`）。
-- **1 分更正**（规则 `correction`）：对账单行与某候选凭证行金额只差 1 分（公司最小单位）时，用户可选择该凭证行并批准一张 1 分更正凭证；差额 ≠ 1 分返回 `correction_amount`。匹配记录同时引用原凭证行与更正凭证。
+- **1 分更正**（规则 `correction`）：对账单行与某候选凭证行金额只差 1 分（公司最小单位）时，用户可选择该凭证行并批准一张更正凭证。更正金额 c = 对账单行带符号金额 − 原凭证行带符号金额，只能是 +1 或 −1 分，否则 `correction_amount`。c > 0：借银行 / 贷对方；c < 0：借对方 / 贷银行。更正凭证日期 = 对账单行日期，期间须开放。日期窗口同人工匹配（> 3 天须 `confirmCrossPeriod`）。匹配记录同时引用原凭证行与更正凭证行；§7 中两行**各按自己的日期**计入：日期 ≤ 结束日的进 `B_end`，> 结束日的进 `T_ahead`，两者都不进 `T_out`，所以合计恰为对账单行金额，不漏不重。例（`fg26-verify.py`）：03-31 的 500.00 对 04-01 的 500.01，更正 −0.01（03-31），`B_end` −0.01、`T_ahead` 500.01，差额 0；对 04-01 的 499.99，更正 +0.01，`T_ahead` 499.99，差额 0；对 03-29 的 499.99，两行都在期内，差额 0。
 - 预览返回凭证草稿与指纹；确认须带指纹与 `approve: true`，否则 `approval_required`。经 `JournalService.adapter("BANK")` 写入，`module = "BANK"`，`sourceRef` = `BANK:<statementId>:<lineNo>:adj` 或 `:corr`（最长约 50 字符，满足现状 5 的 100 字符上限）。写入后自动生成规则 `adjustment` / `correction` 的匹配。
 - adapter：`posting-adapters.ts` 追加 `BANK: Object.freeze([] as const)`；不加子账期间模块。
-- 调整不可取消；需要撤回时用既有凭证冲销，冲销后该对账单行回到未匹配（冲销凭证行也落在银行科目上，作为普通候选）。
+- **冲销调整或更正**：`POST /bank-adjustments/:id/reverse`，同样预览 + 指纹 + `approve: true`，经 BANK adapter 走既有 reverse 更正链（写 `journal_corrections`）。BANK 凭证只能由 BANK adapter 更正（`packages/core/src/domain/journal-plan-corrections.ts:34` 要求原凭证 `module` 与 adapter 相同），所以普通凭证页面不能冲销它们，冲销只有这一入口。只在对账单未完成时允许，已完成返回 `statement_completed`（须先重新打开）。冲销后该调整的匹配失效，行回到未匹配；原调整与冲销都不是候选，二者在 `B_end`、`T_out` 中净额为 0。之后可再做新调整。例：3 月 L6 手续费冲销后完成返回 `unmatched_lines` [6]；再做一次 −35.00 调整后 `B_end` 57,777.34、`T_out` 350.00、`T_ahead` 600.00，差额 0。
 
 ### §7 完成对账（FG26-C）
 
-前提：该账户所有更早的对账单已完成（否则 `previous_open`）；本对账单每行都有有效匹配（否则 `unmatched_lines`，列出行号）。再核恒等式：
+前提：该账户所有更早的未作废对账单已完成（否则 `previous_open`），且都没有失效匹配（否则 `previous_invalid`，列出单号与行号）；本对账单每行都有有效匹配（否则 `unmatched_lines`，列出行号）。再核恒等式：
 
 ```
 期末余额 = B_end − T_out + T_ahead
@@ -112,7 +116,16 @@ T_out   = 日期在 [reconcile_from, 结束日] 内、未与“本张及更早�
 T_ahead = 日期在结束日之后、已与“本张及更早对账单”匹配的凭证行之和
 ```
 
-不等返回 `reconcile_difference`，附差额，不能完成。完成写 `bank_statement_events(completed)`，同时保存 `B_end`、`T_out`、`T_ahead` 快照；之后若总账变动使实时重算不等，明细页显示文字警告“完成后总账已变动”，不自动改状态。
+“已匹配”只算有效匹配；失效匹配的凭证行按未匹配计。不等返回 `reconcile_difference`，附差额，不能完成。完成写 `bank_statement_events(completed)`，同时保存 `B_end`、`T_out`、`T_ahead` 快照。
+
+**金额范围**（`amount_range`）：`B_end`、`T_out`、`T_ahead`、差额用 SQLite 整数求和（int64，溢出时 SQLite 报错）或 BigInt 精确计算，任一绝对值 > MAX 或求和溢出都返回 422 `amount_range`，对账汇总、完成与 ✦ 都不继续，不用浮点近似。对账单侧数值已由 `amount_total` 限在 MAX 内，所以合法汇总里每个金额都 ≤ MAX。例：总账两笔 MAX 与 1 分使 `B_end` = MAX + 1 → `amount_range`；期末 MAX、`B_end` −MAX 使差额 2 × MAX → `amount_range`。
+
+**完成后失效与恢复**：
+
+- 已完成对账单出现失效匹配（原凭证事后被冲销、替换或重分类）时，余额可能仍然相等（冲销对净额为 0），所以不靠差额识别，而是按“有效匹配”逐行实时判定：明细页显示文字警告“完成后有 N 行匹配已失效”并列出行号，状态显示“已完成（有失效）”；后续对账单完成返回 `previous_invalid`。
+- 之后若只是总账变动使实时重算不等（无失效匹配），显示“完成后总账已变动”，不阻断后续。
+- **重新打开**：`POST /bank-statements/:id/reopen`，带原因（1–200 字），写 `bank_statement_events(reopened)`；只允许该账户**最近一张已完成**的对账单（否则 `reopen_not_latest`），要恢复更早的一张须从最新一张起逐张重新打开。重新打开后：可取消匹配、重配、冲销调整；再次完成写新的 `completed` 事件与新快照，旧快照保留在事件中。
+- 例（`fg26-verify.py`）：3 月完成后，B1 在 04-05 被贸易模块冲销（R1），实时差额仍 0.00，但 L1 失效，4 月完成返回 `previous_invalid`。重新打开 3 月，补记收款 B1b（04-05），L1 人工配 B1b（相差 33 天，勾选确认跨期）：`B_end` 57,777.34、`T_out` 12,350.00（B5、B6、B8、B1）、`T_ahead` 12,600.00（B10、B1b），差额 0.00，可以再次完成。
 
 **例题**（`fg26-verify.py` 原样输出见 PR 正文）：公司小数位 2，银行科目 1002，3 月 1 日前总账余额 50,000.00。
 
@@ -158,12 +171,13 @@ T_ahead = 日期在结束日之后、已与“本张及更早对账单”匹配�
 | 表 | 主键 | 要点 |
 | --- | --- | --- |
 | `bank_accounts` | (company_id, id) | `account_code` 外键到 `accounts`，(company_id, account_code) 唯一 |
-| `bank_statements` | (company_id, id) | bank_account_id、number、start_date、end_date、opening_minor、closing_minor、file_sha256、command_key、line_count；(company_id, bank_account_id, number) 唯一；CHECK start ≤ end、line_count 1–2000 |
+| `bank_statements` | (company_id, id) | bank_account_id、number、start_date、end_date、opening_minor、closing_minor、file_sha256、command_key、line_count、replaces_number（可空，只作显示）；(company_id, bank_account_id, number) 唯一（不分状态，作废后单号仍占用）；CHECK start ≤ end、line_count 1–2000、`abs(opening_minor)`、`abs(closing_minor)` ≤ MAX |
 | `bank_statement_lines` | (company_id, statement_id, line_no) | date、amount_minor（≠ 0）、reference、description、bank_ref；`bank_ref` 的账户内唯一由应用层按未作废对账单检查（作废后可重导） |
-| `bank_matches` | (company_id, id) | statement_id、line_no、journal_entry_id、journal_line_no（调整为 NULL）、rule ∈ reference / amountDate / manual / adjustment / correction、adjustment_entry_id、created_at；BEFORE INSERT 触发器：同一对账单行或同一凭证行已有未取消的匹配时 ABORT |
+| `bank_matches` | (company_id, id) | statement_id、line_no、journal_entry_id、journal_line_no（调整为 NULL）、rule ∈ reference / amountDate / manual / adjustment / correction、adjustment_entry_id、day_gap（整数 ≥ 0）、cross_period_confirmed（0/1，CHECK day_gap ≤ 3 或为 1）、actor（CHECK = 'LOCAL'）、created_at；BEFORE INSERT 触发器：同一对账单行或同一凭证行已有未取消的匹配时 ABORT |
 | `bank_match_events` | (company_id, match_id, seq) | kind = unmatched |
 | `bank_adjustments` | (company_id, id) | statement_id、line_no、kind ∈ fee / interest / other / correction、counter_account、entry_id、fingerprint |
-| `bank_statement_events` | (company_id, statement_id, seq) | kind ∈ voided / completed；completed 存 b_end_minor、t_out_minor、t_ahead_minor |
+| `bank_adjustment_reversals` | (company_id, adjustment_id) | reversal_entry_id、fingerprint；一项调整最多冲销一次 |
+| `bank_statement_events` | (company_id, statement_id, seq) | kind ∈ voided / completed / reopened；completed 存 b_end_minor、t_out_minor、t_ahead_minor（CHECK 绝对值 ≤ MAX）；reopened 存 reason |
 
 全部表 UPDATE / DELETE 由触发器拒绝。索引：`bank_statements(company_id, bank_account_id, start_date)`；`bank_matches(company_id, journal_entry_id, journal_line_no)`；`bank_matches(company_id, statement_id, line_no)`。
 
@@ -182,24 +196,25 @@ T_ahead = 日期在结束日之后、已与“本张及更早对账单”匹配�
 | A | `POST /bank-statements/:id/void` | §4 |
 | B | `POST /bank-statements/:id/auto-match` | 返回新增匹配数与有歧义行 |
 | B | `GET /bank-statements/:id/lines/:lineNo/candidates` | 等额候选，含日期差 |
-| B | `POST /bank-matches`、`POST /bank-matches/:id/unmatch` | 人工匹配 / 取消 |
+| B | `POST /bank-matches`、`POST /bank-matches/:id/unmatch` | 人工匹配（可带 `confirmCrossPeriod`）/ 取消 |
 | B | `GET /bank-statements/:id/reconciliation` | `B_end`、`T_out`、`T_ahead`、差额、未达账项列表（每页 100） |
 | C | `POST /bank-adjustments/preview`、`POST /bank-adjustments` | §6 |
-| C | `POST /bank-statements/:id/complete` | §7 |
+| C | `POST /bank-adjustments/:id/reverse` | §6 冲销（预览与确认同一路径，按 `approve` 区分） |
+| C | `POST /bank-statements/:id/complete`、`POST /bank-statements/:id/reopen` | §7 |
 
 ### §10 ✦ `bankStatement`（FG26-C）
 
 - 新范围 `bankStatement`（不用 `bankReconciliation`，现状 10）。非计算范围：上下文来自账簿记录。
 - 请求 `{ kind: "bankStatement", statementId }`，严格 schema；服务端读库构造上下文。
-- 上下文白名单：状态（open / completed / voided）、行数、按规则的匹配数、未匹配数、有歧义数、期初、期末、存入合计、支出合计、`B_end`、`T_out`、`T_ahead`、差额。**不发送**：银行账户名、科目代码与名称、对账单号、行的 reference / description / bank_ref、凭证 id、往来单位。
-- 演示回答三态（已平 / 有未匹配 / 有差额）× 中英 × 教学开关。D990 守护按规则 33 非计算范围：每类最宽上下文 + ≥ 500 个种子随机记录 + 结构上界，四种组合都 ≤ 1200 字符；最宽金额串 `-90,071,992,547,409.91`（22 字符），最宽计数 `2,000`（5 字符）。PR 正文贴最大长度。
+- 上下文白名单：状态（open / completed / voided）、是否有失效匹配、行数、按规则的匹配数、未匹配数、有歧义数、争用数、失效数、期初、期末、存入合计、支出合计、`B_end`、`T_out`、`T_ahead`、差额。汇总返回 `amount_range` 时不构造上下文、不调用模型，页面显示该错误。**不发送**：银行账户名、科目代码与名称、对账单号、行的 reference / description / bank_ref、凭证 id、往来单位。
+- 演示回答三态（已平 / 有未匹配 / 有差额）× 中英 × 教学开关。D990 守护按规则 33 非计算范围：每类最宽上下文 + ≥ 500 个种子随机记录 + 结构上界，四种组合都 ≤ 1200 字符。**按槽的结构上界**：由于 `amount_total` 与 `amount_range`，每个合法金额槽绝对值 ≤ MAX，最宽 `-90,071,992,547,409.91`（22 字符）；计数槽 ≤ 2,000，最宽 `2,000`（5 字符）。白名单共 8 个金额槽（期初、期末、存入合计、支出合计、`B_end`、`T_out`、`T_ahead`、差额）、10 个计数槽（行数、5 种规则各 1、未匹配、有歧义、争用、失效）；状态与“是否有失效”是枚举，计入固定文字。满槽为 22 × 8 + 5 × 10 = 226 字符，所以每种组合的固定文字须 ≤ 974 字符。最大上下文取合法极值：存入 = 支出 = MAX、期初 = 期末 = 0、差额 −MAX；超出 MAX 的上下文（如 `B_end` = MAX + 1）不会到达演示回答，另有一条测试断言返回 `amount_range` 且不调用模型。PR 正文贴最大长度与按槽计算。
 - `journalEntry` ✦ 对 BANK 凭证沿用，不加字段。
 
 ### §11 页面
 
 - `/bank-statements`，导航“总账与结账”组，放在 `/bank-reconciliation` 之后；标签 `shell.bankStatements`：“银行对账单” / “Bank statements”。FA-6 计算器标签不变。
 - 主路径：选银行账户（没有时显示登记表单）→ 对账单列表 → “导入”打开表单（文件或粘贴、六个字段）→ “预览”显示行表与错误 → “确认导入” → 明细。
-- 明细：头部（期间、期初、期末、状态）；行表列为 行号、日期、金额、reference、匹配状态（文字 + 图标：已匹配 / 有歧义 / 未匹配）、操作；每页 100。B 加“自动匹配”按钮、行内“选择凭证”对话（候选表：凭证日期、金额、sourceRef、相差天数）。C 加“调整”“更正”“完成对账”与对账汇总（`B_end`、未达账项、`T_ahead`、差额）。
+- 明细：头部（期间、期初、期末、状态）；行表列为 行号、日期、金额、reference、匹配状态（文字 + 图标：已匹配 / 有歧义 / 争用 / 无候选 / 已失效）、操作；每页 100。B 加“自动匹配”按钮、行内“选择凭证”对话（候选表：凭证日期、金额、sourceRef、相差天数；相差 > 3 天时显示“确认跨期”勾选框，未勾选时确认按钮禁用）。C 加“调整”“更正”“冲销调整”“完成对账”“重新打开”与对账汇总（`B_end`、未达账项、`T_ahead`、差额）。
 - 跳转全部用路由器 `Link` / `navigate`（D677）。
 - 教学模式开：汇总下方显示恒等式与每项来由；关：不显示。
 - 用户可见变化：新增“银行对账单”导航项与页面；FA-6 页面不变。
@@ -240,31 +255,31 @@ FG26-A、B、C 三片，见 §1–§11。
 - 开始对账时已存在的未达账项：第一张对账单期初须等于总账余额（D1177 ②）。教学账套从余额一致的日子开始。
 - 给 `trade_payments` 补现金科目或银行参考号；银行子账 FG-25。
 - 从 FA-6 计算器页跳转或预填。
-- 撤销“完成”。
+- 撤销已作废；重新打开非最近一张已完成的对账单（须从最新一张起逐张打开）。
 
 ## 验收标准
 
 | AC | 切片 | 验收 | 证据类型 | 平台 | 来源 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A | §3 每个错误码一条负向用例；2,000 行接受、2,001 行 `line_count`；400,001 字节 `too_large`；BOM / CRLF 与无 BOM / LF 的规范文本 SHA-256 相同 | 单元 | Linux CI | 新增 `core/test/bank-statement-csv.test.ts` |
-| 2 | A | §4：`balance_mismatch`、`opening_mismatch`（第一张与后续）、`statement_gap`、`statement_overlap`、`duplicate_file`、`duplicate_bank_ref`、`duplicate_number`、`stale`、`command_reused` 各一条；同 `commandKey` 重试返回同一 id；作废后同一文件可重导；`void_blocked` | HTTP 测试 | Linux CI | 新增 `infra/test/http/bank-statements.test.ts` |
+| 1 | A | §3 每个错误码一条负向用例（含 `reference` 控制字符）；2,000 行短文件接受；2,001 行短文件只返回 `line_count`；≤ 2,000 行但 400,001 字节只返回 `too_large`；两者都超时两个都返回；`amount_total`（2,000 行交替 ±MAX）与合法极值（存入 = 支出 = MAX）接受；BOM / CRLF 与无 BOM / LF 的规范文本 SHA-256 相同 | 单元 | Linux CI | 新增 `core/test/bank-statement-csv.test.ts` |
+| 2 | A | §4：`balance_mismatch`、`opening_mismatch`（第一张与后续）、`statement_gap`、`statement_overlap`、`duplicate_file`、`duplicate_bank_ref`、`duplicate_number`、`stale`、`command_reused` 各一条；同 `commandKey` 重试返回同一 id（作废后重试仍返回原、已作废的记录）；作废后同一文件用新单号与新 `commandKey` 可重导，用原单号返回 `duplicate_number`；`void_blocked`；已完成对账单作废返回 `statement_completed`；超过 1 MiB 的原始请求返回 413 | HTTP 测试 | Linux CI | 新增 `infra/test/http/bank-statements.test.ts` |
 | 3 | A | §2 四个登记错误码与 `currency_scale` | HTTP 测试 | Linux CI | 同上 |
 | 4 | A | 迁移 037 五项（§8 a–e）；文件头含回滚说明 | 集成 | Linux CI | 新增 `infra/test/bank-statement-migration.test.ts`；`grep -n "restore" .../037-bank-statements.sql` |
-| 5 | B | §7 例题 3 月 L1–L4、L9 的自动结果与规则逐条相等；L5 标有歧义；打乱行序结果相同 | 单元 | Linux CI | 新增 `core/test/bank-matching.test.ts` |
-| 6 | B | 人工匹配：金额不等拒绝；日期差 8 天、19 天接受并返回相差天数；第二个有效匹配被拒；取消后可重配；完成后取消返回 `statement_completed`；匹配前后总账凭证数不变 | HTTP 测试 | Linux CI | 新增 `infra/test/http/bank-matching.test.ts` |
-| 7 | C | §6：方向、对方科目五个错误码、`period_closed`、`approval_required`、`correction_amount`；凭证 `module = "BANK"`、`sourceRef` 形式；重试幂等 | 核心单测与 HTTP | Linux CI | 新增 `core/test/bank-adjustment.test.ts`、`infra/test/http/bank-adjustments.test.ts` |
-| 8 | C | §7 例题：3 月 `B_end` 57,777.34、`T_out` 350.00、`T_ahead` 600.00 可完成；三个反例错误码与差额 200.00；4 月三项为 58,377.34 / 0.00 / 0.00；先完成 4 月返回 `previous_open` | 场景测试 | Linux CI | 新增 `infra/test/scenarios/fg26-bank-reconciliation.test.ts` |
+| 5 | B | §7 例题 3 月 L1–L4、L9 的自动结果与规则逐条相等；L5 标有歧义；§5 争用例两行都不自动配、都标争用，人工配一行后另一行为无候选；被冲销的原凭证、冲销行与 BANK 凭证不出现在候选中；打乱行序结果相同 | 单元 | Linux CI | 新增 `core/test/bank-matching.test.ts` |
+| 6 | B | 人工匹配：金额不等拒绝；差 3 天不勾选接受；差 4 天不勾选 `cross_period_unconfirmed`；差 4 天勾选接受，记录 `day_gap` 4、`cross_period_confirmed` 1、`actor` LOCAL；4 月 8 天、19 天勾选后接受；第二个有效匹配被拒；取消后可重配；完成后取消返回 `statement_completed`；匹配前后总账凭证数不变 | HTTP 测试 | Linux CI | 新增 `infra/test/http/bank-matching.test.ts` |
+| 7 | C | §6：方向、对方科目五个错误码、`period_closed`、`approval_required`、`correction_amount`；更正 +1 与 −1 分两个方向，以及原凭证在结束日之后（进 `T_ahead`）各一条，差额为 0；冲销调整后行回到未匹配、再调整可完成；完成后冲销返回 `statement_completed`；凭证 `module = "BANK"`、`sourceRef` 形式；重试幂等 | 核心单测与 HTTP | Linux CI | 新增 `core/test/bank-adjustment.test.ts`、`infra/test/http/bank-adjustments.test.ts` |
+| 8 | C | §7 例题：3 月 `B_end` 57,777.34、`T_out` 350.00、`T_ahead` 600.00 可完成；三个反例错误码与差额 200.00；4 月三项为 58,377.34 / 0.00 / 0.00；先完成 4 月返回 `previous_open`；§7 完成后失效例：差额仍 0 但 L1 标已失效，4 月完成返回 `previous_invalid`，重新打开非最近一张返回 `reopen_not_latest`，重新打开 3 月并重配后三项为 57,777.34 / 12,350.00 / 12,600.00 可再次完成；`amount_range` 两例 | 场景测试 | Linux CI | 新增 `infra/test/scenarios/fg26-bank-reconciliation.test.ts` |
 | 9 | C | 恒等式性质：≥ 500 个种子随机账本，全部行匹配时差额恒为 0 | 单元 | Linux CI | `core/test/bank-matching.test.ts` |
-| 10 | C | ✦ `bankStatement`：上下文键集与 §10 白名单 `toEqual` 全等；不发送清单逐项断言不出现；D990 四组合 ≤ 1200，PR 贴最大长度 | 单元 | Linux CI | 新增 `core/test/ai-interpret-bank-statement.test.ts`；演示回答测试 |
+| 10 | C | ✦ `bankStatement`：上下文键集与 §10 白名单 `toEqual` 全等；不发送清单逐项断言不出现；D990 四组合 ≤ 1200（含合法极值上下文），PR 贴最大长度与按槽上界；`amount_range` 时不调用模型 | 单元 | Linux CI | 新增 `core/test/ai-interpret-bank-statement.test.ts`；演示回答测试 |
 | 11 | A–C | GUI 慢测：全键盘完成登记 → 导入（预览错误一次再改正）→ 自动匹配 → 人工选择 → 调整 → 更正 → 完成；中英、红绿主题；1440 与 390 px；≤ 60 s | 真实 Chrome | Linux CI | A 新增 `infra/test/http/bank-statements-gui.slow.test.ts`，B、C 逐片追加步骤 |
 | 12 | C | 教学模式开显示恒等式说明，关不显示 | 组件测试 | Linux CI | 新增 |
 | 13 | 全部 | `/bank-reconciliation` 与 FA-6 走查不变 | `git diff` + 慢测 | Linux CI | `git diff --stat origin/main -- packages/web/src/BankReconciliation* packages/core/src/application/bank-reconciliation.ts` 为空 |
 | 14 | 全部 | 新测试文件都有分片权重 | 命令 | 本机 + CI | `node scripts/ci.ts weights-check` |
 | 15 | 全部 | bundle 按[预期 bundle 增长](#预期-bundle-增长)；超出停下报 TL | bundle-measure | Linux CI（`Bundle measure` 工作流） | PR 正文 |
 
-改变控件可用状态的操作（规则 29）：选账户、预览成功 / 失败、确认导入、自动匹配、选择凭证、取消匹配、调整、完成；PR 正文按“操作 → 测试 `path:line`”逐项对应。
+改变控件可用状态的操作（规则 29）：选账户、预览成功 / 失败、确认导入、自动匹配、选择凭证、勾选确认跨期、取消匹配、调整、冲销调整、完成、重新打开；PR 正文按“操作 → 测试 `path:line`”逐项对应。
 
-页面中有成立条件的句子（规则 30）：“可以完成对账”“差额 X”“完成后总账已变动”“相差 N 天（超过 3 天）”各从 `reconcileStatus`、`dateGap` 两个判定函数取结果，各有一条反例断言不显示。规则 33：两个判定函数在 `packages/web/src/` 中的调用点 PR 正文附 `git grep -n` 输出，每次渲染只算一次。
+页面中有成立条件的句子（规则 30）：“可以完成对账”“差额 X”“完成后总账已变动”“相差 N 天（超过 3 天）”“完成后有 N 行匹配已失效”各从 `reconcileStatus`、`dateGap` 两个判定函数取结果，各有一条反例断言不显示。规则 33：两个判定函数在 `packages/web/src/` 中的调用点 PR 正文附 `git grep -n` 输出，每次渲染只算一次。
 
 ## 性能考虑
 
@@ -322,5 +337,5 @@ FG26-A、B、C 三片，见 §1–§11。
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1177 | FG-26 设计：<br>① 分 FG26-A（银行账户 + 规范 CSV v1 导入，迁移 037 一次建全部表）、B（匹配）、C（调整 / 更正 / 完成 / ✦ / GUI）三片串行；ISO 20022、BAI2、MT940 留给 FG26-D；<br>② 银行账户 = 一个 ASSET / cash / general / 启用的总账科目，币种为本位币、小数位 2；第一张对账单期初须等于总账余额，不支持开始时已有的未达账项；<br>③ CSV 表头 `date,amount,reference,description,bank_ref`，带符号金额，1–2,000 行、≤ 400,000 字节，JSON 文本提交，不改 `bodyLimit`；整份校验，出错不部分导入；判重按规范文本 SHA-256、`bank_ref`、对账单号；连续性要求首尾相接、期初接上期末；只能作废最近一张且无匹配与调整；<br>④ 自动匹配两轮（参考号、金额日期），两端唯一才成立，日期差 ≤ 3 天（OQ-07）；人工匹配金额须相等、日期差不限但显示并提醒 > 3 天；一对一，触发器保证；匹配不记账；<br>⑤ 银行发起项与 1 分更正经预览 + 指纹 + 显式批准，由新 adapter `BANK: []` 记账，`sourceRef` 为 `BANK:<statementId>:<lineNo>:adj` / `:corr`；<br>⑥ 完成须更早对账单已完成、每行有匹配、且 期末 = `B_end` − `T_out` + `T_ahead`，否则 `reconcile_difference`；完成保存快照，之后总账变动只提示；<br>⑦ 新页面 `/bank-statements`（“银行对账单”），FA-6 `/bank-reconciliation` 不变；新 ✦ 非计算范围 `bankStatement`，只发计数与金额 | 设计（PO 提议） | 本文；OQ-07；D-BANK；GL-COST-01（D1049） |
+| D1177 | FG-26 设计：<br>① 分 FG26-A（银行账户 + 规范 CSV v1 导入，迁移 037 一次建全部表）、B（匹配）、C（调整 / 更正 / 完成 / ✦ / GUI）三片串行；ISO 20022、BAI2、MT940 留给 FG26-D；<br>② 银行账户 = 一个 ASSET / cash / general / 启用的总账科目，币种为本位币、小数位 2；第一张对账单期初须等于总账余额，不支持开始时已有的未达账项；<br>③ CSV 表头 `date,amount,reference,description,bank_ref`，带符号金额，1–2,000 行、≤ 400,000 字节，JSON 文本提交，不改 `bodyLimit`；整份校验，出错不部分导入；判重按规范文本 SHA-256、`bank_ref`、对账单号；连续性要求首尾相接、期初接上期末；期初、期末、存入合计、支出合计及对账汇总各项绝对值 ≤ 2^53 − 1 分，否则 `amount_total` / `amount_range`；只能作废最近一张未完成且无有效匹配与调整的对账单；单号永久唯一（含已作废），纠错重导须换单号；<br>④ 自动匹配两轮（参考号、金额日期），两端唯一才成立，日期差 ≤ 3 天（OQ-07）；未配行分有歧义、争用、无候选；人工匹配与更正金额须完全相等（更正为 ±1 分），日期差 > 3 天须勾选“确认跨期”，记录日期差与 actor——OQ-07 的例外，TL 批准；一对一，触发器保证；原凭证被冲销、替换或重分类后匹配失效；匹配不记账；<br>⑤ 银行发起项与 1 分更正经预览 + 指纹 + 显式批准，由新 adapter `BANK: []` 记账，`sourceRef` 为 `BANK:<statementId>:<lineNo>:adj` / `:corr`；更正 = 行金额 − 原凭证行金额，两行各按日期计入；调整与更正只在未完成时经本模块冲销；<br>⑥ 完成须更早对账单已完成且无失效匹配、每行有有效匹配、且 期末 = `B_end` − `T_out` + `T_ahead`，否则 `reconcile_difference`；完成保存快照，之后总账变动只提示，出现失效匹配则阻断后续完成；只可重新打开最近一张已完成的；<br>⑦ 新页面 `/bank-statements`（“银行对账单”），FA-6 `/bank-reconciliation` 不变；新 ✦ 非计算范围 `bankStatement`，只发计数与金额 | 设计（PO 提议；④ 跨期例外由 TL 批准） | 本文；OQ-07；D-BANK；GL-COST-01（D1049） |
 | D1178 | S65 迁移线范围：FG26-A → B → C 串行占一条开发线，迁移 037 只在 A；S65 其他项不得新增迁移，非迁移项可按共享文件规则并行；放宽 S64 D1171 ③ 中“不与计算器线并行”。排期经 TL 批准（常规产品决定），不再等用户确认 | 范围（TL 批准，PO 记录） | TL 消息；D1171 ③；D480 |
