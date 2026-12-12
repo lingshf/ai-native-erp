@@ -2077,7 +2077,7 @@ async function ma21Tie({ page, combo, tag }) {
   await tie.waitFor();
   const star = page.getByRole("button", { name: L.explainMa21[combo.lang], exact: true });
   const check = async () => {
-    await revealTop(page, tie);
+    await page.evaluate(() => window.scrollTo(0, 0));
     await mustBeOnScreen(page, tie, `${tag} MA-21 tie note`);
     const note = await tie.innerText();
     must(combo.lang === "zh" ? /第 1、4 期业务量并列最高。/u.test(note) : /Periods 1, 4 share the highest activity\./u.test(note), `${tag} MA-21 tie note does not name periods 1 and 4: ${note}`);
@@ -2088,7 +2088,7 @@ async function ma21Tie({ page, combo, tag }) {
   };
   await check();
   log.push({ step: `${tag} MA-21 tie`, note: await tie.innerText() });
-  await shoot(page, combo, `67-ma21-tie-${tag}`, { keepScroll: true, check });
+  await shoot(page, combo, `67-ma21-tie-${tag}`, { check });
 }
 
 /** Opens /trade on the payment-terms kind and waits for the seeded rows' ✦ buttons. */
