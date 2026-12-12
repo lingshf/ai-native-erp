@@ -66,26 +66,26 @@ const ofValid =
   (inputs: I) =>
     calculate(inputs).status === "invalid" ? "invalid" : claim(inputs);
 
-const processCostingClaim = ofValid(calculateProcessCosting, processCostingClaims);
-const specialOrderClaim = ofValid(calculateSpecialOrder, (inputs) =>
+export const processCostingClaim = ofValid(calculateProcessCosting, processCostingClaims);
+export const specialOrderClaim = ofValid(calculateSpecialOrder, (inputs) =>
   specialOrderClaims(calculateSpecialOrder(inputs) as SpecialOrderFigures),
 );
-const makeOrBuyClaim = ofValid(calculateMakeOrBuy, (inputs) =>
+export const makeOrBuyClaim = ofValid(calculateMakeOrBuy, (inputs) =>
   makeOrBuyClaims(calculateMakeOrBuy(inputs) as MakeOrBuyFigures),
 );
-const keepOrDropClaim = ofValid(calculateKeepOrDrop, (inputs) =>
+export const keepOrDropClaim = ofValid(calculateKeepOrDrop, (inputs) =>
   keepOrDropClaims(calculateKeepOrDrop(inputs) as KeepOrDropFigures),
 );
-const productMixClaim = ofValid(calculateProductMix, (inputs) => {
+export const productMixClaim = ofValid(calculateProductMix, (inputs) => {
   const result = calculateProductMix(inputs) as ProductMixFigures;
   return result.totals.nextContributionPerHour === null;
 });
-const investmentCenterClaim = ofValid(calculateInvestmentCenter, (inputs) => {
+export const investmentCenterClaim = ofValid(calculateInvestmentCenter, (inputs) => {
   const result = calculateInvestmentCenter(inputs) as InvestmentCenterFigures;
   return [result.decision?.goalConflict, investmentCenterClaims(inputs).projectBreaksEven];
 });
 
-const productMixMarginClaim = ofValid(calculateProductMix, (inputs) => {
+export const productMixMarginClaim = ofValid(calculateProductMix, (inputs) => {
   const result = calculateProductMix(inputs) as ProductMixFigures;
   return productMixClaims(result).notPositiveMargins;
 });

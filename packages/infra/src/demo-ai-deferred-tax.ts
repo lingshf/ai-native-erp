@@ -9,7 +9,7 @@ function figuresSentence(language: DemoLanguage, figures: Figures) {
   const { taxableIncome, currentTax, deferredTax, incomeTaxExpense, netProfit } = figures;
   return language === "zh"
     ? `应纳税所得额为 ${taxableIncome} 元，当期应交所得税 ${currentTax} 元；递延所得税 ${deferredTax} 元，所得税费用 ${incomeTaxExpense} 元，净利润 ${netProfit} 元。`
-    : `The taxable income is ${taxableIncome} and the current tax payable ${currentTax}; the deferred tax is ${deferredTax}, so the income tax expense is ${incomeTaxExpense} and the net profit ${netProfit}. `;
+    : `Taxable income ${taxableIncome}, current tax payable ${currentTax}; deferred tax ${deferredTax}, so income tax expense ${incomeTaxExpense} and net profit ${netProfit}. `;
 }
 
 /**
@@ -41,10 +41,10 @@ function effectSentence(language: DemoLanguage, figures: Figures) {
   if (figures.deferredEffect === "benefit")
     return zh
       ? `所得税费用小于应交所得税：递延所得税资产本期变动 ${asset} 元，大于递延所得税负债本期变动 ${liability} 元，递延所得税资产增加或负债转回使费用小于应交。`
-      : `The expense is less than the tax payable: the deferred tax asset moved by ${asset}, more than the deferred tax liability's ${liability}, as an asset that grows or a liability that reverses reduces the expense. `;
+      : `The expense is below the tax payable: the deferred tax asset moved by ${asset}, more than the liability's ${liability}; a growing asset or a reversing liability reduces the expense. `;
   return zh
     ? `所得税费用大于应交所得税：递延所得税负债本期变动 ${liability} 元，大于递延所得税资产本期变动 ${asset} 元，递延所得税负债增加或资产转回使费用大于应交。`
-    : `The expense is more than the tax payable: the deferred tax liability moved by ${liability}, more than the deferred tax asset's ${asset}, as a liability that grows or an asset that reverses adds to the expense. `;
+    : `The expense is above the tax payable: the deferred tax liability moved by ${liability}, more than the asset's ${asset}; a growing liability or a reversing asset adds to the expense. `;
 }
 
 /** The rate check: equal to the expense, or the rounding difference and why. */
@@ -56,7 +56,7 @@ function reconciliationSentence(language: DemoLanguage, figures: Figures) {
       : `The expense equals the theoretical ${theoreticalExpense} at the tax rate: temporary differences only split the total between current and deferred.`;
   return language === "zh"
     ? `各项目余额与当期所得税分别舍入到分，所以与按税率计算的理论值差 ${roundingDifference} 元（理论值 ${theoreticalExpense} 元）。`
-    : `Each balance and the current tax are rounded to the cent on their own, so the expense differs from the theoretical ${theoreticalExpense} at the tax rate by ${roundingDifference}.`;
+    : `Balances and the current tax are each rounded to the cent, so the expense differs from the theoretical ${theoreticalExpense} at the tax rate by ${roundingDifference}.`;
 }
 
 /**

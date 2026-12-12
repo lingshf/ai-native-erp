@@ -49,7 +49,7 @@ describe("demoDeferredTax", () => {
     expect(zh.text).toContain("所得税费用小于应交所得税");
     expect(zh.text).toContain("递延所得税资产增加或负债转回使费用小于应交");
     expect(zh.text).toContain("按税率计算的理论值 252500.00 元等于所得税费用");
-    expect(en.text).toContain("The expense is less than the tax payable");
+    expect(en.text).toContain("The expense is below the tax payable");
     expect(en.text).toContain("equals the theoretical 252500.00");
   });
 
@@ -77,7 +77,7 @@ describe("demoDeferredTax", () => {
     const { zh, en } = answer(fa11Contrasts.signFlip.inputs);
     expect(zh.text).toContain("所得税费用大于应交所得税");
     expect(zh.text).toContain("递延所得税负债增加或资产转回使费用大于应交");
-    expect(en.text).toContain("The expense is more than the tax payable");
+    expect(en.text).toContain("The expense is above the tax payable");
   });
 
   it("explains the rounding difference of -0.0025 (case 5)", () => {
@@ -85,7 +85,7 @@ describe("demoDeferredTax", () => {
     expect(zh.text).toContain(
       "各项目余额与当期所得税分别舍入到分，所以与按税率计算的理论值差 -0.0025",
     );
-    expect(en.text).toContain("rounded to the cent on their own");
+    expect(en.text).toContain("each rounded to the cent");
     expect(en.text).toContain("by -0.0025");
   });
 
@@ -128,9 +128,7 @@ describe("demoDeferredTax, benefit without a cause (AUDIT-05)", () => {
     expect(calculateDeferredTax(dtlReversalOnly)).toMatchObject({ deferredEffect: "benefit" });
     const { zh, en } = answer(dtlReversalOnly);
     expect(zh.text).toContain("递延所得税资产增加或负债转回使费用小于应交");
-    expect(en.text).toContain(
-      "as an asset that grows or a liability that reverses reduces the expense",
-    );
+    expect(en.text).toContain("a growing asset or a reversing liability reduces the expense");
     expect(zh.text).not.toContain("可抵扣差异增加多于");
     expect(en.text).not.toContain("deductible differences grew");
   });
