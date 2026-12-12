@@ -2079,11 +2079,13 @@ async function ma21Tie({ page, combo, tag }) {
   const hint = page.getByText(L.staleInput[combo.lang], { exact: true });
   await hint.waitFor();
   const answer = page.locator(".ai-interpret article.ai-result .ai-interpret-answer");
+  const star = page.getByRole("button", { name: new RegExp(L.explainMa21[combo.lang], "u") });
   const check = async () => {
     await mustBeOnScreen(page, tie, `${tag} MA-21 tie note`);
     const note = await tie.innerText();
     must(combo.lang === "zh" ? /第 1、4 期业务量并列最高。/u.test(note) : /Periods 1, 4 share the highest activity\./u.test(note), `${tag} MA-21 tie note does not name periods 1 and 4: ${note}`);
     must((await page.locator("table.hl-table").count()) === 0, `${tag} MA-21 still shows result tables while tied`);
+    await mustBeOnScreen(page, star, `${tag} MA-21 ✦`);
     await mustBeOnScreen(page, hint, `${tag} MA-21 stale hint`);
     await mustBeOnScreen(page, answer, `${tag} MA-21 old answer`);
   };
