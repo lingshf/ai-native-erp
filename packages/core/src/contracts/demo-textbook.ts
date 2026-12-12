@@ -91,6 +91,8 @@ export const textbookSampleSchema = z.strictObject({
     "/management/high-low",
     // FAMA-53 (D1174): MA-22's page alone; appended after MA-21.
     "/management/sales-mix",
+    // FAMA-52 (D1173): FA-26's page alone; appended after MA-22.
+    "/government-grants",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),
