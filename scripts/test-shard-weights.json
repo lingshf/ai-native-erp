@@ -150,6 +150,7 @@
   "packages/infra/test/demo-ai-keep-or-drop.test.ts": 50,
   "packages/infra/test/demo-ai-product-mix.test.ts": 50,
   "packages/infra/test/demo-ai-profit-appropriation.test.ts": 50,
+  "packages/infra/test/demo-ai-deferred-tax-sign.test.ts": 50,
   "packages/infra/test/demo-ai-deferred-tax.test.ts": 50,
   "packages/infra/test/demo-ai-equity-method.test.ts": 50,
   "packages/infra/test/demo-ai-lease-liability.test.ts": 50,
