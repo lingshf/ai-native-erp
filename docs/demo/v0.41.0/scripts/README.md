@@ -140,3 +140,7 @@ v0.34.0 首次干跑（窗口 SHA c7e0dfd）在场景 21 失败：订单行表�
 **预演 3**（端口 5979，同上两树，`gate-snapshot -Once` exit 0）：场景 67（中文）失败：`MA-21 tie note is not inside the viewport`，并列说明位于页顶向下约 1278 px，900 px 视口放不下页头徽标与说明。脚本缺陷，非产品缺陷。清场三证据齐：收据 10 行，sha256 `8adbffedf9ff76f053a32376e6e441fe49ae975ab6663c7dec8912f71a670802`，账套 exists=False，端口 5979 listening=False。
 
 修正：场景 67 与目录场景同做法（各场景独立浏览器上下文），把视口高度设为并列说明底边加 60 px，再回到页顶检查与截图。capture 自测 59/59。预演需在合并后的工具树上再跑。
+
+**预演 4**（端口 6011，应用树 `2c00d53d2d3d528a68aac2d7ed21fa996d796c4f`，工具树 `c344e6b7ec7b482eeaf4fa4aa427734c2cf5e6f0`，取包 exit 0、`git status --porcelain` 为空，`gate-snapshot -Once` exit 0）：场景 67（中文）失败，capture exit 1，`window-commands` exit 1：`demo-AI badge not inside the viewport`。预演 3 的并列说明越界已修好（说明在屏）；失败截图显示并列页没有解读面板，页面上没有“演示 AI”徽标（徽标只属于解读面板与命令栏弹层）。脚本缺陷，非产品缺陷。SHA-256：capture `24f92053857c1f103cc86bce6c23f679a8dd6ce33c64f7a91147b0fb7273e733`，run `637c47856241c42a7f313dd62521cf9da471696f8d28e841820e594b40846522`，window-commands `09a47b5ac95e40dccd63c07634930bcbf7b765ce7ded11f50e73b30f489a8b07`。清场三证据齐：收据 10 行，sha256 `d744bd9bca2024f6639a159f4d955ff8c136a92406ca3cf32d0aafc75047d45e`，账套 exists=False，端口 6011 listening=False。
+
+修正：`shoot` 增加 `badge: false` 选项，只有场景 67 使用；该场景改由下列断言守护：并列说明在屏并点名第 1、4 期，没有结果表，✦ 在屏、被阻止且 title 为“先修正输入”。其余场景的徽标护栏不变。capture 自测 59/59。预演需在合并后的工具树上再跑。

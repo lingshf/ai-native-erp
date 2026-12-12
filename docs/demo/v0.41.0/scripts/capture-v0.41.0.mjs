@@ -814,9 +814,10 @@ function badgeInViewport(page, combo) {
   );
 }
 
-/** Asserts width, the stored language, theme and teaching switch and a demo-AI badge inside the viewport, then shoots. */
+/** Asserts width, the stored language, theme and teaching switch and a demo-AI badge inside the viewport (unless opts.badge is false), then shoots. */
 async function shoot(page, combo, name, opts = {}) {
   const teaching = opts.teaching ?? true;
+  const needBadge = opts.badge ?? true;
   if (!opts.keepScroll) await page.evaluate(() => window.scrollTo(0, 0));
   const state = await page.evaluate(() => ({
     width: window.innerWidth,
@@ -826,8 +827,8 @@ async function shoot(page, combo, name, opts = {}) {
   must(state.prefs.language === combo.lang, `${name}: language pref ${state.prefs.language}`);
   must(state.prefs.theme === combo.theme, `${name}: theme pref ${state.prefs.theme}`);
   must(state.prefs.teaching === teaching, `${name}: teaching pref ${state.prefs.teaching}`);
-  const badgeVisible = await badgeInViewport(page, combo);
-  must(badgeVisible, `${name}: demo-AI badge not inside the viewport`);
+  const badgeVisible = needBadge ? await badgeInViewport(page, combo) : false;
+  if (needBadge) must(badgeVisible, `${name}: demo-AI badge not inside the viewport`);
   const noLoading = async (when) =>
     must((await page.getByText(/正在加载|Loading/u).count()) === 0, `${name}: loading state ${when}`);
   await guardedShot({
@@ -837,8 +838,7 @@ async function shoot(page, combo, name, opts = {}) {
     },
     check: async (when) => {
       await noLoading(when);
-      const badgeNow = await badgeInViewport(page, combo);
-      must(badgeNow, `${name}: demo-AI badge not inside the viewport ${when}`);
+      if (needBadge) must(await badgeInViewport(page, combo), `${name}: demo-AI badge not inside the viewport ${when}`);
       await opts.check?.();
     },
     capture: () => page.screenshot({ path: join(out, `${name}.png`), fullPage: false }),
@@ -2081,11 +2081,12 @@ async function ma21Tie({ page, combo, tag }) {
     const note = await tie.innerText();
     must(combo.lang === "zh" ? /第 1、4 期业务量并列最高。/u.test(note) : /Periods 1, 4 share the highest activity\./u.test(note), `${tag} MA-21 tie note does not name periods 1 and 4: ${note}`);
     must((await page.locator("table.hl-table").count()) === 0, `${tag} MA-21 still shows result tables while tied`);
+    await mustBeOnScreen(page, star, `${tag} MA-21 ✦ while tied`);
     await mustBlocked(star, true, `${tag} MA-21 ✦ while tied`);
     const reason = await star.getAttribute("title");
     must(reason === L.fixFields[combo.lang], `${tag} MA-21 ✦ title is ${reason}, expected ${L.fixFields[combo.lang]}`);
   };
-  // The tie note sits below the form, so the page header badge and the note do not fit the 900 px viewport together: like the catalogue, this scene (its own browser context) sizes the viewport to the note.
+  // The tie note sits below the form: like the catalogue, this scene (its own browser context) sizes the viewport to the note. A tied page has no interpretation panel, so no demo-AI badge is on screen (the badge belongs to the panel); the shot is guarded instead by the note, the missing result tables and the blocked ✦ with its reason.
   await page.evaluate(() => window.scrollTo(0, 0));
   const noteBox = await tie.boundingBox();
   must(noteBox !== null, `${tag} MA-21 tie note has no box`);
@@ -2093,7 +2094,7 @@ async function ma21Tie({ page, combo, tag }) {
   await page.evaluate(() => window.scrollTo(0, 0));
   await check();
   log.push({ step: `${tag} MA-21 tie`, note: await tie.innerText() });
-  await shoot(page, combo, `67-ma21-tie-${tag}`, { check });
+  await shoot(page, combo, `67-ma21-tie-${tag}`, { check, badge: false });
 }
 
 /** Opens /trade on the payment-terms kind and waits for the seeded rows' ✦ buttons. */
