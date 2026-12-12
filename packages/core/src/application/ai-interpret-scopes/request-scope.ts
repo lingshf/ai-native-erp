@@ -103,6 +103,7 @@ export type AiInterpretScope =
   | { readonly kind: "economicOrderQuantity"; readonly input: unknown }
   | { readonly kind: "borrowingCosts"; readonly input: unknown }
   | { readonly kind: "highLow"; readonly input: unknown }
+  | { readonly kind: "governmentGrant"; readonly input: unknown }
   | LedgerAccountScope
   | { readonly kind: "businessEvent"; readonly eventId: string }
   | FxRateScope
