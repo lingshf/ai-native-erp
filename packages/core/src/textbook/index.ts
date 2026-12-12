@@ -289,3 +289,14 @@ export { fa25BorrowingCosts, fa25Claims, fa25General, fa25Inputs } from "./fa25-
 export { fa25Contrasts } from "./fa25-borrowing-costs-contrasts.ts";
 export { fa25FieldErrors } from "./fa25-borrowing-costs-field-errors.ts";
 export { fa25Figures } from "./figures-fa25.ts";
+export type * from "./high-low-types.ts";
+export {
+  ma21FieldErrors,
+  ma21HighLow,
+  ma21Inputs,
+  ma21Rows,
+  ma21Tie,
+  withMa21Cell,
+} from "./ma21-high-low.ts";
+export { ma21Contrasts } from "./ma21-high-low-contrasts.ts";
+export { ma21Figures } from "./figures-ma21.ts";

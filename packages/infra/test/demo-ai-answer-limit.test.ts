@@ -37,6 +37,7 @@ import { cashBudgetAnswerCases } from "./support/demo-answer-cases-cash-budget.t
 import { provisionsAnswerCases } from "./support/demo-answer-cases-provisions.ts";
 import { economicOrderQuantityAnswerCases } from "./support/demo-answer-cases-economic-order-quantity.ts";
 import { borrowingCostsAnswerCases } from "./support/demo-answer-cases-borrowing-costs.ts";
+import { highLowAnswerCases } from "./support/demo-answer-cases-high-low.ts";
 import { ledgerAccountAnswerCases } from "./support/demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./support/demo-answer-cases-business-event.ts";
 import { fxRateAnswerCases } from "./support/demo-answer-cases-fx-rate.ts";
@@ -83,6 +84,7 @@ const cases = [
   ...provisionsAnswerCases,
   ...economicOrderQuantityAnswerCases,
   ...borrowingCostsAnswerCases,
+  ...highLowAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,

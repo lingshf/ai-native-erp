@@ -87,6 +87,8 @@ export const textbookSampleSchema = z.strictObject({
     "/management/economic-order-quantity",
     // FAMA-50 (D1149): FA-25's page alone; appended after MA-20.
     "/borrowing-costs",
+    // FAMA-51 (D1166): MA-21's page alone; appended after FA-25.
+    "/management/high-low",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),
