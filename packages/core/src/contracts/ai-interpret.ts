@@ -264,6 +264,13 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     dimension: z.string().max(32).optional(),
     revision: z.number(),
   }),
+  // AI-31 (D1167): one /trade master-data row; ai-interpret-request.ts holds the rules.
+  z.strictObject({
+    kind: z.literal("tradeConfig"),
+    configKind: z.enum(["tradeParty", "tradeProduct", "tradeProfile", "tradeTerms", "taxCode"]),
+    code: z.string().max(60),
+    revision: z.number(),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

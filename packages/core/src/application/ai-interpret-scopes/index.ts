@@ -73,10 +73,13 @@ import type {
   FxRateContext,
   ChartAccountContext,
   DimensionConfigContext,
+  TradeConfigContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
 export type { AiInterpretScope } from "./request-scope.ts";
+/** AI-31 (D1167 ②): the demo adapter states the same claims the Copilot instruction carries. */
+export { type TradeConfigClaims, tradeConfigClaims } from "./trade-config-claims.ts";
 /** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
 export interface InterpretClock {
   now(): string;
@@ -162,7 +165,8 @@ export type AiInterpretContext =
   | BusinessEventContext
   | FxRateContext
   | ChartAccountContext
-  | DimensionConfigContext;
+  | DimensionConfigContext
+  | TradeConfigContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

@@ -1392,6 +1392,25 @@ describe("trade invoices on real SQLite", () => {
     expect((await settle(payment(command, 5650, false, 2))).receipt.discount).toBe(0);
   });
 
+  // AI-31 (D1167 ③): tradeConfigClaims says that, without partial discounts, an invoice part-paid
+  // first and settled later gets no discount on the balance. Posting must agree.
+  it("without partial discounts, settling a part-paid invoice's balance in the window takes no discount", async () => {
+    const terms = configs.find((c) => c.kind === "tradeTerms");
+    if (terms?.kind !== "tradeTerms") throw new Error("Missing terms fixture");
+    await new TradeMasterService(store).save({
+      ...terms,
+      expectedRevision: 1,
+      data: { ...terms.data, allowPartialDiscount: false },
+    });
+    const command = invoice();
+    await post(command);
+    expect((await settle(payment(command, 4520))).receipt.discount).toBe(0);
+    await expect(service.previewSettlement(payment(command, 6780, true, 2))).rejects.toMatchObject({
+      issue: { path: "items.0.takeDiscount", rule: "reference" },
+    });
+    expect((await settle(payment(command, 6780, false, 2))).receipt.discount).toBe(0);
+  });
+
   it("rejects overpayment, foreign party/currency/side, duplicate or missing selections, backdating, and stale concurrent revisions atomically", async () => {
     const command = invoice();
     await post(command);
