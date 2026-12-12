@@ -5,6 +5,8 @@
 // textbook examples; every expected value is a hand-calculated constant checked by an
 // exact-fraction script, never computed by the system under test (D841).
 import type {
+  SalesMixExpectation,
+  SalesMixSampleClaims,
   SalesMixSampleInputs,
   SalesMixSampleProduct,
   SalesMixScenario,
@@ -68,6 +70,21 @@ export const ma22SalesMix: SalesMixScenario = {
     },
   },
 };
+
+/** The widest legal unit amount and fixed cost or target, for the widest-result contrasts. */
+export const MA22_MAX_UNIT = "999999.99";
+export const MA22_MAX_AMOUNT = "999999999.99";
+/** The margins claims when only product C's contribution is negative. */
+export const ma22NegativeC = { margins: "someNegative", negativeMarginProducts: [3] } as const;
+
+/** A result with the sample's figures unless given; claims default to the sample's. */
+export function withMa22Expected(
+  figures: Partial<Omit<SalesMixExpectation, "claims">>,
+  claims: Partial<SalesMixSampleClaims> = {},
+): SalesMixExpectation {
+  const sample = ma22SalesMix.expected;
+  return { ...sample, ...figures, claims: { ...sample.claims, ...claims } };
+}
 
 /**
  * Case 10, one field error per rule: a price of three places (`invalid`), a mix of 0 and of 1,000
