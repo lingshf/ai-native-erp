@@ -27,9 +27,12 @@ export const fa26Form: GovernmentGrantInput = {
   grant: "600000.00",
 };
 
-/** "5", "5.0" and "5.00" as one amount in hundredths, so "07" and "7" too; else as typed. */
+/**
+ * "5", "5.0" and "5.00" as one amount in hundredths; anything the core refuses, such as "07"
+ * or "5.000", as typed, so an invalid edit never shares a valid input's key.
+ */
 function hundredths(value: string) {
-  const match = /^(\d+)(?:\.(\d{1,2}))?$/u.exec(value);
+  const match = /^(0|[1-9]\d*)(?:\.(\d{1,2}))?$/u.exec(value);
   if (!match) return value;
   const [, units = "0", fraction = ""] = match;
   return `${BigInt(units) * 100n + BigInt(fraction.padEnd(2, "0"))}`;
@@ -37,11 +40,12 @@ function hundredths(value: string) {
 
 /**
  * The business key (S59 rule 11): the company and the four inputs normalised — amounts in
- * hundredths, the life as a whole number (also through hundredths). It only normalises text; it
- * never calls the calculation.
+ * hundredths; the life as typed, since a valid life has one spelling ("10.00" and "010" are
+ * refused). It only normalises text; it never calls the calculation.
  */
 export function businessKey(company: string, input: GovernmentGrantInput): string {
-  return `${company} ${JSON.stringify(fields.map((field) => hundredths(input[field])))}`;
+  const key = fields.map((field) => (field === "life" ? input.life : hundredths(input[field])));
+  return `${company} ${JSON.stringify(key)}`;
 }
 
 /**

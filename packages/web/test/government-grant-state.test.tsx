@@ -84,7 +84,7 @@ describe("FAMA-52 ✦ state table", () => {
     await answered();
     type(field("cost"), "1200000");
     type(field("residual"), "0.00");
-    type(field("life"), "010");
+    type(field("life"), "10");
     type(field("grant"), "600000.0");
     expect(stale()).toBe("");
     shorten();
