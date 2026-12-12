@@ -1,0 +1,79 @@
+/* FAMA-53 (D1174): the sales-mix page. Shared looks live in components.css; this lays out the
+ * input groups, the product table and the two result tables (each scrolls in its own
+ * .grid-wrap.scroll-hint) and keeps every figure on one line. */
+.sm,
+.sm-inputs,
+.sm-group,
+.sm-results,
+.sm-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.sm h3,
+.sm h4,
+.sm-note {
+  margin: 0;
+}
+.sm-note {
+  color: var(--color-text-muted);
+}
+.sm-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.sm-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.sm-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.sm-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* A unit price up to 999,999.99 and a mix count up to 999 stay on one line (rule 28). */
+.sm-rows .sm-field input {
+  min-inline-size: 8rem;
+}
+.sm-rows th,
+.sm-table th,
+.sm-table td {
+  white-space: nowrap;
+}
+.sm .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.sm-actions,
+.sm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* Negative margins, W ≤ 0 and an unreachable target (D1174). */
+.sm .sm-emphasis {
+  color: var(--color-primary);
+}
+.sm .sm-emphasis,
+.sm-stale {
+  font-weight: 600;
+}
+.sm-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.sm-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}

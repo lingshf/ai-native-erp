@@ -90,6 +90,7 @@ import { provisionsScope } from "./provisions.ts";
 import { economicOrderQuantityScope } from "./economic-order-quantity.ts";
 import { borrowingCostsScope } from "./borrowing-costs.ts";
 import { highLowScope } from "./high-low.ts";
+import { salesMixScope } from "./sales-mix.ts";
 import { ledgerAccountScope } from "./ledger-account.ts";
 import { businessEventScope } from "./business-event.ts";
 import { fxRateScope } from "./fx-rate.ts";
@@ -275,6 +276,7 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   economicOrderQuantity: economicOrderQuantityScope,
   borrowingCosts: borrowingCostsScope,
   highLow: highLowScope,
+  salesMix: salesMixScope,
   ledgerAccount: ledgerAccountScope,
   businessEvent: businessEventScope,
   fxRate: fxRateScope,

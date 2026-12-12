@@ -40,7 +40,7 @@ const unchanged = {
  * FA-18 (FAMA-36, D1070), FA-19 (FAMA-37, D1077), FA-20 (FAMA-38, D1086), MA-16 (FAMA-39, D1090),
  * FA-21 (FAMA-41, D1103), MA-17 (FAMA-42, D1120), FA-22 (FAMA-43, D1129), MA-18 (FAMA-44, D1130),
  * FA-23 (FAMA-46, D1135), MA-19 (FAMA-47, D1136), FA-24 (FAMA-48, D1141), MA-20 (FAMA-49, D1142)
- * FA-25 (FAMA-50, D1149) and MA-21 (FAMA-51, D1166) are new: 9 links stay unchanged and every other catalogue sample gets a new one.
+ * FA-25 (FAMA-50, D1149), MA-21 (FAMA-51, D1166) and MA-22 (FAMA-53, D1174) are new: 9 links stay unchanged and every other catalogue sample gets a new one.
  */
 const changed = {
   "FA-3": "#/ledger-reports?company=TB01&view=cash-flow&month=2026-01",
@@ -80,6 +80,7 @@ const changed = {
   "MA-20": "#/management/economic-order-quantity?company=TB01&sample=MA-20",
   "FA-25": "#/borrowing-costs?company=TB01&sample=FA-25",
   "MA-21": "#/management/high-low?company=TB01&sample=MA-21",
+  "MA-22": "#/management/sales-mix?company=TB01&sample=MA-22",
 };
 
 it("links FA-3..FA-5 to their view and month, FA-6 to its calculator, and leaves 9 links unchanged", async () => {
