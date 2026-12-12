@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 import { audit08AnswerCases } from "./support/demo-answer-cases-audit-08.ts";
 import { calculatorAnswerCases } from "./support/demo-answer-cases-calculators.ts";
+import { searchedOverrunAnswerCases } from "./support/demo-answer-cases-searched-overruns.ts";
 import { inventoryAnswerCases } from "./support/demo-answer-cases-inventory.ts";
 import { ledgerAnswerCases } from "./support/demo-answer-cases-ledger.ts";
 import { tradeAnswerCases } from "./support/demo-answer-cases-trade.ts";
@@ -52,6 +53,7 @@ import { tradeConfigAnswerCases } from "./support/demo-answer-cases-trade-config
 // samples and the widest context its reader can build.
 const cases = [
   ...calculatorAnswerCases,
+  ...searchedOverrunAnswerCases,
   ...audit08AnswerCases,
   ...ledgerAnswerCases,
   ...tradeAnswerCases,

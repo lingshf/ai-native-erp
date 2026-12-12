@@ -54,7 +54,7 @@ function displacedSentence(language: DemoLanguage, figures: Figures) {
   if (negativeOpportunity)
     return language === "zh"
       ? `订单超出剩余产能 ${spare} 件，挤占正常销售 ${displaced} 件；这些正常销售本身亏损，机会成本 ${cost} 元为负，挤占它们反而减少损失。`
-      : `The order goes beyond the spare capacity of ${spare} units and displaces ${displaced} regular units, which were themselves loss-making: the opportunity cost of ${cost} is negative, so displacing them reduces the loss. `;
+      : `The order goes beyond the spare capacity of ${spare} units and displaces ${displaced} regular units, which were loss-making: the opportunity cost of ${cost} is negative, so displacing them reduces the loss. `;
   return language === "zh"
     ? `订单超出剩余产能 ${spare} 件，挤占正常销售 ${displaced} 件，失去的边际贡献即机会成本 ${cost} 元，是决定的关键。`
     : `The order goes beyond the spare capacity of ${spare} units and displaces ${displaced} regular units; the contribution margin lost, an opportunity cost of ${cost}, decides the case. `;
@@ -64,7 +64,7 @@ function displacedSentence(language: DemoLanguage, figures: Figures) {
 function fixedCostSentence(language: DemoLanguage, { profit }: Figures) {
   return language === "zh"
     ? `固定成本 ${profit.fixedCost} 元在接受与不接受两栏相同，是无关成本：利润从 ${profit.withoutOrder} 元变为 ${profit.withOrder} 元。`
-    : `The fixed cost of ${profit.fixedCost} is the same with or without the order, so it is irrelevant: profit moves from ${profit.withoutOrder} to ${profit.withOrder}. `;
+    : `The fixed cost of ${profit.fixedCost} is the same either way, so it is irrelevant: profit moves from ${profit.withoutOrder} to ${profit.withOrder}. `;
 }
 
 /**
@@ -115,7 +115,7 @@ export function demoSpecialOrder({ result }: Pick<SpecialOrderContext, "result">
     en: {
       text: `Demo interpretation: a demo template with these numbers filled in, not a real analysis. ${filled("en")}${closing("en")}`,
       principles:
-        "Accounting principles: a short-term decision weighs only relevant costs, those that differ between accepting and rejecting: the order's variable cost, any fixed cost added for it, and the contribution margin lost on displaced regular sales (the opportunity cost). Fixed cost unchanged within capacity is the same either way, so it is irrelevant.",
+        "Accounting principles: a short-term decision weighs only relevant costs, those that differ between accepting and rejecting: the order's variable cost, any fixed cost added for it, and the contribution margin lost on displaced regular sales (the opportunity cost). Fixed cost unchanged within capacity is irrelevant.",
     },
   };
 }

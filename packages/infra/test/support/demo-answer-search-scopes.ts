@@ -1,0 +1,158 @@
+// AUDIT-13 (D1165): every ✦ scope whose context the server recomputes from the request's own
+// figures, with the calculation, context result and claims the search keeps (rule 33).
+import {
+  bondPayableContextResult,
+  borrowingCostsContextResult,
+  calculateActivityCosting,
+  calculateBadDebtAllowance,
+  calculateBankReconciliation,
+  calculateBondPayable,
+  calculateBorrowingCosts,
+  calculateCapitalBudget,
+  calculateCashBudget,
+  calculateConsolidationElimination,
+  calculateCvp,
+  calculateDebtInvestment,
+  calculateDeferredTax,
+  calculateEarningsPerShare,
+  calculateEconomicOrderQuantity,
+  calculateEquityMethod,
+  calculateExpectedCreditLoss,
+  calculateFairValueInvestment,
+  calculateFixedAssetDepreciation,
+  calculateFlexibleBudget,
+  calculateFvociDebt,
+  calculateIntangibleAsset,
+  calculateInventoryCosting,
+  calculateInventoryWriteDown,
+  calculateInvestmentCenter,
+  calculateJobCosting,
+  calculateJointProducts,
+  calculateKeepOrDrop,
+  calculateLeaseLiability,
+  calculateMakeOrBuy,
+  calculateProcessCosting,
+  calculateProductMix,
+  calculateProfitAppropriation,
+  calculateProvision,
+  calculateRevenueRecognition,
+  calculateSpecialOrder,
+  calculateSupportAllocation,
+  calculateTransferPricing,
+  calculateVariableCosting,
+  debtInvestmentContextResult,
+  economicOrderQuantityContextResult,
+  type EconomicOrderQuantityInput,
+  expectedCreditLossContextResult,
+  fairValueInvestmentContextResult,
+  fixedAssetDepreciationContextResult,
+  flexibleBudgetClaims,
+  fvociDebtContextResult,
+  leaseLiabilityContextResult,
+  type ProductMixInputs,
+  provisionContextResult,
+} from "@erp/core/application";
+import {
+  investmentCenterClaim,
+  keepOrDropClaim,
+  makeOrBuyClaim,
+  processCostingClaim,
+  productMixClaim,
+  productMixMarginClaim,
+  specialOrderClaim,
+} from "./demo-answer-cases-audit-08.ts";
+import type { SearchEntry } from "./demo-answer-search.ts";
+
+/** A scope whose context sends `inputs` and the calculation unchanged as its result. */
+const sentAsCalculated = (
+  scope: string,
+  calculate: SearchEntry["calculate"],
+  claim?: SearchEntry["claim"],
+): SearchEntry => ({ scope, key: "inputs", calculate, claim });
+
+/** A scope whose context's result is the calculation reshaped by `result`. */
+const reshaped = (
+  scope: string,
+  key: SearchEntry["key"],
+  calculate: SearchEntry["calculate"],
+  result: SearchEntry["result"],
+): SearchEntry => ({ scope, key, calculate, result });
+
+/** The calculation without the fields its context does not send. */
+const without =
+  (...fields: readonly string[]) =>
+  (calculated: Record<string, unknown>) =>
+    Object.fromEntries(Object.entries(calculated).filter(([field]) => !fields.includes(field)));
+
+const productMixClaims = (inputs: ProductMixInputs) => [
+  productMixClaim(inputs),
+  productMixMarginClaim(inputs),
+];
+const economicOrderQuantity = (input: EconomicOrderQuantityInput) =>
+  calculateEconomicOrderQuantity(input).result;
+
+export const searchEntries: readonly SearchEntry[] = [
+  sentAsCalculated("activityCosting", calculateActivityCosting),
+  sentAsCalculated("bankReconciliation", calculateBankReconciliation),
+  sentAsCalculated("processCosting", calculateProcessCosting, processCostingClaim),
+  sentAsCalculated("badDebtAllowance", calculateBadDebtAllowance),
+  sentAsCalculated("specialOrder", calculateSpecialOrder, specialOrderClaim),
+  sentAsCalculated("inventoryCosting", calculateInventoryCosting),
+  sentAsCalculated("makeOrBuy", calculateMakeOrBuy, makeOrBuyClaim),
+  sentAsCalculated("keepOrDrop", calculateKeepOrDrop, keepOrDropClaim),
+  sentAsCalculated("productMix", calculateProductMix, productMixClaims),
+  sentAsCalculated("inventoryWriteDown", calculateInventoryWriteDown),
+  sentAsCalculated("profitAppropriation", calculateProfitAppropriation),
+  sentAsCalculated("investmentCenter", calculateInvestmentCenter, investmentCenterClaim),
+  sentAsCalculated("transferPricing", calculateTransferPricing),
+  sentAsCalculated("deferredTax", calculateDeferredTax),
+  sentAsCalculated("jobCosting", calculateJobCosting),
+  sentAsCalculated("flexibleBudget", calculateFlexibleBudget, flexibleBudgetClaims),
+  sentAsCalculated("capitalBudget", calculateCapitalBudget),
+  sentAsCalculated("cvp", calculateCvp),
+  sentAsCalculated("equityMethod", calculateEquityMethod),
+  sentAsCalculated("consolidationElimination", calculateConsolidationElimination),
+  sentAsCalculated("variableCosting", calculateVariableCosting),
+  { scope: "revenueRecognition", key: "input", calculate: calculateRevenueRecognition },
+  reshaped("leaseLiability", "inputs", calculateLeaseLiability, leaseLiabilityContextResult),
+  reshaped("debtInvestment", "inputs", calculateDebtInvestment, debtInvestmentContextResult),
+  reshaped("fvociDebt", "inputs", calculateFvociDebt, fvociDebtContextResult),
+  reshaped(
+    "fairValueInvestment",
+    "inputs",
+    calculateFairValueInvestment,
+    fairValueInvestmentContextResult,
+  ),
+  reshaped(
+    "expectedCreditLoss",
+    "inputs",
+    calculateExpectedCreditLoss,
+    expectedCreditLossContextResult,
+  ),
+  reshaped("bondPayable", "inputs", calculateBondPayable, bondPayableContextResult),
+  reshaped(
+    "fixedAssetDepreciation",
+    "inputs",
+    calculateFixedAssetDepreciation,
+    fixedAssetDepreciationContextResult,
+  ),
+  reshaped("supportAllocation", "input", calculateSupportAllocation, without("status")),
+  reshaped("intangibleAsset", "input", calculateIntangibleAsset, without("status")),
+  reshaped("jointProducts", "input", calculateJointProducts, without("status", "unitCosts")),
+  reshaped("earningsPerShare", "input", calculateEarningsPerShare, without("status")),
+  reshaped("cashBudget", "input", calculateCashBudget, without("status", "display")),
+  reshaped("provisions", "input", calculateProvision, provisionContextResult),
+  reshaped(
+    "economicOrderQuantity",
+    "input",
+    economicOrderQuantity,
+    economicOrderQuantityContextResult,
+  ),
+  reshaped("borrowingCosts", "input", calculateBorrowingCosts, borrowingCostsContextResult),
+];
+
+/**
+ * Scopes recomputed from their inputs that the search does not register, each with its reason.
+ * `highLow` (FAMA-51) joins `searchEntries` in whichever of FAMA-51 and AUDIT-13 merges second.
+ */
+export const searchExceptions: Readonly<Record<string, string>> = {};

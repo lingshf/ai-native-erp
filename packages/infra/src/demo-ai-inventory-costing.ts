@@ -21,7 +21,7 @@ function costsSentence(language: DemoLanguage, figures: Figures) {
   const { available, fifo, weightedAverage, movingAverage } = figures;
   return language === "zh"
     ? `可供发出成本 ${available.cost} 元；发出成本：${names.fifo} ${fifo.costOfGoodsSold} 元，${names.weightedAverage} ${weightedAverage.costOfGoodsSold} 元，${names.movingAverage} ${movingAverage.costOfGoodsSold} 元。每种方法的发出成本与期末存货之和都是 ${available.cost} 元（未舍入值），方法只决定这笔成本在本月与期末之间怎么分。`
-    : `Cost available ${available.cost}; cost of goods sold: ${names.fifo} ${fifo.costOfGoodsSold}, ${names.weightedAverage} ${weightedAverage.costOfGoodsSold}, ${names.movingAverage} ${movingAverage.costOfGoodsSold}. Each method only splits that cost between cost of goods sold and ending inventory (unrounded). `;
+    : `Cost available ${available.cost}; cost of goods sold: ${names.fifo} ${fifo.costOfGoodsSold}, ${names.weightedAverage} ${weightedAverage.costOfGoodsSold}, ${names.movingAverage} ${movingAverage.costOfGoodsSold}. Each method splits it (unrounded) into cost of goods sold and ending inventory. `;
 }
 
 /**
@@ -75,9 +75,9 @@ export function demoInventoryCosting({ result }: Pick<InventoryCostingContext, "
         "会计原理：存货发出计价是对实物流转的成本假设。先进先出假设先购入的先发出；月末一次加权平均以全月可供发出的平均单价计价；移动加权平均在每次购入后重算单价。计价方法一经确定，不得随意变更（一致性）。我国企业会计准则与 IFRS 都不允许后进先出。教材常见的“单价先舍入到分、期末存货倒挤”是另一种口径：本页每个金额都从精确值舍入一次，两者可能不等，差额随数量变化。",
     },
     en: {
-      text: `Demo interpretation: a demo template with these numbers filled in, not a real analysis. ${filled("en")}Averages round unit costs and amounts separately, so unit cost × quantity can miss the shown cost by an amount that varies with the quantity.`,
+      text: `Demo interpretation: a demo template with these numbers filled in, not a real analysis. ${filled("en")}Averages round unit cost and amounts separately, so unit cost × quantity can miss the shown cost; the gap varies with the quantity.`,
       principles:
-        "Accounting principles: each method assumes a cost flow: first in, first out issues the oldest units first, the monthly weighted average uses the month's average, the moving average recomputes after each purchase. Do not change a chosen method at will (consistency). Neither PRC standards nor IFRS allow last in, first out. Textbooks round the unit cost first and back into ending inventory; this page rounds each amount once.",
+        "Accounting principles: each method assumes a cost flow: first in, first out issues oldest units first, the monthly weighted average uses the month's average, the moving average recomputes after each purchase. Do not change a chosen method at will (consistency). Neither PRC standards nor IFRS allow last in, first out. Textbooks round unit cost first and back into ending inventory; here each amount is rounded once.",
     },
   };
 }

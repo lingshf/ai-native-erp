@@ -46,10 +46,10 @@ function splitSentence(language: DemoLanguage, figures: Figures, inputs: Inputs)
   }
   const side = {
     none: "No interest adjustment. ",
-    credit: `The liability is above the face: the adjustment ${unsigned(adj)} is a credit. `,
+    credit: `Above face: the adjustment ${unsigned(adj)} is a credit. `,
     debit: `The adjustment ${adj} is a debit. `,
   }[adjSide];
-  return `Liability component ${L}: coupons and face discounted at the market rate ${rate}% of a similar bond without the conversion right. Proceeds ${inputs.proceeds} less it give the equity component ${E}. ${side}`;
+  return `Liability component ${L}: coupons and face discounted at ${rate}%, the market rate of a similar bond without the conversion right. Proceeds ${inputs.proceeds} less it: equity component ${E}. ${side}`;
 }
 
 /**
@@ -100,7 +100,7 @@ function conversionSentence(language: DemoLanguage, figures: Figures) {
     credit: `the remaining interest adjustment ${unsigned(rem)} is debited`,
     debit: `the remaining interest adjustment ${rem} is credited`,
   }[balance];
-  return `Converted at the end of period ${c} at carrying amount ${Bc}: the face is derecognised, ${left}, the equity ${E} goes too; share capital ${S}, the rest ${reserve} to capital reserve. Interest to conversion: ${total}.`;
+  return `Converted after period ${c} at carrying amount ${Bc}: the face is derecognised, ${left}, the equity ${E} goes too; share capital ${S}, the rest ${reserve} to capital reserve. Interest to conversion: ${total}.`;
 }
 
 const principles = {
@@ -109,8 +109,8 @@ const principles = {
     rest: "会计原理：发行方先确认负债成分，余额才是权益成分。利息费用按实际利率而不是票面利率确认。转股后转换权已行使，权益成分随负债成分一起结转为股本和资本公积。本页不考虑发行费用，也不记账。",
   },
   en: {
-    mirror: " An ordinary bond payable is the zero-equity case, the mirror of FA-15.",
-    rest: "Accounting principles: the liability component comes first; the rest is equity. Interest expense is at the effective rate, not the coupon rate. On conversion the right is exercised, so the equity goes with the liability into share capital and capital reserve. No issue costs; nothing is posted.",
+    mirror: " An ordinary bond is the zero-equity case, FA-15's mirror.",
+    rest: "Accounting principles: the liability component comes first; the rest is equity. Interest expense is at the effective rate, not the coupon rate. Once the right is exercised, the equity goes with the liability into share capital and capital reserve. No issue costs; nothing is posted.",
   },
 };
 /** The FA-15 mirror applies to a split that holds and to E = 0, never to a failed split. */

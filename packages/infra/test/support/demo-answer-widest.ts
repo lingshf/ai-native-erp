@@ -89,7 +89,7 @@ export const withZeroMarginLast = (inputs: ReturnType<typeof productMixWidest>) 
   ),
 });
 
-const NUMBER = /^-?\d+(?:\.\d+)?$/u;
+export const NUMBER = /^-?\d+(?:\.\d+)?$/u;
 /** Every all-nines decimal up to 13 integer and 6 fraction digits, longest first. */
 const nines = Array.from({ length: 13 }, (_d, d) =>
   Array.from(
@@ -100,9 +100,9 @@ const nines = Array.from({ length: 13 }, (_d, d) =>
   .flat()
   .sort((a, b) => b.length - a.length);
 
-type Leaf = { readonly path: readonly (string | number)[]; readonly value: string };
+export type Leaf = { readonly path: readonly (string | number)[]; readonly value: string };
 
-function leaves(value: unknown, path: readonly (string | number)[] = []): Leaf[] {
+export function leaves(value: unknown, path: readonly (string | number)[] = []): Leaf[] {
   if (typeof value === "string") return [{ path, value }];
   if (Array.isArray(value)) return value.flatMap((item, at) => leaves(item, [...path, at]));
   if (value && typeof value === "object")
@@ -110,7 +110,7 @@ function leaves(value: unknown, path: readonly (string | number)[] = []): Leaf[]
   return [];
 }
 
-function withLeaf<T>(inputs: T, path: readonly (string | number)[], value: string): T {
+export function withLeaf<T>(inputs: T, path: readonly (string | number)[], value: string): T {
   const [head, ...rest] = path;
   if (head === undefined) return value as T;
   const copy = (Array.isArray(inputs) ? [...inputs] : { ...inputs }) as Record<
