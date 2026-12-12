@@ -126,3 +126,11 @@ v0.34.0 首次干跑（窗口 SHA c7e0dfd）在场景 21 失败：订单行表�
 修正：`ma19NoBorrowing` 只对去掉“会计原理/Accounting principles”段的答案检查借款和还款；肯定句与年末现金仍对全文断言。`reorder point is 80` 的后断言改为 `(?!\d|[.,]\d)`。假浏览器的无借款答案补上同样的原理段，借款句与“全部还清”句注入首段（负例仍有效）。capture 自测 53/53。
 
 注：预演 1、2 用的脚本是各自当时的工作区版本（预演 2 为未提交的中间修正），预演 3 的脚本即本 PR 的头提交内容。替身演练尚待在合并后的工具树上执行，结果另贴。
+
+## 门 2 真实 Chrome 预演记录（v0.41.0）
+
+**预演 1**（随机端口 5683，应用树 `2c00d53d2d3d528a68aac2d7ed21fa996d796c4f`，工具树 `9c3101f4e517302f6300f5dc23f73b48b7d4cac3`，两树取包后 `git status --porcelain` 均为空；`gate-snapshot -Once` exit 0，5683 与 4173 各一行 `pid=none`）：`window-commands.ps1` 在场景 67（中文）失败，capture exit 1，`window-commands` exit 1。场景 66、66b（中文）已通过。此前 build exit 0。SHA-256：capture `c361c779d29720e7362065c1dc9f63cc026076a36070d389736fb2b89077aae8`，run `637c47856241c42a7f313dd62521cf9da471696f8d28e841820e594b40846522`，window-commands `09a47b5ac95e40dccd63c07634930bcbf7b765ce7ded11f50e73b30f489a8b07`。清场三证据齐：收据 10 行，sha256 `35c60a4cedc6d8ff2fd82fc1c2d6e3070d2990953ba1ffcf7a2add842f80c393`，账套 exists=False，端口 5683 listening=False。
+
+原因（脚本缺陷，非产品缺陷）：并列页没有解读面板，“演示 AI”徽标只在页头；场景 67 为让并列说明可见先 `revealTop`，页头滚出视口，`shoot` 的徽标护栏报 `demo-AI badge not inside the viewport`。
+
+修正：场景 67 在第一次检查前滚回页顶（检查回调之外，回调在截图后还会再跑，不能移动视口），截图不再保留滚动位置；并列说明与徽标须同屏，由原断言保证。预演需在合并后的工具树上重跑。
