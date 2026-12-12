@@ -1,16 +1,18 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useLayoutEffect, useState } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { useVirtualizer } from "@tanstack/react-virtual";
 import { companiesPageSchema, type CompanyDto } from "@erp/core/contracts/master-data";
-import { tradePageSchema, tradeKindSchema, type TradeDto } from "@erp/core/contracts/trade-master";
+import { tradeKindSchema, type TradeDto } from "@erp/core/contracts/trade-master";
 import { label, type Preferences } from "./ui/index.ts";
 import { masterTeaching } from "./ui/trade-master-teaching.ts";
 import { masterRequest } from "./master-data-client.ts";
 import { guardHistory } from "./leave-guard-history.ts";
-import { Badge, MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
+import { MessageBar, PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import { TradeEditor } from "./trade-master/trade-editor.tsx";
 import { failure } from "./trade-master/trade-failure.ts";
+import { TradeTable } from "./trade-master/trade-table.tsx";
+import { useTradePage } from "./trade-master/use-trade-page.ts";
+import { usePinnedRowPanel } from "./ai-interpret/use-row-panel.ts";
 import {
   idleGuard,
   type EditorGuard,
@@ -168,6 +170,7 @@ export function TradeMaster({ preferences }: { preferences: Preferences }) {
           company={company}
           kind={kind}
           search={search}
+          preferences={preferences}
           t={t}
           lock={setGuard}
         />
@@ -207,46 +210,21 @@ function TradePane({
   company,
   kind,
   search,
+  preferences: { teaching, language },
   t,
   lock,
 }: {
   company: CompanyDto;
   kind: TradeKind;
   search: string;
+  preferences: Preferences;
   t: T;
   lock: (guard: EditorGuard) => void;
 }) {
   const [editing, setEditing] = useState<TradeDto | null | undefined>();
-  const client = useQueryClient();
-  const queryKey = ["trade", company.code, kind, search];
-  const refresh = () => void client.resetQueries({ queryKey, exact: true });
-  const page = useInfiniteQuery({
-    queryKey,
-    initialPageParam: "",
-    refetchOnMount: true,
-    queryFn: ({ pageParam, signal }) =>
-      masterRequest(
-        `/api/v1/trade/${kind}?company=${encodeURIComponent(company.code)}&limit=100${search.trim() ? `&search=${encodeURIComponent(search.trim())}` : ""}${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ""}`,
-        tradePageSchema,
-        { signal },
-      ),
-    getNextPageParam: (value) => value.nextCursor ?? undefined,
-  });
-  const rows = page.data?.pages.flatMap((value) => value.items) ?? [];
-  const scroll = useRef<HTMLElement>(null);
-  const virtual = rows.length > 100;
-  const virtualizer = useVirtualizer({
-    count: virtual ? rows.length : 0,
-    getScrollElement: () => scroll.current,
-    estimateSize: () => 44,
-    overscan: 5,
-  });
-  const measured = virtualizer.getVirtualItems();
-  const visible = virtual
-    ? measured.map((item) => ({ row: rows[item.index], index: item.index }))
-    : rows.map((row, index) => ({ row, index }));
-  const before = virtual ? (measured[0]?.start ?? 0) : 0;
-  const after = virtual ? virtualizer.getTotalSize() - (measured.at(-1)?.end ?? 0) : 0;
+  const { page, rows, refresh } = useTradePage(company, kind, search);
+  // AI-31 (D1167 ④, D1123): one ✦ panel per pane; its row stays rendered while scrolled away.
+  const { slot, view } = usePinnedRowPanel(company.code, rows);
   return (
     <>
       <PaneActions
@@ -257,65 +235,15 @@ function TradePane({
       />
       {page.isPending && <p role="status">{t("master.loading")}</p>}
       {page.isError && <Notice error={page.error} retry={() => void page.refetch()} t={t} />}
-      <div className="card">
-        <section
-          className="grid-wrap ui-master-scroll"
-          ref={scroll}
-          aria-label={t(`trade.${kind}`)}
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: Named virtual list supports keyboard scrolling.
-          tabIndex={0}
-        >
-          <table className="grid" aria-label={t(`trade.${kind}`)} aria-rowcount={rows.length + 1}>
-            <thead>
-              <tr>
-                {(["trade.code", "trade.name", "master.active", "trade.edit"] as const).map(
-                  (key) => (
-                    <th key={key} scope="col">
-                      {t(key)}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {before > 0 && (
-                <tr>
-                  <td colSpan={4} style={{ height: before, padding: 0 }} />
-                </tr>
-              )}
-              {visible.map(({ row, index }) => (
-                <tr key={row.code} aria-rowindex={index + 2} style={{ height: 44 }}>
-                  <td>{row.code}</td>
-                  <td>{row.data.name}</td>
-                  <td>
-                    {row.active ? (
-                      <Badge tone="success">{t("master.active")}</Badge>
-                    ) : (
-                      <span className="badge">{t("master.inactive")}</span>
-                    )}
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className="btn btn-subtle btn-sm"
-                      aria-label={`${t("trade.edit")} ${row.code}`}
-                      disabled={editing !== undefined}
-                      onClick={() => setEditing(row)}
-                    >
-                      {t("trade.edit")}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {after > 0 && (
-                <tr>
-                  <td colSpan={4} style={{ height: after, padding: 0 }} />
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </section>
-      </div>
+      <TradeTable
+        kind={kind}
+        rows={rows}
+        view={view}
+        editing={editing !== undefined}
+        onEdit={setEditing}
+        t={t}
+        interpret={{ company, teaching, language, slot }}
+      />
       {page.hasNextPage && (
         <button
           type="button"

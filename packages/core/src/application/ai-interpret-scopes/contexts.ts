@@ -69,3 +69,4 @@ export type { BusinessEventContext } from "./business-event.ts";
 export type { FxRateContext, FxRateScope } from "./fx-rate.ts";
 export type { ChartAccountContext, ChartAccountScope } from "./chart-account.ts";
 export type { DimensionConfigContext, DimensionConfigScope } from "./dimension-config.ts";
+export type { TradeConfigContext, TradeConfigScope } from "./trade-config.ts";

@@ -95,6 +95,7 @@ import { businessEventScope } from "./business-event.ts";
 import { fxRateScope } from "./fx-rate.ts";
 import { chartAccountScope } from "./chart-account.ts";
 import { dimensionConfigScope } from "./dimension-config.ts";
+import { tradeConfigScope } from "./trade-config.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -279,4 +280,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   fxRate: fxRateScope,
   chartAccount: chartAccountScope,
   dimensionConfig: dimensionConfigScope,
+  tradeConfig: tradeConfigScope,
 };

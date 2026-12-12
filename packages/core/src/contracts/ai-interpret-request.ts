@@ -51,6 +51,7 @@ import {
   dimensionValueCodeSchema,
 } from "./dimensions.ts";
 import { fxRateSchema } from "./fx.ts";
+import { tradeKindSchema } from "./trade-master.ts";
 
 const tradeInvoiceListScopeSchema = z
   .strictObject({
@@ -163,6 +164,7 @@ const dimensionConfigScopeSchema = z
 // AI-27 (D1104) holds `chartAccount` to an account code and the row's positive revision.
 // AI-29 (D1121) holds `dimensionConfig` to its configuration kind's own code rule, a parent
 // dimension exactly when the kind is `value`, and the row's positive revision.
+// AI-31 (D1167) holds `tradeConfig` to a trade kind, a company-style code and a positive revision.
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -249,6 +251,12 @@ const strictScopes = [
     revision: snapshotNumber.min(1),
   }),
   dimensionConfigScopeSchema,
+  z.strictObject({
+    kind: z.literal("tradeConfig"),
+    configKind: tradeKindSchema,
+    code: companyCodeSchema,
+    revision: snapshotNumber.min(1),
+  }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),
