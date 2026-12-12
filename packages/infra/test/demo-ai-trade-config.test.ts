@@ -2,8 +2,10 @@ import type { TradeConfigContext } from "@erp/core/application";
 import { aiInterpretLimits } from "@erp/core/application";
 import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
+import { tradeConfigWords } from "../src/demo-ai-trade-config-words.ts";
 import { tradeConfigContexts } from "./support/demo-answer-cases-trade-config.ts";
 import { randomTradeConfig, seededRandom } from "./support/random-trade-config.ts";
+import { answerBound } from "./support/trade-config-answer-bound.ts";
 
 // AI-31 (D1167 ③ ⑤) AC3, AC5: every claim follows from the row's data through
 // `tradeConfigClaims`, each counterexample input leaves out the matching sentence, and every
@@ -69,8 +71,11 @@ describe("demoTradeConfig: parties and products", () => {
   it("lists give the total and name codes only while they fit", () => {
     expect(zh(c.party)).toContain("允许 2 个税码（T13、T00），开票行只能选这些税码");
     expect(zh(c.party)).toContain("默认维度 1 个（DEPT=D01）");
-    expect(zh(c.widestParty)).toContain("允许 100 个税码，开票行只能选这些税码");
-    expect(zh(c.widestParty)).toContain("默认维度 32 个。");
+    expect(zh(c.widestParty)).toMatch(/允许 100 个税码（T\d{39} 等 99 项），开票行只能选这些税码/u);
+    expect(zh(c.widestParty)).toMatch(/默认维度 32 个（K\d{18}=V\d{19} 等 31 项）。/u);
+    expect(en(c.widestProduct)).toMatch(/only its 100 tax codes \(T\d{39} and 99 more\)\. /u);
+    const tooWide = { ...c.party, allowedTaxCodes: ["T".repeat(41)], omittedTaxCodes: 0 };
+    expect(zh(tooWide)).toContain("允许 1 个税码，开票行只能选这些税码");
     expect(en(c.product)).toContain("Invoice lines may pick only its 1 tax code (T06).");
   });
 });
@@ -154,6 +159,16 @@ describe("demoTradeConfig: profiles and tax codes", () => {
 });
 
 describe("demoTradeConfig: D990", () => {
+  it("a conservative bound fits: every slot at its schema-widest at once", () => {
+    for (const language of languages) {
+      const { rule, shared, principles } = answerBound(tradeConfigWords[language]);
+      for (const [kind, length] of Object.entries(rule))
+        expect(shared + length + principles, `${language} ${kind}`).toBeLessThanOrEqual(
+          aiInterpretLimits.answer,
+        );
+    }
+  });
+
   it("500 seeded random rows fit in both languages, teaching on and off", () => {
     const seed = 3110;
     const next = seededRandom(seed);

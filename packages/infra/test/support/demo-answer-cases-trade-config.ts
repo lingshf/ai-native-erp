@@ -3,8 +3,8 @@ import type { AnswerCase } from "./demo-answer-cases-calculators.ts";
 
 // AI-31 (D1167 ③ ⑤, D990): `tradeConfig` demo contexts — one row of each kind, the
 // counterexamples of the §4 claim list, and the widest context of each kind the reader can build:
-// a 160-character full-width name, codes at the company code maximum (60), 20 listed items plus
-// the omitted rest, 3650-day terms, 6-decimal percentages, the longest dates and the inactive state.
+// a 160-character full-width name, codes at the company code maximum (60), 20 listed items whose
+// first fills the 40-character list slot, plus the largest rest, 3650-day terms, 6-decimal percentages, the longest dates and the inactive state.
 type Of<K extends TradeConfigContext["configKind"]> = Extract<
   TradeConfigContext,
   { configKind: K }
@@ -138,9 +138,22 @@ const exemptTax: Of<"taxCode"> = {
 };
 
 const wideName = "账".repeat(160);
-const wideCode = (letter: string, index = 0) => `${letter}${String(index).padStart(59, "9")}`;
-const wideCodes = (letter: string) => Array.from({ length: 20 }, (_, i) => wideCode(letter, i));
-const wideDimensions = Object.fromEntries(wideCodes("K").map((key, i) => [key, wideCode("V", i)]));
+const wideCode = (letter: string, index = 0, width = 60) =>
+  `${letter}${String(index).padStart(width - 1, "9")}`;
+const twenty = <T>(item: (index: number) => T) => Array.from({ length: 20 }, (_, i) => item(i));
+/**
+ * Lists that fill the 40-character list slot exactly with their first item and then count the
+ * largest rest (99 tax codes, 31 dimensions). A wider first item would name nothing and print no
+ * rest, so it is not the widest case.
+ */
+const wideLists = {
+  allowedTaxCodes: twenty((i) => wideCode("T", i, 40)),
+  omittedTaxCodes: 80,
+  defaultDimensions: Object.fromEntries(
+    twenty((i) => [wideCode("K", i, 19), wideCode("V", i, 20)]),
+  ),
+  omittedDimensions: 12,
+};
 /** Inactive, with the longest dates in words, so every optional sentence is there. */
 const wide = {
   ...span,
@@ -150,13 +163,6 @@ const wide = {
   from: "1900-12-31",
   to: "9998-12-31",
 };
-const wideLists = {
-  allowedTaxCodes: wideCodes("T"),
-  omittedTaxCodes: 80,
-  defaultDimensions: wideDimensions,
-  omittedDimensions: 12,
-};
-
 const widestParty: Of<"tradeParty"> = {
   ...party,
   ...wide,
@@ -190,9 +196,11 @@ const widestTax: Of<"taxCode"> = {
   ...tax,
   ...wide,
   deductiblePercent: "99.999999",
-  rates: Array.from({ length: 20 }, (_, i) => ({
-    from: `${1900 + i}-12-31`,
-    to: "9998-12-31",
+  // "Jan 1, 1900 to Jan 10, 1900: 999.999999%" fills the 40-character slot in English; in
+  // Chinese no segment does (39 at most), so the bound test covers that branch.
+  rates: twenty((i) => ({
+    from: "1900-01-01",
+    to: `${1900 + i}-01-10`,
     ratePercent: "999.999999",
   })),
   omittedRates: 80,
