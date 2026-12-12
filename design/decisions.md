@@ -1197,3 +1197,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1165 | 表 | AUDIT-13 设计：<br>① 新增测试支持文件 `demo-answer-search.ts`：对每个由输入重算的… | [design/tasks/AUDIT-13-d990-claim-preserving-search.md:111](tasks/AUDIT-13-d990-claim-preserving-search.md) |
 | D1166 | 表 | FAMA-51 设计：新增 MA-21 高低点法计算器 `/management/high-low`（导航 MA 组经济… | [design/tasks/FAMA-51-high-low.md:227](tasks/FAMA-51-high-low.md) |
 | D1167 | 表 | AI-31 设计：`/trade` 五类主数据每行加 ✦，新范围 `tradeConfig` | [design/tasks/AI-31-trade-master-interpret.md:130](tasks/AI-31-trade-master-interpret.md) |
+| D1168 | 表 | AI-31 `TradeMaster` 路由合计 +2,520 B 接受：路由自身 chunk +577 B，在 D11… | [design/tasks/AI-31-trade-master-interpret.md:131](tasks/AI-31-trade-master-interpret.md) |
+| D1169 | 表 | AI-31 入口 mapDeps 接受：`TradeMaster` 预加载 +2 项，其后下标顺移 | [design/tasks/AI-31-trade-master-interpret.md:132](tasks/AI-31-trade-master-interpret.md) |
