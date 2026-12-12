@@ -1019,7 +1019,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
-| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 18 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 20 处 |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:192](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:193](tasks/S45.md) |
@@ -1200,3 +1200,9 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1168 | 表 | AI-31 `TradeMaster` 路由合计 +2,520 B 接受：路由自身 chunk +577 B，在 D11… | [design/tasks/AI-31-trade-master-interpret.md:131](tasks/AI-31-trade-master-interpret.md) |
 | D1169 | 表 | AI-31 入口 mapDeps 接受：`TradeMaster` 预加载 +2 项，其后下标顺移与依赖表调整 | [design/tasks/AI-31-trade-master-interpret.md:132](tasks/AI-31-trade-master-interpret.md) |
 | D1170 | 表 | AUDIT-13 标准 8 的单文件 15 s 预算不放宽 | [design/tasks/AUDIT-13-d990-claim-preserving-search.md:112](tasks/AUDIT-13-d990-claim-preserving-search.md) |
+| D1171 | 表 | S64 范围、顺序与人员：<br>① 三项、无合并顺序：FA11-SIGN（FA-11 ✦ 方向措辞，AUDIT-13 … | [design/tasks/S64.md:129](tasks/S64.md) |
+| D1172 | 表 | FA11-SIGN 设计：FA-11 ✦ 回答与 Copilot 外发指令不再比较带符号的“本期变动”，改说每边合计的方… | [design/tasks/FA11-SIGN-signed-movement-wording.md:149](tasks/FA11-SIGN-signed-movement-wording.md) |
+| D1173 | 表 | FAMA-52 设计：新增 FA-26 与资产相关的政府补助计算器 `/government-grants`（导航“总账… | [design/tasks/FAMA-52-government-grants.md:185](tasks/FAMA-52-government-grants.md) |
+| D1174 | 表 | FAMA-53 设计：新增 MA-22 多产品本量利计算器 `/management/sales-mix`（导航 MA … | [design/tasks/FAMA-53-sales-mix-cvp.md:202](tasks/FAMA-53-sales-mix-cvp.md) |
+| D1175 | 提及 | | [design/tasks/S64.md](tasks/S64.md) |
+| D1176 | 表 | D1170 的补充：AUDIT-13 单文件 15 s 预算不变 | [design/tasks/AUDIT-13-d990-claim-preserving-search.md:113](tasks/AUDIT-13-d990-claim-preserving-search.md) |
