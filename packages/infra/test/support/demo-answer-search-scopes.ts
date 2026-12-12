@@ -194,6 +194,7 @@ export const splitSearchScopes = {
     "profitAppropriation",
     "highLow",
     "fairValueInvestment",
+    "salesMix",
   ],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";
