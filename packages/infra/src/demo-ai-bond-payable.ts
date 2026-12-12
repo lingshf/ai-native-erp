@@ -49,7 +49,7 @@ function splitSentence(language: DemoLanguage, figures: Figures, inputs: Inputs)
     credit: `Above face: the adjustment ${unsigned(adj)} is a credit. `,
     debit: `The adjustment ${adj} is a debit. `,
   }[adjSide];
-  return `Liability component ${L}: coupons and face discounted at ${rate}%, the market rate of a similar bond without the conversion right. Proceeds ${inputs.proceeds} less it: equity component ${E}. ${side}`;
+  return `Liability component ${L}: coupons and face discounted at ${rate}%, a similar non-convertible bond's market rate. Equity component ${E} = proceeds ${inputs.proceeds} − liability. ${side}`;
 }
 
 /**
@@ -100,7 +100,7 @@ function conversionSentence(language: DemoLanguage, figures: Figures) {
     credit: `the remaining interest adjustment ${unsigned(rem)} is debited`,
     debit: `the remaining interest adjustment ${rem} is credited`,
   }[balance];
-  return `Converted after period ${c} at carrying amount ${Bc}: the face is derecognised, ${left}, the equity ${E} goes too; share capital ${S}, the rest ${reserve} to capital reserve. Interest to conversion: ${total}.`;
+  return `Converted at the end of period ${c}, after its coupon, at carrying amount ${Bc}: the face is derecognised, ${left}, the equity ${E} goes too; share capital ${S}, the rest ${reserve} to capital reserve. Interest to conversion: ${total}.`;
 }
 
 const principles = {
@@ -110,7 +110,7 @@ const principles = {
   },
   en: {
     mirror: " An ordinary bond is the zero-equity case, FA-15's mirror.",
-    rest: "Accounting principles: the liability component comes first; the rest is equity. Interest expense is at the effective rate, not the coupon rate. Once the right is exercised, the equity goes with the liability into share capital and capital reserve. No issue costs; nothing is posted.",
+    rest: "Accounting principles: the liability component comes first; the rest is equity. Interest expense is at the effective rate, not the coupon rate. On exercise, the equity and the liability both go to share capital and capital reserve. No issue costs; nothing is posted.",
   },
 };
 /** The FA-15 mirror applies to a split that holds and to E = 0, never to a failed split. */

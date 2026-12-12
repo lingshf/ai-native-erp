@@ -176,6 +176,10 @@ export const slowestSearchScopes: readonly string[] = [
   "flexibleBudget",
   "fvociDebt",
   "debtInvestment",
+  "earningsPerShare",
+  "deferredTax",
+  "investmentCenter",
+  "profitAppropriation",
 ];
 export const isSlowestSearchScope = ({ scope }: SearchEntry) => slowestSearchScopes.includes(scope);
 
