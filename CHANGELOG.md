@@ -6,7 +6,57 @@
 
 ## [Unreleased]
 
-（暂无。v0.40.0 候选基线 `f1b1593067b923442311cfaca4779d751fe15928` 之后合并的条目写在这里；是否并入 v0.40.0 按 D1146 ⑤ 逐项在发布说明里写明。）
+（暂无。v0.41.0 候选基线 `2c00d53d2d3d528a68aac2d7ed21fa996d796c4f` 之后合并的条目写在这里（S64 的开发在候选之后继续，不在 v0.41.0 内）；是否并入 v0.41.0 须在发布说明里逐项写明。）
+
+## [0.41.0] - 待定（发布日期在日期 PR 填写）
+
+> **状态：候选（未发布）。** 未打 tag、未发 Release；Demo 窗口尚未开。v0.40.0 也尚未发布，两个版本的 tag 与 Release 各自须用户授权。
+>
+> **版本号**：minor（0.40.0 → 0.41.0）：Sprint S63 的三个产品项：高低点法计算器（MA-21，FAMA-51）、`/trade` 贸易主数据逐行 ✦ 解读（AI-31）、D990 保留论断搜索与四处英文 ✦ 回答缩短（AUDIT-13），另含一处盘点草稿竞态修复（#924）。
+>
+> **范围**：自 v0.40.0 的 tag 目标 `7864d8f63b4bf285b52b743ac077bc2a048eb29f`（D1022 ③ 情形甲，尚未打 tag）起，到候选基线 `2c00d53d2d3d528a68aac2d7ed21fa996d796c4f`（AUDIT-13 #929，main 的 first-parent 祖先）。`git log --first-parent --oneline 7864d8f63b4bf285b52b743ac077bc2a048eb29f..2c00d53d2d3d528a68aac2d7ed21fa996d796c4f` 共 8 个提交：产品 4 个（#924、#929、#930、#931），设计与文档 4 个（#928、#932、#933、#934）。S64 的开发不在候选内。
+>
+> **迁移与依赖**：**没有数据库迁移**（`git diff --name-only 7864d8f63b4bf285b52b743ac077bc2a048eb29f 2c00d53d2d3d528a68aac2d7ed21fa996d796c4f -- packages/infra/migrations` 输出为空）。依赖声明与锁文件不变；`packages/core/package.json` 只新增 3 个 `exports` 子路径（见“破坏性变化”）。
+>
+> **版本差异（D483）**：`git diff --shortstat 7864d8f63b4bf285b52b743ac077bc2a048eb29f 2c00d53d2d3d528a68aac2d7ed21fa996d796c4f -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`：109 files changed, +7840/−221（含测试与脚本）；含文档与设计的总差异为 125 files changed, +9317/−226。
+
+### Added（用户可见）
+
+- **高低点法（MA-21，FAMA-51，D1166，[#930](https://github.com/lingshf/ai-native-erp/pull/930)）**：新页面 `#/management/high-low`（“管理会计”组，在经济订货量之后，侧栏名“高低点法”），输入 2–12 期业务量与成本、可选预测业务量，结果随输入更新（没有“计算”按钮）：高点与低点期次、单位变动成本 b（四位小数）、固定成本 a（到分），填了预测时有预测成本 y0（只舍入一次）；四行论断说明 b、a 的符号、高低点是否也是成本最高最低的两期、预测是否在观测范围内；最高或最低业务量并列或字段有错时不出结果。样例 MA-21：高点第 4 期（7,000，21,000.00），低点第 3 期（3,000，12,600.00），b 2.1000，a 6,300.00，预测 6,500 的 y0 19,950.00；✦ 范围 `highLow`。只计算，不读账簿，不生成凭证。
+- **`/trade` 贸易主数据逐行 ✦ 解读（AI-31，D1163–D1169，[#931](https://github.com/lingshf/ai-native-erp/pull/931)）**：交易伙伴、产品、过账配置、付款条件、税码五类列表每行“编辑”旁有“✦ 解读”，打开右侧面板，按该行数据说明它在开票与核销时的作用；只读，打开面板不发送，点发送才发给 AI。付款条件说明现金折扣只适用于发票，不允许部分折扣时先部分付款、之后再结清余额的发票不享折扣。同一时间只开一个面板，长列表滚动时已打开的行不卸载；✦ 范围 `tradeConfig`。
+- **教学样例目录 45 → 46 行**（新增 MA-21，排在 FA-25 之后）；**AI 解读范围 66 → 68**（新增 `highLow`、`tradeConfig`；`grep -c 'kind: z.literal(' packages/core/src/contracts/ai-interpret.ts` 在 `2c00d53d2d3d528a68aac2d7ed21fa996d796c4f` 上为 68）。
+
+### Changed（✦ 演示回答）
+
+- **AUDIT-13（D1170、D1176，[#929](https://github.com/lingshf/ai-native-erp/pull/929)）**：只有 ✦ 演示回答的**英文**措辞变短，中文逐字不变、论断一个不少。FA-8 存货计价最长英文回答 1217 → 1183 字；FA-11 递延所得税 1211 → 1139 字；FA-19 应付可转换债券与 MA-9 特殊订单的英文固定文字缩写（搜索新发现）。页面、契约与 Copilot 外发不变。
+
+### Fixed
+
+- **盘点草稿竞态（[#924](https://github.com/lingshf/ai-native-erp/pull/924)，Fixes #911）**：盘点录入的草稿改在提交时保存，AI 填充之后马上再次 hand-off 时一定先询问，不会不问就替换 AI 草稿。
+
+### 流程（无用户可见变化）
+
+- **D990 保留论断搜索（AUDIT-13，#929）**：演示回答长度上限测试增加种子随机爬山搜索，候选必须保持计算状态、论断取值与句型骨架；搜索拆成三个测试文件并登记分片权重。只改测试与测试支持文件。
+- 其余提交为设计、任务书与 S64 计划（#928、#932、#933、#934）。
+
+### 已知限制
+
+- 高低点法只用业务量最高、最低的两期，假定各期在同一相关范围内、成本结构不变；不读账簿，不生成凭证。演示 AI 的回答是脚本输出，不是模型。
+- `/trade` 主数据 ✦ 只读该行（先读公司、再读该行，共 2 次读取），不读被引用的过账配置、付款条件或税码，也不评价它们的状态；不说“目前生效”。
+- Demo 尚未运行；数字以实跑记录为准。
+
+### 破坏性变化 / 升级影响
+
+0.x 阶段 minor 版本可含不兼容变更。**无迁移、无依赖变化。**
+
+- **`demo-textbook`**：路由枚举新增 `high-low`，目录由 45 行增至 46 行；假定固定 45 项的调用方须更新。
+- **`ai-interpret`**：请求联合类型新增 2 个成员（`highLow`、`tradeConfig`）；对联合做穷尽匹配的调用方须补上。
+- **包导出**：`@erp/core` 新增 `./contracts/high-low`、`./contracts/high-low-claims`、`./contracts/high-low-schema`。
+
+### 候选记录
+
+- 首屏体积来自各 PR 正文，未为候选重新测量（见各 PR）。
+- 日期、Demo 窗口 SHA 与最终 tag 目标在日期 PR 与证据 PR 中补写。
 
 ## [0.40.0] - 2026-12-11
 
@@ -1864,7 +1914,8 @@ M1 贸易里程碑完成（M1-01..07，M1-R 评审通过，无阻塞项）。产
 - 旧快照未配置提示、凭证空列表文案和根 README 迁移版本说明已在 v0.2.0 修复（见 `[0.2.0]`）；v0.1.0 原发布基线不包含这些修复。
 - 偏好（语言、主题、教学开关）保存在浏览器 localStorage，不随账套保存。
 
-[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.40.0...HEAD
+[Unreleased]: https://github.com/lingshf/ai-native-erp/compare/v0.41.0...HEAD
+[0.41.0]: https://github.com/lingshf/ai-native-erp/compare/v0.40.0...v0.41.0
 [0.40.0]: https://github.com/lingshf/ai-native-erp/compare/v0.39.0...v0.40.0
 [0.39.0]: https://github.com/lingshf/ai-native-erp/compare/v0.38.0...v0.39.0
 [0.38.0]: https://github.com/lingshf/ai-native-erp/compare/v0.37.0...v0.38.0

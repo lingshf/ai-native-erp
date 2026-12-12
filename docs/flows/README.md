@@ -56,6 +56,9 @@
 | [cash-budget-flow.md](cash-budget-flow.md) | 季度现金预算（MA-19）：总图、借还规则、年末状态与样例数字（v0.40.0） |
 | [provisions-flow.md](provisions-flow.md) | 预计负债与或有负债（FA-24）：总图、档位与计量、样例数字（v0.40.0） |
 | [economic-order-quantity-flow.md](economic-order-quantity-flow.md) | 经济订货量与再订货点（MA-20）：总图、选取订货量、样例与自定批量（v0.40.0） |
+| [high-low-flow.md](high-low-flow.md) | 高低点法（MA-21）：总图、算法、四行说明、样例数字与 ✦ 解读（v0.41.0） |
+| [trade-config-interpret-flow.md](trade-config-interpret-flow.md) | /trade 贸易主数据逐行 ✦ 解读（AI-31）：总图、服务端拒绝、回答内容与面板行为（v0.41.0） |
+| [demo-answer-length-guard-flow.md](demo-answer-length-guard-flow.md) | ✦ 演示回答长度保护（D990，AUDIT-13）：总图、搜索方法与用户可见变化（v0.41.0） |
 | [borrowing-costs-flow.md](borrowing-costs-flow.md) | 借款费用资本化（FA-25）：总图、中断与资本化月数、样例数字（v0.40.0） |
 | [dimension-interpret-flow.md](dimension-interpret-flow.md) | 维度配置每行 ✦ 解读（AI-29）：总图、服务端拒绝与面板行为（v0.39.0） |
 | [trade-interpret-s52-s55-flow.md](trade-interpret-s52-s55-flow.md) | 付款核销、贸易调整与明细账的 ✦ AI 解读（AI-23、AI-24、AI-25）：总图与三个白名单（v0.37.0） |
