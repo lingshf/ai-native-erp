@@ -1192,8 +1192,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1160 | 表 | AUDIT-11（P2-乙，7 行）的修正口径：<br>① 只在被点名的状态下加分支，原句保留 | [design/tasks/AUDIT-11-premise-absent-fa-p2b.md:139](tasks/AUDIT-11-premise-absent-fa-p2b.md) |
 | D1161 | 表 | AUDIT-12（P2-丙，7 行加 1 个观察项）的修正口径：<br>① 只在被点名的状态下加分支，原句保留 | [design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:143](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) |
 | D1162 | 表 | AI-LEN-02（MA-5 英文 ✦ 演示回答长度）：<br>① 以结构上界证明所有合法输入 ≤ 1200：7 个金额… | [design/tasks/AI-LEN-02-ma5-en-length.md:140](tasks/AI-LEN-02-ma5-en-length.md) |
-| D1163 | 表 | S63 范围、顺序、人员与观察项：<br>① 三项三线、无合并顺序：甲 AUDIT-13（D990 保留论断搜索 + F… | [design/tasks/S63.md:139](tasks/S63.md) |
-| D1164 | 表 | S62 回顾的改进写成规则 32–34，自 S63 起对所有开发任务书生效，写入 DoD，并补 `design/task`… | [design/tasks/S63.md:140](tasks/S63.md) |
-| D1165 | 表 | AUDIT-13 设计：<br>① 新增测试支持文件 `demo-answer-search.ts`：对每个由输入重算的… | [design/tasks/AUDIT-13-d990-claim-preserving-search.md:110](tasks/AUDIT-13-d990-claim-preserving-search.md) |
-| D1166 | 表 | FAMA-51 设计：新增 MA-21 高低点法计算器 `/management/high-low`（导航 MA 组经济… | [design/tasks/FAMA-51-high-low.md:211](tasks/FAMA-51-high-low.md) |
-| D1167 | 表 | AI-31 设计：`/trade` 五类主数据每行加 ✦，新范围 `tradeConfig` | [design/tasks/AI-31-trade-master-interpret.md:129](tasks/AI-31-trade-master-interpret.md) |
+| D1163 | 表 | S63 范围、顺序、人员与观察项：<br>① 三项三线、无合并顺序：甲 AUDIT-13（D990 保留论断搜索 + F… | [design/tasks/S63.md:141](tasks/S63.md) |
+| D1164 | 表 | S62 回顾的改进写成规则 32–34，自 S63 起对所有开发任务书生效，写入 DoD，并补 `design/task`… | [design/tasks/S63.md:142](tasks/S63.md) |
+| D1165 | 表 | AUDIT-13 设计：<br>① 新增测试支持文件 `demo-answer-search.ts`：对每个由输入重算的… | [design/tasks/AUDIT-13-d990-claim-preserving-search.md:111](tasks/AUDIT-13-d990-claim-preserving-search.md) |
+| D1166 | 表 | FAMA-51 设计：新增 MA-21 高低点法计算器 `/management/high-low`（导航 MA 组经济… | [design/tasks/FAMA-51-high-low.md:227](tasks/FAMA-51-high-low.md) |
+| D1167 | 表 | AI-31 设计：`/trade` 五类主数据每行加 ✦，新范围 `tradeConfig` | [design/tasks/AI-31-trade-master-interpret.md:130](tasks/AI-31-trade-master-interpret.md) |
