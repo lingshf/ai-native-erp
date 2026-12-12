@@ -1,0 +1,367 @@
+// D1036 ① gate 1: runs capture-v0.41.0.mjs against fake-browser.mjs (no browser, no server, no account), cwd = repo root.
+//   node --test docs/demo/v0.41.0/scripts/capture.selftest.mjs   (not collected by Vitest)
+// It walks all 70 scenes in both languages (scenes 50, 55, 57, 59 and 66 take a second shot, 50b/55b/57b/59b/66b: 75 x 2 = 150 base shots; the fake records 152 because it overflows scene 28 in both languages and so takes one scrolled shot each; the real count is for gate 2), with no scene filter.
+// The fake answers from the locator chain, so this does not verify a selector against the real page (gate 2 does).
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { test } from "node:test";
+
+const here = import.meta.dirname;
+const capture = join(here, "capture-v0.41.0.mjs");
+const seeded = {
+  day: "2026-01-15",
+  journalId: "J-fake",
+  orderId: "PO-fake",
+  quoteId: "QT-fake",
+  stockProduct: "STOCK",
+  stockAccount: "1310",
+  validUntil: "2026-02-14",
+  invoices: ["AP-DEMO", "AP-DEMO2", "AP-STOCK34", "AR-STOCK34", "AR-ADJ37", "AR-LEDGER37A", "AR-LEDGER37B"],
+  termsWhole: "N10W",
+  termsPartial: "N30",
+  settlementParty: "PARTY2",
+  settlementInvoice: "AR-STOCK34",
+  adjustmentSource: "00000000-0000-4000-8000-000000000001",
+  ledgerAccount: "4000",
+  eventRef: "AI26-DEMO",
+  fxCurrency: "JPY",
+  fxFrom: "2026-03-10",
+  builtinAccount: "1000",
+  otherAccount: "1200",
+  dimensions: ["DEPT", "COST"],
+};
+
+function run(extra = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "capture-selftest-"));
+  const seedFile = join(dir, "seed-ids.json");
+  writeFileSync(seedFile, JSON.stringify(seeded));
+  const result = spawnSync(process.execPath, [capture, "http://127.0.0.1:1", join(dir, "shots"), seedFile], {
+    cwd: resolve(here, "../../../.."),
+    encoding: "utf8",
+    env: { ...process.env, ERP_CAPTURE_FAKE_BROWSER: join(here, "fake-browser.mjs"), ERP_CAPTURE_FAKE_SEED: seedFile, ...extra },
+  });
+  return { result, dir };
+}
+
+test("walks all 70 scenes in both languages and records every shot", () => {
+  const { result, dir } = run();
+  try {
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    const shots = JSON.parse(readFileSync(join(dir, "shots", "capture-log.json"), "utf8")).log.filter((entry) => entry.shot);
+    assert.equal(shots.length, 152, "70 scenes + the second shots of scenes 50, 55, 57, 59 and 66 = 75 x 2 languages + 2 scrolled shots (the fake overflows in both)");
+    for (const prefix of ["01-catalogue-46-", "26-fa11-", "27-ma15-", "28-ma14-", "29-order-list-", "30-quote-list-", "31-invoice-detail-", "32-fa12-", "33-fa13-", "34-fa14-", "35-costing-preview-", "36-costing-post-reverse-", "37-fa15-", "38-fa16-", "39-fa17-", "40-fa18-", "41-fa19-", "42-fa20-", "43-costing-process-", "44-costing-activity-", "45-costing-job-", "46-settlement-", "47-adjustment-", "48-ledger-", "49-ma16-", "50-fa20-units-", "50b-fa20-units-stale-", "51-fa21-", "52-event-", "53-fx-rate-", "54-account-", "55-ma17-", "55b-ma17-reordered-stale-", "56-dimension-", "57-fa22-", "57b-fa22-no-asset-impairment-", "58-ma18-", "59-fa23-", "59b-fa23-eps-stale-", "60-ma19-", "61-fa24-", "62-ma20-", "63-fa25-", "64-fa9-net-offset-", "65-ma19-no-borrowing-", "66-ma21-high-low-", "66b-ma21-high-low-stale-", "67-ma21-tie-", "68-trade-terms-interpret-", "69-trade-panel-blocks-", "70-fa8-answer-length-"])
+      assert.equal(shots.filter((entry) => entry.shot.startsWith(prefix)).length, prefix === "28-ma14-" ? 4 : 2, prefix);
+    assert.equal(shots.filter((entry) => entry.shot.includes("-scrolled")).length, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a withheld identifier in the answer fails the run", () => {
+  const { result, dir } = run({ ERP_FAKE_LEAK: "1" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /withheld identifier PO-fake/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a consolidation journal preview with fewer than six entries fails scene 33", () => {
+  const { result, dir } = run({ ERP_FAKE_FIVEENTRIES: "1", ERP_CAPTURE_SCENES: "fa13Consolidation" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /FA-13 journal preview does not show all six entries/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a run detail without the batch number fails scene 36", () => {
+  const { result, dir } = run({ ERP_FAKE_NOBATCH: "1", ERP_CAPTURE_SCENES: "costingPostReverse" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /the run detail does not carry the batch number/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a posted journal without the source module JOBCOST fails scene 36", () => {
+  const { result, dir } = run({ ERP_FAKE_NOMODULE: "1", ERP_CAPTURE_SCENES: "costingPostReverse" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /the posted journal does not show the source module JOBCOST/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an answer carrying only the adjusted figure fails scene 27", () => {
+  const { result, dir } = run({ ERP_FAKE_BADFIGURE: "1", ERP_CAPTURE_SCENES: "ma15JobCosting" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-15 answer does not quote the key figure: 少分配 102000\.00 元/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a wrong invoice status alone fails scene 31 (lines and side are right)", () => {
+  const { result, dir } = run({ ERP_FAKE_STATUSWRONG: "1", ERP_CAPTURE_SCENES: "invoiceDetailInterpret" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /invoice detail shows status settled but the answer states open/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a clipped MA-14 value column fails scene 28", () => {
+  const { result, dir } = run({ ERP_FAKE_MA14CLIP: "1", ERP_CAPTURE_SCENES: "ma14TransferPricing" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-14 first value column header/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a clipped last MA-14 column fails the scrolled shot of scene 28", () => {
+  const { result, dir } = run({ ERP_FAKE_MA14LASTCLIP: "1", ERP_CAPTURE_SCENES: "ma14TransferPricing" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-14 last column header \(scrolled\)/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a table that does not overflow takes no scrolled shot", () => {
+  const { result, dir } = run({ ERP_FAKE_NOWRAPOVERFLOW: "1", ERP_CAPTURE_SCENES: "ma14TransferPricing" });
+  try {
+    assert.equal(result.status, 0, result.stderr);
+    const shots = JSON.parse(readFileSync(join(dir, "shots", "capture-log.json"), "utf8")).log.filter((entry) => entry.shot);
+    assert.equal(shots.length, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a missing difference section fails scene 27", () => {
+  const { result, dir } = run({ ERP_FAKE_NODIFF: "1" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-15 overhead difference/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a catalogue that needs two pages with 1.8 s loads (no links while loading) is waited for, not abandoned at the first quiet moment", () => {
+  const { result, dir } = run({ ERP_FAKE_PAGES: "2:1800", ERP_CAPTURE_SCENES: "fa21RevenueRecognition" });
+  try {
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a catalogue that falls back to unlisted after it was ready (window 2: FA-22 link gone) is paged again before the sample link is clicked", () => {
+  const { result, dir } = run({ ERP_FAKE_RELAPSE: "1", ERP_FAKE_PAGES: "0:300", ERP_CAPTURE_SCENES: "fa22IntangibleAssets" });
+  try {
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test("a catalogue that falls back between the sample href read and its click is paged again (the click is retried, not auto-waited)", () => {
+  const { result, dir } = run({ ERP_FAKE_RELAPSE_SAMPLE: "1", ERP_FAKE_PAGES: "0:300", ERP_CAPTURE_SCENES: "fa22IntangibleAssets" });
+  try {
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the notice's Load more vanishing between isEnabled and click (company already listed) is not fatal", () => {
+  const { result, dir } = run({ ERP_FAKE_MORE_VANISHES: "1", ERP_FAKE_PAGES: "1:300", ERP_CAPTURE_SCENES: "fa22IntangibleAssets" });
+  try {
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an unrecoverable click error on Load more is reported as it is, not as a catalogue timeout", () => {
+  const { result, dir } = run({ ERP_FAKE_CLICK_BROKEN: "1", ERP_FAKE_PAGES: "1:300", ERP_CAPTURE_SCENES: "fa22IntangibleAssets" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Target page, context or browser has been closed/u);
+    assert.doesNotMatch(result.stderr, /still not on the loaded pages/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a catalogue that never lists the generated company fails", () => {
+  const { result, dir } = run({ ERP_FAKE_PAGES: "99:50", ERP_CAPTURE_CATALOGUE_WAIT_MS: "4000", ERP_CAPTURE_SCENES: "fa21RevenueRecognition" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /the generated company is still not on the loaded pages/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test("an unknown scene name is rejected", () => {
+  const { result, dir } = run({ ERP_CAPTURE_SCENES: "noSuchScene" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /unknown scene noSuchScene/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the scene functions 26-70 are registered in the loop", () => {
+  const source = readFileSync(capture, "utf8");
+  for (const name of ["fa11DeferredTax", "ma15JobCosting", "ma14TransferPricing", "orderListInterpret", "quoteListInterpret", "invoiceDetailInterpret", "fa12EquityMethod", "fa13Consolidation", "fa14LeaseLiability", "costingPreview", "costingPostReverse", "fa15DebtInvestment", "fa16FvociDebt", "fa17FairValueInvestment", "fa18ExpectedCreditLoss", "fa19BondPayable", "fa20Depreciation", "processCostingPreview", "activityCostingPostJournal", "jobCostingGlCheck", "settlementInterpret", "adjustmentInterpret", "ledgerInterpret", "ma16VariableCosting", "fa20UnitsOfProduction", "fa21RevenueRecognition", "eventInterpret", "fxRateInterpret", "accountInterpret", "ma17SupportAllocation", "dimensionInterpret", "fa22IntangibleAssets", "ma18JointProducts", "fa23EarningsPerShare", "ma19CashBudget", "fa24Provisions", "ma20EconomicOrderQuantity", "fa25BorrowingCosts", "fa9NetOffset", "ma19NoBorrowing", "ma21HighLow", "ma21Tie", "tradeTermsInterpret", "tradeOtherRowBlocked", "fa8AnswerLength"])
+    assert.match(source, new RegExp(`const scenes = \\[[^\\]]*\\b${name}\\b`, "u"), name);
+  assert.equal(readdirSync(here).includes("fake-browser.mjs"), true);
+});
+
+test("a job costing preview with fewer than three transferred-account rows fails scene 45", () => {
+  const { result, dir } = run({ ERP_FAKE_TWOTRANSFERS: "1", ERP_CAPTURE_SCENES: "jobCostingGlCheck" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /the transferred account check does not show 3 rows/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a first GL check table scrolled out of the final viewport fails scene 45", () => {
+  const { result, dir } = run({ ERP_FAKE_FIRSTGLOFF: "1", ERP_CAPTURE_SCENES: "jobCostingGlCheck" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-15 GL-COST-05 GL check is (not|outside)|MA-15 GL-COST-05 GL check/u);
+    assert.doesNotMatch(result.stderr, /answer does not quote/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("preview lines scrolled out of the final viewport after the answer fail scene 45", () => {
+  const { result, dir } = run({ ERP_FAKE_LINESOFF: "1", ERP_CAPTURE_SCENES: "jobCostingGlCheck" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /MA-15 GL-COST-05 preview lines/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a GL check region without the ending WIP balance fails scene 43", () => {
+  const { result, dir } = run({ ERP_FAKE_NOGLFIGURE: "1", ERP_CAPTURE_SCENES: "processCostingPreview" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /GL check does not carry 10,800\.00/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a preview without the expected line figure fails scene 43", () => {
+  const { result, dir } = run({ ERP_FAKE_NOLINEFIGURE: "1", ERP_CAPTURE_SCENES: "processCostingPreview" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /preview lines do not carry 43,680\.00/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a ledger answer whose excerpt is not the first three rows fails scene 48", () => {
+  const { result, dir } = run({ ERP_FAKE_LEDGERALL: "1", ERP_CAPTURE_SCENES: "ledgerInterpret" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /excerpt is not the first 3 rows/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function negative(title, env, scene, pattern) {
+  test(title, () => {
+    const { result, dir } = run({ ...env, ERP_CAPTURE_SCENES: scene });
+    try {
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, pattern);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
+
+negative("a missing profit difference fails scene 49", { ERP_FAKE_NODIFFERENCE: "1" }, "ma16VariableCosting", /MA-16 key figure not in the result table/u);
+negative("a missing result-changed hint after switching back fails scene 50", { ERP_FAKE_NOSTALE: "1" }, "fa20UnitsOfProduction", /the result-changed hint is absent/u);
+negative("a wrong revenue gap fails scene 51", { ERP_FAKE_WRONGGAP: "1" }, "fa21RevenueRecognition", /FA-21 gap does not carry/u);
+negative("a missing privacy line beside the event ✦ fails scene 52", { ERP_FAKE_NOPRIVACY: "1" }, "eventInterpret", /the privacy line is absent/u);
+negative("a ✦ enabled on another rate row fails scene 53", { ERP_FAKE_WRONGROW: "1" }, "fxRateInterpret", /rate v2 \(another row\): aria-disabled is null, expected true/u);
+negative("a missing privacy line above the rate table fails scene 53", { ERP_FAKE_NOPRIVACY: "1" }, "fxRateInterpret", /the privacy line is absent/u);
+negative("a ✦ enabled on another account row fails scene 54", { ERP_FAKE_WRONGROW: "1" }, "accountInterpret", /account 1200 ✦ \(another row\): aria-disabled is null, expected true/u);
+negative("an enabled edit button on the built-in account fails scene 54", { ERP_FAKE_EDITENABLED: "1" }, "accountInterpret", /has its edit button enabled in the teaching company/u);
+negative("a ✦ enabled on another dimension row fails scene 56", { ERP_FAKE_WRONGROW: "1" }, "dimensionInterpret", /COST ✦ \(another row\): aria-disabled is null, expected true/u);
+negative("a blocked dimension ✦ without its title reason fails scene 56", { ERP_FAKE_NOTITLE: "1" }, "dimensionInterpret", /COST ✦ title is not the "collapse the open interpretation first" reason: null/u);
+negative("a missing inputs-changed hint after reordering fails scene 55", { ERP_FAKE_NOSTALE: "1" }, "ma17SupportAllocation", /result-changed hint is absent/u);
+negative("a missing privacy line above the chart fails scene 54", { ERP_FAKE_NOPRIVACY: "1" }, "accountInterpret", /the privacy line is absent/u);
+negative("the event reference in the scene 52 answer fails as a withheld identifier", { ERP_FAKE_EVENTREF: "1" }, "eventInterpret", /the answer carries the withheld identifier AI26-DEMO/u);
+
+// v0.40.0 scenes 59-65
+negative("a missing stale hint after changing the profit fails scene 59", { ERP_FAKE_NOSTALE: "1" }, "fa23EarningsPerShare", /result-changed hint is absent/u);
+negative("an answer without the EPS figures fails scene 59", { ERP_FAKE_BADFIGURE: "1" }, "fa23EarningsPerShare", /FA-23 answer does not quote the key figure/u);
+negative("a result table without the figures fails scene 59", { ERP_FAKE_NOTABLEFIGURE: "1" }, "fa23EarningsPerShare", /FA-23 key figure not in the result table/u);
+negative("a cash budget table without the figures fails scene 60", { ERP_FAKE_NOTABLEFIGURE: "1" }, "ma19CashBudget", /MA-19 key figure not in the result table/u);
+negative("a provision answer without the figures fails scene 61", { ERP_FAKE_BADFIGURE: "1" }, "fa24Provisions", /FA-24 answer does not quote the key figure/u);
+negative("a cost table without the figures fails scene 62", { ERP_FAKE_NOTABLEFIGURE: "1" }, "ma20EconomicOrderQuantity", /MA-20 key figure not in the result table/u);
+negative("a totals table without the figures fails scene 63", { ERP_FAKE_NOTABLEFIGURE: "1" }, "fa25BorrowingCosts", /FA-25 key figure not in the result table/u);
+negative("a FA-9 answer that still says nothing is adjusted fails scene 64", { ERP_FAKE_OLDNOTHING: "1" }, "fa9NetOffset", /FA-9 answer still says nothing is adjusted/u);
+negative("a FA-9 page that says there is no entry fails scene 64", { ERP_FAKE_JOURNALNONE: "1" }, "fa9NetOffset", /FA-9 page says there is no entry/u);
+negative("a FA-9 answer without the offset sentence fails scene 64", { ERP_FAKE_BADFIGURE: "1" }, "fa9NetOffset", /FA-9 answer does not say the provisions and reversals offset/u);
+negative("a no-borrowing answer that talks of borrowing fails scene 65", { ERP_FAKE_BORROWANSWER: "1" }, "ma19NoBorrowing", /MA-19 answer talks of borrowing/u);
+negative("a no-borrowing answer that says every loan is repaid fails scene 65", { ERP_FAKE_ALLREPAID: "1" }, "ma19NoBorrowing", /MA-19 answer talks of repayment or all loans repaid/u);
+negative("a no-borrowing page that says every loan is repaid fails scene 65", { ERP_FAKE_ALLREPAIDPAGE: "1" }, "ma19NoBorrowing", /MA-19 page says every loan is repaid/u);
+negative("a no-borrowing answer without the no-borrowing statement fails scene 65", { ERP_FAKE_BADFIGURE: "1" }, "ma19NoBorrowing", /MA-19 answer does not say nothing needs to be borrowed/u);
+
+// v0.41.0 scenes 66-70
+negative("an MA-21 answer without the figures fails scene 66", { ERP_FAKE_BADFIGURE: "1" }, "ma21HighLow", /MA-21 answer does not quote/u);
+negative("a tie page whose star keeps its title off fails scene 67", { ERP_FAKE_NOTITLE: "1" }, "ma21Tie", /./u);
+negative("a partial-discount claim fails scene 68", { ERP_FAKE_PARTIALCLAIM: "1" }, "tradeTermsInterpret", /./u);
+negative("focus not returned fails scene 69", { ERP_FAKE_NOFOCUS: "1" }, "tradeOtherRowBlocked", /./u);
+negative("FA-8 result cells off screen fail scene 70 even with a good answer", { ERP_FAKE_CELLSOFF: "1" }, "fa8AnswerLength", /FA-8 result cells not visible and unobstructed/u);
+negative("a too long FA-8 answer fails scene 70", { ERP_FAKE_LONGANSWER: "1" }, "fa8AnswerLength", /./u);
+test("MA-7 waiting on the fx rates label (the old key override) is rejected", () => {
+  const patched = join(here, `capture-v0.41.0.override-${process.pid}.mjs`);
+  const source = readFileSync(capture, "utf8");
+  const wrong = source.replace("L.activityRatesTable[combo.lang] }).waitFor()", "L.fxRatesTable[combo.lang] }).waitFor()");
+  assert.notEqual(wrong, source);
+  writeFileSync(patched, wrong);
+  const dir = mkdtempSync(join(tmpdir(), "capture-selftest-"));
+  try {
+    const seedFile = join(dir, "seed-ids.json");
+    writeFileSync(seedFile, JSON.stringify(seeded));
+    const result = spawnSync(process.execPath, [patched, "http://127.0.0.1:1", join(dir, "shots"), seedFile], {
+      cwd: resolve(here, "../../../.."),
+      encoding: "utf8",
+      env: { ...process.env, ERP_CAPTURE_FAKE_BROWSER: join(here, "fake-browser.mjs"), ERP_CAPTURE_FAKE_SEED: seedFile, ERP_CAPTURE_SCENES: "ma7ActivityCosting" },
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /no table named (Rates|汇率)/u);
+  } finally {
+    rmSync(patched, { force: true });
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
