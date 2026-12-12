@@ -149,6 +149,9 @@ export const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/borrowing-costs": "contracts",
   "@erp/core/contracts/borrowing-costs-claims": "contracts",
   "@erp/core/contracts/borrowing-costs-schema": "contracts",
+  "@erp/core/contracts/high-low": "contracts",
+  "@erp/core/contracts/high-low-claims": "contracts",
+  "@erp/core/contracts/high-low-schema": "contracts",
   "@erp/core/contracts/costing-posting": "contracts",
   "@erp/core/contracts/costing-posting-schema": "contracts",
 });
@@ -242,6 +245,9 @@ export const applicationContracts = new Set([
   "@erp/core/contracts/borrowing-costs",
   "@erp/core/contracts/borrowing-costs-claims",
   "@erp/core/contracts/borrowing-costs-schema",
+  "@erp/core/contracts/high-low",
+  "@erp/core/contracts/high-low-claims",
+  "@erp/core/contracts/high-low-schema",
   "@erp/core/contracts/expected-credit-loss-schema",
 ]);
 // REFAC-46b (D800): lazy routes must pull only the contract domains they use.

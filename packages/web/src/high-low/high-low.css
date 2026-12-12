@@ -1,0 +1,87 @@
+/* FAMA-51 (D1166): the high-low page. Shared looks live in components.css; this lays out the
+ * input groups, the period table and the two result tables (each scrolls in its own
+ * .grid-wrap.scroll-hint) and keeps every figure on one line. */
+.hl,
+.hl-inputs,
+.hl-group,
+.hl-results,
+.hl-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.hl h3,
+.hl h4,
+.hl-note,
+.hl-tie p {
+  margin: 0;
+}
+.hl-note {
+  color: var(--color-text-muted);
+}
+.hl-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.hl-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.hl-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.hl-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* An activity up to 999,999,999 and a cost up to 999,999,999.99 stay on one line (rule 28). */
+.hl-rows .hl-field input {
+  min-inline-size: 10rem;
+}
+.hl-rows th,
+.hl-table th,
+.hl-table td {
+  white-space: nowrap;
+}
+.hl .ui-error-text,
+.hl-tie {
+  color: var(--color-danger);
+}
+.hl .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+}
+.hl-tie {
+  display: grid;
+  gap: var(--space-1);
+}
+.hl-actions,
+.hl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A negative b or a, a forecast outside the range and cost extremes elsewhere (D1166). */
+.hl .hl-emphasis {
+  color: var(--color-primary);
+}
+.hl .hl-emphasis,
+.hl-stale {
+  font-weight: 600;
+}
+.hl-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.hl-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}

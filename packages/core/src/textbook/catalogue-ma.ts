@@ -13,6 +13,7 @@ import { ma17Figures } from "./figures-ma17.ts";
 import { ma18Figures } from "./figures-ma18.ts";
 import { ma19Figures } from "./figures-ma19.ts";
 import { ma20Figures } from "./figures-ma20.ts";
+import { ma21Figures } from "./figures-ma21.ts";
 import {
   ma1Figures,
   ma2Figures,
@@ -44,6 +45,7 @@ import { ma17SupportAllocation as ma17 } from "./ma17-support-allocation.ts";
 import { ma18JointProducts as ma18 } from "./ma18-joint-products.ts";
 import { ma19CashBudget as ma19 } from "./ma19-cash-budget.ts";
 import { ma20EconomicOrderQuantity as ma20 } from "./ma20-economic-order-quantity.ts";
+import { ma21HighLow as ma21 } from "./ma21-high-low.ts";
 
 /** The MA samples, in id order. */
 export const managementEntries: readonly TextbookCatalogueEntry[] = [
@@ -138,4 +140,5 @@ export const managementEntries: readonly TextbookCatalogueEntry[] = [
     route: "/management/economic-order-quantity",
     figures: ma20Figures(ma20),
   },
+  { ...about(ma21), ...calculator, route: "/management/high-low", figures: ma21Figures(ma21) },
 ];

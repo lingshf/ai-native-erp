@@ -34,6 +34,7 @@ import { cashBudgetInterpretLabels } from "./interpret-labels-cash-budget.ts";
 import { provisionsInterpretLabels } from "./interpret-labels-provisions.ts";
 import { economicOrderQuantityInterpretLabels } from "./interpret-labels-economic-order-quantity.ts";
 import { borrowingCostsInterpretLabels } from "./interpret-labels-borrowing-costs.ts";
+import { highLowInterpretLabels } from "./interpret-labels-high-low.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -76,6 +77,7 @@ export const calculatorInterpretLabels = {
     provisions: provisionsInterpretLabels.zh,
     economicOrderQuantity: economicOrderQuantityInterpretLabels.zh,
     borrowingCosts: borrowingCostsInterpretLabels.zh,
+    highLow: highLowInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -117,6 +119,7 @@ export const calculatorInterpretLabels = {
     provisions: provisionsInterpretLabels.en,
     economicOrderQuantity: economicOrderQuantityInterpretLabels.en,
     borrowingCosts: borrowingCostsInterpretLabels.en,
+    highLow: highLowInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

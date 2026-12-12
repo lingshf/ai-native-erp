@@ -265,6 +265,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-51 (D1166): appended after borrowing-costs.
+  [
+    "/management/high-low",
+    "/management/high-low",
+    "../src/high-low/HighLow.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -451,4 +459,6 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
     "/management/economic-order-quantity",
     false,
   ],
+  // FAMA-51 (D1166): appended after economic-order-quantity.
+  ["shell.nav.management", "shell.highLow", "/management/high-low", false],
 ];
