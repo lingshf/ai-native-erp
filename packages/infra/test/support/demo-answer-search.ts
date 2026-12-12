@@ -2,7 +2,13 @@
 import type { AiInterpretContext } from "@erp/core/application";
 import { aiInterpretServerScopeSchema } from "@erp/core/contracts/ai-interpret-request";
 import { demoInterpretAnswer } from "../../src/demo-ai-interpret.ts";
-import { leaves, NUMBER, withLeaf } from "./demo-answer-widest.ts";
+import {
+  mutate,
+  type NumericLeaf,
+  numericLeaves,
+  seededRandom,
+} from "./demo-answer-search-fields.ts";
+import { withLeaf } from "./demo-answer-widest.ts";
 
 export const answerModes = [
   { language: "zh", teaching: true },
@@ -40,7 +46,6 @@ export type SearchedCase = {
 };
 
 export const searchSeed = 20261212;
-const MAX_WHOLE_DIGITS = 20;
 const acceptsBySchema = (entry: SearchEntry, inputs: unknown) =>
   aiInterpretServerScopeSchema.safeParse({ kind: entry.scope, [entry.key]: inputs }).success;
 export const defaultSearchOptions: SearchOptions = {
@@ -49,19 +54,6 @@ export const defaultSearchOptions: SearchOptions = {
   answer: demoInterpretAnswer,
   accepts: acceptsBySchema,
 };
-
-/** mulberry32: a small seeded generator, so a run is the same on every machine. */
-export function seededRandom(seed: number) {
-  let state = seed >>> 0;
-  const next = () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(state ^ (state >>> 15), state | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return { below: (count: number) => Math.floor(next() * count) };
-}
-type Random = ReturnType<typeof seededRandom>;
 
 /** A stable 32-bit seed for one climb, from the run's seed, the start's name and the mode. */
 function climbSeed(seed: number, label: string): number {
@@ -72,48 +64,6 @@ function climbSeed(seed: number, label: string): number {
 
 /** The answer with every figure replaced by `#`: its sentences, whatever their numbers. */
 export const skeleton = (text: string) => text.replace(/[-−]?\d[\d,.]*%?/gu, "#");
-
-const digits = (random: Random, count: number, leading = false) =>
-  Array.from({ length: count }, (_d, at) =>
-    String(leading && at === 0 && count > 1 ? 1 + random.below(9) : random.below(10)),
-  ).join("");
-
-/**
- * One numeric leaf changed, its sign and decimal places kept: all nines of the same width, a
- * power of ten, zero, or random digits of a random width, never wider than `maxWhole` digits.
- */
-export function mutate(value: string, maxWhole: number, random: Random): string {
-  const sign = value.startsWith("-") ? "-" : "";
-  const [whole = "", fraction = ""] = value.slice(sign.length).split(".");
-  const kind = random.below(4);
-  const newWhole = [
-    () => "9".repeat(whole.length),
-    () => `1${"0".repeat(random.below(maxWhole))}`,
-    () => "0",
-    () => digits(random, 1 + random.below(maxWhole), true),
-  ][kind]?.() as string;
-  const newFraction = kind === 0 ? "9".repeat(fraction.length) : digits(random, fraction.length);
-  const result = fraction ? `${newWhole}.${newFraction}` : newWhole;
-  return /[1-9]/u.test(result) ? sign + result : result;
-}
-
-type NumericLeaf = { readonly path: readonly (string | number)[]; readonly maxWhole: number };
-
-/** Every numeric leaf of `inputs`, with the most whole digits the scope's schema takes there. */
-function numericLeaves(entry: SearchEntry, inputs: unknown, options: SearchOptions) {
-  return leaves(inputs)
-    .filter(({ value }) => NUMBER.test(value))
-    .map(({ path, value }): NumericLeaf => {
-      const [whole = "", fraction] = value.replace("-", "").split(".");
-      let maxWhole = whole.length;
-      for (let width = maxWhole + 1; width <= MAX_WHOLE_DIGITS; width++) {
-        const widened = `${value.startsWith("-") ? "-" : ""}${"9".repeat(width)}`;
-        const candidate = fraction === undefined ? widened : `${widened}.${fraction}`;
-        if (options.accepts(entry, withLeaf(inputs, path, candidate))) maxWhole = width;
-      }
-      return { path, maxWhole };
-    });
-}
 
 const valueAt = (inputs: unknown, path: readonly (string | number)[]) =>
   path.reduce<unknown>((node, key) => (node as Record<string | number, unknown>)[key], inputs);
@@ -142,7 +92,7 @@ function probe(entry: SearchEntry, options: SearchOptions) {
 }
 type Probe = ReturnType<typeof probe>;
 
-type ShapedStart = { readonly start: SearchStart; readonly shape: Shape; readonly length: number };
+type ShapedStart = { readonly start: SearchStart; readonly shape: Shape };
 
 function shapeOf(probe: Probe, start: SearchStart): ShapedStart | undefined {
   const { status, calculated } = probe.statusOf(start.inputs);
@@ -152,20 +102,12 @@ function shapeOf(probe: Probe, start: SearchStart): ShapedStart | undefined {
     probe.answer(probe.contextOf(start.inputs, result, mode)),
   );
   const shape = { status, claim: probe.claimOf(start.inputs), skeletons: answers.map(skeleton) };
-  return { start, shape, length: answers.reduce((sum, text) => sum + text.length, 0) };
+  return { start, shape };
 }
 
-/** One start per shape: the one with the longest answers, the first of those that tie. */
-function distinctStarts(probe: Probe, starts: readonly SearchStart[]): ShapedStart[] {
-  const byShape = new Map<string, ShapedStart>();
-  for (const start of starts) {
-    const shaped = shapeOf(probe, start);
-    if (!shaped) continue;
-    const key = JSON.stringify(shaped.shape);
-    const kept = byShape.get(key);
-    if (!kept || shaped.length > kept.length) byShape.set(key, shaped);
-  }
-  return [...byShape.values()];
+/** The starts the search climbs from: each one whose calculation is in a valid state. */
+function validStarts(probe: Probe, starts: readonly SearchStart[]): ShapedStart[] {
+  return starts.flatMap((start) => shapeOf(probe, start) ?? []);
 }
 
 /** The candidate's `mode` answer length, when it keeps `shape` and is at least `atLeast` long. */
@@ -221,12 +163,11 @@ export function climb(
 
 /**
  * The longest answer each mode reaches from each start, its sentences unchanged. A candidate
- * changes one numeric leaf of the inputs (never an enumeration, label or row count), within the
+ * changes one numeric field of the inputs (never an enumeration, label or row count), within the
  * schema's width and with the same decimal places; it must keep the start's calculation state,
  * claim values and, in all four modes, the answer with figures replaced by `#`. Each mode climbs
- * on its own answer only. Of the starts with the same state, claims and four skeletons, only the
- * one with the longest answers is searched. Reproduce a case with the seed, the start's name and
- * the printed inputs.
+ * on its own answer only. Every start in a valid state is searched, each in all four modes.
+ * Reproduce a case with the seed, the start's name and the printed inputs.
  */
 export function searchCases(
   entry: SearchEntry,
@@ -234,7 +175,7 @@ export function searchCases(
   options: SearchOptions = defaultSearchOptions,
 ): SearchedCase[] {
   const entryProbe = probe(entry, options);
-  return distinctStarts(entryProbe, starts).flatMap(({ start, shape }) => {
+  return validStarts(entryProbe, starts).flatMap(({ start, shape }) => {
     const leaves = numericLeaves(entry, start.inputs, options);
     const prepared = { probe: entryProbe, shape, leaves };
     return answerModes.map((mode, at) => {

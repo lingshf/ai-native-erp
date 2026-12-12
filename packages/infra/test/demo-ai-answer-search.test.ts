@@ -1,73 +1,24 @@
-// AUDIT-13 (D1165): the D990 length guard's claim-preserving random search, its coverage of the
-// limit test's case table and the search's own rules.
-import { readFileSync } from "node:fs";
-import { type AiInterpretContext, aiInterpretLimits } from "@erp/core/application";
-import { aiInterpretResultSchema } from "@erp/core/contracts/ai-interpret";
-import { describe, expect, it, vi } from "vitest";
-import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
-import type { AnswerCase } from "./support/demo-answer-cases-calculators.ts";
+// AUDIT-13 (D1165, D1170): the D990 length guard's claim-preserving random search over every
+// registered scope except `slowestSearchScopes` (searched in demo-ai-answer-search-slowest.test.ts),
+// its coverage of the length guard's case table and the search's own rules.
+import type { AiInterpretContext } from "@erp/core/application";
+import { describe, expect, it } from "vitest";
 import {
-  answerModes,
-  defaultSearchOptions,
-  modeName,
   type SearchEntry,
   type SearchOptions,
   type SearchStart,
   searchCases,
 } from "./support/demo-answer-search.ts";
-import { searchEntries, searchExceptions } from "./support/demo-answer-search-scopes.ts";
+import {
+  isSlowestSearchScope,
+  searchEntries,
+  searchExceptions,
+  slowestSearchScopes,
+} from "./support/demo-answer-search-scopes.ts";
+import { demoAnswerCases as cases } from "./support/demo-answer-cases.ts";
+import { describeSearchedScopes, inputsKey, startsOf } from "./support/demo-answer-search-suite.ts";
 
-// MA-7's answer picks its key products by exact fractions (D933 ⑧), the search's slowest step.
-// A candidate's four answers share one `inputs` object, so they work the products out once.
-vi.mock("@erp/core/application", async (importOriginal) => {
-  const core = await importOriginal<typeof import("@erp/core/application")>();
-  const extremes = new WeakMap<object, ReturnType<typeof core.activityCostingExtremes>>();
-  const sharedExtremes: typeof core.activityCostingExtremes = (inputs) => {
-    const found = extremes.get(inputs) ?? core.activityCostingExtremes(inputs);
-    extremes.set(inputs, found);
-    return found;
-  };
-  return { ...core, activityCostingExtremes: sharedExtremes };
-});
-
-const limitTest = new URL("./demo-ai-answer-limit.test.ts", import.meta.url);
-
-/** The limit test's case table: every `…AnswerCases` it imports from a support file. */
-async function limitTestCases(): Promise<readonly AnswerCase[]> {
-  const source = readFileSync(limitTest, "utf8");
-  const imports = [
-    ...source.matchAll(/import \{ (\w+AnswerCases) \} from "(\.\/support\/[^"]+)"/gu),
-  ];
-  const tables = await Promise.all(
-    imports.map(async ([, name = "", path = ""]) => {
-      const module = (await import(new URL(path, limitTest).href)) as Record<string, unknown>;
-      return module[name] as readonly AnswerCase[];
-    }),
-  );
-  return tables.flat();
-}
-
-const inputsKey = (context: AiInterpretContext) =>
-  (["inputs", "input"] as const).find((key) => key in context);
-
-function startsOf(entry: SearchEntry, cases: readonly AnswerCase[]): SearchStart[] {
-  const seen = new Set<string>();
-  return cases.flatMap(({ name, context }) => {
-    const inputs = (context as unknown as Record<string, unknown>)[entry.key];
-    const key = JSON.stringify(inputs);
-    if (context.scope !== entry.scope || inputs === undefined || seen.has(key)) return [];
-    seen.add(key);
-    return [{ name, inputs }];
-  });
-}
-
-// The file's budget is AUDIT-13's 15 s on CI; this only keeps one slow scope on a busy machine
-// from failing on vitest's per-test default.
-const scopeTimeout = 60_000;
-const cases = await limitTestCases();
-const longest = new Map<string, number[]>();
-
-describe("the claim-preserving search keeps every demo answer within the limit", () => {
+describe("the search's scope registry", () => {
   it("registers every scope the limit test recomputes from its inputs", () => {
     const recomputed = new Set(
       cases.flatMap(({ context }) => (inputsKey(context) ? [context.scope] : [])),
@@ -81,56 +32,41 @@ describe("the claim-preserving search keeps every demo answer within the limit",
       expect(startsOf(entry, cases).length, entry.scope).toBeGreaterThan(0);
   });
 
-  for (const entry of searchEntries)
-    it(
-      `${entry.scope}: every mode's longest searched answer fits in all four modes`,
-      () => {
-        const searched = searchCases(entry, startsOf(entry, cases));
-        const most = answerModes.map(() => 0);
-        for (const { name, context } of searched) {
-          const reproduce = `${name}, seed ${defaultSearchOptions.seed}: ${JSON.stringify(context)}`;
-          answerModes.forEach((mode, at) => {
-            const text = demoInterpretAnswer({ ...context, ...mode });
-            most[at] = Math.max(most[at] ?? 0, text.length);
-            expect(
-              text.length,
-              `${modeName(mode)} ${text.length}; ${reproduce}`,
-            ).toBeLessThanOrEqual(aiInterpretLimits.answer);
-            expect(aiInterpretResultSchema.safeParse({ status: "answer", text }).success).toBe(
-              true,
-            );
-          });
-        }
-        longest.set(entry.scope, most);
-      },
-      scopeTimeout,
-    );
-
-  it("reports each scope's longest answer per mode", () => {
-    const header = `scope | ${answerModes.map(modeName).join(" | ")}`;
-    const rows = [...longest].map(([scope, most]) => `${scope} | ${most.join(" | ")}`);
-    console.info([header, ...rows].join("\n"));
-    expect(longest.size).toBe(searchEntries.length);
+  it("splits the registered scopes between the two search files", () => {
+    const registered = searchEntries.map(({ scope }) => scope);
+    for (const scope of slowestSearchScopes) expect(registered).toContain(scope);
   });
 });
 
-/** A one-field scope whose state, claim and answers the tests below choose. */
-type Toy = { readonly amount: string };
-const toyEntry = (status: (amount: number) => string): SearchEntry => ({
+describeSearchedScopes(searchEntries.filter((entry) => !isSlowestSearchScope(entry)));
+
+/** A one-amount scope, with an optional label, whose state, schema and answers each test chooses. */
+type Toy = { readonly amount: string; readonly label?: string };
+const toyEntry = (status: (amount: number) => string = () => "ok"): SearchEntry => ({
   scope: "toy",
   key: "inputs",
   calculate: ((inputs: Toy) => ({ status: status(Number(inputs.amount)) })) as never,
 });
-const toyOptions = (answer: (amount: number, context: AiInterpretContext) => string) =>
+/** A schema that takes any decimal amount and any label. */
+const decimalAmount = (inputs: unknown) => /^-?\d+(?:\.\d+)?$/u.test((inputs as Toy).amount);
+const toyOptions = (
+  answer: (amount: number, context: AiInterpretContext) => string,
+  accepts: (inputs: unknown) => boolean = decimalAmount,
+) =>
   ({
     seed: 7,
     rounds: 200,
-    accepts: () => true,
+    accepts: (_entry, inputs) => accepts(inputs),
     answer: (context) => answer(Number((context.inputs as Toy).amount), context),
   }) satisfies SearchOptions;
-const toyStart: SearchStart = { name: "toy", inputs: { amount: "5" } };
+const toyStart = (inputs: Toy, name = "toy"): SearchStart => ({ name, inputs });
+const searchedInputs = (
+  entry: SearchEntry,
+  options: SearchOptions,
+  starts = [toyStart({ amount: "5" })],
+) => searchCases(entry, starts, options).map(({ context }) => context.inputs as Toy);
 const searchedAmounts = (entry: SearchEntry, options: SearchOptions) =>
-  searchCases(entry, [toyStart], options).map(({ context }) => (context.inputs as Toy).amount);
+  searchedInputs(entry, options).map(({ amount }) => amount);
 
 describe("the claim-preserving search", () => {
   it("rejects a candidate whose state changes, even to another valid state", () => {
@@ -140,27 +76,44 @@ describe("the claim-preserving search", () => {
   });
 
   it("climbs each mode on its own answer", () => {
-    const entry = toyEntry(() => "ok");
     const options = toyOptions((amount, { language, teaching }) =>
       language === "en" && teaching
         ? `amount ${"9".repeat(12 - String(amount).length)}`
         : `amount ${amount}`,
     );
-    const [zhTeaching, , enTeaching] = searchedAmounts(entry, options);
+    const [zhTeaching, , enTeaching] = searchedAmounts(toyEntry(), options);
     expect(Number(zhTeaching)).toBeGreaterThan(5);
     expect(enTeaching).toHaveLength(1);
   });
 
   it("keeps every answer's sentences: no candidate changes a skeleton", () => {
-    const entry = toyEntry(() => "ok");
     const options = toyOptions((amount) => (amount > 99 ? "large #" : `amount ${amount}`));
-    for (const amount of searchedAmounts(entry, options))
+    for (const amount of searchedAmounts(toyEntry(), options))
       expect(Number(amount)).toBeLessThanOrEqual(99);
   });
 
-  it("finds the same cases on every run", () => {
-    const entry = toyEntry(() => "ok");
+  it("searches every start in all four modes, even starts whose answers read alike", () => {
     const options = toyOptions((amount) => `amount ${amount}`);
-    expect(searchedAmounts(entry, options)).toEqual(searchedAmounts(entry, options));
+    const starts = [toyStart({ amount: "5" }, "whole"), toyStart({ amount: "7.25" }, "cents")];
+    const names = searchCases(toyEntry(), starts, options).map(({ name }) => name.split(" ")[0]);
+    expect(names).toEqual(["whole", "whole", "whole", "whole", "cents", "cents", "cents", "cents"]);
+  });
+
+  it("never changes a label made of digits", () => {
+    const options = toyOptions((amount, context) => `${(context.inputs as Toy).label}: ${amount}`);
+    const starts = [toyStart({ amount: "5", label: "2026" })];
+    for (const { label } of searchedInputs(toyEntry(), options, starts)) expect(label).toBe("2026");
+  });
+
+  it("reaches a bound the schema takes only as a power of ten", () => {
+    const atMostOneBillion = (inputs: unknown) =>
+      decimalAmount(inputs) && Number((inputs as Toy).amount) <= 1_000_000_000;
+    const options = toyOptions((amount) => `amount ${amount}`, atMostOneBillion);
+    expect(searchedAmounts(toyEntry(), options)).toEqual(Array(4).fill("1000000000"));
+  });
+
+  it("finds the same cases on every run", () => {
+    const options = toyOptions((amount) => `amount ${amount}`);
+    expect(searchedAmounts(toyEntry(), options)).toEqual(searchedAmounts(toyEntry(), options));
   });
 });

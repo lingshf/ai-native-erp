@@ -17,6 +17,7 @@ import {
   calculateEarningsPerShare,
   calculateEconomicOrderQuantity,
   calculateEquityMethod,
+  calculateHighLow,
   calculateExpectedCreditLoss,
   calculateFairValueInvestment,
   calculateFixedAssetDepreciation,
@@ -48,6 +49,8 @@ import {
   fixedAssetDepreciationContextResult,
   flexibleBudgetClaims,
   fvociDebtContextResult,
+  type HighLowInput,
+  highLowContextResult,
   leaseLiabilityContextResult,
   type ProductMixInputs,
   provisionContextResult,
@@ -88,6 +91,11 @@ const productMixClaims = (inputs: ProductMixInputs) => [
   productMixClaim(inputs),
   productMixMarginClaim(inputs),
 ];
+/** MA-21's claims are decided inside the calculation, so the search keeps the calculated ones. */
+const highLowClaims = (input: HighLowInput) => {
+  const calculated = calculateHighLow(input);
+  return "claims" in calculated ? calculated.claims : undefined;
+};
 const economicOrderQuantity = (input: EconomicOrderQuantityInput) =>
   calculateEconomicOrderQuantity(input).result;
 
@@ -149,10 +157,27 @@ export const searchEntries: readonly SearchEntry[] = [
     economicOrderQuantityContextResult,
   ),
   reshaped("borrowingCosts", "input", calculateBorrowingCosts, borrowingCostsContextResult),
+  {
+    ...reshaped("highLow", "input", calculateHighLow, highLowContextResult),
+    claim: highLowClaims,
+  },
 ];
 
 /**
- * Scopes recomputed from their inputs that the search does not register, each with its reason.
- * `highLow` (FAMA-51) joins `searchEntries` in whichever of FAMA-51 and AUDIT-13 merges second.
+ * D1170: the scopes `demo-ai-answer-search-slowest.test.ts` searches, about half of the search's
+ * CI time between them, so each of the two search files stays under 15 s on CI Linux.
+ * `demo-ai-answer-search.test.ts` searches every other registered scope.
  */
+export const slowestSearchScopes: readonly string[] = [
+  "activityCosting",
+  "productMix",
+  "processCosting",
+  "expectedCreditLoss",
+  "flexibleBudget",
+  "fvociDebt",
+  "debtInvestment",
+];
+export const isSlowestSearchScope = ({ scope }: SearchEntry) => slowestSearchScopes.includes(scope);
+
+/** Scopes recomputed from their inputs that the search does not register, each with its reason. */
 export const searchExceptions: Readonly<Record<string, string>> = {};
