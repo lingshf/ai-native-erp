@@ -100,7 +100,7 @@ function directionsClaim({ deferredEffect, ...figures }: DeferredTaxClaimFigures
   return `The ${first} and the ${second}; say each direction in words with the unsigned amount, do not compare the signed movements, and do not say that no item moved.`;
 }
 
-/** A zero net deferred tax: both totals moved by the same amount, said only when they moved. */
+/** A zero net deferred tax: both totals rose or fell by the same amount, said only when they changed. */
 function zeroClaim(figures: DeferredTaxClaimFigures) {
   const said =
     "The net deferred tax is zero: say the `incomeTaxExpense` equals the `currentTax`, and do not explain a difference between them.";
