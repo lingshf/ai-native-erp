@@ -2,9 +2,11 @@ import type { TradeConfigContext } from "@erp/core/application";
 import type { AnswerCase } from "./demo-answer-cases-calculators.ts";
 
 // AI-31 (D1167 ③ ⑤, D990): `tradeConfig` demo contexts — one row of each kind, the
-// counterexamples of the §4 claim list, and the widest context of each kind the reader can build:
-// a 160-character full-width name, codes at the company code maximum (60), 20 listed items whose
-// first fills the 40-character list slot, plus the largest rest, 3650-day terms, 6-decimal percentages, the longest dates and the inactive state.
+// counterexamples of the §4 claim list, and the widest context of each kind the reader can build
+// from a row the domain accepts: a 160-character full-width name, codes at the company code
+// maximum (60), 20 listed items whose first fills the 40-character list slot plus the largest
+// rest, 3650-day terms, the widest legal percentages (100.000000), the longest dates and the
+// inactive state.
 type Of<K extends TradeConfigContext["configKind"]> = Extract<
   TradeConfigContext,
   { configKind: K }
@@ -72,6 +74,8 @@ const stockProduct: Of<"tradeProduct"> = {
   revenueAccount: "6001",
   inventoryAccount: "1405",
   cogsAccount: "6401",
+  shrinkageAccount: "6711",
+  overageAccount: "6301",
   defaultDimensions: { SITE: "HQ" },
 };
 
@@ -175,8 +179,9 @@ const widestProduct: Of<"tradeProduct"> = {
   ...product,
   ...wide,
   ...wideLists,
+  // A stock product carries every account but the expense one (requiredProductAccounts).
   type: "stock",
-  expenseAccount: "9991",
+  expenseAccount: null,
   revenueAccount: "9992",
   inventoryAccount: "9993",
   cogsAccount: "9994",
@@ -189,19 +194,20 @@ const widestTerms = (allowPartialDiscount: boolean): Of<"tradeTerms"> => ({
   ...wide,
   dueDays: 3650,
   discountDays: 3650,
-  discountPercent: "999.999999",
+  discountPercent: "100.000000",
   allowPartialDiscount,
 });
 const widestTax: Of<"taxCode"> = {
   ...tax,
   ...wide,
   deductiblePercent: "99.999999",
-  // "Jan 1, 1900 to Jan 10, 1900: 999.999999%" fills the 40-character slot in English; in
-  // Chinese no segment does (39 at most), so the bound test covers that branch.
+  // Inside the code's dates and apart from each other. "Dec 31, 1900 to Jan 1, 1901: 100.000000%"
+  // fills the 40-character slot in English; in Chinese no segment does, so the bound test covers
+  // that branch.
   rates: twenty((i) => ({
-    from: "1900-01-01",
-    to: `${1900 + i}-01-10`,
-    ratePercent: "999.999999",
+    from: `${1900 + 2 * i}-12-31`,
+    to: `${1901 + 2 * i}-01-01`,
+    ratePercent: "100.000000",
   })),
   omittedRates: 80,
 };

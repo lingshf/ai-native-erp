@@ -6,6 +6,7 @@ import { tradeConfigWords } from "../src/demo-ai-trade-config-words.ts";
 import { tradeConfigContexts } from "./support/demo-answer-cases-trade-config.ts";
 import { randomTradeConfig, seededRandom } from "./support/random-trade-config.ts";
 import { answerBound } from "./support/trade-config-answer-bound.ts";
+import { checkSavable } from "./support/trade-config-saved-row.ts";
 
 // AI-31 (D1167 ③ ⑤) AC3, AC5: every claim follows from the row's data through
 // `tradeConfigClaims`, each counterexample input leaves out the matching sentence, and every
@@ -155,10 +156,30 @@ describe("demoTradeConfig: profiles and tax codes", () => {
 
   it("rates are listed by segment with their dates in words", () => {
     expect(zh(c.tax)).toContain("共 2 段税率（2026年1月1日 至 2026年6月30日 为 13%");
+    expect(en(c.widestTax)).toContain(
+      "It has 100 rate segments (Dec 31, 1900 to Jan 1, 1901: 100.000000% and 99 more).",
+    );
   });
 });
 
 describe("demoTradeConfig: D990", () => {
+  it("every sample is a row the domain accepts, and then fits", () => {
+    for (const [name, context] of Object.entries(c)) {
+      expect(() => checkSavable(context), name).not.toThrow();
+      for (const text of answers(context))
+        expect(text.length, name).toBeLessThanOrEqual(aiInterpretLimits.answer);
+    }
+    const overlapping = [...c.widestTax.rates, c.widestTax.rates[0]];
+    for (const invalid of [
+      { ...c.widestWholeTerms, discountPercent: "100.000001" },
+      { ...c.widestTax, rates: overlapping },
+      { ...c.widestTax, rates: [{ ...c.widestTax.rates[0], from: "1900-12-30" }] },
+    ])
+      expect(() => checkSavable(invalid)).toThrow(
+        expect.objectContaining({ code: "INVALID_INPUT" }),
+      );
+  });
+
   it("a conservative bound fits: every slot at its schema-widest at once", () => {
     for (const language of languages) {
       const { rule, shared, principles } = answerBound(tradeConfigWords[language]);
