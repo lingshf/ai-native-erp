@@ -94,6 +94,18 @@ describe("FAMA-52 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
+  // Team Leader ruling (#940): stale iff a field's validity or its normalised value changes.
+  it.each([
+    ["life", "10.00", zh["gg.stale"]],
+    ["residual", "-0.00", ""],
+    ["cost", "01200000.00", zh["gg.stale"]],
+  ] as const)("after FA-26's answer, %s → %s shows the notice %j", async (name, text, notice) => {
+    await answered();
+    type(field(name), text);
+    expect(stale()).toBe(notice);
+    expect(answer("演示解读")).toBeTruthy();
+  });
+
   it("an invalid cost marks the answer stale; mending it clears the notice", async () => {
     await answered();
     type(field("cost"), "1.234");

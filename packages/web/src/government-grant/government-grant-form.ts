@@ -1,8 +1,10 @@
 import {
   calculateGovernmentGrant,
   type GovernmentGrantField,
+  governmentGrantFieldIssues,
   type GovernmentGrantFieldCode,
   type GovernmentGrantInput,
+  hundredths,
 } from "@erp/core/contracts/government-grant";
 
 // FAMA-52 (D1173): FA-26's form and what the page derives from it without React: the business key
@@ -28,23 +30,24 @@ export const fa26Form: GovernmentGrantInput = {
 };
 
 /**
- * "5", "5.0" and "5.00" as one amount in hundredths; anything the core refuses, such as "07"
- * or "5.000", as typed, so an invalid edit never shares a valid input's key.
+ * One field as the stale rule sees it (Team Leader ruling, #940): whether the core accepts it,
+ * and its value — amounts in whole cents, the life in years — once the field's own format rule
+ * reads it. Text the format rule refuses stays as typed. So "0" and "-0.00" are one residual,
+ * while "10.00" (life) and "01200000.00" (cost) differ from "10" and "1200000.00".
  */
-function hundredths(value: string) {
-  const match = /^(0|[1-9]\d*)(?:\.(\d{1,2}))?$/u.exec(value);
-  if (!match) return value;
-  const [, units = "0", fraction = ""] = match;
-  return `${BigInt(units) * 100n + BigInt(fraction.padEnd(2, "0"))}`;
+function fieldState(field: GovernmentGrantField, value: string, code?: GovernmentGrantFieldCode) {
+  const valid = code === undefined;
+  if (code === "required" || code === "invalid") return [valid, value] as const;
+  return [valid, `${field === "life" ? BigInt(value) : hundredths(value)}`] as const;
 }
 
 /**
- * The business key (S59 rule 11): the company and the four inputs normalised — amounts in
- * hundredths; the life as typed, since a valid life has one spelling ("10.00" and "010" are
- * refused). It only normalises text; it never calls the calculation.
+ * The business key (S59 rule 11): the company and each field's state, so an answer is stale if
+ * and only if a field's validity or normalised value changes. It never calls the calculation.
  */
 export function businessKey(company: string, input: GovernmentGrantInput): string {
-  const key = fields.map((field) => (field === "life" ? input.life : hundredths(input[field])));
+  const codes = new Map(governmentGrantFieldIssues(input).map(({ path, code }) => [path[0], code]));
+  const key = fields.map((field) => fieldState(field, input[field], codes.get(field)));
   return `${company} ${JSON.stringify(key)}`;
 }
 

@@ -115,6 +115,7 @@ export {
   type ClaimLanguage,
   governmentGrantClaimText,
 } from "./government-grant-claim-text.ts";
+export { hundredths } from "./job-costing-field-rule.ts";
 export {
   type GovernmentGrantClaims,
   governmentGrantClaimValues,
