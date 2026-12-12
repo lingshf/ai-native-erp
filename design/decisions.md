@@ -1203,6 +1203,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1171 | 表 | S64 范围、顺序与人员：<br>① 三项、无合并顺序：FA11-SIGN（FA-11 ✦ 方向措辞，AUDIT-13 … | [design/tasks/S64.md:129](tasks/S64.md) |
 | D1172 | 表 | FA11-SIGN 设计：FA-11 ✦ 回答与 Copilot 外发指令不再比较带符号的“本期变动”，改说每边合计的方… | [design/tasks/FA11-SIGN-signed-movement-wording.md:149](tasks/FA11-SIGN-signed-movement-wording.md) |
 | D1173 | 表 | FAMA-52 设计：新增 FA-26 与资产相关的政府补助计算器 `/government-grants`（导航“总账… | [design/tasks/FAMA-52-government-grants.md:185](tasks/FAMA-52-government-grants.md) |
-| D1174 | 表 | FAMA-53 设计：新增 MA-22 多产品本量利计算器 `/management/sales-mix`（导航 MA … | [design/tasks/FAMA-53-sales-mix-cvp.md:200](tasks/FAMA-53-sales-mix-cvp.md) |
+| D1174 | 表 | FAMA-53 设计：新增 MA-22 多产品本量利计算器 `/management/sales-mix`（导航 MA … | [design/tasks/FAMA-53-sales-mix-cvp.md:202](tasks/FAMA-53-sales-mix-cvp.md) |
 | D1175 | 提及 | | [design/tasks/S64.md](tasks/S64.md) |
 | D1176 | 表 | D1170 的补充：AUDIT-13 单文件 15 s 预算不变 | [design/tasks/AUDIT-13-d990-claim-preserving-search.md:113](tasks/AUDIT-13-d990-claim-preserving-search.md) |

@@ -123,7 +123,7 @@ Copilot 外发指令同样只说“explain why by the movements”（`core/src/a
 | --- | --- | --- |
 | 1 | `deferredTaxMovements` 对 13 组逐一给出方向与不带符号金额；`zero` 下 6 种、`expense` 与 `benefit` 下各 4 种不可达组合有断言 | 纯函数单测 |
 | 2 | 演示回答 13 组 × 中英 × 教学开关：只出现上表“应出现”，不出现“不得出现”（比较禁词、负号短语按表下定义；`expense` / `benefit` 不出现“相抵 / offset / 抵消”）；`expense` 句首“所得税费用大于应交所得税”照旧出现 | 演示测试 |
-| 3 | Copilot 外发指令 13 组：带方向与不带符号金额，含“do not compare the signed movements”与“do not say that no item moved”；`sampleClaims` 精确期望同步 | 适配器测试 + HTTP 测试 |
+| 3 | Copilot 外发指令 13 组分三类断言：① `expense` / `benefit` 10 组：带两边方向，`rose` / `fell` 的一边带不带符号金额、`unchanged` 的一边说“was unchanged”不带金额，含“do not compare the signed movements”与“do not say that no item moved”；② `zero` 同向 2 组：现有 `zero` 指令后带“Both totals rose / fell by X.”；③ `zero` 两边不变 1 组：指令与 #929 合并时的 `zero` 指令逐字相同，不要求金额与追加句；三类都不含比较禁词与负号短语；`sampleClaims` 精确期望同步 | 适配器测试 + HTTP 测试 |
 | 4 | 规则 32：HTTP 检索与本地运行摘要贴在 PR | PR 正文 |
 | 5 | 规则 33：13 组在 AUDIT-13 搜索框架登记，起点集合断言覆盖 13 组（缺组由验收 2、3 的合法输入补），四种组合都 ≤ 1200，PR 贴最大长度；长度表按合并后的 #929 重算 | 长度测试 + PR 正文 |
 | 6 | 页面零改动：`git diff <base> -- packages/web` 为空；bundle 全部 ±0（首屏、各路由、面板） | diff + bundle-measure 原始数据 |
