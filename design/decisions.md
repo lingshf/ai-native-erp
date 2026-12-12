@@ -1199,3 +1199,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1167 | 表 | AI-31 设计：`/trade` 五类主数据每行加 ✦，新范围 `tradeConfig` | [design/tasks/AI-31-trade-master-interpret.md:130](tasks/AI-31-trade-master-interpret.md) |
 | D1168 | 表 | AI-31 `TradeMaster` 路由合计 +2,520 B 接受：路由自身 chunk +577 B，在 D11… | [design/tasks/AI-31-trade-master-interpret.md:131](tasks/AI-31-trade-master-interpret.md) |
 | D1169 | 表 | AI-31 入口 mapDeps 接受：`TradeMaster` 预加载 +2 项，其后下标顺移与依赖表调整 | [design/tasks/AI-31-trade-master-interpret.md:132](tasks/AI-31-trade-master-interpret.md) |
+| D1170 | 表 | AUDIT-13 标准 8 的单文件 15 s 预算不放宽 | [design/tasks/AUDIT-13-d990-claim-preserving-search.md:112](tasks/AUDIT-13-d990-claim-preserving-search.md) |
