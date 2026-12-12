@@ -190,16 +190,15 @@ describe("demoTradeConfig: D990", () => {
     }
   });
 
-  it("500 seeded random rows fit in both languages, teaching on and off", () => {
+  it("500 seeded random rows the domain accepts fit in both languages, teaching on and off", () => {
     const seed = 3110;
     const next = seededRandom(seed);
     for (let i = 0; i < 500; i++) {
       const context = randomTradeConfig(next, i);
+      const where = `seed ${seed}, row ${i}: ${JSON.stringify(context)}`;
+      expect(() => checkSavable(context), where).not.toThrow();
       for (const text of answers(context))
-        expect(
-          text.length,
-          `seed ${seed}, row ${i}: ${JSON.stringify(context)}`,
-        ).toBeLessThanOrEqual(aiInterpretLimits.answer);
+        expect(text.length, where).toBeLessThanOrEqual(aiInterpretLimits.answer);
     }
   });
 });
