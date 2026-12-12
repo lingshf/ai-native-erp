@@ -51,9 +51,9 @@ const rows = (count: number) =>
     .slice(0, count)
     .map((item) => ({ ...firstRow, item }));
 
-/** The claims the sample allows (AUDIT-05, D1152): a deferred tax benefit. */
+/** The claims the sample allows (AUDIT-05, D1152; FA11-SIGN, D1172): a deferred tax benefit. */
 const sampleClaims =
-  "Claims allowed for this result: The `incomeTaxExpense` is less than the `currentTax`: explain why by the movements of `deferredTaxAsset` and `deferredTaxLiability`.";
+  "Claims allowed for this result: The `incomeTaxExpense` is below the `currentTax`. The `deferredTaxAsset` total rose by 27500.00 and the `deferredTaxLiability` total rose by 25000.00; say each direction in words with the unsigned amount, do not compare the signed movements, and do not say that no item moved.";
 
 /** §2.1 `deferredTax` row: the inputs and FA-11's hand-calculated result, nothing else. */
 const expected = (prompt: string): AiCall => ({

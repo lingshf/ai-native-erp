@@ -4,6 +4,14 @@ import { fa11Contrasts, fa11DeferredTax as fa11 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoDeferredTax } from "../src/demo-ai-deferred-tax.ts";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
+import {
+  type Fa11SignGroup,
+  fa11SignForbidden,
+  fa11SignGroupOf,
+  fa11SignGroups,
+} from "../../core/test/support/fa11-sign-inputs.ts";
+import { searchEntries } from "./support/demo-answer-search-scopes.ts";
+import { startsOf } from "./support/demo-answer-search-suite.ts";
 import { offsetZero, sameSideOffset } from "./support/audit-10-counterexamples.ts";
 
 // FAMA-28 (D1025): the demo answer quotes the context's own figures in both languages.
@@ -47,7 +55,6 @@ describe("demoDeferredTax", () => {
     }
     expect(zh.text).toMatch(/^演示解读/u);
     expect(zh.text).toContain("所得税费用小于应交所得税");
-    expect(zh.text).toContain("递延所得税资产增加或负债转回使费用小于应交");
     expect(zh.text).toContain("按税率计算的理论值 252500.00 元等于所得税费用");
     expect(en.text).toContain("The expense is below the tax payable");
     expect(en.text).toContain("equals the theoretical 252500.00");
@@ -69,14 +76,13 @@ describe("demoDeferredTax", () => {
     });
     const { zh } = answer(equalMovements);
     expect(zh.text).toContain(ZERO_ZH);
-    expect(zh.text).toContain("本期变动相等（都是 25.00 元），相互抵消");
+    expect(zh.text).toContain("本期都增加 25.00 元，相互抵消");
     expect(zh.text).not.toContain("没有暂时性差异变动");
   });
 
   it("explains an expense above the tax payable (case 2)", () => {
     const { zh, en } = answer(fa11Contrasts.signFlip.inputs);
     expect(zh.text).toContain("所得税费用大于应交所得税");
-    expect(zh.text).toContain("递延所得税负债增加或资产转回使费用大于应交");
     expect(en.text).toContain("The expense is above the tax payable");
   });
 
@@ -124,11 +130,11 @@ describe("demoDeferredTax, benefit without a cause (AUDIT-05)", () => {
     ],
   };
 
-  it("says the same neutral cause when only a liability reverses", () => {
+  it("says only the two directions when only a liability reverses", () => {
     expect(calculateDeferredTax(dtlReversalOnly)).toMatchObject({ deferredEffect: "benefit" });
     const { zh, en } = answer(dtlReversalOnly);
-    expect(zh.text).toContain("递延所得税资产增加或负债转回使费用小于应交");
-    expect(en.text).toContain("a growing asset or a reversing liability reduces the expense");
+    expect(zh.text).toContain("负债本期减少 5000.00 元，两项变动的净影响即上文的递延所得税");
+    expect(en.text).toContain("the liability fell by 5000.00; their net effect");
     expect(zh.text).not.toContain("可抵扣差异增加多于");
     expect(en.text).not.toContain("deductible differences grew");
   });
@@ -137,9 +143,9 @@ describe("demoDeferredTax, benefit without a cause (AUDIT-05)", () => {
 // AUDIT-10 (D1159, FA11-3): a zero net deferred tax, told apart by the two totals' movements.
 describe("demoDeferredTax, zero net deferred tax (AUDIT-10)", () => {
   const offsetZh =
-    "递延所得税资产与负债本期变动相等（都是 5000.00 元），相互抵消，递延所得税净额为零，所得税费用等于当期所得税；两者仍分别确认。";
+    "递延所得税资产与负债本期都增加 5000.00 元，相互抵消，递延所得税净额为零，所得税费用等于当期所得税；两者仍分别确认。";
   const offsetEn =
-    "The deferred tax asset and liability moved by the same amount (5000.00 each), so they offset, the net deferred tax is zero and the income tax expense equals the current tax; each is still recognised.";
+    "The deferred tax asset and liability both rose by 5000.00, so they offset, the net deferred tax is zero and the income tax expense equals the current tax; each is still recognised.";
 
   it("speaks only of the totals when items on one side offset", () => {
     const result = calculateDeferredTax(sameSideOffset);
@@ -154,7 +160,7 @@ describe("demoDeferredTax, zero net deferred tax (AUDIT-10)", () => {
     expect(TOTALS_EQUAL_EN).not.toContain("moved");
   });
 
-  it("quotes the equal movement that offsets: 5000.00 each", () => {
+  it("says both totals rose by the 5000.00 that offsets", () => {
     const { zh, en } = answer(offsetZero);
     expect(zh.text).toContain(offsetZh);
     expect(en.text).toContain(offsetEn);
@@ -165,5 +171,95 @@ describe("demoDeferredTax, zero net deferred tax (AUDIT-10)", () => {
     const { zh, en } = answer(fa11.inputs);
     for (const sentence of [TOTALS_EQUAL_ZH, offsetZh]) expect(zh.text).not.toContain(sentence);
     for (const sentence of [TOTALS_EQUAL_EN, offsetEn]) expect(en.text).not.toContain(sentence);
+  });
+});
+
+// FA11-SIGN (D1172): every direction group, in both languages, with teaching on and off.
+const signText = (group: Fa11SignGroup, language: "zh" | "en", teaching: boolean) =>
+  demoInterpretAnswer({
+    scope: "deferredTax",
+    teaching,
+    language,
+    inputs: group.inputs,
+    result: calculateDeferredTax(group.inputs),
+  });
+const signed = (movement: string) => movement.startsWith("-");
+const unsigned = (movement: string) => movement.replace(/^-/, "");
+const zhSide = (name: string, movement: string) =>
+  movement === "0.00"
+    ? `${name}本期合计不变`
+    : `${name}本期${signed(movement) ? "减少" : "增加"} ${unsigned(movement)} 元`;
+const enSide = (name: string, movement: string) =>
+  movement === "0.00"
+    ? `the ${name} total was unchanged`
+    : `the ${name} ${signed(movement) ? "fell" : "rose"} by ${unsigned(movement)}`;
+/** The phrases each group's answer must say, per the task book's wording table. */
+function expectedPhrases(group: Fa11SignGroup, language: "zh" | "en"): string[] {
+  const { effect, liability, asset } = group;
+  if (effect === "zero" && liability === "0.00")
+    return [language === "zh" ? TOTALS_EQUAL_ZH : TOTALS_EQUAL_EN];
+  if (effect === "zero") {
+    const both = signed(asset) ? ["都减少", "both fell by"] : ["都增加", "both rose by"];
+    return language === "zh"
+      ? [`本期${both[0]} ${unsigned(asset)} 元，相互抵消`]
+      : [`${both[1]} ${unsigned(asset)}, so they offset`];
+  }
+  return language === "zh"
+    ? [
+        zhSide("递延所得税资产", asset),
+        zhSide("负债", liability),
+        "两项变动的净影响即上文的递延所得税",
+      ]
+    : group.effect === "expense"
+      ? [enSide("deferred tax liability", liability), enSide("asset", asset), "their net effect"]
+      : [enSide("deferred tax asset", asset), enSide("liability", liability), "their net effect"];
+}
+/** The forbidden phrases for a group: comparisons and signs always, offsets and "no movement" by case. */
+function forbiddenPhrases(group: Fa11SignGroup): readonly string[] {
+  const { comparison, signed: signedWords, offset, noMovement } = fa11SignForbidden;
+  const unchangedSide = group.liability === "0.00" || group.asset === "0.00";
+  return [
+    ...comparison,
+    ...signedWords,
+    ...(group.effect === "zero" ? [] : offset),
+    ...(unchangedSide ? noMovement : []),
+    ...(group.effect === "zero" && group.liability === "0.00"
+      ? ["增加", "减少", " rose ", " fell "]
+      : []),
+  ];
+}
+
+describe("FA11-SIGN direction wording", () => {
+  describe.each(fa11SignGroups)("$name", (group) => {
+    it.each([
+      ["zh", false],
+      ["zh", true],
+      ["en", false],
+      ["en", true],
+    ] as const)(
+      "%s, teaching %s: says each direction and never the signed comparison",
+      (language, teaching) => {
+        const text = signText(group, language, teaching);
+        for (const phrase of expectedPhrases(group, language)) expect(text).toContain(phrase);
+        for (const phrase of forbiddenPhrases(group)) expect(text).not.toContain(phrase);
+        if (group.effect === "expense") {
+          expect(text).toContain(
+            language === "zh" ? "所得税费用大于应交所得税" : "The expense is above the tax payable",
+          );
+        }
+      },
+    );
+  });
+});
+
+describe("FA11-SIGN search registration", () => {
+  it("starts the length search in every direction group", () => {
+    const entry = searchEntries.find(({ scope }) => scope === "deferredTax");
+    const reached = new Set(
+      startsOf(entry as (typeof searchEntries)[number]).map(({ inputs }) =>
+        fa11SignGroupOf(inputs as Inputs),
+      ),
+    );
+    for (const group of fa11SignGroups) expect(reached).toContain(fa11SignGroupOf(group.inputs));
   });
 });

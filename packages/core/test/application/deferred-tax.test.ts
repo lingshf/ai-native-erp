@@ -149,7 +149,7 @@ describe("FA-11 claims instruction (AUDIT-05)", () => {
   const instructionOf = (inputs: DeferredTaxInputs) => {
     const result = calculateDeferredTax(inputs);
     if (result.status !== "ok") throw new Error(JSON.stringify(result));
-    return deferredTaxClaimsInstruction(result.deferredEffect);
+    return deferredTaxClaimsInstruction(result);
   };
   const dtlReversalOnly: DeferredTaxInputs = {
     ...fa11.inputs,
@@ -166,20 +166,18 @@ describe("FA-11 claims instruction (AUDIT-05)", () => {
     items: [row("receivable", "0.00", "20000.00"), row("fixedAsset", "20000.00", "0.00")],
   };
 
-  it("explains an expense above or below the tax payable by the two movements", () => {
-    expect(instructionOf(fa11Contrasts.signFlip.inputs)).toContain(
-      "is more than the `currentTax`: explain why",
-    );
-    expect(instructionOf(dtlReversalOnly)).toContain("is less than the `currentTax`: explain why");
+  it("relates an expense above or below the tax payable to the two totals' movements", () => {
+    expect(instructionOf(fa11Contrasts.signFlip.inputs)).toContain("is above the `currentTax`.");
+    expect(instructionOf(dtlReversalOnly)).toContain("is below the `currentTax`.");
     // D1156: the FA-11 sample itself is a benefit.
-    expect(instructionOf(fa11.inputs)).toContain("is less than the `currentTax`: explain why");
+    expect(instructionOf(fa11.inputs)).toContain("is below the `currentTax`.");
   });
 
   it("asks for no difference when the net deferred tax is zero", () => {
     for (const inputs of [fa11Contrasts.noDifferences.inputs, offsetZero]) {
       const text = instructionOf(inputs);
       expect(text).toContain("equals the `currentTax`, and do not explain a difference");
-      expect(text).not.toContain("explain why");
+      expect(text).not.toMatch(/is (above|below) the/u);
     }
   });
 
