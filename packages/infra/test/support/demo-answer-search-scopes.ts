@@ -54,6 +54,9 @@ import {
   leaseLiabilityContextResult,
   type ProductMixInputs,
   provisionContextResult,
+  calculateSalesMix,
+  type SalesMixInput,
+  salesMixContextResult,
 } from "@erp/core/application";
 import {
   investmentCenterClaim,
@@ -95,6 +98,11 @@ const productMixClaims = (inputs: ProductMixInputs) => [
 /** MA-21's claims are decided inside the calculation, so the search keeps the calculated ones. */
 const highLowClaims = (input: HighLowInput) => {
   const calculated = calculateHighLow(input);
+  return "claims" in calculated ? calculated.claims : undefined;
+};
+/** MA-22's claims are decided inside the calculation too (FAMA-53, D1174). */
+const salesMixClaims = (input: SalesMixInput) => {
+  const calculated = calculateSalesMix(input);
   return "claims" in calculated ? calculated.claims : undefined;
 };
 const economicOrderQuantity = (input: EconomicOrderQuantityInput) =>
@@ -161,6 +169,10 @@ export const searchEntries: readonly SearchEntry[] = [
   {
     ...reshaped("highLow", "input", calculateHighLow, highLowContextResult),
     claim: highLowClaims,
+  },
+  {
+    ...reshaped("salesMix", "input", calculateSalesMix, salesMixContextResult),
+    claim: salesMixClaims,
   },
 ];
 

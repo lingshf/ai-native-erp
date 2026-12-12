@@ -300,3 +300,15 @@ export {
 } from "./ma21-high-low.ts";
 export { ma21Contrasts } from "./ma21-high-low-contrasts.ts";
 export { ma21Figures } from "./figures-ma21.ts";
+export type * from "./sales-mix-types.ts";
+export {
+  ma22FieldErrors,
+  ma22Inputs,
+  ma22OneProduct,
+  ma22Products,
+  ma22SalesMix,
+  ma22SevenProducts,
+  withMa22Product,
+} from "./ma22-sales-mix.ts";
+export { ma22Contrasts } from "./ma22-sales-mix-contrasts.ts";
+export { ma22Figures } from "./figures-ma22.ts";
