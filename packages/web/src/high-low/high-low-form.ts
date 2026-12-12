@@ -56,7 +56,7 @@ const whole = (value: string) => (/^\d+$/u.test(value) ? `${BigInt(value)}` : va
  * What ✦ sends: activities and the forecast without leading zeros. The page accepts any number
  * of them, the wire only 20 characters, so a valid page must never send what the server refuses.
  */
-export function wireInput(input: HighLowInput): HighLowInput {
+export function wireInput(input: HighLowInput) {
   return {
     rows: input.rows.map((row) => ({ activity: whole(row.activity), cost: row.cost })),
     forecast: input.forecast === null ? null : whole(input.forecast),
