@@ -31,6 +31,7 @@ import {
   signals,
   stale,
   switchCompany,
+  type,
   usable,
   zeroMix,
 } from "./sales-mix-support.tsx";
@@ -105,6 +106,26 @@ describe("FAMA-53 ✦ async events", () => {
     expect(panel()).toBeNull();
     expectReblocked();
   });
+
+  // TL ruling on #938: stale iff some field's validity or normalised value (cents) changes.
+  it.each([
+    ["147000.00", "0147000.00", "invalid at the same value", zh["sm.stale"]],
+    ["0", "-0.00", "valid at the same value", ""],
+    ["147000.00", "147000", "valid at the same value", ""],
+  ])(
+    "a′: fixed costs %s → %s while pending (%s) gives the notice %j",
+    async (from, to, _, notice) => {
+      const a = held("回答 A");
+      const fetcher = await open("?sample=MA-22", [a.reply]);
+      type(field("fixedCosts"), from);
+      await openAndSend(fetcher);
+      type(field("fixedCosts"), to);
+      await settle(a.release);
+      expect(await screen.findByText("回答 A")).toBeTruthy();
+      expect(stale()).toBe(notice);
+      expect(breakEvenRevenue() === undefined).toBe(notice !== "");
+    },
+  );
 
   it("a′: resending a bad price is refused with an error bar; the old answer hides at once", async () => {
     const refused = holdReply(refusal);

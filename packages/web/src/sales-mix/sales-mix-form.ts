@@ -5,6 +5,7 @@ import {
   type SalesMixFieldCode,
   type SalesMixInput,
   type SalesMixProduct,
+  salesMixFieldIssues,
 } from "@erp/core/contracts/sales-mix";
 
 // FAMA-53 (D1174): MA-22's form as the page holds it and what the page derives from it without
@@ -56,29 +57,39 @@ export function coreInput(form: SalesMixForm): SalesMixInput {
   };
 }
 
-/** "5", "5.0" and "5.00" as one amount in hundredths; else as typed. */
-function hundredths(value: string) {
-  const match = /^(\d+)(?:\.(\d{1,2}))?$/u.exec(value);
+/** A field that fails its rule, whatever its digits: "0147000.00" is not 147000.00 here. */
+const INVALID = "invalid";
+
+/** A valid amount ("5", "5.0", "-0.00") in integer cents; else as typed. */
+function cents(value: string) {
+  const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/u.exec(value);
   if (!match) return value;
-  const [, units = "0", fraction = ""] = match;
-  return `${BigInt(units) * 100n + BigInt(fraction.padEnd(2, "0"))}`;
+  const [, sign, units = "0", fraction = ""] = match;
+  const amount = BigInt(units) * 100n + BigInt(fraction.padEnd(2, "0"));
+  return `${sign ? -amount : amount}`;
 }
 
 /**
- * The business key (S59 rule 11): the company and every input normalised — amounts in
- * hundredths, mix counts as typed (the rule allows only one spelling of each whole number), the
- * target in hundredths or null, products in input order. It never calls the calculation.
+ * The business key (S59 rule 11; TL ruling on #938): the company and, for every field, `invalid`
+ * when it fails its rule, else its normalised value — amounts in integer cents, mix counts as
+ * typed (the rule allows only one spelling of each whole number), a blank target null —
+ * products in input order. So an answer goes stale exactly when some field's validity or
+ * normalised value changes. It reads the field rules, never the calculation.
  */
 export function businessKey(company: string, input: SalesMixInput): string {
-  const product = (row: SalesMixProduct) => [
-    hundredths(row.price),
-    hundredths(row.variableCost),
-    row.mix,
+  const invalid = new Set(salesMixFieldIssues(input).map(({ path }) => path.join(".")));
+  const field = (path: string, value: string, normalise: (value: string) => string) =>
+    invalid.has(path) ? INVALID : normalise(value);
+  const asTyped = (value: string) => value;
+  const product = (row: SalesMixProduct, index: number) => [
+    field(`products.${index}.price`, row.price, cents),
+    field(`products.${index}.variableCost`, row.variableCost, cents),
+    field(`products.${index}.mix`, row.mix, asTyped),
   ];
   return `${company} ${JSON.stringify([
     input.products.map(product),
-    hundredths(input.fixedCosts),
-    input.targetProfit === null ? null : hundredths(input.targetProfit),
+    field("fixedCosts", input.fixedCosts, cents),
+    input.targetProfit === null ? null : field("targetProfit", input.targetProfit, cents),
   ])}`;
 }
 
