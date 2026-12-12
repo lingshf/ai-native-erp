@@ -338,7 +338,7 @@ negative("a no-borrowing answer without the no-borrowing statement fails scene 6
 
 // v0.41.0 scenes 66-70
 negative("an MA-21 answer without the figures fails scene 66", { ERP_FAKE_BADFIGURE: "1" }, "ma21HighLow", /MA-21 answer does not quote/u);
-negative("a tie page whose star keeps its title off fails scene 67", { ERP_FAKE_NOTITLE: "1" }, "ma21Tie", /./u);
+negative("a tie page without the stale hint beside the open answer fails scene 67", { ERP_FAKE_NOSTALE: "1" }, "ma21Tie", /the result-changed hint is absent/u);
 negative("a partial-discount claim fails scene 68", { ERP_FAKE_PARTIALCLAIM: "1" }, "tradeTermsInterpret", /./u);
 negative("focus not returned fails scene 69", { ERP_FAKE_NOFOCUS: "1" }, "tradeOtherRowBlocked", /./u);
 negative("FA-8 result cells off screen fail scene 70 even with a good answer", { ERP_FAKE_CELLSOFF: "1" }, "fa8AnswerLength", /FA-8 result cells not visible and unobstructed/u);
