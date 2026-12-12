@@ -65,6 +65,7 @@ import {
   specialOrderClaim,
 } from "./demo-answer-cases-audit-08.ts";
 import type { SearchEntry } from "./demo-answer-search.ts";
+import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
 
 /** A scope whose context sends `inputs` and the calculation unchanged as its result. */
 const sentAsCalculated = (
@@ -113,7 +114,7 @@ export const searchEntries: readonly SearchEntry[] = [
   sentAsCalculated("profitAppropriation", calculateProfitAppropriation),
   sentAsCalculated("investmentCenter", calculateInvestmentCenter, investmentCenterClaim),
   sentAsCalculated("transferPricing", calculateTransferPricing),
-  sentAsCalculated("deferredTax", calculateDeferredTax),
+  sentAsCalculated("deferredTax", calculateDeferredTax, fa11SignGroupOf),
   sentAsCalculated("jobCosting", calculateJobCosting),
   sentAsCalculated("flexibleBudget", calculateFlexibleBudget, flexibleBudgetClaims),
   sentAsCalculated("capitalBudget", calculateCapitalBudget),
@@ -177,7 +178,6 @@ export const splitSearchScopes = {
     "flexibleBudget",
     "debtInvestment",
     "earningsPerShare",
-    "deferredTax",
     "investmentCenter",
     "profitAppropriation",
     "highLow",

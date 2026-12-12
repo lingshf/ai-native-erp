@@ -47,7 +47,6 @@ describe("demoDeferredTax", () => {
     }
     expect(zh.text).toMatch(/^演示解读/u);
     expect(zh.text).toContain("所得税费用小于应交所得税");
-    expect(zh.text).toContain("递延所得税资产增加或负债转回使费用小于应交");
     expect(zh.text).toContain("按税率计算的理论值 252500.00 元等于所得税费用");
     expect(en.text).toContain("The expense is below the tax payable");
     expect(en.text).toContain("equals the theoretical 252500.00");
@@ -69,14 +68,13 @@ describe("demoDeferredTax", () => {
     });
     const { zh } = answer(equalMovements);
     expect(zh.text).toContain(ZERO_ZH);
-    expect(zh.text).toContain("本期变动相等（都是 25.00 元），相互抵消");
+    expect(zh.text).toContain("本期都增加 25.00 元，相互抵消");
     expect(zh.text).not.toContain("没有暂时性差异变动");
   });
 
   it("explains an expense above the tax payable (case 2)", () => {
     const { zh, en } = answer(fa11Contrasts.signFlip.inputs);
     expect(zh.text).toContain("所得税费用大于应交所得税");
-    expect(zh.text).toContain("递延所得税负债增加或资产转回使费用大于应交");
     expect(en.text).toContain("The expense is above the tax payable");
   });
 
@@ -124,11 +122,11 @@ describe("demoDeferredTax, benefit without a cause (AUDIT-05)", () => {
     ],
   };
 
-  it("says the same neutral cause when only a liability reverses", () => {
+  it("says only the two directions when only a liability reverses", () => {
     expect(calculateDeferredTax(dtlReversalOnly)).toMatchObject({ deferredEffect: "benefit" });
     const { zh, en } = answer(dtlReversalOnly);
-    expect(zh.text).toContain("递延所得税资产增加或负债转回使费用小于应交");
-    expect(en.text).toContain("a growing asset or a reversing liability reduces the expense");
+    expect(zh.text).toContain("负债本期减少 5000.00 元，两项变动的净影响即上文的递延所得税");
+    expect(en.text).toContain("the liability fell by 5000.00; their net effect");
     expect(zh.text).not.toContain("可抵扣差异增加多于");
     expect(en.text).not.toContain("deductible differences grew");
   });
@@ -137,9 +135,9 @@ describe("demoDeferredTax, benefit without a cause (AUDIT-05)", () => {
 // AUDIT-10 (D1159, FA11-3): a zero net deferred tax, told apart by the two totals' movements.
 describe("demoDeferredTax, zero net deferred tax (AUDIT-10)", () => {
   const offsetZh =
-    "递延所得税资产与负债本期变动相等（都是 5000.00 元），相互抵消，递延所得税净额为零，所得税费用等于当期所得税；两者仍分别确认。";
+    "递延所得税资产与负债本期都增加 5000.00 元，相互抵消，递延所得税净额为零，所得税费用等于当期所得税；两者仍分别确认。";
   const offsetEn =
-    "The deferred tax asset and liability moved by the same amount (5000.00 each), so they offset, the net deferred tax is zero and the income tax expense equals the current tax; each is still recognised.";
+    "The deferred tax asset and liability both rose by 5000.00, so they offset, the net deferred tax is zero and the income tax expense equals the current tax; each is still recognised.";
 
   it("speaks only of the totals when items on one side offset", () => {
     const result = calculateDeferredTax(sameSideOffset);
@@ -154,7 +152,7 @@ describe("demoDeferredTax, zero net deferred tax (AUDIT-10)", () => {
     expect(TOTALS_EQUAL_EN).not.toContain("moved");
   });
 
-  it("quotes the equal movement that offsets: 5000.00 each", () => {
+  it("says both totals rose by the 5000.00 that offsets", () => {
     const { zh, en } = answer(offsetZero);
     expect(zh.text).toContain(offsetZh);
     expect(en.text).toContain(offsetEn);

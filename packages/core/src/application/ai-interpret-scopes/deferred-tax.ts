@@ -1,10 +1,11 @@
 import {
   calculateDeferredTax,
-  type DeferredTaxEffect,
+  type DeferredTaxFigures,
   type DeferredTaxInputs,
   type DeferredTaxResult,
 } from "@erp/core/contracts/deferred-tax";
 import { deferredTaxInputSchema } from "@erp/core/contracts/deferred-tax-schema";
+import { type DeferredTaxSideMovement, deferredTaxMovements } from "../deferred-tax-movements.ts";
 import type { AiInterpretContext, AiInterpretRequest } from "./index.ts";
 
 /**
@@ -80,19 +81,47 @@ export const deferredTaxInstructions = [
   "zero. Draw no conclusion the figures do not show. Amounts are decimal strings.",
 ].join(" ");
 
+type DeferredTaxClaimFigures = Pick<
+  DeferredTaxFigures,
+  "deferredEffect" | "deferredTaxAsset" | "deferredTaxLiability"
+>;
+
+const totalPhrases = { rose: "rose by #", fell: "fell by #", unchanged: "was unchanged" } as const;
+const totalPhrase = ({ direction, amount }: DeferredTaxSideMovement) =>
+  totalPhrases[direction].replace("#", amount);
+
+/** Which way each total moved, in the demo answer's order (FA11-SIGN, D1172). */
+function directionsClaim({ deferredEffect, ...figures }: DeferredTaxClaimFigures) {
+  const { asset, liability } = deferredTaxMovements(figures);
+  const assetTotal = `\`deferredTaxAsset\` total ${totalPhrase(asset)}`;
+  const liabilityTotal = `\`deferredTaxLiability\` total ${totalPhrase(liability)}`;
+  const [first, second] =
+    deferredEffect === "benefit" ? [assetTotal, liabilityTotal] : [liabilityTotal, assetTotal];
+  return `The ${first} and the ${second}; say each direction in words with the unsigned amount, do not compare the signed movements, and do not say that no item moved.`;
+}
+
+/** A zero net deferred tax: both totals rose or fell by the same amount, said only when they changed. */
+function zeroClaim(figures: DeferredTaxClaimFigures) {
+  const said =
+    "The net deferred tax is zero: say the `incomeTaxExpense` equals the `currentTax`, and do not explain a difference between them.";
+  const { asset } = deferredTaxMovements(figures);
+  return asset.direction === "unchanged" ? said : `${said} Both totals ${totalPhrase(asset)}.`;
+}
+
 /**
- * AUDIT-05 (D1152, FA11-1): how the expense relates to the tax payable, from the result's own
- * `deferredEffect`. A difference is explained only when there is one: `expense` → the expense is
- * more than the tax payable, `benefit` → less, `zero` → equal, with no difference to explain.
+ * AUDIT-05 (D1152, FA11-1), FA11-SIGN (D1172): how the expense relates to the tax payable, from
+ * the result's own `deferredEffect`, and which way each total moved, never a comparison of the two
+ * signed movements. `expense` → the expense is above the tax payable, `benefit` → below, `zero` →
+ * equal, with no difference to explain.
  */
-export function deferredTaxClaimsInstruction(deferredEffect: DeferredTaxEffect): string {
-  const movements = "by the movements of `deferredTaxAsset` and `deferredTaxLiability`";
-  const claims = {
-    expense: `The \`incomeTaxExpense\` is more than the \`currentTax\`: explain why ${movements}.`,
-    benefit: `The \`incomeTaxExpense\` is less than the \`currentTax\`: explain why ${movements}.`,
-    zero: "The net deferred tax is zero: say the `incomeTaxExpense` equals the `currentTax`, and do not explain a difference between them.",
-  };
-  return `Claims allowed for this result: ${claims[deferredEffect]}`;
+export function deferredTaxClaimsInstruction(figures: DeferredTaxClaimFigures): string {
+  const relation = { expense: "above", benefit: "below" } as const;
+  const { deferredEffect } = figures;
+  const claim =
+    deferredEffect === "zero"
+      ? zeroClaim(figures)
+      : `The \`incomeTaxExpense\` is ${relation[deferredEffect]} the \`currentTax\`. ${directionsClaim(figures)}`;
+  return `Claims allowed for this result: ${claim}`;
 }
 
 /** FAMA-28 (D1025): the registry entry; 1–5 rows held by the schema; repeats and tax loss refused. */
@@ -104,6 +133,6 @@ export const deferredTaxScope = {
   refusal: deferredTaxRefusal,
   claims: (context: AiInterpretContext) =>
     context.scope === "deferredTax" && context.result.status === "ok"
-      ? deferredTaxClaimsInstruction(context.result.deferredEffect)
+      ? deferredTaxClaimsInstruction(context.result)
       : "",
 };

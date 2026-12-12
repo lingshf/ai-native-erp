@@ -1,4 +1,8 @@
-import type { DeferredTaxContext } from "@erp/core/application";
+import {
+  type DeferredTaxContext,
+  type DeferredTaxSideMovement,
+  deferredTaxMovements,
+} from "@erp/core/application";
 import type { DemoLanguage } from "./demo-ai-scripts.ts";
 
 type Script = Record<DemoLanguage, { text: string; principles: string }>;
@@ -12,39 +16,52 @@ function figuresSentence(language: DemoLanguage, figures: Figures) {
     : `Taxable income ${taxableIncome}, current tax payable ${currentTax}; deferred tax ${deferredTax}, so income tax expense ${incomeTaxExpense} and net profit ${netProfit}. `;
 }
 
+const directionPhrases = {
+  zh: { rose: "增加 # 元", fell: "减少 # 元", unchanged: "合计不变" },
+  en: { rose: "rose by #", fell: "fell by #", unchanged: "total was unchanged" },
+} as const;
+
+/** One total's direction in words with its unsigned amount (FA11-SIGN, D1172). */
+const directionPhrase = (language: DemoLanguage, { direction, amount }: DeferredTaxSideMovement) =>
+  directionPhrases[language][direction].replace("#", amount);
+
 /**
- * A zero net deferred tax, from the two totals' movements, which are equal (AUDIT-10, D1159,
- * FA11-3): both 0.00, or the same amount that offsets. Each movement is a total, and items on one
- * side can offset, so neither sentence says that no item moved (D1025).
+ * A zero net deferred tax: the two totals' movements are equal (AUDIT-10, D1159, FA11-3), so both
+ * are unchanged or both rose or fell by the same amount, which offsets. Each movement is a total,
+ * and items on one side can offset, so neither sentence says that no item moved (D1025).
  */
 function zeroEffectSentence(language: DemoLanguage, figures: Figures) {
-  const asset = figures.deferredTaxAsset.movement;
+  const { asset } = deferredTaxMovements(figures);
   const zh = language === "zh";
-  if (asset === "0.00" && figures.deferredTaxLiability.movement === "0.00")
+  if (asset.direction === "unchanged")
     return zh
       ? "递延所得税资产和负债的期初、期末合计分别相等，递延所得税为零，所得税费用等于当期所得税。"
       : "The deferred tax asset and liability totals are each the same at the start and the end of the period, so the deferred tax is zero and the income tax expense equals the current tax. ";
+  const both = directionPhrase(language, asset);
   return zh
-    ? `递延所得税资产与负债本期变动相等（都是 ${asset} 元），相互抵消，递延所得税净额为零，所得税费用等于当期所得税；两者仍分别确认。`
-    : `The deferred tax asset and liability moved by the same amount (${asset} each), so they offset, the net deferred tax is zero and the income tax expense equals the current tax; each is still recognised. `;
+    ? `递延所得税资产与负债本期都${both}，相互抵消，递延所得税净额为零，所得税费用等于当期所得税；两者仍分别确认。`
+    : `The deferred tax asset and liability both ${both}, so they offset, the net deferred tax is zero and the income tax expense equals the current tax; each is still recognised. `;
 }
 
 /**
- * Why the expense differs from the tax payable. The benefit branch names no cause beyond the two
- * movements: a liability that reverses can alone give a benefit (AUDIT-05, D1152, FA11-2).
+ * Why the expense differs from the tax payable: which way each total moved, never a comparison of
+ * the two signed movements, and their net effect, which is the deferred tax quoted before
+ * (FA11-SIGN, D1172). Both can raise the expense, so neither branch says they offset; the benefit
+ * branch names no cause beyond the two movements (AUDIT-05, D1152, FA11-2).
  */
 function effectSentence(language: DemoLanguage, figures: Figures) {
-  const asset = figures.deferredTaxAsset.movement;
-  const liability = figures.deferredTaxLiability.movement;
-  const zh = language === "zh";
   if (figures.deferredEffect === "zero") return zeroEffectSentence(language, figures);
+  const movements = deferredTaxMovements(figures);
+  const asset = directionPhrase(language, movements.asset);
+  const liability = directionPhrase(language, movements.liability);
+  const zh = language === "zh";
   if (figures.deferredEffect === "benefit")
     return zh
-      ? `所得税费用小于应交所得税：递延所得税资产本期变动 ${asset} 元，大于递延所得税负债本期变动 ${liability} 元，递延所得税资产增加或负债转回使费用小于应交。`
-      : `The expense is below the tax payable: the deferred tax asset moved by ${asset}, more than the liability's ${liability}; a growing asset or a reversing liability reduces the expense. `;
+      ? `所得税费用小于应交所得税：递延所得税资产本期${asset}，递延所得税负债本期${liability}，两项变动的净影响即上文的递延所得税。`
+      : `The expense is below the tax payable: the deferred tax asset ${asset} and the liability ${liability}; their net effect is the deferred tax benefit above. `;
   return zh
-    ? `所得税费用大于应交所得税：递延所得税负债本期变动 ${liability} 元，大于递延所得税资产本期变动 ${asset} 元，递延所得税负债增加或资产转回使费用大于应交。`
-    : `The expense is above the tax payable: the deferred tax liability moved by ${liability}, more than the asset's ${asset}; a growing liability or a reversing asset adds to the expense. `;
+    ? `所得税费用大于应交所得税：递延所得税负债本期${liability}，递延所得税资产本期${asset}，两项变动的净影响即上文的递延所得税。`
+    : `The expense is above the tax payable: the deferred tax liability ${liability} and the asset ${asset}; their net effect is the deferred tax expense above. `;
 }
 
 /** The rate check: equal to the expense, or the rounding difference and why. */
