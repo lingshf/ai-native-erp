@@ -2085,6 +2085,11 @@ async function ma21Tie({ page, combo, tag }) {
     const reason = await star.getAttribute("title");
     must(reason === L.fixFields[combo.lang], `${tag} MA-21 ✦ title is ${reason}, expected ${L.fixFields[combo.lang]}`);
   };
+  // The tie note sits below the form, so the page header badge and the note do not fit the 900 px viewport together: like the catalogue, this scene (its own browser context) sizes the viewport to the note.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const noteBox = await tie.boundingBox();
+  must(noteBox !== null, `${tag} MA-21 tie note has no box`);
+  await page.setViewportSize({ width: WIDTH, height: Math.max(HEIGHT, Math.ceil(noteBox.y + noteBox.height) + 60) });
   await page.evaluate(() => window.scrollTo(0, 0));
   await check();
   log.push({ step: `${tag} MA-21 tie`, note: await tie.innerText() });

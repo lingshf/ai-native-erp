@@ -134,3 +134,9 @@ v0.34.0 首次干跑（窗口 SHA c7e0dfd）在场景 21 失败：订单行表�
 原因（脚本缺陷，非产品缺陷）：并列页没有解读面板，“演示 AI”徽标只在页头；场景 67 为让并列说明可见先 `revealTop`，页头滚出视口，`shoot` 的徽标护栏报 `demo-AI badge not inside the viewport`。
 
 修正：场景 67 在第一次检查前滚回页顶（检查回调之外，回调在截图后还会再跑，不能移动视口），截图不再保留滚动位置；并列说明与徽标须同屏，由原断言保证。预演需在合并后的工具树上重跑。
+
+**预演 2**（端口 5979，应用树 `2c00d53d2d3d528a68aac2d7ed21fa996d796c4f`，工具树 `d55bf679408a79b19ff644e6429739f07559f885`，取包 exit 0、`git status --porcelain` 为空，`gate-snapshot -Once` exit 0）：capture 在场景 55b（中文）截图超时（`TimeoutError`），`window-commands` exit 1。运行期间系统时钟从 00:40 跳到 14:05（日志起止相差约 13 小时），内置快照循环因此 exit 9（到 `-MaxMinutes`）；判为环境事件，不是脚本缺陷，场景 55b 不是本版新增场景，未改动。SHA-256：capture `7b5050de784e596da606cb379aedf7c0488e380942a58d98ff4013113de619d6`（预演 3 相同），run `637c47856241c42a7f313dd62521cf9da471696f8d28e841820e594b40846522`，window-commands `09a47b5ac95e40dccd63c07634930bcbf7b765ce7ded11f50e73b30f489a8b07`。清场三证据齐：收据 10 行，sha256 `0f379ecd68ae61fe2da21da295786a0908603eb0be38d1efea9df9772d0c9adb`，账套 exists=False，端口 5979 listening=False。
+
+**预演 3**（端口 5979，同上两树，`gate-snapshot -Once` exit 0）：场景 67（中文）失败：`MA-21 tie note is not inside the viewport`，并列说明位于页顶向下约 1278 px，900 px 视口放不下页头徽标与说明。脚本缺陷，非产品缺陷。清场三证据齐：收据 10 行，sha256 `8adbffedf9ff76f053a32376e6e441fe49ae975ab6663c7dec8912f71a670802`，账套 exists=False，端口 5979 listening=False。
+
+修正：场景 67 与目录场景同做法（各场景独立浏览器上下文），把视口高度设为并列说明底边加 60 px，再回到页顶检查与截图。capture 自测 59/59。预演需在合并后的工具树上再跑。
