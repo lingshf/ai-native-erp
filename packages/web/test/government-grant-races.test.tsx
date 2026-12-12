@@ -105,18 +105,26 @@ describe("FAMA-52 ✦ async events", () => {
     expectReblocked();
   });
 
-  it("a′: resending a bad cost is refused with an error bar; the old answer hides at once", async () => {
-    const refused = holdReply(refusal);
-    const fetcher = await invalidWhilePending(() => type(field("cost"), "1.234"), [refused.reply]);
-    await send(fetcher);
-    expect(answer("回答 A")).toBeNull();
-    expect(stale()).toBe("");
-    await settle(refused.release);
-    expect((await panelAlert()).textContent).toBeTruthy();
-    expect(answer("回答 A")).toBeNull();
-    const resent = sentBodies(fetcher).at(-1)?.scope as { input: { cost: string } };
-    expect(resent.input.cost).toBe("1.234");
-  });
+  // "10.00" and "01200000.00" read as the answered value but are refused: still stale (QA #940).
+  it.each([
+    ["cost", "1.234"],
+    ["life", "10.00"],
+    ["cost", "01200000.00"],
+  ] as const)(
+    "a′: resending %s %s is refused with an error bar; the old answer hides at once",
+    async (name, text) => {
+      const refused = holdReply(refusal);
+      const fetcher = await invalidWhilePending(() => type(field(name), text), [refused.reply]);
+      await send(fetcher);
+      expect(answer("回答 A")).toBeNull();
+      expect(stale()).toBe("");
+      await settle(refused.release);
+      expect((await panelAlert()).textContent).toBeTruthy();
+      expect(answer("回答 A")).toBeNull();
+      const resent = sentBodies(fetcher).at(-1)?.scope as { input: Record<string, string> };
+      expect(resent.input[name]).toBe(text);
+    },
+  );
 
   it("b: a cancelled answer arriving late is ignored; the resend's answer is taken", async () => {
     const a = held("回答 A");

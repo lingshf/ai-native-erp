@@ -73,11 +73,30 @@ describe("FA-26 government grants", () => {
   });
 
   it("10: the widest input fills 50 rows and only year 26's gross net is negative", () => {
-    const grossNets = column(contrasts.widest.inputs, "grossNet");
+    const { inputs } = contrasts.widest;
+    const grossNets = column(inputs, "grossNet");
     expect(grossNets).toHaveLength(50);
     expect(grossNets.flatMap((net, at) => (net.startsWith("-") ? [[at + 1, net]] : []))).toEqual([
       [26, "-0.01"],
     ]);
+    const { grossDepreciation, release, grossNet, netDepreciation } =
+      figuresOf(inputs).schedule[25];
+    expect([grossDepreciation, release, grossNet, netDepreciation]).toEqual([
+      "19999999.99",
+      "20000000.00",
+      "-0.01",
+      "0.00",
+    ]);
+    // PO's rule-18 decision (#941): roundingOnly from year 13 for 4 years, and a rounding
+    // negative in year 26 only.
+    expect(expectationOf(inputs).claims).toMatchObject({
+      effect: "roundingOnly",
+      firstDifferentYear: 13,
+      differentYears: 4,
+      grossNegative: "rounding",
+      firstNegativeYear: 26,
+      negativeYears: 1,
+    });
   });
 });
 
