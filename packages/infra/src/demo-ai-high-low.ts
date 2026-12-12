@@ -38,7 +38,7 @@ const words: Record<DemoLanguage, Words> = {
 // The task book's last step of the answer: the method's limitation, in the principles.
 const principles = {
   zh: "会计原理：高低点法只取业务量最高与最低的两期，b = (y高 − y低) / (x高 − x低)，a = y高 − b·x高；预测成本 y0 = a + b·x0，用未舍入的 a、b 计算，只舍入一次。方法局限：只用两期数据，受异常期影响大。本页只计算，不记账。",
-  en: "Accounting principles: the high-low method takes only the periods of highest and lowest activity; b = (y high − y low) / (x high − x low), a = y high − b × x high; the forecast y0 = a + b × x0 uses the unrounded a and b and is rounded once. Limitation: only two periods are used, so an unusual period distorts the line. Nothing is posted.",
+  en: "Accounting principles: the high-low method uses only the highest- and lowest-activity periods; b = (y high − y low) / (x high − x low), a = y high − b × x high; the forecast y0 = a + b × x0 uses the unrounded a and b and is rounded once. Limitation: only two periods are used, so one unusual period skews the line. Nothing is posted.",
 };
 
 /** The figures and claims in the task book's order: the points, b, a, then the forecast if any. */

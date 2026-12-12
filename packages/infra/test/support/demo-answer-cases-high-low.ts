@@ -8,7 +8,8 @@ import { ma21Contrasts, ma21HighLow } from "@erp/core/textbook";
 import type { AnswerCase } from "./demo-answer-cases-calculators.ts";
 
 // FAMA-51 (D1166, D990): the `highLow` scope's cases for the demo answer length guard: the sample,
-// the widest input (case 13) and the widest results of each sign (cases 14 and 15).
+// every contrast, the widest twelve periods, and the widest results of each sign (cases 14 and 15)
+// with three forecasts each.
 
 /**
  * Claims never allowed, in answers alike (D1166 ③): the high-low method using all the data, a
@@ -36,18 +37,35 @@ export const highLowContext = (input: HighLowInput, language: "zh" | "en" = "zh"
     result: highLowResult(input),
   }) satisfies AiInterpretContext;
 
+/**
+ * The longest sentence combination: 12 periods of the widest figures, the highest cost not at a
+ * point (extremes `different`), b negative and the forecast outside the range.
+ */
+const twelveWidest: HighLowInput = {
+  rows: Array.from({ length: 12 }, (_, index) => ({
+    activity: `${999_999_988 + index}`,
+    cost: index === 0 ? "999999999.99" : `${999_999_900 + index}.99`,
+  })),
+  forecast: "0",
+};
+
+/** Cases 14 and 15's points (activities one apart: the widest b, a and y0) with x0 at `forecast`. */
+const widestResult = (inputs: HighLowInput, forecast: string): HighLowInput => ({
+  ...inputs,
+  forecast,
+});
+
 export const highLowAnswerCases: readonly AnswerCase[] = [
   { name: "MA-21", context: highLowContext(ma21HighLow.inputs) },
-  {
-    name: "MA-21 widest input (case 13)",
-    context: highLowContext(ma21Contrasts.widestInput.inputs),
-  },
-  {
-    name: "MA-21 widest negative (case 14)",
-    context: highLowContext(ma21Contrasts.widestNegative.inputs),
-  },
-  {
-    name: "MA-21 widest positive (case 15)",
-    context: highLowContext(ma21Contrasts.widestPositive.inputs),
-  },
+  ...Object.entries(ma21Contrasts).map(([name, { inputs }]) => ({
+    name: `MA-21 ${name}`,
+    context: highLowContext(inputs),
+  })),
+  { name: "MA-21 12 widest periods", context: highLowContext(twelveWidest) },
+  ...(["widestNegative", "widestPositive"] as const).flatMap((name) =>
+    ["999999998", "999999999", "0"].map((forecast) => ({
+      name: `MA-21 ${name}, x0 ${forecast}`,
+      context: highLowContext(widestResult(ma21Contrasts[name].inputs, forecast)),
+    })),
+  ),
 ];
