@@ -2,11 +2,7 @@
 // the sums of the products', break-even pays the fixed costs exactly (Σ m·Q·cm = F, with F built
 // as a whole number k of mix-unit contributions so Q is shown exactly), the revenues are F × S / W
 // rounded once, and the target is the break-even of F + T.
-import {
-  calculateSalesMix,
-  type SalesMixFigures,
-  type SalesMixInput,
-} from "@erp/core/application";
+import { calculateSalesMix, type SalesMixFigures, type SalesMixInput } from "@erp/core/application";
 import { describe, expect, it } from "vitest";
 import { seededGenerator, twoPlaces } from "../support/seeded-generator.ts";
 

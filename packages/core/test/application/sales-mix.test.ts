@@ -83,7 +83,9 @@ describe("MA-22 field rules", () => {
       "targetProfit out_of_range",
     ]);
     expect(codesOf({ ...ma22Inputs, targetProfit: " " })).toEqual(["targetProfit invalid"]);
-    expect(codesOf({ ...ma22Inputs, targetProfit: "-1.00" })).toEqual(["targetProfit out_of_range"]);
+    expect(codesOf({ ...ma22Inputs, targetProfit: "-1.00" })).toEqual([
+      "targetProfit out_of_range",
+    ]);
   });
 
   it("the wire schema takes exactly the three inputs and carries the codes", () => {

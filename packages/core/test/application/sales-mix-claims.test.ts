@@ -28,7 +28,13 @@ function* everyFact() {
       for (const fixedCosts of [0n, 1n])
         for (const targetProfit of [null, 0n, 1n]) {
           const margins = [first, second];
-          yield { margins, compositeMargin: first + second, compositePrice: 2n, fixedCosts, targetProfit };
+          yield {
+            margins,
+            compositeMargin: first + second,
+            compositePrice: 2n,
+            fixedCosts,
+            targetProfit,
+          };
         }
 }
 
