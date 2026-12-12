@@ -1206,6 +1206,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1174 | 表 | FAMA-53 设计：新增 MA-22 多产品本量利计算器 `/management/sales-mix`（导航 MA … | [design/tasks/FAMA-53-sales-mix-cvp.md:202](tasks/FAMA-53-sales-mix-cvp.md) |
 | D1175 | 提及 | | [design/tasks/S64.md](tasks/S64.md) |
 | D1176 | 表 | D1170 的补充：AUDIT-13 单文件 15 s 预算不变 | [design/tasks/AUDIT-13-d990-claim-preserving-search.md:113](tasks/AUDIT-13-d990-claim-preserving-search.md) |
-| D1177 | 表 | FG-26 设计：<br>① 分 FG26-A（银行账户 + 规范 CSV v1 导入，迁移 037 一次建全部表）、B… | [design/tasks/FG26-bank-statement-reconciliation.md:340](tasks/FG26-bank-statement-reconciliation.md) |
-| D1178 | 表 | S65 迁移线范围：FG26-A → B → C 串行占一条开发线，迁移 037 只在 A | [design/tasks/FG26-bank-statement-reconciliation.md:341](tasks/FG26-bank-statement-reconciliation.md) |
+| D1177 | 表 | FG-26 设计：<br>① 分 FG26-A（银行账户 + 规范 CSV v1 导入，迁移 037 一次建全部表）、B… | [design/tasks/FG26-bank-statement-reconciliation.md:345](tasks/FG26-bank-statement-reconciliation.md) |
+| D1178 | 表 | S65 迁移线范围：FG26-A → B → C 串行占一条开发线，迁移 037 只在 A | [design/tasks/FG26-bank-statement-reconciliation.md:346](tasks/FG26-bank-statement-reconciliation.md) |
 | D1179 | 表 | D1176 的细化：单文件耗时只在**有效样本**上判定 | [design/tasks/AUDIT-13-d990-claim-preserving-search.md:114](tasks/AUDIT-13-d990-claim-preserving-search.md) |
