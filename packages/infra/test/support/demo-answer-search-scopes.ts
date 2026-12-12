@@ -164,24 +164,39 @@ export const searchEntries: readonly SearchEntry[] = [
 ];
 
 /**
- * D1170: the scopes `demo-ai-answer-search-slowest.test.ts` searches, about half of the search's
- * CI time between them, so each of the two search files stays under 15 s on CI Linux.
- * `demo-ai-answer-search.test.ts` searches every other registered scope.
+ * D1170, D1176: the scopes each split-off search file searches, chosen by their search time so
+ * each of the three search files takes about 10 s on CI Linux, well under its 15 s budget.
+ * `demo-ai-answer-search.test.ts` searches every registered scope not listed here.
  */
-export const slowestSearchScopes: readonly string[] = [
-  "activityCosting",
-  "productMix",
-  "processCosting",
-  "expectedCreditLoss",
-  "flexibleBudget",
-  "fvociDebt",
-  "debtInvestment",
-  "earningsPerShare",
-  "deferredTax",
-  "investmentCenter",
-  "profitAppropriation",
-];
-export const isSlowestSearchScope = ({ scope }: SearchEntry) => slowestSearchScopes.includes(scope);
+export const splitSearchScopes = {
+  /** `demo-ai-answer-search-slowest.test.ts`, with MA-7's shared extremes. */
+  slowest: ["activityCosting", "productMix", "processCosting", "expectedCreditLoss"],
+  /** `demo-ai-answer-search-slower.test.ts`. */
+  slower: [
+    "fvociDebt",
+    "flexibleBudget",
+    "debtInvestment",
+    "earningsPerShare",
+    "deferredTax",
+    "investmentCenter",
+    "profitAppropriation",
+    "highLow",
+    "fairValueInvestment",
+  ],
+} as const satisfies Record<string, readonly string[]>;
+export type SearchFile = keyof typeof splitSearchScopes | "main";
+
+/** The search file that searches `entry`'s scope. */
+export function searchFileOf({ scope }: SearchEntry): SearchFile {
+  const split = Object.entries(splitSearchScopes).find(([, scopes]) =>
+    (scopes as readonly string[]).includes(scope),
+  );
+  return (split?.[0] as SearchFile | undefined) ?? "main";
+}
+
+/** The registered entries `file` searches. */
+export const entriesSearchedIn = (file: SearchFile) =>
+  searchEntries.filter((entry) => searchFileOf(entry) === file);
 
 /** Scopes recomputed from their inputs that the search does not register, each with its reason. */
 export const searchExceptions: Readonly<Record<string, string>> = {};

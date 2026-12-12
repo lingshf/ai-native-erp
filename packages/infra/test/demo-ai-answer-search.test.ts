@@ -1,5 +1,6 @@
 // AUDIT-13 (D1165, D1170): the D990 length guard's claim-preserving random search over every
-// registered scope except `slowestSearchScopes` (searched in demo-ai-answer-search-slowest.test.ts),
+// registered scope not in `splitSearchScopes` (searched in demo-ai-answer-search-slowest.test.ts
+// and demo-ai-answer-search-slower.test.ts),
 // its coverage of the length guard's case table and the search's own rules.
 import type { AiInterpretContext } from "@erp/core/application";
 import { describe, expect, it } from "vitest";
@@ -10,10 +11,10 @@ import {
   searchCases,
 } from "./support/demo-answer-search.ts";
 import {
-  isSlowestSearchScope,
+  entriesSearchedIn,
   searchEntries,
   searchExceptions,
-  slowestSearchScopes,
+  splitSearchScopes,
 } from "./support/demo-answer-search-scopes.ts";
 import { demoAnswerCases as cases } from "./support/demo-answer-cases.ts";
 import { describeSearchedScopes, inputsKey, startsOf } from "./support/demo-answer-search-suite.ts";
@@ -32,13 +33,15 @@ describe("the search's scope registry", () => {
       expect(startsOf(entry, cases).length, entry.scope).toBeGreaterThan(0);
   });
 
-  it("splits the registered scopes between the two search files", () => {
+  it("splits the registered scopes between the search files, each scope in one file", () => {
     const registered = searchEntries.map(({ scope }) => scope);
-    for (const scope of slowestSearchScopes) expect(registered).toContain(scope);
+    const split = Object.values(splitSearchScopes).flat();
+    for (const scope of split) expect(registered).toContain(scope);
+    expect(new Set(split).size).toBe(split.length);
   });
 });
 
-describeSearchedScopes(searchEntries.filter((entry) => !isSlowestSearchScope(entry)));
+describeSearchedScopes(entriesSearchedIn("main"));
 
 /** A one-amount scope, with an optional label, whose state, schema and answers each test chooses. */
 type Toy = { readonly amount: string; readonly label?: string };
