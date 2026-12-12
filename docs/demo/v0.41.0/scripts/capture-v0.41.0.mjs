@@ -837,8 +837,7 @@ async function shoot(page, combo, name, opts = {}) {
     },
     check: async (when) => {
       await noLoading(when);
-      const badgeNow = await badgeInViewport(page, combo);
-      must(badgeNow, `${name}: demo-AI badge not inside the viewport ${when}`);
+      must(await badgeInViewport(page, combo), `${name}: demo-AI badge not inside the viewport ${when}`);
       await opts.check?.();
     },
     capture: () => page.screenshot({ path: join(out, `${name}.png`), fullPage: false }),
@@ -2068,31 +2067,40 @@ async function ma21HighLow(args) {
   await shoot(page, combo, `66b-ma21-high-low-stale-${tag}`, { keepScroll: true, check: stale });
 }
 
-// Scene 67 (MA-21 tie): period 1's activity 7,000 equals period 4's, so two periods share the highest activity. The page names them, shows no result tables and blocks the ✦ with "先修正输入".
+// Scene 67 (MA-21 tie): the sample's ✦ is opened and answered first (the demo-AI badge is in its panel), then period 1's activity is set to 7,000, equal to period 4's. The page names the two tied periods, shows no result tables and marks the open answer stale; the panel stays open (FAMA-42: a tie blocks only a closed ✦).
 async function ma21Tie({ page, combo, tag }) {
   await generate(page, combo);
   await openSample(page, combo, "MA-21");
+  await page.getByRole("button", { name: new RegExp(L.explainMa21[combo.lang], "u") }).click();
+  await sendInterpretation(page, combo);
   await page.locator("#hl-rows-0-activity").fill("7000");
   const tie = page.locator(".hl-tie");
   await tie.waitFor();
-  const star = page.getByRole("button", { name: L.explainMa21[combo.lang], exact: true });
+  const hint = page.getByText(L.staleInput[combo.lang], { exact: true });
+  await hint.waitFor();
+  const answer = page.locator(".ai-interpret article.ai-result .ai-interpret-answer");
+  const star = page.getByRole("button", { name: new RegExp(L.explainMa21[combo.lang], "u") });
   const check = async () => {
     await mustBeOnScreen(page, tie, `${tag} MA-21 tie note`);
     const note = await tie.innerText();
     must(combo.lang === "zh" ? /第 1、4 期业务量并列最高。/u.test(note) : /Periods 1, 4 share the highest activity\./u.test(note), `${tag} MA-21 tie note does not name periods 1 and 4: ${note}`);
     must((await page.locator("table.hl-table").count()) === 0, `${tag} MA-21 still shows result tables while tied`);
-    await mustBlocked(star, true, `${tag} MA-21 ✦ while tied`);
-    const reason = await star.getAttribute("title");
-    must(reason === L.fixFields[combo.lang], `${tag} MA-21 ✦ title is ${reason}, expected ${L.fixFields[combo.lang]}`);
+    await mustBeOnScreen(page, star, `${tag} MA-21 ✦`);
+    await mustBeOnScreen(page, hint, `${tag} MA-21 stale hint`);
+    await mustBeOnScreen(page, answer, `${tag} MA-21 old answer`);
   };
-  // The tie note sits below the form, so the page header badge and the note do not fit the 900 px viewport together: like the catalogue, this scene (its own browser context) sizes the viewport to the note.
+  // The tie note sits below the form: like the catalogue, this scene (its own browser context) sizes the viewport to the note and the answer panel.
   await page.evaluate(() => window.scrollTo(0, 0));
-  const noteBox = await tie.boundingBox();
-  must(noteBox !== null, `${tag} MA-21 tie note has no box`);
-  await page.setViewportSize({ width: WIDTH, height: Math.max(HEIGHT, Math.ceil(noteBox.y + noteBox.height) + 60) });
+  let bottom = 0;
+  for (const part of [tie, answer]) {
+    const box = await part.boundingBox();
+    must(box !== null, `${tag} MA-21 scene part has no box`);
+    bottom = Math.max(bottom, Math.ceil(box.y + box.height));
+  }
+  await page.setViewportSize({ width: WIDTH, height: Math.max(HEIGHT, bottom + 60) });
   await page.evaluate(() => window.scrollTo(0, 0));
   await check();
-  log.push({ step: `${tag} MA-21 tie`, note: await tie.innerText() });
+  log.push({ step: `${tag} MA-21 tie`, note: await tie.innerText(), answer: await answerText(page) });
   await shoot(page, combo, `67-ma21-tie-${tag}`, { check });
 }
 
