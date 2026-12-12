@@ -4,6 +4,9 @@
 
 **未经真实浏览器验证**：66–70 的选择器与文案取自 `packages/web/src` 与 `packages/infra/src` 的演示答案；假浏览器只证明流程接线，门 1 全过不等于真实页面可用，只有门 2 真实 Chrome 预演能证明。场景 66 的到达走目录链接并记录实际 `location.hash`；场景 70 的长度上限与三个成本数在真实答案上尚未验证。
 
+**门 1 替身演练（本版脚本，v0.41.0）**：`stub-rehearsal.ps1 -Port 5741`（临时 OutDir 在仓库外），exit 0，输出末行 `REHEARSAL PASSED`。本版新增断言（`stub-rehearsal.ps1` 用例 A）：happy path 向 `/api/v1/trade/tradeTerms` 写入两次（seed-trade 的 N30 与 seed-docs 的 N10W），且最后一次 seed 写入就是该 tradeTerms 写入（N10W）。这是门 1 的替身演练半部；门 2 真浏览器预演未跑。
+
+
 以下为 v0.40.0 的历史说明（文件名与路径已随本版改名，其余未改）。
 
 **v0.40.0 相对 v0.39.0 的变化**：保留全部 58 个旧场景，新增 59–65（均带 ✦ 演示 AI 徽标检查，中英文、1440 px、红 / 绿主题）：59 FA-23 每股收益（`#/earnings-per-share`；加权股数 11,500,000、基本 1.00、稀释 0.88；解读后把 `#eps-profit` 改为 12,200,000.00，须出现“输入已更改，请重新解读”，另拍 `59b-fa23-eps-stale-<tag>`）、60 MA-19 现金预算（Q2 借款 150,000.00、全年利息 3,400.00、年末现金 111,600.00）、61 FA-24 预计负债（期望值 105,000.00、账面 100,000.00、首年利息 5,000.00、补偿资产 30,000.00）、62 MA-20 经济订货量（Q 600、合计 2,520.00、再订货点 80、自定批量 400 合计 2,720.00 多 200.00）、63 FA-25 借款费用（资本化 8 个月、专门借款 76,250.00、一般借款 48,166.67、资本化合计 124,416.67、费用化 331,833.33）、64 FA-9 净额抵销抽查（甲 计提 10,000.00、乙 转回 10,000.00，合计无需调整但仍逐项作分录；答案须含“各项的计提与转回相互抵消，合计净额为 0，但仍需逐项作分录。”，不得含旧措辞“本期无需调整 / nothing is adjusted”，页面不得出现“本期无需调整，没有分录。”）、65 MA-19 全年不借款抽查（Q2 资本性支出改为 0.00；页面与答案须说明全年无需借款，不得出现借入 / 还款句）。目录行数 45（`CATALOGUE_ROWS`，截图名 `01-catalogue-46-…`）。脚本重命名为 `capture-` / `run-` / `steps-v0.40.0`。假浏览器增环境开关 `ERP_FAKE_NOTABLEFIGURE`、`ERP_FAKE_OLDNOTHING`、`ERP_FAKE_JOURNALNONE`、`ERP_FAKE_BORROWANSWER`、`ERP_FAKE_ALLREPAID`、`ERP_FAKE_ALLREPAIDPAGE`；自测增 59–65 的负例（缺提示、缺数字、64 旧措辞、64 页面 journalNone、64 缺抵销句、65 出现借款句 / 已还清句、65 缺“全年无需借款”）。`stub-server.mjs` 无需改动。
@@ -35,7 +38,7 @@
 
 ## 本版验证与用法
 
-这些脚本是发布文档，不是产品或 CI 代码。本 PR 的验证：语法检查；`shoot-guard.selftest.mjs`、`screen.selftest.mjs`（含顶层声明顺序守卫）；**capture 自测 `capture.selftest.mjs`（D1036 ① 门 1，65 个场景全量，140 张，另有负例）**；**窗口入口桩测 `window-commands.selftest.mjs`（20 项，无浏览器；含清场三证据的负例：收据缺失、账套仍在、端口被占；含首读撞上独占写表头的重试，只重试 Win32 32/33，其余读错误归因快照并停窗）**；以及下面的替身演练（**本版尚未运行**，开窗前另跑，证据随窗口申请）。自测的假 page 只按定位链的形状作答，证明场景流程、助手调用与断言接线（行数、引用数字、不得出现的标识符），**不证明选择器能匹配真实页面**；那是窗口前真实浏览器预演（门 2，D480）的事。`-SkipCapture` 与替身也都不启动浏览器。正式运行只能在 D442 时段内，且只通过单一入口 `window-commands.ps1`。
+这些脚本是发布文档，不是产品或 CI 代码。本 PR 的验证：语法检查；`shoot-guard.selftest.mjs`、`screen.selftest.mjs`（含顶层声明顺序守卫）；**capture 自测 `capture.selftest.mjs`（D1036 ① 门 1，70 个场景全量，152 张，59 项，另有负例，含场景 70 结果表离开视口的负例）**；**窗口入口桩测 `window-commands.selftest.mjs`（20 项，无浏览器；含清场三证据的负例：收据缺失、账套仍在、端口被占；含首读撞上独占写表头的重试，只重试 Win32 32/33，其余读错误归因快照并停窗）**；以及下面的替身演练（**本版尚未运行**，开窗前另跑，证据随窗口申请）。自测的假 page 只按定位链的形状作答，证明场景流程、助手调用与断言接线（行数、引用数字、不得出现的标识符），**不证明选择器能匹配真实页面**；那是窗口前真实浏览器预演（门 2，D480）的事。`-SkipCapture` 与替身也都不启动浏览器。正式运行只能在 D442 时段内，且只通过单一入口 `window-commands.ps1`。
 
 **59–65 的到达方式**：59–63、65 由目录“打开 <编号>”链接进入（`generate` + `openSample`），日志 `<tag> <编号> arrival` 记录到达操作和实际 `location.hash` 并断言路由；64（FA-9）直接 `page.goto` 目标 URL，日志标为“深链接”，**不能作为用户导航路径的证据**，只证明到达后的页面与答案。假浏览器的 hash 是替身值，真实 hash 由门 2 确认。
 
@@ -48,7 +51,7 @@
 | 场景数 | 70 | `capture-v0.41.0.mjs` 的 `scenes` 数组（`capture.selftest.mjs` 断言 70，前缀表 66–70） |
 | 基础截图 | 150（75 × 2；75 = 70 个场景 + 第二张 50b、55b、57b、59b、66b） | `capture.selftest.mjs` 的前缀表 |
 | `-scrolled` 补拍 | 2（场景 28 中英各 1；门 1 假浏览器值，真实值以门 2 为准） | `capture.selftest.mjs`（152 − 150） |
-| 实拍总数 | 门 1 假浏览器 152；门 2 真实 Chrome 张数以预演日志为准 | `node --test docs/demo/v0.41.0/scripts/capture.selftest.mjs`（58 项全过，152 张） |
+| 实拍总数 | 门 1 假浏览器 152；门 2 真实 Chrome 张数以预演日志为准 | `node --test docs/demo/v0.41.0/scripts/capture.selftest.mjs`（59 项全过，152 张） |
 | 目录行数 | 46 | `capture-v0.41.0.mjs` 的 `CATALOGUE_ROWS` |
 以上计数以此表为准；更早版本的数字只在上方“历史记录”一节。
 
@@ -59,10 +62,10 @@
 - `seed-docs.mjs`：经真实 HTTP API 保存场景要解读的单据，并写出 `seed-ids.json`：库存商品 STOCK（五个必填科目：收入 4000、存货 1310、销货成本 5000、盘亏 5000、盘盈 4000）与服务商品 SERVICE、采购发票 AP-STOCK34（过账凭证 = AI-14 的凭证）、销售发票 AR-STOCK34、订单 PO-DEMO35、报价 QT-DEMO35（有效期 = 当天 + 30 天）。
 - `snapshot-loop.ps1`：包装 `scripts/slot/gate-snapshot.ps1`，工具退出后写 `<OutFile>.exit` 回执（退出码、行数、TSV 的 SHA-256、起止时间）。
 - `stub-server.mjs`、`stub-rehearsal.ps1`：替身与演练（见下）。
-- `screen.mjs`、`screen.selftest.mjs`：「元素是否整个在视口内（且在其滚动容器内）」的纯几何判定，`mustBeOnScreen` 用它；自测含 v0.36.0 首次干跑失败的真实数值（订单行表 y=995、视口高 900）的拒绝分支。`node --test docs/demo/v0.40.0/scripts/screen.selftest.mjs`。
-- `capture-v0.40.0.mjs`：65 个场景 × 中文红 / 英文绿，1440 px；基础截图 138 张，另 2 张 `-scrolled`（计数见下表）。01 目录 45 行（行数是脚本顶部的常量 `CATALOGUE_ROWS`）；本版新增 59–65（见文首）。场景函数在 `scenes` 数组里按序注册（函数声明，无 TDZ 风险）。环境变量 `ERP_CAPTURE_FAKE_BROWSER` / `ERP_CAPTURE_SCENES` 只供自测使用，正式运行不设。
+- `screen.mjs`、`screen.selftest.mjs`：「元素是否整个在视口内（且在其滚动容器内）」的纯几何判定，`mustBeOnScreen` 用它；自测含 v0.36.0 首次干跑失败的真实数值（订单行表 y=995、视口高 900）的拒绝分支。`node --test docs/demo/v0.41.0/scripts/screen.selftest.mjs`。
+- `capture-v0.41.0.mjs`：70 个场景 × 中文红 / 英文绿，1440 px；基础截图 150 张，另 2 张 `-scrolled`（计数见下表）。01 目录 46 行（行数是脚本顶部的常量 `CATALOGUE_ROWS`）；本版新增 66–70（见文首；场景 70 的截图绑定 FA-8 结果表单元格，与场景 14 同一锚点）。场景函数在 `scenes` 数组里按序注册（函数声明，无 TDZ 风险）。环境变量 `ERP_CAPTURE_FAKE_BROWSER` / `ERP_CAPTURE_SCENES` 只供自测使用，正式运行不设。
 - `window-commands.ps1`（D1036 ②）：窗口的**唯一入口**，以其 SHA-256 申请批准。参数 `-AppRoot -ToolRoot -OutDir -Port`（拒绝 4173、两树相同、OutDir 在工作树内或非空）。顺序：app 树 `npm run build` → 后台 `snapshot-loop.ps1`（端口与 4173）→ 浏览器干跑（复验，失败即停）→ `slot-run.ps1`（`steps-v0.40.0.ps1`）→ 停止快照循环。每步在同一进程内即时把退出值追加到**该步自己的原始日志**（`build.log`、`browser-dry.log`、`slot-run.log`、`snapshot.tsv.log`）和 `window.log`，另写 `<步骤>.exit`（`exit=<n> at=<带时区偏移的时间>`）；快照循环须在浏览器阶段前有存活进程和**首个实际样本**（TSV 表头不算：snapshot 1 的数据行须覆盖应用端口与 4173 两个端口且无 error 行），干跑后进入正式 slot 前再查一次仍存活；提前退出、无首个样本、非零退出、180 s 超时、回执缺失或无效都算窗口失败（`failed=snapshot`，退出非零）；再复查清场三证据并写 `cleanup-evidence.txt`（见文首 PROC-12 段），不符即 `failed=cleanup`；最后写 `evidence-index.txt`（含 `cleanup-evidence.txt`）：每个 `.exit` 的 mtime（含时区偏移）、UTC mtime、字节数和**原始字节**的 SHA-256。任一步非零即停，不重试。
-- `capture.selftest.mjs`、`fake-browser.mjs`（门 1）：`node --test docs/demo/v0.40.0/scripts/capture.selftest.mjs`，走全部 65 个场景（140 张），含负例（答案含不得出现的标识符、场景专属的缺项或错数、未知场景名，均须失败）。假 page 只证明流程与断言接线，不证明选择器。窗口入口另有 `window-commands.selftest.mjs`（`node --test`，桩树放 %TEMP%，不起浏览器，20 项；其中窗口入口桩测会在端口 4999 起一个 HTTP 监听（代码省略 host，绑定的是通配地址而非仅 loopback，会对本机所有网卡可见），只能在窗口之外、且 4999 空闲的隔离环境运行，窗口内不得运行），覆盖成功路径的退出证据、快照失败，以及清场三证据（只缺 slot 或只缺 dry 收据、收据只有首行、runner 证据文件缺失、账套仍在、端口被占均 `failed=cleanup`）。
+- `capture.selftest.mjs`、`fake-browser.mjs`（门 1）：`node --test docs/demo/v0.41.0/scripts/capture.selftest.mjs`，走全部 70 个场景（152 张），含负例（答案含不得出现的标识符、场景专属的缺项或错数、未知场景名，均须失败）。假 page 只证明流程与断言接线，不证明选择器。窗口入口另有 `window-commands.selftest.mjs`（`node --test`，桩树放 %TEMP%，不起浏览器，20 项；其中窗口入口桩测会在端口 4999 起一个 HTTP 监听（代码省略 host，绑定的是通配地址而非仅 loopback，会对本机所有网卡可见），只能在窗口之外、且 4999 空闲的隔离环境运行，窗口内不得运行），覆盖成功路径的退出证据、快照失败，以及清场三证据（只缺 slot 或只缺 dry 收据、收据只有首行、runner 证据文件缺失、账套仍在、端口被占均 `failed=cleanup`）。
 
 ## D1019：两个正式记录步骤
 

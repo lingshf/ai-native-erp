@@ -2149,7 +2149,7 @@ async function tradeOtherRowBlocked({ page, combo, tag }) {
   await mustBlocked(opener(other), false, `${tag} ${other} ✦ after Esc`);
 }
 
-// Scene 70 (AUDIT-13 / D990): FA-8's ✦ answer shown on the page, in both languages, stays within 1200 characters and keeps its figures (the three costs of goods sold). The limit and the figures are asserted before and after the shot.
+// Scene 70 (AUDIT-13 / D990): FA-8's ✦ answer shown on the page, in both languages, stays within 1200 characters and keeps its figures (the three costs of goods sold). The limit and the figures are asserted before and after the shot, and the shot is bound to the FA-8 result cells (the interpreted object) being fully in the viewport and unobstructed (TEMPLATE 27c), as in scene 14.
 async function fa8AnswerLength({ page, combo, tag }) {
   await generate(page, combo);
   await openSample(page, combo, "FA-8");
@@ -2164,5 +2164,10 @@ async function fa8AnswerLength({ page, combo, tag }) {
   };
   await check();
   log.push({ step: `${tag} FA-8 answer length`, length: (await answerText(page)).length });
-  await shoot(page, combo, `70-fa8-answer-length-${tag}`, { keepScroll: true, check });
+  const cells = resultCells(page, `${tag} FA-8`, {
+    cells: [
+      { selector: fa8Cell(1, 4), expected: "12,650.00" }, { selector: fa8Cell(2, 4), expected: "12,204.08" }, { selector: fa8Cell(3, 4), expected: "12,499.31" },
+    ],
+  });
+  await shoot(page, combo, `70-fa8-answer-length-${tag}`, { ...cells, check: async () => { await cells.check(); await check(); } });
 }

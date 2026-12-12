@@ -330,6 +330,7 @@ class Page extends Loc {
     if (source.includes("scrollY")) return 0;
     if (source.includes("location.hash")) return this.hash ?? "#/settlement";
     if (source.includes("scrollBy")) return undefined;
+    if (source.includes("bound.every") && process.env.ERP_FAKE_CELLSOFF) return false;
     if (source.includes("elementFromPoint") || source.includes("34.94")) return true;
     throw new Error(`fake browser: unsupported page.evaluate ${source.slice(0, 60)}`);
   }

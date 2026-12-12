@@ -63,6 +63,9 @@ Expect ($receiptLines -contains "hidden.txt`t11`t$(& $sha 'hidden file')") "rece
 Expect ($receiptLines -contains ".hidden-dir\inner.txt`t12`t$(& $sha 'hidden inner')") "receipt lists the file inside the hidden directory with its SHA-256"
 Expect ($receiptLines -contains "files=4") "receipt counts exactly the account files (demo.sqlite, seed-ids.json, hidden.txt, .hidden-dir\inner.txt)"
 Expect (@($a.Requests | Where-Object write).Count -ge 12) "seed writes reached the stub ($(@($a.Requests | Where-Object write).Count))"
+$termsWrites = @($a.Requests | Where-Object { $_.write -and $_.method -eq "POST" -and $_.path -eq "/api/v1/trade/tradeTerms" })
+Expect ($termsWrites.Count -ge 2) "the happy path posts the payment terms twice: seed-trade (N30) and seed-docs (N10W, the v0.41.0 seed) (tradeTerms writes: $($termsWrites.Count))"
+Expect (@($a.Requests | Where-Object write | Select-Object -Last 1).path -eq "/api/v1/trade/tradeTerms") "the last seed write is the seed-docs N10W tradeTerms write"
 Expect (@(Get-ChildItem $isolatedTemp -Directory -Filter "erp-demo-*").Count -eq 0) "temporary account removed"
 Expect ($a.Output -contains "cleanup ok") "the helper printed 'cleanup ok'"
 Expect ([bool]($a.Output -match "^cleanup evidence: receipt path=.* lines=6 sha256=$(Get-FileSha256 $a.Receipt)$")) "evidence 1: the runner recorded the receipt with 6 lines (header, 4 files, count) and its SHA-256"

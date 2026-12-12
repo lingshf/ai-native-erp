@@ -341,6 +341,7 @@ negative("an MA-21 answer without the figures fails scene 66", { ERP_FAKE_BADFIG
 negative("a tie page whose star keeps its title off fails scene 67", { ERP_FAKE_NOTITLE: "1" }, "ma21Tie", /./u);
 negative("a partial-discount claim fails scene 68", { ERP_FAKE_PARTIALCLAIM: "1" }, "tradeTermsInterpret", /./u);
 negative("focus not returned fails scene 69", { ERP_FAKE_NOFOCUS: "1" }, "tradeOtherRowBlocked", /./u);
+negative("FA-8 result cells off screen fail scene 70 even with a good answer", { ERP_FAKE_CELLSOFF: "1" }, "fa8AnswerLength", /FA-8 result cells not visible and unobstructed/u);
 negative("a too long FA-8 answer fails scene 70", { ERP_FAKE_LONGANSWER: "1" }, "fa8AnswerLength", /./u);
 test("MA-7 waiting on the fx rates label (the old key override) is rejected", () => {
   const patched = join(here, `capture-v0.41.0.override-${process.pid}.mjs`);
