@@ -9,7 +9,7 @@ import type { AnswerCase } from "./demo-answer-cases-calculators.ts";
 
 // FAMA-51 (D1166, D990): the `highLow` scope's cases for the demo answer length guard: the sample,
 // every contrast, the widest twelve periods, and the widest results of each sign (cases 14 and 15)
-// with three forecasts each.
+// with four forecasts each, one of them zero-padded to the wire's 20 characters.
 
 /**
  * Claims never allowed, in answers alike (D1166 ③): the high-low method using all the data, a
@@ -55,6 +55,9 @@ const widestResult = (inputs: HighLowInput, forecast: string): HighLowInput => (
   forecast,
 });
 
+/** The widest forecast the wire accepts: 20 characters, quoted by the demo answer as sent. */
+export const paddedForecast = "00000000000999999999";
+
 export const highLowAnswerCases: readonly AnswerCase[] = [
   { name: "MA-21", context: highLowContext(ma21HighLow.inputs) },
   ...Object.entries(ma21Contrasts).map(([name, { inputs }]) => ({
@@ -63,7 +66,7 @@ export const highLowAnswerCases: readonly AnswerCase[] = [
   })),
   { name: "MA-21 12 widest periods", context: highLowContext(twelveWidest) },
   ...(["widestNegative", "widestPositive"] as const).flatMap((name) =>
-    ["999999998", "999999999", "0"].map((forecast) => ({
+    ["999999998", "999999999", "0", paddedForecast].map((forecast) => ({
       name: `MA-21 ${name}, x0 ${forecast}`,
       context: highLowContext(widestResult(ma21Contrasts[name].inputs, forecast)),
     })),

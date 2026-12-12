@@ -3,6 +3,7 @@ import {
   aiInterpretLimits,
   type HighLowClaims,
   highLowClaimValues,
+  highLowInputSchema,
 } from "@erp/core/application";
 import {
   type HighLowSampleInputs,
@@ -11,7 +12,7 @@ import {
 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
-import { highLowContext, NEVER } from "./support/demo-answer-cases-high-low.ts";
+import { highLowContext, NEVER, paddedForecast } from "./support/demo-answer-cases-high-low.ts";
 import { claimCases, claimExpectations } from "./support/high-low-claim-patterns.ts";
 
 // FAMA-51 (D1166 ③) AC 5: the demo answer quotes the context's own figures in both languages and
@@ -28,15 +29,20 @@ const everyAnswer = (input: HighLowSampleInputs) =>
     [true, false].map((teaching) => answer(language, input, teaching)),
   );
 
-/** Widest rendered figures, from cases 14 and 15 on the page (with separators and sign). */
+/**
+ * The widest text of each figure in the context, as the demo answer quotes it: calculated figures
+ * ungrouped (cases 14 and 15), the forecast exactly as the request sent it — up to the wire's 20
+ * characters, leading zeros included.
+ */
 const widest = {
-  row: "12",
-  activity: "999,999,999",
-  cost: "999,999,999.99",
-  variableRate: "-999,999,999.9900",
-  money: "-999,999,997,990,000,000.02",
+  row: 12,
+  activity: "999999999",
+  cost: "999999999.99",
+  forecast: paddedForecast,
+  variableRate: "-999999999.9900",
+  money: "-999999997990000000.02",
   // |b| < 0.00005 moves a or y0 under 50,000 from a cost of at most 999,999,999.99.
-  moneyBesideSmallRate: "1,000,049,999.99",
+  moneyBesideSmallRate: "1000049999.99",
 };
 
 /** The widest each figure can render under `claims`: a figure that shows as zero is short. */
@@ -73,8 +79,7 @@ function everyClaims(): HighLowClaims[] {
 
 /**
  * D990 structural bound per language × teaching: the fixed words of the longest combination with
- * every figure at its widest rendered length. Context figures carry no separators, so real
- * answers are shorter still.
+ * every figure at its widest text in the context.
  */
 function structuralBounds(): Record<string, number> {
   const base = highLowContext(cases.widestNegative.inputs);
@@ -91,7 +96,7 @@ function structuralBounds(): Record<string, number> {
               teaching,
               input: {
                 ...base.input,
-                forecast: claims.prediction === "notEntered" ? null : widest.activity,
+                forecast: claims.prediction === "notEntered" ? null : widest.forecast,
               },
               result: {
                 high: point,
@@ -161,7 +166,13 @@ describe("demoHighLow", () => {
         expect(text.length).toBeLessThanOrEqual(aiInterpretLimits.answer);
   });
 
-  it("D990 structural bound: every claim combination at the widest rendered figures fits", () => {
+  it("D990 structural bound: every claim combination at the widest context figures fits", () => {
+    const valid = (forecast: string) =>
+      highLowInputSchema.safeParse({ ...cases.widestNegative.inputs, forecast }).success;
+    expect([valid(paddedForecast), valid(`0${paddedForecast}`)]).toEqual([true, false]);
+    expect(answer("en", { ...cases.widestNegative.inputs, forecast: paddedForecast })).toContain(
+      paddedForecast,
+    );
     const longest = structuralBounds();
     for (const length of Object.values(longest))
       expect(length).toBeLessThanOrEqual(aiInterpretLimits.answer);

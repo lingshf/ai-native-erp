@@ -2,7 +2,8 @@
 // discloses, the field rules and the tie (case 11) with no stale result, and the English page.
 // The claim notes are in -claims, the three state-changing operations in -keys, the ✦ state
 // table in -state and the async events in -races.
-import { ma21FieldErrors, ma21Tie } from "@erp/core/textbook";
+import { highLowInputSchema } from "@erp/core/contracts/high-low-schema";
+import { ma21FieldErrors, ma21HighLow, ma21Tie } from "@erp/core/textbook";
 import { cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
@@ -16,6 +17,8 @@ import {
   fixedCost,
   issueOf,
   open,
+  openAndSend,
+  sentBodies,
   shown,
   type Text,
   tieNote,
@@ -94,6 +97,23 @@ describe("FAMA-51 high-low page", () => {
     type(field("forecast"), "1000000000");
     expect(issueOf("forecast")).toBe("须在 0 到 999,999,999 之间。");
     expectNoResult();
+  });
+
+  it("a zero-padded forecast the page accepts is sent as the server accepts it", async () => {
+    const fetcher = await open("?sample=MA-21");
+    type(field("forecast"), "000000000000000006500");
+    type(field("rows.0.activity"), "00000000000000000004000");
+    expect(figure(zh["hl.figure.forecastCost"])).toBe("19,950.00");
+    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    await openAndSend(fetcher);
+    const [body] = sentBodies(fetcher);
+    expect(body?.scope).toEqual({
+      kind: "highLow",
+      input: { ...ma21HighLow.inputs, forecast: "6500" },
+    });
+    expect(highLowInputSchema.safeParse({ ...ma21HighLow.inputs, forecast: "6500" }).success).toBe(
+      true,
+    );
   });
 
   it("11: period 1 at 7,000 hours ties period 4: the rows are named and no result shows", async () => {

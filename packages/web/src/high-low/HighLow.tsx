@@ -11,7 +11,7 @@ import { CompanyPage } from "../management/company-page.tsx";
 import { HighLowInputsCard } from "./high-low-inputs.tsx";
 import { type HighLowText, highLowText } from "./high-low-labels.ts";
 import { HighLowResult, HighLowTieNote } from "./high-low-result.tsx";
-import { businessKey, type HighLowState, useHighLow } from "./use-high-low.ts";
+import { businessKey, type HighLowState, useHighLow, wireInput } from "./use-high-low.ts";
 import "./high-low.css";
 
 /**
@@ -100,7 +100,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
             target={{
               company,
               month: thisMonth(),
-              scope: { kind: "highLow", input: { ...state.input } },
+              scope: { kind: "highLow", input: wireInput(state.input) },
             }}
             teaching={teaching}
             language={language}

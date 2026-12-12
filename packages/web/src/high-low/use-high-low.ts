@@ -11,9 +11,10 @@ import {
   type PeriodRow,
   rowBounds,
   type UnkeyedForm,
+  wireInput,
 } from "./high-low-form.ts";
 
-export { businessKey };
+export { businessKey, wireInput };
 
 const SAMPLE = "MA-21";
 type Setter = (change: (form: HighLowForm) => HighLowForm) => void;

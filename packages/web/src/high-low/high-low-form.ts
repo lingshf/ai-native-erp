@@ -52,6 +52,17 @@ export function coreInput(form: HighLowForm): HighLowInput {
 /** "0700" and "700" as one whole number; else as typed. */
 const whole = (value: string) => (/^\d+$/u.test(value) ? `${BigInt(value)}` : value);
 
+/**
+ * What ✦ sends: activities and the forecast without leading zeros. The page accepts any number
+ * of them, the wire only 20 characters, so a valid page must never send what the server refuses.
+ */
+export function wireInput(input: HighLowInput): HighLowInput {
+  return {
+    rows: input.rows.map((row) => ({ activity: whole(row.activity), cost: row.cost })),
+    forecast: input.forecast === null ? null : whole(input.forecast),
+  };
+}
+
 /** "5", "5.0" and "5.00" as one amount in hundredths; else as typed. */
 function hundredths(value: string) {
   const match = /^(\d+)(?:\.(\d{1,2}))?$/u.exec(value);
