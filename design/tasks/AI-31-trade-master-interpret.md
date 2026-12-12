@@ -107,7 +107,7 @@ TL 要求 S63 继续检查 AI 能力是否在界面上体现。PO 在 `9be9f4f` 
 | 6 | 状态表与异步事件表 a1–i 每行一个组件测试；同时至多一个面板；隐私文字与面板披露一致 | 组件测试 |
 | 7 | 规则 14 真实 Chrome 慢测四项断言，附实测数值；1440 px 下的面板布局断言用 `expectFrameClear`；`TradeMaster.tsx` 中不再有 `useVirtualizer` | 慢测 + `git grep` |
 | 8 | 中英双语、红绿主题、键盘（Tab 到 ✦、Enter 打开、Esc 关闭后焦点回到该行 ✦）；390 px 真实 Chrome：编码与按钮不跨行、页面无横向溢出，布局断言用 `expectOverlay` + `expectNoOverflow` + `expectWordsWhole`（规则 28；实现时由原写的 `expectFrameClear` 改出，后者移到 AC7 的 1440 px，规则 18，#931） | 真实浏览器慢测 |
-| 9 | bundle：首屏 ≤ +4 B（入口只允许 mapDeps 变化：`TradeMaster` 预加载 +2 项与下标顺移，屏蔽下标后其余文本完全相同，D1169；附入口 diff）；`TradeMaster` chunk ≤ +1,180 B（允许缩小，用 `--chunk TradeMaster=+0` 配 `--route` 表达；该上限只计路由自身 chunk，D1168 起路由总增量按“自身 chunk + 共用 chunk 明细”分列计量）；面板 ≤ +450 B；其余 ±0；请求评审时附最终 head 的 Linux bundle 原始数据（规则 8），超出按规则 17 报 TL | bundle-measure + PR 正文 |
+| 9 | bundle：首屏 ≤ +4 B（入口只允许 mapDeps 变化：`TradeMaster` 预加载 +2 项与下标顺移；同时屏蔽下标与依赖表后其余文本完全相同，且其他路由的依赖按名称逐项不变，D1169；附入口 diff）；`TradeMaster` chunk ≤ +1,180 B（允许缩小，用 `--chunk TradeMaster=+0` 配 `--route` 表达；该上限只计路由自身 chunk，D1168 起路由总增量按“自身 chunk + 共用 chunk 明细”分列计量）；面板 ≤ +450 B；其余 ±0；请求评审时附最终 head 的 Linux bundle 原始数据（规则 8），超出按规则 17 报 TL | bundle-measure + PR 正文 |
 | 10 | 合并前在最终 head 手动触发 Full 并全绿 | Full run 链接 |
 | 11 | 独立 QA 在 Demo 窗口外、真实 Windows Chrome 走查一个两用伙伴、一个有折扣的付款条件与一个部分可抵扣税码，读中英回答 | QA 回执 |
 | 12 | [S63 DoD](S63.md#dod开发任务书共用逐条勾选后才能请求合并) 逐条勾选 | PR 正文 |
@@ -128,5 +128,5 @@ TL 要求 S63 继续检查 AI 能力是否在界面上体现。PO 在 `9be9f4f` 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
 | D1167 | AI-31 设计：`/trade` 五类主数据每行加 ✦，新范围 `tradeConfig`。<br>① 请求 `{ configKind, code, revision }`，一次只读事务只读公司与该行（2 次），不读被引用对象；404 / 409 / 400 不调 AI；<br>② 白名单按类别逐键，税码列表、维度与税率段各发前 20 项 + 省略数，不发 `revision` 与公司名称；<br>③ 论断按基线过账语义（到期日与折扣截止日、可享折扣条件（只限发票；不允许部分折扣时只限此前未核销、一次结清全额的发票）与按本次核销部分的不含税金额计算、不可抵扣税只在采购方计入费用、产品默认维度覆盖伙伴）由 `tradeConfigClaims` 唯一判定；不允许“目前生效”与被引用对象状态的说法；<br>④ `TradePane` 改用共用 `usePinnedRowPanel`，删除自有虚拟窗口；状态与异步事件照 AI-29；规则 14 真实 Chrome 慢测；<br>⑤ D990：五类最宽上下文 + 500 个种子随机上下文，附结构上界；<br>⑥ 预算：首屏 ≤ +4 B，`TradeMaster` chunk ≤ +1,180 B，面板 ≤ +450 B；`TradeMaster.tsx` 净增 ≤ 0 行 | 设计（PO 提议） | 本文；D1121；D1123；D990；D1164 |
-| D1168 | AI-31 `TradeMaster` 路由合计 +2,520 B 接受：路由自身 chunk +577 B，在 D1167 ⑥ 的 ≤ +1,180 B 之内；其余来自 D1167 ④ 要求改用的共用 chunk（`_use-row-panel` 1,277 B、`_interpret-button` 666 B），任务书未单列。以后同类情况按“路由自身 chunk + 共用 chunk 明细”分列计量，各自设上限 | 设计（TL 裁定，PO 补记） | [#931](https://github.com/lingshf/ai-native-erp/pull/931)；D1167 |
-| D1169 | AI-31 入口 mapDeps 接受：`TradeMaster` 预加载 +2 项，其后下标顺移；屏蔽下标后入口其余文本完全相同。取代 AC9 原写的“仅限一个下标” | 设计（TL 裁定，PO 补记） | [#931](https://github.com/lingshf/ai-native-erp/pull/931)；D1167 |
+| D1168 | AI-31 `TradeMaster` 路由合计 +2,520 B 接受：路由自身 chunk +577 B，在 D1167 ⑥ 的 ≤ +1,180 B 之内；其余来自 D1167 ④ 要求改用的共用 chunk（`_use-row-panel` 1,277 B、`_interpret-button` 666 B），任务书未单列。以后同类情况按“路由自身 chunk + 共用 chunk 明细”分列计量，各自设上限；S63 首屏与 bundle 表同步 | 设计（TL 裁定，PO 补记） | [#931](https://github.com/lingshf/ai-native-erp/pull/931)；D1167 |
+| D1169 | AI-31 入口 mapDeps 接受：`TradeMaster` 预加载 +2 项，其后下标顺移与依赖表调整；比较时同时屏蔽下标与依赖表后入口其余文本完全相同，且除 `TradeMaster` 外其他路由的依赖按名称逐项不变。取代 AC9 与 S63 首屏表原写的“仅限一个下标” | 设计（TL 裁定，PO 补记） | [#931](https://github.com/lingshf/ai-native-erp/pull/931)；D1167 |
