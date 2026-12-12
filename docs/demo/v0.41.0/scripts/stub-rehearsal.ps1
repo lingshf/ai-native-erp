@@ -64,8 +64,11 @@ Expect ($receiptLines -contains ".hidden-dir\inner.txt`t12`t$(& $sha 'hidden inn
 Expect ($receiptLines -contains "files=4") "receipt counts exactly the account files (demo.sqlite, seed-ids.json, hidden.txt, .hidden-dir\inner.txt)"
 Expect (@($a.Requests | Where-Object write).Count -ge 12) "seed writes reached the stub ($(@($a.Requests | Where-Object write).Count))"
 $termsWrites = @($a.Requests | Where-Object { $_.write -and $_.method -eq "POST" -and $_.path -eq "/api/v1/trade/tradeTerms" })
-Expect ($termsWrites.Count -ge 2) "the happy path posts the payment terms twice: seed-trade (N30) and seed-docs (N10W, the v0.41.0 seed) (tradeTerms writes: $($termsWrites.Count))"
-Expect (@($a.Requests | Where-Object write | Select-Object -Last 1).path -eq "/api/v1/trade/tradeTerms") "the last seed write is the seed-docs N10W tradeTerms write"
+$n30 = @($termsWrites | Where-Object { $_.termsCode -eq "N30" -and $_.allowPartialDiscount -eq $true -and $_.code -eq 200 })
+$n10w = @($termsWrites | Where-Object { $_.termsCode -eq "N10W" -and $_.allowPartialDiscount -eq $false -and $_.code -eq 200 })
+Expect ($n30.Count -eq 1) "the happy path posts payment terms N30 (allowPartialDiscount true) once, from seed-trade"
+Expect ($n10w.Count -eq 1) "the happy path posts payment terms N10W (allowPartialDiscount false) once, from seed-docs (the v0.41.0 seed)"
+Expect ($n10w[0].n -gt $n30[0].n) "N10W is written after N30"
 Expect (@(Get-ChildItem $isolatedTemp -Directory -Filter "erp-demo-*").Count -eq 0) "temporary account removed"
 Expect ($a.Output -contains "cleanup ok") "the helper printed 'cleanup ok'"
 Expect ([bool]($a.Output -match "^cleanup evidence: receipt path=.* lines=6 sha256=$(Get-FileSha256 $a.Receipt)$")) "evidence 1: the runner recorded the receipt with 6 lines (header, 4 files, count) and its SHA-256"

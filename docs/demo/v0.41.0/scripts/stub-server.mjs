@@ -207,10 +207,12 @@ function handle(request, response) {
     const path = new URL(request.url, "http://stub").pathname;
     const write = request.method !== "GET";
     const text = Buffer.concat(chunks).toString("utf8");
-    const [code, payload] = route(request.method, path, text ? JSON.parse(text) : {});
+    const body = text ? JSON.parse(text) : {};
+    const [code, payload] = route(request.method, path, body);
     requests += 1;
     if (write) writes += 1;
-    log({ n: requests, method: request.method, path, write, code, holder: holderMode });
+    const terms = write && path === "/api/v1/trade/tradeTerms" ? { termsCode: body.code, allowPartialDiscount: body.data?.allowPartialDiscount } : {};
+    log({ n: requests, method: request.method, path, write, code, holder: holderMode, ...terms });
     response.writeHead(code, { "content-type": holderMode ? "text/plain" : "application/json" });
     const send = () => response.end(holderMode ? "holder" : JSON.stringify(payload));
     if (!holderMode && stealAfter && writes === stealAfter) handOverPort(send);
