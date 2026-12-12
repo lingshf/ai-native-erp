@@ -38,6 +38,7 @@ import { provisionsAnswerCases } from "./demo-answer-cases-provisions.ts";
 import { economicOrderQuantityAnswerCases } from "./demo-answer-cases-economic-order-quantity.ts";
 import { borrowingCostsAnswerCases } from "./demo-answer-cases-borrowing-costs.ts";
 import { highLowAnswerCases } from "./demo-answer-cases-high-low.ts";
+import { governmentGrantAnswerCases } from "./demo-answer-cases-government-grant.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./demo-answer-cases-business-event.ts";
 import { fxRateAnswerCases } from "./demo-answer-cases-fx-rate.ts";
@@ -87,6 +88,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...economicOrderQuantityAnswerCases,
   ...borrowingCostsAnswerCases,
   ...highLowAnswerCases,
+  ...governmentGrantAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,

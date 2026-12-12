@@ -23,6 +23,7 @@ import {
   calculateFixedAssetDepreciation,
   calculateFlexibleBudget,
   calculateFvociDebt,
+  calculateGovernmentGrant,
   calculateIntangibleAsset,
   calculateInventoryCosting,
   calculateInventoryWriteDown,
@@ -49,6 +50,8 @@ import {
   fixedAssetDepreciationContextResult,
   flexibleBudgetClaims,
   fvociDebtContextResult,
+  type GovernmentGrantInput,
+  governmentGrantContextResult,
   type HighLowInput,
   highLowContextResult,
   leaseLiabilityContextResult,
@@ -99,6 +102,13 @@ const highLowClaims = (input: HighLowInput) => {
 };
 const economicOrderQuantity = (input: EconomicOrderQuantityInput) =>
   calculateEconomicOrderQuantity(input).result;
+/** FA-26's three claims; the years they quote may change with the amounts (D1173 ④). */
+const governmentGrantClaims = (input: GovernmentGrantInput) => {
+  const calculated = calculateGovernmentGrant(input);
+  if (calculated.status !== "calculated") return undefined;
+  const { effect, coverage, grossNegative } = calculated.claims;
+  return { effect, coverage, grossNegative };
+};
 
 export const searchEntries: readonly SearchEntry[] = [
   sentAsCalculated("activityCosting", calculateActivityCosting),
@@ -161,6 +171,10 @@ export const searchEntries: readonly SearchEntry[] = [
   {
     ...reshaped("highLow", "input", calculateHighLow, highLowContextResult),
     claim: highLowClaims,
+  },
+  {
+    ...reshaped("governmentGrant", "input", calculateGovernmentGrant, governmentGrantContextResult),
+    claim: governmentGrantClaims,
   },
 ];
 

@@ -300,3 +300,13 @@ export {
 } from "./ma21-high-low.ts";
 export { ma21Contrasts } from "./ma21-high-low-contrasts.ts";
 export { ma21Figures } from "./figures-ma21.ts";
+export type * from "./government-grant-types.ts";
+export {
+  fa26Columns,
+  fa26FieldErrors,
+  fa26GovernmentGrant,
+  fa26Inputs,
+  withFa26,
+} from "./fa26-government-grant.ts";
+export { fa26Contrasts } from "./fa26-government-grant-contrasts.ts";
+export { fa26Figures } from "./figures-fa26.ts";

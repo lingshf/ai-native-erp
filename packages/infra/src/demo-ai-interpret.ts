@@ -51,6 +51,7 @@ import { demoProvisions } from "./demo-ai-provisions.ts";
 import { demoEconomicOrderQuantity } from "./demo-ai-economic-order-quantity.ts";
 import { demoBorrowingCosts } from "./demo-ai-borrowing-costs.ts";
 import { demoHighLow } from "./demo-ai-high-low.ts";
+import { demoGovernmentGrant } from "./demo-ai-government-grant.ts";
 import { demoTradeAction } from "./demo-ai-trade-action.ts";
 import { demoLedgerAccount } from "./demo-ai-ledger-account.ts";
 import { demoBusinessEvent } from "./demo-ai-business-event.ts";
@@ -154,6 +155,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "economicOrderQuantity") return demoEconomicOrderQuantity(context);
   if (context.scope === "borrowingCosts") return demoBorrowingCosts(context);
   if (context.scope === "highLow") return demoHighLow(context);
+  if (context.scope === "governmentGrant") return demoGovernmentGrant(context);
   if (context.scope === "tradeAction") return demoTradeAction(context);
   if (context.scope === "ledgerAccount") return demoLedgerAccount(context);
   if (context.scope === "businessEvent") return demoBusinessEvent(context);

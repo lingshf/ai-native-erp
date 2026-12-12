@@ -69,5 +69,6 @@ export const pageRoutes: readonly PageRoute[] = [
   ["/management/economic-order-quantity", Page.EconomicOrderQuantity],
   ["/borrowing-costs", Page.BorrowingCosts],
   ["/management/high-low", Page.HighLow],
+  ["/government-grants", Page.GovernmentGrant],
   ["/costing-postings/*", Page.CostingPostings],
 ];
