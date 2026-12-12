@@ -85,7 +85,7 @@ import {
   singleBucket,
   zeroCostNegativeNrv,
 } from "./audit-10-counterexamples.ts";
-import { fa11SignGroupOf, fa11SignGroups } from "../../../core/test/support/fa11-sign-inputs.ts";
+import { fa11SignGroup, fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
 
 // AI-LEN-01 (D990): the calculator scopes' cases for the demo answer length guard. Each textbook
 // sample and contrast as it is, then — when its calculator accepts it — the same sample with
@@ -392,11 +392,11 @@ export const calculatorAnswerCases: readonly AnswerCase[] = [
     ["FA-11 offset to zero", offsetZero, "本期都增加"],
     ["FA-11 at the input bounds, offset to zero", deferredTaxOffsetBounds(), "本期都减少"],
   ]),
-  // FA11-SIGN (D1172): one start per direction group, each widened within its group.
+  // FA11-SIGN (D1172): the direction groups no FA-11 case above starts in, each widened within it.
   ...calculatorCases(
     "deferredTax",
     calculateDeferredTax,
-    fa11SignGroups.map(({ name, inputs }): Sample => [name, inputs]),
+    [1, 3, 4, 5, 9, 10].map(fa11SignGroup).map(({ name, inputs }): Sample => [name, inputs]),
     fa11SignGroupOf,
   ),
   ...calculatorCases("jobCosting", calculateJobCosting, [

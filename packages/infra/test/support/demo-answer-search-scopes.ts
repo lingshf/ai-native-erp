@@ -178,7 +178,6 @@ export const splitSearchScopes = {
     "flexibleBudget",
     "debtInvestment",
     "earningsPerShare",
-    "deferredTax",
     "investmentCenter",
     "profitAppropriation",
     "highLow",
