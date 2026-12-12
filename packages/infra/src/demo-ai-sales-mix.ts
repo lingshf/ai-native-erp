@@ -36,11 +36,31 @@ const words: Record<DemoLanguage, Words> = {
   },
 };
 
-// The task book's last step of the answer: break-even depends on the mix, in the principles.
+// The task book's last step of the answer: break-even depends on the mix, in the principles. The
+// division formulas hold only when W > 0; otherwise the principles defer to the break-even claim.
 const principles = {
-  zh: "会计原理：多产品本量利按不变的销售组合把各产品合成一个组合单位，W = Σ m·(p − v)；保本组合单位 = F / W，各产品保本量 = m × 组合单位，保本销售额 = F × S / W，只舍入一次。保本点依赖销售组合：组合改变，保本点随之改变。本页只计算，不记账。",
-  en: "Accounting principles: in a fixed sales mix the products form one mix unit, W = Σ m × (p − v); break-even is F / W mix units, m times that per product, revenue F × S / W, rounded once. Break-even depends on the mix: a new mix, a new break-even. Nothing is posted.",
+  zh: {
+    lead: "会计原理：多产品本量利按不变的销售组合把各产品合成一个组合单位，W = Σ m·(p − v)；",
+    positive:
+      "W > 0 时，保本组合单位 = F / W，各产品保本量 = m × 组合单位，保本销售额 = F × S / W，只舍入一次。",
+    notPositive: "W ≤ 0 时不用除法求保本，保本情况见上文。",
+    tail: "保本点依赖销售组合：组合改变，保本点随之改变。本页只计算，不记账。",
+  },
+  en: {
+    lead: "Accounting principles: a fixed sales mix makes one mix unit, W = Σ m × (p − v); ",
+    positive:
+      "if W > 0, break-even is F / W mix units, m times that per product, revenue F × S / W, rounded once. ",
+    notPositive: "if W ≤ 0 no division gives break-even; it is as said above. ",
+    tail: "Break-even depends on the mix: a new mix, a new break-even. Nothing is posted.",
+  },
 };
+
+function principlesFor(language: DemoLanguage, { result }: Context): string {
+  const said = principles[language];
+  const positive =
+    result.claims.breakEven === "positive" || result.claims.breakEven === "zeroFixed";
+  return said.lead + (positive ? said.positive : said.notPositive) + said.tail;
+}
 
 /** The answer's order: each margin, W and the ratio, break-even, then the target if any. */
 function sentences(language: DemoLanguage, context: Context): string {
@@ -73,11 +93,11 @@ export function demoSalesMix(context: Context): Script {
   return {
     zh: {
       text: `演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。${sentences("zh", context)}`,
-      principles: principles.zh,
+      principles: principlesFor("zh", context),
     },
     en: {
       text: `Demo interpretation: a demo template with these numbers filled in, not a real analysis. ${sentences("en", context)}`,
-      principles: principles.en,
+      principles: principlesFor("en", context),
     },
   };
 }

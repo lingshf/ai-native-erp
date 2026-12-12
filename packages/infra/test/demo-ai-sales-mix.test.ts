@@ -178,6 +178,22 @@ describe("demoSalesMix", () => {
     expect(answer("zh", ma22.inputs, false)).not.toContain("会计原理");
     expect(answer("en", ma22.inputs, true)).toContain("Break-even depends on the mix");
   });
+
+  const notPositive = claimCases.filter(
+    ([, , claims]) => claims.breakEven !== "positive" && claims.breakEven !== "zeroFixed",
+  );
+  it.each(notPositive)("%s (W ≤ 0): the principles give no division formula", (_, input) => {
+    expect(answer("zh", input)).toContain("W ≤ 0 时不用除法求保本，保本情况见上文。");
+    expect(answer("en", input)).toContain("if W ≤ 0 no division gives break-even");
+    for (const language of ["zh", "en"] as const)
+      expect(answer(language, input)).not.toMatch(/F \/ W|W > 0/u);
+  });
+
+  it("W > 0: the principles give the formulas for W > 0 only", () => {
+    expect(answer("zh", ma22.inputs)).toContain("W > 0 时，保本组合单位 = F / W");
+    expect(answer("en", cases.zeroFixed.inputs)).toContain("if W > 0, break-even is F / W");
+    expect(answer("zh", ma22.inputs)).not.toContain("W ≤ 0");
+  });
 });
 
 describe("MA-22 length guard starts (D990, rule 33)", () => {

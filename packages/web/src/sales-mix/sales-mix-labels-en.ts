@@ -10,7 +10,7 @@ export const salesMixEn = {
     "Sent to AI: your products' prices, variable costs and mix counts, the fixed costs, the target profit, and this page's results. No company name, ledger balances, journals, register data or sample id.",
   "sm.teachingTitle": "Teaching tip",
   "sm.teachingSummary":
-    "W = Σ m × (p − v) and S = Σ m × p. When W > 0, break-even is F / W mix units, m times that for each product, and revenue F × S / W, rounded once rather than from the shown units. Break-even depends on the mix: a different mix moves it. When W ≤ 0 selling more never covers the fixed costs.",
+    "W = Σ m × (p − v) and S = Σ m × p. When W > 0, break-even is F / W mix units, m times that for each product, and revenue F × S / W, rounded once rather than from the shown units. Break-even depends on the mix: a different mix moves it. When W ≤ 0 these formulas do not apply: profit is at most −F (at every volume when W = 0, by selling nothing when W < 0), so with F > 0 nothing breaks even.",
   "sm.inputs": "Inputs",
   "sm.assume.products":
     "Each row is one product: its unit price p, unit variable cost v (yuan) and its mix count m, the units of it in one mix unit (a whole number). All products share one fixed cost F and the mix stays fixed.",

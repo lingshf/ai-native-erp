@@ -4,12 +4,12 @@
 // unreachable target are accented; the widest results (11, 17) show in full with grouping.
 import { salesMixClaimFigures, salesMixClaimText } from "@erp/core/contracts/sales-mix";
 import { ma22Contrasts, ma22SalesMix, type SalesMixContrast } from "@erp/core/textbook";
-import { cleanup } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { decimalText } from "../src/management/page-text.ts";
 import { salesMixEn as en } from "../src/sales-mix/sales-mix-labels-en.ts";
 import { salesMixZh as zh } from "../src/sales-mix/sales-mix-labels.ts";
-import type { Language } from "../src/ui/labels.ts";
+import { type Language, label } from "../src/ui/labels.ts";
 import {
   accented,
   breakEvenRevenue,
@@ -100,6 +100,24 @@ describe("FAMA-53 claim notes per contrast (rule 31)", () => {
         expect(shown()).not.toContain(forbidden);
     }
   });
+
+  // Review #938: 13 (W = F = 0) breaks even at every volume, so the tip may rule out break-even
+  // for W ≤ 0 only when F > 0.
+  it.each([
+    ["zh", zh, "F > 0 时无法保本", "收不回固定成本"],
+    ["en", en, "with F > 0 nothing breaks even", "never covers the fixed costs"],
+  ] as const)(
+    "the %s teaching tip rules out break-even for W ≤ 0 only when F > 0",
+    async (language, t, qualified, unqualified) => {
+      await open("", [], t as Text);
+      fireEvent.click(
+        screen.getByRole("checkbox", { name: label(language, "shell.showTeachingExplanations") }),
+      );
+      const tip = screen.getByText(t["sm.teachingSummary"]).textContent;
+      expect(tip).toContain(qualified);
+      expect(tip).not.toContain(unqualified);
+    },
+  );
 
   it("2: the break-even revenue is rounded once, not from the shown units", async () => {
     await open();
