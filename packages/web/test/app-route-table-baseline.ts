@@ -273,6 +273,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-53 (D1174): appended after high-low.
+  [
+    "/management/sales-mix",
+    "/management/sales-mix",
+    "../src/sales-mix/SalesMix.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -461,4 +469,6 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ],
   // FAMA-51 (D1166): appended after economic-order-quantity.
   ["shell.nav.management", "shell.highLow", "/management/high-low", false],
+  // FAMA-53 (D1174): appended after high-low.
+  ["shell.nav.management", "shell.salesMix", "/management/sales-mix", false],
 ];

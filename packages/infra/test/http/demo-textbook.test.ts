@@ -66,7 +66,7 @@ describe("/api/v1/demo/textbook", () => {
     const order =
       "FA-1 FA-2 FA-3 MA-1 MA-2 MA-3 MA-4 FA-4 MA-5 MA-6 FA-5 MA-7 FA-6 MA-8 FA-7 MA-9 FA-8";
     const later =
-      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21";
+      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21 MA-22";
     expect(samples.map((item: { id: string }) => item.id)).toEqual(`${order} ${later}`.split(" "));
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -140,6 +140,7 @@ describe("/api/v1/demo/textbook", () => {
       ["MA-20", "/management/economic-order-quantity"],
       ["FA-25", "/borrowing-costs"],
       ["MA-21", "/management/high-low"],
+      ["MA-22", "/management/sales-mix"],
     ];
     const first = -tail.length;
     for (const [index, [id, route]] of tail.entries())
@@ -153,7 +154,7 @@ describe("/api/v1/demo/textbook", () => {
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
     // When adding a sample, change only this count and the sample-count line in
     // docs/user/teaching-samples.md (FAMA-45, D1134).
-    expect(catalogue.samples).toHaveLength(46);
+    expect(catalogue.samples).toHaveLength(47);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
@@ -273,6 +274,7 @@ describe("/api/v1/demo/textbook", () => {
     ["MA-20", "/management/economic-order-quantity", "/economic", "FAMA-49"],
     ["FA-25", "/borrowing-costs", "/borrowing", "FAMA-50"],
     ["MA-21", "/management/high-low", "/high", "FAMA-51"],
+    ["MA-22", "/management/sales-mix", "/sales", "FAMA-53"],
   ])("accepts %s's route %s and still rejects any other (%s)", (id, route, other) => {
     const listed = { id, title: "t", month: "2026-01", kind: "calculator", steps: 0 };
     const parse = (route: string) =>
