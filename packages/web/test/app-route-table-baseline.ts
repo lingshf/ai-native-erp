@@ -390,6 +390,8 @@ export const routes = [
   ["/accounts", "/accounts", "../src/Accounts.tsx", "Accounts", "preferences"],
   ["/reports", "/reports", "../src/Reports.tsx", "ReportIndex", ""],
   ["/reports/*", "/reports/trial", "../src/Reports.tsx", "Reports", "preferences"],
+  // FG26-A (D1177): appended after reports.
+  ["/bank-statements/*", "/bank-statements", "../src/BankStatements.tsx", "default", "preferences"],
 ] as const;
 
 /** [group heading or null, link label, href without a company, NavLink `end`] at 6368215. */
@@ -418,6 +420,8 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.ledger", "shell.fxRevaluations", "/fx-revaluations", false],
   ["shell.nav.ledger", "close.title", "/period-close", false],
   ["shell.nav.ledger", "shell.bankReconciliation", "/bank-reconciliation", false],
+  // FG26-A (D1177): after bank-reconciliation (task book §11).
+  ["shell.nav.ledger", "shell.bankStatements", "/bank-statements", false],
   ["shell.nav.ledger", "shell.badDebt", "/bad-debt-allowance", false],
   // FAMA-25 (D994): appended after 6368215.
   ["shell.nav.ledger", "shell.profitAppropriation", "/profit-appropriation", false],

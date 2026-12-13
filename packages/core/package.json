@@ -119,6 +119,7 @@
     "./contracts/trade-master": "./src/contracts/trade-master.ts",
     "./contracts/trade-quotes": "./src/contracts/trade-quotes.ts",
     "./contracts/trade-reporting": "./src/contracts/trade-reporting.ts",
+    "./contracts/bank-statement": "./src/contracts/bank-statement.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

@@ -73,6 +73,20 @@ export async function typeMonth(page: Page, target: Locator, month: string) {
   await page.keyboard.press("ArrowRight");
   await page.keyboard.type(year);
 }
+// FG26-A: Chrome's <input type="date"> takes digits per segment in the browser locale's order and
+// moves on by itself once a segment is full; arriving forward starts on the first segment.
+export async function typeDate(page: Page, target: Locator, date: string) {
+  const [year = "", month = "", day = ""] = date.split("-");
+  const digits: Record<string, string> = { year, month, day };
+  const order = await page.evaluate(() =>
+    new Intl.DateTimeFormat(navigator.language)
+      .formatToParts(new Date(2026, 0, 2))
+      .map((part) => part.type)
+      .filter((type) => type !== "literal"),
+  );
+  await tabTo(page, target, "Tab");
+  for (const segment of order) await page.keyboard.type(digits[segment] ?? "");
+}
 // Concurrent tests pass their own `expect`: expect.poll needs the current test.
 // `observe` only records each polled value list (diagnostics); it never changes the result.
 export async function choose(

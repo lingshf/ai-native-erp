@@ -123,6 +123,7 @@ const filenames = [
   "034-ai-document-origins.sql",
   "035-open-item-month-balances.sql",
   "036-costing-postings.sql",
+  "037-bank-statements.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -171,6 +172,31 @@ export const costingPostingNames: readonly string[] = [
   ...costingPostingTables.map((name) => `table:${name}`),
   "index:costing_posting_runs_date",
   ...costingPostingTables.flatMap((name) => [
+    `trigger:${name}_no_update`,
+    `trigger:${name}_no_delete`,
+  ]),
+];
+export const bankStatementMigrationVersion = filenames.indexOf("037-bank-statements.sql") + 1;
+const bankStatementTables = [
+  "bank_accounts",
+  "bank_statements",
+  "bank_statement_lines",
+  "bank_adjustments",
+  "bank_adjustment_reversals",
+  "bank_matches",
+  "bank_match_events",
+  "bank_statement_events",
+];
+/** Schema objects migration 037 adds (FG26, D1178). */
+export const bankStatementNames: readonly string[] = [
+  ...bankStatementTables.map((name) => `table:${name}`),
+  "index:bank_statements_account_start",
+  "index:bank_matches_journal_line",
+  "index:bank_matches_statement_line",
+  "view:bank_valid_matches",
+  "trigger:bank_matches_one_valid",
+  "trigger:bank_match_events_no_bank_entry",
+  ...bankStatementTables.flatMap((name) => [
     `trigger:${name}_no_update`,
     `trigger:${name}_no_delete`,
   ]),
@@ -585,6 +611,7 @@ export async function inspectSchema(
       ...(latest >= aiOriginMigrationVersion ? aiOriginNames : []),
       ...(latest >= ageingCacheMigrationVersion ? ageingCacheNames : []),
       ...(latest >= costingPostingMigrationVersion ? costingPostingNames : []),
+      ...(latest >= bankStatementMigrationVersion ? bankStatementNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");

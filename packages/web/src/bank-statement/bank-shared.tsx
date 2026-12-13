@@ -1,0 +1,61 @@
+import { BANK_CSV_HEADER, type BankStatementStatus } from "@erp/core/contracts/bank-statement";
+import { MessageBar } from "../ui/components/message-bar.tsx";
+import type { BankText } from "./bank-labels.ts";
+import type { Refusal } from "./bank-api.ts";
+
+// FG26-A §11: what the list, the import form and the detail all show the same way.
+
+const statusIcons: Record<BankStatementStatus, string> = {
+  open: "○ ",
+  completed: "✓ ",
+  voided: "⊘ ",
+};
+
+/** A statement's status in text and an icon, never colour alone. */
+export function StatementStatus({ status, t }: { status: BankStatementStatus; t: BankText }) {
+  return (
+    <span className={`bank-status-${status}`}>
+      <span aria-hidden="true">{statusIcons[status]}</span>
+      {t(`bankStatement.status.${status}`)}
+    </span>
+  );
+}
+
+/** Any other failed read or write (network, 5xx, unexpected): `loadFailed` with [Retry]. */
+export function LoadFailed({ t, retry }: { t: BankText; retry: () => void }) {
+  return (
+    <MessageBar tone="danger" role="alert">
+      <p>{t("bankStatement.loadFailed")}</p>
+      <button type="button" className="btn btn-secondary" onClick={retry}>
+        {t("master.retry")}
+      </button>
+    </MessageBar>
+  );
+}
+
+/** A refusal's sentence; a CSV line's refusal starts with its line number. */
+export function refusalText(t: BankText, { issue, key }: Refusal): string {
+  const message = t(key, { reason: issue.code, header: BANK_CSV_HEADER });
+  return issue.line === undefined
+    ? message
+    : t("bankStatement.lineIssue", { line: issue.line, message });
+}
+
+/** Refusals outside any field, each its own sentence. */
+export function Refusals({ refusals, t }: { refusals: readonly Refusal[]; t: BankText }) {
+  if (!refusals.length) return null;
+  return (
+    <MessageBar tone="danger" role="alert">
+      {refusals.map((refusal, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: refusals are a fixed list per response.
+        <p key={index}>{refusalText(t, refusal)}</p>
+      ))}
+    </MessageBar>
+  );
+}
+
+export const listLink = (company: string, bankAccount: string) =>
+  `/bank-statements?${new URLSearchParams({ company, ...(bankAccount ? { bankAccount } : {}) })}`;
+/** A statement keeps its account in the address, so [Back to the list] returns to that account. */
+export const statementLink = (company: string, bankAccount: string, id: string, page?: number) =>
+  `/bank-statements/${id}?${new URLSearchParams({ company, bankAccount, ...(page ? { page: String(page) } : {}) })}`;

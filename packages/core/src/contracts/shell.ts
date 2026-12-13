@@ -22,6 +22,7 @@ export const errorCodeSchema = z.enum([
   "AI_BUSY",
   "AI_RESPONSE",
   "AI_CLEANUP",
+  "PAYLOAD_TOO_LARGE",
 ]);
 
 export const errorSchema = z.strictObject({

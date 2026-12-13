@@ -582,6 +582,9 @@
   "packages/web/test/consolidation-elimination.test.tsx": 6000,
   "packages/core/test/costing-posting-keys.test.ts": 300,
   "packages/core/test/costing-posting.test.ts": 600,
+  "packages/infra/test/bank-statement-migration.test.ts": 5300,
+  "packages/core/test/bank-statement-csv.test.ts": 200,
+  "packages/infra/test/http/bank-statements.test.ts": 26000,
   "packages/infra/test/costing-posting-migration.test.ts": 1600,
   "packages/infra/test/http/costing-posting-reversal.test.ts": 12000,
   "packages/infra/test/http/costing-posting.test.ts": 15000,
@@ -816,5 +819,7 @@
   "packages/web/test/investment-property-claims.test.tsx": 5000,
   "packages/web/test/investment-property-state.test.tsx": 5000,
   "packages/web/test/investment-property-races.test.tsx": 7000,
-  "packages/web/test/investment-property-loading.test.tsx": 4000
+  "packages/web/test/investment-property-loading.test.tsx": 4000,
+  "packages/web/test/bank-statements.test.tsx": 3000,
+  "packages/infra/test/http/bank-statements-gui.slow.test.ts": 15000
 }

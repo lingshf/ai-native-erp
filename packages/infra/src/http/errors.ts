@@ -41,6 +41,8 @@ const errors: Record<number, { code: ErrorResponse["code"]; messageKey: string }
   404: { code: "NOT_FOUND", messageKey: "api.error.notFound" },
   405: { code: "METHOD_NOT_ALLOWED", messageKey: "api.error.methodNotAllowed" },
   409: { code: "CONFLICT", messageKey: "api.error.conflict" },
+  // FG26-A §3: a body over Fastify's 1 MiB limit is refused before parsing.
+  413: { code: "PAYLOAD_TOO_LARGE", messageKey: "api.error.payloadTooLarge" },
   415: { code: "UNSUPPORTED_MEDIA_TYPE", messageKey: "api.error.unsupportedMediaType" },
   503: { code: "UNAVAILABLE", messageKey: "api.error.unavailable" },
   502: { code: "AI_RESPONSE", messageKey: "api.error.ai.response" },
