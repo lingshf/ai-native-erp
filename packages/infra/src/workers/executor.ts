@@ -260,6 +260,7 @@ export class SqliteExecutor implements ApplicationExecutor {
         report: bind("tradeDocs", "report"),
         reconciliation: bind("tradeDocs", "reconciliation"),
         itemDetail: bind("tradeDocs", "itemDetail"),
+        cashForecast: bind("tradeDocs", "cashForecast"),
         previewAction: bind("tradeDocs", "previewAction"),
         confirmAction: bind("tradeDocs", "confirmAction"),
         actions: bind("tradeDocs", "actions"),

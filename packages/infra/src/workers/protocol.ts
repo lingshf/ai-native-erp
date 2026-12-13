@@ -1,4 +1,5 @@
 import {
+  CashForecastError,
   DomainError,
   FxError,
   StorageError,
@@ -6,6 +7,7 @@ import {
   TradeInventoryError,
 } from "@erp/core/application";
 import type {
+  CashForecastReason,
   ExecutionLane,
   FxReason,
   ServiceName,
@@ -85,6 +87,11 @@ export type SafeWorkerError =
       readonly path: string;
       readonly params: Partial<Record<TaxErrorParam, string>>;
     }
+  | {
+      readonly kind: "cashForecast";
+      readonly reason: CashForecastReason;
+      readonly params: Partial<Record<"field" | "rule", string>>;
+    }
   | { readonly kind: "storage"; readonly code: StorageError["code"] };
 export type WorkerReply =
   | { readonly type: "ready" }
@@ -125,6 +132,10 @@ export function safeWorkerError(error: unknown): SafeWorkerError {
   if (error instanceof FxError)
     return { kind: "fx", reason: error.reason, params: pickParams(error.params, FX_ERROR_PARAMS) };
   if (error instanceof TaxSettlementError) return taxWorkerError(error);
+  if (error instanceof CashForecastError) {
+    const params = pickParams(error.params, ["field", "rule"] as const);
+    return { kind: "cashForecast", reason: error.reason, params };
+  }
   if (error instanceof DomainError) return { kind: "domain", code: error.code, issue: error.issue };
   return { kind: "storage", code: error instanceof StorageError ? error.code : "STORAGE_FAILURE" };
 }
@@ -133,6 +144,7 @@ export function restoreWorkerError(error: SafeWorkerError): Error {
     return new TradeInventoryError(error.reason, error.path, error.params);
   if (error.kind === "fx") return new FxError(error.reason, error.params);
   if (error.kind === "tax") return new TaxSettlementError(error.reason, error.params, error.path);
+  if (error.kind === "cashForecast") return new CashForecastError(error.reason, error.params);
   return error.kind === "domain"
     ? new DomainError(error.code, error.issue)
     : new StorageError(error.code);

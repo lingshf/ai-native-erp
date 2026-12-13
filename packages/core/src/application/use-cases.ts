@@ -45,6 +45,7 @@ export interface ApplicationServices {
     | "report"
     | "reconciliation"
     | "itemDetail"
+    | "cashForecast"
   >;
   tradeQuotes: Pick<
     TradeQuoteService,
@@ -157,6 +158,7 @@ export const applicationLanes = {
     list: "light",
     detail: "light",
     openItems: "light",
+    cashForecast: "heavy",
   },
   tradeQuotes: {
     createQuote: "write",
