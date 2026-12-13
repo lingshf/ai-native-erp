@@ -261,7 +261,7 @@ const MONEY_TOKEN = /(?<![\d.,])\d{1,3}(?:,\d{3})*\.\d\d(?![\d,]|\.\d)/gu;
 // v0.42.0 scenes 71-75: routes and locators (top level, before the scene loop runs).
 const SALES_MIX_ROUTE = /^#\/management\/sales-mix(\?|$)/u;
 const GRANT_ROUTE = /^#\/government-grants(\?|$)/u;
-const MINUS = (value) => new RegExp(`(?<![\\d.,])[-\\u2212]${value.replace(/[.]/gu, "\\.")}(?![\\d,]|\\.\\d)`, "u");
+const MINUS = (value) => new RegExp(`(?<![\\d.,])[-\\u2212]${value.replace(/[.]/gu, "\\.")}(?!\\d|,\\d|\\.\\d)`, "u");
 const salesMixTable = (page) => page.locator('table[aria-labelledby="sm-mix-table"]');
 const salesMixProducts = (page) => page.locator('table[aria-labelledby="sm-products-table"]');
 const oldAnswer = (page) => page.locator(".ai-interpret article.ai-result .ai-interpret-answer");
@@ -1317,7 +1317,7 @@ function fa14LeaseLiability(args) {
 
 /** The page's formatted amount ("1,000,000.00"), not part of a longer number. */
 function money(value) {
-  return new RegExp(`(?<![\\d.,])${value.replace(/[.]/gu, "\\.")}(?![\\d,]|\\.\\d)`, "u");
+  return new RegExp(`(?<![\\d.,])${value.replace(/[.]/gu, "\\.")}(?!\\d|,\\d|\\.\\d)`, "u");
 }
 /** The answer's unformatted amount ("1000000.00"): optional thousands commas, a ".00" tail optional. */
 function plain(value) {

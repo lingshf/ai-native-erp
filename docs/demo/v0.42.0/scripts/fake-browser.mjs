@@ -40,7 +40,7 @@ const TERMS_ANSWER = "演示解读：这是付款条件 N10W 虚构 N10W。贷�
 const OFFSET_ANSWER = "演示解读：合计成本 200000.00 元，合计可变现净值 190000.00 元。各项的计提与转回相互抵消，合计净额为 0，但仍需逐项作分录。 Demo interpretation: Total cost is 200000.00 and total net realizable value 190000.00. Item provisions and reversals offset, so the net total is 0, but each item still needs its entry. ";
 // v0.42.0 scenes 71-75 (infra demo-ai-sales-mix.ts, demo-ai-government-grant.ts, demo-ai-deferred-tax.ts): the answer of each page, both languages.
 const MA22_ANSWER = "演示解读：组合单位边际贡献 W = 245.00 元，组合单位售价 S = 690.00 元，加权边际贡献率 35.51%。 Demo interpretation: Mix unit: W = 245.00, S = 690.00, weighted ratio 35.51%.";
-const MA22_NEGATIVE_ANSWER = "演示解读：组合单位边际贡献 W = -10.00 元，保本不可达。 Demo interpretation: Mix unit: W = -10.00, break-even is not reachable.";
+const MA22_NEGATIVE_ANSWER = "演示解读：组合单位边际贡献为负，保本不可达。 Demo interpretation: Mix unit: W = -10.00, S = 690.00, break-even is not reachable.";
 const FA26_ANSWER = "演示解读：第 1 年总额法折旧 120000.00 元，递延收益摊销 60000.00 元，净影响 60000.00 元；净额法折旧 60000.00 元。 Demo interpretation: Year 1: gross depreciation 120000.00, release 60000.00, net effect 60000.00; net-method depreciation 60000.00.";
 const FA26_WIDE_ANSWER = "演示解读：第 1 年总额法折旧 19999999.99 元，递延收益摊销 20000000.00 元。 Demo interpretation: Year 1: gross depreciation 19999999.99, release 20000000.00.";
 const FA11_ANSWER = "演示解读：应纳税所得额为 1000000.00 元，递延所得税 -2500.00 元，所得税费用 252500.00 元。所得税费用大于应交所得税：递延所得税负债本期减少 3500.00 元，递延所得税资产本期增加 1000.00 元，两项变动的净影响即上文的递延所得税。 Demo interpretation: deferred tax -2500.00, so income tax expense 252500.00. The expense is above the tax payable: the deferred tax liability fell by 3500.00 and the asset rose by 1000.00; their net effect is the deferred tax expense above.";
