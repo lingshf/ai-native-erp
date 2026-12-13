@@ -819,5 +819,7 @@
   "packages/web/test/investment-property-claims.test.tsx": 5000,
   "packages/web/test/investment-property-state.test.tsx": 5000,
   "packages/web/test/investment-property-races.test.tsx": 7000,
-  "packages/web/test/investment-property-loading.test.tsx": 4000
+  "packages/web/test/investment-property-loading.test.tsx": 4000,
+  "packages/web/test/bank-statements.test.tsx": 3000,
+  "packages/infra/test/http/bank-statements-gui.slow.test.ts": 15000
 }

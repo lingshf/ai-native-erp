@@ -61,6 +61,7 @@ export const navigation: readonly NavGroup[] = [
       { to: "/fx-revaluations", label: "shell.fxRevaluations" },
       { to: "/period-close", label: "close.title" },
       { to: "/bank-reconciliation", label: "shell.bankReconciliation" },
+      { to: "/bank-statements", label: "shell.bankStatements" },
       { to: "/bad-debt-allowance", label: "shell.badDebt" },
       { to: "/profit-appropriation", label: "shell.profitAppropriation" },
       { to: "/deferred-tax", label: "shell.deferredTax" },

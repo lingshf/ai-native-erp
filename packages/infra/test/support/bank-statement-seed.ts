@@ -97,6 +97,15 @@ export async function seedBankTemplate(filename: string): Promise<void> {
   }
 }
 
+/** One more eligible cash account in DEFAULT, for a flow that registers its own bank account. */
+export async function addCashAccount(filename: string, code: string, name: string) {
+  const store = createMasterDataStore({ filename });
+  try {
+    await new MasterDataService(store).saveAccount("DEFAULT", cashAccount(code, name, {}), 0);
+  } finally {
+    await store.close();
+  }
+}
 /** Registers cash account 1000 as a bank account and imports March, then April, through the service. */
 export async function seedBankStatements(store: BankStatementStore, options: BankSeedOptions) {
   const tools = {
