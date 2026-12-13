@@ -345,3 +345,13 @@ export {
 } from "./fa28-asset-group-impairment.ts";
 export { fa28Contrasts } from "./fa28-asset-group-impairment-contrasts.ts";
 export { fa28Figures } from "./figures-fa28.ts";
+export type * from "./cost-of-capital-types.ts";
+export {
+  ma23CostOfCapital,
+  ma23FieldErrors,
+  ma23Inputs,
+  withMa23,
+  withMa23Expected,
+} from "./ma23-cost-of-capital.ts";
+export { ma23Contrasts } from "./ma23-cost-of-capital-contrasts.ts";
+export { ma23Figures } from "./figures-ma23.ts";

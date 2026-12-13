@@ -64,6 +64,7 @@ import { demoTradeConfig } from "./demo-ai-trade-config.ts";
 import { demoCashForecast } from "./demo-ai-cash-forecast.ts";
 import { demoAssetGroupImpairment } from "./demo-ai-asset-group-impairment.ts";
 import { demoBankStatement } from "./demo-ai-bank-statement.ts";
+import { demoCostOfCapital } from "./demo-ai-cost-of-capital.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
 import { demoSegment } from "./demo-ai-segment.ts";
@@ -173,6 +174,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "cashForecast") return demoCashForecast(context);
   if (context.scope === "assetGroupImpairment") return demoAssetGroupImpairment(context);
   if (context.scope === "bankStatement") return demoBankStatement(context);
+  if (context.scope === "costOfCapital") return demoCostOfCapital(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (
     (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoInsight

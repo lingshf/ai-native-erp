@@ -2,6 +2,9 @@
 // server, by mouse (en, green), and ✦ without principles when teaching is off; nothing is written
 // (D859). The FA samples: textbook-walkthrough-fa-gui. Saving, the list and deep-link prefills:
 // textbook-gui and companies-textbook-gui tests.
+// FAMA-56 (D1195): MA-23, the cost of capital, by keyboard after MA-22, 390 px in en green and zh red.
+// It took the one MA case past 90 s, so (D1134, as the FA walk) it splits at MA-12 / MA-13; a new MA
+// sample goes at the end of the last case; split again once a case passes 60 s.
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import type { Page } from "playwright";
@@ -137,37 +140,51 @@ async function draftMa4(page: Page, writes: WriteGuard, januaryExpenses: Map<str
   });
 }
 
-test("management accounting with the mouse: MA-1 to MA-22 (en, green)", async () => {
-  await runCase(suite.options("walkthrough-ma", "en", "green"), async (page) => {
-    const writes = suite.guard();
-    await teachingOn(page, "en", "green");
-    page.on("dialog", (dialog) => void dialog.accept());
-    await walkMa1(page, writes);
-    await expectTheme(page, "green");
-    await walkMa2(page, writes);
-    await walkMa3(page, writes);
-    await draftMa4(page, writes, await walkMa4(page, writes));
-    const list = companies();
-    await samples.walkMa5(page, writes, list);
-    await samples.walkMa6(page, writes, list);
-    await samples.walkMa7(page, writes, list);
-    await samples.walkMa8(page, writes, list);
-    await samples.walkMa9(page, writes, list);
-    await samples.walkMa10(page, writes, list);
-    await samples.walkMa11(page, writes, list);
-    await samples.walkMa12(page, writes, list);
-    await samples.walkMa13(page, writes, list);
-    await samples.walkMa14(page, writes, list);
-    await samples.walkMa15(page, writes, list);
-    await samples.walkMa16(page, writes, list);
-    await samples.walkMa17(page, writes, list);
-    await samples.walkMa18(page, writes, list);
-    await samples.walkMa19(page, writes, list);
-    await samples.walkMa20(page, writes, list);
-    await samples.walkMa21(page, writes, list);
-    await samples.walkMa22(page, writes, list);
-  });
-}, 90_000);
+type Walk = (page: Page, writes: WriteGuard) => Promise<void>;
+
+/** One case in en / green with teaching on, dialogs accepted and writes guarded. */
+function walkthroughCase(name: string, samplesWalked: string, walk: Walk) {
+  test(`management accounting with the mouse: ${samplesWalked} (en, green)`, async () => {
+    await runCase(suite.options(name, "en", "green"), async (page) => {
+      const writes = suite.guard();
+      await teachingOn(page, "en", "green");
+      page.on("dialog", (dialog) => void dialog.accept());
+      await walk(page, writes);
+    });
+  }, 90_000);
+}
+
+walkthroughCase("walkthrough-ma", "MA-1 to MA-12", async (page, writes) => {
+  await walkMa1(page, writes);
+  await expectTheme(page, "green");
+  await walkMa2(page, writes);
+  await walkMa3(page, writes);
+  await draftMa4(page, writes, await walkMa4(page, writes));
+  const list = companies();
+  await samples.walkMa5(page, writes, list);
+  await samples.walkMa6(page, writes, list);
+  await samples.walkMa7(page, writes, list);
+  await samples.walkMa8(page, writes, list);
+  await samples.walkMa9(page, writes, list);
+  await samples.walkMa10(page, writes, list);
+  await samples.walkMa11(page, writes, list);
+  await samples.walkMa12(page, writes, list);
+});
+
+walkthroughCase("walkthrough-ma-2", "MA-13 to MA-23", async (page, writes) => {
+  const list = companies();
+  await samples.walkMa13(page, writes, list);
+  await samples.walkMa14(page, writes, list);
+  await samples.walkMa15(page, writes, list);
+  await samples.walkMa16(page, writes, list);
+  await samples.walkMa17(page, writes, list);
+  await samples.walkMa18(page, writes, list);
+  await samples.walkMa19(page, writes, list);
+  await samples.walkMa20(page, writes, list);
+  await samples.walkMa21(page, writes, list);
+  await samples.walkMa22(page, writes, list);
+  await samples.walkMa23(page, writes, list);
+});
 
 test("teaching off: the MA-1 answer has no accounting principles (zh, red)", async () => {
   await runCase(suite.options("walkthrough-teaching-off", "zh", "red"), async (page) => {

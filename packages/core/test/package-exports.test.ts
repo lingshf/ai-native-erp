@@ -131,6 +131,9 @@ const domainContracts = [
   "asset-group-impairment-claims",
   "asset-group-impairment-schema",
   "bank-closing",
+  "cost-of-capital",
+  "cost-of-capital-claims",
+  "cost-of-capital-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

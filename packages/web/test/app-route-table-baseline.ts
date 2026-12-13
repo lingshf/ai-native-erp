@@ -305,6 +305,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-56 (D1195): appended after asset-group-impairment.
+  [
+    "/management/cost-of-capital",
+    "/management/cost-of-capital",
+    "../src/cost-of-capital/CostOfCapital.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -514,4 +522,6 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.management", "shell.highLow", "/management/high-low", false],
   // FAMA-53 (D1174): appended after high-low.
   ["shell.nav.management", "shell.salesMix", "/management/sales-mix", false],
+  // FAMA-56 (D1195): appended after sales-mix.
+  ["shell.nav.management", "shell.costOfCapital", "/management/cost-of-capital", false],
 ];
