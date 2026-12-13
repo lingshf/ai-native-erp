@@ -2210,7 +2210,7 @@ function fa26Grant(args) {
   return calculatorInterpret(args, { id: "FA-26", figure: money("120,000.00"), explain: L.explainGrant, name: "73-fa26-grant", route: GRANT_ROUTE, answerFigure: [plain("120000.00"), plain("60000.00")], anchor: (page) => schedule(page), also: rows, still: true });
 }
 
-// Scene 74 (FA-26, task book case 10, the widest input): C 999,999,999.99, G 999,999,999.98, n 50. Three separate checks: 50 rendered rows (a count, not on one screen), the year-26 row label on screen and its amounts bound to their column headers (gross depreciation 19,999,999.99, release 20,000,000.00, net effect -0.01, net-method depreciation 0.00), and the three notes: the effect and the gross-negative note are the two rounding notes, the coverage note is the third and says nothing of rounding. 74 shoots year 26 with the answer, 74b the notes with the answer, 74c (only when the table overflows its wrap) the wide table scrolled to its last column, named ...-${tag}-scrolled, asserting only the final header inside the wrapper (TEMPLATE 28).
+// Scene 74 (FA-26, task book case 10, the widest input): C 999,999,999.99, G 999,999,999.98, n 50. Three separate checks: 50 rendered rows (a count, not on one screen), the year-26 row label on screen and its amounts bound to their column headers (gross depreciation 19,999,999.99, release 20,000,000.00, net effect -0.01, net-method depreciation 0.00), and the three notes: the effect and the gross-negative note are the two rounding notes, the coverage note is the third and says nothing of rounding. 74 shoots year 26 with the answer, 74b the notes with the answer, 74c (only when the table overflows its wrap) the wide table scrolled to its last column, named ...-${tag}-scrolled, anchored on the year-26 row (the 25 rows above it are taller than the viewport, so the header cannot share the frame): the clipped amount cells are asserted inside the wrapper and viewport with their values (TEMPLATE 28).
 async function fa26Widest({ page, combo, tag }) {
   await generate(page, combo);
   await openSample(page, combo, "FA-26");
@@ -2294,14 +2294,19 @@ async function fa26Widest({ page, combo, tag }) {
   const overflows = await wrap.evaluate((element) => element.scrollWidth > element.clientWidth);
   must(overflows || clipped.length === 0, `${tag} FA-26 year-26 cells ${clipped} are clipped but the wrap does not overflow`);
   if (overflows) {
-    await revealTop(page, schedule.locator("thead"));
+    // The 25 rows above year 26 are taller than the viewport, so the header cannot share this frame: anchor on the year-26 row, then scroll to the last column.
+    await revealTop(page, year26);
     await wrap.evaluate((element) => {
       element.scrollLeft = element.scrollWidth;
     });
     await page.waitForTimeout(200);
     const atEnd = async () => {
-      await mustBeOnScreen(page, headers.last(), `${tag} FA-26 last column header (scrolled)`, wrap);
-      for (const at of clipped) await mustBeOnScreen(page, cell(at), `${tag} FA-26 year-26 cell ${at} (clipped in 74, scrolled)`, wrap);
+      for (const at of clipped) {
+        await mustBeOnScreen(page, cell(at), `${tag} FA-26 year-26 cell ${at} (clipped in 74, scrolled)`, wrap);
+        const [, , value, what] = columns.find(([column]) => column === at);
+        const text = (await cell(at).innerText()).trim();
+        must(value.test(text), `${tag} FA-26 scrolled year-26 ${what} is "${text}"`);
+      }
     };
     await atEnd();
     await shoot(page, combo, `74c-fa26-widest-${tag}-scrolled`, { keepScroll: true, check: atEnd });
