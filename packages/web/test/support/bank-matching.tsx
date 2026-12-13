@@ -27,6 +27,17 @@ export const journalLine = (sourceRef: string, journalLineNo = 1) => ({
   sourceRef,
   memo: "",
 });
+/** A posting's draft entry as the service previews it (FG26-C §6). */
+export const draft = (sourceRef: string, dayGap = 0) => ({
+  date: "2026-03-05",
+  dayGap,
+  sourceRef,
+  lines: [
+    { account: "6603", name: "Bank charges", debit: "100.00", credit: "0.00" },
+    { account: "1002", name: "Main bank", debit: "0.00", credit: "100.00" },
+  ],
+  fingerprint: "b".repeat(64),
+});
 /** An outstanding item of the reconciliation; `settled` when reversed or a reversal (§6). */
 export const outstandingLine = (sourceRef: string, settled = false) => ({
   ...journalLine(sourceRef),
@@ -53,31 +64,43 @@ export type Replies = Partial<
 >;
 export const twoCandidates = () =>
   json({ items: [candidate(2, 1), candidate(5, 2)], nextCursor: null });
+export const adjustmentId = "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b";
 export const commandPaths = [
   `${statementPath}/auto-match`,
   `${base}/bank-matches`,
   `${base}/bank-matches/${match.id}/unmatch`,
+  `${base}/bank-adjustments/preview`,
+  `${base}/bank-adjustments`,
+  `${base}/bank-adjustments/${adjustmentId}/reverse`,
+  `${statementPath}/complete`,
+  `${statementPath}/reopen`,
 ];
 
 /**
  * The detail page; each route answers from its own queue, the last reply repeating. Line 1's
  * candidates default to one 2 days away and one 5 days away (beyond the auto-match window).
+ * `teaching` turns the teaching preference on (FG26-C §11).
  */
-export function openDetail(replies: Replies) {
+export function openDetail(replies: Replies, teaching = false) {
   const next = (queue: Replies[keyof Replies]) => {
     if (queue && queue.length > 1) return queue.shift();
     const last = queue?.[0];
     return last instanceof Response ? last.clone() : last;
   };
-  const opened = openPage(`/${statementId}`, (url, init) => {
-    const path = pathOf(url);
-    if (init?.method === "POST" && commandPaths.includes(path)) return next(replies.command);
-    if (path === `${statementPath}/lines/1/candidates`)
-      return next(replies.candidates) ?? twoCandidates();
-    if (path === `${statementPath}/reconciliation`) return next(replies.reconciliation);
-    if (path === statementPath) return next(replies.detail);
-    return undefined;
-  });
+  const opened = openPage(
+    `/${statementId}`,
+    (url, init) => {
+      const path = pathOf(url);
+      if (init?.method === "POST" && commandPaths.includes(path)) return next(replies.command);
+      if (path === `${statementPath}/lines/1/candidates`)
+        return next(replies.candidates) ?? twoCandidates();
+      if (path === `${statementPath}/reconciliation`) return next(replies.reconciliation);
+      if (path === statementPath) return next(replies.detail);
+      return undefined;
+    },
+    "en",
+    teaching,
+  );
   const sent = (path: string) =>
     opened.fetchMock.mock.calls
       .filter(([url, call]) => pathOf(String(url)) === path && call?.method === "POST")

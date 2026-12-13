@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
 import { bankStatementIdSchema } from "@erp/core/contracts/bank-statement";
+import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import { decimalText } from "../management/page-text.ts";
 import { MasterDataFailure } from "../master-data-client.ts";
 import { MessageBar } from "../ui/components/message-bar.tsx";
@@ -9,11 +10,13 @@ import type { Language } from "../ui/labels.ts";
 import { type StatementDetail, bankKeys, fetchStatement, postVoid } from "./bank-api.ts";
 import type { BankText } from "./bank-labels.ts";
 import { ActionError, LoadFailed, StatementStatus, statementLink } from "./bank-shared.tsx";
+import { CloseActions } from "./close-actions.tsx";
 import { MatchedLines } from "./line-matching.tsx";
-import { ReconciliationPanel } from "./reconciliation-panel.tsx";
+import { type ReconcileJudgment, reconcileStatus } from "./match-judgment.ts";
+import { ReconciliationPanel, useReconciliation } from "./reconciliation-panel.tsx";
 
 type Shown = { t: BankText; language: Language };
-type Where = { company: string; id: string; page: string };
+type Where = { company: string; id: string; page: string; teaching: boolean };
 
 /** §4 void: an inline question, then the service decides whether this statement may go. */
 function VoidAction({
@@ -68,7 +71,12 @@ function VoidAction({
 }
 
 /** The detail's header facts as a description list. */
-function StatementFacts({ statement, t, language }: Shown & { statement: StatementDetail }) {
+function StatementFacts({
+  statement,
+  statusLabel,
+  t,
+  language,
+}: Shown & { statement: StatementDetail; statusLabel: string | null }) {
   const facts: [string, ReactNode][] = [
     [
       t("bankStatement.column.period"),
@@ -79,7 +87,7 @@ function StatementFacts({ statement, t, language }: Shown & { statement: Stateme
     [t("bankStatement.column.lineCount"), statement.lineCount],
     [
       t("bankStatement.column.status"),
-      <StatementStatus key="status" status={statement.status} t={t} />,
+      <StatementStatus key="status" status={statement.status} label={statusLabel} t={t} />,
     ],
   ];
   return (
@@ -123,26 +131,71 @@ function LinePages({
   );
 }
 
+/** FG26-C §10: ✦ explains this statement's reconciliation; a voided one has none to explain. */
+function StatementInterpret({
+  company,
+  statement,
+  teaching,
+  language,
+}: Shown & { company: string; statement: StatementDetail; teaching: boolean }) {
+  if (statement.status === "voided") return null;
+  return (
+    <InterpretButton
+      key={statement.id}
+      target={{
+        company,
+        month: statement.endDate.slice(0, 7),
+        scope: { kind: "bankStatement", statementId: statement.id },
+      }}
+      teaching={teaching}
+      language={language}
+    />
+  );
+}
+
 function StatementView({
   company,
   statement,
+  teaching,
   t,
   language,
-}: Shown & { company: string; statement: StatementDetail }) {
+}: Shown & { company: string; statement: StatementDetail; teaching: boolean }) {
+  const live = statement.status !== "voided";
+  const pages = useReconciliation(company, statement.id, live);
+  const judgment: ReconcileJudgment = reconcileStatus(statement, pages.data?.pages[0], t, language);
   return (
     <section aria-labelledby="bank-detail">
       <h2 id="bank-detail">{t("bankStatement.detail", { number: statement.number })}</h2>
+      <StatementInterpret
+        company={company}
+        statement={statement}
+        teaching={teaching}
+        t={t}
+        language={language}
+      />
       {statement.replacesNumber && (
         <p>{t("bankStatement.replaces", { number: statement.replacesNumber })}</p>
       )}
-      <StatementFacts statement={statement} t={t} language={language} />
+      <StatementFacts
+        statement={statement}
+        statusLabel={judgment.statusLabel}
+        t={t}
+        language={language}
+      />
+      {judgment.warning && (
+        <MessageBar tone="warning" role="status">
+          <p>{judgment.warning}</p>
+        </MessageBar>
+      )}
+      <CloseActions company={company} statement={statement} t={t} />
       <VoidAction company={company} statement={statement} t={t} />
       <MatchedLines company={company} statement={statement} t={t} language={language} />
       <LinePages company={company} statement={statement} t={t} />
-      {statement.status !== "voided" && (
+      {live && (
         <ReconciliationPanel
-          company={company}
-          statementId={statement.id}
+          pages={pages}
+          judgment={judgment}
+          teaching={teaching}
           t={t}
           language={language}
         />
@@ -150,10 +203,9 @@ function StatementView({
     </section>
   );
 }
-
 const missing = (error: unknown) => error instanceof MasterDataFailure && error.status === 404;
 
-function LoadedStatement({ company, id, page, t, language }: Shown & Where) {
+function LoadedStatement({ company, id, page, teaching, t, language }: Shown & Where) {
   const detail = useQuery({
     queryKey: [...bankKeys.statement(company, id), page],
     queryFn: ({ signal }) => fetchStatement(company, id, page, signal),
@@ -161,7 +213,15 @@ function LoadedStatement({ company, id, page, t, language }: Shown & Where) {
   if (detail.isPending) return <p role="status">{t("master.loading")}</p>;
   if (missing(detail.error)) return <p role="alert">{t("bankStatement.notFound")}</p>;
   if (detail.isError) return <LoadFailed t={t} retry={() => void detail.refetch()} />;
-  return <StatementView company={company} statement={detail.data} t={t} language={language} />;
+  return (
+    <StatementView
+      company={company}
+      statement={detail.data}
+      teaching={teaching}
+      t={t}
+      language={language}
+    />
+  );
 }
 
 /** §11 entry: a malformed id is refused here, before any request. */

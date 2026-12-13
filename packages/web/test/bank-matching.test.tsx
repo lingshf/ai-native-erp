@@ -1,5 +1,5 @@
-// FG26-B §5, §7, §11: the detail's match column, [Auto-match], [Unmatch], and the read-only
-// reconciliation (rules 29, 30). [Choose entry] is in bank-match-dialog.test.tsx.
+// FG26-B §5, §7, §11: the detail's match column, [Auto-match], [Unmatch], and the
+// reconciliation (rules 29, 30); FG26-C's sentences and actions are in bank-closing.test.tsx. [Choose entry] is in bank-match-dialog.test.tsx.
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { DetailLine } from "../src/bank-statement/bank-api.ts";
@@ -84,7 +84,7 @@ describe("matching lines (§5, §11)", () => {
   });
 });
 
-describe("reconciliation, read only (§7)", () => {
+describe("reconciliation (§7)", () => {
   it("says the difference only when there is one, and pages the outstanding items", async () => {
     const { t, fetchMock } = openDetail({
       detail: [json(detail())],
@@ -118,12 +118,15 @@ describe("reconciliation, read only (§7)", () => {
     expect(screen.queryByRole("button", { name: t("bankStatement.loadMore") })).toBeNull();
   });
 
-  it("says a zero difference without the difference sentence", async () => {
-    const { t } = openDetail({ detail: [json(detail())], reconciliation: [json(figures("0.00"))] });
+  it("says a zero difference without the difference sentence while lines remain to book", async () => {
+    const { t } = openDetail({
+      detail: [json(detail())],
+      reconciliation: [json(figures("0.00", { unmatchedLines: [1] }))],
+    });
     expect(await screen.findByText(t("bankStatement.reconcile.balanced"))).toBeTruthy();
     expect(screen.queryByText(t("bankStatement.reconcile.differs", { amount: "0.00" }))).toBeNull();
+    expect(screen.queryByText(t("bankStatement.reconcile.completable"))).toBeNull();
     expect(screen.getByText(t("bankStatement.reconcile.noOutstanding"))).toBeTruthy();
-    expect(screen.getByText(t("bankStatement.reconcile.noneToBook"))).toBeTruthy();
   });
 
   it("explains amount_range instead of showing figures", async () => {

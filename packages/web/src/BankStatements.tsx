@@ -52,7 +52,8 @@ function ImportRoute(props: Props) {
   );
 }
 
-function StatementRoute(props: Props) {
+/** FG26-C §11: a statement's teaching tips and ✦ follow the teaching preference. */
+function StatementRoute(props: Props & { teaching: boolean }) {
   const { id = "" } = useParams();
   const [params] = useSearchParams();
   return <StatementDetailPage key={id} id={id} page={params.get("page") ?? ""} {...props} />;
@@ -96,7 +97,7 @@ export default function BankStatements({ preferences }: { preferences: Preferenc
                 element={
                   <>
                     <BackToList company={company} t={t} />
-                    <StatementRoute {...props} />
+                    <StatementRoute {...props} teaching={teaching} />
                   </>
                 }
               />

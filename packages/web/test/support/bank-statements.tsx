@@ -77,10 +77,15 @@ export const refused = (status: number, code: string, params: Record<string, str
 type Handler = Parameters<typeof stubFetch>[0];
 
 /** Opens `/bank-statements` + `path`; `handler` answers the bank routes, the rest is the shell's. */
-export function openPage(path: string, handler: Handler, language: Language = "en") {
+export function openPage(
+  path: string,
+  handler: Handler,
+  language: Language = "en",
+  teaching = false,
+) {
   window.localStorage.setItem(
     preferenceStorageKey,
-    JSON.stringify({ language, theme: "red", teaching: false }),
+    JSON.stringify({ language, theme: "red", teaching }),
   );
   window.history.replaceState(null, "", `/#/bank-statements${path}`);
   const fetchMock = stubFetch(

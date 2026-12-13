@@ -1,10 +1,10 @@
 import { BANK_MATCH_WINDOW_DAYS } from "@erp/core/contracts/bank-matching";
 import { decimalText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
-import type { Reconciliation } from "./bank-api.ts";
+import type { Reconciliation, StatementDetail } from "./bank-api.ts";
 import type { BankText } from "./bank-labels.ts";
 
-// FG26-B rules 30, 33: each sentence that carries a condition is decided in one place only.
+// FG26-B, C rules 30, 33: each sentence that carries a condition is decided in one place only.
 
 export interface GapJudgment {
   /** Beyond the auto-match window: the match needs [Confirm cross-period match]. */
@@ -31,25 +31,52 @@ export function dateGap(dayGap: number, t: BankText): GapJudgment {
 }
 
 export interface ReconcileJudgment {
-  readonly balanced: boolean;
-  readonly text: string;
+  /** FG26-C §7 "Completed (invalidated matches)"; null where the status says it all. */
+  readonly statusLabel: string | null;
+  /** The sentence under the figures: null until they load. */
+  readonly sentence: string | null;
+  /** "N lines' matches have become invalid since completion: lines …"; null when none have. */
+  readonly warning: string | null;
 }
 
 const zero = /^-?0(\.0+)?$/u;
+type Judged = Pick<StatementDetail, "status" | "invalidatedLines">;
+type Figures = Pick<Reconciliation, "difference" | "unmatchedLines">;
 
-/** "The difference is 0", else "Difference X" with what does not add up. */
+/** What the figures say: completable, the difference, or the ledger moved since completion. */
+function figuresSentence(
+  status: StatementDetail["status"],
+  { difference, unmatchedLines }: Figures,
+  t: BankText,
+  language: Language,
+): string {
+  const amount = decimalText(difference, language);
+  if (!zero.test(difference))
+    return status === "completed"
+      ? t("bankStatement.reconcile.ledgerChanged", { amount })
+      : t("bankStatement.reconcile.differs", { amount });
+  return status === "open" && unmatchedLines.length === 0
+    ? t("bankStatement.reconcile.completable")
+    : t("bankStatement.reconcile.balanced");
+}
+
+/**
+ * §7: a completed statement is judged line by line on its valid matches, never by its difference,
+ * which other ledger changes may cancel; the figures' sentence follows from the difference.
+ */
 export function reconcileStatus(
-  { difference }: Pick<Reconciliation, "difference">,
+  { status, invalidatedLines }: Judged,
+  figures: Figures | undefined,
   t: BankText,
   language: Language,
 ): ReconcileJudgment {
-  const balanced = zero.test(difference);
-  return balanced
-    ? { balanced, text: t("bankStatement.reconcile.balanced") }
-    : {
-        balanced,
-        text: t("bankStatement.reconcile.differs", {
-          amount: decimalText(difference, language),
-        }),
-      };
+  const invalidated = status === "completed" && invalidatedLines.length > 0;
+  const lines = invalidatedLines.join(language === "zh" ? "、" : ", ");
+  return {
+    statusLabel: invalidated ? t("bankStatement.status.completedInvalid") : null,
+    sentence: figures ? figuresSentence(status, figures, t, language) : null,
+    warning: invalidated
+      ? t("bankStatement.reconcile.invalidated", { count: invalidatedLines.length, lines })
+      : null,
+  };
 }

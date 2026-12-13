@@ -1,7 +1,8 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { BANK_CSV_HEADER, type BankStatementStatus } from "@erp/core/contracts/bank-statement";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { BankText } from "./bank-labels.ts";
-import { type Refusal, issueOfError, refusalOf } from "./bank-api.ts";
+import { type Refusal, bankKeys, issueOfError, paramsOfError, refusalOf } from "./bank-api.ts";
 
 // FG26-A §11: what the list, the import form and the detail all show the same way.
 
@@ -11,12 +12,23 @@ const statusIcons: Record<BankStatementStatus, string> = {
   voided: "⊘ ",
 };
 
-/** A statement's status in text and an icon, never colour alone. */
-export function StatementStatus({ status, t }: { status: BankStatementStatus; t: BankText }) {
+/**
+ * A statement's status in text and an icon, never colour alone. `label` replaces the status's own
+ * words where a judgment says more, e.g. FG26-C §7 "Completed (invalidated matches)".
+ */
+export function StatementStatus({
+  status,
+  t,
+  label,
+}: {
+  status: BankStatementStatus;
+  t: BankText;
+  label?: string | null;
+}) {
   return (
     <span className={`bank-status-${status}`}>
       <span aria-hidden="true">{statusIcons[status]}</span>
-      {t(`bankStatement.status.${status}`)}
+      {label ?? t(`bankStatement.status.${status}`)}
     </span>
   );
 }
@@ -33,9 +45,17 @@ export function LoadFailed({ t, retry }: { t: BankText; retry: () => void }) {
   );
 }
 
-/** A refusal's sentence; a CSV line's refusal starts with its line number. */
-export function refusalText(t: BankText, { issue, key }: Refusal): string {
-  const message = t(key, { reason: issue.code, header: BANK_CSV_HEADER });
+/** Lines §7 cannot complete until their standing adjustment is reversed (§6), when any. */
+const owingText = (t: BankText, reverseRequired: string | undefined) =>
+  reverseRequired
+    ? ` ${t("bankStatement.error.reverseRequiredLines", { lines: reverseRequired })}`
+    : "";
+
+/** A refusal's sentence with the service's params; a CSV line's starts with its line number. */
+export function refusalText(t: BankText, { issue, key, params = {} }: Refusal): string {
+  const message =
+    t(key, { ...params, reason: issue.code, header: BANK_CSV_HEADER }) +
+    owingText(t, params.reverseRequired);
   return issue.line === undefined
     ? message
     : t("bankStatement.lineIssue", { line: issue.line, message });
@@ -67,10 +87,30 @@ export function ActionError({
   if (!error) return null;
   const refused = issueOfError(error);
   return refused ? (
-    <Refusals refusals={[refusalOf(refused)]} t={t} />
+    <Refusals refusals={[refusalOf(refused, paramsOfError(error))]} t={t} />
   ) : (
     <LoadFailed t={t} retry={retry} />
   );
+}
+
+/**
+ * A match, posting, completion or reopening changes the statement, its reconciliation, its lines'
+ * candidates and its row in the account's list: refetch them all.
+ */
+export function useStatementRefresh(
+  company: string,
+  { id, bankAccount }: { id: string; bankAccount: string },
+) {
+  const client = useQueryClient();
+  return () =>
+    Promise.all(
+      [
+        bankKeys.statement(company, id),
+        bankKeys.reconciliation(company, id),
+        bankKeys.candidatesOf(company, id),
+        bankKeys.statements(company, bankAccount),
+      ].map((queryKey) => client.invalidateQueries({ queryKey })),
+    );
 }
 
 /** [Load more] under a paged list, while the service has a next page. */
