@@ -163,7 +163,7 @@ class Loc {
     if (process.env.ERP_FAKE_NODIFF && /job-costing-difference/u.test(this.desc)) return null;
     if (process.env.ERP_FAKE_POINTSOFF && this.page.forecastChanged && /hl-points-table/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
     if (process.env.ERP_FAKE_FORECASTOFF && this.page.forecastChanged && /hl-forecast/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
-    if (process.env.ERP_FAKE_CLIPCELL && /nth\(25\)>css\(th,td\)>nth\(4\)$/u.test(this.desc)) return { x: 1439, y: 120, width: 200, height: 30 };
+    if (process.env.ERP_FAKE_CLIPCELL && (!this.page.gridScrolled || process.env.ERP_FAKE_CLIPSTAY) && /nth\(25\)>css\(th,td\)>nth\(4\)(?:>first)?$/u.test(this.desc)) return { x: 1439, y: 120, width: 200, height: 30 };
     if (process.env.ERP_FAKE_NOTESOFF && /gg-note/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
     if (process.env.ERP_FAKE_LINESOFF && this.page.answered && /凭证行|Journal lines/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
     if (process.env.ERP_FAKE_FIRSTGLOFF && this.page.answered && /(与总账核对：在产品|General ledger check: work in process)/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
@@ -294,7 +294,10 @@ class Loc {
     if (source.includes("activeElement")) return true;
     if (source.includes("clipPath")) return { name: "✦ 问 AI Ask AI", oneLine: true, hasSpan: true, hidden: false, spanRects: 1, spanInside: true, uncut: true, overflow: false };
     if (source.includes("element.scrollWidth > element.clientWidth")) return /gg-results-body/u.test(this.desc) ? Boolean(process.env.ERP_FAKE_GGOVERFLOW) : !process.env.ERP_FAKE_NOWRAPOVERFLOW;
-    if (source.includes("element.scrollLeft =")) return undefined;
+    if (source.includes("element.scrollLeft =")) {
+      if (/gg-results-body/u.test(this.desc)) this.page.gridScrolled = true;
+      return undefined;
+    }
     throw new Error(`fake browser: unsupported locator.evaluate ${source.slice(0, 60)}`);
   }
   async evaluateAll() {

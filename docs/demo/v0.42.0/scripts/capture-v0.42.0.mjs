@@ -2193,9 +2193,10 @@ async function ma22NotPositive({ page, combo, tag }) {
     const now = await answerText(page);
     must(MINUS("10.00").test(now) || /(?<![\d.,])[-\u2212]10(?![\d.,])/u.test(now), `${tag} MA-22 answer does not quote W -10.00: ${now}`);
   };
-  await quoted();
   log.push({ step: `${tag} MA-22 not-positive answer`, answer: await answerText(page) });
-  await shoot(page, combo, `72-ma22-not-positive-${tag}`, { check: quoted });
+  await revealTop(page, mix);
+  await quoted();
+  await shoot(page, combo, `72-ma22-not-positive-${tag}`, { keepScroll: true, check: quoted });
 }
 
 // Scene 73 (FA-26, FAMA-52): the sample (C 1,200,000.00, R 0, n 10, G 600,000.00): year 1 gross depreciation 120,000.00, release 60,000.00, net effect 60,000.00, net-method depreciation 60,000.00; the totals row 1,200,000.00 / 600,000.00. The answer quotes year 1 unformatted.
@@ -2270,12 +2271,28 @@ async function fa26Widest({ page, combo, tag }) {
     await mustBeOnScreen(page, oldAnswer(page), `${tag} FA-26 answer`);
   };
   await quoted(rowShown);
+  // Amount cells clipped by the wrap are evidenced in 74c; every other one is asserted inside the viewport for the 74 shot itself.
+  const seen = async (at) => {
+    try {
+      await mustBeOnScreen(page, cell(at), `${tag} FA-26 year-26 cell ${at}`, wrap);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const clipped = [];
+  for (const [at] of columns) if (!(await seen(at))) clipped.push(at);
+  const amountsShown = async () => {
+    await rowShown();
+    for (const [at] of columns) if (!clipped.includes(at)) await mustBeOnScreen(page, cell(at), `${tag} FA-26 year-26 cell ${at}`, wrap);
+  };
   log.push({ step: `${tag} FA-26 widest answer`, answer: await answerText(page), rows: await rows.count(), year26: await year26.innerText(), notes: await notes.allInnerTexts() });
-  await shoot(page, combo, `74-fa26-widest-${tag}`, { keepScroll: true, check: () => quoted(rowShown) });
+  await shoot(page, combo, `74-fa26-widest-${tag}`, { keepScroll: true, check: () => quoted(amountsShown) });
   await revealTop(page, notes.first());
   await quoted(notesShown);
   await shoot(page, combo, `74b-fa26-widest-notes-${tag}`, { keepScroll: true, check: () => quoted(notesShown) });
   const overflows = await wrap.evaluate((element) => element.scrollWidth > element.clientWidth);
+  must(overflows || clipped.length === 0, `${tag} FA-26 year-26 cells ${clipped} are clipped but the wrap does not overflow`);
   if (overflows) {
     await revealTop(page, schedule.locator("thead"));
     await wrap.evaluate((element) => {
@@ -2284,6 +2301,7 @@ async function fa26Widest({ page, combo, tag }) {
     await page.waitForTimeout(200);
     const atEnd = async () => {
       await mustBeOnScreen(page, headers.last(), `${tag} FA-26 last column header (scrolled)`, wrap);
+      for (const at of clipped) await mustBeOnScreen(page, cell(at), `${tag} FA-26 year-26 cell ${at} (clipped in 74, scrolled)`, wrap);
     };
     await atEnd();
     await shoot(page, combo, `74c-fa26-widest-${tag}-scrolled`, { keepScroll: true, check: atEnd });
