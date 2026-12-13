@@ -1,6 +1,6 @@
 // FG26-B §5: reference normalisation, day gaps and the two-round automatic match. Pure: the
 // service reads the unmatched lines and the candidate journal lines, this decides which pairs stand.
-import { BANK_MATCH_WINDOW_DAYS } from "../contracts/bank-matching.ts";
+import { BANK_MATCH_WINDOW_DAYS } from "@erp/core/contracts/bank-matching";
 
 /** The days either side of a line within which a journal line is a candidate. */
 export const MATCH_WINDOW_DAYS = BANK_MATCH_WINDOW_DAYS;
