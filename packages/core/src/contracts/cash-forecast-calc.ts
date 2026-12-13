@@ -1,14 +1,17 @@
-import type { CashForecastAssumptions, CashForecastResultDto } from "./cash-forecast.ts";
+import {
+  CASH_FORECAST_MAX_MINOR,
+  type CashForecastAssumptions,
+  type CashForecastResultDto,
+} from "./cash-forecast.ts";
 import { type CashForecastClaims, cashForecastClaims } from "./cash-forecast-claims.ts";
 
 // FG27-A (D1185): the pure cash forecast, shared by the endpoint and the `cashForecast` interpret
-// scope. Sums are BigInt; every rendered amount slot must stay within ±999,999,999,999.99 or the
-// whole forecast is `amount_range` (no partial result). Week k is [start + 7(k−1), start + 7k − 1].
+// scope. Sums are BigInt; every rendered amount slot must stay within ±CASH_FORECAST_MAX_MINOR minor
+// units (D1190, any scale) or the whole forecast is `amount_range` (no partial result). Week k is [start + 7(k−1), start + 7k − 1].
 
-/** The largest absolute amount, in cents, any rendered slot may hold. */
-export const CASH_FORECAST_MAX_MINOR = 99_999_999_999_999n;
+export { CASH_FORECAST_MAX_MINOR };
 
-/** One open item at the cut-off: its accounting-currency balance in cents. */
+/** One open item at the cut-off: its accounting-currency balance in minor units. */
 export interface CashForecastItem {
   readonly side: "AR" | "AP";
   readonly kind: "invoice" | "credit" | "advance";
@@ -16,7 +19,7 @@ export interface CashForecastItem {
   readonly amount: number;
 }
 export interface CashForecastSources {
-  /** Each `cash` account's closing balance in cents (debit positive). */
+  /** Each `cash` account's closing balance in minor units (debit positive). */
   readonly cash: readonly number[];
   readonly items: readonly CashForecastItem[];
 }

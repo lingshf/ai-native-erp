@@ -830,5 +830,6 @@
   "packages/core/test/contracts/cash-forecast.test.ts": 50,
   "packages/infra/test/demo-ai-cash-forecast.test.ts": 50,
   "packages/infra/test/http/ai-interpret-cash-forecast.test.ts": 6000,
-  "packages/infra/test/http/cash-forecast.test.ts": 4000
+  "packages/infra/test/http/cash-forecast.test.ts": 4000,
+  "packages/infra/test/http/cash-forecast-cap.test.ts": 3000
 }

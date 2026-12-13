@@ -40,7 +40,7 @@ export const cashForecastZh = {
   "cf.noResult": "暂无可解读的预测",
   "cf.staleAnswer": "假设或数据已更改，请重新解读",
   "cf.staleBooks": "账面已变化，请刷新后再解读",
-  "cf.amountRange": "有金额超出可显示范围（±999,999,999,999.99），不显示预测。",
+  "cf.amountRange": "有金额超出可显示范围（±{max}），不显示预测。",
   "cf.period": "起算月的上一月不是公司已有期间。",
   "cf.empty": "没有可排期的未结项",
   "cf.opening": "期初现金",

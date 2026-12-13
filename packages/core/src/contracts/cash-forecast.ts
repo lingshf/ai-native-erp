@@ -9,6 +9,12 @@ import { companyCodeSchema } from "./master-data.ts";
 export const CASH_FORECAST_MAX_WEEKS = 13;
 export const CASH_FORECAST_MAX_DELAY = 90;
 export const CASH_FORECAST_DEFAULT_WEEKS = 8;
+/**
+ * D1190: the largest absolute amount, in minor units of the base currency, any rendered slot may
+ * hold, for every scale 0–4 (scale 2 shows 999,999,999,999.99; scale 0 99,999,999,999,999; scale 4
+ * 9,999,999,999.9999). Any displayed limit is formatted from it at the company's scale.
+ */
+export const CASH_FORECAST_MAX_MINOR = 99_999_999_999_999n;
 
 export type CashForecastOverdue = "firstWeek" | "exclude";
 export const cashForecastOverdueValues = ["firstWeek", "exclude"] as const;
@@ -103,7 +109,11 @@ export const cashForecastQuerySchema = z.strictObject({
 });
 export type CashForecastQuery = z.infer<typeof cashForecastQuerySchema>;
 
-const amount = z.number().int().min(-99_999_999_999_999).max(99_999_999_999_999);
+const amount = z
+  .number()
+  .int()
+  .min(-Number(CASH_FORECAST_MAX_MINOR))
+  .max(Number(CASH_FORECAST_MAX_MINOR));
 const flows = z.strictObject({ inflow: amount, outflow: amount });
 const week = z.number().int().min(1).max(CASH_FORECAST_MAX_WEEKS);
 const fingerprint = z.string().regex(/^[0-9a-f]{64}$/u);

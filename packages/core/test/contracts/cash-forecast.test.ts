@@ -99,7 +99,7 @@ describe("cashForecast over the task book's ledger", () => {
     });
   });
 
-  it("use case 9: any slot past ±999,999,999,999.99 rejects the whole forecast", () => {
+  it("use case 9: any slot past ±99,999,999,999,999 minor units rejects the whole forecast (D1190)", () => {
     const max = Number(CASH_FORECAST_MAX_MINOR);
     const at = (amount: number) => ({ cash: [], items: [{ ...invoice("AR", 3, 0), amount }] });
     expect(cashForecast(at(max), base).status).toBe("result");

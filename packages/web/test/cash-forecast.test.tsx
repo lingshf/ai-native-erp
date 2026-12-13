@@ -42,6 +42,8 @@ const failure = (status: number, code: string, messageKey: string, params: objec
     status,
   );
 const text = () => document.querySelector(".cf")?.textContent ?? "";
+const rangeText = (t: typeof zh | typeof en, limit: string) =>
+  t["cf.amountRange"].replace("{max}", limit);
 
 describe("FG27-A cash forecast page", () => {
   it("shows use case 2's gap week below zero in words, its claims and the outside rows", async () => {
@@ -90,9 +92,21 @@ describe("FG27-A cash forecast page", () => {
     books.reply = () =>
       failure(422, "UNPROCESSABLE", "api.error.unprocessable", { reason: "amount_range" });
     fireEvent.click(refresh());
-    expect(await screen.findByText(zh["cf.amountRange"])).toBeTruthy();
+    expect(await screen.findByText(rangeText(zh, "999,999,999,999.99"))).toBeTruthy();
     expect(weeksTable()).toBeNull();
     expect(usable()).toBe(false);
+  });
+
+  it.each([
+    [0, "99,999,999,999,999"],
+    [4, "9,999,999,999.9999"],
+  ])("D1190: at scale %i the 422 limit reads ±%s", async (scale, limit) => {
+    const { books } = await open([], en, undefined, false, scale);
+    await shown();
+    books.reply = () =>
+      failure(422, "UNPROCESSABLE", "api.error.unprocessable", { reason: "amount_range" });
+    fireEvent.click(refresh(en));
+    expect(await screen.findByText(rangeText(en, limit))).toBeTruthy();
   });
 
   it("409 stale_snapshot from ✦ asks for a refresh and shows no answer", async () => {

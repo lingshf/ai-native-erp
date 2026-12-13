@@ -1,4 +1,7 @@
-import type { CashForecastResultDto } from "@erp/core/contracts/cash-forecast";
+import {
+  CASH_FORECAST_MAX_MINOR,
+  type CashForecastResultDto,
+} from "@erp/core/contracts/cash-forecast";
 import { useState } from "react";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import type { InterpretTarget, PanelState } from "../ai-interpret/use-interpret.ts";
@@ -70,8 +73,14 @@ function blockedReason(
   return t(state.calculating ? "cf.calculating" : "cf.noResult");
 }
 
-function failureText(state: CashForecastState, t: CashForecastText) {
-  if (state.failure === "range") return t("cf.amountRange");
+/** D1190: the 422 limit is the minor-unit cap shown at the company's scale. */
+function failureText(
+  state: CashForecastState,
+  t: CashForecastText,
+  money: (minor: number) => string,
+) {
+  if (state.failure === "range")
+    return t("cf.amountRange", { max: money(Number(CASH_FORECAST_MAX_MINOR)) });
   return state.failure === "period" ? t("cf.period") : t("master.error");
 }
 
@@ -92,6 +101,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
   const answered = targetKey(panel.answered);
   const stale =
     answered !== undefined && answered !== targetKey(current ? targetOf(company, current) : null);
+  const money = moneyIn(language, scale);
   const blocked = blockedReason(state, panel, opened, t);
   const reportPanel = (next: PanelState) => {
     setPanel(next);
@@ -121,8 +131,8 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
           {stale ? t("cf.staleAnswer") : ""}
         </div>
         {panel.error === "conflict" && <p role="alert">{t("cf.staleBooks")}</p>}
-        {state.failure && <p role="alert">{failureText(state, t)}</p>}
-        {current && <CashForecastTables result={current} money={moneyIn(language, scale)} t={t} />}
+        {state.failure && <p role="alert">{failureText(state, t, money)}</p>}
+        {current && <CashForecastTables result={current} money={money} t={t} />}
         <p className="cf-note">{t("cf.note")}</p>
       </section>
     </>

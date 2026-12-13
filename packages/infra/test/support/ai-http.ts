@@ -37,14 +37,15 @@ import { createApi } from "../../src/http/index.ts";
 export const aiInput = { company: "AI", month: "2026-01", prompt: "Synthetic cash revenue" };
 
 /**
- * A migrated ledger with company AI (CNY, scale 2) behind a real local API using `port` for every AI
- * mode. AI-17 (D1012): `clock` dates both the interpretation and the quote service (status and
- * business day) so a test can fix or count it.
+ * A migrated ledger with company AI (base `currency`, CNY at scale 2 by default) behind a real local
+ * API using `port` for every AI mode. AI-17 (D1012): `clock` dates both the interpretation and the
+ * quote service (status and business day) so a test can fix or count it.
  */
 export async function aiHttpFixture(
   port: AiPort,
   aiProvider?: "copilot" | "demo",
   clock?: InterpretClock,
+  currency = { code: "CNY", scale: 2 },
 ) {
   const directory = await mkdtemp(join(tmpdir(), "erp-ai-fixture-"));
   const filename = join(directory, "ledger.sqlite");
@@ -60,8 +61,8 @@ export async function aiHttpFixture(
   await master.createCompany({
     code: "AI",
     name: "Synthetic",
-    currency: "CNY",
-    scale: 2,
+    currency: currency.code,
+    scale: currency.scale,
     year: 2026,
     closeMode: "annual",
   });

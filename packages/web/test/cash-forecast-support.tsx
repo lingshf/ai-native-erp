@@ -9,7 +9,7 @@ import { App } from "../src/App.tsx";
 import type { cashForecastEn } from "../src/cash-forecast/cash-forecast-labels-en.ts";
 import { cashForecastZh as zh } from "../src/cash-forecast/cash-forecast-labels.ts";
 import { prefer } from "./bank-reconciliation-support.ts";
-import { type Reply, serve } from "./support-allocation-support.tsx";
+import { companies, type Reply, serve } from "./support-allocation-support.tsx";
 import { response } from "./trade-orders-fixtures.ts";
 
 export {
@@ -119,12 +119,16 @@ export function books(holding = false) {
 }
 export type Books = ReturnType<typeof books>["state"];
 
-/** Renders the app on the page; the API is FAMA-42's plus the stubbed forecast, held if holding. */
+/**
+ * Renders the app on the page; the API is FAMA-42's plus the stubbed forecast, held if holding, with
+ * the companies at `scale` when given.
+ */
 export async function open(
   replies: Reply[] = [],
   t: Text = zh,
   Root: AppComponent = App,
   holding = false,
+  scale?: number,
 ) {
   window.history.replaceState(null, "", "/#/cash-forecast");
   const base = serve(replies);
@@ -133,6 +137,10 @@ export async function open(
     "fetch",
     vi.fn<typeof fetch>((path, init) => {
       const url = new URL(String(path), "http://localhost");
+      if (scale !== undefined && url.pathname === "/api/v1/companies")
+        return Promise.resolve(
+          response({ items: companies.map((item) => ({ ...item, scale })), nextCursor: null }),
+        );
       return url.pathname === "/api/v1/cash-forecast" ? get(url.searchParams) : base(path, init);
     }),
   );

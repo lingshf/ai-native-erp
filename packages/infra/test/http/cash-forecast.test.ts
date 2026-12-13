@@ -137,7 +137,7 @@ describe("cash forecast endpoint over the fixed ledger", () => {
 });
 
 describe("cash forecast amount domain", () => {
-  it("use case 9: slots past ±999,999,999,999.99 answer 422 amount_range", async () => {
+  it("use case 9: slots past ±99,999,999,999,999 minor units answer 422 amount_range", async () => {
     const fixture = await aiHttpFixture(noPort, "demo");
     try {
       await seedTrade(fixture);
