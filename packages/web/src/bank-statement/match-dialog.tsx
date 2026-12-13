@@ -13,7 +13,7 @@ import {
 } from "./bank-api.ts";
 import type { BankText } from "./bank-labels.ts";
 import { ActionError, LoadFailed } from "./bank-shared.tsx";
-import { dateGap } from "./match-judgment.ts";
+import { type GapJudgment, dateGap } from "./match-judgment.ts";
 
 // FG26-B §5, §11: [Choose entry] — a line's candidates nearest date first; one beyond the
 // auto-match window needs [Confirm cross-period match] ticked before [Match] is enabled.
@@ -22,13 +22,20 @@ type Shown = { t: BankText; language: Language };
 const columns = ["choose", "entryDate", "amount", "sourceRef", "memo", "dayGap"] as const;
 const keyOf = (candidate: Candidate) => `${candidate.entryId}:${candidate.journalLineNo}`;
 
+/** A candidate with its day-gap judgment, made once per render (rule 33). */
+type Judged = { key: string; candidate: Candidate; gap: GapJudgment };
+
 function CandidateRow({
-  candidate,
+  judged: { candidate, gap },
   chosen,
   onChoose,
-  t,
   language,
-}: Shown & { candidate: Candidate; chosen: boolean; onChoose: () => void }) {
+}: {
+  judged: Judged;
+  chosen: boolean;
+  onChoose: () => void;
+  language: Language;
+}) {
   return (
     <tr>
       <td>
@@ -44,21 +51,21 @@ function CandidateRow({
       <td className="num">{decimalText(candidate.amount, language)}</td>
       <td>{candidate.sourceRef}</td>
       <td>{candidate.memo}</td>
-      <td>{dateGap(candidate.dayGap, t).text}</td>
+      <td>{gap.text}</td>
     </tr>
   );
 }
 
 function CandidateTable({
   candidates,
-  chosen,
+  chosenKey,
   onChoose,
   t,
   language,
 }: Shown & {
-  candidates: readonly Candidate[];
-  chosen: Candidate | undefined;
-  onChoose: (candidate: Candidate) => void;
+  candidates: readonly Judged[];
+  chosenKey: string | undefined;
+  onChoose: (key: string) => void;
 }) {
   if (!candidates.length) return <p>{t("bankStatement.match.none")}</p>;
   return (
@@ -75,13 +82,12 @@ function CandidateTable({
           </tr>
         </thead>
         <tbody>
-          {candidates.map((candidate) => (
+          {candidates.map((judged) => (
             <CandidateRow
-              key={keyOf(candidate)}
-              candidate={candidate}
-              chosen={chosen === candidate}
-              onChoose={() => onChoose(candidate)}
-              t={t}
+              key={judged.key}
+              judged={judged}
+              chosen={judged.key === chosenKey}
+              onChoose={() => onChoose(judged.key)}
               language={language}
             />
           ))}
@@ -134,27 +140,34 @@ export function MatchDialog({
   onMatched: () => void;
 }) {
   const dialog = useModalDialog(onClose);
-  const [chosen, setChosen] = useState<Candidate>();
+  const [chosenKey, setChosenKey] = useState<string>();
   const [ticked, setTicked] = useState(false);
   const candidates = useQuery({
     queryKey: bankKeys.candidates(company, statementId, line.lineNo),
     queryFn: ({ signal }) => fetchCandidates(company, statementId, line.lineNo, signal),
   });
-  const gap = chosen ? dateGap(chosen.dayGap, t) : null;
-  const crossPeriod = gap?.crossPeriod === true;
+  const judged = (candidates.data?.items ?? []).map(
+    (candidate): Judged => ({
+      key: keyOf(candidate),
+      candidate,
+      gap: dateGap(candidate.dayGap, t),
+    }),
+  );
+  const chosen = judged.find((entry) => entry.key === chosenKey);
+  const crossPeriod = chosen?.gap.crossPeriod === true;
   const matching = useMutation({
-    mutationFn: (candidate: Candidate) =>
+    mutationFn: ({ candidate, gap }: Judged) =>
       postMatch(company, {
         statementId,
         lineNo: line.lineNo,
         entryId: candidate.entryId,
         journalLineNo: candidate.journalLineNo,
-        ...(crossPeriod ? { confirmCrossPeriod: true } : {}),
+        ...(gap.crossPeriod ? { confirmCrossPeriod: true } : {}),
       }),
     onSuccess: onMatched,
   });
-  const choose = (candidate: Candidate) => {
-    setChosen(candidate);
+  const choose = (key: string) => {
+    setChosenKey(key);
     setTicked(false);
     matching.reset();
   };
@@ -168,15 +181,15 @@ export function MatchDialog({
       {candidates.isError && <LoadFailed t={t} retry={() => void candidates.refetch()} />}
       {candidates.isSuccess && (
         <CandidateTable
-          candidates={candidates.data.items}
-          chosen={chosen}
+          candidates={judged}
+          chosenKey={chosenKey}
           onChoose={choose}
           t={t}
           language={language}
         />
       )}
-      {gap?.warning && (
-        <CrossPeriod warning={gap.warning} ticked={ticked} onTick={setTicked} t={t} />
+      {chosen?.gap.warning && (
+        <CrossPeriod warning={chosen.gap.warning} ticked={ticked} onTick={setTicked} t={t} />
       )}
       <ActionError error={matching.error} retry={() => chosen && matching.mutate(chosen)} t={t} />
       <div className="ui-form-actions">
