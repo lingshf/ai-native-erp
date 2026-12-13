@@ -26,6 +26,7 @@ import {
   PeriodCloseService,
   AiContextService,
   TextbookGeneratorService,
+  CashForecastService,
   applicationLanes,
   type ApplicationServices,
 } from "@erp/core/application";
@@ -50,6 +51,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
   const journals = new JournalService(store, journalTools);
   const tradeDocs = new TradeDocumentService(store, journals, journalTools);
   const masterData = new MasterDataService(store);
+  const cashForecast = new CashForecastService(store, journalTools);
   const services: ApplicationServices = {
     trade: new TradeMasterService(store),
     tradeDocs,
@@ -75,6 +77,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
     aiContext: new AiContextService(store, journalTools, {
       settlement: tradeDocs,
       action: tradeDocs,
+      cashForecast,
     }),
     textbook: new TextbookGeneratorService(
       store,
@@ -84,6 +87,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
       },
       { id: randomUUID },
     ),
+    cashForecast,
   };
   return { services, close: () => store.close() };
 }

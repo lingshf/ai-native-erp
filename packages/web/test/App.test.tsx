@@ -383,6 +383,7 @@ describe("UI-14 sidebar navigation groups", () => {
         "shell.inventoryCosting",
         "shell.inventoryWriteDown",
         "trpt.title",
+        "shell.cashForecast",
       ],
     ],
     [
@@ -465,6 +466,7 @@ describe("UI-14 sidebar navigation groups", () => {
     "shell.inventoryCosting",
     "shell.inventoryWriteDown",
     "trpt.title",
+    "shell.cashForecast",
     "ledger.title",
     "ledger.detail",
     "shell.taxSettlements",

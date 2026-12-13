@@ -50,6 +50,7 @@ export const navigation: readonly NavGroup[] = [
       { to: "/inventory-costing", label: "shell.inventoryCosting" },
       { to: "/inventory-write-down", label: "shell.inventoryWriteDown" },
       { to: "/trade-reports", label: "trpt.title" },
+      { to: "/cash-forecast", label: "shell.cashForecast" },
     ],
   },
   {

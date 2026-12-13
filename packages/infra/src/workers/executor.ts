@@ -391,6 +391,7 @@ export class SqliteExecutor implements ApplicationExecutor {
         create: bind("textbook", "create"),
         postSamples: bind("textbook", "postSamples"),
       },
+      cashForecast: { cashForecast: bind("cashForecast", "cashForecast") },
       tax: {
         settings: bind("tax", "settings"),
         saveSettings: bind("tax", "saveSettings"),

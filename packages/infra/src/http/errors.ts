@@ -4,6 +4,7 @@ import type { ErrorResponse } from "@erp/core/contracts";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import {
   AiFailure,
+  CashForecastError,
   DomainError,
   FxError,
   StorageError,
@@ -48,6 +49,8 @@ const errors: Record<number, { code: ErrorResponse["code"]; messageKey: string }
   502: { code: "AI_RESPONSE", messageKey: "api.error.ai.response" },
   504: { code: "AI_TIMEOUT", messageKey: "api.error.ai.timeout" },
   500: { code: "INTERNAL_ERROR", messageKey: "api.error.internal" },
+  // D1186: a well-formed request whose result cannot be shown (the reason is in params).
+  422: { code: "UNPROCESSABLE", messageKey: "api.error.unprocessable" },
 };
 
 export function sendHttpError(
@@ -84,6 +87,8 @@ export function sendHttpError(
       ].includes(error.code)
     )
       status = 503;
+  } else if (error instanceof CashForecastError) {
+    status = error.statusCode;
   } else if (error instanceof DomainError) {
     status =
       error.code === "INVALID_INPUT"
@@ -131,7 +136,8 @@ export function sendHttpError(
     params: {
       ...(error instanceof TradeInventoryError ||
       error instanceof FxError ||
-      error instanceof TaxSettlementError
+      error instanceof TaxSettlementError ||
+      error instanceof CashForecastError
         ? { reason: error.reason, ...error.params }
         : {}),
       ...(typeof error === "object" && error !== null ? extraParams.get(error) : {}),

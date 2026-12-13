@@ -5,6 +5,7 @@ import type {
   FxRateScope,
   LedgerAccountScope,
   TradeConfigScope,
+  CashForecastScope,
 } from "./contexts.ts";
 
 /** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
@@ -111,4 +112,5 @@ export type AiInterpretScope =
   | FxRateScope
   | ChartAccountScope
   | DimensionConfigScope
-  | TradeConfigScope;
+  | TradeConfigScope
+  | CashForecastScope;

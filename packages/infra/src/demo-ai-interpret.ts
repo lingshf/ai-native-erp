@@ -61,6 +61,7 @@ import { demoFxRate } from "./demo-ai-fx-rate.ts";
 import { demoChartAccount } from "./demo-ai-chart-account.ts";
 import { demoDimensionConfig } from "./demo-ai-dimension-config.ts";
 import { demoTradeConfig } from "./demo-ai-trade-config.ts";
+import { demoCashForecast } from "./demo-ai-cash-forecast.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
 import { demoSegment } from "./demo-ai-segment.ts";
@@ -167,6 +168,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "chartAccount") return demoChartAccount(context);
   if (context.scope === "dimensionConfig") return demoDimensionConfig(context);
   if (context.scope === "tradeConfig") return demoTradeConfig(context);
+  if (context.scope === "cashForecast") return demoCashForecast(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (
     (Object.hasOwn(interpretScripts, kind) ? interpretScripts[kind] : undefined) ?? demoInsight

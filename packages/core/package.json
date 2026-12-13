@@ -120,6 +120,9 @@
     "./contracts/trade-quotes": "./src/contracts/trade-quotes.ts",
     "./contracts/trade-reporting": "./src/contracts/trade-reporting.ts",
     "./contracts/bank-statement": "./src/contracts/bank-statement.ts",
+    "./contracts/cash-forecast": "./src/contracts/cash-forecast.ts",
+    "./contracts/cash-forecast-calc": "./src/contracts/cash-forecast-calc.ts",
+    "./contracts/cash-forecast-claims": "./src/contracts/cash-forecast-claims.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

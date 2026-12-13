@@ -45,6 +45,7 @@ import { fxRateInterpretLabels } from "./interpret-labels-fx-rate.ts";
 import { chartAccountInterpretLabels } from "./interpret-labels-chart-account.ts";
 import { dimensionConfigInterpretLabels } from "./interpret-labels-dimension-config.ts";
 import { tradeConfigInterpretLabels } from "./interpret-labels-trade-config.ts";
+import { cashForecastInterpretLabels } from "./interpret-labels-cash-forecast.ts";
 
 export const calculatorInterpretLabels = {
   zh: {
@@ -92,6 +93,7 @@ export const calculatorInterpretLabels = {
     chartAccount: chartAccountInterpretLabels.zh,
     dimensionConfig: dimensionConfigInterpretLabels.zh,
     tradeConfig: tradeConfigInterpretLabels.zh,
+    cashForecast: cashForecastInterpretLabels.zh,
   },
   en: {
     specialOrder: specialOrderInterpretLabels.en,
@@ -138,5 +140,6 @@ export const calculatorInterpretLabels = {
     chartAccount: chartAccountInterpretLabels.en,
     dimensionConfig: dimensionConfigInterpretLabels.en,
     tradeConfig: tradeConfigInterpretLabels.en,
+    cashForecast: cashForecastInterpretLabels.en,
   },
 } as const;

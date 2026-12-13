@@ -148,6 +148,7 @@ export const InvestmentProperty = lazy(
 export const EconomicOrderQuantity = lazy(() => import("../management/EconomicOrderQuantity.tsx"));
 export const CostingPostings = lazy(() => import("../CostingPostings.tsx"));
 export const BankStatements = lazy(() => import("../BankStatements.tsx"));
+export const CashForecast = lazy(() => import("../cash-forecast/CashForecast.tsx"));
 
 // The sandbox banner and the app-bar company switch share one chunk and one preload entry.
 const appBar = () => import("../companies/sandbox-banner.tsx");

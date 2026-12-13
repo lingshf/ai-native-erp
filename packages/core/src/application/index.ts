@@ -62,6 +62,11 @@ export type { AccountCurrency, FxCurrency, FxCurrencyRepository } from "./fx-cur
 export * from "./fx-rates.ts";
 export * from "./fx-settings.ts";
 export { FxError, type FxReason } from "./fx-errors.ts";
+export {
+  CashForecastError,
+  CashForecastService,
+  type CashForecastReason,
+} from "./cash-forecast.ts";
 export type {
   FxTradeAmountsRepository,
   FxTradeRows,
