@@ -1,8 +1,13 @@
 // Demo v0.42.0 准备脚本（发布文档，不属于产品与 CI 代码；只用虚构数据，沿用 v0.23.0）：
 // 在已迁移的新账套上初始化公司与财年，建立贸易控制科目，并加入存货控制科目 1310。
-// 用法：node docs/demo/v0.42.0/scripts/prepare.mjs <账套.sqlite> <财年>
-import { MasterDataService } from "../../../../packages/core/src/application/index.ts";
-import { createMasterDataStore } from "../../../../packages/infra/src/storage/master-data.ts";
+// 用法：在应用树根目录运行 node <工具树>/docs/demo/v0.42.0/scripts/prepare.mjs <账套.sqlite> <财年>
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+// 产品代码取自当前工作目录（被演示的应用树），而不是脚本所在的工具树：两棵树的账套结构可能不同。
+const fromApp = (path) => import(pathToFileURL(resolve(process.cwd(), path)).href);
+const { MasterDataService } = await fromApp("packages/core/src/application/index.ts");
+const { createMasterDataStore } = await fromApp("packages/infra/src/storage/master-data.ts");
 
 const [filename, year] = process.argv.slice(2);
 if (!filename || !year) throw new Error("usage: prepare.mjs <db.sqlite> <fiscal-year>");
