@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { BankStatementScope } from "../src/application/bank-statement-repository.ts";
 import {
   adjustmentDate,
+  adjustmentMemo,
   correctionMinor,
   counterRefusal,
   reversalDate,
@@ -63,6 +64,24 @@ describe("correctionMinor", () => {
     [50000, 50002, null],
   ])("line %i against voucher %i → %s", (line, voucher, correction) => {
     expect(correctionMinor(line, voucher)).toBe(correction);
+  });
+});
+
+describe("adjustmentMemo", () => {
+  it("keeps a memo of up to 200 UTF-16 units whole, trimmed when the reference is empty", () => {
+    expect(adjustmentMemo("", "Bank fee")).toBe("Bank fee");
+    const full = adjustmentMemo("R".repeat(99), "d".repeat(100));
+    expect(full).toBe(`${"R".repeat(99)} ${"d".repeat(100)}`);
+  });
+
+  it("cuts a longer memo to 199 units and an ellipsis, never through a surrogate pair", () => {
+    expect(adjustmentMemo("R".repeat(100), "d".repeat(100))).toBe(
+      `${"R".repeat(100)} ${"d".repeat(98)}…`,
+    );
+    // 101 units, then 2-unit characters: the 50th would end at unit 201, past the 199 kept.
+    expect(adjustmentMemo("R".repeat(100), "𝔅".repeat(200))).toBe(
+      `${"R".repeat(100)} ${"𝔅".repeat(49)}…`,
+    );
   });
 });
 

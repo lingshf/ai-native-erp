@@ -1,4 +1,5 @@
 import type { BankAdjustmentRequest } from "@erp/core/contracts/bank-closing";
+import { adjustmentMemo } from "./bank-adjustment-rules.ts";
 import type { BankMatchScope } from "./bank-match-repository.ts";
 import type { MatchCandidate } from "./bank-matching.ts";
 import {
@@ -67,7 +68,7 @@ export async function planAdjustment(
     id: bankJournalIds(ctx.tools.hash, company, key).journalId,
     sourceRef: bankSourceRef(scope.statementId, line.lineNo, role, ordinal),
     date: settled.date,
-    memo: `${line.reference || line.bankRef} ${line.description}`.trim(),
+    memo: adjustmentMemo(line.reference || line.bankRef, line.description),
   };
   const [debit, credit] =
     signedMinor > 0 ? [scope.accountCode, counter] : [counter, scope.accountCode];

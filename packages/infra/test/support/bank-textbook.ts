@@ -10,7 +10,13 @@ import {
 import { closingApi } from "./bank-closing-api.ts";
 import { matchApi } from "./bank-match-api.ts";
 import { bankVouchers, matchToday, matchTools } from "./bank-match-seed.ts";
-import { bankCsv, idCounter, seedBankStatements, sha256Hex } from "./bank-statement-seed.ts";
+import {
+  type BankSeedOptions,
+  bankCsv,
+  idCounter,
+  seedBankStatements,
+  sha256Hex,
+} from "./bank-statement-seed.ts";
 import { type Call, overServices } from "./fx-worker-api.ts";
 
 export const textbookStatements = {
@@ -63,16 +69,19 @@ export type TextbookVoucher = (typeof voucherTable)[number][0];
 
 /**
  * The book's ledger and both statements: 50,000.00 brought forward on 01-15, B1–B10, then March
- * and April imported. `overBank` runs requests against a bank worker over the same store.
+ * and April imported (or `statements` in their place). `overBank` runs requests against a bank
+ * worker over the same store.
  */
-export async function seedTextbook(store: MasterDataStore & BankStatementStore) {
+export async function seedTextbook(
+  store: MasterDataStore & BankStatementStore,
+  statements: BankSeedOptions["statements"] = [textbookStatements.march, textbookStatements.april],
+) {
   const nextId = idCounter();
   const vouchers = bankVouchers(store, nextId);
   await vouchers.voucher("2026-01-15", 5_000_000, "brought forward");
   const entries = {} as Record<TextbookVoucher, string>;
   for (const [name, date, minor, memo] of voucherTable)
     entries[name] = await vouchers.voucher(date, minor, memo);
-  const statements = [textbookStatements.march, textbookStatements.april];
   const seeded = await seedBankStatements(store, { today: matchToday, nextId, statements });
   const [march, april] = seeded.statementIds as [string, string];
   const tools = matchTools(nextId);

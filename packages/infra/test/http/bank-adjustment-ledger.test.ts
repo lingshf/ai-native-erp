@@ -6,7 +6,13 @@ import { describe, expect, it } from "vitest";
 import { closingApi } from "../support/bank-closing-api.ts";
 import { ledgerAccess, matchApi } from "../support/bank-match-api.ts";
 import { seedBankTemplate } from "../support/bank-statement-seed.ts";
-import { fee, interest, matchMarch, seedTextbook } from "../support/bank-textbook.ts";
+import {
+  fee,
+  interest,
+  matchMarch,
+  seedTextbook,
+  textbookStatements,
+} from "../support/bank-textbook.ts";
 import { expectFxError } from "../support/fx-worker-api.ts";
 import { useInventoryLedger } from "../support/inventory-ledger.ts";
 
@@ -59,6 +65,26 @@ describe("FG26-C the entries an adjustment writes (AC7)", () => {
       );
       const { entryId } = await closing.adjusted(book.march, fee);
       expect(moduleOf(entryId)).toEqual({ module: "BANK" });
+    });
+  });
+
+  it("posts a line whose reference and description are as long as the CSV allows", async () => {
+    // 100 + 1 + 200 astral characters = 501 UTF-16 units; the journal memo holds 200.
+    const reference = "R".repeat(100);
+    const description = "𝔅".repeat(200);
+    const { march } = textbookStatements;
+    const longFee = march.csv.replace("BANK FEE,Bank fee", `${reference},${description}`);
+    const book = await seedTextbook(env.store, [{ ...march, csv: longFee }]);
+    await book.overBank(async (call) => {
+      const closing = closingApi(call, book.nextId);
+      const { entryId } = await closing.adjusted(book.march, fee);
+      const memo = `${reference} ${"𝔅".repeat(49)}…`;
+      expect(memo).toHaveLength(200);
+      expect(
+        read((db) => db.prepare("SELECT memo FROM journal_entries WHERE id=?").get(entryId)),
+      ).toEqual({ memo });
+      const line = (await closing.detail(book.march)).lines[fee.lineNo - 1];
+      expect(line).toMatchObject({ reference, description });
     });
   });
 

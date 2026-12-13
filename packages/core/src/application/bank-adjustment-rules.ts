@@ -38,6 +38,25 @@ export function correctionMinor(lineAmountMinor: number, voucherAmountMinor: num
   return Math.abs(correction) === 1 ? correction : null;
 }
 
+/** `checkedJournalDraft` refuses a memo longer than this many UTF-16 units. */
+const JOURNAL_MEMO_UNITS = 200;
+
+/**
+ * The entry's memo: the line's reference (or bank ref) and description, as imported. A valid line
+ * can be up to 300 characters, so a longer memo is cut at a character boundary and ends in "…";
+ * the line itself keeps its full text.
+ */
+export function adjustmentMemo(reference: string, description: string): string {
+  const memo = `${reference} ${description}`.trim();
+  if (memo.length <= JOURNAL_MEMO_UNITS) return memo;
+  let kept = "";
+  for (const character of memo) {
+    if (kept.length + character.length > JOURNAL_MEMO_UNITS - 1) break;
+    kept += character;
+  }
+  return `${kept}…`;
+}
+
 export type PostingDate =
   | { readonly date: string }
   | { readonly reason: Extract<BankPostingInvalidReason, "date_before_line" | "period_closed"> };
