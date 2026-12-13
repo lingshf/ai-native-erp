@@ -159,7 +159,10 @@ describe("FG26-B manual match and unmatch (AC6)", () => {
       ]);
       expect(second.nextCursor).toBeNull();
       // Each page reads one row past its own end and none of the pages before it.
-      expect(pageReads).toEqual([{ limit: 101, rows: 101 }, { limit: 101, rows: 2 }]);
+      expect(pageReads).toEqual([
+        { limit: 101, rows: 101 },
+        { limit: 101, rows: 2 },
+      ]);
       await api.ok(api.match(april, 1, farthest, true), 201);
     });
   });

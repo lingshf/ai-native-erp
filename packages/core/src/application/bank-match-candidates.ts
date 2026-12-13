@@ -16,7 +16,7 @@ import { checkedShape } from "./costing-posting-command.ts";
 // limits the read; this keeps only the cursor and the wire shape.
 
 const CURSOR = /^(\d{1,6})_(\d{4}-\d{2}-\d{2})_([0-9a-f-]{36})_(\d{1,4})$/u;
-const cursorText = (item: { dayGap: number; date: string; entryId: string; journalLineNo: number }) =>
+const cursorText = (item: BankCandidates["items"][number]) =>
   `${item.dayGap}_${item.date}_${item.entryId}_${item.journalLineNo}`;
 function cursorAfter(cursor: string | undefined): CandidateAfter | null {
   if (cursor === undefined) return null;

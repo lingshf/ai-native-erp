@@ -44,14 +44,7 @@ function inWindow(company: string, accountCode: string, window: DateWindow): [st
   return [
     `l.company_id=? AND l.account_code=? AND l.period BETWEEN ? AND ?
       AND e.accounting_date BETWEEN ? AND ? AND ${isCandidate}`,
-    [
-      company,
-      accountCode,
-      window.from.slice(0, 7),
-      window.to.slice(0, 7),
-      window.from,
-      window.to,
-    ],
+    [company, accountCode, window.from.slice(0, 7), window.to.slice(0, 7), window.from, window.to],
   ];
 }
 
