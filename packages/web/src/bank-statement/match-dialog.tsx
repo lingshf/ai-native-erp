@@ -119,11 +119,13 @@ function useMatchChoice(
     if (chosen && sendable) matching.mutate(chosen);
   };
   const choose = (key: string) => {
+    if (locked) return;
     setChosenKey(key);
     setTicked(false);
     matching.reset();
   };
   const tick = (next: boolean) => {
+    if (locked) return;
     setTicked(next);
     matching.reset();
   };
