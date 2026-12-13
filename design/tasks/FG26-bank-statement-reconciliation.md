@@ -305,11 +305,13 @@ FG26-A、B、C 三片，见 §1–§11。
 | --- | --- | --- | --- | --- | --- |
 | A | ≤ +130 B（导航一项 + 路由登记 + 懒加载入口 + 两个标签 ≈ 110 B + 余量 20 B） | 新路由 ≤ 20,480 B（表单与校验 ≈ 6 KB、行表与分页 ≈ 4 KB、中英文案 ≈ 5 KB，余量约 5 KB） | 不适用：A 不引入 ✦ | 新契约 `contracts/bank-statement*` 只被本路由加载，计入路由 | 无 |
 | B | ±0，按 [D1193](#决定) 至多 +4 B（若 B 先于 FG27-A 合并、带入 D1186 的 422 码与标签，按 [D1188](FG27-cash-forecast.md#决定) 至多 +64 B） | +12,288 B | 不适用 | 同上 | 无 |
-| C | ±0 | +12,288 B | 首次静态引入 `InterpretButton`，共用 `_interpret-button.js` 整块计入（D864 ⑬）；面板 ≤ +450 B | 同上 | 无 |
+| C | ±0，按 [D1196](#决定) 至多 +3 B | +12,288 B | 首次静态引入 `InterpretButton`，共用 `_interpret-button.js` 整块计入（D864 ⑬）；面板 ≤ +450 B | 同上 | 无 |
 
 B 的其余未改动路由与 chunk 原按 ±0；若仅因首屏 index chunk 的 zod 导出由 61 增至 63、压缩导出别名重排而变化，按 [D1191](#决定) 各自至多 ±30 B gzip，PR 正文须附导出数、一例别名 diff 和最终 head 的最大/最小增量。首屏按 [D1193](#决定) 至多 +4 B gzip（FG27-A 已先合并带入 D1186，D1188 的 +64 B 不再适用；原因同上导出增加，另加 BankStatements 懒加载路由的一个预加载索引，B 代码不进入 index chunk）；`src/BankStatements.tsx` 的预算不变。
 
-参数示例（C）：`--first-screen <base 实测 + 0> --route src/BankStatements.tsx=+12288 --chunk src/BankStatements.tsx=+12288 --chunk _interpret-panel.js=+450`；具体键名以 base manifest 为准，PR 正文附完整输出。
+C 的首屏按 [D1196](#决定) 至多 +3 B gzip（实测 +2 B：152,650 → 152,652，Bundle 49081305954）：唯一原因是 BankStatements 懒加载路由的 `__vite__mapDeps` 增加一个指向 `interpret-button-*.js` 的预加载索引，使该页出现 ✦；C 代码与样式不进入 index chunk。PR 正文须附最终 head 的首屏增量，并说明增量原因仍只有这一个索引；原因不同或超过 +3 B 仍算超预算。
+
+参数示例（C）：`--first-screen <base 实测 + 3> --route src/BankStatements.tsx=+12288 --chunk src/BankStatements.tsx=+12288 --chunk _interpret-panel.js=+450`；具体键名以 base manifest 为准，PR 正文附完整输出。
 
 ## 可读性
 
@@ -351,3 +353,4 @@ B 的其余未改动路由与 chunk 原按 ±0；若仅因首屏 index chunk 的
 | D1191 | FG26-B bundle 别名噪声：B 新增 zod 导出使首屏 index chunk 的导出由 61 增至 63，压缩后的导出别名重排（同 [D782](S36.md) 形态）；不含 B 代码与样式的其他已有路由/chunk 允许各自 ±30 B gzip 的别名噪声，超过 30 B 或 B 代码、样式进入这些 chunk 仍算超预算；PR 正文须附导出数、一例别名 diff 与最终 head 的最大/最小增量；首屏（[D1188](FG27-cash-forecast.md#决定)）与 BankStatements 路由预算不变；**只适用于 FG26-B PR** | 豁免（TL 决定） | B 切片 bundle 预算（见上文预算表后说明）；[D782](S36.md) |
 | D1193 | FG26-B 首屏 +4 B：FG27-A 先合并并带入 D1186 的 422 码与标签，B 的首屏预算按 [D1188](FG27-cash-forecast.md#决定) 为 ±0；B 使首屏 index chunk 的导出由 61 增至 63（契约的 zod 构造函数），并为 BankStatements 懒加载路由增加一个预加载索引，首屏因此允许至多 +4 B gzip，条件同 D1191：B 代码与样式不得进入 index chunk，PR 正文须附导出数、一例别名 diff 与最终 head 的首屏增量；超过 +4 B 仍算超预算；BankStatements 路由预算不变；**只适用于 #964（FG26-B）** | 豁免（TL 决定） | B 切片 bundle 预算（见上文预算表后说明）；D1191；D1188 |
 | D1194 | FG26-C 任务书修正（§6 BANK 凭证 `sourceRef`）：`receipts_source` 为 UNIQUE(company_id, source_ref)，同一行第二笔 BANK 分录（A6 → A6c、K8 → K8b）沿用原 ref 会冲突。一行的第 1 笔调整或更正保留 `BANK:<statementId>:<lineNo>:adj` / `:corr`；后续各笔为 `:adj:N` / `:corr:N`，N = 该行调整笔数 + 1（调整与更正共用计数，含已冲销的）；冲销沿用被冲销调整的序号：`:rev` / `:rev:N`；ref ≤ 100 字符；不加迁移，不改接口 | 修正（TL 决定） | 上文“冲销调整或更正”与 BANK 凭证说明；`packages/infra/migrations/sqlite/004-journals.sql:7` |
+| D1196 | FG26-C 首屏 +3 B：C 的首屏预算为 ±0；BankStatements 懒加载路由的 `__vite__mapDeps` 增加一个指向 `interpret-button-*.js` 的预加载索引（使该页出现 ✦），首屏因此允许至多 +3 B gzip（实测 +2 B：152,650 → 152,652，Bundle 49081305954）。形态同 D1193：C 代码与样式不得进入 index chunk；最终 head 的 bundle 测量须显示增量且原因相同；原因不同或超过 +3 B 仍算超预算；其他预算不变；**只适用于 FG26-C 的 PR** | 豁免（TL 决定） | C 切片 bundle 预算（见上文预算表后说明）；D1193 |

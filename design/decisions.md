@@ -1206,22 +1206,23 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1174 | 表 | FAMA-53 设计：新增 MA-22 多产品本量利计算器 `/management/sales-mix`（导航 MA … | [design/tasks/FAMA-53-sales-mix-cvp.md:202](tasks/FAMA-53-sales-mix-cvp.md) |
 | D1175 | 提及 | | [design/tasks/S63.md](tasks/S63.md)；[design/tasks/S64.md](tasks/S64.md) |
 | D1176 | 表 | D1170 的补充：AUDIT-13 单文件 15 s 预算不变 | [design/tasks/AUDIT-13-d990-claim-preserving-search.md:113](tasks/AUDIT-13-d990-claim-preserving-search.md) |
-| D1177 | 表 | FG-26 设计：<br>① 分 FG26-A（银行账户 + 规范 CSV v1 导入，迁移 037 一次建全部表）、B… | [design/tasks/FG26-bank-statement-reconciliation.md:348](tasks/FG26-bank-statement-reconciliation.md) |
-| D1178 | 表 | S65 迁移线范围：FG26-A → B → C 串行占一条开发线，迁移 037 只在 A | [design/tasks/FG26-bank-statement-reconciliation.md:349](tasks/FG26-bank-statement-reconciliation.md) |
+| D1177 | 表 | FG-26 设计：<br>① 分 FG26-A（银行账户 + 规范 CSV v1 导入，迁移 037 一次建全部表）、B… | [design/tasks/FG26-bank-statement-reconciliation.md:350](tasks/FG26-bank-statement-reconciliation.md) |
+| D1178 | 表 | S65 迁移线范围：FG26-A → B → C 串行占一条开发线，迁移 037 只在 A | [design/tasks/FG26-bank-statement-reconciliation.md:351](tasks/FG26-bank-statement-reconciliation.md) |
 | D1179 | 表 | D1176 的细化：单文件耗时只在**有效样本**上判定 | [design/tasks/AUDIT-13-d990-claim-preserving-search.md:114](tasks/AUDIT-13-d990-claim-preserving-search.md) |
 | D1180 | 表 | S63 回顾的改进写成规则 35–37，自 S65 起对所有开发任务书生效（S64 已派发的任务书不追溯），写入 DoD… | [design/tasks/S63.md:143](tasks/S63.md) |
 | D1181 | 表 | S65 范围、顺序与人员：<br>① 线甲 FG-26 三片 FG26-A → B → C 串行（D1177、D1178… | [design/tasks/S65.md:194](tasks/S65.md) |
 | D1182 | 表 | AI-32 规格：`demo-ai-investment-center.ts:51` 英文 `breaksEven` 句… | [design/tasks/S65.md:195](tasks/S65.md) |
 | D1183 | 表 | FAMA-54 设计：新增 FA-27 投资性房地产计算器 `/investment-property`（导航“总账与结… | [design/tasks/FAMA-54-investment-property.md:188](tasks/FAMA-54-investment-property.md) |
-| D1184 | 表 | FG26-A bundle 豁免：Rollup 导入重排造成的 ±1 B 噪声（原始字节不变、gzip +1 B），覆盖… | [design/tasks/FG26-bank-statement-reconciliation.md:350](tasks/FG26-bank-statement-reconciliation.md) |
+| D1184 | 表 | FG26-A bundle 豁免：Rollup 导入重排造成的 ±1 B 噪声（原始字节不变、gzip +1 B），覆盖… | [design/tasks/FG26-bank-statement-reconciliation.md:352](tasks/FG26-bank-statement-reconciliation.md) |
 | D1185 | 表 | FG27-A 设计：只读现金预测 `/cash-forecast`（导航“贸易”组未结项报表之后） | [design/tasks/FG27-cash-forecast.md:174](tasks/FG27-cash-forecast.md) |
 | D1186 | 表 | 共用 HTTP 错误码 422 `UNPROCESSABLE`（由 FG26-B 与 FG27-A 中先合并者带入，见 … | [design/tasks/FG27-cash-forecast.md:175](tasks/FG27-cash-forecast.md) |
 | D1187 | 表 | v0.42.0 的 app 树取 `365fa19035daae7f0424c12995aa5be2468e7d00`（… | [design/tasks/S65.md:196](tasks/S65.md) |
 | D1188 | 表 | D1186 的共用 422 `UNPROCESSABLE` 错误码与标签 `api.error.unprocessabl`… | [design/tasks/FG27-cash-forecast.md:176](tasks/FG27-cash-forecast.md) |
 | D1189 | 表 | FG27-A 新路由预算（≤ 16,384 B）的计量口径：计入本路由自己的 JS chunk 及其 CSS | [design/tasks/FG27-cash-forecast.md:177](tasks/FG27-cash-forecast.md) |
 | D1190 | 表 | 现金预测金额上限按最小单位定义：每个渲染槽的绝对值 ≤ 99,999,999,999,999 最小单位，本位币小数位 0… | [design/tasks/FG27-cash-forecast.md:178](tasks/FG27-cash-forecast.md) |
-| D1191 | 表 | FG26-B bundle 别名噪声：B 新增 zod 导出使首屏 index chunk 的导出由 61 增至 63，… | [design/tasks/FG26-bank-statement-reconciliation.md:351](tasks/FG26-bank-statement-reconciliation.md) |
+| D1191 | 表 | FG26-B bundle 别名噪声：B 新增 zod 导出使首屏 index chunk 的导出由 61 增至 63，… | [design/tasks/FG26-bank-statement-reconciliation.md:353](tasks/FG26-bank-statement-reconciliation.md) |
 | D1192 | 表 | FAMA-55 设计：新增 FA-28 资产组减值计算器 `/asset-group-impairment`（导航“总账… | [design/tasks/FAMA-55-asset-group-impairment.md:222](tasks/FAMA-55-asset-group-impairment.md) |
-| D1193 | 表 | FG26-B 首屏 +4 B：FG27-A 先合并并带入 D1186 的 422 码与标签，B 的首屏预算按 D1188… | [design/tasks/FG26-bank-statement-reconciliation.md:352](tasks/FG26-bank-statement-reconciliation.md) |
-| D1194 | 表 | FG26-C 任务书修正（§6 BANK 凭证 `sourceRef`）：`receipts_source` 为 UNI… | [design/tasks/FG26-bank-statement-reconciliation.md:353](tasks/FG26-bank-statement-reconciliation.md) |
+| D1193 | 表 | FG26-B 首屏 +4 B：FG27-A 先合并并带入 D1186 的 422 码与标签，B 的首屏预算按 D1188… | [design/tasks/FG26-bank-statement-reconciliation.md:354](tasks/FG26-bank-statement-reconciliation.md) |
+| D1194 | 表 | FG26-C 任务书修正（§6 BANK 凭证 `sourceRef`）：`receipts_source` 为 UNI… | [design/tasks/FG26-bank-statement-reconciliation.md:355](tasks/FG26-bank-statement-reconciliation.md) |
 | D1195 | 表 | FAMA-56 设计：新增 MA-23 加权平均资本成本计算器 `/management/cost-of-capital`… | [design/tasks/FAMA-56-cost-of-capital.md:220](tasks/FAMA-56-cost-of-capital.md) |
+| D1196 | 表 | FG26-C 首屏 +3 B：C 的首屏预算为 ±0 | [design/tasks/FG26-bank-statement-reconciliation.md:356](tasks/FG26-bank-statement-reconciliation.md) |
