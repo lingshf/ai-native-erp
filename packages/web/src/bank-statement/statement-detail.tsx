@@ -136,6 +136,7 @@ function StatementInterpret({
   company,
   statement,
   teaching,
+  t,
   language,
 }: Shown & { company: string; statement: StatementDetail; teaching: boolean }) {
   if (statement.status === "voided") return null;
@@ -147,6 +148,7 @@ function StatementInterpret({
         month: statement.endDate.slice(0, 7),
         scope: { kind: "bankStatement", statementId: statement.id },
       }}
+      label={t("bankStatement.interpret")}
       teaching={teaching}
       language={language}
     />

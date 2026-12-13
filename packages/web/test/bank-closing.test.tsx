@@ -2,6 +2,7 @@
 // the invalidated-match status, the settled group, teaching mode and ✦ (rules 29, 30, AC12).
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import type { BankText } from "../src/bank-statement/bank-labels.ts";
 import { json } from "./support/ai-origin.ts";
 import {
   button,
@@ -22,7 +23,7 @@ afterEach(() => {
 });
 
 const snapshot = { bEnd: "1100.00", tOut: "0.00", tAhead: "0.00" };
-const interpret = /AI interpret/u;
+const interpret = (t: BankText) => `✦ ${t("bankStatement.interpret")}`;
 const completedWith = (invalidatedLines: number[]) => ({
   ...detail("completed", [matched(1)]),
   invalidatedLines,
@@ -157,11 +158,11 @@ describe("teaching mode and ✦ (§10, §11, AC12)", () => {
       detail: [json(detail())],
       reconciliation: [json(figures("0.00"))],
     });
-    expect(await screen.findByRole("button", { name: interpret })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: interpret(t) })).toBeTruthy();
     cleanup();
     openDetail({ detail: [json(detail("voided"))] });
     expect(await screen.findByText(t("bankStatement.status.voided"))).toBeTruthy();
-    await waitFor(() => expect(screen.queryByRole("button", { name: interpret })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("button", { name: interpret(t) })).toBeNull());
     expect(screen.queryByRole("button", { name: t("bankStatement.complete") })).toBeNull();
     expect(screen.queryByRole("button", { name: t("bankStatement.reopen") })).toBeNull();
   });

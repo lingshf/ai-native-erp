@@ -219,7 +219,7 @@ async function completeAndReopen(page: Page, flow: Case, at: string) {
 /** ✦ on the statement sends its `bankStatement` scope and shows the demo answer; Esc closes it. */
 async function interpret(page: Page, { language }: Case, at: string) {
   const labels = interpretLabels[language];
-  await activate(page, button(page, `✦ ${language === "zh" ? "AI 解读" : "AI interpret"}`));
+  await activate(page, button(page, `✦ ${bankText(language)("bankStatement.interpret")}`));
   const aside = page.getByRole("complementary", { name: labels.title, exact: true });
   const [sent] = await Promise.all([
     page.waitForRequest((request) => request.url().endsWith("/api/v1/ai/interpret")),
