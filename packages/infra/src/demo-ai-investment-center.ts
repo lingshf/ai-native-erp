@@ -49,7 +49,7 @@ function conflictSentence(
   if (breaksEven)
     return language === "zh"
       ? `两种指标给出相反的决定：项目报酬率恰好等于公司要求的 ${rate}%，扣除资本的要求报酬后剩余收益为 0，接受它不改变剩余收益；按投资报酬率考核的经理会拒绝它，这不减少公司的剩余收益，不是目标不一致。`
-      : `The two measures disagree: the project earns exactly the company's required ${rate}%, so after the required return on its capital its residual income is 0 and accepting it leaves residual income unchanged; a manager judged by ROI would turn it down, which costs the company no residual income, so it is not goal incongruence.`;
+      : `The two measures disagree: the project earns exactly the company's required ${rate}%, so its residual income is 0 and accepting it leaves residual income unchanged; a manager judged by ROI would turn it down at no cost in residual income, so it is not goal incongruence.`;
   return language === "zh"
     ? `两种指标给出相反的决定：项目报酬率不低于公司要求的 ${rate}%，但低于本中心现在的报酬率，按投资报酬率考核的经理会拒绝它，这就是目标不一致。`
     : `The two measures disagree: the project earns at least the company's required ${rate}% but less than the centre's ROI now, so a manager judged by ROI would turn it down: goal incongruence.`;
