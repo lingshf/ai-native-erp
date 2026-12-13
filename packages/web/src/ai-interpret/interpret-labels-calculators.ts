@@ -37,6 +37,7 @@ import { borrowingCostsInterpretLabels } from "./interpret-labels-borrowing-cost
 import { highLowInterpretLabels } from "./interpret-labels-high-low.ts";
 import { salesMixInterpretLabels } from "./interpret-labels-sales-mix.ts";
 import { governmentGrantInterpretLabels } from "./interpret-labels-government-grant.ts";
+import { investmentPropertyInterpretLabels } from "./interpret-labels-investment-property.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -83,6 +84,7 @@ export const calculatorInterpretLabels = {
     highLow: highLowInterpretLabels.zh,
     salesMix: salesMixInterpretLabels.zh,
     governmentGrant: governmentGrantInterpretLabels.zh,
+    investmentProperty: investmentPropertyInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -128,6 +130,7 @@ export const calculatorInterpretLabels = {
     highLow: highLowInterpretLabels.en,
     salesMix: salesMixInterpretLabels.en,
     governmentGrant: governmentGrantInterpretLabels.en,
+    investmentProperty: investmentPropertyInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

@@ -125,3 +125,4 @@ export * from "./borrowing-costs.ts";
 export * from "./high-low.ts";
 export * from "./sales-mix.ts";
 export * from "./government-grant.ts";
+export * from "./investment-property.ts";

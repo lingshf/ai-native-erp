@@ -66,6 +66,7 @@ export type { BorrowingCostsContext } from "./borrowing-costs.ts";
 export type { HighLowContext } from "./high-low.ts";
 export type { SalesMixContext } from "./sales-mix.ts";
 export type { GovernmentGrantContext } from "./government-grant.ts";
+export type { InvestmentPropertyContext } from "./investment-property.ts";
 export type { LedgerAccountContext, LedgerAccountScope } from "./ledger-account.ts";
 export type { BusinessEventContext } from "./business-event.ts";
 export type { FxRateContext, FxRateScope } from "./fx-rate.ts";

@@ -142,6 +142,9 @@ export const BorrowingCosts = lazy(() => import("../borrowing-costs/BorrowingCos
 export const HighLow = lazy(() => import("../high-low/HighLow.tsx"));
 export const SalesMix = lazy(() => import("../sales-mix/SalesMix.tsx"));
 export const GovernmentGrant = lazy(() => import("../government-grant/GovernmentGrant.tsx"));
+export const InvestmentProperty = lazy(
+  () => import("../investment-property/InvestmentProperty.tsx"),
+);
 export const EconomicOrderQuantity = lazy(() => import("../management/EconomicOrderQuantity.tsx"));
 export const CostingPostings = lazy(() => import("../CostingPostings.tsx"));
 
