@@ -28,6 +28,7 @@ import { registerAiInterpretRoute } from "./ai-interpret.ts";
 import { registerAiSettlementSuggestRoute } from "./ai-settlement-suggest.ts";
 import { registerTradeRoutes } from "./trade-master.ts";
 import { registerTradeDocumentRoutes } from "./trade-documents.ts";
+import { registerCashForecastRoutes } from "./cash-forecast.ts";
 import { registerTradeQuoteRoutes } from "./trade-document-quotes.ts";
 import { registerInventoryRoutes } from "./inventory.ts";
 import { registerInventoryCountRoutes } from "./inventory-counts.ts";
@@ -60,6 +61,7 @@ export interface CreateApiOptions extends MaApiOptions {
   readonly migration?: { latest(): Promise<MigrationStatus> };
   readonly trade?: ApplicationServices["trade"];
   readonly tradeDocs?: ApplicationServices["tradeDocs"];
+  readonly cashForecast?: ApplicationServices["cashForecast"];
   readonly tradeQuotes?: ApplicationServices["tradeQuotes"];
   readonly inventory?: ApplicationServices["inventory"];
   readonly inventoryCounts?: ApplicationServices["inventoryCounts"];
@@ -202,6 +204,7 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
       boundary,
     );
     registerTradeDocumentRoutes(server, options.tradeDocs, boundary);
+    registerCashForecastRoutes(server, options.cashForecast, boundary);
     registerTradeQuoteRoutes(server, options.tradeQuotes, boundary);
     registerInventoryRoutes(server, options.inventory, boundary);
     registerInventoryCountRoutes(server, options.inventoryCounts, boundary);

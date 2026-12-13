@@ -13,6 +13,7 @@ import type { AiContextService } from "./ai-assistant.ts";
 import type { TextbookGeneratorService } from "./textbook-generator.ts";
 import type { TradeMasterService } from "./trade-master.ts";
 import type { TradeDocumentService } from "./trade-documents.ts";
+import type { CashForecastService } from "./cash-forecast.ts";
 import type { TradeQuoteService } from "./trade-quotes.ts";
 import type { InventoryService } from "./inventory.ts";
 import type { InventoryCountService } from "./inventory-counts.ts";
@@ -45,7 +46,6 @@ export interface ApplicationServices {
     | "report"
     | "reconciliation"
     | "itemDetail"
-    | "cashForecast"
   >;
   tradeQuotes: Pick<
     TradeQuoteService,
@@ -135,6 +135,7 @@ export interface ApplicationServices {
     | "intentTaxCodes"
   >;
   textbook: Pick<TextbookGeneratorService, "catalogue" | "create" | "postSamples">;
+  cashForecast: Pick<CashForecastService, "cashForecast">;
 }
 
 export const applicationLanes = {
@@ -158,7 +159,6 @@ export const applicationLanes = {
     list: "light",
     detail: "light",
     openItems: "light",
-    cashForecast: "heavy",
   },
   tradeQuotes: {
     createQuote: "write",
@@ -253,6 +253,7 @@ export const applicationLanes = {
     intentTaxCodes: "light",
   },
   textbook: { catalogue: "light", create: "write", postSamples: "write" },
+  cashForecast: { cashForecast: "heavy" },
 } as const satisfies {
   [S in keyof ApplicationServices]: { [M in keyof ApplicationServices[S]]: ExecutionLane };
 };

@@ -9,6 +9,7 @@ import {
   AiInterpretService,
   AiSettlementSuggestService,
   BudgetService,
+  CashForecastService,
   DimensionService,
   FxService,
   JournalService,
@@ -67,10 +68,11 @@ export async function aiHttpFixture(
   const tools = clock ? { ...journalTools, now: () => clock.now() } : journalTools;
   const journals = new JournalService(store, journalTools);
   const tradeDocs = new TradeDocumentService(store, journals, journalTools);
+  const cashForecast = new CashForecastService(store, journalTools);
   const context = new AiContextService(store, clock, {
     settlement: tradeDocs,
     action: tradeDocs,
-    cashForecast: tradeDocs,
+    cashForecast,
   });
   const assistant = new AiAssistantService(
     { context: context.context.bind(context), preview: journals.preview.bind(journals) },
@@ -110,6 +112,7 @@ export async function aiHttpFixture(
     dimensions: new DimensionService(store),
     trade: new TradeMasterService(store),
     tradeDocs,
+    cashForecast,
     tradeQuotes,
     inventoryCounts,
     journals,

@@ -6,7 +6,6 @@ import { tradeDocumentReady } from "./trade-document-http.ts";
 import { registerInvoiceRoutes } from "./trade-document-invoices.ts";
 import { registerOrderEntryRoutes, registerOrderLookupRoutes } from "./trade-document-orders.ts";
 import { registerTradeReportRoutes } from "./trade-document-reports.ts";
-import { registerCashForecastRoutes } from "./cash-forecast.ts";
 
 export function registerTradeDocumentRoutes(
   server: FastifyInstance,
@@ -19,5 +18,4 @@ export function registerTradeDocumentRoutes(
   registerTradeActionRoutes(server, ready, boundary);
   registerOrderLookupRoutes(server, ready, boundary);
   registerInvoiceRoutes(server, ready, boundary);
-  registerCashForecastRoutes(server, ready, boundary);
 }

@@ -105,8 +105,6 @@ import {
   settlementPosting,
 } from "./trade-settlement-fx.ts";
 import { FxError } from "./fx-errors.ts";
-import type { CashForecastQuery } from "@erp/core/contracts/cash-forecast";
-import { readCashForecast } from "./cash-forecast.ts";
 import type { JournalPreview, JournalService, JournalTools } from "./journals.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 import { recordAiOrigin, withAiOrigin, type AiLabelled } from "./ai-origins.ts";
@@ -394,13 +392,6 @@ export class TradeDocumentService {
   }
   report(company: string, query: TradeReportQuery) {
     return this.store.read((repo) => readTradeReport(repo, this.tools, company, query));
-  }
-  cashForecast(query: CashForecastQuery) {
-    return this.store.read((repo) => this.cashForecastOn(repo, query));
-  }
-  /** FG27-A (D1185 ②): the forecast on a caller's read, for the `cashForecast` interpret scope. */
-  cashForecastOn(repo: Repo, query: CashForecastQuery) {
-    return readCashForecast(repo, this.tools, query);
   }
   reconciliation(company: string, month?: string) {
     return this.store.read((repo) => readTradeReconciliation(repo, this.tools, company, month));

@@ -7,7 +7,7 @@ import {
 import { type CashForecastItem, cashForecast } from "@erp/core/contracts/cash-forecast-calc";
 import { DomainError, checkedCode, type TradeReportItem } from "@erp/core/domain";
 import type { JournalTools } from "./journals.ts";
-import type { MasterDataRepository } from "./master-data.ts";
+import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 import { tradeReportDates } from "./trade-reporting.ts";
 
 // FG27-A (D1185 ①③): the read-only cash forecast. Cash and open items are read at one cut-off,
@@ -149,4 +149,21 @@ export async function readCashForecast(
     assumptions,
     ...outcome.figures,
   };
+}
+
+/** FG27-A (D1185 ③): its own service, so trade documents' cold-start graph stays contract-free. */
+export class CashForecastService {
+  private readonly store: MasterDataStore;
+  private readonly tools: JournalTools;
+  constructor(store: MasterDataStore, tools: JournalTools) {
+    this.store = store;
+    this.tools = tools;
+  }
+  cashForecast(query: CashForecastQuery) {
+    return this.store.read((repo) => this.cashForecastOn(repo, query));
+  }
+  /** The forecast on a caller's read, for the `cashForecast` interpret scope. */
+  cashForecastOn(repo: MasterDataRepository, query: CashForecastQuery) {
+    return readCashForecast(repo, this.tools, query);
+  }
 }
