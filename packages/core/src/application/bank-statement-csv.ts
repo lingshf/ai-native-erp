@@ -49,30 +49,41 @@ export function csvFields(record: string): string[] | null {
   const fields: string[] = [];
   let at = 0;
   for (;;) {
-    let field = "";
-    if (record[at] === '"') {
-      at += 1;
-      for (;;) {
-        const quote = record.indexOf('"', at);
-        if (quote < 0) return null;
-        field += record.slice(at, quote);
-        at = quote + 1;
-        if (record[at] !== '"') break;
-        field += '"';
-        at += 1;
-      }
-    } else {
-      const comma = record.indexOf(",", at);
-      const end = comma < 0 ? record.length : comma;
-      field = record.slice(at, end);
-      if (field.includes('"')) return null;
-      at = end;
-    }
-    fields.push(field);
+    const read = record[at] === '"' ? quotedField(record, at + 1) : plainField(record, at);
+    if (read === null) return null;
+    fields.push(read.field);
+    at = read.end;
     if (at === record.length) return fields;
     if (record[at] !== ",") return null;
     at += 1;
   }
+}
+
+/** A field read from `record`, and the index just past it. */
+interface FieldRead {
+  readonly field: string;
+  readonly end: number;
+}
+
+/** The quoted field whose text starts at `at`, with `""` unescaped; null when left open. */
+function quotedField(record: string, at: number): FieldRead | null {
+  let field = "";
+  for (;;) {
+    const quote = record.indexOf('"', at);
+    if (quote < 0) return null;
+    field += record.slice(at, quote);
+    if (record[quote + 1] !== '"') return { field, end: quote + 1 };
+    field += '"';
+    at = quote + 2;
+  }
+}
+
+/** The unquoted field starting at `at`; null when it contains a quote. */
+function plainField(record: string, at: number): FieldRead | null {
+  const comma = record.indexOf(",", at);
+  const end = comma < 0 ? record.length : comma;
+  const field = record.slice(at, end);
+  return field.includes('"') ? null : { field, end };
 }
 
 /** One CSV row as read, with its amount when the amount is valid. */
