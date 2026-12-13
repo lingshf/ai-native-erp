@@ -9,6 +9,7 @@
 // FAMA-50 (D1149): FA-25 after FA-24 took the fourth case to 60 s, so it splits at FA-23 / FA-24.
 // FAMA-52 (D1173): FA-26 follows FA-25 in the fifth case.
 // FAMA-54 (D1183): FA-27 follows FA-26 in the fifth case.
+// FAMA-55 (D1192): FA-28 follows FA-27 in the fifth case.
 import type { Page } from "playwright";
 import { test } from "vitest";
 import { runCase, type T } from "../support/business-events-gui.ts";
@@ -93,13 +94,18 @@ walkthroughCase("walkthrough-fa-4", "FA-22, FA-23", async (page, _t, writes) => 
   await samples.walkFa23(page, writes, onFa2Host);
 });
 
-walkthroughCase("walkthrough-fa-5", "FA-24, FA-25, FA-26, FA-27, FA-2", async (page, t, writes) => {
-  const { address, hosts } = suite;
-  const onFa2Host = { address, host: hosts["FA-2"] };
-  await samples.walkFa24(page, writes, onFa2Host);
-  await expectTheme(page, "red");
-  await samples.walkFa25(page, writes, onFa2Host);
-  await samples.walkFa26(page, writes, onFa2Host);
-  await samples.walkFa27(page, writes, onFa2Host);
-  await fillFa2(page, t, writes, hosts["FA-2"]);
-});
+walkthroughCase(
+  "walkthrough-fa-5",
+  "FA-24, FA-25, FA-26, FA-27, FA-28, FA-2",
+  async (page, t, writes) => {
+    const { address, hosts } = suite;
+    const onFa2Host = { address, host: hosts["FA-2"] };
+    await samples.walkFa24(page, writes, onFa2Host);
+    await expectTheme(page, "red");
+    await samples.walkFa25(page, writes, onFa2Host);
+    await samples.walkFa26(page, writes, onFa2Host);
+    await samples.walkFa27(page, writes, onFa2Host);
+    await samples.walkFa28(page, writes, onFa2Host);
+    await fillFa2(page, t, writes, hosts["FA-2"]);
+  },
+);

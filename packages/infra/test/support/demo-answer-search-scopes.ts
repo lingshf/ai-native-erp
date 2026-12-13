@@ -55,6 +55,8 @@ import {
   investmentPropertyContextResult,
   type HighLowInput,
   type InvestmentPropertyInput,
+  type AssetGroupImpairmentInput,
+  assetGroupImpairmentContextResult,
   highLowContextResult,
   leaseLiabilityContextResult,
   type ProductMixInputs,
@@ -73,6 +75,7 @@ import {
   specialOrderClaim,
 } from "./demo-answer-cases-audit-08.ts";
 import { calculateInvestmentPropertyInput } from "./demo-answer-cases-investment-property.ts";
+import { calculateAssetGroupImpairmentInput } from "./demo-answer-cases-asset-group-impairment.ts";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
 
@@ -126,6 +129,13 @@ const investmentPropertyClaims = (input: InvestmentPropertyInput) => {
   if (calculated.status !== "calculated") return undefined;
   const { cumulative, fvLoss } = calculated.claims;
   return { cumulative, fvLoss };
+};
+/** FA-28's five enum claims; the capped count is only a figure in its sentence (D1192 ④). */
+const assetGroupImpairmentClaims = (input: AssetGroupImpairmentInput) => {
+  const calculated = calculateAssetGroupImpairmentInput(input);
+  if (calculated.status !== "calculated") return undefined;
+  const { basis, impairment, goodwill, floor, unallocated } = calculated.claims;
+  return { basis, impairment, goodwill, floor, unallocated };
 };
 
 export const searchEntries: readonly SearchEntry[] = [
@@ -207,11 +217,20 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: investmentPropertyClaims,
   },
+  {
+    ...reshaped(
+      "assetGroupImpairment",
+      "input",
+      calculateAssetGroupImpairmentInput,
+      assetGroupImpairmentContextResult,
+    ),
+    claim: assetGroupImpairmentClaims,
+  },
 ];
 
 /**
  * D1170, D1176: the scopes each split-off search file searches, chosen by their search time so
- * each of the three search files takes about 10 s on CI Linux, well under its 15 s budget.
+ * each search file takes about 10 s on CI Linux, well under its 15 s budget.
  * `demo-ai-answer-search.test.ts` searches every registered scope not listed here.
  */
 export const splitSearchScopes = {
@@ -229,6 +248,8 @@ export const splitSearchScopes = {
     "fairValueInvestment",
     "salesMix",
   ],
+  /** demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s. */
+  slow: ["assetGroupImpairment"],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";
 

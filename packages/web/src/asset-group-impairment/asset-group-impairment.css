@@ -1,0 +1,91 @@
+/* FAMA-55 (D1192): the asset group impairment page. Shared looks live in components.css; this lays
+ * out the inputs and asset rows, the summary and the allocation table (which scrolls in its own
+ * .grid-wrap.scroll-hint) and keeps every figure on one line. */
+.agi,
+.agi-inputs,
+.agi-results,
+.agi-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.agi h3,
+.agi h4,
+.agi-note {
+  margin: 0;
+}
+.agi-note {
+  color: var(--color-text-muted);
+}
+.agi-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.agi-fields,
+.agi-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.agi-field,
+.agi-summary > div {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.agi-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+.agi-summary {
+  margin: 0;
+}
+.agi-summary dt {
+  color: var(--color-text-muted);
+}
+.agi-summary dd {
+  margin: 0;
+  text-align: start;
+}
+/* An amount up to 5,999,999,999.94 stays on one line (rule 28). */
+.agi-summary dd,
+.agi-table th,
+.agi-table td {
+  white-space: nowrap;
+}
+/* The limit mark is text, not an amount: it may wrap. */
+.agi-table .agi-limit {
+  white-space: normal;
+  min-inline-size: 8rem;
+}
+.agi .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.agi-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* Losses, the limit marks and the unallocated amount; each also has its text label (D1192). */
+.agi .agi-emphasis {
+  color: var(--color-primary);
+}
+.agi .agi-emphasis,
+.agi-stale {
+  font-weight: 600;
+}
+.agi-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.agi-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}

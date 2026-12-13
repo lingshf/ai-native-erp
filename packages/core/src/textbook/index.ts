@@ -334,3 +334,14 @@ export {
 } from "./fa27-investment-property.ts";
 export { fa27Contrasts } from "./fa27-investment-property-contrasts.ts";
 export { fa27Figures } from "./figures-fa27.ts";
+export type * from "./asset-group-impairment-types.ts";
+export {
+  fa28Asset,
+  fa28AssetGroupImpairment,
+  fa28Expectation,
+  fa28FieldErrors,
+  fa28Inputs,
+  withFa28,
+} from "./fa28-asset-group-impairment.ts";
+export { fa28Contrasts } from "./fa28-asset-group-impairment-contrasts.ts";
+export { fa28Figures } from "./figures-fa28.ts";
