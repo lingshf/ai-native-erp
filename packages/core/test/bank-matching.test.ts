@@ -11,7 +11,7 @@ import { BANK_MAX_MINOR } from "../src/contracts/bank-statement.ts";
 
 // FG26-B AC5: the §5 automatic match over the §7 worked example (vouchers B1–B10, March lines
 // L1–L9), the contention example, order independence and the 2,000 × 2,000 bound; and the §7
-// reconciliation figures with their ±MAX range (D1186).
+// reconciliation figures with their ±MAX range (D1186); FG26-C AC9: the §7 identity property.
 
 const voucher = (entryId: string, date: string, amountMinor: number, ref = "", memo = "") =>
   ({ entryId, lineNo: 1, date, amountMinor, sourceRef: ref, memo }) satisfies MatchCandidate;
@@ -164,5 +164,62 @@ describe("FG26-B §7 reconciliation figures", () => {
     expect(reconcileFigures(BANK_MAX_MINOR, sums(-max))).toBeNull();
     expect(reconcileFigures(BANK_MAX_MINOR, sums(max))).toMatchObject({ difference: 0n });
     expect(reconcileFigures(0, null)).toBeNull();
+  });
+});
+
+/** A deterministic generator of integers in [0, bound), seeded by `seed`. */
+function randomInts(seed: number) {
+  let state = seed;
+  return (bound: number) => {
+    state = (state * 1_103_515_245 + 12_345) % 2_147_483_648;
+    return state % bound;
+  };
+}
+
+const marchEnd = "2026-03-31";
+const marchDay = (day: number) =>
+  `2026-03-${String(Math.min(Math.max(day, 1), 31)).padStart(2, "0")}`;
+
+/**
+ * One seeded March ledger: each voucher has a distinct amount and is outstanding (no line),
+ * cleared by a line within ±3 days in March, or dated 04-01..04-03 and cleared on 03-31.
+ */
+function seededLedger(seed: number) {
+  const next = randomInts(seed);
+  const opening = next(10_000_000) - 5_000_000;
+  const vouchers: MatchCandidate[] = [];
+  const lines: MatchableLine[] = [];
+  for (let index = 0; index < 1 + next(12); index++) {
+    const sign = next(2) === 0 ? 1 : -1;
+    const amountMinor = sign * ((index + 1) * 1_000_000 + next(1_000_000));
+    const fate = next(3);
+    const day = 1 + next(31);
+    const date = fate === 2 ? `2026-04-0${1 + next(3)}` : marchDay(day);
+    vouchers.push(voucher(`B${index}`, date, amountMinor));
+    if (fate === 0) continue;
+    const lineDate = fate === 2 ? marchEnd : marchDay(day + next(7) - 3);
+    lines.push(line(lines.length + 1, lineDate, amountMinor));
+  }
+  return { opening, vouchers, lines };
+}
+
+describe("FG26-C AC9: the §7 identity over seeded ledgers", () => {
+  const sum = (items: readonly MatchCandidate[]) =>
+    items.reduce((total, { amountMinor }) => total + BigInt(amountMinor), 0n);
+
+  it("has difference 0 whenever every line is matched (500 seeds)", () => {
+    for (let seed = 1; seed <= 500; seed++) {
+      const { opening, vouchers, lines } = seededLedger(seed);
+      const { pairs } = autoMatch(lines, vouchers);
+      expect(pairs, `seed ${seed}`).toHaveLength(lines.length);
+      const paired = new Set(pairs.map(({ candidate }) => candidate.entryId));
+      const booked = vouchers.filter(({ date }) => date <= marchEnd);
+      const bEnd = BigInt(opening) + sum(booked);
+      const tOut = sum(booked.filter(({ entryId }) => !paired.has(entryId)));
+      const tAhead = sum(vouchers.filter((v) => v.date > marchEnd && paired.has(v.entryId)));
+      const closing = lines.reduce((total, { amountMinor }) => total + amountMinor, opening);
+      const figures = reconcileFigures(closing, { bEnd, tOut, tAhead });
+      expect(figures?.difference, `seed ${seed}`).toBe(0n);
+    }
   });
 });
