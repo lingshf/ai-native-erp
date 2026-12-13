@@ -2,9 +2,12 @@ import { aiInterpretLimits, type BankStatementInterpretContext } from "@erp/core
 import { describe, expect, it } from "vitest";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 import {
-  seededStatementContexts,
+  contextOf,
+  seededStatementSummaries,
   statementContext,
+  summaryIssue,
   widestStatementContext,
+  widestStatementSummary,
 } from "./support/bank-statement-contexts.ts";
 
 // FG26-C (§10, D990): every `bankStatement` demo answer fits 1200 characters — by the answer's
@@ -15,6 +18,7 @@ const modes = (["zh", "en"] as const).flatMap((language) =>
 );
 const answersOf = (context: Context) =>
   modes.map((mode) => demoInterpretAnswer({ ...context, ...mode }));
+const SEED = 2610;
 const WIDEST_AMOUNT = "-90071992547409.91";
 const WIDEST_COUNT = 2000;
 
@@ -48,18 +52,35 @@ describe("bankStatement demo answers fit the interpret answer limit (D990)", () 
   });
 
   it("fits at the widest reachable context: 2,000 lines and every total at ±MAX", () => {
-    for (const text of answersOf(widestStatementContext())) {
+    const summary = widestStatementSummary();
+    expect(summaryIssue(summary), JSON.stringify(contextOf(summary))).toBeNull();
+    for (const text of answersOf(contextOf(summary))) {
       expect(text.length, text).toBeLessThanOrEqual(aiInterpretLimits.answer);
       expect(text).toContain("90071992547409.91");
     }
   });
 
-  it("fits on 500 seeded in-range statements", () => {
-    const samples = seededStatementContexts(2610, 500);
+  it("rejects samples the save path would never produce", () => {
+    const widest = widestStatementSummary();
+    const off = (figures: Partial<typeof widest.figures>) =>
+      summaryIssue({ ...widest, figures: { ...widest.figures, ...figures } });
+    expect(off({ difference: 0n })).toBe("difference ≠ the identity");
+    expect(off({ closing: 0n })).toBe("balance_mismatch");
+    expect(summaryIssue({ ...widest, status: "voided" })).toMatch(/^voided/u);
+    const counts = { ...widest.counts, unmatched: 1999 };
+    expect(summaryIssue({ ...widest, counts })).toBe("matched + unmatched ≠ lines");
+  });
+
+  it("fits on 500 seeded statements the save path accepts (rule 36)", () => {
+    const samples = seededStatementSummaries(SEED, 500);
     expect(samples).toHaveLength(500);
-    for (const { index, context } of samples)
+    for (const { index, summary } of samples) {
+      const context = contextOf(summary);
+      const sample = `seed ${SEED} #${index} ${JSON.stringify(context)}`;
+      expect(summaryIssue(summary), sample).toBeNull();
       for (const text of answersOf(context))
-        expect(text.length, `seed 2610 #${index}`).toBeLessThanOrEqual(aiInterpretLimits.answer);
+        expect(text.length, sample).toBeLessThanOrEqual(aiInterpretLimits.answer);
+    }
   });
 });
 
