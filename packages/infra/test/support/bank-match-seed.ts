@@ -1,4 +1,4 @@
-// FG26-B 夹具时间与 ID: journal lines on bank account 1000 for the matching tests. Every id comes
+// FG26-B 夹具时间与 ID: journal lines on a bank account (1000 unless named) for the matching tests. Every id comes
 // from the caller's counter, and every voucher is posted through the real JournalService.
 import {
   JournalService,
@@ -12,8 +12,7 @@ import { journalTools } from "../../src/storage/journals.ts";
 /** The day the matching tests run on: after every seeded statement and voucher. */
 export const matchToday = "2026-05-10";
 
-/** Journal tools whose ids come from 
-extId` and whose clock stands at {@link matchToday}. */
+/** Journal tools whose ids come from `nextId` and whose clock stands at {@link matchToday}. */
 export const matchTools = (nextId: () => string): JournalTools => ({
   ...journalTools,
   id: nextId,
@@ -28,8 +27,8 @@ const amount = (minor: number) => {
   return `${digits.slice(0, -2)}.${digits.slice(-2)}`;
 };
 
-/** Posts journals on cash account 1000; `BANK` entries go through a test-only BANK adapter. */
-export function bankVouchers(store: MasterDataStore, nextId: () => string) {
+/** Posts journals on cash account `cash`; `BANK` entries go through a test-only BANK adapter. */
+export function bankVouchers(store: MasterDataStore, nextId: () => string, cash = "1000") {
   const journals = new JournalService(store, matchTools(nextId), {
     ...postingAdapters,
     BANK: [],
@@ -67,27 +66,26 @@ export function bankVouchers(store: MasterDataStore, nextId: () => string) {
       suspense: null,
     })),
   });
-  /** One manual voucher: 
-etMinor` on 1000 against revenue 4000; returns its entry id. */
+  /** One manual voucher: `netMinor` on `cash` against revenue 4000; returns its entry id. */
   const voucher = (date: string, netMinor: number, memo: string) =>
     posted(
       draftOf(date, memo, [
-        ["1000", netMinor],
+        [cash, netMinor],
         ["4000", -netMinor],
       ]),
       null,
     );
-  /** Several lines on 1000 in one manual voucher, balanced on 4000. */
+  /** Several lines on `cash` in one manual voucher, balanced on 4000. */
   const multiLine = (date: string, nets: readonly number[], memo: string) => {
     const total = nets.reduce((sum, net) => sum + net, 0);
-    const lines: NetLine[] = [...nets.map((net) => ["1000", net] as const), ["4000", -total]];
+    const lines: NetLine[] = [...nets.map((net) => [cash, net] as const), ["4000", -total]];
     return posted(draftOf(date, memo, lines), null);
   };
   /** A voucher written by the BANK module, which is never a match candidate (§5). */
   const bankEntry = (date: string, netMinor: number, memo: string) =>
     posted(
       draftOf(date, memo, [
-        ["1000", netMinor],
+        [cash, netMinor],
         ["4000", -netMinor],
       ]),
       "BANK",
