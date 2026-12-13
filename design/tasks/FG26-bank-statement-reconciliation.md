@@ -123,7 +123,7 @@ T_ahead = 日期在结束日之后、已与“本张及更早对账单”匹配�
 
 “已匹配”只算有效匹配（视图 `bank_valid_matches`）；失效匹配的凭证行按未匹配计。不等返回 `reconcile_difference`，附差额，不能完成。完成写 `bank_statement_events(completed)`，同时保存 `B_end`、`T_out`、`T_ahead` 快照。
 
-**金额范围**（`amount_range`）：`B_end`、`T_out`、`T_ahead`、差额用 SQLite 整数求和（int64，溢出时 SQLite 报错）或 BigInt 精确计算，任一绝对值 > MAX 或求和溢出都返回 422 `amount_range`，对账汇总、完成与 ✦ 都不继续，不用浮点近似。对账单侧数值已由 `amount_total` 限在 MAX 内，所以合法汇总里每个金额都 ≤ MAX。例：总账两笔 MAX 与 1 分使 `B_end` = MAX + 1 → `amount_range`；期末 MAX、`B_end` −MAX 使差额 2 × MAX → `amount_range`。
+**金额范围**（`amount_range`）：`B_end`、`T_out`、`T_ahead`、差额用 SQLite 整数求和（int64，溢出时 SQLite 报错）或 BigInt 精确计算，任一绝对值 > MAX 或求和溢出都返回 422 `amount_range`（响应体按 [D1186](FG27-cash-forecast.md#决定)：`UNPROCESSABLE` / `api.error.unprocessable` / `params.reason` = `amount_range`），对账汇总、完成与 ✦ 都不继续，不用浮点近似。对账单侧数值已由 `amount_total` 限在 MAX 内，所以合法汇总里每个金额都 ≤ MAX。例：总账两笔 MAX 与 1 分使 `B_end` = MAX + 1 → `amount_range`；期末 MAX、`B_end` −MAX 使差额 2 × MAX → `amount_range`。
 
 **完成后失效与恢复**：
 
@@ -304,7 +304,7 @@ FG26-A、B、C 三片，见 §1–§11。
 | 切片 | 首屏 | 路由 `src/BankStatements.tsx` | 共用面板与 `InterpretButton` | 共享契约块 | 自动加载闭包 |
 | --- | --- | --- | --- | --- | --- |
 | A | ≤ +130 B（导航一项 + 路由登记 + 懒加载入口 + 两个标签 ≈ 110 B + 余量 20 B） | 新路由 ≤ 20,480 B（表单与校验 ≈ 6 KB、行表与分页 ≈ 4 KB、中英文案 ≈ 5 KB，余量约 5 KB） | 不适用：A 不引入 ✦ | 新契约 `contracts/bank-statement*` 只被本路由加载，计入路由 | 无 |
-| B | ±0 | +12,288 B | 不适用 | 同上 | 无 |
+| B | ±0（若 B 先于 FG27-A 合并、带入 D1186 的 422 码与标签，按 [D1188](FG27-cash-forecast.md#决定) 至多 +64 B） | +12,288 B | 不适用 | 同上 | 无 |
 | C | ±0 | +12,288 B | 首次静态引入 `InterpretButton`，共用 `_interpret-button.js` 整块计入（D864 ⑬）；面板 ≤ +450 B | 同上 | 无 |
 
 参数示例（C）：`--first-screen <base 实测 + 0> --route src/BankStatements.tsx=+12288 --chunk src/BankStatements.tsx=+12288 --chunk _interpret-panel.js=+450`；具体键名以 base manifest 为准，PR 正文附完整输出。

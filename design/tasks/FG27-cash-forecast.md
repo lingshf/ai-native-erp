@@ -152,7 +152,7 @@ OQ-07、OQ-10 的已定口径（`design/requirements.md:139,142`）不涉及预�
 | 9 | 异步事件表 a–i 各一个组件测试（第 i 行点击与 Esc 各一个；a′ 含 `8`→`8.0` 与 `08`），另加 g′（同快照改假设、新结果未提交）与 h′（GET 反序完成）；✦ 请求的假设与快照逐字段等于已提交结果 | 组件测试（同一文件） |
 | 10 | 中英双语、红绿主题（缺口周强调色加文字）、键盘（Tab 顺序：起算日、周数、AR 延迟、AP 延迟、逾期项、刷新、✦）；390 px 真实 Chrome 13 周无横向溢出 | 真实浏览器慢测 |
 | 11 | 性能：10,000 个未结项、50 个现金科目时端点 p95 ≤ 500 ms（基准 `infra/bench/cash-forecast.ts`）；达不到需要索引时停下报 PO，不加迁移（D685） | 基准输出 |
-| 12 | bundle：首屏 ≤ +130 B；新路由 ≤ 16,384 B；面板 ≤ +450 B；其余 ±0；最终 head 的 Linux 原始数据（规则 8） | bundle-measure + PR 正文 |
+| 12 | bundle：首屏 ≤ +130 B（若本 PR 先于 FG26-B 合并、带入 D1186 的 422 码与标签，按 D1188 至多 +194 B）；新路由 ≤ 16,384 B；面板 ≤ +450 B；其余 ±0；最终 head 的 Linux 原始数据（规则 8） | bundle-measure + PR 正文 |
 | 13 | 合并前最终 head 手动触发 Full 全绿；新测试文件 ≤ 10 s 设计目标（规则 37） | Full 链接 + PR 正文 |
 | 14 | 检索表 P1–P3 逐行回应；调用点清单（`cashForecast(` 与 `cashForecastClaims(` 在 `packages/web/src` 中的位置，规则 30）；本文用例复算命令原样重跑（规则 34） | PR 正文 |
 | 15 | 独立 QA 在真实 Windows Chrome 走查用例 1、2、3，读中英回答；确认页面与回答都不把预测称为实际余额或现金流量表 | QA 回执 |
@@ -172,4 +172,5 @@ OQ-07、OQ-10 的已定口径（`design/requirements.md:139,142`）不涉及预�
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
 | D1185 | FG27-A 设计：只读现金预测 `/cash-forecast`（导航“贸易”组未结项报表之后）。<br>① 来源为 AR/AP 发票未结项与 `cash` 分组科目余额，两者统一按起算月前一月月末截点（含当天）读取，截点后已过账收付不在内；贷项与预收预付不排期；<br>② 假设（起算月、1–13 周、AR/AP 延迟 0–90 天、逾期项计入第 1 周或排除）只在页面状态，不保存；<br>③ 只读端点 `GET /api/v1/cash-forecast`，服务端遍历全部未结项，零写入；响应带 `generatedAt` 与覆盖全部显示来源（含不排期项）的快照指纹，刷新后快照变化使 ✦ 回答过时；已提交结果以“公司 + 规范假设 + 来源快照”为键，✦ 只解读已提交结果并携带其假设与快照，不符时 409、模型 0 次，过期 GET 不覆盖当前结果；各渲染金额槽 ≤ 999,999,999,999.99，越界 422；<br>④ 论断（资金缺口、未计入项）在 contracts 子路径唯一判定；预测不是实际现金也不是现金流量表为三端固定说明；<br>⑤ ✦ `cashForecast` 为账簿来源非计算器范围，按 FG26 §10 的非计算器 D990 验收（回答只引用 9 个聚合金额槽，上界按聚合域计算），出站不含往来单位与单据号；<br>⑥ 不加迁移，不碰教材目录与 AUDIT-13；首屏 ≤ +130 B，新路由 ≤ 16,384 B，面板 ≤ +450 B；<br>⑦ 保存预测、订单与工资等来源、分币预测不在本项 | 设计（PO 提议，TL 授权决定号） | 本文；FG-27；TC-127；D1177（FG26 §10）；D1181 |
-| D1186 | 共用 HTTP 错误码 422 `UNPROCESSABLE`（由 FG27-A 引入）：`messageKey` = `api.error.unprocessable`，具体原因放 `params.reason`（如 `amount_range`）。只追加：`infra/src/http/errors.ts:38–49` 的 `errors` 表加一项，`core/src/contracts/shell.ts:10` 的 `errorCodeSchema` 枚举末尾加一值。此前未登记的 4xx 都被映射为 400（`errors.ts:105`）；已有错误码与映射不变 | 技术（TL 决定） | 本文“金额域”；FG27-A |
+| D1186 | 共用 HTTP 错误码 422 `UNPROCESSABLE`（由 FG26-B 与 FG27-A 中先合并者带入，见 D1188）：`messageKey` = `api.error.unprocessable`，具体原因放 `params.reason`（如 `amount_range`）。只追加：`infra/src/http/errors.ts:38–49` 的 `errors` 表加一项，`core/src/contracts/shell.ts:10` 的 `errorCodeSchema` 枚举末尾加一值。此前未登记的 4xx 都被映射为 400（`errors.ts:105`）；已有错误码与映射不变 | 技术（TL 决定） | 本文“金额域”；FG27-A |
+| D1188 | D1186 的共用 422 `UNPROCESSABLE` 错误码与标签 `api.error.unprocessable`，由 FG26-B 与 FG27-A 中**先合并**的那个 PR 带入；该 PR 可因这一次性新增使首屏增长至多 +64 B（在本任务原有首屏预算之外）；其余预算不变。后合并者只复用，不重复登记。FG26-B 的 `amount_range` 也用 D1186（`params.reason` = `amount_range`） | 技术（TL 决定） | D1186；本文“性能、可读性、R3”；[FG26](FG26-bank-statement-reconciliation.md) |
