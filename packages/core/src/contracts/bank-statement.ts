@@ -129,6 +129,8 @@ export const bankStatementDetailSchema = summary.extend({
   page: z.number(),
   pageCount: z.number(),
   lines: z.array(detailLine),
+  /** FG26-C §7: every line whose match was lost, on any page; after completion it shows the warning. */
+  invalidatedLines: z.array(z.number()),
 });
 
 export type BankAccountRequest = z.infer<typeof bankAccountRequestSchema>;

@@ -26,9 +26,9 @@ const accountView = (row: Row): BankAccountRow => ({
   createdAt: String(row.created_at),
 });
 
-const latestEvent = `(SELECT e.kind FROM bank_statement_events e
+export const latestEvent = `(SELECT e.kind FROM bank_statement_events e
   WHERE e.company_id=s.company_id AND e.statement_id=s.id ORDER BY e.seq DESC LIMIT 1)`;
-const statementSelect = `SELECT s.id,s.bank_account_id,s.number,s.start_date,s.end_date,
+export const statementSelect = `SELECT s.id,s.bank_account_id,s.number,s.start_date,s.end_date,
     s.opening_minor,s.closing_minor,s.file_sha256,s.command_key,s.line_count,s.replaces_number,
     s.created_at,${latestEvent} last_event
   FROM bank_statements s WHERE s.company_id=?`;
@@ -40,7 +40,7 @@ function statusOf(lastEvent: unknown): BankStatementStatus {
   return "open";
 }
 
-const statementView = (row: Row): StoredBankStatement => ({
+export const statementView = (row: Row): StoredBankStatement => ({
   id: String(row.id),
   bankAccount: String(row.bank_account_id),
   number: String(row.number),

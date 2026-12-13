@@ -7,7 +7,6 @@ import {
   JournalService,
   type MasterDataStore,
   type JournalTools,
-  postingAdapters,
 } from "@erp/core/application";
 import type { JournalDraft } from "@erp/core/domain";
 import { journalTools } from "../../src/storage/journals.ts";
@@ -32,12 +31,9 @@ const amount = (minor: number) => {
   return `${digits.slice(0, -2)}.${digits.slice(-2)}`;
 };
 
-/** Posts journals on cash account `cash`; `BANK` entries go through a test-only BANK adapter. */
+/** Posts journals on cash account `cash`; `BANK` entries go through the BANK adapter. */
 export function bankVouchers(store: MasterDataStore, nextId: () => string, cash = "1000") {
-  const journals = new JournalService(store, matchTools(nextId), {
-    ...postingAdapters,
-    BANK: [],
-  });
+  const journals = new JournalService(store, matchTools(nextId));
   async function posted(draft: JournalDraft, module: string | null) {
     const saved = await journals.save("DEFAULT", draft);
     const adapter = module === null ? journals : journals.adapter(module);
@@ -153,7 +149,9 @@ export async function seededMatching(store: MasterDataStore & BankStatementStore
   const [march, april] = statementIds as [string, string];
   const counted = pageReadsCounted(store);
   const overBank = (requests: (call: Call) => Promise<void>) => {
-    const bankStatement = new BankStatementService(counted.store, matchTools(nextId), sha256Hex);
+    const tools = matchTools(nextId);
+    const journals = new JournalService(store, tools);
+    const bankStatement = new BankStatementService(counted.store, tools, sha256Hex, journals);
     return overServices({ bankStatement }, requests);
   };
   const vouchers = bankVouchers(store, nextId);

@@ -3,7 +3,7 @@
 import Database from "better-sqlite3";
 import { errorSchema } from "@erp/core/contracts";
 import type { BankStatementForm, BankStatementPreview } from "@erp/core/contracts/bank-statement";
-import { BankStatementService } from "@erp/core/application";
+import { BankStatementService, JournalService } from "@erp/core/application";
 import { describe, expect, it } from "vitest";
 import { journalTools } from "../../src/storage/journals.ts";
 import {
@@ -20,7 +20,8 @@ import { useInventoryLedger } from "../support/inventory-ledger.ts";
 const env = useInventoryLedger("erp-fg26a-http", seedBankTemplate);
 /** The bank routes over an in-process service; two tests keep {@link overApi}'s worker wiring. */
 const overBank = (requests: (call: Call) => Promise<void>) => {
-  const bankStatement = new BankStatementService(env.store, journalTools, sha256Hex);
+  const journals = new JournalService(env.store, journalTools);
+  const bankStatement = new BankStatementService(env.store, journalTools, sha256Hex, journals);
   return overServices({ bankStatement }, requests);
 };
 const nextKey = idCounter();

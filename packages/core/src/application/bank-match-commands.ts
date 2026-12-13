@@ -42,7 +42,7 @@ export async function matchScope(
 }
 
 /** Matching changes only an open statement. */
-const closedReason = (statement: StoredBankStatement) =>
+export const closedReason = (statement: StoredBankStatement) =>
   statement.status === "voided"
     ? "statement_voided"
     : statement.status === "completed"

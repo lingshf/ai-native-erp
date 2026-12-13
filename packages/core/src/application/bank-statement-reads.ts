@@ -97,7 +97,17 @@ export async function bankStatementDetail(
   const shown = pageNumber(page, pageCount);
   const lines = await repo.bankStatementLines(company, id, (shown - 1) * size, size);
   const states = await bankLineStates(repo, company, statement);
-  return { ...wireSummary(statement), page: shown, pageCount, lines: lines.map(wireLine(states)) };
+  const invalidatedLines = [...states]
+    .filter(([, state]) => state.status === "invalidated")
+    .map(([lineNo]) => lineNo)
+    .sort((a, b) => a - b);
+  return {
+    ...wireSummary(statement),
+    page: shown,
+    pageCount,
+    lines: lines.map(wireLine(states)),
+    invalidatedLines,
+  };
 }
 
 /** §4: only the account's latest open statement, and only without live matches or adjustments. */

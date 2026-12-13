@@ -62,7 +62,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
     tax: new TaxSettlementService(store, journals, journalTools),
     fxRevaluation: new FxRevaluationService(store, journals, journalTools),
     costingPosting: new CostingPostingService(store, journals, journalTools),
-    bankStatement: new BankStatementService(store, journalTools, sha256Hex),
+    bankStatement: new BankStatementService(store, journalTools, sha256Hex, journals),
     masterData,
     dimensions: new DimensionService(store),
     journals,

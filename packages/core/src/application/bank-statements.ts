@@ -1,6 +1,14 @@
 // FG26-A (D1177, D1178): bank accounts and imported bank statements — canonical CSV v1 import
 // with its validation, duplicate and continuity checks, the statement list and detail, and void.
 // FG26-B (D1177): automatic and manual matching, unmatch, and the read-only reconciliation view.
+// FG26-C (D1177, D1194): adjustments and corrections through the BANK adapter, their reversal,
+// and completing or reopening a statement.
+import type {
+  BankAdjustmentConfirm,
+  BankAdjustmentRequest,
+  BankReopenRequest,
+  BankReversalRequest,
+} from "@erp/core/contracts/bank-closing";
 import type { BankMatchRequest } from "@erp/core/contracts/bank-matching";
 import type {
   BankAccountRequest,
@@ -8,27 +16,34 @@ import type {
   BankStatementForm,
 } from "@erp/core/contracts/bank-statement";
 import { bankAccountList, registerBankAccount } from "./bank-accounts.ts";
+import { confirmAdjustment, previewAdjustment } from "./bank-adjustment.ts";
+import { reverseAdjustment } from "./bank-adjustment-reversal.ts";
 import { lineCandidates } from "./bank-match-candidates.ts";
 import { autoMatchStatement, matchLine, unmatchLine } from "./bank-match-commands.ts";
 import { bankReconciliation } from "./bank-match-reads.ts";
-import {
-  type BankStatementContext,
-  confirmStatement,
-  previewStatement,
-} from "./bank-statement-import.ts";
+import type { BankPostingContext } from "./bank-posting.ts";
+import { completeStatement, reopenStatement } from "./bank-reconcile.ts";
+import { confirmStatement, previewStatement } from "./bank-statement-import.ts";
 import { bankStatementDetail, bankStatementList, voidStatement } from "./bank-statement-reads.ts";
 import type { BankStatementScope, BankStatementStore } from "./bank-statement-repository.ts";
-import type { JournalTools } from "./journals.ts";
+import type { JournalService, JournalTools } from "./journals.ts";
 import type { ExecutionLane } from "./use-cases.ts";
 
 export class BankStatementService {
   private readonly store: BankStatementStore;
   private readonly tools: JournalTools;
   private readonly sha256: (text: string) => string;
-  constructor(store: BankStatementStore, tools: JournalTools, sha256: (text: string) => string) {
+  private readonly journals: JournalService;
+  constructor(
+    store: BankStatementStore,
+    tools: JournalTools,
+    sha256: (text: string) => string,
+    journals: JournalService,
+  ) {
     this.store = store;
     this.tools = tools;
     this.sha256 = sha256;
+    this.journals = journals;
   }
 
   accounts(company: string) {
@@ -67,9 +82,26 @@ export class BankStatementService {
   reconciliation(company: string, id: string, query: { cursor?: string }) {
     return this.store.read((repo) => bankReconciliation(repo, company, id, query));
   }
+  adjustmentPreview(company: string, request: BankAdjustmentRequest) {
+    return this.store.read((repo) => previewAdjustment(this.context(repo), company, request));
+  }
+  adjust(company: string, request: BankAdjustmentConfirm) {
+    return this.store.write((repo) => confirmAdjustment(this.context(repo), company, request));
+  }
+  reverse(company: string, adjustmentId: string, request: BankReversalRequest) {
+    return this.store.write((repo) =>
+      reverseAdjustment(this.context(repo), company, adjustmentId, request),
+    );
+  }
+  complete(company: string, id: string) {
+    return this.store.write((repo) => completeStatement(this.context(repo), company, id));
+  }
+  reopen(company: string, id: string, request: BankReopenRequest) {
+    return this.store.write((repo) => reopenStatement(this.context(repo), company, id, request));
+  }
 
-  private context(repo: BankStatementScope): BankStatementContext {
-    return { repo, tools: this.tools, sha256: this.sha256 };
+  private context(repo: BankStatementScope): BankPostingContext {
+    return { repo, tools: this.tools, sha256: this.sha256, journals: this.journals };
   }
 }
 
@@ -86,6 +118,11 @@ export const bankStatementLanes = {
   match: "write",
   unmatch: "write",
   reconciliation: "light",
+  adjustmentPreview: "heavy",
+  adjust: "write",
+  reverse: "write",
+  complete: "write",
+  reopen: "write",
 } as const satisfies Record<string, ExecutionLane>;
 
 export type BankStatementApi = Pick<BankStatementService, keyof typeof bankStatementLanes>;

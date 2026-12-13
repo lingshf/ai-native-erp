@@ -1,4 +1,5 @@
 import type {
+  BankAdjustmentRepository,
   BankMatchRepository,
   BankStatementRepository,
   BankStatementStore,
@@ -41,6 +42,7 @@ import { fxRevaluationRepository } from "./fx-revaluation.ts";
 import { costingPostingRepository } from "./costing-postings.ts";
 import { bankStatementRepository } from "./bank-statements.ts";
 import { bankMatchRepository } from "./bank-matches.ts";
+import { bankAdjustmentRepository } from "./bank-adjustments.ts";
 import { companyRepository } from "./master-data-companies.ts";
 import { accountRepository } from "./master-data-accounts.ts";
 import { periodRepository } from "./master-data-periods.ts";
@@ -53,7 +55,8 @@ type StoreRepository = MasterDataRepository &
   InventoryCountRepository &
   CostingPostingRepository &
   BankStatementRepository &
-  BankMatchRepository;
+  BankMatchRepository &
+  BankAdjustmentRepository;
 
 export function masterDataRepository(db: Connection): StoreRepository {
   // Spread order defines Object.keys order: the ten composed repositories first, then
@@ -74,6 +77,7 @@ export function masterDataRepository(db: Connection): StoreRepository {
     ...costingPostingRepository(db),
     ...bankStatementRepository(db),
     ...bankMatchRepository(db),
+    ...bankAdjustmentRepository(db),
     ...dimensionRepository(db),
     ...journalRepository(db),
     ...aiOriginRepository(db),

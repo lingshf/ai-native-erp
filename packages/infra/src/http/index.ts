@@ -38,6 +38,7 @@ import { registerFxRevaluationRoutes } from "./fx-revaluation.ts";
 import { registerCostingPostingRoutes } from "./costing-posting.ts";
 import { registerBankStatementRoutes } from "./bank-statements.ts";
 import { registerBankMatchingRoutes } from "./bank-matching.ts";
+import { registerBankClosingRoutes } from "./bank-closing.ts";
 import { isMasterDataPath, registerMasterDataRoutes } from "./master-data.ts";
 import { registerDemoRoutes } from "./demo.ts";
 import { healthSchema, migrationStatusSchema, type MigrationStatus } from "@erp/core/contracts";
@@ -215,6 +216,7 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
     registerCostingPostingRoutes(server, options.costingPosting, boundary);
     registerBankStatementRoutes(server, options.bankStatement, boundary);
     registerBankMatchingRoutes(server, options.bankStatement, boundary);
+    registerBankClosingRoutes(server, options.bankStatement, boundary);
     registerTradeRoutes(server, options.trade, boundary);
     const root = options.webRoot ?? defaultWebRoot();
     if (!isAbsolute(root)) throw new TypeError("Web root must be absolute");

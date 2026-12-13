@@ -4,7 +4,9 @@ import { createHash } from "node:crypto";
 import {
   BankStatementService,
   type BankStatementStore,
+  JournalService,
   MasterDataService,
+  type MasterDataStore,
 } from "@erp/core/application";
 import type { AccountInput } from "@erp/core/domain";
 import type { BankStatementForm } from "@erp/core/contracts/bank-statement";
@@ -17,6 +19,8 @@ export interface BankSeedOptions {
   readonly today: string;
   /** Returns a fresh UUID v4 on each call. */
   readonly nextId: () => string;
+  /** The statements to import, in order; March, then April, of {@link seededStatements} by default. */
+  readonly statements?: readonly Omit<BankStatementForm, "bankAccount">[];
 }
 
 /** Counter-based UUID v4s: `00000000-0000-4000-8000-000000000001`, then …002, and so on. */
@@ -107,13 +111,21 @@ export async function addCashAccount(filename: string, code: string, name: strin
   }
 }
 /** Registers cash account 1000 as a bank account and imports March, then April, through the service. */
-export async function seedBankStatements(store: BankStatementStore, options: BankSeedOptions) {
+export async function seedBankStatements(
+  store: MasterDataStore & BankStatementStore,
+  options: BankSeedOptions,
+) {
   const tools = {
     ...journalTools,
     id: options.nextId,
     now: () => `${options.today}T09:00:00.000Z`,
   };
-  const service = new BankStatementService(store, tools, sha256Hex);
+  const service = new BankStatementService(
+    store,
+    tools,
+    sha256Hex,
+    new JournalService(store, tools),
+  );
   const registered = await service.register("DEFAULT", {
     commandKey: options.nextId(),
     accountCode: "1000",
@@ -122,7 +134,8 @@ export async function seedBankStatements(store: BankStatementStore, options: Ban
   if (registered.status !== "created") throw new Error(`seed account: ${registered.status}`);
   const bankAccount = registered.account.id;
   const statementIds: string[] = [];
-  for (const statement of [seededStatements.march, seededStatements.april]) {
+  const statements = options.statements ?? [seededStatements.march, seededStatements.april];
+  for (const statement of statements) {
     const form: BankStatementForm = { bankAccount, ...statement };
     const preview = await service.preview("DEFAULT", form);
     if (preview.status !== "ok") throw new Error(`seed preview: ${JSON.stringify(preview.issues)}`);
