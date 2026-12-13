@@ -164,6 +164,11 @@ class Loc {
     if (process.env.ERP_FAKE_POINTSOFF && this.page.forecastChanged && /hl-points-table/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
     if (process.env.ERP_FAKE_FORECASTOFF && this.page.forecastChanged && /hl-forecast/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
     if (process.env.ERP_FAKE_CLIPCELL && (!this.page.gridScrolled || process.env.ERP_FAKE_CLIPSTAY) && /nth\(25\)>css\(th,td\)>nth\(4\)(?:>first)?$/u.test(this.desc)) return { x: 1439, y: 120, width: 200, height: 30 };
+    if (this.page.ggWide && this.page.answered && this.page.ggFocus) {
+      const farBelow = { x: 281, y: 1805, width: 92, height: 44 };
+      if (/gg-schedule[^>]*>css\(tbody tr\)>nth\(25\)/u.test(this.desc) && this.page.ggFocus === "answer") return farBelow;
+      if (/ai-interpret-answer/u.test(this.desc) && (this.page.ggFocus === "row" || process.env.ERP_FAKE_ANSWERBELOW)) return farBelow;
+    }
     if (process.env.ERP_FAKE_NOTESOFF && /gg-note/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
     if (process.env.ERP_FAKE_LINESOFF && this.page.answered && /凭证行|Journal lines/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
     if (process.env.ERP_FAKE_FIRSTGLOFF && this.page.answered && /(与总账核对：在产品|General ledger check: work in process)/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
@@ -290,7 +295,11 @@ class Loc {
   async evaluate(fn) {
     const source = String(fn);
     if (source.includes("elementFromPoint")) return true;
-    if (source.includes("scrollIntoView")) return undefined;
+    if (source.includes("scrollIntoView")) {
+      // Post-send FA-26 layout (real Chrome, Gate 2): the answer sits below the 50-row table, so year 26 and the answer are never on screen together; the notes frame shows both.
+      this.page.ggFocus = /nth\(25\)(?:>first)?$/u.test(this.desc) ? "row" : /ai-interpret-answer/u.test(this.desc) ? "answer" : "other";
+      return undefined;
+    }
     if (source.includes("activeElement")) return true;
     if (source.includes("clipPath")) return { name: "✦ 问 AI Ask AI", oneLine: true, hasSpan: true, hidden: false, spanRects: 1, spanInside: true, uncut: true, overflow: false };
     if (source.includes("element.scrollWidth > element.clientWidth")) return /gg-results-body/u.test(this.desc) ? Boolean(process.env.ERP_FAKE_GGOVERFLOW) : !process.env.ERP_FAKE_NOWRAPOVERFLOW;

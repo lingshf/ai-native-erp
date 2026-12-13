@@ -16,7 +16,7 @@
 
 | 检查 | 结果 |
 | --- | --- |
-| `capture.selftest.mjs` | 75 / 75 通过（含 166 张截图计数） |
+| `capture.selftest.mjs` | 75 / 75 通过（含 168 张截图计数；假浏览器已建模发送后答案在 50 行表格下方的布局） |
 | `screen.selftest.mjs` + `window-commands.selftest.mjs` | 25 / 25 通过 |
 | `stub-rehearsal.ps1` | REHEARSAL PASSED |
 

@@ -1,6 +1,6 @@
 // D1036 ① gate 1: runs capture-v0.42.0.mjs against fake-browser.mjs (no browser, no server, no account), cwd = repo root.
 //   node --test docs/demo/v0.42.0/scripts/capture.selftest.mjs   (not collected by Vitest)
-// It walks all 75 scenes in both languages (scenes 50, 55, 57, 59, 66, 71 and 74 take a second shot, 50b/55b/57b/59b/66b/71b/74b: 82 x 2 = 164 base shots; the fake records 166 because it overflows scene 28 in both languages and so takes one scrolled shot each; the real count is for gate 2), with no scene filter.
+// It walks all 75 scenes in both languages (scenes 50, 55, 57, 59, 66, 71 and 74 take a second shot, 50b/55b/57b/59b/66b/71b/74a/74b: 83 x 2 = 166 base shots; the fake records 168 because it overflows scene 28 in both languages and so takes one scrolled shot each; the real count is for gate 2), with no scene filter.
 // The fake answers from the locator chain, so this does not verify a selector against the real page (gate 2 does).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -51,7 +51,7 @@ test("walks all 75 scenes in both languages and records every shot", () => {
   try {
     assert.equal(result.status, 0, result.stderr + result.stdout);
     const shots = JSON.parse(readFileSync(join(dir, "shots", "capture-log.json"), "utf8")).log.filter((entry) => entry.shot);
-    assert.equal(shots.length, 166, "75 scenes + the second shots of scenes 50, 55, 57, 59, 66, 71 and 74 = 82 x 2 languages + 2 scrolled shots (the fake overflows scene 28 in both)");
+    assert.equal(shots.length, 168, "75 scenes + the extra shots of scenes 50, 55, 57, 59, 66, 71 and 74 (74a, 74b) = 83 x 2 languages + 2 scrolled shots (the fake overflows scene 28 in both)");
     for (const prefix of ["01-catalogue-48-", "26-fa11-", "27-ma15-", "28-ma14-", "29-order-list-", "30-quote-list-", "31-invoice-detail-", "32-fa12-", "33-fa13-", "34-fa14-", "35-costing-preview-", "36-costing-post-reverse-", "37-fa15-", "38-fa16-", "39-fa17-", "40-fa18-", "41-fa19-", "42-fa20-", "43-costing-process-", "44-costing-activity-", "45-costing-job-", "46-settlement-", "47-adjustment-", "48-ledger-", "49-ma16-", "50-fa20-units-", "50b-fa20-units-stale-", "51-fa21-", "52-event-", "53-fx-rate-", "54-account-", "55-ma17-", "55b-ma17-reordered-stale-", "56-dimension-", "57-fa22-", "57b-fa22-no-asset-impairment-", "58-ma18-", "59-fa23-", "59b-fa23-eps-stale-", "60-ma19-", "61-fa24-", "62-ma20-", "63-fa25-", "64-fa9-net-offset-", "65-ma19-no-borrowing-", "66-ma21-high-low-", "66b-ma21-high-low-stale-", "67-ma21-tie-", "68-trade-terms-interpret-", "69-trade-panel-blocks-", "70-fa8-answer-length-", "71-ma22-sales-mix-", "71b-ma22-sales-mix-stale-", "72-ma22-not-positive-", "73-fa26-grant-", "74-fa26-widest-", "74b-fa26-widest-notes-", "75-fa11-direction-"])
       assert.equal(shots.filter((entry) => entry.shot.startsWith(prefix)).length, prefix === "28-ma14-" ? 4 : 2, prefix);
     assert.equal(shots.filter((entry) => entry.shot.includes("-scrolled")).length, 2);
@@ -360,6 +360,7 @@ negative("a clipped year-26 cell without a wrap overflow fails scene 74", { ERP_
 negative("a non-zero net-method depreciation in year 26 fails scene 74", { ERP_FAKE_NETDEP: "1" }, "fa26Widest", /year-26 net-method depreciation is "5\.00"/u);
 negative("a break-even row on a W <= 0 page fails scene 72", { ERP_FAKE_NEWTARGET: "1" }, "ma22NotPositive", /still has break-even or target rows/u);
 negative("a missing growing-loss note fails scene 72", { ERP_FAKE_NOLOSSNOTE: "1" }, "ma22NotPositive", /growing-loss note is missing/u);
+negative("an FA-26 answer outside the viewport fails scene 74a", { ERP_FAKE_ANSWERBELOW: "1" }, "fa26Widest", /FA-26 answer is not inside the viewport/u);
 test("a wide FA-26 table that overflows its wrap gets the extra scene 74c shot (TEMPLATE 28), a fitting one does not", () => {
   const shotsOf = (env) => {
     const { result, dir } = run({ ...env, ERP_CAPTURE_SCENES: "fa26Widest" });
@@ -371,6 +372,9 @@ test("a wide FA-26 table that overflows its wrap gets the extra scene 74c shot (
     }
   };
   assert.equal(shotsOf({}).filter((shot) => shot.startsWith("74c-")).length, 0);
+  // The post-send layout never shows the answer and year 26 together: 74a is the answer frame, 74 the year-26 frame, in that order.
+  const order = shotsOf({}).filter((shot) => /^74a?-/u.test(shot));
+  assert.deepEqual(order.map((shot) => shot.slice(0, 3)), ["74a", "74-", "74a", "74-"]);
   const overflowed = shotsOf({ ERP_FAKE_GGOVERFLOW: "1" });
   assert.equal(overflowed.filter((shot) => /^74c-fa26-widest-.+-scrolled\.png$/u.test(shot)).length, 2);
   assert.equal(overflowed.filter((shot) => /^74d-fa26-widest-amounts-.+-scrolled\.png$/u.test(shot)).length, 2);
