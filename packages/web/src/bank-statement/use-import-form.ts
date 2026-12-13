@@ -51,7 +51,8 @@ function refusalsOf(preview: Preview | null, error: unknown): readonly Refusal[]
 /**
  * §11: the import form. A preview belongs to the form it was asked for, so any edit hides it, and
  * [Confirm import] sends that preview's fingerprint with a command key made once per preview, so
- * a retried confirm replays rather than imports twice (§4 step 5).
+ * a retried confirm replays rather than imports twice (§4 step 5). [Retry] replays a failed confirm
+ * only while the form is unchanged; after an edit it previews the form as it now stands.
  */
 export function useImportForm(company: string, bankAccount: string) {
   const navigate = useNavigate();
@@ -77,6 +78,10 @@ export function useImportForm(company: string, bankAccount: string) {
   });
   const asked = preview.data?.key === formKey && !preview.isError ? preview.data : null;
   const failure = confirm.error ?? preview.error;
+  const failedConfirm =
+    confirm.isError && JSON.stringify(confirm.variables?.form) === formKey
+      ? confirm.variables
+      : null;
   const ask = () => {
     confirm.reset();
     preview.mutate(form);
@@ -98,7 +103,7 @@ export function useImportForm(company: string, bankAccount: string) {
     busy: preview.isPending || confirm.isPending,
     ask,
     post,
-    retry: () => (confirm.isError && confirm.variables ? confirm.mutate(confirm.variables) : ask()),
+    retry: () => (failedConfirm ? confirm.mutate(failedConfirm) : ask()),
   };
 }
 

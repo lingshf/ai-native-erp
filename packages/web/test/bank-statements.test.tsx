@@ -92,11 +92,11 @@ describe("import (§3, §4)", () => {
     fingerprint,
   };
 
-  async function openImport(previews: Response[]) {
+  async function openImport(previews: Response[], confirms: Response[] = []) {
     const opened = openPage(`/import?bankAccount=${accountId}`, (url, init) => {
       if (pathOf(url) === `${base}/bank-statements/preview`) return previews.shift();
       if (pathOf(url) === `${base}/bank-statements` && init?.method === "POST")
-        return json({ id: statementId });
+        return confirms.shift() ?? json({ id: statementId });
       if (pathOf(url) === `${base}/bank-statements/${statementId}`) return json(detail());
       return undefined;
     });
@@ -142,12 +142,29 @@ describe("import (§3, §4)", () => {
     expect(bankStatementConfirmSchema.safeParse(sent).success).toBe(true);
   });
 
-  it("offers [Retry] when a preview fails for another reason", async () => {
-    const { t } = await openImport([refused(500, "INTERNAL_ERROR"), json(ok)]);
+  it("retries a failed preview, and replays a failed confirm only while the form is unchanged", async () => {
+    const failed = () => refused(500, "INTERNAL_ERROR");
+    const { t, fetchMock } = await openImport([failed(), json(ok), json(ok)], [failed(), failed()]);
+    const bodiesTo = (path: string) =>
+      fetchMock.mock.calls
+        .filter(([url, call]) => pathOf(String(url)) === path && call?.method === "POST")
+        .map(([, call]) => JSON.parse(String(call?.body)));
+    const confirms = () => bodiesTo(`${base}/bank-statements`);
+    const previews = () => bodiesTo(`${base}/bank-statements/preview`);
+    const retry = () => screen.findByRole("button", { name: t("master.retry") });
     fireEvent.click(button(t("bankStatement.preview")));
-    expect(await screen.findByText(t("bankStatement.loadFailed"))).toBeTruthy();
-    fireEvent.click(button(t("master.retry")));
+    fireEvent.click(await retry());
     await waitFor(() => expect(button(t("bankStatement.confirm")).disabled).toBe(false));
+    fireEvent.click(button(t("bankStatement.confirm")));
+    fireEvent.click(await retry());
+    await waitFor(() => expect(confirms()).toHaveLength(2));
+    expect(confirms()[1]).toEqual(confirms()[0]);
+    type(t("bankStatement.field.number"), "2026-04");
+    fireEvent.click(await retry());
+    await waitFor(() => expect(previews()).toHaveLength(3));
+    expect(previews()[2]).toMatchObject({ number: "2026-04" });
+    await waitFor(() => expect(button(t("bankStatement.confirm")).disabled).toBe(false));
+    expect(confirms()).toHaveLength(2);
   });
 });
 
