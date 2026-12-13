@@ -69,6 +69,7 @@ import type {
   BorrowingCostsContext,
   HighLowContext,
   SalesMixContext,
+  GovernmentGrantContext,
   LedgerAccountContext,
   BusinessEventContext,
   FxRateContext,
@@ -163,6 +164,7 @@ export type AiInterpretContext =
   | BorrowingCostsContext
   | HighLowContext
   | SalesMixContext
+  | GovernmentGrantContext
   | LedgerAccountContext
   | BusinessEventContext
   | FxRateContext

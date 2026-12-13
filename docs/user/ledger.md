@@ -231,6 +231,16 @@ S62（FAMA-50，D1149）新增，入口是侧栏“总账与结账” → “借
 - **AI**：结果标题“借款费用资本化”旁的“✦ 解读借款费用资本化”（范围 `borrowingCosts`，只读，服务端用同一函数重算）。输入不完整或有错且面板未打开时按钮不可用并说明原因（“先修正输入”）；解读中不可用；解读后改了输入，页面提示“输入已更改，请重新解读”；输入无效时用 Esc 或“收起”关闭面板后按钮恢复禁用。
 - 来源：`core/src/contracts/borrowing-costs.ts`；`core/src/contracts/borrowing-costs-calc.ts`；`core/src/contracts/borrowing-costs-claims.ts`；`core/src/textbook/fa25-borrowing-costs.ts`；`web/test/borrowing-costs.test.tsx`；`textbook-walkthrough-fa-gui.slow.test.ts`。
 
+## 与资产相关的政府补助（FA-26，S64）
+
+S64（FAMA-52，D1173）新增，入口是侧栏“总账与结账” → “政府补助”（`#/government-grants`，英文 *Government grants*），排在借款费用之后。**只在浏览器里计算，不读公司账簿，不生成凭证**（页面顶部写明），没有“计算”按钮，结果随输入更新。一项固定资产、一笔取得资产时一次收到的补助；资产取得当年年初开始折旧，按年直线法。
+
+- **输入**：资产原价 C、预计净残值 R、使用年限 n（1–50 的整数）、补助金额 G。金额 0.01–999,999,999.99（残值可为 0），至多 2 位小数；残值须小于原价；补助不能超过原价 − 残值。字段有问题时字段旁写原因并朗读，不显示旧结果。
+- **结果**：“逐年对照”表每年一行，列出总额法折旧（(C − R) 分摊）、递延收益摊销（G 分摊）、总额法净影响（折旧 − 摊销）、净额法折旧（(C − R − G) 分摊）与差额，表尾为合计。每年金额用累计舍入：第 k 年 = round(k·X / n) − round((k − 1)·X / n)，各年合计恰为 X。按精确金额两法每年对利润的影响相同；按分舍入时个别年度可差一两分（差额非零的格以强调色显示），总额法某年净影响甚至可为 −0.01（以强调色显示），但合计永远相等。表下的说明由计算结果的论断决定，与 AI 用同一套措辞。
+- **教学样例**：“载入 FA-26”或目录“打开”（`?sample=FA-26`，读取一次后从地址里去掉）。原价 1,200,000.00、无残值、10 年、补助 600,000.00：总额法每年折旧 120,000.00、摊销 60,000.00、净影响 60,000.00；净额法每年折旧 60,000.00。
+- **AI**：结果标题“政府补助”旁的“✦ 解读政府补助”（范围 `governmentGrant`，只读，服务端用同一函数重算，不发送逐年表）。输入不完整或有错且面板未打开时按钮不可用并说明原因（“先修正输入”）；解读中不可用；解读后改了输入，页面提示“输入已更改，请重新解读”；输入无效时用 Esc 或“收起”关闭面板后按钮恢复禁用。
+- 来源：`core/src/contracts/government-grant.ts`；`core/src/contracts/government-grant-calc.ts`；`core/src/contracts/government-grant-claims.ts`；`core/src/textbook/fa26-government-grant.ts`；`web/test/government-grant.test.tsx`；`textbook-walkthrough-fa-gui.slow.test.ts`。
+
 ## 成本结转过账（GL-COST-01，v0.36.0）
 
 v0.36.0（GL-COST-01，D1049–D1051）新增，入口是侧栏“总账与结账” → “成本结转过账”（`#/costing-postings`，英文 *Cost postings*），在收入确认五步法之后。与前面几个计算器不同，**这一页会写账**：把一次分批法（MA-15）的结果过账成一张凭证。分批法计算器页 `#/management/job-costing` 不变，仍只计算。
