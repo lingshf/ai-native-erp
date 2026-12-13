@@ -1,0 +1,80 @@
+/* FG27-A (D1185): the cash forecast page. Shared looks live in components.css; this lays out the
+ * form, the read line and the two tables (each scrolls in its own .grid-wrap.scroll-hint) and keeps
+ * every amount on one line. */
+.cf,
+.cf-form,
+.cf-results,
+.cf-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.cf h3,
+.cf p {
+  margin: 0;
+}
+.cf-note {
+  color: var(--color-text-muted);
+}
+.cf-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--space-3);
+}
+.cf-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.cf-field input,
+.cf-field select {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.cf .ui-error-text,
+.cf-results > [role="alert"] {
+  color: var(--color-danger);
+}
+.cf .ui-error-text {
+  display: block;
+  font-size: var(--text-xs);
+}
+.cf-read,
+.cf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.cf-claims {
+  display: grid;
+  gap: var(--space-1);
+}
+.cf-table caption {
+  text-align: start;
+  font-weight: 600;
+}
+.cf-table th,
+.cf-table td,
+.cf-opening {
+  white-space: nowrap;
+}
+/* A balance below zero: the accent colour and the words "below zero", not colour alone. */
+.cf-below,
+.cf-stale {
+  font-weight: 600;
+}
+.cf-below {
+  color: var(--color-primary);
+}
+.cf-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.cf-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}

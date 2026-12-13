@@ -305,6 +305,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FG27-A (D1185): appended after costing-postings.
+  [
+    "/cash-forecast",
+    "/cash-forecast",
+    "../src/cash-forecast/CashForecast.tsx",
+    "default",
+    "preferences",
+  ],
   [
     "/bank-reconciliation",
     "/bank-reconciliation",
@@ -414,6 +422,7 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.trade", "shell.inventoryCosting", "/inventory-costing", false],
   ["shell.nav.trade", "shell.inventoryWriteDown", "/inventory-write-down", false],
   ["shell.nav.trade", "trpt.title", "/trade-reports", false],
+  ["shell.nav.trade", "shell.cashForecast", "/cash-forecast", false],
   ["shell.nav.ledger", "ledger.title", "/ledger-reports", false],
   ["shell.nav.ledger", "ledger.detail", "/ledger", false],
   ["shell.nav.ledger", "shell.taxSettlements", "/tax-settlements", false],

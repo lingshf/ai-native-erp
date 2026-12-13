@@ -83,7 +83,7 @@ type Shared = Pick<CashForecastContext, "teaching" | "language">;
 
 /** The whitelisted context of a forecast, amounts formatted at the company's scale. */
 export function cashForecastContextOf(
-  result: Omit<CashForecastResultDto, "snapshot">,
+  result: Omit<CashForecastResultDto, "company" | "month" | "cutoff" | "generatedAt" | "snapshot">,
   scale: number,
   { teaching, language }: Shared,
 ): CashForecastContext {
