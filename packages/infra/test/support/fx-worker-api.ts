@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect } from "vitest";
 import { errorSchema } from "@erp/core/contracts";
-import { createApi, type LocalApi } from "../../src/http/index.ts";
+import { type CreateApiOptions, createApi, type LocalApi } from "../../src/http/index.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { SqliteExecutor } from "../../src/workers/executor.ts";
 import type { InventoryTestLedger } from "./inventory-ledger.ts";
@@ -32,6 +32,28 @@ export async function overApi(env: InventoryTestLedger, requests: (call: Call) =
     await api.close();
     await executor.close();
     env.store = createMasterDataStore({ filename: env.ledger.filename });
+  }
+}
+
+/**
+ * Runs `requests` against the HTTP API over in-process `services`. It skips the worker start-up and
+ * shutdown that make {@link overApi} cost about a second, so keep `overApi` for the wiring tests.
+ */
+export async function overServices(
+  services: Omit<CreateApiOptions, "environment" | "allowPortZero" | "webRoot" | "logError">,
+  requests: (call: Call) => Promise<void>,
+) {
+  const api = await createApi({
+    environment: { ERP_PORT: "0" },
+    allowPortZero: true,
+    webRoot: join(tmpdir(), `erp-missing-web-${randomUUID()}`),
+    ...services,
+    logError: () => undefined,
+  });
+  try {
+    await requests(await callerOf(api));
+  } finally {
+    await api.close();
   }
 }
 

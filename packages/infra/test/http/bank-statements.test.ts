@@ -1,20 +1,28 @@
-// FG26-A (D1177, D1178) AC2 and AC3 over the production worker executor and HTTP API: §2 bank
-// account registration, §4 import checks, idempotent confirm, void, and the 1 MiB request limit.
+// FG26-A (D1177, D1178) AC2 and AC3 over the HTTP API: §2 bank account
+// registration, §4 import checks, idempotent confirm, void, and the 1 MiB request limit.
 import Database from "better-sqlite3";
 import { errorSchema } from "@erp/core/contracts";
 import type { BankStatementForm, BankStatementPreview } from "@erp/core/contracts/bank-statement";
+import { BankStatementService } from "@erp/core/application";
 import { describe, expect, it } from "vitest";
+import { journalTools } from "../../src/storage/journals.ts";
 import {
   bankCsv,
   idCounter,
   seedBankStatements,
   seedBankTemplate,
   seededStatements,
+  sha256Hex,
 } from "../support/bank-statement-seed.ts";
-import { type Call, expectFxError, overApi } from "../support/fx-worker-api.ts";
+import { type Call, expectFxError, overApi, overServices } from "../support/fx-worker-api.ts";
 import { useInventoryLedger } from "../support/inventory-ledger.ts";
 
 const env = useInventoryLedger("erp-fg26a-http", seedBankTemplate);
+/** The bank routes over an in-process service; two tests keep {@link overApi}'s worker wiring. */
+const overBank = (requests: (call: Call) => Promise<void>) => {
+  const bankStatement = new BankStatementService(env.store, journalTools, sha256Hex);
+  return overServices({ bankStatement }, requests);
+};
 const nextKey = idCounter();
 const companyUrl = (company: string) => `/api/v1/companies/${company}`;
 const statementsUrl = `${companyUrl("DEFAULT")}/bank-statements`;
@@ -59,7 +67,7 @@ const idOf = (reply: { body: unknown }) => (reply.body as { id: string }).id;
 
 describe("FG26-A bank account registration (AC3)", () => {
   it("registers once per command key and refuses a second bank account on the same ledger account", async () => {
-    await overApi(env, async (call) => {
+    await overBank(async (call) => {
       const api = bankApi(call);
       const key = nextKey();
       const created = await api.register("1000", "Main", key);
@@ -81,7 +89,7 @@ describe("FG26-A bank account registration (AC3)", () => {
       ["DEFAULT", "1004", "account_purpose"],
       ["JPY", "1000", "currency_scale"],
     ] as const;
-    await overApi(env, async (call) => {
+    await overBank(async (call) => {
       for (const [company, accountCode, reason] of refusals) {
         const refused = await bankApi(call).register(accountCode, "Main", nextKey(), company);
         expectFxError(refused, 400, { reason });
@@ -114,7 +122,7 @@ describe("FG26-A statement import (AC2)", () => {
   });
 
   it("refuses an unbalanced file and a first opening that is not the ledger balance", async () => {
-    await overApi(env, async (call) => {
+    await overBank(async (call) => {
       const api = bankApi(call);
       const { marchForm } = await registered(call);
       const unbalanced = { ...marchForm, closing: "1150.01" };
@@ -131,7 +139,7 @@ describe("FG26-A statement import (AC2)", () => {
   });
 
   it("checks the next statement's opening, dates, file, bank references and number", async () => {
-    await overApi(env, async (call) => {
+    await overBank(async (call) => {
       const api = bankApi(call);
       const { marchForm, aprilForm } = await registered(call);
       expect((await api.confirm(marchForm)).status).toBe(201);
@@ -159,7 +167,7 @@ describe("FG26-A statement import (AC2)", () => {
   });
 
   it("refuses a confirm that is not its preview as stale, and a raw request over 1 MiB", async () => {
-    await overApi(env, async (call) => {
+    await overBank(async (call) => {
       const api = bankApi(call);
       const { marchForm } = await registered(call);
       expectFxError(await api.confirm(marchForm, nextKey(), "0".repeat(64)), 409, {
@@ -180,7 +188,7 @@ describe("FG26-A void (AC2)", () => {
   it("voids only the latest statement, and a replay still answers with the voided one", async () => {
     const { bankAccount, statementIds } = await seeded();
     const [marchId = "", aprilId = ""] = statementIds;
-    await overApi(env, async (call) => {
+    await overBank(async (call) => {
       const api = bankApi(call);
       expectFxError(await api.voidStatement(marchId), 409, { reason: "void_blocked" });
       const voided = await api.voidStatement(aprilId);
@@ -197,7 +205,7 @@ describe("FG26-A void (AC2)", () => {
   });
 
   it("replays a command key after its statement was voided", async () => {
-    await overApi(env, async (call) => {
+    await overBank(async (call) => {
       const api = bankApi(call);
       const { marchForm } = await registered(call);
       const key = nextKey();
@@ -234,7 +242,7 @@ describe("FG26-A void (AC2)", () => {
     } finally {
       db.close();
     }
-    await overApi(env, async (call) => {
+    await overBank(async (call) => {
       const refused = await bankApi(call).voidStatement(aprilId);
       expectFxError(refused, 409, { reason: "statement_completed" });
     });
