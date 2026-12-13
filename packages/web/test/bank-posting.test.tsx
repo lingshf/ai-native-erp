@@ -1,29 +1,18 @@
-// FG26-C §6, §11: [Adjust], [Correct] and [Reverse adjustment] — previewed as a draft entry,
+// FG26-C §6, §11: [Adjust] and [Correct] — previewed as a draft entry,
 // posted only on [Approve posting] with the preview's fingerprint and one command key per preview,
 // and locked while a request is in flight (rules 29, 30).
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import type { DetailLine } from "../src/bank-statement/bank-api.ts";
-import type { BankText } from "../src/bank-statement/bank-labels.ts";
 import { json } from "./support/ai-origin.ts";
-import {
-  adjustmentId,
-  candidate,
-  draft,
-  entryId,
-  figures,
-  match,
-  matched,
-  openDetail,
-} from "./support/bank-matching.tsx";
+import { candidate, draft, entryId, figures, openDetail } from "./support/bank-matching.tsx";
 import {
   base,
   detail,
-  detailLine,
   refused,
   statementId,
   stubModalDialogs,
 } from "./support/bank-statements.tsx";
+import { adjusted, openPostingDialog, receipt } from "./support/bank-posting.tsx";
 
 stubModalDialogs();
 
@@ -33,21 +22,6 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-const receipt = { adjustmentId, entryId, match };
-const adjusted: DetailLine = { ...matched(1), adjustments: [adjustmentId] };
-
-/** Opens a line's dialog by its button and returns the dialog with its buttons. */
-async function openDialog(t: BankText, opener: string) {
-  fireEvent.click(await screen.findByRole("button", { name: opener }));
-  const dialog = await screen.findByRole("dialog");
-  const named = (name: string) => within(dialog).getByRole("button", { name }) as HTMLButtonElement;
-  return {
-    dialog,
-    preview: () => named(t("bankStatement.posting.preview")),
-    approve: () => named(t("bankStatement.posting.approve")),
-  };
-}
-
 describe("adjusting a line (§6, §11)", () => {
   it("previews, approves with the preview's fingerprint, and keeps the command key on retry", async () => {
     const { t, sent } = openDetail({
@@ -55,7 +29,7 @@ describe("adjusting a line (§6, §11)", () => {
       reconciliation: [json(figures("0.00"))],
       command: [json(draft("BANK:S:1:adj")), refused(503, "UNAVAILABLE"), json(receipt, 201)],
     });
-    const { dialog, preview, approve } = await openDialog(
+    const { dialog, preview, approve } = await openPostingDialog(
       t,
       t("bankStatement.adjustLine", { line: 1 }),
     );
@@ -102,7 +76,7 @@ describe("adjusting a line (§6, §11)", () => {
         json(draft("BANK:S:1:adj", 9)),
       ],
     });
-    const { dialog, preview, approve } = await openDialog(
+    const { dialog, preview, approve } = await openPostingDialog(
       t,
       t("bankStatement.adjustLine", { line: 1 }),
     );
@@ -141,7 +115,7 @@ describe("adjusting a line (§6, §11)", () => {
       reconciliation: [json(figures("0.00"))],
       command: [pending],
     });
-    const { dialog, preview, approve } = await openDialog(
+    const { dialog, preview, approve } = await openPostingDialog(
       t,
       t("bankStatement.adjustLine", { line: 1 }),
     );
@@ -169,7 +143,7 @@ describe("correcting a line (§6)", () => {
       candidates: [json({ items: [cent], nextCursor: null })],
       command: [json(draft("BANK:S:1:corr")), json(receipt, 201)],
     });
-    const { dialog, preview, approve } = await openDialog(
+    const { dialog, preview, approve } = await openPostingDialog(
       t,
       t("bankStatement.correctLine", { line: 1 }),
     );
@@ -202,66 +176,7 @@ describe("correcting a line (§6)", () => {
       reconciliation: [json(figures("0.00"))],
       candidates: [json({ items: [], nextCursor: null })],
     });
-    const { dialog } = await openDialog(t, t("bankStatement.correctLine", { line: 1 }));
+    const { dialog } = await openPostingDialog(t, t("bankStatement.correctLine", { line: 1 }));
     expect(await within(dialog).findByText(t("bankStatement.adjust.noVoucher"))).toBeTruthy();
-  });
-});
-
-describe("reversing an adjustment (§6)", () => {
-  it("previews the reversal on the given date and approves it", async () => {
-    const { t, sent } = openDetail({
-      detail: [json(detail("open", [adjusted])), json(detail("open", [detailLine(1)]))],
-      reconciliation: [json(figures("0.00"))],
-      command: [json(draft("BANK:S:1:rev")), json({ adjustmentId, reversalEntryId: entryId }, 201)],
-    });
-    const { dialog, preview, approve } = await openDialog(
-      t,
-      t("bankStatement.reverseLine", { line: 1 }),
-    );
-    fireEvent.change(within(dialog).getByLabelText(t("bankStatement.reverse.date")), {
-      target: { value: "2026-04-02" },
-    });
-    fireEvent.click(preview());
-    expect(
-      await within(dialog).findByText(
-        t("bankStatement.posting.draft", { date: "2026-03-05", sourceRef: "BANK:S:1:rev" }),
-      ),
-    ).toBeTruthy();
-    fireEvent.click(approve());
-    expect(
-      await screen.findByRole("button", { name: t("bankStatement.adjustLine", { line: 1 }) }),
-    ).toBeTruthy();
-    expect(sent(`${base}/bank-adjustments/${adjustmentId}/reverse`)).toEqual([
-      { date: "2026-04-02" },
-      {
-        date: "2026-04-02",
-        fingerprint: "b".repeat(64),
-        commandKey: expect.any(String),
-        approve: true,
-      },
-    ]);
-  });
-
-  it("explains a reversal dated before the correction chain", async () => {
-    const { t } = openDetail({
-      detail: [json(detail("open", [adjusted]))],
-      reconciliation: [json(figures("0.00"))],
-      command: [
-        json(
-          {
-            code: "INVALID_REQUEST",
-            messageKey: "error.invalid",
-            params: {},
-            fieldErrors: [{ path: "date", messageKey: "api.error.journals.correction" }],
-            requestId: "3f0e9c55-6a43-4b2e-8f7a-0c1d2e3f4a5b",
-            retryable: false,
-          },
-          400,
-        ),
-      ],
-    });
-    const { dialog, preview } = await openDialog(t, t("bankStatement.reverseLine", { line: 1 }));
-    fireEvent.click(preview());
-    expect(await within(dialog).findByText(t("bankStatement.error.reversal_date"))).toBeTruthy();
   });
 });
