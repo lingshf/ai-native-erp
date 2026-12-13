@@ -5,11 +5,19 @@
 // `invalid`; n → 2, `years_exceed_life`).
 import type { InvestmentPropertySampleInputs } from "@erp/core/textbook";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { expect } from "vitest";
 import { App } from "../src/App.tsx";
 import type { investmentPropertyEn } from "../src/investment-property/investment-property-labels-en.ts";
 import { investmentPropertyZh as zh } from "../src/investment-property/investment-property-labels.ts";
 import { prefer } from "./bank-reconciliation-support.ts";
-import { type Fetcher, type Reply, send, serve, type } from "./support-allocation-support.tsx";
+import {
+  type Fetcher,
+  panel,
+  type Reply,
+  send,
+  serve,
+  type,
+} from "./support-allocation-support.tsx";
 
 export { press, tab } from "./bank-reconciliation-support.ts";
 export {
@@ -73,6 +81,13 @@ export async function openAndSend(fetcher: Fetcher) {
 }
 export const stale = () => document.querySelector(".ip-stale")?.textContent ?? "";
 export const usable = () => explain().getAttribute("aria-disabled") === null;
+/** ✦ is blocked by the problem again and a click opens nothing. */
+export function expectReblocked() {
+  expect(explain().getAttribute("aria-disabled")).toBe("true");
+  expect(explain().title).toBe(zh["ip.fixFields"]);
+  fireEvent.click(explain());
+  expect(panel()).toBeNull();
+}
 
 const tableRows = () => [...document.querySelectorAll(".ip-table tr")];
 /** The shown amounts of the row headed `label` (`第 1 年`, `合计`), or undefined. */

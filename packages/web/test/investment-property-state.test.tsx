@@ -9,6 +9,7 @@ import { investmentPropertyZh as zh } from "../src/investment-property/investmen
 import {
   answer,
   collapse,
+  expectReblocked,
   explain,
   fairValue,
   field,
@@ -31,14 +32,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   window.localStorage.clear();
 });
-
-/** ✦ is blocked by the problem again and a click opens nothing. */
-function expectReblocked() {
-  expect(explain().getAttribute("aria-disabled")).toBe("true");
-  expect(explain().title).toBe(zh["ip.fixFields"]);
-  fireEvent.click(explain());
-  expect(panel()).toBeNull();
-}
 
 /** FA-27 answered once by the default demo answer. */
 async function answered() {

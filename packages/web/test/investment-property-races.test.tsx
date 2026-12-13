@@ -10,6 +10,7 @@ import {
   answer,
   cancel,
   collapse,
+  expectReblocked,
   explain,
   type Field,
   fairValue,
@@ -67,14 +68,6 @@ async function invalidWhilePending(change: () => void, replies: Reply[] = []) {
   expect(stale()).toBe(zh["ip.stale"]);
   expect(yearCount()).toBe(0);
   return fetcher;
-}
-
-/** ✦ is blocked by the problem again and a click opens nothing. */
-function expectReblocked() {
-  expect(explain().getAttribute("aria-disabled")).toBe("true");
-  expect(explain().title).toBe(zh["ip.fixFields"]);
-  fireEvent.click(explain());
-  expect(panel()).toBeNull();
 }
 
 /** FA-27 with FV_1 typed as `1.5`, answered once by the default demo answer. */
