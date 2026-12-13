@@ -126,12 +126,12 @@ test.each(cases)(
         await expectTheme(page, theme);
         await page.setViewportSize({ width: flow.width, height: 1000 });
       }, []);
-      const width = ` `;
+      const at = `${language} ${flow.width}`;
       await dialogs.step("register", () => register(page, flow), []);
-      await expectNoOverflow(page, `register `);
+      await expectNoOverflow(page, `register ${at}`);
       await dialogs.step("import", () => importStatement(page, flow), []);
-      await expectNoOverflow(page, `import `);
-      await dialogs.step("detail", () => expectDetail(page, flow, `detail ${width}`), []);
+      await expectNoOverflow(page, `import ${at}`);
+      await dialogs.step("detail", () => expectDetail(page, flow, `detail ${at}`), []);
       await page.setViewportSize({ width: 390, height: 1000 });
       await dialogs.step("narrow", () => expectDetail(page, flow, `detail ${language} 390`), []);
       dialogs.close();
