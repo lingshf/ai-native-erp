@@ -1,4 +1,6 @@
 import type {
+  BankStatementRepository,
+  BankStatementStore,
   CostingPostingRepository,
   CostingPostingStore,
   MasterDataRepository,
@@ -36,6 +38,7 @@ import { fxTradeAmountsRepository } from "./fx-trade-amounts.ts";
 import { fxSettlementRepository } from "./fx-settlement-amounts.ts";
 import { fxRevaluationRepository } from "./fx-revaluation.ts";
 import { costingPostingRepository } from "./costing-postings.ts";
+import { bankStatementRepository } from "./bank-statements.ts";
 import { companyRepository } from "./master-data-companies.ts";
 import { accountRepository } from "./master-data-accounts.ts";
 import { periodRepository } from "./master-data-periods.ts";
@@ -43,9 +46,13 @@ import { configHistoryRepository } from "./master-data-history.ts";
 import { inventoryCountRepository } from "./inventory-count-repository.ts";
 import type { Connection, SqliteStorageConfig } from "./types.ts";
 
-export function masterDataRepository(
-  db: Connection,
-): MasterDataRepository & InventoryCountRepository & CostingPostingRepository {
+/** Every port a store transaction hands out; cost postings and bank statements stay outside MasterDataRepository. */
+type StoreRepository = MasterDataRepository &
+  InventoryCountRepository &
+  CostingPostingRepository &
+  BankStatementRepository;
+
+export function masterDataRepository(db: Connection): StoreRepository {
   // Spread order defines Object.keys order: the ten composed repositories first, then
   // the master-data groups in their original order (companies, accounts, periods, history).
   return {
@@ -62,6 +69,7 @@ export function masterDataRepository(
     ...fxSettlementRepository(db),
     ...fxRevaluationRepository(db),
     ...costingPostingRepository(db),
+    ...bankStatementRepository(db),
     ...dimensionRepository(db),
     ...journalRepository(db),
     ...aiOriginRepository(db),
@@ -81,17 +89,12 @@ export function masterDataRepository(
 }
 export function createMasterDataStore(
   config: SqliteStorageConfig,
-): InventoryCountStore & CostingPostingStore & { close(): Promise<void> } {
+): InventoryCountStore & CostingPostingStore & BankStatementStore & { close(): Promise<void> } {
   const backend = sqliteBackend(config);
   const queue = new Queue();
   const inflight = new Set<Promise<unknown>>();
   let closed = false;
-  function run<T>(
-    write: boolean,
-    work: (
-      repo: MasterDataRepository & InventoryCountRepository & CostingPostingRepository,
-    ) => Promise<T>,
-  ): Promise<T> {
+  function run<T>(write: boolean, work: (repo: StoreRepository) => Promise<T>): Promise<T> {
     if (closed) return Promise.reject(new StorageError("CLOSED"));
     async function transaction(): Promise<T> {
       const release = await queue.acquire();

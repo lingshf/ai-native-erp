@@ -16,14 +16,20 @@ const idOf = (label: string) => label.padEnd(36, "-");
 export class BankMatchLedger {
   private readonly gl = new Map<string, { readonly amount: number; readonly module: Module }>();
   private sequence = 0;
+  private readonly db: Database.Database;
+  private readonly company: string;
+  private readonly lines: Readonly<Record<number, number>>;
 
   /** `lines` are statement line amounts by line number; `vouchers` are TRADE entries by id. */
   constructor(
-    private readonly db: Database.Database,
-    private readonly company: string,
-    private readonly lines: Readonly<Record<number, number>>,
+    db: Database.Database,
+    company: string,
+    lines: Readonly<Record<number, number>>,
     vouchers: Readonly<Record<string, number>>,
   ) {
+    this.db = db;
+    this.company = company;
+    this.lines = lines;
     for (const [entry, amount] of Object.entries(vouchers)) this.post(entry, amount, "TRADE");
   }
 

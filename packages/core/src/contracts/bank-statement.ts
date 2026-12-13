@@ -58,6 +58,8 @@ export const bankStatementsQuerySchema = z.strictObject({
   bankAccount: id,
   cursor: z.string().max(80).optional(),
 });
+/** Void takes no fields; the body is still JSON, as for every command. */
+export const bankStatementVoidSchema = z.strictObject({});
 /** Any `page` text is accepted: the service falls back to the first or the last page (§11). */
 export const bankStatementQuerySchema = z.strictObject({ page: z.string().max(20).optional() });
 

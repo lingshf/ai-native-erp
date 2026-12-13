@@ -420,6 +420,15 @@ export class SqliteExecutor implements ApplicationExecutor {
         previewReversal: bind("costingPosting", "previewReversal"),
         confirmReversal: bind("costingPosting", "confirmReversal"),
       },
+      bankStatement: {
+        accounts: bind("bankStatement", "accounts"),
+        register: bind("bankStatement", "register"),
+        preview: bind("bankStatement", "preview"),
+        confirm: bind("bankStatement", "confirm"),
+        statements: bind("bankStatement", "statements"),
+        statement: bind("bankStatement", "statement"),
+        void: bind("bankStatement", "void"),
+      },
     };
   }
   /** Lifecycle fault injection without a production route or command. */

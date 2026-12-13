@@ -2,7 +2,7 @@
 // this module in the background right after `ready`, so executor startup does not wait for any
 // worker to compile the application module graph. A reader that cannot load it is replaced on
 // its first request (D952); the writer verifies the schema first, in `schema-check.ts`.
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   MasterDataService,
   TradeMasterService,
@@ -13,6 +13,7 @@ import {
   TaxSettlementService,
   FxRevaluationService,
   CostingPostingService,
+  BankStatementService,
   DimensionService,
   JournalService,
   BusinessEventService,
@@ -35,6 +36,9 @@ import { safeWorkerError, type WorkerConfiguration } from "./protocol.ts";
 
 export { applicationLanes, safeWorkerError };
 
+/** FG26-A §3: the bank file's identity is the SHA-256 of its canonical text. */
+const sha256Hex = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
+
 export interface WorkerServices {
   services: ApplicationServices;
   close(): Promise<void>;
@@ -56,6 +60,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
     tax: new TaxSettlementService(store, journals, journalTools),
     fxRevaluation: new FxRevaluationService(store, journals, journalTools),
     costingPosting: new CostingPostingService(store, journals, journalTools),
+    bankStatement: new BankStatementService(store, journalTools, sha256Hex),
     masterData,
     dimensions: new DimensionService(store),
     journals,

@@ -13,6 +13,7 @@ import {
 import { companyCodeSchema } from "@erp/core/contracts";
 import { httpError, withErrorParams } from "./errors.ts";
 import type { LocalFinanceBoundary } from "./legacy.ts";
+import { body, parsed } from "./route-input.ts";
 import { tradeDocumentReady } from "./trade-document-http.ts";
 
 // GL-COST-01 §5: cost posting preview, confirm, list, detail and reversal.
@@ -22,19 +23,6 @@ type CompanyRoute = { Params: { company: string } };
 type RunRoute = { Params: { company: string; run: string } };
 const base = "/api/v1/companies/:company/costing-postings";
 
-function parsed<T>(
-  schema: { safeParse(value: unknown): { success: true; data: T } | { success: false } },
-  value: unknown,
-): T {
-  const result = schema.safeParse(value);
-  if (!result.success) throw httpError(400);
-  return result.data;
-}
-function body(request: FastifyRequest): unknown {
-  if (request.headers["content-type"]?.split(";")[0]?.trim() !== "application/json")
-    throw httpError(415);
-  return request.body;
-}
 const companyOf = (request: FastifyRequest<CompanyRoute>) =>
   parsed(companyCodeSchema, request.params.company);
 const runOf = (request: FastifyRequest<RunRoute>) => parsed(costingRunIdSchema, request.params.run);
