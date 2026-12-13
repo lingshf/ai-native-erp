@@ -9,7 +9,7 @@ import {
   emptyForm,
   fa27Form,
   issuesByField,
-  withYears,
+  withField,
 } from "./investment-property-form.ts";
 
 export { businessKey };
@@ -20,7 +20,7 @@ const SAMPLE = "FA-27";
  * FAMA-54 (D1183): FA-27's form, calculated in the browser as it is typed with the same core
  * function the `investmentProperty` scope runs on the server — once per render, here, the
  * result's owner (S62 rule 30). `result` is undefined while a field is empty or wrong; `issues`
- * names the fields' problems. Typing m adds or drops fair value cells (`withYears`).
+ * names the fields' problems. Typing m (or n) adds or drops fair value cells (`withField`).
  */
 export function useInvestmentProperty() {
   const [params, setParams] = useSearchParams();
@@ -37,11 +37,7 @@ export function useInvestmentProperty() {
     issues,
     result: calculated.status === "calculated" ? calculated : undefined,
     set: (field: InvestmentPropertyField, value: string) =>
-      setForm((current: InvestmentPropertyForm) =>
-        field === "years"
-          ? withYears(current, value.trim())
-          : { ...current, [field]: value.trim() },
-      ),
+      setForm((current: InvestmentPropertyForm) => withField(current, field, value.trim())),
     setFairValue: (at: number, value: string) =>
       setForm((current: InvestmentPropertyForm) => ({
         ...current,

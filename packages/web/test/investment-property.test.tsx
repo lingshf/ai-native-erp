@@ -131,6 +131,17 @@ describe("FAMA-54 investment-property page", () => {
     await open("?sample=FA-27");
     type(field("years"), "21");
     expect(fairValues()).toEqual(fa27Inputs.fairValues);
+    type(field("life"), "2");
+    type(field("years"), "2");
+    const kept = fa27Inputs.fairValues.slice(0, 2);
+    expect(fairValues()).toEqual(kept);
+    type(field("years"), "3");
+    expect(issueOf("years")).toBe(zh["ip.issue.exceedsLife"]);
+    expect(fairValues()).toEqual(kept);
+    expectNoResult();
+    type(field("life"), "3");
+    expect(fairValues()).toEqual([...kept, ""]);
+    expect(issueOf("fairValues.2")).toBe(zh["ip.issue.required"]);
   });
 
   it("① m 3 → 5 by keyboard: two empty cells marked required, the first three kept, focus on m", async () => {

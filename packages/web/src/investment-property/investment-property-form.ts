@@ -7,7 +7,6 @@ import {
   type InvestmentPropertyInput,
   investmentPropertyFieldIssues,
   investmentPropertyInput,
-  MAX_YEARS,
 } from "@erp/core/contracts/investment-property";
 
 // FAMA-54 (D1183): FA-27's form and what the page derives from it without React: the business
@@ -40,32 +39,41 @@ export const fa27Form: InvestmentPropertyForm = {
   fairValues: ["10600000.00", "10300000.00", "11200000.00"],
 };
 
-/** m as a cell count when the core accepts it as a whole number from 1 to 10 (D1183). */
-function cellCount(years: string): number | undefined {
-  if (!/^\d{1,12}$/u.test(years)) return undefined;
-  const count = Number(years);
-  return count >= 1 && count <= MAX_YEARS ? count : undefined;
+/**
+ * m as a cell count when the core finds no problem with it — `years_exceed_life` included, so the
+ * page's cells and the wire agree with the core's own rule for m (D1183).
+ */
+function legalCount(form: InvestmentPropertyForm): number | undefined {
+  const wrong = investmentPropertyFieldIssues(form).some(({ path }) => path[0] === "years");
+  return wrong ? undefined : Number(form.years);
 }
 
 /**
- * The form after m is typed: a legal m keeps the first min(old, new) cells and adds empty ones;
- * an illegal m keeps the cells of the last legal m.
+ * The form after a scalar field is typed. A legal m keeps the first min(old, new) cells and adds
+ * empty ones; an illegal m keeps the cells of the last legal m. Typing n can make a waiting m
+ * legal (or not), so every scalar edit reconciles the cells, not only typing m.
  */
-export function withYears(form: InvestmentPropertyForm, years: string): InvestmentPropertyForm {
-  const count = cellCount(years);
-  if (count === undefined) return { ...form, years };
-  const kept = form.fairValues.slice(0, count);
+export function withField(
+  form: InvestmentPropertyForm,
+  field: InvestmentPropertyField,
+  value: string,
+): InvestmentPropertyForm {
+  const next = { ...form, [field]: value };
+  const count = legalCount(next);
+  if (count === undefined) return next;
+  const kept = next.fairValues.slice(0, count);
   const added = Array.from({ length: count - kept.length }, () => "");
-  return { ...form, years, fairValues: [...kept, ...added] };
+  return { ...next, fairValues: [...kept, ...added] };
 }
 
 /**
  * What ✦ sends: the core's four keys. m is not on the wire — it is the number of fair values — so
- * while m itself is wrong no fair value is sent and the server refuses the input as the page does.
+ * while m itself is wrong (`years_exceed_life` included) no fair value is sent and the server
+ * refuses the input as the page does.
  */
 export function wireInput(form: InvestmentPropertyForm): InvestmentPropertyInput {
   const input = investmentPropertyInput(form);
-  return cellCount(form.years) === undefined ? { ...input, fairValues: [] } : input;
+  return legalCount(form) === undefined ? { ...input, fairValues: [] } : input;
 }
 
 /** A field's key in the issue map: its name, or `fairValues.k` for the k-th cell (from 0). */
