@@ -10,7 +10,7 @@
 2026-12-13T00:12:37.581Z build start
 2026-12-13T00:12:40.825Z dist check web-dist: ok <app>\packages\web\dist\index.html dist-index=2026-12-13T00:12:40.4782585Z head-commit=2026-12-12T06:30:24.0000000Z
 2026-12-13T00:12:41.496Z runner-tree n=2 phase=precheck-1
-2026-12-13T00:12:42.009Z excluded pid=45112 rule=SR-X6 name=cmd.exe reason=[SR-X6 unknown: no repository evidence in process or 3 ancestor(s); ancestors-walked=3 name=cmd.exe pid=45112 ppid=44312 created=2026-12-11T02:02:17.6954600Z exe=C:\WINDOWS\system32\cmd.exe cwd=C:\Windows\ cmdline=[C:\WINDOWS\system32\cmd.exe /c ""C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd" login --only-show-errors -o none"]] cmdline=[C:\WINDOWS\system32\cmd.exe /c ""C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd" login --only-show-errors -o none"]
+2026-12-13T00:12:42.009Z excluded pid=45112 rule=SR-X6 name=cmd.exe reason=[SR-X6 unknown: no repository evidence in process or 3 ancestor(s); process details (exe, cwd, command line) redacted: foreign process, not part of the Demo]
 2026-12-13T00:12:42.150Z precheck 1 counted=0 consecutive-zero=1
 2026-12-13T00:12:52.495Z runner-tree n=2 phase=precheck-2
 2026-12-13T00:12:52.988Z precheck 2 counted=0 consecutive-zero=2
@@ -23,8 +23,8 @@
 2026-12-13T00:13:35.696Z runner-tree n=2 phase=precheck-6
 2026-12-13T00:13:36.175Z precheck 6 counted=0 consecutive-zero=6
 2026-12-13T00:13:36.962Z ports free phase=before-steps ports=5347
-2026-12-13T00:13:37.197Z step demo-v0.41.0 PSModulePath=C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\PowerShell\Modules\
-2026-12-13T00:13:37.214Z step demo-v0.41.0 start: [C:/GithubCopilot/copilot-worktrees/ai-native-erp/demo41v-app] pwsh -NoProfile -File "<tool>\docs\demo\v0.41.0\scripts\run-v0.41.0.ps1" -Shots "<evidence>\window\out\slot\shots" -Port 5347
+2026-12-13T00:13:37.197Z step demo-v0.41.0 PSModulePath=<redacted>
+2026-12-13T00:13:37.214Z step demo-v0.41.0 start: [<app>] pwsh -NoProfile -File "<tool>\docs\demo\v0.41.0\scripts\run-v0.41.0.ps1" -Shots "<evidence>\window\out\slot\shots" -Port 5347
 2026-12-13T00:13:47.614Z runner-tree n=5 phase=run-demo-v0.41.0
 2026-12-13T00:13:58.512Z runner-tree n=14 phase=run-demo-v0.41.0
 2026-12-13T00:14:09.366Z runner-tree n=14 phase=run-demo-v0.41.0

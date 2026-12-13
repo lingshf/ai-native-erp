@@ -10,7 +10,7 @@
 | 工具树（Demo 脚本） | `4cd89511ceb7e9b9c219b877255936edb530b95a`（#944 合并提交） |
 | 工具树依赖产物 | 工作流运行 49039992852；应用树复用 48949946115 |
 
-两棵树运行前后 `git status --porcelain` 均为空（`logs/window-bindings.txt`）。
+两棵树运行前 `git status --porcelain` 均为空（`logs/window-bindings.txt`）。**运行后的树洁净度未留证据**（未记录）。
 
 ## 2 授权与端口
 
@@ -19,7 +19,7 @@
 ## 3 窗口前
 
 - `gate-snapshot -Once` exit 0，无 node 进程，5347 与 4173 均未监听。快照内容存于 `logs/window-pre-snapshot.tsv`。**缺口**：该次 exit 仅在控制台看到，未单独存成文件。
-- 预演 1–4 因场景 67 脚本缺陷失败（预演 2 另含环境时钟跳变），非产品缺陷，修正见 `scripts/README.md`。预演 5（端口 5641，同两棵树）通过：exit 0、152 张、`failed=none`，回执 sha256 `11e3ba9df2babd2ffe215195ef8d8a6338ab8eabcd77263b0ffb7cb0ec81d87f`。
+- 预演 1、3、4 因场景 67 脚本缺陷失败；预演 2 未到场景 67，失败于场景 55b 超时（伴随环境时钟跳变）。均非产品缺陷，修正见 `scripts/README.md`。预演 5（端口 5641，同两棵树）通过：exit 0、152 张、`failed=none`，回执 sha256 `11e3ba9df2babd2ffe215195ef8d8a6338ab8eabcd77263b0ffb7cb0ec81d87f`。
 
 ## 4 命令与结果
 
@@ -59,6 +59,6 @@
 - QA（`5ec013bf`）视觉 PASS：中文/红、英文/绿共 12 帧（66/66b/67/68/69/70）；dry 与 slot 各 152 张均带徽标；两份回执哈希独立吻合。协调者裁定本次 Demo 通过。
 - **已知缺口（不是通过）— 模板 27(c)**：场景 66b 的回调（`capture-v0.41.0.mjs` 2061–2066 行）滚动到高低点表，但未断言其在屏。实际帧经目检合格，但目检不等于要求的断言。后续修复：先在 `shoot` 前展示，再在观察回调里 `mustBeOnScreen(points)`；已由设计登记 Backlog。
 - **措辞更正**：#944 的 squash 标题写“scene 67 has no demo-AI badge by design”已过时。实际代码保留徽标（场景 67 先打开 ✦，徽标在面板内），TL 已裁定不允许徽标豁免。
-- 外来进程：窗口开始时无；`slot-run-summary.log` 原有 40 行 excluded（SR-X1 2、SR-X2 32、SR-X3 4、SR-X5 1、SR-X6 1）已删，仅保留 SR-X6 一行。
+- 外来进程：窗口开始时无；运行中被排除的外来进程明细（含命令行）不入库，SR-X6 一行中的路径与参数已脱敏；`slot-run-summary.log` 原有 40 行 excluded（SR-X1 2、SR-X2 32、SR-X3 4、SR-X5 1、SR-X6 1）已删，仅保留 SR-X6 一行。
 - 未提交：`snapshot.tsv`、`excluded`/`processes` 明细、`capture-log.json`、原始 `slot-summary.log`。文本日志已脱敏（`<app>`、`<tool>`、`<evidence>`、`%TEMP%`），哈希见 `evidence-sha256.txt`（按提交字节）。
 - tag 目标未定（D1022③ 在日期 PR 决定）。v0.40.0 与 v0.41.0 均未打 tag。

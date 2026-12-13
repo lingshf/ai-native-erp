@@ -9,7 +9,7 @@ c0ba5a94ad44d14c981e2dff0f4f1f303d241befc890dd42410a5f7dbc0af53f	260	docs/demo/v
 ab48fe775ee25062c2b337f6d9d8e48b9b339192a2e2edca67a43f51330c1334	42	docs/demo/v0.41.0/logs/runner-formal-end-rev.txt
 ab48fe775ee25062c2b337f6d9d8e48b9b339192a2e2edca67a43f51330c1334	42	docs/demo/v0.41.0/logs/runner-formal-start-rev.txt
 15e281017f0b5cd9602576dbf96ef950616fb06d6199c32d64d8c59706bebba9	1227	docs/demo/v0.41.0/logs/runner-formal.out.log
-2420ab9e3b6db74858228b0e904187b9a397238cd17b63c0b06561db66acd294	7875	docs/demo/v0.41.0/logs/slot-run-summary.log
+c20018043a051c600c435d41d51a750748ba587640c571777ace3b11305b94c8	7348	docs/demo/v0.41.0/logs/slot-run-summary.log
 ace131c5c834d533bbf00a1d74f37cdd0cb100f8e7a6781fd9db0f66402bc99c	160	docs/demo/v0.41.0/logs/snapshot-loop.exit.txt
 cb312c51552187d923a29c31a7a3aba984237c855f547f95c36203bcc7bdbaa2	600	docs/demo/v0.41.0/logs/window-bindings.txt
 c7f3590cf07bdeabea0a0b4b074792796ac6ad1391fbcf45fc3cb9e7fe41a64c	44	docs/demo/v0.41.0/logs/window-browser-dry.exit
