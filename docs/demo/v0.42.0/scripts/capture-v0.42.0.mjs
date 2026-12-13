@@ -2068,13 +2068,16 @@ async function ma21HighLow(args) {
   await page.locator("#hl-forecast").fill("8000");
   const hint = page.getByText(L.staleInput[combo.lang], { exact: true });
   await hint.waitFor();
+  const forecast = page.locator("#hl-forecast");
   const stale = async () => {
-    await revealTop(page, points);
     await mustBeOnScreen(page, points, `${tag} MA-21 points table`);
-    await mustBeOnScreen(page, page.locator("#hl-forecast"), `${tag} MA-21 forecast field`);
+    await mustBeOnScreen(page, forecast, `${tag} MA-21 forecast field`);
+    const held = (await forecast.inputValue()).trim();
+    must(/^8,?000(?:\.00)?$/u.test(held), `${tag} MA-21 forecast field holds ${held}, expected 8000`);
     await mustBeOnScreen(page, hint, `${tag} MA-21 stale hint`);
     await mustBeOnScreen(page, page.locator(".ai-interpret article.ai-result .ai-interpret-answer"), `${tag} MA-21 old answer`);
   };
+  await revealTop(page, points);
   await stale();
   await shoot(page, combo, `66b-ma21-high-low-stale-${tag}`, { keepScroll: true, check: stale });
 }
@@ -2164,19 +2167,25 @@ async function ma22NotPositive({ page, combo, tag }) {
   await page.locator("#sm-products-2-variableCost").fill("86.00");
   const mix = salesMixTable(page);
   await mix.waitFor();
+  const notes = page.locator("p.sm-note");
+  const loss = /卖得越多亏得越多|the more is sold the bigger the loss/u;
   const shown = async () => {
-    await revealTop(page, mix);
     await mustBeOnScreen(page, mix, `${tag} MA-22 mix table`);
     const text = await mix.innerText();
     must(MINUS("10.00").test(text), `${tag} MA-22 mix table does not show W -10.00: ${text}`);
-    for (const figure of ["414,000.00", "552,000.00"]) must(!text.includes(figure), `${tag} MA-22 W <= 0 page still shows ${figure}: ${text}`);
+    must(!/保本组合单位|保本销售额|目标组合单位|目标销售额|Break-even mix units|Break-even revenue|Target mix units|Target revenue/u.test(text), `${tag} MA-22 W <= 0 page still has break-even or target rows: ${text}`);
+    must(!/保本量|目标销售量|Break-even units|Target units/u.test(await salesMixProducts(page).innerText()), `${tag} MA-22 W <= 0 products table still has break-even or target units`);
     must(MINUS("36.00").test(await salesMixProducts(page).innerText()), `${tag} MA-22 products table does not show cm -36.00`);
+    must(loss.test((await notes.allInnerTexts()).join("\n")), `${tag} MA-22 growing-loss note is missing`);
+    await mustBeOnScreen(page, notes.filter({ hasText: loss }), `${tag} MA-22 growing-loss note`);
   };
+  await revealTop(page, mix);
   await shown();
   await page.getByRole("button", { name: new RegExp(L.explainSalesMix[combo.lang], "u") }).click();
   await sendInterpretation(page, combo);
   const quoted = async () => {
     await shown();
+    await mustBeOnScreen(page, oldAnswer(page), `${tag} MA-22 answer`);
     const now = await answerText(page);
     must(MINUS("10.00").test(now) || /(?<![\d.,])[-\u2212]10(?![\d.,])/u.test(now), `${tag} MA-22 answer does not quote W -10.00: ${now}`);
   };
@@ -2196,7 +2205,7 @@ function fa26Grant(args) {
   return calculatorInterpret(args, { id: "FA-26", figure: money("120,000.00"), explain: L.explainGrant, name: "73-fa26-grant", route: GRANT_ROUTE, answerFigure: [plain("120000.00"), plain("60000.00")], anchor: (page) => schedule(page), also: rows });
 }
 
-// Scene 74 (FA-26, task book case 10, the widest input): C 999,999,999.99, G 999,999,999.98, n 50. Three separate checks: 50 rendered rows (a count, not on one screen), the year-26 row on screen (gross depreciation 19,999,999.99, release 20,000,000.00, net effect -0.01, net-method depreciation 0.00), and the three notes: the effect and the gross-negative note are the two rounding notes, the coverage note is the third and says nothing of rounding. 74 shoots year 26 with the answer, 74b the notes with the answer, 74c (only when the table overflows its wrap) the wide table scrolled to its last column (TEMPLATE 28).
+// Scene 74 (FA-26, task book case 10, the widest input): C 999,999,999.99, G 999,999,999.98, n 50. Three separate checks: 50 rendered rows (a count, not on one screen), the year-26 row on screen (gross depreciation 19,999,999.99, release 20,000,000.00, net effect -0.01, net-method depreciation 0.00), and the three notes: the effect and the gross-negative note are the two rounding notes, the coverage note is the third and says nothing of rounding. 74 shoots year 26 with the answer, 74b the notes with the answer, 74c (only when the table overflows its wrap) the wide table scrolled to its last column, named -scrolled, asserting only the final header inside the wrapper (TEMPLATE 28).
 async function fa26Widest({ page, combo, tag }) {
   await generate(page, combo);
   await openSample(page, combo, "FA-26");
@@ -2215,17 +2224,29 @@ async function fa26Widest({ page, combo, tag }) {
   const rendered = async () => {
     must((await rows.count()) === 50, `${tag} FA-26 widest case does not render 50 rows`);
   };
+  const headers = schedule.locator("thead th");
+  const cell = (at) => year26.locator("th,td").nth(at);
+  const columns = [
+    [1, /^(?:总额法折旧|Gross-method depreciation)$/u, /^19,999,999\.99$/u, "gross depreciation"],
+    [2, /^(?:递延收益摊销|Deferred income released)$/u, /^20,000,000\.00$/u, "release"],
+    [3, /^(?:总额法净影响|Gross-method net effect)$/u, /^[-\u2212]0\.01$/u, "gross-method net effect"],
+    [4, /^(?:净额法折旧|Net-method depreciation)$/u, /^0\.00$/u, "net-method depreciation"],
+  ];
   const rowShown = async () => {
     await rendered();
-    await revealTop(page, year26);
-    await mustBeOnScreen(page, year26, `${tag} FA-26 year-26 row`);
-    const text = await year26.innerText();
-    for (const figure of [money("19,999,999.99"), money("20,000,000.00"), money("0.00"), MINUS("0.01")]) must(figure.test(text), `${tag} FA-26 year-26 row does not carry ${figure}: ${text}`);
+    await mustBeOnScreen(page, cell(0), `${tag} FA-26 year-26 label`, wrap);
+    must(/^(?:第 26 年|Year 26)$/u.test((await cell(0).innerText()).trim()), `${tag} FA-26 row 26 is not year 26`);
+    for (const [at, label, value, what] of columns) {
+      const header = (await headers.nth(at).innerText()).trim();
+      must(label.test(header), `${tag} FA-26 column ${at} is "${header}", expected the ${what} column`);
+      await mustBeOnScreen(page, cell(at), `${tag} FA-26 year-26 ${what}`, wrap);
+      const text = (await cell(at).innerText()).trim();
+      must(value.test(text), `${tag} FA-26 year-26 ${what} is "${text}"`);
+    }
   };
   const notesShown = async () => {
     await rendered();
     must((await notes.count()) === 3, `${tag} FA-26 widest case shows ${await notes.count()} notes, expected 3`);
-    await revealTop(page, notes.first());
     for (const at of [0, 1, 2]) await mustBeOnScreen(page, notes.nth(at), `${tag} FA-26 note ${at + 1}`);
     const [effect, negative, coverage] = await notes.allInnerTexts();
     const language = combo.lang;
@@ -2234,6 +2255,7 @@ async function fa26Widest({ page, combo, tag }) {
     must(language === "zh" ? /净额法按扣除补助后的 [\d,.]+ 计提折旧/u.test(coverage) : /The net method depreciates the [\d,.]+ left after deducting the grant/u.test(coverage), `${tag} FA-26 coverage note is not the partial-coverage note: ${coverage}`);
     must(!/舍入|rounded|rounding/u.test(coverage), `${tag} FA-26 coverage note talks of rounding: ${coverage}`);
   };
+  await revealTop(page, year26);
   await rowShown();
   await page.getByRole("button", { name: new RegExp(L.explainGrant[combo.lang], "u") }).click();
   await sendInterpretation(page, combo);
@@ -2241,32 +2263,42 @@ async function fa26Widest({ page, combo, tag }) {
     await shown();
     const now = await answerText(page);
     must(plain("20000000.00").test(now) || plain("19999999.99").test(now), `${tag} FA-26 answer does not quote the widest-case figures: ${now}`);
+    await mustBeOnScreen(page, oldAnswer(page), `${tag} FA-26 answer`);
   };
   await quoted(rowShown);
   log.push({ step: `${tag} FA-26 widest answer`, answer: await answerText(page), rows: await rows.count(), year26: await year26.innerText(), notes: await notes.allInnerTexts() });
   await shoot(page, combo, `74-fa26-widest-${tag}`, { keepScroll: true, check: () => quoted(rowShown) });
+  await revealTop(page, notes.first());
   await quoted(notesShown);
   await shoot(page, combo, `74b-fa26-widest-notes-${tag}`, { keepScroll: true, check: () => quoted(notesShown) });
   const overflows = await wrap.evaluate((element) => element.scrollWidth > element.clientWidth);
   if (overflows) {
-    await rowShown();
+    await revealTop(page, schedule.locator("thead"));
     await wrap.evaluate((element) => {
       element.scrollLeft = element.scrollWidth;
     });
     await page.waitForTimeout(200);
     const atEnd = async () => {
-      await mustBeOnScreen(page, year26, `${tag} FA-26 year-26 row (scrolled)`);
-      await mustBeOnScreen(page, schedule.locator("thead th").last(), `${tag} FA-26 last column header (scrolled)`, wrap);
+      await mustBeOnScreen(page, headers.last(), `${tag} FA-26 last column header (scrolled)`, wrap);
     };
     await atEnd();
-    await shoot(page, combo, `74c-fa26-widest-wide-${tag}`, { keepScroll: true, check: atEnd });
+    await shoot(page, combo, `74c-fa26-widest-scrolled-${tag}`, { keepScroll: true, check: atEnd });
   }
 }
 
 // Scene 75 (FA-11, FA11-SIGN, D1172): the sample's ✦ answer says, for each of the two totals, which way it moved (增加 / 减少 / 合计不变, rose by / fell by / total was unchanged). The sample's net deferred tax is not zero, so the answer must not say the two movements offset or compare them; the legitimate expense-versus-tax relation and the signed net deferred tax stay allowed.
 function fa11Direction(args) {
-  const directions = /^(?:(?=(?:[\s\S]*?(?:增加 [\d.,]+ 元|减少 [\d.,]+ 元|合计不变)){2})(?![\s\S]*(?:抵消|多于|少于))|(?=(?:[\s\S]*?(?:rose by [\d.,]+|fell by [\d.,]+|total was unchanged)){2})(?![\s\S]*(?:offset|more than the|less than the)))/u;
-  return fa11DeferredTax(args, { name: "75-fa11-direction", extra: [directions] });
+  // One regex per named movement: its own unsigned phrase, in a sentence free of offset or comparison wording and of signed amounts. The expense-versus-tax relation and the signed net deferred tax sit in other clauses and stay allowed.
+  const movement = (zhSubject, enSubject) => {
+    const zhEnd = "。";
+    const enEnd = "\\.(?: |$)";
+    const zhBan = "抵消|多于|少于|相互|[-\\u2212]\\d";
+    const enBan = "offset|more than|less than|[-\\u2212]\\d";
+    const zh = `(?:^|${zhEnd})(?:(?!${zhEnd}|${zhBan})[\\s\\S])*?${zhSubject}本期(?:增加 [\\d.,]+ 元|减少 [\\d.,]+ 元|合计不变)(?:(?!${zhEnd}|${zhBan})[\\s\\S])*(?:${zhEnd}|$)`;
+    const en = `(?:^|${enEnd})(?:(?!${enEnd}|${enBan})[\\s\\S])*?${enSubject} (?:rose by [\\d.,]+|fell by [\\d.,]+|total was unchanged)(?:(?!${enEnd}|${enBan})[\\s\\S])*(?:${enEnd}|$)`;
+    return new RegExp(`${zh}|${en}`, "u");
+  };
+  return fa11DeferredTax(args, { name: "75-fa11-direction", extra: [movement("递延所得税资产", "asset"), movement("递延所得税负债", "liability")] });
 }
 
 /** Opens /trade on the payment-terms kind and waits for the seeded rows' ✦ buttons. */

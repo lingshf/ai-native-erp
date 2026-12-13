@@ -43,7 +43,7 @@ const MA22_ANSWER = "演示解读：组合单位边际贡献 W = 245.00 元，�
 const MA22_NEGATIVE_ANSWER = "演示解读：组合单位边际贡献 W = -10.00 元，保本不可达。 Demo interpretation: Mix unit: W = -10.00, break-even is not reachable.";
 const FA26_ANSWER = "演示解读：第 1 年总额法折旧 120000.00 元，递延收益摊销 60000.00 元，净影响 60000.00 元；净额法折旧 60000.00 元。 Demo interpretation: Year 1: gross depreciation 120000.00, release 60000.00, net effect 60000.00; net-method depreciation 60000.00.";
 const FA26_WIDE_ANSWER = "演示解读：第 1 年总额法折旧 19999999.99 元，递延收益摊销 20000000.00 元。 Demo interpretation: Year 1: gross depreciation 19999999.99, release 20000000.00.";
-const FA11_ANSWER = "演示解读：所得税费用 252500.00 元。递延所得税资产本期增加 1000.00 元，递延所得税负债本期减少 3500.00 元。 Demo interpretation: income tax expense 252500.00. The deferred tax asset rose by 1000.00 and the liability fell by 3500.00.";
+const FA11_ANSWER = "演示解读：应纳税所得额为 1000000.00 元，递延所得税 -2500.00 元，所得税费用 252500.00 元。所得税费用大于应交所得税：递延所得税负债本期减少 3500.00 元，递延所得税资产本期增加 1000.00 元，两项变动的净影响即上文的递延所得税。 Demo interpretation: deferred tax -2500.00, so income tax expense 252500.00. The expense is above the tax payable: the deferred tax liability fell by 3500.00 and the asset rose by 1000.00; their net effect is the deferred tax expense above.";
 const GG_NOTES = [
   "两种方法合计相同；按分舍入，第 13 年起有 4 年相差，每年不超过 0.02 元。 Both methods have the same total; rounded to the cent, they differ in 4 years from year 13, by no more than 0.02 a year.",
   "按分舍入，总额法第 26 年起有 1 年摊销比折旧多 0.01 元，当年净影响为 −0.01 元。 Rounded to the cent, the gross method releases 0.01 more than it depreciates in 1 year from year 26, a net effect of −0.01.",
@@ -237,6 +237,7 @@ class Loc {
   }
   async allInnerTexts() {
     if (/css\(\.gg-results-body p\.gg-note\)$/u.test(this.desc)) return GG_NOTES;
+    if (/p\.sm-note/u.test(this.desc)) return [await this.innerText()];
     return [await this.innerText()];
   }
   async innerText() {
@@ -245,14 +246,19 @@ class Loc {
     if (process.env.ERP_FAKE_NOLINEFIGURE && /role\(table,(凭证行|Journal lines)/u.test(d)) return "no figures";
     if (/role\(table,(凭证行|Journal lines)/u.test(d)) return FIGURES.replace("10,800.00 ", "");
     if (process.env.ERP_FAKE_NOGLFIGURE && /role\(region,\D{0,6}(与总账核对|General ledger check)/u.test(d)) return "no figures";
-    if (/sm-mix-table/u.test(d) && this.page.smNegative) return "组合单位边际贡献 W −10.00 Mix unit contribution W −10.00";
+    if (/sm-mix-table/u.test(d) && this.page.smNegative) return `组合单位边际贡献 W −10.00 Mix unit contribution W −10.00${process.env.ERP_FAKE_NEWTARGET ? " 保本销售额 0.00" : ""}`;
     if (/sm-products-table/u.test(d) && this.page.smNegative) return "产品 C 单位边际贡献 −36.00 Product C unit contribution −36.00";
+    const headCell = /gg-schedule[^>]*>css\(thead th\)>nth\((\d)\)$/u.exec(d);
+    if (headCell) return ["年度 Year", "总额法折旧 Gross-method depreciation", "递延收益摊销 Deferred income released", "总额法净影响 Gross-method net effect", "净额法折旧 Net-method depreciation", "差额 Difference"][Number(headCell[1])].split(" ")[this.page.combo?.lang === "en" ? 1 : 0] ?? "";
+    const yearCell = /nth\(25\)>css\(th,td\)>nth\((\d)\)$/u.exec(d);
+    if (yearCell) return [this.page.combo?.lang === "en" ? "Year 26" : "第 26 年", "19,999,999.99", "20,000,000.00", "−0.01", process.env.ERP_FAKE_NETDEP ? "5.00" : "0.00", "0.00"][Number(yearCell[1])];
+    if (/p\.sm-note/u.test(d)) return process.env.ERP_FAKE_NOLOSSNOTE ? "" : "组合单位边际贡献为 −10.00，小于 0：卖得越多亏得越多。 the more is sold the bigger the loss";
     if (/gg-schedule[^>]*>css\(tbody tr\)>nth\(25\)$/u.test(d)) return "第 26 年 Year 26 19,999,999.99 20,000,000.00 −0.01 0.00 0.00";
     if (/css\(\.hl-tie\)$/u.test(d)) return "第 1、4 期业务量并列最高。高点与低点须各为唯一一期，不出结果。 Periods 1, 4 share the highest activity. The high and the low point must each be a single period, so there is no result.";
     if (/ai-interpret-answer/u.test(d) && !process.env.ERP_FAKE_BADFIGURE && /#\/management\/high-low/u.test(this.page.hash ?? "")) return MA21_ANSWER;
     if (/ai-interpret-answer/u.test(d) && !process.env.ERP_FAKE_BADFIGURE && /#\/management\/sales-mix/u.test(this.page.hash ?? "")) return this.page.smNegative ? MA22_NEGATIVE_ANSWER : MA22_ANSWER;
     if (/ai-interpret-answer/u.test(d) && !process.env.ERP_FAKE_BADFIGURE && /#\/government-grants/u.test(this.page.hash ?? "")) return this.page.ggWide ? FA26_WIDE_ANSWER : FA26_ANSWER;
-    if (/ai-interpret-answer/u.test(d) && !process.env.ERP_FAKE_BADFIGURE && /#\/deferred-tax/u.test(this.page.hash ?? "")) return process.env.ERP_FAKE_OFFSETWORD ? `${FA11_ANSWER} 两项变动相互抵消 offset` : FA11_ANSWER;
+    if (/ai-interpret-answer/u.test(d) && !process.env.ERP_FAKE_BADFIGURE && /#\/deferred-tax/u.test(this.page.hash ?? "")) return process.env.ERP_FAKE_OFFSETWORD ? FA11_ANSWER.replace("增加 1000.00 元", "增加 1000.00 元并相互抵消").replace("asset rose by 1000.00", "asset rose by 1000.00 and offsets it") : process.env.ERP_FAKE_ONEMOVE ? FA11_ANSWER.replace("递延所得税负债本期减少 3500.00 元，", "").replace("the deferred tax liability fell by 3500.00 and the asset", "the asset") : FA11_ANSWER;
     if (/ai-interpret-answer/u.test(d) && !process.env.ERP_FAKE_BADFIGURE && /#\/inventory-costing/u.test(this.page.hash ?? "")) return process.env.ERP_FAKE_LONGANSWER ? `${FA8_ANSWER}${" x".repeat(700)}` : FA8_ANSWER;
     if (/ai-interpret-answer/u.test(d) && !process.env.ERP_FAKE_BADFIGURE && /#\/trade\?/u.test(this.page.lastGoto ?? "")) return process.env.ERP_FAKE_PARTIALCLAIM ? `${TERMS_ANSWER} 发票部分核销时，本次核销部分也可享折扣。 the part settled may also take the discount. ` : TERMS_ANSWER;
     if (/ai-interpret-answer/u.test(d) && process.env.ERP_FAKE_BADFIGURE) return "少分配 102000.00 元 102000.00 is under-applied";

@@ -353,7 +353,11 @@ negative("an MA-22 answer without W -10.00 fails scene 72", { ERP_FAKE_BADFIGURE
 negative("an FA-26 answer without year 1 fails scene 73", { ERP_FAKE_BADFIGURE: "1" }, "fa26Grant", /FA-26 answer does not quote the key figure/u);
 negative("49 rendered rows fail scene 74's row count", { ERP_FAKE_FEWROWS: "1" }, "fa26Widest", /renders 49 rows, expected 50/u);
 negative("notes off screen fail scene 74b", { ERP_FAKE_NOTESOFF: "1" }, "fa26Widest", /FA-26 note 1 is not inside the viewport/u);
-negative("an offset claim fails scene 75", { ERP_FAKE_OFFSETWORD: "1" }, "fa11Direction", /FA-11 answer does not quote the key figure/u);
+negative("an offset claim inside a movement clause fails scene 75", { ERP_FAKE_OFFSETWORD: "1" }, "fa11Direction", /FA-11 answer does not quote the key figure/u);
+negative("an answer naming only one total's movement fails scene 75", { ERP_FAKE_ONEMOVE: "1" }, "fa11Direction", /FA-11 answer does not quote the key figure/u);
+negative("a non-zero net-method depreciation in year 26 fails scene 74", { ERP_FAKE_NETDEP: "1" }, "fa26Widest", /year-26 net-method depreciation is "5\.00"/u);
+negative("a break-even row on a W <= 0 page fails scene 72", { ERP_FAKE_NEWTARGET: "1" }, "ma22NotPositive", /still has break-even or target rows/u);
+negative("a missing growing-loss note fails scene 72", { ERP_FAKE_NOLOSSNOTE: "1" }, "ma22NotPositive", /growing-loss note is missing/u);
 test("a wide FA-26 table that overflows its wrap gets the extra scene 74c shot (TEMPLATE 28), a fitting one does not", () => {
   const shotsOf = (env) => {
     const { result, dir } = run({ ...env, ERP_CAPTURE_SCENES: "fa26Widest" });
@@ -365,7 +369,7 @@ test("a wide FA-26 table that overflows its wrap gets the extra scene 74c shot (
     }
   };
   assert.equal(shotsOf({}).filter((shot) => shot.startsWith("74c-")).length, 0);
-  assert.equal(shotsOf({ ERP_FAKE_GGOVERFLOW: "1" }).filter((shot) => shot.startsWith("74c-")).length, 2);
+  assert.equal(shotsOf({ ERP_FAKE_GGOVERFLOW: "1" }).filter((shot) => /^74c-fa26-widest-scrolled-/u.test(shot)).length, 2);
 });
 
 test("MA-7 waiting on the fx rates label (the old key override) is rejected", () => {
