@@ -85,10 +85,17 @@ export const postVoid = (company: string, id: string) =>
 const matchesPath = (company: string) => `${base(company)}/bank-matches`;
 export const postAutoMatch = (company: string, id: string) =>
   post(`${statementPath(company, id)}/auto-match`, bankAutoMatchResultSchema, {});
-export const fetchCandidates = (company: string, id: string, lineNo: number, signal: AbortSignal) =>
-  masterRequest(`${statementPath(company, id)}/lines/${lineNo}/candidates`, bankCandidatesSchema, {
-    signal,
-  });
+export const fetchCandidates = (
+  company: string,
+  line: { id: string; lineNo: number },
+  cursor: string,
+  signal: AbortSignal,
+) =>
+  masterRequest(
+    `${statementPath(company, line.id)}/lines/${line.lineNo}/candidates${cursor ? `?${new URLSearchParams({ cursor })}` : ""}`,
+    bankCandidatesSchema,
+    { signal },
+  );
 export const postMatch = (company: string, request: BankMatchRequest) =>
   post(matchesPath(company), bankLineMatchSchema, request);
 export const postUnmatch = (company: string, matchId: string) =>

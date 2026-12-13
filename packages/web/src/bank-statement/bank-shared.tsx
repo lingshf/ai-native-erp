@@ -73,6 +73,27 @@ export function ActionError({
   );
 }
 
+/** [Load more] under a paged list, while the service has a next page. */
+export function LoadMore({
+  pages,
+  t,
+}: {
+  pages: { hasNextPage: boolean; isFetchingNextPage: boolean; fetchNextPage: () => unknown };
+  t: BankText;
+}) {
+  if (!pages.hasNextPage) return null;
+  return (
+    <button
+      type="button"
+      className="btn btn-secondary"
+      disabled={pages.isFetchingNextPage}
+      onClick={() => void pages.fetchNextPage()}
+    >
+      {t("bankStatement.loadMore")}
+    </button>
+  );
+}
+
 export const listLink = (company: string, bankAccount: string) =>
   `/bank-statements?${new URLSearchParams({ company, ...(bankAccount ? { bankAccount } : {}) })}`;
 /** A statement keeps its account in the address, so [Back to the list] returns to that account. */

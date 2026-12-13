@@ -1,11 +1,9 @@
 import { DomainError } from "@erp/core/domain";
-import {
-  BANK_CANDIDATES_LIMIT,
-  type BankAutoMatchOutcome,
-  type BankCandidates,
-  type BankMatchOutcome,
-  type BankMatchRequest,
-  type BankUnmatchOutcome,
+import type {
+  BankAutoMatchOutcome,
+  BankMatchOutcome,
+  BankMatchRequest,
+  BankUnmatchOutcome,
 } from "@erp/core/contracts/bank-matching";
 import type { BankMatchRow, BankMatchScope, StoredBankMatch } from "./bank-match-repository.ts";
 import {
@@ -21,7 +19,7 @@ import type { BankStatementContext } from "./bank-statement-import.ts";
 import type { BankStatementScope, StoredBankStatement } from "./bank-statement-repository.ts";
 import { money, requiredStatement } from "./bank-statement-shared.ts";
 
-// FG26-B §5: automatic match, the manual-match candidates of one line, manual match and unmatch.
+// FG26-B §5: automatic match, manual match and unmatch.
 // None of them writes a journal entry (TC-126).
 
 /** The account and dates a statement's matching works within (§5, §7). */
@@ -113,13 +111,18 @@ export async function autoMatchStatement(
   };
 }
 
-async function requiredLine(repo: BankStatementScope, company: string, id: string, lineNo: number) {
+export async function requiredLine(
+  repo: BankStatementScope,
+  company: string,
+  id: string,
+  lineNo: number,
+) {
   const [line] = await repo.bankStatementLines(company, id, lineNo - 1, 1);
   if (line?.lineNo !== lineNo) throw new DomainError("NOT_FOUND");
   return line;
 }
 
-const today = (ctx: BankStatementContext) => ctx.tools.now().slice(0, 10);
+export const today = (ctx: BankStatementContext) => ctx.tools.now().slice(0, 10);
 export const wireJournalLine = (candidate: MatchCandidate) => ({
   entryId: candidate.entryId,
   journalLineNo: candidate.lineNo,
@@ -128,35 +131,6 @@ export const wireJournalLine = (candidate: MatchCandidate) => ({
   sourceRef: candidate.sourceRef,
   memo: candidate.memo,
 });
-
-/** §5 manual match: equal amounts dated from reconciling's start to today, nearest first. */
-export async function lineCandidates(
-  ctx: BankStatementContext,
-  company: string,
-  id: string,
-  lineNo: number,
-): Promise<BankCandidates> {
-  const statement = await requiredStatement(ctx.repo, company, id);
-  const line = await requiredLine(ctx.repo, company, id, lineNo);
-  const scope = await matchScope(ctx.repo, company, statement);
-  const found = await ctx.repo.bankMatchCandidates(company, scope.accountCode, {
-    from: scope.reconcileFrom,
-    to: today(ctx),
-    amountMinor: line.amountMinor,
-  });
-  const items = found.map((candidate) => ({
-    ...wireJournalLine(candidate),
-    dayGap: dayGap(candidate.date, line.date),
-  }));
-  items.sort(
-    (a, b) =>
-      a.dayGap - b.dayGap ||
-      a.date.localeCompare(b.date) ||
-      a.entryId.localeCompare(b.entryId) ||
-      a.journalLineNo - b.journalLineNo,
-  );
-  return { items: items.slice(0, BANK_CANDIDATES_LIMIT) };
-}
 
 export const wireMatch = (match: Omit<StoredBankMatch, "statementId" | "lineNo" | "valid">) => ({
   id: match.id,

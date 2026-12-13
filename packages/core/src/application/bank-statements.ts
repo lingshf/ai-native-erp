@@ -8,12 +8,8 @@ import type {
   BankStatementForm,
 } from "@erp/core/contracts/bank-statement";
 import { bankAccountList, registerBankAccount } from "./bank-accounts.ts";
-import {
-  autoMatchStatement,
-  lineCandidates,
-  matchLine,
-  unmatchLine,
-} from "./bank-match-commands.ts";
+import { lineCandidates } from "./bank-match-candidates.ts";
+import { autoMatchStatement, matchLine, unmatchLine } from "./bank-match-commands.ts";
 import { bankReconciliation } from "./bank-match-reads.ts";
 import {
   type BankStatementContext,
@@ -59,8 +55,8 @@ export class BankStatementService {
   autoMatch(company: string, id: string) {
     return this.store.write((repo) => autoMatchStatement(this.context(repo), company, id));
   }
-  candidates(company: string, id: string, lineNo: number) {
-    return this.store.read((repo) => lineCandidates(this.context(repo), company, id, lineNo));
+  candidates(company: string, target: { id: string; lineNo: number }, query: { cursor?: string }) {
+    return this.store.read((repo) => lineCandidates(this.context(repo), company, target, query));
   }
   match(company: string, request: BankMatchRequest) {
     return this.store.write((repo) => matchLine(this.context(repo), company, request));

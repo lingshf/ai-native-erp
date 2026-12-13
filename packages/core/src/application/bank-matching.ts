@@ -79,11 +79,27 @@ function firstFrom<T>(bucket: Bucket<T>, day: number): number {
   }
   return low;
 }
-/** The items of `bucket` within the match window of `day`. */
-function inWindow<T>(bucket: Bucket<T> | undefined, day: number): Bucket<T> {
-  if (!bucket) return [];
-  const start = firstFrom(bucket, day - MATCH_WINDOW_DAYS);
-  return bucket.slice(start, firstFrom(bucket, day + MATCH_WINDOW_DAYS + 1));
+/** How many items lie within the match window of a day, and the item when there is just one. */
+interface Near<T> {
+  readonly count: number;
+  readonly only: (T & Dated) | undefined;
+}
+/**
+ * `Near` over the buckets of several keys: two binary searches per key and nothing copied, so a
+ * dense bucket (many equal amounts on one day) costs O(log n), not its size.
+ */
+function nearIn<T>(grouped: ReadonlyMap<string, Bucket<T>>, keys: readonly string[], day: number) {
+  let count = 0;
+  let only: (T & Dated) | undefined;
+  for (const key of keys) {
+    const bucket = grouped.get(key);
+    if (!bucket) continue;
+    const start = firstFrom(bucket, day - MATCH_WINDOW_DAYS);
+    const found = firstFrom(bucket, day + MATCH_WINDOW_DAYS + 1) - start;
+    if (found === 1) only ??= bucket[start];
+    count += found;
+  }
+  return { count, only: count === 1 ? only : undefined } satisfies Near<T>;
 }
 
 type DatedLine = MatchableLine & Dated;
@@ -95,7 +111,7 @@ interface RoundKeys {
 interface Round {
   readonly pairs: readonly { line: DatedLine; candidate: DatedCandidate }[];
   /** Candidates within the window, by line number. */
-  readonly lineDegree: ReadonlyMap<number, number>;
+  readonly lineNear: ReadonlyMap<number, Near<MatchCandidate>>;
   /** Lines within the window, by candidate key. */
   readonly candidateDegree: ReadonlyMap<string, number>;
 }
@@ -109,25 +125,20 @@ function round(
   const lineBuckets = buckets(lines, keys.line);
   const candidateBuckets = buckets(candidates, keys.candidate);
   const candidateDegree = new Map<string, number>();
-  for (const candidate of candidates) {
-    const near = keys
-      .candidate(candidate)
-      .map((key) => inWindow(lineBuckets.get(key), candidate.day));
+  for (const candidate of candidates)
     candidateDegree.set(
       candidate.id,
-      near.reduce((sum, found) => sum + found.length, 0),
+      nearIn(lineBuckets, keys.candidate(candidate), candidate.day).count,
     );
-  }
-  const lineDegree = new Map<number, number>();
+  const lineNear = new Map<number, Near<DatedCandidate>>();
   const pairs: { line: DatedLine; candidate: DatedCandidate }[] = [];
   for (const line of lines) {
-    const near = keys.line(line).flatMap((key) => inWindow(candidateBuckets.get(key), line.day));
-    lineDegree.set(line.lineNo, near.length);
-    const [only] = near;
-    if (near.length === 1 && only && candidateDegree.get(only.id) === 1)
-      pairs.push({ line, candidate: only });
+    const near = nearIn(candidateBuckets, keys.line(line), line.day);
+    lineNear.set(line.lineNo, near);
+    if (near.only && candidateDegree.get(near.only.id) === 1)
+      pairs.push({ line, candidate: near.only });
   }
-  return { pairs, lineDegree, candidateDegree } satisfies Round;
+  return { pairs, lineNear, candidateDegree } satisfies Round;
 }
 
 const byReference: RoundKeys = {
@@ -145,11 +156,11 @@ const byAmount: RoundKeys = {
   candidate: ({ amountMinor }) => [String(amountMinor)],
 };
 
-function unmatchedKind(line: DatedLine, round: Round, near: Bucket<MatchCandidate>): UnmatchedKind {
-  const degree = round.lineDegree.get(line.lineNo) ?? 0;
-  if (degree >= 2) return "ambiguous";
-  const [only] = near;
-  if (degree === 1 && only && (round.candidateDegree.get(only.id) ?? 0) >= 2) return "contended";
+function unmatchedKind(line: DatedLine, round: Round): UnmatchedKind {
+  const near = round.lineNear.get(line.lineNo);
+  if (!near) return "noCandidate";
+  if (near.count >= 2) return "ambiguous";
+  if (near.only && (round.candidateDegree.get(near.only.id) ?? 0) >= 2) return "contended";
   return "noCandidate";
 }
 
@@ -178,12 +189,9 @@ export function autoMatch(
   const restCandidates = datedCandidates.filter((candidate) => !firstTaken.has(candidate.id));
   const second = round(restLines, restCandidates, byAmount);
   const secondTaken = takenBy(second);
-  const amountBuckets = buckets(restCandidates, byAmount.candidate);
   const unmatched = new Map<number, UnmatchedKind>();
-  for (const line of restLines.filter((rest) => !secondTaken.has(rest.id))) {
-    const near = inWindow(amountBuckets.get(String(line.amountMinor)), line.day);
-    unmatched.set(line.lineNo, unmatchedKind(line, second, near));
-  }
+  for (const line of restLines.filter((rest) => !secondTaken.has(rest.id)))
+    unmatched.set(line.lineNo, unmatchedKind(line, second));
   const pairs = [
     ...first.pairs.map((pair) => wirePair(pair, "reference")),
     ...second.pairs.map((pair) => wirePair(pair, "amountDate")),

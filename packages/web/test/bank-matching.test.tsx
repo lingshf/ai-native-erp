@@ -1,19 +1,18 @@
-// FG26-B §5, §7, §11: the detail's match column, [Auto-match], [Choose entry] with its cross-period
-// tick box, [Unmatch], and the read-only reconciliation (rules 29, 30).
+// FG26-B §5, §7, §11: the detail's match column, [Auto-match], [Unmatch], and the read-only
+// reconciliation (rules 29, 30). [Choose entry] is in bank-match-dialog.test.tsx.
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { DetailLine } from "../src/bank-statement/bank-api.ts";
 import { json } from "./support/ai-origin.ts";
 import {
-  base,
-  detail,
-  detailLine,
-  openPage,
-  pathOf,
-  refused,
-  statementId,
-  stubModalDialogs,
-} from "./support/bank-statements.tsx";
+  button,
+  figures,
+  journalLine,
+  match,
+  matched,
+  openDetail,
+} from "./support/bank-matching.tsx";
+import { base, detail, detailLine, refused, stubModalDialogs } from "./support/bank-statements.tsx";
 
 stubModalDialogs();
 
@@ -22,71 +21,6 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
   window.localStorage.clear();
 });
-
-const statementPath = `${base}/bank-statements/${statementId}`;
-const entryId = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
-const match: DetailLine["match"] = {
-  id: "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
-  rule: "manual",
-  entryId,
-  journalLineNo: 1,
-  dayGap: 2,
-};
-const matched = (lineNo: number): DetailLine => ({
-  ...detailLine(lineNo),
-  status: "matched",
-  match,
-});
-const journalLine = (sourceRef: string, journalLineNo = 1) => ({
-  entryId,
-  journalLineNo,
-  date: "2026-03-07",
-  amount: "100.00",
-  sourceRef,
-  memo: "",
-});
-const candidate = (dayGap: number, journalLineNo: number) => ({
-  ...journalLine(`INV-${dayGap}`, journalLineNo),
-  dayGap,
-});
-const figures = (difference: string, over: Record<string, unknown> = {}) => ({
-  bEnd: "1100.00",
-  tOut: "0.00",
-  tAhead: "0.00",
-  difference,
-  outstanding: [],
-  nextCursor: null,
-  unmatchedLines: [],
-  ...over,
-});
-
-type Replies = Partial<Record<"detail" | "reconciliation" | "command", Response[]>>;
-const commandPaths = [
-  `${statementPath}/auto-match`,
-  `${base}/bank-matches`,
-  `${base}/bank-matches/${match.id}/unmatch`,
-];
-
-/** The detail page; each route answers from its own queue, the last reply repeating. */
-function openDetail(replies: Replies) {
-  const next = (queue: Response[] | undefined) =>
-    queue && (queue.length > 1 ? queue.shift() : queue[0]?.clone());
-  const opened = openPage(`/${statementId}`, (url, init) => {
-    const path = pathOf(url);
-    if (init?.method === "POST" && commandPaths.includes(path)) return next(replies.command);
-    if (path === `${statementPath}/lines/1/candidates`)
-      return json({ items: [candidate(2, 1), candidate(5, 2)] });
-    if (path === `${statementPath}/reconciliation`) return next(replies.reconciliation);
-    if (path === statementPath) return next(replies.detail);
-    return undefined;
-  });
-  const sent = (path: string) =>
-    opened.fetchMock.mock.calls
-      .filter(([url, call]) => pathOf(String(url)) === path && call?.method === "POST")
-      .map(([, call]) => JSON.parse(String(call?.body)));
-  return { ...opened, sent };
-}
-const button = (name: string) => screen.getByRole("button", { name }) as HTMLButtonElement;
 
 describe("matching lines (§5, §11)", () => {
   it("auto-matches, then shows each line's new state with its icon", async () => {
@@ -116,53 +50,6 @@ describe("matching lines (§5, §11)", () => {
       }),
     ).toBeTruthy();
     expect(within(table).getByText(t("bankStatement.line.ambiguous"))).toBeTruthy();
-  });
-
-  it("asks for the cross-period tick only beyond 3 days, and refuses with the service's reason", async () => {
-    const { t, sent } = openDetail({
-      detail: [json(detail()), json(detail("open", [matched(1)]))],
-      reconciliation: [json(figures("0.00"))],
-      command: [refused(409, "CONFLICT", { reason: "not_candidate" }), json(match, 201)],
-    });
-    fireEvent.click(
-      await screen.findByRole("button", { name: t("bankStatement.chooseEntryLine", { line: 1 }) }),
-    );
-    const dialog = await screen.findByRole("dialog");
-    const confirm = () =>
-      within(dialog).getByRole("button", {
-        name: t("bankStatement.match.confirm"),
-      }) as HTMLButtonElement;
-    const tick = () => within(dialog).queryByLabelText(t("bankStatement.match.confirmCrossPeriod"));
-    const near = (await within(dialog).findByText("INV-2")).closest("tr") as HTMLElement;
-    const far = within(dialog).getByText("INV-5").closest("tr") as HTMLElement;
-    expect(near.textContent).toContain(t("bankStatement.match.gap", { days: 2 }));
-    expect(near.textContent).not.toContain(
-      t("bankStatement.match.gapOver", { days: 2, window: 3 }),
-    );
-    expect(far.textContent).toContain(t("bankStatement.match.gapOver", { days: 5, window: 3 }));
-    expect(confirm().disabled).toBe(true);
-    fireEvent.click(within(near).getByRole("radio"));
-    expect(tick()).toBeNull();
-    fireEvent.click(confirm());
-    expect(await within(dialog).findByText(t("bankStatement.error.not_candidate"))).toBeTruthy();
-    expect(sent(`${base}/bank-matches`)[0]).not.toHaveProperty("confirmCrossPeriod");
-    fireEvent.click(within(far).getByRole("radio"));
-    expect(
-      within(dialog).getByText(t("bankStatement.match.crossPeriodWarning", { window: 3 })),
-    ).toBeTruthy();
-    expect(confirm().disabled).toBe(true);
-    fireEvent.click(tick() as HTMLElement);
-    expect(confirm().disabled).toBe(false);
-    fireEvent.click(confirm());
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(sent(`${base}/bank-matches`)[1]).toEqual({
-      statementId,
-      lineNo: 1,
-      entryId,
-      journalLineNo: 2,
-      confirmCrossPeriod: true,
-    });
-    expect(await screen.findByText(t("bankStatement.line.matched"))).toBeTruthy();
   });
 
   it("unmatches after a refusal, and offers no action on a completed statement", async () => {

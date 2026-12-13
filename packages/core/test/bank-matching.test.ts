@@ -107,6 +107,19 @@ describe("bank auto-match (§5)", () => {
     expect(autoMatch(lines, candidates).pairs).toHaveLength(2_000);
     expect(performance.now() - started).toBeLessThan(1_000);
   });
+
+  it("finds no pair in one dense bucket of 2,000 equal lines and 50,000 equal vouchers, within the bound", () => {
+    const lines = Array.from({ length: 2_000 }, (_, i) => line(i + 1, "2026-03-10", -5_000));
+    const candidates = Array.from({ length: 50_000 }, (_, i) =>
+      voucher(`D${i}`, "2026-03-10", -5_000),
+    );
+    const started = performance.now();
+    const { pairs, unmatched } = autoMatch(lines, candidates);
+    expect(performance.now() - started).toBeLessThan(1_000);
+    expect(pairs).toEqual([]);
+    expect(new Set(unmatched.values())).toEqual(new Set(["ambiguous"]));
+    expect(unmatched.size).toBe(2_000);
+  });
 });
 
 describe("bank reference normalisation and day gaps (§5)", () => {

@@ -6,7 +6,7 @@ import { z } from "zod";
 export const BANK_OUTSTANDING_PAGE_SIZE = 100;
 /** Automatic match pairs within this many days; a manual match beyond it needs `confirmCrossPeriod`. */
 export const BANK_MATCH_WINDOW_DAYS = 3;
-/** Manual-match candidates are listed nearest date first, at most this many. */
+/** Manual-match candidates are listed nearest date first, this many a page. */
 export const BANK_CANDIDATES_LIMIT = 100;
 export const bankMatchRules = [
   "reference",
@@ -44,9 +44,10 @@ export const bankMatchRequestSchema = z.strictObject({
   journalLineNo: lineNo,
   confirmCrossPeriod: z.boolean().optional(),
 });
-export const bankReconciliationQuerySchema = z.strictObject({
-  cursor: z.string().max(80).optional(),
-});
+/** A page after `cursor`, the `nextCursor` of the previous page. */
+const pageQuery = z.strictObject({ cursor: z.string().max(80).optional() });
+export const bankReconciliationQuerySchema = pageQuery;
+export const bankCandidatesQuerySchema = pageQuery;
 
 // The responses the page reads.
 export const bankLineMatchSchema = z.strictObject({
@@ -72,6 +73,7 @@ const journalLine = z.strictObject({
 });
 export const bankCandidatesSchema = z.strictObject({
   items: z.array(journalLine.extend({ dayGap: z.number() })),
+  nextCursor: z.string().nullable(),
 });
 export const bankReconciliationSchema = z.strictObject({
   bEnd: z.string(),

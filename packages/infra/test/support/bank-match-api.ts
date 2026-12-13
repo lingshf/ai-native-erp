@@ -18,10 +18,12 @@ export function matchApi(call: Call) {
     return done.body as T;
   };
   const autoMatch = (id: string) => call("POST", `${statementsUrl}/${id}/auto-match`, {});
-  const candidates = async (id: string, lineNo: number) => {
-    const url = `${statementsUrl}/${id}/lines/${lineNo}/candidates`;
-    return (await ok<BankCandidates>(call("GET", url))).items;
+  const candidatePage = (id: string, lineNo: number, cursor?: string) => {
+    const query = cursor === undefined ? "" : `?cursor=${cursor}`;
+    const url = `${statementsUrl}/${id}/lines/${lineNo}/candidates${query}`;
+    return ok<BankCandidates>(call("GET", url));
   };
+  const candidates = async (id: string, lineNo: number) => (await candidatePage(id, lineNo)).items;
   const match = (statementId: string, lineNo: number, entryId: string, confirm?: boolean) =>
     call("POST", `${companyUrl}/bank-matches`, {
       statementId,
@@ -38,7 +40,7 @@ export function matchApi(call: Call) {
     const query = cursor === undefined ? "" : `?cursor=${cursor}`;
     return ok<BankReconciliation>(call("GET", `${statementsUrl}/${id}/reconciliation${query}`));
   };
-  return { ok, autoMatch, candidates, match, unmatch, lines, reconciliation };
+  return { ok, autoMatch, candidatePage, candidates, match, unmatch, lines, reconciliation };
 }
 
 /** Each line's status and, when it has one, the rule, voucher and day gap of its match. */

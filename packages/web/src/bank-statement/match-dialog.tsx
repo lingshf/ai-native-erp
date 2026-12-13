@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useModalDialog } from "../inventory/use-modal-dialog.ts";
 import { decimalText } from "../management/page-text.ts";
@@ -12,11 +12,12 @@ import {
   postMatch,
 } from "./bank-api.ts";
 import type { BankText } from "./bank-labels.ts";
-import { ActionError, LoadFailed } from "./bank-shared.tsx";
+import { ActionError, LoadFailed, LoadMore } from "./bank-shared.tsx";
 import { type GapJudgment, dateGap } from "./match-judgment.ts";
 
-// FG26-B §5, §11: [Choose entry] — a line's candidates nearest date first; one beyond the
-// auto-match window needs [Confirm cross-period match] ticked before [Match] is enabled.
+// FG26-B §5, §11: [Choose entry] — a line's candidates nearest date first, a page at a time; one
+// beyond the auto-match window needs [Confirm cross-period match] ticked before [Match] or
+// [Retry] sends it.
 
 type Shown = { t: BankText; language: Language };
 const columns = ["choose", "entryDate", "amount", "sourceRef", "memo", "dayGap"] as const;
@@ -142,11 +143,14 @@ export function MatchDialog({
   const dialog = useModalDialog(onClose);
   const [chosenKey, setChosenKey] = useState<string>();
   const [ticked, setTicked] = useState(false);
-  const candidates = useQuery({
+  const candidates = useInfiniteQuery({
     queryKey: bankKeys.candidates(company, statementId, line.lineNo),
-    queryFn: ({ signal }) => fetchCandidates(company, statementId, line.lineNo, signal),
+    initialPageParam: "",
+    queryFn: ({ pageParam, signal }) =>
+      fetchCandidates(company, { id: statementId, lineNo: line.lineNo }, pageParam, signal),
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
-  const judged = (candidates.data?.items ?? []).map(
+  const judged = (candidates.data?.pages.flatMap((page) => page.items) ?? []).map(
     (candidate): Judged => ({
       key: keyOf(candidate),
       candidate,
@@ -154,7 +158,6 @@ export function MatchDialog({
     }),
   );
   const chosen = judged.find((entry) => entry.key === chosenKey);
-  const crossPeriod = chosen?.gap.crossPeriod === true;
   const matching = useMutation({
     mutationFn: ({ candidate, gap }: Judged) =>
       postMatch(company, {
@@ -166,9 +169,19 @@ export function MatchDialog({
       }),
     onSuccess: onMatched,
   });
+  /** The one gate [Match] and [Retry] share: a choice, ticked when cross-period, nothing in flight. */
+  const sendable =
+    chosen !== undefined && (!chosen.gap.crossPeriod || ticked) && !matching.isPending;
+  const send = () => {
+    if (chosen && sendable) matching.mutate(chosen);
+  };
   const choose = (key: string) => {
     setChosenKey(key);
     setTicked(false);
+    matching.reset();
+  };
+  const tick = (next: boolean) => {
+    setTicked(next);
     matching.reset();
   };
   const amount = decimalText(line.amount, language);
@@ -180,28 +193,26 @@ export function MatchDialog({
       {candidates.isPending && <p role="status">{t("master.loading")}</p>}
       {candidates.isError && <LoadFailed t={t} retry={() => void candidates.refetch()} />}
       {candidates.isSuccess && (
-        <CandidateTable
-          candidates={judged}
-          chosenKey={chosenKey}
-          onChoose={choose}
-          t={t}
-          language={language}
-        />
+        <>
+          <CandidateTable
+            candidates={judged}
+            chosenKey={chosenKey}
+            onChoose={choose}
+            t={t}
+            language={language}
+          />
+          <LoadMore pages={candidates} t={t} />
+        </>
       )}
       {chosen?.gap.warning && (
-        <CrossPeriod warning={chosen.gap.warning} ticked={ticked} onTick={setTicked} t={t} />
+        <CrossPeriod warning={chosen.gap.warning} ticked={ticked} onTick={tick} t={t} />
       )}
-      <ActionError error={matching.error} retry={() => chosen && matching.mutate(chosen)} t={t} />
+      <ActionError error={matching.error} retry={send} t={t} />
       <div className="ui-form-actions">
         <button type="button" className="btn btn-secondary" onClick={onClose}>
           {t("bankStatement.match.close")}
         </button>
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={!chosen || (crossPeriod && !ticked) || matching.isPending}
-          onClick={() => chosen && matching.mutate(chosen)}
-        >
+        <button type="button" className="btn btn-primary" disabled={!sendable} onClick={send}>
           {t("bankStatement.match.confirm")}
         </button>
       </div>

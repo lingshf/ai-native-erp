@@ -29,6 +29,8 @@ async function seeded() {
 }
 
 const ledger = ledgerAccess(() => env.ledger.filename);
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
 describe("FG26-B automatic match and candidates (AC6)", () => {
   it("pairs by reference, reports the ambiguous line, and lists candidates nearest first", async () => {
@@ -155,6 +157,24 @@ describe("FG26-B manual match and unmatch (AC6)", () => {
       await api.ok(api.unmatch(eight.id));
       const nineteen = await api.ok(api.match(april, 1, nineteenDays, true), 201);
       expect(nineteen).toMatchObject({ entryId: nineteenDays, dayGap: 19 });
+    });
+  });
+
+  it("pages the candidates nearest first so the 101st and beyond can be matched (§5)", async () => {
+    const { april, overBank, vouchers } = await seeded();
+    const sameDay = await vouchers.multiLine("2026-04-15", Array(101).fill(80_000), "bulk");
+    const farthest = await vouchers.voucher("2026-04-25", 80_000, "dep-10");
+    await overBank(async (call) => {
+      const api = matchApi(call);
+      const first = await api.candidatePage(april, 1);
+      expect(first.items.map((item) => item.journalLineNo)).toEqual(range(1, 100));
+      const second = await api.candidatePage(april, 1, first.nextCursor ?? "");
+      expect(second.items.map((item) => [item.entryId, item.journalLineNo])).toEqual([
+        [sameDay, 101],
+        [farthest, 1],
+      ]);
+      expect(second.nextCursor).toBeNull();
+      await api.ok(api.match(april, 1, farthest, true), 201);
     });
   });
 

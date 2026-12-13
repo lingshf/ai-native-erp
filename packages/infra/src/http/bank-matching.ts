@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
   type BankAutoMatchOutcome,
   bankLineNoSchema,
+  bankCandidatesQuerySchema,
   bankMatchCommandSchema,
   bankMatchIdSchema,
   type BankMatchOutcome,
@@ -71,8 +72,9 @@ export function registerBankMatchingRoutes(
     `${base}/bank-statements/:id/lines/:lineNo/candidates`,
     async (request, reply) => {
       boundary.assert(request, reply, ["GET"]);
-      const target = [companyOf(request), statementOf(request), lineOf(request)] as const;
-      return ready(request).candidates(...target);
+      const query = parsed(bankCandidatesQuerySchema, request.query);
+      const target = { id: statementOf(request), lineNo: lineOf(request) };
+      return ready(request).candidates(companyOf(request), target, query);
     },
   );
   server.all<CompanyRoute>(`${base}/bank-matches`, async (request, reply) => {

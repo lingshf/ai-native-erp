@@ -4,7 +4,7 @@ import { decimalText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
 import { type Reconciliation, bankKeys, fetchReconciliation } from "./bank-api.ts";
 import type { BankText } from "./bank-labels.ts";
-import { ActionError } from "./bank-shared.tsx";
+import { ActionError, LoadMore } from "./bank-shared.tsx";
 import { reconcileStatus } from "./match-judgment.ts";
 
 // FG26-B §7, read only: B_end, T_out, T_ahead and the difference, the outstanding items 100 a
@@ -96,16 +96,7 @@ export function ReconciliationPanel({
           <Figures figures={first} t={t} language={language} />
           <h4 id="bank-outstanding">{t("bankStatement.reconcile.outstanding")}</h4>
           <OutstandingTable items={outstanding} t={t} language={language} />
-          {pages.hasNextPage && (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled={pages.isFetchingNextPage}
-              onClick={() => void pages.fetchNextPage()}
-            >
-              {t("bankStatement.loadMore")}
-            </button>
-          )}
+          <LoadMore pages={pages} t={t} />
           <h4>{t("bankStatement.reconcile.toBook")}</h4>
           <ToBook lineNos={first.unmatchedLines} t={t} language={language} />
         </>

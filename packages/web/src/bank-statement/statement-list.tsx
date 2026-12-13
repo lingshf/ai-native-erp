@@ -4,7 +4,7 @@ import { decimalText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
 import { type StatementSummary, bankKeys, fetchStatements } from "./bank-api.ts";
 import type { BankText } from "./bank-labels.ts";
-import { LoadFailed, StatementStatus, statementLink } from "./bank-shared.tsx";
+import { LoadFailed, LoadMore, StatementStatus, statementLink } from "./bank-shared.tsx";
 
 type Props = { company: string; bankAccount: string; t: BankText; language: Language };
 const columns = ["number", "period", "opening", "closing", "lineCount", "status"] as const;
@@ -86,16 +86,7 @@ export function StatementList({ company, bankAccount, t, language }: Props) {
           </table>
         </div>
       )}
-      {pages.hasNextPage && (
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={pages.isFetchingNextPage}
-          onClick={() => void pages.fetchNextPage()}
-        >
-          {t("bankStatement.loadMore")}
-        </button>
-      )}
+      <LoadMore pages={pages} t={t} />
     </section>
   );
 }
