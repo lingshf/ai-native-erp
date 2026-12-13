@@ -22,17 +22,17 @@ import { tradeDocumentReady } from "./trade-document-http.ts";
 
 // FG26-A §2–§4: bank accounts, statement preview and import, list, detail and void.
 
-type BankApp = ApplicationServices["bankStatement"];
-type CompanyRoute = { Params: { company: string } };
-type StatementRoute = { Params: { company: string; id: string } };
-const base = "/api/v1/companies/:company";
+export type BankApp = ApplicationServices["bankStatement"];
+export type CompanyRoute = { Params: { company: string } };
+export type StatementRoute = { Params: { company: string; id: string } };
+export const base = "/api/v1/companies/:company";
 
-const companyOf = (request: FastifyRequest<CompanyRoute>) =>
+export const companyOf = (request: FastifyRequest<CompanyRoute>) =>
   parsed(companyCodeSchema, request.params.company);
-const statementOf = (request: FastifyRequest<StatementRoute>) =>
+export const statementOf = (request: FastifyRequest<StatementRoute>) =>
   parsed(bankStatementIdSchema, request.params.id);
 
-const refused = (status: 400 | 409, params: Record<string, string>) =>
+export const refused = (status: 400 | 409 | 422, params: Record<string, string>) =>
   withErrorParams(httpError(status), params);
 function issueParams({ code, field, line }: BankStatementIssue): Record<string, string> {
   return {
@@ -60,7 +60,7 @@ function sentVoid(outcome: BankStatementVoidOutcome) {
 }
 
 /** A unique constraint broken while writing rolls the command back as an id collision. */
-async function written<T>(write: () => Promise<T>): Promise<T> {
+export async function written<T>(write: () => Promise<T>): Promise<T> {
   try {
     return await write();
   } catch (error) {

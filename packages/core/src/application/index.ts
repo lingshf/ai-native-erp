@@ -133,3 +133,5 @@ export * from "./government-grant.ts";
 export * from "./investment-property.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";
+export type * from "./bank-match-repository.ts";
+export type { MatchableLine, MatchCandidate } from "./bank-matching.ts";

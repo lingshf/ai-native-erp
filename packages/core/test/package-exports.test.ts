@@ -126,6 +126,7 @@ const domainContracts = [
   "cash-forecast",
   "cash-forecast-calc",
   "cash-forecast-claims",
+  "bank-matching",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { bankLineMatchSchema, bankLineStatuses } from "./bank-matching.ts";
 
 // FG26-A (D1177, D1178) §2–§4, §9: bank accounts and imported bank statements on the wire. The
 // service, the routes and the `/bank-statements` page all read these shapes and limits.
@@ -119,10 +120,15 @@ export const bankStatementPageSchema = z.strictObject({
   items: z.array(summary),
   nextCursor: z.string().nullable(),
 });
+/** FG26-B: each detail line also carries its match state (§11). */
+const detailLine = line.extend({
+  status: z.enum(bankLineStatuses),
+  match: bankLineMatchSchema.nullable(),
+});
 export const bankStatementDetailSchema = summary.extend({
   page: z.number(),
   pageCount: z.number(),
-  lines: z.array(line),
+  lines: z.array(detailLine),
 });
 
 export type BankAccountRequest = z.infer<typeof bankAccountRequestSchema>;
@@ -130,6 +136,7 @@ export type BankAccount = z.infer<typeof bankAccountSchema>;
 export type BankStatementForm = z.infer<typeof bankStatementFormSchema>;
 export type BankStatementConfirm = z.infer<typeof bankStatementConfirmSchema>;
 export type BankStatementLine = z.infer<typeof line>;
+export type BankStatementDetailLine = z.infer<typeof detailLine>;
 export type BankStatementIssue = z.infer<typeof issue>;
 export type BankStatementPreview = z.infer<typeof bankStatementPreviewSchema>;
 export type BankStatementSummary = z.infer<typeof summary>;
