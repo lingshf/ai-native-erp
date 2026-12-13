@@ -42,8 +42,9 @@ export const figures = (difference: string, over: Record<string, unknown> = {}) 
   ...over,
 });
 
+/** Each route's replies in order; a promise stays unanswered until the test settles it. */
 export type Replies = Partial<
-  Record<"detail" | "candidates" | "reconciliation" | "command", Response[]>
+  Record<"detail" | "candidates" | "reconciliation" | "command", (Response | Promise<Response>)[]>
 >;
 export const twoCandidates = () =>
   json({ items: [candidate(2, 1), candidate(5, 2)], nextCursor: null });
@@ -58,8 +59,11 @@ export const commandPaths = [
  * candidates default to one 2 days away and one 5 days away (beyond the auto-match window).
  */
 export function openDetail(replies: Replies) {
-  const next = (queue: Response[] | undefined) =>
-    queue && (queue.length > 1 ? queue.shift() : queue[0]?.clone());
+  const next = (queue: Replies[keyof Replies]) => {
+    if (queue && queue.length > 1) return queue.shift();
+    const last = queue?.[0];
+    return last instanceof Response ? last.clone() : last;
+  };
   const opened = openPage(`/${statementId}`, (url, init) => {
     const path = pathOf(url);
     if (init?.method === "POST" && commandPaths.includes(path)) return next(replies.command);

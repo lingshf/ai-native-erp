@@ -132,4 +132,33 @@ describe("choosing an entry (§5, §11)", () => {
       { statementId, lineNo: 1, entryId, journalLineNo: 2, confirmCrossPeriod: true },
     ]);
   });
+
+  it("keeps the choice locked while a match is in flight, so it is sent once", async () => {
+    let answer: (reply: Response) => void = () => undefined;
+    const { t, sent } = openDetail({
+      detail: [json(detail()), json(detail("open", [matched(1)]))],
+      reconciliation: [json(figures("0.00"))],
+      candidates: [json({ items: [candidate(1, 1), candidate(2, 3)], nextCursor: null })],
+      command: [new Promise<Response>((resolve) => (answer = resolve))],
+    });
+    const { dialog, confirm } = await openChooser(t);
+    const radio = async (sourceRef: string) =>
+      within((await within(dialog).findByText(sourceRef)).closest("tr") as HTMLElement).getByRole(
+        "radio",
+      ) as HTMLInputElement;
+    fireEvent.click(await radio("INV-1"));
+    fireEvent.click(confirm());
+    const other = await radio("INV-2");
+    await waitFor(() => expect(other.disabled).toBe(true));
+    fireEvent.click(other);
+    expect(other.checked).toBe(false);
+    expect(confirm().disabled).toBe(true);
+    fireEvent.click(confirm());
+    expect(sent(`${base}/bank-matches`)).toHaveLength(1);
+    answer(json(match, 201));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(sent(`${base}/bank-matches`)).toEqual([
+      { statementId, lineNo: 1, entryId, journalLineNo: 1 },
+    ]);
+  });
 });

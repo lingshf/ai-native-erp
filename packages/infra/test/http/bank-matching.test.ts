@@ -1,33 +1,17 @@
 // FG26-B (D1177) AC6 over the HTTP API: §5 automatic match, candidates, manual match and unmatch,
 // the per-line match status of the detail, and §7's read-only reconciliation view.
-import { BankStatementService } from "@erp/core/application";
+import type { BankStatementService } from "@erp/core/application";
 import type { BankReconciliation } from "@erp/core/contracts/bank-matching";
 import { describe, expect, it } from "vitest";
 import { ledgerAccess, matchApi, statementsUrl, statusesOf } from "../support/bank-match-api.ts";
-import { bankVouchers, marchVouchers, matchToday, matchTools } from "../support/bank-match-seed.ts";
-import {
-  idCounter,
-  seedBankStatements,
-  seedBankTemplate,
-  sha256Hex,
-} from "../support/bank-statement-seed.ts";
-import { type Call, expectFxError, overApi, overServices } from "../support/fx-worker-api.ts";
+import { marchVouchers, seededMatching } from "../support/bank-match-seed.ts";
+import { idCounter, seedBankTemplate } from "../support/bank-statement-seed.ts";
+import { expectFxError, overApi, overServices } from "../support/fx-worker-api.ts";
 import { useInventoryLedger } from "../support/inventory-ledger.ts";
 
 const env = useInventoryLedger("erp-fg26b-http", seedBankTemplate);
 
-/** The seeded March and April statements and a voucher poster sharing one id counter. */
-async function seeded() {
-  const nextId = idCounter();
-  const { statementIds } = await seedBankStatements(env.store, { today: matchToday, nextId });
-  const [march, april] = statementIds as [string, string];
-  const overBank = (requests: (call: Call) => Promise<void>) => {
-    const bankStatement = new BankStatementService(env.store, matchTools(nextId), sha256Hex);
-    return overServices({ bankStatement }, requests);
-  };
-  return { march, april, overBank, vouchers: bankVouchers(env.store, nextId) };
-}
-
+const seeded = () => seededMatching(env.store);
 const ledger = ledgerAccess(() => env.ledger.filename);
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
@@ -161,7 +145,7 @@ describe("FG26-B manual match and unmatch (AC6)", () => {
   });
 
   it("pages the candidates nearest first so the 101st and beyond can be matched (§5)", async () => {
-    const { april, overBank, vouchers } = await seeded();
+    const { april, overBank, vouchers, pageReads } = await seeded();
     const sameDay = await vouchers.multiLine("2026-04-15", Array(101).fill(80_000), "bulk");
     const farthest = await vouchers.voucher("2026-04-25", 80_000, "dep-10");
     await overBank(async (call) => {
@@ -174,6 +158,8 @@ describe("FG26-B manual match and unmatch (AC6)", () => {
         [farthest, 1],
       ]);
       expect(second.nextCursor).toBeNull();
+      // Each page reads one row past its own end and none of the pages before it.
+      expect(pageReads).toEqual([{ limit: 101, rows: 101 }, { limit: 101, rows: 2 }]);
       await api.ok(api.match(april, 1, farthest, true), 201);
     });
   });

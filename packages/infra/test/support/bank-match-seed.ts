@@ -1,6 +1,9 @@
-// FG26-B 夹具时间与 ID: journal lines on a bank account (1000 unless named) for the matching tests. Every id comes
-// from the caller's counter, and every voucher is posted through the real JournalService.
+// FG26-B 夹具时间与 ID: journal lines on a bank account (1000 unless named) for the matching tests, and
+// the seeded statements with a bank worker over them. Every id comes from the caller's counter, and
+// every voucher is posted through the real JournalService.
 import {
+  type BankStatementStore,
+  BankStatementService,
   JournalService,
   type MasterDataStore,
   type JournalTools,
@@ -8,6 +11,8 @@ import {
 } from "@erp/core/application";
 import type { JournalDraft } from "@erp/core/domain";
 import { journalTools } from "../../src/storage/journals.ts";
+import { idCounter, seedBankStatements, sha256Hex } from "./bank-statement-seed.ts";
+import { type Call, overServices } from "./fx-worker-api.ts";
 
 /** The day the matching tests run on: after every seeded statement and voucher. */
 export const matchToday = "2026-05-10";
@@ -116,4 +121,41 @@ export async function marchVouchers(vouchers: BankVouchers) {
   const refund = await vouchers.voucher("2026-03-29", 5_000, "refund");
   const refundReversal = await vouchers.reverse(refund, "2026-03-29");
   return { invoice, threeDays, twoDays, fourDays, bankFee, reversedFee, refundReversal };
+}
+
+/** `store`, noting each candidate page read from storage: its limit and the rows it returned. */
+function pageReadsCounted(store: BankStatementStore) {
+  const reads: { limit: number; rows: number }[] = [];
+  const counted: BankStatementStore = {
+    read: (work) =>
+      store.read((repo) =>
+        work({
+          ...repo,
+          bankCandidatePage: async (company, accountCode, query, limit) => {
+            const rows = await repo.bankCandidatePage(company, accountCode, query, limit);
+            reads.push({ limit, rows: rows.length });
+            return rows;
+          },
+        }),
+      ),
+    write: (work) => store.write(work),
+  };
+  return { store: counted, reads };
+}
+
+/**
+ * The seeded March and April statements, a voucher poster sharing one id counter, and the bank
+ * worker over `store`, whose candidate page reads are noted in `pageReads`.
+ */
+export async function seededMatching(store: MasterDataStore & BankStatementStore) {
+  const nextId = idCounter();
+  const { statementIds } = await seedBankStatements(store, { today: matchToday, nextId });
+  const [march, april] = statementIds as [string, string];
+  const counted = pageReadsCounted(store);
+  const overBank = (requests: (call: Call) => Promise<void>) => {
+    const bankStatement = new BankStatementService(counted.store, matchTools(nextId), sha256Hex);
+    return overServices({ bankStatement }, requests);
+  };
+  const vouchers = bankVouchers(store, nextId);
+  return { march, april, overBank, vouchers, pageReads: counted.reads };
 }

@@ -3,6 +3,8 @@
 import type {
   BankJournalLine,
   BankMatchScope,
+  CandidatePageQuery,
+  DateWindow,
   MatchCandidate,
   OutstandingAfter,
   ReconciliationSums,
@@ -37,16 +39,11 @@ const candidateView = (row: Row): MatchCandidate => ({
   memo: String(row.memo),
 });
 
-async function candidates(
-  db: Db,
-  company: string,
-  accountCode: string,
-  window: { readonly from: string; readonly to: string; readonly amountMinor?: number },
-) {
-  const amount = window.amountMinor === undefined ? "" : " AND l.debit_minor-l.credit_minor=?";
-  const rows = await db.query(
-    `${journalLineSelect()} WHERE l.company_id=? AND l.account_code=? AND l.period BETWEEN ? AND ?
-      AND e.accounting_date BETWEEN ? AND ?${amount} AND ${isCandidate}`,
+/** The account's candidate journal lines dated in [from, to]. */
+function inWindow(company: string, accountCode: string, window: DateWindow): [string, Values] {
+  return [
+    `l.company_id=? AND l.account_code=? AND l.period BETWEEN ? AND ?
+      AND e.accounting_date BETWEEN ? AND ? AND ${isCandidate}`,
     [
       company,
       accountCode,
@@ -54,7 +51,38 @@ async function candidates(
       window.to.slice(0, 7),
       window.from,
       window.to,
-      ...(window.amountMinor === undefined ? [] : [window.amountMinor]),
+    ],
+  ];
+}
+
+async function candidates(db: Db, company: string, accountCode: string, window: DateWindow) {
+  const [where, values] = inWindow(company, accountCode, window);
+  const rows = await db.query(`${journalLineSelect()} WHERE ${where}`, values);
+  return rows.map(candidateView);
+}
+
+/** §5 manual match: one page of a line's equal-amount candidates, read in its order and no more. */
+async function candidatePage(
+  db: Db,
+  company: string,
+  accountCode: string,
+  query: CandidatePageQuery,
+  limit: number,
+) {
+  const [where, values] = inWindow(company, accountCode, query);
+  const gap = "CAST(ROUND(ABS(julianday(e.accounting_date)-julianday(?))) AS INTEGER) day_gap,";
+  const { after } = query;
+  const keyset = after ? "WHERE (day_gap,date,entry_id,line_no)>(?,?,?,?)" : "";
+  const rows = await db.query(
+    `SELECT * FROM (${journalLineSelect(gap)}
+        WHERE ${where} AND l.debit_minor-l.credit_minor=?)
+      ${keyset} ORDER BY day_gap,date,entry_id,line_no LIMIT ?`,
+    [
+      query.lineDate,
+      ...values,
+      query.amountMinor,
+      ...(after ? [after.dayGap, after.date, after.entryId, after.lineNo] : []),
+      limit,
     ],
   );
   return rows.map(candidateView);
@@ -162,11 +190,14 @@ async function outstandingLines(
 
 export function bankJournalReads(db: Db) {
   return {
-    bankMatchCandidates: (
+    bankMatchCandidates: (company: string, accountCode: string, window: DateWindow) =>
+      candidates(db, company, accountCode, window),
+    bankCandidatePage: (
       company: string,
       accountCode: string,
-      window: { readonly from: string; readonly to: string; readonly amountMinor?: number },
-    ) => candidates(db, company, accountCode, window),
+      query: CandidatePageQuery,
+      limit: number,
+    ) => candidatePage(db, company, accountCode, query, limit),
     bankJournalLine: (company: string, accountCode: string, entryId: string, lineNo: number) =>
       journalLine(db, company, accountCode, entryId, lineNo),
     reconciliationSums: (company: string, scope: BankMatchScope) =>

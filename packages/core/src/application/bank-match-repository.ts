@@ -53,17 +53,39 @@ export interface OutstandingAfter {
   readonly entryId: string;
   readonly lineNo: number;
 }
+/** Dates from `from` to `to`, both included. */
+export interface DateWindow {
+  readonly from: string;
+  readonly to: string;
+}
+/** The last candidate of the page before: day gap, then date, entry id and line number. */
+export interface CandidateAfter extends OutstandingAfter {
+  readonly dayGap: number;
+}
+/** §5 one line's manual candidates: its amount, gaps from its date, after `after`. */
+export interface CandidatePageQuery extends DateWindow {
+  readonly amountMinor: number;
+  readonly lineDate: string;
+  readonly after: CandidateAfter | null;
+}
 
 export interface BankMatchRepository {
   /** The start date of the account's first not voided statement, or null without one. */
   reconcileFrom(company: string, bankAccount: string): Promise<string | null>;
   /** The statement's lines without a valid match and without an unreversed BANK entry (§6). */
   unmatchedBankLines(company: string, statementId: string): Promise<readonly MatchableLine[]>;
-  /** §5 candidates on the account dated in [from, to], optionally of one amount only. */
+  /** §5 candidates on the account dated in the window. */
   bankMatchCandidates(
     company: string,
     accountCode: string,
-    window: { readonly from: string; readonly to: string; readonly amountMinor?: number },
+    window: DateWindow,
+  ): Promise<readonly MatchCandidate[]>;
+  /** At most `limit` of the query's candidates, by day gap, date, entry id and line number. */
+  bankCandidatePage(
+    company: string,
+    accountCode: string,
+    query: CandidatePageQuery,
+    limit: number,
   ): Promise<readonly MatchCandidate[]>;
   bankJournalLine(
     company: string,

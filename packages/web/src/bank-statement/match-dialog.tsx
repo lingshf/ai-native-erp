@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useModalDialog } from "../inventory/use-modal-dialog.ts";
 import { decimalText } from "../management/page-text.ts";
 import { MessageBar } from "../ui/components/message-bar.tsx";
-import type { Language } from "../ui/labels.ts";
 import {
   type Candidate,
   type DetailLine,
@@ -13,101 +12,27 @@ import {
 } from "./bank-api.ts";
 import type { BankText } from "./bank-labels.ts";
 import { ActionError, LoadFailed, LoadMore } from "./bank-shared.tsx";
-import { type GapJudgment, dateGap } from "./match-judgment.ts";
+import { CandidateTable, type Judged, type Shown } from "./match-candidate-table.tsx";
+import { dateGap } from "./match-judgment.ts";
 
 // FG26-B §5, §11: [Choose entry] — a line's candidates nearest date first, a page at a time; one
 // beyond the auto-match window needs [Confirm cross-period match] ticked before [Match] or
 // [Retry] sends it.
 
-type Shown = { t: BankText; language: Language };
-const columns = ["choose", "entryDate", "amount", "sourceRef", "memo", "dayGap"] as const;
 const keyOf = (candidate: Candidate) => `${candidate.entryId}:${candidate.journalLineNo}`;
-
-/** A candidate with its day-gap judgment, made once per render (rule 33). */
-type Judged = { key: string; candidate: Candidate; gap: GapJudgment };
-
-function CandidateRow({
-  judged: { candidate, gap },
-  chosen,
-  onChoose,
-  language,
-}: {
-  judged: Judged;
-  chosen: boolean;
-  onChoose: () => void;
-  language: Language;
-}) {
-  return (
-    <tr>
-      <td>
-        <input
-          type="radio"
-          name="bank-candidate"
-          checked={chosen}
-          aria-label={`${candidate.sourceRef} ${candidate.date}`}
-          onChange={onChoose}
-        />
-      </td>
-      <td>{candidate.date}</td>
-      <td className="num">{decimalText(candidate.amount, language)}</td>
-      <td>{candidate.sourceRef}</td>
-      <td>{candidate.memo}</td>
-      <td>{gap.text}</td>
-    </tr>
-  );
-}
-
-function CandidateTable({
-  candidates,
-  chosenKey,
-  onChoose,
-  t,
-  language,
-}: Shown & {
-  candidates: readonly Judged[];
-  chosenKey: string | undefined;
-  onChoose: (key: string) => void;
-}) {
-  if (!candidates.length) return <p>{t("bankStatement.match.none")}</p>;
-  return (
-    <div className="grid-wrap">
-      <table className="grid">
-        <caption>{t("bankStatement.match.candidates")}</caption>
-        <thead>
-          <tr>
-            {columns.map((column) => (
-              <th key={column} scope="col">
-                {t(`bankStatement.column.${column}`)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {candidates.map((judged) => (
-            <CandidateRow
-              key={judged.key}
-              judged={judged}
-              chosen={judged.key === chosenKey}
-              onChoose={() => onChoose(judged.key)}
-              language={language}
-            />
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 /** The chosen candidate's cross-period warning and tick box, when its gap needs them. */
 function CrossPeriod({
   warning,
   ticked,
   onTick,
+  locked,
   t,
 }: {
   warning: string;
   ticked: boolean;
   onTick: (ticked: boolean) => void;
+  locked: boolean;
   t: BankText;
 }) {
   return (
@@ -117,6 +42,7 @@ function CrossPeriod({
         <input
           type="checkbox"
           checked={ticked}
+          disabled={locked}
           onChange={(event) => onTick(event.target.checked)}
         />
         {t("bankStatement.match.confirmCrossPeriod")}
@@ -151,6 +77,7 @@ function CandidateList({
   listed: ReturnType<typeof useJudgedCandidates>;
   chosenKey: string | undefined;
   onChoose: (key: string) => void;
+  locked: boolean;
 }) {
   if (candidates.isPending) return <p role="status">{table.t("master.loading")}</p>;
   if (candidates.isError) return <LoadFailed t={table.t} retry={() => void candidates.refetch()} />;
@@ -160,6 +87,47 @@ function CandidateList({
       <LoadMore pages={candidates} t={table.t} />
     </>
   );
+}
+
+/** The chosen candidate and its tick, and [Match]: locked while a match is in flight. */
+function useMatchChoice(
+  company: string,
+  statementId: string,
+  lineNo: number,
+  judged: readonly Judged[],
+  onMatched: () => void,
+) {
+  const [chosenKey, setChosenKey] = useState<string>();
+  const [ticked, setTicked] = useState(false);
+  const chosen = judged.find((entry) => entry.key === chosenKey);
+  const matching = useMutation({
+    mutationFn: ({ candidate, gap }: Judged) =>
+      postMatch(company, {
+        statementId,
+        lineNo,
+        entryId: candidate.entryId,
+        journalLineNo: candidate.journalLineNo,
+        ...(gap.crossPeriod ? { confirmCrossPeriod: true } : {}),
+      }),
+    onSuccess: onMatched,
+  });
+  /** While a match is in flight its choice and tick stay as sent, so nothing re-arms [Match]. */
+  const locked = matching.isPending;
+  /** The one gate [Match] and [Retry] share: a choice, ticked when cross-period, nothing in flight. */
+  const sendable = chosen !== undefined && (!chosen.gap.crossPeriod || ticked) && !locked;
+  const send = () => {
+    if (chosen && sendable) matching.mutate(chosen);
+  };
+  const choose = (key: string) => {
+    setChosenKey(key);
+    setTicked(false);
+    matching.reset();
+  };
+  const tick = (next: boolean) => {
+    setTicked(next);
+    matching.reset();
+  };
+  return { chosenKey, chosen, ticked, matching, locked, sendable, send, choose, tick };
 }
 
 export function MatchDialog({
@@ -178,36 +146,9 @@ export function MatchDialog({
   onMatched: () => void;
 }) {
   const dialog = useModalDialog(onClose);
-  const [chosenKey, setChosenKey] = useState<string>();
-  const [ticked, setTicked] = useState(false);
   const listed = useJudgedCandidates(company, statementId, line.lineNo, t);
-  const chosen = listed.judged.find((entry) => entry.key === chosenKey);
-  const matching = useMutation({
-    mutationFn: ({ candidate, gap }: Judged) =>
-      postMatch(company, {
-        statementId,
-        lineNo: line.lineNo,
-        entryId: candidate.entryId,
-        journalLineNo: candidate.journalLineNo,
-        ...(gap.crossPeriod ? { confirmCrossPeriod: true } : {}),
-      }),
-    onSuccess: onMatched,
-  });
-  /** The one gate [Match] and [Retry] share: a choice, ticked when cross-period, nothing in flight. */
-  const sendable =
-    chosen !== undefined && (!chosen.gap.crossPeriod || ticked) && !matching.isPending;
-  const send = () => {
-    if (chosen && sendable) matching.mutate(chosen);
-  };
-  const choose = (key: string) => {
-    setChosenKey(key);
-    setTicked(false);
-    matching.reset();
-  };
-  const tick = (next: boolean) => {
-    setTicked(next);
-    matching.reset();
-  };
+  const { chosenKey, chosen, ticked, matching, locked, sendable, send, choose, tick } =
+    useMatchChoice(company, statementId, line.lineNo, listed.judged, onMatched);
   const amount = decimalText(line.amount, language);
   return (
     <dialog aria-modal="true" aria-labelledby="bank-match-title" {...dialog}>
@@ -218,11 +159,18 @@ export function MatchDialog({
         listed={listed}
         chosenKey={chosenKey}
         onChoose={choose}
+        locked={locked}
         t={t}
         language={language}
       />
       {chosen?.gap.warning && (
-        <CrossPeriod warning={chosen.gap.warning} ticked={ticked} onTick={tick} t={t} />
+        <CrossPeriod
+          warning={chosen.gap.warning}
+          ticked={ticked}
+          onTick={tick}
+          locked={locked}
+          t={t}
+        />
       )}
       <ActionError error={matching.error} retry={send} t={t} />
       <div className="ui-form-actions">
