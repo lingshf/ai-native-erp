@@ -19,7 +19,10 @@
 | 未结项有到期日，按公司、状态、到期日建了索引 | `infra/migrations/sqlite/010-trade-documents.sql:116`；`012-trade-adjustments.sql:28,51` |
 | 未结项报表返回逐项到期日、截止日本位币余额与快照指纹 | `core/src/contracts/trade-reporting.ts:38`（`dueDate`）、`:43`（`remainingAccGrossMinor`）、`:57`（`snapshot`）；服务 `core/src/application/trade-documents.ts:393`；路由 `infra/src/http/trade-document-reports.ts:17` |
 | 科目有报表分组 `cash` | `core/src/contracts/master-data.ts:38` |
-| 报表余额读取接口 | `core/src/application/reports.ts:25`（`reportBalances`） |
+| 报表余额读取接口（按月、按阶段） | `core/src/application/reports.ts:25`（`reportBalances`）；资产负债表默认阶段 `adjusted`（`reports.ts:93`）；阶段定义 `core/src/domain/reports.ts:8` |
+| 未结项按任意截止日读取（仓储接口） | `core/src/application/trade-reporting.ts:23–29`（`tradeReport(company, scope, cutoff, ageingDate, query)`）；月末截点 `tradeReportDates(month)`（`:62–68`，`asOf` = 该月最后一天，`basis` = `monthEnd`，`:141`） |
+| 两个来源的变更戳 | `reportSnapshot`（`reports.ts:23`）；`tradeReportStamp`（`trade-reporting.ts:22`） |
+| 基线没有按日截止的总账余额读取 | `git grep -n -i -e "voucher_date <=" -e "date <= ?" -e "dateTo" -e "toDate" <rev> -- packages/infra/src packages/core/src/application` 在 `365fa19` 为 0 |
 
 OQ-07、OQ-10 的已定口径（`design/requirements.md:139,142`）不涉及预测假设的取值；本文假设都由使用者在页面输入，不新增政策。
 
@@ -28,11 +31,14 @@ OQ-07、OQ-10 的已定口径（`design/requirements.md:139,142`）不涉及预�
 ### 口径（页面固定说明，三端相同）
 
 - **预测不是实际现金，也不是现金流量表**：预测只读当前未结项与现金科目余额，按使用者给的假设排到未来各周；不造凭证、不保存。
-- 期初现金 = 报表分组为 `cash` 的科目在“起算日所在月”的已过账余额之和（含该月全部已过账凭证，不按日切分）；页面注明这一点。
+- **统一截点**：使用者选起算月 M；起算日 = M 的第 1 天；**截点 = M−1 月最后一天（含当天）**。现金与未结项都按这同一截点读取，截点之后（M 月内）已过账的收付、新单据一律不进入本次预测，页面注明“按 {截点} 日终的账面数据预测；之后已过账的收付不在内”。这样同一笔收付不会既进期初现金又进预测流入（用例 8）。
+- 期初现金 = 报表分组为 `cash` 的科目在 M−1 月 `adjusted` 阶段的期末余额之和（`reportBalances(company, M−1, "adjusted")`；现金科目不受结账分录影响）。
+- 未结项 = `tradeReport(company, scope, cutoff, ageingDate, …)` 以 `tradeReportDates(M−1)` 的 `cutoff` 读取（即现有未结项报表“月末”口径，D828），服务端翻页读完。不新增按日截止的总账读取。
 - 流入 = 应收（AR）发票未结项；流出 = 应付（AP）发票未结项。金额取截止日本位币余额 `remainingAccGrossMinor`；外币项目不预测汇率，页面注明。
 - 贷项与预收预付（`kind` 为 `credit`、`advance`，可能没有到期日）**不排期**，在“未排期”行列出合计，不进入各周。
 - 预计日期 = 到期日 + 延迟天数（AR、AP 各一个假设）。预计日期早于起算日的为**逾期项**，按假设处理：`firstWeek` 计入第 1 周，或 `exclude` 不计入并在“逾期未计入”行列出。
 - 第 k 周 = [起算日 + 7(k−1)，起算日 + 7k − 1]；超出最后一周的计入“超出范围”行。
+- **一致读取**：服务在读取前后各取一次 `reportSnapshot` 与 `tradeReportStamp`；不一致时整体重读一次，仍不一致返回 409 `stale_snapshot`（不返回混合结果）。
 - 预计余额（第 k 周末）= 期初现金 + 前 k 周净流量之和。
 
 ### 输入（页面状态，不保存）
@@ -40,7 +46,7 @@ OQ-07、OQ-10 的已定口径（`design/requirements.md:139,142`）不涉及预�
 | 字段 | 范围 | 默认 | 错误码 |
 | --- | --- | --- | --- |
 | 公司 | 现有公司 | 当前公司 | — |
-| 起算日 | 有效日期，须在公司已有期间内 | 公司当前月的第 1 天 | `required`、`invalid`、`out_of_range` |
+| 起算月 M | `YYYY-MM`；M−1 须是公司已有期间 | 公司当前月 | `required`、`invalid`、`out_of_range` |
 | 周数 | 整数 1–13 | 8 | `required`、`invalid`、`out_of_range` |
 | AR 延迟天数 | 整数 0–90 | 0 | 同上 |
 | AP 延迟天数 | 整数 0–90 | 0 | 同上 |
@@ -50,19 +56,22 @@ OQ-07、OQ-10 的已定口径（`design/requirements.md:139,142`）不涉及预�
 
 ### 只读端点
 
-- `GET /api/v1/cash-forecast?company=&asOf=&weeks=&arDelay=&apDelay=&overdue=`，严格 query schema（新契约子路径 `core/src/contracts/cash-forecast.ts`，另加 `cash-forecast-calc.ts` 纯函数与 `cash-forecast-claims.ts` 论断）；多余参数 400。
+- `GET /api/v1/cash-forecast?company=&month=&weeks=&arDelay=&apDelay=&overdue=`，严格 query schema（新契约子路径 `core/src/contracts/cash-forecast.ts`，另加 `cash-forecast-calc.ts` 纯函数与 `cash-forecast-claims.ts` 论断）；多余参数 400。
 - 服务 `core/src/application/cash-forecast.ts`：在服务端遍历全部未结项（不受报表分页 500 的限制），读现金科目余额，调用纯函数。**零写入**：测试以全表哈希断言请求前后相同（照 FAMA-08 的 `snapshotCompanyDb` 先例）。
 - 路由登记在 `infra/src/http/trade-documents.ts:16` 之后加一行（新文件 `infra/src/http/cash-forecast.ts`），同样用 `boundary.assert(request, reply, ["GET"])`（`trade-document-reports.ts:18`）。
-- 响应：`{ company, asOf, generatedAt, snapshot, assumptions, opening, weeks: [{ week, from, to, inflow, outflow, net, balance }], unscheduled: { inflow, outflow }, excluded: { inflow, outflow }, beyond: { inflow, outflow }, claims }`，金额为整数最小单位。`snapshot` 是期初现金余额与参与排期未结项（id、版本、余额）的 SHA-256 指纹，`generatedAt` 是读取时点；两者都在页面显示（FG-27 的“刷新时点”）。
+- 响应：`{ company, month, cutoff, generatedAt, snapshot, assumptions, opening, weeks: [{ week, from, to, inflow, outflow, net, balance }], unscheduled: { inflow, outflow }, excluded: { inflow, outflow }, beyond: { inflow, outflow }, claims }`，金额为整数最小单位。`snapshot` 是**影响任何显示值的全部来源**的 SHA-256 指纹：截点、各 `cash` 科目（代码、余额），以及截点下全部 AR/AP 未结项——含不排期的贷项与预收预付——的（id、`currentVersion`、`kind`、到期日、`remainingAccGrossMinor`）；假设不进指纹（它们已在业务键里）。`generatedAt` 是读取时点；两者都在页面显示（FG-27 的“刷新时点”）。
 - **过时标注**：页面有“刷新”按钮；刷新后 `snapshot` 变化则旧的 ✦ 回答过时（照 S59 共用表 a′），页面显示“数据已更新”。
+- **✦ 绑定页面快照**：✦ 请求携带页面当前的 `snapshot`；服务端重新读库计算，若得到的快照与请求不同，返回 409 `stale_snapshot`、模型调用 0 次，页面显示“账面已变化，请刷新后再解读”，不显示回答。快照只用于核对，不发给模型。
 
 ### 计算（整数分；纯函数 `cashForecast`）
 
 见上节口径。并列最低余额取最早一周。
 
+**金额域（同一域门禁，端点与 ✦ 共用 `cash-forecast-calc.ts` 的 `checkCashForecastRange`）**：累加一律用 BigInt；下列每个渲染槽的绝对值都须 ≤ 99,999,999,999,999 分（999,999,999,999.99）——期初现金；每周流入、流出、净额、周末余额；逾期未计入、超出范围、未排期各自的流入与流出合计。任一槽越界时整个预测返回 422 `amount_range`（页面不显示部分结果），✦ 同样 422、模型调用 0 次。通过后才转为 number 序列化。单笔余额与项目数都不是域上限：10,000 只是基准样本数。
+
 ### 对照用例（PO 复算脚本与原始输出见本文 PR 描述，规则 34）
 
-固定数据：期初现金 50,000.00；起算日记为第 0 天。AR：A 30,000.00 到期第 3 天，B 20,000.00 到期第 10 天，C 5,000.00 到期第 −5 天（逾期）。AP：X 60,000.00 到期第 5 天，Y 40,000.00 到期第 20 天。另有 AR 贷项 1,000.00（未排期）。测试经公开 HTTP API 建立这些单据（到期日 = 起算日 + 天数）。
+固定数据：起算月 M，起算日（M 的第 1 天）记为第 0 天，截点为第 −1 天；M−1 月末现金 50,000.00。单据日期都在 M−1 月内。AR：A 30,000.00 到期第 3 天，B 20,000.00 到期第 10 天，C 5,000.00 到期第 −5 天（逾期）。AP：X 60,000.00 到期第 5 天，Y 40,000.00 到期第 20 天。另有 AR 贷项 1,000.00（未排期）。测试经公开 HTTP API 建立这些单据（到期日 = 起算日 + 天数）。
 
 | # | 假设 | 各周（流入 / 流出 / 周末余额） | 最低余额 | 资金缺口 | 其他行 |
 | --- | --- | --- | --- | --- | --- |
@@ -71,8 +80,10 @@ OQ-07、OQ-10 的已定口径（`design/requirements.md:139,142`）不涉及预�
 | 3 | `exclude` | 30,000.00 / 60,000.00 / 20,000.00；20,000.00 / 0 / 40,000.00；0 / 40,000.00 / **0.00**；0 / 0 / 0.00 | 第 3 周 0.00（与第 4 周并列，取最早） | `none`（0 不算缺口） | 逾期未计入流入 5,000.00 |
 | 4 | 2 周 | 同用例 1 前两周 | 第 1 周 25,000.00 | `none` | 超出范围流出 40,000.00 |
 | 5 | AP 延迟 14 | 35,000.00 / 0 / 85,000.00；20,000.00 / 0 / 105,000.00；0 / 60,000.00 / 45,000.00；0 / 0 / 45,000.00 | 第 3 周 45,000.00 | `none` | 超出范围流出 40,000.00（Y 第 34 天） |
-| 6 | 周数 0、14；延迟 −1、91、`1.5`；起算日不在任何期间 | — | — | — | `out_of_range` ×4；`invalid`；`out_of_range` |
+| 6 | 周数 0、14；延迟 −1、91、`1.5`；M−1 不在公司期间内 | — | — | — | `out_of_range` ×4；`invalid`；`out_of_range` |
 | 7 | 公司没有未结项、没有现金科目 | 每周 0；期初 0.00 | 第 1 周 0.00 | `none` | 页面提示“没有可排期的未结项” |
+| 8 | 在用例 1 的基础上，于 M 月第 4 天过账收款 30,000.00 核销 A，并新开 AR 发票 D 7,000.00（第 2 天开票，到期第 9 天） | 与用例 1 逐分相同 | 同用例 1 | `none` | 截点之后的收款与 D 都不在内：期初现金仍为 50,000.00，A 仍排在第 1 周；不出现重复计入 |
+| 9 | 两张 AR 发票各 600,000,000,000.00 分别到期第 1、2 天（单笔在域内，合计 1,200,000,000,000.00 超出） | — | — | — | 第 1 周流入合计越界 → 422 `amount_range`；✦ 422、模型调用 0 次 |
 
 ### 论断清单（规则 19、23、27、31）
 
@@ -93,9 +104,12 @@ OQ-07、OQ-10 的已定口径（`design/requirements.md:139,142`）不涉及预�
 
 ### ✦ `cashForecast`
 
-- 新范围 `cashForecast`，**账簿来源、非计算器范围**：请求 `{ kind: "cashForecast", company, asOf, weeks, arDelay, apDelay, overdue }`，严格 schema；服务端重新读库计算，不接受客户端结果（附带 `result` 或多余键 → 400，模型调用 0 次）。
+- 新范围 `cashForecast`，**账簿来源、非计算器范围**：请求 `{ kind: "cashForecast", company, month, weeks, arDelay, apDelay, overdue, snapshot }`，严格 schema；服务端重新读库计算，不接受客户端结果（附带 `result` 或多余键 → 400，模型调用 0 次）；快照不符 → 409 `stale_snapshot`、模型调用 0 次（见上文“✦ 绑定页面快照”）。
 - **出站白名单（隐私）**：`assumptions`、`opening`、`weeks`（≤ 13 行，只含周次、日期与金额）、`unscheduled`、`excluded`、`beyond`、`claims`。**不发送往来单位、单据号或逐项明细**；序列化串断言不含任一夹具的往来单位代码与单据号。
-- **D990 守护**：照 [FG26 §10](FG26-bank-statement-reconciliation.md) 已定的非计算器验收，不登记 AUDIT-13：最宽合法上下文（13 周、每个金额取 `remainingAccGrossMinor` 的最大合法宽度、负余额）、≥ 500 条带 seed 的合法随机上下文与结构上界（规则 35，按渲染器实际引用的原文宽度计算）分列；样本测长度前逐条通过与端点相同的域校验（规则 36）；中英 × 教学开关四种组合都 ≤ 1200。
+- **D990 守护**：照 [FG26 §10](FG26-bank-statement-reconciliation.md) 已定的非计算器验收，不登记 AUDIT-13。
+  - 演示回答**不逐周复述**：只引用期初现金、最低余额（周次 + 金额）、首个缺口周（周次 + 金额 + 缺口周数）、三组未计入的流入与流出（6 个金额）与假设（整数）。共 9 个金额槽，每槽的合法范围即上节金额域。
+  - 分列三项（规则 35）：① 结构上界 = 固定文案 + 9 × 渲染器把 −999,999,999,999.99 格式化后的实际宽度 + 周次与计数的最大位数；② 可达最宽样本：经公开构造使 9 个槽都取到域边界附近（含负余额与 `some` 分支）；③ ≥ 500 条带 seed 的合法随机上下文，各槽由聚合生成而不是取单笔宽度，测长度前逐条通过 `checkCashForecastRange` 与端点同一域门禁（规则 36），越界样本不计入。
+  - 中英 × 教学开关四种组合，① ② ③ 都 ≤ 1200；结构上界超过 1200 时停下报 PO，不放宽门槛。
 - 登记（都只追加）：`core/src/contracts/ai-interpret.ts` 末项之后（基线 70 个 `kind: z.literal(`）；`registry.ts`、`contexts.ts`、演示分派 `infra/src/demo-ai-interpret.ts`；`docs/user/ai.md` 加一行，范围总数按合并时 `git grep -c "kind: z.literal(" -- packages/core/src/contracts/ai-interpret.ts` 实测（FAMA-54、FG26-C 都先合并则为 73）。
 - 回答顺序：口径（预测 ≠ 实际 ≠ 现金流量表）→ 期初与假设 → 最低余额 → 资金缺口 → 未计入项（`some` 时）→ 教学原则段（短期现金预算的作用；假设改变会改变结论）。
 
@@ -104,7 +118,7 @@ OQ-07、OQ-10 的已定口径（`design/requirements.md:139,142`）不涉及预�
 - 新页面 `/cash-forecast`（`web/src/cash-forecast/CashForecast.tsx`，懒加载），导航“贸易”组在 `/trade-reports`（`web/src/app/navigation.ts:52`）之后；标签 `shell.cashForecast`：“现金预测” / “Cash forecast”。路由在 `routes.ts:26` 所在列表末项之后追加。
 - 布局：假设表单 → 刷新时点与快照（短指纹）→ 各周表（≤ 13 行全部渲染，不虚拟化）→ 未排期、逾期未计入、超出范围三行 → 固定说明。负余额与缺口周用强调色加文字“低于零”（不只靠颜色）。
 - 一个 `InterpretButton`，在结果区标题旁，`aria-label`“解读现金预测” / “Interpret the cash forecast”，`key = 公司`；只用 D1106 `onPanel` 与 D1115 `onToggle`。
-- **异步事件表**按 [S59 共用表](S59.md#计算器--共用状态与异步事件表fama-43fama-44) a–i 逐行验收：业务键 = 公司 + 各字段有效性 + 有效字段规范值 + 最近一次读取的 `snapshot`；合法修改：AR 延迟 0 → 7（用例 1 → 2）；不合法修改：周数改为 14；a′ 同时锁定同值变无效（周数 `8` → `8.0`）与合法同值不过时（`08`）；“刷新”后快照变化同 a′；第 i 行：面板打开时出现字段错误，✦ 仍可收起，收起后 `blocked`。
+- **异步事件表**按 [S59 共用表](S59.md#计算器--共用状态与异步事件表fama-43fama-44) a–i 逐行验收：业务键 = 公司 + 各字段（起算月、周数、两个延迟、逾期项）有效性 + 有效字段规范值 + 最近一次读取的 `snapshot`；合法修改：AR 延迟 0 → 7（用例 1 → 2）；不合法修改：周数改为 14；a′ 同时锁定同值变无效（周数 `8` → `8.0`）与合法同值不过时（`08`）；“刷新”后快照变化同 a′；第 i 行：面板打开时出现字段错误，✦ 仍可收起，收起后 `blocked`。
 - 规则 28 布局：390 px 下用 13 周、最宽金额实测，`expectNoOverflow`，金额不跨行。
 
 ### 检索表（规则 29）
@@ -129,11 +143,11 @@ OQ-07、OQ-10 的已定口径（`design/requirements.md:139,142`）不涉及预�
 | 1 | 用例 1–5、7 逐分相等；性质测试：随机未结项下 Σ各周流入 + 逾期未计入 + 超出范围 = 参与排期的 AR 余额合计（AP 同），周末余额 = 期初 + 累计净额 | 纯函数单测 + 性质测试 |
 | 2 | 论断三行按精确值判定；并列最低取最早；0 不算缺口 | 纯函数单测 |
 | 3 | 字段规则（用例 6）；多余 query 参数 400 | 契约单测 + HTTP 测试 |
-| 4 | 端点经公开 HTTP API 建立的夹具复现用例 1–5；请求前后全表哈希相同（零写入）；贷项与预收预付只进“未排期” | HTTP 测试 |
-| 5 | 快照：新增一张 AR 发票后刷新，`snapshot` 变化、页面提示数据已更新、旧 ✦ 回答过时 | HTTP 测试 + 组件测试 |
+| 4 | 端点经公开 HTTP API 建立的夹具复现用例 1–5、8；请求前后全表哈希相同（零写入）；贷项与预收预付只进“未排期”；读取前后变更戳不一致时重读一次，仍不一致 409 | HTTP 测试 |
+| 5 | 快照：分别 (a) 新增一张参与排期的 AR 发票、(b) **只**新增一张不排期的 AR 贷项（现金与各周都不变）后刷新，两种情况 `snapshot` 都变化、页面提示数据已更新、旧 ✦ 回答过时；(c) 页面停在快照 A，账簿变成 B 后点 ✦：409 `stale_snapshot`、模型调用 0 次、页面不显示回答 | HTTP 测试 + 组件测试 |
 | 6 | ✦ 出站白名单、无往来单位与单据号；附带 `result` 或多余键 → 400 且模型调用 0 次 | 适配器测试 + HTTP 测试 |
 | 7 | 每个论断取值只在 `cashForecastClaims` 判定；反例下三端只出现该取值的说法，不出现“不说”列与不允许的论断；三端都有“预测不是实际现金，也不是现金流量表”的固定说明 | 演示测试 + 适配器测试 + 组件测试 |
-| 8 | D990：最宽合法上下文、≥ 500 条带 seed 合法上下文与结构上界分列，四种模式 ≤ 1200；样本先过域校验 | 长度测试 + PR 正文 |
+| 8 | 金额域：用例 9 端点与 ✦ 都 422、模型 0 次；各渲染槽在边界值上通过、边界 +1 分拒绝。D990：结构上界、可达最宽样本、≥ 500 条聚合生成的合法上下文分列，四种模式 ≤ 1200；样本先过同一域门禁 | 纯函数单测 + 长度测试 + PR 正文 |
 | 9 | 异步事件表 a–i 各一个组件测试（第 i 行点击与 Esc 各一个；a′ 含 `8`→`8.0` 与 `08`） | 组件测试 |
 | 10 | 中英双语、红绿主题（缺口周强调色加文字）、键盘（Tab 顺序：起算日、周数、AR 延迟、AP 延迟、逾期项、刷新、✦）；390 px 真实 Chrome 13 周无横向溢出 | 真实浏览器慢测 |
 | 11 | 性能：10,000 个未结项、50 个现金科目时端点 p95 ≤ 500 ms（基准 `infra/bench/cash-forecast.ts`）；达不到需要索引时停下报 PO，不加迁移（D685） | 基准输出 |
@@ -156,4 +170,4 @@ OQ-07、OQ-10 的已定口径（`design/requirements.md:139,142`）不涉及预�
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1185 | FG27-A 设计：只读现金预测 `/cash-forecast`（导航“贸易”组未结项报表之后）。<br>① 来源为 AR/AP 发票未结项（截止日本位币余额）与 `cash` 分组科目余额；贷项与预收预付不排期；<br>② 假设（起算日、1–13 周、AR/AP 延迟 0–90 天、逾期项计入第 1 周或排除）只在页面状态，不保存；<br>③ 只读端点 `GET /api/v1/cash-forecast`，服务端遍历全部未结项，零写入；响应带 `generatedAt` 与快照指纹，刷新后快照变化使 ✦ 回答过时；<br>④ 论断（资金缺口、未计入项）在 contracts 子路径唯一判定；预测不是实际现金也不是现金流量表为三端固定说明；<br>⑤ ✦ `cashForecast` 为账簿来源非计算器范围，按 FG26 §10 的非计算器 D990 验收，出站不含往来单位与单据号；<br>⑥ 不加迁移，不碰教材目录与 AUDIT-13；首屏 ≤ +130 B，新路由 ≤ 16,384 B，面板 ≤ +450 B；<br>⑦ 保存预测、订单与工资等来源、分币预测不在本项 | 设计（PO 提议，TL 授权决定号） | 本文；FG-27；TC-127；D1177（FG26 §10）；D1181 |
+| D1185 | FG27-A 设计：只读现金预测 `/cash-forecast`（导航“贸易”组未结项报表之后）。<br>① 来源为 AR/AP 发票未结项与 `cash` 分组科目余额，两者统一按起算月前一月月末截点（含当天）读取，截点后已过账收付不在内；贷项与预收预付不排期；<br>② 假设（起算月、1–13 周、AR/AP 延迟 0–90 天、逾期项计入第 1 周或排除）只在页面状态，不保存；<br>③ 只读端点 `GET /api/v1/cash-forecast`，服务端遍历全部未结项，零写入；响应带 `generatedAt` 与覆盖全部显示来源（含不排期项）的快照指纹，刷新后快照变化使 ✦ 回答过时；✦ 请求携带页面快照，不符时 409、模型 0 次；各渲染金额槽 ≤ 999,999,999,999.99，越界 422；<br>④ 论断（资金缺口、未计入项）在 contracts 子路径唯一判定；预测不是实际现金也不是现金流量表为三端固定说明；<br>⑤ ✦ `cashForecast` 为账簿来源非计算器范围，按 FG26 §10 的非计算器 D990 验收（回答只引用 9 个聚合金额槽，上界按聚合域计算），出站不含往来单位与单据号；<br>⑥ 不加迁移，不碰教材目录与 AUDIT-13；首屏 ≤ +130 B，新路由 ≤ 16,384 B，面板 ≤ +450 B；<br>⑦ 保存预测、订单与工资等来源、分币预测不在本项 | 设计（PO 提议，TL 授权决定号） | 本文；FG-27；TC-127；D1177（FG26 §10）；D1181 |
