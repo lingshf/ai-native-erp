@@ -38,8 +38,7 @@ export const cashForecastEn = {
   "cf.noResult": "No forecast to interpret",
   "cf.staleAnswer": "The assumptions or data have changed; interpret again",
   "cf.staleBooks": "The books have changed; refresh before interpreting",
-  "cf.amountRange":
-    "An amount is beyond what can be shown (±{max}), so no forecast is shown.",
+  "cf.amountRange": "An amount is beyond what can be shown (±{max}), so no forecast is shown.",
   "cf.period": "The month before the start month is not one of the company's periods.",
   "cf.empty": "No open items to schedule",
   "cf.opening": "Opening cash",
