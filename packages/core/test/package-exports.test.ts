@@ -122,6 +122,7 @@ const domainContracts = [
   "trade-order-remaining",
   "trade-quotes",
   "trade-reporting",
+  "bank-statement",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

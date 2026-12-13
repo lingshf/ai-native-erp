@@ -583,6 +583,7 @@
   "packages/core/test/costing-posting-keys.test.ts": 300,
   "packages/core/test/costing-posting.test.ts": 600,
   "packages/infra/test/bank-statement-migration.test.ts": 5300,
+  "packages/core/test/bank-statement-csv.test.ts": 200,
   "packages/infra/test/costing-posting-migration.test.ts": 1600,
   "packages/infra/test/http/costing-posting-reversal.test.ts": 12000,
   "packages/infra/test/http/costing-posting.test.ts": 15000,
