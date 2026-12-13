@@ -59,6 +59,9 @@
 | [high-low-flow.md](high-low-flow.md) | 高低点法（MA-21）：总图、算法、四行说明、样例数字与 ✦ 解读（v0.41.0） |
 | [trade-config-interpret-flow.md](trade-config-interpret-flow.md) | /trade 贸易主数据逐行 ✦ 解读（AI-31）：总图、服务端拒绝、回答内容与面板行为（v0.41.0） |
 | [demo-answer-length-guard-flow.md](demo-answer-length-guard-flow.md) | ✦ 演示回答长度保护（D990，AUDIT-13）：总图、搜索方法与用户可见变化（v0.41.0） |
+| [sales-mix-flow.md](sales-mix-flow.md) | 多产品本量利 MA-22：总图与细节图（v0.42.0） |
+| [government-grant-flow.md](government-grant-flow.md) | 与资产相关的政府补助 FA-26：总图与细节图（v0.42.0） |
+| [deferred-tax-direction-flow.md](deferred-tax-direction-flow.md) | FA-11 ✦ 回答方向措辞（v0.42.0） |
 | [borrowing-costs-flow.md](borrowing-costs-flow.md) | 借款费用资本化（FA-25）：总图、中断与资本化月数、样例数字（v0.40.0） |
 | [dimension-interpret-flow.md](dimension-interpret-flow.md) | 维度配置每行 ✦ 解读（AI-29）：总图、服务端拒绝与面板行为（v0.39.0） |
 | [trade-interpret-s52-s55-flow.md](trade-interpret-s52-s55-flow.md) | 付款核销、贸易调整与明细账的 ✦ AI 解读（AI-23、AI-24、AI-25）：总图与三个白名单（v0.37.0） |
