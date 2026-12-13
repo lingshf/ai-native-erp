@@ -47,7 +47,10 @@ export const bankMatchRequestSchema = z.strictObject({
 /** A page after `cursor`, the `nextCursor` of the previous page. */
 const pageQuery = z.strictObject({ cursor: z.string().max(80).optional() });
 export const bankReconciliationQuerySchema = pageQuery;
-export const bankCandidatesQuerySchema = pageQuery;
+/** FG26-C §6: `amount=cent` lists the lines one minor unit away, the ones a correction may take. */
+export const bankCandidatesQuerySchema = pageQuery.extend({
+  amount: z.enum(["equal", "cent"]).optional(),
+});
 
 // The responses the page reads.
 export const bankLineMatchSchema = z.strictObject({

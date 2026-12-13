@@ -74,6 +74,8 @@ export interface CandidateAfter extends OutstandingAfter {
 /** §5 one line's manual candidates: its amount, gaps from its date, after `after`. */
 export interface CandidatePageQuery extends DateWindow {
   readonly amountMinor: number;
+  /** FG26-C §6: amounts exactly one minor unit from `amountMinor` instead of equal to it. */
+  readonly offByCent?: boolean;
   readonly lineDate: string;
   readonly after: CandidateAfter | null;
 }

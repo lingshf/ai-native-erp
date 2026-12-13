@@ -1,6 +1,7 @@
 // FG26-C (D1177) AC7 over the HTTP API: §6's counter, correction, date and approval rules, the
 // replay and clash of a confirm, reversal, and §7's complete and reopen refusals.
 import type { BankStatementService } from "@erp/core/application";
+import type { BankCandidates } from "@erp/core/contracts/bank-matching";
 import { describe, expect, it } from "vitest";
 import { closingApi } from "../support/bank-closing-api.ts";
 import { ledgerAccess, matchApi, statementsUrl } from "../support/bank-match-api.ts";
@@ -45,6 +46,13 @@ describe("FG26-C adjustment rules (AC7)", () => {
           counterAccount: "4000",
           voucher: { entryId, journalLineNo: 1 },
         });
+      const centAway = await call(
+        "GET",
+        `${statementsUrl}/${book.march}/lines/8/candidates?amount=cent`,
+      );
+      expect((centAway.body as BankCandidates).items.map((item) => item.entryId)).toEqual([
+        book.entries.B9,
+      ]);
       expect((await correct(8, book.entries.B9)).body).toMatchObject({ dayGap: 1 });
       expectFxError(await correct(9, book.entries.B10), 400, invalid("correction_amount"));
       expectFxError(await correct(8, book.entries.B1), 400, invalid("correction_amount"));

@@ -72,7 +72,11 @@ export class BankStatementService {
   autoMatch(company: string, id: string) {
     return this.store.write((repo) => autoMatchStatement(this.context(repo), company, id));
   }
-  candidates(company: string, target: { id: string; lineNo: number }, query: { cursor?: string }) {
+  candidates(
+    company: string,
+    target: { id: string; lineNo: number },
+    query: { cursor?: string; amount?: string },
+  ) {
     return this.store.read((repo) => lineCandidates(this.context(repo), company, target, query));
   }
   match(company: string, request: BankMatchRequest) {
