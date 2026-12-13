@@ -2270,7 +2270,19 @@ async function fa26Widest({ page, combo, tag }) {
     must(plain("20000000.00").test(now) || plain("19999999.99").test(now), `${tag} FA-26 answer does not quote the widest-case figures: ${now}`);
     await mustBeOnScreen(page, oldAnswer(page), `${tag} FA-26 answer`);
   };
-  await quoted(rowShown);
+  // The answer renders below the 50-row table, so it cannot share a frame with year 26: 74a asserts the answer, then 74 brings the year-26 row back.
+  const answerShown = async () => {
+    await rendered();
+    const now = await answerText(page);
+    must(plain("20000000.00").test(now) || plain("19999999.99").test(now), `${tag} FA-26 answer does not quote the widest-case figures: ${now}`);
+    await mustBeOnScreen(page, oldAnswer(page), `${tag} FA-26 answer`);
+  };
+  await revealTop(page, oldAnswer(page));
+  await answerShown();
+  log.push({ step: `${tag} FA-26 widest answer`, answer: await answerText(page), rows: await rows.count(), year26: await year26.innerText(), notes: await notes.allInnerTexts() });
+  await shoot(page, combo, `74a-fa26-widest-answer-${tag}`, { keepScroll: true, check: answerShown });
+  await revealTop(page, year26);
+  await rowShown();
   // Amount cells clipped by the wrap are evidenced in 74c; every other one is asserted inside the viewport for the 74 shot itself.
   const seen = async (at) => {
     try {
@@ -2286,8 +2298,7 @@ async function fa26Widest({ page, combo, tag }) {
     await rowShown();
     for (const [at] of columns) if (!clipped.includes(at)) await mustBeOnScreen(page, cell(at), `${tag} FA-26 year-26 cell ${at}`, wrap);
   };
-  log.push({ step: `${tag} FA-26 widest answer`, answer: await answerText(page), rows: await rows.count(), year26: await year26.innerText(), notes: await notes.allInnerTexts() });
-  await shoot(page, combo, `74-fa26-widest-${tag}`, { keepScroll: true, check: () => quoted(amountsShown) });
+  await shoot(page, combo, `74-fa26-widest-${tag}`, { keepScroll: true, check: amountsShown });
   await revealTop(page, notes.first());
   await quoted(notesShown);
   await shoot(page, combo, `74b-fa26-widest-notes-${tag}`, { keepScroll: true, check: () => quoted(notesShown) });
