@@ -125,6 +125,43 @@ function CrossPeriod({
   );
 }
 
+/** A line's candidates, the pages loaded so far, each judged once (rule 33). */
+function useJudgedCandidates(company: string, id: string, lineNo: number, t: BankText) {
+  const candidates = useInfiniteQuery({
+    queryKey: bankKeys.candidates(company, id, lineNo),
+    initialPageParam: "",
+    queryFn: ({ pageParam, signal }) => fetchCandidates(company, { id, lineNo }, pageParam, signal),
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+  });
+  const judged = (candidates.data?.pages.flatMap((page) => page.items) ?? []).map(
+    (candidate): Judged => ({
+      key: keyOf(candidate),
+      candidate,
+      gap: dateGap(candidate.dayGap, t),
+    }),
+  );
+  return { candidates, judged };
+}
+
+/** The candidates while they load, then their table and [Load more]. */
+function CandidateList({
+  listed: { candidates, judged },
+  ...table
+}: Shown & {
+  listed: ReturnType<typeof useJudgedCandidates>;
+  chosenKey: string | undefined;
+  onChoose: (key: string) => void;
+}) {
+  if (candidates.isPending) return <p role="status">{table.t("master.loading")}</p>;
+  if (candidates.isError) return <LoadFailed t={table.t} retry={() => void candidates.refetch()} />;
+  return (
+    <>
+      <CandidateTable candidates={judged} {...table} />
+      <LoadMore pages={candidates} t={table.t} />
+    </>
+  );
+}
+
 export function MatchDialog({
   company,
   statementId,
@@ -143,21 +180,8 @@ export function MatchDialog({
   const dialog = useModalDialog(onClose);
   const [chosenKey, setChosenKey] = useState<string>();
   const [ticked, setTicked] = useState(false);
-  const candidates = useInfiniteQuery({
-    queryKey: bankKeys.candidates(company, statementId, line.lineNo),
-    initialPageParam: "",
-    queryFn: ({ pageParam, signal }) =>
-      fetchCandidates(company, { id: statementId, lineNo: line.lineNo }, pageParam, signal),
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-  });
-  const judged = (candidates.data?.pages.flatMap((page) => page.items) ?? []).map(
-    (candidate): Judged => ({
-      key: keyOf(candidate),
-      candidate,
-      gap: dateGap(candidate.dayGap, t),
-    }),
-  );
-  const chosen = judged.find((entry) => entry.key === chosenKey);
+  const listed = useJudgedCandidates(company, statementId, line.lineNo, t);
+  const chosen = listed.judged.find((entry) => entry.key === chosenKey);
   const matching = useMutation({
     mutationFn: ({ candidate, gap }: Judged) =>
       postMatch(company, {
@@ -190,20 +214,13 @@ export function MatchDialog({
       <h2 id="bank-match-title">
         {t("bankStatement.match.title", { line: line.lineNo, date: line.date, amount })}
       </h2>
-      {candidates.isPending && <p role="status">{t("master.loading")}</p>}
-      {candidates.isError && <LoadFailed t={t} retry={() => void candidates.refetch()} />}
-      {candidates.isSuccess && (
-        <>
-          <CandidateTable
-            candidates={judged}
-            chosenKey={chosenKey}
-            onChoose={choose}
-            t={t}
-            language={language}
-          />
-          <LoadMore pages={candidates} t={t} />
-        </>
-      )}
+      <CandidateList
+        listed={listed}
+        chosenKey={chosenKey}
+        onChoose={choose}
+        t={t}
+        language={language}
+      />
       {chosen?.gap.warning && (
         <CrossPeriod warning={chosen.gap.warning} ticked={ticked} onTick={tick} t={t} />
       )}
