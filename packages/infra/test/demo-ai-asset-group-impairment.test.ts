@@ -1,8 +1,11 @@
 import {
   type AiInterpretContext,
+  type AssetGroupClaimFigures,
   type AssetGroupImpairmentClaims,
   type AssetGroupImpairmentInput,
   aiInterpretLimits,
+  assetGroupImpairmentClaimFigures,
+  assetGroupImpairmentClaimText,
 } from "@erp/core/application";
 import { fa28Contrasts as cases, fa28AssetGroupImpairment as fa28 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
@@ -34,26 +37,26 @@ const everyAnswer = (input: AssetGroupImpairmentInput) =>
   );
 
 /**
- * The widest text of each figure as the renderer quotes it, ungrouped (rule 35): an input amount is
- * at most 999999999.99; a group total is at most five assets plus goodwill, so ten whole digits. A
- * capped count is one digit, at five for the English plural.
+ * The widest text of each figure as the renderer quotes it, ungrouped (rule 35): RA, GNF and PV are
+ * at most 9999999999.99; GCA, L and everything taken from L (remainder, unallocated, recognised)
+ * at most 5999999999.94; the goodwill figures at most 999999999.99. Thirteen characters bound them
+ * all. A capped count is one digit, at five for the English plural.
  */
-const widestInput = "999999999.99";
-const widestTotal = "9999999999.99";
-const widestResult = {
-  recoverable: widestTotal,
-  groupCarrying: widestTotal,
-  loss: widestTotal,
-  goodwillLoss: widestTotal,
-  assetLossTotal: widestTotal,
-  unallocated: widestTotal,
-  assetCount: 5,
-};
-const widestBase = assetGroupImpairmentContext({
-  ...cases.widest.inputs,
-  groupNetFairValue: widestInput,
-  valueInUse: widestInput,
-});
+const widest = "9999999999.99";
+const widestFigures = Object.fromEntries(
+  [
+    "recoverable",
+    "valueInUse",
+    "groupNetFairValue",
+    "groupCarrying",
+    "loss",
+    "goodwillLoss",
+    "goodwillLeft",
+    "remainder",
+    "unallocated",
+    "recognised",
+  ].map((key) => [key, widest]),
+) as unknown as AssetGroupClaimFigures;
 
 /** All 36 reachable combinations (four bases × nine structures), each capped count at five. */
 const reachable: AssetGroupImpairmentClaims[] = bases.flatMap((basis) =>
@@ -64,25 +67,42 @@ const reachable: AssetGroupImpairmentClaims[] = bases.flatMap((basis) =>
   })),
 );
 
-/** D990 structural bound per language × teaching: the longest combination at the widest figures. */
+const claimTextLength = (
+  language: "zh" | "en",
+  claims: AssetGroupImpairmentClaims,
+  figures: AssetGroupClaimFigures,
+) => Object.values(assetGroupImpairmentClaimText(language, claims, figures)).join("").length;
+
+/**
+ * The longest answer for `claims` at the widest figures: the demo answer of the widest case with
+ * these claims, its own claim sentences swapped for the same sentences quoting the widest figures.
+ */
+function boundOf(language: "zh" | "en", teaching: boolean, claims: AssetGroupImpairmentClaims) {
+  const base = assetGroupImpairmentContext(cases.widest.inputs, language);
+  const result = { ...base.result, claims };
+  const answerLength = demoInterpretAnswer({
+    ...base,
+    teaching,
+    result,
+  } as AiInterpretContext).length;
+  const ownFigures = assetGroupImpairmentClaimFigures(result, base.input);
+  return (
+    answerLength -
+    claimTextLength(language, claims, ownFigures) +
+    claimTextLength(language, claims, widestFigures)
+  );
+}
+
+/** D990 structural bound per language × teaching: the longest of the 36 combinations. */
 function structuralBounds(): Record<string, number> {
   const bounds: Record<string, number> = {};
   for (const language of ["zh", "en"] as const)
     for (const teaching of [true, false])
       bounds[`${language}${teaching ? "+principles" : ""}`] = Math.max(
-        ...reachable.map(
-          (claims) =>
-            demoInterpretAnswer({
-              ...widestBase,
-              language,
-              teaching,
-              result: { ...widestResult, claims },
-            } as AiInterpretContext).length,
-        ),
+        ...reachable.map((claims) => boundOf(language, teaching, claims)),
       );
   return bounds;
 }
-
 describe("demoAssetGroupImpairment", () => {
   it("case 1 (sample): basis, shortfall, goodwill, floor, in the task book's order", () => {
     const zh = answer("zh", fa28.inputs);
