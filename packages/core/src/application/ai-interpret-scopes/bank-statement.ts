@@ -1,3 +1,4 @@
+import { DomainError } from "@erp/core/domain";
 import type { BankStatementSummary } from "../bank-statement-summary.ts";
 import { money } from "../bank-statement-shared.ts";
 import type { MasterDataRepository } from "../master-data.ts";
@@ -67,7 +68,10 @@ export function bankStatementContextOf(
   };
 }
 
-/** Reads the summary; its 404 and 422 `amount_range` pass through before any context exists. */
+/**
+ * Reads the summary; its 404 and 422 `amount_range` pass through before any context exists. A
+ * voided statement has nothing left to reconcile, so it is NOT_FOUND like an unknown one.
+ */
 export async function readBankStatementContext(
   repo: MasterDataRepository,
   input: AiInterpretRequest,
@@ -81,6 +85,7 @@ export async function readBankStatementContext(
     input.company,
     input.scope.statementId,
   );
+  if (summary.status === "voided") throw new DomainError("NOT_FOUND");
   return bankStatementContextOf(summary, input);
 }
 

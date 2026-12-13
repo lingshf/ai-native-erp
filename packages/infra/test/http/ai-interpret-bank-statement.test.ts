@@ -1,7 +1,11 @@
 // FG26-C (§10): the `bankStatement` ✦ scope over a seeded statement — the whitelist key by key,
 // nothing that names the account, statement, lines or vouchers, and the statuses that never reach
-// the model: a loose scope (400), an unknown statement (404) and a figure past ±MAX (422).
-import { BankAmountRangeError, interpretInstruction } from "@erp/core/application";
+// the model: a loose scope (400), an unknown or voided statement (404) and a figure past ±MAX (422).
+import {
+  BankAmountRangeError,
+  type BankStatementSummary,
+  interpretInstruction,
+} from "@erp/core/application";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DemoAiAdapter } from "../../src/demo-ai.ts";
 import { restoreWorkerError, safeWorkerError } from "../../src/workers/protocol.ts";
@@ -75,24 +79,48 @@ it("keeps amount_range across the worker boundary", () => {
   expect(crossed).toBeInstanceOf(BankAmountRangeError);
 });
 
-it("answers 422 amount_range for a figure past ±MAX, calling no model", async () => {
+/** Interprets UNKNOWN_STATEMENT through a fixture whose statement reader is `summaryOn`. */
+async function interpretThrough(summaryOn: () => Promise<BankStatementSummary>) {
   const adapter = recordingPort(new DemoAiAdapter());
-  const past = {
-    bankStatementSummaryOn: () => Promise.reject(new BankAmountRangeError()),
-  };
   const fixture = await aiHttpFixture(adapter.port, "demo", undefined, undefined, {
-    bankStatement: past,
+    bankStatement: { bankStatementSummaryOn: summaryOn },
   });
   try {
     const response = await fixture.send("interpret", body(UNKNOWN_STATEMENT));
-    expect(response.status).toBe(422);
-    expect(await response.json()).toMatchObject({
-      code: "UNPROCESSABLE",
-      messageKey: "api.error.unprocessable",
-      params: { reason: "amount_range" },
-    });
-    expect(adapter.calls).toHaveLength(0);
+    return { status: response.status, json: await response.json(), calls: adapter.calls.length };
   } finally {
     await fixture.close();
   }
+}
+
+it("answers 422 amount_range for a figure past ±MAX, calling no model", async () => {
+  const result = await interpretThrough(() => Promise.reject(new BankAmountRangeError()));
+  expect(result).toMatchObject({
+    status: 422,
+    json: {
+      code: "UNPROCESSABLE",
+      messageKey: "api.error.unprocessable",
+      params: { reason: "amount_range" },
+    },
+    calls: 0,
+  });
+}, 60_000);
+
+it("answers 404 for a voided statement, calling no model", async () => {
+  const matchedBy = { reference: 0, amountDate: 0, manual: 0, adjustment: 0, correction: 0 };
+  const counts = { lines: 1, matchedBy, unmatched: 1, ambiguous: 0, contended: 0, invalidated: 0 };
+  const figures = {
+    opening: 0n,
+    closing: 0n,
+    deposits: 0n,
+    withdrawals: 0n,
+    bEnd: 0n,
+    tOut: 0n,
+    tAhead: 0n,
+    difference: 0n,
+  };
+  const result = await interpretThrough(() =>
+    Promise.resolve({ status: "voided", counts, figures }),
+  );
+  expect(result).toMatchObject({ status: 404, calls: 0 });
 }, 60_000);
