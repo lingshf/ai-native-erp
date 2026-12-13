@@ -322,3 +322,15 @@ export {
 } from "./fa26-government-grant.ts";
 export { fa26Contrasts } from "./fa26-government-grant-contrasts.ts";
 export { fa26Figures } from "./figures-fa26.ts";
+export type * from "./investment-property-types.ts";
+export {
+  fa27Expectation,
+  fa27FieldErrors,
+  fa27Inputs,
+  fa27InvestmentProperty,
+  fa27Loss,
+  fa27NoLoss,
+  withFa27,
+} from "./fa27-investment-property.ts";
+export { fa27Contrasts } from "./fa27-investment-property-contrasts.ts";
+export { fa27Figures } from "./figures-fa27.ts";

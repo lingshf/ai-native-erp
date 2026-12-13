@@ -52,7 +52,9 @@ import {
   fvociDebtContextResult,
   type GovernmentGrantInput,
   governmentGrantContextResult,
+  investmentPropertyContextResult,
   type HighLowInput,
+  type InvestmentPropertyInput,
   highLowContextResult,
   leaseLiabilityContextResult,
   type ProductMixInputs,
@@ -70,6 +72,7 @@ import {
   productMixMarginClaim,
   specialOrderClaim,
 } from "./demo-answer-cases-audit-08.ts";
+import { calculateInvestmentPropertyInput } from "./demo-answer-cases-investment-property.ts";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
 
@@ -116,6 +119,13 @@ const governmentGrantClaims = (input: GovernmentGrantInput) => {
   if (calculated.status !== "calculated") return undefined;
   const { effect, coverage, grossNegative } = calculated.claims;
   return { effect, coverage, grossNegative };
+};
+/** FA-27's two enum claims; the years they quote may change with the fair values (D1183 ④). */
+const investmentPropertyClaims = (input: InvestmentPropertyInput) => {
+  const calculated = calculateInvestmentPropertyInput(input);
+  if (calculated.status !== "calculated") return undefined;
+  const { cumulative, fvLoss } = calculated.claims;
+  return { cumulative, fvLoss };
 };
 
 export const searchEntries: readonly SearchEntry[] = [
@@ -187,6 +197,15 @@ export const searchEntries: readonly SearchEntry[] = [
   {
     ...reshaped("governmentGrant", "input", calculateGovernmentGrant, governmentGrantContextResult),
     claim: governmentGrantClaims,
+  },
+  {
+    ...reshaped(
+      "investmentProperty",
+      "input",
+      calculateInvestmentPropertyInput,
+      investmentPropertyContextResult,
+    ),
+    claim: investmentPropertyClaims,
   },
 ];
 

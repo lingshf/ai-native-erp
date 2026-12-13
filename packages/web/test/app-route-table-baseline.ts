@@ -289,6 +289,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-54 (D1183): appended after government-grants.
+  [
+    "/investment-property",
+    "/investment-property",
+    "../src/investment-property/InvestmentProperty.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -440,6 +448,8 @@ export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boo
   ["shell.nav.ledger", "shell.borrowingCosts", "/borrowing-costs", false],
   // FAMA-52 (D1173): after borrowing-costs.
   ["shell.nav.ledger", "shell.governmentGrants", "/government-grants", false],
+  // FAMA-54 (D1183): after government-grants.
+  ["shell.nav.ledger", "shell.investmentProperty", "/investment-property", false],
   // GL-COST-01 (D1049): appended after lease-liability.
   ["shell.nav.ledger", "shell.costingPostings", "/costing-postings", false],
   ["reports.group", "reports.trial", "/reports/trial", false],

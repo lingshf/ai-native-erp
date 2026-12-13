@@ -45,6 +45,7 @@ import { borrowingCostsInputSchema } from "./borrowing-costs-schema.ts";
 import { highLowInputSchema } from "./high-low-schema.ts";
 import { salesMixInputSchema } from "./sales-mix-schema.ts";
 import { governmentGrantInputSchema } from "./government-grant-schema.ts";
+import { investmentPropertyInputSchema } from "./investment-property-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import {
   dimensionCodeSchema,
@@ -162,6 +163,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-51 (D1166) swaps `highLow`.
 // FAMA-53 (D1174) swaps `salesMix`.
 // FAMA-52 (D1173) swaps `governmentGrant`.
+// FAMA-54 (D1183) swaps `investmentProperty`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -249,6 +251,7 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("highLow"), input: highLowInputSchema }),
   z.strictObject({ kind: z.literal("salesMix"), input: salesMixInputSchema }),
   z.strictObject({ kind: z.literal("governmentGrant"), input: governmentGrantInputSchema }),
+  z.strictObject({ kind: z.literal("investmentProperty"), input: investmentPropertyInputSchema }),
   ledgerAccountScopeSchema,
   fxRateScopeSchema,
   z.strictObject({

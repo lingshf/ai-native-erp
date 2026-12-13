@@ -71,5 +71,6 @@ export const pageRoutes: readonly PageRoute[] = [
   ["/management/high-low", Page.HighLow],
   ["/management/sales-mix", Page.SalesMix],
   ["/government-grants", Page.GovernmentGrant],
+  ["/investment-property", Page.InvestmentProperty],
   ["/costing-postings/*", Page.CostingPostings],
 ];

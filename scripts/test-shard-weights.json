@@ -805,5 +805,16 @@
   "packages/web/test/government-grant-claims.test.tsx": 5000,
   "packages/web/test/government-grant-state.test.tsx": 5000,
   "packages/web/test/government-grant-races.test.tsx": 7000,
-  "packages/web/test/government-grant-loading.test.tsx": 4000
+  "packages/web/test/government-grant-loading.test.tsx": 4000,
+  "packages/core/test/application/investment-property.test.ts": 100,
+  "packages/core/test/application/investment-property-interpret.test.ts": 200,
+  "packages/core/test/application/investment-property-properties.test.ts": 600,
+  "packages/infra/test/demo-ai-investment-property.test.ts": 50,
+  "packages/infra/test/http/ai-interpret-fa-s65-investment-property.test.ts": 6000,
+  "packages/infra/test/scenarios/textbook/fa27-investment-property.test.ts": 3,
+  "packages/web/test/investment-property.test.tsx": 6000,
+  "packages/web/test/investment-property-claims.test.tsx": 5000,
+  "packages/web/test/investment-property-state.test.tsx": 5000,
+  "packages/web/test/investment-property-races.test.tsx": 7000,
+  "packages/web/test/investment-property-loading.test.tsx": 4000
 }

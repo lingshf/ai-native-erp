@@ -1,0 +1,73 @@
+/* FAMA-54 (D1183): the investment-property page. Shared looks live in components.css; this lays out
+ * the inputs and fair value cells and the year-by-year table (which scrolls in its own .grid-wrap.scroll-hint)
+ * and keeps every figure on one line. */
+.ip,
+.ip-inputs,
+.ip-results,
+.ip-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.ip h3,
+.ip h4,
+.ip-note {
+  margin: 0;
+}
+.ip-note {
+  color: var(--color-text-muted);
+}
+.ip-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.ip-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.ip-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.ip-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* An amount up to 999,999,999.99 stays on one line (rule 28). */
+.ip-table th,
+.ip-table td {
+  white-space: nowrap;
+}
+.ip .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.ip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A fall in fair value, a negative difference and their notes (D1183). */
+.ip .ip-emphasis {
+  color: var(--color-primary);
+}
+.ip .ip-emphasis,
+.ip-stale {
+  font-weight: 600;
+}
+.ip-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.ip-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
