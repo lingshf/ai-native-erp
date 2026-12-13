@@ -8,6 +8,7 @@ import {
 import {
   CASH_FORECAST_MAX_MINOR,
   type CashForecastItem,
+  type CashForecastSources,
   cashForecast,
 } from "@erp/core/contracts/cash-forecast-calc";
 import { describe, expect, it } from "vitest";
@@ -120,6 +121,61 @@ describe("cashForecast over the task book's ledger", () => {
         const flows = [...result.weeks, result.unscheduled, result.excluded, result.beyond];
         expect(flows.reduce((sum, row) => sum + row.inflow - row.outflow, 0)).toBe(-44 * K);
       }
+  });
+});
+
+// D1190: each slot alone at ±MAX passes and at ±(MAX + 1) rejects. Flows take their reachable
+// (non-negative) sign, opening and balance both signs; a companion flow keeps the other slots in
+// range, so only the named slot crosses. Week net needs no row: with both flows in [0, MAX] it
+// stays within ±MAX.
+const MAX = Number(CASH_FORECAST_MAX_MINOR);
+const at = (side: "AR" | "AP", dueDate: string | null, amount: number, kind = "invoice") =>
+  ({ side, kind, dueDate, amount }) as CashForecastItem;
+const only = (...items: CashForecastItem[]): CashForecastSources => ({ cash: [], items });
+type Figures = ReturnType<typeof figures>;
+type SlotCase = [string, (v: number) => CashForecastSources, (f: Figures) => number];
+const slotCases: SlotCase[] = [
+  ["opening +", (v) => ({ cash: [v], items: [at("AP", due(0), 1)] }), (f) => f.opening],
+  ["opening −", (v) => ({ cash: [-v], items: [at("AR", due(0), 1)] }), (f) => f.opening],
+  ["week inflow", (v) => only(at("AR", due(0), v), at("AP", due(1), 1)), (f) => f.weeks[0]!.inflow],
+  [
+    "week outflow",
+    (v) => only(at("AP", due(0), v), at("AR", due(1), 1)),
+    (f) => f.weeks[0]!.outflow,
+  ],
+  [
+    "balance +",
+    (v) => ({ cash: [v - 1], items: [at("AR", due(7), 1)] }),
+    (f) => f.weeks[1]!.balance,
+  ],
+  [
+    "balance −",
+    (v) => ({ cash: [1 - v], items: [at("AP", due(7), 1)] }),
+    (f) => f.weeks[1]!.balance,
+  ],
+  ["unscheduled inflow", (v) => only(at("AR", null, v, "credit")), (f) => f.unscheduled.inflow],
+  ["unscheduled outflow", (v) => only(at("AP", null, v, "advance")), (f) => f.unscheduled.outflow],
+  ["excluded inflow", (v) => only(at("AR", due(-1), v)), (f) => f.excluded.inflow],
+  ["excluded outflow", (v) => only(at("AP", due(-1), v)), (f) => f.excluded.outflow],
+  ["beyond inflow", (v) => only(at("AR", due(28), v)), (f) => f.beyond.inflow],
+  ["beyond outflow", (v) => only(at("AP", due(28), v)), (f) => f.beyond.outflow],
+];
+
+describe("cash forecast amount boundary by slot (D1190)", () => {
+  const exclude = { ...base, overdue: "exclude" } as const;
+  it.each(slotCases)("%s: ±MAX passes, one more rejects", (_name, sources, slot) => {
+    const pass = cashForecast(sources(MAX), exclude);
+    if (pass.status !== "result") throw new Error("MAX must pass");
+    expect(Math.abs(slot(pass.figures))).toBe(MAX);
+    expect(cashForecast(sources(MAX + 1), exclude)).toEqual({ status: "amount_range" });
+  });
+
+  it("week net reaches ±MAX from its flows alone", () => {
+    for (const [side, sign] of [
+      ["AR", 1],
+      ["AP", -1],
+    ] as const)
+      expect(figures({}, only(at(side, due(0), MAX))).weeks[0]!.net).toBe(sign * MAX);
   });
 });
 
