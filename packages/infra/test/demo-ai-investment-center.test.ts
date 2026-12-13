@@ -78,7 +78,9 @@ describe("demoInvestmentCenter forward conflict (AUDIT-08)", () => {
     const { zh, en } = answer(investmentCenterBreaksEven);
     expect(zh.text).toContain("剩余收益为 0，接受它不改变剩余收益");
     expect(zh.text).toContain("不是目标不一致");
-    expect(en.text).toContain("so it is not goal incongruence");
+    expect(en.text).toContain(
+      "The two measures disagree: the project earns exactly the company's required 15.00%, so its residual income is 0 and accepting it leaves residual income unchanged; a manager judged by ROI would turn it down at no cost in residual income, so it is not goal incongruence.",
+    );
     expect(zh.text).not.toContain(incongruence.zh);
     expect(en.text).not.toContain(incongruence.en);
   });
