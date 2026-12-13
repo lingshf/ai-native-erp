@@ -1210,3 +1210,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1178 | 表 | S65 迁移线范围：FG26-A → B → C 串行占一条开发线，迁移 037 只在 A | [design/tasks/FG26-bank-statement-reconciliation.md:347](tasks/FG26-bank-statement-reconciliation.md) |
 | D1179 | 表 | D1176 的细化：单文件耗时只在**有效样本**上判定 | [design/tasks/AUDIT-13-d990-claim-preserving-search.md:114](tasks/AUDIT-13-d990-claim-preserving-search.md) |
 | D1180 | 表 | S63 回顾的改进写成规则 35–37，自 S65 起对所有开发任务书生效（S64 已派发的任务书不追溯），写入 DoD… | [design/tasks/S63.md:143](tasks/S63.md) |
+| D1181 | 表 | S65 范围、顺序与人员：<br>① 线甲 FG-26 三片 FG26-A → B → C 串行（D1177、D1178… | [design/tasks/S65.md:157](tasks/S65.md) |
+| D1182 | 表 | AI-32 规格：`demo-ai-investment-center.ts:51` 英文 `breaksEven` 句… | [design/tasks/S65.md:158](tasks/S65.md) |
