@@ -6,7 +6,9 @@
 
 ## [Unreleased]
 
-（暂无。v0.42.0 候选的产品基线 `f54b4b2c38309df36003a7e5c607b293210ee56b`（#940）之后合并的条目写在这里，不进入 v0.42.0，除非发布说明逐项写明。）
+- **FA-27 投资性房地产计算器（FAMA-54，D1183，[#952](https://github.com/lingshf/ai-native-erp/pull/952)）**：新页面 `#/investment-property` 与 ✦ `investmentProperty`；教学样例目录 48 → 49 行，AI 解读范围 70 → 71。**不进入 v0.42.0**（D1187），随下一版发布；这里只记合并事实，用户文档与 Demo 在其发布候选里补。
+
+（v0.42.0 的 app 树取 `365fa19035daae7f0424c12995aa5be2468e7d00`（D1187），其后合并的产品条目写在这里，不进入 v0.42.0，除非发布说明逐项写明。）
 
 ## [0.42.0] - 待定（发布日期在日期 PR 填写）
 
@@ -16,9 +18,11 @@
 >
 > **范围**：自 v0.41.0 的窗口应用树 `2c00d53d2d3d528a68aac2d7ed21fa996d796c4f` 起（D1022 ③：S64 产品提交在窗口之后，预期 v0.41.0 的 tag 取窗口 SHA，情形乙；以 v0.41.0 日期 PR 的实际选择为准），到候选产品基线 `f54b4b2c38309df36003a7e5c607b293210ee56b`（FAMA-52 #940，main 的 first-parent 祖先）。`git log --first-parent --oneline 2c00d53d2d3d528a68aac2d7ed21fa996d796c4f..f54b4b2c38309df36003a7e5c607b293210ee56b` 为 10 个提交：产品 3 个（#937、#938、#940），设计、任务书、v0.41.0 候选与 Demo 脚本文档 7 个（#935、#936、#939、#941–#944）。产品基线之后、候选 PR 的基点 main `f5a4931e8fd6bcc01ab30953b7b9d10201dbdc78` 之前，另有两个只改文档的提交（S63 评审 #945、v0.41.0 证据 #946），不在上述范围内，也无产品代码。
 >
+> **应用树（D1187）**：v0.42.0 的 app 树是 `365fa19035daae7f0424c12995aa5be2468e7d00`（S64 三个产品项加 AI-32 [#950](https://github.com/lingshf/ai-native-erp/pull/950)），工具树是含最终 Demo 脚本的 main。FAMA-54（#952）在其后合并，不进入本版；候选产品基线 `f54b4b2…` 是 S64 三个产品项的终点，其后到 app 树之间的产品改动只有 #950。
+>
 > **迁移与依赖**：**没有数据库迁移**（`git diff --name-only 2c00d53d2d3d528a68aac2d7ed21fa996d796c4f f5a4931e8fd6bcc01ab30953b7b9d10201dbdc78 -- packages/infra/migrations` 输出为空）。依赖声明与锁文件不变；`packages/core/package.json` 只新增 6 个 `exports` 子路径（见下）。
 >
-> **版本差异（D483）**：`git diff --shortstat 2c00d53d2d3d528a68aac2d7ed21fa996d796c4f f5a4931e8fd6bcc01ab30953b7b9d10201dbdc78 -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`：119 files changed, 8274 insertions(+), 62 deletions(-)。
+> **版本差异（D483）**：`git diff --shortstat 2c00d53d2d3d528a68aac2d7ed21fa996d796c4f 365fa19035daae7f0424c12995aa5be2468e7d00 -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`：121 files changed, 8278 insertions(+), 64 deletions(-)。
 
 ### Added（用户可见）
 
@@ -29,6 +33,8 @@
 ### Changed（✦ 回答与页面措辞）
 
 - **FA-11 方向措辞（FA11-SIGN，D1172，[#937](https://github.com/lingshf/ai-native-erp/pull/937)）**：FA-11 所得税费用与递延所得税页的 ✦ 演示回答（中英、教学开关）与发给 Copilot 的说明，不再比较带符号的“本期变动”，改说递延所得税资产合计、负债合计各自增加、减少或合计不变，并带不含符号的金额；费用大于或小于应交时都说两边各自的方向，递延所得税为零时说“都增加 / 都减少 X 元，相互抵消”或“期初、期末合计分别相等”。页面、计算与体积不变；中文与英文回答的长度仍在 D990 上限内。
+
+- **AI-32 `investmentCenter` 英文回答缩短（D1182，[#950](https://github.com/lingshf/ai-native-erp/pull/950)）**：投资中心业绩评价的 ✦ 演示回答，英文“保本”一句由 325 缩到 270 字符，论断不变，中文与外发指令不改；给 D990 上限留出余量。
 
 ### 流程（无用户可见变化）
 

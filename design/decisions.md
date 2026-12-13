@@ -1216,3 +1216,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1184 | 表 | FG26-A bundle 豁免：Rollup 导入重排造成的 ±1 B 噪声（原始字节不变、gzip +1 B），覆盖… | [design/tasks/FG26-bank-statement-reconciliation.md:348](tasks/FG26-bank-statement-reconciliation.md) |
 | D1185 | 表 | FG27-A 设计：只读现金预测 `/cash-forecast`（导航“贸易”组未结项报表之后） | [design/tasks/FG27-cash-forecast.md:174](tasks/FG27-cash-forecast.md) |
 | D1186 | 表 | 共用 HTTP 错误码 422 `UNPROCESSABLE`（由 FG27-A 引入）：`messageKey` = … | [design/tasks/FG27-cash-forecast.md:175](tasks/FG27-cash-forecast.md) |
+| D1187 | 表 | v0.42.0 的 app 树取 `365fa19035daae7f0424c12995aa5be2468e7d00`（… | [design/tasks/S65.md:196](tasks/S65.md) |
