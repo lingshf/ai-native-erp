@@ -117,5 +117,7 @@ describe("FAMA-55 claim notes per contrast (rule 31)", () => {
     await expectShortfall("noRoom", "0.00");
     expect(assetRow(1)).toEqual(["100.00", "120.00", "0.00", "100.00", zh["agi.noRoom"]]);
     expect(shown()).not.toContain("减到下限");
+    expect(shown()).not.toMatch(/不低于其?下限/u);
+    expect(shown()).toContain("账面价值已不高于下限的资产不抵减、保持原值");
   });
 });

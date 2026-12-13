@@ -4,7 +4,7 @@
 export const assetGroupImpairmentEn = {
   "agi.title": "Asset group impairment",
   "agi.description":
-    "One asset group with its allocated goodwill, tested for impairment at one balance sheet date: goodwill is written down first, then the other assets by carrying amount, none below its floor; check every figure by hand.",
+    "One asset group with its allocated goodwill, tested for impairment at one balance sheet date: goodwill is written down first, then the other assets by carrying amount, each write-down capped at its carrying amount above its floor; check every figure by hand.",
   "agi.noJournal":
     "Calculated in your browser only: nothing is read from the company's books and no journal is created.",
   "agi.privacy":

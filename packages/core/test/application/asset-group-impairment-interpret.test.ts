@@ -15,7 +15,10 @@ import {
   fa28AssetGroupImpairment as fa28,
 } from "@erp/core/textbook";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { assetGroupImpairmentScope } from "../../src/application/ai-interpret-scopes/asset-group-impairment.ts";
+import {
+  assetGroupImpairmentInstructions,
+  assetGroupImpairmentScope,
+} from "../../src/application/ai-interpret-scopes/asset-group-impairment.ts";
 import { type MarkedClaim as Claim, markers } from "../support/asset-group-claim-markers.ts";
 import { figuresOf } from "../support/asset-group-impairment.ts";
 
@@ -110,6 +113,20 @@ describe("FA-28 claim words (三端措辞)", () => {
     expect(zh).toContain("实际确认的减值为 0.00");
     expect(zh).toContain("下限不低于账面价值时为 0");
     expect(zh).not.toMatch(/减值损失 50\.00|减到了?下限/u);
+  });
+
+  it("case 17 keeps 100.00 under its 120.00 floor, so no text says every asset ends at its floor", () => {
+    const notes = [
+      assetGroupImpairmentPrinciple("zh"),
+      assetGroupImpairmentPrinciple("en"),
+      assetGroupImpairmentInstructions,
+    ];
+    for (const note of notes) expect(note).not.toMatch(/不低于其?下限|none below its floor/u);
+    expect(notes[0]).toContain(
+      "抵减额不超过其账面价值高出下限的部分，账面价值已不高于下限的资产不抵减、保持原值",
+    );
+    expect(notes[1]).toContain("each by at most max(0, carrying amount − floor)");
+    expect(notes[2]).toContain("at most max(0, carrying amount − floor)");
   });
 
   it("the fixed note cites China's ASBE 8 for 'may not be reversed', never IAS 36", () => {

@@ -69,7 +69,7 @@ const zh: Language = {
   unallocated: (f) =>
     `各项资产都已没有进一步可分摊的空间，仍有 ${f.unallocated} 无法分摊，不确认；实际确认的减值为 ${f.recognised}，减值后资产组账面价值仍高于可收回金额。`,
   principle:
-    "按中国《企业会计准则第8号——资产减值》，可收回金额为公允价值减处置费用后的净额与未来现金流量的现值两者中的较高者；资产组的减值先抵减商誉，再按其他各项资产账面价值的比重抵减，抵减后各项资产不低于其下限；资产减值损失一经确认，在以后会计期间不得转回。",
+    "按中国《企业会计准则第8号——资产减值》，可收回金额为公允价值减处置费用后的净额与未来现金流量的现值两者中的较高者；资产组的减值先抵减商誉，再按其他各项资产账面价值的比重抵减，每项资产的抵减额不超过其账面价值高出下限的部分，账面价值已不高于下限的资产不抵减、保持原值；资产减值损失一经确认，在以后会计期间不得转回。",
 };
 
 const en: Language = {
@@ -104,7 +104,7 @@ const en: Language = {
   unallocated: (f) =>
     `No asset has room left, so ${f.unallocated} still cannot be allocated and is not recognised; the impairment actually recognised is ${f.recognised}, and the group stays above recoverable amount.`,
   principle:
-    "Under China's ASBE 8, recoverable amount is the higher of fair value less costs of disposal and value in use; a group's impairment first reduces goodwill, then the other assets by carrying amount, none below its floor; a recognised impairment loss may not be reversed.",
+    "Under China's ASBE 8, recoverable amount is the higher of fair value less costs of disposal and value in use; a group's impairment first reduces goodwill, then the other assets by carrying amount, each by at most max(0, carrying amount − floor); a recognised impairment loss may not be reversed.",
 };
 
 const words = { zh, en } as const;
