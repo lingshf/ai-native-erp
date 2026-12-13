@@ -163,6 +163,7 @@ class Loc {
     if (process.env.ERP_FAKE_NODIFF && /job-costing-difference/u.test(this.desc)) return null;
     if (process.env.ERP_FAKE_POINTSOFF && this.page.forecastChanged && /hl-points-table/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
     if (process.env.ERP_FAKE_FORECASTOFF && this.page.forecastChanged && /hl-forecast/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
+    if (process.env.ERP_FAKE_CLIPCELL && /nth\(25\)>css\(th,td\)>nth\(4\)$/u.test(this.desc)) return { x: 1439, y: 120, width: 200, height: 30 };
     if (process.env.ERP_FAKE_NOTESOFF && /gg-note/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
     if (process.env.ERP_FAKE_LINESOFF && this.page.answered && /凭证行|Journal lines/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
     if (process.env.ERP_FAKE_FIRSTGLOFF && this.page.answered && /(与总账核对：在产品|General ledger check: work in process)/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
@@ -249,9 +250,9 @@ class Loc {
     if (/sm-mix-table/u.test(d) && this.page.smNegative) return `组合单位边际贡献 W −10.00 Mix unit contribution W −10.00${process.env.ERP_FAKE_NEWTARGET ? " 保本销售额 0.00" : ""}`;
     if (/sm-products-table/u.test(d) && this.page.smNegative) return "产品 C 单位边际贡献 −36.00 Product C unit contribution −36.00";
     const headCell = /gg-schedule[^>]*>css\(thead th\)>nth\((\d)\)$/u.exec(d);
-    if (headCell) return ["年度 Year", "总额法折旧 Gross-method depreciation", "递延收益摊销 Deferred income released", "总额法净影响 Gross-method net effect", "净额法折旧 Net-method depreciation", "差额 Difference"][Number(headCell[1])].split(" ")[this.page.combo?.lang === "en" ? 1 : 0] ?? "";
+    if (headCell) return (this.page.prefs?.language === "en" ? ["Year", "Gross-method depreciation", "Deferred income released", "Gross-method net effect", "Net-method depreciation", "Difference"] : ["年度", "总额法折旧", "递延收益摊销", "总额法净影响", "净额法折旧", "差额"])[Number(headCell[1])];
     const yearCell = /nth\(25\)>css\(th,td\)>nth\((\d)\)$/u.exec(d);
-    if (yearCell) return [this.page.combo?.lang === "en" ? "Year 26" : "第 26 年", "19,999,999.99", "20,000,000.00", "−0.01", process.env.ERP_FAKE_NETDEP ? "5.00" : "0.00", "0.00"][Number(yearCell[1])];
+    if (yearCell) return [this.page.prefs?.language === "en" ? "Year 26" : "第 26 年", "19,999,999.99", "20,000,000.00", "−0.01", process.env.ERP_FAKE_NETDEP ? "5.00" : "0.00", "0.00"][Number(yearCell[1])];
     if (/p\.sm-note/u.test(d)) return process.env.ERP_FAKE_NOLOSSNOTE ? "" : "组合单位边际贡献为 −10.00，小于 0：卖得越多亏得越多。 the more is sold the bigger the loss";
     if (/gg-schedule[^>]*>css\(tbody tr\)>nth\(25\)$/u.test(d)) return "第 26 年 Year 26 19,999,999.99 20,000,000.00 −0.01 0.00 0.00";
     if (/css\(\.hl-tie\)$/u.test(d)) return "第 1、4 期业务量并列最高。高点与低点须各为唯一一期，不出结果。 Periods 1, 4 share the highest activity. The high and the low point must each be a single period, so there is no result.";

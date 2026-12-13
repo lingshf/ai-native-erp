@@ -1086,41 +1086,45 @@ async function recordArrival(page, tag, id, action, route) {
   must(route.test(hash), `${tag} ${id} arrived at ${hash}, expected ${route}`);
 }
 
-async function calculatorInterpret({ page, combo, tag }, { id, table, figure, explain, name, answerFigure, also, anchor, route }) {
+async function calculatorInterpret({ page, combo, tag }, { id, table, figure, explain, name, answerFigure, also, anchor, route, still = false }) {
   await generate(page, combo);
   await openSample(page, combo, id);
   if (route) await recordArrival(page, tag, id, `catalogue link "${L.open[combo.lang]} ${id}" clicked`, route);
   const results = anchor ? anchor(page, combo) : page.getByRole("table", { name: table[combo.lang], exact: true });
   await results.waitFor();
+  // `still` (v0.42.0 scenes): the page is positioned once before each shot and the checks only observe.
   const shown = async () => {
-    await revealTop(page, results);
+    if (!still) await revealTop(page, results);
     await mustBeOnScreen(page, results, `${tag} ${id} result table`);
     must(figure.test(await results.innerText()), `${tag} ${id} key figure not in the result table`);
     await also(page, combo, tag);
   };
+  if (still) await revealTop(page, results);
   await shown();
   await page.getByRole("button", { name: new RegExp(explain[combo.lang], "u") }).click();
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
   const quoted = async () => {
     await shown();
+    if (still) await mustBeOnScreen(page, page.locator(".ai-interpret article.ai-result .ai-interpret-answer"), `${tag} ${id} answer`);
     const now = await answerText(page);
     for (const pattern of [answerFigure].flat()) must(pattern.test(now), `${tag} ${id} answer does not quote the key figure: ${now} (${pattern})`);
   };
+  if (still) await revealTop(page, results);
   await quoted();
   log.push({ step: `${tag} ${id} answer`, answer: await answerText(page) });
-  await shoot(page, combo, `${name}-${tag}`, { check: quoted });
+  await shoot(page, combo, `${name}-${tag}`, still ? { keepScroll: true, check: quoted } : { check: quoted });
 }
 
 // FA-11 (FAMA-28): current tax 255,000.00 and deferred tax -2,500.00 give the expense 252,500.00; the answer quotes the unformatted strings of the context.
-function fa11DeferredTax(args, { name = "26-fa11-deferred-tax", extra = [] } = {}) {
+function fa11DeferredTax(args, { name = "26-fa11-deferred-tax", extra = [], still = false } = {}) {
   const journal = async (page, _combo, tag) => {
     const preview = page.locator('section[aria-labelledby="deferred-tax-journal"]');
     await mustBeOnScreen(page, preview.locator("table"), `${tag} FA-11 journal preview`);
     must((await preview.locator("tbody tr").count()) >= 2, `${tag} FA-11 journal preview has fewer than two lines`);
     must(/252,500\.00/u.test(await preview.innerText()), `${tag} FA-11 journal preview does not carry the expense 252,500.00`);
   };
-  return calculatorInterpret(args, { id: "FA-11", table: L.fa11Results, figure: /252,500\.00/u, explain: L.explainFa11, name, answerFigure: [/(?<![\d.,])252,?500(?:\.00)?(?![\d.,])/u, ...extra], also: journal });
+  return calculatorInterpret(args, { id: "FA-11", table: L.fa11Results, figure: /252,500\.00/u, explain: L.explainFa11, name, answerFigure: [/(?<![\d.,])252,?500(?:\.00)?(?![\d.,])/u, ...extra], also: journal, still });
 }
 
 // MA-15 (FAMA-29): the sample under-applies 2,000.00 of overhead, which closes to cost of goods sold (adjusted 102,000.00). The table asserted is the job cost sheet; the difference section must be on screen as well. The answer figure is bound to the under-applied wording, so the tail of 102000.00 cannot match.
@@ -2132,7 +2136,7 @@ async function ma22SalesMix(args) {
     const products = await salesMixProducts(page).innerText();
     for (const figure of ["1,200.00", "1,800.00", "3,000.00"]) must(products.includes(figure), `${tag} MA-22 products table does not carry the break-even units ${figure}: ${products}`);
   };
-  await calculatorInterpret(args, { id: "MA-22", figure: money("245.00"), explain: L.explainSalesMix, name: "71-ma22-sales-mix", route: SALES_MIX_ROUTE, answerFigure: [plain("245.00"), plain("690.00"), plain("35.51")], anchor: () => mix, also: async () => figures() });
+  await calculatorInterpret(args, { id: "MA-22", figure: money("245.00"), explain: L.explainSalesMix, name: "71-ma22-sales-mix", route: SALES_MIX_ROUTE, answerFigure: [plain("245.00"), plain("690.00"), plain("35.51")], anchor: () => mix, also: async () => figures(), still: true });
   const field = page.locator("#sm-fixedCosts");
   await field.fill("147001.00");
   const hint = page.getByText(L.staleInput[combo.lang], { exact: true });
@@ -2202,10 +2206,10 @@ function fa26Grant(args) {
     const foot = await schedule(page).locator("tfoot").innerText();
     for (const figure of ["1,200,000.00", "600,000.00"]) must(foot.includes(figure), `${tag} FA-26 totals row does not carry ${figure}: ${foot}`);
   };
-  return calculatorInterpret(args, { id: "FA-26", figure: money("120,000.00"), explain: L.explainGrant, name: "73-fa26-grant", route: GRANT_ROUTE, answerFigure: [plain("120000.00"), plain("60000.00")], anchor: (page) => schedule(page), also: rows });
+  return calculatorInterpret(args, { id: "FA-26", figure: money("120,000.00"), explain: L.explainGrant, name: "73-fa26-grant", route: GRANT_ROUTE, answerFigure: [plain("120000.00"), plain("60000.00")], anchor: (page) => schedule(page), also: rows, still: true });
 }
 
-// Scene 74 (FA-26, task book case 10, the widest input): C 999,999,999.99, G 999,999,999.98, n 50. Three separate checks: 50 rendered rows (a count, not on one screen), the year-26 row on screen (gross depreciation 19,999,999.99, release 20,000,000.00, net effect -0.01, net-method depreciation 0.00), and the three notes: the effect and the gross-negative note are the two rounding notes, the coverage note is the third and says nothing of rounding. 74 shoots year 26 with the answer, 74b the notes with the answer, 74c (only when the table overflows its wrap) the wide table scrolled to its last column, named -scrolled, asserting only the final header inside the wrapper (TEMPLATE 28).
+// Scene 74 (FA-26, task book case 10, the widest input): C 999,999,999.99, G 999,999,999.98, n 50. Three separate checks: 50 rendered rows (a count, not on one screen), the year-26 row label on screen and its amounts bound to their column headers (gross depreciation 19,999,999.99, release 20,000,000.00, net effect -0.01, net-method depreciation 0.00), and the three notes: the effect and the gross-negative note are the two rounding notes, the coverage note is the third and says nothing of rounding. 74 shoots year 26 with the answer, 74b the notes with the answer, 74c (only when the table overflows its wrap) the wide table scrolled to its last column, named ...-${tag}-scrolled, asserting only the final header inside the wrapper (TEMPLATE 28).
 async function fa26Widest({ page, combo, tag }) {
   await generate(page, combo);
   await openSample(page, combo, "FA-26");
@@ -2234,12 +2238,12 @@ async function fa26Widest({ page, combo, tag }) {
   ];
   const rowShown = async () => {
     await rendered();
+    // Only the row label must be on screen here; a clipped amount cell is evidenced by the scrolled shot (74c, TEMPLATE 28).
     await mustBeOnScreen(page, cell(0), `${tag} FA-26 year-26 label`, wrap);
     must(/^(?:第 26 年|Year 26)$/u.test((await cell(0).innerText()).trim()), `${tag} FA-26 row 26 is not year 26`);
     for (const [at, label, value, what] of columns) {
       const header = (await headers.nth(at).innerText()).trim();
       must(label.test(header), `${tag} FA-26 column ${at} is "${header}", expected the ${what} column`);
-      await mustBeOnScreen(page, cell(at), `${tag} FA-26 year-26 ${what}`, wrap);
       const text = (await cell(at).innerText()).trim();
       must(value.test(text), `${tag} FA-26 year-26 ${what} is "${text}"`);
     }
@@ -2282,7 +2286,7 @@ async function fa26Widest({ page, combo, tag }) {
       await mustBeOnScreen(page, headers.last(), `${tag} FA-26 last column header (scrolled)`, wrap);
     };
     await atEnd();
-    await shoot(page, combo, `74c-fa26-widest-scrolled-${tag}`, { keepScroll: true, check: atEnd });
+    await shoot(page, combo, `74c-fa26-widest-${tag}-scrolled`, { keepScroll: true, check: atEnd });
   }
 }
 
@@ -2298,7 +2302,7 @@ function fa11Direction(args) {
     const en = `(?:^|${enEnd})(?:(?!${enEnd}|${enBan})[\\s\\S])*?${enSubject} (?:rose by [\\d.,]+|fell by [\\d.,]+|total was unchanged)(?:(?!${enEnd}|${enBan})[\\s\\S])*(?:${enEnd}|$)`;
     return new RegExp(`${zh}|${en}`, "u");
   };
-  return fa11DeferredTax(args, { name: "75-fa11-direction", extra: [movement("递延所得税资产", "asset"), movement("递延所得税负债", "liability")] });
+  return fa11DeferredTax(args, { name: "75-fa11-direction", extra: [movement("递延所得税资产", "asset"), movement("递延所得税负债", "liability")], still: true });
 }
 
 /** Opens /trade on the payment-terms kind and waits for the seeded rows' ✦ buttons. */

@@ -369,7 +369,7 @@ test("a wide FA-26 table that overflows its wrap gets the extra scene 74c shot (
     }
   };
   assert.equal(shotsOf({}).filter((shot) => shot.startsWith("74c-")).length, 0);
-  assert.equal(shotsOf({ ERP_FAKE_GGOVERFLOW: "1" }).filter((shot) => /^74c-fa26-widest-scrolled-/u.test(shot)).length, 2);
+  assert.equal(shotsOf({ ERP_FAKE_GGOVERFLOW: "1", ERP_FAKE_CLIPCELL: "1" }).filter((shot) => /^74c-fa26-widest-.+-scrolled\.png$/u.test(shot)).length, 2);
 });
 
 test("MA-7 waiting on the fx rates label (the old key override) is rejected", () => {
