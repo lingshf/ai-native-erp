@@ -6,17 +6,11 @@ import { decimalText } from "../management/page-text.ts";
 import { MasterDataFailure } from "../master-data-client.ts";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Language } from "../ui/labels.ts";
-import {
-  type StatementDetail,
-  bankKeys,
-  fetchStatement,
-  issueOfError,
-  postVoid,
-  refusalOf,
-} from "./bank-api.ts";
+import { type StatementDetail, bankKeys, fetchStatement, postVoid } from "./bank-api.ts";
 import type { BankText } from "./bank-labels.ts";
-import { LoadFailed, Refusals, StatementStatus, statementLink } from "./bank-shared.tsx";
-import { LinesTable } from "./lines-table.tsx";
+import { ActionError, LoadFailed, StatementStatus, statementLink } from "./bank-shared.tsx";
+import { MatchedLines } from "./line-matching.tsx";
+import { ReconciliationPanel } from "./reconciliation-panel.tsx";
 
 type Shown = { t: BankText; language: Language };
 type Where = { company: string; id: string; page: string };
@@ -44,11 +38,9 @@ function VoidAction({
     },
   });
   if (statement.status === "voided") return null;
-  const refused = issueOfError(voiding.error);
   return (
     <div className="bank-void">
-      {refused && <Refusals refusals={[refusalOf(refused)]} t={t} />}
-      {voiding.isError && !refused && <LoadFailed t={t} retry={() => voiding.mutate()} />}
+      <ActionError error={voiding.error} retry={() => voiding.mutate()} t={t} />
       {asking ? (
         <MessageBar tone="warning">
           <p>{t("bankStatement.voidQuestion")}</p>
@@ -145,13 +137,16 @@ function StatementView({
       )}
       <StatementFacts statement={statement} t={t} language={language} />
       <VoidAction company={company} statement={statement} t={t} />
-      <LinesTable
-        lines={statement.lines}
-        caption={t("bankStatement.lines")}
-        t={t}
-        language={language}
-      />
+      <MatchedLines company={company} statement={statement} t={t} language={language} />
       <LinePages company={company} statement={statement} t={t} />
+      {statement.status !== "voided" && (
+        <ReconciliationPanel
+          company={company}
+          statementId={statement.id}
+          t={t}
+          language={language}
+        />
+      )}
     </section>
   );
 }

@@ -1,7 +1,7 @@
 import { BANK_CSV_HEADER, type BankStatementStatus } from "@erp/core/contracts/bank-statement";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { BankText } from "./bank-labels.ts";
-import type { Refusal } from "./bank-api.ts";
+import { type Refusal, issueOfError, refusalOf } from "./bank-api.ts";
 
 // FG26-A §11: what the list, the import form and the detail all show the same way.
 
@@ -51,6 +51,25 @@ export function Refusals({ refusals, t }: { refusals: readonly Refusal[]; t: Ban
         <p key={index}>{refusalText(t, refusal)}</p>
       ))}
     </MessageBar>
+  );
+}
+
+/** A failed command: the service's refusal sentence, else `loadFailed` with [Retry]. */
+export function ActionError({
+  error,
+  retry,
+  t,
+}: {
+  error: unknown;
+  retry: () => void;
+  t: BankText;
+}) {
+  if (!error) return null;
+  const refused = issueOfError(error);
+  return refused ? (
+    <Refusals refusals={[refusalOf(refused)]} t={t} />
+  ) : (
+    <LoadFailed t={t} retry={retry} />
   );
 }
 

@@ -9,6 +9,14 @@ import {
   bankStatementPreviewSchema,
   bankStatementReceiptSchema,
 } from "@erp/core/contracts/bank-statement";
+import {
+  type BankMatchRequest,
+  bankAutoMatchResultSchema,
+  bankCandidatesSchema,
+  bankLineMatchSchema,
+  bankReconciliationSchema,
+  bankUnmatchResultSchema,
+} from "@erp/core/contracts/bank-matching";
 import type { ContractSchema } from "@erp/core/contracts/master-data";
 import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
 import { type BankKey, bankEn } from "./bank-labels-en.ts";
@@ -23,10 +31,18 @@ const post = <T>(path: string, schema: ContractSchema<T>, body: unknown) =>
 
 const statementSummarySchema = bankStatementPageSchema.shape.items.element;
 
+const candidatesOf = (company: string, id: string) => ["bank-candidates", company, id];
 export const bankKeys = {
   accounts: (company: string) => ["bank-accounts", company],
   statements: (company: string, bankAccount: string) => ["bank-statements", company, bankAccount],
   statement: (company: string, id: string) => ["bank-statement", company, id],
+  /** Every line's candidates of one statement; a line's own key adds its number. */
+  candidatesOf,
+  candidates: (company: string, id: string, lineNo: number) => [
+    ...candidatesOf(company, id),
+    lineNo,
+  ],
+  reconciliation: (company: string, id: string) => ["bank-reconciliation", company, id],
 };
 
 export const fetchAccounts = (company: string, signal: AbortSignal) =>
@@ -65,9 +81,40 @@ export const postConfirm = (
 export const postVoid = (company: string, id: string) =>
   post(`${statementPath(company, id)}/void`, statementSummarySchema, {});
 
+// FG26-B §5, §7: matching a statement's lines and its read-only reconciliation view.
+const matchesPath = (company: string) => `${base(company)}/bank-matches`;
+export const postAutoMatch = (company: string, id: string) =>
+  post(`${statementPath(company, id)}/auto-match`, bankAutoMatchResultSchema, {});
+export const fetchCandidates = (company: string, id: string, lineNo: number, signal: AbortSignal) =>
+  masterRequest(`${statementPath(company, id)}/lines/${lineNo}/candidates`, bankCandidatesSchema, {
+    signal,
+  });
+export const postMatch = (company: string, request: BankMatchRequest) =>
+  post(matchesPath(company), bankLineMatchSchema, request);
+export const postUnmatch = (company: string, matchId: string) =>
+  post(
+    `${matchesPath(company)}/${encodeURIComponent(matchId)}/unmatch`,
+    bankUnmatchResultSchema,
+    {},
+  );
+export const fetchReconciliation = (
+  company: string,
+  id: string,
+  cursor: string,
+  signal: AbortSignal,
+) =>
+  masterRequest(
+    `${statementPath(company, id)}/reconciliation${cursor ? `?${new URLSearchParams({ cursor })}` : ""}`,
+    bankReconciliationSchema,
+    { signal },
+  );
+
 export type Preview = Awaited<ReturnType<typeof postPreview>>;
 export type StatementSummary = Awaited<ReturnType<typeof fetchStatements>>["items"][number];
 export type StatementDetail = Awaited<ReturnType<typeof fetchStatement>>;
+export type DetailLine = StatementDetail["lines"][number];
+export type Candidate = Awaited<ReturnType<typeof fetchCandidates>>["items"][number];
+export type Reconciliation = Awaited<ReturnType<typeof fetchReconciliation>>;
 
 /** An issue with the sentence that names it: a known code, else "unknown" with the code. */
 export interface Refusal {

@@ -1,8 +1,9 @@
 // FG26-B §5: reference normalisation, day gaps and the two-round automatic match. Pure: the
 // service reads the unmatched lines and the candidate journal lines, this decides which pairs stand.
+import { BANK_MATCH_WINDOW_DAYS } from "../contracts/bank-matching.ts";
 
 /** The days either side of a line within which a journal line is a candidate. */
-export const MATCH_WINDOW_DAYS = 3;
+export const MATCH_WINDOW_DAYS = BANK_MATCH_WINDOW_DAYS;
 
 export interface MatchableLine {
   readonly lineNo: number;
@@ -100,13 +101,22 @@ interface Round {
 }
 
 /** One round: an edge stands only when it is the only edge at both of its ends. */
-function round(lines: readonly DatedLine[], candidates: readonly DatedCandidate[], keys: RoundKeys) {
+function round(
+  lines: readonly DatedLine[],
+  candidates: readonly DatedCandidate[],
+  keys: RoundKeys,
+) {
   const lineBuckets = buckets(lines, keys.line);
   const candidateBuckets = buckets(candidates, keys.candidate);
   const candidateDegree = new Map<string, number>();
   for (const candidate of candidates) {
-    const near = keys.candidate(candidate).map((key) => inWindow(lineBuckets.get(key), candidate.day));
-    candidateDegree.set(candidate.id, near.reduce((sum, found) => sum + found.length, 0));
+    const near = keys
+      .candidate(candidate)
+      .map((key) => inWindow(lineBuckets.get(key), candidate.day));
+    candidateDegree.set(
+      candidate.id,
+      near.reduce((sum, found) => sum + found.length, 0),
+    );
   }
   const lineDegree = new Map<number, number>();
   const pairs: { line: DatedLine; candidate: DatedCandidate }[] = [];

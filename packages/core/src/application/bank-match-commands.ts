@@ -52,7 +52,11 @@ const closedReason = (statement: StoredBankStatement) =>
       : null;
 
 /** §5 candidates for the automatic match: the statement's dates ± 3 days, not before reconciling began. */
-export function autoMatchCandidates(repo: BankStatementScope, company: string, scope: BankMatchScope) {
+export function autoMatchCandidates(
+  repo: BankStatementScope,
+  company: string,
+  scope: BankMatchScope,
+) {
   const earliest = shiftDays(scope.startDate, -MATCH_WINDOW_DAYS);
   return repo.bankMatchCandidates(company, scope.accountCode, {
     from: earliest > scope.reconcileFrom ? earliest : scope.reconcileFrom,
@@ -89,7 +93,10 @@ export async function autoMatchStatement(
   if (reason) return { status: "conflict", reason };
   const scope = await matchScope(ctx.repo, company, statement);
   const lines = await ctx.repo.unmatchedBankLines(company, id);
-  const { pairs, unmatched } = autoMatch(lines, await autoMatchCandidates(ctx.repo, company, scope));
+  const { pairs, unmatched } = autoMatch(
+    lines,
+    await autoMatchCandidates(ctx.repo, company, scope),
+  );
   await ctx.repo.insertBankMatches(
     company,
     pairs.map((pair) => matchRow(ctx, id, pair)),
@@ -174,18 +181,25 @@ export async function matchLine(
   if (matches.some((match) => match.lineNo === lineNo))
     return { status: "conflict", reason: "already_matched" };
   const adjustments = await ctx.repo.liveBankAdjustments(company, statementId, lineNo);
-  if (adjustments.length > 0) return { status: "conflict", reason: "reverse_required", adjustments };
+  if (adjustments.length > 0)
+    return { status: "conflict", reason: "reverse_required", adjustments };
   const scope = await matchScope(ctx.repo, company, statement);
   const found = await ctx.repo.bankJournalLine(company, scope.accountCode, entryId, journalLineNo);
   if (found === null) throw new DomainError("NOT_FOUND");
   const { candidate, line: voucher } = found;
   if (!candidate || voucher.date < scope.reconcileFrom || voucher.date > today(ctx))
     return { status: "conflict", reason: "not_candidate" };
-  if (voucher.amountMinor !== line.amountMinor) return { status: "invalid", reason: "amount_mismatch" };
+  if (voucher.amountMinor !== line.amountMinor)
+    return { status: "invalid", reason: "amount_mismatch" };
   const gap = dayGap(voucher.date, line.date);
   if (gap > MATCH_WINDOW_DAYS && request.confirmCrossPeriod !== true)
     return { status: "invalid", reason: "cross_period_unconfirmed" };
-  const row = matchRow(ctx, statementId, { lineNo, candidate: voucher, dayGap: gap, rule: "manual" });
+  const row = matchRow(ctx, statementId, {
+    lineNo,
+    candidate: voucher,
+    dayGap: gap,
+    rule: "manual",
+  });
   await ctx.repo.insertBankMatches(company, [row]);
   return { status: "matched", match: wireMatch({ ...row, entryId, journalLineNo }) };
 }

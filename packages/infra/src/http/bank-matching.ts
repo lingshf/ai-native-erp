@@ -44,7 +44,7 @@ function sentMatch(reply: FastifyReply, outcome: BankMatchOutcome) {
 }
 function sentUnmatch(outcome: BankUnmatchOutcome) {
   if (outcome.status === "conflict") throw refused(409, { reason: outcome.reason });
-  return { unmatched: true };
+  return { unmatched: true } as const;
 }
 function sentReconciliation(outcome: BankReconciliationOutcome) {
   if (outcome.status === "invalid") throw refused(422, { reason: outcome.reason });

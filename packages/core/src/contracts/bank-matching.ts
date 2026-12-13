@@ -4,6 +4,8 @@ import { z } from "zod";
 // reconciliation view (outstanding items and lines still to book).
 
 export const BANK_OUTSTANDING_PAGE_SIZE = 100;
+/** Automatic match pairs within this many days; a manual match beyond it needs `confirmCrossPeriod`. */
+export const BANK_MATCH_WINDOW_DAYS = 3;
 /** Manual-match candidates are listed nearest date first, at most this many. */
 export const BANK_CANDIDATES_LIMIT = 100;
 export const bankMatchRules = [
@@ -59,6 +61,7 @@ export const bankAutoMatchResultSchema = z.strictObject({
   ambiguous: z.array(z.number()),
   contended: z.array(z.number()),
 });
+export const bankUnmatchResultSchema = z.strictObject({ unmatched: z.literal(true) });
 const journalLine = z.strictObject({
   entryId: id,
   journalLineNo: z.number(),
@@ -109,7 +112,11 @@ export type BankUnmatchOutcome =
   | { readonly status: "unmatched" }
   | {
       readonly status: "conflict";
-      readonly reason: "statement_completed" | "statement_voided" | "reverse_required" | "not_valid";
+      readonly reason:
+        | "statement_completed"
+        | "statement_voided"
+        | "reverse_required"
+        | "not_valid";
     };
 export type BankAutoMatchOutcome =
   | { readonly status: "matched"; readonly result: BankAutoMatchResult }

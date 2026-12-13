@@ -7,7 +7,12 @@ import {
   type BankReconciliationOutcome,
   bankReconciliationQuerySchema,
 } from "@erp/core/contracts/bank-matching";
-import { autoMatchCandidates, matchScope, wireJournalLine, wireMatch } from "./bank-match-commands.ts";
+import {
+  autoMatchCandidates,
+  matchScope,
+  wireJournalLine,
+  wireMatch,
+} from "./bank-match-commands.ts";
 import type { OutstandingAfter, ReconciliationSums } from "./bank-match-repository.ts";
 import { autoMatch } from "./bank-matching.ts";
 import type { BankStatementScope, StoredBankStatement } from "./bank-statement-repository.ts";
@@ -74,7 +79,10 @@ export async function bankReconciliation(
   const after = cursorAfter(cursor);
   const statement = await requiredStatement(repo, company, id);
   const scope = await matchScope(repo, company, statement);
-  const figures = reconcileFigures(statement.closingMinor, await repo.reconciliationSums(company, scope));
+  const figures = reconcileFigures(
+    statement.closingMinor,
+    await repo.reconciliationSums(company, scope),
+  );
   if (figures === null) return { status: "invalid", reason: "amount_range" };
   const limit = BANK_OUTSTANDING_PAGE_SIZE;
   const rows = await repo.outstandingBankLines(company, scope, after, limit + 1);
