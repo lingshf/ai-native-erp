@@ -4,6 +4,7 @@ import { interpretScopes, type ScopeEntry } from "./registry.ts";
 import type { AiInterpretScope } from "./request-scope.ts";
 import type { SettlementPreviewReader } from "./trade-settlement.ts";
 import type { ActionPreviewReader } from "./trade-action.ts";
+import type { CashForecastReader } from "./cash-forecast.ts";
 import type {
   CvpContext,
   InsightContext,
@@ -77,12 +78,14 @@ import type {
   ChartAccountContext,
   DimensionConfigContext,
   TradeConfigContext,
+  CashForecastContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
 export type { AiInterpretScope } from "./request-scope.ts";
 /** AI-31 (D1167 ②): the demo adapter states the same claims the Copilot instruction carries. */
 export { type TradeConfigClaims, tradeConfigClaims } from "./trade-config-claims.ts";
+export { cashForecastContextOf } from "./cash-forecast.ts";
 /** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
 export interface InterpretClock {
   now(): string;
@@ -91,6 +94,8 @@ export interface InterpretClock {
 export interface InterpretReaders {
   readonly settlement?: SettlementPreviewReader;
   readonly action?: ActionPreviewReader;
+  /** FG27-A (D1185 ②). */
+  readonly cashForecast?: CashForecastReader;
 }
 export interface AiInterpretRequest {
   readonly company: string;
@@ -172,7 +177,8 @@ export type AiInterpretContext =
   | FxRateContext
   | ChartAccountContext
   | DimensionConfigContext
-  | TradeConfigContext;
+  | TradeConfigContext
+  | CashForecastContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

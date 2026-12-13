@@ -75,6 +75,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
     aiContext: new AiContextService(store, journalTools, {
       settlement: tradeDocs,
       action: tradeDocs,
+      cashForecast: tradeDocs,
     }),
     textbook: new TextbookGeneratorService(
       store,

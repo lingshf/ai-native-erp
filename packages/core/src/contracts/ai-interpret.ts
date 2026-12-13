@@ -286,6 +286,15 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     code: z.string().max(60),
     revision: z.number(),
   }),
+  // FG27-A (D1185): the page's committed forecast; ai-interpret-request.ts holds the rules.
+  z.strictObject({
+    kind: z.literal("cashForecast"),
+    weeks: z.number(),
+    arDelay: z.number(),
+    apDelay: z.number(),
+    overdue: z.enum(["firstWeek", "exclude"]),
+    snapshot: z.string().max(64),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

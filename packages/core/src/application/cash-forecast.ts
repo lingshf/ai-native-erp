@@ -7,7 +7,7 @@ import {
 import { type CashForecastItem, cashForecast } from "@erp/core/contracts/cash-forecast-calc";
 import { DomainError, checkedCode, type TradeReportItem } from "@erp/core/domain";
 import type { JournalTools } from "./journals.ts";
-import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
+import type { MasterDataRepository } from "./master-data.ts";
 import { tradeReportDates } from "./trade-reporting.ts";
 
 // FG27-A (D1185 ①③): the read-only cash forecast. Cash and open items are read at one cut-off,
@@ -16,13 +16,22 @@ import { tradeReportDates } from "./trade-reporting.ts";
 export type CashForecastReason = "field" | "stale_snapshot" | "amount_range";
 const statusOf = { field: 400, stale_snapshot: 409, amount_range: 422 } as const;
 
-/** A cash-forecast rejection; HTTP answers `statusCode` and passes `reason` and `params` on. */
-export class CashForecastError extends Error {
+const codeOf = {
+  field: "INVALID_INPUT",
+  stale_snapshot: "CONFLICT",
+  amount_range: "INVALID_INPUT",
+} as const;
+
+/**
+ * A cash-forecast rejection; HTTP answers `statusCode` and passes `reason` and `params` on. A
+ * DomainError, so it leaves the read transactions of the endpoint and of ✦ unchanged.
+ */
+export class CashForecastError extends DomainError {
   readonly statusCode: (typeof statusOf)[CashForecastReason];
   readonly reason: CashForecastReason;
   readonly params: Readonly<Record<string, string>>;
   constructor(reason: CashForecastReason, params: Record<string, string> = {}) {
-    super(`Cash forecast rejected: ${reason}`);
+    super(codeOf[reason]);
     this.statusCode = statusOf[reason];
     this.reason = reason;
     this.params = params;
@@ -140,25 +149,4 @@ export async function readCashForecast(
     assumptions,
     ...outcome.figures,
   };
-}
-
-/**
- * Reads the forecast in one read transaction. A rejection leaves the transaction as a value, since
- * the store would turn any non-domain error thrown inside it into a storage failure.
- */
-export async function cashForecastIn(
-  store: MasterDataStore,
-  tools: JournalTools,
-  query: CashForecastQuery,
-): Promise<CashForecastResultDto> {
-  const outcome = await store.read(async (repo) => {
-    try {
-      return { result: await readCashForecast(repo, tools, query) };
-    } catch (error) {
-      if (error instanceof CashForecastError) return { rejection: error };
-      throw error;
-    }
-  });
-  if ("rejection" in outcome) throw outcome.rejection;
-  return outcome.result;
 }

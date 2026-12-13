@@ -44,6 +44,11 @@ import { economicOrderQuantityInputSchema } from "./economic-order-quantity-sche
 import { borrowingCostsInputSchema } from "./borrowing-costs-schema.ts";
 import { highLowInputSchema } from "./high-low-schema.ts";
 import { salesMixInputSchema } from "./sales-mix-schema.ts";
+import {
+  CASH_FORECAST_MAX_DELAY,
+  CASH_FORECAST_MAX_WEEKS,
+  cashForecastOverdueValues,
+} from "./cash-forecast.ts";
 import { governmentGrantInputSchema } from "./government-grant-schema.ts";
 import { investmentPropertyInputSchema } from "./investment-property-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
@@ -171,6 +176,15 @@ const dimensionConfigScopeSchema = z
 // AI-29 (D1121) holds `dimensionConfig` to its configuration kind's own code rule, a parent
 // dimension exactly when the kind is `value`, and the row's positive revision.
 // AI-31 (D1167) holds `tradeConfig` to a trade kind, a company-style code and a positive revision.
+// FG27-A (D1185) holds `cashForecast` to the forecast's integer ranges and a SHA-256 snapshot.
+const cashForecastScopeSchema = z.strictObject({
+  kind: z.literal("cashForecast"),
+  weeks: z.number().int().min(1).max(CASH_FORECAST_MAX_WEEKS),
+  arDelay: z.number().int().min(0).max(CASH_FORECAST_MAX_DELAY),
+  apDelay: z.number().int().min(0).max(CASH_FORECAST_MAX_DELAY),
+  overdue: z.enum(cashForecastOverdueValues),
+  snapshot: z.string().regex(/^[0-9a-f]{64}$/u),
+});
 const strictScopes = [
   z.strictObject({ kind: z.literal("flexibleBudget"), inputs: flexibleBudgetInputSchema }),
   z.strictObject({ kind: z.literal("capitalBudget"), inputs: capitalBudgetInputSchema }),
@@ -266,6 +280,7 @@ const strictScopes = [
     code: companyCodeSchema,
     revision: snapshotNumber.min(1),
   }),
+  cashForecastScopeSchema,
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

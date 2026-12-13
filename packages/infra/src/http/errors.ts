@@ -87,6 +87,8 @@ export function sendHttpError(
       ].includes(error.code)
     )
       status = 503;
+  } else if (error instanceof CashForecastError) {
+    status = error.statusCode;
   } else if (error instanceof DomainError) {
     status =
       error.code === "INVALID_INPUT"

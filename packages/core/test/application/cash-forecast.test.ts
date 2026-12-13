@@ -1,7 +1,7 @@
 // FG27-A (D1185 ①): the forecast service reads every open-item page at the cut-off, rereads once
 // when the book moves mid-read, and rejects with 409 stale_snapshot when it moves twice.
 import { CashForecastError } from "@erp/core/application";
-import { cashForecastIn } from "../../src/application/cash-forecast.ts";
+import { readCashForecast } from "../../src/application/cash-forecast.ts";
 import { describe, expect, it } from "vitest";
 
 const query = {
@@ -41,14 +41,13 @@ function stubRepo(stamps: readonly number[], pages = 1) {
       return { items: [item(page)], nextCursor: page % pages === 0 ? null : `c${page}` };
     },
   };
-  const store = { read: (work: (r: unknown) => unknown) => work(repo) };
-  return { store: store as never, calls };
+  return { repo: repo as never, calls };
 }
 
 describe("cash forecast service reads", () => {
   it("follows every cursor at the cut-off", async () => {
-    const { store, calls } = stubRepo([0], 3);
-    const result = await cashForecastIn(store, tools as never, query);
+    const { repo, calls } = stubRepo([0], 3);
+    const result = await readCashForecast(repo, tools as never, query);
     expect(calls.reports).toHaveLength(3);
     expect(calls.reports[0]).toEqual(["AI", {}, "2026-02-28", "2026-02-28", { limit: 5_000 }]);
     expect(result.weeks[0]).toMatchObject({ inflow: 300, balance: 350 });
@@ -57,10 +56,10 @@ describe("cash forecast service reads", () => {
 
   it("rereads once when the book moves and rejects when it keeps moving", async () => {
     const moved = stubRepo([0, 1, 1]);
-    expect((await cashForecastIn(moved.store, tools as never, query)).opening).toBe(50);
+    expect((await readCashForecast(moved.repo, tools as never, query)).opening).toBe(50);
     expect(moved.calls.reports).toHaveLength(2);
     const moving = stubRepo([0, 1, 2, 3]);
-    const rejection = await cashForecastIn(moving.store, tools as never, query).catch((e) => e);
+    const rejection = await readCashForecast(moving.repo, tools as never, query).catch((e) => e);
     expect(rejection).toBeInstanceOf(CashForecastError);
     expect(rejection).toMatchObject({ statusCode: 409, reason: "stale_snapshot" });
     expect(moving.calls.reports).toHaveLength(2);
