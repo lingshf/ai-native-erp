@@ -1,10 +1,9 @@
 // FG26-B (D1177) AC6 over the HTTP API: §5 automatic match, candidates, manual match and unmatch,
 // the per-line match status of the detail, and §7's read-only reconciliation view.
-import Database from "better-sqlite3";
 import { BankStatementService } from "@erp/core/application";
-import type { BankStatementDetail } from "@erp/core/contracts/bank-statement";
-import type { BankCandidates, BankReconciliation } from "@erp/core/contracts/bank-matching";
+import type { BankReconciliation } from "@erp/core/contracts/bank-matching";
 import { describe, expect, it } from "vitest";
+import { ledgerAccess, matchApi, statementsUrl, statusesOf } from "../support/bank-match-api.ts";
 import { bankVouchers, marchVouchers, matchToday, matchTools } from "../support/bank-match-seed.ts";
 import {
   idCounter,
@@ -16,8 +15,6 @@ import { type Call, expectFxError, overApi, overServices } from "../support/fx-w
 import { useInventoryLedger } from "../support/inventory-ledger.ts";
 
 const env = useInventoryLedger("erp-fg26b-http", seedBankTemplate);
-const companyUrl = "/api/v1/companies/DEFAULT";
-const statementsUrl = `${companyUrl}/bank-statements`;
 
 /** The seeded March and April statements and a voucher poster sharing one id counter. */
 async function seeded() {
@@ -31,53 +28,7 @@ async function seeded() {
   return { march, april, overBank, vouchers: bankVouchers(env.store, nextId) };
 }
 
-function matchApi(call: Call) {
-  const ok = async <T>(reply: Promise<{ status: number; body: unknown }>, status = 200) => {
-    const done = await reply;
-    expect(done.status, JSON.stringify(done.body)).toBe(status);
-    return done.body as T;
-  };
-  const autoMatch = (id: string) => call("POST", `${statementsUrl}/${id}/auto-match`, {});
-  const candidates = async (id: string, lineNo: number) => {
-    const url = `${statementsUrl}/${id}/lines/${lineNo}/candidates`;
-    return (await ok<BankCandidates>(call("GET", url))).items;
-  };
-  const match = (statementId: string, lineNo: number, entryId: string, confirm?: boolean) =>
-    call("POST", `${companyUrl}/bank-matches`, {
-      statementId,
-      lineNo,
-      entryId,
-      journalLineNo: 1,
-      ...(confirm === undefined ? {} : { confirmCrossPeriod: confirm }),
-    });
-  const unmatch = (matchId: string) =>
-    call("POST", `${companyUrl}/bank-matches/${matchId}/unmatch`, {});
-  const lines = async (id: string) =>
-    (await ok<BankStatementDetail>(call("GET", `${statementsUrl}/${id}`))).lines;
-  const reconciliation = (id: string, cursor?: string) => {
-    const query = cursor === undefined ? "" : `?cursor=${cursor}`;
-    return ok<BankReconciliation>(call("GET", `${statementsUrl}/${id}/reconciliation${query}`));
-  };
-  return { ok, autoMatch, candidates, match, unmatch, lines, reconciliation };
-}
-/** Each line's status and, when it has one, the rule, voucher and day gap of its match. */
-const statusesOf = (lines: BankStatementDetail["lines"]) =>
-  lines.map(({ lineNo, status, match }) => ({
-    lineNo,
-    status,
-    ...(match ? { rule: match.rule, entryId: match.entryId, dayGap: match.dayGap } : {}),
-  }));
-
-function readLedger<T>(read: (db: Database.Database) => T): T {
-  const db = new Database(env.ledger.filename, { readonly: true });
-  try {
-    return read(db);
-  } finally {
-    db.close();
-  }
-}
-const journalCount = () =>
-  readLedger((db) => db.prepare("SELECT count(*) AS n FROM journal_entries").get());
+const ledger = ledgerAccess(() => env.ledger.filename);
 
 describe("FG26-B automatic match and candidates (AC6)", () => {
   it("pairs by reference, reports the ambiguous line, and lists candidates nearest first", async () => {
@@ -121,7 +72,7 @@ describe("FG26-B manual match and unmatch (AC6)", () => {
   it("refuses unequal, non-candidate and unconfirmed matches, and records a confirmed cross-period one", async () => {
     const { march, overBank, vouchers } = await seeded();
     const v = await marchVouchers(vouchers);
-    const journals = journalCount();
+    const journals = ledger.journalCount();
     await overBank(async (call) => {
       const api = matchApi(call);
       await api.ok(api.autoMatch(march));
@@ -138,14 +89,14 @@ describe("FG26-B manual match and unmatch (AC6)", () => {
       expectFxError(await api.unmatch(threeDays.id), 409, { reason: "not_valid" });
       const fourDays = await api.ok<{ id: string }>(api.match(march, 2, v.fourDays, true), 201);
       expect(fourDays).toMatchObject({ entryId: v.fourDays, dayGap: 4 });
-      const stored = readLedger((db) =>
+      const stored = ledger.read((db) =>
         db
           .prepare("SELECT day_gap,cross_period_confirmed,actor FROM bank_matches WHERE id=?")
           .get(fourDays.id),
       );
       expect(stored).toEqual({ day_gap: 4, cross_period_confirmed: 1, actor: "LOCAL" });
     });
-    expect(journalCount()).toEqual(journals);
+    expect(ledger.journalCount()).toEqual(journals);
   });
 
   it("invalidates a match whose voucher is reversed and lets the line match its replacement", async () => {
@@ -180,19 +131,54 @@ describe("FG26-B manual match and unmatch (AC6)", () => {
       await api.ok(call("POST", `${statementsUrl}/${april}/void`, {}));
       expectFxError(await api.autoMatch(april), 409, { reason: "statement_voided" });
       expectFxError(await api.match(april, 1, deposit), 409, { reason: "statement_voided" });
-      const db = new Database(env.ledger.filename);
-      try {
-        db.prepare(
-          `INSERT INTO bank_statement_events(company_id,statement_id,seq,kind,b_end_minor,
-             t_out_minor,t_ahead_minor,recorded_at) VALUES('DEFAULT',?,1,'completed',0,0,0,?)`,
-        ).run(march, `${matchToday}T09:00:00.000Z`);
-      } finally {
-        db.close();
-      }
+      ledger.complete(march);
       expectFxError(await api.autoMatch(march), 409, { reason: "statement_completed" });
       expectFxError(await api.unmatch(matched?.match?.id ?? ""), 409, {
         reason: "statement_completed",
       });
+    });
+  });
+
+  it("accepts the §7 April 8- and 19-day matches once ticked, and refuses a cent short", async () => {
+    const { april, overBank, vouchers } = await seeded();
+    const centShort = await vouchers.voucher("2026-04-15", 79_999, "short");
+    const eightDays = await vouchers.voucher("2026-04-23", 80_000, "dep-8");
+    const nineteenDays = await vouchers.voucher("2026-05-04", 80_000, "dep-19");
+    await overBank(async (call) => {
+      const api = matchApi(call);
+      expectFxError(await api.match(april, 1, centShort), 400, { reason: "amount_mismatch" });
+      expectFxError(await api.match(april, 1, eightDays), 400, {
+        reason: "cross_period_unconfirmed",
+      });
+      const eight = await api.ok<{ id: string }>(api.match(april, 1, eightDays, true), 201);
+      expect(eight).toMatchObject({ entryId: eightDays, dayGap: 8 });
+      await api.ok(api.unmatch(eight.id));
+      const nineteen = await api.ok(api.match(april, 1, nineteenDays, true), 201);
+      expect(nineteen).toMatchObject({ entryId: nineteenDays, dayGap: 19 });
+    });
+  });
+
+  it("refuses to unmatch an adjustment or a correction: only reversal undoes them (reverse_required)", async () => {
+    const { march, overBank, vouchers } = await seeded();
+    const v = await marchVouchers(vouchers);
+    const correction = await vouchers.bankEntry("2026-03-10", -1, "corr");
+    const adjustment = ledger.adjustmentMatch({
+      statementId: march,
+      lineNo: 3,
+      entryId: v.bankFee,
+    });
+    const corrected = ledger.adjustmentMatch(
+      { statementId: march, lineNo: 2, entryId: correction },
+      v.twoDays,
+    );
+    await overBank(async (call) => {
+      const api = matchApi(call);
+      for (const matchId of [adjustment, corrected])
+        expectFxError(await api.unmatch(matchId), 409, { reason: "reverse_required" });
+      expect(statusesOf(await api.lines(march)).slice(1)).toEqual([
+        { lineNo: 2, status: "matched", rule: "correction", entryId: v.twoDays, dayGap: 0 },
+        { lineNo: 3, status: "matched", rule: "adjustment", entryId: null, dayGap: 0 },
+      ]);
     });
   });
 });
