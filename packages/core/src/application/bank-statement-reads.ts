@@ -12,7 +12,6 @@ import {
   bankStatementsQuerySchema,
 } from "@erp/core/contracts/bank-statement";
 import { requiredCompany } from "./bank-accounts.ts";
-import { minorText } from "./bank-statement-csv.ts";
 import type { BankStatementContext } from "./bank-statement-import.ts";
 import type {
   BankStatementLineRow,
@@ -20,11 +19,11 @@ import type {
   BankStatementsAfter,
   StoredBankStatement,
 } from "./bank-statement-repository.ts";
+import { type BankLineState, bankLineStates } from "./bank-match-reads.ts";
+import { money, requiredStatement } from "./bank-statement-shared.ts";
 import { checkedShape } from "./costing-posting-command.ts";
 
 // FG26-A §4 void and §11: the statement list, one statement with a page of its lines, and void.
-
-const money = (minor: number) => minorText(BigInt(minor));
 
 function wireSummary(row: StoredBankStatement): BankStatementSummary {
   return {
@@ -42,10 +41,14 @@ function wireSummary(row: StoredBankStatement): BankStatementSummary {
   };
 }
 
-const wireLine = ({ amountMinor, ...line }: BankStatementLineRow) => ({
-  ...line,
-  amount: money(amountMinor),
-});
+const UNJUDGED: BankLineState = { status: "noCandidate", match: null };
+const wireLine =
+  (states: ReadonlyMap<number, BankLineState>) =>
+  ({ amountMinor, ...line }: BankStatementLineRow) => ({
+    ...line,
+    amount: money(amountMinor),
+    ...(states.get(line.lineNo) ?? UNJUDGED),
+  });
 
 const CURSOR = /^(\d{4}-\d{2}-\d{2})_([0-9a-f-]{36})$/u;
 const cursorText = (row: StoredBankStatement) => `${row.startDate}_${row.id}`;
@@ -54,12 +57,6 @@ function cursorAfter(cursor: string | undefined): BankStatementsAfter | null {
   const [, startDate, id] = CURSOR.exec(cursor) ?? [];
   if (!startDate || !id) throw new DomainError("INVALID_INPUT");
   return { startDate, id };
-}
-
-async function requiredStatement(repo: BankStatementScope, company: string, id: string) {
-  const statement = await repo.bankStatement(company, id);
-  if (statement === null) throw new DomainError("NOT_FOUND");
-  return statement;
 }
 
 /** One account's statements, latest start date first, `BANK_STATEMENTS_PAGE_SIZE` at a time. */
@@ -99,7 +96,8 @@ export async function bankStatementDetail(
   const pageCount = Math.max(1, Math.ceil(statement.lineCount / size));
   const shown = pageNumber(page, pageCount);
   const lines = await repo.bankStatementLines(company, id, (shown - 1) * size, size);
-  return { ...wireSummary(statement), page: shown, pageCount, lines: lines.map(wireLine) };
+  const states = await bankLineStates(repo, company, statement);
+  return { ...wireSummary(statement), page: shown, pageCount, lines: lines.map(wireLine(states)) };
 }
 
 /** §4: only the account's latest open statement, and only without live matches or adjustments. */

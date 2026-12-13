@@ -1,6 +1,8 @@
 import { render } from "@testing-library/react";
 import type { BankStatementStatus } from "@erp/core/contracts/bank-statement";
+import { afterAll, beforeAll } from "vitest";
 import { App } from "../../src/App.tsx";
+import type { DetailLine } from "../../src/bank-statement/bank-api.ts";
 import { bankText } from "../../src/bank-statement/bank-labels.ts";
 import { type Language, preferenceStorageKey } from "../../src/ui/index.ts";
 import { company } from "../trade-orders-fixtures.ts";
@@ -42,11 +44,18 @@ export const summary = (status: BankStatementStatus = "open") => ({
   createdAt: "2026-04-01T00:00:00.000Z",
 });
 
-export const detail = (status: BankStatementStatus = "open") => ({
+/** A detail line as FG26-B reads it: no match yet, auto-match would find none. */
+export const detailLine = (lineNo: number, amount = "100.00"): DetailLine => ({
+  ...line(lineNo, amount),
+  status: "noCandidate",
+  match: null,
+});
+
+export const detail = (status: BankStatementStatus = "open", lines = [detailLine(1)]) => ({
   ...summary(status),
   page: 1,
   pageCount: 1,
-  lines: [line(1)],
+  lines,
 });
 
 /** A refusal as the service sends it: `code` with the bank reason (and field / line) in params. */
@@ -86,3 +95,16 @@ export function openPage(path: string, handler: Handler, language: Language = "e
 
 /** The path of a request, without its query. */
 export const pathOf = (url: string) => url.split("?")[0] ?? "";
+
+/** jsdom lacks modal dialogs; [Choose entry] only needs `open` to follow showModal / close. */
+export function stubModalDialogs() {
+  const { showModal, close } = HTMLDialogElement.prototype;
+  const setOpen = (open: boolean) =>
+    function (this: HTMLDialogElement) {
+      this.open = open;
+    };
+  beforeAll(() =>
+    Object.assign(HTMLDialogElement.prototype, { showModal: setOpen(true), close: setOpen(false) }),
+  );
+  afterAll(() => Object.assign(HTMLDialogElement.prototype, { showModal, close }));
+}

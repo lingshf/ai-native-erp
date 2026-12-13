@@ -32,7 +32,8 @@ const statementSelect = `SELECT s.id,s.bank_account_id,s.number,s.start_date,s.e
     s.opening_minor,s.closing_minor,s.file_sha256,s.command_key,s.line_count,s.replaces_number,
     s.created_at,${latestEvent} last_event
   FROM bank_statements s WHERE s.company_id=?`;
-const notVoided = `(${latestEvent} IS NOT 'voided')`;
+/** The statement aliased `s` is not voided. */
+export const notVoided = `(${latestEvent} IS NOT 'voided')`;
 
 function statusOf(lastEvent: unknown): BankStatementStatus {
   if (lastEvent === "voided" || lastEvent === "completed") return lastEvent;

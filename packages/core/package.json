@@ -123,6 +123,7 @@
     "./contracts/cash-forecast": "./src/contracts/cash-forecast.ts",
     "./contracts/cash-forecast-calc": "./src/contracts/cash-forecast-calc.ts",
     "./contracts/cash-forecast-claims": "./src/contracts/cash-forecast-claims.ts",
+    "./contracts/bank-matching": "./src/contracts/bank-matching.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

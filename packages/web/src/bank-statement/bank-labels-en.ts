@@ -114,10 +114,66 @@ export const bankEn = {
   "bankStatement.error.line_bank_ref_repeat": "The bank reference repeats within the file.",
   "bankStatement.error.stale": "The content changed after the preview. Preview again.",
   "bankStatement.error.statement_completed":
-    "A completed statement cannot be voided; reopen it first.",
+    "A completed statement cannot be voided or rematched; reopen it first.",
   "bankStatement.error.void_blocked":
     "Only the account's latest statement without live matches or adjustments can be voided.",
   "bankStatement.error.unknown": "The request could not be processed ({reason}).",
+  // FG26-B §5, §7, §11: matching and the read-only reconciliation.
+  "bankStatement.column.match": "Match",
+  "bankStatement.column.actions": "Actions",
+  "bankStatement.column.entryDate": "Entry date",
+  "bankStatement.column.sourceRef": "Source reference",
+  "bankStatement.column.memo": "Memo",
+  "bankStatement.column.dayGap": "Days apart",
+  "bankStatement.column.choose": "Choose",
+  "bankStatement.line.matched": "Matched",
+  "bankStatement.line.pending": "Auto-match will pair",
+  "bankStatement.line.ambiguous": "Ambiguous",
+  "bankStatement.line.contended": "Contended",
+  "bankStatement.line.noCandidate": "No candidate",
+  "bankStatement.line.invalidated": "Invalidated",
+  "bankStatement.autoMatch": "Auto-match",
+  "bankStatement.autoMatchResult":
+    "{matched} lines newly matched; {ambiguous} ambiguous; {contended} contended.",
+  "bankStatement.chooseEntry": "Choose entry",
+  "bankStatement.chooseEntryLine": "Choose an entry for line {line}",
+  "bankStatement.unmatch": "Unmatch",
+  "bankStatement.unmatchLine": "Unmatch line {line}",
+  "bankStatement.match.title": "Line {line}: {date}, {amount}",
+  "bankStatement.match.candidates": "Candidate entries",
+  "bankStatement.match.none":
+    "No posted entry line with this amount is in the reconciliation window.",
+  "bankStatement.match.gap": "{days} days apart",
+  "bankStatement.match.gapOver": "{days} days apart (more than {window})",
+  "bankStatement.match.crossPeriodWarning":
+    "This entry is more than {window} days from the line. Tick the box to confirm a cross-period match.",
+  "bankStatement.match.confirmCrossPeriod": "Confirm cross-period match",
+  "bankStatement.match.confirm": "Match",
+  "bankStatement.match.close": "Close",
+  "bankStatement.reconcile.title": "Reconciliation (read only)",
+  "bankStatement.reconcile.bEnd": "Ledger balance at the end date (B_end)",
+  "bankStatement.reconcile.tOut": "Outstanding items (T_out)",
+  "bankStatement.reconcile.tAhead": "Matched after the end date (T_ahead)",
+  "bankStatement.reconcile.difference": "Difference",
+  "bankStatement.reconcile.balanced": "The difference is 0.",
+  "bankStatement.reconcile.differs":
+    "Difference {amount}: the closing balance does not equal B_end − T_out + T_ahead.",
+  "bankStatement.reconcile.outstanding": "Outstanding items",
+  "bankStatement.reconcile.noOutstanding": "No outstanding items.",
+  "bankStatement.reconcile.toBook": "Lines to book",
+  "bankStatement.reconcile.toBookLines": "Lines {lines}",
+  "bankStatement.reconcile.noneToBook": "Every line has a valid match.",
+  "bankStatement.error.amount_mismatch": "The entry's amount differs from the line's.",
+  "bankStatement.error.cross_period_unconfirmed":
+    "The entry is further from the line than auto-match allows; confirm the cross-period match.",
+  "bankStatement.error.already_matched": "The line or the entry is already matched.",
+  "bankStatement.error.not_candidate": "This entry line cannot be matched to the statement.",
+  "bankStatement.error.not_valid": "This match is no longer valid; there is nothing to unmatch.",
+  "bankStatement.error.statement_voided": "A voided statement cannot be matched.",
+  "bankStatement.error.reverse_required":
+    "Reverse the line's bank adjustment or correction entries first.",
+  "bankStatement.error.amount_range":
+    "A total is outside the amounts that can be calculated, so the reconciliation cannot be shown.",
 } as const;
 
 export type BankKey = keyof typeof bankEn;

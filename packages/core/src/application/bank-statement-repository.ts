@@ -1,4 +1,5 @@
 import type { BankStatementStatus } from "@erp/core/contracts/bank-statement";
+import type { BankMatchRepository } from "./bank-match-repository.ts";
 import type { MasterDataRepository } from "./master-data.ts";
 
 // FG26-A §8: the rows of migration 037 the import, list, detail and void read and write. Amounts
@@ -89,7 +90,9 @@ export interface BankStatementRepository {
 }
 
 /** Kept out of MasterDataRepository like the cost posting port, so cold-start subpaths stay narrow. */
-export type BankStatementScope = MasterDataRepository & BankStatementRepository;
+export type BankStatementScope = MasterDataRepository &
+  BankStatementRepository &
+  BankMatchRepository;
 export interface BankStatementStore {
   read<T>(work: (repository: BankStatementScope) => Promise<T>): Promise<T>;
   write<T>(work: (repository: BankStatementScope) => Promise<T>): Promise<T>;

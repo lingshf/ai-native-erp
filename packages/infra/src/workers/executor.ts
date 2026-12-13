@@ -429,6 +429,11 @@ export class SqliteExecutor implements ApplicationExecutor {
         statements: bind("bankStatement", "statements"),
         statement: bind("bankStatement", "statement"),
         void: bind("bankStatement", "void"),
+        autoMatch: bind("bankStatement", "autoMatch"),
+        candidates: bind("bankStatement", "candidates"),
+        match: bind("bankStatement", "match"),
+        unmatch: bind("bankStatement", "unmatch"),
+        reconciliation: bind("bankStatement", "reconciliation"),
       },
     };
   }
