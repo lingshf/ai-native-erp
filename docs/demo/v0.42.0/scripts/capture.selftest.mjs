@@ -355,7 +355,7 @@ negative("49 rendered rows fail scene 74's row count", { ERP_FAKE_FEWROWS: "1" }
 negative("notes off screen fail scene 74b", { ERP_FAKE_NOTESOFF: "1" }, "fa26Widest", /FA-26 note 1 is not inside the viewport/u);
 negative("an offset claim inside a movement clause fails scene 75", { ERP_FAKE_OFFSETWORD: "1" }, "fa11Direction", /FA-11 answer does not quote the key figure/u);
 negative("an answer naming only one total's movement fails scene 75", { ERP_FAKE_ONEMOVE: "1" }, "fa11Direction", /FA-11 answer does not quote the key figure/u);
-negative("a year-26 cell still clipped after the horizontal scroll fails scene 74c", { ERP_FAKE_GGOVERFLOW: "1", ERP_FAKE_CLIPCELL: "1", ERP_FAKE_CLIPSTAY: "1" }, "fa26Widest", /year-26 cell 4 \(clipped in 74, scrolled\) is not inside the viewport/u);
+negative("a year-26 cell still clipped after the horizontal scroll fails scene 74d", { ERP_FAKE_GGOVERFLOW: "1", ERP_FAKE_CLIPCELL: "1", ERP_FAKE_CLIPSTAY: "1" }, "fa26Widest", /year-26 cell 4 \(scrolled\) is not inside the viewport/u);
 negative("a clipped year-26 cell without a wrap overflow fails scene 74", { ERP_FAKE_CLIPCELL: "1" }, "fa26Widest", /are clipped but the wrap does not overflow/u);
 negative("a non-zero net-method depreciation in year 26 fails scene 74", { ERP_FAKE_NETDEP: "1" }, "fa26Widest", /year-26 net-method depreciation is "5\.00"/u);
 negative("a break-even row on a W <= 0 page fails scene 72", { ERP_FAKE_NEWTARGET: "1" }, "ma22NotPositive", /still has break-even or target rows/u);
@@ -371,7 +371,12 @@ test("a wide FA-26 table that overflows its wrap gets the extra scene 74c shot (
     }
   };
   assert.equal(shotsOf({}).filter((shot) => shot.startsWith("74c-")).length, 0);
-  assert.equal(shotsOf({ ERP_FAKE_GGOVERFLOW: "1", ERP_FAKE_CLIPCELL: "1" }).filter((shot) => /^74c-fa26-widest-.+-scrolled\.png$/u.test(shot)).length, 2);
+  const overflowed = shotsOf({ ERP_FAKE_GGOVERFLOW: "1" });
+  assert.equal(overflowed.filter((shot) => /^74c-fa26-widest-.+-scrolled\.png$/u.test(shot)).length, 2);
+  assert.equal(overflowed.filter((shot) => /^74d-fa26-widest-amounts-.+-scrolled\.png$/u.test(shot)).length, 2);
+  const clippedShots = shotsOf({ ERP_FAKE_GGOVERFLOW: "1", ERP_FAKE_CLIPCELL: "1" });
+  assert.equal(clippedShots.filter((shot) => /^74c-fa26-widest-.+-scrolled\.png$/u.test(shot)).length, 2);
+  assert.equal(clippedShots.filter((shot) => /^74d-fa26-widest-amounts-.+-scrolled\.png$/u.test(shot)).length, 2);
 });
 
 test("MA-7 waiting on the fx rates label (the old key override) is rejected", () => {
