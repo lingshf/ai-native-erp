@@ -80,8 +80,11 @@ export const bankReconciliationSchema = z.strictObject({
   tOut: z.string(),
   tAhead: z.string(),
   difference: z.string(),
-  /** 未达账项: the journal lines `tOut` sums, in date order, one page at a time. */
-  outstanding: z.array(journalLine),
+  /**
+   * 未达账项: the journal lines `tOut` sums, in date order, one page at a time. FG26-C §6:
+   * `settled` marks a reversed entry or a reversal — in `tOut`, yet no bank line will come for it.
+   */
+  outstanding: z.array(journalLine.extend({ settled: z.boolean() })),
   nextCursor: z.string().nullable(),
   /** 待记账: statement lines without a valid match. */
   unmatchedLines: z.array(z.number()),

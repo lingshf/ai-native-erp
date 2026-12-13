@@ -127,6 +127,14 @@ export function bankMatchRepository(db: Db): BankMatchRepository {
           [company, statementId, lineNo],
         )
       ).map((row) => String(row.id)),
+    standingBankAdjustments: async (company, statementId) =>
+      (
+        await db.query(
+          `SELECT a.line_no,a.id FROM bank_adjustments a WHERE a.company_id=? AND a.statement_id=?
+            AND ${liveAdjustment} ORDER BY a.line_no,a.id`,
+          [company, statementId],
+        )
+      ).map((row) => ({ lineNo: Number(row.line_no), id: String(row.id) })),
     insertBankMatches: (company, rows) => insertMatches(db, company, rows.map(matchInsert)),
     insertBankUnmatch: (company, matchId, at) => insertUnmatch(db, company, matchId, at),
   };

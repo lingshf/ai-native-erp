@@ -27,6 +27,11 @@ export const journalLine = (sourceRef: string, journalLineNo = 1) => ({
   sourceRef,
   memo: "",
 });
+/** An outstanding item of the reconciliation; `settled` when reversed or a reversal (§6). */
+export const outstandingLine = (sourceRef: string, settled = false) => ({
+  ...journalLine(sourceRef),
+  settled,
+});
 export const candidate = (dayGap: number, journalLineNo: number) => ({
   ...journalLine(`INV-${dayGap}`, journalLineNo),
   dayGap,

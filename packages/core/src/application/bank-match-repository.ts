@@ -47,6 +47,15 @@ export interface ReconciliationSums {
   readonly tOut: bigint;
   readonly tAhead: bigint;
 }
+/** An outstanding journal line; `settled` when it was reversed or is a reversal (§6). */
+export interface OutstandingLine extends MatchCandidate {
+  readonly settled: boolean;
+}
+/** A line's adjustment whose BANK entry is not reversed. */
+export interface StandingBankAdjustment {
+  readonly lineNo: number;
+  readonly id: string;
+}
 /** The last outstanding line of the page before: date, then entry id, then line number. */
 export interface OutstandingAfter {
   readonly date: string;
@@ -100,6 +109,11 @@ export interface BankMatchRepository {
   invalidatedBankLines(company: string, statementId: string): Promise<readonly number[]>;
   /** The line's adjustments whose BANK entry is not reversed (§6 `reverse_required`). */
   liveBankAdjustments(company: string, statementId: string, lineNo: number): Promise<string[]>;
+  /** Every line's adjustments whose BANK entry is not reversed, by line number then id. */
+  standingBankAdjustments(
+    company: string,
+    statementId: string,
+  ): Promise<readonly StandingBankAdjustment[]>;
   insertBankMatches(company: string, rows: readonly BankMatchRow[]): Promise<void>;
   insertBankUnmatch(company: string, matchId: string, at: string): Promise<void>;
   reconciliationSums(company: string, scope: BankMatchScope): Promise<ReconciliationSums | null>;
@@ -109,5 +123,5 @@ export interface BankMatchRepository {
     scope: BankMatchScope,
     after: OutstandingAfter | null,
     limit: number,
-  ): Promise<readonly MatchCandidate[]>;
+  ): Promise<readonly OutstandingLine[]>;
 }

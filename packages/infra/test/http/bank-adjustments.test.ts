@@ -115,7 +115,18 @@ describe("FG26-C confirming and reversing an adjustment (AC7)", () => {
       const again = { lineNo: 8, kind: "other", counterAccount: "4000" } as const;
       const required = { reason: "reverse_required", adjustments: correction.adjustmentId };
       expectFxError(await closing.preview(book.march, again), 409, required);
+      const standing = async (lineNo: number) =>
+        (await closing.detail(book.march)).lines[lineNo - 1]?.adjustments;
+      expect(await standing(6)).toEqual([first.adjustmentId]);
+      expect(await standing(8)).toEqual([correction.adjustmentId]);
+      const { outstanding } = await matchApi(call).reconciliation(book.march);
+      const settled = outstanding.filter((line) => line.settled).map((line) => line.entryId);
+      // B9 and its reversal stay in T_out, settled: no bank line will come for either.
+      expect(settled).toHaveLength(2);
+      expect(settled).toContain(book.entries.B9);
+      expect(outstanding.length).toBeGreaterThan(settled.length);
       await closing.reverse(first.adjustmentId);
+      expect(await standing(6)).toEqual([]);
       expectFxError(
         await closing.reversePreview(first.adjustmentId),
         409,

@@ -97,7 +97,7 @@ export async function bankReconciliation(
       tOut: money(figures.tOut),
       tAhead: money(figures.tAhead),
       difference: money(figures.difference),
-      outstanding: items.map(wireJournalLine),
+      outstanding: items.map((item) => ({ ...wireJournalLine(item), settled: item.settled })),
       nextCursor:
         rows.length > limit && last
           ? cursorText({ date: last.date, entryId: last.entryId, lineNo: last.lineNo })

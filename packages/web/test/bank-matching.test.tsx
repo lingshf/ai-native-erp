@@ -7,10 +7,10 @@ import { json } from "./support/ai-origin.ts";
 import {
   button,
   figures,
-  journalLine,
   match,
   matched,
   openDetail,
+  outstandingLine,
 } from "./support/bank-matching.tsx";
 import { base, detail, detailLine, refused, stubModalDialogs } from "./support/bank-statements.tsx";
 
@@ -91,12 +91,12 @@ describe("reconciliation, read only (§7)", () => {
       reconciliation: [
         json(
           figures("-35.00", {
-            outstanding: [journalLine("B5")],
+            outstanding: [outstandingLine("B5")],
             nextCursor: "c1",
             unmatchedLines: [1, 6],
           }),
         ),
-        json(figures("-35.00", { outstanding: [journalLine("B6")] })),
+        json(figures("-35.00", { outstanding: [outstandingLine("B6")] })),
       ],
     });
     expect(

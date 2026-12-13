@@ -49,6 +49,7 @@ export const detailLine = (lineNo: number, amount = "100.00"): DetailLine => ({
   ...line(lineNo, amount),
   status: "noCandidate",
   match: null,
+  adjustments: [],
 });
 
 export const detail = (status: BankStatementStatus = "open", lines = [detailLine(1)]) => ({
@@ -56,6 +57,7 @@ export const detail = (status: BankStatementStatus = "open", lines = [detailLine
   page: 1,
   pageCount: 1,
   lines,
+  invalidatedLines: [],
 });
 
 /** A refusal as the service sends it: `code` with the bank reason (and field / line) in params. */

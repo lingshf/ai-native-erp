@@ -113,7 +113,9 @@ function reconcileWith(company: string, scope: BankMatchScope): [string, Values]
         ON l.company_id=m.company_id AND l.entry_id=m.adjustment_entry_id AND l.account_code=?),
     bank AS (SELECT l.entry_id,l.line_no,e.accounting_date date,
         l.debit_minor-l.credit_minor amount_minor,e.source_ref,e.memo,
-        (l.entry_id,l.line_no) IN matched is_matched
+        (l.entry_id,l.line_no) IN matched is_matched,
+        (e.role='reversal' OR EXISTS (SELECT 1 FROM journal_corrections c
+          WHERE c.company_id=e.company_id AND c.original_id=e.id)) settled
       FROM journal_lines l JOIN journal_entries e ON e.company_id=l.company_id AND e.id=l.entry_id
       WHERE l.company_id=? AND l.account_code=?)`;
   return [
@@ -178,7 +180,7 @@ async function outstandingLines(
       limit,
     ],
   );
-  return rows.map(candidateView);
+  return rows.map((row) => ({ ...candidateView(row), settled: Number(row.settled) === 1 }));
 }
 
 export function bankJournalReads(db: Db) {

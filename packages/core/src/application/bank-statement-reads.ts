@@ -43,12 +43,21 @@ function wireSummary(row: StoredBankStatement): BankStatementSummary {
 
 const UNJUDGED: BankLineState = { status: "noCandidate", match: null };
 const wireLine =
-  (states: ReadonlyMap<number, BankLineState>) =>
+  (states: ReadonlyMap<number, BankLineState>, standing: ReadonlyMap<number, string[]>) =>
   ({ amountMinor, ...line }: BankStatementLineRow) => ({
     ...line,
     amount: money(amountMinor),
     ...(states.get(line.lineNo) ?? UNJUDGED),
+    adjustments: standing.get(line.lineNo) ?? [],
   });
+
+/** §6: each line's adjustments whose BANK entry still stands, the ones it may reverse. */
+async function standingByLine(repo: BankStatementScope, company: string, id: string) {
+  const byLine = new Map<number, string[]>();
+  for (const { lineNo, id: adjustment } of await repo.standingBankAdjustments(company, id))
+    byLine.set(lineNo, [...(byLine.get(lineNo) ?? []), adjustment]);
+  return byLine;
+}
 
 const CURSOR = /^(\d{4}-\d{2}-\d{2})_([0-9a-f-]{36})$/u;
 const cursorText = (row: StoredBankStatement) => `${row.startDate}_${row.id}`;
@@ -105,7 +114,7 @@ export async function bankStatementDetail(
     ...wireSummary(statement),
     page: shown,
     pageCount,
-    lines: lines.map(wireLine(states)),
+    lines: lines.map(wireLine(states, await standingByLine(repo, company, id))),
     invalidatedLines,
   };
 }

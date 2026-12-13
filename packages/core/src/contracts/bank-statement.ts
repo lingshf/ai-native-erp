@@ -120,10 +120,14 @@ export const bankStatementPageSchema = z.strictObject({
   items: z.array(summary),
   nextCursor: z.string().nullable(),
 });
-/** FG26-B: each detail line also carries its match state (§11). */
+/**
+ * FG26-B: each detail line also carries its match state (§11). FG26-C §6: `adjustments` are the
+ * line's adjustments and corrections whose BANK entry still stands — the ones [Reverse] offers.
+ */
 const detailLine = line.extend({
   status: z.enum(bankLineStatuses),
   match: bankLineMatchSchema.nullable(),
+  adjustments: z.array(id),
 });
 export const bankStatementDetailSchema = summary.extend({
   page: z.number(),
