@@ -29,6 +29,7 @@ import { fa24Provisions as fa24 } from "./fa24-provisions.ts";
 import { fa25BorrowingCosts as fa25 } from "./fa25-borrowing-costs.ts";
 import { fa26GovernmentGrant as fa26 } from "./fa26-government-grant.ts";
 import { fa27InvestmentProperty as fa27 } from "./fa27-investment-property.ts";
+import { fa28AssetGroupImpairment as fa28 } from "./fa28-asset-group-impairment.ts";
 import { fa9Figures } from "./figures-fa9.ts";
 import { fa10Figures } from "./figures-fa10.ts";
 import { fa11Figures } from "./figures-fa11.ts";
@@ -48,6 +49,7 @@ import { fa24Figures } from "./figures-fa24.ts";
 import { fa25Figures } from "./figures-fa25.ts";
 import { fa26Figures } from "./figures-fa26.ts";
 import { fa27Figures } from "./figures-fa27.ts";
+import { fa28Figures } from "./figures-fa28.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -200,4 +202,5 @@ export const financialEntries: readonly TextbookCatalogueEntry[] = [
   { ...about(fa25), ...calculator, route: "/borrowing-costs", figures: fa25Figures(fa25) },
   { ...about(fa26), ...calculator, route: "/government-grants", figures: fa26Figures(fa26) },
   { ...about(fa27), ...calculator, route: "/investment-property", figures: fa27Figures(fa27) },
+  { ...about(fa28), ...calculator, route: "/asset-group-impairment", figures: fa28Figures(fa28) },
 ];

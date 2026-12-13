@@ -145,6 +145,9 @@ export const GovernmentGrant = lazy(() => import("../government-grant/Government
 export const InvestmentProperty = lazy(
   () => import("../investment-property/InvestmentProperty.tsx"),
 );
+export const AssetGroupImpairment = lazy(
+  () => import("../asset-group-impairment/AssetGroupImpairment.tsx"),
+);
 export const EconomicOrderQuantity = lazy(() => import("../management/EconomicOrderQuantity.tsx"));
 export const CostingPostings = lazy(() => import("../CostingPostings.tsx"));
 export const BankStatements = lazy(() => import("../BankStatements.tsx"));

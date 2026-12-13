@@ -295,6 +295,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     overdue: z.enum(["firstWeek", "exclude"]),
     snapshot: z.string().max(64),
   }),
+  // FAMA-55 (D1192): FA-28's goodwill, group values and assets; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("assetGroupImpairment"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

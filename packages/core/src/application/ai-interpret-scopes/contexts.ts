@@ -74,3 +74,4 @@ export type { ChartAccountContext, ChartAccountScope } from "./chart-account.ts"
 export type { DimensionConfigContext, DimensionConfigScope } from "./dimension-config.ts";
 export type { TradeConfigContext, TradeConfigScope } from "./trade-config.ts";
 export type { CashForecastContext, CashForecastScope } from "./cash-forecast.ts";
+export type { AssetGroupImpairmentContext } from "./asset-group-impairment.ts";

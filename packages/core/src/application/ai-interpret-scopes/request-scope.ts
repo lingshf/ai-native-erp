@@ -113,4 +113,5 @@ export type AiInterpretScope =
   | ChartAccountScope
   | DimensionConfigScope
   | TradeConfigScope
-  | CashForecastScope;
+  | CashForecastScope
+  | { readonly kind: "assetGroupImpairment"; readonly input: unknown };

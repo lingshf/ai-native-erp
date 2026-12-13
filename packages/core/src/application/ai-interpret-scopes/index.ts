@@ -79,6 +79,7 @@ import type {
   DimensionConfigContext,
   TradeConfigContext,
   CashForecastContext,
+  AssetGroupImpairmentContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -178,7 +179,8 @@ export type AiInterpretContext =
   | ChartAccountContext
   | DimensionConfigContext
   | TradeConfigContext
-  | CashForecastContext;
+  | CashForecastContext
+  | AssetGroupImpairmentContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

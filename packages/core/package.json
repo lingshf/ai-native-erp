@@ -124,6 +124,9 @@
     "./contracts/cash-forecast-calc": "./src/contracts/cash-forecast-calc.ts",
     "./contracts/cash-forecast-claims": "./src/contracts/cash-forecast-claims.ts",
     "./contracts/bank-matching": "./src/contracts/bank-matching.ts",
+    "./contracts/asset-group-impairment": "./src/contracts/asset-group-impairment.ts",
+    "./contracts/asset-group-impairment-claims": "./src/contracts/asset-group-impairment-claims.ts",
+    "./contracts/asset-group-impairment-schema": "./src/contracts/asset-group-impairment-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {
