@@ -1,4 +1,5 @@
 import {
+  BankAmountRangeError,
   CashForecastError,
   DomainError,
   FxError,
@@ -92,6 +93,7 @@ export type SafeWorkerError =
       readonly reason: CashForecastReason;
       readonly params: Partial<Record<"field" | "rule", string>>;
     }
+  | { readonly kind: "bankAmountRange" }
   | { readonly kind: "storage"; readonly code: StorageError["code"] };
 export type WorkerReply =
   | { readonly type: "ready" }
@@ -136,6 +138,7 @@ export function safeWorkerError(error: unknown): SafeWorkerError {
     const params = pickParams(error.params, ["field", "rule"] as const);
     return { kind: "cashForecast", reason: error.reason, params };
   }
+  if (error instanceof BankAmountRangeError) return { kind: "bankAmountRange" };
   if (error instanceof DomainError) return { kind: "domain", code: error.code, issue: error.issue };
   return { kind: "storage", code: error instanceof StorageError ? error.code : "STORAGE_FAILURE" };
 }
@@ -145,6 +148,7 @@ export function restoreWorkerError(error: SafeWorkerError): Error {
   if (error.kind === "fx") return new FxError(error.reason, error.params);
   if (error.kind === "tax") return new TaxSettlementError(error.reason, error.params, error.path);
   if (error.kind === "cashForecast") return new CashForecastError(error.reason, error.params);
+  if (error.kind === "bankAmountRange") return new BankAmountRangeError();
   return error.kind === "domain"
     ? new DomainError(error.code, error.issue)
     : new StorageError(error.code);

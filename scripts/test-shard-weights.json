@@ -850,5 +850,7 @@
   "packages/web/test/bank-matching.test.tsx": 2000,
   "packages/web/test/bank-match-dialog.test.tsx": 1500,
   "packages/infra/test/http/bank-adjustments.test.ts": 3500,
-  "packages/infra/test/scenarios/fg26-bank-reconciliation.test.ts": 2500
+  "packages/infra/test/scenarios/fg26-bank-reconciliation.test.ts": 2500,
+  "packages/infra/test/demo-ai-bank-statement.test.ts": 50,
+  "packages/infra/test/http/ai-interpret-bank-statement.test.ts": 5500
 }

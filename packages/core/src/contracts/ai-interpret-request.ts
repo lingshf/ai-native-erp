@@ -287,6 +287,8 @@ const strictScopes = [
     kind: z.literal("assetGroupImpairment"),
     input: assetGroupImpairmentInputSchema,
   }),
+  // FG26-C (§10) holds `bankStatement` to a v4 statement id; the server reads the rest.
+  z.strictObject({ kind: z.literal("bankStatement"), statementId: z.uuidv4() }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

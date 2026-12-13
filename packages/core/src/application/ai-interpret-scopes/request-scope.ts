@@ -6,6 +6,7 @@ import type {
   LedgerAccountScope,
   TradeConfigScope,
   CashForecastScope,
+  BankStatementInterpretScope,
 } from "./contexts.ts";
 
 /** What a caller sends; `acceptsCapitalBudget` holds it to contracts/capital-budgeting.ts. */
@@ -114,4 +115,5 @@ export type AiInterpretScope =
   | DimensionConfigScope
   | TradeConfigScope
   | CashForecastScope
-  | { readonly kind: "assetGroupImpairment"; readonly input: unknown };
+  | { readonly kind: "assetGroupImpairment"; readonly input: unknown }
+  | BankStatementInterpretScope;

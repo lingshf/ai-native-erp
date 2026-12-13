@@ -52,6 +52,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
   const tradeDocs = new TradeDocumentService(store, journals, journalTools);
   const masterData = new MasterDataService(store);
   const cashForecast = new CashForecastService(store, journalTools);
+  const bankStatement = new BankStatementService(store, journalTools, sha256Hex, journals);
   const services: ApplicationServices = {
     trade: new TradeMasterService(store),
     tradeDocs,
@@ -62,7 +63,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
     tax: new TaxSettlementService(store, journals, journalTools),
     fxRevaluation: new FxRevaluationService(store, journals, journalTools),
     costingPosting: new CostingPostingService(store, journals, journalTools),
-    bankStatement: new BankStatementService(store, journalTools, sha256Hex, journals),
+    bankStatement,
     masterData,
     dimensions: new DimensionService(store),
     journals,
@@ -78,6 +79,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
       settlement: tradeDocs,
       action: tradeDocs,
       cashForecast,
+      bankStatement,
     }),
     textbook: new TextbookGeneratorService(
       store,

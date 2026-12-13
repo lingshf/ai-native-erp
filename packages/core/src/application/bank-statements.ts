@@ -25,8 +25,10 @@ import type { BankPostingContext } from "./bank-posting.ts";
 import { completeStatement, reopenStatement } from "./bank-reconcile.ts";
 import { confirmStatement, previewStatement } from "./bank-statement-import.ts";
 import { bankStatementDetail, bankStatementList, voidStatement } from "./bank-statement-reads.ts";
+import { bankScopeOf, bankStatementSummary } from "./bank-statement-summary.ts";
 import type { BankStatementScope, BankStatementStore } from "./bank-statement-repository.ts";
 import type { JournalService, JournalTools } from "./journals.ts";
+import type { MasterDataRepository } from "./master-data.ts";
 import type { ExecutionLane } from "./use-cases.ts";
 
 export class BankStatementService {
@@ -100,6 +102,11 @@ export class BankStatementService {
     return this.store.write((repo) => reopenStatement(this.context(repo), company, id, request));
   }
 
+  /** §10: the ✦ `bankStatement` counts and figures on the interpretation's own read (✦ only). */
+  bankStatementSummaryOn(repo: MasterDataRepository, company: string, id: string) {
+    return bankStatementSummary(bankScopeOf(repo), company, id);
+  }
+
   private context(repo: BankStatementScope): BankPostingContext {
     return { repo, tools: this.tools, sha256: this.sha256, journals: this.journals };
   }
@@ -125,4 +132,6 @@ export const bankStatementLanes = {
   reopen: "write",
 } as const satisfies Record<string, ExecutionLane>;
 
+export { BankAmountRangeError } from "./bank-statement-summary.ts";
+export type { BankStatementSummary } from "./bank-statement-summary.ts";
 export type BankStatementApi = Pick<BankStatementService, keyof typeof bankStatementLanes>;

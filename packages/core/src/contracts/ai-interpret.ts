@@ -300,6 +300,8 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("assetGroupImpairment"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FG26-C (§10): one statement; ai-interpret-request.ts holds the id rule.
+  z.strictObject({ kind: z.literal("bankStatement"), statementId: z.string().max(36) }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

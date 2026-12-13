@@ -49,6 +49,7 @@ import { chartAccountAnswerCases } from "./demo-answer-cases-chart-account.ts";
 import { dimensionConfigAnswerCases } from "./demo-answer-cases-dimension-config.ts";
 import { tradeConfigAnswerCases } from "./demo-answer-cases-trade-config.ts";
 import { cashForecastAnswerCases } from "./demo-answer-cases-cash-forecast.ts";
+import { bankStatementAnswerCases } from "./demo-answer-cases-bank-statement.ts";
 
 // The interpret service rejects an answer over `aiInterpretLimits.answer` characters as unusable
 // (ai-interpret.ts), so every scope's demo answer must fit in both languages, with and without the
@@ -103,4 +104,5 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...dimensionConfigAnswerCases,
   ...tradeConfigAnswerCases,
   ...cashForecastAnswerCases,
+  ...bankStatementAnswerCases,
 ];
