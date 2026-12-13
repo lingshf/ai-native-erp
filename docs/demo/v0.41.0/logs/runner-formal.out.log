@@ -1,0 +1,27 @@
+day=2026-12-13 start=2026-12-12 16:13:37 -08:00
+web-dist: ok <app>\packages\web\dist\index.html dist-index=2026-12-13T00:12:40.4782585Z head-commit=2026-12-12T06:30:24.0000000Z
+demo-account=erp-demo-98103508-0d75-42d0-b14c-0312f05d89b4 (under TEMP)
+prepared %TEMP%\erp-demo-98103508-0d75-42d0-b14c-0312f05d89b4\demo.sqlite 2026
+ready port=5347 pid=25852 at=16:13:48
+ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+posted AP AP-STOCK34
+posted AR AR-STOCK34
+posted AR AR-ADJ37
+posted AR AR-LEDGER37A
+posted AR AR-LEDGER37B
+saved order PO-DEMO35
+saved quote QT-DEMO35
+confirmed event AI26-DEMO
+saved JPY rates 2026-03-10
+saved dimensions DEPT, COST
+saved payment terms N10W
+capture done shots=152
+capture exit 0
+account receipt: 8 files -> <evidence>\window\out\slot\account-receipt.txt
+cleanup ok
+cleanup evidence: helper exit=0
+cleanup evidence: receipt path=<evidence>\window\out\slot\account-receipt.txt lines=10 sha256=f1e1b5c066b11468b71ae172f6fd53b3562f2cf43694633dc4986836d09c32f3
+cleanup evidence: account path=%TEMP%\erp-demo-98103508-0d75-42d0-b14c-0312f05d89b4 exists=False
+cleanup evidence: port=5347 listening=False
