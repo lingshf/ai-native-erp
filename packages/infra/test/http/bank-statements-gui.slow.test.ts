@@ -15,7 +15,7 @@ import { expectWordsWhole } from "../support/ledger-interpret-gui.ts";
 import { expectTheme, teachingOn } from "../support/textbook-walkthrough.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
-import { activate, choose, type, typeDate } from "../support/trade-gui/keyboard.ts";
+import { activate, choose, tabTo, type, typeDate } from "../support/trade-gui/keyboard.ts";
 
 const phase: Phase = (name, started) => guiPhase("bank-statements", name, started);
 const log = diagnostics("bank-statements");
@@ -101,13 +101,15 @@ async function importStatement(page: Page, flow: Case) {
   await activate(page, button(page, t("bankStatement.confirm")));
 }
 
-/** The confirmed statement's detail: heading, facts and its three lines, without overflow. */
+/** The confirmed statement's detail: heading, facts, its three lines and [Void] reached by Tab, without
+ * overflow. */
 async function expectDetail(page: Page, flow: Case, name: string) {
   const t = bankText(flow.language);
   const number = march(flow).number;
   await page.getByRole("heading", { name: t("bankStatement.detail", { number }) }).waitFor();
   const lines = page.getByRole("table", { name: t("bankStatement.lines"), exact: true });
   await expect.poll(() => lines.locator("tbody tr").count()).toBe(3);
+  await tabTo(page, button(page, t("bankStatement.void")));
   await expectNoOverflow(page, name);
   await expectWordsWhole(lines, `${name} lines`);
   await expectWordsWhole(page.locator(".bank-facts"), `${name} facts`);
