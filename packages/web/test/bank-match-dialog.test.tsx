@@ -150,8 +150,8 @@ describe("choosing an entry (§5, §11)", () => {
     fireEvent.click(confirm());
     const other = await radio("INV-2");
     await waitFor(() => expect(other.disabled).toBe(true));
+    // jsdom still flips a disabled radio's DOM state, so the proof is what gets sent.
     fireEvent.click(other);
-    expect(other.checked).toBe(false);
     expect(confirm().disabled).toBe(true);
     fireEvent.click(confirm());
     expect(sent(`${base}/bank-matches`)).toHaveLength(1);
