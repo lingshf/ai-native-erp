@@ -1,7 +1,7 @@
 // FG26-A (D1177 AC11, first slice): in real Chrome by keyboard alone, from the sidebar: register
 // a bank account → import a statement whose closing is wrong once (balance_mismatch), corrected →
-// confirm → the statement's detail, again read at 390 px. zh/red with teaching on, en/green with it
-// off. No browser dialog may open (R3, task book "R3 对话框"). FG26-B and C append their steps.
+// confirm → the statement's detail. zh/red with teaching on at 1440 px (detail read again at 390 px),
+// en/green with it off and every step at 390 px; each step asserts no sideways overflow. No browser dialog may open (R3, task book "R3 对话框"). FG26-B and C append their steps.
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import type { Page } from "playwright";
@@ -23,12 +23,18 @@ const harness = guiHarness(phase, log);
 const servers: Server[] = [];
 let address = "";
 
-type Case = { language: Language; theme: Theme; teaching: boolean; accountCode: string };
+type Case = {
+  language: Language;
+  theme: Theme;
+  teaching: boolean;
+  accountCode: string;
+  width: number;
+};
 
 /** Each case registers its own fresh cash account, so both start from a nil ledger balance. */
 const cases: readonly Case[] = [
-  { language: "zh", theme: "red", teaching: true, accountCode: "1000" },
-  { language: "en", theme: "green", teaching: false, accountCode: "1005" },
+  { language: "zh", theme: "red", teaching: true, accountCode: "1000", width: 1440 },
+  { language: "en", theme: "green", teaching: false, accountCode: "1005", width: 390 },
 ];
 
 /** A March statement whose bank references are unique to the case's account. */
@@ -85,10 +91,12 @@ async function importStatement(page: Page, flow: Case) {
   const mismatch = page.getByText(t("bankStatement.error.balance_mismatch"));
   await mismatch.waitFor();
   expect(await button(page, t("bankStatement.confirm")).isDisabled()).toBe(true);
+  await expectNoOverflow(page, `preview error ${flow.language} ${flow.width}`);
   await type(page, page.locator("#bank-closing"), statement.closing);
   await activate(page, button(page, t("bankStatement.preview")));
   const preview = page.getByRole("table", { name: t("bankStatement.lines"), exact: true });
   await expect.poll(() => preview.locator("tbody tr").count()).toBe(3);
+  await expectNoOverflow(page, `preview ${flow.language} ${flow.width}`);
   expect(await mismatch.count()).toBe(0);
   await activate(page, button(page, t("bankStatement.confirm")));
 }
@@ -116,10 +124,14 @@ test.each(cases)(
         if (flow.teaching) await teachingOn(page, language, theme);
         await page.goto(`${address}/#/?company=DEFAULT`);
         await expectTheme(page, theme);
+        await page.setViewportSize({ width: flow.width, height: 1000 });
       }, []);
+      const width = ` `;
       await dialogs.step("register", () => register(page, flow), []);
+      await expectNoOverflow(page, `register `);
       await dialogs.step("import", () => importStatement(page, flow), []);
-      await dialogs.step("detail", () => expectDetail(page, flow, `detail ${language}`), []);
+      await expectNoOverflow(page, `import `);
+      await dialogs.step("detail", () => expectDetail(page, flow, `detail ${width}`), []);
       await page.setViewportSize({ width: 390, height: 1000 });
       await dialogs.step("narrow", () => expectDetail(page, flow, `detail ${language} 390`), []);
       dialogs.close();
