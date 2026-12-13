@@ -1223,3 +1223,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1191 | 表 | FG26-B bundle 别名噪声：B 新增 zod 导出使首屏 index chunk 的导出由 61 增至 63，… | [design/tasks/FG26-bank-statement-reconciliation.md:351](tasks/FG26-bank-statement-reconciliation.md) |
 | D1192 | 表 | FAMA-55 设计：新增 FA-28 资产组减值计算器 `/asset-group-impairment`（导航“总账… | [design/tasks/FAMA-55-asset-group-impairment.md:222](tasks/FAMA-55-asset-group-impairment.md) |
 | D1193 | 表 | FG26-B 首屏 +4 B：FG27-A 先合并并带入 D1186 的 422 码与标签，B 的首屏预算按 D1188… | [design/tasks/FG26-bank-statement-reconciliation.md:352](tasks/FG26-bank-statement-reconciliation.md) |
+| D1194 | 表 | FG26-C 任务书修正（§6 BANK 凭证 `sourceRef`）：`receipts_source` 为 UNI… | [design/tasks/FG26-bank-statement-reconciliation.md:353](tasks/FG26-bank-statement-reconciliation.md) |
