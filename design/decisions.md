@@ -1219,3 +1219,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1187 | 表 | v0.42.0 的 app 树取 `365fa19035daae7f0424c12995aa5be2468e7d00`（… | [design/tasks/S65.md:196](tasks/S65.md) |
 | D1188 | 表 | D1186 的共用 422 `UNPROCESSABLE` 错误码与标签 `api.error.unprocessabl`… | [design/tasks/FG27-cash-forecast.md:176](tasks/FG27-cash-forecast.md) |
 | D1189 | 表 | FG27-A 新路由预算（≤ 16,384 B）的计量口径：计入本路由自己的 JS chunk 及其 CSS | [design/tasks/FG27-cash-forecast.md:177](tasks/FG27-cash-forecast.md) |
+| D1190 | 表 | 现金预测金额上限按最小单位定义：每个渲染槽的绝对值 ≤ 99,999,999,999,999 最小单位，本位币小数位 0… | [design/tasks/FG27-cash-forecast.md:178](tasks/FG27-cash-forecast.md) |
