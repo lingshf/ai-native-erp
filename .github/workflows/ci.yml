@@ -113,7 +113,7 @@ jobs:
         run: node scripts/ci.ts summary
 
   shards:
-    name: test shard ${{ matrix.shard }}/${{ strategy.job-total }}
+    name: test shards
     needs: plan
     if: needs.plan.outputs.all == 'true'
     runs-on: ubuntu-latest
