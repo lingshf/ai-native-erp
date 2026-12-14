@@ -44,7 +44,13 @@ describe("bank accounts (§2)", () => {
     expect((screen.getByLabelText(t("bankStatement.account")) as HTMLSelectElement).value).toBe(
       accountId,
     );
-    expect(screen.getByRole("link", { name: t("bankStatement.import") })).toBeTruthy();
+    // NAV-01a a2b: the list is the menu parent of the import page and of each statement.
+    expect(screen.getByRole("link", { name: "2026-03" }).getAttribute("href")).toMatch(
+      new RegExp(`^#/bank-statements/${statementId}\\?`),
+    );
+    expect(
+      screen.getByRole("link", { name: t("bankStatement.import") }).getAttribute("href"),
+    ).toMatch(/^#\/bank-statements\/import\?/);
     fireEvent.change(screen.getByLabelText(t("bankStatement.account")), { target: { value: "" } });
     expect(await screen.findByRole("heading", { name: t("bankStatement.register") })).toBeTruthy();
   });

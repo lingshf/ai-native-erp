@@ -58,7 +58,7 @@ describe("Expected credit loss page: results (FAMA-36)", () => {
 
   it("opens ?sample=FA-18 with four rows, the basis in words and the journal, reading nothing", async () => {
     const fetcher = await open();
-    const group = screen.getByRole("group", { name: "总账与结账" });
+    const group = screen.getByRole("group", { name: "金融工具与长期投资" });
     expect(
       within(group).getByRole("link", { name: "债权投资减值（三阶段）" }).getAttribute("href"),
     ).toBe("#/expected-credit-loss");

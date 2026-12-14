@@ -56,7 +56,7 @@ describe("lease-liability page: results (FAMA-32)", () => {
     const fetcher = serve();
     prefer("zh", true, "red");
     render(<App />);
-    const group = await screen.findByRole("group", { name: "总账与结账" });
+    const group = await screen.findByRole("group", { name: "负债与权益" });
     expect(
       within(group).getByRole("link", { name: "租赁负债（承租人）" }).getAttribute("href"),
     ).toBe("#/lease-liability");

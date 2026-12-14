@@ -52,7 +52,7 @@ describe("consolidation page: results (FAMA-31)", () => {
     const fetcher = serve();
     prefer("zh", true, "red");
     render(<App />);
-    const group = await screen.findByRole("group", { name: "总账与结账" });
+    const group = await screen.findByRole("group", { name: "金融工具与长期投资" });
     expect(
       within(group).getByRole("link", { name: "合并抵销（工作底稿）" }).getAttribute("href"),
     ).toBe("#/consolidation-elimination");

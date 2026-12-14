@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { NavLink } from "react-router-dom";
 import type { Language } from "../ui/index.ts";
-import { type NavItem, navigation } from "./navigation.ts";
-import { shellText } from "./shell-text.ts";
+import { headingId, type NavGroup, type NavItem, navigation } from "./navigation.ts";
+import { type ShellKey, shellText } from "./shell-text.ts";
 
 type SidebarProps = {
   language: Language;
@@ -12,6 +12,20 @@ type SidebarProps = {
   /** The open snapshot report's query string, or "". */
   reportSearch: string;
 };
+
+type TitledGroupProps = { heading: ShellKey; title: string; children: ReactNode };
+
+/** Links named by a heading; groups and their subheadings render the same way. */
+function TitledGroup({ heading, title, children }: TitledGroupProps) {
+  const id = headingId(heading);
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: UI-14 link groups; fieldset is for form controls and would need new CSS.
+    <div className="nav-group" role="group" aria-labelledby={id}>
+      <span id={id}>{title}</span>
+      {children}
+    </div>
+  );
+}
 
 export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps) {
   const t = shellText(language);
@@ -35,22 +49,25 @@ export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps
     </NavLink>
   );
 
+  const group = (entry: NavGroup) => {
+    if (entry.heading === null) {
+      return (
+        <div key="top" className="nav-group">
+          {entry.links.map(link)}
+        </div>
+      );
+    }
+    return (
+      <TitledGroup key={entry.heading} heading={entry.heading} title={t(entry.heading)}>
+        {"sections" in entry ? entry.sections.map(group) : entry.links.map(link)}
+      </TitledGroup>
+    );
+  };
+
   return (
     <aside className="sidebar">
       <nav className="nav" ref={nav} aria-label={t("shell.navigation")}>
-        {navigation.map(({ heading, links }) =>
-          heading === null ? (
-            <div key="top" className="nav-group">
-              {links.map(link)}
-            </div>
-          ) : (
-            // biome-ignore lint/a11y/useSemanticElements: UI-14 link groups; fieldset is for form controls and would need new CSS.
-            <div key={heading.id} className="nav-group" role="group" aria-labelledby={heading.id}>
-              <span id={heading.id}>{t(heading.label)}</span>
-              {links.map(link)}
-            </div>
-          ),
-        )}
+        {navigation.map(group)}
       </nav>
     </aside>
   );

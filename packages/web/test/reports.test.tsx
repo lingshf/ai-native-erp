@@ -329,6 +329,10 @@ describe("TC-AM03-09/12 real Router and Query consumers (mock HTTP)", () => {
     fireEvent.change(screen.getByLabelText(label("zh", "reports.stage")), {
       target: { value: "postClosing" },
     });
+    // NAV-01a a2b: a trial balance row is the menu parent of the account's ledger.
+    expect(screen.getByRole("link", { name: "1100 原始 Cash" }).getAttribute("href")).toMatch(
+      /^#\/reports\/ledger\/1100\?/,
+    );
     fireEvent.click(screen.getByRole("link", { name: "1100 原始 Cash" }));
     await screen.findByText("原始 memo 1");
     const ledgerUrl = new URL(String(ledger.mock.calls[0]?.[0]), "http://localhost");

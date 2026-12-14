@@ -69,7 +69,7 @@ describe("deferred-tax page: results (FAMA-28)", () => {
     const fetcher = serve();
     prefer("zh", true, "red");
     render(<App />);
-    const group = await screen.findByRole("group", { name: "总账与结账" });
+    const group = await screen.findByRole("group", { name: "收入、所得税与坏账" });
     expect(
       within(group).getByRole("link", { name: "所得税费用与递延所得税" }).getAttribute("href"),
     ).toBe("#/deferred-tax");
