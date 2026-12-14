@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1300" viewBox="0 0 1600 1300" font-family="'Segoe UI','Microsoft YaHei',sans-serif" role="img" aria-labelledby="t">
+<title id="t">左侧主菜单：现状与新布局示意</title>
+<rect width="1600" height="1300" fill="#faf9f8"/>
+<text x="20" y="34" font-size="15" font-weight="600" fill="#201f1e">A 现状（main dbc9630）</text>
+<text x="20" y="54" font-size="11" fill="#605e5c">71 项全部展开；链接最小高 36 px，合计 ≥ 2,556 px</text>
+<rect x="20" y="66" width="280" height="1038" rx="6" fill="#fff" stroke="#d2d0ce"/>
+<text x="40" y="99" font-size="13" fill="#201f1e">运行状态</text>
+<text x="40" y="133" font-size="13" fill="#201f1e">迁移核对</text>
+<text x="34" y="161" font-size="11" font-weight="600" fill="#605e5c">基础配置</text>
+<text x="40" y="189" font-size="13" fill="#201f1e">公司</text>
+<text x="40" y="223" font-size="13" fill="#201f1e">科目表</text>
+<text x="40" y="257" font-size="13" fill="#201f1e">财务维度</text>
+<text x="40" y="291" font-size="13" fill="#201f1e">贸易主数据</text>
+<text x="40" y="325" font-size="13" fill="#201f1e">汇率</text>
+<text x="34" y="353" font-size="11" font-weight="600" fill="#605e5c">凭证与业务事件</text>
+<text x="40" y="381" font-size="13" fill="#201f1e">凭证</text>
+<text x="40" y="415" font-size="13" fill="#201f1e">业务事件</text>
+<text x="34" y="443" font-size="11" font-weight="600" fill="#605e5c">贸易往来</text>
+<text x="40" y="471" font-size="13" fill="#201f1e">销售报价单</text>
+<text x="40" y="505" font-size="13" fill="#201f1e">采购 / 销售订单</text>
+<text x="40" y="539" font-size="13" fill="#201f1e">采购与销售发票</text>
+<text x="40" y="573" font-size="13" fill="#201f1e">付款与收款</text>
+<text x="40" y="607" font-size="13" fill="#201f1e">预付、贷项与专用纠错</text>
+<text x="40" y="641" font-size="13" fill="#201f1e">库存</text>
+<text x="40" y="675" font-size="13" fill="#201f1e">存货计价方法对照</text>
+<text x="40" y="709" font-size="13" fill="#201f1e">存货跌价准备</text>
+<text x="40" y="743" font-size="13" fill="#201f1e">往来未结项与账龄</text>
+<text x="40" y="777" font-size="13" fill="#201f1e">现金预测</text>
+<text x="34" y="805" font-size="11" font-weight="600" fill="#605e5c">总账与结账</text>
+<text x="40" y="833" font-size="13" fill="#201f1e">总账报表</text>
+<text x="40" y="867" font-size="13" fill="#201f1e">总账明细</text>
+<text x="40" y="901" font-size="13" fill="#201f1e">税结算</text>
+<text x="40" y="935" font-size="13" fill="#201f1e">汇率重估</text>
+<text x="40" y="969" font-size="13" fill="#201f1e">期末结账</text>
+<text x="40" y="1003" font-size="13" fill="#201f1e">银行存款余额调节表</text>
+<rect x="28" y="1016" width="264" height="32" rx="4" fill="#fbe9e7"/>
+<rect x="28" y="1024" width="3" height="16" rx="1.5" fill="#b3261e"/>
+<text x="40" y="1037" font-size="13" font-weight="600" fill="#b3261e">银行对账单</text>
+<rect x="28" y="1050" width="264" height="36" rx="4" fill="#f3f2f1" stroke="#d2d0ce" stroke-dasharray="4 3"/>
+<text x="160" y="1073" font-size="12" fill="#605e5c" text-anchor="middle">…还有 45 项（总账 21、报表 1、管理 23）</text>
+<text x="340" y="34" font-size="15" font-weight="600" fill="#201f1e">B 新布局默认（1440 宽）</text>
+<text x="340" y="54" font-size="11" fill="#605e5c">常用 4 组展开；专题与设置折叠</text>
+<rect x="340" y="66" width="280" height="1124" rx="6" fill="#fff" stroke="#d2d0ce"/>
+<rect x="350" y="78" width="260" height="32" rx="4" fill="#fff" stroke="#d2d0ce" stroke-width="1"/>
+<text x="360" y="99" font-size="13" fill="#605e5c">搜索菜单…</text>
+<rect x="582" y="85" width="18" height="18" rx="3" fill="#f3f2f1" stroke="#d2d0ce"/>
+<text x="588" y="98" font-size="11" fill="#605e5c">/</text>
+<text x="354" y="140" font-size="12" font-weight="600" fill="#605e5c">▾ 收藏</text>
+<text x="370" y="171" font-size="13" fill="#201f1e">凭证</text>
+<text x="370" y="205" font-size="13" fill="#201f1e">往来未结项与账龄</text>
+<text x="354" y="238" font-size="12" font-weight="600" fill="#605e5c">▸ 最近使用</text>
+<text x="604" y="238" font-size="11" fill="#605e5c" text-anchor="end">3</text>
+<text x="360" y="277" font-size="13" fill="#201f1e">运行状态</text>
+<text x="354" y="310" font-size="12" font-weight="600" fill="#605e5c">▾ 日常记账</text>
+<text x="370" y="341" font-size="13" fill="#201f1e">凭证</text>
+<text x="370" y="375" font-size="13" fill="#201f1e">业务事件</text>
+<rect x="348" y="388" width="264" height="32" rx="4" fill="#fbe9e7"/>
+<rect x="348" y="396" width="3" height="16" rx="1.5" fill="#b3261e"/>
+<text x="370" y="409" font-size="13" font-weight="600" fill="#b3261e">银行对账单</text>
+<text x="370" y="443" font-size="13" fill="#201f1e">银行存款余额调节表</text>
+<text x="354" y="476" font-size="12" font-weight="600" fill="#605e5c">▾ 采购与销售</text>
+<text x="370" y="507" font-size="13" fill="#201f1e">销售报价单</text>
+<text x="370" y="541" font-size="13" fill="#201f1e">采购 / 销售订单</text>
+<text x="370" y="575" font-size="13" fill="#201f1e">采购与销售发票</text>
+<text x="370" y="609" font-size="13" fill="#201f1e">付款与收款</text>
+<text x="370" y="643" font-size="13" fill="#201f1e">预付、贷项与专用纠错</text>
+<text x="370" y="677" font-size="13" fill="#201f1e">库存</text>
+<text x="354" y="710" font-size="12" font-weight="600" fill="#605e5c">▾ 期末结账</text>
+<text x="370" y="741" font-size="13" fill="#201f1e">汇率重估</text>
+<text x="370" y="775" font-size="13" fill="#201f1e">税结算</text>
+<text x="370" y="809" font-size="13" fill="#201f1e">成本结转过账</text>
+<text x="370" y="843" font-size="13" fill="#201f1e">摊销计划（FG32-A）</text>
+<text x="370" y="877" font-size="13" fill="#201f1e">期末结账</text>
+<text x="354" y="910" font-size="12" font-weight="600" fill="#605e5c">▾ 报表与查询</text>
+<text x="370" y="941" font-size="13" fill="#201f1e">试算平衡表</text>
+<text x="370" y="975" font-size="13" fill="#201f1e">总账报表</text>
+<text x="370" y="1009" font-size="13" fill="#201f1e">总账明细</text>
+<text x="370" y="1043" font-size="13" fill="#201f1e">往来未结项与账龄</text>
+<text x="370" y="1077" font-size="13" fill="#201f1e">现金预测</text>
+<text x="354" y="1110" font-size="12" font-weight="600" fill="#605e5c">▸ 财务会计专题</text>
+<text x="604" y="1110" font-size="11" fill="#605e5c" text-anchor="end">22</text>
+<text x="354" y="1140" font-size="12" font-weight="600" fill="#605e5c">▸ 管理会计</text>
+<text x="604" y="1140" font-size="11" fill="#605e5c" text-anchor="end">23</text>
+<text x="354" y="1170" font-size="12" font-weight="600" fill="#605e5c">▸ 设置与迁移</text>
+<text x="604" y="1170" font-size="11" fill="#605e5c" text-anchor="end">6</text>
+<text x="660" y="34" font-size="15" font-weight="600" fill="#201f1e">C 展开“财务会计专题”</text>
+<text x="660" y="54" font-size="11" fill="#605e5c">当前页所在组自动展开；二级小标题</text>
+<rect x="660" y="66" width="280" height="792" rx="6" fill="#fff" stroke="#d2d0ce"/>
+<rect x="670" y="78" width="260" height="32" rx="4" fill="#fff" stroke="#d2d0ce" stroke-width="1"/>
+<text x="680" y="99" font-size="13" fill="#605e5c">搜索菜单…</text>
+<rect x="902" y="85" width="18" height="18" rx="3" fill="#f3f2f1" stroke="#d2d0ce"/>
+<text x="908" y="98" font-size="11" fill="#605e5c">/</text>
+<text x="680" y="141" font-size="13" fill="#201f1e">运行状态</text>
+<text x="674" y="174" font-size="12" font-weight="600" fill="#605e5c">▸ 日常记账</text>
+<text x="924" y="174" font-size="11" fill="#605e5c" text-anchor="end">4</text>
+<text x="674" y="204" font-size="12" font-weight="600" fill="#605e5c">▸ 采购与销售</text>
+<text x="924" y="204" font-size="11" fill="#605e5c" text-anchor="end">6</text>
+<text x="674" y="234" font-size="12" font-weight="600" fill="#605e5c">▸ 期末结账</text>
+<text x="924" y="234" font-size="11" fill="#605e5c" text-anchor="end">5</text>
+<text x="674" y="264" font-size="12" font-weight="600" fill="#605e5c">▸ 报表与查询</text>
+<text x="924" y="264" font-size="11" fill="#605e5c" text-anchor="end">5</text>
+<text x="674" y="294" font-size="12" font-weight="600" fill="#605e5c">▾ 财务会计专题</text>
+<text x="690" y="318" font-size="10.5" fill="#605e5c">资产</text>
+<text x="690" y="345" font-size="13" fill="#201f1e">固定资产折旧方法</text>
+<text x="690" y="379" font-size="13" fill="#201f1e">无形资产与研发支出</text>
+<text x="690" y="413" font-size="13" fill="#201f1e">投资性房地产</text>
+<rect x="668" y="426" width="264" height="32" rx="4" fill="#fbe9e7"/>
+<rect x="668" y="434" width="3" height="16" rx="1.5" fill="#b3261e"/>
+<text x="690" y="447" font-size="13" font-weight="600" fill="#b3261e">资产组减值</text>
+<text x="690" y="481" font-size="13" fill="#201f1e">存货计价方法对照</text>
+<text x="690" y="515" font-size="13" fill="#201f1e">存货跌价准备</text>
+<text x="690" y="549" font-size="13" fill="#201f1e">借款费用</text>
+<text x="690" y="583" font-size="13" fill="#201f1e">政府补助</text>
+<text x="690" y="610" font-size="10.5" fill="#605e5c">金融工具与长期投资</text>
+<rect x="668" y="616" width="264" height="36" rx="4" fill="#f3f2f1" stroke="#d2d0ce" stroke-dasharray="4 3"/>
+<text x="800" y="639" font-size="12" fill="#605e5c" text-anchor="middle">7 项（债权投资 … 合并抵销）</text>
+<text x="690" y="674" font-size="10.5" fill="#605e5c">负债与权益</text>
+<rect x="668" y="680" width="264" height="36" rx="4" fill="#f3f2f1" stroke="#d2d0ce" stroke-dasharray="4 3"/>
+<text x="800" y="703" font-size="12" fill="#605e5c" text-anchor="middle">4 项（租赁负债 … 每股收益）</text>
+<text x="690" y="738" font-size="10.5" fill="#605e5c">收入、所得税与坏账</text>
+<rect x="668" y="744" width="264" height="36" rx="4" fill="#f3f2f1" stroke="#d2d0ce" stroke-dasharray="4 3"/>
+<text x="800" y="767" font-size="12" fill="#605e5c" text-anchor="middle">3 项（收入确认 … 坏账准备）</text>
+<text x="674" y="808" font-size="12" font-weight="600" fill="#605e5c">▸ 管理会计</text>
+<text x="924" y="808" font-size="11" fill="#605e5c" text-anchor="end">23</text>
+<text x="674" y="838" font-size="12" font-weight="600" fill="#605e5c">▸ 设置与迁移</text>
+<text x="924" y="838" font-size="11" fill="#605e5c" text-anchor="end">6</text>
+<text x="980" y="34" font-size="15" font-weight="600" fill="#201f1e">D 搜索</text>
+<text x="980" y="54" font-size="11" fill="#605e5c">“/” 聚焦；中英与别名匹配；无结果转 ✦</text>
+<rect x="980" y="66" width="280" height="350" rx="6" fill="#fff" stroke="#d2d0ce"/>
+<rect x="990" y="78" width="260" height="32" rx="4" fill="#fff" stroke="#b3261e" stroke-width="2"/>
+<text x="1000" y="99" font-size="13" fill="#201f1e">汇率</text>
+<rect x="1222" y="85" width="18" height="18" rx="3" fill="#f3f2f1" stroke="#d2d0ce"/>
+<text x="1228" y="98" font-size="11" fill="#605e5c">/</text>
+<text x="994" y="135" font-size="11" font-weight="600" fill="#605e5c">搜索结果（2）</text>
+<rect x="988" y="142" width="264" height="32" rx="4" fill="#fbe9e7"/>
+<rect x="988" y="150" width="3" height="16" rx="1.5" fill="#b3261e"/>
+<text x="1000" y="163" font-size="13" font-weight="600" fill="#b3261e">汇率</text>
+<text x="1244" y="163" font-size="10.5" fill="#605e5c" text-anchor="end">设置与迁移</text>
+<text x="1000" y="197" font-size="13" fill="#201f1e">汇率重估</text>
+<text x="1244" y="197" font-size="10.5" fill="#605e5c" text-anchor="end">期末结账</text>
+<text x="1000" y="226" font-size="12" fill="#605e5c">Enter 打开第一项 · Esc 清除</text>
+<rect x="990" y="250" width="260" height="32" rx="4" fill="#fff" stroke="#b3261e" stroke-width="2"/>
+<text x="1000" y="271" font-size="13" fill="#201f1e">把房租分12个月摊</text>
+<rect x="1222" y="257" width="18" height="18" rx="3" fill="#f3f2f1" stroke="#d2d0ce"/>
+<text x="1228" y="270" font-size="11" fill="#605e5c">/</text>
+<text x="994" y="307" font-size="11" font-weight="600" fill="#605e5c">搜索结果（0）</text>
+<text x="1000" y="330" font-size="12" fill="#605e5c">没有匹配的页面。</text>
+<rect x="990" y="338" width="260" height="34" rx="4" fill="#f3f2f1" stroke="#d2d0ce"/>
+<text x="1000" y="360" font-size="13" fill="#201f1e">✦ 问 AI：把房租分12个月摊</text>
+<text x="1000" y="398" font-size="12" fill="#605e5c">打开 ✦ 命令栏并带上这句话</text>
+<text x="1300" y="34" font-size="15" font-weight="600" fill="#201f1e">E 窄屏（390 宽）</text>
+<text x="1300" y="54" font-size="11" fill="#605e5c">横向条：组为可切换的芯片，折叠组只显示芯片</text>
+<rect x="1300" y="66" width="280" height="230" rx="6" fill="#fff" stroke="#d2d0ce"/>
+<rect x="1300" y="66" width="280" height="44" rx="6" fill="#fff" stroke="#d2d0ce"/>
+<text x="1312" y="94" font-size="13" font-weight="600" fill="#201f1e">ERP</text>
+<rect x="1484" y="76" width="84" height="26" rx="4" fill="#f3f2f1" stroke="#d2d0ce"/>
+<text x="1494" y="94" font-size="12" fill="#201f1e">✦ 问 AI</text>
+<rect x="1308" y="118" width="264" height="30" rx="4" fill="#fff" stroke="#d2d0ce"/>
+<text x="1318" y="138" font-size="12" fill="#605e5c">搜索菜单…</text>
+<clipPath id="strip"><rect x="1304" y="154" width="272" height="56"/></clipPath>
+<g clip-path="url(#strip)">
+<rect x="1308" y="158" width="94" height="44" rx="22" fill="#f3f2f1" stroke="#d2d0ce"/>
+<text x="1316" y="185" font-size="12.5" fill="#201f1e">▾ 日常记账</text>
+<text x="1414" y="185" font-size="12.5" fill="#201f1e">凭证</text>
+<text x="1460" y="185" font-size="12.5" fill="#201f1e">业务事件</text>
+<rect x="1524" y="158" width="81" height="44" rx="4" fill="#fbe9e7"/>
+<text x="1532" y="185" font-size="12.5" fill="#b3261e" font-weight="600">银行对账单</text>
+<rect x="1532" y="198" width="65" height="3" rx="1.5" fill="#b3261e"/>
+<text x="1617" y="185" font-size="12.5" fill="#201f1e">银行存款余额调节表</text>
+<rect x="1746" y="158" width="107" height="44" rx="22" fill="#f3f2f1" stroke="#d2d0ce"/>
+<text x="1754" y="185" font-size="12.5" fill="#201f1e">▸ 采购与销售</text>
+</g>
+<text x="1312" y="236" font-size="11" fill="#605e5c">← 横向滚动，当前页自动滚入视野 →</text>
+<text x="1312" y="256" font-size="11" fill="#605e5c">每个链接与芯片高 ≥ 44 px</text>
+<text x="20" y="1284" font-size="11" fill="#605e5c">示意图：颜色取红色主题的近似值，字号与间距为示意；以 NAV-01 任务书文字为准。</text>
+</svg>
