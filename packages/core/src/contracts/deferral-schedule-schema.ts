@@ -108,22 +108,19 @@ export const deferralScheduleDetailSchema = z.strictObject({
   comparison,
 });
 export const deferralEntryPreviewSchema = z.strictObject({
-  status: z.literal("preview"),
-  preview: z.strictObject({
-    period: z.string(),
-    date: z.string(),
-    sourceRef: z.string(),
-    amountMinor: minor,
-    lines: z.array(
-      z.strictObject({
-        account: z.string(),
-        name: z.string(),
-        debitMinor: minor,
-        creditMinor: minor,
-      }),
-    ),
-    fingerprint,
-  }),
+  period: z.string(),
+  date: z.string(),
+  sourceRef: z.string(),
+  amountMinor: minor,
+  lines: z.array(
+    z.strictObject({
+      account: z.string(),
+      name: z.string(),
+      debitMinor: minor,
+      creditMinor: minor,
+    }),
+  ),
+  fingerprint,
 });
 export const deferralPeriodReceiptSchema = z.strictObject({
   scheduleId: z.string(),
