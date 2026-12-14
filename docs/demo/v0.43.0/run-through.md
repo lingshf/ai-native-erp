@@ -13,7 +13,7 @@
 
 ## 2 授权与端口
 
-协调者批准独占 Chrome/Node 窗口，顺序为先门 2、后正式窗口。端口 6756（非 4173、4393）。窗口 10:27:08–11:00:51（PT，2026-12-14）。
+协调者批准独占 Chrome/Node 窗口，顺序为先门 2、后正式窗口。端口 6756（非 4173、4393）。窗口 10:27:03 开始（build 10:27:08 结束），11:00:51 结束（PT，2026-12-14）。
 
 ## 3 门 2 迭代（须披露）
 
@@ -29,7 +29,7 @@
 #995 修复要点：
 
 - 84b 的两条拒绝（输入错误与 `balance_mismatch`）均入框并加守卫；关闭对账时若期初错误，两条拒绝同时出现。
-- 场景 87：4 月两行（L2 `p-p2` 与 L3 `rent-04`）均为跨期（相差 8 天，窗口 3）；断言“跨期勾选未勾 → 【匹配】禁用 → 勾选 → 启用”，替身对禁用点击与未勾选的匹配（缺 `confirmCrossPeriod`）返回 400。3 月 B7 `rent-03` 为窗口内，不受影响。
+- 场景 87：4 月两行均为跨期（窗口 3 天）：L2 `p-p2` 对 B6 相差 8 天，L3 `rent-04` 对 B8 相差 19 天；断言“跨期勾选未勾 → 【匹配】禁用 → 勾选 → 启用”，替身对禁用点击与未勾选的匹配（缺 `confirmCrossPeriod`）返回 400。3 月 B7 `rent-03` 为窗口内，不受影响。
 - 场景 78：实际标签为“可收回金额”，README 中的“减值后合计”已更正。
 
 **4393 服务**：协调者授权窗口前停止并在窗口后恢复 4393 服务。停止 PID 59628（仅按 PID；命令行、工作目录与 DB 路径已记录在窗口外），窗口后以相同命令、工作目录、环境与 DB 重启，新 PID 54004，`http://127.0.0.1:4393/` 返回 200。停机约 10:26–11:01（PT）。该 DB 未被本窗口读写。
@@ -40,7 +40,7 @@
 
 脚本 sha256（按提交 blob 字节）：capture `28cda52ac27a2eee09a8b986b18593455f7cbf40a822be7eb16e57df7a506529`；run `67a4521319bb4b6f015783c986fdfc5bde0e55c05becfeab85bbe1212c8935d7`；window-commands `5c49897a87f8d3728adfecb34e7f15583152d627c42d29c278fa83af54fb91f9`（与窗口日志 `entry-sha256` 一致）。
 
-| 步骤 | 时间（PT） | exit |
+| 步骤 | 结束时间（PT） | exit |
 |---|---|---|
 | build | 10:27:08 | 0 |
 | browser-dry | 10:43:25 | 0 |
@@ -59,8 +59,8 @@
 - 演示 AI 为脚本化输出，不代表真实模型质量。
 - 桩环境演练（`stub-rehearsal`）输出中有 6 行匹配“FAIL”，我未逐行检视，演练末尾为 `REHEARSAL PASSED`；该输出不入库。
 - scripts README 中的自测用例数（capture、screen、shoot-guard、window-commands）可能已过期，未核对。
-- 门 2 的 a–m 共 13 次尝试均靠替身不能建模的真实 DOM 发现问题，说明替身不能替代门 2（第 3 节）。
+- 门 2 的 a–m 共 13 次尝试中，a–j 的失败源于替身未建模的真实 DOM 差异（b 为人工中止）；k、l、m 为工具树不洁、人工中止与预检超时，并非 DOM 差异（第 3 节）。
 - 本窗口为我自己的运行证据，尚无 QA 对截图的目检抽查；**未做对全部 224 张的视觉验收**。
-- slot 阶段被排除的外来进程共 41 条（SR-X1 2、SR-X2 33、SR-X3 4、SR-X5 1、SR-X6 1），明细含命令行与路径，不入库，`slot-run-summary.log` 中已删除；`PSModulePath` 行同样删除；slot 阶段最后一次计数 `counted-after=0`，`step demo-v0.43.0 exit=0`。
+- slot 阶段被排除的外来进程共 41 条（SR-X1 2、SR-X2 33、SR-X3 4、SR-X5 1、SR-X6 1），明细含命令行与路径，不入库；**分项计数抄录自未提交的原始记录，不能由本 PR 独立复核**，可核对的只有 `counted-after=0`；`slot-run-summary.log` 中已删除；`PSModulePath` 行同样删除；slot 阶段最后一次计数 `counted-after=0`，`step demo-v0.43.0 exit=0`。
 - 未提交：`snapshot.tsv`、`excluded`/`processes` 明细、gate-snapshot 原始 tsv、原始 `slot-summary.log`。文本日志已脱敏（`<app>`、`<tool>`、`<evidence>`、`%TEMP%`），哈希见 `evidence-sha256.txt`（按提交字节）。
 - tag 目标未定（D1022③ 在日期 PR 决定）。v0.40.0 至 v0.43.0 均未打 tag。
