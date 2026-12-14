@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import type { Language } from "../ui/index.ts";
+import type { AskAi } from "../ai-command/ask-ai-button.tsx";
 import { groupId, navLinks, ownerGroup, readNav, writeNav } from "./nav-state.ts";
+import { NavSearchBox, NavSearchResults } from "./nav-search-box.tsx";
 import { labelOf, type NavGroup, type NavItem, navigation } from "./navigation.ts";
 import { shellText } from "./shell-text.ts";
 
@@ -12,9 +14,11 @@ type SidebarProps = {
   keep: string;
   /** The open snapshot report's query string, or "". */
   reportSearch: string;
+  /** Opens the command bar; a search with no results offers it (NAV-01c). */
+  askAi: AskAi;
 };
 
-export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps) {
+export function Sidebar({ language, pathname, keep, reportSearch, askAi }: SidebarProps) {
   const t = shellText(language);
   // Expanded groups: the user's choice, which is remembered, plus the open page's group, which is
   // not (D1199 §3). Collapsing that group hides it only until the route changes.
@@ -45,11 +49,12 @@ export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps
     strip.scrollLeft = current.offsetLeft - strip.offsetLeft - 8;
   }, [pathname]);
 
-  const link = (item: NavItem) => (
+  const link = (item: NavItem, onClick?: () => void) => (
     <NavLink
       key={item.to}
       to={item.reportSearch ? { pathname: item.to, search: reportSearch || keep } : item.to + keep}
       end={item.end}
+      onClick={onClick}
     >
       {t(labelOf(item))}
     </NavLink>
@@ -98,10 +103,35 @@ export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps
       </div>
     );
   };
+  // While the search has a query, its results replace the groups; opening one ends the search.
+  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const opened = () => {
+    setQuery("");
+    document.getElementById("workspace-main")?.focus();
+  };
   return (
     <aside className="sidebar">
+      <NavSearchBox
+        language={language}
+        query={query}
+        onQuery={setQuery}
+        input={input}
+        results={nav}
+      />
       <nav className="nav" ref={nav} aria-label={t("shell.navigation")}>
-        {navigation.map((entry) => group(entry))}
+        {query.trim() ? (
+          <Suspense fallback={null}>
+            <NavSearchResults
+              language={language}
+              query={query}
+              link={(item) => link(item, opened)}
+              askAi={(prompt) => askAi({ prompt, returnFocus: input.current ?? undefined })}
+            />
+          </Suspense>
+        ) : (
+          navigation.map((entry) => group(entry))
+        )}
       </nav>
     </aside>
   );

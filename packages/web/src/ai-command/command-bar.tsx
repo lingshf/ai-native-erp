@@ -47,14 +47,23 @@ function candidateHandoff(candidate: Candidate, company: string): AiHandoff {
  * with the input disabled; demo shows the badge, the demo wording and "Run demo". A journal candidate
  * is handed to the journals page, an invoice candidate (AI-03, D853) to the trade invoices page, each
  * as a new unsaved entry; AI-07 (D865) adds orders and quotes, handed over without their number,
- * and AI-13 (D906) settlements, without their payment id.
+ * and AI-13 (D906) settlements, without their payment id. NAV-01c (D1199 §5) may open it with a
+ * prompt already typed.
  */
-export default function CommandBar({ language, close }: { language: Language; close: () => void }) {
+export default function CommandBar({
+  language,
+  close,
+  prompt,
+}: {
+  language: Language;
+  close: () => void;
+  prompt?: string;
+}) {
   const dialog = useModalDialog(close);
   const t: T = (key) => label(language, key);
   const text = aiCommandLabels[language],
     status = aiStatusLabels[language];
-  const intent = useIntent();
+  const intent = useIntent(prompt);
   const navigate = useNavigate();
   const here = useLocation();
   const input = useRef<HTMLInputElement>(null);

@@ -16,16 +16,16 @@ const thisMonth = () => {
  * AI-02 (D851): the command bar state. The status is read once per opening; until it answers, or if
  * it fails, the bar is not ready. The company is the workspace's (FAMA-02c, D842): the address
  * `?company=` when listed, else the first real company; an unlisted one is none (D858), so nothing
- * is sent. The bar only shows it.
+ * is sent. The bar only shows it. The prompt starts as `initialPrompt` (NAV-01c, D1199 §5).
  */
-export function useIntent() {
+export function useIntent(initialPrompt = "") {
   const [params] = useSearchParams();
   const [status, setStatus] = useState<AiStatusDto | "failed">();
   const companies = useCompanies();
   const listed = activeCompany(companies.items, params.get("company"));
   const company = listed?.code ?? "";
   const [month, setMonthValue] = useState(thisMonth);
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(initialPrompt);
   const [answer, setAnswer] = useState<Answer | null>(null);
   // The workspace company changed under an answer (Back, Forward, the app bar): drop it for good
   // and say why, so returning to its company never revives it.
