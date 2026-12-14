@@ -17,9 +17,10 @@ type SidebarProps = {
 export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps) {
   const t = shellText(language);
   // Expanded groups: the user's choice, which is remembered, plus the open page's group, which is
-  // not (D1199 §3); collapsing that group hides it until the page changes.
+  // not (D1199 §3). Collapsing that group hides it only until the route changes.
   const [stored, setStored] = useState(readNav);
   const [closedAt, setClosedAt] = useState<string>();
+  if (closedAt && closedAt !== pathname) setClosedAt(undefined);
   const owner = ownerGroup(pathname);
   const shown = (id: string) =>
     stored.expanded.includes(id) || (id === owner && closedAt !== pathname);
@@ -29,7 +30,7 @@ export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps
       ...stored,
       expanded: open ? stored.expanded.filter((other) => other !== id) : [...stored.expanded, id],
     };
-    if (open) setClosedAt(pathname);
+    if (open && id === owner) setClosedAt(pathname);
     setStored(next);
     writeNav(next);
   };

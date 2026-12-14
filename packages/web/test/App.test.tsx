@@ -696,6 +696,28 @@ describe("NAV-01b collapsible sidebar groups (D1199 §3)", () => {
     },
   );
 
+  it("reopens the open page's group after the user collapses it, leaves and comes back", async () => {
+    renderAt("#/accounts");
+    fireEvent.click(toggle("shell.nav.setup"));
+    expect(sidebarLink("master.title")).toBeNull();
+    fireEvent.click(sidebarLink("journal.title")!);
+    expect(expanded("shell.nav.setup")).toBe(false);
+    act(() => {
+      window.location.hash = "#/accounts";
+    });
+    await waitFor(() =>
+      expect(sidebarLink("master.title")?.getAttribute("aria-current")).toBe("page"),
+    );
+  });
+
+  it("keeps the open page's group when another group is collapsed", () => {
+    renderAt("#/accounts");
+    fireEvent.click(toggle("shell.nav.daily"));
+    expect(expanded("shell.nav.daily")).toBe(false);
+    expect(expanded("shell.nav.setup")).toBe(true);
+    expect(sidebarLink("master.title")?.getAttribute("aria-current")).toBe("page");
+  });
+
   it.each([
     ["/", "/"],
     ["/bank-statements/import", "/bank-statements"],
