@@ -2,27 +2,24 @@ import type { ShellKey } from "./shell-text.ts";
 
 export type NavItem = {
   to: string;
-  label: ShellKey;
+  /** Defaults to "shell." + the last path segment in camelCase, e.g. "/bond-payable" → "shell.bondPayable". */
+  label?: ShellKey;
   /** Active only on an exact match. */
   end?: true;
   /** Carries the snapshot-report query string when one is open, else the company. */
   reportSearch?: true;
 };
 
-/** A titled block of links, announced as a group named by its heading. */
-export type NavSection = { heading: ShellKey; links: NavItem[] };
-
 /**
- * A sidebar group (NAV-01, D1199): the untitled first group holds the home page; a titled group
- * lists its links directly or under subheadings (sections).
+ * A sidebar group (NAV-01, D1199): the untitled first group holds the home page; a titled group is
+ * announced by its heading and lists links, or subheadings that are groups themselves.
  */
-export type NavGroup =
-  | { heading: null; links: NavItem[] }
-  | NavSection
-  | { heading: ShellKey; sections: NavSection[] };
+export type NavGroup = { heading: ShellKey | null; links: (NavItem | NavGroup)[] };
 
-/** The element id of a heading; its group is labelled by it. */
-export const headingId = (heading: ShellKey) => `nav-${heading}`;
+/** The item's label key; most are derived from the path to keep the entry chunk small (D1199 ⑥). */
+export const labelOf = ({ to, label }: NavItem) =>
+  label ??
+  (`shell.${to.replace(/.*\//, "").replace(/-(\w)/g, (_, c: string) => c.toUpperCase())}` as ShellKey);
 
 // Grouped by what the user is doing, one line per link, in display order (task book §1, §2).
 export const navigation: readonly NavGroup[] = [
@@ -32,27 +29,27 @@ export const navigation: readonly NavGroup[] = [
     links: [
       { to: "/journals", label: "journal.title" },
       { to: "/events", label: "business.title" },
-      { to: "/bank-statements", label: "shell.bankStatements" },
-      { to: "/bank-reconciliation", label: "shell.bankReconciliation" },
+      { to: "/bank-statements" },
+      { to: "/bank-reconciliation" },
     ],
   },
   {
     heading: "shell.nav.purchasing",
     links: [
-      { to: "/trade-quotes", label: "shell.tradeQuotes" },
-      { to: "/trade-orders", label: "shell.tradeOrders" },
+      { to: "/trade-quotes" },
+      { to: "/trade-orders" },
       { to: "/trade-invoices", label: "tinv.title" },
       { to: "/trade-settlements", label: "tset.title" },
       { to: "/trade-adjustments", label: "tadj.title" },
-      { to: "/inventory", label: "shell.inventory" },
+      { to: "/inventory" },
     ],
   },
   {
     heading: "shell.nav.periodEnd",
     links: [
-      { to: "/fx-revaluations", label: "shell.fxRevaluations" },
-      { to: "/tax-settlements", label: "shell.taxSettlements" },
-      { to: "/costing-postings", label: "shell.costingPostings" },
+      { to: "/fx-revaluations" },
+      { to: "/tax-settlements" },
+      { to: "/costing-postings" },
       // The last step of the period stays last.
       { to: "/period-close", label: "close.title" },
     ],
@@ -64,51 +61,51 @@ export const navigation: readonly NavGroup[] = [
       { to: "/ledger-reports", label: "ledger.title" },
       { to: "/ledger", label: "ledger.detail" },
       { to: "/trade-reports", label: "trpt.title" },
-      { to: "/cash-forecast", label: "shell.cashForecast" },
+      { to: "/cash-forecast" },
     ],
   },
   {
     heading: "shell.nav.topics",
-    sections: [
+    links: [
       {
         heading: "shell.nav.assets",
         links: [
-          { to: "/fixed-asset-depreciation", label: "shell.fixedAssetDepreciation" },
-          { to: "/intangible-assets", label: "shell.intangibleAssets" },
-          { to: "/investment-property", label: "shell.investmentProperty" },
-          { to: "/asset-group-impairment", label: "shell.assetGroupImpairment" },
-          { to: "/inventory-costing", label: "shell.inventoryCosting" },
-          { to: "/inventory-write-down", label: "shell.inventoryWriteDown" },
-          { to: "/borrowing-costs", label: "shell.borrowingCosts" },
-          { to: "/government-grants", label: "shell.governmentGrants" },
+          { to: "/fixed-asset-depreciation" },
+          { to: "/intangible-assets" },
+          { to: "/investment-property" },
+          { to: "/asset-group-impairment" },
+          { to: "/inventory-costing" },
+          { to: "/inventory-write-down" },
+          { to: "/borrowing-costs" },
+          { to: "/government-grants" },
         ],
       },
       {
         heading: "shell.nav.instruments",
         links: [
-          { to: "/debt-investment", label: "shell.debtInvestment" },
-          { to: "/fvoci-debt", label: "shell.fvociDebt" },
-          { to: "/fair-value-investment", label: "shell.fairValueInvestment" },
-          { to: "/expected-credit-loss", label: "shell.expectedCreditLoss" },
-          { to: "/bond-payable", label: "shell.bondPayable" },
-          { to: "/equity-method", label: "shell.equityMethod" },
-          { to: "/consolidation-elimination", label: "shell.consolidationElimination" },
+          { to: "/debt-investment" },
+          { to: "/fvoci-debt" },
+          { to: "/fair-value-investment" },
+          { to: "/expected-credit-loss" },
+          { to: "/bond-payable" },
+          { to: "/equity-method" },
+          { to: "/consolidation-elimination" },
         ],
       },
       {
         heading: "shell.nav.liabilities",
         links: [
-          { to: "/lease-liability", label: "shell.leaseLiability" },
-          { to: "/provisions", label: "shell.provisions" },
-          { to: "/profit-appropriation", label: "shell.profitAppropriation" },
-          { to: "/earnings-per-share", label: "shell.earningsPerShare" },
+          { to: "/lease-liability" },
+          { to: "/provisions" },
+          { to: "/profit-appropriation" },
+          { to: "/earnings-per-share" },
         ],
       },
       {
         heading: "shell.nav.revenueTax",
         links: [
-          { to: "/revenue-recognition", label: "shell.revenueRecognition" },
-          { to: "/deferred-tax", label: "shell.deferredTax" },
+          { to: "/revenue-recognition" },
+          { to: "/deferred-tax" },
           { to: "/bad-debt-allowance", label: "shell.badDebt" },
         ],
       },
@@ -116,48 +113,48 @@ export const navigation: readonly NavGroup[] = [
   },
   {
     heading: "shell.nav.management",
-    sections: [
+    links: [
       {
         heading: "shell.nav.costing",
         links: [
-          { to: "/management/activity-costing", label: "shell.activityCosting" },
-          { to: "/management/process-costing", label: "shell.processCosting" },
-          { to: "/management/job-costing", label: "shell.jobCosting" },
-          { to: "/management/support-allocation", label: "shell.supportAllocation" },
-          { to: "/management/joint-products", label: "shell.jointProducts" },
-          { to: "/management/variable-costing", label: "shell.variableCosting" },
-          { to: "/management/variance", label: "shell.variance" },
-          { to: "/management/high-low", label: "shell.highLow" },
+          { to: "/management/activity-costing" },
+          { to: "/management/process-costing" },
+          { to: "/management/job-costing" },
+          { to: "/management/support-allocation" },
+          { to: "/management/joint-products" },
+          { to: "/management/variable-costing" },
+          { to: "/management/variance" },
+          { to: "/management/high-low" },
         ],
       },
       {
         heading: "shell.nav.budgeting",
         links: [
-          { to: "/management/budget", label: "shell.budget" },
-          { to: "/management/flexible-budget", label: "shell.flexibleBudget" },
-          { to: "/management/cash-budget", label: "shell.cashBudget" },
-          { to: "/management/capital-budgeting", label: "shell.capitalBudgeting" },
-          { to: "/management/cost-of-capital", label: "shell.costOfCapital" },
-          { to: "/management/economic-order-quantity", label: "shell.economicOrderQuantity" },
+          { to: "/management/budget" },
+          { to: "/management/flexible-budget" },
+          { to: "/management/cash-budget" },
+          { to: "/management/capital-budgeting" },
+          { to: "/management/cost-of-capital" },
+          { to: "/management/economic-order-quantity" },
         ],
       },
       {
         heading: "shell.nav.decisions",
         links: [
-          { to: "/management/cvp", label: "shell.cvp" },
-          { to: "/management/sales-mix", label: "shell.salesMix" },
-          { to: "/management/special-order", label: "shell.specialOrder" },
-          { to: "/management/make-or-buy", label: "shell.makeOrBuy" },
-          { to: "/management/keep-or-drop", label: "shell.keepOrDrop" },
-          { to: "/management/product-mix", label: "shell.productMix" },
+          { to: "/management/cvp" },
+          { to: "/management/sales-mix" },
+          { to: "/management/special-order" },
+          { to: "/management/make-or-buy" },
+          { to: "/management/keep-or-drop" },
+          { to: "/management/product-mix" },
         ],
       },
       {
         heading: "shell.nav.performance",
         links: [
-          { to: "/management/segments", label: "shell.segments" },
-          { to: "/management/investment-center", label: "shell.investmentCenter" },
-          { to: "/management/transfer-pricing", label: "shell.transferPricing" },
+          { to: "/management/segments" },
+          { to: "/management/investment-center" },
+          { to: "/management/transfer-pricing" },
         ],
       },
     ],
@@ -165,11 +162,11 @@ export const navigation: readonly NavGroup[] = [
   {
     heading: "shell.nav.setup",
     links: [
-      { to: "/companies", label: "shell.companies" },
+      { to: "/companies" },
       { to: "/accounts", label: "master.title" },
       { to: "/dimensions", label: "dim.title" },
       { to: "/trade", label: "trade.title" },
-      { to: "/fx-rates", label: "shell.fxRates" },
+      { to: "/fx-rates" },
       { to: "/migration", label: "migration.title" },
     ],
   },
