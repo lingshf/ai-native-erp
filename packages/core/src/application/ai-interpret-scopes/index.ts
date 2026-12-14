@@ -6,6 +6,7 @@ import type { SettlementPreviewReader } from "./trade-settlement.ts";
 import type { ActionPreviewReader } from "./trade-action.ts";
 import type { CashForecastReader } from "./cash-forecast.ts";
 import type { BankStatementReader } from "./bank-statement.ts";
+import type { DeferralScheduleReader } from "./deferral-schedule.ts";
 import type {
   CvpContext,
   InsightContext,
@@ -83,6 +84,7 @@ import type {
   AssetGroupImpairmentContext,
   BankStatementInterpretContext,
   CostOfCapitalContext,
+  DeferralScheduleInterpretContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -92,6 +94,11 @@ export { type TradeConfigClaims, tradeConfigClaims } from "./trade-config-claims
 export { cashForecastContextOf } from "./cash-forecast.ts";
 export { bankStatementContextOf } from "./bank-statement.ts";
 export { type BankStatementState, bankStatementState } from "./bank-statement-instructions.ts";
+export { deferralScheduleContextOf } from "./deferral-schedule.ts";
+export {
+  type DeferralScheduleState,
+  deferralScheduleState,
+} from "./deferral-schedule-instructions.ts";
 /** AI-17 (D1012): the interpretation's clock; a scope that needs the business day reads it once. */
 export interface InterpretClock {
   now(): string;
@@ -104,6 +111,8 @@ export interface InterpretReaders {
   readonly cashForecast?: CashForecastReader;
   /** FG26-C (§10). */
   readonly bankStatement?: BankStatementReader;
+  /** FG32-A (§10). */
+  readonly deferralSchedule?: DeferralScheduleReader;
 }
 export interface AiInterpretRequest {
   readonly company: string;
@@ -189,7 +198,8 @@ export type AiInterpretContext =
   | CashForecastContext
   | AssetGroupImpairmentContext
   | BankStatementInterpretContext
-  | CostOfCapitalContext;
+  | CostOfCapitalContext
+  | DeferralScheduleInterpretContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

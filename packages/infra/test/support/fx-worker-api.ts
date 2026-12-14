@@ -15,15 +15,25 @@ export interface Reply {
   readonly body: unknown;
 }
 
-/** Runs `requests` against the worker executor and HTTP API that own `env`'s ledger file. */
-export async function overApi(env: InventoryTestLedger, requests: (call: Call) => Promise<void>) {
+export type WorkerServices = ReturnType<SqliteExecutor["services"]>;
+/**
+ * Runs `requests` against the worker executor and HTTP API that own `env`'s ledger file; `extra`
+ * adds API options built over the executor's services, such as an AI mode.
+ */
+export async function overApi(
+  env: InventoryTestLedger,
+  requests: (call: Call) => Promise<void>,
+  extra: (services: WorkerServices) => Partial<CreateApiOptions> = () => ({}),
+) {
   await env.store.close();
   const executor = await SqliteExecutor.create({ filename: env.ledger.filename, readers: 2 });
+  const services = executor.services();
   const api = await createApi({
     environment: { ERP_PORT: "0" },
     allowPortZero: true,
     webRoot: join(tmpdir(), `erp-missing-web-${randomUUID()}`),
-    ...executor.services(),
+    ...services,
+    ...extra(services),
     logError: () => undefined,
   });
   try {

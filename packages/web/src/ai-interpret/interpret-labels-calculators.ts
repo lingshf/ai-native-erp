@@ -49,6 +49,7 @@ import { dimensionConfigInterpretLabels } from "./interpret-labels-dimension-con
 import { tradeConfigInterpretLabels } from "./interpret-labels-trade-config.ts";
 import { cashForecastInterpretLabels } from "./interpret-labels-cash-forecast.ts";
 import { bankStatementInterpretLabels } from "./interpret-labels-bank-statement.ts";
+import { deferralScheduleInterpretLabels } from "./interpret-labels-deferral-schedule.ts";
 
 export const calculatorInterpretLabels = {
   zh: {
@@ -100,6 +101,7 @@ export const calculatorInterpretLabels = {
     tradeConfig: tradeConfigInterpretLabels.zh,
     cashForecast: cashForecastInterpretLabels.zh,
     bankStatement: bankStatementInterpretLabels.zh,
+    deferralSchedule: deferralScheduleInterpretLabels.zh,
   },
   en: {
     specialOrder: specialOrderInterpretLabels.en,
@@ -150,5 +152,6 @@ export const calculatorInterpretLabels = {
     tradeConfig: tradeConfigInterpretLabels.en,
     cashForecast: cashForecastInterpretLabels.en,
     bankStatement: bankStatementInterpretLabels.en,
+    deferralSchedule: deferralScheduleInterpretLabels.en,
   },
 } as const;

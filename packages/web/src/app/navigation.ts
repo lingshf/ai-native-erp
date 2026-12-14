@@ -50,6 +50,7 @@ export const navigation: readonly NavGroup[] = [
       { to: "/fx-revaluations" },
       { to: "/tax-settlements" },
       { to: "/costing-postings" },
+      { to: "/deferral-schedules" },
       // The last step of the period stays last.
       { to: "/period-close", label: "close.title" },
     ],

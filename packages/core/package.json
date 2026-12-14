@@ -131,6 +131,8 @@
     "./contracts/cost-of-capital": "./src/contracts/cost-of-capital.ts",
     "./contracts/cost-of-capital-claims": "./src/contracts/cost-of-capital-claims.ts",
     "./contracts/cost-of-capital-schema": "./src/contracts/cost-of-capital-schema.ts",
+    "./contracts/deferral-schedule": "./src/contracts/deferral-schedule.ts",
+    "./contracts/deferral-schedule-schema": "./src/contracts/deferral-schedule-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

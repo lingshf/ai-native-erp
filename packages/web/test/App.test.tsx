@@ -398,7 +398,13 @@ describe("UI-14 sidebar navigation groups", () => {
       [
         [
           null,
-          ["shell.fxRevaluations", "shell.taxSettlements", "shell.costingPostings", "close.title"],
+          [
+            "shell.fxRevaluations",
+            "shell.taxSettlements",
+            "shell.costingPostings",
+            "shell.deferralSchedules",
+            "close.title",
+          ],
         ],
       ],
     ],

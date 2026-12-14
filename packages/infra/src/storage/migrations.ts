@@ -124,6 +124,7 @@ const filenames = [
   "035-open-item-month-balances.sql",
   "036-costing-postings.sql",
   "037-bank-statements.sql",
+  "038-deferral-schedules.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -197,6 +198,24 @@ export const bankStatementNames: readonly string[] = [
   "trigger:bank_matches_one_valid",
   "trigger:bank_match_events_no_bank_entry",
   ...bankStatementTables.flatMap((name) => [
+    `trigger:${name}_no_update`,
+    `trigger:${name}_no_delete`,
+  ]),
+];
+export const deferralScheduleMigrationVersion = filenames.indexOf("038-deferral-schedules.sql") + 1;
+const deferralScheduleTables = [
+  "deferral_schedules",
+  "deferral_schedule_lines",
+  "deferral_postings",
+  "deferral_reversals",
+];
+/** Schema objects migration 038 adds (FG32-A, D1197). */
+export const deferralScheduleNames: readonly string[] = [
+  ...deferralScheduleTables.map((name) => `table:${name}`),
+  "index:deferral_schedules_created",
+  "index:deferral_schedules_source",
+  "trigger:deferral_postings_attempt",
+  ...deferralScheduleTables.flatMap((name) => [
     `trigger:${name}_no_update`,
     `trigger:${name}_no_delete`,
   ]),
@@ -612,6 +631,7 @@ export async function inspectSchema(
       ...(latest >= ageingCacheMigrationVersion ? ageingCacheNames : []),
       ...(latest >= costingPostingMigrationVersion ? costingPostingNames : []),
       ...(latest >= bankStatementMigrationVersion ? bankStatementNames : []),
+      ...(latest >= deferralScheduleMigrationVersion ? deferralScheduleNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");
