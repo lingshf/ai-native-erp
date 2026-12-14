@@ -57,7 +57,7 @@ S5（v0.5.0）：`styles.css` 全局元素规则收尾，评审与回顾见 [rev
 
 ## 4. CI 与测试策略（设计角色牵头）
 
-预算：**PR CI ≤ 10 分钟**（墙钟，含安装）。仓库为 GitHub Free 私有库：Actions 每月 2000 分钟，无分支保护。
+预算：**PR CI ≤ 10 分钟**（墙钟，含安装）。仓库为公开库，Actions 分钟不受月度额度约束（CI-06 更正）；无分支保护。
 
 基线（2026-11-18，main 341300f，本机 Windows、Node 26.13.0，单次）：`npm ci` 128s；`npm test` 182 项 14s；`check` 3s；`test:boundaries` 2s；`test:workspaces`（含每次全量 build）115s；`typecheck` 18s；合计约 4.7 分钟。主要浪费在每次测试前全量 build 和 node --check 文件列表，M0-04/M0-05 消除。
 

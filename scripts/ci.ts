@@ -14,9 +14,12 @@ export function selectPrTests(files: string[]) {
     all: files.some((file) => {
       const name = basename(file);
       return (
-        ["scripts/ci.ts", "scripts/test-shard-weights.json", ".github/workflows/full.yml"].includes(
-          file,
-        ) ||
+        [
+          "scripts/ci.ts",
+          "scripts/test-shard-weights.json",
+          ".github/workflows/ci.yml",
+          ".github/workflows/full.yml",
+        ].includes(file) ||
         ["package.json", "package-lock.json", "vitest.config.ts"].includes(name) ||
         name.startsWith("tsconfig")
       );
@@ -145,7 +148,7 @@ export function shardWeightProblems(files: string[], weights: Record<string, unk
  * whatever CI_TEST_LAYER is), collected by Vitest itself and keyed like
  * WeightedShardSequencer.key(): the set the sequencer receives in a Full run.
  */
-export async function collectTestFiles(root = process.cwd()) {
+export async function collectTestSpecs(root = process.cwd()) {
   const { createVitest } = await import("vitest/node");
   const layer = process.env.CI_TEST_LAYER;
   process.env.CI_TEST_LAYER = "full";
@@ -158,7 +161,10 @@ export async function collectTestFiles(root = process.cwd()) {
       configLoader: "native",
     });
     try {
-      return (await vitest.globTestSpecifications()).map((spec) => repoPath(spec.moduleId, root));
+      return (await vitest.globTestSpecifications()).map((spec) => ({
+        file: repoPath(spec.moduleId, root),
+        project: spec.project.name,
+      }));
     } finally {
       await vitest.close();
     }
@@ -166,6 +172,10 @@ export async function collectTestFiles(root = process.cwd()) {
     if (layer === undefined) delete process.env.CI_TEST_LAYER;
     else process.env.CI_TEST_LAYER = layer;
   }
+}
+
+export async function collectTestFiles(root = process.cwd()) {
+  return (await collectTestSpecs(root)).map((spec) => spec.file);
 }
 
 /**
@@ -241,6 +251,108 @@ export function selectShardFiles(
   return balanceShards(files, weights, shard.count, { workers: 2, projects })[shard.index - 1];
 }
 
+/** Parallel test jobs of the PR `verify` check when every test runs (`all=true`, D1200). */
+export const VERIFY_SHARD_COUNT = 5;
+
+/** `project path` keys of a `vitest list --filesOnly --json` report, paths repo-relative. */
+export function listedFiles(list: unknown, root = process.cwd()) {
+  if (!Array.isArray(list)) throw new Error("Invalid Vitest file list");
+  return list.map((entry) => {
+    if (
+      !isRecord(entry) ||
+      typeof entry.file !== "string" ||
+      typeof entry.projectName !== "string"
+    ) {
+      throw new Error("Invalid Vitest file list entry");
+    }
+    return `${entry.projectName} ${repoPath(entry.file, root)}`;
+  });
+}
+
+function countKeys(keys: string[]) {
+  const counts = new Map<string, number>();
+  for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
+  return counts;
+}
+
+/**
+ * Compares the shards' file lists with the unsharded selection, where every key must appear
+ * exactly once on both sides: one line per key that is missing, extra, or repeated on either
+ * side; empty when the shards list each selected file exactly once.
+ */
+export function shardCoverageProblems(expected: string[], shards: string[][]) {
+  const wanted = countKeys(expected);
+  const listed = countKeys(shards.flat());
+  const keys = [...new Set([...wanted.keys(), ...listed.keys()])].sort();
+  return keys.flatMap((key) => {
+    const want = wanted.get(key) ?? 0;
+    const got = listed.get(key) ?? 0;
+    return [
+      ...(want === 0 ? [`  extra: ${key}`] : []),
+      ...(got === 0 ? [`  missing: ${key}`] : []),
+      ...(want > 1 ? [`  duplicate in unsharded selection (${want}x): ${key}`] : []),
+      ...(got > 1 ? [`  duplicate (${got}x): ${key}`] : []),
+    ];
+  });
+}
+
+export interface VerifyState {
+  /** The plan job's `all` output: "true", "false", or "" when the plan did not finish. */
+  all: string;
+  /** `needs.<job>.result`: success, failure, cancelled or skipped ("" if missing). */
+  results: { plan: string; checks: string; shards: string };
+  /** Unsharded `project path` selection, from the checks job when all=true. */
+  expected?: string[];
+  /** File list per shard, index 0 = shard 1; undefined when its list is missing. */
+  shardLists: (string[] | undefined)[];
+}
+
+function jobProblem(job: string, result: string, wanted: string) {
+  return result === wanted ? [] : [`${job} job: ${result || "missing"} (expected ${wanted})`];
+}
+
+function shardListProblems(state: VerifyState, count: number) {
+  const missing = Array.from({ length: count }, (_, index) => index)
+    .filter((index) => !state.shardLists[index])
+    .map((index) => `shard ${index + 1}/${count}: file list missing`);
+  const unexpected =
+    state.shardLists.length > count
+      ? [`${state.shardLists.length} shard lists for ${count} shards`]
+      : [];
+  if (!state.expected) return [...missing, ...unexpected, "unsharded file list missing"];
+  const coverage = shardCoverageProblems(
+    state.expected,
+    state.shardLists.filter((list) => list !== undefined),
+  );
+  return [
+    ...missing,
+    ...unexpected,
+    ...(coverage.length
+      ? ["Shard file lists differ from the unsharded selection:", ...coverage]
+      : []),
+  ];
+}
+
+/**
+ * Why the aggregate `verify` check must fail; empty means it passes. All prerequisite checks
+ * must succeed. With all=false the shard matrix is skipped by design; with all=true every
+ * shard must succeed and their file lists must equal the unsharded selection.
+ */
+export function verifyProblems(state: VerifyState, count = VERIFY_SHARD_COUNT) {
+  const jobs = [
+    ...jobProblem("plan", state.results.plan, "success"),
+    ...jobProblem("checks", state.results.checks, "success"),
+  ];
+  if (state.all === "false")
+    return [...jobs, ...jobProblem("shards", state.results.shards, "skipped")];
+  if (state.all !== "true") return [...jobs, `plan output all=${state.all || "(none)"}`];
+  return [
+    ...jobs,
+    ...jobProblem("shards", state.results.shards, "success"),
+    ...shardListProblems(state, count),
+  ];
+}
+
 function cell(value: string) {
   return value.replaceAll("|", "\\|").replace(/[\r\n]/g, " ");
 }
@@ -301,7 +413,7 @@ export function testSummary(timings: TestTiming[]) {
   ].join("\n");
 }
 
-function output(name: string, value: boolean) {
+function output(name: string, value: boolean | string) {
   const path = process.env.GITHUB_OUTPUT;
   if (!path) throw new Error("GITHUB_OUTPUT is required");
   appendFileSync(path, `${name}=${value}\n`);
@@ -328,6 +440,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const scope = selectPrTests(files);
     mkdirSync("artifacts/ci", { recursive: true });
     output("all", scope.all);
+    output(
+      "shards",
+      JSON.stringify(Array.from({ length: VERIFY_SHARD_COUNT }, (_, index) => index + 1)),
+    );
     summary(`## PR scope\n\nBase: ${cell(base)}; all tests: ${scope.all}`);
     console.log(JSON.stringify({ base, ...scope, files }));
   } else if (command === "gate") {
@@ -396,6 +512,39 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     } else {
       console.log(`Shard weights match all ${files.length} collected test files.`);
     }
+  } else if (command === "verify") {
+    const dir = "artifacts/ci/verify";
+    const read = (name: string) => {
+      const path = join(dir, name, "files.json");
+      return existsSync(path) ? listedFiles(JSON.parse(readFileSync(path, "utf8"))) : undefined;
+    };
+    const state: VerifyState = {
+      all: process.env.ALL_TESTS ?? "",
+      results: {
+        plan: process.env.PLAN_RESULT ?? "",
+        checks: process.env.CHECKS_RESULT ?? "",
+        shards: process.env.SHARDS_RESULT ?? "",
+      },
+      expected: read("verify-files-all"),
+      shardLists: Array.from({ length: VERIFY_SHARD_COUNT }, (_, index) =>
+        read(`verify-files-shard-${index + 1}`),
+      ),
+    };
+    const problems = verifyProblems(state);
+    const counts = state.shardLists.map((list, index) => `${index + 1}: ${list?.length ?? "-"}`);
+    const report = [
+      "## verify",
+      "",
+      `all tests: ${state.all || "(none)"}; jobs: ${JSON.stringify(state.results)}`,
+      ...(state.all === "true"
+        ? [`Unsharded files: ${state.expected?.length ?? "-"}; per shard: ${counts.join(", ")}`]
+        : []),
+      "",
+      ...(problems.length ? ["Failed:", "", "```", ...problems, "```"] : ["Passed."]),
+    ].join("\n");
+    console.log(report);
+    summary(report);
+    if (problems.length) process.exitCode = 1;
   } else {
     throw new Error(`Unknown CI command: ${command}`);
   }
