@@ -143,6 +143,10 @@ class Loc {
     if (this.page.moreGone && /role\(button,(加载更多|Load more)/u.test(this.desc)) throw timeoutError("fake: the Load more button is gone");
     if (/role\(link,(打开|Open) \S+\)$/u.test(this.desc) && this.page.blockedNow()) throw timeoutError("fake: the link is gone (catalogue unlisted or loading)");
     this.page.log.push(`click ${this.desc}`);
+    if (/role\(button,(完成对账|Complete reconciliation)\)/u.test(this.desc) && /company=BK(?:ZH|EN)88\b/u.test(this.page.hash ?? "")) {
+      const sinceGoto = this.page.log.slice(this.page.log.map((entry) => entry.startsWith("goto ")).lastIndexOf(true));
+      if (!sinceGoto.some((entry) => /role\(button,(预览|Preview)\)/u.test(entry)) || sinceGoto.some((entry) => /role\(button,(批准过账|Approve posting)\)/u.test(entry))) throw new Error("fake: scene 88 must click Complete after an unapproved preview and before any approval");
+    }
     if (/role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) this.page.startLoad();
     if (/role\(button,[^)]*(解读这张发票|Interpret this invoice)/u.test(this.desc)) this.page.panelOpen = true;
     if (/role\(button,(确认冲销|Confirm reversal)/u.test(this.desc)) this.page.reversed = true;

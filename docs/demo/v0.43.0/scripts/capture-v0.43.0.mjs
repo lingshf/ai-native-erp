@@ -2718,7 +2718,7 @@ async function matchLine(page, combo, line, memo) {
 }
 
 /** Adjust or correct one line through its dialog: (pick an entry), kind, counter account, [Preview], the draft (optionally shot), [Approve posting]. */
-async function postLine(page, combo, opener, { pick, kind, counter, previewed }) {
+async function postLine(page, combo, opener, { pick, kind, counter, previewed, approve = true }) {
   const lang = combo.lang;
   await opener.click();
   const dialog = postingDialog(page);
@@ -2729,7 +2729,7 @@ async function postLine(page, combo, opener, { pick, kind, counter, previewed })
   await actionButton(dialog, combo, "preview").click();
   await dialog.locator("h3#bank-draft").waitFor();
   await previewed?.(dialog);
-  await actionButton(dialog, combo, "approve").click();
+  await actionButton(dialog, combo, approve ? "approve" : "close").click();
   await dialog.waitFor({ state: "hidden" });
 }
 
@@ -2933,9 +2933,10 @@ async function bankCompleteReopen({ page, combo, tag }) {
   await shoot(page, combo, `87d-bank-april-reopened-${tag}`, { keepScroll: true, check: reopened });
 }
 
-// Scene 88 (FG26-C/D, from a matched statement with no fee posted): [Complete reconciliation] is refused ("Lines 6 have no valid match"); then line 6's fee is approved and posted, and 88b the reversal dialog of that fee adjustment on the still-open statement is previewed (draft source reference ...:6:rev), not approved: a preview, so no posted balances are asserted.
+// Scene 88 (FG26-C/D, from a matched statement with no fee posted): line 6's fee adjustment is previewed and closed without approval, then [Complete reconciliation] is refused ("Lines 6 have no valid match"); then line 6's fee is approved and posted, and 88b the reversal dialog of that fee adjustment on the still-open statement is previewed (draft source reference ...:6:rev), not approved: a preview, so no posted balances are asserted.
 async function bankRefusalReverse({ page, combo, tag }) {
   await bankDetail(page, combo, "s88");
+  await postLine(page, combo, lineButton(page, combo, "adjust", 6), { kind: "fee", counter: "5000", approve: false });
   await actionButton(page, combo, "complete").click();
   const refusal = page.getByRole("alert").filter({ hasText: /第 6 行没有有效匹配|Lines? 6 have no valid match/u });
   await refusal.first().waitFor();
