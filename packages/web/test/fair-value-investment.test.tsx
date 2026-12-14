@@ -67,7 +67,7 @@ describe("FVTPL vs FVOCI equity page: results (FAMA-35)", () => {
 
   it("opens ?sample=FA-17 with both columns side by side, two rows and both journals, reading nothing", async () => {
     const fetcher = await open();
-    const group = screen.getByRole("group", { name: "总账与结账" });
+    const group = screen.getByRole("group", { name: "金融工具与长期投资" });
     expect(
       within(group).getByRole("link", { name: "交易性金融资产与 FVOCI 权益" }).getAttribute("href"),
     ).toBe("#/fair-value-investment");

@@ -50,7 +50,7 @@ describe("bond-payable page: results (FAMA-37)", () => {
 
   it("opens ?sample=FA-19 split → amortisation → conversion, reading nothing", async () => {
     const fetcher = await open("zh", true, "red");
-    const group = screen.getByRole("group", { name: "总账与结账" });
+    const group = screen.getByRole("group", { name: "金融工具与长期投资" });
     expect(
       within(group).getByRole("link", { name: "可转换公司债券（发行方）" }).getAttribute("href"),
     ).toBe("#/bond-payable");

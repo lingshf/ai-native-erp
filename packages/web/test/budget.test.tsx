@@ -30,18 +30,12 @@ const cell = (code: string) =>
 const row = (name: RegExp) => within(screen.getByRole("table")).getByRole("row", { name });
 
 describe("budget vs actual page (FAMA-08)", () => {
-  it("lists MA-4 after CVP in the reports menu with words for every assessment", async () => {
+  it("lists MA-4 first under budgeting in the menu with words for every assessment", async () => {
     serveBudget();
     prefer("zh", true);
     render(<App />);
-    const group = await screen.findByRole("group", { name: "管理会计" });
-    const links = within(group)
-      .getAllByRole("link")
-      .map((link) => link.textContent);
-    expect(links.slice(links.indexOf("本量利分析"), links.indexOf("本量利分析") + 2)).toEqual([
-      "本量利分析",
-      "预算与实际",
-    ]);
+    const group = await screen.findByRole("group", { name: "预算与规划" });
+    expect(within(group).getAllByRole("link")[0]?.textContent).toBe("预算与实际");
     await screen.findByRole("table");
     expect(row(/^4000/u).textContent).toContain("13,000.00−2,000.00−13.33不利");
     expect(row(/^5300/u).textContent).toContain("8,700.00700.008.75不利");

@@ -46,7 +46,7 @@ describe("profit-appropriation page: results (FAMA-25)", () => {
     const fetcher = serve();
     prefer("zh", true, "red");
     render(<App />);
-    const group = await screen.findByRole("group", { name: "总账与结账" });
+    const group = await screen.findByRole("group", { name: "负债与权益" });
     expect(
       within(group).getByRole("link", { name: "利润分配与留存收益" }).getAttribute("href"),
     ).toBe("#/profit-appropriation");

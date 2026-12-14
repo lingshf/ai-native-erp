@@ -44,7 +44,7 @@ describe("inventory costing page: results (FAMA-20)", () => {
     const fetcher = serve();
     prefer("zh", true, "red");
     render(<App />);
-    const group = await screen.findByRole("group", { name: "贸易往来" });
+    const group = await screen.findByRole("group", { name: "资产" });
     expect(within(group).getByRole("link", { name: "存货计价方法对照" }).getAttribute("href")).toBe(
       "#/inventory-costing",
     );

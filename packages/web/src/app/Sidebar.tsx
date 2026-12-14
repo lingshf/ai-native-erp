@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { NavLink } from "react-router-dom";
 import type { Language } from "../ui/index.ts";
-import { type NavItem, navigation } from "./navigation.ts";
+import { labelOf, type NavGroup, type NavItem, navigation } from "./navigation.ts";
 import { shellText } from "./shell-text.ts";
 
 type SidebarProps = {
@@ -31,26 +31,29 @@ export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps
       to={item.reportSearch ? { pathname: item.to, search: reportSearch || keep } : item.to + keep}
       end={item.end}
     >
-      {t(item.label)}
+      {t(labelOf(item))}
     </NavLink>
   );
 
+  // Groups and their subheadings render the same way; the heading key is the label's id.
+  const group = ({ heading, links }: NavGroup) => {
+    const items = links.map((entry) => ("to" in entry ? link(entry) : group(entry)));
+    return heading ? (
+      // biome-ignore lint/a11y/useSemanticElements: UI-14 link groups; fieldset is for form controls and would need new CSS.
+      <div key={heading} className="nav-group" role="group" aria-labelledby={heading}>
+        <span id={heading}>{t(heading)}</span>
+        {items}
+      </div>
+    ) : (
+      <div key="top" className="nav-group">
+        {items}
+      </div>
+    );
+  };
   return (
     <aside className="sidebar">
       <nav className="nav" ref={nav} aria-label={t("shell.navigation")}>
-        {navigation.map(({ heading, links }) =>
-          heading === null ? (
-            <div key="top" className="nav-group">
-              {links.map(link)}
-            </div>
-          ) : (
-            // biome-ignore lint/a11y/useSemanticElements: UI-14 link groups; fieldset is for form controls and would need new CSS.
-            <div key={heading.id} className="nav-group" role="group" aria-labelledby={heading.id}>
-              <span id={heading.id}>{t(heading.label)}</span>
-              {links.map(link)}
-            </div>
-          ),
-        )}
+        {navigation.map(group)}
       </nav>
     </aside>
   );

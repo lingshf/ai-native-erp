@@ -329,6 +329,10 @@ describe("TC-AM03-09/12 real Router and Query consumers (mock HTTP)", () => {
     fireEvent.change(screen.getByLabelText(label("zh", "reports.stage")), {
       target: { value: "postClosing" },
     });
+    // NAV-01a a2b: a trial balance row is the menu parent of the account's ledger.
+    expect(screen.getByRole("link", { name: "1100 原始 Cash" }).getAttribute("href")).toMatch(
+      /^#\/reports\/ledger\/1100\?/,
+    );
     fireEvent.click(screen.getByRole("link", { name: "1100 原始 Cash" }));
     await screen.findByText("原始 memo 1");
     const ledgerUrl = new URL(String(ledger.mock.calls[0]?.[0]), "http://localhost");
@@ -492,6 +496,18 @@ describe("TC-AM03-09/12 real Router and Query consumers (mock HTTP)", () => {
     await screen.findByText(label("zh", "reports.invalidSelection"));
     expect(window.location.hash).toContain("source=bad");
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+  // NAV-01a a2b: "/reports" is not in the menu; it redirects to the trial balance, keeping the query.
+  it("redirects the report index to the trial balance with the whole query", async () => {
+    const query = `source=${source.snapshotSha256}&month=2025-02&stage=postClosing`;
+    reports(`/reports?${query}`);
+    installFetch();
+    render(<App />);
+    await screen.findByRole("link", { name: "1100 原始 Cash" });
+    expect(window.location.hash).toBe(`#/reports/trial?${query}`);
+    expect((screen.getByLabelText(label("zh", "reports.stage")) as HTMLSelectElement).value).toBe(
+      "postClosing",
+    );
   });
   it("cancels old month requests, removes displayed data immediately and ignores late responses", async () => {
     reports();

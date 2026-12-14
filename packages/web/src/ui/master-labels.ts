@@ -1,5 +1,4 @@
 export const masterZh = {
-  "master.group": "基础配置",
   "master.title": "科目表",
   "master.description": "按公司维护会计科目的类别、报表分组、余额方向与手工录入权限。",
   "master.company": "公司",
@@ -79,7 +78,6 @@ export const masterZh = {
   "shell.configured": "目标业务账套已连接",
 } as const;
 export const masterEn = {
-  "master.group": "Master data",
   "master.title": "Chart of accounts",
   "master.description":
     "Maintain each company's accounts: category, report group, normal side and manual-entry permission.",

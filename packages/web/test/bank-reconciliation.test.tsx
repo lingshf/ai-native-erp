@@ -59,7 +59,7 @@ describe("bank reconciliation page (FAMA-16)", () => {
     const fetcher = serve();
     prefer("zh", true, "red");
     render(<App />);
-    const group = await screen.findByRole("group", { name: "总账与结账" });
+    const group = await screen.findByRole("group", { name: "日常记账" });
     expect(
       within(group).getByRole("link", { name: "银行存款余额调节表" }).getAttribute("href"),
     ).toBe("#/bank-reconciliation");

@@ -47,7 +47,7 @@ describe("debt-investment page: results (FAMA-33)", () => {
     const fetcher = serve();
     prefer("zh", true, "red");
     render(<App />);
-    const group = await screen.findByRole("group", { name: "总账与结账" });
+    const group = await screen.findByRole("group", { name: "金融工具与长期投资" });
     expect(
       within(group).getByRole("link", { name: "债权投资（摊余成本）" }).getAttribute("href"),
     ).toBe("#/debt-investment");

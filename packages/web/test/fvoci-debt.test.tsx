@@ -61,7 +61,7 @@ describe("FVOCI debt page: results (FAMA-34)", () => {
 
   it("opens ?sample=FA-16 with the sample's figures, three rows and seven entries, reading nothing", async () => {
     const fetcher = await open();
-    const group = screen.getByRole("group", { name: "总账与结账" });
+    const group = screen.getByRole("group", { name: "金融工具与长期投资" });
     expect(
       within(group).getByRole("link", { name: "其他债权投资（FVOCI）" }).getAttribute("href"),
     ).toBe("#/fvoci-debt");
