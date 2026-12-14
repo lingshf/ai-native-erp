@@ -1,0 +1,14 @@
+window start=2026-12-12T20:55:30.7712264-08:00 zone=Pacific Standard Time port=6369 app=<app> tool=<tool>
+entry-sha256=4dcac89c1baa83a65ff1dd41eb40e5047848508ac8923736ca7ab04aa11959ef
+step=build exit=0 at=2026-12-12T20:55:35.4502449-08:00
+snapshot loop pid=24300 started=2026-12-12T20:55:35.5167568-08:00
+step=browser-dry exit=0 at=2026-12-12T21:09:52.2091008-08:00
+step=slot-run exit=2 at=2026-12-12T21:11:47.4145323-08:00
+step=snapshot-outer exit=0 at=2026-12-12T21:11:47.6691138-08:00
+cleanup evidence: dry receipt path=<evidence-aborted>\dry\account-receipt.txt lines=10 sha256=a39001c474fb97456b719fb035f13331105d9d04f3d12c481fa9ca287c14eb1b
+cleanup evidence: dry account path=%TEMP%\erp-demo-2f801d5c-94e8-4974-8625-cdf34d7be7a7 exists=False
+cleanup evidence: dry runner evidence bound=True path=<evidence-aborted>\dry\cleanup-evidence.txt
+cleanup evidence: slot receipt missing path=<evidence-aborted>\slot\account-receipt.txt
+cleanup evidence: port=6369 listening=False
+window end=2026-12-12T21:11:47.8677200-08:00 failed=slot-run
+slot-summary: 2026-12-13T05:11:46.601Z ABORT: external counted process during demo-v0.42.0 (counted=4)
