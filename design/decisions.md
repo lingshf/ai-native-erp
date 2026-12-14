@@ -1228,7 +1228,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1196 | 表 | FG26-C 首屏 +3 B：C 的首屏预算为 ±0 | [design/tasks/FG26-bank-statement-reconciliation.md:356](tasks/FG26-bank-statement-reconciliation.md) |
 | D1197 | 表 | FG32-A 设计：<br>① FG-32 先做预付费用与递延收益摊销计划（FG32-A），应计与自动冲回留 FG32-… | [design/tasks/FG32-A-deferral-schedules.md:296](tasks/FG32-A-deferral-schedules.md) |
 | D1198 | 表 | FG32-A `DeferralSchedules` 路由预算由 ≤ 20,480 B 上调为 ≤ 22,528 B：原… | [design/tasks/FG32-A-deferral-schedules.md:297](tasks/FG32-A-deferral-schedules.md) |
-| D1199 | 表 | NAV-01 左侧主菜单信息架构：<br>① 按任务分为 无标题（运行状态）/ 日常记账 / 采购与销售 / 期末处理 … | [design/tasks/NAV-01-main-menu-ia.md:444](tasks/NAV-01-main-menu-ia.md) |
+| D1199 | 表 | NAV-01 左侧主菜单信息架构：<br>① 按任务分为 无标题（运行状态）/ 日常记账 / 采购与销售 / 期末处理 … | [design/tasks/NAV-01-main-menu-ia.md:445](tasks/NAV-01-main-menu-ia.md) |
 | D1200 | 表 | CI-06 采用方案 B：`all=true` 时把 PR verify 的测试拆成按权重的并行分片 job，由汇总 j… | [design/tasks/CI-06-verify-timeout.md:77](tasks/CI-06-verify-timeout.md) |
 | D1201 | 无 | | |
 | D1202 | 表 | S64 评审与回顾（评审在 v0.42.0 Demo 之后补写）：<br>① 计划目标 ①–③ 全部达成：FA11-SI… | [design/tasks/S64.md:131](tasks/S64.md) |
+| D1203 | 表 | NAV-01b 首屏预算由 +400 B 调为 +700 B（#993 Linux Bundle 49320557571… | [design/tasks/NAV-01-main-menu-ia.md:446](tasks/NAV-01-main-menu-ia.md)；[design/tasks/NAV-01-main-menu-ia.md:390](tasks/NAV-01-main-menu-ia.md) |
