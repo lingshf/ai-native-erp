@@ -6,15 +6,45 @@ on:
 permissions:
   contents: read
 
+# A new push supersedes the whole run: every job below is cancelled together, and the
+# aggregate `verify` then reports the cancellation as a failure, never as a pass (AC6).
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  CI_TEST_LAYER: pr
+
+# D1200 (CI-06): when the PR selects every test (`all=true`), the tests run as weighted
+# shards in parallel jobs; otherwise `checks` runs only the changed tests, as before.
+# The required check is the aggregate `verify` job.
+# Regression threshold (AC7): if an all=true PR's verify takes over 9 minutes from the
+# first job's start to the end of `verify`, or any shard job times out, open an issue and
+# notify PO and TL with the run link and per-job timings.
 jobs:
-  verify:
+  plan:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    concurrency:
-      group: ci-${{ github.event.pull_request.number }}
-      cancel-in-progress: true
-    env:
-      CI_TEST_LAYER: pr
+    outputs:
+      all: ${{ steps.scope.outputs.all }}
+      shards: ${{ steps.scope.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+      - name: Select tests
+        id: scope
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/ci.ts plan
+
+  checks:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -57,26 +87,89 @@ jobs:
       # not select tooling/ci.test.ts under --changed, but must still register its weight.
       - name: Shard weight guard
         run: node scripts/ci.ts weights-check
-      - name: Select tests
-        id: scope
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: node scripts/ci.ts plan
       - name: Affected tests
         id: tests
+        if: needs.plan.outputs.all == 'false'
         env:
-          ALL_TESTS: ${{ steps.scope.outputs.all }}
           BASE_REF: ${{ github.base_ref }}
-        run: |
-          if [ "$ALL_TESTS" = "true" ]; then
-            npm run test:ci
-          else
-            npm run test:ci -- --changed "origin/$BASE_REF" --passWithNoTests
-          fi
+        run: npm run test:ci -- --changed "origin/$BASE_REF" --passWithNoTests
+      # The unsharded selection the shards' file lists must equal (checked by `verify`).
+      - name: List all tests
+        if: needs.plan.outputs.all == 'true'
+        run: npx vitest list --filesOnly --json=artifacts/ci/files.json
+      - uses: actions/upload-artifact@v7
+        if: needs.plan.outputs.all == 'true'
+        with:
+          name: verify-files-all
+          path: artifacts/ci/files.json
+          overwrite: true
+          retention-days: 14
       - name: Web build
         run: npm run build
+      - name: Test timing summary
+        if: always() && needs.plan.outputs.all == 'false'
+        env:
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+        run: node scripts/ci.ts summary
+
+  shards:
+    name: test shard ${{ matrix.shard }}/${{ strategy.job-total }}
+    needs: plan
+    if: needs.plan.outputs.all == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    env:
+      SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: List shard tests
+        run: npx vitest list --filesOnly --json=artifacts/ci/files.json --shard="$SHARD"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: verify-files-shard-${{ matrix.shard }}
+          path: artifacts/ci/files.json
+          overwrite: true
+          retention-days: 14
+      - name: Shard tests
+        id: tests
+        run: npm run test:ci -- --shard="$SHARD"
       - name: Test timing summary
         if: always()
         env:
           TEST_OUTCOME: ${{ steps.tests.outcome }}
         run: node scripts/ci.ts summary
+
+  verify:
+    needs: [plan, checks, shards]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+      - uses: actions/download-artifact@v7
+        if: needs.plan.outputs.all == 'true'
+        with:
+          pattern: verify-files-*
+          path: artifacts/ci/verify
+      - name: Aggregate verdict
+        env:
+          ALL_TESTS: ${{ needs.plan.outputs.all }}
+          PLAN_RESULT: ${{ needs.plan.result }}
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          SHARDS_RESULT: ${{ needs.shards.result }}
+        run: node scripts/ci.ts verify

@@ -5,15 +5,21 @@ import { describe, expect, it } from "vitest";
 import {
   balanceShards,
   collectTestFiles,
+  collectTestSpecs,
   fileWeights,
   guiStartupSummary,
+  listedFiles,
   selectPrTests,
   selectShardFiles,
+  shardCoverageProblems,
   shardWeightProblems,
   shouldRun,
   testSummary,
+  VERIFY_SHARD_COUNT,
+  verifyProblems,
   vitestTimings,
   type TestTiming,
+  type VerifyState,
 } from "../../../../scripts/ci.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -35,6 +41,7 @@ describe("CI selection and reporting", () => {
       "packages/web/tsconfig.json",
       "scripts/ci.ts",
       "scripts/test-shard-weights.json",
+      ".github/workflows/ci.yml",
       ".github/workflows/full.yml",
     ]) {
       expect(selectPrTests([file]), file).toEqual({ all: true });
@@ -258,5 +265,102 @@ describe("CI selection and reporting", () => {
       readFileSync(join(root, "scripts/test-shard-weights.json"), "utf8"),
     ) as Record<string, number>;
     expect(shardWeightProblems(files, weights).join("\n")).toBe("");
+  });
+
+  it("partitions the PR-layer selection into the verify shards exactly once each", async () => {
+    const weights = JSON.parse(
+      readFileSync(join(root, "scripts/test-shard-weights.json"), "utf8"),
+    ) as Record<string, number>;
+    const specs = (await collectTestSpecs(root)).filter(
+      (spec) => !/\.slow\.test\./u.test(spec.file),
+    );
+    const projects = Object.fromEntries(specs.map((spec) => [spec.file, spec.project]));
+    const key = (file: string) => `${projects[file]} ${file}`;
+    const shards = Array.from({ length: VERIFY_SHARD_COUNT }, (_, index) =>
+      selectShardFiles(
+        specs.map((spec) => spec.file),
+        weights,
+        { shard: { index: index + 1, count: VERIFY_SHARD_COUNT } },
+        projects,
+      ).map(key),
+    );
+    expect(VERIFY_SHARD_COUNT).toBeGreaterThanOrEqual(2);
+    expect(shards.every((shard) => shard.length > 0)).toBe(true);
+    expect(
+      shardCoverageProblems(
+        specs.map((spec) => key(spec.file)),
+        shards,
+      ),
+    ).toEqual([]);
+    expect(shards.flat()).toHaveLength(specs.length);
+  });
+
+  it("compares shard file lists with the unsharded selection as a multiset", () => {
+    expect(
+      listedFiles([{ file: "/repo/packages/a.test.ts", projectName: "core" }], "/repo"),
+    ).toEqual(["core packages/a.test.ts"]);
+    expect(() => listedFiles([{ file: "a.test.ts" }])).toThrow("Invalid Vitest file list entry");
+    const expected = ["core a", "infra b", "infra c"];
+    expect(shardCoverageProblems(expected, [["infra c", "core a"], ["infra b"]])).toEqual([]);
+    expect(shardCoverageProblems(expected, [["core a"], ["infra b"]])).toEqual([
+      "  missing: infra c",
+    ]);
+    expect(
+      shardCoverageProblems(expected, [
+        ["core a", "infra b"],
+        ["infra b", "infra c", "web d"],
+      ]),
+    ).toEqual(["  duplicate (2x): infra b", "  extra: web d"]);
+    expect(shardCoverageProblems(expected, [["core a", "core b", "infra c"]])).toEqual([
+      "  extra: core b",
+      "  missing: infra b",
+    ]);
+  });
+
+  it("fails the aggregate verify check unless every required job and shard succeeded", () => {
+    const expected = ["core a", "infra b", "web c"];
+    const passing: VerifyState = {
+      all: "true",
+      results: { plan: "success", checks: "success", shards: "success" },
+      expected,
+      shardLists: [["core a"], ["infra b", "web c"]],
+    };
+    const problems = (
+      change: Partial<VerifyState>,
+      results: Partial<VerifyState["results"]> = {},
+    ) => verifyProblems({ ...passing, ...change, results: { ...passing.results, ...results } }, 2);
+
+    expect(problems({})).toEqual([]);
+    // A shard timeout concludes as failure or cancelled; a missing shard leaves "" or skipped.
+    for (const shards of ["failure", "cancelled", "skipped", ""]) {
+      expect(problems({}, { shards }), shards).toContain(
+        `shards job: ${shards || "missing"} (expected success)`,
+      );
+    }
+    expect(problems({ shardLists: [["core a"]] })).toEqual([
+      "shard 2/2: file list missing",
+      "Shard file lists differ from the unsharded selection:",
+      "  missing: infra b",
+      "  missing: web c",
+    ]);
+    expect(problems({ expected: undefined })).toEqual(["unsharded file list missing"]);
+    expect(problems({}, { checks: "failure" })).toEqual(["checks job: failure (expected success)"]);
+    expect(problems({}, { checks: "cancelled", plan: "cancelled" })).toEqual([
+      "plan job: cancelled (expected success)",
+      "checks job: cancelled (expected success)",
+    ]);
+    expect(problems({ all: "" }, { plan: "failure", shards: "skipped" })).toEqual([
+      "plan job: failure (expected success)",
+      "plan output all=(none)",
+    ]);
+
+    const incremental = { all: "false", expected: undefined, shardLists: [] };
+    expect(problems(incremental, { shards: "skipped" })).toEqual([]);
+    expect(problems(incremental, { shards: "skipped", checks: "failure" })).toEqual([
+      "checks job: failure (expected success)",
+    ]);
+    expect(problems(incremental, { shards: "success" })).toEqual([
+      "shards job: success (expected skipped)",
+    ]);
   });
 });
