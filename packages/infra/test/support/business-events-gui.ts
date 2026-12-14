@@ -210,9 +210,10 @@ export const visible = (locator: Locator) =>
 
 /** The sidebar's chart-of-accounts link; its group starts collapsed off its pages (NAV-01b). */
 export async function accountsLink(page: Page, t: T) {
-  const setup = new RegExp(`^${t("shell.nav.setup")}`, "u");
-  await page.getByRole("button", { name: setup, expanded: false }).click();
-  return page.getByRole("link", { name: t("master.title") }).first();
+  const link = page.getByRole("link", { name: t("master.title") }).first();
+  // Once opened the group stays open (remembered), so expand it only while collapsed.
+  if (!(await link.isVisible())) await page.locator('[id="shell.nav.setup"]').click();
+  return link;
 }
 
 /** The "View <journal id>" buttons of an event detail (list rows only say "View"). */
