@@ -75,3 +75,5 @@
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
 | D1200 | CI-06 采用方案 B：`all=true` 时把 PR verify 的测试拆成按权重的并行分片 job，由汇总 job 保持 `verify` 检查名；不采用方案 A（只把 `timeout-minutes` 调到 15）；C 作为 B 内的可选项，有证据时一并做。验收按本文 AC1–AC7，未达 AC4 时停下报 PO 与 TL，不改用 A 绕过。实施 PR #989 | CI（TL 裁定） | 本文 [方案](#方案与产品负责人的取舍)；#987 |
+
+<!-- probe: CI-06 AC3 all=false timing (do not merge) -->
