@@ -6,9 +6,81 @@
 
 ## [Unreleased]
 
-- **FA-27 投资性房地产计算器（FAMA-54，D1183，[#952](https://github.com/lingshf/ai-native-erp/pull/952)）**：新页面 `#/investment-property` 与 ✦ `investmentProperty`；教学样例目录 48 → 49 行，AI 解读范围 70 → 71。**不进入 v0.42.0**（D1187），随下一版发布；这里只记合并事实，用户文档与 Demo 在其发布候选里补。
+（v0.43.0 的候选范围止于 main `ddaa545588a1fc91c7d1dac0dbce91ca875d38cf`（FAMA-56 #974）。其后合并的产品条目写在这里，不进入 v0.43.0，除非发布说明逐项写明。FG32-A 摊销计划（[#975](https://github.com/lingshf/ai-native-erp/pull/975)，D1197，迁移 038）目前只有设计任务书、**没有实现**，正在开发，不属于 v0.43.0。）
 
-（v0.42.0 的 app 树取 `365fa19035daae7f0424c12995aa5be2468e7d00`（D1187），其后合并的产品条目写在这里，不进入 v0.42.0，除非发布说明逐项写明。）
+## [0.43.0] - 日期待定（候选）
+
+> **状态：候选（未发布，未打 tag、未发 Release）。** 日期、Demo 窗口 SHA 与 tag 目标由 Demo 窗口之后的日期 PR 填写；D1022 ③ 的比较（`git diff --name-only <窗口 SHA> <X> -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`）要等窗口 SHA 与比较提交确定后才能得出，本候选不预判情形甲或乙。Demo 尚未运行，计划见 [Demo 计划](docs/demo/v0.43.0/README.md)。v0.40.0、v0.41.0 与 v0.42.0 都尚未打 tag、未发 Release，四个版本的 tag 与 Release 各自须用户授权。
+>
+> **版本号**：minor（0.42.0 → 0.43.0）：0.x 阶段，有新的用户可见功能（Sprint S65：银行对账单 FG-26 三个子任务、投资性房地产 FA-27；另有 S66 候选项现金预测 FG27-A、资产组减值 FA-28、加权平均资本成本 MA-23 在 S65 期间合并，同属本版），含一个数据库迁移。
+>
+> **范围**：自 v0.42.0 的应用树 `365fa19035daae7f0424c12995aa5be2468e7d00`（D1187）起，到 main `ddaa545588a1fc91c7d1dac0dbce91ca875d38cf`。`git log --first-parent --oneline 365fa19035daae7f0424c12995aa5be2468e7d00..ddaa545588a1fc91c7d1dac0dbce91ca875d38cf` 为 28 个提交：产品 7 个，设计、任务书、Demo 脚本、日期与证据文档 21 个。产品提交（first-parent 合并提交）：
+>
+> | PR | 项 | 提交 |
+> | --- | --- | --- |
+> | [#952](https://github.com/lingshf/ai-native-erp/pull/952) | FAMA-54 / FA-27 | `1bb7681c21bc5b03d6497202f2b8e43bdc5736c3` |
+> | [#955](https://github.com/lingshf/ai-native-erp/pull/955) | FG26-A | `5166d3381a4c722a724fda107eb2fc3b8a132933` |
+> | [#959](https://github.com/lingshf/ai-native-erp/pull/959) | FG27-A | `3642bee5af778b9bdff4aa4a962078b2c38010f2` |
+> | [#964](https://github.com/lingshf/ai-native-erp/pull/964) | FG26-B | `e522caca0d7ed123d912e12c93ba100bbea43a4c` |
+> | [#968](https://github.com/lingshf/ai-native-erp/pull/968) | FAMA-55 / FA-28 | `6d495c0072b0a3ee742d66544f0281f893becb3f` |
+> | [#973](https://github.com/lingshf/ai-native-erp/pull/973) | FG26-C | `85de9de844ded92176022b2d618360358f803c2f` |
+> | [#974](https://github.com/lingshf/ai-native-erp/pull/974) | FAMA-56 / MA-23 | `ddaa545588a1fc91c7d1dac0dbce91ca875d38cf` |
+>
+> 其余 21 个提交只改文档：设计任务书与决定（#953、#954、#956、#958、#961–#963、#966、#967、#969–#972、#975）、v0.42.0 的 Demo 脚本、证据与日期（#951、#957、#960、#965、#976、#978）、v0.41.0 日期（#977）。其中 #975（FG32-A 任务书）只是设计，不属于本版。
+>
+> **迁移与依赖**：**有 1 个数据库迁移**：`git diff --name-only 365fa19035daae7f0424c12995aa5be2468e7d00 ddaa545588a1fc91c7d1dac0dbce91ca875d38cf -- packages/infra/migrations` 只输出 `packages/infra/migrations/sqlite/037-bank-statements.sql`。它新建 8 张表（`bank_accounts`、`bank_statements`、`bank_statement_lines`、`bank_adjustments`、`bank_adjustment_reversals`、`bank_matches`、`bank_match_events`、`bank_statement_events`）、3 个索引与追加写入的触发器，不回填旧数据。**回滚不是反向脚本**：升级前的备份用上一版的 `restore` 恢复到 036；上一版遇到 037 的库会拒绝启动（`SCHEMA_MISMATCH`）。#955 正文记录了升级演练：`schema_migrations` 由 36 变为 37，恢复后哈希一致。依赖声明与锁文件不变；`packages/core/package.json` 只新增 15 个 `exports` 子路径（见下）。
+>
+> **版本差异（D483）**：`git diff --shortstat 365fa19035daae7f0424c12995aa5be2468e7d00 ddaa545588a1fc91c7d1dac0dbce91ca875d38cf -- . ":(exclude)docs" ":(exclude)CHANGELOG.md" ":(exclude,glob)design/**/*.md"`：289 files changed, 28534 insertions(+), 84 deletions(-)。
+
+### Added（用户可见）
+
+- **银行对账单（FG-26，D1177、D1178，分三个子任务）**：新页面 `#/bank-statements`（“总账与结账”组，在“银行存款余额调节表”之后，侧栏名“银行对账单”），路由 `/bank-statements`（`?bankAccount=`）、`/bank-statements/import`、`/bank-statements/:id`（`?page=`）。既有的 FA-6 `#/bank-reconciliation` 不变，两页没有联动。用户文档见新增的 [银行对账单](docs/user/bank-statements.md)。
+  - **FG26-A（[#955](https://github.com/lingshf/ai-native-erp/pull/955)）**：登记银行账户（总账科目须是资产类、报表分组为现金、用途为一般、未停用；公司币种小数位须为 2；登记后不可改删）；CSV v1 导入（预览、确认导入）与作废；对账单列表。CSV 为 UTF-8、`date,amount,reference,description,bank_ref` 五列、1–2,000 行、原文不超过 400,000 字节，请求体超过 1 MiB 返回 413；期初接上上一张的期末，日期首尾相接；同一文件（SHA-256）、同一对账单号（永久占用，含已作废）与文件内重复的 `bank_ref` 都被拒绝；作废只对该账户最新、没有有效匹配与调整的未完成对账单可用。
+  - **FG26-B（[#964](https://github.com/lingshf/ai-native-erp/pull/964)）**：自动匹配（先按规范化参考号，再按金额加日期，相差不超过 3 天，只有两端唯一才配上）；手动匹配（候选每页 100 行，金额须完全相等，相差超过 3 天须勾选确认跨期）；取消匹配；只读的对账汇总（B_end、T_out、T_ahead 与差额，未达账项每页 100 行）。一对一，匹配不产生分录。
+  - **FG26-C（[#973](https://github.com/lingshf/ai-native-erp/pull/973)，D1194、D1196）**：对没有候选的行做调整（手续费、利息、其他）与 1 分更正，预览后批准过账，来源模块 `BANK`、来源标记 `BANK:<对账单 id>:<行号>:adj` 或 `:corr`（同一行第 2 笔起带序号），冲销为 `:rev`；冲销调整；完成对账与重新打开（须写原因，1–200 字，只对最新的已完成对账单）；状态“已完成（有失效）”；教学开关打开时的“差额怎么算”；对账单详情的 ✦ “解读对账单”（范围 `bankStatement`，只读，已作废的对账单不提供）。
+  - 任务书例题（3 月 B_end 57,777.34、T_out 350.00、T_ahead 600.00、差额 0.00，可完成）见 [Demo 计划](docs/demo/v0.43.0/README.md)。
+- **现金预测（FG27-A，D1185、D1186、D1189、D1190，[#959](https://github.com/lingshf/ai-native-erp/pull/959)）**：新页面 `#/cash-forecast`（“贸易”组，在“未结项报表”之后，侧栏名“现金预测”）与只读端点 `GET /api/v1/cash-forecast`。按截点（起算月的上一月最后一天）读取应收应付未结项与现金科目余额，按使用者给的假设（起算月、1–13 周、应收与应付各 0–90 天的延迟、逾期项“计入第 1 周”或“不计入，单列”）排到各周，给出每周流入、流出、净额与周末余额，低于零的周用文字“低于零”标出；贷项与预收预付、逾期未计入、超出范围的金额单列。**只读，不生成凭证，不保存**；页面固定说明“预测不是实际现金，也不是现金流量表”。结果区标题旁有 ✦ “解读现金预测”（范围 `cashForecast`，服务端重算并核对账面快照，不发送往来单位与单据号）。金额绝对值上限 99,999,999,999,999 最小单位，越界返回 422 `UNPROCESSABLE`（原因 `amount_range`）。
+- **投资性房地产计算器（FA-27，FAMA-54，D1183，[#952](https://github.com/lingshf/ai-native-erp/pull/952)）**：新页面 `#/investment-property`（“总账与结账”组，在“政府补助”之后，侧栏名“投资性房地产”）。输入成本、残值、使用年限（1–50）、比较年数 m（1–10，不得超过年限）与 m 个年末公允价值，结果随输入更新：成本模式与公允价值模式逐年对照与累计差额。只在浏览器里计算，不读账，不生成凭证；页面写明成本模式可转为公允价值模式、不可反向（CAS 3）。✦ “解读投资性房地产”（范围 `investmentProperty`，只发输入的四个键，不发逐年表）。教学样例 FA-27：成本 10,000,000.00、20 年、比较 3 年，公允价值 10,600,000.00、10,300,000.00、11,200,000.00，成本模式年折旧 500,000.00、第 3 年末账面价值 8,500,000.00，公允价值变动 600,000.00 / −300,000.00 / 900,000.00，累计差额 2,700,000.00。
+- **资产组减值与商誉计算器（FA-28，FAMA-55，D1192，[#968](https://github.com/lingshf/ai-native-erp/pull/968)）**：新页面 `#/asset-group-impairment`（“总账与结账”组，在“政府补助”之后，侧栏名“资产组减值”）。输入商誉、资产组净额（可留空）、未来现金流量现值与 1–5 项资产的账面价值与净额（净额可留空），结果随输入更新：可收回金额（并注明取净额、取现值或仅有现值）、分摊前差额、先冲商誉再按账面价值比例分摊到各项资产，单项到下限即“到限”只承担可承担额，超出部分按其余资产多轮再分摊，仍无处分摊的“未分摊额”不确认。只在浏览器里计算，不读账，不生成凭证；页面写明资产减值不得转回（CAS 8）。✦ “解读资产组减值”（范围 `assetGroupImpairment`，不发逐项分摊表）。教学样例 FA-28：A、B、C 账面价值 1,000,000.00 / 1,500,000.00 / 2,500,000.00，商誉 600,000.00，资产组净额 3,800,000.00、现值 4,000,000.00，B 的净额 1,400,000.00：可收回金额 4,000,000.00，分摊前差额 1,600,000.00，商誉冲减 600,000.00，B 到限只承担 100,000.00，A 257,142.86，C 642,857.14。
+- **加权平均资本成本计算器（MA-23，FAMA-56，D1195，[#974](https://github.com/lingshf/ai-native-erp/pull/974)）**：新页面 `#/management/cost-of-capital`（“管理会计”组，在“多产品本量利”之后，侧栏名“加权平均资本成本”）。输入 Rf（0–20%）、β（0–5）、Rm（0–40%，不得低于 Rf）、D1、P0、g（0–20%）、税前债务成本 rd（0–30%）、税率 T（0–50%）与债务、股权市场价值 D、E，结果随输入更新：CAPM 与股利增长模型两种股权成本估计、税后债务成本、权重、各自的 WACC 与税盾效应。只在浏览器里计算，不读账，不生成凭证。✦ “解读加权平均资本成本”（范围 `costOfCapital`）。教学样例 MA-23：CAPM 10.20%，股利增长模型 11.00%，税后债务成本 4.50%，债务权重 40.00%，WACC 7.92% / 8.40%，税盾 0.60 个百分点；g 改为 3.00 时股利增长模型 9.00%，低于 CAPM。
+- **教学样例目录 48 → 51 行**（FA-27、FA-28、MA-23）；**AI 解读范围 70 → 75**（新增 `investmentProperty`、`cashForecast`、`assetGroupImpairment`、`bankStatement`、`costOfCapital`；`grep -c 'kind: z.literal(' packages/core/src/contracts/ai-interpret.ts` 在 `ddaa545588a1fc91c7d1dac0dbce91ca875d38cf` 上为 75）。
+
+### Changed
+
+- **共用错误码**：HTTP 错误码枚举新增 `PAYLOAD_TOO_LARGE`（413，请求体过大，FG26-A）与 `UNPROCESSABLE`（422，请求格式正确但内容不可处理，D1186；现金预测的 `amount_range` 经它返回）。
+- **贸易主数据路径**：`isMasterDataPath` 把 `/api/v1/cash-forecast` 纳入。
+- 侧栏新增“现金预测”“银行对账单”“投资性房地产”“资产组减值”“加权平均资本成本”五个入口；公司页的教学样例目录与演示教科书的路由枚举随之增加。
+
+### 流程（无用户可见变化）
+
+- 其余提交为设计、任务书、决定、Demo 脚本与证据文档：FG27-A、FAMA-55、FAMA-56 与 FG32-A 的任务书，D1185–D1197 中本版相关的决定，v0.42.0 Demo 脚本与窗口证据，v0.41.0、v0.42.0 的日期 PR。
+
+### 已知限制
+
+- **三个新计算器**（FA-27、FA-28、MA-23）只在浏览器里计算，不读账簿，不生成凭证。投资性房地产页只处理一项资产、成本模式与公允价值模式的逐年对照，公允价值逐年输入；资产组减值页不输入单项资产的未来现金流量现值，资产组现值直接输入、页面不折现；加权平均资本成本页只有债务与普通股两种资本来源（不含优先股），税前债务成本直接输入、不计算到期收益率，D1 须由使用者自行从 D0 换算。
+- **现金预测**只读，不保存假设与结果；只用应收应付未结项与现金科目余额，不含采购订单、销售订单、工资、税款，也不按客户历史估计付款延迟；外币项目取截点的本位币余额，不预测汇率；页面没有“计算”按钮，表单合规时自动读取，“刷新”只是重新读取（与 #959 正文“点刷新得到”的说法不一致，以代码为准）。
+- **银行对账单**只支持 CSV v1（不支持 ISO 20022 camt.053、BAI2、MT940，FG26-D 另议）；不支持外币银行账户；只做一对一匹配，没有一对多或多对一；银行账户登记后不可改删；作废后不可恢复；对账页与 FA-6 没有联动，也没有预填；离开未提交的导入表单时没有确认提示。调整与更正会生成新的 `BANK` 凭证。
+- 演示 AI 的回答是脚本输出，不是模型。
+- **Demo 尚未运行**；本候选没有 Demo 证据，Demo 窗口的规则与场景见 [Demo 计划](docs/demo/v0.43.0/README.md)。
+
+### 破坏性变化 / 升级影响
+
+0.x 阶段 minor 版本可含不兼容变更。**有 1 个数据库迁移（037），无依赖变化。** 升级前先备份；回滚须用上一版的 `restore` 恢复升级前的备份，不能让上一版直接打开 037 的库。
+
+- **数据库**：迁移 037 新建 8 张银行对账表，见上。`@erp/infra` 导出 `bankStatementMigrationVersion`。
+- **`demo-textbook`**：路由枚举新增 `/investment-property`、`/asset-group-impairment`、`/management/cost-of-capital`，目录由 48 行增至 51 行；假定固定 48 项的调用方须更新。（`/cash-forecast` 与 `/bank-statements` 不是教科书路由。）
+- **`ai-interpret`**：请求联合类型再新增 5 个成员（`investmentProperty`、`cashForecast`、`assetGroupImpairment`、`bankStatement`、`costOfCapital`）；对联合做穷尽匹配的调用方须补上。`bankStatement` 的请求是 `{ kind, statementId }`。
+- **HTTP 错误码**：`errorCodeSchema` 新增 `PAYLOAD_TOO_LARGE` 与 `UNPROCESSABLE`；对错误码做穷尽匹配的客户端须补上。
+- **新增 HTTP 接口**：`GET /api/v1/cash-forecast`；`/api/v1/companies/:company/` 下的 `bank-accounts`、`bank-statements`（含 `preview`、`:id`、`:id/void`、`:id/auto-match`、`:id/lines/:lineNo/candidates`、`:id/reconciliation`、`:id/complete`、`:id/reopen`）、`bank-matches`（含 `:id/unmatch`）、`bank-adjustments`（含 `preview`、`:id/reverse`）。
+- **应用层**：`ApplicationServices` 新增 `bankStatement` 与 `cashForecast`；`JournalService` 现在注入 `BankStatementService`（凡自行构造 `JournalService` 的调用方须更新）；过账适配器新增模块 `BANK`（不触及子账）。
+- **包导出**：`@erp/core` 新增 15 个子路径：`./contracts/investment-property`、`-claims`、`-schema`，`./contracts/bank-statement`，`./contracts/cash-forecast`、`-calc`、`-claims`，`./contracts/bank-matching`，`./contracts/asset-group-impairment`、`-claims`、`-schema`，`./contracts/bank-closing`，`./contracts/cost-of-capital`、`-claims`、`-schema`。
+- **路由**：页面路由新增 `/investment-property`、`/asset-group-impairment`、`/management/cost-of-capital`、`/cash-forecast`、`/bank-statements`（含 `/import` 与 `/:id`）。
+
+### 候选记录
+
+- 首屏体积来自各 PR 正文，**未为候选重新测量**，绝对上限 154,700 B（gzip）：FA-27 +70（152,402 → 152,472），新路由 17,773（#952，Linux Bundle measure run 49053351593）；FG26-A +80（→ 152,552），`BankStatements` 路由 +20,446（≤ 20,480）（#955，run 49058365493，D1184 允许 1 B 偏移）；FG27-A +94（Windows 测量），路由与样式 6,770（D1189 预算 16,384）（#959）；FG26-B +4（152,646 → 152,650，D1193），路由 24,758（#964，run 49073401744）；FA-28 +84，路由 19,378（#968，run 49076825467）；FG26-C +3（152,734 → 152,737，D1196），路由 30,299（#973，run 49087654079）；MA-23 +100，路由 18,143（#974，run 49202038948）。
+- 日期、Demo 窗口 SHA 与最终 tag 目标由日期 PR 填写；D1022 ③ 比较待那时才能得出。
+- 文档与代码的差异（以代码为准）：FAMA-55、FAMA-56 在任务书与用户文档中标为 S66 候选，不在 S65 任务书（`design/tasks/S65.md`）的范围内，但与 S65 的 FG26、FAMA-54 同在本版；#959 正文的 AI 解读范围计数 72 在后续合并后为 75；PR 正文把匹配对话框的确认按钮写作“[匹配]”，界面文字是“确认匹配”。
 
 ## [0.42.0] - 2026-12-13
 

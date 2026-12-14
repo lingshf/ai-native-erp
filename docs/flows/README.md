@@ -63,6 +63,12 @@
 | [government-grant-flow.md](government-grant-flow.md) | 与资产相关的政府补助 FA-26：总图与细节图（v0.42.0） |
 | [deferred-tax-direction-flow.md](deferred-tax-direction-flow.md) | FA-11 ✦ 回答方向措辞（v0.42.0） |
 | [borrowing-costs-flow.md](borrowing-costs-flow.md) | 借款费用资本化（FA-25）：总图、中断与资本化月数、样例数字（v0.40.0） |
+| [bank-statements-flow.md](bank-statements-flow.md) | 银行对账单（FG-26）：总图、页面与地址、状态（v0.43.0 候选） |
+| [bank-statements-detail-flow.md](bank-statements-detail-flow.md) | 银行对账单细节：登记、导入预览与确认、自动与手动匹配、调整更正冲销、对账汇总与完成、✦ 解读（v0.43.0 候选） |
+| [cash-forecast-flow.md](cash-forecast-flow.md) | 现金预测（FG27-A，只读）：总图、假设与截点、✦ 解读、低于零（v0.43.0 候选） |
+| [investment-property-flow.md](investment-property-flow.md) | 投资性房地产（FA-27）：总图、输入与错误、样例数字与 ✦ 解读（v0.43.0 候选） |
+| [asset-group-impairment-flow.md](asset-group-impairment-flow.md) | 资产组减值与商誉（FA-28）：总图、先冲商誉再分摊、样例数字与 ✦ 解读（v0.43.0 候选） |
+| [cost-of-capital-flow.md](cost-of-capital-flow.md) | 加权平均资本成本（MA-23）：总图、输入范围、算法、样例数字与 ✦ 解读（v0.43.0 候选） |
 | [dimension-interpret-flow.md](dimension-interpret-flow.md) | 维度配置每行 ✦ 解读（AI-29）：总图、服务端拒绝与面板行为（v0.39.0） |
 | [trade-interpret-s52-s55-flow.md](trade-interpret-s52-s55-flow.md) | 付款核销、贸易调整与明细账的 ✦ AI 解读（AI-23、AI-24、AI-25）：总图与三个白名单（v0.37.0） |
 | [consolidation-elimination-flow.md](consolidation-elimination-flow.md) | 合并抵销（FA-13）：总图、样例数字、不出结果的情形（v0.36.0） |
