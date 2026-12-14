@@ -1,8 +1,8 @@
 // FAMA-56 (D1195) AC 1–2: over 20,000 seeded random inputs (seed 56, as the PO's recomputation)
 // the page's figures equal an independent exact-fraction oracle written from the task book's
 // formulas, the two shown weights add up to 100.00, the DDM estimate is never shown below g, and
-// the claims follow the shown figures.
-import type { CostOfCapitalInput } from "@erp/core/application";
+// the claims follow the shown figures — all four checked on one computation per input.
+import type { CostOfCapitalFigures, CostOfCapitalInput } from "@erp/core/application";
 import { costOfCapitalRanges } from "@erp/core/contracts/cost-of-capital";
 import { describe, expect, it } from "vitest";
 import { figuresOf } from "../support/cost-of-capital.ts";
@@ -66,27 +66,24 @@ function oracle(input: CostOfCapitalInput) {
 const next = seededGenerator(56);
 const inputs = Array.from({ length: RUNS }, () => randomInput(next));
 
+/** The claims the task book derives from the shown figures and the debt value. */
+function expectedClaims(input: CostOfCapitalInput, shown: CostOfCapitalFigures) {
+  const [capm, ddm, after] = [shown.equityCapm, shown.equityDdm, shown.afterTaxDebt].map(units);
+  const cheaper = after < min(capm, ddm);
+  const debt = units(input.debtValue) === 0n ? "absent" : cheaper ? "cheaper" : "notCheaper";
+  const equityGap = capm === ddm ? "equal" : capm > ddm ? "capmHigher" : "ddmHigher";
+  return { debt, equityGap };
+}
+
 describe("MA-23 properties over 20,000 seeded inputs", () => {
-  it("every figure equals the independent oracle", () => {
-    for (const input of inputs) expect(figuresOf(input)).toMatchObject(oracle(input));
-  });
-
-  it("the shown weights add up to 100.00 and the DDM estimate is never shown below g", () => {
-    for (const input of inputs) {
+  it("each input: the oracle's figures, weights adding to 100.00, DDM ≥ g, claims from shown", () => {
+    inputs.forEach((input, index) => {
       const figures = figuresOf(input);
-      expect(units(figures.debtWeight) + units(figures.equityWeight)).toBe(10_000n);
-      expect(units(figures.equityDdm) >= units(input.growth)).toBe(true);
-    }
-  });
-
-  it("the claims follow the shown figures", () => {
-    for (const input of inputs) {
-      const { claims, ...shown } = figuresOf(input);
-      const [capm, ddm, after] = [shown.equityCapm, shown.equityDdm, shown.afterTaxDebt].map(units);
-      const cheaper = after < min(capm, ddm);
-      const debt = units(input.debtValue) === 0n ? "absent" : cheaper ? "cheaper" : "notCheaper";
-      const gap = capm === ddm ? "equal" : capm > ddm ? "capmHigher" : "ddmHigher";
-      expect(claims).toEqual({ debt, equityGap: gap });
-    }
+      const at = `input #${index} ${JSON.stringify(input)}`;
+      expect(figures, at).toMatchObject(oracle(input));
+      expect(units(figures.debtWeight) + units(figures.equityWeight), at).toBe(10_000n);
+      expect(units(figures.equityDdm) >= units(input.growth), at).toBe(true);
+      expect(figures.claims, at).toEqual(expectedClaims(input, figures));
+    });
   });
 });

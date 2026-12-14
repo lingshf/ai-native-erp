@@ -861,7 +861,7 @@
   "packages/core/test/application/cost-of-capital.test.ts": 100,
   "packages/core/test/application/cost-of-capital-fields.test.ts": 100,
   "packages/core/test/application/cost-of-capital-interpret.test.ts": 200,
-  "packages/core/test/application/cost-of-capital-properties.test.ts": 2400,
+  "packages/core/test/application/cost-of-capital-properties.test.ts": 1100,
   "packages/infra/test/demo-ai-cost-of-capital.test.ts": 50,
   "packages/infra/test/http/ai-interpret-ma-s66-cost-of-capital.test.ts": 3600,
   "packages/infra/test/scenarios/textbook/ma23-cost-of-capital.test.ts": 1000,
