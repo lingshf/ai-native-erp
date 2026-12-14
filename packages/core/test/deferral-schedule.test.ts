@@ -1,7 +1,12 @@
 // FG32-A (D1197) AC1: the §5 split — hand-computed cases 1–7, and over 500 seeded random ranges
 // where the parts sum to the total, each part is within one cent of its exact share, and a tied
-// remainder goes to the earlier period.
+// remainder goes to the earlier period. §9 (rule 30): each `scheduleStatus` sentence with a counter-example.
 import { describe, expect, it } from "vitest";
+import type {
+  StoredDeferralPosting,
+  StoredDeferralSchedule,
+} from "../src/application/deferral-schedule-repository.ts";
+import { scheduleStatus } from "../src/application/deferral-schedule-status.ts";
 import {
   deferralMonthCount,
   largestRemainder,
@@ -91,6 +96,56 @@ describe("§5 split over seeded random ranges", () => {
       });
       expectEarlierWinsTies(total, weights, parts, sum);
     }
+  });
+});
+
+describe("§9 scheduleStatus judges each sentence once (rule 30)", () => {
+  const lines = ["2026-01", "2026-02", "2026-03"].map((period, index) => ({
+    seq: index + 1,
+    period,
+    weight: 1,
+    amountMinor: 40_000,
+  }));
+  const posting = (period: string, reversed = false) =>
+    ({ period, reversal: reversed ? { period } : null }) as unknown as StoredDeferralPosting;
+  /** Only the fields `scheduleStatus` reads: the lines, the postings and the total. */
+  const statusOf = (postings: StoredDeferralPosting[], open: string[]) =>
+    scheduleStatus(
+      { lines, postings, totalMinor: 120_000 } as unknown as StoredDeferralSchedule,
+      new Map(open.map((period) => [period, "open" as const])),
+    );
+
+  it("is fully amortized only when every period with an amount stands posted", () => {
+    const all = ["2026-01", "2026-02", "2026-03"];
+    expect(
+      statusOf(
+        all.map((period) => posting(period)),
+        all,
+      ),
+    ).toMatchObject({
+      finished: true,
+      nextPeriod: null,
+      remainingMinor: 0,
+    });
+    const reversedLast = [posting("2026-01"), posting("2026-02"), posting("2026-03", true)];
+    expect(statusOf(reversedLast, all)).toMatchObject({ finished: false, nextPeriod: "2026-03" });
+  });
+
+  it("names the earliest unposted period next, even when an earlier one was reversed", () => {
+    const open = ["2026-01", "2026-02"];
+    expect(statusOf([posting("2026-01")], open).nextPeriod).toBe("2026-02");
+    const reversedFirst = [posting("2026-01", true), posting("2026-02")];
+    expect(statusOf(reversedFirst, open).nextPeriod).toBe("2026-01");
+  });
+
+  it("says a period is not open only when the period exists and is not open", () => {
+    const closed = scheduleStatus(
+      { lines, postings: [], totalMinor: 120_000 } as unknown as StoredDeferralSchedule,
+      new Map([["2026-01", "closed" as const]]),
+    );
+    expect(closed.lines.map((line) => line.state)).toEqual(["periodNotOpen", "notDue", "notDue"]);
+    const open = statusOf([], ["2026-01"]).lines.map((line) => line.state);
+    expect(open).toEqual(["toPost", "notDue", "notDue"]);
   });
 });
 
