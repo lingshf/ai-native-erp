@@ -2701,21 +2701,30 @@ async function pickMemo(dialog, memo) {
 }
 
 /** [Match]; a candidate past the window shows the cross-period tick, which keeps [Match] disabled until it is ticked. */
-async function confirmMatch(page, combo, dialog) {
+async function confirmMatch(page, combo, dialog, crossPeriod) {
   const tick = dialog.getByRole("checkbox");
-  // The tick follows the choice; wait for the candidate's gap to settle before deciding.
-  await page.waitForTimeout(300);
-  if ((await tick.count()) > 0 && !(await tick.isChecked())) await tick.check();
-  await actionButton(dialog, combo, "match").click();
+  const match = actionButton(dialog, combo, "match");
+  if (crossPeriod) {
+    // Known state, not a timer: the chosen candidate is past the window, so the tick shows, unticked, with [Match] disabled until it is ticked.
+    await until(page, async () => (await tick.count()) === 1, "the cross-period tick shows for the chosen entry");
+    must(!(await tick.isChecked()), "the cross-period tick is already ticked before the choice is confirmed");
+    must(await match.isDisabled(), "[Match] is enabled before the cross-period tick");
+    await tick.check();
+    await until(page, async () => !(await match.isDisabled()), "[Match] enables after the cross-period tick");
+  } else {
+    await until(page, async () => !(await match.isDisabled()), "[Match] enables for the chosen entry");
+    must((await tick.count()) === 0, "an in-window entry shows a cross-period tick");
+  }
+  await match.click();
   await dialog.waitFor({ state: "hidden" });
 }
 
-async function matchLine(page, combo, line, memo) {
+async function matchLine(page, combo, line, memo, crossPeriod = false) {
   await lineButton(page, combo, "choose", line).click();
   const dialog = matchDialog(page);
   await dialog.waitFor();
   await pickMemo(dialog, memo);
-  await confirmMatch(page, combo, dialog);
+  await confirmMatch(page, combo, dialog, crossPeriod);
 }
 
 /** Adjust or correct one line through its dialog: (pick an entry), kind, counter account, [Preview], the draft (optionally shot), [Approve posting]. */
@@ -2814,10 +2823,16 @@ async function bankImportErrors({ page, combo, tag }) {
   await page.locator("#bank-opening").fill("49999.99");
   // The changed opening also breaks opening + lines = closing, so the page shows the balance refusal under the closing as well as the opening refusal.
   await preview("opening", opening, null, `${tag} scene 84b`);
-  await fitViewport(page, [fieldError("opening"), page.locator("#bank-opening")], `${tag} scene 84b`);
-  await refused("opening", opening, null);
-  must((await textOf(fieldError("closing"))).includes(balance), `${tag} scene 84b: the closing refusal is missing`);
-  await shoot(page, combo, `84b-bank-import-opening-mismatch-${tag}`, { noBadge: noBadgeBecause("the import page"), keepScroll: true, check: () => refused("opening", opening, null) });
+  // Both refusals are in the shot: fit and guard each under its field.
+  const bothRefused = async () => {
+    await refused("opening", opening, null);
+    must((await textOf(fieldError("closing"))).includes(balance), `${tag} scene 84b: the closing refusal is missing`);
+    await mustBeOnScreen(page, fieldError("closing"), `${tag} scene 84b closing refusal`);
+    await mustBeOnScreen(page, page.locator("#bank-closing"), `${tag} scene 84b closing field`);
+  };
+  await fitViewport(page, [fieldError("opening"), page.locator("#bank-opening"), fieldError("closing"), page.locator("#bank-closing")], `${tag} scene 84b`);
+  await bothRefused();
+  await shoot(page, combo, `84b-bank-import-opening-mismatch-${tag}`, { noBadge: noBadgeBecause("the import page"), keepScroll: true, check: bothRefused });
 }
 
 // Scene 85 (FG26-B, from the imported March statement): [Auto-match] pairs five lines and leaves line 5 ambiguous (B7 and B8 both fit); 85b the candidate dialog with B7 (rent-03) chosen; 85c line 5 matched.
@@ -2908,7 +2923,7 @@ async function bankCompleteReopen({ page, combo, tag }) {
   await autoMatch(page, combo);
   await lineStatus(page, "BR-10", L65.matched, `${tag} scene 87 April`);
   await matchLine(page, combo, 2, "p-p2");
-  await matchLine(page, combo, 3, "rent-04");
+  await matchLine(page, combo, 3, "rent-04", true);
   const facts = await reconciliation(page, combo, ["58,377.34", "0.00", "0.00", "0.00"], `${tag} scene 87 April`);
   await page.getByText(L65.canComplete).first().waitFor();
   await actionButton(page, combo, "complete").click();

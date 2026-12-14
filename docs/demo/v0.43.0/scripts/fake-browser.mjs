@@ -186,6 +186,11 @@ class Loc {
     (this.page.fills ??= {})[this.desc] = value;
   }
   async check() {
+    if (/role\(radio,/u.test(this.desc)) {
+      // Choosing an entry resets the tick; scene 87's rent-04 is past the match window, so it brings the tick and disables [Match] until ticked.
+      this.page.crossChosen = /rent-04/u.test(this.desc);
+      for (const key of Object.keys(this.page.checked ?? {})) if (/role\(checkbox,/u.test(key)) delete this.page.checked[key];
+    }
     (this.page.checked ??= {})[this.desc] = true;
   }
   async isChecked() {
@@ -222,6 +227,7 @@ class Loc {
     return true;
   }
   async isDisabled() {
+    if (/css\(dialog\)/u.test(this.desc) && /role\(button,(确认匹配|Match)\)/u.test(this.desc)) return Boolean(this.page.crossChosen) && !Object.keys(this.page.checked ?? {}).some((key) => /role\(checkbox,/u.test(key));
     if (/role\(button,(确认导入|Confirm import)\)/u.test(this.desc)) return this.badImport() !== null;
     return /role\(button,(编辑|Edit) \d+\)/u.test(this.desc) && !process.env.ERP_FAKE_EDITENABLED;
   }
@@ -269,6 +275,7 @@ class Loc {
   }
   async count() {
     const d = this.desc;
+    if (/css\(dialog\)/u.test(d) && /role\(checkbox,/u.test(d)) return this.page.crossChosen ? 1 : 0;
     const fieldRefusal = /css\(#bank-(closing|opening)-error\)/u.exec(d);
     if (fieldRefusal) return this.badImport() === (fieldRefusal[1] === "closing" ? "balance" : "opening") || (fieldRefusal[1] === "closing" && this.badImport() === "opening") ? 1 : 0;
     if (/ip-results-body|ip-schedule/u.test(d) && this.page.ipInvalid) return 0;
