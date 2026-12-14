@@ -701,10 +701,9 @@ describe("NAV-01b collapsible sidebar groups (D1199 §3)", () => {
     fireEvent.click(toggle("shell.nav.setup"));
     expect(sidebarLink("master.title")).toBeNull();
     fireEvent.click(sidebarLink("journal.title")!);
+    expect(window.location.hash).toMatch(/^#\/journals/);
     expect(expanded("shell.nav.setup")).toBe(false);
-    act(() => {
-      window.location.hash = "#/accounts";
-    });
+    await act(async () => window.history.back());
     await waitFor(() =>
       expect(sidebarLink("master.title")?.getAttribute("aria-current")).toBe("page"),
     );
