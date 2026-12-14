@@ -10,6 +10,7 @@
 // FAMA-52 (D1173): FA-26 follows FA-25 in the fifth case.
 // FAMA-54 (D1183): FA-27 follows FA-26 in the fifth case.
 // FAMA-55 (D1192): FA-28 follows FA-27 in the fifth case.
+// FLAKY-04 (D1134): the first case timed out at 90 s twice in CI (56e9ac8, ddaa545), so it splits at FA-7 / FA-8.
 import type { Page } from "playwright";
 import { test } from "vitest";
 import { runCase, type T } from "../support/business-events-gui.ts";
@@ -41,7 +42,7 @@ function walkthroughCase(name: string, sampleList: string, walk: Walk) {
 
 walkthroughCase(
   "walkthrough-fa-1",
-  "FA-1, FA-3, FA-4, FA-5, FA-6, FA-7, FA-8, FA-9, FA-10, FA-11, FA-12, FA-13",
+  "FA-1, FA-3, FA-4, FA-5, FA-6, FA-7",
   async (page, t, writes) => {
     const { address, hosts } = suite;
     const fa1 = hosts["FA-1"];
@@ -53,7 +54,17 @@ walkthroughCase(
     await samples.walkFa5(page, writes, { ...onFa2Host, month: MONTH });
     await samples.walkFa6(page, writes, onFa2Host);
     await samples.walkFa7(page, writes, onFa2Host);
+  },
+);
+
+walkthroughCase(
+  "walkthrough-fa-1b",
+  "FA-8, FA-9, FA-10, FA-11, FA-12, FA-13",
+  async (page, _t, writes) => {
+    const { address, hosts } = suite;
+    const onFa2Host = { address, host: hosts["FA-2"] };
     await samples.walkFa8(page, writes, onFa2Host);
+    await expectTheme(page, "red");
     await samples.walkFa9(page, writes, onFa2Host);
     await samples.walkFa10(page, writes, onFa2Host);
     await samples.walkFa11(page, writes, onFa2Host);
