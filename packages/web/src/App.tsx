@@ -9,7 +9,7 @@ import "./leave-guard-gate.ts";
 import "./ui/index.ts";
 import "./ui/components/message-bar.tsx";
 import "./health.ts";
-import { useAskAi } from "./ai-command/ask-ai-button.tsx";
+import "./ai-command/ask-ai-button.tsx";
 import { useWorkspacePreferences } from "./app/use-workspace-preferences.ts";
 import { AppBar } from "./app/AppBar.tsx";
 import { Sidebar } from "./app/Sidebar.tsx";
@@ -50,7 +50,6 @@ function Workspace() {
   const keep = company === null ? "" : `?company=${encodeURIComponent(company)}`;
   const [epoch, remount] = useReducer((count: number) => count + 1, 0);
   const { preferences, issues, changePreferences } = useWorkspacePreferences();
-  const [askAi, commandBar] = useAskAi(preferences.language);
   return (
     <div className="workspace" data-theme={preferences.theme}>
       <AppBar
@@ -58,16 +57,13 @@ function Workspace() {
         onPreferences={changePreferences}
         companySwitch={!(pathname === "/" || pathname === "/migration" || snapshotReports)}
         onSwitch={remount}
-        askAi={askAi}
       />
-      {commandBar}
       <div className="shell">
         <Sidebar
           language={preferences.language}
           pathname={pathname}
           keep={keep}
           reportSearch={snapshotReports ? search : ""}
-          askAi={askAi}
         />
         <WorkspaceBody
           preferences={preferences}

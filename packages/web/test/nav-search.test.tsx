@@ -6,6 +6,7 @@ import { aiCommandLabels } from "../src/ai-command/ai-command-labels.ts";
 import { aiStatusLabels } from "../src/ai-panel/ai-status-labels.ts";
 import { App } from "../src/App.tsx";
 import { navAliases } from "../src/app/nav-aliases.ts";
+import { navSearchLabel } from "../src/app/nav-search-box.tsx";
 import { matchNav } from "../src/app/nav-match.ts";
 import { navLinks } from "../src/app/nav-state.ts";
 import { Sidebar } from "../src/app/Sidebar.tsx";
@@ -76,9 +77,7 @@ function Address() {
   return <p data-testid="address">{pathname + search}</p>;
 }
 
-const askAi = vi.fn();
 function sidebar(language: Language = "zh", at = "/?company=B", reportSearch = "") {
-  askAi.mockClear();
   render(
     <MemoryRouter initialEntries={[at]}>
       <Sidebar
@@ -86,15 +85,12 @@ function sidebar(language: Language = "zh", at = "/?company=B", reportSearch = "
         pathname={at.replace(/\?.*/, "")}
         keep="?company=B"
         reportSearch={reportSearch}
-        askAi={askAi}
       />
       <main id="workspace-main" tabIndex={-1} />
       <Address />
     </MemoryRouter>,
   );
-  return screen.getByRole<HTMLInputElement>("searchbox", {
-    name: label(language, "shell.nav.search"),
-  });
+  return screen.getByRole<HTMLInputElement>("searchbox", { name: navSearchLabel[language] });
 }
 const nav = () => document.querySelector<HTMLElement>(".sidebar nav")!;
 const search = async (box: HTMLInputElement, query: string) => {
@@ -190,8 +186,11 @@ describe("results and keys (c4, c6)", () => {
     const box = sidebar();
     expect((await search(box, " 发工资 ")).textContent).toBe("搜索结果（0）");
     expect(screen.getByText("没有匹配的页面。")).toBeTruthy();
+    const asked = vi.fn((event: CustomEvent<string>) => [event.detail, document.activeElement]);
+    addEventListener("ask-ai", asked);
     fireEvent.click(screen.getByRole("button", { name: "✦ 问 AI：发工资" }));
-    expect(askAi).toHaveBeenCalledWith({ prompt: "发工资", returnFocus: box });
+    removeEventListener("ask-ai", asked);
+    expect(asked.mock.results.map(({ value }) => value)).toEqual([["发工资", box]]);
   });
 });
 
@@ -208,7 +207,7 @@ function app(aiStatus: { provider: string; modes: string[] }) {
     }),
   );
   render(<App />);
-  return screen.getByRole<HTMLInputElement>("searchbox", { name: label("zh", "shell.nav.search") });
+  return screen.getByRole<HTMLInputElement>("searchbox", { name: navSearchLabel.zh });
 }
 
 describe("✦ fallback in the workspace (c5)", () => {
