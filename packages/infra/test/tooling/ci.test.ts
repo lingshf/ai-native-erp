@@ -25,6 +25,10 @@ import {
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 
 describe("CI selection and reporting", () => {
+  it("CI-06 AC2 probe: deliberately failing shard (do not merge)", () => {
+    expect(1).toBe(2);
+  });
+
   it("keeps component-only and documentation changes incremental", () => {
     expect(selectPrTests(["packages/web/src/App.tsx", "README.md"])).toEqual({
       all: false,
