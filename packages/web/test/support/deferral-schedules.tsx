@@ -28,8 +28,8 @@ export const period = (seq: number, state: DeferralPeriodState) => ({
   reversalEntryIds: [],
 });
 
-export const detail = (
-  states: readonly DeferralPeriodState[],
+/** The list row of the schedule: the summary fields only (the page schema is strict). */
+export const summary = (
   overrides: { nextPeriod?: string | null; sourceStatus?: "valid" | "reversed" } = {},
 ) => ({
   id: scheduleId,
@@ -46,6 +46,13 @@ export const detail = (
   sourceStatus: "valid" as const,
   createdAt: "2026-01-01T00:00:00.000Z",
   ...overrides,
+});
+
+export const detail = (
+  states: readonly DeferralPeriodState[],
+  overrides: Parameters<typeof summary>[0] = {},
+) => ({
+  ...summary(overrides),
   balanceAccount: "1123",
   plAccount: "6602",
   sourceJournalId: "J-1",

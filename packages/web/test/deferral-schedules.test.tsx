@@ -15,6 +15,7 @@ import {
   preview,
   refused,
   scheduleId,
+  summary,
 } from "./support/deferral-schedules.tsx";
 import { stubModalDialogs } from "./support/bank-statements.tsx";
 
@@ -32,6 +33,24 @@ const schedule =
     pathOf(url) === detailPath ? json(detail(states, overrides)) : undefined;
 /** The write reached the service but its answer never came back. */
 const lostResponse = () => Promise.reject(new TypeError("Failed to fetch"));
+
+describe("the schedule list (§11, NAV-01a reachedFromMenu)", () => {
+  const listed = (url: string) =>
+    pathOf(url) === base ? json({ items: [summary()], next: null }) : undefined;
+
+  it("opens a schedule from its row link", async () => {
+    const { t } = openPage("", (url) => listed(url) ?? schedule(["toPost"])(url), "en");
+    await screen.findByRole("heading", { name: t("deferral.list") });
+    fireEvent.click(await screen.findByRole("link", { name: "Office rent Q1" }));
+    expect(await screen.findByRole("heading", { name: "Office rent Q1" })).toBeTruthy();
+  });
+
+  it("opens the new schedule form from its action", async () => {
+    const { t } = openPage("", listed, "en");
+    fireEvent.click(await screen.findByRole("link", { name: t("deferral.new") }));
+    expect(await screen.findByRole("heading", { name: t("deferral.new") })).toBeTruthy();
+  });
+});
 
 describe("the new schedule form (§2, OQ-08)", () => {
   it("starts with no method, previews the periods and confirms with the preview's fingerprint", async () => {
