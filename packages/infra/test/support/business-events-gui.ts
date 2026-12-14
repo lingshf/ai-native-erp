@@ -208,6 +208,14 @@ export const button = (scope: Page | Locator, name: string) =>
 export const visible = (locator: Locator) =>
   locator.waitFor({ state: "visible", timeout: WAIT_MS });
 
+/** The sidebar's chart-of-accounts link; its group starts collapsed off its pages (NAV-01b). */
+export async function accountsLink(page: Page, t: T) {
+  const link = page.getByRole("link", { name: t("master.title") }).first();
+  // Once opened the group stays open (remembered), so expand it only while collapsed.
+  if (!(await link.isVisible())) await page.locator('[id="shell.nav.setup"]').click();
+  return link;
+}
+
 /** The "View <journal id>" buttons of an event detail (list rows only say "View"). */
 export const journalButtons = (page: Page, t: T) =>
   page.getByRole("button", { name: new RegExp(`^${t("journal.view")} \\S`) });

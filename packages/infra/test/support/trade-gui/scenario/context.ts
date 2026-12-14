@@ -13,6 +13,7 @@ import {
   type TradeInvoiceDetailKey,
 } from "../../../../../web/src/ui/trade-invoice-detail-labels.ts";
 import { navigateTitle, targetPageShown, type NavigatePath } from "../../navigate-ready.ts";
+import { ownerGroup } from "../../../../../web/src/app/nav-state.ts";
 import { type Diagnostic, pageState, timed } from "../diagnostics.ts";
 import {
   type Server,
@@ -172,6 +173,11 @@ function navigator({ page, language, log, name }: ContextOptions) {
       )
       .toBe(0);
     const hash = menuHash(page, path);
+    // NAV-01b: a collapsed group is opened from the keyboard first.
+    const toggle = page.locator(
+      `nav [id="shell.nav.${ownerGroup(`/${path}`)}"][aria-expanded="false"]`,
+    );
+    if (await toggle.count()) await activate(page, toggle);
     await activate(page, page.locator(`nav a[href="${hash}"]`));
     await page.waitForURL((url) => url.hash === hash);
     await page.waitForFunction(targetPageShown, navigateTitle(language, path));

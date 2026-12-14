@@ -53,6 +53,13 @@ afterAll(() => {
   vi.resetModules();
 });
 
+const allExpanded = {
+  v: 1,
+  expanded: ["daily", "purchasing", "periodEnd", "reports", "topics", "management", "setup"],
+  favorites: [],
+  recent: [],
+};
+
 function open(path: string) {
   vi.stubGlobal(
     "fetch",
@@ -63,6 +70,8 @@ function open(path: string) {
     ),
   );
   window.history.replaceState(null, "", `/#${path}`);
+  // NAV-01b: these tests read the whole menu, so every group starts expanded.
+  window.localStorage.setItem("erp.workspace.nav.v1", JSON.stringify(allExpanded));
   render(<App />);
 }
 

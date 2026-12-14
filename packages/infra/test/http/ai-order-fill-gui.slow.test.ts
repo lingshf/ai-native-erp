@@ -9,7 +9,14 @@ import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
 import type { Dialog, Page } from "playwright";
 import { askTyped, bar, filledText, openBar, text } from "../support/ai-command-gui.ts";
-import { button, type Phase, runCase, visible } from "../support/business-events-gui.ts";
+import {
+  accountsLink,
+  button,
+  type Phase,
+  runCase,
+  type T,
+  visible,
+} from "../support/business-events-gui.ts";
 import { seedIntentFile } from "../support/ai-intent-file.ts";
 import { snapshotCompanyDb, watchCommits } from "../support/company-db-snapshot.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
@@ -92,9 +99,9 @@ async function expectLines(page: Page, lines: Line[]) {
 }
 
 /** The in-app link asks the guard; dismissing stays on the filled, unsaved form. */
-async function expectGuard(page: Page, seen: { types: string[] }, link: string) {
+async function expectGuard(page: Page, seen: { types: string[] }, t: T) {
   const asked = seen.types.length;
-  await page.getByRole("link", { name: link }).first().click();
+  await (await accountsLink(page, t)).click();
   assert.deepEqual(seen.types.slice(asked), ["confirm"]);
   await visible(page.getByText(filledText));
 }
@@ -122,7 +129,7 @@ test("demo: a purchase order fills an unsaved order, number empty; no write unti
       assert.equal(await page.locator("#tord-party").inputValue(), command.party);
       assert.equal(await page.locator("#tord-orderDate").inputValue(), command.orderDate);
       await expectLines(page, command.lines);
-      await expectGuard(page, seen, t("master.title"));
+      await expectGuard(page, seen, t);
       assert.deepEqual(file.state(), before);
       // Positive control: the user numbers and saves the order; both witnesses move.
       await page.locator("#tord-orderId").fill("PO-AI-1");
@@ -160,7 +167,7 @@ test("demo: a quotation fills an unsaved quote, number empty and valid for 30 da
       assert.equal(await field(page, q("tquo.quoteDate")).inputValue(), command.quoteDate);
       assert.equal(await field(page, q("tquo.validUntil")).inputValue(), command.validUntil);
       await expectLines(page, command.lines);
-      await expectGuard(page, seen, t("master.title"));
+      await expectGuard(page, seen, t);
       assert.deepEqual(file.state(), before);
     } finally {
       file.close();

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { describe, expect, it, vi } from "vitest";
 import { type LabelKey, label, preferenceStorageKey } from "../src/ui/index.ts";
 import { App } from "../src/App.tsx";
+import { decodeNav, navKey, navOwner } from "../src/app/nav-state.ts";
 
 const healthy = {
   service: "ai-native-erp",
@@ -54,10 +55,10 @@ describe("M01 read-only health shell", () => {
     expect(screen.getByText(label("zh", "shell.unconfigured"))).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/health", { signal: expect.any(AbortSignal) });
-    // AI-02 (D851): the resident "✦ Ask AI" entry is the shell's only button.
-    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
-      `✦ ${label("zh", "ai.ask")}`,
-    ]);
+    // AI-02 (D851): the resident "✦ Ask AI" entry is the shell's only button besides the sidebar's
+    // group toggles (NAV-01b).
+    const outsideNav = screen.getAllByRole("button").filter((button) => !button.closest("nav"));
+    expect(outsideNav.map((button) => button.textContent)).toEqual([`✦ ${label("zh", "ai.ask")}`]);
     expect(
       screen.getAllByRole("heading", { level: 1, name: label("zh", "shell.title") }),
     ).toHaveLength(1);
@@ -533,6 +534,10 @@ describe("UI-14 sidebar navigation groups", () => {
       render(<App />);
       if (language === "en") fireEvent.change(languageSelect(), { target: { value: "en" } });
       const nav = screen.getByRole("navigation", { name: label(language, "shell.navigation") });
+      // NAV-01b: topics, management and setup start collapsed; open them to see every link.
+      for (const toggle of within(nav).getAllByRole("button", { expanded: false })) {
+        fireEvent.click(toggle);
+      }
       expect(within(nav).getAllByRole("group")).toHaveLength(groups.length + subheadings.length);
       for (const [groupKey, inGroup] of groups) {
         const group = within(nav).getByRole("group", { name: label(language, groupKey) });
@@ -553,4 +558,175 @@ describe("UI-14 sidebar navigation groups", () => {
       expect(await screen.findByText(label(language, "shell.connected"))).toBeTruthy();
     },
   );
+});
+
+describe("NAV-01b collapsible sidebar groups (D1199 §3)", () => {
+  const everyday = [
+    "shell.nav.daily",
+    "shell.nav.purchasing",
+    "shell.nav.periodEnd",
+    "shell.nav.reports",
+  ];
+  const collapsed = ["shell.nav.topics", "shell.nav.management", "shell.nav.setup"];
+  const sidebar = () => screen.getByRole("navigation", { name: label("zh", "shell.navigation") });
+  // A collapsed toggle's name continues with its link count, e.g. "设置与迁移, 6 项".
+  const toggle = (key: LabelKey) =>
+    within(sidebar()).getByRole("button", { name: new RegExp(`^${label("zh", key)}`) });
+  const expanded = (key: LabelKey) => toggle(key).getAttribute("aria-expanded") === "true";
+  const sidebarLink = (key: LabelKey) =>
+    within(sidebar()).queryByRole("link", { name: label("zh", key) });
+
+  function renderAt(hash: string) {
+    window.location.hash = hash;
+    // Pages stay loading: only the sidebar is under test.
+    mockFetch().mockReturnValue(new Promise<Response>(() => {}));
+    return render(<App />);
+  }
+
+  it("starts with the everyday groups expanded and the rest collapsed, without their links", () => {
+    renderAt("#/");
+    for (const key of [...everyday, ...collapsed] as LabelKey[]) {
+      const button = toggle(key);
+      expect(button.getAttribute("type")).toBe("button");
+      expect(button.getAttribute("aria-expanded")).toBe(String(everyday.includes(key)));
+      const links = document.getElementById(button.getAttribute("aria-controls")!)!;
+      expect(within(links).queryAllByRole("link").length > 0).toBe(everyday.includes(key));
+    }
+    expect(within(sidebar()).getByRole("button", { name: "财务会计专题, 22 项" })).toBeTruthy();
+    expect(within(sidebar()).getByRole("group", { name: "设置与迁移, 6 项" })).toBeTruthy();
+    expect(sidebarLink("journal.title")).toBeTruthy();
+    expect(sidebarLink("master.title")).toBeNull();
+    expect(sidebarLink("shell.cvp")).toBeNull();
+  });
+
+  it("remembers a toggle across a reload", () => {
+    const { unmount } = renderAt("#/");
+    fireEvent.click(toggle("shell.nav.setup"));
+    fireEvent.click(toggle("shell.nav.daily"));
+    expect(sidebarLink("master.title")).toBeTruthy();
+    expect(sidebarLink("journal.title")).toBeNull();
+    expect(JSON.parse(window.localStorage.getItem(navKey)!)).toEqual({
+      v: 1,
+      expanded: ["purchasing", "periodEnd", "reports", "setup"],
+      favorites: [],
+      recent: [],
+    });
+    unmount();
+    renderAt("#/");
+    expect(expanded("shell.nav.setup")).toBe(true);
+    expect(expanded("shell.nav.daily")).toBe(false);
+  });
+
+  const defaultsShown = () => {
+    for (const key of everyday as LabelKey[]) expect(expanded(key)).toBe(true);
+    for (const key of collapsed as LabelKey[]) expect(expanded(key)).toBe(false);
+    expect(screen.queryByRole("alert")).toBeNull();
+  };
+
+  it.each([
+    ["broken JSON", "{broken"],
+    ["version 2", JSON.stringify({ v: 2, expanded: ["setup"], favorites: [], recent: [] })],
+    [
+      "expanded is not an array",
+      JSON.stringify({ v: 1, expanded: "setup", favorites: [], recent: [] }),
+    ],
+  ])("falls back to the defaults as a whole on %s", (_, stored) => {
+    window.localStorage.setItem(navKey, stored);
+    renderAt("#/");
+    defaultsShown();
+  });
+
+  it("falls back to the defaults silently when reading the store throws", () => {
+    const getItem = Storage.prototype.getItem;
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(function (this: Storage, key) {
+      if (key === navKey) throw new Error("denied");
+      return getItem.call(this, key);
+    });
+    renderAt("#/");
+    defaultsShown();
+  });
+
+  it("still toggles, without a warning, when writing the store throws", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("full");
+    });
+    const { unmount } = renderAt("#/");
+    fireEvent.click(toggle("shell.nav.setup"));
+    expect(expanded("shell.nav.setup")).toBe(true);
+    expect(sidebarLink("master.title")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    unmount();
+    renderAt("#/");
+    expect(expanded("shell.nav.setup")).toBe(false);
+  });
+
+  it("drops unknown and repeated items one by one from a well-formed value", () => {
+    const stored = {
+      v: 1,
+      expanded: ["setup", "nope", "setup"],
+      favorites: ["/accounts", "/nope"],
+      recent: ["/journals", "/nope"],
+    };
+    expect(decodeNav(JSON.stringify(stored))).toEqual({
+      expanded: ["setup"],
+      favorites: ["/accounts"],
+      recent: ["/journals"],
+    });
+  });
+
+  it.each([
+    ["#/management/cvp", "shell.nav.management", "shell.cvp"],
+    ["#/accounts", "shell.nav.setup", "master.title"],
+  ] as const)(
+    "opens the collapsed group of a page opened directly (%s), in memory only",
+    (hash, group, link) => {
+      renderAt(hash);
+      expect(expanded(group)).toBe(true);
+      expect(sidebarLink(link)?.getAttribute("aria-current")).toBe("page");
+      expect(window.localStorage.getItem(navKey)).toBeNull();
+      // The user can still collapse it; that choice is stored.
+      fireEvent.click(toggle(group));
+      expect(sidebarLink(link)).toBeNull();
+      expect(JSON.parse(window.localStorage.getItem(navKey)!).expanded).toEqual([
+        "daily",
+        "purchasing",
+        "periodEnd",
+        "reports",
+      ]);
+    },
+  );
+
+  it("reopens the open page's group after the user collapses it, leaves and comes back", async () => {
+    renderAt("#/accounts");
+    fireEvent.click(toggle("shell.nav.setup"));
+    expect(sidebarLink("master.title")).toBeNull();
+    fireEvent.click(sidebarLink("journal.title")!);
+    expect(window.location.hash).toMatch(/^#\/journals/);
+    expect(expanded("shell.nav.setup")).toBe(false);
+    await act(async () => window.history.back());
+    await waitFor(() =>
+      expect(sidebarLink("master.title")?.getAttribute("aria-current")).toBe("page"),
+    );
+  });
+
+  it("keeps the open page's group when another group is collapsed", () => {
+    renderAt("#/accounts");
+    fireEvent.click(toggle("shell.nav.daily"));
+    expect(expanded("shell.nav.daily")).toBe(false);
+    expect(expanded("shell.nav.setup")).toBe(true);
+    expect(sidebarLink("master.title")?.getAttribute("aria-current")).toBe("page");
+  });
+
+  it.each([
+    ["/", "/"],
+    ["/bank-statements/import", "/bank-statements"],
+    ["/costing-postings/new", "/costing-postings"],
+    ["/reports", "/reports/trial"],
+    ["/reports/ledger/1100", "/reports/trial"],
+    ["/ledger-reports", "/ledger-reports"],
+    ["/management/cvp", "/management/cvp"],
+    ["/nope", undefined],
+  ])("finds the menu link %s belongs to", (pathname, to) => {
+    expect(navOwner(pathname)?.to).toBe(to);
+  });
 });

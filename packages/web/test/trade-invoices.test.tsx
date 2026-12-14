@@ -116,6 +116,11 @@ const preview = (documentId: string): TradeInvoicePreviewDto =>
   }) as TradeInvoicePreviewDto;
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const t = (key: Exclude<LabelKey, "shell.httpError">) => label("zh", key);
+/** NAV-01b: the trade link sits in the setup group, collapsed until opened (then remembered). */
+const openSetupGroup = () =>
+  fireEvent.click(
+    screen.getByRole("button", { name: new RegExp(`^${t("shell.nav.setup")}`, "u") }),
+  );
 
 beforeEach(() => window.history.replaceState(null, "", "/#/trade-invoices"));
 afterEach(() => {
@@ -297,6 +302,7 @@ describe("trade invoices", () => {
       expect(screen.getByLabelText<HTMLInputElement>(t("tinv.party")).value).toBe("V1"),
     );
     const leave = vi.spyOn(window, "confirm").mockReturnValue(true);
+    openSetupGroup();
     fireEvent.click(screen.getByRole("link", { name: t("trade.title") }));
     expect(leave).toHaveBeenCalledTimes(1);
     // FAMA-02c (D842): links keep the open company.
