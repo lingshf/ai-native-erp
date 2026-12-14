@@ -8,7 +8,14 @@ import { afterAll, beforeAll, test, vi } from "vitest";
 import type { Page, Route } from "playwright";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
 import { ask, bar, filledText, openBar, status, text } from "../support/ai-command-gui.ts";
-import { button, type Phase, runCase, type T, visible } from "../support/business-events-gui.ts";
+import {
+  accountsLink,
+  button,
+  type Phase,
+  runCase,
+  type T,
+  visible,
+} from "../support/business-events-gui.ts";
 import { seedIntentFile } from "../support/ai-intent-file.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
@@ -169,10 +176,7 @@ test("AC3/AC6: the command bar fills a journal while the panel chunk is still he
       await page.getByLabel(t("journal.date"), { exact: true }).inputValue(),
       "2026-01-01",
     );
-    await page
-      .getByRole("link", { name: t("master.title") })
-      .first()
-      .click();
+    await (await accountsLink(page, t)).click();
     assert.deepEqual(dialogs, ["confirm"]);
     await visible(page.getByText(filledText));
     release();

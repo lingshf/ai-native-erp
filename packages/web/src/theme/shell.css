@@ -256,13 +256,33 @@
 .nav-group:first-child {
   margin-top: 0;
 }
-.nav-group > span {
+.nav-group > span,
+.nav-group > button {
   display: block;
   padding: 0 var(--space-3) var(--space-1);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
+}
+/* NAV-01b: a top-level heading is a toggle (▾ / ▸); a collapsed one shows its link count on the right */
+.nav-group > button {
+  display: flex;
+  gap: var(--space-1);
+  width: 100%;
+  padding-top: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+.nav-group > button:hover {
+  background: var(--color-surface-alt);
+}
+.nav-count {
+  margin-left: auto;
+  font-weight: normal;
 }
 .nav a {
   position: relative;
@@ -343,13 +363,25 @@ main {
     overflow-x: auto;
     padding: var(--space-2);
   }
-  .nav-group {
+  .nav-group,
+  .nav-group > div {
     display: flex;
     gap: var(--space-1);
     margin: 0;
   }
-  .nav-group > span {
+  .nav-group > span,
+  .nav-group > div:empty {
     display: none;
+  }
+  /* Groups become chips; a collapsed group is only its chip */
+  .nav-group > button {
+    align-items: center;
+    width: auto;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-alt);
+    white-space: nowrap;
   }
   .nav a {
     min-height: 44px;

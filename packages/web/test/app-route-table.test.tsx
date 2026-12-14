@@ -53,6 +53,13 @@ afterAll(() => {
   vi.resetModules();
 });
 
+const allExpanded = {
+  v: 1,
+  expanded: ["daily", "purchasing", "periodEnd", "reports", "topics", "management", "setup"],
+  favorites: [],
+  recent: [],
+};
+
 function open(path: string) {
   vi.stubGlobal(
     "fetch",
@@ -63,6 +70,8 @@ function open(path: string) {
     ),
   );
   window.history.replaceState(null, "", `/#${path}`);
+  // NAV-01b: these tests read the whole menu, so every group starts expanded.
+  window.localStorage.setItem("erp.workspace.nav.v1", JSON.stringify(allExpanded));
   render(<App />);
 }
 
@@ -140,7 +149,8 @@ describe("route table (APP-ROUTES-01)", () => {
 describe("sidebar data (APP-ROUTES-01)", () => {
   const nameOf = (group: Element | null | undefined) => {
     const id = group?.getAttribute("aria-labelledby");
-    return id ? document.getElementById(id)?.textContent : null;
+    // A group's toggle starts with a decorative ▾ (NAV-01b).
+    return id ? document.getElementById(id)?.textContent?.replace(/^▾/u, "") : null;
   };
   /** The group and subheading names a link sits under, outermost first. */
   const headingsOf = (link: HTMLElement) => {

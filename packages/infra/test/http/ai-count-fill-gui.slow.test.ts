@@ -12,7 +12,13 @@ import type { Dialog, Page } from "playwright";
 import { inventoryText } from "../../../web/src/ui/inventory-labels.ts";
 import { JournalService, TradeDocumentService } from "@erp/core/application";
 import { bar, filledText, openBar, prompt, status, text } from "../support/ai-command-gui.ts";
-import { button, type Phase, runCase, visible } from "../support/business-events-gui.ts";
+import {
+  accountsLink,
+  button,
+  type Phase,
+  runCase,
+  visible,
+} from "../support/business-events-gui.ts";
 import { snapshotCompanyDb, watchCommits } from "../support/company-db-snapshot.ts";
 import {
   invoiceOnDay,
@@ -114,10 +120,7 @@ test("demo: a stocktake fills an unsubmitted count dated at month end; no write 
       assert.equal(await page.locator("#count-date").inputValue(), "2026-06-30");
 
       // The in-app link asks the guard; dismissing stays on the filled, unsubmitted draft.
-      await page
-        .getByRole("link", { name: t("master.title") })
-        .first()
-        .click();
+      await (await accountsLink(page, t)).click();
       assert.deepEqual(seen, ["confirm"]);
       await visible(page.getByText(filledText));
 

@@ -10,7 +10,13 @@ import { afterAll, beforeAll, test, vi } from "vitest";
 import type { Dialog } from "playwright";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
 import { ask, bar, filledText, openBar, prompt, status, text } from "../support/ai-command-gui.ts";
-import { button, type Phase, runCase, visible } from "../support/business-events-gui.ts";
+import {
+  accountsLink,
+  button,
+  type Phase,
+  runCase,
+  visible,
+} from "../support/business-events-gui.ts";
 import { seedIntentFile } from "../support/ai-intent-file.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
@@ -107,10 +113,7 @@ test("demo: the journal example fills an unsaved journal; leave guard, reload an
       "2026-01-01",
     );
     // The guard asks before an in-app link leaves the unsaved AI draft; dismissing stays.
-    await page
-      .getByRole("link", { name: t("master.title") })
-      .first()
-      .click();
+    await (await accountsLink(page, t)).click();
     assert.deepEqual(dialogs, ["confirm"]);
     await visible(filled);
     // A reload (accepted at beforeunload) drops the in-memory hand-off.

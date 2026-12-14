@@ -83,6 +83,9 @@ describe("app bar company switcher (FAMA-02c)", () => {
   it("keeps the company on the CVP link (review 6154163743)", async () => {
     open("#/companies?company=B");
     await waitFor(async () => expect((await switcher()).value).toBe("B"));
+    // NAV-01b: management starts collapsed.
+    const management = new RegExp(`^${label("zh", "shell.nav.management")}`, "u");
+    fireEvent.click(screen.getByRole("button", { name: management }));
     const cvp = screen.getByRole("link", { name: label("zh", "shell.cvp") });
     expect(cvp.getAttribute("href")).toBe("#/management/cvp?company=B");
   });

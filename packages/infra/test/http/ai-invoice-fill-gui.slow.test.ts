@@ -17,7 +17,14 @@ import {
   status,
   text,
 } from "../support/ai-command-gui.ts";
-import { button, type Phase, runCase, type T, visible } from "../support/business-events-gui.ts";
+import {
+  accountsLink,
+  button,
+  type Phase,
+  runCase,
+  type T,
+  visible,
+} from "../support/business-events-gui.ts";
 import { seedIntentFile, seedIntentUsd } from "../support/ai-intent-file.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
@@ -117,10 +124,7 @@ test("demo: the AP example fills an unsaved invoice; leave guard, reload and pos
     assert.equal(await field(page, t("tinv.side")).inputValue(), "AP");
     assert.equal(await field(page, t("tinv.currency")).inputValue(), "CNY");
     // The guard asks before an in-app link leaves the unsaved AI invoice; dismissing stays.
-    await page
-      .getByRole("link", { name: t("master.title") })
-      .first()
-      .click();
+    await (await accountsLink(page, t)).click();
     assert.deepEqual(dialogs, ["confirm"]);
     await visible(page.getByText(filledText));
     // A reload (accepted at beforeunload) drops the hand-off and its bar.
