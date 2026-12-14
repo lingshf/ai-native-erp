@@ -276,8 +276,9 @@ function countKeys(keys: string[]) {
 }
 
 /**
- * Multiset comparison of the shards' file lists with the unsharded selection: one line per
- * file that is missing, not selected, or listed more than once; empty when they are equal.
+ * Compares the shards' file lists with the unsharded selection, where every key must appear
+ * exactly once on both sides: one line per key that is missing, extra, or repeated on either
+ * side; empty when the shards list each selected file exactly once.
  */
 export function shardCoverageProblems(expected: string[], shards: string[][]) {
   const wanted = countKeys(expected);
@@ -286,9 +287,12 @@ export function shardCoverageProblems(expected: string[], shards: string[][]) {
   return keys.flatMap((key) => {
     const want = wanted.get(key) ?? 0;
     const got = listed.get(key) ?? 0;
-    if (want === 0) return [`  extra: ${key}`];
-    if (got === 0) return [`  missing: ${key}`];
-    return got > want ? [`  duplicate (${got}x): ${key}`] : [];
+    return [
+      ...(want === 0 ? [`  extra: ${key}`] : []),
+      ...(got === 0 ? [`  missing: ${key}`] : []),
+      ...(want > 1 ? [`  duplicate in unsharded selection (${want}x): ${key}`] : []),
+      ...(got > 1 ? [`  duplicate (${got}x): ${key}`] : []),
+    ];
   });
 }
 

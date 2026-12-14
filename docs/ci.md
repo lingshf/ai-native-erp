@@ -17,9 +17,9 @@
 
 CI-06（D1200）起，PR CI 由四个作业组成，必需检查仍名为 `verify`（汇总作业）。整个运行按 PR 号分组，新推送会取消旧运行的全部作业；被取消的运行里 `verify` 判为失败，不会是绿灯。
 
-1. **`plan`**（`scripts/ci.ts plan`）选测试：默认只跑相对 PR base 的受影响测试（`all=false`）；改动了 `scripts/ci.ts`、`scripts/test-shard-weights.json`、`ci.yml`、`full.yml`、`package.json`、`package-lock.json`、`vitest.config.ts` 或任何 `tsconfig*` 时回退为全部非慢测试（`all=true`）。
+1. **`plan`** 先检查 lockfile 只指向公共 npm registry（`scripts/check-lockfile-registry.mjs`；其后各作业才 `npm ci`），再选测试（`scripts/ci.ts plan`）：默认只跑相对 PR base 的受影响测试（`all=false`）；改动了 `scripts/ci.ts`、`scripts/test-shard-weights.json`、`ci.yml`、`full.yml`、`package.json`、`package-lock.json`、`vitest.config.ts` 或任何 `tsconfig*` 时回退为全部非慢测试（`all=true`）。
 2. **`checks`**（依赖 `plan`），按顺序执行，前一步失败则停：
-   1. 检查 lockfile 只指向公共 npm registry（`scripts/check-lockfile-registry.mjs`）、决定索引，再 `npm ci`；
+   1. 决定索引检查，再 `npm ci`；
    2. 烟测真实 Chrome 通道；
    3. `npm run check`（Biome）、`npm run typecheck`、slot 预检（`scripts/slot/preflight.mjs`）、`npm run check:boundaries`；
    4. **分片权重守卫**（`scripts/ci.ts weights-check`）：每个被收集的测试文件在 `scripts/test-shard-weights.json` 里必须有正的权重，且没有多余权重项。该步无条件执行；

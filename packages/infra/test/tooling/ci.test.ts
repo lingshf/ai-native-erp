@@ -4,7 +4,6 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   balanceShards,
-  collectTestFiles,
   collectTestSpecs,
   fileWeights,
   guiStartupSummary,
@@ -23,6 +22,9 @@ import {
 } from "../../../../scripts/ci.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
+// One Vitest discovery shared by the tests that need the real collected files.
+let collected: ReturnType<typeof collectTestSpecs> | undefined;
+const testSpecs = () => (collected ??= collectTestSpecs(root));
 
 describe("CI selection and reporting", () => {
   it("keeps component-only and documentation changes incremental", () => {
@@ -258,7 +260,7 @@ describe("CI selection and reporting", () => {
   });
 
   it("has a shard weight for exactly the test files Vitest collects", async () => {
-    const files = await collectTestFiles(root);
+    const files = (await testSpecs()).map((spec) => spec.file);
     expect(files).toContain("packages/infra/test/tooling/ci.test.ts");
     expect(files.some((file) => file.endsWith(".slow.test.ts"))).toBe(true);
     const weights = JSON.parse(
@@ -271,9 +273,7 @@ describe("CI selection and reporting", () => {
     const weights = JSON.parse(
       readFileSync(join(root, "scripts/test-shard-weights.json"), "utf8"),
     ) as Record<string, number>;
-    const specs = (await collectTestSpecs(root)).filter(
-      (spec) => !/\.slow\.test\./u.test(spec.file),
-    );
+    const specs = (await testSpecs()).filter((spec) => !/\.slow\.test\./u.test(spec.file));
     const projects = Object.fromEntries(specs.map((spec) => [spec.file, spec.project]));
     const key = (file: string) => `${projects[file]} ${file}`;
     const shards = Array.from({ length: VERIFY_SHARD_COUNT }, (_, index) =>
@@ -314,6 +314,13 @@ describe("CI selection and reporting", () => {
     expect(shardCoverageProblems(expected, [["core a", "core b", "infra c"]])).toEqual([
       "  extra: core b",
       "  missing: infra b",
+    ]);
+    expect(shardCoverageProblems(["core a", "core a", "infra b"], [["core a", "infra b"]])).toEqual(
+      ["  duplicate in unsharded selection (2x): core a"],
+    );
+    expect(shardCoverageProblems(["core a", "core a"], [["core a"], ["core a"]])).toEqual([
+      "  duplicate in unsharded selection (2x): core a",
+      "  duplicate (2x): core a",
     ]);
   });
 

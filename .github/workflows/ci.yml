@@ -35,6 +35,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "26.x"
+      # Before any job installs dependencies: checks and every shard run npm ci after plan.
+      - name: Check public npm registry
+        run: node scripts/check-lockfile-registry.mjs
       - name: Select tests
         id: scope
         env:
@@ -53,8 +56,6 @@ jobs:
         with:
           node-version: "26.x"
           cache: npm
-      - name: Check public npm registry
-        run: node scripts/check-lockfile-registry.mjs
       - name: Decisions index
         run: node scripts/gen-decisions-index.mjs --check
       - name: Install dependencies
