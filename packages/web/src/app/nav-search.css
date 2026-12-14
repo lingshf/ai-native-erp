@@ -27,7 +27,7 @@
   white-space: nowrap;
 }
 
-/* Narrow screens: the results run along the strip like the menu, without their groups */
+/* Narrow screens: the results run along the scrolling strip like the menu, each with its group */
 @media (max-width: 760px) {
   .nav-results {
     display: flex;
@@ -41,7 +41,7 @@
     flex: none;
     min-height: 44px;
   }
-  .nav-result span {
-    display: none;
+  .nav-result {
+    flex: none;
   }
 }

@@ -26,7 +26,8 @@ type NavSearchBoxProps = {
 export function NavSearchBox({ language, query, onQuery, input }: NavSearchBoxProps) {
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
+        return;
       if (document.activeElement?.closest(typing)) return;
       if (document.querySelector('[aria-modal="true"],dialog[open]')) return;
       event.preventDefault();

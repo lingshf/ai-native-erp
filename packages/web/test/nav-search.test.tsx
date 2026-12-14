@@ -131,7 +131,7 @@ describe('"/" (c1)', () => {
     modal.remove();
   });
 
-  it.each(["ctrlKey", "metaKey", "altKey"])("ignores / with %s", (modifier) => {
+  it.each(["ctrlKey", "metaKey", "altKey", "shiftKey"])("ignores / with %s", (modifier) => {
     const box = sidebar();
     expect(fireEvent.keyDown(document.body, { key: "/", [modifier]: true })).toBe(true);
     expect(document.activeElement).not.toBe(box);
