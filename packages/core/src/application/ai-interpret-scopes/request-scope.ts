@@ -116,4 +116,5 @@ export type AiInterpretScope =
   | TradeConfigScope
   | CashForecastScope
   | { readonly kind: "assetGroupImpairment"; readonly input: unknown }
-  | BankStatementInterpretScope;
+  | BankStatementInterpretScope
+  | { readonly kind: "costOfCapital"; readonly input: unknown };

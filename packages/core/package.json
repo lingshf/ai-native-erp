@@ -128,6 +128,9 @@
     "./contracts/asset-group-impairment-claims": "./src/contracts/asset-group-impairment-claims.ts",
     "./contracts/asset-group-impairment-schema": "./src/contracts/asset-group-impairment-schema.ts",
     "./contracts/bank-closing": "./src/contracts/bank-closing.ts",
+    "./contracts/cost-of-capital": "./src/contracts/cost-of-capital.ts",
+    "./contracts/cost-of-capital-claims": "./src/contracts/cost-of-capital-claims.ts",
+    "./contracts/cost-of-capital-schema": "./src/contracts/cost-of-capital-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

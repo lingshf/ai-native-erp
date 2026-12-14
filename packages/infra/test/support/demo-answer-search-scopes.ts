@@ -76,6 +76,11 @@ import {
 } from "./demo-answer-cases-audit-08.ts";
 import { calculateInvestmentPropertyInput } from "./demo-answer-cases-investment-property.ts";
 import { calculateAssetGroupImpairmentInput } from "./demo-answer-cases-asset-group-impairment.ts";
+import {
+  type CostOfCapitalInput,
+  calculateCostOfCapital,
+  costOfCapitalContextResult,
+} from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
 
@@ -136,6 +141,11 @@ const assetGroupImpairmentClaims = (input: AssetGroupImpairmentInput) => {
   if (calculated.status !== "calculated") return undefined;
   const { basis, impairment, goodwill, floor, unallocated } = calculated.claims;
   return { basis, impairment, goodwill, floor, unallocated };
+};
+/** MA-23's two enum claims, decided inside the calculation (FAMA-56, D1195 ③). */
+const costOfCapitalClaims = (input: CostOfCapitalInput) => {
+  const calculated = calculateCostOfCapital(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
 export const searchEntries: readonly SearchEntry[] = [
@@ -226,6 +236,10 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: assetGroupImpairmentClaims,
   },
+  {
+    ...reshaped("costOfCapital", "input", calculateCostOfCapital, costOfCapitalContextResult),
+    claim: costOfCapitalClaims,
+  },
 ];
 
 /**
@@ -248,8 +262,11 @@ export const splitSearchScopes = {
     "fairValueInvestment",
     "salesMix",
   ],
-  /** demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s. */
-  slow: ["assetGroupImpairment"],
+  /**
+   * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;
+   * FAMA-56 (rule 37) joins it, as the main file is already near 10 s.
+   */
+  slow: ["assetGroupImpairment", "costOfCapital"],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";
 

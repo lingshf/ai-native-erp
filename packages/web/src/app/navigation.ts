@@ -115,6 +115,7 @@ export const navigation: readonly NavGroup[] = [
       { to: "/management/economic-order-quantity", label: "shell.economicOrderQuantity" },
       { to: "/management/high-low", label: "shell.highLow" },
       { to: "/management/sales-mix", label: "shell.salesMix" },
+      { to: "/management/cost-of-capital", label: "shell.costOfCapital" },
     ],
   },
 ];

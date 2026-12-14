@@ -79,3 +79,4 @@ export type {
   BankStatementInterpretContext,
   BankStatementInterpretScope,
 } from "./bank-statement.ts";
+export type { CostOfCapitalContext } from "./cost-of-capital.ts";

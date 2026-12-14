@@ -302,6 +302,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   }),
   // FG26-C (§10): one statement; ai-interpret-request.ts holds the id rule.
   z.strictObject({ kind: z.literal("bankStatement"), statementId: z.string().max(36) }),
+  // FAMA-56 (D1195): MA-23's ten cost-of-capital inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("costOfCapital"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

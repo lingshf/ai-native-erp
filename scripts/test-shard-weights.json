@@ -857,5 +857,17 @@
   "packages/web/test/bank-reversal.test.tsx": 700,
   "packages/web/test/bank-closing.test.tsx": 2000,
   "packages/core/test/bank-adjustment.test.ts": 100,
-  "packages/infra/test/http/bank-adjustment-ledger.test.ts": 3500
+  "packages/infra/test/http/bank-adjustment-ledger.test.ts": 3500,
+  "packages/core/test/application/cost-of-capital.test.ts": 100,
+  "packages/core/test/application/cost-of-capital-fields.test.ts": 100,
+  "packages/core/test/application/cost-of-capital-interpret.test.ts": 200,
+  "packages/core/test/application/cost-of-capital-properties.test.ts": 1100,
+  "packages/infra/test/demo-ai-cost-of-capital.test.ts": 50,
+  "packages/infra/test/http/ai-interpret-ma-s66-cost-of-capital.test.ts": 3600,
+  "packages/infra/test/scenarios/textbook/ma23-cost-of-capital.test.ts": 1000,
+  "packages/web/test/cost-of-capital.test.tsx": 2300,
+  "packages/web/test/cost-of-capital-claims.test.tsx": 3000,
+  "packages/web/test/cost-of-capital-loading.test.tsx": 2800,
+  "packages/web/test/cost-of-capital-races.test.tsx": 3800,
+  "packages/web/test/cost-of-capital-state.test.tsx": 2600
 }

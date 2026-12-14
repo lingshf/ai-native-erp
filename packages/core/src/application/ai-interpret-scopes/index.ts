@@ -82,6 +82,7 @@ import type {
   CashForecastContext,
   AssetGroupImpairmentContext,
   BankStatementInterpretContext,
+  CostOfCapitalContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -187,7 +188,8 @@ export type AiInterpretContext =
   | TradeConfigContext
   | CashForecastContext
   | AssetGroupImpairmentContext
-  | BankStatementInterpretContext;
+  | BankStatementInterpretContext
+  | CostOfCapitalContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

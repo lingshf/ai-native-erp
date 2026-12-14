@@ -148,6 +148,7 @@ export const InvestmentProperty = lazy(
 export const AssetGroupImpairment = lazy(
   () => import("../asset-group-impairment/AssetGroupImpairment.tsx"),
 );
+export const CostOfCapital = lazy(() => import("../cost-of-capital/CostOfCapital.tsx"));
 export const EconomicOrderQuantity = lazy(() => import("../management/EconomicOrderQuantity.tsx"));
 export const CostingPostings = lazy(() => import("../CostingPostings.tsx"));
 export const BankStatements = lazy(() => import("../BankStatements.tsx"));

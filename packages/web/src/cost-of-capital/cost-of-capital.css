@@ -1,0 +1,94 @@
+/* FAMA-56 (D1195): the cost of capital page. Shared looks live in components.css; this lays out
+ * the three input groups, the estimates table (which scrolls in its own .grid-wrap.scroll-hint)
+ * and the summary, and keeps every figure on one line. */
+.coc,
+.coc-inputs,
+.coc-results,
+.coc-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.coc h3,
+.coc h4,
+.coc-note {
+  margin: 0;
+}
+.coc-note {
+  color: var(--color-text-muted);
+}
+.coc-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.coc-group {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.coc-fields,
+.coc-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.coc-field,
+.coc-summary > div {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.coc-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+.coc-summary {
+  margin: 0;
+}
+.coc-summary dt {
+  color: var(--color-text-muted);
+}
+.coc-summary dd {
+  margin: 0;
+  text-align: start;
+}
+/* A percentage up to 99,999,920.00% stays on one line (rule 28). */
+.coc-summary dd,
+.coc-table th,
+.coc-table td {
+  white-space: nowrap;
+}
+.coc .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.coc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* `notCheaper`; its sentence says so in words too (D1195). */
+.coc .coc-emphasis {
+  color: var(--color-primary);
+}
+.coc .coc-emphasis,
+.coc-stale {
+  font-weight: 600;
+}
+.coc-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.coc-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
