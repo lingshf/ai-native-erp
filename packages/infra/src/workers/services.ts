@@ -54,6 +54,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
   const masterData = new MasterDataService(store);
   const cashForecast = new CashForecastService(store, journalTools);
   const bankStatement = new BankStatementService(store, journalTools, sha256Hex, journals);
+  const deferralSchedule = new DeferralScheduleService(store, journals, journalTools);
   const services: ApplicationServices = {
     trade: new TradeMasterService(store),
     tradeDocs,
@@ -65,7 +66,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
     fxRevaluation: new FxRevaluationService(store, journals, journalTools),
     costingPosting: new CostingPostingService(store, journals, journalTools),
     bankStatement,
-    deferralSchedule: new DeferralScheduleService(store, journals, journalTools),
+    deferralSchedule,
     masterData,
     dimensions: new DimensionService(store),
     journals,
@@ -82,6 +83,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
       action: tradeDocs,
       cashForecast,
       bankStatement,
+      deferralSchedule,
     }),
     textbook: new TextbookGeneratorService(
       store,

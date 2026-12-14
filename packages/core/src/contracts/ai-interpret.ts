@@ -307,6 +307,8 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("costOfCapital"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FG32-A (§10): one schedule; ai-interpret-request.ts holds the id rule.
+  z.strictObject({ kind: z.literal("deferralSchedule"), scheduleId: z.string().max(36) }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

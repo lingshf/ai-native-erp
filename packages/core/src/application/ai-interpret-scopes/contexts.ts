@@ -80,3 +80,8 @@ export type {
   BankStatementInterpretScope,
 } from "./bank-statement.ts";
 export type { CostOfCapitalContext } from "./cost-of-capital.ts";
+export type {
+  DeferralScheduleFacts,
+  DeferralScheduleInterpretContext,
+  DeferralScheduleInterpretScope,
+} from "./deferral-schedule.ts";

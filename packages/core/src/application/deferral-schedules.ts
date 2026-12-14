@@ -11,7 +11,7 @@ import {
 import { deferralScheduleIdSchema } from "@erp/core/contracts/deferral-schedule-schema";
 import { DomainError } from "@erp/core/domain";
 import { checkedShape } from "./costing-posting-command.ts";
-import { scheduleAt } from "./deferral-entry.ts";
+import { scheduleAt, scheduleIfAny } from "./deferral-entry.ts";
 import { postDeferralPeriod } from "./deferral-posting.ts";
 import { reverseDeferralPeriod } from "./deferral-reversal.ts";
 import { createDeferralSchedule, previewDeferralSchedule } from "./deferral-schedule-create.ts";
@@ -23,6 +23,7 @@ import type {
 } from "./deferral-schedule-repository.ts";
 import { deferralDetail, deferralSummary, scheduleStatus } from "./deferral-schedule-status.ts";
 import type { JournalService, JournalTools } from "./journals.ts";
+import type { MasterDataRepository } from "./master-data.ts";
 import type { ExecutionLane } from "./use-cases.ts";
 
 /** The opaque cursor: the hex of "<created at>|<schedule id>", both ASCII. */
@@ -65,6 +66,17 @@ async function schedulesPage(
   return { items, next: more ? encodeDeferralCursor(tail) : null };
 }
 
+/** The interpretation's repository carries the deferral port, as the storage repository does. */
+function deferralScopeOf(repo: MasterDataRepository): DeferralScheduleScope {
+  const scope = repo as Partial<DeferralScheduleScope> & MasterDataRepository;
+  if (
+    typeof scope.deferralSchedule !== "function" ||
+    typeof scope.deferralPeriodStatuses !== "function"
+  )
+    throw new TypeError("the read has no deferral schedule port");
+  return scope as DeferralScheduleScope;
+}
+
 export class DeferralScheduleService {
   private readonly store: DeferralScheduleStore;
   private readonly journals: JournalService;
@@ -105,6 +117,16 @@ export class DeferralScheduleService {
     const run = (repo: DeferralScheduleScope) =>
       reverseDeferralPeriod(this.context(repo), company, target, command);
     return command.approve === true ? this.store.write(run) : this.store.read(run);
+  }
+
+  /** §10's reader: the detail on the interpretation's own read, or null for an unknown id. */
+  async deferralScheduleOn(
+    repo: MasterDataRepository,
+    company: string,
+    id: string,
+  ): Promise<DeferralScheduleDetail | null> {
+    const found = await scheduleIfAny(deferralScopeOf(repo), company, id);
+    return found && deferralDetail(found.schedule, found.status);
   }
 
   private context(repo: DeferralScheduleScope): DeferralContext {

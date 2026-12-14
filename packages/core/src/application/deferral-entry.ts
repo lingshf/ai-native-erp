@@ -13,7 +13,11 @@ import {
   deferralEntryIds,
   deferralSourceRef,
 } from "./deferral-keys.ts";
-import type { DeferralContext, StoredDeferralSchedule } from "./deferral-schedule-repository.ts";
+import type {
+  DeferralContext,
+  DeferralScheduleScope,
+  StoredDeferralSchedule,
+} from "./deferral-schedule-repository.ts";
 import { type DeferralScheduleStatus, scheduleStatus } from "./deferral-schedule-status.ts";
 import type { JournalPreview } from "./journals.ts";
 
@@ -31,11 +35,22 @@ export function periodConfirm(command: DeferralPeriodCommand) {
 
 /** The schedule and its status, read for one of its periods; a missing schedule is 404. */
 export async function scheduleAt(ctx: DeferralContext, company: string, scheduleId: string) {
-  const schedule = await ctx.repo.deferralSchedule(company, scheduleId);
-  if (!schedule) throw new DomainError("NOT_FOUND");
+  const found = await scheduleIfAny(ctx.repo, company, scheduleId);
+  if (!found) throw new DomainError("NOT_FOUND");
+  return found;
+}
+
+/** The schedule with its period statuses, or null when the company has no such schedule. */
+export async function scheduleIfAny(
+  repo: DeferralScheduleScope,
+  company: string,
+  scheduleId: string,
+) {
+  const schedule = await repo.deferralSchedule(company, scheduleId);
+  if (!schedule) return null;
   const first = schedule.lines[0]?.period ?? "";
   const last = schedule.lines.at(-1)?.period ?? "";
-  const statuses = await ctx.repo.deferralPeriodStatuses(company, first, last);
+  const statuses = await repo.deferralPeriodStatuses(company, first, last);
   return { schedule, status: scheduleStatus(schedule, statuses), statuses };
 }
 export const periodNotFound: DeferralPeriodOutcome = { status: "periodNotFound" };
