@@ -444,6 +444,7 @@
   "packages/web/test/lease-liability-keys.test.tsx": 6000,
   "packages/web/test/lease-liability.test.tsx": 6000,
   "packages/web/test/migration.test.tsx": 740,
+  "packages/web/test/nav-search.test.tsx": 2200,
   "packages/web/test/overview-shared-ui.test.tsx": 186,
   "packages/web/test/period-close.test.tsx": 1177,
   "packages/web/test/process-costing-keys.test.tsx": 2199,

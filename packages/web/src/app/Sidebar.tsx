@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import type { Language } from "../ui/index.ts";
+import { NavSearchBox, NavSearchResults } from "./nav-search-box.tsx";
 import { groupId, navLinks, ownerGroup, readNav, writeNav } from "./nav-state.ts";
 import { labelOf, type NavGroup, type NavItem, navigation } from "./navigation.ts";
 import { shellText } from "./shell-text.ts";
@@ -98,10 +99,26 @@ export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps
       </div>
     );
   };
+  // While the search has a query, its results replace the groups (NAV-01c).
+  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
   return (
     <aside className="sidebar">
+      <NavSearchBox language={language} query={query} onQuery={setQuery} input={input} />
       <nav className="nav" ref={nav} aria-label={t("shell.navigation")}>
-        {navigation.map((entry) => group(entry))}
+        {query.trim() ? (
+          <Suspense>
+            <NavSearchResults
+              language={language}
+              query={query}
+              onQuery={setQuery}
+              input={input}
+              link={link}
+            />
+          </Suspense>
+        ) : (
+          navigation.map((entry) => group(entry))
+        )}
       </nav>
     </aside>
   );

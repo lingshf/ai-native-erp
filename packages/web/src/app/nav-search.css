@@ -1,0 +1,47 @@
+/* NAV-01c: menu search results; each link has its group in muted text on its right */
+.nav-results > p {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+.nav-results > button {
+  margin: var(--space-1) var(--space-3);
+  max-width: calc(100% - 2 * var(--space-3));
+  text-align: start;
+}
+.nav-result {
+  display: flex;
+  align-items: center;
+}
+.nav-result a {
+  flex: 1;
+  min-width: 0;
+}
+.nav-result span {
+  padding-right: var(--space-3);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* Narrow screens: the results run along the scrolling strip like the menu, each with its group */
+@media (max-width: 760px) {
+  .nav-results {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  .nav-results > p {
+    white-space: nowrap;
+  }
+  .nav-results > button {
+    flex: none;
+    min-height: 44px;
+  }
+  .nav-result {
+    flex: none;
+  }
+}
