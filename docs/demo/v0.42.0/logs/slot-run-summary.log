@@ -22,8 +22,7 @@
 2026-12-13T05:28:50.015Z runner-tree n=2 phase=precheck-6
 2026-12-13T05:28:50.529Z precheck 6 counted=0 consecutive-zero=6
 2026-12-13T05:28:51.358Z ports free phase=before-steps ports=6870
-2026-12-13T05:28:51.609Z step demo-v0.42.0 PSModulePath=C:\Program Files\WindowsPowerShell\Modules;C:\WINDOWS\system32\WindowsPowerShell\v1.0\Modules;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\PowerShell\Modules\
-2026-12-13T05:28:51.628Z step demo-v0.42.0 start: [C:/GithubCopilot/copilot-worktrees/ai-native-erp/demo42r-app] pwsh -NoProfile -File "<tool>\docs\demo\v0.42.0\scripts\run-v0.42.0.ps1" -Shots "<evidence>\slot\shots" -Port 6870
+2026-12-13T05:28:51.628Z step demo-v0.42.0 start: [<app>] pwsh -NoProfile -File "<tool>\docs\demo\v0.42.0\scripts\run-v0.42.0.ps1" -Shots "<evidence>\slot\shots" -Port 6870
 2026-12-13T05:29:02.112Z runner-tree n=5 phase=run-demo-v0.42.0
 2026-12-13T05:29:13.003Z runner-tree n=14 phase=run-demo-v0.42.0
 2026-12-13T05:29:23.965Z runner-tree n=14 phase=run-demo-v0.42.0
