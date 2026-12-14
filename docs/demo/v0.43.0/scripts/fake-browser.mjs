@@ -142,6 +142,7 @@ class Loc {
     if (process.env.ERP_FAKE_CLICK_BROKEN && /role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) throw new Error("fake: Target page, context or browser has been closed");
     if (this.page.moreGone && /role\(button,(加载更多|Load more)/u.test(this.desc)) throw timeoutError("fake: the Load more button is gone");
     if (/role\(link,(打开|Open) \S+\)$/u.test(this.desc) && this.page.blockedNow()) throw timeoutError("fake: the link is gone (catalogue unlisted or loading)");
+    if (/css\(dialog\)/u.test(this.desc) && /role\(button,(确认匹配|Match)\)/u.test(this.desc) && (await this.isDisabled())) throw timeoutError("fake: [Match] is disabled until the cross-period tick is ticked");
     this.page.log.push(`click ${this.desc}`);
     if (/role\(button,(完成对账|Complete reconciliation)\)/u.test(this.desc) && /company=BK(?:ZH|EN)88\b/u.test(this.page.hash ?? "")) {
       const sinceGoto = this.page.log.slice(this.page.log.map((entry) => entry.startsWith("goto ")).lastIndexOf(true));
@@ -186,6 +187,11 @@ class Loc {
     (this.page.fills ??= {})[this.desc] = value;
   }
   async check() {
+    if (/role\(radio,/u.test(this.desc)) {
+      // Choosing an entry resets the tick; scene 87's April candidates (p-p2, rent-04) are past the match window, so it brings the tick and disables [Match] until ticked.
+      this.page.crossChosen = /rent-04|p-p2/u.test(this.desc);
+      for (const key of Object.keys(this.page.checked ?? {})) if (/role\(checkbox,/u.test(key)) delete this.page.checked[key];
+    }
     (this.page.checked ??= {})[this.desc] = true;
   }
   async isChecked() {
@@ -222,6 +228,7 @@ class Loc {
     return true;
   }
   async isDisabled() {
+    if (/css\(dialog\)/u.test(this.desc) && /role\(button,(确认匹配|Match)\)/u.test(this.desc)) return Boolean(this.page.crossChosen) && !Object.keys(this.page.checked ?? {}).some((key) => /role\(checkbox,/u.test(key));
     if (/role\(button,(确认导入|Confirm import)\)/u.test(this.desc)) return this.badImport() !== null;
     return /role\(button,(编辑|Edit) \d+\)/u.test(this.desc) && !process.env.ERP_FAKE_EDITENABLED;
   }
@@ -269,7 +276,10 @@ class Loc {
   }
   async count() {
     const d = this.desc;
-    if (/#ip-results|ip-schedule/u.test(d) && this.page.ipInvalid) return 0;
+    if (/css\(dialog\)/u.test(d) && /role\(checkbox,/u.test(d)) return this.page.crossChosen ? 1 : 0;
+    const fieldRefusal = /css\(#bank-(closing|opening)-error\)/u.exec(d);
+    if (fieldRefusal) return this.badImport() === (fieldRefusal[1] === "closing" ? "balance" : "opening") || (fieldRefusal[1] === "closing" && this.badImport() === "opening") ? 1 : 0;
+    if (/ip-results-body|ip-schedule/u.test(d) && this.page.ipInvalid) return 0;
     if (/css\(\.cf-below-text\)$/u.test(d)) return /company=FC27|cash-forecast/u.test(this.page.hash ?? "") && this.page.fills && Object.entries(this.page.fills).some(([k, v]) => /cf-arDelay/u.test(k) && v === "7") ? 1 : 0;
     const voided = /company=BK(?:ZH|EN)89V\b/u.test(this.page.hash ?? "");
     if (/role\(button,\/?(解读对账单|Interpret the statement)/u.test(d)) return voided ? 0 : COUNTS.other;
@@ -308,6 +318,7 @@ class Loc {
   }
   async innerText() {
     const d = this.desc;
+    if (/css\(#bank-(closing|opening)-error\)/u.test(d)) return /closing/u.test(d) ? "期初加全部流水不等于期末。 The opening plus all lines does not equal the closing." : "期初与上一张对账单的期末不一致（第一张时须等于总账在开始日之前的余额）。 The opening differs from the previous statement's closing";
     if (process.env.ERP_FAKE_NOTABLEFIGURE && /eps-table|cash-table|prov-table|eoq-costs-table|bc-totals-table/u.test(d)) return "no figures";
     if (process.env.ERP_FAKE_NOLINEFIGURE && /role\(table,(凭证行|Journal lines)/u.test(d)) return "no figures";
     if (/role\(table,(凭证行|Journal lines)/u.test(d)) return FIGURES.replace("10,800.00 ", "");
@@ -395,6 +406,8 @@ class Loc {
   async evaluateAll() {
     // The statement pages show the demo-AI badge only once their ✦ panel is open.
     if (/^#\/bank-statements/u.test(this.page.hash ?? "")) return Boolean(this.page.bankPanel) || Boolean(process.env.ERP_FAKE_BANKBADGE);
+    // The collapsed, blocked ✦ of an invalid investment-property form carries no badge: it lives in the closed panel.
+    if (/^#\/investment-property/u.test(this.page.hash ?? "") && this.page.ipInvalid) return false;
     return true;
   }
 }

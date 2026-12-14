@@ -2526,17 +2526,20 @@ async function fa27YearsExceed({ page, combo, tag }) {
   await page.locator("#ip-life").fill("2");
   const issue = page.locator('span[role="alert"]').filter({ hasText: L65.yearsExceed[combo.lang] });
   await issue.first().waitFor();
-  await until(page, async () => (await page.locator("#ip-results").count()) === 0 && (await ipTable(page).count()) === 0, `${tag} FA-27 results are hidden`);
+  await until(page, async () => (await page.locator(".ip-results-body").count()) === 0 && (await ipTable(page).count()) === 0, `${tag} FA-27 results are hidden`);
+  // An open ✦ stays usable so it can be collapsed (FAMA-42); only once collapsed does it show the blocked title.
+  await opener.click();
+  await until(page, async () => (await opener.getAttribute("aria-disabled")) === "true", `${tag} FA-27 ✦ blocked after collapse`);
   const shown = async () => {
     await mustBeOnScreen(page, issue, `${tag} FA-27 years error`);
-    must((await page.locator("#ip-results").count()) === 0 && (await ipTable(page).count()) === 0, `${tag} FA-27 still shows results`);
+    must((await page.locator(".ip-results-body").count()) === 0 && (await ipTable(page).count()) === 0, `${tag} FA-27 still shows results`);
     must((await opener.getAttribute("aria-disabled")) === "true", `${tag} FA-27 ✦ is not blocked`);
     must((await opener.getAttribute("title")) === L65.fixInputs[combo.lang], `${tag} FA-27 ✦ blocked title is not "${L65.fixInputs[combo.lang]}"`);
   };
   await fitViewport(page, [issue.first(), opener], `${tag} FA-27 years`);
   await shown();
   log.push({ step: `${tag} FA-27 years error`, error: await issue.first().innerText() });
-  await shoot(page, combo, `77-fa27-years-exceed-${tag}`, { keepScroll: true, check: shown });
+  await shoot(page, combo, `77-fa27-years-exceed-${tag}`, { noBadge: "the collapsed ✦ is blocked, its panel and badge are closed", keepScroll: true, check: shown });
 }
 
 // Scene 78 (FA-28, FAMA-55): recoverable 4,000,000.00 against the group's 5,600,000.00; shortfall 1,600,000.00 = goodwill 600,000.00 + assets 1,000,000.00 (A 257,142.86, B 100,000.00, C 642,857.14). The README's "post-impairment total" is not a figure on the page.
@@ -2697,24 +2700,31 @@ async function pickMemo(dialog, memo) {
   must(await row.first().getByRole("radio").isChecked(), `the entry ${memo} is not chosen`);
 }
 
-/** [Match]; past the window the service asks for the cross-period tick: tick it and confirm again. */
-async function confirmMatch(page, combo, dialog) {
-  await actionButton(dialog, combo, "match").click();
+/** [Match]; a candidate past the window shows the cross-period tick, which keeps [Match] disabled until it is ticked. */
+async function confirmMatch(page, combo, dialog, crossPeriod) {
   const tick = dialog.getByRole("checkbox");
-  await until(page, async () => !(await dialog.isVisible()) || (await tick.isVisible()), "the match closed the dialog or asked for the cross-period tick");
-  if (await dialog.isVisible()) {
-    if (!(await tick.isChecked())) await tick.check();
-    await actionButton(dialog, combo, "match").click();
+  const match = actionButton(dialog, combo, "match");
+  if (crossPeriod) {
+    // Known state, not a timer: the chosen candidate is past the window, so the tick shows, unticked, with [Match] disabled until it is ticked.
+    await until(page, async () => (await tick.count()) === 1, "the cross-period tick shows for the chosen entry");
+    must(!(await tick.isChecked()), "the cross-period tick is already ticked before the choice is confirmed");
+    must(await match.isDisabled(), "[Match] is enabled before the cross-period tick");
+    await tick.check();
+    await until(page, async () => !(await match.isDisabled()), "[Match] enables after the cross-period tick");
+  } else {
+    await until(page, async () => !(await match.isDisabled()), "[Match] enables for the chosen entry");
+    must((await tick.count()) === 0, "an in-window entry shows a cross-period tick");
   }
+  await match.click();
   await dialog.waitFor({ state: "hidden" });
 }
 
-async function matchLine(page, combo, line, memo) {
+async function matchLine(page, combo, line, memo, crossPeriod = false) {
   await lineButton(page, combo, "choose", line).click();
   const dialog = matchDialog(page);
   await dialog.waitFor();
   await pickMemo(dialog, memo);
-  await confirmMatch(page, combo, dialog);
+  await confirmMatch(page, combo, dialog, crossPeriod);
 }
 
 /** Adjust or correct one line through its dialog: (pick an entry), kind, counter account, [Preview], the draft (optionally shot), [Approve posting]. */
@@ -2724,7 +2734,8 @@ async function postLine(page, combo, opener, { pick, kind, counter, previewed, a
   const dialog = postingDialog(page);
   await dialog.waitFor();
   if (pick) await pickMemo(dialog, pick);
-  if (kind) await dialog.getByLabel(L65.kind[lang], { exact: true }).selectOption(kind);
+  // The select sits inside its label, so the label's name also carries the option texts: match its start, not the whole name.
+  if (kind) await dialog.getByLabel(new RegExp(`^${escapeRe(L65.kind[lang])}`, "u")).selectOption(kind);
   await dialog.getByLabel(L65.counter[lang]).fill(counter);
   await actionButton(dialog, combo, "preview").click();
   await dialog.locator("h3#bank-draft").waitFor();
@@ -2748,7 +2759,7 @@ async function bankImport({ page, combo, tag }) {
   await page.goto(bankUrl(combo, "s83"));
   await page.locator("#bank-accountCode").fill("1000");
   await page.locator("#bank-accountName").fill("Demo bank 1000");
-  await page.locator("section.bank-register").getByRole("button", { name: L65.register[lang], exact: true }).click();
+  await page.locator("form.bank-register").getByRole("button", { name: L65.register[lang], exact: true }).click();
   const toImport = page.getByRole("link", { name: L65.importLink[lang], exact: true }).first();
   await toImport.waitFor();
   await toImport.click();
@@ -2787,27 +2798,41 @@ async function bankImportErrors({ page, combo, tag }) {
   const lang = combo.lang;
   await page.goto(bankUrl(combo, "s84", "import"));
   await fillStatement(page, { ...MARCH, closing: "58027.33" });
-  const refused = async (message, other) => {
-    const preview = page.locator("section.bank-preview");
-    const text = await preview.innerText();
-    must(text.includes(L65.cannotImport[lang]), `${tag} scene 84: the refusal heading is missing: ${text}`);
-    must(text.includes(message), `${tag} scene 84: the refusal "${message}" is missing: ${text}`);
-    must(!text.includes(other), `${tag} scene 84: the other refusal "${other}" is shown too: ${text}`);
-    must(await actionButton(page, combo, "confirmImport").isDisabled(), `${tag} scene 84: [Confirm import] is enabled on a refused preview`);
-    await mustBeOnScreen(page, preview, `${tag} scene 84 preview`);
-  };
+  // The page puts each field refusal right under its field (no "cannot import" heading, which is only for refusals outside a field); [Confirm import] stays disabled.
+  const fieldError = (field) => page.locator(`#bank-${field}-error`);
   const balance = L65.balanceMismatch[lang];
   const opening = L65.openingMismatch[lang];
-  let preview = await previewImport(page, combo, new RegExp(escapeRe(balance), "u"), `${tag} scene 84`);
-  await fitViewport(page, [preview], `${tag} scene 84`);
-  await refused(balance, opening);
-  await shoot(page, combo, `84-bank-import-balance-mismatch-${tag}`, { noBadge: noBadgeBecause("the import page"), keepScroll: true, check: () => refused(balance, opening) });
+  const refused = async (field, message, otherField) => {
+    const error = fieldError(field);
+    const text = await error.innerText();
+    must(text.includes(message), `${tag} scene 84: the refusal "${message}" is missing under ${field}: ${text}`);
+    if (otherField) must((await fieldError(otherField).count()) === 0, `${tag} scene 84: the other field ${otherField} shows a refusal too`);
+    must(await actionButton(page, combo, "confirmImport").isDisabled(), `${tag} scene 84: [Confirm import] is enabled on a refused preview`);
+    await mustBeOnScreen(page, error, `${tag} scene 84 ${field} refusal`);
+    await mustBeOnScreen(page, page.locator(`#bank-${field}`), `${tag} scene 84 ${field} field`);
+  };
+  const preview = async (field, message, otherField, what) => {
+    await actionButton(page, combo, "preview").click();
+    await until(page, async () => (!otherField || (await fieldError(otherField).count()) === 0) && (await textOf(fieldError(field))).includes(message), `${what}: ${field} shows "${message}"`);
+  };
+  await preview("closing", balance, "opening", `${tag} scene 84`);
+  await fitViewport(page, [fieldError("closing"), page.locator("#bank-closing")], `${tag} scene 84`);
+  await refused("closing", balance, "opening");
+  await shoot(page, combo, `84-bank-import-balance-mismatch-${tag}`, { noBadge: noBadgeBecause("the import page"), keepScroll: true, check: () => refused("closing", balance, "opening") });
   await page.locator("#bank-closing").fill(MARCH.closing);
   await page.locator("#bank-opening").fill("49999.99");
-  preview = await previewImport(page, combo, new RegExp(escapeRe(opening), "u"), `${tag} scene 84b`);
-  await fitViewport(page, [preview], `${tag} scene 84b`);
-  await refused(opening, balance);
-  await shoot(page, combo, `84b-bank-import-opening-mismatch-${tag}`, { noBadge: noBadgeBecause("the import page"), keepScroll: true, check: () => refused(opening, balance) });
+  // The changed opening also breaks opening + lines = closing, so the page shows the balance refusal under the closing as well as the opening refusal.
+  await preview("opening", opening, null, `${tag} scene 84b`);
+  // Both refusals are in the shot: fit and guard each under its field.
+  const bothRefused = async () => {
+    await refused("opening", opening, null);
+    must((await textOf(fieldError("closing"))).includes(balance), `${tag} scene 84b: the closing refusal is missing`);
+    await mustBeOnScreen(page, fieldError("closing"), `${tag} scene 84b closing refusal`);
+    await mustBeOnScreen(page, page.locator("#bank-closing"), `${tag} scene 84b closing field`);
+  };
+  await fitViewport(page, [fieldError("opening"), page.locator("#bank-opening"), fieldError("closing"), page.locator("#bank-closing")], `${tag} scene 84b`);
+  await bothRefused();
+  await shoot(page, combo, `84b-bank-import-opening-mismatch-${tag}`, { noBadge: noBadgeBecause("the import page"), keepScroll: true, check: bothRefused });
 }
 
 // Scene 85 (FG26-B, from the imported March statement): [Auto-match] pairs five lines and leaves line 5 ambiguous (B7 and B8 both fit); 85b the candidate dialog with B7 (rent-03) chosen; 85c line 5 matched.
@@ -2897,8 +2922,8 @@ async function bankCompleteReopen({ page, combo, tag }) {
   await importStatement(page, combo, APRIL, `${tag} scene 87 April`);
   await autoMatch(page, combo);
   await lineStatus(page, "BR-10", L65.matched, `${tag} scene 87 April`);
-  await matchLine(page, combo, 2, "p-p2");
-  await matchLine(page, combo, 3, "rent-04");
+  await matchLine(page, combo, 2, "p-p2", true);
+  await matchLine(page, combo, 3, "rent-04", true);
   const facts = await reconciliation(page, combo, ["58,377.34", "0.00", "0.00", "0.00"], `${tag} scene 87 April`);
   await page.getByText(L65.canComplete).first().waitFor();
   await actionButton(page, combo, "complete").click();
