@@ -2933,7 +2933,7 @@ async function bankCompleteReopen({ page, combo, tag }) {
   await shoot(page, combo, `87d-bank-april-reopened-${tag}`, { keepScroll: true, check: reopened });
 }
 
-// Scene 88 (FG26-C/D, from a matched statement with no fee posted): [Complete reconciliation] is refused ("Lines 6 have no valid match"); 88b the reversal dialog of line 7's interest adjustment previewed (source reference ...:7:rev), not approved.
+// Scene 88 (FG26-C/D, from a matched statement with no fee posted): [Complete reconciliation] is refused ("Lines 6 have no valid match"); then line 6's fee is approved and posted, and 88b the reversal dialog of that fee adjustment on the still-open statement is previewed (draft source reference ...:6:rev), not approved: a preview, so no posted balances are asserted.
 async function bankRefusalReverse({ page, combo, tag }) {
   await bankDetail(page, combo, "s88");
   await actionButton(page, combo, "complete").click();
@@ -2947,11 +2947,13 @@ async function bankRefusalReverse({ page, combo, tag }) {
   await refused();
   log.push({ step: `${tag} scene 88 refusal`, alert: await refusal.first().innerText() });
   await shoot(page, combo, `88-bank-complete-refused-${tag}`, { noBadge: noBadgeBecause("the statement before ✦ is opened"), keepScroll: true, check: refused });
-  await lineButton(page, combo, "reverse", 7).click();
+  await postLine(page, combo, lineButton(page, combo, "adjust", 6), { kind: "fee", counter: "5000" });
+  await lineButton(page, combo, "reverse", 6).waitFor();
+  await lineButton(page, combo, "reverse", 6).click();
   const dialog = reverseDialog(page);
   await dialog.waitFor();
   await actionButton(dialog, combo, "preview").click();
-  const draft = dialog.locator("h3#bank-draft").filter({ hasText: /:7:rev/u });
+  const draft = dialog.locator("h3#bank-draft").filter({ hasText: /:6:rev/u });
   await draft.first().waitFor();
   const previewed = async () => {
     await mustBeOnScreen(page, draft.first(), `${tag} scene 88b reversal draft`);

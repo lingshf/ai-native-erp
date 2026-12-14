@@ -101,6 +101,40 @@ test("a good run records each step's exit in its raw log and a timed .exit", () 
   }
 });
 
+test("a failed CIM node enumeration is recorded as unavailable, not as zero processes", () => {
+  const { root, app, tool, out } = setup();
+  mkdirSync(join(root, "temp"));
+  try {
+    const result = spawnSync(
+      "pwsh",
+      ["-NoProfile", "-File", join(tool, "docs", "demo", "v0.43.0", "scripts", "window-commands.ps1"), "-AppRoot", app, "-ToolRoot", tool, "-OutDir", out, "-Port", "6798", "-SnapshotSeconds", "1", "-SnapshotStartSeconds", "45"],
+      { encoding: "utf8", env: { ...process.env, STUB_SNAP: "ok", ERP_SELFTEST_CIM_FAIL: "1", TEMP: join(root, "temp"), TMP: join(root, "temp") } },
+    );
+    const log = readFileSync(join(out, "window.log"), "utf8");
+    assert.equal(result.status, 0, result.stderr + result.stdout + log);
+    assert.match(readFileSync(join(out, "node-processes-before.tsv"), "utf8"), /^enumeration=failed selftest: simulated CIM failure\r?\npid\tppid\tstartUtc\r?\n$/u);
+    assert.match(readFileSync(join(out, "node-processes-before.exit"), "utf8"), /^exit=1 at=\S+\n$/u);
+    assert.match(log, /node processes before step 1: UNAVAILABLE/u);
+    assert.doesNotMatch(log, /node processes before step 1: 0 /u);
+    assert.match(log, /nodeSnapshotBefore=unavailable/u);
+    assert.match(readFileSync(join(out, "evidence-index.txt"), "utf8"), /node-processes-before\.exit\tmtime=/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a good CIM node enumeration is marked enumeration=ok", () => {
+  const { result, out, root, log } = enter("ok");
+  try {
+    assert.equal(result.status, 0, result.stderr + result.stdout + log);
+    assert.match(readFileSync(join(out, "node-processes-before.tsv"), "utf8"), /^enumeration=ok\r?\npid\tppid\tstartUtc\r?\n/u);
+    assert.equal(existsSync(join(out, "node-processes-before.exit")), false);
+    assert.match(log, /nodeSnapshotBefore=ok/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 for (const [mode, expected] of [
   ["early", /snapshot did not start: exited=True/u],
   ["nofirst", /snapshot did not start: exited=False firstSample=False/u],

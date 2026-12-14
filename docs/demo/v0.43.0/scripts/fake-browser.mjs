@@ -332,7 +332,7 @@ class Loc {
     if (/css\(dl\.bank-facts\)>filter\(/u.test(d)) return process.env.ERP_FAKE_BADRECON ? RECON_TEXT.replaceAll("差额 0.00", "差额 0.01").replaceAll("Difference 0.00", "Difference 0.01") : RECON_TEXT;
     if (/css\(table\.bank-lines tbody tr\)>filter\(BR-05\)/u.test(d)) return this.page.matchedL5 ? "BR-05 已匹配 Matched" : "BR-05 有歧义 Ambiguous";
     if (/css\(table\.bank-lines tbody tr\)>filter\(BR-/u.test(d)) return "已匹配 Matched";
-    if (/h3#bank-draft/u.test(d)) return "BANK:fake:7:rev";
+    if (/h3#bank-draft/u.test(d)) return "BANK:fake:6:rev";
     const headCell = /gg-schedule[^>]*>css\(thead th\)>nth\((\d)\)$/u.exec(d);
     if (headCell) return (this.page.prefs?.language === "en" ? ["Year", "Gross-method depreciation", "Deferred income released", "Gross-method net effect", "Net-method depreciation", "Difference"] : ["年度", "总额法折旧", "递延收益摊销", "总额法净影响", "净额法折旧", "差额"])[Number(headCell[1])];
     const yearCell = /nth\(25\)>css\(th,td\)>nth\((\d)\)$/u.exec(d);

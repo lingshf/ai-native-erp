@@ -102,9 +102,22 @@ function Write-EvidenceIndex {
 Write-Log "window start=$([DateTimeOffset]::Now.ToString('o')) zone=$([TimeZoneInfo]::Local.Id) port=$Port app=$AppRoot tool=$ToolRoot"
 Write-Log "entry-sha256=$(Get-FileSha256 $PSCommandPath)" | Out-Null
 # Other sessions may run Node during the window: record who was there before step 1 (pid, parent pid, start time; no command lines, so no local paths). A foreign process taking the approved port is still caught by the runner's Assert-Owner abort.
-$nodeRows = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue | Sort-Object ProcessId | ForEach-Object { "{0}`t{1}`t{2}" -f $_.ProcessId, $_.ParentProcessId, $_.CreationDate.ToUniversalTime().ToString("o") })
-[IO.File]::WriteAllLines((Join-Path $OutDir "node-processes-before.tsv"), [string[]](@("pid`tppid`tstartUtc") + $nodeRows), $utf8)
-Write-Log "node processes before step 1: $($nodeRows.Count) (node-processes-before.tsv)" | Out-Null
+$nodeEnum = $null
+try {
+  if ($env:ERP_SELFTEST_CIM_FAIL) { throw "selftest: simulated CIM failure" }
+  $nodeRows = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction Stop | Sort-Object ProcessId | ForEach-Object { "{0}`t{1}`t{2}" -f $_.ProcessId, $_.ParentProcessId, $_.CreationDate.ToUniversalTime().ToString("o") })
+} catch {
+  $nodeRows = @()
+  $nodeEnum = ($_.Exception.Message -replace "\s+", " ").Trim()
+}
+$nodeHead = @(if ($nodeEnum) { "enumeration=failed $nodeEnum" } else { "enumeration=ok" })
+[IO.File]::WriteAllLines((Join-Path $OutDir "node-processes-before.tsv"), [string[]]($nodeHead + @("pid`tppid`tstartUtc") + $nodeRows), $utf8)
+if ($nodeEnum) {
+  Save-Exit "node-processes-before" 1 "node-processes-before.tsv.log"
+  Write-Log "node processes before step 1: UNAVAILABLE, enumeration failed: $nodeEnum (node-processes-before.tsv, node-processes-before.exit)" | Out-Null
+} else {
+  Write-Log "node processes before step 1: $($nodeRows.Count) (node-processes-before.tsv)" | Out-Null
+}
 $stop = Join-Path $OutDir "snapshot.stop"
 $snapshot = $null
 $failed = $null
@@ -179,6 +192,6 @@ try {
   }
   if ((Test-Cleanup $Port @($phasesRun)) -eq $false -and -not $failed) { $failed = "cleanup" }
   Write-EvidenceIndex
-  Write-Log "window end=$([DateTimeOffset]::Now.ToString('o')) failed=$(if ($failed) { $failed } else { 'none' })" | Out-Null
+  Write-Log "window end=$([DateTimeOffset]::Now.ToString('o')) failed=$(if ($failed) { $failed } else { 'none' }) nodeSnapshotBefore=$(if ($nodeEnum) { 'unavailable' } else { 'ok' })" | Out-Null
 }
 if ($failed) { exit 1 }
