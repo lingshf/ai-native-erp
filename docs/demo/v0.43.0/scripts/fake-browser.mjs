@@ -269,7 +269,9 @@ class Loc {
   }
   async count() {
     const d = this.desc;
-    if (/#ip-results|ip-schedule/u.test(d) && this.page.ipInvalid) return 0;
+    const fieldRefusal = /css\(#bank-(closing|opening)-error\)/u.exec(d);
+    if (fieldRefusal) return this.badImport() === (fieldRefusal[1] === "closing" ? "balance" : "opening") || (fieldRefusal[1] === "closing" && this.badImport() === "opening") ? 1 : 0;
+    if (/ip-results-body|ip-schedule/u.test(d) && this.page.ipInvalid) return 0;
     if (/css\(\.cf-below-text\)$/u.test(d)) return /company=FC27|cash-forecast/u.test(this.page.hash ?? "") && this.page.fills && Object.entries(this.page.fills).some(([k, v]) => /cf-arDelay/u.test(k) && v === "7") ? 1 : 0;
     const voided = /company=BK(?:ZH|EN)89V\b/u.test(this.page.hash ?? "");
     if (/role\(button,\/?(解读对账单|Interpret the statement)/u.test(d)) return voided ? 0 : COUNTS.other;
@@ -308,6 +310,7 @@ class Loc {
   }
   async innerText() {
     const d = this.desc;
+    if (/css\(#bank-(closing|opening)-error\)/u.test(d)) return /closing/u.test(d) ? "期初加全部流水不等于期末。 The opening plus all lines does not equal the closing." : "期初与上一张对账单的期末不一致（第一张时须等于总账在开始日之前的余额）。 The opening differs from the previous statement's closing";
     if (process.env.ERP_FAKE_NOTABLEFIGURE && /eps-table|cash-table|prov-table|eoq-costs-table|bc-totals-table/u.test(d)) return "no figures";
     if (process.env.ERP_FAKE_NOLINEFIGURE && /role\(table,(凭证行|Journal lines)/u.test(d)) return "no figures";
     if (/role\(table,(凭证行|Journal lines)/u.test(d)) return FIGURES.replace("10,800.00 ", "");
@@ -395,6 +398,8 @@ class Loc {
   async evaluateAll() {
     // The statement pages show the demo-AI badge only once their ✦ panel is open.
     if (/^#\/bank-statements/u.test(this.page.hash ?? "")) return Boolean(this.page.bankPanel) || Boolean(process.env.ERP_FAKE_BANKBADGE);
+    // The collapsed, blocked ✦ of an invalid investment-property form carries no badge: it lives in the closed panel.
+    if (/^#\/investment-property/u.test(this.page.hash ?? "") && this.page.ipInvalid) return false;
     return true;
   }
 }
