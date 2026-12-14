@@ -180,7 +180,7 @@ function route(method, path, body) {
     const [, what] = bank;
     if (what.endsWith("/preview")) return [200, { fingerprint: "f".repeat(64) }];
     if (/\/(void|auto-match)$/u.test(what)) return [200, {}];
-    if (what === "bank-matches" && body.lineNo === 3 && body.confirmCrossPeriod !== true) return reject("confirmCrossPeriod", "api.error.required");
+    if (what === "bank-matches" && (body.lineNo === 2 || body.lineNo === 3) && body.confirmCrossPeriod !== true) return reject("confirmCrossPeriod", "api.error.required");
     return [201, what === "bank-accounts" || what === "bank-statements" ? { id: `stub-${what}` } : {}];
   }
   if (method === "PUT" && path === "/api/v1/periods") return [200, {}];

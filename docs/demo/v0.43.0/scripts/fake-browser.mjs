@@ -142,6 +142,7 @@ class Loc {
     if (process.env.ERP_FAKE_CLICK_BROKEN && /role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) throw new Error("fake: Target page, context or browser has been closed");
     if (this.page.moreGone && /role\(button,(加载更多|Load more)/u.test(this.desc)) throw timeoutError("fake: the Load more button is gone");
     if (/role\(link,(打开|Open) \S+\)$/u.test(this.desc) && this.page.blockedNow()) throw timeoutError("fake: the link is gone (catalogue unlisted or loading)");
+    if (/css\(dialog\)/u.test(this.desc) && /role\(button,(确认匹配|Match)\)/u.test(this.desc) && (await this.isDisabled())) throw timeoutError("fake: [Match] is disabled until the cross-period tick is ticked");
     this.page.log.push(`click ${this.desc}`);
     if (/role\(button,(完成对账|Complete reconciliation)\)/u.test(this.desc) && /company=BK(?:ZH|EN)88\b/u.test(this.page.hash ?? "")) {
       const sinceGoto = this.page.log.slice(this.page.log.map((entry) => entry.startsWith("goto ")).lastIndexOf(true));
@@ -187,8 +188,8 @@ class Loc {
   }
   async check() {
     if (/role\(radio,/u.test(this.desc)) {
-      // Choosing an entry resets the tick; scene 87's rent-04 is past the match window, so it brings the tick and disables [Match] until ticked.
-      this.page.crossChosen = /rent-04/u.test(this.desc);
+      // Choosing an entry resets the tick; scene 87's April candidates (p-p2, rent-04) are past the match window, so it brings the tick and disables [Match] until ticked.
+      this.page.crossChosen = /rent-04|p-p2/u.test(this.desc);
       for (const key of Object.keys(this.page.checked ?? {})) if (/role\(checkbox,/u.test(key)) delete this.page.checked[key];
     }
     (this.page.checked ??= {})[this.desc] = true;

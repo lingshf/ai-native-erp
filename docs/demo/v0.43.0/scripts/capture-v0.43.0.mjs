@@ -2922,7 +2922,7 @@ async function bankCompleteReopen({ page, combo, tag }) {
   await importStatement(page, combo, APRIL, `${tag} scene 87 April`);
   await autoMatch(page, combo);
   await lineStatus(page, "BR-10", L65.matched, `${tag} scene 87 April`);
-  await matchLine(page, combo, 2, "p-p2");
+  await matchLine(page, combo, 2, "p-p2", true);
   await matchLine(page, combo, 3, "rent-04", true);
   const facts = await reconciliation(page, combo, ["58,377.34", "0.00", "0.00", "0.00"], `${tag} scene 87 April`);
   await page.getByText(L65.canComplete).first().waitFor();
