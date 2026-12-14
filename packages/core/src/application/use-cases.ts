@@ -22,6 +22,7 @@ import { taxSettlementLanes, type TaxSettlementApi } from "./tax-settlement.ts";
 import { fxRevaluationLanes, type FxRevaluationApi } from "./fx-revaluation.ts";
 import { costingPostingLanes, type CostingPostingApi } from "./costing-posting.ts";
 import { bankStatementLanes, type BankStatementApi } from "./bank-statements.ts";
+import { deferralScheduleLanes, type DeferralScheduleApi } from "./deferral-schedules.ts";
 
 export type ExecutionLane = "write" | "heavy" | "light";
 export interface ApplicationServices {
@@ -84,6 +85,7 @@ export interface ApplicationServices {
   fxRevaluation: FxRevaluationApi;
   costingPosting: CostingPostingApi;
   bankStatement: BankStatementApi;
+  deferralSchedule: DeferralScheduleApi;
   masterData: Pick<
     MasterDataService,
     | "initialize"
@@ -199,6 +201,7 @@ export const applicationLanes = {
   fxRevaluation: fxRevaluationLanes,
   costingPosting: costingPostingLanes,
   bankStatement: bankStatementLanes,
+  deferralSchedule: deferralScheduleLanes,
   masterData: {
     initialize: "write",
     createCompany: "write",

@@ -16,4 +16,6 @@ export const postingAdapters: PostingAdapterRegistry = Object.freeze({
   ABCCOST: Object.freeze([] as const),
   // FG26-C §6: bank adjustments and 1-cent corrections touch no subledger either.
   BANK: Object.freeze([] as const),
+  // FG32-A §6: deferral schedules move prepaid and deferred balances to P&L, no subledger.
+  DEFER: Object.freeze([] as const),
 });

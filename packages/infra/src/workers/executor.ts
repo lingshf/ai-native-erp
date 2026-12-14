@@ -440,6 +440,14 @@ export class SqliteExecutor implements ApplicationExecutor {
         complete: bind("bankStatement", "complete"),
         reopen: bind("bankStatement", "reopen"),
       },
+      deferralSchedule: {
+        preview: bind("deferralSchedule", "preview"),
+        create: bind("deferralSchedule", "create"),
+        schedules: bind("deferralSchedule", "schedules"),
+        schedule: bind("deferralSchedule", "schedule"),
+        post: bind("deferralSchedule", "post"),
+        reverse: bind("deferralSchedule", "reverse"),
+      },
     };
   }
   /** Lifecycle fault injection without a production route or command. */
