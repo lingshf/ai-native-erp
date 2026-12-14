@@ -116,7 +116,7 @@ const preview = (documentId: string): TradeInvoicePreviewDto =>
   }) as TradeInvoicePreviewDto;
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const t = (key: Exclude<LabelKey, "shell.httpError">) => label("zh", key);
-/** NAV-01b: the trade link sits in the collapsed setup group. */
+/** NAV-01b: the trade link sits in the setup group, collapsed until opened (then remembered). */
 const openSetupGroup = () =>
   fireEvent.click(
     screen.getByRole("button", { name: new RegExp(`^${t("shell.nav.setup")}`, "u") }),
@@ -325,7 +325,6 @@ describe("trade invoices", () => {
     await waitFor(() => expect(posts).toHaveLength(1));
     // While the post is in flight the company and route cannot change.
     expect(screen.getByLabelText<HTMLSelectElement>(t("master.company")).disabled).toBe(true);
-    openSetupGroup();
     fireEvent.click(screen.getByRole("link", { name: t("trade.title") }));
     expect(window.location.hash).toBe("#/trade-invoices?company=DEFAULT");
     gate.release?.(response({}, 503));
