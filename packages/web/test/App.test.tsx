@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { label, preferenceStorageKey } from "../src/ui/index.ts";
+import { type LabelKey, label, preferenceStorageKey } from "../src/ui/index.ts";
 import { App } from "../src/App.tsx";
 
 const healthy = {
@@ -365,185 +365,185 @@ describe("M01 preferences and state protection", () => {
 });
 
 describe("UI-14 sidebar navigation groups", () => {
-  const groups = [
+  // NAV-01a (D1199) task book §1–§2: [group, [[subheading or null, links]]], in display order.
+  type Section = readonly [LabelKey | null, readonly LabelKey[]];
+  const groups: readonly (readonly [LabelKey, readonly Section[]])[] = [
     [
-      "master.group",
-      ["shell.companies", "master.title", "dim.title", "trade.title", "shell.fxRates"],
-    ],
-    ["shell.nav.posting", ["journal.title", "business.title"]],
-    [
-      "shell.nav.trade",
+      "shell.nav.daily",
       [
-        "shell.tradeQuotes",
-        "shell.tradeOrders",
-        "tinv.title",
-        "tset.title",
-        "tadj.title",
-        "shell.inventory",
-        "shell.inventoryCosting",
-        "shell.inventoryWriteDown",
-        "trpt.title",
-        "shell.cashForecast",
+        [
+          null,
+          ["journal.title", "business.title", "shell.bankStatements", "shell.bankReconciliation"],
+        ],
       ],
     ],
     [
-      "shell.nav.ledger",
+      "shell.nav.purchasing",
       [
-        "ledger.title",
-        "ledger.detail",
-        "shell.taxSettlements",
-        "shell.fxRevaluations",
-        "close.title",
-        "shell.bankReconciliation",
-        "shell.bankStatements",
-        "shell.badDebt",
-        "shell.profitAppropriation",
-        "shell.deferredTax",
-        "shell.equityMethod",
-        "shell.consolidationElimination",
-        "shell.leaseLiability",
-        "shell.debtInvestment",
-        "shell.fvociDebt",
-        "shell.fairValueInvestment",
-        "shell.expectedCreditLoss",
-        "shell.bondPayable",
-        "shell.fixedAssetDepreciation",
-        "shell.revenueRecognition",
-        "shell.intangibleAssets",
-        "shell.earningsPerShare",
-        "shell.provisions",
-        "shell.borrowingCosts",
-        "shell.governmentGrants",
-        "shell.investmentProperty",
-        "shell.assetGroupImpairment",
-        "shell.costingPostings",
+        [
+          null,
+          [
+            "shell.tradeQuotes",
+            "shell.tradeOrders",
+            "tinv.title",
+            "tset.title",
+            "tadj.title",
+            "shell.inventory",
+          ],
+        ],
       ],
     ],
-    ["reports.group", ["reports.trial"]],
+    [
+      "shell.nav.periodEnd",
+      [
+        [
+          null,
+          ["shell.fxRevaluations", "shell.taxSettlements", "shell.costingPostings", "close.title"],
+        ],
+      ],
+    ],
+    [
+      "shell.nav.reports",
+      [
+        [
+          null,
+          ["reports.trial", "ledger.title", "ledger.detail", "trpt.title", "shell.cashForecast"],
+        ],
+      ],
+    ],
+    [
+      "shell.nav.topics",
+      [
+        [
+          "shell.nav.assets",
+          [
+            "shell.fixedAssetDepreciation",
+            "shell.intangibleAssets",
+            "shell.investmentProperty",
+            "shell.assetGroupImpairment",
+            "shell.inventoryCosting",
+            "shell.inventoryWriteDown",
+            "shell.borrowingCosts",
+            "shell.governmentGrants",
+          ],
+        ],
+        [
+          "shell.nav.instruments",
+          [
+            "shell.debtInvestment",
+            "shell.fvociDebt",
+            "shell.fairValueInvestment",
+            "shell.expectedCreditLoss",
+            "shell.bondPayable",
+            "shell.equityMethod",
+            "shell.consolidationElimination",
+          ],
+        ],
+        [
+          "shell.nav.liabilities",
+          [
+            "shell.leaseLiability",
+            "shell.provisions",
+            "shell.profitAppropriation",
+            "shell.earningsPerShare",
+          ],
+        ],
+        [
+          "shell.nav.revenueTax",
+          ["shell.revenueRecognition", "shell.deferredTax", "shell.badDebt"],
+        ],
+      ],
+    ],
     [
       "shell.nav.management",
       [
-        "shell.cvp",
-        "shell.budget",
-        "shell.segments",
-        "shell.variance",
-        "shell.flexibleBudget",
-        "shell.capitalBudgeting",
-        "shell.activityCosting",
-        "shell.processCosting",
-        "shell.jobCosting",
-        "shell.specialOrder",
-        "shell.makeOrBuy",
-        "shell.keepOrDrop",
-        "shell.productMix",
-        "shell.investmentCenter",
-        "shell.transferPricing",
-        "shell.variableCosting",
-        "shell.supportAllocation",
-        "shell.jointProducts",
-        "shell.cashBudget",
-        "shell.economicOrderQuantity",
-        "shell.highLow",
-        "shell.salesMix",
-        "shell.costOfCapital",
+        [
+          "shell.nav.costing",
+          [
+            "shell.activityCosting",
+            "shell.processCosting",
+            "shell.jobCosting",
+            "shell.supportAllocation",
+            "shell.jointProducts",
+            "shell.variableCosting",
+            "shell.variance",
+            "shell.highLow",
+          ],
+        ],
+        [
+          "shell.nav.budgeting",
+          [
+            "shell.budget",
+            "shell.flexibleBudget",
+            "shell.cashBudget",
+            "shell.capitalBudgeting",
+            "shell.costOfCapital",
+            "shell.economicOrderQuantity",
+          ],
+        ],
+        [
+          "shell.nav.decisions",
+          [
+            "shell.cvp",
+            "shell.salesMix",
+            "shell.specialOrder",
+            "shell.makeOrBuy",
+            "shell.keepOrDrop",
+            "shell.productMix",
+          ],
+        ],
+        [
+          "shell.nav.performance",
+          ["shell.segments", "shell.investmentCenter", "shell.transferPricing"],
+        ],
       ],
     ],
-  ] as const;
-  const sequence = [
-    "shell.overview",
-    "migration.title",
-    "shell.companies",
-    "master.title",
-    "dim.title",
-    "trade.title",
-    "shell.fxRates",
-    "journal.title",
-    "business.title",
-    "shell.tradeQuotes",
-    "shell.tradeOrders",
-    "tinv.title",
-    "tset.title",
-    "tadj.title",
-    "shell.inventory",
-    "shell.inventoryCosting",
-    "shell.inventoryWriteDown",
-    "trpt.title",
-    "shell.cashForecast",
-    "ledger.title",
-    "ledger.detail",
-    "shell.taxSettlements",
-    "shell.fxRevaluations",
-    "close.title",
-    "shell.bankReconciliation",
-    "shell.bankStatements",
-    "shell.badDebt",
-    "shell.profitAppropriation",
-    "shell.deferredTax",
-    "shell.equityMethod",
-    "shell.consolidationElimination",
-    "shell.leaseLiability",
-    "shell.debtInvestment",
-    "shell.fvociDebt",
-    "shell.fairValueInvestment",
-    "shell.expectedCreditLoss",
-    "shell.bondPayable",
-    "shell.fixedAssetDepreciation",
-    "shell.revenueRecognition",
-    "shell.intangibleAssets",
-    "shell.earningsPerShare",
-    "shell.provisions",
-    "shell.borrowingCosts",
-    "shell.governmentGrants",
-    "shell.investmentProperty",
-    "shell.assetGroupImpairment",
-    "shell.costingPostings",
-    "reports.trial",
-    "shell.cvp",
-    "shell.budget",
-    "shell.segments",
-    "shell.variance",
-    "shell.flexibleBudget",
-    "shell.capitalBudgeting",
-    "shell.activityCosting",
-    "shell.processCosting",
-    "shell.jobCosting",
-    "shell.specialOrder",
-    "shell.makeOrBuy",
-    "shell.keepOrDrop",
-    "shell.productMix",
-    "shell.investmentCenter",
-    "shell.transferPricing",
-    "shell.variableCosting",
-    "shell.supportAllocation",
-    "shell.jointProducts",
-    "shell.cashBudget",
-    "shell.economicOrderQuantity",
-    "shell.highLow",
-    "shell.salesMix",
-    "shell.costOfCapital",
-  ] as const;
+    [
+      "shell.nav.setup",
+      [
+        [
+          null,
+          [
+            "shell.companies",
+            "master.title",
+            "dim.title",
+            "trade.title",
+            "shell.fxRates",
+            "migration.title",
+          ],
+        ],
+      ],
+    ],
+  ];
+  const sections = groups.flatMap(([, inGroup]) => inGroup);
+  const subheadings = sections.flatMap(([subheading]) => (subheading ? [subheading] : []));
+  const sequence: LabelKey[] = ["shell.overview", ...sections.flatMap(([, links]) => links)];
+  const texts = (nodes: HTMLElement[]) => nodes.map((node) => node.textContent);
 
   it.each(["zh", "en"] as const)(
-    "exposes named link groups without changing link order (%s)",
+    "names each group and subheading and keeps the link order (%s)",
     async (language) => {
       mockFetch().mockResolvedValue(response(healthy));
       render(<App />);
       if (language === "en") fireEvent.change(languageSelect(), { target: { value: "en" } });
       const nav = screen.getByRole("navigation", { name: label(language, "shell.navigation") });
-      expect(within(nav).getAllByRole("group")).toHaveLength(groups.length);
-      for (const [groupKey, linkKeys] of groups) {
+      expect(within(nav).getAllByRole("group")).toHaveLength(groups.length + subheadings.length);
+      for (const [groupKey, inGroup] of groups) {
         const group = within(nav).getByRole("group", { name: label(language, groupKey) });
-        expect(
-          within(group)
-            .getAllByRole("link")
-            .map((link) => link.textContent),
-        ).toEqual(linkKeys.map((key) => label(language, key)));
+        expect(texts(within(group).getAllByRole("link"))).toEqual(
+          inGroup.flatMap(([, links]) => links.map((key) => label(language, key))),
+        );
+        for (const [subheading, links] of inGroup) {
+          if (subheading === null) continue;
+          const section = within(group).getByRole("group", { name: label(language, subheading) });
+          expect(texts(within(section).getAllByRole("link"))).toEqual(
+            links.map((key) => label(language, key)),
+          );
+        }
       }
-      expect(
-        within(nav)
-          .getAllByRole("link")
-          .map((link) => link.textContent),
-      ).toEqual(sequence.map((key) => label(language, key)));
+      expect(texts(within(nav).getAllByRole("link"))).toEqual(
+        sequence.map((key) => label(language, key)),
+      );
       expect(await screen.findByText(label(language, "shell.connected"))).toBeTruthy();
     },
   );

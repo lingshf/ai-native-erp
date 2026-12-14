@@ -59,7 +59,13 @@ describe("depreciation page: results (FAMA-38)", () => {
 
   it("opens ?sample=FA-20 with the comparison, the detail and the entry, reading nothing", async () => {
     const fetcher = await open("zh", true, "red");
-    const group = screen.getByRole("group", { name: "总账与结账" });
+    // The page has its own "资产" group; the sidebar's is inside the navigation landmark.
+    const group = within(screen.getByRole("navigation", { name: "工作区导航" })).getByRole(
+      "group",
+      {
+        name: "资产",
+      },
+    );
     expect(within(group).getByRole("link", { name: "固定资产折旧方法" }).getAttribute("href")).toBe(
       "#/fixed-asset-depreciation",
     );

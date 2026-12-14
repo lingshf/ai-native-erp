@@ -48,7 +48,7 @@ describe("inventory write-down page: results (FAMA-22)", () => {
     const fetcher = serve();
     prefer("zh", true, "red");
     render(<App />);
-    const group = await screen.findByRole("group", { name: "贸易往来" });
+    const group = await screen.findByRole("group", { name: "资产" });
     expect(within(group).getByRole("link", { name: "存货跌价准备" }).getAttribute("href")).toBe(
       "#/inventory-write-down",
     );

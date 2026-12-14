@@ -1,6 +1,6 @@
 // APP-ROUTES-01 (D988): the shell at 6368215, as literals copied from packages/web/src/App.tsx —
-// the sidebar from lines 270–340 and the routes from lines 360–676 — never read from src/app/*.
-// A page added later appends its literals here, marked with its task.
+// the sidebar from lines 270–340 (regrouped by NAV-01a, D1199) and the routes from lines 360–676
+// — never read from src/app/*. A page added later appends its literals here, marked with its task.
 import type { LabelKey } from "../src/ui/index.ts";
 
 /** [route path, path visited, module (relative to this file), export, prop names] at 6368215. */
@@ -418,110 +418,265 @@ export const routes = [
   ["/bank-statements/*", "/bank-statements", "../src/BankStatements.tsx", "default", "preferences"],
 ] as const;
 
-/** [group heading or null, link label, href without a company, NavLink `end`] at 6368215. */
-export const sidebar: readonly (readonly [LabelKey | null, LabelKey, string, boolean])[] = [
-  [null, "shell.overview", "/", true],
-  [null, "migration.title", "/migration", false],
-  ["master.group", "shell.companies", "/companies", false],
-  ["master.group", "master.title", "/accounts", false],
-  ["master.group", "dim.title", "/dimensions", false],
-  ["master.group", "trade.title", "/trade", false],
-  ["master.group", "shell.fxRates", "/fx-rates", false],
-  ["shell.nav.posting", "journal.title", "/journals", false],
-  ["shell.nav.posting", "business.title", "/events", false],
-  ["shell.nav.trade", "shell.tradeQuotes", "/trade-quotes", false],
-  ["shell.nav.trade", "shell.tradeOrders", "/trade-orders", false],
-  ["shell.nav.trade", "tinv.title", "/trade-invoices", false],
-  ["shell.nav.trade", "tset.title", "/trade-settlements", false],
-  ["shell.nav.trade", "tadj.title", "/trade-adjustments", false],
-  ["shell.nav.trade", "shell.inventory", "/inventory", false],
-  ["shell.nav.trade", "shell.inventoryCosting", "/inventory-costing", false],
-  ["shell.nav.trade", "shell.inventoryWriteDown", "/inventory-write-down", false],
-  ["shell.nav.trade", "trpt.title", "/trade-reports", false],
-  ["shell.nav.trade", "shell.cashForecast", "/cash-forecast", false],
-  ["shell.nav.ledger", "ledger.title", "/ledger-reports", false],
-  ["shell.nav.ledger", "ledger.detail", "/ledger", false],
-  ["shell.nav.ledger", "shell.taxSettlements", "/tax-settlements", false],
-  ["shell.nav.ledger", "shell.fxRevaluations", "/fx-revaluations", false],
-  ["shell.nav.ledger", "close.title", "/period-close", false],
-  ["shell.nav.ledger", "shell.bankReconciliation", "/bank-reconciliation", false],
-  // FG26-A (D1177): after bank-reconciliation (task book §11).
-  ["shell.nav.ledger", "shell.bankStatements", "/bank-statements", false],
-  ["shell.nav.ledger", "shell.badDebt", "/bad-debt-allowance", false],
-  // FAMA-25 (D994): appended after 6368215.
-  ["shell.nav.ledger", "shell.profitAppropriation", "/profit-appropriation", false],
-  // FAMA-28 (D1025): appended after 2e77926.
-  ["shell.nav.ledger", "shell.deferredTax", "/deferred-tax", false],
-  // FAMA-30 (D1042): appended after deferred-tax.
-  ["shell.nav.ledger", "shell.equityMethod", "/equity-method", false],
-  // FAMA-31 (D1046): appended after equity-method.
-  ["shell.nav.ledger", "shell.consolidationElimination", "/consolidation-elimination", false],
-  // FAMA-32 (D1047): appended after consolidation-elimination.
-  ["shell.nav.ledger", "shell.leaseLiability", "/lease-liability", false],
-  // FAMA-33 (D1055): appended after lease-liability.
-  ["shell.nav.ledger", "shell.debtInvestment", "/debt-investment", false],
-  ["shell.nav.ledger", "shell.fvociDebt", "/fvoci-debt", false],
-  ["shell.nav.ledger", "shell.fairValueInvestment", "/fair-value-investment", false],
-  ["shell.nav.ledger", "shell.expectedCreditLoss", "/expected-credit-loss", false],
-  ["shell.nav.ledger", "shell.bondPayable", "/bond-payable", false],
-  ["shell.nav.ledger", "shell.fixedAssetDepreciation", "/fixed-asset-depreciation", false],
-  // FAMA-41 (D1103): appended after fixed-asset-depreciation.
-  ["shell.nav.ledger", "shell.revenueRecognition", "/revenue-recognition", false],
-  // FAMA-43 (D1129): appended after revenue-recognition.
-  ["shell.nav.ledger", "shell.intangibleAssets", "/intangible-assets", false],
-  // FAMA-46 (D1135): appended after intangible-assets.
-  ["shell.nav.ledger", "shell.earningsPerShare", "/earnings-per-share", false],
-  // FAMA-48 (D1141): appended after earnings-per-share.
-  ["shell.nav.ledger", "shell.provisions", "/provisions", false],
-  // FAMA-50 (D1149): appended after provisions.
-  ["shell.nav.ledger", "shell.borrowingCosts", "/borrowing-costs", false],
-  // FAMA-52 (D1173): after borrowing-costs.
-  ["shell.nav.ledger", "shell.governmentGrants", "/government-grants", false],
-  // FAMA-54 (D1183): after government-grants.
-  ["shell.nav.ledger", "shell.investmentProperty", "/investment-property", false],
-  // FAMA-55 (D1192): after investment-property.
-  ["shell.nav.ledger", "shell.assetGroupImpairment", "/asset-group-impairment", false],
-  // GL-COST-01 (D1049): appended after lease-liability.
-  ["shell.nav.ledger", "shell.costingPostings", "/costing-postings", false],
-  ["reports.group", "reports.trial", "/reports/trial", false],
-  ["shell.nav.management", "shell.cvp", "/management/cvp", false],
-  ["shell.nav.management", "shell.budget", "/management/budget", false],
-  ["shell.nav.management", "shell.segments", "/management/segments", false],
-  ["shell.nav.management", "shell.variance", "/management/variance", false],
-  ["shell.nav.management", "shell.flexibleBudget", "/management/flexible-budget", false],
-  ["shell.nav.management", "shell.capitalBudgeting", "/management/capital-budgeting", false],
-  ["shell.nav.management", "shell.activityCosting", "/management/activity-costing", false],
-  ["shell.nav.management", "shell.processCosting", "/management/process-costing", false],
-  // FAMA-29 (D1031): appended after 113f447.
-  ["shell.nav.management", "shell.jobCosting", "/management/job-costing", false],
-  ["shell.nav.management", "shell.specialOrder", "/management/special-order", false],
-  ["shell.nav.management", "shell.makeOrBuy", "/management/make-or-buy", false],
-  ["shell.nav.management", "shell.keepOrDrop", "/management/keep-or-drop", false],
-  // FAMA-24 (D993): appended after 6368215.
-  ["shell.nav.management", "shell.productMix", "/management/product-mix", false],
-  // FAMA-26 (D1007): appended after 6368215.
-  ["shell.nav.management", "shell.investmentCenter", "/management/investment-center", false],
-  // FAMA-27 (D1017): appended after 6368215.
-  ["shell.nav.management", "shell.transferPricing", "/management/transfer-pricing", false],
-  // FAMA-39 (D1090): appended after transfer-pricing.
-  ["shell.nav.management", "shell.variableCosting", "/management/variable-costing", false],
-  // FAMA-42 (D1120): appended after variable-costing.
-  ["shell.nav.management", "shell.supportAllocation", "/management/support-allocation", false],
-  // FAMA-44 (D1130): appended after support-allocation.
-  ["shell.nav.management", "shell.jointProducts", "/management/joint-products", false],
-  // FAMA-47 (D1136): appended after joint-products.
-  ["shell.nav.management", "shell.cashBudget", "/management/cash-budget", false],
-  // FAMA-49 (D1142): appended after cash-budget.
+/** A sidebar heading, or null for the untitled first group or a group without subheadings. */
+type Heading = LabelKey | null;
+
+/**
+ * [group heading, subheading, link label, href without a company, NavLink `end`], in display
+ * order. NAV-01a (D1199) regrouped the links of 6368215 and later pages by task book §1 and §2;
+ * labels, hrefs and `end` are unchanged. A page added later goes into the group §1 gives it.
+ */
+export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, boolean])[] = [
+  [null, null, "shell.overview", "/", true],
+  ["shell.nav.daily", null, "journal.title", "/journals", false],
+  ["shell.nav.daily", null, "business.title", "/events", false],
+  ["shell.nav.daily", null, "shell.bankStatements", "/bank-statements", false],
+  ["shell.nav.daily", null, "shell.bankReconciliation", "/bank-reconciliation", false],
+  ["shell.nav.purchasing", null, "shell.tradeQuotes", "/trade-quotes", false],
+  ["shell.nav.purchasing", null, "shell.tradeOrders", "/trade-orders", false],
+  ["shell.nav.purchasing", null, "tinv.title", "/trade-invoices", false],
+  ["shell.nav.purchasing", null, "tset.title", "/trade-settlements", false],
+  ["shell.nav.purchasing", null, "tadj.title", "/trade-adjustments", false],
+  ["shell.nav.purchasing", null, "shell.inventory", "/inventory", false],
+  ["shell.nav.periodEnd", null, "shell.fxRevaluations", "/fx-revaluations", false],
+  ["shell.nav.periodEnd", null, "shell.taxSettlements", "/tax-settlements", false],
+  ["shell.nav.periodEnd", null, "shell.costingPostings", "/costing-postings", false],
+  ["shell.nav.periodEnd", null, "close.title", "/period-close", false],
+  ["shell.nav.reports", null, "reports.trial", "/reports/trial", false],
+  ["shell.nav.reports", null, "ledger.title", "/ledger-reports", false],
+  ["shell.nav.reports", null, "ledger.detail", "/ledger", false],
+  ["shell.nav.reports", null, "trpt.title", "/trade-reports", false],
+  ["shell.nav.reports", null, "shell.cashForecast", "/cash-forecast", false],
+  [
+    "shell.nav.topics",
+    "shell.nav.assets",
+    "shell.fixedAssetDepreciation",
+    "/fixed-asset-depreciation",
+    false,
+  ],
+  ["shell.nav.topics", "shell.nav.assets", "shell.intangibleAssets", "/intangible-assets", false],
+  [
+    "shell.nav.topics",
+    "shell.nav.assets",
+    "shell.investmentProperty",
+    "/investment-property",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.assets",
+    "shell.assetGroupImpairment",
+    "/asset-group-impairment",
+    false,
+  ],
+  ["shell.nav.topics", "shell.nav.assets", "shell.inventoryCosting", "/inventory-costing", false],
+  [
+    "shell.nav.topics",
+    "shell.nav.assets",
+    "shell.inventoryWriteDown",
+    "/inventory-write-down",
+    false,
+  ],
+  ["shell.nav.topics", "shell.nav.assets", "shell.borrowingCosts", "/borrowing-costs", false],
+  ["shell.nav.topics", "shell.nav.assets", "shell.governmentGrants", "/government-grants", false],
+  ["shell.nav.topics", "shell.nav.instruments", "shell.debtInvestment", "/debt-investment", false],
+  ["shell.nav.topics", "shell.nav.instruments", "shell.fvociDebt", "/fvoci-debt", false],
+  [
+    "shell.nav.topics",
+    "shell.nav.instruments",
+    "shell.fairValueInvestment",
+    "/fair-value-investment",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.instruments",
+    "shell.expectedCreditLoss",
+    "/expected-credit-loss",
+    false,
+  ],
+  ["shell.nav.topics", "shell.nav.instruments", "shell.bondPayable", "/bond-payable", false],
+  ["shell.nav.topics", "shell.nav.instruments", "shell.equityMethod", "/equity-method", false],
+  [
+    "shell.nav.topics",
+    "shell.nav.instruments",
+    "shell.consolidationElimination",
+    "/consolidation-elimination",
+    false,
+  ],
+  ["shell.nav.topics", "shell.nav.liabilities", "shell.leaseLiability", "/lease-liability", false],
+  ["shell.nav.topics", "shell.nav.liabilities", "shell.provisions", "/provisions", false],
+  [
+    "shell.nav.topics",
+    "shell.nav.liabilities",
+    "shell.profitAppropriation",
+    "/profit-appropriation",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.liabilities",
+    "shell.earningsPerShare",
+    "/earnings-per-share",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.revenueTax",
+    "shell.revenueRecognition",
+    "/revenue-recognition",
+    false,
+  ],
+  ["shell.nav.topics", "shell.nav.revenueTax", "shell.deferredTax", "/deferred-tax", false],
+  ["shell.nav.topics", "shell.nav.revenueTax", "shell.badDebt", "/bad-debt-allowance", false],
   [
     "shell.nav.management",
+    "shell.nav.costing",
+    "shell.activityCosting",
+    "/management/activity-costing",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.costing",
+    "shell.processCosting",
+    "/management/process-costing",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.costing",
+    "shell.jobCosting",
+    "/management/job-costing",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.costing",
+    "shell.supportAllocation",
+    "/management/support-allocation",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.costing",
+    "shell.jointProducts",
+    "/management/joint-products",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.costing",
+    "shell.variableCosting",
+    "/management/variable-costing",
+    false,
+  ],
+  ["shell.nav.management", "shell.nav.costing", "shell.variance", "/management/variance", false],
+  ["shell.nav.management", "shell.nav.costing", "shell.highLow", "/management/high-low", false],
+  ["shell.nav.management", "shell.nav.budgeting", "shell.budget", "/management/budget", false],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.flexibleBudget",
+    "/management/flexible-budget",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.cashBudget",
+    "/management/cash-budget",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.capitalBudgeting",
+    "/management/capital-budgeting",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.costOfCapital",
+    "/management/cost-of-capital",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
     "shell.economicOrderQuantity",
     "/management/economic-order-quantity",
     false,
   ],
-  // FAMA-51 (D1166): appended after economic-order-quantity.
-  ["shell.nav.management", "shell.highLow", "/management/high-low", false],
-  // FAMA-53 (D1174): appended after high-low.
-  ["shell.nav.management", "shell.salesMix", "/management/sales-mix", false],
-  // FAMA-56 (D1195): appended after sales-mix.
-  ["shell.nav.management", "shell.costOfCapital", "/management/cost-of-capital", false],
+  ["shell.nav.management", "shell.nav.decisions", "shell.cvp", "/management/cvp", false],
+  ["shell.nav.management", "shell.nav.decisions", "shell.salesMix", "/management/sales-mix", false],
+  [
+    "shell.nav.management",
+    "shell.nav.decisions",
+    "shell.specialOrder",
+    "/management/special-order",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.decisions",
+    "shell.makeOrBuy",
+    "/management/make-or-buy",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.decisions",
+    "shell.keepOrDrop",
+    "/management/keep-or-drop",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.decisions",
+    "shell.productMix",
+    "/management/product-mix",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.performance",
+    "shell.segments",
+    "/management/segments",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.performance",
+    "shell.investmentCenter",
+    "/management/investment-center",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.performance",
+    "shell.transferPricing",
+    "/management/transfer-pricing",
+    false,
+  ],
+  ["shell.nav.setup", null, "shell.companies", "/companies", false],
+  ["shell.nav.setup", null, "master.title", "/accounts", false],
+  ["shell.nav.setup", null, "dim.title", "/dimensions", false],
+  ["shell.nav.setup", null, "trade.title", "/trade", false],
+  ["shell.nav.setup", null, "shell.fxRates", "/fx-rates", false],
+  ["shell.nav.setup", null, "migration.title", "/migration", false],
 ];
+
+/**
+ * NAV-01a (D1199) task book §2 "不在菜单": a page reached from a menu page, never from the sidebar,
+ * as [path, the menu href it is reached from, how]. Each row's link is proven by a page test.
+ */
+export const reachedFromMenu = [
+  ["/reports", "/reports/trial", "redirects"],
+  ["/reports/ledger/:code", "/reports/trial", "trial balance row link"],
+  ["/costing-postings/new", "/costing-postings", "run list action"],
+  ["/costing-postings/:runId", "/costing-postings", "run list row link"],
+  ["/bank-statements/import", "/bank-statements", "statement list action"],
+  ["/bank-statements/:id", "/bank-statements", "statement list row link"],
+] as const;

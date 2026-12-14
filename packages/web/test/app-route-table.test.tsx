@@ -4,8 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { isValidElement, type ReactElement, type ReactNode, useState } from "react";
 import { createRoutesFromChildren, Routes } from "react-router-dom";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { defaultPreferences, label } from "../src/ui/index.ts";
-import { routes, sidebar } from "./app-route-table-baseline.ts";
+import { defaultPreferences, type LabelKey, label } from "../src/ui/index.ts";
+import { reachedFromMenu, routes, sidebar } from "./app-route-table-baseline.ts";
 
 // Each stand-in page shows which export it is, the prop names it received and a per-mount number.
 let mounts = 0;
@@ -90,19 +90,23 @@ function routesIn(node: ReactNode): ReactElement<{ children: ReactNode }> | unde
   return routesIn(node.props.children);
 }
 
+/** The paths the workspace's `<Routes>` actually declares. */
+async function declaredPaths() {
+  const { WorkspaceBody } = await import("../src/app/WorkspaceBody.tsx");
+  const body = WorkspaceBody({
+    preferences: defaultPreferences,
+    issues: [],
+    epoch: 0,
+    sandboxBanner: false,
+  });
+  return createRoutesFromChildren(routesIn(body)?.props.children).map(({ path }) => path);
+}
+
 describe("route table (APP-ROUTES-01)", () => {
   it("declares exactly the baseline paths, the overview and the catch-all", async () => {
-    const { WorkspaceBody } = await import("../src/app/WorkspaceBody.tsx");
-    const body = WorkspaceBody({
-      preferences: defaultPreferences,
-      issues: [],
-      epoch: 0,
-      sandboxBanner: false,
-    });
-    const declared = createRoutesFromChildren(routesIn(body)?.props.children).map(
-      ({ path }) => path,
+    expect((await declaredPaths()).sort()).toEqual(
+      [...routes.map(([path]) => path), "/", "*"].sort(),
     );
-    expect(declared.sort()).toEqual([...routes.map(([path]) => path), "/", "*"].sort());
   });
 
   it.each(routes)(
@@ -134,22 +138,30 @@ describe("route table (APP-ROUTES-01)", () => {
 });
 
 describe("sidebar data (APP-ROUTES-01)", () => {
-  const groupOf = (link: HTMLElement) => {
-    const id = link.closest("[role=group]")?.getAttribute("aria-labelledby");
+  const nameOf = (group: Element | null | undefined) => {
+    const id = group?.getAttribute("aria-labelledby");
     return id ? document.getElementById(id)?.textContent : null;
   };
+  /** The group and subheading names a link sits under, outermost first. */
+  const headingsOf = (link: HTMLElement) => {
+    const inner = link.closest("[role=group]");
+    const outer = inner?.parentElement?.closest("[role=group]");
+    return outer ? [nameOf(outer), nameOf(inner)] : [nameOf(inner), null];
+  };
+  const text = (key: LabelKey | null) => key && label("zh", key);
   const rows = (keep: string) =>
-    sidebar.map(([group, text, to]) => [
-      group && label("zh", group),
-      label("zh", text),
+    sidebar.map(([group, section, link, to]) => [
+      text(group),
+      text(section),
+      label("zh", link),
       `#${to}${keep}`,
     ]);
 
-  it("lists every link in its group, with its label and href", async () => {
+  it("lists every link under its group and subheading, with its label and href", async () => {
     open("/migration");
     await page();
     expect(
-      links().map((link) => [groupOf(link), link.textContent, link.getAttribute("href")]),
+      links().map((link) => [...headingsOf(link), link.textContent, link.getAttribute("href")]),
     ).toEqual(rows(""));
   });
 
@@ -157,7 +169,7 @@ describe("sidebar data (APP-ROUTES-01)", () => {
     open("/migration?company=B&zzz=1");
     await page();
     expect(links().map((link) => link.getAttribute("href"))).toEqual(
-      rows("?company=B").map(([, , href]) => href),
+      rows("?company=B").map(([, , , href]) => href),
     );
   });
 
@@ -166,7 +178,7 @@ describe("sidebar data (APP-ROUTES-01)", () => {
     await page();
     const hrefs = links().map((link) => link.getAttribute("href"));
     expect(hrefs).toEqual(
-      sidebar.map(([, , to]) =>
+      sidebar.map(([, , , to]) =>
         to === "/reports/trial" ? "#/reports/trial?company=B&asOf=2026-03-31" : `#${to}?company=B`,
       ),
     );
@@ -174,8 +186,8 @@ describe("sidebar data (APP-ROUTES-01)", () => {
 
   // A link without `end` stays current below its path; "/" would otherwise match every path.
   it.each(sidebar)(
-    "marks %s › %s at %s current below it unless end (%s)",
-    async (_, text, to, end) => {
+    "marks %s › %s › %s at %s current below it unless end (%s)",
+    async (_, __, text, to, end) => {
       open(`${to === "/" ? "" : to}/below`);
       await waitFor(() => expect(links()).toHaveLength(sidebar.length));
       const current = links()
@@ -184,4 +196,38 @@ describe("sidebar data (APP-ROUTES-01)", () => {
       expect(current).toEqual(end ? [] : [label("zh", text)]);
     },
   );
+});
+
+// NAV-01a a2 (D1199): every route the workspace declares is reachable from the sidebar it actually
+// renders, directly or from a documented menu page; the expected menu is the baseline literal.
+describe("sidebar reaches every route (NAV-01a)", () => {
+  const menuHrefs = () =>
+    links().map((link) => (link.getAttribute("href") ?? "").replace(/^#/, "").split("?")[0]);
+  const parentOf = new Map<string, string>(reachedFromMenu.map(([path, parent]) => [path, parent]));
+
+  it("renders exactly the baseline menu", async () => {
+    open("/migration");
+    await page();
+    expect(menuHrefs()).toEqual(sidebar.map(([, , , to]) => to));
+  });
+
+  it("reaches each declared route from a menu link or its documented menu parent", async () => {
+    open("/migration");
+    await page();
+    const menu = new Set(menuHrefs());
+    const unreached = (await declaredPaths())
+      .filter((path) => path !== "*")
+      .map((path) => path?.replace(/\/\*$/, "") ?? "")
+      .filter((path) => !menu.has(path) && !menu.has(parentOf.get(path) ?? ""));
+    expect(unreached).toEqual([]);
+    expect(reachedFromMenu.filter(([, parent]) => !menu.has(parent))).toEqual([]);
+  });
+
+  it.each(sidebar.map(([, , , to]) => to))("opens %s without the route-missing alert", (to) => {
+    open(to);
+    const alerts = screen.queryAllByRole("alert").map((alert) => alert.textContent);
+    expect(alerts.filter((alert) => alert?.includes(label("zh", "reports.routeMissing")))).toEqual(
+      [],
+    );
+  });
 });
