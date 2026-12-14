@@ -47,14 +47,16 @@ export const previewSchedule = (company: string, request: DeferralScheduleReques
     method: "POST",
     body: request,
   });
+/** A confirm: the previewed fingerprint and the key a retry of that same confirm resends. */
+export type SignedConfirm = { readonly fingerprint: string; readonly commandKey: string };
 export const createSchedule = (
   company: string,
   request: DeferralScheduleRequest,
-  fingerprint: string,
+  signed: SignedConfirm,
 ) =>
   masterRequest(schedulesPath(company), deferralCreatedSchema, {
     method: "POST",
-    body: { ...request, commandKey: crypto.randomUUID(), fingerprint },
+    body: { ...request, ...signed },
   });
 
 const periodPath = (company: string, id: string, period: string, action: PeriodAction) =>
@@ -76,11 +78,11 @@ export const confirmEntry = (
   id: string,
   period: string,
   action: PeriodAction,
-  fingerprint: string,
+  signed: SignedConfirm,
 ) =>
   masterRequest(periodPath(company, id, period, action), deferralPeriodReceiptSchema, {
     method: "POST",
-    body: { approve: true, commandKey: crypto.randomUUID(), fingerprint },
+    body: { approve: true, ...signed },
   });
 
 /** Minor units as the company's two-decimal money text. */

@@ -7,6 +7,7 @@ import type {
   DeferralScheduleRequest,
 } from "@erp/core/contracts/deferral-schedule";
 import {
+  type SignedConfirm,
   type WireIssue,
   createSchedule,
   deferralKeys,
@@ -15,7 +16,7 @@ import {
   previewSchedule,
   reasonOfError,
 } from "./deferral-api.ts";
-import { scheduleLink } from "./deferral-shared.tsx";
+import { scheduleLink, useSignedConfirm } from "./deferral-shared.tsx";
 
 /** The text fields as typed; the amount stays text until it is sent. */
 export type ScheduleFields = {
@@ -30,6 +31,7 @@ export type ScheduleFields = {
 export type FieldName = keyof ScheduleFields;
 type PreviewResult = Awaited<ReturnType<typeof previewSchedule>>;
 type Asked = { key: string; request: DeferralScheduleRequest };
+type Confirmed = { request: DeferralScheduleRequest; signed: SignedConfirm };
 
 const blank: ScheduleFields = {
   name: "",
@@ -73,13 +75,18 @@ export function useScheduleForm(company: string) {
     mutationFn: (asked: Asked) =>
       previewSchedule(company, asked.request).then((result) => ({ key: asked.key, result })),
   });
+  const sign = useSignedConfirm();
   const confirm = useMutation({
-    mutationFn: (fingerprint: string) => createSchedule(company, request, fingerprint),
+    mutationFn: (sent: Confirmed) => createSchedule(company, sent.request, sent.signed),
     onSuccess: ({ scheduleId }) => {
       void client.invalidateQueries({ queryKey: deferralKeys.schedules(company) });
       navigate(scheduleLink(company, scheduleId));
     },
   });
+  const ask = () => {
+    confirm.reset();
+    preview.mutate({ key: requestKey, request });
+  };
   const shown = preview.data?.key === requestKey ? preview.data.result : null;
   const failure = confirm.error ?? preview.error;
   const conflict = issueOfError(failure) ? null : reasonOfError(failure);
@@ -97,11 +104,10 @@ export function useScheduleForm(company: string) {
     conflict,
     failure: failure && !conflict && !issueOfError(failure) ? failure : null,
     busy: preview.isPending || confirm.isPending,
-    ask: () => {
-      confirm.reset();
-      preview.mutate({ key: requestKey, request });
-    },
-    confirm: (fingerprint: string) => confirm.mutate(fingerprint),
+    ask,
+    // [Retry] after a failed confirm resends that same confirm, so a lost response replays.
+    retry: () => (confirm.isError && confirm.variables ? confirm.mutate(confirm.variables) : ask()),
+    confirm: (fingerprint: string) => confirm.mutate({ request, signed: sign(fingerprint) }),
   };
 }
 

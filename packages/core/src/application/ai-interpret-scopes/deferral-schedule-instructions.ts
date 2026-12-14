@@ -35,7 +35,7 @@ export function deferralScheduleClaimsInstruction(
   const claim = {
     notStarted: `No period is posted yet; the first to post is ${nextPeriod}.`,
     inProgress: `Amortization is under way; the next period to post is ${nextPeriod}.`,
-    done: "Every period is posted: the schedule is fully amortized.",
+    done: "Nothing is left to post: the schedule is fully amortized.",
   }[state];
   return `Claims allowed for this schedule: ${claim}`;
 }

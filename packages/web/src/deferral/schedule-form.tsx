@@ -168,7 +168,7 @@ export function ScheduleFormPage({
       ))}
       <OtherIssues issues={issues} t={t} />
       {form.conflict && <RefusalBar {...form.conflict} t={t} />}
-      {form.failure !== null && <LoadFailed t={t} retry={form.ask} />}
+      {form.failure !== null && <LoadFailed t={t} retry={form.retry} />}
       {form.stalePreview && <p role="status">{t("deferral.previewAgain")}</p>}
       <button type="button" className="btn btn-secondary" disabled={form.busy} onClick={form.ask}>
         {t("deferral.preview")}

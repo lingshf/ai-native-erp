@@ -117,6 +117,23 @@ describe("deferralSchedule demo answer wording (§10)", () => {
     }
   });
 
+  it("says a finished schedule with a zero period needs no more posting, not that all are posted", () => {
+    // §5 用例 4: 0.01 daily over 2026-01-31..2026-02-01; January posted, February is zero.
+    const finished = quarterContext(started, {
+      method: "daily",
+      totalMinor: 1,
+      startDate: "2026-01-31",
+      endDate: "2026-02-01",
+    });
+    expect(finished.schedule).toMatchObject({ zeroCount: 1, postedCount: 1, nextPeriod: null });
+    expect(answer(finished, "zh")).toContain("无需再过账，本计划已摊完。");
+    expect(answer(finished, "en")).toContain(
+      "Nothing is left to post: the schedule is fully amortized.",
+    );
+    for (const language of ["zh", "en"] as const)
+      expect(answer(finished, language)).not.toMatch(/所有期间|Every period/u);
+  });
+
   it("teaches the other method in words only, and only in teaching mode", () => {
     const daily = quarterContext(started, { method: "daily" });
     expect(answer(daily, "en")).not.toContain("Accounting principles");

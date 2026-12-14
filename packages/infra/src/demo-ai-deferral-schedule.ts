@@ -27,7 +27,7 @@ const words = {
     state: {
       notStarted: (next: string) => `尚无期间过账，第一个待过账期间为 ${next}。`,
       inProgress: (next: string) => `摊销进行中，下一个待过账期间为 ${next}。`,
-      done: "所有期间都已过账：本计划已摊完。",
+      done: "无需再过账，本计划已摊完。",
     },
     principles: {
       monthly:
@@ -54,7 +54,7 @@ const words = {
       notStarted: (next: string) => `No period is posted yet; the first to post is ${next}.`,
       inProgress: (next: string) =>
         `Amortization is under way; the next period to post is ${next}.`,
-      done: "Every period is posted: the schedule is fully amortized.",
+      done: "Nothing is left to post: the schedule is fully amortized.",
     },
     principles: {
       monthly:

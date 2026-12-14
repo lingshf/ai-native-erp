@@ -1,6 +1,7 @@
 import type { DeferralPeriodState } from "@erp/core/contracts/deferral-schedule";
+import { useRef } from "react";
 import { MessageBar } from "../ui/components/message-bar.tsx";
-import { reasonOfError, refusalOf } from "./deferral-api.ts";
+import { type SignedConfirm, reasonOfError, refusalOf } from "./deferral-api.ts";
 import type { DeferralText } from "./deferral-labels.ts";
 
 // FG32-A §11: what the list, the form, the detail and the entry layer show the same way.
@@ -67,6 +68,20 @@ export function ActionError({
   if (!error) return null;
   const refused = reasonOfError(error);
   return refused ? <RefusalBar {...refused} t={t} /> : <LoadFailed t={t} retry={retry} />;
+}
+
+/**
+ * §9 idempotency: one command key per previewed fingerprint for as long as the form or layer is
+ * open, so confirming the same preview again (a retry after a lost response) replays the first
+ * write instead of making a second one; a different preview gets a new key.
+ */
+export function useSignedConfirm(): (fingerprint: string) => SignedConfirm {
+  const keys = useRef(new Map<string, string>());
+  return (fingerprint) => {
+    const commandKey = keys.current.get(fingerprint) ?? crypto.randomUUID();
+    keys.current.set(fingerprint, commandKey);
+    return { fingerprint, commandKey };
+  };
 }
 
 /** [Load more] under the list, while the service has a next page. */

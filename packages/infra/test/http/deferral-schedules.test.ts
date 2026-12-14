@@ -124,6 +124,19 @@ describe("FG32-A period posting (AC3, AC5)", () => {
 });
 
 describe("FG32-A companies and list (AC5)", () => {
+  it("replays a lost create with the same key: the same schedule, nothing written", async () => {
+    const key = keys();
+    await overApi(env, async (call) => {
+      const http = deferralHttp(call, "A");
+      const creating = key();
+      const id = await http.created(scheduleRequest(sources.A.prepaid), creating);
+      const counts = await deferralCounts(env.ledger.filename);
+      const again = await http.create(scheduleRequest(sources.A.prepaid), creating);
+      expect([again.status, again.body]).toEqual([200, { scheduleId: id }]);
+      expect(await deferralCounts(env.ledger.filename)).toEqual(counts);
+    });
+  });
+
   it("keeps two companies' identical requests and command keys apart", async () => {
     const key = keys();
     await overApi(env, async (call) => {

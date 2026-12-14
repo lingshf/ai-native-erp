@@ -6,6 +6,10 @@ import type {
   StoredDeferralPosting,
   StoredDeferralSchedule,
 } from "../src/application/deferral-schedule-repository.ts";
+import {
+  deferralScheduleClaimsInstruction,
+  deferralScheduleState,
+} from "../src/application/ai-interpret-scopes/deferral-schedule-instructions.ts";
 import { scheduleStatus } from "../src/application/deferral-schedule-status.ts";
 import {
   deferralMonthCount,
@@ -146,6 +150,33 @@ describe("§9 scheduleStatus judges each sentence once (rule 30)", () => {
     expect(closed.lines.map((line) => line.state)).toEqual(["periodNotOpen", "notDue", "notDue"]);
     const open = statusOf([], ["2026-01"]).lines.map((line) => line.state);
     expect(open).toEqual(["toPost", "notDue", "notDue"]);
+  });
+});
+
+describe("§10 the ✦ claim for a finished schedule", () => {
+  it("says nothing is left to post, not that every period is posted, when one is zero", () => {
+    // §5 用例 4: January posted, February is zero, so nothing is next.
+    const finished = {
+      kind: "prepaid",
+      method: "daily",
+      startDate: "2026-01-31",
+      endDate: "2026-02-01",
+      periodCount: 2,
+      postedCount: 1,
+      reversedCount: 0,
+      zeroCount: 1,
+      nextPeriod: null,
+      totalMinor: 1,
+      postedMinor: 1,
+      remainingMinor: 0,
+      firstAmountMinor: 1,
+      lastAmountMinor: 0,
+    } as const;
+    const state = deferralScheduleState(finished);
+    expect(state).toBe("done");
+    const claim = deferralScheduleClaimsInstruction(finished, state);
+    expect(claim).toContain("Nothing is left to post: the schedule is fully amortized.");
+    expect(claim).not.toContain("Every period");
   });
 });
 

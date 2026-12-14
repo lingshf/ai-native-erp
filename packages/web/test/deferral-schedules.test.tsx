@@ -30,6 +30,8 @@ const schedule =
   (states: Parameters<typeof detail>[0], overrides = {}) =>
   (url: string) =>
     pathOf(url) === detailPath ? json(detail(states, overrides)) : undefined;
+/** The write reached the service but its answer never came back. */
+const lostResponse = () => Promise.reject(new TypeError("Failed to fetch"));
 
 describe("the new schedule form (§2, OQ-08)", () => {
   it("starts with no method, previews the periods and confirms with the preview's fingerprint", async () => {
@@ -63,6 +65,28 @@ describe("the new schedule form (§2, OQ-08)", () => {
     fireEvent.click(button(t("deferral.confirm")));
     expect(await screen.findByRole("heading", { name: "Office rent Q1" })).toBeTruthy();
     expect(writesOf(fetchMock, base)[0]?.body).toMatchObject({ fingerprint, totalMinor: 100000 });
+  });
+
+  it("retries a confirm whose response was lost with the same command key", async () => {
+    let creates = 0;
+    const { t, fetchMock } = openPage(
+      "/new",
+      (url, init) => {
+        if (pathOf(url) === `${base}/preview`) return json(preview);
+        if (pathOf(url) === base && init?.method === "POST")
+          return ++creates === 1 ? lostResponse() : json({ scheduleId });
+        return schedule(["toPost", "notDue", "notDue"])(url);
+      },
+      "zh",
+    );
+    await screen.findByRole("heading", { name: t("deferral.new") });
+    fireEvent.click(button(t("deferral.preview")));
+    fireEvent.click(await screen.findByRole("button", { name: t("deferral.confirm") }));
+    fireEvent.click(await screen.findByRole("button", { name: t("master.retry") }));
+    expect(await screen.findByRole("heading", { name: "Office rent Q1" })).toBeTruthy();
+    const [first, again] = writesOf(fetchMock, base).map((write) => write.body);
+    expect(again).toEqual(first);
+    expect(writesOf(fetchMock, `${base}/preview`)).toHaveLength(1);
   });
 
   it("shows the service's issue beside its field", async () => {
@@ -121,6 +145,32 @@ describe("the schedule detail (§6, §7, §11)", () => {
         fingerprint,
       }),
     );
+  });
+
+  it("retries a period confirm whose response was lost with the same command key", async () => {
+    const postPath = `${detailPath}/periods/2026-01/post`;
+    let confirms = 0;
+    const { t, fetchMock } = openPage(
+      `/${scheduleId}`,
+      (url, init) => {
+        if (pathOf(url) !== postPath) return schedule(["toPost", "notDue", "notDue"])(url);
+        const body = JSON.parse(String(init?.body)) as { approve?: boolean };
+        if (!body.approve) return json(entry("2026-01"));
+        const receipt = { scheduleId, period: "2026-01", attempt: 1, entryId: "p-1" };
+        return ++confirms === 1 ? lostResponse() : json(receipt);
+      },
+      "en",
+    );
+    await screen.findByRole("heading", { name: "Office rent Q1" });
+    fireEvent.click(button(t("deferral.post")));
+    await screen.findByRole("table", { name: t("deferral.entry.lines") });
+    fireEvent.click(button(t("deferral.entry.confirmPost")));
+    fireEvent.click(await screen.findByRole("button", { name: t("master.retry") }));
+    await waitFor(() => expect(confirms).toBe(2));
+    const [shown, first, again] = writesOf(fetchMock, postPath).map((write) => write.body);
+    expect(shown).toEqual({});
+    expect(first).toMatchObject({ approve: true, fingerprint });
+    expect(again).toEqual(first);
   });
 
   it("marks an invalidated source and disables posting", async () => {
