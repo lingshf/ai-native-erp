@@ -75,18 +75,21 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  A[对账汇总] --> B["期末余额 对比 B_end 减 T_out 加 T_ahead"]
-  B --> C{差额为 0?}
-  C -- 否 --> D[reconcile_difference]
-  C -- 是 --> E{还有未处理的行?}
-  E -- 是 --> F[unmatched_lines]
-  E -- 否 --> G{上一张已完成?}
-  G -- 否 --> H["previous_open / previous_invalid"]
-  G -- 是 --> I[完成对账 存快照]
-  I --> J[重新打开 须写原因 1 到 200 字]
+  A[点 完成对账] --> B{更早的未作废对账单都已完成?}
+  B -- 否 --> C[previous_open]
+  B -- 是 --> D{更早的对账单有失效的行?}
+  D -- 是 --> E[previous_invalid]
+  D -- 否 --> F{本单有未处理的行?}
+  F -- 是 --> G[unmatched_lines]
+  F -- 否 --> H{金额在可计算范围内?}
+  H -- 否 --> I[amount_range]
+  H -- 是 --> J{差额为 0?}
+  J -- 否 --> K[reconcile_difference]
+  J -- 是 --> L[完成对账 存快照]
+  L --> M[重新打开 须写原因 1 到 200 字]
 ```
 
-重新打开只对该账户最新的已完成对账单可用，否则 `reopen_not_latest`。页面写明：B_end 是银行科目在截止日的总账余额；T_out 是尚未出现在任何流水行上的凭证；T_ahead 是已与本单匹配、但过账日期晚于截止日的凭证；差额 = 期末余额减去 B_end − T_out + T_ahead。
+重新打开只对该账户最新的已完成对账单可用，否则 `reopen_not_latest`。页面写明：B_end 是银行科目在截止日的总账余额；T_out 是尚未出现在任何流水行上的凭证；T_ahead 是已与本单匹配、但过账日期晚于截止日的凭证；差额 = 期末余额 − (B_end − T_out + T_ahead)。完成对账时先查更早的对账单，再查本单未处理的行，最后才算金额与差额。
 
 ## ✦ 解读对账单
 
