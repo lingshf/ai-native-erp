@@ -65,9 +65,40 @@
 ### §4 来源（FR-132“有来源”）
 
 - 来源凭证须是同公司已过账凭证（`source_missing`），且没有被冲销或更正（其 id 不在 `journal_corrections.original_id`，`source_reversed`）。
-- 来源凭证须有落在 `balanceAccount` 上、方向为“增加”的行：prepaid 取借方行，deferred 取贷方行（没有返回 `source_account`）。这些行的金额合计记为**来源额度**。
-- 同一 (来源凭证, `balanceAccount`) 上全部计划的 `totalMinor` 之和不得超过来源额度，否则 `source_exceeded`。额度检查与插入在同一写事务内。
-- 例（用例 9）：来源凭证借预付 1,500.00。计划 A 1,000.00 通过；计划 B 500.00 通过（可用 500.00）；计划 C 0.01 返回 `source_exceeded`（可用 0.00）。
+- **净增额**：来源凭证在 `balanceAccount` 上、行角色不是 `historical` 的全部行，按“增加方向”求净额。prepaid 为借方合计 − 贷方合计，deferred 为贷方合计 − 借方合计。只算增加方向的行会把额度算大，所以一律用净额。净增额 ≤ 0（含该科目无行）返回 `source_account`。
+  - 排除 `historical` 行（镜像行 `role: "historical"`，[journal-plan-corrections.ts:74](../../packages/core/src/domain/journal-plan-corrections.ts)）：冲销凭证全是镜像行，净增额为 0，不能当来源；重分类凭证只计新分配行，被它冲回的原行不重复计入。
+- **继承扣减**：来源凭证若是某次更正的产物（其 id 在 `journal_corrections.output_id`），沿 `output_id → original_id` 向上找出全部祖先凭证。以这些祖先为来源、同一 `balanceAccount` 的计划，其**已过账未冲销**金额之和记为继承扣减。原凭证不是更正产物时，继承扣减为 0。
+- **来源额度** = 净增额 − 继承扣减。同一 (来源凭证, `balanceAccount`) 上全部计划的 `totalMinor` 之和不得超过来源额度，否则 `source_exceeded`。额度在确认时于插入的同一写事务内重算；预览后额度变化同样返回 `source_exceeded`。
+- 来源错误码只有四个：`source_missing`、`source_reversed`、`source_account`、`source_exceeded`。
+
+**来源用例**（`fg32a-verify.py` 重放）：
+
+| 用例 | 来源凭证（`balanceAccount` 上的行） | 结果 |
+| --- | --- | --- |
+| 9 | 借预付 1,500.00 / 贷现金 1,500.00 | 额度 1,500.00：计划 A 1,000.00 通过；B 500.00 通过（可用 500.00）；C 0.01 → `source_exceeded`（可用 0.00） |
+| 9b | prepaid：借预付 1,000.00、贷预付 900.00、贷现金 100.00 | 净增额 100.00：1,000.00 → `source_exceeded`；100.00 通过；再建 0.01 → `source_exceeded` |
+| 9c | deferred：贷递延收益 1,000.00、借递延收益 900.00、借现金 100.00 | 与 9b 对称，净增额 100.00，结果相同 |
+| 9d | prepaid：借预付 500.00、贷预付 500.00 | 净增额 0 → `source_account` |
+| 9e | prepaid：凭证只借递延收益 500.00 / 贷现金 500.00，预付科目上无行 | 净增额 0 → `source_account` |
+| 9f | prepaid：用例 9 来源凭证的冲销凭证（贷预付 1,500.00，全部 `historical` 行） | 净增额 0 → `source_account` |
+
+### §4a 来源在建计划后失效
+
+来源凭证仍可经原通道冲销或更正。本任务**不改**原通道，也不在那里拦截（“不碰更正链”的边界不变）。失效的处理全部放在 DEFER 一侧：
+
+- **判定**：来源 id 出现在 `journal_corrections.original_id` 时，该计划为“来源已失效”。明细与列表读取时判定，不写库、不加列。判定是永久的：重分类凭证之后再被冲销、原凭证重新可更正（[journal-plan-corrections.ts:47–55](../../packages/core/src/domain/journal-plan-corrections.ts)），计划仍为失效，按下文“恢复”另建。
+- **过账前重查**：§6 的预览与确认都重查来源。确认时的重查与插入在同一写事务内。来源已失效返回 409 `source_reversed`，不写任何行；此检查先于指纹比对，所以预览之后、确认之前来源被撤销，也返回 `source_reversed`，不返回 `stale`。
+- **跨通道次序**：SQLite 写事务串行，以先提交者为准。原通道的冲销 / 更正先提交，之后的过账返回 `source_reversed`。过账先提交，该期过账保留，计划随后变为“来源已失效”。不存在“无来源金额转入损益”的窗口：每次转入都在来源有效的事务里发生。
+- **部分摊销后失效**：已过账期间保留，不自动冲回（同 OQ-03 不替用户改账）。明细显示“来源已失效”、已过账合计与剩余；“过账”禁用，“冲销”仍按 §7 可用（最近一期优先、原期间须开放），用户可逐期冲回。
+- **恢复**：失效计划不能再过账。若更正产生了新凭证，用户以新凭证为来源另建计划；按 §4 继承扣减，旧计划已过账未冲销的金额不能再摊一次。旧期间已关账、无法冲回时，同样由扣减兜住。
+- 用例 10（prepaid，monthly）：
+  1. 凭证 O 借预付 1,200.00 / 贷现金 1,200.00。计划 A 以 O 为来源，1,200.00，2026-01 … 2026-03，每期 400.00；过账 1 月。
+  2. 经原通道以 `replace` 把 O 更正为 C（借预付 1,500.00 / 贷现金 1,500.00）。
+  3. 对 A 的 2 月过账，预览与确认都返回 `source_reversed`，不新增凭证。
+  4. 以 C 为来源：额度 1,500.00 − 400.00 = 1,100.00。新建 1,100.01 → `source_exceeded`；1,100.00 通过。
+  5. 若先冲回 A 的 1 月，再以 C 为来源，额度为 1,500.00。
+- 用例 10b：A 的 2 月已预览，此时 O 被冲销（`reverse`），再确认返回 `source_reversed`，凭证数不变。
+- 用例 10c：接用例 10 第 1 步，改为把 O 重分类为 R（原行镜像为 `historical`，新分配行借预付 1,200.00 / 贷现金 1,200.00）。A 失效；以 R 为来源，净增额 1,200.00，额度 1,200.00 − 400.00 = 800.00。
 
 ### §5 分摊算法（唯一规则）
 
@@ -100,6 +131,7 @@
 - 新 adapter `DEFER: []`（不许控制科目，不加子账期间模块）。凭证 `module = "DEFER"`。
 - `sourceRef`：第一次为 `DEFER:<scheduleId>:<YYYY-MM>:post`，同一期冲销后再过账为 `:post:N`（N = 该期过账次数 + 1）；冲销为 `:rev` / `:rev:N`，沿用所冲过账的序号（同 D1194 形态）。最长 6 + 36 + 1 + 7 + 9 = 59 字符 ≤ 100。
 - 拒绝：
+  - 来源已失效：409 `source_reversed`（§4a，先于其余检查）。
   - 该期已有未冲销过账：同 `commandKey` 重试返回原结果（200）；不同 `commandKey` 返回 409 `already_posted`（FR-132“重复运行拒绝”）。
   - 更早的期间有未过账（金额 > 0）的：`out_of_order`，返回最早未过账期间。
   - 该期期间不是 `open`：`period_closed`；不改日期、不顺延（OQ-03“禁止自动改会计日期”），用户须先按既有期间流程重新打开。
@@ -136,19 +168,19 @@
 
 | 方法与路径 | 说明 |
 | --- | --- |
-| `POST /deferral-schedules/preview`、`POST /deferral-schedules` | 预览返回各期金额、来源额度与指纹；确认带 `commandKey` 与指纹 |
+| `POST /deferral-schedules/preview`、`POST /deferral-schedules` | 预览返回各期金额、净增额、继承扣减、来源额度与指纹；确认带 `commandKey` 与指纹 |
 | `GET /deferral-schedules?cursor=` | 每页 50，`(created_at DESC, id DESC)` 复合游标 |
 | `GET /deferral-schedules/:id` | 头、各期（金额、状态、凭证 id）、已过账合计、剩余 |
 | `POST /deferral-schedules/:id/periods/:period/post` | §6，`approve` 区分预览与确认 |
 | `POST /deferral-schedules/:id/periods/:period/reverse` | §7，同上 |
 
-期间状态：未到期（期间尚未建立）、待过账、已过账、已冲销后待过账、无需过账、期间未开放。
+期间状态：未到期（期间尚未建立）、待过账、已过账、已冲销后待过账、无需过账、期间未开放。计划另带 `sourceStatus`：`valid` / `reversed`（§4a）。预览返回净增额、继承扣减与来源额度三项。
 
 ### §10 ✦ `deferralSchedule`
 
 - 非计算范围：请求 `{ kind: "deferralSchedule", scheduleId }`，严格 schema，服务端读库构造上下文。`scheduleId` 不存在返回 `invalid`，不调用模型。
 - 上下文顶层键集**精确**为：`scope`、`teaching`、`language`、`schedule`。`schedule` 键集精确为：`kind`、`method`、`startDate`、`endDate`、`periodCount`、`postedCount`、`reversedCount`、`zeroCount`、`nextPeriod`（YYYY-MM 或 null）、`totalMinor`、`postedMinor`、`remainingMinor`、`firstAmountMinor`、`lastAmountMinor`。
-- **不发送**：计划名称、科目代码与名称、`reportGroup`、来源凭证 id、计划 id、凭证 id、公司。
+- **不发送**：计划名称、科目代码与名称、`reportGroup`、来源凭证 id、计划 id、凭证 id、公司；`sourceStatus` 也不发送（页面显示，演示回答不涉及来源）。
 - 演示回答三态（未开始 / 进行中 / 已摊完）× 中英 × 教学开关；教学开时说明所选方法与另一方法的差别（只说定性，不编造另一方法的金额）。
 - D990 守护（规则 33、35、36，非计算范围）：每态最宽合法上下文 + ≥ 500 个带 seed 的合法记录（逐条过与保存相同的 §2 校验）+ 结构上界。按槽：5 个金额槽各 ≤ 21 字符（`90,071,992,547,409.91`），4 个计数槽各 ≤ 3 字符，3 个日期 / 期间槽 10 + 10 + 7 字符，满槽 105 + 12 + 27 = 144 字符，故每种组合固定文字 ≤ 1,056 字符；四种组合都 ≤ 1200。PR 分列结构上界与合法实测。
 - `journalEntry` ✦ 对 DEFER 凭证沿用，`entry.module = "DEFER"`，不加字段。
@@ -156,7 +188,7 @@
 ### §11 页面
 
 - `/deferral-schedules`，导航“总账与结账”组，放在 `/costing-postings` 之后（组末）；标签 `shell.deferralSchedules`：“摊销计划” / “Deferral schedules”。
-- 主路径：列表 →“新建”表单（类型、方法单选且无预选、名称、金额、起止日、两个科目、来源凭证）→“预览”显示逐期表与来源额度 →“确认” → 明细。
+- 主路径：列表 →“新建”表单（类型、方法单选且无预选、名称、金额、起止日、两个科目、来源凭证）→“预览”显示逐期表与来源额度 →“确认” → 明细。来源已失效的计划在明细头部显示“来源已失效”（文字 + 图标），“过账”禁用，“冲销”可用（§4a）。
 - 明细：头部（类型、方法、总额、已过账、剩余）；逐期表列为 期间、天数（daily）、金额、状态（文字 + 图标）、操作（“过账” / “冲销”）；“过账”打开页面内预览层，显示两行凭证后“确认”。
 - 教学模式开：逐期表上方并排显示“按月均摊 / 按日摊”两列金额（只读对照，算法同 §5），表下说明最大余数尾差；关：不显示。
 - 跳转全部用路由器 `Link` / `navigate`（D677）。全键盘可用；红绿主题下状态以文字与图标区分。
@@ -196,7 +228,7 @@
 | AC | 内容 | 证据 |
 | --- | --- | --- |
 | AC1 | §5 用例 1–7 的金额全部成立；≥ 500 个带 seed 的随机输入：合计 = T、每期与配额差 < 1 分、余数同值给较早期 | 新增 `core/test/deferral-schedule.test.ts` |
-| AC2 | §2 每个错误码、§3 六个科目错误码、§4 四个来源错误码（用例 9）各一条 | 核心单测与新增 `infra/test/http/deferral-schedules.test.ts` |
+| AC2 | §2 每个错误码、§3 六个科目错误码、§4 四个来源错误码各一条；来源用例 9、9b–9f 全部成立（9b / 9c 证明额度按净额，9f 证明冲销凭证不能当来源） | 核心单测与新增 `infra/test/http/deferral-schedules.test.ts` |
 | AC3 | adapter `DEFER: []` 已登记；凭证 `module = "DEFER"`；`sourceRef` 四种形式 | `grep -n "DEFER" core/src/application/posting-adapters.ts`；HTTP 断言 |
 | AC4 | 迁移 038 (a)–(e)；文件头含回滚说明 | 新增 `infra/test/deferral-schedule-migration.test.ts`；`grep -n "restore" .../038-deferral-schedules.sql` |
 | AC5 | §6：`already_posted`、`out_of_order`、`period_closed`、`nothing_to_post`、`stale`、`command_reused` 各一条；同键重试返回原结果且不新增凭证（含丢响应后期间关闭）；两家公司相同请求不冲突；同日 51 张计划游标翻页不漏不重 | HTTP 测试 |
@@ -209,6 +241,7 @@
 | AC12 | `/costing-postings`、`/deferred-tax` 与既有走查不变 | `git diff --stat origin/main -- packages/web/src/CostingPostings.tsx packages/web/src/DeferredTax*` 为空 |
 | AC13 | 新测试文件都有分片权重 | `node scripts/ci.ts weights-check` |
 | AC14 | bundle 按下文预算 | `bundle-measure` 完整输出 |
+| AC15 | §4a 实账场景：来源经原通道的冲销与更正 HTTP 接口撤销（不直接写表）。用例 10 各步成立：失效后过账的预览与确认都返回 `source_reversed` 且凭证数不变；明细 `sourceStatus = reversed`，已过账 400.00、剩余 800.00；最近一期仍可冲销；以更正凭证为来源时额度 1,100.00，先冲回后为 1,500.00；用例 10c 重分类凭证额度 800.00。用例 10b：预览后来源被冲销，确认返回 `source_reversed` 而非 `stale`。原通道代码与测试无改动 | 新增 `infra/test/scenarios/fg32a-deferral-source-invalidation.test.ts`；`git diff --stat origin/main` 不含原通道文件 |
 
 规则 29（改变控件可用状态的操作）：选类型、选方法、预览成功 / 失败、确认、过账、冲销；PR 按“操作 → 测试 `path:line`”对应。规则 30（有成立条件的句子）：“已摊完”“下一期 YYYY-MM”“该期间未开放”从 `scheduleStatus` 一个判定函数取结果，各有一条反例；规则 33 调用点 PR 附 `git grep -n`。
 
@@ -243,7 +276,7 @@
 
 - PR 正文：迁移测试、`schema_migrations` 前后最高版本（37 → 38）、037 快照还原演练（临时目录 `backup` / `restore`）、vitest 汇总与各新文件耗时、`bundle-measure` 完整输出、`weights-check` 输出、断言 → `file:line` 表、规则 29 / 30 / 33 对照。
 - 用例数字：PR 正文贴 `fg32a-verify.py` 原样输出（脚本附在本任务书 PR 正文）。
-- 独立 QA 在合并前于候选 head 上验收：AC4–AC7、AC10。
+- 独立 QA 在合并前于候选 head 上验收：AC4–AC7、AC10、AC15。
 - 迁移线不与 Demo 窗口并行（D480）。
 
 ## 冲突域
@@ -257,4 +290,4 @@
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1197 | FG32-A 设计：<br>① FG-32 先做预付费用与递延收益摊销计划（FG32-A），应计与自动冲回留 FG32-B；选 FG-32 而非 FG27-B；只用 OQ-08 中“月均摊与日摊可选”一句，方法必填、无默认，不碰固定资产 / 折旧 / 租赁；<br>② 计划带来源凭证：须已过账、未被更正、在余额科目上有增加方向的行，同一 (来源, 科目) 上计划总额 ≤ 来源额度（`source_exceeded`）；计划不可改不可删；<br>③ 分摊唯一规则：自然月为期，权重为 1（monthly）或 ACT 天数（daily），精确配额取整后最大余数补分、同余数给较早期，合计恒等于总额；须用精确整数运算；0 金额期“无需过账”；凭证日期为月末；最多 120 期；<br>④ 逐期预览 + 指纹 + 确认，新 adapter `DEFER: []`，`sourceRef` 为 `DEFER:<id>:<YYYY-MM>:post` / `:post:N` / `:rev` / `:rev:N`；按顺序过账（`out_of_order`），关闭期间拒绝且不顺延（OQ-03）；只冲销最近一期（`reverse_order`），冲销后可再过账；幂等与 id 派生照 D1049 ⑥；<br>⑤ 迁移 038 新增四张不可变表（计划、逐期快照、过账、冲销），过账序号由触发器把关；本项唯一迁移，派发时不得有其他在途迁移；<br>⑥ 新页面 `/deferral-schedules`（总账与结账组末），教学模式并排显示月 / 日两种方法；新 ✦ 非计算范围 `deferralSchedule`，精确键集与不发送清单见 §10；`journalEntry` 沿用；<br>⑦ 首屏 ≤ +130 B，新路由 ≤ 20,480 B，面板 ≤ +450 B，其余 ±0 | 设计（PO 提议，TL 授权决定号） | 本文；FR-132；OQ-03；OQ-08；D1049；D1177；D1194 |
+| D1197 | FG32-A 设计：<br>① FG-32 先做预付费用与递延收益摊销计划（FG32-A），应计与自动冲回留 FG32-B；选 FG-32 而非 FG27-B；只用 OQ-08 中“月均摊与日摊可选”一句，方法必填、无默认，不碰固定资产 / 折旧 / 租赁；<br>② 计划带来源凭证：须已过账、未被更正；来源额度 = 余额科目在该凭证上按增加方向的净增额 − 祖先来源上计划的已过账未冲销额（继承扣减），净增额 ≤ 0 为 `source_account`，同一 (来源, 科目) 上计划总额 ≤ 来源额度（`source_exceeded`）；建计划后来源经原通道撤销时不拦截原通道，过账的预览与确认都在写事务内重查并返回 `source_reversed`，已过账期保留、可按 §7 冲回；计划不可改不可删；<br>③ 分摊唯一规则：自然月为期，权重为 1（monthly）或 ACT 天数（daily），精确配额取整后最大余数补分、同余数给较早期，合计恒等于总额；须用精确整数运算；0 金额期“无需过账”；凭证日期为月末；最多 120 期；<br>④ 逐期预览 + 指纹 + 确认，新 adapter `DEFER: []`，`sourceRef` 为 `DEFER:<id>:<YYYY-MM>:post` / `:post:N` / `:rev` / `:rev:N`；按顺序过账（`out_of_order`），关闭期间拒绝且不顺延（OQ-03）；只冲销最近一期（`reverse_order`），冲销后可再过账；幂等与 id 派生照 D1049 ⑥；<br>⑤ 迁移 038 新增四张不可变表（计划、逐期快照、过账、冲销），过账序号由触发器把关；本项唯一迁移，派发时不得有其他在途迁移；<br>⑥ 新页面 `/deferral-schedules`（总账与结账组末），教学模式并排显示月 / 日两种方法；新 ✦ 非计算范围 `deferralSchedule`，精确键集与不发送清单见 §10；`journalEntry` 沿用；<br>⑦ 首屏 ≤ +130 B，新路由 ≤ 20,480 B，面板 ≤ +450 B，其余 ±0 | 设计（PO 提议，TL 授权决定号） | 本文；FR-132；OQ-03；OQ-08；D1049；D1177；D1194 |

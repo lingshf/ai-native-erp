@@ -1226,4 +1226,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1194 | 表 | FG26-C 任务书修正（§6 BANK 凭证 `sourceRef`）：`receipts_source` 为 UNI… | [design/tasks/FG26-bank-statement-reconciliation.md:355](tasks/FG26-bank-statement-reconciliation.md) |
 | D1195 | 表 | FAMA-56 设计：新增 MA-23 加权平均资本成本计算器 `/management/cost-of-capital`… | [design/tasks/FAMA-56-cost-of-capital.md:220](tasks/FAMA-56-cost-of-capital.md) |
 | D1196 | 表 | FG26-C 首屏 +3 B：C 的首屏预算为 ±0 | [design/tasks/FG26-bank-statement-reconciliation.md:356](tasks/FG26-bank-statement-reconciliation.md) |
-| D1197 | 表 | FG32-A 设计：<br>① FG-32 先做预付费用与递延收益摊销计划（FG32-A），应计与自动冲回留 FG32-… | [design/tasks/FG32-A-deferral-schedules.md:260](tasks/FG32-A-deferral-schedules.md) |
+| D1197 | 表 | FG32-A 设计：<br>① FG-32 先做预付费用与递延收益摊销计划（FG32-A），应计与自动冲回留 FG32-… | [design/tasks/FG32-A-deferral-schedules.md:293](tasks/FG32-A-deferral-schedules.md) |
