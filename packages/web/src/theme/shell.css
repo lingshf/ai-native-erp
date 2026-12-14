@@ -277,6 +277,12 @@
   text-align: start;
   cursor: pointer;
 }
+.nav-group > button::before {
+  content: "▾" / "";
+}
+.nav-group > button[aria-expanded="false"]::before {
+  content: "▸" / "";
+}
 .nav-group > button:hover {
   background: var(--color-surface-alt);
 }

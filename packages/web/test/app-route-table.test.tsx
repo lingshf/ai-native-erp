@@ -149,8 +149,7 @@ describe("route table (APP-ROUTES-01)", () => {
 describe("sidebar data (APP-ROUTES-01)", () => {
   const nameOf = (group: Element | null | undefined) => {
     const id = group?.getAttribute("aria-labelledby");
-    // A group's toggle starts with a decorative ▾ (NAV-01b).
-    return id ? document.getElementById(id)?.textContent?.replace(/^▾/u, "") : null;
+    return id ? document.getElementById(id)?.textContent : null;
   };
   /** The group and subheading names a link sits under, outermost first. */
   const headingsOf = (link: HTMLElement) => {

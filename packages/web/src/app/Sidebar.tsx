@@ -16,24 +16,20 @@ type SidebarProps = {
 
 export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps) {
   const t = shellText(language);
-  // Expanded groups: the user's choice, which is remembered, plus the groups of pages opened while
-  // collapsed, which are not (D1199 §3).
+  // Expanded groups: the user's choice, which is remembered, plus the open page's group, which is
+  // not (D1199 §3); collapsing that group hides it until the page changes.
   const [stored, setStored] = useState(readNav);
-  const [opened, setOpened] = useState<string[]>([]);
-  const [seen, setSeen] = useState<string>();
-  const shown = (id: string) => stored.expanded.includes(id) || opened.includes(id);
-  if (seen !== pathname) {
-    // Adjusted while rendering, so the current link exists before the effect below scrolls to it.
-    setSeen(pathname);
-    const owner = ownerGroup(pathname);
-    if (owner && !shown(owner)) setOpened([...opened, owner]);
-  }
+  const [closedAt, setClosedAt] = useState<string>();
+  const owner = ownerGroup(pathname);
+  const shown = (id: string) =>
+    stored.expanded.includes(id) || (id === owner && closedAt !== pathname);
   const toggle = (id: string) => {
-    const expanded = shown(id)
-      ? stored.expanded.filter((other) => other !== id)
-      : [...stored.expanded, id];
-    const next = { ...stored, expanded };
-    setOpened(opened.filter((other) => other !== id));
+    const open = shown(id);
+    const next = {
+      ...stored,
+      expanded: open ? stored.expanded.filter((other) => other !== id) : [...stored.expanded, id],
+    };
+    if (open) setClosedAt(pathname);
     setStored(next);
     writeNav(next);
   };
@@ -82,6 +78,7 @@ export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps
       );
     const id = groupId(entry);
     const open = shown(id);
+    const count = navLinks(links).length;
     return (
       // biome-ignore lint/a11y/useSemanticElements: as above.
       <div key={heading} className="nav-group" role="group" aria-labelledby={heading}>
@@ -90,17 +87,11 @@ export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps
           id={heading}
           aria-expanded={open}
           aria-controls={`${heading}.links`}
+          aria-label={open ? undefined : `${t(heading)}, ${count} ${t("shell.nav.items")}`}
           onClick={() => toggle(id)}
         >
-          <span aria-hidden="true">{open ? "▾" : "▸"}</span>
           {t(heading)}
-          {!open && (
-            <span className="nav-count">
-              <span className="visually-hidden">, </span>
-              {navLinks(links).length}
-              <span className="visually-hidden"> {t("shell.nav.items")}</span>
-            </span>
-          )}
+          {!open && <span className="nav-count">{count}</span>}
         </button>
         <div id={`${heading}.links`}>{open && items(links)}</div>
       </div>
