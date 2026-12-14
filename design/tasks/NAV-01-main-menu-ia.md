@@ -25,13 +25,13 @@
 | --- | --- | --- |
 | 1 | 菜单数据：`NavGroup { heading: {id,label} \| null; links: NavItem[] }`；`NavItem { to, label, end?, reportSearch? }`；一行一个链接，按显示顺序 | `packages/web/src/app/navigation.ts:3–16` |
 | 2 | 7 组：无标题组（运行状态 `/`、迁移核对）`:18`；基础配置 5 `:25`；凭证与业务事件 2 `:35`；贸易往来 10 `:42`；总账与结账 28 `:57`；只读报表 1 `:90`；管理会计 23 `:94` | `navigation.ts` |
-| 3 | 侧栏渲染：`<nav aria-label="工作区导航">`；有标题的组是 `role="group" aria-labelledby` 加 `<span id>` 标题；链接是保留 `?company=` 的 `NavLink`；报表链接带快照报表查询串 | `Sidebar.tsx:28–53` |
+| 3 | 侧栏渲染：`<nav aria-label="工作区导航">`；有标题的组是 `role="group" aria-labelledby` 加 `<span id>` 标题；链接是保留 `?company=` 的 `NavLink`；报表链接带快照报表查询串 | `Sidebar.tsx:40–53` |
 | 4 | 窄屏把当前链接滚入视野 | `Sidebar.tsx:17–26` |
 | 5 | 宽屏侧栏 sticky、纵向滚动；组标题 xs、灰、半粗；当前页底色加 3 px 主色竖条 | `shell.css:242–294`；宽 248 px 见 `docs/user/ui-guide.md:13` |
 | 6 | 窄屏（≤ 760 px）：横向滚动条、组标题隐藏、链接最小高 44 px | `shell.css:322–365` |
 | 7 | 页面路由：70 条，含通配子路由 `/reports/*`、`/costing-postings/*`、`/bank-statements/*`；`/ledger` 与 `/ledger-reports` 共用一页 | `packages/web/src/app/routes.ts:10–79` |
 | 8 | `/reports` 重定向到 `/reports/trial`；`/`（运行状态，含 ✦ 洞察卡）与 `*`（路由不存在提示）在 WorkspaceBody | `packages/web/src/Reports.tsx:119–121`；`packages/web/src/app/WorkspaceBody.tsx:59–76`；`packages/web/src/app/Overview.tsx:75–83` |
-| 9 | `main#workspace-main` 可编程聚焦（跳到主内容的目标） | `WorkspaceBody.tsx:46`；`packages/web/src/app/AppBar.tsx:29` |
+| 9 | `main#workspace-main` 可编程聚焦（跳到主内容的目标） | `WorkspaceBody.tsx:46`；跳转链接的聚焦逻辑 `packages/web/src/app/AppBar.tsx:23–27` |
 | 10 | ✦ 入口：顶栏常驻“✦ 问 AI”，Ctrl+K / ⌘K 打开懒加载命令栏 | `ask-ai-button.tsx:4–49` |
 | 11 | 偏好存在 `localStorage` 键 `erp.workspace.preferences.v1`，解码严格、失败给可见提示 | `packages/web/src/ui/preferences.ts:14–55` |
 | 12 | 组标题文字：`shell.nav.posting`、`shell.nav.trade`、`shell.nav.ledger`、`shell.nav.management` | `packages/web/src/ui/labels.ts:36–39,155–158` |
@@ -44,6 +44,7 @@
 | `packages/web/test/App.test.tsx:367`（UI-14） | 中英两种语言下的组名与全部链接顺序 | a |
 | `packages/web/test/app-route-table.test.tsx:136–190`；基线 `app-route-table-baseline.ts:422` | 每个链接的组、标签、href、保留公司、报表查询串、`aria-current` | a |
 | `packages/web/test/trade-master.test.tsx:183,188,292,370` | 点击侧栏“科目表”（新布局在默认折叠的“设置与迁移”） | b |
+| `packages/web/test/company-switcher.test.tsx:83–87` | 在 `/companies` 直接取侧栏“本量利分析”链接并断言保留 `?company=B`（新布局在默认折叠的“管理会计”；b 自动展开的是“设置与迁移”） | b：先展开“管理会计”，再保留原断言 |
 | `packages/infra/test/support/trade-gui/scenario/context.ts:162–181`；调用 `part-one.ts:51` `navigate("trade")` | 键盘激活 `nav a[href]`；“贸易主数据”新布局在折叠组 | b |
 | `packages/infra/test/http/bank-statements-gui.slow.test.ts:108`（含 390 px，`:47`） | 在 `navigation` 里点“银行对账单”（新布局在默认展开的“日常记账”） | b 须保持通过 |
 | `costing-posting-gui.slow.test.ts:91`、`costing-posting-process-gui.slow.test.ts:102`、`support/costing-posting-gui.ts:26` | 点“成本结转过账”（新布局在默认展开的“期末处理”） | b 须保持通过 |
@@ -170,7 +171,10 @@
   - 当前页所属组由 `navOwner(pathname)` 判定，见 §9。
   - `aria-current` 的规则不变（`NavLink`）。
 - **记忆**：每次用户切换折叠都写入 `localStorage` 键 `erp.workspace.nav.v1`。值为 `{"v":1,"expanded":[组 id…],"favorites":[路由…],"recent":[路由…]}`，后两项见 §6。
-  - 解码严格：未知的组 id 或路由丢弃；解析失败或形状不符时整体回到默认。
+  - 解码分两层，规则唯一：
+    - **整体回到默认**：JSON 解析失败；值不是对象；`v` 不等于 1；`expanded` / `favorites` / `recent` 任一缺失或不是字符串数组。
+    - **逐项丢弃、保留其余**：形状正确时，数组中未知的组 id、不在菜单中的路由和重复项逐个丢弃，其余有效项按原顺序保留；`favorites` 只保留前 20 项，`recent` 只保留前 5 项。
+    - 解码结果不回写；下次用户切换时才写入规范化后的值。
   - 读写失败都静默回到默认，不显示提示。这些只是导航便利，与偏好不同（现状 #11）。
 - **默认**（没有存储，或存储无效）：组 1–4 展开，组 5–7 折叠。
 - 无标题组（运行状态）不可折叠。
@@ -219,7 +223,8 @@
 - **收藏**：顶栏在“✦ 问 AI”左侧加一个切换按钮。
   - 可访问名固定为“收藏此页”/“Add page to favourites”，状态用 `aria-pressed` 表达；外观 ☆ / ★ 加文字，窄屏只显示图标。
   - 只在当前页有 `navOwner` 时显示；`/` 也可以收藏。
-  - 最多 20 项，按加入顺序排列；满 20 项后按钮禁用，`title` 说明上限。
+  - 最多 20 项，按加入顺序排列。
+  - 满 20 项时：当前页**已收藏**，按钮照常可用，用于取消收藏；当前页**未收藏**，按钮禁用（`disabled`），`title` 说明上限。取消任一项后，又可以添加新项。
   - 侧栏在搜索框下方显示“收藏 / Favourites”组：有收藏时才显示，默认展开，可折叠，状态记入 §3 的存储。
 - **最近使用**：每次路由变化，把 `navOwner` 对应的菜单路由放到最前，去重，最多保留 5 个，不记录 `/`。
   - 侧栏“最近使用 / Recent”组在收藏组之后，有记录才显示，默认折叠，可折叠。
@@ -236,7 +241,7 @@
 
 - 全键盘可用：Tab 依次经过搜索框、收藏 / 最近组、组按钮和展开组内的链接。“/”快捷键见 §5。
 - 读屏：`nav` 名称仍为“工作区导航”。组按钮朗读组名、展开状态和项数；搜索结果数通过 `role="status"` 朗读。
-- 中英：所有新文字都有中英两版，放在侧栏所在的入口词典（D1066：侧栏键留在入口 chunk）。旧组名键 `shell.nav.posting`、`shell.nav.trade`、`shell.nav.ledger` 若不再被引用就删除；`shell.nav.management` 继续用于组 6；`reports.group` 仍是报表页标题（`packages/web/src/reports/report-period-header.tsx:26`、`snapshot-unconfigured.tsx:8`），保留；`master.group` 在基线上只被侧栏引用（`navigation.ts:25`），不再使用后删除。PR 附 `git grep -n` 证明。
+- 中英：所有新文字都有中英两版。组名、小标题、搜索框与收藏 / 最近相关文字放在侧栏所在的入口词典（D1066：侧栏键留在入口 chunk）；搜索结果与无结果文案随 `nav-search` 懒加载 chunk 自带中英两版，不进入口词典（首屏预算见“预期 bundle 增长”）。旧组名键 `shell.nav.posting`、`shell.nav.trade`、`shell.nav.ledger` 若不再被引用就删除；`shell.nav.management` 继续用于组 6；`reports.group` 仍是报表页标题（`packages/web/src/reports/report-period-header.tsx:26`、`snapshot-unconfigured.tsx:8`），保留；`master.group` 在基线上只被侧栏引用（`navigation.ts:25`），不再使用后删除。PR 附 `git grep -n` 证明。
 - 红绿主题：只用现有色彩 token（`--color-surface-alt`、`--color-text-muted`、`--color-primary-soft` 等），不新增颜色。展开和折叠用 ▾ / ▸ 加 `aria-expanded` 区分，不靠颜色。
 - 英文组名在 248 px 侧栏内不截断，长名允许折行。
 
@@ -311,7 +316,8 @@ flowchart LR
 | AC | 内容 | 证据 |
 | --- | --- | --- |
 | a1 | 中英两种语言下，组、二级小标题、链接的顺序与 §1、§2 完全一致；共 71 个链接（FG32-A 已合并时为 72，摊销计划位于成本结转过账与期末结账之间） | `App.test.tsx` UI-14 更新；`app-route-table-baseline.ts` 侧栏数组更新 |
-| a2 | **可达性测试**（新，放进现有的 `app-route-table.test.tsx`）：§9 第一条，以及每个菜单链接 `href` 渲染的页面不是路由不存在提示；断言不得从 `src/app/*` 读取期望值，而是写在基线里（同该文件 `:2` 的约定） | 测试 `path:line`；反例：故意删一个菜单项时测试失败（PR 附本地失败输出） |
+| a2 | **路由覆盖守护**（新，放进现有的 `app-route-table.test.tsx`）。**被测输入**是实际注册的路由：用该文件 `:94–105` 已有的办法，从 `WorkspaceBody` 的 `<Routes>` 取出声明的全部 `path`；以及实际渲染的侧栏里全部链接的 `href`（去掉查询串）。**期望值**写在基线里，不从 `src/app/*` 读取（同该文件 `:2` 的约定）：一张固定的菜单 href 清单，加一张“不在菜单”父项表（§2 表，每行为 路由 → 父菜单 href）。断言：① 每个声明的路由（`/*` 去掉后缀，`*` 除外）要么在实际侧栏 href 中，要么在父项表中，且其父菜单 href 在实际侧栏中；② 实际侧栏 href 与基线菜单清单完全相等；③ 每个侧栏 href 打开后不显示路由不存在提示 | 测试 `path:line`；**两个反例**都附本地失败输出：(i) 删掉一个菜单项 → 失败；(ii) 在 `WorkspaceBody` 新登记一条路由并更新 `:94` 的路由基线，但不加菜单项、也不进父项表 → 失败 |
+| a2b | **子路由父链接证据**：§2 父项表每一行都有一条测试证明父页面上确有通向该子路由的链接或跳转，不能只靠文档：试算平衡表行 → `/reports/ledger/<code>`；成本结转过账列表 → `/costing-postings/new` 与 `/costing-postings/<runId>`；银行对账单列表 → `/bank-statements/import` 与 `/bank-statements/<id>`。已有测试能证明的，PR 列出其 `path:line`；没有的，在该页现有测试文件里补断言 | PR 正文逐行列出证据 `path:line` |
 | a3 | 每个链接的 href、保留公司、报表查询串、`aria-current` 都与基线一致（只是换了组） | `app-route-table.test.tsx:148–190` 全部通过 |
 | a4 | 组与二级小标题的读屏名称正确（`role="group"` 的名称为组名、小标题名） | 组件测试 |
 | a5 | 现有慢测、教材走查不改即通过 | Full 绿 |
@@ -323,7 +329,7 @@ flowchart LR
 | AC | 内容 | 证据 |
 | --- | --- | --- |
 | b1 | 无存储时，组 1–4 展开，组 5–7 折叠；折叠组的链接不在 DOM 中；按钮的 `aria-expanded` 与 `aria-controls` 正确 | 组件测试 |
-| b2 | 切换后写入 `erp.workspace.nav.v1`，刷新后保持；以下情况都回到默认且不报错：存储损坏、未知组 id、`getItem` 抛错、`setItem` 抛错 | 组件测试 4 个反例 |
+| b2 | 切换后写入 `erp.workspace.nav.v1`，刷新后保持。以下情况整体回到默认且不报错：JSON 损坏、`v` 为 2、`expanded` 不是数组、`getItem` 抛错；`setItem` 抛错时界面照常切换、不报错。混合输入 `{"v":1,"expanded":["<有效组 id>","nope","<有效组 id>"],"favorites":["/accounts","/nope"],"recent":["/vouchers","/nope"]}` 解码为只含该有效组 id 一次、`["/accounts"]`、`["/vouchers"]`（§3 两层规则） | 组件测试：5 个整体默认反例 + 1 个混合输入 |
 | b3 | 直接打开折叠组内的页面（如 `/management/cvp`、`/accounts`）时，该组展开且当前链接有 `aria-current`；存储不因此改变 | 组件测试 |
 | b4 | `/bank-statements/import`、`/costing-postings/new`、`/reports/ledger/1100` 归属正确（§9 `navOwner`） | 单元测试 |
 | b5 | 只用键盘（Tab / Enter / Space）可以展开组并打开组内链接；Trade GUI 的 `navigate("trade")` 改为先用键盘展开“设置与迁移”，仍不用鼠标 | `context.ts` 修改与慢测通过 |
@@ -349,7 +355,8 @@ flowchart LR
 
 | AC | 内容 | 证据 |
 | --- | --- | --- |
-| d1 | 顶栏切换按钮的可访问名固定，`aria-pressed` 随状态变化；无 `navOwner` 时不显示；第 21 项被拒，按钮禁用并有 `title` 说明 | 组件测试 |
+| d1 | 顶栏切换按钮的可访问名固定，`aria-pressed` 随状态变化；无 `navOwner` 时不显示 | 组件测试 |
+| d1b | 满 20 项：在未收藏页按钮禁用、`title` 说明上限，添加第 21 项不可能；在已收藏页按钮可用，按下取消收藏后剩 19 项；随后在原来的未收藏页按钮恢复可用，能添加成第 20 项 | 组件测试（同一测试内依次断言） |
 | d2 | 收藏组只在有收藏时显示，按加入顺序排列，可折叠，状态写入存储；刷新后保持 | 组件测试 |
 | d3 | 最近使用：去重、最多 5 项、不记 `/`、子路由记为它的菜单项（如 `/bank-statements/import` → 银行对账单） | 单元测试 |
 | d4 | 390 px 下收藏按钮只显示图标且有可访问名；顶栏不横向溢出（中英、红绿） | 慢测或截图 |
@@ -367,17 +374,26 @@ flowchart LR
 
 ## 预期 bundle 增长
 
-侧栏、顶栏和组名标签都在入口 chunk（D1066），所以本任务主要增加首屏。基线：FG26-C 实测 152,652 B（[D1196](FG26-bank-statement-reconciliation.md)）；FAMA-56 的 PR 正文报首屏 +100 B；FG32-A 预算 ≤ +130 B。每片开工前，先在实际 base 上跑一次 `bundle-measure`；若该片预算超过当时的剩余空间（绝对上限 154,700 B，[S65.md:17](S65.md)），停下报 TL。
+侧栏、顶栏和组名标签都在入口 chunk（D1066），所以本任务主要增加首屏。
+
+**规划基准**：最新可比的 Linux Bundle [49202038948](https://github.com/lingshf/ai-native-erp/actions/runs/49202038948) 首屏实测 **152,837 B**（`ddaa545..dbc9630` 无产品源码变化）。按预算计入 FG32-A 的 +130 B 后为 152,967 B，距绝对上限 154,700 B（[S65.md:17](S65.md)，TL 确认不放宽）还剩 **1,733 B**。
 
 | 片 | 首屏（gzip） | 懒加载 chunk | 其他路由 |
 | --- | --- | --- | --- |
-| a | ≤ +350 B：约 14 组 / 小标题 × 中英标签，加小标题渲染；减去删除的旧组名 | — | ±0 |
-| b | ≤ +600 B：折叠状态、存储编解码、`navOwner`、芯片 CSS | — | ±0 |
-| c | ≤ +350 B：搜索框、“/”监听、懒加载入口、无结果文案 | 新 `nav-search` chunk ≤ 2,560 B（匹配函数加别名表）；命令栏 chunk ≤ +200 B（预填参数） | ±0 |
-| d | ≤ +450 B：收藏按钮、两个组、最近记录 | — | ±0 |
-| 合计 | ≤ +1,750 B | | |
+| a | ≤ +250 B：约 14 个组名 / 小标题 × 中英标签，加小标题渲染；减去删除的旧组名 | — | ±0 |
+| b | ≤ +400 B：折叠状态、存储编解码、`navOwner`、芯片 CSS | — | ±0 |
+| c | ≤ +200 B：只有搜索框、“/”监听和懒加载入口；匹配函数、别名表、结果列表与无结果文案全部放进懒加载 chunk | 新 `nav-search` chunk ≤ 3,072 B；命令栏 chunk ≤ +200 B（预填参数） | ±0 |
+| d | ≤ +300 B：收藏按钮、两个组、最近记录 | — | ±0 |
+| 合计 | ≤ +1,150 B | | |
 
-- 四片合计后，剩余空间会降到 S65 记录的 1,024 B 触发线以下（D1076 ④）。这一点在派发前提请 TL 决定：在 a 之前或 b 之后安排一次首屏瘦身，或者接受。PO 建议在 c 之前安排。
+- 四片按预算全部用满后剩 **583 B**，高于 300 B 的安全余量。
+- **派发门槛**：每片派发前，在实际 base 上重跑 `bundle-measure`，记实测首屏 F。要求 154,700 − F − 本片及以后各片预算之和 ≥ 300 B。不满足时，先派瘦身片 **NAV-01s**，实测达标后再派本片；不得用“接受”越过 154,700 B。
+- 已合并片未用完的预算不转给后续片，只留作余量；任何一片超出本片预算，都在本片内压缩，不得借用。
+- **NAV-01s（条件片）**：不改行为，只缩首屏，由开发按实测选择手段，例如：
+  - 把搜索框的“/”监听和懒加载入口也并入顶栏现有 Ctrl+K 懒加载入口；
+  - 去掉菜单数据中可以由路由推出的重复文字（例如 `navigation.ts` 中与标签键重复的字段）。
+  - 验收只看实测：首屏下降量达到门槛缺口，其他路由 ±0，全部测试通过。
+- 按预算全部用满后的剩余（583 B）将低于 D1076 ④ 的 1,024 B 触发线。依 D1076 ④，下一个 Sprint 必须安排一次首屏瘦身。本任务**不改变**该规则；若届时实测剩余仍 ≥ 1,024 B，则不触发。
 - 每片只允许列出的 chunk 变化。路由 chunk 可能因入口模块拆分而缩小，届时用 `--chunk <routeKey>=+0` 配合 `--route <routeKey>=+0` 表达（见 `scripts/measure/README.md`）。
 
 ## 性能考虑
@@ -425,4 +441,4 @@ flowchart LR
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1199 | NAV-01 左侧主菜单信息架构：<br>① 按任务分为 无标题（运行状态）/ 日常记账 / 采购与销售 / 期末处理 / 报表与查询 / 财务会计专题 / 管理会计 / 设置与迁移；前 4 组默认展开，后 3 组折叠，专题与管理会计各有 4 个二级小标题；71 项逐项落位见 §2，链接文字、路由、保留公司与报表查询串不变；运行状态留顶，迁移核对移入设置与迁移；教学开关不影响菜单；<br>② 组可折叠，状态存 `erp.workspace.nav.v1`（损坏或读写失败静默回默认）；当前页所属组只在内存中自动展开；窄屏组为 44 px 芯片；<br>③ 侧栏搜索：“/”聚焦，中英标签、组名与懒加载别名表子串匹配，Enter 打开第一项，无结果时给“✦ 问 AI”并预填命令栏；<br>④ 顶栏“收藏此页”（≤ 20 项）与最近使用（5 项，不记 `/`）；<br>⑤ 不变量：每条页面路由要么在菜单中，要么有文档化父项，由可达性测试守护；<br>⑥ 分 a–d 四片，首屏预算 +350 / +600 / +350 / +450 B，`nav-search` chunk ≤ 2,560 B，命令栏 chunk ≤ +200 B；合计会把剩余空间降到 1,024 B 触发线以下，派发前由 TL 决定是否先瘦身；<br>⑦ 与 FG32-A 后合并者放置：摊销计划进“期末处理”，位于成本结转过账与期末结账之间，取代 FG32-A §11 的组名；命令栏页面跳转为候选 NAV-01e | 设计（PO 提议） | 用户需求原话（本文头部）；D721；D982；D1066；D1076；D1196；D1197 |
+| D1199 | NAV-01 左侧主菜单信息架构：<br>① 按任务分为 无标题（运行状态）/ 日常记账 / 采购与销售 / 期末处理 / 报表与查询 / 财务会计专题 / 管理会计 / 设置与迁移；前 4 组默认展开，后 3 组折叠，专题与管理会计各有 4 个二级小标题；71 项逐项落位见 §2，链接文字、路由、保留公司与报表查询串不变；运行状态留顶，迁移核对移入设置与迁移；教学开关不影响菜单；<br>② 组可折叠，状态存 `erp.workspace.nav.v1`（形状无效或读写失败静默回默认，形状有效时逐项丢弃无效 id、保留其余）；当前页所属组只在内存中自动展开；窄屏组为 44 px 芯片；<br>③ 侧栏搜索：“/”聚焦，中英标签、组名与懒加载别名表子串匹配，Enter 打开第一项，无结果时给“✦ 问 AI”并预填命令栏；<br>④ 顶栏“收藏此页”（≤ 20 项，满额时仍可取消）与最近使用（5 项，不记 `/`）；<br>⑤ 不变量：每条页面路由要么在菜单中，要么有文档化父项，由路由覆盖守护测试以实际注册路由为输入守护，漏登记菜单或父项即失败；<br>⑥ 分 a–d 四片，以 Bundle 49202038948 实测首屏 152,837 B 为基准，首屏预算 +250 / +400 / +200 / +300 B（合计 +1,150 B，计入 FG32-A +130 B 后仍余 583 B），`nav-search` chunk ≤ 3,072 B，命令栏 chunk ≤ +200 B；154,700 B 硬上限不放宽（TL 决定）；每片派发前实测，余量不足 300 B 时先做瘦身片 NAV-01s；D1076 ④ 不变；<br>⑦ 与 FG32-A 后合并者放置：摊销计划进“期末处理”，位于成本结转过账与期末结账之间，取代 FG32-A §11 的组名；命令栏页面跳转为候选 NAV-01e | 设计（PO 提议） | 用户需求原话（本文头部）；D721；D982；D1066；D1076；D1196；D1197；Bundle 49202038948 |
