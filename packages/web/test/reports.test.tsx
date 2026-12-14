@@ -497,6 +497,18 @@ describe("TC-AM03-09/12 real Router and Query consumers (mock HTTP)", () => {
     expect(window.location.hash).toContain("source=bad");
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
+  // NAV-01a a2b: "/reports" is not in the menu; it redirects to the trial balance, keeping the query.
+  it("redirects the report index to the trial balance with the whole query", async () => {
+    const query = `source=${source.snapshotSha256}&month=2025-02&stage=postClosing`;
+    reports(`/reports?${query}`);
+    installFetch();
+    render(<App />);
+    await screen.findByRole("link", { name: "1100 原始 Cash" });
+    expect(window.location.hash).toBe(`#/reports/trial?${query}`);
+    expect((screen.getByLabelText(label("zh", "reports.stage")) as HTMLSelectElement).value).toBe(
+      "postClosing",
+    );
+  });
   it("cancels old month requests, removes displayed data immediately and ignores late responses", async () => {
     reports();
     const late = deferred<Response>();
