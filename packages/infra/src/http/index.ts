@@ -39,6 +39,7 @@ import { registerCostingPostingRoutes } from "./costing-posting.ts";
 import { registerBankStatementRoutes } from "./bank-statements.ts";
 import { registerBankMatchingRoutes } from "./bank-matching.ts";
 import { registerBankClosingRoutes } from "./bank-closing.ts";
+import { registerDeferralScheduleRoutes } from "./deferral-schedules.ts";
 import { isMasterDataPath, registerMasterDataRoutes } from "./master-data.ts";
 import { registerDemoRoutes } from "./demo.ts";
 import { healthSchema, migrationStatusSchema, type MigrationStatus } from "@erp/core/contracts";
@@ -72,6 +73,7 @@ export interface CreateApiOptions extends MaApiOptions {
   readonly fxRevaluation?: ApplicationServices["fxRevaluation"];
   readonly costingPosting?: ApplicationServices["costingPosting"];
   readonly bankStatement?: ApplicationServices["bankStatement"];
+  readonly deferralSchedule?: ApplicationServices["deferralSchedule"];
   readonly environment?: RuntimeEnvironment;
   readonly allowPortZero?: boolean;
   readonly webRoot?: string;
@@ -217,6 +219,7 @@ export async function createApi(options: CreateApiOptions = {}): Promise<LocalAp
     registerBankStatementRoutes(server, options.bankStatement, boundary);
     registerBankMatchingRoutes(server, options.bankStatement, boundary);
     registerBankClosingRoutes(server, options.bankStatement, boundary);
+    registerDeferralScheduleRoutes(server, options.deferralSchedule, boundary);
     registerTradeRoutes(server, options.trade, boundary);
     const root = options.webRoot ?? defaultWebRoot();
     if (!isAbsolute(root)) throw new TypeError("Web root must be absolute");

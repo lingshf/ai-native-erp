@@ -416,6 +416,14 @@ export const routes = [
   ["/reports/*", "/reports/trial", "../src/Reports.tsx", "Reports", "preferences"],
   // FG26-A (D1177): appended after reports.
   ["/bank-statements/*", "/bank-statements", "../src/BankStatements.tsx", "default", "preferences"],
+  // FG32-A (D1197): appended after bank-statements.
+  [
+    "/deferral-schedules/*",
+    "/deferral-schedules",
+    "../src/DeferralSchedules.tsx",
+    "default",
+    "preferences",
+  ],
 ] as const;
 
 /** A sidebar heading, or null for the untitled first group or a group without subheadings. */
@@ -441,6 +449,8 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
   ["shell.nav.periodEnd", null, "shell.fxRevaluations", "/fx-revaluations", false],
   ["shell.nav.periodEnd", null, "shell.taxSettlements", "/tax-settlements", false],
   ["shell.nav.periodEnd", null, "shell.costingPostings", "/costing-postings", false],
+  // FG32-A (D1197, D1199): between costing postings and period close.
+  ["shell.nav.periodEnd", null, "shell.deferralSchedules", "/deferral-schedules", false],
   ["shell.nav.periodEnd", null, "close.title", "/period-close", false],
   ["shell.nav.reports", null, "reports.trial", "/reports/trial", false],
   ["shell.nav.reports", null, "ledger.title", "/ledger-reports", false],
@@ -679,4 +689,6 @@ export const reachedFromMenu = [
   ["/costing-postings/:runId", "/costing-postings", "run list row link"],
   ["/bank-statements/import", "/bank-statements", "statement list action"],
   ["/bank-statements/:id", "/bank-statements", "statement list row link"],
+  ["/deferral-schedules/new", "/deferral-schedules", "schedule list action"],
+  ["/deferral-schedules/:id", "/deferral-schedules", "schedule list row link"],
 ] as const;

@@ -869,5 +869,15 @@
   "packages/web/test/cost-of-capital-claims.test.tsx": 3000,
   "packages/web/test/cost-of-capital-loading.test.tsx": 2800,
   "packages/web/test/cost-of-capital-races.test.tsx": 3800,
-  "packages/web/test/cost-of-capital-state.test.tsx": 2600
+  "packages/web/test/cost-of-capital-state.test.tsx": 2600,
+  "packages/core/test/deferral-schedule.test.ts": 821,
+  "packages/infra/test/deferral-schedule-migration.test.ts": 4126,
+  "packages/infra/test/demo-ai-deferral-schedule.test.ts": 196,
+  "packages/infra/test/http/ai-interpret-deferral-schedule.test.ts": 10633,
+  "packages/infra/test/http/deferral-schedule-validation.test.ts": 20475,
+  "packages/infra/test/http/deferral-schedules.test.ts": 26098,
+  "packages/infra/test/scenarios/fg32a-deferral-schedules.test.ts": 4736,
+  "packages/infra/test/scenarios/fg32a-deferral-source-invalidation.test.ts": 18695,
+  "packages/web/test/deferral-schedules.test.tsx": 1467,
+  "packages/infra/test/http/deferral-schedules-gui.slow.test.ts": 15000
 }

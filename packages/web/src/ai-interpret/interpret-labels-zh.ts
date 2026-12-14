@@ -20,7 +20,10 @@ export const interpretLabelsZh = {
   answer: "解读",
   boundary: "仅为文字说明，不会修改任何数据；AI 可能出错。",
   invalid: "本页数据无法解读：",
-  issues: { scope_too_large: "数据超出解读范围上限" } as Record<string, string>,
+  issues: { scope_too_large: "数据超出解读范围上限", not_found: "找不到这条记录" } as Record<
+    string,
+    string
+  >,
   demoScope: "演示 AI 不访问网络，数据不离开本机；回答为固定脚本。",
   scopes: {
     statements: {

@@ -138,3 +138,7 @@ export type * from "./bank-statement-repository.ts";
 export type * from "./bank-match-repository.ts";
 export type { MatchableLine, MatchCandidate } from "./bank-matching.ts";
 export type * from "./bank-adjustment-repository.ts";
+export * from "./deferral-schedules.ts";
+export type * from "./deferral-schedule-repository.ts";
+export { scheduleStatus } from "./deferral-schedule-status.ts";
+export { splitDeferral } from "./deferral-split.ts";

@@ -21,10 +21,10 @@ export const interpretLabelsEn = {
   answer: "Interpretation",
   boundary: "Text only; it never changes any data. AI can be wrong.",
   invalid: "This page cannot be interpreted:",
-  issues: { scope_too_large: "the data exceeds the interpretation limit" } as Record<
-    string,
-    string
-  >,
+  issues: {
+    scope_too_large: "the data exceeds the interpretation limit",
+    not_found: "the record was not found",
+  } as Record<string, string>,
   demoScope: "Demo AI makes no network calls; data stays on this machine and answers are scripted.",
   scopes: {
     statements: {
