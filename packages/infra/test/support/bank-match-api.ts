@@ -113,5 +113,12 @@ export function ledgerAccess(filename: () => string) {
       );
       return id;
     }, false);
-  return { read, journalCount, complete, adjustmentMatch };
+  /** Closes the DEFAULT company's `month`, as the period close does. */
+  const closeMonth = (month: string) =>
+    open((db) => {
+      db.prepare("UPDATE periods SET status='closed' WHERE company_id='DEFAULT' AND month=?").run(
+        month,
+      );
+    }, false);
+  return { read, journalCount, complete, adjustmentMatch, closeMonth };
 }

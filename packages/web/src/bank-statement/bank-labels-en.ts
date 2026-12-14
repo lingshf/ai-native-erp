@@ -1,5 +1,7 @@
 // FG26-A (D1177, D1178): the bank statements page's English text, downloaded with its lazy chunk.
 // The Chinese text is bank-labels.ts; the entry adds only `shell.bankStatements`.
+import { closingEn } from "./bank-closing-labels.ts";
+
 export const bankEn = {
   "bankStatement.title": "Bank statements",
   "bankStatement.description":
@@ -114,7 +116,7 @@ export const bankEn = {
   "bankStatement.error.line_bank_ref_repeat": "The bank reference repeats within the file.",
   "bankStatement.error.stale": "The content changed after the preview. Preview again.",
   "bankStatement.error.statement_completed":
-    "A completed statement cannot be voided or rematched; reopen it first.",
+    "A completed statement cannot be voided, rematched, adjusted or reversed; reopen it first.",
   "bankStatement.error.void_blocked":
     "Only the account's latest statement without live matches or adjustments can be voided.",
   "bankStatement.error.unknown": "The request could not be processed ({reason}).",
@@ -150,7 +152,7 @@ export const bankEn = {
   "bankStatement.match.confirmCrossPeriod": "Confirm cross-period match",
   "bankStatement.match.confirm": "Match",
   "bankStatement.match.close": "Close",
-  "bankStatement.reconcile.title": "Reconciliation (read only)",
+  "bankStatement.reconcile.title": "Reconciliation",
   "bankStatement.reconcile.bEnd": "Ledger balance at the end date (B_end)",
   "bankStatement.reconcile.tOut": "Outstanding items (T_out)",
   "bankStatement.reconcile.tAhead": "Matched after the end date (T_ahead)",
@@ -174,6 +176,7 @@ export const bankEn = {
     "Reverse the line's bank adjustment or correction entries first.",
   "bankStatement.error.amount_range":
     "A total is outside the amounts that can be calculated, so the reconciliation cannot be shown.",
+  ...closingEn,
 } as const;
 
 export type BankKey = keyof typeof bankEn;

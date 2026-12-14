@@ -45,7 +45,7 @@ function refusalsOf(preview: Preview | null, error: unknown): readonly Refusal[]
   const refused = issueOfError(error);
   if (refused) return [refusalOf(refused)];
   if (preview?.status !== "invalid") return [];
-  return preview.issues.map(refusalOf);
+  return preview.issues.map((issue) => refusalOf(issue));
 }
 
 /**

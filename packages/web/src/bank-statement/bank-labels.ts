@@ -1,5 +1,6 @@
 import type { Language } from "../ui/labels.ts";
 import { type PageText, pageText } from "../management/page-text.ts";
+import { closingZh } from "./bank-closing-labels.ts";
 import { type BankKey, bankEn } from "./bank-labels-en.ts";
 
 // FG26-A (D1177, D1178): the bank statements page's Chinese text and its text function.
@@ -103,7 +104,8 @@ export const bankZh = {
     "银行流水号须为 1–60 个可打印 ASCII 字符，首字符不能是空格。",
   "bankStatement.error.line_bank_ref_repeat": "银行流水号在文件中重复。",
   "bankStatement.error.stale": "内容在预览后有变化，请重新预览。",
-  "bankStatement.error.statement_completed": "已完成对账的对账单不能作废或改匹配，须先重新打开。",
+  "bankStatement.error.statement_completed":
+    "已完成对账的对账单不能作废、改匹配、调整或冲销，须先重新打开。",
   "bankStatement.error.void_blocked": "只能作废该账户最近一张、没有有效匹配与调整的对账单。",
   "bankStatement.error.unknown": "无法处理该请求（{reason}）。",
   // FG26-B §5, §7, §11：匹配与只读对账汇总。
@@ -137,7 +139,7 @@ export const bankZh = {
   "bankStatement.match.confirmCrossPeriod": "确认跨期",
   "bankStatement.match.confirm": "确认匹配",
   "bankStatement.match.close": "关闭",
-  "bankStatement.reconcile.title": "对账汇总（只读）",
+  "bankStatement.reconcile.title": "对账汇总",
   "bankStatement.reconcile.bEnd": "结束日总账余额（B_end）",
   "bankStatement.reconcile.tOut": "未达账项（T_out）",
   "bankStatement.reconcile.tAhead": "结束日后已匹配（T_ahead）",
@@ -158,6 +160,7 @@ export const bankZh = {
   "bankStatement.error.statement_voided": "已作废的对账单不能匹配。",
   "bankStatement.error.reverse_required": "须先冲销该行的银行调整或更正凭证。",
   "bankStatement.error.amount_range": "有合计超出可计算的金额范围，无法显示对账汇总。",
+  ...closingZh,
 } as const satisfies Record<BankKey, string>;
 
 export type BankText = PageText<BankKey>;

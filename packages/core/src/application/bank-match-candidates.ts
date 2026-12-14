@@ -25,14 +25,18 @@ function cursorAfter(cursor: string | undefined): CandidateAfter | null {
   return { dayGap: Number(gap), date, entryId, lineNo: Number(lineNo) };
 }
 
-/** §5 manual match: equal amounts dated from reconciling's start to today, the page after `cursor`. */
+/**
+ * §5 manual match: equal amounts dated from reconciling's start to today, the page after `cursor`;
+ * with `amount=cent`, §6's correction candidates one minor unit away instead.
+ */
 export async function lineCandidates(
   ctx: BankStatementContext,
   company: string,
   target: { id: string; lineNo: number },
-  query: { cursor?: string },
+  query: { cursor?: string; amount?: string },
 ): Promise<BankCandidates> {
-  const after = cursorAfter(checkedShape(bankCandidatesQuerySchema, query).cursor);
+  const { cursor, amount } = checkedShape(bankCandidatesQuerySchema, query);
+  const after = cursorAfter(cursor);
   const statement = await requiredStatement(ctx.repo, company, target.id);
   const line = await requiredLine(ctx.repo, company, target.id, target.lineNo);
   const scope = await matchScope(ctx.repo, company, statement);
@@ -45,6 +49,7 @@ export async function lineCandidates(
       amountMinor: line.amountMinor,
       lineDate: line.date,
       after,
+      offByCent: amount === "cent",
     },
     BANK_CANDIDATES_LIMIT + 1,
   );

@@ -127,6 +127,7 @@
     "./contracts/asset-group-impairment": "./src/contracts/asset-group-impairment.ts",
     "./contracts/asset-group-impairment-claims": "./src/contracts/asset-group-impairment-claims.ts",
     "./contracts/asset-group-impairment-schema": "./src/contracts/asset-group-impairment-schema.ts",
+    "./contracts/bank-closing": "./src/contracts/bank-closing.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

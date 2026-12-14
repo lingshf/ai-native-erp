@@ -19,10 +19,10 @@ import { dateGap } from "./match-judgment.ts";
 // beyond the auto-match window needs [Confirm cross-period match] ticked before [Match] or
 // [Retry] sends it.
 
-const keyOf = (candidate: Candidate) => `${candidate.entryId}:${candidate.journalLineNo}`;
+export const keyOf = (candidate: Candidate) => `${candidate.entryId}:${candidate.journalLineNo}`;
 
 /** The chosen candidate's cross-period warning and tick box, when its gap needs them. */
-function CrossPeriod({
+export function CrossPeriod({
   warning,
   ticked,
   onTick,
@@ -51,12 +51,26 @@ function CrossPeriod({
   );
 }
 
-/** A line's candidates, the pages loaded so far, each judged once (rule 33). */
-function useJudgedCandidates(company: string, id: string, lineNo: number, t: BankText) {
+/**
+ * A line's candidates, the pages loaded so far, each judged once (rule 33): equal in amount for a
+ * match, one cent away for a correction (FG26-C §6).
+ */
+export function useJudgedCandidates(
+  company: string,
+  id: string,
+  lineNo: number,
+  t: BankText,
+  amount: "equal" | "cent" = "equal",
+) {
   const candidates = useInfiniteQuery({
-    queryKey: bankKeys.candidates(company, id, lineNo),
+    queryKey: (amount === "cent" ? bankKeys.centCandidates : bankKeys.candidates)(
+      company,
+      id,
+      lineNo,
+    ),
     initialPageParam: "",
-    queryFn: ({ pageParam, signal }) => fetchCandidates(company, { id, lineNo }, pageParam, signal),
+    queryFn: ({ pageParam, signal }) =>
+      fetchCandidates(company, { id, lineNo }, pageParam, signal, amount),
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   const judged = (candidates.data?.pages.flatMap((page) => page.items) ?? []).map(
@@ -70,7 +84,7 @@ function useJudgedCandidates(company: string, id: string, lineNo: number, t: Ban
 }
 
 /** The candidates while they load, then their table and [Load more]. */
-function CandidateList({
+export function CandidateList({
   listed: { candidates, judged },
   ...table
 }: Shown & {
@@ -78,6 +92,7 @@ function CandidateList({
   chosenKey: string | undefined;
   onChoose: (key: string) => void;
   locked: boolean;
+  none?: string;
 }) {
   if (candidates.isPending) return <p role="status">{table.t("master.loading")}</p>;
   if (candidates.isError) return <LoadFailed t={table.t} retry={() => void candidates.refetch()} />;

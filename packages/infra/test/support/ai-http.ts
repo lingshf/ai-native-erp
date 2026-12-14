@@ -8,6 +8,7 @@ import {
   AiIntentService,
   AiInterpretService,
   AiSettlementSuggestService,
+  BankStatementService,
   BudgetService,
   CashForecastService,
   DimensionService,
@@ -21,6 +22,7 @@ import {
   TradeQuoteService,
   type AiPort,
   type InterpretClock,
+  type InterpretReaders,
 } from "@erp/core/application";
 import { InventoryCountService } from "@erp/core/application/inventory-counts";
 import {
@@ -33,19 +35,22 @@ import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { journalTools } from "../../src/storage/journals.ts";
 import { DemoAiAdapter } from "../../src/demo-ai.ts";
 import { createApi } from "../../src/http/index.ts";
+import { sha256Hex } from "./bank-statement-seed.ts";
 
 export const aiInput = { company: "AI", month: "2026-01", prompt: "Synthetic cash revenue" };
 
 /**
  * A migrated ledger with company AI (base `currency`, CNY at scale 2 by default) behind a real local
  * API using `port` for every AI mode. AI-17 (D1012): `clock` dates both the interpretation and the
- * quote service (status and business day) so a test can fix or count it.
+ * quote service (status and business day) so a test can fix or count it. `readers` replaces the
+ * interpretation's ledger readers, for a state real data cannot reach.
  */
 export async function aiHttpFixture(
   port: AiPort,
   aiProvider?: "copilot" | "demo",
   clock?: InterpretClock,
   currency = { code: "CNY", scale: 2 },
+  readers: InterpretReaders = {},
 ) {
   const directory = await mkdtemp(join(tmpdir(), "erp-ai-fixture-"));
   const filename = join(directory, "ledger.sqlite");
@@ -70,10 +75,13 @@ export async function aiHttpFixture(
   const journals = new JournalService(store, journalTools);
   const tradeDocs = new TradeDocumentService(store, journals, journalTools);
   const cashForecast = new CashForecastService(store, journalTools);
+  const bankStatement = new BankStatementService(store, journalTools, sha256Hex, journals);
   const context = new AiContextService(store, clock, {
     settlement: tradeDocs,
     action: tradeDocs,
     cashForecast,
+    bankStatement,
+    ...readers,
   });
   const assistant = new AiAssistantService(
     { context: context.context.bind(context), preview: journals.preview.bind(journals) },
@@ -114,6 +122,7 @@ export async function aiHttpFixture(
     trade: new TradeMasterService(store),
     tradeDocs,
     cashForecast,
+    bankStatement,
     tradeQuotes,
     inventoryCounts,
     journals,

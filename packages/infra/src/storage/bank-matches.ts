@@ -39,7 +39,7 @@ const lineView = (row: Row): MatchableLine => ({
 });
 
 /** §6: the BANK entry of an adjustment aliased `a` has not been reversed. */
-const liveAdjustment = `NOT EXISTS (SELECT 1 FROM journal_corrections c
+export const liveAdjustment = `NOT EXISTS (SELECT 1 FROM journal_corrections c
   WHERE c.company_id=a.company_id AND c.original_id=a.entry_id)`;
 
 const unmatchedLines = `SELECT l.line_no,l.date,l.amount_minor,l.reference FROM bank_statement_lines l
@@ -50,13 +50,14 @@ const unmatchedLines = `SELECT l.line_no,l.date,l.amount_minor,l.reference FROM 
       AND a.statement_id=l.statement_id AND a.line_no=l.line_no AND ${liveAdjustment})
   ORDER BY l.line_no`;
 
-/** A lost match nobody undid, on a line with no valid match since (§5 失效). */
-const invalidatedLines = `SELECT DISTINCT m.line_no FROM bank_matches m
-  WHERE m.company_id=? AND m.statement_id=? AND NOT ${isValid}
+/** The match aliased `m` was lost, nobody undid it, and its line has no valid match since (§5 失效). */
+export const invalidatedMatch = `NOT ${isValid}
     AND NOT EXISTS (SELECT 1 FROM bank_match_events e
       WHERE e.company_id=m.company_id AND e.match_id=m.id)
     AND NOT EXISTS (SELECT 1 FROM bank_valid_matches v WHERE v.company_id=m.company_id
-      AND v.statement_id=m.statement_id AND v.line_no=m.line_no)
+      AND v.statement_id=m.statement_id AND v.line_no=m.line_no)`;
+const invalidatedLines = `SELECT DISTINCT m.line_no FROM bank_matches m
+  WHERE m.company_id=? AND m.statement_id=? AND ${invalidatedMatch}
   ORDER BY m.line_no`;
 
 type MatchInsert = Omit<BankMatchRow, "entryId" | "crossPeriodConfirmed"> & {
@@ -126,6 +127,14 @@ export function bankMatchRepository(db: Db): BankMatchRepository {
           [company, statementId, lineNo],
         )
       ).map((row) => String(row.id)),
+    standingBankAdjustments: async (company, statementId) =>
+      (
+        await db.query(
+          `SELECT a.line_no,a.id FROM bank_adjustments a WHERE a.company_id=? AND a.statement_id=?
+            AND ${liveAdjustment} ORDER BY a.line_no,a.id`,
+          [company, statementId],
+        )
+      ).map((row) => ({ lineNo: Number(row.line_no), id: String(row.id) })),
     insertBankMatches: (company, rows) => insertMatches(db, company, rows.map(matchInsert)),
     insertBankUnmatch: (company, matchId, at) => insertUnmatch(db, company, matchId, at),
   };

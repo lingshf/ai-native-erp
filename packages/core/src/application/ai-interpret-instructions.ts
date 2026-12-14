@@ -17,6 +17,7 @@ import { chartAccountInstructions } from "./ai-interpret-scopes/chart-account.ts
 import { dimensionConfigInstructions } from "./ai-interpret-scopes/dimension-config.ts";
 import { tradeConfigInstructions } from "./ai-interpret-scopes/trade-config-instructions.ts";
 import { cashForecastInstructions } from "./ai-interpret-scopes/cash-forecast-instructions.ts";
+import { bankStatementInstructions } from "./ai-interpret-scopes/bank-statement-instructions.ts";
 
 // SPLIT-S44 (D977): each scope's fixed instruction, moved out of ai-interpret.ts.
 
@@ -228,6 +229,7 @@ const baseInstructions: Record<AiInterpretScope["kind"], string> = {
   dimensionConfig: [dimensionConfigInstructions, ...replyRules].join(" "),
   tradeConfig: [tradeConfigInstructions, ...replyRules].join(" "),
   cashForecast: [cashForecastInstructions, ...replyRules].join(" "),
+  bankStatement: [bankStatementInstructions, ...replyRules].join(" "),
 };
 const teachingSection =
   "Teaching mode: end with a short section headed “会计原理” (zh) or “Accounting principles” (en) " +

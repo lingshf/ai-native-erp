@@ -14,4 +14,6 @@ export const postingAdapters: PostingAdapterRegistry = Object.freeze({
   JOBCOST: Object.freeze([] as const),
   PROCCOST: Object.freeze([] as const),
   ABCCOST: Object.freeze([] as const),
+  // FG26-C §6: bank adjustments and 1-cent corrections touch no subledger either.
+  BANK: Object.freeze([] as const),
 });

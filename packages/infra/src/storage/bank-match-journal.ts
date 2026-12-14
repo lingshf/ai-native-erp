@@ -54,7 +54,7 @@ async function candidates(db: Db, company: string, accountCode: string, window: 
   return rows.map(candidateView);
 }
 
-/** §5 manual match: one page of a line's equal-amount candidates, read in its order and no more. */
+/** §5 manual match: one page of a line's candidates (§6: or 1 cent off), in its order and no more. */
 async function candidatePage(
   db: Db,
   company: string,
@@ -68,12 +68,13 @@ async function candidatePage(
   const keyset = after ? "WHERE (day_gap,date,entry_id,line_no)>(?,?,?,?)" : "";
   const rows = await db.query(
     `SELECT * FROM (${journalLineSelect(gap)}
-        WHERE ${where} AND l.debit_minor-l.credit_minor=?)
+        WHERE ${where} AND ABS(l.debit_minor-l.credit_minor-?)=?)
       ${keyset} ORDER BY day_gap,date,entry_id,line_no LIMIT ?`,
     [
       query.lineDate,
       ...values,
       query.amountMinor,
+      query.offByCent ? 1 : 0,
       ...(after ? [after.dayGap, after.date, after.entryId, after.lineNo] : []),
       limit,
     ],
@@ -113,7 +114,9 @@ function reconcileWith(company: string, scope: BankMatchScope): [string, Values]
         ON l.company_id=m.company_id AND l.entry_id=m.adjustment_entry_id AND l.account_code=?),
     bank AS (SELECT l.entry_id,l.line_no,e.accounting_date date,
         l.debit_minor-l.credit_minor amount_minor,e.source_ref,e.memo,
-        (l.entry_id,l.line_no) IN matched is_matched
+        (l.entry_id,l.line_no) IN matched is_matched,
+        (e.role='reversal' OR EXISTS (SELECT 1 FROM journal_corrections c
+          WHERE c.company_id=e.company_id AND c.original_id=e.id)) settled
       FROM journal_lines l JOIN journal_entries e ON e.company_id=l.company_id AND e.id=l.entry_id
       WHERE l.company_id=? AND l.account_code=?)`;
   return [
@@ -178,7 +181,7 @@ async function outstandingLines(
       limit,
     ],
   );
-  return rows.map(candidateView);
+  return rows.map((row) => ({ ...candidateView(row), settled: Number(row.settled) === 1 }));
 }
 
 export function bankJournalReads(db: Db) {

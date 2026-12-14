@@ -75,3 +75,7 @@ export type { DimensionConfigContext, DimensionConfigScope } from "./dimension-c
 export type { TradeConfigContext, TradeConfigScope } from "./trade-config.ts";
 export type { CashForecastContext, CashForecastScope } from "./cash-forecast.ts";
 export type { AssetGroupImpairmentContext } from "./asset-group-impairment.ts";
+export type {
+  BankStatementInterpretContext,
+  BankStatementInterpretScope,
+} from "./bank-statement.ts";

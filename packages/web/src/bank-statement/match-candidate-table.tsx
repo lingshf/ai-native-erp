@@ -51,6 +51,7 @@ export function CandidateTable({
   chosenKey,
   onChoose,
   locked,
+  none,
   t,
   language,
 }: Shown & {
@@ -58,8 +59,10 @@ export function CandidateTable({
   chosenKey: string | undefined;
   onChoose: (key: string) => void;
   locked: boolean;
+  /** What an empty list says; a match's by default, a correction's says one cent away. */
+  none?: string;
 }) {
-  if (!candidates.length) return <p>{t("bankStatement.match.none")}</p>;
+  if (!candidates.length) return <p>{none ?? t("bankStatement.match.none")}</p>;
   return (
     <div className="grid-wrap">
       <table className="grid">

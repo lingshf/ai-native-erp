@@ -4,6 +4,7 @@ import type { ErrorResponse } from "@erp/core/contracts";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import {
   AiFailure,
+  BankAmountRangeError,
   CashForecastError,
   DomainError,
   FxError,
@@ -87,7 +88,7 @@ export function sendHttpError(
       ].includes(error.code)
     )
       status = 503;
-  } else if (error instanceof CashForecastError) {
+  } else if (error instanceof CashForecastError || error instanceof BankAmountRangeError) {
     status = error.statusCode;
   } else if (error instanceof DomainError) {
     status =
@@ -140,6 +141,7 @@ export function sendHttpError(
       error instanceof CashForecastError
         ? { reason: error.reason, ...error.params }
         : {}),
+      ...(error instanceof BankAmountRangeError ? { reason: error.reason } : {}),
       ...(typeof error === "object" && error !== null ? extraParams.get(error) : {}),
     },
     fieldErrors:
