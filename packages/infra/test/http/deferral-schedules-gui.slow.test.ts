@@ -6,7 +6,7 @@
 // dialog may open (R3).
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
 import { deferralText } from "../../../web/src/deferral/deferral-labels.ts";
 import { label, type Language } from "../../../web/src/ui/index.ts";
@@ -21,7 +21,7 @@ import {
 import { expectTheme, teachingOn } from "../support/textbook-walkthrough.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
-import { activate, checked, tabTo, type, typeDate } from "../support/trade-gui/keyboard.ts";
+import { activate, tabTo, type, typeDate } from "../support/trade-gui/keyboard.ts";
 
 const phase: Phase = (name, started) => guiPhase("deferral-schedules", name, started);
 const log = diagnostics("deferral-schedules");
@@ -59,6 +59,16 @@ afterAll(async () => {
   await closeAll(undefined, servers);
 });
 
+/**
+ * Picks the first radio of a group with nothing checked (OQ-08: no default). Shift+Tab into such a
+ * group stops on its last radio, so arrive forward, where the first one takes focus, and press Space.
+ */
+async function pickFirst(page: Page, radio: Locator) {
+  await tabTo(page, radio, "Tab");
+  await page.keyboard.press("Space");
+  expect(await radio.isChecked()).toBe(true);
+}
+
 /** The fields by keys; the method is left unpicked for the first preview. */
 async function fillForm(page: Page, flow: Case) {
   const t = deferralText(flow.language);
@@ -68,7 +78,7 @@ async function fillForm(page: Page, flow: Case) {
     nav.getByRole("link", { name: label(flow.language, "shell.deferralSchedules") }),
   );
   await activate(page, page.getByRole("link", { name: t("deferral.new"), exact: true }));
-  await checked(page, page.getByRole("radio", { name: t("deferral.kind.prepaid") }));
+  await pickFirst(page, page.getByRole("radio", { name: t("deferral.kind.prepaid") }));
   await type(page, page.locator("#deferral-name"), name(flow));
   await type(page, page.locator("#deferral-amount"), "1200.00");
   await typeDate(page, page.locator("#deferral-startDate"), "2026-01-01");
@@ -86,7 +96,7 @@ async function createSchedule(page: Page, flow: Case, at: string) {
   await activate(page, button(page, t("deferral.preview")));
   await page.getByText(t("deferral.error.method")).waitFor();
   await expectNoOverflow(page, `method issue ${at}`);
-  await checked(page, page.getByRole("radio", { name: t("deferral.method.monthly") }));
+  await pickFirst(page, page.getByRole("radio", { name: t("deferral.method.monthly") }));
   await activate(page, button(page, t("deferral.preview")));
   const periods = page.getByRole("table", { name: t("deferral.periods"), exact: true });
   await expect.poll(() => periods.locator("tbody tr").count()).toBe(3);
