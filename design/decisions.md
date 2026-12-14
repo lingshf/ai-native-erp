@@ -1227,3 +1227,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1195 | 表 | FAMA-56 设计：新增 MA-23 加权平均资本成本计算器 `/management/cost-of-capital`… | [design/tasks/FAMA-56-cost-of-capital.md:220](tasks/FAMA-56-cost-of-capital.md) |
 | D1196 | 表 | FG26-C 首屏 +3 B：C 的首屏预算为 ±0 | [design/tasks/FG26-bank-statement-reconciliation.md:356](tasks/FG26-bank-statement-reconciliation.md) |
 | D1197 | 表 | FG32-A 设计：<br>① FG-32 先做预付费用与递延收益摊销计划（FG32-A），应计与自动冲回留 FG32-… | [design/tasks/FG32-A-deferral-schedules.md:296](tasks/FG32-A-deferral-schedules.md) |
+| D1198 | 表 | FG32-A `DeferralSchedules` 路由预算由 ≤ 20,480 B 上调为 ≤ 22,528 B：原… | [design/tasks/FG32-A-deferral-schedules.md:297](tasks/FG32-A-deferral-schedules.md) |
+| D1199 | 表 | NAV-01 左侧主菜单信息架构：<br>① 按任务分为 无标题（运行状态）/ 日常记账 / 采购与销售 / 期末处理 … | [design/tasks/NAV-01-main-menu-ia.md:428](tasks/NAV-01-main-menu-ia.md) |
