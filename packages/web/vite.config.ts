@@ -9,7 +9,7 @@ const reactRouter = createRequire(import.meta.url)
   .resolve("react-router/package.json")
   .replace(/package\.json$/, "dist/production/index.mjs");
 
-export default defineConfig({
+export default defineConfig(({ command, isSsrBuild }) => ({
   plugins: [copyPerImporter(["src/ui/use-focus-after-change.ts"]), react()],
   server: {
     host: "127.0.0.1",
@@ -20,6 +20,10 @@ export default defineConfig({
       "/api/v1": { target: "http://127.0.0.1:4180", changeOrigin: true },
     },
   },
-  resolve: { alias: [{ find: /^react-router$/, replacement: reactRouter }] },
+  // Only the client production build; the dev server, Vitest and SSR keep the normal entry.
+  resolve:
+    command === "build" && !isSsrBuild
+      ? { alias: [{ find: /^react-router$/, replacement: reactRouter }] }
+      : {},
   build: { outDir: "dist", emptyOutDir: true, modulePreload: { polyfill: false } },
-});
+}));
