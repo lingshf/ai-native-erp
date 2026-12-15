@@ -4,6 +4,7 @@ import type { ClosePreviewDto } from "@erp/core/contracts/period-close";
 import { VirtualRows } from "../journals/virtual-rows.tsx";
 import { FastTab, MessageBar } from "../ui/components/index.tsx";
 import type { Preferences } from "../ui/index.ts";
+import { PendingAccruals } from "./close-accruals.tsx";
 import type { Pending } from "./close-commands.ts";
 import type { CloseText } from "./close-text.ts";
 
@@ -42,6 +43,7 @@ export function ClosePreviewCard({
           {t(`close.block.${blocker}`)}
         </MessageBar>
       ))}
+      <PendingAccruals preview={preview} language={preferences.language} />
       <div className="card">
         <VirtualRows
           items={preview.lines}
