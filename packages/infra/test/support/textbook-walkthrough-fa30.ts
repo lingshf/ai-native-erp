@@ -57,11 +57,20 @@ const expectSample = (page: Page) =>
     expected.debtor.gain,
   ]);
 
+/** The result's four tables, each named by its caption (the walk runs in zh). */
+const captions = [
+  zh["dr.creditor"],
+  zh["dr.debtor"],
+  zh["dr.entries.creditor"],
+  zh["dr.entries.debtor"],
+];
+
 /** With the panel open, every table ends at the panel (rule 28). */
 const keepsTablesClear = (page: Page) => async (panel: Locator) => {
-  for (const at of [0, 1, 2, 3]) {
-    const frame = page.locator(".grid-wrap").filter({ has: tables(page).nth(at) });
-    await expectFrameClear(frame, panel, { name: `FA-30 table ${at + 1}`, cells: ".num" });
+  for (const caption of captions) {
+    const table = page.getByRole("table", { name: caption, exact: true });
+    const frame = page.locator(".grid-wrap").filter({ has: table });
+    await expectFrameClear(frame, panel, { name: `FA-30 ${caption}`, cells: ".num" });
   }
   await expectNoOverflow(page, "FA-30");
 };
