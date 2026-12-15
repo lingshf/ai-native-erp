@@ -51,6 +51,28 @@ export async function expectFrameClear(
   await expectClear(frame, panel, name, cells);
 }
 
+/**
+ * #1058: `expectClear` without scrolling. Each number cell in `scope` also ends inside its
+ * `.grid-wrap` as laid out, so a column that only a sideways scroll would reveal fails.
+ */
+export async function expectInView(scope: Locator, panel: Locator, name: string, cells = ".num") {
+  const hidden = await scope.evaluate(
+    (element, selector) =>
+      [...element.querySelectorAll(selector)].flatMap((cell) => {
+        const frame = cell.closest(".grid-wrap");
+        if (!frame) return [];
+        const end = frame.getBoundingClientRect().left + frame.clientLeft + frame.clientWidth;
+        const { right } = cell.getBoundingClientRect();
+        return right > end + 0.5
+          ? [`${cell.textContent} ends at ${right}, its frame at ${end}`]
+          : [];
+      }),
+    cells,
+  );
+  assert.deepEqual(hidden, [], `${name}: number cells cut by their frame`);
+  await expectClear(scope, panel, name, cells);
+}
+
 /** Neither the page nor `main` scrolls sideways. */
 export async function expectNoOverflow(page: Page, name: string) {
   const widths = await page.evaluate(() => {

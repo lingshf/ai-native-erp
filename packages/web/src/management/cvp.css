@@ -34,3 +34,8 @@
   font-weight: 600;
   padding: var(--space-3) var(--space-3) var(--space-2);
 }
+/* #1058: headings wrap (overriding .grid th nowrap, the FA-9 lesson) so the numbers, which stay on
+ * one line, set the column widths and both tables fit side by side beside the open ✦ panel. */
+.cvp-results th {
+  white-space: normal;
+}
