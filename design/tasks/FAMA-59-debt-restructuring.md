@@ -262,10 +262,10 @@ PR 正文附 `git grep -n -e "calculateDebtRestructuring(" -e "debtRestructuring
   - `ui/labels.ts:106`、`:244` 之后各一键：“债务重组” / “Debt restructuring”；
   - `demo-textbook.test.ts:69`（顺序串）、`:149`、`:163`（`toHaveLength(54)`）、`:289`；
   - `docs/user/teaching-samples.md:79`、`:81`、`:140`；`ui-guide.md:198`；`ledger.md` FA-29 节（`:265–274`）之后加 FA-30 节。
-- **共用文件**（只追加）：`ai-interpret.ts`、`registry.ts`、`request-scope.ts`、`contexts.ts`、`calculator-instructions.ts`、`ai-interpret-scopes/index.ts`、`demo-ai-interpret.ts`、`demo-answer-cases.ts`、`demo-answer-search-scopes.ts`、`interpret-labels-calculators.ts`、`textbook-walkthrough-samples.ts`、`scripts/test-shard-weights.json`、`docs/user/ai.md`；contracts 子路径三处登记；`web/test/App.test.tsx:459`、`nav-search.test.tsx` 与 `app-route-table-baseline.ts` 中的导航与路由基线。
+- **共用文件**（只追加）：`ai-interpret.ts`、`registry.ts`、`request-scope.ts`、`contexts.ts`、`calculator-instructions.ts`、`ai-interpret-scopes/index.ts`、`demo-ai-interpret.ts`、`demo-answer-cases.ts`、`demo-answer-search-scopes.ts`、`web/src/ai-interpret/interpret-labels-calculators.ts`（仅追加本页的登记，见下方“不改”的例外）、`textbook-walkthrough-samples.ts`、`scripts/test-shard-weights.json`、`docs/user/ai.md`；contracts 子路径三处登记；`web/test/App.test.tsx:459`、`nav-search.test.tsx` 与 `app-route-table-baseline.ts` 中的导航与路由基线。
 - **与 S69 ① FLAKY-07**：不重叠（FLAKY-07 只改 `costing-posting-gl-check.test.ts` 与其支撑文件，见[任务书](FLAKY-07-gl-check-timeout.md#冲突域)）。两者都可能改 `scripts/test-shard-weights.json`，各改自己的键，后合并者 rebase。
 - **与 S69 ③ UI-18**：UI-18 只改“资产”子组 8 个页面的文件及其测试（清单见 [S69 UI-18 任务书](S69.md#ui-18-任务书)），不改 `navigation.ts`、`ui/labels.ts`、教材与解读登记；不重叠。
-- **不改**：`web/src/ai-interpret/` 的共用代码；已有页面（包括坏账准备与股份支付）；仓储、SQL、迁移；`infra/http/errors.ts`。越界时停下，报 PO 与 TL。
+- **不改**：`web/src/ai-interpret/` 的共用代码，唯一例外是在 `interpret-labels-calculators.ts` 追加本页登记，不改已有条目；已有页面（包括坏账准备与股份支付）；仓储、SQL、迁移；`infra/http/errors.ts`。越界时停下，报 PO 与 TL。
 
 ## 验收标准
 
@@ -284,7 +284,7 @@ PR 正文附 `git grep -n -e "calculateDebtRestructuring(" -e "debtRestructuring
 | 11 | **CI 与 Full**：请求评审前最终 head 的 CI（含 preflight）与手动触发的 Full 全绿，或在请求中写明仍在跑的项（D1223 ④） | run 链接 |
 | 12 | **PR 正文**：P1–P5 逐行回应；调用点清单；本文用例的复算命令原样重跑（规则 34） | PR 正文 |
 | 13 | **测试耗时**：新增测试文件设计目标 ≤ 10 s，按 D1179 有效样本判定 ≤ 15 s（规则 37） | PR 正文 |
-| 14 | **独立 QA**：Demo 窗口外、真实 Windows Chrome 上走查样例与用例 a、b、e、n2，读中英回答，确认通顺、同义；确认双方分录方向正确 | QA 回执 |
+| 14 | **独立 QA**：Demo 窗口外、真实 Windows Chrome 上：(1) 走查样例与用例 a、b、e，读中英回答，确认通顺、同义，并确认双方分录方向正确；(2) 另验非法输入 n2：两个字段各显示自己的错误（`allowance_over_balance`、`fair_value_over_balance`），结果区与分录预览不显示旧结果，✦ 不发送解读请求 | QA 回执 |
 | 15 | **DoD**：逐条勾选 | PR 正文 |
 
 ## 性能、可读性、R3

@@ -50,7 +50,7 @@
 ## 排查（PR 正文必须给出）
 
 1. **阶段耗时**：在本地对 `:109` 与 `:68` 打点（临时代码，不入库），分别给出：模板复制、每次 `overApi` 的启动 / 预览请求 / 关闭、每笔手工凭证。说明主要开销在哪几段。
-2. **CI 逐用例时长**：从 exact-head Full 与开工时 main 最新 3 次 Full 的 unit shard 1 工件 `vitest-shard-unit-1-<run>-1` 的 `vitest.json` 读出本文件 5 条用例的时长，列表（同 FLAKY-06 的表）。
+2. **CI 逐用例时长**：从 exact-head Full 与开工时 main 最新 3 次 Full 读出本文件各用例的时长，列表（同 FLAKY-06 的表）。不假定本文件固定在 unit shard 1：分片随权重变化，本项与 FAMA-59、UI-18 也可能同时改权重。逐个下载各 unit 分片工件，在 `vitest.json` 的 `testResults[*].name` 中按本文件路径定位，表中写明实际的分片号、attempt 与工件名。若已拆分用例，列出全部新用例，并注明每条对应原 5 条中的哪一条（`:68`、`:88`、`:109`、`:133`、`:143`）；不要求改后工件里仍只有 5 条。
 3. **结论**：假设成立与否；不成立时写出新的原因证据，再选改动。
 4. **e7 观察**：只读诊断，不改代码。查 49502934553 browser shard 3 的工件（若已过期，写明）：失败时页面状态、该用例在之后各次 main Full 的结果与时长。结论写“与主条目同源 / 不同源 / 无法判定”及依据，不另做修复。
 
@@ -79,8 +79,8 @@
 | 编号 | 验收标准 | 证据 |
 | --- | --- | --- |
 | AC1 | 原 5 条用例的每个 `expect` 仍在，比较的值与顺序语义不变；AC3（`:143–180`）仍用 `overApi` 且不变 | PR 正文“原断言 → 新位置 `path:line`”对照表；diff |
-| AC2 | 若拆分，每条都能单独运行通过（`npx vitest run <file> -t "<用例名>"`，Demo 窗口外） | PR 正文贴原始输出 |
-| AC3 | 本文件最重的单条用例在 exact-head Full 的 unit 分片 `vitest.json` 中 ≤ 9,000 ms，设计目标 ≤ 7,500 ms（依据同 FLAKY-06：慢运行约 1.6 倍，9,000 × 1.6 ≈ 14.4 s < 15 s）；同时报本文件总时长 | 工件名与数值；本地改前改后各跑 3 次的 `--reporter=verbose` 原始输出与机器说明 |
+| AC2 | 若拆分，每条都能单独运行通过（`npm run test:local -- <file> -t "<用例名>"`，Demo 窗口外） | PR 正文贴原始输出 |
+| AC3 | 本文件最重的单条用例在 exact-head Full 中实际含本文件的 unit 分片（按排查 2 定位）的 `vitest.json` 中 ≤ 9,000 ms，设计目标 ≤ 7,500 ms（依据同 FLAKY-06：慢运行约 1.6 倍，9,000 × 1.6 ≈ 14.4 s < 15 s）；同时报本文件总时长 | 工件名与数值；本地改前改后各跑 3 次 `npm run test:local -- <file> --reporter=verbose` 的原始输出与机器说明 |
 | AC4 | 排查 1–4 齐全 | PR 正文 |
 | AC5 | diff 只含本测试文件、`costing-gl-check.ts` 的一个新增导出（若放在 support 中）以及确需的新测试文件与权重键；无迁移；不改产品代码；首屏与全部 chunk ±0 | `git diff --stat`；不改 `packages/web/**`，Bundle 不需另测 |
 | AC6 | 请求评审时 exact head 的 CI（含 preflight）与 Full 都已通过（D1223 ④） | 运行链接 |
