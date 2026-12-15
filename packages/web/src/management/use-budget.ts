@@ -28,6 +28,7 @@ export function useBudgetView(company: string, month: string) {
 export function useBudgetActual(company: string, month: string) {
   return useQuery({
     queryKey: ["budget-actual", company, month],
+    meta: { company },
     queryFn: ({ signal }) =>
       masterRequest(`/api/v1/ma/budget-actual?${monthQuery(company, month)}`, budgetActualSchema, {
         signal,

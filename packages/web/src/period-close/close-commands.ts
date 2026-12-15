@@ -8,6 +8,7 @@ import {
   type ClosePreviewDto,
   type CloseResultDto,
 } from "@erp/core/contracts/period-close";
+import { forgetCompanyBooks } from "../app/company-books.ts";
 import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
 
 export type Pending =
@@ -124,8 +125,7 @@ export async function execute(
       setResult(closed);
       setPreview(null);
       setPending(null);
-      void client.invalidateQueries({ queryKey: ["ledger-live", company.code] });
-      void client.invalidateQueries({ queryKey: ["close-periods", company.code] });
+      void forgetCompanyBooks(client, company.code);
     } else {
       const opened = await masterRequest(`${base}/open-next`, openedPeriodSchema, {
         method: "POST",
@@ -137,10 +137,7 @@ export async function execute(
         month === 12 ? `${year + 1}-01` : `${year}-${String(month + 1).padStart(2, "0")}`;
       if (opened.month !== expected || opened.status !== "open")
         throw new MasterDataFailure("invalid");
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ["close-periods", company.code] }),
-        client.invalidateQueries({ queryKey: ["ledger-periods", company.code] }),
-      ]);
+      await forgetCompanyBooks(client, company.code);
       setPending(null);
       next(opened.month);
     }

@@ -74,6 +74,7 @@ export function PeriodDialog({
   const { period, action } = target;
   const preview = useQuery({
     queryKey: deferralKeys.entry(company, scheduleId, period, action),
+    meta: { company },
     queryFn: ({ signal }) => previewEntry(company, scheduleId, period, action, signal),
     retry: false,
     gcTime: 0,

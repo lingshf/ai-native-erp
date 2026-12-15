@@ -44,6 +44,7 @@ export type SegmentOptions = ReturnType<typeof useSegmentOptions>;
 export function useSegments(query: SegmentsQueryDto | null) {
   return useQuery({
     queryKey: ["ma-segments", query],
+    meta: { company: query?.company },
     enabled: query !== null,
     staleTime: 0,
     queryFn: ({ signal }) => {

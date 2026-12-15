@@ -15,6 +15,7 @@ import { ReportAiAction } from "./report-ai-action.tsx";
 function useLedgerPeriods(company: CompanyDto, params: URLSearchParams) {
   const periods = useInfiniteQuery({
     queryKey: ["ledger-periods", company.code],
+    meta: { company: company.code },
     staleTime: 0,
     refetchOnMount: "always",
     initialPageParam: "",

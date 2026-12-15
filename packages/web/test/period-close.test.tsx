@@ -1,9 +1,19 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { QueryClient } from "@tanstack/react-query";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, it, expect, vi } from "vitest";
 import type { ClosePreviewDto, CloseResultDto } from "@erp/core/contracts";
 import { buildReports, defaultAccounts, withCashFlow } from "@erp/core/domain";
 import { App } from "../src/App.tsx";
+import { forgetCompanyBooks } from "../src/app/company-books.ts";
+import { useSegments } from "../src/management/use-segments.ts";
 afterEach(() => {
   window.history.replaceState(null, "", "/");
   vi.restoreAllMocks();
@@ -160,6 +170,20 @@ it("drills preview amounts at the same compound pin and retries unknown close/ne
   await screen.findByText(/结果未知/u);
   expect(screen.getByLabelText("期间")).toHaveProperty("disabled", true);
   expect(screen.getByRole("button", { name: "打开下一期间" })).toHaveProperty("disabled", true);
+  const stalePeriods = {
+    pages: [{ items: [{ month: "2026-12", status: "closed", revision: 2 }], nextCursor: null }],
+    pageParams: [""],
+  };
+  // D1221: the ledger page's periods read, owned by the company, cached as before open-next.
+  await act(() =>
+    client.fetchQuery({
+      queryKey: ["ledger-periods", "DEFAULT"],
+      queryFn: () => stalePeriods,
+      meta: { company: "DEFAULT" },
+      staleTime: 0,
+    }),
+  );
+  expect(client.getQueryData(["ledger-periods", "DEFAULT"])).toBe(stalePeriods);
   fireEvent.click(screen.getByRole("button", { name: "重试原命令" }));
   await waitFor(() => expect(screen.getByLabelText("期间")).toHaveProperty("value", "2027-01"));
   expect(screen.getByRole("button", { name: "预览结账" })).toHaveProperty("disabled", false);
@@ -175,7 +199,8 @@ it("drills preview amounts at the same compound pin and retries unknown close/ne
     "/api/v1/periods/2026-12/open-next",
     "/api/v1/periods/2026-12/open-next",
   ]);
-  expect(client.getQueryState(["ledger-periods", "DEFAULT"])?.isInvalidated).toBe(true);
+  // D1221: open-next dropped the unshown periods read, so the ledger page reads them afresh.
+  expect(client.getQueryState(["ledger-periods", "DEFAULT"])).toBeUndefined();
   await act(async () => {
     window.location.hash = "/ledger-reports?company=DEFAULT&month=2026-12";
   });
@@ -183,10 +208,6 @@ it("drills preview amounts at the same compound pin and retries unknown close/ne
   expect(
     within(screen.getByLabelText("期间")).getByRole("option", { name: "2027-01" }),
   ).toBeTruthy();
-  const stalePeriods = {
-    pages: [{ items: [{ month: "2026-12", status: "closed", revision: 2 }], nextCursor: null }],
-    pageParams: [""],
-  };
   await act(async () => {
     client.setQueryData(["ledger-periods", "DEFAULT"], stalePeriods);
     window.location.hash = "/ledger-reports?company=DEFAULT&month=2027-01";
@@ -298,4 +319,26 @@ it("keeps open-next a secondary action on a closed period without offering a new
     "message-bar info",
   );
   expect(screen.queryByRole("button", { name: "预览结账" })).toBeNull();
+});
+
+it("forgets only the reads a company owns: an object key by its owner, not another company's CNY", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async () => new Response("{}", { status: 404 })),
+  );
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const segments = { company: "CNY", month: "2026-01", dimension: "DEPT" };
+  const shown = renderHook(() => useSegments(segments), {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+  });
+  await waitFor(() =>
+    expect(client.getQueryState(["ma-segments", segments])?.status).toBe("error"),
+  );
+  shown.unmount();
+  client.setQueryData(["fx-currency-scale", "OTHER", "CNY"], 2);
+  await forgetCompanyBooks(client, "CNY");
+  expect(client.getQueryState(["ma-segments", segments])).toBeUndefined();
+  expect(client.getQueryData(["fx-currency-scale", "OTHER", "CNY"])).toBe(2);
 });
