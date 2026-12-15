@@ -329,6 +329,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-59 (D1225): appended after share-based-payment.
+  [
+    "/debt-restructuring",
+    "/debt-restructuring",
+    "../src/debt-restructuring/DebtRestructuring.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -551,6 +559,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.liabilities",
     "shell.shareBasedPayment",
     "/share-based-payment",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.liabilities",
+    "shell.debtRestructuring",
+    "/debt-restructuring",
     false,
   ],
   [

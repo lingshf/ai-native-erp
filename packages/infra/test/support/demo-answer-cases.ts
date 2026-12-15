@@ -45,6 +45,7 @@ import { assetGroupImpairmentAnswerCases } from "./demo-answer-cases-asset-group
 import { costOfCapitalAnswerCases } from "./demo-answer-cases-cost-of-capital.ts";
 import { economicValueAddedAnswerCases } from "./demo-answer-cases-economic-value-added.ts";
 import { shareBasedPaymentAnswerCases } from "./demo-answer-cases-share-based-payment.ts";
+import { debtRestructuringAnswerCases } from "./demo-answer-cases-debt-restructuring.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./demo-answer-cases-business-event.ts";
 import { fxRateAnswerCases } from "./demo-answer-cases-fx-rate.ts";
@@ -104,6 +105,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...costOfCapitalAnswerCases,
   ...economicValueAddedAnswerCases,
   ...shareBasedPaymentAnswerCases,
+  ...debtRestructuringAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,

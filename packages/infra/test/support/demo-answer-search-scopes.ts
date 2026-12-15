@@ -86,6 +86,9 @@ import {
   type ShareBasedPaymentInput,
   calculateShareBasedPayment,
   shareBasedPaymentContextResult,
+  type DebtRestructuringInput,
+  calculateDebtRestructuring,
+  debtRestructuringContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -161,6 +164,11 @@ const economicValueAddedClaims = (input: EconomicValueAddedInput) => {
 /** FA-29's two enum claims, decided inside the calculation (FAMA-58, D1217). */
 const shareBasedPaymentClaims = (input: ShareBasedPaymentInput) => {
   const calculated = calculateShareBasedPayment(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+/** FA-30's two enum claims, decided inside the calculation (FAMA-59, D1225). */
+const debtRestructuringClaims = (input: DebtRestructuringInput) => {
+  const calculated = calculateDebtRestructuring(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -274,6 +282,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: shareBasedPaymentClaims,
   },
+  {
+    ...reshaped(
+      "debtRestructuring",
+      "input",
+      calculateDebtRestructuring,
+      debtRestructuringContextResult,
+    ),
+    claim: debtRestructuringClaims,
+  },
 ];
 
 /**
@@ -298,9 +315,16 @@ export const splitSearchScopes = {
   ],
   /**
    * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;
-   * FAMA-56, FAMA-57 and FAMA-58 (rule 37) join it, as the main file is already near 10 s.
+   * FAMA-56, FAMA-57, FAMA-58 and FAMA-59 (rule 37) join it, as the main file is already near
+   * 10 s.
    */
-  slow: ["assetGroupImpairment", "costOfCapital", "economicValueAdded", "shareBasedPayment"],
+  slow: [
+    "assetGroupImpairment",
+    "costOfCapital",
+    "economicValueAdded",
+    "shareBasedPayment",
+    "debtRestructuring",
+  ],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";
 
