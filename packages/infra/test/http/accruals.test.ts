@@ -1,7 +1,11 @@
 // FG32-B §7 (D1208, D1209): the accrual endpoints on the real ledger — status codes, refusals with
-// their fields, replay, and what each refusal leaves unchanged.
+// their fields, replay, what each refusal leaves unchanged, and the A and R journals ✦ reads.
+import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { AiAssistantService, AiInterpretService } from "@erp/core/application";
 import type { AccrualPreviewResult } from "@erp/core/contracts/accrual";
+import { executorAiReads } from "../../src/ai-composition.ts";
+import { DemoAiAdapter } from "../../src/demo-ai.ts";
 import {
   accrualCounts,
   accrualHttp,
@@ -13,7 +17,15 @@ import {
 } from "../support/accrual-http.ts";
 import { accrualAccounts as acc, forcePeriodStatus } from "../support/accrual-seed.ts";
 import { idCounter } from "../support/deferral-schedule-http.ts";
-import { expectFxError, overApi, overServices } from "../support/fx-worker-api.ts";
+import { recordingPort } from "../support/ai-intent.ts";
+import {
+  type Call,
+  expectFxError,
+  overApi,
+  overServices,
+  type WorkerServices,
+} from "../support/fx-worker-api.ts";
+import { withReadonly } from "../support/trade-ledger.ts";
 
 const env = useAccrualLedger("erp-fg32b-http");
 const key = idCounter(100);
@@ -139,5 +151,62 @@ describe("FG32-B accrual endpoints", () => {
       expect((await call("GET", unknown)).status).toBe(404);
       expect((await call("POST", `${unknown}/reverse/preview`, {})).status).toBe(404);
     });
+  });
+});
+
+type Entry = { module: string | null; sourceRef: string };
+const entryOf = async (call: Call, id: string) =>
+  ((await call("GET", `/api/v1/journals/${id}?company=A`)).body as { entry: Entry }).entry;
+/** The seeded cash sale: a manual journal, whose ✦ context is main's key set. */
+const seededSaleId = () =>
+  withReadonly(
+    env.ledger.filename,
+    (raw) =>
+      raw
+        .prepare("SELECT id FROM journal_entries WHERE source_ref LIKE 'FG32A-SOURCE-%'")
+        .pluck()
+        .get() as string,
+  );
+const keysOf = (value: unknown) => Object.keys(value as object).sort();
+
+describe("FG32-B journals A and R (AC3, AC9)", () => {
+  it("posts both under ACCRUE with their two source refs; ✦ reads them with main's key set", async () => {
+    const saleId = await seededSaleId();
+    const adapter = recordingPort(new DemoAiAdapter());
+    await overApi(
+      env,
+      async (call) => {
+        const http = accrualHttp(call);
+        const detail = await http.detail(await http.created(accrualRequest(), key()));
+        const ids = [detail.accrualEntryId, detail.settlement?.entryId ?? ""];
+        const entries = await Promise.all(ids.map((id) => entryOf(call, id)));
+        expect(entries.map((entry) => [entry.module, entry.sourceRef])).toEqual([
+          ["ACCRUE", `ACCRUE:${detail.id}:post`],
+          ["ACCRUE", `ACCRUE:${detail.id}:rev`],
+        ]);
+        for (const journalId of [saleId, ...ids]) {
+          const scope = { kind: "journalEntry", journalId };
+          const body = { company: "A", month: "2026-01", scope, teaching: true, language: "en" };
+          expect((await call("POST", "/api/v1/ai/interpret", body)).status).toBe(200);
+        }
+        expect(adapter.calls).toHaveLength(3);
+        const [sale, ...accrual] = adapter.calls.map(
+          (sent) => sent.context as { entry: { module: string | null } },
+        );
+        for (const context of accrual) {
+          expect(context.entry.module).toBe("ACCRUE");
+          expect(keysOf(context)).toEqual(keysOf(sale));
+          expect(keysOf(context.entry)).toEqual(keysOf(sale?.entry));
+        }
+      },
+      (services: WorkerServices) => {
+        const reads = executorAiReads(services);
+        return {
+          aiProvider: "demo",
+          assistant: new AiAssistantService(reads, adapter.port, { id: randomUUID }, 3000),
+          aiInterpret: new AiInterpretService(reads.interpret, adapter.port, 3000),
+        };
+      },
+    );
   });
 });
