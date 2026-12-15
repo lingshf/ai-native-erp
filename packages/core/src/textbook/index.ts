@@ -377,3 +377,16 @@ export {
 } from "./fa29-share-based-payment.ts";
 export { fa29Contrasts } from "./fa29-share-based-payment-contrasts.ts";
 export { fa29Figures } from "./figures-fa29.ts";
+export type * from "./debt-restructuring-types.ts";
+export {
+  type Fa30CreditorRow,
+  type Fa30DebtorRow,
+  fa30DebtRestructuring,
+  fa30Equity,
+  fa30Expectation,
+  fa30FieldErrors,
+  fa30Inputs,
+  withFa30,
+} from "./fa30-debt-restructuring.ts";
+export { fa30Contrasts, fa30Grid } from "./fa30-debt-restructuring-contrasts.ts";
+export { fa30Figures } from "./figures-fa30.ts";

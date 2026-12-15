@@ -141,6 +141,9 @@
     "./contracts/share-based-payment": "./src/contracts/share-based-payment.ts",
     "./contracts/share-based-payment-claims": "./src/contracts/share-based-payment-claims.ts",
     "./contracts/share-based-payment-schema": "./src/contracts/share-based-payment-schema.ts",
+    "./contracts/debt-restructuring": "./src/contracts/debt-restructuring.ts",
+    "./contracts/debt-restructuring-claims": "./src/contracts/debt-restructuring-claims.ts",
+    "./contracts/debt-restructuring-schema": "./src/contracts/debt-restructuring-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

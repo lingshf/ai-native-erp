@@ -319,6 +319,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("shareBasedPayment"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-59 (D1225): FA-30's debt restructuring inputs by method; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("debtRestructuring"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,
