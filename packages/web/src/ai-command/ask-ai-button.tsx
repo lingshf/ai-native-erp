@@ -63,8 +63,8 @@ export function AskAiButton({ language }: { language: Language }) {
           <CommandBar
             language={language}
             prompt={prompt}
-            close={(toPage) => {
-              if (toPage) opener.current = document.getElementById("workspace-main");
+            close={(focusTo) => {
+              if (focusTo) opener.current = focusTo;
               setPrompt(undefined);
             }}
           />

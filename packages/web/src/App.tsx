@@ -46,9 +46,8 @@ export function App() {
 
 function Workspace() {
   const { pathname, search } = useLocation();
-  const snapshotReports = isSnapshotReport(pathname);
   // FAMA-02c (D842): links keep the open company; a company switch remounts the page.
-  const { keep, reportSearch } = linkKeep(pathname, search);
+  const links = linkKeep(pathname, search);
   const [epoch, remount] = useReducer((count: number) => count + 1, 0);
   const { preferences, issues, changePreferences } = useWorkspacePreferences();
   // Shared by the sidebar and the appbar's favourite toggle (NAV-01d).
@@ -58,7 +57,9 @@ function Workspace() {
       <AppBar
         preferences={preferences}
         onPreferences={changePreferences}
-        companySwitch={!(pathname === "/" || pathname === "/migration" || snapshotReports)}
+        companySwitch={
+          !(pathname === "/" || pathname === "/migration" || isSnapshotReport(pathname))
+        }
         onSwitch={remount}
         pathname={pathname}
         nav={nav}
@@ -68,8 +69,7 @@ function Workspace() {
         <Sidebar
           language={preferences.language}
           pathname={pathname}
-          keep={keep}
-          reportSearch={reportSearch}
+          {...links}
           nav={nav}
           onNav={onNav}
         />
@@ -77,7 +77,7 @@ function Workspace() {
           preferences={preferences}
           issues={issues}
           epoch={epoch}
-          sandboxBanner={keep !== ""}
+          sandboxBanner={links.keep !== ""}
         />
       </div>
     </div>

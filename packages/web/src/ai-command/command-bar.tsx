@@ -58,8 +58,8 @@ export default function CommandBar({
   prompt,
 }: {
   language: Language;
-  /** `toPage`: a page opened, so focus moves to it rather than back to the opener. */
-  close: (toPage?: boolean) => void;
+  /** `focusTo`: where focus goes instead of back to the opener (the main area after a page opened). */
+  close: (focusTo?: HTMLElement | null) => void;
   prompt?: string;
 }) {
   const dialog = useModalDialog(close);
@@ -123,7 +123,7 @@ export default function CommandBar({
         t={t}
         input={input}
         sendLabel={demo ? status.send : text.send}
-        opened={() => close(true)}
+        opened={() => close(document.getElementById("workspace-main"))}
       />
       {intent.pending && <AiStatusBar>{t("ai.pending")}</AiStatusBar>}
       {intent.error !== undefined && <AiErrorBar t={t} error={intent.error} />}
