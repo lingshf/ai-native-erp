@@ -3,15 +3,14 @@
 import { randomUUID } from "node:crypto";
 import { CostingPostingService, JournalService } from "@erp/core/application";
 import { journalTools } from "../../src/storage/journals.ts";
+import type { Call } from "./fx-worker-api.ts";
 import type { InventoryTestLedger } from "./inventory-ledger.ts";
 
-/** Posts one manual journal on `day`: `amount` ("x.xx") debited to `debit`, credited to `credit`. */
-export async function postManualJournal(
-  env: InventoryTestLedger,
-  company: string,
-  day: string,
-  entry: { readonly debit: string; readonly credit: string; readonly amount: string },
-) {
+/** One manual journal: `amount` ("x.xx") debited to `debit`, credited to `credit`. */
+type ManualEntry = { readonly debit: string; readonly credit: string; readonly amount: string };
+
+/** The draft of a manual journal on `day` for `entry`. */
+function manualDraft(day: string, entry: ManualEntry) {
   const leg = (account: string, side: "debit" | "credit") => ({
     account,
     debit: side === "debit" ? entry.amount : "",
@@ -19,7 +18,7 @@ export async function postManualJournal(
     dimensions: {},
     suspense: null,
   });
-  const draft = {
+  return {
     id: randomUUID(),
     revision: 0,
     sourceRef: `GLCOST04-${randomUUID()}`,
@@ -31,6 +30,16 @@ export async function postManualJournal(
     headerDimensions: {},
     lines: [leg(entry.debit, "debit"), leg(entry.credit, "credit")],
   };
+}
+
+/** Posts one manual journal on `day` directly on `env.store`. */
+export async function postManualJournal(
+  env: InventoryTestLedger,
+  company: string,
+  day: string,
+  entry: ManualEntry,
+) {
+  const draft = manualDraft(day, entry);
   // `overApi` reopens `env.store`, so the journal service is built on the current one.
   const journals = new JournalService(env.store, journalTools);
   const saved = await journals.save(company, draft as never);
@@ -43,6 +52,41 @@ export async function postManualJournal(
     idempotencyKey: randomUUID(),
     confirmation: "POST",
   });
+}
+
+/**
+ * FLAKY-07: posts the same manual journal as {@link postManualJournal} through the journal HTTP
+ * routes (save draft, preview, confirm), so it can share one running API with the previews.
+ */
+export async function postManualJournalOver(
+  call: Call,
+  company: string,
+  day: string,
+  entry: ManualEntry,
+) {
+  const sent = async (url: string, body: object, status: number) => {
+    const reply = await call("POST", url, body);
+    if (reply.status !== status) throw new Error(`${url}: ${JSON.stringify(reply.body)}`);
+    return reply.body as Record<string, unknown>;
+  };
+  const { aiFilled: _, ...draft } = await sent(
+    "/api/v1/journals/drafts",
+    { company, draft: manualDraft(day, entry) },
+    201,
+  );
+  const shown = await sent("/api/v1/journals/preview", { company, draft }, 200);
+  await sent(
+    "/api/v1/journals/confirm",
+    {
+      company,
+      draftId: draft.id,
+      revision: draft.revision,
+      fingerprint: shown.fingerprint,
+      idempotencyKey: randomUUID(),
+      confirmation: "POST",
+    },
+    200,
+  );
 }
 
 type Store = InventoryTestLedger["store"];
