@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef } from "react";
+import { type MouseEvent, type RefObject, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { label, type Language } from "../ui/index.ts";
 import { linkKeep, menuHref } from "../app/nav-href.ts";
@@ -10,6 +10,10 @@ import { aiCommandLabels } from "./ai-command-labels.ts";
 const listed = 5;
 
 const withCount = (template: string, count: number) => template.replace("{n}", String(count));
+
+/** A click the browser turns into a new tab or window, as the leave guards also treat it. */
+const newTabClick = (event: MouseEvent) =>
+  event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
 
 type PageMatchesProps = {
   language: Language;
@@ -69,6 +73,8 @@ export function PageMatches({ language, query, input, jump, opened }: PageMatche
               <Link
                 to={href}
                 onClick={(event) => {
+                  // A modified or non-primary click opens the page elsewhere; the bar stays.
+                  if (newTabClick(event)) return;
                   // The open page is not opened again.
                   if (href === pathname + search) event.preventDefault();
                   opened();
