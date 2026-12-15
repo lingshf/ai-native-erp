@@ -1245,8 +1245,10 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1213 | 表 | FAMA-57 设计：新增 MA-24 经济增加值计算器 `/management/economic-value-add`… | [design/tasks/FAMA-57-economic-value-added.md:475](tasks/FAMA-57-economic-value-added.md) |
 | D1214 | 表 | NAV-01t 偏离任务书候选（TL 裁定）：<br>① 候选 3 试测“把 22 个 `migration.*` 键移… | [design/tasks/NAV-01t-first-screen-slimming.md:117](tasks/NAV-01t-first-screen-slimming.md) |
 | D1215 | 表 | FAMA-57 nav-search 预算补列（TL 裁定）：<br>① 任务书要求的菜单别名迁移（“EVA”“NOPA… | [design/tasks/FAMA-57-economic-value-added.md:476](tasks/FAMA-57-economic-value-added.md) |
-| D1216 | 表 | S68 范围、顺序、人员与首屏 / bundle 预算：<br>① **顺序**：FAMA-58（FA-29 股份支付，… | [design/tasks/S68.md:190](tasks/S68.md) |
+| D1216 | 表 | S68 范围、顺序、人员与首屏 / bundle 预算：<br>① **顺序**：FAMA-58（FA-29 股份支付，… | [design/tasks/S68.md:191](tasks/S68.md) |
 | D1217 | 表 | FAMA-58 设计：新增 FA-29 股份支付计算器 `/share-based-payment`（导航“财务会计专题… | [design/tasks/FAMA-58-share-based-payment.md:425](tasks/FAMA-58-share-based-payment.md) |
 | D1218 | 表 | NAV-01e 设计：Ctrl+K 命令栏增加“页面”本地匹配 | [design/tasks/NAV-01e-command-bar-page-jump.md:147](tasks/NAV-01e-command-bar-page-jump.md) |
 | D1219 | 表 | FAMA-58 ✦ 回答长度（TL 裁定，修订 D1217 回答顺序）：按 D1217 原顺序，英文 + 教学下 w3 … | [design/tasks/FAMA-58-share-based-payment.md:426](tasks/FAMA-58-share-based-payment.md)；[design/tasks/FAMA-58-share-based-payment.md:242](tasks/FAMA-58-share-based-payment.md) |
 | D1220 | 表 | NAV-01e bundle（TL 裁定，补充 D1218 验收 e9）：非 ±0 项的漂移来自懒加载命令栏导入 `li`… | [design/tasks/NAV-01e-command-bar-page-jump.md:148](tasks/NAV-01e-command-bar-page-jump.md) |
+| D1221 | 表 | 关账命令的缓存失效（TL 裁定，PO 记录）：v0.44.0 门 2 第 5 次运行在场景 91e 发现 | [design/tasks/S68.md:192](tasks/S68.md) |
+| D1222 | 表 | v0.44.0 候选应用树（TL 裁定，PO 记录）：<br>① 应用树由 `bfee80d`（S66 终点，原候选）移… | [design/tasks/S68.md:193](tasks/S68.md)；[design/tasks/S68.md:288](tasks/S68.md) |
