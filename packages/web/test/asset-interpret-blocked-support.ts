@@ -31,10 +31,16 @@ export function expectBlockedAndDescribed(page: BlockedExplain) {
   return button;
 }
 
-/** Enter on the focused ✦ and a click both leave the panel closed. */
+/**
+ * Enter on the focused ✦ and a click both leave the panel closed. The panel is lazy, so its absence
+ * alone proves little; `aria-expanded` is checked after each action, or a click that opened it and
+ * a second that closed it would pass.
+ */
 export function expectActivationIgnored(page: BlockedExplain, button: HTMLElement) {
   press("Enter");
+  expect(button.getAttribute("aria-expanded")).toBe("false");
   fireEvent.click(button);
+  expect(button.getAttribute("aria-expanded")).toBe("false");
   expect(panel(page.language)).toBeNull();
 }
 
