@@ -32,6 +32,7 @@ FR-132 对这一类的要求是“自动冲回”“跨期可追”，以及“�
 | 12 | 名字不冲突：`git grep -n -w -e ACCRUE -e accruals -e accrual_entry_id -- packages scripts` 只有 `demo-ai-interpret.ts:89` 一句英文说明里的 “accruals”，无代码标识符 | 命令输出 |
 | 13 | 规划器把公司累计周转（`journal_seals` 末值）加上本次各凭证借方合计，超过 `Number.MAX_SAFE_INTEGER` 即 `journalError("lines","money")`；每张凭证提交时写入新的累计值。冲销 R 的借方合计 = A 的金额，所以一对 A + R 消耗 2 × 金额 | `packages/core/src/domain/journals.ts:236–241`；`packages/infra/src/storage/journal-posting.ts:63–68` |
 | 22 | 累计周转只在两处读入：凭证服务把 `repo.journalTurnover` 作为规划器的 `turnover` 输入；期末关闭在生成结账凭证前自行做同一上限检查；仓储实现在 infra 一处 | `packages/core/src/application/journals.ts:217,226`；`packages/core/src/application/period-close.ts:81–84`；`packages/infra/src/storage/journal-posting.ts:5`、`packages/infra/src/storage/journals.ts:62` |
+| 23 | 期间维护（`setPeriod`）不能把状态设为 `closed`：服务入口直接 400 `INVALID_INPUT`（自 M0-13 #22 起）；关闭月份只经期末关闭 | `packages/core/src/application/master-data.ts:244` |
 | 14 | 更正规划从仓储读取原凭证与已有更正链；规划时原凭证必须已在库中 | `packages/core/src/application/journals.ts:201–204` |
 | 15 | 规划器只检查**本张凭证日期**所在期间为 `open`，不检查原凭证期间，所以原凭证所在月已关闭时仍可经更正链冲销（开工时按 §4 前提 (c) 重核） | `packages/core/src/domain/journals.ts:228–229` |
 | 16 | 建公司只初始化该会计年度 1–12 月共 12 个开放期间；次年 1 月只能在 12 月关闭后由 `openNext` 建立；已关闭期间不能改回（frozen 可改回 open） | `packages/core/src/application/master-data.ts:148–157`；`packages/core/src/application/period-close.ts:219–240`；`packages/core/src/domain/master-data.ts:193–203` |
@@ -91,7 +92,7 @@ FR-132 对这一类的要求是“自动冲回”“跨期可追”，以及“�
 - **作废**：只对待冲回应计；检查次序同上，期间检查改为 M 不是 `open` 409 `period_closed`（`field = period`）。已冲回的一对不能作废（撤销一对另立切片）。作废后同期同名可重用（§4 ④ 只计未作废的应计）。
 - **漏冲控制**：按 D1209 ①，若存在冲回日落在某月、仍待冲回的应计，则该月不能关闭，没有越过开关：
   - 期末关闭（`period-close`）：预览新增 `pendingAccruals`（至多 50 条 `{ id, name, period, accrualEntryId, reversalDate }` 与 `pendingAccrualCount`），非空时确认返回 409 `accrual_pending` 且不写库；`annual` 模式 12 月连带关闭当年其余期间时（现状 17），这些月份一并检查；`annual` 模式下非 12 月的“关闭”是冻结，也同样拦截（它是该模式的月末关闭）。
-  - 期间维护把状态改为 `closed`：409 `accrual_pending`，与在途转入的先例同处检查（现状 19）。改为 `frozen` 不拦截（可改回 `open`，改回时自动冲回）。
+  - 期间维护：本就不能设 `closed`（现状 23，既有 400 不变），所以漏冲控制只实现在期末关闭（含 `annual` 冻结与 12 月连带关闭），期间维护不加关闭拦截。改为 `frozen` 不拦截（可改回 `open`，改回时自动冲回）。
   - 不改 `closeState` / `closeBlockers`：它们也供 AI-05 首页计数与 ✦ 上下文使用（现状 20）；首页计数不含待冲回应计，作为已知差异另立候选。期末关闭页在有 `pendingAccruals` 时禁用确认，逐条显示并给出“生成冲回”链接到 `/deferral-schedules/accruals/:id`。
 - 年末受支持流程（真实流程，不用夹具直接改期间）：建公司（2026 年 12 个开放期间）→ 对 M = 2026-12 确认，得 A 2026-12-31、状态“待冲回” → 按既有期末流程关闭 2026-12（`annual` 模式连带关闭当年）→ `openNext` 建 2027-01，自动得 R 2027-01-01，状态“已冲回”。
 - **冲回无来源拒绝**（FR-132）由结构保证：R 与作废凭证 V 只能出现在成对确认的 ②、开期自动冲回、手动生成冲回或作废里，全部只从已入库的 A 派生、不接受日期 / 金额 / 科目输入；A、R 的 `module = "ACCRUE"`，通用凭证更正通道因模块不符被拒（现状 4），冲销凭证 R 也不能再被更正；迁移 039 的触发器拒绝没有 A → R（或 V）`reverse` 边、或日期与结局不符的 `accrual_settlements` 行（§6）。
@@ -132,7 +133,7 @@ FR-132 对这一类的要求是“自动冲回”“跨期可追”，以及“�
 | 3d | 用例 3b 自动失败后，再调用一次 `openNext` 2026-12 | 返回已开放的 2027-01 并再次尝试自动冲回（现状 21）；成功则了结，不重复生成 R |
 | 4 | M = 2026-02；M = 2028-02（公司 2028 年） | 成对：A 2026-02-28、R 2026-03-01；A 2028-02-29（闰年）、R 2028-03-01 |
 | 5 | M = 2026-04 开放、2026-05 为 `frozen`；之后经期间维护把 2026-05 改回 `open` | 确认走待冲回；改回 `open` 时自动得 R 2026-05-01 |
-| 5c | 接用例 5 改回前，经期间维护把 2026-05 改为 `closed`；或对 2026-05 期末关闭 | 均 409 `accrual_pending`，期间状态与凭证数不变；改为 `frozen` 不拦截 |
+| 5c | 接用例 5 改回前，对 2026-05 期末关闭；再经期间维护把 2026-05 改为 `closed` | 期末关闭 409 `accrual_pending`，期间状态与凭证数不变；期间维护返回既有 400 `INVALID_INPUT`（不变，现状 23）；改为 `frozen` 不拦截 |
 | 5b | M = 2026-04 开放、2026-05 为 `closed`（夹具） | `period_closed`，`field = reversalPeriod`，凭证数不变 |
 | 6 | M = 2026-01 已关闭 | `period_closed`，`field = period` |
 | 7 | 用例 1 之后再建 `name = "1月电费 "`（尾空格）、M = 2026-01；再建同名、M = 2026-02 | 前者 `duplicate`；后者通过 |
@@ -179,7 +180,7 @@ FR-132 对这一类的要求是“自动冲回”“跨期可追”，以及“�
 
 没有修改、删除或撤销已冲回一对的接口（§1）；也没有可指定日期、金额或科目的冲回 / 作废接口。
 
-既有接口的增量（只加字段，不改既有字段）：期末关闭预览加 `pendingAccruals`、`pendingAccrualCount`，确认在其非空时 409 `accrual_pending`；`openNext` 与期间维护改为 `open` 的响应加可选 `accrualReversals: { posted, pending }`；期间维护改为 `closed` 时 409 `accrual_pending`（响应带同形的 `pendingAccruals`）。
+既有接口的增量（只加字段，不改既有字段）：期末关闭预览加 `pendingAccruals`、`pendingAccrualCount`，确认在其非空时 409 `accrual_pending`；`openNext` 与期间维护改为 `open` 的响应加可选 `accrualReversals: { posted, pending }`。期间维护设 `closed` 仍是既有 400（现状 23），不加字段。
 
 ### §8 ✦
 
@@ -190,7 +191,7 @@ FR-132 对这一类的要求是“自动冲回”“跨期可追”，以及“�
 - 不新增导航项，导航标签“摊销计划 / Deferral schedules”不改（首屏 ±0）。在 `/deferral-schedules/*` 页面顶部加两个页签链接：“摊销计划 / Deferral schedules”与“应计与冲回 / Accruals”，当前页签 `aria-current="page"`。应计子路径 `/deferral-schedules/accruals`（列表）与 `/deferral-schedules/accruals/:id`（明细），由页面内嵌套 `Routes` 处理（现状 9）；应计子树单独懒加载，摊销计划用户不为它付字节。
 - 主路径：列表 →“新建”表单（类型单选且无预选、名称、依据、金额、期间、两个科目）→“预览”显示两张凭证与两个日期（待冲回路径显示 A 与“冲回日 YYYY-MM-DD，待该期间开放后生成”）→“确认” → 明细。明细显示依据、状态文字（“已冲回” / “已作废” / “待冲回”）、凭证（id 与日期）、“冲回来源：本笔计提”；待冲回时显示“生成冲回”与“作废”两个按钮，各自先预览 R / V 再确认（没有可编辑字段）。列表有状态列，待冲回非零时列表顶部显示“待冲回 n 笔”。
 - 异步转换（S66 写操作两行要求）：预览在途时改任一字段，迟到的响应被丢弃、不显示；已有预览后改任一字段，预览清空、“确认”禁用直到重新预览；确认在途时按钮禁用防重复提交；确认失败显示错误并禁用“确认”，用户改字段、重新预览后可再次确认，且请求带新指纹，旧指纹不再发送。“生成冲回” / “作废”没有可编辑字段，失败后的恢复动作是“重新预览”：失败时清除旧预览与旧指纹、禁用“确认”、启用“重新预览”，重新预览成功后才可确认；同一次确认遇网络失败重试时沿用同一 `commandKey` 与指纹（服务端重放原回执，不生成第二张 R / V），重新预览则换新的 `commandKey`。
-- 期末关闭页（`web/src/period-close/`）：预览有 `pendingAccruals` 时禁用“确认关闭”，列出每笔（名称、期间、冲回日）并给出“生成冲回”链接到该笔明细；超过 50 笔显示总数。期间维护改 `closed` 被拒时显示同一列表。文案放在这些懒加载页面自己的模块里，不进 `ui/labels.ts`；若既有错误显示机制迫使改 `ui/labels.ts`，停下报 TL。
+- 期末关闭页（`web/src/period-close/`）：预览有 `pendingAccruals` 时禁用“确认关闭”，列出每笔（名称、期间、冲回日）并给出“生成冲回”链接到该笔明细；超过 50 笔显示总数。文案放在这些懒加载页面自己的模块里，不进 `ui/labels.ts`；若既有错误显示机制迫使改 `ui/labels.ts`，停下报 TL。
 - 教学模式开：明细与预览下方显示“两期影响”表（M：损益 ±金额；M+1 月 1 日：反向同额）和一句说明“下月实际发票全额入账后，下月只留实际与估计的差额”；关：不显示。
 - 跳转全部用路由器 `Link` / `navigate`（D677）。全键盘可用；红绿主题下状态以文字与图标区分；中英。
 
@@ -235,7 +236,7 @@ FR-132 对这一类的要求是“自动冲回”“跨期可追”，以及“�
 | AC5 | §4 两组检查次序：确认用用例 5b、6、7、8、9 各一条，`period_closed` 的 `field` 分别为 `period` / `reversalPeriod`；手动生成冲回与作废各用 404、`already_settled`、`period_closed`（冲回 `reversalPeriod`、作废 `period`）各一条；用例 3c、12、13；确认、冲回、作废的 `stale`、`command_reused` 各一条；冲回与作废预览带任何字段 400、确认缺 `commandKey` 或指纹 400；两家公司相同请求不冲突；同日 51 笔游标翻页不漏不重；`pendingCount` 与待冲回笔数一致 | HTTP 测试 |
 | AC5b | 周转容量检查：用例 8b 恰好通过、8c 差 1 分失败，预览与确认返回同一 `turnover_exceeded`；待冲回路径同样按 T₀ + 2a 判定（同一组 a 值）；用例 8e 计入既有预留；生成冲回与作废的防御检查有纯函数单测 | 核心单测（容量检查纯函数）与 HTTP 测试 |
 | AC5e | 容量预留（D1210）：用例 8d、8f 成立；凭证服务与期末关闭两处读入点都扣除预留（各有一条“未扣预留就会通过、扣除后被拒”的测试，期末关闭用结账凭证）；规划 R / V 时只排除该笔自身的预留；每个场景测试结束断言 T + Rsv ≤ MAX | HTTP 测试；核心单测 |
-| AC5c | 漏冲控制与开期自动冲回（D1209）：用例 3、3b、3d、5、5c 成立；`annual` 12 月连带关闭当年时，冲回日在其中某月的待冲回应计使确认 409 `accrual_pending`；自动冲回同键重放不重复生成 R；开期响应 `accrualReversals` 计数正确；`closeState` 形状与 AI-05 首页计数的既有测试不改即通过 | HTTP 测试（期末关闭、期间维护、应计） |
+| AC5c | 漏冲控制与开期自动冲回（D1209）：用例 3、3b、3d、5、5c 成立；`annual` 12 月连带关闭当年时，冲回日在其中某月的待冲回应计使确认 409 `accrual_pending`；自动冲回同键重放不重复生成 R；开期响应 `accrualReversals` 计数正确；`closeState` 形状与 AI-05 首页计数的既有测试不改即通过 | HTTP 测试（期末关闭、期间维护、应计）；期间维护设 `closed` 的既有 400 测试不改即通过 |
 | AC5d | 终态：场景结束时每笔应计都有 `accrual_settlements` 行，或仍可了结——冲回日所在月未关闭且 T + Rsv ≤ MAX（容量由 D1210 预留保证，不以“未关闭”单独认定）；对全部用例断言“不存在 M+1 已关闭而无了结行的应计” | 场景测试 SQL 断言 |
 | AC6 | 原子性：成对确认在最后一步（`accrual_settlements` 插入）注入失败时，A、R、两张凭证的回执、A → R 更正边、`accruals` 行都不存在，`journal_seals` 末值与写序号不变；手动生成冲回、作废、开期自动冲回在 `accrual_settlements` 插入注入失败时同样不留 R / V、回执与边（自动冲回失败时期间仍已开放）；成对预览后把 M+1 改为 `frozen`，确认因路径变为待冲回、指纹不符返回 `stale`，不留任何凭证 | 服务测试（可注入仓储） |
 | AC6b | 预览只读：用例 11 两条路径、生成冲回与作废的预览前后，`journal_entries`、`journal_lines`、`journal_corrections`、`journal_seals`、回执表、`accruals`、`accrual_settlements` 行数与写序号不变；随后确认提交的 A / R 日期、行与预览逐项相同 | 服务或 HTTP 测试 |
@@ -291,13 +292,13 @@ FR-132 对这一类的要求是“自动冲回”“跨期可追”，以及“�
 
 - **迁移**：039 是 S66 唯一迁移；派发时 main 上不得有其他在途迁移。
 - **专属文件**：`core/src/contracts/accrual*.ts`、`core/src/application/accrual-*.ts`；`infra/src/http/accruals.ts`、`infra/src/storage/accruals.ts`；039 迁移；`web/src/deferral/accruals/`；上列新测试与 `test/support/accrual-seed.ts`。
-- **共享文件**（只追加；前一项合并后 rebase 并重新 grep）：`posting-adapters.ts`（`DEFER` 行之后）；`migrations.ts`；`infra/src/http/index.ts`（路由登记，紧随 `registerDeferralScheduleRoutes`，`:42,222`）；`infra/src/storage/master-data.ts`（仓储组装，`:48` 附近）；`web/src/DeferralSchedules.tsx`（只加页签与子路由）；`core/src/application/period-close.ts`（预览 `pendingAccruals`、确认拦截、`openNext` 后触发）与 `core/src/application/master-data.ts`（改 `closed` 拦截、改 `open` 后触发，紧随 `:283–284`）；`web/src/period-close/`（待冲回列表与禁用确认）；`core/src/application/journals.ts:217` 与 `period-close.ts:81` 的周转读入加预留（D1210）及对应的仓储查询；`packages/core/package.json` exports、`package-exports.test.ts`、`scripts/check-boundaries-data.mjs` 的 `applicationContracts`（`deferral-schedule` 条目之后，`:178,297`）；`scripts/test-shard-weights.json`。
-- **不碰**：导航、路由表、懒加载入口、`ui/labels.ts`（首屏 ±0）；✦ 范围目录与 `docs/user/ai.md`；FG32-A 的服务、迁移 038 与测试；既有迁移 001–038；凭证规划器与更正链逻辑（只登记 adapter；周转读入点只按 D1210 加预留）；期末关闭与期间维护除 D1209 的漏冲控制和开期触发外不改，`closeState` / `closeBlockers` 不改（§4 实现前提不成立时停下报 PO 与 TL）。
+- **共享文件**（只追加；前一项合并后 rebase 并重新 grep）：`posting-adapters.ts`（`DEFER` 行之后）；`migrations.ts`；`infra/src/http/index.ts`（路由登记，紧随 `registerDeferralScheduleRoutes`，`:42,222`）；`infra/src/storage/master-data.ts`（仓储组装，`:48` 附近）；`web/src/DeferralSchedules.tsx`（只加页签与子路由）；`core/src/application/period-close.ts`（预览 `pendingAccruals`、确认拦截、`openNext` 后触发）与 `core/src/application/master-data.ts`（只加改 `open` 后触发，紧随 `:283–284`）；`web/src/period-close/`（待冲回列表与禁用确认）；`core/src/application/journals.ts:217` 与 `period-close.ts:81` 的周转读入加预留（D1210）及对应的仓储查询；`packages/core/package.json` exports、`package-exports.test.ts`、`scripts/check-boundaries-data.mjs` 的 `applicationContracts`（`deferral-schedule` 条目之后，`:178,297`）；`scripts/test-shard-weights.json`。
+- **不碰**：导航、路由表、懒加载入口、`ui/labels.ts`（首屏 ±0）；✦ 范围目录与 `docs/user/ai.md`；FG32-A 的服务、迁移 038 与测试；既有迁移 001–038；凭证规划器与更正链逻辑（只登记 adapter；周转读入点只按 D1210 加预留）；期末关闭除 D1209 的漏冲控制与开期触发、期间维护除开期触发外不改（期间维护设 `closed` 的既有 400 不变），`closeState` / `closeBlockers` 不改（§4 实现前提不成立时停下报 PO 与 TL）。
 
 ## 决定
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
 | D1208 | FG32-B 设计：<br>① 单笔应计，`kind` 为 expense / revenue，必填无默认；`basis` 依据说明必填，作为应计的“来源”；<br>② 确认时 M+1 为 `open` 则在同一写事务内提交 M 月末的计提凭证 A，并经 ACCRUE adapter 的更正链 `reverse` A 生成 M+1 月 1 日的冲回凭证 R；M+1 不存在或 `frozen`（典型是年末）只提交 A 并记为待冲回，其后的了结按 D1209；任一步失败整体回滚；<br>③ “冲回无来源拒绝”由结构保证：R / V 只从已入库的 A 派生、冲回与作废接口不接受日期 / 金额 / 科目、通用更正通道因模块不符被拒、迁移触发器拒绝没有 A → R / V `reverse` 边或日期与结局不符的了结记录；<br>④ M 不开放或 M+1 已关闭返回 `period_closed` 并以 `field` 区分，不顺延（OQ-03）；同公司同期同名（未作废）返回 `duplicate`，服务内检查而非 UNIQUE；周转容量检查（容量预留按 D1210）在规划前由同一函数判定，超出返回 `turnover_exceeded`；检查次序为重放 → 校验 → 期间 → 重复 → 容量 → 指纹；预览是同路径演练后回滚，指纹覆盖 A / R 规划，确认在最后插入前比对；<br>⑤ 新 adapter `ACCRUE: []`；迁移 039 新增不可变表 `accruals` 与 `accrual_settlements`（outcome reversed / voided），本项唯一迁移；<br>⑥ 不新增导航项与 ✦ 范围，在 `/deferral-schedules/*` 内加“应计与冲回”页签与懒加载子树；教学模式显示“两期影响”；<br>⑦ 首屏 ±0，`DeferralSchedules` 路由 ≤ +600 B，新块 ≤ 10,240 B，`PeriodClose` 路由 ≤ +500 B，其余 ±0；<br>⑧ 实现前提（同事务先提交 A 再冲销、更正链冲销可跨月取日期、原凭证所在月关闭后仍可冲销、演练回滚不留痕、期间流程可挂接漏冲控制与开期触发）开工先验证，不成立即停下，不改凭证规划器 | 设计（PO 提议，TL 授权决定号） | 本文；FR-132；OQ-03；OQ-08；D1049；D1197 |
-| D1209 | FG32-B 待冲回的了结（TL 裁定）：<br>① 漏冲控制：存在冲回日落在 M+1、仍待冲回的应计时，关闭 M+1 被拒（期末关闭含 `annual` 冻结与 12 月连带关闭、期间维护改 `closed`），错误列出这些计提并给出“生成冲回”入口；没有越过开关；<br>② M+1 变为 `open`（`openNext` 或 `frozen → open`）时自动生成 R；失败则 A 保持待冲回，用户可手动触发；这是 FR-132“自动冲回”的唯一手动例外，R 的金额与日期固定、不可编辑；<br>③ A 只有两种终态：已冲回（R 入账）与已作废（经更正链冲销 A，日期为计提日，要求 M 仍开放）；A 不得永久单独存在；<br>④ 冲回与作废的预览请求体为空、确认只收 `commandKey` 与指纹；失败后的恢复是重新预览（清除旧指纹、换新键），网络重试沿用原键并重放原回执 | 设计（TL 裁定） | 本文 §4、§7、§9；FR-132；OQ-03；D1208 |
+| D1209 | FG32-B 待冲回的了结（TL 裁定）：<br>① 漏冲控制：存在冲回日落在 M+1、仍待冲回的应计时，关闭 M+1 被拒（期末关闭含 `annual` 冻结与 12 月连带关闭），错误列出这些计提并给出“生成冲回”入口；没有越过开关；<br>② M+1 变为 `open`（`openNext` 或 `frozen → open`）时自动生成 R；失败则 A 保持待冲回，用户可手动触发；这是 FR-132“自动冲回”的唯一手动例外，R 的金额与日期固定、不可编辑；<br>③ A 只有两种终态：已冲回（R 入账）与已作废（经更正链冲销 A，日期为计提日，要求 M 仍开放）；A 不得永久单独存在；<br>④ 冲回与作废的预览请求体为空、确认只收 `commandKey` 与指纹；失败后的恢复是重新预览（清除旧指纹、换新键），网络重试沿用原键并重放原回执<br>（执行修正，TL 裁定、无新决定号：期间维护本就不能设 `closed`（自 #22 起 400），① 只在期末关闭实现） | 设计（TL 裁定） | 本文 §4、§7、§9；FR-132；OQ-03；D1208 |
 | D1210 | FG32-B 周转容量预留（TL 裁定，补充 D1209）：<br>① 确认 A 时在同一事务内为 R 预留容量，容量域是 R 将消耗的公司累计周转，取 R、V 较大者（均为 a）；不足则拒绝确认、不写入；<br>② 其他所有过账（含 M 月内、M 关闭前与结账凭证）按“容量 − 未释放预留”检查，合法过账不能挤占预留；<br>③ 预留与 R 或 V 同事务释放，生命周期跟随 A 的终态，不留孤立预留（实现为由待冲回应计派生，不另建表）；<br>④ 关期不设越过开关，D1209 ① 不变 | 设计（TL 裁定） | 本文 §4、§5 用例 8d–8f；评审 6344399323；D1209 |
