@@ -365,3 +365,15 @@ export {
 } from "./ma24-economic-value-added.ts";
 export { ma24Contrasts } from "./ma24-economic-value-added-contrasts.ts";
 export { ma24Figures } from "./figures-ma24.ts";
+export type * from "./share-based-payment-types.ts";
+export {
+  type Fa29ExerciseRow,
+  type Fa29YearRow,
+  fa29Expectation,
+  fa29FieldErrors,
+  fa29Inputs,
+  fa29ShareBasedPayment,
+  withFa29,
+} from "./fa29-share-based-payment.ts";
+export { fa29Contrasts } from "./fa29-share-based-payment-contrasts.ts";
+export { fa29Figures } from "./figures-fa29.ts";

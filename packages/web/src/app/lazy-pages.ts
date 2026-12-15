@@ -152,6 +152,7 @@ export const CostOfCapital = lazy(() => import("../cost-of-capital/CostOfCapital
 export const EconomicValueAdded = lazy(
   () => import("../economic-value-added/EconomicValueAdded.tsx"),
 );
+export const ShareBasedPayment = lazy(() => import("../share-based-payment/ShareBasedPayment.tsx"));
 export const EconomicOrderQuantity = lazy(() => import("../management/EconomicOrderQuantity.tsx"));
 export const CostingPostings = lazy(() => import("../CostingPostings.tsx"));
 export const BankStatements = lazy(() => import("../BankStatements.tsx"));

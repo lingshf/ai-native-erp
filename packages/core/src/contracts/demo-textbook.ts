@@ -101,6 +101,8 @@ export const textbookSampleSchema = z.strictObject({
     "/management/cost-of-capital",
     // FAMA-57 (D1213): MA-24's page alone; appended after MA-23.
     "/management/economic-value-added",
+    // FAMA-58 (D1217): FA-29's page alone; appended after MA-24.
+    "/share-based-payment",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),

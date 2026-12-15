@@ -86,3 +86,4 @@ export type {
   DeferralScheduleInterpretScope,
 } from "./deferral-schedule.ts";
 export type { EconomicValueAddedContext } from "./economic-value-added.ts";
+export type { ShareBasedPaymentContext } from "./share-based-payment.ts";

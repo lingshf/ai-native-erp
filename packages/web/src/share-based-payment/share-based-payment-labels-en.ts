@@ -1,0 +1,73 @@
+// FAMA-58 (D1217): the share-based payment page's English text, downloaded with its lazy chunk.
+// The Chinese text is share-based-payment-labels.ts; the entry adds only `shell.shareBasedPayment`.
+export const shareBasedPaymentEn = {
+  "sbp.title": "Share-based payment",
+  "sbp.description":
+    "Equity-settled share options with a service condition: each year end's expected vesting persons, the cumulative cost and the year's expense, then the exercise entry; check every figure by hand.",
+  "sbp.noJournal":
+    "Calculated in your browser only: nothing is read from the company's books and no journal is created.",
+  "sbp.privacy":
+    "Sent to AI: your option fair value, options per person, grantees, vesting years, leavers each year end, exercise price, par value, persons exercising and this page's results. No company name, ledger balances, journals, register data or sample id.",
+  "sbp.teachingTitle": "Teaching tip",
+  "sbp.teachingSummary":
+    "Each year's cumulative cost is rounded once to 0.01, half away from zero; the year's expense is the exact difference, so the expenses add up to the cost of the persons who actually vested. A lower estimate in a later year gives a negative expense in that year only.",
+  "sbp.inputs": "Inputs",
+  "sbp.assume.scope":
+    "Equity-settled share options with a service condition only; no market or non-market performance conditions and no exercise in instalments.",
+  "sbp.assume.fairValue":
+    "Enter the grant-date fair value directly; changes in fair value after the grant date do not adjust the cost.",
+  "sbp.assume.identity": "The expenses add up to the total cost of the persons who actually vest.",
+  "sbp.grant": "Grant",
+  "sbp.years": "Each year end of the vesting period",
+  "sbp.exercise": "Exercise",
+  "sbp.fairValue": "Grant-date fair value per option FV",
+  "sbp.optionsPerPerson": "Options per person Q",
+  "sbp.grantees": "Grantees G",
+  "sbp.vestingYears": "Vesting years n",
+  "sbp.yearEnd": "End of year {k}",
+  "sbp.left": "Year {k}: persons left so far L{k}",
+  "sbp.expected": "Year {k}: expected leavers over the period P{k}",
+  "sbp.actual": "Vesting date: the actual count is used",
+  "sbp.exercisePrice": "Exercise price X (per share)",
+  "sbp.parValue": "Par value per share",
+  "sbp.exercisedPersons": "Persons exercising M",
+  "sbp.sample": "Load teaching sample FA-29",
+  "sbp.explain": "Interpret the share-based payment",
+  "sbp.pending": "Interpreting.",
+  "sbp.fixFields": "Fix the inputs first",
+  "sbp.incomplete": "Fill in every input to see the result.",
+  "sbp.stale": "Inputs changed; interpret again",
+  "sbp.issue.required": "Enter a value.",
+  "sbp.issue.invalidAmount": "Enter a number with at most 2 decimal places and 20 characters.",
+  "sbp.issue.invalidCount": "Enter a whole number of at most 20 characters.",
+  "sbp.issue.range": "Must be between {min} and {max}.",
+  "sbp.issue.aboveGrantees": "Cannot exceed the grantees.",
+  "sbp.issue.leftDecreasing": "Cannot be fewer than the year before.",
+  "sbp.issue.expectedBelowLeft": "Cannot be fewer than the persons who have left.",
+  "sbp.issue.exercisedOverVested": "Cannot exceed the persons who actually vested.",
+  "sbp.issue.premiumNegative":
+    "Exercise price plus fair value is below par; not covered by this page.",
+  "sbp.year": "Year",
+  "sbp.vesting": "Expected / actual vesting persons",
+  "sbp.cumulative": "Cumulative cost",
+  "sbp.expense": "Expense for the year",
+  "sbp.total": "Total",
+  "sbp.yearLabel": "Year {k}",
+  "sbp.entries": "Entries (preview)",
+  "sbp.entry": "Entry",
+  "sbp.side": "Dr / Cr",
+  "sbp.account": "Account",
+  "sbp.amount": "Amount",
+  "sbp.debit": "Dr",
+  "sbp.credit": "Cr",
+  "sbp.exerciseEntry": "Exercise, {shares} shares",
+  "sbp.account.expense": "Administrative expenses",
+  "sbp.account.reserve": "Capital reserve — other",
+  "sbp.account.cash": "Bank deposits",
+  "sbp.account.capital": "Share capital",
+  "sbp.account.premium": "Capital reserve — share premium",
+  "sbp.remaining": "Capital reserve (other) left after the exercise: {amount}",
+  "sbp.previewOnly": "The entries are a preview only; no journal is created.",
+} as const;
+
+export type ShareBasedPaymentKey = keyof typeof shareBasedPaymentEn;

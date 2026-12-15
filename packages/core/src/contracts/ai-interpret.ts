@@ -314,6 +314,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("economicValueAdded"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-58 (D1217): FA-29's nine share-based payment inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("shareBasedPayment"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

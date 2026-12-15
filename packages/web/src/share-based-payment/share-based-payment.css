@@ -1,0 +1,94 @@
+/* FAMA-58 (D1217): the share-based payment page. Shared looks live in components.css; this lays
+ * out the input groups and the year rows, and keeps every figure on one line: the year table and
+ * the entry preview scroll in their own .grid-wrap.scroll-hint (rule 28). */
+.sbp,
+.sbp-inputs,
+.sbp-results,
+.sbp-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.sbp h3,
+.sbp h4,
+.sbp-note {
+  margin: 0;
+}
+.sbp-note {
+  color: var(--color-text-muted);
+}
+.sbp-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.sbp-group {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.sbp-fields,
+.sbp-year {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.sbp-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.sbp-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+.sbp-actual {
+  align-self: end;
+}
+/* An amount up to −79,999,992,000,000.00 and 1,000,000,000 shares stay on one line (rule 28). */
+.sbp-table th,
+.sbp-table td {
+  white-space: nowrap;
+}
+.sbp-total th,
+.sbp-total td {
+  font-weight: 600;
+}
+.sbp .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.sbp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A reversal: its amount has a minus sign and its claim says 冲减, not only the colour (D1217). */
+.sbp .sbp-reversal,
+.sbp .sbp-emphasis {
+  color: var(--color-primary);
+}
+.sbp .sbp-emphasis,
+.sbp-stale {
+  font-weight: 600;
+}
+.sbp-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.sbp-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
