@@ -88,3 +88,4 @@ export type {
 export type { EconomicValueAddedContext } from "./economic-value-added.ts";
 export type { ShareBasedPaymentContext } from "./share-based-payment.ts";
 export type { DebtRestructuringContext } from "./debt-restructuring.ts";
+export type { CreditPolicyContext } from "./credit-policy.ts";

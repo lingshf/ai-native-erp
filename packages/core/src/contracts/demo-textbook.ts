@@ -101,6 +101,8 @@ export const textbookSampleSchema = z.strictObject({
     "/management/cost-of-capital",
     // FAMA-57 (D1213): MA-24's page alone; appended after MA-23.
     "/management/economic-value-added",
+    // FAMA-60 (D1232): MA-25's page alone; appended after MA-24.
+    "/management/credit-policy",
     // FAMA-58 (D1217): FA-29's page alone; appended after MA-24.
     "/share-based-payment",
     // FAMA-59 (D1225): FA-30's page alone; appended after FA-29.

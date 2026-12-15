@@ -365,6 +365,16 @@ export {
 } from "./ma24-economic-value-added.ts";
 export { ma24Contrasts } from "./ma24-economic-value-added-contrasts.ts";
 export { ma24Figures } from "./figures-ma24.ts";
+export type * from "./credit-policy-types.ts";
+export {
+  ma25Column,
+  ma25CreditPolicy,
+  ma25FieldErrors,
+  ma25Inputs,
+  withMa25,
+} from "./ma25-credit-policy.ts";
+export { ma25Contrasts } from "./ma25-credit-policy-contrasts.ts";
+export { ma25Figures } from "./figures-ma25.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

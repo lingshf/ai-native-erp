@@ -337,6 +337,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-60 (D1232): appended after debt-restructuring.
+  [
+    "/management/credit-policy",
+    "/management/credit-policy",
+    "../src/credit-policy/CreditPolicy.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -655,6 +663,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.economicOrderQuantity",
     "/management/economic-order-quantity",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.creditPolicy",
+    "/management/credit-policy",
     false,
   ],
   ["shell.nav.management", "shell.nav.decisions", "shell.cvp", "/management/cvp", false],

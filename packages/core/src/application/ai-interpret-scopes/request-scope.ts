@@ -122,4 +122,5 @@ export type AiInterpretScope =
   | DeferralScheduleInterpretScope
   | { readonly kind: "economicValueAdded"; readonly input: unknown }
   | { readonly kind: "shareBasedPayment"; readonly input: unknown }
-  | { readonly kind: "debtRestructuring"; readonly input: unknown };
+  | { readonly kind: "debtRestructuring"; readonly input: unknown }
+  | { readonly kind: "creditPolicy"; readonly input: unknown };

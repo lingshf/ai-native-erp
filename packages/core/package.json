@@ -144,6 +144,9 @@
     "./contracts/debt-restructuring": "./src/contracts/debt-restructuring.ts",
     "./contracts/debt-restructuring-claims": "./src/contracts/debt-restructuring-claims.ts",
     "./contracts/debt-restructuring-schema": "./src/contracts/debt-restructuring-schema.ts",
+    "./contracts/credit-policy": "./src/contracts/credit-policy.ts",
+    "./contracts/credit-policy-claims": "./src/contracts/credit-policy-claims.ts",
+    "./contracts/credit-policy-schema": "./src/contracts/credit-policy-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {
