@@ -8,9 +8,35 @@ import type { Language } from "../../../web/src/ui/index.ts";
 import { expectClear, expectOverlay } from "./ai-interpret-layout.ts";
 import { button } from "./business-events-gui.ts";
 import { interpretByKeys } from "./costing-posting-gui.ts";
+import { activate } from "./trade-gui/keyboard.ts";
 
 type Flow = { language: Language; teaching: boolean };
 export const reversedQuote = { zh: "已冲销", en: "has been reversed" } as const;
+
+/**
+ * [Post] by keys, then the run's detail URL. FLAKY-08 (D1235): the route changes only after the
+ * server writes the run, which can outlast expect.poll's 1 s default, so the wait is armed before
+ * the key press and anchored on the confirm response (Playwright's 30 s default), then the URL.
+ * Logs both times from the key press, in `guiPhase`'s JSON style.
+ */
+export async function postRun(page: Page, post: Locator, scenario: string) {
+  const [response, pressed] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        new URL(response.url()).pathname.endsWith("/costing-postings"),
+    ),
+    activate(page, post).then(() => performance.now()),
+  ]);
+  const responseMs = Math.round(performance.now() - pressed);
+  const status = response.status();
+  assert.ok(response.ok(), `the costing post answers 2xx, got ${status}`);
+  await page.waitForURL(/#\/costing-postings\/[0-9a-f-]{36}\?/u);
+  const urlMs = Math.round(performance.now() - pressed);
+  console.info(
+    JSON.stringify({ event: "costing-post-timing", scenario, status, responseMs, urlMs }),
+  );
+}
 
 /** The demo badge on the answer; the run's lines clear of the panel, or at 390 px under it. */
 async function expectBeside(page: Page, panel: Locator, run: Locator, language: Language) {

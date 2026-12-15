@@ -3,6 +3,7 @@
 // preview; ✦ opens and closes; post → the journal from the detail → its ✦; back to the run →
 // reversal preview → confirm → "reversed" → the run's ✦ (AI-22 AC8), again at 390 px. zh/red with
 // teaching on, en/green with it off.
+// FLAKY-08 (D1235): waits after a server write anchor on its response, not on expect.poll's 1 s default.
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
@@ -16,7 +17,7 @@ import { expectClear, expectFrameClear, expectNoOverflow } from "../support/ai-i
 import { button, type Phase, runCase, type Theme } from "../support/business-events-gui.ts";
 import { costingAccounts, seedCostingTemplate } from "../support/costing-posting-ledger.ts";
 import { expectGlCheckReadable } from "../support/costing-gl-check-gui.ts";
-import { interpretRun, reversedQuote } from "../support/costing-run-gui.ts";
+import { interpretRun, postRun, reversedQuote } from "../support/costing-run-gui.ts";
 import {
   demoSend,
   expectAnswer,
@@ -105,7 +106,8 @@ async function fillAndPreview(page: Page, flow: Case) {
     await choose(page, page.locator(`#costing-account-${role}`), costingAccounts[role]);
   await activate(page, button(page, t("costing.preview")));
   const lines = page.getByRole("table", { name: t("costing.lines"), exact: true });
-  await expect.poll(() => lines.locator("tbody tr").count()).toBe(6);
+  await lines.locator("tbody tr").nth(5).waitFor();
+  expect(await lines.locator("tbody tr").count()).toBe(6);
   const notes = flow.teaching ? 1 : 0;
   expect(await lines.locator(".costing-difference").count()).toBe(notes);
   const origin = t("costing.line.origin");
@@ -129,8 +131,7 @@ async function fillAndPreview(page: Page, flow: Case) {
 /** [Post], the posting journal from the run's detail and its ✦, then back to the run. */
 async function postAndReadJournal(page: Page, flow: Case) {
   const t = costingText(flow.language);
-  await activate(page, button(page, t("costing.post")));
-  await expect.poll(() => page.url()).toMatch(/#\/costing-postings\/[0-9a-f-]{36}\?/u);
+  await postRun(page, button(page, t("costing.post")), `costing-posting-${flow.language}`);
   const journals = page.locator("section[aria-labelledby='costing-journals']");
   await activate(page, journals.getByRole("link").first());
   const detail = page.locator("section.jv-detail");
@@ -148,11 +149,15 @@ async function reverse(page: Page, { language }: Case) {
   await activate(page, button(page, t("costing.reverse")));
   const dialog = page.getByRole("dialog");
   await activate(page, button(dialog, t("costing.preview")));
-  await expect.poll(() => dialog.locator("tbody tr").count()).toBe(6);
+  await dialog.locator("tbody tr").nth(5).waitFor();
+  expect(await dialog.locator("tbody tr").count()).toBe(6);
   await activate(page, button(dialog, t("costing.reversal.confirm")));
-  await expect.poll(() => dialog.count()).toBe(0);
+  await dialog.waitFor({ state: "detached" });
+  expect(await dialog.count()).toBe(0);
   const run = page.locator("section[aria-labelledby='costing-run']");
-  await expect.poll(() => run.textContent()).toContain(t("costing.status.reversed"));
+  const reversed = t("costing.status.reversed");
+  await run.getByText(reversed).first().waitFor();
+  expect(await run.textContent()).toContain(reversed);
   expect(await button(page, t("costing.reverse")).count()).toBe(0);
 }
 
