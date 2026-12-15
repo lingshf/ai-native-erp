@@ -6,7 +6,59 @@
 
 ## [Unreleased]
 
-（`eb7763423e042e57e6dfd61f42b77f64ee93af7a` 之后尚无新的产品改动。）
+（`20cb7b6e262de95cbbd5145bb0e469ec7a0e7b2e` 之后尚无新的产品改动。）
+
+## [0.45.0] - 候选（未发布）
+
+> **状态：候选，未发布。** 没有日期、没有 tag、没有 Release；**Demo 窗口尚未运行**（本版没有我方运行证据，规则 16 须协调者授权窗口）。**应用树（预期窗口 SHA）：`20cb7b6e262de95cbbd5145bb0e469ec7a0e7b2e`**（UI-18 第 1 步 #1045 的合并提交，本版产品终点）；tag 目标待窗口之后按 D1022 ③ 确定，须用户授权。v0.40.0 至 v0.44.0 也尚未打 tag 或发布；v0.44.0 的拟定 tag 目标是 `74d550539bcddba71b11cd522fff5bc1eb129d61`（D1022 ③ 情形甲，已核对）。
+>
+> **版本号**：minor（0.44.0 → 0.45.0）：0.x 阶段，有新的用户可见功能（Sprint S69：FAMA-59 债务重组计算器 FA-30，以及 UI-18 第 1 步“资产”子组 ✦ 入口一致化），**没有数据库迁移**。
+>
+> **范围**：自 v0.44.0 的拟定 tag 目标 `74d550539bcddba71b11cd522fff5bc1eb129d61` 起，到 main `20cb7b6e262de95cbbd5145bb0e469ec7a0e7b2e`：`git log --first-parent --oneline 74d550539bcddba71b11cd522fff5bc1eb129d61..20cb7b6e262de95cbbd5145bb0e469ec7a0e7b2e` 为 5 个提交，其中产品或测试提交 3 个，其余 2 个只改文档（S67/S68 评审与回顾 #1040、S69 计划与任务书 #1042）。排除文档、CHANGELOG 与 `design/` 下 Markdown 之后的 `git diff --shortstat`：92 files changed, 4806 insertions(+), 182 deletions(-)。
+>
+> | PR | 项 | 提交 |
+> | --- | --- | --- |
+> | [#1043](https://github.com/lingshf/ai-native-erp/pull/1043) | FLAKY-07 成本过账 GL 核对 HTTP 用例（只改测试） | `6275bf11e9a793eae5cf3d520f96dd7f22e13a16` |
+> | [#1044](https://github.com/lingshf/ai-native-erp/pull/1044) | FAMA-59 债务重组计算器 FA-30 | `a3265eacb61dd6fac2d700e10f87bd31b15af0de` |
+> | [#1045](https://github.com/lingshf/ai-native-erp/pull/1045) | UI-18 第 1 步 “资产”子组 ✦ 入口一致化 | `20cb7b6e262de95cbbd5145bb0e469ec7a0e7b2e` |
+>
+> **迁移与依赖**：**没有数据库迁移**：`git diff --name-only 74d550539bcddba71b11cd522fff5bc1eb129d61 20cb7b6e262de95cbbd5145bb0e469ec7a0e7b2e -- packages/infra/migrations` 无输出（最新仍是 `039-accruals.sql`）。依赖声明与锁文件不变；`packages/core/package.json` 新增 3 个 `exports` 子路径（见下）。
+
+### Added（用户可见）
+
+- **债务重组 FA-30**（FAMA-59，[#1044](https://github.com/lingshf/ai-native-erp/pull/1044)，D1225）：财务会计专题 → 负债与权益，在“股份支付”之后新增“债务重组”（`#/debt-restructuring`）。只在浏览器里计算，不读账簿，不生成凭证。处理一笔应收账款以一种方式全部清偿（《企业会计准则第12号——债务重组》，2019 年修订）：以库存商品清偿，或债务转为债务人的股份。输入：“清偿方式”单选、债权组（B、A、F、T）、按方式显示的债务人字段（K，或 N、P、S），三条跨字段规则；结果：债权人与债务人两栏小表与论断、双方分录预览（零行不显示，损失带负号与“借记”字样）。“✦ 解读债务重组”（范围 `debtRestructuring`，✦ 范围 78 → 79）；教学样例目录 53 → 54 行，新增“载入教学样例 FA-30”。流程图见 [debt-restructuring-flow](docs/flows/debt-restructuring-flow.md)，用户文档见[总账与结账](docs/user/ledger.md)。
+- **UI-18 第 1 步：“资产”子组 ✦ 入口一致化**（[#1045](https://github.com/lingshf/ai-native-erp/pull/1045)，D1226）：固定资产折旧、存货计价、存货跌价三页在输入不完整或有误时，“✦ 解读…”不再是灰掉、键盘够不到的 `disabled` 按钮，而与其余五页（无形资产、投资性房地产、资产组减值、借款费用、政府补助）一致：✦ 留在 Tab 顺序里，说明就是页面上那行可见理由，Enter 或点击都不打开面板；面板已打开后输入失效则面板关闭。样式随之改为阻断态外观；另有 6 个 CSS 文件只合并重复选择器，计算样式不变。见[界面指南](docs/user/ui-guide.md)。
+
+### Changed
+
+- 首屏体积（gzip）：#1044 +68 B（152,727 → 152,795，绝对上限 154,700 B，Linux Bundle run 49632649924，PR 正文）；新路由 `DebtRestructuring.tsx` 18,515 B（上限 20,480 B）。#1045 PR 正文称首屏 ±0。**数字来自 PR 正文，我方未为候选重新测量。**
+
+### 流程（无用户可见变化）
+
+- FLAKY-07（[#1043](https://github.com/lingshf/ai-native-erp/pull/1043)，D1201 ②）：成本过账 GL 核对 HTTP 用例每条只开一次 API，手工凭证改走 journal HTTP 路由；只改测试代码与一个测试 support 导出，不加重试、不改超时、不改产品代码。
+- 其余 2 个提交只改文档：S67/S68 评审与回顾（记录 D1221、D1222）、S69 计划（D1223–D1226）与 FLAKY-07、FAMA-59 任务书。
+
+### 已知限制
+
+- 债务重组：只处理一笔应收账款以一种方式全部清偿；不含增值税，不处理修改其他条款与组合方式；分录只是预览，不生成凭证。
+- UI-18 只做第 1 步（8 个资产页）；其余页面的 ✦ 入口不在本版范围。
+- **Demo 窗口尚未运行**：本版没有门 2 证据；FA-30 与 UI-18 的场景脚本见 [Demo 计划](docs/demo/v0.45.0/README.md)。
+- 下面的数字来自 PR 正文，不是我方测量。
+
+### 破坏性变化 / 升级影响
+
+0.x 阶段 minor 版本可含不兼容变更。
+
+- **数据库**：无迁移，升级不改库结构。
+- **`ai-interpret`**：请求联合类型新增 `debtRestructuring`（带 `input`，按 `method` 区分 `asset` 与 `equity`）；对联合做穷尽匹配的调用方须补上。
+- **包导出**：`@erp/core` 新增 3 个子路径：`./contracts/debt-restructuring`、`-claims`、`-schema`。
+- **路由**：`/debt-restructuring`。
+- **可访问性**：固定资产折旧、存货计价、存货跌价三页的 ✦ 按钮在阻断态不再有 `disabled` 属性，改为 `aria-disabled="true"`；依赖 `.disabled` 的外部脚本须更新。
+
+### 候选记录
+
+- 没有日期；应用树 `20cb7b6e262de95cbbd5145bb0e469ec7a0e7b2e`；窗口之后的 D1022 ③ 比较待做。
+- 范围、迁移与导出子路径已对照 `origin/main`（`20cb7b6`）的代码与 `git diff`；✦ 范围总数 79 由 `grep -c 'kind: z.literal(' packages/core/src/contracts/ai-interpret.ts` 核对。
 
 ## [0.44.0] - 2026-12-15
 
