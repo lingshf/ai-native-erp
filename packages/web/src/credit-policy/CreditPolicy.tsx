@@ -104,7 +104,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
             target={{
               company,
               month: thisMonth(),
-              scope: { kind: "creditPolicy", input: state.form },
+              scope: { kind: "creditPolicy", input: { ...state.form } },
             }}
             teaching={teaching}
             language={language}
