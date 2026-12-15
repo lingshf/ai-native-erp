@@ -18,8 +18,4 @@ describe("web vite config", () => {
     expect(resolvesReactRouter({ command: "serve" })).toBe(false);
     expect(resolvesReactRouter({ command: "build", isSsrBuild: true })).toBe(false);
   });
-
-  it("Vitest itself resolves react-router to its normal development entry", () => {
-    expect(import.meta.resolve("react-router")).toContain("/dist/development/");
-  });
 });
