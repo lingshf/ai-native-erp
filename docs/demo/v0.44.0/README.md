@@ -1,6 +1,6 @@
 # v0.44.0 Demo 计划
 
-> **状态：门 2 已通过（第 12 次运行，2026-12-15），证据见 [run-through.md](run-through.md)；tag 与 Release 尚未授权，未打 tag。** 本页其余为运行前的计划。窗口、端口、Chrome 与 Node 的使用、4393 服务的停启、tag 与 Release 各自须协调者（及用户）授权（规则 16）。tag 目标待窗口之后按 D1022 ③ 确定。
+> **状态：门 2 已通过（第 12 次运行，2026-12-15），证据见 [run-through.md](run-through.md)；tag 与 Release 尚未授权，未打 tag。** 本页其余为运行前的计划。窗口、端口、Chrome 与 Node 的使用、4393 服务的停启、tag 与 Release 各自须协调者（及用户）授权（规则 16）。tag 目标（D1022 ③ 情形甲）：窗口应用树 `eb7763423e042e57e6dfd61f42b77f64ee93af7a` 之后 main 上没有非文档改动，故取日期 PR 的 squash 提交（合并后重跑确认）。
 
 ## 规则
 
