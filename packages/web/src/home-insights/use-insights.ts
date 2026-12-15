@@ -10,6 +10,7 @@ import { masterRequest } from "../master-data-client.ts";
 export function useInsights(company: string) {
   return useQuery({
     queryKey: ["insights", company],
+    meta: { company },
     refetchOnMount: "always",
     queryFn: ({ signal }) =>
       masterRequest(`/api/v1/insights?company=${encodeURIComponent(company)}`, insightsSchema, {

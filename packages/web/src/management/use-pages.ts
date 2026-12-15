@@ -15,6 +15,7 @@ export function usePages<T>(
 ) {
   return useInfiniteQuery({
     queryKey: ["ma-pages", path, company, filter],
+    meta: { company },
     initialPageParam: "",
     queryFn: ({ pageParam, signal }) =>
       masterRequest(

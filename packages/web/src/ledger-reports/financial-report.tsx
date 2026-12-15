@@ -37,6 +37,7 @@ function useReport({ company, month, stage, view, group, search }: ReportFilters
       search.get("accountRevision"),
       group,
     ],
+    meta: { company: company.code },
     staleTime: 0,
     refetchOnMount: "always",
     queryFn: async ({ signal }) => {

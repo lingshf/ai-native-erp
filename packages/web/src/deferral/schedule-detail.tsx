@@ -124,6 +124,7 @@ function LoadedSchedule({ id, ...shown }: Shown & { id: string }) {
   const { company, t } = shown;
   const detail = useQuery({
     queryKey: deferralKeys.schedule(company, id),
+    meta: { company },
     queryFn: ({ signal }) => fetchSchedule(company, id, signal),
   });
   if (detail.isPending) return <p role="status">{t("master.loading")}</p>;

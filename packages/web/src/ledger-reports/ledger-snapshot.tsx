@@ -22,6 +22,7 @@ export function LedgerSnapshot({
     client = useQueryClient();
   const query = useQuery({
     queryKey: ["ledger-live", scope.get("company"), "snapshot", scope.toString()],
+    meta: { company: scope.get("company") ?? undefined },
     enabled: conflict === null,
     gcTime: 0,
     staleTime: Infinity,

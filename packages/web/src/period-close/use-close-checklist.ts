@@ -9,6 +9,7 @@ import { masterRequest } from "../master-data-client.ts";
 export function useCloseChecklist(company: string, month: string, fingerprint: string) {
   return useQuery({
     queryKey: ["closeChecklist", company, month, fingerprint],
+    meta: { company },
     refetchOnMount: "always",
     queryFn: ({ signal }) =>
       masterRequest(

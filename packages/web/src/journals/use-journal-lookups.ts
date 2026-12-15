@@ -30,13 +30,14 @@ function cursorPagedQuery<Page extends { nextCursor: string | null }>(
 }
 
 export function useJournalLookups(company: CompanyDto, status: JournalStatus) {
-  const listing = useInfiniteQuery(
-    cursorPagedQuery(
+  const listing = useInfiniteQuery({
+    ...cursorPagedQuery(
       ["journals", company.code, status],
       `/api/v1/journals?${companyParam(company.code)}&status=${status}`,
       journalPageSchema,
     ),
-  );
+    meta: { company: company.code },
+  });
   const accounts = useInfiniteQuery(
     cursorPagedQuery(
       ["journal-accounts", company.code],

@@ -32,6 +32,7 @@ function AccrualRow({ company, accrual, t, language }: Props & { accrual: Accrua
 export function AccrualList({ company, t, language }: Props) {
   const pages = useInfiniteQuery({
     queryKey: accrualKeys.accruals(company),
+    meta: { company },
     initialPageParam: null as string | null,
     queryFn: ({ pageParam, signal }) => fetchAccruals(company, pageParam, signal),
     getNextPageParam: (page) => page.next ?? undefined,

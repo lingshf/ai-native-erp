@@ -161,6 +161,7 @@ function LoadedAccrual({ id, ...shown }: Shown & { id: string }) {
   const { company, t } = shown;
   const detail = useQuery({
     queryKey: accrualKeys.accrual(company, id),
+    meta: { company },
     queryFn: ({ signal }) => fetchAccrual(company, id, signal),
   });
   if (detail.isPending) return <p role="status">{t("master.loading")}</p>;

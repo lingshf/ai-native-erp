@@ -42,6 +42,7 @@ function ScheduleRow({
 export function ScheduleList({ company, t, language }: Props) {
   const pages = useInfiniteQuery({
     queryKey: deferralKeys.schedules(company),
+    meta: { company },
     initialPageParam: null as string | null,
     queryFn: ({ pageParam, signal }) => fetchSchedules(company, pageParam, signal),
     getNextPageParam: (page) => page.next ?? undefined,

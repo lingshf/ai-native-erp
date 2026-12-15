@@ -38,6 +38,7 @@ export function useCompanyReports(company: CompanyDto, t: T) {
   });
   const reconciliation = useQuery({
     queryKey: ["tradeReconciliation", company.code, month],
+    meta: { company: company.code },
     enabled: valid && view === "reconciliation",
     refetchOnMount: "always",
     queryFn: ({ signal }) =>

@@ -29,6 +29,7 @@ function useCompanyPeriods(params: URLSearchParams) {
   const company = activeCompany(items, params.get("company"));
   const periods = useInfiniteQuery({
     queryKey: ["close-periods", company?.code],
+    meta: { company: company?.code },
     enabled: !!company,
     initialPageParam: "",
     queryFn: ({ pageParam, signal }) =>

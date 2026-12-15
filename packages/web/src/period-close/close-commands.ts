@@ -8,6 +8,7 @@ import {
   type ClosePreviewDto,
   type CloseResultDto,
 } from "@erp/core/contracts/period-close";
+import { forgetCompanyBooks } from "../app/company-books.ts";
 import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
 
 export type Pending =
@@ -41,18 +42,6 @@ export type CloseCommandContext = CloseScope & {
   setBusy: Dispatch<SetStateAction<boolean>>;
   setError: Dispatch<SetStateAction<unknown>>;
 };
-
-/**
- * D1221: a close or open-next can change any of the company's books (journals, accruals, ledger,
- * reports), so no cached read of that company may outlive it. With the app-wide
- * `refetchOnMount: false` an invalidated read would still show its old answer on return, so
- * unshown reads are dropped (the next visit reads afresh) and shown ones are read again.
- */
-export async function forgetCompanyBooks(client: QueryClient, company: string) {
-  const predicate = ({ queryKey }: { queryKey: readonly unknown[] }) => queryKey.includes(company);
-  client.removeQueries({ predicate, type: "inactive" });
-  await client.invalidateQueries({ predicate });
-}
 
 export async function loadPreview({
   company,

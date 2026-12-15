@@ -17,6 +17,7 @@ import type { T } from "./types.ts";
 function useLedgerPages(filters: URLSearchParams, conflict: MasterDataFailure | null) {
   return useInfiniteQuery({
     queryKey: ledgerKey(filters),
+    meta: { company: filters.get("company") ?? undefined },
     enabled: conflict === null,
     staleTime: 0,
     refetchOnMount: "always",
