@@ -33,7 +33,6 @@ const fieldRule = {
   collectionCost: { label: "cp.collectionCost", bounds: ["0.00", AMOUNT] },
 } as const satisfies Record<CreditPolicySharedField | CreditPolicyPlanField, Rule>;
 
-
 /** A field's problem; an empty field is never marked, it only hides the result. */
 function issueText(
   [min, max]: Rule["bounds"],

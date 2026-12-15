@@ -70,7 +70,14 @@ export const ma25CreditPolicy: CreditPolicyScenario = {
       "300000.00",
       "10440000.00",
     ),
-    delta: ma25Column("2400000.00", "66000.00", "270000.00", "300000.00", "100000.00", "1664000.00"),
+    delta: ma25Column(
+      "2400000.00",
+      "66000.00",
+      "270000.00",
+      "300000.00",
+      "100000.00",
+      "1664000.00",
+    ),
     claims: { decision: "adopt" },
   },
 };
@@ -112,7 +119,10 @@ export const ma25FieldErrors: readonly CreditPolicyFieldErrorCase[] = [
     issues: ["current.discountShare share_without_discount"],
   },
   {
-    change: { current: { collectionDays: "361" }, proposed: { collectionDays: "0", collectionCost: "" } },
+    change: {
+      current: { collectionDays: "361" },
+      proposed: { collectionDays: "0", collectionCost: "" },
+    },
     issues: [
       "current.collectionDays out_of_range",
       "proposed.collectionDays out_of_range",
@@ -123,11 +133,17 @@ export const ma25FieldErrors: readonly CreditPolicyFieldErrorCase[] = [
   { change: { current: { sales: `0${sales20}` } }, issues: ["current.sales invalid"] },
   { change: { current: { sales: "  " } }, issues: ["current.sales required"] },
   { change: { proposed: { sales: "0" } }, issues: ["proposed.sales out_of_range"] },
-  { change: { proposed: { discountRate: "10.01" } }, issues: ["proposed.discountRate out_of_range"] },
+  {
+    change: { proposed: { discountRate: "10.01" } },
+    issues: ["proposed.discountRate out_of_range"],
+  },
   {
     change: { current: { discountRate: "-1", discountShare: "50" } },
     issues: ["current.discountRate out_of_range"],
   },
-  { change: { current: { discountRate: "", discountShare: "50" } }, issues: ["current.discountRate required"] },
+  {
+    change: { current: { discountRate: "", discountShare: "50" } },
+    issues: ["current.discountRate required"],
+  },
   { change: { proposed: { discountRate: "2", discountShare: "0" } }, issues: [] },
 ];

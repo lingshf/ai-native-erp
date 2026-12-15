@@ -30,7 +30,15 @@ const columns = [
 ] as const satisfies readonly (readonly [CreditPolicyKey, "current" | "proposed" | "delta"])[];
 
 /** A figure; a negative pre-tax profit or Δ is emphasised, its "−" saying so in words too. */
-function FigureCell({ item, column, group }: { item: CreditPolicyItem; column: CreditPolicyColumn; group: Group }) {
+function FigureCell({
+  item,
+  column,
+  group,
+}: {
+  item: CreditPolicyItem;
+  column: CreditPolicyColumn;
+  group: Group;
+}) {
   const value = column[item];
   const emphasis = item === "result" && value.startsWith("-");
   return <td className={emphasis ? "num cp-emphasis" : "num"}>{group(value)}</td>;

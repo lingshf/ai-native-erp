@@ -39,7 +39,11 @@ const claimText = (language: Language, input: CreditPolicyInput) => {
 /** Each decision's phrase. */
 const markers = {
   zh: { adopt: "应采用拟改", indifferent: "无法区分", keep: "应维持现行" },
-  en: { adopt: "adopt the proposed", indifferent: "cannot tell them apart", keep: "keep the current" },
+  en: {
+    adopt: "adopt the proposed",
+    indifferent: "cannot tell them apart",
+    keep: "keep the current",
+  },
 } as const;
 const never = [
   /销售增加就应|实际支付的利息|法定|存货|应付账款|增值税|所得税/u,
@@ -77,7 +81,9 @@ describe("MA-25 claim words (三端措辞)", () => {
 
   it("the principle names the opportunity cost, the 360-day year and the collection period", () => {
     expect(creditPolicyPrinciple("zh")).toMatch(/机会成本.*变动成本率.*360 天.*平均收现期/u);
-    expect(creditPolicyPrinciple("en")).toMatch(/opportunity cost.*variable cost.*360 days.*Collection days/u);
+    expect(creditPolicyPrinciple("en")).toMatch(
+      /opportunity cost.*variable cost.*360 days.*Collection days/u,
+    );
     expect(creditPolicyPrinciple("en").length).toBeLessThanOrEqual(220);
     expect(creditPolicyPrinciple("zh")).not.toMatch(never[0]);
     expect(creditPolicyPrinciple("en")).not.toMatch(never[1]);

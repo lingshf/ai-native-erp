@@ -37,11 +37,19 @@ const widest = { w1: ma25Contrasts.widestAdopt, w2: ma25Contrasts.widestKeep } a
 const table = (page: Page) => page.locator(".cp-table");
 
 /** The pre-tax profit row: current, proposed and Δ, as shown. */
-async function expectProfits(page: Page, { current, proposed, delta }: CreditPolicyExpectation, at: string) {
+async function expectProfits(
+  page: Page,
+  { current, proposed, delta }: CreditPolicyExpectation,
+  at: string,
+) {
   const row = table(page).locator(".cp-total td");
   await visible(row.first());
   const shown = await row.allTextContents();
-  assert.deepEqual(shown, [current, proposed, delta].map((column) => money(column.result)), at);
+  assert.deepEqual(
+    shown,
+    [current, proposed, delta].map((column) => money(column.result)),
+    at,
+  );
 }
 
 /** Types every input, the shared rates first, then each plan's fields. */

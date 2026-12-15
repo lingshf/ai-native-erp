@@ -101,7 +101,11 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
           <h3 id="cp-results">{t("cp.title")}</h3>
           <InterpretButton
             key={company}
-            target={{ company, month: thisMonth(), scope: { kind: "creditPolicy", input: state.form } }}
+            target={{
+              company,
+              month: thisMonth(),
+              scope: { kind: "creditPolicy", input: state.form },
+            }}
             teaching={teaching}
             language={language}
             label={t("cp.explain")}

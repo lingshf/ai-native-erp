@@ -180,9 +180,7 @@ it("creditPolicy rejects a sent result, field issues, a wrong shape, extra or mi
     withSample({ variableCostRate: 60 }),
     withSample({ proposed: null }),
     withCurrent({ sales: `0${boundary}` }),
-    ...errors
-      .filter(({ issues }) => issues.length > 0)
-      .map(({ change }) => body(withMa25(change))),
+    ...errors.filter(({ issues }) => issues.length > 0).map(({ change }) => body(withMa25(change))),
   ];
   for (const sent of bodies) expect((await target.send("interpret", sent)).status).toBe(400);
   expect(adapter.calls).toEqual([]);

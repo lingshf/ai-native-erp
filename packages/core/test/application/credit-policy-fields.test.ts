@@ -22,11 +22,31 @@ const messages = (input: unknown) =>
 const bounds: readonly [string, CreditPolicySampleChange, CreditPolicySampleChange][] = [
   ["variableCostRate", { variableCostRate: "0" }, { variableCostRate: "100.01" }],
   ["capitalCostRate", { capitalCostRate: "50" }, { capitalCostRate: "-0.01" }],
-  ["proposed.sales", { proposed: { sales: "99999999999.99" } }, { proposed: { sales: "100000000000" } }],
-  ["current.collectionDays", { current: { collectionDays: "360" } }, { current: { collectionDays: "-1" } }],
-  ["current.badDebtRate", { current: { badDebtRate: "100" } }, { current: { badDebtRate: "-0.01" } }],
-  ["proposed.discountRate", { proposed: { discountRate: "10" } }, { proposed: { discountRate: "-0.01" } }],
-  ["proposed.discountShare", { proposed: { discountShare: "100" } }, { proposed: { discountShare: "100.01" } }],
+  [
+    "proposed.sales",
+    { proposed: { sales: "99999999999.99" } },
+    { proposed: { sales: "100000000000" } },
+  ],
+  [
+    "current.collectionDays",
+    { current: { collectionDays: "360" } },
+    { current: { collectionDays: "-1" } },
+  ],
+  [
+    "current.badDebtRate",
+    { current: { badDebtRate: "100" } },
+    { current: { badDebtRate: "-0.01" } },
+  ],
+  [
+    "proposed.discountRate",
+    { proposed: { discountRate: "10" } },
+    { proposed: { discountRate: "-0.01" } },
+  ],
+  [
+    "proposed.discountShare",
+    { proposed: { discountShare: "100" } },
+    { proposed: { discountShare: "100.01" } },
+  ],
   [
     "current.collectionCost",
     { current: { collectionCost: "99999999999.99" } },
