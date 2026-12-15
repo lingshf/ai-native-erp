@@ -224,6 +224,10 @@
   .appbar-company select {
     min-width: 120px;
   }
+  /* NAV-01d（D1199 §6）：顶栏唯一的切换按钮“收藏此页”到 1180 px 才显示文字，此前只有 ☆ / ★；可访问名由 aria-label 固定。 */
+  .appbar [aria-pressed] span {
+    display: none;
+  }
 }
 
 /* ---------- 导航 + 内容 ---------- */

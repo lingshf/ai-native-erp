@@ -45,7 +45,13 @@ export function decodeNav(raw: string | null): NavState {
     const { v, expanded, favorites, recent } = JSON.parse(raw ?? "");
     if (v === 1 && strings(expanded) && strings(favorites) && strings(recent)) {
       return {
-        expanded: valid(expanded, ["favorites", "recent", ...groupIds]),
+        // With no favourites (as in every pre-NAV-01d state) the group opens for its first page;
+        // a collapse saved while it holds pages is kept (§6).
+        expanded: valid(favorites.length ? expanded : ["favorites", ...expanded], [
+          "favorites",
+          "recent",
+          ...groupIds,
+        ]),
         favorites: valid(favorites, routes, maxFavorites),
         recent: valid(recent, routes, 5),
       };

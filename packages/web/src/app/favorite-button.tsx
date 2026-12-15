@@ -21,7 +21,7 @@ export function FavoriteButton({ language, pathname, nav, onNav }: FavoriteButto
   const pressed = favorites.includes(to);
   const full = !pressed && favorites.length >= maxFavorites;
   const name = t("shell.favorite");
-  // The name stays fixed while ☆ / ★ shows the state; narrow appbars hide the text span (UI-16).
+  // The name stays fixed while ☆ / ★ shows the state; below 1180 px the bar shows only ☆ / ★ (shell.css).
   return (
     <button
       type="button"

@@ -1,18 +1,19 @@
 // UI-16 (D996): the app bar's "✦ Ask AI" button keeps one line, and a long brand title or company
 // name gives way with an ellipsis instead. Shared by appbar-layout-gui.slow.test.ts.
 import assert from "node:assert/strict";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 
 /** D968: from 1024 px the bar shows the button's text; narrower, only "✦". */
 export const FULL_FROM = 1024;
 
 /**
- * The bar's ✦ button: whether its text span is visually hidden (D968's 1 px clip), whether the
- * shown content sits on one line (every text box overlaps one horizontal band), and its size
- * against the language select, which shares its look (D851) and so is the baseline height.
+ * The bar's ✦ button, found by name since the favourite toggle shares its look (NAV-01d): whether
+ * its text span is visually hidden (D968's 1 px clip), whether the shown content sits on one line
+ * (every text box overlaps one horizontal band), and its size against the language select, which
+ * shares its look (D851) and so is the baseline height.
  */
-const askFacts = (page: Page) =>
-  page.locator(".appbar .appbar-ai").evaluate((button) => {
+const askFacts = (ask: Locator) =>
+  ask.evaluate((button) => {
     const span = button.querySelector("span") as HTMLElement;
     const { clipPath, width } = getComputedStyle(span);
     const hidden = clipPath !== "none";
@@ -51,7 +52,7 @@ const askFacts = (page: Page) =>
 export async function expectAskAiFits(page: Page, ask: string, width: number, name: string) {
   const named = page.locator(".appbar").getByRole("button", { name: `✦ ${ask}`, exact: true });
   assert.equal(await named.count(), 1, `${name}: ✦ ${ask}`);
-  const ai = await askFacts(page);
+  const ai = await askFacts(named);
   const facts = `${name}: ${JSON.stringify(ai)}`;
   assert.ok(ai.oneLine, `${facts}: the button's content wraps`);
   assert.equal(ai.height, ai.baseline, `${facts}: the button's height`);

@@ -817,6 +817,18 @@ describe("NAV-01d favourites and recent pages (D1199 §6)", () => {
     ).toBe("false");
   });
 
+  it("opens the first favourite for a nav state stored before favourites existed", () => {
+    renderAt("#/accounts", {
+      expanded: ["daily", "purchasing", "periodEnd", "reports"],
+      favorites: [],
+      recent: [],
+    });
+    fireEvent.click(favorite()!);
+    const favourites = list("shell.nav.favorites")!;
+    expect(within(favourites).getByRole("button").getAttribute("aria-expanded")).toBe("true");
+    expect(linkNames(favourites)).toEqual([label("zh", "master.title")]);
+  });
+
   it("records recent pages by their menu link: no repeats, at most five, never the overview", () => {
     let recent: string[] = [];
     for (const path of [
