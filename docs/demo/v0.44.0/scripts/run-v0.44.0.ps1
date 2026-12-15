@@ -14,7 +14,7 @@ if ($Port -in 4173, 4392, 4393) { throw "port $Port is reserved (4173 the user's
 . (Join-Path $PSScriptRoot "run-lib.ps1")
 $server = $null; $demo = $null; $receiptOk = $null; $cleanupExit = 0
 $apiBase = "http://127.0.0.1:$Port"
-New-Item -ItemType Directory -Force (Split-Path $ReceiptFile -Parent) | Out-Null  # a failure before the capture still needs the receipt folder (Gate 2 of v0.44.0)
+if (-not $PSBoundParameters.ContainsKey("ReceiptFile")) { New-Item -ItemType Directory -Force (Split-Path $ReceiptFile -Parent) | Out-Null }  # default receipt folder only (an explicit -ReceiptFile stays as given, rehearsal case E); a failure before the capture still needs the receipt folder (Gate 2 of v0.44.0)
 try {
   $day = [DateTime]::UtcNow.ToString("yyyy-MM-dd")
   "day=$day start=$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz')"
