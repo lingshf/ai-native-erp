@@ -1,0 +1,4 @@
+helper exit=0
+receipt path=<evidence>\slot\account-receipt.txt lines=10 sha256=a8f118b45adcea65ae103869882920f258dc6aeb865ba8086f6262224a3ec53e
+account path=%TEMP%\erp-demo-b7876561-04a6-4426-b1ec-86c62a6e3429 exists=False
+port=7265 listening=False
