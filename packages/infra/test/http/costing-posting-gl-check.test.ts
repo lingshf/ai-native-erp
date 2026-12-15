@@ -2,7 +2,7 @@ import type { CostingPostingPreviewResult } from "@erp/core/contracts/costing-po
 import { costingPreviewResultSchema } from "@erp/core/contracts/costing-posting-schema";
 import { describe, expect, it } from "vitest";
 import { activityRequest } from "../support/costing-posting-activity.ts";
-import { postManualJournal } from "../support/costing-gl-check.ts";
+import { postManualJournalOver } from "../support/costing-gl-check.ts";
 import {
   costingHttp,
   costingRequest,
@@ -15,9 +15,8 @@ import { useInventoryLedger } from "../support/inventory-ledger.ts";
 // GL-COST-04 AC1–AC3: the general ledger check of process and activity costing previews over
 // HTTP, against hand-computed MA-8 (O 5,480.00, P 10,800.00, WIP debit 5,320.00) and MA-7 (activity
 // costs 30,000.00 / 20,000.00 / 50,000.00) figures.
+// FLAKY-07 (D1201 ②): the pool-account case timed out at 15 s on main 8fac888; each case now runs on one API and posts its manual journals over HTTP.
 const env = useInventoryLedger("erp-glcost04-http", seedCostingTemplate);
-const journal = (day: string, debit: string, credit: string, amount: string) =>
-  postManualJournal(env, "A", day, { debit, credit, amount });
 const row = (ledger: string, costing: string, difference: string) => ({
   ledger,
   costing,
@@ -55,45 +54,58 @@ async function previewWith(call: Call, request: Request) {
   return shown as Shown;
 }
 
-/** One preview over its own API, so manual journals can be posted between previews. */
-async function preview(request: Request) {
-  let shown: Shown | undefined;
-  await overApi(env, async (call) => {
-    shown = await previewWith(call, request);
-  });
-  return shown as Shown;
+/** Posts manual journals and previews in order on one API for `env`'s ledger. */
+interface LedgerSession {
+  journal(day: string, debit: string, credit: string, amount: string): Promise<void>;
+  preview(request: Request): Promise<Shown>;
+}
+
+/**
+ * Runs `steps` on one API for the whole case: each start opens a worker executor and loads the
+ * services in it (2.5–2.9 s measured), and three starts pushed a case past 15 s on CI.
+ */
+function onOneApi(steps: (session: LedgerSession) => Promise<void>) {
+  return overApi(env, (call) =>
+    steps({
+      journal: (day, debit, credit, amount) =>
+        postManualJournalOver(call, "A", day, { debit, credit, amount }),
+      preview: (request) => previewWith(call, request),
+    }),
+  );
 }
 
 describe("GL-COST-04 process costing check (AC1)", () => {
-  it("shows the work in process account against the costing figures", async () => {
-    expect((await preview(processRequest())).glCheck).toEqual({
-      account: "1410",
-      opening: row("0.00", "5480.00", "-5480.00"),
-      afterPosting: row("5320.00", "10800.00", "-5480.00"),
-    });
-    await journal("2026-10-31", "1410", "1403", "5480.00");
-    expect((await preview(processRequest())).glCheck).toEqual({
-      account: "1410",
-      opening: row("5480.00", "5480.00", "0.00"),
-      afterPosting: row("10800.00", "10800.00", "0.00"),
-    });
-    await journal("2026-10-15", "1410", "1403", "500.00");
-    expect((await preview(processRequest())).glCheck).toEqual({
-      account: "1410",
-      opening: row("5980.00", "5480.00", "500.00"),
-      afterPosting: row("11300.00", "10800.00", "500.00"),
-    });
-  });
+  it("shows the work in process account against the costing figures", () =>
+    onOneApi(async ({ journal, preview }) => {
+      expect((await preview(processRequest())).glCheck).toEqual({
+        account: "1410",
+        opening: row("0.00", "5480.00", "-5480.00"),
+        afterPosting: row("5320.00", "10800.00", "-5480.00"),
+      });
+      await journal("2026-10-31", "1410", "1403", "5480.00");
+      expect((await preview(processRequest())).glCheck).toEqual({
+        account: "1410",
+        opening: row("5480.00", "5480.00", "0.00"),
+        afterPosting: row("10800.00", "10800.00", "0.00"),
+      });
+      await journal("2026-10-15", "1410", "1403", "500.00");
+      expect((await preview(processRequest())).glCheck).toEqual({
+        account: "1410",
+        opening: row("5980.00", "5480.00", "500.00"),
+        afterPosting: row("11300.00", "10800.00", "500.00"),
+      });
+    }));
 
-  it("moves only the after-posting difference for a credit this month", async () => {
-    await journal("2026-10-31", "1410", "1403", "5480.00");
-    await journal("2026-11-15", "1403", "1410", "300.00");
-    expect((await preview(processRequest())).glCheck).toEqual({
-      account: "1410",
-      opening: row("5480.00", "5480.00", "0.00"),
-      afterPosting: row("10500.00", "10800.00", "-300.00"),
-    });
-  });
+  it("moves only the after-posting difference for a credit this month", () =>
+    onOneApi(async ({ journal, preview }) => {
+      await journal("2026-10-31", "1410", "1403", "5480.00");
+      await journal("2026-11-15", "1403", "1410", "300.00");
+      expect((await preview(processRequest())).glCheck).toEqual({
+        account: "1410",
+        opening: row("5480.00", "5480.00", "0.00"),
+        afterPosting: row("10500.00", "10800.00", "-300.00"),
+      });
+    }));
 });
 
 describe("GL-COST-04 activity costing check (AC2)", () => {
@@ -106,35 +118,37 @@ describe("GL-COST-04 activity costing check (AC2)", () => {
     remaining,
   });
 
-  it("nets each distinct pool account, first occurrence first", async () => {
-    await journal("2026-11-10", "5101", "2211", "80000.00");
-    await journal("2026-11-10", "5401", "2211", "20000.00");
-    expect((await preview(pools("5101", "5401", "5101"))).glCheck).toEqual({
-      pools: [
-        pool("5101", "80000.00", "80000.00", "0.00"),
-        pool("5401", "20000.00", "20000.00", "0.00"),
-      ],
-    });
-    await journal("2026-11-12", "5401", "2211", "200.00");
-    expect((await preview(pools("5101", "5401", "5101"))).glCheck).toEqual({
-      pools: [
-        pool("5101", "80000.00", "80000.00", "0.00"),
-        pool("5401", "20200.00", "20000.00", "200.00"),
-      ],
-    });
-    expect((await preview(pools("5401", "5101", "5101"))).glCheck).toEqual({
-      pools: [
-        pool("5401", "20200.00", "30000.00", "-9800.00"),
-        pool("5101", "80000.00", "70000.00", "10000.00"),
-      ],
-    });
-  });
+  it("nets each distinct pool account, first occurrence first", () =>
+    onOneApi(async ({ journal, preview }) => {
+      await journal("2026-11-10", "5101", "2211", "80000.00");
+      await journal("2026-11-10", "5401", "2211", "20000.00");
+      expect((await preview(pools("5101", "5401", "5101"))).glCheck).toEqual({
+        pools: [
+          pool("5101", "80000.00", "80000.00", "0.00"),
+          pool("5401", "20000.00", "20000.00", "0.00"),
+        ],
+      });
+      await journal("2026-11-12", "5401", "2211", "200.00");
+      expect((await preview(pools("5101", "5401", "5101"))).glCheck).toEqual({
+        pools: [
+          pool("5101", "80000.00", "80000.00", "0.00"),
+          pool("5401", "20200.00", "20000.00", "200.00"),
+        ],
+      });
+      expect((await preview(pools("5401", "5101", "5101"))).glCheck).toEqual({
+        pools: [
+          pool("5401", "20200.00", "30000.00", "-9800.00"),
+          pool("5101", "80000.00", "70000.00", "10000.00"),
+        ],
+      });
+    }));
 
-  it("sums the activities that share one account into one row", async () => {
-    expect((await preview(activityRequest())).glCheck).toEqual({
-      pools: [pool("5101", "0.00", "100000.00", "-100000.00")],
-    });
-  });
+  it("sums the activities that share one account into one row", () =>
+    onOneApi(async ({ preview }) => {
+      expect((await preview(activityRequest())).glCheck).toEqual({
+        pools: [pool("5101", "0.00", "100000.00", "-100000.00")],
+      });
+    }));
 });
 
 describe("GL-COST-04 what the check leaves alone (AC3)", () => {
