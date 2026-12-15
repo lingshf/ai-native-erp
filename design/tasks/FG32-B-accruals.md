@@ -264,9 +264,24 @@ FR-132 对这一类的要求是“自动冲回”“跨期可追”，以及“�
 
 开工前在实际 base 上先跑一次 `bundle-measure`；实测超出即停下报 TL。
 
-| 首屏 | 路由 `src/DeferralSchedules.tsx` | 新懒加载块（应计子树） | 路由 `src/PeriodClose.tsx`（`lazy-pages.ts:53–54`） | 面板与共享块 |
+下表一行一个 manifest key。`--route` 是该懒加载入口的“路由新增字节”，即入口静态闭包减去首屏闭包（D432，`scripts/measure/README.md`），共享块在每个引用它的路由里都计入。`--chunk` 只计该单个块。所有数字都是 hash 掩码后的 gzip-9 字节，raw 仅作参考。未列出的项按 ±0 判定。
+
+| 项（manifest key） | 度量 | 预算 | 来源 | 实测（本地，见下） |
 | --- | --- | --- | --- | --- |
-| **±0**（不改导航、路由表、懒加载入口与 `ui/labels.ts`；现余量 873 B 低于 D1076 ④ 的 1,024 B，任何首屏增长都先报 TL） | ≤ +600 B（页签两项、中英标签、懒加载入口） | ≤ 10,240 B（FG32-A 自身代码约 10.6 KB 且更复杂，本项列表 / 表单 / 明细更少） | ≤ +500 B（待冲回列表、禁用条件、中英文案与链接，D1209 ①） | ±0 |
+| 首屏 | 首屏闭包 | **±0**（不改导航、路由表与 `ui/labels.ts`；现余量 873 B 低于 D1076 ④ 的 1,024 B，任何首屏增长都先报 TL）。例外：**仅** D1211 ① 所述的命名空间展开导致的 gzip 下降可接受；任何增长仍不接受 | D1208 ⑦；D1211 ① | 153,827 → 153,826（−1 gz；raw +13） |
+| `src/DeferralSchedules.tsx` | `--route` 与 `--chunk` | 各 ≤ +600 B（页签两项、中英标签、懒加载入口）。**保留，不被 D1211 替换** | D1208 ⑦ | route +535（21,570 → 22,105）；chunk +535（9,692 → 10,227） |
+| `src/deferral/accruals/accruals-page.tsx`（新） | `--route`（闭包总量，含整个 `DeferralSchedules` 块） | ≤ +29,200 B | D1211 ② | +29,094（raw 80,349） |
+| `src/deferral/accruals/accruals-page.tsx`（新） | `--chunk`（应计块自身） | ≤ +10,240 B（FG32-A 自身代码约 10.6 KB 且更复杂，本项列表 / 表单 / 明细更少） | D1208 ⑦ | +6,989（raw 21,538） |
+| `src/PeriodClose.tsx`（`lazy-pages.ts:53–54`） | `--route` 与 `--chunk` | 各 ≤ +500 B（待冲回列表、禁用条件、中英文案与链接） | D1209 ①；D1211 ③ | route +498；chunk +498 |
+| `src/period-close/close-checklist.tsx` | `--route` | ≤ +500 B | D1211 ③ | +498 |
+| `src/period-close/close-checklist.tsx` | `--chunk` | ±0 | — | ±0 |
+| 其余面板与共享块 | — | ±0 | — | — |
+
++29,200 B 是新应计路由的闭包总量，不是可以挪给其他 key 的额度。它里面已经包含 `DeferralSchedules` 块（约 22 KB）和应计块自身，所以应计代码的实际上限仍由 `--chunk` 的 10,240 B 约束。
+
+**实测来源（仅供参考，不作为合并证据）：** FG32-B 开发者本地 Windows 测量，Node v26.13.0；base 与 head 的 package-lock 相同，两侧都用 `npm ci` 加 `npm run build --workspace @erp/web -- --manifest` 构建。产品 base 为 `1e6f1f970c8d33faed487ab33b8703e90858fcb2`，head 为 `d31a1de0b3630f5b67a1087bac3ff32fdb5352cc`（分支 `lingshf-fg32-b-accruals`）。命令是 `node scripts/measure/bundle-measure.mjs`，带上表全部 `--route` / `--chunk` 参数。结果为 `RESULT: FAIL (1)`，只有首屏一项未过，即上述 −1 gz。原报告保存在开发者本机的 `meas-fg32b-3.log`，将完整贴入实现 PR 正文。早先报告的 +596 B / 7,020 B 来自未进入分支的试验构建，作废。PO 另在 Linux 上对同一 base/head 跑了 [Bundle measure 49473508445](https://github.com/lingshf/ai-native-erp/actions/runs/49473508445)（未带预算参数，所以各项按 ±0 判为 FAIL），各 key 的 gzip 增量与上表逐项相同，仅作交叉核对。
+
+**合并门禁：** 最终实现 head 必须另跑一次 Linux `bundle-measure.yml`，参数与上表一致（首屏按 D1211 ① 只接受该下降）。本地数字不能代替这次测量。
 
 新块与路由在 `bundle-measure` 上分别以 `--chunk` / `--route` 给出预算；若工具无法为新块命名预算，停下报 TL，不放宽首屏。
 
@@ -302,3 +317,4 @@ FR-132 对这一类的要求是“自动冲回”“跨期可追”，以及“�
 | D1208 | FG32-B 设计：<br>① 单笔应计，`kind` 为 expense / revenue，必填无默认；`basis` 依据说明必填，作为应计的“来源”；<br>② 确认时 M+1 为 `open` 则在同一写事务内提交 M 月末的计提凭证 A，并经 ACCRUE adapter 的更正链 `reverse` A 生成 M+1 月 1 日的冲回凭证 R；M+1 不存在或 `frozen`（典型是年末）只提交 A 并记为待冲回，其后的了结按 D1209；任一步失败整体回滚；<br>③ “冲回无来源拒绝”由结构保证：R / V 只从已入库的 A 派生、冲回与作废接口不接受日期 / 金额 / 科目、通用更正通道因模块不符被拒、迁移触发器拒绝没有 A → R / V `reverse` 边或日期与结局不符的了结记录；<br>④ M 不开放或 M+1 已关闭返回 `period_closed` 并以 `field` 区分，不顺延（OQ-03）；同公司同期同名（未作废）返回 `duplicate`，服务内检查而非 UNIQUE；周转容量检查（容量预留按 D1210）在规划前由同一函数判定，超出返回 `turnover_exceeded`；检查次序为重放 → 校验 → 期间 → 重复 → 容量 → 指纹；预览是同路径演练后回滚，指纹覆盖 A / R 规划，确认在最后插入前比对；<br>⑤ 新 adapter `ACCRUE: []`；迁移 039 新增不可变表 `accruals` 与 `accrual_settlements`（outcome reversed / voided），本项唯一迁移；<br>⑥ 不新增导航项与 ✦ 范围，在 `/deferral-schedules/*` 内加“应计与冲回”页签与懒加载子树；教学模式显示“两期影响”；<br>⑦ 首屏 ±0，`DeferralSchedules` 路由 ≤ +600 B，新块 ≤ 10,240 B，`PeriodClose` 路由 ≤ +500 B，其余 ±0；<br>⑧ 实现前提（同事务先提交 A 再冲销、更正链冲销可跨月取日期、原凭证所在月关闭后仍可冲销、演练回滚不留痕、期间流程可挂接漏冲控制与开期触发）开工先验证，不成立即停下，不改凭证规划器 | 设计（PO 提议，TL 授权决定号） | 本文；FR-132；OQ-03；OQ-08；D1049；D1197 |
 | D1209 | FG32-B 待冲回的了结（TL 裁定）：<br>① 漏冲控制：存在冲回日落在 M+1、仍待冲回的应计时，关闭 M+1 被拒（期末关闭含 `annual` 冻结与 12 月连带关闭），错误列出这些计提并给出“生成冲回”入口；没有越过开关；<br>② M+1 变为 `open`（`openNext` 或 `frozen → open`）时自动生成 R；失败则 A 保持待冲回，用户可手动触发；这是 FR-132“自动冲回”的唯一手动例外，R 的金额与日期固定、不可编辑；<br>③ A 只有两种终态：已冲回（R 入账）与已作废（经更正链冲销 A，日期为计提日，要求 M 仍开放）；A 不得永久单独存在；<br>④ 冲回与作废的预览请求体为空、确认只收 `commandKey` 与指纹；失败后的恢复是重新预览（清除旧指纹、换新键），网络重试沿用原键并重放原回执<br>（执行修正，TL 裁定、无新决定号：期间维护本就不能设 `closed`（自 #22 起 400），① 只在期末关闭实现） | 设计（TL 裁定） | 本文 §4、§7、§9；FR-132；OQ-03；D1208 |
 | D1210 | FG32-B 周转容量预留（TL 裁定，补充 D1209）：<br>① 确认 A 时在同一事务内为 R 预留容量，容量域是 R 将消耗的公司累计周转，取 R、V 较大者（均为 a）；不足则拒绝确认、不写入；<br>② 其他所有过账（含 M 月内、M 关闭前与结账凭证）按“容量 − 未释放预留”检查，合法过账不能挤占预留；<br>③ 预留与 R 或 V 同事务释放，生命周期跟随 A 的终态，不留孤立预留（实现为由待冲回应计派生，不另建表）；<br>④ 关期不设越过开关，D1209 ① 不变 | 设计（TL 裁定） | 本文 §4、§5 用例 8d–8f；评审 6344399323；D1209 |
+| D1211 | FG32-B 首屏与路由预算（TL 裁定）：<br>① 首屏实测 −1 B gzip / +13 B raw，原因是应计块与 `DeferralSchedules` 共享 helper，Rollup 展开了该懒加载导入的命名空间（与 D453 同一机制）；以 gzip 为准且为下降，作为 D1208 ⑦“首屏 ±0”的例外接受；<br>② 新增 `src/deferral/accruals/accruals-page.tsx` 的 `--route` 闭包总量 ≤ +29,200 B（含整个 `DeferralSchedules` 块）；应计块自身仍按 `--chunk` ≤ 10,240 B，`src/DeferralSchedules.tsx` 原 ≤ +600 B 保留，不被替换；<br>③ `src/PeriodClose.tsx` 与 `src/period-close/close-checklist.tsx` 的 `--route` 各 ≤ +500 B；<br>依据为开发者本地 Windows 实测（base `1e6f1f9`、head `d31a1de`），最终 head 的 Linux Bundle 测量仍是独立合并门禁 | 设计（TL 裁定） | 本文“bundle 预算”；D1208 ⑦；D1209 ①；D453 |
