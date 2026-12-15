@@ -1,6 +1,13 @@
+import { createRequire } from "node:module";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { copyPerImporter } from "./vite-copy-per-importer.ts";
+
+// NAV-01s: react-router exports only its development build, whose extra developer warnings and
+// checks ship in the entry chunk. Its published production build has the same API without them.
+const reactRouter = createRequire(import.meta.url)
+  .resolve("react-router/package.json")
+  .replace(/package\.json$/, "dist/production/index.mjs");
 
 export default defineConfig({
   plugins: [copyPerImporter(["src/ui/use-focus-after-change.ts"]), react()],
@@ -13,5 +20,6 @@ export default defineConfig({
       "/api/v1": { target: "http://127.0.0.1:4180", changeOrigin: true },
     },
   },
-  build: { outDir: "dist", emptyOutDir: true },
+  resolve: { alias: [{ find: /^react-router$/, replacement: reactRouter }] },
+  build: { outDir: "dist", emptyOutDir: true, modulePreload: { polyfill: false } },
 });
