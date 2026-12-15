@@ -125,6 +125,7 @@ const filenames = [
   "036-costing-postings.sql",
   "037-bank-statements.sql",
   "038-deferral-schedules.sql",
+  "039-accruals.sql",
 ];
 export const quoteMigrationVersion = filenames.indexOf("022-trade-quotes.sql") + 1;
 export const inventoryMigrationVersion = filenames.indexOf("021-inventory.sql") + 1;
@@ -219,6 +220,17 @@ export const deferralScheduleNames: readonly string[] = [
     `trigger:${name}_no_update`,
     `trigger:${name}_no_delete`,
   ]),
+];
+export const accrualMigrationVersion = filenames.indexOf("039-accruals.sql") + 1;
+const accrualTables = ["accruals", "accrual_settlements"];
+/** Schema objects migration 039 adds (FG32-B, D1208). */
+export const accrualNames: readonly string[] = [
+  ...accrualTables.map((name) => `table:${name}`),
+  "index:accruals_created",
+  "index:accruals_period_name",
+  "index:accruals_reversal_date",
+  "trigger:accrual_settlements_source",
+  ...accrualTables.flatMap((name) => [`trigger:${name}_no_update`, `trigger:${name}_no_delete`]),
 ];
 const fxRevaluationVersions = {
   revaluation: fxRevaluationMigrationVersion,
@@ -632,6 +644,7 @@ export async function inspectSchema(
       ...(latest >= costingPostingMigrationVersion ? costingPostingNames : []),
       ...(latest >= bankStatementMigrationVersion ? bankStatementNames : []),
       ...(latest >= deferralScheduleMigrationVersion ? deferralScheduleNames : []),
+      ...(latest >= accrualMigrationVersion ? accrualNames : []),
     ])
   )
     throw new StorageError("SCHEMA_MISMATCH");

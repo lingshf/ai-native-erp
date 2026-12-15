@@ -1,5 +1,6 @@
 import type { CompanyDto, PeriodDto } from "@erp/core/contracts/master-data";
 import type { ClosePreviewDto, CloseResultDto } from "@erp/core/contracts/period-close";
+import { hasPendingAccruals } from "./close-accruals.tsx";
 import type { CloseText } from "./close-text.ts";
 import type { CloseCommands } from "./use-close-commands.ts";
 
@@ -87,7 +88,7 @@ function ConfirmCloseButton({
     <button
       type="button"
       className="btn btn-primary"
-      disabled={working || preview.blockers.length > 0}
+      disabled={working || preview.blockers.length > 0 || hasPendingAccruals(preview)}
       onClick={() =>
         void execute({
           action: "close",

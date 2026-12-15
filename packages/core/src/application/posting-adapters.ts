@@ -18,4 +18,6 @@ export const postingAdapters: PostingAdapterRegistry = Object.freeze({
   BANK: Object.freeze([] as const),
   // FG32-A §6: deferral schedules move prepaid and deferred balances to P&L, no subledger.
   DEFER: Object.freeze([] as const),
+  // FG32-B §4: accruals post A and reverse it through the correction chain, no subledger.
+  ACCRUE: Object.freeze([] as const),
 });

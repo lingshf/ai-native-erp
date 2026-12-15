@@ -1,9 +1,10 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { QueryClient } from "@tanstack/react-query";
-import { periodSchema, type CompanyDto, type PeriodDto } from "@erp/core/contracts/master-data";
+import type { CompanyDto, PeriodDto } from "@erp/core/contracts/master-data";
 import {
   closePreviewSchema,
   closeResultSchema,
+  openedPeriodSchema,
   type ClosePreviewDto,
   type CloseResultDto,
 } from "@erp/core/contracts/period-close";
@@ -126,7 +127,7 @@ export async function execute(
       void client.invalidateQueries({ queryKey: ["ledger-live", company.code] });
       void client.invalidateQueries({ queryKey: ["close-periods", company.code] });
     } else {
-      const opened = await masterRequest(`${base}/open-next`, periodSchema, {
+      const opened = await masterRequest(`${base}/open-next`, openedPeriodSchema, {
         method: "POST",
         body: command.body,
       });

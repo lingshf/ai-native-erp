@@ -15,6 +15,9 @@ import {
 import { JournalService, type JournalTools, type JournalPreview } from "./journals.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 import { readCloseChecklist } from "./close-checklist.ts";
+import { reservedTurnover } from "./accrual-capacity.ts";
+import { type AccrualReversalTrigger, withAccrualReversals } from "./accrual-control.ts";
+import { pendingAccrualsOnClose, refuseClosingPendingAccruals } from "./accrual-period.ts";
 
 export interface PeriodCloseRepository {
   /**
@@ -58,9 +61,15 @@ export class PeriodCloseService {
   private readonly store: MasterDataStore;
   private readonly tools: JournalTools;
   private readonly journals: JournalService;
-  constructor(store: MasterDataStore, tools: JournalTools) {
+  private readonly reverseDue: AccrualReversalTrigger | null;
+  constructor(
+    store: MasterDataStore,
+    tools: JournalTools,
+    reverseDue: AccrualReversalTrigger | null = null,
+  ) {
     this.store = store;
     this.tools = tools;
+    this.reverseDue = reverseDue;
     this.journals = new JournalService(store, tools);
   }
   private async plan(repo: MasterDataRepository, input: CloseCommand) {
@@ -78,7 +87,7 @@ export class PeriodCloseService {
     const built = closingJournals(owner, input.month, rows);
     const state = await repo.closeState(input.company, input.month, owner.closeMode === "annual");
     const blockers = closeBlockers(state);
-    const turnover = await repo.journalTurnover(input.company);
+    const turnover = await reservedTurnover(repo, input.company, null);
     checkedMinor(
       BigInt(turnover) + built.journals.reduce((sum, item) => sum + BigInt(item.debit), 0n),
       0,
@@ -126,11 +135,15 @@ export class PeriodCloseService {
         journals: built.journals,
       },
     };
-    return { preview, current, period, owner };
+    const accruals = await pendingAccrualsOnClose(repo, owner, input.month);
+    return { preview, current, period, owner, accruals };
   }
   preview(input: CloseCommand) {
     command(input);
-    return this.store.read(async (repo) => (await this.plan(repo, input)).preview);
+    return this.store.read(async (repo) => {
+      const { preview, accruals } = await this.plan(repo, input);
+      return { ...preview, ...accruals };
+    });
   }
   /** AI-09 (D867): the month's close checklist; one read, no writes. */
   checklist(input: { company: string; month: string }) {
@@ -163,7 +176,8 @@ export class PeriodCloseService {
         revision: input.revision,
         commandId: input.commandId,
       };
-      const { preview, current, period, owner } = await this.plan(repo, selected);
+      const { preview, current, period, owner, accruals } = await this.plan(repo, selected);
+      refuseClosingPendingAccruals(accruals);
       if (preview.blockers.length || preview.fingerprint !== input.fingerprint)
         throw new DomainError("CONFLICT");
       const receipt = await this.journals.commit(repo, current, input.commandId, "period.close");
@@ -222,7 +236,7 @@ export class PeriodCloseService {
     checkedTeachingMonth(month);
     checkedExpectedRevision(revision);
     const nextMonth = nextLedgerMonth(month);
-    return this.store.write(async (repo) => {
+    const opened = this.store.write(async (repo) => {
       const owner = required(await repo.company(company));
       const old = required(await repo.period(company, month));
       if (
@@ -250,5 +264,6 @@ export class PeriodCloseService {
       );
       return next;
     });
+    return opened.then((period) => withAccrualReversals(this.reverseDue, company, period));
   }
 }

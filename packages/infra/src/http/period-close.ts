@@ -1,11 +1,12 @@
 import type { FastifyInstance } from "fastify";
-import type { ApplicationServices } from "@erp/core/application";
+import { type ApplicationServices, DomainError } from "@erp/core/application";
 import {
   closePreviewRequestSchema,
   closeConfirmSchema,
   openNextSchema,
   closePreviewSchema,
   closeResultSchema,
+  openedPeriodSchema,
   periodSchema,
 } from "@erp/core/contracts";
 import {
@@ -13,7 +14,20 @@ import {
   closeChecklistSchema,
 } from "@erp/core/contracts/close-checklist";
 import type { LocalFinanceBoundary } from "./legacy.ts";
-import { httpError } from "./errors.ts";
+import { httpError, withErrorParams } from "./errors.ts";
+
+/** FG32-B §7 D1209 ①: a close refused for pending accruals answers 409 `accrual_pending`. */
+async function namingPendingAccruals<T>(work: () => Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (error) {
+    const issue = error instanceof DomainError ? error.issue : undefined;
+    if (issue && "scope" in issue && issue.scope === "business" && issue.path === "accrual")
+      throw withErrorParams(error, { reason: "accrual_pending" });
+    throw error;
+  }
+}
+
 export function registerPeriodCloseRoutes(
   server: FastifyInstance,
   service: ApplicationServices["closing"] | undefined,
@@ -40,13 +54,14 @@ export function registerPeriodCloseRoutes(
         if (action === "close") {
           const parsed = closeConfirmSchema.safeParse(request.body);
           if (!parsed.success) throw httpError(400);
-          return closeResultSchema.parse(
-            await service.confirm({ ...parsed.data, month: month.data }),
+          const result = await namingPendingAccruals(() =>
+            service.confirm({ ...parsed.data, month: month.data }),
           );
+          return closeResultSchema.parse(result);
         }
         const parsed = openNextSchema.safeParse(request.body);
         if (!parsed.success) throw httpError(400);
-        return periodSchema.parse(
+        return openedPeriodSchema.parse(
           await service.openNext(parsed.data.company, month.data, parsed.data.revision),
         );
       },

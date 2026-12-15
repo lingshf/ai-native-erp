@@ -13,7 +13,7 @@ import {
   accountsPageSchema,
   accountAtQuerySchema,
   periodCommandSchema,
-  periodSchema,
+  openedPeriodSchema,
   periodsQuerySchema,
   periodsPageSchema,
   type ContractSchema,
@@ -103,7 +103,7 @@ export function registerMasterDataRoutes(
       periodCommandSchema,
       request.body,
     );
-    return periodSchema.parse(
+    return openedPeriodSchema.parse(
       await app.setPeriod(company, month, revision, status, reason, confirmed, modules),
     );
   });

@@ -7,6 +7,8 @@ import type {
   CostingPostingStore,
   DeferralScheduleRepository,
   DeferralScheduleStore,
+  AccrualRepository,
+  AccrualStore,
   MasterDataRepository,
 } from "@erp/core/application";
 import { DomainError } from "@erp/core/domain";
@@ -46,6 +48,7 @@ import { bankStatementRepository } from "./bank-statements.ts";
 import { bankMatchRepository } from "./bank-matches.ts";
 import { bankAdjustmentRepository } from "./bank-adjustments.ts";
 import { deferralScheduleRepository } from "./deferral-schedules.ts";
+import { accrualRepository } from "./accruals.ts";
 import { companyRepository } from "./master-data-companies.ts";
 import { accountRepository } from "./master-data-accounts.ts";
 import { periodRepository } from "./master-data-periods.ts";
@@ -60,7 +63,8 @@ type StoreRepository = MasterDataRepository &
   BankStatementRepository &
   BankMatchRepository &
   BankAdjustmentRepository &
-  DeferralScheduleRepository;
+  DeferralScheduleRepository &
+  AccrualRepository;
 
 export function masterDataRepository(db: Connection): StoreRepository {
   // Spread order defines Object.keys order: the ten composed repositories first, then
@@ -83,6 +87,7 @@ export function masterDataRepository(db: Connection): StoreRepository {
     ...bankMatchRepository(db),
     ...bankAdjustmentRepository(db),
     ...deferralScheduleRepository(db),
+    ...accrualRepository(db),
     ...dimensionRepository(db),
     ...journalRepository(db),
     ...aiOriginRepository(db),
@@ -105,7 +110,8 @@ export function createMasterDataStore(
 ): InventoryCountStore &
   CostingPostingStore &
   BankStatementStore &
-  DeferralScheduleStore & { close(): Promise<void> } {
+  DeferralScheduleStore &
+  AccrualStore & { close(): Promise<void> } {
   const backend = sqliteBackend(config);
   const queue = new Queue();
   const inflight = new Set<Promise<unknown>>();

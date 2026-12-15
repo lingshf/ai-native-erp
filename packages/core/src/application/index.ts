@@ -142,3 +142,14 @@ export * from "./deferral-schedules.ts";
 export type * from "./deferral-schedule-repository.ts";
 export { scheduleStatus } from "./deferral-schedule-status.ts";
 export { splitDeferral } from "./deferral-split.ts";
+export * from "./accruals.ts";
+export type * from "./accrual-repository.ts";
+export type {
+  AccrualControlRepository,
+  AccrualReversalFailure,
+  AccrualReversalFailureLog,
+  AccrualReversalTally,
+  AccrualReversalTrigger,
+  OpenedPeriod,
+  PendingAccrualRow,
+} from "./accrual-control.ts";

@@ -448,6 +448,14 @@ export class SqliteExecutor implements ApplicationExecutor {
         post: bind("deferralSchedule", "post"),
         reverse: bind("deferralSchedule", "reverse"),
       },
+      accrual: {
+        preview: bind("accrual", "preview"),
+        create: bind("accrual", "create"),
+        accruals: bind("accrual", "accruals"),
+        accrual: bind("accrual", "accrual"),
+        settlePreview: bind("accrual", "settlePreview"),
+        settle: bind("accrual", "settle"),
+      },
     };
   }
   /** Lifecycle fault injection without a production route or command. */

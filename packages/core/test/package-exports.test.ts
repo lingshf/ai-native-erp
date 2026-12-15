@@ -136,6 +136,8 @@ const domainContracts = [
   "cost-of-capital-schema",
   "deferral-schedule",
   "deferral-schedule-schema",
+  "accrual",
+  "accrual-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

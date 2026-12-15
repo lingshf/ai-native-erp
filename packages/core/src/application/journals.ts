@@ -19,6 +19,7 @@ import {
   type DimensionMap,
 } from "@erp/core/domain";
 import { postingAdapters, type PostingAdapterRegistry } from "./posting-adapters.ts";
+import { reservedTurnover } from "./accrual-capacity.ts";
 import type { MasterDataRepository, MasterDataStore } from "./master-data.ts";
 // Period modules an adapter's journals must be admitted to (tax design §5); others need none.
 const adapterPeriodModules = new Map<string, readonly ("trade" | "tax")[]>([
@@ -214,7 +215,8 @@ export class JournalService {
     const accounts = await repo.accountsByCodes(company, codes);
     const period = await repo.period(company, draft.date.slice(0, 7));
     const stamp = await repo.journalConfigurationStamp(company);
-    const turnover = await repo.journalTurnover(company);
+    // FG32-B §4 D1210 ②: capacity still reserved for pending accruals' R is not on offer.
+    const turnover = await reservedTurnover(repo, company, draft.originalId);
     const plan = buildJournalPlan({
       draft,
       company: configuration,

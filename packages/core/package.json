@@ -133,6 +133,8 @@
     "./contracts/cost-of-capital-schema": "./src/contracts/cost-of-capital-schema.ts",
     "./contracts/deferral-schedule": "./src/contracts/deferral-schedule.ts",
     "./contracts/deferral-schedule-schema": "./src/contracts/deferral-schedule-schema.ts",
+    "./contracts/accrual": "./src/contracts/accrual.ts",
+    "./contracts/accrual-schema": "./src/contracts/accrual-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {
