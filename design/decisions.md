@@ -1265,3 +1265,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1233 | 表 | FAMA-61 设计：新增 MA-26 最佳现金持有量计算器 `/management/optimal-cash-bal`… | [design/tasks/FAMA-61-optimal-cash.md:337](tasks/FAMA-61-optimal-cash.md) |
 | D1234 | 表 | UI-18 第 2 步的范围（PO 提议，TL 授权决定号）：<br>① **页面族**：“财务会计专题”的“金融工具”… | [design/tasks/UI-18-step2-financial-instruments.md:284](tasks/UI-18-step2-financial-instruments.md)；[design/tasks/FAMA-61-optimal-cash.md:281](tasks/FAMA-61-optimal-cash.md) |
 | D1235 | 表 | FLAKY-08 成本过账 GUI 过账后跳转（TL 预留，PO 设计）：<br>① **口径**：Vitest `ex`… | [design/tasks/FLAKY-08-costing-post-redirect.md:110](tasks/FLAKY-08-costing-post-redirect.md) |
+| D1236 | 表 | MA-20 与 MA-26 共用独立模块 `integer-square-root.ts` | [design/tasks/FAMA-61-optimal-cash.md:338](tasks/FAMA-61-optimal-cash.md) |
