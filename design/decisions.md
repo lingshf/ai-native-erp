@@ -1240,3 +1240,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1208 | 表 | FG32-B 设计：<br>① 单笔应计，`kind` 为 expense / revenue，必填无默认 | [design/tasks/FG32-B-accruals.md:302](tasks/FG32-B-accruals.md) |
 | D1209 | 表 | FG32-B 待冲回的了结（TL 裁定）：<br>① 漏冲控制：存在冲回日落在 M+1、仍待冲回的应计时，关闭 M+1 … | [design/tasks/FG32-B-accruals.md:303](tasks/FG32-B-accruals.md) |
 | D1210 | 表 | FG32-B 周转容量预留（TL 裁定，补充 D1209）：<br>① 确认 A 时在同一事务内为 R 预留容量，容量域… | [design/tasks/FG32-B-accruals.md:304](tasks/FG32-B-accruals.md)；[design/tasks/FG32-B-accruals.md:99](tasks/FG32-B-accruals.md) |
+| D1211 | 表 | FG32-B 首屏与路由预算（TL 裁定）：<br>① 首屏实测 −1 B gzip / +13 B raw，原因是应计… | [design/tasks/FG32-B-accruals.md:305](tasks/FG32-B-accruals.md) |
