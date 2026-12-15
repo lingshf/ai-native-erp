@@ -107,6 +107,7 @@ import { deferralScheduleScope } from "./deferral-schedule.ts";
 import { economicValueAddedScope } from "./economic-value-added.ts";
 import { shareBasedPaymentScope } from "./share-based-payment.ts";
 import { debtRestructuringScope } from "./debt-restructuring.ts";
+import { creditPolicyScope } from "./credit-policy.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -303,4 +304,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   economicValueAdded: economicValueAddedScope,
   shareBasedPayment: shareBasedPaymentScope,
   debtRestructuring: debtRestructuringScope,
+  creditPolicy: creditPolicyScope,
 };

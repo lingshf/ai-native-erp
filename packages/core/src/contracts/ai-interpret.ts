@@ -324,6 +324,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("debtRestructuring"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-60 (D1232): MA-25's credit policy inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("creditPolicy"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

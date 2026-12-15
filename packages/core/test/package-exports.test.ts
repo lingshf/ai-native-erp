@@ -147,6 +147,9 @@ const domainContracts = [
   "debt-restructuring",
   "debt-restructuring-claims",
   "debt-restructuring-schema",
+  "credit-policy",
+  "credit-policy-claims",
+  "credit-policy-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

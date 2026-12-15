@@ -1,0 +1,94 @@
+/* FAMA-60 (D1232): the credit policy page. Shared looks live in components.css; this lays out the
+ * shared rates, the two plan columns side by side (stacked when narrow) and the comparison table
+ * (which scrolls in its own .grid-wrap.scroll-hint), and keeps every figure on one line. */
+.cp,
+.cp-inputs,
+.cp-results,
+.cp-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.cp h3,
+.cp h4,
+.cp-note {
+  margin: 0;
+}
+.cp-note {
+  color: var(--color-text-muted);
+}
+.cp-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.cp-group {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.cp-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.cp-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-5);
+}
+.cp-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.cp-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+.cp-table caption {
+  text-align: start;
+  font-weight: 600;
+}
+/* A signed amount up to −259,999,999,999.98 stays on one line (rule 28). */
+.cp-table th,
+.cp-table td {
+  white-space: nowrap;
+}
+.cp-total th,
+.cp-total td {
+  font-weight: 600;
+}
+.cp .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.cp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A negative pre-tax profit or Δ and `keep`; the "−" and the sentence say so in words too. */
+.cp .cp-emphasis {
+  color: var(--color-primary);
+}
+.cp .cp-emphasis,
+.cp-stale {
+  font-weight: 600;
+}
+.cp-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.cp-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
