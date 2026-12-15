@@ -3296,7 +3296,9 @@ async function accrualCloseBlock({ page, combo, tag }) {
   // Gate 2 run 9: the page above the list grew after the first measure (the viewport came out 946 px, the list still at y 929), so fit until the layout settles once the list text has rendered.
   await page.waitForFunction(() => document.body.innerText.includes("2026-05-01"));
   const confirmClose = page.getByRole("button", { name: L66.closeConfirm[lang], exact: true });
-  // The lazy checklist above the alert loads on its own, so fit until the lowest bottom is the same on two successive measures (at most 12 rounds, 250 ms apart).
+  // The checklist is lazy and fetches on its own; its terminal DOM is the list or the empty note (the error alert is not accepted).
+  await page.locator(".close-checklist .close-checklist-list, .close-checklist .close-checklist-empty").first().waitFor({ state: "visible" });
+  // The lazy checklist above the alert has now settled; keep the geometry check: fit until the lowest bottom is the same on two successive measures (at most 12 rounds, 250 ms apart).
   let previous = -1;
   let stable = 0;
   for (let round = 0; round < 12 && stable < 2; round += 1) {
