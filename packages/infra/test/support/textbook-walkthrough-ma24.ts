@@ -177,7 +177,7 @@ export async function walkMa24(page: Page, writes: WriteGuard, list: string) {
   await page.waitForURL((url) => url.hash.startsWith("#/management/economic-value-added"));
   await expectSample(page);
   assert.ok(!page.url().includes("sample="), "MA-24: the address keeps no sample");
-  const quotes = [expected.eva, expected.nopat, expected.charge];
+  const quotes = [expected.eva, expected.nopat, expected.charge].map(money);
   const clear = keepsTableClear(page);
   await interpretStatements(page, writes, "MA-24", quotes, en["eva.explain"], clear, "en");
   await expectNarrow(page, writes, "en");
