@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import type { Preferences } from "../ui/index.ts";
 import { AskAiButton } from "../ai-command/ask-ai-button.tsx";
+import { FavoriteButton } from "./favorite-button.tsx";
 import { CompanySwitch } from "./lazy-pages.ts";
+import type { NavState } from "./nav-state.ts";
 import { shellText } from "./shell-text.ts";
 
 type AppBarProps = {
@@ -10,9 +12,18 @@ type AppBarProps = {
   /** Company pages show the switcher; overview, migration and snapshot reports do not. */
   companySwitch: boolean;
   onSwitch: () => void;
+  pathname: string;
+  nav: NavState;
+  onNav: (next: NavState) => void;
 };
 
-export function AppBar({ preferences, onPreferences, companySwitch, onSwitch }: AppBarProps) {
+export function AppBar({
+  preferences,
+  onPreferences,
+  companySwitch,
+  onSwitch,
+  ...favorite
+}: AppBarProps) {
   const language = preferences.language;
   const t = shellText(language);
   return (
@@ -35,6 +46,7 @@ export function AppBar({ preferences, onPreferences, companySwitch, onSwitch }: 
           <span />
         </span>
         <h1>{t("shell.title")}</h1>
+        <FavoriteButton language={language} {...favorite} />
         <AskAiButton language={language} />
         {companySwitch && (
           <Suspense fallback={null}>

@@ -8,7 +8,7 @@ import { App } from "../src/App.tsx";
 import { navAliases } from "../src/app/nav-aliases.ts";
 import { navSearchLabel } from "../src/app/nav-search-box.tsx";
 import { matchNav } from "../src/app/nav-match.ts";
-import { navLinks } from "../src/app/nav-state.ts";
+import { navLinks, readNav } from "../src/app/nav-state.ts";
 import { Sidebar } from "../src/app/Sidebar.tsx";
 import { label, type Language } from "../src/ui/index.ts";
 
@@ -85,6 +85,8 @@ function sidebar(language: Language = "zh", at = "/?company=B", reportSearch = "
         pathname={at.replace(/\?.*/, "")}
         keep="?company=B"
         reportSearch={reportSearch}
+        nav={readNav()}
+        onNav={() => {}}
       />
       <main id="workspace-main" tabIndex={-1} />
       <Address />

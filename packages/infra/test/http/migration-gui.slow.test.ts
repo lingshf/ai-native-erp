@@ -85,8 +85,8 @@ for (const language of ["zh", "en"] as const)
           .poll(() => page.getByRole("status").textContent(), { timeout: 10_000 })
           .toBe(language === "zh" ? "待确认" : "Awaiting confirmation");
         expect(await page.locator(".workspace").getAttribute("data-theme")).toBe(theme);
-        // AI-02 (D851): the resident appbar "✦ Ask AI" entry is the only button besides the
-        // sidebar's group toggles (NAV-01b); the report has none.
+        // AI-02 (D851), NAV-01d: besides the sidebar's group toggles (NAV-01b), the only buttons are
+        // the appbar's favourite toggle (migration has a menu link) and "✦ Ask AI"; the report has none.
         expect(
           await page
             .getByRole("button")
@@ -95,7 +95,7 @@ for (const language of ["zh", "en"] as const)
                 .filter((button) => !button.closest("nav"))
                 .map((button) => button.textContent),
             ),
-        ).toEqual([`✦ ${label(language, "ai.ask")}`]);
+        ).toEqual([`☆ ${label(language, "shell.favorite")}`, `✦ ${label(language, "ai.ask")}`]);
         const summary = page
           .locator("summary")
           .filter({ hasText: "teaching · journals · skipped (1)" });

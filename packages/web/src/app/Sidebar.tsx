@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import type { Language } from "../ui/index.ts";
 import { NavSearchBox, NavSearchResults } from "./nav-search-box.tsx";
-import { groupId, navLinks, ownerGroup, readNav, writeNav } from "./nav-state.ts";
+import { groupId, linksTo, type NavState, navLinks, ownerGroup, toggled } from "./nav-state.ts";
 import { labelOf, type NavGroup, type NavItem, navigation } from "./navigation.ts";
 import { shellText } from "./shell-text.ts";
 
@@ -13,34 +13,37 @@ type SidebarProps = {
   keep: string;
   /** The open snapshot report's query string, or "". */
   reportSearch: string;
+  nav: NavState;
+  onNav: (next: NavState) => void;
 };
 
-export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps) {
+export function Sidebar({ language, pathname, keep, reportSearch, nav, onNav }: SidebarProps) {
   const t = shellText(language);
   // Expanded groups: the user's choice, which is remembered, plus the open page's group, which is
   // not (D1199 §3). Collapsing that group hides it only until the route changes.
-  const [stored, setStored] = useState(readNav);
   const [closedAt, setClosedAt] = useState<string>();
   if (closedAt && closedAt !== pathname) setClosedAt(undefined);
   const owner = ownerGroup(pathname);
   const shown = (id: string) =>
-    stored.expanded.includes(id) || (id === owner && closedAt !== pathname);
+    nav.expanded.includes(id) || (id === owner && closedAt !== pathname);
   const toggle = (id: string) => {
     const open = shown(id);
-    const next = {
-      ...stored,
-      expanded: open ? stored.expanded.filter((other) => other !== id) : [...stored.expanded, id],
-    };
     if (open && id === owner) setClosedAt(pathname);
-    setStored(next);
-    writeNav(next);
+    onNav({ ...nav, expanded: toggled(nav.expanded, id, !open) });
   };
+  // Favourites, then recent pages (§6): titled groups like the others, shown once they hold a page.
+  const lists = (
+    [
+      { heading: "shell.nav.favorites", links: linksTo(nav.favorites) },
+      { heading: "shell.nav.recent", links: linksTo(nav.recent) },
+    ] satisfies NavGroup[]
+  ).filter(({ links }) => links.length);
 
   // On narrow screens the navigation is a horizontal strip; keep the current page in view.
-  const nav = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: aria-current moves when the route changes.
   useEffect(() => {
-    const strip = nav.current;
+    const strip = navRef.current;
     const current = strip?.querySelector<HTMLElement>('a[aria-current="page"]');
     if (!strip || !current || strip.scrollWidth <= strip.clientWidth) return;
     strip.scrollLeft = current.offsetLeft - strip.offsetLeft - 8;
@@ -105,7 +108,7 @@ export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps
   return (
     <aside className="sidebar">
       <NavSearchBox language={language} query={query} onQuery={setQuery} input={input} />
-      <nav className="nav" ref={nav} aria-label={t("shell.navigation")}>
+      <nav className="nav" ref={navRef} aria-label={t("shell.navigation")}>
         {query.trim() ? (
           <Suspense>
             <NavSearchResults
@@ -117,7 +120,7 @@ export function Sidebar({ language, pathname, keep, reportSearch }: SidebarProps
             />
           </Suspense>
         ) : (
-          navigation.map((entry) => group(entry))
+          [...lists, ...navigation].map((entry) => group(entry))
         )}
       </nav>
     </aside>

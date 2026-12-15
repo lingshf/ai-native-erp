@@ -12,6 +12,7 @@ import "./health.ts";
 import "./ai-command/ask-ai-button.tsx";
 import { useWorkspacePreferences } from "./app/use-workspace-preferences.ts";
 import { AppBar } from "./app/AppBar.tsx";
+import { useNavState } from "./app/nav-state.ts";
 import { Sidebar } from "./app/Sidebar.tsx";
 import { WorkspaceBody } from "./app/WorkspaceBody.tsx";
 
@@ -50,6 +51,8 @@ function Workspace() {
   const keep = company === null ? "" : `?company=${encodeURIComponent(company)}`;
   const [epoch, remount] = useReducer((count: number) => count + 1, 0);
   const { preferences, issues, changePreferences } = useWorkspacePreferences();
+  // Shared by the sidebar and the appbar's favourite toggle (NAV-01d).
+  const [nav, onNav] = useNavState(pathname);
   return (
     <div className="workspace" data-theme={preferences.theme}>
       <AppBar
@@ -57,6 +60,9 @@ function Workspace() {
         onPreferences={changePreferences}
         companySwitch={!(pathname === "/" || pathname === "/migration" || snapshotReports)}
         onSwitch={remount}
+        pathname={pathname}
+        nav={nav}
+        onNav={onNav}
       />
       <div className="shell">
         <Sidebar
@@ -64,6 +70,8 @@ function Workspace() {
           pathname={pathname}
           keep={keep}
           reportSearch={snapshotReports ? search : ""}
+          nav={nav}
+          onNav={onNav}
         />
         <WorkspaceBody
           preferences={preferences}

@@ -5,10 +5,11 @@ import { label, preferenceStorageKey } from "../src/ui/index.ts";
 
 const outsideNav = (buttons: HTMLElement[]) => buttons.filter((button) => !button.closest("nav"));
 
-// AI-02 (D851): the resident appbar "✦ Ask AI" entry is the only button besides the sidebar's group
-// toggles (NAV-01b); the report itself has none.
-const onlyAskAi = () =>
+// AI-02 (D851), NAV-01d: besides the sidebar's group toggles (NAV-01b), the only buttons are the
+// appbar's favourite toggle (migration has a menu link) and "✦ Ask AI"; the report itself has none.
+const onlyShellButtons = () =>
   expect(outsideNav(screen.getAllByRole("button")).map((button) => button.textContent)).toEqual([
+    `☆ ${label("zh", "shell.favorite")}`,
     `✦ ${label("zh", "ai.ask")}`,
   ]);
 
@@ -66,7 +67,7 @@ test.for(["red", "green"])(
     expect(summary.tagName).toBe("SUMMARY");
     summary.focus();
     expect(document.activeElement).toBe(summary);
-    onlyAskAi();
+    onlyShellButtons();
     fireEvent.change(screen.getByLabelText("语言"), { target: { value: "en" } });
     expect(screen.getByText("Awaiting confirmation")).toBeTruthy();
     expect(document.querySelector(".workspace")?.getAttribute("data-theme")).toBe(theme);
@@ -170,7 +171,7 @@ test("migration details show key-value tables with non-color mismatch marks, raw
   expect(await screen.findByText("差异 · counts · teaching:journals")).toBeTruthy();
   expect(screen.getByText(tip)).toBeTruthy();
   expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("迁移核对");
-  onlyAskAi();
+  onlyShellButtons();
 
   const [counts, trade, draft, check, balance] = [
     ...document.querySelectorAll<HTMLDetailsElement>("main details"),
