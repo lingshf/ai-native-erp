@@ -50,6 +50,15 @@ export function accrualRequestFingerprint(hash: Hash, request: AccrualRequest): 
   ]);
 }
 
-/** What a settlement row remembers of its command: which accrual and which outcome. */
-export const accrualSettleFingerprint = (hash: Hash, company: string, id: string, role: string) =>
-  hash(["accrual-settle-command-v1", company, id, role]);
+/**
+ * What a settlement row remembers of its command: which accrual, which outcome, and the preview
+ * fingerprint the confirm sent (null for the automatic R, so its retry replays), so the same key
+ * with another fingerprint is `command_reused` (§7: only the same request replays).
+ */
+export const accrualSettleFingerprint = (
+  hash: Hash,
+  company: string,
+  id: string,
+  role: string,
+  previewFingerprint: string | null,
+) => hash(["accrual-settle-command-v2", company, id, role, previewFingerprint]);

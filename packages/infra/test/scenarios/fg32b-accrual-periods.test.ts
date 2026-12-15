@@ -1,6 +1,7 @@
 // FG32-B §4 D1209 on the real ledger: the year-end flow (用例 3, 3b, 3c, 3d), a frozen next month
 // (用例 5, 5c) and voiding a pending accrual (用例 12) — every accrual reaches reversed or voided.
 import { describe, expect, it } from "vitest";
+import type { AccrualReversalFailure } from "@erp/core/application";
 import type { AccrualSettleReceipt } from "@erp/core/contracts/accrual";
 import {
   accrualCounts,
@@ -71,7 +72,8 @@ describe("FG32-B year-end flow (D1209 ②)", () => {
 
   it("用例 3b, 3d: a failed automatic R stays pending, blocks the close, and is retried", async () => {
     let id = "";
-    await overServices(accrualServices(env, "reversals"), async (call) => {
+    const failures: AccrualReversalFailure[] = [];
+    await overServices(accrualServices(env, "reversals", failures), async (call) => {
       id = await accrueDecemberAndClose(call);
       const opened = await periodHttp(call).openNext("2026-12");
       expect(opened.body).toMatchObject({
@@ -79,7 +81,10 @@ describe("FG32-B year-end flow (D1209 ②)", () => {
         accrualReversals: { posted: 0, pending: 1 },
       });
     });
-    await overServices(accrualServices(env), async (call) => {
+    expect(failures).toEqual([
+      { company: "A", accrualId: id, month: "2027-01", reason: "error:unexpected" },
+    ]);
+    await overServices(accrualServices(env, null, failures), async (call) => {
       const periods = periodHttp(call);
       const { preview } = await periods.closePreview("2027-01");
       expect(preview.pendingAccrualCount).toBe(1);
@@ -98,6 +103,7 @@ describe("FG32-B year-end flow (D1209 ②)", () => {
       expect(settled.body).toMatchObject({ accrualReversals: { posted: 0, pending: 0 } });
       expect((await periods.close("2027-01")).status).toBe(200);
     });
+    expect(failures).toHaveLength(1);
   });
 
   it("用例 3b: the user posts the R by hand, after which 2027-01 closes", async () => {

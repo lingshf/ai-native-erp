@@ -118,25 +118,31 @@ describe("the new accrual form (§2, §9)", () => {
     expect(await screen.findByText(t("accrual.error.kind"))).toBeTruthy();
   });
 
-  it("(i) drops a preview answered after an edit and keeps [Confirm] away", async () => {
+  it("(i) drops a preview answered after an edit, even one typed back, and keeps [Confirm] away", async () => {
     const late = held();
     const { t } = await fillForm((url) =>
       pathOf(url) === `${base}/preview` ? late.reply : undefined,
     );
     fireEvent.click(button(t("accrual.preview")));
     typeAmount(t, "1300.00");
+    typeAmount(t, "1200.00");
     late.release(json(preview("paired")));
     expect(await screen.findByText(t("accrual.edited"))).toBeTruthy();
     expect(screen.queryByRole("button", { name: t("accrual.confirm") })).toBeNull();
   });
 
-  it("(ii) clears the preview on any edit", async () => {
+  it("(ii) clears the preview on any edit, and typing the old value back does not restore it", async () => {
     const { t } = await fillForm((url) =>
       pathOf(url) === `${base}/preview` ? json(preview("paired")) : undefined,
     );
     fireEvent.click(button(t("accrual.preview")));
     await screen.findByRole("button", { name: t("accrual.confirm") });
     fireEvent.change(screen.getByLabelText(t("accrual.field.name")), { target: { value: "x" } });
+    expect(screen.queryByRole("button", { name: t("accrual.confirm") })).toBeNull();
+    expect(screen.getByText(t("accrual.edited"))).toBeTruthy();
+    typeAmount(t, "1300.00");
+    typeAmount(t, "1200.00");
+    fireEvent.change(screen.getByLabelText(t("accrual.field.name")), { target: { value: "" } });
     expect(screen.queryByRole("button", { name: t("accrual.confirm") })).toBeNull();
     expect(screen.getByText(t("accrual.edited"))).toBeTruthy();
   });

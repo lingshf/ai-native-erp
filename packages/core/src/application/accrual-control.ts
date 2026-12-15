@@ -41,6 +41,18 @@ export type AccrualReversalTrigger = (
   month: string,
 ) => Promise<AccrualReversalTally>;
 
+/** §4 D1209 ②: one automatic R that did not post; the accrual stays pending. */
+export interface AccrualReversalFailure {
+  readonly company: string;
+  readonly accrualId: string;
+  readonly month: string;
+  /** A safe reason: the refusal (`conflict:period_closed`, `collision`) or the error's code. */
+  readonly reason: string;
+}
+
+/** §4 "单笔失败…被记录": where the accruals service records each failed automatic R. */
+export type AccrualReversalFailureLog = (failure: AccrualReversalFailure) => void;
+
 /** A period a call opened, with what posting its due R did (absent when nothing was wired). */
 export type OpenedPeriod = Period & { readonly accrualReversals?: AccrualReversalTally };
 

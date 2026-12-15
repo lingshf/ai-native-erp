@@ -103,20 +103,29 @@ interface SettleKey {
   readonly fingerprint: string | null;
 }
 
-async function replayed(
+const settleCommandFingerprint = (
   ctx: AccrualContext,
   company: string,
   target: { readonly id: string; readonly outcome: AccrualOutcome },
-  commandKey: string,
-): Promise<AccrualSettleResult | null> {
-  const row = await ctx.repo.accrualSettlementByCommand(company, commandKey);
-  if (!row) return null;
-  const asked = accrualSettleFingerprint(
+  key: SettleKey,
+) =>
+  accrualSettleFingerprint(
     ctx.tools.hash,
     company,
     target.id,
     roleOf[target.outcome],
+    key.fingerprint,
   );
+
+async function replayed(
+  ctx: AccrualContext,
+  company: string,
+  target: { readonly id: string; readonly outcome: AccrualOutcome },
+  key: SettleKey,
+): Promise<AccrualSettleResult | null> {
+  const row = await ctx.repo.accrualSettlementByCommand(company, key.commandKey);
+  if (!row) return null;
+  const asked = settleCommandFingerprint(ctx, company, target, key);
   const accrual = row.fingerprint === asked && (await ctx.repo.accrual(company, row.accrualId));
   if (!accrual) return conflict("command_reused");
   const receipt = { accrualId: row.accrualId, outcome: row.outcome, entryId: row.entryId };
@@ -130,7 +139,7 @@ export async function settleAccrual(
   target: { readonly id: string; readonly outcome: AccrualOutcome },
   key: SettleKey,
 ): Promise<AccrualSettleResult> {
-  const replay = await replayed(ctx, company, target, key.commandKey);
+  const replay = await replayed(ctx, company, target, key);
   if (replay) return replay;
   const accrual = await requiredAccrual(ctx, company, target.id);
   const refusal = await settleRefusal(ctx, company, accrual, target.outcome);
@@ -143,7 +152,7 @@ export async function settleAccrual(
   const entryId = planned.ids.journalId;
   await ctx.repo.insertAccrualSettlement(company, {
     ...{ accrualId: accrual.id, outcome: target.outcome, entryId, commandKey: key.commandKey },
-    fingerprint: accrualSettleFingerprint(ctx.tools.hash, company, accrual.id, role),
+    fingerprint: settleCommandFingerprint(ctx, company, target, key),
     createdAt: ctx.tools.now(),
   });
   const receipt: AccrualSettleReceipt = {

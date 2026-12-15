@@ -17,6 +17,7 @@ import {
 import { accrualIdSchema } from "@erp/core/contracts/accrual-schema";
 import { DomainError } from "@erp/core/domain";
 import { checkedShape } from "./costing-posting-command.ts";
+import type { AccrualReversalFailureLog } from "./accrual-control.ts";
 import { createAccrual, rehearseAccrual } from "./accrual-create.ts";
 import { withRollback } from "./accrual-plan.ts";
 import type {
@@ -77,10 +78,17 @@ export class AccrualService {
   private readonly store: AccrualStore;
   private readonly journals: JournalService;
   private readonly tools: JournalTools;
-  constructor(store: AccrualStore, journals: JournalService, tools: JournalTools) {
+  private readonly logFailure: AccrualReversalFailureLog;
+  constructor(
+    store: AccrualStore,
+    journals: JournalService,
+    tools: JournalTools,
+    logFailure: AccrualReversalFailureLog,
+  ) {
     this.store = store;
     this.journals = journals;
     this.tools = tools;
+    this.logFailure = logFailure;
   }
 
   /** §4: a rehearsal of the confirm on the write lane, always rolled back. */
@@ -126,8 +134,9 @@ export class AccrualService {
 
   /**
    * §4 D1209 ②: after a month opens, R for every pending accrual due in it, each in its own
-   * write transaction. Any failure leaves that accrual pending (it is counted, not raised), so
-   * the opening and the other accruals stand; the user can still post R by hand.
+   * write transaction. A failure leaves that accrual pending: it is counted and recorded through
+   * `logFailure`, not raised, so the opening and the other accruals stand and the user can still
+   * post R by hand.
    */
   async reverseDue(company: string, month: string): Promise<AccrualReversals> {
     const due = await this.store.read((repo) =>
@@ -135,12 +144,15 @@ export class AccrualService {
     );
     let posted = 0;
     for (const { id } of due.items) {
-      if (await this.autoReverse(company, id)) posted += 1;
+      const failure = await this.autoReverse(company, id);
+      if (failure === null) posted += 1;
+      else this.logFailure({ company, accrualId: id, month, reason: failure });
     }
     return { posted, pending: due.items.length - posted };
   }
 
-  private async autoReverse(company: string, id: string): Promise<boolean> {
+  /** Posts one automatic R; null when it posted (or had), else why it did not. */
+  private async autoReverse(company: string, id: string): Promise<string | null> {
     const target = { id, outcome: "reversed" as const };
     try {
       const result = await withRollback(() =>
@@ -149,9 +161,10 @@ export class AccrualService {
           return settleAccrual(ctx, company, target, autoSettleKey(ctx, company, id));
         }),
       );
-      return result.status === "created" || result.status === "replayed";
-    } catch {
-      return false;
+      if (result.status === "created" || result.status === "replayed") return null;
+      return result.status === "conflict" ? `conflict:${result.reason}` : result.status;
+    } catch (error) {
+      return error instanceof DomainError ? `error:${error.code}` : "error:unexpected";
     }
   }
 

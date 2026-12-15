@@ -2,13 +2,20 @@
 // correction cannot touch them (用例 10) and that a preview writes nothing (用例 11).
 import { describe, expect, it } from "vitest";
 import { JournalService } from "@erp/core/application";
-import type { AccrualEntryView, AccrualPreviewResult } from "@erp/core/contracts/accrual";
+import type {
+  AccrualEntryView,
+  AccrualPreviewResult,
+  AccrualSettlePreview,
+  AccrualSettleReceipt,
+} from "@erp/core/contracts/accrual";
 import { journalTools } from "../../src/storage/journals.ts";
 import {
   accrualCounts,
   accrualHttp,
   accrualRequest,
   accrualServices,
+  accrualUrl,
+  periodHttp,
   revenueRequest,
   turnoverOf,
   useAccrualLedger,
@@ -27,6 +34,12 @@ const writeSequence = (env: InventoryTestLedger) =>
     raw.prepare("SELECT value FROM write_seq").pluck().get(),
   );
 const manualKey = idCounter(8500);
+/** What a preview must leave as it was: every accrual table, the turnover T, the write sequence. */
+const ledgerState = async (env: InventoryTestLedger) => ({
+  counts: await accrualCounts(env.ledger.filename),
+  turnover: await turnoverOf(env.ledger.filename),
+  sequence: await writeSequence(env),
+});
 
 interface PostedLine {
   readonly account: string;
@@ -158,19 +171,59 @@ describe("FG32-B posted pairs (D1208)", () => {
   it("用例 11: a preview changes no table, seal or write sequence; the confirm posts what it showed", async () => {
     await serve(async (call) => {
       const http = accrualHttp(call);
-      const state = async () => ({
-        counts: await accrualCounts(env.ledger.filename),
-        turnover: await turnoverOf(env.ledger.filename),
-        sequence: await writeSequence(env),
-      });
-      const before = await state();
+      const before = await ledgerState(env);
       const shown = (await http.preview(accrualRequest())).body as AccrualPreviewResult;
-      expect(await state()).toEqual(before);
+      expect(await ledgerState(env)).toEqual(before);
       if (shown.status !== "ok" || !shown.preview.reversal) throw new Error("expected a pair");
       const pair = await postedPair(env, call);
       const { accrual, reversal } = shown.preview;
       expect(pair.accrual).toEqual({ date: accrual.date, lines: shownLines(accrual) });
       expect(pair.reversal).toEqual({ date: reversal.date, lines: shownLines(reversal) });
+    });
+  });
+
+  it("用例 11 (AC6b): the pending A, the manual R and V previews write nothing and post what they showed", async () => {
+    // Every automatic R fails, so reopening February leaves the accrual for the manual R.
+    await overServices(accrualServices(env, "reversals"), async (call) => {
+      const http = accrualHttp(call);
+      const periods = periodHttp(call);
+      expect((await periods.setStatus("2026-02", "frozen")).status).toBe(200);
+      let before = await ledgerState(env);
+      const shown = (await http.preview(accrualRequest())).body as AccrualPreviewResult;
+      expect(await ledgerState(env)).toEqual(before);
+      if (shown.status !== "ok" || shown.preview.reversal) throw new Error("expected A alone");
+      const commandKey = key();
+      const { fingerprint } = shown.preview;
+      const created = await call("POST", accrualUrl("A"), {
+        ...accrualRequest(),
+        commandKey,
+        fingerprint,
+      });
+      const pending = await http.detail((created.body as { accrualId: string }).accrualId);
+      expect(pending.status).toBe("pending");
+      const { accrual } = shown.preview;
+      expect(await postedEntry(env, pending.accrualEntryId)).toEqual({
+        date: accrual.date,
+        lines: shownLines(accrual),
+      });
+      const voidable = await http.created(accrualRequest({ name: "1月水费" }), key());
+      expect((await periods.setStatus("2026-02", "open")).status).toBe(200);
+      for (const [id, action] of [
+        [pending.id, "reverse"],
+        [voidable, "void"],
+      ] as const) {
+        before = await ledgerState(env);
+        const settle = (await http.settlePreview(id, action)).body as AccrualSettlePreview;
+        expect(await ledgerState(env)).toEqual(before);
+        const confirm = { commandKey: key(), fingerprint: settle.fingerprint };
+        const receipt = await call("POST", `${accrualUrl("A")}/${id}/${action}`, confirm);
+        expect(receipt.status, JSON.stringify(receipt.body)).toBe(201);
+        const { entryId } = receipt.body as AccrualSettleReceipt;
+        expect(await postedEntry(env, entryId)).toEqual({
+          date: settle.date,
+          lines: shownLines(settle),
+        });
+      }
     });
   });
 });

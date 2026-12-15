@@ -56,7 +56,7 @@ describe("FG32-B confirms (AC5, AC7)", () => {
     });
   });
 
-  it("a settle confirm replays with its key, is stale with another fingerprint, reused elsewhere", async () => {
+  it("a settle confirm replays with its key and fingerprint, is stale or reused otherwise", async () => {
     await serve(async (call) => {
       await freezeFebruary(call);
       const first = await pendingJanuary(call);
@@ -72,6 +72,10 @@ describe("FG32-B confirms (AC5, AC7)", () => {
       const after = await accrualCounts(env.ledger.filename);
       const replay = await call("POST", base(first.id), signed);
       expect(replay).toEqual({ status: 200, body: voided.body as AccrualSettleReceipt });
+      const refingered = { ...signed, fingerprint: NOT_PREVIEWED };
+      expectFxError(await call("POST", base(first.id), refingered), 409, {
+        reason: "command_reused",
+      });
       const reused = { ...signed, fingerprint: second.fingerprint };
       expectFxError(await call("POST", base(second.id), reused), 409, {
         reason: "command_reused",

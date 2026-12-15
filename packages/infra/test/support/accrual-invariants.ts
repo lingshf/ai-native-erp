@@ -32,6 +32,19 @@ const queries = {
       AND l.account_code=a.pl_account
     WHERE e.period <> a.period OR l.debit_minor - l.credit_minor <>
       CASE a.kind WHEN 'expense' THEN a.amount_minor ELSE -a.amount_minor END`,
+  /**
+   * AC8 the other way: every ACCRUE journal is some accrual's A, or its R or V, in the same
+   * company and under the role its source says — no ACCRUE journal is left without its accrual.
+   */
+  orphaned: `SELECT e.company_id, e.id, e.source_ref FROM journal_entries e
+    WHERE e.source_ref LIKE 'ACCRUE:%'
+      AND NOT EXISTS (SELECT 1 FROM accruals a
+        WHERE a.company_id=e.company_id AND a.accrual_entry_id=e.id
+          AND e.source_ref='ACCRUE:'||a.id||':post')
+      AND NOT EXISTS (SELECT 1 FROM accrual_settlements s
+        WHERE s.company_id=e.company_id AND s.entry_id=e.id
+          AND e.source_ref='ACCRUE:'||s.accrual_id||
+            CASE s.outcome WHEN 'reversed' THEN ':rev' ELSE ':void' END)`,
 } as const;
 
 /** Asserts every invariant holds on `filename`; each query lists the rows that break it. */

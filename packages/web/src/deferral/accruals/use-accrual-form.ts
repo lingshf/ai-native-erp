@@ -24,7 +24,8 @@ export type AccrualFields = {
 };
 export type AccrualFieldName = keyof AccrualFields;
 type PreviewResult = Awaited<ReturnType<typeof previewAccrual>>;
-type Asked = { key: string; request: AccrualRequest };
+/** A preview asked for, tagged with how many edits the form had seen when it was asked. */
+type Asked = { edits: number; request: AccrualRequest };
 type Confirmed = { request: AccrualRequest; signed: SignedConfirm };
 
 const blank: AccrualFields = {
@@ -49,20 +50,22 @@ function issuesOf(result: PreviewResult | null, error: unknown): readonly WireIs
 }
 
 /**
- * §2 / §9: the type starts unpicked; a preview belongs to the request it was asked for, so a late
- * answer to an edited request is never shown and any edit hides the shown one. A refused confirm
- * keeps [Confirm] off until the next preview, whose fingerprint the next confirm sends.
+ * §2 / §9: the type starts unpicked; a preview belongs to the form as it was when asked, so any
+ * edit — even one that types the old value back — hides the shown preview and a late answer for
+ * an earlier form is never shown. A refused confirm keeps [Confirm] off until the next preview,
+ * whose fingerprint the next confirm sends.
  */
 export function useAccrualForm(company: string) {
   const navigate = useNavigate();
   const client = useQueryClient();
-  const [kind, setKind] = useState<AccrualKind | null>(null);
+  const [kind, pickKind] = useState<AccrualKind | null>(null);
   const [fields, setFields] = useState(blank);
+  const [edits, setEdits] = useState(0);
+  const edited = () => setEdits((count) => count + 1);
   const request = requestOf(kind, fields);
-  const requestKey = JSON.stringify(request);
   const preview = useMutation({
     mutationFn: (asked: Asked) =>
-      previewAccrual(company, asked.request).then((result) => ({ key: asked.key, result })),
+      previewAccrual(company, asked.request).then((result) => ({ edits: asked.edits, result })),
   });
   const sign = useSignedConfirm();
   const once = useSingleFlight();
@@ -75,19 +78,24 @@ export function useAccrualForm(company: string) {
   });
   const ask = () => {
     confirm.reset();
-    preview.mutate({ key: requestKey, request });
+    preview.mutate({ edits, request });
   };
-  const shown = preview.data?.key === requestKey ? preview.data.result : null;
+  const shown = preview.data?.edits === edits ? preview.data.result : null;
   const failure = confirm.error ?? preview.error;
   const fieldIssue = issueOfError(failure) !== null;
   const refused = fieldIssue || conflictOf(failure) !== null;
   return {
     kind,
-    setKind,
+    setKind: (picked: AccrualKind) => {
+      edited();
+      pickKind(picked);
+    },
     fields,
     request,
-    setField: (name: AccrualFieldName, value: string) =>
-      setFields((before) => ({ ...before, [name]: value })),
+    setField: (name: AccrualFieldName, value: string) => {
+      edited();
+      setFields((before) => ({ ...before, [name]: value }));
+    },
     result: shown,
     edited: preview.data !== undefined && !shown,
     issues: issuesOf(shown, failure),

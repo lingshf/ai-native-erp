@@ -5,6 +5,7 @@ import { afterEach, expect } from "vitest";
 import type { ClosePreviewDto } from "@erp/core/contracts";
 import {
   AccrualService,
+  type AccrualReversalFailure,
   type AccrualReversalTrigger,
   type AccrualStore,
   JournalService,
@@ -60,16 +61,24 @@ function failingStore(env: InventoryTestLedger): AccrualStore {
  * month-end close, both wired to the accrual service's `reverseDue` as `services.ts` wires them.
  * `failing = "reversals"`: every automatic R's write fails (§5 用例 3b), so it stays pending;
  * `"settlements"`: every accrual write fails at its last step, the settlement insert (AC6).
+ * Each failed automatic R is recorded in `reversalFailures`.
  */
-export function accrualServices(env: InventoryTestLedger, failing: Failing = null) {
+export function accrualServices(
+  env: InventoryTestLedger,
+  failing: Failing = null,
+  reversalFailures: AccrualReversalFailure[] = [],
+) {
   const journals = new JournalService(env.store, journalTools);
   const writer = failing === "settlements" ? failingStore(env) : env.store;
-  const accrual = new AccrualService(writer, journals, journalTools);
+  const record = (failure: AccrualReversalFailure) => {
+    reversalFailures.push(failure);
+  };
+  const accrual = new AccrualService(writer, journals, journalTools, record);
   const store: AccrualStore =
     failing === "reversals"
       ? { read: (work) => env.store.read(work), write: () => Promise.reject(new Error("down")) }
       : writer;
-  const reverser = new AccrualService(store, journals, journalTools);
+  const reverser = new AccrualService(store, journals, journalTools, record);
   const reverseDue: AccrualReversalTrigger = (company, month) =>
     reverser.reverseDue(company, month);
   return {

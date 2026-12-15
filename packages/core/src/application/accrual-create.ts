@@ -195,7 +195,7 @@ export async function createAccrual(
     await ctx.repo.insertAccrualSettlement(company, {
       ...{ accrualId: id, outcome: "reversed", entryId: posted.reversal.ids.journalId },
       commandKey: accrualCommandKey(hash, company, "auto", id),
-      fingerprint: accrualSettleFingerprint(hash, company, id, "rev"),
+      fingerprint: accrualSettleFingerprint(hash, company, id, "rev", null),
       createdAt,
     });
   return { status: "created", accrualId: id };

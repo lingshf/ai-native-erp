@@ -16,6 +16,7 @@ import {
   BankStatementService,
   DeferralScheduleService,
   AccrualService,
+  type AccrualReversalFailureLog,
   type AccrualReversalTrigger,
   DimensionService,
   JournalService,
@@ -43,6 +44,11 @@ export { applicationLanes, safeWorkerError };
 /** FG26-A §3: the bank file's identity is the SHA-256 of its canonical text. */
 const sha256Hex = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 
+/** FG32-B §4 D1209 ②: a failed automatic R, as one safe JSON line like the worker's other errors. */
+const logAccrualReversalFailure: AccrualReversalFailureLog = (failure) => {
+  console.error(JSON.stringify({ errorType: "AccrualReversalFailure", ...failure }));
+};
+
 export interface WorkerServices {
   services: ApplicationServices;
   close(): Promise<void>;
@@ -53,7 +59,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
   const store = createMasterDataStore({ filename: config.filename, readonly: !config.writer });
   const journals = new JournalService(store, journalTools);
   const tradeDocs = new TradeDocumentService(store, journals, journalTools);
-  const accrual = new AccrualService(store, journals, journalTools);
+  const accrual = new AccrualService(store, journals, journalTools, logAccrualReversalFailure);
   // FG32-B §4 D1209 ②: opening a month (period close or maintenance) posts the R due in it.
   const reverseDue: AccrualReversalTrigger = (company, month) => accrual.reverseDue(company, month);
   const masterData = new MasterDataService(store, undefined, reverseDue);

@@ -146,6 +146,8 @@ export * from "./accruals.ts";
 export type * from "./accrual-repository.ts";
 export type {
   AccrualControlRepository,
+  AccrualReversalFailure,
+  AccrualReversalFailureLog,
   AccrualReversalTally,
   AccrualReversalTrigger,
   OpenedPeriod,
