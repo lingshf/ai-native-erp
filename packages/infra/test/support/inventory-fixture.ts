@@ -19,6 +19,7 @@ import {
 import { executeLegacyImport } from "../../src/storage/legacy-import.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import {
+  accrualNames,
   ageingCacheNames,
   aiOriginNames,
   bankStatementNames,
@@ -191,7 +192,7 @@ export const withFxUnrealizedStorage = (names: readonly string[]): string[] =>
     ...fxUnrealizedStorageNames,
   ].sort();
 
-/** `names` as the latest ledger has them: migration 030's changes, 031's sandbox trigger, 033's and 034's tables, 035's cache, 036's and 037's tables. */
+/** `names` as the latest ledger has them: migration 030's changes, 031's sandbox trigger, 033's and 034's tables, 035's cache, 036's and 037's tables, 039's accruals. */
 export const withLatestStorage = (names: readonly string[]): string[] =>
   [
     ...withFxUnrealizedStorage(names),
@@ -202,6 +203,7 @@ export const withLatestStorage = (names: readonly string[]): string[] =>
     ...costingPostingNames,
     ...bankStatementNames,
     ...deferralScheduleNames,
+    ...accrualNames,
   ].sort();
 
 export const schemaVersion = (filename: string): number =>
