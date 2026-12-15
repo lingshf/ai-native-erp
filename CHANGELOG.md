@@ -33,7 +33,7 @@
 ### Added（用户可见）
 
 - **摊销计划**（FG32-A，[#984](https://github.com/lingshf/ai-native-erp/pull/984)，D1197、D1198）：新页面 `#/deferral-schedules`。把预付费用或递延收益按受益月份分摊，方法为“按月均摊”或“按日摊”（没有默认值，须自己选）；预览后确认，每期过账一张凭证；计划建立后不能修改；只能冲销最近一期的过账再重新过账；来源凭证被冲销或更正后不能再过账新期间。“✦ 解读这个摊销计划”（新增 ✦ 范围 `deferralSchedule`，范围 75 → 76）。
-- **应计与自动冲回**（FG32-B，[#1011](https://github.com/lingshf/ai-native-erp/pull/1011)，D1208–D1211）：摊销计划页顶部新增页签“摊销计划 | 应计与冲回”（子路径 `/deferral-schedules/accruals`）。新建应计费用或应计收入，选择期间 M，预览后确认：在 M 月末记计提凭证；下一期已开放时同一次确认再记下月 1 日的冲回凭证；下一期尚未开放时状态为“待冲回”，开放该期间时自动冲回。待冲回的应计可手动“生成冲回”或“作废”。下一期存在待冲回的应计时不能关闭该期（含年度模式年末关闭）。教学模式开时显示“两期影响”表。
+- **应计与自动冲回**（FG32-B，[#1011](https://github.com/lingshf/ai-native-erp/pull/1011)，D1208–D1211）：摊销计划页顶部新增页签“摊销计划 | 应计与冲回”（子路径 `/deferral-schedules/accruals`）。新建应计费用或应计收入，选择期间 M，预览后确认：在 M 月末记计提凭证；下一期已开放时同一次确认再记下月 1 日的冲回凭证；下一期尚未开放时状态为“待冲回”，开放该期间时自动冲回。待冲回的应计可手动“生成冲回”或“作废”。冲回日落在某期间的待冲回应计未了结时不能关闭该期间（含年度模式年末关闭覆盖的各期）。教学模式开时显示“两期影响”表。
 - **侧栏**（NAV-01a–d，[#986](https://github.com/lingshf/ai-native-erp/pull/986)、[#993](https://github.com/lingshf/ai-native-erp/pull/993)、[#999](https://github.com/lingshf/ai-native-erp/pull/999)、[#1006](https://github.com/lingshf/ai-native-erp/pull/1006)，D1199）：71 个链接由 7 组改为 8 组；组可折叠并记住状态；“搜索菜单…”框（`/` 聚焦，无结果时“✦ 问 AI：<查询>”）；顶栏“☆ 收藏此页”（最多 20 页）与“收藏”“最近使用”两个组。详见[界面指南](docs/user/ui-guide.md)。
 
 ### Changed
@@ -59,7 +59,7 @@
 
 - **数据库**：迁移 038（摊销计划，4 张不可变表）与 039（`accruals`、`accrual_settlements`，触发器）；`@erp/infra` 导出 `accrualMigrationVersion`。
 - **过账适配器**：新增模块 `DEFER` 与 `ACCRUE`（`ACCRUE` 的凭证不能走通用更正通道）。
-- **既有接口只加字段**：期末关闭预览新增 `pendingAccruals`、`pendingAccrualCount`，确认在其非空时返回 409 `accrual_pending`；`openNext` 与期间维护改为 `open` 的响应新增可选 `accrualReversals`。
+- **既有接口：成功响应只加字段，但有新增拒绝**：期末关闭预览新增 `pendingAccruals`、`pendingAccrualCount`，`openNext` 与期间维护改为 `open` 的响应新增可选 `accrualReversals`；**期末关闭确认在有冲回日落在本次拟关闭期间的待冲回应计时新增 409 `accrual_pending`（不写库），调用方须处理**。
 - **`ai-interpret`**：请求联合类型新增 `deferralSchedule`；对联合做穷尽匹配的调用方须补上。
 - **包导出**：`@erp/core` 新增 `./contracts/deferral-schedule`、`./contracts/deferral-schedule-schema`、`./contracts/accrual`、`./contracts/accrual-schema`。
 - **路由**：`/deferral-schedules`、`/deferral-schedules/accruals`、`/deferral-schedules/accruals/:id`。
