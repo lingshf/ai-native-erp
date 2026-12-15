@@ -4,7 +4,8 @@
   - 首次：Full [49378434414](https://github.com/lingshf/ai-native-erp/actions/runs/49378434414)（main 上手动触发，实际运行 SHA `c0b3873`；TL 登记时关联 #999 head `740b99d`），unit shard 1，15,026 ms 超时。
   - 复发：main `6a5d1e5`（#1000，只改文档）push 的 Full [49383243576](https://github.com/lingshf/ai-native-erp/actions/runs/49383243576) 第 1 次尝试，unit shard 1（job 151987287328），同一用例 `TestTimeoutError: Test timed out in 15000ms`，15,035 ms；该片 164 个文件 1 个失败，1612 条用例 1 条失败。
   - 按 D1201 ② 的约定：同一用例复发即开 issue、当 Sprint 排查；不加重试、不放宽超时。
-- 处置：S66 计划 D1205 排为第 1 项，开发会话 fedb845a（plan 模式）。本项沿用 D1201 ②，不新增设计决定。测试可靠性小项：无迁移、不改产品代码。
+- 处置：S66 计划 D1205 排为第 1 项，开发会话 fedb845a。本项沿用 D1201 ②，不新增设计决定。测试可靠性小项：无迁移、不改产品代码。
+- **状态（截至 main `3b1deb0`，D1205 ⑥）**：修复已由 [#1002](https://github.com/lingshf/ai-native-erp/pull/1002) 合并（head `5a35cff`，合并提交 `3b1deb0`），先于本任务书合并；实际做法与逐条验收见下文“[实施与验收状态](#实施与验收状态1002-已合并)”。**30 次观察尚未开始计满**，FLAKY-06 与 [#1001](https://github.com/lingshf/ai-native-erp/issues/1001) 仍开着。下文“排查 / 改动 / 验收”是派发时的规格，原文保留作对照。
 - 基线：main `6a5d1e5`。开工时若行号已变，以新 main 为准，并在 PR 正文写明（规则 18）。
 
 ## 来由
@@ -13,7 +14,7 @@
 
 这条用例在一个 `it` 里做完整条链：
 
-1. 第 1 次 `overApi`：预览并过账作业成本运行；
+1. 第 1 次 `overApi`：预览并过账作业基础成本（activity costing）运行；
 2. 第 2 次 `overApi`：预览冲销、冲销、核对冲销凭证、再冲销得 409；
 3. 读凭证链，关闭 2026-11 与 2026-12 两期，停用科目 5101，记计数；
 4. 第 3 次 `overApi`：过账与冲销两张回执原样重放；
@@ -68,7 +69,7 @@
 
 | 编号 | 验收标准 | 证据 |
 | --- | --- | --- |
-| AC1 | 原 `:33` 的每个 `expect` 仍在，比较的值与顺序语义不变：两次预览指纹、冲销预览的 schema 与四行角色、201 与回执、ABCCOST 凭证、重复冲销 409、凭证链一行 `reverse`、两期关闭与 5101 停用后的两次 200 重放与回执相等、前后计数相等。`:92`、`:116` 不变 | PR 正文“原断言 → 新位置 `path:line`”对照表；diff |
+| AC1 | 原 `:33` 的每个 `expect` 仍在，比较的值与顺序语义不变：冲销预览的 schema、状态与四行角色，冲销 201 与回执，ABCCOST 凭证、重复冲销 409、凭证链一行 `reverse`、两期关闭与 5101 停用后的两次 200 重放与回执相等、前后计数相等。`:92`、`:116` 不变 | PR 正文“原断言 → 新位置 `path:line`”对照表；diff |
 | AC2 | 拆分后（若选 B）每条用例都能单独运行通过：`npx vitest run <file> -t "<用例名>"` 逐条跑 | PR 正文贴每条单独运行的原始输出 |
 | AC3 | 本文件中最重的单条用例：在 exact-head Full 的 unit 分片 `vitest.json` 中 ≤ 9,000 ms，设计目标 ≤ 7,500 ms。理由：观察到慢运行约 1.6 倍，9,000 ms × 1.6 ≈ 14.4 s，仍低于 15 s | exact-head Full 的逐用例时长（artifact 名与数值）；本地改前改后对比（同一机器，各跑 3 次，贴 `--reporter=verbose` 原始输出与机器说明） |
 | AC4 | 排查三项（阶段耗时、CI 逐用例时长、结论）齐全 | PR 正文 |
@@ -78,6 +79,26 @@
 - 写操作的异步事件行、派生文本上界、金额单位（D1201 ④）：不适用，本项只改测试，不改页面、写入字段或金额上限。
 - 独立 QA 不需要（只改测试）；评审核对 AC1 覆盖不变。合并 head 须有评审结论（D1201 ③ 的 QA 部分不适用，写明）。
 - **关闭**：合并后 main push Full 的 unit 分片连续 30 次本文件无超时，由 TL 在 Sprint 评审时关闭 FLAKY-06 与 [#1001](https://github.com/lingshf/ai-native-erp/issues/1001)（口径同 [FLAKY-04](FLAKY-04-fa-walkthrough-split.md)）。期间再出现超时，先附逐用例时长再判断，不加重试、不放宽超时。
+
+## 实施与验收状态（#1002 已合并）
+
+[#1002](https://github.com/lingshf/ai-native-erp/pull/1002) 由 fedb845a 实施，评审与 QA 均在 exact head `5a35cff` 上通过（[评审 APPROVED](https://github.com/lingshf/ai-native-erp/pull/1002#pullrequestreview-6343195998)、[QA PASS](https://github.com/lingshf/ai-native-erp/pull/1002#pullrequestreview-6343196241)），TL 合并为 `3b1deb0`。合并时本任务书还在评审中，开发按 TL 派工与 D1201 ② 执行。
+
+**实际做法（选项 A 的变体）**：整条用例在**一次** `overApi` 里完成：过账、冲销、重复冲销 409，然后经公开 HTTP 路由关闭 2026-11、2026-12 两期并停用 5101，再在同一会话里做两次回执重放；凭证链检查放在会话结束后。原来两次关账与停用是在两次 `overApi` 之间直接改库，现在改走现有端点（期间关闭预览 / 关闭、科目 GET / PUT）。排查结论（PR 正文）：每次 `overApi` 约 2.0–2.2 s，主要是新 worker 首个请求加载服务模块图（约 1.3–1.5 s）；23 次关账合计约 0.34 s，不是瓶颈。
+
+**原 `:33` 的断言**：原用例只消费两次预览指纹（不单独断言），显式断言 201 的只有冲销一处，过账一次只取回执。#1002 保留了冲销预览 schema / 状态 / 四行角色、冲销 201 与回执、ABCCOST 凭证、409 `already_reversed`、凭证链一行 `reverse`、两次 200 重放与回执相等、前后计数相等；评审在 exact head 上核对覆盖不变。
+
+| 编号 | 状态 | 证据与说明 |
+| --- | --- | --- |
+| AC1 | 满足 | 评审结论（exact head `5a35cff`）；PR 正文列出保留的断言，没有给“原断言 → 新位置 `path:line`”对照表 |
+| AC2 | 不适用 | 没有拆成两条用例（未选 B） |
+| AC3 | CI 部分满足；本地部分未满足 | Full [49444813881](https://github.com/lingshf/ai-native-erp/actions/runs/49444813881)（workflow_dispatch；unit shard 1 检出 `5a35cff`）`vitest.json`：`:33` 3,597 ms、`:92` 52 ms、`:116` 5,278 ms，最重一条 5,278 ms ≤ 7,500 ms 设计目标；本文件 9,227 ms。本地只有单次对比：开发 6.9 s → 2.4 s，QA 同机 6,760 → 3,193 ms；**没有“改前改后各 3 次”的原始输出** |
+| AC4 | 基本满足 | 阶段耗时与结论在 PR 正文；exact-head CI 逐用例时长由评审从工件读出（见上），不在 PR 正文 |
+| AC5 | **未满足（共享 support 关口）** | 除本测试文件外还改了两个共享 support 文件：`costing-posting-ledger.ts` 新增导出 `costingLedgerHttp(call)`（+36 −1，原有导出不变）；`fx-worker-api.ts` 把 `Call` 的方法类型由 `GET \| POST` 放宽为 `GET \| POST \| PUT`（+1 −1）。**TL 例外批准（D1205 ⑥）**：TL 在本任务书存在之前已认可 #1002 的计划，并批准改共享 support。PO 核对：两处都是增量，原有导出与调用者行为不变；`costingLedgerHttp.closePeriod` 与原进程内 `closeCostingPeriod`（`costing-ledger-changes.ts:23`）相同，都按月份 ≤ 目标月逐期关账，语义不变。无迁移、不改产品代码与 `packages/web/**`，Bundle 不受影响 |
+| AC6 | 满足 | 上述 Full 49444813881 通过；合并后 main Full [49445682369](https://github.com/lingshf/ai-native-erp/actions/runs/49445682369)（`3b1deb0`）通过，计入观察 |
+| 文件头注释 | 未加 | 本书要求的 `// FLAKY-06 (D1201 ②) …` 一行没有加；不阻塞，下次改该文件时补 |
+
+**合并 ≠ 关闭（D1205 ⑥）**：FLAKY-06 转为观察中。从 main `3b1deb0` 起，main push Full 的 unit 分片连续 30 次本文件无超时，TL 才在 Sprint 评审时关闭 FLAKY-06 与 #1001；期间复发即重开，不加重试、不放宽超时。本项占用的开发位 1 随 #1002 合并释放（见 [S66 人员与并行](S66.md#人员与并行)）。#1002 正文提到 `costing-posting-process-reversal.test.ts` 有同样的三会话结构、尚未失败，未改；已列入 [S66 Backlog](S66.md#有序-backlogd1205) 观察项，复发才开工。
 
 ## 范围外的同类风险
 

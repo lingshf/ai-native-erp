@@ -1105,7 +1105,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1073 | 表 | AI-23 共享解读按钮的包体例外（TL 裁定，D1036 ④ 例外）：<br>① AI-23 对共享 `_interp`… | [design/tasks/S53.md:94](tasks/S53.md) |
 | D1074 | 表 | AI-23 AC7 的包体增量归属（TL 裁定）：<br>① 某路由自身 chunk ±0，且其闭包增量全部来自一个已有… | [design/tasks/S53.md:95](tasks/S53.md) |
 | D1075 | 表 | FAMA-36（#823）包体专项例外（TL 裁定）：<br>① 首屏单项增量上限由 +120 B 放宽到 +130 B… | [design/tasks/S53.md:96](tasks/S53.md) |
-| D1076 | 表 | S54 范围、顺序与人员：<br>① 三项三线：甲 FAMA-37（FIN-5，FA-19 可转换公司债券发行方，`/b`… | [design/tasks/S54.md:101](tasks/S54.md) |
+| D1076 | 表 | S54 范围、顺序与人员：<br>① 三项三线：甲 FAMA-37（FIN-5，FA-19 可转换公司债券发行方，`/b`… | [design/tasks/S54.md:101](tasks/S54.md)；[design/tasks/NAV-01s-first-screen-slimming.md:13](tasks/NAV-01s-first-screen-slimming.md) |
 | D1077 | 表 | FAMA-37 / FIN-5 设计：<br>① 新页面 `/bond-payable`、样例 FA-19、范围 `bo`… | [design/tasks/FAMA-37-bond-payable.md:311](tasks/FAMA-37-bond-payable.md) |
 | D1078 | 表 | GL-COST-04 设计：<br>① 分步法与作业成本法的过账预览增加可选 `glCheck`，在同一次只读预览内调用… | [design/tasks/GL-COST-04-costing-gl-check.md:160](tasks/GL-COST-04-costing-gl-check.md) |
 | D1079 | 表 | AI-24 设计：<br>① 新范围 `{ kind: "tradeAction", command, fingerpr`… | [design/tasks/AI-24-trade-action-interpret.md:187](tasks/AI-24-trade-action-interpret.md) |
@@ -1234,4 +1234,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1202 | 表 | S64 评审与回顾（评审在 v0.42.0 Demo 之后补写）：<br>① 计划目标 ①–③ 全部达成：FA11-SI… | [design/tasks/S64.md:131](tasks/S64.md) |
 | D1203 | 表 | NAV-01b 首屏预算由 +400 B 调为 +700 B（#993 Linux Bundle 49320557571… | [design/tasks/NAV-01-main-menu-ia.md:452](tasks/NAV-01-main-menu-ia.md)；[design/tasks/NAV-01-main-menu-ia.md:390](tasks/NAV-01-main-menu-ia.md) |
 | D1204 | 表 | NAV-01c 首屏预算由 +200 B 调为 +420 B，其中 `assets/index.css` ≤ +100 … | [design/tasks/NAV-01-main-menu-ia.md:453](tasks/NAV-01-main-menu-ia.md)；[design/tasks/NAV-01-main-menu-ia.md:391](tasks/NAV-01-main-menu-ia.md) |
-| D1205 | 条目 |  | [design/tasks/NAV-01-main-menu-ia.md:403](tasks/NAV-01-main-menu-ia.md) |
+| D1205 | 表 | S66 范围、顺序、人员与 NAV-01s 下降目标：<br>① 顺序：FLAKY-06（开发 fedb845a，#10… | [design/tasks/S66.md:121](tasks/S66.md)；[design/tasks/FLAKY-06-costing-reversal-timeout.md:8](tasks/FLAKY-06-costing-reversal-timeout.md)；[design/tasks/NAV-01-main-menu-ia.md:403](tasks/NAV-01-main-menu-ia.md) |
