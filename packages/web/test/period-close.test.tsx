@@ -175,7 +175,8 @@ it("drills preview amounts at the same compound pin and retries unknown close/ne
     "/api/v1/periods/2026-12/open-next",
     "/api/v1/periods/2026-12/open-next",
   ]);
-  expect(client.getQueryState(["ledger-periods", "DEFAULT"])?.isInvalidated).toBe(true);
+  // D1221: an unshown company read is dropped, so the ledger page reads its periods afresh.
+  expect(client.getQueryState(["ledger-periods", "DEFAULT"])).toBeUndefined();
   await act(async () => {
     window.location.hash = "/ledger-reports?company=DEFAULT&month=2026-12";
   });

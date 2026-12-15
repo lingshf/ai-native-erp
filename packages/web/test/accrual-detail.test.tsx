@@ -1,6 +1,6 @@
 // FG32-B (D1208, D1209) §9: an accrual's detail — its two journals, the teaching two-period
 // table (AC11) and [Generate reversal] / [Void] with their async rules (AC11c).
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { json, writesOf } from "./support/ai-origin.ts";
 import {
@@ -56,6 +56,48 @@ describe("the accrual detail (§9)", () => {
     const { t, fetchMock } = openPage("/accruals/not-an-id", () => undefined, "en");
     expect(await screen.findByText(t("accrual.invalidId"))).toBeTruthy();
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/accruals/"))).toBe(false);
+  });
+});
+
+/** The period list before and after 2026-01's open-next. */
+const periods = (advanced: boolean) =>
+  json({
+    items: [
+      { month: "2026-01", status: "closed", revision: 2, modules: [] },
+      ...(advanced ? [{ month: "2026-02", status: "open", revision: 1, modules: [] }] : []),
+    ],
+    nextCursor: null,
+  });
+
+describe("the accrual detail after open-next (D1221)", () => {
+  it("shows the reversal open-next generated when the same tab returns to it", async () => {
+    let advanced = false;
+    const { t } = openPage(
+      shown,
+      (url, init) => {
+        const path = pathOf(url);
+        if (path === detailPath) return json(detail(advanced ? "reversed" : "pending"));
+        if (path === "/api/v1/periods") return periods(advanced);
+        if (path === "/api/v1/periods/2026-01/open-next" && init?.method === "POST") {
+          advanced = true;
+          return json({ month: "2026-02", status: "open", revision: 1 });
+        }
+        return undefined;
+      },
+      "zh",
+    );
+    await screen.findByRole("button", { name: t("accrual.reverse") });
+    await act(async () => {
+      window.location.hash = "/period-close?company=DEFAULT&month=2026-01";
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "打开下一期间" }));
+    await waitFor(() => expect(screen.getByLabelText("期间")).toHaveProperty("value", "2026-02"));
+    await act(async () => {
+      window.location.hash = `/deferral-schedules${shown}`;
+    });
+    expect(await screen.findByText(t("accrual.reversalSource"))).toBeTruthy();
+    expect(screen.getByRole("link", { name: "entry-r" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t("accrual.reverse") })).toBeNull();
   });
 });
 

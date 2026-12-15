@@ -42,6 +42,18 @@ export type CloseCommandContext = CloseScope & {
   setError: Dispatch<SetStateAction<unknown>>;
 };
 
+/**
+ * D1221: a close or open-next can change any of the company's books (journals, accruals, ledger,
+ * reports), so no cached read of that company may outlive it. With the app-wide
+ * `refetchOnMount: false` an invalidated read would still show its old answer on return, so
+ * unshown reads are dropped (the next visit reads afresh) and shown ones are read again.
+ */
+export async function forgetCompanyBooks(client: QueryClient, company: string) {
+  const predicate = ({ queryKey }: { queryKey: readonly unknown[] }) => queryKey.includes(company);
+  client.removeQueries({ predicate, type: "inactive" });
+  await client.invalidateQueries({ predicate });
+}
+
 export async function loadPreview({
   company,
   period,
@@ -124,8 +136,7 @@ export async function execute(
       setResult(closed);
       setPreview(null);
       setPending(null);
-      void client.invalidateQueries({ queryKey: ["ledger-live", company.code] });
-      void client.invalidateQueries({ queryKey: ["close-periods", company.code] });
+      void forgetCompanyBooks(client, company.code);
     } else {
       const opened = await masterRequest(`${base}/open-next`, openedPeriodSchema, {
         method: "POST",
@@ -137,10 +148,7 @@ export async function execute(
         month === 12 ? `${year + 1}-01` : `${year}-${String(month + 1).padStart(2, "0")}`;
       if (opened.month !== expected || opened.status !== "open")
         throw new MasterDataFailure("invalid");
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ["close-periods", company.code] }),
-        client.invalidateQueries({ queryKey: ["ledger-periods", company.code] }),
-      ]);
+      await forgetCompanyBooks(client, company.code);
       setPending(null);
       next(opened.month);
     }
