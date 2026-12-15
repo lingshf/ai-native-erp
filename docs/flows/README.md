@@ -70,6 +70,7 @@
 | [asset-group-impairment-flow.md](asset-group-impairment-flow.md) | 资产组减值与商誉（FA-28）：总图、先冲商誉再分摊、样例数字与 ✦ 解读（v0.43.0 候选） |
 | [cost-of-capital-flow.md](cost-of-capital-flow.md) | 加权平均资本成本（MA-23）：总图、输入范围、算法、样例数字与 ✦ 解读（v0.43.0 候选） |
 | [deferral-accrual-flow.md](deferral-accrual-flow.md) | 摊销计划与应计：总图、计划新建与逐期过账、应计到冲回、待冲回处理与关账拦截（v0.44.0 候选） |
+| [debt-restructuring-flow.md](debt-restructuring-flow.md) | 债务重组（FA-30）：总图、输入与方式切换、结果与 ✦ 解读、样例数字（v0.45.0 候选） |
 | [nav-flow.md](nav-flow.md) | 侧栏导航：总图、分组与折叠、搜索、收藏与最近使用（v0.44.0 候选） |
 | [dimension-interpret-flow.md](dimension-interpret-flow.md) | 维度配置每行 ✦ 解读（AI-29）：总图、服务端拒绝与面板行为（v0.39.0） |
 | [trade-interpret-s52-s55-flow.md](trade-interpret-s52-s55-flow.md) | 付款核销、贸易调整与明细账的 ✦ AI 解读（AI-23、AI-24、AI-25）：总图与三个白名单（v0.37.0） |
