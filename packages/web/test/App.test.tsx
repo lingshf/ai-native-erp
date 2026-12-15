@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { describe, expect, it, vi } from "vitest";
 import { type LabelKey, label, preferenceStorageKey } from "../src/ui/index.ts";
 import { App } from "../src/App.tsx";
-import { decodeNav, navKey, navOwner } from "../src/app/nav-state.ts";
+import { decodeNav, navKey, navLinks, navOwner, visit } from "../src/app/nav-state.ts";
 
 const healthy = {
   service: "ai-native-erp",
@@ -55,10 +55,13 @@ describe("M01 read-only health shell", () => {
     expect(screen.getByText(label("zh", "shell.unconfigured"))).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/health", { signal: expect.any(AbortSignal) });
-    // AI-02 (D851): the resident "✦ Ask AI" entry is the shell's only button besides the sidebar's
-    // group toggles (NAV-01b).
+    // AI-02 (D851): besides the sidebar's group toggles (NAV-01b), the shell's buttons are the
+    // favourite toggle (NAV-01d) and the resident "✦ Ask AI" entry.
     const outsideNav = screen.getAllByRole("button").filter((button) => !button.closest("nav"));
-    expect(outsideNav.map((button) => button.textContent)).toEqual([`✦ ${label("zh", "ai.ask")}`]);
+    expect(outsideNav.map((button) => button.textContent)).toEqual([
+      `☆ ${label("zh", "shell.favorite")}`,
+      `✦ ${label("zh", "ai.ask")}`,
+    ]);
     expect(
       screen.getAllByRole("heading", { level: 1, name: label("zh", "shell.title") }),
     ).toHaveLength(1);
@@ -568,6 +571,7 @@ describe("NAV-01b collapsible sidebar groups (D1199 §3)", () => {
     "shell.nav.reports",
   ];
   const collapsed = ["shell.nav.topics", "shell.nav.management", "shell.nav.setup"];
+  const defaultExpanded = ["favorites", "daily", "purchasing", "periodEnd", "reports"];
   const sidebar = () => screen.getByRole("navigation", { name: label("zh", "shell.navigation") });
   // A collapsed toggle's name continues with its link count, e.g. "设置与迁移, 6 项".
   const toggle = (key: LabelKey) =>
@@ -607,7 +611,7 @@ describe("NAV-01b collapsible sidebar groups (D1199 §3)", () => {
     expect(sidebarLink("journal.title")).toBeNull();
     expect(JSON.parse(window.localStorage.getItem(navKey)!)).toEqual({
       v: 1,
-      expanded: ["purchasing", "periodEnd", "reports", "setup"],
+      expanded: ["favorites", "purchasing", "periodEnd", "reports", "setup"],
       favorites: [],
       recent: [],
     });
@@ -683,16 +687,12 @@ describe("NAV-01b collapsible sidebar groups (D1199 §3)", () => {
       renderAt(hash);
       expect(expanded(group)).toBe(true);
       expect(sidebarLink(link)?.getAttribute("aria-current")).toBe("page");
-      expect(window.localStorage.getItem(navKey)).toBeNull();
+      // Only the visit is recorded (NAV-01d); the expanded groups stay the defaults.
+      expect(JSON.parse(window.localStorage.getItem(navKey)!).expanded).toEqual(defaultExpanded);
       // The user can still collapse it; that choice is stored.
       fireEvent.click(toggle(group));
       expect(sidebarLink(link)).toBeNull();
-      expect(JSON.parse(window.localStorage.getItem(navKey)!).expanded).toEqual([
-        "daily",
-        "purchasing",
-        "periodEnd",
-        "reports",
-      ]);
+      expect(JSON.parse(window.localStorage.getItem(navKey)!).expanded).toEqual(defaultExpanded);
     },
   );
 
@@ -728,5 +728,124 @@ describe("NAV-01b collapsible sidebar groups (D1199 §3)", () => {
     ["/nope", undefined],
   ])("finds the menu link %s belongs to", (pathname, to) => {
     expect(navOwner(pathname)?.to).toBe(to);
+  });
+});
+
+describe("NAV-01d favourites and recent pages (D1199 §6)", () => {
+  const sidebar = () => screen.getByRole("navigation", { name: label("zh", "shell.navigation") });
+  const favorite = () =>
+    screen.queryByRole<HTMLButtonElement>("button", { name: label("zh", "shell.favorite") });
+  const pressed = () => favorite()?.getAttribute("aria-pressed");
+  // A list's name continues with its link count while collapsed, e.g. "最近使用, 1 项".
+  const list = (key: LabelKey) =>
+    within(sidebar()).queryByRole("group", { name: new RegExp(`^${label("zh", key)}`) });
+  const linkNames = (group: HTMLElement) =>
+    within(group)
+      .queryAllByRole("link")
+      .map((link) => link.textContent);
+  const stored = () => JSON.parse(window.localStorage.getItem(navKey)!);
+  const open = (group: LabelKey, link: LabelKey) =>
+    fireEvent.click(
+      within(within(sidebar()).getByRole("group", { name: label("zh", group) })).getByRole("link", {
+        name: label("zh", link),
+      }),
+    );
+
+  function renderAt(hash: string, state: Partial<ReturnType<typeof decodeNav>> = {}) {
+    window.localStorage.setItem(navKey, JSON.stringify({ v: 1, ...decodeNav(null), ...state }));
+    window.location.hash = hash;
+    mockFetch().mockReturnValue(new Promise<Response>(() => {}));
+    return render(<App />);
+  }
+
+  it("toggles the open page with a fixed name and aria-pressed, and hides without a menu link", () => {
+    const { unmount } = renderAt("#/accounts");
+    expect(pressed()).toBe("false");
+    fireEvent.click(favorite()!);
+    expect(pressed()).toBe("true");
+    expect(stored().favorites).toEqual(["/accounts"]);
+    fireEvent.click(favorite()!);
+    expect(pressed()).toBe("false");
+    expect(stored().favorites).toEqual([]);
+    unmount();
+    renderAt("#/nope");
+    expect(favorite()).toBeNull();
+  });
+
+  it("at 20 favourites only removes; removing one lets another page be added", () => {
+    const twenty = navLinks()
+      .map(({ to }) => to)
+      .filter((to) => to !== "/accounts")
+      .slice(0, 20);
+    expect(twenty).toContain("/journals");
+    renderAt("#/accounts", { expanded: ["daily", "setup"], favorites: twenty });
+    expect(favorite()!.disabled).toBe(true);
+    expect(favorite()!.title).toBe(label("zh", "shell.favoritesFull"));
+    fireEvent.click(favorite()!);
+    expect(stored().favorites).toEqual(twenty);
+
+    open("shell.nav.daily", "journal.title");
+    expect(favorite()!.disabled).toBe(false);
+    expect(pressed()).toBe("true");
+    fireEvent.click(favorite()!);
+    expect(stored().favorites).toHaveLength(19);
+
+    open("shell.nav.setup", "master.title");
+    expect(favorite()!.disabled).toBe(false);
+    fireEvent.click(favorite()!);
+    expect(stored().favorites).toHaveLength(20);
+    expect(stored().favorites.at(-1)).toBe("/accounts");
+  });
+
+  it("shows favourites only once there are some, in the order added, and remembers collapsing", () => {
+    const first = renderAt("#/");
+    expect(list("shell.nav.favorites")).toBeNull();
+    first.unmount();
+    const { unmount } = renderAt("#/", { favorites: ["/accounts", "/journals"] });
+    const favourites = list("shell.nav.favorites")!;
+    expect(linkNames(favourites)).toEqual([
+      label("zh", "master.title"),
+      label("zh", "journal.title"),
+    ]);
+    fireEvent.click(within(favourites).getByRole("button"));
+    expect(linkNames(list("shell.nav.favorites")!)).toEqual([]);
+    expect(stored().expanded).not.toContain("favorites");
+    unmount();
+    render(<App />);
+    expect(
+      within(list("shell.nav.favorites")!).getByRole("button").getAttribute("aria-expanded"),
+    ).toBe("false");
+  });
+
+  it("records recent pages by their menu link: no repeats, at most five, never the overview", () => {
+    let recent: string[] = [];
+    for (const path of [
+      "/",
+      "/journals",
+      "/bank-statements/import",
+      "/accounts",
+      "/journals",
+      "/events",
+      "/companies",
+      "/fx-rates",
+    ])
+      recent = visit(recent, path);
+    expect(recent).toEqual(["/fx-rates", "/companies", "/events", "/journals", "/accounts"]);
+    expect(visit([], "/bank-statements/import")).toEqual(["/bank-statements"]);
+    expect(visit([], "/nope")).toEqual([]);
+  });
+
+  it("marks the open page current in favourites, recent and its own group", () => {
+    renderAt("#/accounts", {
+      expanded: ["favorites", "recent"],
+      favorites: ["/accounts"],
+    });
+    expect(stored().recent).toEqual(["/accounts"]);
+    const links = within(sidebar()).getAllByRole("link", { name: label("zh", "master.title") });
+    expect(links).toHaveLength(3);
+    for (const link of links) {
+      expect(link.getAttribute("aria-current")).toBe("page");
+      expect(link.getAttribute("href")).toBe("#/accounts");
+    }
   });
 });
