@@ -3292,6 +3292,8 @@ async function accrualCloseBlock({ page, combo, tag }) {
   await page.getByRole("button", { name: L66.closePreview[lang], exact: true }).click();
   const alert = page.getByRole("alert").filter({ hasText: L66.blockTitle[lang] });
   await alert.waitFor();
+  // Gate 2 run 8: the block list sits at y 929-1023, below the 900 px viewport; size the viewport to it and the disabled button (scene-local, like scene 71b).
+  await fitViewport(page, [alert, page.getByRole("button", { name: L66.closeConfirm[lang], exact: true })], `${tag} scene 92`);
   const blocked = async () => {
     const text = await textOf(alert);
     for (const figure of ["2026-04", "2026-05-01"]) must(text.includes(figure), `${tag} scene 92: the block list lacks ${figure}: ${text}`);
