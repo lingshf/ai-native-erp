@@ -374,9 +374,27 @@ function withoutLocalPaths(text) {
   return result;
 }
 
-/** Gate 2 of v0.44.0 died on a click timeout with no screenshot: every probe here has its own short timeout, so a frozen page still leaves what could be read. */
+/** A probe that must answer within 5 s whatever the page does; its timer is always cleared. */
+function within(promise, label) {
+  let timer;
+  const limit = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} timed out`)), 5000);
+  });
+  return Promise.race([promise, limit])
+    .catch((reason) => `unavailable: ${String(reason?.message ?? reason).slice(0, 200)}`)
+    .finally(() => clearTimeout(timer));
+}
+
+/** Gate 2 of v0.44.0 died on a click timeout with no screenshot. Every probe has its own short timeout, and nothing here may replace the scene's own error: the caller rethrows that whatever happens in this function. */
 async function failureDiagnostics(page, scene, tag, error, pageErrors, consoleTail) {
-  const within = (promise, label) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} timed out`)), 5000))]).catch((reason) => `unavailable: ${String(reason?.message ?? reason).slice(0, 200)}`);
+  try {
+    await writeDiagnostics(page, scene, tag, error, pageErrors, consoleTail);
+  } catch {
+    // diagnostics are best effort
+  }
+}
+
+async function writeDiagnostics(page, scene, tag, error, pageErrors, consoleTail) {
   const shot = await within(page.screenshot({ path: join(out, `FAILED-${scene}-${tag}.png`), timeout: 5000 }).then(() => "written"), "screenshot");
   const dom = await within(
     page.evaluate(() => ({
@@ -393,7 +411,7 @@ async function failureDiagnostics(page, scene, tag, error, pageErrors, consoleTa
     "dom state",
   );
   const report = { scene, tag, error: String(error?.message ?? error).split("\n").slice(0, 8).join("\n"), shot, dom, pageErrors: pageErrors.slice(-10), consoleTail };
-  await writeFile(join(out, `FAILED-${scene}-${tag}.json`), withoutLocalPaths(JSON.stringify(report, null, 2))).catch(() => {});
+  await within(writeFile(join(out, `FAILED-${scene}-${tag}.json`), withoutLocalPaths(JSON.stringify(report, null, 2))), "report write");
 }
 async function inPage(combo, tag, scene) {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT } });
