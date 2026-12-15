@@ -43,7 +43,7 @@ const en: Language = {
   delta: (f) =>
     `Total cost at the current balance less total cost at the optimal balance is ${f.delta}.`,
   principle:
-    "Opportunity cost is on the average C/2, transaction cost on T/C conversions. At the unrounded √(2TF/K) they are equal and the total lowest; C* rounds it to the cent, so they may differ by 0.01. Cash use is even.",
+    "Opportunity cost is on the average C/2, transaction cost on T/C conversions. At the unrounded √(2TF/K) they are equal and the total lowest; C* rounds it to the cent, so they may differ by 0.01, and its total is not guaranteed to be the lowest of all cent balances. Cash use is even, shortages are not allowed and each conversion costs a fixed fee.",
 };
 
 const words = { zh, en } as const;

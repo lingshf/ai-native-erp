@@ -84,8 +84,12 @@ describe("MA-26 claim words (三端措辞)", () => {
   });
 
   it("the principle names C/2, T/C, the rounding and the assumptions, and no forbidden claim", () => {
-    expect(optimalCashBalancePrinciple("zh")).toMatch(/C\/2.*T\/C.*0\.01.*均匀/u);
-    expect(optimalCashBalancePrinciple("en")).toMatch(/C\/2.*T\/C.*0\.01/u);
+    expect(optimalCashBalancePrinciple("zh")).toMatch(
+      /C\/2.*T\/C.*0\.01.*不承诺.*最低.*均匀.*不允许短缺.*费用固定/u,
+    );
+    expect(optimalCashBalancePrinciple("en")).toMatch(
+      /C\/2.*T\/C.*0\.01.*not guaranteed.*lowest.*even.*shortages are not allowed.*fixed fee/u,
+    );
     expect(optimalCashBalancePrinciple("zh")).not.toMatch(never[0]);
     expect(optimalCashBalancePrinciple("en")).not.toMatch(never[1]);
   });
