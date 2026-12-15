@@ -3293,7 +3293,27 @@ async function accrualCloseBlock({ page, combo, tag }) {
   const alert = page.getByRole("alert").filter({ hasText: L66.blockTitle[lang] });
   await alert.waitFor();
   // Gate 2 run 8: the block list sits at y 929-1023, below the 900 px viewport; size the viewport to it and the disabled button (scene-local, like scene 71b).
-  await fitViewport(page, [alert, page.getByRole("button", { name: L66.closeConfirm[lang], exact: true })], `${tag} scene 92`);
+  // Gate 2 run 9: the page above the list grew after the first measure (the viewport came out 946 px, the list still at y 929), so fit until the layout settles once the list text has rendered.
+  await page.waitForFunction(() => document.body.innerText.includes("2026-05-01"));
+  const confirmClose = page.getByRole("button", { name: L66.closeConfirm[lang], exact: true });
+  // The checklist is lazy and fetches on its own; its terminal DOM is the list or the empty note (the error alert is not accepted).
+  await page.locator(".close-checklist .close-checklist-list, .close-checklist .close-checklist-empty").first().waitFor({ state: "visible" });
+  // The lazy checklist above the alert has now settled; keep the geometry check: fit until the lowest bottom is the same on two successive measures (at most 12 rounds, 250 ms apart).
+  let previous = -1;
+  let stable = 0;
+  for (let round = 0; round < 12 && stable < 2; round += 1) {
+    await fitViewport(page, [alert, confirmClose], `${tag} scene 92`);
+    await page.waitForTimeout(250);
+    let bottom = 0;
+    for (const part of [alert, confirmClose]) {
+      const box = await part.boundingBox();
+      must(box !== null, `${tag} scene 92: a scene part has no box`);
+      bottom = Math.max(bottom, Math.ceil(box.y + box.height));
+    }
+    stable = bottom === previous ? stable + 1 : 0;
+    previous = bottom;
+  }
+  must(stable >= 2, `${tag} scene 92: the page layout did not settle`);
   const blocked = async () => {
     const text = await textOf(alert);
     for (const figure of ["2026-04", "2026-05-01"]) must(text.includes(figure), `${tag} scene 92: the block list lacks ${figure}: ${text}`);
