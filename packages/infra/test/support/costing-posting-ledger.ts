@@ -19,7 +19,7 @@ import type {
   ProcessCostingAccounts,
   ProcessCostingPostingRequest,
 } from "@erp/core/contracts/costing-posting";
-import { type AccountInput, checkedJournalId } from "@erp/core/domain";
+import { type AccountInput, checkedJournalId, type Period } from "@erp/core/domain";
 import { ma15JobCosting, ma8ProcessCosting } from "@erp/core/textbook";
 import { journalTools } from "../../src/storage/journals.ts";
 import { createMasterDataStore } from "../../src/storage/master-data.ts";
@@ -190,6 +190,41 @@ export async function expectCostingJournal(
   const detail = await call("GET", `/api/v1/journals/${journalId}?company=${company}`);
   expect(detail.status, JSON.stringify(detail.body)).toBe(200);
   expect(detail.body).toMatchObject({ entry: { id: journalId, module, sourceRef } });
+}
+
+/**
+ * The ledger changes of {@link costingLedgerSteps} made over HTTP, so a test can keep one
+ * `overApi` session (each session pays a worker cold start; FLAKY-06).
+ */
+export function costingLedgerHttp(call: Call) {
+  async function ok(method: "GET" | "POST" | "PUT", url: string, body?: unknown) {
+    const reply = await call(method, url, body);
+    expect(reply.status, JSON.stringify(reply.body)).toBe(200);
+    return reply.body as Record<string, unknown>;
+  }
+  /** Closes every month of 2026 up to and including `month`, in order. */
+  async function closePeriod(company: string, month: string) {
+    const periods = await ok("GET", `/api/v1/periods?company=${company}&limit=12`);
+    const due = (periods.items as Period[]).filter((period) => period.month <= month);
+    for (const { month: each, revision } of due) {
+      const command = { company, revision, commandId: journalTools.id() };
+      const { fingerprint } = await ok("POST", `/api/v1/periods/${each}/close-preview`, command);
+      await ok("POST", `/api/v1/periods/${each}/close`, {
+        ...command,
+        fingerprint,
+        confirmation: "CLOSE",
+      });
+    }
+  }
+  /** Saves account `code` of `company` with `patch` applied, at its current revision. */
+  async function changeAccount(company: string, code: string, patch: Partial<AccountInput>) {
+    const { builtin: _, ...account } = await ok(
+      "GET",
+      `/api/v1/accounts/${code}?company=${company}`,
+    );
+    await ok("PUT", "/api/v1/accounts", { ...account, ...patch, company });
+  }
+  return { closePeriod, changeAccount };
 }
 
 /** Ledger changes and row counts made in-process, between `overApi` sessions. */
