@@ -29,6 +29,8 @@ CI-06（D1200）起，PR CI 由四个作业组成，必需检查仍名为 `verif
 4. **`verify`**（汇总，`scripts/ci.ts verify`）：`plan` 与 `checks` 必须成功；`all=false` 时分片矩阵应为跳过；`all=true` 时所有分片必须成功，且各分片清单的并集按“项目 + 路径”与未分片清单逐项相同（无遗漏、无重复、无多出），否则失败并在摘要中列出原因。
 
 各作业 `timeout-minutes: 10`，都设 `CI_TEST_LAYER=pr`，由 `vitest.config.ts` 排除慢测试（`*.slow.test.ts(x)`）。因此 PR 绿灯**不代表**慢测试和真实浏览器测试通过，那些只在 Full 层跑。回归阈值见 `ci.yml` 顶部注释（CI-06 AC7）。
+
+本地默认用 `npm run test:local`（可带文件参数，D1212 ②）。它与 `test:changed` 都带 `--mode test-local`，由 `vitest.config.ts` 排除 `**/*.slow.test.{ts,tsx}` 与 `**/*gui*`。任何 CI 作业都不用这个 mode。跑 GUI 或 slow 文件先向 TL 申请。
 ## Full
 
 - 矩阵为 `lane`（`unit`、`browser`）× 6 个分片，共 12 个作业，`fail-fast: false`，一个分片失败不会取消其他分片。
@@ -54,7 +56,7 @@ Bench 不进入 PR CI；它的数字用于发布说明和性能记录，不能�
 | --- | --- | --- |
 | PR CI 的 Biome / typecheck / boundaries 失败 | 失败步骤日志 | 本地跑同名 `npm run check`、`npm run typecheck`、`npm run check:boundaries`。若本地 `npm run check` 报大量换行错误，先用 `git ls-files --eol` 看实际检出状态：出现 `w/crlf` 说明该工作树不是 LF 检出（仓库 `.gitattributes` 要求 `eol=lf`），在 LF 工作树（如 `git -c core.autocrlf=false worktree add <目录>`）里重跑同一命令，实测通过 |
 | “Shard weight guard” 失败 | 日志列出缺失、无效或多余的文件 | 新增或删除了测试文件而没改 `scripts/test-shard-weights.json`；按 `vitest.config.ts` 注释重新生成 |
-| 受影响测试失败 | 步骤日志与作业摘要里的最慢测试 | 本地没有 PR 环境，也没有 `plan` 步骤，须自己选范围；先设 `CI_TEST_LAYER=pr`（PowerShell：`$env:CI_TEST_LAYER="pr"`；bash：`export CI_TEST_LAYER=pr`），它让 `vitest.config.ts` 排除慢测试。受影响范围：`git fetch origin <PR-base>` 后 `npm run test:ci -- --changed origin/<PR-base> --passWithNoTests`（`<PR-base>` 是该 PR 的目标分支，工作流用 `github.base_ref`，不一定是 `main`）。回退全部非慢测试（`plan` 所列文件有改动时）：`npm run test:ci`，不带 `--changed`。`npm run test:changed` 是固定相对 `origin/main` 的快捷方式，并且无论 `CI_TEST_LAYER` 如何都排除 `**/*.slow.test.{ts,tsx}`（见 `package.json`）；`npm test` 只有在该变量没有设成 `pr` 时才含慢测试（同一个 shell 里设过就要先清除：PowerShell `Remove-Item Env:CI_TEST_LAYER`，bash `unset CI_TEST_LAYER`） |
+| 受影响测试失败 | 步骤日志与作业摘要里的最慢测试 | 本地没有 PR 环境，也没有 `plan` 步骤，须自己选范围；先设 `CI_TEST_LAYER=pr`（PowerShell：`$env:CI_TEST_LAYER="pr"`；bash：`export CI_TEST_LAYER=pr`），它让 `vitest.config.ts` 排除慢测试。受影响范围：`git fetch origin <PR-base>` 后 `npm run test:ci -- --changed origin/<PR-base> --passWithNoTests`（`<PR-base>` 是该 PR 的目标分支，工作流用 `github.base_ref`，不一定是 `main`）。回退全部非慢测试（`plan` 所列文件有改动时）：`npm run test:ci`，不带 `--changed`。`npm run test:changed` 是固定相对 `origin/main` 的快捷方式，并且无论 `CI_TEST_LAYER` 如何都以 `--mode test-local` 排除慢测试与 GUI 测试（见 `vitest.config.ts`）；`npm test` 只有在该变量没有设成 `pr` 时才含慢测试（同一个 shell 里设过就要先清除：PowerShell `Remove-Item Env:CI_TEST_LAYER`，bash `unset CI_TEST_LAYER`） |
 | PR CI 的 `test shards (N)` 失败，或 `verify` 汇总失败 | 分片作业日志；`verify` 作业摘要列出失败的作业或清单差异 | 分片失败按上一行复现（`CI_TEST_LAYER=pr`，`npm run test:ci -- --shard=N/M`）。汇总报清单差异或缺失清单属 CI 工具问题，找发布/开发负责人；整个运行被新推送取消时 `verify` 失败属正常，看新运行 |
 | Full 某个分片失败 | 该分片的 `vitest-shard-*` artifact；浏览器分片再看 `trade-gui-shard-*` 里的 trace 与截图 | 先看 artifact 名里的 lane。**unit lane**：`npm run test:ci -- '--project=!infra-browser' <文件>`（PowerShell 与 bash 都要给该参数加引号）。**browser lane**：`npm run test:ci -- --project=infra-browser --maxWorkers=1 <文件>`，本机需要 Chrome，或按 README 设 `ERP_E2E_BROWSER_CHANNEL`。**先把变量设成 Full 工作流实际用的值**（`full.yml` 设 `CI_TEST_LAYER: full`；`vitest.config.ts` 只在值为 `pr` 时排除慢测试）：PowerShell `$env:CI_TEST_LAYER="full"`，bash `export CI_TEST_LAYER=full`；如果之前在同一个 shell 里跑过上一行的 PR 复现，不改的话 `pr` 还留着，慢测试会被悄悄排除。浏览器 lane 另需 `CI_TEST_LANE=browser`（unit 为 `unit`）只被 `scripts/ci.ts summary` 读取，本地单跑测试可不设，也不影响选哪些测试；Full 另带 `--shard=N/6`，只跑单个文件时不需要 |
 | 浏览器分片报 “Missing browser startup phase timings” | `vitest.log` | 测试已通过但启动阶段日志缺失，属 CI 工具问题，找发布/开发负责人 |

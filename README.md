@@ -43,6 +43,7 @@ M0-15 已移除旧服务器、旧浏览器工作台及其专属测试、备份/�
 ```powershell
 npm test
 npm run test:changed
+npm run test:local
 npm run check
 npm run typecheck
 npm run check:boundaries
@@ -51,7 +52,7 @@ npm run build
 npm run openapi -- openapi.json
 ```
 
-`npm test`运行根 Vitest 的 core/infra（Node 独立进程）和 web（jsdom）项目；`test:changed`只选相对`origin/main`的受影响非慢测试。Biome recommended lint/formatter 覆盖全部现行代码，不再保留旧代码 override。类型检查覆盖源码与 TS 测试；包导出直指 TS 源码，边界禁止 core 反向导入 infra、domain 导入 application、web 导入 Node 或存储驱动。Zod 是 DTO 单一来源，OpenAPI 仅按需生成。
+`npm test`运行根 Vitest 的 core/infra（Node 独立进程）和 web（jsdom）项目；`test:changed`只选相对`origin/main`的受影响测试；`test:local`是本地默认命令。两者都用`--mode test-local`，由`vitest.config.ts`排除`**/*.slow.test.{ts,tsx}`与`**/*gui*`（CLI `--exclude`传不到内联项目，vitest#11646）。可带文件参数：`npm run test:local -- <文件>`。跑 GUI 或 slow 文件先向 TL 申请。Biome recommended lint/formatter 覆盖全部现行代码，不再保留旧代码 override。类型检查覆盖源码与 TS 测试；包导出直指 TS 源码，边界禁止 core 反向导入 infra、domain 导入 application、web 导入 Node 或存储驱动。Zod 是 DTO 单一来源，OpenAPI 仅按需生成。
 
 PR CI 限时 10 分钟：安装、Biome、类型和边界后，对实际 PR base 选受影响 Vitest；workspace manifest/lock、Vitest 或 `tsconfig*` 变化回退全部非慢测试。`*.slow.test.ts`/`*.slow.test.tsx`只进入完整运行，本地`npm test`/`verify`仍为完整模式。summary 列出实际执行的最慢 10 个 Vitest，不再包含已删除的旧测试层。
 

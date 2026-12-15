@@ -8,7 +8,11 @@ import { fileURLToPath } from "node:url";
 import { selectShardFiles } from "./scripts/ci.ts";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
-const layerExclude = process.env.CI_TEST_LAYER === "pr" ? ["**/*.slow.test.{ts,tsx}"] : [];
+const slowTests = "**/*.slow.test.{ts,tsx}";
+const ciLayerExclude = process.env.CI_TEST_LAYER === "pr" ? [slowTests] : [];
+// `npm run test:local` (`--mode test-local`) also skips slow and GUI files. A CLI `--exclude`
+// would not reach these inline projects (vitest-dev/vitest#11646).
+const localExclude = [slowTests, "**/*gui*"];
 const browserFiles = ["packages/infra/test/http/*gui*.slow.test.ts"];
 
 // Files share a module graph per worker (isolate: false) because the suite is
@@ -99,71 +103,74 @@ class WeightedShardSequencer extends BaseSequencer {
   }
 }
 
-export default defineConfig({
-  root,
-  test: {
-    pool: "forks",
-    maxWorkers: availableParallelism(),
-    isolate: false,
-    sequence: { sequencer: WeightedShardSequencer },
-    testTimeout: 15_000,
-    hookTimeout: 15_000,
-    clearMocks: true,
-    restoreMocks: true,
-    unstubGlobals: true,
-    unstubEnvs: true,
-    exclude: [...configDefaults.exclude, ...layerExclude],
-    projects: [
-      {
-        extends: true,
-        test: {
-          name: "core",
-          environment: "node",
-          include: ["packages/core/**/*.test.ts"],
+export default defineConfig(({ mode }) => {
+  const layerExclude = mode === "test-local" ? localExclude : ciLayerExclude;
+  return {
+    root,
+    test: {
+      pool: "forks",
+      maxWorkers: availableParallelism(),
+      isolate: false,
+      sequence: { sequencer: WeightedShardSequencer },
+      testTimeout: 15_000,
+      hookTimeout: 15_000,
+      clearMocks: true,
+      restoreMocks: true,
+      unstubGlobals: true,
+      unstubEnvs: true,
+      exclude: [...configDefaults.exclude, ...layerExclude],
+      projects: [
+        {
+          extends: true,
+          test: {
+            name: "core",
+            environment: "node",
+            include: ["packages/core/**/*.test.ts"],
+          },
         },
-      },
-      {
-        extends: true,
-        test: {
-          name: "infra",
-          environment: "node",
-          include: ["packages/infra/**/*.test.ts"],
-          exclude: [
-            ...configDefaults.exclude,
-            ...layerExclude,
-            ...moduleMockFiles,
-            ...browserFiles,
-          ],
+        {
+          extends: true,
+          test: {
+            name: "infra",
+            environment: "node",
+            include: ["packages/infra/**/*.test.ts"],
+            exclude: [
+              ...configDefaults.exclude,
+              ...layerExclude,
+              ...moduleMockFiles,
+              ...browserFiles,
+            ],
+          },
         },
-      },
-      {
-        extends: true,
-        test: {
-          name: "infra-browser",
-          environment: "node",
-          include: browserFiles,
+        {
+          extends: true,
+          test: {
+            name: "infra-browser",
+            environment: "node",
+            include: browserFiles,
+          },
         },
-      },
-      {
-        extends: true,
-        test: {
-          name: "infra-isolated",
-          environment: "node",
-          isolate: true,
-          include: moduleMockFiles.length > 0 ? moduleMockFiles : ["<none>"],
+        {
+          extends: true,
+          test: {
+            name: "infra-isolated",
+            environment: "node",
+            isolate: true,
+            include: moduleMockFiles.length > 0 ? moduleMockFiles : ["<none>"],
+          },
         },
-      },
-      {
-        extends: true,
-        plugins: [react()],
-        test: {
-          name: "web",
-          root: "./packages/web",
-          environment: "jsdom",
-          include: ["test/**/*.test.ts", "test/**/*.test.tsx"],
-          setupFiles: ["./test/setup.ts"],
+        {
+          extends: true,
+          plugins: [react()],
+          test: {
+            name: "web",
+            root: "./packages/web",
+            environment: "jsdom",
+            include: ["test/**/*.test.ts", "test/**/*.test.tsx"],
+            setupFiles: ["./test/setup.ts"],
+          },
         },
-      },
-    ],
-  },
+      ],
+    },
+  };
 });
