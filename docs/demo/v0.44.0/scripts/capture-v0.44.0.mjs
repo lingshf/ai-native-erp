@@ -42,7 +42,7 @@ const [base, out, seedIdsFile] = process.argv.slice(2);
 if (!base || !out || !seedIdsFile) throw new Error("usage: capture-v0.44.0.mjs <address> <outDir> <seedIdsFile>");
 /** What seed-docs.mjs saved: day, journalId, orderId, quoteId, stockProduct, invoices (see that script). */
 const seeded = JSON.parse(await readFile(seedIdsFile, "utf8"));
-const CATALOGUE_ROWS = 51;
+const CATALOGUE_ROWS = 53;
 const WIDTH = 1440;
 
 // Result cells bound by side (book / bank) and by row x column, never pooled: the adjusted-balance cell of each statement side.

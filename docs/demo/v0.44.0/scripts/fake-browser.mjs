@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const seeded = JSON.parse(readFileSync(process.env.ERP_CAPTURE_FAKE_SEED, "utf8"));
 const invoiceNo = seeded.invoices[0];
-const COUNTS = { catalogue: 51, invoiceOpeners: seeded.invoices.length, lists: 3, other: 2 };
+const COUNTS = { catalogue: 53, invoiceOpeners: seeded.invoices.length, lists: 3, other: 2 };
 
 // One answer that carries every phrase the scenes look for, in both languages, and none of the withheld identifiers.
 const COSTING_ANSWER = "实际制造费用 63500.00 元高于已分配数，少分配 2000.00 元一并借记销售成本，调整后销售成本 102000.00 元；完工 43680.00，在产品 10800.00，作业成本 100000.00；这次结转已冲销。 Actual overhead of 63500.00 is above the amount applied: the under-applied 2000.00 is debited to cost of goods sold as well, adjusted to 102000.00; completed 43680.00, work in process 10800.00, activity cost 100000.00; the posting has been reversed.";
