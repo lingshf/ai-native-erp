@@ -133,6 +133,7 @@ export * from "./government-grant.ts";
 export * from "./investment-property.ts";
 export * from "./asset-group-impairment.ts";
 export * from "./cost-of-capital.ts";
+export * from "./economic-value-added.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";
 export type * from "./bank-match-repository.ts";

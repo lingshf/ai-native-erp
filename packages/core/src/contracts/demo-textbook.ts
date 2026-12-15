@@ -99,6 +99,8 @@ export const textbookSampleSchema = z.strictObject({
     "/asset-group-impairment",
     // FAMA-56 (D1195): MA-23's page alone; appended after FA-28.
     "/management/cost-of-capital",
+    // FAMA-57 (D1213): MA-24's page alone; appended after MA-23.
+    "/management/economic-value-added",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),

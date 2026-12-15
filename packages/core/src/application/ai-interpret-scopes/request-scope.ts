@@ -119,4 +119,5 @@ export type AiInterpretScope =
   | { readonly kind: "assetGroupImpairment"; readonly input: unknown }
   | BankStatementInterpretScope
   | { readonly kind: "costOfCapital"; readonly input: unknown }
-  | DeferralScheduleInterpretScope;
+  | DeferralScheduleInterpretScope
+  | { readonly kind: "economicValueAdded"; readonly input: unknown };

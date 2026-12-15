@@ -60,8 +60,15 @@ describe("matching (c2, c3)", () => {
     ["账龄", "/trade-reports"],
     ["折旧", "/fixed-asset-depreciation"],
     ["WACC", "/management/cost-of-capital"],
+    ["EVA", "/management/economic-value-added"],
+    ["NOPAT", "/management/economic-value-added"],
+    ["剩余收益", "/management/investment-center"],
   ])("alias %s opens %s", (alias, route) => {
     expect(routes(alias)).toContain(route);
+  });
+
+  it("sends EVA to the economic value added page only (FAMA-57)", () => {
+    expect(routes("EVA")).not.toContain("/management/investment-center");
   });
 
   it("keeps the alias table to menu routes, ≤ 4 each and ≤ 160 in all", () => {

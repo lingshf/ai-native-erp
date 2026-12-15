@@ -156,6 +156,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/management/segments" },
           { to: "/management/investment-center" },
           { to: "/management/transfer-pricing" },
+          { to: "/management/economic-value-added" },
         ],
       },
     ],

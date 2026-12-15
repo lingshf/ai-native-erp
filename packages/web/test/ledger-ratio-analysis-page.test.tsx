@@ -85,6 +85,7 @@ const changed = {
   "FA-27": "#/investment-property?company=TB01&sample=FA-27",
   "FA-28": "#/asset-group-impairment?company=TB01&sample=FA-28",
   "MA-23": "#/management/cost-of-capital?company=TB01&sample=MA-23",
+  "MA-24": "#/management/economic-value-added?company=TB01&sample=MA-24",
 };
 
 it("links FA-3..FA-5 to their view and month, FA-6 to its calculator, and leaves 9 links unchanged", async () => {
