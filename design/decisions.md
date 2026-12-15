@@ -1236,3 +1236,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1204 | 表 | NAV-01c 首屏预算由 +200 B 调为 +420 B，其中 `assets/index.css` ≤ +100 … | [design/tasks/NAV-01-main-menu-ia.md:455](tasks/NAV-01-main-menu-ia.md)；[design/tasks/NAV-01-main-menu-ia.md:391](tasks/NAV-01-main-menu-ia.md) |
 | D1205 | 表 | S66 范围、顺序、人员与 NAV-01s 下降目标：<br>① 顺序：FLAKY-06（开发 fedb845a，#10… | [design/tasks/S66.md:122](tasks/S66.md)；[design/tasks/FLAKY-06-costing-reversal-timeout.md:8](tasks/FLAKY-06-costing-reversal-timeout.md)；[design/tasks/NAV-01-main-menu-ia.md:403](tasks/NAV-01-main-menu-ia.md) |
 | D1206 | 表 | NAV-01d 首屏预算由 +300 B 调为 +380 B（开发会话在 head `bc5e178`、base 首屏 … | [design/tasks/NAV-01-main-menu-ia.md:456](tasks/NAV-01-main-menu-ia.md)；[design/tasks/NAV-01-main-menu-ia.md:404](tasks/NAV-01-main-menu-ia.md)；[design/tasks/S66.md:83](tasks/S66.md) |
+| D1207 | 表 | NAV-01d 的 `assets/index.css` 增长 ≤ +20 B（#1006 实际 +17 B，来自修复 … | [design/tasks/NAV-01-main-menu-ia.md:457](tasks/NAV-01-main-menu-ia.md) |
