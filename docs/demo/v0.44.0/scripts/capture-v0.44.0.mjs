@@ -3376,15 +3376,22 @@ async function accrualAskAi({ page, combo, tag }) {
   must(id, `${tag} scene 95: the seed ids have no accrual id`);
   await page.goto(`${base}/#/deferral-schedules/accruals/${id}?${new URLSearchParams({ company: accrualCompany(combo, "ai") })}`);
   await page.locator("h2#accrual-detail").waitFor();
+  const noInterpret = async () => must((await page.getByRole("button", { name: new RegExp(L.interpret[combo.lang], "u") }).count()) === 0, `${tag} scene 95: the accrual page offers an interpret button`);
   const bare = async () => {
-    must((await page.getByRole("button", { name: new RegExp(L.interpret[combo.lang], "u") }).count()) === 0, `${tag} scene 95: the accrual page offers an interpret button`);
+    await noInterpret();
     await mustBeOnScreen(page, page.locator("h2#accrual-detail"), `${tag} scene 95 accrual title`);
   };
   await bare();
   log.push({ step: `${tag} accrual ✦`, note: "no accrual-specific ✦ scope; the app-bar Ask AI is the entry" });
   await page.getByRole("button", { name: new RegExp(L.askAi[combo.lang], "u") }).first().click();
   await page.getByText(L.badge[combo.lang]).first().waitFor();
-  await shoot(page, combo, `95-accrual-ask-ai-${tag}`, { check: bare });
+  // Gate 2 run 10: the ✦ panel is a modal dialog that covers the accrual title, so the shot checks the dialog, not the title.
+  const opened = async () => {
+    await noInterpret();
+    await mustBeOnScreen(page, page.locator("dialog.ai-command"), `${tag} scene 95 ✦ panel`);
+  };
+  await opened();
+  await shoot(page, combo, `95-accrual-ask-ai-${tag}`, { check: opened });
 }
 
 // Scene 96 (NAV-01c, D1199 §5): a sidebar search with no match offers "✦ Ask AI: <term>"; clicking it opens the ✦ panel with the term typed as the prompt. Selectors come from packages/web/src/app/nav-search.tsx and ai-command/command-bar.tsx; proven only at Gate 2.
