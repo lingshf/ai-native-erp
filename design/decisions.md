@@ -1256,4 +1256,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1224 | 表 | S69 范围与顺序（TL 裁定，PO 记录）：<br>① **顺序**：FLAKY-07（#1041）→ FAMA-59… | [design/tasks/S69.md:268](tasks/S69.md)；[design/tasks/S69.md:6](tasks/S69.md) |
 | D1225 | 表 | FAMA-59 设计：新增 FA-30 债务重组计算器 `/debt-restructuring`（导航“财务会计专题”… | [design/tasks/FAMA-59-debt-restructuring.md:334](tasks/FAMA-59-debt-restructuring.md) |
 | D1226 | 表 | UI-18 第 1 步的范围（PO 提议，TL 授权决定号）：<br>① **页面族**：“财务会计专题”的“资产”子组… | [design/tasks/S69.md:269](tasks/S69.md) |
-| D1227 | 表 | S70 范围与顺序（PO 提议，等 TL 裁定）：<br>① **顺序**：FLAKY-08（#1046）→ FAMA-… | [design/tasks/S70.md:130](tasks/S70.md) |
+| D1227 | 表 | S70 范围与顺序（PO 提议，等 TL 裁定）：<br>① **顺序**：FLAKY-08（#1046）→ FAMA-… | [design/tasks/S70.md:132](tasks/S70.md) |
