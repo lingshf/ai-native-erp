@@ -34,20 +34,65 @@ const claimCases = (named as [string, CreditPolicyInput][]).map(
   ([name, input]) => [name, input, creditPolicyContext(input).result.claims] as const,
 );
 
+type Mode = readonly [Language, boolean];
+const modes: readonly Mode[] = [
+  ["zh", true],
+  ["zh", false],
+  ["en", true],
+  ["en", false],
+];
+const modeName = ([language, teaching]: Mode) => `${language}${teaching ? "+principles" : ""}`;
+
 /**
- * Every figure wider than the renderer can quote it (rule 35): each of the eighteen amounts at
- * w1's widest result, −259,999,999,999.98, wider than any single item (17 characters) or item
- * difference (18). w1's inputs are already the widest typed ones. The claim is set apart from
- * these figures: the bound is of the text.
+ * Each slot at its widest rendered value (D1232 宽度, rule 35), not a case's: v 100.00, k 50.00,
+ * and in both plans S 99,999,999,999.99 and D 360. Each plan's items take 17 characters, each
+ * profit and Δ 19 (−259,999,999,999.98); the two quoted changes take 18 (−99,999,999,999.99) and
+ * every other change 0.00, so `pair` is the pair quoted. The claim is set apart: the bound is of
+ * the text, whichever decision the figures would give.
  */
-const widest = "-259999999999.98";
-const column = Object.fromEntries(creditPolicyItems.map((item) => [item, widest]));
-function boundOf(language: Language, teaching: boolean, claims: CreditPolicyClaims) {
-  const result = { current: column, proposed: column, delta: column, claims };
-  const input = cases.widestAdopt.inputs;
-  const context = { scope: "creditPolicy", language, teaching, input, result } as const;
+const widestPlan = {
+  sales: "99999999999.99",
+  collectionDays: "360",
+  badDebtRate: "100.00",
+  discountRate: "10.00",
+  discountShare: "100.00",
+  collectionCost: "99999999999.99",
+};
+const widestInput = {
+  variableCostRate: "100.00",
+  capitalCostRate: "50.00",
+  current: widestPlan,
+  proposed: widestPlan,
+} satisfies CreditPolicyInput;
+const widestProfit = "-259999999999.98";
+const planColumn = {
+  ...Object.fromEntries(creditPolicyItems.map((item) => [item, "99999999999.99"])),
+  result: widestProfit,
+};
+const rows = creditPolicyItems.filter((item) => item !== "result");
+const rowPairs = rows.flatMap((first, at) => rows.slice(at + 1).map((second) => [first, second]));
+
+function boundOf([language, teaching]: Mode, claims: CreditPolicyClaims, pair: string[]) {
+  const changes = rows.map((item) => [item, pair.includes(item) ? "-99999999999.99" : "0.00"]);
+  const delta = { ...Object.fromEntries(changes), result: widestProfit };
+  const result = { current: planColumn, proposed: planColumn, delta, claims };
+  const context = {
+    scope: "creditPolicy",
+    language,
+    teaching,
+    input: widestInput,
+    result,
+  } as const;
   return demoInterpretAnswer(context as AiInterpretContext).length;
 }
+
+/** The widest structural answer of a mode: every decision and every quoted pair. */
+const structuralBound = (mode: Mode) =>
+  Math.max(
+    ...creditPolicyClaimValues.decision.flatMap((decision) =>
+      rowPairs.map((pair) => boundOf(mode, { decision }, pair)),
+    ),
+  );
 
 describe("demoCreditPolicy", () => {
   it("the sample: v and k, each plan, the two largest changes, the decision, principles", () => {
@@ -92,17 +137,25 @@ describe("demoCreditPolicy", () => {
     expect(answer("en", ma25.inputs, false)).not.toContain("Accounting principles: ");
   });
 
-  it("D990 structural bound: every decision at the widest figures fits", () => {
-    const bounds: Record<string, number> = {};
-    for (const language of ["zh", "en"] as const)
-      for (const teaching of [true, false])
-        bounds[`${language}${teaching ? "+principles" : ""}`] = Math.max(
-          ...creditPolicyClaimValues.decision.map((decision) =>
-            boundOf(language, teaching, { decision }),
-          ),
-        );
+  it("D990 structural bound: every decision and quoted pair at the widest slots fits", () => {
+    expect(rowPairs).toHaveLength(10);
+    const bounds = Object.fromEntries(modes.map((mode) => [modeName(mode), structuralBound(mode)]));
     console.info("MA-25 structural bounds", bounds);
     for (const length of Object.values(bounds))
+      expect(length).toBeLessThanOrEqual(aiInterpretLimits.answer);
+  });
+
+  it("D990 legal measurement: the sample and every valid contrast, w1 included", () => {
+    expect(named.map(([name]) => name)).toContain("widestAdopt");
+    const inputs = (named as [string, CreditPolicyInput][]).map(([, input]) => input);
+    const measured = Object.fromEntries(
+      modes.map(([language, teaching]) => [
+        modeName([language, teaching]),
+        Math.max(...inputs.map((input) => answer(language, input, teaching).length)),
+      ]),
+    );
+    console.info("MA-25 legal measured maximums", measured);
+    for (const length of Object.values(measured))
       expect(length).toBeLessThanOrEqual(aiInterpretLimits.answer);
   });
 
