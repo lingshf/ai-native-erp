@@ -3269,6 +3269,8 @@ async function accrualYearEnd({ page, combo, tag }) {
   const next = page.getByRole("button", { name: L66.openNext[lang], exact: true });
   await until(page, async () => (await textOf(page.locator(".bar span").last())).includes(L66.closedStatus[lang]) && (await next.isEnabled()), `${tag} scene 91d: 2026-12 closed and [Open next period] enabled`);
   await next.click();
+  // The app navigates to the opened month only after the open-next POST and forgetCompanyBooks resolve (close-commands.ts); a goto before that is overridden by it.
+  await until(page, async () => (await hashOf(page)).includes("month=2027-01"), `${tag} scene 91e: the page followed [Open next period] to 2027-01`);
   const status = () => page.evaluate(async (path) => (await (await fetch(path)).json()).status, `/api/v1/companies/${encodeURIComponent(company)}/accruals/${id}`);
   await until(page, async () => (await status()) === "reversed", `${tag} scene 91e: opening 2027-01 reversed the accrual automatically`);
   await page.goto(`${base}/#/deferral-schedules/accruals/${id}?${new URLSearchParams({ company })}`);
