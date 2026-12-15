@@ -118,7 +118,7 @@ TOTAL duplicate selectors: 6 in 11 files
 - 每页仍只有一个 ✦ 按钮，可访问名不变（`✦ ` + 原 label，见 `interpret-button.tsx:57`）。**不传 `ariaLabel`**：传了会把可访问名换成不带 `✦ ` 的文字（`interpret-button.tsx:48`）。
 - 去掉手写的 `<button disabled>` 及其 `aria-describedby`。按钮的可访问描述由 `InterpretButton` 的 `title` 提供，取值必须与可见理由文字逐字相同；本步不改 `ai-interpret/**`。
 - 理由由每页一个具名的小函数给出（参照 `InventoryCosting.tsx:53–55`、`government-grant/GovernmentGrant.tsx:96`），返回 `string | undefined`，有结果时为 `undefined`；用模板字符串拼接，不在 JSX 里拼。合并文本节点可能让理由 `<span>` 宽度有亚像素差异（S69 第 1 步实测 1 项 0.015 px，见 [S69 Sprint 目标逐条核对](S69.md#sprint-目标逐条核对)），u2 中如实记录。
-- 改后：本族手写 `disabled` 7 → 0（u1）；`blocked=` 在 7 个页面文件中 0 → 7（`packages/web/src` 全仓 29 行 / 28 个文件 → 36 / 35）。
+- 改后：本族手写 `disabled` 7 → 0（u1）；`blocked=` 在 7 个页面文件中 0 → 7，**验收以这七页 0 → 7 为准**。全仓数字只作参考：`packages/web/src` 在 `8a033be` 上是 29 行 / 28 个文件（历史值）；必须先合并的 #1052 新增 `CreditPolicy.tsx` 的一处 `blocked=`，在 #1052 的 head `c69b8b3` 上是 30 / 29；若其间没有其他改动，本步后为 37 / 36。开工时在实际 base 上用 `git --no-pager grep -n -e "blocked=" <base> -- packages/web/src` 重算并写进 PR 正文；七页以外的增量来自已合并的其他 PR，不算本步范围外改动。
 
 ### ② 合并重复的完整选择器（5 个文件 6 处）
 
