@@ -51,7 +51,8 @@ S66 中首屏的变化（各次 Linux `bundle-measure` 实测）：
 - 采用 `packages/web/vite.config.ts:28` 的 `build.modulePreload` 由 `{ polyfill: false }` 改为 `false`。开发试测（NAV-01t 开发会话 `a4e5ff7e`，本地 `vite build` 加 bundle 对比；base `9d397f9774060118e9119faba9758122da070a1b`，head `959d1d3ea7023c2168f6fa4f04cf966ad295f6ae`，分支 `lingshf-nav-01t-first-screen-slimming`，该 head 只改 `packages/web/vite.config.ts`）：首屏 −1,283 B（F₁ = 152,543 B），106 项路由 / chunk 全部缩小，无一增长。
 - **以上数字只是试测，不是 t1 / t2 的验收证据。** 合并仍以最终 head 对 PR 实际 base 的 Linux Bundle 原始数据为准（规则 8）；Linux 数字若与试测不同，按 t1 / t2 原条件判定，偏离先报 TL。
 - **机制**（Vite 8.3.8，`modulePreload: false`）：
-  - 不再生成 JS 模块的 preload：入口 HTML 中入口静态依赖的 `modulepreload` 链接被移除；懒加载导入也不再带依赖预加载表。
+  - Vite 的通用行为：不生成 JS 的 `modulepreload`。HTML 中若有入口静态依赖的 JS `modulepreload` 链接，会被去掉；懒加载导入的依赖预加载表只去掉 JS 条目，**CSS 条目保留**，表本身仍在。
+  - 本次产物的实际差异以实现 PR [#1015](https://github.com/lingshf/ai-native-erp/pull/1015) 的报告为准：首屏请求数不变，`index.html` 在 base 与 head 上逐字相同。不要把上一条通用行为当作本次 HTML 的实测差异。
   - 懒加载路由的 CSS 依赖仍随该路由加载。
   - 后果：冷加载（无缓存）时，部分 JS 依赖要等引用它的 chunk 下载并解析后才被发现和请求，可能形成串行等待。等待多少取决于缓存状态与依赖图深度，不是固定的“每层一次往返”，本文不对请求数或延迟做定量断言。
 - **TL 接受的取舍**：本产品为本地优先、单用户部署，以首屏字节为准换取上述冷加载时依赖发现的后移；功能行为与 CSS 加载须由 t3 在最终候选的生产构建上核对，不以本段推理代替。
@@ -113,4 +114,4 @@ S66 中首屏的变化（各次 Linux `bundle-measure` 实测）：
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1214 | NAV-01t 偏离任务书候选（TL 裁定）：<br>① 候选 3 试测“把 22 个 `migration.*` 键移入 `Migration.tsx`”：首屏 −710 B、Migration chunk +839 B，违反 t2，放弃；<br>② 采用 `packages/web/vite.config.ts` 的 `build.modulePreload: false`（原为 `{ polyfill: false }`）。开发试测（会话 `a4e5ff7e`，本地 vite build 加 bundle 对比，base `9d397f9`、head `959d1d3`）：首屏 −1,283 B，F₁ = 152,543 B，106 项路由 / chunk 全部缩小；这是试测，t1 / t2 仍以最终 head 的 Linux Bundle 为准；<br>③ 接受的取舍：Vite 8.3.8 下不再生成 JS 模块 preload（含入口 HTML 的入口静态依赖 preload 与懒加载依赖预加载表），懒加载 CSS 依赖保留；冷加载时部分 JS 依赖发现后移，等待取决于缓存与依赖图，不作定量断言；功能与 CSS 由 t3 在最终候选生产构建上核对，并有独立 QA 回执；<br>④ FAMA-57 首屏预算 ≤ +130 B 仍从含 NAV-01t 的 base 起算，节省的字节不转作其他片预算 | 表 | TL 裁定；NAV-01t 实测（开发报告） |
+| D1214 | NAV-01t 偏离任务书候选（TL 裁定）：<br>① 候选 3 试测“把 22 个 `migration.*` 键移入 `Migration.tsx`”：首屏 −710 B、Migration chunk +839 B，违反 t2，放弃；<br>② 采用 `packages/web/vite.config.ts` 的 `build.modulePreload: false`（原为 `{ polyfill: false }`）。开发试测（会话 `a4e5ff7e`，本地 vite build 加 bundle 对比，base `9d397f9`、head `959d1d3`）：首屏 −1,283 B，F₁ = 152,543 B，106 项路由 / chunk 全部缩小；这是试测，t1 / t2 仍以最终 head 的 Linux Bundle 为准；<br>③ 接受的取舍：Vite 8.3.8 下不再生成 JS 模块 preload（懒加载依赖预加载表去掉 JS 条目、保留 CSS 条目；#1015 报告本次入口 HTML 未变）；冷加载时部分 JS 依赖发现后移，等待取决于缓存与依赖图，不作定量断言；功能与 CSS 由 t3 在最终候选生产构建上核对，并有独立 QA 回执；<br>④ FAMA-57 首屏预算 ≤ +130 B 仍从含 NAV-01t 的 base 起算，节省的字节不转作其他片预算 | 表 | TL 裁定；NAV-01t 实测（开发报告） |

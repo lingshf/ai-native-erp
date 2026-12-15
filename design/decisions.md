@@ -1243,4 +1243,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1211 | 表 | FG32-B 首屏与路由预算（TL 裁定）：<br>① 首屏实测 −1 B gzip / +13 B raw，原因是应计… | [design/tasks/FG32-B-accruals.md:320](tasks/FG32-B-accruals.md)；[design/tasks/S66.md:159](tasks/S66.md) |
 | D1212 | 表 | S67 范围、顺序、人员、首屏目标与 S66 回顾改进项：<br>① **顺序**：NAV-01t（首屏瘦身，必做）→ … | [design/tasks/S67.md:149](tasks/S67.md)；[design/tasks/FAMA-57-economic-value-added.md:269](tasks/FAMA-57-economic-value-added.md) |
 | D1213 | 表 | FAMA-57 设计：新增 MA-24 经济增加值计算器 `/management/economic-value-add`… | [design/tasks/FAMA-57-economic-value-added.md:475](tasks/FAMA-57-economic-value-added.md) |
-| D1214 | 表 | NAV-01t 偏离任务书候选（TL 裁定）：<br>① 候选 3 试测“把 22 个 `migration.*` 键移… | [design/tasks/NAV-01t-first-screen-slimming.md:116](tasks/NAV-01t-first-screen-slimming.md) |
+| D1214 | 表 | NAV-01t 偏离任务书候选（TL 裁定）：<br>① 候选 3 试测“把 22 个 `migration.*` 键移… | [design/tasks/NAV-01t-first-screen-slimming.md:117](tasks/NAV-01t-first-screen-slimming.md) |
+| D1215 | 表 | FAMA-57 nav-search 预算补列（TL 裁定）：<br>① 任务书要求的菜单别名迁移（“EVA”“NOPA… | [design/tasks/FAMA-57-economic-value-added.md:476](tasks/FAMA-57-economic-value-added.md) |
