@@ -98,10 +98,10 @@ describe("inventory costing field bounds (FAMA-20)", () => {
     type(n);
     expect(screen.queryByRole("alert")).toBeNull();
     expect(await comparison(zh)).toBeTruthy();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).hasAttribute("aria-disabled")).toBe(false);
     type(over);
     expect(screen.getByRole("alert").textContent).toBe(message);
     expect(noComparison(zh)).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 });

@@ -3,14 +3,15 @@
  * and keep the first column in view on narrow screens — the issue details and the journal preview. */
 .inventory-costing,
 .inventory-costing-inputs,
-.inventory-costing-results,
-.inventory-costing-movements {
+.inventory-costing-results {
   display: grid;
   gap: var(--space-4);
   align-items: start;
 }
 .inventory-costing-movements {
+  display: grid;
   gap: var(--space-2);
+  align-items: start;
 }
 .inventory-costing h3,
 .inventory-costing h4,

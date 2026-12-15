@@ -154,15 +154,15 @@ describe("depreciation page: state transitions (FAMA-38)", () => {
     expect(table(zh, "detailTable", "doubleDeclining")).toBeNull();
     const detail = rows(table(zh, "detailTable", "straightLine"));
     expect(detail.map((row) => row[2])).toEqual(Array(5).fill("19,200.00"));
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).hasAttribute("aria-disabled")).toBe(false);
   });
 
-  it("ok → residual 100,000.00: 'must be less than the cost', ✦ disabled with a reason", async () => {
+  it("ok → residual 100,000.00: 'must be less than the cost', ✦ blocked with a reason", async () => {
     await open();
     fill(zh, { residualValue: "100000.00" });
     expect(alertText()).toBe("必须小于原值。");
     expect(table(zh, "comparisonTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(document.getElementById("depreciation-blocked")?.textContent).toBe(
       `${zh["depreciation.fixFields"]} ${zh["depreciation.explainBlocked"]}`,
     );
@@ -174,7 +174,7 @@ describe("depreciation page: state transitions (FAMA-38)", () => {
     fill(zh, { residualValue: "4000.00" });
     expect(screen.queryByRole("alert")).toBeNull();
     expect(summary(zh["depreciation.measure.depreciableAmount"])).toBe("96,000.00");
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).hasAttribute("aria-disabled")).toBe(false);
   });
 
   it("ok → residual 30,000.00: year 3 marked as reaching the residual value (case 4)", async () => {
@@ -183,7 +183,7 @@ describe("depreciation page: state transitions (FAMA-38)", () => {
     const detail = rows(table(zh, "detailTable", "doubleDeclining"));
     expect(detail.map(([year]) => year)).toEqual(["1", "2", "3已至净残值", "4改为平均摊销", "5"]);
     expect(detail.slice(2).map((row) => row[2])).toEqual(["6,000.00", "0.00", "0.00"]);
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).hasAttribute("aria-disabled")).toBe(false);
   });
 
   it("straight line → 0.01 / 0 / 3: year 1 is 0, a sentence and no empty entry (case 8)", async () => {
@@ -192,7 +192,7 @@ describe("depreciation page: state transitions (FAMA-38)", () => {
     fill(zh, cases.cent.inputs);
     expect(screen.getByText(zh["depreciation.noEntry"])).toBeTruthy();
     expect(table(zh, "entryTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).hasAttribute("aria-disabled")).toBe(false);
   });
 
   it("answer shown → any input changed: the old answer is cleared", async () => {
@@ -201,7 +201,7 @@ describe("depreciation page: state transitions (FAMA-38)", () => {
     fill(zh, { usefulLifeYears: "6" });
     expect(panel()).toBeNull();
     expect(screen.queryByText("演示解读：MA-1")).toBeNull();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).hasAttribute("aria-disabled")).toBe(false);
   });
 });
 

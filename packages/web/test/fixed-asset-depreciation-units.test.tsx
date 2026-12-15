@@ -43,7 +43,7 @@ describe("units of production state table: hidden, unfilled and valid (FAMA-40)"
     enter(rounding, ["30000", "10000", "10000"]);
     choose("doubleDeclining");
     for (const key of units) expect(unitsField(key)).toBeNull();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).hasAttribute("aria-disabled")).toBe(false);
     expect(table(zh, "detailTable", "doubleDeclining")).toBeTruthy();
     expect(entryHeading("depreciation.section.entry")).toBeTruthy();
     expect(await sentScope(fetcher)).toEqual({
@@ -58,14 +58,14 @@ describe("units of production state table: hidden, unfilled and valid (FAMA-40)"
     ]);
   });
 
-  it("units of production, unfilled: required beside each, ✦ disabled, the comparison stays", async () => {
+  it("units of production, unfilled: required beside each, ✦ blocked, the comparison stays", async () => {
     await open();
     choose("unitsOfProduction");
     for (const key of units) {
       expect((unitsField(key) as HTMLInputElement).value).toBe("");
       expect(issue(key)).toBe(zh["depreciation.issue.required"]);
     }
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(blocked()).toBe(`${zh["depreciation.incomplete"]} ${zh["depreciation.explainBlocked"]}`);
     expect(table(zh, "comparisonTable")).toBeTruthy();
     expect(unitsBlock()).toBeNull();
@@ -116,7 +116,7 @@ describe("units of production state table: issues and switching back (FAMA-40)",
     enter(usedUp, ["1000", "900", "101"]);
     expect(issue("periodUnits")).toBe(zh["depreciation.issue.aboveTotal"]);
     expect(table(zh, "comparisonTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(blocked()).toBe(`${zh["depreciation.fixFields"]} ${zh["depreciation.explainBlocked"]}`);
     fireEvent.change(field(zh, "priorUnits"), { target: { value: "1001" } });
     expect(issue("priorUnits")).toBe(zh["depreciation.issue.aboveTotal"]);
@@ -137,7 +137,7 @@ describe("units of production state table: issues and switching back (FAMA-40)",
     expect(unitsBlock()).toBeNull();
     expect(table(zh, "detailTable", "straightLine")).toBeTruthy();
     expect(entryHeading("depreciation.section.entry")).toBeTruthy();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).hasAttribute("aria-disabled")).toBe(false);
     expect(await resend(fetcher, response({ status: "answer", text: "直线法解读" }), 2)).toEqual({
       kind: "fixedAssetDepreciation",
       inputs: { ...fa20.inputs, ...usedUp, method: "straightLine" },

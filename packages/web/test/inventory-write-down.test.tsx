@@ -123,7 +123,7 @@ describe("inventory write-down page: contrasts (FAMA-22)", () => {
       );
       expect(totalFigure()).toBe(figure);
       expect(journal("分录预览")).toContain(entry);
-      expect(explain(zh).disabled).toBe(false);
+      expect(explain(zh).hasAttribute("aria-disabled")).toBe(false);
     },
   );
 
@@ -161,8 +161,10 @@ describe("inventory write-down page: inputs and errors (FAMA-22)", () => {
       expect(input.getAttribute("aria-invalid")).toBe("true");
       expect(input.parentElement?.contains(alert)).toBe(true);
       expect(noItemTable(zh)).toBeNull();
-      expect(explain(zh).disabled).toBe(true);
-      expect(explain(zh).getAttribute("aria-describedby")).toBe("write-down-blocked");
+      expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+      const reason = `${zh["writeDown.incomplete"]} ${zh["writeDown.explainBlocked"]}`;
+      const name = `✦ ${zh["writeDown.explain"]}`;
+      expect(screen.getByRole("button", { name, description: reason })).toBe(explain(zh));
     },
   );
 
@@ -190,7 +192,7 @@ describe("inventory write-down page: inputs and errors (FAMA-22)", () => {
     for (let row = 8; row >= 1; row -= 1)
       fireEvent.click(screen.getByRole("button", { name: `删除第 ${row} 项` }));
     expect(screen.getByRole("alert").textContent).toBe("请填 1–8 个存货项目。");
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("starts with one empty item and no errors, and fills FA-9 from the button", async () => {
@@ -203,7 +205,7 @@ describe("inventory write-down page: inputs and errors (FAMA-22)", () => {
     expect(noItemTable(zh)).toBeNull();
     expect(document.querySelectorAll("[aria-invalid]")).toHaveLength(0);
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(sample);
     expect(rows(await itemTable(zh))).toEqual(expectedRows(zh, "zh", fa9.expected));
   });
