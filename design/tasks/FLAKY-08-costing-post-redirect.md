@@ -36,25 +36,25 @@
   | `costing-posting-activity-gui.slow.test.ts` | 164 | `:116` | `:96`、`:134`、`:136`、`:138` | `:79`、`:83`、`:86`（作业池行，开发核对是否纯本地） | 9000（`:622`） |
 
 - **Playwright 等待期限**：harness 建 context 时只设视口（`packages/infra/test/support/trade-gui/harness.ts:186`），全仓 support 没有 `setDefaultTimeout` / `setDefaultNavigationTimeout`，所以 `waitForResponse`、`waitForURL` 与定位器等待实际生效的是 Playwright 库默认 **30,000 ms**。三个文件的用例自带 Vitest 期限 60,000 ms（`process :186`、`posting :183`、`activity :163`），30 s 在其内。
-- **现有请求日志不覆盖本请求**：`watchRequests`（`trade-gui/diagnostics.ts:95–117`）只记 `/api/v1/periods`、`/api/v1/companies`，且工件中 `trace.network` 为空，所以失败那次的 POST 是否发出、何时返回，现有工件无法直接证实。
+- **该轮没有可核对的 POST 请求诊断**：`watchRequests`（`trade-gui/diagnostics.ts:95–117`）的路径正则 `^/api/v1/(periods|companies)(/|$)` 会匹配 `/api/v1/companies/A/costing-postings` 并记录其 request / response，但诊断只在 `ERP_E2E_DIAG=1` 时写出（`diagnostics.ts:7`、`:14`）；第 1 次尝试的分片工件里没有该场景的诊断 JSONL，`trace.network` 也为空。所以失败那次的 POST 是否发出、何时返回，现有工件无法直接证实。
 - 同文件已有“先挂等待、再触发”的写法：`costing-posting-process-gui.slow.test.ts:84` 用 `page.waitForRequest` 等 `/api/v1/ai/interpret`。仓库其他 GUI 测试也有先例：`page.waitForURL(regex)`（`ai-command-gui.slow.test.ts:65`、`close-checklist-gui.slow.test.ts:98`、`company-switch-gui.slow.test.ts:90`、`insights-gui.slow.test.ts:85`、`cash-flow-gui.slow.test.ts:97`），`page.waitForResponse`（`segments-gui.slow.test.ts:68`）。
 
 **假设**（未证实，由排查证实或否定）：CI 上“确认过账”请求加路由切换偶尔略超过 1 s，超出了 `expect.poll` 未经设计的默认期限；页面本身没有错。
 
 ## 排查（PR 正文必须给出）
 
-1. **请求时长**：以 exact-head Full 为准：改后的 `postRun`（见“改动”A）每次过账输出一行结构化日志（照 `guiPhase` 的 JSON 格式，`trade-gui/diagnostics.ts:119` 起），含“按键 → 响应”与“响应 → URL 变化”两个毫秒数；PR 正文按三个文件 × 两种语言列 6 行。这一行日志是保留的诊断输出，入库。
+1. **请求时长**：以 exact-head Full 为准：改后的 `postRun`（见“改动”A）每次过账输出一行结构化日志（照 `guiPhase` 的 JSON 格式，`trade-gui/diagnostics.ts:119` 起），含“`activate` 返回 → 响应”与“`activate` 返回 → URL 变化”两个毫秒数（起点取 `activate` 返回的时刻，即原 `expect.poll` 1 s 窗口的起点，不含 `activate` 内 Tab 寻焦的时间）；PR 正文按三个文件 × 两种语言列 6 行。这一行日志是保留的诊断输出，入库。
    - 本地测量**可选**，只在 TL 授权专项运行时做；临时打点不入库。未获授权时写“本地未测（未获授权）”，只用 CI 数据，不自行运行 GUI / slow 文件。
 2. **定位工件**：不假定本文件固定在 browser shard 1：分片随权重变化，本项与 FAMA-60 也可能同时改权重。逐个下载各 browser 分片工件，按用例名定位，表中写明实际的分片号、attempt 与工件名。
 3. **截图复核**：打开 `costing-posting-process-zh-last.png` 与 trace，确认失败时页面是否已在运行详情页（若工件已过期，写明）。
 4. **结论与停点**：
-   - **假设成立**（CI 日志显示 POST 都发出并返回 2xx，且存在“按键 → URL 变化”接近或超过 1 s 的样本，或工件显示失败时页面已在跳转）：按下文 A 实施，A 是本项的测试契约。
+   - **假设已证实**：只有出现“`activate` 返回 → URL 变化”**超过 1,000 ms** 且 POST 返回 2xx 的样本（或等价的历史证据：URL 变化确在原期限之后发生），才把本项归因标为已证实。此时按下文 A 实施，A 是本项的测试契约。接近 1 s 的样本、`waitForURL` 的结束时刻或失败截图都只是支持线索，不能单独证实。
    - **证据指向别处**（例如按键后没有发出 POST、响应非 2xx、按钮仍为 `disabled`、焦点不在“过账”上）：加等待只会让失败晚 30 s 出现，不是修复。此时**停下**，在 #1046 附证据并报 PO 与 TL，不提交只加等待的改动；由 PO 改写本任务书后再继续。
-   - 证据不足以区分时（例如 Full 中 6 行时长都远低于 1 s、也没有复现）：仍按 A 实施（它同时提供日志与明确的失败信息），PR 正文写明“假设未被证实，也未被否定”，关闭条件不变。
+   - **证据不足**（没有超过 1 s 的样本，只有接近 1 s 的样本、截图等线索，或没有复现）：仍按 A 实施（它同时提供日志与明确的失败信息），PR 正文写明“假设未被证实，也未被否定”，列出线索，关闭条件不变。
 
 ## 改动（开发按排查结果选择，PR 正文说明理由）
 
-只允许改测试代码。按 D1235，在排查 4 判定“假设成立”或“证据不足以区分”时：
+只允许改测试代码。按 D1235，在排查 4 判定“假设已证实”或“证据不足”时：
 
 - **A. 过账后先等响应，再等路由**（三个文件的过账步骤都做）：在 `activate` 之前挂上 `page.waitForResponse`，条件为 `POST` 且 URL 以 `/costing-postings` 结尾；断言状态为 2xx；然后用 `page.waitForURL(/#\/costing-postings\/[0-9a-f-]{36}\?/u)` 或 Playwright 定位器等待替代 `:139`、`:133`、`:116` 的 `expect.poll`。这些等待使用实际生效的 Playwright 库默认 30,000 ms（见“结构”），不另传 `timeout` 参数。改变的是**等待的边界**（从固定 1 s 轮询改为以响应为锚），不是调大 Vitest 用例期限：三个用例的 60,000 ms 不变。
 - **B. 其他紧跟服务端请求的轮询**（上表“其他”一列）：同样改为“先挂响应等待再触发”，或改用 Playwright 的 `expect(locator).toHaveCount / toContainText` 式等待。逐行列出改与不改及理由；不改的须有本地与 CI 时长证据说明余量。
@@ -75,7 +75,7 @@
 | 编号 | 验收标准 | 证据 |
 | --- | --- | --- |
 | AC1 | 三个文件原有的每个断言仍在，比较的值不变；过账后的 URL 正则不变 | PR 正文“原断言 → 新位置 `path:line`”对照表；diff |
-| AC2 | （排查 4 判定“假设成立”或“证据不足以区分”时）三个文件的过账步骤都调用 `costing-run-gui.ts` 的新导出，在触发前挂上响应等待并断言 2xx；`git grep -n "expect.poll(() => page.url())" -- packages/infra/test/http/costing-posting*-gui.slow.test.ts` 为 0 行 | 命令原始输出 |
+| AC2 | （排查 4 判定“假设已证实”或“证据不足”时）三个文件的过账步骤都调用 `costing-run-gui.ts` 的新导出，在触发前挂上响应等待并断言 2xx；`git grep -n "expect.poll(() => page.url())" -- packages/infra/test/http/costing-posting*-gui.slow.test.ts` 为 0 行 | 命令原始输出 |
 | AC3 | 上表“其他”一列每一行都有处理结论（改 / 不改及理由）；“只等本地 UI”的三行有核对结论 | PR 正文逐行表 |
 | AC4 | 排查 1–4 齐全：exact-head Full 中 6 行计时日志（三文件 × 两语言）；本地测量仅在 TL 授权时提供，否则写“本地未测（未获授权）”；排查 4 的判定与停点结论 | PR 正文；Full 日志链接 |
 | AC5 | diff 只含三个测试文件、`costing-run-gui.ts` 的一个新增导出，以及（如有）权重文件中这三个文件自己的键；无迁移；不改产品代码；首屏与全部 chunk ±0 | `git diff --stat`；不改 `packages/web/**`，Bundle 不需另测 |
