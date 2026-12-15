@@ -18,8 +18,23 @@ export const openNextSchema = z.strictObject({
   company: companyCodeSchema,
   revision: revisionSchema,
 });
+const count = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+/** FG32-B §7 D1209 ①: a pending accrual whose R falls in the month being closed. */
+export const pendingAccrualSchema = z.strictObject({
+  id: z.string(),
+  name: z.string(),
+  period: z.string(),
+  accrualEntryId: z.string(),
+  reversalDate: z.string(),
+});
+/** FG32-B §7 D1209 ②: a month made open answers with what posting its due R did. */
+export const openedPeriodSchema = periodSchema.extend({
+  accrualReversals: z.strictObject({ posted: count, pending: count }).optional(),
+});
 export const closePreviewSchema = z.strictObject({
   ...command,
+  pendingAccruals: z.array(pendingAccrualSchema).max(50).optional(),
+  pendingAccrualCount: count.optional(),
   month,
   fingerprint,
   action: z.enum(["freeze", "close"]),

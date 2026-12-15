@@ -15,6 +15,8 @@ import {
   CostingPostingService,
   BankStatementService,
   DeferralScheduleService,
+  AccrualService,
+  type AccrualReversalTrigger,
   DimensionService,
   JournalService,
   BusinessEventService,
@@ -51,7 +53,10 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
   const store = createMasterDataStore({ filename: config.filename, readonly: !config.writer });
   const journals = new JournalService(store, journalTools);
   const tradeDocs = new TradeDocumentService(store, journals, journalTools);
-  const masterData = new MasterDataService(store);
+  const accrual = new AccrualService(store, journals, journalTools);
+  // FG32-B §4 D1209 ②: opening a month (period close or maintenance) posts the R due in it.
+  const reverseDue: AccrualReversalTrigger = (company, month) => accrual.reverseDue(company, month);
+  const masterData = new MasterDataService(store, undefined, reverseDue);
   const cashForecast = new CashForecastService(store, journalTools);
   const bankStatement = new BankStatementService(store, journalTools, sha256Hex, journals);
   const deferralSchedule = new DeferralScheduleService(store, journals, journalTools);
@@ -67,6 +72,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
     costingPosting: new CostingPostingService(store, journals, journalTools),
     bankStatement,
     deferralSchedule,
+    accrual,
     masterData,
     dimensions: new DimensionService(store),
     journals,
@@ -77,7 +83,7 @@ export function createWorkerServices(config: WorkerConfiguration): WorkerService
     insights: new InsightsService(store),
     budgets: new BudgetService(store),
     variance: new VarianceService(store, journals, journalTools),
-    closing: new PeriodCloseService(store, journalTools),
+    closing: new PeriodCloseService(store, journalTools, reverseDue),
     aiContext: new AiContextService(store, journalTools, {
       settlement: tradeDocs,
       action: tradeDocs,

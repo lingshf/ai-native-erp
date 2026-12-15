@@ -40,6 +40,12 @@ import type { FxRepository } from "./fx-rates.ts";
 import type { FxTradeAmountsRepository } from "./trade-fx-amounts.ts";
 import type { FxSettlementRepository } from "./trade-fx-settlement-repository.ts";
 import type { FxRevaluationRepository } from "./fx-revaluation-repository.ts";
+import {
+  type AccrualControlRepository,
+  type AccrualReversalTrigger,
+  type OpenedPeriod,
+  withAccrualReversals,
+} from "./accrual-control.ts";
 import { businessError } from "@erp/core/domain";
 
 export interface PeriodChangeCommand {
@@ -73,7 +79,8 @@ export interface MasterDataRepository
     FxRepository,
     FxTradeAmountsRepository,
     FxSettlementRepository,
-    FxRevaluationRepository {
+    FxRevaluationRepository,
+    AccrualControlRepository {
   company(code: string): Promise<Company | null>;
   companies(query: PageQuery): Promise<Page<Company>>;
   currencyScale(currency: string): Promise<number | null>;
@@ -116,9 +123,15 @@ function cas(actual: number, expected: number): void {
 export class MasterDataService {
   private readonly store: MasterDataStore;
   private readonly now: () => string;
-  constructor(store: MasterDataStore, now = () => new Date().toISOString()) {
+  private readonly reverseDue: AccrualReversalTrigger | null;
+  constructor(
+    store: MasterDataStore,
+    now = () => new Date().toISOString(),
+    reverseDue: AccrualReversalTrigger | null = null,
+  ) {
     this.store = store;
     this.now = now;
+    this.reverseDue = reverseDue;
   }
   initialize(year: number): Promise<void> {
     return this.store.write(async (repo) => {
@@ -237,12 +250,12 @@ export class MasterDataService {
     reason: string,
     confirmed: boolean,
     modules?: Period["modules"],
-  ): Promise<Period> {
+  ): Promise<OpenedPeriod> {
     checkedCode(company);
     checkedTeachingMonth(month);
     checkedExpectedRevision(expected);
     if (status === "closed") throw new DomainError("INVALID_INPUT");
-    return this.store.write(async (repo) => {
+    const changed = this.store.write(async (repo) => {
       const old = required(await repo.period(company, month));
       if (
         modules !== undefined &&
@@ -267,7 +280,7 @@ export class MasterDataService {
       if (command && old.revision !== expected) {
         const accepted = await repo.periodChange(company, month, expected + 1);
         if (accepted && JSON.stringify(accepted.command) === JSON.stringify(command))
-          return accepted.result;
+          return { period: accepted.result, opened: false };
       }
       cas(old.revision, expected);
       if (
@@ -293,7 +306,11 @@ export class MasterDataService {
         this.now(),
         reason.trim(),
       );
-      return next;
+      return { period: next, opened: old.status !== "open" && next.status === "open" };
     });
+    // FG32-B §4 D1209 ②: a month made open (`frozen → open`) posts the R due in it.
+    return changed.then(({ period, opened }) =>
+      opened ? withAccrualReversals(this.reverseDue, company, period) : period,
+    );
   }
 }
