@@ -142,7 +142,7 @@ describe("Expected credit loss page: assessments at the tail (FAMA-36)", () => {
     expect(assessments()[3]).toEqual(["1", ""]);
     expect(table(zh, "scheduleTable")).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("says two periods are needed when there is one", async () => {
@@ -156,7 +156,7 @@ describe("Expected credit loss page: assessments at the tail (FAMA-36)", () => {
     await open();
     fill(zh, fa18Limits.aboveCarrying.inputs);
     expect(screen.getByRole("alert").textContent).toBe("不能超过该期末账面余额 1,040,953.19。");
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("refuses with FIN-1's reason and no table, while ✦ stays open", async () => {
@@ -164,7 +164,7 @@ describe("Expected credit loss page: assessments at the tail (FAMA-36)", () => {
     fill(zh, fa18Limits.noRate.inputs);
     expect(screen.getByText(zh["expectedCreditLoss.refusal.rate_above_limit"])).toBeTruthy();
     expect(table(zh, "scheduleTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 });
 

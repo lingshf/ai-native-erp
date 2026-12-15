@@ -146,7 +146,7 @@ describe("bond-payable page: contrasts and limits (FAMA-37)", () => {
         .replace("{equity}", "12,988.43"),
     );
     expect(table(zh, "journalTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
   it("computes every field at its limit within 50 ms", () => {
@@ -168,7 +168,7 @@ describe("bond-payable page: state transitions (FAMA-37)", () => {
     fill(zh, { proceeds: fa19Refusals.noEquity.inputs.proceeds });
     expect(alertText()).toBe(noEquity);
     expect(table(zh, "scheduleTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
   it("E = 0 → proceeds 80,000.00: the split fails, no ordinary bond mentioned", async () => {
@@ -177,7 +177,7 @@ describe("bond-payable page: state transitions (FAMA-37)", () => {
     fill(zh, { proceeds: "80000.00" });
     expect(alertText()).toBe(splitFails);
     expect(alertText()).not.toContain("普通债券");
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
   it("invalid → proceeds 100,000.00: ok, no refusal", async () => {
@@ -186,14 +186,14 @@ describe("bond-payable page: state transitions (FAMA-37)", () => {
     fill(zh, { proceeds: "100000.00" });
     expect(screen.queryByRole("alert")).toBeNull();
     expect(measure("equityComponent")).toBe("12,988.43");
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
-  it("ok → conversion period 6: the cap 5 beside the field, ✦ disabled with a reason", async () => {
+  it("ok → conversion period 6: the cap 5 beside the field, ✦ blocked with a reason", async () => {
     await open();
     fill(zh, { conversionPeriod: "6" });
     expect(alertText()).toBe("不能超过 5。");
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(document.getElementById("bond-payable-blocked")?.textContent).toBe(
       `${zh["bondPayable.fixFields"]} ${zh["bondPayable.explainBlocked"]}`,
     );
@@ -205,7 +205,7 @@ describe("bond-payable page: state transitions (FAMA-37)", () => {
     fill(zh, { periods: "6" });
     expect(screen.queryByRole("alert")).toBeNull();
     expect(measure("carryingAtConversion")).toBeTruthy();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
   it("answer shown → any input changed: the old answer is cleared", async () => {
@@ -219,7 +219,7 @@ describe("bond-payable page: state transitions (FAMA-37)", () => {
     fill(zh, { shareCapital: "20000.00" });
     expect(panel()).toBeNull();
     expect(screen.queryByText("演示解读：MA-1")).toBeNull();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 });
 

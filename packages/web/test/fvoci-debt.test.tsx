@@ -183,7 +183,7 @@ describe("FVOCI debt page: the contrasts (FAMA-34)", () => {
     );
     expect(table(zh, "scheduleTable")).toBeNull();
     expect(table(zh, "journalTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
   it("computes every field at its limit within 50 ms", () => {

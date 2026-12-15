@@ -7,6 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { fairValueInvestmentZh as zh } from "../src/financial-instruments/fair-value-investment-labels.ts";
+import { fairValueInvestmentEn as en } from "../src/financial-instruments/fair-value-investment-labels-en.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import {
@@ -16,6 +24,7 @@ import {
   field,
   journalTable,
   summary,
+  type Text,
   table,
   tabToInput,
 } from "./fair-value-investment-support.ts";
@@ -39,7 +48,7 @@ describe("FVTPL vs FVOCI equity by keyboard (FAMA-35)", () => {
     prefer("zh", false, "red");
     render(<App />);
     await screen.findByLabelText(zh["fairValueInvestment.field.purchasePrice"]);
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(screen.getByText(zh["fairValueInvestment.noFairValues"])).toBeTruthy();
     for (const key of ["purchasePrice", "transactionCosts"] as const) {
       tabToInput(field(zh, key));
@@ -135,9 +144,44 @@ describe("FVTPL vs FVOCI equity field bounds (FAMA-35)", () => {
     expect(input().getAttribute("aria-invalid")).toBe("true");
     expect(input().getAttribute("aria-describedby")).toBe(alert.id);
     expect(table(zh, "fvociJournal")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(blocked()).toBe(
       `${zh["fairValueInvestment.fixFields"]} ${zh["fairValueInvestment.explainBlocked"]}`,
     );
+  });
+});
+
+type Reason = "incomplete" | "fixFields";
+const blockedExplain = (language: Language, t: Text, why: Reason): BlockedExplain => ({
+  language,
+  label: t["fairValueInvestment.explain"],
+  reasonId: "fair-value-investment-blocked",
+  reason: `${t[`fairValueInvestment.${why}`]} ${t["fairValueInvestment.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("FVTPL vs FVOCI equity's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("is reached by Tab while incomplete, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByLabelText(t["fairValueInvestment.field.purchasePrice"]);
+    const page = blockedExplain(language, t, "incomplete");
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("closes the open panel when a field goes wrong, then says to fix the fields", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await journalTable(t);
+    const page = blockedExplain(language, t, "fixFields");
+    await expectPanelClosesWhenBlocked(page, () =>
+      fireEvent.change(field(t, "purchasePrice"), { target: { value: "0.00" } }),
+    );
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
   });
 });

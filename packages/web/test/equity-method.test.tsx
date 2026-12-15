@@ -106,7 +106,7 @@ describe("equity-method page: the contrasts (FAMA-30)", () => {
     fill(zh, fa12Contrasts[name].inputs);
     await expectPage(zh, "zh", fa12Contrasts[name], afterOci);
     expect(summaries()[1]?.[1]).toBe(effect);
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
   it("flags the excess loss in words: 备查登记 990,000.00, carried at zero", async () => {
@@ -133,7 +133,7 @@ describe("equity-method page: the contrasts (FAMA-30)", () => {
     for (const key of ["rollTable", "componentsTable", "journalTable"] as const)
       expect(table(zh, key)).toBeNull();
     expect(screen.queryByText(zh["equityMethod.profitImpact"])).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(document.getElementById("equity-method-blocked")?.textContent).toBe(
       `${zh["equityMethod.explainOutOfRange"]} ${zh["equityMethod.explainBlocked"]}`,
     );

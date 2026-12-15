@@ -43,12 +43,12 @@
 .agi-summary dt {
   color: var(--color-text-muted);
 }
+/* An amount up to 5,999,999,999.94 stays on one line (rule 28), in the summary and the table. */
 .agi-summary dd {
   margin: 0;
   text-align: start;
+  white-space: nowrap;
 }
-/* An amount up to 5,999,999,999.94 stays on one line (rule 28). */
-.agi-summary dd,
 .agi-table th,
 .agi-table td {
   white-space: nowrap;
@@ -73,8 +73,8 @@
 /* Losses, the limit marks and the unallocated amount; each also has its text label (D1192). */
 .agi .agi-emphasis {
   color: var(--color-primary);
+  font-weight: 600;
 }
-.agi .agi-emphasis,
 .agi-stale {
   font-weight: 600;
 }

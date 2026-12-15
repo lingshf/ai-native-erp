@@ -57,8 +57,8 @@
 /* A fall in fair value, a negative difference and their notes (D1183). */
 .ip .ip-emphasis {
   color: var(--color-primary);
+  font-weight: 600;
 }
-.ip .ip-emphasis,
 .ip-stale {
   font-weight: 600;
 }

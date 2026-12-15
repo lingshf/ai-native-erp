@@ -3,13 +3,30 @@
 // hold.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fa12EquityMethod as fa12 } from "@erp/core/textbook";
+import { fa12EquityMethod as fa12, fa12OutOfRange } from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { equityMethodZh as zh } from "../src/long-term-investment/equity-method-labels.ts";
+import { equityMethodEn as en } from "../src/long-term-investment/equity-method-labels-en.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
-import { at, explain, field, rollTable, table, tabToField } from "./equity-method-support.ts";
+import {
+  at,
+  explain,
+  field,
+  fill,
+  rollTable,
+  type Text,
+  table,
+  tabToField,
+} from "./equity-method-support.ts";
 
 beforeEach(() => at("?sample=FA-12"));
 afterEach(() => {
@@ -103,6 +120,39 @@ describe("equity method field bounds (FAMA-30)", () => {
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(input.getAttribute("aria-describedby")).toBe(alert.id);
     expect(table(zh, "rollTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+type Reason = "incomplete" | "explainOutOfRange";
+const blockedExplain = (language: Language, t: Text, why: Reason): BlockedExplain => ({
+  language,
+  label: t["equityMethod.explain"],
+  reasonId: "equity-method-blocked",
+  reason: `${t[`equityMethod.${why}`]} ${t["equityMethod.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("equity method's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("is reached by Tab while incomplete, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByLabelText(t["equityMethod.field.cost"]);
+    const page = blockedExplain(language, t, "incomplete");
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("closes the open panel when the inputs fall out of the page's scope, then says why", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await rollTable(t);
+    const page = blockedExplain(language, t, "explainOutOfRange");
+    await expectPanelClosesWhenBlocked(page, () => fill(t, fa12OutOfRange.inputs));
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
   });
 });

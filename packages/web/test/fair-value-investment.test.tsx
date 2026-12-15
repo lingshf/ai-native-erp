@@ -138,7 +138,7 @@ describe("FVTPL vs FVOCI equity page: periods at the tail (FAMA-35)", () => {
     expect(fairValues()).toEqual(["530000.00", "515000.00", ""]);
     expect(table(zh, "fvociJournal")).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(button(zh, "removePeriod"));
     fireEvent.click(button(zh, "removePeriod"));
     expect(fairValues()).toEqual(["530000.00"]);

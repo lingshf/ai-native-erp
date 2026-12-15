@@ -44,10 +44,17 @@ export default function EquityMethod({ preferences }: { preferences: Preferences
 
 const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
+/** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
+function blockedReason(state: EquityMethodState, t: EquityMethodText) {
+  if (state.result) return undefined;
+  const why = state.outOfRange ? t("equityMethod.explainOutOfRange") : t("equityMethod.incomplete");
+  return `${why} ${t("equityMethod.explainBlocked")}`;
+}
+
 /**
  * The read-only ✦ beside the results heading. It needs figures: while an input is broken, or the
- * set breaks the whole-set rule the server refuses (`negative_before_income`), it is disabled and
- * says why.
+ * set breaks the whole-set rule the server refuses (`negative_before_income`), it is blocked
+ * (D1110) and says why. The blocked button has its own key, so an open panel closes then.
  */
 function ExplainButton({
   company,
@@ -61,10 +68,11 @@ function ExplainButton({
   t: EquityMethodText;
 }) {
   const { language, teaching } = preferences;
-  if (state.result)
-    return (
+  const blocked = blockedReason(state, t);
+  return (
+    <>
       <InterpretButton
-        key={`${company} ${JSON.stringify(state.inputs)}`}
+        key={`${company} ${blocked ? "blocked" : JSON.stringify(state.inputs)}`}
         target={{
           company,
           month: thisMonth(),
@@ -73,22 +81,13 @@ function ExplainButton({
         teaching={teaching}
         language={language}
         label={t("equityMethod.explain")}
+        blocked={blocked}
       />
-    );
-  const why = state.outOfRange ? t("equityMethod.explainOutOfRange") : t("equityMethod.incomplete");
-  return (
-    <>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        disabled
-        aria-describedby="equity-method-blocked"
-      >
-        ✦ {t("equityMethod.explain")}
-      </button>
-      <span id="equity-method-blocked" className="equity-method-note">
-        {why} {t("equityMethod.explainBlocked")}
-      </span>
+      {blocked && (
+        <span id="equity-method-blocked" className="equity-method-note">
+          {blocked}
+        </span>
+      )}
     </>
   );
 }

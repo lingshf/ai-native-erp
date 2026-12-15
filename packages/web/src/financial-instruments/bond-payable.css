@@ -29,13 +29,14 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
 }
-.bond-payable-block > legend,
-.bond-payable-block > .bond-payable-note {
+.bond-payable-block > legend {
   grid-column: 1 / -1;
   padding: 0;
   font-weight: 600;
 }
 .bond-payable-block > .bond-payable-note {
+  grid-column: 1 / -1;
+  padding: 0;
   font-weight: 400;
 }
 .bond-payable-field {
