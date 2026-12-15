@@ -1,4 +1,5 @@
 import { fixed, roundedUnits } from "./exact-decimal.ts";
+import { integerSquareRoot } from "./integer-square-root.ts";
 
 // FAMA-49 (D1142 ③): MA-20's arithmetic in whole numbers and whole cents (BigInt: case 8's
 // 2DK passes 2⁵³). Q*² = 2DK / H is kept as that fraction; Q is the cheaper of ⌊Q*⌋ and ⌊Q*⌋ + 1
@@ -59,18 +60,6 @@ export interface EconomicOrderQuantityFacts {
   /** D × L is not a multiple of W, so the lead-time demand is rounded up. */
   readonly leadDemandRoundedUp: boolean;
   readonly customComparison: "none" | "equal" | "same" | "more";
-}
-
-/** ⌊√n⌋ for n ≥ 0 by Newton's method on whole numbers. */
-export function integerSquareRoot(n: bigint): bigint {
-  if (n < 2n) return n;
-  let x = n;
-  let y = (x + 1n) / 2n;
-  while (y < x) {
-    x = y;
-    y = (x + n / x) / 2n;
-  }
-  return x;
 }
 
 const money = (cents: bigint) => fixed(cents, 2);

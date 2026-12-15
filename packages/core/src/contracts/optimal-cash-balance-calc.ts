@@ -1,4 +1,4 @@
-import { integerSquareRoot } from "./economic-order-quantity-calc.ts";
+import { integerSquareRoot } from "./integer-square-root.ts";
 import { fixed, roundedUnits } from "./exact-decimal.ts";
 import {
   type OptimalCashBalanceClaims,
