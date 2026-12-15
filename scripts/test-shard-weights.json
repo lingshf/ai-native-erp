@@ -370,6 +370,8 @@
   "packages/web/test/accounts.test.tsx": 5532,
   "packages/web/test/activity-costing-bounds.test.tsx": 2001,
   "packages/web/test/activity-costing.test.tsx": 1289,
+  "packages/web/test/ai-command-page-jump.test.tsx": 1500,
+  "packages/web/test/ai-command-page-keys.test.tsx": 1500,
   "packages/web/test/ai-count-fill.test.tsx": 1045,
   "packages/web/test/ai-drafted.test.tsx": 4856,
   "packages/web/test/ai-intent-count-card.test.tsx": 44,

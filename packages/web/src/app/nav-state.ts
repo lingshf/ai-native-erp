@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isSnapshotReport } from "./nav-href.ts";
 import { type NavGroup, type NavItem, navigation } from "./navigation.ts";
 
 /** The sidebar's remembered state (NAV-01, D1199 §3); a convenience, so failures stay silent. */
@@ -102,8 +103,7 @@ export function visit(recent: string[], pathname: string) {
 
 /** The menu link a page belongs to: the longest `to` it equals or lies under; `/` matches only itself. */
 export function navOwner(pathname: string): NavItem | undefined {
-  const path =
-    pathname === "/reports" || pathname.startsWith("/reports/") ? "/reports/trial" : pathname;
+  const path = isSnapshotReport(pathname) ? "/reports/trial" : pathname;
   return navLinks()
     .filter(({ to }) => to === path || (to !== "/" && path.startsWith(`${to}/`)))
     .sort((a, b) => b.to.length - a.to.length)[0];

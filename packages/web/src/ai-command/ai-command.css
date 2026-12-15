@@ -54,3 +54,23 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* NAV-01e（D1218）：页面匹配；每个链接后跟灰色组名，长名称换行 */
+.ai-command .ai-command-pages > * {
+  margin: 0 0 var(--space-1);
+  padding: 0;
+}
+.ai-command-pages h3 {
+  font-size: var(--text-md);
+}
+.ai-command-pages > p,
+.ai-command-pages li span {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.ai-command-pages li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
