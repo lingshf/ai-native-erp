@@ -1257,11 +1257,11 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1225 | 表 | FAMA-59 设计：新增 FA-30 债务重组计算器 `/debt-restructuring`（导航“财务会计专题”… | [design/tasks/FAMA-59-debt-restructuring.md:334](tasks/FAMA-59-debt-restructuring.md) |
 | D1226 | 表 | UI-18 第 1 步的范围（PO 提议，TL 授权决定号）：<br>① **页面族**：“财务会计专题”的“资产”子组… | [design/tasks/S69.md:269](tasks/S69.md) |
 | D1227 | 表 | S70 范围与顺序（PO 提议，TL 裁定采纳）：<br>① **顺序**：FLAKY-08（#1046）→ FAMA-… | [design/tasks/S70.md:128](tasks/S70.md) |
-| D1228 | 表 | 走查金额按精确十进制比较：共享 `textbook-walkthrough.ts` 的 `money()` 改为十进制字… | [design/tasks/S70.md:129](tasks/S70.md)；[design/tasks/FAMA-60-credit-policy.md:238](tasks/FAMA-60-credit-policy.md)；[design/tasks/FAMA-61-optimal-cash.md:239](tasks/FAMA-61-optimal-cash.md) 等 4 处 |
+| D1228 | 表 | 走查金额按精确十进制比较：共享 `textbook-walkthrough.ts` 的 `money()` 改为十进制字… | [design/tasks/S70.md:129](tasks/S70.md)；[design/tasks/FAMA-60-credit-policy.md:238](tasks/FAMA-60-credit-policy.md)；[design/tasks/FAMA-61-optimal-cash.md:243](tasks/FAMA-61-optimal-cash.md) 等 4 处 |
 | D1229 | 表 | bundle-measure 接受预算：工作流增加预算输入（或读取 PR 中的预算文件），按任务书的单项上限判定，未列项… | [design/tasks/S70.md:130](tasks/S70.md) |
 | D1230 | 表 | 合并前更新 PR 正文：DoD 加一条，请求合并前 PR 正文的 DoD 勾选与 QA / 评审状态与实际回执一致 | [design/tasks/S70.md:131](tasks/S70.md) |
 | D1231 | 表 | 任务书的重复选择器按完整选择器统计：PO 的复算脚本按完整选择器（含后代、子代组合）统计，命令写进任务书，评审复算 | [design/tasks/S70.md:132](tasks/S70.md) |
 | D1232 | 表 | FAMA-60 设计：新增 MA-25 信用政策决策计算器 `/management/credit-policy`（导航… | [design/tasks/FAMA-60-credit-policy.md:295](tasks/FAMA-60-credit-policy.md) |
-| D1233 | 表 | FAMA-61 设计：新增 MA-26 最佳现金持有量计算器 `/management/optimal-cash-bal`… | [design/tasks/FAMA-61-optimal-cash.md:333](tasks/FAMA-61-optimal-cash.md) |
-| D1234 | 表 | UI-18 第 2 步的范围（PO 提议，TL 授权决定号）：<br>① **页面族**：“财务会计专题”的“金融工具”… | [design/tasks/UI-18-step2-financial-instruments.md:284](tasks/UI-18-step2-financial-instruments.md)；[design/tasks/FAMA-61-optimal-cash.md:277](tasks/FAMA-61-optimal-cash.md) |
+| D1233 | 表 | FAMA-61 设计：新增 MA-26 最佳现金持有量计算器 `/management/optimal-cash-bal`… | [design/tasks/FAMA-61-optimal-cash.md:337](tasks/FAMA-61-optimal-cash.md) |
+| D1234 | 表 | UI-18 第 2 步的范围（PO 提议，TL 授权决定号）：<br>① **页面族**：“财务会计专题”的“金融工具”… | [design/tasks/UI-18-step2-financial-instruments.md:284](tasks/UI-18-step2-financial-instruments.md)；[design/tasks/FAMA-61-optimal-cash.md:281](tasks/FAMA-61-optimal-cash.md) |
 | D1235 | 表 | FLAKY-08 成本过账 GUI 过账后跳转（TL 预留，PO 设计）：<br>① **口径**：Vitest `ex`… | [design/tasks/FLAKY-08-costing-post-redirect.md:110](tasks/FLAKY-08-costing-post-redirect.md) |
