@@ -37,6 +37,7 @@ import { investmentPropertyInstructions } from "./investment-property.ts";
 import { assetGroupImpairmentInstructions } from "./asset-group-impairment.ts";
 import { costOfCapitalInstructions } from "./cost-of-capital.ts";
 import { economicValueAddedInstructions } from "./economic-value-added.ts";
+import { shareBasedPaymentInstructions } from "./share-based-payment.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
 // the shared rules so ai-interpret.ts takes them in with one line and stays within 250 lines. Later
@@ -85,5 +86,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     assetGroupImpairment: joined(assetGroupImpairmentInstructions),
     costOfCapital: joined(costOfCapitalInstructions),
     economicValueAdded: joined(economicValueAddedInstructions),
+    shareBasedPayment: joined(shareBasedPaymentInstructions),
   };
 }

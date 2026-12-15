@@ -141,6 +141,9 @@ const domainContracts = [
   "economic-value-added",
   "economic-value-added-claims",
   "economic-value-added-schema",
+  "share-based-payment",
+  "share-based-payment-claims",
+  "share-based-payment-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

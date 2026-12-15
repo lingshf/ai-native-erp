@@ -83,6 +83,9 @@ import {
   type EconomicValueAddedInput,
   calculateEconomicValueAdded,
   economicValueAddedContextResult,
+  type ShareBasedPaymentInput,
+  calculateShareBasedPayment,
+  shareBasedPaymentContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -153,6 +156,11 @@ const costOfCapitalClaims = (input: CostOfCapitalInput) => {
 /** MA-24's two enum claims, decided inside the calculation (FAMA-57, D1213 ③). */
 const economicValueAddedClaims = (input: EconomicValueAddedInput) => {
   const calculated = calculateEconomicValueAdded(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+/** FA-29's two enum claims, decided inside the calculation (FAMA-58, D1217). */
+const shareBasedPaymentClaims = (input: ShareBasedPaymentInput) => {
+  const calculated = calculateShareBasedPayment(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -257,6 +265,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: economicValueAddedClaims,
   },
+  {
+    ...reshaped(
+      "shareBasedPayment",
+      "input",
+      calculateShareBasedPayment,
+      shareBasedPaymentContextResult,
+    ),
+    claim: shareBasedPaymentClaims,
+  },
 ];
 
 /**
@@ -281,9 +298,9 @@ export const splitSearchScopes = {
   ],
   /**
    * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;
-   * FAMA-56 and FAMA-57 (rule 37) join it, as the main file is already near 10 s.
+   * FAMA-56, FAMA-57 and FAMA-58 (rule 37) join it, as the main file is already near 10 s.
    */
-  slow: ["assetGroupImpairment", "costOfCapital", "economicValueAdded"],
+  slow: ["assetGroupImpairment", "costOfCapital", "economicValueAdded", "shareBasedPayment"],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";
 

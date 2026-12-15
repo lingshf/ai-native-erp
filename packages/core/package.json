@@ -138,6 +138,9 @@
     "./contracts/economic-value-added": "./src/contracts/economic-value-added.ts",
     "./contracts/economic-value-added-claims": "./src/contracts/economic-value-added-claims.ts",
     "./contracts/economic-value-added-schema": "./src/contracts/economic-value-added-schema.ts",
+    "./contracts/share-based-payment": "./src/contracts/share-based-payment.ts",
+    "./contracts/share-based-payment-claims": "./src/contracts/share-based-payment-claims.ts",
+    "./contracts/share-based-payment-schema": "./src/contracts/share-based-payment-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {
