@@ -1246,7 +1246,7 @@ async function calculatorInterpret({ page, combo, tag }, { id, table, figure, ex
     await shown();
     if (still) await mustBeOnScreen(page, page.locator(".ai-interpret article.ai-result .ai-interpret-answer"), `${tag} ${id} answer`);
     const now = await answerText(page);
-    for (const pattern of [answerFigure].flat()) must(pattern.test(now), `${tag} ${id} answer does not quote the key figure: ${now} (${pattern})`);
+    for (const pattern of [typeof answerFigure === "function" ? answerFigure(combo) : answerFigure].flat()) must(pattern.test(now), `${tag} ${id} answer does not quote the key figure: ${now} (${pattern})`);
   };
   if (still) await revealTop(page, results);
   await quoted();
@@ -1699,7 +1699,7 @@ async function costingGlShot({ page, combo, tag }, { preview, regions, lines, an
   const quoted = async () => {
     await shown(true);
     const now = await answerText(page);
-    for (const pattern of [answerFigure].flat()) must(pattern.test(now), `${tag} ${label} answer does not quote the figure: ${now} (${pattern})`);
+    for (const pattern of [typeof answerFigure === "function" ? answerFigure(combo) : answerFigure].flat()) must(pattern.test(now), `${tag} ${label} answer does not quote the figure: ${now} (${pattern})`);
     for (const code of [...Object.values(COST_ACCOUNTS), ...Object.values(PROCESS_ACCOUNTS)]) must(!now.includes(code), `${tag} ${label} answer carries the account code ${code}`);
   };
   await quoted();
@@ -3436,8 +3436,18 @@ const L69 = {
   allowanceOver: both("坏账准备不能超过账面余额", "The allowance cannot exceed the balance."),
   loadSample: both("载入教学样例 FA-30", "Load teaching sample FA-30"),
 };
-const drCreditor = (page) => page.locator("#dr-creditor");
-const drDebtor = (page) => page.locator("#dr-debtor");
+// The ids sit on the <h4> headings; the amounts are in the table cells of the section they label (debt-restructuring-result.tsx).
+const drCreditor = (page) => page.locator('section.dr-side[aria-labelledby="dr-creditor"]');
+const drDebtor = (page) => page.locator('section.dr-side[aria-labelledby="dr-debtor"]');
+/** The figures sit in a table cell of the side: each must be a cell and fully on screen (27(c)). */
+async function sideFigures(page, side, tag, what, figures) {
+  const cells = side.locator("td.num");
+  for (const figure of figures) {
+    const cell = cells.filter({ hasText: money(figure) });
+    must((await cell.count()) >= 1, `${tag} ${what}: no amount cell carries ${figure}`);
+    await mustBeOnScreen(page, cell, `${tag} ${what} cell ${figure}`);
+  }
+}
 
 /** Opens FA-30 from the catalogue link; loads the sample only if the page opened without results. */
 async function openDr({ page, combo, tag }) {
@@ -3454,6 +3464,9 @@ async function fa30Asset(args) {
   await openDr(args);
   const shown = async () => {
     await mustBeOnScreen(page, drCreditor(page), `${tag} FA-30 creditor`);
+    await mustBeOnScreen(page, drDebtor(page), `${tag} FA-30 debtor`);
+    await sideFigures(page, drCreditor(page), tag, "FA-30 creditor", ["900,000.00", "870,000.00", "40,000.00"]);
+    await sideFigures(page, drDebtor(page), tag, "FA-30 debtor", ["300,000.00"]);
     const creditor = await drCreditor(page).innerText();
     for (const figure of ["900,000.00", "870,000.00", "40,000.00"]) must(money(figure).test(creditor), `${tag} FA-30 creditor does not carry ${figure}: ${creditor}`);
     const debtor = await drDebtor(page).innerText();
@@ -3471,6 +3484,9 @@ async function fa30Equity(args) {
   await page.getByRole("radio", { name: L69.methodEquity[combo.lang] }).check();
   for (const [field, value] of [["shares", "200000"], ["parValue", "1.00"], ["sharePrice", "4.30"]]) await page.locator(`#dr-${field}`).fill(value);
   const shown = async () => {
+    await mustBeOnScreen(page, drDebtor(page), `${tag} FA-30 equity debtor`);
+    await sideFigures(page, drDebtor(page), tag, "FA-30 equity debtor", ["200,000.00", "660,000.00", "140,000.00"]);
+    await sideFigures(page, drCreditor(page), tag, "FA-30 equity creditor", ["870,000.00"]);
     const debtor = await drDebtor(page).innerText();
     for (const figure of ["200,000.00", "660,000.00", "140,000.00"]) must(money(figure).test(debtor), `${tag} FA-30 equity debtor does not carry ${figure}: ${debtor}`);
     const creditor = await drCreditor(page).innerText();
@@ -3516,8 +3532,14 @@ function fa30Interpret(args) {
   return calculatorInterpret(args, {
     id: "FA-30", figure: money("900,000.00"), explain: L69.explainDr, name: "99-fa30-interpret", route: DR_ROUTE, still: true,
     anchor: (page) => drCreditor(page),
-    answerFigure: [plain("1000000.00"), plain("870000.00"), plain("900000.00"), plain("40000.00"), plain("300000.00")],
-    also: regionFigures("#dr-debtor", "FA-30 debtor", [money("300,000.00")]),
+    // The answer must carry the direction and the account, not only the numbers (credit to other income for the debtor, debit to investment income for the creditor).
+    answerFigure: (combo) => [plain("1000000.00"), plain("870000.00"), plain("900000.00"), ...(combo.lang === "zh"
+      ? [/(?<![\d.,])40,?000(?:\.00)? 借记投资收益/u, /(?<![\d.,])300,?000(?:\.00)? 贷记其他收益—债务重组收益/u]
+      : [/(?<![\d.,])40,?000(?:\.00)?[^.]{0,120}debited to investment income/u, /(?<![\d.,])300,?000(?:\.00)?[^.]{0,120}credited to other income \(debt restructuring gains\)/u])],
+    also: async (page, _combo, tag) => {
+      await mustBeOnScreen(page, drDebtor(page), `${tag} FA-30 debtor`);
+      await sideFigures(page, drDebtor(page), tag, "FA-30 debtor", ["300,000.00"]);
+    },
   });
 }
 
@@ -3540,9 +3562,12 @@ async function uiBlocked({ page, combo, tag }, { id, route, field, explain, note
   };
   await fitViewport(page, [opener.first(), note], `${tag} ${id} blocked ✦`);
   await shown();
-  await opener.first().click();
-  await page.waitForTimeout(300);
+  // The button is focusable (UI-18): focus it for real. A plain click would wait for it to be enabled, so the click is forced.
+  await opener.first().focus();
+  must(await opener.first().evaluate((element) => document.activeElement === element), `${tag} ${id} the blocked ✦ did not take focus`);
+  await opener.first().click({ force: true });
   must((await opener.first().getAttribute("aria-expanded")) !== "true", `${tag} ${id} a blocked ✦ opened its panel`);
+  must((await page.locator("aside.ai-interpret").count()) === 0, `${tag} ${id} a blocked ✦ opened an empty panel`);
   must((await page.locator(".ai-interpret article.ai-result").count()) === 0, `${tag} ${id} a blocked ✦ opened an interpretation`);
   log.push({ step: `${tag} ${id} blocked`, reason: (await note.innerText()).replace(/\s+/gu, " ").trim() });
   await shoot(page, combo, `${name}-${tag}`, { noBadge: "the ✦ is blocked, its panel and badge are closed", keepScroll: true, check: shown });

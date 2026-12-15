@@ -41,7 +41,7 @@ const OFFSET_ANSWER = "演示解读：合计成本 200000.00 元，合计可变�
 // v0.42.0 scenes 71-75 (infra demo-ai-sales-mix.ts, demo-ai-government-grant.ts, demo-ai-deferred-tax.ts): the answer of each page, both languages.
 // v0.44.0 scenes 76-89 (infra demo-ai-*.ts, web labels of the five new pages): the answer and the page text each scene looks for, both languages.
 const IP_ANSWER = "演示解读：成本 8500000.00 元，期末公允价值 11200000.00 元，累计公允价值变动 2700000.00 元。 Demo interpretation: cost 8500000.00, closing fair value 11200000.00, cumulative fair value change 2700000.00.";
-const DR_ANSWER = "演示解读：以资产清偿：应收账款余额 1000000.00，坏账准备 100000.00，放弃债权的公允价值 860000.00。债权人受让资产成本 870000.00，债权账面价值 900000.00。放弃债权的公允价值低于账面价值，差额 40000.00 借记投资收益。债务账面价值与存货账面价值的差额 300000.00 贷记其他收益。 Demo interpretation: Settled with inventory: receivable 1000000.00, allowance 100000.00, fair value 860000.00. Cost 870000.00, carrying 900000.00; loss 40000.00; gain 300000.00.";
+const DR_ANSWER = { zh: "演示解读：以资产清偿：应收账款余额 1,000,000.00，坏账准备 100,000.00，放弃债权的公允价值 860,000.00。债权人受让资产成本 870,000.00，债权账面价值 900,000.00。放弃债权的公允价值低于账面价值，差额 40,000.00 借记投资收益。债务人用于清偿的存货账面价值 700,000.00。债务账面价值与存货账面价值的差额 300,000.00 贷记其他收益—债务重组收益。", en: "Demo template, not a real analysis. Settled with inventory: receivable 1,000,000.00, allowance 100,000.00, fair value 860,000.00. Creditor's cost 870,000.00; carrying amount 900,000.00. The claim's fair value is below its carrying amount; the 40,000.00 difference is debited to investment income. The debtor's inventory is carried at 700,000.00. The 300,000.00 difference between the debt's carrying amount and the inventory's carrying amount is credited to other income (debt restructuring gains)." };
 const AGI_ANSWER = "演示解读：可收回金额 4000000.00 元，资产组账面价值 5600000.00 元，减值损失 1600000.00 元。 Demo interpretation: recoverable amount 4000000.00, group carrying amount 5600000.00, impairment loss 1600000.00.";
 const COC_ANSWER = "演示解读：CAPM 权益资本成本 10.20%，股利折现模型 11.00%。 Demo interpretation: CAPM cost of equity 10.20%, dividend discount 11.00%.";
 const CF_ANSWER = "演示解读：期初现金 50000.00 元，最低余额 -5000.00 元。 Demo interpretation: opening cash 50000.00, lowest balance -5000.00.";
@@ -142,7 +142,9 @@ class Loc {
     }
     return true;
   }
-  async click() {
+  async click(options = {}) {
+    // Playwright waits for aria-disabled="true" buttons to become enabled unless the click is forced.
+    if (!options.force && /role\(button,\/?(解读这项折旧|Explain this depreciation|让 AI 解读计价方法|Ask AI to interpret these methods|让 AI 解读存货跌价准备|Ask AI to interpret this write-down|解读债务重组|Interpret the debt restructuring)/u.test(this.desc) && (this.page.uiBlocked || this.page.drInvalid)) throw timeoutError("fake: the blocked button is aria-disabled; a plain click waits for it to be enabled");
     if (process.env.ERP_FAKE_CLICK_BROKEN && /role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) throw new Error("fake: Target page, context or browser has been closed");
     if (this.page.moreGone && /role\(button,(加载更多|Load more)/u.test(this.desc)) throw timeoutError("fake: the Load more button is gone");
     if (/role\(link,(打开|Open) \S+\)$/u.test(this.desc) && this.page.blockedNow()) throw timeoutError("fake: the link is gone (catalogue unlisted or loading)");
@@ -183,6 +185,7 @@ class Loc {
       this.page.drInvalid = false;
       this.page.uiBlocked = false;
       this.page.drPanel = false;
+      this.page.drEquity = false;
     }
     if (/role\(button,\/?(解读债务重组|Interpret the debt restructuring)/u.test(this.desc) && !this.page.drInvalid) this.page.drPanel = true;
   }
@@ -208,6 +211,7 @@ class Loc {
     (this.page.fills ??= {})[this.desc] = value;
   }
   async check() {
+    if (/role\(radio,/u.test(this.desc) && /债务转为权益工具|Debt converted to equity/u.test(this.desc)) this.page.drEquity = true;
     if (/role\(radio,/u.test(this.desc)) {
       // Choosing an entry resets the tick; scene 87's April candidates (p-p2, rent-04) are past the match window, so it brings the tick and disables [Match] until ticked.
       this.page.crossChosen = /rent-04|p-p2/u.test(this.desc);
@@ -314,7 +318,7 @@ class Loc {
     if (fieldRefusal) return this.badImport() === (fieldRefusal[1] === "closing" ? "balance" : "opening") || (fieldRefusal[1] === "closing" && this.badImport() === "opening") ? 1 : 0;
     if (/ip-results-body|ip-schedule/u.test(d) && this.page.ipInvalid) return 0;
     if (/dr-results-body/u.test(d) && this.page.drInvalid) return 0;
-    if (/ai-interpret article\.ai-result/u.test(d) && (this.page.uiBlocked || this.page.drInvalid)) return 0;
+    if (/aside\.ai-interpret|ai-interpret article\.ai-result/u.test(d) && (this.page.uiBlocked || this.page.drInvalid)) return 0;
     if (/css\(#(depreciation|inventory-costing|write-down)-blocked\)$/u.test(d)) return this.page.uiBlocked ? 1 : 0;
     if (/css\(\.cf-below-text\)$/u.test(d)) return /company=FC27|cash-forecast/u.test(this.page.hash ?? "") && this.page.fills && Object.entries(this.page.fills).some(([k, v]) => /cf-arDelay/u.test(k) && v === "7") ? 1 : 0;
     const voided = /company=BK(?:ZH|EN)89V\b/u.test(this.page.hash ?? "");
@@ -354,8 +358,11 @@ class Loc {
   }
   async innerText() {
     const d = this.desc;
+    // FA-30: the old h4 selector reads only the heading; the amounts live in the section's table cells.
+    if (/css\(#dr-(creditor|debtor)\)/u.test(d)) return /creditor/u.test(d) ? "债权人 Creditor" : "债务人 Debtor";
+    if (/section\.dr-side\[aria-labelledby="dr-creditor"\]/u.test(d)) return "债权人 Creditor 账面价值 900,000.00 成本 870,000.00 投资收益 -40,000.00";
+    if (/section\.dr-side\[aria-labelledby="dr-debtor"\]/u.test(d)) return this.page.drEquity ? "债务人 Debtor 股份公允价值 860,000.00 股本 200,000.00 股本溢价 660,000.00 投资收益 140,000.00" : "债务人 Debtor 其他收益—债务重组收益 300,000.00";
     if (/css\(#bank-(closing|opening)-error\)/u.test(d)) return /closing/u.test(d) ? "期初加全部流水不等于期末。 The opening plus all lines does not equal the closing." : "期初与上一张对账单的期末不一致（第一张时须等于总账在开始日之前的余额）。 The opening differs from the previous statement's closing";
-    if (/ai-interpret article\.ai-result/u.test(d) && (this.page.uiBlocked || this.page.drInvalid)) return 0;
     if (/css\(#(depreciation|inventory-costing|write-down)-blocked\)$/u.test(d)) return "BLOCKED-REASON";
     if (/css\(\.nav-results\)/u.test(d)) return "搜索结果（0） 没有匹配的页面。 Results (0) No matching pages.";
     if (/#\/(deferral-schedules\/|period-close)/u.test(this.page.hash ?? "") && !/ai-interpret-answer/u.test(d)) return S66_TEXT;
@@ -367,7 +374,7 @@ class Loc {
     if (/sm-products-table/u.test(d) && this.page.smNegative) return "产品 C 单位边际贡献 −36.00 Product C unit contribution −36.00";
     if (/ai-interpret-answer/u.test(d) && !process.env.ERP_FAKE_BADFIGURE) {
       const hash = this.page.hash ?? "";
-      if (/#\/debt-restructuring/u.test(hash)) return DR_ANSWER;
+      if (/#\/debt-restructuring/u.test(hash)) return DR_ANSWER[this.page.prefs?.language === "en" ? "en" : "zh"];
       if (/#\/investment-property/u.test(hash)) return IP_ANSWER;
       if (/#\/asset-group-impairment/u.test(hash)) return AGI_ANSWER;
       if (/#\/management\/cost-of-capital/u.test(hash)) return COC_ANSWER;
