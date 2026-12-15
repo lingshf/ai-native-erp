@@ -480,6 +480,7 @@
   "packages/web/test/trade-settlements.test.tsx": 7733,
   "packages/web/test/ui.test.ts": 32,
   "packages/web/test/use-focus-after-change.test.ts": 30,
+  "packages/web/test/vite-config.test.ts": 30,
   "packages/web/test/variance.test.tsx": 2842,
   "packages/web/test/prefill-initial-state.test.tsx": 21000,
   "packages/infra/test/demo-ai-inventory-item.test.ts": 40,
