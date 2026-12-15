@@ -92,7 +92,7 @@
 | --- | --- | --- |
 | AC1 | 满足 | 评审结论（exact head `5a35cff`）；PR 正文列出保留的断言，没有给“原断言 → 新位置 `path:line`”对照表 |
 | AC2 | 不适用 | 没有拆成两条用例（未选 B） |
-| AC3 | CI 部分满足；本地部分未满足 | Full [49444813881](https://github.com/lingshf/ai-native-erp/actions/runs/49444813881)（workflow_dispatch；unit shard 1 检出 `5a35cff`）`vitest.json`：`:33` 3,597 ms、`:92` 52 ms、`:116` 5,278 ms，最重一条 5,278 ms ≤ 7,500 ms 设计目标；本文件 9,227 ms。本地只有单次对比：开发 6.9 s → 2.4 s，QA 同机 6,760 → 3,193 ms；**没有“改前改后各 3 次”的原始输出** |
+| AC3 | CI 部分满足；本地部分未满足 | Full [49444813881](https://github.com/lingshf/ai-native-erp/actions/runs/49444813881)（workflow_dispatch；unit shard 1 检出 `5a35cff`）`vitest.json`：`:33` 3,597 ms、`:92` 52 ms、`:116` 5,278 ms，最重一条 5,278 ms ≤ 7,500 ms 设计目标；本文件 9,227 ms（Full 控制台报告值；同一工件 `vitest.json` 的 `endTime − startTime` 为 8,927 ms），逐用例数值取自工件。本地只有单次对比：开发 6.9 s → 2.4 s，QA 同机 6,760 → 3,193 ms；**没有“改前改后各 3 次”的原始输出** |
 | AC4 | 基本满足 | 阶段耗时与结论在 PR 正文；exact-head CI 逐用例时长由评审从工件读出（见上），不在 PR 正文 |
 | AC5 | **未满足（共享 support 关口）** | 除本测试文件外还改了两个共享 support 文件：`costing-posting-ledger.ts` 新增导出 `costingLedgerHttp(call)`（+36 −1，原有导出不变）；`fx-worker-api.ts` 把 `Call` 的方法类型由 `GET \| POST` 放宽为 `GET \| POST \| PUT`（+1 −1）。**TL 例外批准（D1205 ⑥）**：TL 在本任务书存在之前已认可 #1002 的计划，并批准改共享 support。PO 核对：两处都是增量，原有导出与调用者行为不变；`costingLedgerHttp.closePeriod` 与原进程内 `closeCostingPeriod`（`costing-ledger-changes.ts:23`）相同，都按月份 ≤ 目标月逐期关账，语义不变。无迁移、不改产品代码与 `packages/web/**`，Bundle 不受影响 |
 | AC6 | 满足 | 上述 Full 49444813881 通过；合并后 main Full [49445682369](https://github.com/lingshf/ai-native-erp/actions/runs/49445682369)（`3b1deb0`）通过，计入观察 |
