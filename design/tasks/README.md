@@ -1064,7 +1064,7 @@ S40–S65 的计划、评审与回顾见各 Sprint 文件（[S40](S40.md) … [S
 | [FLAKY-06](FLAKY-06-costing-reversal-timeout.md) | 成本结转冲销 HTTP 用例 15 s 超时排查与修复（[#1001](https://github.com/lingshf/ai-native-erp/issues/1001)，D1201 ②） | 测试 | P1 | — | `packages/infra/test/http/costing-posting-activity-reversal.test.ts`（#1002 另改了两个共享 support 文件，见任务书 AC5） | 不加 | 不需要 | 修复已合并；observing（30 次 main Full 未满，#1001 未关） | [#1002](https://github.com/lingshf/ai-native-erp/pull/1002) |
 | [NAV-01s](NAV-01s-first-screen-slimming.md) | 首屏瘦身：合并条件首屏 ≤ 154,100 B，目标 ≤ 153,376 B，行为不变（D1205 ③） | 页面 | P1 | S66 计划合并 | NAV-01 冲突域 | 不加 | 需要（最小行为核对） | done（未达 153,376 B 目标，差 73 B） | [#1004](https://github.com/lingshf/ai-native-erp/pull/1004) |
 | [NAV-01d](NAV-01-main-menu-ia.md#nav-01d-收藏与最近使用) | 收藏与最近使用（首屏 ≤ +380 B，D1206；原 +300 B，D1199 ④） | 页面 | P2 | NAV-01s 合并；d 的实际 base 上满足派发门槛（D1204） | NAV-01 冲突域 | 不加 | 需要 | done（首屏实测 153,827 B，余量 873 B < 1,024 B，D1076 ④ 触发，S67 列瘦身项） | [#1006](https://github.com/lingshf/ai-native-erp/pull/1006) |
-| [FG32-B](FG32-B-accruals.md) | 应计费用 / 收入：本期末计提，下期已开放则同时经更正链冲回于下期首日，否则（年末）待冲回、下期开放时自动冲回，失败可手动；有待冲回不许关闭下期；未冲回可作废；首屏 ±0，不新增 ✦ 范围（D1208、D1209） | 迁移 + 服务 + 页面 | P2 | 任务书合并；有空开发位 | 迁移 039；`/deferral-schedules` 页面与共享登记文件；期末关闭 / 期间维护的挂接点 | 039 | 需要 | todo（任务书已写，待派发） | — |
+| [FG32-B](FG32-B-accruals.md) | 应计费用 / 收入：本期末计提，下期已开放则同时经更正链冲回于下期首日，否则（年末）待冲回、下期开放时自动冲回，失败可手动；有待冲回不许关闭下期；未冲回可作废；确认时为冲回预留周转容量（D1210）；首屏 ±0，不新增 ✦ 范围（D1208–D1210） | 迁移 + 服务 + 页面 | P2 | 任务书合并；有空开发位 | 迁移 039；`/deferral-schedules` 页面与共享登记文件；期末关闭 / 期间维护的挂接点；周转读入点 | 039 | 需要 | todo（任务书已写，待派发） | — |
 
 ## 知识与文档待办（KDOC，D556）
 
