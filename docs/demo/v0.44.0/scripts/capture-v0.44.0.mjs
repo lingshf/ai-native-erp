@@ -3293,7 +3293,12 @@ async function accrualCloseBlock({ page, combo, tag }) {
   const alert = page.getByRole("alert").filter({ hasText: L66.blockTitle[lang] });
   await alert.waitFor();
   // Gate 2 run 8: the block list sits at y 929-1023, below the 900 px viewport; size the viewport to it and the disabled button (scene-local, like scene 71b).
-  await fitViewport(page, [alert, page.getByRole("button", { name: L66.closeConfirm[lang], exact: true })], `${tag} scene 92`);
+  // Gate 2 run 9: the page above the list grew after the first measure (the viewport came out 946 px, the list still at y 929), so fit twice after the list text has rendered.
+  await page.waitForFunction(() => document.body.innerText.includes("2026-05-01"));
+  const confirmClose = page.getByRole("button", { name: L66.closeConfirm[lang], exact: true });
+  await fitViewport(page, [alert, confirmClose], `${tag} scene 92`);
+  await page.waitForTimeout(500);
+  await fitViewport(page, [alert, confirmClose], `${tag} scene 92 (second fit)`);
   const blocked = async () => {
     const text = await textOf(alert);
     for (const figure of ["2026-04", "2026-05-01"]) must(text.includes(figure), `${tag} scene 92: the block list lacks ${figure}: ${text}`);
