@@ -88,6 +88,8 @@ async function main() {
       await voucher(code, "2026-01-05", 10_000, "FG32-B opening sale", "1000", "6111");
       console.log("seeded accrual company", code);
     }
+    // 年结：年度模式下十二月结账要求 01–11 月已冻结（仍为开放的前期会成为结账阻塞项，Gate 2 第 4 次运行 91d 暴露）。
+    for (let month = 1; month <= 11; month++) await setPeriod(codes.yearEnd, `2026-${String(month).padStart(2, "0")}`, "frozen");
     // 关账被拦住：2026-04 的应计在 2026-05 冻结时成为待冲回（§5 用例 5 / 5c）。
     const block = codes.closeBlock;
     for (const month of ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05"]) await setPeriod(block, month, "open");
