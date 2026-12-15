@@ -487,6 +487,9 @@ class Page extends Loc {
     this.askPrompt = undefined;
     this.hash = url.slice(url.indexOf("#"));
   }
+  async reload() {
+    this.log.push(`reload ${this.hash}`);
+  }
   async waitForTimeout() {}
   async waitForURL() {}
   async waitForFunction() {}
