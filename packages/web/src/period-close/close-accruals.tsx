@@ -13,7 +13,7 @@ const text = {
     total: (count: number) => `共 ${count} 笔`,
   },
   en: {
-    title: "These accruals await reversal; reverse or void them before closing:",
+    title: "Reverse or void these pending accruals before closing:",
     item: (name: string, period: string, date: string) => `${name} (${period}, reversal ${date})`,
     link: "Generate reversal",
     total: (count: number) => `${count} in all`,
@@ -21,8 +21,7 @@ const text = {
 };
 
 /** Whether [Confirm close] must stay off for pending accruals. */
-export const hasPendingAccruals = (preview: ClosePreviewDto) =>
-  (preview.pendingAccruals?.length ?? 0) > 0;
+export const hasPendingAccruals = (preview: ClosePreviewDto) => !!preview.pendingAccruals?.length;
 
 export function PendingAccruals({
   preview,
@@ -43,7 +42,7 @@ export function PendingAccruals({
           <li key={accrual.id}>
             {t.item(accrual.name, accrual.period, accrual.reversalDate)}{" "}
             <Link
-              to={`/deferral-schedules/accruals/${accrual.id}?${new URLSearchParams({ company: preview.company })}`}
+              to={`/deferral-schedules/accruals/${accrual.id}?company=${encodeURIComponent(preview.company)}`}
             >
               {t.link}
             </Link>
