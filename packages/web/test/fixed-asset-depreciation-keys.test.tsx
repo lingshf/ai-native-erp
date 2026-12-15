@@ -43,7 +43,7 @@ describe("depreciation by keyboard (FAMA-38)", () => {
     await screen.findByLabelText(zh["depreciation.field.cost"]);
     for (const key of amounts) expect(field(zh, key).value).toBe("");
     expect(radio(zh, "straightLine").checked).toBe(true);
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     for (const key of amounts) {
       tabToField(zh, key);
       type(fa20.inputs[key]);
@@ -125,6 +125,6 @@ describe("depreciation field bounds (FAMA-38)", () => {
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(input.getAttribute("aria-describedby")).toBe(issue()?.id);
     expect(table(zh, "comparisonTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 });

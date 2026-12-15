@@ -149,8 +149,10 @@ describe("inventory costing page: inputs and errors (FAMA-20)", () => {
       expect(input.getAttribute("aria-invalid")).toBe("true");
       expect(input.parentElement?.contains(alert)).toBe(true);
       expect(noComparison(zh)).toBeNull();
-      expect(explain(zh).disabled).toBe(true);
-      expect(explain(zh).getAttribute("aria-describedby")).toBe("inventory-costing-blocked");
+      expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+      const reason = `${zh["costing.incomplete"]} ${zh["costing.explainBlocked"]}`;
+      const name = `✦ ${zh["costing.explain"]}`;
+      expect(screen.getByRole("button", { name, description: reason })).toBe(explain(zh));
     },
   );
 
@@ -164,7 +166,7 @@ describe("inventory costing page: inputs and errors (FAMA-20)", () => {
     expect(alert.textContent).toBe("这笔发出超过了当时的结存数量。");
     expect(cell(zh, 2, "quantity").getAttribute("aria-describedby")).toBe(alert.id);
     expect(noComparison(zh)).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("disables and clears the unit cost when a row becomes an issue", async () => {
@@ -190,7 +192,7 @@ describe("inventory costing page: inputs and errors (FAMA-20)", () => {
     for (let row = 20; row >= 1; row -= 1)
       fireEvent.click(screen.getByRole("button", { name: `删除第 ${row} 笔` }));
     expect(screen.getByRole("alert").textContent).toBe("请填 1–20 笔收发。");
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("starts empty with no errors, and fills FA-8 from the button", async () => {
@@ -203,7 +205,7 @@ describe("inventory costing page: inputs and errors (FAMA-20)", () => {
     expect(noComparison(zh)).toBeNull();
     expect(document.querySelectorAll("[aria-invalid]")).toHaveLength(0);
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(sample);
     const ranks = { fifo: "最低", weightedAverage: "最高", movingAverage: "" };
     expect(rows(await comparison(zh))).toEqual(expectedComparison(zh, "zh", fa8.expected, ranks));

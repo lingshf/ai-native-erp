@@ -12,11 +12,11 @@
   align-items: start;
 }
 .gg h3,
-.gg h4,
-.gg-note {
+.gg h4 {
   margin: 0;
 }
 .gg-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .gg-assumptions {

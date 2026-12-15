@@ -50,8 +50,16 @@ export default function FixedAssetDepreciation({ preferences }: { preferences: P
 
 const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
+/** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
+function blockedReason(state: FixedAssetDepreciationState, t: DepreciationText) {
+  if (state.result) return undefined;
+  const fix = t(state.hasProblems ? "depreciation.fixFields" : "depreciation.incomplete");
+  return `${fix} ${t("depreciation.explainBlocked")}`;
+}
+
 /**
- * The read-only ✦ beside the results heading; disabled, saying why, until the inputs are valid.
+ * The read-only ✦ beside the results heading; blocked (D1110), saying why, until the inputs are
+ * valid. The blocked button has its own key, so an open panel closes when the inputs break.
  * FAMA-40 (D1091, D1094): back from units of production the panel stays (keyed by `explained`),
  * marked as changed beside it (AI-26 precedent) until a re-send is answered.
  */
@@ -67,10 +75,11 @@ function ExplainButton({
   t: DepreciationText;
 }) {
   const { language, teaching } = preferences;
-  if (state.result)
-    return (
+  const blocked = blockedReason(state, t);
+  return (
+    <>
       <InterpretButton
-        key={`${company} ${JSON.stringify(state.explained)}`}
+        key={`${company} ${blocked ? "blocked" : JSON.stringify(state.explained)}`}
         target={{
           company,
           month: thisMonth(),
@@ -81,22 +90,13 @@ function ExplainButton({
         label={t("depreciation.explain")}
         onPanel={state.onPanel}
         abortKey={state.abortKey}
+        blocked={blocked}
       />
-    );
-  return (
-    <>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        disabled
-        aria-describedby="depreciation-blocked"
-      >
-        ✦ {t("depreciation.explain")}
-      </button>
-      <span id="depreciation-blocked" className="depreciation-note">
-        {t(state.hasProblems ? "depreciation.fixFields" : "depreciation.incomplete")}{" "}
-        {t("depreciation.explainBlocked")}
-      </span>
+      {blocked && (
+        <span id="depreciation-blocked" className="depreciation-note">
+          {blocked}
+        </span>
+      )}
     </>
   );
 }

@@ -10,11 +10,11 @@
   align-items: start;
 }
 .intangible h3,
-.intangible-results-body p,
-.intangible-note {
+.intangible-results-body p {
   margin: 0;
 }
 .intangible-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .intangible-row {

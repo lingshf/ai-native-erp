@@ -12,11 +12,11 @@
   align-items: start;
 }
 .agi h3,
-.agi h4,
-.agi-note {
+.agi h4 {
   margin: 0;
 }
 .agi-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .agi-assumptions {
@@ -27,6 +27,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
   gap: var(--space-3);
+  margin: 0;
 }
 .agi-field,
 .agi-summary > div {
@@ -38,9 +39,6 @@
   inline-size: 100%;
   min-inline-size: 0;
   text-align: end;
-}
-.agi-summary {
-  margin: 0;
 }
 .agi-summary dt {
   color: var(--color-text-muted);
