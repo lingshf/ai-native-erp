@@ -313,6 +313,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-57 (D1213): appended after cost-of-capital.
+  [
+    "/management/economic-value-added",
+    "/management/economic-value-added",
+    "../src/economic-value-added/EconomicValueAdded.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -668,6 +676,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.performance",
     "shell.transferPricing",
     "/management/transfer-pricing",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.performance",
+    "shell.economicValueAdded",
+    "/management/economic-value-added",
     false,
   ],
   ["shell.nav.setup", null, "shell.companies", "/companies", false],

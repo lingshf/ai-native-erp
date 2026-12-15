@@ -43,6 +43,7 @@ import { governmentGrantAnswerCases } from "./demo-answer-cases-government-grant
 import { investmentPropertyAnswerCases } from "./demo-answer-cases-investment-property.ts";
 import { assetGroupImpairmentAnswerCases } from "./demo-answer-cases-asset-group-impairment.ts";
 import { costOfCapitalAnswerCases } from "./demo-answer-cases-cost-of-capital.ts";
+import { economicValueAddedAnswerCases } from "./demo-answer-cases-economic-value-added.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./demo-answer-cases-business-event.ts";
 import { fxRateAnswerCases } from "./demo-answer-cases-fx-rate.ts";
@@ -100,6 +101,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...investmentPropertyAnswerCases,
   ...assetGroupImpairmentAnswerCases,
   ...costOfCapitalAnswerCases,
+  ...economicValueAddedAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,

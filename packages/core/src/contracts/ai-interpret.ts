@@ -309,6 +309,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
   }),
   // FG32-A (§10): one schedule; ai-interpret-request.ts holds the id rule.
   z.strictObject({ kind: z.literal("deferralSchedule"), scheduleId: z.string().max(36) }),
+  // FAMA-57 (D1213): MA-24's eight economic value added inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("economicValueAdded"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

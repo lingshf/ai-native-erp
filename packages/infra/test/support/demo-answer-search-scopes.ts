@@ -80,6 +80,9 @@ import {
   type CostOfCapitalInput,
   calculateCostOfCapital,
   costOfCapitalContextResult,
+  type EconomicValueAddedInput,
+  calculateEconomicValueAdded,
+  economicValueAddedContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -145,6 +148,11 @@ const assetGroupImpairmentClaims = (input: AssetGroupImpairmentInput) => {
 /** MA-23's two enum claims, decided inside the calculation (FAMA-56, D1195 ③). */
 const costOfCapitalClaims = (input: CostOfCapitalInput) => {
   const calculated = calculateCostOfCapital(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+/** MA-24's two enum claims, decided inside the calculation (FAMA-57, D1213 ③). */
+const economicValueAddedClaims = (input: EconomicValueAddedInput) => {
+  const calculated = calculateEconomicValueAdded(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -240,6 +248,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ...reshaped("costOfCapital", "input", calculateCostOfCapital, costOfCapitalContextResult),
     claim: costOfCapitalClaims,
   },
+  {
+    ...reshaped(
+      "economicValueAdded",
+      "input",
+      calculateEconomicValueAdded,
+      economicValueAddedContextResult,
+    ),
+    claim: economicValueAddedClaims,
+  },
 ];
 
 /**
@@ -264,9 +281,9 @@ export const splitSearchScopes = {
   ],
   /**
    * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;
-   * FAMA-56 (rule 37) joins it, as the main file is already near 10 s.
+   * FAMA-56 and FAMA-57 (rule 37) join it, as the main file is already near 10 s.
    */
-  slow: ["assetGroupImpairment", "costOfCapital"],
+  slow: ["assetGroupImpairment", "costOfCapital", "economicValueAdded"],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";
 

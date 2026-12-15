@@ -355,3 +355,13 @@ export {
 } from "./ma23-cost-of-capital.ts";
 export { ma23Contrasts } from "./ma23-cost-of-capital-contrasts.ts";
 export { ma23Figures } from "./figures-ma23.ts";
+export type * from "./economic-value-added-types.ts";
+export {
+  ma24EconomicValueAdded,
+  ma24FieldErrors,
+  ma24Inputs,
+  withMa24,
+  withMa24Expected,
+} from "./ma24-economic-value-added.ts";
+export { ma24Contrasts } from "./ma24-economic-value-added-contrasts.ts";
+export { ma24Figures } from "./figures-ma24.ts";

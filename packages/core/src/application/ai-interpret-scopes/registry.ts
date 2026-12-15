@@ -104,6 +104,7 @@ import { assetGroupImpairmentScope } from "./asset-group-impairment.ts";
 import { bankStatementScope } from "./bank-statement.ts";
 import { costOfCapitalScope } from "./cost-of-capital.ts";
 import { deferralScheduleScope } from "./deferral-schedule.ts";
+import { economicValueAddedScope } from "./economic-value-added.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -297,4 +298,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   bankStatement: bankStatementScope,
   costOfCapital: costOfCapitalScope,
   deferralSchedule: deferralScheduleScope,
+  economicValueAdded: economicValueAddedScope,
 };

@@ -504,7 +504,12 @@ describe("UI-14 sidebar navigation groups", () => {
         ],
         [
           "shell.nav.performance",
-          ["shell.segments", "shell.investmentCenter", "shell.transferPricing"],
+          [
+            "shell.segments",
+            "shell.investmentCenter",
+            "shell.transferPricing",
+            "shell.economicValueAdded",
+          ],
         ],
       ],
     ],

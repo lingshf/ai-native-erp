@@ -53,6 +53,7 @@ import { governmentGrantInputSchema } from "./government-grant-schema.ts";
 import { investmentPropertyInputSchema } from "./investment-property-schema.ts";
 import { assetGroupImpairmentInputSchema } from "./asset-group-impairment-schema.ts";
 import { costOfCapitalInputSchema } from "./cost-of-capital-schema.ts";
+import { economicValueAddedInputSchema } from "./economic-value-added-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import {
   dimensionCodeSchema,
@@ -173,6 +174,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-54 (D1183) swaps `investmentProperty`.
 // FAMA-55 (D1192) swaps `assetGroupImpairment`.
 // FAMA-56 (D1195) swaps `costOfCapital`.
+// FAMA-57 (D1213) swaps `economicValueAdded`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -294,6 +296,7 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("costOfCapital"), input: costOfCapitalInputSchema }),
   // FG32-A (§10) holds `deferralSchedule` to a v4 schedule id; the server reads the rest.
   z.strictObject({ kind: z.literal("deferralSchedule"), scheduleId: z.uuidv4() }),
+  z.strictObject({ kind: z.literal("economicValueAdded"), input: economicValueAddedInputSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

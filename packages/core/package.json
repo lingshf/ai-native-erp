@@ -135,6 +135,9 @@
     "./contracts/deferral-schedule-schema": "./src/contracts/deferral-schedule-schema.ts",
     "./contracts/accrual": "./src/contracts/accrual.ts",
     "./contracts/accrual-schema": "./src/contracts/accrual-schema.ts",
+    "./contracts/economic-value-added": "./src/contracts/economic-value-added.ts",
+    "./contracts/economic-value-added-claims": "./src/contracts/economic-value-added-claims.ts",
+    "./contracts/economic-value-added-schema": "./src/contracts/economic-value-added-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

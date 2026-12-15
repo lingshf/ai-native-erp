@@ -1,0 +1,90 @@
+/* FAMA-57 (D1213): the economic value added page. Shared looks live in components.css; this lays
+ * out the three input groups and the figures table (which scrolls in its own
+ * .grid-wrap.scroll-hint), and keeps every figure on one line. */
+.eva,
+.eva-inputs,
+.eva-results,
+.eva-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.eva h3,
+.eva h4,
+.eva-note {
+  margin: 0;
+}
+.eva-note {
+  color: var(--color-text-muted);
+}
+.eva-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.eva-group {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.eva-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.eva-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.eva-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* An amount up to −159,999,999,999.98 stays on one line (rule 28); the words for a ROIC beyond
+ * the display range may wrap. */
+.eva-table th,
+.eva-table td {
+  white-space: nowrap;
+}
+.eva-table .eva-hidden {
+  white-space: normal;
+  min-inline-size: 12rem;
+}
+.eva-total th,
+.eva-total td {
+  font-weight: 600;
+}
+.eva .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.eva-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* `destroyed`; its sentence says so in words too (D1213). */
+.eva .eva-emphasis {
+  color: var(--color-primary);
+}
+.eva .eva-emphasis,
+.eva-stale {
+  font-weight: 600;
+}
+.eva-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.eva-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
