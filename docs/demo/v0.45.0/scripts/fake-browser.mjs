@@ -158,6 +158,8 @@ class Loc {
     if (/role\(button,[^)]*(解读这张发票|Interpret this invoice)/u.test(this.desc)) this.page.panelOpen = true;
     if (/role\(button,(确认冲销|Confirm reversal)/u.test(this.desc)) this.page.reversed = true;
     if (/section\[aria-label="(预览|Preview)"\]\)>role\(button,(确认|Confirm)\)/u.test(this.desc)) this.page.hash = `#/deferral-schedules/accruals/acc-new?company=${/company=(\w+)/u.exec(this.page.hash ?? "")?.[1] ?? "X"}`;
+    // The app follows the open-next POST with a navigation to the opened month (close-commands.ts).
+    if (/role\(button,(打开下一期间|Open next period)\)/u.test(this.desc)) this.page.hash = `#/period-close?company=${/company=(\w+)/u.exec(this.page.hash ?? "")?.[1] ?? "X"}&month=2027-01`;
     if (/role\(button,\/(问 AI|Ask AI)/u.test(this.desc)) this.page.askPanel = true;
     if (/role\(button,\/✦ (问 AI|Ask AI)\[：:\]\\s\*zzqx/u.test(this.desc)) {
       const typed = Object.entries(this.page.fills ?? {}).find(([key]) => /nav-search/u.test(key))?.[1];
